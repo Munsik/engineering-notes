@@ -1,7 +1,7 @@
 ---
 title: "Synonyms for what the dictionary misses: running the Synonyms API"
 description: How to split work between the user dictionary and synonyms, a setup that changes search-time synonyms through the Synonyms API without reindexing, when rules silently drop out or an index goes RED with Nori, why the request cache returns old results right after a change, and a procedure that validates rules in a separate index before they reach the production set, with measurements on Elasticsearch 9.5.7.
-translatedFrom: db1eddb35e016f5a71dedf69192abeadbec4f99f
+translatedFrom: 504be0810db7e932bee14d06e818aaf59df321f7
 sidebar:
   label: 05. Synonyms API
   order: 5
@@ -14,6 +14,7 @@ With Nori, though, there are conditions where rules drop out without an error, o
 :::note[Scope]
 - Elasticsearch 9.5.x with the analysis-nori plugin. The official documentation was rechecked in November 2026. Multiple synonym sets in one filter and the rule count setting are available from 9.5.
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). Test code and results are in [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/synonyms). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
+- The Dev Tools requests in this article are collected in [`labs/search/console/05-synonyms.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). I ran all of them on ECH 9.5.5.
 - The analyzer is the [recommended setup from 04](../04-korean-analysis/#recommended-setup), with synonyms added only to the search analyzer.
 :::
 
@@ -125,6 +126,24 @@ PUT catalog-v2
 
 ![The format choice when adding a rule in the Synonyms page. Equivalent is a two-way rule, Explicit is a one-way `=>` rule.](../../../../assets/search/synonyms-ui-rule-type.jpg)
 
+Use these requests to view and change sets and rules. Adding or deleting a single rule also reloads the analyzers that use the set.
+
+```console
+# List of sets and the rule count for each
+GET _synonyms
+
+# All rules in a set, and a single rule
+GET _synonyms/ko-domain
+GET _synonyms/ko-domain/laptop
+
+# Change one rule only
+PUT _synonyms/ko-domain/laptop
+{ "synonyms": "노트북, 랩탑, 랩톱" }
+
+# Delete one rule
+DELETE _synonyms/ko-domain/laptop
+```
+
 Each word in a rule is also analyzed by the chain in front of the synonym filter (Nori tokenizer, part-of-speech filter, lowercase). So whether a rule works depends on how its words come out of the analyzer. Every trap below starts here.
 
 ## Changes without reindexing
@@ -214,6 +233,34 @@ flowchart LR
   G --> H["Check the result with _validate/query"]
 ```
 
+Walking through the same steps by hand in Dev Tools looks like this. The validation index `syn-validator` uses the same analysis settings as the production index, except that its `ko_syn` filter has `"synonyms_set": "syn-validate"` and `"lenient": false`.
+
+```console
+# 1. First check that the validation index is green
+GET _cluster/health/syn-validator?wait_for_status=green&timeout=30s
+
+# 2. Put the candidate into the validation set and look only at failures
+PUT _synonyms/syn-validate/cand-1?filter_path=result,reload_analyzers_details._shards.failures
+{ "synonyms": "그리고, 그러나" }
+
+# 3. Delete it right away, pass or fail. If it stays, later candidates show its failure too, and the validation index goes RED on the next open
+DELETE _synonyms/syn-validate/cand-1
+
+# 4. Put only rules that passed into the production set
+PUT _synonyms/ko-domain/earphone
+{ "synonyms": "무선이어폰, 블루투스이어폰" }
+
+# 5. Clear the request cache that holds old results, then check the result
+POST catalog/_cache/clear?request=true
+
+GET catalog/_validate/query?explain
+{ "query": { "match": { "title": "블루투스이어폰" } } }
+```
+
+If the response to step 2 has a failure with `"index": "syn-validator"` and `failed to build synonyms`, the rule does not go into the production set. A rule that passes leaves only `{ "result": "created" }`. In step 5, "블루투스이어폰" became `(title:"무선 이어폰" title:"블루투스 이어폰")` (ECH 9.5.5).
+
+This is the function I use to run the same steps from a script.
+
 ```python
 def validate(rule_id, rule, val_set="syn-validate", val_index="syn-validator"):
     r = es.put(f"/_synonyms/{val_set}/{rule_id}", {"synonyms": rule})
@@ -244,8 +291,12 @@ Other rules I follow in production:
 PUT _synonyms/ko-brand/model3?refresh=false
 { "synonyms": "모델3, model3" }
 
+# Add each rule the same way with refresh=false
+
 POST catalog/_reload_search_analyzers
 ```
+
+Sending `match: model3` to `_validate/query?explain` before and after the reload shows the difference. Before the reload it was `title:model title:3`; after, `(title:"모델 3" title:"model 3")` (ECH 9.5.5).
 
 - **Write rules in the form the analyzer leaves behind.** Avoid forms with particles or suffixes attached and use the base noun. For words in the dictionary, use the dictionary form.
 - **Revalidate the whole set after a dictionary change.** Rules are analyzed by the same chain, so existing rules can drop out after a dictionary change.

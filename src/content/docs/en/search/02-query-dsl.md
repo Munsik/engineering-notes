@@ -1,7 +1,7 @@
 ---
 title: "Query DSL: cutting search cost with bool clauses and mappings"
 description: When to use query context and filter context and the bool clauses must, should, filter and must_not, the minimum_should_match default trap, when the query cache and the request cache actually apply, how default dynamic mapping, explicit mapping and the logs data stream mapping change search results and cost, and how to cut cost at index time and at request time, based on the official documentation and measurements on Elasticsearch 9.5.7.
-translatedFrom: 0ed8d314f874d05255aed37ee5125c9505de6725
+translatedFrom: 504be0810db7e932bee14d06e818aaf59df321f7
 sidebar:
   label: 02. Query DSL
   order: 2
@@ -15,6 +15,7 @@ The bigger difference comes from the mapping, not the query. In an index loaded 
 - Elasticsearch 9.5.x. The official documentation was rechecked in November 2026.
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). The data is 1 million synthetic log documents (`lab-logs`, one primary, one segment after force merge) and 300,000 documents from the same generator. On a single node, cache statistics and result counts mean more than absolute times. Test code and results are in [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-dsl).
 - Expensive query types (large terms aggregations, deep pagination, leading wildcards, scripts) and protection settings are covered in [Operations 06](../../operations/06-expensive-queries/).
+- The Dev Tools requests in this article are collected in [`labs/search/console/02-query-dsl.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). I ran all of them on ECH 9.5.5.
 :::
 
 ## Query context and filter context
@@ -104,6 +105,34 @@ GET lab-logs/_search
 - Keep `bool` nesting shallow. The official documentation also notes that deep nesting can slow queries down.
 - To see which condition matched, add `_name`. The name appears in `matched_queries` in the response.
 
+With all four clauses it looks like this. Only the search terms go in `must`, the condition that raises the ranking goes in `should`, and the rest goes in `filter` and `must_not`.
+
+```console
+GET lab-logs/_search
+{
+  "size": 3,
+  "_source": ["message"],
+  "query": {
+    "bool": {
+      "must": [
+        { "match": { "message": { "query": "connection pool", "operator": "and", "_name": "q_message" } } }
+      ],
+      "should": [
+        { "term": { "log.level": { "value": "ERROR", "_name": "boost_error" } } }
+      ],
+      "filter": [
+        { "terms": { "service.name": ["payment", "checkout"], "_name": "f_service" } }
+      ],
+      "must_not": [
+        { "term": { "labels.env": { "value": "stage", "_name": "x_stage" } } }
+      ]
+    }
+  }
+}
+```
+
+Each hit carries the names of the clauses it matched, such as `"matched_queries": ["q_message", "boost_error", "f_service"]`. Documents that are not ERROR lack `boost_error` and only score lower.
+
 ## Common queries
 
 | Query | Field types | Use for | Watch out |
@@ -125,6 +154,21 @@ I loaded the same 300,000 log documents three ways.
 - Into a regular index with no mapping (default dynamic mapping)
 - With an explicit mapping (`keyword`, `ip`, `long`, and `match_only_text` for `message`)
 - Into the `logs-lab-default` data stream (the built-in `logs-*-*` template)
+
+Looking at `term` on the index loaded without a mapping shows the difference right away.
+
+```console
+GET lab-map-dynamic/_count
+{ "query": { "term": { "host.name": "host-00007" } } }
+
+GET lab-map-dynamic/_count
+{ "query": { "term": { "host.name.keyword": "host-00007" } } }
+
+# Which types were assigned
+GET lab-map-dynamic/_mapping/field/host.*
+```
+
+The first request returns 0 hits and the second returns the matching count. The third response also shows that `host.ip` was mapped as `text` with a `keyword` subfield instead of `ip`.
 
 | Item | Default dynamic | Explicit mapping | Logs data stream default |
 | --- | --- | --- | --- |
@@ -161,6 +205,51 @@ The table shows three things.
 | Fields with one value per index | `constant_keyword` | Non-matching indices are skipped before the query runs. Same effect in ES\|QL |
 | Values used only for aggregation and sorting, never searched | `index: false` (doc values kept) | Saves disk. ES\|QL also reads doc values |
 
+This is the template I start from when creating a new log index. Unknown strings become `keyword`, and only known fields get explicit types. It goes the same way as the logs data stream default mapping, for cases where you use a regular index.
+
+```console
+PUT _index_template/lab-app-logs
+{
+  "index_patterns": ["lab-app-logs-*"],
+  "priority": 200,
+  "template": {
+    "settings": { "number_of_shards": 1 },
+    "mappings": {
+      "dynamic_templates": [
+        { "strings_as_keyword": {
+            "match_mapping_type": "string",
+            "mapping": { "type": "keyword", "ignore_above": 1024 }
+        } }
+      ],
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "message":    { "type": "match_only_text" },
+        "host":       { "properties": { "name": { "type": "keyword" }, "ip": { "type": "ip" } } },
+        "order_id":   { "type": "keyword", "fields": { "num": { "type": "long" } } },
+        "env":        { "type": "constant_keyword", "value": "prod" }
+      }
+    }
+  }
+}
+
+POST lab-app-logs-2026.11/_doc?refresh=true
+{ "@timestamp": "2026-11-29T01:00:00Z", "message": "order failed: payment timeout", "host": { "name": "host-00001", "ip": "10.0.0.1" }, "order_id": "1000123", "user": "user0001" }
+
+# CIDR, a numeric range and a term on a string that was not in the mapping (user) all match
+GET lab-app-logs-2026.11/_search
+{
+  "query": {
+    "bool": {
+      "filter": [
+        { "term": { "host.ip": "10.0.0.0/24" } },
+        { "range": { "order_id.num": { "gte": 1000000 } } },
+        { "term": { "user": "user0001" } }
+      ]
+    }
+  }
+}
+```
+
 For numeric IDs, I loaded the same 1 million values as `long` and as `keyword` and ran 300 `term` lookups. The median query phase in profile was 43µs for `long` and 43 to 52µs for `keyword`, so there was no difference at this size. On disk, `keyword` took 16.5MB and `long` 10.2MB. This test did not show at what scale or under what conditions the official recommendation (IDs as `keyword`) pays off (unverified).
 
 ## Work to do at index time
@@ -168,6 +257,25 @@ For numeric IDs, I loaded the same 1 million values as `long` and as `keyword` a
 These are the items in the official tuning guide that help Query DSL ([Tune for search speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)).
 
 - **Search fewer fields.** `multi_match` and `query_string` slow down as fields increase. Gather several fields into one with `copy_to` and search that field.
+
+  ```console
+  PUT lab-copyto
+  {
+    "mappings": {
+      "properties": {
+        "title":       { "type": "text", "copy_to": "all_text" },
+        "description": { "type": "text", "copy_to": "all_text" },
+        "brand":       { "type": "keyword", "copy_to": "all_text" },
+        "all_text":    { "type": "text" }
+      }
+    }
+  }
+
+  GET lab-copyto/_search
+  { "query": { "match": { "all_text": { "query": "nuri earphones", "operator": "and" } } } }
+  ```
+
+  `all_text` is not stored in `_source`; it exists only in the index. If you need per-field weights, keep using `^` in `multi_match`.
 - **Turn common ranges into values.** Instead of running a price range aggregation every time, index a `keyword` field such as `price_range` and use a `terms` aggregation.
 - **Avoid joins.** `nested` can make queries several times slower, and parent-child hundreds of times slower. If denormalization solves it, prefer that.
 - **`index_phrases`, `index_prefixes`**: Use them on `text` fields with many phrase or prefix searches. `index_prefixes` helps only Query DSL; ES|QL and EQL do not use it. `index_phrases` also helps ES|QL `MATCH_PHRASE`.
@@ -202,11 +310,50 @@ Rounding almost doubled query cache hits. The request cache, however, got no hit
 There was one exception. When the range covered all of the shard's data and Elasticsearch could drop the range condition (`now-4h/m` covering the whole data set), the request went into the request cache.
 Applications that repeat the same aggregation, such as dashboards, have to compute absolute times and send those to use the request cache.
 
+```console
+# Clear the cache before measuring
+POST lab-logs/_cache/clear
+
+# A repeated aggregation: size 0, absolute times
+GET lab-logs/_search?request_cache=true
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        { "range": { "@timestamp": { "gte": "2026-11-29T00:00:00Z", "lt": "2026-11-29T06:00:00Z" } } },
+        { "terms": { "log.level": ["ERROR", "WARN"] } }
+      ]
+    }
+  },
+  "aggs": { "by_service": { "terms": { "field": "service.name", "size": 10 } } }
+}
+
+# After sending the same request a few times, check the hit counts
+GET lab-logs/_stats/query_cache,request_cache?filter_path=_all.primaries.query_cache,_all.primaries.request_cache
+```
+
+If `request_cache.hit_count` rises with each request, the cache is in use. `query_cache.cache_count` is the number of filters currently in the cache.
+
 ### Don't count every hit
 
 `track_total_hits` defaults to 10,000. It counts exactly up to 10,000 hits and returns `"relation": "gte"` beyond that ([The search API](https://www.elastic.co/docs/solutions/search/the-search-api)).
 
 Sorting by `@timestamp` descending with a condition that matches 90% of documents, the default took 14ms, `true` 14ms and `false` 8ms. Under this condition the difference between the default and `true` was within measurement noise, and `false`, which counts nothing, was fastest. If "10,000 or more" is enough on screen, keep the default. For APIs that need no count, use `false`.
+
+```console
+GET lab-logs/_search
+{
+  "size": 20,
+  "track_total_hits": false,
+  "_source": false,
+  "fields": ["@timestamp", "host.name", "message"],
+  "sort": [{ "@timestamp": "desc" }],
+  "query": { "bool": { "filter": [{ "term": { "log.level": "ERROR" } }] } }
+}
+```
+
+The response has no `hits.total` at all. Check first that the screen does not use it.
 
 ### Other request-side settings
 
@@ -221,6 +368,20 @@ Sorting by `@timestamp` descending with a condition that matches 90% of document
 - Search Profiler in Kibana Dev Tools shows the same result as a chart.
 - Check `hit_count`, `miss_count` and `cache_count` in `GET <index>/_stats/query_cache,request_cache` to see whether the caches are actually used.
 - `_validate/query?explain` shows how the query is rewritten in Lucene. This is also where you see analyzers and synonyms applied.
+
+```console
+GET lab-logs/_validate/query?explain
+{ "query": { "bool": { "must": [{ "match": { "message": "pool exhausted" } }], "filter": [{ "term": { "service.name": "payment" } }] } } }
+
+GET lab-logs/_search
+{
+  "size": 0,
+  "profile": true,
+  "query": { "bool": { "must": [{ "term": { "service.name": "payment" } }], "filter": [{ "range": { "http.response.status_code": { "gte": 500 } } }] } }
+}
+```
+
+The `explanation` for the first request was `+(ConstantScore(message:pool) ConstantScore(message:exhausted)) #service.name:payment` (ECH 9.5.5). `+` marks a required clause that adds to the score, and `#` a filter with no score. Because the field is `match_only_text`, each word got a `ConstantScore`. For the second request, look at `profile.shards[].searches[].query` in the response for the time spent on each clause.
 
 ## Decision guide
 

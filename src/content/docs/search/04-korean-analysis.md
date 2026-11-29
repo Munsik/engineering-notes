@@ -13,6 +13,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch 9.5.x와 analysis-nori 플러그인 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔, Lucene 10.5.2)에서 했습니다. 상품 카탈로그는 지어낸 브랜드로 만든 synthetic 데이터 10만 건입니다. 실험 코드와 결과는 [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
+- 본문의 Dev Tools 요청은 [`labs/search/console/04-korean-analysis.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
 - 형태소 분석 결과는 Nori가 쓰는 mecab-ko-dic 사전에 따라 정해집니다. 아래 token은 이 버전의 결과이고, 버전이 바뀌면 일부 단어의 분석이 달라질 수 있습니다.
 :::
 
@@ -59,6 +60,22 @@ GET _analyze
 - standard는 띄어쓰기로만 나눕니다. "엘라스틱서치를"이 한 token이라 "엘라스틱서치"로 찾으면 0건입니다(실측).
 - `discard`는 사전에 복합명사로 등록된 단어(삼성전자, 휴대폰, 가곡역)를 나누고 원형을 버립니다. `none`은 나누지 않고, `mixed`는 원형과 나눈 것을 모두 냅니다.
 - 품사 필터 없이 tokenizer만 쓰면 "를", "와", "았" 같은 조사와 어미가 token으로 남습니다. 실제 analyzer에는 품사 필터를 꼭 넣습니다.
+
+표의 결과는 index를 만들지 않고 `_analyze`에 tokenizer 설정을 바로 넣어서 봅니다. 고객 데이터의 대표 문장 몇 개로 세 mode를 먼저 비교하면 index 설계가 빨라집니다.
+
+```console
+POST _analyze
+{ "analyzer": "nori", "text": "엘라스틱서치를 도입한 은행" }
+
+POST _analyze
+{ "tokenizer": { "type": "nori_tokenizer", "decompound_mode": "discard" }, "text": "삼성전자 갤럭시 휴대폰케이스" }
+
+POST _analyze
+{ "tokenizer": { "type": "nori_tokenizer", "decompound_mode": "mixed" }, "text": "삼성전자 갤럭시 휴대폰케이스" }
+
+POST _analyze
+{ "tokenizer": { "type": "nori_tokenizer", "decompound_mode": "none" }, "text": "삼성전자 갤럭시 휴대폰케이스" }
+```
 
 ## decompound_mode가 검색을 바꾸는 방식
 
@@ -151,6 +168,19 @@ mecab-ko-dic에 없는 신조어, 브랜드, 제품명, 사내 용어는 사용�
 | 파일 | `user_dictionary: "userdict_ko.txt"`(config 디렉터리 기준) | 사전이 커도 index 설정이 가벼움 | 모든 노드에 같은 파일. ECH는 bundle로 올림 |
 | inline | `user_dictionary_rules: ["오픈서치", "세종시 세종 시"]` | index template에 같이 버전 관리. 파일 배포가 없음 | index 설정과 cluster state에 들어감 |
 
+사전에 넣기 전에 `_analyze`에 inline 규칙과 품사 필터를 같이 주면 결과를 미리 봅니다. 기존 index와 cluster 설정은 바뀌지 않습니다.
+
+```console
+POST _analyze
+{
+  "tokenizer": { "type": "nori_tokenizer", "decompound_mode": "discard", "user_dictionary_rules": ["오픈서치", "비정상"] },
+  "filter": ["nori_part_of_speech", "lowercase"],
+  "text": "오픈서치에서 비정상 종료와 재시작"
+}
+```
+
+결과는 `오픈서치`, `비정상`, `종료`, `시작`입니다. 사전에 넣은 두 단어는 한 token으로 남았고, 사전에 없는 "재"는 기본 품사 필터가 지웠습니다.
+
 배포 형태에 따라 파일을 두는 방법이 다릅니다.
 
 - **self-managed**: 모든 노드의 config 디렉터리에 같은 파일을 둡니다. 파일을 바꾸면 노드마다 맞춰야 합니다.
@@ -195,6 +225,62 @@ flowchart TD
 - close, open 방식은 그 사이 index가 검색과 색인을 받지 못하고, `_update_by_query`가 끝날 때까지 결과가 섞입니다.
 - data stream은 rollover 뒤의 backing index부터 새 사전이 적용됩니다. 옛 backing index까지 맞추려면 그 index를 재색인해야 합니다.
 - 사전을 바꾸면 같은 analyzer를 쓰는 synonym rule의 분석 결과도 바뀝니다. synonym set도 같이 검증합니다([05](../05-synonyms/#안전한-변경-절차)).
+
+서비스 index는 아래 순서로 옮깁니다. lab에서 사전에 "누리폰"을 더한 `lab-catalog-v2`를 만들어 옮겼습니다. 새 index의 analysis 설정은 사전 줄만 다르고 나머지는 같습니다.
+
+```console
+# 1. 지금 index에서 새 단어가 어떻게 잘리는지 확인: 누리, 폰
+POST lab-catalog-v1/_analyze
+{ "field": "title", "text": "누리폰" }
+
+# 2. 사전을 바꾼 lab-catalog-v2를 만든 뒤 재색인
+POST _reindex?wait_for_completion=true&refresh=true
+{ "source": { "index": "lab-catalog-v1" }, "dest": { "index": "lab-catalog-v2" } }
+
+# 3. 건수와 대표 검색어 결과 비교
+GET _cat/indices/lab-catalog-v*?v&h=index,docs.count
+
+POST lab-catalog-v2/_analyze
+{ "field": "title", "text": "누리폰" }
+
+GET lab-catalog-v2/_search
+{ "query": { "match": { "title": "누리폰" } } }
+
+# 4. alias를 한 번에 전환
+POST _aliases
+{
+  "actions": [
+    { "remove": { "index": "lab-catalog-v1", "alias": "lab-catalog" } },
+    { "add":    { "index": "lab-catalog-v2", "alias": "lab-catalog" } }
+  ]
+}
+```
+
+작은 index를 그 자리에서 바꿀 때는 close와 open 사이에 사전을 바꾸고, `_update_by_query`로 기존 문서를 다시 색인합니다. `_settings`에는 바꾸는 tokenizer 정의를 통째로 넣습니다.
+
+```console
+POST lab-catalog-v1/_close
+
+PUT lab-catalog-v1/_settings
+{
+  "analysis": {
+    "tokenizer": {
+      "ko_tok": { "type": "nori_tokenizer", "decompound_mode": "discard", "discard_punctuation": true,
+                  "user_dictionary_rules": ["오픈서치", "비급여", "비정상", "누리폰"] }
+    }
+  }
+}
+
+POST lab-catalog-v1/_open
+
+# 여기서 match_phrase "누리폰"은 0건. 재색인 전이라 문서는 누리, 폰으로 남아 있음
+POST lab-catalog-v1/_update_by_query?conflicts=proceed&wait_for_completion=false
+
+# 응답의 task id로 진행 확인
+GET _tasks?actions=*byquery&detailed
+```
+
+lab에서도 open 직후 `match_phrase`가 0건이었고, `_update_by_query`가 끝난 뒤 1건이 됐습니다(ECH 9.5.5).
 
 사전에 넣을지 synonym으로 풀지는 [05](../05-synonyms/#사전과-synonym의-역할)에서 나눕니다. 형태소가 잘못 잘리는 문제는 사전으로, 표기만 다른 같은 말은 synonym으로 다룹니다.
 
@@ -246,7 +332,35 @@ PUT catalog-v1
 ```
 
 - `discard`를 색인과 검색 양쪽에 같게 둡니다. synonym과 같이 쓸 수 있고 구 검색도 맞습니다.
-- `discard`가 복합명사 검색에서 넓게 찾는 문제는 검색 query에서 `operator: "and"`나 `minimum_should_match`로 좁힙니다. 복합명사 원형 일치를 순위에 반영하고 싶으면 `none`으로 분석한 하위 필드를 두고 `should`로 점수를 더합니다. 이 순위 조정은 검색 품질 글에서 측정과 함께 다룰 예정입니다.
+- `discard`가 복합명사 검색에서 넓게 찾는 문제는 검색 query에서 `operator: "and"`나 `minimum_should_match`로 좁힙니다. 복합명사 원형 일치를 순위에 반영하고 싶으면 `none`으로 분석한 하위 필드를 두고 `should`로 점수를 더합니다. 이 순위 조정은 검색 품질 글에서 측정과 함께 다룰 예정입니다. 위 `catalog-v1` 설정에 tokenizer와 analyzer를 하나씩 더하고, `title`에 하위 필드를 둡니다. 아래는 더한 부분만 적었습니다.
+
+  ```json
+  "tokenizer": {
+    "ko_tok_whole": { "type": "nori_tokenizer", "decompound_mode": "none", "discard_punctuation": true,
+                      "user_dictionary_rules": ["오픈서치", "비급여", "비정상"] }
+  },
+  "analyzer": {
+    "ko_whole": { "tokenizer": "ko_tok_whole", "filter": ["ko_pos", "nori_readingform", "lowercase"] }
+  },
+  "title": {
+    "type": "text", "analyzer": "ko_index", "search_analyzer": "ko_search",
+    "fields": { "whole": { "type": "text", "analyzer": "ko_whole" } }
+  }
+  ```
+
+  ```console
+  GET catalog/_search
+  {
+    "query": {
+      "bool": {
+        "must":   [ { "match": { "title": { "query": "휴대폰", "operator": "and" } } } ],
+        "should": [ { "match": { "title.whole": "휴대폰" } } ]
+      }
+    }
+  }
+  ```
+
+  "투명 휴대폰케이스", "5G 스마트폰 128GB", "휴대폰 거치대", "누리폰 전용 투명 케이스" 네 건으로 시험했습니다. 기본 `match`는 네 건을 모두 돌려줬고, 위 query는 휴대폰 거치대와 휴대폰케이스 두 건만 돌려줬습니다. `title.whole`에서 휴대폰케이스는 `휴대폰`, `케이스`로 나뉘므로 두 문서 모두 `should` 점수를 받았습니다(ECH 9.5.5).
 - `ko_index`와 `ko_search`는 지금은 같지만 처음부터 나눠 둡니다. 나중에 search analyzer에만 synonym을 붙일 때 매핑을 바꾸지 않아도 됩니다.
 - index 이름에 버전을 붙이고 alias로 검색합니다(`catalog` → `catalog-v1`). 사전을 바꿀 때 새 index로 옮기기 쉽습니다.
 

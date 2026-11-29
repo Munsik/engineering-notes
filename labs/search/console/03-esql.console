@@ -1,0 +1,120 @@
+# 03. ES|QL (lab-logs)
+
+# 최근 15분 서비스별 오류율. 시간 범위와 WHERE를 먼저, 집계별 WHERE로 조건부 집계
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE @timestamp >= NOW() - 15 minutes
+    | STATS total = COUNT(*), errors = COUNT(*) WHERE log.level == "ERROR" BY service.name
+    | EVAL error_rate = ROUND(errors * 100.0 / total, 2)
+    | SORT error_rate DESC
+    | LIMIT 10
+  """
+}
+
+# 5분 단위 오류 추이
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE @timestamp >= NOW() - 3 hours AND log.level == "ERROR"
+    | STATS errors = COUNT(*) BY bucket = BUCKET(@timestamp, 5 minutes)
+    | SORT bucket
+    | LIMIT 50
+  """
+}
+
+# 비슷한 오류 메시지끼리 묶기
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+    | STATS c = COUNT(*) BY pattern = CATEGORIZE(message)
+    | SORT c DESC
+    | LIMIT 10
+  """
+}
+
+# 행을 유지한 채 그룹 값을 붙이기: host가 서비스 오류에서 차지하는 비율
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+    | STATS host_errors = COUNT(*) BY service.name, host.name
+    | INLINE STATS service_errors = SUM(host_errors) BY service.name
+    | EVAL share = ROUND(host_errors * 100.0 / service_errors, 1)
+    | SORT share DESC
+    | LIMIT 10
+  """
+}
+
+# 메시지에서 값을 뽑아 집계. 파싱 전에 WHERE로 행을 줄임
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE @timestamp >= NOW() - 1 hour AND service.name == "payment" AND MATCH(message, "completed")
+    | DISSECT message "%{verb} %{path} completed status=%{status} duration=%{duration}ms user=%{user}"
+    | EVAL duration_ms = TO_LONG(duration)
+    | STATS p50 = PERCENTILE(duration_ms, 50), p95 = PERCENTILE(duration_ms, 95), n = COUNT(*) BY verb
+  """
+}
+
+# LOOKUP JOIN: 서비스 담당 팀을 붙이기. lookup index는 작게, JOIN 전에 거름
+PUT lab-service-owners
+{
+  "settings": { "index.mode": "lookup" },
+  "mappings": { "properties": { "service.name": { "type": "keyword" }, "team": { "type": "keyword" }, "oncall": { "type": "keyword" } } }
+}
+
+POST lab-service-owners/_bulk?refresh=true
+{ "index": {} }
+{ "service.name": "payment", "team": "pay-platform", "oncall": "pay-oncall" }
+{ "index": {} }
+{ "service.name": "checkout", "team": "commerce", "oncall": "commerce-oncall" }
+{ "index": {} }
+{ "service.name": "auth", "team": "identity", "oncall": "identity-oncall" }
+
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+    | STATS errors = COUNT(*) BY service.name
+    | LOOKUP JOIN lab-service-owners ON service.name
+    | SORT errors DESC
+    | KEEP service.name, team, oncall, errors
+  """
+}
+
+# 검색 함수와 점수. METADATA _score를 요청해야 점수를 계산함
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs METADATA _score
+    | WHERE @timestamp >= NOW() - 1 hour
+    | WHERE MATCH(message, "connection pool exhausted", {"operator": "AND"})
+    | SORT _score DESC
+    | KEEP @timestamp, service.name, message, _score
+    | LIMIT 5
+  """
+}
+
+# pushdown 확인: 둘을 profile로 비교. 위는 LuceneCountOperator, 아래는 FilterOperator가 생김
+POST _query
+{
+  "query": """FROM lab-logs | WHERE service.name == "payment" | STATS c = COUNT(*)""",
+  "profile": true
+}
+
+POST _query
+{
+  "query": """FROM lab-logs | EVAL s = CONCAT(service.name, "") | WHERE s == "payment" | STATS c = COUNT(*)""",
+  "profile": true
+}
+
+# 정리
+DELETE lab-service-owners

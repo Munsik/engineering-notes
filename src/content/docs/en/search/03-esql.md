@@ -1,7 +1,7 @@
 ---
 title: "Writing fast ES|QL for search"
 description: The main ES|QL commands and their GA status by version, the difference between filters and search functions (MATCH, MATCH_PHRASE, QSTR, KQL) and how scoring works, which conditions get pushed down to Lucene and which do not, how text fields behave, and the official anti-patterns, with measurements on Elasticsearch 9.5.7.
-translatedFrom: 0ed8d314f874d05255aed37ee5125c9505de6725
+translatedFrom: 504be0810db7e932bee14d06e818aaf59df321f7
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -15,6 +15,7 @@ Most of it can be avoided once you know which conditions use the Lucene index an
 - Elasticsearch and Kibana 9.5.x. The official documentation was rechecked in November 2026. Commands went GA in different versions, so the table lists them.
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). With one node and small data, comparisons mean more than absolute values. Each measurement was repeated twice and the tables show the median of the two runs. Test code and results are in [`labs/search/esql/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
 - Data: 1 million synthetic log documents (`lab-logs`, explicit mapping, `message` as `match_only_text`) and 300,000 documents (`lab-map-dynamic`, default dynamic mapping, `message` as `text`). The generator is [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen).
+- The Dev Tools requests in this article are collected in [`labs/search/console/03-esql.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). I ran all of them on ECH 9.5.5.
 :::
 
 ## Main commands
@@ -110,12 +111,22 @@ When a `WHERE` condition is rewritten into a Lucene query and pushed down, non-m
 Check the operator names in a `profile: true` response. If a query is attached to `LuceneSourceOperator` or `LuceneCountOperator`, the filtering happened in Lucene. If there is a separate `FilterOperator`, rows were read first and filtered afterwards.
 
 ```console
+# Comparing the field as is: only LuceneCountOperator
 POST _query
 {
-  "query": "FROM lab-logs | WHERE service.name == \"payment\" | STATS c = COUNT(*)",
+  "query": """FROM lab-logs | WHERE service.name == "payment" | STATS c = COUNT(*)""",
+  "profile": true
+}
+
+# Condition on a computed column: LuceneSourceOperator, ValuesSourceReaderOperator and FilterOperator appear
+POST _query
+{
+  "query": """FROM lab-logs | EVAL s = CONCAT(service.name, "") | WHERE s == "payment" | STATS c = COUNT(*)""",
   "profile": true
 }
 ```
+
+The operator names are in `profile.drivers[].operators[].operator` in the response. Both requests return the same count.
 
 | Condition | Operator | took |
 | --- | --- | --- |
@@ -190,6 +201,99 @@ A top 10 aggregation counting ERROR by host over the last 4 hours took 4ms as a 
 - Filter before `LOOKUP JOIN`, and keep the lookup index small.
 - For time series data streams, use `TS` instead of `FROM` (GA in 9.4).
 - For dashboard aggregations where approximate values are enough, consider approximate `STATS` (preview in 9.4).
+
+## Queries I keep reusing
+
+These are shapes that come up again and again in log analysis. Each puts the time range and `WHERE` first and keeps only the columns it needs. In the Discover ES|QL editor, paste only what is inside `query`.
+
+**Error rate per service.** Per-aggregation `WHERE` counts the total and the errors in one pass.
+
+```console
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE @timestamp >= NOW() - 15 minutes
+    | STATS total = COUNT(*), errors = COUNT(*) WHERE log.level == "ERROR" BY service.name
+    | EVAL error_rate = ROUND(errors * 100.0 / total, 2)
+    | SORT error_rate DESC
+    | LIMIT 10
+  """
+}
+```
+
+**Five-minute trend.** Give `BUCKET` an interval and it groups timestamps by that interval. Do not group `BY` the raw timestamp, which has a huge number of distinct values.
+
+```sql
+FROM lab-logs
+| WHERE @timestamp >= NOW() - 3 hours AND log.level == "ERROR"
+| STATS errors = COUNT(*) BY bucket = BUCKET(@timestamp, 5 minutes)
+| SORT bucket
+```
+
+**Grouping similar messages.** `CATEGORIZE` (GA in 9.1) counts messages with the same shape as one group even when numbers and IDs differ. I use it to see what kind of errors I am looking at.
+
+```sql
+FROM lab-logs
+| WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+| STATS c = COUNT(*) BY pattern = CATEGORIZE(message)
+| SORT c DESC
+| LIMIT 10
+```
+
+In the lab this returned patterns such as `.*?connection.+?pool.+?exhausted.+?for.+?datasource...` with their counts. Values that change every time, such as `active=447`, drop out of the pattern.
+
+**Adding a group value while keeping rows.** This computes each host's share of its service's errors. `INLINE STATS` (GA in 9.3) adds the group total as a column without reducing rows.
+
+```sql
+FROM lab-logs
+| WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+| STATS host_errors = COUNT(*) BY service.name, host.name
+| INLINE STATS service_errors = SUM(host_errors) BY service.name
+| EVAL share = ROUND(host_errors * 100.0 / service_errors, 1)
+| SORT share DESC
+| LIMIT 10
+```
+
+**Extracting a value from the message and computing percentiles.** Reduce rows with `MATCH` and `WHERE` before parsing. As shown above, the number of rows read sets the time.
+
+```sql
+FROM lab-logs
+| WHERE @timestamp >= NOW() - 1 hour AND service.name == "payment" AND MATCH(message, "completed")
+| DISSECT message "%{verb} %{path} completed status=%{status} duration=%{duration}ms user=%{user}"
+| EVAL duration_ms = TO_LONG(duration)
+| STATS p50 = PERCENTILE(duration_ms, 50), p95 = PERCENTILE(duration_ms, 95), n = COUNT(*) BY verb
+```
+
+**Adding the owning team.** `LOOKUP JOIN` (GA in 9.1) joins an index with `index.mode: lookup`. As the official guidance says, keep the lookup index small and join after an aggregation has reduced the rows. That leaves fewer rows to join.
+
+```console
+PUT lab-service-owners
+{
+  "settings": { "index.mode": "lookup" },
+  "mappings": { "properties": { "service.name": { "type": "keyword" }, "team": { "type": "keyword" }, "oncall": { "type": "keyword" } } }
+}
+
+POST lab-service-owners/_bulk?refresh=true
+{ "index": {} }
+{ "service.name": "payment", "team": "pay-platform", "oncall": "pay-oncall" }
+{ "index": {} }
+{ "service.name": "checkout", "team": "commerce", "oncall": "commerce-oncall" }
+
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+    | STATS errors = COUNT(*) BY service.name
+    | LOOKUP JOIN lab-service-owners ON service.name
+    | SORT errors DESC
+    | KEEP service.name, team, oncall, errors
+  """
+}
+```
+
+Services missing from the lookup index were not dropped; their `team` and `oncall` came back as `null`. That also makes it a quick way to find services with no owner.
 
 ## Finding slow queries
 

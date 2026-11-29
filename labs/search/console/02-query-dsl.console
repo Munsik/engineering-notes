@@ -1,0 +1,164 @@
+# 02. Query DSL (lab-logs, lab-map-dynamic)
+
+# 점수가 필요 없는 조건은 filter에, OR 조건은 should만 든 bool을 filter 안에
+GET lab-logs/_search
+{
+  "size": 5,
+  "_source": ["@timestamp", "service.name", "log.level", "http.response.status_code"],
+  "query": {
+    "bool": {
+      "filter": [
+        { "term": { "service.name": "payment" } },
+        { "range": { "@timestamp": { "gte": "now-1h/m", "lte": "now/m" } } },
+        { "bool": {
+            "should": [
+              { "term": { "log.level": "ERROR" } },
+              { "term": { "http.response.status_code": 503 } }
+            ]
+        } }
+      ]
+    }
+  }
+}
+
+# 검색어는 must, 나머지는 filter. _name으로 어떤 조건이 맞았는지 확인
+GET lab-logs/_search
+{
+  "size": 3,
+  "_source": ["message"],
+  "query": {
+    "bool": {
+      "must": [
+        { "match": { "message": { "query": "connection pool", "operator": "and", "_name": "q_message" } } }
+      ],
+      "should": [
+        { "term": { "log.level": { "value": "ERROR", "_name": "boost_error" } } }
+      ],
+      "filter": [
+        { "terms": { "service.name": ["payment", "checkout"], "_name": "f_service" } }
+      ],
+      "must_not": [
+        { "term": { "labels.env": { "value": "stage", "_name": "x_stage" } } }
+      ]
+    }
+  }
+}
+
+# query cache와 request cache가 실제로 쓰이는지 확인
+GET lab-logs/_stats/query_cache,request_cache?filter_path=_all.primaries.query_cache.hit_count,_all.primaries.query_cache.miss_count,_all.primaries.query_cache.cache_count,_all.primaries.request_cache.hit_count,_all.primaries.request_cache.miss_count
+
+# 측정 전에 cache 비우기
+POST lab-logs/_cache/clear
+
+# 대시보드처럼 반복하는 집계: size 0, 절대 시각. request cache 대상
+GET lab-logs/_search?request_cache=true
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        { "range": { "@timestamp": { "gte": "2026-11-29T00:00:00Z", "lt": "2026-11-29T06:00:00Z" } } },
+        { "terms": { "log.level": ["ERROR", "WARN"] } }
+      ]
+    }
+  },
+  "aggs": { "by_service": { "terms": { "field": "service.name", "size": 10 } } }
+}
+
+# 건수가 필요 없는 목록 API: track_total_hits false, 필요한 필드만
+GET lab-logs/_search
+{
+  "size": 20,
+  "track_total_hits": false,
+  "_source": false,
+  "fields": ["@timestamp", "host.name", "message"],
+  "sort": [{ "@timestamp": "desc" }],
+  "query": { "bool": { "filter": [{ "term": { "log.level": "ERROR" } }] } }
+}
+
+# 매핑 없이 넣은 index의 함정: text 필드에 term은 0건, .keyword는 맞음
+GET lab-map-dynamic/_count
+{ "query": { "term": { "host.name": "host-00007" } } }
+
+GET lab-map-dynamic/_count
+{ "query": { "term": { "host.name.keyword": "host-00007" } } }
+
+# 어떤 타입으로 잡혔는지 확인
+GET lab-map-dynamic/_mapping/field/host.*
+
+# 로그용 index template: 알 수 없는 문자열은 keyword, 메시지는 match_only_text,
+# IP는 ip, 숫자 ID는 keyword에 long multi-field
+PUT _index_template/lab-app-logs
+{
+  "index_patterns": ["lab-app-logs-*"],
+  "priority": 200,
+  "template": {
+    "settings": { "number_of_shards": 1 },
+    "mappings": {
+      "dynamic_templates": [
+        { "strings_as_keyword": {
+            "match_mapping_type": "string",
+            "mapping": { "type": "keyword", "ignore_above": 1024 }
+        } }
+      ],
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "message":    { "type": "match_only_text" },
+        "host":       { "properties": { "name": { "type": "keyword" }, "ip": { "type": "ip" } } },
+        "order_id":   { "type": "keyword", "fields": { "num": { "type": "long" } } },
+        "env":        { "type": "constant_keyword", "value": "prod" }
+      }
+    }
+  }
+}
+
+POST lab-app-logs-2026.11/_doc?refresh=true
+{ "@timestamp": "2026-11-29T01:00:00Z", "message": "order failed: payment timeout", "host": { "name": "host-00001", "ip": "10.0.0.1" }, "order_id": "1000123", "user": "user0001" }
+
+GET lab-app-logs-2026.11/_search
+{
+  "query": {
+    "bool": {
+      "filter": [
+        { "term": { "host.ip": "10.0.0.0/24" } },
+        { "range": { "order_id.num": { "gte": 1000000 } } },
+        { "term": { "user": "user0001" } }
+      ]
+    }
+  }
+}
+
+# 여러 필드를 copy_to로 한 필드에 모아 그 필드만 검색
+PUT lab-copyto
+{
+  "mappings": {
+    "properties": {
+      "title":       { "type": "text", "copy_to": "all_text" },
+      "description": { "type": "text", "copy_to": "all_text" },
+      "brand":       { "type": "keyword", "copy_to": "all_text" },
+      "all_text":    { "type": "text" }
+    }
+  }
+}
+
+POST lab-copyto/_doc?refresh=true
+{ "title": "wireless earphones", "description": "noise cancelling, long battery", "brand": "nuri" }
+
+GET lab-copyto/_search
+{ "query": { "match": { "all_text": { "query": "nuri earphones", "operator": "and" } } } }
+
+# query가 Lucene에서 어떻게 바뀌는지, 어디서 시간이 드는지
+GET lab-logs/_validate/query?explain
+{ "query": { "bool": { "must": [{ "match": { "message": "pool exhausted" } }], "filter": [{ "term": { "service.name": "payment" } }] } } }
+
+GET lab-logs/_search
+{
+  "size": 0,
+  "profile": true,
+  "query": { "bool": { "must": [{ "term": { "service.name": "payment" } }], "filter": [{ "range": { "http.response.status_code": { "gte": 500 } } }] } }
+}
+
+# 정리
+DELETE lab-app-logs-2026.11
+DELETE _index_template/lab-app-logs
+DELETE lab-copyto

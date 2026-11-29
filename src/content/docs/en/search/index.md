@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, and run the Synonyms API, in the order you need them to find the right data fast.
-translatedFrom: db1eddb35e016f5a71dedf69192abeadbec4f99f
+translatedFrom: 504be0810db7e932bee14d06e818aaf59df321f7
 sidebar:
   label: Overview
   order: 0
@@ -17,7 +17,7 @@ Korean search is the default scenario. The same principles apply to searching lo
 - Elasticsearch and Kibana 9.5.x. Each article states its version and test environment at the top.
 - Deployment types covered are self-managed and Elastic Cloud Hosted (ECH).
 - Facts checked against the official documentation link to their source. Judgments and recommendations without a source come from my own field experience, and anything not yet verified is marked "(unverified)". Facts checked against source code or my own runs say so next to them.
-- Test code and results are in [`labs/search/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search) in the repository.
+- Test code and results are in [`labs/search/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search) in the repository. For each article, the Dev Tools requests in the text are collected as `.console` files in [`labs/search/console/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). Paste one into Dev Tools and run it from the top.
 :::
 
 ## Contents

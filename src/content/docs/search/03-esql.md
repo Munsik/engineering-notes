@@ -14,6 +14,7 @@ ES|QL은 pipe로 이어 쓰기 때문에 SQL처럼 읽히고, 처음 쓰는 사�
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. command마다 GA 버전이 달라 표에 따로 적었습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 단일 노드이고 데이터가 작아 절대값보다 비교에 의미가 있습니다. 측정은 두 번씩 반복했고 표에는 두 번의 중앙값을 적었습니다. 실험 코드와 결과는 [`labs/search/esql/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - 데이터: synthetic 로그 100만 건(`lab-logs`, 명시 매핑, `message`는 `match_only_text`)과 30만 건(`lab-map-dynamic`, dynamic 기본 매핑, `message`는 `text`). 생성기는 [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen)입니다.
+- 본문의 Dev Tools 요청은 [`labs/search/console/03-esql.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
 :::
 
 ## 주요 command
@@ -109,12 +110,22 @@ FROM lab-logs METADATA _score
 내려갔는지는 `profile: true` 응답의 operator 이름으로 봅니다. `LuceneSourceOperator`나 `LuceneCountOperator`에 query가 붙어 있으면 Lucene에서 거른 경우이고, `FilterOperator`가 따로 있으면 행을 읽은 뒤 거른 경우입니다.
 
 ```console
+# 필드를 그대로 비교: LuceneCountOperator만 나옴
 POST _query
 {
-  "query": "FROM lab-logs | WHERE service.name == \"payment\" | STATS c = COUNT(*)",
+  "query": """FROM lab-logs | WHERE service.name == "payment" | STATS c = COUNT(*)""",
+  "profile": true
+}
+
+# 계산한 열에 조건: LuceneSourceOperator, ValuesSourceReaderOperator, FilterOperator가 나옴
+POST _query
+{
+  "query": """FROM lab-logs | EVAL s = CONCAT(service.name, "") | WHERE s == "payment" | STATS c = COUNT(*)""",
   "profile": true
 }
 ```
+
+operator 이름은 응답의 `profile.drivers[].operators[].operator`에 있습니다. 두 요청은 같은 건수를 돌려줍니다.
 
 | 조건 | operator | took |
 | --- | --- | --- |
@@ -189,6 +200,99 @@ FROM lab-logs
 - `LOOKUP JOIN` 앞에서 거르고, lookup index는 작게 유지합니다.
 - 시계열 data stream은 `FROM` 대신 `TS`를 씁니다(9.4 GA).
 - 대략적인 값이면 되는 대시보드 집계는 approximate `STATS`(9.4 preview)를 검토합니다.
+
+## 자주 쓰는 query 묶음
+
+로그 분석에서 반복해서 쓰는 모양입니다. 모두 시간 범위와 `WHERE`를 먼저 두고, 필요한 열만 남깁니다. Discover의 ES|QL 편집기에는 `query` 안의 내용만 붙여 넣습니다.
+
+**서비스별 오류율.** 집계별 `WHERE`로 전체 건수와 오류 건수를 한 번에 셉니다.
+
+```console
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE @timestamp >= NOW() - 15 minutes
+    | STATS total = COUNT(*), errors = COUNT(*) WHERE log.level == "ERROR" BY service.name
+    | EVAL error_rate = ROUND(errors * 100.0 / total, 2)
+    | SORT error_rate DESC
+    | LIMIT 10
+  """
+}
+```
+
+**5분 단위 추이.** `BUCKET`에 간격을 주면 그 간격으로 시각을 묶습니다. 고유값이 많은 원래 시각으로 `BY`를 하지 않습니다.
+
+```sql
+FROM lab-logs
+| WHERE @timestamp >= NOW() - 3 hours AND log.level == "ERROR"
+| STATS errors = COUNT(*) BY bucket = BUCKET(@timestamp, 5 minutes)
+| SORT bucket
+```
+
+**비슷한 메시지끼리 묶기.** `CATEGORIZE`(9.1 GA)는 숫자와 ID가 달라도 같은 모양의 메시지를 한 묶음으로 셉니다. 처음 보는 오류가 어떤 종류인지 볼 때 씁니다.
+
+```sql
+FROM lab-logs
+| WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+| STATS c = COUNT(*) BY pattern = CATEGORIZE(message)
+| SORT c DESC
+| LIMIT 10
+```
+
+lab에서는 `.*?connection.+?pool.+?exhausted.+?for.+?datasource...` 같은 pattern과 건수가 나왔습니다. `active=447`처럼 매번 다른 값은 pattern에서 빠집니다.
+
+**행을 남긴 채 그룹 값 붙이기.** host가 그 서비스 오류에서 차지하는 비율을 구합니다. `INLINE STATS`(9.3 GA)는 행을 줄이지 않고 그룹 합계를 열로 붙입니다.
+
+```sql
+FROM lab-logs
+| WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+| STATS host_errors = COUNT(*) BY service.name, host.name
+| INLINE STATS service_errors = SUM(host_errors) BY service.name
+| EVAL share = ROUND(host_errors * 100.0 / service_errors, 1)
+| SORT share DESC
+| LIMIT 10
+```
+
+**메시지에서 값을 뽑아 분위수 구하기.** 파싱 전에 `MATCH`와 `WHERE`로 행을 줄입니다. 위에서 본 대로 읽는 행 수가 시간을 정합니다.
+
+```sql
+FROM lab-logs
+| WHERE @timestamp >= NOW() - 1 hour AND service.name == "payment" AND MATCH(message, "completed")
+| DISSECT message "%{verb} %{path} completed status=%{status} duration=%{duration}ms user=%{user}"
+| EVAL duration_ms = TO_LONG(duration)
+| STATS p50 = PERCENTILE(duration_ms, 50), p95 = PERCENTILE(duration_ms, 95), n = COUNT(*) BY verb
+```
+
+**담당 팀 붙이기.** `LOOKUP JOIN`(9.1 GA)은 `index.mode: lookup`인 index와 붙입니다. 공식 권장대로 lookup index는 작게 두고, 집계로 행을 줄인 뒤 붙입니다. 조인할 행이 적어집니다.
+
+```console
+PUT lab-service-owners
+{
+  "settings": { "index.mode": "lookup" },
+  "mappings": { "properties": { "service.name": { "type": "keyword" }, "team": { "type": "keyword" }, "oncall": { "type": "keyword" } } }
+}
+
+POST lab-service-owners/_bulk?refresh=true
+{ "index": {} }
+{ "service.name": "payment", "team": "pay-platform", "oncall": "pay-oncall" }
+{ "index": {} }
+{ "service.name": "checkout", "team": "commerce", "oncall": "commerce-oncall" }
+
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+    | STATS errors = COUNT(*) BY service.name
+    | LOOKUP JOIN lab-service-owners ON service.name
+    | SORT errors DESC
+    | KEEP service.name, team, oncall, errors
+  """
+}
+```
+
+lookup index에 없는 서비스는 행이 빠지지 않고 `team`, `oncall`이 `null`로 나왔습니다. 담당이 정해지지 않은 서비스를 찾는 데도 씁니다.
 
 ## 느린 query 찾기
 

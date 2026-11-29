@@ -1,0 +1,183 @@
+# 04. 한국어 분석기 (analysis-nori 플러그인 필요)
+
+# standard와 nori를 같은 문장으로 비교
+POST _analyze
+{ "analyzer": "standard", "text": "엘라스틱서치를 도입한 은행" }
+
+POST _analyze
+{ "analyzer": "nori", "text": "엘라스틱서치를 도입한 은행" }
+
+# decompound_mode 세 가지를 tokenizer만으로 비교
+POST _analyze
+{ "tokenizer": { "type": "nori_tokenizer", "decompound_mode": "discard" }, "text": "삼성전자 갤럭시 휴대폰케이스" }
+
+POST _analyze
+{ "tokenizer": { "type": "nori_tokenizer", "decompound_mode": "mixed" }, "text": "삼성전자 갤럭시 휴대폰케이스" }
+
+POST _analyze
+{ "tokenizer": { "type": "nori_tokenizer", "decompound_mode": "none" }, "text": "삼성전자 갤럭시 휴대폰케이스" }
+
+# 사전에 넣기 전에 inline 규칙과 품사 필터로 미리 시험. index와 cluster 설정은 바뀌지 않음
+POST _analyze
+{
+  "tokenizer": { "type": "nori_tokenizer", "decompound_mode": "discard", "user_dictionary_rules": ["오픈서치", "비정상"] },
+  "filter": ["nori_part_of_speech", "lowercase"],
+  "text": "오픈서치에서 비정상 종료와 재시작"
+}
+
+# 권장 구성. 색인과 검색 모두 discard, 사전은 inline, title.whole은 none으로 나눈 하위 필드
+PUT lab-catalog-v1
+{
+  "settings": {
+    "analysis": {
+      "tokenizer": {
+        "ko_tok": {
+          "type": "nori_tokenizer",
+          "decompound_mode": "discard",
+          "discard_punctuation": true,
+          "user_dictionary_rules": ["오픈서치", "비급여", "비정상"]
+        },
+        "ko_tok_whole": {
+          "type": "nori_tokenizer",
+          "decompound_mode": "none",
+          "discard_punctuation": true,
+          "user_dictionary_rules": ["오픈서치", "비급여", "비정상"]
+        }
+      },
+      "filter": { "ko_pos": { "type": "nori_part_of_speech" } },
+      "analyzer": {
+        "ko_index":  { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase"] },
+        "ko_search": { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase"] },
+        "ko_whole":  { "tokenizer": "ko_tok_whole", "filter": ["ko_pos", "nori_readingform", "lowercase"] }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "title": {
+        "type": "text", "analyzer": "ko_index", "search_analyzer": "ko_search",
+        "fields": { "whole": { "type": "text", "analyzer": "ko_whole" } }
+      },
+      "brand":    { "type": "keyword" },
+      "category": { "type": "keyword" }
+    }
+  }
+}
+
+# 실제 mapping이 쓰는 analyzer로 확인
+POST lab-catalog-v1/_analyze
+{ "field": "title", "text": "휴대폰케이스" }
+
+POST lab-catalog-v1/_analyze
+{ "field": "title.whole", "text": "휴대폰케이스" }
+
+POST lab-catalog-v1/_bulk?refresh=true
+{ "index": { "_id": "1" } }
+{ "title": "투명 휴대폰케이스", "brand": "nuri", "category": "phone-case" }
+{ "index": { "_id": "2" } }
+{ "title": "5G 스마트폰 128GB", "brand": "nuri", "category": "smartphone" }
+{ "index": { "_id": "3" } }
+{ "title": "휴대폰 거치대", "brand": "dalbit", "category": "accessory" }
+{ "index": { "_id": "4" } }
+{ "title": "누리폰 전용 투명 케이스", "brand": "nuri", "category": "phone-case" }
+
+POST _aliases
+{ "actions": [ { "add": { "index": "lab-catalog-v1", "alias": "lab-catalog" } } ] }
+
+# discard에서 "휴대폰"은 휴대 OR 폰이 되어 스마트폰까지 걸림
+GET lab-catalog/_search
+{ "query": { "match": { "title": "휴대폰" } } }
+
+# operator and로 좁히고, 복합명사 원형이 맞은 문서는 title.whole로 점수를 더함
+GET lab-catalog/_search
+{
+  "query": {
+    "bool": {
+      "must":   [ { "match": { "title": { "query": "휴대폰", "operator": "and" } } } ],
+      "should": [ { "match": { "title.whole": "휴대폰" } } ]
+    }
+  }
+}
+
+# 사전 변경(서비스 index): 사전에 "누리폰"을 더한 새 index를 만들고, reindex, 비교, alias 전환
+POST lab-catalog-v1/_analyze
+{ "field": "title", "text": "누리폰" }
+
+PUT lab-catalog-v2
+{
+  "settings": {
+    "analysis": {
+      "tokenizer": {
+        "ko_tok": { "type": "nori_tokenizer", "decompound_mode": "discard", "discard_punctuation": true,
+                    "user_dictionary_rules": ["오픈서치", "비급여", "비정상", "누리폰"] },
+        "ko_tok_whole": { "type": "nori_tokenizer", "decompound_mode": "none", "discard_punctuation": true,
+                          "user_dictionary_rules": ["오픈서치", "비급여", "비정상", "누리폰"] }
+      },
+      "filter": { "ko_pos": { "type": "nori_part_of_speech" } },
+      "analyzer": {
+        "ko_index":  { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase"] },
+        "ko_search": { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase"] },
+        "ko_whole":  { "tokenizer": "ko_tok_whole", "filter": ["ko_pos", "nori_readingform", "lowercase"] }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "title": { "type": "text", "analyzer": "ko_index", "search_analyzer": "ko_search",
+                 "fields": { "whole": { "type": "text", "analyzer": "ko_whole" } } },
+      "brand":    { "type": "keyword" },
+      "category": { "type": "keyword" }
+    }
+  }
+}
+
+POST _reindex?wait_for_completion=true&refresh=true
+{ "source": { "index": "lab-catalog-v1" }, "dest": { "index": "lab-catalog-v2" } }
+
+GET _cat/indices/lab-catalog-v*?v&h=index,docs.count
+
+# 대표 검색어 결과를 두 index에서 비교한 뒤 한 번에 전환
+POST lab-catalog-v2/_analyze
+{ "field": "title", "text": "누리폰" }
+
+GET lab-catalog-v2/_search
+{ "query": { "match": { "title": "누리폰" } } }
+
+POST _aliases
+{
+  "actions": [
+    { "remove": { "index": "lab-catalog-v1", "alias": "lab-catalog" } },
+    { "add":    { "index": "lab-catalog-v2", "alias": "lab-catalog" } }
+  ]
+}
+
+GET _alias/lab-catalog
+
+# 사전 변경(작은 index): close, 사전 변경, open, 기존 문서 재색인
+POST lab-catalog-v1/_close
+
+PUT lab-catalog-v1/_settings
+{
+  "analysis": {
+    "tokenizer": {
+      "ko_tok": { "type": "nori_tokenizer", "decompound_mode": "discard", "discard_punctuation": true,
+                  "user_dictionary_rules": ["오픈서치", "비급여", "비정상", "누리폰"] },
+      "ko_tok_whole": { "type": "nori_tokenizer", "decompound_mode": "none", "discard_punctuation": true,
+                        "user_dictionary_rules": ["오픈서치", "비급여", "비정상", "누리폰"] }
+    }
+  }
+}
+
+POST lab-catalog-v1/_open
+
+# 여기서 "누리폰"을 찾으면 0건. 검색어는 새 token, 기존 문서는 옛 token
+GET lab-catalog-v1/_search
+{ "query": { "match_phrase": { "title": "누리폰" } } }
+
+POST lab-catalog-v1/_update_by_query?conflicts=proceed&wait_for_completion=false
+
+# 위 응답의 task로 진행 확인
+GET _tasks?actions=*byquery&detailed
+
+# 정리
+DELETE lab-catalog-v1,lab-catalog-v2
