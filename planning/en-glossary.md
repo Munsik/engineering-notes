@@ -16,6 +16,7 @@ Terms that repeat across pages. Technical terms that are already English in the 
 | 판단 기준 (절 제목) | Decision guide | |
 | 참고 문서 | References | |
 | 다음에 쓸 글 | Coming next | home |
+| 현장 사례 하나 | a case from the field | not "a field case" |
 
 ## Collection titles
 
@@ -31,7 +32,7 @@ Terms that repeat across pages. Technical terms that are already English in the 
 
 | Korean | English | Note |
 | --- | --- | --- |
-| 기준 (글 맨 위 블록) | Baseline | `:::note[Baseline]` |
+| 기준 (글 맨 위 블록) | Scope | `:::note[Scope]`. "Baseline" is kept for comparison baselines in the text (03) |
 | 실측 | measured / Measured: | heading prefix "실측:" becomes "Measured:" |
 | 실측 환경 | test environment | |
 | 확인 필요 | (unverified) | |

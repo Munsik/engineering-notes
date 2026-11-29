@@ -14,7 +14,7 @@ export const upcomingTopics = [
     axis: '탐지와 알림',
     collection: 'ml/anomaly-detection',
     topics: ['탐지 결과를 triage와 후속 조치로 연결하기', 'job이 수백 개를 넘을 때의 운영'],
-    en: { axis: 'Detection and alerting', name: 'Anomaly Detection in Production', topics: ['Connecting detection results to triage and follow-up', 'Operating hundreds of jobs'] },
+    en: { axis: 'Detection and alerting', name: 'Anomaly Detection in Production', topics: ['Connecting detection results to triage and follow-up', 'Running hundreds of jobs'] },
   },
   {
     area: 'elastic',
@@ -31,7 +31,7 @@ export const upcomingTopics = [
     en: {
       axis: 'Search',
       name: 'Measuring and improving search quality',
-      topics: ['What to measure before adopting semantic search', 'Search that survives a change of embedding or LLM provider'],
+      topics: ['What to measure before adopting semantic search', 'Search design that holds up when you switch embedding or LLM providers'],
     },
   },
 ];

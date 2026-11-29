@@ -7,15 +7,15 @@ sidebar:
   order: 0
 ---
 
-When you are sizing a cluster or under pressure to cut costs, the first questions are usually data design questions.
-How much more disk does a longer retention period need, how many shards to use, where to put old data.
-Answering them starts with knowing how data builds up inside a shard. Measuring storage, bulk performance and the force merge before a searchable snapshot all run on the same structure.
+When you are sizing a cluster or under pressure to cut costs, the first questions are usually about data design.
+How much more disk does a longer retention period need? How many shards? Where should old data go?
+Answering them starts with knowing how data builds up inside a shard. Storage measurements, bulk performance and the force merge before a searchable snapshot all depend on that same structure.
 
 So this collection starts with shard internals.
 
-:::note[Baseline]
+:::note[Scope]
 - Elasticsearch 9.x. Each article states its own version and test environment at the top.
-- Statements checked against the official documentation link to their source. Judgments and recommendations without a source come from my field experience, and anything not yet verified is marked "(unverified)". Statements checked against source code or by running them name that evidence.
+- Statements taken from the official documentation link to their source. Judgments and recommendations without a source come from my field experience, and anything not yet verified is marked "(unverified)". Statements checked against source code or by running them name that evidence.
 - Measurement code and results are in [`labs/data/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data) in the repository.
 :::
 

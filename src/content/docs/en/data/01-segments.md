@@ -1,23 +1,23 @@
 ---
-title: "Lucene inside a shard: how segments are born and disappear"
-description: Follows a segment inside a shard from creation to searchable, committed to disk, marked deleted and finally removed, at the Lucene level, verified with measurements on Elastic Cloud Hosted 9.5.5.
+title: "Inside a shard: how Lucene segments are created and removed"
+description: Follows a Lucene segment inside a shard from creation, through becoming searchable, being committed and getting delete marks, to its removal, with measurements on Elastic Cloud Hosted 9.5.5.
 translatedFrom: da98e87b83a16d1b31d76aafb958a5a81e48ef0b
 sidebar:
   label: 01. Segment lifecycle
   order: 1
 ---
 
-Some symptoms come up again and again in operations and are hard to explain.
+A few symptoms keep coming up in production and are hard to explain.
 You index a document and it is not searchable right away. You only ran updates and the disk grew. A merge finished and the size did not change. After a restart, a shard takes a long time to come back.
-All of these are explained by how segments are created and removed inside a shard. Without that picture, settings like `refresh_interval`, translog and force merge get changed by guesswork.
+All of them come down to how segments are created and removed inside a shard. Without that picture, settings like `refresh_interval`, the translog and force merge end up being tuned by guesswork.
 
 This article follows a segment from creation to removal at the Lucene level. Merge and force merge are covered in the [next article](../02-merge-and-force-merge/).
 
-:::note[Baseline]
+:::note[Scope]
 - Elasticsearch 9.5.5 (Lucene 10.5.1). The official documentation was rechecked in November 2026.
 - Defaults and behavior that the documentation does not describe were checked against the Elasticsearch 9.5.5 build commit (`48acba6`) and the Lucene 10.5.1 source. The source file is named next to each such statement.
 - Measurements were taken on Elastic Cloud Hosted 9.5.5: two hot nodes (8GB RAM, 4GB JVM heap, 2 vCPU each), indices with one primary and zero replicas. Experiment code and results are in the repository under [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge).
-- Absolute numbers vary by environment. Read them for the differences between conditions.
+- Absolute numbers depend on the environment. Focus on the differences between conditions.
 :::
 
 ## Symptoms and causes
@@ -26,7 +26,7 @@ This article follows a segment from creation to removal at the Lucene level. Mer
 | --- | --- | --- |
 | A new document is not searchable for a few seconds | No refresh yet, so the new segment is not open | [Write path](#from-one-document-to-search) |
 | On an index nobody searches, documents are not searchable even after 1 second | Periodic refresh is skipped while the shard is search idle | [Measured refresh intervals](#measured-how-refresh_interval-shapes-segments) |
-| Only updates were run, yet the disk grew | An update is a delete mark plus a new document. The old document stays until a merge | [Deletes and updates](#deletes-and-updates) |
+| Disk usage grew even though only updates were run | An update is a delete mark plus a new document. The old document stays until a merge | [Deletes and updates](#deletes-and-updates) |
 | A merge finished, but `store.size` did not change | The last commit point still holds the pre-merge segment files | [Files held by the commit point](#files-held-by-the-commit-point) |
 | A shard comes back slowly after a restart | Operations since the last commit are replayed from the translog | [Translog and flush](#translog-and-flush) |
 | Bulk indexing is slower than expected | Frequent segment creation and merging consume IO | [Measured refresh intervals](#measured-how-refresh_interval-shapes-segments), [next article](../02-merge-and-force-merge/) |
@@ -41,7 +41,7 @@ In Lucene, an index is a set of segments plus one commit point ([Near real-time 
 
 A segment is never modified once written ([Merge settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/merge)).
 Adding documents creates new segments. Deleting a document only adds a "deleted" mark to an existing segment. Actually shrinking or removing segments is the job of merges.
-Most of the symptoms in this article come from this one property: segments are rewritten, never edited.
+Most of the symptoms in this article trace back to this one property: segments are rewritten, never edited.
 
 ### Files that make up a segment
 
@@ -62,13 +62,13 @@ The file layout as documented for the default codec in Lucene 10.5.1 (`lucene/co
 | `.vec`, `.veq`, `.vex` and others | Raw vectors, quantized vectors (int8, int4), HNSW graph | kNN search |
 | `.liv` | Live docs. Which documents are still alive | Delete marks |
 
-Depending on field type and index mode, Elasticsearch replaces some postings and doc values formats with its own implementations (Elasticsearch source `PerFieldFormatSupplier.java`). File names on disk can therefore differ slightly from this table. The role of each component is the same.
+Depending on field type and index mode, Elasticsearch replaces some postings and doc values formats with its own implementations (Elasticsearch source `PerFieldFormatSupplier.java`). So the file names you see on disk may differ slightly from this table, but each component plays the same role.
 Vectors work the same way. Vectors quantized with BBQ are stored in Elasticsearch's own `.veb` format instead of `.veq` ([Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)). In 9.5.5, `bbq_hnsw` is the default for `dense_vector` fields with 384 or more dimensions, so a vector index created without options will show `.veb` files.
 
 Small segments pack these files into a single `.cfs`. Fewer files means fewer file handles.
 Elasticsearch writes segments flushed from the buffer as compound files (source `EngineConfig.java`), and segments produced by merges only when they are 1GB or smaller (`index.compound_format`, default `1gb`, source `MergePolicyConfig.java`). The `compound` column of `_cat/segments` shows which is which.
 
-### Measured: where does the storage go
+### Measured: where the storage goes
 
 The [Analyze index disk usage API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage) breaks storage down by field and by structure.
 This is the result on the `refresh-off` index from experiment A below (1 million synthetic log documents, 3 segments).
@@ -86,11 +86,11 @@ POST segments-lab-refresh-off/_disk_usage?run_expensive_tasks=true
 | norms | 1.0MB | 1% | `message` |
 
 In this data the original JSON, `_source`, took two thirds of the total (measured).
-That is why logsdb and synthetic `_source` cut storage so much. The comparison is in [03. Storage footprint](../03-storage-footprint/).
+That is why logsdb and synthetic `_source` save so much space. The comparison is in [03. Storage footprint](../03-storage-footprint/).
 
 ## From one document to search
 
-Between a document arriving, becoming searchable and being safely on disk, three separate steps run on their own schedules.
+A document arrives, becomes searchable and ends up safely on disk through three separate steps, each on its own schedule.
 
 ```mermaid
 sequenceDiagram
@@ -116,14 +116,14 @@ sequenceDiagram
 | refresh | The buffer is written as a new segment and the searcher is reopened | Every `refresh_interval`, only while the index is searched (see below) | Searchable. Not committed yet |
 | flush | Lucene commit. Segments are fsynced, `segments_N` is written, a new translog starts | Translog size, elapsed time, idle state | Committed to disk |
 
-Three states need to be kept apart: "visible to search", "segment file exists on disk" and "committed" are different things.
+Keep three states apart: "visible to search", "segment file exists on disk" and "committed" are not the same thing.
 
 ### Refresh and search idle
 
 A refresh writes the buffered documents into a new segment and opens it so they become searchable. It does not fsync, so it is much cheaper than a commit. The new segment goes to the filesystem cache first ([Near real-time search](https://www.elastic.co/docs/manage-data/data-store/near-real-time-search)).
 
 The default interval is 1 second, but only indices that received at least one search request in the last 30 seconds are refreshed every second.
-Setting `refresh_interval` explicitly opts the index out of this behavior and refreshes it on the configured schedule ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
+If you set `refresh_interval` explicitly, the index opts out of this behavior and refreshes on that schedule ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 The 30 seconds come from `index.search.idle.after` (default `30s`, source `IndexSettings.java`).
 
 Elastic Cloud Serverless uses a different default. There, `refresh_interval` must be `-1` or at least `5s` (same page).
@@ -132,14 +132,14 @@ Elastic Cloud Serverless uses a different default. There, `refresh_interval` mus
 
 New documents stay in the indexing buffer until a refresh. There is one buffer per node, shared by the shards that are indexing on that node.
 The default size is 10% of the JVM heap, with a minimum of 48MB ([Indexing buffer settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/indexing-buffer-settings)).
-The documentation notes that giving a single heavily written shard more than 512MB rarely makes it faster ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
+The documentation notes that giving a single write-heavy shard more than 512MB rarely makes it faster ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 
 When the buffer is full, a segment is written to disk regardless of the refresh interval.
 When total usage on the node exceeds the buffer size, Elasticsearch frees memory by picking indexing shards in round-robin order of shard ID. A source comment explains that picking the largest user first did worse in benchmarks (source `IndexingMemoryController.java`).
 On the chosen shard it usually writes the largest pending segment to disk. That segment is on disk but not visible to search until the next refresh.
 There are exceptions. If many operations overwrite the same `_id` and the version map uses more memory than the buffer, it refreshes instead of writing one segment. If the shard is already past half of a flush threshold (size or age), it flushes. In those cases everything indexed so far becomes searchable (source `InternalEngine.writeIndexingBuffer`, `reclaimVersionMapMemory`).
 
-The more shards a node has, the more finely the buffer is split and the smaller the segments. That is one reason the number of shards per node affects indexing performance.
+The more shards a node has, the thinner the buffer is spread and the smaller the segments get. That is one reason shard count per node affects indexing performance.
 
 ### Translog and flush
 
@@ -155,14 +155,14 @@ So Elasticsearch writes every index and delete operation to the translog before 
 | `indices.memory.shard_inactive_time` | `5m` | Treat a shard with no writes for this long as idle and flush it | Source `IndexingMemoryController.java` |
 
 In Elasticsearch, a flush performs a Lucene commit and starts a new translog generation. The translog never takes more than 1% of the disk (documentation).
-Switching to `async` raises write throughput, but a failure can lose acknowledged operations since the last fsync.
+Switching to `async` improves write throughput, but a failure can lose operations that were already acknowledged since the last fsync.
 
-One term needs care. In Lucene, "flush" means writing the buffer out as segment files. In Elasticsearch, flush means a Lucene commit. The same word names two different things.
+Watch the terminology here. In Lucene, "flush" means writing the buffer out as segment files. In Elasticsearch, a flush is a Lucene commit. Same word, two different operations.
 
 ### Seeing the three states in `_cat/segments`
 
 The `committed` and `searchable` columns of `_cat/segments` show these states directly.
-Below is a demo index right after indexing 60,000 documents, flushing, and then reindexing 12,000 of them with the same `_id`.
+The screenshot shows a demo index right after indexing 60,000 documents, flushing, and then reindexing 12,000 of them with the same `_id`.
 
 ![_cat/segments in Kibana Dev Tools. _0 has docs.count 0 and docs.deleted 10000; _6 and _7 are committed false, searchable true.](../../../../assets/data/cat-segments-committed-searchable.jpg)
 
@@ -174,7 +174,7 @@ Below is a demo index right after indexing 60,000 documents, flushing, and then 
 ### Measured: how refresh_interval shapes segments
 
 The same 1 million synthetic log documents (about 350 bytes each) were indexed with only `refresh_interval` changed. One client sent bulks of 2,000 documents, and indexing took about 84 seconds in all four cases.
-The default (unset) index waited 40 seconds after creation so that indexing started in the search idle state. The experiment was run twice; the table shows run 1 and run 2 side by side.
+For the index with the default (unset) value, indexing started 40 seconds after creation so that the shard was already search idle. The experiment was run twice, and the table shows run 1 and run 2 side by side.
 
 | `refresh_interval` | Refreshes during indexing | Segments right after indexing (searchable / committed) | Merges | `store.size` right after indexing |
 | --- | --- | --- | --- | --- |
@@ -185,13 +185,11 @@ The default (unset) index waited 40 seconds after creation so that indexing star
 
 The refresh count is `refresh.external_total` from `_stats`. The 2 refreshes on the unset and `-1` indices come from opening the shards at index creation; the count was already 2 before any document was indexed (verified on a local 9.5.5 node). Both runs gave nearly identical results, so the notes below apply to both. Raw results are in [`results/A_refresh.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/A_refresh.csv).
 
-Three things stand out.
+- **With no searches, even the default barely refreshes.** The unset index had no periodic refresh during the 84 seconds of indexing and behaved almost like `-1`. Right after indexing, `_cat/segments` showed zero searchable segments; only a manual `_refresh` made 5 of them searchable.
+- **Turning refresh off does not stop segments from being written.** The `-1` and unset indices also have committed segments. Indexing took more than a minute, so `flush_threshold_age` (1 minute) triggered a flush. Disk writes and commits continue with refresh off.
+- **A 1-second refresh creates many segments and triggers merges.** The `1s` index piled up as many as 40 segments during indexing, and two merges each combined about 400,000 documents at once. The merges were throttled for 22 seconds. This merge behavior is explained in the [next article](../02-merge-and-force-merge/#there-are-two-merge-policies).
 
-- **Without searches, even the default barely refreshes.** The unset index had no periodic refresh during the 84 seconds of indexing and behaved almost like `-1`. Right after indexing, `_cat/segments` showed zero searchable segments; only a manual `_refresh` made 5 of them searchable.
-- **Turning refresh off does not stop segments being written.** The `-1` and unset indices also have committed segments. Indexing took more than a minute, so `flush_threshold_age` (1 minute) triggered a flush. Disk writes and commits continue with refresh off.
-- **A 1-second refresh creates many segments and invites merges.** The `1s` index piled up as many as 40 segments during indexing, and two merges each combined about 400,000 documents at once. The merges were throttled for 22 seconds. This merge behavior is explained in the [next article](../02-merge-and-force-merge/#there-are-two-merge-policies).
-
-This matches the official recommendation to set `refresh_interval` to `-1` during bulk loads (same page). If nobody searches during the load, the default behaves similarly thanks to search idle. But as soon as a dashboard or alert rule searches the index once within 30 seconds, it goes back to refreshing every second.
+This matches the official recommendation to set `refresh_interval` to `-1` during bulk loads (same page). If nobody searches during the load, the default behaves much the same because of search idle. But as soon as a dashboard or alert rule queries the index within a 30-second window, it goes back to refreshing every second.
 
 ### Files held by the commit point
 
@@ -200,7 +198,7 @@ After the merges finished, 27 pre-merge segments were still there as `committed:
 After one more flush, the index was down to 19 segments and `store.size` dropped to 163.2MB (measured).
 
 Right after a merge, `store.size` includes files that will be deleted at the next commit. Measure sizes for comparison only after a flush.
-`store.size` can also be cached for 10 seconds by default (`index.store.stats_refresh_interval`, source `Store.java`). These measurements first read the value immediately after indexing and got a stale number, so every measurement was changed to wait 15 seconds first.
+`store.size` can also be cached for 10 seconds by default (`index.store.stats_refresh_interval`, source `Store.java`). My first runs read the value right after indexing and got a stale number, so every measurement now waits 15 seconds first.
 
 ## Deletes and updates
 
@@ -228,8 +226,8 @@ In the end, the space taken by deleted documents comes back when a merge rewrite
 | `only_expunge_deletes` | 200,000 | 16,000 | 34.1MB | 3 |
 | Same, with `expunge_deletes_allowed: 0` | 200,000 | 0 | 31.5MB | 3 |
 
-- Right after the first update round, all 200,000 old versions remained as `docs.deleted` and the disk usage doubled exactly.
-- After that, merges steadily removed deleted documents. Even so, `store.size` moved between 2.6 and 3.2 times the original. Most of that was the pre-merge files held by the commit point, as in the previous section. A force merge flushes when it finishes, which cleared those files and brought the size down to 34.1MB.
+- Right after the first update round, all 200,000 old versions remained as `docs.deleted` and disk usage doubled.
+- After that, merges steadily removed deleted documents. Even so, `store.size` moved between 2.6 and 3.2 times the original. Most of that was pre-merge files held by the commit point, as described in the previous section. A force merge flushes when it finishes, which cleared those files and brought the size down to 34.1MB.
 - `only_expunge_deletes` left 16,000 deleted documents behind. Their segment had 8% deletes, below the 10% threshold (`index.merge.policy.expunge_deletes_allowed`). Lowering the threshold to 0 removed them all. The 10% threshold applied because this was a TieredMergePolicy index using a `ts` field. `@timestamp` indices have no such threshold and behave differently (see the [next article](../02-merge-and-force-merge/#reclaiming-deleted-documents-only-only_expunge_deletes)).
 The retention lease recorded right after the last update was about 34,000 operations behind the latest one (`retaining_seq_no` 1,166,000 of about 1.2 million operations in total). When the expunge was rerun with the threshold at 0, the lease had caught up with the latest operation (1,200,000) and all deleted documents were cleaned up.
 
@@ -237,7 +235,7 @@ Raw results are in [`results/B_update.csv`](https://github.com/Munsik/engineerin
 
 #### With a replica
 
-The same experiment was repeated with one replica. The number of remaining deleted documents went up and down between 0 and 50,000 at each point. It depends on when merges happened to finish, so comparing rounds says little.
+The same experiment was repeated with one replica. The number of remaining deleted documents went up and down between 0 and 50,000 at each point. That depends on when merges happened to finish, so comparing rounds tells you little.
 There was one retention lease per shard copy. Fifteen seconds after the last update, the lease was about 90,000 operations behind the latest (`retaining_seq_no` 1,110,000, `max_seq_no` 1,199,999). Even so, cleaning up with `expunge_deletes_allowed: 0` removed every deleted document.
 With a healthy replica, the lease did not block space reclamation (measured). Expect leases to hold space only when a replica is down or a CCR follower is behind. Raw results are in [`results/B_update_replica1.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/B_update_replica1.csv).
 
@@ -267,7 +265,7 @@ stateDiagram-v2
 
 ## What to watch in operations
 
-This is the order I check things during operational reviews.
+These are the checks I run during routine reviews, in this order.
 
 | What to check | Request | Warning sign |
 | --- | --- | --- |

@@ -11,9 +11,9 @@ Most `metrics-*-*` data streams collected by Elastic Agent are time series data 
 A TSDS looks the same as a log data stream from the outside, but it builds document IDs differently and accepts a different time range. Some techniques that work for logs do not carry over.
 Fingerprint-based deduplication cannot be used, and when a collector stops for a few hours and then sends its backlog of metrics, documents for those times are rejected.
 
-This article measures these differences and covers what to change when designing and running metrics.
+This article measures these differences and covers what to adjust when you design and run metrics.
 
-:::note[Baseline]
+:::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). The time range, duplicate and past index experiments used a basic license, storage size was measured on both basic and trial, and downsampling used trial. Experiment code and results are in [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/time-series).
 :::
@@ -32,7 +32,7 @@ Documents with the same dimension values form one time series. Elasticsearch rou
 
 ## Duplicates and document IDs
 
-A TSDS builds the document ID itself from dimension values and `@timestamp`. Documents for the same series and the same time were indexed:
+A TSDS builds the document ID itself from dimension values and `@timestamp`. This is what happened when documents for the same series and time were indexed:
 
 | Document | Response |
 | --- | --- |
@@ -41,10 +41,8 @@ A TSDS builds the document ID itself from dimension values and `@timestamp`. Doc
 | Same dimensions, one second later | 201 |
 | User-supplied `_id` (`my-fingerprint`) | 400. Error saying `_id` must be empty or match the one Elasticsearch generates |
 
-Two things stand out.
-
 - **Fingerprint-based deduplication cannot be used on a TSDS.** Instead, the same series at the same time automatically returns 409. When a collector resends the same metrics, no duplicates are created, and Agent counts them as `duplicates` ([Ingest 05](../../ingest/05-count-reconciliation/#중복-찾기와-막기)).
-- **It is 409 even when the value differs.** The first value stays and later ones are dropped. If a missing dimension merges different series into one, only one measurement per timestamp survives and the rest disappear as 409s. For example, if per-disk usage does not include the device name as a dimension, only one disk's value per host is kept. Define dimensions completely, using the test "if this value differs, is it a different series?"
+- **It is 409 even when the value differs.** The first value stays and later ones are dropped. If a missing dimension merges different series into one, only one measurement per timestamp survives and the rest disappear as 409s. For example, if per-disk usage does not include the device name as a dimension, only one disk's value per host is kept. Define dimensions completely. The test is simple: if this value differs, is it a different series?
 
 ## The time range a TSDS accepts for writes
 
@@ -60,7 +58,7 @@ Documents with different timestamps were sent to a newly created TSDS:
 | 1 hour ahead | 400. Same error | 201, sent to the failure store |
 
 - This range is designed for the normal case, where only recent data arrives. **When a collector stops for a few hours and then sends its backlog all at once, the part outside the range is rejected.** This kind of loss does not happen with log data streams.
-- Metrics from hosts whose clock runs more than 30 minutes fast are also rejected. That can be a clue for finding hosts with broken NTP.
+- Metrics from hosts whose clocks run more than 30 minutes fast are also rejected, which can help you spot hosts with broken NTP.
 - Agent drops rejected documents by default ([Ingest 02](../../ingest/02-where-to-parse/#실패한-문서는-어디로-가나)). With failure store enabled, they are kept. A newly created `logs-*-*` data stream from the built-in template had failure store enabled, but `metrics-*-*` did not (measured, `failure_store.enabled` in `GET _data_stream/<name>`). To track rejected metrics too, enable it separately.
 
 ### Late data: automatic past backing index creation (9.5)
@@ -74,7 +72,7 @@ From 9.5, with the cluster setting `data_stream.past_tsdb_index_creation_enabled
 
 - In the lab, the past backing indices covered one day and had `index.lifecycle.indexing_complete: true`. The data stream had no retention set, so it accepted the 30-day-old document too.
 - A past backing index is newly created, but `index.lifecycle.origination_date` is set to its `end_time`, so retention and ILM phases are calculated from the data's time (same page).
-- Scattered past documents create equally many small backing indices. If the backfill covers a long period, check whether the shard count grows ([04](../04-shards-and-bulk/)).
+- Past documents scattered over many days create just as many small backing indices. If the backfill covers a long period, check whether the shard count grows ([04](../04-shards-and-bulk/)).
 
 ## Storage size
 
@@ -106,7 +104,7 @@ A downsampled document looks like this:
 - A counter (`net.bytes`) keeps only the last value of the interval.
 - Dimensions stay as they are, and the number of original documents grouped is kept as `_doc_count` (20).
 
-Things to watch in operation:
+Things to watch in production:
 
 - Downsampling only works on backing indices that are no longer written to (read-only). Actions such as downsample, force merge and searchable snapshot in ILM or data stream lifecycle start only after the backing index's `end_time` has passed (Time-bound TSDS page).
 - After downsampling, values at the original interval are gone. Keep the period you need for detecting short spikes or for capacity analysis in the phase before downsampling.
@@ -116,7 +114,7 @@ Things to watch in operation:
 
 | Situation | Recommendation |
 | --- | --- |
-| Designing metrics yourself | Use a TSDS. Define dimensions completely, using "if this value differs, is it a different series?" |
+| Designing metrics yourself | Use a TSDS. Define dimensions completely: if a value differs, is it a different series? |
 | Some measurements at the same time go missing | Check Agent's `duplicates` count for 409s caused by a missing dimension |
 | Collectors can stop for hours | On 9.5 and later, consider `data_stream.past_tsdb_index_creation_enabled`. On earlier versions, expect to lose part of the backlog |
 | Rejected metrics need tracking | Enable failure store on metrics data streams too |

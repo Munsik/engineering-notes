@@ -7,13 +7,13 @@ sidebar:
   order: 5
 ---
 
-"We look at the last two weeks often, a year of data now and then, and three years only for audits." That is how most log retention requirements read.
+"We look at the last two weeks often, a year of data now and then, and three years only for audits." Most log retention requirements sound something like that.
 Keeping everything on hot node NVMe with replicas costs too much. Keeping old data only as snapshots means every audit request starts with a restore.
-Data tiers and searchable snapshots fill that gap. Handle frozen data carelessly, though, and dashboards and detection rules get slow or partly fail.
+Data tiers and searchable snapshots fill that gap. Handle frozen data carelessly, though, and dashboards and detection rules slow down or partly fail.
 
-This article covers how to split data across tiers, how to query old data, and what to watch out for when you do.
+This article covers how to split data across tiers, how to query old data, and what to watch out for along the way.
 
-:::note[Baseline]
+:::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.
 - Searchable snapshots require an Enterprise license ([Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)). Moving to frozen with data stream lifecycle (`frozen_after`) is GA from Stack 9.5 and not available on Serverless. Serverless has no data tiers.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap, 1GB shared cache) with a trial license. The snapshot repository is an `fs` repository on the same disk. Object storage such as S3 has much higher per-request latency, so read the frozen first-query latency below as a best case. Experiment code and results are in [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention).
@@ -23,17 +23,17 @@ This article covers how to split data across tiers, how to query old data, and w
 
 | Tier | Data | Storage | Replicas | Writes |
 | --- | --- | --- | --- | --- |
-| hot | Recent data, writes and frequent search | Regular index on local disk | Usually one or more | Yes |
-| warm | Occasional search, almost no writes | Regular index | Usually one or more | Yes |
-| cold | Rare search | Fully mounted searchable snapshot, or a regular index with replicas | Searchable snapshots default to zero; the snapshot is the recovery source | No for searchable snapshots |
-| frozen | Very rare search | Partially mounted searchable snapshot | Zero by default | No |
+| hot | Recent data, written to and searched often | Regular index on local disk | Usually one or more | Yes |
+| warm | Searched occasionally, almost no writes | Regular index | Usually one or more | Yes |
+| cold | Searched rarely | Fully mounted searchable snapshot, or a regular index with replicas | Searchable snapshots default to zero; the snapshot is the recovery source | No for searchable snapshots |
+| frozen | Searched very rarely | Partially mounted searchable snapshot | Zero by default | No |
 
 Summarized from the [Data tiers](https://www.elastic.co/docs/manage-data/lifecycle/data-tiers) and [Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) pages.
 
-- A fully mounted index in cold keeps the whole shard locally. Search performance is usually similar to a regular index. Without replicas, a failed node recovers the data from the snapshot, so you need half the nodes and disk compared with keeping the same data as a regular index.
+- A fully mounted index in cold keeps the whole shard locally. Search performance is usually similar to a regular index. It has no replicas. If a node fails, the data is recovered from the snapshot, so it takes about half the nodes and disk of keeping the same data as a regular index with a replica.
 - A partially mounted index in frozen keeps only recently searched parts in the node's shared cache. Parts not in the cache are fetched from the repository at search time. The cache is cleared when the node restarts.
 - On a dedicated frozen node, the shared cache defaults to the larger of "90% of the disk" and "the disk minus 100GB". A 4,000GB disk gives 3,900GB, a 400GB disk gives 360GB. On nodes that are not dedicated frozen nodes the default is 0, so `xpack.searchable.snapshot.shared_cache.size` must be set explicitly (same page).
-- Data in the cold and frozen tiers must still be complete in the repository. Size object storage as the primary size for the whole retention period through frozen. Ways to shrink the data itself are covered in [03. Storage footprint](../03-storage-footprint/).
+- The repository must always hold a complete copy of cold and frozen data. Size object storage to hold the primary data for the entire retention period, frozen phase included. Ways to shrink the data itself are covered in [03. Storage footprint](../03-storage-footprint/).
 
 ## Design decisions
 
@@ -66,7 +66,7 @@ PUT _ilm/policy/logs-1y
 }
 ```
 
-Behavior of the ILM `searchable_snapshot` action worth knowing ([Searchable snapshot action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot)):
+Things to know about the ILM `searchable_snapshot` action ([Searchable snapshot action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot)):
 
 - It can be used in the hot, cold and frozen phases. In frozen it creates a partially mounted index (`partial-` prefix); elsewhere a fully mounted index (`restored-` prefix).
 - Do not put it in both hot and cold. The step that moves to cold can fail.
@@ -96,12 +96,12 @@ One million log documents went into a logsdb data stream. After a rollover, the 
 | Fully mounted | 110MB | `data_cold,data_warm,data_hot` | 0.5s |
 | Partially mounted | 0MB | `data_frozen` | 0.3s |
 
-The snapshot took 3.2 seconds. Both mount and snapshot were fast because the `fs` repository was local.
-The partially mounted index showed a `store.size` of 0. Its data lives in the node's shared cache and is not counted as the index's own storage. Disk usage on frozen nodes has to be read from the shared cache size, not from index sizes.
+The snapshot took 3.2 seconds. Both were fast because the `fs` repository was local.
+The partially mounted index showed a `store.size` of 0. Its data lives in the node's shared cache and is not counted as the index's own storage. On frozen nodes, judge disk usage by the shared cache size, not by index sizes.
 
 ### First query and repeated queries
 
-The same requests went to all three indices, measuring the first run and the median of the next 10 runs (ms). The second round was measured after restarting the node to clear the shared cache. The JVM had not warmed up right after the restart, so the first run on the regular index was slower as well. Each cell is "round 1 / round 2".
+I sent the same requests to all three indices and recorded the first run and the median of the next 10 runs (ms). The second round was measured after restarting the node to clear the shared cache. The JVM had not warmed up right after the restart, so the first run on the regular index was slower as well. Each cell is "round 1 / round 2".
 
 | Request | Regular first | Regular repeat | Fully mounted first | Fully mounted repeat | Partially mounted first | Partially mounted repeat |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -201,7 +201,7 @@ Recommendations from the same page:
 - Frozen indices have zero replicas by default, so losing one shard can make a rule partly fail. This also happens during upgrades. Once the shard is back, rerun that time range manually.
 - Indicator match and event correlation rules can fail if cold or frozen shards matched by the index pattern are unavailable, even with the filter. In that case, point the index pattern at hot data only.
 
-How a wide-pattern search and a tier-excluding search differ while a frozen node restarts could not be reproduced this time, because with a single node every search fails during the restart (unverified: to be reproduced on multiple nodes).
+I could not compare a wide-pattern search with a tier-excluding search while a frozen node restarts, because on a single node every search fails during the restart (unverified: to be tested on multiple nodes).
 
 ## Rules for running a snapshot repository
 
@@ -224,17 +224,17 @@ When writes to the repository have to stop, for example during storage maintenan
 2. Check with `GET */_ilm/explain` whether any index will reach a searchable snapshot action or the delete phase during the maintenance window. If so, also stop ILM with `POST _ilm/stop`. Data stream lifecycle `frozen_after` transitions use the same repository.
 3. After maintenance, check the repository connection with `POST _snapshot/<repo>/_verify` and restart ILM and SLM.
 
-During maintenance, mounted indices can still be searched for the parts already in the cache. Searches that need parts not in the cache, and shard recoveries, fail.
+During maintenance, mounted indices can still serve searches from data already in the cache. Searches that need anything else fail, and so do shard recoveries.
 
-## Keeping data for less than frozen costs
+## Keeping data for less than the cost of frozen
 
-Some data is almost never searched but has to be kept for years. Within the built-in features there are two options.
+Some data is almost never searched but has to be kept for years. With built-in features alone, there are two options.
 
-- Set `delete_searchable_snapshot: false` in the ILM delete phase. The index is deleted and the snapshot stays in the repository, to be mounted again when needed. From then on the snapshot is managed by people, not ILM.
+- Set `delete_searchable_snapshot: false` in the ILM delete phase. The index is deleted and the snapshot stays in the repository, to be mounted again when needed. From then on, you manage the snapshot yourself instead of ILM.
 - Keep only regular snapshots (SLM) and restore when needed. Searching means waiting for the restore.
 
-The Elastic Search Labs article on Deepfreeze goes one step further: create a new repository periodically, unregister old repositories, and move their S3 paths to Glacier ([Reducing Elasticsearch frozen tier costs with Deepfreeze](https://www.elastic.co/search-labs/blog/s3-glacier-archiving-elasticsearch-deepfreeze)).
-It is not built into Elasticsearch. It is a separate Python tool run from cron or similar, and at the time of writing it supports AWS only. To use data moved to Glacier, wait for the AWS restore and then mount it. Check the tool's support scope separately before using it in production (unverified).
+An Elastic Search Labs article on Deepfreeze goes one step further: create a new repository periodically, unregister old repositories, and move their S3 paths to Glacier ([Reducing Elasticsearch frozen tier costs with Deepfreeze](https://www.elastic.co/search-labs/blog/s3-glacier-archiving-elasticsearch-deepfreeze)).
+It is not built into Elasticsearch. It is a separate Python tool run from cron or similar, and at the time of writing it supports AWS only. To use data moved to Glacier, wait for the AWS restore and then mount it. Check what the tool supports before using it in production (unverified).
 
 ## Decision guide
 

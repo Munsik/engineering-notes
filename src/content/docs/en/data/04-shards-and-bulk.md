@@ -13,15 +13,15 @@ Shard count is hard to change once an index exists, and bulk shape is buried in 
 
 This article covers how to set shard count, shard size and bulk size, and measures the cost of getting them wrong.
 
-:::note[Baseline]
+:::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026. Written for self-managed and Elastic Cloud Hosted.
 - On Elastic Cloud Serverless, Elastic manages and adjusts sharding automatically, and custom routing is not available ([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). The shard count decisions in this article do not apply to Serverless.
-- Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). The plan was a three-node cluster, but this round measures only the cost created by shard and request counts, not distribution across nodes. Look at ratios between conditions rather than absolute values. Experiment code and results are in [`labs/data/shards-and-bulk/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk).
+- Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). A three-node cluster was planned, but this round only measures the cost of shard and request counts, not how load spreads across nodes. Look at ratios between conditions rather than absolute values. Experiment code and results are in [`labs/data/shards-and-bulk/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk).
 :::
 
-## Where shards start to cost
+## What each shard costs
 
-A shard is a Lucene index ([01](../01-segments/#a-shard-is-a-lucene-index)). Each shard has its own segments, mappings and statistics, so the same data spread over more shards costs more to manage.
+A shard is a Lucene index ([01](../01-segments/#a-shard-is-a-lucene-index)). Each shard has its own segments, mappings and statistics, so the same data costs more to manage when it is spread over more shards.
 
 | Cost | What happens | Source |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ The starting point in the official guide ([Size your shards](https://www.elastic
 - Keep each shard under 200 million documents. Lucene's hard limit is 2,147,483,519 documents per shard, and documents marked as deleted count toward it.
 - With ILM, set rollover `max_primary_shard_size` to 50GB and `min_primary_shard_size` to 10GB.
 
-The guide presents these ranges as a starting point. The intent is to benchmark on your own hardware and data.
+The guide treats these ranges as a starting point, to be confirmed by benchmarking on your own hardware and data.
 
 ### Default rollover conditions
 
@@ -51,7 +51,7 @@ Default rollover conditions depend on how the data is managed. Values checked di
 | Built-in ILM `logs` policy | `max_age: 30d`, `max_primary_shard_size: 50gb` | `GET _ilm/policy/logs` |
 | Data stream lifecycle | `max_age=auto`, `max_primary_shard_size=50gb`, `min_docs=1`, `max_primary_shard_docs=200000000` | Default of `cluster.lifecycle.default.rollover` |
 
-With only ILM `max_age`, even a data stream with little data gets a new index every period, and small shards pile up. The official guide also recommends `max_primary_shard_size` over `max_age` when the retention policy allows it.
+With `max_age` alone, even a data stream with very little data gets a new index every period, and small shards pile up. The official guide also recommends `max_primary_shard_size` over `max_age` when the retention policy allows it.
 
 ## How bulk and shards interact
 
@@ -66,8 +66,8 @@ flowchart LR
     CO --> S19["shard 19<br/>about 50 docs"]
 ```
 
-The more shards, the finer the same bulk is split. Each piece carries its own shard-level cost: assigning a write thread, writing and fsyncing the translog, and collecting the response.
-`indices.bulk.total_operations` in node stats counts these shard-level bulk requests. Divide by the number of client requests to see how many pieces each request became.
+The more shards, the finer the same bulk is split. Each piece has its own shard-level cost: assigning a write thread, writing and fsyncing the translog, and collecting the response.
+`indices.bulk.total_operations` in node stats counts these shard-level bulk requests. Divide it by the number of client requests to see how many pieces each request was split into.
 
 ### Measured: bulk size x primary shard count
 
@@ -99,12 +99,12 @@ Write thread pool rejections were zero in every condition. Raw results are in [`
 - **Sending one document at a time is 40 to 100 times slower than bulks of 1,000.** Indexing 1,000 documents took 0.9 to 2.5 seconds of CPU. With bulks of 1,000 it took 25ms to 40ms. The fixed cost of receiving, processing and answering a request is much larger than the cost of processing a document.
 - **More shards make the same bulk smaller.** Sending 100 documents to 20 primaries gives 20 pieces of 5 documents each. Throughput fell to between a quarter and a third of the one-primary case, and CPU per document was two to three times higher. From the shard's point of view, a bulk of 100 became a bulk of 5.
 - **With large enough bulks, the shard count matters less.** At 5,000 documents (3.7MB), the throughput gap between 1 and 20 primaries was around 12%. With one primary, throughput was already almost flat around 1,000 documents.
-- Only with single-document bulks were more shards slightly faster. The one-primary column ran first in every round, which may explain it, so I do not read anything into that difference.
+- Only with single-document bulks were more shards slightly faster. The one-primary case ran first in every round, which may explain it, so I would not read anything into that difference.
 
 ### Comparing with the official recommendation
 
 The official documentation does not set bulk size by document count. It recommends starting at 100 documents on a single node with one shard and doubling until throughput flattens. If results are similar, pick the smaller size, and keep each request under a few tens of MB because many concurrent requests put pressure on memory ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
-In this measurement, throughput flattened around 1,000 documents, about 750KB. Document count changes with document size, so request size in MB is the easier criterion to carry over.
+In this measurement, throughput flattened around 1,000 documents, about 750KB. The right document count depends on document size, so request size in MB is easier to carry over to other data.
 
 Related defaults:
 
@@ -116,7 +116,7 @@ Related defaults:
 | Maximum HTTP request size | `http.max_content_length` 100MB | Checked default on 9.5.5 |
 | Indexing pressure limit | `indexing_pressure.memory.limit` 10% of heap. Above it, 429 | Checked default on 9.5.5 |
 
-On a 429 (TOO_MANY_REQUESTS), pause and retry with exponential backoff. One client cannot use the whole cluster, so send from several workers, but do not let too many workers pile onto one shard (Tune for indexing speed).
+On a 429 (TOO_MANY_REQUESTS), pause and retry with exponential backoff. A single client cannot saturate the whole cluster, so send from several workers, but do not let too many of them pile onto one shard (Tune for indexing speed).
 
 ## Multi-tenant design
 
@@ -150,14 +150,14 @@ The scenario is 100 tenants x 3 datasets (app, access, audit). The same 300,000 
 
 The field mapping heap estimate is `indices.mappings.total_estimated_overhead_in_bytes` from `GET _nodes/stats`. Raw results are in [`results/B_multitenant.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/B_multitenant.csv).
 
-- **Indexing was 3.3 to 3.5 times slower.** A bulk of 5,000 documents spread across 300 data streams averaged 17 documents per shard. This is the "more shards, smaller bulks" effect from experiment A.
-- **Storage was 1.7 times larger.** Small shards give logsdb sorting and compression fewer documents to group, and each shard has some fixed files.
+- **Indexing was 3.3 to 3.5 times slower.** A bulk of 5,000 documents spread across 300 data streams averaged 17 documents per shard. This is the same "more shards, smaller bulks" effect as in the bulk experiment above.
+- **Storage was 1.7 times larger.** Small shards give logsdb sorting and compression fewer documents to work with, and each shard carries some fixed file overhead.
 - **Queries for a single tenant were about the same.** The shared data stream was fast enough with a `tenant.id` term condition. Aggregations across many tenants had to visit 300 shards and were 16 to 19 times slower.
 - Cluster state and field mapping heap grew a hundredfold. At 300 that is not a problem, but 1,000 tenants with 10 datasets means 10,000 data streams, and every rollover adds more indices. At that point you hit the master heap guideline (3,000 per 1GB) and the shard limit right away.
 
 The raw mapping size (`total_deduplicated_mapping_size`) grew by the same 357 bytes in both layouts, because identical mappings are deduplicated in the cluster state. What does not shrink is the per-field heap on the data nodes.
 
-Based on these measurements, these are the rules I use:
+Based on these results, these are the rules I follow:
 
 - Default to shared data streams with `tenant.id`.
 - Move out only the few large tenants whose retention or regulatory requirements differ.
@@ -178,12 +178,12 @@ Hot spotting is uneven resource usage across nodes. Typical causes are hardware 
 | 2 | 12,087 | 5.2MB | 468ms |
 | 3 | 148,993 | 53.7MB | 5,299ms |
 
-Shard 3 alone held 75% of the documents and 74% of the indexing time. With several nodes, only the node holding shard 3 would build up a write queue and show high CPU. Adding shards does not help, because the same routing value still goes to the same shard.
-`index.routing_partition_size` can spread one routing value over several shards, but it can only be set at index creation, cannot be combined with join fields, and increases the number of shards each request searches ([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). Taking large tenants out of routing or moving them to their own index is simpler. Raw results are in [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json).
+Shard 3 alone held 75% of the documents and 74% of the indexing time. With several nodes, only the node holding shard 3 would build up a write queue and show high CPU. Adding shards does not help, because the same routing value still lands on the same shard.
+`index.routing_partition_size` can spread one routing value over several shards, but it can only be set at index creation, cannot be combined with join fields, and increases the number of shards each request searches ([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). It is simpler to exclude large tenants from routing or move them to their own index. Raw results are in [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json).
 
 ### Diagnosis order
 
-This is the order I use. The requests are the ones from the official Hot spotting page with fewer columns and fields, and they were checked to run as-is on a local 9.5.5 node. From 9.1, also look at the `write_coordination` pool to see rejections in the bulk coordination stage.
+This is the order I use. The requests are the ones from the official Hot spotting page, trimmed to fewer columns and fields, and I confirmed they run as written on a local 9.5.5 node. From 9.1, also look at the `write_coordination` pool to see rejections in the bulk coordination stage.
 
 ```mermaid
 flowchart TD
@@ -207,11 +207,11 @@ GET _cat/shards?v&h=index,shard,prirep,docs,store,node&s=store:desc
 GET _stats/indexing?level=shards&filter_path=indices.*.shards.*.routing.node,indices.*.shards.*.indexing.index_total
 ```
 
-Node stats are cumulative since the node started. Take them twice a few minutes apart and compare, to see where load is concentrated right now (Hot spotting page).
+Node stats are cumulative since the node started. To see where load is concentrated right now, take them twice a few minutes apart and compare (Hot spotting page).
 
 ### Signs that you are near the per-node shard limit
 
-- Creating or rolling over an index or data stream fails with `this action would add [x] shards, but this cluster currently has [y]/[z] maximum normal shards open`. Raising the limit is a stopgap. The real fix is adding nodes or reducing shards ([Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)).
+- Creating or rolling over an index or data stream fails with `this action would add [x] shards, but this cluster currently has [y]/[z] maximum normal shards open`. Raising the limit is only a stopgap. The real fix is to add nodes or reduce the number of shards ([Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)).
 - Check the total shard count with `GET _cluster/stats?filter_path=indices.shards.total`, find indices with almost no documents with `GET _cat/count/<index>`, and delete them.
 - For indices that are no longer written to, reduce shards with shrink, or merge short-period indices with reindex.
 

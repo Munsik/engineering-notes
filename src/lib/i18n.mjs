@@ -44,7 +44,7 @@ const strings = {
   },
   en: {
     areaNav: 'Areas',
-    trailNav: 'Location',
+    trailNav: 'Breadcrumb',
     areaOverview: 'Area overview',
     overview: 'Overview',
     collectionGo: 'View collection',

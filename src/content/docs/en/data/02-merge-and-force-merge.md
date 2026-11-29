@@ -7,30 +7,30 @@ sidebar:
   order: 2
 ---
 
-A common pattern: someone hears that too many segments make search slow, so a force merge runs every night.
-On an index that is still being written to, that force merge briefly triples disk usage, makes every snapshot upload the whole index, and eventually leaves segments whose deleted documents never get cleaned up.
-Elasticsearch handles merges on its own, so most of the time there is little to do. Deciding when to step in and when to leave it alone still requires knowing how it works.
+Here is a pattern I see often. Someone hears that too many segments slow down search, so they schedule a force merge every night.
+On an index that is still being written to, that force merge briefly triples disk usage, makes every snapshot upload the whole index again, and eventually leaves segments whose deleted documents never get cleaned up.
+Elasticsearch handles merges on its own, so most of the time there is nothing to do. But to know when to step in and when to leave it alone, you need to understand how merging works.
 
 What segments are and why they pile up is covered in [01. Segment lifecycle](../01-segments/).
 
-:::note[Baseline]
+:::note[Scope]
 - Elasticsearch 9.5.5 (Lucene 10.5.1). The official documentation was rechecked in November 2026.
-- Merge policy settings and defaults are not documented in detail at the moment, so they were checked against the Elasticsearch 9.5.5 build commit (`48acba6`) and the Lucene 10.5.1 source. The source file is named next to each statement.
+- Merge policy settings and defaults are not documented in detail today, so I checked them against the Elasticsearch 9.5.5 build commit (`48acba6`) and the Lucene 10.5.1 source. The source file is named next to each statement.
 - Measurements use the same environment as [01](../01-segments/): Elastic Cloud Hosted 9.5.5, two hot nodes (8GB RAM, 4GB JVM heap, 2 vCPU each), indices with one primary and zero replicas. Experiment code and results are in [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge).
-- The per-policy behavior of `only_expunge_deletes` and the merge disk watermark were additionally checked on a local single-node Elasticsearch 9.5.5.
+- The per-policy behavior of `only_expunge_deletes` and the merge disk watermark were also checked on a local single-node Elasticsearch 9.5.5.
 - Force merge is not available on Elastic Cloud Serverless ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 :::
 
 ## What a merge does
 
-A merge reads several segments and writes them out as one new segment, leaving out documents marked as deleted. Once the new segment is open, the old segments are deleted after the next commit ([Force merge API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-forcemerge)).
+A merge reads several segments and writes them out as one new segment, dropping documents marked as deleted. Once the new segment is open, the old segments are deleted after the next commit ([Force merge API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-forcemerge)).
 
-You get two things:
+A merge gives you two things:
 
 - **Fewer segments to search.** A query runs separately on each segment. kNN search in particular has a separate HNSW graph per segment, so fewer segments can make it several times faster ([Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)).
-- **Space back from deleted documents.** Documents left behind by updates and deletes only disappear when a merge rewrites their segment. Documents held by a retention lease are the exception (see [01](../01-segments/#deletes-and-updates)).
+- **Disk space back from deleted documents.** Documents left behind by updates and deletes only disappear when a merge rewrites their segment. Documents held by a retention lease are the exception (see [01](../01-segments/#deletes-and-updates)).
 
-The cost is the disk IO and CPU to read and rewrite the data, plus extra disk while old and new files exist side by side until the merge finishes.
+The cost is the disk IO and CPU to read and rewrite the data, plus extra disk space while old and new files sit side by side until the merge finishes.
 
 ## There are two merge policies
 
@@ -49,9 +49,9 @@ Elasticsearch picks one of two merge policies based on the index mapping (source
 - The caps are the node settings `indices.merge.policy.max_merged_segment` (default 5GB) and `indices.merge.policy.max_time_based_merged_segment` (default 100GB). A source comment explains the high time-based cap: time-based data is usually rolled over anyway, and a low cap would split merges and increase how much gets rewritten. The documentation ([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge), [Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)) only mentions 5GB as the automatic merge cap. The 100GB comes from the source.
 - Using LogByteSizeMergePolicy for time-based data has been the default since 8.8.0 ([PR #92684](https://github.com/elastic/elasticsearch/pull/92684); merge factor 32 in [PR #94134](https://github.com/elastic/elasticsearch/pull/94134)).
 - The source also explains why deletes are handled differently. A comment notes that `deletes_pct_allowed` and `expunge_deletes_allowed` only apply to TieredMergePolicy and that LogByteSizeMergePolicy has no equivalent (`MergePolicyConfig.java`). Lucene has an open issue on the same gap ([lucene#16701](https://github.com/apache/lucene/issues/16701)).
-- So does merging only adjacent segments. Data arriving in time order gives each segment a non-overlapping time range, so an `@timestamp` range filter either covers a whole segment or skips it entirely, which makes search faster. It also fits the usual pattern of mostly querying recent data.
+- It also explains why only adjacent segments are merged. Data arriving in time order gives each segment a non-overlapping time range, so an `@timestamp` range filter either covers a whole segment or skips it entirely, which makes search faster. It also fits the usual pattern of mostly querying recent data.
 - `segments_per_tier` and `floor_segment` changed in 9.5. Up to 9.4 they were 10 and 2MB (comparing `MergePolicyConfig.java` on the 9.3 and 9.4 branches with 9.5.5).
-- The index setting `index.merge.policy.type` (`unset`, `tiered`, `time_based`) selects the policy explicitly (source). It is not documented, so in production I recommend leaving the choice to the default. It is a dynamic setting and takes effect immediately. Switching a large index with many accumulated deletes to `tiered` can trigger a burst of postponed delete-reclaiming merges.
+- The index setting `index.merge.policy.type` (`unset`, `tiered`, `time_based`) selects the policy explicitly (source). It is not documented, so in production I recommend leaving it at the default. It is a dynamic setting and takes effect immediately. Switching a large index with many accumulated deletes to `tiered` can trigger a burst of postponed delete-reclaiming merges.
 
 At the Lucene level, both policies exclude large segments from merging.
 TieredMergePolicy drops segments larger than half the cap (2.5GB) from the candidates unless their delete ratio is high. LogByteSizeMergePolicy skips segments at or above the cap (Lucene source `TieredMergePolicy.java`, `LogMergePolicy.java`).
@@ -87,7 +87,7 @@ On `policy-dynamic-ts`, dynamic mapping also created a `keyword` subfield for `m
 
 ## When merges slow down indexing
 
-Merges run in the background, but when they fall behind they slow indexing directly. This is how it fits together ([Merge settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/merge), [Merge resource limits settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/merge-settings)).
+Merges run in the background, but when they fall behind they slow down indexing directly. This is how the pieces fit together ([Merge settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/merge), [Merge resource limits settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/merge-settings)).
 
 ```mermaid
 flowchart TD
@@ -108,7 +108,7 @@ flowchart TD
 | Disk level at which merges are not started | Node | `indices.merge.disk.watermark.high`. Defaults to the flood stage watermark (95%) with a max headroom of 100GB. Checked every 5 seconds |
 
 - All shards on a node share one merge thread pool. Smaller merges run before larger ones.
-- A merge that has already started is not stopped when the disk crosses the threshold. Only new merges are held back.
+- A merge that has already started keeps running when the disk crosses the threshold. Only new merges are held back.
 - When queued merges exceed the limit and disk IO throttling has already been lifted, indexing on that shard is throttled. Per a source comment, this limits indexing to one thread per shard (`IndexThrottle` in `Engine.java`).
 - Automatic disk IO throttling starts at 20MB per second and adjusts between 5MB and 10GB per second with merge load (source `ThreadPoolMergeExecutorService.java`).
 
@@ -146,8 +146,8 @@ The documentation recommends it for indices that no longer receive writes ([Forc
 - **Before moving to a searchable snapshot**: the ILM `searchable_snapshot` action force merges first by default (`force_merge_index`, default `true`), because searchable snapshot performance depends on it. Since 9.2 it force merges on a clone with zero replicas (`force_merge_on_clone`, default `true`), so the same merge is not repeated on every replica ([Searchable snapshot action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot)). This force merge runs on the tier before the phase that holds the searchable snapshot action (hot or warm), so the "up to three times" free space discussed below is needed on those nodes ([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge)).
 - **kNN indices after a bulk load**: segment count directly drives kNN search speed. Besides force merge, the documentation suggests building large segments from the start with `refresh_interval: -1` during the load, and raising `index.merge.policy.max_merged_segment` to 10 to 20GB ([Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)). The `vectordb_document` index mode, GA since 9.5, enables settings that run merges with internal parallelism and no IO throttling (same page).
 
-I also tried this in a small lab. With 30,000 384-dimension vectors, 40 segments were created on purpose (`index.merge.policy.segments_per_tier: 64`), and the `took` of the same 200 kNN queries (`k: 10`, `num_candidates: 100`) was compared before and after a force merge. Averaged over two runs, it was 3.4ms and 4.2ms with 40 segments, and 3.0ms to 3.1ms with one segment (measured). At this scale the difference was under 1ms.
-I think that is because the whole data set, 50MB, fit in memory and each search took only a few milliseconds. The several-times difference in the documentation should be read as applying to indices with many vectors and large segments. In 9.5.5, a 384-dimension `dense_vector` created without options got `bbq_hnsw` by default (per the mapping response). Raw results are in [`results/E_knn.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/E_knn.csv).
+I also tried this in a small lab setup. With 30,000 384-dimension vectors, 40 segments were created on purpose (`index.merge.policy.segments_per_tier: 64`), and the `took` of the same 200 kNN queries (`k: 10`, `num_candidates: 100`) was compared before and after a force merge. Averaged over two runs, it was 3.4ms and 4.2ms with 40 segments, and 3.0ms to 3.1ms with one segment (measured). At this scale the difference was under 1ms.
+I think that is because the whole data set, 50MB, fit in memory and each search took only a few milliseconds. The several-fold difference in the documentation applies to indices with many vectors and large segments. In 9.5.5, a 384-dimension `dense_vector` created without options got `bbq_hnsw` by default (per the mapping response). Raw results are in [`results/E_knn.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/E_knn.csv).
 
 The ILM `forcemerge` action can be used in the hot and warm phases, and in the hot phase it requires a `rollover` action. With `index_codec: best_compression`, ILM closes and reopens the index before the force merge, so neither reads nor writes work in the meantime ([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge)).
 
@@ -155,7 +155,7 @@ The ILM `forcemerge` action can be used in the hot and warm phases, and in the h
 
 Do not force merge an index that is still receiving writes. The documentation gives two reasons (Force merge API):
 
-- **It creates large segments that regular merges skip.** Force merge can produce segments over 5GB, and those are excluded from regular merging. Deletes from later updates and deletes keep piling up in them, hurting disk usage and search performance. Per the Lucene source, the pile-up is not unbounded: TieredMergePolicy makes a large segment a candidate again once both its own delete ratio and the index-wide delete ratio exceed `deletes_pct_allowed` (20%). Until then it carries the deleted documents (Lucene `TieredMergePolicy.java`).
+- **It creates large segments that regular merges skip.** Force merge can produce segments over 5GB, and those are excluded from regular merging. Deleted documents from later updates and deletes keep piling up in them, which hurts both disk usage and search performance. Per the Lucene source, the pile-up is not unbounded: TieredMergePolicy makes a large segment a candidate again once both its own delete ratio and the index-wide delete ratio exceed `deletes_pct_allowed` (20%). Until then it carries the deleted documents (Lucene `TieredMergePolicy.java`).
 - **Snapshots stop being incremental.** The segment files are replaced wholesale, so the next snapshot uploads the entire index again.
 
 5GB is the default cap of TieredMergePolicy. Indices with `@timestamp` have a 100GB cap, so the size at which a segment drops out of regular merging differs (per the source). Time-based indices are force merged after rollover anyway, so the real problem is update-heavy indices. On Tiered indices, deletes pile up in the large segments a force merge created; on regular indices with `@timestamp`, the policy itself has no delete-reclaiming criterion.
@@ -179,12 +179,12 @@ An index with 22 segments and 478MB was force merged with `max_num_segments=1`, 
 | 14.3s (peak) | 1,416.5MB | 2.96x |
 | After (1 segment) | 471.5MB | 0.99x |
 
-Most of the 14.8 seconds went into writing the new segment, and usage rose slowly to about twice the original size. In the last second it jumped to nearly three times and then dropped right away.
+Most of the 14.8 seconds went into writing the new segment, and usage climbed slowly to about twice the original size. In the last second it jumped to nearly three times and then dropped right away.
 My reading is that, because the new segment was under 1GB, Lucene repacked the finished files into a compound file (`.cfs`), and during that step the old segments, the new segment files and the `.cfs` all existed at once (compound threshold: see [01](../01-segments/#files-that-make-up-a-segment)). Raw samples are in [`results/C_peak_samples.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_peak_samples.csv).
 
 The same was measured on another index with one replica (3 segments per copy, 161.6MB primary). The primary peaked at 397.9MB, 2.46 times. Primary plus replica peaked at 720.9MB and ended at 322.9MB. Primary and replica force merge at the same time on their own nodes, so every node holding a copy needs the extra disk (measured).
 
-2.46x and 2.96x on the two indices match the documented "up to three times". The peak is brief, so a long monitoring interval may miss it. Plan free space for the peak.
+The 2.46x and 2.96x peaks on the two indices match the documented "up to three times". The peak is brief, so a long monitoring interval can miss it. Plan free space for the peak, not the average.
 
 #### Snapshot increments
 
@@ -196,11 +196,11 @@ An index with 19 segments and 163MB was snapshotted before and after a force mer
 | 2. Again, no changes | 0 | 0MB | 163.2MB |
 | 3. After force merge | 4 | 161.7MB | 161.7MB |
 
-Snapshot 1 uploaded 0MB because the deployment's default snapshot policy had already uploaded this index. After the force merge, the whole index was uploaded again (measured). Force merging a live index every day grows the snapshot repository by that index's size every day.
+Snapshot 1 uploaded 0MB because the deployment's default snapshot policy had already uploaded this index. After the force merge, the whole index was uploaded again (measured). Force merging a live index every day adds that index's full size to the snapshot repository every day.
 
 #### Space saved
 
-On the two indices without deleted documents, `store.size` shrank by only 1% to 1.4% after the force merge (163.2MB to 161.7MB, 478.3MB to 471.5MB). A force merge only saves disk when there are deleted documents to drop. The storage comparisons in this collection are done after a force merge to align conditions, not to shrink anything.
+On the two indices without deleted documents, `store.size` shrank by only 1% to 1.4% after the force merge (163.2MB to 161.7MB, 478.3MB to 471.5MB). A force merge only saves disk when there are deleted documents to drop. The storage comparisons in this collection run after a force merge to keep conditions equal, not to shrink anything.
 
 ### Reclaiming deleted documents only: only_expunge_deletes
 
