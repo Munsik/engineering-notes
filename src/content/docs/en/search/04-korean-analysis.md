@@ -1,7 +1,7 @@
 ---
 title: "Designing a Korean analyzer: Nori and user dictionaries"
 description: How an analyzer is built and how the index analyzer and search analyzer relate, how Nori's three decompound_mode settings change search results and index size, how the default part-of-speech filter removes prefixes and flips meaning, the trap in the stoptags list in the official documentation, why a user dictionary change needs a reindex and how to roll it out, and differences between deployment types, with measurements on Elasticsearch 9.5.7.
-translatedFrom: db1eddb35e016f5a71dedf69192abeadbec4f99f
+translatedFrom: 504be0810db7e932bee14d06e818aaf59df321f7
 sidebar:
   label: 04. Korean analyzer
   order: 4
@@ -14,6 +14,7 @@ The Nori morphological analyzer solves that, but the results depend heavily on h
 :::note[Scope]
 - Elasticsearch 9.5.x with the analysis-nori plugin. The official documentation was rechecked in November 2026.
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off, Lucene 10.5.2). The product catalog is 100,000 synthetic documents with made-up brands. Test code and results are in [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
+- The Dev Tools requests in this article are collected in [`labs/search/console/04-korean-analysis.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). I ran all of them on ECH 9.5.5.
 - Morphological analysis follows the mecab-ko-dic dictionary that Nori uses. The tokens below come from this version, and some words may be analyzed differently in other versions.
 :::
 
@@ -62,6 +63,22 @@ The sentences mean "a bank that adopted Elasticsearch", "Samsung Electronics Gal
 - standard splits on spaces only. "엘라스틱서치를" is one token, so searching for "엘라스틱서치" returns 0 (measured).
 - `discard` splits words registered as compound nouns in the dictionary (삼성전자, 휴대폰, 가곡역) and drops the original form. `none` does not split, and `mixed` emits both the original and the parts.
 - With the tokenizer alone and no part-of-speech filter, particles and endings such as "를", "와" and "았" remain as tokens. Always include the part-of-speech filter in a real analyzer.
+
+The results in the table come from `_analyze` with the tokenizer settings passed inline, without creating an index. Comparing the three modes on a few representative sentences from the customer's data first speeds up index design.
+
+```console
+POST _analyze
+{ "analyzer": "nori", "text": "엘라스틱서치를 도입한 은행" }
+
+POST _analyze
+{ "tokenizer": { "type": "nori_tokenizer", "decompound_mode": "discard" }, "text": "삼성전자 갤럭시 휴대폰케이스" }
+
+POST _analyze
+{ "tokenizer": { "type": "nori_tokenizer", "decompound_mode": "mixed" }, "text": "삼성전자 갤럭시 휴대폰케이스" }
+
+POST _analyze
+{ "tokenizer": { "type": "nori_tokenizer", "decompound_mode": "none" }, "text": "삼성전자 갤럭시 휴대폰케이스" }
+```
 
 ## How decompound_mode changes search
 
@@ -154,6 +171,19 @@ New words, brands, product names and internal terms that are not in mecab-ko-dic
 | File | `user_dictionary: "userdict_ko.txt"` (relative to the config directory) | Index settings stay light even with a large dictionary | Every node needs the same file. On ECH it is uploaded as a bundle |
 | Inline | `user_dictionary_rules: ["오픈서치", "세종시 세종 시"]` | Versioned together with the index template. No file to distribute | Stored in index settings and the cluster state |
 
+Before adding words to the dictionary, pass inline rules and the part-of-speech filter to `_analyze` to preview the result. Existing indices and cluster settings do not change.
+
+```console
+POST _analyze
+{
+  "tokenizer": { "type": "nori_tokenizer", "decompound_mode": "discard", "user_dictionary_rules": ["오픈서치", "비정상"] },
+  "filter": ["nori_part_of_speech", "lowercase"],
+  "text": "오픈서치에서 비정상 종료와 재시작"
+}
+```
+
+The result is `오픈서치`, `비정상`, `종료`, `시작`. The two dictionary words stayed as single tokens, and the default part-of-speech filter removed "재", which is not in the dictionary.
+
 How the file is placed depends on the deployment type.
 
 - **Self-managed**: Put the same file in the config directory of every node. When the file changes, every node has to be updated.
@@ -198,6 +228,62 @@ flowchart TD
 - With close and open, the index cannot serve searches or indexing in between, and results are mixed until `_update_by_query` finishes.
 - In a data stream, the new dictionary applies from the backing index created after rollover. To align older backing indices, reindex them.
 - A dictionary change also changes how synonym rules are analyzed in the same analyzer. Validate the synonym set too ([05](../05-synonyms/#a-safe-change-procedure)).
+
+For a production index, I move it in this order. In the lab I created `lab-catalog-v2` with "누리폰" added to the dictionary and moved to it. The new index's analysis settings differ only in the dictionary line.
+
+```console
+# 1. Check how the new word is split in the current index: 누리, 폰
+POST lab-catalog-v1/_analyze
+{ "field": "title", "text": "누리폰" }
+
+# 2. After creating lab-catalog-v2 with the new dictionary, reindex
+POST _reindex?wait_for_completion=true&refresh=true
+{ "source": { "index": "lab-catalog-v1" }, "dest": { "index": "lab-catalog-v2" } }
+
+# 3. Compare counts and results for representative search terms
+GET _cat/indices/lab-catalog-v*?v&h=index,docs.count
+
+POST lab-catalog-v2/_analyze
+{ "field": "title", "text": "누리폰" }
+
+GET lab-catalog-v2/_search
+{ "query": { "match": { "title": "누리폰" } } }
+
+# 4. Switch the alias in one step
+POST _aliases
+{
+  "actions": [
+    { "remove": { "index": "lab-catalog-v1", "alias": "lab-catalog" } },
+    { "add":    { "index": "lab-catalog-v2", "alias": "lab-catalog" } }
+  ]
+}
+```
+
+To change a small index in place, change the dictionary between close and open, then reindex the existing documents with `_update_by_query`. Put the whole definition of the tokenizer you change into `_settings`.
+
+```console
+POST lab-catalog-v1/_close
+
+PUT lab-catalog-v1/_settings
+{
+  "analysis": {
+    "tokenizer": {
+      "ko_tok": { "type": "nori_tokenizer", "decompound_mode": "discard", "discard_punctuation": true,
+                  "user_dictionary_rules": ["오픈서치", "비급여", "비정상", "누리폰"] }
+    }
+  }
+}
+
+POST lab-catalog-v1/_open
+
+# At this point match_phrase "누리폰" returns 0 hits. Before reindexing, documents still hold 누리, 폰
+POST lab-catalog-v1/_update_by_query?conflicts=proceed&wait_for_completion=false
+
+# Check progress with the task id from the response
+GET _tasks?actions=*byquery&detailed
+```
+
+In the lab too, `match_phrase` returned 0 hits right after open and 1 hit after `_update_by_query` finished (ECH 9.5.5).
 
 Whether a word goes into the dictionary or becomes a synonym is covered in [05](../05-synonyms/#dictionary-versus-synonyms). Wrongly split morphemes are fixed with the dictionary, and the same word written differently is handled with synonyms.
 
@@ -249,7 +335,35 @@ PUT catalog-v1
 ```
 
 - Use the same `discard` on both the index and search side. It works with synonyms and phrase search stays correct.
-- When `discard` matches too broadly on compound nouns, narrow it in the query with `operator: "and"` or `minimum_should_match`. To rank exact compound-noun matches higher, add a subfield analyzed with `none` and add its score through `should`. That ranking work will come with measurements in the search quality articles.
+- When `discard` matches too broadly on compound nouns, narrow it in the query with `operator: "and"` or `minimum_should_match`. To rank exact compound-noun matches higher, add a subfield analyzed with `none` and add its score through `should`. That ranking work will come with measurements in the search quality articles. Add one tokenizer and one analyzer to the `catalog-v1` settings above and give `title` a subfield. Only the added parts are shown below.
+
+  ```json
+  "tokenizer": {
+    "ko_tok_whole": { "type": "nori_tokenizer", "decompound_mode": "none", "discard_punctuation": true,
+                      "user_dictionary_rules": ["오픈서치", "비급여", "비정상"] }
+  },
+  "analyzer": {
+    "ko_whole": { "tokenizer": "ko_tok_whole", "filter": ["ko_pos", "nori_readingform", "lowercase"] }
+  },
+  "title": {
+    "type": "text", "analyzer": "ko_index", "search_analyzer": "ko_search",
+    "fields": { "whole": { "type": "text", "analyzer": "ko_whole" } }
+  }
+  ```
+
+  ```console
+  GET catalog/_search
+  {
+    "query": {
+      "bool": {
+        "must":   [ { "match": { "title": { "query": "휴대폰", "operator": "and" } } } ],
+        "should": [ { "match": { "title.whole": "휴대폰" } } ]
+      }
+    }
+  }
+  ```
+
+  I tested with four titles: "투명 휴대폰케이스" (clear phone case), "5G 스마트폰 128GB" (smartphone), "휴대폰 거치대" (phone stand) and "누리폰 전용 투명 케이스" (a case for a made-up phone brand). A plain `match` returned all four; the query above returned only the phone stand and the phone case. In `title.whole`, 휴대폰케이스 splits into `휴대폰` and `케이스`, so both documents got the `should` score (ECH 9.5.5).
 - `ko_index` and `ko_search` are identical for now, but split them from the start. Adding synonyms only to the search analyzer later then needs no mapping change.
 - Put a version in the index name and search through an alias (`catalog` → `catalog-v1`). It makes moving to a new index easy when the dictionary changes.
 

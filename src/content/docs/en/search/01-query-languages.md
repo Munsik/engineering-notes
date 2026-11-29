@@ -1,7 +1,7 @@
 ---
 title: "Which query language to ask in"
 description: Where the seven query languages in Elasticsearch and Kibana (Query DSL, ES|QL, PromQL, EQL, SQL, KQL, Lucene) run and what each is good at, the order I use to choose one, which language each Kibana and Elastic feature accepts, and what changes when a condition moves between languages, based on the official documentation and measurements on Elasticsearch 9.5.7.
-translatedFrom: 0ed8d314f874d05255aed37ee5125c9505de6725
+translatedFrom: 504be0810db7e932bee14d06e818aaf59df321f7
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -14,6 +14,7 @@ Each language is good at different things, and each Elastic feature accepts a fi
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x. The official documentation was rechecked in November 2026. Where features went GA in different versions, the text says so.
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). Test code and results are in [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages).
+- The Dev Tools requests in this article are collected in [`labs/search/console/01-query-languages.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). I ran all of them on ECH 9.5.5.
 :::
 
 ## Seven languages
@@ -61,6 +62,21 @@ flowchart TD
 - Use Lucene syntax only when you really need regular expressions or fuzzy matching. A leading wildcard such as `*error` scans the whole term dictionary ([Operations 06](../../operations/06-expensive-queries/#risky-query-types)).
 - Keep SQL for BI tool connections. For new analytics, ES|QL gets features sooner.
 
+Conditions about order are hard to write in other languages. "A WARN followed by an ERROR for the same user within 30 seconds" is a single EQL `sequence`. Events with the same value in the `by` field are grouped, and the sequence breaks once `maxspan` is exceeded ([EQL syntax](https://www.elastic.co/docs/reference/query-languages/eql/eql-syntax)).
+
+```console
+GET lab-logs/_eql/search
+{
+  "query": """
+    sequence by user.name with maxspan=30s
+      [any where log.level == "WARN"]
+      [any where log.level == "ERROR"]
+  """,
+  "size": 3,
+  "fields": ["user.name", "log.level", "service.name"]
+}
+```
+
 ## Measured: the same condition in each language
 
 On 1 million synthetic log documents, I wrote the condition "payment service, level ERROR or WARN, status code 500 or higher" in seven ways.
@@ -75,6 +91,60 @@ On 1 million synthetic log documents, I wrote the condition "payment service, le
 | SQL | `WHERE "service.name" = 'payment' AND ...` | 677 |
 
 When the fields in the condition are `keyword` and numbers, every language returns the same result. Calling `_sql/translate` shows that the SQL `WHERE` became a `term` query.
+
+In Dev Tools it looks like this. Note that the same KQL string goes into the `kql` query and into `KQL()` unchanged. Inside an ES|QL string, quotes are written as `\"`.
+
+```console
+# Query DSL bool.filter
+GET lab-logs/_count
+{
+  "query": {
+    "bool": {
+      "filter": [
+        { "term": { "service.name": "payment" } },
+        { "terms": { "log.level": ["ERROR", "WARN"] } },
+        { "range": { "http.response.status_code": { "gte": 500 } } }
+      ]
+    }
+  }
+}
+
+# Query DSL kql (GA in 9.1). The Kibana search bar string as is
+GET lab-logs/_count
+{
+  "query": {
+    "kql": {
+      "query": "service.name: \"payment\" and log.level: (\"ERROR\" or \"WARN\") and http.response.status_code >= 500"
+    }
+  }
+}
+
+# ES|QL WHERE
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE service.name == "payment" AND log.level IN ("ERROR", "WARN") AND http.response.status_code >= 500
+    | STATS c = COUNT(*)
+  """
+}
+
+# ES|QL KQL()
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE KQL("service.name: \"payment\" and log.level: (\"ERROR\" or \"WARN\") and http.response.status_code >= 500")
+    | STATS c = COUNT(*)
+  """
+}
+
+# See the Query DSL that SQL generates
+POST _sql/translate
+{
+  "query": "SELECT \"host.name\" FROM \"lab-logs\" WHERE \"service.name\" = 'payment' LIMIT 5"
+}
+```
 
 Results differ on `text` fields.
 - KQL and the Query DSL `match` query use the analyzer of the `text` field.
@@ -111,7 +181,22 @@ Query DSL is the common language of long-standing features such as Transform, da
 
 - **Row limit**: Without `LIMIT`, ES|QL returns only 1,000 rows. The maximum is 10,000. Discover also shows at most 10,000 rows. Aggregations run over all the data; the limit applies only to returned rows ([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations)).
 - **Scores**: Unless you request `METADATA _score`, ES|QL runs even `MATCH` as a plain filter. When you need relevance order, use `METADATA _score` together with `SORT _score DESC` ([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).
-- **Time zone**: Since 9.4, ES|QL in Discover, dashboards and Maps follows the Kibana `dateFormat:tz` setting ([Timezone handling](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone)). Rules do not use this setting. In 9.5, an Elasticsearch query rule with ES|QL runs in UTC unless the query starts with `SET time_zone` (GA in 9.4). A cluster-wide default time zone (`esql.query.settings.time_zone`) arrives in 9.6. When you move a business-hours condition into a rule, put `SET time_zone="Asia/Seoul";` in front of the query ([Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)).
+- **Time zone**: Since 9.4, ES|QL in Discover, dashboards and Maps follows the Kibana `dateFormat:tz` setting ([Timezone handling](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone)). Rules do not use this setting. In 9.5, an Elasticsearch query rule with ES|QL runs in UTC unless the query starts with `SET time_zone` (GA in 9.4). A cluster-wide default time zone (`esql.query.settings.time_zone`) arrives in 9.6. When you move a business-hours condition into a rule, put `SET time_zone="Asia/Seoul";` in front of the query ([Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)). Before putting it into a rule, run the same query in Dev Tools to check that hours are cut in Seoul time.
+
+  ```console
+  POST _query?format=txt
+  {
+    "query": """
+      SET time_zone = "Asia/Seoul";
+      FROM lab-logs
+      | WHERE @timestamp >= NOW() - 15 minutes AND log.level == "ERROR"
+      | EVAL hour = DATE_EXTRACT("hour_of_day", @timestamp)
+      | WHERE hour >= 9 AND hour < 18
+      | STATS errors = COUNT(*) BY service.name
+    """
+  }
+  ```
+
 - **KQL versus Lucene**: KQL has no regular expressions or fuzzy matching. Lucene cannot search nested objects. The operators are written differently too (`and` versus `AND`, range syntax), so do not paste one string into the other.
 
 ## Decision guide
