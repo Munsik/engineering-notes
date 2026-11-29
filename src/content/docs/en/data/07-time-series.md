@@ -41,7 +41,7 @@ A TSDS builds the document ID itself from dimension values and `@timestamp`. Thi
 | Same dimensions, one second later | 201 |
 | User-supplied `_id` (`my-fingerprint`) | 400. Error saying `_id` must be empty or match the one Elasticsearch generates |
 
-- **Fingerprint-based deduplication cannot be used on a TSDS.** Instead, the same series at the same time automatically returns 409. When a collector resends the same metrics, no duplicates are created, and Agent counts them as `duplicates` ([Ingest 05](../../ingest/05-count-reconciliation/#중복-찾기와-막기)).
+- **Fingerprint-based deduplication cannot be used on a TSDS.** Instead, the same series at the same time automatically returns 409. When a collector resends the same metrics, no duplicates are created, and Agent counts them as `duplicates` ([Ingest 05](../../ingest/05-count-reconciliation/#finding-and-preventing-duplicates)).
 - **It is 409 even when the value differs.** The first value stays and later ones are dropped. If a missing dimension merges different series into one, only one measurement per timestamp survives and the rest disappear as 409s. For example, if per-disk usage does not include the device name as a dimension, only one disk's value per host is kept. Define dimensions completely. The test is simple: if this value differs, is it a different series?
 
 ## The time range a TSDS accepts for writes
@@ -59,7 +59,7 @@ Documents with different timestamps were sent to a newly created TSDS:
 
 - This range is designed for the normal case, where only recent data arrives. **When a collector stops for a few hours and then sends its backlog all at once, the part outside the range is rejected.** This kind of loss does not happen with log data streams.
 - Metrics from hosts whose clocks run more than 30 minutes fast are also rejected, which can help you spot hosts with broken NTP.
-- Agent drops rejected documents by default ([Ingest 02](../../ingest/02-where-to-parse/#실패한-문서는-어디로-가나)). With failure store enabled, they are kept. A newly created `logs-*-*` data stream from the built-in template had failure store enabled, but `metrics-*-*` did not (measured, `failure_store.enabled` in `GET _data_stream/<name>`). To track rejected metrics too, enable it separately.
+- Agent drops rejected documents by default ([Ingest 02](../../ingest/02-where-to-parse/#where-failed-documents-go)). With failure store enabled, they are kept. A newly created `logs-*-*` data stream from the built-in template had failure store enabled, but `metrics-*-*` did not (measured, `failure_store.enabled` in `GET _data_stream/<name>`). To track rejected metrics too, enable it separately.
 
 ### Late data: automatic past backing index creation (9.5)
 

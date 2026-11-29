@@ -120,7 +120,7 @@ Upgrading an integration changes its template, and the new mapping applies from 
 - Values that do not fit the new type go to the failure store. In another case, millions of documents piled up in the failure store right after an upgrade.
 - On data streams already near the field limit, the upgrade can fail once the new template's fields are added.
 
-The checks before and after an upgrade are in [Ingest 02](../../ingest/02-where-to-parse/#운영). For fields that already conflict, convert the type when reading with ES|QL, or wait for the old backing indices to age out of retention.
+The checks before and after an upgrade are in [Ingest 02](../../ingest/02-where-to-parse/#operations). For fields that already conflict, convert the type when reading with ES|QL, or wait for the old backing indices to age out of retention.
 
 ## Decision guide
 
