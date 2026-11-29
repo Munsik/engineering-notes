@@ -1,0 +1,291 @@
+---
+title: Managing dashboards as code and deploying them with CI/CD
+description: Build a pipeline that keeps dashboard definitions in Git with the Kibana Dashboards API, reviews them through pull requests, and deploys the same definition to a staging space and production. Covers reference portability, repository layout, deployment scripts, a GitHub Actions example, post-deployment checks, drift policy and a comparison with Terraform.
+translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+sidebar:
+  label: 06. Dashboard CI/CD
+  order: 6
+---
+
+There is a dashboard with the same name in development, staging and production Kibana, and each is slightly different. Nobody knows who changed the production dashboard's query or when, and there is no previous state to go back to.
+With the Dashboards API going GA in Kibana 9.5, dashboards can be handled as readable JSON and applied again as is. With this API you can keep dashboard definitions in Git and deploy them with CI/CD.
+
+:::note[Scope]
+- Kibana 9.5.x. The Dashboards API and Visualizations API are tech preview in 9.4 and GA in 9.5 ([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).
+- The Terraform `elasticstack_kibana_dashboard` resource is tech preview.
+- Scripts, sample dashboards and the GitHub Actions workflow are in [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code). They were written from the official documentation and API reference and were not run on the lab cluster.
+:::
+
+## What changed
+
+You could always export dashboards as saved objects NDJSON and keep them in Git. The problem was that the file is hard for people to read and review. Panel settings sit inside JSON serialized as a string, so changing a single query produces a diff of one huge string on one line. The official documentation also says to treat export output as opaque data.
+
+The Dashboards API sends and receives dashboards as structured JSON. Panels, controls, sections and display options are all separate fields, so a PR diff shows right away which query in which panel changed.
+
+| | Saved objects NDJSON | Dashboards API JSON |
+| --- | --- | --- |
+| Review | Hard. Panel state is inside a string | Easy. Field-level diffs |
+| Editing by hand | Not recommended | Possible. Validated against the schema |
+| Version rules | Import only into the same version, a newer minor or the next major | Follows the API schema |
+| Coverage | Every saved object | Only panels with a schema |
+
+The Dashboards API supports visualization, Discover session, Markdown, image, control (options list, range slider, time slider, ES\|QL), SLO and synthetics panels, and from 9.5 also links, APM service map, and ML and AIOps panels. Panels without a schema, such as Maps, cause errors in write requests. A dashboard can have up to 1,000 top-level items (panels and sections combined), 1,000 panels per section and 100 pinned controls, and the overall total cannot exceed 1,000 either ([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically#dashboards-api)).
+
+## Flow
+
+```mermaid
+flowchart LR
+  A["Edit in the UI<br/>in a development space"] --> B["Export JSON<br/>or GET API"]
+  B --> C["Git commit<br/>PR"]
+  C --> D["CI: static checks"]
+  D --> E["PUT to the staging space<br/>read back and compare"]
+  E --> F["Approval"]
+  F --> G["PUT to production<br/>read back and compare"]
+  G --> H["Periodic drift checks"]
+```
+
+This adds post-deployment checks and drift checks to the four steps in the official documentation (export, store, review, deploy) ([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code#dashboards-as-code-workflow)). Once dashboards are managed as code, Git is the only original, and changes made directly in the UI are overwritten at the next deployment.
+
+## Design decision 1: references that survive a change of environment
+
+The biggest problem when moving dashboards between environments is references. Dashboards reference data views and library visualizations by ID, and generated IDs differ per environment. The official documentation gives three solutions, from most to least automated.
+
+| Approach | What it means | When it fits |
+| --- | --- | --- |
+| Terraform | The provider tracks which ID corresponds to what in each environment | Organizations that already use Terraform |
+| ES\|QL panels | The visualization definition lives inside the dashboard and the query reads the index directly, so no data view is needed | New dashboards |
+| Create with chosen IDs | Create dashboards and visualizations with `PUT`, and data views with a specified `id` | Bringing over existing dashboards |
+
+Dashboards with no external references are the easiest to handle. Keep panels that are hard to express in ES|QL by value and use ad hoc data views. Use library visualizations only when several dashboards have to share them. Once they are shared, you have to manage the deployment order (visualizations first, dashboards after).
+
+Do not manage managed dashboards installed by integrations as code. To adapt one, duplicate it and manage the copy as code ([03](../03-managed-assets/#integration-dashboards)).
+
+## Design decision 2: calling the API directly or Terraform
+
+| | Calling the Dashboards API directly | Terraform `elasticstack_kibana_dashboard` |
+| --- | --- | --- |
+| Status | GA (9.5) | Tech preview |
+| Definition format | API JSON. The UI's Export JSON output can be used as is | The provider's HCL schema. Exported JSON is not converted automatically |
+| Existing dashboards | Export and start managing right away | `terraform import`, then write the configuration by hand |
+| Supported panels | Everything the API supports | Does not yet support every panel type and option in the API |
+| Previewing changes | Compare with the GET result in a script | `terraform plan` |
+| ID management | You choose them | The provider tracks them |
+
+The official documentation says the Terraform resource suits dashboards written in code from the start, not bringing in dashboards that already exist ([Automate with Terraform](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code#dashboards-as-code-terraform)). If analysts build dashboards in the UI and the operations team deploys them, calling the API directly fits. The rest of this article assumes direct API calls.
+
+In the field, people mention that plan and refresh take several minutes when Terraform manages many dashboards, because it reads and compares the full definition of every dashboard. If you have many dashboards, measure the time in the test environment beforehand.
+
+## Repository layout
+
+```text
+kibana-dashboards/
+├── dashboards/
+│   ├── web-logs-overview.json        # the data part of the Dashboards API response
+│   └── checkout-latency.json
+├── environments/
+│   ├── staging.env                   # KIBANA_URL, SPACE
+│   └── production.env
+├── scripts/
+│   ├── export.sh                     # GET, then save only data
+│   ├── deploy.sh                     # PUT, then read back and compare
+│   └── drift.sh                      # compare production with Git
+└── .github/workflows/dashboards.yml
+```
+
+The file name is the dashboard ID. `web-logs-overview.json` is deployed with `PUT /api/dashboards/web-logs-overview`. Use lowercase letters and hyphens for IDs.
+
+## Implementation
+
+### Export
+
+The GET response is split into `id`, `data`, `meta` and `warnings`. `data` is the dashboard definition, and `meta` holds the creation and update times, the user who updated it and an internal version ([Get a dashboard](https://www.elastic.co/docs/api/kibana/operation/operation-get-dashboard)). Store only `data` in Git. `meta` differs per environment and changes every time, which clutters diffs.
+
+```bash
+#!/usr/bin/env bash
+# scripts/export.sh <dashboard-id> [space]
+set -euo pipefail
+ID="$1"; SPACE="${2:-${SPACE:-default}}"
+curl -sf "$KIBANA_URL/s/$SPACE/api/dashboards/$ID" \
+  -H "Authorization: ApiKey $KIBANA_API_KEY" \
+  | jq -S '.data' > "dashboards/$ID.json"
+```
+
+Saving with keys sorted by `jq -S` prevents diffs caused by the same content coming back in a different order.
+
+In the UI, choosing **Export JSON** from a dashboard's **Export** menu shows JSON in the format the API accepts. This screen is tech preview in Stack 9.4 and 9.5. Panels and properties the API does not support yet are left out and listed under **Unsupported properties were removed** ([Export JSON](https://www.elastic.co/docs/explore-analyze/dashboards/sharing#export-dashboards)). If this list is not empty, that dashboard cannot be managed as code yet, or the missing parts have to be replaced with other panels.
+
+![The Export JSON flyout (tech preview). It shows JSON in the format the API accepts. This dashboard was created through the API, so no list of removed properties appears.](../../../../assets/change/dashboard-export-json.jpg)
+
+### Deploy
+
+There are two APIs that create dashboards.
+
+| API | ID | When to use it |
+| --- | --- | --- |
+| `POST /api/dashboards` | Kibana creates a new one. A new dashboard on every call | Stamping out a per-team dashboard from a shared template once, after which each team manages it in the UI |
+| `PUT /api/dashboards/{id}` | The requested ID. Created if missing, replaced if present | Deploying dashboards managed in Git with the same ID in every environment. CI/CD always uses this one |
+
+If CI/CD uses `POST`, each deployment adds another copy of the same dashboard.
+
+`PUT /api/dashboards/{id}` creates the dashboard if it does not exist and replaces it entirely if it does. Panels not in the request are deleted ([Upsert a dashboard](https://www.elastic.co/docs/api/kibana/operation/operation-upsert-dashboard)). There is no request that changes only part of it, so always send the full definition from Git.
+
+```bash
+#!/usr/bin/env bash
+# scripts/deploy.sh <env>  e.g. deploy.sh staging
+set -euo pipefail
+source "environments/$1.env"
+fail=0
+for f in dashboards/*.json; do
+  id="$(basename "$f" .json)"
+  resp="$(curl -s -w '\n%{http_code}' -X PUT "$KIBANA_URL/s/$SPACE/api/dashboards/$id" \
+    -H "Authorization: ApiKey $KIBANA_API_KEY" -H 'kbn-xsrf: true' \
+    -H 'Content-Type: application/json' --data-binary @"$f")"
+  code="$(tail -n1 <<<"$resp")"; body="$(sed '$d' <<<"$resp")"
+  if [[ "$code" != 200 && "$code" != 201 ]]; then
+    echo "FAIL $id HTTP $code: $body"; fail=1; continue
+  fi
+  # warnings in the response: panels or properties dropped because validation failed
+  if [[ "$(jq '.warnings // [] | length' <<<"$body")" != 0 ]]; then
+    echo "WARN $id"; jq '.warnings' <<<"$body"; fail=1
+  fi
+  echo "OK   $id ($code)"
+done
+exit $fail
+```
+
+`warnings` in the response lists panels or properties dropped because they failed validation. The dashboard was saved without them, so treat it as a failed deployment.
+
+### Post-deployment checks
+
+After deploying, GET the dashboard again and compare it with the definition in Git. If the API fills in defaults for some fields, there will be differences. At first, check those differences and make the fields explicit in the Git definition. After that, no difference is the expected result.
+
+![The "Web logs overview (as code)" dashboard deployed with the Dashboards API. It reads sample web logs without a saved data view object, and both metric panels show values.](../../../../assets/change/dashboard-deployed.jpg)
+
+```bash
+for f in dashboards/*.json; do
+  id="$(basename "$f" .json)"
+  diff <(jq -S . "$f") \
+       <(curl -sf "$KIBANA_URL/s/$SPACE/api/dashboards/$id" -H "Authorization: ApiKey $KIBANA_API_KEY" | jq -S '.data') \
+    || { echo "MISMATCH $id"; exit 1; }
+done
+```
+
+The API cannot tell you whether panels actually show data. If the index does not exist in the target environment, or an ES|QL query does not match that environment's fields, the panel is empty. A smoke test that runs each panel's ES|QL query once in the target environment with the `_query` API catches this.
+
+### CI pipeline
+
+```yaml
+# .github/workflows/dashboards.yml
+name: dashboards
+on:
+  pull_request:
+    paths: ['dashboards/**']
+  push:
+    branches: [main]
+    paths: ['dashboards/**']
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: JSON format and required fields
+        run: |
+          for f in dashboards/*.json; do
+            jq -e '.title and (.panels | type == "array")' "$f" > /dev/null || { echo "invalid: $f"; exit 1; }
+            n=$(jq '[.panels[] | (.panels // [.]) | length] | add // 0' "$f")
+            [ "$n" -le 1000 ] || { echo "too many panels: $f ($n)"; exit 1; }
+          done
+
+  staging:
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/deploy.sh staging
+        env: { KIBANA_API_KEY: '${{ secrets.KIBANA_API_KEY_STAGING }}' }
+      - run: ./scripts/verify.sh staging
+        env: { KIBANA_API_KEY: '${{ secrets.KIBANA_API_KEY_STAGING }}' }
+
+  production:
+    if: github.ref == 'refs/heads/main'
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production   # an environment with required reviewers
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/deploy.sh production
+        env: { KIBANA_API_KEY: '${{ secrets.KIBANA_API_KEY_PROD }}' }
+      - run: ./scripts/verify.sh production
+        env: { KIBANA_API_KEY: '${{ secrets.KIBANA_API_KEY_PROD }}' }
+```
+
+On a PR, run only the static checks and the staging deployment. Once merged to main, deploy to production after approval. If production Kibana is on an air-gapped network, use a self-hosted runner inside the network instead of a GitHub-hosted runner.
+
+### Deployment account
+
+Create the API key from a dedicated account that has only Dashboard privileges in the target space. With a person's key, `meta.updated_by` records that person, and when they leave, the key goes too ([designing CI/CD accounts in 01](../01-change-map/#designing-cicd-accounts)). Use a separate key per environment and set an expiry and rotation schedule.
+
+### Rollback
+
+To roll back, `git revert` and deploy with the same pipeline. If production needs to go back urgently, `PUT` the JSON from the previous commit. Deleting a file in Git does not make the dashboard disappear from production. To delete, run `DELETE /api/dashboards/{id}` separately, or make the deployment script delete managed dashboards that are no longer in Git. If you do the latter, mark managed dashboards clearly with a tag or ID prefix so dashboards created by people are not deleted.
+
+## Drift checks
+
+If someone edits a dashboard in the production UI, it no longer matches Git. Compare them regularly.
+
+```bash
+# scripts/drift.sh production
+source "environments/$1.env"
+for f in dashboards/*.json; do
+  id="$(basename "$f" .json)"
+  live="$(curl -sf "$KIBANA_URL/s/$SPACE/api/dashboards/$id" -H "Authorization: ApiKey $KIBANA_API_KEY")"
+  if ! diff -q <(jq -S . "$f") <(jq -S '.data' <<<"$live") > /dev/null; then
+    echo "DRIFT $id updated_at=$(jq -r '.meta.updated_at' <<<"$live") updated_by=$(jq -r '.meta.updated_by' <<<"$live")"
+  fi
+done
+```
+
+`meta.updated_by` is a user profile ID. To find out who made the change, look at it together with the `saved_object_update` events in the Kibana audit log.
+
+Decide in advance what happens when drift is found ([UI change policy in 01](../01-change-map/#deciding-the-source-of-truth)).
+
+| Policy | When drift is found | What prevents it |
+| --- | --- | --- |
+| No UI changes | Overwrite with the next deployment. Ask the person who made the change to submit it again as a PR | Read-only Dashboard privileges in the production space, the `write_restricted` access mode on the dashboard |
+| Bring UI changes back | Export and open a PR automatically for review | Also run the drift check right before deployment, and stop the deployment if there are changes not brought back yet |
+
+The most common incident I have heard of in the field is starting without a policy, and then a deployment of an unrelated dashboard wiping out someone's UI change. Whichever policy you pick, a drift check right before deployment is the safe choice.
+
+## What to watch in production
+
+- Time range: putting `time_range` in the dashboard definition saves it with the dashboard. I could not find in the documentation how to define a dashboard through the API without saving a time range (unverified).
+- Unsupported panels: dashboards with Maps panels cannot be written through the API. Manage those with saved objects NDJSON, or replace the map panel with another panel.
+- If drilldowns and links panels point to other dashboards by ID, those dashboards must be deployed with the same ID too. Include them in the deployment list.
+- Deploy library visualizations shared by several dashboards with the Visualizations API first, and the dashboards after.
+- Tags are referenced by ID. Either create tags with the same ID in every environment, or run without tags.
+- Several small dashboards are easier to review and deploy than one large one.
+
+## Summary
+
+| Decision | Recommended default |
+| --- | --- |
+| Tool | Call the Dashboards API directly. If you already use Terraform and are writing new dashboards, consider Terraform |
+| Panels | ES\|QL panels or by-value panels, with no external references |
+| IDs | File name = dashboard ID, readable |
+| Storage format | `data` from the GET response, with keys sorted |
+| Deployment | `PUT`, check `warnings`, read back and compare |
+| UI changes in production | Not allowed by default. Drift check right before deployment |
+| Accounts | A dedicated API key per environment, with privileges only in the target space |
+
+## References
+
+- [Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)
+- [Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)
+- [Export and share dashboards](https://www.elastic.co/docs/explore-analyze/dashboards/sharing)
+- [Import a dashboard](https://www.elastic.co/docs/explore-analyze/dashboards/import-dashboards)
+- [Dashboards API reference](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards)
+- [Upsert a dashboard](https://www.elastic.co/docs/api/kibana/operation/operation-upsert-dashboard)
+- [elasticstack_kibana_dashboard resource](https://registry.terraform.io/providers/elastic/elasticstack/latest/docs/resources/kibana_dashboard)
+- [Kibana dashboards as code: GitOps with Terraform](https://www.elastic.co/search-labs/blog/kibana-dashboards-as-code-terraform-api)

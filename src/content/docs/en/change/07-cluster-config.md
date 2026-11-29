@@ -1,0 +1,187 @@
+---
+title: Changing cluster configuration without changing the version
+description: Covers cluster configuration changes that are not version upgrades. What to check, and in what order, for rolling restarts, adding and removing nodes, replacing master-eligible nodes, changing node roles, replacing TLS certificates, license expiry, JDK and OS changes, plugins, dynamic cluster settings, roles and API keys, and replacing snapshot repositories.
+translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+sidebar:
+  label: 07. Cluster configuration
+  order: 7
+---
+
+Upgrades get a plan and an approval, but certificate replacements and node swaps are often treated as "simple jobs." Yet on the expiry date a certificate suddenly cuts communication between nodes, and removing two master-eligible nodes at once leaves the cluster unable to elect a master.
+Configuration changes that are not version upgrades also differ in impact and order from one kind to the next.
+
+:::note[Scope]
+- Elasticsearch 9.5.x, self-managed. The official documentation was rechecked in November 2026.
+- On ECH and ECE, the platform manages node replacement, restarts, certificates and the JDK. On ECK, the operator applies manifest changes in a rolling fashion.
+- The commands are in [`labs/change/cluster-config.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/cluster-config.console).
+:::
+
+## Impact by change
+
+| Change | Restart needed | Risk | Section to read first |
+| --- | --- | --- | --- |
+| Static settings in `elasticsearch.yml` | Each node | Low to medium | [Rolling restart](#rolling-restart) |
+| Adding nodes | Only the new nodes | Low. Load from moving shards | [Adding and removing nodes](#adding-and-removing-nodes) |
+| Removing a data node | None | Medium. Disk on the remaining nodes | [Adding and removing nodes](#adding-and-removing-nodes) |
+| Replacing master-eligible nodes | The replaced nodes | High. Keeping a majority | [Replacing master-eligible nodes](#replacing-master-eligible-nodes) |
+| Changing node roles | That node | Medium | [Changing node roles](#changing-node-roles) |
+| Replacing TLS certificates | Recommended | High. Communication stops at expiry | [Replacing TLS certificates](#replacing-tls-certificates) |
+| Renewing the license | None | Features restricted at expiry | [Licenses](#licenses) |
+| JDK, OS, kernel | Each node | Medium | [JDK and OS](#jdk-and-os) |
+| Plugins | Each node | Nodes fail to start on a version mismatch | [Plugins](#plugins) |
+| Dynamic cluster settings | None | Takes effect immediately | [Dynamic cluster settings](#dynamic-cluster-settings) |
+| Roles, role mappings, API keys | None | Takes effect immediately. Access can be lost | [Security configuration](#security-configuration) |
+| Replacing the snapshot repository | Depends on the settings | A gap in backups | [Replacing the snapshot repository](#replacing-the-snapshot-repository) |
+
+## Rolling restart
+
+For work that needs node restarts, such as settings changes and JDK and OS patches, follow the official rolling restart procedure. The procedure and recovery speed settings are in [rolling restart in Operations 08](../../operations/08-recoverability/#rolling-restart). In short: stop replica allocation during the restart to avoid unnecessary shard moves, turn allocation back on when the node returns, confirm green, and move to the next node.
+
+```console
+# Before the restart: allocate primaries only
+PUT _cluster/settings
+{ "persistent": { "cluster.routing.allocation.enable": "primaries" } }
+
+# After the node restarts: back to the default
+PUT _cluster/settings
+{ "persistent": { "cluster.routing.allocation.enable": null } }
+
+GET _cluster/health?wait_for_status=green&timeout=30m
+```
+
+Forgetting to set `cluster.routing.allocation.enable` back is common. When the work is done, check with `GET _cluster/settings?flat_settings=true` that no temporary settings are left.
+
+The node shutdown API (`PUT _nodes/<id>/shutdown`) is for orchestrators such as ECE, ECH and ECK. Its visibility in the Elasticsearch REST API spec is private, and it is not an API users call directly on self-managed clusters. On self-managed, use the procedure above and the allocation filtering below.
+
+## Adding and removing nodes
+
+When you add a node, Elasticsearch moves shards to it to balance the cluster. Moving a lot of data puts heavy load on the network and disks, so keep recovery speed settings low during business hours.
+
+When removing a data node, empty its shards first.
+
+```console
+# 1. Tell the cluster to move shards off the target node
+PUT _cluster/settings
+{ "persistent": { "cluster.routing.allocation.exclude._name": "data-hot-05" } }
+
+# 2. Check until the target node has 0 shards
+GET _cat/allocation/data-hot-05?v
+GET _cat/shards?v&h=index,shard,prirep,state,node&s=node | grep data-hot-05
+
+# 3. Stop the node, then clear the exclude
+PUT _cluster/settings
+{ "persistent": { "cluster.routing.allocation.exclude._name": null } }
+```
+
+Before removing it, work out whether the remaining nodes' disks can take the data moving to them. If usage on the remaining nodes goes above the low watermark (85% by default), shards stop moving ([Operations 04](../../operations/04-disk-full/)). Even with one node removed, replicas still need room on other nodes. If you use zone awareness, check capacity per zone as well.
+
+## Replacing master-eligible nodes
+
+Master-eligible nodes elect the master by majority. Losing two out of three at the same time means no master can be elected.
+
+- Replace one at a time. Add the new node first, confirm it has joined the cluster, then remove the old one.
+- If you need to remove half or more of the master-eligible nodes at once, exclude them from the voting configuration first with the voting configuration exclusions API. After the excluded nodes are actually gone, clear the exclusions.
+
+```console
+POST _cluster/voting_config_exclusions?node_names=master-01,master-02
+# After removing the nodes
+DELETE _cluster/voting_config_exclusions
+```
+
+Voting configuration exclusions are for cases like moving data centers and having to swap two of three master-eligible nodes for new hardware on the same day, or knowing in advance that two master-eligible nodes will be gone for good after a failure and taking them out of voting beforehand. A normal one-at-a-time replacement does not need them. Elasticsearch adjusts the voting configuration automatically.
+
+See the current voting configuration with `GET _cluster/state?filter_path=metadata.cluster_coordination`. Master changes happen during the replacement, so also watch the signals in [Operations 07](../../operations/07-unstable-cluster/#when-the-master-changes-often).
+
+## Changing node roles
+
+`node.roles` lives in `elasticsearch.yml`, so a restart is needed to change it. The case to be careful with is removing the data role. A node without the data role will not start if shard data is still on it. Before removing the role, empty the shards the same way as in [removing nodes](#adding-and-removing-nodes), and if leftover data has to be cleaned up, use the `elasticsearch-node repurpose` tool.
+
+When creating a new tier (for example, adding warm), add the nodes first and turn on the ILM phase that moves data to that tier afterward. In the reverse order, ILM has nowhere to move indices and they get stuck in the phase.
+
+## Replacing TLS certificates
+
+Certificates become a problem on the day they expire. When the transport certificates between nodes expire, nodes cannot connect to each other. When the HTTP certificate expires, Kibana, Agent and applications cannot connect.
+
+Check expiry dates in advance through the API. Putting `expiry` from the result into regular checks or an alert lets you know before they expire. The response is an array, so use plain field names in `filter_path` without `*.`. Writing `*.path` returns an empty response (9.5.5 lab run).
+
+```console
+GET _ssl/certificates?filter_path=path,subject_dn,expiry
+```
+
+![Part of the `GET _ssl/certificates` output. Each certificate has an `expiry`, so putting this value into regular checks tells you before a certificate expires.](../../../../assets/change/ssl-certificates-expiry.jpg)
+
+The replacement procedure depends on whether you sign with the same CA or change the CA itself ([Updating certificates](https://www.elastic.co/docs/deploy-manage/security/updating-certificates)).
+
+| Case | Procedure in short |
+| --- | --- |
+| Same CA | Replace the certificate and key files on each node under the same file names, and Elasticsearch reloads the files and uses the new certificate. A restart is not required, but restarting each node is recommended to force new TLS connections |
+| The keystore password changes too | The password is in secure settings, so a rolling restart is needed. Give the new keystore a different file name so it is not reloaded before the restart |
+| Changing the CA | First add the new CA to the trust list of every node and client, then replace the certificates, and finally remove the old CA from the trust list. Each step needs a rolling restart |
+
+`GET _ssl/certificates` returns the certificates loaded by the node that received the request. In the lab, sending the same request twice returned certificates from different nodes. So to see every node, send the request to each node directly. Use this API to collect per-node certificate expiry dates in quarterly checks, to see whether Elasticsearch actually loaded a new file after you replaced the certificate files, and to confirm that nodes do not have different certificates. After a replacement, use it to check that the new certificate was loaded ([Same CA](https://www.elastic.co/docs/deploy-manage/security/same-ca), [Different CA](https://www.elastic.co/docs/deploy-manage/security/different-ca)).
+
+Looking only at Elasticsearch certificates is not enough. Kibana's Elasticsearch connection settings, Fleet Server and Agent, Logstash outputs, Beats and applications' trust settings are all affected by the same CA change. A CA change starts with a list of clients.
+
+## Licenses
+
+On self-managed clusters you manage the license expiry date yourself. When it expires, features tied to the subscription tier are restricted. Check the expiry date with `expiry_date` in `GET _license`, and set a reminder about 30 days ahead. Apply a renewed license with `PUT _license`, and right after, check `status` and `type` in `GET _license`. For exactly which behavior is restricted per feature at expiry, check the [subscriptions page](https://www.elastic.co/subscriptions) and the license management documentation.
+
+## JDK and OS
+
+Elasticsearch ships with a bundled OpenJDK, and the official documentation strongly recommends using this bundled JVM in every installation. The bundled JVM is treated like any other Elasticsearch dependency, so Elastic takes care of updates and security fixes ([Installing Elasticsearch](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/installing-elasticsearch)). With the bundled JVM, a JDK patch is the same job as an Elasticsearch patch upgrade. If you use a separate JDK through `ES_JAVA_HOME`, patching that JDK and checking compatibility is up to you.
+
+After changing the OS or kernel, check that the OS settings Elasticsearch requires (`vm.max_map_count`, file handles, memory locking, swap) are still in place. In production mode, the bootstrap checks catch wrong settings and refuse to start the node ([Operations 03](../../operations/03-node-failure-triage/)).
+
+## Plugins
+
+Plugins must match the Elasticsearch version exactly. Even for a patch upgrade, the node only starts once the plugin is reinstalled at the same version. In environments that use plugins, keep plugin files per version and include replacing plugins in the upgrade procedure. If a plugin for the matching version is not out yet, that plugin is effectively blocking the upgrade, so check it first when planning the upgrade ([Prepare to upgrade](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)).
+
+## Dynamic cluster settings
+
+Cluster settings changed through the API take effect immediately. For change management:
+
+- Use only `persistent`. `transient` is deprecated, and it disappears on restart, which makes it harder to trace causes.
+- To remove a value, set it to `null`. It goes back to the default.
+- Settings take precedence in the order transient, persistent, `elasticsearch.yml`, default. If an edit to `elasticsearch.yml` does not take effect, check whether the same setting is set as persistent.
+- See every value you changed with `GET _cluster/settings?flat_settings=true`, and add `include_defaults=true` to include defaults. `include_defaults` is for checking a setting's current value. For example, before deciding whether to change recovery speed, check whether the current `indices.recovery.max_bytes_per_sec` is the default or a value changed in `elasticsearch.yml`. The response is long, so pick the settings you need with `filter_path`.
+- For settings changed during an incident (recovery speed, allocation limits and so on), record reverting them after the incident in the [incident response](../../operations/10-incident-runbook/) log.
+
+Keep these settings in Git as request files too, and change them through PRs. Then [drift checks in 01](../01-change-map/#checking-for-drift) can compare the original with what is actually set.
+
+## Security configuration
+
+Roles, role mappings, API keys and service account tokens take effect as soon as they change. Get one wrong and users and collectors lose access right away.
+
+- Before changing a role, find the users, role mappings and API keys that use it. An API key captures privileges when it is created, so whether a key's privileges change along with the role depends on the type of key (unverified).
+- Check API key expiry regularly. When keys used by collectors and automation expire, indexing or deployment stops without warning.
+
+```console
+GET _security/api_key?active_only=true&filter_path=api_keys.name,api_keys.expiration,api_keys.username
+```
+
+- When changing the settings or certificates of external authentication (SAML, OIDC, LDAP), keep a way in through the built-in `elastic` user or another realm. What to do when nobody can log in is in [Operations 10](../../operations/10-incident-runbook/#when-nobody-can-log-in).
+
+## Replacing the snapshot repository
+
+To move the repository to new storage:
+
+1. Register the new repository and verify it with the repository analysis API. This API puts load on the repository to check that it behaves the way Elasticsearch requires (read consistency, concurrent writes and so on).
+2. Point the SLM policy at the new repository and check that the first snapshot succeeds.
+3. Register the old repository again with `readonly: true` and keep it for restores. Remove it once the retention period has passed.
+
+```console
+POST _snapshot/new-repo/_analyze?blob_count=100&max_blob_size=10mb&timeout=300s
+```
+
+Use repository analysis when using S3-compatible storage or a NAS as a snapshot repository for the first time, after changing storage firmware or gateways, and when snapshots occasionally fail for unknown reasons. The official documentation says some storage that claims S3 compatibility does not behave the way Elasticsearch requires. The analysis puts real read and write load on the repository, so avoid business hours, and for a production repository run it when no snapshots are running. Start with small `blob_count` and `max_blob_size` values and increase them.
+
+Registering the same repository as writable on two clusters at the same time can corrupt it. If another cluster needs to read it, register it with `readonly: true`. For a repository used by searchable snapshots, deleting the old repository loses the frozen data ([Data 05](../../data/05-tiers-and-retention/)). Before replacing it, check which repository your searchable snapshot indices use.
+
+## References
+
+- [Rolling restart](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures)
+- [Updating certificates](https://www.elastic.co/docs/deploy-manage/security/updating-certificates)
+- [Installing Elasticsearch (bundled JVM)](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/installing-elasticsearch)
+- [Voting configuration exclusions API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-post-voting-config-exclusions)
+- [Repository analysis API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-repository-analyze)
+- [Get SSL certificates API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ssl-certificates)
