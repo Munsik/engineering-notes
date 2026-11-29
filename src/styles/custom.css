@@ -4,10 +4,11 @@
  *   Drag the line between the content and the TOC to change it; the value is kept
  *   in localStorage and applied on every page (see public/toc-resizer.js).
  * - The main content fills the remaining space, up to --sl-content-width.
+ *   Prose, headings, asides, tables, code and diagrams all share that width,
+ *   so text does not wrap early next to a full-width table or diagram.
  */
 :root {
 	--en-toc-width: 15rem;
-	--en-prose-width: 48rem;
 }
 
 /*
@@ -110,12 +111,6 @@
 	.right-sidebar-panel .sl-container {
 		width: auto;
 		max-width: none;
-	}
-
-	/* Prose stays at a readable line length; tables, code, diagrams and images may use the full width. */
-	/* Pages with a sidebar only: the home page (splash) keeps its full-width layout. */
-	[data-has-sidebar] .sl-markdown-content > :is(p, ul, ol, blockquote, dl, hr, aside, details, .sl-heading-wrapper, h1, h2, h3, h4, h5, h6) {
-		max-width: var(--en-prose-width);
 	}
 }
 
