@@ -1,0 +1,86 @@
+{
+  "data_range": [
+    "2026-11-28T22:45:13.001Z",
+    "2026-11-29T01:31:52.998Z"
+  ],
+  "relative_now_rounded_round1": {
+    "took": {
+      "runs": 20,
+      "median_ms": 2.0,
+      "p90_ms": 7,
+      "min_ms": 0,
+      "max_ms": 17
+    },
+    "cache_delta": {
+      "query_cache": {
+        "hit_count": 0,
+        "miss_count": 7,
+        "cache_count": 2
+      },
+      "request_cache": {
+        "hit_count": 19,
+        "miss_count": 1
+      }
+    }
+  },
+  "absolute_round1": {
+    "took": {
+      "runs": 20,
+      "median_ms": 1.0,
+      "p90_ms": 7,
+      "min_ms": 0,
+      "max_ms": 15
+    },
+    "cache_delta": {
+      "query_cache": {
+        "hit_count": 0,
+        "miss_count": 7,
+        "cache_count": 2
+      },
+      "request_cache": {
+        "hit_count": 19,
+        "miss_count": 1
+      }
+    }
+  },
+  "relative_now_rounded_round2": {
+    "took": {
+      "runs": 20,
+      "median_ms": 1.0,
+      "p90_ms": 3,
+      "min_ms": 0,
+      "max_ms": 10
+    },
+    "cache_delta": {
+      "query_cache": {
+        "hit_count": 0,
+        "miss_count": 7,
+        "cache_count": 2
+      },
+      "request_cache": {
+        "hit_count": 19,
+        "miss_count": 1
+      }
+    }
+  },
+  "absolute_round2": {
+    "took": {
+      "runs": 20,
+      "median_ms": 1.0,
+      "p90_ms": 5,
+      "min_ms": 0,
+      "max_ms": 13
+    },
+    "cache_delta": {
+      "query_cache": {
+        "hit_count": 0,
+        "miss_count": 7,
+        "cache_count": 2
+      },
+      "request_cache": {
+        "hit_count": 19,
+        "miss_count": 1
+      }
+    }
+  }
+}

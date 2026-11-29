@@ -1,0 +1,7 @@
+{
+  "filter_only": 125063,
+  "filter_plus_should": 125063,
+  "filter_plus_should_msm1": 8652,
+  "should_only": 69434,
+  "filter_with_nested_should_bool": 8652
+}

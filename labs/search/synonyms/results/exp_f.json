@@ -1,0 +1,42 @@
+{
+  "create": 200,
+  "노트북": [
+    "랩탑",
+    "노트",
+    "북"
+  ],
+  "갤럭시": [
+    "galaxy",
+    "갤럭시"
+  ],
+  "20_rules_refresh_false_ms": 475,
+  "before_reload_모델3": [
+    "모델",
+    "3"
+  ],
+  "reload_response": {
+    "_shards": {
+      "total": 1,
+      "successful": 1,
+      "failed": 0
+    },
+    "reload_details": [
+      {
+        "index": "lab-syn-multi",
+        "reloaded_analyzers": [
+          "ko_search"
+        ],
+        "reloaded_node_ids": [
+          "Wd5eRzRITOaJSCWgpOSL0w"
+        ]
+      }
+    ]
+  },
+  "after_reload_모델3": [
+    "model",
+    "모델",
+    "3",
+    "3"
+  ],
+  "20_rules_refresh_true_ms": 664
+}

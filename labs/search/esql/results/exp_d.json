@@ -1,0 +1,62 @@
+{
+  "case_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 193.0,
+      "p90_ms": 219,
+      "min_ms": 141,
+      "max_ms": 355
+    },
+    "sample": [
+      125099,
+      7589,
+      15078,
+      "auth"
+    ]
+  },
+  "agg_where_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 111.5,
+      "p90_ms": 203,
+      "min_ms": 84,
+      "max_ms": 388
+    },
+    "sample": [
+      125099,
+      7589,
+      15078,
+      "auth"
+    ]
+  },
+  "case_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 121.0,
+      "p90_ms": 167,
+      "min_ms": 86,
+      "max_ms": 169
+    },
+    "sample": [
+      125099,
+      7589,
+      15078,
+      "auth"
+    ]
+  },
+  "agg_where_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 84.0,
+      "p90_ms": 111,
+      "min_ms": 72,
+      "max_ms": 111
+    },
+    "sample": [
+      125099,
+      7589,
+      15078,
+      "auth"
+    ]
+  }
+}

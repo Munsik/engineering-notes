@@ -1,0 +1,201 @@
+---
+title: "ES|QL로 검색할 때 빠르게 쓰는 법"
+description: ES|QL의 주요 command와 버전별 GA 상태, 필터와 검색 함수(MATCH, MATCH_PHRASE, QSTR, KQL)의 차이와 점수, Lucene pushdown이 되는 조건과 안 되는 조건, text 필드에서 생기는 차이, 공식 문서의 anti-pattern을 Elasticsearch 9.5.7 실측과 함께 정리합니다.
+sidebar:
+  label: 03. ES|QL
+  order: 3
+---
+
+ES|QL은 pipe로 이어 쓰기 때문에 SQL처럼 읽히고, 처음 쓰는 사람도 금방 결과를 얻습니다.
+그런데 같은 결과를 내는 두 query의 시간이 수백 배 차이 나는 일도 생깁니다. 문자열을 `LIKE`로 찾거나, 계산한 열에 조건을 걸거나, 필요 없는 열을 모두 돌려받는 경우입니다.
+어떤 조건이 Lucene index를 타고 어떤 조건이 문서를 한 행씩 읽는지를 알면 대부분 피할 수 있습니다.
+
+:::note[기준]
+- Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. command마다 GA 버전이 달라 표에 따로 적었습니다.
+- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 단일 노드이고 데이터가 작아 절대값보다 비교에 의미가 있습니다. 측정은 두 번씩 반복했고 표에는 두 번의 중앙값을 적었습니다. 실험 코드와 결과는 [`labs/search/esql/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql)에 있습니다.
+- 데이터: synthetic 로그 100만 건(`lab-logs`, 명시 매핑, `message`는 `match_only_text`)과 30만 건(`lab-map-dynamic`, dynamic 기본 매핑, `message`는 `text`). 생성기는 [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen)입니다.
+:::
+
+## 주요 command
+
+자주 쓰는 command와 9.x에서 GA가 된 버전입니다. 버전 표시가 없는 것은 8.x부터 GA입니다([ES|QL commands](https://www.elastic.co/docs/reference/query-languages/esql/esql-commands)).
+
+| 묶음 | command | 쓰임 | 9.x 상태 |
+| --- | --- | --- | --- |
+| 데이터 원천 | `FROM` | index, data stream, alias에서 읽기. `METADATA _score, _index`로 메타 필드를 같이 읽음 | GA |
+| | `TS` | 시계열 data stream 전용 원천. `RATE`, `TBUCKET`을 씀 | 9.4 GA(9.2, 9.3 preview) |
+| | `PROMQL` | Prometheus 문법으로 시계열 조회 | 9.5 GA(9.4 preview) |
+| 거르기와 고르기 | `WHERE`, `KEEP`, `DROP`, `RENAME`, `LIMIT`, `SORT` | 행과 열 줄이기, 정렬 | GA |
+| 계산 | `EVAL` | 새 열 계산 | GA |
+| 집계 | `STATS ... BY` | 그룹 집계. 집계마다 `WHERE`를 붙일 수 있음 | GA |
+| | `INLINE STATS` | 행을 유지한 채 그룹 집계 값을 붙임 | 9.3 GA(9.2 preview) |
+| 파싱 | `DISSECT`, `GROK` | 문자열에서 필드 추출 | GA |
+| 붙이기 | `ENRICH` | enrich policy로 값 붙이기 | GA |
+| | `LOOKUP JOIN` | `lookup` mode index와 조인 | 9.1 GA(9.0 preview) |
+| 다중 값 | `MV_EXPAND` | 배열을 행으로 펼침 | GA |
+| 검색 결과 다루기 | `FORK` | 같은 입력으로 여러 갈래 실행 | 9.4 GA |
+| | `FUSE` | 여러 갈래 결과를 RRF 등으로 합침 | 9.5 GA |
+| | `RERANK` | inference endpoint로 다시 순위 매김 | 9.4 GA |
+| | `COMPLETION` | LLM 호출 | 9.3 GA |
+| 분석 | `CHANGE_POINT` | 변화 지점 찾기 | 9.2 GA |
+| | `SAMPLE` | 무작위 표본 | 9.5 GA |
+
+## 필터와 검색은 다르다
+
+ES|QL에는 문서를 찾는 방법이 두 가지 있습니다([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).
+
+- **필터**: `==`, `IN`, `<`, `LIKE`, `CIDR_MATCH` 같은 비교. 맞는지 아닌지만 정합니다.
+- **검색 함수**: `MATCH`(연산자 `:`), `MATCH_PHRASE`, `QSTR`, `KQL`. 필드의 analyzer와 synonym을 쓰고, 점수를 계산할 수 있습니다. `MATCH`, `QSTR`, `KQL`은 9.1에서 GA가 됐습니다([query performance](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance)).
+
+| 함수 | Query DSL에서 대응하는 것 | 쓰임 |
+| --- | --- | --- |
+| `MATCH(field, "q", {options})`, `field : "q"` | `match` | 단어 검색. `operator`, `fuzziness`, `minimum_should_match` 같은 옵션 |
+| `MATCH_PHRASE(field, "q")` | `match_phrase` | 순서가 맞는 구 검색 |
+| `QSTR("...")` | `query_string` | Lucene 문법 |
+| `KQL("...")` | `kql` | KQL 문법. Kibana 검색창의 조건을 그대로 옮길 때 |
+
+### 점수는 요청해야 계산한다
+
+`METADATA _score`가 없으면 `MATCH`도 필터로만 동작합니다. 관련도 순서가 필요하면 `METADATA _score`를 붙이고 `SORT _score DESC`로 정렬합니다.
+
+```sql
+FROM lab-logs METADATA _score
+| WHERE MATCH(message, "connection pool exhausted")
+| SORT _score DESC
+| KEEP _score, message
+| LIMIT 10
+```
+
+실측에서 `METADATA _score` 없이 같은 조건을 쓰면 점수 열 없이 문서만 나왔고, 붙이면 `_score`가 3.0으로 나왔습니다. `match_only_text`는 점수가 상수라 모든 문서가 같은 값입니다.
+
+### 검색 함수는 앞쪽에 둔다
+
+검색 함수는 `FROM` 바로 뒤의 `WHERE`나 그 근처에 있어야 합니다. 뒤로 가면 검증 오류가 납니다([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-position)).
+실측에서 `EVAL` 뒤의 `MATCH`는 통과했고, `STATS` 뒤의 `MATCH`는 `[MATCH] function cannot be used after STATS` 오류가 났습니다.
+
+## 문자열 찾기: LIKE 대 검색 함수
+
+같은 단어를 세 가지로 찾았습니다. 건수는 모두 같았습니다.
+
+| 필드 타입 | `LIKE "*pool exhausted*"` | `MATCH(..., {"operator":"AND"})` | `MATCH_PHRASE` |
+| --- | --- | --- | --- |
+| `match_only_text`(100만 건) | 6,218ms | 25ms | 3,507ms |
+| `text`(30만 건) | 597ms | 14ms | 10ms |
+
+- `LIKE`는 단어 검색에 쓰지 않습니다. `text` 필드에서도 `MATCH`보다 40배 이상 느렸습니다. 9.0부터 `LIKE`도 Lucene으로 내려가지만 앞이 열린 와일드카드는 inverted index를 효율적으로 쓰지 못합니다(같은 문서).
+- `match_only_text`의 `MATCH_PHRASE`는 위치 정보가 없어 `_source`를 읽어 확인하므로 느립니다([match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)). 로그 data stream의 기본 `message`가 이 타입이므로, 구 검색이 잦은 필드라면 [02](../02-query-dsl/#매핑이-검색을-바꾸는-지점)처럼 매핑을 다시 봅니다.
+
+## Lucene pushdown
+
+`WHERE`의 조건이 Lucene query로 바뀌어 내려가면 맞지 않는 문서를 아예 읽지 않습니다. `keyword`, 숫자, `date`, `ip`, geo 타입의 조건이 대상입니다([query performance](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance#filter-early-with-where)).
+
+내려갔는지는 `profile: true` 응답의 operator 이름으로 봅니다. `LuceneSourceOperator`나 `LuceneCountOperator`에 query가 붙어 있으면 내려간 것이고, `FilterOperator`가 따로 있으면 행을 읽은 뒤 거른 것입니다.
+
+```console
+POST _query
+{
+  "query": "FROM lab-logs | WHERE service.name == \"payment\" | STATS c = COUNT(*)",
+  "profile": true
+}
+```
+
+| 조건 | operator | took |
+| --- | --- | --- |
+| `service.name == "payment"` | `LuceneCountOperator` | 10ms |
+| `log.level IN ("ERROR", "WARN")` | `LuceneCountOperator` | 11ms |
+| `http.response.status_code >= 500` | `LuceneCountOperator` | 10ms |
+| `CIDR_MATCH(host.ip, "10.0.0.0/25")` | `LuceneCountOperator` | 10ms |
+| `service.name LIKE "pay*"` | `LuceneCountOperator` | 10ms |
+| `TO_LOWER(service.name) == "payment"` | `LuceneCountOperator` | 10ms |
+| `EVAL s = CONCAT(service.name, "") \| WHERE s == "payment"` | `LuceneSourceOperator` + `ValuesSourceReaderOperator` + `FilterOperator` | 113ms |
+
+9.5.7에서는 `TO_LOWER`를 씌운 비교도 내려갔습니다. planner가 버전마다 좋아지므로, 어떤 함수가 내려가는지 외우기보다 profile로 확인하는 편이 정확합니다.
+계산한 열에 조건을 거는 것은 내려가지 않았습니다. 필드 값을 그대로 비교할 수 있으면 `EVAL` 앞에서 거르고, 계산이 꼭 필요한 조건은 색인 시점에 필드로 만들어 둡니다.
+
+## text 필드에서 생기는 차이
+
+검색 함수를 쓰지 않으면 `text` 필드는 `keyword`처럼 동작합니다. 대소문자를 구분하고 전체 문자열이 같아야 합니다([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-keyword-fallback)).
+dynamic 기본 매핑(`text` + `.keyword`)으로 넣은 index에서 확인했습니다.
+
+| 조건 | 결과 |
+| --- | --- |
+| `message == "pool exhausted"` | 0건 |
+| `MATCH(message, "pool exhausted", {"operator":"AND"})` | 29,948건 |
+| `host.name == "HOST-00007"` | 0건 |
+| `host.name == "host-00007"` | 1,499건 |
+
+정확히 같은 `.keyword` 하위 필드가 있으면 planner가 그 필드로 바꿔 읽으므로 `message`와 `message.keyword`의 비용이 같습니다. 하위 필드가 없거나 `ignore_above` 때문에 값이 빠질 수 있으면 `_source`를 읽습니다(같은 문서). 한국어 Nori 필드에서 같은 차이를 본 결과는 [04](../04-korean-analysis/#esql에서-nori-필드)에 있습니다.
+
+## 공식 anti-pattern과 실측
+
+공식 성능 가이드는 시간 범위, 이른 `WHERE`, `KEEP`이 가장 효과가 크다고 정리합니다([query performance](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance#common-anti-patterns)). 그중 몇 가지를 재 봤습니다.
+
+### KEEP과 LIMIT
+
+| query | 열 | 행 | 응답 크기 | took |
+| --- | --- | --- | --- | --- |
+| `KEEP` 없음, `LIMIT 1000` | 22 | 1,000 | 428KB | 78ms |
+| `KEEP` 4개 열, `LIMIT 1000` | 4 | 1,000 | 124KB | 57ms |
+| `KEEP` 4개 열, `LIMIT 100` | 4 | 100 | 13KB | 23ms |
+
+필드가 수백 개인 integration data stream에서는 차이가 더 커집니다. `LIMIT`을 쓰지 않으면 1,000행이 붙고, 최대는 10,000행입니다. Kibana에 크게 돌려받으면 역직렬화 오류가 날 수 있습니다(같은 문서).
+
+### 조건부 집계: CASE 대 집계별 WHERE
+
+```sql
+FROM lab-logs
+| WHERE @timestamp > NOW() - 4 hours
+| STATS total = COUNT(*),
+        errors = COUNT(*) WHERE log.level == "ERROR",
+        warns = COUNT(*) WHERE log.level == "WARN"
+  BY service.name
+```
+
+같은 결과를 `EVAL ... CASE()`와 `SUM`으로 만들었을 때 157ms, 집계별 `WHERE`로 만들었을 때 98ms였습니다. 집계별 `WHERE`는 8.16부터 씁니다.
+
+### DISSECT 대 GROK
+
+`DISSECT` 1,739ms, `GROK` 2,016ms로 `DISSECT`가 조금 빨랐습니다. 차이가 작은 것은 두 경우 모두 `match_only_text`인 `message`를 `_source`에서 읽는 시간이 대부분이었기 때문입니다. 파싱 비용보다 읽는 행 수가 더 중요하므로, 파싱 전에 `WHERE`로 행을 먼저 줄입니다. 매일 같은 파싱을 한다면 ingest 시점에 필드로 만드는 편이 낫습니다([수집 02](../../ingest/02-where-to-parse/)).
+
+### 같은 집계를 Query DSL로
+
+최근 4시간의 ERROR를 host별로 세는 상위 10개 집계는 Query DSL `terms` 집계가 4ms, ES|QL `STATS ... BY`가 19ms였습니다(request cache 끔). 단순한 상위 N개 집계를 짧은 주기로 반복해 부르는 애플리케이션이라면 Query DSL이 여전히 가볍습니다. 대신 `terms` 집계는 global ordinals를 쓰고, ES|QL `STATS BY`는 다른 grouping 구현을 쓰므로 eager global ordinals 설정의 효과도 Query DSL에만 있습니다([Tune for search speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed#_warm_up_global_ordinals)).
+
+### 그 밖의 공식 권장
+
+- `FROM *`처럼 넓은 패턴은 매핑을 찾는 데만 오래 걸립니다. 필요한 패턴만 씁니다.
+- 고유값이 많은 필드(`url.full`, 문서 ID, 날짜 원값)로 `STATS BY`를 하면 bucket이 수백만 개가 되어 circuit breaker에 걸립니다. 시간은 `DATE_TRUNC`나 `BUCKET`으로 묶습니다.
+- `LOOKUP JOIN` 앞에서 거르고, lookup index는 작게 유지합니다.
+- 시계열 data stream은 `FROM` 대신 `TS`를 씁니다(9.4 GA).
+- 대략적인 값이면 되는 대시보드 집계는 approximate `STATS`(9.4 preview)를 검토합니다.
+
+## 느린 query 찾기
+
+| 도구 | 상태 | 쓰임 |
+| --- | --- | --- |
+| Discover와 dashboard의 Inspect | GA | 보낸 query와 `took`. Kibana 렌더링 시간과 구분 |
+| `profile: true` | GA | operator별 시간과 pushdown 여부. 형식은 바뀔 수 있어 자동화에 쓰지 않음 |
+| Query activity | 9.4 preview | 실행 중인 ES\|QL, DSL, EQL, SQL을 보고 취소 |
+| Query logging | 9.4 preview | 기준 시간을 넘은 query를 data stream에 기록. 9.1부터는 ES\|QL 전용 파일 로그도 있음 |
+
+## 판단 기준
+
+| 상황 | 권장 |
+| --- | --- |
+| 텍스트에서 단어 찾기 | `LIKE` 대신 `MATCH`, 순서가 중요하면 `MATCH_PHRASE` |
+| 관련도 순서가 필요함 | `FROM ... METADATA _score`와 `SORT _score DESC` |
+| `text` 필드를 `==`로 비교함 | `MATCH`나 `KQL()`로 바꾸거나 `.keyword`를 명시 |
+| 조건이 계산한 열에 걸림 | 원 필드로 조건을 바꿀 수 있으면 `EVAL` 앞에서 거름. 아니면 색인 시점에 필드로 |
+| 조건부 집계 | `CASE` 대신 집계별 `WHERE` |
+| 결과를 Kibana나 API로 돌려받음 | `KEEP`으로 필요한 열만, `LIMIT`은 필요한 만큼만 |
+| 같은 상위 N개 집계를 자주 호출하는 앱 | Query DSL `terms` 집계와 request cache를 먼저 검토 |
+| 느린지 아닌지 판단이 안 됨 | `profile: true`로 `FilterOperator`, `ValuesSourceReaderOperator`가 어디에 있는지 봄 |
+
+## 참고 문서
+
+- [Optimize ES|QL query performance](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance)
+- [ES|QL limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations)
+- [ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)
+- [ES|QL commands](https://www.elastic.co/docs/reference/query-languages/esql/esql-commands)
+- [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)
+- [Tune for search speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)

@@ -1,0 +1,122 @@
+{
+  "match_only_text_like_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 6323.0,
+      "p90_ms": 6763,
+      "min_ms": 5810,
+      "max_ms": 6765
+    },
+    "count": 100110
+  },
+  "match_only_text_match_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 23.0,
+      "p90_ms": 25,
+      "min_ms": 19,
+      "max_ms": 34
+    },
+    "count": 100110
+  },
+  "match_only_text_match_phrase_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 3550.0,
+      "p90_ms": 3910,
+      "min_ms": 3308,
+      "max_ms": 4037
+    },
+    "count": 100110
+  },
+  "match_only_text_like_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 6113.0,
+      "p90_ms": 6317,
+      "min_ms": 5706,
+      "max_ms": 6341
+    },
+    "count": 100110
+  },
+  "match_only_text_match_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 27.0,
+      "p90_ms": 31,
+      "min_ms": 20,
+      "max_ms": 39
+    },
+    "count": 100110
+  },
+  "match_only_text_match_phrase_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 3463.5,
+      "p90_ms": 4012,
+      "min_ms": 3141,
+      "max_ms": 4046
+    },
+    "count": 100110
+  },
+  "text_like_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 626.0,
+      "p90_ms": 699,
+      "min_ms": 493,
+      "max_ms": 771
+    },
+    "count": 29948
+  },
+  "text_match_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 15.0,
+      "p90_ms": 18,
+      "min_ms": 10,
+      "max_ms": 18
+    },
+    "count": 29948
+  },
+  "text_match_phrase_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 11.5,
+      "p90_ms": 17,
+      "min_ms": 7,
+      "max_ms": 20
+    },
+    "count": 29948
+  },
+  "text_like_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 568.0,
+      "p90_ms": 754,
+      "min_ms": 536,
+      "max_ms": 760
+    },
+    "count": 29948
+  },
+  "text_match_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 12.5,
+      "p90_ms": 16,
+      "min_ms": 9,
+      "max_ms": 16
+    },
+    "count": 29948
+  },
+  "text_match_phrase_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 9.0,
+      "p90_ms": 11,
+      "min_ms": 5,
+      "max_ms": 11
+    },
+    "count": 29948
+  }
+}

@@ -1,17 +1,35 @@
-# 6. 검색 품질을 측정하고 개선하기
+# 6. 원하는 데이터를 빠르고 정확하게 찾기
 
 Observability, Security 중심 독자와 관심사가 달라서 별도 축으로 둡니다.
 한국어 검색을 기본 시나리오로 씁니다.
 
-- 예정 폴더: `src/content/docs/search/`
-- 예정 labs: `labs/search/`
+- 폴더: `src/content/docs/search/`
+- labs: `labs/search/`
+- 순서: 검색 효율화(6-1에서 6-5)를 먼저, 검색 품질(6-6, 6-7)을 이어서. 6-1, 6-2였던 품질 글은 6-6, 6-7로 번호만 옮겼습니다(발행 전이라 URL 영향 없음, 2026-11-29).
 
 ---
 
-## 6-1. semantic search를 도입하기 전에 무엇을 측정해야 하는가
+## 6-1에서 6-5. 검색 효율화 (발행)
+
+| 번호 | 파일 | labs | 요지 |
+| --- | --- | --- | --- |
+| 6-1 | `search/01-query-languages.md` | `labs/search/query-languages/` | 언어 일곱 가지, 고르는 순서, 기능별 언어, 옮길 때 차이 |
+| 6-2 | `search/02-query-dsl.md` | `labs/search/query-dsl/` | filter context와 cache, `minimum_should_match` 함정, 매핑 세 가지 비교, 요청 시점 최적화 |
+| 6-3 | `search/03-esql.md` | `labs/search/esql/` | command와 GA, 검색 함수와 점수, pushdown, text 필드 차이, anti-pattern 실측 |
+| 6-4 | `search/04-korean-analysis.md` | `labs/search/korean-analysis/` | `decompound_mode`, 품사 필터와 stoptags 함정, 사용자 사전 변경과 재색인 |
+| 6-5 | `search/05-synonyms.md` | `labs/search/synonyms/` | 사전과 synonym 역할, Nori와 조합 함정, lenient 시한폭탄, 검증 절차, request cache |
+
+남은 일
+- [ ] 화면 캡처: Discover 언어 전환, ES|QL 편집기, Search Profiler, Kibana Synonyms UI
+- [ ] 확인 필요로 남긴 것: Serverless에서 inline `user_dictionary_rules` 가능 여부, synonym reload 뒤 request cache가 남는 이유(소스), 숫자 ID `keyword` 권장의 효과가 드러나는 규모
+- [ ] 영문판
+
+---
+
+## 6-6. semantic search를 도입하기 전에 무엇을 측정해야 하는가
 
 상태: `미착수`
-예정 파일: `search/01-measure-before-semantic.md`, `labs/search/measure-before-semantic/`
+예정 파일: `search/06-measure-before-semantic.md`, `labs/search/measure-before-semantic/`
 
 ### 이 글이 답하는 질문
 
@@ -83,10 +101,10 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ---
 
-## 6-2. 외부 embedding, LLM 제공자가 바뀌어도 버티는 설계
+## 6-7. 외부 embedding, LLM 제공자가 바뀌어도 버티는 설계
 
 상태: `미착수`
-예정 파일: `search/02-model-dependency.md`, `labs/search/model-dependency/`
+예정 파일: `search/07-model-dependency.md`, `labs/search/model-dependency/`
 
 ### 이 글이 답하는 질문
 
@@ -153,7 +171,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ---
 
-## 6-3. Agent Builder, Workflows를 프로덕션에 올릴 때
+## 6-8. Agent Builder, Workflows를 프로덕션에 올릴 때
 
 상태: `보류`
 
@@ -168,7 +186,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - 사용자와 실행 수가 늘 때 무엇이 병목이 되나
 - agent와 workflow 정의를 어떻게 백업하고 복구하나
 - 스케줄 실행이 누락되면 어떻게 알아채나
-- 외부 LLM 연결을 바꿀 때 영향은 무엇인가 (6-2와 연결)
+- 외부 LLM 연결을 바꿀 때 영향은 무엇인가 (6-7과 연결)
 
 ### 작업 항목
 

@@ -1,0 +1,7 @@
+{
+  "title == 로봇청소기": 0,
+  "title LIKE *로봇청소기*": 7015,
+  "MATCH(title, 로봇청소기)": 7015,
+  "MATCH_PHRASE(title, 로봇청소기)": 7015,
+  "title : 청소기": 7015
+}

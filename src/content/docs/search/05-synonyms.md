@@ -1,0 +1,270 @@
+---
+title: "사전에 없는 말은 synonym으로: Synonyms API 운영"
+description: 사용자 사전과 synonym의 역할을 나누는 기준, Synonyms API로 search-time synonym을 재색인 없이 바꾸는 구성, Nori와 같이 쓸 때 rule이 조용히 빠지거나 index가 RED가 되는 조건, 바꾼 직후 request cache가 옛 결과를 돌려주는 문제, 검증 index를 거쳐 운영 set에 반영하는 절차를 Elasticsearch 9.5.7 실측으로 정리합니다.
+sidebar:
+  label: 05. Synonyms API
+  order: 5
+---
+
+사용자 사전에 모든 단어를 미리 넣을 수는 없습니다. 신제품, 약어, 오타, 업계 은어는 서비스를 운영하면서 계속 생깁니다.
+그런데 사전을 바꾸면 재색인이 필요합니다([04](../04-korean-analysis/#사용자-사전을-바꾸면-생기는-일)). 매번 재색인할 수 없으니, 운영 중에 바로 바꿀 수 있는 수단이 따로 있어야 합니다. 그 수단이 search-time synonym과 Synonyms API입니다.
+다만 Nori와 같이 쓰면 rule이 오류 없이 빠지거나, 잘못된 rule 하나가 재시작 뒤 index를 RED로 만드는 조건이 있습니다. 이 글은 그 조건과 안전하게 바꾸는 절차를 다룹니다.
+
+:::note[기준]
+- Elasticsearch 9.5.x와 analysis-nori 플러그인 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. filter 하나에 synonym set 여러 개를 쓰는 기능과 rule 개수 설정은 9.5부터입니다.
+- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/synonyms)에 있습니다.
+- analyzer 구성은 [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고, search analyzer에만 synonym을 붙였습니다.
+:::
+
+## 사전과 synonym의 역할
+
+두 가지는 고치는 대상과 반영 방식이 다릅니다.
+
+| | 사용자 사전 | synonym |
+| --- | --- | --- |
+| 고치는 것 | 형태소가 잘못 잘리는 문제(오픈서치가 오픈, 서치로) | 표기가 다른 같은 말(노트북과 랩탑, 갤럭시와 galaxy), 오타 |
+| 적용 위치 | tokenizer. 색인과 검색 모두 | search analyzer의 token filter |
+| 반영 | index 재오픈과 재색인 | Synonyms API로 바로 |
+| 반영 주기 | 정기 배치(재색인 일정에 맞춤) | 수시 |
+
+결과가 0건인 검색어를 받았을 때 저는 이 순서로 나눕니다.
+
+```mermaid
+flowchart TD
+  A["결과 0건 또는 엉뚱한 결과의 검색어"] --> B["_analyze로 검색어와 문서의 token 비교"]
+  B --> C{"단어가 잘못 잘림"}
+  C -->|"예"| D["사용자 사전 후보<br/>다음 재색인 때 반영"]
+  C -->|"아니오"| E{"같은 뜻, 다른 표기"}
+  E -->|"예"| F["synonym rule<br/>검증 후 바로 반영"]
+  E -->|"아니오"| G{"오타, 철자 변형"}
+  G -->|"자주 나오는 몇 개"| H["단방향 synonym<br/>(겔럭시 => 갤럭시)"]
+  G -->|"불특정 다수"| I["fuzziness, 의미 검색<br/>(검색 품질 단계)"]
+```
+
+사전에 넣어야 할 단어를 급하게 synonym으로 막아 두고, 다음 재색인 때 사전으로 옮기는 운영도 가능합니다. 이때는 사전에 넣은 뒤 그 synonym rule이 계속 필요한지 다시 봅니다. 사전이 바뀌면 synonym rule의 분석 결과도 바뀌기 때문입니다.
+
+## search-time synonym과 Synonyms API
+
+공식 문서는 대부분의 경우 search-time synonym을 권합니다. index-time synonym은 rule을 바꿀 때마다 재색인이 필요하고 저장 공간과 점수 통계에 영향을 줍니다([Configure synonyms](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms#synonyms-index-search-time)).
+
+rule을 두는 방법은 네 가지입니다.
+
+| 방법 | 반영 | 쓰임 |
+| --- | --- | --- |
+| Synonyms API(`synonyms_set`) | rule을 바꾸면 쓰는 analyzer가 자동 reload | 운영 기본. search analyzer 전용 |
+| Kibana Synonyms UI | 같은 set을 화면에서 관리, 자동 reload | 운영자가 직접 관리할 때 |
+| 파일(`synonyms_path`) | 모든 노드에 파일을 맞춘 뒤 reload API 호출 | index-time synonym이 꼭 필요할 때. Serverless에서는 쓸 수 없음 |
+| inline(`synonyms`) | index 설정 변경 | 시험용. 많아지면 cluster state가 커짐 |
+
+`synonyms_set`을 index analyzer에 쓰면 매핑 단계에서 거부됩니다. 실측에서 `analyzer [a] contains filters [s] that are not allowed to run in index time mode` 오류가 났습니다.
+
+### 구성
+
+```console
+PUT _synonyms/ko-domain
+{
+  "synonyms_set": [
+    { "id": "laptop", "synonyms": "노트북, 랩탑" },
+    { "id": "typo-galaxy", "synonyms": "겔럭시 => 갤럭시" }
+  ]
+}
+
+PUT _synonyms/ko-brand
+{
+  "synonyms_set": [
+    { "id": "galaxy", "synonyms": "갤럭시, galaxy" }
+  ]
+}
+
+PUT catalog-v2
+{
+  "settings": {
+    "analysis": {
+      "tokenizer": {
+        "ko_tok": { "type": "nori_tokenizer", "decompound_mode": "discard",
+                    "user_dictionary_rules": ["오픈서치", "비급여", "비정상"] }
+      },
+      "filter": {
+        "ko_pos": { "type": "nori_part_of_speech" },
+        "ko_syn": { "type": "synonym_graph", "synonyms_set": ["ko-domain", "ko-brand"], "updateable": true }
+      },
+      "analyzer": {
+        "ko_index":  { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase"] },
+        "ko_search": { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase", "ko_syn"] }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "title": { "type": "text", "analyzer": "ko_index", "search_analyzer": "ko_search" }
+    }
+  }
+}
+```
+
+- `synonym_graph`를 씁니다. 여러 단어로 된 synonym을 바르게 처리하고 search analyzer 전용입니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)).
+- `updateable: true`가 있어야 `synonyms_set`을 쓸 수 있고 reload됩니다.
+- `synonyms_set` 배열(set 여러 개)은 9.5부터입니다. filter 하나에 최대 100개입니다. `synonym_graph` filter를 여러 개 이어 붙이지 말라고 공식 문서가 적고 있습니다. 9.4 이하에서는 set 하나에 rule을 모읍니다.
+- set당 rule은 기본 100,000개이고, 9.5부터 `synonyms.max_synonym_rules`로 바꿉니다.
+- set은 index보다 먼저 있어야 합니다. 없는 set을 참조해 index를 만들면 index가 반쯤 만들어진 채로 쓸 수 없게 됩니다.
+- set을 관리하려면 `manage_search_synonyms` cluster 권한이 필요합니다.
+- 결과는 `_validate/query?explain`으로 봅니다. 위 구성에서 "겔럭시"는 `title:갤럭시`로, "galaxy"는 `Synonym(title:galaxy title:갤럭시)`로 바뀌었습니다.
+
+### rule 형식
+
+| 형식 | 예 | 동작 |
+| --- | --- | --- |
+| 같은 말(양방향) | `노트북, 랩탑` | 어느 쪽으로 찾아도 둘 다 찾음(`expand: true`가 기본) |
+| 단방향 | `겔럭시 => 갤럭시` | 왼쪽으로 찾으면 오른쪽으로 바꿈. 오타 교정에 씀 |
+| 여러 단어 | `무선 이어폰, 블루투스 이어폰` | `synonym_graph`가 graph로 처리 |
+
+rule의 각 단어도 synonym filter 앞의 analyzer chain(Nori tokenizer, 품사 필터, 소문자)으로 분석됩니다. 그래서 rule에 쓴 단어가 analyzer에서 어떻게 나오는지가 rule의 성패를 정합니다. 아래 함정이 모두 여기서 생깁니다.
+
+## 재색인 없이 바뀌는지
+
+문서 세 건(랩탑, 갤럭시, 블루투스이어폰)이 든 index에 rule 하나를 더했습니다.
+
+```console
+PUT _synonyms/lab-syn-b/r2
+{ "synonyms": "갤럭시, galaxy" }
+```
+
+응답은 78ms 만에 돌아왔고, `reload_analyzers_details`에 이 set을 쓰는 index의 `ko_search`가 reload됐다고 나왔습니다. 재색인 없이 `match: galaxy`가 갤럭시 문서를 찾았습니다.
+
+### 바꾼 직후 같은 요청이 옛 결과를 돌려준다
+
+이 실험에서 한 가지 함정을 발견했습니다. rule을 넣기 전에 보냈던 것과 **똑같은** `_count` 요청을 다시 보내면 계속 0건이 나왔습니다. `size: 10`인 `_search`는 1건을 찾았습니다.
+
+| 요청 | rule 추가 직후 | 명시적 refresh 또는 request cache 삭제 후 |
+| --- | --- | --- |
+| `_count`(rule 추가 전과 같은 본문) | 0건 | 1건 |
+| `_search`, `size: 10` | 1건 | 1건 |
+
+`_count`와 `size: 0` 요청은 shard request cache에 들어갑니다. cache 키는 요청 본문이고, 무효화는 refresh로 내용이 바뀔 때 일어납니다([Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)). search analyzer가 reload돼도 요청 본문과 index 내용은 그대로라 옛 결과가 남은 것으로 보입니다. 소스 코드로는 확인하지 않았습니다(확인 필요).
+결과 건수나 facet 집계를 `size: 0` 요청으로 따로 받는 검색 화면이라면, synonym을 바꾼 뒤 그 index의 request cache를 지웁니다.
+
+```console
+POST catalog/_cache/clear?request=true
+```
+
+## Nori와 같이 쓸 때 rule이 빠지는 조건
+
+synonym map은 겹친 position(같은 자리에 token 두 개)을 받지 못합니다. rule의 단어가 빈자리나 겹친 자리를 만들면 rule을 만들 수 없습니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#analysis-synonym-graph-token-order)). Nori에서는 세 가지 경우를 확인했습니다.
+
+| 원인 | 예 | `lenient: true`(기본) | `lenient: false` |
+| --- | --- | --- | --- |
+| search analyzer가 `decompound_mode: mixed` | `노트북, 랩탑`(노트북은 노트, 북으로 나뉘는 복합명사) | rule이 조용히 빠짐 | `term: 노트북 analyzed to a token (노트) with position increment != 1 (got: 0)` |
+| 품사 필터가 단어를 모두 지움 | `그리고, 그러나`(접속부사), `의, 에서`(조사) | rule이 조용히 빠짐 | `term: 그리고 was completely eliminated by analyzer` |
+| 품사 필터가 단어 가운데를 지움 | `검증용규칙`(접미사 "용"이 빠짐) | rule이 조용히 빠짐 | `term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)` |
+
+`decompound_mode`별로 같은 set을 붙였을 때의 결과입니다.
+
+| 검색어 | `discard` | `mixed` | `none` |
+| --- | --- | --- | --- |
+| 노트북 | 랩탑, 노트, 북 | 노트북, 노트, 북(**rule 빠짐**) | 랩탑, 노트북 |
+| 핸드폰 | 휴대, 스마트, 핸드, 폰 ... | 핸드폰, 핸드, 폰(**rule 빠짐**) | 휴대폰, 스마트폰, 핸드폰 |
+| 갤럭시 | galaxy, 갤럭시 | galaxy, 갤럭시 | galaxy, 갤럭시 |
+
+`mixed`에서는 복합명사가 든 rule만 빠졌고, "갤럭시"처럼 나뉘지 않는 단어의 rule은 동작했습니다. 그래서 일부만 동작해 원인을 찾기가 더 어렵습니다.
+`lenient`의 기본값은 `updateable`을 따르므로, Synonyms API 구성에서는 기본이 `true`입니다. 처리하지 못하는 rule은 오류 없이 빠지고 응답에도 실패로 나오지 않았습니다.
+
+9.4부터는 synonym map을 만들 때 heap circuit breaker(기본 parent 한도 95%)를 확인합니다. `lenient: true`면 한도에 걸렸을 때 빈 synonym map을 쓰고 로그만 남깁니다. `false`면 index가 RED가 됩니다([circuit breaker](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker)). rule이 많을수록 heap을 확인해야 하는 이유입니다.
+
+## lenient: false에서 생기는 시한폭탄
+
+`lenient: false`로 두면 실패가 드러나기는 합니다. 하지만 실측에서는 다른 문제가 생겼습니다.
+
+| 단계 | 결과 |
+| --- | --- |
+| 1. `lenient: false` index, rule `노트북, 랩탑` | green, "노트북" 검색 1건 |
+| 2. 처리할 수 없는 rule(`그리고, 그러나`)을 PUT | **200, `"result": "created"`**. `reload_analyzers_details`에 실패 1건. set에 rule이 저장됨 |
+| 3. 그대로 검색 | 1건. 이전 analyzer로 계속 동작 |
+| 4. index를 close, open(재시작, shard 재배치도 같은 상황) | **RED**. 검색 실패 |
+| 5. 잘못된 rule 삭제 | 여전히 RED |
+| 6. 다시 close, open | green, 1건 |
+
+잘못된 rule이 set에 저장된 채로 남고, 당장은 아무 일도 없다가 노드 재시작이나 shard 재배치 때 index가 열리지 않습니다. 공식 문서도 `lenient: false`에서 잘못된 rule이 있으면 index를 다시 열 수 없다고 적고 있습니다. 반면 API 문서의 "rule이 잘못되면 오류를 돌려준다"는 문구는 rule 형식 오류를 말하는 것으로 보입니다. analyzer가 처리하지 못하는 rule은 200으로 저장됐습니다(실측).
+
+정리하면 두 설정 모두 위험이 있습니다.
+- `lenient: true`: 운영은 안전하지만 rule이 빠져도 모릅니다.
+- `lenient: false`: 실패가 보이지만 실패한 rule이 set에 남아 나중에 index를 RED로 만듭니다.
+
+그래서 운영 index는 `lenient: true`로 두고, rule을 운영 set에 넣기 전에 따로 검증합니다.
+
+## 안전한 변경 절차
+
+검증 전용 index와 검증 전용 set을 둡니다. 검증 index는 운영과 **같은 analyzer chain**에 `lenient: false`만 다르게 두고, 검증 set만 참조합니다.
+
+```mermaid
+flowchart LR
+  A["rule 후보"] --> B["검증 set에 PUT"]
+  B --> C{"reload 실패가<br/>검증 index에 있나"}
+  C -->|"있음"| D["원인 기록, rule 수정"]
+  C -->|"없음"| E["검증 set에서 삭제"]
+  D --> E
+  E --> F["운영 set에 PUT"]
+  F --> G["request cache 삭제"]
+  G --> H["_validate/query로 결과 확인"]
+```
+
+```python
+def validate(rule_id, rule, val_set="syn-validate", val_index="syn-validator"):
+    r = es.put(f"/_synonyms/{val_set}/{rule_id}", {"synonyms": rule})
+    failures = [f for f in r["reload_analyzers_details"]["_shards"].get("failures", [])
+                if f["index"] == val_index]
+    es.delete(f"/_synonyms/{val_set}/{rule_id}")   # 성공, 실패와 관계없이 지움
+    return not failures, failures
+```
+
+후보 rule 네 개를 이 절차로 걸렀습니다.
+
+| rule | 검증 결과 | 운영 set 반영 |
+| --- | --- | --- |
+| `갤럭시, galaxy` | 통과 | 반영 |
+| `그리고, 그러나` | `term: 그리고 was completely eliminated by analyzer` | 제외 |
+| `무선이어폰, 블루투스이어폰` | 통과 | 반영 |
+| `의, 에서` | `term: 에서 was completely eliminated by analyzer` | 제외 |
+
+검증 rule은 바로 지우므로 검증 index가 RED가 되지는 않습니다. 다만 검증 index 자체는 처음 만들 때 seed rule이 유효해야 합니다. 처음에 품사 필터가 가운데를 지우는 단어를 seed로 넣었다가 검증 index가 열리지 않은 적이 있습니다. 검증 index의 상태가 green인지 먼저 봅니다.
+
+그 밖의 운영 규칙입니다.
+
+- **rule의 원본은 저장소에 둡니다.** Synonyms API에 직접 손으로 넣지 않고, 저장소의 rule 파일을 CI에서 검증한 뒤 API로 반영합니다. 변경 이력과 되돌리기가 쉬워집니다([변경 관리 01](../../change/01-change-map/)).
+- **rule ID에 의미를 둡니다.** `laptop`, `typo-galaxy`처럼 두면 rule 단위로 바꾸고 지우기 쉽습니다.
+- **대량 변경은 reload를 한 번만 합니다.** rule마다 `?refresh=false`로 넣고 마지막에 reload API를 부릅니다. 실측에서 `refresh=false`로 넣은 rule은 reload 전까지 적용되지 않았고, `POST <index>/_reload_search_analyzers` 뒤에 적용됐습니다.
+
+```console
+PUT _synonyms/ko-brand/model3?refresh=false
+{ "synonyms": "모델3, model3" }
+
+POST catalog/_reload_search_analyzers
+```
+
+- **rule은 analyzer가 남기는 형태로 씁니다.** 조사나 접미사가 붙은 형태를 피하고 명사 원형으로 씁니다. 사전에 넣은 단어는 사전 형태 그대로 씁니다.
+- **사전을 바꾸면 set 전체를 다시 검증합니다.** 같은 chain으로 rule을 분석하므로 사전 변경 뒤 기존 rule이 빠질 수 있습니다.
+
+## 판단 기준
+
+| 상황 | 권장 |
+| --- | --- |
+| 단어가 잘못 잘림 | 사용자 사전, 재색인 일정에 맞춰 반영 |
+| 같은 뜻, 다른 표기 | Synonyms API의 search-time `synonym_graph` |
+| 자주 나오는 오타 몇 개 | 단방향 rule(`오타 => 정답`) |
+| 불특정 오타, 뜻이 비슷한 말 | fuzziness, 의미 검색. 검색 품질 단계에서 측정 |
+| search analyzer의 `decompound_mode` | `discard` 또는 `none`. `mixed`는 복합명사 rule이 빠짐 |
+| `lenient` | 운영 index는 기본값(`true`). rule은 검증 index(`lenient: false`)에서 먼저 거름 |
+| rule 반영 직후 | `_cache/clear?request=true`, `_validate/query?explain`으로 확인 |
+| rule이 수천 개 이상 | heap과 9.4 circuit breaker 확인. set을 도메인별로 나누고 9.5 이상이면 filter 하나에 여러 set |
+| 대량 변경 | `refresh=false`로 넣고 reload 한 번 |
+| 9.4 이하 | set 하나에 rule을 모음. filter를 이어 붙이지 않음 |
+
+## 참고 문서
+
+- [Configure synonyms in Elasticsearch](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms)
+- [Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)
+- [Create or update synonym set API examples](https://www.elastic.co/docs/solutions/search/full-text/create-update-synonyms-api-example)
+- [Create or update a synonym set API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-synonyms-put-synonym)
+- [Reload search analyzers API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-reload-search-analyzers)
+- [Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)
+- Search Labs: [Update your synonyms in Elasticsearch: Introducing the synonyms API](https://www.elastic.co/search-labs/blog/update-synonyms-elasticsearch-introducing-synonyms-api)
+- Search Labs: [Phrase synonyms like a boss with the Elasticsearch synonyms API](https://www.elastic.co/search-labs/blog/phrase-synonyms-api)

@@ -37,6 +37,7 @@ export const siteAreas = [
         topic: 'Elasticsearch ML anomaly detection',
         en: { axis: 'Detection and alerting', topic: 'Elasticsearch ML anomaly detection' },
       },
+      { dir: 'search', axis: '검색', topic: 'Elasticsearch 검색', en: { axis: 'Search', topic: 'Elasticsearch search' } },
     ],
   },
   // 다음 영역 자리입니다. 주제가 정해지면 주석을 풀고 <dir>/index.md를 draft로 먼저 만듭니다.

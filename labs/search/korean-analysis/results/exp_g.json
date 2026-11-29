@@ -1,0 +1,134 @@
+{
+  "휴대폰": {
+    "index_mixed_search_discard": {
+      "match": 14304,
+      "match_phrase": 7131
+    },
+    "index_mixed_search_none": {
+      "match": 7131,
+      "match_phrase": 7131
+    },
+    "same_discard": {
+      "match": 14304,
+      "match_phrase": 7131
+    },
+    "same_mixed": {
+      "match": 7131,
+      "match_phrase": 7131
+    },
+    "same_none": {
+      "match": 7131,
+      "match_phrase": 7131
+    }
+  },
+  "폰": {
+    "index_mixed_search_discard": {
+      "match": 14304,
+      "match_phrase": 14304
+    },
+    "index_mixed_search_none": {
+      "match": 14304,
+      "match_phrase": 14304
+    },
+    "same_discard": {
+      "match": 14304,
+      "match_phrase": 14304
+    },
+    "same_mixed": {
+      "match": 14304,
+      "match_phrase": 14304
+    },
+    "same_none": {
+      "match": 0,
+      "match_phrase": 0
+    }
+  },
+  "청소기": {
+    "index_mixed_search_discard": {
+      "match": 7015,
+      "match_phrase": 7015
+    },
+    "index_mixed_search_none": {
+      "match": 7015,
+      "match_phrase": 7015
+    },
+    "same_discard": {
+      "match": 7015,
+      "match_phrase": 7015
+    },
+    "same_mixed": {
+      "match": 7015,
+      "match_phrase": 7015
+    },
+    "same_none": {
+      "match": 7015,
+      "match_phrase": 7015
+    }
+  },
+  "로봇청소기": {
+    "index_mixed_search_discard": {
+      "match": 7015,
+      "match_phrase": 7015
+    },
+    "index_mixed_search_none": {
+      "match": 7015,
+      "match_phrase": 7015
+    },
+    "same_discard": {
+      "match": 7015,
+      "match_phrase": 7015
+    },
+    "same_mixed": {
+      "match": 7015,
+      "match_phrase": 7015
+    },
+    "same_none": {
+      "match": 7015,
+      "match_phrase": 7015
+    }
+  },
+  "무선 이어폰": {
+    "index_mixed_search_discard": {
+      "match": 7204,
+      "match_phrase": 7204
+    },
+    "index_mixed_search_none": {
+      "match": 7204,
+      "match_phrase": 7204
+    },
+    "same_discard": {
+      "match": 7204,
+      "match_phrase": 7204
+    },
+    "same_mixed": {
+      "match": 7204,
+      "match_phrase": 7204
+    },
+    "same_none": {
+      "match": 7204,
+      "match_phrase": 7204
+    }
+  },
+  "휴대폰케이스": {
+    "index_mixed_search_discard": {
+      "match": 14304,
+      "match_phrase": 7131
+    },
+    "index_mixed_search_none": {
+      "match": 7131,
+      "match_phrase": 0
+    },
+    "same_discard": {
+      "match": 14304,
+      "match_phrase": 7131
+    },
+    "same_mixed": {
+      "match": 7131,
+      "match_phrase": 7131
+    },
+    "same_none": {
+      "match": 7131,
+      "match_phrase": 7131
+    }
+  }
+}

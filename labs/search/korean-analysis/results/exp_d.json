@@ -1,0 +1,19 @@
+{
+  "1_before_tokens": [
+    "오픈",
+    "서치",
+    "에서"
+  ],
+  "1_before_phrase_hits": 1,
+  "2_update_on_open_index": {
+    "status": 400,
+    "error": "illegal_argument_exception"
+  },
+  "3_after_tokens": [
+    "오픈서치",
+    "에서"
+  ],
+  "3_after_phrase_hits(재색인 전)": 0,
+  "4_update_by_query_updated": 1,
+  "4_after_ubq_phrase_hits": 1
+}

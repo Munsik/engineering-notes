@@ -1,0 +1,274 @@
+---
+title: "한국어 분석기 설계: Nori와 사용자 사전"
+description: analyzer의 구조와 index analyzer, search analyzer의 관계, Nori의 decompound_mode 세 가지가 검색 결과와 index 크기를 어떻게 바꾸는지, 기본 품사 필터가 접두사를 지워 뜻이 바뀌는 문제와 공식 문서에 적힌 stoptags 목록의 함정, 사용자 사전을 바꿀 때 재색인이 필요한 이유와 절차, 배포 형태별 차이를 Elasticsearch 9.5.7 실측으로 정리합니다.
+sidebar:
+  label: 04. 한국어 분석기
+  order: 4
+---
+
+한국어는 조사와 어미가 단어에 붙고, 복합명사를 띄어 쓰지 않는 일이 많습니다.
+그래서 띄어쓰기로만 나누는 기본 analyzer로는 "엘라스틱서치를"로 저장된 문서를 "엘라스틱서치"로 찾지 못합니다.
+형태소 분석기 Nori를 쓰면 이 문제는 풀리지만, 복합명사를 어떻게 나눌지, 어떤 품사를 버릴지, 사전에 없는 단어를 어떻게 넣을지에 따라 결과가 크게 달라집니다. 사전을 바꾼 뒤 기존 문서가 오히려 검색되지 않는 일도 생깁니다.
+
+:::note[기준]
+- Elasticsearch 9.5.x와 analysis-nori 플러그인 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
+- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔, Lucene 10.5.2)에서 했습니다. 상품 카탈로그는 지어낸 브랜드로 만든 synthetic 데이터 10만 건입니다. 실험 코드와 결과는 [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis)에 있습니다.
+- 형태소 분석 결과는 Nori가 쓰는 mecab-ko-dic 사전에 따라 정해집니다. 아래 token은 이 버전의 결과이고, 버전이 바뀌면 일부 단어의 분석이 달라질 수 있습니다.
+:::
+
+## analyzer의 구조
+
+analyzer는 세 단계로 텍스트를 token으로 바꿉니다([Anatomy of an analyzer](https://www.elastic.co/docs/manage-data/data-store/text-analysis/anatomy-of-an-analyzer)).
+
+```mermaid
+flowchart LR
+  A["원문"] --> B["char filter<br/>(문자 치환, HTML 제거)"]
+  B --> C["tokenizer<br/>(nori_tokenizer)"]
+  C --> D["token filter<br/>(품사 필터, 한자 변환, 소문자, synonym)"]
+  D --> E["token<br/>(inverted index에 저장하거나 검색에 사용)"]
+```
+
+- 같은 analyzer가 색인할 때(문서)와 검색할 때(검색어) 모두 쓰입니다. 검색 쪽만 다르게 하려면 `search_analyzer`를 따로 지정합니다([Index and search analysis](https://www.elastic.co/docs/manage-data/data-store/text-analysis/index-search-analysis)).
+- 두 analyzer가 만드는 token이 맞아야 검색됩니다. 색인 쪽만 바꾸거나 검색 쪽만 바꾸면 결과가 달라집니다.
+- `keyword` 필드에는 analyzer 대신 `normalizer`(소문자 변환 등)를 씁니다.
+- 결과는 `_analyze` API로 확인합니다. `"explain": true`와 `"attributes": ["posType", "leftPOS", "morphemes"]`를 주면 Nori가 붙인 품사까지 볼 수 있습니다([nori_tokenizer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-tokenizer)).
+
+```console
+GET _analyze
+{
+  "tokenizer": "nori_tokenizer",
+  "text": "로봇청소기와 공기청정기를 같이 샀어요",
+  "attributes": ["posType", "leftPOS"],
+  "explain": true
+}
+```
+
+## 같은 문장을 다섯 가지로 나눠 보기
+
+`nori` analyzer는 `nori_tokenizer`, 품사 필터(`nori_part_of_speech`), 한자 변환(`nori_readingform`), 소문자 변환을 묶은 것입니다([nori analyzer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-analyzer)). 아래 표의 `nori_tokenizer` 세 열은 tokenizer만 쓴 결과라 조사와 어미가 남아 있습니다.
+
+| 문장 | standard | `nori` analyzer | tokenizer `discard`(기본) | tokenizer `mixed` | tokenizer `none` |
+| --- | --- | --- | --- | --- | --- |
+| 엘라스틱서치를 도입한 은행 | 엘라스틱서치를, 도입한, 은행 | 엘라스틱, 서치, 도입, 은행 | 엘라스틱, 서치, 를, 도입, 하, ᆫ, 은행 | 엘라스틱, 서치, 를, 도입, 한, 하, ᆫ, 은행 | 엘라스틱, 서치, 를, 도입, 한, 은행 |
+| 삼성전자 갤럭시 휴대폰케이스 | 삼성전자, 갤럭시, 휴대폰케이스 | 삼성, 전자, 갤럭시, 휴대, 폰, 케이스 | 삼성, 전자, 갤럭시, 휴대, 폰, 케이스 | 삼성전자, 삼성, 전자, 갤럭시, 휴대폰, 휴대, 폰, 케이스 | 삼성전자, 갤럭시, 휴대폰, 케이스 |
+| 로봇청소기와 공기청정기를 같이 샀어요 | 로봇청소기와, 공기청정기를, 같이, 샀어요 | 로봇, 청소, 기, 공기, 청정기, 사 | 로봇, 청소, 기, 와, 공기, 청정기, 를, 같이, 사, 았, 어요 | 로봇, 청소기, 청소, 기, 와, ... | 로봇, 청소기, 와, 공기, 청정기, 를, 같이, 샀어요 |
+| 가곡역 근처 맛집 | 가곡역, 근처, 맛집 | 가곡, 역, 근처, 맛, 집 | 가곡, 역, 근처, 맛, 집 | 가곡역, 가곡, 역, 근처, 맛집, 맛, 집 | 가곡역, 근처, 맛집 |
+
+- standard는 띄어쓰기로만 나눕니다. "엘라스틱서치를"이 한 token이라 "엘라스틱서치"로 찾으면 0건입니다(실측).
+- `discard`는 사전에 복합명사로 등록된 단어(삼성전자, 휴대폰, 가곡역)를 나누고 원형을 버립니다. `none`은 나누지 않고, `mixed`는 원형과 나눈 것을 모두 냅니다.
+- 품사 필터 없이 tokenizer만 쓰면 "를", "와", "았" 같은 조사와 어미가 token으로 남습니다. 실제 analyzer에는 품사 필터를 꼭 넣습니다.
+
+## decompound_mode가 검색을 바꾸는 방식
+
+10만 건 카탈로그를 같은 품사 필터와 세 가지 `decompound_mode`로 색인하고 같은 검색어를 보냈습니다. 정답은 상품 카테고리 기준 건수입니다.
+
+| 검색어 | 정답 | standard | `discard` | `mixed` | `none` |
+| --- | --- | --- | --- | --- | --- |
+| 이어폰 | 7,204 | 0 | 7,204 | 7,204 | 7,204 |
+| 무선 이어폰 | 7,204 | 0 | 7,204 | 7,204 | 7,204 |
+| 청소기 | 7,015 | 0 | 7,015 | 7,015 | 7,015 |
+| 휴대폰(`match`) | 7,131 | 0 | **14,304** | 7,131 | 7,131 |
+| 휴대폰(`match_phrase`) | 7,131 | 0 | 7,131 | 7,131 | 7,131 |
+| 폰 | 14,304 | 0 | 14,304 | 14,304 | **0** |
+
+| index 크기(inverted index) | standard | `discard` | `mixed` | `none` |
+| --- | --- | --- | --- | --- |
+| `title` | 0.50MB | 0.96MB | 1.08MB | 0.82MB |
+| `description` | 1.64MB | 2.12MB | 2.64MB | 1.80MB |
+
+- `discard`는 "휴대폰"을 `휴대`, `폰`으로 나눠 OR로 찾기 때문에 "스마트폰"까지 걸렸습니다(14,304건). `operator: "and"`나 `minimum_should_match: "100%"`를 주면 7,131건으로 정확해졌습니다. `match_phrase`도 정확했습니다.
+- `none`은 정확하지만 "폰"처럼 복합명사의 일부로는 찾지 못했습니다.
+- `mixed`는 두 가지를 모두 맞혔지만 index가 가장 컸습니다(`description` 기준 `discard`보다 24% 큼). 그리고 [05](../05-synonyms/#nori와-같이-쓸-때-rule이-빠지는-조건)에서 볼 것처럼 search analyzer에 `mixed`를 쓰면 synonym rule이 조용히 빠집니다.
+
+### 색인과 검색의 mode를 다르게 두면
+
+색인은 `mixed`로, 검색은 `discard`나 `none`으로 나누는 구성도 시험했습니다.
+
+| 검색어 | 색인 `mixed` / 검색 `discard` | 색인 `mixed` / 검색 `none` |
+| --- | --- | --- |
+| 휴대폰(`match`) | 14,304 | 7,131 |
+| 폰 | 14,304 | 14,304 |
+| 휴대폰케이스(`match_phrase`) | 7,131 | **0** |
+
+색인 `mixed`와 검색 `none`의 조합은 "휴대폰"과 "폰"을 모두 맞혔지만 구 검색이 깨졌습니다. `mixed`는 복합명사 원형을 두 position에 걸친 token으로 저장하는데, `none`으로 분석한 검색어는 그 다음 단어를 바로 다음 position에 두기 때문입니다. 색인과 검색에서 `decompound_mode`를 다르게 두면 이런 차이를 하나하나 확인해야 합니다. 그래서 저는 두 쪽을 같은 mode로 둡니다.
+
+## 품사 필터와 기본 stoptags
+
+`nori_part_of_speech`는 지정한 품사의 token을 지웁니다. 기본값에 접두사(`XPN`)가 들어 있어서 "비급여"가 "급여"로 분석된다고 공식 문서가 경고합니다([nori_part_of_speech](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-speech)).
+
+같은 문제가 뜻을 반대로 바꾸는 경우도 있습니다.
+
+| 문장 | `nori` 기본 | 사용자 사전에 단어 추가 | stoptags에서 `XPN` 제외 |
+| --- | --- | --- | --- |
+| 비급여 항목 안내 | 급여, 항목, 안내 | 비급여, 항목, 안내 | 비, 급여, 항목, 안내 |
+| 비정상 종료와 재시작 | 정상, 종료, 시작 | 비정상, 종료, 시작 | 비, 정상, 종료, 재, 시작 |
+
+"정상 종료"를 찾으면 "비정상 종료" 문서가 걸립니다. 장애 로그나 의료, 금융 문서처럼 접두사가 뜻을 뒤집는 데이터에서는 이 동작을 먼저 확인합니다. 해결 방법은 두 가지입니다.
+
+- 뜻이 중요한 단어만 `user_dictionary_rules`에 넣습니다. 단어가 하나의 명사 token으로 나옵니다.
+- `stoptags`에서 `XPN`을 뺍니다. 모든 접두사가 남아 "비", "재" 같은 token이 늘어납니다.
+
+### 공식 문서의 기본 목록을 복사하면 안 된다
+
+`stoptags`를 바꾸려면 기본 목록을 복사해 일부만 빼게 됩니다. 그런데 공식 문서에 적힌 기본 목록(`IC`, `MAG`, `MAJ`, `MM`, `SP`, `SSC`, `SSO`, `SC`, `SE`, `XPN`, `XSA`, `XSN`, `XSV`, `UNA`, `NA`, `VSV`)에는 어미(`EP`, `EF`, `EC`, `ETN`, `ETM`)와 조사(`JKS`, `JKC`, `JKG`, `JKO`, `JKB`, `JKV`, `JKQ`, `JX`, `JC`)가 빠져 있습니다.
+실제 기본값은 Lucene의 `KoreanPartOfSpeechStopFilter.DEFAULT_STOP_TAGS`이고, 여기에는 어미와 조사가 들어 있습니다(apache/lucene main 브랜치 `lucene/analysis/nori/src/java/org/apache/lucene/analysis/ko/KoreanPartOfSpeechStopFilter.java`에서 확인).
+
+| stoptags | "비정상 종료와 재시작" |
+| --- | --- |
+| 지정하지 않음(Lucene 기본) | 정상, 종료, 시작 |
+| 문서 목록에서 `XPN`만 뺌 | 비, 정상, 종료, **와**, 재, 시작 |
+| Lucene 목록에서 `XPN`만 뺌 | 비, 정상, 종료, 재, 시작 |
+
+문서 목록을 그대로 쓰면 조사 "와"가 token으로 남았습니다. `stoptags`를 직접 쓸 때는 Lucene 목록을 기준으로 합니다.
+
+```json
+"stoptags": ["EP", "EF", "EC", "ETN", "ETM", "IC", "JKS", "JKC", "JKG", "JKO", "JKB", "JKV", "JKQ", "JX", "JC",
+             "MAG", "MAJ", "MM", "SP", "SSC", "SSO", "SC", "SE", "XSA", "XSN", "XSV", "UNA", "NA", "VSV"]
+```
+
+위 목록은 Lucene 기본값에서 `XPN`만 뺀 것입니다.
+
+### 숫자와 한자
+
+- `nori_number`는 "삼천이백"과 "３.２천"을 모두 `3200`으로 바꿉니다. 공식 문서대로 `discard_punctuation: false`와 함께 써야 소수점이 유지됩니다([nori_number](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-number)).
+- `nori_readingform`은 한자를 한글 독음으로 바꿉니다. "鄕歌"가 `향가`가 됐습니다.
+
+## 사용자 사전
+
+mecab-ko-dic에 없는 신조어, 브랜드, 제품명, 사내 용어는 사용자 사전으로 넣습니다. 한 줄에 명사 하나를 쓰고, 복합명사는 뒤에 나눌 형태를 적습니다([nori_tokenizer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-tokenizer)).
+
+```text
+오픈서치
+세종시 세종 시
+```
+
+| 방식 | 설정 | 장점 | 주의 |
+| --- | --- | --- | --- |
+| 파일 | `user_dictionary: "userdict_ko.txt"`(config 디렉터리 기준) | 사전이 커도 index 설정이 가벼움 | 모든 노드에 같은 파일. ECH는 bundle로 올림 |
+| inline | `user_dictionary_rules: ["오픈서치", "세종시 세종 시"]` | index template에 같이 버전 관리. 파일 배포가 없음 | index 설정과 cluster state에 들어감 |
+
+배포 형태별로 다릅니다.
+
+- **ECH**: 사전 파일은 bundle extension으로 올립니다. 매핑이 참조하는 bundle을 업그레이드 때 빼면, 쓰지 않는 빈 index가 참조하고 있어도 새 노드가 cluster state를 복구하지 못한다고 공식 문서가 경고합니다([Upload custom plugins and bundles](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles)).
+- **Serverless**: Nori는 core analysis plugin이라 기본으로 들어 있지만, 언어 분석기용 사용자 사전 파일은 쓸 수 없습니다([Serverless differences](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). inline `user_dictionary_rules`가 되는지는 확인하지 못했습니다(확인 필요).
+- 사전에 같은 단어가 두 번 있으면 기본으로 오류가 납니다. `lenient: true`면 중복을 무시합니다.
+
+사전이 수백에서 수천 줄이고 index template으로 관리한다면 inline이 운영하기 쉽습니다. 수만 줄이 되면 cluster state가 커지므로 파일 방식을 씁니다. inline이 cluster state에 주는 부담을 몇 줄부터 고려해야 하는지에 대한 공식 수치는 찾지 못했습니다.
+
+## 사용자 사전을 바꾸면 생기는 일
+
+analyzer는 index를 열 때 사전을 읽고, 그 뒤에는 다시 읽지 않습니다. 사전을 바꾸면 이미 색인한 문서의 token은 그대로입니다([Dictionary update behavior for CJK analyzers](https://www.elastic.co/blog/dictionary-update-behavior-for-elasticsearch-cjk-language-analyzers)).
+
+"오픈서치에서 이관한 사례"라는 문서 하나로 확인했습니다.
+
+| 단계 | 검색어 "오픈서치"의 token | `match_phrase` 결과 |
+| --- | --- | --- |
+| 1. 사전 없음 | 오픈, 서치 | 1건 |
+| 2. 열린 index에 사전 변경 시도 | | 400 오류(열린 index에서 바꿀 수 없는 설정) |
+| 3. close, 사전에 "오픈서치" 추가, open | 오픈서치 | **0건** |
+| 4. `_update_by_query` 후 | 오픈서치 | 1건 |
+
+사전에 단어를 넣으면 검색어는 바로 새 token(`오픈서치`)으로 분석되지만, 기존 문서는 옛 token(`오픈`, `서치`)으로 남아 있어 오히려 검색되지 않았습니다. 사전 변경은 재색인과 한 묶음으로 계획해야 합니다.
+
+### 적용 절차
+
+데이터 규모와 서비스 중단 허용 여부에 따라 고릅니다.
+
+```mermaid
+flowchart TD
+  A["사전 변경 필요"] --> B{"서비스 중인 검색 index인가"}
+  B -->|"예"| C["새 analyzer로 새 index 생성<br/>(index template 갱신)"]
+  C --> D["_reindex로 새 index에 색인"]
+  D --> E["검색어 샘플로 결과 비교"]
+  E --> F["alias를 새 index로 전환"]
+  B -->|"아니오, 작은 index"| G["close, 사전 변경, open"]
+  G --> H["_update_by_query로 전체 재색인"]
+  A --> I{"시간 기반 data stream인가"}
+  I -->|"예"| J["template 변경 후 rollover<br/>옛 backing index는 보존 기간 동안 옛 token"]
+```
+
+- alias 전환 방식은 전환 전까지 옛 index가 검색을 받으므로 중단이 없습니다. 디스크가 두 배 필요합니다.
+- close, open 방식은 그 사이 index가 검색과 색인을 받지 못하고, `_update_by_query`가 끝날 때까지 결과가 섞입니다.
+- data stream은 rollover 뒤의 backing index부터 새 사전이 적용됩니다. 옛 backing index까지 맞추려면 그 index를 재색인해야 합니다.
+- 사전을 바꾸면 같은 analyzer를 쓰는 synonym rule의 분석 결과도 바뀝니다. synonym set도 같이 검증합니다([05](../05-synonyms/#안전한-변경-절차)).
+
+사전에 넣을지 synonym으로 풀지는 [05](../05-synonyms/#사전과-synonym의-역할)에서 나눕니다. 형태소가 잘못 잘리는 문제는 사전으로, 표기만 다른 같은 말은 synonym으로 다룹니다.
+
+## ES|QL에서 Nori 필드
+
+ES|QL은 검색 함수를 쓸 때만 필드의 analyzer를 씁니다([03](../03-esql/#text-필드에서-생기는-차이)). `discard` 카탈로그에서 확인했습니다.
+
+| 조건 | 결과 |
+| --- | --- |
+| `title == "로봇청소기"` | 0건 |
+| `MATCH(title, "로봇청소기")` | 7,015건 |
+| `MATCH_PHRASE(title, "로봇청소기")` | 7,015건 |
+| `title : "청소기"` | 7,015건 |
+
+## 권장 구성
+
+아래는 제가 한국어 상품, 문서 검색에서 출발점으로 쓰는 구성입니다. synonym은 [05](../05-synonyms/)에서 search analyzer에만 붙입니다.
+
+```console
+PUT catalog-v1
+{
+  "settings": {
+    "analysis": {
+      "tokenizer": {
+        "ko_tok": {
+          "type": "nori_tokenizer",
+          "decompound_mode": "discard",
+          "discard_punctuation": true,
+          "user_dictionary_rules": ["오픈서치", "비급여", "비정상"]
+        }
+      },
+      "filter": {
+        "ko_pos": { "type": "nori_part_of_speech" }
+      },
+      "analyzer": {
+        "ko_index":  { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase"] },
+        "ko_search": { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase"] }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "title": { "type": "text", "analyzer": "ko_index", "search_analyzer": "ko_search" },
+      "brand": { "type": "keyword" },
+      "category": { "type": "keyword" }
+    }
+  }
+}
+```
+
+- `discard`를 색인과 검색 양쪽에 같게 둡니다. synonym과 같이 쓸 수 있고 구 검색도 맞습니다.
+- `discard`가 복합명사 검색에서 넓게 찾는 문제는 검색 query에서 `operator: "and"`나 `minimum_should_match`로 좁힙니다. 복합명사 원형 일치를 순위에 반영하고 싶으면 `none`으로 분석한 하위 필드를 두고 `should`로 점수를 더합니다. 이 순위 조정은 검색 품질 글에서 측정과 함께 다룰 예정입니다.
+- `ko_index`와 `ko_search`는 지금은 같지만 처음부터 나눠 둡니다. 나중에 search analyzer에만 synonym을 붙일 때 매핑을 바꾸지 않아도 됩니다.
+- index 이름에 버전을 붙이고 alias로 검색합니다(`catalog` → `catalog-v1`). 사전을 바꿀 때 새 index로 옮기기 쉽습니다.
+
+## 판단 기준
+
+| 상황 | 권장 |
+| --- | --- |
+| 한국어 `text` 필드 | standard 대신 Nori. 품사 필터를 꼭 넣음 |
+| `decompound_mode` | 색인과 검색 모두 `discard`. 복합명사 정확도는 query 옵션과 하위 필드로 |
+| `mixed`를 쓰고 싶음 | search analyzer에 synonym이 없을 때만. index 크기 증가 확인 |
+| 색인과 검색의 mode가 다름 | 구 검색이 깨질 수 있어 피함 |
+| 접두사가 뜻을 바꾸는 단어 | `user_dictionary_rules`에 단어 추가. 전체적으로는 `XPN` 제외 검토 |
+| `stoptags`를 직접 씀 | Lucene 기본 목록을 기준으로. 공식 문서 목록에는 조사, 어미가 빠져 있음 |
+| 사전이 수천 줄 이하 | inline `user_dictionary_rules`, index template으로 관리 |
+| ECH에서 사전 파일 | bundle을 업그레이드 때 빼지 않음 |
+| 사전 변경 | 재색인과 한 묶음. 서비스 index는 새 index와 alias 전환 |
+| ES\|QL로 한국어 검색 | `MATCH`, `MATCH_PHRASE`. `==`는 쓰지 않음 |
+
+## 참고 문서
+
+- [Korean (nori) analysis plugin](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)
+- [nori_tokenizer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-tokenizer)
+- [nori_part_of_speech](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-speech)
+- [nori_number](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-number)
+- [Anatomy of an analyzer](https://www.elastic.co/docs/manage-data/data-store/text-analysis/anatomy-of-an-analyzer)
+- [Index and search analysis](https://www.elastic.co/docs/manage-data/data-store/text-analysis/index-search-analysis)
+- [Dictionary update behavior for CJK language analyzers](https://www.elastic.co/blog/dictionary-update-behavior-for-elasticsearch-cjk-language-analyzers)
+- [Upload custom plugins and bundles (ECH)](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles)
+- [Serverless differences](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)

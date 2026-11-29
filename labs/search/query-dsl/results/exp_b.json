@@ -1,0 +1,162 @@
+{
+  "now_size10_round1": {
+    "took": {
+      "runs": 20,
+      "median_ms": 4.0,
+      "p90_ms": 7,
+      "min_ms": 2,
+      "max_ms": 14
+    },
+    "cache_delta": {
+      "query_cache": {
+        "hit_count": 19,
+        "miss_count": 24,
+        "cache_count": 2
+      },
+      "request_cache": {
+        "hit_count": 0,
+        "miss_count": 0
+      }
+    }
+  },
+  "now_size0_round1": {
+    "took": {
+      "runs": 20,
+      "median_ms": 3.0,
+      "p90_ms": 4,
+      "min_ms": 1,
+      "max_ms": 9
+    },
+    "cache_delta": {
+      "query_cache": {
+        "hit_count": 38,
+        "miss_count": 85,
+        "cache_count": 2
+      },
+      "request_cache": {
+        "hit_count": 0,
+        "miss_count": 0
+      }
+    }
+  },
+  "now_rounded_size10_round1": {
+    "took": {
+      "runs": 20,
+      "median_ms": 1.0,
+      "p90_ms": 5,
+      "min_ms": 1,
+      "max_ms": 5
+    },
+    "cache_delta": {
+      "query_cache": {
+        "hit_count": 34,
+        "miss_count": 9,
+        "cache_count": 3
+      },
+      "request_cache": {
+        "hit_count": 0,
+        "miss_count": 0
+      }
+    }
+  },
+  "now_rounded_size0_round1": {
+    "took": {
+      "runs": 20,
+      "median_ms": 1.0,
+      "p90_ms": 3,
+      "min_ms": 1,
+      "max_ms": 6
+    },
+    "cache_delta": {
+      "query_cache": {
+        "hit_count": 44,
+        "miss_count": 15,
+        "cache_count": 4
+      },
+      "request_cache": {
+        "hit_count": 0,
+        "miss_count": 0
+      }
+    }
+  },
+  "now_size10_round2": {
+    "took": {
+      "runs": 20,
+      "median_ms": 1.0,
+      "p90_ms": 4,
+      "min_ms": 1,
+      "max_ms": 7
+    },
+    "cache_delta": {
+      "query_cache": {
+        "hit_count": 19,
+        "miss_count": 24,
+        "cache_count": 2
+      },
+      "request_cache": {
+        "hit_count": 0,
+        "miss_count": 0
+      }
+    }
+  },
+  "now_size0_round2": {
+    "took": {
+      "runs": 20,
+      "median_ms": 1.0,
+      "p90_ms": 3,
+      "min_ms": 1,
+      "max_ms": 7
+    },
+    "cache_delta": {
+      "query_cache": {
+        "hit_count": 38,
+        "miss_count": 85,
+        "cache_count": 2
+      },
+      "request_cache": {
+        "hit_count": 0,
+        "miss_count": 0
+      }
+    }
+  },
+  "now_rounded_size10_round2": {
+    "took": {
+      "runs": 20,
+      "median_ms": 1.0,
+      "p90_ms": 4,
+      "min_ms": 1,
+      "max_ms": 6
+    },
+    "cache_delta": {
+      "query_cache": {
+        "hit_count": 38,
+        "miss_count": 5,
+        "cache_count": 3
+      },
+      "request_cache": {
+        "hit_count": 0,
+        "miss_count": 0
+      }
+    }
+  },
+  "now_rounded_size0_round2": {
+    "took": {
+      "runs": 20,
+      "median_ms": 1.0,
+      "p90_ms": 3,
+      "min_ms": 0,
+      "max_ms": 4
+    },
+    "cache_delta": {
+      "query_cache": {
+        "hit_count": 38,
+        "miss_count": 9,
+        "cache_count": 4
+      },
+      "request_cache": {
+        "hit_count": 0,
+        "miss_count": 0
+      }
+    }
+  }
+}
