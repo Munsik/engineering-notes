@@ -1,0 +1,16 @@
+{
+  "_env": "ECH 9.5.5, Kibana console proxy로 exp_h와 같은 순서로 실행(2026-11-29)",
+  "docs": {
+    "휴대폰케이스": 50,
+    "스마트폰": 50
+  },
+  "match_or": 100,
+  "match_and": 50,
+  "msm100": 50,
+  "phrase": 50,
+  "user_dictionary_비정상": [
+    "비정상",
+    "종료",
+    "시작"
+  ]
+}

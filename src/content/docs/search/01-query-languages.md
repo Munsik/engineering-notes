@@ -29,7 +29,7 @@ sidebar:
 | KQL | Kibana 검색창, Query DSL `kql` query, ES\|QL `KQL()` | 필터 | 필드 조건을 짧게 쓰기 | 필터만 함. 집계, 변환, 정렬은 하지 않음([KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql)) |
 | Lucene query syntax | Kibana 검색창, `query_string` query | 필터와 점수 | 정규식, fuzzy, 와일드카드 | nested object와 scripted field를 검색하지 못함([Lucene query syntax](https://www.elastic.co/docs/explore-analyze/query-filter/languages/lucene-query-syntax)). 문법 오류가 나기 쉬움 |
 
-KQL은 Kibana에서만 쓰는 언어로 알려져 있지만, 9.1부터 Query DSL의 [`kql` query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query)가 GA여서 `_search`에서도 받습니다(9.0은 preview). ES|QL에서는 `KQL()` 함수로 씁니다. 같은 KQL 문자열을 세 곳에서 그대로 쓸 수 있다는 뜻입니다.
+KQL은 Kibana에서만 쓰는 언어로 알려져 있지만, 9.1부터 Query DSL의 [`kql` query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query)가 GA여서 `_search`에서도 받습니다(9.0은 preview). ES|QL에서는 `KQL()` 함수로 씁니다. 그래서 같은 KQL 문자열을 Kibana 검색창, `_search`, ES|QL 세 곳에서 그대로 씁니다.
 
 ## 고르는 순서
 
@@ -58,9 +58,9 @@ flowchart TD
 - Lucene 문법은 정규식이나 fuzzy가 꼭 필요할 때만 씁니다. `*error`처럼 앞이 열린 와일드카드는 term dictionary 전체를 훑습니다([운영 06](../../operations/06-expensive-queries/#위험한-query-유형)).
 - SQL은 BI 도구 연결용으로 둡니다. 새로 짜는 분석은 ES|QL이 기능을 더 빨리 받습니다.
 
-## 실측: 같은 조건을 여섯 가지로 쓰기
+## 실측: 같은 조건을 언어별로 쓰기
 
-100만 건의 synthetic 로그에서 "payment 서비스이고, 레벨이 ERROR 또는 WARN이고, status code가 500 이상"을 언어별로 썼습니다.
+100만 건의 synthetic 로그에서 "payment 서비스이고, 레벨이 ERROR 또는 WARN이고, status code가 500 이상"이라는 조건을 일곱 가지 방법으로 썼습니다.
 
 | 방법 | 조건 | 건수 |
 | --- | --- | --- |
@@ -91,18 +91,20 @@ flowchart TD
 | Security detection rule | custom query, threshold, indicator match, new terms는 KQL 또는 Lucene. 순서는 EQL rule, 집계와 변환은 ES\|QL rule | [Choose the right rule type](https://www.elastic.co/docs/solutions/security/detect-and-alert/choose-the-right-rule-type) |
 | Maps | ES\|QL layer(beta) | [ES\|QL in Kibana](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana) |
 | Agent Builder | ES\|QL tool(parameter를 받는 query), index search tool(검색 방식을 agent가 정함). 9.3 GA | [ES\|QL tools](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/tools/esql-tools), [Index search tools](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/tools/index-search-tools) |
-| Workflows | `elasticsearch.search`(Query DSL), `elasticsearch.esql.query`. 9.4 GA | [Elasticsearch steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/elasticsearch) |
+| Security Timeline | 기본 query 창은 KQL, Correlation 탭은 EQL, ES\|QL 탭은 ES\|QL | [Timeline](https://www.elastic.co/docs/solutions/security/investigate/timeline) |
+| SLO(custom query 등) | good, total 이벤트와 대상 문서를 KQL filter로 지정 | [Create an SLO](https://www.elastic.co/docs/solutions/observability/incident-management/create-an-slo) |
+| Workflows | `elasticsearch.search`(Query DSL), `elasticsearch.esql.query`(ES\|QL). 9.4 GA | [Elasticsearch steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/elasticsearch), [Step types](https://www.elastic.co/docs/explore-analyze/workflows/reference/step-types) |
 | Transform | `source.query`에 Query DSL | [Create transform API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-transform-put-transform) |
 | ML anomaly detection datafeed | Query DSL | [Create datafeed API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-put-datafeed) |
 | Watcher | search input에 Query DSL | [Watcher](https://www.elastic.co/docs/explore-analyze/alerting/watcher) |
 
-Query DSL은 Transform, datafeed, Watcher처럼 오래된 기능의 공통 언어입니다. ES|QL은 대시보드, 알림, agent, workflow처럼 최근 기능으로 넓어지고 있습니다. 두 언어를 모두 읽을 줄 알아야 하는 이유입니다.
+Query DSL은 Transform, datafeed, Watcher처럼 오래전부터 있던 기능이 공통으로 받는 언어입니다. ES|QL은 대시보드, 알림, agent, workflow처럼 최근 기능으로 넓어지고 있습니다. KQL은 Security rule, Timeline, SLO처럼 조건만 거는 화면에 남아 있습니다. 그래서 운영 중인 환경에서는 같은 조건이 세 언어로 흩어져 있는 경우가 많고, 조건을 바꿀 때 어느 기능에 어떤 언어로 들어가 있는지부터 찾게 됩니다.
 
 ## 옮겨 쓸 때 달라지는 점
 
 - **행 수 한도**: ES|QL은 `LIMIT`을 쓰지 않으면 1,000행만 돌려줍니다. 최대는 10,000행입니다. Discover도 10,000행까지만 보여 줍니다. 집계는 전체 데이터로 계산하고, 한도는 반환하는 행에만 걸립니다([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations)).
 - **점수**: ES|QL은 `METADATA _score`를 요청하지 않으면 `MATCH`도 필터로만 동작합니다. 관련도 순서가 필요하면 `METADATA _score`와 `SORT _score DESC`를 같이 씁니다([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).
-- **시간대**: Discover와 대시보드의 ES|QL은 Kibana의 `dateFormat:tz`를 따릅니다. ES|QL을 쓰는 Elasticsearch query rule은 query나 클러스터에 시간대를 지정하지 않으면 UTC로 돕니다. 업무 시간 조건을 rule로 옮길 때는 `SET time_zone`을 query 앞에 둡니다([Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)).
+- **시간대**: 9.4부터 Discover, 대시보드, Maps의 ES|QL은 Kibana의 `dateFormat:tz`를 따릅니다([Timezone handling](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone)). rule은 이 설정을 쓰지 않습니다. 9.5에서 ES|QL을 쓰는 Elasticsearch query rule은 query 앞에 `SET time_zone`(9.4 GA)이 없으면 UTC로 돕니다. 클러스터 단위 기본 시간대 설정(`esql.query.settings.time_zone`)은 9.6부터입니다. 업무 시간 조건을 rule로 옮길 때는 `SET time_zone="Asia/Seoul";`을 query 앞에 둡니다([Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)).
 - **KQL과 Lucene의 차이**: KQL은 정규식과 fuzzy를 지원하지 않습니다. Lucene은 nested object를 검색하지 못합니다. 두 문법은 연산자 표기도 다르므로(`and`와 `AND`, 범위 표기) 문자열을 그대로 바꿔 넣으면 안 됩니다.
 
 ## 판단 기준

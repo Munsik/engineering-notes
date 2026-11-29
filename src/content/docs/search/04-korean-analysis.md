@@ -12,7 +12,7 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch 9.5.x와 analysis-nori 플러그인 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔, Lucene 10.5.2)에서 했습니다. 상품 카탈로그는 지어낸 브랜드로 만든 synthetic 데이터 10만 건입니다. 실험 코드와 결과는 [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis)에 있습니다.
+- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔, Lucene 10.5.2)에서 했습니다. 상품 카탈로그는 지어낸 브랜드로 만든 synthetic 데이터 10만 건입니다. 실험 코드와 결과는 [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - 형태소 분석 결과는 Nori가 쓰는 mecab-ko-dic 사전에 따라 정해집니다. 아래 token은 이 버전의 결과이고, 버전이 바뀌면 일부 단어의 분석이 달라질 수 있습니다.
 :::
 
@@ -45,7 +45,7 @@ GET _analyze
 
 ## 같은 문장을 다섯 가지로 나눠 보기
 
-`nori` analyzer는 `nori_tokenizer`, 품사 필터(`nori_part_of_speech`), 한자 변환(`nori_readingform`), 소문자 변환을 묶은 것입니다([nori analyzer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-analyzer)). 아래 표의 `nori_tokenizer` 세 열은 tokenizer만 쓴 결과라 조사와 어미가 남아 있습니다.
+`nori` analyzer는 `nori_tokenizer`, 품사 필터(`nori_part_of_speech`), 한자 변환(`nori_readingform`), 소문자 변환을 묶은 analyzer입니다([nori analyzer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-analyzer)). 아래 표의 `nori_tokenizer` 세 열은 tokenizer만 쓴 결과라 조사와 어미가 남아 있습니다.
 
 | 문장 | standard | `nori` analyzer | tokenizer `discard`(기본) | tokenizer `mixed` | tokenizer `none` |
 | --- | --- | --- | --- | --- | --- |
@@ -76,7 +76,7 @@ GET _analyze
 | `title` | 0.50MB | 0.96MB | 1.08MB | 0.82MB |
 | `description` | 1.64MB | 2.12MB | 2.64MB | 1.80MB |
 
-- `discard`는 "휴대폰"을 `휴대`, `폰`으로 나눠 OR로 찾기 때문에 "스마트폰"까지 걸렸습니다(14,304건). `operator: "and"`나 `minimum_should_match: "100%"`를 주면 7,131건으로 정확해졌습니다. `match_phrase`도 정확했습니다.
+- `discard`는 "휴대폰"을 `휴대`, `폰`으로 나눠 OR로 찾기 때문에 "스마트폰"까지 걸렸습니다(14,304건). `operator: "and"`나 `minimum_should_match: "100%"`를 주면 `휴대`와 `폰`이 모두 있는 문서만 남습니다. 휴대폰케이스와 스마트폰 상품을 50건씩 넣은 작은 index에서 기본 `match`는 100건, 두 옵션은 모두 50건이었습니다(실험 H, ECH 9.5.5). `match_phrase`는 10만 건 카탈로그에서도 정답과 같은 7,131건이었습니다.
 - `none`은 정확하지만 "폰"처럼 복합명사의 일부로는 찾지 못했습니다.
 - `mixed`는 두 가지를 모두 맞혔지만 index가 가장 컸습니다(`description` 기준 `discard`보다 24% 큼). 그리고 [05](../05-synonyms/#nori와-같이-쓸-때-rule이-빠지는-조건)에서 볼 것처럼 search analyzer에 `mixed`를 쓰면 synonym rule이 조용히 빠집니다.
 
@@ -126,7 +126,7 @@ GET _analyze
              "MAG", "MAJ", "MM", "SP", "SSC", "SSO", "SC", "SE", "XSA", "XSN", "XSV", "UNA", "NA", "VSV"]
 ```
 
-위 목록은 Lucene 기본값에서 `XPN`만 뺀 것입니다.
+위 목록은 Lucene 기본값에서 `XPN`만 뺐습니다.
 
 ### 숫자와 한자
 

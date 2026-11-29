@@ -1,0 +1,38 @@
+{
+  "_env": "ECH 9.5.5, Kibana console proxy로 exp_h와 같은 순서로 실행(2026-11-29)",
+  "before_count": 0,
+  "before_count_again": 0,
+  "rc_before": {
+    "evictions": 0,
+    "hit_count": 1,
+    "memory_size_in_bytes": 848,
+    "miss_count": 1
+  },
+  "put": "created",
+  "after_count": 0,
+  "after_search_size10": 1,
+  "rc_after": {
+    "evictions": 0,
+    "hit_count": 2,
+    "memory_size_in_bytes": 848,
+    "miss_count": 1
+  },
+  "after_clear_count": 1,
+  "explain_galaxy": "Synonym(title:galaxy title:갤럭시)",
+  "explain_겔럭시": "title:갤럭시",
+  "validator_create": 200,
+  "mid_removed": {
+    "valid": false,
+    "reason": "term: 검증용규칙 analyzed to a token (규칙) with position increment != 1 (got: 2)"
+  },
+  "tokens_검증용규칙": [
+    [
+      "검증",
+      0
+    ],
+    [
+      "규칙",
+      2
+    ]
+  ]
+}

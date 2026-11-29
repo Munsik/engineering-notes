@@ -8,12 +8,12 @@ sidebar:
 
 Query DSL은 조건을 어디에 두느냐에 따라 같은 결과를 내면서도 비용이 달라집니다.
 점수가 필요 없는 조건을 `must`에 넣거나, `filter`와 `should`를 섞으면서 `should`가 무시되는 것을 모르는 경우가 흔합니다.
-더 큰 차이는 query가 아니라 매핑에서 납니다. 매핑을 정하지 않고 넣은 index에서는 `term` query가 0건을 돌려주고, 같은 데이터가 20% 더 많은 디스크를 씁니다.
+더 큰 차이는 query가 아니라 매핑에서 납니다. 매핑을 정하지 않고 넣은 index에서는 `term` query가 0건을 돌려주고, 같은 데이터가 24% 더 많은 디스크를 씁니다(실측).
 
 :::note[기준]
 - Elasticsearch 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 데이터는 synthetic 로그 100만 건(`lab-logs`, primary 1개, force merge 후 segment 1개)과 같은 생성기의 30만 건입니다. 단일 노드라 절대 시간보다 cache 통계와 결과 건수에 의미가 있습니다. 실험 코드와 결과는 [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-dsl)에 있습니다.
-- 비용이 큰 query 유형(큰 terms 집계, 깊은 페이지, 앞이 열린 wildcard, script)과 보호 설정은 [운영 06](../../operations/06-expensive-queries/)에서 다뤘습니다. 이 글은 일상적인 query를 가볍게 짜는 방법에 집중합니다.
+- 비용이 큰 query 유형(큰 terms 집계, 깊은 페이지, 앞이 열린 wildcard, script)과 보호 설정은 [운영 06](../../operations/06-expensive-queries/)에서 다뤘습니다.
 :::
 
 ## query context와 filter context
@@ -27,7 +27,7 @@ Query DSL은 조건을 어디에 두느냐에 따라 같은 결과를 내면서�
 | cache | 하지 않음 | query cache 후보 |
 | 쓰임 | 검색어처럼 순위에 영향을 줘야 하는 조건 | 기간, 상태값, 카테고리, 권한처럼 맞고 틀림만 있는 조건 |
 
-공식 문서의 권장은 점수에 영향을 줘야 하는 조건만 query context에 두고 나머지는 모두 filter context에 두라는 것입니다.
+공식 문서는 점수에 영향을 줘야 하는 조건만 query context에 두고 나머지는 모두 filter context에 두라고 권합니다.
 
 ### query cache가 실제로 걸리는 조건
 
@@ -46,7 +46,7 @@ filter context라고 해서 모두 cache에 들어가지는 않습니다([Node q
 | `filter` | 0.0 | 3 | 84 |
 | `filter`에 `term` 하나만 | 0.0 | 0 | 0 |
 
-`filter`에 둔 쪽이 `terms`, `range`와 둘을 묶은 조건까지 cache에 올렸습니다. `term` 하나만 둔 경우는 한 번도 cache되지 않았습니다. 100만 건 단일 segment에서는 두 방식 모두 수 ms 안이라 시간 차이는 의미 있게 재지 못했습니다. 점수 계산과 cache의 차이는 문서 수와 동시 요청이 늘수록 커집니다.
+`filter`에 둔 쪽이 `terms`, `range`와 둘을 묶은 조건까지 cache에 올렸습니다. `term` 하나만 둔 경우는 문서 설명대로 한 번도 cache되지 않았습니다. `must`에서도 항목 하나가 cache에 들어갔는데, 공식 문서는 filter context 밖의 query는 cache 대상이 아니라고 설명하므로 어느 절이 들어갔는지는 확인하지 못했습니다(확인 필요). 100만 건 단일 segment에서는 두 방식 모두 수 ms 안이라 시간 차이는 의미 있게 재지 못했습니다. 점수 계산과 cache의 차이는 문서 수와 동시 요청이 늘수록 커집니다.
 
 ## bool의 네 가지 절
 
@@ -141,7 +141,7 @@ GET lab-logs/_search
    - `host.name`에 `term`을 쓰면 0건입니다. standard analyzer가 `host`, `00007`로 나눠 저장했기 때문입니다. `host.name.keyword`를 써야 맞습니다.
    - IP는 `ip`로 잡히지 않아 CIDR 조회를 할 수 없습니다.
    - 256자를 넘는 값은 `.keyword`에 들어가지 않아 정확히 일치하는 검색에서 빠집니다.
-2. **logs data stream은 dynamic 기본과 다릅니다.** 내장 `ecs@mappings`는 `message`를 `match_only_text`로, 알 수 없는 문자열을 `keyword`(`ignore_above` 1024)로 매핑하고 `date_detection`을 끕니다(Elasticsearch 소스 `x-pack/plugin/core/template-resources/src/main/resources/ecs@mappings.json`, `logs@mappings.json`, main 브랜치에서 확인). 9.x에서는 logsdb mode가 기본이라 크기도 가장 작았습니다.
+2. **logs data stream은 dynamic 기본과 다릅니다.** 내장 `ecs@mappings`는 `message`를 `match_only_text`로, 알 수 없는 문자열을 `keyword`(`ignore_above` 1024)로 매핑합니다. `logs@mappings`는 `date_detection`을 끕니다(Elasticsearch 소스 `x-pack/plugin/core/template-resources/src/main/resources/`의 `ecs@mappings.json`, `logs@mappings.json`, main 브랜치에서 확인). 9.0부터 새로 만드는 logs data stream은 logsdb index mode가 기본이라([Logs data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream)) 크기도 가장 작았습니다.
 3. **`match_only_text`는 구 검색이 느립니다.** 위치 정보를 저장하지 않아 `match_phrase`가 `_source`를 읽어 확인합니다. 점수도 모두 1.0입니다([match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)). 실측에서는 `text`보다 50배 이상 느렸습니다. 로그를 주로 단어로 찾는다면 문제가 되지 않습니다. 사람이 `"..."`로 구 검색을 자주 한다면 그 필드만 `text`로 바꾸는 것을 검토합니다.
 
 ### 검색을 위해 매핑에서 정할 것
@@ -153,7 +153,7 @@ GET lab-logs/_search
 | 사람이 읽는 문장(제목, 본문) | `text`와 언어 analyzer | 단어 검색, 구 검색, 점수 |
 | 로그 메시지 | `match_only_text`(구 검색이 잦으면 `text`) | 저장 공간 |
 | 부분 문자열 검색이 잦은 값(URL, 명령줄) | `wildcard` | 앞이 열린 패턴도 expensive query에서 빠짐 |
-| index마다 값이 하나로 정해진 필드 | `constant_keyword` | 맞지 않는 index는 query 전에 건너뜀 |
+| index마다 값이 하나로 정해진 필드 | `constant_keyword` | 맞지 않는 index는 query 전에 건너뜀. ES\|QL에도 같은 효과 |
 | 검색하지 않고 집계와 정렬만 하는 값 | `index: false`(doc values 유지) | 디스크 절약. ES\|QL도 doc values로 읽음 |
 
 숫자 ID는 같은 값 100만 건을 `long`과 `keyword`로 넣고 300개를 `term`으로 조회해 봤습니다. profile 기준 query 단계 중앙값이 `long` 43µs, `keyword` 43~52µs로 이 크기에서는 차이가 없었습니다. 디스크는 `keyword`가 16.5MB, `long`이 10.2MB였습니다. 공식 권장(ID는 `keyword`)의 효과가 어떤 규모와 조건에서 드러나는지는 이 실험으로 확인하지 못했습니다(확인 필요).
@@ -166,7 +166,7 @@ GET lab-logs/_search
 - **자주 쓰는 범위는 값으로 만듭니다.** 가격대 range 집계를 매번 돌리는 대신 `price_range` 같은 `keyword` 필드를 색인 시점에 넣고 `terms` 집계를 씁니다.
 - **조인을 피합니다.** `nested`는 몇 배, parent-child는 수백 배 느려질 수 있습니다. 비정규화로 해결되면 그쪽이 낫습니다.
 - **`index_phrases`, `index_prefixes`**: 구 검색이나 prefix 검색이 많은 `text` 필드에 둡니다. `index_prefixes`는 Query DSL에만 효과가 있고 ES|QL과 EQL은 쓰지 않습니다. `index_phrases`는 ES|QL `MATCH_PHRASE`에도 효과가 있습니다.
-- **index sorting**: 자주 같이 거는 조건(AND)이 있으면 그 필드로 정렬해 두면 빨라집니다. 대신 색인이 조금 느려집니다.
+- **index sorting**: 자주 같이 거는 조건(AND)이 있으면 그 필드로 정렬해 두면 빨라집니다. 대신 색인이 조금 느려집니다. ES|QL도 `SORT` 순서가 index 정렬과 같으면 segment를 끝까지 읽지 않고 멈춥니다.
 - **eager global ordinals**: `terms` 집계를 자주 하는 `keyword` 필드에 둡니다. heap을 더 쓰고 refresh가 느려질 수 있습니다. ES|QL `STATS BY`에는 효과가 없습니다.
 - **쓰기가 끝난 index는 force merge**: 시간 기반 index처럼 더 쓰지 않는 index만 대상입니다([설계 02](../../data/02-merge-and-force-merge/)).
 

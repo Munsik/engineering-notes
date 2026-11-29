@@ -17,8 +17,8 @@ Elastic Stack은 데이터를 수집하고, 저장하고, 검색하고, 시각�
 
 | 구성 요소 | 하는 일 | 주로 다루는 컬렉션 |
 | --- | --- | --- |
-| Elasticsearch | 데이터 저장, 검색, 분석. 여러 노드로 클러스터를 구성하고 index를 shard 단위로 나눠 저장 | [데이터 설계](../data/), [안정성 운영](../operations/), [Anomaly Detection in Production](../ml/anomaly-detection/) |
-| Kibana | UI, dashboard, alert, Stack 관리 | [변경 관리](../change/), [Anomaly Detection in Production](../ml/anomaly-detection/) |
+| Elasticsearch | 데이터 저장, 검색, 분석. 여러 노드로 클러스터를 구성하고 index를 shard 단위로 나눠 저장 | [데이터 설계](../data/), [안정성 운영](../operations/), [Anomaly Detection in Production](../ml/anomaly-detection/), [검색](../search/) |
+| Kibana | UI, dashboard, alert, Stack 관리 | [변경 관리](../change/), [Anomaly Detection in Production](../ml/anomaly-detection/), [검색](../search/) |
 | Elastic Agent와 Fleet | 호스트에서 로그, 메트릭, 보안 데이터를 수집하는 agent와 중앙 관리 도구 | [수집](../ingest/), [변경 관리](../change/) |
 | Logstash | 데이터 변환과 중계 | [수집](../ingest/) |
 
@@ -31,7 +31,7 @@ flowchart LR
   S["소스<br/>서버, 장비, 애플리케이션"] --> C
   subgraph X["변경 관리: 모든 구성 요소"]
     direction LR
-    C["Elastic Agent, Fleet, Logstash<br/>(수집)"] --> E["Elasticsearch<br/>(데이터 설계, 안정성 운영,<br/>Anomaly Detection)"]
+    C["Elastic Agent, Fleet, Logstash<br/>(수집)"] --> E["Elasticsearch<br/>(데이터 설계, 안정성 운영,<br/>Anomaly Detection, 검색)"]
     E --> K["Kibana<br/>(Anomaly Detection)"]
   end
 ```
@@ -45,6 +45,7 @@ flowchart LR
 | [안정성 운영](../operations/) | 평소 점검, RED와 YELLOW, 노드 장애, 디스크 부족, 성능 저하, 복구 설계, 폐쇄망 점검, 장애 첫 30분 |
 | [변경 관리](../change/) | 업그레이드, 구성 변경, template과 pipeline, Kibana 객체를 롤백할 수 있게 바꾸고 코드로 관리하는 방법 |
 | [Anomaly Detection in Production](../ml/anomaly-detection/) | ML anomaly detection의 job 설계, 결과 해석, noise 처리, 운영 |
+| [검색](../search/) | query language 고르기, Query DSL과 ES\|QL을 가볍게 쓰는 법, 한국어 분석기(Nori)와 사용자 사전, Synonyms API 운영 |
 
 ## 읽는 순서
 
@@ -54,3 +55,4 @@ flowchart LR
 - 이미 운영 중인 클러스터를 맡았다면 [안정성 운영의 평소 점검](../operations/01-daily-checks/)과 [장애 첫 30분](../operations/10-incident-runbook/)부터 읽습니다.
 - 업그레이드나 큰 변경을 앞두고 있다면 [변경 관리의 01. 변경 대상과 관리 기준](../change/01-change-map/)부터 읽습니다.
 - 이상 탐지를 도입하려면 [Anomaly Detection in Production](../ml/anomaly-detection/)을 처음부터 읽습니다.
+- 검색이 느리거나 한국어 검색 결과가 이상하다면 [검색](../search/)의 01부터 읽습니다.

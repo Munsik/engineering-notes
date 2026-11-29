@@ -14,7 +14,7 @@ Elastic을 도입하고 운영하는 사람이 실제로 마주치는 순서대�
 | 다음 착수 | 5-1-10(2단계에서 남은 글), 이어서 5-1-11, 5-2 |
 | 예정 | 6-6, 6-7 |
 | 보류 | 6-8 |
-| 남은 재검증 | 3-5에서 3-10, 4-1에서 4-10의 API와 스크립트를 lab에서 실행 확인(발행 때는 공식 문서와 소스 기준으로만 확인). 4-x의 화면 캡처는 `planning/captures/change-captures.md` |
+| 남은 재검증 | 3-5에서 3-10, 4-1에서 4-10의 API와 스크립트를 lab에서 실행 확인(발행 때는 공식 문서와 소스 기준으로만 확인). 4-x의 화면 캡처는 `planning/captures/change-captures.md`. 6-1에서 6-5의 화면 캡처는 `planning/captures/search-captures.md` |
 
 사이트 구조는 영역 > 컬렉션 > 글입니다. 아래 tree는 Elastic Stack 영역의 컬렉션입니다. 다음 영역은 아직 정하지 않았습니다([0-6](collections/00-site-structure.md#0-6-영역-단계-도입)).
 
@@ -170,7 +170,7 @@ Engineering Notes
 - [x] 6-3. ES|QL로 검색할 때 빠르게 쓰는 법 `발행` (`search/03-esql.md`)
 - [x] 6-4. 한국어 분석기 설계: Nori와 사용자 사전 `발행` (`search/04-korean-analysis.md`)
 - [x] 6-5. 사전에 없는 말은 synonym으로: Synonyms API 운영 `발행` (`search/05-synonyms.md`)
-- [ ] 6-1에서 6-5 화면 캡처(Discover 언어 전환, ES|QL 편집기, Search Profiler, Synonyms UI) `미착수`
+- [ ] 6-1에서 6-5 화면 캡처 12장 `미착수` (목록: `planning/captures/search-captures.md`)
 - [ ] 6-1에서 6-5 영문판 `미착수`
 - [ ] 6-6. semantic search를 도입하기 전에 무엇을 측정해야 하는가 `미착수`
 - [ ] 6-7. 외부 embedding, LLM 제공자가 바뀌어도 버티는 설계 `미착수`

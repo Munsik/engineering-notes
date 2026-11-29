@@ -1,0 +1,19 @@
+{
+  "_env": "ECH 9.5.5, Kibana console proxy로 exp_h와 같은 순서로 실행(2026-11-29)",
+  "after_stats": {
+    "error": "Found 1 problem\nline 1:61: [MATCH] function cannot be used after STATS"
+  },
+  "after_eval_col": [
+    [
+      0
+    ]
+  ],
+  "after_limit": {
+    "error": "Found 1 problem\nline 1:39: [MATCH] function cannot be used after LIMIT"
+  },
+  "indexed_field": [
+    [
+      1
+    ]
+  ]
+}

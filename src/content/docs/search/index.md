@@ -32,7 +32,7 @@ query를 짜는 방식, 필드를 매핑한 방식, 그리고 텍스트를 token
 
 | 질문 | 짧은 답 | 자세히 |
 | --- | --- | --- |
-| KQL로 만든 조건을 ES\|QL로 옮겼더니 건수가 줄었다 | ES\|QL의 `==`와 `LIKE`는 `text` 필드를 `keyword`처럼 다룹니다. `KQL()`이나 `MATCH()`로 감싸면 analyzer를 탑니다. | [01](01-query-languages/#실측-같은-조건을-여섯-가지로-쓰기), [03](03-esql/#text-필드에서-생기는-차이) |
+| KQL로 만든 조건을 ES\|QL로 옮겼더니 건수가 줄었다 | ES\|QL의 `==`와 `LIKE`는 `text` 필드를 `keyword`처럼 다룹니다. `KQL()`이나 `MATCH()`로 감싸면 analyzer를 탑니다. | [01](01-query-languages/#실측-같은-조건을-언어별로-쓰기), [03](03-esql/#text-필드에서-생기는-차이) |
 | `filter`와 `should`를 같이 썼는데 `should`가 무시된다 | `must`나 `filter`가 있으면 `minimum_should_match` 기본값이 0입니다. 조건으로 쓰려면 1을 명시합니다. | [02](02-query-dsl/#should와-minimum_should_match) |
 | 점수가 필요 없는 조건은 어디에 두나 | `filter`에 둡니다. 점수를 계산하지 않고, `range`와 `terms` 같은 조건은 query cache에 들어갑니다. `term` 하나는 cache 대상이 아닙니다. | [02](02-query-dsl/#query-context와-filter-context) |
 | 매핑을 정하지 않고 넣으면 무엇이 문제인가 | 문자열이 모두 `text`와 `.keyword` 두 필드가 됩니다. `term` query가 0건이 되고, 저장 크기가 커집니다. | [02](02-query-dsl/#매핑이-검색을-바꾸는-지점) |

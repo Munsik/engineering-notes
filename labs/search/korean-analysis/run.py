@@ -7,6 +7,7 @@
   python3 run.py --exp E   # ES|QL에서 nori 필드: == 대 MATCH
   python3 run.py --exp F   # nori_number, nori_readingform
   python3 run.py --exp G   # index analyzer와 search analyzer의 decompound_mode 조합(C의 lab-cat-mixed 사용)
+  python3 run.py --exp H   # discard에서 복합명사 검색을 좁히는 operator와 minimum_should_match, 사용자 사전의 비정상
 """
 import argparse, os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -184,6 +185,31 @@ def exp_g():
                 row[kind] = r["count"]
             res[q][f"same_{mode}"] = row
     save(HERE, "exp_g.json", res)
+
+
+def exp_h():
+    """discard가 휴대폰을 휴대, 폰으로 나눠 스마트폰까지 찾는 문제를 query 옵션으로 좁힌다."""
+    idx = "lab-ko-and"
+    ko_index(idx)
+    docs = []
+    for i in range(50):
+        docs.append({"title": f"한빛전자 방수 휴대폰케이스 X-{i} 블랙"})
+        docs.append({"title": f"누리텍 고속충전 스마트폰 Pro-{i} 화이트"})
+    bulk_load(idx, iter(docs))
+
+    def cnt(q):
+        _, r = es("POST", f"/{idx}/_count", {"query": q})
+        return r["count"]
+    res = {"docs": {"휴대폰케이스": 50, "스마트폰": 50},
+           "match_or": cnt({"match": {"title": "휴대폰"}}),
+           "match_and": cnt({"match": {"title": {"query": "휴대폰", "operator": "and"}}}),
+           "msm100": cnt({"match": {"title": {"query": "휴대폰", "minimum_should_match": "100%"}}}),
+           "phrase": cnt({"match_phrase": {"title": "휴대폰"}})}
+    _, r = es("POST", "/_analyze", {"tokenizer": {"type": "nori_tokenizer", "user_dictionary_rules": ["비정상"]},
+                                    "filter": ["nori_part_of_speech", "nori_readingform", "lowercase"], "text": "비정상 종료와 재시작"})
+    res["user_dictionary_비정상"] = [t["token"] for t in r["tokens"]]
+    drop(idx)
+    save(HERE, "exp_h.json", res)
 
 
 if __name__ == "__main__":

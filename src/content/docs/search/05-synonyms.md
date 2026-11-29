@@ -8,11 +8,11 @@ sidebar:
 
 사용자 사전에 모든 단어를 미리 넣을 수는 없습니다. 신제품, 약어, 오타, 업계 은어는 서비스를 운영하면서 계속 생깁니다.
 그런데 사전을 바꾸면 재색인이 필요합니다([04](../04-korean-analysis/#사용자-사전을-바꾸면-생기는-일)). 매번 재색인할 수 없으니, 운영 중에 바로 바꿀 수 있는 수단이 따로 있어야 합니다. 그 수단이 search-time synonym과 Synonyms API입니다.
-다만 Nori와 같이 쓰면 rule이 오류 없이 빠지거나, 잘못된 rule 하나가 재시작 뒤 index를 RED로 만드는 조건이 있습니다. 이 글은 그 조건과 안전하게 바꾸는 절차를 다룹니다.
+다만 Nori와 같이 쓰면 rule이 오류 없이 빠지거나, 잘못된 rule 하나가 재시작 뒤 index를 RED로 만드는 조건이 있습니다.
 
 :::note[기준]
 - Elasticsearch 9.5.x와 analysis-nori 플러그인 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. filter 하나에 synonym set 여러 개를 쓰는 기능과 rule 개수 설정은 9.5부터입니다.
-- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/synonyms)에 있습니다.
+- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/synonyms)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - analyzer 구성은 [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고, search analyzer에만 synonym을 붙였습니다.
 :::
 
@@ -56,7 +56,7 @@ rule을 두는 방법은 네 가지입니다.
 | 파일(`synonyms_path`) | 모든 노드에 파일을 맞춘 뒤 reload API 호출 | index-time synonym이 꼭 필요할 때. Serverless에서는 쓸 수 없음 |
 | inline(`synonyms`) | index 설정 변경 | 시험용. 많아지면 cluster state가 커짐 |
 
-`synonyms_set`을 index analyzer에 쓰면 매핑 단계에서 거부됩니다. 실측에서 `analyzer [a] contains filters [s] that are not allowed to run in index time mode` 오류가 났습니다.
+Synonyms API와 Kibana UI로 만든 set은 search time에만 씁니다. index-time synonym이 필요하면 파일이나 inline rule을 `synonym` filter에 둡니다([Configure synonyms](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms#synonyms-store-synonyms)). 실측에서 `synonyms_set`과 `updateable: true`를 둔 filter를 index analyzer에 넣으면 매핑 단계에서 `analyzer [a] contains filters [s] that are not allowed to run in index time mode` 오류가 났습니다.
 
 ### 구성
 
@@ -103,12 +103,12 @@ PUT catalog-v2
 ```
 
 - `synonym_graph`를 씁니다. 여러 단어로 된 synonym을 바르게 처리하고 search analyzer 전용입니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)).
-- `updateable: true`가 있어야 `synonyms_set`을 쓸 수 있고 reload됩니다.
+- `updateable: true`를 두면 그 filter는 search analyzer 전용이 되고, set의 rule이 바뀔 때 analyzer가 reload됩니다.
 - `synonyms_set` 배열(set 여러 개)은 9.5부터입니다. filter 하나에 최대 100개입니다. `synonym_graph` filter를 여러 개 이어 붙이지 말라고 공식 문서가 적고 있습니다. 9.4 이하에서는 set 하나에 rule을 모읍니다.
 - set당 rule은 기본 100,000개이고, 9.5부터 `synonyms.max_synonym_rules`로 바꿉니다.
 - set은 index보다 먼저 있어야 합니다. 없는 set을 참조해 index를 만들면 index가 반쯤 만들어진 채로 쓸 수 없게 됩니다.
 - set을 관리하려면 `manage_search_synonyms` cluster 권한이 필요합니다.
-- 결과는 `_validate/query?explain`으로 봅니다. 위 구성에서 "겔럭시"는 `title:갤럭시`로, "galaxy"는 `Synonym(title:galaxy title:갤럭시)`로 바뀌었습니다.
+- 결과는 `_validate/query?explain`으로 봅니다. 위와 같은 analyzer chain에서 "겔럭시"는 `title:갤럭시`로, "galaxy"는 `Synonym(title:galaxy title:갤럭시)`로 바뀌었습니다(ECH 9.5.5 실측).
 
 ### rule 형식
 
@@ -135,12 +135,12 @@ PUT _synonyms/lab-syn-b/r2
 
 이 실험에서 한 가지 함정을 발견했습니다. rule을 넣기 전에 보냈던 것과 **똑같은** `_count` 요청을 다시 보내면 계속 0건이 나왔습니다. `size: 10`인 `_search`는 1건을 찾았습니다.
 
-| 요청 | rule 추가 직후 | 명시적 refresh 또는 request cache 삭제 후 |
+| 요청 | rule 추가 직후 | request cache 삭제 후 |
 | --- | --- | --- |
 | `_count`(rule 추가 전과 같은 본문) | 0건 | 1건 |
 | `_search`, `size: 10` | 1건 | 1건 |
 
-`_count`와 `size: 0` 요청은 shard request cache에 들어갑니다. cache 키는 요청 본문이고, 무효화는 refresh로 내용이 바뀔 때 일어납니다([Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)). search analyzer가 reload돼도 요청 본문과 index 내용은 그대로라 옛 결과가 남은 것으로 보입니다. 소스 코드로는 확인하지 않았습니다(확인 필요).
+`_count`와 `size: 0` 요청은 shard request cache에 들어갑니다. cache 키는 요청 본문이고, 무효화는 refresh로 내용이 바뀔 때 일어납니다([Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)). rule을 추가한 직후 같은 `_count`를 보내면 index의 request cache `hit_count`가 1 올라갔습니다(ECH 9.5.5에서 재현). search analyzer가 reload돼도 요청 본문과 index 내용은 그대로라 cache에 남은 옛 결과를 돌려줬습니다. reload가 request cache를 비우지 않는 것은 실측으로만 확인했고, 소스 코드로는 확인하지 않았습니다(확인 필요).
 결과 건수나 facet 집계를 `size: 0` 요청으로 따로 받는 검색 화면이라면, synonym을 바꾼 뒤 그 index의 request cache를 지웁니다.
 
 ```console

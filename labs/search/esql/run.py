@@ -11,6 +11,7 @@ query-dsl/run.py --load 와 --exp F 로 만든 index를 그대로 쓴다.
   python3 run.py --exp E   # 같은 집계를 Query DSL과 ES|QL로
   python3 run.py --exp F   # text 필드에 == 를 쓰면 생기는 일, 검색 함수 위치 제약 오류
   python3 run.py --exp G   # DISSECT 대 GROK
+  python3 run.py --exp H   # 9.5 runtime search(preview): 계산한 열, STATS와 LIMIT 뒤의 MATCH
 """
 import argparse, json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -159,6 +160,21 @@ def exp_g():
             s, r = timed_esql(q, runs=8, warmup=1)
             res[f"{name}_round{rnd}"] = {"took": s, "count": r["values"][0][0]}
     save(HERE, "exp_g.json", res)
+
+
+def exp_h():
+    idx = "lab-esql-rt"
+    es("DELETE", f"/{idx}?ignore_unavailable=true", ok=None)
+    es("PUT", f"/{idx}", {"mappings": {"properties": {"message": {"type": "text"}, "svc": {"type": "keyword"}}}})
+    es("POST", f"/{idx}/_doc?refresh=true", {"message": "connection pool exhausted", "svc": "a"})
+    res = {
+        "after_stats": rows(f'FROM {idx} | STATS c = COUNT(*) BY message | WHERE MATCH(message, "pool")'),
+        "after_eval_col": rows(f'FROM {idx} | EVAL m = CONCAT(message, " ", svc) | WHERE MATCH(m, "pool") | STATS c = COUNT(*)'),
+        "after_limit": rows(f'FROM {idx} | LIMIT 5 | WHERE MATCH(message, "pool") | STATS c = COUNT(*)'),
+        "indexed_field": rows(f'FROM {idx} | WHERE MATCH(message, "pool") | STATS c = COUNT(*)'),
+    }
+    es("DELETE", f"/{idx}")
+    save(HERE, "exp_h.json", res)
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ ES|QL은 pipe로 이어 쓰기 때문에 SQL처럼 읽히고, 처음 쓰는 사�
 
 :::note[기준]
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. command마다 GA 버전이 달라 표에 따로 적었습니다.
-- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 단일 노드이고 데이터가 작아 절대값보다 비교에 의미가 있습니다. 측정은 두 번씩 반복했고 표에는 두 번의 중앙값을 적었습니다. 실험 코드와 결과는 [`labs/search/esql/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql)에 있습니다.
+- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 단일 노드이고 데이터가 작아 절대값보다 비교에 의미가 있습니다. 측정은 두 번씩 반복했고 표에는 두 번의 중앙값을 적었습니다. 실험 코드와 결과는 [`labs/search/esql/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - 데이터: synthetic 로그 100만 건(`lab-logs`, 명시 매핑, `message`는 `match_only_text`)과 30만 건(`lab-map-dynamic`, dynamic 기본 매핑, `message`는 `text`). 생성기는 [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen)입니다.
 :::
 
@@ -22,8 +22,8 @@ ES|QL은 pipe로 이어 쓰기 때문에 SQL처럼 읽히고, 처음 쓰는 사�
 
 | 묶음 | command | 쓰임 | 9.x 상태 |
 | --- | --- | --- | --- |
-| 데이터 원천 | `FROM` | index, data stream, alias에서 읽기. `METADATA _score, _index`로 메타 필드를 같이 읽음 | GA |
-| | `TS` | 시계열 data stream 전용 원천. `RATE`, `TBUCKET`을 씀 | 9.4 GA(9.2, 9.3 preview) |
+| 데이터 소스 | `FROM` | index, data stream, alias에서 읽기. `METADATA _score, _index`로 메타 필드를 같이 읽음 | GA |
+| | `TS` | 시계열 data stream 전용 source command. `RATE`, `TBUCKET`을 씀 | 9.4 GA(9.2, 9.3 preview) |
 | | `PROMQL` | Prometheus 문법으로 시계열 조회 | 9.5 GA(9.4 preview) |
 | 거르기와 고르기 | `WHERE`, `KEEP`, `DROP`, `RENAME`, `LIMIT`, `SORT` | 행과 열 줄이기, 정렬 | GA |
 | 계산 | `EVAL` | 새 열 계산 | GA |
@@ -39,6 +39,21 @@ ES|QL은 pipe로 이어 쓰기 때문에 SQL처럼 읽히고, 처음 쓰는 사�
 | | `COMPLETION` | LLM 호출 | 9.3 GA |
 | 분석 | `CHANGE_POINT` | 변화 지점 찾기 | 9.2 GA |
 | | `SAMPLE` | 무작위 표본 | 9.5 GA |
+
+### 자주 쓰는 함수
+
+command 안에서 쓰는 함수 중 검색과 집계에 자주 나오는 함수입니다. 전체 목록은 [Functions and operators](https://www.elastic.co/docs/reference/query-languages/esql/esql-functions-operators)에 있습니다.
+
+| 묶음 | 함수 | 쓰임 |
+| --- | --- | --- |
+| 검색 | `MATCH`(`:`), `MATCH_PHRASE`, `QSTR`, `KQL` | analyzer를 타는 검색. 아래 절에서 다룸 |
+| 시간 | `NOW()`, `DATE_TRUNC`, `TRANGE`(9.3 GA) | 시간 범위와 시간 단위 묶기. `WHERE TRANGE(1h)`처럼 범위를 짧게 씀 |
+| 그룹 | `BUCKET`, `CATEGORIZE`(9.1 GA) | 시간이나 숫자 구간으로 묶기, 비슷한 로그 메시지끼리 묶기 |
+| 집계 | `COUNT`, `COUNT_DISTINCT`, `SUM`, `AVG`, `PERCENTILE`, `VALUES`, `TOP` | `STATS` 안에서 씀. `COUNT_DISTINCT`는 근사값 |
+| 조건 | `CASE`, `COALESCE` | 조건에 따라 값 고르기, null 대체 |
+| 문자열 | `CONCAT`, `SUBSTRING`, `TO_LOWER`, `STARTS_WITH` | 값 가공. 조건에 쓰면 pushdown 여부를 profile로 확인 |
+| 형 변환 | `TO_STRING`, `TO_LONG`, `TO_DATETIME`, `TO_IP` | index마다 타입이 다른 필드를 맞출 때 |
+| IP, 다중 값 | `CIDR_MATCH`, `MV_COUNT`, `MV_FIRST` | 대역 조건, 배열 필드 다루기 |
 
 ## 필터와 검색은 다르다
 
@@ -71,7 +86,9 @@ FROM lab-logs METADATA _score
 ### 검색 함수는 앞쪽에 둔다
 
 검색 함수는 `FROM` 바로 뒤의 `WHERE`나 그 근처에 있어야 합니다. 뒤로 가면 검증 오류가 납니다([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-position)).
-실측에서 `EVAL` 뒤의 `MATCH`는 통과했고, `STATS` 뒤의 `MATCH`는 `[MATCH] function cannot be used after STATS` 오류가 났습니다.
+실측에서 `EVAL` 뒤의 `MATCH`는 통과했고, `STATS` 뒤의 `MATCH`는 `[MATCH] function cannot be used after STATS` 오류가 났습니다. `LIMIT` 뒤에서도 같은 오류가 났습니다.
+
+문서에는 index가 없는 값(`EVAL`로 계산한 열, `STATS` 결과)을 `MATCH`로 찾는 runtime search가 9.5 preview, 9.6 GA로 적혀 있습니다([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). 그런데 ECH 9.5.5에서 `EVAL m = CONCAT(message, " ", svc) | WHERE MATCH(m, "pool")`를 실행하면 오류 없이 0건이 나왔습니다. 맞는 문서가 있는데도 0건이었습니다. 9.5에서는 계산한 열에 검색 함수를 쓰지 않고, 원래 필드에 `MATCH`를 건 뒤 `EVAL`을 합니다. 9.5에서 이 동작이 preview 기능을 켜야 하는 것인지는 확인하지 못했습니다(확인 필요).
 
 ## 문자열 찾기: LIKE 대 검색 함수
 
@@ -89,7 +106,7 @@ FROM lab-logs METADATA _score
 
 `WHERE`의 조건이 Lucene query로 바뀌어 내려가면 맞지 않는 문서를 아예 읽지 않습니다. `keyword`, 숫자, `date`, `ip`, geo 타입의 조건이 대상입니다([query performance](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance#filter-early-with-where)).
 
-내려갔는지는 `profile: true` 응답의 operator 이름으로 봅니다. `LuceneSourceOperator`나 `LuceneCountOperator`에 query가 붙어 있으면 내려간 것이고, `FilterOperator`가 따로 있으면 행을 읽은 뒤 거른 것입니다.
+내려갔는지는 `profile: true` 응답의 operator 이름으로 봅니다. `LuceneSourceOperator`나 `LuceneCountOperator`에 query가 붙어 있으면 Lucene에서 거른 경우이고, `FilterOperator`가 따로 있으면 행을 읽은 뒤 거른 경우입니다.
 
 ```console
 POST _query
@@ -124,7 +141,7 @@ dynamic 기본 매핑(`text` + `.keyword`)으로 넣은 index에서 확인했습
 | `host.name == "HOST-00007"` | 0건 |
 | `host.name == "host-00007"` | 1,499건 |
 
-정확히 같은 `.keyword` 하위 필드가 있으면 planner가 그 필드로 바꿔 읽으므로 `message`와 `message.keyword`의 비용이 같습니다. 하위 필드가 없거나 `ignore_above` 때문에 값이 빠질 수 있으면 `_source`를 읽습니다(같은 문서). 한국어 Nori 필드에서 같은 차이를 본 결과는 [04](../04-korean-analysis/#esql에서-nori-필드)에 있습니다.
+값이 그대로 들어 있는 `keyword` 하위 필드가 있으면 planner가 그 필드로 바꿔 읽으므로 `message`와 `message.keyword`의 비용이 같습니다. 하위 필드가 없거나 `ignore_above`가 걸려 있으면 바꿔 읽지 못하고 `_source`를 읽습니다([query performance](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance#prefer-fields-backed-by-doc-values)). dynamic 기본 매핑이 만드는 `.keyword`에는 `ignore_above: 256`이 있으므로, 이 경우는 `_source`를 읽는 쪽입니다. 같은 값을 자주 비교한다면 `keyword` 필드를 따로 명시 매핑합니다. 한국어 Nori 필드에서 같은 차이를 본 결과는 [04](../04-korean-analysis/#esql에서-nori-필드)에 있습니다.
 
 ## 공식 anti-pattern과 실측
 
@@ -138,7 +155,7 @@ dynamic 기본 매핑(`text` + `.keyword`)으로 넣은 index에서 확인했습
 | `KEEP` 4개 열, `LIMIT 1000` | 4 | 1,000 | 124KB | 57ms |
 | `KEEP` 4개 열, `LIMIT 100` | 4 | 100 | 13KB | 23ms |
 
-필드가 수백 개인 integration data stream에서는 차이가 더 커집니다. `LIMIT`을 쓰지 않으면 1,000행이 붙고, 최대는 10,000행입니다. Kibana에 크게 돌려받으면 역직렬화 오류가 날 수 있습니다(같은 문서).
+필드가 수백 개인 integration data stream에서는 차이가 더 커집니다. `LIMIT`을 쓰지 않아도 ES|QL이 `LIMIT 1000`을 붙이고, 최대는 10,000행입니다. 한도를 기본값보다 크게 올리면 응답 직렬화가 느려지고 Kibana에서 역직렬화 오류가 날 수 있습니다(같은 문서).
 
 ### 조건부 집계: CASE 대 집계별 WHERE
 
@@ -151,7 +168,7 @@ FROM lab-logs
   BY service.name
 ```
 
-같은 결과를 `EVAL ... CASE()`와 `SUM`으로 만들었을 때 157ms, 집계별 `WHERE`로 만들었을 때 98ms였습니다. 집계별 `WHERE`는 8.16부터 씁니다.
+같은 결과를 `EVAL ... CASE()`와 `SUM`으로 만들었을 때 157ms, 집계별 `WHERE`로 만들었을 때 98ms였습니다. `CASE`는 모든 행에 열을 새로 계산하지만, 집계별 `WHERE`는 조건에 맞는 행만 그 집계에 넣습니다.
 
 ### DISSECT 대 GROK
 

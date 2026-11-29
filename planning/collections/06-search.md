@@ -20,8 +20,9 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 | 6-5 | `search/05-synonyms.md` | `labs/search/synonyms/` | 사전과 synonym 역할, Nori와 조합 함정, lenient 시한폭탄, 검증 절차, request cache |
 
 남은 일
-- [ ] 화면 캡처: Discover 언어 전환, ES|QL 편집기, Search Profiler, Kibana Synonyms UI
-- [ ] 확인 필요로 남긴 것: Serverless에서 inline `user_dictionary_rules` 가능 여부, synonym reload 뒤 request cache가 남는 이유(소스), 숫자 ID `keyword` 권장의 효과가 드러나는 규모
+- [ ] 화면 캡처 12장: `planning/captures/search-captures.md`
+- [ ] 확인 필요로 남긴 것: Serverless에서 inline `user_dictionary_rules` 가능 여부, synonym reload 뒤 request cache가 남는 이유(소스), 숫자 ID `keyword` 권장의 효과가 드러나는 규모, `must`에서 query cache에 들어간 절, 9.5 runtime search(preview)에서 계산한 열의 `MATCH`가 0건인 이유
+- [ ] 영문판 번역 때 `en/elastic/index.md`도 같이 갱신(한국어 영역 개요에 검색 컬렉션을 추가함)
 - [ ] 영문판
 
 ---

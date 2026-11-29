@@ -6,9 +6,9 @@
 | --- | --- | --- |
 | [`query-languages/`](query-languages/) | 같은 조건을 Query DSL(`bool`, `kql`, `query_string`), ES\|QL(`WHERE`, `KQL()`, `QSTR()`), SQL로 쓰고 건수 비교, SQL translate, EQL sequence | [01. Query language 고르기](https://munsik.github.io/engineering-notes/search/01-query-languages/) |
 | [`query-dsl/`](query-dsl/) | `must` 대 `filter`와 query cache, `now` 대 `now/m`, request cache, `track_total_hits`, `minimum_should_match`, 숫자 ID `long` 대 `keyword`, dynamic 기본 대 명시 매핑 대 logs data stream | [02. Query DSL](https://munsik.github.io/engineering-notes/search/02-query-dsl/) |
-| [`esql/`](esql/) | `LIKE` 대 `MATCH` 대 `MATCH_PHRASE`, pushdown과 profile operator, `KEEP`, `CASE` 대 집계별 `WHERE`, DSL 대 ES\|QL 집계, text 필드 차이, `DISSECT` 대 `GROK` | [03. ES\|QL](https://munsik.github.io/engineering-notes/search/03-esql/) |
-| [`korean-analysis/`](korean-analysis/) | standard와 Nori 분석 비교, 기본 stoptags와 `XPN`, `decompound_mode`별 크기와 검색 결과, 색인과 검색 mode 조합, 사용자 사전 변경과 `_update_by_query`, `nori_number` | [04. 한국어 분석기](https://munsik.github.io/engineering-notes/search/04-korean-analysis/) |
-| [`synonyms/`](synonyms/) | `decompound_mode`별 synonym 적용, 재색인 없는 반영, `lenient: false`의 RED, `lenient: true`의 조용한 누락, 검증 index 절차, 여러 set과 `refresh=false`, index-time 거부 | [05. Synonyms API](https://munsik.github.io/engineering-notes/search/05-synonyms/) |
+| [`esql/`](esql/) | `LIKE` 대 `MATCH` 대 `MATCH_PHRASE`, pushdown과 profile operator, `KEEP`, `CASE` 대 집계별 `WHERE`, DSL 대 ES\|QL 집계, text 필드 차이, `DISSECT` 대 `GROK`, 9.5 runtime search(preview) 동작 | [03. ES\|QL](https://munsik.github.io/engineering-notes/search/03-esql/) |
+| [`korean-analysis/`](korean-analysis/) | standard와 Nori 분석 비교, 기본 stoptags와 `XPN`, `decompound_mode`별 크기와 검색 결과, 색인과 검색 mode 조합, 사용자 사전 변경과 `_update_by_query`, `nori_number`, 복합명사 검색을 좁히는 `operator` | [04. 한국어 분석기](https://munsik.github.io/engineering-notes/search/04-korean-analysis/) |
+| [`synonyms/`](synonyms/) | `decompound_mode`별 synonym 적용, 재색인 없는 반영, `lenient: false`의 RED, `lenient: true`의 조용한 누락, 검증 index 절차, 여러 set과 `refresh=false`, index-time 거부, rule 추가 직후 request cache와 explain | [05. Synonyms API](https://munsik.github.io/engineering-notes/search/05-synonyms/) |
 
 ## 환경
 
@@ -21,11 +21,11 @@
 ```bash
 cd query-dsl && python3 run.py --load        # lab-logs 100만 건(최근 약 3시간 시각)
 python3 run.py --exp A   # ... H까지. F가 lab-map-dynamic 등을 만듦
-cd ../esql && python3 run.py --exp A          # ... G. query-dsl의 index를 씀
+cd ../esql && python3 run.py --exp A          # ... H. query-dsl의 index를 씀
 cd ../query-languages && python3 run.py
-cd ../korean-analysis && python3 run.py --exp A   # ... G. G는 C의 index를 씀
-cd ../synonyms && python3 run.py --exp A          # ... G
+cd ../korean-analysis && python3 run.py --exp A   # ... H. G는 C의 index를 씀
+cd ../synonyms && python3 run.py --exp A          # ... H
 ```
 
-- 결과는 각 폴더의 `results/*.json`입니다. 시간 측정은 실험마다 두 번 반복했고(`_round1`, `_round2`), 글에는 두 번의 중앙값을 적었습니다.
+- 결과는 각 폴더의 `results/*.json`입니다. `esql`, `korean-analysis`, `synonyms`의 `exp_h`(2026-11-29 보완)는 같은 절차를 ECH 9.5.5에서 Kibana console proxy로 실행한 결과이고, 파일 안 `_env`에 환경을 적었습니다. 시간 측정은 실험마다 두 번 반복했고(`_round1`, `_round2`), 글에는 두 번의 중앙값을 적었습니다.
 - `query-dsl` 실험 B는 시각이 실행 시점 기준이라 `--load` 후 3시간 안에 돌려야 범위 안에 문서가 있습니다.

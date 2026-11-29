@@ -7,6 +7,7 @@
   python3 run.py --exp E   # 검증용 index와 검증용 set으로 rule을 먼저 걸러 내는 절차
   python3 run.py --exp F   # 9.5: filter 하나에 synonym set 여러 개, refresh=false 후 한 번에 reload
   python3 run.py --exp G   # synonyms_set을 index analyzer에 쓰면
+  python3 run.py --exp H   # rule 추가 직후 request cache, _validate/query explain, 품사 필터가 단어 가운데를 지우는 rule
 """
 import argparse, os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -190,6 +191,44 @@ def exp_g():
     res = {"status": code, "error": (r.get("error") or {}).get("reason") if isinstance(r, dict) else r}
     drop("lab-syn-indextime")
     save(HERE, "exp_g.json", res)
+
+
+def exp_h():
+    """rule을 추가한 직후 같은 _count 요청이 옛 결과를 돌려주는지, explain에 synonym이 어떻게 보이는지 확인한다."""
+    s_, live, val, vset = "lab-syn-h", "lab-syn-h-live", "lab-syn-h-validator", "lab-syn-h-validate"
+    put_set(s_, {"r1": "노트북, 랩탑"})
+    syn_index(live, s_)
+    bulk_load(live, iter([{"title": "가벼운 랩탑 추천"}, {"title": "갤럭시 S26 사전예약 혜택"}, {"title": "블루투스이어폰 할인"}]))
+
+    def cnt():
+        _, r = es("POST", f"/{live}/_count", {"query": {"match": {"title": "galaxy"}}})
+        return r["count"]
+
+    def rc():
+        _, r = es("GET", f"/{live}/_stats/request_cache")
+        return r["_all"]["primaries"]["request_cache"]
+    res = {"before_count": cnt(), "before_count_again": cnt(), "rc_before": rc()}
+    _, r = es("PUT", f"/_synonyms/{s_}/r2", {"synonyms": "갤럭시, galaxy"})
+    res["put"] = r["result"]
+    res["after_count"] = cnt()
+    _, r = es("POST", f"/{live}/_search", {"size": 10, "query": {"match": {"title": "galaxy"}}})
+    res["after_search_size10"] = r["hits"]["total"]["value"]
+    res["rc_after"] = rc()
+    es("POST", f"/{live}/_cache/clear?request=true")
+    res["after_clear_count"] = cnt()
+    es("PUT", f"/_synonyms/{s_}/r3", {"synonyms": "겔럭시 => 갤럭시"})
+    for q in ("galaxy", "겔럭시"):
+        _, r = es("POST", f"/{live}/_validate/query?explain=true", {"query": {"match": {"title": q}}})
+        res[f"explain_{q}"] = r["explanations"][0]["explanation"]
+    put_set(vset, {"seed": "노트북, 랩탑"})
+    code, _ = syn_index(val, vset, lenient=False)
+    res["validator_create"] = code
+    ok, why = validate("r9", "검증용규칙, 시험규칙", val_set=vset, val_index=val)
+    res["mid_removed"] = {"valid": ok, "reason": why}
+    _, r = es("POST", "/_analyze", {"tokenizer": "nori_tokenizer", "filter": ["nori_part_of_speech"], "text": "검증용규칙"})
+    res["tokens_검증용규칙"] = [[t["token"], t["position"]] for t in r["tokens"]]
+    drop(live, val)
+    save(HERE, "exp_h.json", res)
 
 
 if __name__ == "__main__":
