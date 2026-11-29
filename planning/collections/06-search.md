@@ -5,6 +5,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 - 폴더: `src/content/docs/search/`
 - labs: `labs/search/`
+- 배포 형태: self-managed와 ECH만 다룹니다. Serverless는 국내에서 제공되지 않아 범위에서 뺐습니다(2026-11-29).
 - 순서: 검색 효율화(6-1에서 6-5)를 먼저, 검색 품질(6-6, 6-7)을 이어서. 6-1, 6-2였던 품질 글은 6-6, 6-7로 번호만 옮겼습니다(발행 전이라 URL 영향 없음, 2026-11-29).
 
 ---
@@ -21,7 +22,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 남은 일
 - [x] 화면 캡처 13장(2026-11-29, ECH 9.5.5): `planning/captures/search-captures.md`
-- [ ] 확인 필요로 남긴 것: Serverless에서 inline `user_dictionary_rules` 가능 여부, synonym reload 뒤 request cache가 남는 이유(소스), 숫자 ID `keyword` 권장의 효과가 드러나는 규모, `must`에서 query cache에 들어간 절, 9.5 runtime search(preview)에서 계산한 열의 `MATCH`가 0건인 이유
+- [ ] 확인 필요로 남긴 것: synonym reload 뒤 request cache가 남는 이유(소스), 숫자 ID `keyword` 권장의 효과가 드러나는 규모, `must`에서 query cache에 들어간 절, 9.5 runtime search(preview)에서 계산한 열의 `MATCH`가 0건인 이유
 - [ ] 영문판 번역 때 `en/elastic/index.md`도 같이 갱신(한국어 영역 개요에 검색 컬렉션을 추가함)
 - [ ] 영문판
 

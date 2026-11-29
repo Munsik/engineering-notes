@@ -151,10 +151,10 @@ mecab-ko-dic에 없는 신조어, 브랜드, 제품명, 사내 용어는 사용�
 | 파일 | `user_dictionary: "userdict_ko.txt"`(config 디렉터리 기준) | 사전이 커도 index 설정이 가벼움 | 모든 노드에 같은 파일. ECH는 bundle로 올림 |
 | inline | `user_dictionary_rules: ["오픈서치", "세종시 세종 시"]` | index template에 같이 버전 관리. 파일 배포가 없음 | index 설정과 cluster state에 들어감 |
 
-배포 형태별로 다릅니다.
+배포 형태에 따라 파일을 두는 방법이 다릅니다.
 
+- **self-managed**: 모든 노드의 config 디렉터리에 같은 파일을 둡니다. 파일을 바꾸면 노드마다 맞춰야 합니다.
 - **ECH**: 사전 파일은 bundle extension으로 올립니다. 매핑이 참조하는 bundle을 업그레이드 때 빼면, 쓰지 않는 빈 index가 참조하고 있어도 새 노드가 cluster state를 복구하지 못한다고 공식 문서가 경고합니다([Upload custom plugins and bundles](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles)).
-- **Serverless**: Nori는 core analysis plugin이라 기본으로 들어 있지만, 언어 분석기용 사용자 사전 파일은 쓸 수 없습니다([Serverless differences](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). inline `user_dictionary_rules`가 되는지는 확인하지 못했습니다(확인 필요).
 - 사전에 같은 단어가 두 번 있으면 기본으로 오류가 납니다. `lenient: true`면 중복을 무시합니다.
 
 사전이 수백에서 수천 줄이고 index template으로 관리한다면 inline이 운영하기 쉽습니다. 수만 줄이 되면 cluster state가 커지므로 파일 방식을 씁니다. inline이 cluster state에 주는 부담을 몇 줄부터 고려해야 하는지에 대한 공식 수치는 찾지 못했습니다.
@@ -275,4 +275,3 @@ PUT catalog-v1
 - [Index and search analysis](https://www.elastic.co/docs/manage-data/data-store/text-analysis/index-search-analysis)
 - [Dictionary update behavior for CJK language analyzers](https://www.elastic.co/blog/dictionary-update-behavior-for-elasticsearch-cjk-language-analyzers)
 - [Upload custom plugins and bundles (ECH)](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles)
-- [Serverless differences](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)

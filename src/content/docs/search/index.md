@@ -14,6 +14,7 @@ query를 짜는 방식, 필드를 매핑한 방식, 그리고 텍스트를 token
 
 :::note[기준]
 - Elasticsearch, Kibana 9.5.x 기준입니다. 글마다 맨 위에 기준 버전과 실측 환경을 따로 적었습니다.
+- 배포 형태는 self-managed와 Elastic Cloud Hosted(ECH)를 기준으로 합니다.
 - 공식 문서로 확인한 내용에는 출처를 달았습니다. 출처가 없는 판단과 권장은 제 현장 경험에서 나온 것이고, 아직 확인하지 못한 내용에는 "확인 필요"라고 표시했습니다. 소스 코드나 직접 실행한 결과로 확인한 내용은 그 근거를 같이 적었습니다.
 - 실측 코드와 결과는 저장소의 [`labs/search/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search)에 있습니다.
 :::

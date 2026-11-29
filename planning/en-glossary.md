@@ -27,6 +27,7 @@ Terms that repeat across pages. Technical terms that are already English in the 
 | 안정성 운영 | Operations |
 | 변경 관리 | Change management |
 | Anomaly Detection in Production | Anomaly Detection in Production |
+| 검색 | Search |
 
 ## Recurring labels
 
@@ -65,6 +66,26 @@ Terms that repeat across pages. Technical terms that are already English in the 
 | 반출 심의 | data export review | approval needed to take files out of a closed network |
 | 운영 조직 / 보안 조직 | operations team / security team | |
 | 고객사 | customer | no customer names, industry level only |
+
+## Search vocabulary
+
+| Korean | English | Note |
+| --- | --- | --- |
+| 검색 효율화 / 검색 품질 | search efficiency / search quality | |
+| 사용자 사전 | user dictionary | |
+| 품사 필터 | part-of-speech filter | `nori_part_of_speech` |
+| 형태소, 형태소 분석기 | morpheme, morphological analyzer | |
+| 복합명사 | compound noun | |
+| 조사 / 어미 / 접두사 | particle / ending / prefix | |
+| 재색인 | reindex | |
+| 검증 index, 검증 set | validation index, validation set | 05 |
+| 운영 set | production set | 05 |
+| 구 검색 | phrase search | |
+| 명시 매핑 | explicit mapping | |
+| 실험 H (보완 실측) | experiment H (follow-up measurement) | labs/search |
+| 정답 (검색 결과 비교 표) | expected (count) | 04 |
+
+Korean example words in tables and code stay in Korean. Add a short English gloss in parentheses the first time a reader needs the meaning to follow the point.
 
 ## Number formats
 
