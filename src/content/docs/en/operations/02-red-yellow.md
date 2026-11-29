@@ -1,0 +1,101 @@
+---
+title: "Where to start when the cluster is red or yellow"
+description: The difference between red and yellow, the order for reading the cause of unassigned shards with the health report and allocation explain, fixes for common causes, and the options and data loss when no copy is left.
+translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+sidebar:
+  label: 02. Red and yellow
+  order: 2
+---
+
+When health turns red, the urge is usually to restart nodes or change settings right away. But acting without knowing the cause can lose shards that still had a copy.
+Red and yellow are only results. Elasticsearch already explains the cause for each shard. Once you know the order for reading that explanation, you can find the cause in most cases.
+
+:::note[Scope]
+- Elasticsearch 9.x. The official documentation was rechecked in November 2026.
+:::
+
+## Red and yellow
+
+| Status | Meaning | Impact |
+| --- | --- | --- |
+| Yellow | All primaries are assigned, and some replicas are not | Search and writes work. Losing one more node can lose data |
+| Red | Some primaries are not assigned | That shard's data is not searchable, and writes to that shard fail |
+
+Source: [Red or yellow cluster health status](https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status).
+
+## Reading order
+
+```mermaid
+flowchart TD
+    A["health red or yellow"] --> B["1. GET _health_report/shards_availability<br/>which index, and why"]
+    B --> C["2. GET _cat/shards?h=index,shard,prirep,state,unassigned.reason<br/>list of unassigned shards"]
+    C --> D["3. GET _cluster/allocation/explain<br/>why the shard cannot go anywhere"]
+    D --> E{"Cause"}
+    E -- "Node left, restarting" --> F["Wait (delayed_timeout, default 1 minute)<br/>confirm the node comes back"]
+    E -- "Disk watermark" --> G["04. Disk full"]
+    E -- "Allocation rules (tier, attributes, exclude)" --> H["Check rules and node attributes"]
+    E -- "Retries exceeded" --> I["Fix the cause, then reroute?retry_failed"]
+    E -- "No copy left" --> J["Recover the node or restore a snapshot"]
+```
+
+```console
+GET _health_report/shards_availability
+GET _cat/shards?v&h=index,shard,prirep,state,node,unassigned.reason&s=state
+GET _cluster/allocation/explain
+{
+  "index": "logs-app-default",
+  "shard": 0,
+  "primary": true
+}
+```
+
+Called without an index, allocation explain picks one unassigned shard and explains it. If the output is long, look only at the per-node decisions ([Diagnose unassigned shards](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards)).
+
+```console
+GET _cluster/allocation/explain?filter_path=index,shard,primary,current_state,unassigned_info,can_allocate,allocate_explanation,node_allocation_decisions.node_name,node_allocation_decisions.deciders.*
+```
+
+## Fixes by cause
+
+| What allocation explain shows | Cause | Fix |
+| --- | --- | --- |
+| `NODE_LEFT`, node missing from the list | The node left | Bring the node back. If it is restarting, replica reallocation waits for `index.unassigned.node_left.delayed_timeout` (default 1 minute) |
+| `disk_threshold` decider | Nodes above the disk low watermark (85%) get no new shards | [04](../04-disk-full/) |
+| `filter` decider, `data_tier` | No node matches the tier preference or node attribute conditions | Compare the index's `_tier_preference` and `index.routing.allocation.*` with the node attributes |
+| `same_shard` | A primary and its replica cannot sit on the same node | The replica count is at least the node count. Lower replicas or add nodes |
+| `max_retry` | Allocation failed 5 times and retries stopped | Fix the cause, then `POST _cluster/reroute?retry_failed=true` |
+| `shards_limit` | The `total_shards_per_node` limit | Adjust the limit or add nodes |
+| `cluster.routing.allocation.enable` is `none` or `primaries` | Allocation was turned off for maintenance and never turned back on | Set it back to `null` |
+| `throttling` | Waiting in line because of the concurrent recovery limit | Not a problem. Track progress with `GET _cat/recovery?active_only=true` |
+
+The defaults behind `max_retry` (`index.allocation.max_retries` of 5) and `node_left.delayed_timeout` (1 minute) were also checked on 9.5.5 locally. Sources: [Diagnose unassigned shards](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards), [Cluster allocation API examples](https://www.elastic.co/docs/troubleshoot/elasticsearch/cluster-allocation-api-examples), [Full cluster restart and rolling restart procedures](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures).
+
+A common case is a cluster that stays yellow after a rolling restart because `cluster.routing.allocation.enable` was never set back. After any maintenance, always check with `GET _cluster/settings`.
+
+## When no copy is left
+
+If you lose the node that held a primary and there is no replica, the options are in this order (per the official documentation).
+
+1. **Recover the node.** If the data directory survived, the shard is assigned again as soon as the node is back. Try this first.
+2. **Restore that index from a snapshot.** Data that arrived after the last snapshot is lost ([Restore from snapshot](https://www.elastic.co/docs/troubleshoot/elasticsearch/restore-from-snapshot)).
+3. **Allocate an empty primary (`allocate_empty_primary`).** This throws away all of that shard's data. Use it only for data you can collect again.
+
+`allocate_stale_primary` promotes an older copy to primary and loses every change after it. Both commands are risky enough to require `accept_data_loss: true` ([Cluster reroute API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-reroute)). Do not use them while there is still a chance of recovering the node.
+
+## Decision guide
+
+| Situation | Recommendation |
+| --- | --- |
+| Red, cause unknown | Save the health report and allocation explain output before restarting anything |
+| Yellow while a node restarts | Wait 1 minute. If it stays yellow after the node returns, run allocation explain |
+| Yellow does not clear after maintenance | Check `cluster.routing.allocation.enable` |
+| An index with 0 replicas is red | Recover the node, then restore a snapshot, then collect again |
+
+## References
+
+- [Red or yellow cluster health status](https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status)
+- [Diagnose unassigned shards](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards)
+- [Cluster allocation API examples](https://www.elastic.co/docs/troubleshoot/elasticsearch/cluster-allocation-api-examples)
+- [Full cluster restart and rolling restart procedures](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures)
+- [Restore from snapshot](https://www.elastic.co/docs/troubleshoot/elasticsearch/restore-from-snapshot)
+- [Cluster reroute API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-reroute)
