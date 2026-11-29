@@ -1,0 +1,143 @@
+{
+  "size": {
+    "discard": {
+      "title": 960361,
+      "description": 2118536
+    },
+    "mixed": {
+      "title": 1080296,
+      "description": 2635837
+    },
+    "none": {
+      "title": 816956,
+      "description": 1795069
+    },
+    "standard": {
+      "title": 497946,
+      "description": 1636217
+    }
+  },
+  "match": {
+    "이어폰": {
+      "discard": 7204,
+      "mixed": 7204,
+      "none": 7204,
+      "standard": 0
+    },
+    "무선이어폰": {
+      "discard": 7204,
+      "mixed": 7204,
+      "none": 7204,
+      "standard": 7204
+    },
+    "무선 이어폰": {
+      "discard": 7204,
+      "mixed": 7204,
+      "none": 7204,
+      "standard": 0
+    },
+    "청소기": {
+      "discard": 7015,
+      "mixed": 7015,
+      "none": 7015,
+      "standard": 0
+    },
+    "로봇청소기": {
+      "discard": 7015,
+      "mixed": 7015,
+      "none": 7015,
+      "standard": 7015
+    },
+    "마우스": {
+      "discard": 7238,
+      "mixed": 7238,
+      "none": 7238,
+      "standard": 0
+    },
+    "게이밍마우스": {
+      "discard": 7238,
+      "mixed": 7238,
+      "none": 7238,
+      "standard": 7238
+    },
+    "케이스": {
+      "discard": 7131,
+      "mixed": 7131,
+      "none": 7131,
+      "standard": 0
+    },
+    "휴대폰": {
+      "discard": 14304,
+      "mixed": 7131,
+      "none": 7131,
+      "standard": 0
+    }
+  },
+  "match_phrase": {
+    "이어폰": {
+      "discard": 7204,
+      "mixed": 7204,
+      "none": 7204,
+      "standard": 0
+    },
+    "무선이어폰": {
+      "discard": 7204,
+      "mixed": 7204,
+      "none": 7204,
+      "standard": 7204
+    },
+    "무선 이어폰": {
+      "discard": 7204,
+      "mixed": 7204,
+      "none": 7204,
+      "standard": 0
+    },
+    "청소기": {
+      "discard": 7015,
+      "mixed": 7015,
+      "none": 7015,
+      "standard": 0
+    },
+    "로봇청소기": {
+      "discard": 7015,
+      "mixed": 7015,
+      "none": 7015,
+      "standard": 7015
+    },
+    "마우스": {
+      "discard": 7238,
+      "mixed": 7238,
+      "none": 7238,
+      "standard": 0
+    },
+    "게이밍마우스": {
+      "discard": 7238,
+      "mixed": 7238,
+      "none": 7238,
+      "standard": 7238
+    },
+    "케이스": {
+      "discard": 7131,
+      "mixed": 7131,
+      "none": 7131,
+      "standard": 0
+    },
+    "휴대폰": {
+      "discard": 7131,
+      "mixed": 7131,
+      "none": 7131,
+      "standard": 0
+    }
+  },
+  "truth_by_category": {
+    "이어폰": 7204,
+    "무선이어폰": 7204,
+    "무선 이어폰": 7204,
+    "청소기": 7015,
+    "로봇청소기": 7015,
+    "마우스": 7238,
+    "게이밍마우스": 7238,
+    "케이스": 7131,
+    "휴대폰": 7131
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "before": {
+    "노트북": 1,
+    "galaxy": 0,
+    "무선이어폰": 1
+  },
+  "put_rule_ms": 78,
+  "put_rule_response": {
+    "result": "created",
+    "reload_analyzers_details": {
+      "_shards": {
+        "total": 26,
+        "successful": 17,
+        "failed": 0
+      },
+      "reload_details": [
+        {
+          "index": "lab-syn-live",
+          "reloaded_analyzers": [
+            "ko_search"
+          ],
+          "reloaded_node_ids": [
+            "Wd5eRzRITOaJSCWgpOSL0w"
+          ]
+        }
+      ]
+    }
+  },
+  "after": {
+    "노트북": 1,
+    "galaxy": 0,
+    "무선이어폰": 1
+  }
+}

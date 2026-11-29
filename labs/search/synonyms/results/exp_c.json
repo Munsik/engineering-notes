@@ -1,0 +1,53 @@
+{
+  "1_health": "green",
+  "1_search_노트북": 1,
+  "2_put_bad_rule_response": {
+    "result": "created",
+    "reload_analyzers_details": {
+      "_shards": {
+        "total": 37,
+        "successful": 26,
+        "failed": 1,
+        "failures": [
+          {
+            "shard": 0,
+            "index": "lab-syn-strict",
+            "status": "BAD_REQUEST",
+            "reason": {
+              "type": "illegal_argument_exception",
+              "reason": "failed to build synonyms from [[lab-syn-c] synonyms_sets in .synonyms index]",
+              "caused_by": {
+                "type": "parse_exception",
+                "reason": "Invalid synonym rule at line 2",
+                "caused_by": {
+                  "type": "illegal_argument_exception",
+                  "reason": "term: 그리고 was completely eliminated by analyzer"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reload_details": []
+    }
+  },
+  "2_set_after_put": {
+    "count": 2,
+    "synonyms_set": [
+      {
+        "id": "r1",
+        "synonyms": "노트북, 랩탑"
+      },
+      {
+        "id": "r2",
+        "synonyms": "그리고, 그러나"
+      }
+    ]
+  },
+  "2_search_노트북(이전 analyzer로 계속 동작)": 1,
+  "3_health_after_reopen": "red",
+  "3_search_after_reopen": "search_phase_execution_exception",
+  "4_health_after_rule_delete": "red",
+  "5_health_after_close_open": "green",
+  "5_search": 1
+}

@@ -1,0 +1,41 @@
+{
+  "text_eq_partial": [
+    [
+      0
+    ]
+  ],
+  "text_match": [
+    [
+      29948
+    ]
+  ],
+  "text_eq_case": [
+    [
+      0
+    ]
+  ],
+  "text_eq_exact": [
+    [
+      1499
+    ]
+  ],
+  "match_after_stats": {
+    "error": "Found 1 problem\nline 1:63: [MATCH] function cannot be used after STATS"
+  },
+  "match_after_eval_ok": [
+    [
+      100110
+    ]
+  ],
+  "score_without_metadata": [
+    [
+      "connection pool exhausted for datasource cart-db, active=455 idle=0 waiting=11"
+    ]
+  ],
+  "score_with_metadata": [
+    [
+      3.0,
+      "connection pool exhausted for datasource cart-db, active=455 idle=0 waiting=11"
+    ]
+  ]
+}

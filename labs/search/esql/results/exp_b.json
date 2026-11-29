@@ -1,0 +1,288 @@
+{
+  "keyword_eq_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 7.5,
+      "p90_ms": 11,
+      "min_ms": 4,
+      "max_ms": 13
+    },
+    "count": 125063,
+    "operators": [
+      "AggregationOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "LimitOperator",
+      "LuceneCountOperator",
+      "OutputOperator",
+      "ProjectOperator"
+    ],
+    "lucene_op": "LuceneCountOperator[shards = [lab-logs:0], maxPageSize = 2147483647, remainingDocs=2147358584]"
+  },
+  "keyword_in_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 9.5,
+      "p90_ms": 12,
+      "min_ms": 7,
+      "max_ms": 16
+    },
+    "count": 179786,
+    "operators": [
+      "AggregationOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "LimitOperator",
+      "LuceneCountOperator",
+      "OutputOperator",
+      "ProjectOperator"
+    ],
+    "lucene_op": "LuceneCountOperator[shards = [lab-logs:0], maxPageSize = 2147483647, remainingDocs=2147303861]"
+  },
+  "range_long_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 9.5,
+      "p90_ms": 10,
+      "min_ms": 7,
+      "max_ms": 11
+    },
+    "count": 29722,
+    "operators": [
+      "AggregationOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "LimitOperator",
+      "LuceneCountOperator",
+      "OutputOperator",
+      "ProjectOperator"
+    ],
+    "lucene_op": "LuceneCountOperator[shards = [lab-logs:0], maxPageSize = 2147483647, remainingDocs=2147453925]"
+  },
+  "ip_cidr_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 12.0,
+      "p90_ms": 14,
+      "min_ms": 10,
+      "max_ms": 30
+    },
+    "count": 640234,
+    "operators": [
+      "AggregationOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "LimitOperator",
+      "LuceneCountOperator",
+      "OutputOperator",
+      "ProjectOperator"
+    ],
+    "lucene_op": "LuceneCountOperator[shards = [lab-logs:0], maxPageSize = 2147483647, remainingDocs=2146843413]"
+  },
+  "like_prefix_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 11.5,
+      "p90_ms": 15,
+      "min_ms": 8,
+      "max_ms": 15
+    },
+    "count": 125063,
+    "operators": [
+      "AggregationOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "LimitOperator",
+      "LuceneCountOperator",
+      "OutputOperator",
+      "ProjectOperator"
+    ],
+    "lucene_op": "LuceneCountOperator[shards = [lab-logs:0], maxPageSize = 2147483647, remainingDocs=2147358584]"
+  },
+  "function_on_field_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 9.5,
+      "p90_ms": 13,
+      "min_ms": 7,
+      "max_ms": 15
+    },
+    "count": 125063,
+    "operators": [
+      "AggregationOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "LimitOperator",
+      "LuceneCountOperator",
+      "OutputOperator",
+      "ProjectOperator"
+    ],
+    "lucene_op": "LuceneCountOperator[shards = [lab-logs:0], maxPageSize = 2147483647, remainingDocs=2147358584]"
+  },
+  "eval_then_where_round1": {
+    "took": {
+      "runs": 10,
+      "median_ms": 156.0,
+      "p90_ms": 165,
+      "min_ms": 122,
+      "max_ms": 167
+    },
+    "count": 125063,
+    "operators": [
+      "AggregationOperator",
+      "EvalOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "FilterOperator",
+      "LimitOperator",
+      "LuceneSourceOperator",
+      "OutputOperator",
+      "ProjectOperator",
+      "ValuesSourceReaderOperator"
+    ],
+    "lucene_op": "LuceneSourceOperator[shards = [lab-logs:0], maxPageSize = 2520, remainingDocs = 2147483127]"
+  },
+  "keyword_eq_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 12.0,
+      "p90_ms": 13,
+      "min_ms": 9,
+      "max_ms": 15
+    },
+    "count": 125063,
+    "operators": [
+      "AggregationOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "LimitOperator",
+      "LuceneCountOperator",
+      "OutputOperator",
+      "ProjectOperator"
+    ],
+    "lucene_op": "LuceneCountOperator[shards = [lab-logs:0], maxPageSize = 2147483647, remainingDocs=2147358584]"
+  },
+  "keyword_in_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 11.5,
+      "p90_ms": 18,
+      "min_ms": 5,
+      "max_ms": 20
+    },
+    "count": 179786,
+    "operators": [
+      "AggregationOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "LimitOperator",
+      "LuceneCountOperator",
+      "OutputOperator",
+      "ProjectOperator"
+    ],
+    "lucene_op": "LuceneCountOperator[shards = [lab-logs:0], maxPageSize = 2147483647, remainingDocs=2147303861]"
+  },
+  "range_long_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 10.0,
+      "p90_ms": 12,
+      "min_ms": 7,
+      "max_ms": 14
+    },
+    "count": 29722,
+    "operators": [
+      "AggregationOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "LimitOperator",
+      "LuceneCountOperator",
+      "OutputOperator",
+      "ProjectOperator"
+    ],
+    "lucene_op": "LuceneCountOperator[shards = [lab-logs:0], maxPageSize = 2147483647, remainingDocs=2147453925]"
+  },
+  "ip_cidr_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 7.5,
+      "p90_ms": 9,
+      "min_ms": 4,
+      "max_ms": 13
+    },
+    "count": 640234,
+    "operators": [
+      "AggregationOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "LimitOperator",
+      "LuceneCountOperator",
+      "OutputOperator",
+      "ProjectOperator"
+    ],
+    "lucene_op": "LuceneCountOperator[shards = [lab-logs:0], maxPageSize = 2147483647, remainingDocs=2146843413]"
+  },
+  "like_prefix_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 9.0,
+      "p90_ms": 12,
+      "min_ms": 4,
+      "max_ms": 12
+    },
+    "count": 125063,
+    "operators": [
+      "AggregationOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "LimitOperator",
+      "LuceneCountOperator",
+      "OutputOperator",
+      "ProjectOperator"
+    ],
+    "lucene_op": "LuceneCountOperator[shards = [lab-logs:0], maxPageSize = 2147483647, remainingDocs=2147358584]"
+  },
+  "function_on_field_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 9.5,
+      "p90_ms": 13,
+      "min_ms": 7,
+      "max_ms": 14
+    },
+    "count": 125063,
+    "operators": [
+      "AggregationOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "LimitOperator",
+      "LuceneCountOperator",
+      "OutputOperator",
+      "ProjectOperator"
+    ],
+    "lucene_op": "LuceneCountOperator[shards = [lab-logs:0], maxPageSize = 2147483647, remainingDocs=2147358584]"
+  },
+  "eval_then_where_round2": {
+    "took": {
+      "runs": 10,
+      "median_ms": 69.0,
+      "p90_ms": 89,
+      "min_ms": 57,
+      "max_ms": 128
+    },
+    "count": 125063,
+    "operators": [
+      "AggregationOperator",
+      "EvalOperator",
+      "ExchangeSinkOperator",
+      "ExchangeSourceOperator",
+      "FilterOperator",
+      "LimitOperator",
+      "LuceneSourceOperator",
+      "OutputOperator",
+      "ProjectOperator",
+      "ValuesSourceReaderOperator"
+    ],
+    "lucene_op": "LuceneSourceOperator[shards = [lab-logs:0], maxPageSize = 2520, remainingDocs = 2147483127]"
+  }
+}

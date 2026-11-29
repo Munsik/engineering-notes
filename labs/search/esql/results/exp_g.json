@@ -1,0 +1,42 @@
+{
+  "dissect_round1": {
+    "took": {
+      "runs": 8,
+      "median_ms": 1764.0,
+      "p90_ms": 1896,
+      "min_ms": 1474,
+      "max_ms": 2075
+    },
+    "count": 12536
+  },
+  "grok_round1": {
+    "took": {
+      "runs": 8,
+      "median_ms": 1891.5,
+      "p90_ms": 2012,
+      "min_ms": 1812,
+      "max_ms": 2127
+    },
+    "count": 12536
+  },
+  "dissect_round2": {
+    "took": {
+      "runs": 8,
+      "median_ms": 1714.5,
+      "p90_ms": 1838,
+      "min_ms": 1447,
+      "max_ms": 2035
+    },
+    "count": 12536
+  },
+  "grok_round2": {
+    "took": {
+      "runs": 8,
+      "median_ms": 2141.0,
+      "p90_ms": 2225,
+      "min_ms": 1878,
+      "max_ms": 2340
+    },
+    "count": 12536
+  }
+}

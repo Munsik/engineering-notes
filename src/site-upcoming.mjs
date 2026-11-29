@@ -26,7 +26,7 @@ export const upcomingTopics = [
   {
     area: 'elastic',
     axis: '검색',
-    name: '검색 품질 측정과 개선',
+    collection: 'search',
     topics: ['semantic search를 도입하기 전에 측정할 것', 'embedding, LLM 제공자가 바뀌어도 버티는 검색 설계'],
     en: {
       axis: 'Search',

@@ -1,0 +1,17 @@
+{
+  "query_dsl_bool": 677,
+  "query_dsl_kql_query": 677,
+  "query_dsl_query_string(Lucene)": 677,
+  "esql_where": 677,
+  "esql_kql_function": 677,
+  "esql_qstr_function": 677,
+  "sql": 677,
+  "sql_translate(SQL이 만든 Query DSL)": {
+    "term": {
+      "service.name": {
+        "value": "payment"
+      }
+    }
+  },
+  "eql_sequence_found": 3
+}

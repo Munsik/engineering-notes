@@ -1,0 +1,42 @@
+{
+  "id_long_round1": {
+    "runs": 300,
+    "median_ms": 0.0,
+    "p90_ms": 3,
+    "min_ms": 0,
+    "max_ms": 6,
+    "profile_query_median_us": 43.8,
+    "profile_query_type": "IndexSortSortedNumericDocValuesRangeQuery"
+  },
+  "id_kw_round1": {
+    "runs": 300,
+    "median_ms": 0.0,
+    "p90_ms": 3,
+    "min_ms": 0,
+    "max_ms": 5,
+    "profile_query_median_us": 51.7,
+    "profile_query_type": "TermQuery"
+  },
+  "id_long_round2": {
+    "runs": 300,
+    "median_ms": 0.0,
+    "p90_ms": 1,
+    "min_ms": 0,
+    "max_ms": 5,
+    "profile_query_median_us": 42.2,
+    "profile_query_type": "IndexSortSortedNumericDocValuesRangeQuery"
+  },
+  "id_kw_round2": {
+    "runs": 300,
+    "median_ms": 0.0,
+    "p90_ms": 2,
+    "min_ms": 0,
+    "max_ms": 7,
+    "profile_query_median_us": 43.2,
+    "profile_query_type": "TermQuery"
+  },
+  "disk_usage_bytes": {
+    "id_long": 10179978,
+    "id_kw": 16548229
+  }
+}

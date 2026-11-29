@@ -1,0 +1,113 @@
+{
+  "lab-map-dynamic": {
+    "index_mode": "standard",
+    "store_bytes": 128385022,
+    "fields_in_field_caps": 55,
+    "message": [
+      "text"
+    ],
+    "host.name": [
+      "text"
+    ],
+    "host.ip": [
+      "text"
+    ],
+    "http.response.status_code": [
+      "long"
+    ],
+    "date_detection": null,
+    "term host.name=host-00007": 0,
+    "term host.name.keyword=host-00007": 1499,
+    "match message=pool exhausted": 29948,
+    "term host.ip=10.0.0.0/24": 0,
+    "range status_code gte 500": 8926,
+    "match_phrase_size10_took": {
+      "runs": 20,
+      "median_ms": 6.0,
+      "p90_ms": 10,
+      "min_ms": 2,
+      "max_ms": 16
+    },
+    "match_phrase_count_took": {
+      "runs": 10,
+      "median_ms": 0.5,
+      "p90_ms": 4,
+      "min_ms": 0,
+      "max_ms": 5
+    }
+  },
+  "lab-map-explicit": {
+    "index_mode": "standard",
+    "store_bytes": 103213820,
+    "fields_in_field_caps": 38,
+    "message": [
+      "text"
+    ],
+    "host.name": [
+      "keyword"
+    ],
+    "host.ip": [
+      "ip"
+    ],
+    "http.response.status_code": [
+      "long"
+    ],
+    "date_detection": null,
+    "term host.name=host-00007": 1499,
+    "term host.name.keyword=host-00007": 0,
+    "match message=pool exhausted": 29948,
+    "term host.ip=10.0.0.0/24": 300000,
+    "range status_code gte 500": 8926,
+    "match_phrase_size10_took": {
+      "runs": 20,
+      "median_ms": 357.5,
+      "p90_ms": 547,
+      "min_ms": 231,
+      "max_ms": 729
+    },
+    "match_phrase_count_took": {
+      "runs": 10,
+      "median_ms": 1.0,
+      "p90_ms": 5,
+      "min_ms": 0,
+      "max_ms": 5
+    }
+  },
+  "logs-lab-default": {
+    "index_mode": "logsdb",
+    "store_bytes": 59936665,
+    "fields_in_field_caps": 45,
+    "message": [
+      "text"
+    ],
+    "host.name": [
+      "keyword"
+    ],
+    "host.ip": [
+      "ip"
+    ],
+    "http.response.status_code": [
+      "long"
+    ],
+    "date_detection": false,
+    "term host.name=host-00007": 1499,
+    "term host.name.keyword=host-00007": 0,
+    "match message=pool exhausted": 29948,
+    "term host.ip=10.0.0.0/24": 300000,
+    "range status_code gte 500": 8926,
+    "match_phrase_size10_took": {
+      "runs": 20,
+      "median_ms": 322.5,
+      "p90_ms": 520,
+      "min_ms": 237,
+      "max_ms": 563
+    },
+    "match_phrase_count_took": {
+      "runs": 10,
+      "median_ms": 1.5,
+      "p90_ms": 4,
+      "min_ms": 0,
+      "max_ms": 5
+    }
+  }
+}
