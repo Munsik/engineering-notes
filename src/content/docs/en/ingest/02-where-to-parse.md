@@ -1,0 +1,173 @@
+---
+title: "Where to parse"
+description: How to divide parsing between integrations, ingest pipelines with @custom pipelines, and Logstash, where documents that fail parsing end up (failure store, DLQ, _ignored), and the most common breaking points.
+translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+sidebar:
+  label: 02. Where to parse
+  order: 2
+---
+
+"Logs are coming in, but the fields are empty" is usually a parsing problem.
+The harder case is when documents that fail parsing disappear without a trace. The counts do not match, and yet nothing shows up on any error screen.
+This article covers how to decide where to parse, where documents that fail parsing go, and how to check on them.
+
+:::note[Scope]
+- Elasticsearch, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
+- The failure store is GA from Stack 9.1. From 9.2, it is on by default for newly created `logs-*-*` data streams ([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)).
+- Streams is preview in Stack 9.1 and GA from 9.2.
+- There is no throughput comparison here. Results for the same pattern vary so much with hardware and data that published numbers would mean little. How to measure it yourself is in [07](../07-collector-sizing/).
+:::
+
+## Three places to parse
+
+| Where | Good at | Cost and constraints |
+| --- | --- | --- |
+| The Agent integration's ingest pipeline | Install it and parsing, ECS mapping and dashboards come with it. Upgrading also updates the parsing | Uses CPU on Elasticsearch ingest nodes. Editing the integration directly gets overwritten on upgrade |
+| `@custom` ingest pipeline | Extends the integration's parsing in a way that survives upgrades | Uses Elasticsearch CPU, as above |
+| Logstash | Enrichment through external lookups, multiple outputs by condition, heavy transformations outside Elasticsearch | Separate nodes to run. You build redundancy yourself ([03](../03-no-gap-ingest/)) |
+
+There is also the `elastic_integration` filter, which runs an integration's ingest pipeline inside Logstash ([Using Logstash with Elastic integrations](https://www.elastic.co/docs/reference/logstash/using-logstash-with-elastic-integrations)). It looks at the event's data stream, fetches the pipeline definition from Elasticsearch and runs it in Logstash. Events processed this way do not go through the same pipeline again in Elasticsearch. Check these conditions before using it ([Elastic Integration filter plugin](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-elastic_integration)).
+
+- It requires an Enterprise subscription.
+- Logstash 9.x requires Java 21 or later (Java 17 for 8.x).
+- The connecting account needs the `monitor`, `read_pipeline` and `manage_index_templates` privileges.
+- If the plugin version is lower than Elasticsearch's major.minor, it may fail to build pipelines. For example, a plugin below 9.2 cannot read pipeline definitions from Elasticsearch 9.2 or later. That is why the documentation says to upgrade Logstash (or this plugin) before Kibana when upgrading the Stack.
+- Only some processors are supported. Pipelines with processors not on the list, such as `inference`, cannot run. `geoip` needs a GeoIP database on the Logstash side.
+- Put it as the first filter. The more you change the event before it, the more the result differs from what Elasticsearch would have produced.
+
+## Filling gaps with a `@custom` pipeline
+
+Since 8.4, the default ingest pipelines that Fleet installs call a `@custom` pipeline that does not exist yet. If you never create it, nothing happens. If you create it, its processors run. Since 8.12 there are several levels by scope ([Elastic Agent data streams](https://www.elastic.co/docs/reference/fleet/data-streams)).
+
+| Name | Applies to |
+| --- | --- |
+| `global@custom` | All events |
+| `logs@custom` | All events of the logs type |
+| `logs-nginx.integration@custom` | All logs events of one integration |
+| `logs-nginx.access@custom` | One dataset |
+
+```console
+PUT _ingest/pipeline/logs-nginx.access@custom
+{
+  "processors": [
+    {
+      "set": {
+        "field": "labels.site",
+        "value": "dc1",
+        "ignore_failure": true
+      }
+    }
+  ]
+}
+```
+
+If you edit the integration's own pipeline, the next integration upgrade overwrites it. Always put additions in `@custom`.
+
+## Where failed documents go
+
+| Where it fails | Default behavior | How to keep it |
+| --- | --- | --- |
+| Ingest pipeline processor error | With the failure store off, the document is rejected. Agent drops it, and Logstash sends it to the DLQ or drops it | The processor's `on_failure`, pipeline-level `on_failure`, failure store |
+| Mapping conflict (for example, a string in a numeric field) | Same as above | Failure store, `ignore_malformed` (`true` by default in logsdb) |
+| Part of a field was discarded (`ignore_above`, `ignore_malformed`) | The document is stored, only that field is dropped | Recorded in the `_ignored` field. Shows as a degraded document in Data Set Quality (beta) |
+| 400 or 404 in the Logstash Elasticsearch output | DLQ if enabled, otherwise dropped with only a warning log | Logstash DLQ |
+| 409 in the Logstash Elasticsearch output | Dropped with a warning log | Intended behavior when the goal is deduplication ([05](../05-count-reconciliation/)) |
+
+The basis for this table:
+
+- With the failure store on, documents that would fail because of a pipeline exception or a mapping conflict are stored in a separate index, and the client gets a success response with a redirect marker ([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)). Query failed documents with `FROM <data stream>::failures`.
+- The failure store does not hold documents that failed because of backpressure (429 and so on), security errors or version conflicts (409). The client has to deal with those, so they are returned in the response as is (same page).
+- When the per-document response is a 4xx other than 429, the Agent (Beats) Elasticsearch output applies `non_indexable_policy`, which defaults to dropping (`drop`). `dead_letter_index`, which used to keep rejected documents in another index, was beta from 9.0 to 9.4 and deprecated in 9.5. The official documentation says to use the failure store instead. 429s are not dropped; they are resent and counted in `events.toomany` ([Elasticsearch output](https://www.elastic.co/docs/reference/beats/filebeat/elasticsearch-output)). This means that on a data stream without a failure store, a mapping conflict makes Agent drop the document. Dropped documents are counted in the output metric `output.events.dropped`, and documents sent to the failure store in `output.events.failure_store` (per the beats source, `libbeat/outputs/metrics.go`).
+- The Logstash Elasticsearch output sends 400s and 404s to the DLQ, and without a DLQ only logs and drops them. 409s are logged as warnings and dropped. A non-200 response to the bulk request itself is retried indefinitely (Retry policy in the logstash-output-elasticsearch documentation).
+- The Data Set Quality page counts documents with `_ignored` as degraded documents and shows quality per data set. It is beta on both Stack and Serverless ([Data set quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)).
+
+### What to know before turning on the failure store
+
+Based on the [Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store) documentation.
+
+| Item | Details | What to do |
+| --- | --- | --- |
+| The original is kept as is | A document that failed in an ingest pipeline is stored as it was before the pipeline. If the pipeline masked personal data, the failure store keeps the unmasked values | Manage read access to the failure store separately. Reading requires the `read_failure_store` index privilege |
+| Retention | 30 days by default (`data_streams.lifecycle.retention.failures_default`). If the cluster's maximum retention is shorter than 30 days, that value applies | Make finding the cause and restoring documents within 30 days part of operations. It can be changed per data stream in `data_stream_options` |
+| Existing data streams | `data_stream_options` in an index template applies only to newly created data streams. Existing `logs-*-*` data streams on clusters upgraded from 8.x stay off | Turn it on directly with `PUT _data_stream/<name>/_options` |
+| Even storing fails | If writing to the failure store also fails (for example, the shard cannot be written), the response shows `failure_store` as `failed` and the original error comes back | Watch for it through client-side retries and error logs |
+
+### Reprocessing failed documents
+
+The failure store is a regular index, so once the cause is fixed, you can take the original of each failed document and put it back into the original data stream. I followed the procedure in the official documentation on a local Elasticsearch 9.5.5 ([Using failure stores to address ingestion issues](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store-recipes)).
+
+1. **Roll over the failure store.** `POST <data stream>::failures/_rollover`. New failures during reprocessing then go to a different index and do not get mixed in.
+2. **Separate the kinds of failures.** If `error.pipeline` is present, the document failed in an ingest pipeline, and the original from before the pipeline is kept. If it is absent, the document failed at indexing (mapping), and what is kept is the document after the pipeline. The documentation recommends running the pipeline again for the first kind and skipping it for the second.
+3. **Create a reprocessing pipeline.** Move `document.source` to the top level of the document, remove `error` and `document`, fix the bad values, and `reroute` to the original data stream.
+4. **Check with `_ingest/_simulate` first.** Look at the shape of the result, and make sure it does not fail again in the default pipeline that runs after it (`executed_pipelines`).
+5. **Put the documents back with `_reindex`.** The source is `<data stream>::failures` with a time range query, and the destination is the original data stream with `op_type: create` and `pipeline`.
+
+| Stage | Result |
+| --- | --- |
+| Documents sent | 300 (240 valid, 30 mapping failures with a string where an object belongs, 30 pipeline failures where the dissect pattern did not match) |
+| Right after indexing | 240 in the data stream. 60 in the failure store (30 `document_parsing_exception`, 30 `find_match`). 30 had no `error.pipeline` |
+| Cause fixed | Added `ignore_failure` to the dissect in the default pipeline, and renamed the string `response` to `labels.response_raw` in the reprocessing pipeline |
+| Reindex | All 60 `created`, 0 failures |
+| After reprocessing | 300 in the data stream |
+
+What the test showed:
+
+- `logs-*-*` data streams use logsdb, so `ignore_malformed` is `true` by default. A string such as `"12kb"` in a numeric field was not rejected; it went to `_ignored`. Mapping failures that reached the failure store were structural mismatches, such as a string where an object belongs.
+- This time both kinds were reprocessed together, so the mapping failures also went through the default pipeline a second time. Running dissect again gave the same result, so it caused no problem, but if a processor changes the value when run twice, such as `append`, process the two kinds separately as the documentation says.
+- After reprocessing, the 60 documents are still in the failure store. If you count loss by failure store volume, as in [05](../05-count-reconciliation/#counting-documents-that-were-not-stored), you will count them twice unless you subtract the documents you restored. The rollover in step 1 separates the restored range by index, which makes it easier to split when counting.
+
+The procedure is in [`labs/ingest/failure-remediation/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/failure-remediation).
+
+The Data quality tab in Streams (GA in 9.2) shows the count, error types and examples of failed documents in the failure store, and the Processing tab lets you try fixing processing rules against those documents ([Manage data quality with Streams](https://www.elastic.co/docs/solutions/observability/streams/manage-data-quality)).
+
+![The Data quality tab in Streams. 120 failed documents and 35 documents with partly discarded fields are counted separately, and the Issues table below lists "Documents indexing failed" and "Field ignored" separately.](../../../../assets/ingest/ingest-streams-data-quality.jpg)
+
+This screen was produced in the lab (9.5.5) by sending 120 documents with an `@timestamp` that is not a date format, such as `26/11/2026 22:00:00`, and 35 documents with a string in `labels.seq` (long). The 120 went to the failure store with mapping errors, and the bulk response was a success (201). The 35 were stored because of logsdb's default `ignore_malformed`, with only that field recorded in `_ignored`.
+
+Failure store documents do not carry the original document's `data_stream.dataset`. Use `document.index` to see which data stream failed, and `error.type` and `error.message` for the cause (checked in the lab).
+
+```sql
+FROM logs-*::failures
+| WHERE @timestamp >= NOW() - 1 day
+| STATS failed = COUNT(*) BY document.index, error.type
+| SORT failed DESC
+```
+
+## Common breaking points
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| syslog time is off by a year | RFC 3164 timestamps have no year. Adding the year from the receive time goes wrong around New Year | Compare with the receive time and subtract a year if the result is in the future. Move devices to RFC 5424 if possible |
+| Time is off by 9 hours | The device sends local time without a time zone | The integration's time zone setting or the `timezone` of the `date` processor |
+| A multiline stack trace is split into several documents | Lines were not joined at collection | The multiline setting in Agent filestream. It cannot be undone at the parsing stage |
+| A numeric field is empty | Some values are not numbers and were dropped by `ignore_malformed` | Find them with `_ignored` and check the source format |
+| Long values are not searchable | Keywords longer than `ignore_above` (8191 characters by default in logsdb) | Check the field length and adjust the mapping |
+
+The Filebeat syslog input was deprecated in 8.14, and the documentation says to use the syslog processor instead ([Filebeat syslog input](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-syslog)).
+
+## Operations
+
+- Before upgrading an integration, use `_simulate` to check that the changed pipeline produces the same fields from your data.
+- Integration upgrades can change mappings. If a field's type changes in the new version, the new type applies from the backing index created right after the upgrade, and backing indices in the same data stream end up with different types. Values that conflict with older data go to the failure store or show up as field conflicts in data views. For the first day after an upgrade, watch failure store counts and the `_ignored` rate per data stream. On data streams close to the field limit (`index.mapping.total_fields.limit`), the upgrade itself can fail ([Data design 06](../../data/06-mappings-and-fields/)).
+- With Fleet's **Keep integration policies up to date automatically** on (the default), integration policies are upgraded automatically when a new version comes out. Integrations that Fleet installs by default, such as System, Elastic Agent and Fleet Server, are upgraded automatically ([Upgrade an integration](https://www.elastic.co/docs/reference/fleet/upgrade-integration)). For integrations you want to canary first, turn this setting off and upgrade them yourself. If your subscription supports it, from 9.3 you can roll back to the previous version within 7 days of an upgrade ([Roll back an integration](https://www.elastic.co/docs/reference/fleet/roll-back-integration)).
+- Check failure store counts and the `_ignored` rate per data stream every day. Add them as panels to the dashboard in [06](../06-flow-dashboard/).
+- With Logstash, turn on the DLQ and monitor its size and growth. By default, the DLQ holds at most 1024mb per pipeline, and once full it drops newly rejected events (`dead_letter_queue.storage_policy: drop_newer`) ([Dead letter queues](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)). How to put events back is in [05](../05-count-reconciliation/#replaying-the-logstash-dlq).
+
+## Decision guide
+
+| Situation | Recommendation |
+| --- | --- |
+| A source with an integration | Use the integration as is, with additions in `@custom` |
+| No integration, simple transformation | Ingest pipeline (dissect first, grok only when needed) |
+| Enrichment through external lookups, multiple outputs | Logstash |
+| Failed documents must not be lost | Turn on the failure store (on by default for `logs-*-*` from 9.2). For Logstash, the DLQ |
+
+## References
+
+- [Ingest pipelines](https://www.elastic.co/docs/manage-data/ingest/transform-enrich/ingest-pipelines)
+- [Elastic Agent data streams: @custom pipelines](https://www.elastic.co/docs/reference/fleet/data-streams)
+- [Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)
+- [Manage data quality with Streams](https://www.elastic.co/docs/solutions/observability/streams/manage-data-quality)
+- [Data set quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)
+- [Logstash dead letter queues](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)
+- [Using Logstash with Elastic integrations](https://www.elastic.co/docs/reference/logstash/using-logstash-with-elastic-integrations)
