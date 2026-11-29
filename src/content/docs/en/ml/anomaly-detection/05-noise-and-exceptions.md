@@ -1,0 +1,154 @@
+---
+title: Noise and exceptions
+description: Handling noise by type, custom rules (job rules) and filter lists, calendars and scheduled events, DST calendars, and restoring or rerunning models with snapshots.
+translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+sidebar:
+  label: 05. Noise and exceptions
+  order: 5
+---
+
+If you cannot keep noise under control, the people receiving alerts start ignoring them, and real anomalies get buried along with the noise.
+Pick the wrong way to remove noise, though, and the results look clean while the model keeps learning the wrong thing, or anomalies you needed to see disappear too.
+This article covers how to sort noise by cause and how to pick the right fix for each cause.
+
+:::note[Scope]
+Elasticsearch and Kibana 9.x. The official documentation and API reference were rechecked in November 2026.
+:::
+
+## Handling noise by type
+
+People tend to lump everything together as noise, but the causes differ. Once you sort out the cause, the fix usually follows.
+The algorithm itself is built to tolerate some missing values and noise. The methods below are what operators add on top of that.
+
+| Type | Try first | Where |
+| --- | --- | --- |
+| Data that never needed analyzing (the collector's own logs, health check requests) | Exclude it with `must_not` in the datafeed query | datafeed |
+| A spike that happens once and goes away | The algorithm already scores long anomalies higher. Alert only above the threshold (default 75) and use Alert delay so it fires only after N consecutive matches | alert rule |
+| You only care about one direction but both are flagged | Directional functions such as `high_*` and `low_*` | detector (at creation) |
+| Small changes that are statistically significant but do not matter to the business | Custom rule conditions that set a floor on `actual`, `typical` or `diff_from_typical` | detector rule |
+| Entities known to behave oddly (batch servers, crawlers, admin tools) | Filter list plus custom rule scope | detector rule |
+| Entities that always appear frequently take over the results | `exclude_frequent` (`all`, `none`, `by`, `over`). Not for rare functions. | detector (at creation) |
+| Persistently unusual values keep distorting the model | The `skip_model_update` action. The API documentation describes exactly this use. | detector rule |
+| Entities with very different behavior are mixed in one population | Split jobs with datafeed queries, or add a `partition` | job design |
+| Events known in advance (maintenance, promotions) | Add scheduled events to a calendar | calendar |
+| Alerts keep flipping on and off, or false positives come from provisional results | Flapping Detection, and turn off Include interim results | alert rule |
+
+:::caution["Don't want to see it" is not the same as "shouldn't learn from it"]
+Noise affects model training, not just the results screen.
+`skip_result` removes only the result and still feeds the value into the model. `skip_model_update` does the opposite: the result stays, but the value is kept out of the model.
+Decide which one you need first.
+:::
+
+## Custom rules
+
+A custom rule (a job rule in Kibana) makes the detector take a specified action instead of its usual behavior when a condition is met.
+Rules are attached per detector. They are also one of the few detector settings that can be changed while the job runs, through the update API or Kibana.
+
+| Part | What it does (per the 9.x API) |
+| --- | --- |
+| `actions` | `skip_result` (the default) creates no result. Unless `skip_model_update` is also set, the model is still updated with that value as usual.<br/>`skip_model_update` keeps the value out of model updates. Unless `skip_result` is also set, results appear as usual. Use it when persistently unusual values distort the model and degrade other results.<br/>If both are set, both apply. |
+| `scope` | Selects the time series the rule applies to, using filter lists. `filter_type` is `include` (default) or `exclude`. Only the detector's own `by`, `over` and `partition` fields can be used in a scope. |
+| `conditions` | Compares `applies_to` (`actual`, `typical`, `diff_from_typical`, `time`) with `gt`, `gte`, `lt` or `lte`. Multiple conditions are combined with AND. A rule needs at least one scope or condition. |
+| Function constraints | The API documentation says `lat_long`, `metric`, `rare` and `freq_rare` detectors can only use `time` conditions, while the rare functions page says condition rules cannot be added at all. The two pages disagree, so it is safest to handle rare functions with scope rules only. |
+
+In Kibana, you can create or edit rules from Actions → Configure job rules on a row of the Anomalies table. The actual and typical values of the selected anomaly are shown, which makes it easier to pick a threshold.
+
+![The Edit job rule screen, with Skip result and Skip model update checkboxes and the condition "WHEN actual IS LESS THAN 20".](../../../../../assets/ml-ad/job-rule.jpg)
+
+### Example rules by situation
+
+| Situation | Rule |
+| --- | --- |
+| CPU iowait moves up and down at very low levels | Condition `actual lt 0.25`, `skip_result` (default in Elastic's prebuilt job) |
+| Low-information DNS query results | Condition `actual lt 350`, `skip_result` (default in Elastic's prebuilt job) |
+| A housekeeping process runs now and then | Attach a filter list of process names to the scope, `skip_result` (example from the Elastic Security documentation) |
+| Low-volume response codes wobble a little | Condition `actual lt N`, `skip_result` |
+| A load-test server always looks unusual and muddies other results | Attach a filter list with that host to the scope, `skip_result` and `skip_model_update` |
+| Collection gaps from decommissioned or long-stopped equipment | Attach a filter list of equipment names to the scope, `skip_result`. Example in [H6 in article 09](../09-manufacturing-aiops/#h6-collection-gaps-mes-host-telemetry-gap) |
+
+```json
+POST _ml/anomaly_detectors/<job_id>/_update
+{
+  "detectors": [
+    {
+      "detector_index": 0,
+      "custom_rules": [
+        {
+          "actions": ["skip_result"],
+          "conditions": [ { "applies_to": "actual", "operator": "lt", "value": 20 } ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+Rules apply only to future results. Anomalies already created stay. To clean up past results too, clone the job and run it again.
+
+When a rule takes effect is not documented. In the 9.x update API documentation, the only setting described as requiring the job to be closed and reopened is `background_persist_interval`. `custom_rules` is not mentioned. So I recommend stopping the datafeed and closing the job before changing rules (unverified).
+
+Be careful with `time` conditions. The API lists it as a value but does not describe its unit or meaning (unverified). To exclude a specific time period, a calendar is clearer.
+
+## Calendars and scheduled events
+
+Put periods you know about in advance, such as maintenance, promotions and holidays, into a calendar as scheduled events.
+A calendar is linked to jobs or job groups, and its events apply to every detector in the linked jobs.
+
+An event needs a start time, an end time and a description. Events are usually for rare occurrences lasting a few hours up to a day.
+
+Bucket results are still created during an event, but their anomaly score is 0.
+Each event can set `skip_result`, `skip_model_update` and `force_time_shift` (in seconds). `skip_result` and `skip_model_update` both default to true, so unless you say otherwise, the period produces no results and no model updates.
+
+Calendars are not retroactive. Add the event before the job analyzes that period.
+
+Recurring patterns such as weekly maintenance are already learned by the algorithm, so they do not need events. The documentation also notes that adding many long or frequent events can slow down learning and cause anomalies to be missed.
+
+When you import an iCalendar (`.ics`) file, only the first occurrence of a recurring event comes in. Calendars and filter lists are visible in every Kibana space.
+
+```json
+PUT _ml/calendars/planned-maintenance
+{ "description": "Planned maintenance", "job_ids": ["web-jobs"] }
+
+POST _ml/calendars/planned-maintenance/events
+{
+  "events": [
+    { "description": "DB maintenance", "start_time": "2026-12-01T01:00:00Z", "end_time": "2026-12-01T03:00:00Z" }
+  ]
+}
+```
+
+If you link a calendar to a job group, jobs added to that group later get the same events. [Article 09](../09-manufacturing-aiops/#planned-downtime-calendar) groups 13 jobs into one group and links a calendar to it, and when an operator decides an anomaly was planned downtime, a workflow adds an event to this calendar automatically.
+
+In Kibana, manage Calendars, DST Calendars and Filter Lists under Machine Learning → Anomaly Detection → Settings.
+
+![The Anomaly Detection Settings screen, with the Calendars, DST Calendars and Filter Lists panels side by side.](../../../../../assets/ml-ad/settings.jpg)
+
+## DST
+
+When clocks move an hour forward or back, the model takes a few days to adapt, and false positives can pile up in the meantime.
+A DST calendar takes the time zone where the data is generated and automatically creates `force_time_shift` events that match that zone's transition schedule. The feature was added in Elasticsearch 8.16.
+
+The time zone to choose is where **the data is generated**, not where you are.
+In countries with several time zones and rules, such as the United States or Australia, split jobs by time zone and route the data with datafeed queries.
+
+Korea has no DST, so if you only look at data from Korea there is nothing to do. Consider it when you include data from offices abroad, or when you analyze the time of day itself, as in [logins at unusual times](../07-scenarios/#logins-at-unusual-times).
+
+## Restoring and rerunning models
+
+| Method | When to use | Retroactive? Watch out for |
+| --- | --- | --- |
+| Custom rule | Skip results or model updates under specific conditions | Applies only to future results. Past anomalies stay |
+| Calendar event | Exclude a period known in advance | Must be added before the period is analyzed |
+| Model snapshot revert | Roll back a model damaged by a one-off event to an earlier point | Run with the job closed. Snapshots are kept 10 days by default (after one day, only the day's first snapshot remains). Retain them if needed |
+| Job reset | Retrain from scratch with the same settings | Results and model state are deleted. Handy when rerunning lab data |
+| Clone and rerun | Retrain with changed settings (including adding detectors or changing the bucket span) | Needs the training period again. Run it after the rules are settled |
+
+## References
+
+- [Customizing detectors with custom rules](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-detector-custom-rules)
+- [Update an anomaly detection job (API)](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-update-job)
+- [Add scheduled events to the calendar (API)](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-post-calendar-events)
+- [Optimizing anomaly results (Elastic Security)](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/optimizing-anomaly-results)
+- [Daylight saving time calendars](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-dst-calendars)
+- [Manage seasonal time changes smoothly in Elasticsearch (Elastic Blog)](https://www.elastic.co/blog/daylight-saving-time-calendar-elasticsearch)
+- [Anomaly detection limitations](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-limitations)
