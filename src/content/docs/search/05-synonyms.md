@@ -53,7 +53,7 @@ rule을 두는 방법은 네 가지입니다.
 | --- | --- | --- |
 | Synonyms API(`synonyms_set`) | rule을 바꾸면 쓰는 analyzer가 자동 reload | 운영 기본. search analyzer 전용 |
 | Kibana Synonyms UI | 같은 set을 화면에서 관리, 자동 reload | 운영자가 직접 관리할 때 |
-| 파일(`synonyms_path`) | 모든 노드에 파일을 맞춘 뒤 reload API 호출 | index-time synonym이 꼭 필요할 때. Serverless에서는 쓸 수 없음 |
+| 파일(`synonyms_path`) | 모든 노드에 파일을 맞춘 뒤 reload API 호출 | index-time synonym이 꼭 필요할 때 |
 | inline(`synonyms`) | index 설정 변경 | 시험용. 많아지면 cluster state가 커짐 |
 
 ![Kibana의 Synonyms 화면(Elasticsearch, Relevance, Synonyms). API로 만든 set의 rule이 그대로 보이고, 여기서 고쳐도 같은 set이 바뀝니다.](../../../assets/search/synonyms-ui-set.jpg)
