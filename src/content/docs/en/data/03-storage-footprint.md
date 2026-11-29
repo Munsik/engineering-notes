@@ -8,22 +8,22 @@ sidebar:
 ---
 
 When someone asks to double the retention period, the first question is whether disk has to double too.
-Numbers like "logsdb saves 60%", "65%" or "77%" come up often at that point. All three appear in official material, but each is measured against a different baseline.
-Put one of them into sizing without knowing its baseline, and you either overstate the savings for a cluster that already uses `best_compression` or plan far too conservatively.
+That is when numbers like "logsdb saves 60%", "65%" or "77%" come up. All three appear in Elastic's own material, but each one is measured against a different baseline.
+Plug one of them into a sizing estimate without knowing its baseline, and you either overstate the savings for a cluster that already uses `best_compression` or plan far too conservatively.
 
-So I loaded the same logs with five settings and compared size, indexing cost, query latency and the `_source` that comes back.
-Where storage goes inside segment files is covered in [01. Segment lifecycle](../01-segments/#measured-where-does-the-storage-go), and why the comparison runs after a force merge is covered in [02. Merge and force merge](../02-merge-and-force-merge/#space-saved).
+So I loaded the same logs with five different settings and compared size, indexing cost, query latency and the `_source` you get back.
+Where storage goes inside segment files is covered in [01. Segment lifecycle](../01-segments/#measured-where-the-storage-goes), and why the comparison runs after a force merge is covered in [02. Merge and force merge](../02-merge-and-force-merge/#space-saved).
 
-:::note[Baseline]
+:::note[Scope]
 - Elasticsearch 9.5.5 (Lucene 10.5.1). The official documentation was rechecked in November 2026.
 - `logsdb` has been GA since 8.17 and is enabled by default for new `logs-*-*` data streams from 9.0. `columnar` and `logsdb_columnar` are tech preview in 9.5 ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
 - Synthetic `_source` requires an Enterprise license. Measurements used a trial license, and the behavior without a license was checked separately on a basic license.
-- The test environment is a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). The indexing client ran on the same machine, so read indexing throughput and query latency as trends only. Sizes can be read as they are. Experiment code and results are in [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint).
+- The test environment is a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). The indexing client ran on the same machine, so treat indexing throughput and query latency as trends only. The size numbers can be taken as measured. Experiment code and results are in [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint).
 :::
 
-## Read a savings figure together with its baseline
+## Every savings figure has a baseline
 
-Representative figures from public material and what each was compared with:
+Commonly quoted figures and what each one was compared with:
 
 | Source | Figure | Compared with |
 | --- | --- | --- |
@@ -32,12 +32,12 @@ Representative figures from public material and what each was compared with:
 | [Observability Labs, LogsDB storage evolution](https://www.elastic.co/observability-labs/blog/elasticsearch-logsdb-storage-evolution) | 77% in the text (161.9GB to 37.5GB), up to 75% in the title | Same data loaded without logsdb in the nightly benchmark. The logsdb side uses an Enterprise license |
 | `index.codec` in the [General index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules) documentation | Up to about 28% | `best_compression` versus the `default` codec |
 
-The same logsdb shows a large saving when compared with the `default` codec and a much smaller one when compared with an index that already used `best_compression`.
-The `logs@settings` component template built into 9.5.5 also sets `index.codec: best_compression` (checked with `GET _component_template/logs@settings` on a local 9.5.5 node). Integration templates and your own templates depend on how they were set up, so check the actual `index.codec` of the backing indices first. If the cluster already uses `best_compression`, estimate the effect of logsdb with standard + `best_compression` as the baseline.
+So the same logsdb looks like a big saving against the `default` codec and a much smaller one against an index that already uses `best_compression`.
+The `logs@settings` component template built into 9.5.5 also sets `index.codec: best_compression` (checked with `GET _component_template/logs@settings` on a local 9.5.5 node). For integration templates and your own templates, it depends on how they were set up, so check the actual `index.codec` of the backing indices first. If the cluster already uses `best_compression`, estimate the effect of logsdb with standard + `best_compression` as the baseline.
 
 ## Four structures that take up space
 
-A log document is stored on disk several times.
+A log document is stored on disk in several forms.
 
 | Structure | Holds | Used by |
 | --- | --- | --- |
@@ -163,11 +163,11 @@ I indexed the same document with four settings and read it back with a search. T
 
 Raw results are in [`results/fidelity.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/fidelity.json).
 
-- In logsdb, `index.mapping.synthetic_source_keep` defaults to `arrays`, so array order, duplicates and object array grouping were preserved. That costs extra storage in return ([Configure a logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#synthetic-source)).
+- In logsdb, `index.mapping.synthetic_source_keep` defaults to `arrays`, so array order, duplicates and object array grouping were preserved. This comes at the cost of some extra storage ([Configure a logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#synthetic-source)).
 - Enabling only synthetic `_source` on a standard index leaves the keep default at `none`, so the IP array was sorted and its duplicates removed. Fields where order and duplicates carry meaning, such as DNS answers, change this way.
 - `logsdb_columnar` cannot restore the pairing inside object arrays and drops unmapped content. It also rejects the options that keep the original for a single field (`synthetic_source_keep`, `store: true`). Object arrays where pairing matters must be mapped as `nested` ([What columnar `_source` preserves](https://www.elastic.co/docs/reference/elasticsearch/columnar#columnar-source-fidelity)).
 
-If anything reads `_source` as it is, check these differences before switching. Typical consumers are reindex targets, scripts that read the original with dotted keys such as `params._source['a.b']`, and integrations that pass the original document to another system unchanged.
+If anything reads `_source` verbatim, check these differences before switching. Typical examples are reindex jobs, scripts that read the original with dotted keys such as `params._source['a.b']`, and integrations that pass the original document to another system unchanged.
 
 ## What changes with the license and the index template
 
@@ -185,7 +185,7 @@ Checked on a basic license (local 9.5.5).
 
 The official documentation also says logsdb falls back to the original `_source` without the required subscription.
 The response gave no sign that the requested setting had changed. In the source code, the settings provider overrides the source mode when the license does not allow synthetic `_source` (Elasticsearch 9.5.5 `LogsdbIndexModeSettingsProvider.java`). The required license is Enterprise (`LogsdbLicenseService.java`).
-So check the license before putting a logsdb saving into sizing, and in operation look at `index.mapping.source.mode` on the backing indices directly.
+So check the license before counting on logsdb savings in a sizing estimate, and in production check `index.mapping.source.mode` on the backing indices directly.
 
 ```console
 GET logs-*/_settings/index.mode,index.mapping.source.mode,index.sort.field?include_defaults=true&flat_settings=true
@@ -249,9 +249,9 @@ POST logs-nginx.access-default/_rollover
 
 Check these before switching:
 
-- If `host.name` is already mapped as a type other than keyword, you can get a mapping error. In that case change the sort field or sort on `@timestamp` only.
-- logsdb enables `ignore_malformed: true`, `ignore_above: 8191` and `ignore_dynamic_beyond_limit: true` by default. Bad values are stored instead of rejected.
-- Use the table above to check whether anything reads `_source` as it is.
+- If `host.name` is already mapped as something other than keyword, you can get a mapping error. In that case, change the sort field or sort on `@timestamp` only.
+- logsdb enables `ignore_malformed: true`, `ignore_above: 8191` and `ignore_dynamic_beyond_limit: true` by default. Malformed values are stored instead of being rejected.
+- Use the table above to check whether anything reads `_source` verbatim.
 
 ## Decision guide
 

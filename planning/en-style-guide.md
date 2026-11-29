@@ -17,6 +17,9 @@ Review is by glossary and samples (2026-11-29 decision): the owner reviews `plan
 
 - Plain, direct English for engineers. Short sentences, one point each.
 - Same rules as the Korean style guide: no preview sentences ("In this article we will..."), no filler ("key", "robust", "seamless", "leverage", "crucial", "delve"), no em dashes, no bold scattered through sentences, no question headings.
+- Avoid stock lead-ins that read as machine-written: "Three things stand out", "It is worth noting", "Let's take a look", "In summary". Let the list or the next sentence carry the point.
+- Translate the meaning, not the Korean sentence shape. Korean often stacks noun phrases ("측정 결과의 해석 기준"); in English, use a verb and a subject ("how to read the results"). Prefer "I measured" or "In the test" over long passive chains when a passive sentence gets hard to follow.
+- Read the paragraph aloud once. If a sentence needs a second read, split it.
 - First person only for judgment, as in Korean: "This is the order I use." Do not add "(my interpretation)" or similar labels.
 - Mark what was not verified with "(unverified)". Measured values keep the wording "measured" and the source of a claim stays next to it ("Elasticsearch 9.5.5 source, `MergePolicyConfig.java`").
 - Headings in sentence case. Keep technical terms and product names exactly as in the Korean page (`refresh_interval`, data stream, frozen tier).

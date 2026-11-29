@@ -9,7 +9,7 @@ import { localizedId } from './i18n.mjs';
 
 const text = {
   ko: { description: 'Elastic Search, Observability, Security를 프로덕션에 올릴 때 필요한 판단 기준과 운영 경험', language: 'ko' },
-  en: { description: 'Practitioner notes on designing and running Elastic Search, Observability and Security in production', language: 'en' },
+  en: { description: 'Practitioner notes on designing and running Search, Observability and Security on Elastic in production', language: 'en' },
 };
 
 export async function feed(locale) {

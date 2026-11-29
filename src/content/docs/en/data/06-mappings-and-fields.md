@@ -8,17 +8,17 @@ sidebar:
 ---
 
 When a "field limit exceeded" error shows up, the first fix people reach for is raising `index.mapping.total_fields.limit`.
-Indexing works again for now, but fields cannot be removed from an index once it exists. After raising the limit a few times you have hundreds of indices with tens of thousands of fields each, and from that point heap and the master can no longer keep up.
+Indexing works again for now, but fields cannot be removed from an index once it exists. After raising the limit a few times you have hundreds of indices with tens of thousands of fields each, and at that point neither the heap nor the master node can keep up.
 When you look at why fields keep growing, the cause is usually in the data. The most common one is an ID or UUID inside the field name.
 
 This article covers what one field costs, what happens when the limit is exceeded, and how to keep field count under control from the start.
 
-:::note[Baseline]
+:::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap) with a basic license. Experiment code and results are in [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/mappings-and-fields).
 :::
 
-## Where fields start to cost
+## What each field costs
 
 `index.mapping.total_fields.limit` (default 1,000) does not count only leaf fields. Object mappings, multi-fields, field aliases and mapped runtime fields all count ([Mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)). A single `host.os.name` brings `host` and `os` object mappers with it.
 
@@ -34,7 +34,7 @@ Fields cannot be removed from an existing index (same page). To reduce them, rei
 
 ### Measured: heap estimate by field count
 
-Documents with n numeric fields were indexed into one index, and the increase in the node's `total_estimated_overhead` was recorded.
+I indexed documents with n numeric fields into one index and recorded how much the node's `total_estimated_overhead` increased.
 
 | Fields | Mapping JSON size | Heap estimate increase | First document (with mapping update) | Same document again |
 | --- | --- | --- | --- | --- |
@@ -47,11 +47,11 @@ Documents with n numeric fields were indexed into one index, and the increase in
 - The heap estimate grew by 1,024 bytes per field (mapper). This applies **per index**. With 300 backing indices of 50,000 fields each on a data node, the estimate alone is about 14GB (calculated).
 - The gap between the first and second document is the time spent on the mapping update. With a single node it does not include propagation between nodes. With more nodes it takes longer.
 
-### What raising the limit led to: field cases
+### What happened when the limit was raised: field cases
 
 In one cluster with the field limit raised to 300,000, indexing nodes repeatedly went down with OutOfMemory. The OOMs coincided with merges, and the analysis pointed to per-segment field information filling the heap. As the measurement above shows, one field costs little, but multiplied by field count, index count and segment count it fills the entire heap.
 
-In another case, Agent 9.4.3 monitoring data produced field names containing UUIDs, and the field count kept climbing. Raising the limit to 3,000 filled up again right away. Raising the limit without fixing the cause just repeats the problem.
+In another case, Agent 9.4.3 monitoring data produced field names containing UUIDs, and the field count kept climbing. Raising the limit to 3,000 filled up again right away. Raising the limit without fixing the cause just brings the problem back.
 
 ## What happens when the limit is exceeded
 
@@ -69,7 +69,7 @@ With the limit at 1,000, one document with 1,200 keys was sent to three targets.
 
 ## Field names that contain values
 
-A common cause of field explosion is a structure that puts values in field names. Keys like `stats.<request ID>.latency` or `monitoring.dataset.<UUID>.events` keep appearing. 2,000 documents were indexed, each using 3 of 3,000 UUIDs as keys.
+A common cause of field explosion is a structure that puts values in field names. Keys like `stats.<request ID>.latency` or `monitoring.dataset.<UUID>.events` keep appearing. In the test, 2,000 documents were indexed, each using 3 of 3,000 UUIDs as keys.
 
 | Mapping | Documents indexed | Mapped fields | Search by a key from the first document | Search by a key from the last document |
 | --- | --- | --- | --- | --- |
@@ -77,13 +77,13 @@ A common cause of field explosion is a structure that puts values in field names
 | object (logsdb) | 2,000 / 2,000 | 999 | Works | Fails (key went to `_ignored`) |
 | `flattened` | 2,000 / 2,000 | 4 | Works | Works |
 
-`flattened` maps a whole object as one field and indexes every value inside as keyword ([Flattened](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened)). It gives some things up in return.
+`flattened` maps a whole object as one field and indexes every value inside as keyword ([Flattened](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened)). The trade-offs:
 
 - Every value is a keyword. Numeric range queries compare as strings, and sorting is lexicographic.
 - No wildcards in keys, and no highlighting.
 - From 9.4, `properties` can map specific keys separately with their own types (same page). Use this for the few keys you query often.
 
-The best fix is to change the structure. Move the value out of the key name, as in `{"dataset_id": "<UUID>", "events": 12}`, into an array or a separate document, and the field count stays fixed. If the source cannot change, do this in an ingest pipeline, or take it in as `flattened`.
+The best fix is to change the structure. Move the value out of the key name, as in `{"dataset_id": "<UUID>", "events": 12}`, into an array or a separate document, and the field count stays fixed. If the source cannot change, restructure it in an ingest pipeline or map it as `flattened`.
 
 ## Settings that reduce mapper count
 
@@ -116,7 +116,7 @@ Where you put a setting decides whether it survives an integration upgrade.
 
 Upgrading an integration changes its template, and the new mapping applies from the next backing index. If a field's type changes, backing indices in the same data stream end up with different types for it.
 
-- The data view shows the field as a conflict, and aggregations or sorting on it may fail. In one field case, about 60 fields showed up as `keyword` versus `long` conflicts after an upgrade.
+- The data view shows the field as a conflict, and aggregations or sorting on it may fail. In one case from the field, about 60 fields showed up as `keyword` versus `long` conflicts after an upgrade.
 - Values that do not fit the new type go to the failure store. In another case, millions of documents piled up in the failure store right after an upgrade.
 - On data streams already near the field limit, the upgrade can fail once the new template's fields are added.
 
