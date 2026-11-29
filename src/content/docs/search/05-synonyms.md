@@ -13,6 +13,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch 9.5.x와 analysis-nori 플러그인 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. filter 하나에 synonym set 여러 개를 쓰는 기능과 rule 개수 설정은 9.5부터입니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/synonyms)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
+- 본문의 Dev Tools 요청은 [`labs/search/console/05-synonyms.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
 - analyzer 구성은 [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고, search analyzer에만 synonym을 붙였습니다.
 :::
 
@@ -124,6 +125,24 @@ PUT catalog-v2
 
 ![Synonyms 화면에서 rule을 추가할 때 고르는 형식. Equivalent는 양방향, Explicit은 `=>` 단방향 rule입니다.](../../../assets/search/synonyms-ui-rule-type.jpg)
 
+set과 rule은 아래 요청으로 보고 고칩니다. rule 하나를 넣거나 지워도 그 set을 쓰는 analyzer가 reload됩니다.
+
+```console
+# set 목록과 set마다 rule 수
+GET _synonyms
+
+# set의 rule 전체, rule 하나
+GET _synonyms/ko-domain
+GET _synonyms/ko-domain/laptop
+
+# rule 하나만 바꾸기
+PUT _synonyms/ko-domain/laptop
+{ "synonyms": "노트북, 랩탑, 랩톱" }
+
+# rule 하나 지우기
+DELETE _synonyms/ko-domain/laptop
+```
+
 rule의 각 단어도 synonym filter 앞의 analyzer chain(Nori tokenizer, 품사 필터, 소문자)으로 분석됩니다. 그래서 rule에 쓴 단어가 analyzer에서 어떻게 나오는지가 rule의 성패를 정합니다. 아래 함정이 모두 여기서 생깁니다.
 
 ## 재색인 없이 바뀌는지
@@ -213,6 +232,34 @@ flowchart LR
   G --> H["_validate/query로 결과 확인"]
 ```
 
+Dev Tools에서 같은 절차를 손으로 밟으면 이렇습니다. 검증 index `syn-validator`는 운영 index와 같은 analysis 설정에 `ko_syn` filter만 `"synonyms_set": "syn-validate"`, `"lenient": false`로 둡니다.
+
+```console
+# 1. 검증 index가 green인지 먼저
+GET _cluster/health/syn-validator?wait_for_status=green&timeout=30s
+
+# 2. 후보를 검증 set에 넣고 실패만 본다
+PUT _synonyms/syn-validate/cand-1?filter_path=result,reload_analyzers_details._shards.failures
+{ "synonyms": "그리고, 그러나" }
+
+# 3. 결과와 관계없이 바로 지운다. 남기면 다음 후보에도 실패가 섞이고, 검증 index가 다음 open에서 RED
+DELETE _synonyms/syn-validate/cand-1
+
+# 4. 통과한 rule만 운영 set에
+PUT _synonyms/ko-domain/earphone
+{ "synonyms": "무선이어폰, 블루투스이어폰" }
+
+# 5. 옛 결과를 담은 request cache를 지우고 결과 확인
+POST catalog/_cache/clear?request=true
+
+GET catalog/_validate/query?explain
+{ "query": { "match": { "title": "블루투스이어폰" } } }
+```
+
+2번 응답에 `"index": "syn-validator"`와 `failed to build synonyms`가 든 failure가 있으면 운영 set에 넣지 않습니다. 통과한 rule은 `{ "result": "created" }`만 남습니다. 5번에서 "블루투스이어폰"은 `(title:"무선 이어폰" title:"블루투스 이어폰")`으로 바뀌었습니다(ECH 9.5.5).
+
+같은 절차를 스크립트로 돌릴 때 쓰는 함수입니다.
+
 ```python
 def validate(rule_id, rule, val_set="syn-validate", val_index="syn-validator"):
     r = es.put(f"/_synonyms/{val_set}/{rule_id}", {"synonyms": rule})
@@ -243,8 +290,12 @@ def validate(rule_id, rule, val_set="syn-validate", val_index="syn-validator"):
 PUT _synonyms/ko-brand/model3?refresh=false
 { "synonyms": "모델3, model3" }
 
+# rule마다 같은 방식으로 refresh=false를 붙여 넣는다
+
 POST catalog/_reload_search_analyzers
 ```
+
+reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차이가 보입니다. reload 전은 `title:model title:3`, reload 뒤는 `(title:"모델 3" title:"model 3")`이었습니다(ECH 9.5.5).
 
 - **rule은 analyzer가 남기는 형태로 씁니다.** 조사나 접미사가 붙은 형태를 피하고 명사 원형으로 씁니다. 사전에 넣은 단어는 사전 형태 그대로 씁니다.
 - **사전을 바꾸면 set 전체를 다시 검증합니다.** 같은 chain으로 rule을 분석하므로 사전 변경 뒤 기존 rule이 빠질 수 있습니다.

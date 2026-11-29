@@ -14,6 +14,7 @@ Query DSL은 조건을 어디에 두느냐에 따라 같은 결과를 내면서�
 - Elasticsearch 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 데이터는 synthetic 로그 100만 건(`lab-logs`, primary 1개, force merge 후 segment 1개)과 같은 생성기의 30만 건입니다. 단일 노드라 절대 시간보다 cache 통계와 결과 건수에 의미가 있습니다. 실험 코드와 결과는 [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-dsl)에 있습니다.
 - 비용이 큰 query 유형(큰 terms 집계, 깊은 페이지, 앞이 열린 wildcard, script)과 보호 설정은 [운영 06](../../operations/06-expensive-queries/)에서 다뤘습니다.
+- 본문의 Dev Tools 요청은 [`labs/search/console/02-query-dsl.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
 :::
 
 ## query context와 filter context
@@ -103,6 +104,34 @@ GET lab-logs/_search
 - `bool` 중첩은 얕게 둡니다. 공식 문서도 깊은 중첩이 느려질 수 있다고 적고 있습니다.
 - 어떤 조건이 맞았는지 확인하려면 `_name`을 붙입니다. 응답의 `matched_queries`에 이름이 나옵니다.
 
+네 절을 모두 쓰면 이런 모양이 됩니다. 검색어만 `must`에 두고, 순위를 올리는 조건은 `should`, 나머지는 `filter`와 `must_not`입니다.
+
+```console
+GET lab-logs/_search
+{
+  "size": 3,
+  "_source": ["message"],
+  "query": {
+    "bool": {
+      "must": [
+        { "match": { "message": { "query": "connection pool", "operator": "and", "_name": "q_message" } } }
+      ],
+      "should": [
+        { "term": { "log.level": { "value": "ERROR", "_name": "boost_error" } } }
+      ],
+      "filter": [
+        { "terms": { "service.name": ["payment", "checkout"], "_name": "f_service" } }
+      ],
+      "must_not": [
+        { "term": { "labels.env": { "value": "stage", "_name": "x_stage" } } }
+      ]
+    }
+  }
+}
+```
+
+응답의 hit마다 `"matched_queries": ["q_message", "boost_error", "f_service"]`처럼 맞은 절의 이름이 붙습니다. ERROR가 아닌 문서에는 `boost_error`가 빠지고 점수만 낮아집니다.
+
 ## 자주 쓰는 query
 
 | query | 대상 필드 | 쓰임 | 주의 |
@@ -124,6 +153,21 @@ GET lab-logs/_search
 - 매핑 없이 일반 index에 넣음(dynamic 기본)
 - 필드 타입을 정한 명시 매핑(`keyword`, `ip`, `long`, `message`는 `match_only_text`)
 - `logs-lab-default` data stream에 넣음(Elasticsearch 내장 `logs-*-*` template)
+
+먼저 매핑 없이 넣은 index에서 `term`이 어떻게 되는지 보면 차이가 바로 드러납니다.
+
+```console
+GET lab-map-dynamic/_count
+{ "query": { "term": { "host.name": "host-00007" } } }
+
+GET lab-map-dynamic/_count
+{ "query": { "term": { "host.name.keyword": "host-00007" } } }
+
+# 어떤 타입으로 잡혔는지
+GET lab-map-dynamic/_mapping/field/host.*
+```
+
+첫 요청은 0건, 두 번째는 맞는 건수가 나옵니다. 세 번째 응답에서 `host.ip`가 `ip`가 아니라 `text`와 `keyword` 하위 필드로 잡힌 것도 확인됩니다.
 
 | 항목 | dynamic 기본 | 명시 매핑 | logs data stream 기본 |
 | --- | --- | --- | --- |
@@ -160,6 +204,51 @@ GET lab-logs/_search
 | index마다 값이 하나로 정해진 필드 | `constant_keyword` | 맞지 않는 index는 query 전에 건너뜀. ES\|QL에도 같은 효과 |
 | 검색하지 않고 집계와 정렬만 하는 값 | `index: false`(doc values 유지) | 디스크 절약. ES\|QL도 doc values로 읽음 |
 
+로그 index를 새로 만들 때 제가 출발점으로 쓰는 template입니다. 모르는 문자열은 `keyword`로 받고, 아는 필드만 타입을 정합니다. logs data stream 기본 매핑과 같은 방향이고, 일반 index에서 쓸 때를 위한 것입니다.
+
+```console
+PUT _index_template/lab-app-logs
+{
+  "index_patterns": ["lab-app-logs-*"],
+  "priority": 200,
+  "template": {
+    "settings": { "number_of_shards": 1 },
+    "mappings": {
+      "dynamic_templates": [
+        { "strings_as_keyword": {
+            "match_mapping_type": "string",
+            "mapping": { "type": "keyword", "ignore_above": 1024 }
+        } }
+      ],
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "message":    { "type": "match_only_text" },
+        "host":       { "properties": { "name": { "type": "keyword" }, "ip": { "type": "ip" } } },
+        "order_id":   { "type": "keyword", "fields": { "num": { "type": "long" } } },
+        "env":        { "type": "constant_keyword", "value": "prod" }
+      }
+    }
+  }
+}
+
+POST lab-app-logs-2026.11/_doc?refresh=true
+{ "@timestamp": "2026-11-29T01:00:00Z", "message": "order failed: payment timeout", "host": { "name": "host-00001", "ip": "10.0.0.1" }, "order_id": "1000123", "user": "user0001" }
+
+# CIDR, 숫자 범위, 매핑에 없던 문자열(user)의 term이 모두 맞음
+GET lab-app-logs-2026.11/_search
+{
+  "query": {
+    "bool": {
+      "filter": [
+        { "term": { "host.ip": "10.0.0.0/24" } },
+        { "range": { "order_id.num": { "gte": 1000000 } } },
+        { "term": { "user": "user0001" } }
+      ]
+    }
+  }
+}
+```
+
 숫자 ID는 같은 값 100만 건을 `long`과 `keyword`로 넣고 300개를 `term`으로 조회해 봤습니다. profile 기준 query 단계 중앙값이 `long` 43µs, `keyword` 43~52µs로 이 크기에서는 차이가 없었습니다. 디스크는 `keyword`가 16.5MB, `long`이 10.2MB였습니다. 공식 권장(ID는 `keyword`)의 효과가 어떤 규모와 조건에서 드러나는지는 이 실험으로 확인하지 못했습니다(확인 필요).
 
 ## 색인 시점에 미리 해 두기
@@ -167,6 +256,25 @@ GET lab-logs/_search
 공식 튜닝 가이드에서 Query DSL에 효과가 있는 항목입니다([Tune for search speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)).
 
 - **찾는 필드 수를 줄입니다.** `multi_match`나 `query_string`은 필드가 많을수록 느립니다. 여러 필드를 `copy_to`로 한 필드에 모아 그 필드만 찾습니다.
+
+  ```console
+  PUT lab-copyto
+  {
+    "mappings": {
+      "properties": {
+        "title":       { "type": "text", "copy_to": "all_text" },
+        "description": { "type": "text", "copy_to": "all_text" },
+        "brand":       { "type": "keyword", "copy_to": "all_text" },
+        "all_text":    { "type": "text" }
+      }
+    }
+  }
+
+  GET lab-copyto/_search
+  { "query": { "match": { "all_text": { "query": "nuri earphones", "operator": "and" } } } }
+  ```
+
+  `all_text`는 `_source`에 저장되지 않고 index에만 있습니다. 필드별 가중치가 필요하면 `multi_match`의 `^`를 그대로 씁니다.
 - **자주 쓰는 범위는 값으로 만듭니다.** 가격대 range 집계를 매번 돌리는 대신 `price_range` 같은 `keyword` 필드를 색인 시점에 넣고 `terms` 집계를 씁니다.
 - **조인을 피합니다.** `nested`는 몇 배, parent-child는 수백 배 느려질 수 있습니다. 비정규화로 해결되면 그쪽이 낫습니다.
 - **`index_phrases`, `index_prefixes`**: 구 검색이나 prefix 검색이 많은 `text` 필드에 둡니다. `index_prefixes`는 Query DSL에만 효과가 있고 ES|QL과 EQL은 쓰지 않습니다. `index_phrases`는 ES|QL `MATCH_PHRASE`에도 효과가 있습니다.
@@ -201,11 +309,50 @@ Elasticsearch에는 검색 cache가 두 가지 있습니다.
 예외가 하나 있었습니다. 범위가 shard의 데이터 전체를 덮어 Elasticsearch가 범위 조건을 지울 수 있을 때(`now-4h/m`로 데이터 전체를 덮은 경우)는 request cache에 들어갔습니다.
 대시보드처럼 같은 집계를 반복하는 애플리케이션은 시각을 절대값으로 계산해서 보내야 request cache를 씁니다.
 
+```console
+# 측정 전에 cache 비우기
+POST lab-logs/_cache/clear
+
+# 반복 집계: size 0, 절대 시각
+GET lab-logs/_search?request_cache=true
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        { "range": { "@timestamp": { "gte": "2026-11-29T00:00:00Z", "lt": "2026-11-29T06:00:00Z" } } },
+        { "terms": { "log.level": ["ERROR", "WARN"] } }
+      ]
+    }
+  },
+  "aggs": { "by_service": { "terms": { "field": "service.name", "size": 10 } } }
+}
+
+# 같은 요청을 몇 번 보낸 뒤 적중 수 확인
+GET lab-logs/_stats/query_cache,request_cache?filter_path=_all.primaries.query_cache,_all.primaries.request_cache
+```
+
+`request_cache.hit_count`가 요청 횟수만큼 오르면 cache를 쓰는 것입니다. `query_cache.cache_count`는 지금 cache에 들어 있는 filter 수입니다.
+
 ### 전체 건수를 세지 않는다
 
 `track_total_hits` 기본값은 10,000입니다. 10,000건까지만 정확히 세고, 넘으면 `"relation": "gte"`로 돌려줍니다([The search API](https://www.elastic.co/docs/solutions/search/the-search-api)).
 
 `@timestamp` 내림차순으로 정렬해 90%가 맞는 조건을 조회했을 때, 기본값 14ms, `true` 14ms, `false` 8ms였습니다. 이 조건에서는 기본값과 `true`의 차이가 측정 오차 안이었고, 건수를 아예 세지 않는 `false`가 가장 빨랐습니다. 화면에 "10,000건 이상"이면 충분하다면 기본값을, 건수가 필요 없는 API라면 `false`를 씁니다.
+
+```console
+GET lab-logs/_search
+{
+  "size": 20,
+  "track_total_hits": false,
+  "_source": false,
+  "fields": ["@timestamp", "host.name", "message"],
+  "sort": [{ "@timestamp": "desc" }],
+  "query": { "bool": { "filter": [{ "term": { "log.level": "ERROR" } }] } }
+}
+```
+
+응답에 `hits.total`이 아예 없습니다. 화면이 이 값을 쓰지 않는지 먼저 확인합니다.
 
 ### 그 밖에
 
@@ -220,6 +367,20 @@ Elasticsearch에는 검색 cache가 두 가지 있습니다.
 - Kibana Dev Tools의 Search Profiler가 같은 결과를 그림으로 보여 줍니다.
 - `GET <index>/_stats/query_cache,request_cache`의 `hit_count`, `miss_count`, `cache_count`로 cache가 실제로 쓰이는지 봅니다.
 - `_validate/query?explain`은 query가 Lucene에서 어떻게 바뀌는지 보여 줍니다. analyzer와 synonym이 적용된 모습도 여기서 봅니다.
+
+```console
+GET lab-logs/_validate/query?explain
+{ "query": { "bool": { "must": [{ "match": { "message": "pool exhausted" } }], "filter": [{ "term": { "service.name": "payment" } }] } } }
+
+GET lab-logs/_search
+{
+  "size": 0,
+  "profile": true,
+  "query": { "bool": { "must": [{ "term": { "service.name": "payment" } }], "filter": [{ "range": { "http.response.status_code": { "gte": 500 } } }] } }
+}
+```
+
+첫 요청의 `explanation`은 `+(ConstantScore(message:pool) ConstantScore(message:exhausted)) #service.name:payment`였습니다(ECH 9.5.5). `+`는 점수를 더하는 필수 절, `#`은 점수 없는 filter입니다. `match_only_text`라 단어마다 `ConstantScore`가 붙었습니다. 두 번째 요청은 응답의 `profile.shards[].searches[].query`에서 절마다 걸린 시간을 봅니다.
 
 ## 판단 기준
 

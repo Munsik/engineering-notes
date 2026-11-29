@@ -1,0 +1,83 @@
+# 01. 같은 조건을 언어별로 쓰기 (lab-logs, query-dsl/run.py --load 로 적재)
+# 조건: payment 서비스, ERROR 또는 WARN, status code 500 이상
+
+# Query DSL bool.filter
+GET lab-logs/_count
+{
+  "query": {
+    "bool": {
+      "filter": [
+        { "term": { "service.name": "payment" } },
+        { "terms": { "log.level": ["ERROR", "WARN"] } },
+        { "range": { "http.response.status_code": { "gte": 500 } } }
+      ]
+    }
+  }
+}
+
+# Query DSL kql query(9.1 GA). Kibana 검색창의 KQL 문자열을 그대로 씀
+GET lab-logs/_count
+{
+  "query": {
+    "kql": {
+      "query": "service.name: \"payment\" and log.level: (\"ERROR\" or \"WARN\") and http.response.status_code >= 500"
+    }
+  }
+}
+
+# ES|QL WHERE
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE service.name == "payment" AND log.level IN ("ERROR", "WARN") AND http.response.status_code >= 500
+    | STATS c = COUNT(*)
+  """
+}
+
+# ES|QL KQL(). 같은 KQL 문자열
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE KQL("service.name: \"payment\" and log.level: (\"ERROR\" or \"WARN\") and http.response.status_code >= 500")
+    | STATS c = COUNT(*)
+  """
+}
+
+# SQL과 SQL이 만든 Query DSL
+POST _sql?format=txt
+{
+  "query": "SELECT COUNT(*) FROM \"lab-logs\" WHERE \"service.name\" = 'payment' AND \"log.level\" IN ('ERROR', 'WARN') AND \"http.response.status_code\" >= 500"
+}
+
+POST _sql/translate
+{
+  "query": "SELECT \"host.name\" FROM \"lab-logs\" WHERE \"service.name\" = 'payment' LIMIT 5"
+}
+
+# EQL: 같은 사용자에게 30초 안에 WARN 다음 ERROR가 이어진 sequence
+GET lab-logs/_eql/search
+{
+  "query": """
+    sequence by user.name with maxspan=30s
+      [any where log.level == "WARN"]
+      [any where log.level == "ERROR"]
+  """,
+  "size": 3,
+  "fields": ["user.name", "log.level", "service.name"]
+}
+
+# Elasticsearch query rule에 넣을 ES|QL. 업무 시간(서울) 오류만 셈
+POST _query?format=txt
+{
+  "query": """
+    SET time_zone = "Asia/Seoul";
+    FROM lab-logs
+    | WHERE @timestamp >= NOW() - 15 minutes AND log.level == "ERROR"
+    | EVAL hour = DATE_EXTRACT("hour_of_day", @timestamp)
+    | WHERE hour >= 9 AND hour < 18
+    | STATS errors = COUNT(*) BY service.name
+    | SORT errors DESC
+  """
+}

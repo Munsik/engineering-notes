@@ -13,6 +13,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages)에 있습니다.
+- 본문의 Dev Tools 요청은 [`labs/search/console/01-query-languages.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
 :::
 
 ## 일곱 가지 언어
@@ -60,6 +61,21 @@ flowchart TD
 - Lucene 문법은 정규식이나 fuzzy가 꼭 필요할 때만 씁니다. `*error`처럼 앞이 열린 와일드카드는 term dictionary 전체를 훑습니다([운영 06](../../operations/06-expensive-queries/#위험한-query-유형)).
 - SQL은 BI 도구 연결용으로 둡니다. 새로 짜는 분석은 ES|QL이 기능을 더 빨리 받습니다.
 
+순서를 묻는 조건은 다른 언어로 쓰기 어렵습니다. "같은 사용자에게 30초 안에 WARN 다음 ERROR가 이어진 경우"는 EQL `sequence` 한 번으로 찾습니다. `by`에 둔 필드가 같은 이벤트끼리 묶이고, `maxspan`을 넘으면 sequence가 끊깁니다([EQL syntax](https://www.elastic.co/docs/reference/query-languages/eql/eql-syntax)).
+
+```console
+GET lab-logs/_eql/search
+{
+  "query": """
+    sequence by user.name with maxspan=30s
+      [any where log.level == "WARN"]
+      [any where log.level == "ERROR"]
+  """,
+  "size": 3,
+  "fields": ["user.name", "log.level", "service.name"]
+}
+```
+
 ## 실측: 같은 조건을 언어별로 쓰기
 
 100만 건의 synthetic 로그에서 "payment 서비스이고, 레벨이 ERROR 또는 WARN이고, status code가 500 이상"이라는 조건을 일곱 가지 방법으로 썼습니다.
@@ -74,6 +90,60 @@ flowchart TD
 | SQL | `WHERE "service.name" = 'payment' AND ...` | 677 |
 
 조건을 받는 필드가 `keyword`와 숫자일 때는 언어가 달라도 결과가 같습니다. `_sql/translate`를 부르면 SQL의 `WHERE`가 `term` query로 바뀐 것을 볼 수 있습니다.
+
+Dev Tools에서는 아래처럼 씁니다. 같은 KQL 문자열을 `kql` query와 `KQL()`에 그대로 넣는 점을 보면 됩니다. ES|QL 안의 문자열에서 따옴표는 `\"`로 씁니다.
+
+```console
+# Query DSL bool.filter
+GET lab-logs/_count
+{
+  "query": {
+    "bool": {
+      "filter": [
+        { "term": { "service.name": "payment" } },
+        { "terms": { "log.level": ["ERROR", "WARN"] } },
+        { "range": { "http.response.status_code": { "gte": 500 } } }
+      ]
+    }
+  }
+}
+
+# Query DSL kql(9.1 GA). Kibana 검색창의 문자열 그대로
+GET lab-logs/_count
+{
+  "query": {
+    "kql": {
+      "query": "service.name: \"payment\" and log.level: (\"ERROR\" or \"WARN\") and http.response.status_code >= 500"
+    }
+  }
+}
+
+# ES|QL WHERE
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE service.name == "payment" AND log.level IN ("ERROR", "WARN") AND http.response.status_code >= 500
+    | STATS c = COUNT(*)
+  """
+}
+
+# ES|QL KQL()
+POST _query?format=txt
+{
+  "query": """
+    FROM lab-logs
+    | WHERE KQL("service.name: \"payment\" and log.level: (\"ERROR\" or \"WARN\") and http.response.status_code >= 500")
+    | STATS c = COUNT(*)
+  """
+}
+
+# SQL이 만든 Query DSL 보기
+POST _sql/translate
+{
+  "query": "SELECT \"host.name\" FROM \"lab-logs\" WHERE \"service.name\" = 'payment' LIMIT 5"
+}
+```
 
 결과가 달라지는 것은 `text` 필드에서입니다.
 - KQL과 Query DSL `match`는 `text` 필드의 analyzer를 탑니다.
@@ -110,7 +180,22 @@ Query DSL은 Transform, datafeed, Watcher처럼 오래전부터 있던 기능이
 
 - **행 수 한도**: ES|QL은 `LIMIT`을 쓰지 않으면 1,000행만 돌려줍니다. 최대는 10,000행입니다. Discover도 10,000행까지만 보여 줍니다. 집계는 전체 데이터로 계산하고, 한도는 반환하는 행에만 걸립니다([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations)).
 - **점수**: ES|QL은 `METADATA _score`를 요청하지 않으면 `MATCH`도 필터로만 동작합니다. 관련도 순서가 필요하면 `METADATA _score`와 `SORT _score DESC`를 같이 씁니다([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).
-- **시간대**: 9.4부터 Discover, 대시보드, Maps의 ES|QL은 Kibana의 `dateFormat:tz`를 따릅니다([Timezone handling](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone)). rule은 이 설정을 쓰지 않습니다. 9.5에서 ES|QL을 쓰는 Elasticsearch query rule은 query 앞에 `SET time_zone`(9.4 GA)이 없으면 UTC로 돕니다. 클러스터 단위 기본 시간대 설정(`esql.query.settings.time_zone`)은 9.6부터입니다. 업무 시간 조건을 rule로 옮길 때는 `SET time_zone="Asia/Seoul";`을 query 앞에 둡니다([Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)).
+- **시간대**: 9.4부터 Discover, 대시보드, Maps의 ES|QL은 Kibana의 `dateFormat:tz`를 따릅니다([Timezone handling](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone)). rule은 이 설정을 쓰지 않습니다. 9.5에서 ES|QL을 쓰는 Elasticsearch query rule은 query 앞에 `SET time_zone`(9.4 GA)이 없으면 UTC로 돕니다. 클러스터 단위 기본 시간대 설정(`esql.query.settings.time_zone`)은 9.6부터입니다. 업무 시간 조건을 rule로 옮길 때는 `SET time_zone="Asia/Seoul";`을 query 앞에 둡니다([Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)). rule에 넣기 전에 Dev Tools에서 같은 query로 시간이 서울 기준으로 잘리는지 봅니다.
+
+  ```console
+  POST _query?format=txt
+  {
+    "query": """
+      SET time_zone = "Asia/Seoul";
+      FROM lab-logs
+      | WHERE @timestamp >= NOW() - 15 minutes AND log.level == "ERROR"
+      | EVAL hour = DATE_EXTRACT("hour_of_day", @timestamp)
+      | WHERE hour >= 9 AND hour < 18
+      | STATS errors = COUNT(*) BY service.name
+    """
+  }
+  ```
+
 - **KQL과 Lucene의 차이**: KQL은 정규식과 fuzzy를 지원하지 않습니다. Lucene은 nested object를 검색하지 못합니다. 두 문법은 연산자 표기도 다르므로(`and`와 `AND`, 범위 표기) 문자열을 그대로 바꿔 넣으면 안 됩니다.
 
 ## 판단 기준

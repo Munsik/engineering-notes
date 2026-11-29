@@ -1,0 +1,114 @@
+# 05. Synonyms API (analysis-nori 플러그인 필요)
+
+# 1. 운영 set과 검증 set. set은 index보다 먼저 만든다
+PUT _synonyms/lab-syn-prod
+{
+  "synonyms_set": [
+    { "id": "laptop", "synonyms": "노트북, 랩탑" },
+    { "id": "typo-galaxy", "synonyms": "겔럭시 => 갤럭시" }
+  ]
+}
+
+PUT _synonyms/lab-syn-validate
+{ "synonyms_set": [ { "id": "seed", "synonyms": "노트북, 랩탑" } ] }
+
+# 2. 운영 index: lenient 기본(true). synonym은 search analyzer에만
+PUT lab-syn-catalog
+{
+  "settings": {
+    "analysis": {
+      "tokenizer": { "ko_tok": { "type": "nori_tokenizer", "decompound_mode": "discard" } },
+      "filter": {
+        "ko_pos": { "type": "nori_part_of_speech" },
+        "ko_syn": { "type": "synonym_graph", "synonyms_set": "lab-syn-prod", "updateable": true }
+      },
+      "analyzer": {
+        "ko_index":  { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase"] },
+        "ko_search": { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase", "ko_syn"] }
+      }
+    }
+  },
+  "mappings": { "properties": { "title": { "type": "text", "analyzer": "ko_index", "search_analyzer": "ko_search" } } }
+}
+
+# 3. 검증 index: 운영과 같은 chain, lenient false, 검증 set만 참조
+PUT lab-syn-validator
+{
+  "settings": {
+    "analysis": {
+      "tokenizer": { "ko_tok": { "type": "nori_tokenizer", "decompound_mode": "discard" } },
+      "filter": {
+        "ko_pos": { "type": "nori_part_of_speech" },
+        "ko_syn": { "type": "synonym_graph", "synonyms_set": "lab-syn-validate", "updateable": true, "lenient": false }
+      },
+      "analyzer": {
+        "ko_index":  { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase"] },
+        "ko_search": { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase", "ko_syn"] }
+      }
+    }
+  },
+  "mappings": { "properties": { "title": { "type": "text", "analyzer": "ko_index", "search_analyzer": "ko_search" } } }
+}
+
+GET _cluster/health/lab-syn-validator?wait_for_status=green&timeout=30s
+
+POST lab-syn-catalog/_bulk?refresh=true
+{ "index": { "_id": "1" } }
+{ "title": "가벼운 랩탑 14인치" }
+{ "index": { "_id": "2" } }
+{ "title": "갤럭시 버즈" }
+
+# 4. 후보 rule을 하나씩 검증 set에 넣고 바로 지운다. 응답의 failures가 비어 있으면 통과
+#    남겨 두면 다음 후보의 검증에도 실패가 섞이고, 검증 index가 다음 open에서 RED가 된다
+PUT _synonyms/lab-syn-validate/cand-1?filter_path=result,reload_analyzers_details._shards.failures
+{ "synonyms": "그리고, 그러나" }
+
+DELETE _synonyms/lab-syn-validate/cand-1
+
+PUT _synonyms/lab-syn-validate/cand-2?filter_path=result,reload_analyzers_details._shards.failures
+{ "synonyms": "갤럭시, galaxy" }
+
+DELETE _synonyms/lab-syn-validate/cand-2
+
+# 5. 통과한 rule만 운영 set에 넣는다. 쓰는 analyzer가 자동으로 reload됨
+PUT _synonyms/lab-syn-prod/galaxy
+{ "synonyms": "갤럭시, galaxy" }
+
+# 6. size 0, _count 결과가 옛 값이면 request cache를 지운다
+POST lab-syn-catalog/_cache/clear?request=true
+
+# 7. 검색어가 어떻게 바뀌는지와 결과 확인
+GET lab-syn-catalog/_validate/query?explain
+{ "query": { "match": { "title": "galaxy" } } }
+
+GET lab-syn-catalog/_validate/query?explain
+{ "query": { "match": { "title": "겔럭시" } } }
+
+GET lab-syn-catalog/_search
+{ "query": { "match": { "title": "노트북" } } }
+
+# set 목록, set 내용, rule 하나 조회
+GET _synonyms
+GET _synonyms/lab-syn-prod
+GET _synonyms/lab-syn-prod/galaxy
+
+# 8. 대량 변경: refresh=false로 넣고 마지막에 reload 한 번
+PUT _synonyms/lab-syn-prod/model3?refresh=false
+{ "synonyms": "모델3, model3" }
+
+PUT _synonyms/lab-syn-prod/earphone?refresh=false
+{ "synonyms": "무선이어폰, 블루투스이어폰" }
+
+# reload 전에는 새 rule이 보이지 않음
+GET lab-syn-catalog/_validate/query?explain
+{ "query": { "match": { "title": "model3" } } }
+
+POST lab-syn-catalog/_reload_search_analyzers
+
+GET lab-syn-catalog/_validate/query?explain
+{ "query": { "match": { "title": "model3" } } }
+
+# 정리
+DELETE lab-syn-validator,lab-syn-catalog
+DELETE _synonyms/lab-syn-validate
+DELETE _synonyms/lab-syn-prod
