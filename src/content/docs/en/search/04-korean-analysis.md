@@ -1,0 +1,280 @@
+---
+title: "Designing a Korean analyzer: Nori and user dictionaries"
+description: How an analyzer is built and how the index analyzer and search analyzer relate, how Nori's three decompound_mode settings change search results and index size, how the default part-of-speech filter removes prefixes and flips meaning, the trap in the stoptags list in the official documentation, why a user dictionary change needs a reindex and how to roll it out, and differences between deployment types, with measurements on Elasticsearch 9.5.7.
+translatedFrom: db1eddb35e016f5a71dedf69192abeadbec4f99f
+sidebar:
+  label: 04. Korean analyzer
+  order: 4
+---
+
+In Korean, particles and endings attach directly to words, and compound nouns are often written without spaces.
+So a default analyzer that splits only on spaces cannot find a document stored as "엘라스틱서치를" (Elasticsearch plus an object particle) with the search term "엘라스틱서치".
+The Nori morphological analyzer solves that, but the results depend heavily on how compound nouns are split, which parts of speech are dropped, and how words missing from the dictionary are added. After a dictionary change, existing documents can even become harder to find.
+
+:::note[Scope]
+- Elasticsearch 9.5.x with the analysis-nori plugin. The official documentation was rechecked in November 2026.
+- Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off, Lucene 10.5.2). The product catalog is 100,000 synthetic documents with made-up brands. Test code and results are in [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
+- Morphological analysis follows the mecab-ko-dic dictionary that Nori uses. The tokens below come from this version, and some words may be analyzed differently in other versions.
+:::
+
+## How an analyzer is built
+
+An analyzer turns text into tokens in three stages ([Anatomy of an analyzer](https://www.elastic.co/docs/manage-data/data-store/text-analysis/anatomy-of-an-analyzer)).
+
+```mermaid
+flowchart LR
+  A["Original text"] --> B["char filter<br/>(character replacement, HTML stripping)"]
+  B --> C["tokenizer<br/>(nori_tokenizer)"]
+  C --> D["token filter<br/>(part of speech, Hanja reading, lowercase, synonyms)"]
+  D --> E["token<br/>(stored in the inverted index or used for search)"]
+```
+
+- The same analyzer runs at index time (documents) and at search time (search terms). To change only the search side, set a separate `search_analyzer` ([Index and search analysis](https://www.elastic.co/docs/manage-data/data-store/text-analysis/index-search-analysis)).
+- A document is found only when the tokens from both analyzers match. Changing only one side changes the results.
+- `keyword` fields use a `normalizer` (lowercasing and similar) instead of an analyzer.
+- Check the result with the `_analyze` API. With `"explain": true` and `"attributes": ["posType", "leftPOS", "morphemes"]`, you also see the parts of speech Nori assigned ([nori_tokenizer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-tokenizer)).
+
+```console
+GET _analyze
+{
+  "tokenizer": "nori_tokenizer",
+  "text": "로봇청소기와 공기청정기를 같이 샀어요",
+  "attributes": ["posType", "leftPOS"],
+  "explain": true
+}
+```
+
+![The result of `_analyze` with `attributes` and `explain`. Each token carries `leftPOS` (part of speech) and `posType`, so you can see in advance which tokens the part-of-speech filter will drop.](../../../../assets/search/analyze-nori-explain.jpg)
+
+## One sentence, five ways
+
+The `nori` analyzer combines `nori_tokenizer`, the part-of-speech filter (`nori_part_of_speech`), Hanja reading conversion (`nori_readingform`) and lowercasing ([nori analyzer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-analyzer)). The three `nori_tokenizer` columns in the table use the tokenizer alone, so particles and endings remain.
+
+| Sentence | standard | `nori` analyzer | tokenizer `discard` (default) | tokenizer `mixed` | tokenizer `none` |
+| --- | --- | --- | --- | --- | --- |
+| 엘라스틱서치를 도입한 은행 | 엘라스틱서치를, 도입한, 은행 | 엘라스틱, 서치, 도입, 은행 | 엘라스틱, 서치, 를, 도입, 하, ᆫ, 은행 | 엘라스틱, 서치, 를, 도입, 한, 하, ᆫ, 은행 | 엘라스틱, 서치, 를, 도입, 한, 은행 |
+| 삼성전자 갤럭시 휴대폰케이스 | 삼성전자, 갤럭시, 휴대폰케이스 | 삼성, 전자, 갤럭시, 휴대, 폰, 케이스 | 삼성, 전자, 갤럭시, 휴대, 폰, 케이스 | 삼성전자, 삼성, 전자, 갤럭시, 휴대폰, 휴대, 폰, 케이스 | 삼성전자, 갤럭시, 휴대폰, 케이스 |
+| 로봇청소기와 공기청정기를 같이 샀어요 | 로봇청소기와, 공기청정기를, 같이, 샀어요 | 로봇, 청소, 기, 공기, 청정기, 사 | 로봇, 청소, 기, 와, 공기, 청정기, 를, 같이, 사, 았, 어요 | 로봇, 청소기, 청소, 기, 와, ... | 로봇, 청소기, 와, 공기, 청정기, 를, 같이, 샀어요 |
+| 가곡역 근처 맛집 | 가곡역, 근처, 맛집 | 가곡, 역, 근처, 맛, 집 | 가곡, 역, 근처, 맛, 집 | 가곡역, 가곡, 역, 근처, 맛집, 맛, 집 | 가곡역, 근처, 맛집 |
+
+The sentences mean "a bank that adopted Elasticsearch", "Samsung Electronics Galaxy phone case", "I bought a robot vacuum and an air purifier together" and "restaurants near Gagok station".
+
+- standard splits on spaces only. "엘라스틱서치를" is one token, so searching for "엘라스틱서치" returns 0 (measured).
+- `discard` splits words registered as compound nouns in the dictionary (삼성전자, 휴대폰, 가곡역) and drops the original form. `none` does not split, and `mixed` emits both the original and the parts.
+- With the tokenizer alone and no part-of-speech filter, particles and endings such as "를", "와" and "았" remain as tokens. Always include the part-of-speech filter in a real analyzer.
+
+## How decompound_mode changes search
+
+I indexed the 100,000-document catalog with the same part-of-speech filter and each of the three `decompound_mode` settings, and sent the same search terms. The expected count is based on the product category.
+
+| Search term | Expected | standard | `discard` | `mixed` | `none` |
+| --- | --- | --- | --- | --- | --- |
+| 이어폰 (earphones) | 7,204 | 0 | 7,204 | 7,204 | 7,204 |
+| 무선 이어폰 (wireless earphones) | 7,204 | 0 | 7,204 | 7,204 | 7,204 |
+| 청소기 (vacuum) | 7,015 | 0 | 7,015 | 7,015 | 7,015 |
+| 휴대폰 (mobile phone, `match`) | 7,131 | 0 | **14,304** | 7,131 | 7,131 |
+| 휴대폰 (`match_phrase`) | 7,131 | 0 | 7,131 | 7,131 | 7,131 |
+| 폰 (phone) | 14,304 | 0 | 14,304 | 14,304 | **0** |
+
+| Index size (inverted index) | standard | `discard` | `mixed` | `none` |
+| --- | --- | --- | --- | --- |
+| `title` | 0.50MB | 0.96MB | 1.08MB | 0.82MB |
+| `description` | 1.64MB | 2.12MB | 2.64MB | 1.80MB |
+
+- `discard` splits "휴대폰" into `휴대` and `폰` and searches them with OR, so it also matched "스마트폰" (smartphone) for 14,304 hits. With `operator: "and"` or `minimum_should_match: "100%"`, only documents that contain both `휴대` and `폰` remain. In a small index with 50 phone case and 50 smartphone products, the default `match` returned 100 and both options returned 50 (experiment H, ECH 9.5.5). `match_phrase` returned the expected 7,131 on the 100,000-document catalog as well.
+- `none` is precise, but it cannot find a compound noun by one of its parts, such as "폰".
+- `mixed` got both right, but its index was the largest (24% larger than `discard` for `description`). And as shown in [05](../05-synonyms/#when-rules-drop-out-with-nori), using `mixed` in the search analyzer makes synonym rules drop out silently.
+
+### Different modes for indexing and search
+
+I also tested indexing with `mixed` and searching with `discard` or `none`.
+
+| Search term | Index `mixed` / search `discard` | Index `mixed` / search `none` |
+| --- | --- | --- |
+| 휴대폰 (`match`) | 14,304 | 7,131 |
+| 폰 | 14,304 | 14,304 |
+| 휴대폰케이스 (phone case, `match_phrase`) | 7,131 | **0** |
+
+Indexing with `mixed` and searching with `none` got both "휴대폰" and "폰" right, but broke phrase search. `mixed` stores the original compound noun as a token spanning two positions, while a search term analyzed with `none` puts the next word at the very next position. When index and search use different `decompound_mode` settings, every case like this has to be checked one by one. So I keep both sides on the same mode.
+
+## The part-of-speech filter and default stoptags
+
+`nori_part_of_speech` removes tokens with the listed parts of speech. The official documentation warns that the default includes prefixes (`XPN`), so "비급여" (non-covered, as in medical billing) is analyzed as "급여" (covered) ([nori_part_of_speech](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-speech)).
+
+The same problem can reverse the meaning.
+
+| Sentence | `nori` default | Word added to user dictionary | `XPN` removed from stoptags |
+| --- | --- | --- | --- |
+| 비급여 항목 안내 (guide to non-covered items) | 급여, 항목, 안내 | 비급여, 항목, 안내 | 비, 급여, 항목, 안내 |
+| 비정상 종료와 재시작 (abnormal shutdown and restart) | 정상, 종료, 시작 | 비정상, 종료, 시작 | 비, 정상, 종료, 재, 시작 |
+
+![The default `nori` analyzer on "비정상 종료와 재시작" (abnormal shutdown and restart). The prefixes "비" (non-) and "재" (re-) are dropped, leaving only `정상` (normal), `종료` (shutdown) and `시작` (start).](../../../../assets/search/analyze-xpn-removed.jpg)
+
+A search for "정상 종료" (normal shutdown) matches documents about "비정상 종료" (abnormal shutdown). With data where a prefix reverses the meaning, such as incident logs or medical and financial documents, check this behavior first. There are two fixes.
+
+- Add only the words whose meaning matters to `user_dictionary_rules`. The word then comes out as a single noun token.
+- Remove `XPN` from `stoptags`. Every prefix stays, so tokens such as "비" and "재" increase.
+
+### Do not copy the default list from the documentation
+
+To change `stoptags`, you copy the default list and remove a few entries. But the default list in the official documentation (`IC`, `MAG`, `MAJ`, `MM`, `SP`, `SSC`, `SSO`, `SC`, `SE`, `XPN`, `XSA`, `XSN`, `XSV`, `UNA`, `NA`, `VSV`) leaves out endings (`EP`, `EF`, `EC`, `ETN`, `ETM`) and particles (`JKS`, `JKC`, `JKG`, `JKO`, `JKB`, `JKV`, `JKQ`, `JX`, `JC`).
+The actual default is Lucene's `KoreanPartOfSpeechStopFilter.DEFAULT_STOP_TAGS`, which includes endings and particles (checked in `lucene/analysis/nori/src/java/org/apache/lucene/analysis/ko/KoreanPartOfSpeechStopFilter.java` on the apache/lucene main branch).
+
+| stoptags | "비정상 종료와 재시작" |
+| --- | --- |
+| Not set (Lucene default) | 정상, 종료, 시작 |
+| Documentation list without `XPN` | 비, 정상, 종료, **와**, 재, 시작 |
+| Lucene list without `XPN` | 비, 정상, 종료, 재, 시작 |
+
+With the documentation list, the particle "와" (and) remained as a token. When you write `stoptags` yourself, start from the Lucene list.
+
+```json
+"stoptags": ["EP", "EF", "EC", "ETN", "ETM", "IC", "JKS", "JKC", "JKG", "JKO", "JKB", "JKV", "JKQ", "JX", "JC",
+             "MAG", "MAJ", "MM", "SP", "SSC", "SSO", "SC", "SE", "XSA", "XSN", "XSV", "UNA", "NA", "VSV"]
+```
+
+This is the Lucene default with only `XPN` removed.
+
+### Numbers and Hanja
+
+- `nori_number` turns both "삼천이백" (three thousand two hundred, in Korean words) and "３.２천" into `3200`. As the official documentation says, use it with `discard_punctuation: false` to keep the decimal point ([nori_number](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-number)).
+- `nori_readingform` converts Hanja (Chinese characters) to their Hangul reading. "鄕歌" became `향가`.
+
+## User dictionary
+
+New words, brands, product names and internal terms that are not in mecab-ko-dic go into a user dictionary. Write one noun per line, and for a compound noun add the parts it should split into ([nori_tokenizer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-tokenizer)).
+
+```text
+오픈서치
+세종시 세종 시
+```
+
+| Method | Setting | Advantage | Watch out |
+| --- | --- | --- | --- |
+| File | `user_dictionary: "userdict_ko.txt"` (relative to the config directory) | Index settings stay light even with a large dictionary | Every node needs the same file. On ECH it is uploaded as a bundle |
+| Inline | `user_dictionary_rules: ["오픈서치", "세종시 세종 시"]` | Versioned together with the index template. No file to distribute | Stored in index settings and the cluster state |
+
+How the file is placed depends on the deployment type.
+
+- **Self-managed**: Put the same file in the config directory of every node. When the file changes, every node has to be updated.
+- **ECH**: Dictionary files are uploaded as a bundle extension. The official documentation warns that if a bundle referenced by a mapping is removed during an upgrade, new nodes cannot recover the cluster state, even when the referencing index is empty and unused ([Upload custom plugins and bundles](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles)).
+- A word that appears twice in the dictionary causes an error by default. With `lenient: true`, duplicates are ignored.
+
+If the dictionary has hundreds to a few thousand lines and is managed in an index template, inline rules are easier to operate. At tens of thousands of lines the cluster state grows, so use a file. I could not find an official figure for how many lines of inline rules start to burden the cluster state.
+
+## What happens when the user dictionary changes
+
+The analyzer reads the dictionary when the index opens and does not read it again. After a dictionary change, the tokens of documents already indexed stay as they were ([Dictionary update behavior for CJK analyzers](https://www.elastic.co/blog/dictionary-update-behavior-for-elasticsearch-cjk-language-analyzers)).
+
+I checked with a single document, "오픈서치에서 이관한 사례" (a case of migrating from OpenSearch).
+
+| Step | Tokens for the search term "오픈서치" | `match_phrase` result |
+| --- | --- | --- |
+| 1. No dictionary | 오픈, 서치 | 1 |
+| 2. Try changing the dictionary on an open index | | 400 error (setting cannot change on an open index) |
+| 3. Close, add "오픈서치" to the dictionary, open | 오픈서치 | **0** |
+| 4. After `_update_by_query` | 오픈서치 | 1 |
+
+Once the word is in the dictionary, the search term is analyzed into the new token (`오픈서치`) right away, but existing documents keep the old tokens (`오픈`, `서치`), so the document was no longer found. Plan a dictionary change together with a reindex.
+
+### Rolling out a change
+
+Choose based on data size and whether the service can tolerate downtime.
+
+```mermaid
+flowchart TD
+  A["Dictionary change needed"] --> B{"Is it a live search index?"}
+  B -->|"Yes"| C["Create a new index with the new analyzer<br/>(update the index template)"]
+  C --> D["_reindex into the new index"]
+  D --> E["Compare results with sample search terms"]
+  E --> F["Switch the alias to the new index"]
+  B -->|"No, a small index"| G["Close, change the dictionary, open"]
+  G --> H["Reindex everything with _update_by_query"]
+  A --> I{"Is it a time-based data stream?"}
+  I -->|"Yes"| J["Change the template, then roll over<br/>old backing indices keep old tokens for their retention period"]
+```
+
+- With the alias switch, the old index keeps serving searches until the switch, so there is no downtime. It needs twice the disk.
+- With close and open, the index cannot serve searches or indexing in between, and results are mixed until `_update_by_query` finishes.
+- In a data stream, the new dictionary applies from the backing index created after rollover. To align older backing indices, reindex them.
+- A dictionary change also changes how synonym rules are analyzed in the same analyzer. Validate the synonym set too ([05](../05-synonyms/#a-safe-change-procedure)).
+
+Whether a word goes into the dictionary or becomes a synonym is covered in [05](../05-synonyms/#dictionary-versus-synonyms). Wrongly split morphemes are fixed with the dictionary, and the same word written differently is handled with synonyms.
+
+## Nori fields in ES|QL
+
+ES|QL uses the field's analyzer only with search functions ([03](../03-esql/#how-text-fields-behave)). I checked on the `discard` catalog.
+
+| Condition | Result |
+| --- | --- |
+| `title == "로봇청소기"` | 0 |
+| `MATCH(title, "로봇청소기")` | 7,015 |
+| `MATCH_PHRASE(title, "로봇청소기")` | 7,015 |
+| `title : "청소기"` | 7,015 |
+
+## Recommended setup
+
+This is the setup I start from for Korean product and document search. Synonyms are added only to the search analyzer, in [05](../05-synonyms/).
+
+```console
+PUT catalog-v1
+{
+  "settings": {
+    "analysis": {
+      "tokenizer": {
+        "ko_tok": {
+          "type": "nori_tokenizer",
+          "decompound_mode": "discard",
+          "discard_punctuation": true,
+          "user_dictionary_rules": ["오픈서치", "비급여", "비정상"]
+        }
+      },
+      "filter": {
+        "ko_pos": { "type": "nori_part_of_speech" }
+      },
+      "analyzer": {
+        "ko_index":  { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase"] },
+        "ko_search": { "tokenizer": "ko_tok", "filter": ["ko_pos", "nori_readingform", "lowercase"] }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "title": { "type": "text", "analyzer": "ko_index", "search_analyzer": "ko_search" },
+      "brand": { "type": "keyword" },
+      "category": { "type": "keyword" }
+    }
+  }
+}
+```
+
+- Use the same `discard` on both the index and search side. It works with synonyms and phrase search stays correct.
+- When `discard` matches too broadly on compound nouns, narrow it in the query with `operator: "and"` or `minimum_should_match`. To rank exact compound-noun matches higher, add a subfield analyzed with `none` and add its score through `should`. That ranking work will come with measurements in the search quality articles.
+- `ko_index` and `ko_search` are identical for now, but split them from the start. Adding synonyms only to the search analyzer later then needs no mapping change.
+- Put a version in the index name and search through an alias (`catalog` → `catalog-v1`). It makes moving to a new index easy when the dictionary changes.
+
+## Decision guide
+
+| Situation | Recommendation |
+| --- | --- |
+| Korean `text` fields | Nori instead of standard. Always include the part-of-speech filter |
+| `decompound_mode` | `discard` for both index and search. Handle compound-noun precision with query options and subfields |
+| Wanting to use `mixed` | Only if the search analyzer has no synonyms. Check the index size increase |
+| Different modes for index and search | Avoid; phrase search can break |
+| Words whose meaning depends on a prefix | Add them to `user_dictionary_rules`. Consider removing `XPN` overall |
+| Writing `stoptags` yourself | Start from the Lucene default list. The documentation list leaves out particles and endings |
+| Dictionary of a few thousand lines or fewer | Inline `user_dictionary_rules`, managed in the index template |
+| Dictionary files on ECH | Do not remove the bundle during an upgrade |
+| Dictionary changes | Plan together with a reindex. For live indices, use a new index and an alias switch |
+| Korean search in ES\|QL | `MATCH`, `MATCH_PHRASE`. Do not use `==` |
+
+## References
+
+- [Korean (nori) analysis plugin](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)
+- [nori_tokenizer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-tokenizer)
+- [nori_part_of_speech](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-speech)
+- [nori_number](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-number)
+- [Anatomy of an analyzer](https://www.elastic.co/docs/manage-data/data-store/text-analysis/anatomy-of-an-analyzer)
+- [Index and search analysis](https://www.elastic.co/docs/manage-data/data-store/text-analysis/index-search-analysis)
+- [Dictionary update behavior for CJK language analyzers](https://www.elastic.co/blog/dictionary-update-behavior-for-elasticsearch-cjk-language-analyzers)
+- [Upload custom plugins and bundles (ECH)](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles)

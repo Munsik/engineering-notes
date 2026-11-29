@@ -1,7 +1,7 @@
 ---
 title: Elastic Stack
 description: Design and operating decisions for building and running Search, Observability and Security on the Elastic Stack, organized into collections by business problem.
-translatedFrom: da98e87b83a16d1b31d76aafb958a5a81e48ef0b
+translatedFrom: 2365bac78b831014792d3479ddccb63ea013aa6b
 ---
 
 Elastic delivers Search, Observability and Security on top of a single engine, Elasticsearch ([Elastic](https://www.elastic.co/)). The use cases differ, but all of them collect, store and search data, so most operating problems are shared: shard design, ingest architecture, incident response, change management.
@@ -18,8 +18,8 @@ The Elastic Stack is a set of products for collecting, storing, searching and vi
 
 | Component | What it does | Main collections |
 | --- | --- | --- |
-| Elasticsearch | Stores, searches and analyzes data. Runs as a cluster of nodes and stores each index split into shards | [Data design](../data/), [Operations](../operations/), [Anomaly Detection in Production](../ml/anomaly-detection/) |
-| Kibana | UI, dashboards, alerts, Stack management | [Change management](../change/), [Anomaly Detection in Production](../ml/anomaly-detection/) |
+| Elasticsearch | Stores, searches and analyzes data. Runs as a cluster of nodes and stores each index split into shards | [Data design](../data/), [Operations](../operations/), [Anomaly Detection in Production](../ml/anomaly-detection/), [Search](../search/) |
+| Kibana | UI, dashboards, alerts, Stack management | [Change management](../change/), [Anomaly Detection in Production](../ml/anomaly-detection/), [Search](../search/) |
 | Elastic Agent and Fleet | Collects logs, metrics and security data from hosts. Fleet manages the agents centrally | [Ingest](../ingest/), [Change management](../change/) |
 | Logstash | Transforms and forwards data | [Ingest](../ingest/) |
 
@@ -32,7 +32,7 @@ flowchart LR
   S["Sources<br/>servers, devices, applications"] --> C
   subgraph X["Change management: every component"]
     direction LR
-    C["Elastic Agent, Fleet, Logstash<br/>(Ingest)"] --> E["Elasticsearch<br/>(Data design, Operations,<br/>Anomaly Detection)"]
+    C["Elastic Agent, Fleet, Logstash<br/>(Ingest)"] --> E["Elasticsearch<br/>(Data design, Operations,<br/>Anomaly Detection, Search)"]
     E --> K["Kibana<br/>(Anomaly Detection)"]
   end
 ```
@@ -46,6 +46,7 @@ flowchart LR
 | [Operations](../operations/) | Routine checks, RED and YELLOW, node failures, full disks, slowdowns, recoverability, diagnostics in air-gapped networks, the first 30 minutes of an incident |
 | [Change management](../change/) | Keeping upgrades, configuration changes, templates, pipelines and Kibana objects reversible and managed as code |
 | [Anomaly Detection in Production](../ml/anomaly-detection/) | Designing ML anomaly detection jobs, reading the results, handling noise, day-to-day operations |
+| [Search](../search/) | Choosing a query language, keeping Query DSL and ES\|QL queries light, the Korean analyzer (Nori) and user dictionaries, running the Synonyms API |
 
 ## Reading order
 
@@ -55,3 +56,4 @@ This is the order I recommend.
 - If you have just inherited a running cluster, start with [routine checks](../operations/01-daily-checks/) and [the first 30 minutes of an incident](../operations/10-incident-runbook/) in Operations.
 - If an upgrade or a large change is coming up, start with [01 in Change management](../change/01-change-map/).
 - If you are rolling out anomaly detection, read [Anomaly Detection in Production](../ml/anomaly-detection/) from the beginning.
+- If searches are slow or Korean search results look wrong, start with 01 in [Search](../search/).
