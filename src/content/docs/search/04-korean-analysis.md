@@ -43,6 +43,8 @@ GET _analyze
 }
 ```
 
+![`_analyze`에 `attributes`와 `explain`을 준 결과. token마다 `leftPOS`(품사)와 `posType`이 붙어, 품사 필터에서 어떤 token이 빠질지 미리 볼 수 있습니다.](../../../assets/search/analyze-nori-explain.jpg)
+
 ## 같은 문장을 다섯 가지로 나눠 보기
 
 `nori` analyzer는 `nori_tokenizer`, 품사 필터(`nori_part_of_speech`), 한자 변환(`nori_readingform`), 소문자 변환을 묶은 analyzer입니다([nori analyzer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-analyzer)). 아래 표의 `nori_tokenizer` 세 열은 tokenizer만 쓴 결과라 조사와 어미가 남아 있습니다.
@@ -102,6 +104,8 @@ GET _analyze
 | --- | --- | --- | --- |
 | 비급여 항목 안내 | 급여, 항목, 안내 | 비급여, 항목, 안내 | 비, 급여, 항목, 안내 |
 | 비정상 종료와 재시작 | 정상, 종료, 시작 | 비정상, 종료, 시작 | 비, 정상, 종료, 재, 시작 |
+
+![기본 `nori` analyzer로 "비정상 종료와 재시작"을 분석한 결과. 접두사 "비"와 "재"가 빠져 `정상`, `종료`, `시작`만 남습니다.](../../../assets/search/analyze-xpn-removed.jpg)
 
 "정상 종료"를 찾으면 "비정상 종료" 문서가 걸립니다. 장애 로그나 의료, 금융 문서처럼 접두사가 뜻을 뒤집는 데이터에서는 이 동작을 먼저 확인합니다. 해결 방법은 두 가지입니다.
 

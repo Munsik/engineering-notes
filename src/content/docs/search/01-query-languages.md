@@ -31,6 +31,8 @@ sidebar:
 
 KQL은 Kibana에서만 쓰는 언어로 알려져 있지만, 9.1부터 Query DSL의 [`kql` query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query)가 GA여서 `_search`에서도 받습니다(9.0은 preview). ES|QL에서는 `KQL()` 함수로 씁니다. 그래서 같은 KQL 문자열을 Kibana 검색창, `_search`, ES|QL 세 곳에서 그대로 씁니다.
 
+![Discover 검색창의 언어 메뉴. 같은 화면에서 KQL과 Lucene을 고르고, 오른쪽 위 "Query in ES|QL"로 ES|QL 편집기로 바꿉니다.](../../../assets/search/discover-language-switch.jpg)
+
 ## 고르는 순서
 
 먼저 "결과를 누가, 어떤 형태로 쓰는가"를 묻습니다. 아래 순서는 제가 고객과 언어를 정할 때 쓰는 방법입니다.
@@ -79,6 +81,8 @@ flowchart TD
 
 그래서 KQL로 만든 조건을 ES|QL `WHERE`로 옮기면 건수가 줄어들 수 있습니다. 옮길 때는 `KQL()`이나 `MATCH()`로 감싸면 같은 결과가 나옵니다. 자세한 내용은 [03](../03-esql/#text-필드에서-생기는-차이)에 있습니다.
 
+![ES|QL 편집기에서 KQL 문자열을 `KQL()`로 감싼 query. 같은 조건을 KQL 검색창에 넣었을 때와 같은 1,325건이 나옵니다(ECH 9.5.5 lab).](../../../assets/search/discover-esql-kql-function.jpg)
+
 ## 기능별로 받는 언어
 
 같은 조건을 여러 기능에 쓰려면 기능이 어떤 언어를 받는지 알아야 합니다.
@@ -99,6 +103,8 @@ flowchart TD
 | Watcher | search input에 Query DSL | [Watcher](https://www.elastic.co/docs/explore-analyze/alerting/watcher) |
 
 Query DSL은 Transform, datafeed, Watcher처럼 오래전부터 있던 기능이 공통으로 받는 언어입니다. ES|QL은 대시보드, 알림, agent, workflow처럼 최근 기능으로 넓어지고 있습니다. KQL은 Security rule, Timeline, SLO처럼 조건만 거는 화면에 남아 있습니다. 그래서 운영 중인 환경에서는 같은 조건이 세 언어로 흩어져 있는 경우가 많고, 조건을 바꿀 때 어느 기능에 어떤 언어로 들어가 있는지부터 찾게 됩니다.
+
+![Elasticsearch query rule을 만드는 화면. 한 rule 유형 안에서 KQL or Lucene, Query DSL, ES|QL 중 하나를 고릅니다.](../../../assets/search/es-query-rule-query-type.jpg)
 
 ## 옮겨 쓸 때 달라지는 점
 

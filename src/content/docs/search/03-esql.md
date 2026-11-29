@@ -126,6 +126,10 @@ POST _query
 | `TO_LOWER(service.name) == "payment"` | `LuceneCountOperator` | 10ms |
 | `EVAL s = CONCAT(service.name, "") \| WHERE s == "payment"` | `LuceneSourceOperator` + `ValuesSourceReaderOperator` + `FilterOperator` | 113ms |
 
+profile을 열지 않아도 Discover의 ES|QL 편집기 아래에 처리한 문서 수가 나옵니다. 조건에 맞는 문서 수보다 훨씬 크면 pushdown이 안 된 경우로 봅니다.
+
+![Discover ES|QL 편집기 아래의 처리 문서 수. 계산한 열에 조건을 건 위쪽 query는 6만 건을 모두 읽었고, 필드를 그대로 비교한 아래쪽 query는 1건으로 끝났습니다(ECH 9.5.5 lab).](../../../assets/search/esql-documents-processed.jpg)
+
 9.5.7에서는 `TO_LOWER`를 씌운 비교도 내려갔습니다. planner가 버전마다 좋아지므로, 어떤 함수가 내려가는지 외우기보다 profile로 확인하는 편이 정확합니다.
 계산한 열에 조건을 거는 것은 내려가지 않았습니다. 필드 값을 그대로 비교할 수 있으면 `EVAL` 앞에서 거르고, 계산이 꼭 필요한 조건은 색인 시점에 필드로 만들어 둡니다.
 
@@ -194,6 +198,10 @@ FROM lab-logs
 | `profile: true` | GA | operator별 시간과 pushdown 여부. 형식은 바뀔 수 있어 자동화에 쓰지 않음 |
 | Query activity | 9.4 preview | 실행 중인 ES\|QL, DSL, EQL, SQL을 보고 취소 |
 | Query logging | 9.4 preview | 기준 시간을 넘은 query를 data stream에 기록. 9.1부터는 ES\|QL 전용 파일 로그도 있음 |
+
+![Discover Inspect의 Statistics 탭. 처리한 문서 수와 Elasticsearch가 query를 처리한 시간을 Kibana가 그린 시간과 나눠 봅니다.](../../../assets/search/esql-inspect-statistics.jpg)
+
+![Query activity 화면. 실행 중인 query를 언어와 상관없이 보고, 오른쪽 버튼으로 취소합니다.](../../../assets/search/query-activity.jpg)
 
 ## 판단 기준
 

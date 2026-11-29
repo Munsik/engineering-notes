@@ -56,6 +56,8 @@ rule을 두는 방법은 네 가지입니다.
 | 파일(`synonyms_path`) | 모든 노드에 파일을 맞춘 뒤 reload API 호출 | index-time synonym이 꼭 필요할 때. Serverless에서는 쓸 수 없음 |
 | inline(`synonyms`) | index 설정 변경 | 시험용. 많아지면 cluster state가 커짐 |
 
+![Kibana의 Synonyms 화면(Elasticsearch, Relevance, Synonyms). API로 만든 set의 rule이 그대로 보이고, 여기서 고쳐도 같은 set이 바뀝니다.](../../../assets/search/synonyms-ui-set.jpg)
+
 Synonyms API와 Kibana UI로 만든 set은 search time에만 씁니다. index-time synonym이 필요하면 파일이나 inline rule을 `synonym` filter에 둡니다([Configure synonyms](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms#synonyms-store-synonyms)). 실측에서 `synonyms_set`과 `updateable: true`를 둔 filter를 index analyzer에 넣으면 매핑 단계에서 `analyzer [a] contains filters [s] that are not allowed to run in index time mode` 오류가 났습니다.
 
 ### 구성
@@ -110,6 +112,8 @@ PUT catalog-v2
 - set을 관리하려면 `manage_search_synonyms` cluster 권한이 필요합니다.
 - 결과는 `_validate/query?explain`으로 봅니다. 위와 같은 analyzer chain에서 "겔럭시"는 `title:갤럭시`로, "galaxy"는 `Synonym(title:galaxy title:갤럭시)`로 바뀌었습니다(ECH 9.5.5 실측).
 
+![`_validate/query?explain` 결과. rule이 적용되면 검색어 galaxy가 `Synonym(title:galaxy title:갤럭시)`로 바뀝니다.](../../../assets/search/validate-query-synonym.jpg)
+
 ### rule 형식
 
 | 형식 | 예 | 동작 |
@@ -117,6 +121,8 @@ PUT catalog-v2
 | 같은 말(양방향) | `노트북, 랩탑` | 어느 쪽으로 찾아도 둘 다 찾음(`expand: true`가 기본) |
 | 단방향 | `겔럭시 => 갤럭시` | 왼쪽으로 찾으면 오른쪽으로 바꿈. 오타 교정에 씀 |
 | 여러 단어 | `무선 이어폰, 블루투스 이어폰` | `synonym_graph`가 graph로 처리 |
+
+![Synonyms 화면에서 rule을 추가할 때 고르는 형식. Equivalent는 양방향, Explicit은 `=>` 단방향 rule입니다.](../../../assets/search/synonyms-ui-rule-type.jpg)
 
 rule의 각 단어도 synonym filter 앞의 analyzer chain(Nori tokenizer, 품사 필터, 소문자)으로 분석됩니다. 그래서 rule에 쓴 단어가 analyzer에서 어떻게 나오는지가 rule의 성패를 정합니다. 아래 함정이 모두 여기서 생깁니다.
 

@@ -170,7 +170,7 @@ Engineering Notes
 - [x] 6-3. ES|QL로 검색할 때 빠르게 쓰는 법 `발행` (`search/03-esql.md`)
 - [x] 6-4. 한국어 분석기 설계: Nori와 사용자 사전 `발행` (`search/04-korean-analysis.md`)
 - [x] 6-5. 사전에 없는 말은 synonym으로: Synonyms API 운영 `발행` (`search/05-synonyms.md`)
-- [ ] 6-1에서 6-5 화면 캡처 12장 `미착수` (목록: `planning/captures/search-captures.md`)
+- [x] 6-1에서 6-5 화면 캡처 13장 `완료` (목록: `planning/captures/search-captures.md`)
 - [ ] 6-1에서 6-5 영문판 `미착수`
 - [ ] 6-6. semantic search를 도입하기 전에 무엇을 측정해야 하는가 `미착수`
 - [ ] 6-7. 외부 embedding, LLM 제공자가 바뀌어도 버티는 설계 `미착수`

@@ -48,6 +48,8 @@ filter context라고 해서 모두 cache에 들어가지는 않습니다([Node q
 
 `filter`에 둔 쪽이 `terms`, `range`와 둘을 묶은 조건까지 cache에 올렸습니다. `term` 하나만 둔 경우는 문서 설명대로 한 번도 cache되지 않았습니다. `must`에서도 항목 하나가 cache에 들어갔는데, 공식 문서는 filter context 밖의 query는 cache 대상이 아니라고 설명하므로 어느 절이 들어갔는지는 확인하지 못했습니다(확인 필요). 100만 건 단일 segment에서는 두 방식 모두 수 ms 안이라 시간 차이는 의미 있게 재지 못했습니다. 점수 계산과 cache의 차이는 문서 수와 동시 요청이 늘수록 커집니다.
 
+![Search Profiler. `must`에 둔 조건은 Lucene query에 `+`로, `filter`에 둔 조건은 `#`으로 표시됩니다. `#`은 점수를 계산하지 않는 절입니다.](../../../assets/search/search-profiler-must-filter.jpg)
+
 ## bool의 네 가지 절
 
 | 절 | 의미 | 점수 | 이럴 때 |
@@ -134,6 +136,8 @@ GET lab-logs/_search
 | `term host.name: host-00007` | 0건 | 1,499건 | 1,499건 |
 | `term host.ip: 10.0.0.0/24` | 0건 | 300,000건 | 300,000건 |
 | `match_phrase message` 10건 반환 | 6ms | 358ms | 322ms |
+
+![매핑 없이 넣은 index의 Mappings 화면. `host.name`은 Text와 keyword multi-field 두 개로, `host.ip`도 ip가 아니라 Text로 잡혔습니다.](../../../assets/search/index-mapping-dynamic-host.jpg)
 
 표에서 볼 것은 세 가지입니다.
 
