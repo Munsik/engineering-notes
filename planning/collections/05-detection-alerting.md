@@ -115,6 +115,8 @@
 - 지표: 모든 job이 `opened`가 될 때까지 걸린 시간, `node_concurrent_job_allocations`를 바꿨을 때 차이, ML node 메모리 사용
 - 같은 탐지 범위를 job N개와 `partition_field_name` job 1개로 만들어 `model_bytes` 비교
 - upgrade mode를 켜고 끌 때 job과 datafeed 상태 변화 기록
+- lab에는 이미 job 80개(열린 job 13개)가 있습니다. 시험 job은 `lab-many-` 접두사와 `lab-many` group으로 만들고 끝나면 지웁니다. 기존 job은 건드리지 않습니다
+- lab ML node는 32GB 1대이고 autoscaling이 켜져 있습니다. 메모리가 모자라면 ML node가 늘어날 수 있으므로, 늘어나는 시점과 걸리는 시간도 기록합니다(비용이 들기 때문에 상한을 정하고 진행)
 - 산출물: 생성과 정리 스크립트, 측정 결과 JSON
 
 ### 공식 출처
@@ -129,7 +131,8 @@
 - [x] `max_open_jobs` 기본 512, 최대 512, cluster 전체 동적 설정이고 node마다 다르면 가장 낮은 값을 씀 (2026-11-30, 설정 문서)
 - [x] `max_machine_memory_percent` 기본 30, 범위 5에서 200 (2026-11-30)
 - [x] `node_concurrent_job_allocations` 기본 2, `max_lazy_ml_nodes` 기본 0 (2026-11-30)
-- [ ] ECH에서 위 설정을 바꿀 수 있는지(operator 전용 여부 포함)
+- [x] lab(ECH 9.5.5)에서 본 cluster 설정: persistent로 `max_lazy_ml_nodes: 1`, `max_ml_node_size: 65536Mb`, `use_auto_machine_memory_percent: true`가 들어가 있음. ML autoscaling이 켜진 배포의 값으로 보이며, ECH가 넣는 값인지는 확인 필요 (2026-11-30)
+- [ ] ECH에서 위 설정을 사용자가 바꿀 수 있는지(operator 전용 여부 포함)
 - [ ] upgrade mode가 켜진 동안 datafeed와 job의 동작, 업그레이드 절차 문서의 현재 권장
 - [ ] job health rule의 대상 지정(group, `*`)과 job 수가 많을 때 rule 실행 비용
 
