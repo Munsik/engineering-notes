@@ -115,8 +115,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - [x] EIS region: 도쿄(ap-northeast-1)를 포함한 8개 AWS region. ECH는 가장 가까운 region으로 보내고 self-managed(Cloud Connect)는 us-east-1. region preference는 Stack GA 9.5. Jina 요청은 Elastic 인프라 안에서만 처리 (2026-11-30)
 - [x] EIS Jina 모델의 데이터 보관 0일, 학습 미사용 (2026-11-30, 모델 목록 CSV)
 - [x] rate limit(조직, 모델별): Jina v5 small과 nano는 검색 분당 60,000 요청과 6,000,000 token, 색인 분당 30,000 요청과 30,000,000 token. v3는 검색과 색인 모두 분당 6,000 요청. reranker v2, v3, v3.5는 분당 600 요청과 6,000,000 token. 넘으면 429 (2026-11-30, rate limit 문서)
-- [ ] Jina v5 text small 상태가 문서마다 다름: EIS 페이지는 Stack preview 9.4, 모델 목록 CSV는 GA 9.3. 쓸 때 다시 확인하고 기준 블록에 적음
-- [ ] text small endpoint에서 `dimensions`를 줄일 수 있는지(문서 예시는 omni 모델만)
+- [ ] Jina v5 text small 상태가 문서마다 다름: EIS 페이지는 Stack preview 9.4, 모델 목록 CSV는 GA 9.3. lab(ECH 9.5.5)의 endpoint metadata는 `status: ga`. 쓸 때 다시 확인하고 기준 블록에 적음
+- [x] text small endpoint에서 `dimensions: 256`으로 endpoint를 만들면 256차원 vector가 나옴. 기본 endpoint는 1024차원, `cosine`, 처리 region `ap-northeast-1`, chunking `sentence` 250/1 (2026-11-30, lab ECH 9.5.5 실행)
 - [x] `semantic_text` dense 질의의 pre-filter: Stack GA 9.3 (2026-11-30)
 - [ ] `linear` retriever의 GA 버전과 normalizer 종류
 - [ ] ES|QL `FORK`, `FUSE`, `RERANK`의 9.5 상태
