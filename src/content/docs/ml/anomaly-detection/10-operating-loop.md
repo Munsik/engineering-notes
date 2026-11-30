@@ -108,7 +108,7 @@ Elastic 안에서 판정을 남길 수 있는 곳은 네 군데입니다.
 | alert의 workflow status와 workflow tags | Alerts 페이지에서 바로 **Acknowledge**, **Edit tags**. alert 문서의 `kibana.alert.workflow_status`, `kibana.alert.workflow_tags`에 남아 ES\|QL로 셀 수 있음 | Alerts 페이지가 9.5.5에서 technical preview. lab에서 Acknowledge는 됐지만 누가 바꿨는지는 문서에 남지 않았고, Edit tags는 "Failed to update tags for alert"로 실패함. ML alert의 status와 tags를 바꾸는 공개 API는 찾지 못함(Security detection alert용 API만 있음) |
 | Case | 조사 내용, 여러 alert, 첨부를 한곳에 모음 | 판정 값을 정해진 필드로 집계하기 어려움 |
 | 판정 index | 필드를 정해 두므로 집계가 쉬움. alert와 `LOOKUP JOIN` 가능 | 쓰는 방법을 만들어야 함 |
-| annotation | Single Metric Viewer와 Anomaly Explorer 차트에 보임 | Elasticsearch에 annotation을 쓰는 공개 API가 없음. Kibana 화면에서만 만듦 |
+| annotation | Single Metric Viewer와 Anomaly Explorer 차트에 보임 | Elasticsearch, Kibana 공개 API reference에서 annotation을 만드는 API를 찾지 못함. Kibana 화면에서 만듦 |
 
 ![Stack Management Alerts 페이지에서 anomaly detection alert의 행 메뉴를 연 화면. Acknowledge, Mark as untracked, Snooze, Edit tags가 있고 페이지 제목 옆에 Technical preview 표시가 있습니다.](../../../../assets/ml-ad/loop-alert-row-actions.jpg)
 
