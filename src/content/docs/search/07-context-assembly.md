@@ -43,12 +43,12 @@ flowchart LR
 | --- | --- | --- |
 | 1등 chunk 하나 | 짧고 출처가 분명합니다 | 1등이 틀리면 답이 없습니다 |
 | 상위 몇 개 chunk | 1등이 틀려도 뒤에서 보완합니다 | 관련 없는 chunk가 섞이면 모델이 헷갈립니다 |
-| chunk와 앞뒤 절 | 잘린 문맥을 되살립니다 | 같은 문서가 길어집니다 |
+| chunk와 앞뒤 절 | 잘린 문맥을 이어 줍니다 | 같은 문서가 길어집니다 |
 | 문서 전체 | 문맥이 다 있습니다 | 길고, 출처를 절 단위로 달 수 없습니다 |
 
 ### 실측: 같은 질문, 다른 단위
 
-질문 8개마다 검색 결과에서 1등 chunk, 상위 3개, 상위 10개, 1등 chunk가 속한 문서 전체를 각각 넘겼습니다. 핵심 사실이 답에 있는지 봤습니다.
+질문 8개마다 검색 결과에서 1등 chunk, 상위 3개, 상위 10개, 1등 chunk가 속한 문서 전체를 각각 넘겼습니다. 답에 필요한 사실이 들어 있는지 봤습니다.
 
 | 질문 | 1등 chunk | 상위 3개 | 상위 10개 | 문서 전체 |
 | --- | --- | --- | --- | --- |
@@ -78,7 +78,7 @@ context 크기는 1등 chunk가 140자 안팎, 상위 3개가 500자 안팎, 상
 ### Elastic에서는
 
 - 미리 절 단위로 넣은 index라면 같은 문서의 다른 절은 `doc_id`로 바로 가져옵니다. 06처럼 `doc_id`, `section` 필드를 두는 이유입니다.
-- 문서 하나를 `semantic_text`에 통째로 넣은 index에서는 semantic highlighting으로 관련 chunk만 꺼냅니다. `number_of_fragments`와 `order: score`로 상위 몇 개를 고르고, `highlight_query`에 `match_all`을 주면 모든 chunk를 원래 순서대로 받습니다([Search and retrieve semantic_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval#highlighting-fragments)).
+- 문서 하나를 `semantic_text`에 통째로 넣은 index에서는 semantic highlighting으로 관련 chunk만 가져옵니다. `number_of_fragments`와 `order: score`로 상위 몇 개를 고르고, `highlight_query`에 `match_all`을 주면 모든 chunk를 원래 순서대로 받습니다([Search and retrieve semantic_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval#highlighting-fragments)).
 
 ```json
 POST lab-rl-a4b/_search

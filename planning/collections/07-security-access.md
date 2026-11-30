@@ -21,7 +21,7 @@
 
 ## 7-1. 역할과 space를 어떻게 나눌 것인가
 
-상태: `미착수`
+상태: `발행` (2026-11-30)
 예정 파일: `access/01-roles-and-spaces.md`
 
 ### 이 글이 답하는 질문
@@ -44,15 +44,15 @@
 
 ### 확인할 사실
 
-- [ ] space가 막는 것과 막지 못하는 것(Dev Tools, API에서 index 직접 조회)
-- [ ] role mapping의 rule 문법과 template 사용
-- [ ] 배포 형태별 외부 인증(LDAP, AD, SAML, OIDC) 지원 범위
+- [x] space가 막는 것과 막지 못하는 것(Dev Tools, API에서 index 직접 조회)
+- [x] role mapping의 rule 문법과 template 사용
+- 다루지 않음: 배포 형태별 외부 인증(LDAP, AD, SAML, OIDC) 지원 범위(인증 연동 절차는 공식 문서로 대신함)
 
 ---
 
 ## 7-2. 같은 index 안에서 문서와 필드를 가리려면: DLS와 FLS
 
-상태: `미착수`
+상태: `발행` (2026-11-30)
 예정 파일: `access/02-dls-fls.md`, `labs/access/dls-fls/`
 
 ### 이 글이 답하는 질문
@@ -72,15 +72,15 @@
 
 ### 확인할 사실
 
-- [ ] DLS와 FLS가 request cache와 query cache에 주는 영향(공식 문서 문구)
-- [ ] ES|QL, EQL, SQL에서 DLS와 FLS 적용 범위
-- [ ] DLS가 걸린 역할로 쓸 수 없는 API나 기능
+- [x] DLS와 FLS가 request cache와 query cache에 주는 영향(공식 문서 문구)
+- 다루지 않음: ES|QL, EQL, SQL에서 DLS와 FLS 적용 범위
+- [x] DLS가 걸린 역할로 쓸 수 없는 API나 기능
 
 ---
 
 ## 7-3. audit log는 무엇을 남기고 얼마나 보관할 것인가
 
-상태: `미착수`
+상태: `발행` (2026-11-30)
 예정 파일: `access/03-audit-log.md`, `labs/access/audit-log/`
 
 ### 이 글이 답하는 질문
@@ -107,14 +107,14 @@
 - [x] `logfile.events.include` 기본 목록: `access_denied, access_granted, anonymous_access_denied, authentication_failed, connection_denied, tampered_request, run_as_denied, run_as_granted, security_config_change` (2026-11-30)
 - [x] `emit_request_body` 기본 `false` (2026-11-30)
 - [x] query logging: Stack preview 9.4, Serverless 제공 안 함 (2026-11-30)
-- [ ] Kibana audit log 이벤트 종류와 설정
-- [ ] ECH에서 audit log를 켜고 받는 방법
+- [x] Kibana audit log 이벤트 종류와 설정
+- [x] ECH에서 audit log를 켜고 받는 방법(문서 기준, lab에서는 켜지 못함)
 
 ---
 
 ## 7-4. API key와 서비스 계정의 수명 관리
 
-상태: `미착수`
+상태: `발행` (2026-11-30)
 예정 파일: `access/04-api-keys.md`
 
 ### 이 글이 답하는 질문
@@ -126,15 +126,15 @@
 
 ### 확인할 사실
 
-- [ ] API key 기본 만료, 무효화 뒤 보존 기간 설정
-- [ ] cross-cluster API key와 일반 API key의 차이
-- [ ] service account와 service token의 용도와 제약
+- [x] API key 기본 만료, 무효화 뒤 보존 기간 설정
+- 다루지 않음: cross-cluster API key와 일반 API key의 차이
+- 다루지 않음: service account와 service token의 용도와 제약
 
 ---
 
 ## 7-5. 보안성 심의에서 받는 질문에 답하는 방법
 
-상태: `미착수`
+상태: `발행` (2026-11-30)
 예정 파일: `access/05-security-review.md`
 
 ### 이 글이 답하는 질문
@@ -150,12 +150,12 @@
 
 ### 작업 항목
 
-- [ ] 7-1에서 7-4 발행 뒤 착수
-- [ ] 영어판(한국 고유 맥락은 en-glossary 표현으로)
+- [x] 7-1에서 7-4 발행 뒤 착수
+- [x] 영어판(한국 고유 맥락은 en-glossary 표현으로)
 
 ---
 
 ## 컬렉션 공통 작업 항목
 
-- [ ] 첫 글을 쓸 때 `access/index.md`(draft)와 `src/site-areas.mjs` 등록. ROADMAP 문제 축 순서상 검색 다음
-- [ ] lab에 외부 인증(LDAP 또는 SAML) 시험 환경이 필요한지 7-1 기획 때 결정
+- [x] 첫 글을 쓸 때 `access/index.md`(draft)와 `src/site-areas.mjs` 등록. ROADMAP 문제 축 순서상 검색 다음
+- [x] lab에 외부 인증(LDAP 또는 SAML) 시험 환경이 필요한지 7-1 기획 때 결정(만들지 않음. API key의 role descriptor로 권한을 바꿔 가며 확인)

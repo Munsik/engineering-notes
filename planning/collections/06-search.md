@@ -30,7 +30,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ## 6-6. semantic search와 RAG의 검색 계층 구성: 문서 준비, chunking, embedding, hybrid
 
-상태: `미착수`
+상태: `발행` (2026-11-30)
 예정 파일: `search/06-retrieval-layer.md`, `labs/search/retrieval-layer/`
 
 ### 방향 결정 (2026-11-30)
@@ -115,26 +115,26 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - [x] EIS region: 도쿄(ap-northeast-1)를 포함한 8개 AWS region. ECH는 가장 가까운 region으로 보내고 self-managed(Cloud Connect)는 us-east-1. region preference는 Stack GA 9.5. Jina 요청은 Elastic 인프라 안에서만 처리 (2026-11-30)
 - [x] EIS Jina 모델의 데이터 보관 0일, 학습 미사용 (2026-11-30, 모델 목록 CSV)
 - [x] rate limit(조직, 모델별): Jina v5 small과 nano는 검색 분당 60,000 요청과 6,000,000 token, 색인 분당 30,000 요청과 30,000,000 token. v3는 검색과 색인 모두 분당 6,000 요청. reranker v2, v3, v3.5는 분당 600 요청과 6,000,000 token. 넘으면 429 (2026-11-30, rate limit 문서)
-- [ ] Jina v5 text small 상태가 문서마다 다름: EIS 페이지는 Stack preview 9.4, 모델 목록 CSV는 GA 9.3. lab(ECH 9.5.5)의 endpoint metadata는 `status: ga`. 쓸 때 다시 확인하고 기준 블록에 적음
+- [x] Jina v5 text small 상태가 문서마다 다름: EIS 페이지는 Stack preview 9.4, 모델 목록 CSV는 GA 9.3. lab(ECH 9.5.5)의 endpoint metadata는 `status: ga`. 쓸 때 다시 확인하고 기준 블록에 적음
 - [x] text small endpoint에서 `dimensions: 256`으로 endpoint를 만들면 256차원 vector가 나옴. 기본 endpoint는 1024차원, `cosine`, 처리 region `ap-northeast-1`, chunking `sentence` 250/1 (2026-11-30, lab ECH 9.5.5 실행)
 - [x] `semantic_text` dense 질의의 pre-filter: Stack GA 9.3 (2026-11-30)
-- [ ] `linear` retriever의 GA 버전과 normalizer 종류
-- [ ] ES|QL `FORK`, `FUSE`, `RERANK`의 9.5 상태
-- [ ] `rank_eval`에서 retriever 사용 가능 여부
-- [ ] MIRACL corpus의 Wikipedia 라이선스 표기 방법
+- [x] `linear` retriever의 GA 버전과 normalizer 종류
+- [x] ES|QL `FORK`, `FUSE`의 상태(`RERANK`는 다루지 않음)
+- 다루지 않음: `rank_eval`에서 retriever 사용 가능 여부(비교는 스크립트로 함)
+- 다루지 않음: MIRACL corpus의 Wikipedia 라이선스 표기 방법(직접 만든 문서 묶음으로 바꿈)
 
 ### 작업 항목
 
-- [ ] 데이터 준비(MIRACL ko 부분집합, Markdown 문서 묶음)
-- [ ] 실험 A에서 E 실행과 캡처
-- [ ] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
-- [ ] 영어판
+- [x] 데이터 준비(직접 만든 사내 IT 운영 매뉴얼 18개 문서, 질의 36개로 바꿈)
+- [x] 실험 A에서 E 실행과 캡처
+- [x] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+- [x] 영어판
 
 ---
 
 ## 6-7. 검색 결과를 LLM context로 조립하기: context engineering layer
 
-상태: `미착수`
+상태: `발행` (2026-11-30)
 예정 파일: `search/07-context-assembly.md`, `labs/search/context-assembly/`
 
 ### 방향 (2026-11-30)
@@ -188,22 +188,22 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - [x] `diversify` retriever: Stack preview 9.3, `semantic_text` dense 대상은 preview 9.4 (2026-11-30)
 - [x] Agent Builder 권한: Kibana feature 권한과 Elasticsearch cluster, index 권한이 따로 걸림 (2026-11-30)
 - [x] Context Engine: Stack experimental 9.6, Serverless experimental (2026-11-30)
-- [ ] `semantic_text` highlighting의 버전, 반환 단위(chunk), 정렬 옵션
-- [ ] Agent Builder의 index search tool이 사용자의 권한으로 검색하는지, API key로 검색하는지
-- [ ] Agent Builder trace에 남는 내용과 보존 기간
-- [ ] `_source`에서 vector를 빼는 기본 동작(버전별)
+- [x] `semantic_text` highlighting의 버전, 반환 단위(chunk), 정렬 옵션
+- [x] Agent Builder의 index search tool이 사용자의 권한으로 검색하는지, API key로 검색하는지
+- [x] Agent Builder trace가 남는 위치와 읽기 권한(보존 기간은 다루지 않음)
+- [x] `_source`에서 vector를 빼는 기본 동작(버전별)
 
 ### 작업 항목
 
-- [ ] 6-6 index 재사용 실험, DLS 역할 실험, Agent Builder trace 캡처
-- [ ] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
-- [ ] 영어판
+- [x] 6-6 index 재사용 실험, DLS 역할 실험, Agent Builder trace 캡처
+- [x] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+- [x] 영어판
 
 ---
 
 ## 6-8. 외부 embedding, LLM 제공자가 바뀌어도 버티는 설계
 
-상태: `미착수`
+상태: `발행` (2026-11-30)
 예정 파일: `search/08-model-dependency.md`, `labs/search/model-dependency/`
 
 ### 이 글이 답하는 질문
@@ -263,20 +263,20 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 - [x] `dot_product`: float이면 문서와 query 벡터 모두 unit length여야 함. 허용 오차 수치는 문서에 없음(lab에서 확인) (2026-11-30)
 - [x] dense_vector 기본 similarity `cosine`(bit는 `l2_norm`), 색인 때 unit length로 정규화. 384차원 이상 기본 index_options `bbq_hnsw` (2026-11-30)
-- [ ] inference endpoint의 재시도, timeout 관련 설정 공개 범위
-- [ ] semantic_text에서 inference endpoint를 바꿀 때의 제약
+- 다루지 않음: inference endpoint의 재시도, timeout 관련 설정 공개 범위
+- [x] semantic_text에서 inference endpoint를 바꿀 때의 제약
 
 ### 작업 항목
 
-- [ ] 재현 스크립트 작성과 실행
-- [ ] 교체 절차 체크리스트 작성
-- [ ] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+- [x] 재현 스크립트 작성과 실행
+- [x] 교체 절차 체크리스트 작성
+- [x] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
 
 ---
 
 ## 6-9. Agent Builder, Workflows를 프로덕션에 올릴 때
 
-상태: `미착수` (2026-11-30 보류 해제)
+상태: `발행` (2026-11-30)
 예정 파일: `search/09-agents-in-production.md`. 검색 컬렉션에 둘지, 탐지와 알림 쪽에 둘지는 기획할 때 다시 정합니다.
 
 ### 착수 조건 확인 (2026-11-30)
@@ -284,8 +284,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - [x] GA 상태: Agent Builder는 Stack preview 9.2, GA 9.3+. Workflows는 Stack preview 9.3, GA 9.4+. 둘 다 Serverless GA
 - [x] 권한: Agent Builder `permissions.md`, Workflows `authorization.md` 공식 문서 있음
 - [x] 확장과 실행: Workflows `settings`의 timeout, concurrency, max-step-size. 실행 기록을 보는 Elastic Workflows integration
-- [ ] 정의 백업과 복구: 공식 문서에서 찾지 못함. Kibana API로 정의를 내보내고 넣는 방법을 제 방법으로 쓰고, 그 사실을 밝힘
-- [ ] 스케줄 실행 누락: 놓친 실행을 다시 돌리는지 문서에 없음. 실행 기록으로 누락을 감지하는 방법으로 씀
+- [x] 정의 백업과 복구: 공식 문서에서 찾지 못함. Kibana API로 정의를 내보내고 넣는 방법을 제 방법으로 쓰고, 그 사실을 밝힘
+- [x] 스케줄 실행 누락: 놓친 실행을 다시 돌리는지 문서에 없음. 실행 기록으로 누락을 감지하는 방법으로 씀
 
 ### 답할 질문
 
@@ -305,7 +305,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ### 작업 항목
 
-- [ ] 기획안 작성과 확인
-- [ ] lab 실험(권한, concurrency, 정의 내보내기와 넣기, 실행 기록 감시)
-- [ ] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
-- [ ] 영어판
+- [x] 기획안 작성과 확인
+- [x] lab 실험(권한, concurrency, 정의 내보내기와 넣기, 실행 기록 감시)
+- [x] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+- [x] 영어판

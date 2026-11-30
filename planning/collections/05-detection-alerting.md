@@ -148,7 +148,7 @@
 
 ## 5-2. "alert가 없다 = 정상"을 보장하는 alerting 설계
 
-상태: `미착수`
+상태: `발행` (2026-11-30)
 예정 파일: `detection/01-trustworthy-alerting.md`, `labs/detection/trustworthy-alerting/`
 새 컬렉션: `detection/`(sidebar "Alerting 설계"). 첫 글을 쓸 때 `index.md`를 만들고 `src/site-areas.mjs`에 넣습니다.
 
@@ -199,18 +199,18 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 
 - [x] Universal Alerting: Stack GA 9.6+, Serverless Observability GA, 9.5 experimental (2026-11-30, docs-content `applies_to`)
 - [x] flapping 설정: rule별 설정은 Stack 9.3+, 9.0에서 9.2는 space 전체만 (2026-11-30)
-- [ ] rule 유형별 no-data 처리 옵션과 기본 동작(custom threshold, metric threshold, ES query, index threshold)
-- [ ] alert delay를 지원하는 rule 유형과 기본값
-- [ ] event log에 rule 실행 결과가 남는 필드와 보존 기간, 조회 권한
-- [ ] action policy 등 Universal Alerting 기능의 라이선스 조건
+- [x] rule 유형별 no-data 처리 옵션과 기본 동작(custom threshold, ES query, index threshold는 글에 반영. metric threshold는 다루지 않음)
+- [x] alert delay를 지원하는 rule 유형과 기본값
+- [x] event log에 rule 실행 결과가 남는 필드와 조회 권한(보존 기간은 다루지 않음)
+- 5-3으로 넘김: action policy 등 Universal Alerting 기능의 라이선스 조건
 
 ### 작업 항목
 
-- [ ] 데이터 생성기에 단절, 지연, 튐 주입 기능 추가
-- [ ] rule 실험 실행과 기록, 캡처
-- [ ] 컬렉션 `index.md`와 `src/site-areas.mjs` 등록
-- [ ] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
-- [ ] 영어판
+- [x] 데이터 생성기에 단절, 지연, 튐 주입 기능 추가
+- [x] rule 실험 실행과 기록, 캡처
+- [x] 컬렉션 `index.md`와 `src/site-areas.mjs` 등록
+- [x] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+- [x] 영어판
 
 ---
 
