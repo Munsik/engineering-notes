@@ -11,6 +11,7 @@ sidebar:
 - 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다. Kibana 제공 job과 alert 문서 구조는 [elastic/kibana](https://github.com/elastic/kibana) main 브랜치를, workflow 작성 관례는 [elastic/workflows](https://github.com/elastic/workflows) 예제를 참고했습니다.
 - 이 글의 job과 workflow는 여러 제조 현장에서 반복해서 나오는 요구를 업종 수준으로 일반화한 설계입니다. 인덱스, field 이름, 임계값은 예시이고, 측정 결과가 아니라 설계 기준입니다.
 - Workflow 전체 YAML은 저장소 [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing)에 있습니다.
+- 9.6에 들어가는 기능은 2026년 11월 현재 아직 나오지 않은 버전이라 공식 문서 기준으로만 적었습니다.
 :::
 
 ## 이 글이 답하는 질문
@@ -153,7 +154,7 @@ JSON 본문에는 주석이 없어서 Kibana Dev Tools에 그대로 붙여 넣�
 
 ### 사용률 변환
 
-CPU, 메모리, 디스크 사용률은 원본에 `0.8123`처럼 0에서 1 사이 비율로 저장됩니다. 현장에서는 결과 화면과 알림에 `81`처럼 정수 %로 보이길 원하는 경우가 많아서, datafeed의 runtime field로 **0에서 100 사이 정수로 바꿔 분석**합니다. 소수점 첫째 자리에서 반올림하므로 `0.8123`은 `81`, `0.8150`은 `82`가 됩니다. 원본 인덱스는 바뀌지 않습니다([runtime fields in datafeeds](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-transform)).
+CPU, 메모리, 디스크 사용률은 원본에 `0.8123`처럼 0에서 1 사이 비율로 저장됩니다. 현장에서는 결과 화면과 알림에 `81`처럼 정수 %로 보이길 원하는 경우가 많아서, datafeed의 runtime field로 0에서 100 사이 정수로 바꿔 분석합니다. 소수점 첫째 자리에서 반올림하므로 `0.8123`은 `81`, `0.8150`은 `82`가 됩니다. 원본 인덱스는 바뀌지 않습니다([runtime fields in datafeeds](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-transform)).
 
 ```java
 if (!doc.containsKey('SOURCE_FIELD') || doc['SOURCE_FIELD'].size() == 0) { return; }
@@ -251,9 +252,9 @@ trace.id influencer의 동작도 알아 두세요.
 
 ### H1. 메모리 사용률 `mes-host-memory-pct`
 
-**Why**(시나리오 4): 메모리 누수, 배치 폭주, 캐시 설정 오류는 서비스 지연과 OOM으로 이어집니다. 서버마다 평소 사용률이 달라서 고정 임계값으로는 일찍 잡기 어렵습니다.
+필요한 이유(시나리오 4): 메모리 누수, 배치 폭주, 캐시 설정 오류는 서비스 지연과 OOM으로 이어집니다. 서버마다 평소 사용률이 달라서 고정 임계값으로는 일찍 잡기 어렵습니다.
 
-**What**: `high_mean`으로 15분 평균이 평소보다 높게 유지되는 경우를, `max`로 15분 안의 순간 피크를 봅니다. 두 function을 한 job에 두는 예는 공식 문서에도 있습니다([metric functions](https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions)). `max`는 낮은 값도 이상으로 보므로 결과 필터로 낮은 구간을 뺍니다.
+구성: `high_mean`으로 15분 평균이 평소보다 높게 유지되는 경우를, `max`로 15분 안의 순간 피크를 봅니다. 두 function을 한 job에 두는 예는 공식 문서에도 있습니다([metric functions](https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions)). `max`는 낮은 값도 이상으로 보므로 결과 필터로 낮은 구간을 뺍니다.
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-memory-pct
@@ -312,9 +313,9 @@ PUT _ml/anomaly_detectors/mes-host-memory-pct
 
 ### H2. CPU 사용률 `mes-host-cpu-pct`
 
-**Why**: Lot 처리, 스케줄러, 리포트 배치는 시간대별 패턴이 뚜렷합니다. "평소 이 시간대보다 높다"를 기준으로 봐야 오탐이 줄어듭니다.
+필요한 이유: Lot 처리, 스케줄러, 리포트 배치는 시간대별 패턴이 뚜렷합니다. "평소 이 시간대보다 높다"를 기준으로 봐야 오탐이 줄어듭니다.
 
-**What**: `system.cpu.total.norm.pct`는 Idle과 IOWait를 뺀 CPU 사용 비율을 코어 수로 정규화한 값입니다([Host metrics](https://www.elastic.co/docs/reference/observability/observability-host-metrics)).
+구성: `system.cpu.total.norm.pct`는 Idle과 IOWait를 뺀 CPU 사용 비율을 코어 수로 정규화한 값입니다([Host metrics](https://www.elastic.co/docs/reference/observability/observability-host-metrics)).
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-cpu-pct
@@ -370,9 +371,9 @@ PUT _ml/anomaly_detectors/mes-host-cpu-pct
 
 ### H3. CPU iowait `mes-host-iowait-pct`
 
-**Why**(시나리오 3): MES DB나 파일 기반 I/F 서버는 CPU 사용률보다 iowait가 먼저 오릅니다.
+필요한 이유(시나리오 3): MES DB나 파일 기반 I/F 서버는 CPU 사용률보다 iowait가 먼저 오릅니다.
 
-**What**: Elastic 제공 job `high_mean_cpu_iowait_ecs`와 같은 구조입니다([Metricbeat 제공 job](https://www.elastic.co/docs/reference/machine-learning/ootb-ml-jobs-metricbeat)). % 표시를 위해 코어 수로 정규화된 `system.cpu.iowait.norm.pct`를 씁니다.
+구성: Elastic 제공 job `high_mean_cpu_iowait_ecs`와 같은 구조입니다([Metricbeat 제공 job](https://www.elastic.co/docs/reference/machine-learning/ootb-ml-jobs-metricbeat)). % 표시를 위해 코어 수로 정규화된 `system.cpu.iowait.norm.pct`를 씁니다.
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-iowait-pct
@@ -425,9 +426,9 @@ emit(Math.round(v * 100.0));
 
 ### H4. 디스크 사용률 `mes-host-disk-used-pct`
 
-**Why**: 로그 폭주, 덤프 파일, 아카이브 실패로 디스크가 짧은 시간에 차는 상황을 잡습니다.
+필요한 이유: 로그 폭주, 덤프 파일, 아카이브 실패로 디스크가 짧은 시간에 차는 상황을 잡습니다.
 
-**What**: Elastic 제공 job `max_disk_utilization_ecs`와 같은 구조에 마운트 포인트 분할을 더했습니다. 서서히 차오르는 추세는 모델이 새로운 정상으로 학습할 수 있으므로, 용량 관리는 고정 임계값 알림이나 forecast와 같이 운영하세요([07장 용량 추세 예측](../07-scenarios/#용량-추세-예측)).
+구성: Elastic 제공 job `max_disk_utilization_ecs`와 같은 구조에 마운트 포인트 분할을 더했습니다. 서서히 차오르는 추세는 모델이 새로운 정상으로 학습할 수 있으므로, 용량 관리는 고정 임계값 알림이나 forecast와 같이 운영하세요([07장 용량 추세 예측](../07-scenarios/#용량-추세-예측)).
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-disk-used-pct
@@ -478,9 +479,9 @@ PUT _ml/anomaly_detectors/mes-host-disk-used-pct
 
 ### H5. 같은 역할 서버 중 다른 장비 `mes-host-peer-outlier`
 
-**Why**(시나리오 4): 로드밸런싱된 AP 서버나 같은 사양의 라인 PC 중 한 대만 다르면 설정 차이, 세션 쏠림, 특정 설비 I/F 문제일 가능성이 큽니다. 개별 baseline은 "원래 높은 장비"를 정상으로 학습하는데, 이 job이 그 빈틈을 메웁니다.
+필요한 이유(시나리오 4): 로드밸런싱된 AP 서버나 같은 사양의 라인 PC 중 한 대만 다르면 설정 차이, 세션 쏠림, 특정 설비 I/F 문제일 가능성이 큽니다. 개별 baseline은 "원래 높은 장비"를 정상으로 학습하는데, 이 job이 그 빈틈을 메웁니다.
 
-**What**: population 분석으로 같은 역할 서버들의 전형적인 모습과 비교합니다. 역할당 장비가 10대 이상일 때 씁니다([01장](../01-job-design/#partition-by-over)).
+구성: population 분석으로 같은 역할 서버들의 전형적인 모습과 비교합니다. 역할당 장비가 10대 이상일 때 씁니다([01장](../01-job-design/#partition-by-over)).
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-peer-outlier
@@ -540,9 +541,9 @@ PUT _ml/anomaly_detectors/mes-host-peer-outlier
 
 ### H6. 수집 단절 `mes-host-telemetry-gap`
 
-**Why**(시나리오 1): 공장에서는 "데이터가 안 들어오는 것" 자체가 가장 중요한 신호인 경우가 많습니다. 데이터가 없으면 다른 host job은 아무것도 탐지하지 못합니다.
+필요한 이유(시나리오 1): 공장에서는 "데이터가 안 들어오는 것" 자체가 가장 중요한 신호인 경우가 많습니다. 데이터가 없으면 다른 host job은 아무것도 탐지하지 못합니다.
 
-**What**: 호스트별 metrics 문서 수의 급감을 `low_count`로 봅니다([count functions](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions)). 폐기한 호스트는 model prune window(기본 30일) 동안 계속 이상으로 나올 수 있어서([create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)), filter list로 뺍니다.
+구성: 호스트별 metrics 문서 수의 급감을 `low_count`로 봅니다([count functions](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions)). 폐기한 호스트는 model prune window(기본 30일) 동안 계속 이상으로 나올 수 있어서([create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)), filter list로 뺍니다.
 
 ```json
 PUT _ml/filters/mes_retired_hosts
@@ -595,9 +596,9 @@ POST _ml/filters/mes_retired_hosts/_update
 
 ### L1. W/E 로그 패턴 `mes-log-we-patterns`
 
-**Why**(시나리오 2): MES 로그는 시스템이 만든 반복 메시지가 대부분입니다. "같은 오류 패턴이 평소보다 많다"와 "처음 보는 오류 패턴이 나타났다"는 장애 초기 신호로 가장 쓸모 있습니다.
+필요한 이유(시나리오 2): MES 로그는 시스템이 만든 반복 메시지가 대부분입니다. "같은 오류 패턴이 평소보다 많다"와 "처음 보는 오류 패턴이 나타났다"는 장애 초기 신호로 가장 쓸모 있습니다.
 
-**What**
+구성
 - 비슷한 메시지를 묶은 category(`mlcategory`)별로 `high_count`(급증)와 `rare`(처음 보거나 드문 패턴)를 봅니다([categorization](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-categories)).
 - Kibana Logs 제공 job처럼 모듈(`event.dataset`)별로 category를 따로 만들고, 분류가 잘 안 되는 모듈은 `stop_on_warn`으로 뺍니다([logs_ui_categories](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/logs_ui_categories/ml), [07장](../07-scenarios/#로그-메시지-패턴-급증)).
 - Lot ID처럼 매번 바뀌는 값은 `categorization_filters`로 지워야 category가 쓸데없이 늘지 않습니다. 정규식은 예시입니다.
@@ -655,9 +656,9 @@ PUT _ml/anomaly_detectors/mes-log-we-patterns
 
 ### L2. 서비스별, 레벨별 로그량 `mes-log-rate-by-level`
 
-**Why**: 로그 양 자체가 상태를 알려 줍니다. INFO 급감은 처리 정지, 특정 서비스의 로그 0건은 프로세스 다운, ERROR 비중 증가는 품질 저하의 신호입니다.
+필요한 이유: 로그 양 자체가 상태를 알려 줍니다. INFO 급감은 처리 정지, 특정 서비스의 로그 0건은 프로세스 다운, ERROR 비중 증가는 품질 저하의 신호입니다.
 
-**What**: 건수만 필요하므로 composite aggregation으로 미리 집계해 읽습니다([aggregations](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation), [02장](../02-bucket-span-and-data/#sparse-데이터와-aggregation-입력)). W/E 레벨의 급감은 좋은 신호이므로 급감 탐지에서 뺍니다. aggregation 입력 datafeed의 `frequency`는 date_histogram 간격으로 나누어떨어져야 합니다([create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)).
+구성: 건수만 필요하므로 composite aggregation으로 미리 집계해 읽습니다([aggregations](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation), [02장](../02-bucket-span-and-data/#sparse-데이터와-aggregation-입력)). W/E 레벨의 급감은 좋은 신호이므로 급감 탐지에서 뺍니다. aggregation 입력 datafeed의 `frequency`는 date_histogram 간격으로 나누어떨어져야 합니다([create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)).
 
 ```json
 PUT _ml/filters/mes_warn_error_levels
@@ -726,9 +727,9 @@ PUT _ml/anomaly_detectors/mes-log-rate-by-level
 
 ### L3. 핵심 INFO 메시지 끊김 `mes-log-heartbeat-drop`
 
-**Why**(시나리오 1): "Track-out 완료", "Heartbeat 수신"처럼 정상일 때 꾸준히 찍히는 메시지가 끊기면 라인이나 설비 I/F가 멈춘 것입니다. 에러 없이 조용히 멈추는 장애를 잡는 가장 확실한 방법입니다.
+필요한 이유(시나리오 1): "Track-out 완료", "Heartbeat 수신"처럼 정상일 때 꾸준히 찍히는 메시지가 끊기면 라인이나 설비 I/F가 멈춘 것입니다. 에러 없이 조용히 멈추는 장애를 잡는 가장 확실한 방법입니다.
 
-**What**: 대상 메시지만 골라 설비별 `low_count`를 겁니다. 교대 휴무와 PM은 calendar로 등록합니다.
+구성: 대상 메시지만 골라 설비별 `low_count`를 겁니다. 교대 휴무와 PM은 calendar로 등록합니다.
 
 ```json
 PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
@@ -774,9 +775,9 @@ PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
 
 ### A2. 핵심 MES 트랜잭션 `mes-apm-key-tx`
 
-**Why**(시나리오 1, 3): Track-in, Track-out, Lot Start처럼 생산과 직결된 트랜잭션은 서비스 평균에 묻히면 안 됩니다.
+필요한 이유(시나리오 1, 3): Track-in, Track-out, Lot Start처럼 생산과 직결된 트랜잭션은 서비스 평균에 묻히면 안 됩니다.
 
-**What**: Elastic APM 제공 job의 detector 4종(Latency, Throughput, 실패율, 건수 급감)을 트랜잭션 이름 단위로 적용했습니다([apm_transaction](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/apm_transaction/ml), [07장](../07-scenarios/#apm-서비스-핵심-지표-4종)). 원본은 1분 단위로 미리 집계된 APM transaction metrics이고, Latency 단위는 마이크로초입니다. 트랜잭션 종류가 APM Server 한도를 넘으면 초과분이 `_other`로 묶이므로([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)), 핵심 트랜잭션 이름이 그대로 남아 있는지 먼저 확인하세요.
+구성: Elastic APM 제공 job의 detector 4종(Latency, Throughput, 실패율, 건수 급감)을 트랜잭션 이름 단위로 적용했습니다([apm_transaction](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/apm_transaction/ml), [07장](../07-scenarios/#apm-서비스-핵심-지표-4종)). 원본은 1분 단위로 미리 집계된 APM transaction metrics이고, Latency 단위는 마이크로초입니다. 트랜잭션 종류가 APM Server 한도를 넘으면 초과분이 `_other`로 묶이므로([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)), 핵심 트랜잭션 이름이 그대로 남아 있는지 먼저 확인하세요.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-key-tx
@@ -872,9 +873,9 @@ PUT _ml/anomaly_detectors/mes-apm-key-tx
 
 ### A3. APM 에러 그룹 `mes-apm-error-groups`
 
-**Why**(시나리오 2): 배포나 설비 I/F 변경 직후 나타나는 처음 보는 예외는 장애 직전 신호인 경우가 많습니다.
+필요한 이유(시나리오 2): 배포나 설비 I/F 변경 직후 나타나는 처음 보는 예외는 장애 직전 신호인 경우가 많습니다.
 
-**What**: APM 에러는 같은 유형끼리 `error.grouping_key`로 묶입니다([APM errors](https://www.elastic.co/docs/solutions/observability/apm/errors)). `high_count`로 급증을, `rare`로 처음 보는 에러 그룹을 봅니다. `trace.id`를 influencer로 두어, 같은 trace.id가 L1에도 나오면 로그와 에러가 같은 요청에서 나왔다는 걸 알 수 있습니다.
+구성: APM 에러는 같은 유형끼리 `error.grouping_key`로 묶입니다([APM errors](https://www.elastic.co/docs/solutions/observability/apm/errors)). `high_count`로 급증을, `rare`로 처음 보는 에러 그룹을 봅니다. `trace.id`를 influencer로 두어, 같은 trace.id가 L1에도 나오면 로그와 에러가 같은 요청에서 나왔다는 걸 알 수 있습니다.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-error-groups
@@ -925,9 +926,9 @@ PUT _ml/anomaly_detectors/mes-apm-error-groups
 
 ### A4. DB, 외부 I/F 호출 지연 `mes-apm-dependency-latency`
 
-**Why**(시나리오 3): MES 지연은 애플리케이션보다 DB나 설비 I/F 같은 하위 의존성에서 시작되는 경우가 많습니다.
+필요한 이유(시나리오 3): MES 지연은 애플리케이션보다 DB나 설비 I/F 같은 하위 의존성에서 시작되는 경우가 많습니다.
 
-**What**: APM은 서비스가 호출하는 대상별 호출 수와 총 응답 시간을 1분 단위로 집계합니다([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)). 이걸로 평균 호출 지연(ms)을 계산해 분석합니다.
+구성: APM은 서비스가 호출하는 대상별 호출 수와 총 응답 시간을 1분 단위로 집계합니다([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)). 이걸로 평균 호출 지연(ms)을 계산해 분석합니다.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-dependency-latency
@@ -1147,7 +1148,7 @@ sequenceDiagram
 | --- | --- | --- |
 | 1. 감지 | anomaly detection rule이 `mes-all` group의 이상을 평가하고 alert를 만듭니다. | Anomaly detection rule |
 | 2. 호출 | rule action으로 workflow를 실행합니다. alert 문서가 `event.alerts`로 넘어갑니다. | Run Workflow action, `type: alert` trigger |
-| 3. 근거 수집 | 필요한 field만 꺼내고, 같은 시간대의 상위 record, overall score, trace.id 후보, 서비스별 W/E 로그 건수를 모읍니다. | `data.set`, `elasticsearch.search`, `elasticsearch.request`, `elasticsearch.esql.query` |
+| 3. 근거 수집 | 필요한 field만 고르고, 같은 시간대의 상위 record, overall score, trace.id 후보, 서비스별 W/E 로그 건수를 모읍니다. | `data.set`, `elasticsearch.search`, `elasticsearch.request`, `elasticsearch.esql.query` |
 | 4. AI 1차 분석 | 근거만으로 영향 범위를 분류하고, 요약, 근거, 권장 조치를 JSON으로 만듭니다. 실패하면 `needs_review`로 내립니다. | `ai.prompt`, `data.set` |
 | 5. 기록 | Case를 열고 alert와 AI 분석을 붙입니다. | `cases.createCase`, `cases.addAlerts`, `cases.addComment` |
 | 6. 분기 | AI 분류에 따라 사람을 부를지 정합니다. | `switch`, `slack` |
@@ -1157,9 +1158,9 @@ sequenceDiagram
 
 이 흐름에서 지키는 원칙이 있습니다.
 
-- **AI는 판단을 돕고, 결정은 사람이 합니다.** HITL(human-in-the-loop)을 쓸 상황으로 공식 문서가 꼽는 것도 영향이 있는 조치, AI 분류가 애매한 경우, 에스컬레이션 지점입니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
-- **AI에는 workflow가 모은 근거만 넘깁니다.** 근거가 없으면 "근거 없음"이라고 쓰게 합니다.
-- **사람의 결정이 ML로 다시 돌아가게 합니다.** "계획 정지"라는 답은 calendar 이벤트가 되어, 그 기간을 모델이 학습하지도 결과로 만들지도 않게 합니다([calendar events API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)).
+- AI는 판단을 돕고, 결정은 사람이 합니다. HITL(human-in-the-loop)을 쓸 상황으로 공식 문서가 꼽는 것도 영향이 있는 조치, AI 분류가 애매한 경우, 에스컬레이션 지점입니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
+- AI에는 workflow가 모은 근거만 넘깁니다. 근거가 없으면 "근거 없음"이라고 쓰게 합니다.
+- 사람의 결정이 ML로 다시 돌아가게 합니다. "계획 정지"라는 답은 calendar 이벤트가 되어, 그 기간을 모델이 학습하지도 결과로 만들지도 않게 합니다([calendar events API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)).
 
 ### 기능별 상태
 
@@ -1258,7 +1259,7 @@ steps:
 #### 실행 단위와 크기
 
 - rule action은 alert마다 실행하도록 둡니다. 실행 하나가 이상 하나를 다루면 AI 분석, Case, 승인이 1:1로 맞습니다.
-- alert 문서에는 rule 파라미터 같은 `kibana.*` 메타데이터가 많이 들어 있어서 생각보다 큽니다. workflow는 step 출력마다 크기 한도(`max-step-size`)를 두고, 넘으면 그 step이 실패합니다([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)). 그래서 첫 step(`resolve`)에서 필요한 field만 꺼내고, 이후 step과 AI 프롬프트는 alert 전체가 아니라 이 값만 씁니다. 실행 기록 문서도 작아집니다.
+- alert 문서에는 rule 파라미터 같은 `kibana.*` 메타데이터가 많이 들어 있어서 생각보다 큽니다. workflow는 step 출력마다 크기 한도(`max-step-size`)를 두고, 넘으면 그 step이 실패합니다([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)). 그래서 첫 step(`resolve`)에서 필요한 field만 고르고, 이후 step과 AI 프롬프트는 alert 전체가 아니라 이 값만 씁니다. 실행 기록 문서도 작아집니다.
 
 #### 동시 실행
 
@@ -1268,7 +1269,7 @@ steps:
 
 Workflow는 Kibana Task Manager에서 돕니다. 직접 구축한 환경에서 alert rule과 다른 task가 많아 Task Manager가 바쁘면, workflow가 시작되기까지 지연이 생길 수 있습니다. 실행 화면의 step 시간은 정상인데 시작이 늦다면 [Task Manager health API](https://www.elastic.co/docs/deploy-manage/monitor/kibana-task-manager-health-monitoring)(`GET api/task_manager/_health`)부터 확인하세요.
 
-### 3단계: alert에서 필요한 값만 꺼내고 근거 수집
+### 3단계: alert에서 필요한 값만 고르고 근거 수집
 
 ```yaml
   # -------------------------------------------------------------------------
@@ -1719,12 +1720,12 @@ flowchart TD
               comment: "계획 정지로 판단되어 ML calendar `{{ consts.calendar_id }}`에 {{ steps.review.output.response.maintenance_until }}까지 이벤트를 등록했습니다."
 ```
 
-- **알리는 기준을 AI 분류로 나눕니다.** `planned_or_benign`과 `single_request`는 Case에 기록만 하고 당직자를 깨우지 않습니다. 나머지만 Slack으로 알리고 판단을 기다립니다. `switch.cases`는 map이 아니라 배열입니다([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)).
-- **판단은 `waitForInput`으로 받습니다.** 선택지가 넷이고 메모와 종료 시각까지 받아야 해서 JSON Schema 폼이 적합합니다([waitForInput](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input)). 메시지 첫 줄에 결정할 내용을 쓰고, 근거를 메시지 안에 넣고, field는 적게 두라는 공식 가이드를 따랐습니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
-- **응답 경로를 정해 둡니다.** Kibana의 workflow 실행 화면, resume API(`POST /api/workflows/executions/{executionId}/resume`), 9.5부터는 Slack 응답 링크(preview)로 받을 수 있습니다. 응답 토큰은 한 번만 쓸 수 있어서, 공유 채널에서 여러 명이 눌러도 첫 응답만 반영됩니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)). 여기서는 판단 요청을 일반 `slack` step으로 알리고, 응답은 실행 화면에서 받습니다.
-- **영향이 큰 조치는 한 번 더 승인받습니다.** `line_stop_risk`이고 당직자가 에스컬레이션을 고르면, 설비 I/F 어댑터 재시작을 `waitForApproval`로 다시 묻습니다. 거절해도 step은 성공으로 끝나므로, 실행 step에는 반드시 `if` 조건을 겁니다([waitForApproval](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)).
-- **승인 링크는 밖으로 보내지 않습니다.** 외부 채널은 로그인 없이 누를 수 있는 짧은 수명의 링크를 보내는데, 공식 문서는 영향이 크거나 되돌리기 어려운 조치에는 쓰지 말라고 안내합니다. 그래서 재시작 승인에는 `channels`를 두지 않았습니다. 외부 응답 링크를 아예 끄려면 `kibana.yml`에서 `workflowsManagement.hitlExternalResume.enabled`와 `workflowsExecutionEngine.hitlExternalResume.enabled`를 `false`로 둡니다.
-- **calendar 이벤트는 앞으로 올 bucket에만 적용됩니다.** 이미 분석된 결과는 소급해서 바뀌지 않으므로([05장](../05-noise-and-exceptions/#calendar와-scheduled-event)), 시작 시각은 지금(`{{ now | date_to_xmlschema }}`, ISO 8601)으로 넣습니다. calendar events API는 epoch millisecond나 ISO 8601 문자열을 받습니다([calendar events API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)).
+- 알리는 기준을 AI 분류로 나눕니다. `planned_or_benign`과 `single_request`는 Case에 기록만 하고 당직자를 깨우지 않습니다. 나머지만 Slack으로 알리고 판단을 기다립니다. `switch.cases`는 map이 아니라 배열입니다([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)).
+- 판단은 `waitForInput`으로 받습니다. 선택지가 넷이고 메모와 종료 시각까지 받아야 해서 JSON Schema 폼이 적합합니다([waitForInput](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input)). 메시지 첫 줄에 결정할 내용을 쓰고, 근거를 메시지 안에 넣고, field는 적게 두라는 공식 가이드를 따랐습니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
+- 응답 경로를 정해 둡니다. Kibana의 workflow 실행 화면, resume API(`POST /api/workflows/executions/{executionId}/resume`), 9.5부터는 Slack 응답 링크(preview)로 받을 수 있습니다. 응답 토큰은 한 번만 쓸 수 있어서, 공유 채널에서 여러 명이 눌러도 첫 응답만 반영됩니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)). 여기서는 판단 요청을 일반 `slack` step으로 알리고, 응답은 실행 화면에서 받습니다.
+- 영향이 큰 조치는 한 번 더 승인받습니다. `line_stop_risk`이고 당직자가 에스컬레이션을 고르면, 설비 I/F 어댑터 재시작을 `waitForApproval`로 다시 묻습니다. 거절해도 step은 성공으로 끝나므로, 실행 step에는 반드시 `if` 조건을 겁니다([waitForApproval](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)).
+- 승인 링크는 밖으로 보내지 않습니다. 외부 채널은 로그인 없이 누를 수 있는 짧은 수명의 링크를 보내는데, 공식 문서는 영향이 크거나 되돌리기 어려운 조치에는 쓰지 말라고 안내합니다. 그래서 재시작 승인에는 `channels`를 두지 않았습니다. 외부 응답 링크를 아예 끄려면 `kibana.yml`에서 `workflowsManagement.hitlExternalResume.enabled`와 `workflowsExecutionEngine.hitlExternalResume.enabled`를 `false`로 둡니다.
+- calendar 이벤트는 앞으로 올 bucket에만 적용됩니다. 이미 분석된 결과는 소급해서 바뀌지 않으므로([05장](../05-noise-and-exceptions/#calendar와-scheduled-event)), 시작 시각은 지금(`{{ now | date_to_xmlschema }}`, ISO 8601)으로 넣습니다. calendar events API는 epoch millisecond나 ISO 8601 문자열을 받습니다([calendar events API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)).
 
 #### 응답이 없을 때
 

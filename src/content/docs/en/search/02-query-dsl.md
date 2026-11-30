@@ -186,12 +186,12 @@ The first request returns 0 hits and the second returns the matching count. The 
 
 The table shows three things.
 
-1. **Default dynamic mapping turns every string into two fields.** `text` and `.keyword` (`ignore_above` 256) ([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). The same value is indexed twice, so the index was 24% larger than with the explicit mapping.
+1. Default dynamic mapping turns every string into two fields. `text` and `.keyword` (`ignore_above` 256) ([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). The same value is indexed twice, so the index was 24% larger than with the explicit mapping.
    - A `term` on `host.name` returns nothing. The standard analyzer stored it as `host` and `00007`. You have to use `host.name.keyword`.
    - IPs are not mapped as `ip`, so CIDR lookups do not work.
    - Values longer than 256 characters do not go into `.keyword`, so exact-match searches miss them.
-2. **The logs data stream differs from default dynamic mapping.** The built-in `ecs@mappings` maps `message` to `match_only_text` and unknown strings to `keyword` (`ignore_above` 1024). `logs@mappings` turns off `date_detection` (Elasticsearch source, `ecs@mappings.json` and `logs@mappings.json` under `x-pack/plugin/core/template-resources/src/main/resources/`, checked on the main branch). Since 9.0, new logs data streams use the logsdb index mode by default ([Logs data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream)), so it was also the smallest.
-3. **Phrase search on `match_only_text` is slow.** It stores no positions, so `match_phrase` reads `_source` to verify. Every score is 1.0 ([match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)). In the test it was more than 50 times slower than `text`. If logs are mostly searched by word, this is not a problem. If people often run phrase searches with `"..."`, consider switching just that field to `text`.
+2. The logs data stream differs from default dynamic mapping. The built-in `ecs@mappings` maps `message` to `match_only_text` and unknown strings to `keyword` (`ignore_above` 1024). `logs@mappings` turns off `date_detection` (Elasticsearch source, `ecs@mappings.json` and `logs@mappings.json` under `x-pack/plugin/core/template-resources/src/main/resources/`, checked on the main branch). Since 9.0, new logs data streams use the logsdb index mode by default ([Logs data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream)), so it was also the smallest.
+3. Phrase search on `match_only_text` is slow. It stores no positions, so `match_phrase` reads `_source` to verify. Every score is 1.0 ([match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)). In the test it was more than 50 times slower than `text`. If logs are mostly searched by word, this is not a problem. If people often run phrase searches with `"..."`, consider switching just that field to `text`.
 
 ### Mapping choices for search
 
@@ -256,7 +256,7 @@ For numeric IDs, I loaded the same 1 million values as `long` and as `keyword` a
 
 These are the items in the official tuning guide that help Query DSL ([Tune for search speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)).
 
-- **Search fewer fields.** `multi_match` and `query_string` slow down as fields increase. Gather several fields into one with `copy_to` and search that field.
+- Search fewer fields. `multi_match` and `query_string` slow down as fields increase. Gather several fields into one with `copy_to` and search that field.
 
   ```console
   PUT lab-copyto
@@ -276,8 +276,8 @@ These are the items in the official tuning guide that help Query DSL ([Tune for 
   ```
 
   `all_text` is not stored in `_source`; it exists only in the index. If you need per-field weights, keep using `^` in `multi_match`.
-- **Turn common ranges into values.** Instead of running a price range aggregation every time, index a `keyword` field such as `price_range` and use a `terms` aggregation.
-- **Avoid joins.** `nested` can make queries several times slower, and parent-child hundreds of times slower. If denormalization solves it, prefer that.
+- Turn common ranges into values. Instead of running a price range aggregation every time, index a `keyword` field such as `price_range` and use a `terms` aggregation.
+- Avoid joins. `nested` can make queries several times slower, and parent-child hundreds of times slower. If denormalization solves it, prefer that.
 - **`index_phrases`, `index_prefixes`**: Use them on `text` fields with many phrase or prefix searches. `index_prefixes` helps only Query DSL; ES|QL and EQL do not use it. `index_phrases` also helps ES|QL `MATCH_PHRASE`.
 - **Index sorting**: If certain conditions are often combined (AND), sorting the index on those fields speeds them up, at some cost to indexing speed. ES|QL also stops reading a segment early when its `SORT` matches the index sort.
 - **Eager global ordinals**: Use on `keyword` fields with frequent `terms` aggregations. They use more heap and can slow refresh. They do not help ES|QL `STATS BY`.

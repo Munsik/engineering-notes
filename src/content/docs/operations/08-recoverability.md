@@ -25,7 +25,7 @@ sidebar:
 | 장애 | 막는 장치 | 잃는 것 |
 | --- | --- | --- |
 | 노드 하나 | replica 1 이상 | 없음. 남은 복사본이 primary가 됨 |
-| 랙, zone 하나 | zone마다 복사본(allocation awareness), master 후보 분산 | 없음. 남은 zone의 용량만큼 느려짐 |
+| 랙, zone 하나 | zone마다 복사본(allocation awareness), master 후보 분산 | 없음. 남은 zone의 용량만큼 성능 저하 |
 | 클러스터 전체, 사람의 실수(삭제) | snapshot | 마지막 snapshot 이후 데이터 |
 | 데이터센터 하나 | 다른 데이터센터의 클러스터(cross-cluster replication)와 snapshot | 복제 지연 또는 마지막 snapshot 이후 |
 

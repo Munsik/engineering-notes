@@ -104,7 +104,7 @@ GET lab-logs/_search
 - `bool` 중첩은 얕게 둡니다. 공식 문서도 깊은 중첩이 느려질 수 있다고 적고 있습니다.
 - 어떤 조건이 맞았는지 확인하려면 `_name`을 붙입니다. 응답의 `matched_queries`에 이름이 나옵니다.
 
-네 절을 모두 쓰면 이런 모양이 됩니다. 검색어만 `must`에 두고, 순위를 올리는 조건은 `should`, 나머지는 `filter`와 `must_not`입니다.
+네 절을 모두 쓰면 이런 구조가 됩니다. 검색어만 `must`에 두고, 순위를 올리는 조건은 `should`, 나머지는 `filter`와 `must_not`입니다.
 
 ```console
 GET lab-logs/_search
@@ -185,12 +185,12 @@ GET lab-map-dynamic/_mapping/field/host.*
 
 표에서 볼 것은 세 가지입니다.
 
-1. **dynamic 기본은 문자열을 모두 두 필드로 만듭니다.** `text`와 `.keyword`(`ignore_above` 256)입니다([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). 같은 값을 두 번 색인하므로 명시 매핑보다 24% 컸습니다.
+1. dynamic 기본은 문자열을 모두 두 필드로 만듭니다. `text`와 `.keyword`(`ignore_above` 256)입니다([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). 같은 값을 두 번 색인하므로 명시 매핑보다 24% 컸습니다.
    - `host.name`에 `term`을 쓰면 0건입니다. standard analyzer가 `host`, `00007`로 나눠 저장했기 때문입니다. `host.name.keyword`를 써야 맞습니다.
    - IP는 `ip`로 잡히지 않아 CIDR 조회를 할 수 없습니다.
    - 256자를 넘는 값은 `.keyword`에 들어가지 않아 정확히 일치하는 검색에서 빠집니다.
-2. **logs data stream은 dynamic 기본과 다릅니다.** 내장 `ecs@mappings`는 `message`를 `match_only_text`로, 알 수 없는 문자열을 `keyword`(`ignore_above` 1024)로 매핑합니다. `logs@mappings`는 `date_detection`을 끕니다(Elasticsearch 소스 `x-pack/plugin/core/template-resources/src/main/resources/`의 `ecs@mappings.json`, `logs@mappings.json`, main 브랜치에서 확인). 9.0부터 새로 만드는 logs data stream은 logsdb index mode가 기본이라([Logs data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream)) 크기도 가장 작았습니다.
-3. **`match_only_text`는 구 검색이 느립니다.** 위치 정보를 저장하지 않아 `match_phrase`가 `_source`를 읽어 확인합니다. 점수도 모두 1.0입니다([match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)). 실측에서는 `text`보다 50배 이상 느렸습니다. 로그를 주로 단어로 찾는다면 문제가 되지 않습니다. 사람이 `"..."`로 구 검색을 자주 한다면 그 필드만 `text`로 바꾸는 것을 검토합니다.
+2. logs data stream은 dynamic 기본과 다릅니다. 내장 `ecs@mappings`는 `message`를 `match_only_text`로, 알 수 없는 문자열을 `keyword`(`ignore_above` 1024)로 매핑합니다. `logs@mappings`는 `date_detection`을 끕니다(Elasticsearch 소스 `x-pack/plugin/core/template-resources/src/main/resources/`의 `ecs@mappings.json`, `logs@mappings.json`, main 브랜치에서 확인). 9.0부터 새로 만드는 logs data stream은 logsdb index mode가 기본이라([Logs data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream)) 크기도 가장 작았습니다.
+3. `match_only_text`는 구 검색이 느립니다. 위치 정보를 저장하지 않아 `match_phrase`가 `_source`를 읽어 확인합니다. 점수도 모두 1.0입니다([match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)). 실측에서는 `text`보다 50배 이상 느렸습니다. 로그를 주로 단어로 찾는다면 문제가 되지 않습니다. 사람이 `"..."`로 구 검색을 자주 한다면 그 필드만 `text`로 바꾸는 것을 검토합니다.
 
 ### 검색을 위해 매핑에서 정할 것
 
@@ -255,7 +255,7 @@ GET lab-app-logs-2026.11/_search
 
 공식 튜닝 가이드에서 Query DSL에 효과가 있는 항목입니다([Tune for search speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)).
 
-- **찾는 필드 수를 줄입니다.** `multi_match`나 `query_string`은 필드가 많을수록 느립니다. 여러 필드를 `copy_to`로 한 필드에 모아 그 필드만 찾습니다.
+- 찾는 필드 수를 줄입니다. `multi_match`나 `query_string`은 필드가 많을수록 느립니다. 여러 필드를 `copy_to`로 한 필드에 모아 그 필드만 찾습니다.
 
   ```console
   PUT lab-copyto
@@ -275,8 +275,8 @@ GET lab-app-logs-2026.11/_search
   ```
 
   `all_text`는 `_source`에 저장되지 않고 index에만 있습니다. 필드별 가중치가 필요하면 `multi_match`의 `^`를 그대로 씁니다.
-- **자주 쓰는 범위는 값으로 만듭니다.** 가격대 range 집계를 매번 돌리는 대신 `price_range` 같은 `keyword` 필드를 색인 시점에 넣고 `terms` 집계를 씁니다.
-- **조인을 피합니다.** `nested`는 몇 배, parent-child는 수백 배 느려질 수 있습니다. 비정규화로 해결되면 그쪽이 낫습니다.
+- 자주 쓰는 범위는 값으로 만듭니다. 가격대 range 집계를 매번 돌리는 대신 `price_range` 같은 `keyword` 필드를 색인 시점에 넣고 `terms` 집계를 씁니다.
+- 조인을 피합니다. `nested`는 몇 배, parent-child는 수백 배 느려질 수 있습니다. 비정규화로 해결되면 그쪽이 낫습니다.
 - **`index_phrases`, `index_prefixes`**: 구 검색이나 prefix 검색이 많은 `text` 필드에 둡니다. `index_prefixes`는 Query DSL에만 효과가 있고 ES|QL과 EQL은 쓰지 않습니다. `index_phrases`는 ES|QL `MATCH_PHRASE`에도 효과가 있습니다.
 - **index sorting**: 자주 같이 거는 조건(AND)이 있으면 그 필드로 정렬해 두면 빨라집니다. 대신 색인이 조금 느려집니다. ES|QL도 `SORT` 순서가 index 정렬과 같으면 segment를 끝까지 읽지 않고 멈춥니다.
 - **eager global ordinals**: `terms` 집계를 자주 하는 `keyword` 필드에 둡니다. heap을 더 쓰고 refresh가 느려질 수 있습니다. ES|QL `STATS BY`에는 효과가 없습니다.

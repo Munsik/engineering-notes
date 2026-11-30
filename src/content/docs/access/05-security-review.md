@@ -52,7 +52,7 @@ flowchart LR
 | --- | --- | --- |
 | 전송 구간 암호화 | 클라이언트와 Elasticsearch, Kibana 사이 HTTPS. 노드 사이 transport TLS. ECH는 기본 적용 | 인증서, `xpack.security.http.ssl`, `xpack.security.transport.ssl` |
 | 저장 데이터 암호화 | ECH는 클라우드 제공자의 디스크 암호화. self-managed는 OS나 스토리지 계층(LUKS, 스토리지 암호화)에서 | ECH 보안 문서, 서버 구성 |
-| 암호화 키 관리 | ECH는 고객이 관리하는 암호화 키를 쓰는 구성이 있음(확인 필요: 플랜과 제공자별 조건). self-managed는 스토리지 계층 키 관리 | 계약, 구성 문서 |
+| 암호화 키 관리 | ECH는 Enterprise 구독에서 고객이 관리하는 키(AWS KMS, Azure Key Vault, Google Cloud KMS)로 데이터와 Elastic이 관리하는 snapshot을 암호화할 수 있음. 새 deployment와 기존 deployment 모두 가능하고, 한 번 설정하면 바꾸거나 뺄 수 없음([Use a customer-managed encryption key](https://www.elastic.co/docs/deploy-manage/security/encrypt-deployment-with-customer-managed-encryption-key)). self-managed는 스토리지 계층 키 관리 | ECH deployment의 Security 화면, KMS 키 정책 |
 | snapshot 암호화 | snapshot 저장소(S3, GCS 등)의 서버 측 암호화 | 저장소 설정 |
 
 ## 감사

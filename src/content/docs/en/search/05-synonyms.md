@@ -283,9 +283,9 @@ The validation rule is deleted right away, so the validation index does not go R
 
 Other rules I follow in production:
 
-- **Keep the source of truth for rules in a repository.** Do not type rules into the Synonyms API by hand. Validate the rule file from the repository in CI, then apply it through the API. Change history and rollback become easier ([Change management 01](../../change/01-change-map/)).
-- **Give rule IDs meaning.** IDs such as `laptop` or `typo-galaxy` make it easy to change or delete one rule at a time.
-- **Reload once for bulk changes.** Add each rule with `?refresh=false` and call the reload API at the end. In the test, rules added with `refresh=false` did not apply until the reload, and applied after `POST <index>/_reload_search_analyzers`.
+- Keep the source of truth for rules in a repository. Do not type rules into the Synonyms API by hand. Validate the rule file from the repository in CI, then apply it through the API. Change history and rollback become easier ([Change management 01](../../change/01-change-map/)).
+- Give rule IDs meaning. IDs such as `laptop` or `typo-galaxy` make it easy to change or delete one rule at a time.
+- Reload once for bulk changes. Add each rule with `?refresh=false` and call the reload API at the end. In the test, rules added with `refresh=false` did not apply until the reload, and applied after `POST <index>/_reload_search_analyzers`.
 
 ```console
 PUT _synonyms/ko-brand/model3?refresh=false
@@ -298,8 +298,8 @@ POST catalog/_reload_search_analyzers
 
 Sending `match: model3` to `_validate/query?explain` before and after the reload shows the difference. Before the reload it was `title:model title:3`; after, `(title:"모델 3" title:"model 3")` (ECH 9.5.5).
 
-- **Write rules in the form the analyzer leaves behind.** Avoid forms with particles or suffixes attached and use the base noun. For words in the dictionary, use the dictionary form.
-- **Revalidate the whole set after a dictionary change.** Rules are analyzed by the same chain, so existing rules can drop out after a dictionary change.
+- Write rules in the form the analyzer leaves behind. Avoid forms with particles or suffixes attached and use the base noun. For words in the dictionary, use the dictionary form.
+- Revalidate the whole set after a dictionary change. Rules are analyzed by the same chain, so existing rules can drop out after a dictionary change.
 
 ## Decision guide
 

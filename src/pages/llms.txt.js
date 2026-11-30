@@ -8,7 +8,7 @@ export async function GET() {
   const enSections = await siteSections('en');
   const out = [
     '# Engineering Notes',
-    '> Elastic Search, Observability, Security를 엔터프라이즈 프로덕션에 올릴 때 필요한 판단 기준과 운영 경험을 정리한 기술 노트입니다. ' +
+    '> Elastic의 Search, Observability, Security를 엔터프라이즈 프로덕션에 올릴 때 필요한 판단 기준과 운영 경험을 정리한 기술 노트입니다. ' +
       'Practitioner notes on designing and running Elasticsearch, Kibana and Elastic solutions in production.',
     [
       '- 글은 한국어로 쓰고, 기술 용어와 API 이름은 영어 원어 그대로 둡니다. Content is written in Korean; technical terms stay in English.',

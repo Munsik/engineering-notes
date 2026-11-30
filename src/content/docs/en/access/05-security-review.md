@@ -53,7 +53,7 @@ The first thing to submit is the architecture and data flow: data sources, inges
 | --- | --- | --- |
 | Encryption in transit | HTTPS between clients and Elasticsearch and Kibana. Transport TLS between nodes. On by default on ECH | Certificates, `xpack.security.http.ssl`, `xpack.security.transport.ssl` |
 | Encryption at rest | ECH: the cloud provider's disk encryption. Self-managed: at the OS or storage layer (LUKS, storage encryption) | ECH security documentation, server configuration |
-| Encryption key management | ECH has setups that use customer-managed encryption keys (unverified: plan and provider conditions). Self-managed: storage-layer key management | Contract, configuration documents |
+| Encryption key management | On ECH with an Enterprise subscription, a customer-managed key (AWS KMS, Azure Key Vault, Google Cloud KMS) can encrypt deployment data and Elastic-managed snapshots. It works for new and existing deployments, and once set it cannot be changed or removed ([Use a customer-managed encryption key](https://www.elastic.co/docs/deploy-manage/security/encrypt-deployment-with-customer-managed-encryption-key)). Self-managed: storage-layer key management | Security page of the ECH deployment, KMS key policy |
 | Snapshot encryption | Server-side encryption of the snapshot repository (S3, GCS and others) | Repository settings |
 
 ## Auditing

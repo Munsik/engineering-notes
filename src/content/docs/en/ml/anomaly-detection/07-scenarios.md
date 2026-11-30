@@ -13,7 +13,7 @@ Adapt the field names and numbers to your own environment.
 For an example that picks and combines these jobs for one business environment and continues through the response after an alert, see [article 09, AIOps for a factory production network](../09-manufacturing-aiops/).
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the main branch of [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) on GitHub in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5.
+Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the main branch of [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) on GitHub in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features that arrive in 9.6 are described from the documentation only, because 9.6 had not been released as of November 2026.
 :::
 
 | # | Scenario | Setup |

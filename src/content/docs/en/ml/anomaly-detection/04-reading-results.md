@@ -11,7 +11,7 @@ Misreading the results leads to two kinds of mistakes. You pick the wrong entity
 Alert thresholds are also set on these scores, so you need to understand how they are calculated first.
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5.
+Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features that arrive in 9.6 are described from the documentation only, because 9.6 had not been released as of November 2026.
 :::
 
 ## Three kinds of results

@@ -47,7 +47,7 @@ I indexed documents with n numeric fields into one index and recorded how much t
 - The heap estimate grew by 1,024 bytes per field (mapper). This applies **per index**. With 300 backing indices of 50,000 fields each on a data node, the estimate alone is about 14GB (calculated).
 - The gap between the first and second document is the time spent on the mapping update. With a single node it does not include propagation between nodes. With more nodes it takes longer.
 
-### What happened when the limit was raised: field cases
+### What happened when the limit was raised: cases from the field
 
 In one cluster with the field limit raised to 300,000, indexing nodes repeatedly went down with OutOfMemory. The OOMs coincided with merges, and the analysis pointed to per-segment field information filling the heap. As the measurement above shows, one field costs little, but multiplied by field count, index count and segment count it fills the entire heap.
 

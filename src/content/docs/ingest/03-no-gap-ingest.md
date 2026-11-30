@@ -78,7 +78,7 @@ flowchart LR
 
 판단은 이렇게 나눕니다.
 
-- **목적지 클러스터가 같다면** 새 출력을 만들지 않습니다. host 추가, 주소를 부하 분산기로 바꾸기, TLS나 preset 조정은 기존 출력을 수정합니다.
+- 목적지 클러스터가 같다면 새 출력을 만들지 않습니다. host 추가, 주소를 부하 분산기로 바꾸기, TLS나 preset 조정은 기존 출력을 수정합니다.
 - **목적지가 실제로 바뀐다면**(Elasticsearch 직결에서 Logstash나 Kafka 경유로, 다른 클러스터로) 새 출력을 할당할 수밖에 없습니다. 아래 순서로 범위를 줄입니다.
 
 아래 순서는 제가 쓰는 방법입니다.
@@ -177,9 +177,9 @@ backend logstash_syslog
 
 부하 분산기를 넣을 때 주의할 점입니다.
 
-- **연결 단위로 나뉩니다.** 방화벽처럼 TCP 연결 하나를 오래 유지하는 소스는 처음 붙은 노드에 계속 머뭅니다. 소스 수가 적으면 부하가 고르게 나뉘지 않습니다.
-- **노드를 뺄 때는 연결을 먼저 비웁니다.** 부하 분산기에서 해당 노드를 drain 상태로 바꾸고, 소스가 다른 노드로 다시 붙은 것을 확인한 뒤 멈춥니다. 바로 멈추면 그 노드에 붙어 있던 연결의 송신 버퍼에 있던 데이터를 잃을 수 있습니다.
-- **부하 분산기도 이중화합니다.** keepalived 같은 VIP 구성이 없으면 장애점이 Logstash에서 부하 분산기로 옮겨 갈 뿐입니다.
+- 연결 단위로 나뉩니다. 방화벽처럼 TCP 연결 하나를 오래 유지하는 소스는 처음 붙은 노드에 계속 머뭅니다. 소스 수가 적으면 부하가 고르게 나뉘지 않습니다.
+- 노드를 뺄 때는 연결을 먼저 비웁니다. 부하 분산기에서 해당 노드를 drain 상태로 바꾸고, 소스가 다른 노드로 다시 붙은 것을 확인한 뒤 멈춥니다. 바로 멈추면 그 노드에 붙어 있던 연결의 송신 버퍼에 있던 데이터를 잃을 수 있습니다.
+- 부하 분산기도 이중화합니다. keepalived 같은 VIP 구성이 없으면 장애점이 Logstash에서 부하 분산기로 옮겨 갈 뿐입니다.
 
 ### 패턴 3: Kafka로 수신과 처리를 나누기
 
@@ -218,7 +218,7 @@ ACK reliability와 timestamp 동작은 [Kafka output settings](https://www.elast
 
 소비 Agent 여러 대에 Kafka Log Consumer integration을 같은 Group ID로 넣습니다. 같은 group 안에서는 partition 하나를 한 Agent만 읽으므로, Agent 한 대를 멈추면 남은 Agent가 그 partition을 이어받습니다. Agent끼리 clustering을 하는 것이 아니라 Kafka consumer group이 나눠 줍니다. partition 수가 소비 Agent 수보다 적으면 남는 Agent는 읽을 partition이 없습니다([Kafka Log Consumer](https://www.elastic.co/docs/reference/integrations/kafka_log)).
 
-이 integration은 Kafka 메시지를 `message` 필드에 담아 `logs-kafka_log.generic` data stream에 씁니다. 그대로 두면 앞단 integration의 mapping과 ingest pipeline을 거치지 않습니다. 그래서 integration 설정의 Ingest Pipeline 항목에 아래 pipeline을 지정합니다. JSON을 풀어 원래 필드를 되살리고, `reroute`로 원래 data stream에 보냅니다.
+이 integration은 Kafka 메시지를 `message` 필드에 담아 `logs-kafka_log.generic` data stream에 씁니다. 그대로 두면 앞단 integration의 mapping과 ingest pipeline을 거치지 않습니다. 그래서 integration 설정의 Ingest Pipeline 항목에 아래 pipeline을 지정합니다. JSON을 풀어 원래 필드로 되돌리고, `reroute`로 원래 data stream에 보냅니다.
 
 ```json
 PUT _ingest/pipeline/kafka-agent-unwrap
@@ -333,11 +333,11 @@ queue.checkpoint.writes: 1
 
 PQ를 쓸 때 주의할 점입니다.
 
-- **PQ는 그 노드에만 있습니다.** 노드가 멈추면 그 안의 이벤트는 노드가 돌아올 때까지 처리되지 않습니다. 다른 노드가 이어받지 못합니다. 그래서 PQ는 이중화가 아니라 "그 노드가 잠시 멈췄다 다시 올 때 잃지 않게" 하는 장치입니다.
-- **at-least-once를 원하면 `queue.checkpoint.writes: 1`을 씁니다.** 공식 문서가 권하는 값이고, 디스크 쓰기가 늘어납니다([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
-- **디스크를 이중화합니다.** 온프레미스는 RAID, 클라우드는 복제되는 볼륨을 권합니다(같은 문서).
-- **PQ는 처리량을 낮추고 CPU를 더 씁니다.** 얼마나인지는 환경마다 달라서 직접 측정해야 합니다. 공식 Elastic 블로그는 병렬 pipeline으로 PQ 성능을 보완하는 방법을 소개합니다.
-- **출력마다 pipeline을 나누면** 한 출력이 막혀도 다른 출력이 계속 갑니다. 공식 문서의 PQ 예시에 이 구성이 나옵니다([Persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)).
+- PQ는 그 노드에만 있습니다. 노드가 멈추면 그 안의 이벤트는 노드가 돌아올 때까지 처리되지 않습니다. 다른 노드가 이어받지 못합니다. 그래서 PQ는 이중화가 아니라 "그 노드가 잠시 멈췄다 다시 올 때 잃지 않게" 하는 장치입니다.
+- at-least-once를 원하면 `queue.checkpoint.writes: 1`을 씁니다. 공식 문서가 권하는 값이고, 디스크 쓰기가 늘어납니다([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
+- 디스크를 이중화합니다. 온프레미스는 RAID, 클라우드는 복제되는 볼륨을 권합니다(같은 문서).
+- PQ는 처리량을 낮추고 CPU를 더 씁니다. 얼마나인지는 환경마다 달라서 직접 측정해야 합니다. 공식 Elastic 블로그는 병렬 pipeline으로 PQ 성능을 보완하는 방법을 소개합니다.
+- 출력마다 pipeline을 나누면 한 출력이 막혀도 다른 출력이 계속 갑니다. 공식 문서의 PQ 예시에 이 구성이 나옵니다([Persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)).
 
 PQ 크기 산정은 [07](../07-collector-sizing/#persistent-queue-디스크)에서 다룹니다.
 

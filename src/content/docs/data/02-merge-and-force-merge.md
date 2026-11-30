@@ -26,8 +26,8 @@ merge는 segment 여러 개를 읽어서 새 segment 하나로 다시 씁니다.
 
 얻는 것은 두 가지입니다.
 
-- **검색할 segment 수가 줄어듭니다.** query는 segment마다 따로 실행됩니다. 특히 kNN 검색은 segment마다 HNSW graph가 따로 있어서 segment가 적을수록 여러 배 빨라질 수 있습니다([Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)).
-- **지운 문서의 공간이 돌아옵니다.** update와 delete가 남긴 문서는 merge가 그 segment를 다시 써야 사라집니다. retention lease가 잡고 있는 문서는 예외입니다([01](../01-segments/#삭제와-update) 참고).
+- 검색할 segment 수가 줄어듭니다. query는 segment마다 따로 실행됩니다. 특히 kNN 검색은 segment마다 HNSW graph가 따로 있어서 segment가 적을수록 여러 배 빨라질 수 있습니다([Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)).
+- 지운 문서의 공간이 돌아옵니다. update와 delete가 남긴 문서는 merge가 그 segment를 다시 써야 사라집니다. retention lease가 잡고 있는 문서는 예외입니다([01](../01-segments/#삭제와-update) 참고).
 
 대신 데이터를 읽고 다시 쓰는 만큼 디스크 IO와 CPU를 쓰고, 끝날 때까지 새 파일과 옛 파일이 같이 있어서 디스크도 잠시 더 씁니다.
 
@@ -80,9 +80,9 @@ data stream은 만들 때부터 `@timestamp` 매핑이 있어야 하므로 이 �
 
 `policy-dynamic-ts`는 dynamic mapping이 `message`에 `keyword` 하위 필드까지 만들어서 크기를 다른 인덱스와 바로 비교할 수 없습니다. merge 횟수와 segment 수만 비교합니다. 결과 원본은 [`results/D_policy.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/D_policy.csv)에 있습니다.
 
-- **Tiered는 segment를 적게 유지하는 대신 많이 다시 씁니다.** 100만 건을 넣는 동안 문서를 182만 번에서 246만 번 다시 썼습니다. LogByteSize는 두 번 모두 78만 번 안팎이었습니다. 다시 쓴 양이 2.3배에서 3.1배, merge IO 제한에 걸린 시간도 2.3배에서 3배였습니다. Tiered는 merge가 언제 일어나느냐에 따라 회차 사이 편차가 컸고, LogByteSize는 거의 같았습니다.
-- **LogByteSize는 작은 segment를 32개 가까이 모았다가 한 번에 합칩니다.** 적재 중 segment 수가 40개까지 올라갔다가 13개로 떨어지는 패턴이 나왔습니다. 검색할 segment가 많아지는 대신 쓰기 비용이 적습니다.
-- **dynamic `@timestamp` 인덱스는 Tiered처럼 움직였습니다.** merge 11회에서 12회로 `ts` 인덱스와 같은 양상입니다. close/open으로 shard를 다시 연 뒤에는 60만 건을 더 넣는 동안 merge가 한 번만 일어나고 segment가 51개에서 52개까지 쌓였습니다. 두 회차 모두 LogByteSize로 바뀌었습니다.
+- Tiered는 segment를 적게 유지하는 대신 많이 다시 씁니다. 100만 건을 넣는 동안 문서를 182만 번에서 246만 번 다시 썼습니다. LogByteSize는 두 번 모두 78만 번 안팎이었습니다. 다시 쓴 양이 2.3배에서 3.1배, merge IO 제한에 걸린 시간도 2.3배에서 3배였습니다. Tiered는 merge가 언제 일어나느냐에 따라 회차 사이 편차가 컸고, LogByteSize는 거의 같았습니다.
+- LogByteSize는 작은 segment를 32개 가까이 모았다가 한 번에 합칩니다. 적재 중 segment 수가 40개까지 올라갔다가 13개로 떨어지는 패턴이 나왔습니다. 검색할 segment가 많아지는 대신 쓰기 비용이 적습니다.
+- dynamic `@timestamp` 인덱스는 Tiered처럼 움직였습니다. merge 11회에서 12회로 `ts` 인덱스와 같은 양상입니다. close/open으로 shard를 다시 연 뒤에는 60만 건을 더 넣는 동안 merge가 한 번만 일어나고 segment가 51개에서 52개까지 쌓였습니다. 두 회차 모두 LogByteSize로 바뀌었습니다.
 
 ## Merge가 indexing을 늦추는 조건
 
@@ -154,8 +154,8 @@ ILM `forcemerge` action은 hot과 warm phase에서 쓸 수 있고, hot phase에�
 
 쓰기가 계속 들어오는 인덱스에는 하지 않습니다. 공식 문서가 드는 이유는 두 가지입니다(Force merge API).
 
-- **merge 대상에서 빠지는 큰 segment가 생깁니다.** force merge는 5GB가 넘는 segment를 만들 수 있고, 이 segment는 일반 merge 대상에서 빠집니다. 이후 update와 delete로 생긴 삭제 문서가 그 segment에 계속 쌓여 디스크와 검색 성능이 나빠집니다. Lucene 소스 기준으로는 끝없이 쌓이지는 않습니다. TieredMergePolicy는 큰 segment라도 그 segment와 인덱스 전체의 삭제 비율이 모두 `deletes_pct_allowed`(20%)를 넘으면 다시 merge 후보로 올립니다. 그 전까지는 삭제 문서를 떠안고 있습니다(Lucene `TieredMergePolicy.java`).
-- **snapshot이 증분으로 올라가지 않습니다.** segment 파일이 통째로 바뀌기 때문에 다음 snapshot은 인덱스 전체를 새로 올립니다.
+- merge 대상에서 빠지는 큰 segment가 생깁니다. force merge는 5GB가 넘는 segment를 만들 수 있고, 이 segment는 일반 merge 대상에서 빠집니다. 이후 update와 delete로 생긴 삭제 문서가 그 segment에 계속 쌓여 디스크와 검색 성능이 나빠집니다. Lucene 소스 기준으로는 끝없이 쌓이지는 않습니다. TieredMergePolicy는 큰 segment라도 그 segment와 인덱스 전체의 삭제 비율이 모두 `deletes_pct_allowed`(20%)를 넘으면 다시 merge 후보로 올립니다. 그 전까지는 삭제 문서를 떠안고 있습니다(Lucene `TieredMergePolicy.java`).
+- snapshot이 증분으로 올라가지 않습니다. segment 파일이 통째로 바뀌기 때문에 다음 snapshot은 인덱스 전체를 새로 올립니다.
 
 5GB는 TieredMergePolicy의 기본 상한입니다. `@timestamp`가 있는 인덱스는 상한이 100GB라서, 같은 크기의 segment라도 일반 merge 대상에서 빠지는 기준이 다릅니다(소스 기준). 다만 시간 기반 인덱스는 어차피 rollover 뒤에 force merge하므로, 실제로 문제가 되는 곳은 update가 많은 인덱스입니다. Tiered 인덱스는 force merge로 생긴 큰 segment에, `@timestamp`가 있는 일반 인덱스는 policy 자체에 삭제 회수 기준이 없어서 삭제 문서가 쌓입니다.
 

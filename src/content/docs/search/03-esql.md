@@ -203,9 +203,11 @@ FROM lab-logs
 
 ## 자주 쓰는 query 묶음
 
-로그 분석에서 반복해서 쓰는 모양입니다. 모두 시간 범위와 `WHERE`를 먼저 두고, 필요한 열만 남깁니다. Discover의 ES|QL 편집기에는 `query` 안의 내용만 붙여 넣습니다.
+로그 분석에서 반복해서 쓰는 query 형태입니다. 모두 시간 범위와 `WHERE`를 먼저 두고, 필요한 열만 남깁니다. Discover의 ES|QL 편집기에는 `query` 안의 내용만 붙여 넣습니다.
 
-**서비스별 오류율.** 집계별 `WHERE`로 전체 건수와 오류 건수를 한 번에 셉니다.
+### 서비스별 오류율
+
+집계별 `WHERE`로 전체 건수와 오류 건수를 한 번에 셉니다.
 
 ```console
 POST _query?format=txt
@@ -221,7 +223,9 @@ POST _query?format=txt
 }
 ```
 
-**5분 단위 추이.** `BUCKET`에 간격을 주면 그 간격으로 시각을 묶습니다. 고유값이 많은 원래 시각으로 `BY`를 하지 않습니다.
+### 5분 단위 추이
+
+`BUCKET`에 간격을 주면 그 간격으로 시각을 묶습니다. 고유값이 많은 원래 시각으로 `BY`를 하지 않습니다.
 
 ```sql
 FROM lab-logs
@@ -230,7 +234,9 @@ FROM lab-logs
 | SORT bucket
 ```
 
-**비슷한 메시지끼리 묶기.** `CATEGORIZE`(9.1 GA)는 숫자와 ID가 달라도 같은 모양의 메시지를 한 묶음으로 셉니다. 처음 보는 오류가 어떤 종류인지 볼 때 씁니다.
+### 비슷한 메시지끼리 묶기
+
+`CATEGORIZE`(9.1 GA)는 숫자와 ID가 달라도 같은 형태의 메시지를 한 묶음으로 셉니다. 처음 보는 오류가 어떤 종류인지 볼 때 씁니다.
 
 ```sql
 FROM lab-logs
@@ -242,7 +248,9 @@ FROM lab-logs
 
 lab에서는 `.*?connection.+?pool.+?exhausted.+?for.+?datasource...` 같은 pattern과 건수가 나왔습니다. `active=447`처럼 매번 다른 값은 pattern에서 빠집니다.
 
-**행을 남긴 채 그룹 값 붙이기.** host가 그 서비스 오류에서 차지하는 비율을 구합니다. `INLINE STATS`(9.3 GA)는 행을 줄이지 않고 그룹 합계를 열로 붙입니다.
+### 행을 남긴 채 그룹 값 붙이기
+
+host가 그 서비스 오류에서 차지하는 비율을 구합니다. `INLINE STATS`(9.3 GA)는 행을 줄이지 않고 그룹 합계를 열로 붙입니다.
 
 ```sql
 FROM lab-logs
@@ -254,7 +262,9 @@ FROM lab-logs
 | LIMIT 10
 ```
 
-**메시지에서 값을 뽑아 분위수 구하기.** 파싱 전에 `MATCH`와 `WHERE`로 행을 줄입니다. 위에서 본 대로 읽는 행 수가 시간을 정합니다.
+### 메시지에서 값을 뽑아 분위수 구하기
+
+파싱 전에 `MATCH`와 `WHERE`로 행을 줄입니다. 위에서 본 대로 읽는 행 수가 시간을 정합니다.
 
 ```sql
 FROM lab-logs
@@ -264,7 +274,9 @@ FROM lab-logs
 | STATS p50 = PERCENTILE(duration_ms, 50), p95 = PERCENTILE(duration_ms, 95), n = COUNT(*) BY verb
 ```
 
-**담당 팀 붙이기.** `LOOKUP JOIN`(9.1 GA)은 `index.mode: lookup`인 index와 붙입니다. 공식 권장대로 lookup index는 작게 두고, 집계로 행을 줄인 뒤 붙입니다. 조인할 행이 적어집니다.
+### 담당 팀 붙이기
+
+`LOOKUP JOIN`(9.1 GA)은 `index.mode: lookup`인 index와 붙입니다. 공식 권장대로 lookup index는 작게 두고, 집계로 행을 줄인 뒤 붙입니다. 조인할 행이 적어집니다.
 
 ```console
 PUT lab-service-owners

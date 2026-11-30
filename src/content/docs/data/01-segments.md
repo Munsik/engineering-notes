@@ -33,7 +33,7 @@ segment가 생기고 사라지는 과정을 Lucene 수준에서 차례로 봅니
 ## Shard는 Lucene index다
 
 Elasticsearch shard 하나는 Lucene index 하나입니다.
-Lucene에서 index는 segment 여러 개와 commit point 하나를 묶은 것입니다([Near real-time search](https://www.elastic.co/docs/manage-data/data-store/near-real-time-search)).
+Lucene에서 index는 segment 여러 개와 commit point 하나로 이뤄집니다([Near real-time search](https://www.elastic.co/docs/manage-data/data-store/near-real-time-search)).
 
 - **segment**: 문서 묶음 하나를 검색할 수 있게 만든 독립된 작은 index입니다. inverted index, doc values, stored fields, points, vectors를 따로 갖고 있습니다.
 - **commit point**: 지금 디스크에 안전하게 기록된 segment 목록입니다. `segments_N` 파일입니다.
@@ -195,7 +195,7 @@ refresh 횟수는 `_stats`의 `refresh.external_total`입니다. 미설정과 `-
 ### commit point가 잡고 있는 파일
 
 위 표에서 `1s` 인덱스만 `store.size`가 218MB로 다른 인덱스보다 35% 컸습니다.
-merge가 끝났는데도 merge 전 segment 27개가 `committed: true, searchable: false`로 남아 있었습니다. 마지막 commit point가 merge 전 segment 목록을 가리키고 있어서 파일을 지울 수 없었던 것입니다.
+merge가 끝났는데도 merge 전 segment 27개가 `committed: true, searchable: false`로 남아 있었습니다. 마지막 commit point가 merge 전 segment 목록을 가리키고 있어서 파일을 지울 수 없었습니다.
 flush가 한 번 더 일어난 뒤에는 segment가 19개로 정리되고 `store.size`가 163.2MB로 줄었습니다(실측).
 
 merge 직후의 `store.size`에는 다음 commit 때 지워질 파일이 섞여 있습니다. 용량을 비교하는 측정은 flush 뒤에 해야 합니다.
@@ -203,7 +203,7 @@ merge 직후의 `store.size`에는 다음 commit 때 지워질 파일이 섞여 
 
 ## 삭제와 update
 
-Lucene에서 Elasticsearch가 하는 쓰기 작업은 두 가지뿐입니다. 새 문서를 추가하거나, 기존 문서를 지웁니다. update는 옛 문서를 지우고 새 문서를 추가하는 작업을 원자적으로 하는 것입니다([History retention settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/history-retention)).
+Lucene에서 Elasticsearch가 하는 쓰기 작업은 두 가지뿐입니다. 새 문서를 추가하거나, 기존 문서를 지웁니다. update는 옛 문서를 지우고 새 문서를 추가하는 작업을 원자적으로 한 번에 합니다([History retention settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/history-retention)).
 
 segment는 고칠 수 없기 때문에 "지운다"는 것은 표시를 붙이는 일입니다.
 

@@ -62,7 +62,7 @@ stack trace에서 아래 이름이 보이면 무엇이 돌고 있는지 짐작�
 | `org.elasticsearch.cluster.metadata.Metadata.findAliases` | alias 해석(alias, index가 아주 많을 때) |
 | `org.elasticsearch.common.regex` | 정규식 |
 
-thread 이름도 단서입니다. `[search]`면 검색, `[write]`면 적재, `[management]`면 통계 수집 같은 관리 작업입니다. 몇 분 간격으로 다시 떠서 같은 stack trace가 계속 나오면 그 작업이 진행되지 않고 있다는 뜻입니다(같은 문서).
+thread 이름도 단서입니다. `[search]`면 검색, `[write]`면 적재, `[management]`면 통계 수집 같은 관리 작업입니다. 몇 분 간격으로 다시 떠서 같은 stack trace가 계속 나오면 그 작업은 진행되지 않고 있습니다(같은 문서).
 
 CPU가 GC 때문에 높은 경우도 많습니다. hot threads에서 `other` CPU가 크거나 GC 로그에 긴 GC가 이어지면 [03의 heap 압박](../03-node-failure-triage/#heap-압박의-원인-좁히기)으로 갑니다.
 
@@ -83,7 +83,7 @@ CPU가 GC 때문에 높은 경우도 많습니다. hot threads에서 `other` CPU
 
 queue가 커졌다고 거부가 사라지지는 않습니다. 기다리는 요청이 많아질 뿐이라 응답은 더 느려지고 heap도 더 씁니다. 공식 문서도 thread pool 크기 조정은 부하 시험을 한 뒤에만 하라고 설명합니다([Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)).
 
-`queue`가 계속 높으면 오래 걸리는 작업이나 CPU를 많이 쓰는 작업이 있다는 뜻이고, 잠깐씩 튀면 요청이 한꺼번에 몰리는 것입니다. 앞의 경우는 아래의 task 확인으로, 뒤의 경우는 요청을 나눠 보내는 쪽으로 풉니다(같은 문서).
+`queue`가 계속 높으면 오래 걸리는 작업이나 CPU를 많이 쓰는 작업이 있다는 뜻이고, 잠깐씩 튀면 요청이 한꺼번에 몰리고 있습니다. 앞의 경우는 아래의 task 확인으로, 뒤의 경우는 요청을 나눠 보내는 쪽으로 풉니다(같은 문서).
 
 ## 오래 걸리는 task 찾기
 
@@ -101,7 +101,7 @@ GET _tasks?detailed=true&human=true&actions=indices:*write*
 
 ## cluster 작업이 쌓일 때
 
-`GET _cat/pending_tasks`는 master가 아직 처리하지 못한 cluster state 변경입니다. 클러스터가 불안정할 때는 쌓일 수 있지만, 평소에 계속 쌓이면 설정이나 요청 패턴에 문제가 있다는 뜻입니다([Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)).
+`GET _cat/pending_tasks`는 master가 아직 처리하지 못한 cluster state 변경입니다. 클러스터가 불안정할 때는 쌓일 수 있지만, 평소에 계속 쌓이면 설정이나 요청 패턴을 봐야 합니다([Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)).
 
 | 쌓이는 task | 흔한 원인 |
 | --- | --- |
@@ -120,7 +120,7 @@ GET _tasks?detailed=true&human=true&actions=indices:*write*
 | 쓰기가 많은 index의 shard가 몇 노드에 몰림 | `GET _cat/thread_pool/write,search?v&s=n,nn&h=n,nn,q,a,r,c` |
 | 재시작한 노드가 rollover 뒤 새 shard를 많이 받음 | `cat allocation`의 shard 수, `cat recovery` |
 
-쓰기 쏠림에는 공식 문서가 두 가지를 권합니다. 쓰기가 많은 index의 primary와 replica 수를 indexing 노드 수에 맞추고, `index.routing.allocation.total_shards_per_node`로 한 노드에 들어가는 shard 수를 제한하는 것입니다(같은 문서). 실측과 진단 순서는 [데이터 설계 04](../../data/04-shards-and-bulk/#한-shard나-노드에-쓰기가-몰릴-때)에 있습니다.
+쓰기 쏠림에는 공식 문서가 두 가지를 권합니다. 쓰기가 많은 index의 primary와 replica 수를 indexing 노드 수에 맞추고, `index.routing.allocation.total_shards_per_node`로 한 노드에 들어가는 shard 수를 제한합니다(같은 문서). 실측과 진단 순서는 [데이터 설계 04](../../data/04-shards-and-bulk/#한-shard나-노드에-쓰기가-몰릴-때)에 있습니다.
 
 `total_shards_per_node`를 너무 빠듯하게 잡으면 노드 하나가 빠졌을 때 shard를 둘 곳이 없어 YELLOW나 RED가 됩니다. 남는 노드 수로 계산해서 정합니다.
 

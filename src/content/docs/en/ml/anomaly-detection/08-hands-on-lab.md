@@ -10,7 +10,7 @@ sidebar:
 Reading configurations alone does not give you a feel for why a score comes out the way it does, or how rules and calendars change the results. This lab runs what the earlier articles describe on Kibana sample data.
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Results and screenshots come from running these steps in order on Elastic Cloud Hosted 9.5.5. Sample data timestamps are based on the date the data was added, so your dates will differ.
+Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Results and screenshots come from running these steps in order on Elastic Cloud Hosted 9.5.5. Sample data timestamps are based on the date the data was added, so your dates will differ. Features that arrive in 9.6 are described from the documentation only, because 9.6 had not been released as of November 2026.
 :::
 
 ## Setup
@@ -21,7 +21,7 @@ Elasticsearch and Kibana 9.x. The official documentation was rechecked in Novemb
 - The flow: create the three Kibana sample jobs (Lab 1), build the same views as one advanced job (Lab 2), then compare the two (Lab 3).
 - The Dev Tools requests on this page are collected in order in [`labs/anomaly-detection/hands-on-lab.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/hands-on-lab.console) in the repository. Paste the file into Console and run it from the top. Its descriptions and comments are in Korean.
 
-:::note[Elastic Cloud Serverless, Elastic Stack 9.6 and later]
+:::note[Elastic Stack 9.6 and later, Elastic Cloud Serverless]
 Instead of the results APIs in Lab 3, you can use the [ES|QL `.ml-anomalies` view](../04-reading-results/#querying-results-with-esql).
 :::
 

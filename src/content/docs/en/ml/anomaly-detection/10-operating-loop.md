@@ -16,6 +16,7 @@ Both have the same cause: the verdicts people make never go back into the job. N
 - I measured on Elastic Cloud Hosted 9.5.5. The data generator and requests are in [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop).
 - The Stack Management **Alerts** page shows a **Technical preview** label in Kibana 9.5.5.
 - Statements based on source code refer to the Elasticsearch main branch, and the file names are in the text.
+- Features that arrive in 9.6 are described from the documentation only, because 9.6 had not been released as of November 2026.
 :::
 
 ## Operating loop

@@ -40,5 +40,5 @@
   - [ ] integration을 이전 버전으로 되돌릴 때의 동작(4-1)
   - [ ] built-in 자산을 업그레이드 전에 기준 정의로 되돌리는 방법(4-3)
   - [ ] 시간 범위를 저장하지 않는 dashboard를 API로 정의하는 방법(4-6)
-  - [ ] role 변경이 기존 API key 권한에 미치는 영향(4-7)
+  - [x] role 변경이 기존 API key 권한에 미치는 영향(4-7). API key 문서의 "point in time snapshot" 설명과 access/04로 해소
 - [ ] 9.6 출시 후 갱신: Data views v2 API, Discover sessions API, dashboard 가져오기 UI, Export JSON GA

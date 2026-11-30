@@ -18,22 +18,23 @@ The Elastic Stack is a set of products for collecting, storing, searching and vi
 
 | Component | What it does | Main collections |
 | --- | --- | --- |
-| Elasticsearch | Stores, searches and analyzes data. Runs as a cluster of nodes and stores each index split into shards | [Data design](../data/), [Operations](../operations/), [Anomaly Detection in Production](../ml/anomaly-detection/), [Search](../search/) |
-| Kibana | UI, dashboards, alerts, Stack management | [Change management](../change/), [Anomaly Detection in Production](../ml/anomaly-detection/), [Search](../search/) |
-| Elastic Agent and Fleet | Collects logs, metrics and security data from hosts. Fleet manages the agents centrally | [Ingest](../ingest/), [Change management](../change/) |
-| Logstash | Transforms and forwards data | [Ingest](../ingest/) |
+| Elasticsearch | Stores, searches and analyzes data. Runs as a cluster of nodes and stores each index as shards | [Data design](../data/), [Operations](../operations/), [Search](../search/), [Security and access control](../access/) |
+| Kibana | UI, dashboards, alerting rules, Agent Builder and Workflows, Stack management | [Change management](../change/), [Alerting design](../detection/), [Anomaly Detection in Production](../ml/anomaly-detection/), [Search](../search/) |
+| Elastic Agent and Fleet | An agent that collects logs, metrics and security data from hosts, and the tool that manages agents centrally | [Ingest](../ingest/), [Change management](../change/) |
+| Logstash | Transforms and relays data | [Ingest](../ingest/) |
+| Elastic Inference Service (EIS) | An Elastic Cloud service for embeddings, reranking and LLMs without ML nodes | [Search](../search/) |
 
 ## Components and collections
 
-Components are shown in the order data flows through them, with the main collections in parentheses. Change management covers every component.
+The components are laid out in the order data flows through them, with the main collections in parentheses. Change management and access control apply to every component.
 
 ```mermaid
 flowchart LR
   S["Sources<br/>servers, devices, applications"] --> C
-  subgraph X["Change management: every component"]
+  subgraph X["Change management, access control: every component"]
     direction LR
-    C["Elastic Agent, Fleet, Logstash<br/>(Ingest)"] --> E["Elasticsearch<br/>(Data design, Operations,<br/>Anomaly Detection, Search)"]
-    E --> K["Kibana<br/>(Anomaly Detection)"]
+    C["Elastic Agent, Fleet, Logstash<br/>(Ingest)"] --> E["Elasticsearch<br/>(Data design, Operations, Search)"]
+    E --> K["Kibana<br/>(Alerting design, Anomaly Detection,<br/>Agent Builder and Workflows)"]
   end
 ```
 
@@ -41,19 +42,22 @@ flowchart LR
 
 | Collection | Problems covered |
 | --- | --- |
-| [Data design](../data/) | Inside a shard, storage footprint, shard count and bulk, data tiers and retention |
-| [Ingest](../ingest/) | Choosing a collector, where to parse, ingest without gaps, UDP syslog, count reconciliation, sizing the ingest layer, running Fleet at scale |
-| [Operations](../operations/) | Routine checks, RED and YELLOW, node failures, full disks, slowdowns, recoverability, diagnostics in air-gapped networks, the first 30 minutes of an incident |
-| [Change management](../change/) | Keeping upgrades, configuration changes, templates, pipelines and Kibana objects reversible and managed as code |
-| [Anomaly Detection in Production](../ml/anomaly-detection/) | Designing ML anomaly detection jobs, reading the results, handling noise, day-to-day operations |
-| [Search](../search/) | Choosing a query language, keeping Query DSL and ES\|QL queries light, the Korean analyzer (Nori) and user dictionaries, running the Synonyms API |
+| [Data design](../data/) | Shard internals, storage footprint, shard count and bulk, data tiers and retention, mappings and field count, metrics (TSDS) |
+| [Ingest](../ingest/) | Choosing a collector, where to parse, ingest without gaps, UDP syslog, count reconciliation, flow dashboards, sizing the ingest layer, Fleet at scale |
+| [Operations](../operations/) | Routine checks, RED and YELLOW, node failures, full disks, slow clusters, heavy queries, recoverability, checks in air-gapped networks, the first 30 minutes of an incident |
+| [Change management](../change/) | Making upgrades, configuration changes, templates and pipelines, and Kibana objects reversible, and managing them as code |
+| [Anomaly Detection in Production](../ml/anomaly-detection/) | Job design, reading results, handling noise, the operating loop and running many jobs for ML anomaly detection |
+| [Alerting design](../detection/) | Rules you can trust when they stay quiet: no-data handling, late data, and monitoring rule execution and notification paths |
+| [Search](../search/) | Choosing a query language, Query DSL and ES\|QL, Korean analysis (Nori) and the Synonyms API, the retrieval layer for semantic search and RAG, context assembly, model dependency, running Agent Builder and Workflows |
+| [Security and access control](../access/) | Role and space design, DLS and FLS, audit logs, API key lifecycle, answering security review questions |
 
 ## Reading order
 
 This is the order I recommend.
 
 - If you are building a new cluster, read [Data design](../data/), [Ingest](../ingest/) and [Operations](../operations/) in that order. The shard and tier decisions in the first collection feed into ingest sizing and operating thresholds.
+- If several departments will share the cluster or a security review is coming, read [Security and access control](../access/) early in the build. Roles and permission fields are hard to change later.
 - If you have just inherited a running cluster, start with [routine checks](../operations/01-daily-checks/) and [the first 30 minutes of an incident](../operations/10-incident-runbook/) in Operations.
+- If you are putting alerts into production, start with [Alerting design](../detection/). If you also run anomaly detection jobs, continue with [Anomaly Detection in Production](../ml/anomaly-detection/).
 - If an upgrade or a large change is coming up, start with [01 in Change management](../change/01-change-map/).
-- If you are rolling out anomaly detection, read [Anomaly Detection in Production](../ml/anomaly-detection/) from the beginning.
-- If searches are slow or Korean search results look wrong, start with 01 in [Search](../search/).
+- If searches are slow or Korean search results look wrong, start with 01 in [Search](../search/). For RAG or agents, start with 06.

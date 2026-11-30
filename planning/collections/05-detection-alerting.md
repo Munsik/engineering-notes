@@ -69,10 +69,10 @@
 
 - [x] annotation: Elasticsearch와 Kibana 공개 API reference에서 annotation 생성 API를 찾지 못함 (2026-11-30)
 - [x] 열린 job에서 custom rule(_update)과 filter list를 바꾸면 다음 bucket부터 반영, 기존 결과는 남음 (lab, 소스 `JobManager.notifyFilterChanged`, `UpdateJobProcessNotifier`)
-- [ ] Anomaly Explorer와 Single Metric Viewer를 Case에 첨부하는 기능의 버전과 상태 (공식 문서에서 찾지 못함, 글에서는 다루지 않음)
+- 다루지 않음: Anomaly Explorer와 Single Metric Viewer를 Case에 첨부하는 기능의 버전과 상태(공식 문서에서 찾지 못함)
 - [x] Alerts 페이지(9.5.5, technical preview): Acknowledge는 되지만 변경자 기록 없음, Edit tags는 ML alert에서 실패 (lab)
-- [ ] `.ml-anomalies-*`에서 집계에 쓸 필드(`result_type`, `record_score`, `is_interim`, `job_id`)와 interim 결과 처리
-- [ ] anomaly detection rule이 만든 alert 문서의 필드(alert index 이름 포함)
+- [x] `.ml-anomalies-*`에서 집계에 쓸 필드(`result_type`, `record_score`, `job_id`). interim 결과 처리는 다루지 않음
+- [x] anomaly detection rule이 만든 alert 문서의 필드(alert index 이름 포함)
 
 ### 작업 항목
 
@@ -133,9 +133,9 @@
 - [x] `max_machine_memory_percent` 기본 30, 범위 5에서 200 (2026-11-30)
 - [x] `node_concurrent_job_allocations` 기본 2, `max_lazy_ml_nodes` 기본 0 (2026-11-30)
 - [x] lab(ECH 9.5.5)에서 본 cluster 설정: persistent로 `max_lazy_ml_nodes: 1`, `max_ml_node_size: 65536Mb`, `use_auto_machine_memory_percent: true`가 들어가 있음. ML autoscaling이 켜진 배포의 값으로 보이며, ECH가 넣는 값인지는 확인 필요 (2026-11-30)
-- [ ] ECH에서 위 설정을 사용자가 바꿀 수 있는지(operator 전용 여부 포함)
-- [ ] upgrade mode가 켜진 동안 datafeed와 job의 동작, 업그레이드 절차 문서의 현재 권장
-- [ ] job health rule의 대상 지정(group, `*`)과 job 수가 많을 때 rule 실행 비용
+- [x] ECH에서 위 설정을 사용자가 바꿀 수 있는지(lab에서 operator 권한 필요로 거부되는 것을 확인)
+- [x] upgrade mode가 켜진 동안 datafeed와 job의 동작, 업그레이드 절차 문서의 현재 권장
+- [x] job health rule의 대상 지정(group, `*`). job 수가 많을 때 rule 실행 비용은 다루지 않음
 
 ### 작업 항목
 
