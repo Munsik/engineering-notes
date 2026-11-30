@@ -10,6 +10,10 @@
 | [`korean-analysis/`](korean-analysis/) | standard와 Nori 분석 비교, 기본 stoptags와 `XPN`, `decompound_mode`별 크기와 검색 결과, 색인과 검색 mode 조합, 사용자 사전 변경과 `_update_by_query`, `nori_number`, 복합명사 검색을 좁히는 `operator` | [04. 한국어 분석기](https://munsik.github.io/engineering-notes/search/04-korean-analysis/) |
 | [`console/`](console/) | 01에서 05 본문의 Dev Tools 요청을 글 순서대로 모은 `.console` 파일. Kibana Dev Tools에 붙여 넣어 위에서부터 실행합니다. 각 파일 끝에 정리용 `DELETE`가 있습니다 | 01에서 05 |
 | [`synonyms/`](synonyms/) | `decompound_mode`별 synonym 적용, 재색인 없는 반영, `lenient: false`의 RED, `lenient: true`의 조용한 누락, 검증 index 절차, 여러 set과 `refresh=false`, index-time 거부, rule 추가 직후 request cache와 explain | [05. Synonyms API](https://munsik.github.io/engineering-notes/search/05-synonyms/) |
+| [`retrieval-layer/`](retrieval-layer/) | 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)와 질의 36개, chunking 6종, Jina 모델과 차원 4종, lexical, semantic, rrf, linear, reranker 3종 비교 | [06. RAG 검색 계층 구성](https://munsik.github.io/engineering-notes/search/06-retrieval-layer/) |
+| [`context-assembly/`](context-assembly/) | 넘기는 단위(1등, 상위 3, 상위 10, 문서 전체)별 LLM 답, DLS API key 두 개로 같은 질문, Agent Builder index search tool을 관리자와 DLS key로 호출 | [07. LLM context 조립](https://munsik.github.io/engineering-notes/search/07-context-assembly/) |
+| [`model-dependency/`](model-dependency/) | `dot_product` unit length 허용 범위, 기본 endpoint, 같은 차원과 다른 차원으로 `inference_id` 변경, reindex와 alias 전환, 모델이 다른 두 index 동시 검색 | [08. 모델 의존성과 교체](https://munsik.github.io/engineering-notes/search/08-model-dependency/) |
+| [`agents-in-production/`](agents-in-production/) | heartbeat workflow와 key 무효화, concurrency `queue` 실험 workflow, 정의 내보내기와 같은 id 재생성 결과 | [09. Agent와 Workflow 운영](https://munsik.github.io/engineering-notes/search/09-agents-in-production/) |
 
 ## 환경
 
@@ -22,6 +26,14 @@
 - `01`, `02`, `03`은 `lab-logs`(명시 매핑, `message`는 `match_only_text`)와 `lab-map-dynamic`(매핑 없이 적재)이 있어야 합니다. `query-dsl/run.py --load`로 만들거나, 같은 필드 구조의 로그를 최근 3시간 시각으로 넣습니다. 시간 범위가 `NOW()` 기준인 요청은 데이터가 그 안에 있어야 결과가 나옵니다.
 - `04`, `05`는 `analysis-nori` 플러그인만 있으면 필요한 index를 직접 만듭니다.
 - 2026-11-29에 ECH 9.5.5(`analysis-nori` 설치)에서 Kibana console proxy로 다섯 파일의 요청을 모두 실행해 200을 확인했습니다. 이때 `lab-logs`는 3만 건, `lab-map-dynamic`은 5천 건으로 넣었습니다.
+
+## 06에서 09 실행
+
+06에서 09는 ECH 9.5.5(`analysis-nori` 설치, EIS 사용 가능)에서 Kibana에 로그인한 브라우저의 개발자 도구 콘솔로 실행했습니다. EIS 모델을 쓰므로 로컬 basic 환경에서는 돌지 않습니다.
+
+1. `retrieval-layer/` 폴더에서 `python3 corpus.py --json`으로 `corpus.json`을 만듭니다(저장소에 만든 파일도 있습니다).
+2. 콘솔에 [`retrieval-layer/run_in_kibana.js`](retrieval-layer/run_in_kibana.js)를 붙여 넣고 `RL.CORPUS`에 JSON을 넣은 뒤 `RL.expA()`, `RL.expC()`, `RL.expD()`, `RL.expE()` 순서로 실행합니다.
+3. 07, 08, 09는 각 폴더의 `run_in_kibana.js`를 같은 방식으로 실행합니다. 07과 09는 만료 1일 API key를 만들고 `cleanup()`에서 지웁니다.
 
 ## 실행 순서
 

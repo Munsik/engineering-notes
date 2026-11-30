@@ -11,8 +11,8 @@ Elastic을 도입하고 운영하는 사람이 실제로 마주치는 순서대�
 | --- | --- |
 | 완료 | 설계 1-1에서 1-7, 수집 2-1에서 2-8, 안정성 운영 3-1에서 3-10, 변경 관리 4-1에서 4-10, Anomaly Detection 01에서 11, 검색 6-1에서 6-5. 공개 컬렉션 6개, 글 51편 |
 | 진행 중 | 없음 |
-| 다음 착수 | 5-2(Classic Alerting 기준) |
-| 예정 | 6-6에서 6-9(semantic search와 RAG 구성), 7-1에서 7-5(보안과 접근 통제), 5-3(Stack 9.6 릴리스 뒤) |
+| 다음 착수 | 5-3(Stack 9.6 릴리스 뒤) |
+| 예정 | 없음 |
 | 보류 | 없음 (agent 운영 글은 2026-11-30에 해제하고 6-9로 번호 변경) |
 | 영어판 | 공개한 49편과 개요를 모두 번역(2026-11-30 `check:translations` 기준). 새 글은 같은 컬렉션 PR에서 함께 번역 |
 | 남은 재검증 | 3-5에서 3-10, 4-1에서 4-10의 API와 스크립트를 lab에서 실행 확인(발행 때는 공식 문서와 소스 기준으로만 확인). 4-x의 화면 캡처는 `planning/captures/change-captures.md`. 6-1에서 6-5의 화면 캡처는 `planning/captures/search-captures.md` |
@@ -74,7 +74,7 @@ Engineering Notes
     │   ├─ 5-1. Anomaly Detection in Production (01에서 11 발행)
     │   │   ├─ 10. 켜 놓은 AD를 운영 루프에 정착시키기 (발행)
     │   │   └─ 11. job이 수백 개를 넘을 때 (발행)
-    │   ├─ 5-2. "alert가 없다 = 정상"을 보장하는 alerting 설계, Classic Alerting 기준 (다음 착수)
+    │   ├─ 5-2. "alert가 없다 = 정상"을 보장하는 alerting 설계, Classic Alerting 기준 (발행)
     │   └─ 5-3. Universal Alerting으로 옮길 때 (예정, Stack 9.6 릴리스 뒤)
     │
     ├─ 6. 원하는 데이터를 빠르고 정확하게 찾기   (검색)
@@ -83,17 +83,17 @@ Engineering Notes
     │   ├─ 6-3. ES|QL로 검색할 때 빠르게 쓰는 법 (발행)
     │   ├─ 6-4. 한국어 분석기 설계: Nori와 사용자 사전 (발행)
     │   ├─ 6-5. 사전에 없는 말은 synonym으로: Synonyms API 운영 (발행)
-    │   ├─ 6-6. semantic search와 RAG의 검색 계층 구성: 문서 준비, chunking, embedding, hybrid (예정)
-    │   ├─ 6-7. 검색 결과를 LLM context로 조립하기: context engineering layer (예정)
-    │   ├─ 6-8. 외부 embedding, LLM 제공자가 바뀌어도 버티는 설계 (예정)
-    │   └─ 6-9. Agent Builder, Workflows를 프로덕션에 올릴 때 (예정)
+    │   ├─ 6-6. semantic search와 RAG의 검색 계층 구성: 문서 준비, chunking, embedding, hybrid (발행)
+    │   ├─ 6-7. 검색 결과를 LLM context로 조립하기: context engineering layer (발행)
+    │   ├─ 6-8. 외부 embedding, LLM 제공자가 바뀌어도 버티는 설계 (발행)
+    │   └─ 6-9. Agent Builder, Workflows를 프로덕션에 올릴 때 (발행)
     │
     └─ 7. 누가 무엇을 보고, 누가 무엇을 했는지 남기기   (보안과 접근 통제)
-        ├─ 7-1. 역할과 space를 어떻게 나눌 것인가 (예정)
-        ├─ 7-2. 같은 index 안에서 문서와 필드를 가리려면: DLS와 FLS (예정)
-        ├─ 7-3. audit log는 무엇을 남기고 얼마나 보관할 것인가 (예정)
-        ├─ 7-4. API key와 서비스 계정의 수명 관리 (예정)
-        └─ 7-5. 보안성 심의에서 받는 질문에 답하는 방법 (예정)
+        ├─ 7-1. 역할과 space를 어떻게 나눌 것인가 (발행)
+        ├─ 7-2. 같은 index 안에서 문서와 필드를 가리려면: DLS와 FLS (발행)
+        ├─ 7-3. audit log는 무엇을 남기고 얼마나 보관할 것인가 (발행)
+        ├─ 7-4. API key와 서비스 계정의 수명 관리 (발행)
+        └─ 7-5. 보안성 심의에서 받는 질문에 답하는 방법 (발행)
 ```
 
 ## 진행 단계
@@ -103,11 +103,11 @@ Engineering Notes
 | 0 | 사이트 구조와 공통 규칙 | 새 컬렉션을 넣을 자리와 URL 정책을 먼저 정해야 글을 옮길 일이 없음 | 부분 완료. 0-1 결정, 0-5 구현. 0-2, 0-3은 일부, 0-4는 남음 |
 | 1 | 1-1, 1-2, 1-3, 1-4, 1-5 | 1-1, 1-2가 shard 내부 구조를 먼저 설명하고, 나머지는 같은 synthetic 로그 데이터셋과 labs 환경을 이어서 씀. 이후 단계의 기반 | 완료 |
 | 2 | 3-1, 3-2, 5-1 10편 | 1단계 labs 환경을 재사용. 운영 관점 독자에게 가장 수요가 큼 | 완료 |
-| 3 | 2-1에서 2-8, 3-3, 5-2 | 수집과 보호 장치. 2-3에서 2-6은 같은 송신기와 유실 측정 방법을 공유. Fleet labs는 별도 환경이 필요. 5-2는 lab에서 검증할 수 있는 Classic Alerting 기준으로 범위를 바꿈(2026-11-30) | 일부 완료. 2-1에서 2-8, 3-3 발행, 5-2 남음 |
+| 3 | 2-1에서 2-8, 3-3, 5-2 | 수집과 보호 장치. 2-3에서 2-6은 같은 송신기와 유실 측정 방법을 공유. Fleet labs는 별도 환경이 필요. 5-2는 lab에서 검증할 수 있는 Classic Alerting 기준으로 범위를 바꿈(2026-11-30) | 완료 |
 | 4 | 4-1에서 4-10, 3-4, 5-1 11편(발행) | 서로 독립적이라 시기에 맞춰 끼워 넣기 | 일부 완료. 3-4 발행, 변경 관리 10편 발행(managed 자산, Kibana 객체, dashboard CI/CD, 클러스터 구성 변경으로 범위 확장), 나머지 예정 |
 | 4-1 | 6-1에서 6-5(검색 효율화) | semantic search와 RAG 구성(6-6에서 6-9) 전에 query language, Query DSL, ES\|QL, 한국어 분석기, synonym 운영을 먼저 정리 | 완료 |
-| 5 | 6-6에서 6-9 | semantic search와 RAG를 구성하는 순서: 검색 계층(chunking, embedding, hybrid), context 조립, 모델 의존성, agent 운영. 측정보다 구성과 진행 방법을 중심에 둠. 6-9는 Agent Builder GA 9.3+, Workflows GA 9.4+로 착수 조건 1을 충족(2026-11-30) | 예정 |
-| 6 | 7-1에서 7-5 | 한국 엔터프라이즈 고객이 도입 전에 먼저 묻는 접근 통제와 감사. 새 문제 축(2026-11-30 추가) | 예정 |
+| 5 | 6-6에서 6-9 | semantic search와 RAG를 구성하는 순서: 검색 계층(chunking, embedding, hybrid), context 조립, 모델 의존성, agent 운영. 측정보다 구성과 진행 방법을 중심에 둠. 6-9는 Agent Builder GA 9.3+, Workflows GA 9.4+로 착수 조건 1을 충족(2026-11-30) | 완료 |
+| 6 | 7-1에서 7-5 | 한국 엔터프라이즈 고객이 도입 전에 먼저 묻는 접근 통제와 감사. 새 문제 축(2026-11-30 추가) | 완료 |
 | 7 | 5-3 | Universal Alerting은 Stack GA 9.6+. 9.5는 experimental이고 9.6에서 크게 바뀜. 9.6 릴리스 뒤 lab을 올려 착수 | 대기 |
 
 ## TO-DO 요약
@@ -175,7 +175,7 @@ Engineering Notes
 - [x] 5-1. Anomaly Detection in Production 01에서 09 `발행`
 - [x] 5-1-10. 켜 놓은 AD를 운영 루프에 정착시키기 `발행` (`ml/anomaly-detection/10-operating-loop.md`)
 - [x] 5-1-11. job이 수백 개를 넘을 때 `발행` (`ml/anomaly-detection/11-many-jobs.md`)
-- [ ] 5-2. "alert가 없다 = 정상"을 보장하는 alerting 설계 `미착수` (Classic Alerting 기준, 새 컬렉션 `detection/`)
+- [x] 5-2. "alert가 없다 = 정상"을 보장하는 alerting 설계 `발행` (Classic Alerting 기준, 새 컬렉션 `detection/`)
 - [ ] 5-3. Universal Alerting으로 옮길 때 `대기` (Stack 9.6 릴리스 뒤)
 
 ### 6. 검색 ([상세](collections/06-search.md))
@@ -187,15 +187,15 @@ Engineering Notes
 - [x] 6-5. 사전에 없는 말은 synonym으로: Synonyms API 운영 `발행` (`search/05-synonyms.md`)
 - [x] 6-1에서 6-5 화면 캡처 13장 `완료` (목록: `planning/captures/search-captures.md`)
 - [x] 6-1에서 6-5 영문판 `완료`
-- [ ] 6-6. semantic search와 RAG의 검색 계층 구성 `미착수` (2026-11-30 측정 중심에서 구성 중심으로 변경)
-- [ ] 6-7. 검색 결과를 LLM context로 조립하기 `미착수` (2026-11-30 추가)
-- [ ] 6-8. 외부 embedding, LLM 제공자가 바뀌어도 버티는 설계 `미착수` (6-7에서 번호 변경)
-- [ ] 6-9. Agent Builder, Workflows를 프로덕션에 올릴 때 `미착수` (2026-11-30 보류 해제, 6-8에서 번호 변경)
+- [x] 6-6. semantic search와 RAG의 검색 계층 구성 `발행` (2026-11-30 측정 중심에서 구성 중심으로 변경)
+- [x] 6-7. 검색 결과를 LLM context로 조립하기 `발행` (2026-11-30 추가)
+- [x] 6-8. 외부 embedding, LLM 제공자가 바뀌어도 버티는 설계 `발행` (6-7에서 번호 변경)
+- [x] 6-9. Agent Builder, Workflows를 프로덕션에 올릴 때 `발행` (2026-11-30 보류 해제, 6-8에서 번호 변경)
 
 ### 7. 보안과 접근 통제 ([상세](collections/07-security-access.md))
 
-- [ ] 7-1. 역할과 space를 어떻게 나눌 것인가 `미착수`
-- [ ] 7-2. 같은 index 안에서 문서와 필드를 가리려면: DLS와 FLS `미착수`
-- [ ] 7-3. audit log는 무엇을 남기고 얼마나 보관할 것인가 `미착수`
-- [ ] 7-4. API key와 서비스 계정의 수명 관리 `미착수`
-- [ ] 7-5. 보안성 심의에서 받는 질문에 답하는 방법 `미착수`
+- [x] 7-1. 역할과 space를 어떻게 나눌 것인가 `발행`
+- [x] 7-2. 같은 index 안에서 문서와 필드를 가리려면: DLS와 FLS `발행`
+- [x] 7-3. audit log는 무엇을 남기고 얼마나 보관할 것인가 `발행`
+- [x] 7-4. API key와 서비스 계정의 수명 관리 `발행`
+- [x] 7-5. 보안성 심의에서 받는 질문에 답하는 방법 `발행`

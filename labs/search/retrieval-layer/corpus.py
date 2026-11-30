@@ -431,6 +431,17 @@ def sections(doc):
 
 if __name__ == "__main__":
     import json
+    import sys
+
+    if "--json" in sys.argv:
+        # run_in_kibana.js가 읽는 corpus.json을 만든다. 절마다 문서 제목과 메타데이터를 붙인다.
+        secs = [
+            dict(doc_id=d["id"], section=n, title=d["title"], heading=t, category=d["category"],
+                 audience=d["audience"], updated=d["updated"], text=b)
+            for d in DOCS for n, t, b in sections(d)
+        ]
+        with open("corpus.json", "w") as f:
+            json.dump(dict(docs=DOCS, sections=secs, queries=QUERIES), f, ensure_ascii=False)
     total = sum(len(sections(d)) for d in DOCS)
     words = sum(len(d["body"].split()) for d in DOCS)
     print(json.dumps({"docs": len(DOCS), "sections": total, "words": words, "queries": len(QUERIES)}, ensure_ascii=False))

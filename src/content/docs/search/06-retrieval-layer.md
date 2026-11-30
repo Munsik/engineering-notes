@@ -1,0 +1,382 @@
+---
+title: "semantic search와 RAG의 검색 계층 구성: 문서 준비, chunking, embedding, hybrid, rerank"
+description: RAG와 semantic search에서 답의 품질을 정하는 검색 계층을 어떤 순서로 구성하는지 정리합니다. 문서 정리, chunk 경계와 크기, embedding 모델과 차원, lexical과 semantic을 합치는 방법, reranker를 거는 위치를 제품과 상관없이 먼저 정하고, Elastic에서는 semantic_text, EIS의 Jina 모델, retriever로 어떻게 구현하는지 한국어 문서 실측과 함께 보여 줍니다.
+sidebar:
+  label: 06. RAG 검색 계층 구성
+  order: 6
+---
+
+벡터 검색을 붙였는데 답이 엉뚱하다는 문의는 대개 모델 문제로 시작합니다. 따라가 보면 원인은 모델 앞뒤에 있는 경우가 많습니다.
+문서를 어떤 단위로 잘랐는지, 정확한 문자열이 중요한 질의를 vector만으로 찾았는지, 상위 몇 건을 다시 정렬했는지가 결과를 더 크게 바꿉니다.
+제가 RAG를 프로덕션에 올리면서 가장 오래 걸린 일도 chunking, 그리고 hybrid 검색에서 text와 vector 가중치와 reranking을 정하는 일이었습니다.
+
+절마다 두 단계로 씁니다. 먼저 어떤 제품을 쓰든 정해야 하는 것과 판단 기준을 쓰고, 이어서 Elastic에서는 그것을 어떻게 하는지 씁니다.
+
+:::note[기준]
+- Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 달라 본문에 따로 적었습니다.
+- 한국어 문서가 기준이라 embedding과 reranker는 Elastic Inference Service(EIS)의 Jina 모델만 다룹니다. ELSER는 공식 문서도 영어 데이터에 권장하므로 다루지 않습니다. ML node에 모델을 직접 배포하는 방식도 이 글의 범위가 아닙니다.
+- 실측은 Elastic Cloud Hosted 9.5.5(AWS 서울 region)에서 Kibana console proxy로 했습니다. EIS endpoint metadata에 나온 처리 region은 `ap-northeast-1`(도쿄)입니다.
+- 실험 데이터는 직접 만든 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)와 질의 36개입니다. 질의 하나가 지표 0.028이라, 표의 숫자는 설정 사이의 방향을 보는 용도로 읽어 주세요. 모델 순위를 정하는 벤치마크가 아닙니다.
+- 실험 코드, 문서 묶음, 결과는 [`labs/search/retrieval-layer/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/retrieval-layer)에 있습니다.
+:::
+
+## 검색 계층의 구성 요소
+
+RAG의 검색 계층은 아래 단계로 나눌 수 있습니다. 색인 쪽에서 한 결정(정리, chunking, embedding)은 바꾸려면 다시 색인해야 하고, 질의 쪽 결정(결합, rerank)은 요청만 바꾸면 됩니다. 그래서 색인 쪽을 먼저, 조심해서 정합니다.
+
+```mermaid
+flowchart LR
+  subgraph 색인["색인 쪽: 바꾸면 재색인"]
+    A["원본 문서"] --> B["정리<br/>구조, 중복, 권한, 메타데이터"]
+    B --> C["chunking<br/>경계, 크기, 제목 붙이기"]
+    C --> D["embedding<br/>모델, 차원"]
+    D --> E[("index<br/>text 필드 + vector")]
+  end
+  subgraph 질의["질의 쪽: 요청만 바꿈"]
+    Q["질의"] --> F["lexical 검색"]
+    Q --> G["semantic 검색"]
+    F --> H["결합<br/>rrf 또는 linear"]
+    G --> H
+    H --> I["rerank<br/>상위 N건"]
+  end
+  E --> F
+  E --> G
+  I --> J["context 조립<br/>(07)"]
+```
+
+context 조립(무엇을 몇 건, 어떤 형태로 LLM에 넘길지)은 [07](../07-context-assembly/)에서 따로 다룹니다.
+
+## 문서 준비
+
+### 정해야 하는 것
+
+chunking 전에 원본을 정리해야 합니다. 여기서 놓친 것은 뒤 단계에서 되살릴 수 없습니다.
+
+| 항목 | 정할 것 | 놓치면 |
+| --- | --- | --- |
+| 구조 | 제목 계층(문서 제목, 절 제목), 표, 목록을 텍스트로 바꿀 때 보존 | 절 경계를 모르니 chunk가 절을 가로지릅니다 |
+| 중복과 버전 | 같은 문서의 옛 버전, 복제본을 한 건으로 | 옛 절차가 최신 절차보다 위에 나옵니다 |
+| 권한 | 문서마다 누가 볼 수 있는지 필드로 | 권한 없는 문서가 LLM context에 들어갑니다([07](../07-context-assembly/)) |
+| 메타데이터 | 출처 URL, 갱신 날짜, 담당 조직, 문서 유형 | 답에 출처를 달 수 없고, filter를 못 겁니다 |
+
+PDF와 스캔 문서는 텍스트 추출 품질이 가장 큰 변수입니다. 원본 형식별로 몇 건을 뽑아 추출 결과를 사람이 먼저 읽어 보기를 권합니다. 표가 한 줄로 뭉개지거나 머리글이 본문 사이에 끼면 chunking을 아무리 다듬어도 소용이 없습니다.
+
+### Elastic에서는
+
+- 텍스트 추출은 ingest pipeline의 `attachment` processor로 할 수 있습니다. 구조 보존이 중요하면 파이프라인 밖에서 Markdown으로 바꿔 넣는 편이 다루기 쉽습니다. PDF와 이미지를 Markdown으로 바꾸는 EIS의 Jina Reader(`document_extraction`)는 Stack 9.6 preview로 예정돼 있어 이 글에서는 쓰지 않았습니다.
+- 메타데이터는 `keyword`, `date` 필드로 따로 둡니다. 뒤에서 filter와 권한에 그대로 씁니다.
+- 본문은 `semantic_text` 필드와 Nori를 쓰는 `text` 필드에 같이 넣습니다. lexical과 semantic을 한 index에서 합치기 위해서입니다([hybrid](#hybrid-lexical과-semantic을-합치는-방법)).
+
+## chunking
+
+### 정해야 하는 것
+
+chunk는 검색 결과의 단위이자 LLM에 넘기는 단위입니다. 세 가지를 정합니다.
+
+- 경계: 고정 길이로 자를지, 문서 구조(제목, 문단)를 따라 자를지
+- 크기와 겹침: 한 chunk에 한 가지 주제만 들어가는 크기. 겹침은 경계에서 잘린 문맥을 이어 주지만 저장량과 중복 결과가 늘어납니다
+- 문맥 붙이기: chunk만 보면 무엇에 대한 내용인지 모를 때 문서 제목과 절 제목을 앞에 붙일지
+
+한국어 문서에서 하나 더 볼 것이 있습니다. 한국어는 조사와 어미가 붙은 어절이 띄어쓰기 단위라, 같은 내용을 쓸 때 영어보다 word 수가 적게 나옵니다. word 수로 크기를 정하는 설정은 한국어 문서에서 생각보다 큰 chunk를 만듭니다. 모델 입력 한도는 token 수로 정해지므로, 크기를 정한 뒤 실제 chunk 몇 개의 token 수를 모델 tokenizer로 확인해 두면 좋습니다(이 lab에서는 tokenizer를 내려받을 수 없어 재지 못했습니다).
+
+### Elastic에서는
+
+`semantic_text`는 색인할 때 텍스트를 chunk로 나누고 chunk마다 embedding을 만듭니다. 나누는 방법은 `chunking_settings`로 정합니다([Configuring chunking](https://www.elastic.co/docs/explore-analyze/elastic-inference/inference-api#infer-chunking-config)).
+
+| strategy | 동작 | 상태 |
+| --- | --- | --- |
+| `sentence`(기본) | 문장 경계에서 자릅니다. 기본값은 `max_chunk_size` 250 word, `sentence_overlap` 1 | GA |
+| `word` | word 수로 자르고 `overlap` word만큼 겹칩니다 | GA |
+| `recursive` | separator 목록을 차례로 적용해 자릅니다. `separator_group`으로 `markdown`, `plaintext`를 고르거나 정규식 목록을 직접 줍니다 | Stack GA 9.1 |
+| `none` | 자르지 않습니다. 미리 자른 텍스트를 넣을 때 씁니다 | Stack GA 9.1 |
+
+`chunking_settings`는 inference endpoint에 줄 수도 있고 `semantic_text` 필드에 줄 수도 있습니다. 필드 설정이 우선합니다. 바꾼 설정은 그 뒤에 색인한 문서에만 적용되므로, 이미 있는 문서는 다시 색인해야 합니다.
+
+```json
+PUT lab-rl-a4b
+{
+  "mappings": {
+    "properties": {
+      "content": {
+        "type": "semantic_text",
+        "inference_id": ".jina-embeddings-v5-text-small",
+        "chunking_settings": {
+          "strategy": "recursive",
+          "separator_group": "markdown",
+          "max_chunk_size": 40
+        }
+      }
+    }
+  }
+}
+```
+
+### 실측: 같은 문서를 여섯 가지로 자르기
+
+같은 18개 Markdown 문서를 chunking만 바꿔 넣고, 36개 질의로 정답 절이 1등에 나오는지 봤습니다. 모델은 모두 `jina-embeddings-v5-text-small`입니다. 문서 전체를 한 필드에 넣은 index는 문서당 한 건만 결과에 나오므로, semantic highlight의 1등 chunk가 어느 절에 속하는지로 절을 판정했습니다.
+
+| 구성 | chunk 수 | chunk 길이(word, 중앙값) | 절을 가로지른 chunk | 정답 절 1등 | 정답 문서 1등 |
+| --- | --- | --- | --- | --- | --- |
+| 문서 통째, `sentence` 기본값 | 18 | 118 | 18 | 0.444 | 0.972 |
+| 문서 통째, `sentence` 60/1 | 52 | 48 | 37 | 0.667 | 0.917 |
+| 문서 통째, `word` 60/20 | 54 | 56 | 52 | 0.583 | 0.917 |
+| 문서 통째, `recursive` markdown 120 | 27 | 85 | 20 | 0.500 | 0.944 |
+| 문서 통째, `recursive` markdown 40 | 83 | 28 | 0 | 0.889 | 0.917 |
+| 절 단위로 미리 자름, 제목 붙임, `none` | 65 | | 0 | 0.861 | 0.917 |
+
+읽은 내용은 이렇습니다.
+
+- 기본값으로는 문서 하나가 chunk 하나가 됐습니다. 이 문서들은 절 네 개를 합쳐도 120 word 안팎이라 250 word 안에 다 들어갑니다. 문서는 거의 다 맞혔지만(0.972), 문서 안의 어느 절인지는 절반도 맞히지 못했습니다. RAG라면 문서 전체가 LLM에 넘어갑니다.
+- `sentence`와 `word`로 크기를 줄이면 절 정확도는 오르지만 chunk의 70% 이상이 절 경계를 가로질렀습니다. `sentence` 60에서는 "## 2. 처음 접속하기"의 번호가 앞 chunk에 남고 "처음 접속하기"부터 다음 chunk가 시작했습니다. 제목이 문장 경계로 인식되지 않기 때문입니다.
+- `recursive` markdown은 제목에서 먼저 자릅니다. 다만 `max_chunk_size`가 절 여러 개를 담을 만큼 크면 절을 합쳐 버립니다(120에서 20개가 가로지름). 절 하나보다 약간 큰 값(40)으로 주자 가로지르는 chunk가 0이 됐습니다.
+- 미리 절 단위로 자르고 `none`으로 넣은 구성과 `recursive` 40은 비슷한 결과였습니다. 차이는 절 하나가 길 때 나옵니다. `recursive`는 긴 절을 다시 나누는데, 나뉜 두 번째 chunk에는 절 제목이 없습니다.
+
+제가 쓰는 순서는 이렇습니다.
+
+1. 원본에 제목 구조가 있으면 구조를 따라 자릅니다. Markdown이면 `recursive`의 `markdown` group, 아니면 파이프라인 밖에서 절 단위로 잘라 넣습니다.
+2. 크기는 "절 하나가 대부분 들어가는 크기"에서 시작합니다. 문서 유형별로 절 길이 분포를 먼저 봅니다.
+3. 절이 길어서 다시 나뉘는 문서가 많으면 미리 자르는 방식으로 바꾸고, chunk마다 "문서 제목 > 절 제목"을 붙입니다. 이 실측에서는 제목을 붙인 구성(0.861)과 안 붙인 구성(0.889)이 질의 한 개 차이였습니다. 제목을 붙이는 효과는 절 본문만으로 주제를 알기 어려운 문서에서 커지므로, 질의 세트로 확인하고 정합니다.
+
+## embedding 모델과 차원
+
+### 정해야 하는 것
+
+| 항목 | 볼 것 |
+| --- | --- |
+| 언어 | 한국어 질의와 문서로 평가된 모델인지. 다국어 모델이라도 언어별 성능은 다릅니다 |
+| 최대 입력 길이 | chunk 크기보다 충분히 긴지. 넘으면 뒷부분이 잘리거나 오류가 납니다 |
+| 차원 | 저장량과 메모리. HNSW는 vector를 메모리에 올릴수록 빠릅니다 |
+| quantization | 같은 차원에서 저장량을 줄이는 방법. 정확도 손실을 rerank로 메우는지 |
+| 교체 비용 | 모델을 바꾸면 모든 문서를 다시 embedding해야 합니다([08](../08-model-dependency/)) |
+| 처리 위치 | 문서와 질의가 어느 region, 어느 회사 인프라로 가는지. 보안성 심의 항목입니다 |
+
+### Elastic에서는: EIS의 Jina 모델
+
+EIS는 Elastic이 운영하는 GPU에서 embedding, rerank, LLM을 제공합니다. ML node를 따로 두지 않고 inference endpoint 이름만으로 씁니다. 한국어 문서에서 후보는 Jina 모델입니다([Jina models](https://www.elastic.co/docs/explore-analyze/machine-learning/nlp/ml-nlp-jina)).
+
+| 모델 | endpoint | 차원 | 최대 입력 |
+| --- | --- | --- | --- |
+| jina-embeddings-v5-text-small | `.jina-embeddings-v5-text-small` | 1024 | 32K token |
+| jina-embeddings-v5-text-nano | `.jina-embeddings-v5-text-nano` | 768 | 8K token |
+| jina-embeddings-v3 | `.jina-embeddings-v3` | 1024 | 이전 세대. 2026년 11월 Jina 모델 문서의 표에는 없고 lab에는 endpoint가 있었습니다 |
+
+- ECH 9.4 이후에 `inference_id` 없이 만든 `semantic_text`는 `.jina-embeddings-v5-text-small`을 씁니다. 기본 endpoint는 버전과 배포 형태마다 다르므로, 운영 index에는 `inference_id`를 항상 적습니다([08](../08-model-dependency/)).
+- v5 text small의 상태 표시는 문서마다 다릅니다. EIS 페이지는 Stack preview 9.4로, 모델 목록은 GA 9.3으로 적고 있고, lab(ECH 9.5.5)의 endpoint metadata는 `ga`였습니다. 도입할 때 해당 버전 문서로 다시 확인합니다.
+- `dimensions`를 준 endpoint를 따로 만들면 더 짧은 vector를 받습니다. Jina v5는 앞쪽 차원에 정보가 몰리도록 학습된 모델이라 잘라 써도 성능이 덜 떨어집니다.
+
+```json
+PUT _inference/text_embedding/lab-jina-v5-small-d256
+{
+  "service": "elastic",
+  "service_settings": {
+    "model_id": "jina-embeddings-v5-text-small",
+    "dimensions": 256
+  }
+}
+```
+
+저장 쪽은 Elasticsearch가 자동으로 정합니다. 9.1부터 새로 만든 `semantic_text` dense 필드는 64차원 이상이면 `bbq_hnsw`로 quantization하고, 9.4부터는 float 대신 `bfloat16`으로 원본 vector를 저장합니다. lab의 매핑을 `include_defaults`로 보면 `index_options.dense_vector.element_type`이 `bfloat16`이었습니다.
+
+### 실측: 모델과 차원
+
+절 단위 + 제목 구성에서 모델만 바꿨습니다. vector 크기는 force merge 뒤 `_disk_usage`로 쟀습니다.
+
+| 모델 | vector 하나당 저장(bytes) | 정답 절 1등 | 서술형 질의 1등 | 검색 took 중앙값 |
+| --- | --- | --- | --- | --- |
+| v5 text small 1024 | 약 2,190 | 0.861 | 0.917 | 60ms |
+| v5 text small 256 | 약 784 | 0.833 | 0.833 | 60ms |
+| v5 text nano 768 | 약 1,646 | 0.944 | 1.000 | 58ms |
+| v3 1024 | 약 2,190 | 0.889 | 0.750 | 137ms |
+
+- 1024차원 vector 하나에 약 2,190 bytes가 들었습니다. `bfloat16` 원본(1024 × 2 bytes)과 BBQ로 줄인 값이 함께 저장된 크기입니다. 256차원으로 줄이면 약 1/3이 됩니다.
+- 이 작은 세트에서는 nano가 small보다 좋았습니다. 질의 36개 중 3개 차이라 nano가 더 좋은 모델이라고 볼 근거는 못 됩니다. 제가 읽은 것은 "nano도 이 정도 문서에서는 충분히 쓸 만하다"는 정도입니다.
+- 검색 took의 60ms 대부분은 질의 embedding을 EIS에서 받아 오는 시간입니다. lexical 검색은 1ms였습니다. 서울 배포에서 EIS 도쿄 region까지 왕복이 들어간 값입니다.
+
+모델은 이렇게 고릅니다.
+
+1. 기본값인 v5 text small로 시작합니다. 입력 한도가 32K라 chunk 크기를 바꿔도 걸리지 않습니다.
+2. 문서가 많아 vector 저장과 메모리가 문제가 되면 nano나 `dimensions`를 줄인 endpoint를 같은 질의 세트로 비교합니다. 줄어든 정확도를 rerank로 얼마나 되찾는지도 같이 봅니다([rerank](#rerank)).
+3. 모델을 바꾸면 재색인이므로, 처음부터 index 이름에 모델을 드러내고 alias로 서비스합니다([08](../08-model-dependency/)).
+
+### EIS를 쓸 때 같이 정할 것
+
+| 항목 | 내용 |
+| --- | --- |
+| 처리 region | ECH는 가장 가까운 EIS region으로 보냅니다. 서울 배포는 도쿄(`ap-northeast-1`)로 갔습니다. self-managed는 Cloud Connect로 us-east-1을 씁니다. region preference는 Stack GA 9.5입니다([Region and hosting](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-region-and-hosting)) |
+| 데이터 보관 | Jina 모델은 요청 데이터 보관 0일, 학습에 쓰지 않음으로 표시돼 있습니다 |
+| rate limit | 조직 단위, 모델별입니다. v5 small과 nano는 검색 분당 60,000 요청과 6,000,000 token, 색인 분당 30,000 요청과 30,000,000 token입니다. reranker는 분당 600 요청입니다. 넘으면 429를 받습니다([Rate limits](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)) |
+| 과금 | token 단위입니다. 처음 전체 색인과 재색인의 token 수를 미리 계산해 둡니다 |
+
+reranker의 분당 600 요청은 검색 한 번에 rerank를 한 번 거는 구성에서 검색 처리량의 상한이 됩니다. 초당 10건입니다. 검색량이 이보다 많으면 rerank를 거는 질의를 고르거나 다른 방법을 같이 설계해야 합니다. 보안성 심의에서 물어보는 처리 위치와 보관 항목은 [보안과 접근 통제 05](../../access/05-security-review/)에서 다룹니다.
+
+## hybrid: lexical과 semantic을 합치는 방법
+
+### 정해야 하는 것
+
+lexical(형태소 분석 + BM25)과 semantic(vector)은 잘하는 질의가 다릅니다.
+
+| 질의 | 잘 찾는 쪽 | 이유 |
+| --- | --- | --- |
+| 오류 코드, 제품명, 설정 키, 짧은 키워드 | lexical | 정확한 문자열이 핵심입니다. vector는 비슷한 코드끼리 가깝게 둡니다 |
+| 상황을 풀어 쓴 질의, 문서와 다른 단어 | semantic | 같은 뜻을 다른 말로 써도 가깝게 둡니다 |
+| 고유명사 + 서술 | 둘 다 필요 | 고유명사로 문서를 좁히고 서술로 절을 고릅니다 |
+
+합치는 방법은 두 가지입니다.
+
+- 순위 기반(RRF): 두 결과의 순위만 봅니다. 점수 척도가 달라도 되고 조정할 값이 거의 없습니다. 대신 한쪽이 확실히 맞고 다른 쪽이 틀린 경우에도 반씩 섞습니다.
+- 점수 기반(가중 합): 점수를 0에서 1 사이로 정규화한 뒤 가중치를 곱해 더합니다. 질의 유형 비율에 맞춰 조정할 수 있지만 가중치를 정할 질의 세트가 있어야 합니다.
+
+권한, 기간, 문서 유형 같은 조건은 결합 전에 두 검색 모두에 filter로 겁니다. 결합 뒤에 거르면 상위 N건이 모두 걸러져 결과가 비는 경우가 생깁니다.
+
+### Elastic에서는
+
+`rrf`와 `linear` retriever를 씁니다. 두 retriever 모두 하위 retriever의 상위 `rank_window_size`건(기본 10)을 받아 합칩니다. `linear`의 `minmax`, `l2_norm` normalizer와 상위 `normalizer` 지정은 [Linear retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/linear-retriever) 문서에 버전별로 정리돼 있습니다.
+
+```json
+POST lab-rl-c1/_search
+{
+  "retriever": {
+    "linear": {
+      "retrievers": [
+        {
+          "retriever": { "standard": { "query": { "multi_match": { "query": "SL-5010 오류", "fields": ["title", "heading^2", "passage"] } } } },
+          "weight": 0.3,
+          "normalizer": "minmax"
+        },
+        {
+          "retriever": { "standard": { "query": { "semantic": { "field": "content", "query": "SL-5010 오류" } } } },
+          "weight": 0.7,
+          "normalizer": "minmax"
+        }
+      ]
+    }
+  }
+}
+```
+
+- `semantic_text` dense 질의에 filter를 주면 9.3부터 kNN 탐색 전에 적용합니다(pre-filter). 결합 뒤에 걸러서 결과가 비는 문제를 피할 수 있습니다.
+- 같은 조합을 ES|QL에서도 쓸 수 있습니다. `FORK`는 Stack GA 9.4, `FUSE`는 GA 9.5입니다. 여기서는 retriever 기준으로 씁니다.
+
+### 실측: lexical, semantic, rrf, linear
+
+| 방법 | 정답 절 1등 | 키워드 질의 | 서술형 질의 | 혼합 질의 |
+| --- | --- | --- | --- | --- |
+| lexical(Nori) | 0.833 | 1.000 | 0.583 | 0.917 |
+| semantic | 0.861 | 0.917 | 0.917 | 0.750 |
+| rrf(기본값) | 0.833 | 0.917 | 0.833 | 0.750 |
+| linear 0.3 / 0.7 | 0.944 | 1.000 | 0.917 | 0.917 |
+| linear 0.5 / 0.5 | 0.917 | 1.000 | 0.833 | 0.917 |
+| linear 0.7 / 0.3 | 0.861 | 1.000 | 0.667 | 0.917 |
+
+가중치는 lexical / semantic 순서입니다. 두 방법이 갈린 질의를 보면 이유가 보입니다.
+
+- "SL-5010 오류": lexical은 macOS 문서의 정답 절을 1등에 올렸습니다. semantic은 SL-로 시작하는 코드가 모인 Windows 문서 절을 1등에 두었습니다. rrf도 semantic 쪽 순서를 따랐습니다.
+- "집에서 회사망 붙었는데 위키가 안 열려요": lexical은 "위키"가 제목에 있는 위키 작성 규칙 문서를 1등에 올렸습니다. semantic은 VPN 문서의 DNS 절을 찾았습니다.
+- "월말에 운영 반영이 막혀 있는 이유": lexical 상위 3건에 정답(배포 동결)이 없었습니다. 문서에는 "운영 배포", "동결"이라고 썼기 때문입니다.
+
+이 세트에서 rrf는 semantic 단독보다 나아지지 않았습니다. 두 결과가 갈릴 때 반씩 섞는 성질 때문에, 한쪽만 맞힌 질의에서 정답이 2등으로 밀렸습니다. linear는 가중치 쪽으로 기울어지므로, 질의 유형 비율에 맞는 가중치를 찾으면 두 방법 모두를 앞섰습니다.
+
+제가 쓰는 순서는 이렇습니다.
+
+1. rrf로 시작합니다. 조정할 값이 없어서 질의 세트가 없을 때 가장 안전합니다.
+2. 질의 세트가 생기면 linear로 바꾸고 가중치 몇 가지를 비교합니다. 사용자 질의 로그에서 키워드형과 서술형의 비율을 먼저 봅니다.
+3. 가중치는 0.1 단위로 크게 바꿔 봅니다. 작은 세트에서 0.05 단위 차이는 질의 한두 개 차이입니다.
+
+## rerank
+
+### 정해야 하는 것
+
+reranker는 질의와 문서를 함께 읽어 관련도를 다시 매기는 모델입니다. 앞 단계보다 정확하지만 문서마다 모델을 돌리므로, 앞 단계 결과의 상위 몇 건에만 겁니다.
+
+- 몇 건에 걸지: 많이 걸수록 정답이 창 안에 들어올 확률이 오르지만 지연과 비용이 늘어납니다
+- 어떤 텍스트를 넘길지: chunk 본문만, 아니면 제목을 붙여서
+- 지연 예산: 검색 응답 시간 목표 안에 들어오는지
+
+### Elastic에서는
+
+`text_similarity_reranker` retriever로 다른 retriever의 결과를 감쌉니다. EIS의 Jina reranker를 endpoint 이름으로 씁니다.
+
+| 모델 | endpoint | 방식 | 입력 |
+| --- | --- | --- | --- |
+| jina-reranker-v2-base-multilingual | `.jina-reranker-v2-base-multilingual` | cross-encoder, 문서마다 따로 | 1K token. 넘으면 자동으로 나눔 |
+| jina-reranker-v3 | `.jina-reranker-v3` | listwise, 후보를 함께 읽음 | Jina 모델 문서의 표에는 없음(확인 필요) |
+| jina-reranker-v3.5 | `.jina-reranker-v3.5` | listwise | 131K token |
+
+```json
+POST lab-rl-c1/_search
+{
+  "retriever": {
+    "text_similarity_reranker": {
+      "retriever": {
+        "rrf": {
+          "retrievers": [
+            { "standard": { "query": { "multi_match": { "query": "운영 DB에서 데이터 좀 조회해야 합니다", "fields": ["title", "heading^2", "passage"] } } } },
+            { "standard": { "query": { "semantic": { "field": "content", "query": "운영 DB에서 데이터 좀 조회해야 합니다" } } } }
+          ]
+        }
+      },
+      "field": "passage",
+      "inference_id": ".jina-reranker-v3",
+      "inference_text": "운영 DB에서 데이터 좀 조회해야 합니다"
+    }
+  }
+}
+```
+
+`rank_window_size`는 하위 retriever의 `rank_window_size`보다 클 수 없습니다. reranker 창만 30으로 늘리면 아래 오류가 납니다. 둘을 같이 올려야 합니다.
+
+```text
+[text_similarity_reranker] requires [rank_window_size: 30] to be smaller than or equal to its sub retriever's rrf [rank_window_size: 10]
+```
+
+### 실측: reranker 세 가지와 창 크기
+
+| 구성 | 정답 절 1등 | MRR | took 중앙값 | 요청 왕복 중앙값 |
+| --- | --- | --- | --- | --- |
+| rrf만 | 0.833 | 0.917 | 61ms | 111ms |
+| rrf + reranker v2 | 0.944 | 0.968 | 177ms | 254ms |
+| rrf + reranker v3 | 0.972 | 0.986 | 151ms | 208ms |
+| rrf + reranker v3.5 | 1.000 | 1.000 | 153ms | 236ms |
+| rrf(창 30) + reranker v3(창 30) | 0.972 | 0.986 | 225ms | 288ms |
+| linear 0.3 / 0.7 + reranker v3 | 0.972 | 0.986 | 149ms | 216ms |
+
+- rerank를 걸자 rrf가 놓친 질의 대부분이 1등으로 올라왔습니다. rrf 단계에서 정답이 모두 3등 안에 있었기 때문입니다. reranker는 창 안에 정답이 있어야 일을 할 수 있습니다.
+- 창을 10에서 30으로 늘려도 결과는 같았고 took만 약 75ms 늘었습니다. 이 세트는 정답이 이미 상위 3건 안에 있어 넓힐 이유가 없었습니다. 저는 기본값 10에서 시작하고, 정답이 창 밖에 있는 질의가 실제로 보일 때만 넓힙니다.
+- rerank를 넣으면 rrf와 linear의 차이가 거의 사라졌습니다. 가중치 조정에 시간을 쓰기 전에 rerank부터 넣어 보는 편이 빠를 수 있습니다.
+- 지연은 약 90ms 늘었습니다. 서울 배포에서 도쿄 EIS를 한 번 더 왕복하는 값이 들어 있습니다.
+
+## 진행 순서
+
+제가 쓰는 순서입니다. 한 번에 하나만 바꾸고, 같은 질의 세트로 비교합니다.
+
+```mermaid
+flowchart TD
+  A["질의 세트 만들기<br/>30에서 50개, 질의 유형 표시, 정답 절"] --> B["lexical 기준선<br/>Nori + BM25"]
+  B --> C["chunking 정하기<br/>구조 기반, 절이 대부분 들어가는 크기"]
+  C --> D["semantic 추가<br/>v5 text small 기본값"]
+  D --> E["결합<br/>rrf로 시작"]
+  E --> F["rerank 추가<br/>기본 창 10"]
+  F --> G{"목표에 닿았나"}
+  G -->|"아니오"| H["틀린 질의를 유형별로 보고<br/>chunking, 가중치, 모델 중 하나만 바꿈"]
+  H --> D
+  G -->|"예"| I["운영 질의 로그로 세트를 계속 늘림"]
+```
+
+1. 질의 세트를 먼저 만듭니다. 실제 사용자 질의에서 뽑고, 질의마다 정답 절과 유형(키워드, 서술, 혼합)을 적습니다. 이 글의 실측처럼 36개만 있어도 방향은 보입니다.
+2. lexical 기준선을 잽니다. 나중에 "semantic을 붙여서 좋아졌다"를 말하려면 기준선이 있어야 합니다.
+3. 색인 쪽 결정(chunking, 모델)을 먼저 끝냅니다. 바꿀 때마다 재색인이 들기 때문입니다. 질의 쪽(결합, rerank)은 그다음에 요청만 바꿔 가며 비교합니다.
+4. 틀린 질의를 하나씩 읽습니다. 숫자만 보면 무엇을 바꿔야 할지 모릅니다. "코드가 비슷한 다른 문서가 1등", "제목 단어에 끌려간 lexical"처럼 이유가 보여야 다음에 바꿀 것이 정해집니다.
+
+비교는 스크립트로 했습니다. Elasticsearch의 [`_rank_eval`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) API로도 할 수 있지만, 이 실험처럼 retriever 구성을 바꿔 가며 지연까지 같이 보려면 질의를 직접 보내는 스크립트가 다루기 쉬웠습니다.
+
+## 판단 기준 요약
+
+| 결정 | 시작점 | 바꾸는 신호 |
+| --- | --- | --- |
+| chunk 경계 | 문서 구조(제목) | 구조가 없는 문서: `sentence` |
+| chunk 크기 | 절 하나가 대부분 들어가는 크기 | 1등 chunk에 다른 주제가 섞임: 줄임. 답에 필요한 문맥이 잘림: 늘리거나 제목 붙이기 |
+| 한국어 크기 | word 수 기본값을 그대로 쓰지 않음 | 실제 chunk 길이 분포를 보고 정함 |
+| 모델 | `jina-embeddings-v5-text-small`, `inference_id` 명시 | 저장과 메모리 부담: nano나 `dimensions` 축소를 같은 세트로 비교 |
+| 결합 | `rrf` | 질의 세트가 생김: `linear`로 가중치 비교 |
+| rerank | Jina reranker, 기본 창 10 | 정답이 창 밖: 하위 retriever와 함께 창을 늘림. 검색량이 분당 600을 넘음: rerank 대상 질의를 고름 |
+| filter | 결합 전, 두 검색 모두에 | |

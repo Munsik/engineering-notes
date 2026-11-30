@@ -37,7 +37,19 @@ export const siteAreas = [
         topic: 'Elasticsearch ML anomaly detection',
         en: { axis: 'Detection and alerting', topic: 'Elasticsearch ML anomaly detection' },
       },
+      {
+        dir: 'detection',
+        axis: '탐지와 알림',
+        topic: 'Kibana alerting 설계',
+        en: { axis: 'Detection and alerting', topic: 'Kibana alerting design' },
+      },
       { dir: 'search', axis: '검색', topic: 'Elasticsearch 검색', en: { axis: 'Search', topic: 'Elasticsearch search' } },
+      {
+        dir: 'access',
+        axis: '보안과 접근 통제',
+        topic: 'Elastic 보안과 접근 통제',
+        en: { axis: 'Security and access control', topic: 'Elastic security and access control' },
+      },
     ],
   },
   // 다음 영역 자리입니다. 주제가 정해지면 주석을 풀고 <dir>/index.md를 draft로 먼저 만듭니다.

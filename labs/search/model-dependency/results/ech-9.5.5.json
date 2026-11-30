@@ -1,0 +1,33 @@
+{
+  "_env": {"cluster": "Elastic Cloud Hosted 9.5.5 (AWS ap-northeast-2)", "date": "2026-11-30", "client": "Kibana console proxy (Elasticsearch 오류도 HTTP 200으로 감싸서 돌려줌, 아래 status는 proxy 기준)"},
+  "dot_product_unit_length": {
+    "mapping": "dense_vector dims 4, similarity dot_product, float",
+    "rows": [
+      {"magnitude": 1.0, "result": "indexed"},
+      {"magnitude": 1.0001, "result": "indexed"},
+      {"magnitude": 1.001, "result": "rejected: The [dot_product] similarity can only be used with unit-length vectors. Preview of invalid vector: [0.5005, 0.5005, 0.5005, 0.5005]"},
+      {"magnitude": 1.01, "result": "rejected"},
+      {"magnitude": 1.05, "result": "rejected"}
+    ],
+    "cosine_same_vector_[1,2,3,4]": "indexed"
+  },
+  "default_endpoint": {"mapping_without_inference_id": {"type": "semantic_text", "inference_id": ".jina-embeddings-v5-text-small", "model_settings": {"service": "elastic", "task_type": "text_embedding", "dimensions": 1024, "similarity": "cosine", "element_type": "float"}}},
+  "update_inference_id": {
+    "same_dims_v3_to_v5_small": {
+      "index": "lab-rl-c4 (65 sections embedded with .jina-embeddings-v3)",
+      "result": "accepted (PUT _mapping 200)",
+      "search_after_update": {"sec_hit1": 0.0, "sec_hit3": 0.056, "doc_hit1": 0.056, "doc_mrr": 0.099},
+      "search_before_update": {"sec_hit1": 0.889, "doc_hit1": 0.944},
+      "example": {"SL-2040": ["k8s-quota#3", "alert-rules#4", "oncall#2"]}
+    },
+    "diff_dims_nano_768_to_v5_small_1024": {"result": "rejected: Cannot update [semantic_text] field [content] because inference endpoint [.jina-embeddings-v5-text-nano] with model settings [... dimensions=768 ...] (이후 생략)"}
+  },
+  "alias_switch": {
+    "reindex_v3_to_v5_small": {"docs": 65, "ms": 540, "failures": 0, "note": "target semantic_text의 inference_id가 달라 embedding을 새로 만듦"},
+    "alias_to_v3": {"sec_hit1": 0.889, "doc_hit1": 0.944},
+    "new_index_direct": {"sec_hit1": 0.861, "doc_hit1": 0.917},
+    "atomic_swap": {"acknowledged": true, "errors": false},
+    "alias_to_v5_small": {"sec_hit1": 0.861, "doc_hit1": 0.917},
+    "alias_pointing_both": {"query": "SL-2040", "top5": [["lab-md-v5s-2026-11", "vpn-win#3", 0.706], ["lab-md-v3-2026-11", "vpn-win#3", 0.699], ["lab-md-v3-2026-11", "vpn-mac#3", 0.68], ["lab-md-v5s-2026-11", "vpn-mac#3", 0.651], ["lab-md-v5s-2026-11", "deploy-pipeline#3", 0.618]], "note": "index마다 자기 inference_id로 질의를 embedding해서 오류 없이 섞인 순위가 나옴. 같은 절이 두 번 나옴"}
+  }
+}

@@ -75,26 +75,23 @@ window.RL = (() => {
     return bulk(index, docs, (d) => `${d.doc_id}#${d.section}`);
   };
 
-  // chunk 수와 길이. _source에 들어 있는 chunk offset을 읽습니다(exclude_vectors: false).
+  // chunk 수와 길이, 절을 가로지른 chunk 수. _source에 들어 있는 chunk offset을 읽습니다(exclude_vectors: false, 9.2+).
+  // 절을 가로지른 chunk: chunk 안에 절 제목(## )이 두 개 이상 있거나, 시작이 아닌 곳에 있는 경우.
   const chunkStats = async (index) => {
-    const r = await es('POST', `${index}/_search`, { size: 100, _source: { exclude_vectors: false, includes: ['_inference_fields', 'doc_id', 'content'] } });
-    let chunks = 0, lens = [], crossing = 0;
-    const secs = RL.CORPUS.sections;
+    const r = await es('POST', `${index}/_search`, { size: 100, _source: { exclude_vectors: false, includes: ['_inference_fields', 'content'] } });
+    let chunks = 0, spanning = 0; const lens = [];
     for (const h of r.body.hits.hits) {
-      const f = h._source._inference_fields?.content?.inference?.chunks;
-      const list = f ? Object.values(f).flat() : [];
-      chunks += list.length;
-      const text = h._source.content;
+      const list = Object.values(h._source._inference_fields.content.inference.chunks).flat();
       for (const c of list) {
-        const piece = text.slice(c.start_offset, c.end_offset);
+        chunks += 1;
+        const piece = h._source.content.slice(c.start_offset, c.end_offset);
         lens.push(piece.split(/\s+/).filter(Boolean).length);
-        const docSecs = secs.filter((s) => s.doc_id === h._source.doc_id);
-        const touched = docSecs.filter((s) => s.text.split(' ').slice(0, 6).some((w) => w.length > 1 && piece.includes(w)) || piece.includes(s.heading)).length;
-        if (touched > 1) crossing += 1;
+        const heads = (piece.match(/^## /gm) || []).length;
+        if (heads >= 2 || (heads === 1 && !/^\s*(#|## )/.test(piece))) spanning += 1;
       }
     }
     lens.sort((a, b) => a - b);
-    return { docs: r.body.hits.hits.length, chunks, words_median: lens[Math.floor(lens.length / 2)], words_max: lens[lens.length - 1], chunks_spanning_sections: crossing };
+    return { chunks, words_median: lens[lens.length >> 1], words_max: lens[lens.length - 1], chunks_spanning_sections: spanning };
   };
 
   // 문서 단위 index의 결과를 절 단위로 바꿉니다. semantic highlight의 1등 chunk가 어느 절과 가장 많이 겹치는지로 정합니다.
@@ -121,9 +118,11 @@ window.RL = (() => {
     for (const q of RL.CORPUS.queries) {
       const body = makeBody(q.q);
       const t0 = performance.now();
-      const r = await es('POST', `${index}/_search`, body);
+      let r = await es('POST', `${index}/_search`, body);
+      // console proxy는 Elasticsearch 오류도 200으로 감쌉니다. hits가 없으면 2초 뒤 한 번 더 보냅니다.
+      if (!r.body?.hits) { await new Promise((s) => setTimeout(s, 2000)); r = await es('POST', `${index}/_search`, body); }
       const wall = performance.now() - t0;
-      if (r.status !== 200) throw new Error(`${label} ${q.q} ${JSON.stringify(r.body).slice(0, 400)}`);
+      if (!r.body?.hits) throw new Error(`${label} ${q.q} ${JSON.stringify(r.body).slice(0, 400)}`);
       const hits = r.body.hits.hits;
       const ranked = hits.map((h) => (h._id.includes('#') ? h._id : sectionOfFragment(h._id, (h.highlight?.content || [''])[0])));
       rows.push({ q: q.q, type: q.type, top3: ranked.slice(0, 3), took: r.body.took, wall: Math.round(wall), sec: score(ranked, q.relevant, 10), doc: docScore(ranked, q.relevant) });
@@ -169,6 +168,7 @@ window.RL = (() => {
         ['A2 sentence 60/1', 'lab-rl-a2', { strategy: 'sentence', max_chunk_size: 60, sentence_overlap: 1 }],
         ['A3 word 60/20', 'lab-rl-a3', { strategy: 'word', max_chunk_size: 60, overlap: 20 }],
         ['A4 recursive markdown 120', 'lab-rl-a4', { strategy: 'recursive', max_chunk_size: 120, separator_group: 'markdown' }],
+        ['A4b recursive markdown 40', 'lab-rl-a4b', { strategy: 'recursive', max_chunk_size: 40, separator_group: 'markdown' }],
       ];
       const out = [];
       for (const [label, index, chunking] of cfg) {
@@ -224,7 +224,9 @@ window.RL = (() => {
         ['E1 rrf + reranker v2 (기본 창 10)', RERANK(RRF, '.jina-reranker-v2-base-multilingual')],
         ['E2 rrf + reranker v3 (기본 창 10)', RERANK(RRF, '.jina-reranker-v3')],
         ['E3 rrf + reranker v3.5 (기본 창 10)', RERANK(RRF, '.jina-reranker-v3.5')],
-        ['E4 rrf + reranker v3 (창 30)', RERANK(RRF, '.jina-reranker-v3', 30)],
+        // reranker의 rank_window_size는 하위 retriever의 rank_window_size보다 클 수 없습니다. 둘 다 30으로 올립니다.
+        ['E4 rrf(창 30) + reranker v3(창 30)', RERANK((q) => { const b = RRF(q); b.retriever.rrf.rank_window_size = 30; return b; }, '.jina-reranker-v3', 30)],
+        ['E5 linear 0.3/0.7 + reranker v3', RERANK(LINEAR(0.3, 0.7), '.jina-reranker-v3')],
       ];
       const out = [];
       for (const [label, fn] of cfg) out.push(await evaluate(ix, fn, { label }));

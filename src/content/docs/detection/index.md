@@ -1,0 +1,32 @@
+---
+title: Alerting 설계
+description: Kibana alerting rule을 운영에 올릴 때 alert가 오지 않는 상태를 정상이라고 믿을 수 있게 만드는 설계를 다룹니다. 데이터 없음, rule 실행 실패, 알림 경로 실패, 튐과 폭주를 rule 설정과 감시 rule로 나눠 막습니다.
+sidebar:
+  label: 개요
+  order: 0
+---
+
+alert는 오지 않을 때가 더 위험합니다. 아무 일도 없어서 조용한 것인지, 데이터가 끊겼거나 rule이 멈춰서 조용한 것인지 겉으로는 구분되지 않기 때문입니다.
+이 컬렉션은 Kibana alerting으로 만든 rule을 운영에 올릴 때 그 둘을 구분할 수 있게 만드는 방법을 다룹니다. Elastic Security의 detection rule 설계는 다루지 않습니다.
+
+:::note[기준]
+- Elasticsearch, Kibana 9.x 기준입니다. 글마다 맨 위에 기준 버전과 실측 환경을 따로 적었습니다.
+- Kibana에는 지금 쓰는 Classic Alerting과 9.6에서 GA가 되는 Universal Alerting이 있습니다. 01은 Classic Alerting 기준이고, Universal Alerting은 9.6이 나온 뒤 따로 씁니다.
+- 실측 코드와 결과는 저장소의 [`labs/detection/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection)에 있습니다.
+:::
+
+## 구성
+
+| # | 주제 | 다루는 내용 |
+| --- | --- | --- |
+| 01 | [alert가 없으면 정상이라고 믿을 수 있게](01-trustworthy-alerting/) | 조용함의 다섯 가지 원인, no-data 처리, 늦게 들어오는 데이터, alert delay와 flapping, rule 실행 실패와 알림 경로 실패를 감시하는 rule, 운영 전 검증 절차 |
+
+## 자주 묻는 질문
+
+| 질문 | 짧은 답 | 자세히 |
+| --- | --- | --- |
+| 수집이 끊기면 threshold rule이 알려 주나 | 기본으로는 알려 주지 않습니다. custom threshold rule은 9.4부터 no-data 동작을 고를 수 있고, ES query rule은 건수가 줄어드는 조건을 따로 만들어야 합니다. | [01](01-trustworthy-alerting/#데이터가-없을-때) |
+| 데이터가 몇 분 늦게 들어오면 | 짧은 시간 범위로 보는 rule은 늦게 들어온 값을 영영 보지 못합니다. 지연보다 넓은 시간 범위를 쓰거나 수집 시각 기준으로 봅니다. | [01](01-trustworthy-alerting/#늦게-들어오는-데이터) |
+| 순간적인 튐에 alert가 울리지 않게 하려면 | alert delay로 연속 몇 번 조건을 넘어야 alert를 만들게 합니다. | [01](01-trustworthy-alerting/#튐과-반복) |
+| rule이 실패해도 아무도 모른다 | rule 실행 결과는 event log에 남습니다. 실패한 실행을 찾는 rule을 따로 둡니다. | [01](01-trustworthy-alerting/#rule-실행-실패) |
+| 메신저 연결이 끊긴 것은 어떻게 아나 | 정해진 시각에 반드시 울리는 heartbeat rule을 두고, 받는 쪽에서 안 온 것을 확인합니다. | [01](01-trustworthy-alerting/#알림-경로) |

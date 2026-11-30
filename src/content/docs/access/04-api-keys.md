@@ -1,0 +1,153 @@
+---
+title: "API key 수명 관리: 누가 만들었고, 언제 끝나며, 담당자가 바뀌면 어떻게 하는가"
+description: Elasticsearch API key를 사람용, 서비스용, Kibana가 만드는 key로 나눠 관리하는 방법을 정리합니다. 만료 없는 key가 쌓이는 이유, 만료와 무효화가 언제 반영되는지, API key로 API key를 만들 때의 제한, 담당자가 바뀔 때 rule과 workflow의 key를 바꾸는 방법을 Elastic Cloud Hosted 9.5.5 실측으로 보여 줍니다.
+sidebar:
+  label: 04. API key 수명 관리
+  order: 4
+---
+
+API key는 만들기 쉽고, 만료를 정하지 않으면 영원히 남습니다. 몇 년 운영한 cluster에서 API key 목록을 열면 누가 무엇에 쓰려고 만들었는지 모르는 key가 대부분입니다.
+게다가 사람이 직접 만드는 key보다 Kibana가 rule과 workflow를 위해 만드는 key가 훨씬 많습니다. 이 key는 만든 사람의 권한으로 돌기 때문에, 담당자가 퇴사하거나 권한이 바뀔 때 함께 관리해야 합니다.
+
+:::note[기준]
+- Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
+- 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 이 lab은 여러 사람이 데모용으로 쓰는 공용 환경이라, key 목록 통계는 오래 쓴 환경의 예로 봐 주세요.
+- 실험 코드와 결과는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
+:::
+
+## key의 세 종류
+
+| 종류 | 만드는 주체 | 예 | 관리 방법 |
+| --- | --- | --- | --- |
+| 사람용(personal) | 사용자가 Kibana나 API로 | 스크립트, 노트북, 외부 도구 연결 | 짧은 만료, 이름에 용도와 담당자 |
+| 서비스용 | 운영자가 서비스 계정으로 | 수집 파이프라인, 배치, 외부 애플리케이션 | 서비스 계정 소유, 정기 교체 |
+| Kibana 관리(managed) | Kibana가 자동으로 | alerting rule, workflow, agent 실행 | rule과 workflow를 저장한 사람의 권한. 저장하면 바뀜 |
+
+ECH의 Kibana 도움말 메뉴(Connection details)에서 만드는 사람용 key는 기본 만료가 90일입니다. API나 API keys 화면에서 만들면 기본은 만료 없음입니다([Elasticsearch API keys](https://www.elastic.co/docs/deploy-manage/api-keys/elasticsearch-api-keys)).
+
+### 공용 lab의 key 목록
+
+lab의 전체 key를 세어 봤습니다.
+
+| 구분 | 전체 | 활성 | 그중 만료 없음 |
+| --- | --- | --- | --- |
+| 전체 | 2,247 | 2,227 | 2,224 |
+| `Alerting: <rule type>/<rule name>` | 2,167 | 2,164 | 2,164 |
+| `TaskManager: workflow:...` | 9 | 2 | 2 |
+| `TaskManager: agent-builder:...` | 6 | 0 | |
+
+key의 96%가 alerting rule의 key였습니다. Kibana는 rule을 저장할 때마다 저장한 사람의 권한으로 key를 하나 만들고, 그 key로 rule을 실행합니다. 데모용 Security rule을 일괄로 켠 결과 rule 수만큼 key가 생겼습니다.
+workflow의 수동 실행과 wait step 재개용 key(`workflow:run`, `workflow:resume`)는 실행이 끝나고 몇 시간 안에 무효화돼 있었습니다. scheduled workflow의 key(`workflow:scheduled`)는 workflow가 켜져 있는 동안 남습니다.
+
+## 만료와 무효화는 언제 반영되나
+
+만료 1분짜리 key와 바로 무효화한 key로 확인했습니다.
+
+| 경우 | 결과 |
+| --- | --- |
+| 만료 시각 3초 뒤 요청 | 401 `unable to authenticate with provided credentials` |
+| 무효화 직후 첫 요청(27ms 뒤) | 401, 같은 메시지 |
+| 만료된 key의 조회 결과 | `invalidated: false`, 만료 시각만 지남 |
+
+만료와 무효화 모두 바로 반영됐고, 클라이언트가 받는 오류는 같았습니다. 클라이언트 쪽 로그만으로는 key가 만료된 것인지 누가 무효화한 것인지 구분할 수 없습니다. key를 쓰는 서비스는 401을 받으면 알림을 보내게 하고, 원인은 key 조회 API로 확인합니다.
+
+```json
+GET _security/api_key?name=svc-report-batch*&active_only=false
+```
+
+무효화된 key와 만료된 key는 정해진 보존 기간(기본 7일) 동안 조회되다가 삭제됩니다.
+
+## API key로 API key를 만들 때
+
+자동화 도구에 `manage_own_api_key`를 준 key를 주고, 그 도구가 필요한 key를 직접 만들게 하는 구성을 생각할 수 있습니다. lab에서 시도하자 거부됐습니다.
+
+```text
+creating derived api keys requires an explicit role descriptor that is empty (has no privileges)
+```
+
+API key로 만드는 key(derived key)는 권한이 비어 있어야 합니다. key가 자기보다 넓거나 다른 권한의 key를 만들어 권한이 번지는 것을 막는 동작입니다. 서비스가 key를 발급해야 한다면 서비스 계정(사용자)으로 인증해 만들거나, 운영자가 `grant` API로 대신 만들어 줍니다.
+
+key의 실제 권한은 key에 준 role descriptor와 만든 사람의 권한의 교집합입니다. 만든 사람보다 넓은 권한을 적어도 넓어지지 않습니다. 반대로 만든 사람의 권한이 나중에 넓어져도 key는 만들 때의 권한을 기준으로 합니다.
+
+## 담당자가 바뀔 때
+
+퇴사나 부서 이동 때 확인할 것은 그 사람이 만든 key만이 아닙니다. 그 사람이 마지막으로 저장한 rule과 workflow의 key도 그 사람의 권한으로 돕니다.
+
+| 대상 | 확인 방법 | 조치 |
+| --- | --- | --- |
+| 사람용 key | `GET _security/api_key?username=<user>&active_only=true` | 용도를 확인하고 무효화. 필요하면 서비스 계정으로 다시 발급 |
+| alerting rule | Rules 화면에서 작성자, 또는 rule API의 `updated_by` | 담당 계정으로 rule을 다시 저장하면 key가 바뀜 |
+| workflow | Workflows 화면의 Created By(마지막 저장자) | 담당 계정으로 다시 저장하거나 Enabled를 껐다 켬 |
+| agent | Agent Builder는 대화하는 사용자의 권한으로 실행 | 조치 불필요 |
+
+공식 문서는 사용자를 비활성화하거나 role을 바꿔도 workflow에 저장된 key가 자동으로 바뀌지 않는다고 적고 있습니다([Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization)). 반대로 key를 먼저 무효화하면 그 rule과 workflow가 실패하기 시작합니다. [Search 09](../../search/09-agents-in-production/#scheduled-workflow가-조용히-멈추는-경우)에서 scheduled workflow의 key를 무효화하자 다음 실행부터 `security_exception`으로 실패했고, workflow 목록에는 계속 활성 상태로 나왔습니다. 그래서 순서가 중요합니다.
+
+1. 그 사람이 저장한 rule과 workflow 목록을 뽑습니다.
+2. 담당 계정(개인이 아닌 운영 계정)으로 다시 저장합니다.
+3. 그다음 그 사람의 계정을 비활성화하고 사람용 key를 무효화합니다.
+4. 하루 뒤 rule 실행 실패와 workflow 실패를 확인합니다. rule 실행 실패를 알리는 감시 rule은 [탐지와 알림 01](../../detection/01-trustworthy-alerting/#rule-실행-실패)에 있습니다.
+
+## 이름과 metadata 규칙
+
+key 목록이 그 자체로 대장 역할을 하도록 만들 때 규칙을 정합니다.
+
+```json
+POST _security/api_key
+{
+  "name": "svc-report-batch-2026q4",
+  "expiration": "90d",
+  "metadata": {
+    "owner_team": "platform",
+    "purpose": "daily report export",
+    "ticket": "CHG-2026-1130"
+  },
+  "role_descriptors": {
+    "report-read": {
+      "indices": [ { "names": ["reports-*"], "privileges": ["read"] } ]
+    }
+  }
+}
+```
+
+- 이름: 용도와 교체 주기가 보이게(`svc-<서비스>-<기간>`)
+- 만료: 사람용 30에서 90일, 서비스용은 교체 절차가 있으면 1년 이하
+- metadata: 담당 팀, 용도, 변경 관리 번호. `_security/_query/api_key`로 metadata를 조건으로 찾을 수 있습니다
+
+![Kibana API keys 화면에서 lab-로 검색한 결과. lab 실험용 key 12개가 모두 Personal이고, 만료 1분으로 만든 lab-ak-short는 Expired, 나머지는 Expires in a day 또는 Expires in 20 hours로 보입니다.](../../../assets/access/api-keys-lab.jpg)
+
+## 정기 점검
+
+분기에 한 번 아래를 봅니다.
+
+```json
+POST _security/_query/api_key
+{
+  "size": 100,
+  "query": {
+    "bool": {
+      "must": [ { "term": { "invalidated": false } } ],
+      "must_not": [
+        { "exists": { "field": "expiration" } },
+        { "prefix": { "name": "Alerting:" } },
+        { "prefix": { "name": "TaskManager:" } }
+      ]
+    }
+  },
+  "sort": [ { "creation": "asc" } ]
+}
+```
+
+- 만료 없는 사람용, 서비스용 key(위 query)
+- 소유자가 퇴사했거나 비활성화된 key
+- 90일 넘게 쓰이지 않은 key. 9.5.5의 key 조회 결과에는 마지막 사용 시각이 없어(`id`, `name`, `creation`, `expiration`, `invalidated`, `username`, `metadata` 등만 있음) audit log의 `authentication.api_key.id`로 찾습니다([03](../03-audit-log/))
+
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| 사람용 key | 만료 30에서 90일, 이름에 용도 |
+| 서비스용 key | 서비스 계정 소유, 만료와 교체 절차 |
+| rule, workflow | 개인이 아닌 운영 계정으로 저장 |
+| 담당자 변경 | rule, workflow를 다시 저장한 뒤 계정 비활성화 |
+| key 발급 자동화 | derived key는 권한이 없으므로 서비스 계정이나 grant API |
+| 점검 | 만료 없는 key, 소유자 없는 key, 안 쓰는 key |

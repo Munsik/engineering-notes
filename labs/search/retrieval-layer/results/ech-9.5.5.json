@@ -1,0 +1,66 @@
+{
+  "_env": {
+    "cluster": "Elastic Cloud Hosted 9.5.5 (AWS ap-northeast-2), Enterprise",
+    "eis_region": "ap-northeast-1 (endpoint metadata)",
+    "date": "2026-11-30",
+    "client": "Kibana console proxy from a browser in Seoul",
+    "corpus": "corpus.py: 18 Markdown docs, 65 sections, 2,087 words, 36 queries (keyword 12, paraphrase 12, mixed 12)",
+    "metric": "sec = 정답 절(<doc>#<section>) 기준, doc = 정답 문서 기준. hit1 = 1등이 정답, hit3 = 3등 안, mrr = 첫 정답 순위의 역수 평균(10등까지)",
+    "note": "질의 36개짜리 작은 세트입니다. 질의 하나가 0.028(1/36)입니다. 설정 사이의 방향을 보는 용도이고 모델 순위를 정하는 벤치마크가 아닙니다."
+  },
+  "A_chunking": {
+    "model": ".jina-embeddings-v5-text-small",
+    "rows": [
+      {"label": "A1 문서 통째, sentence 기본값(250 word, 1문장 겹침)", "chunks": 18, "words_median": 118, "words_max": 199, "chunks_spanning_sections": 18, "sec_hit1": 0.444, "sec_mrr": 0.444, "doc_hit1": 0.972, "load_ms": 1009},
+      {"label": "A2 문서 통째, sentence 60/1", "chunks": 52, "words_median": 48, "words_max": 60, "chunks_spanning_sections": 37, "sec_hit1": 0.667, "sec_mrr": 0.694, "doc_hit1": 0.917, "load_ms": 913},
+      {"label": "A3 문서 통째, word 60/20", "chunks": 54, "words_median": 56, "words_max": 63, "chunks_spanning_sections": 52, "sec_hit1": 0.583, "sec_mrr": 0.593, "doc_hit1": 0.917, "load_ms": 647},
+      {"label": "A4 문서 통째, recursive markdown 120", "chunks": 27, "words_median": 85, "words_max": 118, "chunks_spanning_sections": 20, "sec_hit1": 0.5, "sec_mrr": 0.523, "doc_hit1": 0.944, "load_ms": 514},
+      {"label": "A4b 문서 통째, recursive markdown 40", "chunks": 83, "words_median": 28, "words_max": 38, "chunks_spanning_sections": 0, "sec_hit1": 0.889, "sec_mrr": 0.917, "doc_hit1": 0.917, "load_ms": 578},
+      {"label": "A5 절 단위로 미리 자름, 문서 제목 > 절 제목 붙임, chunking none", "chunks": 65, "sec_hit1": 0.861, "sec_hit3": 1.0, "sec_mrr": 0.926, "doc_hit1": 0.917, "load_ms": 561},
+      {"label": "A6 절 단위로 미리 자름, 제목 없음, chunking none", "chunks": 65, "sec_hit1": 0.889, "sec_hit3": 0.944, "sec_mrr": 0.921, "doc_hit1": 0.972, "load_ms": 671}
+    ],
+    "sample_chunks_vpn_win": {
+      "A2_sentence_60": ["# Windows에서 사내 VPN(SecureLink) 접속\\n\\n## 1. 설치\\n사내 VPN 클라이언트는 Se...", "처음 접속하기\\nSecureLink를 열고 서버 주소에 vpn.corp.example을 넣습니다. 로그인은 사...", "자주 나오는 오류\\nSL-1021은 OTP가 맞지 않을 때 나옵니다...", "\\n## 4. 접속은 되는데 사내 사이트가 열리지 않을 때\\n..."],
+      "A4b_recursive_40": ["# Windows에서 사내 VPN(SecureLink) 접속\\n", "\\n## 1. 설치\\n사내 VPN 클라이언트는 SecureLink 5.2입니다...", "이전 버전 4.x가 남아 있으면 새 버전이 실행되지 않으니...", "\\n## 2. 처음 접속하기\\n...", "이때 창을 닫으면 인증서가 반쯤 설치된 상태로...", "\\n## 3. 자주 나오는 오류\\n...", "인증서는 1년마다 갱신되며...", "\\n## 4. 접속은 되는데 사내 사이트가 열리지 않을 때\\n...", "집 공유기가 사내 대역과 같은 10.20.0.0/16을 쓰면..."]
+    },
+    "note": "문서 통째 index는 문서마다 한 건만 결과에 나옵니다. 절 판정은 semantic highlight 1등 chunk가 가장 많이 겹치는 절로 했습니다. chunks_spanning_sections는 chunk 안에 절 제목(## )이 chunk 시작이 아닌 곳에 있거나 두 개 이상 들어 있는 경우입니다."
+  },
+  "C_models": {
+    "layout": "A5와 같은 절 단위 + 제목",
+    "rows": [
+      {"label": "C1 jina-embeddings-v5-text-small 1024", "knn_vectors_bytes": 142350, "sec_hit1": 0.861, "sec_mrr": 0.926, "paraphrase_hit1": 0.917, "keyword_hit1": 0.917, "mixed_hit1": 0.75, "took_median_ms": 60, "load_ms": 701},
+      {"label": "C2 v5 text small, dimensions 256", "knn_vectors_bytes": 50960, "sec_hit1": 0.833, "sec_mrr": 0.9, "paraphrase_hit1": 0.833, "keyword_hit1": 0.917, "mixed_hit1": 0.75, "took_median_ms": 60, "load_ms": 525},
+      {"label": "C3 jina-embeddings-v5-text-nano 768", "knn_vectors_bytes": 106990, "sec_hit1": 0.944, "sec_mrr": 0.972, "paraphrase_hit1": 1.0, "keyword_hit1": 0.917, "mixed_hit1": 0.917, "took_median_ms": 58, "load_ms": 440},
+      {"label": "C4 jina-embeddings-v3 1024", "knn_vectors_bytes": 142350, "sec_hit1": 0.889, "sec_mrr": 0.94, "paraphrase_hit1": 0.75, "keyword_hit1": 1.0, "mixed_hit1": 0.917, "took_median_ms": 137, "load_ms": 915}
+    ],
+    "mapping_observed": "model_settings.element_type float, index_options.dense_vector.element_type bfloat16 (include_defaults). knn_vectors_bytes는 force merge 후 _disk_usage. 65개 vector 기준 vector 하나당 약 2,190 bytes(1024), 1,646 bytes(768), 784 bytes(256)"
+  },
+  "D_hybrid": {
+    "index": "C1",
+    "rows": [
+      {"label": "D1 lexical(Nori multi_match title, heading^2, passage)", "sec_hit1": 0.833, "sec_mrr": 0.887, "keyword": 1.0, "paraphrase": 0.583, "mixed": 0.917, "took_median_ms": 1},
+      {"label": "D2 semantic", "sec_hit1": 0.861, "sec_mrr": 0.926, "keyword": 0.917, "paraphrase": 0.917, "mixed": 0.75, "took_median_ms": 60},
+      {"label": "D3 rrf(기본값)", "sec_hit1": 0.833, "sec_mrr": 0.917, "keyword": 0.917, "paraphrase": 0.833, "mixed": 0.75, "took_median_ms": 63},
+      {"label": "D4 linear minmax, lexical 0.3 / semantic 0.7", "sec_hit1": 0.944, "sec_mrr": 0.972, "keyword": 1.0, "paraphrase": 0.917, "mixed": 0.917, "took_median_ms": 62},
+      {"label": "D5 linear minmax 0.5 / 0.5", "sec_hit1": 0.917, "sec_mrr": 0.958, "keyword": 1.0, "paraphrase": 0.833, "mixed": 0.917, "took_median_ms": 62},
+      {"label": "D6 linear minmax 0.7 / 0.3", "sec_hit1": 0.861, "sec_mrr": 0.917, "keyword": 1.0, "paraphrase": 0.667, "mixed": 0.917, "took_median_ms": 60}
+    ],
+    "examples": {
+      "SL-5010 오류": {"lexical": "vpn-mac#3 (정답)", "semantic": "vpn-win#3 > vpn-mac#3", "rrf": "vpn-win#3 > vpn-mac#3"},
+      "집에서 회사망 붙었는데 위키가 안 열려요": {"lexical": "wiki-guide#2 > vpn-win#4(정답)", "semantic": "vpn-win#4 (정답)"},
+      "월말에 운영 반영이 막혀 있는 이유": {"lexical": "usb-policy#1 > db-access#4 > db-access#2", "semantic": "deploy-freeze#1 (정답)"}
+    }
+  },
+  "E_rerank": {
+    "index": "C1",
+    "rows": [
+      {"label": "E0 rrf만", "hit1": 0.833, "mrr": 0.917, "took_median_ms": 61, "wall_median_ms": 111},
+      {"label": "E1 rrf + jina-reranker-v2-base-multilingual (창 10)", "hit1": 0.944, "mrr": 0.968, "took_median_ms": 177, "wall_median_ms": 254},
+      {"label": "E2 rrf + jina-reranker-v3 (창 10)", "hit1": 0.972, "mrr": 0.986, "took_median_ms": 151, "wall_median_ms": 208},
+      {"label": "E3 rrf + jina-reranker-v3.5 (창 10)", "hit1": 1.0, "mrr": 1.0, "took_median_ms": 153, "wall_median_ms": 236},
+      {"label": "E4 rrf(rank_window_size 30) + reranker v3 (창 30)", "hit1": 0.972, "mrr": 0.986, "took_median_ms": 225, "wall_median_ms": 288},
+      {"label": "E5 linear 0.3/0.7 + reranker v3 (창 10)", "hit1": 0.972, "mrr": 0.986, "took_median_ms": 149, "wall_median_ms": 216}
+    ],
+    "validation_error": "text_similarity_reranker의 rank_window_size(30)가 하위 rrf의 rank_window_size(기본 10)보다 크면 action_request_validation_exception: [text_similarity_reranker] requires [rank_window_size: 30] to be smaller than or equal to its sub retriever's rrf [rank_window_size: 10]"
+  }
+}
