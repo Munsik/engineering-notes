@@ -9,7 +9,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. Workflow 예시는 9.5 이상을 기준으로 썼고, 9.4와 다른 부분은 [기능별 상태](#기능별-상태)에 정리했습니다.
 - 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다. Kibana 제공 job과 alert 문서 구조는 [elastic/kibana](https://github.com/elastic/kibana) main 브랜치를, workflow 작성 관례는 [elastic/workflows](https://github.com/elastic/workflows) 예제를 참고했습니다.
-- 이 글의 job과 workflow는 여러 제조 현장에서 반복해서 나오는 요구를 업종 수준으로 일반화한 설계입니다. 인덱스, field 이름, 임계값은 예시이고, 측정 결과가 아니라 설계 기준입니다.
+- 이 글의 job과 workflow는 여러 제조 현장에서 반복해서 나오는 요구를 업종 수준으로 일반화한 설계입니다. index, field 이름, 임계값은 예시이고, 측정 결과가 아니라 설계 기준입니다.
 - Workflow 전체 YAML은 저장소 [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing)에 있습니다.
 - 9.6에 들어가는 기능은 2026년 11월 현재 아직 나오지 않은 버전이라 공식 문서 기준으로만 적었습니다.
 :::
@@ -19,7 +19,7 @@ sidebar:
 - 공장 생산망(MES, 설비 인터페이스, DB)에서 anomaly detection으로 무엇부터 잡아야 효과가 큰가
 - 로그, APM, 호스트 metrics에 각각 어떤 job을 어떤 기준으로 만드는가
 - 로그와 트레이스를 이어 주는 `trace.id`를 influencer로 넣어야 하는가, `transaction.id`와는 무엇이 다른가
-- 이상이 탐지된 뒤, 사람이 대시보드를 열기 전에 무엇을 자동으로 준비해 둘 수 있는가
+- 이상이 탐지된 뒤, 사람이 dashboard를 열기 전에 무엇을 자동으로 준비해 둘 수 있는가
 - AI 분석 결과를 그대로 실행하지 않고, 사람이 판단한 뒤 조치하려면 무엇을 정해야 하는가
 - 이 흐름을 운영에 올렸을 때 무엇이 잘못될 수 있고, 어떻게 알아채는가
 
@@ -85,7 +85,7 @@ flowchart LR
 | # | 결정할 것 | 선택지 | 이 글의 선택 | 이유 | 다시 볼 조건 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 무엇부터 탐지할까 | 리소스 급증 / 에러 급증 / 건수 급감 | 건수 급감(`low_count`)부터 | 공장에서는 "조용히 멈추는" 장애가 가장 비쌉니다. 다른 탐지는 데이터가 들어와야 동작합니다. | 수집이 이미 별도로 감시되고 있을 때 |
-| 2 | 사용률을 어떻게 넘길까 | 원본 비율 / runtime field로 % 정수 / ingest pipeline | runtime field로 % 정수 | 원본 인덱스를 건드리지 않고 바로 적용됩니다. [사용률 변환](#사용률-변환) | 같은 % field를 대시보드와 알림에서도 쓸 때는 ingest pipeline |
+| 2 | 사용률을 어떻게 넘길까 | 원본 비율 / runtime field로 % 정수 / ingest pipeline | runtime field로 % 정수 | 원본 index를 건드리지 않고 바로 적용됩니다. [사용률 변환](#사용률-변환) | 같은 % field를 dashboard와 알림에서도 쓸 때는 ingest pipeline |
 | 3 | job을 어떤 단위로 나눌까 | 하나로 크게 / 영역별 / 역할별 | 영역과 서버 역할별로 나누고 group으로 묶음 | job마다 bucket span, datafeed, 메모리 한도를 다르게 가져갈 수 있고, group으로 calendar와 rule을 한 번에 겁니다. [01장](../01-job-design/#판단-기준) | 한 job의 메모리가 한도에 닿을 때 더 나눔 |
 | 4 | bucket span | 5m / 15m / 1h | 15m | 탐지 지연과 noise의 균형. Elastic APM 제공 job도 15m입니다. [02장](../02-bucket-span-and-data/#bucket-span) | 라인 정지를 5분 안에 알아야 하는 job(L3 등)은 5m 검토 |
 | 5 | 로그와 트레이스를 잇는 키 | 없음 / `trace.id` / `transaction.id` | 개별 이벤트 job(L1, A3)에만 `trace.id` | 서비스 경계를 넘는 원인을 값 하나로 묶습니다. 집계 입력 job에는 field 자체가 없습니다. [Influencer와 상관 분석](#influencer와-상관-분석) | trace 하나가 몇 시간씩 이어지는 구조라면 `transaction.id` |
@@ -140,8 +140,8 @@ JSON 본문에는 주석이 없어서 Kibana Dev Tools에 그대로 붙여 넣�
 
 | 항목 | 이 글의 예시 값 |
 | --- | --- |
-| 호스트 metrics 인덱스 | `metrics-system.memory-*`, `metrics-system.cpu-*`, `metrics-system.filesystem-*`(Elastic Agent System integration) |
-| MES 로그 인덱스 | `logs-mes-*` |
+| 호스트 metrics index | `metrics-system.memory-*`, `metrics-system.cpu-*`, `metrics-system.filesystem-*`(Elastic Agent System integration) |
+| MES 로그 index | `logs-mes-*` |
 | 로그 레벨 field / 값 | `log.level` / `W`, `E`, `I` |
 | MES 모듈 구분 field | `event.dataset` |
 | 서버 역할 구분 | `host.name` 접두어 `mesap` |
@@ -154,7 +154,7 @@ JSON 본문에는 주석이 없어서 Kibana Dev Tools에 그대로 붙여 넣�
 
 ### 사용률 변환
 
-CPU, 메모리, 디스크 사용률은 원본에 `0.8123`처럼 0에서 1 사이 비율로 저장됩니다. 현장에서는 결과 화면과 알림에 `81`처럼 정수 %로 보이길 원하는 경우가 많아서, datafeed의 runtime field로 0에서 100 사이 정수로 바꿔 분석합니다. 소수점 첫째 자리에서 반올림하므로 `0.8123`은 `81`, `0.8150`은 `82`가 됩니다. 원본 인덱스는 바뀌지 않습니다([runtime fields in datafeeds](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-transform)).
+CPU, 메모리, 디스크 사용률은 원본에 `0.8123`처럼 0에서 1 사이 비율로 저장됩니다. 현장에서는 결과 화면과 알림에 `81`처럼 정수 %로 보이길 원하는 경우가 많아서, datafeed의 runtime field로 0에서 100 사이 정수로 바꿔 분석합니다. 소수점 첫째 자리에서 반올림하므로 `0.8123`은 `81`, `0.8150`은 `82`가 됩니다. 원본 index는 바뀌지 않습니다([runtime fields in datafeeds](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-transform)).
 
 ```java
 if (!doc.containsKey('SOURCE_FIELD') || doc['SOURCE_FIELD'].size() == 0) { return; }
@@ -187,7 +187,7 @@ APM agent의 log correlation을 켜면 로그와 트레이스에 `trace.id`와 `
 
 여기서는 `trace.id`를 씁니다. 시나리오 2처럼 상위 서비스가 재시도를 반복하면 하위 서비스의 에러도 같은 trace.id로 쌓여서, 로그 job(L1)과 에러 job(A3)에 같은 값이 원인으로 나타납니다. transaction.id로는 이 연결이 서비스마다 끊깁니다. 한 서비스 안에서는 두 값의 정보가 거의 같으므로 둘 다 넣으면 메모리만 두 배가 듭니다.
 
-다만 스케줄러나 메시지 기반 처리에서 trace 하나가 몇 시간 동안 많은 트랜잭션을 포함한다면 trace.id가 너무 넓은 범위를 가리킵니다. trace context를 전달하지 않는 미들웨어 구간에서는 trace가 끊기고 새로 시작되므로([Traces](https://www.elastic.co/docs/solutions/observability/apm/traces)) 두 값이 사실상 같아집니다. 실제 구조는 아래 쿼리로 확인하고 정하세요.
+다만 스케줄러나 메시지 기반 처리에서 trace 하나가 몇 시간 동안 많은 트랜잭션을 포함한다면 trace.id가 너무 넓은 범위를 가리킵니다. trace context를 전달하지 않는 미들웨어 구간에서는 trace가 끊기고 새로 시작되므로([Traces](https://www.elastic.co/docs/solutions/observability/apm/traces)) 두 값이 사실상 같아집니다. 실제 구조는 아래 query로 확인하고 정하세요.
 
 ```sql
 FROM logs-mes-*, traces-apm*
@@ -1372,7 +1372,7 @@ Workflow는 Kibana Task Manager에서 돕니다. 직접 구축한 환경에서 a
 - `top_records`, `top_influencers`는 `${{ }}`로 읽어서 배열 그대로 넘깁니다. `{{ }}`는 항상 문자열을 만들고, `${{ }}`는 배열, 객체, 숫자를 그대로 둡니다([Templating](https://www.elastic.co/docs/explore-analyze/workflows/templating)).
 - 결과 index 검색의 시간 범위는 Elasticsearch date math(`now-2h`)로 줍니다. overall buckets API의 `start`에는 ISO 8601 문자열을 Liquid로 만들어 넘깁니다. 이 형식은 Elastic의 workflow 예제에 쓰인 방식입니다([run rules on demand 예제](https://www.elastic.co/docs/explore-analyze/workflows/use-cases/security/manage-detection-rules/run-rules-on-demand)).
 - `execution_url`은 지금 실행 중인 workflow의 실행 화면 링크입니다. `waitForInput`은 그 자체로 알림을 보내지 않으므로, Slack 메시지에 이 링크를 넣어 응답할 곳을 알려 줍니다. 링크 형식은 공식 예제를 따랐습니다([AI-driven alert triage](https://www.elastic.co/docs/explore-analyze/workflows/use-cases/security/automate-security-operations/ai-driven-alert-triage)). 기본 space가 아니라면 `{{ kibanaUrl }}/s/{{ workflow.spaceId }}/app/...`처럼 space 경로를 붙이세요.
-- 로그 근거 step에는 `on-failure: continue`를 둡니다. 로그 인덱스가 없거나 field가 매핑되지 않았다고 분석 전체가 멈추면 안 되기 때문입니다([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)).
+- 로그 근거 step에는 `on-failure: continue`를 둡니다. 로그 index가 없거나 field가 매핑되지 않았다고 분석 전체가 멈추면 안 되기 때문입니다([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)).
 
 ### 4단계: AI 1차 분석
 

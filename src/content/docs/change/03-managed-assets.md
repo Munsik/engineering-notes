@@ -203,7 +203,7 @@ index template끼리는 병합되지 않습니다. 새 index 이름과 맞는 te
 | 200, 250 | Fleet namespace index template(기본 template보다 50 높음) |
 | 500 초과 | Fleet을 쓰지 않으면서 built-in을 덮고 싶을 때 권장되는 값 |
 
-Fleet이나 Agent를 쓴다면 직접 만드는 template은 100보다 낮게 두라고 공식 문서는 권합니다. Fleet을 쓰지 않으면서 `logs-*` 같은 넓은 패턴의 template을 만들려면 500보다 높게 둡니다([Index templates](https://www.elastic.co/docs/manage-data/data-store/templates)). 현장에서 자주 만나는 사고는 Fleet 환경에서 `logs-*` 패턴의 사용자 template을 우선순위 300 같은 값으로 만들어, integration template을 통째로 밀어내는 경우입니다. integration의 mapping과 pipeline 설정이 빠진 채로 index가 만들어지고, 대시보드가 비고, 파싱이 안 됩니다.
+Fleet이나 Agent를 쓴다면 직접 만드는 template은 100보다 낮게 두라고 공식 문서는 권합니다. Fleet을 쓰지 않으면서 `logs-*` 같은 넓은 패턴의 template을 만들려면 500보다 높게 둡니다([Index templates](https://www.elastic.co/docs/manage-data/data-store/templates)). 현장에서 자주 만나는 사고는 Fleet 환경에서 `logs-*` 패턴의 사용자 template을 우선순위 300 같은 값으로 만들어, integration template을 통째로 밀어내는 경우입니다. integration의 mapping과 pipeline 설정이 빠진 채로 index가 만들어지고, dashboard가 비고, 파싱이 안 됩니다.
 
 같은 우선순위끼리 패턴이 겹치면 template을 만들 수 없습니다. 그리고 Fleet은 namespace index template의 우선순위를 사용자가 바꿔도 재설치나 재동기화 때 기본값으로 되돌립니다. 우선순위로 Fleet과 경쟁하지 않는 것이 안전합니다.
 

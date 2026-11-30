@@ -20,7 +20,7 @@ shard 수와 크기, bulk 크기를 정하는 기준과, 잘못 정했을 때 �
 
 ## Shard가 비용이 되는 지점
 
-shard 하나는 Lucene index 하나입니다([01](../01-segments/#shard는-lucene-index다)). shard마다 segment, 매핑, 통계가 따로 있어서, 같은 데이터라도 shard가 많으면 관리 비용이 늘어납니다.
+shard 하나는 Lucene index 하나입니다([01](../01-segments/#shard는-lucene-index다)). shard마다 segment, mapping, 통계가 따로 있어서, 같은 데이터라도 shard가 많으면 관리 비용이 늘어납니다.
 
 | 비용 | 내용 | 근거 |
 | --- | --- | --- |
@@ -66,11 +66,11 @@ flowchart LR
 ```
 
 그래서 shard가 많을수록 같은 bulk가 더 잘게 쪼개집니다. 쪼개진 요청마다 shard 수준의 처리 비용(쓰기 thread 배정, translog 기록과 fsync, 응답 취합)이 따로 듭니다.
-노드 통계의 `indices.bulk.total_operations`가 이 shard 단위 bulk 요청 수입니다. 클라이언트 요청 수로 나누면 요청 하나가 몇 조각으로 나뉘는지 볼 수 있습니다.
+노드 통계의 `indices.bulk.total_operations`가 이 shard 단위 bulk 요청 수입니다. 클라이언트 요청 수로 나누면 요청 하나가 shard 요청 몇 개로 나뉘는지 볼 수 있습니다.
 
 ### 실측: bulk 크기 x primary shard 수
 
-같은 데이터(문서당 약 760바이트)를 primary 1, 5, 20개인 인덱스에 bulk 1, 10, 100, 1,000, 5,000건씩 넣었습니다. 클라이언트 하나가 순서대로 보냈고, replica 0개, `refresh_interval: 30s`, auto-generated id입니다.
+같은 데이터(문서당 약 760바이트)를 primary 1, 5, 20개인 index에 bulk 1, 10, 100, 1,000, 5,000건씩 넣었습니다. 클라이언트 하나가 순서대로 보냈고, replica 0개, `refresh_interval: 30s`, auto-generated id입니다.
 두 번 돌렸고 칸마다 "1회차 / 2회차"로 적었습니다. primary 1개 행의 2회차는 노드를 재시작한 직후에 돌아 JVM warm-up 영향이 커서, JVM이 충분히 돈 뒤 다시 측정한 3회차 값으로 바꿨습니다.
 
 초당 적재 문서 수:
@@ -83,20 +83,20 @@ flowchart LR
 | 1,000건 (758KB) | 29,600 / 29,902 | 26,225 / 25,314 | 18,430 / 20,733 |
 | 5,000건 (3.7MB) | 30,731 / 31,572 | 30,301 / 28,912 | 27,032 / 27,907 |
 
-문서 1천 건당 Elasticsearch CPU 시간(ms)과 요청 하나가 나뉜 shard 조각 수:
+문서 1천 건당 Elasticsearch CPU 시간(ms)과 요청 하나가 나뉜 shard 요청 수:
 
 | bulk 크기 | primary 1 | primary 5 | primary 20 |
 | --- | --- | --- | --- |
-| 1건 | 1,904 / 2,466 (1조각) | 1,028 / 1,594 (1조각) | 968 / 940 (1조각) |
-| 10건 | 165 / 258 (1조각) | 207 / 240 (4.5조각) | 301 / 296 (8조각) |
-| 100건 | 36 / 45 (1조각) | 55 / 50 (5조각) | 106 / 95 (19.9조각) |
-| 1,000건 | 25 / 28 (1조각) | 31 / 33 (5조각) | 40 / 41 (20조각) |
-| 5,000건 | 27 / 26 (1조각) | 29 / 30 (5조각) | 32 / 33 (20조각) |
+| 1건 | 1,904 / 2,466 (1개) | 1,028 / 1,594 (1개) | 968 / 940 (1개) |
+| 10건 | 165 / 258 (1개) | 207 / 240 (4.5개) | 301 / 296 (8개) |
+| 100건 | 36 / 45 (1개) | 55 / 50 (5개) | 106 / 95 (19.9개) |
+| 1,000건 | 25 / 28 (1개) | 31 / 33 (5개) | 40 / 41 (20개) |
+| 5,000건 | 27 / 26 (1개) | 29 / 30 (5개) | 32 / 33 (20개) |
 
 write thread pool rejection은 모든 조건에서 0이었습니다. 결과 원본은 [`results/A_bulk_shards.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/A_bulk_shards.csv)에 있습니다.
 
 - **한 건씩 보내면 bulk 1,000건보다 40배에서 100배 느립니다.** 문서 1천 건을 넣는 데 CPU를 0.9초에서 2.5초 썼습니다. bulk 1,000건이면 25ms에서 40ms였습니다. 요청 하나를 받고 처리하고 응답하는 고정 비용이 문서 처리 비용보다 훨씬 크기 때문입니다.
-- **shard가 많을수록 같은 bulk가 작아집니다.** primary 20개에 100건씩 보내면 shard마다 5건씩 20조각이 됩니다. 처리량은 primary 1개일 때의 4분의 1에서 3분의 1로 떨어졌고, CPU는 문서당 두 배에서 세 배를 썼습니다. "bulk 100건"이 shard 입장에서는 "bulk 5건"이 된 셈입니다.
+- **shard가 많을수록 같은 bulk가 작아집니다.** primary 20개에 100건씩 보내면 shard마다 5건씩 shard 요청 20개가 됩니다. 처리량은 primary 1개일 때의 4분의 1에서 3분의 1로 떨어졌고, CPU는 문서당 두 배에서 세 배를 썼습니다. "bulk 100건"이 shard 입장에서는 "bulk 5건"이 된 셈입니다.
 - **bulk가 충분히 크면 shard 수 차이가 줄어듭니다.** 5,000건(3.7MB)에서는 primary 1개와 20개의 처리량 차이가 12% 안팎이었습니다. 처리량은 primary 1개 기준 1,000건 근처에서 이미 거의 평평해졌습니다.
 - bulk 1건 조건만 shard가 많을수록 오히려 조금 빨랐습니다. primary 1개 칸이 매 라운드 맨 처음에 돌았기 때문일 수 있어서 이 차이는 해석하지 않습니다.
 
@@ -139,22 +139,22 @@ tenant 100개 x dataset 3종(app, access, audit)을 가정했습니다. 같은 3
 | 늘어난 shard | 300 | 3 |
 | 늘어난 segment | 653 / 657 | 4 / 4 |
 | cluster state 크기 (metadata, routing table JSON) | 약 800KB 증가 | 약 8KB 증가 |
-| data node의 필드 매핑 heap 추정치 | 17.2MB | 0.17MB |
+| data node의 필드 mapping heap 추정치 | 17.2MB | 0.17MB |
 | 저장 크기 (primary) | 64.1MB | 38.5MB |
 | 초당 적재 문서 수 | 4,285 / 4,853 | 14,285 / 16,961 |
 | 문서 1천 건당 CPU | 191 / 153ms | 48 / 38ms |
-| bulk 하나가 나뉜 조각 수 | 300 | 3 |
+| bulk 하나가 나뉜 shard 요청 수 | 300 | 3 |
 | tenant 하나 조회 (log level 집계) | 14.5 / 8.4ms | 14.3 / 7.3ms |
 | 전체 tenant 집계 (`mt-*`, 시간 범위 + tenant terms) | 245 / 187ms | 15.6 / 9.8ms |
 
-필드 매핑 heap 추정치는 `GET _nodes/stats`의 `indices.mappings.total_estimated_overhead_in_bytes`입니다. 결과 원본은 [`results/B_multitenant.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/B_multitenant.csv)에 있습니다.
+필드 mapping heap 추정치는 `GET _nodes/stats`의 `indices.mappings.total_estimated_overhead_in_bytes`입니다. 결과 원본은 [`results/B_multitenant.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/B_multitenant.csv)에 있습니다.
 
 - **적재가 3.3배에서 3.5배 느렸습니다.** bulk 5,000건이 data stream 300개로 흩어져 shard마다 평균 17건이 됐습니다. 위 실험 A에서 본 "shard가 많으면 bulk가 작아진다"가 그대로 나타났습니다.
 - **저장 크기가 1.7배였습니다.** shard가 작으면 logsdb 정렬과 압축이 묶을 수 있는 문서가 적고, shard마다 고정으로 드는 파일도 있습니다.
 - **tenant 하나만 조회할 때는 차이가 거의 없었습니다.** 공용 data stream도 `tenant.id` term 조건이면 충분히 빨랐습니다. 반면 여러 tenant를 한꺼번에 보는 집계는 shard 300개를 돌아야 해서 16배에서 19배 느렸습니다.
-- cluster state와 필드 매핑 heap이 100배 늘었습니다. 300개로는 문제가 되지 않지만, tenant 1,000개에 dataset 10종이면 data stream 1만 개가 되고, rollover가 돌 때마다 index 수는 더 늘어납니다. 그때는 master heap 기준(1GB당 3,000개)과 shard 한도에 바로 걸립니다.
+- cluster state와 필드 mapping heap이 100배 늘었습니다. 300개로는 문제가 되지 않지만, tenant 1,000개에 dataset 10종이면 data stream 1만 개가 되고, rollover가 돌 때마다 index 수는 더 늘어납니다. 그때는 master heap 기준(1GB당 3,000개)과 shard 한도에 바로 걸립니다.
 
-매핑 원본 크기(`total_deduplicated_mapping_size`)는 두 구조 모두 357바이트 증가로 같았습니다. 같은 매핑은 cluster state에서 중복 제거되기 때문입니다. 줄지 않는 것은 data node의 필드별 heap입니다.
+mapping 원본 크기(`total_deduplicated_mapping_size`)는 두 구조 모두 357바이트 증가로 같았습니다. 같은 mapping은 cluster state에서 중복 제거되기 때문입니다. 줄지 않는 것은 data node의 필드별 heap입니다.
 
 이 실측을 바탕으로 한 제 기준은 이렇습니다.
 
@@ -168,7 +168,7 @@ hot spotting은 노드 사이 자원 사용이 고르지 않은 상태입니다.
 
 ### 실측: routing 편중으로 shard 하나만 커지는 경우
 
-primary 4개 인덱스에 `routing: tenant.id`로 20만 건을 넣었습니다. 문서의 70%를 tenant 하나에 몰았습니다. `_cat/shards`와 shard 단위 indexing 통계로 본 결과입니다.
+primary 4개 index에 `routing: tenant.id`로 20만 건을 넣었습니다. 문서의 70%를 tenant 하나에 몰았습니다. `_cat/shards`와 shard 단위 indexing 통계로 본 결과입니다.
 
 | shard | 문서 수 | 크기 | 누적 indexing 시간 |
 | --- | --- | --- | --- |

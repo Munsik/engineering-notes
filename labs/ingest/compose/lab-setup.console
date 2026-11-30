@@ -1,6 +1,6 @@
 # compose lab을 붙이기 전에 Kibana Dev Tools에서 한 번 실행하는 준비 요청
 # 1) 송신기 순번 추출과 event.ingested. 이 lab에서는 Custom UDP Logs(input package)로 dataset을 lab.syslog로 지정해도
-#    dataset 전용 index template이 만들어지지 않아(9.5.5 lab 관찰), logs 템플릿과 같은 구성의 템플릿을 직접 둔다
+#    dataset 전용 index template이 만들어지지 않아(9.5.5 lab 관찰), logs template과 같은 구성의 template을 직접 둔다
 PUT _ingest/pipeline/logs-lab.syslog@custom
 {
   "description": "lab: 송신기 순번 추출",

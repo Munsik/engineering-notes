@@ -1,12 +1,12 @@
 """02. Query DSL 실측 스크립트(단일 노드).
 
-  python3 run.py --load        # lab-logs(100만 건, 명시 매핑, 최근 약 3시간 시각) 적재 후 force merge
+  python3 run.py --load        # lab-logs(100만 건, 명시 mapping, 최근 약 3시간 시각) 적재 후 force merge
   python3 run.py --exp A       # bool must 대 filter: took, query cache 통계
   python3 run.py --exp B       # now 대 now/m: query cache와 request cache 적중
   python3 run.py --exp C       # track_total_hits 기본값(10,000) 대 true, false
   python3 run.py --exp D       # should와 minimum_should_match 기본값 함정(결과 건수)
   python3 run.py --exp E       # 숫자 ID: long 대 keyword term 조회
-  python3 run.py --exp F       # 같은 문서를 dynamic 기본, 명시 매핑, logs data stream 기본 템플릿에 넣고 비교
+  python3 run.py --exp F       # 같은 문서를 dynamic 기본, 명시 mapping, logs data stream 기본 template에 넣고 비교
   python3 run.py --exp G       # size: 0 집계: now-1h/m 대 절대 시각(Kibana가 보내는 형태)의 request cache 적중
   python3 run.py --exp H       # 점수를 계산하는 match query에서 track_total_hits 기본값 대 true (F의 lab-map-dynamic 사용)
 
@@ -153,7 +153,7 @@ def exp_e():
 
 
 def exp_f():
-    """같은 30만 건을 세 가지 매핑에 넣는다."""
+    """같은 30만 건을 세 가지 mapping에 넣는다."""
     n = 300000
     docs = list(loggen.gen(n, hosts=200))
     targets = {"lab-map-dynamic": None, "lab-map-explicit": loggen.mapping()}

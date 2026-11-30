@@ -9,8 +9,8 @@
 
 ## 환경
 
-ES|QL 쿼리 4개는 Elastic Cloud Hosted 9.5.5에서 실행해 확인했습니다. fingerprint 설정은 공식 문서 기준입니다.
+ES|QL query 4개는 Elastic Cloud Hosted 9.5.5에서 실행해 확인했습니다. fingerprint 설정은 공식 문서 기준입니다.
 
 ## 실행
 
-`../_sender/send.py`로 순번을 붙여 보낸 뒤 `queries.esql`의 쿼리를 Discover나 Dev Tools에서 실행합니다. `labels.run` 값을 시험 이름으로 바꿉니다.
+`../_sender/send.py`로 순번을 붙여 보낸 뒤 `queries.esql`의 query를 Discover나 Dev Tools에서 실행합니다. `labels.run` 값을 시험 이름으로 바꿉니다.

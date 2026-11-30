@@ -36,7 +36,7 @@ flowchart LR
 | 경우 | 언제 생기나 | 오류가 나나 |
 | --- | --- | --- |
 | 기본 endpoint가 바뀜 | `inference_id` 없이 만든 index를 업그레이드 뒤에 새로 만들 때 | 나지 않음 |
-| 같은 차원의 다른 모델로 `inference_id`를 바꿈 | 매핑만 고쳐 모델을 바꾸려 할 때 | 나지 않음 |
+| 같은 차원의 다른 모델로 `inference_id`를 바꿈 | mapping만 고쳐 모델을 바꾸려 할 때 | 나지 않음 |
 | 차원이 다른 모델로 바꿈 | nano(768)나 `dimensions`를 줄인 endpoint로 갈 때 | 납니다 |
 | 여러 index를 한 번에 검색 | alias나 wildcard가 모델이 다른 index를 함께 가리킬 때 | 나지 않음 |
 
@@ -50,7 +50,7 @@ flowchart LR
 | 9.3 | `.elser-2-elastic` | ELSER, EIS에서 실행 |
 | 9.4 이후 | `.jina-embeddings-v5-text-small` | Jina v5 text small, EIS에서 실행 |
 
-lab(ECH 9.5.5)에서 `inference_id` 없이 만든 필드의 매핑을 보면 `.jina-embeddings-v5-text-small`, 1024차원, `cosine`이 들어가 있었습니다.
+lab(ECH 9.5.5)에서 `inference_id` 없이 만든 필드의 mapping을 보면 `.jina-embeddings-v5-text-small`, 1024차원, `cosine`이 들어가 있었습니다.
 
 문제는 index를 날짜나 버전마다 새로 만드는 구성입니다. 9.3에서 만든 index는 ELSER로, 9.4로 올린 뒤 만든 index는 Jina로 embedding됩니다. 두 index를 한 alias로 검색하면 sparse와 dense 점수가 섞입니다. 공식 문서도 이 경우를 경고합니다.
 운영 index에는 `inference_id`를 항상 적습니다. index template에도 적습니다.
@@ -127,7 +127,7 @@ Cannot update [semantic_text] field [content] because inference endpoint [.jina-
 | 1.001 | 거부: `The [dot_product] similarity can only be used with unit-length vectors.` |
 | 1.01, 1.05 | 거부 |
 
-외부 모델이 버전을 올리며 정규화를 빼거나, float를 다른 정밀도로 바꿔 길이가 1에서 조금 벗어나면 그날부터 색인이 거부됩니다. 이 경우는 오류가 나서 알 수 있지만, 수집 파이프라인 전체가 멈춥니다. 출력 정규화를 제가 통제할 수 없는 모델이면 `cosine`을 씁니다.
+외부 모델이 버전을 올리며 정규화를 빼거나, float를 다른 정밀도로 바꿔 길이가 1에서 조금 벗어나면 그날부터 색인이 거부됩니다. 이 경우는 오류가 나서 알 수 있지만, 수집 pipeline 전체가 멈춥니다. 출력 정규화를 제가 통제할 수 없는 모델이면 `cosine`을 씁니다.
 
 ## 교체 절차: 새 index, 검증, alias 전환
 
@@ -188,8 +188,8 @@ alias 전환은 remove와 add를 한 `_aliases` 요청에 넣어 원자적으로
 
 모델 어긋남은 오류가 나지 않으므로 결과 품질로 감시합니다.
 
-- 질의 세트를 정기적으로 돌립니다. [06](../06-retrieval-layer/#진행-순서)에서 만든 질의 세트로 매일 정답 절 1등 비율을 기록하고, 크게 떨어지면 알립니다. 업그레이드, 매핑 변경, alias 변경 직후에는 반드시 돌립니다.
-- 매핑을 확인합니다. alias가 가리키는 index들의 `semantic_text` 필드가 같은 `inference_id`를 쓰는지 아래 요청으로 봅니다. 결과에 `inference_id`가 두 종류 이상 나오면 한 alias에 다른 모델이 섞인 상태입니다. 정기적으로 돌리려면 Workflow의 Elasticsearch 요청 step으로 만들 수 있습니다.
+- 질의 세트를 정기적으로 돌립니다. [06](../06-retrieval-layer/#진행-순서)에서 만든 질의 세트로 매일 정답 절 1등 비율을 기록하고, 크게 떨어지면 알립니다. 업그레이드, mapping 변경, alias 변경 직후에는 반드시 돌립니다.
+- mapping을 확인합니다. alias가 가리키는 index들의 `semantic_text` 필드가 같은 `inference_id`를 쓰는지 아래 요청으로 봅니다. 결과에 `inference_id`가 두 종류 이상 나오면 한 alias에 다른 모델이 섞인 상태입니다. 정기적으로 돌리려면 Workflow의 Elasticsearch 요청 step으로 만들 수 있습니다.
 
 ```json
 GET lab-md-search/_mapping/field/content
@@ -204,4 +204,4 @@ GET lab-md-search/_mapping/field/content
 | `inference_id` 변경 | 같은 모델을 가리키는 endpoint로 바꿀 때만 |
 | similarity | 출력 정규화를 통제할 수 없으면 `cosine` |
 | 여러 index 검색 | 같은 모델로 만든 index만 한 alias에 |
-| 감시 | 질의 세트 정기 실행, 매핑의 `inference_id` 기록 |
+| 감시 | 질의 세트 정기 실행, mapping의 `inference_id` 기록 |

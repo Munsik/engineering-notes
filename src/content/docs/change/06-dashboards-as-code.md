@@ -1,6 +1,6 @@
 ---
 title: Dashboard를 코드로 관리하고 CI/CD로 배포하기
-description: Kibana Dashboards API로 dashboard 정의를 Git에 두고, pull request로 리뷰하고, 검증 space와 운영 환경에 같은 정의를 배포하는 파이프라인을 만듭니다. 참조 이식성, 저장소 구조, 배포 스크립트, GitHub Actions 예시, 배포 후 검증, drift 정책, Terraform과의 비교를 다룹니다.
+description: Kibana Dashboards API로 dashboard 정의를 Git에 두고, pull request로 리뷰하고, 검증 space와 운영 환경에 같은 정의를 배포하는 pipeline을 만듭니다. 참조 이식성, 저장소 구조, 배포 스크립트, GitHub Actions 예시, 배포 후 검증, drift 정책, Terraform과의 비교를 다룹니다.
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
@@ -121,7 +121,7 @@ UI에서는 dashboard의 **Export** 메뉴에서 **Export JSON**을 고르면 AP
 
 | API | ID | 쓰는 상황 |
 | --- | --- | --- |
-| `POST /api/dashboards` | Kibana가 새로 만듦. 호출할 때마다 새 dashboard | 공용 템플릿에서 팀별 dashboard를 한 번 찍어 내고 이후는 각 팀이 UI로 관리할 때 |
+| `POST /api/dashboards` | Kibana가 새로 만듦. 호출할 때마다 새 dashboard | 공용 template에서 팀별 dashboard를 한 번 찍어 내고 이후는 각 팀이 UI로 관리할 때 |
 | `PUT /api/dashboards/{id}` | 요청한 ID. 없으면 만들고 있으면 바꿈 | Git에서 관리하는 dashboard를 환경마다 같은 ID로 배포할 때. CI/CD는 항상 이쪽 |
 
 CI/CD에서 `POST`를 쓰면 배포할 때마다 같은 dashboard가 하나씩 늘어납니다.
@@ -173,7 +173,7 @@ done
 
 패널이 실제로 데이터를 보여 주는지는 API로 알 수 없습니다. 대상 환경에 index가 없거나, ES\|QL query가 그 환경의 필드와 맞지 않으면 빈 패널이 됩니다. 패널마다 쓰는 ES\|QL query를 `_query` API로 대상 환경에서 한 번씩 실행해 보는 smoke test를 두면 이 경우를 잡을 수 있습니다.
 
-### CI 파이프라인
+### CI pipeline
 
 ```yaml
 # .github/workflows/dashboards.yml
@@ -230,7 +230,7 @@ API key는 배포 대상 space의 Dashboard 권한만 가진 전용 계정에서
 
 ### 롤백
 
-롤백은 `git revert` 후 같은 파이프라인으로 배포하면 됩니다. 운영에서 급히 되돌려야 하면 이전 커밋의 JSON을 `PUT`하면 됩니다. dashboard를 지울 때는 Git에서 파일을 지우는 것만으로는 운영에서 사라지지 않습니다. 삭제는 `DELETE /api/dashboards/{id}`를 따로 실행하거나, 배포 스크립트가 Git에 없는 관리 대상 dashboard를 지우게 만듭니다. 후자라면 관리 대상을 tag나 ID 접두어로 분명히 구분해서, 사람이 만든 dashboard를 지우지 않게 합니다.
+롤백은 `git revert` 후 같은 pipeline으로 배포하면 됩니다. 운영에서 급히 되돌려야 하면 이전 커밋의 JSON을 `PUT`하면 됩니다. dashboard를 지울 때는 Git에서 파일을 지우는 것만으로는 운영에서 사라지지 않습니다. 삭제는 `DELETE /api/dashboards/{id}`를 따로 실행하거나, 배포 스크립트가 Git에 없는 관리 대상 dashboard를 지우게 만듭니다. 후자라면 관리 대상을 tag나 ID 접두어로 분명히 구분해서, 사람이 만든 dashboard를 지우지 않게 합니다.
 
 ## drift 검사
 

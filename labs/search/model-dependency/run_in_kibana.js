@@ -1,5 +1,5 @@
 // 6-8 모델 의존성 실험. 06의 run_in_kibana.js를 먼저 실행하고 RL.expC()까지 돌려 lab-rl-c3, lab-rl-c4가 있어야 합니다.
-// Kibana에 로그인한 브라우저의 개발자 도구 콘솔에서 실행합니다. 주의: dimsSwap()은 lab-rl-c4의 매핑을 바꿉니다.
+// Kibana에 로그인한 브라우저의 개발자 도구 콘솔에서 실행합니다. 주의: dimsSwap()은 lab-rl-c4의 mapping을 바꿉니다.
 
 window.MD = (() => {
   const es = RL.es;

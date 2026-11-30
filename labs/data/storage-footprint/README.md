@@ -18,7 +18,7 @@
 | Elasticsearch | 9.5.5 tarball, 단일 노드, JVM heap 1GB |
 | 머신 | vCPU 1, RAM 3GB. 적재 클라이언트도 같은 머신 |
 | 라이선스 | trial. basic 라이선스 동작은 같은 노드에서 trial 시작 전에 확인 |
-| 인덱스 | index template으로 만든 data stream, primary 1개, replica 0개, `refresh_interval: 30s` |
+| index | index template으로 만든 data stream, primary 1개, replica 0개, `refresh_interval: 30s` |
 | 실행일 | 2026-11-26 |
 
 ## 실행

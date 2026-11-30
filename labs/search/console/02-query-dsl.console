@@ -50,7 +50,7 @@ GET lab-logs/_stats/query_cache,request_cache?filter_path=_all.primaries.query_c
 # 측정 전에 cache 비우기
 POST lab-logs/_cache/clear
 
-# 대시보드처럼 반복하는 집계: size 0, 절대 시각. request cache 대상
+# dashboard처럼 반복하는 집계: size 0, 절대 시각. request cache 대상
 GET lab-logs/_search?request_cache=true
 {
   "size": 0,
@@ -76,7 +76,7 @@ GET lab-logs/_search
   "query": { "bool": { "filter": [{ "term": { "log.level": "ERROR" } }] } }
 }
 
-# 매핑 없이 넣은 index의 함정: text 필드에 term은 0건, .keyword는 맞음
+# mapping 없이 넣은 index의 함정: text 필드에 term은 0건, .keyword는 맞음
 GET lab-map-dynamic/_count
 { "query": { "term": { "host.name": "host-00007" } } }
 

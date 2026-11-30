@@ -1,19 +1,19 @@
 ---
-title: "수집 흐름을 대시보드로 어떻게 보는가"
-description: 소스에서 Agent, Logstash, Elasticsearch까지 단계별 처리량과 적체, 지연, 끊김을 한 화면에서 보기 위해 기본 제공 화면으로 되는 것과 안 되는 것을 정리하고, ES|QL 패널로 흐름 대시보드를 만드는 방법과 끊김 알림을 다룹니다.
+title: "수집 흐름을 dashboard로 어떻게 보는가"
+description: 소스에서 Agent, Logstash, Elasticsearch까지 단계별 처리량과 적체, 지연, 끊김을 한 화면에서 보기 위해 기본 제공 화면으로 되는 것과 안 되는 것을 정리하고, ES|QL 패널로 흐름 dashboard를 만드는 방법과 끊김 알림을 다룹니다.
 sidebar:
-  label: 06. 흐름 대시보드
+  label: 06. 흐름 dashboard
   order: 6
 ---
 
 수집이 줄었을 때 처음 받는 질문은 "어디서 막혔나"입니다.
 소스에서 덜 보냈는지, Agent가 못 읽었는지, Logstash가 밀렸는지, Elasticsearch가 거부했는지에 따라 할 일이 전혀 다릅니다. 그런데 각 단계의 지표가 서로 다른 화면에 흩어져 있어서 한눈에 비교하기 어렵습니다.
-기본 제공 화면으로 확인할 수 있는 범위를 먼저 보고, 단계별 지표를 한 화면에 모으는 흐름 대시보드와 끊김 알림을 만듭니다.
+기본 제공 화면으로 확인할 수 있는 범위를 먼저 보고, 단계별 지표를 한 화면에 모으는 흐름 dashboard와 끊김 알림을 만듭니다.
 
 :::note[기준]
 - Kibana, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- Streams는 Stack 9.2 GA입니다. Streams Map은 Serverless preview이고 Stack에서는 쓸 수 없습니다. Data Set Quality는 beta, Dashboards API(대시보드를 코드로 관리)는 Stack 9.5 GA입니다. 근거는 본문에 적었습니다.
-- 화면과 쿼리 결과는 lab(Stack 9.5.5)에서 확인했습니다.
+- Streams는 Stack 9.2 GA입니다. Streams Map은 Serverless preview이고 Stack에서는 쓸 수 없습니다. Data Set Quality는 beta, Dashboards API(dashboard를 코드로 관리)는 Stack 9.5 GA입니다. 근거는 본문에 적었습니다.
+- 화면과 query 결과는 lab(Stack 9.5.5)에서 확인했습니다.
 :::
 
 ## 단계별 측정 지표
@@ -33,8 +33,8 @@ Logstash integration의 pipeline data stream은 `logstash.pipeline.total.flow` �
 
 | 화면 | 보이는 것 | 한계 |
 | --- | --- | --- |
-| Fleet의 Agent 상세, `[Elastic Agent]` 대시보드 | Agent별 상태, CPU, 메모리, 입력과 출력 이벤트 | 수집 경로 전체가 아니라 Agent 단위 |
-| Logstash integration 대시보드 | 노드, pipeline별 처리량, plugin별 시간, flow metrics | Agent로 수집한 지표는 Stack Monitoring UI와 같이 쓸 수 없음 |
+| Fleet의 Agent 상세, `[Elastic Agent]` dashboard | Agent별 상태, CPU, 메모리, 입력과 출력 이벤트 | 수집 경로 전체가 아니라 Agent 단위 |
+| Logstash integration dashboard | 노드, pipeline별 처리량, plugin별 시간, flow metrics | Agent로 수집한 지표는 Stack Monitoring UI와 같이 쓸 수 없음 |
 | Stack Monitoring의 Logstash pipeline viewer | pipeline 구조와 plugin별 처리 시간 | Stack Monitoring 방식으로 수집할 때만 |
 | Streams(9.2 GA) | data stream별 처리, 보존, Data quality 탭의 실패 문서와 오류 종류 | 수집기 단계는 보이지 않음 |
 | Data Set Quality(beta) | data set별 degraded document 비율 | 실패해 저장되지 않은 문서는 failure store 쪽에서 봄 |
@@ -45,20 +45,20 @@ Logstash integration의 pipeline data stream은 `logstash.pipeline.total.flow` �
 - Streams는 Stack 9.1 preview, 9.2 GA입니다([Streams](https://www.elastic.co/docs/solutions/observability/streams/streams)). Streams Map과 수집 전 처리, 라우팅 기능(sources, destinations)은 Serverless preview이고 Stack에서는 쓸 수 없습니다. 수집 전 처리는 private preview라 기본으로 켜져 있지 않습니다([Streams Map](https://www.elastic.co/docs/manage-data/ingest/streams/streams-map)).
 - Data Set Quality는 Stack, Serverless 모두 beta입니다([Data set quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)).
 
-![Elastic Agent의 Agent metrics 대시보드 일부. 메모리 사용량, 최대 queue 사용률, 초당 ack 이벤트(성공, 실패), 문제 이벤트 패널이 보입니다.](../../../assets/ingest/ingest-agent-dashboard.jpg)
+![Elastic Agent의 Agent metrics dashboard 일부. 메모리 사용량, 최대 queue 사용률, 초당 ack 이벤트(성공, 실패), 문제 이벤트 패널이 보입니다.](../../../assets/ingest/ingest-agent-dashboard.jpg)
 
-위 화면은 lab의 Agent 한 대(9.5.3)로 본 `[Elastic Agent] Agent metrics` 대시보드입니다. Fleet의 Agent 상세에서 View more agent metrics로 열립니다. 대시보드 안내 문구대로 Agent 한 대를 골라서 봐야 의미가 있습니다. 같은 패키지에는 `[Elastic Agent] UDP Input Metrics`, `TCP Input Metrics`처럼 입력 종류별 대시보드도 들어 있습니다(lab의 설치된 대시보드 목록으로 확인).
-![Logstash integration의 Pipelines Overview 대시보드. 고속 송신 구간에 Worker Utilization이 100% 가까이 오르고, Events received per second가 초당 4,500건 안팎까지 올라갑니다.](../../../assets/ingest/ingest-logstash-pipeline.jpg)
+위 화면은 lab의 Agent 한 대(9.5.3)로 본 `[Elastic Agent] Agent metrics` dashboard입니다. Fleet의 Agent 상세에서 View more agent metrics로 열립니다. dashboard 안내 문구대로 Agent 한 대를 골라서 봐야 의미가 있습니다. 같은 패키지에는 `[Elastic Agent] UDP Input Metrics`, `TCP Input Metrics`처럼 입력 종류별 dashboard도 들어 있습니다(lab의 설치된 dashboard 목록으로 확인).
+![Logstash integration의 Pipelines Overview dashboard. 고속 송신 구간에 Worker Utilization이 100% 가까이 오르고, Events received per second가 초당 4,500건 안팎까지 올라갑니다.](../../../assets/ingest/ingest-logstash-pipeline.jpg)
 
-위 화면은 `[Metrics Logstash] Pipelines Overview` 대시보드입니다. 23:16 무렵 Worker Utilization이 한 단계 오른 구간은 Logstash 한 대를 멈춰 남은 한 대가 두 배를 받은 때이고, 23:25 무렵의 봉우리는 고속 송신 구간입니다([03](../03-no-gap-ingest/#패턴-1-agent에서-logstash-여러-대로)). `worker_utilization`은 0에서 100 사이 백분율로 기록됩니다(lab 확인).
+위 화면은 `[Metrics Logstash] Pipelines Overview` dashboard입니다. 23:16 무렵 Worker Utilization이 한 단계 오른 구간은 Logstash 한 대를 멈춰 남은 한 대가 두 배를 받은 때이고, 23:25 무렵의 봉우리는 고속 송신 구간입니다([03](../03-no-gap-ingest/#패턴-1-agent에서-logstash-여러-대로)). `worker_utilization`은 0에서 100 사이 백분율로 기록됩니다(lab 확인).
 
-## 직접 만드는 흐름 대시보드
+## 직접 만드는 흐름 dashboard
 
-기본 화면으로는 "소스 → Agent → Logstash → Elasticsearch" 단계를 한 줄로 비교하기 어렵습니다. 그래서 단계별 지표를 같은 시간 축에 놓는 대시보드를 따로 만듭니다.
+기본 화면으로는 "소스 → Agent → Logstash → Elasticsearch" 단계를 한 줄로 비교하기 어렵습니다. 그래서 단계별 지표를 같은 시간 축에 놓는 dashboard를 따로 만듭니다.
 
 Lens의 차트 종류에는 흐름(sankey) 차트가 없습니다(Kibana 문서의 chart 목록 기준). 단계 비교는 같은 시간 축의 선 차트와 표로 구성합니다. 꼭 흐름 그림이 필요하면 Vega로 그릴 수 있지만, 유지 보수 비용이 커서 권하지 않습니다.
 
-패널은 모두 ES|QL로 정의합니다. ES|QL 패널은 data view를 참조하지 않아서, 대시보드를 환경 사이로 옮길 때 깨지지 않습니다([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code), Stack 9.5 GA).
+패널은 모두 ES|QL로 정의합니다. ES|QL 패널은 data view를 참조하지 않아서, dashboard를 환경 사이로 옮길 때 깨지지 않습니다([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code), Stack 9.5 GA).
 
 ### 패널 구성
 
@@ -75,9 +75,9 @@ Lens의 차트 종류에는 흐름(sankey) 차트가 없습니다(Kibana 문서�
 
 ### ES|QL 예시
 
-아래 쿼리는 패널 정의의 출발점입니다. 필드 이름은 integrations 패키지 정의로 확인했고, 모든 쿼리를 lab(Stack 9.5.5, Agent 9.5.3과 9.5.4, Logstash 두 대의 compose 구성)에서 실행해 결과를 확인했습니다([`labs/ingest/compose/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose)).
+아래 query는 패널 정의의 출발점입니다. 필드 이름은 integrations 패키지 정의로 확인했고, 모든 query를 lab(Stack 9.5.5, Agent 9.5.3과 9.5.4, Logstash 두 대의 compose 구성)에서 실행해 결과를 확인했습니다([`labs/ingest/compose/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose)).
 
-쿼리를 쓰기 전에 알아 둘 점이 두 가지 있습니다(lab 확인).
+query를 쓰기 전에 알아 둘 점이 두 가지 있습니다(lab 확인).
 
 - Agent 9.5.3의 self-monitoring 지표(`beat.stats.*`)는 `metrics-elastic_agent.elastic_agent-*`에 `component.id`별로 들어왔고, `metrics-elastic_agent.filebeat-*`는 만들어지지 않았습니다. 9.2부터 self-monitoring이 Agent 내장 OpenTelemetry Collector의 Beat receiver로 돌기 때문으로 봅니다([Elastic Agent as an OpenTelemetry Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)). 9.2 이전 Agent가 섞여 있으면 두 data stream을 같이 지정합니다.
 - 이 data stream들은 time series(TSDS)이고 `acked` 같은 누적값은 `counter` 타입입니다. ES|QL은 counter 필드에 `MAX`, `MIN`을 허용하지 않습니다. 증가분은 `TS` 명령과 `INCREASE`로 셉니다(Stack 9.4부터 GA, [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)). `INCREASE`는 시계열마다 계산하므로 Agent 재시작으로 카운터가 0부터 다시 시작해도 증가분이 틀어지지 않습니다.
@@ -140,9 +140,9 @@ FROM metrics-logstash.pipeline-*
 | SORT t
 ```
 
-![직접 만든 수집 흐름 대시보드. Agent 출력 ack, Logstash 입력, Elasticsearch 저장 세 선이 거의 겹쳐 움직이고, 아래에 수집 지연과 Agent queue 사용률 표가 있습니다.](../../../assets/ingest/ingest-flow-dashboard.jpg)
+![직접 만든 수집 흐름 dashboard. Agent 출력 ack, Logstash 입력, Elasticsearch 저장 세 선이 거의 겹쳐 움직이고, 아래에 수집 지연과 Agent queue 사용률 표가 있습니다.](../../../assets/ingest/ingest-flow-dashboard.jpg)
 
-위 화면은 lab의 30분입니다. 세 선이 거의 겹칩니다. Logstash 한 대를 멈춘 5분에도 남은 한 대가 받아 선이 벌어지지 않았습니다. 그런데 같은 시간 순번으로 세어 보면 송신량의 13%가 UDP 구간에서 사라졌습니다([04](../04-syslog-udp/#lab에서-본-것)). 이 대시보드는 Agent가 받은 뒤의 구간만 보여 줍니다. 소스에서 Agent까지의 유실은 소스 쪽 건수와 대조해야 보입니다([05](../05-count-reconciliation/)).
+위 화면은 lab의 30분입니다. 세 선이 거의 겹칩니다. Logstash 한 대를 멈춘 5분에도 남은 한 대가 받아 선이 벌어지지 않았습니다. 그런데 같은 시간 순번으로 세어 보면 송신량의 13%가 UDP 구간에서 사라졌습니다([04](../04-syslog-udp/#lab에서-본-것)). 이 dashboard는 Agent가 받은 뒤의 구간만 보여 줍니다. 소스에서 Agent까지의 유실은 소스 쪽 건수와 대조해야 보입니다([05](../05-count-reconciliation/)).
 
 Agent 출력의 이상 징후입니다. 정상이면 세 값 모두 0에 가깝습니다.
 
@@ -160,33 +160,33 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 | SORT dropped DESC, dup_pct DESC
 ```
 
-이 쿼리는 실행해 보지 않았습니다(문서 기준). 필드는 elastic_agent 패키지 2.9.6의 필드 정의에서 확인했습니다.
+이 query는 실행해 보지 않았습니다(문서 기준). 필드는 elastic_agent 패키지 2.9.6의 필드 정의에서 확인했습니다.
 
 - `duplicates`는 다시 보낸 문서가 409로 막힌 수입니다. fingerprint `_id`를 쓰면 생깁니다. 상시 비율이 높으면 출력이 응답을 늦게 받아 다시 보내고 있다는 신호입니다. 현장 사례에서 15%, 38%처럼 계속 높은 비율이 나온 경우가 있었습니다.
 - `toomany`는 Elasticsearch가 429로 거절한 수입니다. 버리지 않고 다시 보내지만, 계속 생기면 클러스터 쓰기 용량이 모자란 것입니다.
-- `dropped`는 Elasticsearch가 거부해 Agent가 버린 수입니다. failure store가 없는 data stream의 mapping 충돌이 여기로 옵니다([02](../02-where-to-parse/#실패한-문서는-어디로-가나)). beats는 failure store로 간 수를 `output.events.failure_store`로도 세지만, 패키지 2.9.6에는 이 필드 정의가 없습니다. failure store 건수는 위의 `::failures` 쿼리로 셉니다.
+- `dropped`는 Elasticsearch가 거부해 Agent가 버린 수입니다. failure store가 없는 data stream의 mapping 충돌이 여기로 옵니다([02](../02-where-to-parse/#실패한-문서는-어디로-가나)). beats는 failure store로 간 수를 `output.events.failure_store`로도 세지만, 패키지 2.9.6에는 이 필드 정의가 없습니다. failure store 건수는 위의 `::failures` query로 셉니다.
 
 ## 끊김 알림
 
 | 알림 | 조건 | 만드는 방법 |
 | --- | --- | --- |
-| 소스 무수신 | dataset, 호스트별로 기준 시간 이상 새 문서 없음 | 위의 "소스별 마지막 수신" 쿼리로 ES\|QL rule |
+| 소스 무수신 | dataset, 호스트별로 기준 시간 이상 새 문서 없음 | 위의 "소스별 마지막 수신" query로 ES\|QL rule |
 | Agent queue 적체 | queue 사용률 90% 초과 | Agent 내장 규칙 "High pipeline queue" |
 | Agent drop | drop 비율 5% 이상 | Agent 내장 규칙 "Dropped events" |
 | Agent 출력 오류 | 분당 오류 6건 이상 | Agent 내장 규칙 "Output errors" |
-| 실패 문서 | failure store 건수 증가 | `::failures` 쿼리로 ES\|QL rule |
-| Agent가 버린 문서 | `output.events.dropped` 증가 | 위의 출력 이상 징후 쿼리로 ES\|QL rule |
+| 실패 문서 | failure store 건수 증가 | `::failures` query로 ES\|QL rule |
+| Agent가 버린 문서 | `output.events.dropped` 증가 | 위의 출력 이상 징후 query로 ES\|QL rule |
 | UDP drop | `system_packet_drops` 증가 | ES\|QL rule |
 
 Agent 내장 규칙은 9.2부터 GA이고, Agent를 설치하거나 업그레이드할 때 자동으로 만들어집니다. 기본은 꺼져 있고, 구독 등급에 따라 제공됩니다. 라이선스가 먼저 있어야 규칙이 만들어집니다([Elastic Agent built-in alerts](https://www.elastic.co/docs/reference/fleet/alert-templates)).
 
 소스 무수신 알림은 소스마다 정상 간격이 다릅니다. 몇 초마다 로그가 들어오는 방화벽과 하루에 몇 건 오는 배치 로그를 같은 기준으로 보면 알림이 너무 많아지거나 끊김을 놓칩니다. dataset별로 기준 시간을 따로 둡니다.
 
-## 대시보드를 코드로 관리하기
+## dashboard를 코드로 관리하기
 
 Dashboards API는 Stack 9.5부터 GA입니다(9.4는 preview). 정의를 JSON으로 저장해 두고 환경마다 같은 요청을 보내면 됩니다. Terraform provider의 `elasticstack_kibana_dashboard` resource도 같은 API를 쓰지만 아직 technical preview입니다. ES|QL로 정의한 패널은 data view나 라이브러리 시각화를 참조하지 않아 환경 사이로 옮기기 쉽습니다([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)).
 
-이 글의 대시보드는 [`labs/ingest/flow-dashboard/dashboard.json`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/flow-dashboard)에 있습니다. lab(9.5.5)에서 아래 요청으로 만들었습니다. `PUT`에 ID를 정해 주면 다시 보내도 같은 대시보드를 덮어씁니다.
+이 글의 dashboard는 [`labs/ingest/flow-dashboard/dashboard.json`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/flow-dashboard)에 있습니다. lab(9.5.5)에서 아래 요청으로 만들었습니다. `PUT`에 ID를 정해 주면 다시 보내도 같은 dashboard를 덮어씁니다.
 
 ```bash
 curl -X PUT "$KIBANA_URL/api/dashboards/lab-ingest-flow" \
@@ -201,7 +201,7 @@ API로 만들 때 ES|QL 표 패널의 `type`은 `data_table`, 선 차트는 `xy`
 
 | 상황 | 권장 |
 | --- | --- |
-| 수집 경로 전체를 한 화면에서 | ES\|QL 패널로 흐름 대시보드를 직접 만든다 |
+| 수집 경로 전체를 한 화면에서 | ES\|QL 패널로 흐름 dashboard를 직접 만든다 |
 | Logstash 지표 | Logstash integration(Agent 수집). Stack Monitoring UI가 꼭 필요하면 Stack Monitoring 방식 |
 | 실패 문서 확인과 수정 | Streams Data quality 탭(9.2 이후) |
 | 끊김을 바로 알기 | 소스 무수신 rule + Agent 내장 규칙 |

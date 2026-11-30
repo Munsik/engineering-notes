@@ -184,7 +184,7 @@ POST _analyze
 배포 형태에 따라 파일을 두는 방법이 다릅니다.
 
 - **self-managed**: 모든 노드의 config 디렉터리에 같은 파일을 둡니다. 파일을 바꾸면 노드마다 맞춰야 합니다.
-- **ECH**: 사전 파일은 bundle extension으로 올립니다. 매핑이 참조하는 bundle을 업그레이드 때 빼면, 쓰지 않는 빈 index가 참조하고 있어도 새 노드가 cluster state를 복구하지 못한다고 공식 문서가 경고합니다([Upload custom plugins and bundles](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles)).
+- **ECH**: 사전 파일은 bundle extension으로 올립니다. mapping이 참조하는 bundle을 업그레이드 때 빼면, 쓰지 않는 빈 index가 참조하고 있어도 새 노드가 cluster state를 복구하지 못한다고 공식 문서가 경고합니다([Upload custom plugins and bundles](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles)).
 - 사전에 같은 단어가 두 번 있으면 기본으로 오류가 납니다. `lenient: true`면 중복을 무시합니다.
 
 사전이 수백에서 수천 줄이고 index template으로 관리한다면 inline이 운영하기 쉽습니다. 수만 줄이 되면 cluster state가 커지므로 파일 방식을 씁니다. inline이 cluster state에 주는 부담을 몇 줄부터 고려해야 하는지에 대한 공식 수치는 찾지 못했습니다.
@@ -361,7 +361,7 @@ PUT catalog-v1
   ```
 
   "투명 휴대폰케이스", "5G 스마트폰 128GB", "휴대폰 거치대", "누리폰 전용 투명 케이스" 네 건으로 시험했습니다. 기본 `match`는 네 건을 모두 돌려줬고, 위 query는 휴대폰 거치대와 휴대폰케이스 두 건만 돌려줬습니다. `title.whole`에서 휴대폰케이스는 `휴대폰`, `케이스`로 나뉘므로 두 문서 모두 `should` 점수를 받았습니다(ECH 9.5.5).
-- `ko_index`와 `ko_search`는 지금은 같지만 처음부터 나눠 둡니다. 나중에 search analyzer에만 synonym을 붙일 때 매핑을 바꾸지 않아도 됩니다.
+- `ko_index`와 `ko_search`는 지금은 같지만 처음부터 나눠 둡니다. 나중에 search analyzer에만 synonym을 붙일 때 mapping을 바꾸지 않아도 됩니다.
 - index 이름에 버전을 붙이고 alias로 검색합니다(`catalog` → `catalog-v1`). 사전을 바꿀 때 새 index로 옮기기 쉽습니다.
 
 ## 판단 기준

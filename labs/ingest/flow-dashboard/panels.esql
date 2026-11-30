@@ -1,4 +1,4 @@
-// 흐름 대시보드 패널 정의. Stack 9.5.5 lab에서 실행 확인(Logstash 2대, Agent 3대로 확인)
+// 흐름 dashboard 패널 정의. Stack 9.5.5 lab에서 실행 확인(Logstash 2대, Agent 3대로 확인)
 // Agent self-monitoring 지표는 9.2 이후 Agent에서 metrics-elastic_agent.elastic_agent-*에 component.id별로 들어온다.
 // 이전 Agent가 섞여 있으면 metrics-elastic_agent.filebeat-*도 같이 지정한다(없는 패턴은 무시된다).
 // 두 data stream은 TSDS이고 누적값은 counter 타입이라 MAX, MIN 대신 TS + INCREASE를 쓴다(9.4 GA).

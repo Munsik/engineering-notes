@@ -82,7 +82,7 @@ FROM logs-lab.syslog-*
 
 lab(9.5.5)에서 순번 1부터 20000까지 중 5001에서 5300을 빼고, 12001에서 12050은 두 번 넣어 확인했습니다. 결과는 `received` 19700, `duplicated` 50, `expected` 20000, `missing` 300입니다.
 
-실제 수집 경로(송신기 → UDP → Agent 2대 → Logstash 2대 → Elasticsearch)에서도 같은 쿼리로 셌습니다. 초당 2,000건을 25분 보낸 `cap-11`은 `expected` 3,000,000, `received` 2,608,967, `duplicated` 0이었습니다. 송신기가 기록한 송신 건수와 `expected`가 같아서, 빠진 391,033건이 모두 송신 이후 구간에서 생겼다는 것을 알 수 있습니다. 분 단위로 나누어 보면 Agent 출력을 Logstash로 바꾼 시점부터 유실률이 올라갑니다. 자세한 결과는 [04](../04-syslog-udp/#lab에서-본-것)에 있습니다.
+실제 수집 경로(송신기 → UDP → Agent 2대 → Logstash 2대 → Elasticsearch)에서도 같은 query로 셌습니다. 초당 2,000건을 25분 보낸 `cap-11`은 `expected` 3,000,000, `received` 2,608,967, `duplicated` 0이었습니다. 송신기가 기록한 송신 건수와 `expected`가 같아서, 빠진 391,033건이 모두 송신 이후 구간에서 생겼다는 것을 알 수 있습니다. 분 단위로 나누어 보면 Agent 출력을 Logstash로 바꾼 시점부터 유실률이 올라갑니다. 자세한 결과는 [04](../04-syslog-udp/#lab에서-본-것)에 있습니다.
 
 ```sql
 FROM logs-lab.syslog-*
@@ -107,7 +107,7 @@ FROM logs-lab.syslog-*
 
 순번이 1부터 시작하므로 `labels.seq - 1`로 묶어야 각 묶음이 1에서 1000, 1001에서 2000이 됩니다. `labels.seq / 1000`으로 묶으면 첫 묶음(1에서 999)과 마지막 순번 하나가 늘 빠진 것처럼 나옵니다(lab에서 확인). 송신 범위가 1000의 배수가 아니면 마지막 묶음은 원래 덜 찹니다. 같은 lab 데이터에서는 5번 묶음 하나만 나오고, 그 안의 첫 순번이 5301이라 5001에서 5300이 빠졌다는 것을 알 수 있습니다.
 
-`COUNT_DISTINCT`는 근사값이라 값이 많으면 오차가 생깁니다. 그래서 위 쿼리는 순번별로 먼저 묶은 뒤 행 수(`COUNT(*)`)와 `SUM(CASE(...))`로 셉니다. 순번 단위로 묶는 쿼리는 시험 규모에서 쓰고, 운영 데이터에는 아래의 건수 대조를 씁니다.
+`COUNT_DISTINCT`는 근사값이라 값이 많으면 오차가 생깁니다. 그래서 위 query는 순번별로 먼저 묶은 뒤 행 수(`COUNT(*)`)와 `SUM(CASE(...))`로 셉니다. 순번 단위로 묶는 query는 시험 규모에서 쓰고, 운영 데이터에는 아래의 건수 대조를 씁니다.
 
 ## 순번이 없을 때: 건수 대조
 
@@ -131,7 +131,7 @@ at-least-once 구성에서는 중복이 생길 수 있습니다. Agent가 ack를
 막는 방법은 이벤트마다 같은 `_id`를 정해 주는 것입니다. 같은 `_id`로 다시 들어오면 덮어쓰거나 거부되어 문서가 하나만 남습니다.
 
 - Beats와 Agent는 `fingerprint` processor 결과를 `@metadata._id`에 넣으면 그 값을 문서 ID로 씁니다([Deduplicate data](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication)).
-- Beats와 Agent의 Elasticsearch output은 같은 ID로 create하다 409를 받으면 다시 보내지 않고 `duplicates`로 셉니다(beats 소스 `libbeat/outputs/elasticsearch/client.go`). 이 값은 Agent 모니터링의 `beat.stats.libbeat.output.events.duplicates`로 보이고, 기본 `[Elastic Agent]` 대시보드에도 패널이 있습니다(elastic/integrations `elastic_agent` 패키지). 중복이 얼마나 막혔는지 세는 데 씁니다.
+- Beats와 Agent의 Elasticsearch output은 같은 ID로 create하다 409를 받으면 다시 보내지 않고 `duplicates`로 셉니다(beats 소스 `libbeat/outputs/elasticsearch/client.go`). 이 값은 Agent 모니터링의 `beat.stats.libbeat.output.events.duplicates`로 보이고, 기본 `[Elastic Agent]` dashboard에도 패널이 있습니다(elastic/integrations `elastic_agent` 패키지). 중복이 얼마나 막혔는지 세는 데 씁니다.
 - Agent에서 fingerprint를 만들고 Logstash를 거쳐 보낸다면, Logstash Elasticsearch output에 `document_id => "%{[@metadata][_id]}"`를 넣어야 그 값이 문서 ID가 됩니다. 공식 Logstash output 예시도 `[@metadata][_id]`가 있을 때만 `document_id`를 넘기는 분기를 둡니다([Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), [03](../03-no-gap-ingest/#패턴-1-agent에서-logstash-여러-대로)). Kafka를 거치는 경로는 Elasticsearch ingest pipeline에서 `_id`를 다시 정합니다([03](../03-no-gap-ingest/#뒷단-소비-agent)).
 - Logstash는 `fingerprint` filter로 만든 값을 Elasticsearch output의 `document_id`로 넘깁니다. data stream은 create만 허용하므로 같은 ID가 다시 오면 409가 나고, Logstash Elasticsearch output은 409를 경고 로그만 남기고 버립니다(logstash-output-elasticsearch 문서의 Retry policy). 중복 제거 목적이라면 이 동작이 맞습니다.
 
@@ -167,7 +167,7 @@ output {
 - metrics(TSDS) data stream은 사용자가 정한 `_id`를 받지 않습니다. 대신 dimension과 `@timestamp`가 같은 문서를 409로 거부합니다([데이터 설계 07](../../data/07-time-series/#중복과-문서-id)).
 - 중복 검사는 같은 backing index 안에서만 됩니다. data stream은 새 문서를 write index에만 넣기 때문입니다([Data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams)). lab에서 같은 `_id`로 `_create`를 두 번 보내면 두 번째는 409였지만, 그 사이에 rollover를 하면 두 번째도 성공해 backing index 두 곳에 같은 `_id` 문서가 하나씩 남았습니다. 재전송이 rollover 직후에 겹치면 중복이 남을 수 있습니다.
 
-중복 비용이 크면 막지 않고 세기만 하는 선택지도 있습니다. 위의 순번 쿼리나 fingerprint 필드를 따로 저장해 `STATS COUNT(*) BY fp | WHERE count > 1`로 셉니다.
+중복 비용이 크면 막지 않고 세기만 하는 선택지도 있습니다. 위의 순번 query나 fingerprint 필드를 따로 저장해 `STATS COUNT(*) BY fp | WHERE count > 1`로 셉니다.
 
 ## 저장되지 않은 문서 세기
 
@@ -188,7 +188,7 @@ FROM logs-*::failures
 | SORT failed DESC
 ```
 
-failure store 문서에는 `data_stream.dataset`이 없어서, 실패한 data stream은 `document.index`로 묶습니다(lab 9.5.5 확인). 실패가 한 번도 없었던 환경에서는 `::failures` 대상이 비어 있어 이 쿼리가 `Unknown column` 오류를 냅니다. 알림 rule로 쓸 때는 이 점을 감안합니다.
+failure store 문서에는 `data_stream.dataset`이 없어서, 실패한 data stream은 `document.index`로 묶습니다(lab 9.5.5 확인). 실패가 한 번도 없었던 환경에서는 `::failures` 대상이 비어 있어 이 query가 `Unknown column` 오류를 냅니다. 알림 rule로 쓸 때는 이 점을 감안합니다.
 
 ## Logstash DLQ를 다시 넣기
 

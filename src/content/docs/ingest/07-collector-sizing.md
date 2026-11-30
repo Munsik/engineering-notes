@@ -8,7 +8,7 @@ sidebar:
 
 수집 계층의 자원은 Elasticsearch sizing에 묻혀 대충 잡히는 경우가 많습니다.
 그 결과 Agent가 업무 서버의 CPU를 생각보다 많이 쓰거나, Logstash heap이 모자라 GC로 처리량이 떨어지거나, PQ 디스크가 차서 입력이 멈춥니다.
-Logstash 처리량은 하드웨어, 파이프라인, 데이터에 따라 크게 달라서 다른 환경의 숫자를 그대로 쓸 수 없습니다. 공식 수치로 출발점을 잡고, 운영 데이터로 직접 측정해 맞춰 가는 방법을 씁니다.
+Logstash 처리량은 하드웨어, pipeline, 데이터에 따라 크게 달라서 다른 환경의 숫자를 그대로 쓸 수 없습니다. 공식 수치로 출발점을 잡고, 운영 데이터로 직접 측정해 맞춰 가는 방법을 씁니다.
 
 :::note[기준]
 - Elastic Agent, Fleet Server, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -98,7 +98,7 @@ queue.max_bytes ≈ 초당 이벤트 x 이벤트 크기 x 버틸 초 x 1.1
 필요 대수 = ceil(피크 EPS / 한 대가 안정적으로 처리하는 EPS) + 1
 ```
 
-- "한 대가 안정적으로 처리하는 EPS"는 아래 절차로 운영 데이터와 운영 파이프라인으로 직접 측정합니다. 다른 환경의 숫자를 쓰지 않습니다.
+- "한 대가 안정적으로 처리하는 EPS"는 아래 절차로 운영 데이터와 운영 pipeline으로 직접 측정합니다. 다른 환경의 숫자를 쓰지 않습니다.
 - `+1`은 한 대를 업그레이드하거나 잃어도 나머지가 피크를 받기 위한 여유입니다. 최소 2대는 공식 권장이기도 합니다.
 - PQ를 켜면 처리량이 낮아지고 CPU를 더 쓰므로, 측정도 PQ를 켠 상태로 합니다.
 
@@ -130,7 +130,7 @@ Elastic Cloud Hosted 기준 공식 scalability 표입니다([Fleet Server scalab
 
 아래 순서는 제가 쓰는 방법입니다.
 
-1. 운영과 같은 사양의 Logstash 1대를 준비합니다. 파이프라인, PQ 설정, JVM heap도 운영과 같게 둡니다.
+1. 운영과 같은 사양의 Logstash 1대를 준비합니다. pipeline, PQ 설정, JVM heap도 운영과 같게 둡니다.
 2. 운영 데이터의 표본(최소 몇 시간 분량)을 파일로 준비해 입력으로 씁니다. 데이터 특성이 결과를 크게 바꾸므로 synthetic 데이터를 쓰지 않습니다.
 3. 출력은 운영 Elasticsearch(또는 같은 사양)로 둡니다. 출력이 병목이면 Logstash가 아니라 Elasticsearch 성능을 측정하게 되므로, 비교용으로 출력을 버리는 구성도 한 번 돌립니다.
 4. `pipeline.workers`, `pipeline.batch.size`를 하나씩 바꾸며 flow metrics(`input_throughput`, `worker_utilization`, `queue_backpressure`)와 CPU, heap을 기록합니다.

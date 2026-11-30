@@ -20,11 +20,11 @@ sidebar:
 
 | 구성 요소 | 하는 일 | 하지 못하는 일 |
 | --- | --- | --- |
-| Elastic Agent(Fleet 관리) | 호스트 로그, 메트릭, 보안 이벤트 수집. integration이 파싱, 매핑, 대시보드를 함께 설치. Fleet에서 정책으로 중앙 관리 | 사용자가 disk queue를 설정할 수 없음(memory queue만). Agent끼리 묶이는 clustering 없음 |
+| Elastic Agent(Fleet 관리) | 호스트 로그, 메트릭, 보안 이벤트 수집. integration이 파싱, mapping, dashboard를 함께 설치. Fleet에서 정책으로 중앙 관리 | 사용자가 disk queue를 설정할 수 없음(memory queue만). Agent끼리 묶이는 clustering 없음 |
 | Elastic Agent(standalone) | Fleet 없이 YAML로 같은 수집. 폐쇄망이나 Kubernetes에서 흔히 씀 | 중앙 관리, 원격 업그레이드가 없음. 나머지 제약은 위와 같음 |
 | Logstash | 복잡한 변환, 여러 출력으로 나누기, 외부 조회로 enrich, persistent queue(PQ)로 디스크 버퍼링 | clustering 없음. PQ는 그 노드의 디스크에만 있음. 다른 노드가 이어받지 못함 |
 | Kafka | 수신과 처리를 분리. 보존 기간 안에서 다시 읽기(replay). consumer group으로 처리 노드를 자유롭게 늘리고 줄임 | 그 자체가 운영해야 하는 클러스터. 파싱은 하지 않음 |
-| syslog relay(rsyslog, syslog-ng) | 네트워크 장비 가까이에서 UDP를 받아 disk-assisted queue에 두고 TCP로 넘김 | 파싱, 매핑은 뒤 계층의 일. UDP 구간 자체의 유실은 막지 못함 |
+| syslog relay(rsyslog, syslog-ng) | 네트워크 장비 가까이에서 UDP를 받아 disk-assisted queue에 두고 TCP로 넘김 | 파싱, mapping은 뒤 계층의 일. UDP 구간 자체의 유실은 막지 못함 |
 | Agent 내장 OpenTelemetry Collector | OTLP 수신, OpenTelemetry receiver로 수집. Fleet 정책에 OpenTelemetry input package를 ECS integration과 함께 넣을 수 있음 | input package는 9.2 이후 Agent, 기본 모드에서만. otel 모드로 띄운 standalone Agent는 Fleet에 등록할 수 없음 |
 
 표의 제약은 공식 문서로 확인했습니다.

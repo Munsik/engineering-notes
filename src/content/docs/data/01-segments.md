@@ -15,7 +15,7 @@ segment가 생기고 사라지는 과정을 Lucene 수준에서 차례로 봅니
 :::note[기준]
 - Elasticsearch 9.5.5(Lucene 10.5.1) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 공식 문서에 없는 기본값과 동작은 Elasticsearch 9.5.5 빌드 commit(`48acba6`)과 Lucene 10.5.1 소스로 확인했고, 해당 문장에 근거 파일을 적었습니다.
-- 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. hot node 2대(노드당 RAM 8GB, JVM heap 4GB, vCPU 2), primary 1개, replica 0개 인덱스입니다. 실험 코드와 결과는 저장소 [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge)에 있습니다.
+- 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. hot node 2대(노드당 RAM 8GB, JVM heap 4GB, vCPU 2), primary 1개, replica 0개 index입니다. 실험 코드와 결과는 저장소 [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge)에 있습니다.
 - 절대값은 환경마다 다릅니다. 조건 사이의 차이를 보는 용도로 읽어 주세요.
 :::
 
@@ -24,7 +24,7 @@ segment가 생기고 사라지는 과정을 Lucene 수준에서 차례로 봅니
 | 증상 | 원인 | 이 글의 절 |
 | --- | --- | --- |
 | 넣은 문서가 몇 초 동안 검색되지 않는다 | 아직 refresh가 안 돼서 새 segment가 열리지 않았다 | [쓰기 경로](#문서-하나가-검색되기까지) |
-| 검색이 없는 인덱스는 1초가 지나도 검색되지 않는다 | search idle 상태에서는 주기 refresh를 건너뛴다 | [refresh 주기 실측](#실측-refresh_interval에-따라-segment가-어떻게-생기나) |
+| 검색이 없는 index는 1초가 지나도 검색되지 않는다 | search idle 상태에서는 주기 refresh를 건너뛴다 | [refresh 주기 실측](#실측-refresh_interval에-따라-segment가-어떻게-생기나) |
 | update만 했는데 디스크가 늘어난다 | update는 삭제 표시와 새 문서 추가다. 옛 문서는 merge 전까지 남는다 | [삭제와 update](#삭제와-update) |
 | merge가 끝났는데 `store.size`가 그대로다 | 마지막 commit point가 merge 전 segment 파일을 아직 잡고 있다 | [commit point가 잡고 있는 파일](#commit-point가-잡고-있는-파일) |
 | 재시작하면 shard가 늦게 올라온다 | 마지막 commit 이후 작업을 translog에서 다시 실행한다 | [translog와 flush](#translog와-flush) |
@@ -62,7 +62,7 @@ Lucene 10.5.1의 기본 codec 문서(`lucene/core/.../codecs/lucene104/package-i
 | `.liv` | live docs. 어떤 문서가 살아 있는지 | 삭제 표시 |
 
 Elasticsearch는 필드 종류와 index mode에 따라 postings와 doc values format 일부를 자체 구현으로 바꿔 씁니다(Elasticsearch 소스 `PerFieldFormatSupplier.java`). 그래서 실제 디스크의 파일 이름은 이 표와 조금 다를 수 있습니다. 구성 요소의 역할은 같습니다.
-vector도 마찬가지입니다. BBQ로 quantize한 vector는 `.veq` 대신 Elasticsearch 형식인 `.veb`에 저장됩니다([Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)). 9.5.5에서 384차원 이상 `dense_vector`의 기본값이 `bbq_hnsw`이므로, 옵션 없이 만든 vector 인덱스에서는 `.veb`를 보게 됩니다.
+vector도 마찬가지입니다. BBQ로 quantize한 vector는 `.veq` 대신 Elasticsearch 형식인 `.veb`에 저장됩니다([Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)). 9.5.5에서 384차원 이상 `dense_vector`의 기본값이 `bbq_hnsw`이므로, 옵션 없이 만든 vector index에서는 `.veb`를 보게 됩니다.
 
 작은 segment는 이 파일들을 `.cfs` 하나로 묶습니다. 파일 수가 줄어서 file handle을 덜 씁니다.
 Elasticsearch는 buffer에서 새로 쓴 segment를 compound file로 만들고(소스 `EngineConfig.java`), merge로 만든 segment는 1GB 이하일 때만 compound file로 만듭니다(`index.compound_format` 기본값 `1gb`, 소스 `MergePolicyConfig.java`). `_cat/segments`의 `compound` 열로 확인할 수 있습니다.
@@ -70,7 +70,7 @@ Elasticsearch는 buffer에서 새로 쓴 segment를 compound file로 만들고(�
 ### 실측: 저장 공간은 어디에 쓰이나
 
 [Analyze index disk usage API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage)는 필드별로, 구성 요소별로 저장 공간을 나눠 보여 줍니다.
-아래 실험 A의 `refresh-off` 인덱스(synthetic 로그 100만 건, segment 3개)에서 실행한 결과입니다.
+아래 실험 A의 `refresh-off` index(synthetic 로그 100만 건, segment 3개)에서 실행한 결과입니다.
 
 ```console
 POST segments-lab-refresh-off/_disk_usage?run_expensive_tasks=true
@@ -121,7 +121,7 @@ sequenceDiagram
 
 refresh는 buffer의 문서를 새 segment로 쓰고 열어서 검색에 보이게 하는 작업입니다. fsync를 하지 않기 때문에 commit보다 훨씬 가볍습니다. 새 segment는 먼저 filesystem cache에 쓰입니다([Near real-time search](https://www.elastic.co/docs/manage-data/data-store/near-real-time-search)).
 
-기본 주기는 1초입니다. 다만 최근 30초 안에 검색 요청을 한 번이라도 받은 인덱스만 1초마다 refresh합니다.
+기본 주기는 1초입니다. 다만 최근 30초 안에 검색 요청을 한 번이라도 받은 index만 1초마다 refresh합니다.
 `refresh_interval`을 명시적으로 설정하면 이 동작에서 빠지고 설정한 주기대로 refresh합니다([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 30초라는 기준은 `index.search.idle.after` 설정입니다(기본값 `30s`, 소스 `IndexSettings.java`).
 
@@ -161,7 +161,7 @@ Elasticsearch에서 flush는 Lucene commit을 하고 새 translog generation을 
 ### 세 상태를 `_cat/segments`로 보기
 
 `_cat/segments`의 `committed`, `searchable` 열이 위의 상태를 그대로 보여 줍니다.
-아래는 데모 인덱스에 6만 건을 넣고 flush한 뒤, 그중 1만 2천 건을 같은 `_id`로 다시 넣은 직후의 화면입니다.
+아래는 데모 index에 6만 건을 넣고 flush한 뒤, 그중 1만 2천 건을 같은 `_id`로 다시 넣은 직후의 화면입니다.
 
 ![Kibana Dev Tools에서 _cat/segments를 실행한 결과. _0은 docs.count 0, docs.deleted 10000이고, _6과 _7은 committed false, searchable true입니다.](../../../assets/data/cat-segments-committed-searchable.jpg)
 
@@ -173,7 +173,7 @@ Elasticsearch에서 flush는 Lucene commit을 하고 새 translog generation을 
 ### 실측: refresh_interval에 따라 segment가 어떻게 생기나
 
 같은 synthetic 로그 100만 건(문서당 약 350바이트)을 `refresh_interval`만 바꿔 넣었습니다. client 하나가 2,000건씩 bulk로 보냈고, 적재에는 네 경우 모두 84초 정도 걸렸습니다.
-기본값(미설정) 인덱스는 만든 뒤 40초를 기다려서 search idle 상태에서 적재를 시작했습니다. 같은 실험을 두 번 돌렸고, 표는 1회차 값과 2회차 값을 같이 적었습니다.
+기본값(미설정) index는 만든 뒤 40초를 기다려서 search idle 상태에서 적재를 시작했습니다. 같은 실험을 두 번 돌렸고, 표는 1회차 값과 2회차 값을 같이 적었습니다.
 
 | `refresh_interval` | 적재 중 refresh | 적재 직후 segment (검색 가능 / commit) | merge | 적재 직후 `store.size` |
 | --- | --- | --- | --- | --- |
@@ -182,19 +182,19 @@ Elasticsearch에서 flush는 Lucene commit을 하고 새 translog generation을 
 | `30s` | 5회 / 5회 | 4개 (4 / 2), 두 번 같음 | 0회 / 0회 | 161.6MB / 161.6MB |
 | `-1` | 2회 / 2회 | 2개 (0 / 1), 두 번 같음 | 0회 / 0회 | 148.3MB / 148.3MB |
 
-refresh 횟수는 `_stats`의 `refresh.external_total`입니다. 미설정과 `-1` 인덱스의 2회는 인덱스를 만들 때 shard가 열리면서 생긴 값입니다. 문서를 넣기 전에도 2였습니다(로컬 9.5.5에서 확인). 두 번의 결과가 거의 같아서 아래 설명은 두 회차 모두에 해당합니다. 결과 원본은 [`results/A_refresh.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/A_refresh.csv)에 있습니다.
+refresh 횟수는 `_stats`의 `refresh.external_total`입니다. 미설정과 `-1` index의 2회는 index를 만들 때 shard가 열리면서 생긴 값입니다. 문서를 넣기 전에도 2였습니다(로컬 9.5.5에서 확인). 두 번의 결과가 거의 같아서 아래 설명은 두 회차 모두에 해당합니다. 결과 원본은 [`results/A_refresh.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/A_refresh.csv)에 있습니다.
 
 결과에서 읽을 것은 세 가지입니다.
 
-- **검색이 없으면 기본값도 refresh를 거의 안 합니다.** 미설정 인덱스는 적재하는 84초 동안 주기 refresh가 한 번도 없었고, `-1`과 거의 같게 움직였습니다. 적재 직후 `_cat/segments`에서 검색 가능한 segment가 0개였고, 수동 `_refresh` 뒤에야 5개가 됐습니다.
-- **refresh를 꺼도 segment는 디스크에 쓰입니다.** `-1`과 미설정 인덱스에도 commit된 segment가 있습니다. 적재가 1분을 넘기자 `flush_threshold_age`(1분) 때문에 flush가 일어났기 때문입니다. refresh를 꺼도 디스크 기록과 commit은 계속됩니다.
-- **1초 refresh는 segment를 많이 만들고 merge를 부릅니다.** `1s` 인덱스는 segment가 적재 중 최대 40개까지 쌓였고, 40만 건 정도를 한 번에 합치는 merge가 두 번 있었습니다. merge는 IO 제한(throttle)에 22초 동안 걸렸습니다. 이 merge 방식은 [다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다)에서 설명합니다.
+- **검색이 없으면 기본값도 refresh를 거의 안 합니다.** 미설정 index는 적재하는 84초 동안 주기 refresh가 한 번도 없었고, `-1`과 거의 같게 움직였습니다. 적재 직후 `_cat/segments`에서 검색 가능한 segment가 0개였고, 수동 `_refresh` 뒤에야 5개가 됐습니다.
+- **refresh를 꺼도 segment는 디스크에 쓰입니다.** `-1`과 미설정 index에도 commit된 segment가 있습니다. 적재가 1분을 넘기자 `flush_threshold_age`(1분) 때문에 flush가 일어났기 때문입니다. refresh를 꺼도 디스크 기록과 commit은 계속됩니다.
+- **1초 refresh는 segment를 많이 만들고 merge를 부릅니다.** `1s` index는 segment가 적재 중 최대 40개까지 쌓였고, 40만 건 정도를 한 번에 합치는 merge가 두 번 있었습니다. merge는 IO 제한(throttle)에 22초 동안 걸렸습니다. 이 merge 방식은 [다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다)에서 설명합니다.
 
-대량 적재 중에는 `refresh_interval`을 `-1`로 두라는 공식 권장(같은 문서)은 이 결과와 맞습니다. 적재 중 검색을 안 한다면 기본값으로 둬도 search idle 덕분에 비슷하게 움직입니다. 다만 대시보드나 alert rule이 그 인덱스를 30초 안에 한 번이라도 검색하면 1초 refresh로 돌아갑니다.
+대량 적재 중에는 `refresh_interval`을 `-1`로 두라는 공식 권장(같은 문서)은 이 결과와 맞습니다. 적재 중 검색을 안 한다면 기본값으로 둬도 search idle 덕분에 비슷하게 움직입니다. 다만 dashboard나 alert rule이 그 index를 30초 안에 한 번이라도 검색하면 1초 refresh로 돌아갑니다.
 
 ### commit point가 잡고 있는 파일
 
-위 표에서 `1s` 인덱스만 `store.size`가 218MB로 다른 인덱스보다 35% 컸습니다.
+위 표에서 `1s` index만 `store.size`가 218MB로 다른 index보다 35% 컸습니다.
 merge가 끝났는데도 merge 전 segment 27개가 `committed: true, searchable: false`로 남아 있었습니다. 마지막 commit point가 merge 전 segment 목록을 가리키고 있어서 파일을 지울 수 없었습니다.
 flush가 한 번 더 일어난 뒤에는 segment가 19개로 정리되고 `store.size`가 163.2MB로 줄었습니다(실측).
 
@@ -215,7 +215,7 @@ segment는 고칠 수 없기 때문에 "지운다"는 것은 표시를 붙이는
 
 ### 실측: 같은 문서를 반복 update
 
-문서 20만 건을 넣고, 같은 `_id`로 전체를 다섯 번 다시 넣었습니다. `@timestamp` 대신 `ts` 필드를 써서 update가 많은 인덱스에 흔한 TieredMergePolicy가 적용되게 했습니다([다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다) 참고).
+문서 20만 건을 넣고, 같은 `_id`로 전체를 다섯 번 다시 넣었습니다. `@timestamp` 대신 `ts` 필드를 써서 update가 많은 index에 흔한 TieredMergePolicy가 적용되게 했습니다([다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다) 참고).
 
 | 단계 | `docs.count` | `docs.deleted` | `store.size` | 검색 가능 segment |
 | --- | --- | --- | --- | --- |
@@ -229,7 +229,7 @@ segment는 고칠 수 없기 때문에 "지운다"는 것은 표시를 붙이는
 
 - 1회차 update 직후에는 옛 버전 20만 건이 모두 `docs.deleted`로 남았고, 디스크는 정확히 두 배가 됐습니다.
 - 이후에는 merge가 삭제 문서를 꾸준히 걷어 냈습니다. 그래도 `store.size`는 처음의 2.6배에서 3.2배 사이를 오갔습니다. 대부분은 앞 절에서 본 "commit point가 잡고 있는 merge 전 파일"입니다. force merge는 끝난 뒤 flush를 하기 때문에 그 파일이 정리되면서 34.1MB로 떨어졌습니다.
-- `only_expunge_deletes`를 실행해도 삭제 문서 1만 6천 건이 남았습니다. 그 segment의 삭제 비율이 8%라서 기준값 10%(`index.merge.policy.expunge_deletes_allowed`) 아래였기 때문입니다. 기준을 0으로 낮추자 모두 사라졌습니다. 이 인덱스는 `ts` 필드를 쓴 TieredMergePolicy 인덱스라서 10% 기준이 적용됐습니다. `@timestamp` 인덱스는 이 기준이 없어 동작이 다릅니다([다음 글](../02-merge-and-force-merge/#지운-문서만-정리하기-only_expunge_deletes) 참고).
+- `only_expunge_deletes`를 실행해도 삭제 문서 1만 6천 건이 남았습니다. 그 segment의 삭제 비율이 8%라서 기준값 10%(`index.merge.policy.expunge_deletes_allowed`) 아래였기 때문입니다. 기준을 0으로 낮추자 모두 사라졌습니다. 이 index는 `ts` 필드를 쓴 TieredMergePolicy index라서 10% 기준이 적용됐습니다. `@timestamp` index는 이 기준이 없어 동작이 다릅니다([다음 글](../02-merge-and-force-merge/#지운-문서만-정리하기-only_expunge_deletes) 참고).
 마지막 update 직후 기록한 retention lease는 최신 작업보다 3만 4천 건 정도 뒤에 있었습니다(`retaining_seq_no` 1,166,000, 전체 작업 약 120만 건). 기준을 0으로 낮춰 다시 실행할 때는 lease가 최신 작업(1,200,000)까지 따라와 있었고, 삭제 문서가 모두 정리됐습니다.
 
 결과 원본은 [`results/B_update.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/B_update.csv)에 있습니다.
@@ -271,14 +271,14 @@ stateDiagram-v2
 | 확인할 것 | 요청 | 이상 징후 |
 | --- | --- | --- |
 | segment 수와 상태 | `GET _cat/segments/<index>?v&h=shard,prirep,segment,docs.count,docs.deleted,size,committed,searchable` | 같은 shard에 작은 segment가 수십 개 이상 계속 남아 있음 |
-| 삭제 문서 비율 | `GET _cat/indices/<index>?v&h=index,docs.count,docs.deleted,store.size` | Tiered 인덱스에서 `docs.deleted`가 `docs.count`의 20%를 넘는 상태가 오래 감. `@timestamp` 인덱스는 추세가 계속 오르는지 봄 |
-| refresh 부담 | `GET <index>/_stats/refresh` | 쓰기가 많은 인덱스에서 `external_total`이 초 단위로 늘어남 |
+| 삭제 문서 비율 | `GET _cat/indices/<index>?v&h=index,docs.count,docs.deleted,store.size` | Tiered index에서 `docs.deleted`가 `docs.count`의 20%를 넘는 상태가 오래 감. `@timestamp` index는 추세가 계속 오르는지 봄 |
+| refresh 부담 | `GET <index>/_stats/refresh` | 쓰기가 많은 index에서 `external_total`이 초 단위로 늘어남 |
 | flush와 translog | `GET <index>/_stats/flush,translog` | `translog.uncommitted_size_in_bytes`가 계속 큼. 재시작 시 복구가 길어짐 |
 | retention lease | `GET <index>/_stats?level=shards&filter_path=**.retention_leases` | `retaining_seq_no`가 오래 앞으로 가지 않음 |
 
-`_cat/segments`는 primary와 replica의 segment를 모두 나열합니다. replica가 있는 인덱스는 `prirep` 열로 나눠서 봅니다.
+`_cat/segments`는 primary와 replica의 segment를 모두 나열합니다. replica가 있는 index는 `prirep` 열로 나눠서 봅니다.
 20%는 TieredMergePolicy가 삭제 문서를 많다고 보는 기본 기준(`index.merge.policy.deletes_pct_allowed`, 소스 `MergePolicyConfig.java`)에서 가져온 값입니다.
-`@timestamp`가 있어 LogByteSizeMergePolicy를 쓰는 인덱스에는 이 기준이 없습니다. 삭제 비율로 merge 대상을 고르지 않기 때문에 update나 delete가 많으면 삭제 문서가 더 오래 남을 수 있습니다(같은 소스, [lucene#16701](https://github.com/apache/lucene/issues/16701)). 두 policy의 차이는 [다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다)에서 다룹니다.
+`@timestamp`가 있어 LogByteSizeMergePolicy를 쓰는 index에는 이 기준이 없습니다. 삭제 비율로 merge 대상을 고르지 않기 때문에 update나 delete가 많으면 삭제 문서가 더 오래 남을 수 있습니다(같은 소스, [lucene#16701](https://github.com/apache/lucene/issues/16701)). 두 policy의 차이는 [다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다)에서 다룹니다.
 
 ## 판단 기준 요약
 

@@ -13,6 +13,7 @@ Engineering Notes의 모든 글에 적용하는 기준입니다. 읽는 사람�
 | Search, Observability, Security (Elastic 솔루션 이름) | 검색, 관측성, 보안 탐지 시스템 |
 | SIEM, APM, SLO | 보안 정보 이벤트 관리 등 |
 | shard, replica, primary, segment, mapping, index template, data stream, rollover | 조각, 사본, 원본 shard, 매핑 구조 |
+| index, mapping, query, pipeline, template, dashboard, chunk | 인덱스, 매핑, 쿼리, 파이프라인, 템플릿, 대시보드, 조각. 동사로 쓰는 "매핑된 필드"는 허용 |
 | source of truth | 기준 원본, 진실의 원천 |
 | breaking change | 깨지는 변경 |
 | rolling restart, rolling upgrade | 순차 재시작(문맥상 필요할 때만 "순차 업그레이드") |
@@ -82,5 +83,5 @@ AI가 쓴 글에서 반복되는 틀입니다. 쓰지 않습니다.
 글을 다 쓴 뒤 아래 단어로 한 번 검색합니다. 걸린 곳은 위 표대로 바꾸거나, 문맥상 맞으면 그대로 둡니다.
 
 ```
-지도|원천|생애|비싼|느려짐|사본|모양|꺼내|증명|들여오|얹|흘려보내|살아남|자주 받는|이 글은|핵심은|결론적으로|즉,|다양한|효과적|것입니다|뜻입니다
+지도|원천|생애|비싼|느려짐|사본|모양|꺼내|증명|들여오|얹|흘려보내|살아남|자주 받는|이 글은|핵심은|결론적으로|즉,|다양한|효과적|것입니다|뜻입니다|인덱스|쿼리|파이프라인|템플릿|대시보드|조각|매핑[^된되해하돼]
 ```

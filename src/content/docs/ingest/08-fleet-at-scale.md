@@ -43,7 +43,7 @@ Fleet 하나에 정책은 1,000개까지 권장됩니다. 그보다 많으면 Fl
 1. lab 정책에서 변경을 검증합니다.
 2. 운영과 같은 integration 구성의 canary 정책(소수 Agent)에 적용하고, Agent 상태와 수집 건수를 확인합니다.
 3. 운영 정책에 적용합니다. 정책이 크면 Agent를 여러 정책으로 나눠 두고 정책 단위로 순서대로 적용합니다.
-4. 각 단계마다 [06](../06-flow-dashboard/)의 흐름 대시보드와 Agent 상태를 봅니다.
+4. 각 단계마다 [06](../06-flow-dashboard/)의 흐름 dashboard와 Agent 상태를 봅니다.
 
 정책 하나 안에서 일부 Agent에만 먼저 적용하는 기능은 없으므로, 단계적 적용은 정책을 나눠서 만듭니다.
 
@@ -76,7 +76,7 @@ Fleet 하나에 정책은 1,000개까지 권장됩니다. 그보다 많으면 Fl
 
 1번에서 known issue를 꼭 봅니다. 예를 들어 Fleet 9.4.6과 9.5.3에는, Agent 모니터링 출력으로 원격 Elasticsearch 출력을 지정한 정책에서 Agent가 시작 직후나 정책 변경 뒤 crash-loop에 빠지는 문제가 있었습니다. 우회 방법은 모니터링 출력을 기본 Elasticsearch 출력으로 바꾸는 것이고, 9.4.7과 9.5.4에서 고쳐졌습니다([Fleet Server known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues)). 이런 문제는 특정 설정 조합에서만 나타나므로, canary 정책은 운영 정책과 출력, 모니터링 설정까지 같게 둡니다.
 
-integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레이드 설정과 매핑 변경 위험은 [02](../02-where-to-parse/#운영)에 정리했습니다.
+integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레이드 설정과 mapping 변경 위험은 [02](../02-where-to-parse/#운영)에 정리했습니다.
 
 ## CA와 인증서 교체
 

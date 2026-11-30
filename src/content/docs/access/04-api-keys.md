@@ -20,7 +20,7 @@ API key는 만들기 쉽고, 만료를 정하지 않으면 영원히 남습니�
 | 종류 | 만드는 주체 | 예 | 관리 방법 |
 | --- | --- | --- | --- |
 | 사람용(personal) | 사용자가 Kibana나 API로 | 스크립트, 노트북, 외부 도구 연결 | 짧은 만료, 이름에 용도와 담당자 |
-| 서비스용 | 운영자가 서비스 계정으로 | 수집 파이프라인, 배치, 외부 애플리케이션 | 서비스 계정 소유, 정기 교체 |
+| 서비스용 | 운영자가 서비스 계정으로 | 수집 pipeline, 배치, 외부 애플리케이션 | 서비스 계정 소유, 정기 교체 |
 | Kibana 관리(managed) | Kibana가 자동으로 | alerting rule, workflow, agent 실행 | rule과 workflow를 저장한 사람의 권한. 저장하면 바뀜 |
 
 ECH의 Kibana 도움말 메뉴(Connection details)에서 만드는 사람용 key는 기본 만료가 90일입니다. API나 API keys 화면에서 만들면 기본은 만료 없음입니다([Elasticsearch API keys](https://www.elastic.co/docs/deploy-manage/api-keys/elasticsearch-api-keys)).

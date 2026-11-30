@@ -63,7 +63,7 @@ PDF와 스캔 문서는 텍스트 추출 품질이 가장 큰 변수입니다. �
 
 ### Elastic에서는
 
-- 텍스트 추출은 ingest pipeline의 `attachment` processor로 할 수 있습니다. 구조 보존이 중요하면 파이프라인 밖에서 Markdown으로 바꿔 넣는 편이 다루기 쉽습니다. PDF, 이미지, 웹 페이지를 Markdown으로 바꾸는 EIS의 Jina Reader(`document_extraction`)는 2026년 11월 기준 Serverless preview이고 Stack에서는 아직 쓸 수 없어(planned) 이 글에서는 쓰지 않았습니다. 스캔 문서는 그 안에서 `jina-ocr-v1` 모델로 OCR을 합니다([Document extraction with Jina Reader on EIS](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#document-extraction-with-jina-reader-on-eis)).
+- 텍스트 추출은 ingest pipeline의 `attachment` processor로 할 수 있습니다. 구조 보존이 중요하면 pipeline 밖에서 Markdown으로 바꿔 넣는 편이 다루기 쉽습니다. PDF, 이미지, 웹 페이지를 Markdown으로 바꾸는 EIS의 Jina Reader(`document_extraction`)는 2026년 11월 기준 Serverless preview이고 Stack에서는 아직 쓸 수 없어(planned) 이 글에서는 쓰지 않았습니다. 스캔 문서는 그 안에서 `jina-ocr-v1` 모델로 OCR을 합니다([Document extraction with Jina Reader on EIS](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#document-extraction-with-jina-reader-on-eis)).
 - 메타데이터는 `keyword`, `date` 필드로 따로 둡니다. 뒤에서 filter와 권한에 그대로 씁니다.
 - 본문은 `semantic_text` 필드와 Nori를 쓰는 `text` 필드에 같이 넣습니다. lexical과 semantic을 한 index에서 합치기 위해서입니다([hybrid](#hybrid-lexical과-semantic을-합치는-방법)).
 
@@ -133,7 +133,7 @@ PUT lab-rl-a4b
 
 제가 쓰는 순서는 이렇습니다.
 
-1. 원본에 제목 구조가 있으면 구조를 따라 자릅니다. Markdown이면 `recursive`의 `markdown` group, 아니면 파이프라인 밖에서 절 단위로 잘라 넣습니다.
+1. 원본에 제목 구조가 있으면 구조를 따라 자릅니다. Markdown이면 `recursive`의 `markdown` group, 아니면 pipeline 밖에서 절 단위로 잘라 넣습니다.
 2. 크기는 "절 하나가 대부분 들어가는 크기"에서 시작합니다. 문서 유형별로 절 길이 분포를 먼저 봅니다.
 3. 절이 길어서 다시 나뉘는 문서가 많으면 미리 자르는 방식으로 바꾸고, chunk마다 "문서 제목 > 절 제목"을 붙입니다. 이 실측에서는 제목을 붙인 구성(0.861)과 안 붙인 구성(0.889)이 질의 한 개 차이였습니다. 제목을 붙이는 효과는 절 본문만으로 주제를 알기 어려운 문서에서 커지므로, 질의 세트로 확인하고 정합니다.
 
@@ -176,7 +176,7 @@ PUT _inference/text_embedding/lab-jina-v5-small-d256
 }
 ```
 
-저장 쪽은 Elasticsearch가 자동으로 정합니다. 9.1부터 새로 만든 `semantic_text` dense 필드는 64차원 이상이면 `bbq_hnsw`로 quantization하고, 9.4부터는 float 대신 `bfloat16`으로 원본 vector를 저장합니다. lab의 매핑을 `include_defaults`로 보면 `index_options.dense_vector.element_type`이 `bfloat16`이었습니다.
+저장 쪽은 Elasticsearch가 자동으로 정합니다. 9.1부터 새로 만든 `semantic_text` dense 필드는 64차원 이상이면 `bbq_hnsw`로 quantization하고, 9.4부터는 float 대신 `bfloat16`으로 원본 vector를 저장합니다. lab의 mapping을 `include_defaults`로 보면 `index_options.dense_vector.element_type`이 `bfloat16`이었습니다.
 
 ### 실측: 모델과 차원
 

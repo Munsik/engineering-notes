@@ -1,6 +1,6 @@
 ---
 title: "Query DSL: bool 절과 mapping으로 검색 비용 줄이기"
-description: query context와 filter context, bool의 must, should, filter, must_not을 언제 쓰는지와 minimum_should_match 기본값 함정, query cache와 request cache가 실제로 걸리는 조건, 기본 dynamic mapping과 명시 매핑, logs data stream 기본 매핑이 검색 결과와 비용을 어떻게 바꾸는지, 색인 시점과 요청 시점에 비용을 줄이는 방법을 공식 문서와 Elasticsearch 9.5.7 실측으로 정리합니다.
+description: query context와 filter context, bool의 must, should, filter, must_not을 언제 쓰는지와 minimum_should_match 기본값 함정, query cache와 request cache가 실제로 걸리는 조건, 기본 dynamic mapping과 명시 mapping, logs data stream 기본 mapping이 검색 결과와 비용을 어떻게 바꾸는지, 색인 시점과 요청 시점에 비용을 줄이는 방법을 공식 문서와 Elasticsearch 9.5.7 실측으로 정리합니다.
 sidebar:
   label: 02. Query DSL
   order: 2
@@ -8,7 +8,7 @@ sidebar:
 
 Query DSL은 조건을 어디에 두느냐에 따라 같은 결과를 내면서도 비용이 달라집니다.
 점수가 필요 없는 조건을 `must`에 넣거나, `filter`와 `should`를 섞으면서 `should`가 무시되는 것을 모르는 경우가 흔합니다.
-더 큰 차이는 query가 아니라 매핑에서 납니다. 매핑을 정하지 않고 넣은 index에서는 `term` query가 0건을 돌려주고, 같은 데이터가 24% 더 많은 디스크를 씁니다(실측).
+더 큰 차이는 query가 아니라 mapping에서 납니다. mapping을 정하지 않고 넣은 index에서는 `term` query가 0건을 돌려주고, 같은 데이터가 24% 더 많은 디스크를 씁니다(실측).
 
 :::note[기준]
 - Elasticsearch 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -146,15 +146,15 @@ GET lab-logs/_search
 | `prefix`, `wildcard`, `regexp`, `fuzzy` | `keyword`, `text` | 부분 문자열 | expensive query. 자주 쓰면 `wildcard` 타입이나 `index_prefixes` |
 | `kql` | 여러 필드 | KQL 문자열을 그대로 받음(9.1 GA) | |
 
-## 매핑이 검색을 바꾸는 지점
+## mapping이 검색을 바꾸는 지점
 
 같은 로그 30만 건을 세 가지로 넣었습니다.
 
-- 매핑 없이 일반 index에 넣음(dynamic 기본)
-- 필드 타입을 정한 명시 매핑(`keyword`, `ip`, `long`, `message`는 `match_only_text`)
+- mapping 없이 일반 index에 넣음(dynamic 기본)
+- 필드 타입을 정한 명시 mapping(`keyword`, `ip`, `long`, `message`는 `match_only_text`)
 - `logs-lab-default` data stream에 넣음(Elasticsearch 내장 `logs-*-*` template)
 
-먼저 매핑 없이 넣은 index에서 `term`이 어떻게 되는지 보면 차이가 바로 드러납니다.
+먼저 mapping 없이 넣은 index에서 `term`이 어떻게 되는지 보면 차이가 바로 드러납니다.
 
 ```console
 GET lab-map-dynamic/_count
@@ -169,7 +169,7 @@ GET lab-map-dynamic/_mapping/field/host.*
 
 첫 요청은 0건, 두 번째는 맞는 건수가 나옵니다. 세 번째 응답에서 `host.ip`가 `ip`가 아니라 `text`와 `keyword` 하위 필드로 잡힌 것도 확인됩니다.
 
-| 항목 | dynamic 기본 | 명시 매핑 | logs data stream 기본 |
+| 항목 | dynamic 기본 | 명시 mapping | logs data stream 기본 |
 | --- | --- | --- | --- |
 | index mode | standard | standard | logsdb |
 | `host.name` | `text` + `.keyword` | `keyword` | `keyword` |
@@ -181,18 +181,18 @@ GET lab-map-dynamic/_mapping/field/host.*
 | `term host.ip: 10.0.0.0/24` | 0건 | 300,000건 | 300,000건 |
 | `match_phrase message` 10건 반환 | 6ms | 358ms | 322ms |
 
-![매핑 없이 넣은 index의 Mappings 화면. `host.name`은 Text와 keyword multi-field 두 개로, `host.ip`도 ip가 아니라 Text로 잡혔습니다.](../../../assets/search/index-mapping-dynamic-host.jpg)
+![mapping 없이 넣은 index의 Mappings 화면. `host.name`은 Text와 keyword multi-field 두 개로, `host.ip`도 ip가 아니라 Text로 잡혔습니다.](../../../assets/search/index-mapping-dynamic-host.jpg)
 
 표에서 볼 것은 세 가지입니다.
 
-1. dynamic 기본은 문자열을 모두 두 필드로 만듭니다. `text`와 `.keyword`(`ignore_above` 256)입니다([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). 같은 값을 두 번 색인하므로 명시 매핑보다 24% 컸습니다.
+1. dynamic 기본은 문자열을 모두 두 필드로 만듭니다. `text`와 `.keyword`(`ignore_above` 256)입니다([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). 같은 값을 두 번 색인하므로 명시 mapping보다 24% 컸습니다.
    - `host.name`에 `term`을 쓰면 0건입니다. standard analyzer가 `host`, `00007`로 나눠 저장했기 때문입니다. `host.name.keyword`를 써야 맞습니다.
    - IP는 `ip`로 잡히지 않아 CIDR 조회를 할 수 없습니다.
    - 256자를 넘는 값은 `.keyword`에 들어가지 않아 정확히 일치하는 검색에서 빠집니다.
-2. logs data stream은 dynamic 기본과 다릅니다. 내장 `ecs@mappings`는 `message`를 `match_only_text`로, 알 수 없는 문자열을 `keyword`(`ignore_above` 1024)로 매핑합니다. `logs@mappings`는 `date_detection`을 끕니다(Elasticsearch 소스 `x-pack/plugin/core/template-resources/src/main/resources/`의 `ecs@mappings.json`, `logs@mappings.json`, main 브랜치에서 확인). 9.0부터 새로 만드는 logs data stream은 logsdb index mode가 기본이라([Logs data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream)) 크기도 가장 작았습니다.
+2. logs data stream은 dynamic 기본과 다릅니다. 내장 `ecs@mappings`는 `message`를 `match_only_text`로, 알 수 없는 문자열을 `keyword`(`ignore_above` 1024)로 mapping합니다. `logs@mappings`는 `date_detection`을 끕니다(Elasticsearch 소스 `x-pack/plugin/core/template-resources/src/main/resources/`의 `ecs@mappings.json`, `logs@mappings.json`, main 브랜치에서 확인). 9.0부터 새로 만드는 logs data stream은 logsdb index mode가 기본이라([Logs data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream)) 크기도 가장 작았습니다.
 3. `match_only_text`는 구 검색이 느립니다. 위치 정보를 저장하지 않아 `match_phrase`가 `_source`를 읽어 확인합니다. 점수도 모두 1.0입니다([match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)). 실측에서는 `text`보다 50배 이상 느렸습니다. 로그를 주로 단어로 찾는다면 문제가 되지 않습니다. 사람이 `"..."`로 구 검색을 자주 한다면 그 필드만 `text`로 바꾸는 것을 검토합니다.
 
-### 검색을 위해 매핑에서 정할 것
+### 검색을 위해 mapping에서 정할 것
 
 | 값의 성격 | 타입 | 이유 |
 | --- | --- | --- |
@@ -204,7 +204,7 @@ GET lab-map-dynamic/_mapping/field/host.*
 | index마다 값이 하나로 정해진 필드 | `constant_keyword` | 맞지 않는 index는 query 전에 건너뜀. ES\|QL에도 같은 효과 |
 | 검색하지 않고 집계와 정렬만 하는 값 | `index: false`(doc values 유지) | 디스크 절약. ES\|QL도 doc values로 읽음 |
 
-로그 index를 새로 만들 때 제가 출발점으로 쓰는 template입니다. 모르는 문자열은 `keyword`로 받고, 아는 필드만 타입을 정합니다. logs data stream 기본 매핑과 같은 방향이고, 일반 index에서 쓸 때를 위한 것입니다.
+로그 index를 새로 만들 때 제가 출발점으로 쓰는 template입니다. 모르는 문자열은 `keyword`로 받고, 아는 필드만 타입을 정합니다. logs data stream 기본 mapping과 같은 방향이고, 일반 index에서 쓸 때를 위한 것입니다.
 
 ```console
 PUT _index_template/lab-app-logs
@@ -234,7 +234,7 @@ PUT _index_template/lab-app-logs
 POST lab-app-logs-2026.11/_doc?refresh=true
 { "@timestamp": "2026-11-29T01:00:00Z", "message": "order failed: payment timeout", "host": { "name": "host-00001", "ip": "10.0.0.1" }, "order_id": "1000123", "user": "user0001" }
 
-# CIDR, 숫자 범위, 매핑에 없던 문자열(user)의 term이 모두 맞음
+# CIDR, 숫자 범위, mapping에 없던 문자열(user)의 term이 모두 맞음
 GET lab-app-logs-2026.11/_search
 {
   "query": {
@@ -307,7 +307,7 @@ Elasticsearch에는 검색 cache가 두 가지 있습니다.
 
 반올림하면 query cache 적중이 거의 두 배가 됐습니다. 반면 request cache는 반올림해도 적중하지 않았습니다. 공식 문서도 `now`를 쓰는 query 대부분은 request cache에 들어가지 않는다고 적고 있습니다.
 예외가 하나 있었습니다. 범위가 shard의 데이터 전체를 덮어 Elasticsearch가 범위 조건을 지울 수 있을 때(`now-4h/m`로 데이터 전체를 덮은 경우)는 request cache에 들어갔습니다.
-대시보드처럼 같은 집계를 반복하는 애플리케이션은 시각을 절대값으로 계산해서 보내야 request cache를 씁니다.
+dashboard처럼 같은 집계를 반복하는 애플리케이션은 시각을 절대값으로 계산해서 보내야 request cache를 씁니다.
 
 ```console
 # 측정 전에 cache 비우기
@@ -390,7 +390,7 @@ GET lab-logs/_search
 | 검색어 | `must`의 `match` |
 | `filter`와 OR 조건 | `should`만 든 `bool`을 `filter` 안에 넣거나 `minimum_should_match: 1` |
 | `text` 필드에 `term`을 씀 | 의도가 정확히 같은 값이면 `keyword`(`.keyword`), 단어 검색이면 `match` |
-| 매핑 없이 적재 중 | 문자열 성격별로 명시 매핑. 로그는 `logs-*-*` data stream 기본 template 활용 |
+| mapping 없이 적재 중 | 문자열 성격별로 명시 mapping. 로그는 `logs-*-*` data stream 기본 template 활용 |
 | 로그에서 구 검색이 잦음 | 그 필드만 `text`로. 나머지는 `match_only_text` |
 | 상대 시간(`now`) 조건 | 분 단위 반올림. 반복 집계는 절대 시각으로 보내 request cache 사용 |
 | 정확한 전체 건수가 필요 없음 | `track_total_hits` 기본값, 건수가 아예 필요 없으면 `false` |

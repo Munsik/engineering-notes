@@ -1,6 +1,6 @@
 ---
 title: "필드 수와 mapping은 어떻게 관리할 것인가"
-description: 필드 수가 heap과 master에 주는 비용, 필드 한도를 넘었을 때 standard, logsdb, failure store가 각각 어떻게 동작하는지, 이름에 값이 들어가는 필드를 다루는 법, template 계층과 integration 업그레이드 때의 매핑 충돌을 공식 문서와 Elasticsearch 9.5.5 실측으로 정리합니다.
+description: 필드 수가 heap과 master에 주는 비용, 필드 한도를 넘었을 때 standard, logsdb, failure store가 각각 어떻게 동작하는지, 이름에 값이 들어가는 필드를 다루는 법, template 계층과 integration 업그레이드 때의 mapping 충돌을 공식 문서와 Elasticsearch 9.5.5 실측으로 정리합니다.
 sidebar:
   label: 06. Mapping과 필드 수
   order: 6
@@ -64,13 +64,13 @@ index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_
 
 - logsdb와 `logsdb_columnar`는 `index.mapping.total_fields.ignore_dynamic_beyond_limit`이 기본 `true`입니다. 한도를 넘는 동적 필드를 매핑하지 않고 `_ignored`에 남깁니다. 다른 index mode는 기본 `false`라 거부합니다([Mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)). 원본 값은 `_source`에 남지만 그 키로 검색, 집계는 안 됩니다.
 - 그래서 logsdb에서는 한도 초과가 오류가 아니라 **조용한 검색 누락**으로 나타납니다. data stream별 `_ignored` 비율을 지켜봅니다([수집 06](../../ingest/06-flow-dashboard/)).
-- 키 1,200개 중 498개만 매핑된 이유는 동적 문자열 매핑이 `text`와 `.keyword` 두 필드를 만들기 때문입니다. index template 없이 만든 index의 기본 동작입니다. 내장 `logs` template을 쓰는 `logs-*-*` data stream에서는 새 문자열 필드가 `keyword` 하나로 매핑됐습니다(실측). 같은 한도라도 매핑 규칙에 따라 담을 수 있는 키 수가 두 배 차이 납니다.
+- 키 1,200개 중 498개만 매핑된 이유는 동적 문자열 mapping이 `text`와 `.keyword` 두 필드를 만들기 때문입니다. index template 없이 만든 index의 기본 동작입니다. 내장 `logs` template을 쓰는 `logs-*-*` data stream에서는 새 문자열 필드가 `keyword` 하나로 mapping됐습니다(실측). 같은 한도라도 mapping 규칙에 따라 담을 수 있는 키 수가 두 배 차이 납니다.
 
 ## 이름에 값이 들어가는 필드
 
 필드 폭증의 흔한 원인은 필드 이름에 값이 들어가는 구조입니다. `stats.<요청 ID>.latency`, `monitoring.dataset.<UUID>.events`처럼 키가 끝없이 새로 생깁니다. UUID 3,000개 중 문서마다 3개를 키로 쓰는 문서 2,000건을 넣었습니다.
 
-| 매핑 | 적재된 문서 | 매핑된 필드 | 첫 문서의 키로 검색 | 마지막 문서의 키로 검색 |
+| mapping | 적재된 문서 | 매핑된 필드 | 첫 문서의 키로 검색 | 마지막 문서의 키로 검색 |
 | --- | --- | --- | --- | --- |
 | object(기본, standard) | 123 / 2,000 | 997 | 됨 | 안 됨(문서가 거부됨) |
 | object(logsdb) | 2,000 / 2,000 | 999 | 됨 | 안 됨(키가 `_ignored`로 감) |
@@ -80,7 +80,7 @@ index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_
 
 - 값이 모두 keyword입니다. 숫자 range query도 문자열로 비교하고, 정렬도 사전순입니다.
 - 키에 wildcard를 쓸 수 없고, highlight가 안 됩니다.
-- 9.4부터 `properties`로 특정 키만 타입을 지정해 따로 매핑할 수 있습니다(같은 문서). 자주 쓰는 키 몇 개는 이렇게 타입을 따로 지정합니다.
+- 9.4부터 `properties`로 특정 키만 타입을 지정해 따로 mapping할 수 있습니다(같은 문서). 자주 쓰는 키 몇 개는 이렇게 타입을 따로 지정합니다.
 
 가장 좋은 해법은 구조를 바꾸는 것입니다. 값을 키 이름에서 빼서 `{"dataset_id": "<UUID>", "events": 12}`처럼 배열이나 별도 문서로 두면 필드 수가 고정됩니다. 소스를 바꿀 수 없을 때 ingest pipeline에서 이렇게 바꾸거나, `flattened`로 받습니다.
 
@@ -89,18 +89,18 @@ index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_
 | 방법 | 효과 | 주의 |
 | --- | --- | --- |
 | 문자열을 `keyword` 하나로 매핑하는 dynamic template | 문자열 키당 mapper 2개가 1개로 | 전문 검색이 필요한 필드는 따로 `text`나 `match_only_text`로 지정 |
-| `subobjects: false` | 중간 object mapper를 만들지 않음. ECS식 문서에서 mapper 37개가 30개로 줄었음(실측). `host.os.name` 검색은 그대로 됨 | 그 아래에 object를 둘 수 없음. 이미 만든 매핑에서는 바꿀 수 없어 새 index부터 적용([subobjects](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/subobjects)) |
-| `dynamic: false` | 매핑에 없는 필드는 `_source`에만 남고 매핑되지 않음 | 나중에 필요하면 runtime field나 ES\|QL로 읽음. 검색은 느림 |
-| `dynamic: strict` | 매핑에 없는 필드가 오면 문서 거부 | failure store와 같이 써야 유실을 피함 |
+| `subobjects: false` | 중간 object mapper를 만들지 않음. ECS식 문서에서 mapper 37개가 30개로 줄었음(실측). `host.os.name` 검색은 그대로 됨 | 그 아래에 object를 둘 수 없음. 이미 만든 mapping에서는 바꿀 수 없어 새 index부터 적용([subobjects](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/subobjects)) |
+| `dynamic: false` | mapping에 없는 필드는 `_source`에만 남고 매핑되지 않음 | 나중에 필요하면 runtime field나 ES\|QL로 읽음. 검색은 느림 |
+| `dynamic: strict` | mapping에 없는 필드가 오면 문서 거부 | failure store와 같이 써야 유실을 피함 |
 
-`subobjects: false`의 mapper 감소는 공식 문서에도 ECS식 매핑에서 효과가 크다고 나옵니다([Mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)).
+`subobjects: false`의 mapper 감소는 공식 문서에도 ECS식 mapping에서 효과가 크다고 나옵니다([Mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)).
 
 ## Template 계층과 이름
 
 설정을 어디에 넣느냐에 따라 integration 업그레이드 뒤에도 유지되는지가 달라집니다.
 
 - Elasticsearch 내장 template(`logs-*-*`, `metrics-*-*` 등)의 priority는 100이고, Fleet integration이 만드는 template은 200까지 씁니다. Fleet을 쓰는 클러스터에서 이 패턴에 직접 index template을 만들면 integration template을 덮어쓸 수 있습니다([Templates](https://www.elastic.co/docs/manage-data/data-store/templates)).
-- 그래서 integration data stream의 설정과 매핑은 `@custom` component template에 넣습니다. 범위별로 세 가지가 있습니다([Data streams](https://www.elastic.co/docs/reference/fleet/data-streams)).
+- 그래서 integration data stream의 설정과 mapping은 `@custom` component template에 넣습니다. 범위별로 세 가지가 있습니다([Data streams](https://www.elastic.co/docs/reference/fleet/data-streams)).
 
 | 이름 | 범위 |
 | --- | --- |
@@ -113,7 +113,7 @@ index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_
 
 ## Integration 업그레이드와 타입 충돌
 
-integration을 업그레이드하면 template이 바뀌고, 다음 backing index부터 새 매핑이 적용됩니다. 어떤 필드의 타입이 바뀌면 같은 data stream 안에서 backing index끼리 타입이 달라집니다.
+integration을 업그레이드하면 template이 바뀌고, 다음 backing index부터 새 mapping이 적용됩니다. 어떤 필드의 타입이 바뀌면 같은 data stream 안에서 backing index끼리 타입이 달라집니다.
 
 - data view에서는 그 필드가 conflict로 보이고, 집계나 정렬이 안 될 수 있습니다. 현장 사례에서 업그레이드 뒤 필드 60여 개가 `keyword`와 `long` 사이 conflict로 나타났습니다.
 - 바뀐 타입에 맞지 않는 값은 failure store로 갑니다. 업그레이드 직후 failure store에 수백만 건이 쌓인 사례도 있었습니다.
@@ -129,8 +129,8 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 | 한도를 올려야 함 | 1,000에서 조금씩. 수만 단위로 올리지 않음. data node heap과 index 수를 같이 계산 |
 | logsdb data stream | `_ignored` 비율을 모니터링. 한도 초과가 오류로 드러나지 않음 |
 | 키를 예측할 수 없는 object(labels, tags, 외부 API 응답) | `flattened`. 자주 쓰는 키만 `properties`로 타입 지정(9.4 이후) |
-| 매핑을 직접 정의한 index | 문자열 dynamic template을 `keyword` 하나로. ECS식 깊은 구조면 `subobjects: false` 검토 |
-| integration data stream 매핑 변경 | 직접 index template을 만들지 않고 `@custom` component template |
+| mapping을 직접 정의한 index | 문자열 dynamic template을 `keyword` 하나로. ECS식 깊은 구조면 `subobjects: false` 검토 |
+| integration data stream mapping 변경 | 직접 index template을 만들지 않고 `@custom` component template |
 | integration 업그레이드 | 업그레이드 직후 failure store, `_ignored`, data view conflict 확인 |
 
 ## 참고 문서

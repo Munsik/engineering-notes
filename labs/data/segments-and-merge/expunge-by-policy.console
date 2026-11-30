@@ -3,9 +3,9 @@
 # 로컬 Elasticsearch 9.5.5 단일 노드에서 실행했습니다.
 #
 # 순서
-# 1) 두 인덱스를 만듭니다. 시간 필드 이름만 다릅니다.
-#    ts 인덱스는 TieredMergePolicy, @timestamp 인덱스는 LogByteSizeMergePolicy가 적용됩니다.
-# 2) 인덱스마다 문서 2만 건씩 4번 넣고, 넣을 때마다 flush해서 segment 4개를 만듭니다.
+# 1) 두 index를 만듭니다. 시간 필드 이름만 다릅니다.
+#    ts index는 TieredMergePolicy, @timestamp index는 LogByteSizeMergePolicy가 적용됩니다.
+# 2) index마다 문서 2만 건씩 4번 넣고, 넣을 때마다 flush해서 segment 4개를 만듭니다.
 #    (_bulk 요청 본문은 lab.js의 genDocs()나 원하는 도구로 만듭니다. 문서마다 n 필드에 0부터 79999까지 번호를 넣습니다.)
 # 3) n이 50의 배수인 문서(2%)를 지웁니다. refresh_interval이 -1이므로 먼저 _refresh 해야 지울 문서가 검색됩니다.
 # 4) retention lease가 최신 작업까지 따라오도록 1분 정도 기다린 뒤 only_expunge_deletes를 실행합니다.
@@ -23,7 +23,7 @@ PUT expunge-timebased
   "mappings": { "properties": { "@timestamp": { "type": "date" }, "n": { "type": "integer" } } }
 }
 
-# 2) 2만 건 _bulk 후 flush를 4번 반복합니다(인덱스마다).
+# 2) 2만 건 _bulk 후 flush를 4번 반복합니다(index마다).
 POST expunge-tiered/_flush
 POST expunge-timebased/_flush
 

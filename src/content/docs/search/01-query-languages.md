@@ -6,7 +6,7 @@ sidebar:
   order: 1
 ---
 
-같은 팀 안에서도 Discover에서는 KQL을, 알림 rule에서는 Query DSL을, 대시보드에서는 ES|QL을 쓰는 일이 흔합니다.
+같은 팀 안에서도 Discover에서는 KQL을, 알림 rule에서는 Query DSL을, dashboard에서는 ES|QL을 쓰는 일이 흔합니다.
 조건은 같은데 결과 건수가 다르게 나오거나, 화면에서 만든 조건을 애플리케이션으로 옮길 때 처음부터 다시 짜야 하는 문제가 여기서 생깁니다.
 언어마다 잘하는 일이 다르고, Elastic 기능마다 받는 언어도 정해져 있습니다. 이걸 먼저 정리해 두면 뒤의 글에서 다룰 Query DSL과 ES|QL 튜닝을 어디에 써야 하는지도 분명해집니다.
 
@@ -47,16 +47,16 @@ flowchart TD
   C --> DSL["Query DSL과 retriever"]
   A --> D{"이벤트의 순서나<br/>빠진 이벤트"}
   D --> EQL["EQL"]
-  A --> E{"표 형태의 분석 결과<br/>대시보드, 알림, agent tool"}
+  A --> E{"표 형태의 분석 결과<br/>dashboard, 알림, agent tool"}
   E --> ESQL2["ES|QL"]
   A --> F{"BI 도구가 JDBC, ODBC로 연결"}
   F --> SQL["SQL"]
-  A --> G{"Prometheus 메트릭 쿼리를<br/>그대로 옮김"}
+  A --> G{"Prometheus 메트릭 query를<br/>그대로 옮김"}
   G --> PROMQL["PromQL(ES|QL 안)"]
 ```
 
 - 사용자가 검색어를 넣고 관련도 순서로 결과를 보는 서비스는 Query DSL을 기본으로 둡니다. 하이라이트, `search_after` 페이지 넘김, search template, retriever 조합이 모두 `_search`에 있습니다.
-- 로그와 보안 이벤트를 분석해 표로 보거나 대시보드, 알림, Agent Builder tool로 넘기는 일은 ES|QL로 시작합니다. 한 query 안에서 필터, 계산, 집계, 조인이 이어지고 결과가 표라서 다음 단계로 넘기기 쉽습니다.
+- 로그와 보안 이벤트를 분석해 표로 보거나 dashboard, 알림, Agent Builder tool로 넘기는 일은 ES|QL로 시작합니다. 한 query 안에서 필터, 계산, 집계, 조인이 이어지고 결과가 표라서 다음 단계로 넘기기 쉽습니다.
 - KQL은 화면에서 좁혀 보는 용도로 둡니다. 저장해 두고 오래 쓸 조건이 계산이나 집계를 필요로 하면 ES|QL로 옮깁니다.
 - Lucene 문법은 정규식이나 fuzzy가 꼭 필요할 때만 씁니다. `*error`처럼 앞이 열린 와일드카드는 term dictionary 전체를 훑습니다([운영 06](../../operations/06-expensive-queries/#위험한-query-유형)).
 - SQL은 BI 도구 연결용으로 둡니다. 새로 짜는 분석은 ES|QL이 기능을 더 빨리 받습니다.
@@ -172,7 +172,7 @@ POST _sql/translate
 | ML anomaly detection datafeed | Query DSL | [Create datafeed API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-put-datafeed) |
 | Watcher | search input에 Query DSL | [Watcher](https://www.elastic.co/docs/explore-analyze/alerting/watcher) |
 
-Query DSL은 Transform, datafeed, Watcher처럼 오래전부터 있던 기능이 공통으로 받는 언어입니다. ES|QL은 대시보드, 알림, agent, workflow처럼 최근 기능으로 넓어지고 있습니다. KQL은 Security rule, Timeline, SLO처럼 조건만 거는 화면에 남아 있습니다. 그래서 운영 중인 환경에서는 같은 조건이 세 언어로 흩어져 있는 경우가 많고, 조건을 바꿀 때 어느 기능에 어떤 언어로 들어가 있는지부터 찾게 됩니다.
+Query DSL은 Transform, datafeed, Watcher처럼 오래전부터 있던 기능이 공통으로 받는 언어입니다. ES|QL은 dashboard, 알림, agent, workflow처럼 최근 기능으로 넓어지고 있습니다. KQL은 Security rule, Timeline, SLO처럼 조건만 거는 화면에 남아 있습니다. 그래서 운영 중인 환경에서는 같은 조건이 세 언어로 흩어져 있는 경우가 많고, 조건을 바꿀 때 어느 기능에 어떤 언어로 들어가 있는지부터 찾게 됩니다.
 
 ![Elasticsearch query rule을 만드는 화면. 한 rule 유형 안에서 KQL or Lucene, Query DSL, ES|QL 중 하나를 고릅니다.](../../../assets/search/es-query-rule-query-type.jpg)
 
@@ -180,7 +180,7 @@ Query DSL은 Transform, datafeed, Watcher처럼 오래전부터 있던 기능이
 
 - **행 수 한도**: ES|QL은 `LIMIT`을 쓰지 않으면 1,000행만 돌려줍니다. 최대는 10,000행입니다. Discover도 10,000행까지만 보여 줍니다. 집계는 전체 데이터로 계산하고, 한도는 반환하는 행에만 걸립니다([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations)).
 - **점수**: ES|QL은 `METADATA _score`를 요청하지 않으면 `MATCH`도 필터로만 동작합니다. 관련도 순서가 필요하면 `METADATA _score`와 `SORT _score DESC`를 같이 씁니다([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).
-- **시간대**: 9.4부터 Discover, 대시보드, Maps의 ES|QL은 Kibana의 `dateFormat:tz`를 따릅니다([Timezone handling](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone)). rule은 이 설정을 쓰지 않습니다. 9.5에서 ES|QL을 쓰는 Elasticsearch query rule은 query 앞에 `SET time_zone`(9.4 GA)이 없으면 UTC로 돕니다. 클러스터 단위 기본 시간대 설정(`esql.query.settings.time_zone`)은 9.6부터입니다. 업무 시간 조건을 rule로 옮길 때는 `SET time_zone="Asia/Seoul";`을 query 앞에 둡니다([Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)). rule에 넣기 전에 Dev Tools에서 같은 query로 시간이 서울 기준으로 잘리는지 봅니다.
+- **시간대**: 9.4부터 Discover, dashboard, Maps의 ES|QL은 Kibana의 `dateFormat:tz`를 따릅니다([Timezone handling](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone)). rule은 이 설정을 쓰지 않습니다. 9.5에서 ES|QL을 쓰는 Elasticsearch query rule은 query 앞에 `SET time_zone`(9.4 GA)이 없으면 UTC로 돕니다. 클러스터 단위 기본 시간대 설정(`esql.query.settings.time_zone`)은 9.6부터입니다. 업무 시간 조건을 rule로 옮길 때는 `SET time_zone="Asia/Seoul";`을 query 앞에 둡니다([Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)). rule에 넣기 전에 Dev Tools에서 같은 query로 시간이 서울 기준으로 잘리는지 봅니다.
 
   ```console
   POST _query?format=txt
