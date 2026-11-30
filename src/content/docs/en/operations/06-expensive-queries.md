@@ -1,7 +1,7 @@
 ---
 title: "Protecting the cluster from heavy queries"
 description: Query types where one user's query slows down the whole cluster (large aggregations, deep pagination, leading wildcards, scripts, runtime fields), the Elasticsearch and Kibana settings that stop them, how to find and cancel running queries, and lighter ways to get the same results.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: 06. Heavy queries
   order: 6

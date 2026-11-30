@@ -1,7 +1,7 @@
 ---
 title: "API key lifecycle: who created it, when it ends, and what to do when the owner changes"
 description: How to manage Elasticsearch API keys as personal, service and Kibana-managed keys. Why keys without expiration pile up, when expiration and invalidation take effect, the limit on creating keys with a key, and how to replace the keys behind rules and workflows when the owner changes, measured on Elastic Cloud Hosted 9.5.5.
-translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: 04. API key lifecycle
   order: 4

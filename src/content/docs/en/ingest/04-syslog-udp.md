@@ -1,7 +1,7 @@
 ---
 title: "Receiving UDP syslog without loss"
 description: The four places where UDP syslog gets dropped, how to measure drops with kernel and Elastic Agent metrics, tuning receive buffers, syslog relay and load balancing setups, and shortening the window when receivers restart.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: 04. UDP syslog
   order: 4

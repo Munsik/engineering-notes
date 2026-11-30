@@ -1,7 +1,7 @@
 ---
 title: "Where to parse"
 description: How to divide parsing between integrations, ingest pipelines with @custom pipelines, and Logstash, where documents that fail parsing end up (failure store, DLQ, _ignored), and the most common breaking points.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: 02. Where to parse
   order: 2

@@ -1,7 +1,7 @@
 ---
 title: "Hiding documents and fields with DLS and FLS: performance, what still leaks, combined roles"
 description: What to check when you use document level security (DLS) to hide documents by team within one index and field level security (FLS) to hide sensitive fields. Search times on a 2-million-document index, information that stays visible (field list, total document count, scoring statistics), and combined roles that lift restrictions, measured on Elastic Cloud Hosted 9.5.5.
-translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: 02. DLS and FLS
   order: 2

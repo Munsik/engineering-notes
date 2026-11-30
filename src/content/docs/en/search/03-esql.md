@@ -1,7 +1,7 @@
 ---
 title: "Writing fast ES|QL for search"
 description: The main ES|QL commands and their GA status by version, the difference between filters and search functions (MATCH, MATCH_PHRASE, QSTR, KQL) and how scoring works, which conditions get pushed down to Lucene and which do not, how text fields behave, and the official anti-patterns, with measurements on Elasticsearch 9.5.7.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: 03. ES|QL
   order: 3

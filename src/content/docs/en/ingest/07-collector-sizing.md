@@ -1,7 +1,7 @@
 ---
 title: "How many resources the collection layer needs"
 description: Sizing CPU, memory and disk for per-host Elastic Agents, Logstash and Fleet Server from official figures and formulas, when to adjust output performance presets and Logstash settings, and how to measure throughput yourself with production data.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: 07. Collector sizing
   order: 7
