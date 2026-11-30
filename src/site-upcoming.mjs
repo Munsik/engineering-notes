@@ -32,7 +32,8 @@ export const upcomingTopics = [
     axis: '검색',
     collection: 'search',
     topics: [
-      'semantic search를 도입하기 전에 측정할 것',
+      'semantic search와 RAG 검색 계층 구성: chunking, embedding, hybrid',
+      '검색 결과를 LLM context로 조립하기',
       'embedding, LLM 제공자가 바뀌어도 버티는 검색 설계',
       'Agent Builder와 Workflows를 프로덕션에 올릴 때',
     ],
@@ -40,7 +41,8 @@ export const upcomingTopics = [
       axis: 'Search',
       name: 'Measuring and improving search quality',
       topics: [
-        'What to measure before adopting semantic search',
+        'Building the retrieval layer for semantic search and RAG: chunking, embeddings, hybrid',
+        'Assembling search results into LLM context',
         'Search design that holds up when you switch embedding or LLM providers',
         'Running Agent Builder and Workflows in production',
       ],

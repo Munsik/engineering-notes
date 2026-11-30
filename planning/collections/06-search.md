@@ -6,7 +6,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - 폴더: `src/content/docs/search/`
 - labs: `labs/search/`
 - 배포 형태: self-managed와 ECH만 다룹니다. Serverless는 국내에서 제공되지 않아 범위에서 뺐습니다(2026-11-29).
-- 순서: 검색 효율화(6-1에서 6-5)를 먼저, 검색 품질(6-6, 6-7)을 이어서. 6-1, 6-2였던 품질 글은 6-6, 6-7로 번호만 옮겼습니다(발행 전이라 URL 영향 없음, 2026-11-29).
+- 순서: 검색 효율화(6-1에서 6-5)를 먼저, semantic search와 RAG 구성(6-6에서 6-9)을 이어서. 6-6을 구성 중심으로 바꾸고 context 조립(6-7)을 새로 넣으면서 모델 의존성은 6-8, agent 운영은 6-9로 번호를 옮겼습니다(발행 전이라 URL 영향 없음, 2026-11-30).
 
 ---
 
@@ -28,93 +28,174 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ---
 
-## 6-6. semantic search를 도입하기 전에 무엇을 측정해야 하는가
+## 6-6. semantic search와 RAG의 검색 계층 구성: 문서 준비, chunking, embedding, hybrid
 
 상태: `미착수`
-예정 파일: `search/06-measure-before-semantic.md`, `labs/search/measure-before-semantic/`
+예정 파일: `search/06-retrieval-layer.md`, `labs/search/retrieval-layer/`
+
+### 방향 결정 (2026-11-30)
+
+처음 계획은 "도입 전에 무엇을 측정할까"였습니다. 방향을 바꿔 **어떻게 구성하고 어떤 순서로 진행하는가**를 중심에 둡니다. 측정은 진행 방법의 한 단계로만 다룹니다.
+절마다 두 단계로 씁니다. 먼저 어떤 제품을 쓰든 정해야 하는 것과 판단 기준을 쓰고, 이어서 Elastic에서는 그것을 어떻게 하는지 씁니다. Elastic은 여러 해결 방법 가운데 하나로 두고, Elastic에서 구현하는 방법은 설정과 API로 구체적으로 보여 줍니다.
+현장에서 RAG를 프로덕션에 올릴 때 가장 오래 걸린 일은 chunking, 그리고 hybrid 검색에서 text와 vector 가중치, reranking을 정하는 일이었습니다. 이 두 가지를 가장 깊게 다룹니다.
 
 ### 이 글이 답하는 질문
 
-- semantic search로 바꾸면 검색이 정말 좋아지나. 어떻게 확인하나
-- 평가용 질의와 정답(judgment list)은 어떻게 만드나
-- 한국어에서 Nori 기반 lexical, semantic, hybrid는 각각 어떤 질의에 강하고 약한가
-- 오프라인 평가 이후 실제 사용자 반응은 어떻게 측정하나
-
-### 독자와 전제
-
-- 검색 서비스를 운영하거나 개선을 검토하는 개발자와 기획자
-- 기준: Elasticsearch 9.x, Nori 플러그인, semantic_text
-
-### 범위
-
-다룸:
-
-- judgment list 만들기와 ranking evaluation API로 지표 계산
-- 같은 질의 세트로 lexical, semantic, hybrid(RRF 등) 비교
-- semantic이 불리한 질의 유형: 짧은 질의, 코드나 모델명, 고유명사 (실측으로 확인한 범위만)
-- 온라인 지표: click, conversion 측정 방법 (공개 Labs 시리즈 기준)
-
-다루지 않음:
-
-- 모델 학습이나 fine-tuning
-- 비용 비교
+- 원본 문서(PDF, 위키, 게시판, 매뉴얼)는 색인 전에 무엇을 정리해야 하나
+- chunk는 어떤 크기, 어떤 경계, 어떤 겹침으로 자르나. 한국어 문서에서 다른 점은 무엇인가
+- embedding 모델은 무엇을 보고 고르나: 언어, 최대 입력 길이, 차원, 저장과 메모리
+- dense, sparse, lexical 가운데 무엇을 쓰고, hybrid는 어떤 방식으로 합치나
+- reranking은 언제 넣고 몇 건에 적용하나
+- 이 순서를 어떻게 진행하나. 무엇부터 바꾸고 무엇으로 확인하나
 
 ### 목차 초안
 
-1. 업무 문제: "semantic으로 바꾸자는데 근거가 없다"
-2. 측정 없이 바꾸면 생기는 일
-3. 설계 결정: 질의 세트 구성, 지표 선택(precision, recall, NDCG 등)
-4. 구현: judgment list 형식, rank_eval 요청 예시
-5. 검증: 한국어 데이터셋으로 세 방식 비교 실측
-6. 운영: 온라인 지표 수집, 변경 전후 비교 절차
-7. 판단 기준 요약
-
-### 데이터와 모델 결정 (2026-11-30)
-
-- synthetic 카탈로그만 쓰면 생성 규칙이 lexical 매칭에 유리하게 치우칩니다. 그래서 두 가지를 같이 씁니다.
-  - MIRACL ko(Hugging Face `miracl/miracl`, `miracl/miracl-corpus`): 전문가가 판정한 질의와 qrels, Apache-2.0. corpus는 Wikipedia 기반이라 출처 표기를 같이 씁니다. 전체 corpus는 lab에 크므로 판정된 문서와 무작위 방해 문서로 부분집합을 만들고, 크기를 README에 적습니다.
-  - 기존 `labs/search/catalog.py` 상품 카탈로그: 짧은 키워드, 모델명과 코드, 오타 질의처럼 MIRACL에 없는 유형만 맡습니다. 판정은 직접 만들고 기준을 README에 적습니다.
-- 임베딩 모델: 한국 고객은 폐쇄망이거나 데이터 반출 심의가 있는 경우가 많아 EIS를 기본으로 두지 않습니다. 기본은 ML node에 배포한 `.multilingual-e5-small`이고, lab에서 쓸 수 있으면 EIS(Jina v5)를 비교용으로 둡니다.
+1. 업무 문제: "벡터 검색을 붙였는데 답이 엉뚱하다"
+2. 검색 계층의 구성 요소 (mermaid: 원본 → 정리 → chunking → embedding → 색인 → 질의 → 결합 → rerank → context 조립(6-7))
+3. 문서 준비
+   - 공통: 구조 보존(제목 경로, 표), 중복과 버전 정리, 권한, 날짜, 출처 메타데이터
+   - Elastic: ingest pipeline과 attachment processor, 미리 자른 배열을 `semantic_text`에 넣는 방식, 메타데이터 필드 매핑
+4. chunking
+   - 공통: 고정 길이와 구조 기반의 차이, 겹침의 효과와 비용, chunk에 문서 제목이나 경로를 붙이는 방법, 표와 목록
+   - 한국어: 띄어쓰기 단위 word 수와 모델 token 수가 크게 다름. 같은 word 수 기준이 모델 입력 한도를 넘는지 확인
+   - Elastic: `chunking_settings`의 `sentence`(기본, 250 word, 1문장 겹침), `word`, `recursive`(Stack GA 9.1, markdown과 plaintext separator, 사용자 정의 정규식), `none`. endpoint 수준과 필드 수준 설정, 바꾸면 재색인해야 하는 점, chunk를 문자 offset으로 저장하는 점
+5. embedding 모델과 차원
+   - 공통: 다국어 성능, 최대 입력 길이, 차원과 저장량, quantization이 정확도와 메모리에 주는 영향, 모델을 바꾸면 전체 재색인
+   - Elastic: inference endpoint 세 가지(ML node 배포, EIS, 외부 제공자). 폐쇄망이면 ML node의 multilingual-e5. ELSER는 영어 권장이라 한국어 문서에는 E5를 쓰라는 공식 안내. `semantic_text`는 64차원 이상이면 `bbq_hnsw`로 자동 quantization(9.1), float는 `bfloat16`(9.4)
+6. hybrid
+   - 공통: lexical이 이기는 질의(모델명, 코드, 고유명사, 짧은 키워드)와 semantic이 이기는 질의(서술형, 바꿔 말한 질의). 순위 기반 결합(RRF)과 점수 기반 결합(가중 합)의 차이, filter를 먼저 거는 이유
+   - Elastic: `rrf`와 `linear` retriever, `semantic_text`의 pre-filter(9.3), Nori 필드와 `semantic_text`를 한 index에 두는 매핑, ES|QL `FORK`와 `FUSE`(상태 확인 필요)
+7. reranking
+   - 공통: cross-encoder를 앞단 결과 상위 몇 건에만 거는 이유, 지연과 비용
+   - Elastic: `text_similarity_reranker` retriever와 rerank endpoint(EIS의 다국어 reranker, ML node 배포), `rank_window_size`는 기본값부터 시작
+8. 진행 방법
+   - 질의 30에서 50개와 기대 문서를 먼저 정한다
+   - lexical 기준선 → semantic → hybrid → rerank 순서로 한 번에 하나씩 바꾸고 같은 질의로 비교
+   - 비교 방법: `rank_eval` 또는 스크립트(6-6 lab에서 retriever 지원 여부 확인)
+9. 판단 기준 요약
 
 ### labs 실험 설계
 
-- 질의 세트: MIRACL ko dev 질의 전체 또는 부분, 카탈로그 질의 유형별(짧은 키워드, 모델명과 코드, 오타 포함) 각 20에서 50개
-- 비교: Nori 분석기 lexical / semantic_text / hybrid
-- 지표: rank_eval의 precision@k, recall@k, NDCG 등, 질의 유형별로 분리
-- 산출물: 데이터 생성 또는 출처, judgment list, 평가 스크립트, 결과
+- 데이터: MIRACL ko 부분집합(판정된 문서와 무작위 방해 문서, Apache-2.0, corpus는 Wikipedia 기반이라 출처 표기)과 직접 만든 한국어 운영 매뉴얼형 Markdown 문서 묶음(제목 구조가 있는 문서로 `recursive` 비교용)
+- 실험 A, chunking: 같은 문서를 `sentence` 기본값, `sentence` 작은 크기, `recursive` markdown, 미리 자른 배열로 넣고 chunk 수, 색인 시간, 검색 결과 비교
+- 실험 B, 한국어 길이: multilingual-e5-small tokenizer로 한국어 250 word chunk가 몇 token인지 측정하고, 모델 입력 한도를 넘는 비율 확인
+- 실험 C, 모델과 차원: ML node `.multilingual-e5-small`(384차원)과 EIS Jina v5 text small 비교. index 크기와 검색 지연
+- 실험 D, hybrid: Nori lexical, semantic, `rrf`, `linear`(가중치 몇 가지)를 질의 유형별로 비교
+- 실험 E, rerank: hybrid 결과에 rerank를 걸었을 때 순위 변화와 지연
+- 산출물: 데이터 준비 스크립트, 매핑과 endpoint 정의, `.console`, 평가 스크립트, 결과 JSON
+
+### lab에서 쓸 수 있는 것 (2026-11-30 확인)
+
+- ECH 9.5.5, Enterprise, ML node 32GB 1대(`use_auto_machine_memory_percent: true`, ML 메모리 약 24GB)
+- 배포된 모델: `.multilingual-e5-small`, `.elser_model_2`
+- EIS endpoint: `.jina-embeddings-v5-text-small`, `.jina-embeddings-v5-text-nano`, `.jina-embeddings-v3`, `.jina-reranker-v3`, `.jina-reranker-v2-base-multilingual` 등
 
 ### 공식 출처
 
+- [semantic_text reference](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-reference)
+- [Configuring chunking](https://www.elastic.co/docs/explore-analyze/elastic-inference/inference-api#infer-chunking-config)
+- [Set up and configure semantic_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration)
+- [Hybrid search with semantic_text](https://www.elastic.co/docs/solutions/search/hybrid-semantic-text)
+- [Linear retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/linear-retriever), [RRF retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever), [Text similarity reranker retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever)
+- [ELSER](https://www.elastic.co/docs/explore-analyze/machine-learning/nlp/ml-nlp-elser), [E5](https://www.elastic.co/docs/explore-analyze/machine-learning/nlp/ml-nlp-e5)
 - [Ranking evaluation](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval)
-- [Korean (nori) analysis plugin](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)
-- [Semantic search with the inference API](https://www.elastic.co/docs/solutions/search/semantic-search/semantic-search-inference)
-- Search Labs: [When hybrid search truly shines](https://www.elastic.co/search-labs/blog/elasticsearch-hybrid-search)
-- Search Labs: [Search relevance tuning](https://www.elastic.co/search-labs/blog/search-relevance-tuning-in-semantic-search)
-- Search Labs: [Search analytics with OpenTelemetry](https://www.elastic.co/search-labs/blog/series/search-analytics-opentelemetry)
 
 ### 확인할 사실
 
-- [x] rank_eval 지표: precision@k, recall@k, MRR, DCG(정규화 옵션), ERR (2026-11-30, 공식 문서)
-- [ ] rank_eval 요청에서 retriever(RRF, linear)를 쓸 수 있는지. 문서에 언급이 없으므로 lab에서 확인하고, 안 되면 평가 스크립트에서 지표를 직접 계산
-- [x] semantic_text 기본 inference endpoint: ECH 9.0-9.2 `.elser-2-elasticsearch`, 9.3 `.elser-2-elastic`(EIS), 9.4+ `.jina-embeddings-v5-text-small`(EIS) (2026-11-30). self-managed 기본값은 확인 필요
+- [x] 기본 chunking: `sentence`, 250 word, 1문장 겹침. word와 문장 경계는 ICU4J로 판단 (2026-11-30)
+- [x] `recursive`: Stack GA 9.1, markdown과 plaintext separator group, 사용자 정의 separator. 너무 크면 `sentence`로 내려감 (2026-11-30)
+- [x] `chunking_settings`를 바꾸면 기존 문서는 재색인해야 반영 (2026-11-30)
+- [x] `semantic_text` dense는 64차원 이상이면 `bbq_hnsw` 자동(9.1), float는 `bfloat16` 자동(9.4) (2026-11-30)
+- [x] ELSER는 영어 권장, 영어가 아니면 E5를 쓰라는 공식 안내 (2026-11-30)
+- [x] `semantic_text` dense 질의의 pre-filter: Stack GA 9.3 (2026-11-30)
+- [ ] multilingual-e5-small의 최대 입력 token과 넘을 때 동작(잘림 여부)
+- [ ] `linear` retriever의 GA 버전과 normalizer 종류
+- [ ] ES|QL `FORK`, `FUSE`, `RERANK`의 9.5 상태
+- [ ] `rank_eval`에서 retriever 사용 가능 여부
 - [ ] MIRACL corpus의 Wikipedia 라이선스 표기 방법
-- [ ] hybrid 결합 방식(RRF, linear 등)의 버전별 상태
-- [ ] Nori 사용자 사전 관련 제약
-- [ ] 사용할 데이터셋의 라이선스
 
 ### 작업 항목
 
-- [ ] 데이터셋 선정과 라이선스 확인
-- [ ] 질의 세트와 judgment list 작성
-- [ ] 평가 스크립트 작성과 실행
+- [ ] 데이터 준비(MIRACL ko 부분집합, Markdown 문서 묶음)
+- [ ] 실험 A에서 E 실행과 캡처
 - [ ] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+- [ ] 영어판
 
 ---
 
-## 6-7. 외부 embedding, LLM 제공자가 바뀌어도 버티는 설계
+## 6-7. 검색 결과를 LLM context로 조립하기: context engineering layer
 
 상태: `미착수`
-예정 파일: `search/07-model-dependency.md`, `labs/search/model-dependency/`
+예정 파일: `search/07-context-assembly.md`, `labs/search/context-assembly/`
+
+### 방향 (2026-11-30)
+
+검색은 맞는 문서를 찾았는데 답이 틀리는 경우가 많습니다. 원인은 대개 LLM에 무엇을, 얼마나, 어떤 형태로 넘겼는지에 있습니다. 이 글은 검색 결과와 prompt 사이의 계층을 다룹니다.
+6-6과 같은 구조로, 공통 판단 기준을 먼저 쓰고 Elastic에서 하는 방법을 이어서 씁니다.
+
+### 이 글이 답하는 질문
+
+- 문서 전체, chunk, chunk와 앞뒤 문맥 가운데 무엇을 넘기나
+- 몇 건을, 몇 token까지 넘기나. 비슷한 chunk가 겹치면 어떻게 하나
+- 출처, 날짜, 문서 버전을 어떻게 붙여서 답에 인용하게 하나
+- 사용자가 볼 권한이 없는 문서가 context에 들어가지 않게 하려면
+- 문서가 바뀌거나 지워지면 검색 결과와 답에 언제 반영되나
+- 대화가 이어질 때 질의를 어떻게 다시 쓰나
+- agent가 검색을 tool로 쓸 때 무엇을 정해 주나
+- 잘못된 답이 나왔을 때 어느 단계가 문제였는지 어떻게 찾나
+
+### 목차 초안
+
+1. 업무 문제: "검색은 맞는데 답이 틀린다"
+2. context 조립 단계 (mermaid: 질의 재작성 → 권한 필터 → 검색 → 선택과 중복 제거 → 형식 맞추기 → LLM → 출처 표시 → 기록)
+3. 넘길 단위: 공통 판단 / Elastic의 semantic highlighting으로 관련 chunk만 꺼내기, chunk offset, `_source` 필터링
+4. 양과 다양성: token 예산, 상위 k, 같은 문서의 chunk 묶기 / Elastic `diversify` retriever(Stack preview 9.3)
+5. 출처와 최신성: 메타데이터를 context에 넣는 형식, 갱신과 삭제 동기화
+6. 권한: 질의 filter, filtered alias, DLS(7-2 연결), agent가 사용자 권한으로 검색하는지 / Agent Builder의 Kibana feature 권한과 Elasticsearch index 권한
+7. 질의 재작성과 대화 맥락
+8. agent tool로 내보내기: Agent Builder index search tool, ES|QL tool, MCP server. Context Engine은 Stack experimental 9.6이라 한 줄만
+9. 기록과 실패 분석: 질의, 검색 결과, 넘긴 context, 답을 같이 남기기 / Agent Builder trace, LLM observability
+10. 판단 기준 요약
+
+### labs 실험 설계
+
+- 6-6의 index를 그대로 씀
+- 같은 질문에 문서 전체, 상위 chunk, chunk와 앞뒤 문맥을 넘겼을 때 context token 수와 답의 차이 기록
+- 권한이 다른 두 사용자(DLS 역할)로 같은 질문을 했을 때 context에 들어간 문서 비교
+- Agent Builder에 index search tool을 만들고 trace에서 tool 호출과 넘긴 결과 확인
+- 산출물: 매핑, 역할 정의, 질의 묶음, 결과 기록, 캡처(semantic highlight 결과, Agent Builder trace)
+
+### 공식 출처
+
+- [semantic_text reference: highlighting](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-reference)
+- [Diversify retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/diversify-retriever)
+- [Agent Builder permissions](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/permissions)
+- [Agent Builder tools](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/tools)
+- [RAG](https://www.elastic.co/docs/solutions/search/rag)
+- [Context Engine](https://www.elastic.co/docs/explore-analyze/ai-features/context-engine) (Stack experimental 9.6)
+
+### 확인할 사실
+
+- [x] `diversify` retriever: Stack preview 9.3, `semantic_text` dense 대상은 preview 9.4 (2026-11-30)
+- [x] Agent Builder 권한: Kibana feature 권한과 Elasticsearch cluster, index 권한이 따로 걸림 (2026-11-30)
+- [x] Context Engine: Stack experimental 9.6, Serverless experimental (2026-11-30)
+- [ ] `semantic_text` highlighting의 버전, 반환 단위(chunk), 정렬 옵션
+- [ ] Agent Builder의 index search tool이 사용자의 권한으로 검색하는지, API key로 검색하는지
+- [ ] Agent Builder trace에 남는 내용과 보존 기간
+- [ ] `_source`에서 vector를 빼는 기본 동작(버전별)
+
+### 작업 항목
+
+- [ ] 6-6 index 재사용 실험, DLS 역할 실험, Agent Builder trace 캡처
+- [ ] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+- [ ] 영어판
+
+---
+
+## 6-8. 외부 embedding, LLM 제공자가 바뀌어도 버티는 설계
+
+상태: `미착수`
+예정 파일: `search/08-model-dependency.md`, `labs/search/model-dependency/`
 
 ### 이 글이 답하는 질문
 
@@ -182,10 +263,10 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ---
 
-## 6-8. Agent Builder, Workflows를 프로덕션에 올릴 때
+## 6-9. Agent Builder, Workflows를 프로덕션에 올릴 때
 
 상태: `미착수` (2026-11-30 보류 해제)
-예정 파일: `search/08-agents-in-production.md`. 검색 컬렉션에 둘지, 탐지와 알림 쪽에 둘지는 기획할 때 다시 정합니다.
+예정 파일: `search/09-agents-in-production.md`. 검색 컬렉션에 둘지, 탐지와 알림 쪽에 둘지는 기획할 때 다시 정합니다.
 
 ### 착수 조건 확인 (2026-11-30)
 
@@ -201,7 +282,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - 사용자와 실행 수가 늘 때 무엇이 병목이 되나 (concurrency, LLM connector 한도)
 - agent, tool, workflow 정의를 어떻게 버전 관리하고 백업하나 (4-5, 4-6과 연결)
 - 스케줄 실행이 누락되면 어떻게 알아채나
-- 외부 LLM 연결을 바꿀 때 영향은 무엇인가 (6-7과 연결)
+- 외부 LLM 연결을 바꿀 때 영향은 무엇인가 (6-8과 연결)
 - 폐쇄망에서 쓸 LLM connector를 어떻게 구성하나
 
 ### 공식 출처

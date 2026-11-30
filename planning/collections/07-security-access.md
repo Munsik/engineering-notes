@@ -62,6 +62,7 @@
 - DLS와 FLS를 켜면 검색 성능과 cache가 어떻게 달라지나
 - template query로 사용자 속성을 DLS에 넣을 때의 함정
 - 집계, ES|QL, Kibana 화면에서 DLS와 FLS가 실제로 지켜지는지
+- RAG와 agent가 검색할 때 사용자 권한 밖의 문서가 context에 들어가지 않는지 (6-7과 연결)
 
 ### labs 실험 설계
 
