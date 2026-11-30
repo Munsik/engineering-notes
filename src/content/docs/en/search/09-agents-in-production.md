@@ -1,0 +1,201 @@
+---
+title: "Running Agent Builder and Workflows in production: permissions, concurrency, backing up definitions, missed runs"
+description: What to decide when you move Agent Builder and Workflows from a PoC to production. Whose privileges agents and workflows run with, how to limit concurrent runs when usage spikes, how to back up and restore definitions, and how to notice when a scheduled workflow silently stops, measured on Elastic Cloud Hosted 9.5.5.
+translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
+sidebar:
+  label: 09. Agents and Workflows in production
+  order: 9
+---
+
+Agent Builder and Workflows work quickly in a PoC, because you build them as an admin and run them as an admin.
+In production the questions change. What does a regular user see? What happens to a scheduled workflow when the person who built it leaves? Can you restore a definition someone deleted by mistake?
+Below are those questions, checked one by one in a lab.
+
+:::note[Scope]
+- Agent Builder is Stack GA 9.3+ (preview in 9.2), Workflows is Stack GA 9.4+ (preview in 9.3). Official documentation rechecked in November 2026.
+- Measured on Elastic Cloud Hosted 9.5.5 through the Kibana API. Features added in 9.6 (HTTP API tools, conversation sharing, a default agent per space) are described from the documentation only.
+- Test definitions and results are in [`labs/search/agents-in-production/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agents-in-production). The agent and index search tool tests are the same ones as in [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool).
+:::
+
+## Whose privileges does it run with?
+
+The first thing to settle for production is who the run executes as. Agent Builder and Workflows differ here.
+
+| Run | Privileges used | Source |
+| --- | --- | --- |
+| Conversations with an agent, and its tool calls | The user or API key in the conversation | [Agent Builder permissions](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/permissions), measured in 07 |
+| Manual workflow run (UI, API) | The user who starts it | [Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization) |
+| Scheduled workflow run | The user who last saved the workflow | Same page |
+| Workflow called by an alert or detection rule | The user who last saved the rule | Same page |
+| Event-based run | The user whose action produced the event | Same page |
+
+Agents follow the user's privileges. In [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool), when I called the same agent as an admin and with a DLS API key, the API key could not search documents outside its access and the agent said it found nothing. Several departments can share one agent and Elasticsearch still enforces document access.
+
+Workflows are different. Scheduled and rule-based runs store an API key with the saver's privileges and run with that key. The documentation says deactivating the user or changing their role does not update the stored key automatically. A workflow can keep running with the privileges of someone who has left.
+
+How I design privileges:
+
+1. Save production workflows with a dedicated workflow operations account, not a personal one. Give that account's role only the indices and connectors the workflows use.
+2. When the owner changes, save the workflow again with the new owner account. Saving, or turning Enabled off and on, creates a new key.
+3. Give agent users `feature_agentBuilder.read`, `read` and `view_index_metadata` on the indices they need, and cluster `monitor_inference` if EIS models are used. Grant `manage_agents` and `manage_tools` (9.4+) only to the people who build agents and tools.
+
+API key lifecycle as a whole is covered in [Security and access control 04](../../access/04-api-keys/).
+
+## When a scheduled workflow silently stops
+
+I checked in the lab what happens when the key a scheduled workflow uses becomes invalid, with a workflow that writes a heartbeat document every minute.
+
+```yaml
+version: "1"
+name: lab-wf-heartbeat
+enabled: true
+settings:
+  timeout: "2m"
+  concurrency:
+    key: "lab-wf-heartbeat"
+    strategy: drop
+    max: 1
+triggers:
+  - type: scheduled
+    with:
+      every: "1m"
+steps:
+  - name: write_heartbeat
+    type: elasticsearch.request
+    with:
+      method: POST
+      path: /lab-wf-heartbeat/_doc
+      body:
+        "@timestamp": "{{ 'now' | date: '%Y-%m-%dT%H:%M:%S' }}.000Z"
+        workflow: lab-wf-heartbeat
+        execution_id: "{{ execution.id }}"
+```
+
+Kibana created an API key named `TaskManager: workflow:scheduled - elastic` for this workflow, with no expiration. I invalidated it and watched. This is the same as the key becoming unusable when someone's account or role is deleted.
+
+| Time | Event | Run result |
+| --- | --- | --- |
+| 07:45:56 | | completed |
+| 07:46:56 | | completed |
+| 07:47:40 | Key invalidated | |
+| 07:47:56 | | failed: `security_exception: unable to authenticate with provided credentials` |
+| 07:48:56 | | failed |
+| 07:49:15 | Enabled turned off and on | |
+| 07:49:18 | | completed |
+
+While it was failing, the workflow list kept showing it as enabled. The documentation also says there is no list-level indicator for this state; you have to open the execution history. Turning Enabled off and on created a new key and it ran again right away.
+
+### How to notice missed runs
+
+Use both of these.
+
+- Watch the output. If the workflow writes or sends something, watch when that last happened. Having each run leave one document, like the heartbeat above, is the most reliable.
+
+```sql
+FROM lab-wf-heartbeat
+| WHERE workflow == "lab-wf-heartbeat"
+| STATS last_run = MAX(@timestamp), runs = COUNT(*)
+| EVAL minutes_since = DATE_DIFF("minute", last_run, NOW())
+```
+
+  Make this an ES|QL rule that alerts when `minutes_since` exceeds two to three times the schedule interval. To keep that rule from stopping silently too, use the heartbeat rule from [Alerting design](../../detection/01-trustworthy-alerting/).
+- Watch the execution history. It is available from the workflow executions API (`GET /api/workflows/workflow/<id>/executions`). In the lab the history was in the `.workflows-executions` index with `workflowId`, `status` and `startedAt` fields, and ES|QL could count runs by status. It is a system index whose structure can change, so for production monitoring the API or the [Elastic Workflows integration](https://www.elastic.co/docs/reference/integrations/elastic_workflows) is safer.
+
+```sql
+FROM .workflows-executions
+| WHERE workflowId == "lab-wf-heartbeat"
+| STATS runs = COUNT(*) BY status
+```
+
+The lab result was 3 completed and 2 failed. Workflows also has a `workflows.failed` trigger that fires on failed workflows. One workflow that receives failures and sends a notification saves you from reading execution history. But when every workflow fails for the same reason, as with a key problem, that workflow can fail for the same reason, so keep watching the output as well.
+
+## Limiting concurrent runs
+
+### What to decide
+
+When each alert calls a workflow, a burst of alerts means a burst of workflow runs. If each run calls an LLM or creates a case, you hit LLM limits and duplicate cases.
+
+### In Elastic: `settings.concurrency`
+
+`settings.concurrency` limits how many runs with the same key run at once ([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)).
+
+| strategy | When a new run exceeds the limit | Use when |
+| --- | --- | --- |
+| `queue` (Stack GA 9.5) | Waits in line and runs in turn. Skipped beyond `queue-size` (default 100) or `queue-ttl` (default 24h) | Every trigger must eventually be handled |
+| `drop` | Skipped immediately | The running execution is already doing the same work |
+| `cancel-in-progress` | Cancels the running execution and starts the new one | The new trigger carries fresher information |
+
+Within a space, runs whose key evaluates to the same value share a group even across workflows. Grouping by host, with `{{ event.alerts[0].host.name }}`, runs one at a time per host.
+
+### Measured: queue, max 1, queue-size 2
+
+I ran a workflow that waits 20 seconds four times within one second.
+
+| Run | Initial status | Started | Finished |
+| --- | --- | --- | --- |
+| 1 | waiting | 07:46:01 | 07:46:22 |
+| 2 | queued | 07:46:25 | 07:46:47 |
+| 3 | queued | 07:46:50 | |
+| 4 | skipped | | |
+
+Two runs fit in the queue and the fourth was skipped immediately. About 3 seconds passed between one run finishing and the next starting. Skipped is recorded as its own terminal state, not as failed, so if skipped runs matter for a workflow, watch the skipped count as well.
+
+## When agent usage grows
+
+One agent conversation is several LLM calls and several tool calls. In [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool) the same question took 12.8 seconds with one tool call and 23.4 seconds with three. As users grow, these hit their limits first.
+
+| Bottleneck | Where to look |
+| --- | --- |
+| Requests and tokens of the LLM connector | EIS rate limits or the external LLM provider's limits |
+| Embeddings and rerankers called by search tools | EIS rate limits. Rerankers allow 600 requests per minute ([06](../06-retrieval-layer/#what-else-to-settle-with-eis)) |
+| Tool retries | Agent instructions. How many times it searches again when nothing is found |
+| Kibana | Agents run in Kibana, and one conversation takes tens of seconds. Kibana instance count and memory |
+
+Load test with the real distribution of questions, because questions that find an answer and questions outside the user's access make different numbers of tool calls.
+
+## Backing up and restoring definitions
+
+I could not find a backup procedure for agent, tool and workflow definitions in the official documentation. This is how I export and import them with the Kibana API.
+
+| Target | Export | Import |
+| --- | --- | --- |
+| Workflow | `yaml` from `GET /api/workflows/workflow/<id>` | `POST /api/workflows/workflow` `{ "yaml": ... }` |
+| Agent | `GET /api/agent_builder/agents/<id>` | `POST /api/agent_builder/agents` |
+| Tool | `GET /api/agent_builder/tools/<id>` | `POST /api/agent_builder/tools` |
+
+A workflow's YAML is the whole definition, so it goes into Git as is. The agent response includes fields such as `created_by` and `permissions` that you do not need on import, so keep only `id`, `name`, `description`, `labels` and `configuration`. For tools, drop `schema` and `readonly` and keep `id`, `type`, `description`, `tags` and `configuration`.
+
+One thing got in the way on restore. After deleting a workflow, creating it again with the same id was rejected.
+
+```text
+DELETE /api/workflows/workflow/lab-wf-concurrency   → 200
+GET    /api/workflows/workflow/lab-wf-concurrency   → 404
+POST   /api/workflows/workflow { "id": "lab-wf-concurrency", ... }
+       → 409 Workflow with id 'lab-wf-concurrency' already exists
+```
+
+Created again without an id, it became `lab-wf-concurrency-1`. Any alert rule or workflow calling it by id would need every reference updated. This is the behavior on 9.5.5; I did not find out when the deleted id becomes usable again.
+So I do not delete production workflows; I turn Enabled off. Definition changes overwrite the same id (`PUT`), and earlier versions are restored from Git. Change management for definitions in general follows the same approach as [Change management 05](../../change/05-kibana-objects/).
+
+## Switching the connected LLM
+
+Changing the LLM behind an agent changes how it picks tools, how often it retries and the shape of its answers, even with the same instructions and tools. Keep a question set for the agent, like the query set in [06](../06-retrieval-layer/#how-to-proceed), and before switching run the same questions on the new LLM and compare:
+
+- Whether it cites evidence IDs, and says "not found" for questions that are not in the documents
+- Tool call counts and response time
+- That it does not make up answers from other documents for questions outside the user's access
+
+In an air-gapped network you cannot use EIS, so you connect an internal LLM through an OpenAI-compatible connector or an inference endpoint. The first thing to check is whether that model supports the tool calling format (function calling) the agent uses. A model without it cannot pick tools.
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Agent user privileges | Run as the user. Hide documents with index privileges and DLS |
+| Account that saves workflows | A dedicated workflow operations account, not a personal one |
+| Owner changes | Save again with the new account, or turn Enabled off and on |
+| Detecting missed runs | The last output time as an ES\|QL rule, plus failed and skipped counts from the execution history |
+| Concurrency | `queue` when everything must be handled, `drop` when it is the same work, `cancel-in-progress` when only the latest matters |
+| Backing up definitions | Workflow YAML, and only the needed fields of agents and tools, in Git |
+| Deleting production workflows | Do not delete; turn Enabled off. The same id could not be reused after deletion |
+| Switching LLMs | Compare evidence, retries and out-of-access questions with an agent question set |

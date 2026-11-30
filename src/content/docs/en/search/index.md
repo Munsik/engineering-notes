@@ -1,7 +1,7 @@
 ---
 title: Search
-description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, and run the Synonyms API, in the order you need them to find the right data fast.
-translatedFrom: 504be0810db7e932bee14d06e818aaf59df321f7
+description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, and run Agent Builder and Workflows, in the order you need them.
+translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
 sidebar:
   label: Overview
   order: 0
@@ -9,7 +9,7 @@ sidebar:
 
 When someone reports that search is slow or the results look wrong, the cause is usually in one of three places.
 How the query is written, how the fields are mapped, or how the text is split into tokens.
-This collection goes through those three in order. It starts with search efficiency (01 to 05), and articles on measuring and improving search quality will follow.
+This collection goes through those three in order. 01 to 05 cover search efficiency, and 06 to 09 cover putting semantic search, RAG and agents into production.
 
 Korean search is the default scenario. The same principles apply to searching logs and security events, so the examples mix a product catalog with synthetic logs.
 
@@ -29,6 +29,10 @@ Korean search is the default scenario. The same principles apply to searching lo
 | 03 | [ES\|QL](03-esql/) | Main commands and their GA versions, filtering versus search functions, Lucene pushdown, how `text` fields behave, official anti-patterns measured |
 | 04 | [Korean analyzer](04-korean-analysis/) | How an analyzer is built, Nori's `decompound_mode` and part-of-speech filter, the default stoptags trap, why a user dictionary change needs a reindex and how to roll it out, a recommended setup |
 | 05 | [Synonyms API](05-synonyms/) | Splitting work between the dictionary and synonyms, search-time `synonym_graph`, when rules silently drop out or an index goes RED with Nori, a change procedure that goes through a validation index |
+| 06 | [RAG retrieval layer](06-retrieval-layer/) | Document prep, chunk boundaries and size, Jina models on EIS and dimensions, combining lexical and semantic with rrf and linear, rerankers, measurements on Korean documents and the order to proceed |
+| 07 | [LLM context assembly](07-context-assembly/) | How much to pass and in what unit, sources and dates, enforcing permissions at search time with DLS, permissions and retries of agent tools, logs that tell you which step failed |
+| 08 | [Model dependency](08-model-dependency/) | Default endpoints that differ by version, search that breaks quietly when you switch to a different model with the same dimensions, dot_product normalization, switching with a new index and an alias |
+| 09 | [Agents and Workflows in production](09-agents-in-production/) | Whose privileges runs use, scheduled workflows that stop silently, limiting concurrency, backing up and restoring definitions, switching the connected LLM |
 
 ## FAQ
 
@@ -45,9 +49,16 @@ Korean search is the default scenario. The same principles apply to searching lo
 | Do I have to reindex every time synonyms change? | Not if you manage search-time synonyms with the Synonyms API. Changes apply right away. | [05](05-synonyms/#changes-without-reindexing) |
 | I added a synonym and it does not apply | With Nori `decompound_mode: mixed` in the search analyzer, rules that contain compound words drop out silently. | [05](05-synonyms/#when-rules-drop-out-with-nori) |
 | After adding a synonym rule and restarting, the index is RED | With `lenient: false`, a rule the analyzer cannot handle was saved in the set. Filter rules through a validation index before they go into the production set. | [05](05-synonyms/#the-time-bomb-in-lenient-false) |
+| What happens to chunks when I put Korean documents in semantic_text? | With the default (250 words), a short document becomes a single chunk. If there is heading structure, use `recursive` markdown or pre-split by section. | [06](06-retrieval-layer/#chunking) |
+| rrf or linear for hybrid? | rrf without a query set, linear to compare weights once you have one. With a reranker, the difference between them almost disappeared. | [06](06-retrieval-layer/#hybrid-how-to-combine-lexical-and-semantic) |
+| Raising the reranker window gives an error | The reranker's `rank_window_size` cannot exceed the sub-retriever's. Raise both. | [06](06-retrieval-layer/#rerank) |
+| Is passing only the top result to the LLM enough? | If the top result is another section of the same document, there is no answer. Pass the top few and the neighboring sections of the same document. | [07](07-context-assembly/#the-unit-to-pass) |
+| What if I change semantic_text's inference_id to another model? | With the same dimensions it changes without error, and search accuracy dropped to near zero. Switch with a new index and an alias. | [08](08-model-dependency/#a-different-model-with-the-same-dimensions-breaks-quietly) |
+| Will I notice if a scheduled workflow stops? | When its run key becomes invalid it fails, but the list still shows it as enabled. Watch the time of its last output with a rule. | [09](09-agents-in-production/#when-a-scheduled-workflow-silently-stops) |
 
 ## Reading order
 
 Start with 01. 02 and 03 cover only Query DSL and only ES|QL, so it helps to decide first which language goes where.
 Read 04 and 05 together. The synonym behavior in 05 assumes the analyzer setup from 04.
+06 to 09 follow the order in which you put RAG and agents into production. 07's context assembly sits on top of 06's retrieval layer, and 08 and 09 cover what changes while you run it. Read the permission design alongside [Security and access control](../access/).
 Expensive query types and protection settings are in [Operations 06](../operations/06-expensive-queries/), and the cost of field count is in [Data design 06](../data/06-mappings-and-fields/).
