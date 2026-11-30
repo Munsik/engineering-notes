@@ -1,7 +1,7 @@
 ---
 title: Hands-on lab
 description: Using the Kibana sample web logs, create Elastic's three prebuilt jobs and one advanced job that covers the same views, then check results, noise rules, calendars, alerts, forecasts and snapshot recovery yourself.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: 08. Hands-on lab
   order: 8

@@ -1,7 +1,7 @@
 ---
 title: Keeping anomaly detection useful after go-live
 description: A triage table that decides who looks at an alert and how fast, where to record verdicts so you can count them later, when custom rule and filter list changes take effect after you confirm a false positive, ES|QL queries that measure whether the jobs help, and a quarterly review, with measurements on Elasticsearch 9.5.5.
-translatedFrom: d9e3af589e8ad9e7544fcdd6126cb6b750c5cc3d
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: 10. Operating loop
   order: 10

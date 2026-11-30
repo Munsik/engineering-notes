@@ -1,7 +1,7 @@
 ---
 title: Ingest
 description: How to collect data reliably, in practical order from choosing a collector to gap-free architectures, UDP syslog, count reconciliation, flow dashboards, sizing and running Fleet at scale.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: Overview
   order: 0

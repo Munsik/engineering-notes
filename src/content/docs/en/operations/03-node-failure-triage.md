@@ -1,7 +1,7 @@
 ---
 title: "Narrowing down why a node died"
 description: When a node restarts, first tell how it stopped (SIGTERM, JVM OOM, the OS OOM killer, GC that cannot reclaim heap), then narrow down circuit breaker 429s and heap pressure with diagnostic commands. Covers common causes and OS setting checks.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: 03. Node failures
   order: 3

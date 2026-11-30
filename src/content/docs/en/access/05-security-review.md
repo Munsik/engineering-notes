@@ -1,7 +1,7 @@
 ---
 title: "Answering security review questions: answers by item and the settings to show as evidence"
 description: The items a security review (a customer's internal review of a product's security controls before approval, common at large Korean enterprises and financial institutions) asks about Elastic, and how to answer them. For authentication, authorization, encryption, auditing, data location, external AI services and patching, which settings and records to show as evidence, linked to the other articles in this collection.
-translatedFrom: 1c1adcc89ed88e4f6c2290836c411a77f33f5c9e
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: 05. Security review
   order: 5

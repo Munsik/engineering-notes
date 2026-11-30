@@ -1,7 +1,7 @@
 ---
 title: "Finding the bottleneck when the cluster slows down"
 description: When search or indexing slows down, first tell whether it is the whole cluster, some nodes, specific requests or the client side, then narrow it down with hot threads, thread pools, task backlogs, hot spotting, slow request logging and client connection problems.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: 05. Slow cluster
   order: 5
