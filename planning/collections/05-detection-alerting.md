@@ -19,150 +19,126 @@
 
 ---
 
-## 5-1-10. AD를 운영 루프에 정착시키기
+## 5-1-10. 켜 놓은 AD를 운영 루프에 정착시키기
 
-상태: `미착수`
-예정 파일: `ml/anomaly-detection/10-operating-loop.md` (또는 06, 09 보강)
+상태: `조사`
+예정 파일: `ml/anomaly-detection/10-operating-loop.md`, `labs/anomaly-detection/operating-loop/`
 
-### 범위 재정의 메모
+### 범위 결정 (2026-11-30)
 
-계획 초기에 "결과를 alert, workflow, case로 연결하기"로 잡았지만, 연결 자체는 09편이 이미 다룹니다.
-그래서 이 글은 **발행 이후**에 초점을 둡니다. 켜 놓은 AD가 몇 달 뒤에도 쓸모 있게 유지되는지, 아니면 아무도 안 보는 화면이 되는지를 가르는 운영 습관입니다.
-첫 작업에서 06, 09와 다시 대조해 새 글로 낼지, 06에 절을 추가할지 결정합니다.
+06, 09와 대조해 새 글로 냅니다. 06은 alert를 켜기 전 검증과 rule 설정, 09는 alert에서 Workflow, AI 분석, Case까지의 연결을 다룹니다.
+이 글은 그다음, 켜 놓고 몇 달이 지난 뒤를 다룹니다. AD가 계속 쓸모 있게 남는지, 아무도 안 보는 화면이 되는지를 가르는 운영 습관입니다.
+연결 구현은 09로 링크하고 반복하지 않습니다.
 
 ### 이 글이 답하는 질문
 
 - anomaly가 뜨면 누가, 어떤 기준으로, 얼마 안에 봐야 하나
-- 오탐을 확인했을 때 그 결과를 모델과 rule에 어떻게 되돌리나
-- AD가 실제로 도움이 되고 있는지 무엇으로 측정하나
-- 정기적으로 무엇을 점검하고 언제 job을 다시 설계하나
-
-### 독자와 전제
-
-- AD를 이미 켜 놓았고 운영 효과를 고민하는 운영자
-- 기준: Elasticsearch, Kibana 9.x
-
-### 범위
-
-다룸:
-
-- triage 기준표: score 구간, entity 중요도, 지속 시간에 따른 대응 등급
-- 피드백 루프: 확인된 오탐을 custom rule, filter list, calendar로 반영하는 절차 (05편 연결)
-- 효과 지표 정의: 탐지까지 걸린 시간, 확인된 이상 비율, 무시된 alert 비율 등
-- 분기별 점검 항목: 데이터 변화, 학습 기간, job 재설계 신호
-
-다루지 않음:
-
-- alert에서 Workflow로 연결하는 구현 상세 (09편으로 링크)
+- 판정 결과(진짜 이상, 오탐, 계획된 작업)를 어디에 남겨야 다음 분기에 집계할 수 있나
+- 오탐을 확인했을 때 custom rule, filter list, calendar에 언제 어떻게 되돌리나. 바꾼 뒤 언제부터 반영되나
+- AD가 실제로 도움이 되는지 무엇으로 재나
+- 분기마다 무엇을 점검하고, 언제 job을 다시 설계하나
 
 ### 목차 초안
 
 1. 업무 문제: "켜 놓았는데 아무도 안 본다"
-2. 운영 루프 개요 (mermaid)
-3. triage 기준표
-4. 피드백 반영 절차
-5. 효과 측정 방법과 ES|QL 예시 (결과 index 조회)
-6. 정기 점검 목록
-7. 판단 기준 요약
+2. 운영 루프 개요 (mermaid: 탐지 → triage → 판정 기록 → 반영 → 측정 → 분기 점검)
+3. triage 기준표: score 구간 × entity 중요도 × 지속 bucket 수 → 대응 등급과 처리 시간 목표. entity 중요도는 job `custom_settings`나 lookup index로 둠
+4. 판정 기록: annotation, Case, 별도 판정 index 중 무엇을 고르는지와 이유
+5. 피드백 반영: 유형별로 custom rule, filter list, calendar, job 재설계 중 무엇을 쓰는지(05편 연결), 반영 시점
+6. 효과 측정: `.ml-anomalies-*`, 판정 기록, Case를 ES|QL로 집계(alert 수, 확인된 이상 비율, 오탐 비율, 판정까지 걸린 시간)
+7. 분기 점검 목록과 재설계 신호: 데이터 분포 변화, 새 entity 비율, 메모리 상태, 판정 없이 쌓이는 alert
+8. 판단 기준 요약
 
 ### labs 실험 설계
 
-- 기존 `labs/anomaly-detection/` 데이터에 오탐 사례를 주입하고 custom rule 반영 전후 결과 비교
-- 결과 index를 ES|QL로 집계해 효과 지표를 계산하는 query 작성
-- 산출물: query 모음, 전후 비교 결과
+- `labs/anomaly-detection/` 샘플 웹 로그 job에 오탐 구간을 주입하고, custom rule 반영 전후 record 수와 alert 수 비교
+- filter list 항목 추가가 열린 job에 언제 반영되는지 bucket 단위로 확인
+- 판정 기록용 index 매핑과 ES|QL 집계 query
+- 산출물: `.console`, 판정 index 매핑, 집계 query, 전후 비교 결과
+- 캡처: Single Metric Viewer에서 annotation 추가, Anomaly Explorer에서 Case로 첨부, 반영 전후 swim lane
 
 ### 공식 출처
 
 - [Anomaly detection](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection)
+- [Customizing detectors with custom rules](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-detector-custom-rules)
 - [Generating alerts for anomaly detection jobs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)
-- Observability Labs: [AI-driven incident response with logs](https://www.elastic.co/observability-labs/blog/ai-driven-incident-response-with-logs)
-- Observability Labs: [Using anomaly detection to identify fraud](https://www.elastic.co/observability-labs/blog/anomaly-detection-to-identify-fraud)
+- [Getting started: annotations](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)
+- [Create anomaly detection jobs with AI in chat](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder) (Stack experimental 9.6, 한 줄로만 언급)
 
 ### 확인할 사실
 
-- [ ] 결과 index의 문서 구조 중 집계에 쓸 필드(공식 문서 기준)
-- [ ] custom rule과 filter list를 운영 중 바꿀 때의 반영 시점
-- [ ] annotation API로 확인 결과를 남기는 방법
+- [ ] annotation을 남기는 공개 API가 있는지. 없으면 `.ml-annotations-*` 직접 조회의 지원 범위
+- [ ] 열린 job에서 custom rule을 update API로 바꿀 때와 filter list를 바꿀 때 반영 시점
+- [ ] Anomaly Explorer와 Single Metric Viewer를 Case에 첨부하는 기능의 버전과 상태
+- [ ] `.ml-anomalies-*`에서 집계에 쓸 필드(`result_type`, `record_score`, `is_interim`, `job_id`)와 interim 결과 처리
+- [ ] anomaly detection rule이 만든 alert 문서의 필드(alert index 이름 포함)
 
 ### 작업 항목
 
-- [ ] 06, 09와 범위 대조 후 새 글 또는 기존 글 보강 결정, 이 문서에 기록
-- [ ] labs 실험 실행
+- [x] 06, 09와 범위 대조 후 새 글로 결정 (2026-11-30)
+- [ ] labs 실험 실행과 캡처
 - [ ] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+- [ ] 영어판
 
 ---
 
 ## 5-1-11. job이 수백 개를 넘을 때
 
-상태: `미착수`
-예정 파일: `ml/anomaly-detection/11-many-jobs.md` (또는 03 보강)
+상태: `조사`
+예정 파일: `ml/anomaly-detection/11-many-jobs.md`, `labs/anomaly-detection/many-jobs/`
 
-### 범위 재정의 메모
+### 범위 결정 (2026-11-30)
 
-03편은 job 하나의 메모리와 ML node 구성을 다룹니다. 이 글은 **job 개수**가 늘어날 때 생기는 운영 문제에 집중합니다.
-첫 작업에서 03과 대조해 새 글로 낼지, 03에 절을 추가할지 결정합니다.
+03은 job 하나의 메모리와 ML node 구성을 네 문단으로만 다룹니다. job 개수가 늘 때의 문제는 새 글로 냅니다.
 
 ### 이 글이 답하는 질문
 
-- job이 수백 개가 되면 ML node를 어떻게 나누고 늘리나
-- job을 어떻게 묶어서 관리하고 감시하나 (group, health rule 범위)
-- 클러스터 업그레이드나 재시작 때 많은 job은 어떻게 다루나
-- job을 늘리기 전에 무엇을 측정해야 하나
-
-### 독자와 전제
-
-- 서비스나 장비 단위로 job을 대량 생성하는 운영자
-- 기준: Elasticsearch, Kibana 9.x
-
-### 범위
-
-다룸:
-
-- job 수와 ML node 메모리, 할당의 관계
-- job group 설계와 health rule을 group 단위로 나누는 방법
-- 업그레이드와 재시작 시 ML 관련 공식 절차(upgrade mode 등)
-- job 수를 줄이는 설계 대안: `partition_field_name`으로 묶기, population 분석 (01편 연결)
-
-다루지 않음:
-
-- 개별 job 튜닝 (01~05편)
+- job이 수백 개가 되면 무엇이 먼저 한계에 닿나: node당 job 수, ML 메모리, 동시 opening 수
+- ML node를 어떻게 나누고 늘리나 (self-managed, ECH autoscaling)
+- job을 묶을까 나눌까: job N개와 partition job 1개의 메모리, 운영 차이
+- job과 datafeed를 어떻게 코드로 관리하고, group과 health rule을 어떻게 나누나
+- 업그레이드와 재시작 때 많은 job은 어떻게 다루나
 
 ### 목차 초안
 
 1. 업무 문제: "job을 만들수록 운영이 무거워진다"
-2. job 수가 늘 때 늘어나는 비용
-3. 설계 결정: 묶을 것인가 나눌 것인가
-4. 구현: group 규칙, health rule 구성 예시
-5. 검증: labs 측정 (측정 범위 안에서만 결론)
-6. 운영: 업그레이드와 재시작 절차
+2. 한계가 오는 순서: `xpack.ml.max_open_jobs`(기본 512, node당), `xpack.ml.max_machine_memory_percent`(기본 30), `xpack.ml.node_concurrent_job_allocations`(기본 2), `use_auto_machine_memory_percent`
+3. 설계 결정: 묶을 것인가 나눌 것인가 (01편 partition, population과 연결)
+4. 구현: job ID와 group 이름 규칙, 정의 파일과 배포 스크립트, health rule을 group별로 나누기
+5. 검증: lab에서 작은 job을 늘려 가며 할당 시간과 메모리 측정
+6. 운영: `_ml/set_upgrade_mode`, rolling restart 때 job 재할당, lazy open과 autoscaling
 7. 판단 기준 요약
 
 ### labs 실험 설계
 
-- 스크립트로 synthetic job 50 / 100 / 200개 생성
-- 지표: ML node 메모리 사용, 모든 job 할당 완료까지 걸린 시간, health rule 동작
-- 같은 탐지 범위를 job 여러 개와 partition job 하나로 구성해 메모리 비교
-- 결과는 측정한 개수 범위 안에서만 해석하고, 그 이상은 "확인 필요"로 둠
-- 산출물: job 생성 스크립트, 측정 결과
+- `model_memory_limit`을 작게 둔 synthetic job을 50, 100, 200개 생성. lab ML node 크기에 맞춰 상한을 정하고, 측정한 범위 밖은 "확인 필요"로 둠
+- 지표: 모든 job이 `opened`가 될 때까지 걸린 시간, `node_concurrent_job_allocations`를 바꿨을 때 차이, ML node 메모리 사용
+- 같은 탐지 범위를 job N개와 `partition_field_name` job 1개로 만들어 `model_bytes` 비교
+- upgrade mode를 켜고 끌 때 job과 datafeed 상태 변화 기록
+- 산출물: 생성과 정리 스크립트, 측정 결과 JSON
 
 ### 공식 출처
 
-- [Anomaly detection](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection)
-- [Generating alerts for anomaly detection jobs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)
+- [Machine learning settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)
+- [Working with anomaly detection at scale](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)
+- [Set upgrade mode API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-set-upgrade-mode)
 - [Prepare to upgrade](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade) (ML 관련 절)
 
 ### 확인할 사실
 
-- [ ] ML node당 동시 할당 관련 설정과 배포 형태별 변경 가능 여부
-- [ ] 업그레이드 시 ML job 처리에 대한 공식 절차와 upgrade mode 동작
-- [ ] job health rule의 job 선택 방식(group, 개별)
-- [ ] ML node 메모리 비율 설정 기본값
+- [x] `max_open_jobs` 기본 512, 최대 512, cluster 전체 동적 설정이고 node마다 다르면 가장 낮은 값을 씀 (2026-11-30, 설정 문서)
+- [x] `max_machine_memory_percent` 기본 30, 범위 5에서 200 (2026-11-30)
+- [x] `node_concurrent_job_allocations` 기본 2, `max_lazy_ml_nodes` 기본 0 (2026-11-30)
+- [ ] ECH에서 위 설정을 바꿀 수 있는지(operator 전용 여부 포함)
+- [ ] upgrade mode가 켜진 동안 datafeed와 job의 동작, 업그레이드 절차 문서의 현재 권장
+- [ ] job health rule의 대상 지정(group, `*`)과 job 수가 많을 때 rule 실행 비용
 
 ### 작업 항목
 
-- [ ] 03과 범위 대조 후 새 글 또는 기존 글 보강 결정, 이 문서에 기록
+- [x] 03과 범위 대조 후 새 글로 결정 (2026-11-30)
 - [ ] job 생성 스크립트 작성과 측정
 - [ ] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+- [ ] 영어판
 
 ---
 
@@ -170,68 +146,84 @@
 
 상태: `미착수`
 예정 파일: `detection/01-trustworthy-alerting.md`, `labs/detection/trustworthy-alerting/`
+새 컬렉션: `detection/`(sidebar "Alerting 설계"). 첫 글을 쓸 때 `index.md`를 만들고 `src/site-areas.mjs`에 넣습니다.
+
+### 범위 결정 (2026-11-30)
+
+Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental이었고, 공식 문서에 9.5와 9.6 사이에 크게 바뀌었다고 적혀 있습니다. 2026-11-30 기준 최신 릴리스는 9.5.7이라 lab에서 GA 버전을 검증할 수 없습니다.
+그래서 5-2는 지금 GA이고 lab에서 확인할 수 있는 Classic Alerting으로 씁니다. Universal Alerting은 비교 절 하나만 공식 문서 기준으로 두고, 9.6이 나오면 5-3에서 따로 다룹니다.
 
 ### 이 글이 답하는 질문
 
-- alert가 안 오면 정상인가, 데이터가 안 들어온 것인가
+- alert가 안 오면 정상인가, 데이터가 안 들어온 것인가, rule이 안 돈 것인가
 - 순간적인 튐에 alert가 울리지 않게 하려면
 - 같은 문제로 alert가 수십 개 쏟아질 때 어떻게 묶나
+- 알림 경로(connector, 메일 서버, 메신저)가 살아 있는지는 어떻게 아나
 - rule이 실제로 동작하는지 운영 전에 어떻게 검증하나
-- Classic alerting과 Universal Alerting 중 무엇을 쓰나
-
-### 독자와 전제
-
-- 모니터링과 알림 체계를 설계하는 운영자
-- 기준: Kibana 9.x. Universal Alerting은 배포 형태별 제공 시점이 다르므로 글 쓰는 시점에 다시 확인
-
-### 범위
-
-다룸:
-
-- no-data 처리 설계
-- alert 지연과 recovery 조건
-- grouping과 action policy로 알림 묶기
-- 데이터를 일부러 끊거나 지연시켜 rule을 검증하는 방법
-- rule 실행 이력 확인으로 "rule이 돌았는지"를 증명하는 방법
-- Classic과 Universal Alerting의 차이와 선택 기준(공식 문서 범위)
-
-다루지 않음:
-
-- Security detection rule 설계
 
 ### 목차 초안
 
 1. 업무 문제: "조용한 게 정상인지 고장인지 모른다"
-2. alert가 신뢰를 잃는 네 가지 이유: no-data, 튐, 폭주, 미검증
-3. 설계 결정: 각 문제에 대응하는 설정
-4. 구현: ES|QL rule 예시, action policy 예시
-5. 검증: labs에서 데이터 단절과 지연을 주입해 rule 반응 확인
-6. 운영: rule 실행 이력 점검, 알림 양 관리
-7. 판단 기준 요약
+2. 조용함의 다섯 가지 원인: 데이터 없음, rule 실행 실패, 알림 경로 실패, 조건이 너무 좁음, 알림 억제(snooze, maintenance window)
+3. 데이터 없음: rule 유형별 no-data 처리(custom threshold의 no data 알림, ES query rule의 한계), 수집 단절을 따로 보는 rule
+4. 튐과 폭주: alert delay(연속 실행 횟수), flapping 설정(rule별 9.3+), 알림 요약과 빈도, group by로 묶기
+5. rule 실행 실패: rule 실행 상태, event log(`.kibana-event-log-*`)로 실패한 rule을 찾는 rule, API key가 무효가 된 rule(4-5와 연결)
+6. 알림 경로: 일정 주기로 반드시 울리는 heartbeat rule과 받는 쪽의 수신 확인
+7. 검증: lab에서 데이터를 끊고, 늦추고, 튀게 만들어 rule 반응을 시간 순서로 기록
+8. Universal Alerting과 비교: rule event, action policy, no-data 처리의 차이(공식 문서 기준, 9.6 GA)
+9. 판단 기준 요약
 
 ### labs 실험 설계
 
-- 데이터 생성기에 단절 구간과 튐 구간을 주입하는 옵션 추가
-- 같은 조건을 no-data 처리 유무, 지연 설정 유무로 나눠 rule 반응 기록
-- 산출물: rule 정의, 주입 스크립트, 결과 타임라인
+- `labs/_datagen/loggen.py`에 단절 구간, 지연 구간, 튐 구간을 넣는 옵션 추가
+- 같은 조건을 no-data 처리 유무, alert delay 1과 3, flapping 설정 유무로 나눠 rule 반응 기록
+- connector를 일부러 실패시키고 event log에 무엇이 남는지 확인
+- 산출물: rule 정의(API), 주입 스크립트, 결과 타임라인
+- 캡처: rule 설정의 advanced options(alert delay, flapping), Rules 목록의 실행 상태, event log를 Discover에서 본 화면, maintenance window 적용 중인 alert
 
 ### 공식 출처
 
+- [Kibana Classic Alerting](https://www.elastic.co/docs/explore-analyze/alerting/alerts)
+- [Create and manage rules](https://www.elastic.co/docs/explore-analyze/alerting/alerts/create-manage-rules) (flapping, alert delay)
+- [Event log index](https://www.elastic.co/docs/explore-analyze/alerting/alerts/event-log-index)
+- [Troubleshoot rule behavior](https://www.elastic.co/docs/explore-analyze/alerting/alerts/troubleshoot-rule-behavior)
+- [Maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)
+- [Compare alerting systems](https://www.elastic.co/docs/explore-analyze/alerting/compare-alerting-systems)
 - [Kibana Universal Alerting overview](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)
-- [Configure a rule in Kibana Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-a-rule)
-- [Create a rule and observe the alert lifecycle](https://www.elastic.co/docs/explore-analyze/alerting/esql/get-started/create-your-first-rule)
-- Observability Labs: [Kibana Universal Alerting](https://www.elastic.co/observability-labs/blog/kibana-universal-alerting)
 
 ### 확인할 사실
 
-- [ ] Universal Alerting의 배포 형태별 제공 버전과 상태
-- [ ] action policy 등 기능별 라이선스 조건
-- [ ] Universal Alerting에서 지원하지 않는 Classic rule 유형(anomaly detection rule 포함 여부)
-- [ ] no-data 처리 옵션과 기본 동작
-- [ ] rule 실행 이력이 저장되는 위치와 보존 기간
+- [x] Universal Alerting: Stack GA 9.6+, Serverless Observability GA, 9.5 experimental (2026-11-30, docs-content `applies_to`)
+- [x] flapping 설정: rule별 설정은 Stack 9.3+, 9.0에서 9.2는 space 전체만 (2026-11-30)
+- [ ] rule 유형별 no-data 처리 옵션과 기본 동작(custom threshold, metric threshold, ES query, index threshold)
+- [ ] alert delay를 지원하는 rule 유형과 기본값
+- [ ] event log에 rule 실행 결과가 남는 필드와 보존 기간, 조회 권한
+- [ ] action policy 등 Universal Alerting 기능의 라이선스 조건
 
 ### 작업 항목
 
-- [ ] 데이터 생성기에 단절과 튐 주입 기능 추가
-- [ ] rule 실험 실행과 기록
+- [ ] 데이터 생성기에 단절, 지연, 튐 주입 기능 추가
+- [ ] rule 실험 실행과 기록, 캡처
+- [ ] 컬렉션 `index.md`와 `src/site-areas.mjs` 등록
 - [ ] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+- [ ] 영어판
+
+---
+
+## 5-3. Universal Alerting으로 옮길 때
+
+상태: `대기` (Stack 9.6 릴리스 뒤 착수)
+예정 파일: `detection/02-universal-alerting.md`
+
+### 착수 조건
+
+- [ ] Stack 9.6 릴리스
+- [ ] lab을 9.6으로 올림
+
+### 착수하면 답할 질문 (메모)
+
+- Classic rule을 그대로 둘 것인가, 옮길 것인가. 옮길 수 없는 rule 유형은 무엇인가(anomaly detection rule 포함 여부)
+- rule event와 alert를 나누는 기준. `type: signal`로 남기고 알리지 않을 것은 무엇인가
+- action policy로 알림 경로를 rule에서 떼어 낼 때의 설계
+- no-data 처리와 recovery 조건이 Classic과 어떻게 다른가
+- 9.5 experimental에서 써 본 설정이 있다면 9.6에서 무엇을 다시 해야 하나

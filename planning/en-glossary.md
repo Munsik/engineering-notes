@@ -64,6 +64,7 @@ Terms that repeat across pages. Technical terms that are already English in the 
 | 생명주기 | lifecycle | |
 | 폐쇄망 | air-gapped network | common in Korean finance, manufacturing and public sector |
 | 반출 심의 | data export review | approval needed to take files out of a closed network |
+| 보안성 심의 | security review | a customer's internal review of a product's security controls before it is approved for use |
 | 운영 조직 / 보안 조직 | operations team / security team | |
 | 고객사 | customer | no customer names, industry level only |
 

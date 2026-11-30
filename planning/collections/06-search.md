@@ -23,8 +23,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 남은 일
 - [x] 화면 캡처 13장(2026-11-29, ECH 9.5.5): `planning/captures/search-captures.md`
 - [ ] 확인 필요로 남긴 것: synonym reload 뒤 request cache가 남는 이유(소스), 숫자 ID `keyword` 권장의 효과가 드러나는 규모, `must`에서 query cache에 들어간 절, 9.5 runtime search(preview)에서 계산한 열의 `MATCH`가 0건인 이유
-- [ ] 영문판 번역 때 `en/elastic/index.md`도 같이 갱신(한국어 영역 개요에 검색 컬렉션을 추가함)
-- [ ] 영문판
+- [x] 영문판 번역 때 `en/elastic/index.md`도 같이 갱신
+- [x] 영문판
 
 ---
 
@@ -69,10 +69,16 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 6. 운영: 온라인 지표 수집, 변경 전후 비교 절차
 7. 판단 기준 요약
 
+### 데이터와 모델 결정 (2026-11-30)
+
+- synthetic 카탈로그만 쓰면 생성 규칙이 lexical 매칭에 유리하게 치우칩니다. 그래서 두 가지를 같이 씁니다.
+  - MIRACL ko(Hugging Face `miracl/miracl`, `miracl/miracl-corpus`): 전문가가 판정한 질의와 qrels, Apache-2.0. corpus는 Wikipedia 기반이라 출처 표기를 같이 씁니다. 전체 corpus는 lab에 크므로 판정된 문서와 무작위 방해 문서로 부분집합을 만들고, 크기를 README에 적습니다.
+  - 기존 `labs/search/catalog.py` 상품 카탈로그: 짧은 키워드, 모델명과 코드, 오타 질의처럼 MIRACL에 없는 유형만 맡습니다. 판정은 직접 만들고 기준을 README에 적습니다.
+- 임베딩 모델: 한국 고객은 폐쇄망이거나 데이터 반출 심의가 있는 경우가 많아 EIS를 기본으로 두지 않습니다. 기본은 ML node에 배포한 `.multilingual-e5-small`이고, lab에서 쓸 수 있으면 EIS(Jina v5)를 비교용으로 둡니다.
+
 ### labs 실험 설계
 
-- 데이터: 라이선스가 명확한 한국어 데이터셋, 없으면 synthetic 상품이나 문서 카탈로그를 직접 생성
-- 질의 세트: 질의 유형별(일반 서술형, 짧은 키워드, 모델명과 코드, 오타 포함) 각 20~50개, 정답 등급 부여
+- 질의 세트: MIRACL ko dev 질의 전체 또는 부분, 카탈로그 질의 유형별(짧은 키워드, 모델명과 코드, 오타 포함) 각 20에서 50개
 - 비교: Nori 분석기 lexical / semantic_text / hybrid
 - 지표: rank_eval의 precision@k, recall@k, NDCG 등, 질의 유형별로 분리
 - 산출물: 데이터 생성 또는 출처, judgment list, 평가 스크립트, 결과
@@ -88,8 +94,10 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ### 확인할 사실
 
-- [ ] rank_eval이 지원하는 지표 목록과 retriever 사용 가능 여부
-- [ ] semantic_text 기본 inference endpoint와 다국어 지원 모델(버전별)
+- [x] rank_eval 지표: precision@k, recall@k, MRR, DCG(정규화 옵션), ERR (2026-11-30, 공식 문서)
+- [ ] rank_eval 요청에서 retriever(RRF, linear)를 쓸 수 있는지. 문서에 언급이 없으므로 lab에서 확인하고, 안 되면 평가 스크립트에서 지표를 직접 계산
+- [x] semantic_text 기본 inference endpoint: ECH 9.0-9.2 `.elser-2-elasticsearch`, 9.3 `.elser-2-elastic`(EIS), 9.4+ `.jina-embeddings-v5-text-small`(EIS) (2026-11-30). self-managed 기본값은 확인 필요
+- [ ] MIRACL corpus의 Wikipedia 라이선스 표기 방법
 - [ ] hybrid 결합 방식(RRF, linear 등)의 버전별 상태
 - [ ] Nori 사용자 사전 관련 제약
 - [ ] 사용할 데이터셋의 라이선스
@@ -124,6 +132,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 다룸:
 
+- 업그레이드만으로 모델이 바뀌는 경우: `inference_id`를 생략한 `semantic_text`는 버전마다 기본 endpoint가 달라, 업그레이드 뒤 새로 만든 index에 다른 모델이 들어갈 수 있음(공식 문서 경고). 첫 사례로 씀
 - similarity 선택: `dot_product`가 요구하는 정규화 조건과 `cosine`의 차이 (공식 문서 기준)
 - inference endpoint로 모델 의존성을 한곳에 모으는 구성
 - 모델 교체 절차: 새 필드나 새 index에 색인 → 검증 → alias 전환
@@ -160,8 +169,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ### 확인할 사실
 
-- [ ] `dot_product`의 정규화 요구와 허용 오차에 대한 공식 문구
-- [ ] dense_vector 기본 similarity와 기본 index_options(quantization)
+- [x] `dot_product`: float이면 문서와 query 벡터 모두 unit length여야 함. 허용 오차 수치는 문서에 없음(lab에서 확인) (2026-11-30)
+- [x] dense_vector 기본 similarity `cosine`(bit는 `l2_norm`), 색인 때 unit length로 정규화. 384차원 이상 기본 index_options `bbq_hnsw` (2026-11-30)
 - [ ] inference endpoint의 재시도, timeout 관련 설정 공개 범위
 - [ ] semantic_text에서 inference endpoint를 바꿀 때의 제약
 
@@ -175,21 +184,36 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ## 6-8. Agent Builder, Workflows를 프로덕션에 올릴 때
 
-상태: `보류`
+상태: `미착수` (2026-11-30 보류 해제)
+예정 파일: `search/08-agents-in-production.md`. 검색 컬렉션에 둘지, 탐지와 알림 쪽에 둘지는 기획할 때 다시 정합니다.
 
-### 착수 조건
+### 착수 조건 확인 (2026-11-30)
 
-- [ ] 배포 형태별(Serverless, ECH, self-managed) GA 상태가 공식 문서에 명시됨
-- [ ] 권한, 확장, 백업과 복구, 스케줄 보장에 대한 공식 문서가 있음
+- [x] GA 상태: Agent Builder는 Stack preview 9.2, GA 9.3+. Workflows는 Stack preview 9.3, GA 9.4+. 둘 다 Serverless GA
+- [x] 권한: Agent Builder `permissions.md`, Workflows `authorization.md` 공식 문서 있음
+- [x] 확장과 실행: Workflows `settings`의 timeout, concurrency, max-step-size. 실행 기록을 보는 Elastic Workflows integration
+- [ ] 정의 백업과 복구: 공식 문서에서 찾지 못함. Kibana API로 정의를 내보내고 넣는 방법을 제 방법으로 쓰고, 그 사실을 밝힘
+- [ ] 스케줄 실행 누락: 놓친 실행을 다시 돌리는지 문서에 없음. 실행 기록으로 누락을 감지하는 방법으로 씀
 
-### 착수하면 답할 질문 (메모)
+### 답할 질문
 
 - 어떤 권한 모델로 사용자와 agent의 접근을 제한하나
-- 사용자와 실행 수가 늘 때 무엇이 병목이 되나
-- agent와 workflow 정의를 어떻게 백업하고 복구하나
+- 사용자와 실행 수가 늘 때 무엇이 병목이 되나 (concurrency, LLM connector 한도)
+- agent, tool, workflow 정의를 어떻게 버전 관리하고 백업하나 (4-5, 4-6과 연결)
 - 스케줄 실행이 누락되면 어떻게 알아채나
 - 외부 LLM 연결을 바꿀 때 영향은 무엇인가 (6-7과 연결)
+- 폐쇄망에서 쓸 LLM connector를 어떻게 구성하나
+
+### 공식 출처
+
+- [Agent Builder](https://www.elastic.co/docs/explore-analyze/ai-features/elastic-agent-builder)
+- [Workflows](https://www.elastic.co/docs/explore-analyze/workflows)
+- [Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)
+- [Elastic Workflows integration](https://www.elastic.co/docs/reference/integrations/elastic_workflows)
 
 ### 작업 항목
 
-- [ ] 분기마다 착수 조건 재확인, 확인 날짜를 이 문서에 기록
+- [ ] 기획안 작성과 확인
+- [ ] lab 실험(권한, concurrency, 정의 내보내기와 넣기, 실행 기록 감시)
+- [ ] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+- [ ] 영어판
