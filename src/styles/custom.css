@@ -152,6 +152,32 @@
 }
 
 /*
+ * Home notice: this site is personal notes, not official documentation.
+ * Shown right under the hero so visitors see it before the collection cards.
+ */
+.site-notice {
+	margin-block: 0 1.5rem;
+	padding: 0.875rem 1.125rem;
+	border: 1px solid color-mix(in srgb, var(--sl-color-accent) 45%, transparent);
+	border-inline-start: 4px solid var(--sl-color-accent);
+	border-radius: 0.375rem;
+	background: color-mix(in srgb, var(--sl-color-accent-low) 35%, transparent);
+	color: var(--sl-color-white);
+}
+
+.site-notice p {
+	margin: 0;
+}
+
+.site-notice p + p {
+	margin-top: 0.375rem;
+}
+
+.site-notice .site-notice__title {
+	font-weight: 600;
+}
+
+/*
  * "기준" block
  * - By convention every page opens with :::note[기준] (version, date checked, lab setup) as its first aside.
  * - It is reference information, so it is shown quietly: a grey rule and smaller text instead of a blue box.

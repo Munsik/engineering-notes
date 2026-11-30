@@ -13,8 +13,12 @@ export const upcomingTopics = [
     area: 'elastic',
     axis: '탐지와 알림',
     collection: 'ml/anomaly-detection',
-    topics: ['탐지 결과를 triage와 후속 조치로 연결하기', 'job이 수백 개를 넘을 때의 운영'],
-    en: { axis: 'Detection and alerting', name: 'Anomaly Detection in Production', topics: ['Connecting detection results to triage and follow-up', 'Running hundreds of jobs'] },
+    topics: ['켜 놓은 anomaly detection을 운영 루프에 정착시키기', 'job이 수백 개를 넘을 때의 운영'],
+    en: {
+      axis: 'Detection and alerting',
+      name: 'Anomaly Detection in Production',
+      topics: ['Keeping anomaly detection useful after go-live', 'Running hundreds of jobs'],
+    },
   },
   {
     area: 'elastic',
@@ -27,11 +31,32 @@ export const upcomingTopics = [
     area: 'elastic',
     axis: '검색',
     collection: 'search',
-    topics: ['semantic search를 도입하기 전에 측정할 것', 'embedding, LLM 제공자가 바뀌어도 버티는 검색 설계'],
+    topics: [
+      'semantic search와 RAG 검색 계층 구성: chunking, embedding, hybrid',
+      '검색 결과를 LLM context로 조립하기',
+      'embedding, LLM 제공자가 바뀌어도 버티는 검색 설계',
+      'Agent Builder와 Workflows를 프로덕션에 올릴 때',
+    ],
     en: {
       axis: 'Search',
       name: 'Measuring and improving search quality',
-      topics: ['What to measure before adopting semantic search', 'Search design that holds up when you switch embedding or LLM providers'],
+      topics: [
+        'Building the retrieval layer for semantic search and RAG: chunking, embeddings, hybrid',
+        'Assembling search results into LLM context',
+        'Search design that holds up when you switch embedding or LLM providers',
+        'Running Agent Builder and Workflows in production',
+      ],
+    },
+  },
+  {
+    area: 'elastic',
+    axis: '보안과 접근 통제',
+    name: '보안과 접근 통제',
+    topics: ['역할과 space 설계', 'DLS와 FLS로 문서와 필드 가리기', 'audit log 설계와 보관', '보안성 심의 질문에 답하는 방법'],
+    en: {
+      axis: 'Security and access control',
+      name: 'Security and access control',
+      topics: ['Designing roles and spaces', 'Hiding documents and fields with DLS and FLS', 'Designing and retaining audit logs', 'Answering security review questions'],
     },
   },
 ];
