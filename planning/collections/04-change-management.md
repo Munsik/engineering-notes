@@ -5,7 +5,6 @@
 
 - 폴더: `src/content/docs/change/`
 - labs: `labs/change/`
-- 캡처 목록: [`../captures/change-captures.md`](../captures/change-captures.md)
 - 기준: Elasticsearch, Kibana 9.5.x(발행 시점 최신 9.5.7). 9.6은 미출시라 공식 문서에 9.6+로 표시된 기능은 넣지 않았음
 
 ## 구조
@@ -34,7 +33,7 @@
 
 ## 남은 작업
 
-- [x] 화면 캡처 18건 중 17건 반영 ([목록](../captures/change-captures.md)). `upgrade-assistant-overview.jpg`는 남음
+- [x] 화면 캡처 17장 반영
 - [x] labs의 `.console`과 스크립트를 9.5.5 lab에서 실행해 200 확인(2026-11-30). 결과는 `labs/change/README.md`의 실행 확인 표
 - [ ] 확인 필요로 남긴 항목 재확인
   - [ ] integration을 이전 버전으로 되돌릴 때의 동작(4-1)

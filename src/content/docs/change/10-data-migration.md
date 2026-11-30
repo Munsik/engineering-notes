@@ -13,7 +13,7 @@ sidebar:
 - 대상은 Elasticsearch 9.5.x입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 다른 플랫폼에 대한 평가는 하지 않습니다. 공개 자료로 확인할 수 있는 호환성 차이만 적었습니다.
 - 명령 모음과 검증 스크립트는 [`labs/change/data-migration.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-migration.console)에 있습니다.
-- remote reindex는 원천 클러스터가 없어 실행하지 못했습니다. 같은 요청에서 `remote` 절만 빼고 lab data stream 사이에서 실행해 나머지 설정(`size`, `query`, `op_type: create`)을 확인했습니다(2026년 11월 30일, Elastic Cloud Hosted 9.5.5).
+- remote reindex는 소스 클러스터가 없어 실행하지 못했습니다. 같은 요청에서 `remote` 절만 빼고 lab data stream 사이에서 실행해 나머지 설정(`size`, `query`, `op_type: create`)을 확인했습니다(2026년 11월 30일, Elastic Cloud Hosted 9.5.5).
 :::
 
 ## 이관 방식 비교

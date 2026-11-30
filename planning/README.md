@@ -19,6 +19,8 @@
 | [ROADMAP.md](ROADMAP.md) | 전체 주제 tree, 진행 단계, 글 단위 TO-DO 요약 |
 | [SOURCES.md](SOURCES.md) | 쓸 수 있는 출처와 쓸 수 없는 출처, 출처 기록 방법, 확인한 공식 URL 목록 |
 | [ARTICLE-CHECKLIST.md](ARTICLE-CHECKLIST.md) | 글 하나를 착수부터 발행까지 진행할 때 공통으로 거치는 체크리스트 |
+| [style-guide.md](style-guide.md) | 한국어 용어와 표현 기준, 점검 검색어 |
+| [en-style-guide.md](en-style-guide.md), [en-glossary.md](en-glossary.md) | 영어판 문체 기준과 용어집 |
 | [collections/](collections/) | 컬렉션별 상세 계획. 글마다 질문, 범위, 목차 초안, labs 실험 설계, 공식 출처, 확인할 사실, 작업 항목 |
 
 ## 상태 표기
