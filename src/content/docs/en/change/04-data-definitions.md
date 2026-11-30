@@ -14,6 +14,7 @@ That is why, for each kind of definition, you need to know when it takes effect,
 - Elasticsearch 9.5.x. The official documentation and API reference were rechecked in November 2026.
 - There are two simulate APIs with similar names. `POST _ingest/pipeline/_simulate` (the simulate pipeline API) has been GA since 5.0, and `POST _ingest/_simulate` (the simulate ingest API) is an experimental API added in 8.12. The differences are in [two pipeline simulate APIs](#two-pipeline-simulate-apis).
 - The commands are in [`labs/change/data-definitions.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-definitions.console).
+- All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200.
 :::
 
 ## When changes take effect
@@ -282,6 +283,20 @@ Running Agent at scale is covered in [Ingest 08](../../ingest/08-fleet-at-scale/
 | Stored scripts, search templates | Applications call them by name, so do not rename them. Add a new name and switch over |
 | Query rulesets | They change the order of search results immediately. Compare results before and after with sample queries |
 | Transforms | Changing the definition changes what the destination index means. It is safer to create a new transform with a new destination and switch over |
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Template changes | Existing indices stay the same. Roll over yourself after the change and check the result |
+| Checks before applying | `_simulate_index` and `_simulate` for templates, the simulate pipeline API for pipelines |
+| Required CI step | Tests on the simulate pipeline API (GA). The simulate ingest API (experimental) as a warning step |
+| Changing one data stream | Override APIs as a stopgap. If it stays, move it to `<data stream>@custom` |
+| Type changes | Choose between a new field name, waiting out the mixed period, or `_reindex`. `_migration/reindex` is not for mapping changes |
+| Pipeline changes | A `tag` on every processor. Do not hide failures with `on_failure` |
+| ILM changes | The current phase finishes with the old definition. When shortening retention, plan for the bulk delete |
+| Impact analysis | Search dashboards, rules, ML jobs, transforms, enrich policies and application code for the field name |
+| Integration and Agent upgrades | Treat them as data definition changes and check the failure store with data from a few Agents first |
 
 ## References
 

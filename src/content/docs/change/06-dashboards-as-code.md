@@ -12,7 +12,7 @@ Kibana 9.5에서 Dashboards API가 GA가 되면서 dashboard를 읽기 쉬운 JS
 :::note[기준]
 - Kibana 9.5.x 기준입니다. Dashboards API와 Visualizations API는 9.4에서 tech preview, 9.5에서 GA입니다([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).
 - Terraform의 `elasticstack_kibana_dashboard` 리소스는 tech preview입니다.
-- 스크립트, 예시 dashboard, GitHub Actions workflow는 [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code)에 있습니다. 공식 문서와 API reference 기준으로 작성했고, lab 클러스터에서 실행 확인은 하지 않았습니다.
+- 스크립트, 예시 dashboard, GitHub Actions workflow는 [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code)에 있습니다. 스크립트가 보내는 `PUT`과 `GET` 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 같은 순서로 호출해 확인했고, 스크립트 자체는 문법 검사(`bash -n`, ShellCheck)만 했습니다.
 :::
 
 ## 무엇이 달라졌나
@@ -156,7 +156,9 @@ exit $fail
 
 ### 배포 후 검증
 
-배포한 뒤 다시 GET해서 Git의 정의와 비교합니다. API가 기본값을 채워 넣는 필드가 있으면 차이가 나므로, 처음에는 차이를 확인하고 그 필드를 Git 정의에 명시해 둡니다. 그다음부터는 차이가 없어야 정상입니다.
+배포한 뒤 다시 GET해서 Git의 정의와 비교합니다. API는 요청에 없는 필드를 기본값으로 채워 저장합니다. 2026년 11월 lab(Kibana 9.5.5)에서 손으로 쓴 최소 정의를 `PUT`하고 되읽자 `options`, `filters`, `pinned_panels`, `tags`, `access_control`과 패널마다 `id`, `sampling`, `styling`, `ignore_global_filters`, metric의 `color`가 더해져 있었습니다. 그래서 손으로 쓴 정의는 아래 비교에서 항상 `MISMATCH`가 납니다.
+
+처음 한 번은 배포한 뒤 `export.sh`로 다시 받아 커밋합니다. 그 정의를 다시 `PUT`하고 되읽으면 lab에서 한 글자도 다르지 않았습니다. 그다음부터는 export된 형태를 고치면 차이가 없어야 정상입니다.
 
 ![Dashboards API로 배포한 "Web logs overview (as code)". data view 저장 객체 없이 샘플 웹 로그를 읽어 두 metric 패널에 값이 나옵니다.](../../../assets/change/dashboard-deployed.jpg)
 

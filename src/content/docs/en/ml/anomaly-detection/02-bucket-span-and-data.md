@@ -107,6 +107,17 @@ An aggregation datafeed lets the data nodes summarize data before passing it on,
 
 A real example of reading an APM metrics index with a `composite` aggregation is in [A2 in article 09](../09-manufacturing-aiops/#a2-key-mes-transactions-mes-apm-key-tx).
 
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Bucket span | The lower bound on alert speed. Usually 5 minutes to 1 hour, dividing a day evenly. Short for rare, smaller to catch short spikes |
+| Training period | Three weeks or more for periodic data. No alerts before that |
+| Data not worth analyzing | Exclude it in the datafeed query with `term` filters |
+| Late data | Set `query_delay` to a high percentile of the real ingest delay plus some margin |
+| Direction | `high_` or `low_` functions when only one side matters |
+| Aggregation datafeeds | Set `summary_count_field_name`, use UTC and the recommended interval. Use `composite` above 1,000 cardinality |
+
 ## References
 
 - [Run a job](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)

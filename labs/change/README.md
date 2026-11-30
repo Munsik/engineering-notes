@@ -1,12 +1,12 @@
 # 변경 관리 labs
 
-[변경 관리 컬렉션](https://munsik.github.io/engineering-notes/change/)의 명령 모음과 스크립트입니다. `.console` 파일은 Kibana Dev Tools에 붙여 넣어 씁니다. 공식 문서와 API reference 기준으로 작성했습니다. 화면 캡처 때 9.5.5 lab에서 `managed-assets.console`의 ILM policy, `logs@custom`, rollover와 `data-definitions.console`의 두 simulate API, `cluster-config.console`의 인증서 조회를 실행해 확인했고 그 결과로 요청을 고쳤습니다. 나머지는 실행 확인을 하지 않았습니다. 이름이 `my-`, `logs-app-`, `prod-repo`인 부분은 환경에 맞게 바꿉니다.
+[변경 관리 컬렉션](https://munsik.github.io/engineering-notes/change/)의 명령 모음과 스크립트입니다. `.console` 파일은 Kibana Dev Tools에 붙여 넣어 씁니다. 이름이 `my-`, `logs-app-`, `prod-repo`인 부분은 환경에 맞게 바꿉니다.
 
 | 파일 | 글 |
 | --- | --- |
 | [`change-map.console`](change-map.console) | 01. 변경 대상과 관리 기준. drift 확인 |
 | [`change-process.console`](change-process.console) | 02. 변경 절차. 사전, 사후 점검 |
-| [`managed-assets.console`](managed-assets.console) | 03. managed 자산. 찾기와 `@custom`에 얹기 |
+| [`managed-assets.console`](managed-assets.console) | 03. managed 자산. 찾기와 `@custom`으로 덧붙이기 |
 | [`data-definitions.console`](data-definitions.console) | 04. 데이터 정의 변경. simulate, rollover, ILM explain, 영향 분석 |
 | [`kibana-objects/`](kibana-objects/) | 05. Kibana 객체. saved objects export, import 스크립트 |
 | [`dashboards-as-code/`](dashboards-as-code/) | 06. Dashboard CI/CD. export, deploy, verify, drift 스크립트와 GitHub Actions 예시 |
@@ -14,3 +14,20 @@
 | [`upgrade-precheck.console`](upgrade-precheck.console) | 08. 메이저 업그레이드 사전 점검과 전용 snapshot |
 | [`version-inventory.sh`](version-inventory.sh) | 09. 보안 공지 대응. 구성 요소 버전 인벤토리 |
 | [`data-migration.console`](data-migration.console) | 10. 데이터 이관. reindex from remote와 검증 |
+
+## 실행 확인
+
+2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 `.console` 파일의 요청을 순서대로 실행했습니다. 셸 스크립트는 같은 API를 Kibana에서 호출해 응답을 확인하고, 스크립트 자체는 `bash -n`과 ShellCheck로 문법만 검사했습니다. 공용 lab이라 아래처럼 바꿔 실행한 요청이 있습니다.
+
+| 파일 | 결과 | 바꾸거나 실행하지 않은 것 |
+| --- | --- | --- |
+| `change-map.console` | 6건 200 | 없음. 만든 component template은 확인 뒤 지움 |
+| `change-process.console` | 13건 200 | 저장소와 snapshot은 lab 것(`found-snapshots`)으로. data stream을 지운 뒤 같은 요청으로 복원 |
+| `managed-assets.console` | 12건 200, 1건 404(`logs@custom`이 아직 없음. 의도한 결과) | `logs@custom`과 nginx `@custom` pipeline은 다른 이름으로 만들고 pipeline은 `_simulate`로 동작 확인. rollover는 lab data stream으로 |
+| `data-definitions.console` | 13건 200 | 없음. `_ingest/_simulate`의 `_id` 오류는 글에 적은 대로 그대로 나옴 |
+| `kibana-objects/` | data view, space 복사, export, import 200 | 대상 space는 `lab-recheck`. 같은 Kibana의 space 사이 복사는 새 ID가 붙음(글 05 참고) |
+| `dashboards-as-code/` | `PUT` 200, 201. 되읽어 비교 | 손으로 쓴 정의는 기본값이 채워져 비교가 항상 실패해서, 예시 파일을 export된 형태로 바꿈 |
+| `cluster-config.console` | 12건 200 | 클러스터 설정 변경은 값 대신 `null`로 보내 설정 이름만 확인. voting configuration exclusion 2건은 실행하지 않음. repository analysis는 작은 값(`blob_count=10`)으로 |
+| `upgrade-precheck.console` | 15건 200 | snapshot은 lab data stream과 feature state로 범위를 줄임. Kibana feature state 복원은 공용 Kibana를 덮어써 실행하지 않음 |
+| `version-inventory.sh` | 부르는 API 4개 200 | 스크립트는 문법 검사만 |
+| `data-migration.console` | 4건 200 | 원천 클러스터가 없어 `remote` 절을 빼고 lab data stream 사이에서 reindex |

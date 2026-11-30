@@ -12,6 +12,7 @@ Red and yellow are only results. Elasticsearch already explains the cause for ea
 
 :::note[Scope]
 - Elasticsearch 9.x. The official documentation was rechecked in November 2026.
+- The commands are in [`labs/operations/red-yellow.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/red-yellow.console) and were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026.
 :::
 
 ## Red and yellow
@@ -49,7 +50,7 @@ GET _cluster/allocation/explain
 }
 ```
 
-Called without an index, allocation explain picks one unassigned shard and explains it. If the output is long, look only at the per-node decisions ([Diagnose unassigned shards](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards)).
+Called without an index, allocation explain picks one unassigned shard and explains it. If there are no unassigned shards, it returns 400 with `There are no unassigned shards in this cluster`. That means there is nothing wrong; to see why an assigned shard sits where it is, name the shard in the body as above. If the output is long, look only at the per-node decisions ([Diagnose unassigned shards](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards)).
 
 ```console
 GET _cluster/allocation/explain?filter_path=index,shard,primary,current_state,unassigned_info,can_allocate,allocate_explanation,node_allocation_decisions.node_name,node_allocation_decisions.deciders.*

@@ -13,6 +13,7 @@ sidebar:
 - 대상은 Elasticsearch 9.5.x입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 다른 플랫폼에 대한 평가는 하지 않습니다. 공개 자료로 확인할 수 있는 호환성 차이만 적었습니다.
 - 명령 모음과 검증 스크립트는 [`labs/change/data-migration.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-migration.console)에 있습니다.
+- remote reindex는 원천 클러스터가 없어 실행하지 못했습니다. 같은 요청에서 `remote` 절만 빼고 lab data stream 사이에서 실행해 나머지 설정(`size`, `query`, `op_type: create`)을 확인했습니다(2026년 11월 30일, Elastic Cloud Hosted 9.5.5).
 :::
 
 ## 이관 방식 비교
@@ -137,6 +138,18 @@ flowchart LR
 - 애플리케이션은 index 이름 대신 alias를 보게 하면 전환이 alias 교체 한 번으로 끝납니다.
 - 읽기를 전환한 뒤에도 소스는 관찰 기간 동안 쓰기를 유지합니다. 문제가 생기면 읽기만 되돌리면 됩니다.
 - Kibana 객체(dashboard, rule)는 [05](../05-kibana-objects/)와 [06](../06-dashboards-as-code/)의 방법으로 옮깁니다. 다른 플랫폼의 시각화 객체는 형식이 다르므로 다시 만드는 것을 전제로 계획합니다.
+
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| 방식 | mapping을 정리하려면 reindex from remote나 재수집, 빨리 옮기려면 snapshot, 다른 플랫폼은 Logstash나 재수집 |
+| 대용량 | 최근 데이터는 재수집이나 reindex, 오래된 데이터는 snapshot이나 archive로 나눔 |
+| 순서 | 데이터보다 template, pipeline, ILM 같은 정의를 먼저 옮기고 simulate로 확인 |
+| analyzer | 양쪽에서 같은 문장을 `_analyze`로 돌려 token을 비교 |
+| reindex from remote | data stream은 `op_type: create`. slicing이 없어 기간을 나눠 병렬로. 문서가 크면 `size`를 줄임 |
+| 검증 | 문서 수, 표본 문서, 집계 결과, 검색 결과 네 단계. 날짜별 비교는 같은 `time_zone` |
+| 전환 | 기준 시각으로 이관과 병행 적재를 나눔. 애플리케이션은 alias로 읽기 전환, 소스는 관찰 기간 동안 쓰기 유지 |
 
 ## 참고 문서
 

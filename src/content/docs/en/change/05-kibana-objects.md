@@ -14,6 +14,7 @@ This article covers where to manage each type of Kibana object, how to move it b
 - Kibana 9.5.x. The official documentation and Kibana API reference were rechecked in November 2026.
 - The Dashboards API and Visualizations API are tech preview in 9.4 and GA in 9.5.
 - Commands and export scripts are in [`labs/change/kibana-objects/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/kibana-objects).
+- Creating a data view, copying between spaces, and the export and import requests were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The shell scripts were checked by calling the same APIs from the browser; the scripts themselves were only syntax-checked (`bash -n`, ShellCheck).
 :::
 
 ## How to manage each object type
@@ -56,7 +57,7 @@ There are three import options, and some combinations cannot be used together.
 
 ![The saved objects Import options. To keep IDs, choose Check for existing objects with overwrite. To get new IDs, choose Create new objects with random IDs.](../../../../assets/change/saved-objects-import-options.jpg)
 
-`POST /api/spaces/_copy_saved_objects`, which copies between spaces, defaults `createNewCopies` to `true` ([Copy saved objects between spaces](https://www.elastic.co/docs/api/kibana/operation/operation-post-spaces-copy-saved-objects)). Copying with the default creates new IDs and breaks any plan to manage objects by the same ID. To keep IDs, set `createNewCopies: false` and `overwrite: true` explicitly.
+`POST /api/spaces/_copy_saved_objects`, which copies between spaces, defaults `createNewCopies` to `true` ([Copy saved objects between spaces](https://www.elastic.co/docs/api/kibana/operation/operation-post-spaces-copy-saved-objects)). Copying with the default creates new IDs and breaks any plan to manage objects by the same ID. To keep IDs, set `createNewCopies: false` and `overwrite: true` explicitly. This only holds between different Kibana instances, though. On a November 2026 lab (Kibana 9.5.5), copying to another space in the same Kibana with these options put the object in the target space under a new ID (`destinationId`), with the original ID kept as `originId`. Import behaved the same, and sending `PUT /api/dashboards/{id}` with the same ID to another space returned 409 conflict. If you split development, staging and production into spaces of one Kibana, track objects by `originId` or use different IDs per environment. Copying again with the same options does not add another object; it overwrites the first `destinationId`.
 
 ```bash
 # Export specific types per space, including related objects
@@ -83,7 +84,7 @@ Dashboards reference data views and library visualizations by ID. Generated IDs 
 | Create with chosen IDs | Create dashboards and visualizations with `PUT /api/dashboards/{id}` and `PUT /api/visualizations/{id}`. For data views, include `id` in the Data views API `POST`, or set a custom data view ID in the UI |
 | Leave it to Terraform | The provider tracks which ID corresponds to what in each environment |
 
-Use readable names for IDs. A data view ID such as `logs-web-prod` or a dashboard ID such as `web-logs-overview` is recognizable at a glance in logs and diffs. Within the same cluster, different spaces can use the same ID. Pick the target space by adding `/s/<space_id>` to the request URL.
+Use readable names for IDs. A data view ID such as `logs-web-prod` or a dashboard ID such as `web-logs-overview` is recognizable at a glance in logs and diffs. Pick the target space by adding `/s/<space_id>` to the request URL. As shown above, one Kibana does not accept the same ID again in another space, so if you split environments into spaces, put the environment name in the ID.
 
 ```console
 POST kbn:/api/data_views/data_view
@@ -182,6 +183,19 @@ Problems I heard again and again from organizations managing Fleet objects with 
 - If someone upgrades an integration in the UI first, it no longer matches the integration policy definition in code. Upgrade only by changing the version in code. The request shown on the integration policy screen in the UI (Preview API request) gives you the definition to move into code.
 - An agent policy with agents enrolled cannot be deleted. If the code replaces a policy (delete, then create), `apply` fails. Write the code to modify policies rather than replace them, and if a policy really has to change, move the agents to the new policy first.
 - If agents are left enrolled in a policy created in the UI as a trial, the same problem comes up when you later clean it up in code. Run trials in the test environment.
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Management tool | One per object. Never let two tools manage the same object |
+| Saved objects NDJSON | Treat it as opaque. Keep `coreMigrationVersion` and `typeMigrationVersion`. Import only into the same or a newer version |
+| Import options | `overwrite=true` to apply changes while keeping IDs, `createNewCopies=true` for independent copies |
+| IDs | Remove references (ES\|QL, by value) or create objects with chosen IDs. The same ID cannot be used in another space of the same Kibana |
+| Rule API keys | Create and edit rules with a dedicated account. Add an alert for rule execution failures |
+| Encryption key | The same value on every Kibana instance, kept in a secrets manager. On rotation, keep the old key in `decryptionOnlyKeys` |
+| Settings that must not change | Preconfigured connectors and Fleet preconfiguration in `kibana.yml` |
+| Kibana upgrades | After Elasticsearch, with every instance stopped. Take a snapshot with the `kibana` feature state first |
 
 ## References
 

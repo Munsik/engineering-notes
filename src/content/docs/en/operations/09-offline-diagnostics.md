@@ -13,6 +13,7 @@ This article starts with what the support diagnostic tool collects, then covers 
 :::note[Scope]
 - Elasticsearch 9.x, self-managed. The official documentation and the support-diagnostics repository were rechecked in November 2026.
 - The collection script is in [`labs/operations/offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh). Every request is a GET.
+- The 37 requests in the script were called on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. `_nodes/shutdown` returns 403 on ECH because it needs operator privileges, and `_cluster/allocation/explain` returns 400 when there are no unassigned shards. The script itself was only syntax-checked (`bash -n`, ShellCheck).
 :::
 
 ## What the support diagnostic tool collects

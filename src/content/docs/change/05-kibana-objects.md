@@ -13,6 +13,7 @@ Kibana 객체를 종류별로 어디서 관리하고, 환경 사이에 어떻게
 - Kibana 9.5.x 기준입니다. 공식 문서와 Kibana API reference는 2026년 11월에 다시 확인했습니다.
 - Dashboards API와 Visualizations API는 9.4에서 tech preview, 9.5에서 GA입니다.
 - 명령 모음과 export 스크립트는 [`labs/change/kibana-objects/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/kibana-objects)에 있습니다.
+- data view 생성, space 사이 복사, export와 import 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 셸 스크립트는 같은 API를 브라우저에서 호출해 확인하고, 스크립트 자체는 문법 검사(`bash -n`, ShellCheck)만 했습니다.
 :::
 
 ## 객체 종류별 관리 경로
@@ -55,7 +56,7 @@ import 옵션은 셋이고, 서로 함께 쓸 수 없는 조합이 있습니다.
 
 ![saved objects Import 옵션. ID를 유지하려면 Check for existing objects와 덮어쓰기를, 새 ID가 필요하면 Create new objects with random IDs를 고릅니다.](../../../assets/change/saved-objects-import-options.jpg)
 
-space 사이로 복사하는 `POST /api/spaces/_copy_saved_objects`는 `createNewCopies`의 기본값이 `true`입니다([Copy saved objects between spaces](https://www.elastic.co/docs/api/kibana/operation/operation-post-spaces-copy-saved-objects)). 기본값 그대로 복사하면 ID가 새로 생겨서, 같은 ID로 관리하려던 계획이 깨집니다. ID를 유지하려면 `createNewCopies: false`와 `overwrite: true`를 명시합니다.
+space 사이로 복사하는 `POST /api/spaces/_copy_saved_objects`는 `createNewCopies`의 기본값이 `true`입니다([Copy saved objects between spaces](https://www.elastic.co/docs/api/kibana/operation/operation-post-spaces-copy-saved-objects)). 기본값 그대로 복사하면 ID가 새로 생겨서, 같은 ID로 관리하려던 계획이 깨집니다. ID를 유지하려면 `createNewCopies: false`와 `overwrite: true`를 명시합니다. 다만 이것은 서로 다른 Kibana 사이에서만 통합니다. 2026년 11월 lab(Kibana 9.5.5)에서 같은 Kibana의 다른 space로 위 옵션을 주고 복사하자, 대상 space에는 새 ID(`destinationId`)로 들어가고 원래 ID는 `originId`로 남았습니다. import도 같았고, 같은 ID로 다른 space에 `PUT /api/dashboards/{id}`를 보내면 409 conflict가 났습니다. 같은 Kibana 안에서 개발, 검증, 운영 space를 나눠 쓴다면 ID 대신 `originId`로 추적하거나, 환경별로 다른 ID를 씁니다. 같은 옵션으로 다시 복사하면 새 객체가 늘지 않고 처음 만든 `destinationId`를 덮어씁니다.
 
 ```bash
 # 특정 타입을 space 단위로 export. 관련 객체까지 포함
@@ -82,7 +83,7 @@ dashboard는 data view와 library visualization을 ID로 참조합니다. 자동
 | ID를 정해서 만든다 | dashboard와 visualization은 `PUT /api/dashboards/{id}`, `PUT /api/visualizations/{id}`로 만들고, data view는 Data views API의 `POST`에 `id`를 넣거나 UI에서 custom data view ID를 지정 |
 | Terraform에 맡긴다 | provider가 환경별 ID 대응을 추적 |
 
-ID는 사람이 읽을 수 있는 이름으로 짓습니다. `logs-web-prod` 같은 data view ID, `web-logs-overview` 같은 dashboard ID는 로그와 diff에서 바로 알아볼 수 있습니다. 같은 클러스터 안에서 space만 다르면 같은 ID를 space마다 쓸 수 있습니다. 요청 URL에 `/s/<space_id>`를 붙여 대상 space를 정합니다.
+ID는 사람이 읽을 수 있는 이름으로 짓습니다. `logs-web-prod` 같은 data view ID, `web-logs-overview` 같은 dashboard ID는 로그와 diff에서 바로 알아볼 수 있습니다. 요청 URL에 `/s/<space_id>`를 붙여 대상 space를 정합니다. 앞에서 본 것처럼 한 Kibana 안에서는 다른 space에 같은 ID를 다시 쓸 수 없으므로, 환경을 space로 나눴다면 ID에 환경 이름을 넣습니다.
 
 ```console
 POST kbn:/api/data_views/data_view
@@ -181,6 +182,19 @@ Fleet 객체를 Terraform으로 관리하는 조직에서 반복해서 들은 �
 - UI에서 integration을 먼저 업그레이드하면 코드의 integration policy 정의와 어긋납니다. 업그레이드는 코드에서 버전을 바꾸는 것으로만 합니다. UI의 integration policy 화면에서 요청 내용을 보면(Preview API request) 코드에 옮길 정의를 얻을 수 있습니다.
 - agent가 등록된 agent policy는 지울 수 없습니다. 코드에서 policy를 교체(삭제 후 생성)하게 만들면 `apply`가 실패합니다. policy는 교체하지 않고 수정하도록 코드를 짜고, 정말 바꿔야 하면 agent를 새 policy로 먼저 옮깁니다.
 - UI에서 시험 삼아 만든 policy에 agent를 붙여 두면 나중에 코드로 정리할 때 같은 문제가 생깁니다. 시험은 검증 환경에서 합니다.
+
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| 관리 도구 | 객체마다 하나. 같은 객체를 두 도구가 관리하지 않음 |
+| saved objects NDJSON | opaque 데이터로 다룸. `coreMigrationVersion`, `typeMigrationVersion`을 지우지 않음. import는 같거나 더 새 버전으로만 |
+| import 옵션 | ID를 유지해 반영할 때는 `overwrite=true`, 독립 복사본이 필요할 때는 `createNewCopies=true` |
+| ID | 참조를 없애거나(ES\|QL, by value) ID를 정해서 만듦. 같은 Kibana의 다른 space에는 같은 ID를 쓸 수 없음 |
+| rule의 API key | 전용 계정으로 만들고 수정. rule 실행 실패를 보는 alert를 따로 둠 |
+| encryption key | 모든 Kibana 인스턴스에 같은 값, 비밀 관리 도구에 보관. 교체할 때 이전 key는 `decryptionOnlyKeys`에 |
+| 바뀌면 안 되는 설정 | `kibana.yml`의 preconfigured connector, Fleet preconfiguration |
+| Kibana 업그레이드 | Elasticsearch 다음, 모든 인스턴스를 내린 뒤. `kibana` feature state snapshot을 먼저 만듦 |
 
 ## 참고 문서
 

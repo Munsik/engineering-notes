@@ -14,6 +14,7 @@ So decide the validation method and the cutover order at the same time as you ch
 - The target is Elasticsearch 9.5.x. The official documentation was rechecked in November 2026.
 - This article does not evaluate other platforms. It only notes compatibility differences that can be confirmed from public material.
 - Commands and validation scripts are in [`labs/change/data-migration.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-migration.console).
+- Remote reindex was not run because there was no source cluster. The same request without the `remote` block was run between lab data streams to check the rest of the settings (`size`, `query`, `op_type: create`) (November 30, 2026, Elastic Cloud Hosted 9.5.5).
 :::
 
 ## Comparing migration methods
@@ -138,6 +139,18 @@ flowchart LR
 - If applications point at an alias instead of an index name, the cutover is a single alias swap.
 - Keep writing to the source during the observation period even after reads have switched. If something goes wrong, only the reads need to switch back.
 - Move Kibana objects (dashboards, rules) with the methods in [05](../05-kibana-objects/) and [06](../06-dashboards-as-code/). Visualization objects from other platforms have a different format, so plan on rebuilding them.
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Method | Reindex from remote or re-collection to clean up mappings, snapshots to move fast, Logstash or re-collection for other platforms |
+| Large volumes | Re-collect or reindex recent data; use snapshots or archives for older data |
+| Order | Move definitions such as templates, pipelines and ILM before data, and check them with simulate |
+| Analyzers | Run the same text through `_analyze` on both sides and compare the tokens |
+| Reindex from remote | `op_type: create` for data streams. No slicing, so split by time range and run in parallel. Lower `size` for large documents |
+| Validation | Four steps: document counts, sample documents, aggregation results, search results. Use the same `time_zone` for per-day comparisons |
+| Cutover | Split migration and dual ingest at one cutoff time. Switch reads with an alias and keep writing to the source during the observation period |
 
 ## References
 

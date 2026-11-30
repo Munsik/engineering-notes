@@ -13,6 +13,7 @@ Changing settings before working out the scope hides the cause. So first split t
 :::note[Scope]
 - Elasticsearch 9.x. The official documentation and Elasticsearch source were rechecked in November 2026. Where features went GA in different versions, the text says so.
 - The commands are in [`labs/operations/slow-cluster.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/slow-cluster.console).
+- The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, requests that change cluster settings were sent with `null` instead of a value, to check only that the setting names are accepted.
 :::
 
 ## Start with the scope

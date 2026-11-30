@@ -81,6 +81,17 @@ Elastic Cloud에서는 ML node autoscaling을 켜 두면 필요한 만큼 node�
 
 job은 ML node에 자리를 받아야 열립니다. 자리가 없을 때 에러 대신 기다리게 하고 싶다면 job의 `allow_lazy_open`을 켜세요.
 
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| `model_memory_limit` | estimate API로 출발점을 잡고 PoC의 `peak_model_bytes`를 보고 여유를 둠 |
+| `hard_limit` | datafeed만 다시 켜지 않음. 한도를 올리거나 cardinality를 줄임 |
+| 큰 job | 전용 결과 index, model plot은 끄거나 `terms`로 일부만 |
+| 결과 보관 | `results_retention_days`로 정함. 시스템 annotation도 같이 지워짐 |
+| `background_persist_interval` | 모델이 크면 너무 짧게 두지 않음 |
+| ML node | 직접 구축은 ML 전용 node. Elastic Cloud는 autoscaling, 자리가 없으면 기다리게 하려면 `allow_lazy_open` |
+
 ## 참고 문서
 
 - [Working with anomaly detection at scale](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)

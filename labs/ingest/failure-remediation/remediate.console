@@ -22,7 +22,7 @@ PUT _index_template/lab-remedy
   }
 }
 
-# 1) 되살리기 전에 failure store를 rollover해서, 작업 중 새로 생기는 실패와 섞이지 않게 한다
+# 1) 재처리 전에 failure store를 rollover해서, 작업 중 새로 생기는 실패와 섞이지 않게 한다
 POST logs-lab.remedy-default::failures/_rollover
 
 # 2) 실패 종류를 나눈다: error.pipeline이 있으면 ingest pipeline 실패, 없으면 mapping(색인) 실패
@@ -32,7 +32,7 @@ GET logs-lab.remedy-default::failures/_search
   "aggs": { "kind": { "terms": { "field": "error.type" } }, "pipeline": { "missing": { "field": "error.pipeline" } } }
 }
 
-# 3) 되살리기 pipeline: failure 문서에서 원본(document.source)을 꺼내고, 잘못된 값을 고친 뒤 원래 data stream으로 보낸다
+# 3) 재처리 pipeline: failure 문서에서 원본(document.source)을 가져오고, 잘못된 값을 고친 뒤 원래 data stream으로 보낸다
 PUT _ingest/pipeline/lab-remedy-restore
 {
   "processors": [

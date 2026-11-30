@@ -1,6 +1,10 @@
 # 06. Dashboard CI/CD
 
-Kibana Dashboards API(9.5 GA)로 dashboard를 Git에 두고 배포하는 예시입니다. 공식 문서와 API reference 기준으로 작성했습니다. `deploy.sh`와 같은 `PUT` 요청은 9.5.5 lab에서 201과 패널 표시를 확인했고, 나머지 스크립트는 실행하지 않았습니다.
+Kibana Dashboards API(9.5 GA)로 dashboard를 Git에 두고 배포하는 예시입니다. 스크립트가 보내는 `PUT`, `GET` 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 같은 순서로 호출해 확인했고, 스크립트 자체는 `bash -n`과 ShellCheck로 문법만 검사했습니다.
+
+예시 dashboard는 `export.sh`로 받은 형태(GET 응답의 `data`, key 정렬)입니다. 손으로 쓴 최소 정의를 배포하면 Kibana가 기본값 필드를 채워 저장하므로 `verify.sh`와 `drift.sh`가 항상 차이를 보고합니다. 새 dashboard는 한 번 배포한 뒤 `export.sh`로 다시 받아 커밋합니다. lab에서 export된 정의는 `PUT` 후 되읽어도 그대로였습니다.
+
+같은 Kibana의 다른 space에 같은 ID로 `PUT`하면 409 conflict가 납니다. `staging`과 `production`이 한 Kibana의 space라면 dashboard ID를 환경마다 다르게 둡니다.
 
 | 파일 | 하는 일 |
 | --- | --- |

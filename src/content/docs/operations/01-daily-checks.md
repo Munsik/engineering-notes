@@ -13,6 +13,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 명령 모음은 [`labs/operations/daily-checks.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/daily-checks.console)에 있습니다.
+- 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다.
 :::
 
 ## 한 번에 보기: health report

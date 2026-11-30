@@ -280,6 +280,18 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/model_snapshots/<snapshot_id>/_r
 POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 ```
 
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Labs 1 and 2 | Put symptoms you want to see together in one advanced job. Split out metrics that need aggregation input or forecasting |
+| Lab 3 | Candidate root-cause entities by influencer score, starting with those that appear across detectors |
+| Lab 4 | Drop known-good clients and small counts from results with a filter list and custom rules. Use `skip_model_update` if they must also stay out of training |
+| Lab 5 | Put known events in a calendar before they are analyzed |
+| Lab 6 | An Anomaly detection rule together with a jobs health rule |
+| Lab 7 | No forecast is produced for population detectors |
+| Lab 8 | Revert a snapshot if the model breaks; reset to retrain from scratch |
+
 ## Lab 9. Clean up
 
 ```json

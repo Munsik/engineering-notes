@@ -13,6 +13,7 @@ This article goes through reading the advisory, deciding whether it applies, cho
 :::note[Scope]
 - Elastic Stack 9.x. The official pages were rechecked in November 2026.
 - The version inventory script is in [`labs/change/version-inventory.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/version-inventory.sh).
+- The Elasticsearch, Kibana and Fleet APIs the script calls were called on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 to check the response structure. The script itself was only syntax-checked (`bash -n`, ShellCheck).
 :::
 
 ## Where official information is published
@@ -115,6 +116,18 @@ Separating "version in range" from "conditions apply" lets the security team jud
 - The EOL dates of the versions in use, in the calendar
 - A regular patch cycle that moves to the latest patch of the same minor every quarter. If patches are put off, a security advisory forces you to skip several patches at once and the change gets bigger
 - The test environment kept on the same version as production
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Getting notices | Connect the security announcement RSS to a team channel. Decide in advance who receives and who judges |
+| Judging a notice | Check separately whether the version is affected and whether the trigger conditions apply |
+| Version inventory | Collected automatically every week, before any notice |
+| Bundled JDK vulnerabilities | Follow the ESA if there is one. If not, explain with the official statement and support policy. A separate JDK is yours to manage |
+| Target version | The latest patch of the current minor. If that minor is out of maintenance, a supported minor. If you need time, apply mitigations first |
+| Reporting | A template that separates version applicability, condition applicability, mitigation status and the action plan |
+| Routine | Quarterly patch cycle, EOL dates on the calendar, staging kept on the production version |
 
 ## References
 

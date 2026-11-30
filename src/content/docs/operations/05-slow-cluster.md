@@ -12,6 +12,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch 9.x 기준입니다. 공식 문서와 Elasticsearch 소스는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 적었습니다.
 - 명령 모음은 [`labs/operations/slow-cluster.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/slow-cluster.console)에 있습니다.
+- 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했습니다.
 :::
 
 ## 범위부터 구분한다

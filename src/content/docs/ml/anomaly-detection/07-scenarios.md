@@ -269,6 +269,22 @@ Kibana 샘플 웹 로그 module은 세 가지 관점을 job 3개로 나눠서 �
 같은 화면에서 증상을 같이 보는 게 목적이라면 detector를 묶으세요. forecast, aggregation, bucket span, alert 정책 중 하나라도 따로 가져가야 한다면 job을 나누는 게 낫습니다.
 Elastic이 샘플 module을 job 3개로 나눈 것도, job마다 맞는 입력 방식(aggregation)과 forecast를 살리려는 선택으로 보입니다.
 
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| 전체 건수 급감 | `low_count`, split 없음 |
+| 값마다 규모가 다른 지표 | `partition` |
+| entity 자신의 과거와 다른 것 | `by`. 바깥 단위는 `partition`과 겹쳐 씀 |
+| 집단과 다른 entity | `over`(population) |
+| 드문 값 | `rare`, 짧은 bucket span |
+| 수집이 끊긴 source | `low_count`, `partition`, `use_null` |
+| 평소와 다른 시각 | `time_of_day` |
+| 로그 메시지 패턴 변화 | categorization |
+| 용량 추세 | forecast. population, `rare`, `time_of_day` detector는 forecast가 안 됨 |
+| 업무상 의미 없는 값 | custom rule |
+| detector 묶기 | 같은 화면에서 증상을 같이 보려면 한 job. forecast, aggregation, bucket span, alert 정책이 다르면 나눔 |
+
 ## 참고 문서
 
 - [Kibana anomaly detection job wizards (제공 구성 목록)](https://www.elastic.co/docs/reference/machine-learning/supplied-anomaly-detection-configurations)

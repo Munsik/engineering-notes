@@ -244,6 +244,18 @@ Recheck detection quality in production the same way as in [validate before turn
 Elastic Agent Builder can create anomaly detection jobs through conversation. It is experimental on both Elastic Cloud Serverless and Elastic Stack 9.6. According to the documentation, the agent explores the data, tests a configuration against historical data, and creates a real-time job once the user approves the results.
 :::
 
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Before enabling alerts | Write success criteria first, run on historical data, match against known incidents, count the alert volume |
+| Alert rules | An Anomaly detection rule together with a jobs health rule |
+| Split jobs | Combine them with the overall buckets API and `top_n`. Give jobs `groups` |
+| Order of setting changes | Stop the datafeed and close the job, change it, check the datafeed with `_preview`, then reopen |
+| Failures | Start with `memory_status`. If failed, force stop and force close, then restart; if it repeats, read the node logs |
+| Broken model | Revert a snapshot or reset |
+| Quality in production | Recheck with the same validation method, adding new incidents to the list |
+
 ## References
 
 - [Generating alerts for anomaly detection jobs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)

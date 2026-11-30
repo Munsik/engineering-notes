@@ -143,6 +143,17 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 | Job reset | Retrain from scratch with the same settings | Results and model state are deleted. Handy when rerunning lab data |
 | Clone and rerun | Retrain with changed settings (including adding detectors or changing the bucket span) | Needs the training period again. Run it after the rules are settled |
 
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Handling noise | Split by cause first. Decide whether to drop only the result (`skip_result`) or keep it out of training (`skip_model_update`) |
+| Custom rules | Attached per detector and applied only to future results. Change them with the datafeed stopped and the job closed |
+| Known events | Scheduled events in a calendar, registered before the period is analyzed. Leave recurring patterns out |
+| Excluding a time of day | A calendar rather than the `time` condition of a custom rule |
+| DST | A DST calendar in the time zone where the data is produced. Not needed for Korean data only |
+| Cleaning up past results | Clone the job and run it again |
+
 ## References
 
 - [Customizing detectors with custom rules](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-detector-custom-rules)

@@ -1,4 +1,4 @@
-"""failure store 되살리기 시험. remediate.console과 같은 절차를 실행하고 건수를 기록한다."""
+"""failure store 재처리 시험. remediate.console과 같은 절차를 실행하고 건수를 기록한다."""
 import json, os, re, time, requests
 ES = os.environ.get("ES", "http://localhost:9200")
 S = requests.Session()

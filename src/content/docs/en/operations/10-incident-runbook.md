@@ -13,6 +13,7 @@ This runbook puts the diagnostic procedures from 01 to 09 in the order of an inc
 :::note[Scope]
 - Elasticsearch 9.x, self-managed. The official documentation was rechecked in November 2026.
 - The commands for preserving information are in [`labs/operations/incident-first-30min.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/incident-first-30min.console) and [`offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh).
+- The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. `_cluster/allocation/explain` returns 400 when there are no unassigned shards.
 :::
 
 ## Timeline

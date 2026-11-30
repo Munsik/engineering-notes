@@ -182,6 +182,18 @@ A design that follows the cause across different jobs by joining their results o
 
 Influencers are calculated by checking whether the anomaly goes away when the data with a given value is removed and the bucket is evaluated again. So only statistically meaningful influencers show up in the results.
 
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Choosing the tool | Threshold rules when the normal range is a number or set by regulation, SLOs for user-facing targets, anomaly detection when normal differs by time and entity |
+| Starting point | A single metric job on one key metric |
+| What cannot change after creation | `bucket_span`, detectors, influencers. To change them, clone and retrain |
+| Grouping detectors | One job for symptom metrics of the same service at the same bucket span. Separate jobs when bucket span, datafeed, aggregation, forecasting or alert policy differ |
+| How to split | `partition` when values differ in scale, `by` to compare with its own past, `over` to compare with the population |
+| Influencers | Usually three or fewer. More for security investigations, but check memory and result volume in the PoC |
+| Detector descriptions | Always set `detector_description` |
+
 ## References
 
 - [Job types](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-anomaly-detection-job-types)

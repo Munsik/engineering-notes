@@ -14,6 +14,7 @@ The cause is always the same: someone edited managed assets that Elastic install
 - Elasticsearch, Kibana and Fleet 9.5.x. The official documentation was rechecked in November 2026, and the structure of built-in templates was checked in the Elasticsearch source code (`x-pack/plugin/core/template-resources`).
 - Features arrived in different versions. Package-level `@custom` component templates are GA from 9.1, and namespace index templates from 9.5.
 - The commands are in [`labs/change/managed-assets.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/managed-assets.console).
+- The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, `logs@custom` and the data stream `@custom` pipeline were created under other names to check that the requests are accepted and that the pipeline works (`_simulate`).
 :::
 
 ## Who overwrites managed assets, and when
@@ -136,6 +137,14 @@ PUT _component_template/logs@custom
 ![Details of the `logs-nginx.access-default` data stream after rollover. The Successful ingest lifecycle has changed to `logs-90d` and is shown as Inherited.](../../../../assets/change/data-stream-ilm-after-custom.jpg)
 
 The new setting applies from the backing index created at the next rollover. To check right away, roll over the target data stream. Existing backing indices stay on the old policy, so to apply the new policy to them too, change `index.lifecycle.name` separately with `PUT <index>/_settings`. In that case the current phase finishes under the old definition, and the new policy applies from the next phase ([ILM in 04](../04-data-definitions/#ilm-policy-changes)).
+
+:::caution[A type-wide `@custom` also replaces integration-specific ILM policies]
+In integration templates `logs@custom` comes after `@package`, so it also overrides the ILM policy an integration sets in its `@package`. On a November 2026 lab (Elastic Cloud Hosted 9.5.5), after this setting was in place, the next backing indices of the `logs-ti_abusech.*` data streams got `logs-90d` instead of their integration-specific policies (`logs-ti_abusech.url-default_policy` and so on). Before setting it type-wide, check whether any integration uses its own policy, and if one does, narrow the scope to a data stream or package level `@custom`.
+
+```console
+GET _component_template/*@package?filter_path=component_templates.name,component_templates.component_template.template.settings.index.lifecycle
+```
+:::
 
 ### The `@custom` layers of pipelines
 
@@ -264,6 +273,20 @@ For both [08. Major upgrades](../08-major-upgrade/) and minor upgrades, check th
 - Which integrations upgrade automatically?
 - Do your own pipeline names overlap with the `@custom` convention?
 - If you modified prebuilt rules, what survives an update at your subscription tier?
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Managed assets | Do not edit them. Upgrades and reinstalls overwrite them |
+| Where to change things | Settings and mappings in an `@custom` component template, processing in an `@custom` pipeline, retention in a new ILM policy referenced from `@custom` |
+| `@custom` scope | The narrowest level that does the job. A type-wide `logs@custom` also overrides integration-specific ILM policies |
+| What goes into `@custom` | Settings unrelated to the data structure, such as shard count, ILM policy name and refresh interval. Mapping changes limited to new fields |
+| Per-namespace settings | Namespace index templates from 9.5. Avoid cloning integration templates |
+| User template priority | Below 100 with Fleet. Above 500 to override broad patterns without Fleet |
+| Private pipeline names | Do not match the `@custom` naming pattern. Call them from an `@custom` pipeline |
+| Dashboards, prebuilt rules | Duplicate and edit the copy. For rules, use an exception when that solves it |
+| Environments already edited | Save the current definitions, compare them with reference definitions, move only the needed changes to `@custom`, then reinstall |
 
 ## References
 

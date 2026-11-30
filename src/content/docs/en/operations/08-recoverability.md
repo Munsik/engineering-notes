@@ -14,6 +14,7 @@ Recoverability cannot be built after the failure. It is decided by everyday desi
 - Elasticsearch 9.x, self-managed. The official documentation was rechecked in November 2026.
 - On Elastic Cloud Hosted and ECE, the platform handles zone placement and you cannot set node attributes yourself, so the shard allocation awareness settings are not used. Elastic Cloud Hosted comes with a `cloud-snapshot-policy` SLM policy by default.
 - The commands are in [`labs/operations/recoverability.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/recoverability.console).
+- The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The repository name was changed to the lab's (`found-snapshots`), and the allocation setting was sent with `null` instead of a value to check only the setting name. The node exclusion was set with a node name that does not exist and removed right away.
 :::
 
 ## Start with recovery goals

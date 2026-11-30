@@ -14,6 +14,7 @@ The official documentation also says no other problem can be solved until the ma
 - Elasticsearch 9.x on Linux, self-managed. The official documentation was rechecked in November 2026.
 - Discovery and master election work the same way on Elastic Cloud Hosted, ECE and ECK. You just cannot change the settings yourself.
 - The commands are in [`labs/operations/unstable-cluster.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/unstable-cluster.console).
+- All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200. The OS commands and log searches could not be run on the lab and were not checked.
 :::
 
 ## Read the logs, not the stats

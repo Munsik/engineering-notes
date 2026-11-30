@@ -14,6 +14,7 @@ Configuration changes that are not version upgrades also differ in impact and or
 - Elasticsearch 9.5.x, self-managed. The official documentation was rechecked in November 2026.
 - On ECH and ECE, the platform manages node replacement, restarts, certificates and the JDK. On ECK, the operator applies manifest changes in a rolling fashion.
 - The commands are in [`labs/change/cluster-config.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/cluster-config.console).
+- The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, requests that change cluster settings were sent with `null` instead of a value, to check only that the setting names are accepted. Voting configuration exclusions were not run.
 :::
 
 ## Impact by change
@@ -176,6 +177,19 @@ POST _snapshot/new-repo/_analyze?blob_count=100&max_blob_size=10mb&timeout=300s
 Use repository analysis when using S3-compatible storage or a NAS as a snapshot repository for the first time, after changing storage firmware or gateways, and when snapshots occasionally fail for unknown reasons. The official documentation says some storage that claims S3 compatibility does not behave the way Elasticsearch requires. The analysis puts real read and write load on the repository, so avoid business hours, and for a production repository run it when no snapshots are running. Start with small `blob_count` and `max_blob_size` values and increase them.
 
 Registering the same repository as writable on two clusters at the same time can corrupt it. If another cluster needs to read it, register it with `readonly: true`. For a repository used by searchable snapshots, deleting the old repository loses the frozen data ([Data 05](../../data/05-tiers-and-retention/)). Before replacing it, check which repository your searchable snapshot indices use.
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Static settings, patches | Rolling restart. Afterwards, check that no temporary settings (`allocation.enable` and so on) are left |
+| Removing a data node | Drain shards first with allocation exclude. Check that the remaining nodes stay under the low watermark |
+| Replacing master-eligible nodes | Add the new node first and replace one at a time. Use voting configuration exclusions only when removing half or more at once |
+| Changing node roles | Drain shards before removing the data role. For a new tier, add the nodes first and enable the ILM phase later |
+| TLS certificates | Check expiry regularly on every node with `_ssl/certificates`. A CA change starts with the list of clients |
+| Dynamic cluster settings | `persistent` only. Remove with `null`. Keep request files in Git and change them through PRs |
+| Security configuration | Takes effect immediately, so first find the users, role mappings and keys that use it. Recreate a key to narrow it |
+| Replacing a snapshot repository | Check the new repository with repository analysis. Keep the old one registered as `readonly` |
 
 ## References
 

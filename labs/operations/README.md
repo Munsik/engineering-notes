@@ -8,9 +8,21 @@
 | [`red-yellow.console`](red-yellow.console) | 02. RED와 YELLOW |
 | [`node-triage.console`](node-triage.console) | 03. 노드 장애 |
 | [`disk-full.console`](disk-full.console) | 04. 디스크 부족 |
-| [`slow-cluster.console`](slow-cluster.console) | 05. 느려짐 |
+| [`slow-cluster.console`](slow-cluster.console) | 05. 성능 저하 |
 | [`expensive-queries.console`](expensive-queries.console) | 06. 무거운 query |
 | [`unstable-cluster.console`](unstable-cluster.console) | 07. 불안정한 클러스터 |
 | [`recoverability.console`](recoverability.console) | 08. 복구 가능성 |
 | [`offline-collect.sh`](offline-collect.sh) | 09. 폐쇄망 점검. 쉘에서 실행하는 GET 수집 스크립트 |
 | [`incident-first-30min.console`](incident-first-30min.console) | 10. 첫 30분 |
+
+## 실행 확인
+
+2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모든 요청을 실행했습니다(`.console` 84건, `offline-collect.sh`의 요청 37개). 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했습니다. 존재하지 않는 설정 이름은 `null`이어도 400(`not recognized`)이 돌아오므로 이름 확인에는 충분합니다.
+
+| 결과 | 요청 | 이유 |
+| --- | --- | --- |
+| 400 | `GET _cluster/allocation/explain`(body 없이) | 할당되지 않은 shard가 없을 때의 정상 응답 |
+| 403 | `GET _nodes/shutdown`(`offline-collect.sh`) | Elastic Cloud Hosted에서는 operator 권한이 필요. self-managed에서는 200 |
+| 그 밖 | 모두 200 | 저장소 이름은 `found-snapshots`, 노드 제외는 존재하지 않는 이름으로 넣었다가 바로 지움 |
+
+OS 명령(`dmesg`, `sysctl`, `journalctl` 등)은 lab에서 실행할 수 없어 확인하지 않았습니다.

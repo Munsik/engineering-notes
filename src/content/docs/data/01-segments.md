@@ -280,6 +280,18 @@ stateDiagram-v2
 20%는 TieredMergePolicy가 삭제 문서를 많다고 보는 기본 기준(`index.merge.policy.deletes_pct_allowed`, 소스 `MergePolicyConfig.java`)에서 가져온 값입니다.
 `@timestamp`가 있어 LogByteSizeMergePolicy를 쓰는 인덱스에는 이 기준이 없습니다. 삭제 비율로 merge 대상을 고르지 않기 때문에 update나 delete가 많으면 삭제 문서가 더 오래 남을 수 있습니다(같은 소스, [lucene#16701](https://github.com/apache/lucene/issues/16701)). 두 policy의 차이는 [다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다)에서 다룹니다.
 
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| 대량 적재 중 refresh | `refresh_interval: -1`. 검색이 없는 index는 기본값이어도 search idle로 비슷하게 동작하지만, dashboard나 rule이 30초 안에 검색하면 1초 refresh로 돌아감 |
+| 검색에 바로 보여야 할 때 | 기본 1초 refresh를 유지하고 segment와 merge 부담을 감안 |
+| `translog.durability` | 기본 `request`. `async`는 장애 때 마지막 fsync 이후 작업을 잃을 수 있음 |
+| 용량 측정 | merge 직후가 아니라 flush 뒤에. `store.size` 캐시(10초)도 기다림 |
+| update가 많은 index | 삭제 문서는 merge가 그 segment를 다시 쓸 때 돌아옴. Tiered index에서 `docs.deleted`가 20%를 오래 넘는지 봄 |
+| 공간이 돌아오지 않을 때 | replica가 내려가 있거나 CCR follower가 밀려 retention lease가 잡고 있는지 확인 |
+| 점검 순서 | `_cat/segments`, 삭제 문서 비율, refresh 횟수, translog 크기, retention lease |
+
 ## 참고 문서
 
 - [Near real-time search](https://www.elastic.co/docs/manage-data/data-store/near-real-time-search)

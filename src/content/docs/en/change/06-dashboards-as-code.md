@@ -13,7 +13,7 @@ With the Dashboards API going GA in Kibana 9.5, dashboards can be handled as rea
 :::note[Scope]
 - Kibana 9.5.x. The Dashboards API and Visualizations API are tech preview in 9.4 and GA in 9.5 ([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).
 - The Terraform `elasticstack_kibana_dashboard` resource is tech preview.
-- Scripts, sample dashboards and the GitHub Actions workflow are in [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code). They were written from the official documentation and API reference and were not run on the lab cluster.
+- Scripts, sample dashboards and the GitHub Actions workflow are in [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code). The `PUT` and `GET` requests the scripts send were called in the same order on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026; the scripts themselves were only syntax-checked (`bash -n`, ShellCheck).
 :::
 
 ## What changed
@@ -157,7 +157,9 @@ exit $fail
 
 ### Post-deployment checks
 
-After deploying, GET the dashboard again and compare it with the definition in Git. If the API fills in defaults for some fields, there will be differences. At first, check those differences and make the fields explicit in the Git definition. After that, no difference is the expected result.
+After deploying, GET the dashboard again and compare it with the definition in Git. The API stores fields missing from the request with default values. On a November 2026 lab (Kibana 9.5.5), after a `PUT` of a minimal hand-written definition, the read-back version had `options`, `filters`, `pinned_panels`, `tags` and `access_control` added, plus `id`, `sampling`, `styling` and `ignore_global_filters` on every panel and `color` on each metric. A hand-written definition therefore always fails the comparison below with `MISMATCH`.
+
+The first time, deploy it and then pull it back with `export.sh` and commit that. When I sent that version with `PUT` again and read it back on the lab, it matched exactly. From then on, edit the exported form, and no difference is the expected result.
 
 ![The "Web logs overview (as code)" dashboard deployed with the Dashboards API. It reads sample web logs without a saved data view object, and both metric panels show values.](../../../../assets/change/dashboard-deployed.jpg)
 

@@ -14,6 +14,7 @@ This article covers what to look at, against which thresholds, and how often.
 :::note[Scope]
 - Elasticsearch 9.x. The official documentation was rechecked in November 2026.
 - The commands are in [`labs/operations/daily-checks.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/daily-checks.console).
+- All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200.
 :::
 
 ## One view: the health report

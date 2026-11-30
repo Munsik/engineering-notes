@@ -11,6 +11,7 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch 9.x 기준입니다. 공식 문서와 known issues는 2026년 11월에 다시 확인했습니다.
+- 명령 모음은 [`labs/operations/disk-full.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/disk-full.console)에 있고, 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다.
 :::
 
 ## watermark 단계

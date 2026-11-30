@@ -13,6 +13,7 @@ So first work out how the node stopped, and if it is a memory problem, narrow do
 :::note[Scope]
 - Elasticsearch 9.x on Linux. The official documentation was rechecked in November 2026.
 - The commands are in [`labs/operations/node-triage.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/node-triage.console).
+- All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200. The OS commands could not be run on the lab and were not checked.
 :::
 
 ## Memory layout

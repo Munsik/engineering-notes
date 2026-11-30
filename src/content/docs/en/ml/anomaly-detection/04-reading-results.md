@@ -138,6 +138,17 @@ FROM .ml-anomalies
 | SORT max_score DESC NULLS LAST
 ```
 
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| When and who | "When" from the bucket score, "who" from that bucket's influencers ordered by `influencer_score` |
+| Root cause candidates | Entities that score high in several jobs at once |
+| Scores | A relative position within the job. High-variance periods and incomplete buckets score lower |
+| Alerts and reports | Use `initial_record_score` and `initial_anomaly_score`. Current scores can drop through renormalization |
+| Low scores | When several jobs show them at the same time, look at overall buckets |
+| Multiple detectors | Tell them apart by `detector_description` and `detector_index` |
+
 ## References
 
 - [View the results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results)

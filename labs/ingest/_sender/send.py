@@ -5,7 +5,7 @@
 메시지 형식(RFC 5424, structured data 없이 본문에 key=value):
   <134>1 2026-11-26T10:00:00.123+09:00 sender-01 labsend - - - run=run-01 seq=123 payload=...
 
-수신 쪽 ingest pipeline에서 run, seq를 labels.run, labels.seq(long)로 꺼내 저장한다.
+수신 쪽 ingest pipeline에서 run, seq를 labels.run, labels.seq(long)로 뽑아 저장한다.
 """
 import argparse
 import json

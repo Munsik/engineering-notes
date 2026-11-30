@@ -14,6 +14,7 @@ Elasticsearch does not block these queries by default. Whether to block them, an
 - Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features went GA in different versions, the text says so.
 - Most of the cluster settings below cannot be changed on Serverless. This article is written for self-managed and Elastic Cloud Hosted.
 - The commands are in [`labs/operations/expensive-queries.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/expensive-queries.console).
+- The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, the protection settings were sent with `null` instead of a value, to check only that the setting names are accepted.
 :::
 
 ## Risky query types

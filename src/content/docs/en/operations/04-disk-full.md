@@ -12,6 +12,7 @@ Disk problems are the most common outage and also the easiest to prevent. This a
 
 :::note[Scope]
 - Elasticsearch 9.x. The official documentation and known issues were rechecked in November 2026.
+- The commands are in [`labs/operations/disk-full.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/disk-full.console) and were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026.
 :::
 
 ## Watermarks

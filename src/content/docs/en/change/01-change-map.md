@@ -13,6 +13,7 @@ So change management starts with deciding what can change and where the source o
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x. The official documentation and the Terraform provider repository were rechecked in November 2026.
 - The commands are in [`labs/change/change-map.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-map.console).
+- All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200.
 :::
 
 ## Split it into four layers
