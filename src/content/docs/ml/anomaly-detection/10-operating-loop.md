@@ -110,7 +110,7 @@ Elastic 안에서 판정을 남길 수 있는 곳은 네 군데입니다.
 | 판정 index | 필드를 정해 두므로 집계가 쉬움. alert와 `LOOKUP JOIN` 가능 | 쓰는 방법을 만들어야 함 |
 | annotation | Single Metric Viewer와 Anomaly Explorer 차트에 보임 | Elasticsearch, Kibana 공개 API reference에서 annotation을 만드는 API를 찾지 못함. Kibana 화면에서 만듦 |
 
-![Stack Management Alerts 페이지에서 anomaly detection alert의 행 메뉴를 연 화면. Acknowledge, Mark as untracked, Snooze, Edit tags가 있고 페이지 제목 옆에 Technical preview 표시가 있습니다.](../../../../assets/ml-ad/loop-alert-row-actions.jpg)
+![Stack Management Alerts 페이지에서 anomaly detection alert의 행 메뉴를 연 화면. 이미 확인 처리한 alert라 Unacknowledge가 보이고, Mark as untracked, Snooze, Edit tags가 있습니다. 페이지 제목 옆에 Technical preview 표시가 있습니다.](../../../../assets/ml-ad/loop-alert-row-actions.jpg)
 
 제가 쓰는 방법은 이렇습니다. 판정은 판정 index에 정해진 값으로 남기고, 조사 과정은 Case에, 차트에서 다시 볼 메모는 annotation에 남깁니다. alert의 workflow status는 "누가 보고 있는지" 표시하는 용도로만 씁니다.
 

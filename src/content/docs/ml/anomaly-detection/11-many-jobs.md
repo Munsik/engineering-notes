@@ -43,9 +43,9 @@ datafeed 없이 `count` detector 하나만 둔 job을 600개 만들고, 25개씩
 | 3 | 301에서 500번 | 499번까지 약 56초, 500번은 붙지 않음 | 22.4GB |
 | 4 | 501에서 600번 | 붙지 않음 | 22.4GB |
 
-![Stack Management의 Machine Learning Overview. Nodes 영역에 ML node 1대(32GB)의 메모리 사용 막대가, 아래 Anomaly Detection Jobs 영역에 전체 733개, 열린 job 494개가 보입니다.](../../../../assets/ml-ad/many-jobs-ml-overview.jpg)
+![Stack Management의 Machine Learning Overview. Nodes 영역에 ML node 1대(32GB)의 메모리 사용 막대가, 아래 Anomaly Detection Jobs 영역에 전체 562개, 열린 job 493개가 보입니다.](../../../../assets/ml-ad/many-jobs-ml-overview.jpg)
 
-Stack Management의 **Machine Learning Overview**에서 node별 메모리 사용과 열린 job 수를 한 화면에 볼 수 있습니다. 위 화면은 job 480개를 다시 연 뒤입니다.
+Stack Management의 **Machine Learning Overview**에서 node별 메모리 사용과 열린 job 수를 한 화면에 볼 수 있습니다. 위 화면은 시험용 job 480개를 열어 둔 상태입니다(기존 job 13개 포함 493개).
 
 3단계에서 node의 열린 job이 기존 13개를 합쳐 정확히 512개가 됐고, 그 뒤 job은 모두 `opening` 상태로 남았습니다. 메모리는 1.4GB 남아 있었으니, 먼저 닿은 한계는 메모리가 아니라 node당 job 수였습니다.
 
