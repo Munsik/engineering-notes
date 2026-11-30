@@ -1,7 +1,7 @@
 ---
 title: Preparing a major upgrade on the assumption that you cannot roll back
 description: Plans a major upgrade from 8.x to 9.x on the assumption that it cannot be reverted. Why it cannot be reverted and the official basis for that, a comparison of rollback alternatives, a dedicated pre-upgrade snapshot, preparation, component order, checks on the day, rolling back Kibana, watching after the upgrade, and choosing a patch version.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 08. Major upgrades
   order: 8

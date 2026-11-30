@@ -1,7 +1,7 @@
 ---
 title: Operations checklist
 description: Designing anomaly detection alert rules and job health rules, viewing several jobs together, datafeed settings, the order for changing settings, failure handling, limitations, and checks for each rollout stage.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 06. Operations checklist
   order: 6

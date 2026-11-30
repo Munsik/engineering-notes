@@ -1,7 +1,7 @@
 ---
 title: Job design
 description: The parts of an anomaly detection job, how the Kibana wizards differ, when to group detectors in one job or split them, and how to design partition, by, over and influencers.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 01. Job design
   order: 1

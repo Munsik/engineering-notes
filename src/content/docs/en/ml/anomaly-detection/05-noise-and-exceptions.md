@@ -1,7 +1,7 @@
 ---
 title: Noise and exceptions
 description: Handling noise by type, custom rules (job rules) and filter lists, calendars and scheduled events, DST calendars, and restoring or rerunning models with snapshots.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 05. Noise and exceptions
   order: 5

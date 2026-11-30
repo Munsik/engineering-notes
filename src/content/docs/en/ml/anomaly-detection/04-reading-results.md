@@ -1,7 +1,7 @@
 ---
 title: Reading the results
 description: The difference between bucket, record and influencer results, how anomaly scores are set and renormalized, severity bands, and how to read a job with several detectors.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 04. Reading the results
   order: 4

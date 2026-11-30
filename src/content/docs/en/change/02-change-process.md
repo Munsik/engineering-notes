@@ -1,7 +1,7 @@
 ---
 title: A safe change procedure
 description: The order for handling a single change. Classifying changes as standard, normal or emergency, the test environment, change plans, pre-checks, alert suppression, execution, post-change checks, observation periods and rollback decisions, checking for performance regressions, and change freezes.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 02. Change procedure
   order: 2

@@ -1,7 +1,7 @@
 ---
 title: Changing cluster configuration without changing the version
 description: Covers cluster configuration changes that are not version upgrades. What to check, and in what order, for rolling restarts, adding and removing nodes, replacing master-eligible nodes, changing node roles, replacing TLS certificates, license expiry, JDK and OS changes, plugins, dynamic cluster settings, roles and API keys, and replacing snapshot repositories.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 07. Cluster configuration
   order: 7

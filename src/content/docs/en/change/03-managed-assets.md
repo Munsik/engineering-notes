@@ -1,7 +1,7 @@
 ---
 title: Do not edit managed assets directly
 description: Why and when hand-edited index templates, ingest pipelines, ILM policies, dashboards and prebuilt detection rules get reset after an upgrade or integration update, how to recognize managed assets, the @custom component template and pipeline layers, template priority, and the procedure for cleaning up an environment where they were already edited.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 03. Managed assets
   order: 3

@@ -1,7 +1,7 @@
 ---
 title: "When nodes keep leaving the cluster"
 description: When node-left keeps showing up in the logs or the master changes often, read why nodes left (disconnected, lagging, followers check retry count exceeded) in the elected master's log, tell network problems from overloaded nodes, find what makes the cluster state large (mapping explosion, shard and index counts), and set up master nodes.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 07. Unstable cluster
   order: 7

@@ -1,7 +1,7 @@
 ---
 title: Choosing an upgrade version when a security advisory comes out
 description: Where to find Elastic security advisories (ESA) and how to read them, how to tell whether your environment is affected using a per-component version inventory, how to judge bundled JDK vulnerabilities, criteria for choosing a patch version, a template for reporting to the security team, and a routine check schedule.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 09. Security advisories
   order: 9

@@ -1,7 +1,7 @@
 ---
 title: Managing dashboards as code and deploying them with CI/CD
 description: Build a pipeline that keeps dashboard definitions in Git with the Kibana Dashboards API, reviews them through pull requests, and deploys the same definition to a staging space and production. Covers reference portability, repository layout, deployment scripts, a GitHub Actions example, post-deployment checks, drift policy and a comparison with Terraform.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6

@@ -1,7 +1,7 @@
 ---
 title: "Where to start when the cluster is red or yellow"
 description: The difference between red and yellow, the order for reading the cause of unassigned shards with the health report and allocation explain, fixes for common causes, and the options and data loss when no copy is left.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 02. Red and yellow
   order: 2

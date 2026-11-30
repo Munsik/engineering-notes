@@ -1,7 +1,7 @@
 ---
 title: Bucket span and data preparation
 description: How to choose a bucket span, how much data training needs, filtering in the datafeed, late-arriving data, and sparse data and aggregated input.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 02. Bucket span and data
   order: 2

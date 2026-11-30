@@ -1,7 +1,7 @@
 ---
 title: Changing Elasticsearch data definitions
 description: When changes to index templates, component templates, mappings, ingest pipelines, ILM policies, data stream lifecycle, synonym sets, enrich policies and inference endpoints take effect, the APIs that preview the result before applying, breaking and non-breaking changes, impact analysis for field changes, and how integration and Agent version changes affect data structure.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 04. Data definitions
   order: 4

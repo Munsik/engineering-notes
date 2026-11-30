@@ -1,7 +1,7 @@
 ---
 title: "Not losing data when you lose a node"
 description: How to set replicas, master node count, zone and rack placement, and snapshot frequency and retention to match your recovery goals (how much data you can lose, how fast you need to be back), plus the official rolling restart procedure, safely removing a node, and recovery speed settings.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 08. Recoverability
   order: 8

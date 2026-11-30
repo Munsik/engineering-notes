@@ -1,7 +1,7 @@
 ---
 title: Memory and scale
 description: The settings to check first as jobs grow, including model_memory_limit, model pruning, results and snapshot retention, model plot and ML node layout.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 03. Memory and scale
   order: 3

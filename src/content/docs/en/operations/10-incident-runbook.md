@@ -1,7 +1,7 @@
 ---
 title: "The first 30 minutes of an incident"
 description: In order, what to do in the first 30 minutes after an incident alert. Confirming impact, preserving information before restarts, branching by symptom, the priority of mitigations, what not to do, file realm users when nobody can log in, what to attach to a support request, and a post-incident review template.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 10. First 30 minutes
   order: 10

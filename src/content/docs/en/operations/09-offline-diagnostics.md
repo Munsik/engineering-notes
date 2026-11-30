@@ -1,7 +1,7 @@
 ---
 title: "Checking a cluster when diagnostics cannot leave the site"
 description: When an air-gapped network or data transfer controls stop you from sending support diagnostic output, what the tool collects, what you can mask before sending, the APIs and collection script that gather the same information without the tool, and the order for reading the collected files.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 09. Offline diagnostics
   order: 9
