@@ -117,7 +117,7 @@ FROM logs-app-*
 ```
 
 - 지원하지 않는 query: DLS role query에는 `has_child`, `has_parent`, terms lookup, `now`가 들어간 date math를 쓸 수 없습니다. DLS가 걸린 사용자에게는 suggester가 무시됩니다.
-- request cache: role query를 stored script template으로 만들면 request cache가 꺼집니다. 대시보드처럼 같은 요청이 반복되는 화면은 inline template이나 고정 query를 씁니다.
+- request cache: role query를 stored script template으로 만들면 request cache가 꺼집니다. dashboard처럼 같은 요청이 반복되는 화면은 inline template이나 고정 query를 씁니다.
 - RAG와 agent: semantic 검색과 agent tool도 사용자 권한으로 돌면 DLS가 그대로 적용됩니다. [Search 07](../../search/07-context-assembly/#권한)에서 같은 방식으로 확인했습니다.
 
 ## 판단 기준 요약

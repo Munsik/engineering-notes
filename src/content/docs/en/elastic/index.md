@@ -1,7 +1,7 @@
 ---
 title: Elastic Stack
 description: Design and operating decisions for building and running Search, Observability and Security on the Elastic Stack, organized into collections by business problem.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 ---
 
 Elastic delivers Search, Observability and Security on top of a single engine, Elasticsearch ([Elastic](https://www.elastic.co/)). The use cases differ, but all of them collect, store and search data, so most operating problems are shared: shard design, ingest architecture, incident response, change management.

@@ -1,7 +1,7 @@
 ---
 title: "How metrics are stored differently from logs"
 description: How time series data streams (TSDS) build document IDs, the time range they accept and what happens to late data, past backing index creation in 9.5, storage size and downsampling, based on the official documentation and measurements on Elasticsearch 9.5.5.
-translatedFrom: da98e87b83a16d1b31d76aafb958a5a81e48ef0b
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: 07. Metrics and TSDS
   order: 7

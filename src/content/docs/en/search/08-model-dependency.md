@@ -1,7 +1,7 @@
 ---
 title: "Keeping search intact when the embedding model changes: model dependency and the switch procedure"
 description: How search breaks quietly when you change embedding models or an upgrade changes the default model. Default endpoints that differ by version, inference_id updates that accept a different model with the same dimensions, and the unit-length rule of dot_product are measured on Elasticsearch, followed by a no-downtime switch with a new index and an alias, and what to prepare for when you use EIS.
-translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: 08. Model dependency
   order: 8

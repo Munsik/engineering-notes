@@ -1,7 +1,7 @@
 ---
 title: "Use case: from anomaly detection to AI analysis and approval on a factory production network"
 description: Designing 13 anomaly detection jobs on MES logs, APM and host metrics from a manufacturing site, then calling a Workflow from the alert rule for first-pass AI analysis, an operator's decision and follow-up actions, in the order the production decisions have to be made.
-translatedFrom: cab588406674c9d4028818830c6e160e56cd1c88
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9

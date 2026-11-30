@@ -1,7 +1,7 @@
 ---
 title: "How to manage field count and mappings"
 description: What field count costs in heap and on the master, how standard, logsdb and failure store behave when the field limit is exceeded, how to handle field names that contain values, and mapping conflicts from template layering and integration upgrades, based on the official documentation and measurements on Elasticsearch 9.5.5.
-translatedFrom: da98e87b83a16d1b31d76aafb958a5a81e48ef0b
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: 06. Mappings and field count
   order: 6

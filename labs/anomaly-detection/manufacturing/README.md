@@ -12,7 +12,7 @@ Anomaly detection job 생성 API는 본문에 Dev Tools 형식으로 있습니�
 
 | 위치 | 예시 값 | 바꿀 내용 |
 | --- | --- | --- |
-| `consts.log_index` | `logs-mes-*` | MES 로그 인덱스 |
+| `consts.log_index` | `logs-mes-*` | MES 로그 index |
 | `consts.calendar_id` | `mes-planned-downtime` | 계획 정지 calendar ID |
 | `triage.connector-id` | `mfg-llm` | Kibana에 만든 AI connector ID |
 | `slack` step의 `connector-id` | `mfg-ops-slack` | Slack connector ID |

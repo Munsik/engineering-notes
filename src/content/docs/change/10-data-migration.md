@@ -1,6 +1,6 @@
 ---
 title: 다른 플랫폼과 구버전 데이터 이관
-description: 오래된 Elasticsearch나 OpenSearch 같은 다른 검색 플랫폼의 데이터를 Elasticsearch 9.x로 옮기는 방법을 비교합니다. reindex from remote, snapshot 복원과 archive index, Logstash, 소스 재수집의 조건과 비용, 매핑과 수명주기 정책 이전, 옮긴 데이터의 검증, 병행 운영과 전환 순서를 정리합니다.
+description: 오래된 Elasticsearch나 OpenSearch 같은 다른 검색 플랫폼의 데이터를 Elasticsearch 9.x로 옮기는 방법을 비교합니다. reindex from remote, snapshot 복원과 archive index, Logstash, 소스 재수집의 조건과 비용, mapping과 수명주기 정책 이전, 옮긴 데이터의 검증, 병행 운영과 전환 순서를 정리합니다.
 sidebar:
   label: 10. 데이터 이관
   order: 10

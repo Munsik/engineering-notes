@@ -13,7 +13,7 @@ ES|QL은 pipe로 이어 쓰기 때문에 SQL처럼 읽히고, 처음 쓰는 사�
 :::note[기준]
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. command마다 GA 버전이 달라 표에 따로 적었습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 단일 노드이고 데이터가 작아 절대값보다 비교에 의미가 있습니다. 측정은 두 번씩 반복했고 표에는 두 번의 중앙값을 적었습니다. 실험 코드와 결과는 [`labs/search/esql/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
-- 데이터: synthetic 로그 100만 건(`lab-logs`, 명시 매핑, `message`는 `match_only_text`)과 30만 건(`lab-map-dynamic`, dynamic 기본 매핑, `message`는 `text`). 생성기는 [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen)입니다.
+- 데이터: synthetic 로그 100만 건(`lab-logs`, 명시 mapping, `message`는 `match_only_text`)과 30만 건(`lab-map-dynamic`, dynamic 기본 mapping, `message`는 `text`). 생성기는 [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen)입니다.
 - 본문의 Dev Tools 요청은 [`labs/search/console/03-esql.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
 :::
 
@@ -101,7 +101,7 @@ FROM lab-logs METADATA _score
 | `text`(30만 건) | 597ms | 14ms | 10ms |
 
 - `LIKE`는 단어 검색에 쓰지 않습니다. `text` 필드에서도 `MATCH`보다 40배 이상 느렸습니다. 9.0부터 `LIKE`도 Lucene으로 내려가지만 앞이 열린 와일드카드는 inverted index를 효율적으로 쓰지 못합니다(같은 문서).
-- `match_only_text`의 `MATCH_PHRASE`는 위치 정보가 없어 `_source`를 읽어 확인하므로 느립니다([match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)). 로그 data stream의 기본 `message`가 이 타입이므로, 구 검색이 잦은 필드라면 [02](../02-query-dsl/#매핑이-검색을-바꾸는-지점)처럼 매핑을 다시 봅니다.
+- `match_only_text`의 `MATCH_PHRASE`는 위치 정보가 없어 `_source`를 읽어 확인하므로 느립니다([match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)). 로그 data stream의 기본 `message`가 이 타입이므로, 구 검색이 잦은 필드라면 [02](../02-query-dsl/#mapping이-검색을-바꾸는-지점)처럼 mapping을 다시 봅니다.
 
 ## Lucene pushdown
 
@@ -147,7 +147,7 @@ profile을 열지 않아도 Discover의 ES|QL 편집기 아래에 처리한 문�
 ## text 필드에서 생기는 차이
 
 검색 함수를 쓰지 않으면 `text` 필드는 `keyword`처럼 동작합니다. 대소문자를 구분하고 전체 문자열이 같아야 합니다([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-keyword-fallback)).
-dynamic 기본 매핑(`text` + `.keyword`)으로 넣은 index에서 확인했습니다.
+dynamic 기본 mapping(`text` + `.keyword`)으로 넣은 index에서 확인했습니다.
 
 | 조건 | 결과 |
 | --- | --- |
@@ -156,7 +156,7 @@ dynamic 기본 매핑(`text` + `.keyword`)으로 넣은 index에서 확인했습
 | `host.name == "HOST-00007"` | 0건 |
 | `host.name == "host-00007"` | 1,499건 |
 
-값이 그대로 들어 있는 `keyword` 하위 필드가 있으면 planner가 그 필드로 바꿔 읽으므로 `message`와 `message.keyword`의 비용이 같습니다. 하위 필드가 없거나 `ignore_above`가 걸려 있으면 바꿔 읽지 못하고 `_source`를 읽습니다([query performance](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance#prefer-fields-backed-by-doc-values)). dynamic 기본 매핑이 만드는 `.keyword`에는 `ignore_above: 256`이 있으므로, 이 경우는 `_source`를 읽는 쪽입니다. 같은 값을 자주 비교한다면 `keyword` 필드를 따로 명시 매핑합니다. 한국어 Nori 필드에서 같은 차이를 본 결과는 [04](../04-korean-analysis/#esql에서-nori-필드)에 있습니다.
+값이 그대로 들어 있는 `keyword` 하위 필드가 있으면 planner가 그 필드로 바꿔 읽으므로 `message`와 `message.keyword`의 비용이 같습니다. 하위 필드가 없거나 `ignore_above`가 걸려 있으면 바꿔 읽지 못하고 `_source`를 읽습니다([query performance](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance#prefer-fields-backed-by-doc-values)). dynamic 기본 mapping이 만드는 `.keyword`에는 `ignore_above: 256`이 있으므로, 이 경우는 `_source`를 읽는 쪽입니다. 같은 값을 자주 비교한다면 `keyword` 필드를 따로 명시 mapping합니다. 한국어 Nori 필드에서 같은 차이를 본 결과는 [04](../04-korean-analysis/#esql에서-nori-필드)에 있습니다.
 
 ## 공식 anti-pattern과 실측
 
@@ -195,11 +195,11 @@ FROM lab-logs
 
 ### 그 밖의 공식 권장
 
-- `FROM *`처럼 넓은 패턴은 매핑을 찾는 데만 오래 걸립니다. 필요한 패턴만 씁니다.
+- `FROM *`처럼 넓은 패턴은 mapping을 찾는 데만 오래 걸립니다. 필요한 패턴만 씁니다.
 - 고유값이 많은 필드(`url.full`, 문서 ID, 날짜 원값)로 `STATS BY`를 하면 bucket이 수백만 개가 되어 circuit breaker에 걸립니다. 시간은 `DATE_TRUNC`나 `BUCKET`으로 묶습니다.
 - `LOOKUP JOIN` 앞에서 거르고, lookup index는 작게 유지합니다.
 - 시계열 data stream은 `FROM` 대신 `TS`를 씁니다(9.4 GA).
-- 대략적인 값이면 되는 대시보드 집계는 approximate `STATS`(9.4 preview)를 검토합니다.
+- 대략적인 값이면 되는 dashboard 집계는 approximate `STATS`(9.4 preview)를 검토합니다.
 
 ## 자주 쓰는 query 묶음
 

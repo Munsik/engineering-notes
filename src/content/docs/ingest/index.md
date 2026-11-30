@@ -1,6 +1,6 @@
 ---
 title: 수집
-description: 수집기 선택부터 무중단 구성, UDP syslog, 건수 정합성, 흐름 대시보드, 자원 산정, 대규모 Fleet 운영까지 데이터를 안정적으로 수집하는 방법을 실무 순서대로 정리합니다.
+description: 수집기 선택부터 무중단 구성, UDP syslog, 건수 정합성, 흐름 dashboard, 자원 산정, 대규모 Fleet 운영까지 데이터를 안정적으로 수집하는 방법을 실무 순서대로 정리합니다.
 sidebar:
   label: 개요
   order: 0
@@ -27,7 +27,7 @@ sidebar:
 | 03 | [무중단 수집](03-no-gap-ingest/) | clustering 없는 수집기를 구성으로 이중화하는 패턴, 출력 교체와 재수집, filestream file identity, persistent queue, 순차 업그레이드 |
 | 04 | [UDP syslog](04-syslog-udp/) | UDP 유실 지점과 계측, 버퍼, relay, 부하 분산 |
 | 05 | [건수 정합성](05-count-reconciliation/) | 구간별 카운터 대조, 유실과 중복 찾기, 저장되지 않은 문서 세기 |
-| 06 | [흐름 대시보드](06-flow-dashboard/) | 기본 제공 화면, ES\|QL로 만드는 흐름 대시보드(Dashboards API JSON 포함), 끊김 알림 |
+| 06 | [흐름 dashboard](06-flow-dashboard/) | 기본 제공 화면, ES\|QL로 만드는 흐름 dashboard(Dashboards API JSON 포함), 끊김 알림 |
 | 07 | [자원 산정](07-collector-sizing/) | Agent, Logstash, Fleet Server의 CPU, 메모리, 디스크 |
 | 08 | [Fleet 운영](08-fleet-at-scale/) | 정책 설계, 단계적 변경과 업그레이드, 인증서 교체 |
 

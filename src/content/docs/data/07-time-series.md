@@ -19,7 +19,7 @@ fingerprint로 중복을 막는 방법은 쓸 수 없고, 수집기가 몇 시�
 
 ## TSDS의 구조
 
-TSDS는 `index.mode: time_series`로 만든 data stream입니다. 매핑에서 어떤 필드가 시계열을 구별하는지(dimension), 어떤 필드가 측정값인지(metric)를 지정합니다([Time series data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)).
+TSDS는 `index.mode: time_series`로 만든 data stream입니다. mapping에서 어떤 필드가 시계열을 구별하는지(dimension), 어떤 필드가 측정값인지(metric)를 지정합니다([Time series data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)).
 
 | 요소 | 의미 | 예 |
 | --- | --- | --- |

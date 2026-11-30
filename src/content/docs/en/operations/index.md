@@ -1,7 +1,7 @@
 ---
 title: Operations
 description: The problems you actually run into in production, step by step. Everyday checks, red and yellow health, node failures, full disks, slow clusters, heavy queries, unstable clusters, recoverability, checks on air-gapped networks and the first 30 minutes of an incident.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: Overview
   order: 0

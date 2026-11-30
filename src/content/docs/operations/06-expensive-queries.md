@@ -6,7 +6,7 @@ sidebar:
   order: 6
 ---
 
-로그 클러스터에서 장애 원인을 따라가 보면 사용자 한 명의 query인 경우가 꽤 있습니다. 30일치 데이터에 고유값이 수백만 개인 필드로 terms 집계를 걸거나, 앞이 열린 wildcard로 전체 index를 훑는 식입니다. 그 query 하나가 search thread와 heap을 잡는 동안 다른 사용자의 대시보드와 알림이 함께 느려집니다.
+로그 클러스터에서 장애 원인을 따라가 보면 사용자 한 명의 query인 경우가 꽤 있습니다. 30일치 데이터에 고유값이 수백만 개인 필드로 terms 집계를 걸거나, 앞이 열린 wildcard로 전체 index를 훑는 식입니다. 그 query 하나가 search thread와 heap을 잡는 동안 다른 사용자의 dashboard와 알림이 함께 느려집니다.
 Elasticsearch는 이런 query를 기본으로 막지 않습니다. 막을지, 어디까지 막을지는 운영자가 정해야 합니다.
 
 :::note[기준]
@@ -89,7 +89,7 @@ Kibana에서 오는 query는 Kibana 설정으로도 줄일 수 있습니다. Adv
 | `discover:sampleSize` | 500 | Discover 문서 표에 가져오는 최대 문서 수 |
 | `data_views:fields_excluded_data_tiers` | 없음 | 필드 목록을 읽을 때 뺄 tier(예: `data_cold,data_frozen`) |
 
-`histogram:maxBars`는 `search.max_buckets`를 한 시각화의 최대 집계 수로 나눈 값보다 작게 둡니다(같은 문서). 대시보드 기본 시간 범위를 짧게 두는 것도 효과가 큽니다. 30일 범위로 열리는 대시보드는 열 때마다 30일치를 집계합니다.
+`histogram:maxBars`는 `search.max_buckets`를 한 시각화의 최대 집계 수로 나눈 값보다 작게 둡니다(같은 문서). dashboard 기본 시간 범위를 짧게 두는 것도 효과가 큽니다. 30일 범위로 열리는 dashboard는 열 때마다 30일치를 집계합니다.
 
 ## 실행 중인 query를 찾아 취소하기
 
@@ -153,7 +153,7 @@ GET _search
 }
 ```
 
-**부분 문자열 검색**이 자주 필요한 필드는 `wildcard` 필드 타입으로 매핑합니다. 이 타입의 wildcard, regexp, fuzzy, prefix query는 expensive query 목록에서 빠집니다.
+**부분 문자열 검색**이 자주 필요한 필드는 `wildcard` 필드 타입으로 mapping합니다. 이 타입의 wildcard, regexp, fuzzy, prefix query는 expensive query 목록에서 빠집니다.
 
 **오래 걸리는 분석**은 async search로 보내 연결을 붙잡지 않게 합니다. Kibana의 background search도 async search로 돌고, Query activity에 Async search로 보입니다.
 
@@ -162,7 +162,7 @@ GET _search
 | 상황 | 권장 |
 | --- | --- |
 | 새로 운영을 시작함 | `search.default_search_timeout`을 1분에서 5분 사이로, `search.max_buckets`는 기본값 유지 |
-| 사용자가 많은 로그 클러스터 | Kibana 대시보드 기본 시간 범위를 짧게, `histogram:maxBars` 기본값 유지 |
+| 사용자가 많은 로그 클러스터 | Kibana dashboard 기본 시간 범위를 짧게, `histogram:maxBars` 기본값 유지 |
 | 같은 사용자의 무거운 query가 반복됨 | query logging으로 찾아 대안을 안내. 그래도 반복되면 `search.allow_expensive_queries: false` |
 | 앞이 열린 wildcard가 꼭 필요함 | 그 필드만 `wildcard` 타입으로 |
 | 지금 클러스터가 느림 | Query activity나 tasks API로 찾아 취소, 그다음 원인 query를 고침 |

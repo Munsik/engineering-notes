@@ -1,7 +1,7 @@
 ---
 title: Data design
 description: Guidelines for how much data to keep, where to keep it and in what structure, in order from shard internals to storage footprint, shards and bulk, data tiers, mappings and field count, and metrics (TSDS).
-translatedFrom: da98e87b83a16d1b31d76aafb958a5a81e48ef0b
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: Overview
   order: 0

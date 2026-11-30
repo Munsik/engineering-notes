@@ -5,7 +5,7 @@
 | 경로 | 내용 | 설명 페이지 |
 | --- | --- | --- |
 | [`query-languages/`](query-languages/) | 같은 조건을 Query DSL(`bool`, `kql`, `query_string`), ES\|QL(`WHERE`, `KQL()`, `QSTR()`), SQL로 쓰고 건수 비교, SQL translate, EQL sequence | [01. Query language 고르기](https://munsik.github.io/engineering-notes/search/01-query-languages/) |
-| [`query-dsl/`](query-dsl/) | `must` 대 `filter`와 query cache, `now` 대 `now/m`, request cache, `track_total_hits`, `minimum_should_match`, 숫자 ID `long` 대 `keyword`, dynamic 기본 대 명시 매핑 대 logs data stream | [02. Query DSL](https://munsik.github.io/engineering-notes/search/02-query-dsl/) |
+| [`query-dsl/`](query-dsl/) | `must` 대 `filter`와 query cache, `now` 대 `now/m`, request cache, `track_total_hits`, `minimum_should_match`, 숫자 ID `long` 대 `keyword`, dynamic 기본 대 명시 mapping 대 logs data stream | [02. Query DSL](https://munsik.github.io/engineering-notes/search/02-query-dsl/) |
 | [`esql/`](esql/) | `LIKE` 대 `MATCH` 대 `MATCH_PHRASE`, pushdown과 profile operator, `KEEP`, `CASE` 대 집계별 `WHERE`, DSL 대 ES\|QL 집계, text 필드 차이, `DISSECT` 대 `GROK`, 9.5 runtime search(preview) 동작 | [03. ES\|QL](https://munsik.github.io/engineering-notes/search/03-esql/) |
 | [`korean-analysis/`](korean-analysis/) | standard와 Nori 분석 비교, 기본 stoptags와 `XPN`, `decompound_mode`별 크기와 검색 결과, 색인과 검색 mode 조합, 사용자 사전 변경과 `_update_by_query`, `nori_number`, 복합명사 검색을 좁히는 `operator` | [04. 한국어 분석기](https://munsik.github.io/engineering-notes/search/04-korean-analysis/) |
 | [`console/`](console/) | 01에서 05 본문의 Dev Tools 요청을 글 순서대로 모은 `.console` 파일. Kibana Dev Tools에 붙여 넣어 위에서부터 실행합니다. 각 파일 끝에 정리용 `DELETE`가 있습니다 | 01에서 05 |
@@ -23,7 +23,7 @@
 
 ## console 파일
 
-- `01`, `02`, `03`은 `lab-logs`(명시 매핑, `message`는 `match_only_text`)와 `lab-map-dynamic`(매핑 없이 적재)이 있어야 합니다. `query-dsl/run.py --load`로 만들거나, 같은 필드 구조의 로그를 최근 3시간 시각으로 넣습니다. 시간 범위가 `NOW()` 기준인 요청은 데이터가 그 안에 있어야 결과가 나옵니다.
+- `01`, `02`, `03`은 `lab-logs`(명시 mapping, `message`는 `match_only_text`)와 `lab-map-dynamic`(mapping 없이 적재)이 있어야 합니다. `query-dsl/run.py --load`로 만들거나, 같은 필드 구조의 로그를 최근 3시간 시각으로 넣습니다. 시간 범위가 `NOW()` 기준인 요청은 데이터가 그 안에 있어야 결과가 나옵니다.
 - `04`, `05`는 `analysis-nori` 플러그인만 있으면 필요한 index를 직접 만듭니다.
 - 2026-11-29에 ECH 9.5.5(`analysis-nori` 설치)에서 Kibana console proxy로 다섯 파일의 요청을 모두 실행해 200을 확인했습니다. 이때 `lab-logs`는 3만 건, `lab-map-dynamic`은 5천 건으로 넣었습니다.
 

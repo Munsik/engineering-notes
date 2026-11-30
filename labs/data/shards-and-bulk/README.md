@@ -14,7 +14,7 @@
 | --- | --- |
 | Elasticsearch | 9.5.5 tarball, 단일 노드, JVM heap 1GB |
 | 머신 | vCPU 1, RAM 3GB. 클라이언트 하나가 같은 머신에서 순서대로 `_bulk` |
-| 인덱스 | replica 0개, `refresh_interval: 30s`, auto-generated id. B는 logsdb data stream |
+| index | replica 0개, `refresh_interval: 30s`, auto-generated id. B는 logsdb data stream |
 | 실행일 | 2026-11-26 |
 
 ## 실행하면서 알게 된 것

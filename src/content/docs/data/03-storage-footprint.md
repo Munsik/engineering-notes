@@ -28,11 +28,11 @@ sidebar:
 | --- | --- | --- |
 | [Logs data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream) 문서 | 최대 60%, indexing 성능 10%에서 20% 영향 | 기준 설정은 적혀 있지 않음. 데이터와 버전에 따라 다르다고 명시 |
 | [logsdb GA 블로그](https://www.elastic.co/search-labs/blog/elasticsearch-logsdb-index-mode) (8.17) | 최대 65% | logsdb를 쓰지 않는 최근 버전 |
-| [Observability Labs, LogsDB storage evolution](https://www.elastic.co/observability-labs/blog/elasticsearch-logsdb-storage-evolution) | 본문 77% (161.9GB에서 37.5GB), 제목은 최대 75% | nightly benchmark에서 같은 데이터를 logsdb 없이 넣은 인덱스. logsdb 쪽은 Enterprise 라이선스 |
+| [Observability Labs, LogsDB storage evolution](https://www.elastic.co/observability-labs/blog/elasticsearch-logsdb-storage-evolution) | 본문 77% (161.9GB에서 37.5GB), 제목은 최대 75% | nightly benchmark에서 같은 데이터를 logsdb 없이 넣은 index. logsdb 쪽은 Enterprise 라이선스 |
 | [General index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules) 문서의 `index.codec` | 최대 약 28% | `best_compression` 대 `default` codec |
 
-같은 logsdb라도 비교 대상이 `default` codec이면 절감률이 크게 나오고, 이미 `best_compression`을 쓰던 인덱스와 비교하면 작게 나옵니다.
-9.5.5에 내장된 `logs@settings` component template도 `index.codec: best_compression`을 넣어 둡니다(로컬 9.5.5에서 `GET _component_template/logs@settings`로 확인). integration 템플릿이나 직접 만든 템플릿은 구성에 따라 다르므로, backing index의 실제 `index.codec`을 먼저 봅니다. 이미 `best_compression`을 쓰는 환경에서 logsdb 전환 효과를 가늠할 때는 standard + `best_compression`을 baseline으로 잡아야 합니다.
+같은 logsdb라도 비교 대상이 `default` codec이면 절감률이 크게 나오고, 이미 `best_compression`을 쓰던 index와 비교하면 작게 나옵니다.
+9.5.5에 내장된 `logs@settings` component template도 `index.codec: best_compression`을 넣어 둡니다(로컬 9.5.5에서 `GET _component_template/logs@settings`로 확인). integration template이나 직접 만든 template은 구성에 따라 다르므로, backing index의 실제 `index.codec`을 먼저 봅니다. 이미 `best_compression`을 쓰는 환경에서 logsdb 전환 효과를 가늠할 때는 standard + `best_compression`을 baseline으로 잡아야 합니다.
 
 ## 저장 공간을 차지하는 네 가지 구조
 
@@ -50,7 +50,7 @@ sidebar:
 - `best_compression`: stored fields 압축을 LZ4에서 ZSTD로 바꿉니다. 8.16에서 DEFLATE 대신 ZSTD로 바뀌었습니다([LogsDB storage evolution](https://www.elastic.co/observability-labs/blog/elasticsearch-logsdb-storage-evolution)). 나머지 구조는 그대로입니다.
 - synthetic `_source`: 원본 JSON을 저장하지 않고, 조회할 때 doc values와 stored field에서 다시 만듭니다([_source field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field#synthetic-source)).
 - `logsdb`: synthetic `_source`, `best_compression`, `host.name`과 `@timestamp` 기준 index sorting, 숫자와 keyword doc values 전용 codec을 한꺼번에 켭니다([Configure a logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)).
-- `logsdb_columnar`: logsdb의 기본값에 더해, text가 아닌 필드를 doc values로만 저장하고 색인하지 않습니다. 매핑도 평탄하게(flat) 바꿉니다([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
+- `logsdb_columnar`: logsdb의 기본값에 더해, text가 아닌 필드를 doc values로만 저장하고 색인하지 않습니다. mapping도 평탄하게(flat) 바꿉니다([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
 
 ## 실측: 같은 로그, 다섯 가지 설정
 
@@ -62,7 +62,7 @@ sidebar:
   - `hicard`: host 5만 개, 30만 건
   - `fields200`: `attr.*` 필드 180개 추가, 10만 건
   - `longmsg`: message가 1.5KB에서 2.5KB인 stack trace, 10만 건
-- 매핑: 다섯 설정 모두 같은 명시 매핑을 씁니다. 문자열은 `keyword`, `message`는 `match_only_text`입니다. ECS 로그 템플릿이 `message`를 `match_only_text`로 매핑하는 것과 맞췄습니다.
+- mapping: 다섯 설정 모두 같은 명시 mapping을 씁니다. 문자열은 `keyword`, `message`는 `match_only_text`입니다. ECS 로그 template이 `message`를 `match_only_text`로 매핑하는 것과 맞췄습니다.
 - 설정 5종: 모두 index template으로 만든 data stream, primary 1개, replica 0개입니다.
 
 | 이름 | 설정 | 실제 적용된 값 |
@@ -163,7 +163,7 @@ vCPU 1개에 클라이언트까지 같은 머신이라 5% 안팎의 차이는 �
 결과 원본은 [`results/fidelity.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/fidelity.json)에 있습니다.
 
 - logsdb는 `index.mapping.synthetic_source_keep` 기본값이 `arrays`라서 배열 순서와 중복, 객체 배열 묶음을 지켰습니다. 대신 그만큼 저장 공간을 더 씁니다([Configure a logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#synthetic-source)).
-- standard 인덱스에 synthetic `_source`만 켜면 keep 기본값이 `none`이라 IP 배열이 정렬되고 중복이 사라졌습니다. DNS 응답처럼 순서와 중복이 의미 있는 필드는 이렇게 바뀝니다.
+- standard index에 synthetic `_source`만 켜면 keep 기본값이 `none`이라 IP 배열이 정렬되고 중복이 사라졌습니다. DNS 응답처럼 순서와 중복이 의미 있는 필드는 이렇게 바뀝니다.
 - `logsdb_columnar`는 객체 배열의 짝을 복원할 수 없고, 매핑되지 않은 내용은 버립니다. 필드 하나만 원본을 보관하는 옵션(`synthetic_source_keep`, `store: true`)도 거부합니다. 짝이 중요한 객체 배열은 `nested`로 매핑해야 합니다([What columnar `_source` preserves](https://www.elastic.co/docs/reference/elasticsearch/columnar#columnar-source-fidelity)).
 
 `_source`를 그대로 읽는 소비자가 있다면 전환 전에 이 차이를 확인해야 합니다. reindex 대상 시스템, `params._source['a.b']`처럼 점 표기로 원본을 읽는 script, 원문 그대로 다른 시스템에 넘기는 연동이 대표적입니다.
@@ -196,14 +196,14 @@ GET logs-*/_settings/index.mode,index.mapping.source.mode,index.sort.field?inclu
 
 | 만드는 방법 | 결과 `index.sort.field` |
 | --- | --- |
-| create index 요청에 `index.mode: logsdb`, `host.name`은 keyword로 매핑 | `["@timestamp"]` |
+| create index 요청에 `index.mode: logsdb`, `host.name`은 keyword로 mapping | `["@timestamp"]` |
 | `data_stream`이 없는 index template에 `index.mode: logsdb` | `["@timestamp"]`, `host.name` 필드도 주입되지 않음 |
 | `data_stream: {}`가 있는 index template에 `index.mode: logsdb` | `["host.name", "@timestamp"]` |
 | `logs-*-*` 이름의 data stream(9.0 이후 기본 동작) | `["host.name", "@timestamp"]` |
 
 소스에서도 같은 조건이 보입니다. 정렬과 필드 주입은 template에서 읽은 index mode를 기준으로 하는데(`LogsdbIndexModeSettingsProvider.java`), template에서 index mode를 읽는 함수는 data stream template이 아니면 값을 돌려주지 않습니다(`ProjectMetadata.java`의 `retrieveIndexModeFromTemplate`).
 
-일반 인덱스 두 개를 만들고 reindex해서 비교하는 방식으로 logsdb 효과를 측정하면, 실제 data stream보다 정렬 이득이 빠진 숫자가 나올 수 있습니다. 이 글의 실험은 모두 data stream template으로 만든 data stream으로 했습니다.
+일반 index 두 개를 만들고 reindex해서 비교하는 방식으로 logsdb 효과를 측정하면, 실제 data stream보다 정렬 이득이 빠진 숫자가 나올 수 있습니다. 이 글의 실험은 모두 data stream template으로 만든 data stream으로 했습니다.
 
 ## 적용 방법
 
@@ -230,8 +230,8 @@ PUT _index_template/app-logs
 ### 기존 data stream, integration data stream
 
 - 8.x에서 9.x로 올린 클러스터는 기존 `logs-*-*` data stream이 자동으로 logsdb가 되지 않습니다([Logs data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream#logsdb-availability)).
-- 템플릿을 바꾸면 다음 rollover부터 적용됩니다. 이미 만들어진 backing index는 그대로입니다.
-- integration data stream은 managed 템플릿을 직접 고치지 않고 dataset별 `@custom` component template에 넣습니다([Enable logsdb for integrations](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-integrations)).
+- template을 바꾸면 다음 rollover부터 적용됩니다. 이미 만들어진 backing index는 그대로입니다.
+- integration data stream은 managed template을 직접 고치지 않고 dataset별 `@custom` component template에 넣습니다([Enable logsdb for integrations](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-integrations)).
 
 ```console
 PUT _component_template/logs-nginx.access@custom
@@ -248,7 +248,7 @@ POST logs-nginx.access-default/_rollover
 
 전환 전에 확인할 항목입니다.
 
-- `host.name`이 keyword가 아닌 다른 타입으로 이미 매핑돼 있으면 매핑 오류가 날 수 있습니다. 이때는 정렬 필드를 바꾸거나 `@timestamp`만으로 정렬합니다.
+- `host.name`이 keyword가 아닌 다른 타입으로 이미 매핑돼 있으면 mapping 오류가 날 수 있습니다. 이때는 정렬 필드를 바꾸거나 `@timestamp`만으로 정렬합니다.
 - logsdb는 `ignore_malformed: true`, `ignore_above: 8191`, `ignore_dynamic_beyond_limit: true`를 기본으로 켭니다. 잘못된 값이 거부되지 않고 저장되는 쪽으로 동작이 바뀝니다.
 - `_source`를 그대로 읽는 소비자가 있는지 위의 표로 점검합니다.
 

@@ -1,6 +1,6 @@
 # Query DSL 실측
 
-[02. Query DSL](https://munsik.github.io/engineering-notes/search/02-query-dsl/)에 쓴 실험입니다. `must`와 `filter`의 query cache, `now`와 `now/m`의 cache 적중, `track_total_hits`, `minimum_should_match` 기본값, 숫자 ID를 `long`과 `keyword`로 둘 때, dynamic 기본과 명시 매핑, logs data stream을 비교합니다. 다른 검색 실험이 이 폴더의 `--load`로 만든 `lab-logs`를 씁니다.
+[02. Query DSL](https://munsik.github.io/engineering-notes/search/02-query-dsl/)에 쓴 실험입니다. `must`와 `filter`의 query cache, `now`와 `now/m`의 cache 적중, `track_total_hits`, `minimum_should_match` 기본값, 숫자 ID를 `long`과 `keyword`로 둘 때, dynamic 기본과 명시 mapping, logs data stream을 비교합니다. 다른 검색 실험이 이 폴더의 `--load`로 만든 `lab-logs`를 씁니다.
 
 ## 파일
 

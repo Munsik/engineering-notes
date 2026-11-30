@@ -39,7 +39,7 @@ flowchart LR
 | 데이터 정의 | [03. managed 자산](03-managed-assets/) | 업그레이드 때 덮어써지는 template, pipeline, ILM policy, dashboard, prebuilt rule과 `@custom`으로 설정을 바꾸는 방법 |
 | 데이터 정의 | [04. 데이터 정의 변경](04-data-definitions/) | template, mapping, pipeline, ILM 변경이 반영되는 시점, 미리 확인하는 API, 영향 분석 |
 | Kibana | [05. Kibana 객체와 설정](05-kibana-objects/) | saved objects 이동 규칙, rule과 API key, encryption key, kibana.yml로 고정하는 설정 |
-| Kibana | [06. Dashboard CI/CD](06-dashboards-as-code/) | Dashboards API로 dashboard를 Git에 두고 환경마다 배포하는 파이프라인 |
+| Kibana | [06. Dashboard CI/CD](06-dashboards-as-code/) | Dashboards API로 dashboard를 Git에 두고 환경마다 배포하는 pipeline |
 | 클러스터 | [07. 클러스터 구성 변경](07-cluster-config/) | 노드 교체, rolling restart, 인증서, 라이선스, JDK와 plugin, cluster settings |
 | 플랫폼 | [08. 메이저 업그레이드](08-major-upgrade/) | 롤백할 수 없다는 전제의 대안, 준비 절차, 구성 요소 순서, 업그레이드 뒤 관찰 |
 | 플랫폼 | [09. 보안 공지 대응](09-security-advisory/) | 공지 읽는 법, 버전 인벤토리, patch 버전 선택, 보고 양식 |

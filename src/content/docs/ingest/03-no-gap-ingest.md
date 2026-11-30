@@ -366,7 +366,7 @@ Fleet Server가 멈춰도 Agent의 데이터 전송은 계속됩니다. 정책 �
 
 ## 운영
 
-- 수집 계층의 끊김은 대개 건수가 줄어드는 것으로 먼저 보입니다. 소스별 마지막 수신 시각과 단계별 처리량을 [06](../06-flow-dashboard/)의 대시보드로 봅니다.
+- 수집 계층의 끊김은 대개 건수가 줄어드는 것으로 먼저 보입니다. 소스별 마지막 수신 시각과 단계별 처리량을 [06](../06-flow-dashboard/)의 dashboard로 봅니다.
 - Agent 내장 알림 규칙의 "High pipeline queue"(queue 사용률 90% 초과)와 "Dropped events"(drop 비율 5% 이상)를 켭니다. 9.2부터 GA이고, 구독 등급에 따라 제공됩니다([Elastic Agent built-in alerts](https://www.elastic.co/docs/reference/fleet/alert-templates)).
 - PQ 사용량(`queue_backpressure`, queue 크기)이 계속 늘면 출력 쪽, 대개 Elasticsearch가 받는 속도가 모자란 것입니다.
 

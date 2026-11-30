@@ -64,7 +64,7 @@ UDP input은 다음 지표를 냅니다([Filebeat UDP input](https://www.elastic
 | `receive_queue_length` | 시스템 수신 queue 크기 합(IPv4, IPv6). Linux 전용 |
 | `system_packet_drops` | 시스템 패킷 drop 수 합(IPv4, IPv6). Linux 전용 |
 
-Fleet 관리 Agent는 이 입력 지표를 `metrics-elastic_agent.filebeat_input-*` data stream으로 보냅니다. 필드 이름 앞에는 `filebeat_input.`이 붙습니다. 이 data stream은 time series(TSDS)이고, `filebeat_input.system_packet_drops`는 `counter`로 매핑됩니다(elastic/integrations의 `elastic_agent` 패키지 `filebeat_input_metrics` 정의와 lab 9.5.5의 field caps로 확인). 나머지 두 지표는 이름 규칙(`*_length`, `*_gauge`)에 따라 gauge로 매핑됩니다.
+Fleet 관리 Agent는 이 입력 지표를 `metrics-elastic_agent.filebeat_input-*` data stream으로 보냅니다. 필드 이름 앞에는 `filebeat_input.`이 붙습니다. 이 data stream은 time series(TSDS)이고, `filebeat_input.system_packet_drops`는 `counter`로 mapping됩니다(elastic/integrations의 `elastic_agent` 패키지 `filebeat_input_metrics` 정의와 lab 9.5.5의 field caps로 확인). 나머지 두 지표는 이름 규칙(`*_length`, `*_gauge`)에 따라 gauge로 mapping됩니다.
 
 counter 필드에는 ES|QL의 `MAX`, `MIN`을 쓸 수 없습니다(lab에서 `verification_exception`). 증가분은 `TS` 명령과 `INCREASE`로 셉니다. 둘 다 Stack 9.4부터 GA입니다([TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts), [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)).
 
@@ -75,7 +75,7 @@ TS metrics-elastic_agent.filebeat_input-*
 | SORT t
 ```
 
-Elastic Agent 패키지가 설치하는 `[Elastic Agent] UDP Input Metrics` 대시보드에서도 이 지표를 볼 수 있습니다. 여러 단계를 한 화면에서 비교하려면 [06](../06-flow-dashboard/)의 흐름 대시보드에 이 쿼리를 패널로 넣습니다.
+Elastic Agent 패키지가 설치하는 `[Elastic Agent] UDP Input Metrics` dashboard에서도 이 지표를 볼 수 있습니다. 여러 단계를 한 화면에서 비교하려면 [06](../06-flow-dashboard/)의 흐름 dashboard에 이 query를 패널로 넣습니다.
 
 ![Discover에서 본 UDP input 지표. 고속 송신 구간에 lab-recv-02의 received가 분당 40만 건 가까이 오르지만 drops는 내내 0입니다.](../../../assets/ingest/ingest-udp-input-metrics.jpg)
 

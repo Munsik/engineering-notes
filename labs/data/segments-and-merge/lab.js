@@ -2,7 +2,7 @@
 //
 // Kibana에 로그인한 브라우저 탭의 개발자 도구 콘솔(F12 > Console)에 붙여 넣어 실행합니다.
 // 요청은 Kibana Dev Tools와 같은 console proxy(/api/console/proxy)로 보냅니다.
-// 실험 인덱스 이름은 모두 segments-lab- 으로 시작합니다. 끝나면 cleanup()으로 지웁니다.
+// 실험 index 이름은 모두 segments-lab- 으로 시작합니다. 끝나면 cleanup()으로 지웁니다.
 //
 // 결과 수치는 results/ 폴더에 있습니다. 2026-11-25, Elastic Cloud Hosted 9.5.5
 // (hot node 2대, 노드당 RAM 8GB, JVM heap 4GB, vCPU 2)에서 실행했습니다.
@@ -98,7 +98,7 @@ window.LAB_MAPPING = {
     round: { type: 'integer' },
   },
 };
-// 시간 필드 이름만 ts로 바꾼 매핑. @timestamp가 없으므로 TieredMergePolicy가 적용됩니다.
+// 시간 필드 이름만 ts로 바꾼 mapping. @timestamp가 없으므로 TieredMergePolicy가 적용됩니다.
 window.LAB_MAPPING_TS = JSON.parse(JSON.stringify(LAB_MAPPING));
 delete LAB_MAPPING_TS.properties['@timestamp'];
 LAB_MAPPING_TS.properties.ts = { type: 'date' };
@@ -108,8 +108,8 @@ const SETTLE = 15000;
 
 // ---------- 실험 A: refresh_interval ----------
 // 같은 문서 100만 건을 refresh_interval만 바꿔 적재합니다.
-// default(미설정)는 인덱스를 만들고 40초 기다려 search idle 상태가 된 뒤 적재합니다.
-// suffix를 주면 같은 실험을 다른 인덱스 이름으로 반복합니다(예: '-r2').
+// default(미설정)는 index를 만들고 40초 기다려 search idle 상태가 된 뒤 적재합니다.
+// suffix를 주면 같은 실험을 다른 index 이름으로 반복합니다(예: '-r2').
 window.expRefresh = async ({ suffix = '' } = {}) => {
   const out = {};
   for (const [name, ri] of [['default', null], ['1s', '1s'], ['30s', '30s'], ['off', '-1']]) {
@@ -211,12 +211,12 @@ window.expForceMergePeak = async (index = 'segments-lab-policy-dynamic-ts') => {
 };
 
 // ---------- 실험 D: merge policy 분기 ----------
-// 실험 A의 segments-lab-refresh-1s(@timestamp를 처음부터 매핑)와 비교합니다.
+// 실험 A의 segments-lab-refresh-1s(@timestamp를 처음부터 mapping)와 비교합니다.
 window.expPolicy = async ({ suffix = '' } = {}) => {
   const out = {};
   for (const [name, body, gopts] of [
     ['ts-field', { mappings: LAB_MAPPING_TS }, { tsField: 'ts' }],
-    ['dynamic-ts', {}, {}], // 매핑 없이 만들고 @timestamp를 dynamic mapping으로 받음
+    ['dynamic-ts', {}, {}], // mapping 없이 만들고 @timestamp를 dynamic mapping으로 받음
   ]) {
     const index = 'segments-lab-policy-' + name + suffix;
     await es('PUT', '/' + index, Object.assign({ settings: { number_of_shards: 1, number_of_replicas: 0, refresh_interval: '1s' } }, body));

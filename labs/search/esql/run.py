@@ -1,8 +1,8 @@
 """03. ES|QL 실측 스크립트(단일 노드).
 
 query-dsl/run.py --load 와 --exp F 로 만든 index를 그대로 쓴다.
-  lab-logs          100만 건, 명시 매핑(message는 match_only_text)
-  lab-map-dynamic   30만 건, dynamic 기본 매핑(message는 text + .keyword)
+  lab-logs          100만 건, 명시 mapping(message는 match_only_text)
+  lab-map-dynamic   30만 건, dynamic 기본 mapping(message는 text + .keyword)
 
   python3 run.py --exp A   # 문자열 찾기: LIKE 대 MATCH 대 MATCH_PHRASE
   python3 run.py --exp B   # Lucene pushdown이 되는 조건과 안 되는 조건(profile의 operator)

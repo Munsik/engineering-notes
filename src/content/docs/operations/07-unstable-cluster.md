@@ -146,7 +146,7 @@ cluster state는 모든 노드가 같은 내용을 들고 있어야 하는 metad
 | index와 shard가 너무 많음 | master heap이 높음 | master heap 1GB당 index 3,000개 미만([Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)), [데이터 설계 04](../../data/04-shards-and-bulk/) |
 | ILM이 너무 자주 돎 | pending tasks에 `ilm-`가 계속 보임 | `indices.lifecycle.poll_interval` 기본 10분으로 되돌림 |
 
-mapping explosion은 필드가 끝없이 늘어나는 상태입니다. 동적 매핑이 켜진 index에 key가 매번 달라지는 JSON(요청 parameter, 사용자 ID가 key인 객체)이 들어오면 생깁니다([Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion)).
+mapping explosion은 필드가 끝없이 늘어나는 상태입니다. 동적 mapping이 켜진 index에 key가 매번 달라지는 JSON(요청 parameter, 사용자 ID가 key인 객체)이 들어오면 생깁니다([Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion)).
 
 ```console
 GET _cluster/stats?filter_path=indices.mappings.total_field_count,indices.mappings.total_deduplicated_field_count
@@ -156,7 +156,7 @@ GET logs-app-*/_field_caps?fields=*&filter_path=fields.*.*.type
 
 - 기본 필드 한도는 index당 `index.mapping.total_fields.limit: 1000`입니다. 넘으면 새 필드가 들어간 문서는 400 `mapper_parsing_exception`으로 거부됩니다.
 - `index.mapping.total_fields.ignore_dynamic_beyond_limit: true`로 두면 문서는 받고 한도를 넘는 동적 필드만 무시합니다.
-- key를 예측할 수 없는 객체는 `flattened` 타입으로 받거나, 그 부분의 동적 매핑을 끕니다. 이미 만들어진 필드는 줄일 수 없으므로 새 index template에 넣고 rollover나 reindex로 옮깁니다.
+- key를 예측할 수 없는 객체는 `flattened` 타입으로 받거나, 그 부분의 동적 mapping을 끕니다. 이미 만들어진 필드는 줄일 수 없으므로 새 index template에 넣고 rollover나 reindex로 옮깁니다.
 - 한도를 크게 올리는 것은 해결이 아닙니다. 소스에서 데이터 구조를 바로잡는 것이 먼저라고 공식 문서가 설명합니다.
 
 ## 판단 기준

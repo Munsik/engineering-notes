@@ -21,7 +21,7 @@ sidebar:
 
 | 위치 | 잘하는 것 | 비용과 제약 |
 | --- | --- | --- |
-| Agent integration의 ingest pipeline | 설치만 하면 파싱, ECS 매핑, 대시보드가 같이 옴. 업그레이드하면 파싱도 갱신 | Elasticsearch ingest 노드의 CPU를 씀. integration을 직접 고치면 업그레이드 때 덮어씀 |
+| Agent integration의 ingest pipeline | 설치만 하면 파싱, ECS mapping, dashboard가 같이 옴. 업그레이드하면 파싱도 갱신 | Elasticsearch ingest 노드의 CPU를 씀. integration을 직접 고치면 업그레이드 때 덮어씀 |
 | `@custom` ingest pipeline | integration 파싱을 업그레이드해도 남는 방식으로 보완 | 위와 같이 Elasticsearch CPU를 씀 |
 | Logstash | 외부 조회로 enrich, 조건별로 여러 출력, 무거운 변환을 Elasticsearch 밖에서 | 별도 노드 운영. 이중화는 직접 구성([03](../03-no-gap-ingest/)) |
 
@@ -140,16 +140,16 @@ FROM logs-*::failures
 | 시각이 9시간 어긋남 | 장비가 timezone 없이 현지 시각을 보냄 | integration의 timezone 설정이나 `date` processor의 `timezone` |
 | 다중 행 stack trace가 여러 문서로 쪼개짐 | 수집 단계에서 다중 행을 묶지 않음 | Agent filestream의 multiline 설정. 파싱 단계에서는 되돌릴 수 없음 |
 | 숫자 필드가 비어 있음 | 일부 값이 숫자가 아니라 `ignore_malformed`로 버려짐 | `_ignored`로 찾고 소스 형식 확인 |
-| 긴 값이 검색되지 않음 | `ignore_above`(logsdb 기본 8191자)를 넘은 keyword | 필드 길이를 보고 매핑 조정 |
+| 긴 값이 검색되지 않음 | `ignore_above`(logsdb 기본 8191자)를 넘은 keyword | 필드 길이를 보고 mapping 조정 |
 
 Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸라고 안내합니다([Filebeat syslog input](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-syslog)).
 
 ## 운영
 
 - integration을 업그레이드하기 전에, 바뀐 pipeline이 우리 데이터에서 같은 필드를 만드는지 `_simulate`로 확인합니다.
-- integration 업그레이드는 매핑을 바꿀 수 있습니다. 새 버전에서 필드 타입이 바뀌면 업그레이드 직후 만들어지는 backing index부터 새 타입이 적용되고, 같은 data stream 안에서 backing index끼리 타입이 달라집니다. 이전 데이터와 섞인 값은 failure store로 가거나 data view에서 field conflict로 보입니다. 업그레이드 직후 하루는 failure store 건수와 `_ignored` 비율을 data stream별로 봅니다. 필드 수가 한도(`index.mapping.total_fields.limit`)에 가까운 data stream은 업그레이드 자체가 실패할 수도 있습니다([데이터 설계 06](../../data/06-mappings-and-fields/)).
+- integration 업그레이드는 mapping을 바꿀 수 있습니다. 새 버전에서 필드 타입이 바뀌면 업그레이드 직후 만들어지는 backing index부터 새 타입이 적용되고, 같은 data stream 안에서 backing index끼리 타입이 달라집니다. 이전 데이터와 섞인 값은 failure store로 가거나 data view에서 field conflict로 보입니다. 업그레이드 직후 하루는 failure store 건수와 `_ignored` 비율을 data stream별로 봅니다. 필드 수가 한도(`index.mapping.total_fields.limit`)에 가까운 data stream은 업그레이드 자체가 실패할 수도 있습니다([데이터 설계 06](../../data/06-mappings-and-fields/)).
 - Fleet의 **Keep integration policies up to date automatically**가 켜져 있으면(기본값) 새 버전이 나올 때 integration 정책이 자동으로 올라갑니다. System, Elastic Agent, Fleet Server처럼 Fleet이 기본으로 설치하는 integration은 자동으로 업그레이드됩니다([Upgrade an integration](https://www.elastic.co/docs/reference/fleet/upgrade-integration)). 업그레이드를 canary로 먼저 보고 싶은 integration은 이 설정을 끄고 직접 올립니다. 구독 등급이 지원하면 9.3부터 업그레이드 후 7일 안에 이전 버전으로 되돌릴 수 있습니다([Roll back an integration](https://www.elastic.co/docs/reference/fleet/roll-back-integration)).
-- failure store 건수와 `_ignored` 비율을 data stream별로 매일 봅니다. [06](../06-flow-dashboard/)의 대시보드에 패널로 넣습니다.
+- failure store 건수와 `_ignored` 비율을 data stream별로 매일 봅니다. [06](../06-flow-dashboard/)의 dashboard에 패널로 넣습니다.
 - Logstash를 쓰면 DLQ를 켜고, DLQ 크기와 증가 추세를 모니터링합니다. DLQ는 pipeline마다 기본 1024mb까지만 쌓이고, 차면 새로 거부된 이벤트를 버립니다(`dead_letter_queue.storage_policy: drop_newer`)([Dead letter queues](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)). 다시 넣는 절차는 [05](../05-count-reconciliation/#logstash-dlq를-다시-넣기)에 있습니다.
 
 ## 판단 기준

@@ -31,7 +31,7 @@ flowchart LR
 
 | 질문 | 확인 |
 | --- | --- |
-| 검색이 되나 | 대표 대시보드, 애플리케이션의 검색 요청 |
+| 검색이 되나 | 대표 dashboard, 애플리케이션의 검색 요청 |
 | 적재가 되나 | 소스별 마지막 수신 시각([수집 06](../../ingest/06-flow-dashboard/)), 수집기 queue |
 | Kibana에 들어가지나 | 로그인, `.kibana`, `.security` 상태 |
 | 범위는 | 클러스터 전체, 특정 index, 특정 사용자 |
@@ -74,7 +74,7 @@ GET _cluster/settings?flat_settings=true
 | 노드가 재시작됨, 429 `circuit_breaking_exception` | [03. 노드 장애](../03-node-failure-triage/) |
 | 쓰기가 `read-only-allow-delete`로 실패 | [04. 디스크 부족](../04-disk-full/#read-only-풀기) |
 | 검색, 적재가 느림, 429 `es_rejected_execution_exception` | [05. 성능 저하](../05-slow-cluster/) |
-| 특정 사용자, 대시보드 때문에 느림 | [06. 무거운 query](../06-expensive-queries/) |
+| 특정 사용자, dashboard 때문에 느림 | [06. 무거운 query](../06-expensive-queries/) |
 | node-left 반복, master 교체, 503 `master_not_discovered_exception` | [07. 불안정한 클러스터](../07-unstable-cluster/) |
 | 클러스터는 정상인데 수집이 끊김 | [수집 컬렉션](../../ingest/), 특히 [03 무중단 수집](../../ingest/03-no-gap-ingest/)과 [05 건수 정합성](../../ingest/05-count-reconciliation/) |
 

@@ -42,7 +42,7 @@ flowchart LR
 | 컬렉션 | 다루는 문제 |
 | --- | --- |
 | [데이터 설계](../data/) | shard 내부 구조, 저장 용량, shard 수와 bulk, 데이터 tier와 보관 기간, mapping과 필드 수, metrics(TSDS) |
-| [수집](../ingest/) | 수집기 선택, 파싱 위치, 무중단 구성, UDP syslog, 건수 정합성, 흐름 대시보드, 수집 계층 사이징, 대규모 Fleet 운영 |
+| [수집](../ingest/) | 수집기 선택, 파싱 위치, 무중단 구성, UDP syslog, 건수 정합성, 흐름 dashboard, 수집 계층 사이징, 대규모 Fleet 운영 |
 | [안정성 운영](../operations/) | 평소 점검, RED와 YELLOW, 노드 장애, 디스크 부족, 성능 저하, 무거운 query, 복구 설계, 폐쇄망 점검, 장애 첫 30분 |
 | [변경 관리](../change/) | 업그레이드, 구성 변경, template과 pipeline, Kibana 객체를 롤백할 수 있게 바꾸고 코드로 관리하는 방법 |
 | [Anomaly Detection in Production](../ml/anomaly-detection/) | ML anomaly detection의 job 설계, 결과 해석, noise 처리, 운영 루프, job이 많을 때 |

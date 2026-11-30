@@ -1,7 +1,7 @@
 ---
 title: "Designing a Korean analyzer: Nori and user dictionaries"
 description: How an analyzer is built and how the index analyzer and search analyzer relate, how Nori's three decompound_mode settings change search results and index size, how the default part-of-speech filter removes prefixes and flips meaning, the trap in the stoptags list in the official documentation, why a user dictionary change needs a reindex and how to roll it out, and differences between deployment types, with measurements on Elasticsearch 9.5.7.
-translatedFrom: 504be0810db7e932bee14d06e818aaf59df321f7
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: 04. Korean analyzer
   order: 4

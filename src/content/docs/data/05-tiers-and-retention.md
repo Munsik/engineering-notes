@@ -8,7 +8,7 @@ sidebar:
 
 "최근 2주는 자주 보고, 1년치는 가끔 보고, 3년치는 감사 때만 본다." 로그 보관 요구는 대개 이렇습니다.
 모든 데이터를 hot node의 NVMe에 replica까지 두면 비용이 감당되지 않습니다. 그렇다고 오래된 데이터를 snapshot으로만 두면 감사 요청이 올 때마다 복원부터 해야 합니다.
-data tier와 searchable snapshot은 이 사이를 메우는 기능입니다. 다만 frozen 데이터를 잘못 건드리면 대시보드와 탐지 rule이 느려지거나 일부 실패합니다.
+data tier와 searchable snapshot은 이 사이를 메우는 기능입니다. 다만 frozen 데이터를 잘못 건드리면 dashboard와 탐지 rule이 느려지거나 일부 실패합니다.
 
 tier를 나누는 기준, 오래된 데이터를 조회하는 방법, 그때 주의할 점을 차례로 봅니다.
 
@@ -241,7 +241,7 @@ Elasticsearch에 내장된 기능이 아니라 cron 등으로 돌리는 별도 P
 flowchart TD
     A["이 데이터를<br/>얼마나 자주 보나?"] --> B{"쓰기나 update가<br/>아직 있나?"}
     B -- 예 --> HOT["hot (regular index)"]
-    B -- 아니오 --> C{"대시보드, 탐지 rule이<br/>매일 보나?"}
+    B -- 아니오 --> C{"dashboard, 탐지 rule이<br/>매일 보나?"}
     C -- 예 --> W["hot에 더 두거나 warm"]
     C -- 아니오 --> D{"조회가 몇 초 걸려도 되나?<br/>(조사, 감사, 헌팅)"}
     D -- 아니오 --> COLD["cold (fully mounted)"]

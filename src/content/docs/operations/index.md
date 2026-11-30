@@ -42,7 +42,7 @@ sidebar:
 | 429 `es_rejected_execution_exception`, 검색이나 적재가 느림 | [05](05-slow-cluster/) |
 | 노드 몇 대만 CPU, 디스크가 높음 | [05](05-slow-cluster/#일부-노드만-느릴-때-쏠림) |
 | 한가한 시간대에만 클라이언트 연결 오류 | [05](05-slow-cluster/#클러스터는-정상인데-클라이언트만-느릴-때) |
-| 특정 사용자의 대시보드, query 때문에 전체가 느림 | [06](06-expensive-queries/) |
+| 특정 사용자의 dashboard, query 때문에 전체가 느림 | [06](06-expensive-queries/) |
 | 로그에 `node-left`가 반복됨 | [07](07-unstable-cluster/#빠진-이유-세-가지) |
 | 503 `master_not_discovered_exception`, master가 자주 바뀜 | [07](07-unstable-cluster/#master가-자주-바뀔-때) |
 | pending tasks에 `put-mapping`이 쌓임 | [07](07-unstable-cluster/#cluster-state가-클-때) |

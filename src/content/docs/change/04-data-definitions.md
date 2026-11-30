@@ -94,7 +94,7 @@ POST _index_template/_simulate
 | reroute processor로 dataset을 나누는 pipeline을 만들었다 | simulate ingest | 문서가 최종적으로 어느 index로 가는지(`_index`)와 거기서 실행된 pipeline이 응답에 나옴 |
 | Agent나 integration 업그레이드 전에 새 버전 Agent가 보낼 문서를 미리 시험하고 싶다 | simulate ingest | 실제 data stream 이름으로 넣어 현재 mapping과 충돌하는지 확인 |
 
-CI에 넣는다면 두 단계로 나눕니다. simulate pipeline API로 만든 테스트는 실패하면 배포를 막는 필수 단계로 두고, simulate ingest API로 만든 테스트는 실패하면 경고를 남기는 단계로 둡니다. experimental API는 버전이 바뀌면 요청이나 응답 형식이 달라질 수 있어서, 필수 단계로 두면 업그레이드 뒤 파이프라인이 이유 없이 깨질 수 있기 때문입니다.
+CI에 넣는다면 두 단계로 나눕니다. simulate pipeline API로 만든 테스트는 실패하면 배포를 막는 필수 단계로 두고, simulate ingest API로 만든 테스트는 실패하면 경고를 남기는 단계로 둡니다. experimental API는 버전이 바뀌면 요청이나 응답 형식이 달라질 수 있어서, 필수 단계로 두면 업그레이드 뒤 pipeline이 이유 없이 깨질 수 있기 때문입니다.
 
 simulate pipeline API의 예입니다. 본문에 pipeline 정의를 넣으면 저장하지 않은 pipeline을 시험할 수 있습니다.
 

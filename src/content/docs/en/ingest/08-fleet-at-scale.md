@@ -1,7 +1,7 @@
 ---
 title: "Running hundreds to tens of thousands of Agents"
 description: How to split policies in Fleet, rolling out policy changes and Agent upgrades in stages (rollout periods, automatic upgrades, rollback), constraints when rotating CAs and certificates, Fleet Server availability, and how Agent health is determined.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: 08. Fleet at scale
   order: 8

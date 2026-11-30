@@ -1,4 +1,4 @@
-// 05. 건수 정합성 쿼리 모음. Stack 9.5.5 lab에서 실행 확인
+// 05. 건수 정합성 query 모음. Stack 9.5.5 lab에서 실행 확인
 
 // 1) 순번 기반 유실, 중복(COUNT_DISTINCT 근사값을 피해 행 수와 SUM으로 센다)
 FROM logs-lab.syslog-*

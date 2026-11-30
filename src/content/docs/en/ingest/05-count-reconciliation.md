@@ -1,7 +1,7 @@
 ---
 title: "How to prove nothing was lost in ingest"
 description: Finding where data was lost by comparing counts at the source, collector input, collector output and Elasticsearch over the same time range, ES|QL for counting loss and duplicates with sequence numbers, preventing duplicates with fingerprints, and counting documents that were not stored.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
 sidebar:
   label: 05. Count reconciliation
   order: 5
