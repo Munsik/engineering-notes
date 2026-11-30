@@ -20,7 +20,7 @@ sidebar:
 | --- | --- | --- |
 | JVM heap | 기본은 노드 역할과 메모리로 자동 설정. 직접 정하면 물리 메모리의 50% 이하, compressed oops 경계 이하(대부분 26GB는 안전, 일부 시스템은 30GB) | circuit breaker 429, GC 증가, JVM OOM |
 | off-heap(네트워크 버퍼, direct memory) | heap 밖 | 프로세스 메모리 증가, OS OOM killer |
-| OS page cache | 남은 메모리 전부 | 줄면 검색, 적재가 느려짐(죽지는 않음) |
+| OS page cache | 남은 메모리 전부 | 줄면 검색, 적재 성능 저하(죽지는 않음) |
 
 근거: [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings). 같은 문서는 자동 heap 설정을 권하고, 같은 호스트에 노드가 여럿이면 heap 합이 메모리의 50%를 넘지 않게 하라고 설명합니다.
 

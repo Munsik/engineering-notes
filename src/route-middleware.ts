@@ -30,7 +30,7 @@ const pageUrl = (id: string) => new URL(id ? `${id}/` : '', siteUrl).href;
 const indexId = (id: string) => id.replace(/(^|\/)index$/, '');
 const ogImageUrl = new URL(defaultOgImage.path, siteUrl).href;
 const homeTitleSuffix = {
-  ko: 'Elastic Search, Observability, Security 프로덕션 판단 기준',
+  ko: 'Elastic의 Search, Observability, Security 프로덕션 판단 기준',
   en: 'Production decisions for Search, Observability and Security on Elastic',
 };
 

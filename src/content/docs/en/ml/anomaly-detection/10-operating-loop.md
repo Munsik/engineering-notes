@@ -1,7 +1,7 @@
 ---
 title: Keeping anomaly detection useful after go-live
 description: A triage table that decides who looks at an alert and how fast, where to record verdicts so you can count them later, when custom rule and filter list changes take effect after you confirm a false positive, ES|QL queries that measure whether the jobs help, and a quarterly review, with measurements on Elasticsearch 9.5.5.
-translatedFrom: d9e3af589e8ad9e7544fcdd6126cb6b750c5cc3d
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -16,6 +16,7 @@ Both have the same cause: the verdicts people make never go back into the job. N
 - I measured on Elastic Cloud Hosted 9.5.5. The data generator and requests are in [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop).
 - The Stack Management **Alerts** page shows a **Technical preview** label in Kibana 9.5.5.
 - Statements based on source code refer to the Elasticsearch main branch, and the file names are in the text.
+- Features that arrive in 9.6 are described from the documentation only, because 9.6 had not been released as of November 2026.
 :::
 
 ## Operating loop

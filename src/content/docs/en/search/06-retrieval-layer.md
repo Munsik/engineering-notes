@@ -1,7 +1,7 @@
 ---
 title: "Building the retrieval layer for semantic search and RAG: document prep, chunking, embeddings, hybrid, rerank"
 description: The order in which to set up the retrieval layer that decides answer quality in RAG and semantic search. Document cleanup, chunk boundaries and size, embedding model and dimensions, how to combine lexical and semantic results, and where to rerank are decided product-neutrally first, then implemented in Elastic with semantic_text, the Jina models on EIS and retrievers, measured on Korean documents.
-translatedFrom: 1c1adcc89ed88e4f6c2290836c411a77f33f5c9e
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
@@ -64,7 +64,7 @@ For PDFs and scanned documents, text extraction quality is the biggest variable.
 
 ### In Elastic
 
-- Text extraction can be done with the `attachment` processor in an ingest pipeline. If structure matters, converting to Markdown outside the pipeline is easier to work with. Jina Reader on EIS (`document_extraction`), which turns PDFs and images into Markdown, is planned as a Stack 9.6 preview and was not used here.
+- Text extraction can be done with the `attachment` processor in an ingest pipeline. If structure matters, converting to Markdown outside the pipeline is easier to work with. Jina Reader on EIS (`document_extraction`), which turns PDFs, images and web pages into Markdown, is a Serverless preview as of November 2026 and not yet available on Stack (planned), so I did not use it here. For scanned documents it runs OCR with the `jina-ocr-v1` model ([Document extraction with Jina Reader on EIS](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#document-extraction-with-jina-reader-on-eis)).
 - Put metadata in separate `keyword` and `date` fields. They are used later for filters and permissions.
 - Put the body into both a `semantic_text` field and a `text` field that uses Nori, so lexical and semantic results can be combined in one index ([hybrid](#hybrid-how-to-combine-lexical-and-semantic)).
 
@@ -159,10 +159,11 @@ EIS serves embedding, rerank and LLM models on GPUs that Elastic operates. You u
 | --- | --- | --- | --- |
 | jina-embeddings-v5-text-small | `.jina-embeddings-v5-text-small` | 1024 | 32K tokens |
 | jina-embeddings-v5-text-nano | `.jina-embeddings-v5-text-nano` | 768 | 8K tokens |
-| jina-embeddings-v3 | `.jina-embeddings-v3` | 1024 | Previous generation. Not in the Jina model table of the docs as of November 2026; the lab had the endpoint |
+| jina-embeddings-v3 | `.jina-embeddings-v3` | 1024 | Previous generation. Not in the Jina model table of the docs as of November 2026, but listed in [EIS supported models](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-supported-models), and the lab had the endpoint |
 
 - On ECH 9.4 and later, a `semantic_text` field created without `inference_id` uses `.jina-embeddings-v5-text-small`. The default endpoint differs by version and deployment type, so always set `inference_id` on production indices ([08](../08-model-dependency/)).
 - The status of v5 text small differs between pages. The EIS page lists it as Stack preview 9.4, the model list as GA 9.3, and the endpoint metadata in the lab (ECH 9.5.5) said `ga`. Recheck against the docs for your version when you adopt it.
+- `jina-embeddings-v5-omni-small` and `jina-embeddings-v5-omni-nano` put text, images and PDFs in one vector space. They are GA in Stack 9.3. `semantic_text` accepts text only from 9.4, and the `semantic` field accepts every format from 9.5 ([Jina v5 omni embedding models](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#jina-v5-omni-embedding-models)). I did not use them because this article covers text documents only.
 - A separate endpoint with `dimensions` returns shorter vectors. Jina v5 is trained to put most information in the leading dimensions, so truncation costs less accuracy.
 
 ```json
@@ -300,7 +301,7 @@ Wrap another retriever with the `text_similarity_reranker` retriever and use a J
 | Model | Endpoint | Method | Input |
 | --- | --- | --- | --- |
 | jina-reranker-v2-base-multilingual | `.jina-reranker-v2-base-multilingual` | Cross-encoder, one document at a time | 1K tokens. Longer input is split automatically |
-| jina-reranker-v3 | `.jina-reranker-v3` | Listwise, reads candidates together | Not in the Jina model table of the docs (unverified) |
+| jina-reranker-v3 | `.jina-reranker-v3` | Listwise, reads candidates together | Listed as GA in EIS supported models. The input limit is not in the Jina model docs (unverified) |
 | jina-reranker-v3.5 | `.jina-reranker-v3.5` | Listwise | 131K tokens |
 
 ```json

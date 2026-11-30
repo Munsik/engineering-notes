@@ -10,7 +10,7 @@ sidebar:
 alert 임계값도 결국 이 score를 기준으로 정합니다. 그래서 score가 어떻게 매겨지는지부터 알아야 합니다.
 
 :::note[기준]
-Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻은 것입니다.
+Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 9.6에 들어가는 기능은 2026년 11월 현재 아직 나오지 않은 버전이라 공식 문서 기준으로만 적었습니다.
 :::
 
 ## 결과의 세 종류

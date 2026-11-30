@@ -1,7 +1,7 @@
 ---
 title: Operations checklist
 description: Designing anomaly detection alert rules and job health rules, viewing several jobs together, datafeed settings, the order for changing settings, failure handling, limitations, and checks for each rollout stage.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -12,7 +12,7 @@ And if you turn on alerts without validating first, the false positives of the f
 This article covers the order in which to validate, alert, change and recover when you put a job into production.
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features became GA in different versions, the text says so.
+Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features became GA in different versions, the text says so. Features that arrive in 9.6 are described from the documentation only, because 9.6 had not been released as of November 2026.
 :::
 
 ## Validate before turning on alerts

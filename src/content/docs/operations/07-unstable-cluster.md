@@ -36,7 +36,7 @@ sidebar:
 ```
 
 - `NodeLeftExecutor`와 `NodeJoinExecutor` 로그는 elected master에만 남습니다. 다른 노드의 `removed {...}` 로그에는 이유가 없습니다.
-- join 로그에 `joining after restart`가 있으면 그 노드는 재시작한 것입니다. 왜 내려갔는지는 그 노드의 로그와 [03](../03-node-failure-triage/)으로 봅니다.
+- join 로그에 `joining after restart`가 있으면 그 노드는 재시작했습니다. 왜 내려갔는지는 그 노드의 로그와 [03](../03-node-failure-triage/)으로 봅니다.
 - 재시작하지 않고 다시 들어왔다면 빠진 이유를 따라갑니다.
 
 ```console
@@ -82,7 +82,7 @@ sysctl -w net.ipv4.tcp_retries2=5
 
 ## 연결이 밖에서 끊길 때
 
-Elasticsearch는 노드 사이에 여러 TCP 연결을 열고 영원히 유지한다고 가정합니다. elected master는 노드가 클러스터를 떠나지 않는 한 그 노드로 가는 연결을 스스로 닫지 않습니다. 그러니 재시작 없이 `disconnected`가 났다면 Elasticsearch 밖의 무언가가 연결을 끊은 것입니다([Networking settings: long-lived connections](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings#long-lived-connections)).
+Elasticsearch는 노드 사이에 여러 TCP 연결을 열고 영원히 유지한다고 가정합니다. elected master는 노드가 클러스터를 떠나지 않는 한 그 노드로 가는 연결을 스스로 닫지 않습니다. 그러니 재시작 없이 `disconnected`가 났다면 Elasticsearch 밖의 무언가가 연결을 끊었습니다([Networking settings: long-lived connections](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings#long-lived-connections)).
 
 끊긴 노드 쪽 로그에는 이런 줄이 남습니다.
 
@@ -99,12 +99,12 @@ Elasticsearch는 노드 사이에 여러 TCP 연결을 열고 영원히 유지�
 | 패킷 손실, 장비 고장, 혼잡 | 양쪽 노드에서 동시에 packet capture |
 
 - `*.tcp.keep_alive`는 끄지 않습니다. transport의 `keep_idle`과 `keep_interval`은 300초를 넘을 수 없고, OS 값이 300보다 크면 자동으로 300으로 낮춥니다(같은 문서). 그래서 장비 idle timeout이 300초보다 짧은 곳에서는 `transport.tcp.keep_idle`을 그보다 짧게 직접 줍니다.
-- 로그의 `Connection timed out`은 데이터나 keepalive가 여러 번 재전송해도 응답을 받지 못했다는 뜻입니다. OS가 판단한 결과이므로 Elasticsearch가 아니라 환경 문제입니다(공식 문서).
+- 로그의 `Connection timed out`은 데이터나 keepalive가 여러 번 재전송해도 응답을 받지 못했을 때 나옵니다. OS가 판단한 결과이므로 Elasticsearch가 아니라 환경 문제입니다(공식 문서).
 - 더 자세한 로그가 필요하면 `logger.org.elasticsearch.transport.TcpTransport: DEBUG`를 켭니다.
 
 ## 노드가 느려서 빠질 때
 
-네트워크가 아니라면 빠진 노드가 제때 응답하지 못한 것입니다. 공식 문서가 드는 원인과 확인 방법입니다([Troubleshoot an unstable cluster](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)).
+네트워크가 아니라면 빠진 노드가 제때 응답하지 못했습니다. 공식 문서가 드는 원인과 확인 방법입니다([Troubleshoot an unstable cluster](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)).
 
 | 원인 | 확인 |
 | --- | --- |
@@ -123,7 +123,7 @@ logger.org.elasticsearch.cluster.coordination.LagDetector: DEBUG
 
 ## master가 자주 바뀔 때
 
-master가 선출되면 그 노드에 `elected-as-master`, 모든 노드에 `master node changed`가 남습니다. `elected-as-master`가 반복되면 master가 불안정한 것입니다([Troubleshoot discovery](https://www.elastic.co/docs/troubleshoot/elasticsearch/discovery-troubleshooting)).
+master가 선출되면 그 노드에 `elected-as-master`, 모든 노드에 `master node changed`가 남습니다. `elected-as-master`가 반복되면 master가 불안정합니다([Troubleshoot discovery](https://www.elastic.co/docs/troubleshoot/elasticsearch/discovery-troubleshooting)).
 
 - master가 없는 동안 요청은 503 `master_not_discovered_exception`을 받습니다. master 후보 노드는 `ClusterFormationFailureHelper` logger로 10초마다 이유를 남깁니다.
 - 공식 문서는 모든 노드에서 최소 5분 분량의 로그를 모아 보라고 권합니다.

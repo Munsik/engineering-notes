@@ -1,7 +1,7 @@
 ---
 title: "Writing fast ES|QL for search"
 description: The main ES|QL commands and their GA status by version, the difference between filters and search functions (MATCH, MATCH_PHRASE, QSTR, KQL) and how scoring works, which conditions get pushed down to Lucene and which do not, how text fields behave, and the official anti-patterns, with measurements on Elasticsearch 9.5.7.
-translatedFrom: 504be0810db7e932bee14d06e818aaf59df321f7
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -206,7 +206,9 @@ A top 10 aggregation counting ERROR by host over the last 4 hours took 4ms as a 
 
 These are shapes that come up again and again in log analysis. Each puts the time range and `WHERE` first and keeps only the columns it needs. In the Discover ES|QL editor, paste only what is inside `query`.
 
-**Error rate per service.** Per-aggregation `WHERE` counts the total and the errors in one pass.
+### Error rate per service
+
+Per-aggregation `WHERE` counts the total and the errors in one pass.
 
 ```console
 POST _query?format=txt
@@ -222,7 +224,9 @@ POST _query?format=txt
 }
 ```
 
-**Five-minute trend.** Give `BUCKET` an interval and it groups timestamps by that interval. Do not group `BY` the raw timestamp, which has a huge number of distinct values.
+### Five-minute trend
+
+Give `BUCKET` an interval and it groups timestamps by that interval. Do not group `BY` the raw timestamp, which has a huge number of distinct values.
 
 ```sql
 FROM lab-logs
@@ -231,7 +235,9 @@ FROM lab-logs
 | SORT bucket
 ```
 
-**Grouping similar messages.** `CATEGORIZE` (GA in 9.1) counts messages with the same shape as one group even when numbers and IDs differ. I use it to see what kind of errors I am looking at.
+### Grouping similar messages
+
+`CATEGORIZE` (GA in 9.1) counts messages with the same shape as one group even when numbers and IDs differ. I use it to see what kind of errors I am looking at.
 
 ```sql
 FROM lab-logs
@@ -243,7 +249,9 @@ FROM lab-logs
 
 In the lab this returned patterns such as `.*?connection.+?pool.+?exhausted.+?for.+?datasource...` with their counts. Values that change every time, such as `active=447`, drop out of the pattern.
 
-**Adding a group value while keeping rows.** This computes each host's share of its service's errors. `INLINE STATS` (GA in 9.3) adds the group total as a column without reducing rows.
+### Adding a group value while keeping rows
+
+This computes each host's share of its service's errors. `INLINE STATS` (GA in 9.3) adds the group total as a column without reducing rows.
 
 ```sql
 FROM lab-logs
@@ -255,7 +263,9 @@ FROM lab-logs
 | LIMIT 10
 ```
 
-**Extracting a value from the message and computing percentiles.** Reduce rows with `MATCH` and `WHERE` before parsing. As shown above, the number of rows read sets the time.
+### Extracting a value from the message and computing percentiles
+
+Reduce rows with `MATCH` and `WHERE` before parsing. As shown above, the number of rows read sets the time.
 
 ```sql
 FROM lab-logs
@@ -265,7 +275,9 @@ FROM lab-logs
 | STATS p50 = PERCENTILE(duration_ms, 50), p95 = PERCENTILE(duration_ms, 95), n = COUNT(*) BY verb
 ```
 
-**Adding the owning team.** `LOOKUP JOIN` (GA in 9.1) joins an index with `index.mode: lookup`. As the official guidance says, keep the lookup index small and join after an aggregation has reduced the rows. That leaves fewer rows to join.
+### Adding the owning team
+
+`LOOKUP JOIN` (GA in 9.1) joins an index with `index.mode: lookup`. As the official guidance says, keep the lookup index small and join after an aggregation has reduced the rows. That leaves fewer rows to join.
 
 ```console
 PUT lab-service-owners

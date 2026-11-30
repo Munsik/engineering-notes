@@ -15,6 +15,7 @@ anomaly detection을 켜고 몇 달이 지나면 대개 둘 중 하나가 됩니
 - 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 데이터 생성기와 요청은 [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop)에 있습니다.
 - Kibana의 Stack Management **Alerts** 페이지는 9.5.5 화면에 **Technical preview**로 표시됩니다.
 - 소스 코드로 확인한 내용은 Elasticsearch main 브랜치 기준이고, 본문에 파일 이름을 적었습니다.
+- 9.6에 들어가는 기능은 2026년 11월 현재 아직 나오지 않은 버전이라 공식 문서 기준으로만 적었습니다.
 :::
 
 ## 운영 루프

@@ -1,7 +1,7 @@
 ---
 title: "Inside a shard: how Lucene segments are created and removed"
 description: Follows a Lucene segment inside a shard from creation, through becoming searchable, being committed and getting delete marks, to its removal, with measurements on Elastic Cloud Hosted 9.5.5.
-translatedFrom: da98e87b83a16d1b31d76aafb958a5a81e48ef0b
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: 01. Segment lifecycle
   order: 1

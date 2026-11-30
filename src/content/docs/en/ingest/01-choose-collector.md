@@ -61,7 +61,7 @@ The table below is my guide, based on the facts above.
 | Cloud service logs (S3, Pub/Sub, Event Hub) | Agent integrations pull from the queue or bucket | For high throughput, add collecting Agents, but check that they split the same queue between them |
 | API polling (SaaS audit logs and similar) | The relevant Agent integration or the CEL input | Put it in a dedicated policy so that several Agents do not poll the same API at once |
 | Application traces, OpenTelemetry instrumentation | The OpenTelemetry Collector built into Agent | If an upstream OpenTelemetry Collector already exists, use Agent as the gateway |
-| Kafka topics already in operation | The Agent Kafka Log Consumer integration | Several Agents with the same group_id. Use the Logstash Kafka input only when you need transformations ingest pipelines cannot do |
+| Kafka topics already running | The Agent Kafka Log Consumer integration | Several Agents with the same group_id. Use the Logstash Kafka input only when you need transformations ingest pipelines cannot do |
 
 If you apply the same policy to several Agents for a polling source, they fetch the same data several times, because Agents do not know about each other. Put polling inputs in a dedicated Agent policy and limit how many Agents are in it.
 
@@ -98,7 +98,7 @@ The most important branch in this tree is whether the source can resend. When th
 | Question | Guide |
 | --- | --- |
 | Add Logstash? | Only if you need at least one of: transformations only Logstash can do, multiple outputs, or a PQ buffer. If you add it, start with two or more nodes |
-| Add Kafka? | When it is already in operation, when you need to separate receiving from processing so the processing layer can restart freely, or when you need replay |
+| Add Kafka? | When it is already running, when you need to separate receiving from processing so the processing layer can restart freely, or when you need replay |
 | Add a syslog relay? | When many devices send only UDP and the collection layer changes often |
 | Fleet-managed or standalone? | Fleet by default. For air-gapped networks, or Kubernetes where configuration is managed with GitOps, consider standalone too |
 

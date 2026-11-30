@@ -1,7 +1,7 @@
 ---
 title: "Merge and force merge: when to run them and when not to"
 description: The two merge policies Elasticsearch uses to combine segments, when merges slow down indexing, and when force merge helps or hurts, based on source code and measurements on Elastic Cloud Hosted 9.5.5.
-translatedFrom: da98e87b83a16d1b31d76aafb958a5a81e48ef0b
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: 02. Merge and force merge
   order: 2
@@ -27,8 +27,8 @@ A merge reads several segments and writes them out as one new segment, dropping 
 
 A merge gives you two things:
 
-- **Fewer segments to search.** A query runs separately on each segment. kNN search in particular has a separate HNSW graph per segment, so fewer segments can make it several times faster ([Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)).
-- **Disk space back from deleted documents.** Documents left behind by updates and deletes only disappear when a merge rewrites their segment. Documents held by a retention lease are the exception (see [01](../01-segments/#deletes-and-updates)).
+- Fewer segments to search. A query runs separately on each segment. kNN search in particular has a separate HNSW graph per segment, so fewer segments can make it several times faster ([Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)).
+- Disk space back from deleted documents. Documents left behind by updates and deletes only disappear when a merge rewrites their segment. Documents held by a retention lease are the exception (see [01](../01-segments/#deletes-and-updates)).
 
 The cost is the disk IO and CPU to read and rewrite the data, plus extra disk space while old and new files sit side by side until the merge finishes.
 
@@ -81,9 +81,9 @@ Same conditions as the [refresh experiment in 01](../01-segments/#measured-how-r
 
 On `policy-dynamic-ts`, dynamic mapping also created a `keyword` subfield for `message`, so its size is not directly comparable. Compare only merge counts and segment counts. Raw results are in [`results/D_policy.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/D_policy.csv).
 
-- **Tiered keeps few segments but rewrites a lot.** Indexing 1 million documents rewrote documents 1.82 to 2.46 million times. LogByteSize was around 780,000 in both runs. That is 2.3 to 3.1 times more rewriting and 2.3 to 3 times more time throttled on merge IO. Tiered varied a lot between runs depending on when merges happened; LogByteSize was nearly identical.
-- **LogByteSize collects close to 32 small segments and merges them at once.** During indexing the segment count climbed to 40 and dropped to 13. More segments to search, but lower write cost.
-- **The dynamic `@timestamp` index behaved like Tiered.** 11 to 12 merges, the same pattern as the `ts` index. After a close/open reopened the shard, indexing 600,000 more documents triggered only one merge and segments built up to 51 to 52. Both runs switched to LogByteSize.
+- Tiered keeps few segments but rewrites a lot. Indexing 1 million documents rewrote documents 1.82 to 2.46 million times. LogByteSize was around 780,000 in both runs. That is 2.3 to 3.1 times more rewriting and 2.3 to 3 times more time throttled on merge IO. Tiered varied a lot between runs depending on when merges happened; LogByteSize was nearly identical.
+- LogByteSize collects close to 32 small segments and merges them at once. During indexing the segment count climbed to 40 and dropped to 13. More segments to search, but lower write cost.
+- The dynamic `@timestamp` index behaved like Tiered. 11 to 12 merges, the same pattern as the `ts` index. After a close/open reopened the shard, indexing 600,000 more documents triggered only one merge and segments built up to 51 to 52. Both runs switched to LogByteSize.
 
 ## When merges slow down indexing
 
@@ -155,8 +155,8 @@ The ILM `forcemerge` action can be used in the hot and warm phases, and in the h
 
 Do not force merge an index that is still receiving writes. The documentation gives two reasons (Force merge API):
 
-- **It creates large segments that regular merges skip.** Force merge can produce segments over 5GB, and those are excluded from regular merging. Deleted documents from later updates and deletes keep piling up in them, which hurts both disk usage and search performance. Per the Lucene source, the pile-up is not unbounded: TieredMergePolicy makes a large segment a candidate again once both its own delete ratio and the index-wide delete ratio exceed `deletes_pct_allowed` (20%). Until then it carries the deleted documents (Lucene `TieredMergePolicy.java`).
-- **Snapshots stop being incremental.** The segment files are replaced wholesale, so the next snapshot uploads the entire index again.
+- It creates large segments that regular merges skip. Force merge can produce segments over 5GB, and those are excluded from regular merging. Deleted documents from later updates and deletes keep piling up in them, which hurts both disk usage and search performance. Per the Lucene source, the pile-up is not unbounded: TieredMergePolicy makes a large segment a candidate again once both its own delete ratio and the index-wide delete ratio exceed `deletes_pct_allowed` (20%). Until then it carries the deleted documents (Lucene `TieredMergePolicy.java`).
+- Snapshots stop being incremental. The segment files are replaced wholesale, so the next snapshot uploads the entire index again.
 
 5GB is the default cap of TieredMergePolicy. Indices with `@timestamp` have a 100GB cap, so the size at which a segment drops out of regular merging differs (per the source). Time-based indices are force merged after rollover anyway, so the real problem is update-heavy indices. On Tiered indices, deletes pile up in the large segments a force merge created; on regular indices with `@timestamp`, the policy itself has no delete-reclaiming criterion.
 

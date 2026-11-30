@@ -151,7 +151,7 @@ API로 바꾸는 cluster settings는 바로 반영됩니다. 변경 관리에서
 
 role, role mapping, API key, service account token은 바꾸는 즉시 반영됩니다. 잘못 바꾸면 사용자와 수집기가 바로 권한을 잃습니다.
 
-- role을 바꾸기 전에 그 role을 쓰는 사용자, role mapping, API key를 찾습니다. API key는 만들 때의 권한을 key에 담기 때문에, role을 바꿔도 key의 권한이 함께 바뀌는지는 key 종류에 따라 다릅니다. 확인 필요.
+- role을 바꾸기 전에 그 role을 쓰는 사용자, role mapping, API key를 찾습니다. REST API key는 만든 사람의 그 시점 권한을 기준으로 동작합니다([Create an API key](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key)). 만든 사람의 role을 바꿔도 이미 만든 key의 권한은 그대로이므로, 권한을 줄이려면 key를 다시 만들어야 합니다. Kibana가 rule과 workflow용으로 만든 key도 같습니다([보안과 접근 통제 04](../../access/04-api-keys/#담당자가-바뀔-때)).
 - API key의 만료를 정기적으로 봅니다. 수집기와 자동화가 쓰는 key가 만료되면 적재나 배포가 경고 없이 멈춥니다.
 
 ```console

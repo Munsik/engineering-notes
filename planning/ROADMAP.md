@@ -177,6 +177,10 @@ Engineering Notes
 - [x] 5-1-11. job이 수백 개를 넘을 때 `발행` (`ml/anomaly-detection/11-many-jobs.md`)
 - [x] 5-2. "alert가 없다 = 정상"을 보장하는 alerting 설계 `발행` (Classic Alerting 기준, 새 컬렉션 `detection/`)
 - [ ] 5-3. Universal Alerting으로 옮길 때 `대기` (Stack 9.6 릴리스 뒤)
+- [ ] 9.6 릴리스 뒤 재확인 `대기`. 문서 기준으로만 적은 9.6 기능을 lab에서 확인하고, 기준 블록의 "아직 나오지 않은 버전" 문장을 지웁니다.
+  - Anomaly Detection 04(`.ml-anomalies` ES|QL view), 06(rule의 `event.ingested` 평가, Agent Builder로 job 만들기), 07, 09(APM job의 `low_count` detector), 08(ES|QL view aside), 10(대화로 job 만들기)
+  - 검색 03(runtime search GA), 06(Jina Reader `document_extraction` Stack 상태), 07(Context Engine), 09(HTTP API tool, 대화 공유, space 기본 agent)
+  - Alerting 설계 개요와 01(Universal Alerting GA), 변경 관리 9.6 항목([04-change-management](collections/04-change-management.md))
 
 ### 6. 검색 ([상세](collections/06-search.md))
 

@@ -17,7 +17,7 @@ export const author = {
 // 링크를 공유할 때 미리보기에 쓰는 기본 이미지(1200x630)입니다. public/ 아래에 있습니다.
 export const defaultOgImage = {
   path: 'og-default.png',
-  alt: 'Engineering Notes. Elastic Search, Observability, Security를 프로덕션에 올릴 때의 판단 기준',
+  alt: 'Engineering Notes. Elastic의 Search, Observability, Security를 프로덕션에 올릴 때의 판단 기준',
 };
 
 // 검색엔진 소유권 확인 값입니다. 각 서비스에서 받은 "HTML 태그" 방식의 content 값만 넣습니다.

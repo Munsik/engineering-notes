@@ -1,7 +1,7 @@
 ---
 title: Changing cluster configuration without changing the version
 description: Covers cluster configuration changes that are not version upgrades. What to check, and in what order, for rolling restarts, adding and removing nodes, replacing master-eligible nodes, changing node roles, replacing TLS certificates, license expiry, JDK and OS changes, plugins, dynamic cluster settings, roles and API keys, and replacing snapshot repositories.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: 07. Cluster configuration
   order: 7
@@ -152,7 +152,7 @@ Keep these settings in Git as request files too, and change them through PRs. Th
 
 Roles, role mappings, API keys and service account tokens take effect as soon as they change. Get one wrong and users and collectors lose access right away.
 
-- Before changing a role, find the users, role mappings and API keys that use it. An API key captures privileges when it is created, so whether a key's privileges change along with the role depends on the type of key (unverified).
+- Before changing a role, find the users, role mappings and API keys that use it. A REST API key works with a point-in-time snapshot of its creator's privileges ([Create an API key](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key)). Changing the creator's role does not change keys that already exist, so to narrow a key you have to create it again. The same applies to keys Kibana creates for rules and workflows ([Security and access control 04](../../access/04-api-keys/#when-the-owner-changes)).
 - Check API key expiry regularly. When keys used by collectors and automation expire, indexing or deployment stops without warning.
 
 ```console

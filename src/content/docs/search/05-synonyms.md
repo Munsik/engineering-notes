@@ -158,7 +158,7 @@ PUT _synonyms/lab-syn-b/r2
 
 ### 바꾼 직후 같은 요청이 옛 결과를 돌려준다
 
-이 실험에서 한 가지 함정을 발견했습니다. rule을 넣기 전에 보냈던 것과 **똑같은** `_count` 요청을 다시 보내면 계속 0건이 나왔습니다. `size: 10`인 `_search`는 1건을 찾았습니다.
+이 실험에서 한 가지 함정을 발견했습니다. rule을 넣기 전에 보냈던 것과 똑같은 `_count` 요청을 다시 보내면 계속 0건이 나왔습니다. `size: 10`인 `_search`는 1건을 찾았습니다.
 
 | 요청 | rule 추가 직후 | request cache 삭제 후 |
 | --- | --- | --- |
@@ -218,7 +218,7 @@ synonym map은 겹친 position(같은 자리에 token 두 개)을 받지 못합�
 
 ## 안전한 변경 절차
 
-검증 전용 index와 검증 전용 set을 둡니다. 검증 index는 운영과 **같은 analyzer chain**에 `lenient: false`만 다르게 두고, 검증 set만 참조합니다.
+검증 전용 index와 검증 전용 set을 둡니다. 검증 index는 운영과 같은 analyzer chain에 `lenient: false`만 다르게 두고, 검증 set만 참조합니다.
 
 ```mermaid
 flowchart LR
@@ -282,9 +282,9 @@ def validate(rule_id, rule, val_set="syn-validate", val_index="syn-validator"):
 
 그 밖의 운영 규칙입니다.
 
-- **rule의 원본은 저장소에 둡니다.** Synonyms API에 직접 손으로 넣지 않고, 저장소의 rule 파일을 CI에서 검증한 뒤 API로 반영합니다. 변경 이력과 되돌리기가 쉬워집니다([변경 관리 01](../../change/01-change-map/)).
-- **rule ID에 의미를 둡니다.** `laptop`, `typo-galaxy`처럼 두면 rule 단위로 바꾸고 지우기 쉽습니다.
-- **대량 변경은 reload를 한 번만 합니다.** rule마다 `?refresh=false`로 넣고 마지막에 reload API를 부릅니다. 실측에서 `refresh=false`로 넣은 rule은 reload 전까지 적용되지 않았고, `POST <index>/_reload_search_analyzers` 뒤에 적용됐습니다.
+- rule의 원본은 저장소에 둡니다. Synonyms API에 직접 손으로 넣지 않고, 저장소의 rule 파일을 CI에서 검증한 뒤 API로 반영합니다. 변경 이력과 되돌리기가 쉬워집니다([변경 관리 01](../../change/01-change-map/)).
+- rule ID에 의미를 둡니다. `laptop`, `typo-galaxy`처럼 두면 rule 단위로 바꾸고 지우기 쉽습니다.
+- 대량 변경은 reload를 한 번만 합니다. rule마다 `?refresh=false`로 넣고 마지막에 reload API를 부릅니다. 실측에서 `refresh=false`로 넣은 rule은 reload 전까지 적용되지 않았고, `POST <index>/_reload_search_analyzers` 뒤에 적용됐습니다.
 
 ```console
 PUT _synonyms/ko-brand/model3?refresh=false
@@ -297,8 +297,8 @@ POST catalog/_reload_search_analyzers
 
 reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차이가 보입니다. reload 전은 `title:model title:3`, reload 뒤는 `(title:"모델 3" title:"model 3")`이었습니다(ECH 9.5.5).
 
-- **rule은 analyzer가 남기는 형태로 씁니다.** 조사나 접미사가 붙은 형태를 피하고 명사 원형으로 씁니다. 사전에 넣은 단어는 사전 형태 그대로 씁니다.
-- **사전을 바꾸면 set 전체를 다시 검증합니다.** 같은 chain으로 rule을 분석하므로 사전 변경 뒤 기존 rule이 빠질 수 있습니다.
+- rule은 analyzer가 남기는 형태로 씁니다. 조사나 접미사가 붙은 형태를 피하고 명사 원형으로 씁니다. 사전에 넣은 단어는 사전 형태 그대로 씁니다.
+- 사전을 바꾸면 set 전체를 다시 검증합니다. 같은 chain으로 rule을 분석하므로 사전 변경 뒤 기존 rule이 빠질 수 있습니다.
 
 ## 판단 기준
 

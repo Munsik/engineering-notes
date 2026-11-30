@@ -1,7 +1,7 @@
 ---
 title: Security and access control
 description: Access control for when several teams share Elastic or sensitive data goes in. Role and space design, hiding documents and fields with DLS and FLS, audit logs, API key lifecycle, and how to answer security review questions, with lab measurements.
-translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: Overview
   order: 0
@@ -34,4 +34,10 @@ This collection covers the settings and operating practices that answer those qu
 | Does DLS slow search down? | On a 2-million-document index the search time barely changed. The first request is slower while the bitset is built. | [02](02-dls-fls/#performance) |
 | Can hidden documents still leak information? | Documents and field values are hidden, but index-level information such as scoring statistics and the field list remains. | [02](02-dls-fls/#what-still-leaks) |
 | How do I record who queried what? | Turn on audit logging. It is off by default, and on ECH it has to be sent to a monitoring deployment before you can see it. | [03](03-audit-log/) |
-| What about a leaver's API keys? | Deactivating the account does not stop the keys behind the rules and workflows that person saved. Find and invalidate that person's keys, and save the rules and workflows again with another account. | [04](04-api-keys/) |
+| What about a leaver's API keys? | Deactivating the account does not stop the keys behind the rules and workflows that person saved. Save the rules and workflows again with an operations account first, then find and invalidate that person's keys. In the reverse order, the rules and workflows start failing. | [04](04-api-keys/) |
+
+## Reading order
+
+I recommend reading 01 and 02 first. The rest of the design depends on how roles are split and what is hidden inside a shared index. 02 builds on "When several roles combine" in 01.
+04 covers keys used by people, services and Kibana. Read it alongside the roles you defined in 01.
+03 covers audit logs, which record whether those settings behave as intended. 05 regroups 01 to 04 around security review questions, so read it last. If a review is coming up soon, start with 05 and jump to the articles it points to.

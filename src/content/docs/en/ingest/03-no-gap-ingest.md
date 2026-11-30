@@ -1,7 +1,7 @@
 ---
 title: "Keeping logs flowing when a collector stops"
 description: Starting from the fact that Logstash and Elastic Agent have no clustering, where gaps appear for each kind of source, and how to build gap-free ingest with sender-side load balancing, L4 load balancing, Kafka, persistent queues and rolling upgrades.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -80,7 +80,7 @@ How much is collected again equals how much is still on the source. If each host
 So the decision splits like this:
 
 - **If the destination cluster is the same**, do not create a new output. Adding hosts, switching the address to a load balancer, and adjusting TLS or presets are all edits to the existing output.
-- **If the destination really changes** (from direct Elasticsearch to going through Logstash or Kafka, or to a different cluster), you have no choice but to assign a new output. Reduce the impact with the steps below.
+- If the destination really changes (from direct Elasticsearch to going through Logstash or Kafka, or to a different cluster), you have no choice but to assign a new output. Reduce the impact with the steps below.
 
 These are the steps I use.
 
@@ -178,9 +178,9 @@ backend logstash_syslog
 
 Things to watch with a load balancer:
 
-- **Load is split per connection.** Sources that keep one TCP connection open for a long time, such as firewalls, stay on the node they first connected to. With few sources, load is not spread evenly.
-- **Drain connections before removing a node.** Put the node in drain state on the load balancer, confirm that the sources have reconnected to other nodes, and only then stop it. Stopping it right away can lose data in the send buffers of connections attached to that node.
-- **Make the load balancer redundant too.** Without a VIP setup such as keepalived, the point of failure just moves from Logstash to the load balancer.
+- Load is split per connection. Sources that keep one TCP connection open for a long time, such as firewalls, stay on the node they first connected to. With few sources, load is not spread evenly.
+- Drain connections before removing a node. Put the node in drain state on the load balancer, confirm that the sources have reconnected to other nodes, and only then stop it. Stopping it right away can lose data in the send buffers of connections attached to that node.
+- Make the load balancer redundant too. Without a VIP setup such as keepalived, the point of failure just moves from Logstash to the load balancer.
 
 ### Pattern 3: Separating receiving and processing with Kafka
 
@@ -334,11 +334,11 @@ queue.checkpoint.writes: 1
 
 Things to watch with the PQ:
 
-- **The PQ exists only on that node.** When the node stops, the events in it are not processed until the node comes back. No other node can take them over. So the PQ is not redundancy. It keeps that node from losing data when it stops briefly and comes back.
-- **For at-least-once, use `queue.checkpoint.writes: 1`.** This is the value the official documentation recommends, and it increases disk writes ([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
-- **Make the disk redundant.** RAID on premises, replicated volumes in the cloud (same page).
-- **The PQ lowers throughput and uses more CPU.** How much depends on the environment, so measure it yourself. An official Elastic blog post describes making up for PQ performance with parallel pipelines.
-- **Splitting pipelines per output** keeps other outputs flowing when one is blocked. The PQ example in the official documentation uses this setup ([Persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)).
+- The PQ exists only on that node. When the node stops, the events in it are not processed until the node comes back. No other node can take them over. So the PQ is not redundancy. It keeps that node from losing data when it stops briefly and comes back.
+- For at-least-once, use `queue.checkpoint.writes: 1`. This is the value the official documentation recommends, and it increases disk writes ([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
+- Make the disk redundant. RAID on premises, replicated volumes in the cloud (same page).
+- The PQ lowers throughput and uses more CPU. How much depends on the environment, so measure it yourself. An official Elastic blog post describes making up for PQ performance with parallel pipelines.
+- Splitting pipelines per output keeps other outputs flowing when one is blocked. The PQ example in the official documentation uses this setup ([Persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)).
 
 PQ sizing is covered in [07](../07-collector-sizing/#persistent-queue-disk).
 
