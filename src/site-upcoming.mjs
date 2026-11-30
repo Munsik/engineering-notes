@@ -12,17 +12,6 @@ export const upcomingTopics = [
   {
     area: 'elastic',
     axis: '탐지와 알림',
-    collection: 'ml/anomaly-detection',
-    topics: ['켜 놓은 anomaly detection을 운영 루프에 정착시키기', 'job이 수백 개를 넘을 때의 운영'],
-    en: {
-      axis: 'Detection and alerting',
-      name: 'Anomaly Detection in Production',
-      topics: ['Keeping anomaly detection useful after go-live', 'Running hundreds of jobs'],
-    },
-  },
-  {
-    area: 'elastic',
-    axis: '탐지와 알림',
     name: 'Alerting 설계',
     topics: ['alert가 오지 않으면 정상이라고 믿을 수 있게 만드는 alerting 설계'],
     en: { axis: 'Detection and alerting', name: 'Alerting design', topics: ['Alerting you can trust: no alert really means nothing is wrong'] },

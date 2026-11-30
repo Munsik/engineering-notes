@@ -1,0 +1,289 @@
+---
+title: 켜 놓은 anomaly detection이 계속 쓸모 있으려면
+description: alert가 뜬 뒤 누가 어떤 기준으로 보는지 정하는 triage 기준표, 판정 결과를 집계할 수 있게 남기는 곳, 확인한 오탐을 custom rule과 filter list로 되돌릴 때 반영되는 시점, ES|QL로 재는 효과 지표, 분기마다 하는 점검을 Elasticsearch 9.5.5 실측과 함께 정리합니다.
+sidebar:
+  label: 10. 운영 루프
+  order: 10
+---
+
+anomaly detection을 켜고 몇 달이 지나면 대개 둘 중 하나가 됩니다. alert가 쌓이는데 아무도 열어 보지 않거나, 오탐을 줄이려고 기준 score를 계속 올리다가 진짜 이상까지 놓칩니다.
+둘 다 원인이 같습니다. 사람이 내린 판정이 job으로 돌아가지 않습니다. 판정이 남지 않으니 무엇이 오탐이었는지 모르고, 모르니 고칠 곳도 정하지 못합니다.
+[06](../06-operations/)은 alert를 켜기 전에 할 일을, [09](../09-manufacturing-aiops/)는 alert에서 Workflow와 Case로 이어지는 연결을 다뤘습니다. 여기서는 켜 놓은 뒤 계속 돌리는 운영 루프를 다룹니다.
+
+:::note[기준]
+- Elasticsearch, Kibana 9.x 기준입니다. 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다.
+- 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 데이터 생성기와 요청은 [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop)에 있습니다.
+- Kibana의 Stack Management **Alerts** 페이지는 9.5.5 화면에 **Technical preview**로 표시됩니다.
+- 소스 코드로 확인한 내용은 Elasticsearch main 브랜치 기준이고, 본문에 파일 이름을 적었습니다.
+:::
+
+## 운영 루프
+
+아래 순서를 한 바퀴로 봅니다. 판정을 남기는 단계와 반영하는 단계가 빠지면 나머지 단계는 같은 일을 반복할 뿐입니다.
+
+```mermaid
+flowchart LR
+  A["탐지<br/>job, alert rule"] --> B["triage<br/>등급과 담당"]
+  B --> C["판정 기록<br/>진짜 이상, 오탐, 계획 작업"]
+  C --> D["반영<br/>custom rule, filter list,<br/>calendar, job 재설계"]
+  D --> A
+  C --> E["효과 측정<br/>ES|QL 집계"]
+  E --> F["분기 점검<br/>재설계 신호"]
+  F --> D
+```
+
+| 단계 | 하는 일 | 다룬 곳 |
+| --- | --- | --- |
+| 탐지 | job과 anomaly detection rule이 이상을 alert로 만듭니다 | [01](../01-job-design/)에서 [06](../06-operations/) |
+| triage | 등급을 매기고 담당자와 처리 시간을 정합니다 | 이 글 |
+| 판정 기록 | 진짜 이상인지, 오탐인지, 계획된 작업인지 남깁니다 | 이 글 |
+| 반영 | 판정 결과를 job 설정으로 되돌립니다 | 이 글, [05](../05-noise-and-exceptions/) |
+| 효과 측정 | alert 수, 확인된 이상 비율, 판정까지 걸린 시간을 봅니다 | 이 글 |
+| 분기 점검 | 데이터와 job이 여전히 맞는지 봅니다 | 이 글 |
+
+## triage 기준표
+
+alert가 뜨면 누가 언제까지 볼지부터 정해야 합니다. 기준 없이 "score 75 이상이면 본다"로 시작하면, 중요도가 낮은 장비의 짧은 튐과 핵심 장비의 긴 이상이 같은 무게로 쌓입니다.
+저는 세 가지를 같이 봅니다. score, entity 중요도, 이상이 이어진 bucket 수입니다.
+
+| 등급 | 조건 (예시 값) | 처리 시간 목표 | 담당 |
+| --- | --- | --- | --- |
+| 1 | record score 90 이상이고 중요도 높은 entity, 또는 2개 이상 job에서 같은 시간대에 이상 | 30분 안에 확인 | 당직 |
+| 2 | record score 75 이상이고 이상이 2 bucket 넘게 이어짐 | 업무 시간 4시간 안에 확인 | 담당 팀 |
+| 3 | 그 밖에 alert가 된 것 | 다음 영업일, 주간 검토에서 몰아서 판정 | 담당 팀 |
+
+표의 숫자는 시작점입니다. 실제 값은 [06의 알림 양 세기](../06-operations/#4-알림-양-세기)에서 정한 "감당할 수 있는 건수"에 맞춰 조정합니다.
+
+entity 중요도는 job 설정 안에 두지 말고 따로 둡니다. 장비 목록이 바뀔 때마다 job을 고칠 수는 없기 때문입니다. lookup index에 두면 ES|QL `LOOKUP JOIN`(Stack GA 9.1+)으로 결과에 붙일 수 있습니다.
+
+```json
+PUT lab-asset-criticality
+{
+  "settings": { "index.mode": "lookup" },
+  "mappings": {
+    "properties": {
+      "host.name": { "type": "keyword" },
+      "criticality": { "type": "keyword" },
+      "owner_team": { "type": "keyword" }
+    }
+  }
+}
+
+POST lab-asset-criticality/_bulk?refresh=true
+{ "index": {} }
+{ "host.name": "h12", "criticality": "high", "owner_team": "payments" }
+{ "index": {} }
+{ "host.name": "h07", "criticality": "low", "owner_team": "batch" }
+```
+
+최근 24시간의 record 결과에 중요도를 붙이고, entity마다 최고 score와 이상이 나온 bucket 수를 셉니다. 등급을 매길 재료가 한 번에 나옵니다.
+
+```sql
+FROM .ml-anomalies-*
+| WHERE job_id == "lab-loop-latency" AND result_type == "record"
+    AND record_score >= 50 AND timestamp > NOW() - 24 hours
+| RENAME partition_field_value AS host.name
+| LOOKUP JOIN lab-asset-criticality ON host.name
+| STATS max_score = MAX(record_score), buckets = COUNT_DISTINCT(timestamp)
+    BY host.name, criticality, owner_team
+| SORT max_score DESC
+```
+
+lab 데이터에서는 두 줄이 나왔습니다.
+
+| host.name | max_score | buckets | criticality | 등급 |
+| --- | --- | --- | --- | --- |
+| h12 | 99 | 6 | high | 1 |
+| h27 | 94 | 1 | (없음) | 3 |
+
+`h12`는 진짜 장애로 넣은 host라 1등급입니다. `h27`은 잡음만 있는 host인데 한 bucket에서 score 94가 나왔습니다. score만 보면 1등급과 비슷하지만 한 bucket으로 끝났고 중요도 정보도 없어 3등급으로 둡니다. 중요도가 비어 있는 줄은 lookup index에 빠진 장비를 찾는 데도 씁니다.
+
+## 판정을 어디에 남기나
+
+판정은 나중에 집계할 수 있어야 의미가 있습니다. "이 job의 alert 중 몇 %가 오탐이었나"에 답할 수 없으면 반영할 곳도 정하지 못합니다.
+Elastic 안에서 판정을 남길 수 있는 곳은 네 군데입니다.
+
+| 남기는 곳 | 장점 | 한계 |
+| --- | --- | --- |
+| alert의 workflow status와 workflow tags | Alerts 페이지에서 바로 **Acknowledge**, **Edit tags**. alert 문서의 `kibana.alert.workflow_status`, `kibana.alert.workflow_tags`에 남아 ES\|QL로 셀 수 있음 | Alerts 페이지가 9.5.5에서 technical preview. lab에서 Acknowledge는 됐지만 누가 바꿨는지는 문서에 남지 않았고, Edit tags는 "Failed to update tags for alert"로 실패함. ML alert의 status와 tags를 바꾸는 공개 API는 찾지 못함(Security detection alert용 API만 있음) |
+| Case | 조사 내용, 여러 alert, 첨부를 한곳에 모음 | 판정 값을 정해진 필드로 집계하기 어려움 |
+| 판정 index | 필드를 정해 두므로 집계가 쉬움. alert와 `LOOKUP JOIN` 가능 | 쓰는 방법을 만들어야 함 |
+| annotation | Single Metric Viewer와 Anomaly Explorer 차트에 보임 | Elasticsearch, Kibana 공개 API reference에서 annotation을 만드는 API를 찾지 못함. Kibana 화면에서 만듦 |
+
+![Stack Management Alerts 페이지에서 anomaly detection alert의 행 메뉴를 연 화면. 이미 확인 처리한 alert라 Unacknowledge가 보이고, Mark as untracked, Snooze, Edit tags가 있습니다. 페이지 제목 옆에 Technical preview 표시가 있습니다.](../../../../assets/ml-ad/loop-alert-row-actions.jpg)
+
+제가 쓰는 방법은 이렇습니다. 판정은 판정 index에 정해진 값으로 남기고, 조사 과정은 Case에, 차트에서 다시 볼 메모는 annotation에 남깁니다. alert의 workflow status는 "누가 보고 있는지" 표시하는 용도로만 씁니다.
+
+판정 index는 lookup 모드로 만듭니다. alert 문서와 붙여 보려면 `LOOKUP JOIN`의 오른쪽에 와야 하기 때문입니다.
+
+```json
+PUT lab-ad-verdicts
+{
+  "settings": { "index.mode": "lookup" },
+  "mappings": {
+    "properties": {
+      "kibana.alert.uuid": { "type": "keyword" },
+      "verdict": { "type": "keyword" },
+      "cause": { "type": "keyword" },
+      "action": { "type": "keyword" },
+      "decided_by": { "type": "keyword" },
+      "decided_at": { "type": "date" },
+      "note": { "type": "text" }
+    }
+  }
+}
+```
+
+| 필드 | 값 | 정하는 기준 |
+| --- | --- | --- |
+| `verdict` | `true_positive`, `false_positive`, `planned`, `unknown` | `unknown`을 꼭 둡니다. 판단할 근거가 없는 것을 억지로 오탐으로 분류하면 반영 단계에서 잘못된 예외가 생깁니다 |
+| `cause` | 미리 정한 원인 코드 | 자유 입력으로 두면 같은 원인이 여러 이름으로 흩어집니다 |
+| `action` | `none`, `rule_added`, `calendar_added`, `job_redesign`, `incident` | 반영 단계에서 무엇을 했는지 남깁니다 |
+
+판정을 사람에게 받는 부분은 [09의 Workflow](../09-manufacturing-aiops/#69단계-분기-사람의-판단-후속-조치)가 이미 `waitForInput`으로 하고 있습니다. 09는 그 결과를 Case 댓글로만 남겼는데, 같은 위치에 판정 index에 쓰는 step을 하나 더 두면 됩니다.
+
+```yaml
+      - name: record_verdict
+        type: elasticsearch.request
+        with:
+          method: POST
+          path: /lab-ad-verdicts/_doc
+          body:
+            kibana.alert.uuid: "{{ event.alerts[0].kibana.alert.uuid }}"
+            verdict: "{{ steps.review.output.response.decision }}"
+            decided_by: "{{ steps.review.output.respondedBy }}"
+            decided_at: "{{ 'now' | date: '%Y-%m-%dT%H:%M:%S' }}.000Z"
+            note: "{{ steps.review.output.response.notes | default: '' }}"
+```
+
+`decided_at`은 사람이 응답한 뒤의 시각이어야 판정까지 걸린 시간을 잴 수 있습니다. workflow 시작 시각(`execution.startedAt`)을 쓰면 안 됩니다. 시각 형식은 09의 `resolve` step과 같은 방식입니다.
+
+09의 결정 값(`escalate`, `monitor`, `false_positive`, `planned_maintenance`)을 그대로 쓰려면 위 표의 `verdict` 값을 그 이름에 맞춥니다. 한 번 정한 값은 바꾸지 않는 게 좋습니다. 값이 바뀌면 과거 판정과 비교할 수 없게 됩니다.
+
+## 판정을 job으로 되돌리기
+
+판정 결과에 따라 고칠 곳이 다릅니다. [05](../05-noise-and-exceptions/)에서 다룬 도구를 판정 유형에 맞춰 고릅니다.
+
+| 판정 | 반영 | 비고 |
+| --- | --- | --- |
+| 정해진 entity의 반복 오탐 | filter list에 entity 추가 (custom rule의 `scope`) | 목록만 바꾸면 되므로 운영 중 변경이 가장 쉬움 |
+| 값이 작아서 의미 없는 이상 | custom rule `conditions` (`actual`, `diff_from_typical`) | 기준 값은 판정 기록을 보고 정함 |
+| 날짜가 정해진 작업 | calendar scheduled event | 반복 작업이면 [05의 calendar](../05-noise-and-exceptions/#calendar와-scheduled-event) |
+| 같은 종류의 오탐이 여러 entity에서 계속 | job 재설계 (detector, bucket span, datafeed query) | clone으로 새 job을 만들어 나란히 돌린 뒤 바꿈 |
+
+### 바꾸면 언제부터 반영되나
+
+lab에서 직접 확인했습니다. `h07`은 매일 02:00에 지연이 4배가 되는 host입니다. 계획된 야간 배치라고 가정했고, 아무 예외 없이 돌리면 첫날과 둘째 날 모두 이상으로 잡힙니다.
+
+1. job 두 개를 만들었습니다. `lab-loop-latency`는 처음부터 filter list를 `scope`로 쓰는 custom rule이 있고, 목록에는 `h07`이 없습니다. `lab-loop-latency-rule`은 custom rule 없이 시작합니다.
+2. 둘째 날 배치까지 datafeed로 돌리고 job을 다시 열었습니다.
+3. job이 열린 상태에서 filter list에 `h07`을 추가하고, 두 번째 job에는 같은 filter list를 쓰는 custom rule을 `_update`로 넣었습니다.
+4. 나머지 데이터를 이어서 돌렸습니다.
+
+```json
+POST _ml/filters/lab-loop-planned-hosts/_update
+{ "add_items": ["h07"], "remove_items": ["h99"] }
+
+POST _ml/anomaly_detectors/lab-loop-latency-rule/_update
+{
+  "detectors": [
+    {
+      "detector_index": 0,
+      "custom_rules": [
+        {
+          "actions": ["skip_result"],
+          "scope": { "host.name": { "filter_id": "lab-loop-planned-hosts", "filter_type": "include" } },
+          "conditions": [{ "applies_to": "actual", "operator": "gt", "value": 0 }]
+        }
+      ]
+    }
+  ]
+}
+```
+
+| 배치 날짜 (KST) | 변경 전후 | `h07` record score (두 job 같음) |
+| --- | --- | --- |
+| 11-28 02:00, 02:15 | 변경 전 | 100, 99 |
+| 11-29 02:00, 02:15 | 변경 전 | 71, 51 |
+| 11-30 02:00 | 변경 후 | record 없음 |
+
+![lab-loop-latency job의 Anomaly Explorer. h07 줄에는 11-28과 11-29 새벽에만 이상이 있고, filter list에 h07을 넣은 뒤인 11-30에는 없습니다. h12 줄 끝에 실제 장애 구간이 보입니다.](../../../../assets/ml-ad/loop-explorer-h07.jpg)
+
+두 방법 모두 열린 job에 그대로 반영됐고, 변경 뒤에 처리한 bucket부터 결과가 빠졌습니다. 이미 만들어진 11-28, 11-29 결과는 그대로 남았습니다. 과거 결과까지 지우려면 job을 해당 시점의 model snapshot으로 되돌리고 다시 돌려야 합니다([05의 모델 복구](../05-noise-and-exceptions/#모델-복구와-재실행)).
+
+Elasticsearch 소스에서도 같은 동작을 확인할 수 있습니다. filter list가 바뀌면 그 목록을 쓰는 열린 job에 process 업데이트를 보내고(`JobManager.notifyFilterChanged`), detector의 custom rule이 바뀌는 job 업데이트도 열린 process로 전달합니다(`UpdateJobProcessNotifier`).
+
+변경은 job 메시지에 남습니다. 반영 기록을 따로 관리하지 않아도 `.ml-notifications-*`에서 "언제 무엇을 바꿨는지"를 조회할 수 있습니다.
+
+```text
+Filter [lab-loop-planned-hosts] has been modified; added items: ['h07'], removed items: ['h99']
+Job updated: [detectors]
+```
+
+둘째 날 score가 100에서 71로 내려간 것도 볼 만합니다. 같은 패턴이 반복되자 모델이 그 패턴을 학습하기 시작했습니다. `skip_result`는 결과만 남기지 않고 모델 학습은 그대로 합니다. 계획 작업 구간을 모델이 배우지 않게 하려면 `skip_model_update`를 같이 씁니다. 차이는 [05의 custom rule](../05-noise-and-exceptions/#custom-rule)에 있습니다.
+
+## 효과 측정
+
+AD가 도움이 되는지는 판정 기록이 있어야 잴 수 있습니다. 아래 세 가지를 job별로 봅니다.
+
+| 지표 | 뜻 | 나빠질 때 의심할 것 |
+| --- | --- | --- |
+| 확인된 이상 비율 | 판정이 `true_positive`인 alert 비율 | 기준 score가 낮거나, noise를 걸러 내지 않음 |
+| 판정 없는 alert 비율 | 판정이 남지 않은 alert 비율 | 아무도 안 봄. 알림 양이 감당할 수준을 넘음 |
+| 판정까지 걸린 시간 | alert 시작부터 판정까지 | 등급 기준이 현실과 안 맞음 |
+
+alert 문서와 판정 index를 붙여서 한 번에 셉니다. anomaly detection rule이 만든 alert는 `.alerts-ml.anomaly-detection.alerts-default`에 있습니다.
+
+```sql
+FROM .alerts-ml.anomaly-detection.alerts-default
+| WHERE kibana.alert.start > NOW() - 90 days
+| LOOKUP JOIN lab-ad-verdicts ON kibana.alert.uuid
+| EVAL decided = CASE(verdict IS NULL, 0, 1),
+       tp = CASE(verdict == "true_positive", 1, 0),
+       wait_min = DATE_DIFF("minute", kibana.alert.start, decided_at)
+| STATS alerts = COUNT(*), decided = SUM(decided), tp = SUM(tp),
+        median_wait_min = MEDIAN(wait_min)
+    BY kibana.alert.job_id
+| EVAL tp_ratio = ROUND(tp * 100.0 / alerts, 1),
+       undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)
+```
+
+alert 문서의 `kibana.alert.anomaly_score`는 alert가 갱신될 때마다 값이 쌓여 배열이 됩니다. lab에서는 alert 하나에 같은 값이 네 개 들어 있었습니다. score로 정렬하거나 거를 때는 `MV_MAX(kibana.alert.anomaly_score)`를 씁니다.
+
+alert 문서는 Kibana가 관리하는 `.alerts-ilm-policy`를 따릅니다. lab에서 본 policy는 hot phase에서 30일이나 primary shard 50GB에 rollover만 하고 지우지 않습니다. 장기 추세를 볼 데이터는 남지만, managed policy는 직접 고치지 않습니다([변경 관리 03](../../../change/03-managed-assets/)).
+
+## 분기 점검
+
+분기마다 아래를 봅니다. 대부분 이미 있는 API로 조회할 수 있습니다.
+
+| 점검 | 보는 곳 | 재설계를 생각할 신호 |
+| --- | --- | --- |
+| 판정 분포 | 위 ES\|QL | 같은 `cause`의 오탐이 분기마다 반복됨 |
+| 반영 이력 | `.ml-notifications-*`의 "Filter ... modified", "Job updated" | 같은 filter list에 entity가 계속 늘어남. 예외가 규칙이 된 상태 |
+| 메모리 상태 | `_ml/anomaly_detectors/<job>/_stats`의 `model_size_stats.memory_status` | `soft_limit`, `hard_limit`([03](../03-memory-and-scale/#메모리-상태-읽기)) |
+| 새 entity 비율 | record 결과의 entity 수 추이 | 장비가 계속 늘고 줄어 대부분이 학습 초기 상태 |
+| 데이터 변화 | datafeed 대상 index의 필드, 수집 주기 | 수집 방식이나 필드 이름이 바뀜 |
+| 꼭 잡아야 할 사건 | [06의 사건 목록](../06-operations/#3-알려진-사건과-맞춰-보기) | 지난 분기의 장애를 job이 놓침 |
+
+마지막 항목이 가장 중요합니다. 지난 분기에 실제로 난 장애를 사건 목록에 더하고, job이 그 구간에서 이상을 냈는지 확인합니다. 놓쳤다면 기준 score를 내리기 전에 detector와 bucket span이 그 장애를 볼 수 있는 구조인지 먼저 봅니다.
+
+:::tip
+Elastic Stack 9.6부터 Agent Builder에서 대화로 anomaly detection job을 만드는 기능이 experimental로 들어옵니다. 과거 데이터로 먼저 돌려 보고 승인을 받은 뒤 실시간 job을 만드는 방식이라, 분기 점검에서 재설계가 필요할 때 후보 job을 빠르게 비교하는 데 쓸 수 있습니다. 9.5에서는 쓸 수 없어 이 글에서는 확인하지 않았습니다.
+:::
+
+## 판단 기준 요약
+
+- triage는 score 하나로 하지 않습니다. entity 중요도와 이상이 이어진 시간을 같이 봅니다. 중요도는 job 밖의 lookup index에 둡니다.
+- 판정은 정해진 값으로, 집계할 수 있는 곳에 남깁니다. 저는 판정 index를 쓰고, Case와 annotation은 조사와 메모 용도로 씁니다.
+- custom rule과 filter list는 열린 job에서 바꿔도 다음 bucket부터 반영됩니다. 이미 만들어진 결과는 남습니다.
+- `skip_result`만 걸면 모델은 계속 학습합니다. 계획 작업을 학습시키지 않으려면 `skip_model_update`를 같이 씁니다.
+- 판정 없는 alert 비율이 오르면 기준 score부터 올리지 말고, 알림 양과 등급 기준을 먼저 봅니다.
+
+## 참고 문서
+
+- [Customizing detectors with custom rules](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-detector-custom-rules)
+- [Generating alerts for anomaly detection jobs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)
+- [Update a filter API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-update-filter), [Update an anomaly detection job API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-update-job)
+- [ES|QL LOOKUP JOIN](https://www.elastic.co/docs/reference/query-languages/esql/commands/lookup-join)
+- [Workflows: Elasticsearch steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/elasticsearch)
+- [Create anomaly detection jobs with AI in chat](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder) (Stack experimental 9.6)

@@ -1,0 +1,204 @@
+# 10. 운영 루프: Kibana Dev Tools에 붙여 넣어 위에서부터 실행합니다.
+# 먼저 gen_metrics.py로 lab-loop-metrics를 만듭니다. 시각은 생성한 시점 기준이라
+# 아래 datafeed end 값은 그 시각에 맞춰 바꿉니다(첫 구간은 마지막 시각 - 24시간).
+
+# 1. 계획 작업 host 목록과 job 두 개
+PUT _ml/filters/lab-loop-planned-hosts
+{
+  "description": "계획 작업이 도는 host. 이 목록의 host는 결과를 남기지 않는다",
+  "items": ["h99"]
+}
+
+PUT _ml/anomaly_detectors/lab-loop-latency
+{
+  "description": "host별 평균 지연 이상 (운영 루프 실습)",
+  "groups": ["lab-loop"],
+  "analysis_config": {
+    "bucket_span": "15m",
+    "detectors": [
+      {
+        "function": "high_mean",
+        "field_name": "latency_ms",
+        "partition_field_name": "host.name",
+        "detector_description": "host별 평균 지연 상승",
+        "custom_rules": [
+          {
+            "actions": ["skip_result"],
+            "scope": { "host.name": { "filter_id": "lab-loop-planned-hosts", "filter_type": "include" } }
+          }
+        ]
+      }
+    ],
+    "influencers": ["host.name", "service.name"]
+  },
+  "data_description": { "time_field": "@timestamp" },
+  "analysis_limits": { "model_memory_limit": "64mb" },
+  "results_index_name": "lab-loop",
+  "custom_settings": { "owner": "ops-team", "revision": 1 }
+}
+
+PUT _ml/anomaly_detectors/lab-loop-latency-rule
+{
+  "description": "host별 평균 지연 이상 (custom rule을 나중에 넣는 비교용)",
+  "groups": ["lab-loop"],
+  "analysis_config": {
+    "bucket_span": "15m",
+    "detectors": [
+      { "function": "high_mean", "field_name": "latency_ms", "partition_field_name": "host.name" }
+    ],
+    "influencers": ["host.name", "service.name"]
+  },
+  "data_description": { "time_field": "@timestamp" },
+  "analysis_limits": { "model_memory_limit": "64mb" },
+  "results_index_name": "lab-loop"
+}
+
+PUT _ml/datafeeds/datafeed-lab-loop-latency
+{ "job_id": "lab-loop-latency", "indices": ["lab-loop-metrics"] }
+
+PUT _ml/datafeeds/datafeed-lab-loop-latency-rule
+{ "job_id": "lab-loop-latency-rule", "indices": ["lab-loop-metrics"] }
+
+# 2. 첫 구간 (end를 바꿉니다)
+POST _ml/anomaly_detectors/lab-loop-latency/_open
+POST _ml/anomaly_detectors/lab-loop-latency-rule/_open
+POST _ml/datafeeds/datafeed-lab-loop-latency/_start
+{ "end": "2026-11-29T06:10:00Z" }
+POST _ml/datafeeds/datafeed-lab-loop-latency-rule/_start
+{ "end": "2026-11-29T06:10:00Z" }
+
+# 3. job이 닫힌 뒤 다시 열고, 열린 상태에서 바꿉니다
+POST _ml/anomaly_detectors/lab-loop-latency/_open
+POST _ml/anomaly_detectors/lab-loop-latency-rule/_open
+
+POST _ml/filters/lab-loop-planned-hosts/_update
+{ "add_items": ["h07"], "remove_items": ["h99"] }
+
+POST _ml/anomaly_detectors/lab-loop-latency-rule/_update
+{
+  "detectors": [
+    {
+      "detector_index": 0,
+      "custom_rules": [
+        {
+          "actions": ["skip_result"],
+          "scope": { "host.name": { "filter_id": "lab-loop-planned-hosts", "filter_type": "include" } },
+          "conditions": [{ "applies_to": "actual", "operator": "gt", "value": 0 }]
+        }
+      ]
+    }
+  ]
+}
+
+# 4. 나머지 구간
+POST _ml/datafeeds/datafeed-lab-loop-latency/_start
+{ "end": "2026-11-30T06:10:00Z" }
+POST _ml/datafeeds/datafeed-lab-loop-latency-rule/_start
+{ "end": "2026-11-30T06:10:00Z" }
+
+# 5. h07, h12 결과 비교
+GET .ml-anomalies-*/_search
+{
+  "size": 100,
+  "sort": [{ "timestamp": "asc" }],
+  "_source": ["job_id", "timestamp", "partition_field_value", "record_score", "actual", "typical"],
+  "query": {
+    "bool": {
+      "filter": [
+        { "terms": { "job_id": ["lab-loop-latency", "lab-loop-latency-rule"] } },
+        { "term": { "result_type": "record" } },
+        { "terms": { "partition_field_value": ["h07", "h12"] } },
+        { "range": { "timestamp": { "gte": "now-4d" } } }
+      ]
+    }
+  }
+}
+
+# 6. 변경 기록
+GET .ml-notifications-*/_search
+{
+  "size": 20,
+  "sort": [{ "timestamp": "desc" }],
+  "query": { "terms": { "job_id": ["lab-loop-latency", "lab-loop-latency-rule"] } }
+}
+
+# 7. API로 만든 job은 Kibana saved object sync가 필요합니다(Kibana API).
+#    Dev Tools에서는 Kibana API를 부를 수 없으므로 터미널에서:
+#    curl -H "Authorization: ApiKey $API_KEY" -H "kbn-xsrf: true" "$KIBANA_URL/api/ml/saved_objects/sync"
+
+# 8. entity 중요도와 판정 index
+PUT lab-asset-criticality
+{
+  "settings": { "index.mode": "lookup" },
+  "mappings": {
+    "properties": {
+      "host.name": { "type": "keyword" },
+      "criticality": { "type": "keyword" },
+      "owner_team": { "type": "keyword" }
+    }
+  }
+}
+
+POST lab-asset-criticality/_bulk?refresh=true
+{ "index": {} }
+{ "host.name": "h12", "criticality": "high", "owner_team": "payments" }
+{ "index": {} }
+{ "host.name": "h07", "criticality": "low", "owner_team": "batch" }
+
+PUT lab-ad-verdicts
+{
+  "settings": { "index.mode": "lookup" },
+  "mappings": {
+    "properties": {
+      "kibana.alert.uuid": { "type": "keyword" },
+      "verdict": { "type": "keyword" },
+      "cause": { "type": "keyword" },
+      "action": { "type": "keyword" },
+      "decided_by": { "type": "keyword" },
+      "decided_at": { "type": "date" },
+      "note": { "type": "text" }
+    }
+  }
+}
+
+# 9. triage 재료
+POST _query
+{
+  "query": """
+FROM .ml-anomalies-*
+| WHERE job_id == "lab-loop-latency" AND result_type == "record"
+    AND record_score >= 50 AND timestamp > NOW() - 24 hours
+| RENAME partition_field_value AS host.name
+| LOOKUP JOIN lab-asset-criticality ON host.name
+| STATS max_score = MAX(record_score), buckets = COUNT_DISTINCT(timestamp)
+    BY host.name, criticality, owner_team
+| SORT max_score DESC
+"""
+}
+
+# 10. 효과 지표 (anomaly detection rule이 alert를 만든 뒤)
+POST _query
+{
+  "query": """
+FROM .alerts-ml.anomaly-detection.alerts-default
+| WHERE kibana.alert.start > NOW() - 90 days
+| LOOKUP JOIN lab-ad-verdicts ON kibana.alert.uuid
+| EVAL decided = CASE(verdict IS NULL, 0, 1),
+       tp = CASE(verdict == "true_positive", 1, 0),
+       wait_min = DATE_DIFF("minute", kibana.alert.start, decided_at)
+| STATS alerts = COUNT(*), decided = SUM(decided), tp = SUM(tp),
+        median_wait_min = MEDIAN(wait_min)
+    BY kibana.alert.job_id
+| EVAL tp_ratio = ROUND(tp * 100.0 / alerts, 1),
+       undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)
+"""
+}
+
+# 11. 정리
+POST _ml/datafeeds/datafeed-lab-loop-latency*/_stop?force=true
+POST _ml/anomaly_detectors/lab-loop-latency*/_close?force=true
+DELETE _ml/anomaly_detectors/lab-loop-latency?force=true
+DELETE _ml/anomaly_detectors/lab-loop-latency-rule?force=true
+DELETE _ml/filters/lab-loop-planned-hosts
+DELETE lab-asset-criticality
+DELETE lab-ad-verdicts

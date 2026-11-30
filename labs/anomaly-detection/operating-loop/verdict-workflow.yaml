@@ -1,0 +1,35 @@
+# 10편: anomaly detection alert의 판정을 사람에게 받아 판정 index(lab-ad-verdicts)에 남기는 최소 workflow.
+# 09편의 mfg-anomaly-triage.yaml에는 review step 뒤에 record_verdict step만 추가하면 됩니다.
+# platform_workflows_validate_workflow로 검증했습니다(2026-11-30).
+version: "1"
+name: lab-ad-verdict-record
+description: anomaly detection alert의 판정을 받아 판정 index에 남깁니다.
+enabled: true
+triggers:
+  - type: alert
+steps:
+  - name: review
+    type: waitForInput
+    timeout: 4h
+    with:
+      message: "판정을 남겨 주세요"
+      schema:
+        type: object
+        properties:
+          decision:
+            type: string
+            enum: ["true_positive", "false_positive", "planned", "unknown"]
+          notes:
+            type: string
+        required: ["decision"]
+  - name: record_verdict
+    type: elasticsearch.request
+    with:
+      method: POST
+      path: /lab-ad-verdicts/_doc
+      body:
+        kibana.alert.uuid: "{{ event.alerts[0].kibana.alert.uuid }}"
+        verdict: "{{ steps.review.output.response.decision }}"
+        decided_by: "{{ steps.review.output.respondedBy }}"
+        decided_at: "{{ 'now' | date: '%Y-%m-%dT%H:%M:%S' }}.000Z"
+        note: "{{ steps.review.output.response.notes | default: '' }}"
