@@ -1,0 +1,53 @@
+{
+  "_env": {
+    "deployment": "Elastic Cloud Hosted 9.5.5, AWS ap-northeast-2",
+    "ml_node": "1 node, 32GB, ML memory limit 23.8GB (use_auto_machine_memory_percent: true)",
+    "preexisting_open_jobs": 13,
+    "preexisting_ad_memory_gb": 9.6,
+    "date": "2026-11-30",
+    "method": "same steps as many_jobs.py, run through the Kibana console proxy"
+  },
+  "alloc_first_open": {
+    "job": "count detector, model_memory_limit 16mb, no datafeed",
+    "required_free_memory_per_job_message": "Job requires at least [26mb] free memory",
+    "steps": [
+      {"jobs": "1-100", "all_assigned_sec": 16, "ad_memory_gb_after": 9.93},
+      {"jobs": "101-300", "all_assigned_by_sec": 65, "note": "intermediate times not recorded", "ad_memory_gb_after": 17.30},
+      {"jobs": "301-500", "trace_sec_assigned": [[38, 425], [47, 478], [56, 512]], "note": "node reached 512 open jobs including the 13 preexisting; 1 job left waiting", "ad_memory_gb_after": 22.35},
+      {"jobs": "501-600", "assigned": 0, "waiting": 101}
+    ],
+    "waiting_message": "Job requires at least [26mb] free memory on a machine learning node to run; [0b] are available. The current total capacity for ML [total: 23.7gb, largest node: 23.7gb].",
+    "autoscaling_capacity": {"current_total_memory": 34355544064, "required_total_memory": 35715448832, "reason": "[memory_decider] requesting scale up as number of jobs in queues exceeded configured limit ..."},
+    "new_ml_node_within_10_min": false
+  },
+  "alloc_reopen": {"jobs": 480, "open_api_sec": 49.7, "trace_sec_assigned": [[6, 6], [36, 36], [94, 294], [113, 384], [132, 480]]},
+  "settings_on_ech": {
+    "node_concurrent_job_allocations": "rejected: Operator privileges are required",
+    "max_open_jobs_600": "rejected: must be <= 512",
+    "persistent": {"max_lazy_ml_nodes": "1", "max_ml_node_size": "65536Mb", "use_auto_machine_memory_percent": "true"}
+  },
+  "split_vs_partition": {
+    "data": "lab-loop-metrics, 50 hosts, 14 days, 5 min, 201600 docs",
+    "split_jobs": 50,
+    "split_model_bytes_one": 26849280,
+    "split_model_bytes_sum_mb": 1280.8,
+    "partition_model_bytes": 29401088,
+    "partition_count": 51,
+    "runs": 1
+  },
+  "upgrade_mode": [
+    {"open_jobs": 14, "enable_sec": 1.5, "reassign_all_sec": 3.6},
+    {"open_jobs": 494, "enable_sec": "over 45 (tool timeout)", "reassign_480_sec": 96},
+    {"open_jobs": 494, "enable_sec": 42.9, "reassign_480_sec": 124}
+  ],
+  "upgrade_mode_messages": {
+    "assignment_explanation": "persistent task cannot be assigned while upgrade mode is enabled.",
+    "open_rejected": "Cannot perform cluster:admin/xpack/ml/job/open action while upgrade mode is enabled",
+    "ad_memory_while_enabled_gb": 0.0
+  },
+  "saved_objects": {
+    "rule_error_before_sync": "No known job with id 'lab-loop-latency'",
+    "sync_created_anomaly_detector_objects": 602,
+    "sync_sec": 4.4
+  }
+}

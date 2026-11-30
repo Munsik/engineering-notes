@@ -21,7 +21,7 @@
 
 ## 5-1-10. 켜 놓은 AD를 운영 루프에 정착시키기
 
-상태: `조사`
+상태: `발행` (2026-11-30)
 예정 파일: `ml/anomaly-detection/10-operating-loop.md`, `labs/anomaly-detection/operating-loop/`
 
 ### 범위 결정 (2026-11-30)
@@ -67,24 +67,25 @@
 
 ### 확인할 사실
 
-- [ ] annotation을 남기는 공개 API가 있는지. 없으면 `.ml-annotations-*` 직접 조회의 지원 범위
-- [ ] 열린 job에서 custom rule을 update API로 바꿀 때와 filter list를 바꿀 때 반영 시점
-- [ ] Anomaly Explorer와 Single Metric Viewer를 Case에 첨부하는 기능의 버전과 상태
+- [x] annotation: Elasticsearch와 Kibana 공개 API reference에서 annotation 생성 API를 찾지 못함 (2026-11-30)
+- [x] 열린 job에서 custom rule(_update)과 filter list를 바꾸면 다음 bucket부터 반영, 기존 결과는 남음 (lab, 소스 `JobManager.notifyFilterChanged`, `UpdateJobProcessNotifier`)
+- [ ] Anomaly Explorer와 Single Metric Viewer를 Case에 첨부하는 기능의 버전과 상태 (공식 문서에서 찾지 못함, 글에서는 다루지 않음)
+- [x] Alerts 페이지(9.5.5, technical preview): Acknowledge는 되지만 변경자 기록 없음, Edit tags는 ML alert에서 실패 (lab)
 - [ ] `.ml-anomalies-*`에서 집계에 쓸 필드(`result_type`, `record_score`, `is_interim`, `job_id`)와 interim 결과 처리
 - [ ] anomaly detection rule이 만든 alert 문서의 필드(alert index 이름 포함)
 
 ### 작업 항목
 
 - [x] 06, 09와 범위 대조 후 새 글로 결정 (2026-11-30)
-- [ ] labs 실험 실행과 캡처
-- [ ] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
-- [ ] 영어판
+- [x] labs 실험 실행과 캡처
+- [x] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+- [x] 영어판
 
 ---
 
 ## 5-1-11. job이 수백 개를 넘을 때
 
-상태: `조사`
+상태: `발행` (2026-11-30)
 예정 파일: `ml/anomaly-detection/11-many-jobs.md`, `labs/anomaly-detection/many-jobs/`
 
 ### 범위 결정 (2026-11-30)
@@ -139,9 +140,9 @@
 ### 작업 항목
 
 - [x] 03과 범위 대조 후 새 글로 결정 (2026-11-30)
-- [ ] job 생성 스크립트 작성과 측정
-- [ ] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
-- [ ] 영어판
+- [x] job 생성 스크립트 작성과 측정
+- [x] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+- [x] 영어판
 
 ---
 

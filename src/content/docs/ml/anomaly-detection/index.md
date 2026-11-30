@@ -32,6 +32,8 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | 07 | [실무 시나리오 12가지](07-scenarios/) | Elastic 제공 job으로 보는 detector 구성과 noise 처리 |
 | 08 | [실습](08-hands-on-lab/) | Kibana 샘플 데이터로 job 3개와 advanced job 1개를 만들어 비교 |
 | 09 | [Use case: 공장 생산망 AIOps](09-manufacturing-aiops/) | MES 로그, APM, 호스트 metrics에 job 13개 설계, trace.id influencer, alert에서 Workflow를 호출해 AI 분석과 사람의 승인까지 |
+| 10 | [운영 루프](10-operating-loop/) | triage 기준표, 판정을 집계할 수 있게 남기는 곳, custom rule과 filter list가 반영되는 시점, ES\|QL 효과 지표, 분기 점검 |
+| 11 | [job이 많을 때](11-many-jobs/) | node당 job 수와 메모리 한계, job을 늘리며 열어 본 실측, partition으로 묶을 때의 메모리 차이, API로 만든 job의 Kibana sync, upgrade mode |
 
 ## 자주 묻는 질문
 
@@ -46,6 +48,10 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | 운영 중에 예외를 둘 수 있나 | custom rule, filter list, calendar는 운영 중에도 바꿀 수 있습니다. detector 구성은 바꿀 수 없어서 clone으로 새 job을 만들어야 합니다. | [05](05-noise-and-exceptions/) |
 | alert를 언제 켜나 | 학습 기간이 지난 뒤, 과거 데이터로 돌려서 알려진 사건을 잡는지와 알림 양이 감당할 만한지 확인하고 켭니다. | [06](06-operations/#alert를-켜기-전에-검증하기) |
 | alert 이후 조사와 판단까지 자동화할 수 있나 | alert rule에서 Workflow를 호출해 근거를 모으고, AI로 1차 분류한 뒤 담당자 판단을 받아 후속 조치까지 이을 수 있습니다. | [09](09-manufacturing-aiops/#alert에서-workflow로-ai-분석과-사람의-판단) |
+| alert가 쌓이는데 아무도 안 본다 | 판정이 job으로 돌아가지 않아서입니다. 등급과 담당을 정하고, 판정을 집계할 수 있는 곳에 남기고, 반복되는 오탐을 custom rule과 filter list로 되돌립니다. | [10](10-operating-loop/) |
+| 운영 중에 custom rule을 바꾸면 언제부터 적용되나 | 열린 job에서 바꿔도 다음 bucket부터 반영됩니다. 이미 만들어진 결과는 그대로 남습니다. | [10](10-operating-loop/#바꾸면-언제부터-반영되나) |
+| job이 수백 개면 ML node를 어떻게 잡나 | node당 열린 job은 512개가 상한이라 메모리보다 먼저 닿을 수 있습니다. job 수가 한계라면 node를 키우지 말고 대수를 늘리고, 같은 지표는 partition job으로 묶습니다. | [11](11-many-jobs/) |
+| API로 만든 job이 Kibana에 안 보인다 | Kibana saved object가 없어서입니다. 만든 직후 ML saved objects sync API를 부릅니다. 부르기 전에는 anomaly detection rule도 job을 찾지 못합니다. | [11](11-many-jobs/#api로-만든-job은-kibana에-바로-보이지-않는다) |
 | 운영에서 꼭 챙길 것 | 학습 기간, model memory, 늦게 들어오는 데이터, alert rule과 job health rule 한 쌍, 이벤트와 DST calendar, 결과와 snapshot retention입니다. | [06](06-operations/) |
 
 ## 읽는 순서
@@ -53,3 +59,4 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 처음 보신다면 01부터 차례로 읽는 걸 권합니다. 앞에서 정한 것이 뒤의 선택을 좁히기 때문입니다.
 이미 운영 중인 job의 noise나 장애 때문에 오셨다면 05와 06부터 보고, 필요한 부분만 앞 장으로 돌아가셔도 됩니다.
 실제 환경에 어떻게 적용하는지부터 보고 싶다면 09를 먼저 읽고, 거기서 링크한 앞 장으로 돌아가는 순서도 괜찮습니다.
+이미 켜 놓고 운영 중이라면 10과 11을 먼저 보셔도 됩니다.

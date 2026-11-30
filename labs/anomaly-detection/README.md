@@ -6,8 +6,12 @@
 | --- | --- | --- |
 | [`hands-on-lab.console`](hands-on-lab.console) | Kibana Dev Tools Console에 붙여 넣어 Lab 순서대로 실행하는 요청 모음 | [08. 실습](https://munsik.github.io/engineering-notes/ml/anomaly-detection/08-hands-on-lab/) |
 | [`manufacturing/`](manufacturing/) | 공장 생산망 use case의 Workflow YAML | [09. Use case: 공장 생산망 AIOps](https://munsik.github.io/engineering-notes/ml/anomaly-detection/09-manufacturing-aiops/) |
+| [`operating-loop/`](operating-loop/) | host 50대 synthetic metric 생성기(`gen_metrics.py`), custom rule과 filter list 반영 시점 실험, triage와 효과 지표 ES\|QL(`operating-loop.console`), 판정을 index에 남기는 workflow(`verdict-workflow.yaml`), 실측 결과(`results/`) | [10. 운영 루프](https://munsik.github.io/engineering-notes/ml/anomaly-detection/10-operating-loop/) |
+| [`many-jobs/`](many-jobs/) | job을 수백 개 만들어 여는 실험, job 50개와 partition job 1개 메모리 비교, upgrade mode 시간 측정(`many_jobs.py`), 실측 결과(`results/`) | [11. job이 많을 때](https://munsik.github.io/engineering-notes/ml/anomaly-detection/11-many-jobs/) |
 
 08 실습은 Kibana 샘플 Web logs(`kibana_sample_data_logs`)만 씁니다.
 본문의 결과 수치와 Kibana 화면은 Elastic Cloud Hosted 9.5.5에서 실습을 그대로 돌려서 얻은 실측값입니다. 샘플 데이터는 추가한 날짜를 기준으로 시각이 정해지기 때문에, 직접 돌리면 날짜와 일부 수치가 다르게 나옵니다.
 
 `hands-on-lab.console`은 08 페이지의 코드 블록을 순서대로 모은 것입니다. 페이지와 다르면 페이지가 기준입니다.
+
+10, 11의 실측은 Elastic Cloud Hosted 9.5.5(ML node 32GB 1대)에서 했습니다. 스크립트와 같은 절차를 Kibana console proxy로 실행했고, 결과는 각 폴더의 `results/ech-9.5.5.json`에 환경과 함께 적었습니다. `gen_metrics.py`는 실행 시점을 기준으로 시각을 만들기 때문에 날짜는 다르게 나옵니다.
