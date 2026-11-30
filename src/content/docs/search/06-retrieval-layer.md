@@ -26,13 +26,13 @@ RAG의 검색 계층은 아래 단계로 나눌 수 있습니다. 색인 쪽에�
 
 ```mermaid
 flowchart LR
-  subgraph 색인["색인 쪽: 바꾸면 재색인"]
+  subgraph IDX["색인 쪽: 바꾸면 재색인"]
     A["원본 문서"] --> B["정리<br/>구조, 중복, 권한, 메타데이터"]
     B --> C["chunking<br/>경계, 크기, 제목 붙이기"]
     C --> D["embedding<br/>모델, 차원"]
     D --> E[("index<br/>text 필드 + vector")]
   end
-  subgraph 질의["질의 쪽: 요청만 바꿈"]
+  subgraph QRY["질의 쪽: 요청만 바꿈"]
     Q["질의"] --> F["lexical 검색"]
     Q --> G["semantic 검색"]
     F --> H["결합<br/>rrf 또는 linear"]

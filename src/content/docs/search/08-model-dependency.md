@@ -21,10 +21,10 @@ vector 검색은 색인할 때 쓴 모델과 검색할 때 쓴 모델이 같아�
 
 ```mermaid
 flowchart LR
-  subgraph 색인
+  subgraph IDX["색인"]
     D["문서"] --> M1["모델 A로 embedding"] --> V[("vector 저장")]
   end
-  subgraph 검색
+  subgraph SRCH["검색"]
     Q["질의"] --> M2["모델 ?로 embedding"] --> S["가까운 vector 찾기"]
   end
   V --> S
