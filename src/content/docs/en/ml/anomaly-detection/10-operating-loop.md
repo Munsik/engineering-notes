@@ -1,7 +1,7 @@
 ---
 title: Keeping anomaly detection useful after go-live
 description: A triage table that decides who looks at an alert and how fast, where to record verdicts so you can count them later, when custom rule and filter list changes take effect after you confirm a false positive, ES|QL queries that measure whether the jobs help, and a quarterly review, with measurements on Elasticsearch 9.5.5.
-translatedFrom: e3bc078863cd6c1ba06d56cf7f070bab665cb13d
+translatedFrom: 0efeec922af35c3312238f25479af56aa49c02e5
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -109,7 +109,7 @@ There are four places in Elastic where a verdict can live.
 | The alert's workflow status and workflow tags | **Acknowledge** and **Edit tags** right on the Alerts page. Stored in `kibana.alert.workflow_status` and `kibana.alert.workflow_tags` on the alert document, so ES\|QL can count them | The Alerts page is a technical preview in 9.5.5. In the lab, Acknowledge worked but the document did not record who changed it, and Edit tags failed with "Failed to update tags for alert". I found no public API that changes the status or tags of ML alerts (only APIs for Security detection alerts) |
 | Case | Keeps the investigation, several alerts and attachments in one place | Hard to count verdicts in fixed fields |
 | A verdict index | Fixed fields make counting easy. Can be joined to alerts with `LOOKUP JOIN` | You have to build the way verdicts get written |
-| Annotation | Shows on the Single Metric Viewer and Anomaly Explorer charts | No public API writes annotations. You create them only in the Kibana UI |
+| Annotation | Shows on the Single Metric Viewer and Anomaly Explorer charts | I found no API that creates annotations in the public Elasticsearch or Kibana API reference. You create them in the Kibana UI |
 
 ![The row menu of an anomaly detection alert on the Stack Management Alerts page, with Acknowledge, Mark as untracked, Snooze and Edit tags. The page title has a Technical preview label.](../../../../../assets/ml-ad/loop-alert-row-actions.jpg)
 
