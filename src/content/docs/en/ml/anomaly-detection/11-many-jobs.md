@@ -1,7 +1,7 @@
 ---
 title: Running hundreds of jobs
 description: The limits you hit first as the number of anomaly detection jobs grows (open jobs per node, ML memory, jobs opening at once), measurements from opening more and more jobs, the memory difference between many jobs and one partitioned job, making API-created jobs visible in Kibana, and how long upgrade mode takes, measured on Elasticsearch 9.5.5.
-translatedFrom: c84d6c345b02def1ce6c342201fdc8bb3d5a814b
+translatedFrom: d9e3af589e8ad9e7544fcdd6126cb6b750c5cc3d
 sidebar:
   label: 11. Many jobs
   order: 11
@@ -44,9 +44,9 @@ I created 600 jobs with a single `count` detector and no datafeed, and opened th
 | 3 | 301 to 500 | Up to job 499 in about 56 seconds; job 500 was never assigned | 22.4 GB |
 | 4 | 501 to 600 | None assigned | 22.4 GB |
 
-![Machine Learning Overview in Stack Management. The Nodes section shows the memory usage bar of one 32 GB ML node, and the Anomaly Detection Jobs section below shows 733 jobs in total and 494 open.](../../../../../assets/ml-ad/many-jobs-ml-overview.jpg)
+![Machine Learning Overview in Stack Management. The Nodes section shows the memory usage bar of one 32 GB ML node, and the Anomaly Detection Jobs section below shows 562 jobs in total and 493 open.](../../../../../assets/ml-ad/many-jobs-ml-overview.jpg)
 
-**Machine Learning Overview** in Stack Management shows memory usage per node and the number of open jobs on one screen. The screenshot above was taken after reopening 480 jobs.
+**Machine Learning Overview** in Stack Management shows memory usage per node and the number of open jobs on one screen. The screenshot above was taken with 480 test jobs open (493 including the 13 existing jobs).
 
 At step 3 the node reached exactly 512 open jobs, including the 13 existing ones, and every job after that stayed in the `opening` state. 1.4 GB of memory was still free, so the limit hit first was not memory but the number of jobs per node.
 

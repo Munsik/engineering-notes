@@ -1,7 +1,7 @@
 ---
 title: Keeping anomaly detection useful after go-live
 description: A triage table that decides who looks at an alert and how fast, where to record verdicts so you can count them later, when custom rule and filter list changes take effect after you confirm a false positive, ES|QL queries that measure whether the jobs help, and a quarterly review, with measurements on Elasticsearch 9.5.5.
-translatedFrom: 0efeec922af35c3312238f25479af56aa49c02e5
+translatedFrom: d9e3af589e8ad9e7544fcdd6126cb6b750c5cc3d
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -111,7 +111,7 @@ There are four places in Elastic where a verdict can live.
 | A verdict index | Fixed fields make counting easy. Can be joined to alerts with `LOOKUP JOIN` | You have to build the way verdicts get written |
 | Annotation | Shows on the Single Metric Viewer and Anomaly Explorer charts | I found no API that creates annotations in the public Elasticsearch or Kibana API reference. You create them in the Kibana UI |
 
-![The row menu of an anomaly detection alert on the Stack Management Alerts page, with Acknowledge, Mark as untracked, Snooze and Edit tags. The page title has a Technical preview label.](../../../../../assets/ml-ad/loop-alert-row-actions.jpg)
+![The row menu of an anomaly detection alert on the Stack Management Alerts page. The alert is already acknowledged, so the menu shows Unacknowledge, then Mark as untracked, Snooze and Edit tags. The page title has a Technical preview label.](../../../../../assets/ml-ad/loop-alert-row-actions.jpg)
 
 This is the approach I use. Verdicts go into a verdict index with fixed values. The investigation goes into a Case, and notes you want to see on the chart later go into annotations. The alert's workflow status only shows who is currently looking at it.
 
