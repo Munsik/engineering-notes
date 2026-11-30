@@ -8,7 +8,7 @@ sidebar:
 
 서비스나 장비마다 job을 하나씩 만들다 보면 금방 수백 개가 됩니다. 이때부터는 job 하나를 잘 만드는 것보다 job 개수가 운영을 결정합니다.
 ML node에 자리가 없어 job이 열리지 않고, 재시작 뒤 모든 job이 다시 붙는 데 몇 분이 걸리고, Kibana에는 일부 job만 보입니다. 이런 문제는 job이 수십 개일 때는 드러나지 않습니다.
-[03](../03-memory-and-scale/)은 job 하나의 메모리를 다뤘습니다. 여기서는 job 수가 늘 때 생기는 일을 실측으로 보고, 묶을지 나눌지 정하는 기준을 정리합니다.
+[03](../03-memory-and-scale/)은 job 하나의 메모리를 다뤘습니다. 여기서는 job 수가 늘 때 생기는 일을 실측으로 보고, 묶을지 나눌지 정하는 기준을 봅니다.
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서와 설정 reference는 2026년 11월에 다시 확인했습니다.
@@ -66,7 +66,7 @@ The current total capacity for ML [total: 23.7gb, largest node: 23.7gb].
 GET _ml/anomaly_detectors/_stats?filter_path=jobs.job_id,jobs.state,jobs.node.name
 ```
 
-### autoscaling은 job 수를 기준으로 늘지 않는다
+### autoscaling은 메모리로 계산한다
 
 이때 autoscaling 판단을 보면 이유가 메모리로 나옵니다.
 
@@ -79,7 +79,7 @@ GET _autoscaling/capacity
 required total memory: 35715448832 (current: 34355544064)
 ```
 
-ML autoscaling은 기다리는 job이 필요로 하는 메모리를 계산해서 node 크기나 수를 요청합니다. node 크기가 커지는 방향으로 늘면 node당 512개 한도는 그대로라 job 수 문제는 풀리지 않습니다. job 수가 한계라면 ML node 수가 늘어야 합니다. lab에서는 10분 넘게 기다려도 node가 늘지 않았습니다. 배포의 ML autoscaling 최대 크기에 이미 닿았는지는 확인하지 못했습니다.
+판단 이유에는 대기 중인 job 수가 나오지만, 요청하는 값은 메모리입니다. 기다리는 job이 필요로 하는 메모리를 더해 node 크기나 전체 메모리를 요청합니다. node 크기가 커지는 방향으로 늘면 node당 512개 한도는 그대로라 job 수 문제는 풀리지 않습니다. job 수가 한계라면 ML node 수가 늘어야 합니다. lab에서는 10분 넘게 기다려도 node가 늘지 않았습니다. 배포의 ML autoscaling 최대 크기에 이미 닿았는지는 확인하지 못했습니다.
 
 job이 수백 개가 될 환경이라면 ML node 크기를 키우기보다 여러 대로 나누는 편이 맞습니다. node 1대에 job 512개가 상한이므로, 1,000개를 열려면 node가 최소 2대 필요합니다. 장애에 대비해 한 대를 잃어도 나머지에 다 들어가게 하려면 3대가 필요합니다.
 
