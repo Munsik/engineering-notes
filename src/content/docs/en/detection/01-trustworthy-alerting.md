@@ -1,7 +1,7 @@
 ---
 title: "Silence you can trust: stopping Kibana alerting rules from failing quietly"
 description: How to make a quiet Kibana alerting setup mean "nothing is wrong" rather than "the data stopped" or "the rule or notification path broke". No-data handling, late data, alert delay and flapping, and watchdog rules for rule and connector failures, measured on Elastic Cloud Hosted 9.5.5 by creating failures over 40 minutes.
-translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
+translatedFrom: 1c1adcc89ed88e4f6c2290836c411a77f33f5c9e
 sidebar:
   label: 01. Silence you can trust
   order: 1

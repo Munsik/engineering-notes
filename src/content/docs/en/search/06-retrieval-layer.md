@@ -1,7 +1,7 @@
 ---
 title: "Building the retrieval layer for semantic search and RAG: document prep, chunking, embeddings, hybrid, rerank"
 description: The order in which to set up the retrieval layer that decides answer quality in RAG and semantic search. Document cleanup, chunk boundaries and size, embedding model and dimensions, how to combine lexical and semantic results, and where to rerank are decided product-neutrally first, then implemented in Elastic with semantic_text, the Jina models on EIS and retrievers, measured on Korean documents.
-translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
+translatedFrom: 1c1adcc89ed88e4f6c2290836c411a77f33f5c9e
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
