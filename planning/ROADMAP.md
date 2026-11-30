@@ -15,7 +15,7 @@ Elastic을 도입하고 운영하는 사람이 실제로 마주치는 순서대�
 | 예정 | 없음 |
 | 보류 | 없음 (agent 운영 글은 2026-11-30에 해제하고 6-9로 번호 변경) |
 | 영어판 | 공개한 61편과 개요를 모두 번역(2026-11-30 `check:translations` 기준). 새 글은 같은 컬렉션 PR에서 함께 번역 |
-| 남은 재검증 | 3-5에서 3-10, 4-1에서 4-10의 API와 스크립트를 lab에서 실행 확인(발행 때는 공식 문서와 소스 기준으로만 확인). 4-x의 화면 캡처는 `planning/captures/change-captures.md`. 6-1에서 6-5의 화면 캡처는 `planning/captures/search-captures.md` |
+| 남은 재검증 | 4-8 Upgrade Assistant 화면 캡처 1건(`planning/captures/change-captures.md`). 6-1에서 6-5의 화면 캡처는 `planning/captures/search-captures.md`. 3-1에서 3-10, 4-1에서 4-10의 API와 스크립트는 2026-11-30 9.5.5 lab에서 실행 확인 완료(`labs/operations/README.md`, `labs/change/README.md`) |
 
 사이트 구조는 영역 > 컬렉션 > 글입니다. 아래 tree는 Elastic Stack 영역의 컬렉션입니다. 다음 영역은 아직 정하지 않았습니다([0-6](collections/00-site-structure.md#0-6-영역-단계-도입)).
 

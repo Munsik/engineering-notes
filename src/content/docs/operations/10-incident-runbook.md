@@ -12,6 +12,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch 9.x, self-managed 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 정보 보존용 명령은 [`labs/operations/incident-first-30min.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/incident-first-30min.console)과 [`offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh)에 있습니다.
+- 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. `_cluster/allocation/explain`은 할당되지 않은 shard가 없으면 400을 돌려줍니다.
 :::
 
 ## 시간 순서

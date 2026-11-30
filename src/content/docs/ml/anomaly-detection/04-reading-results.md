@@ -137,6 +137,17 @@ FROM .ml-anomalies
 | SORT max_score DESC NULLS LAST
 ```
 
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| 언제와 누가 | "언제"는 bucket score, "누가"는 그 bucket의 influencer를 `influencer_score` 순으로 |
+| 근본 원인 후보 | 여러 job에 함께 높게 나오는 entity부터 |
+| score | job 안에서의 상대적 위치. 변동이 큰 시간대와 덜 들어온 bucket은 낮게 나옴 |
+| alert와 리포트 기준 | `initial_record_score`, `initial_anomaly_score`. 지금 score는 renormalization으로 내려갈 수 있음 |
+| 낮은 score | 여러 job에서 같은 시각에 나오면 overall buckets로 같이 봄 |
+| detector가 여러 개 | `detector_description`과 `detector_index`로 구분 |
+
 ## 참고 문서
 
 - [View the results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results)

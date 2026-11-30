@@ -1,7 +1,7 @@
 ---
 title: Hands-on lab
 description: Using the Kibana sample web logs, create Elastic's three prebuilt jobs and one advanced job that covers the same views, then check results, noise rules, calendars, alerts, forecasts and snapshot recovery yourself.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 08. Hands-on lab
   order: 8
@@ -279,6 +279,18 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/model_snapshots/<snapshot_id>/_r
 # Keep the configuration, delete results and the model, and train again from scratch
 POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 ```
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Labs 1 and 2 | Put symptoms you want to see together in one advanced job. Split out metrics that need aggregation input or forecasting |
+| Lab 3 | Candidate root-cause entities by influencer score, starting with those that appear across detectors |
+| Lab 4 | Drop known-good clients and small counts from results with a filter list and custom rules. Use `skip_model_update` if they must also stay out of training |
+| Lab 5 | Put known events in a calendar before they are analyzed |
+| Lab 6 | An Anomaly detection rule together with a jobs health rule |
+| Lab 7 | No forecast is produced for population detectors |
+| Lab 8 | Revert a snapshot if the model breaks; reset to retrain from scratch |
 
 ## Lab 9. Clean up
 

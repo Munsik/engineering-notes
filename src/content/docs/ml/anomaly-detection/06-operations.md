@@ -243,6 +243,18 @@ job이 failed 상태가 되면 datafeed를 force 옵션으로 멈추고, job도 
 Elastic Agent Builder와 대화하면서 anomaly detection job을 만드는 기능이 있습니다. Elastic Cloud Serverless와 Elastic Stack 9.6 모두 experimental입니다. 공식 문서 설명으로는 agent가 데이터를 살펴보고, 과거 데이터로 설정을 시험해 본 뒤, 사용자가 결과를 승인하면 실시간 job을 만듭니다.
 :::
 
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| alert 켜기 전 | 성공 기준을 먼저 적고, 과거 데이터로 돌려 알려진 사건과 맞춰 보고, 알림 양을 셈 |
+| alert rule | Anomaly detection rule과 jobs health rule을 함께 |
+| job을 나눴을 때 | overall buckets API와 `top_n`으로 묶어 봄. job에는 `groups` |
+| 설정 변경 순서 | datafeed를 멈추고 job을 닫은 뒤 바꾸고, datafeed는 `_preview`로 확인한 다음 다시 엶 |
+| 장애 | `memory_status`부터. failed면 force stop, force close 뒤 재시작, 반복되면 node 로그 |
+| 모델이 망가졌을 때 | snapshot revert나 reset |
+| 운영 중 품질 | 같은 검증 방법으로 새 장애를 사건 목록에 더해 다시 점검 |
+
 ## 참고 문서
 
 - [Generating alerts for anomaly detection jobs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)

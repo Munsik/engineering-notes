@@ -106,6 +106,17 @@ aggregation datafeed를 쓰면 data node가 데이터를 먼저 요약해서 넘
 
 APM metric index를 `composite` aggregation으로 읽는 실제 예는 [09장 A2 핵심 MES 트랜잭션](../09-manufacturing-aiops/#a2-핵심-mes-트랜잭션-mes-apm-key-tx)에 있습니다.
 
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| bucket span | alert 속도의 하한. 보통 5분에서 1시간, 하루를 나누어떨어지게. rare는 짧게, 짧은 spike를 잡으려면 줄임 |
+| 학습 기간 | 주기성이 있으면 3주 이상. 그전에는 alert를 켜지 않음 |
+| 분석할 필요 없는 데이터 | datafeed query에서 `term` filter로 뺌 |
+| 늦게 들어오는 데이터 | `query_delay`를 실제 ingest 지연의 상위 백분위에 여유를 더한 값으로 |
+| 방향 | 한쪽만 궁금하면 `high_`, `low_` function |
+| aggregation datafeed | `summary_count_field_name`, UTC, 권장 interval을 지킴. cardinality가 1,000을 넘으면 `composite` |
+
 ## 참고 문서
 
 - [Run a job](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)

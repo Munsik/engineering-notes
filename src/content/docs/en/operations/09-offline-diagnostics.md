@@ -1,7 +1,7 @@
 ---
 title: "Checking a cluster when diagnostics cannot leave the site"
 description: When an air-gapped network or data transfer controls stop you from sending support diagnostic output, what the tool collects, what you can mask before sending, the APIs and collection script that gather the same information without the tool, and the order for reading the collected files.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 09. Offline diagnostics
   order: 9
@@ -13,6 +13,7 @@ This article starts with what the support diagnostic tool collects, then covers 
 :::note[Scope]
 - Elasticsearch 9.x, self-managed. The official documentation and the support-diagnostics repository were rechecked in November 2026.
 - The collection script is in [`labs/operations/offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh). Every request is a GET.
+- The 37 requests in the script were called on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. `_nodes/shutdown` returns 403 on ECH because it needs operator privileges, and `_cluster/allocation/explain` returns 400 when there are no unassigned shards. The script itself was only syntax-checked (`bash -n`, ShellCheck).
 :::
 
 ## What the support diagnostic tool collects

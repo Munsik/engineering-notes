@@ -1,7 +1,7 @@
 ---
 title: Memory and scale
 description: The settings to check first as jobs grow, including model_memory_limit, model pruning, results and snapshot retention, model plot and ML node layout.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 03. Memory and scale
   order: 3
@@ -81,6 +81,17 @@ On self-managed clusters, I recommend dedicated ML nodes. If nothing else runs o
 On Elastic Cloud, turning on ML node autoscaling adds and removes nodes as needed.
 
 A job opens only once it is assigned to an ML node. If you want it to wait instead of failing when there is no room, turn on the job's `allow_lazy_open`.
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| `model_memory_limit` | Start from the estimate API, then leave headroom over `peak_model_bytes` from the PoC |
+| `hard_limit` | Restarting the datafeed alone does not help. Raise the limit or reduce cardinality |
+| Large jobs | A dedicated results index. Turn model plot off or limit it with `terms` |
+| Result retention | Set with `results_retention_days`. System annotations are deleted with it |
+| `background_persist_interval` | Do not set it too short for large models |
+| ML nodes | Dedicated ML nodes when self-managed. Autoscaling on Elastic Cloud. `allow_lazy_open` to wait for capacity |
 
 ## References
 

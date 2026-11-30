@@ -279,6 +279,18 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/model_snapshots/<snapshot_id>/_r
 POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 ```
 
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| Lab 1, 2 | 같이 볼 증상은 advanced job 하나에. aggregation 입력이나 forecast가 필요한 지표는 job을 나눔 |
+| Lab 3 | 원인 entity는 influencer score 순, 여러 detector에 함께 나온 entity부터 |
+| Lab 4 | 알려진 정상 client와 작은 건수는 filter list와 custom rule로 결과에서 뺌. 학습에서도 빼야 하면 `skip_model_update` |
+| Lab 5 | 미리 아는 이벤트는 분석 전에 calendar로 |
+| Lab 6 | Anomaly detection rule과 jobs health rule을 함께 |
+| Lab 7 | forecast는 population detector에는 만들어지지 않음 |
+| Lab 8 | 모델이 망가지면 snapshot revert, 처음부터 다시 학습하려면 reset |
+
 ## Lab 9. 정리
 
 ```json

@@ -1,4 +1,4 @@
-# 송신기 메시지에서 run, seq를 꺼내는 ingest pipeline. Custom UDP/TCP Logs integration의 pipeline으로 지정하거나 @custom에서 호출
+# 송신기 메시지에서 run, seq를 뽑는 ingest pipeline. Custom UDP/TCP Logs integration의 pipeline으로 지정하거나 @custom에서 호출
 # 메시지 앞부분(<134>1 ... - - -)에는 key=value가 아닌 토큰이 있어 kv processor는 실패한다. grok으로 필요한 두 값만 꺼낸다
 PUT _ingest/pipeline/labsend-parse
 {

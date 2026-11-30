@@ -13,6 +13,7 @@ sidebar:
 - Elasticsearch 9.5.x, self-managed 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - ECH와 ECE에서는 노드 교체, 재시작, 인증서, JDK를 플랫폼이 관리합니다. ECK에서는 operator가 manifest 변경을 rolling 방식으로 적용합니다.
 - 명령 모음은 [`labs/change/cluster-config.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/cluster-config.console)에 있습니다.
+- 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했고, voting configuration exclusion은 실행하지 않았습니다.
 :::
 
 ## 변경별 영향 요약
@@ -175,6 +176,19 @@ POST _snapshot/new-repo/_analyze?blob_count=100&max_blob_size=10mb&timeout=300s
 repository analysis는 S3 호환 스토리지나 NAS를 처음 snapshot 저장소로 쓸 때, 스토리지 펌웨어나 게이트웨이를 바꾼 뒤, snapshot이 가끔 알 수 없는 이유로 실패할 때 씁니다. 공식 문서는 S3 호환이라고 해도 Elasticsearch가 요구하는 동작을 모두 지키지 않는 스토리지가 있다고 안내합니다. 분석은 저장소에 실제로 읽고 쓰는 부하를 주므로 업무 시간을 피하고, 운영 저장소라면 snapshot이 돌지 않는 시간에 합니다. `blob_count`, `max_blob_size`를 작게 시작해서 늘립니다.
 
 같은 저장소를 두 클러스터에서 동시에 쓰기 가능하게 등록하면 저장소가 손상될 수 있습니다. 다른 클러스터에서 읽어야 하면 `readonly: true`로 등록합니다. searchable snapshot이 쓰는 저장소는 이전 저장소를 지우면 frozen 데이터를 잃습니다([데이터 설계 05](../../data/05-tiers-and-retention/)). 교체 전에 searchable snapshot index가 어느 저장소를 쓰는지 확인합니다.
+
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| 정적 설정 변경, 패치 | rolling restart. 끝나면 남은 임시 설정(`allocation.enable` 등)이 없는지 확인 |
+| data 노드 제거 | allocation exclude로 shard를 먼저 비움. 남은 노드가 low watermark 아래에 머무는지 계산 |
+| master 후보 교체 | 새 노드를 먼저 넣고 한 대씩. 절반 이상을 한 번에 뺄 때만 voting configuration exclusions |
+| node role 변경 | data role을 빼기 전에 shard를 비움. 새 tier는 노드를 먼저, ILM phase는 나중에 |
+| TLS 인증서 | 노드마다 `_ssl/certificates`로 만료일을 정기 점검. CA 변경은 client 목록부터 |
+| 동적 cluster settings | `persistent`만. 지울 때는 `null`. 요청 파일을 Git에 두고 PR로 바꿈 |
+| 보안 구성 | 바로 반영되므로 쓰는 사용자, role mapping, key를 먼저 찾음. key 권한을 줄이려면 다시 만듦 |
+| snapshot 저장소 교체 | 새 저장소를 repository analysis로 검증. 이전 저장소는 `readonly`로 남김 |
 
 ## 참고 문서
 

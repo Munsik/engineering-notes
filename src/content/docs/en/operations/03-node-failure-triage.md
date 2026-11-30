@@ -1,7 +1,7 @@
 ---
 title: "Narrowing down why a node died"
 description: When a node restarts, first tell how it stopped (SIGTERM, JVM OOM, the OS OOM killer, GC that cannot reclaim heap), then narrow down circuit breaker 429s and heap pressure with diagnostic commands. Covers common causes and OS setting checks.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 03. Node failures
   order: 3
@@ -13,6 +13,7 @@ So first work out how the node stopped, and if it is a memory problem, narrow do
 :::note[Scope]
 - Elasticsearch 9.x on Linux. The official documentation was rechecked in November 2026.
 - The commands are in [`labs/operations/node-triage.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/node-triage.console).
+- All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200. The OS commands could not be run on the lab and were not checked.
 :::
 
 ## Memory layout

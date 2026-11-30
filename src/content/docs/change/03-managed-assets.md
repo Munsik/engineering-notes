@@ -13,6 +13,7 @@ sidebar:
 - Elasticsearch, Kibana, Fleet 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했고, built-in template의 구성은 Elasticsearch 소스 코드(`x-pack/plugin/core/template-resources`)로 확인했습니다.
 - 기능마다 도입 버전이 다릅니다. package 수준 `@custom` component template은 9.1부터, namespace index template은 9.5부터 GA입니다.
 - 명령 모음은 [`labs/change/managed-assets.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/managed-assets.console)에 있습니다.
+- 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 공용 lab이라 `logs@custom`과 data stream `@custom` pipeline은 다른 이름으로 만들어 요청이 받아지는지와 pipeline 동작(`_simulate`)만 확인했습니다.
 :::
 
 ## managed 자산은 누가 언제 덮어쓰나
@@ -135,6 +136,14 @@ PUT _component_template/logs@custom
 ![rollover 뒤 `logs-nginx.access-default` data stream 상세. Successful ingest lifecycle이 `logs-90d`로 바뀌었고 Inherited로 표시됩니다.](../../../assets/change/data-stream-ilm-after-custom.jpg)
 
 새 설정은 다음 rollover로 만들어지는 backing index부터 적용됩니다. 바로 확인하려면 대상 data stream을 rollover합니다. 기존 backing index는 이전 policy로 남아 있으므로, 기존 index에도 새 policy를 적용하려면 `PUT <index>/_settings`로 `index.lifecycle.name`을 따로 바꿉니다. 이 경우 진행 중인 phase는 이전 정의로 마치고 다음 phase부터 새 policy를 따릅니다([04의 ILM](../04-data-definitions/#ilm-policy-변경)).
+
+:::caution[type 전체 `@custom`은 integration 자체 ILM policy도 바꿉니다]
+`logs@custom`은 integration template에서 `@package` 뒤에 오므로, integration이 `@package`에 넣어 둔 자체 ILM policy까지 덮어씁니다. 2026년 11월 lab(Elastic Cloud Hosted 9.5.5)에서 위 설정을 넣어 두자, 그 뒤 rollover된 `logs-ti_abusech.*` data stream의 새 backing index가 integration 전용 policy(`logs-ti_abusech.url-default_policy` 등) 대신 `logs-90d`를 받았습니다. type 전체에 걸기 전에 자체 policy를 쓰는 integration이 있는지 먼저 보고, 있으면 data stream이나 package 수준 `@custom`으로 범위를 좁힙니다.
+
+```console
+GET _component_template/*@package?filter_path=component_templates.name,component_templates.component_template.template.settings.index.lifecycle
+```
+:::
 
 ### pipeline의 `@custom` 계층
 
@@ -263,6 +272,20 @@ flowchart TB
 - 자동 업그레이드되는 integration은 무엇인가
 - 개인 pipeline 이름이 `@custom` 규칙과 겹치지 않는가
 - prebuilt rule을 수정했다면 구독 등급에 따라 업데이트 때 무엇이 남는가
+
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| managed 자산 | 고치지 않음. 업그레이드나 재설치 때 덮어써짐 |
+| 고칠 곳 | 설정과 mapping은 `@custom` component template, 가공 로직은 `@custom` pipeline, 보관 기간은 새 ILM policy를 `@custom`에서 참조 |
+| `@custom` 범위 | 필요한 가장 좁은 수준부터. type 전체(`logs@custom`)는 integration 자체 ILM policy까지 덮어씀 |
+| `@custom`에 넣을 것 | shard 수, ILM policy 이름, refresh interval처럼 데이터 구조와 무관한 설정. mapping은 새 필드 추가 정도 |
+| namespace별 설정 | 9.5부터 namespace index template. integration template 복제는 피함 |
+| 사용자 template 우선순위 | Fleet 환경에서는 100 미만, Fleet 없이 넓은 패턴을 덮을 때는 500 초과 |
+| 개인 pipeline 이름 | `@custom` 이름 규칙과 겹치지 않게 짓고 `@custom` pipeline에서 호출 |
+| dashboard, prebuilt rule | 복제해서 고침. rule은 exception으로 해결되면 exception |
+| 이미 고쳐 놓은 환경 | 현재 정의를 저장하고 기준 정의와 비교한 뒤, 필요한 변경만 `@custom`으로 옮기고 재설치 |
 
 ## 참고 문서
 

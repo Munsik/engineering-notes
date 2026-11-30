@@ -1,7 +1,7 @@
 ---
 title: A safe change procedure
 description: The order for handling a single change. Classifying changes as standard, normal or emergency, the test environment, change plans, pre-checks, alert suppression, execution, post-change checks, observation periods and rollback decisions, checking for performance regressions, and change freezes.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 02. Change procedure
   order: 2
@@ -13,6 +13,7 @@ So treat a change as one package: plan, execute, observe and decide on rollback.
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x. The official documentation was rechecked in November 2026.
 - The check commands are in [`labs/change/change-process.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-process.console).
+- All check commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. For the restore, I backed up a lab data stream to the lab repository (`found-snapshots`) and restored it with the same request.
 :::
 
 ## Classify the change
@@ -190,6 +191,20 @@ Stop changes during periods when an outage would hurt the business most. Large s
 ## Records
 
 When the change is done, add the results to the plan: actual time taken, what differed from the plan, problems found, and what to change next time. For work done once every few years, such as upgrades, this record is the only material the next owner will have.
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Change classes | Standard, normal, high risk and emergency. Normal and above go through a staging environment first |
+| Staging environment | Match production in this order: version, settings, integrations, data shape. Restore a few indices from a production snapshot, without the Kibana feature state |
+| Change plan | For normal changes and above, attach a plan to the PR with the impact scope, rollback conditions and who decides |
+| Go condition | Postpone normal changes and above unless the cluster is GREEN |
+| Alert suppression | Use a maintenance window (GA in 9.2) instead of disabling rules |
+| Execution | One change at a time. For changes that apply at rollover, roll over yourself during the work window |
+| Post-checks and observation | Failure store, ingest volume, deprecations, rule and task manager status. Observe for at least one rollover or business cycle, depending on the change |
+| Rollback | Only on the conditions written in the plan, decided by the operations owner rather than the person running the change. Plan alternatives for irreversible changes |
+| Change freeze | Emergency changes only in high-impact periods. No high-risk changes in the two weeks before |
 
 ## References
 

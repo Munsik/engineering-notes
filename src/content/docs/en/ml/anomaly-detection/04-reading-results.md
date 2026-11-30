@@ -1,7 +1,7 @@
 ---
 title: Reading the results
 description: The difference between bucket, record and influencer results, how anomaly scores are set and renormalized, severity bands, and how to read a job with several detectors.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -137,6 +137,17 @@ FROM .ml-anomalies
 | WHERE max_score > 0
 | SORT max_score DESC NULLS LAST
 ```
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| When and who | "When" from the bucket score, "who" from that bucket's influencers ordered by `influencer_score` |
+| Root cause candidates | Entities that score high in several jobs at once |
+| Scores | A relative position within the job. High-variance periods and incomplete buckets score lower |
+| Alerts and reports | Use `initial_record_score` and `initial_anomaly_score`. Current scores can drop through renormalization |
+| Low scores | When several jobs show them at the same time, look at overall buckets |
+| Multiple detectors | Tell them apart by `detector_description` and `detector_index` |
 
 ## References
 

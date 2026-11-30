@@ -1,48 +1,120 @@
 {
+  "access_control": {
+    "access_mode": "default"
+  },
   "description": "Engineering Notes 변경 관리 06 예시. 샘플 웹 로그의 응답 크기와 방문자 수",
+  "filters": [],
+  "options": {
+    "auto_apply_filters": true,
+    "hide_panel_borders": false,
+    "hide_panel_titles": false,
+    "sync_colors": false,
+    "sync_cursor": true,
+    "sync_tooltips": false,
+    "use_margins": true
+  },
   "panels": [
     {
       "config": {
         "data_source": {
           "index_pattern": "kibana_sample_data_logs",
+          "name": "kibana_sample_data_logs",
           "time_field": "timestamp",
           "type": "data_view_spec"
         },
+        "ignore_global_filters": false,
         "metrics": [
           {
+            "color": {
+              "type": "auto"
+            },
             "field": "bytes",
-            "format": { "decimals": 2, "type": "bytes" },
+            "format": {
+              "decimals": 2,
+              "type": "bytes"
+            },
             "label": "Median response size",
             "operation": "median",
             "type": "primary"
           }
         ],
+        "sampling": 1,
+        "styling": {
+          "density": "default",
+          "primary": {
+            "labels": {
+              "alignment": "left"
+            },
+            "position": "bottom",
+            "value": {
+              "alignment": "right",
+              "sizing": "auto"
+            }
+          }
+        },
         "type": "metric"
       },
-      "grid": { "h": 5, "w": 12, "x": 0, "y": 0 },
+      "grid": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": "7aeaf82a-a59f-4e70-b91f-888bfca47224",
       "type": "vis"
     },
     {
       "config": {
         "data_source": {
           "index_pattern": "kibana_sample_data_logs",
+          "name": "kibana_sample_data_logs",
           "time_field": "timestamp",
           "type": "data_view_spec"
         },
+        "ignore_global_filters": false,
         "metrics": [
           {
+            "color": {
+              "type": "auto"
+            },
+            "empty_as_null": false,
             "field": "clientip",
             "label": "Unique visitors",
             "operation": "unique_count",
             "type": "primary"
           }
         ],
+        "sampling": 1,
+        "styling": {
+          "density": "default",
+          "primary": {
+            "labels": {
+              "alignment": "left"
+            },
+            "position": "bottom",
+            "value": {
+              "alignment": "right",
+              "sizing": "auto"
+            }
+          }
+        },
         "type": "metric"
       },
-      "grid": { "h": 5, "w": 12, "x": 12, "y": 0 },
+      "grid": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": "646ee0ea-af3c-4357-b2b6-15af2b93f88c",
       "type": "vis"
     }
   ],
-  "time_range": { "from": "now-90d", "to": "now" },
+  "pinned_panels": [],
+  "tags": [],
+  "time_range": {
+    "from": "now-90d",
+    "to": "now"
+  },
   "title": "Web logs overview (as code)"
 }

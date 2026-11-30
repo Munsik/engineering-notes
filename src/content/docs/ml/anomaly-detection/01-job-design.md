@@ -181,6 +181,18 @@ influencer는 detector에서 쓰지 않은 field여도 됩니다. 다만 datafee
 
 influencer는 특정 값을 가진 데이터를 빼고 다시 평가했을 때 이상이 사라지는지를 보는 식으로 계산됩니다. 그래서 통계적으로 의미 있는 influencer만 결과에 남습니다.
 
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| 도구 고르기 | 정상 범위를 숫자로 정할 수 있거나 규정이 있으면 임계값 rule, 사용자 영향 목표는 SLO, 시간대와 entity마다 정상이 다르면 anomaly detection |
+| 시작 | 핵심 지표 하나로 single metric job부터 |
+| 만든 뒤 못 바꾸는 것 | `bucket_span`, detector, influencer. 바꾸려면 clone해서 다시 학습 |
+| detector 묶기 | 같은 서비스의 증상 지표를 같은 bucket span으로 보면 한 job. bucket span, datafeed, aggregation, forecast, alert 정책이 다르면 나눔 |
+| 나누는 방식 | 값마다 규모가 다르면 `partition`, 자기 과거와 비교는 `by`, 집단과 비교는 `over` |
+| influencer | 보통 3개 이하. 보안 조사용이면 늘리되 PoC에서 메모리와 결과 양 확인 |
+| detector 설명 | `detector_description`을 꼭 적음 |
+
 ## 참고 문서
 
 - [Job types](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-anomaly-detection-job-types)

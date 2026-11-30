@@ -1,7 +1,7 @@
 ---
 title: "The first 30 minutes of an incident"
 description: In order, what to do in the first 30 minutes after an incident alert. Confirming impact, preserving information before restarts, branching by symptom, the priority of mitigations, what not to do, file realm users when nobody can log in, what to attach to a support request, and a post-incident review template.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 10. First 30 minutes
   order: 10
@@ -13,6 +13,7 @@ This runbook puts the diagnostic procedures from 01 to 09 in the order of an inc
 :::note[Scope]
 - Elasticsearch 9.x, self-managed. The official documentation was rechecked in November 2026.
 - The commands for preserving information are in [`labs/operations/incident-first-30min.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/incident-first-30min.console) and [`offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh).
+- The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. `_cluster/allocation/explain` returns 400 when there are no unassigned shards.
 :::
 
 ## Timeline

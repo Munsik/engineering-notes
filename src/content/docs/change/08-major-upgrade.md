@@ -12,6 +12,7 @@ sidebar:
 :::note[기준]
 - 8.19.x에서 9.5.x로 올리는 self-managed 업그레이드 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. ECH, ECE, ECK는 다른 점만 적었습니다.
 - 점검 명령은 [`labs/change/upgrade-precheck.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console)에 있습니다.
+- 점검 명령은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 업그레이드 전 snapshot은 lab data stream과 feature state로 범위를 줄여 만들었고, Kibana feature state 복원은 공용 Kibana의 저장 객체를 덮어쓰므로 실행하지 않았습니다.
 :::
 
 ## 되돌릴 수 없는 이유
@@ -183,6 +184,19 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 | ECH | 콘솔이나 API에서 버전을 바꾸면 플랫폼이 노드를 순서대로 교체합니다. 업그레이드 전 snapshot은 `cloud-snapshot-policy` 외에 수동으로 하나 더 만들어 둡니다. Upgrade Assistant와 deprecation 확인은 똑같이 필요합니다 |
 | ECE | 플랫폼 자체(ECE)와 deployment의 업그레이드가 따로 있습니다. 목표 Stack 버전을 ECE가 지원하는지 먼저 확인합니다 |
 | ECK | manifest의 `version`을 바꾸면 operator가 rolling 방식으로 적용합니다. operator 버전이 목표 Stack 버전을 지원하는지 먼저 확인합니다 |
+
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| 롤백 계획 | downgrade는 없음. 업그레이드 전 snapshot 복원과 소스 재처리 조합이 기본. 큐가 없으면 병행 클러스터나 Logstash 복사를 검토 |
+| 업그레이드 snapshot | SLM과 따로 만들고 `kibana`, `security`, `fleet` feature state를 넣음. 관찰 기간이 끝날 때까지 보관 |
+| 경로 | 최신 8.19 patch를 거쳐 9.x. Upgrade Assistant의 critical 항목을 모두 해결 |
+| 리허설 | 검증 환경에서 끝까지. 롤백 대안도 한 번 실행 |
+| 순서 | data 노드(tier 순), 그 밖의 노드, master 후보, Kibana(모두 내린 뒤), 수집 구성 요소 |
+| 혼합 버전 | 업그레이드하는 동안만 |
+| 관찰 | 드문 작업이 한 번 돌 때까지 1에서 2주. 업그레이드 전 기준선과 비교 |
+| patch 버전 | 목표 마이너의 최신 patch. 나온 직후라면 known issues를 먼저 봄 |
 
 ## 참고 문서
 

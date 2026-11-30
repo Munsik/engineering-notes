@@ -12,6 +12,7 @@ sidebar:
 :::note[기준]
 - Elastic Stack 9.x 기준입니다. 공식 페이지는 2026년 11월에 다시 확인했습니다.
 - 버전 인벤토리 스크립트는 [`labs/change/version-inventory.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/version-inventory.sh)에 있습니다.
+- 스크립트가 부르는 Elasticsearch, Kibana, Fleet API는 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 호출해 응답 구조를 확인했습니다. 스크립트 자체는 문법 검사(`bash -n`, ShellCheck)만 했습니다.
 :::
 
 ## 공식 정보가 나오는 곳
@@ -114,6 +115,18 @@ Elasticsearch는 OpenJDK를 함께 배포합니다. 공식 문서는 번들 JVM�
 - 현재 사용 버전의 EOL 날짜를 달력에 등록
 - 분기마다 같은 마이너의 최신 patch로 올리는 정기 patch 주기. patch를 미뤄 두면 보안 공지 때 여러 patch를 한꺼번에 건너뛰게 되고, 변경 범위가 커집니다
 - 검증 환경을 운영과 같은 버전으로 유지
+
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| 정보 받기 | 보안 공지 RSS를 팀 채널에 연결. 받는 사람과 판단하는 사람을 미리 정함 |
+| 공지 판단 | 버전 해당 여부와 동작 조건 해당 여부를 따로 봄 |
+| 버전 인벤토리 | 공지가 나오기 전에 주간 자동 수집 |
+| 번들 JDK 취약점 | ESA가 있으면 따름. 없으면 공식 설명과 support policy로 설명. 별도 JDK는 직접 관리 |
+| 목표 버전 | 현재 마이너의 최신 patch. 유지보수가 끝났으면 지원 중인 마이너. 시간이 필요하면 완화책부터 |
+| 보고 | 버전 해당, 조건 해당, 완화 상태, 조치 계획을 나눈 양식 |
+| 평소 | 분기마다 정기 patch, EOL 날짜 등록, 검증 환경 버전 유지 |
 
 ## 참고 문서
 

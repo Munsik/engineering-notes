@@ -1,7 +1,7 @@
 ---
 title: Preparing a major upgrade on the assumption that you cannot roll back
 description: Plans a major upgrade from 8.x to 9.x on the assumption that it cannot be reverted. Why it cannot be reverted and the official basis for that, a comparison of rollback alternatives, a dedicated pre-upgrade snapshot, preparation, component order, checks on the day, rolling back Kibana, watching after the upgrade, and choosing a patch version.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -13,6 +13,7 @@ The procedure below starts from that assumption. Most of it applies to minor upg
 :::note[Scope]
 - A self-managed upgrade from 8.19.x to 9.5.x. The official documentation was rechecked in November 2026. Only the differences are noted for ECH, ECE and ECK.
 - The check commands are in [`labs/change/upgrade-precheck.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console).
+- The check commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The pre-upgrade snapshot was limited to a lab data stream plus feature states, and the Kibana feature state restore was not run because it would overwrite the shared Kibana's saved objects.
 :::
 
 ## Why it cannot be reverted
@@ -184,6 +185,19 @@ The default is the latest patch of the target minor. But if the latest patch has
 | ECH | Changing the version in the console or API makes the platform replace nodes in order. Take one more manual snapshot before the upgrade besides `cloud-snapshot-policy`. Upgrade Assistant and deprecation checks are needed just the same |
 | ECE | Upgrading the platform itself (ECE) and upgrading deployments are separate. Check first that ECE supports the target Stack version |
 | ECK | Changing `version` in the manifest makes the operator apply it in a rolling fashion. Check first that the operator version supports the target Stack version |
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Rollback plan | There is no downgrade. The default is a pre-upgrade snapshot restore plus reprocessing from the source. Without a queue, consider a parallel cluster or a Logstash copy |
+| Upgrade snapshot | Separate from SLM, including the `kibana`, `security` and `fleet` feature states. Keep it until the observation period ends |
+| Path | Through the latest 8.19 patch to 9.x. Resolve every critical item in the Upgrade Assistant |
+| Rehearsal | All the way through in staging, including one run of the rollback alternative |
+| Order | Data nodes (by tier), other nodes, master-eligible nodes, Kibana (all instances stopped), ingest components |
+| Mixed versions | Only while the upgrade is running |
+| Observation | One to two weeks, until rare jobs have run once. Compare with the pre-upgrade baseline |
+| Patch version | The latest patch of the target minor. If it is brand new, read the known issues first |
 
 ## References
 

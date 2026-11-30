@@ -1,7 +1,7 @@
 ---
 title: 12 practical scenarios
 description: Based on the actual configuration of the anomaly detection jobs Elastic ships with Kibana, why each one picks its detectors and splits and how it handles noise, scenario by scenario.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -269,6 +269,22 @@ Which is right depends on what can be shared.
 
 If the goal is to see symptoms together on one screen, group the detectors. If forecasts, aggregation, bucket span or alert policy need to differ for any of them, separate jobs work better.
 Elastic's choice to split the sample module into three jobs also looks like a way to keep the right input method (aggregation) and forecasts for each job.
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Overall drop in volume | `low_count`, no split |
+| Metrics whose values differ in scale | `partition` |
+| An entity unlike its own past | `by`, combined with `partition` for the outer unit |
+| An entity unlike the population | `over` (population) |
+| Rare values | `rare` with a short bucket span |
+| Sources that stop sending | `low_count`, `partition`, `use_null` |
+| Unusual time of day | `time_of_day` |
+| Changes in log message patterns | Categorization |
+| Capacity trends | Forecast. Population, `rare` and `time_of_day` detectors cannot be forecast |
+| Values with no business meaning | Custom rules |
+| Grouping detectors | One job to see symptoms together on one screen. Separate jobs when forecasting, aggregation, bucket span or alert policy differ |
 
 ## References
 

@@ -1,7 +1,7 @@
 ---
 title: Noise and exceptions
 description: Handling noise by type, custom rules (job rules) and filter lists, calendars and scheduled events, DST calendars, and restoring or rerunning models with snapshots.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -142,6 +142,17 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 | Model snapshot revert | Roll back a model damaged by a one-off event to an earlier point | Run with the job closed. Snapshots are kept 10 days by default (after one day, only the day's first snapshot remains). Retain them if needed |
 | Job reset | Retrain from scratch with the same settings | Results and model state are deleted. Handy when rerunning lab data |
 | Clone and rerun | Retrain with changed settings (including adding detectors or changing the bucket span) | Needs the training period again. Run it after the rules are settled |
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Handling noise | Split by cause first. Decide whether to drop only the result (`skip_result`) or keep it out of training (`skip_model_update`) |
+| Custom rules | Attached per detector and applied only to future results. Change them with the datafeed stopped and the job closed |
+| Known events | Scheduled events in a calendar, registered before the period is analyzed. Leave recurring patterns out |
+| Excluding a time of day | A calendar rather than the `time` condition of a custom rule |
+| DST | A DST calendar in the time zone where the data is produced. Not needed for Korean data only |
+| Cleaning up past results | Clone the job and run it again |
 
 ## References
 

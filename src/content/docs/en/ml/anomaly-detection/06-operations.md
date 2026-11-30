@@ -1,7 +1,7 @@
 ---
 title: Operations checklist
 description: Designing anomaly detection alert rules and job health rules, viewing several jobs together, datafeed settings, the order for changing settings, failure handling, limitations, and checks for each rollout stage.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -243,6 +243,18 @@ Recheck detection quality in production the same way as in [validate before turn
 :::note
 Elastic Agent Builder can create anomaly detection jobs through conversation. It is experimental on both Elastic Cloud Serverless and Elastic Stack 9.6. According to the documentation, the agent explores the data, tests a configuration against historical data, and creates a real-time job once the user approves the results.
 :::
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Before enabling alerts | Write success criteria first, run on historical data, match against known incidents, count the alert volume |
+| Alert rules | An Anomaly detection rule together with a jobs health rule |
+| Split jobs | Combine them with the overall buckets API and `top_n`. Give jobs `groups` |
+| Order of setting changes | Stop the datafeed and close the job, change it, check the datafeed with `_preview`, then reopen |
+| Failures | Start with `memory_status`. If failed, force stop and force close, then restart; if it repeats, read the node logs |
+| Broken model | Revert a snapshot or reset |
+| Quality in production | Recheck with the same validation method, adding new incidents to the list |
 
 ## References
 

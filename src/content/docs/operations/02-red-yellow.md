@@ -11,6 +11,7 @@ RED와 YELLOW는 결과일 뿐이고, 원인은 shard마다 Elasticsearch가 이
 
 :::note[기준]
 - Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
+- 명령 모음은 [`labs/operations/red-yellow.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/red-yellow.console)에 있고, 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다.
 :::
 
 ## RED와 YELLOW
@@ -48,7 +49,7 @@ GET _cluster/allocation/explain
 }
 ```
 
-allocation explain을 index 없이 부르면 할당되지 않은 shard 하나를 골라 설명합니다. 출력이 길면 노드별 결정만 봅니다([Diagnose unassigned shards](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards)).
+allocation explain을 index 없이 부르면 할당되지 않은 shard 하나를 골라 설명합니다. 할당되지 않은 shard가 없으면 `There are no unassigned shards in this cluster`와 함께 400이 돌아옵니다. 이때는 클러스터에 문제가 없는 것이니, 할당된 shard의 위치가 궁금하면 위처럼 body에 shard를 지정합니다. 출력이 길면 노드별 결정만 봅니다([Diagnose unassigned shards](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards)).
 
 ```console
 GET _cluster/allocation/explain?filter_path=index,shard,primary,current_state,unassigned_info,can_allocate,allocate_explanation,node_allocation_decisions.node_name,node_allocation_decisions.deciders.*

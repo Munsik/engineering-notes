@@ -12,6 +12,7 @@ support diagnostic 도구가 무엇을 모으는지부터 보고, 반출할 수 
 :::note[기준]
 - Elasticsearch 9.x, self-managed 기준입니다. 공식 문서와 support-diagnostics 저장소는 2026년 11월에 다시 확인했습니다.
 - 수집 스크립트는 [`labs/operations/offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh)에 있습니다. 모든 요청은 GET입니다.
+- 스크립트의 요청 37개는 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 호출해 확인했습니다. `_nodes/shutdown`은 ECH에서 operator 권한이 필요해 403이고, `_cluster/allocation/explain`은 할당되지 않은 shard가 없으면 400입니다. 스크립트 자체는 문법 검사(`bash -n`, ShellCheck)만 했습니다.
 :::
 
 ## support diagnostic 도구가 모으는 것

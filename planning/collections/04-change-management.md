@@ -34,8 +34,8 @@
 
 ## 남은 작업
 
-- [ ] 화면 캡처 18건 ([목록](../captures/change-captures.md))
-- [ ] labs의 `.console`과 스크립트를 9.5 lab에서 실행해 200 확인
+- [x] 화면 캡처 18건 중 17건 반영 ([목록](../captures/change-captures.md)). `upgrade-assistant-overview.jpg`는 남음
+- [x] labs의 `.console`과 스크립트를 9.5.5 lab에서 실행해 200 확인(2026-11-30). 결과는 `labs/change/README.md`의 실행 확인 표
 - [ ] 확인 필요로 남긴 항목 재확인
   - [ ] integration을 이전 버전으로 되돌릴 때의 동작(4-1)
   - [ ] built-in 자산을 업그레이드 전에 기준 정의로 되돌리는 방법(4-3)

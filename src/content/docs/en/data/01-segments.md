@@ -1,7 +1,7 @@
 ---
 title: "Inside a shard: how Lucene segments are created and removed"
 description: Follows a Lucene segment inside a shard from creation, through becoming searchable, being committed and getting delete marks, to its removal, with measurements on Elastic Cloud Hosted 9.5.5.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 01. Segment lifecycle
   order: 1
@@ -278,6 +278,18 @@ These are the checks I run during routine reviews, in this order.
 `_cat/segments` lists the segments of both primaries and replicas. For indices with replicas, split them with the `prirep` column.
 The 20% comes from the default threshold at which TieredMergePolicy considers deletes high (`index.merge.policy.deletes_pct_allowed`, source `MergePolicyConfig.java`).
 Indices with `@timestamp` use LogByteSizeMergePolicy, which has no such threshold. It does not pick merges by delete ratio, so with many updates or deletes, deleted documents can stay around longer (same source, [lucene#16701](https://github.com/apache/lucene/issues/16701)). The difference between the two policies is covered in the [next article](../02-merge-and-force-merge/#there-are-two-merge-policies).
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Refresh during bulk loads | `refresh_interval: -1`. Without searches the default behaves much the same thanks to search idle, but if a dashboard or rule searches within 30 seconds it goes back to a 1-second refresh |
+| When documents must be searchable quickly | Keep the default 1-second refresh and account for the segment and merge load |
+| `translog.durability` | Default `request`. `async` can lose operations since the last fsync on failure |
+| Measuring storage | After a flush, not right after a merge. Also wait out the `store.size` cache (10 seconds) |
+| Update-heavy indices | Space from deleted documents returns when a merge rewrites the segment. Watch for `docs.deleted` above 20% for long periods on Tiered indices |
+| Space not coming back | Check whether a retention lease is holding it because a replica is down or a CCR follower is behind |
+| Check order | `_cat/segments`, deleted document ratio, refresh count, translog size, retention leases |
 
 ## References
 

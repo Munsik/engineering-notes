@@ -12,6 +12,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 점검 명령은 [`labs/change/change-process.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-process.console)에 있습니다.
+- 점검 명령은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 확인했습니다. snapshot 복원은 lab 저장소(`found-snapshots`)에 lab data stream을 백업한 뒤 같은 요청으로 복원했습니다.
 :::
 
 ## 변경을 분류한다
@@ -189,6 +190,20 @@ failure store는 9.1에서 GA가 됐고, 9.2부터 `logs-*-*` 패턴의 새 data
 ## 기록
 
 변경이 끝나면 계획서에 결과를 덧붙입니다. 실제 소요 시간, 계획과 달랐던 점, 발견한 문제, 다음에 바꿀 점입니다. 업그레이드처럼 몇 년에 한 번 하는 작업은 이 기록이 다음 담당자의 유일한 자료가 됩니다.
+
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| 변경 분류 | 정기, 일반, 고위험, 긴급 네 가지. 일반 이상은 검증 환경을 먼저 거침 |
+| 검증 환경 | 버전, 설정, integration, 데이터 형태 순으로 운영과 맞춤. 운영 snapshot에서 일부 index만 복원하고 Kibana feature state는 복원하지 않음 |
+| 계획서 | 일반 변경 이상은 영향 범위, 롤백 조건과 판단자를 적어 PR에 붙임 |
+| 시작 조건 | 일반 변경 이상은 GREEN이 아니면 미룸 |
+| 알림 억제 | rule을 끄지 않고 maintenance window(9.2 GA)를 씀 |
+| 실행 | 한 번에 한 가지. rollover로 반영되는 변경은 작업 시간 안에 직접 rollover |
+| 사후 점검과 관찰 | failure store, 적재량, deprecation, rule과 task manager 상태. 변경 종류별로 다음 rollover나 업무 주기 1회 이상 관찰 |
+| 롤백 | 계획서에 적은 조건으로만, 실행자가 아닌 운영 책임자가 판단. 되돌릴 수 없는 변경은 대안을 미리 정함 |
+| 변경 동결 | 업무 피해가 큰 기간은 긴급 변경만. 직전 2주는 고위험 변경을 하지 않음 |
 
 ## 참고 문서
 

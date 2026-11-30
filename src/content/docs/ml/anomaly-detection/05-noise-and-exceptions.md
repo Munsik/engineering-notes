@@ -142,6 +142,17 @@ DST calendar는 데이터가 만들어진 지역의 시간대를 고르면, 그 
 | job reset | 설정은 그대로 두고 처음부터 다시 학습 | 결과와 모델 상태가 지워짐. 실습 데이터를 다시 돌릴 때 편함 |
 | clone 후 재실행 | 설정을 바꿔서 새로 학습(detector 추가, bucket span 변경 포함) | 학습 기간이 다시 필요함. rule을 다 정한 다음에 돌리기 |
 
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| noise 대응 | 원인부터 나눔. 결과만 지울지(`skip_result`), 학습에서 뺄지(`skip_model_update`)를 먼저 정함 |
+| custom rule | detector마다 붙고 앞으로의 결과에만 적용. 바꿀 때는 datafeed를 멈추고 job을 닫은 뒤 |
+| 미리 아는 이벤트 | calendar의 scheduled event. 분석 전에 등록. 반복되는 패턴은 넣지 않음 |
+| 특정 시간대 제외 | custom rule의 `time` condition보다 calendar |
+| DST | 데이터가 만들어진 곳의 시간대로 DST calendar. 한국 데이터만 보면 필요 없음 |
+| 과거 결과 정리 | job을 clone해서 다시 돌림 |
+
 ## 참고 문서
 
 - [Customizing detectors with custom rules](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-detector-custom-rules)

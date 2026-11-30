@@ -1,7 +1,7 @@
 ---
 title: "Where to start when the cluster is red or yellow"
 description: The difference between red and yellow, the order for reading the cause of unassigned shards with the health report and allocation explain, fixes for common causes, and the options and data loss when no copy is left.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 02. Red and yellow
   order: 2
@@ -12,6 +12,7 @@ Red and yellow are only results. Elasticsearch already explains the cause for ea
 
 :::note[Scope]
 - Elasticsearch 9.x. The official documentation was rechecked in November 2026.
+- The commands are in [`labs/operations/red-yellow.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/red-yellow.console) and were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026.
 :::
 
 ## Red and yellow
@@ -49,7 +50,7 @@ GET _cluster/allocation/explain
 }
 ```
 
-Called without an index, allocation explain picks one unassigned shard and explains it. If the output is long, look only at the per-node decisions ([Diagnose unassigned shards](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards)).
+Called without an index, allocation explain picks one unassigned shard and explains it. If there are no unassigned shards, it returns 400 with `There are no unassigned shards in this cluster`. That means there is nothing wrong; to see why an assigned shard sits where it is, name the shard in the body as above. If the output is long, look only at the per-node decisions ([Diagnose unassigned shards](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards)).
 
 ```console
 GET _cluster/allocation/explain?filter_path=index,shard,primary,current_state,unassigned_info,can_allocate,allocate_explanation,node_allocation_decisions.node_name,node_allocation_decisions.deciders.*

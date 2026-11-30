@@ -1,7 +1,7 @@
 ---
 title: Job design
 description: The parts of an anomaly detection job, how the Kibana wizards differ, when to group detectors in one job or split them, and how to design partition, by, over and influencers.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 01. Job design
   order: 1
@@ -181,6 +181,18 @@ If needed, you can create influencer fields with the datafeed's `runtime_mapping
 A design that follows the cause across different jobs by joining their results on a shared influencer value (`trace.id`) is covered in [Influencers and correlation in article 09](../09-manufacturing-aiops/#influencers-and-correlation).
 
 Influencers are calculated by checking whether the anomaly goes away when the data with a given value is removed and the bucket is evaluated again. So only statistically meaningful influencers show up in the results.
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Choosing the tool | Threshold rules when the normal range is a number or set by regulation, SLOs for user-facing targets, anomaly detection when normal differs by time and entity |
+| Starting point | A single metric job on one key metric |
+| What cannot change after creation | `bucket_span`, detectors, influencers. To change them, clone and retrain |
+| Grouping detectors | One job for symptom metrics of the same service at the same bucket span. Separate jobs when bucket span, datafeed, aggregation, forecasting or alert policy differ |
+| How to split | `partition` when values differ in scale, `by` to compare with its own past, `over` to compare with the population |
+| Influencers | Usually three or fewer. More for security investigations, but check memory and result volume in the PoC |
+| Detector descriptions | Always set `detector_description` |
 
 ## References
 

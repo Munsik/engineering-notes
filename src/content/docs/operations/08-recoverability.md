@@ -13,6 +13,7 @@ sidebar:
 - Elasticsearch 9.x, self-managed 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - Elastic Cloud Hosted와 ECE는 zone 배치를 플랫폼이 맡고, 노드 속성을 직접 정할 수 없어 shard allocation awareness 설정을 쓰지 않습니다. Elastic Cloud Hosted에는 `cloud-snapshot-policy` SLM 정책이 기본으로 들어 있습니다.
 - 명령 모음은 [`labs/operations/recoverability.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/recoverability.console)에 있습니다.
+- 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 저장소 이름은 lab 것(`found-snapshots`)으로 바꿨고, allocation 설정은 값 대신 `null`로 보내 설정 이름만 확인했습니다. 노드 제외 설정은 존재하지 않는 노드 이름으로 넣었다가 바로 지웠습니다.
 :::
 
 ## 복구 목표부터 정한다

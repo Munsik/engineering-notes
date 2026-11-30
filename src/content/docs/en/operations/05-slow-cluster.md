@@ -1,7 +1,7 @@
 ---
 title: "Finding the bottleneck when the cluster slows down"
 description: When search or indexing slows down, first tell whether it is the whole cluster, some nodes, specific requests or the client side, then narrow it down with hot threads, thread pools, task backlogs, hot spotting, slow request logging and client connection problems.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 05. Slow cluster
   order: 5
@@ -13,6 +13,7 @@ Changing settings before working out the scope hides the cause. So first split t
 :::note[Scope]
 - Elasticsearch 9.x. The official documentation and Elasticsearch source were rechecked in November 2026. Where features went GA in different versions, the text says so.
 - The commands are in [`labs/operations/slow-cluster.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/slow-cluster.console).
+- The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, requests that change cluster settings were sent with `null` instead of a value, to check only that the setting names are accepted.
 :::
 
 ## Start with the scope

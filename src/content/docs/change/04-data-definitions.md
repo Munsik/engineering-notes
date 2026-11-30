@@ -13,6 +13,7 @@ template을 고쳤는데 데이터는 그대로입니다. 반대로 pipeline 하
 - Elasticsearch 9.5.x 기준입니다. 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다.
 - 이름이 비슷한 simulate API가 둘 있습니다. `POST _ingest/pipeline/_simulate`(simulate pipeline API)는 5.0부터 GA이고, `POST _ingest/_simulate`(simulate ingest API)는 8.12에 들어온 experimental API입니다. 차이는 [pipeline simulate API 두 가지](#pipeline-simulate-api-두-가지)에 정리했습니다.
 - 명령 모음은 [`labs/change/data-definitions.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-definitions.console)에 있습니다.
+- 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다.
 :::
 
 ## 언제 반영되나
@@ -281,6 +282,20 @@ Agent 운영 전반은 [수집 08](../../ingest/08-fleet-at-scale/)에 있습니
 | stored script, search template | 애플리케이션이 이름으로 호출하므로 이름을 바꾸지 말고 새 이름으로 추가한 뒤 전환합니다 |
 | query ruleset | 검색 결과의 순서를 바로 바꿉니다. 변경 전후 결과를 표본 query로 비교합니다 |
 | transform | 정의를 바꾸면 destination index의 의미가 바뀝니다. 새 transform과 새 destination으로 만들고 전환하는 편이 안전합니다 |
+
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| template 변경 | 기존 index는 그대로. 바꾼 뒤 직접 rollover해서 결과 확인 |
+| 적용 전 확인 | template은 `_simulate_index`와 `_simulate`, pipeline은 simulate pipeline API |
+| CI 필수 단계 | simulate pipeline API(GA) 테스트. simulate ingest API(experimental)는 경고 단계 |
+| data stream 하나만 바꿀 때 | override API는 임시로. 계속 필요하면 `<data stream>@custom`으로 옮김 |
+| type 변경 | 새 필드 이름으로 추가, 혼재 기간 기다리기, `_reindex` 중에서 고름. `_migration/reindex`는 mapping 변경용이 아님 |
+| pipeline 변경 | processor마다 `tag`. `on_failure`로 실패를 숨기지 않음 |
+| ILM 변경 | 진행 중 phase는 이전 정의로 끝남. 보관 기간 축소는 대량 삭제 시점을 고려 |
+| 영향 분석 | dashboard, rule, ML job, transform, enrich, 애플리케이션 코드까지 필드 이름으로 찾음 |
+| integration, Agent 업그레이드 | 데이터 정의 변경으로 다루고, 일부 Agent의 데이터로 failure store부터 확인 |
 
 ## 참고 문서
 

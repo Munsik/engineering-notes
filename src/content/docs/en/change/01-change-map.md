@@ -1,7 +1,7 @@
 ---
 title: What changes and how to manage it
 description: Splits what changes in an Elastic environment into four layers (platform, cluster configuration, data definitions, Kibana objects) and sets the source of truth and the way to apply, roll back and verify changes for each. Also covers changes you cannot roll back, choosing tools for managing as code, drift checks, change tracking and CI/CD account design.
-translatedFrom: 6b7a13211f6e3ca44a9b3d9ccb6dda67d63d2840
+translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
 sidebar:
   label: 01. What changes
   order: 1
@@ -13,6 +13,7 @@ So change management starts with deciding what can change and where the source o
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x. The official documentation and the Terraform provider repository were rechecked in November 2026.
 - The commands are in [`labs/change/change-map.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-map.console).
+- All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200.
 :::
 
 ## Split it into four layers
