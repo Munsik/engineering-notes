@@ -1,7 +1,7 @@
 ---
 title: "Designing audit logs: what to record, where to keep it, and how to find it"
 description: Elasticsearch and Kibana audit log design for answering who queried which data when and who changed permissions. The events recorded by default and which to add or drop, the change in how to enable it in 9.5, the setup that makes audit logs visible on Elastic Cloud Hosted, retention and search, and what to watch for when recording request bodies.
-translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
+translatedFrom: 1c1adcc89ed88e4f6c2290836c411a77f33f5c9e
 sidebar:
   label: 03. Audit logs
   order: 3
@@ -46,7 +46,7 @@ PUT _cluster/settings
 
 On ECH, add `xpack.security.audit.enabled: true` to the Elasticsearch and Kibana user settings on the deployment edit page of the Cloud console. A plan change runs, and audit logs go to the monitoring deployment you set as the deployment's logging destination ([Enable audit logging](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/enabling-audit-logs)). On an ECH deployment without logging configured, turning audit on leaves nothing anywhere users can see. The order is: prepare the monitoring deployment, configure logs and metrics shipping, then turn on audit.
 
-In the lab node settings, audit was off but ignore filters were already in place. They drop events from Cloud internal accounts (`found-internal-*`, `cloud-internal-*`, `autoops-agent` and others), so the log is not flooded with internal events the moment you turn it on.
+In the lab node settings, audit was off but ignore filters were already in place. They drop events from Cloud internal accounts (`found-internal-*`, `cloud-internal-*`, `autoops-agent` and others). They look like they are there so the log is not flooded with internal events the moment you turn it on.
 
 ## What to record
 

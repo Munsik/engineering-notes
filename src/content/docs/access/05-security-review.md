@@ -106,7 +106,7 @@ semantic search, RAG, Agent Builder를 쓰면 이 항목이 새로 붙습니다.
 
 ## 판단 기준 요약
 
-| 영역 | 핵심 근거 |
+| 영역 | 주요 근거 |
 | --- | --- |
 | 인증 | SSO realm과 role mapping |
 | 권한 | 업무 role, 데이터 role, DLS와 FLS 결과 비교 |

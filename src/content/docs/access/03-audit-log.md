@@ -45,7 +45,7 @@ PUT _cluster/settings
 
 ECH에서는 Cloud 콘솔의 deployment 편집 화면에서 Elasticsearch와 Kibana의 user settings에 `xpack.security.audit.enabled: true`를 넣습니다. plan 변경이 돌고, audit log는 deployment의 logging 대상으로 지정한 monitoring deployment로 갑니다([Enable audit logging](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/enabling-audit-logs)). logging을 켜지 않은 ECH deployment는 audit을 켜도 사용자가 볼 수 있는 곳에 남지 않습니다. 순서는 monitoring deployment 준비, logs and metrics 전송 설정, audit 켜기입니다.
 
-lab의 노드 설정을 보면 audit은 꺼져 있었지만 ignore filter는 미리 들어 있었습니다. Cloud 내부 관리 계정(`found-internal-*`, `cloud-internal-*`, `autoops-agent` 등)의 event를 남기지 않는 설정입니다. 켜자마자 내부 계정 event로 log가 넘치지 않게 해 둔 것입니다.
+lab의 노드 설정을 보면 audit은 꺼져 있었지만 ignore filter는 미리 들어 있었습니다. Cloud 내부 관리 계정(`found-internal-*`, `cloud-internal-*`, `autoops-agent` 등)의 event를 남기지 않는 설정입니다. 켜자마자 내부 계정 event로 log가 넘치지 않게 미리 넣어 둔 설정으로 보입니다.
 
 ## 무엇을 남길지
 

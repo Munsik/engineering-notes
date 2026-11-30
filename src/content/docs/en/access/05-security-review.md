@@ -1,7 +1,7 @@
 ---
 title: "Answering security review questions: answers by item and the settings to show as evidence"
 description: The items a security review (a customer's internal review of a product's security controls before approval, common at large Korean enterprises and financial institutions) asks about Elastic, and how to answer them. For authentication, authorization, encryption, auditing, data location, external AI services and patching, which settings and records to show as evidence, linked to the other articles in this collection.
-translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
+translatedFrom: 1c1adcc89ed88e4f6c2290836c411a77f33f5c9e
 sidebar:
   label: 05. Security review
   order: 5
@@ -107,7 +107,7 @@ These get missed when prepared in a rush just before the review.
 
 ## Decision guide
 
-| Area | Key evidence |
+| Area | Main evidence |
 | --- | --- |
 | Authentication | SSO realms and role mappings |
 | Authorization | Duty roles, data roles, DLS and FLS result comparisons |
