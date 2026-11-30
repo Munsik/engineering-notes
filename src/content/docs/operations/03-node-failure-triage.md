@@ -77,7 +77,7 @@ breaker 한도를 올리는 것은 해결이 아닙니다. 노드를 지키는 �
 
 | 원인 | 신호 | 조치 |
 | --- | --- | --- |
-| 큰 aggregation(고 cardinality terms, 큰 `size`) | request breaker, 특정 시간대 대시보드 | 06(예정)의 보호 설정, composite aggregation |
+| 큰 aggregation(고 cardinality terms, 큰 `size`) | request breaker, 특정 시간대 대시보드 | [06](../06-expensive-queries/)의 보호 설정, composite aggregation |
 | 큰 bulk, 동시 bulk 과다 | indexing pressure 거부, coordinating 노드 heap | bulk 크기 줄이기([데이터 설계 04](../../data/04-shards-and-bulk/)) |
 | shard, index, 필드가 너무 많음 | 평소에도 heap이 높고 내려가지 않음 | shard 정리, rollover 크기 기준, mapping explosion 방지 |
 | fielddata(text 필드 집계) | fielddata breaker | text 필드 집계를 keyword로 |

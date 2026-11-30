@@ -8,12 +8,20 @@
 ## 구조
 
 ```
-src/content/docs/        사이트 본문 (Markdown/MDX)
-  ml/anomaly-detection/  첫 번째 컬렉션
-  about/                 소개, 원칙
-labs/                    글에 쓴 실험 코드와 설정 (synthetic data, job 설정)
-templates/               새 글 작성용 템플릿
-planning/                작업 계획과 TO-DO 목록 (사이트에 배포되지 않음)
+src/content/docs/          사이트 본문 (한국어 원본)
+  elastic/                 Elastic Stack 영역 개요
+  data/ ingest/            데이터 설계, 수집
+  operations/ change/      안정성 운영, 변경 관리
+  detection/ ml/anomaly-detection/   Alerting 설계, Anomaly Detection
+  search/ access/          검색, 보안과 접근 통제
+  about/                   소개, 원칙
+  en/                      영어판 (같은 경로에 1:1)
+src/site-areas.mjs         영역과 컬렉션 목록 (sidebar, 홈 카드, llms.txt, RSS가 여기서 만들어짐)
+src/site-upcoming.mjs      예정 주제
+labs/                      글에 쓴 실험 코드, 설정, Dev Tools 요청 묶음, 결과
+scripts/                   링크 검사, 번역 상태 검사
+templates/                 새 글 작성용 템플릿
+planning/                  작업 계획, TO-DO, 용어와 문체 기준 (사이트에 배포되지 않음)
 ```
 
 ## 글 쓰기
@@ -32,9 +40,11 @@ Node.js 22.23.4 이상이 필요합니다.
 npm install
 npm run dev      # http://localhost:4321/engineering-notes/
 npm run build    # dist/ 생성
+npm run check:links          # 내부 링크와 anchor 검사
+npm run check:translations   # 원본보다 오래된 영어 번역 검사
 ```
 
-`main`에 push하면 GitHub Actions가 빌드해 GitHub Pages에 배포합니다.
+PR에서는 GitHub Actions가 빌드와 링크 검사를 돌리고, `main`에 머지하면 빌드해 GitHub Pages에 배포합니다.
 
 ## License
 

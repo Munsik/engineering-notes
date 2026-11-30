@@ -15,7 +15,7 @@ Elastic을 도입하고 운영하는 사람이 실제로 마주치는 순서대�
 | 예정 | 없음 |
 | 보류 | 없음 (agent 운영 글은 2026-11-30에 해제하고 6-9로 번호 변경) |
 | 영어판 | 공개한 61편과 개요를 모두 번역(2026-11-30 `check:translations` 기준). 새 글은 같은 컬렉션 PR에서 함께 번역 |
-| 남은 재검증 | 4-8 Upgrade Assistant 화면 캡처 1건(`planning/captures/change-captures.md`). 6-1에서 6-5의 화면 캡처는 `planning/captures/search-captures.md`. 3-1에서 3-10, 4-1에서 4-10의 API와 스크립트는 2026-11-30 9.5.5 lab에서 실행 확인 완료(`labs/operations/README.md`, `labs/change/README.md`) |
+| 남은 재검증 | 없음. 3-1에서 3-10, 4-1에서 4-10의 API와 스크립트는 2026-11-30 9.5.5 lab에서 실행 확인(`labs/operations/README.md`, `labs/change/README.md`) |
 
 사이트 구조는 영역 > 컬렉션 > 글입니다. 아래 tree는 Elastic Stack 영역의 컬렉션입니다. 다음 영역은 아직 정하지 않았습니다([0-6](collections/00-site-structure.md#0-6-영역-단계-도입)).
 
@@ -167,7 +167,7 @@ Engineering Notes
 - [x] 4-8. 메이저 업그레이드 `발행` (`change/08-major-upgrade.md`)
 - [x] 4-9. 보안 공지 대응 `발행` (`change/09-security-advisory.md`)
 - [x] 4-10. 데이터 이관 `발행` (`change/10-data-migration.md`)
-- [ ] 4-x 화면 캡처 18건 `미착수` ([목록](captures/change-captures.md))
+- [x] 4-x 화면 캡처 17장 `완료`
 - [ ] 4-x labs 실행 확인 `미착수`
 
 ### 5. 탐지와 알림 ([상세](collections/05-detection-alerting.md))
@@ -189,7 +189,7 @@ Engineering Notes
 - [x] 6-3. ES|QL로 검색할 때 빠르게 쓰는 법 `발행` (`search/03-esql.md`)
 - [x] 6-4. 한국어 분석기 설계: Nori와 사용자 사전 `발행` (`search/04-korean-analysis.md`)
 - [x] 6-5. 사전에 없는 말은 synonym으로: Synonyms API 운영 `발행` (`search/05-synonyms.md`)
-- [x] 6-1에서 6-5 화면 캡처 13장 `완료` (목록: `planning/captures/search-captures.md`)
+- [x] 6-1에서 6-5 화면 캡처 13장 `완료`
 - [x] 6-1에서 6-5 영문판 `완료`
 - [x] 6-6. semantic search와 RAG의 검색 계층 구성 `발행` (2026-11-30 측정 중심에서 구성 중심으로 변경)
 - [x] 6-7. 검색 결과를 LLM context로 조립하기 `발행` (2026-11-30 추가)
