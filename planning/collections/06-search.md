@@ -39,6 +39,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 절마다 두 단계로 씁니다. 먼저 어떤 제품을 쓰든 정해야 하는 것과 판단 기준을 쓰고, 이어서 Elastic에서는 그것을 어떻게 하는지 씁니다. Elastic은 여러 해결 방법 가운데 하나로 두고, Elastic에서 구현하는 방법은 설정과 API로 구체적으로 보여 줍니다.
 현장에서 RAG를 프로덕션에 올릴 때 가장 오래 걸린 일은 chunking, 그리고 hybrid 검색에서 text와 vector 가중치, reranking을 정하는 일이었습니다. 이 두 가지를 가장 깊게 다룹니다.
 
+모델 범위 (2026-11-30): 한국어 환경이 기준이라 ELSER는 다루지 않습니다(공식 문서도 영어 권장). embedding과 reranker는 EIS의 Jina 모델만 다룹니다. ML node에 모델을 직접 배포하는 방식도 이 글에서는 다루지 않습니다.
+
 ### 이 글이 답하는 질문
 
 - 원본 문서(PDF, 위키, 게시판, 매뉴얼)는 색인 전에 무엇을 정리해야 하나
@@ -54,20 +56,21 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 2. 검색 계층의 구성 요소 (mermaid: 원본 → 정리 → chunking → embedding → 색인 → 질의 → 결합 → rerank → context 조립(6-7))
 3. 문서 준비
    - 공통: 구조 보존(제목 경로, 표), 중복과 버전 정리, 권한, 날짜, 출처 메타데이터
-   - Elastic: ingest pipeline과 attachment processor, 미리 자른 배열을 `semantic_text`에 넣는 방식, 메타데이터 필드 매핑
+   - Elastic: ingest pipeline과 attachment processor, 미리 자른 배열을 `semantic_text`에 넣는 방식, 메타데이터 필드 매핑. PDF와 이미지를 Markdown으로 바꾸는 EIS Jina Reader(`document_extraction`)는 Stack preview 9.6이라 예정 기능으로 한 줄만
 4. chunking
    - 공통: 고정 길이와 구조 기반의 차이, 겹침의 효과와 비용, chunk에 문서 제목이나 경로를 붙이는 방법, 표와 목록
    - 한국어: 띄어쓰기 단위 word 수와 모델 token 수가 크게 다름. 같은 word 수 기준이 모델 입력 한도를 넘는지 확인
    - Elastic: `chunking_settings`의 `sentence`(기본, 250 word, 1문장 겹침), `word`, `recursive`(Stack GA 9.1, markdown과 plaintext separator, 사용자 정의 정규식), `none`. endpoint 수준과 필드 수준 설정, 바꾸면 재색인해야 하는 점, chunk를 문자 offset으로 저장하는 점
 5. embedding 모델과 차원
    - 공통: 다국어 성능, 최대 입력 길이, 차원과 저장량, quantization이 정확도와 메모리에 주는 영향, 모델을 바꾸면 전체 재색인
-   - Elastic: inference endpoint 세 가지(ML node 배포, EIS, 외부 제공자). 폐쇄망이면 ML node의 multilingual-e5. ELSER는 영어 권장이라 한국어 문서에는 E5를 쓰라는 공식 안내. `semantic_text`는 64차원 이상이면 `bbq_hnsw`로 자동 quantization(9.1), float는 `bfloat16`(9.4)
+   - Elastic: EIS의 Jina embedding. `jina-embeddings-v5-text-small`(1024차원, 입력 최대 32K token), `jina-embeddings-v5-text-nano`(768차원, 8K token), `jina-embeddings-v3`. ECH 9.4+에서는 `semantic_text`의 기본 endpoint가 `.jina-embeddings-v5-text-small`. endpoint의 `dimensions`로 더 짧은 vector를 받는 방법(Matryoshka 방식). `semantic_text`는 64차원 이상이면 `bbq_hnsw`로 자동 quantization(9.1), float는 `bfloat16`(9.4)
+   - EIS를 쓸 때 정할 것: 요청이 처리되는 region(ECH는 가장 가까운 EIS region, 서울 배포는 도쿄로 감. self-managed는 Cloud Connect로 us-east-1), region preference(Stack GA 9.5), 데이터 보관 0일과 학습 미사용, 모델별 rate limit(요청 수와 token 수), token 단위 과금. 보안성 심의 대응은 7-5와 연결
 6. hybrid
    - 공통: lexical이 이기는 질의(모델명, 코드, 고유명사, 짧은 키워드)와 semantic이 이기는 질의(서술형, 바꿔 말한 질의). 순위 기반 결합(RRF)과 점수 기반 결합(가중 합)의 차이, filter를 먼저 거는 이유
    - Elastic: `rrf`와 `linear` retriever, `semantic_text`의 pre-filter(9.3), Nori 필드와 `semantic_text`를 한 index에 두는 매핑, ES|QL `FORK`와 `FUSE`(상태 확인 필요)
 7. reranking
    - 공통: cross-encoder를 앞단 결과 상위 몇 건에만 거는 이유, 지연과 비용
-   - Elastic: `text_similarity_reranker` retriever와 rerank endpoint(EIS의 다국어 reranker, ML node 배포), `rank_window_size`는 기본값부터 시작
+   - Elastic: `text_similarity_reranker` retriever와 EIS의 Jina reranker. `jina-reranker-v2-base-multilingual`(cross-encoder, 입력 1K token, 넘으면 자동으로 나눔), `jina-reranker-v3`, `jina-reranker-v3.5`(listwise, 131K token). `rank_window_size`는 기본값부터 시작. reranker rate limit(분당 요청 수)이 검색 동시성의 상한이 되는 점
 8. 진행 방법
    - 질의 30에서 50개와 기대 문서를 먼저 정한다
    - lexical 기준선 → semantic → hybrid → rerank 순서로 한 번에 하나씩 바꾸고 같은 질의로 비교
@@ -78,17 +81,18 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 - 데이터: MIRACL ko 부분집합(판정된 문서와 무작위 방해 문서, Apache-2.0, corpus는 Wikipedia 기반이라 출처 표기)과 직접 만든 한국어 운영 매뉴얼형 Markdown 문서 묶음(제목 구조가 있는 문서로 `recursive` 비교용)
 - 실험 A, chunking: 같은 문서를 `sentence` 기본값, `sentence` 작은 크기, `recursive` markdown, 미리 자른 배열로 넣고 chunk 수, 색인 시간, 검색 결과 비교
-- 실험 B, 한국어 길이: multilingual-e5-small tokenizer로 한국어 250 word chunk가 몇 token인지 측정하고, 모델 입력 한도를 넘는 비율 확인
-- 실험 C, 모델과 차원: ML node `.multilingual-e5-small`(384차원)과 EIS Jina v5 text small 비교. index 크기와 검색 지연
+- 실험 B, 한국어 길이와 token: Jina v5 tokenizer(Hugging Face 공개 모델)로 한국어 문서의 word 수 대비 token 수를 재고, 같은 문서를 영어로 쓴 경우와 비교. EIS는 token 단위로 과금하고 token 수로 rate limit을 걸기 때문에 색인 시간과 비용 예측에 씀
+- 실험 C, 모델과 차원: Jina v5 text small(1024차원), v5 text nano(768차원), small에 `dimensions`를 줄인 endpoint, v3를 같은 질의로 비교. index 크기, 색인 시간, 검색 지연, 결과 순위
 - 실험 D, hybrid: Nori lexical, semantic, `rrf`, `linear`(가중치 몇 가지)를 질의 유형별로 비교
-- 실험 E, rerank: hybrid 결과에 rerank를 걸었을 때 순위 변화와 지연
+- 실험 E, rerank: hybrid 결과에 Jina reranker v2, v3, v3.5를 걸었을 때 순위 변화와 지연, `rank_window_size` 기본값과 늘린 값 비교
+- 실험 F, 운영: 대량 색인에서 EIS rate limit(429)에 닿는 조건과 bulk 크기, 재시도 동작
 - 산출물: 데이터 준비 스크립트, 매핑과 endpoint 정의, `.console`, 평가 스크립트, 결과 JSON
 
 ### lab에서 쓸 수 있는 것 (2026-11-30 확인)
 
 - ECH 9.5.5, Enterprise, ML node 32GB 1대(`use_auto_machine_memory_percent: true`, ML 메모리 약 24GB)
-- 배포된 모델: `.multilingual-e5-small`, `.elser_model_2`
-- EIS endpoint: `.jina-embeddings-v5-text-small`, `.jina-embeddings-v5-text-nano`, `.jina-embeddings-v3`, `.jina-reranker-v3`, `.jina-reranker-v2-base-multilingual` 등
+- EIS endpoint(미리 만들어진 것): `.jina-embeddings-v5-text-small`, `.jina-embeddings-v5-text-nano`, `.jina-embeddings-v3`, `.jina-reranker-v2-base-multilingual`, `.jina-reranker-v3`, `.jina-reranker-v3.5`, `.jina-embeddings-v5-omni-small`, `.jina-embeddings-v5-omni-nano`
+- ML node는 필요하면 계속 늘려도 됨(2026-11-30 사용자 확인)
 
 ### 공식 출처
 
@@ -97,7 +101,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - [Set up and configure semantic_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration)
 - [Hybrid search with semantic_text](https://www.elastic.co/docs/solutions/search/hybrid-semantic-text)
 - [Linear retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/linear-retriever), [RRF retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever), [Text similarity reranker retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever)
-- [ELSER](https://www.elastic.co/docs/explore-analyze/machine-learning/nlp/ml-nlp-elser), [E5](https://www.elastic.co/docs/explore-analyze/machine-learning/nlp/ml-nlp-e5)
+- [Jina models](https://www.elastic.co/docs/explore-analyze/machine-learning/nlp/ml-nlp-jina)
+- [Elastic Inference Service](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis), [Region and hosting](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-region-and-hosting), [Rate limits](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)
 - [Ranking evaluation](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval)
 
 ### 확인할 사실
@@ -106,9 +111,13 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - [x] `recursive`: Stack GA 9.1, markdown과 plaintext separator group, 사용자 정의 separator. 너무 크면 `sentence`로 내려감 (2026-11-30)
 - [x] `chunking_settings`를 바꾸면 기존 문서는 재색인해야 반영 (2026-11-30)
 - [x] `semantic_text` dense는 64차원 이상이면 `bbq_hnsw` 자동(9.1), float는 `bfloat16` 자동(9.4) (2026-11-30)
-- [x] ELSER는 영어 권장, 영어가 아니면 E5를 쓰라는 공식 안내 (2026-11-30)
+- [x] Jina v5 text small 1024차원, 32K token. v5 text nano 768차원, 8K token. reranker v2는 1K token에서 자동으로 나누고, v3.5는 listwise로 131K token (2026-11-30, Jina 모델 문서)
+- [x] EIS region: 도쿄(ap-northeast-1)를 포함한 8개 AWS region. ECH는 가장 가까운 region으로 보내고 self-managed(Cloud Connect)는 us-east-1. region preference는 Stack GA 9.5. Jina 요청은 Elastic 인프라 안에서만 처리 (2026-11-30)
+- [x] EIS Jina 모델의 데이터 보관 0일, 학습 미사용 (2026-11-30, 모델 목록 CSV)
+- [x] rate limit(조직, 모델별): Jina v5 small과 nano는 검색 분당 60,000 요청과 6,000,000 token, 색인 분당 30,000 요청과 30,000,000 token. v3는 검색과 색인 모두 분당 6,000 요청. reranker v2, v3, v3.5는 분당 600 요청과 6,000,000 token. 넘으면 429 (2026-11-30, rate limit 문서)
+- [ ] Jina v5 text small 상태가 문서마다 다름: EIS 페이지는 Stack preview 9.4, 모델 목록 CSV는 GA 9.3. 쓸 때 다시 확인하고 기준 블록에 적음
+- [ ] text small endpoint에서 `dimensions`를 줄일 수 있는지(문서 예시는 omni 모델만)
 - [x] `semantic_text` dense 질의의 pre-filter: Stack GA 9.3 (2026-11-30)
-- [ ] multilingual-e5-small의 최대 입력 token과 넘을 때 동작(잘림 여부)
 - [ ] `linear` retriever의 GA 버전과 normalizer 종류
 - [ ] ES|QL `FORK`, `FUSE`, `RERANK`의 9.5 상태
 - [ ] `rank_eval`에서 retriever 사용 가능 여부
@@ -216,6 +225,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - 업그레이드만으로 모델이 바뀌는 경우: `inference_id`를 생략한 `semantic_text`는 버전마다 기본 endpoint가 달라, 업그레이드 뒤 새로 만든 index에 다른 모델이 들어갈 수 있음(공식 문서 경고). 첫 사례로 씀
 - similarity 선택: `dot_product`가 요구하는 정규화 조건과 `cosine`의 차이 (공식 문서 기준)
 - inference endpoint로 모델 의존성을 한곳에 모으는 구성
+- 모델 범위: 6-6과 같이 EIS의 Jina 모델 기준. 교체 시나리오는 `jina-embeddings-v3` → `jina-embeddings-v5-text-small`(같은 1024차원이지만 다른 vector 공간), small → nano(1024 → 768차원), `dimensions`를 줄인 endpoint로 바꾸는 경우
+- EIS 쪽 변화에 대비하기: 모델 EOL 날짜(모델 목록의 EOL 열), region preference를 바꿨을 때 모델을 쓸 수 없게 되는 경우(문서: 허용 region 밖이면 실패하고 다른 region으로 넘기지 않음), rate limit 429
 - 모델 교체 절차: 새 필드나 새 index에 색인 → 검증 → alias 전환
 - 차원 수와 quantization 선택이 교체에 주는 영향
 - 외부 호출 실패와 지연을 감시하는 방법

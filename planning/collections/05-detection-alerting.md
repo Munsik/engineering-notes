@@ -111,12 +111,12 @@
 
 ### labs 실험 설계
 
-- `model_memory_limit`을 작게 둔 synthetic job을 50, 100, 200개 생성. lab ML node 크기에 맞춰 상한을 정하고, 측정한 범위 밖은 "확인 필요"로 둠
+- `model_memory_limit`을 작게 둔 synthetic job을 50, 100, 200, 500개, 이어서 node당 상한(`max_open_jobs` 512)을 넘는 수까지 생성. ML node는 필요한 만큼 늘려도 됨(2026-11-30 사용자 확인). 측정한 범위 밖은 "확인 필요"로 둠
 - 지표: 모든 job이 `opened`가 될 때까지 걸린 시간, `node_concurrent_job_allocations`를 바꿨을 때 차이, ML node 메모리 사용
 - 같은 탐지 범위를 job N개와 `partition_field_name` job 1개로 만들어 `model_bytes` 비교
 - upgrade mode를 켜고 끌 때 job과 datafeed 상태 변화 기록
 - lab에는 이미 job 80개(열린 job 13개)가 있습니다. 시험 job은 `lab-many-` 접두사와 `lab-many` group으로 만들고 끝나면 지웁니다. 기존 job은 건드리지 않습니다
-- lab ML node는 32GB 1대이고 autoscaling이 켜져 있습니다. 메모리가 모자라면 ML node가 늘어날 수 있으므로, 늘어나는 시점과 걸리는 시간도 기록합니다(비용이 들기 때문에 상한을 정하고 진행)
+- lab ML node는 32GB 1대이고 autoscaling이 켜져 있습니다. node당 job 수 상한과 메모리 상한에 닿을 때 ML node가 늘어나는 시점, 새 node에 job이 할당될 때까지 걸린 시간, 늘어난 뒤 job이 어떻게 나뉘는지 기록합니다. autoscaling 대신 ML node를 직접 늘린 경우와도 비교합니다
 - 산출물: 생성과 정리 스크립트, 측정 결과 JSON
 
 ### 공식 출처
