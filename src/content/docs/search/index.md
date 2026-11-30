@@ -1,6 +1,6 @@
 ---
 title: 검색
-description: 원하는 데이터를 빠르고 정확하게 찾기 위해 query language를 고르는 기준, Query DSL과 ES|QL을 가볍게 쓰는 방법, 한국어 분석기(Nori)와 사용자 사전, Synonyms API 운영까지 순서대로 정리합니다.
+description: 원하는 데이터를 빠르고 정확하게 찾기 위해 query language를 고르는 기준, Query DSL과 ES|QL을 가볍게 쓰는 방법, 한국어 분석기(Nori)와 사용자 사전, Synonyms API 운영, semantic search와 RAG의 검색 계층, LLM context 조립, Agent Builder와 Workflows 운영까지 순서대로 정리합니다.
 sidebar:
   label: 개요
   order: 0
@@ -8,7 +8,7 @@ sidebar:
 
 검색이 느리거나 결과가 이상하다는 문의를 따라가 보면 원인은 대개 세 곳 중 하나에 있습니다.
 query를 짜는 방식, 필드를 매핑한 방식, 그리고 텍스트를 token으로 나누는 방식입니다.
-이 컬렉션은 그 세 가지를 차례로 다룹니다. 먼저 검색 효율화(01에서 05)를 정리하고, 이어서 검색 품질을 측정하고 개선하는 글을 더할 예정입니다.
+이 컬렉션은 그 세 가지를 차례로 다룹니다. 01에서 05는 검색 효율화를, 06에서 09는 semantic search와 RAG, agent를 운영에 올리는 방법을 다룹니다.
 
 한국어 검색을 기본 시나리오로 씁니다. 로그와 보안 이벤트 검색에도 같은 원리가 적용되므로 예제는 상품 카탈로그와 synthetic 로그를 섞어 씁니다.
 
@@ -28,6 +28,10 @@ query를 짜는 방식, 필드를 매핑한 방식, 그리고 텍스트를 token
 | 03 | [ES\|QL](03-esql/) | 주요 command와 버전별 GA, 필터와 검색 함수의 차이, Lucene pushdown, `text` 필드에서 생기는 차이, 공식 anti-pattern과 실측 |
 | 04 | [한국어 분석기](04-korean-analysis/) | analyzer 구조, Nori의 `decompound_mode`와 품사 필터, 기본 stoptags의 함정, 사용자 사전을 바꿀 때 재색인이 필요한 이유와 절차, 권장 구성 |
 | 05 | [Synonyms API](05-synonyms/) | 사전과 synonym의 역할 분리, search-time `synonym_graph`, Nori와 같이 쓸 때 rule이 조용히 빠지거나 index가 RED가 되는 조건, 검증 index를 거치는 변경 절차 |
+| 06 | [RAG 검색 계층 구성](06-retrieval-layer/) | 문서 준비, chunking 경계와 크기, EIS Jina 모델과 차원, lexical과 semantic을 합치는 rrf와 linear, reranker, 한국어 문서 실측과 진행 순서 |
+| 07 | [LLM context 조립](07-context-assembly/) | 넘길 단위와 양, 출처와 날짜, DLS로 권한을 검색 단계에서 지키기, agent tool의 권한과 재시도, 실패 단계를 가르는 기록 |
+| 08 | [모델 의존성과 교체](08-model-dependency/) | 버전마다 다른 기본 endpoint, 같은 차원의 다른 모델로 바꿀 때 조용히 망가지는 검색, dot_product 정규화, 새 index와 alias로 교체 |
+| 09 | [Agent와 Workflow 운영](09-agents-in-production/) | 실행 권한 주체, scheduled workflow가 조용히 멈추는 경우, 동시 실행 제한, 정의 백업과 복구, 연결 LLM 교체 |
 
 ## 자주 묻는 질문
 
@@ -44,9 +48,16 @@ query를 짜는 방식, 필드를 매핑한 방식, 그리고 텍스트를 token
 | synonym을 바꿀 때마다 재색인해야 하나 | search-time synonym을 Synonyms API로 관리하면 재색인 없이 바로 적용됩니다. | [05](05-synonyms/#재색인-없이-바뀌는지) |
 | synonym을 넣었는데 적용되지 않는다 | Nori `decompound_mode: mixed`를 search analyzer에 쓰면 복합어가 든 rule이 조용히 빠집니다. | [05](05-synonyms/#nori와-같이-쓸-때-rule이-빠지는-조건) |
 | synonym rule을 넣은 뒤 재시작했더니 index가 RED다 | `lenient: false`에서 처리할 수 없는 rule이 set에 저장된 채로 남은 경우입니다. 운영 set에 넣기 전에 검증 index로 거릅니다. | [05](05-synonyms/#lenient-false에서-생기는-시한폭탄) |
+| 한국어 문서를 semantic_text에 넣으면 chunk가 어떻게 되나 | 기본값(250 word)이면 짧은 문서는 통째로 한 chunk가 됩니다. 제목 구조가 있으면 `recursive` markdown이나 절 단위로 미리 잘라 넣습니다. | [06](06-retrieval-layer/#chunking) |
+| hybrid는 rrf와 linear 중 무엇으로 | 질의 세트가 없으면 rrf, 있으면 linear로 가중치를 비교합니다. reranker를 넣으면 둘의 차이가 거의 사라졌습니다. | [06](06-retrieval-layer/#hybrid-lexical과-semantic을-합치는-방법) |
+| reranker 창을 늘리려는데 오류가 난다 | reranker의 `rank_window_size`는 하위 retriever의 값보다 클 수 없습니다. 둘을 같이 올립니다. | [06](06-retrieval-layer/#rerank) |
+| 검색 1등만 LLM에 넘기면 되나 | 1등이 같은 문서의 다른 절이면 답이 없습니다. 상위 몇 개와 같은 문서의 앞뒤 절을 함께 넘깁니다. | [07](07-context-assembly/#넘길-단위) |
+| semantic_text의 inference_id를 다른 모델로 바꾸면 | 차원이 같으면 오류 없이 바뀌고 검색 정확도가 0에 가까워졌습니다. 새 index와 alias로 바꿉니다. | [08](08-model-dependency/#같은-차원의-다른-모델로-바꾸면-조용히-망가진다) |
+| scheduled workflow가 멈춰도 알 수 있나 | 실행 key가 무효가 되면 실패하지만 목록에는 활성으로 나옵니다. 결과물의 마지막 시각을 rule로 감시합니다. | [09](09-agents-in-production/#scheduled-workflow가-조용히-멈추는-경우) |
 
 ## 읽는 순서
 
 01을 먼저 읽기를 권합니다. 02와 03이 각각 Query DSL과 ES|QL만 다루므로 어느 언어를 어디에 쓰는지 01에서 먼저 정하는 편이 좋습니다.
 04와 05는 이어서 읽어야 합니다. 05의 synonym 동작이 04의 analyzer 구성을 전제로 합니다.
+06부터 09는 RAG와 agent를 운영에 올리는 순서입니다. 06의 검색 계층 위에 07의 context 조립이 있고, 08과 09는 그 구성을 운영하며 바뀌는 것을 다룹니다. 권한 설계는 [보안과 접근 통제](../access/)와 같이 읽습니다.
 비용이 큰 query 유형과 보호 설정은 [운영 06](../operations/06-expensive-queries/)에, 필드 수의 비용은 [설계 06](../data/06-mappings-and-fields/)에 있습니다.

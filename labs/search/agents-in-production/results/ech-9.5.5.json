@@ -1,0 +1,43 @@
+{
+  "_env": {"cluster": "Elastic Cloud Hosted 9.5.5 (AWS ap-northeast-2)", "date": "2026-11-30", "client": "Kibana API from a logged-in browser (elastic user) and API keys"},
+  "concurrency_queue": {
+    "workflow": "lab-wf-concurrency (manual, wait 20s, concurrency queue max 1 queue-size 2)",
+    "runs_started_within_1s": 4,
+    "statuses_at_t0": ["waiting", "queued", "queued", "skipped"],
+    "timeline": [
+      {"run": 1, "started": "07:46:01", "finished": "07:46:22"},
+      {"run": 2, "started": "07:46:25", "finished": "07:46:47"},
+      {"run": 3, "started": "07:46:50"},
+      {"run": 4, "status": "skipped (queue-size 2 exceeded)"}
+    ]
+  },
+  "definition_backup": {
+    "workflow_get_fields": ["id", "name", "description", "enabled", "managed", "yaml", "definition", "createdBy", "lastUpdatedBy", "valid", "createdAt", "lastUpdatedAt", "version"],
+    "agent_get": "id, type, name, description, labels, access_control, created_by, configuration(instructions, tools), permissions",
+    "tool_get_fields": ["id", "type", "description", "tags", "configuration", "readonly", "experimental", "confirmation", "schema"],
+    "delete_then_recreate_same_id": "DELETE 200, then GET 404, then POST with the same id 409: Workflow with id 'lab-wf-concurrency' already exists (5초 뒤 다시 해도 같음)",
+    "recreate_without_id": "200, id lab-wf-concurrency-1"
+  },
+  "stale_api_key": {
+    "workflow": "lab-wf-heartbeat (scheduled every 1m)",
+    "managed_key_name": "TaskManager: workflow:scheduled - elastic (expiration none, metadata managed true)",
+    "invalidated_at": "07:47:40",
+    "runs": [
+      {"started": "07:45:56", "status": "completed"},
+      {"started": "07:46:56", "status": "completed"},
+      {"started": "07:47:56", "status": "failed", "error": "security_exception: unable to authenticate with provided credentials and anonymous access is not allowed for this request"},
+      {"started": "07:48:56", "status": "failed"},
+      {"toggle_enabled_off_on": "07:49:15"},
+      {"started": "07:49:18", "status": "completed"}
+    ],
+    "workflow_list_enabled_while_failing": true
+  },
+  "managed_api_keys_observed": [
+    "Alerting: <rule type>/<rule name> (rule마다 하나)",
+    "TaskManager: workflow:scheduled - <user>",
+    "TaskManager: workflow:run - <user> (manual 실행마다 생성)",
+    "TaskManager: workflow:resume - <user> (wait step 재개마다 생성, _cloned_from 메타데이터)",
+    "TaskManager: agent-builder:run-agent - <user>"
+  ],
+  "agent_builder_dls": "see ../context-assembly/results/ech-9.5.5.json agent_builder"
+}

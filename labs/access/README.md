@@ -1,0 +1,15 @@
+# 보안과 접근 통제 Labs
+
+[보안과 접근 통제](https://munsik.github.io/engineering-notes/access/) 컬렉션의 실험 자료입니다.
+
+| 경로 | 내용 | 설명 페이지 |
+| --- | --- | --- |
+| [`run_in_kibana.js`](run_in_kibana.js) | 200만 건 index(`lab-acl`) 만들기, DLS와 FLS 조합별 API key, 질의 3종 took, 가려지는 것과 새는 것, role descriptor 두 개의 합쳐짐, key 만료와 무효화와 파생 key | [01](https://munsik.github.io/engineering-notes/access/01-roles-and-spaces/), [02](https://munsik.github.io/engineering-notes/access/02-dls-fls/), [04](https://munsik.github.io/engineering-notes/access/04-api-keys/) |
+| [`results/ech-9.5.5.json`](results/ech-9.5.5.json) | 위 실험의 결과와 공용 lab의 API key 통계 | |
+
+## 환경과 실행
+
+- Elastic Cloud Hosted 9.5.5. Kibana에 로그인한 브라우저의 개발자 도구 콘솔에서 실행합니다.
+- API key의 `Authorization: ApiKey` 헤더를 붙이고 `credentials: 'omit'`으로 Kibana console proxy를 부르면, 로그인한 사용자가 아니라 그 key의 권한으로 Elasticsearch에 요청합니다. key에는 console을 쓸 수 있는 Kibana 권한(`feature_dev_tools.all`)을 함께 줍니다.
+- `buildIndex()`에는 원본 index 이름을 넘깁니다. lab에서는 syslog 데이터 200만 건을 썼습니다. `message`와 `@timestamp`만 있으면 됩니다.
+- 모든 key는 만료 1일로 만들고 `cleanup()`에서 무효화합니다.

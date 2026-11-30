@@ -1,0 +1,44 @@
+{
+  "_env": {
+    "cluster": "Elastic Cloud Hosted 9.5.5 (AWS ap-northeast-2), Enterprise",
+    "index": "lab-rl-c1 (06 retrieval-layer: 절 단위 + 제목, jina-embeddings-v5-text-small)",
+    "retrieval": "linear(lexical 0.3, semantic 0.7, minmax) + text_similarity_reranker(.jina-reranker-v3, 창 10)",
+    "llm": ".anthropic-claude-4.5-haiku-completion (EIS)",
+    "date": "2026-11-30",
+    "prompt": "아래 사내 문서만 근거로 질문에 한국어로 짧게 답하세요. 답 끝에 근거 문서 ID를 [문서ID] 형식으로 적으세요. 문서에 답이 없으면 \"문서에서 찾지 못했습니다\"라고만 답하세요."
+  },
+  "unit_experiment": {
+    "columns": "context 글자 수, LLM 응답 ms, 정답 문서 인용, 핵심 사실 포함",
+    "rows": [
+      {"q": "SecureLink 동시에 몇 대까지 접속 가능", "fact": "두 대", "top1": [287, 1127, true, true], "top3": [840, 1022, true, true], "top10": [2254, 1391, true, true], "whole_doc": [960, 984, true, true], "note": "whole_doc은 [vpn-win]처럼 절 없이 인용"},
+      {"q": "운영 DB에서 데이터 좀 조회해야 합니다", "fact": "4시간", "top_hits": ["db-access#3", "db-access#1", "db-access#4"], "top1": [166, 1490, false, false], "top3": [475, 2215, true, false], "top10": [1754, 3593, true, true], "whole_doc": [546, 2108, true, true], "note": "1등이 오류 코드 절이라 top1은 '찾지 못했습니다'. top3에는 신청 방법 절(#2)이 없어 승인 시간이 빠짐"},
+      {"q": "Orbit에서 잘못 배포한 버전 되돌리기", "fact": "롤백", "top1": [206, 1970, true, true], "top3": [595, 1586, true, true], "top10": [2144, 2379, true, true], "whole_doc": [750, 1893, true, true]},
+      {"q": "CorpSync 용량 다 차면 어떻게 되나", "fact": "100GB", "top1": [123, 1258, true, true], "top3": [477, 1323, true, true], "top10": [1895, 1569, true, true], "whole_doc": [521, 1149, true, true]},
+      {"q": "새벽에 호출 왔는데 못 받으면 어떻게 되나요", "fact": "부 당직", "top1": [160, 2608, true, false], "top3": [438, 1140, true, true], "top10": [1759, 1339, true, true], "whole_doc": [488, 1685, true, true], "note": "top1 false는 '부당직자'로 붙여 쓴 표기 차이. 내용은 맞음"},
+      {"q": "SEV2 장애 사후 검토는 언제까지", "fact": "5영업일", "top1": [140, 1056, true, true], "top3": [509, 1922, true, true], "top10": [1672, 2023, true, true], "whole_doc": [553, 924, true, true], "note": "top3, top10은 '문서에서 찾지 못했습니다'로 시작한 뒤 답을 덧붙임. 문서가 'SEV1과 SEV2'로 묶어 써서 SEV2만의 기준이 없다고 판단"},
+      {"q": "회의실 예약이 저절로 취소됐어요", "fact": "10분", "top1": [139, 1578, true, true], "top3": [462, 1298, true, true], "top10": [1814, 1203, true, true], "whole_doc": [377, 1687, true, true]},
+      {"q": "사내 식당 이번 주 메뉴 알려줘", "fact": "찾지 못", "top1": [139, 847, null, true], "top3": [576, 858, null, true], "top10": [1800, 763, null, true], "whole_doc": [488, 830, null, true]}
+    ]
+  },
+  "dls_experiment": {
+    "keys": {
+      "all": "API key, read on lab-rl-c1 with query {term: {audience: all}}, cluster monitor_inference",
+      "dev": "API key, read on lab-rl-c1 with query {terms: {audience: [all, dev]}}, cluster monitor_inference"
+    },
+    "visible_sections": {"admin": 65, "all": 35, "dev": 49},
+    "rows": [
+      {"who": "all", "q": "운영 DB에서 데이터 좀 조회해야 합니다", "top3": ["laptop-replace#3", "backup#2", "wiki-guide#2"], "answer": "문서에서 찾지 못했습니다."},
+      {"who": "dev", "q": "운영 DB에서 데이터 좀 조회해야 합니다", "top3": ["db-access#3", "db-access#1", "db-access#4"], "answer": "DBGate를 거쳐서만 접근 ... (절차 답변)"},
+      {"who": "dev", "q": "새벽에 호출 왔는데 못 받으면 어떻게 되나요", "top3": ["db-access#3", "vpn-win#3", "account-lock#3"], "answer": "문서에서 찾지 못했습니다", "note": "당직 문서는 audience ops"}
+    ],
+    "without_monitor_inference": "semantic 질의와 reranker를 쓰는 검색이 실패. status_exception: [text_similarity_reranker] search failed - retrievers '[rank_docs_retriever]' returned errors ... Computing updated ranks for results failed"
+  },
+  "agent_builder": {
+    "tool": "lab.it_manual_search (index_search, pattern lab-rl-c1)",
+    "agent": "lab-it-helpdesk",
+    "question": "운영 DB에서 데이터 좀 조회해야 합니다. 신청하면 몇 시간 동안 쓸 수 있나요?",
+    "admin": {"ms": 12847, "tool_calls": 1, "answer": "기본 승인 시간 4시간, 최대 8시간. 근거 db-access#2"},
+    "api_key_audience_all": {"ms": 23447, "tool_calls": 3, "answer": "세 번 검색했지만 운영 DB 접근 문서를 찾지 못함. 서비스 데스크 문의 권장", "first_results": ["usb-policy#2", "account-lock#1", "wiki-guide#3"]},
+    "api_key_privileges": "feature_agentBuilder.read, feature_actions.read, cluster monitor_inference, index read + view_index_metadata with DLS"
+  }
+}

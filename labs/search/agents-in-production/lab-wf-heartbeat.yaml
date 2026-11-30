@@ -1,0 +1,26 @@
+# 09편: 1분마다 heartbeat 문서를 남기는 scheduled workflow. 실행 누락과 API key 무효화를 보는 실험용입니다.
+# platform_workflows_validate_workflow로 검증했습니다(2026-11-30).
+version: "1"
+name: lab-wf-heartbeat
+description: 1분마다 heartbeat 문서를 남깁니다. 실행 누락을 감지하는 실험용입니다.
+enabled: true
+settings:
+  timeout: "2m"
+  concurrency:
+    key: "lab-wf-heartbeat"
+    strategy: drop
+    max: 1
+triggers:
+  - type: scheduled
+    with:
+      every: "1m"
+steps:
+  - name: write_heartbeat
+    type: elasticsearch.request
+    with:
+      method: POST
+      path: /lab-wf-heartbeat/_doc
+      body:
+        "@timestamp": "{{ 'now' | date: '%Y-%m-%dT%H:%M:%S' }}.000Z"
+        workflow: lab-wf-heartbeat
+        execution_id: "{{ execution.id }}"

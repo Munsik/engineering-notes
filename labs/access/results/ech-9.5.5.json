@@ -1,0 +1,47 @@
+{
+  "_env": {"cluster": "Elastic Cloud Hosted 9.5.5 (AWS ap-northeast-2)", "date": "2026-11-30", "client": "Kibana console proxy with Authorization: ApiKey (credentials omitted), took는 Elasticsearch 응답의 took(ms)"},
+  "index": {"name": "lab-acl", "docs": 2000000, "shards": 1, "replicas": 0, "segments": "force merge 1", "source": "lab syslog 200만 건을 reindex하며 dept(d0-d19), grade(5% secret), owner(u0-u499), salary, ssn_masked를 붙임"},
+  "dls_perf": {
+    "method": "질의마다 query, request cache를 비운 뒤 첫 요청 took, 이어서 12번 요청한 took의 중앙값과 p90. request_cache=false",
+    "queries": {
+      "search": "match message:payload, size 10, sort @timestamp desc",
+      "agg": "terms owner top 10 + avg salary",
+      "count": "match_all, track_total_hits"
+    },
+    "rows": {
+      "no_dls": {"visible": 2000000, "search": {"first": 0, "median": 0, "p90": 2}, "agg": {"first": 130, "median": 128, "p90": 130}, "count": {"first": 2, "median": 1}},
+      "dls_term_dept_5pct": {"visible": 100101, "search": {"first": 4, "median": 1, "p90": 2}, "agg": {"first": 62, "median": 60, "p90": 60}, "count": {"first": 2, "median": 0}},
+      "dls_terms_10_depts_50pct": {"visible": 1001022, "search": {"first": 4, "median": 2, "p90": 2}, "agg": {"first": 108, "median": 104, "p90": 153}, "count": {"first": 0, "median": 1}},
+      "dls_bool_3_depts_not_secret": {"visible": 260324, "search": {"first": 13, "median": 2, "p90": 2}, "agg": {"first": 70, "median": 69, "p90": 70}, "count": {"first": 1, "median": 1}},
+      "fls_except_salary_ssn": {"visible": 2000000, "search": {"first": 8, "median": 2, "p90": 2}, "agg": {"first": 79, "median": 78, "p90": 79, "note": "avg salary는 null"}, "count": {"first": 2, "median": 1}}
+    }
+  },
+  "leak_tests": {
+    "fls_except_salary_ssn": {
+      "_source_keys": ["owner", "@timestamp", "grade", "dept", "message"],
+      "avg_salary": null,
+      "range_salary_gte_9000_count": 0,
+      "same_query_as_admin": 284634,
+      "exists_salary": 0,
+      "field_caps_includes_salary": false
+    },
+    "dls_dept_d3": {
+      "terms_agg_dept": [["d3", 100101]],
+      "field_caps_includes_salary_and_ssn": true,
+      "significant_terms": {"doc_count": 100101, "bg_count": 2000000},
+      "terms_enum": "terms []",
+      "profile": "security_exception: A search request cannot be profiled if document level security is enabled",
+      "explain_bm25_N": 2000000
+    }
+  },
+  "multiple_role_descriptors": {
+    "dls_fls_role_plus_unrestricted_role": {"count": 2000000, "_source_includes": ["salary", "ssn_masked"]},
+    "dls_d3_no_fls_plus_dls_d4_fls_except_salary": {"count": 200390, "avg_salary_by_dept": {"d3": 6496, "d4": 6497}, "note": "d4 role의 FLS가 d3 role의 '모든 field'에 합쳐져 d4 문서의 salary도 보임"}
+  },
+  "api_keys": {
+    "expired_key": {"expiration_utc": "11:38:00.634", "request_utc": "11:38:03", "status": 401, "message": "unable to authenticate with provided credentials and anonymous access is not allowed for this request", "get_api_key_invalidated": false},
+    "invalidated_key": {"status_after": 401, "first_request_after_invalidate_ms": 27, "message": "same as expired"},
+    "derived_key": {"error": "creating derived api keys requires an explicit role descriptor that is empty (has no privileges)"},
+    "inventory_shared_lab": {"total": 2247, "active": 2227, "active_without_expiration": 2224, "alerting_rule_keys": {"total": 2167, "active": 2164}, "taskmanager_workflow_keys": {"total": 9, "active": 2, "note": "manual run, resume key는 실행 뒤 몇 시간 안에 무효화됨"}, "taskmanager_agent_builder_keys": {"total": 6, "active": 0}}
+  }
+}

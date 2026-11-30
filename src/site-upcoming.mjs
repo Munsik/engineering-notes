@@ -12,40 +12,12 @@ export const upcomingTopics = [
   {
     area: 'elastic',
     axis: '탐지와 알림',
-    name: 'Alerting 설계',
-    topics: ['alert가 오지 않으면 정상이라고 믿을 수 있게 만드는 alerting 설계'],
-    en: { axis: 'Detection and alerting', name: 'Alerting design', topics: ['Alerting you can trust: no alert really means nothing is wrong'] },
-  },
-  {
-    area: 'elastic',
-    axis: '검색',
-    collection: 'search',
-    topics: [
-      'semantic search와 RAG 검색 계층 구성: chunking, embedding, hybrid',
-      '검색 결과를 LLM context로 조립하기',
-      'embedding, LLM 제공자가 바뀌어도 버티는 검색 설계',
-      'Agent Builder와 Workflows를 프로덕션에 올릴 때',
-    ],
+    collection: 'detection',
+    topics: ['Classic Alerting에서 Universal Alerting으로 옮길 때(9.6 이후)'],
     en: {
-      axis: 'Search',
-      name: 'Measuring and improving search quality',
-      topics: [
-        'Building the retrieval layer for semantic search and RAG: chunking, embeddings, hybrid',
-        'Assembling search results into LLM context',
-        'Search design that holds up when you switch embedding or LLM providers',
-        'Running Agent Builder and Workflows in production',
-      ],
-    },
-  },
-  {
-    area: 'elastic',
-    axis: '보안과 접근 통제',
-    name: '보안과 접근 통제',
-    topics: ['역할과 space 설계', 'DLS와 FLS로 문서와 필드 가리기', 'audit log 설계와 보관', '보안성 심의 질문에 답하는 방법'],
-    en: {
-      axis: 'Security and access control',
-      name: 'Security and access control',
-      topics: ['Designing roles and spaces', 'Hiding documents and fields with DLS and FLS', 'Designing and retaining audit logs', 'Answering security review questions'],
+      axis: 'Detection and alerting',
+      name: 'Alerting design',
+      topics: ['Moving from Classic Alerting to Universal Alerting (after 9.6)'],
     },
   },
 ];

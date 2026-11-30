@@ -1,0 +1,383 @@
+---
+title: "Building the retrieval layer for semantic search and RAG: document prep, chunking, embeddings, hybrid, rerank"
+description: The order in which to set up the retrieval layer that decides answer quality in RAG and semantic search. Document cleanup, chunk boundaries and size, embedding model and dimensions, how to combine lexical and semantic results, and where to rerank are decided product-neutrally first, then implemented in Elastic with semantic_text, the Jina models on EIS and retrievers, measured on Korean documents.
+translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
+sidebar:
+  label: 06. RAG retrieval layer
+  order: 6
+---
+
+"We added vector search and the answers are off" usually starts as a question about the model. When you trace it, the cause is more often before or after the model.
+How the documents were split, whether queries that hinge on an exact string were answered by vectors alone, and whether the top results were reordered change the outcome more.
+When I took RAG to production, the parts that took longest were chunking, and choosing the text and vector weights and the reranking in hybrid search.
+
+Each section has two steps. First, what you have to decide whatever product you use and how I decide it. Then how to do it in Elastic.
+
+:::note[Scope]
+- Elasticsearch 9.x. Official documentation rechecked in November 2026. GA versions differ by feature, so they are noted in the text.
+- The documents are Korean, so embeddings and rerankers are limited to the Jina models on the Elastic Inference Service (EIS). ELSER is recommended for English data in the official documentation and is not covered. Deploying models on your own ML nodes is out of scope.
+- Measured on Elastic Cloud Hosted 9.5.5 (AWS Seoul region) through the Kibana console proxy. The EIS endpoint metadata showed `ap-northeast-1` (Tokyo) as the processing region.
+- The test data is a fictional internal IT operations manual I wrote: 18 documents (65 sections) and 36 queries. One query moves a metric by 0.028, so read the tables as the direction between settings, not as a benchmark that ranks models.
+- Test code, documents and results are in [`labs/search/retrieval-layer/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/retrieval-layer).
+:::
+
+## Parts of the retrieval layer
+
+The retrieval layer in RAG breaks into the steps below. Decisions on the indexing side (cleanup, chunking, embedding) require reindexing to change; decisions on the query side (combining, rerank) only change the request. So settle the indexing side first, and carefully.
+
+```mermaid
+flowchart LR
+  subgraph IDX["Indexing side: change means reindex"]
+    A["Source documents"] --> B["Cleanup<br/>structure, duplicates, permissions, metadata"]
+    B --> C["Chunking<br/>boundaries, size, titles"]
+    C --> D["Embedding<br/>model, dimensions"]
+    D --> E[("Index<br/>text fields + vectors")]
+  end
+  subgraph QRY["Query side: change the request"]
+    Q["Query"] --> F["Lexical search"]
+    Q --> G["Semantic search"]
+    F --> H["Combine<br/>rrf or linear"]
+    G --> H
+    H --> I["Rerank<br/>top N"]
+  end
+  E --> F
+  E --> G
+  I --> J["Context assembly<br/>(07)"]
+```
+
+Context assembly (what to pass to the LLM, how much, and in what shape) is covered separately in [07](../07-context-assembly/).
+
+## Document prep
+
+### What to decide
+
+Clean up the source before chunking. What you miss here cannot be recovered later.
+
+| Item | Decide | If you miss it |
+| --- | --- | --- |
+| Structure | Keep the heading hierarchy (document title, section titles), tables and lists when converting to text | Without section boundaries, chunks cross sections |
+| Duplicates and versions | One record for old versions and copies of the same document | Old procedures rank above current ones |
+| Permissions | A field per document saying who may see it | Documents the user may not see end up in the LLM context ([07](../07-context-assembly/)) |
+| Metadata | Source URL, last updated date, owning team, document type | You cannot cite sources or filter |
+
+For PDFs and scanned documents, text extraction quality is the biggest variable. Pull a few samples of each source format and have a person read the extracted text first. If tables collapse into one line or page headers land in the middle of the body, no amount of chunking tuning will help.
+
+### In Elastic
+
+- Text extraction can be done with the `attachment` processor in an ingest pipeline. If structure matters, converting to Markdown outside the pipeline is easier to work with. Jina Reader on EIS (`document_extraction`), which turns PDFs and images into Markdown, is planned as a Stack 9.6 preview and was not used here.
+- Put metadata in separate `keyword` and `date` fields. They are used later for filters and permissions.
+- Put the body into both a `semantic_text` field and a `text` field that uses Nori, so lexical and semantic results can be combined in one index ([hybrid](#hybrid-how-to-combine-lexical-and-semantic)).
+
+## Chunking
+
+### What to decide
+
+A chunk is both the unit of a search result and the unit passed to the LLM. Decide three things.
+
+- Boundaries: cut at a fixed length, or follow the document structure (headings, paragraphs)
+- Size and overlap: a size that holds one topic per chunk. Overlap carries context across boundaries but increases storage and duplicate results
+- Added context: whether to prepend the document and section titles when a chunk on its own does not say what it is about
+
+Korean documents add one more thing. In Korean the unit between spaces is an eojeol, a word with its particles and endings attached, so the same content has fewer "words" than in English. Settings that size chunks by word count produce larger chunks than you expect for Korean. Model input limits are in tokens, so once you settle on a size, check the token count of a few real chunks with the model's tokenizer (I could not download the tokenizer in this lab, so I did not measure it).
+
+### In Elastic
+
+`semantic_text` splits text into chunks at index time and creates an embedding per chunk. `chunking_settings` controls how ([Configuring chunking](https://www.elastic.co/docs/explore-analyze/elastic-inference/inference-api#infer-chunking-config)).
+
+| strategy | Behavior | Status |
+| --- | --- | --- |
+| `sentence` (default) | Splits at sentence boundaries. Defaults are `max_chunk_size` 250 words and `sentence_overlap` 1 | GA |
+| `word` | Splits by word count with `overlap` words | GA |
+| `recursive` | Applies a list of separators in order. Pick `markdown` or `plaintext` with `separator_group`, or pass your own regex list | Stack GA 9.1 |
+| `none` | No splitting. For text you have already split | Stack GA 9.1 |
+
+`chunking_settings` can be set on the inference endpoint or on the `semantic_text` field. The field setting wins. A changed setting only applies to documents indexed afterwards, so existing documents must be reindexed.
+
+```json
+PUT lab-rl-a4b
+{
+  "mappings": {
+    "properties": {
+      "content": {
+        "type": "semantic_text",
+        "inference_id": ".jina-embeddings-v5-text-small",
+        "chunking_settings": {
+          "strategy": "recursive",
+          "separator_group": "markdown",
+          "max_chunk_size": 40
+        }
+      }
+    }
+  }
+}
+```
+
+### Measured: the same documents split six ways
+
+I indexed the same 18 Markdown documents with different chunking only and checked with 36 queries whether the correct section came first. The model is `jina-embeddings-v5-text-small` throughout. Indices that hold a whole document in one field return each document once, so I took the top chunk from semantic highlighting and mapped it to the section it belongs to.
+
+| Setup | Chunks | Chunk length (words, median) | Chunks crossing sections | Correct section first | Correct document first |
+| --- | --- | --- | --- | --- | --- |
+| Whole document, `sentence` default | 18 | 118 | 18 | 0.444 | 0.972 |
+| Whole document, `sentence` 60/1 | 52 | 48 | 37 | 0.667 | 0.917 |
+| Whole document, `word` 60/20 | 54 | 56 | 52 | 0.583 | 0.917 |
+| Whole document, `recursive` markdown 120 | 27 | 85 | 20 | 0.500 | 0.944 |
+| Whole document, `recursive` markdown 40 | 83 | 28 | 0 | 0.889 | 0.917 |
+| Pre-split by section, titles prepended, `none` | 65 | | 0 | 0.861 | 0.917 |
+
+What I read from it:
+
+- With the defaults, each document became one chunk. All four sections together are about 120 words, well under 250. The right document came first almost every time (0.972), but the right section less than half the time. In RAG the whole document would go to the LLM.
+- Smaller `sentence` and `word` chunks improved section accuracy, but more than 70% of chunks crossed a section boundary. With `sentence` 60, the number in "## 2. 처음 접속하기" stayed in the previous chunk and the next chunk started at "처음 접속하기", because a heading is not treated as a sentence boundary.
+- `recursive` markdown splits at headings first. But if `max_chunk_size` is large enough to hold several sections, it merges them (20 crossing chunks at 120). With a value slightly larger than one section (40), no chunk crossed a section.
+- Pre-splitting by section with `none` and `recursive` 40 gave similar results. The difference shows up when a section is long: `recursive` splits it again, and the second chunk has no section title.
+
+The order I use:
+
+1. If the source has heading structure, split along it: the `recursive` `markdown` group for Markdown, otherwise split by section outside the pipeline.
+2. Start with a size that fits most sections whole. Look at the section length distribution per document type first.
+3. If many documents have long sections that get split again, switch to pre-splitting and prepend "document title > section title" to each chunk. Here, prepending titles (0.861) and not prepending (0.889) differed by one query. Titles help most when the section body alone does not tell you the topic, so decide with your query set.
+
+## Embedding model and dimensions
+
+### What to decide
+
+| Item | Look at |
+| --- | --- |
+| Language | Whether the model was evaluated on Korean queries and documents. Multilingual models still differ by language |
+| Max input length | Comfortably longer than the chunk size. Beyond it, input is truncated or rejected |
+| Dimensions | Storage and memory. HNSW is faster when vectors fit in memory |
+| Quantization | Reduces storage at the same dimensions. Whether rerank makes up the accuracy loss |
+| Cost of switching | Changing models means re-embedding every document ([08](../08-model-dependency/)) |
+| Processing location | Which region and whose infrastructure documents and queries go to. A security review item |
+
+### In Elastic: Jina models on EIS
+
+EIS serves embedding, rerank and LLM models on GPUs that Elastic operates. You use them by inference endpoint name without your own ML nodes. For Korean documents the candidates are the Jina models ([Jina models](https://www.elastic.co/docs/explore-analyze/machine-learning/nlp/ml-nlp-jina)).
+
+| Model | Endpoint | Dimensions | Max input |
+| --- | --- | --- | --- |
+| jina-embeddings-v5-text-small | `.jina-embeddings-v5-text-small` | 1024 | 32K tokens |
+| jina-embeddings-v5-text-nano | `.jina-embeddings-v5-text-nano` | 768 | 8K tokens |
+| jina-embeddings-v3 | `.jina-embeddings-v3` | 1024 | Previous generation. Not in the Jina model table of the docs as of November 2026; the lab had the endpoint |
+
+- On ECH 9.4 and later, a `semantic_text` field created without `inference_id` uses `.jina-embeddings-v5-text-small`. The default endpoint differs by version and deployment type, so always set `inference_id` on production indices ([08](../08-model-dependency/)).
+- The status of v5 text small differs between pages. The EIS page lists it as Stack preview 9.4, the model list as GA 9.3, and the endpoint metadata in the lab (ECH 9.5.5) said `ga`. Recheck against the docs for your version when you adopt it.
+- A separate endpoint with `dimensions` returns shorter vectors. Jina v5 is trained to put most information in the leading dimensions, so truncation costs less accuracy.
+
+```json
+PUT _inference/text_embedding/lab-jina-v5-small-d256
+{
+  "service": "elastic",
+  "service_settings": {
+    "model_id": "jina-embeddings-v5-text-small",
+    "dimensions": 256
+  }
+}
+```
+
+Storage is decided by Elasticsearch. From 9.1, new `semantic_text` dense fields with 64 or more dimensions are quantized with `bbq_hnsw`, and from 9.4 the original vectors are stored as `bfloat16` instead of float. In the lab, the mapping with `include_defaults` showed `index_options.dense_vector.element_type: bfloat16`.
+
+### Measured: models and dimensions
+
+Same section-level layout with titles, only the model changed. Vector size was measured with `_disk_usage` after a force merge.
+
+| Model | Storage per vector (bytes) | Correct section first | Paraphrased queries first | Search took (median) |
+| --- | --- | --- | --- | --- |
+| v5 text small 1024 | about 2,190 | 0.861 | 0.917 | 60 ms |
+| v5 text small 256 | about 784 | 0.833 | 0.833 | 60 ms |
+| v5 text nano 768 | about 1,646 | 0.944 | 1.000 | 58 ms |
+| v3 1024 | about 2,190 | 0.889 | 0.750 | 137 ms |
+
+- A 1024-dimension vector took about 2,190 bytes: the `bfloat16` original (1024 × 2 bytes) plus the BBQ quantized copy. At 256 dimensions it drops to about a third.
+- On this small set nano beat small. That is 3 queries out of 36, which is not evidence that nano is the better model. What I take from it is that nano is good enough for documents like these.
+- Most of the 60 ms search took is fetching the query embedding from EIS. Lexical search took 1 ms. The figure includes the round trip from the Seoul deployment to EIS in Tokyo.
+
+How I pick:
+
+1. Start with the default, v5 text small. Its 32K input limit means chunk size changes will not hit the limit.
+2. If vector storage and memory become a problem with many documents, compare nano or a reduced `dimensions` endpoint on the same query set. Also check how much of the lost accuracy rerank wins back ([rerank](#rerank)).
+3. Switching models means reindexing, so put the model in the index name from the start and serve through an alias ([08](../08-model-dependency/)).
+
+### What else to settle with EIS
+
+| Item | Details |
+| --- | --- |
+| Processing region | ECH sends requests to the nearest EIS region. The Seoul deployment went to Tokyo (`ap-northeast-1`). Self-managed clusters use us-east-1 through Cloud Connect. Region preference is Stack GA 9.5 ([Region and hosting](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-region-and-hosting)) |
+| Data retention | The Jina models are marked zero-day retention and not used for training |
+| Rate limits | Per organization, per model. v5 small and nano allow 60,000 requests and 6,000,000 tokens per minute for search, and 30,000 requests and 30,000,000 tokens per minute for ingest. Rerankers allow 600 requests per minute. Above that you get 429 ([Rate limits](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)) |
+| Billing | Per token. Estimate tokens for the initial load and for reindexing in advance |
+
+The reranker limit of 600 requests per minute caps search throughput when every search reranks once: 10 searches per second. Above that, choose which queries get reranked or design another path alongside. Processing location and retention, which security reviews ask about, are covered in [Security and access control 05](../../access/05-security-review/).
+
+## Hybrid: how to combine lexical and semantic
+
+### What to decide
+
+Lexical (morphological analysis + BM25) and semantic (vector) search are good at different queries.
+
+| Query | Better side | Why |
+| --- | --- | --- |
+| Error codes, product names, setting keys, short keywords | Lexical | The exact string matters. Vectors put similar codes close together |
+| Situations described in words, wording different from the document | Semantic | Same meaning in different words still lands close |
+| Proper noun + description | Both | The proper noun narrows the document, the description picks the section |
+
+There are two ways to combine them.
+
+- Rank-based (RRF): uses only the ranks of the two result lists. Score scales do not need to match and there is almost nothing to tune. But it mixes half and half even when one side is clearly right and the other wrong.
+- Score-based (weighted sum): normalizes scores to between 0 and 1, multiplies by weights and adds. You can tune it to your query mix, but you need a query set to choose the weights.
+
+Apply conditions such as permissions, date range and document type as filters to both searches before combining. Filtering after combining can remove the whole top N and leave nothing.
+
+### In Elastic
+
+Use the `rrf` and `linear` retrievers. Both take the top `rank_window_size` results (default 10) from each sub-retriever and combine them. The `minmax` and `l2_norm` normalizers of `linear` and the top-level `normalizer` are described by version in [Linear retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/linear-retriever).
+
+```json
+POST lab-rl-c1/_search
+{
+  "retriever": {
+    "linear": {
+      "retrievers": [
+        {
+          "retriever": { "standard": { "query": { "multi_match": { "query": "SL-5010 오류", "fields": ["title", "heading^2", "passage"] } } } },
+          "weight": 0.3,
+          "normalizer": "minmax"
+        },
+        {
+          "retriever": { "standard": { "query": { "semantic": { "field": "content", "query": "SL-5010 오류" } } } },
+          "weight": 0.7,
+          "normalizer": "minmax"
+        }
+      ]
+    }
+  }
+}
+```
+
+- From 9.3, a filter on a dense `semantic_text` query is applied before the kNN search (pre-filter). That avoids empty results from filtering after combining.
+- The same combination is available in ES|QL. `FORK` is Stack GA 9.4 and `FUSE` is GA 9.5. Here I use retrievers.
+
+### Measured: lexical, semantic, rrf, linear
+
+| Method | Correct section first | Keyword queries | Paraphrased queries | Mixed queries |
+| --- | --- | --- | --- | --- |
+| Lexical (Nori) | 0.833 | 1.000 | 0.583 | 0.917 |
+| Semantic | 0.861 | 0.917 | 0.917 | 0.750 |
+| rrf (defaults) | 0.833 | 0.917 | 0.833 | 0.750 |
+| linear 0.3 / 0.7 | 0.944 | 1.000 | 0.917 | 0.917 |
+| linear 0.5 / 0.5 | 0.917 | 1.000 | 0.833 | 0.917 |
+| linear 0.7 / 0.3 | 0.861 | 1.000 | 0.667 | 0.917 |
+
+Weights are lexical / semantic. The queries where the two disagreed show why.
+
+- "SL-5010 오류" (SL-5010 error): lexical put the correct macOS section first. Semantic put the Windows section, full of other SL- codes, first. rrf followed the semantic order.
+- "집에서 회사망 붙었는데 위키가 안 열려요" (connected to the company network from home but the wiki won't open): lexical put the wiki writing guide first because "위키" is in its title. Semantic found the DNS section of the VPN document.
+- "월말에 운영 반영이 막혀 있는 이유" (why production releases are blocked at month end): the correct document (deployment freeze) was not in lexical's top 3, because the document says "운영 배포" and "동결", not these words.
+
+On this set rrf did no better than semantic alone. Because it mixes half and half when the two disagree, the correct section dropped to second on queries only one side got right. linear leans toward its weights, so once I found weights that fit the query mix, it beat both.
+
+The order I use:
+
+1. Start with rrf. With nothing to tune, it is the safest choice when you have no query set.
+2. Once you have a query set, switch to linear and compare a few weights. Look at the share of keyword and paraphrased queries in real user logs first.
+3. Change weights in steps of 0.1. On a small set, 0.05 is one or two queries.
+
+## Rerank
+
+### What to decide
+
+A reranker reads the query and the document together and scores relevance again. It is more accurate than the earlier steps but runs the model per document, so it only runs on the top results from the earlier step.
+
+- How many: more candidates raise the chance the answer is in the window, but add latency and cost
+- What text: the chunk body alone or with titles
+- Latency budget: whether it fits the search response time target
+
+### In Elastic
+
+Wrap another retriever with the `text_similarity_reranker` retriever and use a Jina reranker on EIS by endpoint name.
+
+| Model | Endpoint | Method | Input |
+| --- | --- | --- | --- |
+| jina-reranker-v2-base-multilingual | `.jina-reranker-v2-base-multilingual` | Cross-encoder, one document at a time | 1K tokens. Longer input is split automatically |
+| jina-reranker-v3 | `.jina-reranker-v3` | Listwise, reads candidates together | Not in the Jina model table of the docs (unverified) |
+| jina-reranker-v3.5 | `.jina-reranker-v3.5` | Listwise | 131K tokens |
+
+```json
+POST lab-rl-c1/_search
+{
+  "retriever": {
+    "text_similarity_reranker": {
+      "retriever": {
+        "rrf": {
+          "retrievers": [
+            { "standard": { "query": { "multi_match": { "query": "운영 DB에서 데이터 좀 조회해야 합니다", "fields": ["title", "heading^2", "passage"] } } } },
+            { "standard": { "query": { "semantic": { "field": "content", "query": "운영 DB에서 데이터 좀 조회해야 합니다" } } } }
+          ]
+        }
+      },
+      "field": "passage",
+      "inference_id": ".jina-reranker-v3",
+      "inference_text": "운영 DB에서 데이터 좀 조회해야 합니다"
+    }
+  }
+}
+```
+
+The reranker's `rank_window_size` cannot be larger than the sub-retriever's `rank_window_size`. Raising only the reranker window to 30 gives the error below. Raise both.
+
+```text
+[text_similarity_reranker] requires [rank_window_size: 30] to be smaller than or equal to its sub retriever's rrf [rank_window_size: 10]
+```
+
+### Measured: three rerankers and window size
+
+| Setup | Correct section first | MRR | took (median) | Round trip (median) |
+| --- | --- | --- | --- | --- |
+| rrf only | 0.833 | 0.917 | 61 ms | 111 ms |
+| rrf + reranker v2 | 0.944 | 0.968 | 177 ms | 254 ms |
+| rrf + reranker v3 | 0.972 | 0.986 | 151 ms | 208 ms |
+| rrf + reranker v3.5 | 1.000 | 1.000 | 153 ms | 236 ms |
+| rrf (window 30) + reranker v3 (window 30) | 0.972 | 0.986 | 225 ms | 288 ms |
+| linear 0.3 / 0.7 + reranker v3 | 0.972 | 0.986 | 149 ms | 216 ms |
+
+- With rerank, most queries rrf missed moved to first place. In rrf the correct section was always in the top 3. A reranker can only work with what is in its window.
+- Widening the window from 10 to 30 changed nothing except about 75 ms more took. On this set the answer was already in the top 3. I start with the default of 10 and widen it only when I see queries whose answer is outside the window.
+- With rerank, the difference between rrf and linear almost disappeared. Adding rerank may be quicker than spending time on weights.
+- Latency went up by about 90 ms, which includes another round trip from Seoul to EIS in Tokyo.
+
+## How to proceed
+
+This is the order I use. Change one thing at a time and compare on the same query set.
+
+```mermaid
+flowchart TD
+  A["Build a query set<br/>30 to 50 queries, type, correct section"] --> B["Lexical baseline<br/>Nori + BM25"]
+  B --> C["Decide chunking<br/>structure-based, fits most sections"]
+  C --> D["Add semantic<br/>v5 text small default"]
+  D --> E["Combine<br/>start with rrf"]
+  E --> F["Add rerank<br/>default window 10"]
+  F --> G{"Target reached?"}
+  G -->|"No"| H["Read failed queries by type<br/>change one of chunking, weights, model"]
+  H --> D
+  G -->|"Yes"| I["Keep growing the set from production query logs"]
+```
+
+1. Build the query set first. Take queries from real users and note the correct section and the type (keyword, paraphrased, mixed) for each. Even 36, as here, show the direction.
+2. Measure a lexical baseline. To say semantic search made things better, you need the baseline.
+3. Finish the indexing-side decisions (chunking, model) first, because each change means reindexing. Then compare query-side changes (combining, rerank) by changing only the request.
+4. Read the failed queries one by one. Numbers alone do not tell you what to change. Reasons like "another document with similar codes came first" or "lexical pulled toward a title word" tell you what to change next.
+
+I compared with a script. Elasticsearch's [`_rank_eval`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) API can do it too, but to change retriever setups and track latency at the same time, a script that sends the queries directly was easier.
+
+## Decision guide
+
+| Decision | Start with | Change when |
+| --- | --- | --- |
+| Chunk boundaries | Document structure (headings) | No structure: `sentence` |
+| Chunk size | A size that fits most sections whole | Top chunk mixes topics: smaller. Needed context gets cut: larger or prepend titles |
+| Size for Korean | Do not keep the word-count default as is | Decide from the real chunk length distribution |
+| Model | `jina-embeddings-v5-text-small` with explicit `inference_id` | Storage or memory pressure: compare nano or reduced `dimensions` on the same set |
+| Combining | `rrf` | You have a query set: compare weights with `linear` |
+| Rerank | Jina reranker, default window 10 | Answer outside the window: raise the window together with the sub-retriever. Searches exceed 600 per minute: choose which queries to rerank |
+| Filters | Before combining, on both searches | |

@@ -1,0 +1,154 @@
+---
+title: "API key lifecycle: who created it, when it ends, and what to do when the owner changes"
+description: How to manage Elasticsearch API keys as personal, service and Kibana-managed keys. Why keys without expiration pile up, when expiration and invalidation take effect, the limit on creating keys with a key, and how to replace the keys behind rules and workflows when the owner changes, measured on Elastic Cloud Hosted 9.5.5.
+translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
+sidebar:
+  label: 04. API key lifecycle
+  order: 4
+---
+
+API keys are easy to create, and without an expiration they live forever. Open the API key list on a cluster that has been running for a few years, and most keys are ones nobody can explain.
+On top of that, Kibana creates far more keys for rules and workflows than people create by hand. Those keys run with the privileges of whoever saved the rule or workflow, so they have to be managed when that person leaves or their privileges change.
+
+:::note[Scope]
+- Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026.
+- Measured on Elastic Cloud Hosted 9.5.5. The lab is shared by several people for demos, so read the key statistics as an example of a long-lived environment.
+- Test code and results are in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
+:::
+
+## Three kinds of keys
+
+| Kind | Created by | Example | How to manage |
+| --- | --- | --- | --- |
+| Personal | A user, in Kibana or through the API | Scripts, notebooks, external tools | Short expiration, purpose and owner in the name |
+| Service | An operator, as a service account | Ingest pipelines, batch jobs, external applications | Owned by a service account, rotated on a schedule |
+| Kibana-managed | Kibana, automatically | Alerting rules, workflows, agent runs | Privileges of whoever saved the rule or workflow. Saving again replaces it |
+
+Personal keys created from the Kibana help menu (Connection details) on ECH expire after 90 days by default. Keys created through the API or the API keys page do not expire by default ([Elasticsearch API keys](https://www.elastic.co/docs/deploy-manage/api-keys/elasticsearch-api-keys)).
+
+### Keys in a shared lab
+
+I counted every key in the lab.
+
+| Group | Total | Active | Active without expiration |
+| --- | --- | --- | --- |
+| All | 2,247 | 2,227 | 2,224 |
+| `Alerting: <rule type>/<rule name>` | 2,167 | 2,164 | 2,164 |
+| `TaskManager: workflow:...` | 9 | 2 | 2 |
+| `TaskManager: agent-builder:...` | 6 | 0 | |
+
+96% of the keys belonged to alerting rules. Every time a rule is saved, Kibana creates a key with the saver's privileges and runs the rule with it. Enabling the demo Security rules in bulk produced one key per rule.
+Keys for manual workflow runs and for resuming wait steps (`workflow:run`, `workflow:resume`) had been invalidated within a few hours of the run. The scheduled workflow key (`workflow:scheduled`) stays as long as the workflow is enabled.
+
+## When do expiration and invalidation take effect?
+
+I checked with a key that expires in one minute and a key I invalidated right away.
+
+| Case | Result |
+| --- | --- |
+| Request 3 seconds after expiry | 401 `unable to authenticate with provided credentials` |
+| First request after invalidation (27 ms later) | 401, same message |
+| Key info for the expired key | `invalidated: false`, just past its expiration |
+
+Both took effect immediately, and the client saw the same error. From client logs alone you cannot tell whether a key expired or was invalidated by someone. Make services that use keys alert on 401, and look up the cause with the get API key API.
+
+```json
+GET _security/api_key?name=svc-report-batch*&active_only=false
+```
+
+Invalidated and expired keys stay visible for a retention period (7 days by default) and are then deleted.
+
+## Creating a key with a key
+
+One idea is to give an automation tool a key with `manage_own_api_key` and let it create the keys it needs. In the lab that was rejected.
+
+```text
+creating derived api keys requires an explicit role descriptor that is empty (has no privileges)
+```
+
+A key created with a key (a derived key) must have no privileges. This prevents a key from spreading access by creating keys broader than, or different from, itself. If a service has to issue keys, authenticate as a service account (a user) to create them, or have an operator create them on its behalf with the `grant` API.
+
+A key's effective privileges are the intersection of the role descriptors on the key and the creator's privileges. Writing broader privileges than the creator has does not widen them. Conversely, if the creator's privileges grow later, the key still uses the privileges from when it was created.
+
+## When the owner changes
+
+When someone leaves or moves teams, their own keys are not the only thing to check. Rules and workflows they last saved also run with their privileges.
+
+| Target | How to find | Action |
+| --- | --- | --- |
+| Personal keys | `GET _security/api_key?username=<user>&active_only=true` | Check the purpose and invalidate. Reissue under a service account if needed |
+| Alerting rules | Author on the Rules page, or `updated_by` in the rule API | Save the rule again with the owning account to replace the key |
+| Workflows | Created By on the Workflows page (last saver) | Save again with the owning account, or turn Enabled off and on |
+| Agents | Agent Builder runs as the user in the conversation | Nothing to do |
+
+The official documentation says deactivating a user or changing their role does not update the key stored for a workflow ([Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization)). On the other hand, invalidating the key first makes those rules and workflows start failing. In [Search 09](../../search/09-agents-in-production/#when-a-scheduled-workflow-silently-stops), invalidating a scheduled workflow's key made the next runs fail with `security_exception`, while the workflow list kept showing it as enabled. So the order matters.
+
+1. List the rules and workflows that person saved.
+2. Save them again with the owning account (an operations account, not a personal one).
+3. Then deactivate the person's account and invalidate their personal keys.
+4. A day later, check for rule execution failures and workflow failures. The watchdog rule for rule execution failures is in [Detection and alerting 01](../../detection/01-trustworthy-alerting/#rule-execution-failures).
+
+## Naming and metadata
+
+Set rules so the key list itself works as a register.
+
+```json
+POST _security/api_key
+{
+  "name": "svc-report-batch-2026q4",
+  "expiration": "90d",
+  "metadata": {
+    "owner_team": "platform",
+    "purpose": "daily report export",
+    "ticket": "CHG-2026-1130"
+  },
+  "role_descriptors": {
+    "report-read": {
+      "indices": [ { "names": ["reports-*"], "privileges": ["read"] } ]
+    }
+  }
+}
+```
+
+- Name: show the purpose and the rotation period (`svc-<service>-<period>`)
+- Expiration: 30 to 90 days for personal keys, a year or less for service keys if you have a rotation procedure
+- Metadata: owning team, purpose, change ticket. `_security/_query/api_key` can search on metadata
+
+![The Kibana API keys page filtered by lab-. All 12 lab keys are Personal. lab-ak-short, created with a one-minute expiration, shows Expired; the rest show Expires in a day or Expires in 20 hours.](../../../../assets/access/api-keys-lab.jpg)
+
+## Periodic review
+
+Once a quarter, look at the following.
+
+```json
+POST _security/_query/api_key
+{
+  "size": 100,
+  "query": {
+    "bool": {
+      "must": [ { "term": { "invalidated": false } } ],
+      "must_not": [
+        { "exists": { "field": "expiration" } },
+        { "prefix": { "name": "Alerting:" } },
+        { "prefix": { "name": "TaskManager:" } }
+      ]
+    }
+  },
+  "sort": [ { "creation": "asc" } ]
+}
+```
+
+- Personal and service keys without expiration (the query above)
+- Keys whose owner has left or been deactivated
+- Keys unused for more than 90 days. The key info in 9.5.5 has no last-used time (only fields such as `id`, `name`, `creation`, `expiration`, `invalidated`, `username` and `metadata`), so find them through `authentication.api_key.id` in the audit log ([03](../03-audit-log/))
+
+## Decision guide
+
+| Decision | Guide |
+| --- | --- |
+| Personal keys | Expire in 30 to 90 days, purpose in the name |
+| Service keys | Owned by a service account, with expiration and a rotation procedure |
+| Rules and workflows | Saved with an operations account, not a personal one |
+| Owner changes | Save rules and workflows again, then deactivate the account |
+| Automating key issuance | Derived keys have no privileges, so use a service account or the grant API |
+| Review | Keys without expiration, without an owner, and unused |

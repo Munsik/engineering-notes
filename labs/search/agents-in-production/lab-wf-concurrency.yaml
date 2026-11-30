@@ -1,0 +1,29 @@
+# 09편: 같은 concurrency key로 네 번 연달아 실행해 queue 동작(max 1, queue-size 2)을 봅니다.
+# platform_workflows_validate_workflow로 검증했습니다(2026-11-30).
+version: "1"
+name: lab-wf-concurrency
+description: 같은 key로 동시에 실행될 때 strategy별 동작을 보는 실험용입니다.
+enabled: true
+settings:
+  timeout: "5m"
+  concurrency:
+    key: "lab-wf-concurrency"
+    strategy: queue
+    max: 1
+    queue-size: 2
+triggers:
+  - type: manual
+steps:
+  - name: hold
+    type: wait
+    with:
+      duration: "20s"
+  - name: record
+    type: elasticsearch.request
+    with:
+      method: POST
+      path: /lab-wf-heartbeat/_doc
+      body:
+        "@timestamp": "{{ 'now' | date: '%Y-%m-%dT%H:%M:%S' }}.000Z"
+        workflow: lab-wf-concurrency
+        execution_id: "{{ execution.id }}"

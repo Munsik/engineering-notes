@@ -1,0 +1,132 @@
+---
+title: "DLS와 FLS로 문서와 필드 가리기: 성능, 새는 정보, 합쳐지는 role"
+description: 한 index 안에서 부서별로 문서를 가리는 document level security(DLS)와 민감 field를 가리는 field level security(FLS)를 운영에 쓸 때 볼 것을 정리합니다. 200만 건 index에서 잰 검색 시간, 가려도 보이는 정보(field 목록, 전체 문서 수, 점수 계산), 여러 role이 합쳐질 때 제한이 풀리는 경우를 Elastic Cloud Hosted 9.5.5 실측으로 보여 줍니다.
+sidebar:
+  label: 02. DLS와 FLS
+  order: 2
+---
+
+부서별로 index를 나누면 접근 통제는 단순해지지만, 같은 로그를 여러 부서가 함께 쓰거나 한 검색 화면에서 모든 문서를 찾아야 하는 경우에는 나누기 어렵습니다. 그때 쓰는 것이 DLS와 FLS입니다.
+DLS와 FLS를 걸면 두 가지 질문이 꼭 나옵니다. 느려지지 않는지, 그리고 정말 다 가려지는지입니다. 아래에서 두 질문에 실측으로 답합니다.
+
+:::note[기준]
+- Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다([Controlling access at the document and field level](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)).
+- 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. lab의 syslog 200만 건을 reindex하며 `dept`(20개 부서), `grade`(5%가 `secret`), `owner`, `salary`, `ssn_masked` field를 붙인 index(`lab-acl`, shard 1개, segment 1개)를 썼습니다. 권한은 DLS, FLS를 건 API key로 바꿔 가며 같은 요청을 보냈습니다.
+- 실험 코드와 결과는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
+:::
+
+## 설정
+
+DLS는 role의 index 권한에 query를, FLS는 `field_security`를 넣습니다.
+
+```json
+POST _security/role/data-payment-logs-read
+{
+  "indices": [
+    {
+      "names": ["logs-app-*"],
+      "privileges": ["read", "view_index_metadata"],
+      "query": { "term": { "org.id": "payment" } },
+      "field_security": {
+        "grant": ["*"],
+        "except": ["user.ssn", "user.salary"]
+      }
+    }
+  ]
+}
+```
+
+- DLS query는 검색 요청의 query와 같은 문법입니다. 문서마다 권한을 판단할 field(`org.id` 같은)가 색인 시점에 들어 있어야 합니다. 수집 단계에서 이 field를 빠짐없이 넣는 것이 DLS 설계의 대부분입니다.
+- 사용자 속성으로 query를 만드는 template도 씁니다. `{{_user.metadata.group_id}}`처럼 사용자 metadata를 넣을 수 있습니다. SSO 사용자라면 template에서 쓸 metadata가 실제로 채워지는지 `GET _security/_authenticate`로 먼저 확인합니다.
+- multi-field는 따로 가려야 합니다. `city`를 가렸어도 `city.keyword`는 보입니다. `except`에 `city`, `city.*`를 함께 적습니다.
+- DLS, FLS가 걸린 사용자는 그 index에 쓰지 않는 것을 전제로 합니다. update API와 bulk의 update는 지원하지 않습니다.
+
+## 성능
+
+같은 세 가지 요청을 권한만 바꿔 보냈습니다. 요청마다 query cache와 request cache를 비우고 첫 요청의 took을 잰 뒤, 이어서 12번 보내 중앙값을 냈습니다(request cache 끔).
+
+| 권한 | 보이는 문서 | 검색(match, 10건) 첫 요청 / 중앙값 | 집계(owner top 10 + 평균 salary) 중앙값 | count 중앙값 |
+| --- | --- | --- | --- | --- |
+| 제한 없음 | 2,000,000 | 0 / 0ms | 128ms | 1ms |
+| DLS 1개 부서(5%) | 100,101 | 4 / 1ms | 60ms | 0ms |
+| DLS 10개 부서(50%) | 1,001,022 | 4 / 2ms | 104ms | 1ms |
+| DLS bool(3개 부서, `secret` 제외) | 260,324 | 13 / 2ms | 69ms | 1ms |
+| FLS(`salary`, `ssn_masked` 제외) | 2,000,000 | 8 / 2ms | 78ms | 1ms |
+
+- DLS를 걸어도 검색 시간은 거의 같았습니다. 첫 요청만 4에서 13ms 더 걸렸습니다. DLS query의 결과를 segment마다 bitset으로 만들어 cache에 두고, 다음 요청부터는 그것을 쓰기 때문입니다.
+- 집계는 오히려 빨라졌습니다. 보이는 문서만 집계하기 때문입니다. FLS의 집계가 빠른 것은 가려진 `salary`의 평균을 계산하지 않았기 때문입니다(결과가 null).
+- 이 측정은 shard 하나, segment 하나의 가장 좋은 조건입니다. segment가 많고 자주 바뀌는(색인이 계속 들어오는) index에서는 새 segment마다 bitset을 다시 만들므로 첫 요청 비용이 더 자주 생깁니다. 운영 index로 같은 비교를 다시 해 보는 것을 권합니다.
+
+DLS 성능에서 실제로 문제가 되는 것은 query의 종류입니다. `term`, `terms`처럼 keyword field를 보는 query는 bitset을 빨리 만듭니다. `wildcard`, `regexp`, script query나 많은 값을 넣은 `terms`는 첫 요청이 눈에 띄게 느려질 수 있습니다. DLS query는 단순하게 두고, 복잡한 조건은 수집 단계에서 권한 field로 미리 계산해 넣습니다.
+
+## 새는 정보
+
+### FLS
+
+`salary`, `ssn_masked`를 가린 key로 여러 방법을 시도했습니다.
+
+| 시도 | 결과 |
+| --- | --- |
+| `_source` | 두 field 없음 |
+| `avg` 집계 | null |
+| `range` query(`salary >= 9000`) | 0건. 관리자는 284,634건 |
+| `exists` query | 0건 |
+| `_field_caps` | 두 field가 목록에 없음 |
+
+FLS로 가린 field는 그 사용자에게 없는 field처럼 동작했습니다. 값으로 조건을 걸어 건수를 세는 방식으로도 알아낼 수 없었습니다.
+
+### DLS
+
+`dept: d3`만 보이는 key로 시도했습니다.
+
+| 시도 | 결과 | 새는 정보 |
+| --- | --- | --- |
+| `terms` 집계(`dept`) | d3 100,101건만 | 없음 |
+| `_field_caps` | `salary`, `ssn_masked` 포함 모든 field | field 이름 |
+| `significant_terms`의 `bg_count` | 2,000,000 | index 전체 문서 수 |
+| `explain`의 BM25 통계 | N = 2,000,000 | index 전체 문서 수, term 빈도 |
+| `_terms_enum` | 빈 목록 | 없음 |
+| `profile: true` | 거부: `A search request cannot be profiled if document level security is enabled` | 없음 |
+
+DLS는 문서를 가리지만 index 단위 정보는 남습니다. 공식 문서도 점수 계산에 쓰는 index 통계는 role query를 반영하지 않으며, 집계로 접근할 수 없는 문서의 term이나 건수를 알아낼 수 있다고 적고 있습니다.
+실무에서 문제가 되는 경우는 두 가지입니다.
+
+- field 이름 자체가 민감한 경우(특정 사업, 프로젝트 이름이 field명에 들어감). DLS로는 가릴 수 없으므로 FLS를 함께 걸거나 index를 나눕니다.
+- 다른 부서의 데이터 규모가 민감한 경우(전체 거래 건수). index를 나눕니다.
+
+## 여러 role이 합쳐질 때
+
+같은 index에 대한 role이 여러 개면 DLS는 OR로, FLS는 field 합집합으로 합쳐집니다. lab에서 확인한 결과입니다.
+
+| 조합 | 보인 문서 | `salary` |
+| --- | --- | --- |
+| DLS(d3) + FLS 제외 role만 | 100,101 | 안 보임 |
+| 위 role + `lab-*` `read` role | 2,000,000 | 보임 |
+| d3(FLS 없음) + d4(FLS로 `salary` 제외) | 200,390 | d3, d4 모두 보임 |
+
+마지막 조합에서 d4 role은 `salary`를 가리려 했지만, d3 role에 FLS가 없어 index 전체에 "모든 field"가 적용됐습니다. 부서마다 다른 field를 가려야 한다면 DLS, FLS 조합으로 풀지 말고 index를 나눕니다. role 설계는 [01](../01-roles-and-spaces/#여러-role이-합쳐질-때)에서 다뤘습니다.
+
+## 운영에서 같이 볼 것
+
+- 권한 field의 누락: 수집 단계에서 `org.id` 같은 권한 field가 빠진 문서는 DLS query에 걸리지 않아 아무에게도 보이지 않습니다(또는 `must_not` 방식이면 모두에게 보입니다). 권한 field가 없는 문서 수를 매일 세는 rule을 둡니다.
+
+```sql
+FROM logs-app-*
+| WHERE @timestamp > NOW() - 1 day AND org.id IS NULL
+| STATS missing = COUNT(*) BY data_stream.dataset
+```
+
+- 지원하지 않는 query: DLS role query에는 `has_child`, `has_parent`, terms lookup, `now`가 들어간 date math를 쓸 수 없습니다. DLS가 걸린 사용자에게는 suggester가 무시됩니다.
+- request cache: role query를 stored script template으로 만들면 request cache가 꺼집니다. 대시보드처럼 같은 요청이 반복되는 화면은 inline template이나 고정 query를 씁니다.
+- RAG와 agent: semantic 검색과 agent tool도 사용자 권한으로 돌면 DLS가 그대로 적용됩니다. [Search 07](../../search/07-context-assembly/#권한)에서 같은 방식으로 확인했습니다.
+
+## 판단 기준 요약
+
+| 결정 | 기준 |
+| --- | --- |
+| index 분리와 DLS | 데이터 규모나 field 이름도 민감하면 index 분리, 문서 내용만 민감하면 DLS |
+| DLS query | keyword field의 `term`, `terms`. 복잡한 조건은 수집 단계에서 권한 field로 |
+| FLS | 민감 field와 그 multi-field를 함께 `except`에 |
+| 여러 role | 같은 index에 제한 없는 role이 함께 붙지 않게. 부서마다 다른 FLS가 필요하면 index 분리 |
+| 성능 확인 | 운영 index에서 첫 요청과 반복 요청을 나눠 측정 |
+| 운영 감시 | 권한 field가 빠진 문서 수 |
