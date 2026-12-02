@@ -79,6 +79,8 @@ That is why there is an initial score (`initial_record_score`, `initial_anomaly_
 
 If you build alerts or reports by querying the results index directly, use the initial score. Otherwise, records can drop out later when their scores go down.
 
+The Kibana Anomaly detection rule has no option for this. You pick a result type (bucket, record or influencer) and a severity, and when the rule runs it compares the current score (`anomaly_score`, `record_score` or `influencer_score`). The rule only looks at recent results within its lookback interval, so I expect the two scores to be close at that point. The initial score is used when you preview the rule over a past time range. Past results may already have been renormalized, so the preview recalculates whether an alert would have fired at the time using the original score (based on the Kibana source, [`alerting_service.ts`](https://github.com/elastic/kibana/blob/main/x-pack/platform/plugins/shared/ml/server/lib/alerts/alerting_service.ts)).
+
 Questions like "a score that was 90 yesterday is 55 today" are almost always about renormalization. Before suspecting the configuration, look at the two scores side by side.
 How far back scores are recalculated is set by `renormalization_window_days`.
 
@@ -145,7 +147,7 @@ FROM .ml-anomalies
 | When and who | "When" from the bucket score, "who" from that bucket's influencers ordered by `influencer_score` |
 | Root cause candidates | Entities that score high in several jobs at once |
 | Scores | A relative position within the job. High-variance periods and incomplete buckets score lower |
-| Alerts and reports | Use `initial_record_score` and `initial_anomaly_score`. Current scores can drop through renormalization |
+| Alerts and reports built on direct queries | Use `initial_record_score` and `initial_anomaly_score`. Current scores can drop through renormalization. The Kibana Anomaly detection rule compares the current score for the chosen result type |
 | Low scores | When several jobs show them at the same time, look at overall buckets |
 | Multiple detectors | Tell them apart by `detector_description` and `detector_index` |
 
