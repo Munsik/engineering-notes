@@ -78,6 +78,8 @@ score를 깎는 요인도 두 가지 있습니다.
 
 결과 index를 직접 조회해서 alert나 리포트를 만든다면 initial score를 기준으로 삼으세요. 그래야 나중에 score가 내려가서 기록이 빠지는 일이 없습니다.
 
+Kibana의 Anomaly detection rule은 이 둘을 고르는 옵션이 없습니다. result type(bucket, record, influencer)과 severity만 고르고, rule이 실행될 때는 지금 score(`anomaly_score`, `record_score`, `influencer_score`)로 비교합니다. rule은 lookback interval 안의 최근 결과만 보므로, 그 시점에는 두 score 차이가 크지 않다고 봅니다. initial score는 rule 화면에서 과거 기간으로 미리 보기를 돌릴 때 씁니다. 과거 결과는 이미 renormalization으로 내려갔을 수 있어서, 그 시점에 alert가 났을지를 처음 score로 다시 계산하는 것입니다(Kibana 소스 코드 [`alerting_service.ts`](https://github.com/elastic/kibana/blob/main/x-pack/platform/plugins/shared/ml/server/lib/alerts/alerting_service.ts) 기준).
+
 "어제 90이던 score가 오늘 55가 됐다"는 질문은 대부분 renormalization 때문입니다. 설정을 의심하기 전에 두 score를 나란히 놓고 보세요.
 얼마나 먼 과거까지 다시 계산할지는 `renormalization_window_days`로 정해집니다.
 
@@ -144,7 +146,7 @@ FROM .ml-anomalies
 | 언제와 누가 | "언제"는 bucket score, "누가"는 그 bucket의 influencer를 `influencer_score` 순으로 |
 | 근본 원인 후보 | 여러 job에 함께 높게 나오는 entity부터 |
 | score | job 안에서의 상대적 위치. 변동이 큰 시간대와 덜 들어온 bucket은 낮게 나옴 |
-| alert와 리포트 기준 | `initial_record_score`, `initial_anomaly_score`. 지금 score는 renormalization으로 내려갈 수 있음 |
+| 직접 조회로 만드는 alert와 리포트 기준 | `initial_record_score`, `initial_anomaly_score`. 지금 score는 renormalization으로 내려갈 수 있음. Kibana Anomaly detection rule은 result type별 지금 score로 비교함 |
 | 낮은 score | 여러 job에서 같은 시각에 나오면 overall buckets로 같이 봄 |
 | detector가 여러 개 | `detector_description`과 `detector_index`로 구분 |
 
