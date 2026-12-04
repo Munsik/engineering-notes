@@ -1,7 +1,7 @@
 ---
 title: Noise and exceptions
 description: Handling noise by type, custom rules (job rules) and filter lists, calendars and scheduled events, DST calendars, and restoring or rerunning models with snapshots.
-translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
+translatedFrom: 850f3f5f978b235f5d2526574a65ad3641d461af
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -87,7 +87,8 @@ Rules apply only to future results. Anomalies already created stay. To clean up 
 
 You do not need to close the job. When you change a custom rule, or a filter list that a rule uses, on an open job, the change applies from the next bucket the job processes. Elasticsearch sends the changed rules and filters straight to the open job's process (source: `writeUpdateDetectorRulesMessage` and `writeUpdateFiltersMessage` in `AutodetectCommunicator`). The lab run in [chapter 10](../10-operating-loop/#when-does-a-change-take-effect) shows the same result. By contrast, the update API documentation says `background_persist_interval` needs the job to be closed and reopened.
 
-Be careful with `time` conditions. The API lists it as a value but does not describe its unit or meaning (unverified). To exclude a specific time period, a calendar is clearer.
+You will rarely need a `time` condition yourself. The API documentation lists it only as a value with no unit, but the source shows it is epoch seconds. It compares against an absolute time, not a time of day, so it cannot express a recurring window such as "every day from 2 to 3 AM". The time it compares is the bucket midpoint for count and sum functions, and the time carried by the bucket value for metric functions such as mean, min and max (ml-cpp source `CRuleCondition.cc`, `sampleTime` in `ModelTypes.cc`).
+Calendar scheduled events work through exactly this condition. Elasticsearch turns each event into two `time` conditions aligned to bucket boundaries (at or after the start, before the end) and sends them to the job (Elasticsearch source `ScheduledEvent.java`, `toDetectionRule`). To exclude a specific period, use a calendar. The event keeps a name and dates, which also makes it easier to explain later why there are no results.
 
 ## Calendars and scheduled events
 

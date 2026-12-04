@@ -1,7 +1,7 @@
 ---
 title: "Writing fast ES|QL for search"
 description: The main ES|QL commands and their GA status by version, the difference between filters and search functions (MATCH, MATCH_PHRASE, QSTR, KQL) and how scoring works, which conditions get pushed down to Lucene and which do not, how text fields behave, and the official anti-patterns, with measurements on Elasticsearch 9.5.7.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 850f3f5f978b235f5d2526574a65ad3641d461af
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -90,7 +90,17 @@ In the test, the same condition without `METADATA _score` returned documents wit
 Search functions have to sit in the `WHERE` right after `FROM`, or close to it. Further down, they fail validation ([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-position)).
 In the test, `MATCH` after `EVAL` passed, and `MATCH` after `STATS` failed with `[MATCH] function cannot be used after STATS`. It failed the same way after `LIMIT`.
 
-The documentation lists runtime search, which uses `MATCH` on values that are not indexed (columns computed with `EVAL`, `STATS` results), as preview in 9.5 and GA in 9.6 ([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). On ECH 9.5.5, however, `EVAL m = CONCAT(message, " ", svc) | WHERE MATCH(m, "pool")` returned 0 documents without an error, even though a matching document existed. In 9.5, do not use search functions on computed columns. Put `MATCH` on the original field first, then `EVAL`. I could not confirm whether this preview feature has to be turned on in 9.5 (unverified).
+The documentation lists runtime search, which uses `MATCH` on values that are not indexed (columns computed with `EVAL`, `STATS` results), as preview in 9.5 and GA in 9.6 ([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). When you use it in 9.5, check the column type first. String functions such as `CONCAT` return `keyword`, so `MATCH` on that column only matches when the whole value is equal. To search for a single word, convert the column to `text` with `TO_TEXT`.
+
+I checked this on ECH 9.5.5. The data is 200,000 synthetic documents where `message` is always `request handled` and `service.name` has 8 values. `service.name == "payment"` returns 25,522 documents.
+
+| Query | Count |
+| --- | --- |
+| `EVAL m = CONCAT(message, " ", service.name) \| WHERE MATCH(m, "payment")` | 0 |
+| `EVAL m = CONCAT(message, " ", service.name) \| WHERE MATCH(m, "request handled payment")` | 25,522 |
+| `EVAL m = TO_TEXT(CONCAT(message, " ", service.name)) \| WHERE MATCH(m, "payment")` | 25,522 |
+
+The 0 comes back without an error, so it is easy to miss. Keep the 9.5 limits from the documentation in mind as well. Only `MATCH` and `:` work, not `MATCH_PHRASE`. The position restriction is the same as for indexed fields, options are not accepted, text is always analyzed with the standard analyzer, and the search does not contribute to `_score`. If you search the same combination often, index it with `copy_to` or a multi-field instead; that is faster.
 
 ## Finding text: LIKE versus search functions
 
