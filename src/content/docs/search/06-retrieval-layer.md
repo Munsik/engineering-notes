@@ -300,7 +300,7 @@ reranker는 질의와 문서를 함께 읽어 관련도를 다시 매기는 모�
 | 모델 | endpoint | 방식 | 입력 |
 | --- | --- | --- | --- |
 | jina-reranker-v2-base-multilingual | `.jina-reranker-v2-base-multilingual` | cross-encoder, 문서마다 따로 | 1K token. 넘으면 자동으로 나눔 |
-| jina-reranker-v3 | `.jina-reranker-v3` | listwise, 후보를 함께 읽음 | EIS 지원 모델 목록에 GA로 있음. 입력 한도는 Jina 모델 문서에 없음(확인 필요) |
+| jina-reranker-v3 | `.jina-reranker-v3` | listwise, 후보를 함께 읽음 | 131K token, 한 번에 문서 64개까지([Jina 발표 글](https://jina.ai/news/jina-reranker-v3-0-6b-listwise-reranker-for-sota-multilingual-retrieval/) 기준). EIS에서 같은 한도로 동작하는지는 Elastic 문서에 없음(확인 필요) |
 | jina-reranker-v3.5 | `.jina-reranker-v3.5` | listwise | 131K token |
 
 ```json

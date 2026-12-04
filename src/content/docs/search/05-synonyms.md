@@ -165,7 +165,7 @@ PUT _synonyms/lab-syn-b/r2
 | `_count`(rule 추가 전과 같은 본문) | 0건 | 1건 |
 | `_search`, `size: 10` | 1건 | 1건 |
 
-`_count`와 `size: 0` 요청은 shard request cache에 들어갑니다. cache 키는 요청 본문이고, 무효화는 refresh로 내용이 바뀔 때 일어납니다([Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)). rule을 추가한 직후 같은 `_count`를 보내면 index의 request cache `hit_count`가 1 올라갔습니다(ECH 9.5.5에서 재현). search analyzer가 reload돼도 요청 본문과 index 내용은 그대로라 cache에 남은 옛 결과를 돌려줬습니다. reload가 request cache를 비우지 않는 것은 실측으로만 확인했고, 소스 코드로는 확인하지 않았습니다(확인 필요).
+`_count`와 `size: 0` 요청은 shard request cache에 들어갑니다. cache 키는 요청 본문이고, 무효화는 refresh로 내용이 바뀔 때 일어납니다([Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)). rule을 추가한 직후 같은 `_count`를 보내면 index의 request cache `hit_count`가 1 올라갔습니다(ECH 9.5.5에서 재현). search analyzer가 reload돼도 요청 본문과 index 내용은 그대로라 cache에 남은 옛 결과를 돌려줬습니다. 소스에도 같은 내용이 있습니다. search analyzer를 다시 읽는 `MapperService.reloadSearchAnalyzers`에 "cache를 비워야 한다"는 TODO 주석과 함께 [elasticsearch#66722](https://github.com/elastic/elasticsearch/issues/66722)가 걸려 있습니다(9.5.5 기준).
 결과 건수나 facet 집계를 `size: 0` 요청으로 따로 받는 검색 화면이라면, synonym을 바꾼 뒤 그 index의 request cache를 지웁니다.
 
 ```console

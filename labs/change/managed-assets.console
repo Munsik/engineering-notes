@@ -65,3 +65,15 @@ PUT _ingest/pipeline/logs-nginx.access@custom
 # 반영 확인
 POST logs-nginx.access-default/_rollover
 GET logs-nginx.access-default/_settings?filter_path=*.settings.index.lifecycle,*.settings.index.default_pipeline
+
+# built-in template을 내장 정의로 되돌리기(2026-12-04, ECH 9.5.5에서 확인)
+# 1) 현재 정의를 받는다. 응답에서 version, created_date_millis, modified_date_millis를 지우고 template, _meta만 남긴다
+GET _component_template/logs@settings
+
+# 2) version 없이 PUT하면 stack template registry가 몇 초 안에 내장 정의(version 22)로 다시 쓴다
+#    version을 그대로 두고 PUT하면 고친 내용이 남는다. ILM policy는 registry가 다시 쓰지 않는다
+# PUT _component_template/logs@settings
+# { "template": { ... }, "_meta": { ... } }
+
+# 3) version이 내장 값으로 돌아왔는지 확인
+GET _component_template/logs@settings?filter_path=component_templates.component_template.version

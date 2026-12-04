@@ -38,7 +38,7 @@ sidebar:
 | index, 문서 삭제 | snapshot이 있을 때만 | replica에도 삭제가 그대로 적용됩니다 |
 | template, pipeline, ILM policy 변경 | 있음 | 이전 정의를 다시 적용하면 됩니다. 다만 그사이 만들어진 index와 처리된 문서에는 소급되지 않습니다 |
 | dashboard, rule 변경 | 있음 | 이전 정의가 남아 있을 때만입니다. 운영 Kibana에서 직접 고치면 이전 정의가 남지 않습니다 |
-| integration 업그레이드 | 제한적 | Fleet에서 이전 버전으로 롤백할 수 있는 경우가 있지만, 새 버전으로 이미 처리된 문서와 새로 만든 backing index는 그대로입니다. 확인 필요 |
+| integration 업그레이드 | 제한적 | Fleet의 integration rollback(Stack 9.3부터 GA)으로 package와 integration policy, 자산을 직전 버전으로 되돌립니다. 업그레이드 뒤 7일 안에만 되고(`xpack.fleet.integrationRollbackTTL`로 조정), 모든 space의 integration policy에 접근할 수 있어야 하며, 구독 조건이 있습니다. 롤백한 integration은 수동으로 업그레이드하기 전까지 자동 업그레이드가 꺼집니다([Roll back an integration](https://www.elastic.co/docs/reference/fleet/roll-back-integration)). 새 버전으로 이미 처리된 문서와 그사이 만든 backing index는 그대로입니다 |
 | encryption key 분실 | 없음 | `xpack.encryptedSavedObjects.encryptionKey`를 잃으면 그 key로 암호화한 connector, rule의 secret을 읽을 수 없습니다([05](../05-kibana-objects/#encryption-key)) |
 
 롤백할 수 없는 변경은 검증 환경에서 먼저 해 봅니다. 롤백할 수 있는 변경은 정의를 Git에 두는 것만으로 충분한 경우가 많습니다.

@@ -97,7 +97,7 @@ kibana-dashboards/
 
 ### export
 
-GET 응답은 `id`, `data`, `meta`, `warnings`로 나뉩니다. `data`가 dashboard 정의이고, `meta`에는 생성, 수정 시각과 수정한 사용자, 내부 version이 들어 있습니다([Get a dashboard](https://www.elastic.co/docs/api/kibana/operation/operation-get-dashboard)). Git에는 `data`만 저장합니다. `meta`는 환경마다 다르고 매번 바뀌어서 diff를 어지럽힙니다.
+GET 응답은 `id`, `data`, `meta`로 나뉘고, 검증에 실패한 속성이 있으면 `warnings`가 더해집니다. `data`가 dashboard 정의이고, `meta`에는 생성, 수정 시각과 수정한 사용자, 내부 version이 들어 있습니다([Get a dashboard](https://www.elastic.co/docs/api/kibana/operation/operation-get-dashboard)). Git에는 `data`만 저장합니다. `meta`는 환경마다 다르고 매번 바뀌어서 diff를 어지럽힙니다.
 
 ```bash
 #!/usr/bin/env bash
@@ -261,7 +261,7 @@ drift를 발견했을 때의 정책은 미리 정합니다([01의 UI 변경 정�
 
 ## 운영 중 주의할 점
 
-- 시간 범위: dashboard 정의에 `time_range`를 넣으면 dashboard와 함께 저장됩니다. 시간 범위를 저장하지 않는 dashboard를 API로 정의하는 방법은 문서에서 찾지 못했습니다. 확인 필요.
+- 시간 범위: dashboard 정의에 `time_range`를 넣으면 dashboard와 함께 저장되고, 열 때마다 그 시간 범위로 바뀝니다. 빼면 시간 범위를 저장하지 않는 dashboard가 되어, 사용자가 보던 시간 범위를 그대로 씁니다. lab(Kibana 9.5.5)에서 `time_range` 없이 `PUT`한 dashboard는 saved object의 `timeRestore`가 `false`였고, 넣은 dashboard는 `true`였습니다. UI의 **Store time with dashboard**를 끈 것과 같습니다.
 - 지원되지 않는 패널: Maps 패널이 있는 dashboard는 API로 쓸 수 없습니다. 그 dashboard는 saved objects NDJSON으로 관리하거나, 지도 패널을 다른 패널로 바꿉니다.
 - drilldown과 links 패널이 다른 dashboard를 ID로 가리키면 그 dashboard도 같은 ID로 배포돼야 합니다. 배포 대상 목록에 같이 넣습니다.
 - 여러 dashboard가 공유하는 library visualization은 Visualizations API로 먼저 배포하고, dashboard를 나중에 배포합니다.
