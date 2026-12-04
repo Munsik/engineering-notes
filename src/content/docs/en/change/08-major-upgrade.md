@@ -1,7 +1,7 @@
 ---
 title: Preparing a major upgrade on the assumption that you cannot roll back
 description: Plans a major upgrade from 8.x to 9.x on the assumption that it cannot be reverted. Why it cannot be reverted and the official basis for that, a comparison of rollback alternatives, a dedicated pre-upgrade snapshot, preparation, component order, checks on the day, rolling back Kibana, watching after the upgrade, and choosing a patch version.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -105,7 +105,7 @@ The `GET _migration/deprecations` response is split into `cluster_settings`, `no
 | Plugins | Whether plugins exist for the target version ([07](../07-cluster-config/#plugins)) |
 | Kibana memory | For Platinum and Enterprise, give Kibana instances at least 2GB before 9.x. Without it, features such as detection rules, reporting, workflows and Agent Builder can stop |
 | Monitoring cluster | Upgrade it before the production cluster. It must be on the same or a newer version than the clusters it monitors |
-| Remote clusters | Cross-cluster search: 9.x can only search the previous minor, the same version, or a newer minor of the same major. CCR: the follower must be on the same or a newer version |
+| Remote clusters | Cross-cluster search: 9.x can only search the previous minor, the same version, or a newer minor of the same major. 8.19 can search any 9.x remote, but 9.x cannot search an 8.19 remote, so upgrade the remote clusters first and the cluster that runs the search last ([CCS supported configurations](https://www.elastic.co/docs/explore-analyze/cross-cluster-search#ccs-supported-configurations)). CCR: the follower must be on the same or a newer version |
 | ML jobs | To reduce load during the upgrade, close them and reopen afterward (optional) |
 | Managed assets | No modified managed templates, pipelines or ILM policies, and whether you are affected by the policy name change in 9.3 ([03](../03-managed-assets/#checks-before-upgrading)) |
 | Integrations | Integrations that upgrade automatically, and index mode changes |

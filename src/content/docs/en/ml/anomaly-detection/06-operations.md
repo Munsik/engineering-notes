@@ -1,7 +1,7 @@
 ---
 title: Operations checklist
 description: Designing anomaly detection alert rules and job health rules, viewing several jobs together, datafeed settings, the order for changing settings, failure handling, limitations, and checks for each rollout stage.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -183,13 +183,13 @@ Write detailed `description` values on jobs and detectors that explain what is b
 | `frequency` | How often the datafeed queries in real time. By default, the bucket span (when short) or a fraction of it. With aggregations, it must be divisible by the interval. |
 | `delayed_data_check_config` | Checks for late-arriving data. The default `check_window` is the larger of 2 hours or 8 times the bucket span. |
 | `max_empty_searches` | Stops a real-time datafeed that has never seen data after N empty searches, and closes the job. There is no default, so without it the datafeed keeps running. Elastic Security's prebuilt jobs use 10. |
-| `chunking_config` | Queries long periods in chunks. The recommended mode is `auto` without aggregations and `manual` with them. |
+| `chunking_config` | Queries long periods in chunks. The default is `auto`. When you need to tune search speed for a datafeed with aggregations, set `manual` and try different `time_span` values. The Elastic APM supplied job uses `off` for its aggregation datafeed. |
 | `runtime_mappings` | Calculated fields used only within the datafeed. Handy for creating influencer fields. |
 | Permissions | A datafeed stores the roles of the user who created or last updated it and queries with those roles' privileges. If the stored roles' privileges change, the datafeed runs with the new privileges, but adding or removing roles on that user is not reflected. To refresh the stored roles, send an empty JSON object (`{}`) to the update datafeed API. If the datafeed was created with an API key, it follows that key's privileges. |
 
 ## Order for changing settings
 
-When changing the memory limit or datafeed settings, this order is the safe one. Some settings are not applied to an open job right away, or are rejected.
+When changing the memory limit or datafeed settings, this order is the safe one. Some settings are not applied to an open job right away, or are rejected. Custom rules, filter lists and calendar events are the exception. They apply to an open job right away, so you do not need to close it ([05](../05-noise-and-exceptions/#custom-rules), [10](../10-operating-loop/#when-does-a-change-take-effect)).
 
 ```json
 POST _ml/datafeeds/datafeed-<job_id>/_stop
@@ -251,7 +251,7 @@ Elastic Agent Builder can create anomaly detection jobs through conversation. It
 | Before enabling alerts | Write success criteria first, run on historical data, match against known incidents, count the alert volume |
 | Alert rules | An Anomaly detection rule together with a jobs health rule |
 | Split jobs | Combine them with the overall buckets API and `top_n`. Give jobs `groups` |
-| Order of setting changes | Stop the datafeed and close the job, change it, check the datafeed with `_preview`, then reopen |
+| Order of setting changes | For the memory limit and datafeed, stop the datafeed and close the job, change it, check with `_preview`, then reopen. Change custom rules, filter lists and calendar events with the job open |
 | Failures | Start with `memory_status`. If failed, force stop and force close, then restart; if it repeats, read the node logs |
 | Broken model | Revert a snapshot or reset |
 | Quality in production | Recheck with the same validation method, adding new incidents to the list |

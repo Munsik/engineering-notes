@@ -1,7 +1,7 @@
 ---
 title: Bucket span and data preparation
 description: How to choose a bucket span, how much data training needs, filtering in the datafeed, late-arriving data, and sparse data and aggregated input.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
 sidebar:
   label: 02. Bucket span and data
   order: 2
@@ -18,7 +18,7 @@ Elasticsearch and Kibana 9.x. The official documentation was rechecked in Novemb
 ## Bucket span
 
 The bucket span is the analysis resolution, and also a floor: no alert can arrive faster than one bucket span.
-The API default is `5m`, and values between 5 minutes and 1 hour are typical. It must divide a day into a whole number of buckets.
+The API default is `5m`, and values between 5 minutes and 1 hour are typical. Most periodic patterns follow a daily cycle, so the official documentation says values that divide an hour or a day cleanly work best ([Working with anomaly detection at scale](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)).
 Choose it by weighing the resolution you want, how often data arrives, how long anomalies usually last, and how quickly you need the alert.
 
 Elastic's prebuilt jobs use quite different bucket spans depending on what they watch.
@@ -103,7 +103,7 @@ An aggregation datafeed lets the data nodes summarize data before passing it on,
 - Aggregation names must match field names, and the job must set `summary_count_field_name`.
 - The recommended interval is one tenth of the bucket span for metric and sum functions, and equal to the bucket span for count and rare.
 - Use a `composite` aggregation when field cardinality is over 1,000.
-- The recommended `chunking_config.mode` is `manual` with aggregations and `auto` without.
+- `chunking_config.mode` defaults to `auto`. To tune search speed for an aggregation datafeed, the official documentation suggests setting it to `manual` and trying different `time_span` values. The Elastic APM supplied job uses `off`.
 
 A real example of reading an APM metrics index with a `composite` aggregation is in [A2 in article 09](../09-manufacturing-aiops/#a2-key-mes-transactions-mes-apm-key-tx).
 
@@ -111,7 +111,7 @@ A real example of reading an APM metrics index with a `composite` aggregation is
 
 | Decision | Guide |
 | --- | --- |
-| Bucket span | The lower bound on alert speed. Usually 5 minutes to 1 hour, dividing a day evenly. Short for rare, smaller to catch short spikes |
+| Bucket span | The lower bound on alert speed. Usually 5 minutes to 1 hour, a value that divides an hour or a day cleanly. Short for rare, smaller to catch short spikes |
 | Training period | Three weeks or more for periodic data. No alerts before that |
 | Data not worth analyzing | Exclude it in the datafeed query with `term` filters |
 | Late data | Set `query_delay` to a high percentile of the real ingest delay plus some margin |

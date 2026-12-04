@@ -1,7 +1,7 @@
 ---
 title: "Answering security review questions: answers by item and the settings to show as evidence"
 description: The items a security review (a customer's internal review of a product's security controls before approval, common at large Korean enterprises and financial institutions) asks about Elastic, and how to answer them. For authentication, authorization, encryption, auditing, data location, external AI services and patching, which settings and records to show as evidence, linked to the other articles in this collection.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
 sidebar:
   label: 05. Security review
   order: 5
@@ -44,7 +44,7 @@ The first thing to submit is the architecture and data flow: data sources, inges
 | Is access scoped by duty? | Duty roles and data roles, mapped to SSO groups | Role list, role mappings ([01](../01-roles-and-spaces/)) |
 | Is data hidden by team within one store? | Split indices or DLS, and FLS for sensitive fields | Role definitions, search results compared by role ([02](../02-dls-fls/)) |
 | Who has admin privileges? | The list of accounts with `superuser` | `GET _security/user`, role mappings |
-| History of permission changes | `security_config_change` in the audit log. Cannot be dropped by ignore policies | [03](../03-audit-log/) |
+| History of permission changes | `security_config_change` in the audit log. Cannot be dropped by ignore policies. Up to 9.5 the event does not name who made the change, so show it together with the `access_granted` event of the same request | [03](../03-audit-log/#audit-questions-as-queries) |
 | Control at the menu level | Kibana feature privileges per space | Kibana privileges in the role |
 
 ## Encryption

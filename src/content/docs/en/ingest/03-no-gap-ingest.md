@@ -1,7 +1,7 @@
 ---
 title: "Keeping logs flowing when a collector stops"
 description: Starting from the fact that Logstash and Elastic Agent have no clustering, where gaps appear for each kind of source, and how to build gap-free ingest with sender-side load balancing, L4 load balancing, Kafka, persistent queues and rolling upgrades.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -211,7 +211,7 @@ Three Kafka output settings affect loss:
 
 - Set ACK reliability to Wait for all replicas to commit instead of the default Wait for local commit. The default acknowledges once the leader writes, so if the leader dies before replicating, the event can be lost. Do not wait loses events silently on errors.
 - Start with a single Default topic. If sources differ a lot in retention or throughput, split by `data_stream.dataset`. When you split topics, add them to the Topics list of the back-end integration too.
-- Set Kafka's `log.message.timestamp.type` to LogAppendTime instead of the default CreateTime. Agent puts the event's original time in the Kafka message timestamp, so events older than the retention period (backlogged file logs, for example) are deleted as soon as they reach Kafka. From Kafka 3.6, messages with a large time difference may be rejected outright.
+- Set Kafka's `log.message.timestamp.type` to LogAppendTime instead of the default CreateTime. Agent puts the event's original time in the Kafka message timestamp, so events older than the retention period (backlogged file logs, for example) are deleted as soon as they reach Kafka. From Kafka 3.6, if `log.message.timestamp.before.max.ms` or `after.max.ms` is set on the broker or topic, messages with a large time difference may be rejected. The check runs only with CreateTime, not with LogAppendTime.
 
 The ACK reliability and timestamp behavior come from [Kafka output settings](https://www.elastic.co/docs/reference/fleet/kafka-output-settings). The timestamp is a Kafka broker or topic setting, not an Agent setting, so decide it together with the team that runs Kafka.
 

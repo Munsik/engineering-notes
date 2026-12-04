@@ -1,7 +1,7 @@
 ---
 title: Job design
 description: The parts of an anomaly detection job, how the Kibana wizards differ, when to group detectors in one job or split them, and how to design partition, by, over and influencers.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
 sidebar:
   label: 01. Job design
   order: 1
@@ -45,7 +45,7 @@ You decide what to look at and at what granularity. Finding periodicity and adap
 | Component | What it does | Worth knowing |
 | --- | --- | --- |
 | datafeed | Reads data from Elasticsearch and passes it to the job. Settings such as `query`, `frequency`, `query_delay` and `aggregations` live here. | A job has exactly one datafeed. It is also where you filter out data you do not want analyzed. |
-| bucket span | The time interval used to summarize and model the data. The default is `5m`, and values between 5 minutes and 1 hour are typical. | It must divide a day evenly. It cannot change after the job is created. |
+| bucket span | The time interval used to summarize and model the data. The default is `5m`, and values between 5 minutes and 1 hour are typical. | Values that divide an hour or a day cleanly work best. It cannot change after the job is created. |
 | detector | Defines which function to apply to which field, and how to split the data (`by`, `over`, `partition`). | A job can have several, but after creation you cannot add, remove or change any of them. |
 | influencer | A field that may explain an anomaly. Usually the `by`, `over` and `partition` fields, but fields not used in any detector work too. | With several detectors, influencers are a good idea because they roll results up by entity. |
 | model | The baseline that holds past patterns. It stays in memory and keeps updating while the job is open. | There is one `model_memory_limit` per job. |

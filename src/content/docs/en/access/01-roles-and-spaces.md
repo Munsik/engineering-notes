@@ -1,7 +1,7 @@
 ---
 title: "Designing roles and spaces: split by duty and data boundary, not by person"
 description: How to split roles and Kibana spaces when several teams share Elastic. What Elasticsearch cluster and index privileges and Kibana feature privileges each block, why a space is not a data boundary, how to map SSO groups to roles, and how combining several roles can widen access, with lab measurements.
-translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
+translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
 sidebar:
   label: 01. Roles and spaces
   order: 1
@@ -120,10 +120,12 @@ POST _security/user/_has_privileges
     { "names": ["logs-payment-*", "logs-hr-*"], "privileges": ["read"] }
   ],
   "application": [
-    { "application": "kibana-.kibana", "resources": ["space:payment"], "privileges": ["feature_discover.read"] }
+    { "application": "kibana-.kibana", "resources": ["space:payment"], "privileges": ["feature_discover_v2.read"] }
   ]
 }
 ```
+
+In Kibana 9.x the Discover feature ID is `discover_v2`. Roles created in the 9.x UI store `feature_discover_v2.*` privileges, so check with the same name. For other features, look up the current names with `GET _security/privilege/kibana-.kibana` first.
 
 `_has_privileges` answers for the caller. To check as another user, log in as that user, or create a short-lived API key with the same role descriptors and call it with that key. That is how the measurements in this article and in [02](../02-dls-fls/) were made.
 
