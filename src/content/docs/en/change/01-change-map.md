@@ -1,7 +1,7 @@
 ---
 title: What changes and how to manage it
 description: Splits what changes in an Elastic environment into four layers (platform, cluster configuration, data definitions, Kibana objects) and sets the source of truth and the way to apply, roll back and verify changes for each. Also covers changes you cannot roll back, choosing tools for managing as code, drift checks, change tracking and CI/CD account design.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+translatedFrom: 302b4238ef50b1fdb11a2abc8022c97c238c2f67
 sidebar:
   label: 01. What changes
   order: 1
@@ -39,7 +39,7 @@ How carefully to plan a change depends on whether you can roll it back.
 | Deleting indices or documents | Only with a snapshot | Deletes are applied to replicas as well |
 | Template, pipeline and ILM policy changes | Yes | Apply the previous definition again. Indices created and documents processed in the meantime are not changed retroactively |
 | Dashboard and rule changes | Yes | Only if the previous definition still exists. If you edit directly in production Kibana, it does not |
-| Integration upgrades | Limited | Fleet can sometimes roll back to the previous version, but documents already processed by the new version and backing indices created since stay as they are (unverified) |
+| Integration upgrades | Limited | Fleet integration rollback (GA from Stack 9.3) returns the package, integration policies and assets to the previous version. It works only within 7 days of the upgrade (adjustable with `xpack.fleet.integrationRollbackTTL`), needs access to the integration policies in every space, and depends on the subscription. After a rollback, automatic upgrades stay off for that integration until you upgrade it manually ([Roll back an integration](https://www.elastic.co/docs/reference/fleet/roll-back-integration)). Documents already processed by the new version and backing indices created since stay as they are |
 | Losing the encryption key | No | If you lose `xpack.encryptedSavedObjects.encryptionKey`, the connector and rule secrets encrypted with it can no longer be read ([05](../05-kibana-objects/#encryption-key)) |
 
 Try changes you cannot roll back in a test environment first. For changes you can roll back, keeping the definition in Git is often enough.

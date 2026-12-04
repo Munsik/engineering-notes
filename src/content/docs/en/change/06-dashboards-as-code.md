@@ -1,7 +1,7 @@
 ---
 title: Managing dashboards as code and deploying them with CI/CD
 description: Build a pipeline that keeps dashboard definitions in Git with the Kibana Dashboards API, reviews them through pull requests, and deploys the same definition to a staging space and production. Covers reference portability, repository layout, deployment scripts, a GitHub Actions example, post-deployment checks, drift policy and a comparison with Terraform.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 302b4238ef50b1fdb11a2abc8022c97c238c2f67
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
@@ -98,7 +98,7 @@ The file name is the dashboard ID. `web-logs-overview.json` is deployed with `PU
 
 ### Export
 
-The GET response is split into `id`, `data`, `meta` and `warnings`. `data` is the dashboard definition, and `meta` holds the creation and update times, the user who updated it and an internal version ([Get a dashboard](https://www.elastic.co/docs/api/kibana/operation/operation-get-dashboard)). Store only `data` in Git. `meta` differs per environment and changes every time, which clutters diffs.
+The GET response is split into `id`, `data` and `meta`, and `warnings` is added when some properties failed validation. `data` is the dashboard definition, and `meta` holds the creation and update times, the user who updated it and an internal version ([Get a dashboard](https://www.elastic.co/docs/api/kibana/operation/operation-get-dashboard)). Store only `data` in Git. `meta` differs per environment and changes every time, which clutters diffs.
 
 ```bash
 #!/usr/bin/env bash
@@ -262,7 +262,7 @@ The most common incident I have heard of in the field is starting without a poli
 
 ## What to watch in production
 
-- Time range: putting `time_range` in the dashboard definition saves it with the dashboard. I could not find in the documentation how to define a dashboard through the API without saving a time range (unverified).
+- Time range: putting `time_range` in the dashboard definition saves it with the dashboard, and opening the dashboard switches to that range. Leave it out and the dashboard does not store a time range, so it keeps whatever range the user was looking at. In the lab (Kibana 9.5.5), a dashboard sent with `PUT` without `time_range` had `timeRestore: false` in its saved object, and one with it had `true`. This is the same as turning off **Store time with dashboard** in the UI.
 - Unsupported panels: dashboards with Maps panels cannot be written through the API. Manage those with saved objects NDJSON, or replace the map panel with another panel.
 - If drilldowns and links panels point to other dashboards by ID, those dashboards must be deployed with the same ID too. Include them in the deployment list.
 - Deploy library visualizations shared by several dashboards with the Visualizations API first, and the dashboards after.

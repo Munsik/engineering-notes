@@ -1,7 +1,7 @@
 ---
 title: "Building the retrieval layer for semantic search and RAG: document prep, chunking, embeddings, hybrid, rerank"
 description: The order in which to set up the retrieval layer that decides answer quality in RAG and semantic search. Document cleanup, chunk boundaries and size, embedding model and dimensions, how to combine lexical and semantic results, and where to rerank are decided product-neutrally first, then implemented in Elastic with semantic_text, the Jina models on EIS and retrievers, measured on Korean documents.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 302b4238ef50b1fdb11a2abc8022c97c238c2f67
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
@@ -301,7 +301,7 @@ Wrap another retriever with the `text_similarity_reranker` retriever and use a J
 | Model | Endpoint | Method | Input |
 | --- | --- | --- | --- |
 | jina-reranker-v2-base-multilingual | `.jina-reranker-v2-base-multilingual` | Cross-encoder, one document at a time | 1K tokens. Longer input is split automatically |
-| jina-reranker-v3 | `.jina-reranker-v3` | Listwise, reads candidates together | Listed as GA in EIS supported models. The input limit is not in the Jina model docs (unverified) |
+| jina-reranker-v3 | `.jina-reranker-v3` | Listwise, reads candidates together | 131K tokens, up to 64 documents at once (per the [Jina release post](https://jina.ai/news/jina-reranker-v3-0-6b-listwise-reranker-for-sota-multilingual-retrieval/)). Whether EIS applies the same limits is not in the Elastic documentation (unverified) |
 | jina-reranker-v3.5 | `.jina-reranker-v3.5` | Listwise | 131K tokens |
 
 ```json
