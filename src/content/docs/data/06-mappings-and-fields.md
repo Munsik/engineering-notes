@@ -43,7 +43,8 @@ index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_
 | 20,000 | 547KB | 19.5MB | 1,202ms | 640ms |
 | 50,000 | 1.3MB | 48.8MB | 2,764ms | 1,932ms |
 
-- heap 추정치는 필드(mapper) 하나에 1,024 byte로 늘었습니다. 이 값이 **index 하나마다** 붙습니다. 필드 5만 개짜리 backing index가 data node에 300개 있으면 추정치만 약 14GB입니다(계산).
+- heap 추정치는 필드(mapper) 하나에 1,024 byte씩 늘었습니다. 측정값이 아니라 계산식입니다. Elasticsearch는 index마다 mapper 수에 1KiB를 곱해 `total_estimated_overhead`를 냅니다(소스 `IndexService.getNodeMappingStats`). 그래서 이 열은 실제 heap 사용량이 아니라 Elasticsearch가 쓰는 추정 기준으로 읽습니다.
+- 이 추정은 **index 하나마다** 붙습니다. 같은 기준으로 계산하면 필드 5만 개짜리 backing index가 data node에 300개 있을 때 추정치만 약 14GB입니다. 실제 heap이 정확히 이만큼인지는 이 실험으로 확인하지 않았습니다.
 - 첫 문서와 두 번째 문서의 차이가 mapping 갱신에 든 시간입니다. 단일 노드라 노드 사이 전파 시간은 들어 있지 않습니다. 노드가 많으면 더 걸립니다.
 
 ### 한도를 올린 결과: 현장 사례

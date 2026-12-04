@@ -68,7 +68,7 @@ PUT _cluster/settings
 }
 ```
 
-ignore policy는 조건을 모두 만족하는 event만 뺍니다. 위 설정은 "수집 계정이 logs, metrics에 쓰는 event"만 빼고, 같은 계정이 다른 index에 접근하면 남깁니다. `security_config_change`(사용자, role, API key 변경)는 ignore policy로 뺄 수 없습니다. 권한 변경 기록은 항상 남습니다.
+ignore policy는 조건을 모두 만족하는 event만 뺍니다. 위 설정은 "수집 계정이 logs, metrics에 쓰는 event"만 빼고, 같은 계정이 다른 index에 접근하면 남깁니다. `security_config_change`(사용자, role, API key 변경)는 ignore policy로 뺄 수 없습니다. 다만 `events.exclude`로 종류 전체를 빼면 남지 않습니다([Logfile audit events ignore policies](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/logfile-audit-events-ignore-policies)). 이 event가 exclude 목록에 들어가지 않았는지 점검 항목에 넣습니다.
 
 ### 요청 본문
 
@@ -89,23 +89,48 @@ ignore policy는 조건을 모두 만족하는 event만 뺍니다. 위 설정은
 
 ## 감사 질문을 query로
 
-감사 담당자가 자주 묻는 질문을 미리 query로 만들어 둡니다. 아래는 Elastic Agent의 Elasticsearch integration으로 수집한 audit log를 가정한 query입니다. lab에서 audit을 켜지 못해 field 이름은 실제 index에서 확인하지 못했습니다(확인 필요). `event.action`, `user.name`처럼 audit event 문서에 있는 값을 기준으로 썼고, 수집한 index의 mapping을 보고 맞춰 씁니다.
+감사 담당자가 자주 묻는 질문을 미리 query로 만들어 둡니다. 아래는 Elastic Agent의 Elasticsearch integration으로 수집한 audit log를 가정한 query입니다. lab에서 audit을 켜지 못해 실제 문서로 돌려 보지는 못했습니다. 필드 이름은 integration의 ingest pipeline과 field 정의(elastic/integrations의 `elasticsearch` 패키지 `data_stream/audit`, 2026년 12월 main 브랜치)로 확인했습니다.
+
+integration을 거치면 원본 audit event의 필드가 이렇게 바뀝니다.
+
+| 원본 audit event | integration으로 수집한 문서 | 메모 |
+| --- | --- | --- |
+| `event.type`(`transport`, `rest`, `security_config_change` 등) | `elasticsearch.audit.layer` | `event.type`에는 다른 값이 들어감 |
+| `event.action`(`access_granted`, `put_role` 등) | `event.action` | |
+| `action`(transport action 이름) | `elasticsearch.audit.action` | 예: `cluster:admin/xpack/security/role/put` |
+| `request.id` | `elasticsearch.audit.request.id` | 같은 요청의 event끼리 묶는 키 |
+| 변경 대상 사용자(`put.user.name`, `change.disable.user.name` 등) | `user.name` | 변경한 사람이 아님 |
+| `put` 아래의 변경 내용 | 지워짐 | 원문은 `message`에 남음 |
 
 ```sql
 // 특정 index에 접근한 사용자와 횟수(지난 7일)
 FROM logs-elasticsearch.audit-*
-| WHERE @timestamp > NOW() - 7 days
-  AND event.action == "access_granted"
-  AND elasticsearch.audit.indices LIKE "logs-hr-*"
+| WHERE @timestamp > NOW() - 7 days AND event.action == "access_granted"
+| MV_EXPAND elasticsearch.audit.indices
+| WHERE elasticsearch.audit.indices LIKE "logs-hr-*"
 | STATS requests = COUNT(*) BY user.name
 | SORT requests DESC
 ```
 
+`elasticsearch.audit.indices`는 요청 하나가 여러 index를 건드리면 값이 여러 개입니다. ES|QL은 따로 적지 않은 함수가 다중 값에 `null`을 돌려준다고 설명하므로([Multivalued fields](https://www.elastic.co/docs/reference/query-languages/esql/esql-multivalued-fields)), `MV_EXPAND`로 펼친 뒤 거릅니다. 펼치면 요청 하나가 index 수만큼 세어집니다.
+
 ```sql
-// 권한 변경 기록(role, API key, role mapping)
+// 권한 변경 기록(사용자, role, role mapping, API key)
 FROM logs-elasticsearch.audit-*
-| WHERE @timestamp > NOW() - 30 days AND event.action == "security_config_change"
-| KEEP @timestamp, user.name, elasticsearch.audit.put, elasticsearch.audit.delete, elasticsearch.audit.create, elasticsearch.audit.invalidate
+| WHERE @timestamp > NOW() - 30 days AND elasticsearch.audit.layer == "security_config_change"
+| KEEP @timestamp, event.action, user.name, elasticsearch.audit.request.id, message
+| SORT @timestamp DESC
+```
+
+이 query의 `user.name`은 변경된 사용자입니다. 9.5까지는 `security_config_change` event에 변경한 사람의 필드가 없습니다. 9.6부터 `xpack.security.audit.logfile.events.emit_security_config_change_actor`를 켜면 들어가고, 기본값은 `false`입니다([Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events)). 변경한 사람은 같은 `request.id`를 가진 `access_granted` event에서 찾습니다.
+
+```sql
+// 권한 변경 요청을 보낸 사람(같은 request.id의 access_granted)
+FROM logs-elasticsearch.audit-*
+| WHERE @timestamp > NOW() - 30 days
+  AND event.action == "access_granted"
+  AND elasticsearch.audit.action LIKE "cluster:admin/xpack/security/*"
+| KEEP @timestamp, user.name, elasticsearch.audit.action, elasticsearch.audit.request.id, source.ip
 | SORT @timestamp DESC
 ```
 

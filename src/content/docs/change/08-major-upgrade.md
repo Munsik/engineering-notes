@@ -104,7 +104,7 @@ GET kbn:/api/upgrade_assistant/status
 | plugin | 목표 버전용 plugin이 있는지([07](../07-cluster-config/#plugin)) |
 | Kibana 메모리 | Platinum, Enterprise는 9.x 전에 Kibana 인스턴스를 2GB 이상으로. 부족하면 detection rule, reporting, workflow, Agent Builder 같은 기능이 중단될 수 있음 |
 | monitoring 클러스터 | 운영 클러스터보다 먼저 올림. 감시 대상과 같거나 새 버전이어야 함 |
-| remote cluster | cross-cluster search: 9.x는 이전 마이너, 같은 버전, 같은 메이저의 더 새 마이너만 검색 가능. CCR: follower가 같거나 새 버전 |
+| remote cluster | cross-cluster search: 9.x는 이전 마이너, 같은 버전, 같은 메이저의 더 새 마이너만 검색 가능. 8.19는 모든 9.x 원격을 검색할 수 있지만 9.x는 8.19 원격을 검색하지 못하므로, 원격 클러스터를 먼저 올리고 검색하는 쪽 클러스터를 나중에 올림([CCS supported configurations](https://www.elastic.co/docs/explore-analyze/cross-cluster-search#ccs-supported-configurations)). CCR: follower가 같거나 새 버전 |
 | ML job | 업그레이드 중 부하를 줄이려면 닫았다가 끝나고 엶(선택) |
 | managed 자산 | 수정된 managed template, pipeline, ILM이 없는지, 9.3의 policy 이름 변경 대상인지([03](../03-managed-assets/#업그레이드-전-점검-항목)) |
 | integration | 자동 업그레이드되는 integration과 index mode 변경 여부 |

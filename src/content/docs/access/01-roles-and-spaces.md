@@ -119,10 +119,12 @@ POST _security/user/_has_privileges
     { "names": ["logs-payment-*", "logs-hr-*"], "privileges": ["read"] }
   ],
   "application": [
-    { "application": "kibana-.kibana", "resources": ["space:payment"], "privileges": ["feature_discover.read"] }
+    { "application": "kibana-.kibana", "resources": ["space:payment"], "privileges": ["feature_discover_v2.read"] }
   ]
 }
 ```
+
+Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에서 만든 role에는 `feature_discover_v2.*` 권한이 저장되므로, 점검할 때도 같은 이름을 씁니다. 다른 feature도 `GET _security/privilege/kibana-.kibana`로 지금 쓰는 이름을 먼저 확인합니다.
 
 `_has_privileges`는 호출한 사람의 권한을 답합니다. 다른 사용자로 확인하려면 그 사용자로 로그인하거나, 같은 role descriptor로 짧은 만료의 API key를 만들어 호출합니다. 이 글과 [02](../02-dls-fls/)의 실측도 그렇게 했습니다.
 

@@ -182,13 +182,13 @@ job과 detector의 `description`에는 무엇을 왜 보는지 자세히 적어 
 | `frequency` | 실시간으로 조회하는 주기. 기본은 bucket span(짧을 때)이나 그 일부입니다. aggregation을 쓰면 interval로 나누어떨어져야 합니다. |
 | `delayed_data_check_config` | 늦게 들어온 데이터 검사. 기본 `check_window`는 2시간과 bucket span 8배 중 큰 값입니다. |
 | `max_empty_searches` | 데이터를 한 번도 못 본 실시간 datafeed를 빈 조회 N번 뒤 자동으로 멈추고 job도 닫습니다. 기본값은 없어서, 지정하지 않으면 계속 돕니다. Elastic Security 제공 job은 10입니다. |
-| `chunking_config` | 긴 기간을 나눠서 조회합니다. aggregation이 없으면 `auto`, 있으면 `manual`이 권장값입니다. |
+| `chunking_config` | 긴 기간을 나눠서 조회합니다. 기본은 `auto`입니다. aggregation을 쓰는 datafeed의 검색 속도를 조정해야 할 때 `manual`로 두고 `time_span`을 바꿔 가며 시험합니다. Elastic APM 제공 job은 aggregation datafeed에 `off`를 씁니다. |
 | `runtime_mappings` | datafeed 안에서만 쓰는 계산 field. influencer용 field를 만들 때 편합니다. |
 | 권한 | datafeed는 만들거나 마지막으로 고친 사용자의 role을 저장해 두고 그 role의 권한으로 조회합니다. 저장된 role 자체의 권한이 바뀌면 바뀐 권한으로 돌지만, 그 사용자에게 다른 role을 붙이거나 떼는 건 반영되지 않습니다. 저장된 role을 갱신하려면 update datafeed API에 빈 JSON(`{}`)을 보냅니다. API key로 만들었다면 그 key의 권한을 따릅니다. |
 
 ## 설정을 바꾸는 순서
 
-메모리 한도나 datafeed 설정을 바꿀 때는 아래 순서를 따르는 게 안전합니다. 열린 job에는 바로 적용되지 않거나 거부되는 설정이 있기 때문입니다.
+메모리 한도나 datafeed 설정을 바꿀 때는 아래 순서를 따르는 게 안전합니다. 열린 job에는 바로 적용되지 않거나 거부되는 설정이 있기 때문입니다. custom rule, filter list, calendar event는 예외입니다. 열린 job에 바로 반영되므로 job을 닫지 않아도 됩니다([05](../05-noise-and-exceptions/#custom-rule), [10](../10-operating-loop/#바꾸면-언제부터-반영되나)).
 
 ```json
 POST _ml/datafeeds/datafeed-<job_id>/_stop
@@ -250,7 +250,7 @@ Elastic Agent Builder와 대화하면서 anomaly detection job을 만드는 기�
 | alert 켜기 전 | 성공 기준을 먼저 적고, 과거 데이터로 돌려 알려진 사건과 맞춰 보고, 알림 양을 셈 |
 | alert rule | Anomaly detection rule과 jobs health rule을 함께 |
 | job을 나눴을 때 | overall buckets API와 `top_n`으로 묶어 봄. job에는 `groups` |
-| 설정 변경 순서 | datafeed를 멈추고 job을 닫은 뒤 바꾸고, datafeed는 `_preview`로 확인한 다음 다시 엶 |
+| 설정 변경 순서 | 메모리 한도와 datafeed는 datafeed를 멈추고 job을 닫은 뒤 바꾸고, `_preview`로 확인한 다음 다시 엶. custom rule, filter list, calendar event는 열린 채로 바꿈 |
 | 장애 | `memory_status`부터. failed면 force stop, force close 뒤 재시작, 반복되면 node 로그 |
 | 모델이 망가졌을 때 | snapshot revert나 reset |
 | 운영 중 품질 | 같은 검증 방법으로 새 장애를 사건 목록에 더해 다시 점검 |
