@@ -342,6 +342,38 @@ window.expKnnSegments = async ({ suffix = '-seg40', docs = 30000, dims = 384, ba
 };
 
 // ---------- 정리 ----------
+// ---------- 실험 D2: copy마다 다른 merge policy ----------
+// replica 없이 index를 만들고 dynamic mapping으로 @timestamp를 date로 만든 뒤 replica를 1로 늘립니다.
+// primary는 mapping 전에, replica는 mapping 뒤에 열리므로 primary는 Tiered, replica는 time-based로 판정됩니다.
+// data node가 2대 이상이어야 replica가 할당됩니다. 2026-12-04 ECH 9.5.5에서 2회 실행했습니다.
+window.expPolicyPerCopy = async ({ suffix = '', total = 300000 } = {}) => {
+  const index = 'segments-lab-policy-copy' + suffix;
+  await es('DELETE', '/' + index + '?ignore_unavailable=true');
+  await es('PUT', '/' + index, { settings: { number_of_shards: 1, number_of_replicas: 0, refresh_interval: '1s' } });
+  await es('PUT', '/' + index + '/_doc/0?refresh=true', { '@timestamp': new Date().toISOString(), message: 'first' });
+  await es('PUT', '/' + index + '/_settings', { index: { number_of_replicas: 1 } });
+  await es('GET', '/_cluster/health/' + index + '?wait_for_status=green&timeout=60s');
+  const t0 = Date.now() - 3600e3;
+  for (let b = 0; b < total / 2000; b++) {
+    const lines = [];
+    for (let i = 0; i < 2000; i++) {
+      const n = b * 2000 + i;
+      lines.push('{"index":{}}', JSON.stringify({ '@timestamp': new Date(t0 + n * 10).toISOString(), message: 'log line ' + n, svc: 'svc-' + (n % 20) }));
+    }
+    await es('POST', '/' + index + '/_bulk', lines.join('\n') + '\n', true);
+    await sleep(150);
+  }
+  await sleep(10000);
+  const s = (await es('GET', '/' + index + '/_stats/merge,docs?level=shards')).body;
+  const seg = (await es('GET', '/_cat/segments/' + index + '?format=json&h=prirep')).body;
+  const count = {};
+  for (const x of seg) count[x.prirep] = (count[x.prirep] || 0) + 1;
+  return s.indices[index].shards['0'].map((c) => ({
+    copy: c.routing.primary ? 'primary' : 'replica', docs: c.docs.count, merges: c.merges.total,
+    merged_docs: c.merges.total_docs, segments: count[c.routing.primary ? 'p' : 'r'],
+  }));
+};
+
 window.cleanup = () => es('DELETE', '/segments-lab-*');
 
-console.log('loaded: expRefresh(), expUpdate(), expPolicy(), expForceMergeSnapshot(), expForceMergePeak(), expKnn(), expKnnSegments(), cleanup()');
+console.log('loaded: expRefresh(), expUpdate(), expPolicy(), expPolicyPerCopy(), expForceMergeSnapshot(), expForceMergePeak(), expKnn(), expKnnSegments(), cleanup()');

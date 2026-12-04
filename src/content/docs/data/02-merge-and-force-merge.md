@@ -15,7 +15,7 @@ segment가 무엇이고 왜 쌓이는지는 [01. Segment 생명주기](../01-seg
 :::note[기준]
 - Elasticsearch 9.5.5(Lucene 10.5.1) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - merge policy 세부 설정과 기본값은 현재 공식 문서에 따로 정리돼 있지 않아 Elasticsearch 9.5.5 빌드 commit(`48acba6`)과 Lucene 10.5.1 소스로 확인했습니다. 해당 문장마다 근거 파일을 적었습니다.
-- 실측은 [01](../01-segments/)과 같은 환경입니다. Elastic Cloud Hosted 9.5.5, hot node 2대(노드당 RAM 8GB, JVM heap 4GB, vCPU 2), primary 1개, replica 0개 index입니다. 실험 코드와 결과는 [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge)에 있습니다.
+- 실측은 [01](../01-segments/)과 같은 환경입니다. Elastic Cloud Hosted 9.5.5, hot node 2대(노드당 RAM 8GB, JVM heap 4GB, vCPU 2), primary 1개, replica 0개 index입니다. copy별 merge policy 실험만 replica 1개입니다. 실험 코드와 결과는 [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge)에 있습니다.
 - `only_expunge_deletes`의 policy별 차이와 merge disk watermark 동작은 로컬 Elasticsearch 9.5.5 단일 노드에서 추가로 확인했습니다.
 - force merge는 Elastic Cloud Serverless에서는 쓸 수 없습니다([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 :::
@@ -60,7 +60,16 @@ TieredMergePolicy는 상한의 절반(2.5GB)을 넘는 segment를 삭제 비율�
 `@timestamp`가 있는지는 shard의 engine을 만들 때만 봅니다(소스 `IndexShard.java`의 `newEngineConfig`). engine은 shard copy가 열릴 때 만들어지고, 일부 복구 과정(`rollbackEngineToGlobalCheckpoint`)에서 다시 만들어집니다.
 그래서 mapping 없이 index를 만들고 첫 문서의 `@timestamp`가 dynamic mapping으로 date가 된 경우, 그 shard는 다시 열리기 전까지 TieredMergePolicy로 움직입니다. 아래 실측으로 확인했습니다.
 
-data stream은 만들 때부터 `@timestamp` mapping이 있어야 하므로 이 문제가 없습니다. 재시작, relocation, 새 replica 할당으로 새로 열린 copy는 그 시점의 mapping으로 판정하므로, 같은 index라도 copy마다 policy가 다를 수 있습니다(확인 필요).
+data stream은 만들 때부터 `@timestamp` mapping이 있어야 하므로 이 문제가 없습니다. 재시작, relocation, 새 replica 할당으로 새로 열린 copy는 그 시점의 mapping으로 판정하므로, 같은 index라도 copy마다 policy가 다를 수 있습니다.
+
+ECH 9.5.5(data node 2대)에서 확인했습니다. replica 없이 index를 만들고 첫 문서의 `@timestamp`를 dynamic mapping으로 date가 되게 한 뒤, replica를 1로 늘렸습니다. primary는 mapping이 생기기 전에, replica는 생긴 뒤에 열린 셈입니다. 그 상태로 30만 건을 2,000건씩 넣었습니다(`refresh_interval: 1s`). 두 번 돌렸고, 칸마다 "1회차 / 2회차"입니다.
+
+| copy | 열린 시점 | merge 횟수 | merge가 다시 쓴 문서 | 적재 후 segment |
+| --- | --- | --- | --- | --- |
+| primary | mapping 전 | 5 / 5 | 71.4만 / 69.4만 | 2 / 3 |
+| replica | mapping 후 | 1 / 1 | 22.8만 / 22.8만 | 12 / 12 |
+
+primary는 Tiered, replica는 LogByteSize처럼 움직였습니다. copy는 merge를 각자 하므로, 문서가 같아도 copy마다 segment 수와 merge 부하가 다릅니다. 어느 copy가 검색을 받느냐에 따라 응답 시간이 달라질 수 있습니다. 판정은 copy가 열릴 때 하므로, index를 다시 열면(close/open) 모든 copy가 같은 판정을 받습니다.
 
 일반 index에 `@timestamp`를 넣을지는 쓰기 패턴을 보고 정합니다.
 

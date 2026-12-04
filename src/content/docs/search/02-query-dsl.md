@@ -47,7 +47,16 @@ filter context라고 해서 모두 cache에 들어가지는 않습니다([Node q
 | `filter` | 0.0 | 3 | 84 |
 | `filter`에 `term` 하나만 | 0.0 | 0 | 0 |
 
-`filter`에 둔 쪽이 `terms`, `range`와 둘을 묶은 조건까지 cache에 올렸습니다. `term` 하나만 둔 경우는 문서 설명대로 한 번도 cache되지 않았습니다. `must`에서도 항목 하나가 cache에 들어갔는데, 공식 문서는 filter context 밖의 query는 cache 대상이 아니라고 설명하므로 어느 절이 들어갔는지는 확인하지 못했습니다(확인 필요). 100만 건 단일 segment에서는 두 방식 모두 수 ms 안이라 시간 차이는 의미 있게 재지 못했습니다. 점수 계산과 cache의 차이는 문서 수와 동시 요청이 늘수록 커집니다.
+`filter`에 둔 쪽이 `terms`, `range`와 둘을 묶은 조건까지 cache에 올렸습니다. `term` 하나만 둔 경우는 문서 설명대로 한 번도 cache되지 않았습니다. `must`에서도 항목 하나가 cache에 들어갔습니다. 100만 건 단일 segment에서는 두 방식 모두 수 ms 안이라 시간 차이는 의미 있게 재지 못했습니다. 점수 계산과 cache의 차이는 문서 수와 동시 요청이 늘수록 커집니다.
+
+`must`에서 cache에 들어간 것은 `terms`였습니다. ECH 9.5.5에서 20만 건, segment 1개인 index로 `must`에 조건을 하나씩, 둘씩 넣어 40번씩 보냈습니다.
+
+| `must`에 둔 조건 | query cache에 새로 들어간 항목 |
+| --- | --- |
+| `term`, `range`, `term` + `range` | 0 |
+| `terms`, `term` + `terms`, `terms` + `range`, 셋 모두 | 1 |
+
+`must`의 `terms`는 점수가 1로 고정됩니다. Lucene은 term이 16개 이하인 `terms`를 segment마다 `ConstantScoreQuery`로 바꿔 실행하고, `ConstantScoreQuery`는 안쪽 query를 점수 없이 실행하므로 query cache를 거칩니다(Lucene 소스 `AbstractMultiTermQueryConstantScoreWrapper.java`, `ConstantScoreQuery.java`). 점수를 계산하는 절은 cache 대상이 아니라는 설명과 어긋나지 않습니다. `terms`가 안에서 점수 없는 query로 바뀌었을 뿐입니다.
 
 ![Search Profiler. `must`에 둔 조건은 Lucene query에 `+`로, `filter`에 둔 조건은 `#`으로 표시됩니다. `#`은 점수를 계산하지 않는 절입니다.](../../../assets/search/search-profiler-must-filter.jpg)
 

@@ -1,0 +1,5 @@
+run,copy,opened,docs,merges,merged_docs,merged_bytes,throttled_ms,refreshes,segments_after_load
+1,primary,before_mapping,300001,5,714004,37728455,4659,47,2
+1,replica,after_mapping,300001,1,228001,13193467,1579,45,12
+2,primary,before_mapping,300001,5,694004,36460910,4629,48,3
+2,replica,after_mapping,300001,1,228001,12967163,1549,45,12

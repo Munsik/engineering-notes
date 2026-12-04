@@ -169,7 +169,10 @@ def exp_h():
     es("POST", f"/{idx}/_doc?refresh=true", {"message": "connection pool exhausted", "svc": "a"})
     res = {
         "after_stats": rows(f'FROM {idx} | STATS c = COUNT(*) BY message | WHERE MATCH(message, "pool")'),
+        # CONCAT은 keyword를 돌려주므로 MATCH는 값 전체가 같아야 맞는다. 단어로 찾으려면 TO_TEXT로 바꾼다.
         "after_eval_col": rows(f'FROM {idx} | EVAL m = CONCAT(message, " ", svc) | WHERE MATCH(m, "pool") | STATS c = COUNT(*)'),
+        "after_eval_col_whole_value": rows(f'FROM {idx} | EVAL m = CONCAT(message, " ", svc) | WHERE MATCH(m, "connection pool exhausted a") | STATS c = COUNT(*)'),
+        "after_eval_col_to_text": rows(f'FROM {idx} | EVAL m = TO_TEXT(CONCAT(message, " ", svc)) | WHERE MATCH(m, "pool") | STATS c = COUNT(*)'),
         "after_limit": rows(f'FROM {idx} | LIMIT 5 | WHERE MATCH(message, "pool") | STATS c = COUNT(*)'),
         "indexed_field": rows(f'FROM {idx} | WHERE MATCH(message, "pool") | STATS c = COUNT(*)'),
     }

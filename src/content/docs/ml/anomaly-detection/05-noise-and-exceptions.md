@@ -86,7 +86,8 @@ rule은 앞으로 나올 결과에만 적용됩니다. 이미 만들어진 anoma
 
 job을 닫지 않아도 됩니다. 열린 job에서 custom rule이나 rule이 쓰는 filter list를 바꾸면, 변경 뒤에 처리하는 bucket부터 반영됩니다. Elasticsearch는 바뀐 rule과 filter를 열린 job의 process에 바로 보냅니다(소스 `AutodetectCommunicator`의 `writeUpdateDetectorRulesMessage`, `writeUpdateFiltersMessage`). [10장](../10-operating-loop/#바꾸면-언제부터-반영되나)에서 lab으로 확인한 결과도 같습니다. 반면 update API 문서는 `background_persist_interval`은 job을 닫았다 다시 열어야 반영된다고 적고 있습니다.
 
-`time` condition은 조심해서 쓰세요. API에 값으로는 나와 있지만 단위와 의미에 대한 설명이 없습니다(확인 필요). 특정 시간대를 빼고 싶다면 calendar를 쓰는 게 더 분명합니다.
+`time` condition은 직접 쓸 일이 거의 없습니다. API 문서에는 값으로만 나와 있고 단위 설명이 없는데, 소스를 보면 epoch 초입니다. 비교 대상은 하루 중 시각이 아니라 절대 시각이라서, "매일 새벽 2시에서 3시"처럼 반복되는 시간대는 표현할 수 없습니다. 비교하는 시각은 count와 sum 계열이 bucket 중간 시각이고, mean, min, max 같은 metric 계열은 bucket 값이 가진 시각입니다(ml-cpp 소스 `CRuleCondition.cc`, `ModelTypes.cc`의 `sampleTime`).
+calendar의 scheduled event가 바로 이 condition으로 동작합니다. Elasticsearch는 event 하나를 bucket 경계에 맞춘 `time` condition 두 개(시작 이상, 끝 미만)로 바꿔 job에 보냅니다(Elasticsearch 소스 `ScheduledEvent.java`의 `toDetectionRule`). 특정 구간을 빼고 싶다면 calendar를 씁니다. 이름과 기간이 남아서 나중에 왜 결과가 없는지 설명하기도 쉽습니다.
 
 ## Calendar와 scheduled event
 

@@ -11,7 +11,7 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 9.5에서 활성화 방법이 바뀌어 버전별로 적었습니다.
-- 공식 문서 기준으로 썼습니다. lab(Elastic Cloud Hosted 9.5.5)은 audit log가 꺼져 있고 deployment 설정을 바꿀 권한이 없어 실제 event를 남겨 보지는 못했습니다. lab에서 확인한 것은 기본으로 들어 있는 ignore filter 설정뿐입니다.
+- Elasticsearch audit은 Elastic Cloud Hosted 9.5.5 lab에서 켜고 실제 event로 확인했습니다. `PUT _cluster/settings`로 audit을 켜고, Logs and metrics 전송 대상을 같은 deployment로 지정했습니다. 감사 query 네 개 중 세 개는 이 event로 돌려 봤고, 인증 실패 query는 event를 만들지 못했습니다. Kibana audit은 켜지 않았습니다. 실행한 요청은 [`labs/access/03-audit-log.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console)에 있습니다.
 :::
 
 ## Elasticsearch audit과 Kibana audit
@@ -43,9 +43,18 @@ PUT _cluster/settings
 }
 ```
 
-ECH에서는 Cloud 콘솔의 deployment 편집 화면에서 Elasticsearch와 Kibana의 user settings에 `xpack.security.audit.enabled: true`를 넣습니다. plan 변경이 돌고, audit log는 deployment의 logging 대상으로 지정한 monitoring deployment로 갑니다([Enable audit logging](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/enabling-audit-logs)). logging을 켜지 않은 ECH deployment는 audit을 켜도 사용자가 볼 수 있는 곳에 남지 않습니다. 순서는 monitoring deployment 준비, logs and metrics 전송 설정, audit 켜기입니다.
+ECH에서는 Cloud 콘솔의 deployment 편집 화면에서 Elasticsearch와 Kibana의 user settings에 `xpack.security.audit.enabled: true`를 넣습니다. plan 변경이 돌고, audit log는 deployment의 logging 대상으로 지정한 monitoring deployment로 갑니다([Enable audit logging](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/enabling-audit-logs)). 순서는 monitoring deployment 준비, logs and metrics 전송 설정, audit 켜기입니다.
+
+ECH 9.5.5 lab에서 실제로 해 본 결과는 이렇습니다.
+
+- Elasticsearch audit은 위 `PUT _cluster/settings`로도 켜졌습니다. 재시작은 없었습니다.
+- logs and metrics 전송을 켜기 전에는 audit을 켜도 cluster 안에 아무것도 남지 않았습니다. 노드의 audit 파일은 사용자가 열어 볼 수 없습니다.
+- 전송 대상을 같은 deployment로 지정하자 `elastic-cloud-logs-9` data stream이 생겼고, audit event는 `event.dataset: elasticsearch.audit`로 1분 안에 들어왔습니다. Filebeat의 Elasticsearch module(`fileset.name: audit`)이 수집하므로 필드 이름은 Elastic Agent integration과 같습니다.
+- 운영에서는 별도 monitoring deployment로 보냅니다. 같은 deployment로 보내면 운영 cluster 관리자가 자기 기록을 지울 수 있습니다.
 
 lab의 노드 설정을 보면 audit은 꺼져 있었지만 ignore filter는 미리 들어 있었습니다. Cloud 내부 관리 계정(`found-internal-*`, `cloud-internal-*`, `autoops-agent` 등)의 event를 남기지 않는 설정입니다. 켜자마자 내부 계정 event로 log가 넘치지 않게 미리 넣어 둔 설정으로 보입니다.
+
+그래도 양은 많았습니다. 켠 뒤 몇 분 동안 쌓인 event 2만 2천여 건 가운데 약 70%가 Kibana의 service account `elastic/kibana`였습니다. 기본 ignore 목록에는 예전 Kibana 계정 이름(`found-internal-kibana4-server`)만 있고 이 계정은 없습니다. 이 계정을 ignore policy로 빼면 양은 크게 줄지만, Kibana가 자기 권한으로 하는 작업(task manager, saved object, field 목록 조회)이 기록에서 빠집니다. 사용자가 Kibana에서 조회한 데이터는 그 사용자 이름으로 따로 남습니다. lab에서도 ES|QL 조회는 SAML로 로그인한 사용자 이름으로 남았습니다. 저는 처음에는 빼지 않고 한 달 정도 양을 본 뒤 정합니다.
 
 ## 무엇을 남길지
 
@@ -89,7 +98,13 @@ ignore policy는 조건을 모두 만족하는 event만 뺍니다. 위 설정은
 
 ## 감사 질문을 query로
 
-감사 담당자가 자주 묻는 질문을 미리 query로 만들어 둡니다. 아래는 Elastic Agent의 Elasticsearch integration으로 수집한 audit log를 가정한 query입니다. lab에서 audit을 켜지 못해 실제 문서로 돌려 보지는 못했습니다. 필드 이름은 integration의 ingest pipeline과 field 정의(elastic/integrations의 `elasticsearch` 패키지 `data_stream/audit`, 2026년 12월 main 브랜치)로 확인했습니다.
+감사 담당자가 자주 묻는 질문을 미리 query로 만들어 둡니다. 아래는 Elastic Agent의 Elasticsearch integration으로 수집한 audit log를 가정한 query입니다. 필드 이름은 integration의 ingest pipeline과 field 정의(elastic/integrations의 `elasticsearch` 패키지 `data_stream/audit`, 2026년 12월 main 브랜치)로 확인했습니다.
+ECH에서는 `FROM` 줄만 바꿉니다. 필드 이름은 같고, ECH 9.5.5 lab에서 이렇게 바꿔 돌렸습니다.
+
+```sql
+FROM elastic-cloud-logs-*
+| WHERE event.dataset == "elasticsearch.audit"
+```
 
 integration을 거치면 원본 audit event의 필드가 이렇게 바뀝니다.
 
@@ -103,16 +118,18 @@ integration을 거치면 원본 audit event의 필드가 이렇게 바뀝니다.
 | `put` 아래의 변경 내용 | 지워짐 | 원문은 `message`에 남음 |
 
 ```sql
-// 특정 index에 접근한 사용자와 횟수(지난 7일)
+// 특정 index에 접근한 사용자와 요청 수(지난 7일)
 FROM logs-elasticsearch.audit-*
 | WHERE @timestamp > NOW() - 7 days AND event.action == "access_granted"
 | MV_EXPAND elasticsearch.audit.indices
 | WHERE elasticsearch.audit.indices LIKE "logs-hr-*"
-| STATS requests = COUNT(*) BY user.name
+| STATS requests = COUNT_DISTINCT(elasticsearch.audit.request.id), events = COUNT(*) BY user.name
 | SORT requests DESC
 ```
 
-`elasticsearch.audit.indices`는 요청 하나가 여러 index를 건드리면 값이 여러 개입니다. ES|QL은 따로 적지 않은 함수가 다중 값에 `null`을 돌려준다고 설명하므로([Multivalued fields](https://www.elastic.co/docs/reference/query-languages/esql/esql-multivalued-fields)), `MV_EXPAND`로 펼친 뒤 거릅니다. 펼치면 요청 하나가 index 수만큼 세어집니다.
+`elasticsearch.audit.indices`는 요청 하나가 여러 index를 건드리면 값이 여러 개입니다. ES|QL은 따로 적지 않은 함수가 다중 값에 `null`을 돌려준다고 설명하므로([Multivalued fields](https://www.elastic.co/docs/reference/query-languages/esql/esql-multivalued-fields)), `MV_EXPAND`로 펼친 뒤 거릅니다.
+
+event 수를 그대로 세면 요청 수보다 훨씬 많이 나옵니다. Kibana에서 ES|QL query 하나를 실행하면 field 확인(`field_caps`, `resolve_fields`), shard 확인(`search_shards`), 데이터 조회(`esql/data`)가 각각 event를 남기고, 같은 동작이 REST와 transport 두 층에서 한 번씩 남기도 합니다. lab에서 한 사용자의 event는 170건이었지만 `request.id`로 묶으면 60건이었습니다. 그래서 요청 수는 `request.id`의 개수로 셉니다. `COUNT_DISTINCT`는 근사값이지만 기본 설정에서 3,000건 정도까지는 거의 정확합니다([COUNT_DISTINCT](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct)).
 
 ```sql
 // 권한 변경 기록(사용자, role, role mapping, API key)
@@ -122,17 +139,36 @@ FROM logs-elasticsearch.audit-*
 | SORT @timestamp DESC
 ```
 
-이 query의 `user.name`은 변경된 사용자입니다. 9.5까지는 `security_config_change` event에 변경한 사람의 필드가 없습니다. 9.6부터 `xpack.security.audit.logfile.events.emit_security_config_change_actor`를 켜면 들어가고, 기본값은 `false`입니다([Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events)). 변경한 사람은 같은 `request.id`를 가진 `access_granted` event에서 찾습니다.
+이 query의 `user.name`은 변경된 사용자입니다. role, role mapping, API key를 바꾼 event에는 `user.name`이 비어 있습니다. 바뀐 role 이름은 integration이 `put` 아래 내용을 지우므로 `message`의 원문에서 봅니다. 9.5까지는 `security_config_change` event에 변경한 사람의 필드가 없습니다. 9.6부터 `xpack.security.audit.logfile.events.emit_security_config_change_actor`를 켜면 들어가고, 기본값은 `false`입니다([Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events)). 변경한 사람은 같은 `request.id`를 가진 `access_granted` event에서 찾습니다. 두 event를 `request.id`로 묶으면 한 줄에 무엇이 누구에 의해 바뀌었는지가 나옵니다.
 
 ```sql
-// 권한 변경 요청을 보낸 사람(같은 request.id의 access_granted)
+// 권한 변경과 변경한 사람(request.id로 묶기)
 FROM logs-elasticsearch.audit-*
 | WHERE @timestamp > NOW() - 30 days
-  AND event.action == "access_granted"
-  AND elasticsearch.audit.action LIKE "cluster:admin/xpack/security/*"
-| KEEP @timestamp, user.name, elasticsearch.audit.action, elasticsearch.audit.request.id, source.ip
-| SORT @timestamp DESC
+  AND (elasticsearch.audit.layer == "security_config_change"
+       OR (event.action == "access_granted" AND elasticsearch.audit.action LIKE "cluster:admin/xpack/security/*"))
+| EVAL change = CASE(elasticsearch.audit.layer == "security_config_change", event.action),
+       target = CASE(elasticsearch.audit.layer == "security_config_change", user.name),
+       actor = CASE(event.action == "access_granted", user.name)
+| STATS changed_at = MIN(@timestamp), change = VALUES(change), target = VALUES(target), actor = VALUES(actor)
+    BY elasticsearch.audit.request.id
+| WHERE change IS NOT NULL
+| SORT changed_at DESC
 ```
+
+lab에서 role 생성, role mapping 생성, 사용자 비활성화와 재활성화, API key 생성을 한 뒤 돌린 결과입니다.
+
+| `change` | `target` | `actor` |
+| --- | --- | --- |
+| `create_apikey` | (비어 있음) | `elastic` |
+| `change_enable_user` | `audit_test_user` | `elastic` |
+| `change_disable_user` | `audit_test_user` | `elastic` |
+| `put_role_mapping` | (비어 있음) | `elastic` |
+| `put_role` | (비어 있음) | `elastic` |
+
+`cluster:admin/xpack/security/*`의 `access_granted`만 보면 안 됩니다. Kibana가 거의 모든 요청마다 `has_privileges`와 `authenticate`를 부르므로, 이 action으로만 거르면 결과가 그 두 가지로 가득 찹니다. `VALUES`는 Stack 9.4부터 GA입니다.
+
+Kibana를 거친 요청의 `source.ip`는 사용자 단말이 아니라 Kibana 쪽 내부 주소였습니다. 사용자 단말 주소는 Kibana audit의 `client.ip`에 남습니다([Kibana audit events](https://www.elastic.co/docs/reference/kibana/kibana-audit-events)).
 
 ```sql
 // 인증 실패가 많은 사용자와 출발지
@@ -142,7 +178,7 @@ FROM logs-elasticsearch.audit-*
 | WHERE failures > 10
 ```
 
-마지막 query는 rule로 만들어 알림을 받습니다. 알림 rule이 조용히 실패하지 않게 하는 방법은 [탐지와 알림 01](../../detection/01-trustworthy-alerting/)에서 다뤘습니다.
+마지막 query는 lab에서 결과를 확인하지 못했습니다(확인 필요). 브라우저에서 틀린 API key로 Kibana를 거쳐 요청을 12번 보냈더니 `authentication_failed`가 아니라 사용자 이름 없는 `anonymous_access_denied`가 12건 남았습니다. 비밀번호를 틀린 로그인이 어떻게 남는지는 아직 보지 못했습니다. 이 query는 rule로 만들어 알림을 받습니다. 알림 rule이 조용히 실패하지 않게 하는 방법은 [탐지와 알림 01](../../detection/01-trustworthy-alerting/)에서 다뤘습니다.
 
 ## 판단 기준 요약
 
