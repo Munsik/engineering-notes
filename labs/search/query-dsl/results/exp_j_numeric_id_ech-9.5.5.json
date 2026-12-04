@@ -1,0 +1,17 @@
+{
+  "env": "Elastic Cloud Hosted 9.5.5, lab-numid 2,000,000 docs, 1 shard, 1 segment after force merge, id unique sequential, acct 2,000 distinct values",
+  "metric": "profile query time_in_nanos, median of 20 requests, size 0, track_total_hits true, request_cache false",
+  "run1_ms": {
+    "term_id":        {"long": 0.052, "keyword": 0.043, "hits": 1},
+    "terms1000_id":   {"long": 8.028, "keyword": 0.828, "hits": 1000},
+    "term_acct":      {"long": 0.049, "keyword": 0.035, "hits": 1033},
+    "terms100_acct":  {"long": 10.932, "keyword": 12.022, "hits": 99457}
+  },
+  "run2_ms": {
+    "terms10_id":     {"long": 0.152, "keyword": 0.163, "hits": 10},
+    "terms100_id":    {"long": 1.046, "keyword": 0.183, "hits": 100},
+    "terms1000_id":   {"long": 8.591, "keyword": 0.834, "hits": 1000}
+  },
+  "lucene_query_for_long_terms": "ConstantScoreQuery / PointInSetQuery",
+  "disk_usage_total": {"id_long": "6.4mb", "id_kw": "12.8mb", "acct_long": "8mb", "acct_kw": "6.3mb"}
+}

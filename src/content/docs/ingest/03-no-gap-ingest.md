@@ -12,7 +12,7 @@ sidebar:
 
 :::note[기준]
 - Elastic Agent, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- 설정 예시는 [`labs/ingest/no-gap/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap)에 있습니다. 장애 주입 결과 수치는 넣지 않았습니다. 유실과 중복은 환경마다 달라서, 각자 [05](../05-count-reconciliation/)의 방법으로 직접 재기를 권합니다.
+- 설정 예시는 [`labs/ingest/no-gap/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap)에 있습니다. 출력과 integration 변경 때 다시 읽는지는 Elastic Cloud Hosted 9.5.5의 Fleet에 Docker로 띄운 Elastic Agent 9.5.5 한 대로 확인했습니다. 장애 주입 결과 수치는 넣지 않았습니다. 유실과 중복은 환경마다 달라서, 각자 [05](../05-count-reconciliation/)의 방법으로 직접 재기를 권합니다.
 :::
 
 ## 끊김은 어디서 생기나
@@ -88,7 +88,21 @@ flowchart LR
 3. 큰 정책은 여러 정책으로 나눠 두고 정책 단위로 순서대로 바꿉니다.
 4. 남는 중복은 fingerprint `_id`로 막습니다([05](../05-count-reconciliation/#중복-찾기와-막기)). 다만 이 방법은 바꾸기 전부터 fingerprint가 켜져 있어야 효과가 있습니다. 이전 문서가 자동 생성 ID로 저장돼 있으면 같은 이벤트가 다른 `_id`로 다시 들어옵니다. 같은 `_id`도 다른 backing index에 있으면 막지 못합니다.
 
-이미 등록돼 있던 다른 출력으로 바꾸는 경우도 정책에 할당된 출력이 바뀐다는 점에서 같은 동작이 일어날 수 있습니다. 공식 문서는 이 경우를 따로 적지 않아서, 적용 전에 lab에서 확인하기를 권합니다(확인 필요).
+이미 등록돼 있던 다른 출력으로 바꾸는 경우도 같습니다. 1,000줄짜리 파일 하나를 읽는 Agent 한 대로, 정책과 출력을 하나씩 바꾸며 data stream 문서 수를 셌습니다. 문서 내용은 모두 같은 1,000줄이었습니다.
+
+| 순서 | 바꾼 것 | 문서 수 | 다시 읽음 |
+| --- | --- | --- | --- |
+| 1 | 처음 수집(출력 `default`) | 1,000 | |
+| 2 | 정책 출력을 이미 등록된 다른 Elasticsearch 출력(같은 클러스터)으로 | 2,000 | 예 |
+| 3 | 그 출력의 preset을 `balanced`에서 `throughput`으로 수정 | 2,000 | 아니요 |
+| 4 | 정책 출력을 처음 쓰던 `default`로 되돌림 | 3,000 | 예 |
+| 5 | integration에 tag만 추가 | 3,000 | 아니요 |
+| 6 | integration을 지우고 같은 설정으로 다시 추가 | 4,000 | 예 |
+| 7 | `ignore_older: 5m`을 넣은 뒤 정책 출력을 다시 바꿈(파일은 5분 넘게 바뀌지 않음) | 4,000 | 아니요 |
+
+- 같은 클러스터를 가리키는 출력이라도, 정책에 할당된 출력이 바뀌면 처음부터 다시 읽었습니다. 예전에 쓰던 출력으로 되돌려도 그때의 위치를 이어 쓰지 않았습니다.
+- 출력 자체를 고치는 것은 다시 읽지 않았습니다. 공식 문서의 권고대로, 목적지가 같으면 기존 출력을 수정합니다.
+- `ignore_older`는 효과가 있었습니다. 다만 기준은 파일의 마지막 수정 시각이라, 아직 쓰이고 있는 파일은 처음부터 다시 읽습니다.
 
 ### 패턴 1: Agent에서 Logstash 여러 대로
 
@@ -307,7 +321,7 @@ input {
 | 1024 byte보다 작은 파일 | 9.5 이전에는 파일이 그 크기가 될 때까지 읽지 않음. 9.5부터는 growing fingerprint(GA, 기본 켜짐)로 바로 읽음 | 9.5 이전 Agent에서 작은 파일이 늦게 들어오면 이 경우를 의심 |
 | copytruncate 회전 | 9.5부터 fingerprint 기본 설정이면 따로 설정하지 않아도 감지 | 9.5 이전은 `rotation.external.strategy.copytruncate` 설정 필요 |
 | fingerprint 설정(offset, length) 변경 | 경로에 맞는 모든 파일을 처음부터 다시 읽음 | 운영 중에 바꾸지 않음 |
-| filestream input의 `id` 변경 | 파일 상태를 잃고 처음부터 다시 읽음 | integration을 지우고 다시 추가하는 것도 같은 결과가 될 수 있음(확인 필요) |
+| filestream input의 `id` 변경 | 파일 상태를 잃고 처음부터 다시 읽음 | integration을 지우고 다시 추가하는 것도 같음. Fleet이 만드는 stream `id`에 integration policy ID가 들어가서(`filestream-filestream.filestream-<policy ID>`) 다시 추가하면 `id`가 바뀜(lab 확인). integration 설정만 고치는 것은 `id`가 그대로라 다시 읽지 않음 |
 | `file_identity`를 다른 방식으로 변경 | `native`나 `path`에서 `fingerprint`로 바꾸는 것만 상태를 옮겨 줌. 그 밖의 변경은 중복을 만들 수 있음 | 같은 문서 |
 | Custom Logs(`log` input)에서 filestream으로 이전 | 두 입력이 같은 파일을 읽으면 중복. `log` input은 9.0부터 기본으로 꺼져 있음 | `take_over`로 상태를 넘기거나 `ignore_older`로 범위를 줄임([Migrate to filestream](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream)) |
 

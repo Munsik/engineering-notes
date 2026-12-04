@@ -1,0 +1,8 @@
+step,change,docs,distinct_lines,reread
+1,initial collection (output default),1000,1000,
+2,policy data output -> already registered ES output lab-es-2 (same cluster),2000,1000,yes
+3,edit lab-es-2 preset balanced -> throughput,2000,1000,no
+4,policy data output back to default,3000,1000,yes
+5,integration edit (add tag),3000,1000,no
+6,integration deleted and added again with same settings (stream id changed),4000,1000,yes
+7,ignore_older 5m then policy data output -> lab-es-2 (file unchanged for >5m),4000,1000,no

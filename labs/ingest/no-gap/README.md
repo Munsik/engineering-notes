@@ -10,10 +10,11 @@
 - `agent-logstash-output.yml`: Fleet Logstash output(hosts 2개, `loadbalance: true`)
 - `kafka-agent-unwrap.console`: Kafka 메시지를 풀고 `_id`를 옮기는 pipeline
 - `logstash-kafka-in.conf`: Logstash Kafka input
+- `fleet-output-change.js`: 출력과 integration을 바꿀 때 Agent가 파일을 다시 읽는지 확인(Kibana 콘솔에서 실행). 결과는 `results/fleet-output-change.csv`
 
 ## 환경
 
-실행 상태는 파일마다 다릅니다. Fleet Logstash output은 `../compose/`에서 한 대 정지 시험까지 확인했습니다. `kafka-agent-unwrap.console`은 로컬 Elasticsearch 9.5.5에서 bulk create로 `_id` 이전과 409를 확인했습니다. persistent queue, HAProxy, Logstash Kafka input, `beats-in.conf`는 공식 문서 기준이고 실행하지 않았습니다.
+실행 상태는 파일마다 다릅니다. Fleet Logstash output은 `../compose/`에서 한 대 정지 시험까지 확인했습니다. `kafka-agent-unwrap.console`은 로컬 Elasticsearch 9.5.5에서 bulk create로 `_id` 이전과 409를 확인했습니다. persistent queue, HAProxy, Logstash Kafka input, `beats-in.conf`는 공식 문서 기준이고 실행하지 않았습니다. `fleet-output-change.js`는 Elastic Cloud Hosted 9.5.5에 Docker로 띄운 Elastic Agent 9.5.5 한 대로 실행했습니다(2026-12-04).
 
 ## 실행
 
