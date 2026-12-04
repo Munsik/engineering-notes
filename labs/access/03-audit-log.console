@@ -1,0 +1,94 @@
+# 보안과 접근 통제 03. audit log
+# Elastic Cloud Hosted 9.5.5에서 실행해 확인했습니다.
+# ECH는 Cloud 콘솔에서 Logs and metrics 전송을 먼저 켜야 audit event를 볼 수 있습니다.
+# 아래 query의 FROM은 ECH 기준입니다. Elastic Agent integration으로 수집했다면
+# FROM logs-elasticsearch.audit-* 로 바꾸고 event.dataset 조건을 지웁니다.
+
+# 1. Elasticsearch audit 켜기(9.5부터 재시작 없이)
+PUT _cluster/settings
+{
+  "persistent": {
+    "xpack.security.audit.enabled": true
+  }
+}
+
+# 2. 시험용 index와 권한 변경 event 만들기
+PUT logs-hr-audittest/_doc/1?refresh=true
+{ "@timestamp": "2026-12-04T00:00:00Z", "msg": "x" }
+
+GET logs-hr-audittest/_search
+
+PUT _security/role/audit_test_role
+{ "indices": [ { "names": ["logs-hr-*"], "privileges": ["read"] } ] }
+
+PUT _security/role_mapping/audit_test_mapping
+{ "enabled": false, "roles": ["audit_test_role"], "rules": { "field": { "username": "nobody-audit-test" } } }
+
+# 3. 특정 index에 접근한 사용자와 요청 수
+POST _query
+{
+  "query": """
+FROM elastic-cloud-logs-*
+| WHERE event.dataset == "elasticsearch.audit" AND @timestamp > NOW() - 7 days AND event.action == "access_granted"
+| MV_EXPAND elasticsearch.audit.indices
+| WHERE elasticsearch.audit.indices LIKE "logs-hr-*"
+| STATS requests = COUNT_DISTINCT(elasticsearch.audit.request.id), events = COUNT(*) BY user.name
+| SORT requests DESC
+"""
+}
+
+# 4. 권한 변경 기록
+POST _query
+{
+  "query": """
+FROM elastic-cloud-logs-*
+| WHERE event.dataset == "elasticsearch.audit" AND @timestamp > NOW() - 30 days AND elasticsearch.audit.layer == "security_config_change"
+| KEEP @timestamp, event.action, user.name, elasticsearch.audit.request.id, message
+| SORT @timestamp DESC
+"""
+}
+
+# 5. 권한 변경과 변경한 사람(request.id로 묶기)
+POST _query
+{
+  "query": """
+FROM elastic-cloud-logs-*
+| WHERE event.dataset == "elasticsearch.audit" AND @timestamp > NOW() - 30 days
+  AND (elasticsearch.audit.layer == "security_config_change"
+       OR (event.action == "access_granted" AND elasticsearch.audit.action LIKE "cluster:admin/xpack/security/*"))
+| EVAL change = CASE(elasticsearch.audit.layer == "security_config_change", event.action),
+       target = CASE(elasticsearch.audit.layer == "security_config_change", user.name),
+       actor = CASE(event.action == "access_granted", user.name)
+| STATS changed_at = MIN(@timestamp), change = VALUES(change), target = VALUES(target), actor = VALUES(actor)
+    BY elasticsearch.audit.request.id
+| WHERE change IS NOT NULL
+| SORT changed_at DESC
+"""
+}
+
+# 6. 인증 실패가 많은 사용자와 출발지
+POST _query
+{
+  "query": """
+FROM elastic-cloud-logs-*
+| WHERE event.dataset == "elasticsearch.audit" AND @timestamp > NOW() - 1 day AND event.action == "authentication_failed"
+| STATS failures = COUNT(*) BY user.name, source.ip
+| WHERE failures > 10
+"""
+}
+
+# 7. 계정별 event 양(ignore policy를 정하기 전에)
+POST _query
+{
+  "query": """
+FROM elastic-cloud-logs-*
+| WHERE event.dataset == "elasticsearch.audit"
+| STATS events = COUNT(*) BY user.name
+| SORT events DESC
+"""
+}
+
+# 정리
+DELETE _security/role_mapping/audit_test_mapping
+DELETE _security/role/audit_test_role
+DELETE logs-hr-audittest

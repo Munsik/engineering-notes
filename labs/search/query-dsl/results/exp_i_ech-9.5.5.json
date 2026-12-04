@@ -1,0 +1,14 @@
+{
+  "env": "Elastic Cloud Hosted 9.5.5, lab-qcache 200,001 docs, 1 shard, 1 segment after force merge, 40 requests each, request_cache=false",
+  "must": {
+    "term":        {"max_score": 2.0587668, "cache_count_delta": 0, "hit_delta": 0},
+    "terms":       {"max_score": 1.0,       "cache_count_delta": 1, "hit_delta": 39},
+    "range":       {"max_score": 1.0,       "cache_count_delta": 0, "hit_delta": 0},
+    "term_terms":  {"max_score": 3.0587668, "cache_count_delta": 1, "hit_delta": 39},
+    "term_range":  {"max_score": 3.0587668, "cache_count_delta": 0, "hit_delta": 0},
+    "terms_range": {"max_score": 2.0,       "cache_count_delta": 1, "hit_delta": 39},
+    "all":         {"max_score": 4.058767,  "cache_count_delta": 1, "hit_delta": 36}
+  },
+  "filter_all": {"max_score": 0.0, "cache_count_delta": 3, "hit_delta": 74},
+  "profile_must_terms": "MultiTermQueryConstantScoreBlendedWrapper: log.level:(ERROR WARN)"
+}

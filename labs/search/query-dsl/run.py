@@ -9,6 +9,7 @@
   python3 run.py --exp F       # 같은 문서를 dynamic 기본, 명시 mapping, logs data stream 기본 template에 넣고 비교
   python3 run.py --exp G       # size: 0 집계: now-1h/m 대 절대 시각(Kibana가 보내는 형태)의 request cache 적중
   python3 run.py --exp H       # 점수를 계산하는 match query에서 track_total_hits 기본값 대 true (F의 lab-map-dynamic 사용)
+  python3 run.py --exp I       # must에 둔 조건 조합별 query cache 항목: 어느 절이 cache에 들어가는지
 
 전제: Elasticsearch 9.5.x 단일 노드, 보안 끔. 공통 생성기 ../../_datagen/loggen.py를 쓴다.
 """
@@ -242,6 +243,23 @@ def exp_h():
             s, r = timed_search(idx, b, runs=30)
             res[f"{name}_round{rnd}"] = {"took": s, "total": r["hits"].get("total")}
     save(HERE, "exp_h.json", res)
+
+
+def exp_i():
+    """must에 둔 term, terms, range를 조합별로 40번씩 보내고 query cache 항목 수를 본다.
+    terms는 Lucene에서 ConstantScoreQuery로 바뀌어 안쪽이 점수 없이 실행되므로 must에서도 cache에 들어간다."""
+    t = {"term": {"service.name": "payment"}}
+    ts = {"terms": {"log.level": ["ERROR", "WARN"]}}
+    rg = {"range": {"http.response.status_code": {"gte": 500}}}
+    combos = {"term": [t], "terms": [ts], "range": [rg], "term_terms": [t, ts], "term_range": [t, rg],
+              "terms_range": [ts, rg], "all": [t, ts, rg]}
+    res = {}
+    for name, conds in combos.items():
+        clear_cache(IDX)
+        before = qc_stats(IDX)
+        s, r = timed_search(IDX, {"query": {"bool": {"must": conds}}}, runs=40)
+        res[name] = {"max_score": r["hits"]["max_score"], "cache_delta": delta(before, qc_stats(IDX))}
+    save(HERE, "exp_i.json", res)
 
 
 if __name__ == "__main__":

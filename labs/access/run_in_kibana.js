@@ -8,6 +8,7 @@
 //   await ACC.leaks()                   // DLS, FLS에서 무엇이 보이고 무엇이 가려지는지
 //   await ACC.merge()                   // role descriptor 두 개가 합쳐질 때
 //   await ACC.keyLifecycle()            // 만료, 무효화, 파생 key
+//   await ACC.discoverPrivilege()       // 01: Discover 권한의 옛 이름(feature_discover)과 새 이름(feature_discover_v2) 확인
 //   await ACC.cleanup()
 
 window.ACC = (() => {
@@ -95,6 +96,22 @@ window.ACC = (() => {
       const afterExpiry = (await asKey(short.encoded)('GET', '_security/_authenticate')).status;
       Object.assign(keys, { short, parent });
       return { before, afterInvalidate, derivedError: derived.error?.reason, afterExpiry };
+    },
+    async discoverPrivilege() {
+      // Kibana role API(화면과 같은 경로)로 만든 role이 어떤 이름으로 저장되는지 보고,
+      // 새 이름과 옛 이름을 가진 key로 _has_privileges를 각각 부른다.
+      const H = { 'kbn-xsrf': 'true', 'x-elastic-internal-origin': 'Kibana', 'Content-Type': 'application/json' };
+      await fetch('/api/security/role/lab_discover_reader', { method: 'PUT', headers: H, body: JSON.stringify({ elasticsearch: { indices: [] }, kibana: [{ base: [], feature: { discover_v2: ['read'] }, spaces: ['default'] }] }) });
+      const stored = (await es('GET', '_security/role/lab_discover_reader')).body.lab_discover_reader.applications;
+      const check = { application: [{ application: 'kibana-.kibana', resources: ['space:default'], privileges: ['feature_discover_v2.read', 'feature_discover.read'] }] };
+      const out = { stored };
+      for (const priv of ['feature_discover_v2.read', 'feature_discover.read']) {
+        const k = await mk('lab-discover-' + priv, { r: { applications: [{ application: 'kibana-.kibana', resources: ['space:default'], privileges: [priv, 'feature_dev_tools.all'] }] } }, '1h');
+        keys['discover_' + priv] = k;
+        out[priv] = (await asKey(k.encoded)('POST', '_security/user/_has_privileges', check)).body.application['kibana-.kibana']['space:default'];
+      }
+      await es('DELETE', '_security/role/lab_discover_reader');
+      return out;
     },
     async cleanup() {
       const ids = Object.values(keys).map((k) => k.id).filter(Boolean);

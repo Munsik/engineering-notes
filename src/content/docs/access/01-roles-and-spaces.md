@@ -11,7 +11,7 @@ role은 사람 수가 아니라 업무(무엇을 하는가)와 데이터 경계(
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- 여러 role이 합쳐질 때의 동작은 Elastic Cloud Hosted 9.5.5에서 API key의 role descriptor 두 개로 확인했습니다. 실측 코드는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
+- 여러 role이 합쳐질 때의 동작과 Discover 권한 이름은 Elastic Cloud Hosted 9.5.5에서 API key의 role descriptor로 확인했습니다. 실측 코드는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
 :::
 
 ## 권한의 세 층
@@ -124,7 +124,14 @@ POST _security/user/_has_privileges
 }
 ```
 
-Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에서 만든 role에는 `feature_discover_v2.*` 권한이 저장되므로, 점검할 때도 같은 이름을 씁니다. 다른 feature도 `GET _security/privilege/kibana-.kibana`로 지금 쓰는 이름을 먼저 확인합니다.
+Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에서 만든 role에는 `feature_discover_v2.*` 권한이 저장되므로, 점검할 때도 같은 이름을 씁니다. ECH 9.5.5에서 확인한 결과는 이렇습니다.
+
+| role에 저장된 권한 | `feature_discover_v2.read` 확인 | `feature_discover.read` 확인 | Discover 메뉴 |
+| --- | --- | --- | --- |
+| `feature_discover_v2.read`(9.5 Kibana role API로 생성) | `true` | `false` | 보임 |
+| `feature_discover.read`(옛 이름으로 직접 생성) | `true` | `true` | 보임 |
+
+새 role을 옛 이름으로 확인하면 `false`가 나옵니다. Discover를 쓸 수 있는데도 권한이 없다고 잘못 판단하게 됩니다. 새 이름으로 확인하면 옛 role과 새 role 모두 `true`이므로, 점검 스크립트는 새 이름으로 씁니다. 다른 feature도 `GET _security/privilege/kibana-.kibana`로 지금 쓰는 이름을 먼저 확인합니다. 9.5.5에서는 `feature_discover.*`와 `feature_discover_v2.*`가 둘 다 등록돼 있었습니다.
 
 `_has_privileges`는 호출한 사람의 권한을 답합니다. 다른 사용자로 확인하려면 그 사용자로 로그인하거나, 같은 role descriptor로 짧은 만료의 API key를 만들어 호출합니다. 이 글과 [02](../02-dls-fls/)의 실측도 그렇게 했습니다.
 

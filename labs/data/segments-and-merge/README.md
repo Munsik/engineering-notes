@@ -32,6 +32,7 @@
 | C1. force merge 전후 snapshot 증분 | `expForceMergeSnapshot()` | `C_snapshot.csv` | 02 |
 | C2. force merge 진행 중 `store.size`. replica 0개, 1개 | `expForceMergePeak(index)` | `C_forcemerge.csv`, `C_peak_samples.csv` | 02 |
 | D. `@timestamp` mapping / `ts` 필드 / dynamic `@timestamp` 비교, close/open 후 추가 적재. 2회 | `expPolicy()`, `expPolicy({ suffix: '-r2' })` | `D_policy.csv`, `D_timeline.csv` | 02 |
+| D2. dynamic `@timestamp` index에서 primary는 mapping 전, replica는 mapping 뒤에 열렸을 때 copy별 merge. replica 1개, 2회(2026-12-04) | `expPolicyPerCopy()` | `D2_policy_per_copy.csv` | 02 |
 | E. kNN 검색 지연, segment 여러 개와 1개. segment 40개 조건 2회 | `expKnn()`, `expKnnSegments()`, `expKnnSegments({ suffix: '-seg40-r2' })` | `E_knn.csv` | 02 |
 | `_disk_usage` | 콘솔 요청 | `raw.json`의 `disk_usage` | 01 |
 | F. `only_expunge_deletes`, Tiered와 time-based 비교(로컬 9.5.5) | `expunge-by-policy.console` | 파일 안 주석 | 02 |

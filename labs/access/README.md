@@ -4,7 +4,8 @@
 
 | 경로 | 내용 | 설명 페이지 |
 | --- | --- | --- |
-| [`run_in_kibana.js`](run_in_kibana.js) | 200만 건 index(`lab-acl`) 만들기, DLS와 FLS 조합별 API key, 질의 3종 took, 가려지는 것과 새는 것, role descriptor 두 개의 합쳐짐, key 만료와 무효화와 파생 key | [01](https://munsik.github.io/engineering-notes/access/01-roles-and-spaces/), [02](https://munsik.github.io/engineering-notes/access/02-dls-fls/), [04](https://munsik.github.io/engineering-notes/access/04-api-keys/) |
+| [`run_in_kibana.js`](run_in_kibana.js) | 200만 건 index(`lab-acl`) 만들기, DLS와 FLS 조합별 API key, 질의 3종 took, 가려지는 것과 새는 것, role descriptor 두 개의 합쳐짐, key 만료와 무효화와 파생 key, Discover 권한의 옛 이름과 새 이름 확인(`discoverPrivilege()`) | [01](https://munsik.github.io/engineering-notes/access/01-roles-and-spaces/), [02](https://munsik.github.io/engineering-notes/access/02-dls-fls/), [04](https://munsik.github.io/engineering-notes/access/04-api-keys/) |
+| [`03-audit-log.console`](03-audit-log.console) | audit 켜기, 시험 event 만들기, 감사 query 다섯 개(ECH `elastic-cloud-logs-*` 기준) | [03](https://munsik.github.io/engineering-notes/access/03-audit-log/) |
 | [`results/ech-9.5.5.json`](results/ech-9.5.5.json) | 위 실험의 결과와 공용 lab의 API key 통계 | |
 
 ## 환경과 실행

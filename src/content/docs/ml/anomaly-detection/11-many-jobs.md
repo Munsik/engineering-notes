@@ -60,7 +60,7 @@ Job requires at least [26mb] free memory on a machine learning node to run; [0b]
 The current total capacity for ML [total: 23.7gb, largest node: 23.7gb].
 ```
 
-메시지는 메모리가 0이라고 말하지만 실제로는 1.4GB가 남아 있었습니다. job 수가 꽉 찬 node는 할당 계산에서 남은 메모리를 0으로 보는 것으로 보입니다(확인 필요). 이 메시지만 보고 `model_memory_limit`을 줄이거나 메모리를 늘려도 job은 열리지 않습니다. 열린 job 수부터 셉니다.
+메시지는 메모리가 0이라고 말하지만 실제로는 1.4GB가 남아 있었습니다. 이 메시지의 여유 메모리는 job 수 한도에 닿은 node를 빼고 계산합니다. 남은 ML node 가운데 여유 메모리가 가장 큰 값을 보여 주는데, 남은 node가 없으면 0이 됩니다(Elasticsearch 9.5.5 소스 `JobNodeSelector.java`의 `currentCapacityAndMaxFreeMemory`). 이 audit 메시지는 lazy node를 기다리는 할당 상태에서만 남습니다(`AbstractJobPersistentTasksExecutor.java`). ML autoscaling을 켠 ECH가 이 경우입니다. lazy node가 없는 cluster에서는 `assignment_explanation`에 node별 이유가 나오고, 한도에 닿은 node는 `This node is full`로 표시됩니다(`JobNodeSelector.java`). 이 메시지만 보고 `model_memory_limit`을 줄이거나 메모리를 늘려도 job은 열리지 않습니다. 열린 job 수부터 셉니다.
 
 ```json
 GET _ml/anomaly_detectors/_stats?filter_path=jobs.job_id,jobs.state,jobs.node.name
