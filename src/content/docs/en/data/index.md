@@ -1,7 +1,7 @@
 ---
 title: Data design
 description: Guidelines for how much data to keep, where to keep it and in what structure, in order from shard internals to storage footprint, shards and bulk, data tiers, mappings and field count, and metrics (TSDS).
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
 sidebar:
   label: Overview
   order: 0
@@ -46,7 +46,7 @@ So this collection starts with shard internals.
 | How many documents per bulk? | Find the size where throughput flattens. In measurements it was around 750KB (1,000 documents). With many shards, bulks are split per shard, so send larger bulks. | [04](04-shards-and-bulk/#measured-bulk-size-x-primary-shard-count) |
 | Can I split data streams per customer? | Splitting into 300 made indexing 3.5 times slower and storage 1.7 times larger. Shared data streams with `tenant.id` are the recommended default. | [04](04-shards-and-bulk/#measured-300-per-tenant-data-streams-versus-shared-data-streams) |
 | How slow is frozen data? | Only the first query is slow. Once in the cache it was close to a regular index. On object storage the first query is slower. | [05](05-tiers-and-retention/#first-query-and-repeated-queries) |
-| Should I raise the limit when I hit the field limit error? | Each field costs about 1KB of heap per index. If the cause is values in field names, a higher limit fills up again. Change the structure or use `flattened`. | [06](06-mappings-and-fields/#field-names-that-contain-values) |
+| Should I raise the limit when I hit the field limit error? | Elasticsearch estimates each field at 1KB of heap per index. If the cause is values in field names, a higher limit fills up again. Change the structure or use `flattened`. | [06](06-mappings-and-fields/#field-names-that-contain-values) |
 | logsdb never shows field limit errors. Is that fine? | Fields past the limit are not mapped and go to `_ignored`. They cannot be searched, so watch the `_ignored` rate. | [06](06-mappings-and-fields/#what-happens-when-the-limit-is-exceeded) |
 | Do metrics need fingerprint deduplication too? | A TSDS rejects user-supplied `_id`. The same series at the same time automatically returns 409. | [07](07-time-series/#duplicates-and-document-ids) |
 | What if a collector stops and then sends its backlog of metrics? | By default, documents outside the writable time range are rejected. From 9.5, automatic past backing index creation can be enabled. | [07](07-time-series/#the-time-range-a-tsds-accepts-for-writes) |

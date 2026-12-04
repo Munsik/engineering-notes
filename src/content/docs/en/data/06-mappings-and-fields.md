@@ -1,7 +1,7 @@
 ---
 title: "How to manage field count and mappings"
 description: What field count costs in heap and on the master, how standard, logsdb and failure store behave when the field limit is exceeded, how to handle field names that contain values, and mapping conflicts from template layering and integration upgrades, based on the official documentation and measurements on Elasticsearch 9.5.5.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -44,7 +44,8 @@ I indexed documents with n numeric fields into one index and recorded how much t
 | 20,000 | 547KB | 19.5MB | 1,202ms | 640ms |
 | 50,000 | 1.3MB | 48.8MB | 2,764ms | 1,932ms |
 
-- The heap estimate grew by 1,024 bytes per field (mapper). This applies **per index**. With 300 backing indices of 50,000 fields each on a data node, the estimate alone is about 14GB (calculated).
+- The heap estimate grew by 1,024 bytes per field (mapper). That is a formula, not a measurement. Elasticsearch computes `total_estimated_overhead` per index as the mapper count times 1KiB (source: `IndexService.getNodeMappingStats`). Read this column as the estimate Elasticsearch uses, not as actual heap usage.
+- The estimate applies **per index**. By the same formula, 300 backing indices of 50,000 fields each on a data node come to about 14GB of estimate alone. This test did not check whether actual heap matches that number.
 - The gap between the first and second document is the time spent on the mapping update. With a single node it does not include propagation between nodes. With more nodes it takes longer.
 
 ### What happened when the limit was raised: cases from the field

@@ -1,7 +1,7 @@
 ---
 title: "Running hundreds to tens of thousands of Agents"
 description: How to split policies in Fleet, rolling out policy changes and Agent upgrades in stages (rollout periods, automatic upgrades, rollback), constraints when rotating CAs and certificates, Fleet Server availability, and how Agent health is determined.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
 sidebar:
   label: 08. Fleet at scale
   order: 8
@@ -105,7 +105,7 @@ If you do it in reverse, Agents that do not know the new CA cannot connect the m
 ## When the network goes down
 
 - While Agent cannot reach its output, it queues events in its memory queue. When the queue is full, file inputs stop reading and wait, then continue once the connection is back.
-- A disk queue cannot be configured, so for sources other than files (TCP and UDP reception), data that arrives after the queue fills is lost. This follows from the documented constraint ([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)).
+- Users cannot configure a disk queue on Agent ([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)). So I plan on the assumption that sources other than files (TCP and UDP reception) lose data that arrives after the queue fills ([04](../04-syslog-udp/)).
 - If log rotation deletes files while the network is down, that data is lost too. In zones where the network drops often, keep logs longer.
 
 ## Operational checks

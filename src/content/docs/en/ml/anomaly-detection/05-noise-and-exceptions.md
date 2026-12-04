@@ -1,7 +1,7 @@
 ---
 title: Noise and exceptions
 description: Handling noise by type, custom rules (job rules) and filter lists, calendars and scheduled events, DST calendars, and restoring or rerunning models with snapshots.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -85,7 +85,7 @@ POST _ml/anomaly_detectors/<job_id>/_update
 
 Rules apply only to future results. Anomalies already created stay. To clean up past results too, clone the job and run it again.
 
-When a rule takes effect is not documented. In the 9.x update API documentation, the only setting described as requiring the job to be closed and reopened is `background_persist_interval`. `custom_rules` is not mentioned. So I recommend stopping the datafeed and closing the job before changing rules (unverified).
+You do not need to close the job. When you change a custom rule, or a filter list that a rule uses, on an open job, the change applies from the next bucket the job processes. Elasticsearch sends the changed rules and filters straight to the open job's process (source: `writeUpdateDetectorRulesMessage` and `writeUpdateFiltersMessage` in `AutodetectCommunicator`). The lab run in [chapter 10](../10-operating-loop/#when-does-a-change-take-effect) shows the same result. By contrast, the update API documentation says `background_persist_interval` needs the job to be closed and reopened.
 
 Be careful with `time` conditions. The API lists it as a value but does not describe its unit or meaning (unverified). To exclude a specific time period, a calendar is clearer.
 
@@ -148,7 +148,7 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 | Decision | Guide |
 | --- | --- |
 | Handling noise | Split by cause first. Decide whether to drop only the result (`skip_result`) or keep it out of training (`skip_model_update`) |
-| Custom rules | Attached per detector and applied only to future results. Change them with the datafeed stopped and the job closed |
+| Custom rules | Attached per detector and applied only to future results. Changes on an open job apply from the next bucket |
 | Known events | Scheduled events in a calendar, registered before the period is analyzed. Leave recurring patterns out |
 | Excluding a time of day | A calendar rather than the `time` condition of a custom rule |
 | DST | A DST calendar in the time zone where the data is produced. Not needed for Korean data only |

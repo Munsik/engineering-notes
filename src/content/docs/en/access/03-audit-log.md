@@ -1,7 +1,7 @@
 ---
 title: "Designing audit logs: what to record, where to keep it, and how to find it"
 description: Elasticsearch and Kibana audit log design for answering who queried which data when and who changed permissions. The events recorded by default and which to add or drop, the change in how to enable it in 9.5, the setup that makes audit logs visible on Elastic Cloud Hosted, retention and search, and what to watch for when recording request bodies.
-translatedFrom: 1c1adcc89ed88e4f6c2290836c411a77f33f5c9e
+translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
 sidebar:
   label: 03. Audit logs
   order: 3
@@ -69,7 +69,7 @@ PUT _cluster/settings
 }
 ```
 
-An ignore policy drops only events that match all of its conditions. The setting above drops only "ingest accounts writing to logs and metrics", and still records those accounts touching any other index. `security_config_change` (changes to users, roles and API keys) cannot be dropped by an ignore policy, so permission changes are always recorded.
+An ignore policy drops only events that match all of its conditions. The setting above drops only "ingest accounts writing to logs and metrics", and still records those accounts touching any other index. `security_config_change` (changes to users, roles and API keys) cannot be dropped by an ignore policy. It can still disappear if the whole event type is removed with `events.exclude` ([Logfile audit events ignore policies](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/logfile-audit-events-ignore-policies)), so add "this event is not in the exclude list" to your checks.
 
 ### Request bodies
 
@@ -90,23 +90,48 @@ With `xpack.security.audit.logfile.events.emit_request_body: true`, REST request
 
 ## Audit questions as queries
 
-Prepare the questions auditors ask most often as queries. The queries below assume audit logs collected with the Elasticsearch integration in Elastic Agent. I could not turn on audit in the lab, so the field names were not checked against a real index (unverified). They are based on values in the audit event documents such as `event.action` and `user.name`; adjust them to the mapping of the index you collect into.
+Prepare the questions auditors ask most often as queries. The queries below assume audit logs collected with the Elasticsearch integration in Elastic Agent. I could not turn on audit in the lab, so I did not run them against real documents. I checked the field names against the integration's ingest pipeline and field definitions (the `elasticsearch` package in elastic/integrations, `data_stream/audit`, main branch in December 2026).
+
+The integration changes the fields of the original audit event like this:
+
+| Original audit event | Document collected by the integration | Note |
+| --- | --- | --- |
+| `event.type` (`transport`, `rest`, `security_config_change`, and so on) | `elasticsearch.audit.layer` | `event.type` holds a different value |
+| `event.action` (`access_granted`, `put_role`, and so on) | `event.action` | |
+| `action` (transport action name) | `elasticsearch.audit.action` | For example `cluster:admin/xpack/security/role/put` |
+| `request.id` | `elasticsearch.audit.request.id` | Ties events from the same request together |
+| The user being changed (`put.user.name`, `change.disable.user.name`, and so on) | `user.name` | Not the person who made the change |
+| The change details under `put` | Removed | The raw event stays in `message` |
 
 ```sql
 // Users who accessed an index and how often (last 7 days)
 FROM logs-elasticsearch.audit-*
-| WHERE @timestamp > NOW() - 7 days
-  AND event.action == "access_granted"
-  AND elasticsearch.audit.indices LIKE "logs-hr-*"
+| WHERE @timestamp > NOW() - 7 days AND event.action == "access_granted"
+| MV_EXPAND elasticsearch.audit.indices
+| WHERE elasticsearch.audit.indices LIKE "logs-hr-*"
 | STATS requests = COUNT(*) BY user.name
 | SORT requests DESC
 ```
 
+`elasticsearch.audit.indices` holds several values when one request touches several indices. ES|QL functions return `null` on multivalued fields unless documented otherwise ([Multivalued fields](https://www.elastic.co/docs/reference/query-languages/esql/esql-multivalued-fields)), so expand the field with `MV_EXPAND` before filtering. After the expansion, one request counts once per index.
+
 ```sql
-// Permission changes (roles, API keys, role mappings)
+// Permission changes (users, roles, role mappings, API keys)
 FROM logs-elasticsearch.audit-*
-| WHERE @timestamp > NOW() - 30 days AND event.action == "security_config_change"
-| KEEP @timestamp, user.name, elasticsearch.audit.put, elasticsearch.audit.delete, elasticsearch.audit.create, elasticsearch.audit.invalidate
+| WHERE @timestamp > NOW() - 30 days AND elasticsearch.audit.layer == "security_config_change"
+| KEEP @timestamp, event.action, user.name, elasticsearch.audit.request.id, message
+| SORT @timestamp DESC
+```
+
+`user.name` in this query is the user that was changed. Up to 9.5, `security_config_change` events carry no field for the person who made the change. From 9.6, `xpack.security.audit.logfile.events.emit_security_config_change_actor` adds it, and it defaults to `false` ([Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events)). Find the person in the `access_granted` event with the same `request.id`.
+
+```sql
+// Who sent the permission change (access_granted with the same request.id)
+FROM logs-elasticsearch.audit-*
+| WHERE @timestamp > NOW() - 30 days
+  AND event.action == "access_granted"
+  AND elasticsearch.audit.action LIKE "cluster:admin/xpack/security/*"
+| KEEP @timestamp, user.name, elasticsearch.audit.action, elasticsearch.audit.request.id, source.ip
 | SORT @timestamp DESC
 ```
 
