@@ -1,7 +1,7 @@
 ---
 title: "Keeping logs flowing when a collector stops"
 description: Starting from the fact that Logstash and Elastic Agent have no clustering, where gaps appear for each kind of source, and how to build gap-free ingest with sender-side load balancing, L4 load balancing, Kafka, persistent queues and rolling upgrades.
-translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
+translatedFrom: 1080d598bcb4d10a739b6843cd9510fb77b78733
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -13,7 +13,7 @@ This article first sorts out where gaps appear, then covers architecture pattern
 
 :::note[Scope]
 - Elastic Agent, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
-- Configuration examples are in [`labs/ingest/no-gap/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap). Fault injection numbers are not included. Loss and duplication vary by environment, so I recommend measuring them yourself with the method in [05](../05-count-reconciliation/).
+- Configuration examples are in [`labs/ingest/no-gap/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap). Whether files are read again after output and integration changes was checked with one Elastic Agent 9.5.5 running in Docker, enrolled in Fleet on Elastic Cloud Hosted 9.5.5. Fault injection numbers are not included. Loss and duplication vary by environment, so I recommend measuring them yourself with the method in [05](../05-count-reconciliation/).
 :::
 
 ## Where gaps happen
@@ -89,7 +89,21 @@ These are the steps I use.
 3. Split large policies into several and switch them one policy at a time.
 4. Block the remaining duplicates with fingerprint `_id` values ([05](../05-count-reconciliation/#finding-and-preventing-duplicates)). This only helps if the fingerprint was already on before the switch. If earlier documents were stored with auto-generated IDs, the same event comes back in with a different `_id`. The same `_id` in a different backing index is not blocked either.
 
-Switching to another output that was already registered can trigger the same behavior, since the output assigned to the policy changes. The official documentation does not cover this case separately, so I recommend checking it in a lab before applying it (unverified).
+Switching to another output that was already registered behaves the same way. With one Agent reading a single 1,000-line file, I changed the policy and outputs one step at a time and counted the documents in the data stream. Every step sent the same 1,000 lines.
+
+| Step | Change | Documents | Read again |
+| --- | --- | --- | --- |
+| 1 | First collection (output `default`) | 1,000 | |
+| 2 | Policy output changed to another already-registered Elasticsearch output (same cluster) | 2,000 | Yes |
+| 3 | That output's preset changed from `balanced` to `throughput` | 2,000 | No |
+| 4 | Policy output changed back to the original `default` | 3,000 | Yes |
+| 5 | Only a tag added to the integration | 3,000 | No |
+| 6 | Integration deleted and added again with the same settings | 4,000 | Yes |
+| 7 | `ignore_older: 5m` added, then the policy output changed again (the file had not changed for more than 5 minutes) | 4,000 | No |
+
+- Even when both outputs point to the same cluster, changing the output assigned to the policy made the Agent read from the beginning again. Switching back to an output it used before did not resume from the old position either.
+- Editing the output itself did not trigger a re-read. As the official documentation recommends, edit the existing output when the destination stays the same.
+- `ignore_older` worked. It is based on the file's last modification time, though, so a file that is still being written is read again from the beginning.
 
 ### Pattern 1: Agent to several Logstash nodes
 
@@ -308,7 +322,7 @@ The "recorded position" depends on how files are identified (file identity). In 
 | Files smaller than 1024 bytes | Before 9.5, not read until the file reaches that size. From 9.5, read right away with growing fingerprint (GA, on by default) | If small files arrive late on Agents before 9.5, suspect this |
 | copytruncate rotation | From 9.5, detected without extra settings when fingerprint defaults are used | Before 9.5, requires `rotation.external.strategy.copytruncate` |
 | Changing fingerprint settings (offset, length) | Every file matching the paths is read again from the beginning | Do not change them in production |
-| Changing the filestream input `id` | File state is lost and files are read again from the beginning | Removing and re-adding the integration may have the same result (unverified) |
+| Changing the filestream input `id` | File state is lost and files are read again from the beginning | Removing and re-adding the integration does the same. The stream `id` Fleet generates contains the integration policy ID (`filestream-filestream.filestream-<policy ID>`), so re-adding it changes the `id` (checked in the lab). Editing only the integration settings keeps the `id`, so files are not read again |
 | Changing `file_identity` to another method | Only switching from `native` or `path` to `fingerprint` migrates the state. Other changes can create duplicates | Same page |
 | Migrating from Custom Logs (`log` input) to filestream | If both inputs read the same file, duplicates. The `log` input is off by default from 9.0 | Hand over state with `take_over`, or limit the range with `ignore_older` ([Migrate to filestream](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream)) |
 

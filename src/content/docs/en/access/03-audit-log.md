@@ -1,7 +1,7 @@
 ---
 title: "Designing audit logs: what to record, where to keep it, and how to find it"
 description: Elasticsearch and Kibana audit log design for answering who queried which data when and who changed permissions. The events recorded by default and which to add or drop, the change in how to enable it in 9.5, the setup that makes audit logs visible on Elastic Cloud Hosted, retention and search, and what to watch for when recording request bodies.
-translatedFrom: 850f3f5f978b235f5d2526574a65ad3641d461af
+translatedFrom: 1080d598bcb4d10a739b6843cd9510fb77b78733
 sidebar:
   label: 03. Audit logs
   order: 3
@@ -12,7 +12,7 @@ Turning them on is not the end either. The volume is large, so you choose what t
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026. How to enable it changed in 9.5, so both are described.
-- I turned on Elasticsearch audit in an Elastic Cloud Hosted 9.5.5 lab and checked it against real events. I enabled audit with `PUT _cluster/settings` and set the deployment itself as the Logs and metrics destination. Three of the four audit queries ran against those events. I could not produce events for the authentication failure query. Kibana audit was not turned on. The requests I ran are in [`labs/access/03-audit-log.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console).
+- I turned on Elasticsearch audit in an Elastic Cloud Hosted 9.5.5 lab and checked it against real events. I enabled audit with `PUT _cluster/settings` and set the deployment itself as the Logs and metrics destination. All four audit queries ran against those events. I produced the authentication failures by entering wrong passwords on the Kibana login page. Kibana audit was not turned on. The requests I ran are in [`labs/access/03-audit-log.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console).
 :::
 
 ## Elasticsearch audit and Kibana audit
@@ -172,14 +172,20 @@ Do not look only at `access_granted` for `cluster:admin/xpack/security/*`. Kiban
 For requests that came through Kibana, `source.ip` was an internal address on the Kibana side, not the user's machine. The user's address is in `client.ip` in the Kibana audit ([Kibana audit events](https://www.elastic.co/docs/reference/kibana/kibana-audit-events)).
 
 ```sql
-// Users and sources with many authentication failures
+// Users with many authentication failures
 FROM logs-elasticsearch.audit-*
 | WHERE @timestamp > NOW() - 1 day AND event.action == "authentication_failed"
-| STATS failures = COUNT(*) BY user.name, source.ip
+| EVAL via_kibana_login = elasticsearch.audit.opaque_id LIKE "*kibana:application:security_login*"
+| STATS failures = COUNT(*), sources = COUNT_DISTINCT(source.ip), kibana_login = COUNT(CASE(via_kibana_login, 1, null))
+    BY user.name
 | WHERE failures > 10
 ```
 
-I could not check the last query in the lab (unverified). I sent 12 requests from the browser through Kibana with a wrong API key, and they were recorded as 12 `anonymous_access_denied` events without a user name, not as `authentication_failed`. I have not yet seen how a login with a wrong password is recorded. Turn this query into a rule. How to keep alerting rules from failing quietly is covered in [Detection and alerting 01](../../detection/01-trustworthy-alerting/).
+I checked this in the lab after entering a wrong password five times for the `elastic` user on the Kibana login page. All five were recorded as `authentication_failed` with `user.name` set to `elastic`. `opaque_id` contained `kibana:application:security_login`, which tells you the attempt came from the Kibana login page. `source.ip` changed between four internal addresses over the five attempts. Kibana authenticates against Elasticsearch on the user's behalf, so `source.ip` is an address on the Kibana side, not the user's machine. Grouping by `user.name, source.ip`, as the first version of this query did, split the failures by address, and no group went above two. The query above groups by user name only and just counts how many addresses there were. The address of the machine that tried to log in is in `client.ip` in the Kibana audit.
+
+A wrong API key is recorded differently. I sent 12 requests from the browser through Kibana with a wrong API key, and they were recorded as 12 `anonymous_access_denied` events without a user name, not as `authentication_failed`. To catch API key guessing, count `anonymous_access_denied` separately.
+
+Turn this query into a rule. How to keep alerting rules from failing quietly is covered in [Detection and alerting 01](../../detection/01-trustworthy-alerting/).
 
 ## Decision guide
 
