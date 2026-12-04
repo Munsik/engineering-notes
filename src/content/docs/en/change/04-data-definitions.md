@@ -1,7 +1,7 @@
 ---
 title: Changing Elasticsearch data definitions
 description: When changes to index templates, component templates, mappings, ingest pipelines, ILM policies, data stream lifecycle, synonym sets, enrich policies and inference endpoints take effect, the APIs that preview the result before applying, breaking and non-breaking changes, impact analysis for field changes, and how integration and Agent version changes affect data structure.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 302b4238ef50b1fdb11a2abc8022c97c238c2f67
 sidebar:
   label: 04. Data definitions
   order: 4
@@ -127,6 +127,7 @@ POST _ingest/_simulate
   "docs": [
     {
       "_index": "logs-app-default",
+      "_id": "sample-1",
       "_source": {
         "@timestamp": "2026-11-28T01:00:00Z",
         "message": "GET /api/orders?id=1 200 35ms",
@@ -157,9 +158,18 @@ POST _ingest/_simulate
 }
 ```
 
-![The `_ingest/_simulate` result from the 9.5.5 lab. The substitute default pipeline ran and `time` changed to 35, but the document carried an `_id` error, so the mapping validation result could not be seen.](../../../../assets/change/ingest-simulate-result.jpg)
+![The `_ingest/_simulate` result from the 9.5.5 lab with no `_id` in the document. The substitute default pipeline ran and `time` changed to 35, but the document carried an `_id` error, so no mapping validation result came back.](../../../../assets/change/ingest-simulate-result.jpg)
 
-The response shows the processed documents, the list of pipelines run and the index they would be written to, and any mismatch with the mapping is attached to each document as an error. In the 9.5.5 lab, however, every document got the error `_id should have been set on the coordinating node` on both logsdb and standard indices, so the mapping validation result could not be checked (unverified). Cases like this are why the simulate ingest tests were put in the warning stage above. Running the same documents once with `component_template_substitutions` and once without lets you see separately whether they pass the new mapping and whether they pass the current mapping that has not rolled over yet. This comparison is the basis for deciding the deployment order (template first, pipeline later).
+The response shows the processed documents, the list of pipelines run and the index they would be written to, and any mismatch with the mapping is attached to each document as an error. Give every document an `_id`. Without one, every document gets the error `_id should have been set on the coordinating node` at the mapping validation step and no mapping validation result comes back. In real indexing the coordinating node generates the `_id`; simulate skips that step (Elasticsearch source `TransportSimulateBulkAction.java`, `ProvidedIdFieldMapper.java`). This is what I saw in the 9.5.5 lab:
+
+| Request | Result |
+| --- | --- |
+| No `_id` | The pipeline runs, but the error `_id should have been set on the coordinating node` is attached |
+| With `_id`, value that fits the substitute mapping (`35`) | No error |
+| With `_id`, pipeline removed so `35ms` goes in as is, substitute mapping `long` | `failed to parse field [http.response.time] of type [long]` |
+| Same document, no substitute mapping | No error |
+
+The simulate ingest API is still experimental, so its behavior can change. That is why the simulate ingest tests were put in the warning stage above. Running the same documents once with `component_template_substitutions` and once without lets you see separately whether they pass the new mapping and whether they pass the current mapping that has not rolled over yet. This comparison is the basis for deciding the deployment order (template first, pipeline later).
 
 ### Data stream override APIs versus editing templates
 

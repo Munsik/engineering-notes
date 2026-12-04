@@ -1,7 +1,7 @@
 ---
 title: Do not edit managed assets directly
 description: Why and when hand-edited index templates, ingest pipelines, ILM policies, dashboards and prebuilt detection rules get reset after an upgrade or integration update, how to recognize managed assets, the @custom component template and pipeline layers, template priority, and the procedure for cleaning up an environment where they were already edited.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 302b4238ef50b1fdb11a2abc8022c97c238c2f67
 sidebar:
   label: 03. Managed assets
   order: 3
@@ -23,13 +23,17 @@ Managed assets are created and updated from three places.
 
 | Source | Examples | When they are overwritten |
 | --- | --- | --- |
-| Elasticsearch built-in | The `logs`, `metrics`, `synthetics` and `traces` index templates, component templates such as `logs@settings` and `logs@mappings`, `logs@default-pipeline`, ILM policies such as `logs@lifecycle` | When an Elasticsearch upgrade raises the version of the built-in definition |
+| Elasticsearch built-in | The `logs`, `metrics`, `synthetics` and `traces` index templates, component templates such as `logs@settings` and `logs@mappings`, `logs@default-pipeline`, ILM policies such as `logs@lifecycle` | Templates and pipelines: when an Elasticsearch upgrade raises the version of the built-in definition. ILM policies: created only when missing, never overwritten |
 | Fleet integrations | Integration index templates, `@package` component templates, integration ingest pipelines, integration ILM policies, Kibana dashboards | Integration upgrades (including automatic ones), asset reinstalls, and at other times without notice |
 | Kibana apps | Integration dashboards, prebuilt detection rules | Integration upgrades, prebuilt rule updates |
 
 The Fleet documentation clearly says not to modify managed assets. If you edit integration index templates, `@package` component templates or ingest pipelines that come with an integration, they are overwritten when the integration is upgraded, and they can also be overwritten at other times without notice ([Best practices for integration assets](https://www.elastic.co/docs/reference/fleet/integrations-assets-best-practices#assets-restrictions-editing-assets)). ILM policies are the same. Built-in policies can be overwritten by Elasticsearch or integration updates, so the documentation says to copy them ([Customize built-in ILM policies](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management/tutorial-customize-built-in-policies)).
 
-Built-in assets are updated during upgrades because of the `version` in their definition. In `logs@template.json` in the Elasticsearch source, `version` is filled with the stack template version variable and `_meta.managed` is `true`. A new Elasticsearch version rewrites a definition with the built-in one if the cluster's definition has no `version` or a lower one (per `IndexTemplateRegistry.java` in the Elasticsearch source; index templates, component templates, ingest pipelines and ILM policies all work this way). Anything a user changed is lost at that point. Do not raise `version` on purpose to avoid being overwritten, because that also blocks improvements and fixes to the built-in definition.
+Built-in assets are updated during upgrades because of the `version` in their definition. In `logs@template.json` in the Elasticsearch source, `version` is filled with the stack template version variable and `_meta.managed` is `true`. A new Elasticsearch version rewrites a definition with the built-in one if the cluster's definition has no `version` or a lower one (per `IndexTemplateRegistry.java` in the Elasticsearch source; index templates, component templates and ingest pipelines work this way). Anything a user changed is lost at that point.
+Two more things to know:
+
+- The version is the registry version, not the Elasticsearch version. The stack template registry version in 9.5.5 is 22 (`REGISTRY_VERSION` in `StackTemplateRegistry.java`). An upgrade that does not raise this value leaves your changes in place.
+- ILM policies do not follow this rule. The registry creates a policy only when it is missing and does not overwrite an existing one (`isUpgradeRequired` defaults to `false`, and the stack registry does not change it). If you edited a built-in policy directly, the edit survives upgrades. Do not raise `version` on purpose to avoid being overwritten, because that also blocks improvements and fixes to the built-in definition.
 
 Watch out for automatic upgrades too. Integrations installed by default during Fleet setup, such as System, upgrade automatically when a new version comes out. Integrations tied to the Stack version, such as Elastic APM, upgrade automatically even when there are deprecations ([Upgrade an integration](https://www.elastic.co/docs/reference/fleet/upgrade-integration), [Deprecated integrations](https://www.elastic.co/docs/reference/fleet/deprecated-integrations)). In other words, managed assets can change without anyone pressing an upgrade button.
 
@@ -256,7 +260,7 @@ flowchart TB
 2. Install the same versions of Elasticsearch and the integrations fresh in a test environment to get the reference definitions, and compare them with production. The content can differ even when `_meta` and `version` match, so compare the bodies.
 3. Sort the differences. They are a mix of changes still needed, changes made by mistake, and temporary changes made during an incident and forgotten.
 4. Move only the needed changes into `@custom` component templates, `@custom` pipelines and new ILM policies.
-5. Reinstall the assets from the integration settings in Fleet to return the managed assets to their reference definitions. Built-in assets return at the next upgrade, but if you want to clean them up before that, check the method in a test environment first (unverified).
+5. Reinstall the assets from the integration settings in Fleet to return the managed assets to their reference definitions. For built-in templates and pipelines, `PUT` the same name with the definition minus `version`, and the registry rewrites the built-in definition within seconds. In the 9.5.5 lab, changing only `_meta` of `logs@settings` and keeping `version` left the change in place; sending it again without `version` restored the original. A GET response sent back as is gets rejected because `created_date_millis` and `modified_date_millis` are system-managed properties, so remove those two fields first. The registry does not rewrite built-in ILM policies, so restore those by hand from the reference definition you got in the test environment.
 
 ![The integration Settings tab. Reinstall installs the Kibana and Elasticsearch assets again. On 9.5 this tab also has namespace index templates and Rollback, which returns to the previous version.](../../../../assets/change/fleet-reinstall-assets.jpg)
 

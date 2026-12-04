@@ -1,7 +1,7 @@
 ---
 title: "Where to keep old data and how to query it"
 description: The roles of the hot, warm, cold and frozen tiers, fully mounted versus partially mounted searchable snapshots, handling frozen data in queries and detection rules, and rules for running a snapshot repository, based on the official documentation and measurements on Elasticsearch 9.5.5.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 302b4238ef50b1fdb11a2abc8022c97c238c2f67
 sidebar:
   label: 05. Old data
   order: 5
@@ -16,7 +16,7 @@ This article covers how to split data across tiers, how to query old data, and w
 :::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.
 - Searchable snapshots require an Enterprise license ([Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)). Moving to frozen with data stream lifecycle (`frozen_after`) is GA from Stack 9.5 and not available on Serverless. Serverless has no data tiers.
-- Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap, 1GB shared cache) with a trial license. The snapshot repository is an `fs` repository on the same disk. Object storage such as S3 has much higher per-request latency, so read the frozen first-query latency below as a best case. Experiment code and results are in [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention).
+- Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap, 1GB shared cache) with a trial license. The snapshot repository is an `fs` repository on the same disk. First-query latency on an S3 repository was measured separately on Elastic Cloud Hosted 9.5.5 (see "First query on an S3 repository" below). Experiment code and results are in [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention).
 :::
 
 ## What each tier is for
@@ -114,7 +114,24 @@ Raw results are in [`results/latency.jsonl`](https://github.com/Munsik/engineeri
 - **Fully mounted was on par with the regular index.** After the node restart it used its local data without fetching it again. The official documentation also says local data of a fully mounted index survives restarts.
 - **Partially mounted was slow only on the first query.** Even with an `fs` repository on the same disk, the first fetch that read `_source` took 1.9 seconds. Repeated queries were close to the regular index.
 - Shared cache stats (`GET _searchable_snapshots/cache/stats`) show these requests wrote 7 regions of 16MB, about 116MB, to the cache. That is almost the whole 110MB index, which happened only because the index in this experiment was small. Real frozen data is much larger than the cache, so wide searches keep evicting and fetching again.
-- On object storage, first-query latency can be much higher than this (unverified: S3 was not measured in this experiment). The official documentation recommends async search for long-running frozen searches.
+- On S3, first-query latency was close to this experiment too. See "First query on an S3 repository" below. The official documentation recommends async search for long-running frozen searches.
+
+### First query on an S3 repository
+
+I ran the same experiment again on Elastic Cloud Hosted 9.5.5 (Seoul region), with one frozen node (4GB RAM), two hot nodes, and the default `found-snapshots` repository on S3. I snapshotted and mounted 1 million documents (111MB) with the same fields and distributions as the local test, in the same order. Values are the `took` (ms) that Elasticsearch reports in the response. For run 2, I deleted the partially mounted index and mounted the same snapshot again to start from an empty shared cache. Each cell shows "run 1 / run 2".
+
+| Request | Regular first | Regular repeat | Fully mounted first | Fully mounted repeat | Partially mounted first | Partially mounted repeat |
+| --- | --- | --- | --- | --- | --- | --- |
+| `@timestamp` range + terms aggregation | 14 / 9 | 8 / 6 | 37 / 10 | 7 / 7 | 730 / 679 | 16 / 14.5 |
+| `service.name` term count | 0 / 2 | 0.5 / 0 | 2 / 0 | 1 / 0 | 183 / 166 | 5 / 4.5 |
+| 100 ERROR documents sorted by time, fetched | 30 / 25 | 22 / 23 | 60 / 29 | 31.5 / 30 | 1,832 / 1,789 | 64.5 / 53 |
+
+Raw results are in [`results/latency_ech_s3.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl).
+
+- The first query on the partially mounted index was at the same level as with the local `fs` repository. The fetch took 1.8 to 1.9 seconds in both environments. At this size, pulling 16MB regions from S3 in the same region did not change latency much.
+- Both runs wrote seven 16MB regions (about 117MB) to the shared cache. These numbers also show that remounting changes the index UUID and fills the cache again.
+- The snapshot took 3.5 seconds, and both mount types finished within 1.3 seconds.
+- These numbers are for the first read of one 110MB index. Real frozen searches read many indices over a wide time range, so expect first-query latency to grow with the number of regions read. Repeatedly looking at a range wider than the cache evicts regions and fetches them again.
 
 ### How ILM moves an index to frozen
 
@@ -188,6 +205,20 @@ POST _query
 
 `_tier` is determined by the first value of the index's `_tier_preference`. A fully mounted index counts as `data_cold`.
 
+#### When frozen shards are unavailable
+
+When a frozen node restarts or drops out, the partially mounted shards on it cannot be used. I reproduced this state in the ECH 9.5.5 lab (one frozen node) and compared requests. Instead of actually restarting the node, I added an allocation setting that excludes the frozen node to the partially mounted index, then closed and opened it so its shard stayed unassigned. The targets were the regular, fully mounted and partially mounted indices from the S3 experiment above (1 million documents each).
+
+| Request | Result |
+| --- | --- |
+| Query DSL, no condition | HTTP 200. `_shards` total 3, failed 1 (`no_shard_available_action_exception`). The aggregation is missing the 1 million frozen documents |
+| Same request with `allow_partial_search_results=false` | `search_phase_execution_exception` error |
+| Query DSL, `_tier` excluded | No failures. Total 3, skipped 1 |
+| ES\|QL, no `filter` | `is_partial: true`. Result without the frozen index |
+| ES\|QL, `filter` excluding `_tier` | `is_partial: false` |
+
+A wide-pattern search returns partial results without an error. Unless you check `_shards.failed` or `is_partial`, you cannot tell that data is missing. Putting the `_tier` exclusion on dashboards and rules that do not need frozen data gives the same result whatever state the frozen node is in. For audit queries that must read frozen data, send them with `allow_partial_search_results=false` so missing results come back as an error.
+
 ### Detection rules
 
 Elastic Security documents two ways to keep cold and frozen data out of rule execution ([Set rule data sources](https://www.elastic.co/docs/solutions/security/detect-and-alert/set-rule-data-sources)).
@@ -201,7 +232,7 @@ Recommendations from the same page:
 - Frozen indices have zero replicas by default, so losing one shard can make a rule partly fail. This also happens during upgrades. Once the shard is back, rerun that time range manually.
 - Indicator match and event correlation rules can fail if cold or frozen shards matched by the index pattern are unavailable, even with the filter. In that case, point the index pattern at hot data only.
 
-I could not compare a wide-pattern search with a tier-excluding search while a frozen node restarts, because on a single node every search fails during the restart (unverified: to be tested on multiple nodes).
+How a wide-pattern search and a tier-excluding search differ when frozen shards are unavailable is covered above in ["When frozen shards are unavailable"](#when-frozen-shards-are-unavailable).
 
 ## Rules for running a snapshot repository
 
@@ -234,7 +265,7 @@ Some data is almost never searched but has to be kept for years. With built-in f
 - Keep only regular snapshots (SLM) and restore when needed. Searching means waiting for the restore.
 
 An Elastic Search Labs article on Deepfreeze goes one step further: create a new repository periodically, unregister old repositories, and move their S3 paths to Glacier ([Reducing Elasticsearch frozen tier costs with Deepfreeze](https://www.elastic.co/search-labs/blog/s3-glacier-archiving-elasticsearch-deepfreeze)).
-It is not built into Elasticsearch. It is a separate Python tool run from cron or similar, and at the time of writing it supports AWS only. To use data moved to Glacier, wait for the AWS restore and then mount it. Check what the tool supports before using it in production (unverified).
+It is not built into Elasticsearch. It is a separate Python tool ([elastic/deepfreeze](https://github.com/elastic/deepfreeze), Elastic License 2.0). The blog post says it supports AWS only, but the README in December 2026 lists AWS (Glacier, Glacier Deep Archive), Azure (Archive tier) and GCP (Archive storage class). It works with self-managed and Elastic Cloud Hosted clusters on Elasticsearch 8.x and 9.x, and not with Serverless. To use data moved to archive storage, wait for the cloud provider's restore and then mount it. The README does not say the tool is covered by Elastic support, so confirm support with Elastic before using it in production.
 
 ## Decision guide
 

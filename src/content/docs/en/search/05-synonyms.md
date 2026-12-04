@@ -1,7 +1,7 @@
 ---
 title: "Synonyms for what the dictionary misses: running the Synonyms API"
 description: How to split work between the user dictionary and synonyms, a setup that changes search-time synonyms through the Synonyms API without reindexing, when rules silently drop out or an index goes RED with Nori, why the request cache returns old results right after a change, and a procedure that validates rules in a separate index before they reach the production set, with measurements on Elasticsearch 9.5.7.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 302b4238ef50b1fdb11a2abc8022c97c238c2f67
 sidebar:
   label: 05. Synonyms API
   order: 5
@@ -166,7 +166,7 @@ This test turned up a trap. Sending exactly the same `_count` request as before 
 | `_count` (same body as before the rule) | 0 | 1 |
 | `_search`, `size: 10` | 1 | 1 |
 
-`_count` and `size: 0` requests go into the shard request cache. The cache key is the request body, and invalidation happens when a refresh changes the content ([Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)). Sending the same `_count` right after adding the rule raised the index's request cache `hit_count` by one (reproduced on ECH 9.5.5). Reloading the search analyzer changes neither the request body nor the index content, so the old result in the cache came back. That a reload does not clear the request cache was confirmed only by measurement, not in the source code (unverified).
+`_count` and `size: 0` requests go into the shard request cache. The cache key is the request body, and invalidation happens when a refresh changes the content ([Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)). Sending the same `_count` right after adding the rule raised the index's request cache `hit_count` by one (reproduced on ECH 9.5.5). Reloading the search analyzer changes neither the request body nor the index content, so the old result in the cache came back. The source says the same thing. `MapperService.reloadSearchAnalyzers`, which reloads search analyzers, has a TODO comment saying it should bust the cache, linked to [elasticsearch#66722](https://github.com/elastic/elasticsearch/issues/66722) (as of 9.5.5).
 If your search page fetches result counts or facet aggregations in separate `size: 0` requests, clear that index's request cache after changing synonyms.
 
 ```console
