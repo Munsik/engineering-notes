@@ -1,7 +1,7 @@
 ---
 title: "Merge and force merge: when to run them and when not to"
 description: The two merge policies Elasticsearch uses to combine segments, when merges slow down indexing, and when force merge helps or hurts, based on source code and measurements on Elastic Cloud Hosted 9.5.5.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 850f3f5f978b235f5d2526574a65ad3641d461af
 sidebar:
   label: 02. Merge and force merge
   order: 2
@@ -16,7 +16,7 @@ What segments are and why they pile up is covered in [01. Segment lifecycle](../
 :::note[Scope]
 - Elasticsearch 9.5.5 (Lucene 10.5.1). The official documentation was rechecked in November 2026.
 - Merge policy settings and defaults are not documented in detail today, so I checked them against the Elasticsearch 9.5.5 build commit (`48acba6`) and the Lucene 10.5.1 source. The source file is named next to each statement.
-- Measurements use the same environment as [01](../01-segments/): Elastic Cloud Hosted 9.5.5, two hot nodes (8GB RAM, 4GB JVM heap, 2 vCPU each), indices with one primary and zero replicas. Experiment code and results are in [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge).
+- Measurements use the same environment as [01](../01-segments/): Elastic Cloud Hosted 9.5.5, two hot nodes (8GB RAM, 4GB JVM heap, 2 vCPU each), indices with one primary and zero replicas. Only the per-copy merge policy test uses one replica. Experiment code and results are in [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge).
 - The per-policy behavior of `only_expunge_deletes` and the merge disk watermark were also checked on a local single-node Elasticsearch 9.5.5.
 - Force merge is not available on Elastic Cloud Serverless ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 :::
@@ -61,7 +61,16 @@ TieredMergePolicy drops segments larger than half the cap (2.5GB) from the candi
 Whether `@timestamp` exists is only checked when the shard's engine is created (source `IndexShard.java`, `newEngineConfig`). The engine is created when a shard copy opens, and again during some recovery steps (`rollbackEngineToGlobalCheckpoint`).
 So if an index is created without a mapping and the first document's `@timestamp` becomes a date through dynamic mapping, that shard runs TieredMergePolicy until it is reopened. The measurement below confirms this.
 
-Data streams require an `@timestamp` mapping at creation, so they do not have this problem. A copy opened later by a restart, relocation or new replica allocation decides based on the mapping at that time, so copies of the same index can end up with different policies (unverified).
+Data streams require an `@timestamp` mapping at creation, so they do not have this problem. A copy opened later by a restart, relocation or new replica allocation decides based on the mapping at that time, so copies of the same index can end up with different policies.
+
+I checked this on ECH 9.5.5 with two data nodes. I created an index without replicas, let dynamic mapping turn the first document's `@timestamp` into a date, and then raised replicas to 1. The primary opened before the mapping existed and the replica opened after. I then loaded 300,000 documents in batches of 2,000 (`refresh_interval: 1s`). I ran it twice; each cell shows "run 1 / run 2".
+
+| Copy | Opened | Merges | Documents rewritten by merges | Segments after loading |
+| --- | --- | --- | --- | --- |
+| primary | before the mapping | 5 / 5 | 714,000 / 694,000 | 2 / 3 |
+| replica | after the mapping | 1 / 1 | 228,000 / 228,000 | 12 / 12 |
+
+The primary behaved like Tiered and the replica like LogByteSize. Each copy merges on its own, so the same documents can sit in a different number of segments with a different merge load per copy. Response times can then depend on which copy serves the search. The decision is made when a copy opens, so reopening the index (close and open) gives every copy the same decision.
 
 For a regular index, decide whether to include `@timestamp` from its write pattern:
 

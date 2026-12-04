@@ -1,7 +1,7 @@
 ---
 title: "Designing roles and spaces: split by duty and data boundary, not by person"
 description: How to split roles and Kibana spaces when several teams share Elastic. What Elasticsearch cluster and index privileges and Kibana feature privileges each block, why a space is not a data boundary, how to map SSO groups to roles, and how combining several roles can widen access, with lab measurements.
-translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
+translatedFrom: 850f3f5f978b235f5d2526574a65ad3641d461af
 sidebar:
   label: 01. Roles and spaces
   order: 1
@@ -12,7 +12,7 @@ Splitting roles by the combination of duty (what someone does) and data boundary
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026.
-- How combined roles behave was checked on Elastic Cloud Hosted 9.5.5 with API keys carrying two role descriptors. Test code is in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
+- How combined roles behave and the Discover privilege names were checked on Elastic Cloud Hosted 9.5.5 with API key role descriptors. Test code is in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
 :::
 
 ## Three layers of privileges
@@ -125,7 +125,14 @@ POST _security/user/_has_privileges
 }
 ```
 
-In Kibana 9.x the Discover feature ID is `discover_v2`. Roles created in the 9.x UI store `feature_discover_v2.*` privileges, so check with the same name. For other features, look up the current names with `GET _security/privilege/kibana-.kibana` first.
+In Kibana 9.x the Discover feature ID is `discover_v2`. Roles created in the 9.x UI store `feature_discover_v2.*` privileges, so check with the same name. This is what I saw on ECH 9.5.5:
+
+| Privilege stored in the role | Check `feature_discover_v2.read` | Check `feature_discover.read` | Discover in the menu |
+| --- | --- | --- | --- |
+| `feature_discover_v2.read` (created with the 9.5 Kibana role API) | `true` | `false` | Shown |
+| `feature_discover.read` (created directly with the old name) | `true` | `true` | Shown |
+
+Checking a new role with the old name returns `false`. The user can use Discover, but the check says they cannot. Checking with the new name returns `true` for both old and new roles, so write check scripts with the new name. For other features, look up the current names with `GET _security/privilege/kibana-.kibana` first. On 9.5.5, both `feature_discover.*` and `feature_discover_v2.*` were registered.
 
 `_has_privileges` answers for the caller. To check as another user, log in as that user, or create a short-lived API key with the same role descriptors and call it with that key. That is how the measurements in this article and in [02](../02-dls-fls/) were made.
 

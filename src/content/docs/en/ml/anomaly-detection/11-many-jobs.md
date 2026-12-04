@@ -1,7 +1,7 @@
 ---
 title: Running hundreds of jobs
 description: The limits you hit first as the number of anomaly detection jobs grows (open jobs per node, ML memory, jobs opening at once), measurements from opening more and more jobs, the memory difference between many jobs and one partitioned job, making API-created jobs visible in Kibana, and how long upgrade mode takes, measured on Elasticsearch 9.5.5.
-translatedFrom: d9e3af589e8ad9e7544fcdd6126cb6b750c5cc3d
+translatedFrom: 850f3f5f978b235f5d2526574a65ad3641d461af
 sidebar:
   label: 11. Many jobs
   order: 11
@@ -61,7 +61,7 @@ Job requires at least [26mb] free memory on a machine learning node to run; [0b]
 The current total capacity for ML [total: 23.7gb, largest node: 23.7gb].
 ```
 
-The message says no memory is free, but 1.4 GB was. It looks as if a node that is full on job count is treated as having no free memory in the assignment calculation (unverified). Lowering `model_memory_limit` or adding memory because of this message will not open the jobs. Count the open jobs first.
+The message says no memory is free, but 1.4 GB was. The free memory in this message leaves out nodes that have reached the job count limit. It shows the largest free memory among the remaining ML nodes, and 0 when none remain (Elasticsearch 9.5.5 source `JobNodeSelector.java`, `currentCapacityAndMaxFreeMemory`). This audit message is only written while the job waits for a lazy node (`AbstractJobPersistentTasksExecutor.java`), which is the case on ECH with ML autoscaling. On a cluster without lazy nodes, `assignment_explanation` gives a reason per node, and a node at the limit shows `This node is full` (`JobNodeSelector.java`). Lowering `model_memory_limit` or adding memory because of this message will not open the jobs. Count the open jobs first.
 
 ```json
 GET _ml/anomaly_detectors/_stats?filter_path=jobs.job_id,jobs.state,jobs.node.name

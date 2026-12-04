@@ -1,7 +1,7 @@
 ---
 title: "Query DSL: cutting search cost with bool clauses and mappings"
 description: When to use query context and filter context and the bool clauses must, should, filter and must_not, the minimum_should_match default trap, when the query cache and the request cache actually apply, how default dynamic mapping, explicit mapping and the logs data stream mapping change search results and cost, and how to cut cost at index time and at request time, based on the official documentation and measurements on Elasticsearch 9.5.7.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 850f3f5f978b235f5d2526574a65ad3641d461af
 sidebar:
   label: 02. Query DSL
   order: 2
@@ -48,7 +48,16 @@ I put the same three conditions (one `term`, one `terms`, one `range`) in `must`
 | `filter` | 0.0 | 3 | 84 |
 | A single `term` in `filter` | 0.0 | 0 | 0 |
 
-The `filter` version cached `terms`, `range` and the conjunction of the two. The single `term` was never cached, as documented. One entry also went into the cache in the `must` version. The documentation says queries outside filter context are not cached, so I could not tell which clause it was (unverified). On 1 million documents in one segment, both versions ran within a few milliseconds, so the time difference was not meaningful. The difference from scoring and caching grows with document count and concurrent requests.
+The `filter` version cached `terms`, `range` and the conjunction of the two. The single `term` was never cached, as documented. One entry also went into the cache in the `must` version. On 1 million documents in one segment, both versions ran within a few milliseconds, so the time difference was not meaningful. The difference from scoring and caching grows with document count and concurrent requests.
+
+The entry cached in the `must` version was `terms`. On ECH 9.5.5, with a 200,000-document index in one segment, I put the conditions in `must` one and two at a time and sent each version 40 times.
+
+| Conditions in `must` | New query cache entries |
+| --- | --- |
+| `term`, `range`, `term` + `range` | 0 |
+| `terms`, `term` + `terms`, `terms` + `range`, all three | 1 |
+
+`terms` in `must` gets a fixed score of 1. For 16 terms or fewer, Lucene rewrites `terms` into a `ConstantScoreQuery` per segment, and `ConstantScoreQuery` runs its inner query without scores, so that inner query goes through the query cache (Lucene source `AbstractMultiTermQueryConstantScoreWrapper.java`, `ConstantScoreQuery.java`). This does not contradict the rule that scoring clauses are not cached. `terms` just becomes a non-scoring query inside.
 
 ![Search Profiler. Conditions in `must` show up in the Lucene query with `+`, conditions in `filter` with `#`. A `#` clause is not scored.](../../../../assets/search/search-profiler-must-filter.jpg)
 
