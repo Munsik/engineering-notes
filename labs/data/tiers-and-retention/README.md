@@ -9,6 +9,7 @@
 | `_tier`로 frozen 제외(Query DSL, ES\|QL `filter`) | `python3 run.py tier` | `results/tier.jsonl` |
 | partially mounted 데이터를 regular index로 복원 | `python3 run.py restore` | `results/restore.jsonl` |
 | ILM을 초 단위로 줄여 hot에서 frozen 전환 | `python3 run.py ilm` | `results/ilm.jsonl` |
+| 보완 실측: S3 repository(ECH 9.5.5)에서 같은 조회 지연, frozen shard를 쓸 수 없을 때의 검색 | Kibana 콘솔에서 `ech_s3.js` | `results/latency_ech_s3.jsonl` |
 
 ## 실행 환경
 
@@ -21,6 +22,6 @@
 
 ## 주의
 
-- repository가 로컬 디스크라서 partially mounted index의 첫 조회 지연은 object storage보다 훨씬 작게 나옵니다.
+- 로컬 실험의 repository는 같은 디스크의 `fs`입니다. S3 repository와의 비교는 `ech_s3.js`로 Elastic Cloud Hosted 9.5.5(서울 리전, frozen node 1대)에서 했고, partially mounted 첫 조회 지연은 두 환경이 비슷했습니다(2026-12-04).
 - dedicated frozen node가 아니면 shared cache 기본값이 0이라 `xpack.searchable.snapshot.shared_cache.size`를 직접 잡아야 partially mounted index가 할당됩니다.
-- 단일 노드라 frozen node 재시작 중 검색 결과 비교는 재현하지 못했습니다.
+- frozen shard를 쓸 수 없을 때의 검색 결과 비교는 `ech_s3.js`의 `unavailable()`로 ECH에서 했습니다(frozen node 재시작 대신 shard를 할당되지 않은 상태로 만듦).

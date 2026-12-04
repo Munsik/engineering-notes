@@ -15,7 +15,7 @@ tier를 나누는 기준, 오래된 데이터를 조회하는 방법, 그때 주
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - searchable snapshot은 Enterprise 라이선스가 필요합니다([Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)). data stream lifecycle의 frozen 전환(`frozen_after`)은 Stack 9.5부터 GA이고 Serverless에서는 쓸 수 없습니다. Serverless에는 data tier가 없습니다.
-- 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB, shared cache 1GB)에서 trial 라이선스로 했습니다. snapshot repository는 같은 디스크의 `fs` 타입입니다. S3 같은 object storage는 요청마다 지연이 훨씬 크므로, 아래 frozen 첫 조회 지연은 가장 좋은 경우로 읽어야 합니다. 실험 코드와 결과는 [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention)에 있습니다.
+- 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB, shared cache 1GB)에서 trial 라이선스로 했습니다. snapshot repository는 같은 디스크의 `fs` 타입입니다. S3 repository에서의 첫 조회는 Elastic Cloud Hosted 9.5.5에서 따로 쟀습니다(아래 "S3 repository에서 첫 조회"). 실험 코드와 결과는 [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention)에 있습니다.
 :::
 
 ## Tier별 역할
@@ -113,7 +113,24 @@ partially mounted index는 `store.size`가 0으로 나왔습니다. 데이터는
 - **fully mounted는 regular index와 같은 수준이었습니다.** 노드를 재시작한 뒤에도 다시 받아 오지 않고 로컬 데이터를 그대로 썼습니다. 공식 문서도 fully mounted index의 로컬 데이터는 재시작 뒤에도 유지된다고 설명합니다.
 - **partially mounted는 첫 조회만 느렸습니다.** 같은 디스크의 `fs` repository인데도 `_source`를 읽는 fetch는 첫 실행이 1.9초였습니다. 반복 조회는 regular index와 비슷했습니다.
 - shared cache 통계(`GET _searchable_snapshots/cache/stats`)를 보면, 위 요청들이 16MB region 7개, 약 116MB를 cache에 썼습니다. 110MB짜리 index를 거의 통째로 올린 셈입니다. 이 실험의 index가 작아서 생긴 결과입니다. 실제 frozen 데이터는 cache보다 훨씬 크므로, 검색 범위가 넓으면 cache에서 밀려나고 다시 받아 오는 일이 반복됩니다.
-- object storage에서는 첫 조회 지연이 이 값보다 훨씬 클 수 있습니다(확인 필요: 이 실험에서 S3는 측정하지 않았습니다). 오래 걸리는 frozen 검색은 async search로 보내라고 공식 문서가 권합니다.
+- S3에서도 첫 조회 지연은 이 실험과 비슷했습니다. 아래 "S3 repository에서 첫 조회" 절에 적었습니다. 오래 걸리는 frozen 검색은 async search로 보내라고 공식 문서가 권합니다.
+
+### S3 repository에서 첫 조회
+
+같은 실험을 Elastic Cloud Hosted 9.5.5(서울 리전)에서 한 번 더 했습니다. frozen node 1대(RAM 4GB)와 hot node 2대이고, snapshot repository는 기본 `found-snapshots`(S3)입니다. 로컬 실험과 같은 필드와 분포로 만든 100만 건(111MB)을 같은 순서로 snapshot하고 mount했습니다. 값은 Elasticsearch가 응답에 적는 `took`(ms)입니다. 2회차는 partially mounted index를 지우고 같은 snapshot을 다시 mount해 shared cache를 비운 뒤 쟀습니다. 칸마다 "1회차 / 2회차"입니다.
+
+| 요청 | regular 첫 실행 | regular 반복 | fully mounted 첫 실행 | fully mounted 반복 | partially mounted 첫 실행 | partially mounted 반복 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `@timestamp` range + terms 집계 | 14 / 9 | 8 / 6 | 37 / 10 | 7 / 7 | 730 / 679 | 16 / 14.5 |
+| `service.name` term 건수 | 0 / 2 | 0.5 / 0 | 2 / 0 | 1 / 0 | 183 / 166 | 5 / 4.5 |
+| ERROR 100건, 시간순 정렬 fetch | 30 / 25 | 22 / 23 | 60 / 29 | 31.5 / 30 | 1,832 / 1,789 | 64.5 / 53 |
+
+결과 원본은 [`results/latency_ech_s3.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl)에 있습니다.
+
+- partially mounted의 첫 조회는 로컬 `fs` repository와 같은 수준이었습니다. fetch는 두 환경 모두 1.8초에서 1.9초였습니다. 같은 리전의 S3에서 16MB region을 받아 오는 시간이 이 크기에서는 지연을 크게 바꾸지 않았습니다.
+- 두 회차 모두 shared cache에 16MB region 7개(약 117MB)를 썼습니다. 다시 mount하면 index UUID가 바뀌어 cache를 새로 채우는 것도 이 수치로 확인됩니다.
+- snapshot은 3.5초, mount는 두 방식 모두 1.3초 안에 끝났습니다.
+- 이 수치는 110MB짜리 index 하나를 처음 읽을 때입니다. 실제 frozen 검색은 여러 index를 넓은 시간 범위로 읽으므로, 첫 조회 지연은 읽어야 하는 region 수만큼 커진다고 봐야 합니다. cache보다 넓은 범위를 반복해서 보면 region을 내보내고 다시 받는 일이 생깁니다.
 
 ### ILM이 frozen으로 보내는 과정
 
@@ -187,6 +204,20 @@ POST _query
 
 `_tier`는 index의 `_tier_preference` 첫 번째 값으로 판정합니다. fully mounted index는 `data_cold`로 잡힙니다.
 
+#### frozen shard를 쓸 수 없을 때
+
+frozen node가 재시작하거나 빠지면 그 node의 partially mounted shard를 쓸 수 없습니다. ECH 9.5.5 lab(frozen node 1대)에서 이 상태를 만들어 비교했습니다. node를 실제로 재시작하는 대신, partially mounted index에 frozen node를 제외하는 allocation 설정을 넣고 close, open해서 shard를 할당되지 않은 상태로 두었습니다. 대상은 위 S3 실험의 regular, fully mounted, partially mounted index 세 개(각 100만 건)입니다.
+
+| 요청 | 결과 |
+| --- | --- |
+| Query DSL, 조건 없음 | HTTP 200. `_shards`는 total 3, failed 1(`no_shard_available_action_exception`). frozen index의 100만 건이 빠진 집계 |
+| 같은 요청, `allow_partial_search_results=false` | `search_phase_execution_exception` 오류 |
+| Query DSL, `_tier` 제외 | 실패 없음. total 3, skipped 1 |
+| ES\|QL, `filter` 없음 | `is_partial: true`. frozen index가 빠진 결과 |
+| ES\|QL, `_tier` 제외 `filter` | `is_partial: false` |
+
+넓은 pattern 검색은 오류 없이 일부만 돌려줍니다. 응답의 `_shards.failed`나 `is_partial`을 보지 않으면 데이터가 빠졌는지 알 수 없습니다. frozen이 필요 없는 dashboard와 rule에 `_tier` 제외를 넣어 두면, frozen node 상태와 상관없이 같은 결과가 나옵니다. frozen까지 읽어야 하는 감사 조회는 `allow_partial_search_results=false`로 보내서 빠진 결과를 오류로 받는 편이 안전합니다.
+
 ### 탐지 rule
 
 Elastic Security는 cold, frozen 데이터를 rule 실행에서 빼는 방법을 두 가지로 안내합니다([Set rule data sources](https://www.elastic.co/docs/solutions/security/detect-and-alert/set-rule-data-sources)).
@@ -200,7 +231,7 @@ Elastic Security는 cold, frozen 데이터를 rule 실행에서 빼는 방법을
 - frozen index는 기본 replica가 0개라 shard 하나가 빠지면 rule이 부분 실패할 수 있습니다. 업그레이드 중에도 생깁니다. shard가 돌아오면 그 시간대를 수동으로 다시 실행합니다.
 - indicator match와 event correlation rule은 filter를 넣어도 index pattern에 걸리는 cold, frozen shard를 쓸 수 없는 상태면 실패할 수 있습니다. 이때는 index pattern을 hot 데이터만 가리키게 바꿉니다.
 
-frozen node 재시작 중에 넓은 pattern 검색과 tier 제외 검색이 어떻게 다른지는 단일 노드라 이번에 재현하지 못했습니다. 노드가 하나면 재시작 동안 모든 검색이 실패하기 때문입니다(확인 필요: 다중 노드에서 재현 예정).
+frozen shard를 쓸 수 없을 때 넓은 pattern 검색과 tier 제외 검색이 어떻게 다른지는 위 ["frozen shard를 쓸 수 없을 때"](#frozen-shard를-쓸-수-없을-때)에 적었습니다.
 
 ## Snapshot repository 운영 규칙
 
@@ -233,7 +264,7 @@ mount된 index는 점검 중에도 cache에 있는 부분은 검색됩니다. ca
 - 일반 snapshot(SLM)만 남기고 필요할 때 restore합니다. 검색하려면 복원을 기다려야 합니다.
 
 Elastic Search Labs의 Deepfreeze 글은 여기서 한 단계 더 나가, repository를 주기적으로 새로 만들고 오래된 repository를 등록 해제한 뒤 그 S3 경로를 Glacier로 옮기는 방법을 소개합니다([Reducing Elasticsearch frozen tier costs with Deepfreeze](https://www.elastic.co/search-labs/blog/s3-glacier-archiving-elasticsearch-deepfreeze)).
-Elasticsearch에 내장된 기능이 아니라 cron 등으로 돌리는 별도 Python 도구이고, 글 작성 시점에는 AWS만 지원합니다. Glacier에 옮긴 데이터를 다시 쓰려면 AWS 복원 시간을 기다린 뒤 mount합니다. 운영에 쓰려면 도구의 지원 범위를 따로 확인해야 합니다(확인 필요).
+Elasticsearch에 내장된 기능이 아니라 별도로 돌리는 Python 도구([elastic/deepfreeze](https://github.com/elastic/deepfreeze), Elastic License 2.0)입니다. 블로그 글은 AWS만 지원한다고 적었지만, 2026년 12월 README는 AWS(Glacier, Glacier Deep Archive), Azure(Archive tier), GCP(Archive storage class)를 모두 지원 대상으로 적고 있습니다. 대상 클러스터는 Elasticsearch 8.x, 9.x의 self-managed와 Elastic Cloud Hosted이고 Serverless는 지원하지 않습니다. archive 저장소로 옮긴 데이터를 다시 쓰려면 클라우드 쪽 복원 시간을 기다린 뒤 mount합니다. README에는 Elastic 기술지원 대상이라는 표시가 없으므로, 운영에 쓰기 전에 지원 여부를 Elastic에 확인합니다.
 
 ## 판단 기준
 

@@ -22,13 +22,17 @@ managed 자산을 만들고 갱신하는 곳은 세 군데입니다.
 
 | 출처 | 예 | 덮어쓰는 시점 |
 | --- | --- | --- |
-| Elasticsearch built-in | `logs`, `metrics`, `synthetics`, `traces` index template, `logs@settings`, `logs@mappings` 같은 component template, `logs@default-pipeline`, `logs@lifecycle` 같은 ILM policy | Elasticsearch 업그레이드로 내장 정의의 버전이 오를 때 |
+| Elasticsearch built-in | `logs`, `metrics`, `synthetics`, `traces` index template, `logs@settings`, `logs@mappings` 같은 component template, `logs@default-pipeline`, `logs@lifecycle` 같은 ILM policy | template과 pipeline은 Elasticsearch 업그레이드로 내장 정의의 버전이 오를 때. ILM policy는 없을 때만 만들고 덮어쓰지 않음 |
 | Fleet integration | integration index template, `@package` component template, integration ingest pipeline, integration ILM policy, Kibana dashboard | integration 업그레이드(자동 업그레이드 포함), 자산 재설치, 그 밖에 예고 없이 |
 | Kibana 앱 | integration dashboard, prebuilt detection rule | integration 업그레이드, prebuilt rule 업데이트 |
 
 Fleet 문서는 managed 자산을 수정하지 말라고 분명히 안내합니다. integration index template, `@package` component template, integration에 들어 있는 ingest pipeline을 고치면 integration을 업그레이드할 때 덮어써지고, 그 밖의 시점에도 예고 없이 덮어써질 수 있습니다([Best practices for integration assets](https://www.elastic.co/docs/reference/fleet/integrations-assets-best-practices#assets-restrictions-editing-assets)). ILM policy도 같습니다. built-in policy는 Elasticsearch나 integration 업데이트로 덮어써질 수 있으니 복제해서 쓰라고 안내합니다([Customize built-in ILM policies](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management/tutorial-customize-built-in-policies)).
 
-built-in 자산이 업그레이드 때 갱신되는 이유는 정의에 들어 있는 `version`입니다. Elasticsearch 소스의 `logs@template.json`을 보면 `version`이 stack template 버전 변수로 채워지고 `_meta.managed`가 `true`입니다. 새 버전의 Elasticsearch는 클러스터에 있는 정의의 `version`이 없거나 내장 정의보다 낮으면 내장 정의로 다시 씁니다(Elasticsearch 소스 `IndexTemplateRegistry.java` 기준. index template, component template, ingest pipeline, ILM policy 모두 같은 방식). 사용자가 고친 내용은 이때 사라집니다. `version`을 일부러 높여 덮어쓰기를 피하는 방법은 내장 정의의 개선과 수정까지 막으므로 쓰지 않습니다.
+built-in 자산이 업그레이드 때 갱신되는 이유는 정의에 들어 있는 `version`입니다. Elasticsearch 소스의 `logs@template.json`을 보면 `version`이 stack template 버전 변수로 채워지고 `_meta.managed`가 `true`입니다. 새 버전의 Elasticsearch는 클러스터에 있는 정의의 `version`이 없거나 내장 정의보다 낮으면 내장 정의로 다시 씁니다(Elasticsearch 소스 `IndexTemplateRegistry.java` 기준. index template, component template, ingest pipeline이 이 방식입니다). 사용자가 고친 내용은 이때 사라집니다.
+두 가지를 같이 알아 둡니다.
+
+- 버전은 Elasticsearch 버전이 아니라 registry 버전입니다. 9.5.5의 stack template registry 버전은 22이고(`StackTemplateRegistry.java`의 `REGISTRY_VERSION`), 이 값이 오르지 않는 업그레이드에서는 고친 내용이 그대로 남습니다.
+- ILM policy는 이 방식을 따르지 않습니다. registry는 policy가 없을 때만 만들고, 있으면 덮어쓰지 않습니다(`isUpgradeRequired`가 기본으로 `false`이고 stack registry는 이를 바꾸지 않음). built-in policy를 직접 고쳤다면 업그레이드해도 고친 상태가 남습니다. `version`을 일부러 높여 덮어쓰기를 피하는 방법은 내장 정의의 개선과 수정까지 막으므로 쓰지 않습니다.
 
 자동 업그레이드도 주의해야 합니다. System integration처럼 Fleet 설정 때 기본으로 설치되는 integration은 새 버전이 나오면 자동으로 업그레이드됩니다. Elastic APM처럼 Stack 버전에 맞춰진 integration은 deprecation이 있어도 자동 업그레이드됩니다([Upgrade an integration](https://www.elastic.co/docs/reference/fleet/upgrade-integration), [Deprecated integrations](https://www.elastic.co/docs/reference/fleet/deprecated-integrations)). 사람이 업그레이드 버튼을 누르지 않아도 managed 자산이 바뀔 수 있다는 뜻입니다.
 
@@ -255,7 +259,7 @@ flowchart TB
 2. 같은 버전의 Elasticsearch와 integration을 검증 환경에 새로 설치해서 기준 정의를 얻고, 운영 정의와 비교합니다. `_meta`와 `version`이 같아도 내용이 다를 수 있으니 본문을 비교합니다.
 3. 차이를 분류합니다. 지금도 필요한 변경, 실수로 들어간 변경, 장애 때 임시로 넣고 잊은 변경이 섞여 있습니다.
 4. 필요한 변경만 `@custom` component template, `@custom` pipeline, 새 ILM policy로 옮깁니다.
-5. Fleet의 integration 설정에서 자산을 재설치해 managed 자산을 기준 정의로 되돌립니다. built-in 자산은 다음 업그레이드 때 되돌아가지만, 그전에 정리하려면 검증 환경에서 방법을 먼저 확인합니다. 확인 필요.
+5. Fleet의 integration 설정에서 자산을 재설치해 managed 자산을 기준 정의로 되돌립니다. built-in template과 pipeline은 같은 이름으로 `version`을 뺀 정의를 `PUT`하면 registry가 몇 초 안에 내장 정의로 다시 씁니다. 9.5.5 lab에서 `logs@settings`의 `_meta`만 고쳐 `version`을 그대로 두고 `PUT`하자 고친 내용이 남았고, `version`을 빼고 다시 `PUT`하자 원래 정의로 돌아왔습니다. GET 결과를 그대로 `PUT`하면 `created_date_millis`, `modified_date_millis`가 시스템 관리 속성이라 거부되므로 이 두 필드를 지우고 보냅니다. built-in ILM policy는 registry가 다시 쓰지 않으므로, 검증 환경에서 얻은 기준 정의로 직접 되돌립니다.
 
 ![integration Settings 탭. Reinstall로 Kibana와 Elasticsearch 자산을 다시 설치합니다. 9.5에서는 namespace index template과 이전 버전으로 되돌리는 Rollback도 이 탭에 있습니다.](../../../assets/change/fleet-reinstall-assets.jpg)
 

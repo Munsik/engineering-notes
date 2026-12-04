@@ -1,0 +1,22 @@
+{"env": "Elastic Cloud Hosted 9.5.5 ap-northeast-2, hot x2 (8GB RAM), frozen x1 (4GB RAM), repository found-snapshots (s3)", "date": "2026-12-04", "took_ms": "Elasticsearch took; *_wall is browser wall time through Kibana console proxy", "source_index": ".ds-tier-lab-s3-2026.12.04-000001", "snap_state": "SUCCESS", "snapshot_secs": 3.5, "mount_full-lab-s3_secs": 1.3, "mount_full-lab-s3_status": 200, "mount_partial-lab-s3_secs": 1.2, "mount_partial-lab-s3_status": 200}
+{"run": 1, "index": "regular", "query": "range_terms_agg", "first_took": 14, "first_wall": 59, "rep_took_p50": 8, "rep_wall_p50": 72, "hits": 10000}
+{"run": 1, "index": "regular", "query": "term_count", "first_took": 0, "first_wall": 47, "rep_took_p50": 0.5, "rep_wall_p50": 42, "hits": 119809}
+{"run": 1, "index": "regular", "query": "fetch_100", "first_took": 30, "first_wall": 81, "rep_took_p50": 22, "rep_wall_p50": 75, "hits": 10000}
+{"run": 1, "index": "fully_mounted", "query": "range_terms_agg", "first_took": 37, "first_wall": 133, "rep_took_p50": 7, "rep_wall_p50": 82, "hits": 10000}
+{"run": 1, "index": "fully_mounted", "query": "term_count", "first_took": 2, "first_wall": 59, "rep_took_p50": 1, "rep_wall_p50": 50, "hits": 119809}
+{"run": 1, "index": "fully_mounted", "query": "fetch_100", "first_took": 60, "first_wall": 113, "rep_took_p50": 31.5, "rep_wall_p50": 95, "hits": 10000}
+{"run": 1, "index": "partially_mounted", "query": "range_terms_agg", "first_took": 730, "first_wall": 782, "rep_took_p50": 16, "rep_wall_p50": 104, "hits": 10000}
+{"run": 1, "index": "partially_mounted", "query": "term_count", "first_took": 183, "first_wall": 222, "rep_took_p50": 5, "rep_wall_p50": 50, "hits": 119809}
+{"run": 1, "index": "partially_mounted", "query": "fetch_100", "first_took": 1832, "first_wall": 1886, "rep_took_p50": 64.5, "rep_wall_p50": 133, "hits": 10000}
+{"run": 1, "frozen_cache_after": {"reads": 1435, "bytes_read": 67730377, "writes": 7, "bytes_written": 116895744, "region_size": 16777216}}
+{"run": 2, "index": "regular", "query": "range_terms_agg", "first_took": 9, "first_wall": 94, "rep_took_p50": 6, "rep_wall_p50": 91, "hits": 10000}
+{"run": 2, "index": "regular", "query": "term_count", "first_took": 2, "first_wall": 53, "rep_took_p50": 0, "rep_wall_p50": 43, "hits": 119809}
+{"run": 2, "index": "regular", "query": "fetch_100", "first_took": 25, "first_wall": 73, "rep_took_p50": 23, "rep_wall_p50": 75, "hits": 10000}
+{"run": 2, "index": "fully_mounted", "query": "range_terms_agg", "first_took": 10, "first_wall": 57, "rep_took_p50": 7, "rep_wall_p50": 50, "hits": 10000}
+{"run": 2, "index": "fully_mounted", "query": "term_count", "first_took": 0, "first_wall": 46, "rep_took_p50": 0, "rep_wall_p50": 46, "hits": 119809}
+{"run": 2, "index": "fully_mounted", "query": "fetch_100", "first_took": 29, "first_wall": 77, "rep_took_p50": 30, "rep_wall_p50": 81, "hits": 10000}
+{"run": 2, "index": "partially_mounted", "query": "range_terms_agg", "first_took": 679, "first_wall": 770, "rep_took_p50": 14.5, "rep_wall_p50": 101, "hits": 10000}
+{"run": 2, "index": "partially_mounted", "query": "term_count", "first_took": 166, "first_wall": 210, "rep_took_p50": 4.5, "rep_wall_p50": 57, "hits": 119809}
+{"run": 2, "index": "partially_mounted", "query": "fetch_100", "first_took": 1789, "first_wall": 1854, "rep_took_p50": 53, "rep_wall_p50": 115, "hits": 10000}
+{"run": 2, "frozen_cache_after": {"reads": 2870, "bytes_read": 135460754, "writes": 14, "bytes_written": 233791488, "region_size": 16777216}}
+{"experiment": "frozen_shard_unavailable", "method": "allocation exclude frozen node + close/open", "dsl_all": {"total": 3, "successful": 2, "failed": 1, "reason": "no_shard_available_action_exception"}, "dsl_no_partial": "search_phase_execution_exception", "dsl_tier_excluded": {"total": 3, "successful": 3, "skipped": 1, "failed": 0}, "esql_all_partial": true, "esql_tier_excluded_partial": false}

@@ -126,6 +126,7 @@ POST _ingest/_simulate
   "docs": [
     {
       "_index": "logs-app-default",
+      "_id": "sample-1",
       "_source": {
         "@timestamp": "2026-11-28T01:00:00Z",
         "message": "GET /api/orders?id=1 200 35ms",
@@ -156,9 +157,18 @@ POST _ingest/_simulate
 }
 ```
 
-![9.5.5 lab에서 실행한 `_ingest/_simulate` 결과. 대체한 default pipeline이 실행돼 `time`이 35로 바뀌었지만, 문서에 `_id` 오류가 붙어 mapping 검증 결과는 볼 수 없었습니다.](../../../assets/change/ingest-simulate-result.jpg)
+![9.5.5 lab에서 문서에 `_id` 없이 실행한 `_ingest/_simulate` 결과. 대체한 default pipeline이 실행돼 `time`이 35로 바뀌었지만, 문서에 `_id` 오류가 붙어 mapping 검증 결과는 나오지 않았습니다.](../../../assets/change/ingest-simulate-result.jpg)
 
-응답에는 처리된 문서, 실행된 pipeline 목록, 저장될 index 이름이 나오고, mapping과 맞지 않으면 그 오류가 문서마다 붙습니다. 다만 9.5.5 lab에서는 logsdb와 standard index 모두에서 모든 문서에 `_id should have been set on the coordinating node` 오류가 붙어, mapping 검증 결과를 확인하지 못했습니다(확인 필요). 앞에서 simulate ingest 테스트를 경고 단계로 두자고 한 것도 이런 경우 때문입니다. 같은 문서로 `component_template_substitutions`를 넣은 요청과 뺀 요청을 각각 돌리면, 새 mapping에서 통과하는지와 아직 rollover되지 않은 현재 mapping에서 통과하는지를 따로 볼 수 있습니다. 배포 순서(template 먼저, pipeline 나중)를 정할 때 이 비교가 근거가 됩니다.
+응답에는 처리된 문서, 실행된 pipeline 목록, 저장될 index 이름이 나오고, mapping과 맞지 않으면 그 오류가 문서마다 붙습니다. 문서마다 `_id`를 넣어야 합니다. 빼면 mapping 검증 단계에서 모든 문서에 `_id should have been set on the coordinating node` 오류가 붙고 mapping 검증 결과가 나오지 않습니다. 실제 색인에서는 `_id`를 coordinating node가 만들어 넣는데, simulate는 그 단계를 거치지 않기 때문입니다(Elasticsearch 소스 `TransportSimulateBulkAction.java`, `ProvidedIdFieldMapper.java`). 9.5.5 lab에서 확인한 결과는 이렇습니다.
+
+| 요청 | 결과 |
+| --- | --- |
+| `_id` 없음 | pipeline은 실행되지만 `_id should have been set on the coordinating node` 오류 |
+| `_id` 있음, 대체 mapping과 맞는 값(`35`) | 오류 없음 |
+| `_id` 있음, pipeline을 빼서 `35ms`가 그대로 들어감, 대체 mapping은 `long` | `failed to parse field [http.response.time] of type [long]` |
+| 위와 같은 문서, 대체 mapping 없음 | 오류 없음 |
+
+simulate ingest API는 아직 experimental이라 동작이 바뀔 수 있습니다. 앞에서 simulate ingest 테스트를 경고 단계로 두자고 한 것도 이 때문입니다. 같은 문서로 `component_template_substitutions`를 넣은 요청과 뺀 요청을 각각 돌리면, 새 mapping에서 통과하는지와 아직 rollover되지 않은 현재 mapping에서 통과하는지를 따로 볼 수 있습니다. 배포 순서(template 먼저, pipeline 나중)를 정할 때 이 비교가 근거가 됩니다.
 
 ### data stream override API와 template 수정
 

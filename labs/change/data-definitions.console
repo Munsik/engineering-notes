@@ -33,11 +33,13 @@ GET _data_stream/logs-app-default/_settings
 
 # 적용 전 확인: default, final pipeline과 mapping 검증까지(simulate ingest API, experimental)
 # pipeline_substitutions는 default, final pipeline 자리에만 적용된다. logs@custom 변경은 default pipeline 정의에 합쳐서 넣는다
+# 문서마다 _id를 넣는다. 빼면 "_id should have been set on the coordinating node" 오류로 mapping 검증 결과가 나오지 않는다
 POST _ingest/_simulate
 {
   "docs": [
     {
       "_index": "logs-app-default",
+      "_id": "sample-1",
       "_source": {
         "@timestamp": "2026-11-28T01:00:00Z",
         "message": "GET /api/orders?id=1 200 35ms",
