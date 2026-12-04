@@ -84,7 +84,7 @@ POST _ml/anomaly_detectors/<job_id>/_update
 
 rule은 앞으로 나올 결과에만 적용됩니다. 이미 만들어진 anomaly는 그대로 남습니다. 과거 결과까지 정리하고 싶다면 job을 clone해서 다시 돌리세요.
 
-언제부터 반영되는지는 문서에 나와 있지 않습니다. 9.x update API 문서에서 job을 닫았다 다시 열어야 반영된다고 적힌 건 `background_persist_interval`뿐이고, `custom_rules`는 따로 언급이 없습니다. 그래서 datafeed를 멈추고 job을 닫은 다음 고치는 쪽을 권합니다(확인 필요).
+job을 닫지 않아도 됩니다. 열린 job에서 custom rule이나 rule이 쓰는 filter list를 바꾸면, 변경 뒤에 처리하는 bucket부터 반영됩니다. Elasticsearch는 바뀐 rule과 filter를 열린 job의 process에 바로 보냅니다(소스 `AutodetectCommunicator`의 `writeUpdateDetectorRulesMessage`, `writeUpdateFiltersMessage`). [10장](../10-operating-loop/#바꾸면-언제부터-반영되나)에서 lab으로 확인한 결과도 같습니다. 반면 update API 문서는 `background_persist_interval`은 job을 닫았다 다시 열어야 반영된다고 적고 있습니다.
 
 `time` condition은 조심해서 쓰세요. API에 값으로는 나와 있지만 단위와 의미에 대한 설명이 없습니다(확인 필요). 특정 시간대를 빼고 싶다면 calendar를 쓰는 게 더 분명합니다.
 
@@ -147,7 +147,7 @@ DST calendar는 데이터가 만들어진 지역의 시간대를 고르면, 그 
 | 결정 | 기준 |
 | --- | --- |
 | noise 대응 | 원인부터 나눔. 결과만 지울지(`skip_result`), 학습에서 뺄지(`skip_model_update`)를 먼저 정함 |
-| custom rule | detector마다 붙고 앞으로의 결과에만 적용. 바꿀 때는 datafeed를 멈추고 job을 닫은 뒤 |
+| custom rule | detector마다 붙고 앞으로의 결과에만 적용. 열린 job에서 바꿔도 다음 bucket부터 반영됨 |
 | 미리 아는 이벤트 | calendar의 scheduled event. 분석 전에 등록. 반복되는 패턴은 넣지 않음 |
 | 특정 시간대 제외 | custom rule의 `time` condition보다 calendar |
 | DST | 데이터가 만들어진 곳의 시간대로 DST calendar. 한국 데이터만 보면 필요 없음 |

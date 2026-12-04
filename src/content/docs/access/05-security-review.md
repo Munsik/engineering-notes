@@ -43,7 +43,7 @@ flowchart LR
 | 업무별로 접근 범위를 나누는가 | 업무 role과 데이터 role로 나누고 SSO group에 연결 | role 목록, role mapping([01](../01-roles-and-spaces/)) |
 | 한 저장소 안에서 부서별로 데이터를 가리는가 | index 분리 또는 DLS, 민감 field는 FLS | role 정의, 권한별 검색 결과 비교([02](../02-dls-fls/)) |
 | 관리자 권한 보유자 | `superuser`를 가진 계정 목록 | `GET _security/user`, role mapping |
-| 권한 변경 이력 | audit log의 `security_config_change`. ignore policy로도 뺄 수 없음 | [03](../03-audit-log/) |
+| 권한 변경 이력 | audit log의 `security_config_change`. ignore policy로도 뺄 수 없음. 9.5까지는 이 event에 변경한 사람이 없어 같은 요청의 `access_granted`와 묶어서 보여 줌 | [03](../03-audit-log/#감사-질문을-query로) |
 | 화면 메뉴 단위 통제 | Kibana feature 권한을 space별로 | role의 Kibana 권한 화면 |
 
 ## 암호화

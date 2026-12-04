@@ -45,7 +45,7 @@ sizing을 하거나 비용 압박이 왔을 때 가장 먼저 부딪히는 질�
 | bulk는 몇 건씩 보내야 하나 | 처리량이 평평해지는 크기를 직접 찾습니다. 실측에서는 약 750KB(1,000건) 근처였습니다. shard가 많으면 bulk가 shard별로 쪼개져 더 크게 보내야 합니다. | [04](04-shards-and-bulk/#실측-bulk-크기-x-primary-shard-수) |
 | 고객사마다 data stream을 나눠도 되나 | 300개로 나눴더니 적재가 3.5배 느리고 저장 크기가 1.7배였습니다. 공용 data stream과 `tenant.id`를 기본으로 권합니다. | [04](04-shards-and-bulk/#실측-tenant별-data-stream-300개-대-공용-data-stream) |
 | frozen 데이터는 얼마나 느린가 | 첫 조회만 느리고, cache에 올라간 뒤에는 regular index와 비슷했습니다. object storage에서는 첫 조회가 더 느립니다. | [05](05-tiers-and-retention/#첫-조회와-반복-조회) |
-| 필드 한도 초과 오류가 나면 한도를 올려도 되나 | 필드 하나가 index마다 heap 약 1KB를 씁니다. 원인이 필드 이름에 든 값이라면 한도를 올려도 다시 찹니다. 구조를 바꾸거나 `flattened`로 받습니다. | [06](06-mappings-and-fields/#이름에-값이-들어가는-필드) |
+| 필드 한도 초과 오류가 나면 한도를 올려도 되나 | Elasticsearch는 필드 하나를 index마다 heap 1KB로 추정합니다. 원인이 필드 이름에 든 값이라면 한도를 올려도 다시 찹니다. 구조를 바꾸거나 `flattened`로 받습니다. | [06](06-mappings-and-fields/#이름에-값이-들어가는-필드) |
 | logsdb에서는 필드 한도 오류가 안 나는데 괜찮은가 | 한도를 넘은 필드는 매핑되지 않고 `_ignored`로 갑니다. 그 필드로는 검색되지 않으니 `_ignored` 비율을 봅니다. | [06](06-mappings-and-fields/#한도를-넘으면-생기는-일) |
 | metrics에도 fingerprint로 중복을 막아야 하나 | TSDS는 사용자가 정한 `_id`를 거부합니다. 같은 시계열, 같은 시각은 자동으로 409가 됩니다. | [07](07-time-series/#중복과-문서-id) |
 | 수집기가 멈췄다가 밀린 metrics를 보내면 | 기본 설정에서는 쓰기 가능한 시간 범위를 벗어난 문서가 거부됩니다. 9.5부터는 과거 backing index 자동 생성을 켤 수 있습니다. | [07](07-time-series/#쓰기-허용-시간-범위) |

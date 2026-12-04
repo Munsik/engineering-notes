@@ -104,7 +104,7 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 ## 네트워크가 끊겼을 때
 
 - Agent는 출력에 닿지 못하는 동안 memory queue에 이벤트를 쌓습니다. queue가 차면 파일 입력은 읽기를 멈추고 기다리고, 다시 연결되면 이어서 읽습니다.
-- disk queue는 설정할 수 없으므로, 파일이 아닌 소스(TCP, UDP 수신)는 queue가 찬 뒤의 데이터를 잃습니다([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison), 해석).
+- Agent의 disk queue는 사용자가 설정할 수 없습니다([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)). 그래서 저는 파일이 아닌 소스(TCP, UDP 수신)는 queue가 찬 뒤 들어온 데이터를 잃는다고 보고 구성을 정합니다([04](../04-syslog-udp/)).
 - 끊긴 동안 로그 회전으로 파일이 지워지면 그 부분도 잃습니다. 네트워크 단절이 잦은 구역은 로그 보존을 길게 둡니다.
 
 ## 운영 점검

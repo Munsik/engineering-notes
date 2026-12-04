@@ -17,7 +17,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다
 ## Bucket span
 
 bucket span은 분석 해상도이자, alert가 아무리 빨라도 그보다 빨리 올 수는 없는 하한선입니다.
-API 기본값은 `5m`이고 보통 5분에서 1시간 사이를 씁니다. 하루를 정수 개의 bucket으로 나눌 수 있는 값이어야 합니다.
+API 기본값은 `5m`이고 보통 5분에서 1시간 사이를 씁니다. 주기 패턴이 대개 하루 단위라서, 한 시간이나 하루를 깔끔하게 나누는 값이 가장 잘 맞는다고 공식 문서는 설명합니다([Working with anomaly detection at scale](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)).
 어느 정도 해상도로 보고 싶은지, 데이터가 얼마나 자주 들어오는지, 이상이 보통 얼마나 이어지는지, alert가 얼마나 빨리 필요한지를 같이 놓고 정합니다.
 
 Elastic이 제공하는 job들은 용도에 따라 bucket span을 꽤 다르게 잡습니다.
@@ -102,7 +102,7 @@ aggregation datafeed를 쓰면 data node가 데이터를 먼저 요약해서 넘
 - aggregation 이름과 field 이름을 맞추고, job에 `summary_count_field_name`을 설정합니다.
 - interval은 metric과 sum 계열이면 bucket span의 1/10, count와 rare면 bucket span과 같게 두는 것이 권장값입니다.
 - field cardinality가 1,000을 넘으면 `composite` aggregation을 씁니다.
-- `chunking_config.mode`는 aggregation이 있으면 `manual`, 없으면 `auto`가 권장값입니다.
+- `chunking_config.mode`의 기본은 `auto`입니다. aggregation datafeed의 검색 속도를 조정할 때 `manual`로 두고 `time_span`을 시험해 보라고 공식 문서는 안내합니다. Elastic APM 제공 job은 `off`를 씁니다.
 
 APM metric index를 `composite` aggregation으로 읽는 실제 예는 [09장 A2 핵심 MES 트랜잭션](../09-manufacturing-aiops/#a2-핵심-mes-트랜잭션-mes-apm-key-tx)에 있습니다.
 
@@ -110,7 +110,7 @@ APM metric index를 `composite` aggregation으로 읽는 실제 예는 [09장 A2
 
 | 결정 | 기준 |
 | --- | --- |
-| bucket span | alert 속도의 하한. 보통 5분에서 1시간, 하루를 나누어떨어지게. rare는 짧게, 짧은 spike를 잡으려면 줄임 |
+| bucket span | alert 속도의 하한. 보통 5분에서 1시간, 한 시간이나 하루를 깔끔하게 나누는 값. rare는 짧게, 짧은 spike를 잡으려면 줄임 |
 | 학습 기간 | 주기성이 있으면 3주 이상. 그전에는 alert를 켜지 않음 |
 | 분석할 필요 없는 데이터 | datafeed query에서 `term` filter로 뺌 |
 | 늦게 들어오는 데이터 | `query_delay`를 실제 ingest 지연의 상위 백분위에 여유를 더한 값으로 |

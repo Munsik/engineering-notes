@@ -44,7 +44,7 @@ Anomaly detection은 시계열을 일정한 시간 단위(bucket)로 잘라 요�
 | 구성 요소 | 하는 일 | 알아 둘 점 |
 | --- | --- | --- |
 | datafeed | Elasticsearch에서 데이터를 읽어 job에 넘깁니다. `query`, `frequency`, `query_delay`, `aggregations` 같은 설정이 여기 있습니다. | job 하나에 datafeed는 하나뿐입니다. 분석하지 않을 데이터를 query에서 걸러 내는 곳이기도 합니다. |
-| bucket span | 데이터를 요약하고 모델링하는 시간 단위입니다. 기본값은 `5m`이고 보통 5분에서 1시간 사이를 씁니다. | 하루를 딱 나누어떨어지게 하는 값이어야 합니다. job을 만든 뒤에는 바꿀 수 없습니다. |
+| bucket span | 데이터를 요약하고 모델링하는 시간 단위입니다. 기본값은 `5m`이고 보통 5분에서 1시간 사이를 씁니다. | 한 시간이나 하루를 깔끔하게 나누는 값이 잘 맞습니다. job을 만든 뒤에는 바꿀 수 없습니다. |
 | detector | 어떤 function을 어떤 field에 적용할지, 데이터를 어떻게 나눌지(`by`, `over`, `partition`) 정합니다. | 한 job에 여러 개를 둘 수 있지만, 만든 뒤에는 추가도 삭제도 변경도 안 됩니다. |
 | influencer | 이상의 원인으로 의심할 만한 field입니다. 보통 `by`, `over`, `partition` field를 넣고, detector에 없는 field를 넣어도 됩니다. | detector가 여러 개라면 influencer를 두는 게 좋습니다. 결과를 entity별로 모아 주기 때문입니다. |
 | model | 과거 패턴을 담은 baseline입니다. job이 열려 있는 동안 메모리에 올라가 계속 갱신됩니다. | `model_memory_limit`은 job마다 하나입니다. |
