@@ -1,7 +1,7 @@
 ---
 title: "Query DSL: cutting search cost with bool clauses and mappings"
 description: When to use query context and filter context and the bool clauses must, should, filter and must_not, the minimum_should_match default trap, when the query cache and the request cache actually apply, how default dynamic mapping, explicit mapping and the logs data stream mapping change search results and cost, and how to cut cost at index time and at request time, based on the official documentation and measurements on Elasticsearch 9.5.7.
-translatedFrom: 850f3f5f978b235f5d2526574a65ad3641d461af
+translatedFrom: 1080d598bcb4d10a739b6843cd9510fb77b78733
 sidebar:
   label: 02. Query DSL
   order: 2
@@ -259,7 +259,16 @@ GET lab-app-logs-2026.11/_search
 }
 ```
 
-For numeric IDs, I loaded the same 1 million values as `long` and as `keyword` and ran 300 `term` lookups. The median query phase in profile was 43µs for `long` and 43 to 52µs for `keyword`, so there was no difference at this size. On disk, `keyword` took 16.5MB and `long` 10.2MB. This test did not show at what scale or under what conditions the official recommendation (IDs as `keyword`) pays off (unverified).
+For numeric IDs, I loaded the same 1 million values as `long` and as `keyword` and ran 300 `term` lookups. The median query phase in profile was 43µs for `long` and 43 to 52µs for `keyword`, so there was no difference at this size. On disk, `keyword` took 16.5MB and `long` 10.2MB. The difference showed up when looking up many IDs at once. On ECH 9.5.5, with 2 million unique IDs in one segment, I put several IDs in a `terms` query and measured the median query time in profile (20 requests).
+
+| IDs in `terms` | `long` | `keyword` |
+| --- | --- | --- |
+| 1 (`term`) | 0.05ms | 0.04ms |
+| 10 | 0.15ms | 0.16ms |
+| 100 | 1.0ms | 0.18ms |
+| 1,000 | 8.0ms, 8.6ms (2 runs) | 0.83ms, 0.83ms (2 runs) |
+
+`terms` on `long` runs as a `PointInSetQuery` in Lucene, which walks down the BKD tree for each value, so the cost grows with the number of values. `keyword` looks the values up in the terms dictionary. Screens that filter by a list of order numbers or user IDs, putting dozens of IDs or more into one request, are where the official recommendation pays off. Map IDs that never need range queries as `keyword`. When each value matches thousands of documents, as with 100 account IDs, the two types were close (about 100,000 matches, `long` 10.9ms, `keyword` 12.0ms).
 
 ## Work to do at index time
 

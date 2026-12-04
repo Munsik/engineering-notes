@@ -1,7 +1,7 @@
 ---
 title: "How much smaller do logs get, and compared with what?"
 description: What best_compression, synthetic _source, logsdb and logsdb_columnar each shrink and what each gives up, measured on Elasticsearch 9.5.5 by loading the same synthetic logs with five settings.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 1080d598bcb4d10a739b6843cd9510fb77b78733
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -132,7 +132,7 @@ Second-run median (ms). Each request ran 15 times with the request cache disable
 | Fetch 100 `_source` documents (`base`) | 9.7 | 18.7 | 12.1 | 14.6 | 10.3 |
 
 - `best_compression` is slower to read `_source`. Fetching 100 documents went from 9.7ms to 18.7ms. The official documentation also says get-by-id latency can increase by 10% to 33%.
-- logsdb was almost twice as slow as `std` for the aggregation on `hicard` (5.5ms versus 10.5ms). On `base` there was no difference. This experiment did not isolate the cause (unverified).
+- logsdb was almost twice as slow as `std` for the aggregation on `hicard` (5.5ms versus 10.5ms). On `base` there was no difference. When I measured the same shape again on Elastic Cloud Hosted 9.5.5, the difference did not show up. With 300,000 documents, 50,000 hosts and one segment, the median `took` over 15 requests of the same aggregation was 6ms for both `std` and logsdb. The documents in that test had only three fields: `@timestamp`, `host.name` and `message`. With 5,000 and 50 hosts (1 million documents each), the two modes were also within 3ms of each other. I read the local 2x gap as a result of that environment (one vCPU) and document shape, not as a general property of logsdb. If aggregations grouped by a high-cardinality field matter to you, measure with your own production documents.
 - `columnar` has no inverted index for keywords, so term conditions have to be filtered through doc values. On this data, the term count query was more than twice as slow, and the aggregation on `hicard` more than four times as slow. Columnar in 9.5 is still a preview. According to the Labs article, the 9.5.0 columnar mode does not yet choose between dictionary and block compression based on cardinality, so it stores doc values for both keyword and text with block compression only ([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)). Query performance may change before GA.
 - Rebuilding synthetic `_source` was not expensive at this scale (9.7ms versus 12.1ms).
 
