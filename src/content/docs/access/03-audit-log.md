@@ -11,7 +11,7 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 9.5에서 활성화 방법이 바뀌어 버전별로 적었습니다.
-- Elasticsearch audit은 Elastic Cloud Hosted 9.5.5 lab에서 켜고 실제 event로 확인했습니다. `PUT _cluster/settings`로 audit을 켜고, Logs and metrics 전송 대상을 같은 deployment로 지정했습니다. 감사 query 네 개 중 세 개는 이 event로 돌려 봤고, 인증 실패 query는 event를 만들지 못했습니다. Kibana audit은 켜지 않았습니다. 실행한 요청은 [`labs/access/03-audit-log.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console)에 있습니다.
+- Elasticsearch audit은 Elastic Cloud Hosted 9.5.5 lab에서 켜고 실제 event로 확인했습니다. `PUT _cluster/settings`로 audit을 켜고, Logs and metrics 전송 대상을 같은 deployment로 지정했습니다. 감사 query 네 개 모두 이 event로 돌려 봤습니다. 인증 실패는 Kibana 로그인 화면에서 비밀번호를 틀려 만들었습니다. Kibana audit은 켜지 않았습니다. 실행한 요청은 [`labs/access/03-audit-log.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console)에 있습니다.
 :::
 
 ## Elasticsearch audit과 Kibana audit
@@ -171,14 +171,20 @@ lab에서 role 생성, role mapping 생성, 사용자 비활성화와 재활성�
 Kibana를 거친 요청의 `source.ip`는 사용자 단말이 아니라 Kibana 쪽 내부 주소였습니다. 사용자 단말 주소는 Kibana audit의 `client.ip`에 남습니다([Kibana audit events](https://www.elastic.co/docs/reference/kibana/kibana-audit-events)).
 
 ```sql
-// 인증 실패가 많은 사용자와 출발지
+// 인증 실패가 많은 사용자
 FROM logs-elasticsearch.audit-*
 | WHERE @timestamp > NOW() - 1 day AND event.action == "authentication_failed"
-| STATS failures = COUNT(*) BY user.name, source.ip
+| EVAL via_kibana_login = elasticsearch.audit.opaque_id LIKE "*kibana:application:security_login*"
+| STATS failures = COUNT(*), sources = COUNT_DISTINCT(source.ip), kibana_login = COUNT(CASE(via_kibana_login, 1, null))
+    BY user.name
 | WHERE failures > 10
 ```
 
-마지막 query는 lab에서 결과를 확인하지 못했습니다(확인 필요). 브라우저에서 틀린 API key로 Kibana를 거쳐 요청을 12번 보냈더니 `authentication_failed`가 아니라 사용자 이름 없는 `anonymous_access_denied`가 12건 남았습니다. 비밀번호를 틀린 로그인이 어떻게 남는지는 아직 보지 못했습니다. 이 query는 rule로 만들어 알림을 받습니다. 알림 rule이 조용히 실패하지 않게 하는 방법은 [탐지와 알림 01](../../detection/01-trustworthy-alerting/)에서 다뤘습니다.
+lab에서 Kibana 로그인 화면에 `elastic` 사용자로 비밀번호를 다섯 번 틀린 뒤 확인했습니다. 다섯 번 모두 `authentication_failed`로 남았고 `user.name`은 `elastic`이었습니다. `opaque_id`에는 `kibana:application:security_login`이 붙어 Kibana 로그인 화면에서 온 시도인지 구분할 수 있었습니다. `source.ip`는 다섯 번 동안 네 가지 내부 주소로 바뀌었습니다. Kibana가 Elasticsearch로 대신 인증하는 요청이라, `source.ip`는 사용자 단말이 아니라 Kibana 쪽 주소입니다. 그래서 처음에 쓴 `BY user.name, source.ip` 묶음은 실패가 주소별로 나뉘어 한 묶음이 2건을 넘지 않았습니다. 위 query는 사용자 이름으로만 묶고, 주소는 몇 가지였는지만 셉니다. 로그인한 단말의 주소는 Kibana audit의 `client.ip`에서 봅니다.
+
+틀린 API key는 다르게 남습니다. 틀린 API key로 Kibana를 거쳐 요청을 12번 보냈더니 `authentication_failed`가 아니라 사용자 이름 없는 `anonymous_access_denied`가 12건 남았습니다. API key 추측 시도를 잡으려면 `anonymous_access_denied`도 따로 셉니다.
+
+이 query는 rule로 만들어 알림을 받습니다. 알림 rule이 조용히 실패하지 않게 하는 방법은 [탐지와 알림 01](../../detection/01-trustworthy-alerting/)에서 다뤘습니다.
 
 ## 판단 기준 요약
 

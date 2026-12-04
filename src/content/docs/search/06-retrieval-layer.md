@@ -300,8 +300,10 @@ reranker는 질의와 문서를 함께 읽어 관련도를 다시 매기는 모�
 | 모델 | endpoint | 방식 | 입력 |
 | --- | --- | --- | --- |
 | jina-reranker-v2-base-multilingual | `.jina-reranker-v2-base-multilingual` | cross-encoder, 문서마다 따로 | 1K token. 넘으면 자동으로 나눔 |
-| jina-reranker-v3 | `.jina-reranker-v3` | listwise, 후보를 함께 읽음 | 131K token, 한 번에 문서 64개까지([Jina 발표 글](https://jina.ai/news/jina-reranker-v3-0-6b-listwise-reranker-for-sota-multilingual-retrieval/) 기준). EIS에서 같은 한도로 동작하는지는 Elastic 문서에 없음(확인 필요) |
+| jina-reranker-v3 | `.jina-reranker-v3` | listwise, 후보를 함께 읽음 | 131K token, 한 번에 문서 64개까지([Jina 발표 글](https://jina.ai/news/jina-reranker-v3-0-6b-listwise-reranker-for-sota-multilingual-retrieval/) 기준). ECH 9.5.5의 EIS에서는 요청 하나에 문서 1,000개까지 받고(넘으면 400 오류), 문서마다 앞쪽 약 2,000 token 뒤는 점수에 반영되지 않음(오류 없이 잘림, 실측) |
 | jina-reranker-v3.5 | `.jina-reranker-v3.5` | listwise | 131K token |
+
+v3의 EIS 한도는 이렇게 쟀습니다. 같은 filler 문장 뒤에 관련 문장을 붙인 문서와 무관한 문장을 붙인 문서를 비교했더니, filler가 2,040단어일 때는 관련 문서 점수가 0.54로 높았고 2,100단어부터는 두 문서 점수가 같아졌습니다. 오류나 경고는 없었습니다. 긴 chunk를 v3로 재정렬할 때는 판단에 필요한 내용이 앞쪽 2천 token 안에 들어오게 chunk를 나눕니다. 문서 수는 1,000개까지 정상이었고, 2,000개는 `must contain at most 1000 documents` 오류였습니다.
 
 ```json
 POST lab-rl-c1/_search

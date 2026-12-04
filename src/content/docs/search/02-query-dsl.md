@@ -258,7 +258,16 @@ GET lab-app-logs-2026.11/_search
 }
 ```
 
-숫자 ID는 같은 값 100만 건을 `long`과 `keyword`로 넣고 300개를 `term`으로 조회해 봤습니다. profile 기준 query 단계 중앙값이 `long` 43µs, `keyword` 43~52µs로 이 크기에서는 차이가 없었습니다. 디스크는 `keyword`가 16.5MB, `long`이 10.2MB였습니다. 공식 권장(ID는 `keyword`)의 효과가 어떤 규모와 조건에서 드러나는지는 이 실험으로 확인하지 못했습니다(확인 필요).
+숫자 ID는 같은 값 100만 건을 `long`과 `keyword`로 넣고 300개를 `term`으로 조회해 봤습니다. profile 기준 query 단계 중앙값이 `long` 43µs, `keyword` 43~52µs로 이 크기에서는 차이가 없었습니다. 디스크는 `keyword`가 16.5MB, `long`이 10.2MB였습니다. 차이는 ID 여러 개를 한 번에 찾을 때 드러났습니다. ECH 9.5.5에서 고유 ID 200만 건(segment 1개)에 `terms`로 ID 여러 개를 넣고, profile의 query 시간 중앙값(20회)을 쟀습니다.
+
+| `terms`에 넣은 ID 수 | `long` | `keyword` |
+| --- | --- | --- |
+| 1개(`term`) | 0.05ms | 0.04ms |
+| 10개 | 0.15ms | 0.16ms |
+| 100개 | 1.0ms | 0.18ms |
+| 1,000개 | 8.0ms, 8.6ms(2회) | 0.83ms, 0.83ms(2회) |
+
+`long`의 `terms`는 Lucene에서 `PointInSetQuery`로 실행되고, 값이 늘수록 BKD tree를 값마다 따라 내려갑니다. `keyword`는 terms dictionary에서 값을 찾습니다. 주문 번호 목록이나 사용자 ID 목록으로 거르는 화면처럼 ID를 수십 개 이상 한 번에 넣는 경우가 공식 권장이 효과를 내는 조건입니다. 범위 검색이 필요 없는 ID는 `keyword`로 둡니다. 계정 ID 100개처럼 값 하나가 문서 수천 건에 걸리는 경우는 두 타입이 비슷했습니다(약 10만 건 일치, `long` 10.9ms, `keyword` 12.0ms).
 
 ## 색인 시점에 미리 해 두기
 

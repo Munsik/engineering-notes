@@ -1,0 +1,11 @@
+{
+  "env": "Elastic Cloud Hosted 9.5.5, hot node 8GB RAM, 2026-12-04",
+  "docs": "fields @timestamp (10ms apart), host.name (uniform random over N hosts), message; 1 shard, force merged",
+  "query": "size 0, range @timestamp gte X, terms host.name size 10, request_cache=false; took median of 15",
+  "results_took_ms": {
+    "hosts_50_1M":    {"range80": {"std": 13, "logsdb": 16}, "range10": {"std": 2, "logsdb": 2}, "all": {"std": 1, "logsdb": 1}},
+    "hosts_5000_1M":  {"range80": {"std": 16, "logsdb": 17}, "range10": {"std": 2, "logsdb": 3}, "all": {"std": 21, "logsdb": 22}},
+    "hosts_50000_300k": {"range40": {"std": 6, "logsdb": 6}, "all": {"std": 9, "logsdb": 8}}
+  },
+  "lucene_range_query": {"std": "IndexOrDocValuesQuery", "logsdb": "IndexSortSortedNumericDocValuesRangeQuery"}
+}

@@ -1,0 +1,19 @@
+{
+  "env": "Elastic Cloud Hosted 9.5.5, EIS endpoint .jina-reranker-v3, 2026-12-04",
+  "length_probe": [
+    {"filler_words": 1000, "relevant": 0.4608, "irrelevant": 0.0121},
+    {"filler_words": 1500, "relevant": 0.5243, "irrelevant": 0.1235},
+    {"filler_words": 1900, "relevant": 0.5495, "irrelevant": 0.1071},
+    {"filler_words": 2000, "relevant": 0.5389, "irrelevant": 0.0630},
+    {"filler_words": 2040, "relevant": 0.5396, "irrelevant": 0.0816},
+    {"filler_words": 2100, "relevant": 0.0506, "irrelevant": 0.0417},
+    {"filler_words": 2500, "relevant": 0.0506, "irrelevant": 0.0417},
+    {"filler_words": 8000, "relevant": 0.0506, "irrelevant": 0.0417}
+  ],
+  "note_length": "From 2,100 filler words the relevant and irrelevant documents get the same scores as an identical-prefix pair (0.0506 first, 0.0417 second): text past about 2,000 tokens is ignored without an error. Scores depend on list position (listwise).",
+  "count_probe": [
+    {"docs": 64, "returned": 64}, {"docs": 65, "returned": 65}, {"docs": 200, "returned": 200},
+    {"docs": 500, "returned": 500}, {"docs": 1000, "returned": 1000},
+    {"docs": 2000, "error": "validation failed: field [documents] must contain at most 1000 documents"}
+  ]
+}

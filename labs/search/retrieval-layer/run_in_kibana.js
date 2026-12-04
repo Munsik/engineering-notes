@@ -5,6 +5,7 @@
 //   1. 이 파일 전체를 콘솔에 붙여 넣습니다.
 //   2. RL.CORPUS = <corpus.json 내용>; 으로 문서와 질의를 넣습니다(corpus.py가 만듭니다).
 //   3. await RL.expA(); await RL.expC(); await RL.expD(); await RL.expE(); 순서로 실행합니다.
+//      EIS reranker 입력 한도는 await RL.expF()로 따로 봅니다(문서 데이터 필요 없음).
 //   결과는 RL.results에 쌓입니다. JSON.stringify(RL.results)로 꺼내 results/에 저장했습니다.
 //
 // 모든 index 이름은 lab-rl-로 시작합니다. 정리는 await RL.cleanup().
@@ -232,6 +233,27 @@ window.RL = (() => {
       for (const [label, fn] of cfg) out.push(await evaluate(ix, fn, { label }));
       results.E = out;
       return out.map((o) => [o.label, o.all, o.took_median_ms, o.wall_median_ms]);
+    },
+    // 실험 F: EIS의 .jina-reranker-v3 입력 한도(2026-12-04). 같은 filler 뒤에 관련 문장과 무관한 문장을 붙여
+    // 두 문서 점수가 같아지는 길이를 찾고, 한 요청의 문서 수 한도를 본다.
+    async expF() {
+      const filler = (n) => Array.from({ length: n }, (_, j) => ['garden', 'river', 'mountain', 'bread', 'music', 'window', 'yellow', 'paper'][j % 8]).join(' ');
+      const rel = 'payment gateway timeout error occurred while processing order';
+      const irr = 'the cat sat quietly on a warm windowsill in spring';
+      const rr = (input, query = 'payment gateway timeout error') => es('POST', '_inference/rerank/.jina-reranker-v3', { query, input });
+      const length = [];
+      for (const n of [1500, 2000, 2040, 2100, 2500, 8000]) {
+        const r = await rr([filler(n) + ' ' + rel, filler(n) + ' ' + irr]);
+        const m = {}; for (const x of r.body.rerank) m[x.index] = x.relevance_score;
+        length.push({ filler_words: n, relevant: m[0], irrelevant: m[1] });
+      }
+      const count = [];
+      for (const n of [64, 200, 1000, 2000]) {
+        const r = await rr(Array.from({ length: n }, (_, i) => `doc ${i} payment order cache latency`), 'payment timeout');
+        count.push({ docs: n, returned: r.body?.rerank?.length, error: r.body?.error?.reason?.slice(0, 160) });
+      }
+      results.F = { length, count };
+      return results.F;
     },
     async cleanup() {
       await es('DELETE', 'lab-rl-*?ignore_unavailable=true');

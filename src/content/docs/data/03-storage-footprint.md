@@ -131,7 +131,7 @@ vCPU 1개에 클라이언트까지 같은 머신이라 5% 안팎의 차이는 �
 | `_source` 100건 가져오기 (`base`) | 9.7 | 18.7 | 12.1 | 14.6 | 10.3 |
 
 - `best_compression`은 `_source`를 읽을 때 느립니다. 100건 fetch가 9.7ms에서 18.7ms로 늘었습니다. 공식 문서도 get by id 지연이 10%에서 33% 늘 수 있다고 설명합니다.
-- logsdb는 `hicard`의 집계에서 `std`보다 두 배 가까이 느렸습니다(5.5ms 대 10.5ms). `base`에서는 차이가 없었습니다. 원인은 이 실험으로 가리지 못했습니다(확인 필요).
+- logsdb는 `hicard`의 집계에서 `std`보다 두 배 가까이 느렸습니다(5.5ms 대 10.5ms). `base`에서는 차이가 없었습니다. Elastic Cloud Hosted 9.5.5에서 같은 모양으로 다시 재 보니 이 차이는 나오지 않았습니다. 30만 건, host 5만 개, segment 1개로 같은 집계를 15번 보낸 `took` 중앙값이 `std`와 logsdb 모두 6ms였습니다. 다만 그때 문서는 `@timestamp`, `host.name`, `message` 세 필드뿐이었습니다. host 5,000개와 50개(각 100만 건)에서도 두 모드의 차이는 3ms 안쪽이었습니다. 로컬의 두 배 차이는 logsdb의 일반적인 성질이라기보다 이 환경(vCPU 1개)과 문서 구성에서 나온 결과로 봅니다. 고 cardinality 필드로 묶는 집계가 중요하면 운영과 같은 문서로 직접 재 봅니다.
 - `columnar`는 keyword에 inverted index가 없어서 term 조건을 doc values로 걸러야 합니다. 이 데이터에서는 term 건수 조회가 두 배 넘게, `hicard`의 집계가 네 배 넘게 느렸습니다. 9.5의 columnar는 아직 preview입니다. Labs 글에 따르면 9.5.0의 columnar 모드는 cardinality에 따라 dictionary와 블록 압축을 고르는 기능이 아직 준비되지 않아, keyword와 text 모두 doc values를 블록 압축 방식으로만 저장합니다([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)). 조회 성능은 GA까지 바뀔 수 있는 부분입니다.
 - synthetic `_source` 재구성 비용은 이 규모에서는 크지 않았습니다(9.7ms 대 12.1ms).
 
