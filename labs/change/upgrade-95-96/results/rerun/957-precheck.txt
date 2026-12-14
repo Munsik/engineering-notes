@@ -1,0 +1,22 @@
+version 9.5.7
+
+[1] time series data streams
+  built-in metrics policy: version=1 unmodified=True
+  notes-tsds-ilmpinned: metrics policy, template sets prefer_ilm=true: no change
+  notes-tsds-metrics: unmodified metrics policy, prefer_ilm not set: data stream lifecycle from the next rollover
+  notes-tsds-unmanaged: NO lifecycle: 9.6 minimum lifecycle starts rollover and tail merge right after the upgrade
+
+[2] lookup indices with a lifecycle policy
+  notes-lookup: policy=notes-lookup-policy  -> 9.6 stops ILM on this index
+  notes-lookup2: policy=notes-ttl-policy  -> 9.6 stops ILM on this index
+
+[3] ingest pipelines
+  count=23 (limit 10000)  total~1.07mb (limit 25mb)
+  notes-big: ~1074kb  -> over 1mb: cannot be PUT again on 9.6
+  search-default-ingestion: ~3kb
+  metrics-apm@pipeline: ~2kb
+  behavioral_analytics-events-final_pipeline: ~1kb
+  traces-apm@pipeline: ~1kb
+
+[4] dense_vector fields
+  notes-vec: exclude_source_vectors=false  -> fields API output may change for string-encoded vectors

@@ -1,0 +1,17 @@
+07:20:22
+### GET /.ds-notes-tsds-unmanaged-*/_lifecycle/explain
+{"indices":{".ds-notes-tsds-unmanaged-2026.12.14-000001":{"index":".ds-notes-tsds-unmanaged-2026.12.14-000001","managed_by_lifecycle":true,"index_creation_date_millis":1797232677832,"time_since_index_creation":"2.41m","minimum_lifecycle_enabled":true}}}
+### GET /_data_stream/notes-tsds-unmanaged/_lifecycle
+{"global_retention":{},"data_streams":[{"name":"notes-tsds-unmanaged","minimum_lifecycle_enabled":true}]}
+### POST /notes-tsds-metrics/_rollover
+{"acknowledged":true,"shards_acknowledged":true,"old_index":".ds-notes-tsds-metrics-2026.12.14-000001","new_index":".ds-notes-tsds-metrics-2026.12.14-000002","rolled_over":true,"dry_run":false,"lazy":false,"conditions":{}}
+### POST /notes-tsds-ilmpinned/_rollover
+{"acknowledged":true,"shards_acknowledged":true,"old_index":".ds-notes-tsds-ilmpinned-2026.12.14-000001","new_index":".ds-notes-tsds-ilmpinned-2026.12.14-000002","rolled_over":true,"dry_run":false,"lazy":false,"conditions":{}}
+### GET /_data_stream/notes-tsds-metrics,notes-tsds-ilmpinned?filter_path=data_streams.name,data_streams.indices.index_name,data_streams.indices.managed_by,data_streams.indices.prefer_ilm,data_streams.next_generation_managed_by
+{"data_streams":[{"name":"notes-tsds-ilmpinned","indices":[{"index_name":".ds-notes-tsds-ilmpinned-2026.12.14-000001","managed_by":"Index Lifecycle Management","prefer_ilm":true},{"index_name":".ds-notes-tsds-ilmpinned-2026.12.14-000002","managed_by":"Index Lifecycle Management","prefer_ilm":true}],"next_generation_managed_by":"Index Lifecycle Management"},{"name":"notes-tsds-metrics","indices":[{"index_name":".ds-notes-tsds-metrics-2026.12.14-000001","managed_by":"Index Lifecycle Management","prefer_ilm":true},{"index_name":".ds-notes-tsds-metrics-2026.12.14-000002","managed_by":"Data stream lifecycle","prefer_ilm":false}],"next_generation_managed_by":"Data stream lifecycle"}]}
+### GET /.ds-notes-tsds-metrics-*/_settings/index.lifecycle.*?flat_settings
+{".ds-notes-tsds-metrics-2026.12.14-000002":{"settings":{"index.lifecycle.name":"metrics","index.lifecycle.prefer_ilm":"false"}},".ds-notes-tsds-metrics-2026.12.14-000001":{"settings":{"index.lifecycle.name":"metrics"}}}
+### GET /.ds-notes-tsds-metrics-*/_lifecycle/explain
+{"indices":{".ds-notes-tsds-metrics-2026.12.14-000002":{"index":".ds-notes-tsds-metrics-2026.12.14-000002","managed_by_lifecycle":true,"index_creation_date_millis":1797232822879,"time_since_index_creation":"308ms","minimum_lifecycle_enabled":true},".ds-notes-tsds-metrics-2026.12.14-000001":{"index":".ds-notes-tsds-metrics-2026.12.14-000001","managed_by_lifecycle":false,"unmanaged_reason":"Index [.ds-notes-tsds-metrics-2026.12.14-000001] is managed by Index Lifecycle Management (ILM) policy [metrics], you can switch to data stream lifecycle by setting prefer_ilm to false."}}}
+### GET /notes-columnar-957/_settings?flat_settings
+{"notes-columnar-957":{"settings":{"index.creation_date":"1797232679345","index.mapping.source.mode":"COLUMNAR_STORED","index.mode":"logsdb_columnar","index.number_of_replicas":"0","index.number_of_shards":"1","index.provided_name":"notes-columnar-957","index.routing.allocation.include._tier_preference":"data_content","index.uuid":"0jTtNCh6Qf-85Ca_9b6Uew","index.version.created":"9111002"}}}

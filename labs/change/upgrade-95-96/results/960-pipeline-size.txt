@@ -1,0 +1,9 @@
+07:20:28
+### PUT /_ingest/pipeline/notes-big2
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"pipeline request body of size [1mb] exceeds the maximum allowed size of [1mb]; this limit is controlled by the [ingest.pipeline.max_pipeline_size] setting"}],"type":"illegal_argument_exception","reason":"pipeline request body of size [1mb] exceeds the maximum allowed size of [1mb]; this limit is controlled by the [ingest.pipeline.max_pipeline_size] setting"},"status":400}
+### PUT /_ingest/pipeline/notes-big
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"pipeline request body of size [1mb] exceeds the maximum allowed size of [1mb]; this limit is controlled by the [ingest.pipeline.max_pipeline_size] setting"}],"type":"illegal_argument_exception","reason":"pipeline request body of size [1mb] exceeds the maximum allowed size of [1mb]; this limit is controlled by the [ingest.pipeline.max_pipeline_size] setting"},"status":400}
+### PUT /_ingest/pipeline/notes-big
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"pipeline request body of size [1.1mb] exceeds the maximum allowed size of [1mb]; this limit is controlled by the [ingest.pipeline.max_pipeline_size] setting"}],"type":"illegal_argument_exception","reason":"pipeline request body of size [1.1mb] exceeds the maximum allowed size of [1mb]; this limit is controlled by the [ingest.pipeline.max_pipeline_size] setting"},"status":400}
+### POST /_ingest/pipeline/notes-big/_simulate?filter_path=docs.doc._source.msg
+{"docs":[{"doc":{"_source":{"msg":"ok"}}}]}

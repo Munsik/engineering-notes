@@ -1,0 +1,17 @@
+07:29:44
+### GET /_cat/indices/notes-lookup2,notes-plain-ttl?h=index&ignore_unavailable=true
+notes-plain-ttl
+notes-lookup2
+
+### GET /notes-lookup2/_ilm/explain
+{"indices":{"notes-lookup2":{"index":"notes-lookup2","managed":false,"unmanaged_reason":"Index [notes-lookup2] is a lookup index, which is not compatible with lifecycle management."}}}
+### POST /notes-lookup2/_ilm/retry
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"index [notes-lookup2] is a lookup index and cannot be managed by ILM"}],"type":"illegal_argument_exception","reason":"index [notes-lookup2] is a lookup index and cannot be managed by ILM"},"status":400}
+### POST /_ilm/move/notes-lookup2
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"index [notes-lookup2] is a lookup index and cannot be managed by ILM"}],"type":"illegal_argument_exception","reason":"index [notes-lookup2] is a lookup index and cannot be managed by ILM"},"status":400}
+### GET /_cat/indices/notes-lookup2?h=index
+notes-lookup2
+
+07:31:31
+notes-lookup2
+{"error":{"root_cause":[{"type":"index_not_found_exception","reason":"no such index [notes-plain-ttl]","resource.type":"index_or_alias","resource.id":"notes-plain-ttl","index_uuid":"_na_","index":"notes-plain-ttl"}],"type":"index_not_found_exception","reason":"no such index [notes-plain-ttl]","resource.type":"index_or_alias","resource.id":"notes-plain-ttl","index_uuid":"_na_","index":"notes-plain-ttl"},"status":404}
