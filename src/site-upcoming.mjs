@@ -13,11 +13,11 @@ export const upcomingTopics = [
     area: 'elastic',
     axis: '탐지와 알림',
     collection: 'detection',
-    topics: ['Classic Alerting에서 Universal Alerting으로 옮길 때(9.6 이후)'],
+    topics: ['알림을 잠시 멈출 때: snooze, maintenance window, acknowledge'],
     en: {
       axis: 'Detection and alerting',
       name: 'Alerting design',
-      topics: ['Moving from Classic Alerting to Universal Alerting (after 9.6)'],
+      topics: ['Pausing notifications: snooze, maintenance windows and acknowledge'],
     },
   },
 ];

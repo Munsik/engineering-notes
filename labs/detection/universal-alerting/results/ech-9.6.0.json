@@ -1,0 +1,72 @@
+{
+ "_env": {
+  "cluster": "Elastic Cloud Hosted 9.6.0 (AWS ap-northeast-2)",
+  "date": "2026-12-14",
+  "t0_utc": "07:08:00",
+  "data": "notes-96-ua-lat, 07:03:00부터 07:47:50까지 10초 간격, 643건",
+  "rules_and_policy_created_utc": "07:13",
+  "workflow_created_utc": "07:16",
+  "note": "시각은 UTC입니다. group_hash는 실측 환경의 값이라 서비스 이름으로 바꿔 적었습니다."
+ },
+ "rule_events": {
+  "notes-96-ua-keep (pending 1, recovering 1, keep_last)": {
+   "checkout": [
+    {"utc": "07:13", "episode_status": "pending", "n": 1},
+    {"utc": "07:14-07:24", "episode_status": "active", "n": 11},
+    {"utc": "07:25", "episode_status": "recovering", "n": 1},
+    {"utc": "07:26", "episode_status": "inactive", "n": 1}
+   ],
+   "inventory": [
+    {"utc": "07:13", "episode_status": "pending", "n": 1},
+    {"utc": "07:14-07:21", "episode_status": "active", "n": 8},
+    {"utc": "07:22", "episode_status": "active", "status": "no_data", "n": 1},
+    {"utc": "07:23-", "note": "rule event 없음. 실험이 끝날 때까지 Alerts 화면에 Active"}
+   ]
+  },
+  "notes-96-ua-ignore (pending 0, recovering 0, ignore)": {
+   "checkout": [
+    {"utc": "07:13-07:24", "episode_status": "active", "n": 12},
+    {"utc": "07:25", "episode_status": "inactive", "status": "recovered", "n": 1}
+   ],
+   "inventory": [
+    {"utc": "07:13-07:21", "episode_status": "active", "n": 9},
+    {"utc": "07:22", "episode_status": "inactive", "status": "recovered", "n": 1}
+   ]
+  },
+  "notes-96-ua-signal": {
+   "checkout": {"type": "signal", "n": 12, "episode": null, "severity": null},
+   "inventory": {"type": "signal", "n": 9, "episode": null, "severity": null}
+  },
+  "severity_checkout_keep": {"high": 6, "critical": 6, "critical_utc": "07:15-07:20", "episodes": 1}
+ },
+ "notifications_received": [
+  {"utc": "07:25:29", "rule": "notes-96-ua-keep", "group": "checkout", "alert_status": "recovering"},
+  {"utc": "07:26:30", "rule": "notes-96-ua-keep", "group": "checkout", "alert_status": "inactive"}
+ ],
+ "policy_history": {
+  "checkout": [
+   {"utc": "07:13:31", "outcome": "Failed", "reason": "workflow_not_found"},
+   {"utc": "07:14:26", "outcome": "Failed", "reason": "workflow_not_found"},
+   {"utc": "07:15:26-07:24:27", "outcome": "Throttled", "n": 10},
+   {"utc": "07:25:27", "outcome": "Dispatched"},
+   {"utc": "07:26:27", "outcome": "Dispatched"}
+  ],
+  "inventory": [
+   {"utc": "07:13:31", "outcome": "Failed", "reason": "workflow_not_found"},
+   {"utc": "07:14:26", "outcome": "Failed", "reason": "workflow_not_found"},
+   {"utc": "07:15:26-07:22:30", "outcome": "Throttled", "n": 8},
+   {"utc": "07:23-", "note": "기록 없음"}
+  ]
+ },
+ "event_log_alerting_v2": {
+  "unmatched": {"n": 13, "utc": "07:13:31-07:25:32"},
+  "dispatch_failed": {"n": 4, "utc": "07:13:31-07:14:26"},
+  "throttled": {"n": 10, "utc": "07:15:26-07:24:27"},
+  "dispatched": {"n": 2, "utc": "07:25:27-07:26:27"},
+  "note": "같은 시각의 Policy history 행이 두 alert에 함께 보여, 한 기록이 alert 하나인지 dispatcher 실행 하나인지는 확인하지 못했습니다."
+ },
+ "classic_notes-96-classic-esql (alert_delay.active 2)": {
+  "checkout": {"start_utc": "07:14:27", "end_utc": "07:25:27", "flapping": false},
+  "inventory": {"start_utc": "07:14:27", "end_utc": "07:22:27", "flapping": false, "note": "데이터가 끊긴 뒤 recovered"}
+ }
+}

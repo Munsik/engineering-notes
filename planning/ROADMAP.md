@@ -9,9 +9,9 @@ Elastic을 도입하고 운영하는 사람이 실제로 마주치는 순서대�
 
 | 구분 | 대상 |
 | --- | --- |
-| 완료 | 설계 1-1에서 1-7, 수집 2-1에서 2-8, 안정성 운영 3-1에서 3-10, 변경 관리 4-1에서 4-11, Anomaly Detection 01에서 11, Alerting 설계 5-2, 검색 6-1에서 6-9, 보안과 접근 통제 7-1에서 7-5. 공개 컬렉션 8개, 글 62편 |
+| 완료 | 설계 1-1에서 1-7, 수집 2-1에서 2-8, 안정성 운영 3-1에서 3-10, 변경 관리 4-1에서 4-11, Anomaly Detection 01에서 11, Alerting 설계 5-2와 5-3, 검색 6-1에서 6-9, 보안과 접근 통제 7-1에서 7-5. 공개 컬렉션 8개, 글 63편 |
 | 진행 중 | 없음 |
-| 다음 착수 | 5-3(Stack 9.6 릴리스 뒤) |
+| 다음 착수 | 5-4(알림을 잠시 멈출 때) |
 | 예정 | 없음 |
 | 보류 | 없음 (agent 운영 글은 2026-11-30에 해제하고 6-9로 번호 변경) |
 | 영어판 | 공개한 61편과 개요를 모두 번역(2026-11-30 `check:translations` 기준). 새 글은 같은 컬렉션 PR에서 함께 번역 |
@@ -76,7 +76,8 @@ Engineering Notes
     │   │   ├─ 10. 켜 놓은 AD를 운영 루프에 정착시키기 (발행)
     │   │   └─ 11. job이 수백 개를 넘을 때 (발행)
     │   ├─ 5-2. "alert가 없다 = 정상"을 보장하는 alerting 설계, Classic Alerting 기준 (발행)
-    │   └─ 5-3. Universal Alerting으로 옮길 때 (예정, Stack 9.6 릴리스 뒤)
+    │   ├─ 5-3. Universal Alerting으로 옮길 때 (발행)
+    │   └─ 5-4. 알림을 잠시 멈출 때: snooze, maintenance window, acknowledge (예정)
     │
     ├─ 6. 원하는 데이터를 빠르고 정확하게 찾기   (검색)
     │   ├─ 6-1. 어떤 query language로 물어볼 것인가 (발행)
@@ -109,7 +110,7 @@ Engineering Notes
 | 4-1 | 6-1에서 6-5(검색 효율화) | semantic search와 RAG 구성(6-6에서 6-9) 전에 query language, Query DSL, ES\|QL, 한국어 분석기, synonym 운영을 먼저 정리 | 완료 |
 | 5 | 6-6에서 6-9 | semantic search와 RAG를 구성하는 순서: 검색 계층(chunking, embedding, hybrid), context 조립, 모델 의존성, agent 운영. 측정보다 구성과 진행 방법을 중심에 둠. 6-9는 Agent Builder GA 9.3+, Workflows GA 9.4+로 착수 조건 1을 충족(2026-11-30) | 완료 |
 | 6 | 7-1에서 7-5 | 한국 엔터프라이즈 고객이 도입 전에 먼저 묻는 접근 통제와 감사. 새 문제 축(2026-11-30 추가) | 완료 |
-| 7 | 5-3 | Universal Alerting은 Stack GA 9.6+. 9.5는 experimental이고 9.6에서 크게 바뀜. 9.6 릴리스 뒤 lab을 올려 착수 | 대기 |
+| 7 | 5-3 | Universal Alerting은 Stack GA 9.6+. 9.5는 experimental이고 9.6에서 크게 바뀜. 9.6.0 ECH lab에서 실측해 발행(2026-12-14) | 완료 |
 
 ## TO-DO 요약
 
@@ -178,7 +179,8 @@ Engineering Notes
 - [x] 5-1-10. 켜 놓은 AD를 운영 루프에 정착시키기 `발행` (`ml/anomaly-detection/10-operating-loop.md`)
 - [x] 5-1-11. job이 수백 개를 넘을 때 `발행` (`ml/anomaly-detection/11-many-jobs.md`)
 - [x] 5-2. "alert가 없다 = 정상"을 보장하는 alerting 설계 `발행` (Classic Alerting 기준, 새 컬렉션 `detection/`)
-- [ ] 5-3. Universal Alerting으로 옮길 때 `대기` (Stack 9.6 릴리스 뒤)
+- [x] 5-3. Universal Alerting으로 옮길 때 `발행` (`detection/02-universal-alerting.md`)
+- [ ] 5-4. 알림을 잠시 멈출 때: snooze, maintenance window, acknowledge `예정`
 - [ ] 9.6 릴리스 뒤 재확인 `대기`. 문서 기준으로만 적은 9.6 기능을 lab에서 확인하고, 기준 블록의 "아직 나오지 않은 버전" 문장을 지웁니다.
   - Anomaly Detection 04(`.ml-anomalies` ES|QL view), 06(rule의 `event.ingested` 평가, Agent Builder로 job 만들기), 07, 09(APM job의 `low_count` detector), 08(ES|QL view aside), 10(대화로 job 만들기)
   - 검색 03(runtime search GA), 06(Jina Reader `document_extraction` Stack 상태), 07(Context Engine), 09(HTTP API tool, 대화 공유, space 기본 agent)
