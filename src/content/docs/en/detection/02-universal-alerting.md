@@ -1,7 +1,7 @@
 ---
 title: "Moving from Classic Alerting to Universal Alerting: where notifications quietly go missing"
-description: What behaves differently when you move rules from Classic Alerting to Kibana Universal Alerting, which became GA in Stack 9.6. I ran a Classic rule and Universal Alerting rules with the same condition side by side on Elastic Cloud Hosted 9.6.0 and measured state transitions, how a service that stops sending data is handled, and what the action policy and workflow actually delivered.
-translatedFrom: 40386b12c6d29cad85132e1ef1b55cc6874c5691
+description: What behaves differently when you move rules from Classic Alerting to Kibana Universal Alerting, which became GA in Stack 9.6. I ran a Classic rule and Universal Alerting rules with the same condition side by side on Elastic Cloud Hosted 9.6.0 and measured state transitions, how a service that stops sending data is handled, the frequency and severity settings of action policies, and a watchdog rule that reads `.rule-events`.
+translatedFrom: 34e90822e41fe5ea4a672fa85422483997c6f573
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2
@@ -12,7 +12,7 @@ Moving to it is less about rewriting rules and more about redesigning the notifi
 Below are the results of running a Classic rule and Universal Alerting rules on the same data, side by side, to see where the behavior differs and where notifications get lost.
 
 :::note[Scope]
-- Measured on Elastic Cloud Hosted 9.6.0 on December 14, 2026. Times in the text and screenshots are UTC. The official documentation was rechecked the same day.
+- Measured twice on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The first test compares Classic and Universal Alerting side by side. The [second experiment](#second-experiment), from 08:29, covers frequency, severity conditions, `resolve` and watchdog rules. Times in the text and screenshots are UTC. The official documentation was rechecked the same day.
 - Universal Alerting is GA from Elastic Stack 9.6. It was experimental in 9.5 and changed a lot in 9.6. Recheck any settings you built on 9.5 against the 9.6 documentation.
 - On Elastic Stack, sending notifications with Universal Alerting requires an Enterprise license ([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)). Using rules and rule events alone is a separate matter.
 - The Classic Alerting design is in [01. Silence you can trust](../01-trustworthy-alerting/). Test code and results are in [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting).
@@ -133,7 +133,7 @@ Severity changes within the same alert. The `checkout` alert recorded high 6 tim
 
 - `ignore` is the default. It treats "no data, so the condition is not met" as recovery. The Classic ES query rule does the same. A service that stopped sending data closes as if it were healthy again.
 - `keep_last` runs a presence query when a group disappears and keeps the last state if there is no data ([No-data handling](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-no-data-handling)). In the test, the `inventory` alert had no new rule events after the single `no_data` record at 07:22, and stayed Active on the Alerts page until the test ended.
-- `resolve` closes the alert right away, without recovering, when there is no data. I did not measure it this time.
+- I measured `resolve` in the [second experiment](#second-experiment). `delta` stopped sending data at 08:38. In the 08:40:32 run it went straight to inactive with a single `status: no_data` record, and had no rule events after that. The `on_status_change` style policies sent this close as an inactive notification. Unlike `ignore`, which closes with `status: recovered`, `resolve` leaves a `no_data` record, so you can later tell a real recovery from a close caused by an ingest gap.
 
 `keep_last` prevents a false recovery, but it does not tell you that ingest stopped. The alert stays active and its status does not change, so the `on_status_change` policy in the notifications section below sent nothing more for it. For a service where you need to know about an ingest gap, watch the `no_data` records separately. This query uses the same fields (`type`, `status`) I queried in the test.
 
@@ -143,7 +143,7 @@ FROM .rule-events
 | STATS last_no_data = MAX(@timestamp) BY rule.id, group_hash
 ```
 
-I have not decided whether to look at this query on a schedule or build another rule on it. Using `.rule-events` as rule input is an approach the documentation describes ([overview](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)), but I did not build and check such a rule this time (unverified).
+I built a rule on this query and ran it in the second experiment. It tells you that ingest stopped, but its alert does not stay open while the gap lasts. The results are in [A watchdog rule that reads rule events](#a-watchdog-rule-that-reads-rule-events).
 
 ## Notifications: action policies and workflows
 
@@ -188,6 +188,97 @@ A `kind: signal` rule only writes the rows that meet the condition to `.rule-eve
 
 In Classic Alerting, conditions you only want on record, with no notification, often became rules without actions that filled up the alerts page. When you move, turn those rules into signals and the Alerts page and the notification path stay clean. Look at the matching records in Discover or on a dashboard with ES|QL.
 
+## Second experiment
+
+I ran a second test the same day from 08:29 to cover four things the first test left open: `resolve`, frequencies that notify again while an alert stays open, a policy that selects by severity, and rules that read `.rule-events`. The ack, snooze and maintenance window tests from the same run are in [03. Pausing notifications](../03-silencing/).
+
+| Item | Setup |
+| --- | --- |
+| Services | Five. p95 above 2,000 ms from 08:31 to 08:55. `gamma` also above 4,000 ms, so critical. `delta` stopped sending data at 08:38 |
+| Rule | `notes-96-ua2-main`. Same condition as the first test (p95 > 2,000 ms), pending 0, recovering 0, `no_data: resolve`, routing tag `notes-96-ua2` |
+| Action policies | Four policies on the same routing tag. All call the same workflow, which writes the payload it receives to an index |
+| Watchdog rules | Two rules that read `.rule-events`. No routing tag |
+
+| Policy | Notify per and Frequency in the UI | `grouping.mode` and `throttle.strategy` in the API |
+| --- | --- | --- |
+| `rep1` | Alert, Every evaluation | `per_alert`, `every_time` |
+| `pst3` | Alert, On status change + repeat at interval 3 min | `per_alert`, `per_status_interval` |
+| `int3` | Group (`data.service.name`), At most once every 3 min. Created at 08:46:50 | `per_field`, `time_interval` |
+| `crit` | Alert, On status change. Match condition `severity: "critical"` | `per_alert`, `on_status_change` |
+
+### Notifying again
+
+These are the minutes at which the workflow received notifications. `i` marks an inactive notification. The rest are active notifications. Minutes 47 to 50 are empty because I snoozed `rep1` then. A person closed the `beta` alert at 08:38, and a new alert opened at 08:39.
+
+| Policy | `delta` (stopped sending at 08:38) | `beta` |
+| --- | --- | --- |
+| `rep1` Every evaluation | Every minute from 31 to 39, 40i | Every minute from 31 to 37, 39 to 46 and 51 to 56, 57i |
+| `pst3` repeat 3 min | 31, 35, 39, 40i | 31, 35, 39, 43, 46, 50, 54, 57i |
+
+- The 3-minute repeat came at 4-minute intervals most of the time. The only 3-minute gap was 43 to 46 on `beta`, and the other services looked the same. The dispatcher runs every minute and checks whether 3 minutes have passed since the last notification. I read this as runs that fell a few seconds short of 3 minutes being skipped. When you choose a repeat interval, assume it can stretch by one dispatcher cycle.
+- A status change was sent right away, regardless of the interval. `delta` got an active notification at 39 and an inactive one a minute later at 40.
+- Every evaluation sends on every rule run. `delta` was open for 9 minutes and got 10 notifications.
+- At 08:54 the dispatcher ran twice, 6 seconds apart, at 08:54:38 and 08:54:44 (event log). All three policies that had something to send in that minute sent the same notifications again. `rep1` sent 4 at 08:54:41 and 4 more at 08:54:46, `int3` 4 at 08:54:43 and 08:54:49, and `pst3` 3 at 08:54:44 and 08:54:51. I changed no settings at that time, and I could not find out why it ran twice (unverified). The table above is per minute, so it hides the duplicates. I think it is safer to build the receiving workflow on the assumption that the same notification can arrive twice.
+- Notify per Alert did not allow At most once every…. The API returned 400 (`Strategy "time_interval" is not valid for grouping mode "per_alert"`), and the UI offered three choices for Alert: On status change, On status change + repeat at interval, and Every evaluation. At most once every… appeared only for Group and Digest. The [Action policy reference](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference) says At most once every… is available for Alert too (checked December 14, 2026). On 9.6.0, use repeat at interval to notify again per alert.
+
+### Recovery notifications in a group
+
+`int3` grouped by `data.service.name` and sent at most once every 3 minutes. Active notifications went to `alpha`, `beta` and `gamma` at 46, 50 and 54, and to `eps`, whose alert I had snoozed until 08:50, at 50 and 54. Each service got its own group, with one alert in it each time. Here too the 3-minute setting turned into 4-minute gaps. At 54 all four services got two notifications because of the duplicate run above.
+
+When the four services recovered together at 08:57, this policy sent a single notification. `.alert-actions` has 19 `fire` records (one per alert) and 16 `notified` records (one per workflow call) for this policy. Both count 15 for active notifications, including the 4 duplicates, and the difference of 3 comes from this recovery notification. The four recovered alerts went out in one workflow call. The `groupKey` in the payload was `{"data.service.name": null}`, and `data` was empty for all four alerts. I take this to mean that recovery events carry no `data`, so they all fell into one group whose value is null.
+
+A grouped policy sends recovery notifications for several alerts at once, without the service name. If you need recoveries per service, split them per alert in the workflow, or receive recoveries through a separate per-alert policy.
+
+### A policy that selects by severity
+
+`crit` sent once when `gamma` opened at 08:31 and sent nothing when it recovered at 08:57. In between, `.alert-actions` recorded 23 throttled `suppress` records for this policy. A recovery event has no severity, so it does not match `severity: "critical"`. The [Action policy reference](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference) also says severity is not set during recovery, so a policy that selects by severity applies only to open alerts. If you route critical alerts somewhere else with their own policy, the close does not come through that path, so add a policy that receives recoveries.
+
+### A watchdog rule that reads rule events
+
+I ran two `kind: alert` rules that query `.rule-events` every minute. One watches the `no_data` records from the previous section, and the other watches alerts that stay open for a long time.
+
+```json
+PUT kbn:/api/alerting/v2/rules/notes-96-ua2-meta-nodata
+{
+  "kind": "alert",
+  "metadata": { "name": "notes-96 ua2 no_data watch", "tags": ["notes-96"] },
+  "time_field": "@timestamp",
+  "schedule": { "every": "1m", "lookback": "5m" },
+  "query": {
+    "base": "FROM .rule-events | WHERE rule.id == \"notes-96-ua2-main\" AND status == \"no_data\" | STATS no_data_events = COUNT(*) BY group_hash",
+    "breach": { "segment": "WHERE no_data_events > 0" }
+  },
+  "grouping": { "fields": ["group_hash"] },
+  "recovery": { "strategy": "no_breach" },
+  "no_data": { "strategy": "ignore" }
+}
+```
+
+The long-open watchdog counts records with `type == "alert" AND episode.status == "active"` per `group_hash` over a 10-minute lookback, and meets the condition at 8 or more.
+
+| Watchdog rule | Original alert | Watchdog alert |
+| --- | --- | --- |
+| `no_data` watch | `delta`, one `no_data` at 08:40:32 | pending 08:41:27, active 08:42:28, recovering 08:46:30, inactive 08:47:29 |
+| Long-open watch | Four services, opened at 08:31 and closed at 08:57 | pending 08:38:39, active 08:39:38, recovering 08:59:38, inactive 09:00:40 |
+
+- With `state_transition` left out, the rules behaved as pending 1 and recovering 1.
+- A `kind: alert` rule cannot leave out `recovery` and `no_data`. Without them, creation fails with 400 (`Alert rules must set both recovery and no_data.`).
+- The `no_data` watchdog alert closed after 7 minutes even though `delta` was still not sending data. Both `resolve` and `keep_last` from the first test write `no_data` only once, so the condition clears once the 5-minute lookback passes. Use this rule to say once that ingest stopped. On the receiving side, open a task for a person when the open notification arrives, and do not read the watchdog alert closing as ingest coming back.
+- Watchdog alerts are grouped by `group_hash`. In this test the `data.*` fields of `.rule-events` were not readable from ES|QL, so I could not group by service name. Whoever receives the notification has to look up the original alert by its hash.
+- A person closed `beta` at 08:38 and a new alert opened, but the long-open watchdog saw it as one continuous alert. Counting by `group_hash` does not tell episodes apart.
+- I gave the watchdog rules no routing tag, so 106 `unmatched` records piled up in `.alert-actions` during the test. In production, give watchdog rules a routing tag and a policy too.
+
+### Counts in the event log and `.alert-actions`
+
+If you count the same period (from 08:29) in both places, the units differ.
+
+| Record | Count | What one record stands for |
+| --- | --- | --- |
+| Event log `dispatched`, `throttled`, `unmatched` | 46, 57, 31 | One dispatcher run for one policy |
+| `.alert-actions` `fire`, `notified`, throttled `suppress`, `unmatched` | 153, 150, 129, 106 | One alert. `notified` is one workflow call |
+
+The [Execution history documentation](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/review-action-policy-execution-history) also says one row is one dispatcher run for one policy. The event log counts in the first test are per run too. Count how many alerts went without a notification in `.alert-actions`, and check whether a policy failed in the event log. Alerts skipped because of ack, snooze or a maintenance window appear only in `.alert-actions` ([03](../03-silencing/)).
+
 ## Migration order
 
 This is the order I use, based on this test.
@@ -196,10 +287,10 @@ This is the order I use, based on this test.
 2. Create the workflow and connector first, and run the workflow manually to confirm that the receiving side gets it. Then create the action policy, and the rule last. In the other order, the first notification goes missing as it did in the test.
 3. Run the new rule next to the Classic rule. Put `.rule-events` and the Classic `.alerts-*` on the same time range and compare when alerts open and close. The alert delay numbers differ by one, as in the table above.
 4. Check Policy history or the event log for Failed and `unmatched`. Create the problem state on purpose at least once and confirm that the open notification arrives. If you pass the test on recovery notifications alone, you miss the problem this test found.
-5. If a long-running alert needs to be notified again, change the frequency to `On status change + repeat at interval` or `At most once every…` ([Action policy reference](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference)). If you need a notification when severity rises, add a separate policy scoped to `severity: "critical"`. I wrote both from the documentation only this time.
+5. If a long-running alert needs to be notified again, use `On status change + repeat at interval` with Notify per Alert. On 9.6.0, `At most once every…` was available only for Group and Digest. The interval can run about a minute longer than the setting. If you send critical alerts through their own policy, recovery notifications do not come through that path, so add a policy that receives recoveries ([Notifying again](#notifying-again), [A policy that selects by severity](#a-policy-that-selects-by-severity)).
 6. Once checked, disable the Classic rule.
 
-Rules, action policies and workflows run with API keys ([overview](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)). If the creator's privileges change or the key becomes invalid, it shows up as Failed with `missing_api_key`. API key management for Classic rules is in [Change management 05](../../change/05-kibana-objects/#rules-and-api-keys). In this test too, Kibana created internal API keys when I created the rules and the policy.
+Rules, action policies and workflows run with API keys ([overview](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)). If the creator's privileges change or the key becomes invalid, it shows up as Failed with `missing_api_key`. API key management for Classic rules is in [Change management 05](../../change/05-kibana-objects/#rules-and-api-keys). In these tests too, Kibana created internal API keys when I created the rules and the policies.
 
 When Universal Alerting is on, the Observability Alerts page becomes a new page that shows alerts from both systems together. If you need the old page that shows only Classic alerts, turn on the space setting `alerting:v1:showV1ObservabilityAlertsTable` ([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)).
 
@@ -210,8 +301,10 @@ When Universal Alerting is on, the Observability Alerts page becomes a new page 
 | How do I move alert delay? | Classic `alert_delay.active: N` opens the alert at the same point as Universal `pending.count: N-1` |
 | What if the alert flaps as it closes? | Use a recovery condition (`recovery.strategy: condition`) for headroom rather than a recovering count |
 | Data that may stop arriving | Use `keep_last` to prevent false recovery, and watch the `no_data` records separately |
-| Data where a gap can close the alert | `resolve` (per the documentation). For example a queue length, where empty is normal |
+| Data where a gap can close the alert | `resolve`. For example a queue length, where empty is normal. The close leaves a `no_data` record, so you can tell it from a recovery |
 | A condition that needs no notification | `kind: signal` |
 | Why didn't the notification arrive? | Check Failed and Throttled in the alert's Policy history. If no policy picked it up, check `unmatched` in the event log |
-| How do I notify again for a long-running alert? | `on_status_change` does not notify again. Use a repeat interval or `At most once every…` |
+| How do I notify again for a long-running alert? | `on_status_change` does not notify again. Use repeat at interval per Alert, and `At most once every…` for Group and Digest |
+| What if I send only critical alerts separately? | Recovery events carry no severity, so that policy never sends the close. Add a policy that receives recoveries |
+| How do I get told about an ingest gap? | A rule that reads `no_data` from `.rule-events`. It notifies once and closes after the lookback |
 | What do I check after moving? | That the open notification actually arrives. Recovery notifications alone are not enough |
