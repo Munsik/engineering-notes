@@ -23,6 +23,15 @@ DELETE kbn:/api/alerting/rule/notes-96-ua2-classic
 
 DELETE notes-96-ua2-lat,notes-96-ua2-notify
 
+# 세 번째 실험
+DELETE kbn:/api/alerting/v2/rules/notes-96-ua3-main
+
+DELETE kbn:/api/alerting/v2/action_policies/notes-96-ua3-rep1
+
+DELETE kbn:/api/workflows/workflow/workflow-notes96-ua3-notify
+
+DELETE notes-96-ua3-lat,notes-96-ua3-notify
+
 # 아래 GET이 모두 404이고, _find와 _cat에 notes-96이 없으면 끝입니다.
 GET kbn:/api/maintenance_window/<MW1_ID>
 
@@ -45,6 +54,12 @@ GET kbn:/api/alerting/v2/action_policies/notes-96-ua2-crit
 GET kbn:/api/workflows/workflow/workflow-notes96-ua2-notify
 
 GET kbn:/api/alerting/rule/notes-96-ua2-classic
+
+GET kbn:/api/alerting/v2/rules/notes-96-ua3-main
+
+GET kbn:/api/alerting/v2/action_policies/notes-96-ua3-rep1
+
+GET kbn:/api/workflows/workflow/workflow-notes96-ua3-notify
 
 GET kbn:/api/maintenance_window/_find
 

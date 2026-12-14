@@ -1,0 +1,70 @@
+# 02-job.console로 job을 ES API로 만들면 Kibana의 ML saved object가 아직 없습니다.
+# 그 상태로 rule을 만들면 매 실행이 "No known job with id 'notes-96-ad-ingested'" 에러로 실패했습니다.
+# Kibana가 1시간마다 도는 ML saved object 동기화를 기다리거나, Machine Learning 화면에서 job이 보이는지 먼저 확인합니다.
+# 실측에서는 빠진 saved object만 만드는 아래 internal API를 썼습니다. 공개 API가 아니라 버전마다 바뀔 수 있습니다.
+GET kbn:/internal/ml/saved_objects/initialize
+
+# 1. 기본 rule. check interval 1m, Bucket, severity 50, lookback 6h, alert delay 없음
+POST kbn:/api/alerting/rule/notes-96-ad-rule
+{
+  "name": "notes-96 ad ingested",
+  "rule_type_id": "xpack.ml.anomaly_detection_alert",
+  "consumer": "alerts",
+  "tags": ["notes-96"],
+  "schedule": { "interval": "1m" },
+  "actions": [],
+  "params": {
+    "jobSelection": { "jobIds": ["notes-96-ad-ingested"], "groupIds": [] },
+    "severity": 50,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+  }
+}
+
+# 2. alert delay 2, check interval 1m. 04-spikes.console의 spike3 전에 만듭니다. severity는 25로 낮췄습니다.
+POST kbn:/api/alerting/rule/notes-96-ad-rule3
+{
+  "name": "notes-96 ad ingested 3 (alert delay 2)",
+  "rule_type_id": "xpack.ml.anomaly_detection_alert",
+  "consumer": "alerts",
+  "tags": ["notes-96"],
+  "schedule": { "interval": "1m" },
+  "actions": [],
+  "alert_delay": { "active": 2 },
+  "params": {
+    "jobSelection": { "jobIds": ["notes-96-ad-ingested"], "groupIds": [] },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+  }
+}
+
+# 3. alert delay 2, check interval 5m. bucket span과 같은 간격입니다. rule3와 조건은 같고 간격만 다릅니다.
+POST kbn:/api/alerting/rule/notes-96-ad-rule4
+{
+  "name": "notes-96 ad ingested 4 (alert delay 2, 5m)",
+  "rule_type_id": "xpack.ml.anomaly_detection_alert",
+  "consumer": "alerts",
+  "tags": ["notes-96"],
+  "schedule": { "interval": "5m" },
+  "actions": [],
+  "alert_delay": { "active": 2 },
+  "params": {
+    "jobSelection": { "jobIds": ["notes-96-ad-ingested"], "groupIds": [] },
+    "severity": 25,
+    "resultType": "bucket",
+    "includeInterim": false,
+    "lookbackInterval": "6h",
+    "topNBuckets": 100,
+    "kqlQueryString": null
+  }
+}
+
+# alert delay가 저장됐는지 봅니다. Kibana API의 GET은 filter_path를 적용하지 않으므로 응답에서 alert_delay를 찾습니다.
+GET kbn:/api/alerting/rule/notes-96-ad-rule4

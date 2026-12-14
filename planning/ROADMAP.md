@@ -3,7 +3,7 @@
 Elastic을 도입하고 운영하는 사람이 실제로 마주치는 순서대로 주제를 나눴습니다.
 최상위 분류는 제품 기능이 아니라 실무자가 묻는 질문입니다.
 
-마지막 계획 갱신: 2026-11-30
+마지막 계획 갱신: 2026-12-14
 
 ## 현재 상태
 
@@ -172,7 +172,7 @@ Engineering Notes
 - [x] 4-10. 데이터 이관 `발행` (`change/10-data-migration.md`)
 - [x] 4-11. 9.6 업그레이드 `발행` (`change/11-upgrade-95-96.md`, 로컬 9.5.7에서 9.6.0 in-place 실측, 2026-12-14)
 - [x] 4-x 화면 캡처 17장 `완료`
-- [ ] 4-x labs 실행 확인 `미착수`
+- [x] 4-x labs 실행 확인 `완료` (2026-11-30 9.5.5 lab, `labs/change/README.md`)
 
 ### 5. 탐지와 알림 ([상세](collections/05-detection-alerting.md))
 
@@ -182,10 +182,10 @@ Engineering Notes
 - [x] 5-2. "alert가 없다 = 정상"을 보장하는 alerting 설계 `발행` (Classic Alerting 기준, 새 컬렉션 `detection/`)
 - [x] 5-3. Universal Alerting으로 옮길 때 `발행` (`detection/02-universal-alerting.md`)
 - [x] 5-4. 알림을 잠시 멈출 때: snooze, maintenance window, acknowledge `발행` (`detection/03-silencing.md`, ECH 9.6.0 실측, 2026-12-14)
-- [ ] 9.6 릴리스 뒤 재확인 `대기`. 문서 기준으로만 적은 9.6 기능을 lab에서 확인하고, 기준 블록의 "아직 나오지 않은 버전" 문장을 지웁니다.
-  - Anomaly Detection 04(`.ml-anomalies` ES|QL view), 06(rule의 `event.ingested` 평가, Agent Builder로 job 만들기), 07, 09(APM job의 `low_count` detector), 08(ES|QL view aside), 10(대화로 job 만들기)
-  - 검색 03(runtime search GA), 06(Jina Reader `document_extraction` Stack 상태), 07(Context Engine), 09(HTTP API tool, 대화 공유, space 기본 agent)
-  - Alerting 설계 개요와 01(Universal Alerting GA), 변경 관리 9.6 항목([04-change-management](collections/04-change-management.md))
+- [x] 9.6 릴리스 뒤 재확인 `완료` (2026-12-14, Elastic Cloud Hosted 9.6.0). 각 글의 기준 블록에 9.6.0에서 직접 실행한 범위를 적었습니다.
+  - Anomaly Detection 04, 08(`.ml-anomalies` ES|QL view), 06(rule이 `event.ingested`로 지난 실행 뒤 결과만 평가, Alert delay와 check interval), 09와 07(APM module의 `low_count` detector 정의), 10(Agent Builder로 job 만들기)
+  - 검색 03(runtime search), Alerting 02, 03(Universal Alerting), 변경 관리 11(로컬 9.5.7에서 9.6.0 in-place 업그레이드)
+  - lab에서 재지 못하고 공식 문서로만 둔 것: 검색 09의 workflow `settings.run_as`(service account가 필요), Anomaly Detection 09의 `low_count` detector가 실제 APM 데이터에서 내는 결과
 
 ### 6. 검색 ([상세](collections/06-search.md))
 

@@ -4,6 +4,7 @@
   "date": "2026-12-14",
   "experiment_1": "T0 08:29 UTC. notes-96-ua2-lat, 08:24부터 10초 간격, 5개 서비스, 1284건. 08:31부터 08:55까지 p95가 2000 ms를 넘습니다(gamma는 4000 ms 이상). delta는 08:38부터 수집이 끊깁니다.",
   "experiment_2": "T1 09:23 UTC. 같은 index에 zeta, theta 312건. maintenance window 09:25-09:33.",
+  "experiment_3": "T0 11:31 UTC. notes-96-ua3-lat, 11:28부터 10초 간격, 서비스 2개(notes96-snz, notes96-ctl), 396건. 11:33부터 11:38, 11:43부터 11:48까지 p95가 2000 ms를 넘습니다. action policy rep1은 Alert 단위, Every evaluation이고 workflow가 받은 알림을 notes-96-ua3-notify에 씁니다.",
   "note": "시각은 UTC입니다. 실측 조작 시각은 gen.py 계획보다 늦은 것이 있어 실제 시각을 적었습니다. group_hash는 서비스 이름으로 바꿔 적었습니다. alert id, 알림 payload의 URL은 뺐습니다.",
   "late_items": "int3 policy는 per_alert로 만들다 400이 나서 08:46:50에 per_field로 다시 만들었습니다. 그 전 구간에는 int3 알림이 없습니다."
  },
@@ -72,5 +73,22 @@
   },
   "mw_find": "notes-96 window 2개. 한 번만 도는 두 번째 window는 끝난 뒤 status archived"
  },
- "find_silences_query": "07-find-silences.console의 ES|QL. 마지막 WHERE 없이 2행(alpha ack 1 unack 1, eps snooze_until 08:50:11.334), 있으면 0행"
+ "find_silences_query": "처음 쓴 쿼리(11-snooze-results.console 5번)는 첫 실험 뒤 마지막 WHERE 없이 2행(alpha ack 1 unack 1, eps snooze_until 08:50:11.334), 있으면 0행. 07-find-silences.console 1번은 세 번째 실험 뒤 고친 쿼리입니다",
+ "experiment_3_snooze_new_episode": {
+  "snooze": "notes96-snz를 Alerts 화면에서 1시간 snooze. .alert-actions snooze 11:34:23.603, expiry 12:34:20.088",
+  "rule_events": "두 group 모두 첫 episode 11:33부터 11:39 active, 11:40 inactive. 11:43에 episode.id가 다른 새 episode가 active로 열림",
+  "alert_actions": {"notes96-ctl": "fire 16 (11:33-11:40, 11:43-11:50)", "notes96-snz": "fire 1 (11:33), snooze 1 (11:34), suppress reason snooze 15 (11:34-11:40, 11:43-11:50)"},
+  "notifications": {"notes96-ctl": "active 14 (11:33:28-11:49:27), inactive 2 (11:40:29, 11:50:28)", "notes96-snz": "active 1 (11:33:28)"},
+  "conclusion": "alert snooze는 group_hash에 걸려, snooze 뒤 새로 열린 episode의 알림과 닫힘 알림도 나가지 않았습니다"
+ },
+ "experiment_3_indefinite_and_unsnooze": {
+  "records": [
+   {"utc": "11:57:15.788", "action": "notes96-ctl Indefinitely snooze (Alerts 화면)", "alert_actions": "snooze, expiry null"},
+   {"utc": "12:01:03.566", "action": "notes96-ctl Unsnooze (Alerts 화면)", "alert_actions": "unsnooze, expiry null"},
+   {"utc": "12:03:33.434", "action": "notes96-snz Unsnooze. 12:34까지였던 snooze를 먼저 풂", "alert_actions": "unsnooze, expiry null"}
+  ],
+  "old_query": "11:57 뒤 notes96-ctl을 찾지 못함(expiry null). 12:05에 notes96-snz 1행(snooze_until 12:34:20.088)을 돌려줌",
+  "new_query": "11:57 뒤 notes96-ctl을 찾음. 12:01 Unsnooze 뒤 빠짐. 12:05에 0행",
+  "files": "11-snooze-results.console 4, 5, 6번"
+ }
 }

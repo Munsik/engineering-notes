@@ -11,7 +11,7 @@ anomaly detection job은 실패해도 겉으로 드러나지 않습니다. dataf
 job을 실제 운영에 붙일 때 검증, alert, 변경, 장애 대응을 어떤 순서로 할지 봅니다.
 
 :::note[기준]
-Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서는 결과에 있는 `event.ingested`만 확인했습니다.
+Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. 9.6에서 바뀐 rule의 결과 평가 방식과 Alert delay는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 직접 재 봤습니다. 요청은 [`labs/anomaly-detection/alert-ingested/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested)에 있습니다.
 :::
 
 ## Alert를 켜기 전에 검증하기
@@ -128,9 +128,9 @@ alert rule 하나만 있으면 datafeed가 멈추거나 메모리 한도에 걸�
 | Result type | 전체 요약 alert는 Bucket. 원인까지 담고 싶다면 Record나 Influencer를 씁니다. |
 | Anomaly filter(KQL) | Record와 Influencer에서 특정 partition 값이나 `actual` / `typical` 조건으로 범위를 좁힙니다. 예: `partition_field_value: "404"`. Elastic Stack 9.3부터 GA입니다. |
 | Severity | 기본 75. 학습이 끝난 뒤 alert 건수를 보면서 조정합니다. |
-| Check interval | job의 bucket span과 비슷하게 둡니다. |
+| Check interval | job의 bucket span과 같게 둡니다. Alert delay를 쓴다면 꼭 맞춥니다([아래](#96에서-바뀐-결과-평가-방식)). |
 | Lookback interval | 기본값은 bucket span과 datafeed query delay로 계산됩니다. 기본값보다 줄이면 이상을 놓칠 수 있습니다. |
-| Alert delay | N번 연속 조건이 맞아야 alert를 보냅니다. 한 번 튀고 마는 spike를 거르는 데 씁니다. |
+| Alert delay | rule 실행이 N번 이어서 이상을 찾아야 alert를 보냅니다. 한 번 튀고 마는 spike를 거르는 데 씁니다. 9.6부터는 check interval이 bucket span보다 짧으면 동작하지 않을 수 있습니다. |
 | Flapping Detection | 상태가 자주 바뀌는 alert를 줄여 줍니다. |
 | Include interim results | 빨리 알아야 한다면 켭니다. datafeed `frequency`가 bucket span보다 짧으면 마지막 bucket의 interim 결과가 먼저 나오고, 나중에 확정 결과로 바뀝니다. 확정된 결과로만 alert를 받고 싶다면 끄세요. |
 | 메시지 변수 | `context.topInfluencers`, `context.topRecords`, `context.anomalyExplorerUrl`을 넣어 두면 받는 사람이 바로 조사를 시작할 수 있습니다. |
@@ -139,13 +139,35 @@ alert rule 하나만 있으면 datafeed가 멈추거나 메모리 한도에 걸�
 
 위 화면 맨 위에 "The datafeed is not started"라는 경고가 보입니다. rule을 만들 때 대상 job의 datafeed가 멈춰 있으면 Kibana가 이렇게 알려 줍니다. 실습처럼 과거 데이터만 분석하고 멈춘 job이라면 무시해도 되지만, 실시간 job에서 이 경고가 보인다면 rule보다 datafeed부터 살펴보세요.
 
-:::note[같은 결과로 alert가 반복되지 않게]
-Elastic Stack 9.6부터(GA, Serverless도 GA) rule은 결과에 `event.ingested`(결과가 기록된 시각)가 있으면, 지난 실행 이후 새로 기록된 결과만 평가합니다.
-그래서 check interval이 bucket span보다 짧아도 같은 결과로 alert가 여러 번 가지 않습니다. 이 field가 없는 예전 결과에는 여전히 lookback interval이 쓰입니다.
-Elastic Cloud Hosted 9.6.0 lab에서 `.ml-anomalies` view로 보니, 9.6으로 올리기 전(2026년 11월)에 기록된 bucket 결과에도 `event.ingested`가 있었습니다. rule이 새 결과만 평가하는 동작은 확인하지 않았습니다.
-:::
-
 rule을 저장하기 전에 Test 버튼을 누르면, 고른 기간 동안 alert가 몇 건 났을지 미리 볼 수 있습니다.
+
+### 9.6에서 바뀐 결과 평가 방식
+
+Elastic Stack 9.6부터 rule은 결과에 `event.ingested`(결과가 기록된 시각)가 있으면, 지난 실행 뒤에 새로 기록된 결과만 평가합니다.
+rule의 첫 실행과 `event.ingested`가 없는 예전 결과에는 lookback interval이 쓰입니다. Kibana 소스 코드(`buildAnomalyAlertTimeFilter`) 기준입니다.
+Elastic Cloud Hosted 9.6.0에서 bucket span 5분 job에 Bucket rule을 붙여 확인했습니다. lookback은 6시간, check interval은 1분, severity는 50입니다. 이 lab에서는 9.6으로 올리기 전(2026년 11월)에 기록된 bucket 결과에도 `event.ingested`가 있었습니다.
+
+- 첫 실행은 lookback으로 3시간 넘게 지난 bucket(score 53.1)을 잡아 alert를 열었습니다. 1분 뒤 다음 실행에서 alert는 recovered 됐고, 그 bucket은 6시간 lookback 안에 있었지만 다시 잡히지 않았습니다.
+- 새 spike bucket(score 56.2)은 결과가 기록되고 13초 뒤 실행에서 alert가 열렸고, 1분 뒤 다음 실행에서 recovered 됐습니다. 이상 bucket이 하나면 alert는 실행 한 번 동안만 active입니다.
+- renormalization으로 지난 bucket score가 53.1에서 35.7로 바뀌었지만 `event.ingested`는 처음 기록된 시각 그대로였습니다. 바뀐 score로 alert가 다시 나지 않았습니다.
+- 첫 몇 분 동안 실패만 하던 rule도 처음 성공한 실행에서 lookback을 썼습니다. 실패한 실행은 지난 실행으로 치지 않습니다(Kibana alerting `get_state.ts`).
+
+alert가 금방 recovered 되므로, recovered 알림을 "문제가 풀렸다"로 읽지 않게 받는 팀에 미리 알려 둡니다.
+
+Alert delay는 이 방식과 같이 볼 때 조심해야 합니다. Alert delay는 이상을 찾은 rule 실행이 몇 번 이어졌는지 셉니다.
+실행마다 새 결과만 보므로, check interval이 bucket span보다 짧으면 이상 bucket이 이어져도 그 사이 실행은 아무것도 찾지 못하고 횟수가 처음부터 다시 시작됩니다.
+같은 job에 severity 25, Alert delay 2인 rule을 check interval만 바꿔 두 개 걸었습니다. 이어진 두 bucket이 score 56.2와 35.7로 둘 다 조건을 넘었습니다.
+
+| Check interval | 이상을 찾은 실행 | 그 사이 실행 | 결과 |
+| --- | --- | --- | --- |
+| 1분 | 12:25:55, 12:30:56 | 4번, 모두 새 결과 없음 | alert 없음 |
+| 5분 | 12:25:42, 12:30:44 | 없음 | 12:30:44에 alert, 12:35:43에 recovered |
+
+1분 rule이 alert를 연 것은 만든 직후 한 번뿐입니다. lookback을 쓴 첫 실행과 바로 다음 실행이 각각 이상 bucket을 찾은 경우로 봅니다.
+그래서 Alert delay를 쓰는 rule은 check interval을 bucket span과 같게 둡니다. 실행 시각과 결과가 기록되는 시각이 어긋나면 한 실행이 결과를 둘 보거나 하나도 못 볼 수 있다고 봅니다. 이번 실측에서는 5분 rule의 실행마다 bucket 결과가 하나씩 들어왔습니다.
+
+ES API로 job을 만든 직후에 rule을 걸면, Kibana의 ML saved object가 아직 없어 매 실행이 `No known job with id` 에러로 실패했습니다.
+Kibana는 1시간마다 ML saved object를 동기화합니다(소스 `sync_task.ts`). 실측에서는 빠진 saved object만 만드는 internal API를 부른 뒤 다음 실행부터 성공했습니다. rule을 걸기 전에 Machine Learning 화면에서 job이 보이는지 먼저 확인합니다.
 
 ### Anomaly detection jobs health rule
 

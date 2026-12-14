@@ -11,7 +11,7 @@ sidebar:
 아래는 같은 rule과 action policy에 다섯 가지 멈춤을 걸어 보고, 멈춘 동안과 풀린 뒤에 알림이 어떻게 갔는지 확인한 결과입니다.
 
 :::note[기준]
-- Elastic Cloud Hosted 9.6.0에서 2026년 12월 14일에 실측했습니다. [02의 두 번째 실험](../02-universal-alerting/#두-번째-실험)과 같은 rule과 action policy를 썼고, maintenance window 실험은 09:22부터 따로 한 번 더 돌렸습니다. 본문 시각은 UTC입니다. 공식 문서는 같은 날 다시 확인했습니다.
+- Elastic Cloud Hosted 9.6.0에서 2026년 12월 14일에 실측했습니다. [02의 두 번째 실험](../02-universal-alerting/#두-번째-실험)과 같은 rule과 action policy를 썼고, maintenance window 실험은 09:22부터, alert snooze가 새로 열린 alert까지 멈추는지와 Indefinitely, Unsnooze가 남기는 기록은 11:33부터 따로 돌렸습니다. 본문 시각은 UTC입니다. 공식 문서는 같은 날 다시 확인했습니다.
 - Universal Alerting과 maintenance window의 Universal Alerting 적용은 Elastic Stack 9.6부터 GA입니다([Maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)).
 - Classic rule에는 connector를 붙이지 않았습니다. 그래서 Classic 쪽은 알림이 갔는지는 보지 못했고, 기록에 무엇이 남는지만 봤습니다.
 - 실험 코드와 결과는 [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)에 있습니다.
@@ -25,7 +25,7 @@ sidebar:
 | --- | --- | --- | --- |
 | acknowledge | alert 하나 | 사람이 unack할 때까지. 만료 없음 | `ack`, `unack` 각 1건. 건너뛴 실행마다 `suppress`(reason `ack`) |
 | resolve | alert 하나를 닫음 | 바로 닫힘. 조건이 계속 맞으면 다음 실행에 새 alert | `deactivate` 1건, `suppress`(reason `deactivate`) |
-| alert snooze | 같은 series(`group_hash`)의 alert | 정한 시각에 저절로 풀림. UI에는 Indefinitely도 있음 | `snooze` 1건(`expiry` 포함). 건너뛴 실행마다 `suppress`(reason `snooze`). 풀릴 때 기록 없음 |
+| alert snooze | 같은 series(`group_hash`)의 alert. snooze 뒤 새로 열린 alert 포함 | 정한 시각에 저절로 풀리거나 Unsnooze로 풂. Indefinitely는 Unsnooze해야 풀림 | `snooze` 1건(`expiry`에 끝나는 시각, Indefinitely면 null). 건너뛴 실행마다 `suppress`(reason `snooze`). 저절로 풀릴 때는 기록 없음, Unsnooze하면 `unsnooze` 1건 |
 | action policy snooze | policy 하나. 그 policy로 가는 모든 alert | 정한 시각에 저절로 풀림 | 없음. event log에도 없음 |
 | maintenance window | 문서 기준 space의 모든 action policy. scope KQL을 주면 맞는 alert만 | 일정이 끝나면 풀림 | 건너뛴 실행마다 `suppress`(reason `maintenance_window:<id>`) |
 
@@ -80,11 +80,23 @@ resolve는 알림을 멈추는 방법이라기보다 alert를 끊는 방법입�
 
 ![Universal Alerting alert의 Snooze notifications 대화 상자. Indefinitely, 1h, 8h, 24h, Custom 중 Custom이 선택되어 있고, Duration 6 Minutes 아래에 Alert will unsnooze on Dec 14, 2026 at 8:50 AM이 보입니다.](../../../assets/detection/ua-alert-snooze.jpg)
 
-`.alert-actions`에는 08:44:23에 `snooze` 기록이 남았고 `expiry`는 08:50:11.334였습니다. 44분에서 50분까지 7번의 실행이 snooze로 건너뛰었습니다. `pst3`는 47분에 보낼 차례였는데 건너뛰고, snooze가 풀린 뒤인 50분 실행에서 바로 보냈습니다. 풀릴 때는 `unsnooze` 같은 기록이 따로 남지 않았습니다.
+`.alert-actions`에는 08:44:23에 `snooze` 기록이 남았고 `expiry`는 08:50:11.334였습니다. 44분에서 50분까지 7번의 실행이 snooze로 건너뛰었습니다. `pst3`는 47분에 보낼 차례였는데 건너뛰고, snooze가 풀린 뒤인 50분 실행에서 바로 보냈습니다. 시각이 되어 저절로 풀릴 때는 `unsnooze` 같은 기록이 따로 남지 않았습니다.
 
 snooze 중인 alert는 Alerts 화면에서 Snooze 버튼 자리에 Unsnooze 버튼이 보였고, 위쪽 요약의 Snoozed 숫자가 1이 됐습니다. 목록의 Suppressed 열은 snooze 중에도 비어 있는 표시 그대로였습니다.
 
-문서 기준으로 alert snooze는 같은 `rule_id`와 `group_hash`를 가진 alert를 모두 멈춥니다. 이번 실험에서는 snooze 동안 `eps`에 새 alert가 열리지 않아서, 새로 열린 alert까지 멈추는지는 보지 못했습니다(확인 필요).
+이 실험에서는 snooze 동안 `eps`에 새 alert가 열리지 않았습니다. 그래서 새로 열린 alert까지 멈추는지는 rule `notes-96-ua3-main`으로 따로 봤습니다. 서비스 둘(`notes96-snz`, `notes96-ctl`)이 11:33부터 11:38까지 기준을 넘고, 잠시 내려갔다가 11:43부터 11:48까지 다시 넘게 했습니다. action policy는 `rep1`과 같은 Alert 단위, Every evaluation입니다. `notes96-snz`만 11:34:23에 1시간 snooze했고, `notes96-ctl`은 그대로 뒀습니다.
+
+`.rule-events`를 보면 두 서비스 모두 첫 alert가 11:40에 닫혔고, 11:43에 `episode.id`가 다른 새 alert가 열렸습니다. 알림은 이렇게 갔습니다.
+
+| | `notes96-ctl`(멈추지 않음) | `notes96-snz`(11:34 snooze) |
+| --- | --- | --- |
+| `.alert-actions` | `fire` 16건 | `fire` 1건(11:33), `snooze` 1건, `suppress`(reason `snooze`) 15건 |
+| 실제로 간 알림 | active 14건, inactive 2건(11:40, 11:50) | active 1건(11:33) |
+| 11:43에 새로 열린 alert | 11:43부터 매 실행 알림 | 알림 없음 |
+
+alert snooze는 alert 하나가 아니라 group(`group_hash`)에 걸립니다. snooze 뒤에 첫 alert가 닫힌 inactive 알림도, 11:43에 새로 열린 alert의 알림과 닫힘 알림도 모두 빠졌습니다. Alerts 화면에서도 `notes96-snz`의 두 alert 모두에 Unsnooze 버튼이 보였습니다. 문서가 같은 `rule_id`와 `group_hash`를 가진 alert를 모두 멈춘다고 적은 그대로입니다.
+
+문제가 끝났다가 다시 시작돼도 snooze가 풀리기 전에는 알림이 오지 않습니다. 그래서 저는 alert snooze를 점검이 끝나는 시각에 맞춰 짧게 겁니다.
 
 ### action policy snooze
 
@@ -158,7 +170,7 @@ Classic rule에도 snooze를 걸었습니다(`POST kbn:/api/alerting/rule/{id}/s
 
 멈춤 다섯 가지 중 끝나는 시각이 없는 것은 acknowledge와 Indefinitely로 준 alert snooze입니다. 시각이 있는 것도 한참 길게 잡으면 사실상 같습니다. 아래는 이번 실험의 기록으로 확인한 방법입니다.
 
-ack와 alert snooze는 `.alert-actions`에서 찾습니다. ack가 unack보다 많거나 snooze의 `expiry`가 아직 지나지 않은 series를 고릅니다.
+ack와 alert snooze는 `.alert-actions`에서 찾습니다. 처음에는 ack가 unack보다 많거나 snooze의 `expiry`가 아직 지나지 않은 series를 골랐습니다.
 
 ```
 POST _query
@@ -173,7 +185,37 @@ POST _query
 | LIMIT 50"""}
 ```
 
-마지막 `WHERE`를 빼고 실행하면 이번 실험의 두 series가 나왔습니다. `alpha`는 ack 1건, unack 1건이었고, `eps`는 `snooze_until`이 08:50:11.334였습니다. `WHERE`를 넣으면 둘 다 이미 풀려서 결과가 비었습니다. 이 쿼리를 Universal Alerting rule로 걸어 두면 오래 남은 멈춤을 알림으로 받을 수 있습니다. `.alert-actions`의 `actor`는 객체이고, 이번에 본 `actor.type`에는 `user`가 들어 있었습니다. Indefinitely로 준 snooze의 `expiry`가 어떻게 남는지는 확인하지 못했습니다(확인 필요).
+마지막 `WHERE`를 빼고 실행하면 처음 실험의 두 series가 나왔습니다. `alpha`는 ack 1건, unack 1건이었고, `eps`는 `snooze_until`이 08:50:11.334였습니다. `WHERE`를 넣으면 둘 다 이미 풀려서 결과가 비었습니다. `.alert-actions`의 `actor`는 객체이고, 이번에 본 `actor.type`에는 `user`가 들어 있었습니다.
+
+그런데 이 쿼리는 두 경우를 틀리게 봅니다. `notes-96-ua3-main`으로 확인했습니다.
+
+| 시각 | 한 일 | `.alert-actions` 기록 | 처음 쿼리 | 고친 쿼리 |
+| --- | --- | --- | --- | --- |
+| 11:57:15 | `notes96-ctl`을 Indefinitely로 snooze | `snooze`, `expiry` null | 안 나옴(틀림) | 나옴 |
+| 12:01:03 | `notes96-ctl` Unsnooze | `unsnooze`, `expiry` null | 안 나옴 | 안 나옴 |
+| 12:03:33 | `notes96-snz`(12:34까지 snooze)를 Unsnooze | `unsnooze`, `expiry` null | 12:05에도 나옴(틀림) | 안 나옴 |
+
+Indefinitely는 `expiry`가 null이라 `snooze_until > NOW()`에 걸리지 않습니다. 끝나는 시각이 없어서 가장 잊기 쉬운 snooze를 놓치는 셈입니다. 반대로 정한 시각 전에 Unsnooze하면 `unsnooze` 기록이 생길 뿐 앞의 `expiry`는 그대로라서, 풀린 snooze가 남은 것처럼 보입니다. 그래서 마지막 snooze가 마지막 unsnooze보다 늦고, 그 snooze가 Indefinitely였거나 `expiry`가 아직 지나지 않은 series를 고르게 고쳤습니다.
+
+```
+POST _query
+{"query": """FROM .alert-actions
+| WHERE action_type IN ("ack", "unack", "snooze", "unsnooze")
+| EVAL indef_at = CASE(action_type == "snooze" AND expiry IS NULL, @timestamp, NULL)
+| STATS acks = COUNT(*) WHERE action_type == "ack",
+        unacks = COUNT(*) WHERE action_type == "unack",
+        snooze_until = MAX(expiry) WHERE action_type == "snooze",
+        last_snooze = MAX(@timestamp) WHERE action_type == "snooze",
+        last_unsnooze = MAX(@timestamp) WHERE action_type == "unsnooze",
+        last_indef = MAX(indef_at)
+  BY group_hash, rule_id
+| EVAL snoozed = last_snooze > COALESCE(last_unsnooze, TO_DATETIME("1970-01-01T00:00:00Z"))
+    AND (last_indef == last_snooze OR snooze_until > NOW())
+| WHERE acks > unacks OR snoozed
+| LIMIT 50"""}
+```
+
+두 series를 모두 Unsnooze한 뒤에는 처음 쿼리가 `notes96-snz` 한 건을 돌려줬고, 고친 쿼리는 비어 있었습니다. 이 쿼리를 Universal Alerting rule로 걸어 두면 오래 남은 멈춤을 알림으로 받을 수 있습니다.
 
 action policy snooze는 기록이 없으니 policy 목록을 직접 봅니다.
 
@@ -193,6 +235,6 @@ maintenance window는 `GET kbn:/api/maintenance_window/_find`로 봅니다. 한 
 | --- | --- | --- |
 | 배포나 점검처럼 시작과 끝이 정해져 있다 | maintenance window. scope KQL로 대상만 | 끝나면 풀리고, 끝날 때 열려 있는 alert는 바로 알립니다. window 안에서 닫힌 alert의 회복 알림은 갈 수 있습니다 |
 | 누군가 이미 보고 있다는 것을 알리고 반복 알림만 끄고 싶다 | acknowledge | alert 하나에만 걸립니다. 만료가 없으니 잊은 ack를 찾는 쿼리를 함께 둡니다 |
-| 알고 있는 문제라 몇 시간만 조용히 하고 싶다 | alert snooze, 시간을 정해서 | `expiry`가 기록되고 저절로 풀립니다. Indefinitely는 쓰지 않습니다 |
+| 알고 있는 문제라 몇 시간만 조용히 하고 싶다 | alert snooze, 시간을 정해서 | `expiry`가 기록되고 저절로 풀립니다. Indefinitely는 쓰지 않고, 썼다면 위 쿼리로 찾습니다 |
 | 받는 쪽(메신저, 티켓 시스템)이 점검 중이다 | action policy snooze | 그 경로만 멈춥니다. 기록이 남지 않으니 언제 왜 멈췄는지 따로 적어 둡니다 |
 | 문제가 끝났는데 alert가 열려 있다 | resolve | 조건이 계속 맞으면 1분 뒤 새 alert가 열립니다. 알림을 끄는 용도로 쓰지 않습니다 |
