@@ -11,7 +11,7 @@ alert는 오지 않을 때가 더 위험합니다. 아무 일도 없어서 조�
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 글마다 맨 위에 기준 버전과 실측 환경을 따로 적었습니다.
-- Kibana에는 지금 쓰는 Classic Alerting과 9.6에서 GA가 된 Universal Alerting이 있습니다. 01은 Classic Alerting 기준이고, 02는 Classic rule을 Universal Alerting으로 옮길 때 달라지는 동작을 다룹니다. 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서는 Advanced Settings의 Universal Alerting(`alerting:v2:enabled`)이 기본으로 켜져 있었습니다.
+- Kibana에는 지금 쓰는 Classic Alerting과 9.6에서 GA가 된 Universal Alerting이 있습니다. 01은 Classic Alerting 기준이고, 02는 Classic rule을 Universal Alerting으로 옮길 때 달라지는 동작을, 03은 Universal Alerting에서 알림을 잠시 멈추는 방법을 다룹니다. 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서는 Advanced Settings의 Universal Alerting(`alerting:v2:enabled`)이 기본으로 켜져 있었습니다.
 - 실측 코드와 결과는 저장소의 [`labs/detection/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection)에 있습니다.
 :::
 
@@ -21,6 +21,7 @@ alert는 오지 않을 때가 더 위험합니다. 아무 일도 없어서 조�
 | --- | --- | --- |
 | 01 | [alert가 없으면 정상이라고 믿을 수 있게](01-trustworthy-alerting/) | 조용함의 다섯 가지 원인, no-data 처리, 늦게 들어오는 데이터, alert delay와 flapping, rule 실행 실패와 알림 경로 실패를 감시하는 rule, 운영 전 검증 절차 |
 | 02 | [Universal Alerting으로 옮길 때](02-universal-alerting/) | Classic과 Universal Alerting의 차이, pending과 recovering, 데이터가 끊긴 group의 처리, action policy와 workflow로 알림이 빠지는 경우, signal rule, 옮기는 순서 |
+| 03 | [알림을 잠시 멈출 때](03-silencing/) | acknowledge, resolve, alert snooze, action policy snooze, maintenance window가 각각 무엇을 멈추고 언제 다시 알리는지, maintenance window 안에서 열리고 닫힌 alert, 잊은 멈춤 찾기 |
 
 ## 자주 묻는 질문
 
@@ -33,4 +34,5 @@ alert는 오지 않을 때가 더 위험합니다. 아무 일도 없어서 조�
 | 메신저 연결이 끊긴 것은 어떻게 아나 | 정해진 시각에 반드시 울리는 heartbeat rule을 두고, 받는 쪽에서 안 온 것을 확인합니다. | [01](01-trustworthy-alerting/#알림-경로) |
 | Classic rule을 Universal Alerting으로 바로 옮길 수 있나 | 9.6 문서에서 변환 기능은 찾지 못했습니다. ES\|QL로 다시 쓰고, 새 rule을 Classic과 나란히 돌려 비교합니다. | [02](02-universal-alerting/#옮기는-순서) |
 | Universal Alerting에서 alert는 열렸는데 알림이 오지 않는다 | alert의 Policy history에서 Failed와 Throttled를 보고, policy에 걸리지 않은 alert는 event log의 `unmatched`를 봅니다. | [02](02-universal-alerting/#알림-action-policy와-workflow) |
-
+| 배포 중 알림을 잠시 멈추려면 무엇을 쓰나 | 끝나는 시각이 정해진 작업은 scope KQL을 건 maintenance window를 씁니다. 끝날 때 열려 있는 alert는 바로 알리지만, 안에서 열리고 닫힌 alert의 recovery 알림은 maintenance window 중에도 나갔습니다. | [03](03-silencing/#maintenance-window-안에서-열리고-닫힌-alert) |
+| 누가 acknowledge나 snooze를 걸어 둔 채 잊었는지 어떻게 아나 | ack와 alert snooze는 `.alert-actions`에 남으므로 ES\|QL로 찾습니다. action policy snooze는 기록이 없어 policy의 `snoozed_until`을 직접 봅니다. | [03](03-silencing/#잊은-멈춤-찾기) |

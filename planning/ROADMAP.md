@@ -9,17 +9,17 @@ Elastic을 도입하고 운영하는 사람이 실제로 마주치는 순서대�
 
 | 구분 | 대상 |
 | --- | --- |
-| 완료 | 설계 1-1에서 1-7, 수집 2-1에서 2-8, 안정성 운영 3-1에서 3-10, 변경 관리 4-1에서 4-11, Anomaly Detection 01에서 11, Alerting 설계 5-2와 5-3, 검색 6-1에서 6-9, 보안과 접근 통제 7-1에서 7-5. 공개 컬렉션 8개, 글 63편 |
+| 완료 | 설계 1-1에서 1-7, 수집 2-1에서 2-8, 안정성 운영 3-1에서 3-10, 변경 관리 4-1에서 4-11, Anomaly Detection 01에서 11, Alerting 설계 5-2에서 5-4, 검색 6-1에서 6-9, 보안과 접근 통제 7-1에서 7-5. 공개 컬렉션 8개, 글 64편 |
 | 진행 중 | 없음 |
-| 다음 착수 | 5-4(알림을 잠시 멈출 때) |
+| 다음 착수 | 없음 |
 | 예정 | 없음 |
 | 보류 | 없음 (agent 운영 글은 2026-11-30에 해제하고 6-9로 번호 변경) |
-| 영어판 | 공개한 63편과 개요를 모두 번역(2026-12-14 `check:translations` 기준). 새 글은 같은 컬렉션 PR에서 함께 번역 |
+| 영어판 | 공개한 64편과 개요를 모두 번역(2026-12-14 `check:translations` 기준). 새 글은 같은 컬렉션 PR에서 함께 번역 |
 | 남은 재검증 | 없음. 3-1에서 3-10, 4-1에서 4-10의 API와 스크립트는 2026-11-30 9.5.5 lab에서 실행 확인(`labs/operations/README.md`, `labs/change/README.md`) |
 
 사이트 구조는 영역 > 컬렉션 > 글입니다. 아래 tree는 Elastic Stack 영역의 컬렉션입니다. 다음 영역은 아직 정하지 않았습니다([0-6](collections/00-site-structure.md#0-6-영역-단계-도입)).
 
-홈의 "다음에 쓸 글" 목록(`src/site-upcoming.mjs`)은 위 "다음 착수"와 "예정"을 같은 순서로 보여 줍니다. 이 표를 바꾸면 그 파일도 같이 바꿉니다.
+홈의 "다음에 쓸 글" 목록(`src/site-upcoming.mjs`)은 위 "다음 착수"와 "예정"을 같은 순서로 보여 줍니다. 이 표를 바꾸면 그 파일도 같이 바꿉니다. 둘 다 없을 때는 홈에서 그 절을 뺍니다.
 
 ## 주제 tree
 
@@ -77,7 +77,7 @@ Engineering Notes
     │   │   └─ 11. job이 수백 개를 넘을 때 (발행)
     │   ├─ 5-2. "alert가 없다 = 정상"을 보장하는 alerting 설계, Classic Alerting 기준 (발행)
     │   ├─ 5-3. Universal Alerting으로 옮길 때 (발행)
-    │   └─ 5-4. 알림을 잠시 멈출 때: snooze, maintenance window, acknowledge (예정)
+    │   └─ 5-4. 알림을 잠시 멈출 때: snooze, maintenance window, acknowledge (발행)
     │
     ├─ 6. 원하는 데이터를 빠르고 정확하게 찾기   (검색)
     │   ├─ 6-1. 어떤 query language로 물어볼 것인가 (발행)
@@ -111,6 +111,7 @@ Engineering Notes
 | 5 | 6-6에서 6-9 | semantic search와 RAG를 구성하는 순서: 검색 계층(chunking, embedding, hybrid), context 조립, 모델 의존성, agent 운영. 측정보다 구성과 진행 방법을 중심에 둠. 6-9는 Agent Builder GA 9.3+, Workflows GA 9.4+로 착수 조건 1을 충족(2026-11-30) | 완료 |
 | 6 | 7-1에서 7-5 | 한국 엔터프라이즈 고객이 도입 전에 먼저 묻는 접근 통제와 감사. 새 문제 축(2026-11-30 추가) | 완료 |
 | 7 | 5-3 | Universal Alerting은 Stack GA 9.6+. 9.5는 experimental이고 9.6에서 크게 바뀜. 9.6.0 ECH lab에서 실측해 발행(2026-12-14) | 완료 |
+| 8 | 5-4 | 알림을 멈추는 다섯 가지 방법을 5-3과 같은 9.6.0 ECH lab의 rule과 action policy에 걸어 실측해 발행(2026-12-14) | 완료 |
 
 ## TO-DO 요약
 
@@ -180,7 +181,7 @@ Engineering Notes
 - [x] 5-1-11. job이 수백 개를 넘을 때 `발행` (`ml/anomaly-detection/11-many-jobs.md`)
 - [x] 5-2. "alert가 없다 = 정상"을 보장하는 alerting 설계 `발행` (Classic Alerting 기준, 새 컬렉션 `detection/`)
 - [x] 5-3. Universal Alerting으로 옮길 때 `발행` (`detection/02-universal-alerting.md`)
-- [ ] 5-4. 알림을 잠시 멈출 때: snooze, maintenance window, acknowledge `예정`
+- [x] 5-4. 알림을 잠시 멈출 때: snooze, maintenance window, acknowledge `발행` (`detection/03-silencing.md`, ECH 9.6.0 실측, 2026-12-14)
 - [ ] 9.6 릴리스 뒤 재확인 `대기`. 문서 기준으로만 적은 9.6 기능을 lab에서 확인하고, 기준 블록의 "아직 나오지 않은 버전" 문장을 지웁니다.
   - Anomaly Detection 04(`.ml-anomalies` ES|QL view), 06(rule의 `event.ingested` 평가, Agent Builder로 job 만들기), 07, 09(APM job의 `low_count` detector), 08(ES|QL view aside), 10(대화로 job 만들기)
   - 검색 03(runtime search GA), 06(Jina Reader `document_extraction` Stack 상태), 07(Context Engine), 09(HTTP API tool, 대화 공유, space 기본 agent)
