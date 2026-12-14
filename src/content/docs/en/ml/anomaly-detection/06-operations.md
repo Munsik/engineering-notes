@@ -1,7 +1,7 @@
 ---
 title: Operations checklist
 description: Designing anomaly detection alert rules and job health rules, viewing several jobs together, datafeed settings, the order for changing settings, failure handling, limitations, and checks for each rollout stage.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+translatedFrom: fcae4c329d16ea6a212563a8fd59e59c87fcf3e6
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -12,7 +12,7 @@ And if you turn on alerts without validating first, the false positives of the f
 This article covers the order in which to validate, alert, change and recover when you put a job into production.
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features became GA in different versions, the text says so. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). On Elastic Cloud Hosted 9.6.0 on December 14, 2026, I only checked the `event.ingested` field in the results.
+Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features became GA in different versions, the text says so. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I measured how the rule evaluates results in 9.6, and how Alert delay behaves, on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The requests are in [`labs/anomaly-detection/alert-ingested/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested).
 :::
 
 ## Validate before turning on alerts
@@ -129,9 +129,9 @@ With only the alert rule, a stopped datafeed or a job at its memory limit stays 
 | Result type | Bucket for summary alerts. Use Record or Influencer if you want the cause in the alert. |
 | Anomaly filter (KQL) | For Record and Influencer, narrows the scope by partition value or by `actual` / `typical` conditions. Example: `partition_field_value: "404"`. GA from Elastic Stack 9.3. |
 | Severity | 75 by default. Adjust after training while watching the alert count. |
-| Check interval | Close to the job's bucket span. |
+| Check interval | The same as the job's bucket span. Match them whenever you use Alert delay ([below](#how-results-are-evaluated-since-96)). |
 | Lookback interval | The default is calculated from the bucket span and the datafeed query delay. Setting it lower than the default can miss anomalies. |
-| Alert delay | Sends an alert only after the condition matches N times in a row. Use it to filter out one-off spikes. |
+| Alert delay | Sends an alert only after N rule runs in a row find an anomaly. Use it to filter out one-off spikes. From 9.6 it may never fire if the check interval is shorter than the bucket span. |
 | Flapping Detection | Reduces alerts whose status keeps changing. |
 | Include interim results | Turn it on if speed matters. When the datafeed `frequency` is shorter than the bucket span, interim results for the latest bucket come out first and are later replaced by final results. Turn it off if you want alerts only on final results. |
 | Message variables | Include `context.topInfluencers`, `context.topRecords` and `context.anomalyExplorerUrl` so the person receiving the alert can start investigating right away. |
@@ -140,13 +140,35 @@ With only the alert rule, a stopped datafeed or a job at its memory limit stays 
 
 At the top of the screenshot is the warning "The datafeed is not started". Kibana shows this when the target job's datafeed is stopped while you create the rule. For a job that only analyzed historical data and stopped, like the lab job, you can ignore it. If you see it for a real-time job, check the datafeed before the rule.
 
-:::note[Avoiding repeated alerts on the same result]
-From Elastic Stack 9.6 (GA, also GA on Serverless), if results have `event.ingested` (the time the result was written), the rule evaluates only results written since its last run.
-So even with a check interval shorter than the bucket span, the same result does not trigger several alerts. Older results without this field still use the lookback interval.
-On an Elastic Cloud Hosted 9.6.0 lab, the `.ml-anomalies` view showed `event.ingested` even on bucket results written before the upgrade to 9.6 (November 2026). I did not check that the rule evaluates only new results.
-:::
-
 Before saving the rule, use the Test button to preview how many alerts would have fired over a chosen period.
+
+### How results are evaluated since 9.6
+
+From Elastic Stack 9.6, if results have `event.ingested` (the time the result was written), the rule evaluates only results written since its last run.
+The rule's first run, and older results without that field, use the lookback interval. This is based on the Kibana source code (`buildAnomalyAlertTimeFilter`).
+I checked it on Elastic Cloud Hosted 9.6.0 with a Bucket rule on a job with a 5-minute bucket span. The lookback was 6 hours, the check interval 1 minute and severity 50. On this lab, bucket results written before the upgrade to 9.6 (November 2026) also had `event.ingested`.
+
+- The first run used the lookback, picked up a bucket from more than three hours earlier (score 53.1) and opened an alert. The next run, a minute later, recovered it. That bucket was still inside the 6-hour lookback but was not picked up again.
+- A new spike bucket (score 56.2) opened an alert on the run 13 seconds after the result was written, and the next run a minute later recovered it. When only one bucket is anomalous, the alert stays active for a single run.
+- Renormalization changed the old bucket's score from 53.1 to 35.7, but `event.ingested` kept the time it was first written. The changed score did not trigger another alert.
+- A rule that only failed for its first few minutes also used the lookback on its first successful run. Failed runs do not count as the last run (Kibana alerting `get_state.ts`).
+
+Because alerts recover so quickly, I tell the receiving team in advance not to read a recovered notification as "the problem is fixed".
+
+Be careful with Alert delay under this behavior. Alert delay counts how many rule runs in a row found an anomaly.
+Each run sees only new results, so if the check interval is shorter than the bucket span, the runs in between find nothing and the count starts over, even when anomalous buckets come one after another.
+I added two rules to the same job with severity 25 and Alert delay 2, changing only the check interval. Two consecutive buckets, with scores 56.2 and 35.7, both met the condition.
+
+| Check interval | Runs that found an anomaly | Runs in between | Result |
+| --- | --- | --- | --- |
+| 1 minute | 12:25:55, 12:30:56 | 4, none with new results | No alert |
+| 5 minutes | 12:25:42, 12:30:44 | None | Alert at 12:30:44, recovered at 12:35:43 |
+
+The 1-minute rule opened an alert only once, right after I created it. I read that as the first run, which used the lookback, and the very next run each finding an anomalous bucket.
+So for a rule with Alert delay, I set the check interval to the bucket span. If run times and result write times drift apart, I expect a single run could see two results or none. In this test, each run of the 5-minute rule picked up exactly one bucket result.
+
+When I added a rule right after creating the job through the Elasticsearch API, every run failed with `No known job with id` because Kibana did not have the ML saved object yet.
+Kibana syncs ML saved objects every hour (source `sync_task.ts`). In the test I called an internal API that creates only the missing saved objects, and the rule succeeded from the next run. Before adding a rule, check that the job shows up in the Machine Learning app.
 
 ### Anomaly detection jobs health rule
 
