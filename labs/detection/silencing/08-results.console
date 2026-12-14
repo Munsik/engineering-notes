@@ -1,0 +1,34 @@
+# 결과를 모읍니다. 시각 조건은 실측 시작 시각입니다. 다시 돌릴 때는 T0 5분 전 시각으로 바꿉니다.
+# group_hash와 서비스 이름의 짝은 04-alert-actions.console 첫 요청으로 봅니다.
+
+# rule event: 서비스(group_hash)별 episode와 상태
+POST _query?format=txt
+{"query": """FROM .rule-events | WHERE rule.id == "notes-96-ua2-main" AND @timestamp >= "2026-12-14T08:29:00Z" | EVAL g = SUBSTRING(group_hash, 1, 4), e = SUBSTRING(episode.id, 1, 6) | STATS t1 = MIN(@timestamp), t2 = MAX(@timestamp), n = COUNT(*) BY g, e, episode.status, status | SORT g, t1 | LIMIT 100"""}
+
+# 감시 rule 두 개의 rule event
+POST _query?format=txt
+{"query": """FROM .rule-events | WHERE rule.id LIKE "notes-96-ua2-meta*" | EVAL g = SUBSTRING(group_hash, 1, 4), e = SUBSTRING(episode.id, 1, 6) | STATS t1 = MIN(@timestamp), t2 = MAX(@timestamp), n = COUNT(*) BY rule.id, g, e, episode.status | SORT rule.id, g, t1 | LIMIT 100"""}
+
+# workflow가 받은 알림. 분:초 뒤의 a는 active, i는 inactive 알림입니다.
+POST _query
+{"query": """FROM notes-96-ua2-notify | GROK payload_json "alert_status\\W+%{WORD:st}" | GROK payload_json "group_hash\\W+%{WORD:gh}" | EVAL m = CONCAT(SUBSTRING(executed_at, 17, 8), SUBSTRING(st, 1, 1)) | STATS m = VALUES(m) BY p = policy_id.keyword, g = SUBSTRING(gh, 1, 4) | EVAL s = CONCAT(p, " ", g, " ", MV_CONCAT(MV_SORT(m), " ")) | KEEP s | SORT s | LIMIT 100"""}
+
+# .alert-actions: 사람이 한 조치
+POST _query?format=txt
+{"query": """FROM .alert-actions | WHERE @timestamp >= "2026-12-14T08:29:00Z" AND action_type IN ("ack", "unack", "deactivate", "activate", "snooze", "unsnooze") | KEEP @timestamp, action_type, group_hash, expiry, actor.type, reason | SORT @timestamp | LIMIT 100"""}
+
+# .alert-actions: 보냄(fire)과 멈춤(suppress)의 이유별 건수
+POST _query?format=txt
+{"query": """FROM .alert-actions | WHERE @timestamp >= "2026-12-14T08:29:00Z" | EVAL r = SUBSTRING(reason, 1, 70) | STATS n = COUNT(*), t1 = MIN(@timestamp), t2 = MAX(@timestamp) BY action_type, r | SORT action_type, r | LIMIT 100"""}
+
+# .alert-actions: 서비스별 분 단위 fire와 suppress
+POST _query?format=txt
+{"query": """FROM .alert-actions | WHERE @timestamp >= "2026-12-14T08:29:00Z" AND action_type IN ("fire", "suppress") | EVAL g = SUBSTRING(group_hash, 1, 4), r = SUBSTRING(reason, 1, 40), hm = SUBSTRING(TO_STRING(@timestamp), 12, 5) | STATS n = COUNT(*), mins = VALUES(hm) BY g, action_type, r | SORT g, action_type, r | LIMIT 200"""}
+
+# Classic alert 문서의 maintenance_window_ids
+POST _query?format=txt
+{"query": """FROM .alerts-stack.alerts-default | WHERE kibana.alert.rule.uuid == "notes-96-ua2-classic" | KEEP kibana.alert.instance.id, kibana.alert.status, kibana.alert.start, kibana.alert.end, kibana.alert.maintenance_window_ids | SORT kibana.alert.instance.id | LIMIT 50"""}
+
+# Classic event log: 실행마다 붙은 maintenance window id (03의 두 번째 실험)
+POST _query
+{"query": """FROM .kibana-event-log-* | WHERE event.provider == "alerting" AND @timestamp >= "2026-12-14T09:24:00Z" AND kibana.alerting.instance_id IN ("notes96-zeta", "notes96-theta") | EVAL t = DATE_FORMAT("HH:mm:ss", @timestamp) | STATS n = COUNT(*), t1 = MIN(t), t2 = MAX(t) BY i = kibana.alerting.instance_id, a = event.action, mw = kibana.alert.maintenance_window_ids | EVAL s = CONCAT(i, " ", a, " ", COALESCE(MV_CONCAT(mw, ","), "none"), " ", TO_STRING(n), " ", t1, "-", t2) | KEEP s | SORT s | LIMIT 100"""}
