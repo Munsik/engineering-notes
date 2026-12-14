@@ -55,3 +55,40 @@ POST notes-96-columnar-idx/_doc?refresh=true&filter_path=result,error.type,error
 GET notes-96-columnar-idx/_count
 
 DELETE notes-96-columnar-check,notes-96-standard-check,notes-96-columnar-idx
+
+# text 기본값, phrase query, index: false text 검색 (Elastic Cloud Hosted 9.6.0, 2026-12-14)
+PUT notes-96-columnar-phrase
+{"settings":{"index.mode":"columnar"},"mappings":{"properties":{"message":{"type":"text"},"raw":{"type":"text","index":false},"n":{"type":"long","ignore_malformed":true}}}}
+
+# message: index true, index_options docs, norms false / raw: index false, index_options docs, norms false
+GET notes-96-columnar-phrase/_mapping/field/message,raw?include_defaults=true&filter_path=**.norms,**.index_options,**.index
+
+POST notes-96-columnar-phrase/_bulk?refresh=true
+{"index":{"_id":"1"}}
+{"message":"disk full on node a","raw":"disk full on node a","n":"not-a-number"}
+{"index":{"_id":"2"}}
+{"message":"full disk on node b","raw":"full disk on node b"}
+
+# _source에 "n":"not-a-number"가 그대로 나옴
+GET notes-96-columnar-phrase/_doc/1?filter_path=_source
+
+# position이 없어도 오류 없음. _id 1만 나옴(순서를 지킴)
+GET notes-96-columnar-phrase/_search?filter_path=hits.hits._id,hits.hits._score,error.root_cause.reason
+{"query":{"match_phrase":{"message":"disk full"}}}
+
+# index: false인 raw도 검색됨. _id 1만, score 1
+GET notes-96-columnar-phrase/_search?filter_path=hits.hits._id,hits.hits._score,error.root_cause.reason
+{"query":{"match_phrase":{"raw":"disk full"}}}
+
+# term-level query가 분석된 token과 맞음. 2건
+GET notes-96-columnar-phrase/_search?filter_path=hits.total.value,error.root_cause.reason
+{"query":{"term":{"raw":"disk"}}}
+
+# ES|QL도 _id 1만
+POST _query?format=txt
+{"query":"FROM notes-96-columnar-phrase METADATA _id | WHERE MATCH_PHRASE(message, \"disk full\") | KEEP _id"}
+
+DELETE notes-96-columnar-phrase
+
+# 비어 있어야 함
+GET _cat/indices/notes-96-*?h=index

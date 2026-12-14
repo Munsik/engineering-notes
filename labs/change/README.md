@@ -40,5 +40,5 @@
 
 | 파일 | 결과 |
 | --- | --- |
-| `metrics-lifecycle-96.console` | `metrics_enabled`는 `true`. TSDS로 만든 data stream은 `Data stream lifecycle`, `prefer_ilm: true`를 준 것은 `Index Lifecycle Management`가 관리. 업그레이드 전부터 있던 `metrics-*` data stream은 모두 ILM 그대로 |
+| `metrics-lifecycle-96.console` | `metrics_enabled`는 `true`. TSDS로 만든 data stream은 `Data stream lifecycle`, `prefer_ilm: true`를 준 것은 `Index Lifecycle Management`가 관리. 업그레이드 전부터 있던 `metrics-*` data stream은 모두 ILM 그대로. `PUT _data_stream/<이름>/_settings`로 `prefer_ilm: true`를 주면 rollover 없이 기존 backing index도 바로 ILM으로 바뀜 |
 | `simple-pattern-96.console` | `_analyze` token이 기대한 대로 나오고, index를 만든 뒤 상태가 green |

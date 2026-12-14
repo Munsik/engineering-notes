@@ -229,15 +229,17 @@ POST _index_template/_simulate_index/logs-nginx.access-production
 - template, data stream settings, index 생성 요청 어디에도 `index.lifecycle.prefer_ilm`을 정하지 않았습니다.
 - cluster setting `data_streams.lifecycle.prefer_by_default.metrics_enabled`가 `true`입니다.
 
-기존 backing index는 ILM에 남고, 업그레이드 뒤 첫 rollover로 만들어지는 index부터 바뀝니다. data stream에 자체 lifecycle이 있으면 그것이, 없으면 minimum lifecycle이 관리합니다. 수정하지 않은 `metrics` policy는 rollover만 했으므로 삭제와 downsampling은 달라지지 않습니다. ILM에 남기려면 범위에 맞춰 고릅니다.
+기존 backing index는 ILM에 남고, 업그레이드 뒤 첫 rollover로 만들어지는 index부터 바뀝니다. data stream에 자체 lifecycle이 있으면 그것이, 없으면 minimum lifecycle이 관리합니다. 수정하지 않은 `metrics` policy는 rollover만 했으므로 삭제와 downsampling은 달라지지 않습니다. 달라지는 것은 rollover를 data stream lifecycle이 맡는다는 점과 tail merging이 시작된다는 점입니다. ILM에 남기려면 범위에 맞춰 고릅니다.
 
 | 범위 | 방법 |
 | --- | --- |
-| 클러스터의 새 backing index 전체 | cluster setting `data_streams.lifecycle.prefer_by_default.metrics_enabled`를 `false`로 |
+| 클러스터의 새 backing index 전체 | cluster setting `data_streams.lifecycle.prefer_by_default.metrics_enabled`를 `false`로. 이미 `prefer_ilm: false`가 붙은 backing index는 바뀌지 않습니다 |
 | 특정 data stream의 새 backing index | component template이나 index template에 `index.lifecycle.prefer_ilm: true` |
 | 이미 바뀐 backing index | `PUT _data_stream/<이름>/_settings`로 `index.lifecycle.prefer_ilm: true` |
 
 2026년 12월 14일 Elastic Cloud Hosted 9.6.0 lab에서 확인한 결과입니다. `metrics_enabled`는 기본값 `true`였고, built-in `metrics` policy는 수정하지 않은 상태(version 1)였습니다. 이 policy를 지정한 template으로 TSDS를 새로 만들면 backing index를 data stream lifecycle이 관리했습니다. 같은 template에 `index.lifecycle.prefer_ilm: true`를 넣은 TSDS는 ILM이 관리했습니다. 업그레이드 전부터 있던 data stream은 모두 ILM에 남아 있었습니다. `metrics-apm.*`는 time series mode가 아니고, `metrics-system.*`는 TSDS이지만 예전 `metrics`가 아니라 `metrics@lifecycle` policy를 쓰기 때문입니다.
+
+세 번째 방법도 같은 lab에서 실행했습니다. data stream lifecycle로 넘어간 TSDS에 `PUT _data_stream/<이름>/_settings`로 `index.lifecycle.prefer_ilm: true`를 보내면 200이 돌아왔고, 응답은 이 설정을 `applied_to_data_stream_and_backing_indices`로 표시했습니다. rollover를 기다리지 않고 바로 기존 backing index(`000001`)의 `managed_by`가 `Index Lifecycle Management`로 바뀌었습니다. 그 뒤 `_rollover`로 만든 `000002`도 ILM이 관리했고, `_ilm/explain`에서 두 index 모두 `metrics` policy의 hot phase였습니다.
 
 이런 변경은 release notes와 breaking changes에 나옵니다. 업그레이드 계획 때 목표 버전까지의 모든 release notes에서 template, pipeline, ILM이라는 단어를 검색해 보는 습관이 도움이 됩니다([08](../08-major-upgrade/)).
 

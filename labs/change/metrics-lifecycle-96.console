@@ -28,6 +28,22 @@ GET _data_stream/notes-96-tsds*?filter_path=data_streams.name,data_streams.next_
 # metrics-system.*: time_series mode지만 예전 metrics가 아닌 metrics@lifecycle policy를 씀
 GET _data_stream/metrics-*?filter_path=data_streams.name,data_streams.index_mode,data_streams.ilm_policy,data_streams.next_generation_managed_by
 
+# 이미 바뀐 TSDS를 ILM으로 되돌리기
+# 200. index_settings_results에서 prefer_ilm이 applied_to_data_stream_and_backing_indices에 들어감
+PUT _data_stream/notes-96-tsds-a/_settings
+{"index.lifecycle.prefer_ilm":true}
+
+# rollover 없이 바로 기존 000001이 Index Lifecycle Management, prefer_ilm true
+GET _data_stream/notes-96-tsds-a?filter_path=data_streams.next_generation_managed_by,data_streams.prefer_ilm,data_streams.indices.index_name,data_streams.indices.managed_by,data_streams.indices.prefer_ilm
+
+POST notes-96-tsds-a/_rollover
+
+# 000001, 000002 모두 Index Lifecycle Management
+GET _data_stream/notes-96-tsds-a?filter_path=data_streams.next_generation_managed_by,data_streams.indices.index_name,data_streams.indices.managed_by
+
+# 두 index 모두 managed: true, policy metrics, phase hot
+GET notes-96-tsds-a/_ilm/explain?filter_path=indices.*.managed,indices.*.policy,indices.*.phase
+
 DELETE _data_stream/notes-96-tsds-a,notes-96-tsdsilm-a
 
 DELETE _index_template/notes-96-tsds,notes-96-tsdsilm

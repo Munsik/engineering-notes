@@ -269,7 +269,7 @@ alert 문서는 Kibana가 관리하는 `.alerts-ilm-policy`를 따릅니다. lab
 마지막 항목이 가장 중요합니다. 지난 분기에 실제로 난 장애를 사건 목록에 더하고, job이 그 구간에서 이상을 냈는지 확인합니다. 놓쳤다면 기준 score를 내리기 전에 detector와 bucket span이 그 장애를 볼 수 있는 구조인지 먼저 봅니다.
 
 :::tip
-Elastic Stack 9.6부터 Agent Builder에서 대화로 anomaly detection job을 만드는 기능이 experimental로 들어왔습니다. 과거 데이터로 먼저 돌려 보고 승인을 받은 뒤 실시간 job을 만드는 방식이라, 분기 점검에서 재설계가 필요할 때 후보 job을 빠르게 비교하는 데 쓸 수 있습니다. 9.5에서는 쓸 수 없고, 9.6.0 lab에서도 실행하지 않았습니다.
+Elastic Stack 9.6부터 Agent Builder에서 대화로 anomaly detection job을 만드는 기능이 experimental로 들어왔습니다. 과거 데이터로 먼저 돌려 보고 승인을 받은 뒤 실시간 job을 만드는 방식이라, 분기 점검에서 재설계가 필요할 때 후보 job을 빠르게 비교하는 데 쓸 수 있습니다. 쓰려면 Kibana Advanced Settings의 `agentBuilder:experimentalFeatures`를 켜야 하고, 켜지 않으면 anomaly-detection skill이 보이지 않습니다. 시험 실행에 쓴 임시 job은 `ml-agent-scratch` group에 들어가고, 승인하면 새 ID(예: 원래 ID 뒤에 `-realtime`)로 실시간 job이 따로 만들어집니다([Create anomaly detection jobs with AI in chat](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder)). 9.5에서는 쓸 수 없고, 9.6.0 lab에서도 이 설정을 바꾸지 않아 실행하지 않았습니다.
 :::
 
 ## 판단 기준 요약
