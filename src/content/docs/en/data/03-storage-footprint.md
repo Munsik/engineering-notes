@@ -1,7 +1,7 @@
 ---
 title: "How much smaller do logs get, and compared with what?"
-description: What best_compression, synthetic _source, logsdb and logsdb_columnar each shrink and what each gives up, measured on Elasticsearch 9.5.5 by loading the same synthetic logs with five settings.
-translatedFrom: 349f0fe6487acb21001c458c9d5eefd4457d1149
+description: What best_compression, synthetic _source, logsdb and logsdb_columnar each shrink and what each gives up, measured on Elasticsearch 9.6.0 by loading the same synthetic logs with five settings and compared with 9.5.5.
+translatedFrom: 3ac54d22b2a7b2151513a9a4f28c75faa34bd7a0
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -15,11 +15,11 @@ So I loaded the same logs with five different settings and compared size, indexi
 Where storage goes inside segment files is covered in [01. Segment lifecycle](../01-segments/#measured-where-the-storage-goes), and why the comparison runs after a force merge is covered in [02. Merge and force merge](../02-merge-and-force-merge/#space-saved).
 
 :::note[Scope]
-- Elasticsearch 9.5.5 (Lucene 10.5.1). The official documentation was rechecked in November 2026.
+- Elasticsearch 9.6.0 (Lucene 10.5.2). I compared the results with an earlier run on 9.5.5 (Lucene 10.5.1). The official documentation was rechecked in December 2026.
 - `logsdb` has been GA since 8.17 and is enabled by default for new `logs-*-*` data streams from 9.0. `columnar` and `logsdb_columnar` are tech preview in 9.5 and 9.6 ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). The defaults that changed in 9.6 are in [Columnar defaults changed in 9.6](#columnar-defaults-changed-in-96).
 - Synthetic `_source` requires an Enterprise license. Measurements used a trial license, and the behavior without a license was checked separately on a basic license.
-- The test environment is a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). The indexing client ran on the same machine, so treat indexing throughput and query latency as trends only. The size numbers can be taken as measured. Experiment code and results are in [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint).
-- The 9.6 columnar defaults were checked separately on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The size comparison was not repeated on 9.6.
+- The test environment is a local single-node Elasticsearch 9.6.0 (4 vCPUs, 1GB JVM heap), measured on December 14, 2026. 9.5.5 was measured on November 26, 2026 on a different machine (1 vCPU, 1GB JVM heap). The indexing client ran on the same machine, so treat indexing throughput and query latency as trends only. The size numbers can be taken as measured. Because the machines differ, I do not compare indexing throughput or query latency across versions. Experiment code and results are in [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint).
+- The 9.6 columnar defaults for `text` fields, `ignore_above` and `ignore_malformed` were checked separately on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 :::
 
 ## Every savings figure has a baseline
@@ -34,7 +34,7 @@ Commonly quoted figures and what each one was compared with:
 | `index.codec` in the [General index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules) documentation | Up to about 28% | `best_compression` versus the `default` codec |
 
 So the same logsdb looks like a big saving against the `default` codec and a much smaller one against an index that already uses `best_compression`.
-The `logs@settings` component template built into 9.5.5 also sets `index.codec: best_compression` (checked with `GET _component_template/logs@settings` on a local 9.5.5 node). For integration templates and your own templates, it depends on how they were set up, so check the actual `index.codec` of the backing indices first. If the cluster already uses `best_compression`, estimate the effect of logsdb with standard + `best_compression` as the baseline.
+The built-in `logs@settings` component template also sets `index.codec: best_compression` (checked with `GET _component_template/logs@settings` on local 9.5.5 and 9.6.0 nodes). For integration templates and your own templates, it depends on how they were set up, so check the actual `index.codec` of the backing indices first. If the cluster already uses `best_compression`, estimate the effect of logsdb with standard + `best_compression` as the baseline.
 
 ## Four structures that take up space
 
@@ -79,63 +79,78 @@ Each setting shrinks a different structure.
 
 ### Size
 
-Bytes per document after force merge. Both runs agreed within 1%, so only the second run is shown. The figure in parentheses is the reduction against `std` for the same dataset.
+Bytes per document after force merge, measured on 9.6.0. Both runs agreed within 1%, so only the second run is shown. The figure in parentheses is the reduction against `std` for the same dataset.
 
 | Dataset | `std` | `std-bc` | `std-syn` | `logsdb` | `columnar` |
 | --- | --- | --- | --- | --- | --- |
-| `base` (50 hosts) | 335 | 214 (36%) | 153 (54%) | 118 (65%) | 76 (77%) |
-| `hicard` (50,000 hosts) | 362 | 245 (32%) | 167 (54%) | 148 (59%) | 87 (76%) |
-| `fields200` (200 fields) | 1,951 | 1,118 (43%) | 612 (69%) | 532 (73%) | 259 (87%) |
-| `longmsg` (2KB message) | 642 | 375 (42%) | 403 (37%) | 247 (62%) | 199 (69%) |
+| `base` (50 hosts) | 335 | 213 (36%) | 153 (54%) | 118 (65%) | 65 (81%) |
+| `hicard` (50,000 hosts) | 361 | 245 (32%) | 167 (54%) | 148 (59%) | 79 (78%) |
+| `fields200` (200 fields) | 1,951 | 1,118 (43%) | 612 (69%) | 532 (73%) | 206 (89%) |
+| `longmsg` (2KB message) | 642 | 375 (42%) | 403 (37%) | 247 (61%) | 191 (70%) |
 
-Full results are in [`results/summary.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/summary.csv).
+Full results are in [`results/9.6.0/summary.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/summary.csv).
 
-- **The 65% for logsdb and 77% for columnar on `base` are against the `default` codec.** With `best_compression` as the baseline, logsdb saved 45% and columnar 65% (214 bytes down to 118 and 76 bytes).
+- **The 65% for logsdb and 81% for columnar on `base` are against the `default` codec.** With `best_compression` as the baseline, logsdb saved 45% and columnar 70% (213 bytes down to 118 and 65 bytes).
 - **High host cardinality reduces the logsdb saving.** With 50,000 hosts in 300,000 documents, only a few documents from the same host end up next to each other, so sorting helps less. logsdb dropped from 65% to 59%, while `std-syn`, which only enables synthetic `_source`, stayed at 54%. Only the sorting gain was lost.
 - **The more fields, the more removing `_source` helps.** In 200-field documents `_source` takes most of the space, so `std-syn` alone saved 69%.
 - **With long messages, synthetic `_source` alone is not enough.** `std-syn` (37%) saved less than `std-bc` (42%). `match_only_text` stores the original text separately for synthetic `_source`, and because `std-syn` uses the `default` codec, that text is stored with LZ4. The `_disk_usage` breakdown below shows this.
 - Size before and after force merge differed by less than 5%. The largest difference was logsdb on `hicard` (46.4MB to 44.3MB). At this scale, sizing from the size right after indexing would not have been far off.
 
+### Changes from 9.5.5
+
+I ran the same scripts and data on 9.5.5 first. Four of the settings came out within 1 byte per document of each other across the two versions. Only `columnar` got smaller on 9.6.0.
+
+| Dataset | `columnar` 9.5.5 | `columnar` 9.6.0 | Change |
+| --- | --- | --- | --- |
+| `base` | 76 (77%) | 65 (81%) | 14% smaller |
+| `hicard` | 87 (76%) | 79 (78%) | 9% smaller |
+| `fields200` | 259 (87%) | 206 (89%) | 20% smaller |
+| `longmsg` | 199 (69%) | 191 (70%) | 4% smaller |
+
+`_disk_usage` shows that the drop is in doc values (16.9MB to 13.4MB on `base`). The inverted index and `message` stayed the same. The fields that shrank most were keywords with few distinct values. `user_agent.original`, with 6 values, went from 0.86MB to 0.12MB, `url.path` from 0.68MB to 0.15MB, and `user.name`, with 2,000 values, from 0.86MB to 0.44MB. `trace.id`, where almost every value is unique, only went from 5.03MB to 4.80MB.
+
+The 9.6.0 release notes include "Use the columnar doc values format by default in columnar index modes" ([#161944](https://github.com/elastic/elasticsearch/pull/161944)). In 9.5.0, columnar could not yet choose between dictionary and block compression based on cardinality, so it stored keywords with block compression only ([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)). The fact that only low-cardinality fields shrank a lot fits the explanation that this format is on by default in 9.6.0. I did not check how 9.6.0 picks the encoding in the source code (unverified). I also did not check whether columnar indices created on 9.5 get rewritten in the new format after an upgrade to 9.6 (unverified). Columnar is still tech preview in 9.6, and sizes may change again before GA.
+
 ### Where the space went: `_disk_usage`
 
-Results of `POST <index>/_disk_usage?run_expensive_tasks=true` for `base`, second run, after force merge, summed by structure. Unit is MB.
+Results of `POST <index>/_disk_usage?run_expensive_tasks=true` for `base` on 9.6.0, second run, after force merge, summed by structure. Unit is MB.
 
 | Setting | Total | stored fields | inverted index | doc values | points | Largest field |
 | --- | --- | --- | --- | --- | --- | --- |
-| `std` | 100.5 | 63.4 | 16.6 | 15.5 | 4.6 | `_source` 61.3 |
-| `std-bc` | 64.1 | 27.0 | 16.7 | 15.5 | 4.6 | `_source` 26.1 |
+| `std` | 100.4 | 63.4 | 16.6 | 15.5 | 4.6 | `_source` 61.3 |
+| `std-bc` | 64.0 | 27.0 | 16.6 | 15.5 | 4.6 | `_source` 26.1 |
 | `std-syn` | 46.0 | 8.6 | 16.8 | 15.8 | 4.6 | `trace.id` 17.4 |
 | `logsdb` | 35.4 | 1.0 | 14.9 | 16.7 | 2.7 | `trace.id` 17.4 |
-| `columnar` | 22.7 | 0.0 | 5.8 | 16.9 | 0.0 | `message` 7.7 |
+| `columnar` | 19.5 | 0.0 | 5.8 | 13.4 | 0.0 | `message` 7.6 |
 
 - `best_compression` only shrank stored fields (63.4MB to 27.0MB).
 - With synthetic `_source`, stored fields almost disappear. Most of the remaining 8.6MB is `message._original` (6.4MB), the field `match_only_text` uses to keep the original text.
 - Once `_source` is gone, the largest field was `trace.id`, a 32-character hex value (17.4MB, inverted index and doc values combined). An ID field where almost every value is unique leaves little for sorting and codecs to compress. If size does not drop as expected after moving to logsdb, first check whether high-cardinality keyword fields like this have both an index and doc values.
-- `columnar` does not index keyword fields, so the inverted index shrank to the 5.8MB of `message`, and points went to zero. `trace.id` dropped to 5.0MB.
+- `columnar` does not index keyword fields, so the inverted index shrank to the 5.8MB of `message`, and points went to zero. `trace.id` dropped to 4.8MB.
 
-On `longmsg`, `message._original` in `std-syn` was 24.5MB, larger than the entire `_source` of `std-bc` (22.0MB). logsdb stored the same text in 11.1MB. The raw table is in [`results/disk_usage_run2.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/disk_usage_run2.csv).
+On `longmsg`, `message._original` in `std-syn` was 24.5MB, larger than the entire `_source` of `std-bc` (22.0MB). logsdb stored the same text in 11.1MB. The raw table is in [`results/9.6.0/disk_usage_run2.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/disk_usage_run2.csv).
 
 ### Indexing cost
 
-The first run was heavily affected by JVM warm-up on the first combination, so the second run is used. Elasticsearch process CPU time per 1,000 documents on `base` was 31.1ms for `std`, 31.7ms for `std-bc`, 27.8ms for `std-syn`, 32.5ms for `logsdb` and 27.4ms for `columnar` (measured).
-In the second run, logsdb was within 5% of `std` on all four datasets (4% less on `fields200`, 4% to 5% more on the others). `columnar` used 19% to 20% less than `std` on `hicard` and `fields200`, and the same on `longmsg`. The saving seems to grow with the number of keyword fields that are no longer indexed.
-With one vCPU and the client on the same machine, differences around 5% are hard to separate from measurement noise. All I can say is that the "10% to 20% indexing impact" in the official documentation did not show up at this scale. Real indexing cost has to be measured on production hardware with a tool such as Rally.
+The first run was heavily affected by JVM warm-up on the first combination, so the second run is used. On 9.6.0, Elasticsearch process CPU time per 1,000 documents on `base` was 29.3ms for `std`, 29.0ms for `std-bc`, 25.8ms for `std-syn`, 26.7ms for `logsdb` and 27.5ms for `columnar` (measured).
+Compared with `std` per dataset, logsdb ranged from 10% less (`fields200`) to 9% more (`hicard`), with no consistent direction. `columnar` used 15% less on `fields200` and was within 6% on the others. On 9.5.5 too, `columnar` used less on datasets with many keyword fields that are no longer indexed.
+With the client on the same machine, differences around 10% are hard to separate from measurement noise. All I can say is that the "10% to 20% indexing impact" in the official documentation did not show up at this scale. Real indexing cost has to be measured on production hardware with a tool such as Rally.
 
 ### Query latency
 
-Second-run median (ms). Each request ran 15 times with the request cache disabled.
+Second-run median on 9.6.0 (ms). Each request ran 15 times with the request cache disabled.
 
 | Request | `std` | `std-bc` | `std-syn` | `logsdb` | `columnar` |
 | --- | --- | --- | --- | --- | --- |
-| `service.name` term + count (`base`) | 1.9 | 1.9 | 1.9 | 2.9 | 4.6 |
-| `@timestamp` range + `host.name` terms aggregation (`base`) | 7.4 | 6.9 | 6.8 | 6.0 | 14.7 |
-| Same aggregation (`hicard`) | 5.5 | 4.9 | 5.4 | 10.5 | 24.0 |
-| Fetch 100 `_source` documents (`base`) | 9.7 | 18.7 | 12.1 | 14.6 | 10.3 |
+| `service.name` term + count (`base`) | 1.6 | 1.6 | 2.0 | 1.8 | 1.9 |
+| `@timestamp` range + `host.name` terms aggregation (`base`) | 3.2 | 2.8 | 3.5 | 3.3 | 8.4 |
+| Same aggregation (`hicard`) | 4.0 | 3.7 | 4.0 | 5.4 | 16.6 |
+| Fetch 100 `_source` documents (`base`) | 4.6 | 15.9 | 4.8 | 9.1 | 4.6 |
 
-- `best_compression` is slower to read `_source`. Fetching 100 documents went from 9.7ms to 18.7ms. The official documentation also says get-by-id latency can increase by 10% to 33%.
-- logsdb was almost twice as slow as `std` for the aggregation on `hicard` (5.5ms versus 10.5ms). On `base` there was no difference. When I measured the same shape again on Elastic Cloud Hosted 9.5.5, the difference did not show up. With 300,000 documents, 50,000 hosts and one segment, the median `took` over 15 requests of the same aggregation was 6ms for both `std` and logsdb. The documents in that test had only three fields: `@timestamp`, `host.name` and `message`. With 5,000 and 50 hosts (1 million documents each), the two modes were also within 3ms of each other. I read the local 2x gap as a result of that environment (one vCPU) and document shape, not as a general property of logsdb. If aggregations grouped by a high-cardinality field matter to you, measure with your own production documents.
-- `columnar` has no inverted index for keywords, so term conditions have to be filtered through doc values. On this data, the term count query was more than twice as slow, and the aggregation on `hicard` more than four times as slow. Columnar in 9.5 is still a preview. According to the Labs article, the 9.5.0 columnar mode does not yet choose between dictionary and block compression based on cardinality, so it stores doc values for both keyword and text with block compression only ([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)). Query performance may change before GA.
-- Rebuilding synthetic `_source` was not expensive at this scale (9.7ms versus 12.1ms).
+- `best_compression` is slower to read `_source`. Fetching 100 documents went from 4.6ms to 15.9ms. The official documentation also says get-by-id latency can increase by 10% to 33%.
+- When I measured 9.5.5 on one vCPU, logsdb was almost twice as slow as `std` for the aggregation on `hicard` (5.5ms versus 10.5ms). On 9.6.0 with four vCPUs it was 4.0ms versus 5.4ms. The difference did not show up on Elastic Cloud Hosted 9.5.5 either. With 300,000 documents, 50,000 hosts and one segment, the median `took` over 15 requests of the same aggregation was 6ms for both `std` and logsdb. The documents in that test had only three fields: `@timestamp`, `host.name` and `message`. With 5,000 and 50 hosts (1 million documents each), the two modes were also within 3ms of each other. I read the 2x gap on local 9.5.5 as a result of the one-vCPU environment and document shape, not as a general property of logsdb. If aggregations grouped by a high-cardinality field matter to you, measure with your own production documents.
+- `columnar` has no inverted index for keywords, so term conditions and aggregations run on doc values. On 9.6.0 the term count query was about the same as `std` (1.6ms versus 1.9ms). On 9.5.5 it was more than twice as slow, but the machines differ, so I cannot say whether the version made the difference. The `host.name` aggregation was still 2.6 times as slow on `base` and more than four times as slow on `hicard` on 9.6.0. Columnar is still a preview in 9.6, and query performance may change before GA.
+- Rebuilding synthetic `_source` was not expensive at this scale (4.6ms versus 4.8ms).
 
 ### The `_source` you get back is different
 
@@ -162,7 +177,7 @@ I indexed the same document with four settings and read it back with a search. T
 | `debug` with `enabled: false` | Present | Present | Present | Dropped |
 | Field order | Original order | Alphabetical | Alphabetical | Alphabetical |
 
-Raw results are in [`results/fidelity.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/fidelity.json).
+9.5.5 and 9.6.0 gave the same results. Raw results are in [`results/9.6.0/fidelity.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/fidelity.json).
 
 - In logsdb, `index.mapping.synthetic_source_keep` defaults to `arrays`, so array order, duplicates and object array grouping were preserved. This comes at the cost of some extra storage ([Configure a logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#synthetic-source)).
 - Enabling only synthetic `_source` on a standard index leaves the keep default at `none`, so the IP array was sorted and its duplicates removed. Fields where order and duplicates carry meaning, such as DNS answers, change this way.
@@ -176,7 +191,7 @@ During the measurements I found two behaviors that are easy to miss from the doc
 
 ### Without a license, synthetic `_source` silently becomes stored
 
-Checked on a basic license (local 9.5.5).
+Checked on a basic license. Local 9.5.5 and 9.6.0 behaved the same.
 
 | Requested setting | Actual `index.mapping.source.mode` | Warning |
 | --- | --- | --- |
@@ -194,7 +209,7 @@ GET logs-*/_settings/index.mode,index.mapping.source.mode,index.sort.field?inclu
 
 ### `host.name` sorting only applies through a data stream template
 
-The official documentation says logsdb sorts on `host.name` and `@timestamp` by default ([Configure a logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-sort-settings)). On a local 9.5.5 node the result depended on how the index was created.
+The official documentation says logsdb sorts on `host.name` and `@timestamp` by default ([Configure a logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-sort-settings)). On both local 9.5.5 and 9.6.0 nodes, the result depended on how the index was created.
 
 | How it was created | Resulting `index.sort.field` |
 | --- | --- |
@@ -231,7 +246,7 @@ To try `logsdb_columnar`, put `"index.mode": "logsdb_columnar"` in the same plac
 
 ### Columnar defaults changed in 9.6
 
-The size comparison in this article is from 9.5.5, and I have not repeated it on 9.6. Columnar indices created on 9.6 differ in the following ways ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
+Besides the doc values format described in [Changes from 9.5.5](#changes-from-955), columnar indices created on 9.6 differ in the following ways ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). In this article's size test, `message` is `match_only_text`. `match_only_text` never stores positions or norms, so the `text` default change below does not affect the size results.
 
 On Elastic Cloud Hosted 9.6.0 on December 14, 2026, I created a columnar index and a standard index with the same mapping and compared them. `message` is `text`, `tag` is `keyword` with `ignore_above: 10`, and `n` is `long` with `ignore_malformed: true`. The requests are in [`labs/data/storage-footprint/columnar-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/columnar-96.console).
 
