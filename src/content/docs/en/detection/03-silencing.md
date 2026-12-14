@@ -1,7 +1,7 @@
 ---
 title: "Pausing notifications: acknowledge, snooze and maintenance windows"
 description: I measured five ways to pause notifications in Kibana Universal Alerting (acknowledge, resolve, alert snooze, action policy snooze and maintenance window) on Elastic Cloud Hosted 9.6.0, to see what each one stops, when notifications resume and what each one records. It also covers alerts that open and close inside a maintenance window, what Classic Alerting records, and how to find pauses that someone forgot to lift.
-translatedFrom: fcae4c329d16ea6a212563a8fd59e59c87fcf3e6
+translatedFrom: 014aeae62f1bed850145ea770ca78fa0ce39559d
 sidebar:
   label: 03. Pausing notifications
   order: 3
@@ -12,7 +12,7 @@ If the method you pick stops more than you expect, outage notifications unrelate
 I put all five pauses on the same rule and action policies and checked where notifications went while each pause was active and after it ended.
 
 :::note[Scope]
-- Measured on Elastic Cloud Hosted 9.6.0 on December 14, 2026. I used the same rule and action policies as the [second experiment in 02](../02-universal-alerting/#second-experiment), ran a separate maintenance window test from 09:22, and from 11:33 ran another one on whether an alert snooze also stops a newly opened alert and on what Indefinitely and Unsnooze record. Times in the text are UTC. The official documentation was rechecked the same day.
+- Measured on Elastic Cloud Hosted 9.6.0 on December 14, 2026. I used the same rule and action policies as the [second experiment in 02](../02-universal-alerting/#second-experiment), ran a separate maintenance window test from 09:22, from 11:33 ran another one on whether an alert snooze also stops a newly opened alert and on what Indefinitely and Unsnooze record, and from 14:27 ran one more on whether a `group_hash` scope stops the recovery notification of an alert that closed inside the window. Times in the text are UTC. The official documentation was rechecked the same day.
 - Universal Alerting, and maintenance windows applied to Universal Alerting, are GA from Elastic Stack 9.6 ([Maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)).
 - The Classic rule had no connector. On the Classic side I could not see whether a notification went out, only what was recorded.
 - Test code and results are in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
@@ -146,9 +146,27 @@ In the first test, `gamma` was already open before the window started. To see wh
 
 An alert that is still open when the window ends, like `theta`, is notified on the first run after the window. If the problem outlasts the maintenance work, you hear about it right away.
 
-`zeta` opened and closed inside the window. All 4 active notifications were skipped, but the inactive notification went out at 09:30, while the window was still running. The payloads had no service name. A group-level policy had `groupKey` set to `{"data.service.name": null}`, and the alert-level policies had only `groupHash`. The recovery event has an empty `data`, so I believe it did not match the scope KQL written on `data.service.name`. I did not check whether a field that survives into the recovery event can be used for the scope (unverified).
+`zeta` opened and closed inside the window. All 4 active notifications were skipped, but the inactive notification went out at 09:30, while the window was still running. The payloads had no service name. A group-level policy had `groupKey` set to `{"data.service.name": null}`, and the alert-level policies had only `groupHash`. The recovery event has an empty `data`, so I believe it did not match the scope KQL written on `data.service.name`. The recovery event still carries `group_hash`, so I ran the test again with `group_hash` in the scope KQL.
 
-From the receiver's side, a recovery notification arrives during maintenance for an alert that was never announced as open. If a workflow closes incident tickets on recovery notifications alone, make it ignore recoveries that have no open ticket.
+### Stopping the recovery notification too
+
+At 14:27 I ran one rule over three services. All three alerts opened at 14:31 and closed at 14:36, inside the window (14:29 to 14:43). The window scope was as below. Only `notes96-mw2` also got a `group_hash` condition.
+
+```json
+"alerting_v2": {"enabled": true, "query": {"kql": "data.service.name: \"notes96-mw1\" or data.service.name: \"notes96-mw2\" or group_hash: \"<group_hash of notes96-mw2>\""}}
+```
+
+| Service | Scope conditions that match | 5 active notifications, 14:31 to 14:35 | Recovery notification at 14:36 |
+| --- | --- | --- | --- |
+| `notes96-mw1` | `data.service.name` | All skipped | Sent |
+| `notes96-mw2` | `data.service.name`, `group_hash` | All skipped | Skipped. Nothing arrived after the window ended either |
+| `notes96-out` | None | All sent | Sent |
+
+`.alert-actions` had 6 `suppress` entries for `notes96-mw2`, from 14:31 to 14:36. The recovery event has an empty `data`, so the 14:36 entry matched on `group_hash`. `notes96-mw1` behaved like `zeta` in the previous test: only the 5 active notifications were recorded as `suppress`, and the recovery went out as `fire`.
+
+`group_hash` is the sha256 of the grouping field names and values joined with `|`. For this rule, grouped by `service.name` alone, it is `sha256("service.name|notes96-mw2")`. This is from the Kibana 9.6.0 source (`buildGroupHash` in `x-pack/platform/plugins/shared/alerting_v2/server/lib/rule_executor/build_alert_events.ts`). The rule id is not part of it, so going by the source, the condition also matches the same service in other rules grouped by the same field. If computing it is a hassle, read the service's `group_hash` from `.rule-events`.
+
+If the scope uses only `data` fields, the receiver gets a recovery notification during maintenance for an alert that was never announced as open. When you know which series the maintenance covers, add `group_hash` to the scope as well. If you can't, make any workflow that closes incident tickets on recovery notifications alone ignore recoveries that have no open ticket.
 
 The documentation describes different behavior for Classic Alerting. The [Maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows) page says that for Classic rules, an alert that occurs during a window does not notify even if it recovers after the window ends. In Universal Alerting, `theta` notified as soon as the window ended. If you have procedures that rely on Classic staying silent after maintenance, review them when you migrate.
 
@@ -161,7 +179,15 @@ I also read the event log and alert documents for a Classic rule (`notes-96-ua2-
 | `zeta` | Missing on the 09:26:41 new-instance and the first active-instance. Present on 3 active-instance entries from 09:27:40 to 09:29:39 and on the 09:30:39 recovered-instance |
 | `theta` | Missing on the 09:27:40 new-instance and the first active-instance. Present on 5 entries from 09:28:39 to 09:32:39. Missing on the 3 active-instance entries and the recovered-instance after the window ended |
 
-For an alert that opened inside the window, the first run did not carry the window id. It appeared from the second run on. The documentation does not describe this. I could not check whether a Classic rule with actions would have sent a notification on that first run, because no connector was attached (unverified).
+For an alert that opened inside the window, the first run did not carry the window id. It appeared from the second run on. The documentation does not describe this.
+
+The Kibana 9.6.0 source (`x-pack/platform/plugins/shared/alerting/server/task_runner/`) runs each execution in this order:
+
+1. Run the rule and write the event log (`logAlerts` in `rule_type_runner.ts`).
+2. Find the alerts that match a window with a scope KQL and attach the window id. Only alerts that opened in this run get it (`getAlertsToUpdateWithMaintenanceWindows`, called from `task_runner.ts`).
+3. Schedule actions. Alerts with a window id are skipped (`hasActiveMaintenanceWindow` in `per_alert_action_scheduler.ts`).
+
+The event log is written before the window id is attached, so the first record has no id. Actions are filtered after the id is attached, so going by the source, no notification goes out on the first run either. I did not attach a connector and send one for real.
 
 `kibana.alert.maintenance_window_ids` in the alert document (`.alerts-stack.alerts-default`) showed the last value written. `zeta`, which closed inside the window, had the window id. `theta`, which closed after the window, did not. Neither did `gamma`, which was open before its window started. If you pick alerts affected by a window from the alert documents alone, you miss some. Use the run records in the event log.
 
@@ -234,7 +260,7 @@ This is the guide I use, based on these measurements.
 
 | Situation | Method | Why |
 | --- | --- | --- |
-| Deployment or maintenance with a known start and end | Maintenance window, scoped with KQL to the targets | It lifts when it ends, and alerts still open at the end are notified right away. A recovery notification can still go out for an alert that closed inside the window |
+| Deployment or maintenance with a known start and end | Maintenance window, scoped with KQL to the targets | It lifts when it ends, and alerts still open at the end are notified right away. A scope on `data` fields alone does not stop the recovery notification of an alert that closed inside the window, so add `group_hash` too |
 | You want to show someone is already on it and stop repeat notifications | Acknowledge | Applies to one alert only. It has no expiry, so keep the query that finds forgotten acks |
 | A known problem, and you want a few quiet hours | Alert snooze with an end time | `expiry` is recorded and it lifts on its own. I do not use Indefinitely, and if someone did, the query above finds it |
 | The receiving side (chat, ticket system) is under maintenance | Action policy snooze | Stops that path only. Nothing is recorded, so write down when and why you paused it |
