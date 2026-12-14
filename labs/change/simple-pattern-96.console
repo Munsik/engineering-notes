@@ -1,0 +1,23 @@
+# 08. 메이저 업그레이드: 9.x known issue의 simple_pattern tokenizer 확인
+# Elastic Cloud Hosted 9.6.0, 2026-12-14. 결과는 각 요청 위 주석에 적었습니다.
+
+# 200. token ab, ac, ab
+POST _analyze
+{"tokenizer":{"type":"simple_pattern","pattern":"ab|ac"},"text":"abac xx ab"}
+
+# 200. token 12/14/2026, 2026-12-14
+POST _analyze
+{"tokenizer":{"type":"simple_pattern","pattern":"[0-9]{2}/[0-9]{2}/[0-9]{4}|[0-9]{4}-[0-9]{2}-[0-9]{2}"},"text":"on 12/14/2026 and 2026-12-14"}
+
+# acknowledged: true, shards_acknowledged: true
+PUT notes-96-simplepattern
+{"settings":{"number_of_replicas":0,"analysis":{"tokenizer":{"t1":{"type":"simple_pattern","pattern":"ab|ac"}},"analyzer":{"a1":{"type":"custom","tokenizer":"t1"}}}},"mappings":{"properties":{"m":{"type":"text","analyzer":"a1"}}}}
+
+# 200. token ab, ac
+POST notes-96-simplepattern/_analyze
+{"analyzer":"a1","text":"abac"}
+
+# green open
+GET _cat/indices/notes-96-simplepattern?h=health,status,index&v
+
+DELETE notes-96-simplepattern

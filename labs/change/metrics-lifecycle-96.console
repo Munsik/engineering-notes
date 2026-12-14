@@ -1,0 +1,33 @@
+# 03. managed 자산: 9.6.0 metrics data stream lifecycle 전환 확인
+# Elastic Cloud Hosted 9.6.0, 2026-12-14. 결과는 각 요청 위 주석에 적었습니다.
+# 마지막 요청들로 만든 data stream과 template을 지웁니다.
+
+# defaults에 metrics_enabled: true
+GET _cluster/settings?include_defaults=true&filter_path=*.data_streams.lifecycle.prefer_by_default
+
+# version 1, _meta.managed: true, hot phase에 rollover(30d, 50gb)만 있음
+GET _ilm/policy/metrics?filter_path=*.version,*.policy
+
+# built-in metrics policy를 지정한 TSDS template
+PUT _index_template/notes-96-tsds
+{"index_patterns":["notes-96-tsds-*"],"data_stream":{},"priority":500,"template":{"settings":{"index.mode":"time_series","index.routing_path":["host"],"index.lifecycle.name":"metrics"},"mappings":{"properties":{"@timestamp":{"type":"date"},"host":{"type":"keyword","time_series_dimension":true},"v":{"type":"long","time_series_metric":"gauge"}}}}}
+
+# 같은 template에 index.lifecycle.prefer_ilm: true
+PUT _index_template/notes-96-tsdsilm
+{"index_patterns":["notes-96-tsdsilm-*"],"data_stream":{},"priority":500,"template":{"settings":{"index.mode":"time_series","index.routing_path":["host"],"index.lifecycle.name":"metrics","index.lifecycle.prefer_ilm":true},"mappings":{"properties":{"@timestamp":{"type":"date"},"host":{"type":"keyword","time_series_dimension":true},"v":{"type":"long","time_series_metric":"gauge"}}}}}
+
+PUT _data_stream/notes-96-tsds-a
+
+PUT _data_stream/notes-96-tsdsilm-a
+
+# notes-96-tsds-a의 backing index는 Data stream lifecycle, notes-96-tsdsilm-a는 Index Lifecycle Management
+GET _data_stream/notes-96-tsds*?filter_path=data_streams.name,data_streams.next_generation_managed_by,data_streams.prefer_ilm,data_streams.indices.index_name,data_streams.indices.managed_by,data_streams.indices.prefer_ilm
+
+# 업그레이드 전부터 있던 metrics data stream. 모두 next_generation_managed_by가 Index Lifecycle Management
+# metrics-apm.*: standard mode이고 자체 policy(metrics-apm.*_policy)를 씀
+# metrics-system.*: time_series mode지만 예전 metrics가 아닌 metrics@lifecycle policy를 씀
+GET _data_stream/metrics-*?filter_path=data_streams.name,data_streams.index_mode,data_streams.ilm_policy,data_streams.next_generation_managed_by
+
+DELETE _data_stream/notes-96-tsds-a,notes-96-tsdsilm-a
+
+DELETE _index_template/notes-96-tsds,notes-96-tsdsilm

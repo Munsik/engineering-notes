@@ -13,6 +13,7 @@ Kibana 9.5에서 Dashboards API가 GA가 되면서 dashboard를 읽기 쉬운 JS
 - Kibana 9.5.x 기준입니다. Dashboards API와 Visualizations API는 9.4에서 tech preview, 9.5에서 GA입니다([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).
 - Terraform의 `elasticstack_kibana_dashboard` 리소스는 tech preview입니다.
 - 스크립트, 예시 dashboard, GitHub Actions workflow는 [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code)에 있습니다. 스크립트가 보내는 `PUT`과 `GET` 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 같은 순서로 호출해 확인했고, 스크립트 자체는 문법 검사(`bash -n`, ShellCheck)만 했습니다.
+- Export JSON 화면은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 다시 캡처했습니다.
 :::
 
 ## 무엇이 달라졌나
@@ -111,9 +112,9 @@ curl -sf "$KIBANA_URL/s/$SPACE/api/dashboards/$ID" \
 
 `jq -S`로 key를 정렬해서 저장하면 같은 내용이 다른 순서로 나와 생기는 diff를 막습니다.
 
-UI에서는 dashboard의 **Export** 메뉴에서 **Export JSON**을 고르면 API가 받는 형식의 JSON을 볼 수 있습니다. 이 화면은 Stack 9.4와 9.5에서 tech preview였고 9.6에서 GA가 됐습니다. 9.6에서는 panel 하나의 JSON을 내보내는 기능과, 내려받은 JSON을 Dashboards 앱에서 가져오는 기능도 GA로 들어왔습니다. 이때 API가 아직 지원하지 않는 패널이나 속성은 빠지고, **Unsupported properties were removed** 아래에 목록으로 표시됩니다([Export JSON](https://www.elastic.co/docs/explore-analyze/dashboards/sharing#export-dashboards)). 이 목록이 비어 있지 않으면 그 dashboard는 아직 코드로 관리할 수 없거나, 빠지는 부분을 다른 패널로 바꿔야 합니다.
+UI에서는 dashboard의 **Export** 메뉴에서 **Export JSON**을 고르면 API가 받는 형식의 JSON을 볼 수 있습니다. 이 화면은 Stack 9.4와 9.5에서 tech preview였고 9.6에서 GA가 됐습니다. 9.6에서는 panel 하나의 JSON을 내보내는 기능과, 내려받은 JSON을 Dashboards 앱에서 가져오는 기능도 GA로 들어왔습니다. Elastic Cloud Hosted 9.6.0에서는 **Export** 메뉴에 **Export JSON**, PDF와 PNG reports, **Schedule export**가 있고, **Export dashboard as JSON** 플라이아웃에 tech preview 표시가 없습니다. 플라이아웃에는 **Copy to clipboard**, **Open in Console**, **Download JSON** 버튼이 있고, dashboard 목록에는 **Import dashboard** 버튼이 있습니다. 이때 API가 아직 지원하지 않는 패널이나 속성은 빠지고, **Unsupported properties were removed** 아래에 목록으로 표시됩니다([Export JSON](https://www.elastic.co/docs/explore-analyze/dashboards/sharing#export-dashboards)). 이 목록이 비어 있지 않으면 그 dashboard는 아직 코드로 관리할 수 없거나, 빠지는 부분을 다른 패널로 바꿔야 합니다.
 
-![Export JSON 플라이아웃(9.5.5 화면이라 tech preview로 표시됨). API가 받는 형식의 JSON을 보여 줍니다. API로 만든 dashboard라 빠진 속성 목록은 나오지 않습니다.](../../../assets/change/dashboard-export-json.jpg)
+![Export dashboard as JSON 플라이아웃(Elastic Cloud Hosted 9.6.0). API가 받는 형식의 JSON을 보여 주고, 복사, Console에서 열기, 내려받기 버튼이 있습니다. API로 만든 dashboard라 빠진 속성 목록은 나오지 않습니다.](../../../assets/change/dashboard-export-json.jpg)
 
 ### deploy
 

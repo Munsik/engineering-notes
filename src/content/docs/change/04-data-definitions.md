@@ -14,7 +14,7 @@ template을 고쳤는데 데이터는 그대로입니다. 반대로 pipeline 하
 - 이름이 비슷한 simulate API가 둘 있습니다. `POST _ingest/pipeline/_simulate`(simulate pipeline API)는 5.0부터 GA이고, `POST _ingest/_simulate`(simulate ingest API)는 8.12에 들어온 experimental API입니다. 차이는 [pipeline simulate API 두 가지](#pipeline-simulate-api-두-가지)에 정리했습니다.
 - 명령 모음은 [`labs/change/data-definitions.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-definitions.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다.
-- 9.6.0(2026년 12월 출시)에서 생긴 pipeline 제한은 공식 문서 기준으로 적었고, lab에서 실행해 보지는 않았습니다.
+- 9.6.0(2026년 12월 출시)에서 생긴 pipeline 제한의 기본값은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 `GET _cluster/settings?include_defaults=true`로 확인했습니다. 공용 lab이라 제한을 넘는 요청은 보내지 않았습니다.
 :::
 
 ## 언제 반영되나
@@ -49,6 +49,8 @@ GET logs-app-default/_mapping
 | `ingest.pipeline.max_pipelines` | 10000 | 새 pipeline을 만들 때. 이미 한도를 넘은 pipeline은 계속 동작 |
 | `ingest.pipeline.max_pipeline_size` | 1mb | pipeline을 만들거나 고칠 때 |
 | `ingest.pipeline.max_total_metadata_size` | 25mb | 전체 크기를 늘리는 변경일 때 |
+
+Elastic Cloud Hosted 9.6.0에서 `GET _cluster/settings?include_defaults=true`로 본 기본값도 위 표와 같았습니다.
 
 세 설정 모두 운영 중에 바꿀 수 있습니다. `max_pipeline_size`는 요청 본문에도 먼저 걸립니다. 공백과 들여쓰기가 본문 크기에 들어가므로, 저장될 pipeline은 한도 안인데 pretty-print한 요청이 거부될 수 있습니다. CI에서 pipeline을 배포한다면 공백을 뺀 JSON으로 보내거나 설정을 올립니다.
 

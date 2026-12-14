@@ -15,6 +15,7 @@ ES|QL은 pipe로 이어 쓰기 때문에 SQL처럼 읽히고, 처음 쓰는 사�
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 단일 노드이고 데이터가 작아 절대값보다 비교에 의미가 있습니다. 측정은 두 번씩 반복했고 표에는 두 번의 중앙값을 적었습니다. 실험 코드와 결과는 [`labs/search/esql/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - 데이터: synthetic 로그 100만 건(`lab-logs`, 명시 mapping, `message`는 `match_only_text`)과 30만 건(`lab-map-dynamic`, dynamic 기본 mapping, `message`는 `text`). 생성기는 [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen)입니다.
 - 본문의 Dev Tools 요청은 [`labs/search/console/03-esql.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
+- runtime search의 9.6 동작은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 문서 한 건으로 다시 확인했습니다. 9.5.5 실측에 쓴 20만 건 데이터는 이 환경에 없어 그 표는 다시 만들지 않았습니다.
 :::
 
 ## 주요 command
@@ -101,7 +102,22 @@ ECH 9.5.5에서 확인했습니다. 데이터는 `message`가 모두 `request ha
 
 0건이 오류 없이 나오므로 놓치기 쉽습니다. 문서가 밝힌 9.5의 제한도 함께 봅니다. `MATCH`와 `:`만 되고 `MATCH_PHRASE`는 안 됩니다. 위치 제한은 indexed field와 같고, option을 받지 않으며, 항상 standard analyzer로 분석하고, `_score`에 반영되지 않습니다.
 
-9.6에서는 이 제한이 풀렸습니다. `MATCH_PHRASE`도 runtime search로 돌고, `STATS`, `LIMIT`, `FORK` 뒤에도 쓸 수 있으며, `operator`, `fuzziness` 같은 option이 indexed field와 같게 동작합니다. 값을 분석하는 analyzer는 열을 만드는 `TO_TEXT`의 `analyzer` option으로 정합니다(기본 standard). 점수는 index 통계가 없어 BM25가 아니고, 맞은 query term마다 `boost`(기본 1.0)를 더해 `_score`에 들어갑니다. 위 실측은 9.5.5 결과이고 9.6에서는 다시 돌려 보지 않았습니다.
+9.6에서는 이 제한이 풀렸습니다. `MATCH_PHRASE`도 runtime search로 돌고, `STATS`, `LIMIT`, `FORK` 뒤에도 쓸 수 있으며, `operator`, `fuzziness` 같은 option이 indexed field와 같게 동작합니다. 값을 분석하는 analyzer는 열을 만드는 `TO_TEXT`의 `analyzer` option으로 정합니다(기본 standard). 점수는 index 통계가 없어 BM25가 아니고, 맞은 query term마다 `boost`(기본 1.0)를 더해 `_score`에 들어갑니다. 위 표는 9.5.5 결과입니다.
+
+2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서는 문서 한 건으로 다시 확인했습니다. `message`(`text`)는 `connection pool exhausted`, `svc`(`keyword`)는 `a`입니다. 요청은 [`labs/search/console/03-esql-runtime-search-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-96.console)에 있습니다.
+
+| query | 결과 |
+| --- | --- |
+| `STATS c = COUNT(*) BY message \| WHERE MATCH(message, "pool")` | 오류. indexed field 대상은 `STATS` 뒤에 쓸 수 없음 |
+| `STATS c = COUNT(*) BY svc, m = TO_TEXT(CONCAT(message, " ", svc)) \| WHERE MATCH(m, "pool")` | 1행 |
+| `LIMIT 5 \| WHERE MATCH(message, "pool")` | 오류 |
+| `LIMIT 5 \| EVAL m = TO_TEXT(CONCAT(message, " ", svc)) \| WHERE MATCH(m, "pool")` | 1건 |
+| `EVAL m = CONCAT(message, " ", svc) \| WHERE MATCH(m, "pool")` | 0건 |
+| `EVAL m = TO_TEXT(CONCAT(message, " ", svc)) \| WHERE MATCH(m, "pool")` | 1건 |
+
+같은 `m = TO_TEXT(CONCAT(message, " ", svc))`에서 `MATCH_PHRASE(m, "pool exhausted")`는 맞고 `"exhausted pool"`은 맞지 않았습니다. `MATCH(m, "pool missing")`은 맞았지만 `operator: AND`를 주면 맞지 않았고, `MATCH(m, "pol", {"fuzziness": 1})`은 맞았습니다. `MATCH(m, "pool exhausted pool")`의 `_score`는 3.0이었습니다. `TO_TEXT`에 `{"analyzer": "english"}`를 주면 `Pools`가 들어간 값이 `MATCH(..., "pool")`에 맞았습니다. mapping된 필드에 바로 `TO_TEXT(message, {"analyzer": "english"})`를 쓰면 이 option을 지원하지 않는다는 400 오류가 납니다.
+
+9.6에서도 indexed field에 거는 `MATCH`는 `STATS`, `LIMIT` 앞에 둬야 합니다. 그 뒤에서 찾으려면 `TO_TEXT`로 만든 열을 씁니다. `CONCAT`만 한 열은 여전히 `keyword`라 0건이 오류 없이 나옵니다. 그리고 `MATCH`, `MATCH_PHRASE`는 `WHERE`와 `STATS`(또는 `EVAL` 안의 [`SCORE()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/score), 9.3부터 preview)에서만 쓸 수 있습니다. `EVAL p = MATCH_PHRASE(m, "pool exhausted")`처럼 맞았는지를 열로 만들려고 하면 9.6.0에서 400 오류가 났습니다.
 
 자주 쓰는 조합이면 `copy_to`나 multi-field로 색인해 두는 편이 빠릅니다.
 

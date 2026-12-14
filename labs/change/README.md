@@ -7,11 +7,13 @@
 | [`change-map.console`](change-map.console) | 01. 변경 대상과 관리 기준. drift 확인 |
 | [`change-process.console`](change-process.console) | 02. 변경 절차. 사전, 사후 점검 |
 | [`managed-assets.console`](managed-assets.console) | 03. managed 자산. 찾기와 `@custom`으로 덧붙이기 |
+| [`metrics-lifecycle-96.console`](metrics-lifecycle-96.console) | 03. managed 자산. 9.6.0 `metrics` data stream의 data stream lifecycle 전환과 `prefer_ilm` |
 | [`data-definitions.console`](data-definitions.console) | 04. 데이터 정의 변경. simulate, rollover, ILM explain, 영향 분석 |
 | [`kibana-objects/`](kibana-objects/) | 05. Kibana 객체. saved objects export, import 스크립트 |
 | [`dashboards-as-code/`](dashboards-as-code/) | 06. Dashboard CI/CD. export, deploy, verify, drift 스크립트와 GitHub Actions 예시 |
 | [`cluster-config.console`](cluster-config.console) | 07. 클러스터 구성 변경 |
 | [`upgrade-precheck.console`](upgrade-precheck.console) | 08. 메이저 업그레이드 사전 점검과 전용 snapshot |
+| [`simple-pattern-96.console`](simple-pattern-96.console) | 08. 메이저 업그레이드. `simple_pattern` tokenizer known issue가 9.6.0에서 고쳐졌는지 확인 |
 | [`version-inventory.sh`](version-inventory.sh) | 09. 보안 공지 대응. 구성 요소 버전 인벤토리 |
 | [`data-migration.console`](data-migration.console) | 10. 데이터 이관. reindex from remote와 검증 |
 
@@ -31,3 +33,12 @@
 | `upgrade-precheck.console` | 15건 200 | snapshot은 lab data stream과 feature state로 범위를 줄임. Kibana feature state 복원은 공용 Kibana를 덮어써 실행하지 않음 |
 | `version-inventory.sh` | 부르는 API 4개 200 | 스크립트는 문법 검사만 |
 | `data-migration.console` | 4건 200 | 원천 클러스터가 없어 `remote` 절을 빼고 lab data stream 사이에서 reindex |
+
+### Elastic Cloud Hosted 9.6.0 (2026-12-14)
+
+`-96`이 붙은 두 파일은 9.6.0 lab에서 만든 파일입니다. 처음부터 끝까지 그대로 실행했고, 결과는 각 요청 위 주석과 같았습니다. 만든 template, data stream, index는 파일 끝 요청으로 지웠습니다.
+
+| 파일 | 결과 |
+| --- | --- |
+| `metrics-lifecycle-96.console` | `metrics_enabled`는 `true`. TSDS로 만든 data stream은 `Data stream lifecycle`, `prefer_ilm: true`를 준 것은 `Index Lifecycle Management`가 관리. 업그레이드 전부터 있던 `metrics-*` data stream은 모두 ILM 그대로 |
+| `simple-pattern-96.console` | `_analyze` token이 기대한 대로 나오고, index를 만든 뒤 상태가 green |

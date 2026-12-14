@@ -10,6 +10,7 @@
 | [`results/summary.csv`](results/summary.csv) | 본문 크기 표. 칸마다 "1회차 / 2회차" |
 | [`results/disk_usage_run2.csv`](results/disk_usage_run2.csv) | 본문 `_disk_usage` 표 |
 | [`results/fidelity.json`](results/fidelity.json) | `_source` 비교 결과 |
+| [`columnar-96.console`](columnar-96.console) | 9.6 columnar index(tech preview)의 기본 `index_options`, 잘못된 값 처리, 큰 keyword 값. ECH 9.6.0 Kibana Dev Tools에서 2026-12-14에 그대로 실행했고 결과는 주석과 같음. 용량 비교는 다시 재지 않음 |
 
 ## 실행 환경
 

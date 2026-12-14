@@ -1,0 +1,80 @@
+# 03. ES|QL: 9.6 runtime search 확인 (Elastic Cloud Hosted 9.6.0, 2026-12-14)
+# 문서 한 건으로 STATS, LIMIT 뒤의 MATCH와 option, analyzer를 확인합니다.
+# MATCH, MATCH_PHRASE는 WHERE와 STATS에서만 쓸 수 있어 EVAL로 true/false를 만들지 않고 건수로 봅니다.
+# 결과는 각 요청 위 주석에 적었습니다. 마지막 요청으로 index를 지웁니다.
+
+PUT notes-96-esql-rt
+{"mappings":{"properties":{"message":{"type":"text"},"svc":{"type":"keyword"}}}}
+
+POST notes-96-esql-rt/_doc?refresh=true
+{"message":"connection pool exhausted","svc":"a"}
+
+# 오류: indexed field를 대상으로 한 MATCH는 STATS 뒤에 쓸 수 없음
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | STATS c = COUNT(*) BY message | WHERE MATCH(message, \"pool\")"}
+
+# 같은 오류
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | STATS c = COUNT(*) BY message | EVAL t = TO_TEXT(message) | WHERE MATCH(t, \"pool\")"}
+
+# 1건: STATS에서 만든 text 열은 STATS 뒤에서도 찾을 수 있음
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | STATS c = COUNT(*) BY svc, m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pool\")"}
+
+# 0건: CONCAT 결과는 keyword라 값 전체가 같아야 맞음
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | EVAL m = CONCAT(message, \" \", svc) | WHERE MATCH(m, \"pool\") | STATS c = COUNT(*)"}
+
+# 1건: 값 전체로 찾으면 맞음
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | EVAL m = CONCAT(message, \" \", svc) | WHERE MATCH(m, \"connection pool exhausted a\") | STATS c = COUNT(*)"}
+
+# 1건: TO_TEXT로 text로 바꾸면 단어 하나로 찾음
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pool\") | STATS c = COUNT(*)"}
+
+# 오류: LIMIT 뒤의 indexed field
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | LIMIT 5 | WHERE MATCH(message, \"pool\") | STATS c = COUNT(*)"}
+
+# 1건: LIMIT 뒤에서 만든 text 열
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | LIMIT 5 | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pool\") | STATS c = COUNT(*)"}
+
+# 1건: MATCH_PHRASE는 순서가 맞는 구에 맞음
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH_PHRASE(m, \"pool exhausted\") | STATS c = COUNT(*)"}
+
+# 0건: 순서가 바뀐 구
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH_PHRASE(m, \"exhausted pool\") | STATS c = COUNT(*)"}
+
+# 1건: 기본 operator OR
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pool missing\") | STATS c = COUNT(*)"}
+
+# 0건: operator AND
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pool missing\", {\"operator\":\"AND\"}) | STATS c = COUNT(*)"}
+
+# 1건: fuzziness 1이면 pol이 pool에 맞음
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pol\", {\"fuzziness\":1}) | STATS c = COUNT(*)"}
+
+# _score 3.0: 맞은 query term마다 boost 1.0
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt METADATA _score | EVAL m = TO_TEXT(CONCAT(message, \" \", svc)) | WHERE MATCH(m, \"pool exhausted pool\") | KEEP _score"}
+
+# 1건: english analyzer가 Pools를 pool로 바꿈
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | EVAL s = TO_TEXT(CONCAT(message, \" Pools\"), {\"analyzer\":\"english\"}) | WHERE MATCH(s, \"pool\") | STATS c = COUNT(*)"}
+
+# 0건: whitespace analyzer는 소문자로 바꾸지 않음
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | EVAL w = TO_TEXT(CONCAT(message, \" Pools\"), {\"analyzer\":\"whitespace\"}) | WHERE MATCH(w, \"pools\") | STATS c = COUNT(*)"}
+
+# 오류(400): mapping된 필드에는 TO_TEXT의 analyzer option을 줄 수 없음
+POST _query?format=txt
+{"query":"FROM notes-96-esql-rt | EVAL s = TO_TEXT(message, {\"analyzer\":\"english\"}) | KEEP s"}
+
+DELETE notes-96-esql-rt

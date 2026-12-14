@@ -8,7 +8,7 @@
 | [`query-dsl/`](query-dsl/) | `must` 대 `filter`와 query cache, `now` 대 `now/m`, request cache, `track_total_hits`, `minimum_should_match`, 숫자 ID `long` 대 `keyword`, dynamic 기본 대 명시 mapping 대 logs data stream | [02. Query DSL](https://munsik.github.io/engineering-notes/search/02-query-dsl/) |
 | [`esql/`](esql/) | `LIKE` 대 `MATCH` 대 `MATCH_PHRASE`, pushdown과 profile operator, `KEEP`, `CASE` 대 집계별 `WHERE`, DSL 대 ES\|QL 집계, text 필드 차이, `DISSECT` 대 `GROK`, 9.5 runtime search(preview) 동작 | [03. ES\|QL](https://munsik.github.io/engineering-notes/search/03-esql/) |
 | [`korean-analysis/`](korean-analysis/) | standard와 Nori 분석 비교, 기본 stoptags와 `XPN`, `decompound_mode`별 크기와 검색 결과, 색인과 검색 mode 조합, 사용자 사전 변경과 `_update_by_query`, `nori_number`, 복합명사 검색을 좁히는 `operator` | [04. 한국어 분석기](https://munsik.github.io/engineering-notes/search/04-korean-analysis/) |
-| [`console/`](console/) | 01에서 05 본문의 Dev Tools 요청을 글 순서대로 모은 `.console` 파일. Kibana Dev Tools에 붙여 넣어 위에서부터 실행합니다. 각 파일 끝에 정리용 `DELETE`가 있습니다 | 01에서 05 |
+| [`console/`](console/) | 01에서 05 본문의 Dev Tools 요청을 글 순서대로 모은 `.console` 파일. Kibana Dev Tools에 붙여 넣어 위에서부터 실행합니다. 각 파일 끝에 정리용 `DELETE`가 있습니다. `03-esql-runtime-search-96.console`은 9.6 runtime search 확인용으로, 문서 한 건짜리 index를 직접 만듭니다 | 01에서 05 |
 | [`synonyms/`](synonyms/) | `decompound_mode`별 synonym 적용, 재색인 없는 반영, `lenient: false`의 RED, `lenient: true`의 조용한 누락, 검증 index 절차, 여러 set과 `refresh=false`, index-time 거부, rule 추가 직후 request cache와 explain | [05. Synonyms API](https://munsik.github.io/engineering-notes/search/05-synonyms/) |
 | [`retrieval-layer/`](retrieval-layer/) | 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)와 질의 36개, chunking 6종, Jina 모델과 차원 4종, lexical, semantic, rrf, linear, reranker 3종 비교 | [06. RAG 검색 계층 구성](https://munsik.github.io/engineering-notes/search/06-retrieval-layer/) |
 | [`context-assembly/`](context-assembly/) | 넘기는 단위(1등, 상위 3, 상위 10, 문서 전체)별 LLM 답, DLS API key 두 개로 같은 질문, Agent Builder index search tool을 관리자와 DLS key로 호출 | [07. LLM context 조립](https://munsik.github.io/engineering-notes/search/07-context-assembly/) |
@@ -26,6 +26,7 @@
 - `01`, `02`, `03`은 `lab-logs`(명시 mapping, `message`는 `match_only_text`)와 `lab-map-dynamic`(mapping 없이 적재)이 있어야 합니다. `query-dsl/run.py --load`로 만들거나, 같은 필드 구조의 로그를 최근 3시간 시각으로 넣습니다. 시간 범위가 `NOW()` 기준인 요청은 데이터가 그 안에 있어야 결과가 나옵니다.
 - `04`, `05`는 `analysis-nori` 플러그인만 있으면 필요한 index를 직접 만듭니다.
 - 2026-11-29에 ECH 9.5.5(`analysis-nori` 설치)에서 Kibana console proxy로 다섯 파일의 요청을 모두 실행해 200을 확인했습니다. 이때 `lab-logs`는 3만 건, `lab-map-dynamic`은 5천 건으로 넣었습니다.
+- `03-esql-runtime-search-96.console`은 2026-12-14에 ECH 9.6.0 Kibana Dev Tools에서 처음부터 끝까지 그대로 실행했습니다. 일부러 오류를 확인하는 요청 4건은 400이고, 나머지 결과도 각 요청 위 주석과 같았습니다. `MATCH`, `MATCH_PHRASE`는 `WHERE`와 `STATS`에서만 쓸 수 있어서, 결과를 `EVAL`로 true/false 열로 만들지 않고 건수로 봅니다.
 
 ## 06에서 09 실행
 

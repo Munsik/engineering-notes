@@ -11,7 +11,7 @@ anomaly detection job은 실패해도 겉으로 드러나지 않습니다. dataf
 job을 실제 운영에 붙일 때 검증, alert, 변경, 장애 대응을 어떤 순서로 할지 봅니다.
 
 :::note[기준]
-Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었고, lab에서 실행해 보지는 않았습니다.
+Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서는 결과에 있는 `event.ingested`만 확인했습니다.
 :::
 
 ## Alert를 켜기 전에 검증하기
@@ -142,6 +142,7 @@ alert rule 하나만 있으면 datafeed가 멈추거나 메모리 한도에 걸�
 :::note[같은 결과로 alert가 반복되지 않게]
 Elastic Stack 9.6부터(GA, Serverless도 GA) rule은 결과에 `event.ingested`(결과가 기록된 시각)가 있으면, 지난 실행 이후 새로 기록된 결과만 평가합니다.
 그래서 check interval이 bucket span보다 짧아도 같은 결과로 alert가 여러 번 가지 않습니다. 이 field가 없는 예전 결과에는 여전히 lookback interval이 쓰입니다.
+Elastic Cloud Hosted 9.6.0 lab에서 `.ml-anomalies` view로 보니, 9.6으로 올리기 전(2026년 11월)에 기록된 bucket 결과에도 `event.ingested`가 있었습니다. rule이 새 결과만 평가하는 동작은 확인하지 않았습니다.
 :::
 
 rule을 저장하기 전에 Test 버튼을 누르면, 고른 기간 동안 alert가 몇 건 났을지 미리 볼 수 있습니다.

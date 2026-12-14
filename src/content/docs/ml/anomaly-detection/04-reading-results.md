@@ -10,7 +10,7 @@ sidebar:
 alert 임계값도 결국 이 score를 기준으로 정합니다. 그래서 score가 어떻게 매겨지는지부터 알아야 합니다.
 
 :::note[기준]
-Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었고, lab에서 실행해 보지는 않았습니다.
+Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. [ES|QL로 결과 조회하기](#esql로-결과-조회하기)의 query는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 실행해 확인했습니다.
 :::
 
 ## 결과의 세 종류
@@ -138,6 +138,10 @@ FROM .ml-anomalies
 | WHERE max_score > 0
 | SORT max_score DESC NULLS LAST
 ```
+
+Elastic Cloud Hosted 9.6.0에서 [실습](../08-hands-on-lab/)의 `response_code_rates` job에 그대로 실행하면, 10분 단위 구간마다 가장 높은 record score가 큰 순서로 나옵니다. `LIMIT`이 없어 기본값 1000이 붙었다는 경고도 함께 나옵니다. 9.6으로 올리기 전에 기록된 결과도 이 view로 조회됐습니다.
+
+![Dev Tools Console에서 `.ml-anomalies` view query를 실행한 화면. 왼쪽이 query, 오른쪽이 결과이고 맨 위 행의 max_score가 98.8입니다.](../../../../assets/ml-ad/esql-ml-anomalies-view.jpg)
 
 ## 판단 기준 요약
 
