@@ -1,7 +1,7 @@
 ---
 title: "Pausing notifications: acknowledge, snooze and maintenance windows"
 description: I measured five ways to pause notifications in Kibana Universal Alerting (acknowledge, resolve, alert snooze, action policy snooze and maintenance window) on Elastic Cloud Hosted 9.6.0, to see what each one stops, when notifications resume and what each one records. It also covers alerts that open and close inside a maintenance window, what Classic Alerting records, and how to find pauses that someone forgot to lift.
-translatedFrom: 82ec50fedc5344ead13e70062d389a88cce894dd
+translatedFrom: fcae4c329d16ea6a212563a8fd59e59c87fcf3e6
 sidebar:
   label: 03. Pausing notifications
   order: 3
@@ -12,7 +12,7 @@ If the method you pick stops more than you expect, outage notifications unrelate
 I put all five pauses on the same rule and action policies and checked where notifications went while each pause was active and after it ended.
 
 :::note[Scope]
-- Measured on Elastic Cloud Hosted 9.6.0 on December 14, 2026. I used the same rule and action policies as the [second experiment in 02](../02-universal-alerting/#second-experiment), and ran a separate maintenance window test from 09:22. Times in the text are UTC. The official documentation was rechecked the same day.
+- Measured on Elastic Cloud Hosted 9.6.0 on December 14, 2026. I used the same rule and action policies as the [second experiment in 02](../02-universal-alerting/#second-experiment), ran a separate maintenance window test from 09:22, and from 11:33 ran another one on whether an alert snooze also stops a newly opened alert and on what Indefinitely and Unsnooze record. Times in the text are UTC. The official documentation was rechecked the same day.
 - Universal Alerting, and maintenance windows applied to Universal Alerting, are GA from Elastic Stack 9.6 ([Maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)).
 - The Classic rule had no connector. On the Classic side I could not see whether a notification went out, only what was recorded.
 - Test code and results are in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
@@ -26,7 +26,7 @@ The [Reduce notification noise](https://www.elastic.co/docs/explore-analyze/aler
 | --- | --- | --- | --- |
 | acknowledge | One alert | When someone unacknowledges it. No expiry | One `ack` and one `unack`. A `suppress` (reason `ack`) for every skipped run |
 | resolve | Closes one alert | Closes at once. If the condition still matches, the next run opens a new alert | One `deactivate`, plus `suppress` (reason `deactivate`) |
-| alert snooze | Alerts in the same series (`group_hash`) | Lifts on its own at the time you set. The UI also offers Indefinitely | One `snooze` with `expiry`. A `suppress` (reason `snooze`) for every skipped run. Nothing when it lifts |
+| alert snooze | Alerts in the same series (`group_hash`), including alerts that open after the snooze | Lifts on its own at the time you set, or when you click Unsnooze. Indefinitely lifts only with Unsnooze | One `snooze` (`expiry` holds the end time, null for Indefinitely). A `suppress` (reason `snooze`) for every skipped run. Nothing when it lifts on its own, one `unsnooze` when you click Unsnooze |
 | action policy snooze | One policy, for every alert routed to it | Lifts on its own at the time you set | Nothing. Nothing in the event log either |
 | maintenance window | Every action policy in the space, per the documentation. With a scope KQL, only matching alerts | Lifts when the schedule ends | A `suppress` (reason `maintenance_window:<id>`) for every skipped run |
 
@@ -81,11 +81,23 @@ I snoozed `eps` from the Alerts page. The dialog offered Indefinitely, 1h, 8h, 2
 
 ![Snooze notifications dialog for a Universal Alerting alert. Custom is selected among Indefinitely, 1h, 8h, 24h and Custom, and under Duration 6 Minutes it says Alert will unsnooze on Dec 14, 2026 at 8:50 AM.](../../../../assets/detection/ua-alert-snooze.jpg)
 
-`.alert-actions` recorded a `snooze` at 08:44:23 with an `expiry` of 08:50:11.334. Seven runs, from minute 44 to 50, were skipped because of the snooze. `pst3` was due at minute 47 and skipped it, then sent in the minute 50 run after the snooze lifted. No separate record such as `unsnooze` appeared when it lifted.
+`.alert-actions` recorded a `snooze` at 08:44:23 with an `expiry` of 08:50:11.334. Seven runs, from minute 44 to 50, were skipped because of the snooze. `pst3` was due at minute 47 and skipped it, then sent in the minute 50 run after the snooze lifted. No separate record such as `unsnooze` appeared when it lifted on its own at the set time.
 
 While the alert was snoozed, the Alerts page showed an Unsnooze button where the Snooze button usually is, and the Snoozed count in the summary at the top went to 1. The Suppressed column in the list kept its empty marker during the snooze.
 
-According to the documentation, an alert snooze stops every alert with the same `rule_id` and `group_hash`. In this test no new alert opened for `eps` during the snooze, so I did not see whether a newly opened alert is also stopped (unverified).
+In this test no new alert opened for `eps` during the snooze. So I checked whether a newly opened alert is also stopped with a separate rule, `notes-96-ua3-main`. Two services (`notes96-snz` and `notes96-ctl`) went over the threshold from 11:33 to 11:38, dropped back for a few minutes, and went over again from 11:43 to 11:48. The action policy was per alert with Every evaluation, like `rep1`. I snoozed only `notes96-snz`, for 1 hour at 11:34:23, and left `notes96-ctl` alone.
+
+In `.rule-events`, the first alert of both services closed at 11:40, and at 11:43 a new alert with a different `episode.id` opened. This is where notifications went.
+
+| | `notes96-ctl` (not paused) | `notes96-snz` (snoozed at 11:34) |
+| --- | --- | --- |
+| `.alert-actions` | 16 `fire` | 1 `fire` (11:33), 1 `snooze`, 15 `suppress` (reason `snooze`) |
+| Notifications that went out | 14 active, 2 inactive (11:40, 11:50) | 1 active (11:33) |
+| New alert opened at 11:43 | Notified on every run from 11:43 | No notification |
+
+An alert snooze applies to the group (`group_hash`), not to one alert. After the snooze, the inactive notification for the first alert, and the notifications for the alert that opened at 11:43 and for its close, were all skipped. On the Alerts page, both `notes96-snz` alerts showed an Unsnooze button. This matches the documentation, which says an alert snooze stops every alert with the same `rule_id` and `group_hash`.
+
+If a problem ends and then starts again, you get no notification until the snooze lifts. So I keep alert snoozes short and set them to end when the maintenance work ends.
 
 ### Action policy snooze
 
@@ -159,7 +171,7 @@ I also snoozed the Classic rule (`POST kbn:/api/alerting/rule/{id}/snooze_schedu
 
 Of the five pauses, the ones with no end time are acknowledge and an alert snooze set to Indefinitely. A pause with a very long end time amounts to the same thing. These are the checks I confirmed against the records from this test.
 
-Find acks and alert snoozes in `.alert-actions`. Select series with more acks than unacks, or with a snooze `expiry` that has not passed.
+Find acks and alert snoozes in `.alert-actions`. My first query selected series with more acks than unacks, or with a snooze `expiry` that has not passed.
 
 ```
 POST _query
@@ -174,7 +186,37 @@ POST _query
 | LIMIT 50"""}
 ```
 
-Without the last `WHERE`, the query returned the two series from this test. `alpha` had 1 ack and 1 unack, and `eps` had a `snooze_until` of 08:50:11.334. With the `WHERE`, the result was empty because both had already been lifted. If you turn this query into a Universal Alerting rule, you get notified about pauses that stay in place too long. In `.alert-actions`, `actor` is an object, and the `actor.type` I saw was `user`. I did not check what `expiry` records for an Indefinitely snooze (unverified).
+Without the last `WHERE`, the query returned the two series from the first test. `alpha` had 1 ack and 1 unack, and `eps` had a `snooze_until` of 08:50:11.334. With the `WHERE`, the result was empty because both had already been lifted. In `.alert-actions`, `actor` is an object, and the `actor.type` I saw was `user`.
+
+This query gets two cases wrong, though. I checked them with `notes-96-ua3-main`.
+
+| Time | What I did | `.alert-actions` record | First query | Fixed query |
+| --- | --- | --- | --- | --- |
+| 11:57:15 | Snoozed `notes96-ctl` Indefinitely | `snooze`, `expiry` null | Not listed (wrong) | Listed |
+| 12:01:03 | Unsnoozed `notes96-ctl` | `unsnooze`, `expiry` null | Not listed | Not listed |
+| 12:03:33 | Unsnoozed `notes96-snz` (snoozed until 12:34) | `unsnooze`, `expiry` null | Still listed at 12:05 (wrong) | Not listed |
+
+An Indefinitely snooze has a null `expiry`, so it never matches `snooze_until > NOW()`. The query misses the snooze that is easiest to forget, because it has no end time. The other way round, if you Unsnooze before the set time, only an `unsnooze` record is added and the earlier `expiry` stays, so a lifted snooze looks like it is still active. I changed the query to select series whose last snooze is later than their last unsnooze, and where that snooze was Indefinitely or its `expiry` has not passed.
+
+```
+POST _query
+{"query": """FROM .alert-actions
+| WHERE action_type IN ("ack", "unack", "snooze", "unsnooze")
+| EVAL indef_at = CASE(action_type == "snooze" AND expiry IS NULL, @timestamp, NULL)
+| STATS acks = COUNT(*) WHERE action_type == "ack",
+        unacks = COUNT(*) WHERE action_type == "unack",
+        snooze_until = MAX(expiry) WHERE action_type == "snooze",
+        last_snooze = MAX(@timestamp) WHERE action_type == "snooze",
+        last_unsnooze = MAX(@timestamp) WHERE action_type == "unsnooze",
+        last_indef = MAX(indef_at)
+  BY group_hash, rule_id
+| EVAL snoozed = last_snooze > COALESCE(last_unsnooze, TO_DATETIME("1970-01-01T00:00:00Z"))
+    AND (last_indef == last_snooze OR snooze_until > NOW())
+| WHERE acks > unacks OR snoozed
+| LIMIT 50"""}
+```
+
+After I unsnoozed both series, the first query returned one row for `notes96-snz` and the fixed query was empty. If you turn this query into a Universal Alerting rule, you get notified about pauses that stay in place too long.
 
 A policy snooze leaves no record, so read the policy list directly.
 
@@ -194,6 +236,6 @@ This is the guide I use, based on these measurements.
 | --- | --- | --- |
 | Deployment or maintenance with a known start and end | Maintenance window, scoped with KQL to the targets | It lifts when it ends, and alerts still open at the end are notified right away. A recovery notification can still go out for an alert that closed inside the window |
 | You want to show someone is already on it and stop repeat notifications | Acknowledge | Applies to one alert only. It has no expiry, so keep the query that finds forgotten acks |
-| A known problem, and you want a few quiet hours | Alert snooze with an end time | `expiry` is recorded and it lifts on its own. I do not use Indefinitely |
+| A known problem, and you want a few quiet hours | Alert snooze with an end time | `expiry` is recorded and it lifts on its own. I do not use Indefinitely, and if someone did, the query above finds it |
 | The receiving side (chat, ticket system) is under maintenance | Action policy snooze | Stops that path only. Nothing is recorded, so write down when and why you paused it |
 | The problem is over but the alert is still open | Resolve | If the condition still matches, a new alert opens a minute later. Do not use it to silence notifications |

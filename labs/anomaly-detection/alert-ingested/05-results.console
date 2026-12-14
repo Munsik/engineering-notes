@@ -1,0 +1,13 @@
+# 결과를 모읍니다. 시각은 실험 날짜에 맞춰 고쳐 씁니다.
+
+# 1. bucket 결과와 event.ingested. renormalization으로 score가 바뀌어도 event.ingested는 그대로였습니다.
+POST _query?format=txt
+{"query": "FROM .ml-anomalies-notes-96-ad-ingested | WHERE job_id == \"notes-96-ad-ingested\" AND result_type == \"bucket\" AND anomaly_score >= 1 | EVAL ts = DATE_FORMAT(\"MM-dd HH:mm\", timestamp), ing = DATE_FORMAT(\"HH:mm:ss\", event.ingested), s = ROUND(anomaly_score, 1) | KEEP ts, s, is_interim, ing | SORT ts | LIMIT 50"}
+
+# 2. rule 실행마다 new, active, recovered 수
+POST _query?format=txt
+{"query": "FROM .kibana-event-log-* | WHERE rule.id IN (\"notes-96-ad-rule\", \"notes-96-ad-rule3\", \"notes-96-ad-rule4\") AND @timestamp > \"2026-12-14T11:20:00Z\" AND event.action == \"execute\" | EVAL t = DATE_FORMAT(\"HH:mm:ss\", @timestamp), r = rule.id, n = kibana.alert.rule.execution.metrics.alert_counts.new, a = kibana.alert.rule.execution.metrics.alert_counts.active, rc = kibana.alert.rule.execution.metrics.alert_counts.recovered | KEEP t, r, event.outcome, n, a, rc | SORT t ASC | LIMIT 200"}
+
+# 3. alert가 열리고 닫힌 시각
+POST _query?format=txt
+{"query": "FROM .kibana-event-log-* | WHERE rule.id IN (\"notes-96-ad-rule\", \"notes-96-ad-rule3\", \"notes-96-ad-rule4\") AND @timestamp > \"2026-12-14T11:20:00Z\" AND event.action IN (\"new-instance\", \"recovered-instance\") | EVAL t = DATE_FORMAT(\"HH:mm:ss\", @timestamp) | KEEP t, rule.id, event.action, kibana.alerting.instance_id | SORT t ASC | LIMIT 40"}

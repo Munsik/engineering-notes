@@ -1,0 +1,29 @@
+# 실험 객체를 지웁니다.
+DELETE kbn:/api/alerting/rule/notes-96-ad-rule
+
+DELETE kbn:/api/alerting/rule/notes-96-ad-rule3
+
+DELETE kbn:/api/alerting/rule/notes-96-ad-rule4
+
+# Kibana에서 job을 지워야 ML saved object까지 같이 지워집니다.
+# ES API로 job만 지우면 saved object는 Kibana의 1시간 주기 동기화 때 정리됩니다.
+# 아래는 Machine Learning 화면의 Delete job이 부르는 internal API입니다. 공개 API가 아니라 버전마다 바뀔 수 있습니다.
+POST kbn:/internal/ml/jobs/delete_jobs
+{
+  "jobIds": ["notes-96-ad-ingested"],
+  "deleteUserAnnotations": true,
+  "deleteAlertingRules": false
+}
+
+DELETE notes-96-ad-src
+
+# 아래가 모두 404면 끝입니다.
+GET kbn:/api/alerting/rule/notes-96-ad-rule
+
+GET kbn:/api/alerting/rule/notes-96-ad-rule3
+
+GET kbn:/api/alerting/rule/notes-96-ad-rule4
+
+GET _ml/anomaly_detectors/notes-96-ad-ingested
+
+GET notes-96-ad-src

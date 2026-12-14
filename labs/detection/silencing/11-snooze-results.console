@@ -1,0 +1,46 @@
+# 세 번째 실험(10-snooze-new-episode.console)의 결과를 모읍니다. T0 22분 뒤에 실행했습니다. 시각은 실험 날짜에 맞춰 고쳐 씁니다.
+
+# 1. group과 episode별 상태 구간. 두 group 모두 첫 alert가 닫히고 다른 episode.id로 새 alert가 열렸는지 봅니다.
+POST _query?format=txt
+{"query": """FROM .rule-events | WHERE rule.id == "notes-96-ua3-main" AND @timestamp >= "2026-12-14T11:29:00Z" | EVAL g = SUBSTRING(group_hash, 1, 4), e = SUBSTRING(episode.id, 1, 6), t1 = DATE_FORMAT("HH:mm", @timestamp) | STATS a = MIN(t1), b = MAX(t1), n = COUNT(*) BY g, e, episode.status | SORT g, a | LIMIT 60"""}
+
+# 2. .alert-actions의 fire, suppress, snooze, unsnooze 건수와 분
+POST _query?format=txt
+{"query": """FROM .alert-actions | WHERE @timestamp >= "2026-12-14T11:29:00Z" AND action_type IN ("fire", "suppress", "snooze", "unsnooze") | EVAL g = SUBSTRING(group_hash, 1, 4), r = SUBSTRING(reason, 1, 40), hm = SUBSTRING(TO_STRING(@timestamp), 12, 5) | STATS n = COUNT(*), mins = VALUES(hm) BY g, action_type, r | SORT g, action_type, r | LIMIT 60"""}
+
+# 3. workflow가 받은 알림(실제로 간 알림)을 group과 alert_status별로
+POST _query?format=txt
+{"query": """FROM notes-96-ua3-notify | GROK payload_json "alert_status\\W+%{WORD:st}" | GROK payload_json "group_hash\\W+%{WORD:gh}" | EVAL g = SUBSTRING(gh, 1, 4) | STATS n = COUNT(*), t1 = MIN(executed_at), t2 = MAX(executed_at) BY g, st | SORT g, st | LIMIT 20"""}
+
+# 4. snooze와 unsnooze 기록. Indefinitely는 expiry가 null이고, Unsnooze는 unsnooze 기록을 남깁니다.
+POST _query?format=txt
+{"query": """FROM .alert-actions | WHERE @timestamp >= "2026-12-14T11:29:00Z" AND action_type IN ("snooze", "unsnooze") | EVAL g = SUBSTRING(group_hash, 1, 4) | KEEP @timestamp, action_type, g, expiry | SORT @timestamp | LIMIT 20"""}
+
+# 5. 처음 쓴 찾기 쿼리. Indefinitely snooze를 못 찾고, 시각 전에 Unsnooze한 series를 계속 돌려줍니다.
+POST _query
+{"query": """FROM .alert-actions
+| WHERE action_type IN ("ack", "unack", "snooze", "unsnooze")
+| STATS last_at = MAX(@timestamp),
+        acks = COUNT(*) WHERE action_type == "ack",
+        unacks = COUNT(*) WHERE action_type == "unack",
+        snooze_until = MAX(expiry) WHERE action_type == "snooze"
+  BY group_hash, rule_id
+| WHERE acks > unacks OR snooze_until > NOW()
+| LIMIT 50"""}
+
+# 6. 고친 찾기 쿼리(07-find-silences.console의 1번과 같음)
+POST _query
+{"query": """FROM .alert-actions
+| WHERE action_type IN ("ack", "unack", "snooze", "unsnooze")
+| EVAL indef_at = CASE(action_type == "snooze" AND expiry IS NULL, @timestamp, NULL)
+| STATS acks = COUNT(*) WHERE action_type == "ack",
+        unacks = COUNT(*) WHERE action_type == "unack",
+        snooze_until = MAX(expiry) WHERE action_type == "snooze",
+        last_snooze = MAX(@timestamp) WHERE action_type == "snooze",
+        last_unsnooze = MAX(@timestamp) WHERE action_type == "unsnooze",
+        last_indef = MAX(indef_at)
+  BY group_hash, rule_id
+| EVAL snoozed = last_snooze > COALESCE(last_unsnooze, TO_DATETIME("1970-01-01T00:00:00Z"))
+    AND (last_indef == last_snooze OR snooze_until > NOW())
+| WHERE acks > unacks OR snoozed
+| LIMIT 50"""}

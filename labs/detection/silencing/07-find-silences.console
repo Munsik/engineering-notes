@@ -1,15 +1,23 @@
 # 걸려 있는 멈춤을 찾습니다. 실험이 끝난 뒤 실행했습니다.
 
-# 1. 아직 풀리지 않은 acknowledge, 끝나지 않은 alert snooze
+# 1. 아직 풀리지 않은 acknowledge와 alert snooze.
+#    Indefinitely snooze는 expiry가 null이고, 시각 전에 Unsnooze하면 unsnooze 기록만 생기고 앞의 expiry는 남습니다.
+#    그래서 마지막 snooze가 마지막 unsnooze보다 늦고, 그 snooze가 Indefinitely였거나 expiry가 남은 series를 고릅니다.
+#    처음 쓴 쿼리(expiry > NOW()만 보는 것)는 11-snooze-results.console에 비교용으로 있습니다.
 POST _query
 {"query": """FROM .alert-actions
 | WHERE action_type IN ("ack", "unack", "snooze", "unsnooze")
-| STATS last_at = MAX(@timestamp),
-        acks = COUNT(*) WHERE action_type == "ack",
+| EVAL indef_at = CASE(action_type == "snooze" AND expiry IS NULL, @timestamp, NULL)
+| STATS acks = COUNT(*) WHERE action_type == "ack",
         unacks = COUNT(*) WHERE action_type == "unack",
-        snooze_until = MAX(expiry) WHERE action_type == "snooze"
+        snooze_until = MAX(expiry) WHERE action_type == "snooze",
+        last_snooze = MAX(@timestamp) WHERE action_type == "snooze",
+        last_unsnooze = MAX(@timestamp) WHERE action_type == "unsnooze",
+        last_indef = MAX(indef_at)
   BY group_hash, rule_id
-| WHERE acks > unacks OR snooze_until > NOW()
+| EVAL snoozed = last_snooze > COALESCE(last_unsnooze, TO_DATETIME("1970-01-01T00:00:00Z"))
+    AND (last_indef == last_snooze OR snooze_until > NOW())
+| WHERE acks > unacks OR snoozed
 | LIMIT 50"""}
 
 # 2. action policy. snooze는 기록이 남지 않으므로 policy의 snoozed_until을 봅니다. 지난 시각도 그대로 남습니다.
