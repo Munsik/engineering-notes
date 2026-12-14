@@ -218,7 +218,8 @@
 
 .site-author__facts {
 	display: grid;
-	gap: 0.75rem;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 0.75rem 1rem;
 	margin: 0;
 	padding: 0 0 0 1.5rem;
 	border-left: 1px solid var(--sl-color-gray-5);
@@ -226,16 +227,15 @@
 }
 
 .site-author__facts li {
-	display: flex;
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
 	align-items: baseline;
-	gap: 0.75rem;
 	font-size: var(--sl-text-sm);
 	line-height: 1.4;
 }
 
 .site-author__facts strong {
-	flex: none;
-	min-width: 5.5rem;
 	color: var(--sl-color-text-accent);
 	font-size: var(--sl-text-lg);
 	font-weight: 700;
