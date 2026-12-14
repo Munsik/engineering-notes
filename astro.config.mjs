@@ -49,7 +49,7 @@ const areaGroups = siteAreas
     ...labelWith(title, enTitle),
     collapsed: false,
     items: [
-      { slug: dir, label: '영역 개요', translations: { en: 'Area overview' } },
+      { slug: dir, label: '개요', translations: { en: 'Overview' } },
       ...collections.map((c) => collectionGroup(c.dir)).filter(Boolean),
     ],
   }));

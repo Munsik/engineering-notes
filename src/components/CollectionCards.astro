@@ -1,14 +1,14 @@
 ---
-// 컬렉션 카드 목록입니다. src/site-areas.mjs의 컬렉션을 순서대로 그립니다.
-// - area를 주면 그 영역의 컬렉션만 그립니다. 홈에서는 AreaSections가 영역마다 이 컴포넌트를 씁니다.
+// 시리즈 카드 목록입니다. src/site-areas.mjs의 컬렉션(화면 이름은 시리즈)을 순서대로 그립니다.
+// - area를 주면 그 영역의 시리즈만 그립니다. 홈에서는 AreaSections가 영역마다 이 컴포넌트를 씁니다.
 // - 제목과 설명은 컬렉션 index.md의 title, description을, 글 수는 그 폴더의 공개된 글 수를 씁니다.
-// - 카드 아래에는 글 수와 그 컬렉션의 최종 수정일(글 중 가장 최근에 고친 날짜)을 보여 줍니다.
+// - 날짜는 보여 주지 않습니다. 새 글과 업데이트는 홈 "최근 글"(RecentActivity.astro)이 맡습니다.
+// - li의 data-dir는 기술 지도(AreaSections.astro)가 단계별로 카드를 밝게 하거나 흐리게 할 때 씁니다.
 // - 컬렉션을 추가하거나 글을 발행할 때 이 파일은 고치지 않습니다.
 import { getCollection } from 'astro:content';
 import { Icon } from '@astrojs/starlight/components';
 import { collectionText, siteCollections } from '../site-areas.mjs';
 import { localizedId, t, toLocale } from '../lib/i18n.mjs';
-import { gitDates } from '../lib/git-dates.mjs';
 
 interface Props {
 	area?: string;
@@ -19,8 +19,6 @@ const { area } = Astro.props;
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const docs = await getCollection('docs');
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-// 날짜는 한국 시간 기준 YYYY-MM-DD입니다.
-const ymd = (d: Date) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(d);
 const isIndex = (id: string, dir: string) => id === dir || id === `${dir}/index`;
 
 const cards = siteCollections
@@ -32,39 +30,21 @@ const cards = siteCollections
 		const articles = docs.filter(
 			(d) => d.id.startsWith(`${dir}/`) && !isIndex(d.id, dir) && !(import.meta.env.PROD && d.data.draft)
 		);
-		// 컬렉션의 최종 수정일입니다. 글마다 git 마지막 commit 시점을 읽고 그중 가장 최근 날짜를 씁니다.
-		// 새 글 공개뿐 아니라 기존 글 수정도 반영되므로, 내용이 언제 마지막으로 확인되었는지 보여 줍니다.
-		// 수정 시점을 읽지 못한 글은 처음 공개 시점으로 대신합니다.
-		const latest = articles
-			.map((d) => {
-				const { modified, published } = gitDates(d.filePath);
-				return modified ?? published;
-			})
-			.filter(Boolean)
-			.sort((a, b) => b - a)[0];
-		return { dir, axis, index, count: articles.length, latest };
+		return { base: collection.dir, dir, axis, index, count: articles.length };
 	})
 	.filter(({ index }) => index && !(import.meta.env.PROD && index.data.draft));
 ---
 
 <ul class="en-collections">
 	{
-		cards.map(({ dir, axis, index, count, latest }) => (
-			<li>
+		cards.map(({ base: baseDir, dir, axis, index, count }) => (
+			<li data-dir={baseDir}>
 				<a class="en-collection" href={`${base}/${dir}/`}>
 					<span class="en-collection-axis">{axis}</span>
 					<span class="en-collection-title">{index!.data.title}</span>
 					<span class="en-collection-desc">{index!.data.description}</span>
 					<span class="en-collection-foot">
-						<span>
-							{t(locale, 'articleCount', { n: count })}
-							{latest && (
-								<>
-									{` · ${t(locale, 'latest')} `}
-									<time datetime={ymd(latest)}>{ymd(latest).replaceAll('-', '.')}</time>
-								</>
-							)}
-						</span>
+						<span>{t(locale, 'articleCount', { n: count })}</span>
 						<span class="en-collection-go">
 							{t(locale, 'collectionGo')}
 							<Icon name="right-arrow" size="1rem" />
@@ -94,6 +74,15 @@ const cards = siteCollections
 
 	.en-collections > li {
 		margin: 0;
+		transition: opacity 0.15s;
+	}
+
+	.en-collections > li.is-dim {
+		opacity: 0.35;
+	}
+
+	.en-collections > li.is-hit .en-collection {
+		border-color: var(--sl-color-text-accent);
 	}
 
 	.en-collection {
