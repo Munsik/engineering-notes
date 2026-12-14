@@ -1,7 +1,7 @@
 ---
 title: Change management
 description: Version upgrades, cluster configuration changes, data definition changes such as templates and pipelines, and Kibana object changes such as dashboards and rules, split into what can and cannot be rolled back, with safe procedures for changing them and ways to manage them as code.
-translatedFrom: 84633585d36c0839cee6fc14f8ef9385cf3361d6
+translatedFrom: 5cb0bd40052b9b79fe36dbfbb5cdde8a64c91420
 sidebar:
   label: Overview
   order: 0
@@ -9,11 +9,11 @@ sidebar:
 
 An Elastic environment is never finished after the first build. Versions go up, integrations update, someone edits a template, and someone else changes a dashboard directly in production Kibana.
 The trouble is that these changes are recorded in different places, or not recorded at all. A pipeline someone edited by hand is reset by an upgrade, dashboards in development and production slowly drift apart, and when you go to roll back, the previous state is nowhere to be found.
-This collection splits what changes into four layers and covers, for each layer, where the source of truth lives and how to apply and roll back changes.
+This series splits what changes into four layers and covers, for each layer, where the source of truth lives and how to apply and roll back changes.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x (9.5.7 is the latest as of November 2026). The official documentation was rechecked in November 2026. Where features went GA in different 9.x versions, the text says so.
-- 9.6.0 was released in December 2026. What changes when you upgrade from 9.5 to 9.6 is in [11](11-upgrade-95-96/), where I upgraded a local 9.5.7 node myself. The 9.6 changes that affect this collection are described in [03](03-managed-assets/#when-upgrades-change-definitions), [04](04-data-definitions/#pipeline-size-and-count-limits), [06](06-dashboards-as-code/) and [08](08-major-upgrade/#known-issues-in-9x). Some were rechecked on an Elastic Cloud Hosted 9.6.0 lab on December 14, 2026, and each article's scope note says how far.
+- 9.6.0 was released in December 2026. What changes when you upgrade from 9.5 to 9.6 is in [11](11-upgrade-95-96/), where I upgraded a local 9.5.7 node myself. The 9.6 changes that affect this series are described in [03](03-managed-assets/#when-upgrades-change-definitions), [04](04-data-definitions/#pipeline-size-and-count-limits), [06](06-dashboards-as-code/) and [08](08-major-upgrade/#known-issues-in-9x). Some were rechecked on an Elastic Cloud Hosted 9.6.0 lab on December 14, 2026, and each article's scope note says how far.
 - Written for self-managed. Each article notes where Elastic Cloud Hosted (ECH), ECE and ECK differ.
 - Sources are the official documentation, the API reference and the Elasticsearch and Kibana source code. Judgments and recommendations without a source come from my field experience, and anything not verified in the official documentation is marked "(unverified)".
 - Commands and scripts are in [`labs/change/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change) in the repository.

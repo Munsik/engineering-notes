@@ -1,7 +1,7 @@
 ---
 title: Data design
 description: Guidelines for how much data to keep, where to keep it and in what structure, in order from shard internals to storage footprint, shards and bulk, data tiers, mappings and field count, and metrics (TSDS).
-translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
+translatedFrom: 5cb0bd40052b9b79fe36dbfbb5cdde8a64c91420
 sidebar:
   label: Overview
   order: 0
@@ -11,7 +11,7 @@ When you are sizing a cluster or under pressure to cut costs, the first question
 How much more disk does a longer retention period need? How many shards? Where should old data go?
 Answering them starts with knowing how data builds up inside a shard. Storage measurements, bulk performance and the force merge before a searchable snapshot all depend on that same structure.
 
-So this collection starts with shard internals.
+So this series starts with shard internals.
 
 :::note[Scope]
 - Elasticsearch 9.x. Each article states its own version and test environment at the top.

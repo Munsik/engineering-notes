@@ -7,7 +7,7 @@ sidebar:
 ---
 
 alert는 오지 않을 때가 더 위험합니다. 아무 일도 없어서 조용한 것인지, 데이터가 끊겼거나 rule이 멈춰서 조용한 것인지 겉으로는 구분되지 않기 때문입니다.
-이 컬렉션은 Kibana alerting으로 만든 rule을 운영에 올릴 때 그 둘을 구분할 수 있게 만드는 방법을 다룹니다. Elastic Security의 detection rule 설계는 다루지 않습니다.
+이 시리즈는 Kibana alerting으로 만든 rule을 운영에 올릴 때 그 둘을 구분할 수 있게 만드는 방법을 다룹니다. Elastic Security의 detection rule 설계는 다루지 않습니다.
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 글마다 맨 위에 기준 버전과 실측 환경을 따로 적었습니다.

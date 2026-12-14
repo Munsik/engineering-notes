@@ -209,7 +209,7 @@ Snapshot 1 uploaded 0MB because the deployment's default snapshot policy had alr
 
 #### Space saved
 
-On the two indices without deleted documents, `store.size` shrank by only 1% to 1.4% after the force merge (163.2MB to 161.7MB, 478.3MB to 471.5MB). A force merge only saves disk when there are deleted documents to drop. The storage comparisons in this collection run after a force merge to keep conditions equal, not to shrink anything.
+On the two indices without deleted documents, `store.size` shrank by only 1% to 1.4% after the force merge (163.2MB to 161.7MB, 478.3MB to 471.5MB). A force merge only saves disk when there are deleted documents to drop. The storage comparisons in this series run after a force merge to keep conditions equal, not to shrink anything.
 
 ### Reclaiming deleted documents only: only_expunge_deletes
 

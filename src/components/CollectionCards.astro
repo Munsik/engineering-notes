@@ -35,7 +35,7 @@ const cards = siteCollections
 	.filter(({ index }) => index && !(import.meta.env.PROD && index.data.draft));
 ---
 
-<ul class="en-collections">
+<ul class="en-collections not-content">
 	{
 		cards.map(({ base: baseDir, dir, axis, index, count }) => (
 			<li data-dir={baseDir}>

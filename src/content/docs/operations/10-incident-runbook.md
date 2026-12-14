@@ -76,7 +76,7 @@ GET _cluster/settings?flat_settings=true
 | 검색, 적재가 느림, 429 `es_rejected_execution_exception` | [05. 성능 저하](../05-slow-cluster/) |
 | 특정 사용자, dashboard 때문에 느림 | [06. 무거운 query](../06-expensive-queries/) |
 | node-left 반복, master 교체, 503 `master_not_discovered_exception` | [07. 불안정한 클러스터](../07-unstable-cluster/) |
-| 클러스터는 정상인데 수집이 끊김 | [수집 컬렉션](../../ingest/), 특히 [03 무중단 수집](../../ingest/03-no-gap-ingest/)과 [05 건수 정합성](../../ingest/05-count-reconciliation/) |
+| 클러스터는 정상인데 수집이 끊김 | [수집 시리즈](../../ingest/), 특히 [03 무중단 수집](../../ingest/03-no-gap-ingest/)과 [05 건수 정합성](../../ingest/05-count-reconciliation/) |
 
 증상이 여러 개면 노드 구성부터 봅니다. 노드가 빠졌다 들어오기를 반복하는 동안에는 RED, 성능 저하, 디스크 문제가 모두 따라 생기므로, 공식 문서도 master와 노드 구성이 안정된 뒤에 다른 문제를 풀라고 권합니다([Troubleshoot an unstable cluster](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)).
 

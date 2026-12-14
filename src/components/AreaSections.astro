@@ -64,7 +64,7 @@ const areas = siteAreas
 			<p class="en-area-desc">{index!.data.description}</p>
 			{map?.hint && <p class="en-map-hint">{map.hint}</p>}
 			{map && (
-				<div class="en-map" role="group" aria-label={t(locale, 'mapLabel', { name: index!.data.title })}>
+				<div class="en-map not-content" role="group" aria-label={t(locale, 'mapLabel', { name: index!.data.title })}>
 					<div class="en-map-flow">
 						<div class="en-map-source">
 							<span class="en-map-name">{map.source.label}</span>

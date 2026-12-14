@@ -1,19 +1,19 @@
 ---
 title: Security and access control
 description: Access control for when several teams share Elastic or sensitive data goes in. Role and space design, hiding documents and fields with DLS and FLS, audit logs, API key lifecycle, and how to answer security review questions, with lab measurements.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 5cb0bd40052b9b79fe36dbfbb5cdde8a64c91420
 sidebar:
   label: Overview
   order: 0
 ---
 
 Most deployments start with a few admin accounts. Once more teams use it and personal data or security logs come in, the questions change: who can see which data, what you can show to prove it, and whether a leaver's key is still alive.
-This collection covers the settings and operating practices that answer those questions. I picked the topics from what security reviews at large Korean enterprises and financial institutions actually ask.
+This series covers the settings and operating practices that answer those questions. I picked the topics from what security reviews at large Korean enterprises and financial institutions actually ask.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Deployment types are self-managed and Elastic Cloud Hosted (ECH); differences are noted in the text.
 - Each article states its version and test environment at the top. Test code and results are in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access) in the repository.
-- Setup steps for SSO (SAML, OIDC, LDAP) are well covered by the official documentation and not repeated here. This collection is about permissions and auditing after authentication.
+- Setup steps for SSO (SAML, OIDC, LDAP) are well covered by the official documentation and not repeated here. This series is about permissions and auditing after authentication.
 :::
 
 ## Contents
