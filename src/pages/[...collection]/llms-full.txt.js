@@ -14,6 +14,6 @@ export function GET({ props }) {
   const heading =
     section.locale === 'en'
       ? `# ${section.title}: full collection text (${section.area}, ${section.topic})`
-      : `# ${section.title}: 컬렉션 전체 원문 (${section.area}, ${section.topic})`;
+      : `# ${section.title}: 시리즈 전체 원문 (${section.area}, ${section.topic})`;
   return textResponse(bundle([section], heading));
 }

@@ -1,7 +1,7 @@
 ---
 title: How this site works
 description: Where Engineering Notes articles start, what they contain and how they are written.
-translatedFrom: da98e87b83a16d1b31d76aafb958a5a81e48ef0b
+translatedFrom: ef9c050b823c70cae5828ddaff88c0c062962be0
 sidebar:
   order: 2
 ---
@@ -24,9 +24,9 @@ Most articles try to answer these questions:
 6. What can go wrong in production, and how do we keep it running?
 
 Not every article answers all six. Each one picks the questions that fit its scope and goes deep on those.
-Collections, which group related articles, work the same way.
+Series, which group related articles, work the same way.
 
-The site has three levels: area, collection and article. An area is a technology (currently the Elastic Stack). A collection is built around one business problem, not around a feature.
+The site has three levels: technology, series and article. A technology is a product family (currently the Elastic Stack). A series is built around one business problem, not around a feature.
 
 ## What goes into an article
 

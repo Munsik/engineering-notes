@@ -26,6 +26,35 @@
 export const siteAreas = [
   {
     dir: 'elastic',
+    // 홈 "확인한 버전" 띠가 글의 기준 블록에서 읽는 제품 버전 모양입니다(src/lib/site-activity.mjs).
+    // Lucene 같은 다른 제품의 버전과 섞이지 않게 Elastic Stack 버전(9.x.y)만 읽습니다. 10.x가 나오면 여기를 넓힙니다.
+    version: { pattern: /(?<![\d.])9\.\d+\.\d+(?![\d])/ },
+    // 홈 "다루는 기술"의 기술 지도입니다. 데이터가 흐르는 순서대로 단계를 놓고, 단계마다 다루는 시리즈 dir를 적습니다.
+    // - hint: 지도 위에 보이는 한 줄 안내(hintEn은 영어 홈)
+    // - source: 맨 앞의 점선 상자(누를 수 없음)
+    // - flow: 화살표로 잇는 단계. 배열 하나가 한 칸이고, 한 칸에 단계가 여럿이면 위아래로 쌓습니다.
+    // - across: 지도 아래 가로로 넓게 놓는 단계(여러 단계에 걸치는 일)
+    // 지도가 없는 영역은 이 필드를 빼면 됩니다. 그러면 시리즈 카드만 나옵니다.
+    map: {
+      hint: '데이터가 흐르는 순서대로 시리즈를 놓았습니다. 단계를 누르면 그 단계를 다루는 시리즈만 밝게 보입니다.',
+      hintEn: 'Series are laid out in the order data flows. Select a stage to highlight the series that cover it.',
+      source: { label: '데이터 소스', note: '서버, 장비, 애플리케이션', en: { label: 'Data sources', note: 'Servers, devices, applications' } },
+      flow: [
+        [{ label: '수집', collections: ['ingest'], en: { label: 'Ingest' } }],
+        [{ label: '저장과 설계', collections: ['data'], en: { label: 'Storage and design' } }],
+        [
+          { label: '검색', collections: ['search'], en: { label: 'Search' } },
+          { label: '탐지와 알림', collections: ['ml/anomaly-detection', 'detection'], en: { label: 'Detection and alerting' } },
+        ],
+      ],
+      across: [
+        [{ label: '운영', note: '클러스터를 안정적으로 유지하는 일', collections: ['operations'], en: { label: 'Operations', note: 'Keeping the cluster healthy' } }],
+        [
+          { label: '변경 관리', note: '모든 단계', collections: ['change'], en: { label: 'Change management', note: 'Every stage' } },
+          { label: '보안과 접근 통제', note: '모든 단계', collections: ['access'], en: { label: 'Security and access control', note: 'Every stage' } },
+        ],
+      ],
+    },
     collections: [
       { dir: 'data', axis: '설계', topic: 'Elasticsearch 데이터 설계', en: { axis: 'Design', topic: 'Elasticsearch data design' } },
       { dir: 'ingest', axis: '수집', topic: 'Elastic 데이터 수집', en: { axis: 'Ingest', topic: 'Elastic data ingestion' } },

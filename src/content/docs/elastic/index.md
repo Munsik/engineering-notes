@@ -1,13 +1,15 @@
 ---
 title: Elastic Stack
-description: Elastic Stack으로 Search, Observability, Security 환경을 구축하고 운영할 때 필요한 설계와 운영 기준을 업무 문제별 컬렉션으로 정리합니다.
+description: Elastic Stack으로 Search, Observability, Security 환경을 구축하고 운영할 때 필요한 설계와 운영 기준을 업무 문제별 시리즈로 정리합니다.
 ---
 
 Elastic은 Elasticsearch 하나를 바탕으로 Search, Observability, Security를 제공합니다([Elastic](https://www.elastic.co/)). 용도는 달라도 데이터를 수집하고, 저장하고, 검색한다는 점은 같습니다. 그래서 shard 설계, 수집 구성, 장애 대응, 변경 관리 같은 운영 문제도 대부분 겹칩니다.
-이 영역은 그런 운영 문제를 업무 문제별 컬렉션으로 나눠 정리합니다. 기능 설명은 공식 문서를 보시면 되고, 여기서는 구축하고 운영하면서 직접 정해야 하는 설정과 절차를 다룹니다.
+여기서는 그런 운영 문제를 업무 문제별 시리즈로 나눠 정리합니다. 기능 설명은 공식 문서를 보시면 되고, 여기서는 구축하고 운영하면서 직접 정해야 하는 설정과 절차를 다룹니다.
+
+이 글들은 Elastic 공식 문서나 기술 지원을 대신하지 않습니다. 제가 직접 확인하고 판단한 내용이라 Elastic의 공식 입장과 다를 수 있고, 기능과 설정은 공식 문서를 기준으로 봐 주세요.
 
 :::note[기준]
-- Elastic Stack 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 컬렉션과 글마다 기준 버전과 GA 상태를 따로 적었습니다.
+- Elastic Stack 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 시리즈와 글마다 기준 버전과 GA 상태를 따로 적었습니다.
 - 배포 형태(self-managed, Elastic Cloud Hosted 등)에 따라 달라지는 점은 글마다 적었습니다.
 :::
 
@@ -15,7 +17,7 @@ Elastic은 Elasticsearch 하나를 바탕으로 Search, Observability, Security�
 
 Elastic Stack은 데이터를 수집하고, 저장하고, 검색하고, 시각화하는 제품들로 이뤄집니다. 모든 배포에 Elasticsearch와 Kibana가 들어가고, 용도에 따라 Elastic Agent, Logstash 같은 수집 제품을 더합니다([The Elastic Stack](https://www.elastic.co/docs/get-started/the-stack)).
 
-| 구성 요소 | 하는 일 | 주로 다루는 컬렉션 |
+| 구성 요소 | 하는 일 | 주로 다루는 시리즈 |
 | --- | --- | --- |
 | Elasticsearch | 데이터 저장, 검색, 분석. 여러 노드로 클러스터를 구성하고 index를 shard 단위로 나눠 저장 | [데이터 설계](../data/), [안정성 운영](../operations/), [검색](../search/), [보안과 접근 통제](../access/) |
 | Kibana | UI, dashboard, alerting rule, Agent Builder와 Workflows, Stack 관리 | [변경 관리](../change/), [Alerting 설계](../detection/), [Anomaly Detection in Production](../ml/anomaly-detection/), [검색](../search/) |
@@ -23,9 +25,9 @@ Elastic Stack은 데이터를 수집하고, 저장하고, 검색하고, 시각�
 | Logstash | 데이터 변환과 중계 | [수집](../ingest/) |
 | Elastic Inference Service(EIS) | embedding, rerank, LLM을 ML node 없이 쓰는 Elastic Cloud 서비스 | [검색](../search/) |
 
-## 구성 요소와 컬렉션
+## 구성 요소와 시리즈
 
-데이터가 흐르는 순서대로 구성 요소를 놓고, 괄호 안에 주로 다루는 컬렉션을 적었습니다. 변경 관리와 보안과 접근 통제는 모든 구성 요소에 걸칩니다.
+데이터가 흐르는 순서대로 구성 요소를 놓고, 괄호 안에 주로 다루는 시리즈를 적었습니다. 변경 관리와 보안과 접근 통제는 모든 구성 요소에 걸칩니다.
 
 ```mermaid
 flowchart LR
@@ -37,9 +39,9 @@ flowchart LR
   end
 ```
 
-## 컬렉션
+## 시리즈
 
-| 컬렉션 | 다루는 문제 |
+| 시리즈 | 다루는 문제 |
 | --- | --- |
 | [데이터 설계](../data/) | shard 내부 구조, 저장 용량, shard 수와 bulk, 데이터 tier와 보관 기간, mapping과 필드 수, metrics(TSDS) |
 | [수집](../ingest/) | 수집기 선택, 파싱 위치, 무중단 구성, UDP syslog, 건수 정합성, 흐름 dashboard, 수집 계층 사이징, 대규모 Fleet 운영 |

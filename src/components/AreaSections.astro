@@ -1,43 +1,134 @@
 ---
-// 홈의 영역별 컬렉션 목록입니다. src/site-areas.mjs의 영역마다 이름, 한 줄 설명, 컬렉션 카드를 그립니다.
-// 이름과 설명은 영역 개요(<dir>/index.md)의 title, description이고, 이름은 개요 페이지로 링크합니다.
-// 영역을 추가할 때 이 파일은 고치지 않습니다. 영역 index.md가 draft면 production build에서 빠집니다.
+// 홈 "다루는 기술"입니다. src/site-areas.mjs의 영역(화면 이름은 다루는 기술)마다 이름, 개요 링크, 기술 지도, 시리즈 카드를 그립니다.
+// - 이름은 영역 개요(<dir>/index.md)의 title이고, 개요 페이지로 링크합니다.
+// - 기술 지도는 영역의 map 설정을 따릅니다. map이 없는 영역은 시리즈 카드만 그립니다.
+//   단계를 누르면 그 단계를 다루는 시리즈 카드만 밝게 남깁니다. 스크립트가 없어도 지도와 카드는 그대로 보입니다.
+// - 영역을 추가할 때 이 파일은 고치지 않습니다. 영역 index.md가 draft면 production build에서 빠집니다.
 import { getCollection } from 'astro:content';
 import { Icon } from '@astrojs/starlight/components';
 import CollectionCards from './CollectionCards.astro';
 import { siteAreas } from '../site-areas.mjs';
 import { localizedId, t, toLocale } from '../lib/i18n.mjs';
 
-// 영어 홈에서는 영어 번역이 있는 영역만 그립니다.
+// 영어 홈에서는 영어 번역이 있는 영역과 시리즈만 그립니다.
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const docs = await getCollection('docs');
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const isIndex = (id: string, dir: string) => id === dir || id === `${dir}/index`;
+const visible = (d: { data: { draft?: boolean } }) => !(import.meta.env.PROD && d.data.draft);
+
+// 공개된 시리즈의 글 수. 번역이 없는 시리즈는 0편이라 지도에서 그 시리즈를 세지 않습니다.
+const countOf = (dir: string) => {
+	const id = localizedId(dir, locale);
+	const index = docs.find((d) => isIndex(d.id, id));
+	if (!index || !visible(index)) return 0;
+	return docs.filter((d) => d.id.startsWith(`${id}/`) && !isIndex(d.id, id) && visible(d)).length;
+};
+
+type Stage = { label: string; note?: string; collections: string[]; en?: { label: string; note?: string } };
+const text = (s: Stage) => (locale === 'en' && s.en ? { ...s, ...s.en } : s);
+const stage = (s: Stage) => {
+	const { label, note } = text(s);
+	const dirs = s.collections.filter((dir) => countOf(dir) > 0);
+	const n = dirs.reduce((sum, dir) => sum + countOf(dir), 0);
+	return { label, note, dirs: dirs.join(' '), count: t(locale, 'articleCount', { n }), empty: n === 0 };
+};
 
 const areas = siteAreas
-	.map(({ dir }) => {
-		const id = localizedId(dir, locale);
-		return { dir, href: `${base}/${id}/`, index: docs.find((d) => d.id === id || d.id === `${id}/index`) };
+	.map((area) => {
+		const id = localizedId(area.dir, locale);
+		const index = docs.find((d) => d.id === id || d.id === `${id}/index`);
+		const map = area.map && {
+			hint: locale === 'en' ? area.map.hintEn : area.map.hint,
+			source: text(area.map.source as Stage),
+			flow: area.map.flow.map((cell) => cell.map(stage)),
+			across: area.map.across.map((cell) => cell.map(stage)),
+		};
+		return { dir: area.dir, href: `${base}/${id}/`, index, map };
 	})
-	.filter(({ index }) => index && !(import.meta.env.PROD && index.data.draft));
+	.filter(({ index }) => index && visible(index));
 ---
 
 {
-	areas.map(({ dir, href, index }) => (
-		<section class="en-area">
+	areas.map(({ dir, href, index, map }) => (
+		<section class="en-area" data-area>
 			<div class="en-area-head">
 				<h3>
 					<a href={href}>{index!.data.title}</a>
 				</h3>
 				<a class="en-area-go" href={href}>
-					{t(locale, 'areaOverview')}
+					{t(locale, 'areaOverview', { name: index!.data.title })}
 					<Icon name="right-arrow" size="1rem" />
 				</a>
 			</div>
 			<p class="en-area-desc">{index!.data.description}</p>
+			{map?.hint && <p class="en-map-hint">{map.hint}</p>}
+			{map && (
+				<div class="en-map" role="group" aria-label={t(locale, 'mapLabel', { name: index!.data.title })}>
+					<div class="en-map-flow">
+						<div class="en-map-source">
+							<span class="en-map-name">{map.source.label}</span>
+							{map.source.note && <span class="en-map-note">{map.source.note}</span>}
+						</div>
+						{map.flow.map((cell) => (
+							<>
+								<svg class="en-map-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+									<path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" />
+								</svg>
+								<div class="en-map-cell">
+									{cell.map((s) => (
+										<button type="button" class="en-map-stage" data-dirs={s.dirs} aria-pressed="false" disabled={s.empty}>
+											<span class="en-map-name">{s.label}</span>
+											<span class="en-map-note">{s.count}</span>
+										</button>
+									))}
+								</div>
+							</>
+						))}
+					</div>
+					{map.across.map((cell) => (
+						<div class="en-map-across">
+							{cell.map((s) => (
+								<button type="button" class="en-map-stage en-map-wide" data-dirs={s.dirs} aria-pressed="false" disabled={s.empty}>
+									<span class="en-map-name">{s.label}</span>
+									<span class="en-map-note">{s.note ? `${s.note} · ${s.count}` : s.count}</span>
+								</button>
+							))}
+						</div>
+					))}
+					<button type="button" class="en-map-reset" data-reset hidden>
+						{t(locale, 'mapReset')}
+					</button>
+				</div>
+			)}
 			<CollectionCards area={dir} />
 		</section>
 	))
 }
+
+<script>
+	// 단계를 누르면 그 단계의 시리즈 카드만 밝게 남깁니다. 같은 단계를 다시 누르거나 "다시 보기"를 누르면 모두 보입니다.
+	document.querySelectorAll<HTMLElement>('[data-area]').forEach((area) => {
+		const stages = [...area.querySelectorAll<HTMLButtonElement>('.en-map-stage')];
+		const reset = area.querySelector<HTMLButtonElement>('[data-reset]');
+		const cards = [...area.querySelectorAll<HTMLElement>('li[data-dir]')];
+		const select = (pick?: HTMLButtonElement) => {
+			const dirs = pick?.dataset.dirs?.split(' ') ?? [];
+			stages.forEach((s) => {
+				s.setAttribute('aria-pressed', String(s === pick));
+				s.classList.toggle('is-dim', !!pick && s !== pick);
+			});
+			cards.forEach((c) => {
+				const hit = dirs.includes(c.dataset.dir ?? '');
+				c.classList.toggle('is-dim', !!pick && !hit);
+				c.classList.toggle('is-hit', !!pick && hit);
+			});
+			if (reset) reset.hidden = !pick;
+		};
+		stages.forEach((s) => s.addEventListener('click', () => select(s.getAttribute('aria-pressed') === 'true' ? undefined : s)));
+		reset?.addEventListener('click', () => select());
+	});
+</script>
 
 <style>
 	.en-area + .en-area {
@@ -69,5 +160,133 @@ const areas = siteAreas
 	.en-area-desc {
 		margin: 0.5rem 0 1rem;
 		color: var(--sl-color-gray-2);
+	}
+
+	.en-map-hint {
+		margin: 0 0 0.75rem;
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+	}
+	.en-map {
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+		margin-bottom: 1rem;
+		padding: 1.25rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.75rem;
+		background: var(--sl-color-black);
+	}
+	.en-map-flow {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: stretch;
+		gap: 0.625rem;
+	}
+	.en-map-arrow {
+		flex: none;
+		align-self: center;
+		color: var(--sl-color-gray-4);
+	}
+	.en-map-cell {
+		flex: 1 1 8rem;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+	}
+	.en-map-source {
+		flex: 1 1 8rem;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 0.125rem;
+		padding: 0.75rem 0.875rem;
+		border: 1px dashed var(--sl-color-gray-4);
+		border-radius: 0.625rem;
+		color: var(--sl-color-gray-3);
+	}
+	.en-map-stage {
+		flex: 1;
+		min-height: 3.25rem;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+		gap: 0.125rem;
+		padding: 0.5rem 0.875rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.625rem;
+		background: var(--sl-color-bg);
+		color: var(--sl-color-white);
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
+		transition: opacity 0.15s;
+	}
+	.en-map-stage:hover {
+		border-color: var(--sl-color-text-accent);
+	}
+	.en-map-stage[aria-pressed='true'] {
+		border-color: var(--sl-color-accent-high);
+		background: var(--sl-color-accent-high);
+		color: var(--sl-color-black);
+	}
+	.en-map-stage.is-dim {
+		color: var(--sl-color-gray-3);
+	}
+	.en-map-stage:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+	.en-map-stage:focus-visible,
+	.en-map-reset:focus-visible {
+		outline: 2px solid var(--sl-color-text-accent);
+		outline-offset: 2px;
+	}
+	.en-map-name {
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+	}
+	.en-map-note {
+		font-size: var(--sl-text-xs);
+	}
+	.en-map-across {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+		gap: 0.625rem;
+	}
+	.en-map-wide {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 0.25rem 0.75rem;
+		min-height: 3rem;
+	}
+	.en-map-reset {
+		align-self: flex-start;
+		min-height: 2.25rem;
+		padding: 0.375rem 0;
+		border: 0;
+		background: none;
+		color: var(--sl-color-text-accent);
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	@media (max-width: 40rem) {
+		.en-map-flow {
+			flex-direction: column;
+		}
+		.en-map-arrow {
+			transform: rotate(90deg);
+		}
+		.en-map-cell,
+		.en-map-source {
+			flex: none;
+		}
 	}
 </style>
