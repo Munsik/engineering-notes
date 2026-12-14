@@ -1,7 +1,7 @@
 ---
 title: Running hundreds of jobs
 description: The limits you hit first as the number of anomaly detection jobs grows (open jobs per node, ML memory, jobs opening at once), measurements from opening more and more jobs, the memory difference between many jobs and one partitioned job, making API-created jobs visible in Kibana, and how long upgrade mode takes, measured on Elasticsearch 9.5.5.
-translatedFrom: 850f3f5f978b235f5d2526574a65ad3641d461af
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 11. Many jobs
   order: 11
@@ -195,7 +195,7 @@ Two things to plan for. The default timeout of the enable request is 30 seconds,
 
 - [Machine learning settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)
 - [Working with anomaly detection at scale](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)
-- [Set upgrade mode API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-set-upgrade-mode)
+- [Set upgrade mode API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-set-upgrade-mode)
 - [Prepare to upgrade](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)
 - [Sync machine learning saved objects API](https://www.elastic.co/docs/api/kibana/operation/operation-mlsync)
 - [Setting up machine learning: feature visibility in spaces](https://www.elastic.co/docs/explore-analyze/machine-learning/setting-up-machine-learning)

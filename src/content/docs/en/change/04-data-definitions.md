@@ -1,7 +1,7 @@
 ---
 title: Changing Elasticsearch data definitions
 description: When changes to index templates, component templates, mappings, ingest pipelines, ILM policies, data stream lifecycle, synonym sets, enrich policies and inference endpoints take effect, the APIs that preview the result before applying, breaking and non-breaking changes, impact analysis for field changes, and how integration and Agent version changes affect data structure.
-translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 04. Data definitions
   order: 4
@@ -32,7 +32,7 @@ That is why, for each kind of definition, you need to know when it takes effect,
 | Synonym sets | When updated, search analyzers using that set reload it | Index-time synonyms only apply after reindexing |
 | Enrich policies | The enrich index is updated only when the policy is executed again | Documents already enriched stay as they are |
 
-The API reference states that template changes do not affect existing indices. Component templates are also used only when creating an index and do not affect existing indices or data stream backing indices ([Create or update an index template](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-put-index-template), [Create or update a component template](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-put-component-template)).
+The API reference states that template changes do not affect existing indices. Component templates are also used only when creating an index and do not affect existing indices or data stream backing indices ([Create or update an index template](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template), [Create or update a component template](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-component-template)).
 
 So after changing a template, roll over to create a new backing index and check the result. If you wait for the next automatic rollover, problems show up outside business hours.
 
@@ -97,7 +97,7 @@ The names are almost the same, so they are often confused. If the path contains 
 | Per-processor results | With `verbose=true`, shows the document change at each processor | None. Only the list of pipelines run (`executed_pipelines`) |
 | Saves anything | No | No |
 
-The official descriptions make the same distinction. They say the simulate pipeline API is better for developing a single pipeline, and the simulate ingest API is better for troubleshooting how the several pipelines applied on the way into an index interact ([Simulate data ingestion](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-simulate-ingest), [Simulate a pipeline](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ingest-simulate)).
+The official descriptions make the same distinction. They say the simulate pipeline API is better for developing a single pipeline, and the simulate ingest API is better for troubleshooting how the several pipelines applied on the way into an index interact ([Simulate data ingestion](https://www.elastic.co/docs/api/elasticsearch/operation/operation-simulate-ingest), [Simulate a pipeline](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ingest-simulate)).
 
 Which API to use when:
 
@@ -325,11 +325,11 @@ Running Agent at scale is covered in [Ingest 08](../../ingest/08-fleet-at-scale/
 
 ## References
 
-- [Create or update an index template](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-put-index-template)
-- [Create or update a component template](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-put-component-template)
-- [Update data stream mappings](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-put-data-stream-mappings)
-- [Update data stream settings](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-put-data-stream-settings)
-- [Simulate data ingestion](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-simulate-ingest)
+- [Create or update an index template](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template)
+- [Create or update a component template](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-component-template)
+- [Update data stream mappings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-data-stream-mappings)
+- [Update data stream settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-data-stream-settings)
+- [Simulate data ingestion](https://www.elastic.co/docs/api/elasticsearch/operation/operation-simulate-ingest)
 - [Modify a data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/modify-data-stream)
 - [Update or switch a lifecycle policy](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management/policy-updates)
 - [Reindex data stream API](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-data-stream)

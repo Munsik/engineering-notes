@@ -1,7 +1,7 @@
 ---
 title: "Synonyms for what the dictionary misses: running the Synonyms API"
 description: How to split work between the user dictionary and synonyms, a setup that changes search-time synonyms through the Synonyms API without reindexing, when rules silently drop out or an index goes RED with Nori, why the request cache returns old results right after a change, and a procedure that validates rules in a separate index before they reach the production set, with measurements on Elasticsearch 9.5.7.
-translatedFrom: 302b4238ef50b1fdb11a2abc8022c97c238c2f67
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 05. Synonyms API
   order: 5
@@ -321,8 +321,8 @@ Sending `match: model3` to `_validate/query?explain` before and after the reload
 - [Configure synonyms in Elasticsearch](https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms)
 - [Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)
 - [Create or update synonym set API examples](https://www.elastic.co/docs/solutions/search/full-text/create-update-synonyms-api-example)
-- [Create or update a synonym set API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-synonyms-put-synonym)
-- [Reload search analyzers API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-reload-search-analyzers)
+- [Create or update a synonym set API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym)
+- [Reload search analyzers API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers)
 - [Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)
 - Search Labs: [Update your synonyms in Elasticsearch: Introducing the synonyms API](https://www.elastic.co/search-labs/blog/update-synonyms-elasticsearch-introducing-synonyms-api)
 - Search Labs: [Phrase synonyms like a boss with the Elasticsearch synonyms API](https://www.elastic.co/search-labs/blog/phrase-synonyms-api)

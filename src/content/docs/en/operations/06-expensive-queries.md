@@ -1,7 +1,7 @@
 ---
 title: "Protecting the cluster from heavy queries"
 description: Query types where one user's query slows down the whole cluster (large aggregations, deep pagination, leading wildcards, scripts, runtime fields), the Elasticsearch and Kibana settings that stop them, how to find and cancel running queries, and lighter ways to get the same results.
-translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 06. Heavy queries
   order: 6
@@ -38,7 +38,7 @@ These are the queries Elasticsearch classifies as "expensive" and can block all 
 
 terms aggregations and deep pagination are not on this list. They are limited by the count limits below.
 
-A search on a keyword field that is not indexed and only has doc values is also an expensive query. The `logsdb_columnar` index mode does not index non-text fields by default, so turning on `search.allow_expensive_queries: false` on a cluster that uses this mode also blocks keyword term searches ([Query DSL](https://www.elastic.co/docs/reference/query-languages/querydsl#query-dsl-allow-expensive-queries), [Data 03](../../data/03-storage-footprint/#four-structures-that-take-up-space)).
+A search on a keyword field that is not indexed and only has doc values is also an expensive query. The `logsdb_columnar` index mode (tech preview in 9.5 and 9.6) does not index non-text fields by default, so turning on `search.allow_expensive_queries: false` on a cluster that uses this mode also blocks keyword term searches ([Query DSL](https://www.elastic.co/docs/reference/query-languages/querydsl#query-dsl-allow-expensive-queries), [Data 03](../../data/03-storage-footprint/#four-structures-that-take-up-space)).
 
 ## Protection settings
 

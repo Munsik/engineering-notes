@@ -1,7 +1,7 @@
 ---
 title: "How to choose a collector"
 description: What Elastic Agent, Logstash, Kafka, syslog relays and the OpenTelemetry Collector built into Agent each do and cannot do, with recommended paths per data source and a decision tree.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 01. Choosing a collector
   order: 1
@@ -33,7 +33,7 @@ The constraints in the table come from the official documentation.
 - Whether Fleet-managed or standalone, Agent lets users configure only the memory queue, not a disk queue ([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)).
 - Logstash scales horizontally by running the same pipeline on several nodes, and recommends at least two nodes for high availability. The documentation notes that TCP and UDP inputs have no application-level acknowledgment, so connection problems can lose data ([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
 - The PQ is stored on the node's disk, so the documentation also recommends disk redundancy (RAID on premises) (same page).
-- From 9.2, Agent uses the OpenTelemetry Collector as its built-in runtime. Existing integrations become Beat receivers and produce the same ECS data, while data received through OpenTelemetry receivers skips ingest pipelines and is stored in OpenTelemetry-specific data streams ([Elastic Agent as an OpenTelemetry Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)).
+- From 9.2, Agent uses the OpenTelemetry Collector as its built-in runtime. Existing integrations move to Beat receivers step by step and produce the same ECS data. Agent self-monitoring uses them by default from 9.2, some metrics inputs from 9.3, and all metrics inputs from 9.4. The documentation does not yet say when log inputs such as filestream switch. Data received through OpenTelemetry receivers skips ingest pipelines and is stored in OpenTelemetry-specific data streams ([Elastic Agent as an OpenTelemetry Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)).
 - To manage OpenTelemetry receivers in Fleet, use OpenTelemetry input packages. They are preview from Stack 9.2 and work only when Agent 9.2 or later runs in the default mode, not with an Agent started in otel mode ([Collect OpenTelemetry data with Elastic Agent integrations](https://www.elastic.co/docs/reference/fleet/otel-integrations)). Central Fleet management for standalone Agents in otel mode and for the upstream Collector is still planned (same [comparison table](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison)).
 
 ## Official reference architectures
