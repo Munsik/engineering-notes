@@ -1,5 +1,5 @@
 // 글 파일의 처음 공개 시점과 마지막 수정 시점을 git 이력에서 읽습니다.
-// JSON-LD(datePublished, dateModified), sitemap의 lastmod, RSS의 pubDate가 같은 값을 씁니다.
+// JSON-LD(datePublished, dateModified), sitemap의 lastmod, RSS의 pubDate, 홈 컬렉션 카드의 최종 수정일이 같은 값을 씁니다.
 // GitHub Actions는 fetch-depth: 0으로 전체 이력을 가져오므로 배포 결과에도 같은 값이 나옵니다.
 // git 이력이 없는 파일(아직 커밋하지 않은 새 글)은 undefined를 돌려줍니다.
 import { execFileSync } from 'node:child_process';
