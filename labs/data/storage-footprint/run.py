@@ -3,10 +3,10 @@
 같은 synthetic 로그를 다섯 가지 index 설정에 같은 순서로 적재하고
 store.size, _disk_usage, 적재 속도, 조회 지연, _source 차이를 잰다.
 
-  python3 run.py --es http://localhost:9200 --run 1
-  python3 run.py --es http://localhost:9200 --run 2 --datasets base
+  python3 run.py --es http://localhost:9200 --run 1 --out-dir results/9.6.0
+  python3 run.py --es http://localhost:9200 --run 2 --datasets base --out-dir results/9.6.0
 
-전제: Elasticsearch 9.5.x, trial 또는 Enterprise 라이선스(synthetic _source 조합).
+전제: Elasticsearch 9.5.x 이상(9.5.5, 9.6.0에서 실행), trial 또는 Enterprise 라이선스(synthetic _source 조합).
 """
 import argparse
 import json
@@ -166,10 +166,12 @@ if __name__ == "__main__":
     ap.add_argument("--configs", default=",".join(CONFIGS))
     ap.add_argument("--work", default="/tmp/sf-work")
     ap.add_argument("--keep", action="store_true", help="측정 뒤 data stream을 지우지 않는다")
+    ap.add_argument("--out-dir", default=os.path.join(os.path.dirname(__file__), "results"), help="raw_run<N>.jsonl을 쓸 디렉터리")
     a = ap.parse_args()
     ES, WORK = a.es.rstrip("/"), a.work
     os.makedirs(WORK, exist_ok=True)
-    out = os.path.join(os.path.dirname(__file__), "results", f"raw_run{a.run}.jsonl")
+    os.makedirs(a.out_dir, exist_ok=True)
+    out = os.path.join(a.out_dir, f"raw_run{a.run}.jsonl")
     for ds in a.datasets.split(","):
         for cfg in a.configs.split(","):
             r = run_one(cfg, ds, DATASETS[ds], a.run)
