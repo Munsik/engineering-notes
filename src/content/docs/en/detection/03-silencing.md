@@ -1,0 +1,199 @@
+---
+title: "Pausing notifications: acknowledge, snooze and maintenance windows"
+description: I measured five ways to pause notifications in Kibana Universal Alerting (acknowledge, resolve, alert snooze, action policy snooze and maintenance window) on Elastic Cloud Hosted 9.6.0, to see what each one stops, when notifications resume and what each one records. It also covers alerts that open and close inside a maintenance window, what Classic Alerting records, and how to find pauses that someone forgot to lift.
+translatedFrom: ea3f02ba85f05bbd22adb3643e26ab193703615a
+sidebar:
+  label: 03. Pausing notifications
+  order: 3
+---
+
+During a deployment or a maintenance task you pause notifications for a while. There are several ways to do it, and they differ in what they stop, how they end and what they leave behind.
+If the method you pick stops more than you expect, outage notifications unrelated to the work go missing too. If you use a method with no end time and forget to lift it, notifications keep going missing afterwards, and almost nothing on screen tells you.
+I put all five pauses on the same rule and action policies and checked where notifications went while each pause was active and after it ended.
+
+:::note[Scope]
+- Measured on Elastic Cloud Hosted 9.6.0 on December 14, 2026. I used the same rule and action policies as the [second experiment in 02](../02-universal-alerting/#second-experiment), and ran a separate maintenance window test from 09:22. Times in the text are UTC. The official documentation was rechecked the same day.
+- Universal Alerting, and maintenance windows applied to Universal Alerting, are GA from Elastic Stack 9.6 ([Maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)).
+- The Classic rule had no connector. On the Classic side I could not see whether a notification went out, only what was recorded.
+- Test code and results are in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
+:::
+
+## Five ways to pause
+
+The [Reduce notification noise](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/reduce-notification-noise) page lists acknowledge, snooze, resolve, action policy snooze and maintenance windows as the ways to cut notifications in Universal Alerting. According to that page, the dispatcher filters out silenced alerts before it evaluates any policy. This is the scope and end behavior I measured.
+
+| Method | What it stops | How it ends | What `.alert-actions` records |
+| --- | --- | --- | --- |
+| acknowledge | One alert | When someone unacknowledges it. No expiry | One `ack` and one `unack`. A `suppress` (reason `ack`) for every skipped run |
+| resolve | Closes one alert | Closes at once. If the condition still matches, the next run opens a new alert | One `deactivate`, plus `suppress` (reason `deactivate`) |
+| alert snooze | Alerts in the same series (`group_hash`) | Lifts on its own at the time you set. The UI also offers Indefinitely | One `snooze` with `expiry`. A `suppress` (reason `snooze`) for every skipped run. Nothing when it lifts |
+| action policy snooze | One policy, for every alert routed to it | Lifts on its own at the time you set | Nothing. Nothing in the event log either |
+| maintenance window | Every action policy in the space, per the documentation. With a scope KQL, only matching alerts | Lifts when the schedule ends | A `suppress` (reason `maintenance_window:<id>`) for every skipped run |
+
+The `alerting_v2` entries in the event log (`.kibana-event-log-*`) had no record of runs skipped by ack, snooze or a maintenance window. `.alert-actions` is where pauses leave a trace. Only the policy snooze leaves nothing anywhere, so you have to read `snoozed_until` on the policy itself ([Finding forgotten pauses](#finding-forgotten-pauses)).
+
+## Test setup
+
+The rule `notes-96-ua2-main` opens an alert when the p95 of one of five services goes above 2,000ms. All five services were above the threshold from 08:31 to 08:56. `delta` stopped sending data at 08:38 and its alert closed at 08:40. Four action policies matched the same routing tag. This page looks at two of them.
+
+- `rep1`: per alert, Every evaluation. It sends on every run, so any gap in minutes is easy to see.
+- `pst3`: per alert, On status change + repeat at interval 3 minutes. This is a setting many teams will use in production.
+
+The workflow wrote each payload it received to an index, so I could count notifications to the second. Each pause went on a different service.
+
+| Time | Action | Target |
+| --- | --- | --- |
+| 08:38:20 | acknowledge | `alpha` alert |
+| 08:38:30 | resolve | `beta` alert |
+| 08:41 to 08:45 | maintenance window (scope KQL for `gamma` only) | `gamma` |
+| 08:42:02 | unack | `alpha` alert |
+| 08:44:22 | alert snooze, 6 minutes | `eps` alert |
+| 08:47:16 | action policy snooze until 08:51 | `rep1` policy |
+
+## What stops, and when notifications resume
+
+These are the minutes when the workflow received a notification. `i` marks an inactive notification.
+
+| Service | Pause | `rep1` Every evaluation | `pst3` repeat 3 min |
+| --- | --- | --- | --- |
+| `alpha` | ack 08:38, unack 08:42 | 31 to 37, 42 to 46, 51 to 56, 57i | 31, 35, 42, 46, 50, 54, 57i |
+| `beta` | resolve 08:38 | 31 to 37, 39 to 46, 51 to 56, 57i | 31, 35, 39, 43, 46, 50, 54, 57i |
+| `gamma` | maintenance window 08:41 to 08:45 | 31 to 40, 45, 46, 51 to 56, 57i | 31, 35, 39, 45, 49, 53, 57i |
+| `eps` | alert snooze 08:44 to 08:50 | 31 to 43, 51 to 56, 57i | 31, 35, 39, 43, 50, 54, 57i |
+
+`rep1` has nothing for any service from minute 47 to 50. That gap is the policy snooze.
+
+### Acknowledge
+
+Neither policy sent anything for `alpha` from the ack at 08:38 until 08:41. `pst3` was due at minute 39 and skipped it. When I unacknowledged at 08:42:02, both policies sent in that minute's run. `pst3` did not restart its 3-minute count first; it sent the overdue notification right away. `.alert-actions` had 4 records of runs skipped because of the ack (minutes 38 to 41).
+
+The ack did not change the alert's episode. In `.rule-events`, `alpha` stayed the same alert from start to finish. An ack has no end time, so if nobody unacknowledges it, no notification goes out until the alert closes.
+
+### Resolve
+
+I resolved `beta` (the `_deactivate` API) at 08:38:30. An inactive (recovered) event went into `.rule-events` at 08:38:33, outside the rule's normal schedule. No policy sent an inactive notification for it. The condition still matched, so the 08:39 run opened a new alert, and `pst3` treated it as new and sent at minute 39. The documentation also says that a new alert starts if the condition still matches after a resolve.
+
+Resolve does not pause notifications so much as cut the alert. If you resolve while the problem continues, you get notified again a minute later about a new alert. To the receiver it looks like one more alert, with no close notification for the first one.
+
+### Alert snooze
+
+I snoozed `eps` from the Alerts page. The dialog offered Indefinitely, 1h, 8h, 24h and Custom. I chose Custom and 6 minutes.
+
+![Snooze notifications dialog for a Universal Alerting alert. Custom is selected among Indefinitely, 1h, 8h, 24h and Custom, and under Duration 6 Minutes it says Alert will unsnooze on Dec 14, 2026 at 8:50 AM.](../../../../assets/detection/ua-alert-snooze.jpg)
+
+`.alert-actions` recorded a `snooze` at 08:44:23 with an `expiry` of 08:50:11.334. Seven runs, from minute 44 to 50, were skipped because of the snooze. `pst3` was due at minute 47 and skipped it, then sent in the minute 50 run after the snooze lifted. No separate record such as `unsnooze` appeared when it lifted.
+
+While the alert was snoozed, the Alerts page showed an Unsnooze button where the Snooze button usually is, and the Snoozed count in the summary at the top went to 1. The Suppressed column in the list kept its empty marker during the snooze.
+
+According to the documentation, an alert snooze stops every alert with the same `rule_id` and `group_hash`. In this test no new alert opened for `eps` during the snooze, so I did not see whether a newly opened alert is also stopped (unverified).
+
+### Action policy snooze
+
+I snoozed the `rep1` policy at 08:47:16 until 08:51.
+
+```
+POST kbn:/api/alerting/v2/action_policies/notes-96-ua2-rep1/_snooze
+{"snoozed_until": "2026-12-14T08:51:00.000Z"}
+```
+
+`rep1` sent nothing for any of the five services from minute 47 to 50 and resumed at 51. During the same minutes `pst3` and the other policies sent as usual. If receivers are split across several policies, only one path goes quiet.
+
+This snooze left no record in `.alert-actions` or in the event log. The documentation only says that the dispatcher skips snoozed or disabled policies. There is no way to count afterwards which alerts were not sent while it was paused.
+
+### Maintenance window
+
+I created a maintenance window scoped to `gamma` only, for 4 minutes from 08:41.
+
+```
+POST kbn:/api/maintenance_window
+{
+  "title": "notes-96 gamma maintenance",
+  "enabled": true,
+  "schedule": {"custom": {"start": "2026-12-14T08:41:00.000Z", "duration": "4m"}},
+  "scope": {
+    "alerting": {"enabled": true, "query": {"kql": "kibana.alert.rule.tags: \"notes-96\" and kibana.alert.instance.id: \"notes96-gamma\""}},
+    "alerting_v2": {"enabled": true, "query": {"kql": "data.service.name: \"notes96-gamma\""}}
+  }
+}
+```
+
+The scope is set separately for Classic (`alerting`) and Universal Alerting (`alerting_v2`), because the two systems use different alert fields.
+
+`gamma` got nothing from minute 41 to 44, and `.alert-actions` recorded 4 entries with the reason `maintenance_window:<id>`. When the window ended at 08:45, both policies sent in that minute's run. For `pst3` that came 6 minutes after its last notification (minute 39), and from then on it counted the interval from minute 45.
+
+During the same minutes `alpha`, `beta` and `eps` got notifications as usual. The documentation says every action policy in the space stops during a maintenance window, but a window with a scope KQL stopped only the alerts that matched the scope. I did not measure a window without a scope this time.
+
+## Alerts that open and close inside a maintenance window
+
+In the first test, `gamma` was already open before the window started. To see what happens to an alert that opens inside a window, I created a second window at 09:22. It covered `zeta` and `theta` for 8 minutes from 09:25.
+
+| Service | When the alert was open | Notifications received |
+| --- | --- | --- |
+| `zeta` | 09:26 to 09:29, closed at 09:30. All inside the window | No active notification. All three policies sent an inactive notification at 09:30 |
+| `theta` | 09:27 to 09:35, closed at 09:36. Still open after the window ended | All three policies sent an active notification at 09:33, when the window ended. Inactive notification at 09:36 |
+
+An alert that is still open when the window ends, like `theta`, is notified on the first run after the window. If the problem outlasts the maintenance work, you hear about it right away.
+
+`zeta` opened and closed inside the window. All 4 active notifications were skipped, but the inactive notification went out at 09:30, while the window was still running. The payloads had no service name. A group-level policy had `groupKey` set to `{"data.service.name": null}`, and the alert-level policies had only `groupHash`. The recovery event has an empty `data`, so I believe it did not match the scope KQL written on `data.service.name`. I did not check whether a field that survives into the recovery event can be used for the scope (unverified).
+
+From the receiver's side, a recovery notification arrives during maintenance for an alert that was never announced as open. If a workflow closes incident tickets on recovery notifications alone, make it ignore recoveries that have no open ticket.
+
+The documentation describes different behavior for Classic Alerting. The [Maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows) page says that for Classic rules, an alert that occurs during a window does not notify even if it recovers after the window ends. In Universal Alerting, `theta` notified as soon as the window ended. If you have procedures that rely on Classic staying silent after maintenance, review them when you migrate.
+
+## What Classic Alerting records
+
+I also read the event log and alert documents for a Classic rule (`notes-96-ua2-classic`) that ran on the same data.
+
+| Service | Maintenance window id in the event log |
+| --- | --- |
+| `zeta` | Missing on the 09:26:41 new-instance and the first active-instance. Present on 3 active-instance entries from 09:27:40 to 09:29:39 and on the 09:30:39 recovered-instance |
+| `theta` | Missing on the 09:27:40 new-instance and the first active-instance. Present on 5 entries from 09:28:39 to 09:32:39. Missing on the 3 active-instance entries and the recovered-instance after the window ended |
+
+For an alert that opened inside the window, the first run did not carry the window id. It appeared from the second run on. The documentation does not describe this. I could not check whether a Classic rule with actions would have sent a notification on that first run, because no connector was attached (unverified).
+
+`kibana.alert.maintenance_window_ids` in the alert document (`.alerts-stack.alerts-default`) showed the last value written. `zeta`, which closed inside the window, had the window id. `theta`, which closed after the window, did not. Neither did `gamma`, which was open before its window started. If you pick alerts affected by a window from the alert documents alone, you miss some. Use the run records in the event log.
+
+I also snoozed the Classic rule (`POST kbn:/api/alerting/rule/{id}/snooze_schedule`, response 200). The public API, `GET kbn:/api/alerting/rule/{id}`, returned no snooze fields at all. `snooze_schedule`, `is_snoozed_until` and `active_snoozes` appeared only in the response from `/internal/alerting/rule/{id}`, which is not in the public API documentation.
+
+## Finding forgotten pauses
+
+Of the five pauses, the ones with no end time are acknowledge and an alert snooze set to Indefinitely. A pause with a very long end time amounts to the same thing. These are the checks I confirmed against the records from this test.
+
+Find acks and alert snoozes in `.alert-actions`. Select series with more acks than unacks, or with a snooze `expiry` that has not passed.
+
+```
+POST _query
+{"query": """FROM .alert-actions
+| WHERE action_type IN ("ack", "unack", "snooze", "unsnooze")
+| STATS last_at = MAX(@timestamp),
+        acks = COUNT(*) WHERE action_type == "ack",
+        unacks = COUNT(*) WHERE action_type == "unack",
+        snooze_until = MAX(expiry) WHERE action_type == "snooze"
+  BY group_hash, rule_id
+| WHERE acks > unacks OR snooze_until > NOW()
+| LIMIT 50"""}
+```
+
+Without the last `WHERE`, the query returned the two series from this test. `alpha` had 1 ack and 1 unack, and `eps` had a `snooze_until` of 08:50:11.334. With the `WHERE`, the result was empty because both had already been lifted. If you turn this query into a Universal Alerting rule, you get notified about pauses that stay in place too long. In `.alert-actions`, `actor` is an object, and the `actor.type` I saw was `user`. I did not check what `expiry` records for an Indefinitely snooze (unverified).
+
+A policy snooze leaves no record, so read the policy list directly.
+
+```
+GET kbn:/api/alerting/v2/action_policies?per_page=50
+```
+
+Policies that had never been snoozed had no `snoozed_until`, and `rep1` had `2026-12-14T08:51:00.000Z`. The value stayed there after the snooze lifted. A value does not mean the policy is paused now, so compare it with the current time.
+
+For maintenance windows, use `GET kbn:/api/maintenance_window/_find`. A one-off window had its `status` changed to `archived` after it ended. While a window was running, the Classic Alerts page showed a "One or more maintenance windows are running" banner.
+
+## Decision guide
+
+This is the guide I use, based on these measurements.
+
+| Situation | Method | Why |
+| --- | --- | --- |
+| Deployment or maintenance with a known start and end | Maintenance window, scoped with KQL to the targets | It lifts when it ends, and alerts still open at the end are notified right away. A recovery notification can still go out for an alert that closed inside the window |
+| You want to show someone is already on it and stop repeat notifications | Acknowledge | Applies to one alert only. It has no expiry, so keep the query that finds forgotten acks |
+| A known problem, and you want a few quiet hours | Alert snooze with an end time | `expiry` is recorded and it lifts on its own. I do not use Indefinitely |
+| The receiving side (chat, ticket system) is under maintenance | Action policy snooze | Stops that path only. Nothing is recorded, so write down when and why you paused it |
+| The problem is over but the alert is still open | Resolve | If the condition still matches, a new alert opens a minute later. Do not use it to silence notifications |

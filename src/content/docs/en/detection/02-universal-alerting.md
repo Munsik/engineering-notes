@@ -1,7 +1,7 @@
 ---
 title: "Moving from Classic Alerting to Universal Alerting: where notifications quietly go missing"
 description: What behaves differently when you move rules from Classic Alerting to Kibana Universal Alerting, which became GA in Stack 9.6. I ran a Classic rule and Universal Alerting rules with the same condition side by side on Elastic Cloud Hosted 9.6.0 and measured state transitions, how a service that stops sending data is handled, the frequency and severity settings of action policies, and a watchdog rule that reads `.rule-events`.
-translatedFrom: 34e90822e41fe5ea4a672fa85422483997c6f573
+translatedFrom: ea3f02ba85f05bbd22adb3643e26ab193703615a
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2
@@ -15,7 +15,7 @@ Below are the results of running a Classic rule and Universal Alerting rules on 
 - Measured twice on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The first test compares Classic and Universal Alerting side by side. The [second experiment](#second-experiment), from 08:29, covers frequency, severity conditions, `resolve` and watchdog rules. Times in the text and screenshots are UTC. The official documentation was rechecked the same day.
 - Universal Alerting is GA from Elastic Stack 9.6. It was experimental in 9.5 and changed a lot in 9.6. Recheck any settings you built on 9.5 against the 9.6 documentation.
 - On Elastic Stack, sending notifications with Universal Alerting requires an Enterprise license ([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)). Using rules and rule events alone is a separate matter.
-- The Classic Alerting design is in [01. Silence you can trust](../01-trustworthy-alerting/). Test code and results are in [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting).
+- The Classic Alerting design is in [01. Silence you can trust](../01-trustworthy-alerting/). Code and results for the first test are in [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting), and for the second experiment in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
 :::
 
 ## What changes
