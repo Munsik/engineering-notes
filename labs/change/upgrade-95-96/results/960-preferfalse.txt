@@ -1,0 +1,19 @@
+### PUT /_ilm/policy/notes-keep-policy
+{"acknowledged":true}
+### PUT /_index_template/notes-tsds-preferfalse
+{"acknowledged":true}
+### POST /notes-tsds-preferfalse/_doc?refresh=true
+201
+### GET /_data_stream/notes-tsds-preferfalse?filter_path=data_streams.name,data_streams.indices.managed_by,data_streams.next_generation_managed_by
+{"data_streams":[{"name":"notes-tsds-preferfalse","indices":[{"managed_by":"Data stream lifecycle"}],"next_generation_managed_by":"Data stream lifecycle"}]}
+### GET /.ds-notes-tsds-preferfalse-*/_ilm/explain?filter_path=indices.*.managed,indices.*.policy,indices.*.phase
+{"indices":{".ds-notes-tsds-preferfalse-2026.12.14-000001":{"managed":false}}}
+-- minimum.enabled false (9.5 behavior)
+### PUT /_cluster/settings
+{"acknowledged":true,"persistent":{"data_streams":{"lifecycle":{"minimum":{"enabled":"false"}}}},"transient":{}}
+### GET /_data_stream/notes-tsds-preferfalse?filter_path=data_streams.name,data_streams.indices.managed_by,data_streams.next_generation_managed_by
+{"data_streams":[{"name":"notes-tsds-preferfalse","indices":[{"managed_by":"Index Lifecycle Management"}],"next_generation_managed_by":"Index Lifecycle Management"}]}
+### PUT /_cluster/settings
+{"acknowledged":true,"persistent":{},"transient":{}}
+### GET /_data_stream/notes-tsds-preferfalse?filter_path=data_streams.name,data_streams.indices.managed_by,data_streams.next_generation_managed_by
+{"data_streams":[{"name":"notes-tsds-preferfalse","indices":[{"managed_by":"Data stream lifecycle"}],"next_generation_managed_by":"Data stream lifecycle"}]}

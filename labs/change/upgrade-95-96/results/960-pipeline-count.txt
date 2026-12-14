@@ -1,0 +1,11 @@
+pipelines now: 23
+### PUT /_ingest/pipeline/notes-big
+{"acknowledged":true}
+### PUT /_cluster/settings
+{"acknowledged":true,"persistent":{"ingest":{"pipeline":{"max_pipelines":"23"}}},"transient":{}}
+### PUT /_ingest/pipeline/notes-new
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"could not create pipeline [notes-new] because the maximum number of pipelines [23] would be exceeded; this limit is controlled by the [ingest.pipeline.max_pipelines] setting"}],"type":"illegal_argument_exception","reason":"could not create pipeline [notes-new] because the maximum number of pipelines [23] would be exceeded; this limit is controlled by the [ingest.pipeline.max_pipelines] setting"},"status":400}
+### PUT /_ingest/pipeline/notes-small
+{"acknowledged":true}
+### PUT /_cluster/settings
+{"acknowledged":true,"persistent":{},"transient":{}}

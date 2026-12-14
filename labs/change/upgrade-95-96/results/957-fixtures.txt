@@ -1,0 +1,40 @@
+### PUT /_index_template/notes-tsds-metrics
+{"acknowledged":true}
+### PUT /_index_template/notes-tsds-ilmpinned
+{"acknowledged":true}
+### PUT /_index_template/notes-tsds-unmanaged
+{"acknowledged":true}
+### PUT /_index_template/notes-ds-standard
+{"acknowledged":true}
+### POST /notes-tsds-metrics/_doc?refresh=true
+{"_index":".ds-notes-tsds-metrics-2026.12.14-000001","_id":"JHtjgpkZHpZ3ePzU0vcX7HI-KTmQ0CVefbIRWl3By2iknvodQ3___l2MlbNf3lqMPQ","_version":1,"result":"created","forced_refresh":true,"_shards":{"total":1,"successful":1,"failed":0},"_seq_no":-2,"_primary_term":0}
+### POST /notes-tsds-ilmpinned/_doc?refresh=true
+{"_index":".ds-notes-tsds-ilmpinned-2026.12.14-000001","_id":"JHtjgpkZHpZ3ePzU0vcX7HI-KTmQ0CVefbIRWl3By2iknvodQ3___l2MlbNf3lqMPQ","_version":1,"result":"created","forced_refresh":true,"_shards":{"total":1,"successful":1,"failed":0},"_seq_no":-2,"_primary_term":0}
+### POST /notes-tsds-unmanaged/_doc?refresh=true
+{"_index":".ds-notes-tsds-unmanaged-2026.12.14-000001","_id":"JHtjgpkZHpZ3ePzU0vcX7HI-KTmQ0CVefbIRWl3By2iknvodQ3___l2MlbNf3lqMPQ","_version":1,"result":"created","forced_refresh":true,"_shards":{"total":1,"successful":1,"failed":0},"_seq_no":-2,"_primary_term":0}
+### POST /notes-ds-standard/_doc?refresh=true
+{"_index":".ds-notes-ds-standard-2026.12.14-000001","_id":"SANqc6IBVdcYca1hVOS9","_version":1,"result":"created","forced_refresh":true,"_shards":{"total":1,"successful":1,"failed":0},"_seq_no":0,"_primary_term":1}
+### PUT /_ingest/pipeline/notes-small
+{"acknowledged":true}
+### PUT /_ingest/pipeline/notes-big
+200
+### POST /_ingest/pipeline/notes-big/_simulate?filter_path=docs.doc._source.msg
+{"docs":[{"doc":{"_source":{"msg":"ok"}}}]}
+### PUT /_ilm/policy/notes-lookup-policy
+{"acknowledged":true}
+### PUT /notes-lookup
+{"acknowledged":true,"shards_acknowledged":true,"index":"notes-lookup"}
+### POST /notes-lookup/_doc?refresh=true
+{"_index":"notes-lookup","_id":"SQNqc6IBVdcYca1hVuSA","_version":1,"result":"created","forced_refresh":true,"_shards":{"total":1,"successful":1,"failed":0},"_seq_no":0,"_primary_term":1}
+### PUT /notes-vec
+{"acknowledged":true,"shards_acknowledged":true,"index":"notes-vec"}
+### PUT /notes-vec/_doc/1?refresh=true
+{"_index":"notes-vec","_id":"1","_version":1,"result":"created","forced_refresh":true,"_shards":{"total":1,"successful":1,"failed":0},"_seq_no":0,"_primary_term":1}
+### PUT /notes-vec/_doc/2?refresh=true
+{"_index":"notes-vec","_id":"2","_version":1,"result":"created","forced_refresh":true,"_shards":{"total":1,"successful":1,"failed":0},"_seq_no":1,"_primary_term":1}
+### POST /notes-vec/_search?filter_path=hits.hits._id,hits.hits.fields
+{"hits":{"hits":[{"_id":"1","fields":{"v":["P4AAAEAAAABAQAAA"]}},{"_id":"2","fields":{"v":[1.0,2.0,3.0]}}]}}
+### PUT /notes-columnar-957
+{"acknowledged":true,"shards_acknowledged":true,"index":"notes-columnar-957"}
+### POST /notes-columnar-957/_doc?refresh=true
+{"_index":"notes-columnar-957","_id":"AaJzajDi3l-_9gNa5CFD","_version":1,"result":"created","forced_refresh":true,"_shards":{"total":1,"successful":1,"failed":0},"_seq_no":-2,"_primary_term":0}

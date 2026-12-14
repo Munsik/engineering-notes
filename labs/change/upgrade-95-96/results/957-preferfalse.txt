@@ -1,0 +1,19 @@
+### PUT /_ilm/policy/notes-keep-policy
+{"acknowledged":true}
+### PUT /_index_template/notes-tsds-preferfalse
+{"acknowledged":true}
+### POST /notes-tsds-preferfalse/_doc?refresh=true
+201
+### GET /_data_stream/notes-tsds-preferfalse?filter_path=data_streams.name,data_streams.indices.managed_by,data_streams.next_generation_managed_by
+{"data_streams":[{"name":"notes-tsds-preferfalse","indices":[{"managed_by":"Index Lifecycle Management"}],"next_generation_managed_by":"Index Lifecycle Management"}]}
+### GET /.ds-notes-tsds-preferfalse-*/_ilm/explain?filter_path=indices.*.managed,indices.*.policy,indices.*.phase
+{"indices":{".ds-notes-tsds-preferfalse-2026.12.14-000001":{"managed":true,"policy":"notes-keep-policy","phase":"hot"}}}
+-- minimum.enabled false (9.5 behavior)
+### PUT /_cluster/settings
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"persistent setting [data_streams.lifecycle.minimum.enabled], not recognized"}],"type":"illegal_argument_exception","reason":"persistent setting [data_streams.lifecycle.minimum.enabled], not recognized"},"status":400}
+### GET /_data_stream/notes-tsds-preferfalse?filter_path=data_streams.name,data_streams.indices.managed_by,data_streams.next_generation_managed_by
+{"data_streams":[{"name":"notes-tsds-preferfalse","indices":[{"managed_by":"Index Lifecycle Management"}],"next_generation_managed_by":"Index Lifecycle Management"}]}
+### PUT /_cluster/settings
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"persistent setting [data_streams.lifecycle.minimum.enabled], not recognized"}],"type":"illegal_argument_exception","reason":"persistent setting [data_streams.lifecycle.minimum.enabled], not recognized"},"status":400}
+### GET /_data_stream/notes-tsds-preferfalse?filter_path=data_streams.name,data_streams.indices.managed_by,data_streams.next_generation_managed_by
+{"data_streams":[{"name":"notes-tsds-preferfalse","indices":[{"managed_by":"Index Lifecycle Management"}],"next_generation_managed_by":"Index Lifecycle Management"}]}

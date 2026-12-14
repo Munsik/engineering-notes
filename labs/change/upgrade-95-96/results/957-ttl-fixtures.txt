@@ -1,0 +1,11 @@
+07:18:53
+### PUT /_ilm/policy/notes-ttl-policy
+{"acknowledged":true}
+### PUT /notes-lookup2
+{"acknowledged":true,"shards_acknowledged":true,"index":"notes-lookup2"}
+### POST /notes-lookup2/_doc?refresh=true
+{"_index":"notes-lookup2","_id":"VwNrc6IBVdcYca1hLOTx","_version":1,"result":"created","forced_refresh":true,"_shards":{"total":1,"successful":1,"failed":0},"_seq_no":0,"_primary_term":1}
+### PUT /notes-plain-ttl
+{"acknowledged":true,"shards_acknowledged":true,"index":"notes-plain-ttl"}
+### GET /notes-lookup2,notes-plain-ttl/_ilm/explain?filter_path=indices.*.managed,indices.*.phase,indices.*.step,indices.*.lifecycle_date_millis
+{"indices":{"notes-lookup2":{"managed":true,"lifecycle_date_millis":1797232733323,"phase":"hot","step":"complete"},"notes-plain-ttl":{"managed":true,"lifecycle_date_millis":1797232733465,"phase":"hot","step":"complete"}}}

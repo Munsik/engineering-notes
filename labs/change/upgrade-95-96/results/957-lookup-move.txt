@@ -1,0 +1,8 @@
+### PUT /_cluster/settings
+{"acknowledged":true,"persistent":{"indices":{"lifecycle":{"poll_interval":"10s"}}},"transient":{}}
+07:18:21
+07:18:46
+### GET /_cat/indices/notes-lookup?h=index
+{"error":{"root_cause":[{"type":"index_not_found_exception","reason":"no such index [notes-lookup]","resource.type":"index_or_alias","resource.id":"notes-lookup","index_uuid":"_na_","index":"notes-lookup"}],"type":"index_not_found_exception","reason":"no such index [notes-lookup]","resource.type":"index_or_alias","resource.id":"notes-lookup","index_uuid":"_na_","index":"notes-lookup"},"status":404}
+### GET /_ilm/explain/notes-lookup?filter_path=indices.*.step
+{"error":"no handler found for uri [/_ilm/explain/notes-lookup?filter_path=indices.*.step] and method [GET]"}
