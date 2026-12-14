@@ -1,0 +1,271 @@
+# 03. ES|QL: runtime search 20만 건 표 (Elastic Cloud Hosted 9.6.0, 2026-12-14)
+# message는 모두 "request handled", service.name은 8가지 값입니다.
+# 64건을 넣은 뒤 _reindex로 문서 ID를 바꿔 5배씩 5번 늘립니다(64, 320, 1,600, 8,000, 40,000, 200,000).
+# service.name 값마다 정확히 25,000건이 됩니다. 중간 index는 바로 지우고, 마지막 요청으로 notes-96-rt도 지웁니다.
+# 결과와 took(ms, 한 번씩 실행)은 각 query 위 주석에 적었습니다.
+
+PUT notes-96-rt-g0
+{"settings":{"number_of_shards":1},"mappings":{"properties":{"message":{"type":"text"},"service.name":{"type":"keyword"}}}}
+
+POST notes-96-rt-g0/_bulk?refresh=true
+{"index":{"_id":"s00"}}
+{"message":"request handled","service.name":"payment"}
+{"index":{"_id":"s01"}}
+{"message":"request handled","service.name":"checkout"}
+{"index":{"_id":"s02"}}
+{"message":"request handled","service.name":"cart"}
+{"index":{"_id":"s03"}}
+{"message":"request handled","service.name":"auth"}
+{"index":{"_id":"s04"}}
+{"message":"request handled","service.name":"search"}
+{"index":{"_id":"s05"}}
+{"message":"request handled","service.name":"inventory"}
+{"index":{"_id":"s06"}}
+{"message":"request handled","service.name":"shipping"}
+{"index":{"_id":"s07"}}
+{"message":"request handled","service.name":"user"}
+{"index":{"_id":"s08"}}
+{"message":"request handled","service.name":"payment"}
+{"index":{"_id":"s09"}}
+{"message":"request handled","service.name":"checkout"}
+{"index":{"_id":"s10"}}
+{"message":"request handled","service.name":"cart"}
+{"index":{"_id":"s11"}}
+{"message":"request handled","service.name":"auth"}
+{"index":{"_id":"s12"}}
+{"message":"request handled","service.name":"search"}
+{"index":{"_id":"s13"}}
+{"message":"request handled","service.name":"inventory"}
+{"index":{"_id":"s14"}}
+{"message":"request handled","service.name":"shipping"}
+{"index":{"_id":"s15"}}
+{"message":"request handled","service.name":"user"}
+{"index":{"_id":"s16"}}
+{"message":"request handled","service.name":"payment"}
+{"index":{"_id":"s17"}}
+{"message":"request handled","service.name":"checkout"}
+{"index":{"_id":"s18"}}
+{"message":"request handled","service.name":"cart"}
+{"index":{"_id":"s19"}}
+{"message":"request handled","service.name":"auth"}
+{"index":{"_id":"s20"}}
+{"message":"request handled","service.name":"search"}
+{"index":{"_id":"s21"}}
+{"message":"request handled","service.name":"inventory"}
+{"index":{"_id":"s22"}}
+{"message":"request handled","service.name":"shipping"}
+{"index":{"_id":"s23"}}
+{"message":"request handled","service.name":"user"}
+{"index":{"_id":"s24"}}
+{"message":"request handled","service.name":"payment"}
+{"index":{"_id":"s25"}}
+{"message":"request handled","service.name":"checkout"}
+{"index":{"_id":"s26"}}
+{"message":"request handled","service.name":"cart"}
+{"index":{"_id":"s27"}}
+{"message":"request handled","service.name":"auth"}
+{"index":{"_id":"s28"}}
+{"message":"request handled","service.name":"search"}
+{"index":{"_id":"s29"}}
+{"message":"request handled","service.name":"inventory"}
+{"index":{"_id":"s30"}}
+{"message":"request handled","service.name":"shipping"}
+{"index":{"_id":"s31"}}
+{"message":"request handled","service.name":"user"}
+{"index":{"_id":"s32"}}
+{"message":"request handled","service.name":"payment"}
+{"index":{"_id":"s33"}}
+{"message":"request handled","service.name":"checkout"}
+{"index":{"_id":"s34"}}
+{"message":"request handled","service.name":"cart"}
+{"index":{"_id":"s35"}}
+{"message":"request handled","service.name":"auth"}
+{"index":{"_id":"s36"}}
+{"message":"request handled","service.name":"search"}
+{"index":{"_id":"s37"}}
+{"message":"request handled","service.name":"inventory"}
+{"index":{"_id":"s38"}}
+{"message":"request handled","service.name":"shipping"}
+{"index":{"_id":"s39"}}
+{"message":"request handled","service.name":"user"}
+{"index":{"_id":"s40"}}
+{"message":"request handled","service.name":"payment"}
+{"index":{"_id":"s41"}}
+{"message":"request handled","service.name":"checkout"}
+{"index":{"_id":"s42"}}
+{"message":"request handled","service.name":"cart"}
+{"index":{"_id":"s43"}}
+{"message":"request handled","service.name":"auth"}
+{"index":{"_id":"s44"}}
+{"message":"request handled","service.name":"search"}
+{"index":{"_id":"s45"}}
+{"message":"request handled","service.name":"inventory"}
+{"index":{"_id":"s46"}}
+{"message":"request handled","service.name":"shipping"}
+{"index":{"_id":"s47"}}
+{"message":"request handled","service.name":"user"}
+{"index":{"_id":"s48"}}
+{"message":"request handled","service.name":"payment"}
+{"index":{"_id":"s49"}}
+{"message":"request handled","service.name":"checkout"}
+{"index":{"_id":"s50"}}
+{"message":"request handled","service.name":"cart"}
+{"index":{"_id":"s51"}}
+{"message":"request handled","service.name":"auth"}
+{"index":{"_id":"s52"}}
+{"message":"request handled","service.name":"search"}
+{"index":{"_id":"s53"}}
+{"message":"request handled","service.name":"inventory"}
+{"index":{"_id":"s54"}}
+{"message":"request handled","service.name":"shipping"}
+{"index":{"_id":"s55"}}
+{"message":"request handled","service.name":"user"}
+{"index":{"_id":"s56"}}
+{"message":"request handled","service.name":"payment"}
+{"index":{"_id":"s57"}}
+{"message":"request handled","service.name":"checkout"}
+{"index":{"_id":"s58"}}
+{"message":"request handled","service.name":"cart"}
+{"index":{"_id":"s59"}}
+{"message":"request handled","service.name":"auth"}
+{"index":{"_id":"s60"}}
+{"message":"request handled","service.name":"search"}
+{"index":{"_id":"s61"}}
+{"message":"request handled","service.name":"inventory"}
+{"index":{"_id":"s62"}}
+{"message":"request handled","service.name":"shipping"}
+{"index":{"_id":"s63"}}
+{"message":"request handled","service.name":"user"}
+
+PUT notes-96-rt-g1
+{"settings":{"number_of_shards":1},"mappings":{"properties":{"message":{"type":"text"},"service.name":{"type":"keyword"}}}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g0","size":5000},"dest":{"index":"notes-96-rt-g1"},"script":{"source":"ctx._id = ctx._id + 'a'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g0","size":5000},"dest":{"index":"notes-96-rt-g1"},"script":{"source":"ctx._id = ctx._id + 'b'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g0","size":5000},"dest":{"index":"notes-96-rt-g1"},"script":{"source":"ctx._id = ctx._id + 'c'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g0","size":5000},"dest":{"index":"notes-96-rt-g1"},"script":{"source":"ctx._id = ctx._id + 'd'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g0","size":5000},"dest":{"index":"notes-96-rt-g1"},"script":{"source":"ctx._id = ctx._id + 'e'"}}
+
+DELETE notes-96-rt-g0
+
+PUT notes-96-rt-g2
+{"settings":{"number_of_shards":1},"mappings":{"properties":{"message":{"type":"text"},"service.name":{"type":"keyword"}}}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g1","size":5000},"dest":{"index":"notes-96-rt-g2"},"script":{"source":"ctx._id = ctx._id + 'a'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g1","size":5000},"dest":{"index":"notes-96-rt-g2"},"script":{"source":"ctx._id = ctx._id + 'b'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g1","size":5000},"dest":{"index":"notes-96-rt-g2"},"script":{"source":"ctx._id = ctx._id + 'c'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g1","size":5000},"dest":{"index":"notes-96-rt-g2"},"script":{"source":"ctx._id = ctx._id + 'd'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g1","size":5000},"dest":{"index":"notes-96-rt-g2"},"script":{"source":"ctx._id = ctx._id + 'e'"}}
+
+DELETE notes-96-rt-g1
+
+PUT notes-96-rt-g3
+{"settings":{"number_of_shards":1},"mappings":{"properties":{"message":{"type":"text"},"service.name":{"type":"keyword"}}}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g2","size":5000},"dest":{"index":"notes-96-rt-g3"},"script":{"source":"ctx._id = ctx._id + 'a'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g2","size":5000},"dest":{"index":"notes-96-rt-g3"},"script":{"source":"ctx._id = ctx._id + 'b'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g2","size":5000},"dest":{"index":"notes-96-rt-g3"},"script":{"source":"ctx._id = ctx._id + 'c'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g2","size":5000},"dest":{"index":"notes-96-rt-g3"},"script":{"source":"ctx._id = ctx._id + 'd'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g2","size":5000},"dest":{"index":"notes-96-rt-g3"},"script":{"source":"ctx._id = ctx._id + 'e'"}}
+
+DELETE notes-96-rt-g2
+
+PUT notes-96-rt-g4
+{"settings":{"number_of_shards":1},"mappings":{"properties":{"message":{"type":"text"},"service.name":{"type":"keyword"}}}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g3","size":5000},"dest":{"index":"notes-96-rt-g4"},"script":{"source":"ctx._id = ctx._id + 'a'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g3","size":5000},"dest":{"index":"notes-96-rt-g4"},"script":{"source":"ctx._id = ctx._id + 'b'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g3","size":5000},"dest":{"index":"notes-96-rt-g4"},"script":{"source":"ctx._id = ctx._id + 'c'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g3","size":5000},"dest":{"index":"notes-96-rt-g4"},"script":{"source":"ctx._id = ctx._id + 'd'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g3","size":5000},"dest":{"index":"notes-96-rt-g4"},"script":{"source":"ctx._id = ctx._id + 'e'"}}
+
+DELETE notes-96-rt-g3
+
+PUT notes-96-rt
+{"settings":{"number_of_shards":1},"mappings":{"properties":{"message":{"type":"text"},"service.name":{"type":"keyword"}}}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g4","size":5000},"dest":{"index":"notes-96-rt"},"script":{"source":"ctx._id = ctx._id + 'a'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g4","size":5000},"dest":{"index":"notes-96-rt"},"script":{"source":"ctx._id = ctx._id + 'b'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g4","size":5000},"dest":{"index":"notes-96-rt"},"script":{"source":"ctx._id = ctx._id + 'c'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g4","size":5000},"dest":{"index":"notes-96-rt"},"script":{"source":"ctx._id = ctx._id + 'd'"}}
+
+POST _reindex?refresh=true
+{"source":{"index":"notes-96-rt-g4","size":5000},"dest":{"index":"notes-96-rt"},"script":{"source":"ctx._id = ctx._id + 'e'"}}
+
+DELETE notes-96-rt-g4
+
+# 200,000건, took 8
+POST _query
+{"query":"FROM notes-96-rt | STATS c = COUNT(*)"}
+
+# 25,000건, took 10. indexed field 비교
+POST _query
+{"query":"FROM notes-96-rt | WHERE service.name == \"payment\" | STATS c = COUNT(*)"}
+
+# 0건, took 1,031. CONCAT 결과는 keyword라 값 전체가 같아야 맞음
+POST _query
+{"query":"FROM notes-96-rt | EVAL m = CONCAT(message, \" \", service.name) | WHERE MATCH(m, \"payment\") | STATS c = COUNT(*)"}
+
+# 25,000건, took 1,008
+POST _query
+{"query":"FROM notes-96-rt | EVAL m = CONCAT(message, \" \", service.name) | WHERE MATCH(m, \"request handled payment\") | STATS c = COUNT(*)"}
+
+# 25,000건, took 1,179. TO_TEXT로 text로 바꾸면 단어 하나로 맞음
+POST _query
+{"query":"FROM notes-96-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", service.name)) | WHERE MATCH(m, \"payment\") | STATS c = COUNT(*)"}
+
+# 25,000건, took 1,067. MATCH_PHRASE runtime search는 9.6부터
+POST _query
+{"query":"FROM notes-96-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", service.name)) | WHERE MATCH_PHRASE(m, \"handled payment\") | STATS c = COUNT(*)"}
+
+# 50,000건, took 3,233. option도 9.6부터
+POST _query
+{"query":"FROM notes-96-rt | EVAL m = TO_TEXT(CONCAT(message, \" \", service.name)) | WHERE MATCH(m, \"payment cart\", {\"operator\": \"OR\"}) | STATS c = COUNT(*)"}
+
+# 정리
+DELETE notes-96-rt
+
+GET _cat/indices/notes-96-*?v&h=index,docs.count

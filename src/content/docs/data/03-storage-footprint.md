@@ -15,9 +15,10 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch 9.5.5(Lucene 10.5.1) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- `logsdb`는 8.17부터 GA이고, 9.0부터 새로 만드는 `logs-*-*` data stream에 기본으로 켜집니다. `columnar`, `logsdb_columnar`는 9.5에서 tech preview입니다([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
+- `logsdb`는 8.17부터 GA이고, 9.0부터 새로 만드는 `logs-*-*` data stream에 기본으로 켜집니다. `columnar`, `logsdb_columnar`는 9.5와 9.6에서 tech preview입니다([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). 9.6에서 바뀐 기본값은 [9.6에서 바뀐 columnar 기본값](#96에서-바뀐-columnar-기본값)에 적었습니다.
 - synthetic `_source`는 Enterprise 라이선스가 필요합니다. 실측은 trial 라이선스로 했고, 라이선스가 없을 때의 동작은 basic 라이선스에서 따로 확인했습니다.
 - 실측 환경은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB)입니다. 적재 클라이언트도 같은 머신에서 돌았기 때문에 적재 속도와 조회 지연은 경향만 보고, 크기는 그대로 읽어도 됩니다. 실험 코드와 결과는 [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint)에 있습니다.
+- 9.6의 columnar 기본값은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 따로 확인했습니다. 크기 비교는 9.6에서 다시 하지 않았습니다.
 :::
 
 ## 절감률은 baseline과 함께 읽는다
@@ -226,6 +227,19 @@ PUT _index_template/app-logs
 ```
 
 `logsdb_columnar`를 시험해 보려면 같은 위치에 `"index.mode": "logsdb_columnar"`를 넣습니다. preview 기능이고, 만든 뒤에는 mode를 바꿀 수 없으니 별도 data stream에서 먼저 시험합니다.
+
+### 9.6에서 바뀐 columnar 기본값
+
+이 글의 크기 비교는 9.5.5 결과이고, 9.6에서는 다시 재지 않았습니다. 9.6에서 새로 만드는 columnar index는 아래가 다릅니다([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
+
+2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 columnar index와 standard index를 같은 mapping으로 만들어 비교했습니다. `message`는 `text`, `tag`는 `ignore_above: 10`인 `keyword`, `n`은 `ignore_malformed: true`인 `long`입니다. 요청은 [`labs/data/storage-footprint/columnar-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/columnar-96.console)에 있습니다.
+
+- `text` 필드의 기본값이 `index_options: docs`입니다. position과 frequency를 저장하지 않고, `index_phrases`나 `position_increment_gap`을 지정하면 저장합니다. `norms`도 기본으로 꺼집니다. lab에서 `message`의 기본값은 columnar index에서 `docs`와 `norms: false`, standard index에서 `positions`였습니다. position이 없어도 `match_phrase`는 오류 없이 동작했고 단어 순서도 지켰습니다. "disk full on node a"와 "full disk on node b" 두 문서에 `match_phrase`("disk full")를 보내면 앞 문서만 나왔고, ES|QL `MATCH_PHRASE`도 같았습니다. position 없이 순서를 어떻게 확인하는지와 데이터가 많을 때의 비용은 문서에 없어 확인 필요입니다.
+- `ignore_above`는 받아들이지만 효과가 없습니다. 26자 값을 넣으면 standard index는 `tag`를 버리고 `_ignored`에 남겼고, columnar index는 값을 그대로 저장해 `term` query와 ES|QL 모두에서 나왔습니다. 길이와 상관없이 모든 값을 저장하므로 32766바이트를 넘는 값은 색인 요청이 실패할 수 있습니다. lab에서는 `"index": true`로 지정한 `keyword`에 33,000바이트 값을 넣으면 `immense term` 오류(400)가 났고, `index`를 지정하지 않은 `keyword`에는 같은 값이 들어갔습니다(201).
+- `ignore_malformed`로 걸러진 값은 `<필드>._on_failure` 열로 갑니다. lab에서 `n`에 숫자가 아닌 값을 넣으면 두 index 모두 `n`이 비었습니다. 다만 columnar index의 `n._on_failure`는 mapping, `docvalue_fields`, ES|QL(`Unknown column`) 어디에서도 보이지 않았습니다. 이 열을 읽는 방법은 확인 필요입니다. 원래 값(`not-a-number`)은 `_source`에는 그대로 나왔습니다. 문서도 mapped field가 받아들였지만 정상으로 색인하지 못한 값은 `_source`로 돌려준다고 적습니다.
+- `ignore_above`와 `ignore_malformed`는 9.6 이전에 만든 index에서는 이전 동작을 유지합니다.
+- `index: false`인 `text`, `match_only_text`도 검색할 수 있습니다(9.6 preview). `match`, `match_phrase`, `query_string`, ES|QL `MATCH`가 inverted index 대신 값을 읽어 분석합니다. 모든 문서를 읽으므로 expensive query로 분류되고, `search.allow_expensive_queries`가 `false`면 거부됩니다. `term` 같은 term-level query는 9.6부터 전체 값이 아니라 분석된 token과 맞춰 봅니다. term statistics가 없어 맞은 term마다 1점이고, phrase는 한 term으로 칩니다. lab에서 `index: false`로 둔 `raw` 필드에 보낸 `match_phrase`("disk full")와 `term`("disk") 모두 문서를 찾았고, 점수는 1이었습니다.
+- 9.6에서 `vectordb_columnar` mode가 preview로 추가됐습니다. vector search와 hybrid search용이고, 다른 columnar mode와 달리 `dense_vector`를 색인하고 `text`를 `index_options: positions`, `norms: true`로 둡니다. 동적 mapping에서 문자열은 `.keyword` multi-field 없이 색인된 `text`가 됩니다. lab에서는 만들어 보지 않았습니다.
 
 ### 기존 data stream, integration data stream
 

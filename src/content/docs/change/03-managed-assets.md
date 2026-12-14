@@ -14,6 +14,7 @@ sidebar:
 - 기능마다 도입 버전이 다릅니다. package 수준 `@custom` component template은 9.1부터, namespace index template은 9.5부터 GA입니다.
 - 명령 모음은 [`labs/change/managed-assets.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/managed-assets.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 공용 lab이라 `logs@custom`과 data stream `@custom` pipeline은 다른 이름으로 만들어 요청이 받아지는지와 pipeline 동작(`_simulate`)만 확인했습니다.
+- 9.6.0의 metrics data stream lifecycle 전환은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0 lab에서 따로 만든 time series data stream으로 확인했습니다. 요청은 [`labs/change/metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/metrics-lifecycle-96.console)에 있습니다.
 :::
 
 ## managed 자산은 누가 언제 덮어쓰나
@@ -220,6 +221,25 @@ POST _index_template/_simulate_index/logs-nginx.access-production
 ## 업그레이드로 정의가 바뀌는 경우
 
 9.3에서는 built-in ILM policy 이름이 바뀌었습니다. 예전 `logs`, `metrics`, `synthetics` policy가 `logs@lifecycle`, `metrics@lifecycle`, `synthetics@lifecycle`로 대체됐습니다. 두 policy를 모두 수정하지 않았다면 Fleet이 component template의 참조를 자동으로 옮깁니다. 하나라도 수정했다면 자동으로 옮기지 않으니, 수정 내용을 새 policy로 만들고 `{type}@custom`에서 참조하도록 직접 옮겨야 합니다([Customize built-in ILM policies](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management/tutorial-customize-built-in-policies)).
+
+9.6.0에서는 metrics data stream의 기본 lifecycle 관리가 ILM에서 data stream lifecycle로 넘어갔습니다([Breaking changes 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes)). 대상은 좁습니다. 아래 조건이 모두 맞는 새 backing index만 ILM 대신 data stream lifecycle이 관리합니다([ILM no longer manages new indices that use the deprecated metrics policy](https://www.elastic.co/docs/troubleshoot/elasticsearch/metrics-policy-not-managed-by-ilm)).
+
+- time series data stream(TSDS)의 backing index입니다. 다른 data stream과 일반 index는 해당하지 않습니다.
+- template이 예전 `metrics` policy를 가리키고, 그 policy를 수정하지 않았습니다(version 1, `managed: true`, hot phase에 50GB 또는 30일 rollover만 있음).
+- template, data stream settings, index 생성 요청 어디에도 `index.lifecycle.prefer_ilm`을 정하지 않았습니다.
+- cluster setting `data_streams.lifecycle.prefer_by_default.metrics_enabled`가 `true`입니다.
+
+기존 backing index는 ILM에 남고, 업그레이드 뒤 첫 rollover로 만들어지는 index부터 바뀝니다. data stream에 자체 lifecycle이 있으면 그것이, 없으면 minimum lifecycle이 관리합니다. 수정하지 않은 `metrics` policy는 rollover만 했으므로 삭제와 downsampling은 달라지지 않습니다. 달라지는 것은 rollover를 data stream lifecycle이 맡는다는 점과 tail merging이 시작된다는 점입니다. ILM에 남기려면 범위에 맞춰 고릅니다.
+
+| 범위 | 방법 |
+| --- | --- |
+| 클러스터의 새 backing index 전체 | cluster setting `data_streams.lifecycle.prefer_by_default.metrics_enabled`를 `false`로. 이미 `prefer_ilm: false`가 붙은 backing index는 바뀌지 않습니다 |
+| 특정 data stream의 새 backing index | component template이나 index template에 `index.lifecycle.prefer_ilm: true` |
+| 이미 바뀐 backing index | `PUT _data_stream/<이름>/_settings`로 `index.lifecycle.prefer_ilm: true` |
+
+2026년 12월 14일 Elastic Cloud Hosted 9.6.0 lab에서 확인한 결과입니다. `metrics_enabled`는 기본값 `true`였고, built-in `metrics` policy는 수정하지 않은 상태(version 1)였습니다. 이 policy를 지정한 template으로 TSDS를 새로 만들면 backing index를 data stream lifecycle이 관리했습니다. 같은 template에 `index.lifecycle.prefer_ilm: true`를 넣은 TSDS는 ILM이 관리했습니다. 업그레이드 전부터 있던 data stream은 모두 ILM에 남아 있었습니다. `metrics-apm.*`는 time series mode가 아니고, `metrics-system.*`는 TSDS이지만 예전 `metrics`가 아니라 `metrics@lifecycle` policy를 쓰기 때문입니다.
+
+세 번째 방법도 같은 lab에서 실행했습니다. data stream lifecycle로 넘어간 TSDS에 `PUT _data_stream/<이름>/_settings`로 `index.lifecycle.prefer_ilm: true`를 보내면 200이 돌아왔고, 응답은 이 설정을 `applied_to_data_stream_and_backing_indices`로 표시했습니다. rollover를 기다리지 않고 바로 기존 backing index(`000001`)의 `managed_by`가 `Index Lifecycle Management`로 바뀌었습니다. 그 뒤 `_rollover`로 만든 `000002`도 ILM이 관리했고, `_ilm/explain`에서 두 index 모두 `metrics` policy의 hot phase였습니다.
 
 이런 변경은 release notes와 breaking changes에 나옵니다. 업그레이드 계획 때 목표 버전까지의 모든 release notes에서 template, pipeline, ILM이라는 단어를 검색해 보는 습관이 도움이 됩니다([08](../08-major-upgrade/)).
 

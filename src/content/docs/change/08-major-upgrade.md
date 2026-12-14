@@ -13,6 +13,7 @@ sidebar:
 - 8.19.x에서 9.5.x로 올리는 self-managed 업그레이드 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. ECH, ECE, ECK는 다른 점만 적었습니다.
 - 점검 명령은 [`labs/change/upgrade-precheck.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console)에 있습니다.
 - 점검 명령은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 업그레이드 전 snapshot은 lab data stream과 feature state로 범위를 줄여 만들었고, Kibana feature state 복원은 공용 Kibana의 저장 객체를 덮어쓰므로 실행하지 않았습니다.
+- [9.x에서 알려진 문제](#9x에서-알려진-문제)는 2026년 12월에 known issues 문서와 release notes로 확인했습니다. 그중 `simple_pattern` tokenizer는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0 lab에서 확인했고([`labs/change/simple-pattern-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)), 8.x에서 올리는 과정은 재현하지 않았습니다.
 :::
 
 ## 되돌릴 수 없는 이유
@@ -106,9 +107,17 @@ GET kbn:/api/upgrade_assistant/status
 | monitoring 클러스터 | 운영 클러스터보다 먼저 올림. 감시 대상과 같거나 새 버전이어야 함 |
 | remote cluster | cross-cluster search: 9.x는 이전 마이너, 같은 버전, 같은 메이저의 더 새 마이너만 검색 가능. 8.19는 모든 9.x 원격을 검색할 수 있지만 9.x는 8.19 원격을 검색하지 못하므로, 원격 클러스터를 먼저 올리고 검색하는 쪽 클러스터를 나중에 올림([CCS supported configurations](https://www.elastic.co/docs/explore-analyze/cross-cluster-search#ccs-supported-configurations)). CCR: follower가 같거나 새 버전 |
 | ML job | 업그레이드 중 부하를 줄이려면 닫았다가 끝나고 엶(선택) |
-| managed 자산 | 수정된 managed template, pipeline, ILM이 없는지, 9.3의 policy 이름 변경 대상인지([03](../03-managed-assets/#업그레이드-전-점검-항목)) |
+| managed 자산 | 수정된 managed template, pipeline, ILM이 없는지, 9.3의 policy 이름 변경 대상인지([03](../03-managed-assets/#업그레이드-전-점검-항목)), 9.6 이상으로 간다면 metrics data stream의 lifecycle 전환 대상인지([03](../03-managed-assets/#업그레이드로-정의가-바뀌는-경우)) |
 | integration | 자동 업그레이드되는 integration과 index mode 변경 여부 |
 | Kibana 디스크 | `.kibana`, `.kibana_task_manager` 크기의 두 배 이상 여유 |
+
+### 9.x에서 알려진 문제
+
+known issues 문서에는 9.0.0부터 9.6.0까지 여러 버전에 걸쳐 올라 있는 항목이 있습니다. 8.x에서 올라올 때 영향이 큰 것은 아래 세 가지입니다([Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)).
+
+- **`simple_pattern` tokenizer**: regex가 DFA(Deterministic Finite Automaton)로 바뀌지 않는 패턴이면 9.x에서 tokenizer를 만들지 못합니다. 이 tokenizer를 쓰는 index는 9.x 노드에서 shard를 열지 못합니다. rolling upgrade 중에는 올라간 노드에 replica가 할당되지 않고, 모든 노드가 9.x가 되면 primary도 열리지 않습니다. `[a-z]+`, `foo|bar` 같은 단순한 패턴은 괜찮고 `ab|ac` 같은 패턴이 실패합니다. `simple_pattern_split`은 영향이 없습니다. 9.0.0의 Lucene 10 업그레이드로 생긴 결함입니다. 수정(#164859)은 9.5.7 release notes에 있고, 9.4.10까지의 9.4.x release notes에는 없습니다. known issues 문서는 이 문제를 9.6.0에도 올리고 수정 버전을 9.5.7, 9.6.1, 9.7.0으로 적습니다. 2026년 12월 14일 현재 9.6.1 release notes는 아직 없습니다. 그런데 Elasticsearch v9.6.0 tag의 소스(`SimplePatternTokenizerFactory.java`)에는 패턴을 직접 DFA로 바꾸는 같은 수정이 이미 들어 있고, Elastic Cloud Hosted 9.6.0에서도 문서에 나온 두 패턴(`ab|ac`, 날짜 패턴)으로 `_analyze`와 index 생성이 모두 정상으로 동작했습니다. 이 tokenizer를 쓴다면 9.5.x에서는 9.5.7 이상을 목표로 잡습니다. 9.6.0은 소스와 실측으로는 정상이지만 문서가 수정 버전으로 적지 않았으므로, 9.6.0으로 올린다면 실제 패턴으로 `_analyze`를 먼저 돌려 봅니다. 업그레이드 전에 index settings의 analysis에서 `simple_pattern` tokenizer와 그 패턴을 찾아 둡니다.
+- **`term` filter와 무거운 절의 조합**: bool query의 `term` filter 값이 segment에 없지만 있는 값들 사이에 정렬되는 경우, 9.x는 그 segment의 다른 필수 절을 건너뛰지 못합니다. 앞에 wildcard가 붙은 `wildcard`나 `query_string`처럼 비싼 절이 함께 있으면 8.19보다 크게 느려질 수 있습니다. 값 하나짜리 `terms` query로 바꾸면 8.19처럼 건너뜁니다. 이것도 Lucene 10 업그레이드로 생긴 결함입니다. 리허설에서 대표 query의 지연을 비교할 때 이 모양의 query를 꼭 넣습니다.
+- **cluster state 암호화 password**: 9.5.0 이후 버전에 올라 있습니다. 암호화 key가 만들어진 뒤에는 password(`cluster.state.encryption.active_password_id`와 짝이 맞는 `cluster.state.encryption.password.<id>`)가 없는 노드가 cluster state를 디스크에 쓰지 못합니다. 모든 노드의 keystore에 password를 넣기 전에 `POST _nodes/reload_secure_settings`를 실행하면 생길 수 있습니다. 오류 메시지에 `cannot wrap PEK for disk`가 나옵니다.
 
 ### 리허설
 

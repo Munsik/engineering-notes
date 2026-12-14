@@ -1,7 +1,7 @@
 ---
 title: Alerting design
 description: How to design Kibana alerting rules so that silence can be trusted. Missing data, rule execution failures, broken notification paths, spikes and flapping are each handled with rule settings or a watchdog rule.
-translatedFrom: 7a06b3f8618c0137915c60f3f40e0dd6764e1606
+translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
 sidebar:
   label: Overview
   order: 0
@@ -12,7 +12,7 @@ This collection covers how to tell those apart when you put Kibana alerting rule
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Each article states its version and test environment at the top.
-- Kibana has Classic Alerting, which most deployments use today, and Universal Alerting, which becomes GA in 9.6. Article 01 is about Classic Alerting. Universal Alerting gets its own article after 9.6 ships.
+- Kibana has Classic Alerting, which most deployments use today, and Universal Alerting, which became GA in 9.6. Article 01 is about Classic Alerting. Universal Alerting gets its own article. On Elastic Cloud Hosted 9.6.0 on December 14, 2026, the Universal Alerting advanced setting (`alerting:v2:enabled`) was on by default.
 - Test code and results are in [`labs/detection/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection) in the repository.
 :::
 

@@ -1,7 +1,7 @@
 ---
 title: Change management
 description: Version upgrades, cluster configuration changes, data definition changes such as templates and pipelines, and Kibana object changes such as dashboards and rules, split into what can and cannot be rolled back, with safe procedures for changing them and ways to manage them as code.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
 sidebar:
   label: Overview
   order: 0
@@ -13,6 +13,7 @@ This collection splits what changes into four layers and covers, for each layer,
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x (9.5.7 is the latest as of November 2026). The official documentation was rechecked in November 2026. Where features went GA in different 9.x versions, the text says so.
+- 9.6.0 was released in December 2026. The 9.6 changes that affect this collection are described in [03](03-managed-assets/#when-upgrades-change-definitions), [04](04-data-definitions/#pipeline-size-and-count-limits), [06](06-dashboards-as-code/) and [08](08-major-upgrade/#known-issues-in-9x). Some were rechecked on an Elastic Cloud Hosted 9.6.0 lab on December 14, 2026, and each article's scope note says how far.
 - Written for self-managed. Each article notes where Elastic Cloud Hosted (ECH), ECE and ECK differ.
 - Sources are the official documentation, the API reference and the Elasticsearch and Kibana source code. Judgments and recommendations without a source come from my field experience, and anything not verified in the official documentation is marked "(unverified)".
 - Commands and scripts are in [`labs/change/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change) in the repository.

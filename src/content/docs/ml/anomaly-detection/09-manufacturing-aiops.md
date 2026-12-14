@@ -11,7 +11,7 @@ sidebar:
 - 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다. Kibana 제공 job과 alert 문서 구조는 [elastic/kibana](https://github.com/elastic/kibana) main 브랜치를, workflow 작성 관례는 [elastic/workflows](https://github.com/elastic/workflows) 예제를 참고했습니다.
 - 이 글의 job과 workflow는 여러 제조 현장에서 반복해서 나오는 요구를 업종 수준으로 일반화한 설계입니다. index, field 이름, 임계값은 예시이고, 측정 결과가 아니라 설계 기준입니다.
 - Workflow 전체 YAML은 저장소 [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing)에 있습니다.
-- 9.6에 들어가는 기능은 2026년 11월 현재 아직 나오지 않은 버전이라 공식 문서 기준으로만 적었습니다.
+- 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. 트랜잭션 건수 급감(`low_count`) detector가 Kibana 9.6.0의 APM module 정의에 들어 있는 것은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 확인했고, 다른 9.6 기능은 lab에서 실행해 보지 않았습니다.
 :::
 
 ## 이 글이 답하는 질문

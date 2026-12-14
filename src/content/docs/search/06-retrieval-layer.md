@@ -63,7 +63,7 @@ PDF와 스캔 문서는 텍스트 추출 품질이 가장 큰 변수입니다. �
 
 ### Elastic에서는
 
-- 텍스트 추출은 ingest pipeline의 `attachment` processor로 할 수 있습니다. 구조 보존이 중요하면 pipeline 밖에서 Markdown으로 바꿔 넣는 편이 다루기 쉽습니다. PDF, 이미지, 웹 페이지를 Markdown으로 바꾸는 EIS의 Jina Reader(`document_extraction`)는 2026년 11월 기준 Serverless preview이고 Stack에서는 아직 쓸 수 없어(planned) 이 글에서는 쓰지 않았습니다. 스캔 문서는 그 안에서 `jina-ocr-v1` 모델로 OCR을 합니다([Document extraction with Jina Reader on EIS](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#document-extraction-with-jina-reader-on-eis)).
+- 텍스트 추출은 ingest pipeline의 `attachment` processor로 할 수 있습니다. 구조 보존이 중요하면 pipeline 밖에서 Markdown으로 바꿔 넣는 편이 다루기 쉽습니다. PDF, 이미지, 웹 페이지를 Markdown으로 바꾸는 EIS의 Jina Reader(`document_extraction`)는 Stack 9.6부터 preview입니다(Serverless도 preview). 이 글의 실측은 9.5.5에서 했기 때문에 쓰지 않았습니다. 스캔 문서는 그 안에서 `jina-ocr-v1` 모델로 OCR을 합니다([Document extraction with Jina Reader on EIS](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#document-extraction-with-jina-reader-on-eis)).
 - 메타데이터는 `keyword`, `date` 필드로 따로 둡니다. 뒤에서 filter와 권한에 그대로 씁니다.
 - 본문은 `semantic_text` 필드와 Nori를 쓰는 `text` 필드에 같이 넣습니다. lexical과 semantic을 한 index에서 합치기 위해서입니다([hybrid](#hybrid-lexical과-semantic을-합치는-방법)).
 

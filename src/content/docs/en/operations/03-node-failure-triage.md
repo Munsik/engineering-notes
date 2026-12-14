@@ -1,7 +1,7 @@
 ---
 title: "Narrowing down why a node died"
 description: When a node restarts, first tell how it stopped (SIGTERM, JVM OOM, the OS OOM killer, GC that cannot reclaim heap), then narrow down circuit breaker 429s and heap pressure with diagnostic commands. Covers common causes and OS setting checks.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
 sidebar:
   label: 03. Node failures
   order: 3
@@ -100,9 +100,9 @@ These come from the important system configuration section of the official docum
 
 `vm.max_map_count` can change after a package upgrade.
 
-- The 9.5.5 RPM and Debian packages put `vm.max_map_count=262144` in `/usr/lib/sysctl.d/elasticsearch.conf` and restart `systemd-sysctl` on install and upgrade (Elasticsearch 9.5.5 source, `distribution/packages`). The 9.6 development branch uses 1048576.
+- The 9.5.5 RPM and Debian packages put `vm.max_map_count=262144` in `/usr/lib/sysctl.d/elasticsearch.conf` and restart `systemd-sysctl` on install and upgrade (Elasticsearch 9.5.5 source, `distribution/packages`). The packaged value is 262144 from 9.0 to 9.5 and 1048576 from 9.6 ([vm.max_map_count](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count)).
 - systemd applies sysctl.d files in lexical order of file name, regardless of directory. If the same setting is in several files, the file whose name sorts last wins. A value in `/etc/sysctl.d/99-custom.conf` is overridden by `elasticsearch.conf`, which sorts later (`e` comes after `9`). A file with the same name, such as `/etc/sysctl.d/elasticsearch.conf`, replaces the package file in `/usr/lib/sysctl.d` ([systemd sysctl.d(5)](https://www.freedesktop.org/software/systemd/man/latest/sysctl.d.html)).
-- The official documentation says a value in `/etc/sysctl.conf` takes precedence over the package default ([vm.max_map_count](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count)). But `systemd-sysctl` does not read `/etc/sysctl.conf` directly. It reads it only when the distribution links it under the name `99-sysctl.conf`, and that name sorts before `elasticsearch.conf`, so the package value wins.
+- For package installs, the official documentation also says to put the value in `/etc/sysctl.d/elasticsearch.conf`, the same name as the package file, and to remove any old entry in `/etc/sysctl.conf` or another sysctl.d file ([vm.max_map_count](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count)). Some distributions, such as Debian 13, no longer read `/etc/sysctl.conf` at boot. `systemd-sysctl` does not read `/etc/sysctl.conf` directly. It reads it only when the distribution links it under the name `99-sysctl.conf`, and that name sorts before `elasticsearch.conf`, so the package value wins.
 - Reproduced on Ubuntu 24.04 (systemd 255, procps-ng 4.0.4), with 1048576 in `/etc/sysctl.conf` and 262144 in `/usr/lib/sysctl.d/elasticsearch.conf`. Instead of installing the package, a file with the same content as the 9.5.5 package file was placed in the same location.
 
 | How it is applied | When it runs | Result |
@@ -111,7 +111,7 @@ These come from the important system configuration section of the official docum
 | `sysctl --system` (procps) | When someone runs it by hand | 1048576. It reads `/etc/sysctl.conf` last |
 | 1048576 in `/etc/sysctl.d/elasticsearch.conf` | Both | 1048576. The same name replaces the package file |
 
-- Ubuntu 24.04 ships its own default of 1048576 in `/etc/sysctl.d/10-map-count.conf`. The `elasticsearch.conf` the Elasticsearch package installs sorts later and lowers it to 262144.
+- Ubuntu 24.04 ships its own default of 1048576 in `/etc/sysctl.d/10-map-count.conf`. The `elasticsearch.conf` that Elasticsearch packages up to 9.5 install sorts later and lowers it to 262144.
 - Distributions with the link include Ubuntu 24.04 (reproduced above), RHEL 7 and later ([Red Hat solution 3726391](https://access.redhat.com/solutions/3726391)) and Debian 12. Debian 13 removed the link, so `systemd-sysctl` does not read `/etc/sysctl.conf` at all ([Debian 13 release notes 5.1.15](https://www.debian.org/releases/trixie/release-notes/issues.html#etc-sysctl-conf-is-no-longer-honored)).
 - On RHEL with tuned running, tuned's sysctl plugin applies `/etc/sysctl.conf` again at the end ([RHEL-6884](https://issues.redhat.com/browse/RHEL-6884)). The same configuration can therefore give different results depending on whether tuned is running.
 - In short, putting the value in `/etc/sysctl.d/elasticsearch.conf` works on every distribution. After upgrades and reboots, check the actual value with `sysctl vm.max_map_count`.

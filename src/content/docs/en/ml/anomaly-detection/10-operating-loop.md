@@ -1,7 +1,7 @@
 ---
 title: Keeping anomaly detection useful after go-live
 description: A triage table that decides who looks at an alert and how fast, where to record verdicts so you can count them later, when custom rule and filter list changes take effect after you confirm a false positive, ES|QL queries that measure whether the jobs help, and a quarterly review, with measurements on Elasticsearch 9.5.5.
-translatedFrom: d6614ec77fcc36d40cd680cfe018bbf5cc31f23a
+translatedFrom: 7619b78ccf5c8e937efbe0d6b705e3d862c73a3a
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -16,7 +16,7 @@ Both have the same cause: the verdicts people make never go back into the job. N
 - I measured on Elastic Cloud Hosted 9.5.5. The data generator and requests are in [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop).
 - The Stack Management **Alerts** page shows a **Technical preview** label in Kibana 9.5.5.
 - Statements based on source code refer to the Elasticsearch main branch, and the file names are in the text.
-- Features that arrive in 9.6 are described from the documentation only, because 9.6 had not been released as of November 2026.
+- Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I ran job creation with Agent Builder myself on Elastic Cloud Hosted 9.6.0 on December 14, 2026, and deleted the jobs and datafeeds it created after checking them.
 :::
 
 ## Operating loop
@@ -269,9 +269,31 @@ Every quarter I check the items below. Most come from APIs you already have.
 
 The last row matters most. Add the incidents that actually happened last quarter to the incident list, and check whether the job raised anomalies in those windows. If it missed them, check whether the detector and bucket span can even see that kind of incident before you lower the score threshold.
 
-:::tip
-From Elastic Stack 9.6, Agent Builder can create anomaly detection jobs from a conversation, as an experimental feature. It runs a proposed setup on historical data first and creates real-time jobs only after you approve, so it can help compare candidate jobs when the quarterly review calls for a redesign. It is not available in 9.5, so I did not test it here.
-:::
+### Creating candidate jobs with Agent Builder
+
+From Elastic Stack 9.6, Agent Builder can create anomaly detection jobs from a conversation. The feature is experimental in 9.6.0, and the anomaly-detection skill only appears after you turn on the `agentBuilder:experimentalFeatures` Kibana advanced setting ([Create anomaly detection jobs with AI in chat](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder)). It is not available in 9.5. It is useful for trying out candidate jobs quickly when the quarterly review calls for a redesign.
+
+I ran it in the Kibana AI Agent panel on ECH 9.6.0 on December 14, 2026. The setting was already on in that lab. I made the request in one message: build a job on `metrics-system.cpu-*` that finds unusual CPU spikes per host, give it an ID starting with `notes-96-`, test it on historical data first, create the real job only after I confirm, and leave existing indices and jobs alone. The data was 72,631 documents from one host, collected from September 11 to 23, 2026.
+
+The agent worked in this order:
+
+1. It loaded the anomaly-detection skill and checked permissions.
+2. It noted that a matching module (`metricbeat_system_ecs`) exists, then said it would build a custom job because the request was for one CPU metric per host.
+3. It queried the fields, the host count, the time range and the distribution of `system.cpu.total.norm.pct`.
+4. It validated the job configuration. It skipped the memory estimate, saying it needed cardinality input, and set `model_memory_limit` to 32MB.
+5. It showed the full `PUT` requests for the job and datafeed and asked whether to run the historical test. This took about 55 seconds.
+6. After I approved, it created `notes-96-cpu-by-host` in the `ml-agent-scratch` group and ran the datafeed over the historical range. It used job stats to confirm that all 72,631 documents were processed, memory status was `ok`, and no data was missing or out of order. It then attached one anomaly (score about 21) to the conversation as swim lane and Single Metric Viewer charts.
+7. It asked whether to create the real-time job. After I approved, it created a new job, `notes-96-cpu-by-host-realtime`, with no group, and started its datafeed from the start of the data with no end time. The model is trained again on historical data and then moves to real time.
+
+The proposed job used a 15-minute bucket span, `high_mean` on `system.cpu.total.norm.pct`, and `host.name` as the partition field and influencer. It created nothing before I approved, and it kept the ID prefix and the condition not to touch existing jobs.
+
+Three things still needed a person:
+
+- The test job stays after the real-time job is created. The agent offers to clean it up, but if you don't answer, jobs pile up in the `ml-agent-scratch` group. Delete the jobs and datafeeds in that group at the end of the quarterly review.
+- The memory limit was set without an estimate. The agent reported that the real-time job used about 27MB of its 32MB limit. Check memory status on the new job as described in [03](../03-memory-and-scale/#reading-memory-status).
+- No data had arrived after September 23, but the agent did not mention it when creating the real-time job. It only said the job would detect anomalies as new data arrives. Check that recent data keeps arriving in the source indices with the "Data changes" row in the table above.
+
+I told it not to create an alert rule, so it did not. After the test I deleted both jobs, their datafeeds and the conversation.
 
 ## Decision guide
 

@@ -1,7 +1,7 @@
 ---
 title: Reading the results
 description: The difference between bucket, record and influencer results, how anomaly scores are set and renormalized, severity bands, and how to read a job with several detectors.
-translatedFrom: 92394e7c04fb4345c77d9e5d435a3e5dc0e438fd
+translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -11,7 +11,7 @@ Misreading the results leads to two kinds of mistakes. You pick the wrong entity
 Alert thresholds are also set on these scores, so you need to understand how they are calculated first.
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features that arrive in 9.6 are described from the documentation only, because 9.6 had not been released as of November 2026.
+Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The query in [Querying results with ES|QL](#querying-results-with-esql) was run on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 :::
 
 ## Three kinds of results
@@ -139,6 +139,10 @@ FROM .ml-anomalies
 | WHERE max_score > 0
 | SORT max_score DESC NULLS LAST
 ```
+
+Run as is against the `response_code_rates` job from the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.6.0, it returns the highest record score in each 10-minute bucket, largest first. A warning that the default limit of 1000 was added also appears, because the query has no `LIMIT`. Results written before the upgrade to 9.6 were returned by this view as well.
+
+![Running the `.ml-anomalies` view query in Dev Tools Console. The query is on the left and the result on the right, and the top row has a max_score of 98.8.](../../../../../assets/ml-ad/esql-ml-anomalies-view.jpg)
 
 ## Decision guide
 

@@ -1,7 +1,7 @@
 ---
 title: "Writing fast ES|QL for search"
 description: The main ES|QL commands and their GA status by version, the difference between filters and search functions (MATCH, MATCH_PHRASE, QSTR, KQL) and how scoring works, which conditions get pushed down to Lucene and which do not, how text fields behave, and the official anti-patterns, with measurements on Elasticsearch 9.5.7.
-translatedFrom: 850f3f5f978b235f5d2526574a65ad3641d461af
+translatedFrom: 7619b78ccf5c8e937efbe0d6b705e3d862c73a3a
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -16,6 +16,7 @@ Most of it can be avoided once you know which conditions use the Lucene index an
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). With one node and small data, comparisons mean more than absolute values. Each measurement was repeated twice and the tables show the median of the two runs. Test code and results are in [`labs/search/esql/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
 - Data: 1 million synthetic log documents (`lab-logs`, explicit mapping, `message` as `match_only_text`) and 300,000 documents (`lab-map-dynamic`, default dynamic mapping, `message` as `text`). The generator is [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen).
 - The Dev Tools requests in this article are collected in [`labs/search/console/03-esql.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). I ran all of them on ECH 9.5.5.
+- The 9.6 behavior of runtime search was rechecked on Elastic Cloud Hosted 9.6.0 on December 14, 2026. For the 200,000-document table I built new data of the same shape. Options and analyzers were checked separately with a single document.
 :::
 
 ## Main commands
@@ -90,17 +91,41 @@ In the test, the same condition without `METADATA _score` returned documents wit
 Search functions have to sit in the `WHERE` right after `FROM`, or close to it. Further down, they fail validation ([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-position)).
 In the test, `MATCH` after `EVAL` passed, and `MATCH` after `STATS` failed with `[MATCH] function cannot be used after STATS`. It failed the same way after `LIMIT`.
 
-The documentation lists runtime search, which uses `MATCH` on values that are not indexed (columns computed with `EVAL`, `STATS` results), as preview in 9.5 and GA in 9.6 ([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). When you use it in 9.5, check the column type first. String functions such as `CONCAT` return `keyword`, so `MATCH` on that column only matches when the whole value is equal. To search for a single word, convert the column to `text` with `TO_TEXT`.
+Runtime search, which uses `MATCH` on values that are not indexed (columns computed with `EVAL`, `STATS` results), is preview in 9.5 and GA in 9.6 ([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). When you use it, check the column type first. String functions such as `CONCAT` return `keyword`, so `MATCH` on that column only matches when the whole value is equal. To search for a single word, convert the column to `text` with `TO_TEXT`.
 
-I checked this on ECH 9.5.5. The data is 200,000 synthetic documents where `message` is always `request handled` and `service.name` has 8 values. `service.name == "payment"` returns 25,522 documents.
+I checked this on ECH 9.6.0 with 200,000 documents. The data is synthetic: `message` is always `request handled` and `service.name` has 8 values. I indexed 64 documents and grew them five times over in five rounds with `_reindex`, changing the document IDs each time, so each `service.name` value has exactly 25,000 documents. Every query starts with `FROM notes-96-rt` and ends with `| STATS c = COUNT(*)`, and each took value is from a single run. The requests are in [`labs/search/console/03-esql-runtime-search-200k-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-200k-96.console).
 
-| Query | Count |
+| Query | Count | took (ms) |
+| --- | --- | --- |
+| `WHERE service.name == "payment"` | 25,000 | 10 |
+| `EVAL m = CONCAT(message, " ", service.name) \| WHERE MATCH(m, "payment")` | 0 | 1,031 |
+| `EVAL m = CONCAT(message, " ", service.name) \| WHERE MATCH(m, "request handled payment")` | 25,000 | 1,008 |
+| `EVAL m = TO_TEXT(CONCAT(message, " ", service.name)) \| WHERE MATCH(m, "payment")` | 25,000 | 1,179 |
+| `EVAL m = TO_TEXT(CONCAT(message, " ", service.name)) \| WHERE MATCH_PHRASE(m, "handled payment")` | 25,000 | 1,067 |
+| `EVAL m = TO_TEXT(CONCAT(message, " ", service.name)) \| WHERE MATCH(m, "payment cart", {"operator": "OR"})` | 50,000 | 3,233 |
+
+On a different 200,000-document set built on ECH 9.5.5 (25,522 `payment` documents), rows 2 through 4 gave the same pattern: 0, 25,522 and 25,522. For every runtime search query, `documents_found` in the response was 200,000. A computed column has no index, so every document is read. That is why the indexed field comparison took 10 ms and runtime search took over a second. These are single runs, so look at the size of the gap rather than the exact numbers.
+
+The 0 comes back without an error, so it is easy to miss. Keep the 9.5 limits from the documentation in mind as well. Only `MATCH` and `:` work, not `MATCH_PHRASE`. The position restriction is the same as for indexed fields, options are not accepted, text is always analyzed with the standard analyzer, and the search does not contribute to `_score`.
+
+9.6 lifts these limits. `MATCH_PHRASE` also runs as runtime search, it can appear after `STATS`, `LIMIT` and `FORK`, and options such as `operator` and `fuzziness` behave as on an indexed field. You set the analyzer for the values with the `analyzer` option of `TO_TEXT` where the column is created (standard by default). There are no index statistics, so the score is not BM25. Each matching query term adds its `boost` (1.0 by default) to `_score`. The `MATCH_PHRASE` and `operator` rows in the table above only work in 9.6.
+
+I checked the position restriction, options and analyzer on ECH 9.6.0 the same day with a single document. `message` (`text`) is `connection pool exhausted` and `svc` (`keyword`) is `a`. The requests are in [`labs/search/console/03-esql-runtime-search-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-96.console).
+
+| Query | Result |
 | --- | --- |
-| `EVAL m = CONCAT(message, " ", service.name) \| WHERE MATCH(m, "payment")` | 0 |
-| `EVAL m = CONCAT(message, " ", service.name) \| WHERE MATCH(m, "request handled payment")` | 25,522 |
-| `EVAL m = TO_TEXT(CONCAT(message, " ", service.name)) \| WHERE MATCH(m, "payment")` | 25,522 |
+| `STATS c = COUNT(*) BY message \| WHERE MATCH(message, "pool")` | Error. A match on an indexed field cannot come after `STATS` |
+| `STATS c = COUNT(*) BY svc, m = TO_TEXT(CONCAT(message, " ", svc)) \| WHERE MATCH(m, "pool")` | 1 row |
+| `LIMIT 5 \| WHERE MATCH(message, "pool")` | Error |
+| `LIMIT 5 \| EVAL m = TO_TEXT(CONCAT(message, " ", svc)) \| WHERE MATCH(m, "pool")` | 1 |
+| `EVAL m = CONCAT(message, " ", svc) \| WHERE MATCH(m, "pool")` | 0 |
+| `EVAL m = TO_TEXT(CONCAT(message, " ", svc)) \| WHERE MATCH(m, "pool")` | 1 |
 
-The 0 comes back without an error, so it is easy to miss. Keep the 9.5 limits from the documentation in mind as well. Only `MATCH` and `:` work, not `MATCH_PHRASE`. The position restriction is the same as for indexed fields, options are not accepted, text is always analyzed with the standard analyzer, and the search does not contribute to `_score`. If you search the same combination often, index it with `copy_to` or a multi-field instead; that is faster.
+On the same `m = TO_TEXT(CONCAT(message, " ", svc))`, `MATCH_PHRASE(m, "pool exhausted")` matched and `"exhausted pool"` did not. `MATCH(m, "pool missing")` matched, but not with `operator: AND`, and `MATCH(m, "pol", {"fuzziness": 1})` matched. The `_score` of `MATCH(m, "pool exhausted pool")` was 3.0. With `{"analyzer": "english"}` on `TO_TEXT`, a value containing `Pools` matched `MATCH(..., "pool")`. Using `TO_TEXT(message, {"analyzer": "english"})` directly on a mapped field returns a 400 error saying the option is not supported.
+
+On 9.6, a `MATCH` on an indexed field still has to come before `STATS` and `LIMIT`. To search after them, use a column built with `TO_TEXT`. A column built only with `CONCAT` is still `keyword`, so it returns 0 rows without an error. Also, `MATCH` and `MATCH_PHRASE` work only in `WHERE` and `STATS` (or inside [`SCORE()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/score) in `EVAL`, preview since 9.3). Trying to turn a match into a column, as in `EVAL p = MATCH_PHRASE(m, "pool exhausted")`, returned a 400 error on 9.6.0.
+
+If you search the same combination often, index it with `copy_to` or a multi-field instead; that is faster.
 
 ## Finding text: LIKE versus search functions
 

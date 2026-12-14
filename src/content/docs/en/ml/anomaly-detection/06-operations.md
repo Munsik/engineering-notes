@@ -1,7 +1,7 @@
 ---
 title: Operations checklist
 description: Designing anomaly detection alert rules and job health rules, viewing several jobs together, datafeed settings, the order for changing settings, failure handling, limitations, and checks for each rollout stage.
-translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
+translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -12,7 +12,7 @@ And if you turn on alerts without validating first, the false positives of the f
 This article covers the order in which to validate, alert, change and recover when you put a job into production.
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features became GA in different versions, the text says so. Features that arrive in 9.6 are described from the documentation only, because 9.6 had not been released as of November 2026.
+Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features became GA in different versions, the text says so. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). On Elastic Cloud Hosted 9.6.0 on December 14, 2026, I only checked the `event.ingested` field in the results.
 :::
 
 ## Validate before turning on alerts
@@ -143,6 +143,7 @@ At the top of the screenshot is the warning "The datafeed is not started". Kiban
 :::note[Avoiding repeated alerts on the same result]
 From Elastic Stack 9.6 (GA, also GA on Serverless), if results have `event.ingested` (the time the result was written), the rule evaluates only results written since its last run.
 So even with a check interval shorter than the bucket span, the same result does not trigger several alerts. Older results without this field still use the lookback interval.
+On an Elastic Cloud Hosted 9.6.0 lab, the `.ml-anomalies` view showed `event.ingested` even on bucket results written before the upgrade to 9.6 (November 2026). I did not check that the rule evaluates only new results.
 :::
 
 Before saving the rule, use the Test button to preview how many alerts would have fired over a chosen period.

@@ -1,7 +1,7 @@
 ---
 title: Hands-on lab
 description: Using the Kibana sample web logs, create Elastic's three prebuilt jobs and one advanced job that covers the same views, then check results, noise rules, calendars, alerts, forecasts and snapshot recovery yourself.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
 sidebar:
   label: 08. Hands-on lab
   order: 8
@@ -10,7 +10,7 @@ sidebar:
 Reading configurations alone does not give you a feel for why a score comes out the way it does, or how rules and calendars change the results. This lab runs what the earlier articles describe on Kibana sample data.
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Results and screenshots come from running these steps in order on Elastic Cloud Hosted 9.5.5. Sample data timestamps are based on the date the data was added, so your dates will differ. Features that arrive in 9.6 are described from the documentation only, because 9.6 had not been released as of November 2026.
+Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Results and screenshots come from running these steps in order on Elastic Cloud Hosted 9.5.5. Sample data timestamps are based on the date the data was added, so your dates will differ. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The [ES|QL `.ml-anomalies` view](../04-reading-results/#querying-results-with-esql) was checked with this lab's job results on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 :::
 
 ## Setup

@@ -1,7 +1,7 @@
 ---
 title: 12 practical scenarios
 description: Based on the actual configuration of the anomaly detection jobs Elastic ships with Kibana, why each one picks its detectors and splits and how it handles noise, scenario by scenario.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -13,7 +13,7 @@ Adapt the field names and numbers to your own environment.
 For an example that picks and combines these jobs for one business environment and continues through the response after an alert, see [article 09, AIOps for a factory production network](../09-manufacturing-aiops/).
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the main branch of [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) on GitHub in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features that arrive in 9.6 are described from the documentation only, because 9.6 had not been released as of November 2026.
+Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the main branch of [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) on GitHub in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The `low_count` detector was checked in the Kibana module definitions on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 :::
 
 | # | Scenario | Setup |
@@ -85,7 +85,7 @@ Latency, throughput, failure rate and transaction count for a service are differ
 | Bucket span and more | 15m, memory 32mb, model plot on, results index `custom-apm` |
 | Why this setup | The four metrics share the same entity keys, bucket span and aggregated input, so one job is the natural fit. Throughput matters in both directions, so it uses `mean`, which looks both ways. Latency and failure rate only look upward. |
 | Noise and caveats | Memory grows with the number of partitions as services are added. You cannot add another detector to an existing job, so a new metric means a new job. |
-| Prebuilt job used as reference | `apm_tx_metrics` (apm_transaction module). The `low_count` detector is included in APM jobs created from Elastic Stack 9.6. Jobs created earlier have three detectors, and adding it means deleting and recreating the job. |
+| Prebuilt job used as reference | `apm_tx_metrics` (apm_transaction module). The `low_count` detector is included in APM jobs created from Elastic Stack 9.6. Jobs created earlier have three detectors, and adding it means deleting and recreating the job. On Elastic Cloud Hosted 9.6.0, `apm_tx_metrics` in the `apm_transaction` module had four detectors including `low_count`, and the lab APM job created before the upgrade still had three. |
 
 ```json
 "detectors": [
