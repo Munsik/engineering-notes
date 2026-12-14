@@ -1,7 +1,7 @@
 ---
 title: "Which query language to ask in"
 description: Where the seven query languages in Elasticsearch and Kibana (Query DSL, ES|QL, PromQL, EQL, SQL, KQL, Lucene) run and what each is good at, the order I use to choose one, which language each Kibana and Elastic feature accepts, and what changes when a condition moves between languages, based on the official documentation and measurements on Elasticsearch 9.5.7.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -169,8 +169,8 @@ To reuse one condition across features, you need to know which language each fea
 | Security Timeline | The main query bar takes KQL, the Correlation tab EQL, the ES\|QL tab ES\|QL | [Timeline](https://www.elastic.co/docs/solutions/security/investigate/timeline) |
 | SLO (custom query and others) | Good events, total events and the target documents are KQL filters | [Create an SLO](https://www.elastic.co/docs/solutions/observability/incident-management/create-an-slo) |
 | Workflows | `elasticsearch.search` (Query DSL), `elasticsearch.esql.query` (ES\|QL). GA in 9.4 | [Elasticsearch steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/elasticsearch), [Step types](https://www.elastic.co/docs/explore-analyze/workflows/reference/step-types) |
-| Transform | Query DSL in `source.query` | [Create transform API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-transform-put-transform) |
-| ML anomaly detection datafeed | Query DSL | [Create datafeed API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-put-datafeed) |
+| Transform | Query DSL in `source.query` | [Create transform API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-transform-put-transform) |
+| ML anomaly detection datafeed | Query DSL | [Create datafeed API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) |
 | Watcher | Query DSL in the search input | [Watcher](https://www.elastic.co/docs/explore-analyze/alerting/watcher) |
 
 Query DSL is the common language of long-standing features such as Transform, datafeeds and Watcher. ES|QL is spreading through newer features such as dashboards, alerts, agents and workflows. KQL remains in screens that only set conditions, such as Security rules, Timeline and SLOs. In a running environment, the same condition is often scattered across all three languages, and changing it starts with finding which feature holds it in which language.

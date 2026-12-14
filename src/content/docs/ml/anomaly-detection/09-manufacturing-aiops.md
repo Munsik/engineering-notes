@@ -771,7 +771,7 @@ PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
 
 - Kibana **Applications**에서 **Anomaly detection** → **Create Job** → 환경 선택 순서로 만듭니다. job은 환경 단위로 생기고 최근 4주 데이터로 학습을 시작합니다([APM과 ML](https://www.elastic.co/docs/solutions/observability/apm/machine-learning)).
 - 서비스 상태 표시는 트랜잭션 유형이 `request`나 `page-load`일 때만 나옵니다.
-- 트랜잭션 건수 급감(low count) detector는 Elastic Stack 9.6부터(GA) 새로 만든 APM job에 들어갑니다. 그 전에 만든 job에는 없고, 넣으려면 환경의 APM job을 지우고 다시 만들어야 합니다(기존 결과와 모델은 사라집니다). 9.5 이하이거나 job을 다시 만들기 어렵다면 A2로 보완합니다([Detect low transaction counts](https://www.elastic.co/docs/solutions/observability/apm/machine-learning#apm-ml-low-transaction-count)).
+- 트랜잭션 건수 급감(low count) detector는 Elastic Stack 9.6부터(GA) 새로 만든 APM job에 들어갑니다. 그 전에 만든 job에는 없고, 넣으려면 환경의 APM job을 지우고 다시 만들어야 합니다(기존 결과와 모델은 사라집니다). close만 해서는 안 되고, 다시 만든 뒤 기존 APM anomaly rule의 **Detector types**에서 low transaction count를 골라 저장해야 알림이 옵니다. 9.5 이하이거나 job을 다시 만들기 어렵다면 A2로 보완합니다([Detect low transaction counts](https://www.elastic.co/docs/solutions/observability/apm/machine-learning#apm-ml-low-transaction-count)).
 
 ### A2. 핵심 MES 트랜잭션 `mes-apm-key-tx`
 

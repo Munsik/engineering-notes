@@ -1,0 +1,25 @@
+### GET /
+
+version 9.5.7
+### GET /_data_stream/notes-*?filter_path=data_streams.name,data_streams.indices.index_name,data_streams.indices.managed_by,data_streams.indices.prefer_ilm,data_streams.indices.ilm_policy,data_streams.next_generation_managed_by,data_streams.prefer_ilm,data_streams.ilm_policy,data_streams.lifecycle
+{"data_streams":[{"name":"notes-ds-standard","indices":[{"index_name":".ds-notes-ds-standard-2026.12.14-000001","managed_by":"Unmanaged","prefer_ilm":true}],"next_generation_managed_by":"Unmanaged","prefer_ilm":true},{"name":"notes-tsds-ilmpinned","indices":[{"index_name":".ds-notes-tsds-ilmpinned-2026.12.14-000001","managed_by":"Index Lifecycle Management","prefer_ilm":true,"ilm_policy":"metrics"}],"ilm_policy":"metrics","next_generation_managed_by":"Index Lifecycle Management","prefer_ilm":true},{"name":"notes-tsds-metrics","indices":[{"index_name":".ds-notes-tsds-metrics-2026.12.14-000001","managed_by":"Index Lifecycle Management","prefer_ilm":true,"ilm_policy":"metrics"}],"ilm_policy":"metrics","next_generation_managed_by":"Index Lifecycle Management","prefer_ilm":true},{"name":"notes-tsds-unmanaged","indices":[{"index_name":".ds-notes-tsds-unmanaged-2026.12.14-000001","managed_by":"Unmanaged","prefer_ilm":true}],"next_generation_managed_by":"Unmanaged","prefer_ilm":true}]}
+### GET /.ds-notes-*/_ilm/explain?filter_path=indices.*.managed,indices.*.policy,indices.*.phase,indices.*.action,indices.*.step
+{"indices":{".ds-notes-ds-standard-2026.12.14-000001":{"managed":false},".ds-notes-tsds-ilmpinned-2026.12.14-000001":{"managed":true,"policy":"metrics","phase":"hot","action":"rollover","step":"check-rollover-ready"},".ds-notes-tsds-metrics-2026.12.14-000001":{"managed":true,"policy":"metrics","phase":"hot","action":"rollover","step":"check-rollover-ready"},".ds-notes-tsds-unmanaged-2026.12.14-000001":{"managed":false}}}
+### GET /notes-*/_lifecycle/explain?filter_path=indices.*.managed_by_lifecycle,indices.*.lifecycle,indices.*.rollover_date,indices.*.generation_time
+{"indices":{".ds-notes-tsds-metrics-2026.12.14-000001":{"managed_by_lifecycle":false},"notes-lookup":{"managed_by_lifecycle":false},"notes-columnar-957":{"managed_by_lifecycle":false},".ds-notes-ds-standard-2026.12.14-000001":{"managed_by_lifecycle":false},".ds-notes-tsds-unmanaged-2026.12.14-000001":{"managed_by_lifecycle":false},".ds-notes-tsds-ilmpinned-2026.12.14-000001":{"managed_by_lifecycle":false},"notes-vec":{"managed_by_lifecycle":false}}}
+### GET /.ds-notes-*/_settings/index.lifecycle.prefer_ilm,index.lifecycle.name?flat_settings&include_defaults
+{".ds-notes-tsds-unmanaged-2026.12.14-000001":{"settings":{},"defaults":{"index.lifecycle.name":"","index.lifecycle.prefer_ilm":"true"}},".ds-notes-tsds-metrics-2026.12.14-000001":{"settings":{"index.lifecycle.name":"metrics"},"defaults":{"index.lifecycle.prefer_ilm":"true"}},".ds-notes-tsds-ilmpinned-2026.12.14-000001":{"settings":{"index.lifecycle.name":"metrics","index.lifecycle.prefer_ilm":"true"},"defaults":{}},".ds-notes-ds-standard-2026.12.14-000001":{"settings":{},"defaults":{"index.lifecycle.name":"","index.lifecycle.prefer_ilm":"true"}}}
+### GET /notes-lookup/_ilm/explain?filter_path=indices.*.managed,indices.*.policy,indices.*.phase,indices.*.step,indices.*.skip
+{"indices":{"notes-lookup":{"managed":true,"policy":"notes-lookup-policy","phase":"hot","step":"complete","skip":false}}}
+### POST /notes-lookup/_ilm/retry
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"cannot retry an action for an index [notes-lookup] that has not encountered an error when running a Lifecycle Policy"}],"type":"illegal_argument_exception","reason":"cannot retry an action for an index [notes-lookup] that has not encountered an error when running a Lifecycle Policy"},"status":400}
+### POST /_ilm/move/notes-lookup
+{"acknowledged":true}
+### POST /notes-vec/_search?filter_path=hits.hits._id,hits.hits.fields
+{"hits":{"hits":[{"_id":"1","fields":{"v":["P4AAAEAAAABAQAAA"]}},{"_id":"2","fields":{"v":[1.0,2.0,3.0]}}]}}
+### POST /_ingest/pipeline/notes-big/_simulate?filter_path=docs.doc._source.msg
+{"docs":[{"doc":{"_source":{"msg":"ok"}}}]}
+### GET /notes-columnar-*/_settings?flat_settings&filter_path=*.settings.index.mode,*.settings.index.version.created,*.settings.index.codec
+{}
+### GET /_migration/deprecations?filter_path=cluster_settings,node_settings,index_settings,data_streams,ilm_policies,templates
+{"cluster_settings":[],"node_settings":[],"index_settings":{},"templates":{},"ilm_policies":{},"data_streams":{}}

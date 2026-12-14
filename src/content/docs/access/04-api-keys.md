@@ -20,10 +20,12 @@ API key는 만들기 쉽고, 만료를 정하지 않으면 영원히 남습니�
 | 종류 | 만드는 주체 | 예 | 관리 방법 |
 | --- | --- | --- | --- |
 | 사람용(personal) | 사용자가 Kibana나 API로 | 스크립트, 노트북, 외부 도구 연결 | 짧은 만료, 이름에 용도와 담당자 |
-| 서비스용 | 운영자가 서비스 계정으로 | 수집 pipeline, 배치, 외부 애플리케이션 | 서비스 계정 소유, 정기 교체 |
-| Kibana 관리(managed) | Kibana가 자동으로 | alerting rule, workflow, agent 실행 | rule과 workflow를 저장한 사람의 권한. 저장하면 바뀜 |
+| 서비스용 | 운영자가 서비스 전용 사용자로 | 수집 pipeline, 배치, 외부 애플리케이션 | 서비스 전용 사용자 소유, 정기 교체 |
+| Kibana 관리(managed) | Kibana가 자동으로 | alerting rule, workflow, agent 실행 | rule과 workflow를 저장한 사람의 권한. 저장하면 바뀜. 9.6+ workflow에 `run_as`가 있으면 그 service account 권한 |
 
 ECH의 Kibana 도움말 메뉴(Connection details)에서 만드는 사람용 key는 기본 만료가 90일입니다. API나 API keys 화면에서 만들면 기본은 만료 없음입니다([Elasticsearch API keys](https://www.elastic.co/docs/deploy-manage/api-keys/elasticsearch-api-keys)).
+
+여기서 서비스 전용 사용자는 서비스가 쓰도록 만든 일반 사용자입니다. Elasticsearch의 service account와는 다릅니다. Stack 9.6부터 Kibana **Service accounts** 화면에서 user-managed service account(`kibana/<이름>`)를 만들 수 있고(GA), workflow의 `settings.run_as`로 지정하면 Kibana가 credential을 직접 관리해 key를 복사할 일이 없습니다. 만든 뒤 role 변경과 비활성화는 Kibana 화면이 아니라 Elasticsearch API로 하고, account를 지워도 그 account가 소유한 API key는 무효화되지 않습니다([Create and manage service accounts in Kibana](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/manage-service-accounts-in-kibana)). 이 기능은 lab에서 실행해 보지 않았습니다.
 
 ### 공용 lab의 key 목록
 
@@ -65,7 +67,7 @@ GET _security/api_key?name=svc-report-batch*&active_only=false
 creating derived api keys requires an explicit role descriptor that is empty (has no privileges)
 ```
 
-API key로 만드는 key(derived key)는 권한이 비어 있어야 합니다. key가 자기보다 넓거나 다른 권한의 key를 만들어 권한이 번지는 것을 막는 동작입니다. 서비스가 key를 발급해야 한다면 서비스 계정(사용자)으로 인증해 만들거나, 운영자가 `grant` API로 대신 만들어 줍니다.
+API key로 만드는 key(derived key)는 권한이 비어 있어야 합니다. key가 자기보다 넓거나 다른 권한의 key를 만들어 권한이 번지는 것을 막는 동작입니다. 서비스가 key를 발급해야 한다면 서비스 전용 사용자로 인증해 만들거나, 운영자가 `grant` API로 대신 만들어 줍니다.
 
 key의 실제 권한은 key에 준 role descriptor와 만든 사람의 권한의 교집합입니다. 만든 사람보다 넓은 권한을 적어도 넓어지지 않습니다. 반대로 만든 사람의 권한이 나중에 넓어져도 key는 만들 때의 권한을 기준으로 합니다.
 
@@ -75,7 +77,7 @@ key의 실제 권한은 key에 준 role descriptor와 만든 사람의 권한의
 
 | 대상 | 확인 방법 | 조치 |
 | --- | --- | --- |
-| 사람용 key | `GET _security/api_key?username=<user>&active_only=true` | 용도를 확인하고 무효화. 필요하면 서비스 계정으로 다시 발급 |
+| 사람용 key | `GET _security/api_key?username=<user>&active_only=true` | 용도를 확인하고 무효화. 필요하면 서비스 전용 사용자로 다시 발급 |
 | alerting rule | Rules 화면에서 작성자, 또는 rule API의 `updated_by` | 담당 계정으로 rule을 다시 저장하면 key가 바뀜 |
 | workflow | Workflows 화면의 Created By(마지막 저장자) | 담당 계정으로 다시 저장하거나 Enabled를 껐다 켬 |
 | agent | Agent Builder는 대화하는 사용자의 권한으로 실행 | 조치 불필요 |
@@ -146,8 +148,8 @@ POST _security/_query/api_key
 | 결정 | 기준 |
 | --- | --- |
 | 사람용 key | 만료 30에서 90일, 이름에 용도 |
-| 서비스용 key | 서비스 계정 소유, 만료와 교체 절차 |
-| rule, workflow | 개인이 아닌 운영 계정으로 저장 |
+| 서비스용 key | 서비스 전용 사용자 소유, 만료와 교체 절차 |
+| rule, workflow | 개인이 아닌 운영 계정으로 저장. workflow는 9.6+에서 service account를 `run_as`로 지정 |
 | 담당자 변경 | rule, workflow를 다시 저장한 뒤 계정 비활성화 |
-| key 발급 자동화 | derived key는 권한이 없으므로 서비스 계정이나 grant API |
+| key 발급 자동화 | derived key는 권한이 없으므로 서비스 전용 사용자나 grant API |
 | 점검 | 만료 없는 key, 소유자 없는 key, 안 쓰는 key |

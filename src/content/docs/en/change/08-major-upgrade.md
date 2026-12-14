@@ -1,7 +1,7 @@
 ---
 title: Preparing a major upgrade on the assumption that you cannot roll back
 description: Plans a major upgrade from 8.x to 9.x on the assumption that it cannot be reverted. Why it cannot be reverted and the official basis for that, a comparison of rollback alternatives, a dedicated pre-upgrade snapshot, preparation, component order, checks on the day, rolling back Kibana, watching after the upgrade, and choosing a patch version.
-translatedFrom: 349f0fe6487acb21001c458c9d5eefd4457d1149
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -93,7 +93,7 @@ GET _migration/deprecations
 GET kbn:/api/upgrade_assistant/status
 ```
 
-The `GET _migration/deprecations` response is split into `cluster_settings`, `node_settings`, `index_settings`, `data_streams`, `templates`, `ilm_policies` and `ml_settings`. The official documentation presents this API as the one Upgrade Assistant uses, and recommends the Upgrade Assistant screen for fixing issues ([Get deprecation information](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-migration-deprecations)). Use the API to record the state before and after the upgrade. Both requests were run on the 9.5.5 lab to check the response structure. The actual items on 8.19 were not checked.
+The `GET _migration/deprecations` response is split into `cluster_settings`, `node_settings`, `index_settings`, `data_streams`, `templates`, `ilm_policies` and `ml_settings`. The official documentation presents this API as the one Upgrade Assistant uses, and recommends the Upgrade Assistant screen for fixing issues ([Get deprecation information](https://www.elastic.co/docs/api/elasticsearch/operation/operation-migration-deprecations)). Use the API to record the state before and after the upgrade. Both requests were run on the 9.5.5 lab to check the response structure. The actual items on 8.19 were not checked.
 
 ### Clients
 

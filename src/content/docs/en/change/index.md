@@ -1,7 +1,7 @@
 ---
 title: Change management
 description: Version upgrades, cluster configuration changes, data definition changes such as templates and pipelines, and Kibana object changes such as dashboards and rules, split into what can and cannot be rolled back, with safe procedures for changing them and ways to manage them as code.
-translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
+translatedFrom: 84633585d36c0839cee6fc14f8ef9385cf3361d6
 sidebar:
   label: Overview
   order: 0
@@ -13,7 +13,7 @@ This collection splits what changes into four layers and covers, for each layer,
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x (9.5.7 is the latest as of November 2026). The official documentation was rechecked in November 2026. Where features went GA in different 9.x versions, the text says so.
-- 9.6.0 was released in December 2026. The 9.6 changes that affect this collection are described in [03](03-managed-assets/#when-upgrades-change-definitions), [04](04-data-definitions/#pipeline-size-and-count-limits), [06](06-dashboards-as-code/) and [08](08-major-upgrade/#known-issues-in-9x). Some were rechecked on an Elastic Cloud Hosted 9.6.0 lab on December 14, 2026, and each article's scope note says how far.
+- 9.6.0 was released in December 2026. What changes when you upgrade from 9.5 to 9.6 is in [11](11-upgrade-95-96/), where I upgraded a local 9.5.7 node myself. The 9.6 changes that affect this collection are described in [03](03-managed-assets/#when-upgrades-change-definitions), [04](04-data-definitions/#pipeline-size-and-count-limits), [06](06-dashboards-as-code/) and [08](08-major-upgrade/#known-issues-in-9x). Some were rechecked on an Elastic Cloud Hosted 9.6.0 lab on December 14, 2026, and each article's scope note says how far.
 - Written for self-managed. Each article notes where Elastic Cloud Hosted (ECH), ECE and ECK differ.
 - Sources are the official documentation, the API reference and the Elasticsearch and Kibana source code. Judgments and recommendations without a source come from my field experience, and anything not verified in the official documentation is marked "(unverified)".
 - Commands and scripts are in [`labs/change/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change) in the repository.
@@ -46,6 +46,7 @@ Changes in an upper layer affect the layers below. Upgrading the version updates
 | Platform | [08. Major upgrades](08-major-upgrade/) | Alternatives given that you cannot roll back, preparation, component order, watching after the upgrade |
 | Platform | [09. Security advisories](09-security-advisory/) | Reading advisories, version inventory, choosing a patch version, a report template |
 | Platform | [10. Data migration](10-data-migration/) | Reindex from remote, snapshots, Logstash, comparing with re-collection and validating, cutover order |
+| Platform | [11. 9.6 upgrade](11-upgrade-95-96/) | What changes from 9.5 to 9.6 for TSDS lifecycle, ILM on lookup indices, pipeline limits and `dense_vector` results, with a pre-upgrade check script |
 
 ## FAQ
 
@@ -60,9 +61,11 @@ Changes in an upper layer affect the layers below. Upgrading the version updates
 | I want to manage dashboards in Git | [06](06-dashboards-as-code/) |
 | A certificate is about to expire | [07](07-cluster-config/#replacing-tls-certificates) |
 | The upgrade will not be approved without a rollback plan | [08](08-major-upgrade/#comparing-rollback-alternatives) |
+| After upgrading to 9.6, old TSDS indices are no longer deleted | [11](11-upgrade-95-96/#tsds-lifecycle) |
+| After upgrading to 9.6, pipeline deployment fails with 400 | [11](11-upgrade-95-96/#pipeline-size-and-count) |
 | A security advisory came out and I do not know whether it affects us | [09](09-security-advisory/) |
 | I want to move data from OpenSearch or an old Elasticsearch | [10](10-data-migration/) |
 
 ## Reading order
 
-If this is your first time, get the overall picture from 01 and 02, then move to the article for the problem you have now. If an upgrade is coming up, I recommend reading 03, 08 and 09 in a row. Managed assets are where upgrades most often go wrong.
+If this is your first time, get the overall picture from 01 and 02, then move to the article for the problem you have now. If an upgrade is coming up, I recommend reading 03, 08 and 09 in a row. If you are going from 9.5 to 9.6, start with 11. Managed assets are where upgrades most often go wrong.

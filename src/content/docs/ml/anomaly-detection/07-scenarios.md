@@ -84,7 +84,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 제공 job 설정은 GitHub [elastic/
 | bucket span 등 | 15m, memory 32mb, model plot 켬, 결과 index `custom-apm` |
 | 왜 이렇게 | 네 지표가 entity 키도, bucket span도, aggregation 입력도 같아서 한 job에 두는 게 자연스럽습니다. 처리량은 급증도 급감도 의미가 있어 양쪽을 보는 `mean`을 쓰고, 지연과 실패율은 높아지는 쪽만 봅니다. |
 | noise와 주의 | 서비스가 늘면 partition 수만큼 메모리가 늘어납니다. detector를 하나 더 넣고 싶어도 기존 job에는 못 넣어서 새 job을 만들어야 합니다. |
-| 참고한 제공 job | `apm_tx_metrics`(apm_transaction module). `low_count` detector는 Elastic Stack 9.6부터 새로 만든 APM job에 들어갑니다. 그 전에 만든 job에는 detector가 3개이고, 넣으려면 job을 지우고 다시 만들어야 합니다. Elastic Cloud Hosted 9.6.0에서 `apm_transaction` module의 `apm_tx_metrics`에는 `low_count`를 포함해 detector가 4개였고, 업그레이드 전에 만든 lab의 APM job은 3개 그대로였습니다. |
+| 참고한 제공 job | `apm_tx_metrics`(apm_transaction module). `low_count` detector는 Elastic Stack 9.6부터 새로 만든 APM job에 들어갑니다. 그 전에 만든 job에는 detector가 3개이고, 넣으려면 job을 지우고 다시 만들어야 합니다. close만 해 두면 그 환경의 APM job이 남아 있어 새 job이 만들어지지 않습니다. 다시 만든 뒤에는 기존 APM anomaly rule마다 **Detector types**에서 low transaction count를 골라 저장해야 급감 알림이 옵니다. Elastic Cloud Hosted 9.6.0에서 `apm_transaction` module의 `apm_tx_metrics`에는 `low_count`를 포함해 detector가 4개였고, 업그레이드 전에 만든 lab의 APM job은 3개 그대로였습니다. |
 
 ```json
 "detectors": [
@@ -291,4 +291,4 @@ Elastic이 샘플 module을 job 3개로 나눈 것도, job마다 맞는 입력 �
 - [Kibana 제공 job 설정 (data_recognizer modules)](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules)
 - [Tutorial: Getting started with anomaly detection](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)
 - [Optimizing anomaly results (Elastic Security)](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/optimizing-anomaly-results)
-- [Predict future behavior of a time series (forecast API)](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-forecast)
+- [Predict future behavior of a time series (forecast API)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast)

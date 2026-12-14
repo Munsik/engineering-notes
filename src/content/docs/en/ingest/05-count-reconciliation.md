@@ -1,7 +1,7 @@
 ---
 title: "How to prove nothing was lost in ingest"
 description: Finding where data was lost by comparing counts at the source, collector input, collector output and Elasticsearch over the same time range, ES|QL for counting loss and duplicates with sequence numbers, preventing duplicates with fingerprints, and counting documents that were not stored.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -45,7 +45,7 @@ When counts differ between two stages, the cause lies between them.
 Where to find the collector counters:
 
 - Agent sends its internal metrics to `metrics-elastic_agent.*` data streams. Pipeline events are in `beat.stats.libbeat.pipeline.events.*` (`published`, `filtered`, `dropped`, `failed`, `total`), and output events in `beat.stats.libbeat.output.events.*` (`acked` and others) (per the field definitions of the `elastic_agent` package in elastic/integrations). They are cumulative counters, so calculate the difference over a period.
-- For Logstash, `GET _node/stats/pipelines` returns events `in`, `filtered` and `out` per pipeline and plugin ([Logstash node stats API](https://www.elastic.co/docs/api/doc/logstash/operation/operation-nodestats)).
+- For Logstash, `GET _node/stats/pipelines` returns events `in`, `filtered` and `out` per pipeline and plugin ([Logstash node stats API](https://www.elastic.co/docs/api/logstash/operation/operation-nodestats)).
 
 ## Time fields and comparison windows
 
@@ -276,6 +276,6 @@ This is the setup I use.
 - [Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)
 - [Data set quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)
 - [Monitor Elastic Agents](https://www.elastic.co/docs/reference/fleet/monitor-elastic-agent)
-- [Logstash node stats API](https://www.elastic.co/docs/api/doc/logstash/operation/operation-nodestats)
+- [Logstash node stats API](https://www.elastic.co/docs/api/logstash/operation/operation-nodestats)
 - [Logstash dead letter queues](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)
 - [Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)

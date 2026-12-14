@@ -16,6 +16,7 @@
 | [`simple-pattern-96.console`](simple-pattern-96.console) | 08. 메이저 업그레이드. `simple_pattern` tokenizer known issue가 9.6.0에서 고쳐졌는지 확인 |
 | [`version-inventory.sh`](version-inventory.sh) | 09. 보안 공지 대응. 구성 요소 버전 인벤토리 |
 | [`data-migration.console`](data-migration.console) | 10. 데이터 이관. reindex from remote와 검증 |
+| [`upgrade-95-96/`](upgrade-95-96/) | 11. 9.6 업그레이드. 업그레이드 전 점검 스크립트, 9.5.7에서 9.6.0으로 올린 로컬 실측 스크립트와 결과 |
 
 ## 실행 확인
 
@@ -42,3 +43,7 @@
 | --- | --- |
 | `metrics-lifecycle-96.console` | `metrics_enabled`는 `true`. TSDS로 만든 data stream은 `Data stream lifecycle`, `prefer_ilm: true`를 준 것은 `Index Lifecycle Management`가 관리. 업그레이드 전부터 있던 `metrics-*` data stream은 모두 ILM 그대로. `PUT _data_stream/<이름>/_settings`로 `prefer_ilm: true`를 주면 rollover 없이 기존 backing index도 바로 ILM으로 바뀜 |
 | `simple-pattern-96.console` | `_analyze` token이 기대한 대로 나오고, index를 만든 뒤 상태가 green |
+
+### 로컬 9.5.7에서 9.6.0으로 (2026-12-14)
+
+`upgrade-95-96/`은 로컬 단일 노드에서 9.5.7을 9.6.0으로 in-place 업그레이드하며 실행했습니다. 실행 순서와 결과 파일은 [`upgrade-95-96/README.md`](upgrade-95-96/README.md)에 있습니다.

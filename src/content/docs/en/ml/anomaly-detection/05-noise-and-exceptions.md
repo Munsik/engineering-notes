@@ -1,7 +1,7 @@
 ---
 title: Noise and exceptions
 description: Handling noise by type, custom rules (job rules) and filter lists, calendars and scheduled events, DST calendars, and restoring or rerunning models with snapshots.
-translatedFrom: 850f3f5f978b235f5d2526574a65ad3641d461af
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -158,8 +158,8 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 ## References
 
 - [Customizing detectors with custom rules](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-detector-custom-rules)
-- [Update an anomaly detection job (API)](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-update-job)
-- [Add scheduled events to the calendar (API)](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-post-calendar-events)
+- [Update an anomaly detection job (API)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job)
+- [Add scheduled events to the calendar (API)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)
 - [Optimizing anomaly results (Elastic Security)](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/optimizing-anomaly-results)
 - [Daylight saving time calendars](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-dst-calendars)
 - [Manage seasonal time changes smoothly in Elasticsearch (Elastic Blog)](https://www.elastic.co/blog/daylight-saving-time-calendar-elasticsearch)

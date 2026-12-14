@@ -1,7 +1,7 @@
 ---
 title: "Running Agent Builder and Workflows in production: permissions, concurrency, backing up definitions, missed runs"
 description: What to decide when you move Agent Builder and Workflows from a PoC to production. Whose privileges agents and workflows run with, how to limit concurrent runs when usage spikes, how to back up and restore definitions, and how to notice when a scheduled workflow silently stops, measured on Elastic Cloud Hosted 9.5.5.
-translatedFrom: 1c1adcc89ed88e4f6c2290836c411a77f33f5c9e
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 09. Agents and Workflows in production
   order: 9
@@ -13,7 +13,7 @@ Below are those questions, checked one by one in a lab.
 
 :::note[Scope]
 - Agent Builder is Stack GA 9.3+ (preview in 9.2), Workflows is Stack GA 9.4+ (preview in 9.3). Official documentation rechecked in November 2026.
-- Measured on Elastic Cloud Hosted 9.5.5 through the Kibana API. Features added in 9.6 (HTTP API tools, conversation sharing, a default agent per space) are described from the documentation only.
+- Measured on Elastic Cloud Hosted 9.5.5 through the Kibana API. Workflow `settings.run_as` (running as a service account, GA in 9.6) changes the permission design, so I added it from the official documentation. I did not run it in the lab.
 - Test definitions and results are in [`labs/search/agents-in-production/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agents-in-production). The agent and index search tool tests are the same ones as in [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool).
 :::
 
@@ -35,8 +35,8 @@ Workflows are different. Scheduled and rule-based runs store an API key with the
 
 How I design privileges:
 
-1. Save production workflows with a dedicated workflow operations account, not a personal one. Give that account's role only the indices and connectors the workflows use.
-2. When the owner changes, save the workflow again with the new owner account. Saving, or turning Enabled off and on, creates a new key.
+1. On 9.6 and later, set `settings.run_as` on production workflows to a Kibana service account (`kibana/<name>`). The workflow then runs with that account's privileges no matter who saves or starts it. Give the account's roles only the indices and connectors the workflow uses. Assigning or changing the account needs the `manage_security` cluster privilege. If the account is deactivated or deleted, the next run fails instead of falling back to a user's privileges ([Run a workflow as a service account](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)).
+2. On 9.5 and earlier, or for workflows without `run_as`, save production workflows with a dedicated workflow operations account, not a personal one. When the owner changes, save the workflow again with the new owner account. Saving, or turning Enabled off and on, creates a new key.
 3. Give agent users `feature_agentBuilder.read`, `read` and `view_index_metadata` on the indices they need, and cluster `monitor_inference` if EIS models are used. Grant `manage_agents` and `manage_tools` (9.4+) only to the people who build agents and tools.
 
 API key lifecycle as a whole is covered in [Security and access control 04](../../access/04-api-keys/).
@@ -192,8 +192,8 @@ In an air-gapped network you cannot use EIS, so you connect an internal LLM thro
 | Decision | Guide |
 | --- | --- |
 | Agent user privileges | Run as the user. Hide documents with index privileges and DLS |
-| Account that saves workflows | A dedicated workflow operations account, not a personal one |
-| Owner changes | Save again with the new account, or turn Enabled off and on |
+| Account that runs workflows | On 9.6+, a service account set with `settings.run_as`; before that, a dedicated workflow operations account |
+| Owner changes | Without `run_as`, save again with the new account, or turn Enabled off and on |
 | Detecting missed runs | The last output time as an ES\|QL rule, plus failed and skipped counts from the execution history |
 | Concurrency | `queue` when everything must be handled, `drop` when it is the same work, `cancel-in-progress` when only the latest matters |
 | Backing up definitions | Workflow YAML, and only the needed fields of agents and tools, in Git |

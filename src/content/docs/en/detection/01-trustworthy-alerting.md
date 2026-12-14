@@ -1,7 +1,7 @@
 ---
 title: "Silence you can trust: stopping Kibana alerting rules from failing quietly"
 description: How to make a quiet Kibana alerting setup mean "nothing is wrong" rather than "the data stopped" or "the rule or notification path broke". No-data handling, late data, alert delay and flapping, and watchdog rules for rule and connector failures, measured on Elastic Cloud Hosted 9.5.5 by creating failures over 40 minutes.
-translatedFrom: 40386b12c6d29cad85132e1ef1b55cc6874c5691
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 01. Silence you can trust
   order: 1
@@ -39,7 +39,7 @@ flowchart LR
 | 1 | Data stops | Nothing crosses the threshold, so no alert | Rule no-data setting, count watchdog rule |
 | 2 | Data arrives late | When the rule runs, the values are not there yet | Rule time window, ingest delay monitoring |
 | 3 | Rule run fails | The rule list shows Failed, but nobody is notified | Event log watchdog rule |
-| 4 | Settings suppress the notification | The alert exists, but no new notification goes out | Alert delay and flapping set on purpose |
+| 4 | Settings suppress the notification | The alert exists, but no new notification goes out | Alert delay and flapping set on purpose. Check that no rule snooze, per-alert snooze (Stack 9.5+), maintenance window or untracked state is in effect |
 | 5 | Notification path fails | The alert and action ran, but nothing reached the receiver | Event log watchdog rule, heartbeat rule |
 
 ## Test setup

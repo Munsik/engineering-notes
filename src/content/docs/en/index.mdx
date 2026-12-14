@@ -1,14 +1,17 @@
 ---
 title: Engineering Notes
-description: Design, implementation and operating decisions for taking a business problem all the way to a production system.
+description: Design, implementation and operating decisions for taking a business problem all the way to a production system, with the reasons behind them.
 template: splash
-translatedFrom: 804a828e30e1c420969aae1854dfe496f06644d3
+translatedFrom: ef9c050b823c70cae5828ddaff88c0c062962be0
 hero:
-  tagline: 'From a business problem to a production system:<br class="en-tagline-br" /> the design, implementation and operating decisions it takes.'
+  tagline: 'From a business problem to a production system:<br class="en-tagline-br" /> the design, implementation and operating decisions it takes, and why.'
   actions:
-    - text: Browse collections
-      link: '#collections'
+    - text: Recent articles
+      link: '#recent-articles'
       icon: down-arrow
+    - text: All series
+      link: '#technologies'
+      variant: secondary
     - text: How this site works
       link: /engineering-notes/en/about/principles/
       icon: document
@@ -16,29 +19,30 @@ hero:
 ---
 
 import AreaSections from '../../../components/AreaSections.astro';
+import RecentActivity from '../../../components/RecentActivity.astro';
 import UpcomingTopics from '../../../components/UpcomingTopics.astro';
 
-<aside class="site-notice" aria-label="About this site">
-  <p class="site-notice__title">Personal notes, not official documentation</p>
-  <p>This site does not replace Elastic's official documentation or support. It is my own write-up of what I have learned and decided in the field, and the views here are mine, not Elastic's. The official documentation is the reference for features and settings, and every article states the version and the date I checked it. <a href="/engineering-notes/en/about/principles/">How this site works</a> has the details.</p>
+<aside class="site-author" aria-label="Author">
+  <span class="site-author__mark" aria-hidden="true">M</span>
+  <p>Munsik Kim. I ran systems hands-on in an enterprise security team for over ten years, and now design and build Search, Security and Observability projects as a Solutions Architect. <a href="/engineering-notes/en/about/">About me</a></p>
 </aside>
 
-## Collections
+<p class="site-disclaimer">Personal notes, not official documentation. Most articles are based on what I ran and measured myself, and each one states the product version and the date I checked it at the top.</p>
 
-Collections are grouped by technology area. Each collection takes one business problem and works through it over a series of articles. The tag on each card shows what the collection is about. These pages are translated from the Korean originals, and collections that have not been translated yet are listed on the [Korean home page](/engineering-notes/).
+## Recent articles
+
+New and updated articles, newest first. The grid on the right shades each month by how much was published, and selecting a month keeps only that month's articles in the list.
+
+<RecentActivity />
+
+## Technologies
+
+Articles are grouped into series by technology. Each series follows one operating question from start to finish. These pages are translated from the Korean originals, and series that have not been translated yet are listed on the [Korean home page](/engineering-notes/).
 
 <AreaSections />
 
 ## Coming next
 
-Topics I plan to write about next, in order. Once published, they move into the collections above. Titles and scope may change along the way. Follow the [RSS feed](/engineering-notes/en/rss.xml) to hear about new articles.
+Articles I am preparing to measure in the lab, in the order I plan to write them. Titles and scope may change along the way.
 
 <UpcomingTopics />
-
-## What these articles contain
-
-Each article starts from a real business problem and, depending on the topic, covers some or all of the following:
-
-- **Design decisions**: why this setup and these settings, and how they compare with the alternatives
-- **How to apply it**: settings, APIs, queries and lab code you can follow as written
-- **How to run it**: what can go wrong in production, and how to verify and respond

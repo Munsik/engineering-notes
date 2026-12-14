@@ -1,0 +1,742 @@
+---
+// 홈 "최근 글"입니다. 왼쪽은 새 글과 업데이트 목록, 오른쪽은 월별 작성 기록, 아래는 확인한 버전 띠입니다.
+// - 데이터는 src/lib/site-activity.mjs가 만듭니다. 새 글은 git, 업데이트는 src/site-updates.mjs, 버전은 글의 기준 블록입니다.
+// - 처음 화면(새 글과 업데이트 묶음, 첫 8줄)은 빌드할 때 그려 두고, 거르기와 쪽 넘김, 월별 기록은 브라우저에서 그립니다.
+//   월별 기록의 "이번 달"은 빌드한 날이 아니라 보는 날 기준입니다.
+// - 글을 발행하거나 업데이트할 때 이 파일은 고치지 않습니다.
+import { siteActivity } from '../lib/site-activity.mjs';
+import { raw, t, toLocale } from '../lib/i18n.mjs';
+
+const locale = toLocale(Astro.locals.starlightRoute.locale);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { posts, updates, versions } = await siteActivity(locale);
+const PER = 8;
+
+const thisYear = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric' }).format(new Date());
+const fmt = (d: string) => (d.slice(0, 4) === thisYear ? d.slice(5) : d).replaceAll('-', '.');
+
+// 처음 화면: 새 글과 업데이트 묶음을 날짜순으로 섞고, 같은 날이면 업데이트 묶음을 먼저 둡니다.
+type Row = { d: string; group?: boolean; title: string; href?: string; where: string };
+const first: Row[] = [
+	...posts.map((p) => ({ d: p.d, title: p.t, href: p.h, where: p.s })),
+	...updates.map((u) => ({ d: u.d, group: true, title: `${u.note} →`, where: t(locale, 'groupCount', { n: u.posts.length }) })),
+]
+	.sort((a, b) => (a.d === b.d ? Number(!!b.group) - Number(!!a.group) : a.d < b.d ? 1 : -1))
+	.slice(0, PER);
+const total = posts.length + updates.length;
+
+const versionName = (v: { k: string; v: string }) =>
+	v.k === 'docs' ? t(locale, 'versionDocs') : v.k === 'older' ? t(locale, 'versionOlder', { v: v.v }) : t(locale, 'versionAt', { v: v.v });
+const newest = versions.find((v) => v.k !== 'docs');
+
+// 브라우저에 넘기는 문구입니다. {n} 같은 자리는 브라우저에서 채웁니다.
+const keys = [
+	'kindNew', 'kindUpdate', 'groupCount', 'pageOf', 'empty', 'thisMonth', 'nextMonth', 'monthShort', 'monthLong',
+	'monthTip', 'monthEmpty', 'lastUpdate', 'dayLabel', 'filterMonth', 'filterGroup', 'filterVersion', 'versionPosts',
+] as const;
+const strings = Object.fromEntries(keys.map((k) => [k, raw(locale, k)]));
+const data = {
+	locale,
+	posts,
+	updates,
+	versions: versions.map((v) => ({ k: v.k, name: versionName(v) })),
+	strings,
+};
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<div class="ra" data-ra>
+	<div class="ra-chips" role="group" aria-label={t(locale, 'filterLabel')}>
+		<button type="button" class="ra-chip" data-kind="all" aria-pressed="true">{t(locale, 'filterAll')}</button>
+		<button type="button" class="ra-chip" data-kind="new" aria-pressed="false">{t(locale, 'filterNew')}</button>
+		<button type="button" class="ra-chip" data-kind="update" aria-pressed="false">{t(locale, 'filterUpdate')}</button>
+		<button type="button" class="ra-clear" data-clear hidden aria-label={t(locale, 'clearFilter')}></button>
+	</div>
+
+	<div class="ra-body">
+		<div class="ra-main">
+			<div class="ra-card">
+				<div role="table" aria-label={t(locale, 'listLabel')}>
+					<div role="row" class="ra-row ra-head">
+						<span role="columnheader">{t(locale, 'colDate')}</span>
+						<span role="columnheader">{t(locale, 'colKind')}</span>
+						<span role="columnheader">{t(locale, 'colTitle')}</span>
+						<span role="columnheader" class="ra-series">{t(locale, 'colSeries')}</span>
+					</div>
+					<div class="ra-rows" data-rows>
+						{
+							first.map((r) => (
+								<div role="row" class="ra-row">
+									<span role="cell" class="ra-date">{fmt(r.d)}</span>
+									<span role="cell">
+										<span class="ra-badge">{t(locale, r.group ? 'kindUpdate' : 'kindNew')}</span>
+									</span>
+									<span role="cell" class="ra-title">
+										{r.href ? <a href={r.href} title={r.title}>{r.title}</a> : <span title={r.title}>{r.title}</span>}
+									</span>
+									<span role="cell" class="ra-series ra-where">{r.where}</span>
+								</div>
+							))
+						}
+					</div>
+				</div>
+			</div>
+			<div class="ra-foot">
+				<div class="ra-pager">
+					<button type="button" class="ra-page-btn" data-prev aria-disabled="true">{t(locale, 'prev')}</button>
+					<span class="ra-page" data-page aria-live="polite">
+						{t(locale, 'pageOf', { from: 1, to: Math.min(PER, total), total })}
+					</span>
+					<button type="button" class="ra-page-btn" data-next aria-disabled={String(total <= PER)}>{t(locale, 'next')}</button>
+				</div>
+				<a class="ra-rss" href={`${base}${locale === 'en' ? '/en' : ''}/rss.xml`}>{t(locale, 'rss')}</a>
+			</div>
+		</div>
+
+		<div class="ra-side" data-side hidden>
+			<div class="ra-card">
+				<div class="ra-card-head">
+					<span>{t(locale, 'monthsTitle')}</span>
+					<span data-range></span>
+				</div>
+				<div class="ra-months" data-months role="group" aria-label={t(locale, 'monthsLabel')}></div>
+			</div>
+			<div class="ra-legend">
+				<span class="ra-scale">
+					{t(locale, 'less')}
+					<i class="ra-l0"></i><i class="ra-l1"></i><i class="ra-l2"></i><i class="ra-l3"></i><i class="ra-l4"></i>
+					{t(locale, 'more')}
+				</span>
+				<span class="ra-last" data-last></span>
+			</div>
+		</div>
+	</div>
+
+	{
+		versions.length > 1 && (
+			<div class="ra-card ra-versions">
+				<div class="ra-versions-head">
+					<div class="ra-versions-title">
+						<h3>{t(locale, 'versionsTitle')}</h3>
+						{newest && <span>{t(locale, 'versionsLine', { v: newest.v, n: newest.n })}</span>}
+					</div>
+					<a href={`${base}${locale === 'en' ? '/en' : ''}/about/principles/`}>{t(locale, 'versionsHow')} →</a>
+				</div>
+				<div class="ra-bands" role="group" aria-label={t(locale, 'versionsLabel')}>
+					{versions.map((v, i) => (
+						<button
+							type="button"
+							class={`ra-band ra-band-${v.k === 'docs' ? 'docs' : Math.min(i, 2)}`}
+							data-ver={v.k}
+							aria-pressed="false"
+							style={`flex-grow: ${v.n}`}
+						>
+							<span class="ra-band-name">{versionName(v)}</span>
+							<span>{t(locale, 'groupCount', { n: v.n })}</span>
+						</button>
+					))}
+				</div>
+				<p class="ra-note">{t(locale, 'versionsNote')}</p>
+			</div>
+		)
+	}
+	<script type="application/json" data-ra-data set:html={json} />
+</div>
+
+<script>
+	type Post = { d: string; t: string; h: string; s: string; k: string };
+	type Update = { d: string; note: string; posts: { t: string; h: string; s: string }[] };
+	type Data = {
+		locale: 'ko' | 'en';
+		posts: Post[];
+		updates: Update[];
+		versions: { k: string; name: string }[];
+		strings: Record<string, string>;
+	};
+	type Ev = { type: 'new' | 'update' | 'group'; d: string; t: string; h?: string; s: string; k?: string; n?: number };
+
+	const PER = 8;
+	const fill = (text: string, vars: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+	const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+		const node = document.createElement(tag);
+		if (cls) node.className = cls;
+		if (text !== undefined) node.textContent = text;
+		return node;
+	};
+
+	function setup(root: HTMLElement) {
+		const source = root.querySelector<HTMLScriptElement>('[data-ra-data]');
+		if (!source?.textContent) return;
+		const D: Data = JSON.parse(source.textContent);
+		const S = D.strings;
+		const st: { kind: string; month: string | null; group: string | null; ver: string | null; page: number } = {
+			kind: 'all',
+			month: null,
+			group: null,
+			ver: null,
+			page: 0,
+		};
+
+		const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+		const thisMonth = today.slice(0, 7);
+		const ym = (d: string) => d.slice(0, 7);
+		const monthNames = (m: string, style: 'short' | 'long') =>
+			new Intl.DateTimeFormat('en', { month: style, timeZone: 'UTC' }).format(new Date(`${m}-01T00:00:00Z`));
+		const monthShort = (m: string) => fill(S.monthShort, { m: Number(m.slice(5, 7)), mon: monthNames(m, 'short') });
+		const monthLong = (m: string) =>
+			fill(S.monthLong, { y: m.slice(0, 4), m: Number(m.slice(5, 7)), mon: monthNames(m, 'long') });
+		const fmt = (d: string) => (d.slice(0, 4) === today.slice(0, 4) ? d.slice(5) : d).replaceAll('-', '.');
+		const addMonth = (m: string, n: number) => {
+			const y = Number(m.slice(0, 4));
+			const mo = Number(m.slice(5, 7)) - 1 + n;
+			return `${y + Math.floor(mo / 12)}-${String((((mo % 12) + 12) % 12) + 1).padStart(2, '0')}`;
+		};
+
+		const newEv: Ev[] = D.posts.map((p) => ({ type: 'new', d: p.d, t: p.t, h: p.h, s: p.s, k: p.k }));
+		const upEv: Ev[] = [];
+		const groups: Ev[] = D.updates.map((u, i) => {
+			u.posts.forEach((p) => upEv.push({ type: 'update', d: u.d, t: p.t, h: p.h, s: p.s, n: i }));
+			return { type: 'group', d: u.d, t: `${u.note} →`, s: fill(S.groupCount, { n: u.posts.length }), n: i };
+		});
+
+		const rowsBox = root.querySelector<HTMLElement>('[data-rows]')!;
+		const pageBox = root.querySelector<HTMLElement>('[data-page]')!;
+		const prevBtn = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+		const nextBtn = root.querySelector<HTMLButtonElement>('[data-next]')!;
+		const clearBtn = root.querySelector<HTMLButtonElement>('[data-clear]')!;
+		const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-kind]')];
+		const bands = [...root.querySelectorAll<HTMLButtonElement>('[data-ver]')];
+		const side = root.querySelector<HTMLElement>('[data-side]')!;
+		const monthsBox = root.querySelector<HTMLElement>('[data-months]')!;
+		const rangeBox = root.querySelector<HTMLElement>('[data-range]')!;
+		const lastBox = root.querySelector<HTMLElement>('[data-last]')!;
+
+		// 월별 기록: 첫 글이 나온 달부터 이번 달까지(최근 6개월까지), 6칸이 안 차면 다음 달 한 칸을 점선으로 더합니다.
+		const amount: Record<string, number> = {};
+		newEv.concat(upEv).forEach((e) => (amount[ym(e.d)] = (amount[ym(e.d)] || 0) + 1));
+		const firstMonth = newEv.reduce((a, e) => (ym(e.d) < a ? ym(e.d) : a), thisMonth);
+		const months: string[] = [];
+		for (let m = firstMonth; m <= thisMonth; m = addMonth(m, 1)) months.push(m);
+		while (months.length > 6) months.shift();
+		if (months.length < 6) months.push(addMonth(thisMonth, 1));
+		const level = (n: number) => (n >= 31 ? 4 : n >= 11 ? 3 : n >= 4 ? 2 : n >= 1 ? 1 : 0);
+		const dot = (m: string) => m.replace('-', '.');
+		rangeBox.textContent = `${dot(months[0])} ~ ${dot(months[months.length - 1])}`;
+		monthsBox.style.gridTemplateRows = `repeat(${Math.ceil(months.length / 2)}, minmax(0, 1fr))`;
+		const last = newEv.concat(upEv).reduce((a, e) => (e.d > a ? e.d : a), '');
+		if (last) {
+			const day = fill(S.dayLabel, {
+				m: Number(last.slice(5, 7)),
+				d: Number(last.slice(8, 10)),
+				mon: monthNames(ym(last), 'short'),
+			});
+			lastBox.textContent = fill(S.lastUpdate, { date: day });
+		}
+		const monthBtns = months.map((m, i) => {
+			const future = m > thisMonth;
+			const n = amount[m] || 0;
+			const b = el('button', `ra-month ra-l${future ? 'f' : level(n)}`);
+			b.type = 'button';
+			if (months.length % 2 === 1 && i === 0) b.style.gridColumn = 'span 2';
+			if (m === thisMonth) b.classList.add('ra-now');
+			b.append(el('span', 'ra-month-name', i === 0 || m.endsWith('-01') ? monthLong(m) : monthShort(m)));
+			b.append(el('span', 'ra-month-tag', m === thisMonth ? S.thisMonth : future ? S.nextMonth : ''));
+			const tip = future ? `${monthLong(m)}, ${S.nextMonth}` : n ? fill(S.monthTip, { month: monthLong(m) }) : fill(S.monthEmpty, { month: monthLong(m) });
+			b.title = tip;
+			b.setAttribute('aria-label', tip);
+			if (future || !n) b.setAttribute('aria-disabled', 'true');
+			b.dataset.month = m;
+			b.addEventListener('click', () => {
+				if (future || !n) return;
+				set({ month: st.month === m ? null : m, group: null, ver: null, page: 0 });
+			});
+			monthsBox.append(b);
+			return b;
+		});
+		side.hidden = false;
+
+		function set(patch: Partial<typeof st>) {
+			Object.assign(st, patch);
+			render();
+		}
+
+		function row(e: Ev) {
+			const r = el('div', 'ra-row');
+			r.setAttribute('role', 'row');
+			const cell = (cls?: string) => {
+				const c = el('span', cls);
+				c.setAttribute('role', 'cell');
+				r.append(c);
+				return c;
+			};
+			cell('ra-date').textContent = fmt(e.d);
+			cell().append(el('span', 'ra-badge', e.type === 'new' ? S.kindNew : S.kindUpdate));
+			const title = cell('ra-title');
+			if (e.type === 'group') {
+				const b = el('button', 'ra-group', e.t);
+				b.type = 'button';
+				b.title = e.t;
+				b.addEventListener('click', () => set({ group: String(e.n), month: null, ver: null, page: 0 }));
+				title.append(b);
+			} else {
+				const a = el('a', undefined, e.t);
+				a.href = e.h!;
+				a.title = e.t;
+				title.append(a);
+			}
+			cell('ra-series ra-where').textContent = e.s;
+			return r;
+		}
+
+		function render() {
+			let list: Ev[];
+			if (st.ver) list = newEv.filter((e) => e.k === st.ver);
+			else if (st.group !== null) list = upEv.filter((e) => String(e.n) === st.group);
+			else if (st.month) list = newEv.concat(upEv).filter((e) => ym(e.d) === st.month);
+			else list = newEv.concat(groups);
+			if (st.group === null && !st.ver)
+				list = list.filter((e) => st.kind === 'all' || (st.kind === 'new' ? e.type === 'new' : e.type !== 'new'));
+			const rank = (e: Ev) => (e.type === 'new' ? 1 : 0);
+			list = [...list].sort((p, q) => (p.d === q.d ? rank(p) - rank(q) : p.d < q.d ? 1 : -1));
+
+			const pages = Math.max(1, Math.ceil(list.length / PER));
+			st.page = Math.min(st.page, pages - 1);
+			rowsBox.replaceChildren(...list.slice(st.page * PER, st.page * PER + PER).map(row));
+			pageBox.textContent = list.length
+				? fill(S.pageOf, { from: st.page * PER + 1, to: Math.min(list.length, st.page * PER + PER), total: list.length })
+				: S.empty;
+			prevBtn.setAttribute('aria-disabled', String(st.page === 0));
+			nextBtn.setAttribute('aria-disabled', String(st.page >= pages - 1));
+
+			const filtered = st.group !== null || !!st.ver;
+			chips.forEach((c) => c.setAttribute('aria-pressed', String(!filtered && st.kind === c.dataset.kind)));
+			monthBtns.forEach((b) => b.setAttribute('aria-pressed', String(st.month === b.dataset.month)));
+			bands.forEach((b) => {
+				b.setAttribute('aria-pressed', String(st.ver === b.dataset.ver));
+				b.classList.toggle('ra-dim', !!st.ver && st.ver !== b.dataset.ver);
+			});
+
+			let label = '';
+			if (st.ver) {
+				const name = D.versions.find((v) => v.k === st.ver)?.name ?? '';
+				label = fill(S.filterVersion, { name: fill(S.versionPosts, { name }), n: list.length });
+			} else if (st.group !== null) {
+				label = fill(S.filterGroup, { date: fmt(D.updates[Number(st.group)].d), n: list.length });
+			} else if (st.month) label = fill(S.filterMonth, { month: monthLong(st.month) });
+			clearBtn.hidden = !label;
+			clearBtn.textContent = label ? `${label} ✕` : '';
+		}
+
+		chips.forEach((c) => c.addEventListener('click', () => set({ kind: c.dataset.kind!, group: null, ver: null, page: 0 })));
+		bands.forEach((b) =>
+			b.addEventListener('click', () => set({ ver: st.ver === b.dataset.ver ? null : b.dataset.ver!, month: null, group: null, page: 0 }))
+		);
+		clearBtn.addEventListener('click', () => set({ month: null, group: null, ver: null, page: 0 }));
+		prevBtn.addEventListener('click', () => st.page > 0 && set({ page: st.page - 1 }));
+		nextBtn.addEventListener('click', () => set({ page: st.page + 1 }));
+		render();
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-ra]').forEach(setup);
+</script>
+
+<style is:global>
+	.ra {
+		--ra-line: var(--sl-color-gray-5);
+		--ra-soft: var(--sl-color-gray-6);
+		--ra-panel: var(--sl-color-black);
+		--ra-g0: var(--sl-color-gray-6);
+		--ra-g1: #1f5a43;
+		--ra-g2: #26734f;
+		--ra-g3: #2b8a63;
+		--ra-g4: #3fcf8e;
+		--ra-g-text: #ffffff;
+		--ra-g4-text: #0b1f16;
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		margin-top: 1rem;
+	}
+	[data-theme='light'] .ra {
+		--ra-g1: #c6ecd9;
+		--ra-g2: #8fd6b1;
+		--ra-g3: #3fb07a;
+		--ra-g4: #1f7a50;
+		--ra-g-text: #0b1f16;
+		--ra-g4-text: #ffffff;
+	}
+	.ra [hidden] {
+		display: none !important;
+	}
+	.ra :is(button, a):focus-visible {
+		outline: 2px solid var(--sl-color-text-accent);
+		outline-offset: 2px;
+	}
+
+	.ra-chips {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 2.25rem;
+	}
+	.ra-chip,
+	.ra-clear,
+	.ra-page-btn {
+		min-height: 2.25rem;
+		padding: 0.375rem 1rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 999px;
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.ra-chip[aria-pressed='true'] {
+		border-color: var(--sl-color-accent-high);
+		background: var(--sl-color-accent-high);
+		color: var(--sl-color-black);
+	}
+	.ra-clear {
+		border-color: var(--sl-color-white);
+		background: var(--sl-color-white);
+		color: var(--sl-color-black);
+	}
+
+	.ra-body {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 1.5rem;
+	}
+	.ra-main {
+		flex: 1 1 32rem;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+	.ra-side {
+		flex: 1 1 17rem;
+		max-width: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+	@media (min-width: 72rem) {
+		.ra-side {
+			flex: 0 0 18.75rem;
+		}
+	}
+	.ra-card {
+		padding: 1rem;
+		border: 1px solid var(--ra-line);
+		border-radius: 0.625rem;
+		background: var(--ra-panel);
+	}
+
+	.ra-row {
+		display: grid;
+		grid-template-columns: 3.25rem 4.75rem minmax(0, 1fr) 6.5rem;
+		column-gap: 0.75rem;
+		align-items: center;
+		height: 2.75rem;
+		border-bottom: 1px solid var(--ra-soft);
+	}
+	.ra-head {
+		height: 2rem;
+		border-bottom-color: var(--ra-line);
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+	}
+	.ra-rows {
+		min-height: calc(8 * 2.75rem);
+	}
+	.ra-rows .ra-row:last-child {
+		border-bottom: 0;
+	}
+	.ra-date {
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-xs);
+		font-variant-numeric: tabular-nums;
+	}
+	.ra-badge {
+		padding: 0.125rem 0.5rem;
+		border-radius: 999px;
+		background: var(--ra-soft);
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+		white-space: nowrap;
+	}
+	.ra-title {
+		min-width: 0;
+	}
+	.ra-title > :is(a, span, button) {
+		display: block;
+		overflow: hidden;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--sl-color-white);
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		text-align: start;
+		text-decoration: none;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.ra-title > button {
+		cursor: pointer;
+	}
+	.ra-title > :is(a, button):hover {
+		color: var(--sl-color-text-accent);
+	}
+	.ra-where {
+		overflow: hidden;
+		min-width: 0;
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-xs);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	@media (max-width: 40rem) {
+		.ra-row {
+			grid-template-columns: 3rem 4.25rem minmax(0, 1fr);
+		}
+		.ra-series {
+			display: none;
+		}
+	}
+
+	.ra-foot {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.75rem;
+		font-size: var(--sl-text-sm);
+	}
+	.ra-pager {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+	}
+	.ra-page-btn {
+		padding-inline: 0.875rem;
+		color: var(--sl-color-white);
+	}
+	.ra-page-btn[aria-disabled='true'] {
+		color: var(--sl-color-gray-4);
+		cursor: default;
+	}
+	.ra-page {
+		color: var(--sl-color-gray-3);
+		font-variant-numeric: tabular-nums;
+	}
+	.ra-rss {
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.ra-card-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		height: 2rem;
+		border-bottom: 1px solid var(--ra-line);
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-xs);
+	}
+	.ra-card-head span:first-child {
+		font-weight: 600;
+	}
+	.ra-months {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+		box-sizing: border-box;
+		height: calc(8 * 2.75rem);
+		padding-top: 0.5rem;
+	}
+	.ra-months .ra-month {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		align-items: flex-start;
+		min-height: 3rem;
+		padding: 0.625rem 0.75rem;
+		border: 2px solid transparent;
+		border-radius: 0.5rem;
+		color: var(--ra-g-text);
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
+	}
+	.ra-months .ra-month[aria-disabled='true'] {
+		cursor: default;
+	}
+	.ra-months .ra-month-name {
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+	}
+	.ra-months .ra-month-tag {
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+	}
+	.ra-months .ra-lf {
+		border: 1px dashed var(--sl-color-gray-4);
+		background: transparent;
+		color: var(--sl-color-gray-3);
+	}
+	.ra-months .ra-now {
+		border-color: var(--sl-color-accent-high);
+	}
+	.ra-months .ra-month[aria-pressed='true'] {
+		border-color: var(--sl-color-white);
+	}
+	.ra .ra-l0 {
+		background: var(--ra-g0);
+		color: var(--sl-color-gray-3);
+	}
+	.ra .ra-l1 {
+		background: var(--ra-g1);
+	}
+	.ra .ra-l2 {
+		background: var(--ra-g2);
+	}
+	.ra .ra-l3 {
+		background: var(--ra-g3);
+	}
+	.ra .ra-l4 {
+		background: var(--ra-g4);
+		color: var(--ra-g4-text);
+	}
+
+	.ra-legend {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.375rem 0.75rem;
+		min-height: 2.25rem;
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-xs);
+	}
+	.ra-scale {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+	.ra-scale i {
+		width: 0.75rem;
+		height: 0.75rem;
+		border-radius: 3px;
+	}
+	.ra-last {
+		color: var(--sl-color-gray-2);
+	}
+
+	.ra-versions {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+	.ra-versions-head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.375rem 1rem;
+	}
+	.ra-versions-head a {
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.ra-versions-title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.375rem 0.75rem;
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+	}
+	.ra-versions-title h3 {
+		margin: 0;
+		color: var(--sl-color-white);
+		font-size: var(--sl-text-base);
+	}
+	.ra-bands {
+		display: flex;
+		gap: 0.25rem;
+		height: 3rem;
+	}
+	.ra-band {
+		flex-shrink: 1;
+		flex-basis: 0;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		padding: 0 0.875rem;
+		overflow: hidden;
+		border: 2px solid transparent;
+		border-radius: 0.5rem;
+		font: inherit;
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	.ra-band-name {
+		overflow: hidden;
+		font-size: var(--sl-text-sm);
+		font-weight: 700;
+		text-overflow: ellipsis;
+	}
+	.ra-band-0 {
+		background: var(--sl-color-accent-high);
+		color: var(--sl-color-black);
+	}
+	.ra-band-1 {
+		background: var(--sl-color-accent);
+		color: #ffffff;
+	}
+	.ra-band-2 {
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-white);
+	}
+	.ra-band-docs {
+		background: var(--ra-soft);
+		color: var(--sl-color-gray-2);
+	}
+	.ra-band[aria-pressed='true'] {
+		border-color: var(--sl-color-white);
+	}
+	.ra-band.ra-dim {
+		opacity: 0.45;
+	}
+	.ra-note {
+		margin: 0;
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-xs);
+		line-height: 1.6;
+	}
+	@media (max-width: 40rem) {
+		.ra-bands {
+			flex-direction: column;
+			height: auto;
+		}
+		.ra-band {
+			flex: none;
+			min-height: 2.75rem;
+		}
+	}
+</style>

@@ -1,0 +1,61 @@
+## results/960-dsl-rollover.txt
+### GET /.ds-notes-tsds-unmanaged-*/_lifecycle/explain
+{"indices":{".ds-notes-tsds-unmanaged-2026.12.14-000001":{"index":".ds-notes-tsds-unmanaged-2026.12.14-000001","managed_by_lifecycle":true,"index_creation_date_millis":1797234070303,"time_since_index_creation":"30.54s","minimum_lifecycle_enabled":true}}}
+### GET /_data_stream/notes-tsds-unmanaged/_lifecycle
+{"global_retention":{},"data_streams":[{"name":"notes-tsds-unmanaged","minimum_lifecycle_enabled":true}]}
+### POST /notes-tsds-metrics/_rollover
+{"acknowledged":true,"shards_acknowledged":true,"old_index":".ds-notes-tsds-metrics-2026.12.14-000001","new_index":".ds-notes-tsds-metrics-2026.12.14-000002","rolled_over":true,"dry_run":false,"lazy":false,"conditions":{}}
+### POST /notes-tsds-ilmpinned/_rollover
+{"acknowledged":true,"shards_acknowledged":true,"old_index":".ds-notes-tsds-ilmpinned-2026.12.14-000001","new_index":".ds-notes-tsds-ilmpinned-2026.12.14-000002","rolled_over":true,"dry_run":false,"lazy":false,"conditions":{}}
+### GET /_data_stream/notes-tsds-metrics,notes-tsds-ilmpinned?filter_path=data_streams.name,data_streams.indices.index_name,data_streams.indices.managed_by,data_streams.indices.prefer_ilm,data_streams.next_generation_managed_by
+{"data_streams":[{"name":"notes-tsds-ilmpinned","indices":[{"index_name":".ds-notes-tsds-ilmpinned-2026.12.14-000001","managed_by":"Index Lifecycle Management","prefer_ilm":true},{"index_name":".ds-notes-tsds-ilmpinned-2026.12.14-000002","managed_by":"Index Lifecycle Management","prefer_ilm":true}],"next_generation_managed_by":"Index Lifecycle Management"},{"name":"notes-tsds-metrics","indices":[{"index_name":".ds-notes-tsds-metrics-2026.12.14-000001","managed_by":"Index Lifecycle Management","prefer_ilm":true},{"index_name":".ds-notes-tsds-metrics-2026.12.14-000002","managed_by":"Data stream lifecycle","prefer_ilm":false}],"next_generation_managed_by":"Data stream lifecycle"}]}
+### GET /.ds-notes-tsds-metrics-*/_settings/index.lifecycle.*?flat_settings
+{".ds-notes-tsds-metrics-2026.12.14-000002":{"settings":{"index.lifecycle.name":"metrics","index.lifecycle.prefer_ilm":"false"}},".ds-notes-tsds-metrics-2026.12.14-000001":{"settings":{"index.lifecycle.name":"metrics"}}}
+### GET /.ds-notes-tsds-metrics-*/_lifecycle/explain
+{"indices":{".ds-notes-tsds-metrics-2026.12.14-000001":{"index":".ds-notes-tsds-metrics-2026.12.14-000001","managed_by_lifecycle":false,"unmanaged_reason":"Index [.ds-notes-tsds-metrics-2026.12.14-000001] is managed by Index Lifecycle Management (ILM) policy [metrics], you can switch to data stream lifecycle by setting prefer_ilm to false."},".ds-notes-tsds-metrics-2026.12.14-000002":{"index":".ds-notes-tsds-metrics-2026.12.14-000002","managed_by_lifecycle":true,"index_creation_date_millis":1797234100907,"time_since_index_creation":"364ms","minimum_lifecycle_enabled":true}}}
+## results/960-lookup.txt
+### GET /notes-lookup2/_ilm/explain
+{"indices":{"notes-lookup2":{"index":"notes-lookup2","managed":false,"unmanaged_reason":"Index [notes-lookup2] is a lookup index, which is not compatible with lifecycle management."}}}
+### POST /notes-lookup2/_ilm/retry
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"index [notes-lookup2] is a lookup index and cannot be managed by ILM"}],"type":"illegal_argument_exception","reason":"index [notes-lookup2] is a lookup index and cannot be managed by ILM"},"status":400}
+### POST /_ilm/move/notes-lookup2
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"index [notes-lookup2] is a lookup index and cannot be managed by ILM"}],"type":"illegal_argument_exception","reason":"index [notes-lookup2] is a lookup index and cannot be managed by ILM"},"status":400}
+### GET /_cat/indices/notes-lookup2,notes-plain-ttl?h=index&ignore_unavailable=true
+notes-plain-ttl
+notes-lookup2
+
+## results/960-pipeline-size.txt
+### PUT /_ingest/pipeline/notes-big2
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"pipeline request body of size [1mb] exceeds the maximum allowed size of [1mb]; this limit is controlled by the [ingest.pipeline.max_pipeline_size] setting"}],"type":"illegal_argument_exception","reason":"pipeline request body of size [1mb] exceeds the maximum allowed size of [1mb]; this limit is controlled by the [ingest.pipeline.max_pipeline_size] setting"},"status":400}
+### PUT /_ingest/pipeline/notes-big
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"pipeline request body of size [1mb] exceeds the maximum allowed size of [1mb]; this limit is controlled by the [ingest.pipeline.max_pipeline_size] setting"}],"type":"illegal_argument_exception","reason":"pipeline request body of size [1mb] exceeds the maximum allowed size of [1mb]; this limit is controlled by the [ingest.pipeline.max_pipeline_size] setting"},"status":400}
+### POST /_ingest/pipeline/notes-big/_simulate?filter_path=docs.doc._source.msg
+{"docs":[{"doc":{"_source":{"msg":"ok"}}}]}
+## results/960-pipeline-count.txt
+pipelines now: 18
+### PUT /_ingest/pipeline/notes-big
+{"acknowledged":true}
+### PUT /_cluster/settings
+{"acknowledged":true,"persistent":{"ingest":{"pipeline":{"max_pipelines":"23"}}},"transient":{}}
+### PUT /_ingest/pipeline/notes-new
+{"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"could not create pipeline [notes-new] because the maximum number of pipelines [23] would be exceeded; this limit is controlled by the [ingest.pipeline.max_pipelines] setting"}],"type":"illegal_argument_exception","reason":"could not create pipeline [notes-new] because the maximum number of pipelines [23] would be exceeded; this limit is controlled by the [ingest.pipeline.max_pipelines] setting"},"status":400}
+### PUT /_ingest/pipeline/notes-small
+{"acknowledged":true}
+### PUT /_cluster/settings
+{"acknowledged":true,"persistent":{},"transient":{}}
+## results/960-optout.txt
+### PUT /_cluster/settings
+{"acknowledged":true,"persistent":{"data_streams":{"lifecycle":{"prefer_by_default":{"metrics_enabled":"false"}}}},"transient":{}}
+### POST /notes-tsds-metrics/_rollover?filter_path=new_index
+{"new_index":".ds-notes-tsds-metrics-2026.12.14-000003"}
+### PUT /_cluster/settings
+{"acknowledged":true,"persistent":{"data_streams":{"lifecycle":{"minimum":{"enabled":"false"}}}},"transient":{}}
+### GET /_data_stream/notes-tsds-metrics,notes-tsds-unmanaged?filter_path=data_streams.name,data_streams.indices.index_name,data_streams.indices.managed_by,data_streams.indices.prefer_ilm,data_streams.next_generation_managed_by
+{"data_streams":[{"name":"notes-tsds-metrics","indices":[{"index_name":".ds-notes-tsds-metrics-2026.12.14-000001","managed_by":"Index Lifecycle Management","prefer_ilm":true},{"index_name":".ds-notes-tsds-metrics-2026.12.14-000002","managed_by":"Index Lifecycle Management","prefer_ilm":false},{"index_name":".ds-notes-tsds-metrics-2026.12.14-000003","managed_by":"Index Lifecycle Management","prefer_ilm":true}],"next_generation_managed_by":"Index Lifecycle Management"},{"name":"notes-tsds-unmanaged","indices":[{"index_name":".ds-notes-tsds-unmanaged-2026.12.14-000001","managed_by":"Unmanaged","prefer_ilm":true}],"next_generation_managed_by":"Unmanaged"}]}
+### PUT /_cluster/settings
+{"acknowledged":true,"persistent":{},"transient":{}}
+### GET /_data_stream/notes-tsds-unmanaged?filter_path=data_streams.indices.managed_by
+{"data_streams":[{"indices":[{"managed_by":"Data stream lifecycle"}]}]}
+## dense_vector formats
+### POST /notes-vec/_search?filter_path=hits.hits._id,hits.hits.fields,hits.hits._source
+{"hits":{"hits":[{"_id":"1","_source":{"v":"P4AAAEAAAABAQAAA"},"fields":{"v":["P4AAAEAAAABAQAAA"]}},{"_id":"2","_source":{"v":[1.0,2.0,3.0]},"fields":{"v":["P4AAAEAAAABAQAAA"]}}]}}

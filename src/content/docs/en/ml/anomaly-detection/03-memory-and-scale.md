@@ -1,7 +1,7 @@
 ---
 title: Memory and scale
 description: The settings to check first as jobs grow, including model_memory_limit, model pruning, results and snapshot retention, model plot and ML node layout.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 03. Memory and scale
   order: 3
@@ -96,6 +96,6 @@ A job opens only once it is assigned to an ML node. If you want it to wait inste
 ## References
 
 - [Working with anomaly detection at scale](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)
-- [Estimate job model memory usage (API)](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-estimate-model-memory)
-- [Update an anomaly detection job (API)](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-update-job)
+- [Estimate job model memory usage (API)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-estimate-model-memory)
+- [Update an anomaly detection job (API)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job)
 - [Generating alerts for anomaly detection jobs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)

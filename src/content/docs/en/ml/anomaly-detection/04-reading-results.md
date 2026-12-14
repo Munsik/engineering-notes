@@ -1,7 +1,7 @@
 ---
 title: Reading the results
 description: The difference between bucket, record and influencer results, how anomaly scores are set and renormalized, severity bands, and how to read a job with several detectors.
-translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -159,5 +159,5 @@ Run as is against the `response_code_rates` job from the [lab](../08-hands-on-la
 
 - [View the results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results)
 - [Anomaly score explanation](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-explain)
-- [Get anomaly records (API)](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records)
+- [Get anomaly records (API)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)
 - [Tutorial: Getting started with anomaly detection](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)

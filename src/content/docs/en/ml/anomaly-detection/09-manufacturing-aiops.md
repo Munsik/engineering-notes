@@ -1,7 +1,7 @@
 ---
 title: "Use case: from anomaly detection to AI analysis and approval on a factory production network"
 description: Designing 13 anomaly detection jobs on MES logs, APM and host metrics from a manufacturing site, then calling a Workflow from the alert rule for first-pass AI analysis, an operator's decision and follow-up actions, in the order the production decisions have to be made.
-translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -772,7 +772,7 @@ PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
 
 - In Kibana **Applications**, go to **Anomaly detection** → **Create Job** → choose the environment. One job is created per environment, and it starts training on the most recent four weeks of data ([APM and ML](https://www.elastic.co/docs/solutions/observability/apm/machine-learning)).
 - Service health indicators appear only for transaction types `request` and `page-load`.
-- The transaction count drop (low count) detector is included in APM jobs created from Elastic Stack 9.6 (GA). Jobs created earlier do not have it, and adding it means deleting and recreating the environment's APM job (existing results and models are lost). On 9.5 and earlier, or if recreating the job is hard, A2 fills the gap ([Detect low transaction counts](https://www.elastic.co/docs/solutions/observability/apm/machine-learning#apm-ml-low-transaction-count)).
+- The transaction count drop (low count) detector is included in APM jobs created from Elastic Stack 9.6 (GA). Jobs created earlier do not have it, and adding it means deleting and recreating the environment's APM job (existing results and models are lost). Closing it is not enough. After recreating it, select low transaction count under **Detector types** in each existing APM anomaly rule and save, or no alert fires. On 9.5 and earlier, or if recreating the job is hard, A2 fills the gap ([Detect low transaction counts](https://www.elastic.co/docs/solutions/observability/apm/machine-learning#apm-ml-low-transaction-count)).
 
 ### A2. Key MES transactions `mes-apm-key-tx`
 

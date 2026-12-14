@@ -1,14 +1,16 @@
 ---
 title: Elastic Stack
-description: Design and operating decisions for building and running Search, Observability and Security on the Elastic Stack, organized into collections by business problem.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+description: Design and operating decisions for building and running Search, Observability and Security on the Elastic Stack, organized into series by business problem.
+translatedFrom: ef9c050b823c70cae5828ddaff88c0c062962be0
 ---
 
 Elastic delivers Search, Observability and Security on top of a single engine, Elasticsearch ([Elastic](https://www.elastic.co/)). The use cases differ, but all of them collect, store and search data, so most operating problems are shared: shard design, ingest architecture, incident response, change management.
-This area covers those problems, one business problem per collection. For what each feature does, the official documentation is the place to go. These pages cover the settings and procedures you have to work out yourself when you build and run the platform.
+These pages cover those problems, one business problem per series. For what each feature does, the official documentation is the place to go. These pages cover the settings and procedures you have to work out yourself when you build and run the platform.
+
+None of this replaces Elastic's official documentation or support. It is what I checked and decided myself, so it may differ from Elastic's official position. For features and settings, the official documentation is the reference.
 
 :::note[Scope]
-- Elastic Stack 9.x. The official documentation was rechecked in November 2026. Each collection and article states the version it covers and the GA status of each feature.
+- Elastic Stack 9.x. The official documentation was rechecked in November 2026. Each series and article states the version it covers and the GA status of each feature.
 - Differences between deployment types (self-managed, Elastic Cloud Hosted and others) are noted in each article.
 :::
 
@@ -16,7 +18,7 @@ This area covers those problems, one business problem per collection. For what e
 
 The Elastic Stack is a set of products for collecting, storing, searching and visualizing data. Every deployment includes Elasticsearch and Kibana, and ingest products such as Elastic Agent and Logstash are added depending on the use case ([The Elastic Stack](https://www.elastic.co/docs/get-started/the-stack)).
 
-| Component | What it does | Main collections |
+| Component | What it does | Main series |
 | --- | --- | --- |
 | Elasticsearch | Stores, searches and analyzes data. Runs as a cluster of nodes and stores each index as shards | [Data design](../data/), [Operations](../operations/), [Search](../search/), [Security and access control](../access/) |
 | Kibana | UI, dashboards, alerting rules, Agent Builder and Workflows, Stack management | [Change management](../change/), [Alerting design](../detection/), [Anomaly Detection in Production](../ml/anomaly-detection/), [Search](../search/) |
@@ -24,9 +26,9 @@ The Elastic Stack is a set of products for collecting, storing, searching and vi
 | Logstash | Transforms and relays data | [Ingest](../ingest/) |
 | Elastic Inference Service (EIS) | An Elastic Cloud service for embeddings, reranking and LLMs without ML nodes | [Search](../search/) |
 
-## Components and collections
+## Components and series
 
-The components are laid out in the order data flows through them, with the main collections in parentheses. Change management and access control apply to every component.
+The components are laid out in the order data flows through them, with the main series in parentheses. Change management and access control apply to every component.
 
 ```mermaid
 flowchart LR
@@ -38,9 +40,9 @@ flowchart LR
   end
 ```
 
-## Collections
+## Series
 
-| Collection | Problems covered |
+| Series | Problems covered |
 | --- | --- |
 | [Data design](../data/) | Shard internals, storage footprint, shard count and bulk, data tiers and retention, mappings and field count, metrics (TSDS) |
 | [Ingest](../ingest/) | Choosing a collector, where to parse, ingest without gaps, UDP syslog, count reconciliation, flow dashboards, sizing the ingest layer, Fleet at scale |
@@ -55,7 +57,7 @@ flowchart LR
 
 This is the order I recommend.
 
-- If you are building a new cluster, read [Data design](../data/), [Ingest](../ingest/) and [Operations](../operations/) in that order. The shard and tier decisions in the first collection feed into ingest sizing and operating thresholds.
+- If you are building a new cluster, read [Data design](../data/), [Ingest](../ingest/) and [Operations](../operations/) in that order. The shard and tier decisions in the first series feed into ingest sizing and operating thresholds.
 - If several departments will share the cluster or a security review is coming, read [Security and access control](../access/) early in the build. Roles and permission fields are hard to change later.
 - If you have just inherited a running cluster, start with [routine checks](../operations/01-daily-checks/) and [the first 30 minutes of an incident](../operations/10-incident-runbook/) in Operations.
 - If you are putting alerts into production, start with [Alerting design](../detection/). If you also run anomaly detection jobs, continue with [Anomaly Detection in Production](../ml/anomaly-detection/).

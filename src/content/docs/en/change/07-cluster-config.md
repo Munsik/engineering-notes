@@ -1,7 +1,7 @@
 ---
 title: Changing cluster configuration without changing the version
 description: Covers cluster configuration changes that are not version upgrades. What to check, and in what order, for rolling restarts, adding and removing nodes, replacing master-eligible nodes, changing node roles, replacing TLS certificates, license expiry, JDK and OS changes, plugins, dynamic cluster settings, roles and API keys, and replacing snapshot repositories.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 07. Cluster configuration
   order: 7
@@ -153,7 +153,7 @@ Keep these settings in Git as request files too, and change them through PRs. Th
 
 Roles, role mappings, API keys and service account tokens take effect as soon as they change. Get one wrong and users and collectors lose access right away.
 
-- Before changing a role, find the users, role mappings and API keys that use it. A REST API key works with a point-in-time snapshot of its creator's privileges ([Create an API key](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key)). Changing the creator's role does not change keys that already exist, so to narrow a key you have to create it again. The same applies to keys Kibana creates for rules and workflows ([Security and access control 04](../../access/04-api-keys/#when-the-owner-changes)).
+- Before changing a role, find the users, role mappings and API keys that use it. A REST API key works with a point-in-time snapshot of its creator's privileges ([Create an API key](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key)). Changing the creator's role does not change keys that already exist, so to narrow a key you have to create it again. The same applies to keys Kibana creates for rules and workflows ([Security and access control 04](../../access/04-api-keys/#when-the-owner-changes)).
 - Check API key expiry regularly. When keys used by collectors and automation expire, indexing or deployment stops without warning.
 
 ```console
@@ -196,6 +196,6 @@ Registering the same repository as writable on two clusters at the same time can
 - [Rolling restart](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures)
 - [Updating certificates](https://www.elastic.co/docs/deploy-manage/security/updating-certificates)
 - [Installing Elasticsearch (bundled JVM)](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/installing-elasticsearch)
-- [Voting configuration exclusions API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-post-voting-config-exclusions)
-- [Repository analysis API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-repository-analyze)
-- [Get SSL certificates API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ssl-certificates)
+- [Voting configuration exclusions API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-post-voting-config-exclusions)
+- [Repository analysis API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-repository-analyze)
+- [Get SSL certificates API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates)
