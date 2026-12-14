@@ -1,7 +1,7 @@
 ---
 title: Reading the results
 description: The difference between bucket, record and influencer results, how anomaly scores are set and renormalized, severity bands, and how to read a job with several detectors.
-translatedFrom: 92394e7c04fb4345c77d9e5d435a3e5dc0e438fd
+translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -11,7 +11,7 @@ Misreading the results leads to two kinds of mistakes. You pick the wrong entity
 Alert thresholds are also set on these scores, so you need to understand how they are calculated first.
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features that arrive in 9.6 are described from the documentation only, because 9.6 had not been released as of November 2026.
+Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I have not run them in the lab.
 :::
 
 ## Three kinds of results

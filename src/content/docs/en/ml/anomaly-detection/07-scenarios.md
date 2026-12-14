@@ -1,7 +1,7 @@
 ---
 title: 12 practical scenarios
 description: Based on the actual configuration of the anomaly detection jobs Elastic ships with Kibana, why each one picks its detectors and splits and how it handles noise, scenario by scenario.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -13,7 +13,7 @@ Adapt the field names and numbers to your own environment.
 For an example that picks and combines these jobs for one business environment and continues through the response after an alert, see [article 09, AIOps for a factory production network](../09-manufacturing-aiops/).
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the main branch of [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) on GitHub in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features that arrive in 9.6 are described from the documentation only, because 9.6 had not been released as of November 2026.
+Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the main branch of [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) on GitHub in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I have not run them in the lab.
 :::
 
 | # | Scenario | Setup |

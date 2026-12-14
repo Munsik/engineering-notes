@@ -1,7 +1,7 @@
 ---
 title: "How much smaller do logs get, and compared with what?"
 description: What best_compression, synthetic _source, logsdb and logsdb_columnar each shrink and what each gives up, measured on Elasticsearch 9.5.5 by loading the same synthetic logs with five settings.
-translatedFrom: 1080d598bcb4d10a739b6843cd9510fb77b78733
+translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -16,7 +16,7 @@ Where storage goes inside segment files is covered in [01. Segment lifecycle](..
 
 :::note[Scope]
 - Elasticsearch 9.5.5 (Lucene 10.5.1). The official documentation was rechecked in November 2026.
-- `logsdb` has been GA since 8.17 and is enabled by default for new `logs-*-*` data streams from 9.0. `columnar` and `logsdb_columnar` are tech preview in 9.5 ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
+- `logsdb` has been GA since 8.17 and is enabled by default for new `logs-*-*` data streams from 9.0. `columnar` and `logsdb_columnar` are tech preview in 9.5 and 9.6 ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). The defaults that changed in 9.6 are in [Columnar defaults changed in 9.6](#columnar-defaults-changed-in-96).
 - Synthetic `_source` requires an Enterprise license. Measurements used a trial license, and the behavior without a license was checked separately on a basic license.
 - The test environment is a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). The indexing client ran on the same machine, so treat indexing throughput and query latency as trends only. The size numbers can be taken as measured. Experiment code and results are in [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint).
 :::
@@ -227,6 +227,15 @@ PUT _index_template/app-logs
 ```
 
 To try `logsdb_columnar`, put `"index.mode": "logsdb_columnar"` in the same place. It is a preview feature and the mode cannot be changed after creation, so test it on a separate data stream first.
+
+### Columnar defaults changed in 9.6
+
+The measurements in this article are from 9.5.5. Columnar indices created on 9.6 differ in the following ways, and I have not measured them on 9.6 ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
+
+- `text` fields default to `index_options: docs`. They do not store positions or frequencies unless you set `index_phrases` or `position_increment_gap`.
+- `ignore_above` is accepted but has no effect. Every value is stored regardless of length, so a value longer than 32766 bytes fails the indexing request.
+- Values rejected by `ignore_malformed` go to the `<field>._on_failure` column.
+- Indices created before 9.6 keep the previous behavior for `ignore_above` and `ignore_malformed`.
 
 ### Existing data streams and integration data streams
 

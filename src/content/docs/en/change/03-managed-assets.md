@@ -1,7 +1,7 @@
 ---
 title: Do not edit managed assets directly
 description: Why and when hand-edited index templates, ingest pipelines, ILM policies, dashboards and prebuilt detection rules get reset after an upgrade or integration update, how to recognize managed assets, the @custom component template and pipeline layers, template priority, and the procedure for cleaning up an environment where they were already edited.
-translatedFrom: 302b4238ef50b1fdb11a2abc8022c97c238c2f67
+translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
 sidebar:
   label: 03. Managed assets
   order: 3
@@ -221,6 +221,21 @@ POST _index_template/_simulate_index/logs-nginx.access-production
 ## When upgrades change definitions
 
 In 9.3, the built-in ILM policy names changed. The old `logs`, `metrics` and `synthetics` policies were replaced by `logs@lifecycle`, `metrics@lifecycle` and `synthetics@lifecycle`. If neither policy was modified, Fleet moves the component template references automatically. If either was modified, it does not, so you have to recreate your changes as a new policy and reference it from `{type}@custom` yourself ([Customize built-in ILM policies](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management/tutorial-customize-built-in-policies)).
+
+In 9.6.0, default lifecycle management for metrics data streams moved from ILM to data stream lifecycle ([Breaking changes 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes)). The scope is narrow. Data stream lifecycle takes over a new backing index only when all of the following are true ([ILM no longer manages new indices that use the deprecated metrics policy](https://www.elastic.co/docs/troubleshoot/elasticsearch/metrics-policy-not-managed-by-ilm)):
+
+- It is a backing index of a time series data stream (TSDS). Other data streams and standalone indices are not affected.
+- The template points to the old `metrics` policy, and that policy has not been modified (version 1, `managed: true`, and a hot phase with only a rollover at 50GB or 30 days).
+- Nothing in the template, the data stream settings or the create index request sets `index.lifecycle.prefer_ilm`.
+- The cluster setting `data_streams.lifecycle.prefer_by_default.metrics_enabled` is `true`.
+
+Existing backing indices stay on ILM. The switch happens from the first index created by a rollover after the upgrade. If the data stream has its own lifecycle, that lifecycle manages the index. Otherwise the minimum lifecycle does. The unmodified `metrics` policy only rolled over, so deletion and downsampling do not change. To stay on ILM, pick the option that matches the scope.
+
+| Scope | How |
+| --- | --- |
+| All new backing indices in the cluster | Set the cluster setting `data_streams.lifecycle.prefer_by_default.metrics_enabled` to `false` |
+| New backing indices of specific data streams | Set `index.lifecycle.prefer_ilm: true` in a component or index template |
+| Backing indices that already switched | Set `index.lifecycle.prefer_ilm: true` with `PUT _data_stream/<name>/_settings` |
 
 Changes like this appear in release notes and breaking changes. When planning an upgrade, it helps to make a habit of searching every release note up to the target version for the words template, pipeline and ILM ([08](../08-major-upgrade/)).
 

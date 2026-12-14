@@ -1,7 +1,7 @@
 ---
 title: Managing dashboards as code and deploying them with CI/CD
 description: Build a pipeline that keeps dashboard definitions in Git with the Kibana Dashboards API, reviews them through pull requests, and deploys the same definition to a staging space and production. Covers reference portability, repository layout, deployment scripts, a GitHub Actions example, post-deployment checks, drift policy and a comparison with Terraform.
-translatedFrom: 302b4238ef50b1fdb11a2abc8022c97c238c2f67
+translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
@@ -112,9 +112,9 @@ curl -sf "$KIBANA_URL/s/$SPACE/api/dashboards/$ID" \
 
 Saving with keys sorted by `jq -S` prevents diffs caused by the same content coming back in a different order.
 
-In the UI, choosing **Export JSON** from a dashboard's **Export** menu shows JSON in the format the API accepts. This screen is tech preview in Stack 9.4 and 9.5. Panels and properties the API does not support yet are left out and listed under **Unsupported properties were removed** ([Export JSON](https://www.elastic.co/docs/explore-analyze/dashboards/sharing#export-dashboards)). If this list is not empty, that dashboard cannot be managed as code yet, or the missing parts have to be replaced with other panels.
+In the UI, choosing **Export JSON** from a dashboard's **Export** menu shows JSON in the format the API accepts. This screen was tech preview in Stack 9.4 and 9.5 and became GA in 9.6. 9.6 also added, as GA, exporting the JSON of a single panel and importing a downloaded JSON from the Dashboards app. Panels and properties the API does not support yet are left out and listed under **Unsupported properties were removed** ([Export JSON](https://www.elastic.co/docs/explore-analyze/dashboards/sharing#export-dashboards)). If this list is not empty, that dashboard cannot be managed as code yet, or the missing parts have to be replaced with other panels.
 
-![The Export JSON flyout (tech preview). It shows JSON in the format the API accepts. This dashboard was created through the API, so no list of removed properties appears.](../../../../assets/change/dashboard-export-json.jpg)
+![The Export JSON flyout (a 9.5.5 screen, so it is marked tech preview). It shows JSON in the format the API accepts. This dashboard was created through the API, so no list of removed properties appears.](../../../../assets/change/dashboard-export-json.jpg)
 
 ### Deploy
 

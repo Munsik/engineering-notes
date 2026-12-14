@@ -1,7 +1,7 @@
 ---
 title: "Building the retrieval layer for semantic search and RAG: document prep, chunking, embeddings, hybrid, rerank"
 description: The order in which to set up the retrieval layer that decides answer quality in RAG and semantic search. Document cleanup, chunk boundaries and size, embedding model and dimensions, how to combine lexical and semantic results, and where to rerank are decided product-neutrally first, then implemented in Elastic with semantic_text, the Jina models on EIS and retrievers, measured on Korean documents.
-translatedFrom: 1080d598bcb4d10a739b6843cd9510fb77b78733
+translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
@@ -64,7 +64,7 @@ For PDFs and scanned documents, text extraction quality is the biggest variable.
 
 ### In Elastic
 
-- Text extraction can be done with the `attachment` processor in an ingest pipeline. If structure matters, converting to Markdown outside the pipeline is easier to work with. Jina Reader on EIS (`document_extraction`), which turns PDFs, images and web pages into Markdown, is a Serverless preview as of November 2026 and not yet available on Stack (planned), so I did not use it here. For scanned documents it runs OCR with the `jina-ocr-v1` model ([Document extraction with Jina Reader on EIS](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#document-extraction-with-jina-reader-on-eis)).
+- Text extraction can be done with the `attachment` processor in an ingest pipeline. If structure matters, converting to Markdown outside the pipeline is easier to work with. Jina Reader on EIS (`document_extraction`), which turns PDFs, images and web pages into Markdown, is preview on Stack from 9.6 (also preview on Serverless). The measurements in this article were made on 9.5.5, so I did not use it here. For scanned documents it runs OCR with the `jina-ocr-v1` model ([Document extraction with Jina Reader on EIS](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#document-extraction-with-jina-reader-on-eis)).
 - Put metadata in separate `keyword` and `date` fields. They are used later for filters and permissions.
 - Put the body into both a `semantic_text` field and a `text` field that uses Nori, so lexical and semantic results can be combined in one index ([hybrid](#hybrid-how-to-combine-lexical-and-semantic)).
 

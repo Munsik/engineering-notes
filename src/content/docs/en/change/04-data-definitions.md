@@ -1,7 +1,7 @@
 ---
 title: Changing Elasticsearch data definitions
 description: When changes to index templates, component templates, mappings, ingest pipelines, ILM policies, data stream lifecycle, synonym sets, enrich policies and inference endpoints take effect, the APIs that preview the result before applying, breaking and non-breaking changes, impact analysis for field changes, and how integration and Agent version changes affect data structure.
-translatedFrom: 302b4238ef50b1fdb11a2abc8022c97c238c2f67
+translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
 sidebar:
   label: 04. Data definitions
   order: 4
@@ -15,6 +15,7 @@ That is why, for each kind of definition, you need to know when it takes effect,
 - There are two simulate APIs with similar names. `POST _ingest/pipeline/_simulate` (the simulate pipeline API) has been GA since 5.0, and `POST _ingest/_simulate` (the simulate ingest API) is an experimental API added in 8.12. The differences are in [two pipeline simulate APIs](#two-pipeline-simulate-apis).
 - The commands are in [`labs/change/data-definitions.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-definitions.console).
 - All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200.
+- The pipeline limits added in 9.6.0 (released December 2026) are described from the documentation. I have not run them in the lab.
 :::
 
 ## When changes take effect
@@ -39,6 +40,18 @@ So after changing a template, roll over to create a new backing index and check 
 POST logs-app-default/_rollover
 GET logs-app-default/_mapping
 ```
+
+### Pipeline size and count limits
+
+From 9.6.0, ingest pipelines have count and size limits (a breaking change). Pipelines are stored in the cluster state, which is held in heap on every node ([Ingest settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/ingest-settings)).
+
+| Setting | Default | When it is checked |
+| --- | --- | --- |
+| `ingest.pipeline.max_pipelines` | 10000 | When a new pipeline is created. Pipelines already over the limit keep working |
+| `ingest.pipeline.max_pipeline_size` | 1mb | When a pipeline is created or updated |
+| `ingest.pipeline.max_total_metadata_size` | 25mb | On changes that grow the combined size |
+
+All three can be changed while the cluster runs. `max_pipeline_size` is also applied to the request body first. Whitespace and indentation count toward the body size, so a pretty-printed request can be rejected even though the stored pipeline would fit. If CI deploys pipelines, send compact JSON or raise the setting.
 
 ## APIs to check before applying
 
