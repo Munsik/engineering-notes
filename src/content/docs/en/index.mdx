@@ -2,7 +2,7 @@
 title: Engineering Notes
 description: Design, implementation and operating decisions for taking a business problem all the way to a production system, with the reasons behind them.
 template: splash
-translatedFrom: ef9c050b823c70cae5828ddaff88c0c062962be0
+translatedFrom: d21007af936f506cb907d07ee343e4f08a053a89
 hero:
   tagline: 'From a business problem to a production system:<br class="en-tagline-br" /> the design, implementation and operating decisions it takes, and why.'
   actions:
@@ -22,9 +22,24 @@ import AreaSections from '../../../components/AreaSections.astro';
 import RecentActivity from '../../../components/RecentActivity.astro';
 import UpcomingTopics from '../../../components/UpcomingTopics.astro';
 
-<aside class="site-author" aria-label="Author">
-  <span class="site-author__mark" aria-hidden="true">M</span>
-  <p>Munsik Kim. I ran systems hands-on in an enterprise security team for over ten years, and now design and build Search, Security and Observability projects as a Solutions Architect. <a href="/engineering-notes/en/about/">About me</a></p>
+<aside class="site-author not-content" aria-label="Author">
+  <div class="site-author__intro">
+    <div class="site-author__head">
+      <span class="site-author__mark" aria-hidden="true">M</span>
+      <div>
+        <p class="site-author__name">Munsik Kim<span lang="ko">김문식</span></p>
+        <p class="site-author__role">Solutions Architect · Search, Security, Observability</p>
+      </div>
+    </div>
+    <p class="site-author__lead">A technical partner who starts from the customer's problem and goal, and stays accountable until the result is there.</p>
+    <p class="site-author__body">I ran systems hands-on in an enterprise security team for more than ten years, then designed and built Search, Security and Observability projects as a consultant and solutions architect. My aim is to be someone customers can trust with their goals. This site records the decisions I made along the way, and why.</p>
+    <p class="site-author__links"><a href="/engineering-notes/en/about/">About and background</a><a href="https://github.com/Munsik">GitHub</a><a href="https://www.linkedin.com/in/munsik-kim-69a9ab144">LinkedIn</a></p>
+  </div>
+  <ul class="site-author__points">
+    <li><strong>Ten years on the customer side</strong><span>Ran security operations and reviewed every new solution the company wanted to bring in.</span></li>
+    <li><strong>Hands-on in all three domains</strong><span>Built Search, Security and Observability platforms and handed them over to the teams that run them.</span></li>
+    <li><strong>Built to be run</strong><span>Not a demo, but a system the customer's own team can operate.</span></li>
+  </ul>
 </aside>
 
 <p class="site-disclaimer">Personal notes, not official documentation. Most articles are based on what I ran and measured myself, and each one states the product version and the date I checked it at the top.</p>

@@ -1,7 +1,7 @@
 ---
 title: About
-description: About Munsik Kim (Elastic Principal Solutions Architect), who writes Engineering Notes, and about this site.
-translatedFrom: ef9c050b823c70cae5828ddaff88c0c062962be0
+description: About Munsik Kim, the solutions architect who writes Engineering Notes, and about this site.
+translatedFrom: d21007af936f506cb907d07ee343e4f08a053a89
 sidebar:
   order: 1
 ---
@@ -10,8 +10,23 @@ Engineering Notes is where I write down how I make design and operating decision
 
 ## Author
 
-Munsik Kim, Principal Solutions Architect at Elastic.
-I ran systems hands-on in a corporate security team for more than ten years. Since then I have worked hands-on on Search, Security and Observability projects, first as a consultant and now as a solutions architect.
+Munsik Kim. I currently work at Elastic as a Principal Solutions Architect.
+
+I start by understanding the business problem and the goal a customer is working toward, then solve it with technology and stay with it until it runs in production. Knowing the technology well matters, but so does being someone customers can trust with their goals and who stays accountable for the result.
+
+### Background
+
+- **More than ten years in a corporate security team**: security planning and operations, security reviews of new solutions, and in the last few years a security operations center. I learned from the inside what a customer checks before it lets a new solution in.
+- **Consultant**: built Elastic platforms and handed them over to customer teams with documentation and training. For a while I was the only Elastic consultant in Korea covering Search, Security and Observability.
+- **Solutions architect**: design architectures with customers from the first meeting and PoC through handover and beyond. Many of my customers run closed networks, so I design for security review from the start.
+
+### How I work
+
+- **Start from the problem and the goal.** The starting point is the result the customer needs, not the product.
+- **Decide on what I've checked.** I recommend based on what I ran and measured, and check before answering what I don't know.
+- **Leave the reasoning with the people who run it.** I hand over why it was designed this way, so the customer's team and partners can operate it and make their own calls.
+
+Certifications: CISSP, CISA, CKA, CKAD, Elastic Certified Engineer
 
 - GitHub: [Munsik](https://github.com/Munsik)
 - LinkedIn: [Munsik Kim](https://www.linkedin.com/in/munsik-kim-69a9ab144)
