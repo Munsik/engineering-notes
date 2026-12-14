@@ -38,7 +38,7 @@ const groups = upcomingTopics.map((source) => {
 });
 ---
 
-<ol class="en-upcoming">
+<ol class="en-upcoming not-content">
 	{
 		groups.map(({ axis, label, note, href, topics }) => (
 			<li class="en-upcoming-group">
@@ -130,6 +130,7 @@ const groups = upcomingTopics.map((source) => {
 
 	.en-upcoming-topics {
 		margin: 0;
+		list-style: disc;
 		padding-left: 1.1rem;
 		color: var(--sl-color-gray-2);
 		font-size: var(--sl-text-sm);

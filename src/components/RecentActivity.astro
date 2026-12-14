@@ -45,7 +45,7 @@ const data = {
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 
-<div class="ra" data-ra>
+<div class="ra not-content" data-ra>
 	<div class="ra-chips" role="group" aria-label={t(locale, 'filterLabel')}>
 		<button type="button" class="ra-chip" data-kind="all" aria-pressed="true">{t(locale, 'filterAll')}</button>
 		<button type="button" class="ra-chip" data-kind="new" aria-pressed="false">{t(locale, 'filterNew')}</button>
@@ -211,18 +211,23 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		const rangeBox = root.querySelector<HTMLElement>('[data-range]')!;
 		const lastBox = root.querySelector<HTMLElement>('[data-last]')!;
 
-		// 월별 기록: 첫 글이 나온 달부터 이번 달까지(최근 6개월까지), 6칸이 안 차면 다음 달 한 칸을 점선으로 더합니다.
+		// 월별 기록: 첫 글이 나온 달부터 이번 달까지(최근 6개월까지) 그립니다.
+		// 칸 크기를 모두 같게 하려고, 3칸까지는 한 줄에 하나씩, 4칸부터는 두 개씩 놓습니다.
+		// 다음 달 점선 칸은 이 배치에서 빈자리가 생기지 않을 때만 더합니다.
 		const amount: Record<string, number> = {};
 		newEv.concat(upEv).forEach((e) => (amount[ym(e.d)] = (amount[ym(e.d)] || 0) + 1));
 		const firstMonth = newEv.reduce((a, e) => (ym(e.d) < a ? ym(e.d) : a), thisMonth);
 		const months: string[] = [];
 		for (let m = firstMonth; m <= thisMonth; m = addMonth(m, 1)) months.push(m);
 		while (months.length > 6) months.shift();
-		if (months.length < 6) months.push(addMonth(thisMonth, 1));
+		const past = months.length;
+		if (past < 6 && (past <= 2 || past % 2 === 1)) months.push(addMonth(thisMonth, 1));
+		const cols = months.length <= 3 ? 1 : 2;
 		const level = (n: number) => (n >= 31 ? 4 : n >= 11 ? 3 : n >= 4 ? 2 : n >= 1 ? 1 : 0);
 		const dot = (m: string) => m.replace('-', '.');
 		rangeBox.textContent = `${dot(months[0])} ~ ${dot(months[months.length - 1])}`;
-		monthsBox.style.gridTemplateRows = `repeat(${Math.ceil(months.length / 2)}, minmax(0, 1fr))`;
+		monthsBox.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+		monthsBox.style.gridTemplateRows = `repeat(${Math.ceil(months.length / cols)}, minmax(0, 1fr))`;
 		const last = newEv.concat(upEv).reduce((a, e) => (e.d > a ? e.d : a), '');
 		if (last) {
 			const day = fill(S.dayLabel, {
@@ -237,7 +242,6 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 			const n = amount[m] || 0;
 			const b = el('button', `ra-month ra-l${future ? 'f' : level(n)}`);
 			b.type = 'button';
-			if (months.length % 2 === 1 && i === 0) b.style.gridColumn = 'span 2';
 			if (m === thisMonth) b.classList.add('ra-now');
 			b.append(el('span', 'ra-month-name', i === 0 || m.endsWith('-01') ? monthLong(m) : monthShort(m)));
 			b.append(el('span', 'ra-month-tag', m === thisMonth ? S.thisMonth : future ? S.nextMonth : ''));
@@ -539,9 +543,15 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		color: var(--sl-color-gray-3);
 		font-variant-numeric: tabular-nums;
 	}
-	.ra-rss {
+	.ra-rss,
+	.ra-versions-head a {
+		color: var(--sl-color-text-accent);
 		font-weight: 600;
 		text-decoration: none;
+	}
+	.ra-rss:hover,
+	.ra-versions-head a:hover {
+		color: var(--sl-color-white);
 	}
 
 	.ra-card-head {
@@ -634,6 +644,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		gap: 0.25rem;
 	}
 	.ra-scale i {
+		flex: none;
 		width: 0.75rem;
 		height: 0.75rem;
 		border-radius: 3px;
@@ -671,6 +682,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		margin: 0;
 		color: var(--sl-color-white);
 		font-size: var(--sl-text-base);
+		font-weight: 600;
+		line-height: var(--sl-line-height-headings);
 	}
 	.ra-bands {
 		display: flex;

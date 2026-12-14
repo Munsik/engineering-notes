@@ -12,7 +12,7 @@ Elastic 환경은 한 번 구축하면 끝나지 않습니다. 버전이 오르�
 
 :::note[기준]
 - Elasticsearch, Kibana 9.5.x 기준입니다(2026년 11월 현재 최신 9.5.7). 공식 문서는 2026년 11월에 다시 확인했습니다. 9.x 안에서 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다.
-- 9.6.0은 2026년 12월에 나왔습니다. 9.5에서 9.6으로 올릴 때 달라지는 동작은 [11](11-upgrade-95-96/)에서 로컬 9.5.7 노드를 직접 올려 확인했습니다. 이 컬렉션에 영향이 있는 9.6 변경은 [03](03-managed-assets/#업그레이드로-정의가-바뀌는-경우), [04](04-data-definitions/#pipeline-크기와-개수-제한), [06](06-dashboards-as-code/), [08](08-major-upgrade/#9x에서-알려진-문제)에 적었습니다. 일부는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0 lab에서 다시 확인했고, 어디까지 확인했는지는 글마다 기준 블록에 적었습니다.
+- 9.6.0은 2026년 12월에 나왔습니다. 9.5에서 9.6으로 올릴 때 달라지는 동작은 [11](11-upgrade-95-96/)에서 로컬 9.5.7 노드를 직접 올려 확인했습니다. 이 시리즈에 영향이 있는 9.6 변경은 [03](03-managed-assets/#업그레이드로-정의가-바뀌는-경우), [04](04-data-definitions/#pipeline-크기와-개수-제한), [06](06-dashboards-as-code/), [08](08-major-upgrade/#9x에서-알려진-문제)에 적었습니다. 일부는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0 lab에서 다시 확인했고, 어디까지 확인했는지는 글마다 기준 블록에 적었습니다.
 - self-managed를 기준으로 쓰고, Elastic Cloud Hosted(ECH), ECE, ECK와 다른 점은 글마다 적었습니다.
 - 근거는 공식 문서, API reference, Elasticsearch와 Kibana 소스 코드입니다. 출처가 없는 판단과 권장은 제 현장 경험에서 나온 것이고, 공식 문서로 확인하지 못한 내용에는 "확인 필요"라고 표시했습니다.
 - 명령 모음과 스크립트는 저장소의 [`labs/change/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change)에 있습니다.
