@@ -44,7 +44,7 @@ flowchart LR
 수집기 카운터 위치는 다음과 같습니다.
 
 - Agent는 내부 지표를 `metrics-elastic_agent.*` data stream으로 보냅니다. pipeline 이벤트는 `beat.stats.libbeat.pipeline.events.*`(`published`, `filtered`, `dropped`, `failed`, `total`), 출력 이벤트는 `beat.stats.libbeat.output.events.*`(`acked` 등)입니다(elastic/integrations `elastic_agent` 패키지 필드 정의 기준). 누적 카운터라 구간의 차이를 계산해 씁니다.
-- Logstash는 `GET _node/stats/pipelines`가 pipeline과 plugin별 events `in`, `filtered`, `out`을 돌려줍니다([Logstash node stats API](https://www.elastic.co/docs/api/doc/logstash/operation/operation-nodestats)).
+- Logstash는 `GET _node/stats/pipelines`가 pipeline과 plugin별 events `in`, `filtered`, `out`을 돌려줍니다([Logstash node stats API](https://www.elastic.co/docs/api/logstash/operation/operation-nodestats)).
 
 ## 시간 기준과 대조 범위
 
@@ -275,6 +275,6 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 - [Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)
 - [Data set quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)
 - [Monitor Elastic Agents](https://www.elastic.co/docs/reference/fleet/monitor-elastic-agent)
-- [Logstash node stats API](https://www.elastic.co/docs/api/doc/logstash/operation/operation-nodestats)
+- [Logstash node stats API](https://www.elastic.co/docs/api/logstash/operation/operation-nodestats)
 - [Logstash dead letter queues](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)
 - [Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)

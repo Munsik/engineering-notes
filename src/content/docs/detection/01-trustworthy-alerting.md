@@ -38,7 +38,7 @@ flowchart LR
 | 1 | 데이터가 끊김 | threshold를 넘는 값이 없으니 alert가 없음 | rule의 no-data 설정, 건수 감시 rule |
 | 2 | 데이터가 늦게 들어옴 | rule이 실행될 때는 아직 값이 없음 | rule의 시간 범위, 수집 지연 감시 |
 | 3 | rule 실행 실패 | rule 목록에는 Failed로 나오지만 알림은 없음 | event log 감시 rule |
-| 4 | 설정이 알림을 누름 | alert는 있지만 새 알림이 나가지 않음 | alert delay, flapping 설정을 의도대로 |
+| 4 | 설정이 알림을 누름 | alert는 있지만 새 알림이 나가지 않음 | alert delay, flapping 설정을 의도대로. rule snooze, alert 단위 snooze(Stack 9.5+), maintenance window, untracked 처리가 걸려 있지 않은지 확인 |
 | 5 | 알림 경로 실패 | alert와 action 실행은 있지만 받는 쪽에 없음 | event log 감시 rule, heartbeat rule |
 
 ## 실험 구성

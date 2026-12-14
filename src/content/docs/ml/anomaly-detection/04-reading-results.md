@@ -158,5 +158,5 @@ Elastic Cloud Hosted 9.6.0에서 [실습](../08-hands-on-lab/)의 `response_code
 
 - [View the results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results)
 - [Anomaly score explanation](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-explain)
-- [Get anomaly records (API)](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records)
+- [Get anomaly records (API)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)
 - [Tutorial: Getting started with anomaly detection](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)

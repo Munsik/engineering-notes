@@ -71,7 +71,7 @@ ILM `searchable_snapshot` action에서 알아 둘 동작입니다([Searchable sn
 - hot과 cold 둘 다에 넣지 않습니다. cold로 옮기는 단계가 실패할 수 있습니다.
 - data stream의 write index에는 실행되지 않습니다. hot phase에 rollover가 있어야 합니다.
 - `force_merge_index` 기본값이 `true`입니다. force merge는 이 action 바로 앞 tier(hot이나 warm)에서 실행되므로, 그 tier 노드에 여유 디스크가 필요합니다([02](../02-merge-and-force-merge/#해도-되는-때) 참고).
-- `force_merge_on_clone`(9.2.1부터, 기본 `true`)은 replica 0개짜리 clone 위에서 force merge합니다.
+- `force_merge_on_clone`(Stack 9.2부터 GA, 기본 `true`)은 replica 0개짜리 clone 위에서 force merge합니다.
 - delete phase의 `delete` action은 기본으로 그 snapshot도 지웁니다. 남기려면 `delete_searchable_snapshot: false`를 줍니다.
 - `replicate_for`를 주면 지정한 기간만 replica 하나를 붙여 mount합니다. 첫 searchable snapshot action에만 쓸 수 있습니다.
 
