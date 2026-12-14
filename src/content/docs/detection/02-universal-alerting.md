@@ -1,6 +1,6 @@
 ---
 title: "Classic Alerting에서 Universal Alerting으로 옮길 때: 알림이 조용히 빠지는 곳"
-description: Stack 9.6에서 GA가 된 Kibana Universal Alerting으로 rule을 옮길 때 Classic Alerting과 무엇이 다르게 동작하는지 정리합니다. Elastic Cloud Hosted 9.6.0에서 같은 조건의 Classic rule과 Universal Alerting rule을 나란히 돌려 상태 전이, 데이터가 끊긴 서비스의 처리, action policy와 workflow의 알림 결과를 실측했습니다.
+description: Stack 9.6에서 GA가 된 Kibana Universal Alerting으로 rule을 옮길 때 Classic Alerting과 무엇이 다르게 동작하는지 정리합니다. Elastic Cloud Hosted 9.6.0에서 같은 조건의 Classic rule과 Universal Alerting rule을 나란히 돌려 상태 전이, 데이터가 끊긴 서비스의 처리, action policy의 frequency와 severity 조건, `.rule-events`를 읽는 감시 rule까지 실측했습니다.
 sidebar:
   label: 02. Universal Alerting으로 옮길 때
   order: 2
@@ -11,7 +11,7 @@ Stack 9.6에서 Universal Alerting이 GA가 됐습니다. Elastic Cloud Hosted 9
 아래는 같은 데이터에 Classic rule과 Universal Alerting rule을 나란히 걸어 두고, 어디서 동작이 달라지고 어디서 알림이 빠지는지 확인한 결과입니다.
 
 :::note[기준]
-- Elastic Cloud Hosted 9.6.0에서 2026년 12월 14일에 실측했습니다. 본문과 캡처의 시각은 UTC입니다. 공식 문서는 같은 날 다시 확인했습니다.
+- Elastic Cloud Hosted 9.6.0에서 2026년 12월 14일에 두 번 실측했습니다. 첫 실험은 Classic과 나란히 돌린 비교이고, [두 번째 실험](#두-번째-실험)은 08:29부터 frequency, severity 조건, `resolve`, 감시 rule을 본 것입니다. 본문과 캡처의 시각은 UTC입니다. 공식 문서는 같은 날 다시 확인했습니다.
 - Universal Alerting은 Elastic Stack 9.6부터 GA입니다. 9.5에서는 experimental이었고 9.6에서 크게 바뀌었습니다. 9.5에서 만든 설정은 9.6 문서 기준으로 다시 확인해야 합니다.
 - Elastic Stack에서 Universal Alerting으로 알림을 보내려면 Enterprise license가 필요합니다([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)). rule과 rule event만 쓰는 것은 이 조건과 별개입니다.
 - Classic Alerting 쪽 설계는 [01. 조용한 실패 막기](../01-trustworthy-alerting/)에 있습니다. 실험 코드와 결과는 [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting)에 있습니다.
@@ -132,7 +132,7 @@ severity는 같은 alert 안에서 바뀝니다. `checkout` alert는 high 6번, 
 
 - `ignore`는 기본값입니다. 데이터가 없어 조건을 만족하지 않는 것을 회복으로 봅니다. Classic ES query rule도 같습니다. 수집이 끊긴 서비스가 정상이 된 것처럼 닫힙니다.
 - `keep_last`는 group이 사라지면 presence query로 데이터가 있는지 다시 보고, 없으면 마지막 상태를 유지합니다([No-data handling](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-no-data-handling)). 실측에서 `inventory` alert는 07:22의 `no_data` 기록 한 건 뒤로 새 rule event가 없었고, 실험이 끝날 때까지 Alerts 화면에 Active로 남았습니다.
-- `resolve`는 데이터가 없으면 recovering을 거치지 않고 바로 닫습니다. 이번에는 실측하지 않았습니다.
+- `resolve`는 [두 번째 실험](#두-번째-실험)에서 봤습니다. 08:38에 수집이 끊긴 `delta`는 08:40:32 실행에서 `status: no_data` 기록 한 건과 함께 바로 inactive가 됐고, 그 뒤로 rule event가 없었습니다. `on_status_change` 계열 policy는 이 닫힘을 inactive 알림으로 보냈습니다. `ignore`가 `status: recovered`로 닫는 것과 달리 `no_data`가 남으므로, 정상 회복과 수집 단절로 닫힌 것을 나중에 구분할 수 있습니다.
 
 `keep_last`가 거짓 회복은 막지만, 수집이 끊겼다는 사실을 따로 알려 주지는 않습니다. alert 상태가 active에 머물러 있고 status 변화가 없으니, 아래 알림 절의 `on_status_change` policy는 이 alert에 대해 더 이상 아무것도 보내지 않았습니다. 수집 단절을 알아야 하는 서비스라면 `no_data` 기록을 따로 봅니다. 실측에서 조회한 필드(`type`, `status`)로 만든 query입니다.
 
@@ -142,7 +142,7 @@ FROM .rule-events
 | STATS last_no_data = MAX(@timestamp) BY rule.id, group_hash
 ```
 
-이 query를 주기적으로 볼지, 이 query로 rule을 하나 더 만들지는 정하지 않았습니다. `.rule-events`를 rule의 입력으로 쓰는 것은 문서가 안내하는 방식이지만([overview](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)), 이번에 rule로 만들어 확인하지는 않았습니다(확인 필요).
+이 query로 rule을 하나 더 만들어 두 번째 실험에서 돌려 봤습니다. 끊겼다는 사실은 알려 주지만, 끊긴 상태가 이어지는 동안 alert가 열려 있지는 않았습니다. 결과는 [rule event를 읽는 감시 rule](#rule-event를-읽는-감시-rule)에 있습니다.
 
 ## 알림: action policy와 workflow
 
@@ -187,6 +187,97 @@ FROM .kibana-event-log-*
 
 Classic에서는 "알림은 필요 없고 기록만 보고 싶은" 조건도 action 없는 rule로 만들어 alert 화면을 채우곤 했습니다. 옮길 때 이런 rule은 signal로 바꾸면 Alerts 화면과 알림 경로가 깨끗해집니다. 조건을 만족한 기록은 Discover나 dashboard에서 ES|QL로 봅니다.
 
+## 두 번째 실험
+
+첫 실험에서 다루지 못한 네 가지를 같은 날 08:29부터 다시 돌렸습니다. `resolve`, 열린 alert를 다시 알리는 frequency, severity로 고른 policy, `.rule-events`를 읽는 rule입니다. 같은 실험에서 한 ack, snooze, maintenance window는 [03. 알림을 잠시 멈출 때](../03-silencing/)에 따로 정리했습니다.
+
+| 항목 | 설정 |
+| --- | --- |
+| 서비스 | 다섯 개. 08:31부터 08:55까지 p95가 2,000ms를 넘음. `gamma`는 4,000ms도 넘어 critical. `delta`는 08:38에 수집이 끊김 |
+| rule | `notes-96-ua2-main`. 첫 실험과 같은 조건(p95 > 2,000ms), pending 0, recovering 0, `no_data: resolve`, routing tag `notes-96-ua2` |
+| action policy | 같은 routing tag에 policy 네 개. 모두 같은 workflow를 호출하고, workflow는 받은 payload를 index에 씀 |
+| 감시 rule | `.rule-events`를 읽는 rule 두 개. routing tag 없음 |
+
+| policy | UI의 Notify per, Frequency | API의 `grouping.mode`, `throttle.strategy` |
+| --- | --- | --- |
+| `rep1` | Alert, Every evaluation | `per_alert`, `every_time` |
+| `pst3` | Alert, On status change + repeat at interval 3분 | `per_alert`, `per_status_interval` |
+| `int3` | Group(`data.service.name`), At most once every 3분. 08:46:50에 만듦 | `per_field`, `time_interval` |
+| `crit` | Alert, On status change. match 조건 `severity: "critical"` | `per_alert`, `on_status_change` |
+
+### 다시 알리기
+
+workflow가 받은 알림의 시각(분)입니다. `i`가 붙은 것은 inactive 알림이고 나머지는 active 알림입니다. 47분에서 50분은 `rep1`을 snooze한 구간이라 비어 있습니다. `beta`는 08:38에 사람이 alert를 닫았고 08:39에 새 alert가 열렸습니다.
+
+| policy | `delta`(08:38에 수집 끊김) | `beta` |
+| --- | --- | --- |
+| `rep1` Every evaluation | 31부터 39까지 매분, 40i | 31부터 37까지, 39부터 46까지, 51부터 56까지 매분, 57i |
+| `pst3` repeat 3분 | 31, 35, 39, 40i | 31, 35, 39, 43, 46, 50, 54, 57i |
+
+- repeat 3분은 대부분 4분 간격이었습니다. 3분 간격은 `beta`의 43에서 46 한 번뿐이었고, 다른 서비스도 같았습니다. dispatcher가 1분마다 돌면서 마지막 알림 뒤 3분이 지났는지 보는데, 몇 초 차이로 3분에 못 미친 실행을 넘긴 것으로 봅니다. 다시 알리는 간격은 설정 값보다 dispatcher 주기 하나만큼 길어질 수 있다고 보고 정합니다.
+- status가 바뀌면 간격과 상관없이 보냈습니다. `delta`는 39분에 active 알림을 받고 1분 뒤 40분에 inactive 알림을 받았습니다.
+- Every evaluation은 rule 실행마다 보냅니다. 9분 열린 `delta`에 알림이 10건 갔습니다.
+- 08:54에는 dispatcher가 08:54:38과 08:54:44, 6초 간격으로 두 번 돌았습니다(event log). 그 분에 보낼 알림이 있던 세 policy가 모두 같은 알림을 한 번 더 보냈습니다. `rep1`은 4건씩 08:54:41과 08:54:46에, `int3`는 4건씩 08:54:43과 08:54:49에, `pst3`는 3건씩 08:54:44와 08:54:51에 갔습니다. 이 시각에 바꾼 설정은 없었고, 왜 두 번 돌았는지는 확인하지 못했습니다(확인 필요). 위 표는 분 단위라 이 중복이 드러나지 않습니다. 받는 쪽 workflow는 같은 알림이 두 번 올 수 있다고 보고 만드는 것이 안전하다고 봅니다.
+- Notify per Alert에서는 At most once every…를 쓸 수 없었습니다. API는 400(`Strategy "time_interval" is not valid for grouping mode "per_alert"`)을 돌려줬고, UI의 Alert 선택지는 On status change, On status change + repeat at interval, Every evaluation 세 가지였습니다. At most once every…는 Group과 Digest에서만 나왔습니다. [Action policy reference](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference)는 Alert에서도 At most once every…를 고를 수 있다고 적고 있습니다(2026년 12월 14일 확인). 9.6.0에서 alert마다 다시 알리려면 repeat at interval을 씁니다.
+
+### Group으로 묶은 회복 알림
+
+`int3`는 `data.service.name`별로 묶어 3분에 한 번까지 보내게 했습니다. active 알림은 `alpha`, `beta`, `gamma`에 46, 50, 54분에 갔고, 08:50까지 alert를 snooze해 둔 `eps`에는 50, 54분에 갔습니다. 서비스마다 묶음 하나로, 한 번에 alert 하나씩 들어 있었습니다. 여기서도 3분 설정이 4분 간격이 됐습니다. 54분에는 앞 절의 중복 때문에 네 서비스 모두 두 번씩 받았습니다.
+
+08:57에 네 서비스가 함께 회복됐을 때 이 policy가 보낸 알림은 한 건이었습니다. `.alert-actions`에는 이 policy로 `fire`(alert마다 남는 기록)가 19건, `notified`(workflow 호출마다 남는 기록)가 16건 남았습니다. active는 중복 4건을 포함해 둘 다 15건이고, 차이 3건이 이 회복 알림에서 나왔습니다. 회복 alert 네 개가 workflow 호출 한 번으로 묶였습니다. workflow가 받은 payload의 `groupKey`는 `{"data.service.name": null}`이었고, 네 alert 모두 `data`가 비어 있었습니다. 회복 event에는 `data`가 없어서 group 값이 null인 한 그룹으로 모인 것으로 봅니다.
+
+Group으로 묶은 policy의 회복 알림은 서비스 이름 없이 여러 alert가 한 번에 옵니다. 회복을 서비스별로 받아야 하면 workflow에서 alert마다 나눠 처리하거나, 회복은 Alert 단위 policy로 따로 받습니다.
+
+### severity로 고른 policy
+
+`crit`는 `gamma`가 08:31에 열릴 때 한 번 보냈고, 08:57에 회복될 때는 보내지 않았습니다. 그 사이 `.alert-actions`에는 이 policy로 throttled `suppress`가 23건 남았습니다. 회복 event에는 severity가 없어 `severity: "critical"` 조건에 걸리지 않습니다. [Action policy reference](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference)도 회복 중에는 severity가 없어서 severity로 고른 policy는 열린 alert에만 적용된다고 적고 있습니다. critical만 다른 곳으로 보내는 policy를 두면 닫힘은 그 경로로 오지 않으니, 회복을 받는 policy를 하나 더 둡니다.
+
+### rule event를 읽는 감시 rule
+
+`.rule-events`를 query하는 `kind: alert` rule 두 개를 1분마다 돌렸습니다. 하나는 앞 절의 `no_data` 기록을, 하나는 오래 열린 alert를 봅니다.
+
+```json
+PUT kbn:/api/alerting/v2/rules/notes-96-ua2-meta-nodata
+{
+  "kind": "alert",
+  "metadata": { "name": "notes-96 ua2 no_data watch", "tags": ["notes-96"] },
+  "time_field": "@timestamp",
+  "schedule": { "every": "1m", "lookback": "5m" },
+  "query": {
+    "base": "FROM .rule-events | WHERE rule.id == \"notes-96-ua2-main\" AND status == \"no_data\" | STATS no_data_events = COUNT(*) BY group_hash",
+    "breach": { "segment": "WHERE no_data_events > 0" }
+  },
+  "grouping": { "fields": ["group_hash"] },
+  "recovery": { "strategy": "no_breach" },
+  "no_data": { "strategy": "ignore" }
+}
+```
+
+오래 열린 alert 감시 rule은 lookback 10분에 `type == "alert" AND episode.status == "active"`인 기록을 `group_hash`별로 세고, 8건 이상이면 조건을 만족하게 했습니다.
+
+| 감시 rule | 원래 alert | 감시 alert |
+| --- | --- | --- |
+| `no_data` 감시 | `delta`, 08:40:32에 `no_data` 한 건 | 08:41:27 pending, 08:42:28 active, 08:46:30 recovering, 08:47:29 inactive |
+| 오래 열린 alert 감시 | 네 서비스, 08:31에 열려 08:57에 닫힘 | 08:38:39 pending, 08:39:38 active, 08:59:38 recovering, 09:00:40 inactive |
+
+- `state_transition`을 생략하면 pending 1, recovering 1로 동작했습니다.
+- `kind: alert` rule은 `recovery`와 `no_data`를 생략할 수 없었습니다. 둘 없이 만들면 400(`Alert rules must set both recovery and no_data.`)입니다.
+- `no_data` 감시 alert는 `delta`가 계속 데이터를 보내지 않는데도 7분 만에 닫혔습니다. `resolve`도 첫 실험의 `keep_last`도 `no_data`를 한 번만 남기므로, lookback 5분이 지나면 조건이 풀립니다. 이 rule은 끊겼다는 사실을 한 번 알리는 용도로 씁니다. 받는 쪽에서는 open 알림이 오면 사람이 볼 일을 만들고, 감시 alert가 닫힌 것을 수집이 돌아온 것으로 읽지 않습니다.
+- 감시 alert는 `group_hash`로 묶입니다. 이번 실측에서 `.rule-events`의 `data.*`는 ES|QL로 읽히지 않아 서비스 이름으로 묶을 수 없었습니다. 알림을 받은 쪽은 hash로 원래 alert를 찾아야 합니다.
+- `beta`는 08:38에 사람이 닫고 새 alert가 열렸는데, 오래 열린 alert 감시에서는 한 alert로 이어졌습니다. `group_hash`로 세면 episode가 바뀐 것은 구분되지 않습니다.
+- 감시 rule에 routing tag를 붙이지 않아서 이 실험 동안 `.alert-actions`에 `unmatched`가 106건 쌓였습니다. 운영에서는 감시 rule에도 routing tag와 policy를 둡니다.
+
+### event log와 `.alert-actions`의 건수
+
+같은 기간(08:29 이후)을 두 곳에서 세면 단위가 다릅니다.
+
+| 기록 | 건수 | 한 건의 단위 |
+| --- | --- | --- |
+| event log `dispatched`, `throttled`, `unmatched` | 46, 57, 31 | dispatcher 실행 한 번, policy 하나 |
+| `.alert-actions` `fire`, `notified`, throttled `suppress`, `unmatched` | 153, 150, 129, 106 | alert 하나. `notified`는 workflow 호출 하나 |
+
+[Execution history 문서](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/review-action-policy-execution-history)도 한 줄이 dispatcher 실행 한 번과 policy 하나라고 적고 있습니다. 첫 실험의 event log 건수도 실행 단위입니다. 알림을 받지 못한 alert가 몇 개인지는 `.alert-actions`로 세고, policy가 실패했는지는 event log로 봅니다. ack, snooze, maintenance window로 건너뛴 alert는 `.alert-actions`에만 남습니다([03](../03-silencing/)).
+
 ## 옮기는 순서
 
 아래는 이번 실측을 바탕으로 제가 쓰는 순서입니다.
@@ -195,7 +286,7 @@ Classic에서는 "알림은 필요 없고 기록만 보고 싶은" 조건도 act
 2. workflow와 connector를 먼저 만들고 수동 실행으로 받는 쪽까지 확인합니다. 그다음 action policy, 마지막에 rule을 만듭니다. 순서가 바뀌면 실측처럼 첫 알림이 빠집니다.
 3. 새 rule을 Classic rule과 나란히 돌립니다. `.rule-events`와 Classic의 `.alerts-*`를 같은 시간 범위로 놓고 alert가 열리고 닫히는 시각을 비교합니다. alert delay 숫자는 위 표처럼 하나 차이가 납니다.
 4. Policy history나 event log에서 Failed와 `unmatched`가 없는지 봅니다. 문제가 생긴 상태를 한 번은 일부러 만들어 open 알림까지 받아 봅니다. 회복 알림만 보고 통과시키면 이번 실측의 문제를 놓칩니다.
-5. 오래 열려 있는 alert를 다시 알려야 하면 frequency를 `On status change + repeat at interval`이나 `At most once every…`로 바꿉니다([Action policy reference](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference)). severity가 올라갈 때 알려야 하면 `severity: "critical"` scope의 policy를 따로 둡니다. 둘 다 이번에는 문서 기준으로만 적었습니다.
+5. 오래 열려 있는 alert를 다시 알려야 하면 Notify per Alert에서는 `On status change + repeat at interval`을 씁니다. 9.6.0에서 `At most once every…`는 Group과 Digest에만 있었습니다. 간격은 설정보다 1분쯤 길어질 수 있습니다. critical만 따로 보내는 policy를 두면 회복 알림은 그 경로로 오지 않으니 회복을 받는 policy를 함께 둡니다([다시 알리기](#다시-알리기), [severity로 고른 policy](#severity로-고른-policy)).
 6. 확인이 끝난 Classic rule을 끕니다.
 
 rule, action policy, workflow는 API key로 실행됩니다([overview](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)). 만든 사람의 권한이 바뀌거나 key가 무효가 되면 Failed의 `missing_api_key`로 나타납니다. Classic rule의 API key 관리는 [변경 관리 05](../../change/05-kibana-objects/#rule과-api-key)에 있습니다. 이번 실험에서도 rule과 policy를 만들 때 Kibana가 내부 API key를 만들었습니다.
@@ -209,8 +300,10 @@ Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 
 | alert delay를 어떻게 옮기나 | Classic `alert_delay.active: N`은 Universal `pending.count: N-1`과 같은 시점에 alert를 엽니다 |
 | 닫힐 때 흔들리면 | recovering count보다 recovery 조건(`recovery.strategy: condition`)으로 여유를 둡니다 |
 | 수집이 끊길 수 있는 데이터면 | `keep_last`로 거짓 회복을 막고, `no_data` 기록을 따로 봅니다 |
-| 끊기면 닫혀도 되는 데이터면 | `resolve`(문서 기준). 큐 길이처럼 비면 정상인 경우 |
+| 끊기면 닫혀도 되는 데이터면 | `resolve`. 큐 길이처럼 비면 정상인 경우. 닫힐 때 `no_data`가 남아 회복과 구분됩니다 |
 | 알릴 필요가 없는 조건이면 | `kind: signal` |
 | 알림이 왜 안 왔나 | alert의 Policy history에서 Failed, Throttled를 보고, policy에 걸리지 않았으면 event log의 `unmatched`를 봅니다 |
-| 오래 열린 alert를 다시 알리려면 | `on_status_change`는 다시 알리지 않습니다. repeat interval이나 `At most once every…`를 씁니다 |
+| 오래 열린 alert를 다시 알리려면 | `on_status_change`는 다시 알리지 않습니다. Alert 단위는 repeat at interval, Group과 Digest는 `At most once every…`를 씁니다 |
+| critical만 따로 보내면 | 회복 event에는 severity가 없어 그 policy로는 닫힘이 오지 않습니다. 회복을 받는 policy를 함께 둡니다 |
+| 수집 단절을 알리려면 | `.rule-events`의 `no_data`를 읽는 rule. 한 번 알리고 lookback이 지나면 닫힙니다 |
 | 옮긴 뒤 무엇을 확인하나 | open 알림까지 실제로 받는지. 회복 알림만으로는 부족합니다 |
