@@ -11,7 +11,7 @@ sidebar:
 아래는 같은 rule과 action policy에 다섯 가지 멈춤을 걸어 보고, 멈춘 동안과 풀린 뒤에 알림이 어떻게 갔는지 확인한 결과입니다.
 
 :::note[기준]
-- Elastic Cloud Hosted 9.6.0에서 2026년 12월 14일에 실측했습니다. [02의 두 번째 실험](../02-universal-alerting/#두-번째-실험)과 같은 rule과 action policy를 썼고, maintenance window 실험은 09:22부터, alert snooze가 새로 열린 alert까지 멈추는지와 Indefinitely, Unsnooze가 남기는 기록은 11:33부터 따로 돌렸습니다. 본문 시각은 UTC입니다. 공식 문서는 같은 날 다시 확인했습니다.
+- Elastic Cloud Hosted 9.6.0에서 2026년 12월 14일에 실측했습니다. [02의 두 번째 실험](../02-universal-alerting/#두-번째-실험)과 같은 rule과 action policy를 썼고, maintenance window 실험은 09:22부터, alert snooze가 새로 열린 alert까지 멈추는지와 Indefinitely, Unsnooze가 남기는 기록은 11:33부터, window 안에서 닫힌 alert의 회복 알림을 `group_hash` scope로 멈추는지는 14:27부터 따로 돌렸습니다. 본문 시각은 UTC입니다. 공식 문서는 같은 날 다시 확인했습니다.
 - Universal Alerting과 maintenance window의 Universal Alerting 적용은 Elastic Stack 9.6부터 GA입니다([Maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)).
 - Classic rule에는 connector를 붙이지 않았습니다. 그래서 Classic 쪽은 알림이 갔는지는 보지 못했고, 기록에 무엇이 남는지만 봤습니다.
 - 실험 코드와 결과는 [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)에 있습니다.
@@ -145,9 +145,27 @@ scope는 Classic(`alerting`)과 Universal Alerting(`alerting_v2`)에 따로 줍�
 
 `theta`처럼 window가 끝날 때까지 열려 있는 alert는 window가 끝난 뒤 첫 실행에서 알렸습니다. 문제가 점검 뒤에도 남아 있으면 바로 알 수 있습니다.
 
-`zeta`는 window 안에서 열리고 닫혔습니다. active 알림은 4번 모두 건너뛰었는데, inactive 알림은 window가 아직 남아 있던 09:30에 나갔습니다. 받은 payload에는 서비스 이름이 없었습니다. Group 단위 policy의 `groupKey`는 `{"data.service.name": null}`이었고, Alert 단위 policy에는 `groupHash`만 있었습니다. 회복 event에는 `data`가 비어 있어서, `data.service.name`으로 쓴 scope KQL에 걸리지 않은 것으로 봅니다. 회복 event에도 남는 필드로 scope를 잡을 수 있는지는 확인하지 못했습니다(확인 필요).
+`zeta`는 window 안에서 열리고 닫혔습니다. active 알림은 4번 모두 건너뛰었는데, inactive 알림은 window가 아직 남아 있던 09:30에 나갔습니다. 받은 payload에는 서비스 이름이 없었습니다. Group 단위 policy의 `groupKey`는 `{"data.service.name": null}`이었고, Alert 단위 policy에는 `groupHash`만 있었습니다. 회복 event에는 `data`가 비어 있어서, `data.service.name`으로 쓴 scope KQL에 걸리지 않은 것으로 봅니다. 회복 event에도 `group_hash`는 남아 있으므로, scope KQL에 `group_hash`를 넣어 다시 돌려 봤습니다.
 
-받는 쪽에서 보면 열린 적 없는 alert의 회복 알림이 점검 중에 하나 옵니다. 회복 알림만으로 장애 티켓을 닫는 workflow라면, 열린 티켓이 없는 회복 알림을 무시하도록 만들어 둡니다.
+### 회복 알림까지 멈추려면
+
+14:27에 rule 하나에 서비스 세 개를 두고 다시 돌렸습니다. 세 서비스 모두 14:31에 alert가 열렸고, window(14:29에서 14:43) 안인 14:36에 닫혔습니다. window의 scope는 아래처럼 줬습니다. `notes96-mw2`에만 `group_hash` 조건을 더했습니다.
+
+```json
+"alerting_v2": {"enabled": true, "query": {"kql": "data.service.name: \"notes96-mw1\" or data.service.name: \"notes96-mw2\" or group_hash: \"<notes96-mw2의 group_hash>\""}}
+```
+
+| 서비스 | scope에 걸리는 조건 | 14:31에서 14:35 active 알림 5번 | 14:36 회복 알림 |
+| --- | --- | --- | --- |
+| `notes96-mw1` | `data.service.name` | 모두 건너뜀 | 나감 |
+| `notes96-mw2` | `data.service.name`, `group_hash` | 모두 건너뜀 | 건너뜀. window가 끝난 뒤에도 오지 않음 |
+| `notes96-out` | 없음 | 모두 나감 | 나감 |
+
+`.alert-actions`에는 `notes96-mw2`의 `suppress`가 14:31부터 14:36까지 6건 남았습니다. 회복 event의 `data`는 비어 있으니 14:36 건은 `group_hash` 조건에 걸린 것입니다. `notes96-mw1`은 앞 실험의 `zeta`와 같이 active 알림 5건만 `suppress`로 남고, 회복 알림은 `fire`로 나갔습니다.
+
+`group_hash`는 grouping 필드 이름과 값을 `|`로 이어 붙인 문자열의 sha256입니다. `service.name` 하나로 묶은 이 rule에서는 `sha256("service.name|notes96-mw2")`입니다. Kibana 9.6.0 소스(`x-pack/platform/plugins/shared/alerting_v2/server/lib/rule_executor/build_alert_events.ts`의 `buildGroupHash`) 기준입니다. rule id가 들어가지 않으므로, 소스 기준으로는 같은 필드로 묶은 다른 rule의 같은 서비스에도 걸립니다. 직접 계산하기 번거로우면 `.rule-events`에서 그 서비스의 `group_hash`를 읽어 씁니다.
+
+scope를 `data` 필드로만 잡으면, 받는 쪽에는 열린 적 없는 alert의 회복 알림이 점검 중에 하나 옵니다. 점검할 series가 정해져 있으면 scope에 `group_hash`도 같이 넣습니다. 그럴 수 없다면, 회복 알림만으로 장애 티켓을 닫는 workflow가 열린 티켓이 없는 회복 알림을 무시하도록 만들어 둡니다.
 
 Classic Alerting은 동작이 다르다고 문서에 적혀 있습니다. [Maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows) 문서는 Classic rule에서 window 동안 생긴 alert는 window가 끝난 뒤 회복돼도 알리지 않는다고 적고 있습니다. Universal Alerting의 `theta`는 window가 끝나자 바로 알렸습니다. Classic에서 점검 뒤 알림이 오지 않던 것을 전제로 만든 절차가 있다면 옮길 때 다시 봅니다.
 
@@ -160,7 +178,15 @@ Classic Alerting은 동작이 다르다고 문서에 적혀 있습니다. [Maint
 | `zeta` | 09:26:41 new-instance와 첫 active-instance에는 없음. 09:27:40부터 09:29:39까지 active-instance 3건과 09:30:39 recovered-instance에는 있음 |
 | `theta` | 09:27:40 new-instance와 첫 active-instance에는 없음. 09:28:39부터 09:32:39까지 5건에는 있음. window가 끝난 뒤 active-instance 3건과 recovered-instance에는 없음 |
 
-window 안에서 새로 열린 alert는 첫 실행 기록에 window id가 붙지 않았고, 두 번째 실행부터 붙었습니다. 문서에는 이 동작이 없습니다. Classic rule에 action이 있었다면 그 첫 실행에서 알림이 나갔을지는 connector를 붙이지 않아서 확인하지 못했습니다(확인 필요).
+window 안에서 새로 열린 alert는 첫 실행 기록에 window id가 붙지 않았고, 두 번째 실행부터 붙었습니다. 문서에는 이 동작이 없습니다.
+
+Kibana 9.6.0 소스(`x-pack/platform/plugins/shared/alerting/server/task_runner/`)를 보면 한 번의 실행이 이 순서로 돕니다.
+
+1. rule을 돌리고 event log를 씁니다(`rule_type_runner.ts`의 `logAlerts`).
+2. scope KQL이 있는 window에 맞는 alert를 찾아 window id를 붙입니다. 이번 실행에서 새로 열린 alert에만 붙입니다(`task_runner.ts`에서 부르는 `getAlertsToUpdateWithMaintenanceWindows`).
+3. action을 예약합니다. window id가 붙은 alert는 건너뜁니다(`per_alert_action_scheduler.ts`의 `hasActiveMaintenanceWindow`).
+
+event log를 window id보다 먼저 쓰니 첫 기록에는 id가 없습니다. action은 id가 붙은 뒤에 거르므로, 소스 기준으로는 첫 실행에서도 알림이 나가지 않습니다. connector를 붙여 실제로 보내 보지는 않았습니다.
 
 alert 문서(`.alerts-stack.alerts-default`)의 `kibana.alert.maintenance_window_ids`는 마지막으로 쓴 값을 보여 줬습니다. window 안에서 닫힌 `zeta`에는 window id가 있었고, window가 끝난 뒤 닫힌 `theta`에는 없었습니다. window 앞부터 열려 있던 `gamma`도 없었습니다. alert 문서만 보고 window에 걸렸던 alert를 고르면 빠지는 것이 생깁니다. event log의 실행 기록으로 봅니다.
 
@@ -233,7 +259,7 @@ maintenance window는 `GET kbn:/api/maintenance_window/_find`로 봅니다. 한 
 
 | 상황 | 고르는 방법 | 이유 |
 | --- | --- | --- |
-| 배포나 점검처럼 시작과 끝이 정해져 있다 | maintenance window. scope KQL로 대상만 | 끝나면 풀리고, 끝날 때 열려 있는 alert는 바로 알립니다. window 안에서 닫힌 alert의 회복 알림은 갈 수 있습니다 |
+| 배포나 점검처럼 시작과 끝이 정해져 있다 | maintenance window. scope KQL로 대상만 | 끝나면 풀리고, 끝날 때 열려 있는 alert는 바로 알립니다. window 안에서 닫힌 alert의 회복 알림은 `data` 필드만 쓴 scope로는 멈추지 않으니 `group_hash`도 넣습니다 |
 | 누군가 이미 보고 있다는 것을 알리고 반복 알림만 끄고 싶다 | acknowledge | alert 하나에만 걸립니다. 만료가 없으니 잊은 ack를 찾는 쿼리를 함께 둡니다 |
 | 알고 있는 문제라 몇 시간만 조용히 하고 싶다 | alert snooze, 시간을 정해서 | `expiry`가 기록되고 저절로 풀립니다. Indefinitely는 쓰지 않고, 썼다면 위 쿼리로 찾습니다 |
 | 받는 쪽(메신저, 티켓 시스템)이 점검 중이다 | action policy snooze | 그 경로만 멈춥니다. 기록이 남지 않으니 언제 왜 멈췄는지 따로 적어 둡니다 |

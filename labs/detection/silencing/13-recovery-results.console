@@ -1,0 +1,14 @@
+# 네 번째 실험(12-recovery-scope.console)의 결과를 모읍니다. 시각 조건은 실측 시작 시각입니다. 다시 돌릴 때는 T0 5분 전 시각으로 바꿉니다.
+# group_hash 앞 네 글자: notes96-mw1 fedb, notes96-mw2 f33f, notes96-out c225입니다.
+
+# rule event: 서비스별 episode와 상태
+POST _query?format=txt
+{"query": """FROM .rule-events | WHERE rule.id == "notes-96-ua4-main" AND @timestamp >= "2026-12-14T14:22:00Z" | EVAL g = SUBSTRING(group_hash, 1, 4), e = SUBSTRING(episode.id, 1, 6) | STATS t1 = MIN(@timestamp), t2 = MAX(@timestamp), n = COUNT(*) BY g, e, episode.status, status | SORT g, t1 | LIMIT 100"""}
+
+# workflow가 받은 알림. 분:초 뒤의 a는 active, i는 inactive 알림입니다.
+POST _query
+{"query": """FROM notes-96-ua4-notify | GROK payload_json "alert_status\\W+%{WORD:st}" | GROK payload_json "group_hash\\W+%{WORD:gh}" | EVAL m = CONCAT(SUBSTRING(executed_at, 17, 8), SUBSTRING(st, 1, 1)) | STATS m = VALUES(m) BY p = policy_id.keyword, g = SUBSTRING(gh, 1, 4) | EVAL s = CONCAT(p, " ", g, " ", MV_CONCAT(MV_SORT(m), " ")) | KEEP s | SORT s | LIMIT 100"""}
+
+# .alert-actions: 서비스별 분 단위 fire와 suppress
+POST _query?format=txt
+{"query": """FROM .alert-actions | WHERE @timestamp >= "2026-12-14T14:22:00Z" AND action_type IN ("fire", "suppress") | EVAL g = SUBSTRING(group_hash, 1, 4), r = SUBSTRING(reason, 1, 40), hm = SUBSTRING(TO_STRING(@timestamp), 12, 5) | STATS n = COUNT(*), mins = VALUES(hm) BY g, action_type, r | SORT g, action_type, r | LIMIT 200"""}

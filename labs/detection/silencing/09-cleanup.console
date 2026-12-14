@@ -64,3 +64,26 @@ GET kbn:/api/workflows/workflow/workflow-notes96-ua3-notify
 GET kbn:/api/maintenance_window/_find
 
 GET _cat/indices/notes-96*?v&expand_wildcards=all
+
+# 네 번째 실험(12-recovery-scope.console). maintenance window id는 만들 때 응답의 id입니다.
+DELETE kbn:/api/maintenance_window/<MW4_ID>
+
+DELETE kbn:/api/alerting/v2/rules/notes-96-ua4-main
+
+DELETE kbn:/api/alerting/v2/action_policies/notes-96-ua4-rep1
+
+DELETE kbn:/api/workflows/workflow/workflow-notes96-ua4-notify
+
+DELETE notes-96-ua4-lat,notes-96-ua4-notify
+
+GET kbn:/api/maintenance_window/<MW4_ID>
+
+GET kbn:/api/alerting/v2/rules/notes-96-ua4-main
+
+GET kbn:/api/alerting/v2/action_policies/notes-96-ua4-rep1
+
+GET kbn:/api/workflows/workflow/workflow-notes96-ua4-notify
+
+GET kbn:/api/maintenance_window/_find
+
+GET _cat/indices/notes-96*?v&expand_wildcards=all
