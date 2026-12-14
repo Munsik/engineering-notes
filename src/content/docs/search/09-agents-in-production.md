@@ -12,7 +12,7 @@ Agent Builder와 Workflows는 PoC에서는 금방 동작합니다. 관리자 계
 
 :::note[기준]
 - Agent Builder는 Stack GA 9.3+(9.2 preview), Workflows는 Stack GA 9.4+(9.3 preview)입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- 실측은 Elastic Cloud Hosted 9.5.5에서 Kibana API로 했습니다. 9.6에서 추가된 기능(HTTP API tool, 대화 공유, space 기본 agent)은 문서 기준으로만 적었습니다.
+- 실측은 Elastic Cloud Hosted 9.5.5에서 Kibana API로 했습니다. 9.6에서 GA된 workflow `settings.run_as`(service account로 실행)는 권한 설계에 영향이 있어 공식 문서로 확인해 반영했고, lab에서는 실행하지 않았습니다.
 - 실험 정의와 결과는 [`labs/search/agents-in-production/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agents-in-production)에 있습니다. agent와 index search tool 실험은 [07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)과 같은 것을 씁니다.
 :::
 
@@ -34,8 +34,8 @@ workflow는 다릅니다. scheduled와 rule 기반 실행은 저장한 사람의
 
 권한 설계는 이렇게 합니다.
 
-1. 운영 workflow는 개인 계정이 아니라 workflow 전용 운영 계정으로 저장합니다. 그 계정의 role은 workflow가 쓰는 index와 connector만 갖게 합니다.
-2. 담당자가 바뀌면 그 workflow를 새 담당 계정으로 다시 저장합니다. 저장하거나 Enabled를 껐다 켜면 key가 새로 만들어집니다.
+1. 9.6 이상이면 운영 workflow에 `settings.run_as`로 Kibana service account(`kibana/<이름>`)를 지정합니다. 그러면 누가 저장하거나 실행하든 그 account의 권한으로 돕니다. account의 role은 workflow가 쓰는 index와 connector만 갖게 합니다. 지정과 변경에는 `manage_security` cluster 권한이 필요합니다. account를 비활성화하거나 지우면 다음 실행은 사용자 권한으로 넘어가지 않고 실패합니다([Run a workflow as a service account](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)).
+2. 9.5 이하이거나 `run_as`를 쓰지 않는 workflow는 개인 계정이 아니라 workflow 전용 운영 계정으로 저장합니다. 담당자가 바뀌면 새 담당 계정으로 다시 저장합니다. 저장하거나 Enabled를 껐다 켜면 key가 새로 만들어집니다.
 3. agent를 쓰는 사용자에게는 `feature_agentBuilder.read`와 필요한 index의 `read`, `view_index_metadata`, EIS 모델을 쓰면 cluster `monitor_inference`를 줍니다. agent와 tool을 만드는 사람에게만 `manage_agents`, `manage_tools`(9.4+)를 따로 줍니다.
 
 API key 수명 관리 전체는 [보안과 접근 통제 04](../../access/04-api-keys/)에서 다룹니다.
@@ -191,8 +191,8 @@ agent가 쓰는 LLM을 바꾸면 같은 instructions와 tool에서도 tool을 �
 | 결정 | 기준 |
 | --- | --- |
 | agent 사용자 권한 | 사용자 권한으로 실행. index 권한과 DLS로 문서를 가림 |
-| workflow 저장 계정 | 개인이 아닌 workflow 전용 운영 계정 |
-| 담당자 변경 | 새 계정으로 다시 저장하거나 Enabled를 껐다 켬 |
+| workflow 실행 계정 | 9.6+는 `settings.run_as`로 service account 지정, 그 전에는 workflow 전용 운영 계정으로 저장 |
+| 담당자 변경 | `run_as`가 없으면 새 계정으로 다시 저장하거나 Enabled를 껐다 켬 |
 | 실행 누락 감지 | 결과물의 마지막 시각을 ES\|QL rule로, 실행 기록의 failed와 skipped 건수 |
 | 동시 실행 | 모두 처리해야 하면 `queue`, 같은 일이면 `drop`, 최신만 필요하면 `cancel-in-progress` |
 | 정의 백업 | workflow YAML, agent와 tool의 필요한 필드만 Git에 |

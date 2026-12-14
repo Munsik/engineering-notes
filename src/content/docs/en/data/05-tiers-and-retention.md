@@ -1,7 +1,7 @@
 ---
 title: "Where to keep old data and how to query it"
 description: The roles of the hot, warm, cold and frozen tiers, fully mounted versus partially mounted searchable snapshots, handling frozen data in queries and detection rules, and rules for running a snapshot repository, based on the official documentation and measurements on Elasticsearch 9.5.5.
-translatedFrom: 302b4238ef50b1fdb11a2abc8022c97c238c2f67
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 05. Old data
   order: 5
@@ -72,7 +72,7 @@ Things to know about the ILM `searchable_snapshot` action ([Searchable snapshot 
 - Do not put it in both hot and cold. The step that moves to cold can fail.
 - It does not run on a data stream's write index. The hot phase needs a rollover.
 - `force_merge_index` defaults to `true`. The force merge runs on the tier right before this action (hot or warm), so nodes in that tier need free disk (see [02](../02-merge-and-force-merge/#when-it-is-fine)).
-- `force_merge_on_clone` (from 9.2.1, default `true`) runs the force merge on a clone with zero replicas.
+- `force_merge_on_clone` (GA from Stack 9.2, default `true`) runs the force merge on a clone with zero replicas.
 - The `delete` action in the delete phase also deletes the snapshot by default. To keep it, set `delete_searchable_snapshot: false`.
 - `replicate_for` mounts with one replica for the given period. It can only be used on the first searchable snapshot action.
 

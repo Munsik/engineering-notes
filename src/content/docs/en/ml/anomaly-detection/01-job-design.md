@@ -1,7 +1,7 @@
 ---
 title: Job design
 description: The parts of an anomaly detection job, how the Kibana wizards differ, when to group detectors in one job or split them, and how to design partition, by, over and influencers.
-translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 01. Job design
   order: 1
@@ -199,5 +199,5 @@ Influencers are calculated by checking whether the anomaly goes away when the da
 - [Job types](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-anomaly-detection-job-types)
 - [Working with anomaly detection at scale](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)
 - [Performing population analysis](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations)
-- [Create an anomaly detection job (API)](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-put-job)
+- [Create an anomaly detection job (API)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)
 - [View the results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results)

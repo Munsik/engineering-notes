@@ -94,7 +94,7 @@ GET */_ilm/explain?only_errors=true
 
 | 도구 | 특징 |
 | --- | --- |
-| AutoOps | 클러스터 지표를 분석해 문제와 권장 조치를 보여 줌. ECH와 Serverless는 지원 region에서 자동으로 켜짐. self-managed, ECE, ECK는 Cloud Connect로 연결([AutoOps for self-managed clusters](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-as-cloud-connected)) |
+| AutoOps | 클러스터 지표를 분석해 문제와 권장 조치를 보여 줌. ECH와 Serverless는 지원 region에서 자동으로 켜짐. ECH는 서울 region(AWS ap-northeast-2, GCP asia-northeast3)도 지원([AutoOps regions](https://www.elastic.co/docs/deploy-manage/monitor/autoops/ec-autoops-regions)). self-managed, ECE, ECK는 Cloud Connect로 연결하고 모든 self-managed license에서 무료([AutoOps for self-managed clusters](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-as-cloud-connected)). 이때 지표가 저장되는 region에 서울은 없고, 가까운 곳은 도쿄와 싱가포르([metrics storage locations](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-metrics-storage-locations)). 지표가 국외에 저장되므로 반출 심의 대상인지 먼저 확인 |
 | Stack Monitoring | 별도 monitoring 클러스터로 지표를 모아 Kibana에서 봄. 알림 규칙 기본 제공 |
 | health report + 자체 스크립트 | 외부 연결이 없는 환경에서 최소한의 상태 점검 |
 

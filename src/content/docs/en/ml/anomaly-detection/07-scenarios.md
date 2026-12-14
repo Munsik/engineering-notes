@@ -1,7 +1,7 @@
 ---
 title: 12 practical scenarios
 description: Based on the actual configuration of the anomaly detection jobs Elastic ships with Kibana, why each one picks its detectors and splits and how it handles noise, scenario by scenario.
-translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -85,7 +85,7 @@ Latency, throughput, failure rate and transaction count for a service are differ
 | Bucket span and more | 15m, memory 32mb, model plot on, results index `custom-apm` |
 | Why this setup | The four metrics share the same entity keys, bucket span and aggregated input, so one job is the natural fit. Throughput matters in both directions, so it uses `mean`, which looks both ways. Latency and failure rate only look upward. |
 | Noise and caveats | Memory grows with the number of partitions as services are added. You cannot add another detector to an existing job, so a new metric means a new job. |
-| Prebuilt job used as reference | `apm_tx_metrics` (apm_transaction module). The `low_count` detector is included in APM jobs created from Elastic Stack 9.6. Jobs created earlier have three detectors, and adding it means deleting and recreating the job. On Elastic Cloud Hosted 9.6.0, `apm_tx_metrics` in the `apm_transaction` module had four detectors including `low_count`, and the lab APM job created before the upgrade still had three. |
+| Prebuilt job used as reference | `apm_tx_metrics` (apm_transaction module). The `low_count` detector is included in APM jobs created from Elastic Stack 9.6. Jobs created earlier have three detectors, and adding it means deleting and recreating the job. Closing the old job is not enough: while the environment's APM job exists, APM does not create a new one. After recreating it, open each existing APM anomaly rule, select low transaction count under **Detector types**, and save, or traffic drops won't alert. On Elastic Cloud Hosted 9.6.0, `apm_tx_metrics` in the `apm_transaction` module had four detectors including `low_count`, and the lab APM job created before the upgrade still had three. |
 
 ```json
 "detectors": [
@@ -292,4 +292,4 @@ Elastic's choice to split the sample module into three jobs also looks like a wa
 - [Kibana supplied job configurations (data_recognizer modules)](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules)
 - [Tutorial: Getting started with anomaly detection](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)
 - [Optimizing anomaly results (Elastic Security)](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/optimizing-anomaly-results)
-- [Predict future behavior of a time series (forecast API)](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-forecast)
+- [Predict future behavior of a time series (forecast API)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast)

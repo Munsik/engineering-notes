@@ -31,7 +31,7 @@ template을 고쳤는데 데이터는 그대로입니다. 반대로 pipeline 하
 | synonym set | 갱신하면 그 set을 쓰는 search analyzer가 다시 읽음 | 색인 시점 synonym이면 다시 색인해야 반영 |
 | enrich policy | policy를 다시 execute해야 enrich index가 갱신됨 | 이미 enrich된 문서는 그대로 |
 
-template 변경이 기존 index에 영향을 주지 않는다는 것은 API reference에 명시돼 있습니다. component template도 index를 만들 때만 쓰이고, 기존 index와 data stream의 backing index에는 영향이 없습니다([Create or update an index template](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-put-index-template), [Create or update a component template](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-put-component-template)).
+template 변경이 기존 index에 영향을 주지 않는다는 것은 API reference에 명시돼 있습니다. component template도 index를 만들 때만 쓰이고, 기존 index와 data stream의 backing index에는 영향이 없습니다([Create or update an index template](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template), [Create or update a component template](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-component-template)).
 
 그래서 template을 바꾼 뒤에는 rollover로 새 backing index를 만들어 결과를 확인합니다. 다음 자동 rollover를 기다리면 문제가 업무 시간이 아닐 때 드러납니다.
 
@@ -96,7 +96,7 @@ POST _index_template/_simulate
 | processor별 결과 | `verbose=true`로 processor마다 문서 변화 표시 | 없음. 실행된 pipeline 목록(`executed_pipelines`)만 |
 | 저장 | 하지 않음 | 하지 않음 |
 
-공식 설명도 같은 구분을 합니다. simulate pipeline API는 pipeline 하나를 개발할 때, simulate ingest API는 index에 넣을 때 적용되는 여러 pipeline의 상호작용을 문제 해결할 때 더 적합하다고 설명합니다([Simulate data ingestion](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-simulate-ingest), [Simulate a pipeline](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ingest-simulate)).
+공식 설명도 같은 구분을 합니다. simulate pipeline API는 pipeline 하나를 개발할 때, simulate ingest API는 index에 넣을 때 적용되는 여러 pipeline의 상호작용을 문제 해결할 때 더 적합하다고 설명합니다([Simulate data ingestion](https://www.elastic.co/docs/api/elasticsearch/operation/operation-simulate-ingest), [Simulate a pipeline](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ingest-simulate)).
 
 상황별로 쓸 API입니다.
 
@@ -324,11 +324,11 @@ Agent 운영 전반은 [수집 08](../../ingest/08-fleet-at-scale/)에 있습니
 
 ## 참고 문서
 
-- [Create or update an index template](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-put-index-template)
-- [Create or update a component template](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-put-component-template)
-- [Update data stream mappings](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-put-data-stream-mappings)
-- [Update data stream settings](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-put-data-stream-settings)
-- [Simulate data ingestion](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-simulate-ingest)
+- [Create or update an index template](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template)
+- [Create or update a component template](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-component-template)
+- [Update data stream mappings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-data-stream-mappings)
+- [Update data stream settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-data-stream-settings)
+- [Simulate data ingestion](https://www.elastic.co/docs/api/elasticsearch/operation/operation-simulate-ingest)
 - [Modify a data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/modify-data-stream)
 - [Update or switch a lifecycle policy](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management/policy-updates)
 - [Reindex data stream API](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-data-stream)

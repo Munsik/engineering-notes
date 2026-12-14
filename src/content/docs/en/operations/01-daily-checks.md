@@ -1,7 +1,7 @@
 ---
 title: "What to watch day to day"
 description: How to read cluster state at once with the health report API, how to alert on the thresholds in the official documentation (heap 85%, parent breaker 95%, disk 85, 90 and 95%, GC targets), daily, weekly and monthly checklists, and choosing a monitoring tool.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 01. Daily checks
   order: 1
@@ -95,7 +95,7 @@ GET */_ilm/explain?only_errors=true
 
 | Tool | What it does |
 | --- | --- |
-| AutoOps | Analyzes cluster metrics and shows problems and recommended actions. On ECH and Serverless it is turned on automatically in supported regions. Self-managed, ECE and ECK connect through Cloud Connect ([AutoOps for self-managed clusters](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-as-cloud-connected)) |
+| AutoOps | Analyzes cluster metrics and shows problems and recommended actions. On ECH and Serverless it is turned on automatically in supported regions. ECH supports the Seoul regions too (AWS ap-northeast-2, GCP asia-northeast3) ([AutoOps regions](https://www.elastic.co/docs/deploy-manage/monitor/autoops/ec-autoops-regions)). Self-managed, ECE and ECK connect through Cloud Connect, free on every self-managed license ([AutoOps for self-managed clusters](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-as-cloud-connected)). The metrics storage regions for that setup do not include Seoul; the nearest are Tokyo and Singapore ([metrics storage locations](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-metrics-storage-locations)). Metrics are stored outside Korea, so check first whether that needs a data export review |
 | Stack Monitoring | Collects metrics in a separate monitoring cluster and shows them in Kibana. Comes with built-in alert rules |
 | Health report plus your own scripts | Minimum health checks in environments with no outside connection |
 

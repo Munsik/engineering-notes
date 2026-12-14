@@ -1,7 +1,7 @@
 ---
 title: "API key lifecycle: who created it, when it ends, and what to do when the owner changes"
 description: How to manage Elasticsearch API keys as personal, service and Kibana-managed keys. Why keys without expiration pile up, when expiration and invalidation take effect, the limit on creating keys with a key, and how to replace the keys behind rules and workflows when the owner changes, measured on Elastic Cloud Hosted 9.5.5.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 04. API key lifecycle
   order: 4
@@ -21,10 +21,12 @@ On top of that, Kibana creates far more keys for rules and workflows than people
 | Kind | Created by | Example | How to manage |
 | --- | --- | --- | --- |
 | Personal | A user, in Kibana or through the API | Scripts, notebooks, external tools | Short expiration, purpose and owner in the name |
-| Service | An operator, as a service account | Ingest pipelines, batch jobs, external applications | Owned by a service account, rotated on a schedule |
-| Kibana-managed | Kibana, automatically | Alerting rules, workflows, agent runs | Privileges of whoever saved the rule or workflow. Saving again replaces it |
+| Service | An operator, as a dedicated service user | Ingest pipelines, batch jobs, external applications | Owned by a dedicated service user, rotated on a schedule |
+| Kibana-managed | Kibana, automatically | Alerting rules, workflows, agent runs | Privileges of whoever saved the rule or workflow. Saving again replaces it. On 9.6+, a workflow with `run_as` uses that service account's privileges |
 
 Personal keys created from the Kibana help menu (Connection details) on ECH expire after 90 days by default. Keys created through the API or the API keys page do not expire by default ([Elasticsearch API keys](https://www.elastic.co/docs/deploy-manage/api-keys/elasticsearch-api-keys)).
+
+A dedicated service user here means an ordinary user created for a service to use. It is not an Elasticsearch service account. From Stack 9.6 you can create user-managed service accounts (`kibana/<name>`) on the Kibana **Service accounts** page (GA). When you set one as a workflow's `settings.run_as`, Kibana manages the credential itself, so no key gets copied around. After creating an account, you change its roles or deactivate it through the Elasticsearch API, not the Kibana UI, and deleting the account does not invalidate API keys it owns ([Create and manage service accounts in Kibana](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/manage-service-accounts-in-kibana)). I did not run this in the lab.
 
 ### Keys in a shared lab
 
@@ -66,7 +68,7 @@ One idea is to give an automation tool a key with `manage_own_api_key` and let i
 creating derived api keys requires an explicit role descriptor that is empty (has no privileges)
 ```
 
-A key created with a key (a derived key) must have no privileges. This prevents a key from spreading access by creating keys broader than, or different from, itself. If a service has to issue keys, authenticate as a service account (a user) to create them, or have an operator create them on its behalf with the `grant` API.
+A key created with a key (a derived key) must have no privileges. This prevents a key from spreading access by creating keys broader than, or different from, itself. If a service has to issue keys, authenticate as a dedicated service user to create them, or have an operator create them on its behalf with the `grant` API.
 
 A key's effective privileges are the intersection of the role descriptors on the key and the creator's privileges. Writing broader privileges than the creator has does not widen them. Conversely, if the creator's privileges grow later, the key still uses the privileges from when it was created.
 
@@ -76,7 +78,7 @@ When someone leaves or moves teams, their own keys are not the only thing to che
 
 | Target | How to find | Action |
 | --- | --- | --- |
-| Personal keys | `GET _security/api_key?username=<user>&active_only=true` | Check the purpose and invalidate. Reissue under a service account if needed |
+| Personal keys | `GET _security/api_key?username=<user>&active_only=true` | Check the purpose and invalidate. Reissue under a dedicated service user if needed |
 | Alerting rules | Author on the Rules page, or `updated_by` in the rule API | Save the rule again with the owning account to replace the key |
 | Workflows | Created By on the Workflows page (last saver) | Save again with the owning account, or turn Enabled off and on |
 | Agents | Agent Builder runs as the user in the conversation | Nothing to do |
@@ -147,8 +149,8 @@ POST _security/_query/api_key
 | Decision | Guide |
 | --- | --- |
 | Personal keys | Expire in 30 to 90 days, purpose in the name |
-| Service keys | Owned by a service account, with expiration and a rotation procedure |
-| Rules and workflows | Saved with an operations account, not a personal one |
+| Service keys | Owned by a dedicated service user, with expiration and a rotation procedure |
+| Rules and workflows | Saved with an operations account, not a personal one. On 9.6+, set a service account as the workflow's `run_as` |
 | Owner changes | Save rules and workflows again, then deactivate the account |
-| Automating key issuance | Derived keys have no privileges, so use a service account or the grant API |
+| Automating key issuance | Derived keys have no privileges, so use a dedicated service user or the grant API |
 | Review | Keys without expiration, without an owner, and unused |

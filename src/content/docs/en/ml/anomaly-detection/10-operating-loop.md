@@ -1,7 +1,7 @@
 ---
 title: Keeping anomaly detection useful after go-live
 description: A triage table that decides who looks at an alert and how fast, where to record verdicts so you can count them later, when custom rule and filter list changes take effect after you confirm a false positive, ES|QL queries that measure whether the jobs help, and a quarterly review, with measurements on Elasticsearch 9.5.5.
-translatedFrom: 7619b78ccf5c8e937efbe0d6b705e3d862c73a3a
+translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -14,7 +14,7 @@ Both have the same cause: the verdicts people make never go back into the job. N
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. I checked the official documentation and API reference again in November 2026.
 - I measured on Elastic Cloud Hosted 9.5.5. The data generator and requests are in [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop).
-- The Stack Management **Alerts** page shows a **Technical preview** label in Kibana 9.5.5.
+- The Stack Management **Alerts** page shows a **Technical preview** label in Kibana 9.5.5. In the [official documentation](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts), the technical preview part is filtering the list. **Acknowledge** is GA from Stack 9.4, alert tags from 9.3, and per-alert snooze from 9.5.
 - Statements based on source code refer to the Elasticsearch main branch, and the file names are in the text.
 - Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I ran job creation with Agent Builder myself on Elastic Cloud Hosted 9.6.0 on December 14, 2026, and deleted the jobs and datafeeds it created after checking them.
 :::
@@ -107,7 +107,7 @@ There are four places in Elastic where a verdict can live.
 
 | Where | Strengths | Limits |
 | --- | --- | --- |
-| The alert's workflow status and workflow tags | **Acknowledge** and **Edit tags** right on the Alerts page. Stored in `kibana.alert.workflow_status` and `kibana.alert.workflow_tags` on the alert document, so ES\|QL can count them | The Alerts page is a technical preview in 9.5.5. In the lab, Acknowledge worked but the document did not record who changed it, and Edit tags failed with "Failed to update tags for alert". I found no public API that changes the status or tags of ML alerts (only APIs for Security detection alerts) |
+| The alert's workflow status and workflow tags | **Acknowledge** and **Edit tags** right on the Alerts page. Stored in `kibana.alert.workflow_status` and `kibana.alert.workflow_tags` on the alert document, so ES\|QL can count them | The Alerts page shows a technical preview label in 9.5.5 (Acknowledge and tags themselves are GA). In the lab, Acknowledge worked but the document did not record who changed it, and Edit tags failed with "Failed to update tags for alert". I found no public API that changes the status or tags of ML alerts (only APIs for Security detection alerts) |
 | Case | Keeps the investigation, several alerts and attachments in one place | Hard to count verdicts in fixed fields |
 | A verdict index | Fixed fields make counting easy. Can be joined to alerts with `LOOKUP JOIN` | You have to build the way verdicts get written |
 | Annotation | Shows on the Single Metric Viewer and Anomaly Explorer charts | I found no API that creates annotations in the public Elasticsearch or Kibana API reference. You create them in the Kibana UI |
@@ -307,7 +307,7 @@ I told it not to create an alert rule, so it did not. After the test I deleted b
 
 - [Customizing detectors with custom rules](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-detector-custom-rules)
 - [Generating alerts for anomaly detection jobs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)
-- [Update a filter API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-update-filter), [Update an anomaly detection job API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-update-job)
+- [Update a filter API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-filter), [Update an anomaly detection job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job)
 - [ES|QL LOOKUP JOIN](https://www.elastic.co/docs/reference/query-languages/esql/commands/lookup-join)
 - [Workflows: Elasticsearch steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/elasticsearch)
 - [Create anomaly detection jobs with AI in chat](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder) (Stack experimental 9.6)

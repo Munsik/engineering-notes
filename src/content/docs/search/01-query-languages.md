@@ -168,8 +168,8 @@ POST _sql/translate
 | Security Timeline | 기본 query 창은 KQL, Correlation 탭은 EQL, ES\|QL 탭은 ES\|QL | [Timeline](https://www.elastic.co/docs/solutions/security/investigate/timeline) |
 | SLO(custom query 등) | good, total 이벤트와 대상 문서를 KQL filter로 지정 | [Create an SLO](https://www.elastic.co/docs/solutions/observability/incident-management/create-an-slo) |
 | Workflows | `elasticsearch.search`(Query DSL), `elasticsearch.esql.query`(ES\|QL). 9.4 GA | [Elasticsearch steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/elasticsearch), [Step types](https://www.elastic.co/docs/explore-analyze/workflows/reference/step-types) |
-| Transform | `source.query`에 Query DSL | [Create transform API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-transform-put-transform) |
-| ML anomaly detection datafeed | Query DSL | [Create datafeed API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-put-datafeed) |
+| Transform | `source.query`에 Query DSL | [Create transform API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-transform-put-transform) |
+| ML anomaly detection datafeed | Query DSL | [Create datafeed API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) |
 | Watcher | search input에 Query DSL | [Watcher](https://www.elastic.co/docs/explore-analyze/alerting/watcher) |
 
 Query DSL은 Transform, datafeed, Watcher처럼 오래전부터 있던 기능이 공통으로 받는 언어입니다. ES|QL은 dashboard, 알림, agent, workflow처럼 최근 기능으로 넓어지고 있습니다. KQL은 Security rule, Timeline, SLO처럼 조건만 거는 화면에 남아 있습니다. 그래서 운영 중인 환경에서는 같은 조건이 세 언어로 흩어져 있는 경우가 많고, 조건을 바꿀 때 어느 기능에 어떤 언어로 들어가 있는지부터 찾게 됩니다.
