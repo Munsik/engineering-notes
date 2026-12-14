@@ -1,0 +1,77 @@
+PUT kbn:/api/alerting/v2/rules/notes-96-ua-keep
+{
+  "kind": "alert",
+  "metadata": { "name": "notes-96 latency keep_last", "tags": ["notes-96"], "routing_tags": ["notes-96-route"] },
+  "time_field": "@timestamp",
+  "schedule": { "every": "1m", "lookback": "2m" },
+  "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": { "segment": "WHERE p95_latency_ms > 2000" }
+  },
+  "grouping": { "fields": ["service.name"] },
+  "state_transition": { "pending": { "count": 1 }, "recovering": { "count": 1 } },
+  "recovery": { "strategy": "no_breach" },
+  "no_data": { "strategy": "keep_last" }
+}
+
+PUT kbn:/api/alerting/v2/rules/notes-96-ua-ignore
+{
+  "kind": "alert",
+  "metadata": { "name": "notes-96 latency ignore", "tags": ["notes-96"] },
+  "time_field": "@timestamp",
+  "schedule": { "every": "1m", "lookback": "2m" },
+  "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95), docs = COUNT(*) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": { "segment": "WHERE p95_latency_ms > 2000" }
+  },
+  "grouping": { "fields": ["service.name"] },
+  "state_transition": { "pending": { "count": 0 }, "recovering": { "count": 0 } },
+  "recovery": { "strategy": "no_breach" },
+  "no_data": { "strategy": "ignore" }
+}
+
+PUT kbn:/api/alerting/v2/rules/notes-96-ua-signal
+{
+  "kind": "signal",
+  "metadata": { "name": "notes-96 latency signal", "tags": ["notes-96"] },
+  "time_field": "@timestamp",
+  "schedule": { "every": "1m", "lookback": "2m" },
+  "query": {
+    "base": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name",
+    "breach": { "segment": "WHERE p95_latency_ms > 2000" }
+  },
+  "grouping": { "fields": ["service.name"] }
+}
+
+POST kbn:/api/alerting/rule/notes-96-classic-esql
+{
+  "name": "notes-96 classic esql latency",
+  "rule_type_id": ".es-query",
+  "consumer": "stackAlerts",
+  "tags": ["notes-96"],
+  "schedule": { "interval": "1m" },
+  "alert_delay": { "active": 2 },
+  "actions": [],
+  "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": { "esql": "FROM notes-96-ua-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000" },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [0],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row"
+  }
+}
+
+
+PUT kbn:/api/alerting/v2/action_policies/notes-96-ua-policy
+{
+  "name": "notes-96 ua policy",
+  "description": "notes-96 lab. Routes alerts tagged notes-96-route to the recording workflow.",
+  "destinations": [{ "type": "workflow", "id": "workflow-notes96-ua-notify" }],
+  "matcher": { "tags": ["notes-96-route"] },
+  "grouping": { "mode": "per_alert" },
+  "throttle": { "strategy": "on_status_change" }
+}

@@ -216,13 +216,13 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 
 ## 5-3. Universal Alerting으로 옮길 때
 
-상태: `대기` (Stack 9.6 릴리스 뒤 착수)
-예정 파일: `detection/02-universal-alerting.md`
+상태: `발행` (2026-12-14, Elastic Cloud Hosted 9.6.0 실측)
+파일: `detection/02-universal-alerting.md`, labs `labs/detection/universal-alerting/`
 
 ### 착수 조건
 
-- [ ] Stack 9.6 릴리스
-- [ ] lab을 9.6으로 올림
+- [x] Stack 9.6 릴리스
+- [x] lab을 9.6으로 올림
 
 ### 착수하면 답할 질문 (메모)
 
@@ -231,3 +231,24 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 - action policy로 알림 경로를 rule에서 떼어 낼 때의 설계
 - no-data 처리와 recovery 조건이 Classic과 어떻게 다른가
 - 9.5 experimental에서 써 본 설정이 있다면 9.6에서 무엇을 다시 해야 하나
+
+### 발행하며 정한 범위
+
+- 같은 데이터에 Universal Alerting rule 3개(`keep_last`, `ignore`, `signal`)와 Classic ES|QL rule을 나란히 걸어 상태 전이, no-data 처리, 알림 결과를 비교했습니다.
+- `resolve` no-data 전략, repeat interval과 severity scope policy, `.rule-events`를 입력으로 쓰는 rule은 실측하지 않고 문서 기준으로 적었습니다.
+- Anomaly Detection rule 같은 rule type 고유 기능을 Universal Alerting으로 옮기는 방법은 다루지 않았습니다.
+
+---
+
+## 5-4. 알림을 잠시 멈출 때: snooze, maintenance window, acknowledge
+
+상태: `예정`
+예정 파일: `detection/03-silencing.md`
+
+### 착수하면 답할 질문 (메모)
+
+- 배포나 점검 중 알림을 멈추는 방법별(snooze, maintenance window, acknowledge, rule 끄기) 차이. 무엇이 기록되고 무엇이 사라지나
+- 멈춘 동안 열리고 닫힌 alert는 멈춤이 끝난 뒤 알려지나
+- Classic Alerting과 Universal Alerting에서 같은 멈춤이 어떻게 다르게 동작하나
+- 멈춤을 잊고 풀지 않았을 때 알아채는 방법
+

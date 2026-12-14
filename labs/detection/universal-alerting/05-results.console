@@ -1,0 +1,16 @@
+# 실측 때 결과를 모은 query와 같은 필드로 정리한 것입니다. 실행 시각에 맞게 시간 범위를 고칩니다.
+
+# rule event: rule, group, 상태별 건수와 시각
+POST _query?format=txt
+{"query":"FROM .rule-events | WHERE rule.id LIKE \"notes-96-*\" | STATS n = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY rule.id, type, group_hash, episode.status, status, severity | SORT rule.id, group_hash, first_seen"}
+
+# 받는 쪽 index에 도착한 알림
+GET notes-96-ua-notify/_search?sort=executed_at:asc
+
+# action policy 실행 기록(dispatched, throttled, dispatch_failed, unmatched)
+POST _query?format=txt
+{"query":"FROM .kibana-event-log-* | WHERE event.provider == \"alerting_v2\" AND @timestamp > NOW() - 2 hours | STATS n = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY event.action"}
+
+# Classic rule의 alert 시작, 종료 시각
+POST _query?format=txt
+{"query":"FROM .alerts-stack.alerts-default METADATA _index | WHERE kibana.alert.rule.uuid == \"notes-96-classic-esql\" | KEEP kibana.alert.instance.id, kibana.alert.start, kibana.alert.end, kibana.alert.status, kibana.alert.flapping"}
