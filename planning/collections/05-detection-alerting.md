@@ -235,15 +235,15 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 ### 발행하며 정한 범위
 
 - 같은 데이터에 Universal Alerting rule 3개(`keep_last`, `ignore`, `signal`)와 Classic ES|QL rule을 나란히 걸어 상태 전이, no-data 처리, 알림 결과를 비교했습니다.
-- `resolve` no-data 전략, repeat interval과 severity scope policy, `.rule-events`를 입력으로 쓰는 rule은 실측하지 않고 문서 기준으로 적었습니다.
+- 같은 날 두 번째 실험(`labs/detection/silencing/`)으로 `resolve` no-data 전략, repeat interval, severity 조건 policy, `.rule-events`를 입력으로 쓰는 감시 rule을 실측해 글에 반영했습니다.
 - Anomaly Detection rule 같은 rule type 고유 기능을 Universal Alerting으로 옮기는 방법은 다루지 않았습니다.
 
 ---
 
 ## 5-4. 알림을 잠시 멈출 때: snooze, maintenance window, acknowledge
 
-상태: `예정`
-예정 파일: `detection/03-silencing.md`
+상태: `발행` (2026-12-14, Elastic Cloud Hosted 9.6.0 실측)
+파일: `detection/03-silencing.md`, labs `labs/detection/silencing/`
 
 ### 착수하면 답할 질문 (메모)
 
@@ -252,3 +252,8 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 - Classic Alerting과 Universal Alerting에서 같은 멈춤이 어떻게 다르게 동작하나
 - 멈춤을 잊고 풀지 않았을 때 알아채는 방법
 
+### 발행하며 정한 범위
+
+- 5-3 두 번째 실험의 rule과 action policy에 acknowledge, resolve, alert snooze, action policy snooze, scope KQL을 건 maintenance window를 서비스별로 하나씩 걸고, workflow가 받은 payload와 `.alert-actions`, event log로 멈춘 구간과 다시 알린 시점을 확인했습니다.
+- maintenance window 안에서 열리고 닫힌 alert는 별도 window(09:25부터 8분)로 실측했습니다. Classic rule은 connector 없이 event log와 alert 문서만 봤습니다.
+- rule 끄기는 다루지 않았습니다. scope가 없는 maintenance window, Classic 쪽 실제 알림 발송, Indefinitely snooze의 `expiry`, snooze 중 새로 열린 alert, recovery event에 남는 scope 필드는 실측하지 않았고 글에 "확인 필요"로 적었습니다.

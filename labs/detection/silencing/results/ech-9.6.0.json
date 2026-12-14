@@ -1,0 +1,76 @@
+{
+ "_env": {
+  "cluster": "Elastic Cloud Hosted 9.6.0 (AWS ap-northeast-2)",
+  "date": "2026-12-14",
+  "experiment_1": "T0 08:29 UTC. notes-96-ua2-lat, 08:24부터 10초 간격, 5개 서비스, 1284건. 08:31부터 08:55까지 p95가 2000 ms를 넘습니다(gamma는 4000 ms 이상). delta는 08:38부터 수집이 끊깁니다.",
+  "experiment_2": "T1 09:23 UTC. 같은 index에 zeta, theta 312건. maintenance window 09:25-09:33.",
+  "note": "시각은 UTC입니다. 실측 조작 시각은 gen.py 계획보다 늦은 것이 있어 실제 시각을 적었습니다. group_hash는 서비스 이름으로 바꿔 적었습니다. alert id, 알림 payload의 URL은 뺐습니다.",
+  "late_items": "int3 policy는 per_alert로 만들다 400이 나서 08:46:50에 per_field로 다시 만들었습니다. 그 전 구간에는 int3 알림이 없습니다."
+ },
+ "silence_actions": [
+  {"utc": "08:38:20", "action": "acknowledge", "target": "alpha", "api": "_ack 204", "alert_actions": "ack 1 (actor.type user, 08:38:19)"},
+  {"utc": "08:38:30", "action": "resolve", "target": "beta", "api": "_deactivate 204", "alert_actions": "deactivate 1 (reason 그대로 기록)"},
+  {"utc": "08:38:50", "action": "maintenance window 생성", "target": "gamma, 08:41-08:45", "api": "200, status upcoming"},
+  {"utc": "08:39:10", "action": "Classic rule snooze 일정 생성", "target": "notes-96-ua2-classic, 08:47부터 4분", "api": "200"},
+  {"utc": "08:42:02", "action": "unacknowledge", "target": "alpha", "api": "_unack 204", "alert_actions": "unack 1"},
+  {"utc": "08:44:22", "action": "alert snooze (UI, Custom 6 minutes)", "target": "eps", "alert_actions": "snooze 1, expiry 08:50:11.334, actor.type user. 만료 때 unsnooze 기록 없음"},
+  {"utc": "08:47:16", "action": "action policy snooze", "target": "rep1, 08:51까지", "api": "_snooze 200", "alert_actions": "기록 없음"}
+ ],
+ "rule_events_main": {
+  "alpha": "08:31:33-08:56:33 active 26, 08:57:32 inactive recovered. ack와 unack 동안 같은 episode",
+  "beta": "08:31:33-08:38:31 active 8, 08:38:33.974 inactive recovered(deactivate 직후, 정기 실행 밖). 08:39:31부터 새 episode active 18, 08:57:32 inactive",
+  "gamma": "08:31:33-08:56:33 active 26, 08:57:32 inactive recovered. maintenance window가 rule event를 바꾸지 않음",
+  "delta": "08:31:33-08:39:31 active 9, 08:40:32 inactive no_data",
+  "eps": "08:31:33-08:56:33 active 26, 08:57:32 inactive recovered. snooze가 rule event를 바꾸지 않음"
+ },
+ "notifications_by_policy_minute": {
+  "_legend": "분(HH:mm 중 mm). i는 inactive 알림",
+  "rep1 every_time": {
+   "alpha": "31-37, 42-46, 51-56, 57i (38-41 ack, 47-50 policy snooze)",
+   "beta": "31-37, 39-46, 51-56, 57i (38 deactivate, 47-50 policy snooze)",
+   "gamma": "31-40, 45-46, 51-56, 57i (41-44 maintenance window, 47-50 policy snooze)",
+   "delta": "31-39, 40i",
+   "eps": "31-43, 51-56, 57i (44-50 alert snooze, 이어서 policy snooze)"
+  },
+  "pst3 per_status_interval 3m": {
+   "alpha": "31 35 42 46 50 54 57i (39 ack로 멈춤, 42는 unack 직후)",
+   "beta": "31 35 39 43 46 50 54 57i (39는 deactivate 뒤 새 alert)",
+   "gamma": "31 35 39 45 49 53 57i (43 maintenance window로 멈춤, 45에 보냄)",
+   "delta": "31 35 39 40i",
+   "eps": "31 35 39 43 50 54 57i (47 alert snooze로 멈춤, 50에 보냄)"
+  },
+  "int3 time_interval 3m per_field": "08:46:50 생성 뒤 alpha 46 50 54 57i, beta 46 50 54, eps 50 54, gamma 46 50 54",
+  "crit severity critical": "gamma 31 한 번. recovered event에는 severity가 없어 회복 알림 없음"
+ },
+ "alert_actions_counts_since_0829": {
+  "suppress": {"ack": 4, "deactivate": 2, "maintenance_window": 4, "snooze": 7, "throttled policy": "crit 23, int3 32, pst3 74"},
+  "fire": {"crit": 1, "int3": 19, "pst3": 36, "rep1": 97},
+  "notified": {"crit": 1, "int3": 16, "pst3": 36, "rep1": 97},
+  "policy_snooze": "suppress 기록 없음. ack, maintenance window, alert snooze의 suppress는 policy와 관계없이 실행마다 alert당 1건"
+ },
+ "action_policy_snooze_after_expiry": "GET과 목록 모두 rep1 snoozed_until 2026-12-14T08:51:00.000Z가 만료 뒤에도 남음. 다른 policy는 null. 네 policy 모두 enabled true",
+ "classic": {
+  "maintenance_window_banner": "08:43 Classic Alerts 화면에 One or more maintenance windows are running 표시",
+  "snooze_visibility": "공개 GET /api/alerting/rule/{id}에는 snooze 필드 없음. /internal/alerting/rule/{id}에 snooze_schedule, is_snoozed_until 08:51:00Z, active_snoozes",
+  "alert_doc_mw_ids_exp1": "gamma 포함 모든 alert 문서에 maintenance_window_ids 없음(gamma는 window 밖에서 끝남)",
+  "actions": "rule에 connector가 없어 Classic 알림 동작은 보지 않았습니다"
+ },
+ "experiment_2_mw_open_close": {
+  "zeta": {
+   "rule_events": "09:26:34-09:29:34 active 4, 09:30:34 inactive recovered",
+   "alert_actions": "suppress maintenance_window 4 (09:26-09:29), fire 3과 notified 3 (09:30)",
+   "notifications": "active 알림 없음. 09:30 회복 알림을 rep1, int3, pst3이 window 안에서 보냄. payload에 서비스 이름 없음",
+   "classic_event_log": "09:26:41 new-instance, active-instance는 window id 없음. 09:27:40-09:29:39 active-instance 3건과 09:30:39 recovered-instance에 window id",
+   "classic_alert_doc": "maintenance_window_ids에 window id"
+  },
+  "theta": {
+   "rule_events": "09:27:34-09:35:34 active 9, 09:36:34 inactive recovered",
+   "alert_actions": "suppress maintenance_window 6 (09:27-09:32), 09:33부터 fire",
+   "notifications": "rep1 09:33 09:34 09:35 active, 09:36 inactive. int3, pst3은 09:33 active, 09:36 inactive",
+   "classic_event_log": "09:27:40 new-instance와 첫 active-instance는 window id 없음. 09:28:39-09:32:39 active-instance 5건에 window id. 09:33:39-09:35:39 active-instance 3건과 09:36:40 recovered-instance는 window id 없음",
+   "classic_alert_doc": "maintenance_window_ids 없음(마지막 기록 기준)"
+  },
+  "mw_find": "notes-96 window 2개. 한 번만 도는 두 번째 window는 끝난 뒤 status archived"
+ },
+ "find_silences_query": "07-find-silences.console의 ES|QL. 마지막 WHERE 없이 2행(alpha ack 1 unack 1, eps snooze_until 08:50:11.334), 있으면 0행"
+}

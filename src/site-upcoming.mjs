@@ -8,16 +8,6 @@
 //   새 컬렉션이면 비워 두고 name에 컬렉션 이름을 씁니다.
 // - en: 영어 홈에 보이는 axis, name, topics. 주제를 바꾸면 en도 같이 바꿉니다.
 // - 날짜나 완료 시점은 적지 않습니다. 보류한 주제(ROADMAP의 `보류`)도 넣지 않습니다.
-export const upcomingTopics = [
-  {
-    area: 'elastic',
-    axis: '탐지와 알림',
-    collection: 'detection',
-    topics: ['알림을 잠시 멈출 때: snooze, maintenance window, acknowledge'],
-    en: {
-      axis: 'Detection and alerting',
-      name: 'Alerting design',
-      topics: ['Pausing notifications: snooze, maintenance windows and acknowledge'],
-    },
-  },
-];
+// - 목록이 비면 홈(src/content/docs/index.mdx, en/index.mdx)의 "다음에 쓸 글" 절과 UpcomingTopics import를 뺍니다.
+//   주제를 다시 넣을 때 그 절을 되살립니다.
+export const upcomingTopics = [];

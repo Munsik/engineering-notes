@@ -1,0 +1,23 @@
+# 걸려 있는 멈춤을 찾습니다. 실험이 끝난 뒤 실행했습니다.
+
+# 1. 아직 풀리지 않은 acknowledge, 끝나지 않은 alert snooze
+POST _query
+{"query": """FROM .alert-actions
+| WHERE action_type IN ("ack", "unack", "snooze", "unsnooze")
+| STATS last_at = MAX(@timestamp),
+        acks = COUNT(*) WHERE action_type == "ack",
+        unacks = COUNT(*) WHERE action_type == "unack",
+        snooze_until = MAX(expiry) WHERE action_type == "snooze"
+  BY group_hash, rule_id
+| WHERE acks > unacks OR snooze_until > NOW()
+| LIMIT 50"""}
+
+# 2. action policy. snooze는 기록이 남지 않으므로 policy의 snoozed_until을 봅니다. 지난 시각도 그대로 남습니다.
+#    console의 Filter response에 [.items[] | {id: .id, s: .snoozed_until, e: .enabled}]를 넣으면 짧게 볼 수 있습니다.
+GET kbn:/api/alerting/v2/action_policies?per_page=50
+
+# 3. maintenance window. 한 번만 도는 window는 끝나면 status가 archived입니다.
+GET kbn:/api/maintenance_window/_find
+
+# 4. Classic rule snooze는 공개 GET에 나오지 않았고 internal API에서 snooze_schedule로 보였습니다.
+GET kbn:/internal/alerting/rule/notes-96-ua2-classic

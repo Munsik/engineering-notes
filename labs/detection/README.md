@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | [`trustworthy-alerting/`](trustworthy-alerting/) | 40분 동안 튐, 수집 끊김, 4분 지연, 반복, 지속, 수집기 중단을 만드는 생성기. no data 동작, alert delay, rule별 flapping이 다른 custom threshold rule 4개, 건수 미만 ES query rule, 일부러 실패하는 ES\|QL rule, 깨진 webhook, event log 감시 rule 2개 | [01. 조용한 실패 막기](https://munsik.github.io/engineering-notes/detection/01-trustworthy-alerting/) |
 | [`universal-alerting/`](universal-alerting/) | 응답 시간 생성기(`gen.py`), 같은 조건의 Universal Alerting rule 3개(`keep_last`, `ignore`, `signal`)와 Classic ES\|QL rule, action policy, 받은 payload를 index에 쓰는 workflow, 결과 조회 query | [02. Universal Alerting으로 옮길 때](https://munsik.github.io/engineering-notes/detection/02-universal-alerting/) |
+| [`silencing/`](silencing/) | 02의 두 번째 실험과 03 실험. 서비스 5개 응답 시간 생성기(`gen.py`), Universal Alerting rule, 감시 rule 2개, Classic ES\|QL rule, 알림 빈도가 다른 action policy 4개, acknowledge, resolve, alert snooze, action policy snooze, Classic snooze, maintenance window 요청, maintenance window 안에서 열리고 닫히는 alert 생성기(`gen2.py`), 걸려 있는 멈춤을 찾는 query | [02. Universal Alerting으로 옮길 때](https://munsik.github.io/engineering-notes/detection/02-universal-alerting/), [03. 알림을 잠시 멈출 때](https://munsik.github.io/engineering-notes/detection/03-silencing/) |
 
 ## 환경과 실행
 
@@ -23,3 +24,13 @@
 - 이어서 `02-rules-policy.console`, `03-workflow.console`을 실행합니다. 실측은 workflow를 3분 늦게 만들어 첫 알림이 빠지는 것까지 기록했습니다. 정상 경로를 보려면 `03`을 `02`보다 먼저 실행합니다.
 - T0에서 40분쯤 지난 뒤 `05-results.console`로 결과를 모으고 `04-cleanup.console`로 지웁니다. 지운 뒤 같은 파일의 GET이 모두 404인지 봅니다.
 - 결과는 [`universal-alerting/results/ech-9.6.0.json`](universal-alerting/results/ech-9.6.0.json)입니다. 시각은 UTC입니다.
+
+### silencing
+
+- Elastic Cloud Hosted 9.6.0. Kibana Dev Tools console에서 실행합니다. 알림까지 보려면 Enterprise license가 필요합니다. console에서는 요청을 하나씩 골라 보냅니다.
+- `python3 gen.py`로 `01-data.console`, `03-timed.console`, `plan.json`을 만듭니다. T0는 생성 시각 5분 뒤이고, 문제 구간은 T0 2분 뒤부터 24분입니다. `plan.json`에 조작할 시각이 있습니다.
+- `01-data.console`, `02-setup.console`을 실행합니다. `03-timed.console`의 maintenance window와 Classic snooze 일정은 바로 만들어도 되고, action policy snooze는 계획한 시각에 보냅니다.
+- `04-alert-actions.console` 첫 요청으로 서비스별 alert id를 찾고, 계획한 시각에 acknowledge, resolve, unacknowledge를 보냅니다. eps의 alert snooze는 Alerts 화면에서 걸었습니다.
+- 두 번째 실험은 첫 실험의 rule과 policy가 남아 있을 때 `python3 gen2.py`로 `05-data2.console`, `06-mw2.console`을 만들어 차례로 실행합니다.
+- 끝나면 `07-find-silences.console`로 남은 멈춤을 찾고, `08-results.console`로 결과를 모은 뒤 `09-cleanup.console`로 지웁니다. 지운 뒤 같은 파일의 GET이 모두 404인지 봅니다.
+- 결과는 [`silencing/results/ech-9.6.0.json`](silencing/results/ech-9.6.0.json)입니다. 시각은 UTC이고, 실제 조작 시각은 계획보다 늦은 것이 있어 결과 파일에 실제 시각을 적었습니다.

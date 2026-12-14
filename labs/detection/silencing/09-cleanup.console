@@ -1,0 +1,51 @@
+# 실험 객체를 지웁니다. maintenance window id는 07-find-silences.console의 _find 결과에서 notes-96 제목의 id를 넣습니다.
+DELETE kbn:/api/maintenance_window/<MW1_ID>
+
+DELETE kbn:/api/maintenance_window/<MW2_ID>
+
+DELETE kbn:/api/alerting/v2/rules/notes-96-ua2-main
+
+DELETE kbn:/api/alerting/v2/rules/notes-96-ua2-meta-nodata
+
+DELETE kbn:/api/alerting/v2/rules/notes-96-ua2-meta-long
+
+DELETE kbn:/api/alerting/v2/action_policies/notes-96-ua2-rep1
+
+DELETE kbn:/api/alerting/v2/action_policies/notes-96-ua2-int3
+
+DELETE kbn:/api/alerting/v2/action_policies/notes-96-ua2-pst3
+
+DELETE kbn:/api/alerting/v2/action_policies/notes-96-ua2-crit
+
+DELETE kbn:/api/workflows/workflow/workflow-notes96-ua2-notify
+
+DELETE kbn:/api/alerting/rule/notes-96-ua2-classic
+
+DELETE notes-96-ua2-lat,notes-96-ua2-notify
+
+# 아래 GET이 모두 404이고, _find와 _cat에 notes-96이 없으면 끝입니다.
+GET kbn:/api/maintenance_window/<MW1_ID>
+
+GET kbn:/api/maintenance_window/<MW2_ID>
+
+GET kbn:/api/alerting/v2/rules/notes-96-ua2-main
+
+GET kbn:/api/alerting/v2/rules/notes-96-ua2-meta-nodata
+
+GET kbn:/api/alerting/v2/rules/notes-96-ua2-meta-long
+
+GET kbn:/api/alerting/v2/action_policies/notes-96-ua2-rep1
+
+GET kbn:/api/alerting/v2/action_policies/notes-96-ua2-int3
+
+GET kbn:/api/alerting/v2/action_policies/notes-96-ua2-pst3
+
+GET kbn:/api/alerting/v2/action_policies/notes-96-ua2-crit
+
+GET kbn:/api/workflows/workflow/workflow-notes96-ua2-notify
+
+GET kbn:/api/alerting/rule/notes-96-ua2-classic
+
+GET kbn:/api/maintenance_window/_find
+
+GET _cat/indices/notes-96*?v&expand_wildcards=all

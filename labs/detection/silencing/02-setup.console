@@ -1,0 +1,116 @@
+# 02 두 번째 실험과 03 실험의 workflow, rule, action policy입니다. 01-data.console 다음에 실행합니다.
+# meta rule은 recovery와 no_data를 둘 다 적어야 만들어집니다.
+# time_interval은 grouping per_alert와 함께 쓰면 400이라 int3은 per_field로 만들었습니다.
+
+POST kbn:/api/workflows/workflow
+{
+  "id": "workflow-notes96-ua2-notify",
+  "yaml": "name: notes-96 ua2 notify\ndescription: notes-96 lab. Records each action policy invocation.\nenabled: true\ntags: [notes-96]\ntriggers:\n  - type: manual\nsteps:\n  - name: record\n    type: elasticsearch.index\n    with:\n      index: notes-96-ua2-notify\n      document:\n        executed_at: '{{ execution.startedAt }}'\n        policy_id: '{{ inputs.payload.policyId }}'\n        group_key: '{{ inputs.payload.groupKey }}'\n        payload_json: '{{ inputs.payload | json }}'\n"
+}
+
+PUT kbn:/api/alerting/v2/rules/notes-96-ua2-main
+{
+  "kind": "alert",
+  "metadata": { "name": "notes-96 ua2 latency", "tags": ["notes-96"], "routing_tags": ["notes-96-ua2"] },
+  "time_field": "@timestamp",
+  "schedule": { "every": "1m", "lookback": "2m" },
+  "query": {
+    "base": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | EVAL severity = CASE(p95_latency_ms >= 4000, \"critical\", p95_latency_ms >= 2000, \"high\", \"low\")",
+    "breach": { "segment": "WHERE p95_latency_ms > 2000" }
+  },
+  "grouping": { "fields": ["service.name"] },
+  "state_transition": { "pending": { "count": 0 }, "recovering": { "count": 0 } },
+  "recovery": { "strategy": "no_breach" },
+  "no_data": { "strategy": "resolve" }
+}
+
+PUT kbn:/api/alerting/v2/rules/notes-96-ua2-meta-nodata
+{
+  "kind": "alert",
+  "metadata": { "name": "notes-96 ua2 no_data watch", "tags": ["notes-96"] },
+  "time_field": "@timestamp",
+  "schedule": { "every": "1m", "lookback": "5m" },
+  "query": {
+    "base": "FROM .rule-events | WHERE rule.id == \"notes-96-ua2-main\" AND status == \"no_data\" | STATS no_data_events = COUNT(*) BY group_hash",
+    "breach": { "segment": "WHERE no_data_events > 0" }
+  },
+  "grouping": { "fields": ["group_hash"] },
+  "recovery": { "strategy": "no_breach" },
+  "no_data": { "strategy": "ignore" }
+}
+
+PUT kbn:/api/alerting/v2/rules/notes-96-ua2-meta-long
+{
+  "kind": "alert",
+  "metadata": { "name": "notes-96 ua2 long-open alert watch", "tags": ["notes-96"] },
+  "time_field": "@timestamp",
+  "schedule": { "every": "1m", "lookback": "10m" },
+  "query": {
+    "base": "FROM .rule-events | WHERE rule.id == \"notes-96-ua2-main\" AND type == \"alert\" AND episode.status == \"active\" | STATS active_runs = COUNT(*), episodes = COUNT_DISTINCT(episode.id) BY group_hash",
+    "breach": { "segment": "WHERE active_runs >= 8" }
+  },
+  "grouping": { "fields": ["group_hash"] },
+  "recovery": { "strategy": "no_breach" },
+  "no_data": { "strategy": "ignore" }
+}
+
+POST kbn:/api/alerting/rule/notes-96-ua2-classic
+{
+  "name": "notes-96 ua2 classic esql latency",
+  "rule_type_id": ".es-query",
+  "consumer": "stackAlerts",
+  "tags": ["notes-96"],
+  "schedule": { "interval": "1m" },
+  "actions": [],
+  "params": {
+    "searchType": "esqlQuery",
+    "esqlQuery": { "esql": "FROM notes-96-ua2-lat | STATS p95_latency_ms = PERCENTILE(latency_ms, 95) BY service.name | WHERE p95_latency_ms > 2000" },
+    "timeField": "@timestamp",
+    "timeWindowSize": 2,
+    "timeWindowUnit": "m",
+    "threshold": [0],
+    "thresholdComparator": ">",
+    "size": 100,
+    "groupBy": "row"
+  }
+}
+
+PUT kbn:/api/alerting/v2/action_policies/notes-96-ua2-rep1
+{
+  "name": "notes-96 ua2 every time",
+  "description": "notes-96 lab. Sends on every dispatcher cycle.",
+  "destinations": [{ "type": "workflow", "id": "workflow-notes96-ua2-notify" }],
+  "matcher": { "tags": ["notes-96-ua2"] },
+  "grouping": { "mode": "per_alert" },
+  "throttle": { "strategy": "every_time" }
+}
+
+PUT kbn:/api/alerting/v2/action_policies/notes-96-ua2-int3
+{
+  "name": "notes-96 ua2 time interval 3m",
+  "description": "notes-96 lab. At most once every 3 minutes.",
+  "destinations": [{ "type": "workflow", "id": "workflow-notes96-ua2-notify" }],
+  "matcher": { "tags": ["notes-96-ua2"] },
+  "grouping": { "mode": "per_field", "fields": ["data.service.name"] },
+  "throttle": { "strategy": "time_interval", "interval": "3m" }
+}
+
+PUT kbn:/api/alerting/v2/action_policies/notes-96-ua2-pst3
+{
+  "name": "notes-96 ua2 per status interval 3m",
+  "description": "notes-96 lab. On status change, repeated every 3 minutes.",
+  "destinations": [{ "type": "workflow", "id": "workflow-notes96-ua2-notify" }],
+  "matcher": { "tags": ["notes-96-ua2"] },
+  "grouping": { "mode": "per_alert" },
+  "throttle": { "strategy": "per_status_interval", "interval": "3m" }
+}
+
+PUT kbn:/api/alerting/v2/action_policies/notes-96-ua2-crit
+{
+  "name": "notes-96 ua2 critical only",
+  "description": "notes-96 lab. Critical severity only.",
+  "destinations": [{ "type": "workflow", "id": "workflow-notes96-ua2-notify" }],
+  "matcher": { "tags": ["notes-96-ua2"], "expression": "severity: \"critical\"" },
+  "grouping": { "mode": "per_alert" },
+  "throttle": { "strategy": "on_status_change" }
+}

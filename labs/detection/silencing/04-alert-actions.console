@@ -1,0 +1,17 @@
+# alert id와 group_hash를 서비스별로 찾습니다. 아래 요청의 <ALPHA_ALERT_ID>, <BETA_ALERT_ID>를 결과의 alert.id로 바꿉니다.
+GET .rule-events/_search?filter_path=aggregations.g.buckets.key,aggregations.g.buckets.top.hits.hits._source
+{"size": 0, "query": {"bool": {"filter": [{"term": {"rule.id": "notes-96-ua2-main"}}, {"term": {"type": "alert"}}]}}, "aggs": {"g": {"terms": {"field": "group_hash", "size": 20}, "aggs": {"top": {"top_hits": {"size": 1, "sort": [{"@timestamp": "desc"}], "_source": ["alert.id", "alert.status", "episode.status", "data.service.name", "@timestamp"]}}}}}}
+
+# T0+5m: alpha acknowledge
+POST kbn:/api/alerting/v2/alerts/<ALPHA_ALERT_ID>/_ack
+{}
+
+# T0+7m: beta resolve
+POST kbn:/api/alerting/v2/alerts/<BETA_ALERT_ID>/_deactivate
+{"reason": "notes-96 test: manual resolve"}
+
+# T0+10m: alpha unacknowledge
+POST kbn:/api/alerting/v2/alerts/<ALPHA_ALERT_ID>/_unack
+{}
+
+# T0+13m: eps는 Alerts 화면에서 Snooze notifications로 6분 멈췄습니다(Custom 6 minutes).
