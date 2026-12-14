@@ -1,7 +1,7 @@
 ---
 title: "Silence you can trust: stopping Kibana alerting rules from failing quietly"
 description: How to make a quiet Kibana alerting setup mean "nothing is wrong" rather than "the data stopped" or "the rule or notification path broke". No-data handling, late data, alert delay and flapping, and watchdog rules for rule and connector failures, measured on Elastic Cloud Hosted 9.5.5 by creating failures over 40 minutes.
-translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
+translatedFrom: 40386b12c6d29cad85132e1ef1b55cc6874c5691
 sidebar:
   label: 01. Silence you can trust
   order: 1
@@ -12,7 +12,7 @@ When you trace "why didn't we get an alert?" after an incident, it is almost alw
 Below I split silence into five causes and show how to cover each one with a rule setting or a watchdog rule. Every case was reproduced in a lab by creating the failure on purpose.
 
 :::note[Scope]
-- Kibana 9.x Classic Alerting (today's rules, connectors and actions). Official documentation rechecked in November 2026. Universal Alerting, GA in 9.6, is not covered.
+- Kibana 9.x Classic Alerting (today's rules, connectors and actions). Official documentation rechecked in November 2026. What changes when you move to Universal Alerting, GA in 9.6, is in [02](../02-universal-alerting/).
 - Measured on Elastic Cloud Hosted 9.5.5. Times are given in minutes since the test started (T+minutes). The screenshots show KST.
 - Test code and results are in [`labs/detection/trustworthy-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/trustworthy-alerting).
 - Elastic Security detection rules run on the same alerting framework but are configured differently, so they are not covered. The execution-failure watchdog works for detection rules as well.

@@ -1,7 +1,7 @@
 ---
 title: Alerting design
 description: How to design Kibana alerting rules so that silence can be trusted. Missing data, rule execution failures, broken notification paths, spikes and flapping are each handled with rule settings or a watchdog rule.
-translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
+translatedFrom: 40386b12c6d29cad85132e1ef1b55cc6874c5691
 sidebar:
   label: Overview
   order: 0
@@ -12,7 +12,7 @@ This collection covers how to tell those apart when you put Kibana alerting rule
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Each article states its version and test environment at the top.
-- Kibana has Classic Alerting, which most deployments use today, and Universal Alerting, which became GA in 9.6. Article 01 is about Classic Alerting. Universal Alerting gets its own article. On Elastic Cloud Hosted 9.6.0 on December 14, 2026, the Universal Alerting advanced setting (`alerting:v2:enabled`) was on by default.
+- Kibana has Classic Alerting, which most deployments use today, and Universal Alerting, which became GA in 9.6. Article 01 is about Classic Alerting. Article 02 covers what behaves differently when you move Classic rules to Universal Alerting. On Elastic Cloud Hosted 9.6.0 on December 14, 2026, the Universal Alerting advanced setting (`alerting:v2:enabled`) was on by default.
 - Test code and results are in [`labs/detection/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection) in the repository.
 :::
 
@@ -21,6 +21,7 @@ This collection covers how to tell those apart when you put Kibana alerting rule
 | # | Topic | What it covers |
 | --- | --- | --- |
 | 01 | [Silence you can trust](01-trustworthy-alerting/) | Five causes of silence, no-data handling, late data, alert delay and flapping, watchdog rules for rule and connector failures, and a pre-production check list |
+| 02 | [Moving to Universal Alerting](02-universal-alerting/) | Classic versus Universal Alerting, pending and recovering, groups whose data stops, notifications lost between action policies and workflows, signal rules, and a migration order |
 
 ## FAQ
 
@@ -31,3 +32,6 @@ This collection covers how to tell those apart when you put Kibana alerting rule
 | How do I stop short spikes from alerting? | Use alert delay so the condition must hold for several runs in a row. | [01](01-trustworthy-alerting/#spikes-and-flapping) |
 | A rule fails and nobody notices | Rule runs are recorded in the event log. Add a rule that looks for failed runs. | [01](01-trustworthy-alerting/#rule-execution-failures) |
 | How do I find out the chat integration is broken? | Send a heartbeat alert at a fixed time every day and check on the receiving side that it arrived. | [01](01-trustworthy-alerting/#the-notification-path) |
+| Can I move a Classic rule to Universal Alerting directly? | I did not find a conversion feature in the 9.6 documentation. Rewrite the rule in ES\|QL and run it next to the Classic rule to compare. | [02](02-universal-alerting/#migration-order) |
+| A Universal Alerting alert is open but no notification arrived | Check Failed and Throttled in the alert's Policy history. For alerts no policy picked up, check `unmatched` in the event log. | [02](02-universal-alerting/#notifications-action-policies-and-workflows) |
+
