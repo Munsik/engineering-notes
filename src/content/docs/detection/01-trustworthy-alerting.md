@@ -11,7 +11,7 @@ alert가 오지 않는다는 사실만으로는 아무것도 알 수 없습니�
 아래에서 조용함의 원인을 다섯 가지로 나누고, 원인마다 rule 설정이나 감시 rule로 막는 방법을 lab에서 장애를 직접 만들어 확인했습니다.
 
 :::note[기준]
-- Kibana 9.x의 Classic Alerting(지금의 rule, connector, action) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 9.6에서 GA가 되는 Universal Alerting은 다루지 않습니다.
+- Kibana 9.x의 Classic Alerting(지금의 rule, connector, action) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 9.6에서 GA가 된 Universal Alerting은 다루지 않습니다.
 - 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 시간은 실험 시작 후 분(T+분)으로 적었습니다. 캡처 화면의 시각은 KST입니다.
 - 실험 코드와 결과는 [`labs/detection/trustworthy-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/trustworthy-alerting)에 있습니다.
 - Elastic Security의 detection rule은 같은 alerting framework 위에서 돌지만 설정 방법이 달라 다루지 않습니다. 실행 실패 감시는 detection rule에도 그대로 씁니다.

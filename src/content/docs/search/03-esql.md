@@ -89,7 +89,7 @@ FROM lab-logs METADATA _score
 검색 함수는 `FROM` 바로 뒤의 `WHERE`나 그 근처에 있어야 합니다. 뒤로 가면 검증 오류가 납니다([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-position)).
 실측에서 `EVAL` 뒤의 `MATCH`는 통과했고, `STATS` 뒤의 `MATCH`는 `[MATCH] function cannot be used after STATS` 오류가 났습니다. `LIMIT` 뒤에서도 같은 오류가 났습니다.
 
-문서에는 index가 없는 값(`EVAL`로 계산한 열, `STATS` 결과)을 `MATCH`로 찾는 runtime search가 9.5 preview, 9.6 GA로 적혀 있습니다([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). 9.5에서 쓸 때는 열의 타입을 먼저 봅니다. `CONCAT` 같은 문자열 함수는 `keyword`를 돌려주므로, 그 열에 건 `MATCH`는 값 전체가 같아야만 맞습니다. 단어 하나로 찾으려면 `TO_TEXT`로 `text`로 바꿉니다.
+index가 없는 값(`EVAL`로 계산한 열, `STATS` 결과)을 `MATCH`로 찾는 runtime search는 9.5에서 preview, 9.6에서 GA입니다([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). 쓸 때는 열의 타입을 먼저 봅니다. `CONCAT` 같은 문자열 함수는 `keyword`를 돌려주므로, 그 열에 건 `MATCH`는 값 전체가 같아야만 맞습니다. 단어 하나로 찾으려면 `TO_TEXT`로 `text`로 바꿉니다.
 
 ECH 9.5.5에서 확인했습니다. 데이터는 `message`가 모두 `request handled`이고 `service.name`이 8가지인 synthetic 20만 건입니다. `service.name == "payment"`로 찾으면 25,522건입니다.
 
@@ -99,7 +99,11 @@ ECH 9.5.5에서 확인했습니다. 데이터는 `message`가 모두 `request ha
 | `EVAL m = CONCAT(message, " ", service.name) \| WHERE MATCH(m, "request handled payment")` | 25,522 |
 | `EVAL m = TO_TEXT(CONCAT(message, " ", service.name)) \| WHERE MATCH(m, "payment")` | 25,522 |
 
-0건이 오류 없이 나오므로 놓치기 쉽습니다. 문서가 밝힌 9.5의 제한도 함께 봅니다. `MATCH`와 `:`만 되고 `MATCH_PHRASE`는 안 됩니다. 위치 제한은 indexed field와 같고, option을 받지 않으며, 항상 standard analyzer로 분석하고, `_score`에 반영되지 않습니다. 자주 쓰는 조합이면 `copy_to`나 multi-field로 색인해 두는 편이 빠릅니다.
+0건이 오류 없이 나오므로 놓치기 쉽습니다. 문서가 밝힌 9.5의 제한도 함께 봅니다. `MATCH`와 `:`만 되고 `MATCH_PHRASE`는 안 됩니다. 위치 제한은 indexed field와 같고, option을 받지 않으며, 항상 standard analyzer로 분석하고, `_score`에 반영되지 않습니다.
+
+9.6에서는 이 제한이 풀렸습니다. `MATCH_PHRASE`도 runtime search로 돌고, `STATS`, `LIMIT`, `FORK` 뒤에도 쓸 수 있으며, `operator`, `fuzziness` 같은 option이 indexed field와 같게 동작합니다. 값을 분석하는 analyzer는 열을 만드는 `TO_TEXT`의 `analyzer` option으로 정합니다(기본 standard). 점수는 index 통계가 없어 BM25가 아니고, 맞은 query term마다 `boost`(기본 1.0)를 더해 `_score`에 들어갑니다. 위 실측은 9.5.5 결과이고 9.6에서는 다시 돌려 보지 않았습니다.
+
+자주 쓰는 조합이면 `copy_to`나 multi-field로 색인해 두는 편이 빠릅니다.
 
 ## 문자열 찾기: LIKE 대 검색 함수
 

@@ -15,7 +15,7 @@ anomaly detection을 켜고 몇 달이 지나면 대개 둘 중 하나가 됩니
 - 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 데이터 생성기와 요청은 [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop)에 있습니다.
 - Kibana의 Stack Management **Alerts** 페이지는 9.5.5 화면에 **Technical preview**로 표시됩니다.
 - 소스 코드로 확인한 내용은 Elasticsearch main 브랜치 기준이고, 본문에 파일 이름을 적었습니다.
-- 9.6에 들어가는 기능은 2026년 11월 현재 아직 나오지 않은 버전이라 공식 문서 기준으로만 적었습니다.
+- 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었고, lab에서 실행해 보지는 않았습니다.
 :::
 
 ## 운영 루프
@@ -269,7 +269,7 @@ alert 문서는 Kibana가 관리하는 `.alerts-ilm-policy`를 따릅니다. lab
 마지막 항목이 가장 중요합니다. 지난 분기에 실제로 난 장애를 사건 목록에 더하고, job이 그 구간에서 이상을 냈는지 확인합니다. 놓쳤다면 기준 score를 내리기 전에 detector와 bucket span이 그 장애를 볼 수 있는 구조인지 먼저 봅니다.
 
 :::tip
-Elastic Stack 9.6부터 Agent Builder에서 대화로 anomaly detection job을 만드는 기능이 experimental로 들어옵니다. 과거 데이터로 먼저 돌려 보고 승인을 받은 뒤 실시간 job을 만드는 방식이라, 분기 점검에서 재설계가 필요할 때 후보 job을 빠르게 비교하는 데 쓸 수 있습니다. 9.5에서는 쓸 수 없어 이 글에서는 확인하지 않았습니다.
+Elastic Stack 9.6부터 Agent Builder에서 대화로 anomaly detection job을 만드는 기능이 experimental로 들어왔습니다. 과거 데이터로 먼저 돌려 보고 승인을 받은 뒤 실시간 job을 만드는 방식이라, 분기 점검에서 재설계가 필요할 때 후보 job을 빠르게 비교하는 데 쓸 수 있습니다. 9.5에서는 쓸 수 없어 이 글에서는 확인하지 않았습니다.
 :::
 
 ## 판단 기준 요약

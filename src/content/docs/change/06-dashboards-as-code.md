@@ -111,9 +111,9 @@ curl -sf "$KIBANA_URL/s/$SPACE/api/dashboards/$ID" \
 
 `jq -S`로 key를 정렬해서 저장하면 같은 내용이 다른 순서로 나와 생기는 diff를 막습니다.
 
-UI에서는 dashboard의 **Export** 메뉴에서 **Export JSON**을 고르면 API가 받는 형식의 JSON을 볼 수 있습니다. 이 화면은 Stack 9.4와 9.5에서 tech preview입니다. 이때 API가 아직 지원하지 않는 패널이나 속성은 빠지고, **Unsupported properties were removed** 아래에 목록으로 표시됩니다([Export JSON](https://www.elastic.co/docs/explore-analyze/dashboards/sharing#export-dashboards)). 이 목록이 비어 있지 않으면 그 dashboard는 아직 코드로 관리할 수 없거나, 빠지는 부분을 다른 패널로 바꿔야 합니다.
+UI에서는 dashboard의 **Export** 메뉴에서 **Export JSON**을 고르면 API가 받는 형식의 JSON을 볼 수 있습니다. 이 화면은 Stack 9.4와 9.5에서 tech preview였고 9.6에서 GA가 됐습니다. 9.6에서는 panel 하나의 JSON을 내보내는 기능과, 내려받은 JSON을 Dashboards 앱에서 가져오는 기능도 GA로 들어왔습니다. 이때 API가 아직 지원하지 않는 패널이나 속성은 빠지고, **Unsupported properties were removed** 아래에 목록으로 표시됩니다([Export JSON](https://www.elastic.co/docs/explore-analyze/dashboards/sharing#export-dashboards)). 이 목록이 비어 있지 않으면 그 dashboard는 아직 코드로 관리할 수 없거나, 빠지는 부분을 다른 패널로 바꿔야 합니다.
 
-![Export JSON 플라이아웃(tech preview). API가 받는 형식의 JSON을 보여 줍니다. API로 만든 dashboard라 빠진 속성 목록은 나오지 않습니다.](../../../assets/change/dashboard-export-json.jpg)
+![Export JSON 플라이아웃(9.5.5 화면이라 tech preview로 표시됨). API가 받는 형식의 JSON을 보여 줍니다. API로 만든 dashboard라 빠진 속성 목록은 나오지 않습니다.](../../../assets/change/dashboard-export-json.jpg)
 
 ### deploy
 

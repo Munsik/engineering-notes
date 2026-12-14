@@ -15,7 +15,7 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch 9.5.5(Lucene 10.5.1) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- `logsdb`는 8.17부터 GA이고, 9.0부터 새로 만드는 `logs-*-*` data stream에 기본으로 켜집니다. `columnar`, `logsdb_columnar`는 9.5에서 tech preview입니다([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
+- `logsdb`는 8.17부터 GA이고, 9.0부터 새로 만드는 `logs-*-*` data stream에 기본으로 켜집니다. `columnar`, `logsdb_columnar`는 9.5와 9.6에서 tech preview입니다([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). 9.6에서 바뀐 기본값은 [9.6에서 바뀐 columnar 기본값](#96에서-바뀐-columnar-기본값)에 적었습니다.
 - synthetic `_source`는 Enterprise 라이선스가 필요합니다. 실측은 trial 라이선스로 했고, 라이선스가 없을 때의 동작은 basic 라이선스에서 따로 확인했습니다.
 - 실측 환경은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB)입니다. 적재 클라이언트도 같은 머신에서 돌았기 때문에 적재 속도와 조회 지연은 경향만 보고, 크기는 그대로 읽어도 됩니다. 실험 코드와 결과는 [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint)에 있습니다.
 :::
@@ -226,6 +226,15 @@ PUT _index_template/app-logs
 ```
 
 `logsdb_columnar`를 시험해 보려면 같은 위치에 `"index.mode": "logsdb_columnar"`를 넣습니다. preview 기능이고, 만든 뒤에는 mode를 바꿀 수 없으니 별도 data stream에서 먼저 시험합니다.
+
+### 9.6에서 바뀐 columnar 기본값
+
+이 글의 실측은 9.5.5 결과입니다. 9.6에서 새로 만드는 columnar index는 아래가 다르고, 9.6에서는 다시 재 보지 않았습니다([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
+
+- `text` 필드의 기본값이 `index_options: docs`입니다. position과 frequency를 저장하지 않고, `index_phrases`나 `position_increment_gap`을 지정하면 저장합니다.
+- `ignore_above`는 받아들이지만 효과가 없습니다. 길이와 상관없이 모든 값을 저장하므로, 32766바이트를 넘는 값은 색인 요청이 실패합니다.
+- `ignore_malformed`로 걸러진 값은 `<필드>._on_failure` 열로 갑니다.
+- `ignore_above`와 `ignore_malformed`는 9.6 이전에 만든 index에서는 이전 동작을 유지합니다.
 
 ### 기존 data stream, integration data stream
 

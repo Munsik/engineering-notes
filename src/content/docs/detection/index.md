@@ -11,7 +11,7 @@ alert는 오지 않을 때가 더 위험합니다. 아무 일도 없어서 조�
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 글마다 맨 위에 기준 버전과 실측 환경을 따로 적었습니다.
-- Kibana에는 지금 쓰는 Classic Alerting과 9.6에서 GA가 되는 Universal Alerting이 있습니다. 01은 Classic Alerting 기준이고, Universal Alerting은 9.6이 나온 뒤 따로 씁니다.
+- Kibana에는 지금 쓰는 Classic Alerting과 9.6에서 GA가 된 Universal Alerting이 있습니다. 01은 Classic Alerting 기준이고, Universal Alerting은 따로 씁니다.
 - 실측 코드와 결과는 저장소의 [`labs/detection/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection)에 있습니다.
 :::
 

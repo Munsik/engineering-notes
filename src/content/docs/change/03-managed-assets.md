@@ -221,6 +221,21 @@ POST _index_template/_simulate_index/logs-nginx.access-production
 
 9.3에서는 built-in ILM policy 이름이 바뀌었습니다. 예전 `logs`, `metrics`, `synthetics` policy가 `logs@lifecycle`, `metrics@lifecycle`, `synthetics@lifecycle`로 대체됐습니다. 두 policy를 모두 수정하지 않았다면 Fleet이 component template의 참조를 자동으로 옮깁니다. 하나라도 수정했다면 자동으로 옮기지 않으니, 수정 내용을 새 policy로 만들고 `{type}@custom`에서 참조하도록 직접 옮겨야 합니다([Customize built-in ILM policies](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management/tutorial-customize-built-in-policies)).
 
+9.6.0에서는 metrics data stream의 기본 lifecycle 관리가 ILM에서 data stream lifecycle로 넘어갔습니다([Breaking changes 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes)). 대상은 좁습니다. 아래 조건이 모두 맞는 새 backing index만 ILM 대신 data stream lifecycle이 관리합니다([ILM no longer manages new indices that use the deprecated metrics policy](https://www.elastic.co/docs/troubleshoot/elasticsearch/metrics-policy-not-managed-by-ilm)).
+
+- time series data stream(TSDS)의 backing index입니다. 다른 data stream과 일반 index는 해당하지 않습니다.
+- template이 예전 `metrics` policy를 가리키고, 그 policy를 수정하지 않았습니다(version 1, `managed: true`, hot phase에 50GB 또는 30일 rollover만 있음).
+- template, data stream settings, index 생성 요청 어디에도 `index.lifecycle.prefer_ilm`을 정하지 않았습니다.
+- cluster setting `data_streams.lifecycle.prefer_by_default.metrics_enabled`가 `true`입니다.
+
+기존 backing index는 ILM에 남고, 업그레이드 뒤 첫 rollover로 만들어지는 index부터 바뀝니다. data stream에 자체 lifecycle이 있으면 그것이, 없으면 minimum lifecycle이 관리합니다. 수정하지 않은 `metrics` policy는 rollover만 했으므로 삭제와 downsampling은 달라지지 않습니다. ILM에 남기려면 범위에 맞춰 고릅니다.
+
+| 범위 | 방법 |
+| --- | --- |
+| 클러스터의 새 backing index 전체 | cluster setting `data_streams.lifecycle.prefer_by_default.metrics_enabled`를 `false`로 |
+| 특정 data stream의 새 backing index | component template이나 index template에 `index.lifecycle.prefer_ilm: true` |
+| 이미 바뀐 backing index | `PUT _data_stream/<이름>/_settings`로 `index.lifecycle.prefer_ilm: true` |
+
 이런 변경은 release notes와 breaking changes에 나옵니다. 업그레이드 계획 때 목표 버전까지의 모든 release notes에서 template, pipeline, ILM이라는 단어를 검색해 보는 습관이 도움이 됩니다([08](../08-major-upgrade/)).
 
 ## Kibana의 managed 자산
