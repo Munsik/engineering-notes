@@ -1,7 +1,7 @@
 ---
 title: "How much smaller do logs get, and compared with what?"
 description: What best_compression, synthetic _source, logsdb and logsdb_columnar each shrink and what each gives up, measured on Elasticsearch 9.5.5 by loading the same synthetic logs with five settings.
-translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
+translatedFrom: 349f0fe6487acb21001c458c9d5eefd4457d1149
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -235,10 +235,12 @@ The size comparison in this article is from 9.5.5, and I have not repeated it on
 
 On Elastic Cloud Hosted 9.6.0 on December 14, 2026, I created a columnar index and a standard index with the same mapping and compared them. `message` is `text`, `tag` is `keyword` with `ignore_above: 10`, and `n` is `long` with `ignore_malformed: true`. The requests are in [`labs/data/storage-footprint/columnar-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/columnar-96.console).
 
-- `text` fields default to `index_options: docs`. They do not store positions or frequencies unless you set `index_phrases` or `position_increment_gap`. In the lab, the default for `message` was `docs` on the columnar index and `positions` on the standard index.
+- `text` fields default to `index_options: docs`. They do not store positions or frequencies unless you set `index_phrases` or `position_increment_gap`. `norms` are also off by default. In the lab, `message` defaulted to `docs` and `norms: false` on the columnar index, and to `positions` on the standard index. Phrase queries still worked without positions and kept word order. With two documents, "disk full on node a" and "full disk on node b", `match_phrase` for "disk full" returned only the first one, and ES|QL `MATCH_PHRASE` did the same. The documentation does not say how word order is checked without positions or what that costs on large data, so that part is unverified.
 - `ignore_above` is accepted but has no effect. With a 26-character value, the standard index dropped `tag` and recorded it in `_ignored`, while the columnar index stored the value, and it came back from both a `term` query and ES|QL. Every value is stored regardless of length, so a value longer than 32766 bytes can fail the indexing request. In the lab, a 33,000-byte value in a `keyword` field with `"index": true` failed with an `immense term` error (400), while a `keyword` field without an `index` setting accepted the same value (201).
-- Values rejected by `ignore_malformed` go to the `<field>._on_failure` column. In the lab, a non-numeric value in `n` left `n` empty on both indices. However, `n._on_failure` on the columnar index did not show up in the mapping, in `docvalue_fields` or in ES|QL (`Unknown column`). How to read this column is unverified.
+- Values rejected by `ignore_malformed` go to the `<field>._on_failure` column. In the lab, a non-numeric value in `n` left `n` empty on both indices. However, `n._on_failure` on the columnar index did not show up in the mapping, in `docvalue_fields` or in ES|QL (`Unknown column`). How to read this column is unverified. The original value (`not-a-number`) did come back in `_source`. The documentation also says that values a mapped field accepts but can't index normally are still returned in `_source`.
 - Indices created before 9.6 keep the previous behavior for `ignore_above` and `ignore_malformed`.
+- `text` and `match_only_text` fields with `index: false` can still be searched (preview in 9.6). `match`, `match_phrase`, `query_string` and the ES|QL `MATCH` function read and analyze the stored values instead of an inverted index. Because they read every document, these queries count as expensive and are rejected when `search.allow_expensive_queries` is `false`. From 9.6, term-level queries such as `term` match a token of the analyzed value rather than the whole value. Without term statistics, a document scores one point per matched term, and a phrase counts as one term. In the lab, both `match_phrase` for "disk full" and `term` for "disk" found the document on a `raw` field with `index: false`, with a score of 1.
+- 9.6 adds the `vectordb_columnar` mode as a preview. It is meant for vector and hybrid search. Unlike the other columnar modes, it indexes `dense_vector` fields and gives `text` fields `index_options: positions` and `norms: true`. Dynamic mapping turns strings into indexed `text` fields with no `.keyword` multi-field. I did not create one in the lab.
 
 ### Existing data streams and integration data streams
 

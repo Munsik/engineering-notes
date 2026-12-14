@@ -1,7 +1,7 @@
 ---
 title: Keeping anomaly detection useful after go-live
 description: A triage table that decides who looks at an alert and how fast, where to record verdicts so you can count them later, when custom rule and filter list changes take effect after you confirm a false positive, ES|QL queries that measure whether the jobs help, and a quarterly review, with measurements on Elasticsearch 9.5.5.
-translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
+translatedFrom: 349f0fe6487acb21001c458c9d5eefd4457d1149
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -270,7 +270,7 @@ Every quarter I check the items below. Most come from APIs you already have.
 The last row matters most. Add the incidents that actually happened last quarter to the incident list, and check whether the job raised anomalies in those windows. If it missed them, check whether the detector and bucket span can even see that kind of incident before you lower the score threshold.
 
 :::tip
-From Elastic Stack 9.6, Agent Builder can create anomaly detection jobs from a conversation. The feature is experimental. It runs a proposed setup on historical data first and creates real-time jobs only after you approve, so it can help compare candidate jobs when the quarterly review calls for a redesign. It is not available in 9.5, and I did not run it on the 9.6.0 lab either.
+From Elastic Stack 9.6, Agent Builder can create anomaly detection jobs from a conversation. The feature is experimental. It runs a proposed setup on historical data first and creates real-time jobs only after you approve, so it can help compare candidate jobs when the quarterly review calls for a redesign. To use it, turn on the `agentBuilder:experimentalFeatures` Kibana advanced setting. Without it, the anomaly-detection skill does not appear. The temporary jobs for the test run go into the `ml-agent-scratch` group, and approving the results creates separate real-time jobs with new IDs, such as the original ID plus `-realtime` ([Create anomaly detection jobs with AI in chat](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder)). It is not available in 9.5, and I did not run it on the 9.6.0 lab because that would mean changing this setting.
 :::
 
 ## Decision guide

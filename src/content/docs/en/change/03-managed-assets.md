@@ -1,7 +1,7 @@
 ---
 title: Do not edit managed assets directly
 description: Why and when hand-edited index templates, ingest pipelines, ILM policies, dashboards and prebuilt detection rules get reset after an upgrade or integration update, how to recognize managed assets, the @custom component template and pipeline layers, template priority, and the procedure for cleaning up an environment where they were already edited.
-translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
+translatedFrom: 349f0fe6487acb21001c458c9d5eefd4457d1149
 sidebar:
   label: 03. Managed assets
   order: 3
@@ -230,15 +230,17 @@ In 9.6.0, default lifecycle management for metrics data streams moved from ILM t
 - Nothing in the template, the data stream settings or the create index request sets `index.lifecycle.prefer_ilm`.
 - The cluster setting `data_streams.lifecycle.prefer_by_default.metrics_enabled` is `true`.
 
-Existing backing indices stay on ILM. The switch happens from the first index created by a rollover after the upgrade. If the data stream has its own lifecycle, that lifecycle manages the index. Otherwise the minimum lifecycle does. The unmodified `metrics` policy only rolled over, so deletion and downsampling do not change. To stay on ILM, pick the option that matches the scope.
+Existing backing indices stay on ILM. The switch happens from the first index created by a rollover after the upgrade. If the data stream has its own lifecycle, that lifecycle manages the index. Otherwise the minimum lifecycle does. The unmodified `metrics` policy only rolled over, so deletion and downsampling do not change. What changes is that data stream lifecycle takes over rollover and tail merging starts. To stay on ILM, pick the option that matches the scope.
 
 | Scope | How |
 | --- | --- |
-| All new backing indices in the cluster | Set the cluster setting `data_streams.lifecycle.prefer_by_default.metrics_enabled` to `false` |
+| All new backing indices in the cluster | Set the cluster setting `data_streams.lifecycle.prefer_by_default.metrics_enabled` to `false`. Backing indices that already have `prefer_ilm: false` do not change |
 | New backing indices of specific data streams | Set `index.lifecycle.prefer_ilm: true` in a component or index template |
 | Backing indices that already switched | Set `index.lifecycle.prefer_ilm: true` with `PUT _data_stream/<name>/_settings` |
 
 This is what I saw on an Elastic Cloud Hosted 9.6.0 lab on December 14, 2026. `metrics_enabled` was `true` by default, and the built-in `metrics` policy was unmodified (version 1). A new TSDS created from a template with this policy had its backing index managed by data stream lifecycle. A TSDS from the same template with `index.lifecycle.prefer_ilm: true` was managed by ILM. Every data stream that existed before the upgrade stayed on ILM. `metrics-apm.*` is not in time series mode, and `metrics-system.*` is a TSDS but uses the `metrics@lifecycle` policy rather than the old `metrics` policy.
+
+I also ran the third option on the same lab. Sending `index.lifecycle.prefer_ilm: true` with `PUT _data_stream/<name>/_settings` to a TSDS that had moved to data stream lifecycle returned 200, and the response listed the setting under `applied_to_data_stream_and_backing_indices`. The existing backing index (`000001`) switched to `managed_by: Index Lifecycle Management` right away, without waiting for a rollover. The `000002` index created by a manual `_rollover` was also managed by ILM, and `_ilm/explain` showed both indices in the hot phase of the `metrics` policy.
 
 Changes like this appear in release notes and breaking changes. When planning an upgrade, it helps to make a habit of searching every release note up to the target version for the words template, pipeline and ILM ([08](../08-major-upgrade/)).
 
