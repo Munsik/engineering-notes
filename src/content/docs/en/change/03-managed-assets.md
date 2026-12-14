@@ -1,7 +1,7 @@
 ---
 title: Do not edit managed assets directly
 description: Why and when hand-edited index templates, ingest pipelines, ILM policies, dashboards and prebuilt detection rules get reset after an upgrade or integration update, how to recognize managed assets, the @custom component template and pipeline layers, template priority, and the procedure for cleaning up an environment where they were already edited.
-translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
+translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
 sidebar:
   label: 03. Managed assets
   order: 3
@@ -15,6 +15,7 @@ The cause is always the same: someone edited managed assets that Elastic install
 - Features arrived in different versions. Package-level `@custom` component templates are GA from 9.1, and namespace index templates from 9.5.
 - The commands are in [`labs/change/managed-assets.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/managed-assets.console).
 - The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, `logs@custom` and the data stream `@custom` pipeline were created under other names to check that the requests are accepted and that the pipeline works (`_simulate`).
+- The 9.6.0 switch of metrics data streams to data stream lifecycle was checked on December 14, 2026, with a separate time series data stream on an Elastic Cloud Hosted 9.6.0 lab. The requests are in [`labs/change/metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/metrics-lifecycle-96.console).
 :::
 
 ## Who overwrites managed assets, and when
@@ -236,6 +237,8 @@ Existing backing indices stay on ILM. The switch happens from the first index cr
 | All new backing indices in the cluster | Set the cluster setting `data_streams.lifecycle.prefer_by_default.metrics_enabled` to `false` |
 | New backing indices of specific data streams | Set `index.lifecycle.prefer_ilm: true` in a component or index template |
 | Backing indices that already switched | Set `index.lifecycle.prefer_ilm: true` with `PUT _data_stream/<name>/_settings` |
+
+This is what I saw on an Elastic Cloud Hosted 9.6.0 lab on December 14, 2026. `metrics_enabled` was `true` by default, and the built-in `metrics` policy was unmodified (version 1). A new TSDS created from a template with this policy had its backing index managed by data stream lifecycle. A TSDS from the same template with `index.lifecycle.prefer_ilm: true` was managed by ILM. Every data stream that existed before the upgrade stayed on ILM. `metrics-apm.*` is not in time series mode, and `metrics-system.*` is a TSDS but uses the `metrics@lifecycle` policy rather than the old `metrics` policy.
 
 Changes like this appear in release notes and breaking changes. When planning an upgrade, it helps to make a habit of searching every release note up to the target version for the words template, pipeline and ILM ([08](../08-major-upgrade/)).
 

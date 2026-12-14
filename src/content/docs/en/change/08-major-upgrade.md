@@ -1,7 +1,7 @@
 ---
 title: Preparing a major upgrade on the assumption that you cannot roll back
 description: Plans a major upgrade from 8.x to 9.x on the assumption that it cannot be reverted. Why it cannot be reverted and the official basis for that, a comparison of rollback alternatives, a dedicated pre-upgrade snapshot, preparation, component order, checks on the day, rolling back Kibana, watching after the upgrade, and choosing a patch version.
-translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
+translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -14,7 +14,7 @@ The procedure below starts from that assumption. Most of it applies to minor upg
 - A self-managed upgrade from 8.19.x to 9.5.x. The official documentation was rechecked in November 2026. Only the differences are noted for ECH, ECE and ECK.
 - The check commands are in [`labs/change/upgrade-precheck.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console).
 - The check commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The pre-upgrade snapshot was limited to a lab data stream plus feature states, and the Kibana feature state restore was not run because it would overwrite the shared Kibana's saved objects.
-- The [known issues in 9.x](#known-issues-in-9x) were checked against the known issues page in December 2026. I have not reproduced them in the lab.
+- The [known issues in 9.x](#known-issues-in-9x) were checked against the known issues page and the release notes in December 2026. Of these, the `simple_pattern` tokenizer was checked on an Elastic Cloud Hosted 9.6.0 lab on December 14, 2026 ([`labs/change/simple-pattern-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)). I did not reproduce an upgrade from 8.x.
 :::
 
 ## Why it cannot be reverted
@@ -116,7 +116,7 @@ The `GET _migration/deprecations` response is split into `cluster_settings`, `no
 
 Some entries on the known issues page are listed for many versions from 9.0.0 to 9.6.0. These three matter most when coming from 8.x ([Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)).
 
-- **`simple_pattern` tokenizer**: if the regex does not compile to a DFA (Deterministic Finite Automaton), the tokenizer cannot be created on 9.x. Indices that use it cannot open their shards on 9.x nodes. During a rolling upgrade, their replicas do not allocate on upgraded nodes, and once every node is on 9.x the primaries cannot open either. Simple patterns such as `[a-z]+` and `foo|bar` are fine, while patterns such as `ab|ac` fail. `simple_pattern_split` is not affected. The defect came with the Lucene 10 upgrade in 9.0.0. The page gives only the fix PR number (#164859), so the version that contains the fix is unverified. Before upgrading, find `simple_pattern` tokenizers and their patterns in the analysis section of your index settings.
+- **`simple_pattern` tokenizer**: if the regex does not compile to a DFA (Deterministic Finite Automaton), the tokenizer cannot be created on 9.x. Indices that use it cannot open their shards on 9.x nodes. During a rolling upgrade, their replicas do not allocate on upgraded nodes, and once every node is on 9.x the primaries cannot open either. Simple patterns such as `[a-z]+` and `foo|bar` are fine, while patterns such as `ab|ac` fail. `simple_pattern_split` is not affected. The defect came with the Lucene 10 upgrade in 9.0.0. The fix (#164859) is in the 9.5.7 release notes, and it is not in the 9.6.0 release notes or in any 9.4.x release notes up to 9.4.10. On Elastic Cloud Hosted 9.6.0, both patterns from the documentation (`ab|ac` and the date pattern) worked with `_analyze` and with index creation. If you use this tokenizer, target 9.5.7 or later. Before upgrading, find `simple_pattern` tokenizers and their patterns in the analysis section of your index settings.
 - **`term` filter with an expensive clause**: in a bool query, when the value of a `term` filter is missing from a segment but sorts between values that are present, 9.x no longer skips the other required clauses for that segment. With an expensive sibling such as a `wildcard` with a leading wildcard or a `query_string`, searches can be much slower than on 8.19. A `terms` query with a single value skips the segment as 8.19 did. This defect also came with the Lucene 10 upgrade. When you compare representative query latency in the rehearsal, include queries of this shape.
 - **Cluster state encryption password**: listed from 9.5.0. Once the encryption key exists, a node without the password (`cluster.state.encryption.active_password_id` and the matching `cluster.state.encryption.password.<id>`) cannot write cluster state to disk. Running `POST _nodes/reload_secure_settings` before every node's keystore has the password can cause it. The error message contains `cannot wrap PEK for disk`.
 

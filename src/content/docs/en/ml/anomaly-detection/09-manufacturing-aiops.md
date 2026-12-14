@@ -1,7 +1,7 @@
 ---
 title: "Use case: from anomaly detection to AI analysis and approval on a factory production network"
 description: Designing 13 anomaly detection jobs on MES logs, APM and host metrics from a manufacturing site, then calling a Workflow from the alert rule for first-pass AI analysis, an operator's decision and follow-up actions, in the order the production decisions have to be made.
-translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
+translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -12,7 +12,7 @@ sidebar:
 - The official documentation and API reference were rechecked in November 2026. The structure of Kibana's prebuilt jobs and alert documents comes from the main branch of [elastic/kibana](https://github.com/elastic/kibana), and workflow conventions follow the examples in [elastic/workflows](https://github.com/elastic/workflows).
 - The jobs and workflows here are a design generalized, at the industry level, from requirements that come up again and again at manufacturing sites. Index names, field names and thresholds are examples. They are design criteria, not measurements.
 - The full Workflow YAML is in [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing) in the repository.
-- Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I have not run them in the lab.
+- Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). On Elastic Cloud Hosted 9.6.0 on December 14, 2026, I checked that the transaction count drop (`low_count`) detector is in the Kibana 9.6.0 APM module definition. I have not run the other 9.6 features in the lab.
 :::
 
 ## Questions this article answers

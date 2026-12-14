@@ -1,7 +1,7 @@
 ---
 title: "How much smaller do logs get, and compared with what?"
 description: What best_compression, synthetic _source, logsdb and logsdb_columnar each shrink and what each gives up, measured on Elasticsearch 9.5.5 by loading the same synthetic logs with five settings.
-translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
+translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -19,6 +19,7 @@ Where storage goes inside segment files is covered in [01. Segment lifecycle](..
 - `logsdb` has been GA since 8.17 and is enabled by default for new `logs-*-*` data streams from 9.0. `columnar` and `logsdb_columnar` are tech preview in 9.5 and 9.6 ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). The defaults that changed in 9.6 are in [Columnar defaults changed in 9.6](#columnar-defaults-changed-in-96).
 - Synthetic `_source` requires an Enterprise license. Measurements used a trial license, and the behavior without a license was checked separately on a basic license.
 - The test environment is a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). The indexing client ran on the same machine, so treat indexing throughput and query latency as trends only. The size numbers can be taken as measured. Experiment code and results are in [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint).
+- The 9.6 columnar defaults were checked separately on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The size comparison was not repeated on 9.6.
 :::
 
 ## Every savings figure has a baseline
@@ -230,11 +231,13 @@ To try `logsdb_columnar`, put `"index.mode": "logsdb_columnar"` in the same plac
 
 ### Columnar defaults changed in 9.6
 
-The measurements in this article are from 9.5.5. Columnar indices created on 9.6 differ in the following ways, and I have not measured them on 9.6 ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
+The size comparison in this article is from 9.5.5, and I have not repeated it on 9.6. Columnar indices created on 9.6 differ in the following ways ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)).
 
-- `text` fields default to `index_options: docs`. They do not store positions or frequencies unless you set `index_phrases` or `position_increment_gap`.
-- `ignore_above` is accepted but has no effect. Every value is stored regardless of length, so a value longer than 32766 bytes fails the indexing request.
-- Values rejected by `ignore_malformed` go to the `<field>._on_failure` column.
+On Elastic Cloud Hosted 9.6.0 on December 14, 2026, I created a columnar index and a standard index with the same mapping and compared them. `message` is `text`, `tag` is `keyword` with `ignore_above: 10`, and `n` is `long` with `ignore_malformed: true`. The requests are in [`labs/data/storage-footprint/columnar-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/columnar-96.console).
+
+- `text` fields default to `index_options: docs`. They do not store positions or frequencies unless you set `index_phrases` or `position_increment_gap`. In the lab, the default for `message` was `docs` on the columnar index and `positions` on the standard index.
+- `ignore_above` is accepted but has no effect. With a 26-character value, the standard index dropped `tag` and recorded it in `_ignored`, while the columnar index stored the value, and it came back from both a `term` query and ES|QL. Every value is stored regardless of length, so a value longer than 32766 bytes can fail the indexing request. In the lab, a 33,000-byte value in a `keyword` field with `"index": true` failed with an `immense term` error (400), while a `keyword` field without an `index` setting accepted the same value (201).
+- Values rejected by `ignore_malformed` go to the `<field>._on_failure` column. In the lab, a non-numeric value in `n` left `n` empty on both indices. However, `n._on_failure` on the columnar index did not show up in the mapping, in `docvalue_fields` or in ES|QL (`Unknown column`). How to read this column is unverified.
 - Indices created before 9.6 keep the previous behavior for `ignore_above` and `ignore_malformed`.
 
 ### Existing data streams and integration data streams

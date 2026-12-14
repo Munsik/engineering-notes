@@ -1,7 +1,7 @@
 ---
 title: Keeping anomaly detection useful after go-live
 description: A triage table that decides who looks at an alert and how fast, where to record verdicts so you can count them later, when custom rule and filter list changes take effect after you confirm a false positive, ES|QL queries that measure whether the jobs help, and a quarterly review, with measurements on Elasticsearch 9.5.5.
-translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
+translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -16,7 +16,7 @@ Both have the same cause: the verdicts people make never go back into the job. N
 - I measured on Elastic Cloud Hosted 9.5.5. The data generator and requests are in [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop).
 - The Stack Management **Alerts** page shows a **Technical preview** label in Kibana 9.5.5.
 - Statements based on source code refer to the Elasticsearch main branch, and the file names are in the text.
-- Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I have not run them in the lab.
+- Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). Creating jobs with Agent Builder creates real jobs, so I did not run it on the shared Elastic Cloud Hosted 9.6.0 lab either.
 :::
 
 ## Operating loop
@@ -270,7 +270,7 @@ Every quarter I check the items below. Most come from APIs you already have.
 The last row matters most. Add the incidents that actually happened last quarter to the incident list, and check whether the job raised anomalies in those windows. If it missed them, check whether the detector and bucket span can even see that kind of incident before you lower the score threshold.
 
 :::tip
-From Elastic Stack 9.6, Agent Builder can create anomaly detection jobs from a conversation. The feature is experimental. It runs a proposed setup on historical data first and creates real-time jobs only after you approve, so it can help compare candidate jobs when the quarterly review calls for a redesign. It is not available in 9.5, so I did not test it here.
+From Elastic Stack 9.6, Agent Builder can create anomaly detection jobs from a conversation. The feature is experimental. It runs a proposed setup on historical data first and creates real-time jobs only after you approve, so it can help compare candidate jobs when the quarterly review calls for a redesign. It is not available in 9.5, and I did not run it on the 9.6.0 lab either.
 :::
 
 ## Decision guide

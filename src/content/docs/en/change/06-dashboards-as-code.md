@@ -1,7 +1,7 @@
 ---
 title: Managing dashboards as code and deploying them with CI/CD
 description: Build a pipeline that keeps dashboard definitions in Git with the Kibana Dashboards API, reviews them through pull requests, and deploys the same definition to a staging space and production. Covers reference portability, repository layout, deployment scripts, a GitHub Actions example, post-deployment checks, drift policy and a comparison with Terraform.
-translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
+translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
@@ -14,6 +14,7 @@ With the Dashboards API going GA in Kibana 9.5, dashboards can be handled as rea
 - Kibana 9.5.x. The Dashboards API and Visualizations API are tech preview in 9.4 and GA in 9.5 ([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).
 - The Terraform `elasticstack_kibana_dashboard` resource is tech preview.
 - Scripts, sample dashboards and the GitHub Actions workflow are in [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code). The `PUT` and `GET` requests the scripts send were called in the same order on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026; the scripts themselves were only syntax-checked (`bash -n`, ShellCheck).
+- The Export JSON screenshot was retaken on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 :::
 
 ## What changed
@@ -112,9 +113,9 @@ curl -sf "$KIBANA_URL/s/$SPACE/api/dashboards/$ID" \
 
 Saving with keys sorted by `jq -S` prevents diffs caused by the same content coming back in a different order.
 
-In the UI, choosing **Export JSON** from a dashboard's **Export** menu shows JSON in the format the API accepts. This screen was tech preview in Stack 9.4 and 9.5 and became GA in 9.6. 9.6 also added, as GA, exporting the JSON of a single panel and importing a downloaded JSON from the Dashboards app. Panels and properties the API does not support yet are left out and listed under **Unsupported properties were removed** ([Export JSON](https://www.elastic.co/docs/explore-analyze/dashboards/sharing#export-dashboards)). If this list is not empty, that dashboard cannot be managed as code yet, or the missing parts have to be replaced with other panels.
+In the UI, choosing **Export JSON** from a dashboard's **Export** menu shows JSON in the format the API accepts. This screen was tech preview in Stack 9.4 and 9.5 and became GA in 9.6. 9.6 also added, as GA, exporting the JSON of a single panel and importing a downloaded JSON from the Dashboards app. On Elastic Cloud Hosted 9.6.0, the **Export** menu has **Export JSON**, PDF and PNG reports and **Schedule export**, and the **Export dashboard as JSON** flyout has no tech preview label. The flyout has **Copy to clipboard**, **Open in Console** and **Download JSON** buttons, and the dashboard list has an **Import dashboard** button. Panels and properties the API does not support yet are left out and listed under **Unsupported properties were removed** ([Export JSON](https://www.elastic.co/docs/explore-analyze/dashboards/sharing#export-dashboards)). If this list is not empty, that dashboard cannot be managed as code yet, or the missing parts have to be replaced with other panels.
 
-![The Export JSON flyout (a 9.5.5 screen, so it is marked tech preview). It shows JSON in the format the API accepts. This dashboard was created through the API, so no list of removed properties appears.](../../../../assets/change/dashboard-export-json.jpg)
+![The Export dashboard as JSON flyout (Elastic Cloud Hosted 9.6.0). It shows JSON in the format the API accepts, with buttons to copy it, open it in Console and download it. This dashboard was created through the API, so no list of removed properties appears.](../../../../assets/change/dashboard-export-json.jpg)
 
 ### Deploy
 
