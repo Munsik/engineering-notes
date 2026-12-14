@@ -1,14 +1,14 @@
 ---
 title: Alerting design
 description: How to design Kibana alerting rules so that silence can be trusted. Missing data, rule execution failures, broken notification paths, spikes and flapping are each handled with rule settings or a watchdog rule.
-translatedFrom: 40386b12c6d29cad85132e1ef1b55cc6874c5691
+translatedFrom: 5cb0bd40052b9b79fe36dbfbb5cdde8a64c91420
 sidebar:
   label: Overview
   order: 0
 ---
 
 An alert that never arrives is more dangerous than a noisy one. From the outside you cannot tell whether things are quiet because nothing is wrong, or because the data stopped or the rule stopped running.
-This collection covers how to tell those apart when you put Kibana alerting rules into production. It does not cover detection rule design in Elastic Security.
+This series covers how to tell those apart when you put Kibana alerting rules into production. It does not cover detection rule design in Elastic Security.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Each article states its version and test environment at the top.

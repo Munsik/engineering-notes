@@ -10,7 +10,7 @@ sidebar:
 Every rollout project asks the same three questions. What do we collect with? How do we keep logs flowing when a collector stops? How do we prove we received everything?
 None of them can be answered with a single product feature. Logstash and Elastic Agent have no clustering, UDP never confirms receipt, and the stored count alone cannot tell you where data went missing.
 
-So this collection covers how to solve them with architecture and operations rather than features.
+So this series covers how to solve them with architecture and operations rather than features.
 
 :::note[Scope]
 - Elastic Agent, Fleet, Logstash, Elasticsearch and Kibana 9.x. Each article states its own version at the top.

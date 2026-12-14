@@ -1,7 +1,7 @@
 ---
 title: "The first 30 minutes of an incident"
 description: In order, what to do in the first 30 minutes after an incident alert. Confirming impact, preserving information before restarts, branching by symptom, the priority of mitigations, what not to do, file realm users when nobody can log in, what to attach to a support request, and a post-incident review template.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 5cb0bd40052b9b79fe36dbfbb5cdde8a64c91420
 sidebar:
   label: 10. First 30 minutes
   order: 10
@@ -77,7 +77,7 @@ GET _cluster/settings?flat_settings=true
 | Slow search or indexing, 429 `es_rejected_execution_exception` | [05. Slow cluster](../05-slow-cluster/) |
 | Slow because of particular users or dashboards | [06. Heavy queries](../06-expensive-queries/) |
 | node-left keeps happening, master changes, 503 `master_not_discovered_exception` | [07. Unstable cluster](../07-unstable-cluster/) |
-| The cluster is fine but ingest has stopped | The [Ingest collection](../../ingest/), especially [03 Gap-free ingest](../../ingest/03-no-gap-ingest/) and [05 Count reconciliation](../../ingest/05-count-reconciliation/) |
+| The cluster is fine but ingest has stopped | The [Ingest series](../../ingest/), especially [03 Gap-free ingest](../../ingest/03-no-gap-ingest/) and [05 Count reconciliation](../../ingest/05-count-reconciliation/) |
 
 With several symptoms at once, start with node membership. While nodes keep leaving and rejoining, red health, slowness and disk problems all follow from it, so the official documentation also recommends solving other problems only after the master and node membership are stable ([Troubleshoot an unstable cluster](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)).
 

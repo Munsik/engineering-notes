@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, and run Agent Builder and Workflows, in the order you need them.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 5cb0bd40052b9b79fe36dbfbb5cdde8a64c91420
 sidebar:
   label: Overview
   order: 0
@@ -9,7 +9,7 @@ sidebar:
 
 When someone reports that search is slow or the results look wrong, the cause is usually in one of three places.
 How the query is written, how the fields are mapped, or how the text is split into tokens.
-This collection goes through those three in order. 01 to 05 cover search efficiency, and 06 to 09 cover putting semantic search, RAG and agents into production.
+This series goes through those three in order. 01 to 05 cover search efficiency, and 06 to 09 cover putting semantic search, RAG and agents into production.
 
 Korean search is the default scenario. The same principles apply to searching logs and security events, so the examples mix a product catalog with synthetic logs.
 
