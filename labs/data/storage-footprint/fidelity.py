@@ -1,6 +1,6 @@
 """같은 문서를 다섯 조합에 넣고 _source가 어떻게 돌아오는지 비교한다.
 
-  python3 fidelity.py > results/fidelity.json
+  python3 fidelity.py http://localhost:9200 > results/9.6.0/fidelity.json
 """
 import json
 import sys
