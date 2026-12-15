@@ -71,6 +71,7 @@ Node.js 22.23.4 이상이 필요합니다.
 npm install
 npm run dev      # http://localhost:4321/engineering-notes/
 npm run build    # dist/ 생성
+npm run check:seo            # sitemap, canonical, 언어 연결과 문서 출처 검사
 npm run check:links          # 내부 링크와 anchor 검사
 npm run check:translations   # 원본보다 오래된 영어 번역 검사
 ```

@@ -5,6 +5,7 @@
 // - 이름은 영역과 컬렉션 index.md의 title이고, 각각 개요 페이지로 링크합니다. 영어 페이지는 영어 index.md를 씁니다.
 // - 오른쪽에는 Markdown 원문 보기와 복사 버튼을 둡니다.
 // - 영어 번역 페이지는 제목 아래에 한국어 원문 링크를, 원문이 번역 뒤에 바뀌었으면 안내를 보여 줍니다(src/lib/translation.mjs).
+import { author } from '../site-seo.mjs';
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { getCollection } from 'astro:content';
 import { findArea, findCollection, findExtra } from '../site-areas.mjs';
@@ -75,6 +76,13 @@ const stale = isTranslation && translationStatus(entry.filePath, entry.data.tran
 	)
 }
 <Default />
+{
+	collection && id !== collection.dir && !route.isFallback && (
+		<p class="en-byline">
+			<a rel="author" href={href('about')}>{locale === 'en' ? author.name : author.alternateName}</a>
+		</p>
+	)
+}
 {
 	isTranslation && (
 		<p class="en-translation">
@@ -148,6 +156,7 @@ const stale = isTranslation && translationStatus(entry.filePath, entry.data.tran
 	.en-trail a:hover {
 		color: var(--sl-color-text-accent);
 	}
+	.en-byline,
 	.en-translation {
 		margin: 0.5rem 0 0;
 		font-size: var(--sl-text-sm);

@@ -1,0 +1,12 @@
+/* XML 뷰어 전용. 검색엔진에는 원래의 loc, lastmod 요소가 전달됩니다. */
+sitemapindex, urlset {
+  display: block;
+  margin: 1rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color-scheme: light dark;
+  overflow-wrap: anywhere;
+}
+sitemap, url { display: block; padding: .75rem 0; border-bottom: 1px solid #8886; }
+loc, lastmod { display: block; }
+lastmod { font-size: .875rem; }
+lastmod::before { content: "Last modified (UTC) · "; }

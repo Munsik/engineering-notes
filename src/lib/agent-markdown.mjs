@@ -10,7 +10,7 @@
 import { posix } from 'node:path';
 import { getCollection } from 'astro:content';
 import { collectionText, siteAreas, siteCollections } from '../site-areas.mjs';
-import { localizedId } from './i18n.mjs';
+import { baseIdOf, localizedId } from './i18n.mjs';
 import { author, siteUrl } from '../site-seo.mjs';
 import { gitDates } from './git-dates.mjs';
 
@@ -114,6 +114,7 @@ export function entryToMarkdown(entry, section) {
     : { area: '영역', collection: '컬렉션', modified: '마지막 수정', author: '글쓴이' };
   const meta = [
     `- URL: ${pageUrl(id)}`,
+    en ? `- Korean original: ${pageUrl(baseIdOf(id))}` : undefined,
     section?.area ? `- ${label.area}: ${section.area}` : undefined,
     section?.kind === 'collection' ? `- ${label.collection}: ${section.title} (${section.topic})` : undefined,
     modified ? `- ${label.modified}: ${modified.toISOString().slice(0, 10)}` : undefined,
