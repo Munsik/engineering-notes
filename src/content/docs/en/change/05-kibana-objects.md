@@ -1,7 +1,7 @@
 ---
-title: Changing Kibana objects and settings
-description: How to keep Kibana objects such as dashboards, data views, rules, connectors, detection rules, SLOs, spaces, Kibana roles and Fleet policies as code and move them between environments, by type. Covers saved objects NDJSON compatibility rules and ID strategy, how rules relate to API keys, the encryption key, settings to pin in kibana.yml, and saved object migration during Kibana upgrades.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+title: "Moving Kibana saved objects and rules between environments"
+description: "Check version compatibility and referenced IDs before import. Run each rule with its target credentials and connector to verify delivery."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 05. Kibana objects
   order: 5

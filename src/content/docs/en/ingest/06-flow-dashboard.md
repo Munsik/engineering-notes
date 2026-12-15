@@ -1,7 +1,7 @@
 ---
-title: "Seeing the ingest flow on a dashboard"
-description: What the built-in screens can and cannot show when you want throughput, backlog, delay and gaps for every stage from source to Agent, Logstash and Elasticsearch on one screen, how to build a flow dashboard from ES|QL panels, and how to alert on gaps.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
+description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 06. Flow dashboard
   order: 6

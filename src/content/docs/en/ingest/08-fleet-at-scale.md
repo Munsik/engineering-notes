@@ -1,7 +1,7 @@
 ---
-title: "Running hundreds to tens of thousands of Agents"
-description: How to split policies in Fleet, rolling out policy changes and Agent upgrades in stages (rollout periods, automatic upgrades, rollback), constraints when rotating CAs and certificates, Fleet Server availability, and how Agent health is determined.
-translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
+title: "Rolling out policies and upgrades to large Elastic Agent fleets"
+description: "Start with a small group. Verify agent health and event flow before expanding a rollout, and test connectivity during a Fleet Server outage."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 08. Fleet at scale
   order: 8

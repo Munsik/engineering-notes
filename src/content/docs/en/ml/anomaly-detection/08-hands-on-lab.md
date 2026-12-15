@@ -1,7 +1,7 @@
 ---
-title: Hands-on lab
-description: Using the Kibana sample web logs, create Elastic's three prebuilt jobs and one advanced job that covers the same views, then check results, noise rules, calendars, alerts, forecasts and snapshot recovery yourself.
-translatedFrom: 5d7eab95c07bf589155b0f575dac9d2492d09145
+title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
+description: "Run three supplied jobs and one advanced job on the same web logs. Compare results and check how rules and calendars affect scores and alerts."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 08. Hands-on lab
   order: 8

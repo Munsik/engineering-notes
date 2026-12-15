@@ -1,7 +1,7 @@
 ---
-title: "Keeping logs flowing when a collector stops"
-description: Starting from the fact that Logstash and Elastic Agent have no clustering, where gaps appear for each kind of source, and how to build gap-free ingest with sender-side load balancing, L4 load balancing, Kafka, persistent queues and rolling upgrades.
-translatedFrom: 1080d598bcb4d10a739b6843cd9510fb77b78733
+title: "Reducing log loss during Elastic Agent and Logstash restarts"
+description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 03. Gap-free ingest
   order: 3

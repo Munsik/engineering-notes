@@ -1,7 +1,7 @@
 ---
-title: What changes by default when you upgrade from 9.5 to 9.6
-description: I upgraded Elasticsearch 9.5.7 to 9.6.0 to see when the five breaking changes take effect and what they touch. Covers TSDS without a lifecycle and TSDS with prefer_ilm false, ILM on lookup indices, pipelines over 1mb and dense_vector values in the fields API, with a script that finds them before the upgrade and the settings that turn them off.
-translatedFrom: 84633585d36c0839cee6fc14f8ef9385cf3361d6
+title: "Five Elasticsearch upgrade checks from 9.5.7 to 9.6.0"
+description: "The 9.5.7 lab returned no deprecation warnings. Check TSDS lifecycle settings, lookup indices, pipeline size and dense_vector retrieval before moving to 9.6.0."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 11. 9.6 upgrade
   order: 11

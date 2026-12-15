@@ -1,7 +1,7 @@
 ---
-title: Do not edit managed assets directly
-description: Why and when hand-edited index templates, ingest pipelines, ILM policies, dashboards and prebuilt detection rules get reset after an upgrade or integration update, how to recognize managed assets, the @custom component template and pipeline layers, template priority, and the procedure for cleaning up an environment where they were already edited.
-translatedFrom: 349f0fe6487acb21001c458c9d5eefd4457d1149
+title: "Preserving custom settings across Elastic integration upgrades"
+description: "Integration upgrades can replace managed templates and pipelines. Keep overrides in supported @custom components or pipelines and test them after the upgrade."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 03. Managed assets
   order: 3

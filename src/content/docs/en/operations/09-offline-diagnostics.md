@@ -1,7 +1,7 @@
 ---
-title: "Checking a cluster when diagnostics cannot leave the site"
-description: When an air-gapped network or data transfer controls stop you from sending support diagnostic output, what the tool collects, what you can mask before sending, the APIs and collection script that gather the same information without the tool, and the order for reading the collected files.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+title: "Collecting Elasticsearch diagnostics in an air-gapped network"
+description: "Identify what can leave the network. When diagnostics must stay on site, collect the relevant API responses locally and compare them with the incident timeline."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 09. Offline diagnostics
   order: 9

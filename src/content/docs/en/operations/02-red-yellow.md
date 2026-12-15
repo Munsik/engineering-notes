@@ -1,7 +1,7 @@
 ---
-title: "Where to start when the cluster is red or yellow"
-description: The difference between red and yellow, the order for reading the cause of unassigned shards with the health report and allocation explain, fixes for common causes, and the options and data loss when no copy is left.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+title: "Diagnosing red or yellow Elasticsearch health and unassigned shards"
+description: "Red means at least one primary is unassigned. Yellow means only replicas are unassigned. Use allocation explain to identify the blocking decision."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 02. Red and yellow
   order: 2

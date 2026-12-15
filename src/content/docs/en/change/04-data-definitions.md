@@ -1,7 +1,7 @@
 ---
-title: Changing Elasticsearch data definitions
-description: When changes to index templates, component templates, mappings, ingest pipelines, ILM policies, data stream lifecycle, synonym sets, enrich policies and inference endpoints take effect, the APIs that preview the result before applying, breaking and non-breaking changes, impact analysis for field changes, and how integration and Agent version changes affect data structure.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "When Elasticsearch template, mapping and pipeline changes apply"
+description: "Templates apply when an index is created. A pipeline change affects the next document that uses it. Test index creation and ingestion separately."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 04. Data definitions
   order: 4

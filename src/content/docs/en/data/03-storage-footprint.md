@@ -1,7 +1,7 @@
 ---
-title: "How much smaller do logs get, and compared with what?"
-description: What best_compression, synthetic _source, logsdb and logsdb_columnar each shrink and what each gives up, measured on Elasticsearch 9.6.0 by loading the same synthetic logs with five settings and compared with 9.5.5.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Comparing Elasticsearch log storage with LogsDB and compression"
+description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 03. Storage footprint
   order: 3

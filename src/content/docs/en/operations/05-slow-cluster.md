@@ -1,7 +1,7 @@
 ---
-title: "Finding the bottleneck when the cluster slows down"
-description: When search or indexing slows down, first tell whether it is the whole cluster, some nodes, specific requests or the client side, then narrow it down with hot threads, thread pools, task backlogs, hot spotting, slow request logging and client connection problems.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+title: "Troubleshooting slow searches and indexing in Elasticsearch"
+description: "Isolate the slowdown to a cluster, node or request. Compare hot threads, thread pool queues and running tasks from the same time window."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 05. Slow cluster
   order: 5

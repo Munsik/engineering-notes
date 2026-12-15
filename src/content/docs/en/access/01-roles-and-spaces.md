@@ -1,7 +1,7 @@
 ---
-title: "Designing roles and spaces: split by duty and data boundary, not by person"
-description: How to split roles and Kibana spaces when several teams share Elastic. What Elasticsearch cluster and index privileges and Kibana feature privileges each block, why a space is not a data boundary, how to map SSO groups to roles, and how combining several roles can widen access, with lab measurements.
-translatedFrom: 850f3f5f978b235f5d2526574a65ad3641d461af
+title: "Elasticsearch roles and Kibana spaces for multi-team access"
+description: "Use spaces to separate Kibana objects and roles to restrict index access. Test with all the roles a user holds because their grants add up."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 01. Roles and spaces
   order: 1

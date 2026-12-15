@@ -1,7 +1,7 @@
 ---
-title: Keeping anomaly detection useful after go-live
-description: A triage table that decides who looks at an alert and how fast, where to record verdicts so you can count them later, when custom rule and filter list changes take effect after you confirm a false positive, ES|QL queries that measure whether the jobs help, and a quarterly review, with measurements on Elasticsearch 9.5.5.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
+description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 10. Operating loop
   order: 10

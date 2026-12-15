@@ -1,7 +1,7 @@
 ---
-title: "How to choose a collector"
-description: What Elastic Agent, Logstash, Kafka, syslog relays and the OpenTelemetry Collector built into Agent each do and cannot do, with recommended paths per data source and a decision tree.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
+description: "Check whether the source retries and where you need transformation or buffering. Use those constraints to compare direct delivery with Logstash and Kafka paths."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 01. Choosing a collector
   order: 1

@@ -1,7 +1,7 @@
 ---
-title: "Query DSL: cutting search cost with bool clauses and mappings"
-description: When to use query context and filter context and the bool clauses must, should, filter and must_not, the minimum_should_match default trap, when the query cache and the request cache actually apply, how default dynamic mapping, explicit mapping and the logs data stream mapping change search results and cost, and how to cut cost at index time and at request time, based on the official documentation and measurements on Elasticsearch 9.5.7.
-translatedFrom: 1080d598bcb4d10a739b6843cd9510fb77b78733
+title: "Elasticsearch bool queries and minimum_should_match defaults"
+description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 02. Query DSL
   order: 2

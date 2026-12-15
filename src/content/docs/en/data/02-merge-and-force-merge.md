@@ -1,7 +1,7 @@
 ---
-title: "Merge and force merge: when to run them and when not to"
-description: The two merge policies Elasticsearch uses to combine segments, when merges slow down indexing, and when force merge helps or hurts, based on source code and measurements on Elastic Cloud Hosted 9.5.5.
-translatedFrom: 850f3f5f978b235f5d2526574a65ad3641d461af
+title: "When to force merge an Elasticsearch index"
+description: "Consider force merge only after writes stop. Merging to one segment can temporarily require up to three times the shard size in free space."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 02. Merge and force merge
   order: 2

@@ -1,7 +1,7 @@
 ---
-title: "Where to keep old data and how to query it"
-description: The roles of the hot, warm, cold and frozen tiers, fully mounted versus partially mounted searchable snapshots, handling frozen data in queries and detection rules, and rules for running a snapshot repository, based on the official documentation and measurements on Elasticsearch 9.5.5.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Elasticsearch cold and frozen tiers for long-term retention"
+description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 05. Old data
   order: 5

@@ -1,7 +1,7 @@
 ---
-title: "What happens when disks fill up, and how to recover"
-description: What happens at each disk watermark (85, 90 and 95%), the order for clearing a flood-stage read-only block, emergency fixes and prevention, and what to suspect when disk.used is much larger than disk.indices (including the 9.5.0 to 9.5.2 known issue).
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+title: "Recovering from Elasticsearch flood-stage write blocks"
+description: "Free disk space and check shard relocation. Elasticsearch automatically removes the write block once disk usage drops below the high watermark."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 04. Disk full
   order: 4

@@ -1,7 +1,7 @@
 ---
-title: "Designing audit logs: what to record, where to keep it, and how to find it"
-description: Elasticsearch and Kibana audit log design for answering who queried which data when and who changed permissions. The events recorded by default and which to add or drop, the change in how to enable it in 9.5, the setup that makes audit logs visible on Elastic Cloud Hosted, retention and search, and what to watch for when recording request bodies.
-translatedFrom: 1080d598bcb4d10a739b6843cd9510fb77b78733
+title: "Tracing data access with Elasticsearch and Kibana audit logs"
+description: "Run a test search and a permission change, then compare both audit logs. Check what sensitive data a request body could expose before logging it."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 03. Audit logs
   order: 3
