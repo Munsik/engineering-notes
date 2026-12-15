@@ -6,7 +6,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - 폴더: `src/content/docs/search/`
 - labs: `labs/search/`
 - 배포 형태: self-managed와 ECH만 다룹니다. Serverless는 국내에서 제공되지 않아 범위에서 뺐습니다(2026-11-29).
-- 순서: 검색 효율화(6-1에서 6-5)를 먼저, semantic search와 RAG 구성(6-6에서 6-9)을 이어서. 6-6을 구성 중심으로 바꾸고 context 조립(6-7)을 새로 넣으면서 모델 의존성은 6-8, agent 운영은 6-9로 번호를 옮겼습니다(발행 전이라 URL 영향 없음, 2026-11-30).
+- 순서: 검색 효율화(6-1에서 6-5)를 먼저, semantic search와 RAG 구성(6-6에서 6-9)을 이어서, 그 구성의 품질 평가와 trace 관측(6-10, 6-11)을 마지막에. 6-6을 구성 중심으로 바꾸고 context 조립(6-7)을 새로 넣으면서 모델 의존성은 6-8, agent 운영은 6-9로 번호를 옮겼습니다(발행 전이라 URL 영향 없음, 2026-11-30).
 
 ---
 
@@ -309,3 +309,42 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - [x] lab 실험(권한, concurrency, 정의 내보내기와 넣기, 실행 기록 감시)
 - [x] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
 - [x] 영어판
+
+---
+
+## 6-10. RAG와 agent 답 품질 평가
+
+상태: `발행` (2026-12-15)
+파일: `search/10-rag-evaluation.md`, labs: `labs/search/rag-eval/`
+
+### 답할 질문
+
+- 질문 세트를 어떻게 만들고, 무엇으로 채점하나 (결정론적 검사와 LLM judge)
+- judge 점수를 얼마나 믿을 수 있나 (직접 붙인 라벨, 반복 채점, judge 모델 교체)
+- 구성을 바꿨을 때 회귀를 잡는가, 아무것도 안 바꿨을 때 오탐이 나는가
+- judge 비용은 얼마이고 어디서 세나
+
+### 작업 항목
+
+- [x] 9.6.0 ECH lab에서 네 구성(base, norerank, doc, flash) 실행, judge 세 모델로 재채점
+- [x] base, flash 답 72개 직접 라벨
+- [x] Workflows로 점수 index와 ES\|QL rule, 매일 도는 묶음 실측
+- [x] 초안, 영어판
+
+## 6-11. Agent 실행을 trace로 관측하고 알림 걸기
+
+상태: `발행` (2026-12-15)
+파일: `search/11-agent-traces.md`, labs: `labs/search/agent-traces/`
+
+### 답할 질문
+
+- 기본 설정에서 trace에 무엇이 남나
+- trace로 agent 비용을 셀 수 있나
+- 실패가 trace에 어떻게 찍히고, 공식 알림 예제는 무엇을 놓치나
+- 미리 만든 대시보드에서 보이지 않는 것은 무엇인가
+
+### 작업 항목
+
+- [x] 6-10 평가 실행의 trace 집계, 실패 세 가지를 일부러 만들어 trace 확인
+- [x] 공식 예제 rule 두 개 실측(반복 alert, 회복), 대시보드 확인
+- [x] 초안, 영어판

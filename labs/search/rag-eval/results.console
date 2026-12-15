@@ -1,0 +1,35 @@
+# 구성별 정답 수. det는 결정론적 검사, judge는 기준 답 채점
+POST _query?format=txt
+{"query":"FROM notes-96-eval-results | WHERE run_id IN (\"base-1\", \"norerank-1\", \"doc-1\", \"flashlite-1\") | STATS n = COUNT(*), det = ROUND(AVG(CASE(det_correct, 1.0, 0.0)), 3), judge = ROUND(AVG(CASE(judge_correct, 1.0, 0.0)), 3) BY run_id, kind | SORT run_id, kind"}
+
+# 재채점별 정답 수
+POST _query?format=txt
+{"query":"FROM notes-96-eval-judgments | STATS n = COUNT(*), ok = SUM(CASE(verdict == \"correct\", 1, 0)) BY judge_run_id, judge_model, source_run_id | SORT judge_run_id"}
+
+# 같은 답에 판정이 갈린 질문
+POST _query?format=txt
+{"query":"FROM notes-96-eval-results,notes-96-eval-judgments | EVAL src = COALESCE(source_run_id, run_id), j = COALESCE(judge_run_id, \"orig\"), v = COALESCE(verdict, judge_verdict) | WHERE src IN (\"base-1\", \"doc-1\", \"flashlite-1\", \"norerank-1\") AND (rubric IS NULL) | EVAL b = CASE(v == \"correct\", 1, 0), jv = CONCAT(j, \"=\", LEFT(v, 3)) | STATS n = COUNT(*), s = SUM(b), js = VALUES(jv) BY src, qid | WHERE s > 0 AND s < n | SORT src, qid"}
+
+# grounded 채점에서 incorrect가 나온 답과 근거 없는 문장
+POST _query?format=txt
+{"query":"FROM notes-96-eval-judgments | WHERE rubric == \"grounded-v2\" AND verdict == \"incorrect\" | KEEP judge_run_id, qid, passages_found, unsupported_claims, reason | SORT judge_run_id, qid"}
+
+# 답 원문과 인용 절
+POST _query?format=txt
+{"query":"FROM notes-96-eval-results | WHERE run_id == \"base-1\" | KEEP qid, citations, relevant, det_correct, judge_verdict, answer | SORT qid"}
+
+# step별 토큰. ai.prompt(judge)는 Agent Builder trace에 남지 않아 여기서 봅니다.
+POST _query?format=txt
+{"query":"FROM .workflows-step-executions* | WHERE spaceId == \"notes-96\" AND stepType IN (\"ai.prompt\", \"ai.agent\") AND usage.inputTokens IS NOT NULL | STATS n = COUNT(*), avg_in = AVG(usage.inputTokens), avg_out = AVG(usage.outputTokens), avg_cached = AVG(usage.cachedTokens), sum_total = SUM(usage.totalTokens) BY workflowId, stepType"}
+
+# 점수 문서
+POST _query?format=txt
+{"query":"FROM notes-96-eval-scores | KEEP @timestamp, run_id, judge_run_id, n, correctness, citation_check, attribution | SORT @timestamp"}
+
+# judge가 실제로 쓴 모델. connectorId는 mapping에 없어 ES|QL로는 안 보이므로 SQL runtime field로 셉니다.
+POST _sql?format=txt
+{"query":"SELECT workflowId, stepType, conn, COUNT(*) AS n FROM \".workflows-step-executions*\" WHERE spaceId = 'notes-96' AND stepType IN ('ai.prompt', 'ai.agent') GROUP BY workflowId, stepType, conn","runtime_mappings":{"conn":{"type":"keyword","script":"def o = params._source.output; if (o != null && o.metadata != null && o.metadata.usage != null && o.metadata.usage.connectorId != null) { emit(o.metadata.usage.connectorId.toString()) } else { emit('none') }"}}}
+
+# judge 모델별 호출 한 번의 평균 토큰. 같은 prompt라도 provider마다 tokenizer가 달라 숫자를 서로 비교할 수 없습니다.
+POST _sql?format=txt
+{"query":"SELECT workflowId, conn, COUNT(*) AS n, AVG(\"usage.inputTokens\") AS avg_in, AVG(\"usage.outputTokens\") AS avg_out FROM \".workflows-step-executions*\" WHERE spaceId = 'notes-96' AND stepType = 'ai.prompt' AND \"usage.inputTokens\" IS NOT NULL GROUP BY workflowId, conn","runtime_mappings":{"conn":{"type":"keyword","script":"def o = params._source.output; if (o != null && o.metadata != null && o.metadata.usage != null && o.metadata.usage.connectorId != null) { emit(o.metadata.usage.connectorId.toString()) } else { emit('none') }"}}}

@@ -14,6 +14,8 @@
 | [`context-assembly/`](context-assembly/) | 넘기는 단위(1등, 상위 3, 상위 10, 문서 전체)별 LLM 답, DLS API key 두 개로 같은 질문, Agent Builder index search tool을 관리자와 DLS key로 호출 | [07. LLM context 조립](https://munsik.github.io/engineering-notes/search/07-context-assembly/) |
 | [`model-dependency/`](model-dependency/) | `dot_product` unit length 허용 범위, 기본 endpoint, 같은 차원과 다른 차원으로 `inference_id` 변경, reindex와 alias 전환, 모델이 다른 두 index 동시 검색 | [08. 모델 의존성과 교체](https://munsik.github.io/engineering-notes/search/08-model-dependency/) |
 | [`agents-in-production/`](agents-in-production/) | heartbeat workflow와 key 무효화, concurrency `queue` 실험 workflow, 정의 내보내기와 같은 id 재생성 결과 | [09. Agent와 Workflow 운영](https://munsik.github.io/engineering-notes/search/09-agents-in-production/) |
+| [`rag-eval/`](rag-eval/) | 질문 36개를 검색 구성 네 가지로 Agent Builder agent에 묻고 결정론적 검사와 LLM judge(Claude Sonnet 5, GPT-5.2, Gemini 3.0 Flash)로 채점, 직접 붙인 라벨과 대조, 점수 index와 하락 alert | [10. RAG와 agent 답 품질 평가](https://munsik.github.io/engineering-notes/search/10-rag-evaluation/) |
+| [`agent-traces/`](agent-traces/) | Agent Builder trace의 span 구성, 일부러 실패시킨 agent 실행, 공식 ES\|QL 알림 예제 시험, 대화별 토큰 rule | [11. Agent trace 관측과 알림](https://munsik.github.io/engineering-notes/search/11-agent-traces/) |
 
 ## 환경
 
@@ -36,6 +38,10 @@
 1. `retrieval-layer/` 폴더에서 `python3 corpus.py --json`으로 `corpus.json`을 만듭니다(저장소에 만든 파일도 있습니다).
 2. 콘솔에 [`retrieval-layer/run_in_kibana.js`](retrieval-layer/run_in_kibana.js)를 붙여 넣고 `RL.CORPUS`에 JSON을 넣은 뒤 `RL.expA()`, `RL.expC()`, `RL.expD()`, `RL.expE()` 순서로 실행합니다.
 3. 07, 08, 09는 각 폴더의 `run_in_kibana.js`를 같은 방식으로 실행합니다. 07과 09는 만료 1일 API key를 만들고 `cleanup()`에서 지웁니다.
+
+## 10, 11 실행
+
+10과 11은 ECH 9.6.0(`analysis-nori` 설치, EIS 사용 가능)의 Kibana Dev Tools에서 `.console` 파일을 불러와 요청을 하나씩 보내 실행했습니다. API key는 만들지 않았고, 모델은 배포에 미리 설정된 EIS endpoint와 connector만 썼습니다. 순서와 파일은 [`rag-eval/README.md`](rag-eval/README.md), [`agent-traces/README.md`](agent-traces/README.md)에 있습니다.
 
 ## 실행 순서
 

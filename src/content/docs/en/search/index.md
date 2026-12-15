@@ -1,7 +1,7 @@
 ---
 title: Search
-description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, and run Agent Builder and Workflows, in the order you need them.
-translatedFrom: 5cb0bd40052b9b79fe36dbfbb5cdde8a64c91420
+description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, and evaluate and trace RAG and agent answers, in the order you need them.
+translatedFrom: 0ed35f6c61df03eff37c02560235bf79443c07a5
 sidebar:
   label: Overview
   order: 0
@@ -9,7 +9,7 @@ sidebar:
 
 When someone reports that search is slow or the results look wrong, the cause is usually in one of three places.
 How the query is written, how the fields are mapped, or how the text is split into tokens.
-This series goes through those three in order. 01 to 05 cover search efficiency, and 06 to 09 cover putting semantic search, RAG and agents into production.
+This series goes through those three in order. 01 to 05 cover search efficiency, and 06 to 11 cover putting semantic search, RAG and agents into production and keeping an eye on their quality and failures.
 
 Korean search is the default scenario. The same principles apply to searching logs and security events, so the examples mix a product catalog with synthetic logs.
 
@@ -33,6 +33,8 @@ Korean search is the default scenario. The same principles apply to searching lo
 | 07 | [LLM context assembly](07-context-assembly/) | How much to pass and in what unit, sources and dates, enforcing permissions at search time with DLS, permissions and retries of agent tools, logs that tell you which step failed |
 | 08 | [Model dependency](08-model-dependency/) | Default endpoints that differ by version, search that breaks quietly when you switch to a different model with the same dimensions, dot_product normalization, switching with a new index and an alias |
 | 09 | [Agents and Workflows in production](09-agents-in-production/) | Whose privileges runs use, scheduled workflows that stop silently, limiting concurrency, backing up and restoring definitions, switching the connected LLM |
+| 10 | [Evaluating RAG and agents](10-rag-evaluation/) | Question sets, deterministic checks, validating an LLM judge against hand labels and other judge models, judging with the cited sources, cost, score drop alerts and false alarms |
+| 11 | [Agent traces and alerts](11-agent-traces/) | What default traces record, token cost, how failures made on purpose show up, failures the official alert examples miss, how rules repeat, gaps in the prebuilt dashboard |
 
 ## FAQ
 
@@ -55,10 +57,13 @@ Korean search is the default scenario. The same principles apply to searching lo
 | Is passing only the top result to the LLM enough? | If the top result is another section of the same document, there is no answer. Pass the top few and the neighboring sections of the same document. | [07](07-context-assembly/#the-unit-to-pass) |
 | What if I change semantic_text's inference_id to another model? | With the same dimensions it changes without error, and search accuracy dropped to near zero. Switch with a new index and an alias. | [08](08-model-dependency/#a-different-model-with-the-same-dimensions-breaks-quietly) |
 | Will I notice if a scheduled workflow stops? | When its run key becomes invalid it fails, but the list still shows it as enabled. Watch the time of its last output with a rule. | [09](09-agents-in-production/#when-a-scheduled-workflow-silently-stops) |
+| Can I trust LLM judge scores as they are? | The same answers scored anywhere from 33 to 20 correct out of 36 depending on the judge model. Validate against hand labels first. Passing the cited sources to the judge narrowed the gap between judges. | [10](10-rag-evaluation/#how-far-can-you-trust-the-judge) |
+| The evaluation score alert fired when nothing changed | Regenerating answers changes the verdict on a few questions. Measure that noise first and decide on consecutive runs or an average. | [10](10-rag-evaluation/#storing-scores-and-alerting-on-drops) |
+| Is the official tool failure alert enough? | When the model builds bad tool arguments, no tool span is created, so it misses them. Watch chat span errors and tokens per conversation together. | [11](11-agent-traces/#running-the-official-example-alerts-on-these-traces) |
 
 ## Reading order
 
 Start with 01. 02 and 03 cover only Query DSL and only ES|QL, so it helps to decide first which language goes where.
 Read 04 and 05 together. The synonym behavior in 05 assumes the analyzer setup from 04.
-06 to 09 follow the order in which you put RAG and agents into production. 07's context assembly sits on top of 06's retrieval layer, and 08 and 09 cover what changes while you run it. Read the permission design alongside [Security and access control](../access/).
+06 to 11 follow the order in which you put RAG and agents into production. 07's context assembly sits on top of 06's retrieval layer, and 08 and 09 cover what changes while you run it. 10 and 11 cover how to watch the answer quality and failures of a running setup with numbers. Read the permission design alongside [Security and access control](../access/).
 Expensive query types and protection settings are in [Operations 06](../operations/06-expensive-queries/), and the cost of field count is in [Data design 06](../data/06-mappings-and-fields/).

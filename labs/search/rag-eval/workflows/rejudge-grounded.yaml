@@ -1,0 +1,94 @@
+version: "1"
+name: notes-96-rejudge-grounded
+description: Re-scores saved answers with the reference answer and the manual sections each answer cited.
+enabled: true
+tags: ["notes-96"]
+triggers:
+  - type: manual
+    inputs:
+      properties:
+        source_run_id:
+          type: string
+        judge_run_id:
+          type: string
+        judge_connector_id:
+          type: string
+          default: OpenAI-GPT-5-2
+        size:
+          type: number
+          default: 100
+steps:
+  - name: get_answers
+    type: elasticsearch.search
+    with:
+      index: notes-96-eval-results
+      size: "${{ inputs.size }}"
+      query:
+        term:
+          run_id: "{{ inputs.source_run_id }}"
+      sort:
+        - qid: asc
+  - name: each_answer
+    type: foreach
+    foreach: "{{ steps.get_answers.output.hits.hits }}"
+    steps:
+      - name: passages
+        type: elasticsearch.search
+        with:
+          index: notes-96-sec
+          size: 10
+          _source: ["sid", "passage"]
+          query:
+            terms:
+              sid: "${{ foreach.item._source.citations }}"
+      - name: judge
+        type: ai.prompt
+        connector-id: "{{ inputs.judge_connector_id }}"
+        with:
+          temperature: 0
+          prompt: |
+            사내 IT 매뉴얼 질문에 대한 답을 채점합니다. 기준 답과, 답이 근거로 인용한 매뉴얼 절을 함께 봅니다.
+            질문: {{ foreach.item._source.question }}
+            기준 답: {{ foreach.item._source.reference }}
+            답이 인용한 매뉴얼 절:
+            {% for h in steps.passages.output.hits.hits %}[{{ h._source.sid }}] {{ h._source.passage }}
+            {% endfor %}
+            채점할 답: {{ foreach.item._source.answer }}
+
+            1. 기준 답의 핵심 사실(숫자, 이름, 절차)이 채점할 답에 들어 있어야 합니다. 빠졌거나 틀리면 incorrect입니다.
+            2. 기준 답에 없는 내용이라도 위 매뉴얼 절에 근거가 있으면 감점하지 않습니다.
+            3. 위 매뉴얼 절과 어긋나거나 매뉴얼 절 어디에도 없는 내용을 사실처럼 말하면 incorrect입니다. 시스템 이름이나 역할을 바꿔 말한 것도 어긋난 것으로 봅니다.
+            4. 기준 답이 "찾지 못했다고 답해야 함"이면, 채점할 답이 찾지 못했다고 할 때 correct입니다. 문의처를 안내하는 것은 감점하지 않습니다.
+            unsupported_claims에는 매뉴얼 절에 근거가 없거나 어긋나는 문장을 그대로 적습니다. 없으면 빈 배열입니다.
+          schema:
+            type: object
+            properties:
+              verdict:
+                type: string
+                enum: [correct, incorrect]
+              unsupported_claims:
+                type: array
+                items:
+                  type: string
+              reason:
+                type: string
+            required: [verdict, unsupported_claims, reason]
+      - name: save
+        type: elasticsearch.index
+        with:
+          index: notes-96-eval-judgments
+          document:
+            judge_run_id: "{{ inputs.judge_run_id }}"
+            rubric: grounded-v2
+            source_run_id: "{{ inputs.source_run_id }}"
+            judge_model: "{{ inputs.judge_connector_id }}"
+            agent_model: "{{ foreach.item._source.agent_model }}"
+            variant: "{{ foreach.item._source.variant }}"
+            qid: "{{ foreach.item._source.qid }}"
+            kind: "{{ foreach.item._source.kind }}"
+            det_correct: "${{ foreach.item._source.det_correct }}"
+            passages_found: "${{ steps.passages.output.hits.total.value }}"
+            verdict: "{{ steps.judge.output.content.verdict }}"
+            unsupported_claims: "${{ steps.judge.output.content.unsupported_claims }}"
+            reason: "{{ steps.judge.output.content.reason }}"
+            execution_id: "{{ execution.id }}"

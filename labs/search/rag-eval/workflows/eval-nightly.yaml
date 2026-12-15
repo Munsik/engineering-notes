@@ -1,0 +1,39 @@
+version: "1"
+name: notes-96-eval-nightly
+description: Nightly regression check. Answers the eval set, re-scores with the grounded judge, then writes one score document.
+enabled: false
+tags: ["notes-96"]
+triggers:
+  - type: scheduled
+    with:
+      every: 1d
+  - type: manual
+    inputs:
+      properties:
+        size:
+          type: number
+          default: 100
+steps:
+  - name: answer_and_judge
+    type: workflow.execute
+    with:
+      workflow-id: notes-96-rag-eval
+      inputs:
+        run_id: "nightly-{{ execution.id }}"
+        variant: nightly
+        size: "${{ inputs.size | default: 100 }}"
+  - name: grounded_judge
+    type: workflow.execute
+    with:
+      workflow-id: notes-96-rejudge-grounded
+      inputs:
+        source_run_id: "nightly-{{ execution.id }}"
+        judge_run_id: "nightly-g-{{ execution.id }}"
+        size: "${{ inputs.size | default: 100 }}"
+  - name: score
+    type: workflow.execute
+    with:
+      workflow-id: notes-96-eval-score
+      inputs:
+        run_id: "nightly-{{ execution.id }}"
+        judge_run_id: "nightly-g-{{ execution.id }}"

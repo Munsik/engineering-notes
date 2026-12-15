@@ -1,0 +1,78 @@
+# 실행 순서. 앞 단계의 workflow 실행이 끝난 뒤 다음 단계를 보냅니다.
+# 질문 36개 한 번에 약 6에서 12분 걸렸습니다(질문당 10에서 20초).
+#
+# judge 모델 지정에 주의합니다. 9.6.0의 ai.prompt step은 inference-id를 받지 않고 오류도 내지 않습니다.
+# connector-id가 없으면 배포의 기본 AI connector(이 lab은 .anthropic-claude-5-sonnet-chat_completion)로 채점합니다.
+# 실제로 쓴 모델은 .workflows-step-executions*의 output.metadata.usage.connectorId에 남습니다(results.console 마지막 query).
+
+# 1. 네 가지 구성으로 답하고 기준 답 채점(기본 모델 Claude Sonnet 5)까지 한 번에
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rag-eval/run
+{"inputs":{"run_id":"base-1","variant":"sec-rerank","agent_id":"notes96-rag"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rag-eval/run
+{"inputs":{"run_id":"norerank-1","variant":"sec-norerank","agent_id":"notes96-rag-norerank"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rag-eval/run
+{"inputs":{"run_id":"doc-1","variant":"doc","agent_id":"notes96-rag-doc"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rag-eval/run
+{"inputs":{"run_id":"flashlite-1","variant":"model-gemini-3.1-flash-lite","agent_id":"notes96-rag","agent_inference_id":".google-gemini-3.1-flash-lite-chat_completion"}}
+
+# 2. 같은 답을 다른 judge 모델로 다시 채점. connector-id는 배포에 미리 설정된 connector입니다.
+#    글의 Sonnet 5 반복 채점(j-base-s2, j-base-s3 등)은 rejudge.yaml에서 connector-id 줄을 뺀 판으로 돌렸습니다.
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge/run
+{"inputs":{"source_run_id":"base-1","judge_run_id":"jg-base-gpt","judge_connector_id":"OpenAI-GPT-5-2"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge/run
+{"inputs":{"source_run_id":"base-1","judge_run_id":"jg-base-gem","judge_connector_id":"Google-Gemini-3-0-Flash"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge/run
+{"inputs":{"source_run_id":"flashlite-1","judge_run_id":"jg-flash-gpt","judge_connector_id":"OpenAI-GPT-5-2"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge/run
+{"inputs":{"source_run_id":"flashlite-1","judge_run_id":"jg-flash-gem","judge_connector_id":"Google-Gemini-3-0-Flash"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge/run
+{"inputs":{"source_run_id":"doc-1","judge_run_id":"jg-doc-gpt","judge_connector_id":"OpenAI-GPT-5-2"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge/run
+{"inputs":{"source_run_id":"doc-1","judge_run_id":"jg-doc-gem","judge_connector_id":"Google-Gemini-3-0-Flash"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge/run
+{"inputs":{"source_run_id":"norerank-1","judge_run_id":"jg-norerank-gpt","judge_connector_id":"OpenAI-GPT-5-2"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge/run
+{"inputs":{"source_run_id":"norerank-1","judge_run_id":"jg-norerank-gem","judge_connector_id":"Google-Gemini-3-0-Flash"}}
+
+# 3. 인용한 절을 같이 보는 grounded 채점. Sonnet 5 판(jg-base-s1 등)은 connector-id 줄을 뺀 판입니다.
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge-grounded/run
+{"inputs":{"source_run_id":"base-1","judge_run_id":"gd-base-gpt","judge_connector_id":"OpenAI-GPT-5-2"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge-grounded/run
+{"inputs":{"source_run_id":"base-1","judge_run_id":"gd-base-gem","judge_connector_id":"Google-Gemini-3-0-Flash"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge-grounded/run
+{"inputs":{"source_run_id":"flashlite-1","judge_run_id":"gd-flash-gpt","judge_connector_id":"OpenAI-GPT-5-2"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge-grounded/run
+{"inputs":{"source_run_id":"flashlite-1","judge_run_id":"gd-flash-gem","judge_connector_id":"Google-Gemini-3-0-Flash"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge-grounded/run
+{"inputs":{"source_run_id":"doc-1","judge_run_id":"gd-doc-gpt","judge_connector_id":"OpenAI-GPT-5-2"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge-grounded/run
+{"inputs":{"source_run_id":"doc-1","judge_run_id":"gd-doc-gem","judge_connector_id":"Google-Gemini-3-0-Flash"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge-grounded/run
+{"inputs":{"source_run_id":"norerank-1","judge_run_id":"gd-norerank-gpt","judge_connector_id":"OpenAI-GPT-5-2"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge-grounded/run
+{"inputs":{"source_run_id":"norerank-1","judge_run_id":"gd-norerank-gem","judge_connector_id":"Google-Gemini-3-0-Flash"}}
+
+# 4. 실행 하나를 점수 문서 하나로 요약
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-eval-score/run
+{"inputs":{"run_id":"base-1","judge_run_id":"jg-base-s1"}}
+
+# 실행 상태 확인
+POST _query?format=txt
+{"query":"FROM .workflows-executions* | WHERE spaceId == \"notes-96\" AND startedAt > NOW() - 60 minutes | KEEP workflowId, status, startedAt, finishedAt, id | SORT startedAt"}

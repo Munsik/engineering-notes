@@ -1,0 +1,48 @@
+version: "1"
+name: notes-96-eval-score
+description: Summarizes one eval run (answers + judge verdicts) into one score document for alerting.
+enabled: true
+tags: ["notes-96"]
+triggers:
+  - type: manual
+    inputs:
+      properties:
+        run_id:
+          type: string
+        judge_run_id:
+          type: string
+          default: none
+steps:
+  - name: correctness
+    type: elasticsearch.esql.query
+    with:
+      query: >-
+        FROM notes-96-eval-results
+        | WHERE run_id == "{{ inputs.run_id }}"
+        | STATS n = COUNT(*), judge_ok = SUM(CASE(judge_correct, 1, 0)), det_ok = SUM(CASE(det_correct, 1, 0)) BY variant, agent_model
+        | EVAL correctness = ROUND(TO_DOUBLE(judge_ok) / n, 3), citation_check = ROUND(TO_DOUBLE(det_ok) / n, 3)
+        | KEEP n, correctness, citation_check, variant, agent_model
+  - name: attribution
+    type: elasticsearch.esql.query
+    with:
+      query: >-
+        FROM notes-96-eval-judgments
+        | WHERE judge_run_id == "{{ inputs.judge_run_id }}"
+        | STATS m = COUNT(*), ok = SUM(CASE(verdict == "correct", 1, 0))
+        | EVAL attribution = CASE(m == 0, null, ROUND(TO_DOUBLE(ok) / m, 3))
+        | KEEP m, attribution
+  - name: save
+    type: elasticsearch.index
+    with:
+      index: notes-96-eval-scores
+      document:
+        "@timestamp": "{{ execution.startedAt | date: '%Y-%m-%dT%H:%M:%S.%LZ' }}"
+        run_id: "{{ inputs.run_id }}"
+        judge_run_id: "{{ inputs.judge_run_id }}"
+        n: "${{ steps.correctness.output.values[0][0] }}"
+        correctness: "${{ steps.correctness.output.values[0][1] }}"
+        citation_check: "${{ steps.correctness.output.values[0][2] }}"
+        variant: "{{ steps.correctness.output.values[0][3] }}"
+        agent_model: "{{ steps.correctness.output.values[0][4] }}"
+        attribution: "${{ steps.attribution.output.values[0][1] }}"
+        execution_id: "{{ execution.id }}"
