@@ -1,6 +1,10 @@
 ---
-title: "사전에 없는 말은 synonym으로: Synonyms API 운영"
-description: 사용자 사전과 synonym의 역할을 나누는 기준, Synonyms API로 search-time synonym을 재색인 없이 바꾸는 구성, Nori와 같이 쓸 때 rule이 조용히 빠지거나 index가 RED가 되는 조건, 바꾼 직후 request cache가 옛 결과를 돌려주는 문제, 검증 index를 거쳐 운영 set에 반영하는 절차를 Elasticsearch 9.5.7 실측으로 정리합니다.
+title: "Elasticsearch Synonyms API로 재색인 없이 동의어 바꾸기"
+description: "검색 시점에 동의어를 적용하면 기존 문서의 토큰을 바꾸지 않고 표현을 추가할 수 있습니다. 운영 반영 전에 Nori 분석 결과와 캐시된 검색 결과를 확인합니다."
+related:
+  - search/04-korean-analysis
+  - change/04-data-definitions
+  - search/06-retrieval-layer
 sidebar:
   label: 05. Synonyms API
   order: 5

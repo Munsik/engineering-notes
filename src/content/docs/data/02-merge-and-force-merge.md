@@ -1,6 +1,10 @@
 ---
-title: "Merge와 force merge: 언제 하고 언제 하지 말아야 하나"
-description: Elasticsearch가 segment를 합치는 두 가지 merge policy, merge가 indexing을 늦추는 조건, force merge를 해도 되는 때와 하면 안 되는 때를 소스 코드와 ECH 9.5.5 실측으로 정리합니다.
+title: "Elasticsearch force merge 실행 조건과 디스크 여유 공간"
+description: "쓰기 작업이 끝난 index에서만 force merge를 검토합니다. segment 하나로 합칠 때는 shard 크기의 최대 세 배까지 일시적으로 공간이 필요할 수 있습니다."
+related:
+  - data/01-segments
+  - operations/04-disk-full
+  - data/05-tiers-and-retention
 sidebar:
   label: 02. Merge와 force merge
   order: 2

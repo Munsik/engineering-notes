@@ -1,7 +1,7 @@
 ---
-title: "Keeping search intact when the embedding model changes: model dependency and the switch procedure"
-description: How search breaks quietly when you change embedding models or an upgrade changes the default model. Default endpoints that differ by version, inference_id updates that accept a different model with the same dimensions, and the unit-length rule of dot_product are measured on Elasticsearch, followed by a no-downtime switch with a new index and an alias, and what to prepare for when you use EIS.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+title: "Switching embedding models in Elasticsearch without losing relevance"
+description: "Vectors of equal length from different models can silently change rankings. Test compatible query and document embeddings in a new index before switching the alias."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 08. Model dependency
   order: 8

@@ -1,6 +1,7 @@
 ---
 title: TODO
-description: TODO
+description: TODO  # 제목 아래에 표시할 핵심 답변과 적용 조건
+# related: [search/06-retrieval-layer, search/07-context-assembly]  # 한국어 글에서만 최대 3개
 draft: true
 sidebar:
   label: TODO

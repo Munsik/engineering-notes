@@ -1,7 +1,7 @@
 ---
-title: Preparing a major upgrade on the assumption that you cannot roll back
-description: Plans a major upgrade from 8.x to 9.x on the assumption that it cannot be reverted. Why it cannot be reverted and the official basis for that, a comparison of rollback alternatives, a dedicated pre-upgrade snapshot, preparation, component order, checks on the day, rolling back Kibana, watching after the upgrade, and choosing a patch version.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
+description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 08. Major upgrades
   order: 8

@@ -1,7 +1,7 @@
 ---
-title: Running hundreds of jobs
-description: The limits you hit first as the number of anomaly detection jobs grows (open jobs per node, ML memory, jobs opening at once), measurements from opening more and more jobs, the memory difference between many jobs and one partitioned job, making API-created jobs visible in Kibana, and how long upgrade mode takes, measured on Elasticsearch 9.5.5.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Capacity limits when running hundreds of Elasticsearch ML jobs"
+description: "Check job slots, available memory and concurrent openings separately. Compare memory usage for many jobs with one partitioned job on the same data."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 11. Many jobs
   order: 11

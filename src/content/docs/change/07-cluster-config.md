@@ -1,6 +1,10 @@
 ---
-title: 버전은 그대로 두고 클러스터 구성을 바꿀 때
-description: 버전 업그레이드가 아닌 클러스터 구성 변경을 다룹니다. rolling restart, 노드 추가와 제거, master 후보 교체, node role 변경, TLS 인증서 교체, 라이선스 만료, JDK와 OS 변경, plugin, 동적 cluster settings, role과 API key, snapshot repository 교체에서 확인할 것과 순서를 정리합니다.
+title: "Elasticsearch 노드 교체와 rolling restart 점검 순서"
+description: "노드 교체 전에 남은 노드가 master를 선출하고 shard를 받을 수 있는지 확인합니다. 한 단계씩 작업하고 다음 노드로 넘어가기 전에 클러스터 상태를 다시 봅니다."
+related:
+  - operations/08-recoverability
+  - operations/07-unstable-cluster
+  - change/02-change-process
 sidebar:
   label: 07. 클러스터 구성 변경
   order: 7

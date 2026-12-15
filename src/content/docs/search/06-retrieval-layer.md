@@ -1,6 +1,10 @@
 ---
-title: "semantic search와 RAG의 검색 계층 구성: 문서 준비, chunking, embedding, hybrid, rerank"
-description: RAG와 semantic search에서 답의 품질을 정하는 검색 계층을 어떤 순서로 구성하는지 정리합니다. 문서 정리, chunk 경계와 크기, embedding 모델과 차원, lexical과 semantic을 합치는 방법, reranker를 거는 위치를 제품과 상관없이 먼저 정하고, Elastic에서는 semantic_text, EIS의 Jina 모델, retriever로 어떻게 구현하는지 한국어 문서 실측과 함께 보여 줍니다.
+title: "Elasticsearch RAG 검색 설계와 chunking·hybrid search·reranking"
+description: "RAG 답변에 필요한 원문이 검색 후보에 들어오는지 먼저 확인합니다. 같은 질문으로 chunk 경계와 lexical·vector 검색 조합을 바꿔 보고 reranking 전후의 순위를 비교합니다."
+related:
+  - search/07-context-assembly
+  - search/08-model-dependency
+  - search/10-rag-evaluation
 sidebar:
   label: 06. RAG 검색 계층 구성
   order: 6

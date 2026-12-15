@@ -1,6 +1,10 @@
 ---
-title: "DLS와 FLS로 문서와 필드 가리기: 성능, 새는 정보, 합쳐지는 role"
-description: 한 index 안에서 부서별로 문서를 가리는 document level security(DLS)와 민감 field를 가리는 field level security(FLS)를 운영에 쓸 때 볼 것을 정리합니다. 200만 건 index에서 잰 검색 시간, 가려도 보이는 정보(field 목록, 전체 문서 수, 점수 계산), 여러 role이 합쳐질 때 제한이 풀리는 경우를 Elastic Cloud Hosted 9.5.5 실측으로 보여 줍니다.
+title: "Elasticsearch DLS·FLS로 문서와 필드 접근 제한하기"
+description: "같은 index에서 DLS는 읽을 문서를, FLS는 읽을 필드를 정합니다. 같은 index에 제한 없는 권한을 주는 다른 role이 있는지 함께 확인합니다."
+related:
+  - access/01-roles-and-spaces
+  - access/05-security-review
+  - search/07-context-assembly
 sidebar:
   label: 02. DLS와 FLS
   order: 2

@@ -1,6 +1,10 @@
 ---
-title: "role과 space 설계: 사람 수가 아니라 업무와 데이터 경계로 나누기"
-description: Elastic을 여러 부서가 함께 쓸 때 role과 Kibana space를 어떻게 나누는지 정리합니다. Elasticsearch의 cluster, index 권한과 Kibana의 feature 권한이 각각 무엇을 막는지, space가 데이터 경계가 아닌 이유, SSO group을 role로 연결하는 방법, 여러 role이 합쳐질 때 권한이 넓어지는 경우를 lab 실측과 함께 다룹니다.
+title: "Elasticsearch role과 Kibana space의 권한 경계"
+description: "Kibana space로 화면과 저장된 객체를 나누고 Elasticsearch role로 읽을 수 있는 데이터를 제한합니다. 여러 role을 받은 사용자는 권한을 합친 결과로 검증합니다."
+related:
+  - access/02-dls-fls
+  - access/04-api-keys
+  - change/05-kibana-objects
 sidebar:
   label: 01. role과 space 설계
   order: 1

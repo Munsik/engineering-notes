@@ -1,6 +1,10 @@
 ---
-title: "로그 저장 용량은 무엇과 비교해 몇 % 줄어드는가"
-description: best_compression, synthetic _source, logsdb, logsdb_columnar가 각각 무엇을 줄이고 무엇을 잃는지, 같은 synthetic 로그를 다섯 가지 설정에 넣어 Elasticsearch 9.6.0에서 실측으로 비교하고 9.5.5 결과와 대조합니다.
+title: "Elasticsearch 로그 저장 용량 비교와 LogsDB 압축 효과"
+description: "절감률을 비교할 때는 같은 로그와 기준 설정을 고정합니다. 9.6.0에서 다섯 가지 설정으로 저장 크기와 원문 복원 방식의 차이를 확인했습니다."
+related:
+  - data/06-mappings-and-fields
+  - data/05-tiers-and-retention
+  - ingest/07-collector-sizing
 sidebar:
   label: 03. 저장 용량 비교
   order: 3

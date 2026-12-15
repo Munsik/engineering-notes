@@ -1,6 +1,10 @@
 ---
-title: Elasticsearch 데이터 정의를 바꿀 때
-description: index template, component template, mapping, ingest pipeline, ILM policy, data stream lifecycle, synonym set, enrich policy, inference endpoint를 바꿀 때 변경이 반영되는 시점, 적용 전에 결과를 미리 확인하는 API, 깨지는 변경과 깨지지 않는 변경, 필드 변경의 영향 분석, integration과 Agent 버전 변경이 데이터 구조에 주는 영향을 정리합니다.
+title: "Elasticsearch template·mapping·pipeline 변경 적용 시점"
+description: "index template은 새 index가 생길 때 적용됩니다. ingest pipeline을 바꾸면 해당 pipeline을 거치는 다음 문서부터 영향을 받으므로 두 변경을 따로 검증합니다."
+related:
+  - change/03-managed-assets
+  - data/06-mappings-and-fields
+  - ingest/02-where-to-parse
 sidebar:
   label: 04. 데이터 정의 변경
   order: 4

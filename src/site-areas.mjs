@@ -18,8 +18,7 @@
 //
 // 필드
 // - axis: 홈 카드 위에 붙는 문제 축 이름(ROADMAP의 괄호 안 이름)
-// - topic: 검색 결과에 보이는 <title> 뒤에 붙는 주제 이름. 글 제목만으로는 무슨 제품 이야기인지 모르므로
-//   제품과 주제를 함께 씁니다. 예: "Job 설계 | Elasticsearch ML anomaly detection"
+// - topic: JSON-LD, Markdown, RSS 등에서 제품과 주제를 연결하는 컬렉션 이름입니다.
 // - en: 영어 페이지에 쓰는 axis와 topic(src/lib/i18n.mjs). 이름과 설명은 영어 index.md에서 읽습니다.
 //
 // id 규칙: 아래 find* 함수는 언어를 뺀 기본 id(한국어 id)를 받습니다. 영어 페이지 id는 baseIdOf()로 먼저 바꿉니다.

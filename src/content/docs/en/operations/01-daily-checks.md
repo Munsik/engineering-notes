@@ -1,7 +1,7 @@
 ---
-title: "What to watch day to day"
-description: How to read cluster state at once with the health report API, how to alert on the thresholds in the official documentation (heap 85%, parent breaker 95%, disk 85, 90 and 95%, GC targets), daily, weekly and monthly checklists, and choosing a monitoring tool.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Daily Elasticsearch cluster health checks and alert thresholds"
+description: "Start with impacts in the health report. Compare current heap, GC, disk usage and shard count with their recent trends to spot changes early."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 01. Daily checks
   order: 1

@@ -1,7 +1,7 @@
 ---
-title: "Evaluating RAG and agent answers: deterministic checks, LLM judges, regression alerts"
-description: How to tell with numbers whether the answers of a RAG setup or an Agent Builder agent got worse. Building a question set, scoring with deterministic checks and an LLM judge, validating the judge against hand labels and other judge models, and storing scores with Workflows so a drop raises an alert, measured on Elastic Cloud Hosted 9.6.0.
-translatedFrom: f5b6a9b6e73908f1529f15df1beea693713498cd
+title: "Evaluating RAG and AI agent answers with three LLM judges"
+description: "Three judges accepted 33, 29 and 20 of the same 36 answers. With the cited passages supplied, each judge agreed with human labels on 34 or 35 answers in this test."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10

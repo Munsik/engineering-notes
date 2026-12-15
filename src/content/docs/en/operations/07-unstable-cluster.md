@@ -1,7 +1,7 @@
 ---
-title: "When nodes keep leaving the cluster"
-description: When node-left keeps showing up in the logs or the master changes often, read why nodes left (disconnected, lagging, followers check retry count exceeded) in the elected master's log, tell network problems from overloaded nodes, find what makes the cluster state large (mapping explosion, shard and index counts), and set up master nodes.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+title: "Investigating repeated node-left events in Elasticsearch"
+description: "Read the node-left reason on the elected master. A disconnection and a node lagging on cluster state updates call for different checks."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 07. Unstable cluster
   order: 7

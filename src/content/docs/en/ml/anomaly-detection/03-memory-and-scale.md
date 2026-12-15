@@ -1,7 +1,7 @@
 ---
-title: Memory and scale
-description: The settings to check first as jobs grow, including model_memory_limit, model pruning, results and snapshot retention, model plot and ML node layout.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Estimating model_memory_limit and node capacity in Elasticsearch ML"
+description: "Estimate memory from the number of distinct split values as well as job count. Check actual usage and model pruning when sizing ML nodes."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 03. Memory and scale
   order: 3

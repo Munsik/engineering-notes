@@ -1,7 +1,7 @@
 ---
-title: "Narrowing down why a node died"
-description: When a node restarts, first tell how it stopped (SIGTERM, JVM OOM, the OS OOM killer, GC that cannot reclaim heap), then narrow down circuit breaker 429s and heap pressure with diagnostic commands. Covers common causes and OS setting checks.
-translatedFrom: e0f12d1487c6378450150d34d6d5b1d526135ee5
+title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
+description: "Align Elasticsearch, JVM and OS logs at the time of exit. A circuit breaker can return HTTP 429 while the node is still running."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 03. Node failures
   order: 3

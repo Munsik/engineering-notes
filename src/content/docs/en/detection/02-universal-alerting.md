@@ -1,7 +1,7 @@
 ---
-title: "Moving from Classic Alerting to Universal Alerting: where notifications quietly go missing"
-description: What behaves differently when you move rules from Classic Alerting to Kibana Universal Alerting, which became GA in Stack 9.6. I ran a Classic rule and Universal Alerting rules with the same condition side by side on Elastic Cloud Hosted 9.6.0 and measured state transitions, how a service that stops sending data is handled, the frequency and severity settings of action policies, and a watchdog rule that reads `.rule-events`.
-translatedFrom: 82ec50fedc5344ead13e70062d389a88cce894dd
+title: "Checking notification gaps during Kibana Universal Alerting migration"
+description: "Run the old and new rules on the same input. Compare state transitions and action delivery when a service stops reporting and when it returns."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2

@@ -1,7 +1,7 @@
 ---
-title: "Pausing notifications: acknowledge, snooze and maintenance windows"
-description: I measured five ways to pause notifications in Kibana Universal Alerting (acknowledge, resolve, alert snooze, action policy snooze and maintenance window) on Elastic Cloud Hosted 9.6.0, to see what each one stops, when notifications resume and what each one records. It also covers alerts that open and close inside a maintenance window, what Classic Alerting records, and how to find pauses that someone forgot to lift.
-translatedFrom: 014aeae62f1bed850145ea770ca78fa0ce39559d
+title: "Kibana alert suppression and what happens after maintenance"
+description: "Choose the scope first, from one alert to an entire policy. Test whether an alert that starts during maintenance and stays active triggers a later notification."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 03. Pausing notifications
   order: 3

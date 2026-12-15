@@ -1,7 +1,7 @@
 ---
-title: Job design
-description: The parts of an anomaly detection job, how the Kibana wizards differ, when to group detectors in one job or split them, and how to design partition, by, over and influencers.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Designing detectors and partitions for Elasticsearch ML jobs"
+description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 01. Job design
   order: 1

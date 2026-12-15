@@ -1,7 +1,7 @@
 ---
-title: 12 practical scenarios
-description: Based on the actual configuration of the anomaly detection jobs Elastic ships with Kibana, why each one picks its detectors and splits and how it handles noise, scenario by scenario.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
+description: "Check what each detector measures and which entities it compares. These 12 examples show why the splits and noise controls vary by scenario."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 07. 12 practical scenarios
   order: 7

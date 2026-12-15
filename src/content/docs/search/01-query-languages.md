@@ -1,6 +1,10 @@
 ---
-title: "어떤 query language로 물어볼 것인가"
-description: Elasticsearch와 Kibana에서 쓸 수 있는 query language 일곱 가지(Query DSL, ES|QL, PromQL, EQL, SQL, KQL, Lucene)가 어디서 실행되고 무엇을 잘하는지, 상황별로 고르는 순서, Kibana와 Elastic 기능마다 받는 언어, 같은 조건을 언어 사이에서 옮길 때 달라지는 점을 공식 문서와 Elasticsearch 9.5.7 실측으로 정리합니다.
+title: "Elasticsearch 검색 언어 선택 기준과 Query DSL·ES|QL·KQL 비교"
+description: "실행할 화면이나 API가 지원하는 언어를 먼저 확인합니다. 같은 조건을 옮겨도 필드 타입과 문자열 분석 방식에 따라 결과가 달라지므로 같은 데이터로 건수를 대조합니다."
+related:
+  - search/02-query-dsl
+  - search/03-esql
+  - detection/01-trustworthy-alerting
 sidebar:
   label: 01. Query language 고르기
   order: 1

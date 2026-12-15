@@ -1,6 +1,10 @@
 ---
-title: 9.5에서 9.6으로 올릴 때 바뀌는 기본 동작
-description: Elasticsearch 9.5.7을 9.6.0으로 직접 올려 breaking change 다섯 가지가 언제, 무엇에 영향을 주는지 확인했습니다. lifecycle 없는 TSDS와 prefer_ilm false인 TSDS, lookup index의 ILM, 1mb를 넘는 pipeline, dense_vector의 fields API 결과를 업그레이드 전에 찾는 스크립트와 되돌리는 설정을 정리합니다.
+title: "Elasticsearch 9.5.7에서 9.6.0으로 올릴 때 확인할 변경 5가지"
+description: "9.5.7 실험에서는 deprecations API 결과가 비어 있었습니다. 9.6.0 전환 전에 TSDS 수명주기, lookup index, pipeline 크기와 dense_vector 조회 방식을 별도로 점검합니다."
+related:
+  - data/07-time-series
+  - change/04-data-definitions
+  - change/08-major-upgrade
 sidebar:
   label: 11. 9.6 업그레이드
   order: 11

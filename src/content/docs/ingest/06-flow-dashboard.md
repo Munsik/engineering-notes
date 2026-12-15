@@ -1,6 +1,10 @@
 ---
-title: "수집 흐름을 dashboard로 어떻게 보는가"
-description: 소스에서 Agent, Logstash, Elasticsearch까지 단계별 처리량과 적체, 지연, 끊김을 한 화면에서 보기 위해 기본 제공 화면으로 되는 것과 안 되는 것을 정리하고, ES|QL 패널로 흐름 dashboard를 만드는 방법과 끊김 알림을 다룹니다.
+title: "Elastic Agent에서 Elasticsearch까지 수집 지연을 보는 대시보드"
+description: "수집 단계별 처리량과 적체, 지연을 같은 시간축에 놓습니다. 처음 차이가 생긴 구간을 찾아 소스의 전송 감소와 하위 단계 병목을 구분합니다."
+related:
+  - ingest/05-count-reconciliation
+  - detection/01-trustworthy-alerting
+  - operations/05-slow-cluster
 sidebar:
   label: 06. 흐름 dashboard
   order: 6

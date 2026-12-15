@@ -1,6 +1,10 @@
 ---
-title: 결과 읽는 법
-description: bucket, record, influencer 결과의 차이, anomaly score가 정해지는 방식과 renormalization, severity 구간, detector가 여러 개인 job을 읽는 방법을 다룹니다.
+title: "Elasticsearch anomaly score가 바뀌는 이유와 결과 해석"
+description: "bucket으로 시점을 찾고 record에서 실제 값과 평소 값을 비교합니다. 더 큰 이상이 관측되면 정규화 과정에서 과거 점수가 달라질 수 있습니다."
+related:
+  - ml/anomaly-detection/05-noise-and-exceptions
+  - ml/anomaly-detection/10-operating-loop
+  - ml/anomaly-detection/08-hands-on-lab
 sidebar:
   label: 04. 결과 읽는 법
   order: 4

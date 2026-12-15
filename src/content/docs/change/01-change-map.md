@@ -1,6 +1,10 @@
 ---
-title: 변경 대상과 관리 기준
-description: Elastic 환경에서 바뀌는 대상을 플랫폼, 클러스터 구성, 데이터 정의, Kibana 객체의 네 계층으로 나누고, 계층마다 source of truth와 적용, 롤백, 검증 방법을 정합니다. 롤백할 수 없는 변경, 코드화 도구 선택, drift 확인, 변경 추적, CI/CD 계정 설계를 함께 다룹니다.
+title: "Elastic Stack 변경 관리 대상과 롤백 기준"
+description: "플랫폼, 클러스터 구성, 데이터 정의, Kibana 객체별로 원본을 어디에 두고 어떻게 복구할지 정합니다. 되돌릴 수 없는 변경은 실행 전에 복구 경로를 검증합니다."
+related:
+  - change/02-change-process
+  - change/05-kibana-objects
+  - change/08-major-upgrade
 sidebar:
   label: 01. 변경 대상과 관리 기준
   order: 1

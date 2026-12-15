@@ -1,7 +1,7 @@
 ---
-title: Bucket span and data preparation
-description: How to choose a bucket span, how much data training needs, filtering in the datafeed, late-arriving data, and sparse data and aggregated input.
-translatedFrom: 9987b25bd7cd6a988fdab64acf5cd2567869039a
+title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
+description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 02. Bucket span and data
   order: 2

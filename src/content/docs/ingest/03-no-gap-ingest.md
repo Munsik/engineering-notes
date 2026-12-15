@@ -1,6 +1,10 @@
 ---
-title: "수집기가 멈춰도 로그가 끊기지 않게 하려면"
-description: Logstash와 Elastic Agent에 clustering이 없다는 전제에서, 소스의 성격별로 끊김이 생기는 지점을 나누고 송신 측 부하 분산, L4 부하 분산, Kafka 분리, persistent queue, 순차 업그레이드로 무중단 수집을 구성하는 방법을 정리합니다.
+title: "Elastic Agent와 Logstash 재시작 중 로그 유실 줄이기"
+description: "송신 측 재시도와 버퍼가 어느 구간까지 보호하는지 확인합니다. 수집기를 한 대씩 중단해 다른 경로로 전환되는지, 재시작 뒤 적체가 해소되는지 검증합니다."
+related:
+  - ingest/04-syslog-udp
+  - ingest/05-count-reconciliation
+  - ingest/08-fleet-at-scale
 sidebar:
   label: 03. 무중단 수집
   order: 3

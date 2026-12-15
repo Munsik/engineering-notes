@@ -1,6 +1,10 @@
 ---
-title: 켜 놓은 anomaly detection이 계속 쓸모 있으려면
-description: alert가 뜬 뒤 누가 어떤 기준으로 보는지 정하는 triage 기준표, 판정 결과를 집계할 수 있게 남기는 곳, 확인한 오탐을 custom rule과 filter list로 되돌릴 때 반영되는 시점, ES|QL로 재는 효과 지표, 분기마다 하는 점검을 Elasticsearch 9.5.5 실측과 함께 정리합니다.
+title: "Elasticsearch 이상 탐지 오탐 기록과 개선 효과 측정"
+description: "담당자가 alert를 판정한 결과를 집계 가능한 형태로 남깁니다. 같은 기준으로 변경 전후를 비교해 예외 처리 후 확인해야 할 알림이 얼마나 줄었는지 봅니다."
+related:
+  - ml/anomaly-detection/05-noise-and-exceptions
+  - ml/anomaly-detection/04-reading-results
+  - ml/anomaly-detection/06-operations
 sidebar:
   label: 10. 운영 루프
   order: 10

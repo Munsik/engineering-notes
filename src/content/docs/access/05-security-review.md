@@ -1,6 +1,10 @@
 ---
-title: "보안성 심의 질문에 답하기: 항목별 답과 근거로 낼 설정"
-description: 대기업과 금융권이 새 솔루션을 도입할 때 거치는 보안성 심의(보안 검토)에서 Elastic에 대해 자주 묻는 항목과 답하는 방법을 정리합니다. 인증, 권한, 암호화, 감사, 데이터 처리 위치, 외부 AI 서비스, 패치와 지원 항목마다 어떤 설정과 기록을 근거로 내는지 이 시리즈의 다른 글과 연결해 보여 줍니다.
+title: "Elastic 보안성 심의에 필요한 설정과 증빙 자료"
+description: "인증, 접근 권한, 암호화, 감사 항목마다 운영 설정과 확인 기록을 짝지어 제출합니다. 외부 AI를 쓴다면 전송하는 데이터와 처리 위치도 구분합니다."
+related:
+  - access/03-audit-log
+  - change/09-security-advisory
+  - search/07-context-assembly
 sidebar:
   label: 05. 보안성 심의
   order: 5

@@ -1,7 +1,7 @@
 ---
-title: "How metrics are stored differently from logs"
-description: How time series data streams (TSDS) build document IDs, the time range they accept and what happens to late data, past backing index creation in 9.5, storage size and downsampling, based on the official documentation and measurements on Elasticsearch 9.5.5.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+title: "Duplicate and late metrics in Elasticsearch time series data streams"
+description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 07. Metrics and TSDS
   order: 7

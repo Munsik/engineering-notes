@@ -1,6 +1,10 @@
 ---
-title: "API key 수명 관리: 누가 만들었고, 언제 끝나며, 담당자가 바뀌면 어떻게 하는가"
-description: Elasticsearch API key를 사람용, 서비스용, Kibana가 만드는 key로 나눠 관리하는 방법을 정리합니다. 만료 없는 key가 쌓이는 이유, 만료와 무효화가 언제 반영되는지, API key로 API key를 만들 때의 제한, 담당자가 바뀔 때 rule과 workflow의 key를 바꾸는 방법을 Elastic Cloud Hosted 9.5.5 실측으로 보여 줍니다.
+title: "Elasticsearch API key 만료와 담당자 변경 시 교체 절차"
+description: "API key마다 소유자와 만료일, 사용하는 서비스와 rule을 기록합니다. 담당자가 바뀌면 새 key로 실제 실행을 확인한 뒤 기존 key를 무효화합니다."
+related:
+  - access/01-roles-and-spaces
+  - change/05-kibana-objects
+  - search/09-agents-in-production
 sidebar:
   label: 04. API key 수명 관리
   order: 4

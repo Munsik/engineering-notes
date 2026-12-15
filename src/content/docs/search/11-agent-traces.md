@@ -1,6 +1,10 @@
 ---
-title: "Agent 실행을 trace로 관측하고 알림 걸기: 비용, 실패, 공식 예제의 빈틈"
-description: Agent Builder가 남기는 OpenTelemetry trace로 agent 실행의 토큰 비용과 실패를 보는 방법을 다룹니다. 기본 설정에서 trace에 무엇이 남는지, 일부러 실패시킨 실행이 trace에 어떻게 찍히는지, 공식 문서의 ES|QL 알림 예제가 무엇을 잡고 무엇을 놓치는지, 미리 만든 대시보드에 없는 것을 Elastic Cloud Hosted 9.6.0 실측으로 보여 줍니다.
+title: "Elastic Agent Builder에서 tool 알림이 놓치는 오류와 chat span 추적"
+description: "9.6.0 실험에서 tool 실행 오류는 tool span에, 잘못된 인자는 chat span에만 남았습니다. 두 종류의 span을 감시하고 trace가 없는 요청 거부는 호출 측 로그로 확인합니다."
+related:
+  - search/10-rag-evaluation
+  - search/09-agents-in-production
+  - detection/01-trustworthy-alerting
 sidebar:
   label: 11. Agent trace 관측과 알림
   order: 11

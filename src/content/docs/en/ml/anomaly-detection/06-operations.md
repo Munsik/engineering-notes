@@ -1,7 +1,7 @@
 ---
-title: Operations checklist
-description: Designing anomaly detection alert rules and job health rules, viewing several jobs together, datafeed settings, the order for changing settings, failure handling, limitations, and checks for each rollout stage.
-translatedFrom: fcae4c329d16ea6a212563a8fd59e59c87fcf3e6
+title: "Monitoring Elasticsearch anomaly detection jobs and datafeeds"
+description: "Monitor job health separately from anomaly alerts. When results stop, check datafeed status, missed data and model memory limits."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 06. Operations checklist
   order: 6

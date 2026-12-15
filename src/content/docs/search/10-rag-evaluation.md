@@ -1,6 +1,10 @@
 ---
-title: "RAG와 agent 답 품질 평가: 결정론적 검사, LLM judge, 회귀 알림"
-description: RAG와 Agent Builder agent의 답이 나빠졌는지 숫자로 알아내는 방법을 다룹니다. 질문 세트를 만들고, 결정론적 검사와 LLM judge로 채점하고, judge를 직접 붙인 라벨과 다른 judge 모델로 검증하고, Workflows로 점수를 쌓아 하락에 알림을 거는 과정을 Elastic Cloud Hosted 9.6.0 실측으로 보여 줍니다.
+title: "RAG·AI Agent 답변 평가와 LLM Judge 3종 실측 비교"
+description: "같은 답 36개 중 세 모델이 정답으로 판정한 건수는 각각 33건, 29건, 20건이었습니다. 이 실험에서는 인용한 원문을 함께 주자 수동 판정과 일치한 답이 모델별로 34개 또는 35개였습니다."
+related:
+  - search/11-agent-traces
+  - search/07-context-assembly
+  - search/06-retrieval-layer
 sidebar:
   label: 10. RAG와 agent 평가
   order: 10

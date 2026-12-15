@@ -1,7 +1,7 @@
 ---
-title: Migrating data from other platforms and older versions
-description: Compares ways to move data from older Elasticsearch versions or other search platforms such as OpenSearch to Elasticsearch 9.x. Covers the conditions and costs of reindex from remote, snapshot restore and archive indices, Logstash and re-collection from the source, moving mappings and lifecycle policies, validating migrated data, and running in parallel and cutting over.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
+description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and results from the same searches and aggregations."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 10. Data migration
   order: 10

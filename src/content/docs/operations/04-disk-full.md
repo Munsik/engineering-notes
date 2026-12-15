@@ -1,6 +1,10 @@
 ---
-title: "디스크가 차면 무슨 일이 생기고 어떻게 푸는가"
-description: 디스크 watermark 85, 90, 95%에서 각각 생기는 일, flood-stage read-only가 걸렸을 때 푸는 순서, 긴급 조치와 재발 방지, disk.used가 disk.indices보다 훨씬 클 때 의심할 것(9.5.0에서 9.5.2 known issue 포함)을 정리합니다.
+title: "Elasticsearch 디스크 부족과 flood-stage 읽기 전용 차단 해제"
+description: "먼저 디스크 여유 공간을 확보하고 shard 이동을 확인합니다. 사용량이 high watermark 아래로 내려가면 Elasticsearch가 쓰기 차단을 자동으로 해제합니다."
+related:
+  - operations/02-red-yellow
+  - data/02-merge-and-force-merge
+  - data/05-tiers-and-retention
 sidebar:
   label: 04. 디스크 부족
   order: 4

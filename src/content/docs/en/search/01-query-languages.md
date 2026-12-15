@@ -1,7 +1,7 @@
 ---
-title: "Which query language to ask in"
-description: Where the seven query languages in Elasticsearch and Kibana (Query DSL, ES|QL, PromQL, EQL, SQL, KQL, Lucene) run and what each is good at, the order I use to choose one, which language each Kibana and Elastic feature accepts, and what changes when a condition moves between languages, based on the official documentation and measurements on Elasticsearch 9.5.7.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
+description: "Check which languages the UI or API accepts. Compare counts on the same data after translating a query because field types and text analysis can change matches."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 01. Choosing a query language
   order: 1

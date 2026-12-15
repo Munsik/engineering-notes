@@ -1,6 +1,10 @@
 ---
-title: "한국어 분석기 설계: Nori와 사용자 사전"
-description: analyzer의 구조와 index analyzer, search analyzer의 관계, Nori의 decompound_mode 세 가지가 검색 결과와 index 크기를 어떻게 바꾸는지, 기본 품사 필터가 접두사를 지워 뜻이 바뀌는 문제와 공식 문서에 적힌 stoptags 목록의 함정, 사용자 사전을 바꿀 때 재색인이 필요한 이유와 절차, 배포 형태별 차이를 Elasticsearch 9.5.7 실측으로 정리합니다.
+title: "Elasticsearch Nori 한국어 분석기와 사용자 사전 설정"
+description: "복합명사와 접두사가 실제로 어떤 토큰이 되는지 _analyze로 확인합니다. 색인할 때 쓰는 사전을 바꿨다면 기존 문서의 토큰을 바꾸기 위해 재색인이 필요합니다."
+related:
+  - search/05-synonyms
+  - search/02-query-dsl
+  - change/04-data-definitions
 sidebar:
   label: 04. 한국어 분석기
   order: 4

@@ -1,7 +1,7 @@
 ---
-title: Reading the results
-description: The difference between bucket, record and influencer results, how anomaly scores are set and renormalized, severity bands, and how to read a job with several detectors.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Why Elasticsearch anomaly scores change after detection"
+description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 04. Reading the results
   order: 4

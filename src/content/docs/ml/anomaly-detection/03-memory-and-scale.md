@@ -1,6 +1,10 @@
 ---
-title: 메모리와 규모
-description: model_memory_limit 산정, model pruning, 결과와 snapshot retention, model plot, ML node 구성 등 규모를 키울 때 먼저 볼 설정을 다룹니다.
+title: "Elasticsearch ML의 model_memory_limit과 노드 용량 산정"
+description: "job 수와 함께 split 필드의 고유값 수를 확인합니다. 모델 메모리를 추정한 뒤 실제 사용량과 pruning 여부를 보고 ML 노드 용량을 정합니다."
+related:
+  - ml/anomaly-detection/11-many-jobs
+  - ml/anomaly-detection/01-job-design
+  - operations/01-daily-checks
 sidebar:
   label: 03. 메모리와 규모
   order: 3

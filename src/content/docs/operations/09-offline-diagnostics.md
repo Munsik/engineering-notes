@@ -1,6 +1,10 @@
 ---
-title: "진단 파일을 밖으로 낼 수 없을 때 어떻게 점검하는가"
-description: 폐쇄망이나 반출 통제 때문에 support diagnostic 결과를 보낼 수 없을 때, 도구가 무엇을 모으는지, 반출 전에 무엇을 가릴 수 있는지, 도구 없이 같은 정보를 모으는 API 목록과 수집 스크립트, 모은 파일을 읽는 순서를 정리합니다.
+title: "폐쇄망에서 Elasticsearch 진단 자료 수집과 분석"
+description: "반출 가능한 정보와 현장에서만 볼 정보를 구분합니다. 진단 파일을 내보낼 수 없다면 필요한 API 결과를 내부에 모아 장애 시각과 대조합니다."
+related:
+  - operations/10-incident-runbook
+  - operations/03-node-failure-triage
+  - access/05-security-review
 sidebar:
   label: 09. 폐쇄망 점검
   order: 9

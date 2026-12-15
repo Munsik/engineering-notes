@@ -1,7 +1,7 @@
 ---
-title: "Synonyms for what the dictionary misses: running the Synonyms API"
-description: How to split work between the user dictionary and synonyms, a setup that changes search-time synonyms through the Synonyms API without reindexing, when rules silently drop out or an index goes RED with Nori, why the request cache returns old results right after a change, and a procedure that validates rules in a separate index before they reach the production set, with measurements on Elasticsearch 9.5.7.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Updating Elasticsearch synonyms at search time without reindexing"
+description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 05. Synonyms API
   order: 5

@@ -1,7 +1,7 @@
 ---
-title: Changing cluster configuration without changing the version
-description: Covers cluster configuration changes that are not version upgrades. What to check, and in what order, for rolling restarts, adding and removing nodes, replacing master-eligible nodes, changing node roles, replacing TLS certificates, license expiry, JDK and OS changes, plugins, dynamic cluster settings, roles and API keys, and replacing snapshot repositories.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Elasticsearch node changes and rolling restart checks"
+description: "Before removing a node, check that the remaining nodes can elect a master and take the shards. Verify cluster health between steps."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 07. Cluster configuration
   order: 7

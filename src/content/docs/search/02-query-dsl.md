@@ -1,6 +1,10 @@
 ---
-title: "Query DSL: bool 절과 mapping으로 검색 비용 줄이기"
-description: query context와 filter context, bool의 must, should, filter, must_not을 언제 쓰는지와 minimum_should_match 기본값 함정, query cache와 request cache가 실제로 걸리는 조건, 기본 dynamic mapping과 명시 mapping, logs data stream 기본 mapping이 검색 결과와 비용을 어떻게 바꾸는지, 색인 시점과 요청 시점에 비용을 줄이는 방법을 공식 문서와 Elasticsearch 9.5.7 실측으로 정리합니다.
+title: "Elasticsearch bool query의 must·filter·should와 검색 비용"
+description: "점수가 필요 없는 조건은 filter에 둡니다. bool에 must나 filter가 있으면 should의 기본 최소 일치 수는 0이므로 필수 조건이라면 명시합니다."
+related:
+  - search/01-query-languages
+  - operations/06-expensive-queries
+  - search/04-korean-analysis
 sidebar:
   label: 02. Query DSL
   order: 2

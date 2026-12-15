@@ -1,6 +1,10 @@
 ---
-title: 실무 시나리오 12가지
-description: Elastic이 Kibana에 기본으로 넣어 둔 anomaly detection job의 실제 설정을 바탕으로, detector와 split을 왜 그렇게 골랐는지와 noise를 어떻게 다루는지 시나리오별로 정리했습니다.
+title: "Kibana 기본 이상 탐지 job 12가지의 detector 선택 기준"
+description: "기본 job을 적용하기 전에 각 detector가 세는 값과 비교 대상을 확인합니다. 12개 시나리오에서 필드를 나눈 이유와 오탐 처리 방법을 비교합니다."
+related:
+  - ml/anomaly-detection/01-job-design
+  - ml/anomaly-detection/08-hands-on-lab
+  - ml/anomaly-detection/09-manufacturing-aiops
 sidebar:
   label: 07. 실무 시나리오 12가지
   order: 7

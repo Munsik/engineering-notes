@@ -1,6 +1,10 @@
 ---
-title: "클러스터가 RED나 YELLOW일 때 무엇부터 보는가"
-description: RED와 YELLOW의 차이, health report와 allocation explain으로 unassigned shard 원인을 읽는 순서, 자주 보는 원인별 조치, 복사본이 없을 때의 선택지와 데이터 손실 범위를 정리합니다.
+title: "Elasticsearch RED·YELLOW 상태와 unassigned shard 진단"
+description: "RED는 할당되지 않은 primary가 있고 YELLOW는 primary가 모두 할당됐지만 일부 replica가 비어 있는 상태입니다. allocation explain으로 할당을 막는 조건을 확인합니다."
+related:
+  - operations/04-disk-full
+  - operations/08-recoverability
+  - operations/07-unstable-cluster
 sidebar:
   label: 02. RED와 YELLOW
   order: 2

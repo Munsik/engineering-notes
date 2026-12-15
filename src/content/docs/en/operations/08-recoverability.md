@@ -1,7 +1,7 @@
 ---
-title: "Not losing data when you lose a node"
-description: How to set replicas, master node count, zone and rack placement, and snapshot frequency and retention to match your recovery goals (how much data you can lose, how fast you need to be back), plus the official rolling restart procedure, safely removing a node, and recovery speed settings.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+title: "Planning replicas and snapshots for Elasticsearch node failures"
+description: "Set recovery time and data loss targets. Spread replicas across failure domains and test snapshot frequency and restore time against those targets."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 08. Recoverability
   order: 8

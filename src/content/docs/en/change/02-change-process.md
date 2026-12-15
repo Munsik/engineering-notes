@@ -1,7 +1,7 @@
 ---
-title: A safe change procedure
-description: The order for handling a single change. Classifying changes as standard, normal or emergency, the test environment, change plans, pre-checks, alert suppression, execution, post-change checks, observation periods and rollback decisions, checking for performance regressions, and change freezes.
-translatedFrom: 62c56cd3973e2444027e46e149f88b39ef651350
+title: "Elastic Stack change checks and rollback criteria"
+description: "Record a baseline and rollback criteria before rollout. For template changes, verify ingestion into the next backing index after rollover."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 02. Change procedure
   order: 2

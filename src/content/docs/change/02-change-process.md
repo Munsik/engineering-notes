@@ -1,6 +1,10 @@
 ---
-title: 안전한 변경 절차
-description: 변경을 정기, 일반, 긴급으로 나누고, 검증 환경 구성, 변경 계획서, 사전 점검, 알림 억제, 실행, 사후 점검, 관찰 기간과 롤백 판단, 성능 회귀 확인, 변경 동결까지 변경 하나를 처리하는 순서를 정리합니다.
+title: "Elastic Stack 변경 전후 점검과 롤백 판단"
+description: "변경 전에 정상 범위와 롤백 조건을 정합니다. 새 backing index에 적용되는 template 변경은 다음 rollover 이후 적재까지 확인합니다."
+related:
+  - change/04-data-definitions
+  - detection/03-silencing
+  - operations/10-incident-runbook
 sidebar:
   label: 02. 변경 절차
   order: 2

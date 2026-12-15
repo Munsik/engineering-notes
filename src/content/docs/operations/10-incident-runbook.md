@@ -1,6 +1,10 @@
 ---
-title: "장애가 났을 때 첫 30분에 무엇을 하는가"
-description: 장애 알림을 받은 뒤 첫 30분 동안 영향 확인, 재시작 전 정보 보존, 증상별 분기, 완화 조치의 우선순위, 하지 말아야 할 조치, 로그인이 안 될 때의 file realm 사용자, 지원 요청에 붙일 정보, 사후 분석 양식을 순서대로 정리합니다.
+title: "Elasticsearch 장애 대응 첫 30분의 점검과 복구 순서"
+description: "서비스 영향을 확인하고 재시작 전에 hot threads와 실행 중인 task 등 사라질 정보를 보존합니다. 증상에 맞춰 피해를 줄일 조치부터 선택합니다."
+related:
+  - operations/02-red-yellow
+  - operations/05-slow-cluster
+  - operations/09-offline-diagnostics
 sidebar:
   label: 10. 첫 30분
   order: 10

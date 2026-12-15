@@ -11,6 +11,9 @@ const locale = toLocale(Astro.locals.starlightRoute.locale);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const { posts, updates, versions } = await siteActivity(locale);
 const PER = 8;
+// 동적 페이지 전환과 독립된 시리즈별 정적 링크 목록입니다.
+const series = Object.groupBy(posts, (post) => post.s);
+for (const group of Object.values(series)) group?.sort((a, b) => a.h.localeCompare(b.h));
 
 const thisYear = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric' }).format(new Date());
 const fmt = (d: string) => (d.slice(0, 4) === thisYear ? d.slice(5) : d).replaceAll('-', '.');
@@ -142,6 +145,30 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 	}
 	<script type="application/json" data-ra-data set:html={json} />
 </div>
+
+<!-- 날짜 필터나 페이지 이동 없이도 모든 발행 글의 링크를 읽을 수 있습니다. -->
+{posts.length > 0 && (
+	<details class="all-articles not-content" data-article-directory data-pagefind-ignore>
+		<summary>{locale === 'en' ? 'All articles by series' : '시리즈별 전체 글'} ({posts.length})</summary>
+		{Object.entries(series).map(([name, entries]) => (
+			<section>
+				<strong>{name}</strong>
+				<ul>
+					{entries?.map((post) => (
+						<li><a href={post.h}>{post.t}</a></li>
+					))}
+				</ul>
+			</section>
+		))}
+	</details>
+)}
+<style>
+	.all-articles { margin-block: 1rem; font-size: var(--sl-text-sm); }
+	.all-articles summary { cursor: pointer; font-weight: 600; color: var(--sl-color-text-accent); padding-block: .5rem; }
+	.all-articles section { margin-block: 1rem; }
+	.all-articles ul { padding-inline-start: 1.25rem; margin-block: .25rem; }
+	.all-articles a { display: inline-block; padding-block: .25rem; overflow-wrap: anywhere; }
+</style>
 
 <script>
 	type Post = { d: string; t: string; h: string; s: string; k: string };

@@ -1,6 +1,10 @@
 ---
-title: "수집 누락이 없다는 것을 어떻게 확인하는가"
-description: 소스, 수집기 입력, 수집기 출력, Elasticsearch 저장 건수를 같은 시간 범위로 대조해 유실 구간을 찾는 방법, 순번으로 유실과 중복을 세는 ES|QL, fingerprint로 중복을 막는 방법, 저장되지 않은 문서를 세는 방법을 정리합니다.
+title: "ES|QL로 로그 수집 누락과 중복 검증하기"
+description: "같은 시간 범위에서 소스, 수집기 입력과 출력, Elasticsearch 저장 건수를 비교합니다. 누락과 중복이 서로 상쇄될 수 있으므로 순번도 대조합니다."
+related:
+  - ingest/06-flow-dashboard
+  - ingest/04-syslog-udp
+  - detection/01-trustworthy-alerting
 sidebar:
   label: 05. 건수 정합성
   order: 5

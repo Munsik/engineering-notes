@@ -1,7 +1,7 @@
 ---
-title: What changes and how to manage it
-description: Splits what changes in an Elastic environment into four layers (platform, cluster configuration, data definitions, Kibana objects) and sets the source of truth and the way to apply, roll back and verify changes for each. Also covers changes you cannot roll back, choosing tools for managing as code, drift checks, change tracking and CI/CD account design.
-translatedFrom: 302b4238ef50b1fdb11a2abc8022c97c238c2f67
+title: "Planning Elastic Stack changes and rollback options"
+description: "Identify the authoritative copy and recovery method for each layer, from the platform to Kibana objects. Test recovery before making irreversible changes."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 01. What changes
   order: 1

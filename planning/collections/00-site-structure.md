@@ -107,7 +107,7 @@ sidebar와 홈의 공통 규칙(2026-11-25):
 
 | 대상 | 내용 | 파일 |
 | --- | --- | --- |
-| 페이지 제목 | 컬렉션 글은 `글 제목 \| 컬렉션 topic`, 컬렉션 개요는 `컬렉션 \| 영역`. 홈은 사이트 범위를 붙임. 화면 H1은 그대로 | `src/route-middleware.ts`, `src/site-areas.mjs`의 `topic` |
+| 페이지 제목 | 글은 H1, title, og:title과 JSON-LD headline을 일치시킨다. 개요에는 영역 이름을 붙인다. | `src/route-middleware.ts` |
 | 구조화 데이터 | 홈 WebSite, 컬렉션 개요 CollectionPage(글 목록 포함), 글 TechArticle, About ProfilePage, 하위 페이지 BreadcrumbList | `src/route-middleware.ts` |
 | 날짜 | datePublished(git에서 처음 추가된 commit), dateModified(마지막 commit). sitemap lastmod와 RSS pubDate도 같은 값 | `src/lib/git-dates.mjs` |
 | 공유 미리보기 | 기본 og:image(1200x630), twitter:image | `public/og-default.png`, `src/site-seo.mjs` |
@@ -119,8 +119,9 @@ sidebar와 홈의 공통 규칙(2026-11-25):
 새 컬렉션을 공개할 때: `src/site-areas.mjs`의 해당 영역에 `{ dir, axis, topic }` 한 줄을 넣으면 sidebar, 홈 카드, 페이지 제목, llms.txt, RSS가 함께 바뀝니다.
 
 글을 쓸 때 지킬 것:
-- `description`은 이 글이 답하는 질문과 범위를 한 문장으로 씁니다. 검색 결과 설명과 llms.txt 목록에 그대로 나갑니다.
-- 제목은 짧게 두어도 됩니다. 검색 결과 제목에는 컬렉션 topic이 자동으로 붙습니다.
+- `description`에는 첫 판단과 근거 또는 적용 조건을 담습니다. 제목 아래 요약, 검색 설명, JSON-LD, Markdown과 RSS에 함께 씁니다.
+- 제목만 보고도 제품과 해결할 문제가 드러나도록 씁니다. 한국어 원문의 `related`에 글 경로를 최대 세 개 지정합니다. 영문은 번역된 경로를 사용하며 비어 있는 자리는 같은 시리즈에서 채웁니다.
+- 홈의 시리즈별 전체 글에 발행 글의 정적 링크가 모두 포함됩니다. 배포 후에는 [검색 및 AI 노출](../search-measurement.md)을 확인합니다.
 - 글 첫 문단에서 문제와 결론을 먼저 말합니다. 사람에게도, 글을 잘라 읽는 AI 검색에도 같은 이유로 유리합니다.
 
 사용자가 할 일:
@@ -134,4 +135,4 @@ sidebar와 홈의 공통 규칙(2026-11-25):
 남은 결정:
 - root 파일: GitHub Pages 프로젝트 사이트라 `munsik.github.io/robots.txt`, `munsik.github.io/llms.txt`를 이 저장소에서 만들 수 없습니다. 지금 root에는 robots.txt가 없어(404) 모든 crawler가 허용된 상태입니다. root에 llms.txt를 두려면 `Munsik/munsik.github.io` 저장소를 만들어 root `llms.txt`와 `robots.txt`(Sitemap 줄 포함)를 두면 됩니다. 이 저장소를 만들면 `munsik.github.io/`에 페이지가 생기므로 `/engineering-notes/`로 넘기는 index.html도 같이 둡니다. 커스텀 도메인을 쓰기로 하면 이 문제는 함께 정리됩니다.
 - 영문판: `구현` (2026-11-29). `en` locale을 추가했고, 공개한 글과 개요를 모두 번역했습니다. 진행 규칙은 `planning/en-style-guide.md`와 스킬 10절을 따릅니다. 아래는 결정 전의 기록입니다. 지금은 locale을 추가하지 않습니다. Starlight는 번역이 없는 페이지를 기본 언어 내용으로 채워 `/en/` 아래에 만들기 때문에, 영문 글이 없을 때 locale부터 넣으면 한국어 내용이 영어 주소로 하나 더 생깁니다. 첫 영문 글을 낼 때 `en` locale을 추가하고, 그 시점에 fallback 페이지 처리와 hreflang을 같이 확인합니다. 영문으로 먼저 옮길 후보는 Segment의 생애, Merge와 force merge, 09 제조 AIOps입니다(해석: 영어권 검색 수요가 있고 실측과 소스 근거가 차별점).
-- 글별 공유 이미지: 지금은 모든 페이지가 같은 og:image를 씁니다. LinkedIn 공유가 많아지면 글 제목이 들어간 이미지를 build할 때 만드는 방식을 검토합니다.
+- 글별 공유 이미지: 글과 개요에는 제목으로 생성한 og:image를, 홈에는 기본 이미지를 씁니다.

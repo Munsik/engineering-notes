@@ -1,7 +1,7 @@
 ---
-title: "How to choose shard count, shard size and bulk shape"
-description: Primary shard count and size, bulk request size, the extra cost of splitting data streams per tenant, and how to diagnose writes piling up on one shard, based on the official documentation and measurements on Elasticsearch 9.5.5.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+title: "Sizing Elasticsearch shards and bulk requests"
+description: "Estimate the primary count from volume and target shard size. Benchmark increasing bulk sizes with real documents and check for uneven writes across shards."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 04. Shards and bulk
   order: 4

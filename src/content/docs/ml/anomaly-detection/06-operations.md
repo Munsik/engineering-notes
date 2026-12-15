@@ -1,6 +1,10 @@
 ---
-title: 운영 체크리스트
-description: anomaly detection alert rule과 job health rule 설계, 여러 job 묶어 보기, datafeed 운영 설정, 설정 바꾸는 순서, 장애 대응, 제약사항, 도입 단계별 확인 항목을 다룹니다.
+title: "Elasticsearch ML job과 datafeed 상태 점검 체크리스트"
+description: "이상 탐지 알림과 별도로 job health를 감시합니다. 결과가 없을 때는 datafeed 상태, 누락된 데이터와 모델 메모리 한도를 먼저 확인합니다."
+related:
+  - detection/01-trustworthy-alerting
+  - ml/anomaly-detection/03-memory-and-scale
+  - ml/anomaly-detection/10-operating-loop
 sidebar:
   label: 06. 운영 체크리스트
   order: 6

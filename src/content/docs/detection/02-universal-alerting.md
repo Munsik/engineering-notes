@@ -1,6 +1,10 @@
 ---
-title: "Classic Alerting에서 Universal Alerting으로 옮길 때: 알림이 조용히 빠지는 곳"
-description: Stack 9.6에서 GA가 된 Kibana Universal Alerting으로 rule을 옮길 때 Classic Alerting과 무엇이 다르게 동작하는지 정리합니다. Elastic Cloud Hosted 9.6.0에서 같은 조건의 Classic rule과 Universal Alerting rule을 나란히 돌려 상태 전이, 데이터가 끊긴 서비스의 처리, action policy의 frequency와 severity 조건, `.rule-events`를 읽는 감시 rule까지 실측했습니다.
+title: "Kibana Classic에서 Universal Alerting으로 옮길 때 알림 누락 점검"
+description: "같은 조건으로 기존 rule과 새 rule을 함께 실행합니다. 데이터가 끊기거나 복구되는 시점에 상태 전이와 action policy의 실제 전송 결과를 대조합니다."
+related:
+  - detection/01-trustworthy-alerting
+  - detection/03-silencing
+  - change/02-change-process
 sidebar:
   label: 02. Universal Alerting으로 옮길 때
   order: 2

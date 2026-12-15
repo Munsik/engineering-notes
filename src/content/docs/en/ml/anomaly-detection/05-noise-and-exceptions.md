@@ -1,7 +1,7 @@
 ---
-title: Noise and exceptions
-description: Handling noise by type, custom rules (job rules) and filter lists, calendars and scheduled events, DST calendars, and restoring or rerunning models with snapshots.
-translatedFrom: c63515f3e6e79d20945047deb3b0fadc6dfb1727
+title: "Reducing false positives in Elasticsearch anomaly detection"
+description: "Consider rules and filter lists for recurring exceptions and calendars for scheduled maintenance. Check the effects on results and model updates separately."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 05. Noise and exceptions
   order: 5

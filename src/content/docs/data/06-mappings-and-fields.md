@@ -1,6 +1,10 @@
 ---
-title: "필드 수와 mapping은 어떻게 관리할 것인가"
-description: 필드 수가 heap과 master에 주는 비용, 필드 한도를 넘었을 때 standard, logsdb, failure store가 각각 어떻게 동작하는지, 이름에 값이 들어가는 필드를 다루는 법, template 계층과 integration 업그레이드 때의 mapping 충돌을 공식 문서와 Elasticsearch 9.5.5 실측으로 정리합니다.
+title: "Elasticsearch mapping explosion과 필드 한도 초과 대응"
+description: "필드 한도를 올리기 전에 값이 매번 새 필드 이름으로 들어오는지 확인합니다. 입력 문서와 template을 대조하고 한도 초과 문서가 어떻게 처리됐는지 확인합니다."
+related:
+  - change/04-data-definitions
+  - ingest/02-where-to-parse
+  - operations/07-unstable-cluster
 sidebar:
   label: 06. Mapping과 필드 수
   order: 6

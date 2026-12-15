@@ -1,6 +1,10 @@
 ---
-title: "검색 결과를 LLM context로 조립하기: 넘길 단위, 권한, 출처, agent tool"
-description: 검색은 맞는 문서를 찾았는데 답이 틀리는 경우를 줄이기 위해, 검색 결과와 prompt 사이에서 정해야 하는 것을 정리합니다. 넘길 단위와 양, 출처와 날짜 붙이기, 권한 필터, agent가 검색을 tool로 쓸 때의 권한과 기록을 Elasticsearch 검색 결과와 EIS LLM, Agent Builder로 실측해 보여 줍니다.
+title: "RAG 검색 결과를 LLM에 전달할 때 문맥·권한·출처 관리"
+description: "맞는 문서를 찾았어도 답의 근거가 prompt에 빠질 수 있습니다. 사용자 권한으로 범위를 제한하고 실제로 넘긴 절과 출처, 날짜를 확인합니다."
+related:
+  - search/06-retrieval-layer
+  - access/02-dls-fls
+  - search/10-rag-evaluation
 sidebar:
   label: 07. LLM context 조립
   order: 7

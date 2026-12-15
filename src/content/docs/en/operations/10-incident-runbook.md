@@ -1,7 +1,7 @@
 ---
-title: "The first 30 minutes of an incident"
-description: In order, what to do in the first 30 minutes after an incident alert. Confirming impact, preserving information before restarts, branching by symptom, the priority of mitigations, what not to do, file realm users when nobody can log in, what to attach to a support request, and a post-incident review template.
-translatedFrom: 5cb0bd40052b9b79fe36dbfbb5cdde8a64c91420
+title: "The first 30 minutes of an Elasticsearch incident"
+description: "Establish service impact and capture transient evidence such as hot threads and running tasks before restarting. Choose mitigation based on the symptoms."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 10. First 30 minutes
   order: 10

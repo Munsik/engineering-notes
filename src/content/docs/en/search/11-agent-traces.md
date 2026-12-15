@@ -1,7 +1,7 @@
 ---
-title: "Monitoring agent runs with traces and alerts: cost, failures, and gaps in the official examples"
-description: How to use the OpenTelemetry traces that Agent Builder writes to see the token cost and failures of agent runs. What the default settings record, how failures I caused on purpose show up in traces, what the official ES|QL alert examples catch and miss, and what the prebuilt dashboard leaves out, measured on Elastic Cloud Hosted 9.6.0.
-translatedFrom: f5b6a9b6e73908f1529f15df1beea693713498cd
+title: "Detecting Agent Builder failures with tool and chat spans"
+description: "In the 9.6.0 tests, tool execution errors appeared on tool spans and malformed arguments only on chat spans. Check caller logs for rejected requests with no trace."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 11. Agent traces and alerts
   order: 11

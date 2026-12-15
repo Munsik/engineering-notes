@@ -1,6 +1,10 @@
 ---
-title: "Shard 안의 Lucene: segment가 생기고 사라지기까지"
-description: shard 안에서 segment가 만들어지고, 검색 가능해지고, 디스크에 commit되고, 삭제 표시를 거쳐 사라지기까지를 Lucene 수준에서 따라가고 ECH 9.5.5 실측으로 확인합니다.
+title: "Elasticsearch shard에서 Lucene segment가 만들어지고 사라지는 과정"
+description: "refresh는 새 문서를 검색할 수 있게 합니다. 삭제한 문서의 공간은 merge로 segment를 다시 쓰고 이전 파일을 참조하던 작업이 끝나야 회수됩니다."
+related:
+  - data/02-merge-and-force-merge
+  - data/04-shards-and-bulk
+  - operations/04-disk-full
 sidebar:
   label: 01. Segment 생명주기
   order: 1

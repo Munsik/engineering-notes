@@ -1,7 +1,7 @@
 ---
-title: "Assembling search results into LLM context: what to pass, permissions, sources, agent tools"
-description: What to decide between the search results and the prompt so that a correct search does not end in a wrong answer. How much to pass and in what unit, attaching sources and dates, permission filtering, and the permissions and logging of agents that use search as a tool, measured with Elasticsearch search results, an EIS LLM and Agent Builder.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+title: "Building RAG context with permissions and citations"
+description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
+translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
 sidebar:
   label: 07. LLM context assembly
   order: 7
