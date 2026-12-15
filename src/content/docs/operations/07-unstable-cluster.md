@@ -1,6 +1,10 @@
 ---
-title: "노드가 클러스터에서 자꾸 빠질 때"
-description: node-left 로그가 반복되거나 master가 자주 바뀔 때 elected master 로그로 빠진 이유(disconnected, lagging, followers check retry count exceeded)를 읽고, 네트워크와 노드 과부하를 구분하는 방법, cluster state가 커지는 원인(mapping explosion, shard와 index 수), master 노드 구성을 정리합니다.
+title: "Elasticsearch node-left 반복과 master 변경 원인 찾기"
+description: "당시 선출된 master의 로그에서 node-left 사유를 확인합니다. 연결이 끊겼을 때와 노드가 cluster state 반영을 따라가지 못할 때의 점검 순서가 다릅니다."
+related:
+  - operations/03-node-failure-triage
+  - data/06-mappings-and-fields
+  - change/07-cluster-config
 sidebar:
   label: 07. 불안정한 클러스터
   order: 7

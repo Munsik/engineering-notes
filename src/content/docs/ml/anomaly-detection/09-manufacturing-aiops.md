@@ -1,6 +1,10 @@
 ---
-title: "Use case: 공장 생산망 이상 탐지에서 AI 분석과 승인까지"
-description: 제조 현장의 MES 로그, APM, 호스트 metrics에 anomaly detection job 13개를 설계하고, alert rule에서 Workflow를 호출해 AI로 1차 분석한 뒤 담당자 판단을 받아 후속 조치까지 이어 가는 흐름을, 프로덕션에서 내려야 하는 결정 순서대로 정리했습니다.
+title: "제조 AIOps 설계 예시와 Elastic Workflows 승인 절차"
+description: "MES 로그, APM과 호스트 메트릭을 대상으로 job 13개를 설계한 예시입니다. AI가 이상 징후를 분석하고 담당자가 후속 조치를 승인하는 단계를 구분했습니다."
+related:
+  - ml/anomaly-detection/07-scenarios
+  - search/09-agents-in-production
+  - search/11-agent-traces
 sidebar:
   label: "09. Use case: 공장 생산망 AIOps"
   order: 9

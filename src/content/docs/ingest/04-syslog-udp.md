@@ -1,6 +1,10 @@
 ---
-title: "UDP syslog를 유실 없이 받으려면"
-description: UDP syslog가 어디서 버려지는지 네 지점으로 나누고, 커널과 Elastic Agent 지표로 drop을 재는 방법, 수신 버퍼 조정, syslog relay와 부하 분산 구성, 수신기 재시작 구간을 줄이는 방법을 정리합니다.
+title: "UDP syslog 유실 지점 찾기와 수신 버퍼 조정"
+description: "UDP에는 수신 확인이 없어 수신기만으로 무손실을 보장할 수 없습니다. 송신 건수, 커널 drop과 Elastic Agent 입력 지표를 같은 시간대로 대조합니다."
+related:
+  - ingest/05-count-reconciliation
+  - ingest/03-no-gap-ingest
+  - ingest/06-flow-dashboard
 sidebar:
   label: 04. UDP syslog
   order: 4

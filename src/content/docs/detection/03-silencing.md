@@ -1,6 +1,10 @@
 ---
-title: "알림을 잠시 멈출 때: acknowledge, snooze, maintenance window"
-description: Kibana Universal Alerting에서 알림을 멈추는 다섯 가지 방법(acknowledge, resolve, alert snooze, action policy snooze, maintenance window)이 무엇을 멈추고, 언제 다시 알리고, 어디에 기록을 남기는지 Elastic Cloud Hosted 9.6.0에서 실측했습니다. maintenance window 안에서 열리고 닫힌 alert, Classic Alerting 쪽 기록, 멈춤을 풀지 않고 잊었을 때 찾는 방법을 함께 다룹니다.
+title: "Kibana 알림 중지 방법 비교와 maintenance window 종료 후 동작"
+description: "알림 한 건과 정책 전체 중 어느 범위를 멈출지 먼저 정합니다. 점검 중 발생한 alert가 종료 후에도 지속될 때 다시 통지되는지 시험합니다."
+related:
+  - detection/02-universal-alerting
+  - change/02-change-process
+  - detection/01-trustworthy-alerting
 sidebar:
   label: 03. 알림을 잠시 멈출 때
   order: 3

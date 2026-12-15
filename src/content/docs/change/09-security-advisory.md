@@ -1,6 +1,10 @@
 ---
-title: 보안 공지가 나왔을 때 업그레이드 버전 정하기
-description: Elastic 보안 공지(ESA)를 어디서 보고 어떻게 읽는지, 구성 요소별 버전 인벤토리로 우리 환경이 해당되는지 판단하는 방법, 번들 JDK 취약점의 판단, patch 버전을 고르는 기준, 보안 조직에 보고하는 양식과 평소 점검 주기를 정리합니다.
+title: "Elastic 보안 공지로 영향 범위와 패치 버전 판단하기"
+description: "보안 공지의 영향 버전과 적용 조건을 실제 설치한 구성 요소별로 대조합니다. 번들 JDK가 관련되면 실행 중인 JDK도 확인합니다."
+related:
+  - access/05-security-review
+  - change/08-major-upgrade
+  - change/11-upgrade-95-96
 sidebar:
   label: 09. 보안 공지 대응
   order: 9

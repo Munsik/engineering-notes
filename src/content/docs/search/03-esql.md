@@ -1,6 +1,10 @@
 ---
-title: "ES|QL로 검색할 때 빠르게 쓰는 법"
-description: ES|QL의 주요 command와 버전별 GA 상태, 필터와 검색 함수(MATCH, MATCH_PHRASE, QSTR, KQL)의 차이와 점수, Lucene pushdown이 되는 조건과 안 되는 조건, text 필드에서 생기는 차이, 공식 문서의 anti-pattern을 Elasticsearch 9.5.7 실측과 함께 정리합니다.
+title: "ES|QL 검색 성능 개선과 Lucene에 조건을 넘기는 기준"
+description: "같은 결과를 내는 조건이라도 Lucene에서 먼저 걸러낼 수 있는지에 따라 처리량이 달라집니다. 필드 타입과 검색 함수를 확인하고 같은 데이터에서 실행 시간을 비교합니다."
+related:
+  - search/01-query-languages
+  - operations/05-slow-cluster
+  - ingest/06-flow-dashboard
 sidebar:
   label: 03. ES|QL
   order: 3

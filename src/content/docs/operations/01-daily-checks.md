@@ -1,6 +1,10 @@
 ---
-title: "평소에 무엇을 보고 있어야 하는가"
-description: health report API로 클러스터 상태를 한 번에 읽는 법, 공식 문서에 나온 임계값(heap 85%, parent breaker 95%, 디스크 85, 90, 95%, GC 기준)으로 알림을 거는 법, 매일, 매주, 매월 점검표와 모니터링 도구 선택을 정리합니다.
+title: "Elasticsearch 클러스터 일상 점검과 경보 기준"
+description: "health report로 영향이 있는 항목부터 확인합니다. heap, GC, 디스크와 shard 수는 현재 값과 최근 추이를 함께 보고 이상 징후를 찾습니다."
+related:
+  - operations/10-incident-runbook
+  - operations/04-disk-full
+  - ml/anomaly-detection/06-operations
 sidebar:
   label: 01. 평소 점검
   order: 1

@@ -1,6 +1,10 @@
 ---
-title: 실습
-description: Kibana 샘플 웹 로그로 Elastic 제공 job 3개와, 같은 관점을 담은 advanced job 1개를 만들어 결과, noise rule, calendar, alert, forecast, snapshot 복구를 직접 확인합니다.
+title: "Kibana 샘플 웹 로그로 Elasticsearch 이상 탐지 실습하기"
+description: "같은 샘플 웹 로그로 기본 job 3개와 advanced job 1개를 실행합니다. 결과를 비교하고 rule과 calendar를 적용한 뒤 점수와 알림의 변화를 확인합니다."
+related:
+  - ml/anomaly-detection/04-reading-results
+  - ml/anomaly-detection/05-noise-and-exceptions
+  - ml/anomaly-detection/07-scenarios
 sidebar:
   label: 08. 실습
   order: 8

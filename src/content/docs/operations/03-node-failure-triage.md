@@ -1,6 +1,10 @@
 ---
-title: "노드가 왜 죽었는지 어떻게 좁혀 가는가"
-description: 노드가 재시작됐을 때 어떻게 죽었는지(SIGTERM, JVM OOM, OS OOM killer, GC가 회수하지 못함)부터 구분하고, circuit breaker 429와 heap 압박의 원인을 진단 명령으로 좁히는 순서, 흔한 원인, OS 설정 점검을 정리합니다.
+title: "Elasticsearch 노드 종료 원인 진단과 JVM·OS OOM 구분"
+description: "종료 시각을 기준으로 Elasticsearch 로그와 JVM, 운영체제 기록을 대조합니다. 프로세스 종료와 circuit breaker가 요청을 거부한 429를 구분합니다."
+related:
+  - operations/07-unstable-cluster
+  - operations/06-expensive-queries
+  - operations/09-offline-diagnostics
 sidebar:
   label: 03. 노드 장애
   order: 3

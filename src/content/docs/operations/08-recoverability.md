@@ -1,6 +1,10 @@
 ---
-title: "노드 하나를 잃어도 데이터를 잃지 않으려면"
-description: 복구 목표(얼마나 잃어도 되는지, 얼마나 빨리 돌아와야 하는지)에 맞춰 replica, master 노드 수, zone과 rack 배치, snapshot 주기와 보관을 정하는 기준과, 공식 rolling restart 절차, 노드를 안전하게 빼는 절차, recovery 속도 설정을 정리합니다.
+title: "Elasticsearch 노드 장애에 대비한 replica와 snapshot 설계"
+description: "허용할 데이터 손실과 복구 시간을 정한 뒤 replica를 장애 영역에 나눠 배치합니다. snapshot 주기와 복원 시간도 같은 목표에 맞춰 검증합니다."
+related:
+  - operations/02-red-yellow
+  - change/07-cluster-config
+  - change/08-major-upgrade
 sidebar:
   label: 08. 장애 대비와 복구
   order: 8

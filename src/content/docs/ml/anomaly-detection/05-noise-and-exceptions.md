@@ -1,6 +1,10 @@
 ---
-title: Noise와 예외 처리
-description: noise 유형별 대응, custom rule(job rule)과 filter list, calendar와 scheduled event, DST calendar, model snapshot 복구와 재실행을 다룹니다.
+title: "Elasticsearch 이상 탐지 오탐과 점검 시간 예외 처리"
+description: "반복되는 특정 값의 예외에는 custom rule과 filter list를, 예정된 점검 시간에는 calendar를 검토합니다. 결과 표시와 모델 학습에 미치는 영향을 따로 확인합니다."
+related:
+  - ml/anomaly-detection/04-reading-results
+  - detection/03-silencing
+  - ml/anomaly-detection/10-operating-loop
 sidebar:
   label: 05. Noise와 예외 처리
   order: 5

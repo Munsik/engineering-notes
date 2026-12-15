@@ -1,6 +1,10 @@
 ---
-title: managed 자산은 직접 고치지 않는다
-description: 업그레이드나 integration 업데이트 뒤에 직접 고친 index template, ingest pipeline, ILM policy, dashboard, prebuilt detection rule이 초기화되는 이유와 시점, managed 자산을 알아보는 방법, @custom component template과 pipeline 계층, template 우선순위, 이미 고쳐 놓은 환경을 정리하는 절차를 다룹니다.
+title: "Elastic integration 업데이트 후에도 유지되는 설정"
+description: "integration이 관리하는 template과 pipeline은 업데이트 때 교체될 수 있습니다. 지원하는 @custom 지점에 변경을 분리하고 업데이트 뒤 적용 결과를 확인합니다."
+related:
+  - change/04-data-definitions
+  - ingest/02-where-to-parse
+  - change/06-dashboards-as-code
 sidebar:
   label: 03. managed 자산
   order: 3

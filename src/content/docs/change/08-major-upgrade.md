@@ -1,6 +1,10 @@
 ---
-title: 롤백할 수 없다는 전제로 준비하는 메이저 업그레이드
-description: 8.x에서 9.x로 올리는 메이저 업그레이드를 되돌릴 수 없다는 전제에서 계획합니다. 되돌릴 수 없는 이유와 공식 근거, 롤백 대안 비교, 업그레이드 전용 snapshot, 준비 절차, 구성 요소 순서, 업그레이드 당일 확인, Kibana 롤백, 업그레이드 뒤 관찰과 patch 버전 선택을 정리합니다.
+title: "Elasticsearch 8.x에서 9.x로 업그레이드할 때 복구 계획"
+description: "Elasticsearch는 이전 버전으로의 다운그레이드를 지원하지 않습니다. 업그레이드 전 snapshot을 별도로 보관하고 호환되는 클러스터에 복원하는 절차를 점검합니다."
+related:
+  - change/10-data-migration
+  - change/11-upgrade-95-96
+  - operations/08-recoverability
 sidebar:
   label: 08. 메이저 업그레이드
   order: 8

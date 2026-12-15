@@ -1,6 +1,10 @@
 ---
-title: Bucket span과 데이터 준비
-description: bucket span을 고르는 기준, 학습에 필요한 데이터 양, datafeed에서 미리 걸러 내기, 늦게 들어오는 데이터, sparse 데이터와 aggregation 입력을 다룹니다.
+title: "Elasticsearch 이상 탐지에서 bucket span과 datafeed 지연 정하기"
+description: "잡으려는 이상이 지속되는 시간과 bucket마다 쌓이는 이벤트 수를 함께 봅니다. 늦게 도착하는 데이터는 실제 지연 분포를 재서 datafeed 설정에 반영합니다."
+related:
+  - ml/anomaly-detection/01-job-design
+  - data/07-time-series
+  - ml/anomaly-detection/06-operations
 sidebar:
   label: 02. Bucket span과 데이터 준비
   order: 2

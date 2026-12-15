@@ -1,6 +1,10 @@
 ---
-title: Job 설계
-description: anomaly detection job의 구성 요소, Kibana wizard별 차이, detector를 묶을지 나눌지 정하는 기준, partition / by / over와 influencer 설계를 다룹니다.
+title: "Elasticsearch ML 이상 탐지 job의 detector와 partition 설계"
+description: "같은 기준선으로 비교할 대상과 각자 학습할 대상을 먼저 나눕니다. job을 만든 뒤 detector 구성과 bucket span을 바꾸려면 새 job이 필요합니다."
+related:
+  - ml/anomaly-detection/02-bucket-span-and-data
+  - ml/anomaly-detection/03-memory-and-scale
+  - ml/anomaly-detection/07-scenarios
 sidebar:
   label: 01. Job 설계
   order: 1

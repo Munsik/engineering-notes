@@ -1,6 +1,10 @@
 ---
-title: "메트릭은 로그와 어떻게 다르게 저장되는가"
-description: time series data stream(TSDS)이 문서 ID를 만드는 방식, 받는 시간 범위와 늦게 온 데이터, 9.5의 과거 backing index 생성, 저장 크기, downsample을 공식 문서와 Elasticsearch 9.5.5 실측으로 정리합니다.
+title: "Elasticsearch TSDS의 메트릭 중복과 지연 데이터 처리"
+description: "TSDS에서 중복을 조사할 때는 dimension 조합과 시각을 함께 봅니다. 늦게 도착한 메트릭은 해당 시각을 받는 backing index가 있는지 확인합니다."
+related:
+  - change/11-upgrade-95-96
+  - ml/anomaly-detection/02-bucket-span-and-data
+  - data/05-tiers-and-retention
 sidebar:
   label: 07. 메트릭과 TSDS
   order: 7

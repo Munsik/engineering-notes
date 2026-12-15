@@ -1,6 +1,10 @@
 ---
-title: job이 수백 개를 넘을 때
-description: anomaly detection job 수가 늘 때 먼저 닿는 한계(node당 job 수, ML 메모리, 동시에 여는 job 수), job을 늘리며 열어 본 실측, job 여러 개와 partition job 하나의 메모리 차이, job을 코드로 관리할 때 Kibana에 보이게 하는 방법, 업그레이드 때 upgrade mode가 걸리는 시간을 Elasticsearch 9.5.5 실측으로 정리합니다.
+title: "Elasticsearch ML job 수백 개를 운영할 때의 용량 한계"
+description: "노드당 job 수와 가용 메모리, 동시에 열 수 있는 job 수를 따로 확인합니다. 여러 job으로 나눈 경우와 한 job에 partition을 둔 경우의 사용량도 비교합니다."
+related:
+  - ml/anomaly-detection/03-memory-and-scale
+  - ml/anomaly-detection/01-job-design
+  - change/08-major-upgrade
 sidebar:
   label: 11. job이 많을 때
   order: 11

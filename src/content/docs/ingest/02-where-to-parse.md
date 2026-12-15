@@ -1,6 +1,10 @@
 ---
-title: "파싱은 어디서 할 것인가"
-description: integration, ingest pipeline과 @custom pipeline, Logstash의 역할을 나누는 기준과 파싱에 실패한 문서가 어디로 가는지(failure store, DLQ, _ignored), 자주 깨지는 지점을 정리합니다.
+title: "Elasticsearch ingest pipeline과 Logstash의 파싱 역할 나누기"
+description: "integration의 기본 처리를 확인한 뒤 추가 변환을 어디서 할지 정합니다. 실패한 문서는 처리 단계에 따라 failure store, DLQ, _ignored를 구분해 추적합니다."
+related:
+  - change/03-managed-assets
+  - data/06-mappings-and-fields
+  - ingest/05-count-reconciliation
 sidebar:
   label: 02. 파싱 위치
   order: 2

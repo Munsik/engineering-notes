@@ -1,6 +1,10 @@
 ---
-title: "Agent Builder와 Workflows를 프로덕션에 올릴 때: 권한, 동시 실행, 정의 백업, 실행 누락"
-description: Agent Builder와 Workflows를 PoC에서 운영으로 옮길 때 정할 것을 정리합니다. agent와 workflow가 누구의 권한으로 실행되는지, 사용량이 몰릴 때 동시 실행을 어떻게 제한하는지, 정의를 어떻게 백업하고 복구하는지, scheduled workflow가 조용히 멈췄을 때 어떻게 알아채는지를 Elastic Cloud Hosted 9.5.5 실측으로 보여 줍니다.
+title: "Elastic Agent Builder와 Workflows 운영 권한과 실행 누락 점검"
+description: "운영 사용자 권한으로 agent와 workflow를 각각 실행해 봅니다. 예약 실행은 실패 기록과 함께 예정된 시간에 실행 기록 자체가 없는 경우도 감시합니다."
+related:
+  - access/04-api-keys
+  - search/11-agent-traces
+  - detection/01-trustworthy-alerting
 sidebar:
   label: 09. Agent와 Workflow 운영
   order: 9

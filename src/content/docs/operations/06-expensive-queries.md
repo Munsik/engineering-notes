@@ -1,6 +1,10 @@
 ---
-title: "무거운 query로부터 클러스터를 어떻게 보호하는가"
-description: 사용자 한 명의 query가 클러스터 전체를 느리게 만드는 유형(큰 집계, 깊은 페이지, 앞이 열린 wildcard, script, runtime field)과 이를 막는 Elasticsearch, Kibana 설정, 실행 중인 query를 찾아 취소하는 절차, 같은 결과를 더 가볍게 얻는 대안을 정리합니다.
+title: "Elasticsearch에서 무거운 query 찾기와 검색 비용 제한"
+description: "실행 중인 task에서 자원을 오래 쓰는 요청을 찾습니다. 대규모 집계, 깊은 페이지 조회, 앞에 wildcard가 붙는 검색을 구분해 제한과 대안을 정합니다."
+related:
+  - operations/05-slow-cluster
+  - search/02-query-dsl
+  - operations/03-node-failure-triage
 sidebar:
   label: 06. 무거운 query
   order: 6

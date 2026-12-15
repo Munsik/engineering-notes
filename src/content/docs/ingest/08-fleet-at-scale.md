@@ -1,6 +1,10 @@
 ---
-title: "수백에서 수만 대 Agent를 어떻게 운영할 것인가"
-description: Fleet에서 정책을 나누는 기준, 정책 변경과 Agent 업그레이드를 단계적으로 적용하는 방법(rollout 기간, 자동 업그레이드, rollback), CA와 인증서를 교체할 때의 제약, Fleet Server 가용성, Agent 상태를 판정하는 기준을 정리합니다.
+title: "Fleet에서 대규모 Elastic Agent 정책 배포와 업그레이드"
+description: "정책과 Agent 버전 변경을 소규모 그룹에 먼저 적용합니다. 상태와 수집량을 확인한 뒤 적용 대상을 늘리고 Fleet Server 장애 시 연결도 점검합니다."
+related:
+  - ingest/03-no-gap-ingest
+  - change/07-cluster-config
+  - ingest/07-collector-sizing
 sidebar:
   label: 08. Fleet 운영
   order: 8

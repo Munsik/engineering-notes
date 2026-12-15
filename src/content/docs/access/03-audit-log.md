@@ -1,6 +1,10 @@
 ---
-title: "audit log 설계: 무엇을 남기고, 어디에 두고, 어떻게 찾을지"
-description: 누가 언제 어떤 데이터를 조회하고 권한을 바꿨는지 답하기 위한 Elasticsearch와 Kibana audit log 설계를 정리합니다. 기본으로 남는 event와 늘리거나 줄일 event, 9.5에서 바뀐 활성화 방법, Elastic Cloud Hosted에서 audit log를 볼 수 있게 하는 구성, 보관과 검색, 요청 본문을 남길 때의 주의점을 다룹니다.
+title: "Elasticsearch와 Kibana audit log로 조회 이력 추적하기"
+description: "누가 어떤 데이터에 접근했는지 확인하려면 조회와 권한 변경을 각각 시험하고 두 audit log에 남은 이벤트를 대조합니다. 요청 본문을 남기기 전에 민감정보 노출 범위를 확인합니다."
+related:
+  - access/05-security-review
+  - access/01-roles-and-spaces
+  - operations/09-offline-diagnostics
 sidebar:
   label: 03. audit log
   order: 3

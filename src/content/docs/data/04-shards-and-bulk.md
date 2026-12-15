@@ -1,6 +1,10 @@
 ---
-title: "Shard 수와 크기, bulk 형태를 어떻게 정할 것인가"
-description: primary shard 수와 크기 기준, bulk 요청 크기, tenant별로 data stream을 나눌 때 늘어나는 비용, 한 shard에 쓰기가 몰릴 때의 진단 순서를 공식 문서와 Elasticsearch 9.5.5 실측으로 정리합니다.
+title: "Elasticsearch shard 수와 크기, bulk 요청량 산정하기"
+description: "예상 데이터 양과 목표 shard 크기로 primary 수를 잡고 실제 문서로 bulk 크기를 늘리며 처리량을 잽니다. 쓰기가 특정 shard에 몰리는지도 확인합니다."
+related:
+  - data/01-segments
+  - ingest/07-collector-sizing
+  - operations/05-slow-cluster
 sidebar:
   label: 04. Shard와 bulk
   order: 4

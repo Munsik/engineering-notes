@@ -1,6 +1,10 @@
 ---
-title: "수집 계층에 자원은 얼마나 필요한가"
-description: 호스트마다 설치하는 Elastic Agent, Logstash, Fleet Server의 CPU, 메모리, 디스크를 공식 수치와 산정 공식으로 잡는 방법, output performance preset과 Logstash 설정을 조정하는 기준, 운영 데이터로 처리량을 직접 재는 절차를 정리합니다.
+title: "Elastic Agent·Logstash·Fleet Server의 CPU와 메모리 산정"
+description: "수집기마다 실제 이벤트 크기와 처리량을 재고 CPU와 메모리 사용량을 비교합니다. 디스크 버퍼는 감당할 중단 시간까지 반영해 산정합니다."
+related:
+  - ingest/01-choose-collector
+  - data/04-shards-and-bulk
+  - ingest/08-fleet-at-scale
 sidebar:
   label: 07. 자원 산정
   order: 7

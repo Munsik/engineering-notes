@@ -1,6 +1,10 @@
 ---
-title: "embedding 모델이 바뀌어도 검색이 깨지지 않게: 모델 의존성 설계와 교체 절차"
-description: embedding 모델을 바꾸거나 업그레이드로 기본 모델이 바뀔 때 검색이 조용히 망가지는 경우를 정리합니다. 기본 endpoint가 버전마다 다른 문제, 같은 차원의 다른 모델로 inference_id를 바꿀 수 있는 문제, dot_product의 unit length 조건을 Elasticsearch 실측으로 보여 주고, 새 index와 alias로 중단 없이 교체하는 절차와 EIS를 쓸 때 대비할 것을 정리합니다.
+title: "Elasticsearch embedding 모델 교체와 검색 품질 검증"
+description: "차원이 같아도 서로 다른 모델의 벡터를 섞으면 오류 없이 순위가 바뀔 수 있습니다. 새 index에서 문서와 질문의 모델을 맞춘 뒤 검색 결과를 비교하고 alias를 전환합니다."
+related:
+  - search/06-retrieval-layer
+  - search/10-rag-evaluation
+  - change/10-data-migration
 sidebar:
   label: 08. 모델 의존성과 교체
   order: 8

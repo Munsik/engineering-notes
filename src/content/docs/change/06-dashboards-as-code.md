@@ -1,6 +1,10 @@
 ---
-title: Dashboard를 코드로 관리하고 CI/CD로 배포하기
-description: Kibana Dashboards API로 dashboard 정의를 Git에 두고, pull request로 리뷰하고, 검증 space와 운영 환경에 같은 정의를 배포하는 pipeline을 만듭니다. 참조 이식성, 저장소 구조, 배포 스크립트, GitHub Actions 예시, 배포 후 검증, drift 정책, Terraform과의 비교를 다룹니다.
+title: "Kibana dashboard를 Git과 CI/CD로 배포하기"
+description: "Git에서 리뷰한 dashboard 정의를 검증 space와 운영에 차례로 배포합니다. 환경마다 data view 참조가 맞는지, 배포 후 운영본이 달라졌는지 확인합니다."
+related:
+  - change/05-kibana-objects
+  - change/01-change-map
+  - ingest/06-flow-dashboard
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6

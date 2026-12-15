@@ -1,6 +1,10 @@
 ---
-title: "alert가 없으면 정상이라고 믿을 수 있게: Kibana alerting rule의 조용한 실패 막기"
-description: Kibana alerting rule이 조용할 때 그것이 정상인지, 데이터가 끊겼거나 rule이나 알림 경로가 멈춘 것인지 구분할 수 있게 만드는 설계를 정리합니다. no-data 처리, 늦게 들어오는 데이터, alert delay와 flapping, rule 실행 실패와 connector 실패를 감시하는 rule을 Elastic Cloud Hosted 9.5.5에서 40분 동안 장애 상황을 만들어 실측한 결과로 보여 줍니다.
+title: "Kibana alert가 오지 않을 때 데이터·rule·connector 점검하기"
+description: "데이터 도착, rule 실행, connector 전송을 따로 확인합니다. 수집 중단과 rule 실패를 각각 감시해야 정상 상태와 알림 경로 장애를 구분할 수 있습니다."
+related:
+  - ingest/06-flow-dashboard
+  - detection/02-universal-alerting
+  - ml/anomaly-detection/06-operations
 sidebar:
   label: 01. 조용한 실패 막기
   order: 1

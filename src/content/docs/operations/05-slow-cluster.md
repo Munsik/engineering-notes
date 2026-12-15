@@ -1,6 +1,10 @@
 ---
-title: "클러스터가 느려질 때 병목을 어떻게 찾는가"
-description: 검색이나 적재가 느려졌을 때 클러스터 전체인지, 일부 노드인지, 특정 요청인지, 클라이언트 쪽인지부터 구분하고, hot threads, thread pool, task 적체, 노드 쏠림, 느린 요청 기록, 클라이언트 연결 문제를 차례로 좁히는 방법을 정리합니다.
+title: "Elasticsearch 검색과 적재가 느릴 때 병목 진단 순서"
+description: "전체 클러스터와 일부 노드, 개별 요청 중 어디서 지연이 생겼는지 구분합니다. 같은 시간대의 hot threads, thread pool 대기열과 실행 중인 task를 대조합니다."
+related:
+  - operations/06-expensive-queries
+  - data/04-shards-and-bulk
+  - search/03-esql
 sidebar:
   label: 05. 성능 저하
   order: 5

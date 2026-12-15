@@ -1,6 +1,10 @@
 ---
-title: "수집기는 무엇으로 고를 것인가"
-description: Elastic Agent, Logstash, Kafka, syslog relay, Agent에 내장된 OpenTelemetry Collector가 각각 무엇을 하고 무엇을 하지 못하는지 정리하고, 데이터 소스별 권장 경로와 decision tree를 제시합니다.
+title: "로그 수집 설계에서 Elastic Agent·Logstash·Kafka 선택 기준"
+description: "소스가 전송을 다시 시도할 수 있는지, 중간 변환과 버퍼가 필요한지 확인합니다. 이 조건에 따라 Agent 직접 전송과 Logstash, Kafka를 거치는 구성을 비교합니다."
+related:
+  - ingest/02-where-to-parse
+  - ingest/03-no-gap-ingest
+  - ingest/07-collector-sizing
 sidebar:
   label: 01. 수집기 선택
   order: 1

@@ -1,6 +1,10 @@
 ---
-title: Kibana 객체와 설정을 바꿀 때
-description: dashboard, data view, rule, connector, detection rule, SLO, space, Kibana role, Fleet policy 같은 Kibana 객체를 종류별로 어떻게 코드로 두고 환경 사이에 옮기는지, saved objects NDJSON의 호환 규칙과 ID 전략, rule과 API key의 관계, encryption key, kibana.yml로 고정하는 설정, Kibana 업그레이드 때의 saved object migration을 정리합니다.
+title: "Kibana saved objects와 rule을 다른 환경으로 옮기기"
+description: "Kibana 객체를 옮길 때는 대상 버전과 참조 ID를 확인합니다. 가져온 rule은 대상 환경의 권한과 connector로 실행해 알림 도착까지 검증합니다."
+related:
+  - change/06-dashboards-as-code
+  - access/04-api-keys
+  - detection/01-trustworthy-alerting
 sidebar:
   label: 05. Kibana 객체와 설정
   order: 5

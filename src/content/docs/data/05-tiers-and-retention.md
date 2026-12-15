@@ -1,6 +1,10 @@
 ---
-title: "오래된 데이터는 어디에 보관하고 어떻게 조회할 것인가"
-description: hot, warm, cold, frozen tier의 역할, fully mounted와 partially mounted searchable snapshot의 차이, frozen 데이터를 query와 탐지 rule에서 다루는 법, snapshot repository 운영 규칙을 공식 문서와 Elasticsearch 9.5.5 실측으로 정리합니다.
+title: "Elasticsearch 장기 보관을 위한 cold·frozen tier와 searchable snapshot"
+description: "오래된 데이터를 조회하는 빈도와 허용 지연으로 tier를 고릅니다. frozen을 쓰기 전에는 캐시에 없는 데이터를 읽는 시간과 탐지 rule의 조회 범위를 확인합니다."
+related:
+  - data/03-storage-footprint
+  - operations/08-recoverability
+  - detection/01-trustworthy-alerting
 sidebar:
   label: 05. 오래된 데이터
   order: 5
