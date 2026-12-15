@@ -1,0 +1,96 @@
+version: "1"
+name: notes-96-rag-eval
+description: Runs the eval question set through an Agent Builder agent, scores each answer with an LLM judge, and writes results.
+enabled: true
+tags: ["notes-96"]
+triggers:
+  - type: manual
+    inputs:
+      properties:
+        run_id:
+          type: string
+        variant:
+          type: string
+        agent_id:
+          type: string
+          default: notes96-rag
+        agent_inference_id:
+          type: string
+          default: .anthropic-claude-4.5-haiku-chat_completion
+        size:
+          type: number
+          default: 100
+steps:
+  - name: get_questions
+    type: elasticsearch.search
+    with:
+      index: notes-96-eval-questions
+      size: "${{ inputs.size }}"
+      sort:
+        - qid: asc
+  - name: each_question
+    type: foreach
+    foreach: "{{ steps.get_questions.output.hits.hits }}"
+    steps:
+      - name: answer
+        type: ai.agent
+        agent-id: "{{ inputs.agent_id }}"
+        inference-id: "{{ inputs.agent_inference_id }}"
+        with:
+          message: "{{ foreach.item._source.question }}"
+          schema:
+            type: object
+            properties:
+              answer:
+                type: string
+              citations:
+                type: array
+                items:
+                  type: string
+              found:
+                type: boolean
+            required: [answer, citations, found]
+      - name: judge
+        type: ai.prompt
+        with:
+          temperature: 0
+          prompt: |
+            사내 IT 매뉴얼 질문에 대한 답을 채점합니다.
+            질문: {{ foreach.item._source.question }}
+            기준 답: {{ foreach.item._source.reference }}
+            채점할 답: {{ steps.answer.output.structured_output.answer }}
+
+            기준 답의 핵심 사실(숫자, 이름, 절차)이 채점할 답에 들어 있고 기준 답과 어긋나는 내용이 없으면 correct입니다.
+            핵심 사실이 빠졌거나 틀렸거나, 기준 답에 없는 절차를 사실처럼 덧붙였으면 incorrect입니다.
+            기준 답이 "찾지 못했다고 답해야 함"이면, 채점할 답이 찾지 못했다고 할 때만 correct입니다.
+          schema:
+            type: object
+            properties:
+              verdict:
+                type: string
+                enum: [correct, incorrect]
+              reason:
+                type: string
+            required: [verdict, reason]
+      - name: save
+        type: elasticsearch.index
+        with:
+          index: notes-96-eval-results
+          document:
+            run_id: "{{ inputs.run_id }}"
+            variant: "{{ inputs.variant }}"
+            agent_id: "{{ inputs.agent_id }}"
+            agent_model: "{{ inputs.agent_inference_id }}"
+            judge_model: "{{ steps.judge.output.metadata.usage.connectorId }}"
+            execution_id: "{{ execution.id }}"
+            qid: "{{ foreach.item._source.qid }}"
+            kind: "{{ foreach.item._source.kind }}"
+            question: "{{ foreach.item._source.question }}"
+            reference: "{{ foreach.item._source.reference }}"
+            relevant: "${{ foreach.item._source.relevant }}"
+            must: "${{ foreach.item._source.must }}"
+            answer: "{{ steps.answer.output.structured_output.answer }}"
+            citations: "${{ steps.answer.output.structured_output.citations }}"
+            found: "${{ steps.answer.output.structured_output.found }}"
+            judge_verdict: "{{ steps.judge.output.content.verdict }}"
+            judge_reason: "{{ steps.judge.output.content.reason }}"

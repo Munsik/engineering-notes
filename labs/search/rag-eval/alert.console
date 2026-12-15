@@ -1,0 +1,13 @@
+# 가장 최근 점수 문서가 기준 아래면 alert. action은 붙이지 않았습니다.
+POST kbn:/s/notes-96/api/alerting/rule/notes-96-score-drop
+{"rule_type_id":".es-query","consumer":"stackAlerts","name":"notes-96 eval score drop","tags":["notes-96"],"schedule":{"interval":"1m"},"actions":[],"params":{"searchType":"esqlQuery","esqlQuery":{"esql":"FROM notes-96-eval-scores | SORT @timestamp DESC | LIMIT 1 | WHERE correctness < 0.9 OR attribution < 0.8 | KEEP @timestamp, run_id, judge_run_id, correctness, attribution"},"timeField":"@timestamp","timeWindowSize":2,"timeWindowUnit":"d","size":0,"threshold":[0],"thresholdComparator":">"}}
+
+# 회귀 구성(doc-1)의 점수를 쓰면 alert, 다시 기본 구성(base-1) 점수를 쓰면 recovered
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-eval-score/run
+{"inputs":{"run_id":"doc-1","judge_run_id":"jg-doc-s1"}}
+
+POST kbn:/s/notes-96/api/workflows/workflow/notes-96-eval-score/run
+{"inputs":{"run_id":"base-1","judge_run_id":"jg-base-s1"}}
+
+GET .internal.alerts-stack.alerts-default-*/_search?filter_path=hits.hits._source
+{"size":5,"_source":["kibana.alert.status","kibana.alert.start","kibana.alert.end","kibana.alert.instance.id","kibana.alert.reason"],"query":{"term":{"kibana.alert.rule.uuid":"notes-96-score-drop"}}}

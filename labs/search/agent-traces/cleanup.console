@@ -1,0 +1,16 @@
+DELETE kbn:/s/notes-96/api/alerting/rule/notes-96-tool-fail
+
+DELETE kbn:/s/notes-96/api/alerting/rule/notes-96-conv-tokens
+
+# 오류 시험의 converse 호출은 대화를 남깁니다(실측 5건). id를 확인해 하나씩 지웁니다.
+GET kbn:/s/notes-96/api/agent_builder/conversations
+
+# DELETE kbn:/s/notes-96/api/agent_builder/conversations/<id>
+
+DELETE kbn:/s/notes-96/api/agent_builder/agents/notes96-err
+
+DELETE kbn:/s/notes-96/api/agent_builder/tools/notes96.err_missing_index
+
+DELETE kbn:/s/notes-96/api/agent_builder/tools/notes96.err_typed
+
+# trace data stream과 space는 rag-eval/cleanup.console 끝에서 지웁니다.

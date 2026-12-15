@@ -1,0 +1,34 @@
+DELETE kbn:/s/notes-96/api/alerting/rule/notes-96-score-drop
+
+DELETE kbn:/s/notes-96/api/workflows/workflow/notes-96-eval-nightly?force=true
+
+# README의 시험용 복사본을 만들었다면
+DELETE kbn:/s/notes-96/api/workflows/workflow/notes-96-eval-chain?force=true
+
+DELETE kbn:/s/notes-96/api/workflows/workflow/notes-96-eval-score?force=true
+
+DELETE kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge-grounded?force=true
+
+DELETE kbn:/s/notes-96/api/workflows/workflow/notes-96-rejudge?force=true
+
+DELETE kbn:/s/notes-96/api/workflows/workflow/notes-96-rag-eval?force=true
+
+DELETE kbn:/s/notes-96/api/agent_builder/agents/notes96-rag
+
+DELETE kbn:/s/notes-96/api/agent_builder/agents/notes96-rag-norerank
+
+DELETE kbn:/s/notes-96/api/agent_builder/agents/notes96-rag-doc
+
+DELETE kbn:/s/notes-96/api/agent_builder/tools/notes96.manual_search
+
+DELETE kbn:/s/notes-96/api/agent_builder/tools/notes96.manual_search_norerank
+
+DELETE kbn:/s/notes-96/api/agent_builder/tools/notes96.manual_search_doc
+
+DELETE notes-96-sec,notes-96-doc,notes-96-eval-questions,notes-96-eval-results,notes-96-eval-judgments,notes-96-eval-scores
+
+DELETE _ingest/pipeline/notes-96-eval-score
+
+DELETE _data_stream/traces-agent_builder.otel-notes-96
+
+DELETE kbn:/api/spaces/space/notes-96

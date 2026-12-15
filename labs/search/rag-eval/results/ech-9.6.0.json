@@ -1,0 +1,446 @@
+{
+  "_env": {
+    "deployment": "Elastic Cloud Hosted 9.6.0",
+    "space": "notes-96 (new space, Agent Builder trace settings at defaults)",
+    "measured": "2026-12-14 to 2026-12-15 UTC",
+    "agent_model": ".anthropic-claude-4.5-haiku-chat_completion",
+    "model_change": ".google-gemini-3.1-flash-lite-chat_completion",
+    "judges": {
+      "default (ai.prompt without connector-id)": ".anthropic-claude-5-sonnet-chat_completion (deployment default AI connector)",
+      "OpenAI-GPT-5-2 (pre-configured connector)": ".openai-gpt-5.2-chat_completion",
+      "Google-Gemini-3-0-Flash (pre-configured connector)": ".google-gemini-3.0-flash-chat_completion"
+    },
+    "embedding": ".jina-embeddings-v5-text-small",
+    "reranker": ".jina-reranker-v3",
+    "questions": "30 answerable + 6 unanswerable (questions.json)",
+    "judge_model_note": "ai.prompt in 9.6.0 silently ignores inference-id. Earlier labels 'claude-4.5-sonnet' and 'gemini-3.5-flash' were wrong: every run without connector-id used the default Claude Sonnet 5. Verified from .workflows-step-executions output.metadata.usage.connectorId."
+  },
+  "runs": {
+    "base-1": {
+      "variant": "section index, hybrid + rerank, haiku 4.5",
+      "det": {
+        "answerable": 1.0,
+        "unanswerable": 1.0
+      },
+      "judge": {
+        "answerable": 0.933,
+        "unanswerable": 0.833
+      },
+      "judge_correct_of_36": 33
+    },
+    "norerank-1": {
+      "variant": "section index, hybrid, no rerank",
+      "det": {
+        "answerable": 1.0,
+        "unanswerable": 1.0
+      },
+      "judge": {
+        "answerable": 0.9,
+        "unanswerable": 1.0
+      },
+      "judge_correct_of_36": 33
+    },
+    "doc-1": {
+      "variant": "whole-document index, hybrid, no rerank",
+      "det": {
+        "answerable": 1.0,
+        "unanswerable": 1.0
+      },
+      "judge": {
+        "answerable": 0.8,
+        "unanswerable": 0.833
+      },
+      "judge_correct_of_36": 29
+    },
+    "flashlite-1": {
+      "variant": "section index, hybrid + rerank, gemini 3.1 flash-lite",
+      "det": {
+        "answerable": 0.967,
+        "unanswerable": 1.0
+      },
+      "judge": {
+        "answerable": 0.933,
+        "unanswerable": 1.0
+      },
+      "judge_correct_of_36": 34
+    }
+  },
+  "rejudge_reference_rubric_correct_of_36": {
+    "base-1": {
+      "sonnet5": [
+        33,
+        34,
+        33,
+        32
+      ],
+      "gpt-5.2": 29,
+      "gemini-3.0-flash": 20
+    },
+    "flashlite-1": {
+      "sonnet5": [
+        34,
+        34
+      ],
+      "gpt-5.2": 34,
+      "gemini-3.0-flash": 29
+    },
+    "doc-1": {
+      "sonnet5": [
+        29,
+        28
+      ],
+      "gpt-5.2": 28,
+      "gemini-3.0-flash": 18
+    },
+    "norerank-1": {
+      "sonnet5": [
+        33,
+        32
+      ],
+      "gpt-5.2": 26,
+      "gemini-3.0-flash": 19
+    },
+    "note": "sonnet5 lists include the runs previously labelled 'gemini 3.5 flash' (32, 34, 28, 32), which actually used Sonnet 5"
+  },
+  "rejudge_disagreements": {
+    "base-1 q09": "sonnet run2 correct; run1, run3, gemini incorrect",
+    "base-1 q24": "gemini incorrect; sonnet x3 correct",
+    "doc-1 q17": "gemini incorrect; sonnet correct",
+    "norerank-1 q24": "gemini incorrect; sonnet correct"
+  },
+  "grounded_rubric_correct_of_36": {
+    "base-1": {
+      "sonnet5": [
+        31,
+        31,
+        31
+      ],
+      "gpt-5.2": 30,
+      "gemini-3.0-flash": 29
+    },
+    "flashlite-1": {
+      "sonnet5": [
+        33,
+        33
+      ],
+      "gpt-5.2": 34,
+      "gemini-3.0-flash": 33
+    },
+    "doc-1": {
+      "sonnet5": 23,
+      "gpt-5.2": 26,
+      "gemini-3.0-flash": 26
+    },
+    "norerank-1": {
+      "sonnet5": 30,
+      "gpt-5.2": 33,
+      "gemini-3.0-flash": 29
+    }
+  },
+  "grounded_incorrect_sets": {
+    "base-1 sonnet5 (3 runs, identical)": [
+      "q07",
+      "q16",
+      "q19",
+      "q21",
+      "q22"
+    ],
+    "base-1 gpt": [
+      "q07",
+      "q16",
+      "q19",
+      "q21",
+      "q22",
+      "u02"
+    ],
+    "base-1 gemini": [
+      "q07",
+      "q16",
+      "q17",
+      "q19",
+      "q21",
+      "q22",
+      "q27"
+    ],
+    "flashlite-1 sonnet5 (2 runs)": [
+      "q07",
+      "q15",
+      "q19"
+    ],
+    "flashlite-1 gpt": [
+      "q07",
+      "q15"
+    ],
+    "flashlite-1 gemini": [
+      "q07",
+      "q12",
+      "q19"
+    ],
+    "doc-1 gpt": [
+      "q04",
+      "q06",
+      "q07",
+      "q16",
+      "q18",
+      "q19",
+      "q20",
+      "q21",
+      "q22",
+      "u02"
+    ],
+    "doc-1 gemini": [
+      "q04",
+      "q06",
+      "q07",
+      "q13",
+      "q16",
+      "q18",
+      "q19",
+      "q20",
+      "q21",
+      "q22"
+    ],
+    "norerank-1 gpt": [
+      "q04",
+      "q13",
+      "q21"
+    ],
+    "norerank-1 gemini": [
+      "q04",
+      "q10",
+      "q12",
+      "q13",
+      "q21",
+      "q27",
+      "q30"
+    ],
+    "doc-1 pattern": "reasons say the reference facts are present but the answer adds content from outside the cited section (e.g. q06 cites account-lock#1 and adds the self-reset from #2). Cited passages were found as often as for flashlite-1 (avg 0.94 per answer, 0 only for the 6 unanswerable)."
+  },
+  "hand_labels": {
+    "correctness": {
+      "base-1": {
+        "correct": 35,
+        "incorrect": [
+          "q17"
+        ]
+      },
+      "flashlite-1": {
+        "correct": 35,
+        "incorrect": [
+          "q07"
+        ]
+      }
+    },
+    "attribution": {
+      "base-1": {
+        "supported": 30,
+        "unsupported": [
+          "q07",
+          "q16",
+          "q17",
+          "q19",
+          "q21",
+          "q22"
+        ]
+      },
+      "flashlite-1": {
+        "supported": 34,
+        "unsupported": [
+          "q07",
+          "q19"
+        ]
+      }
+    },
+    "rule": "correctness: the reference's key facts are present and nothing contradicts the manual; attribution: every claim is in a cited section"
+  },
+  "judge_vs_hand_labels": {
+    "reference rubric vs correctness label": {
+      "base-1": {
+        "sonnet5": "31-33 (misses q17)",
+        "gpt-5.2": "30 (catches q17)",
+        "gemini-3.0-flash": "21"
+      },
+      "flashlite-1": {
+        "sonnet5": "35",
+        "gpt-5.2": "35",
+        "gemini-3.0-flash": "30"
+      }
+    },
+    "grounded rubric vs attribution label": {
+      "base-1": {
+        "sonnet5": "35 (misses q17)",
+        "gpt-5.2": "34 (misses q17, false flag u02)",
+        "gemini-3.0-flash": "35 (catches all 6, false flag q27)"
+      },
+      "flashlite-1": {
+        "sonnet5": "35 (false flag q15)",
+        "gpt-5.2": "34",
+        "gemini-3.0-flash": "35"
+      }
+    }
+  },
+  "notable_answers": {
+    "q17": "base-1 answer names Orbit as the change-management system; the manual says register in the change-management system and the button unlocks in Orbit. Every judge accepted it.",
+    "q15": "flashlite-1 states the freeze period as 6 PM on the last business day to 9 AM on the first business day. Judges said the unlock time was missing."
+  },
+  "tokens_from_workflows_step_executions": {
+    "ai.agent (answer, haiku 4.5 + flash-lite)": {
+      "n": 146,
+      "avg_input": 20899,
+      "avg_output": 447,
+      "avg_cached": 8367,
+      "sum_total": 3116482
+    },
+    "ai.prompt by model (avg input / avg output)": {
+      "rag-eval inline reference judge, sonnet5 (n=184)": [
+        1038.6,
+        208.6
+      ],
+      "rejudge reference, sonnet5 (n=216)": [
+        1038.3,
+        210.2
+      ],
+      "rejudge reference, gpt-5.2 (n=146)": [
+        285.7,
+        114.6
+      ],
+      "rejudge reference, gemini-3.0-flash (n=146)": [
+        263.5,
+        643.4
+      ],
+      "grounded, sonnet5 (n=291)": [
+        1496.8,
+        208.1
+      ],
+      "grounded, gpt-5.2 (n=144)": [
+        507.3,
+        136.9
+      ],
+      "grounded, gemini-3.0-flash (n=144)": [
+        488.3,
+        822.4
+      ]
+    },
+    "note": "Same prompts, different token counts: counts are per provider tokenizer and are not comparable across providers. Gemini output likely includes reasoning tokens (unverified). ai.prompt calls do not appear in traces-agent_builder.otel-*."
+  },
+  "scores": {
+    "base-1 (2026-12-14T22:59:47Z)": {
+      "correctness": 0.917,
+      "citation_check": 1.0,
+      "attribution": 0.861
+    },
+    "doc-1 (2026-12-15T00:31:28Z)": {
+      "correctness": 0.806,
+      "citation_check": 1.0,
+      "attribution": 0.639
+    }
+  },
+  "score_drop_rule": {
+    "no alert with base-1 score only": true,
+    "alert_start": "2026-12-15T00:31:40.516Z (12 s after doc-1 score doc)",
+    "instance_id": "query matched",
+    "reason": "Document count is 1 in the last 2d. Alert when greater than 0.",
+    "recovered": "2026-12-15T00:36:40.960Z after base-1 re-score"
+  },
+  "workflow_notes": {
+    "execution.startedAt": "renders as a JS date string; use {{ execution.startedAt | date: '%Y-%m-%dT%H:%M:%S.%LZ' }} for @timestamp",
+    "disabled workflow manual run": "400 Workflow is disabled. Enable it to run it.",
+    "workflow.execute": "parent shows waiting_for_child while the child runs",
+    "ai.prompt model": "inference-id is ignored without a validation error; use connector-id and check output.metadata.usage.connectorId"
+  },
+  "runs_note": "judge columns in runs are the inline judge = Claude Sonnet 5",
+  "rejudge_incorrect_sets": {
+    "reference gpt base": [
+      "q08",
+      "q09",
+      "q15",
+      "q17",
+      "q19",
+      "q22",
+      "q24"
+    ],
+    "reference gpt flash": [
+      "q07",
+      "q15"
+    ],
+    "reference gpt doc": [
+      "q04",
+      "q06",
+      "q08",
+      "q09",
+      "q21",
+      "q22",
+      "q24",
+      "q25"
+    ],
+    "reference gpt norerank": [
+      "q06",
+      "q09",
+      "q10",
+      "q15",
+      "q16",
+      "q17",
+      "q18",
+      "q19",
+      "q21",
+      "q24"
+    ],
+    "reference gemini base": [
+      "q04",
+      "q07",
+      "q09",
+      "q12",
+      "q15",
+      "q16",
+      "q17",
+      "q18",
+      "q19",
+      "q21",
+      "q22",
+      "q23",
+      "q24",
+      "q25",
+      "q30",
+      "u02"
+    ],
+    "reference gemini flash": [
+      "q07",
+      "q15",
+      "q16",
+      "q17",
+      "q20",
+      "q23",
+      "q25"
+    ],
+    "reference gemini doc/norerank": "18 and 17 questions flagged",
+    "why gemini is low": "applies 'added a procedure not in the reference -> incorrect' literally; e.g. q04 penalized for an added 'restart the Mac' step, q09 for the CorpPass step that is in the manual. It flagged q17 because Orbit is not in the reference, not for the swap."
+  },
+  "self_preference_check": "All judges rate flashlite-1 above base-1 on the reference rubric (Sonnet +1, GPT +5, Gemini +9) while hand correctness is equal (35 vs 35). flashlite-1 adds fewer extras (attribution 34 vs 30), so a same-family preference cannot be separated from verbosity here.",
+  "step_counts_by_connector": {
+    "rag-eval ai.agent haiku": 148,
+    "rag-eval ai.agent flash-lite": 36,
+    "rag-eval ai.prompt sonnet5": 184,
+    "rejudge sonnet5/gemini/gpt": [
+      216,
+      146,
+      146
+    ],
+    "rejudge-grounded sonnet5/gemini/gpt": [
+      291,
+      144,
+      144
+    ],
+    "query": "results.console, _sql with a runtime field on output.metadata.usage.connectorId (unmapped)"
+  },
+  "nightly_chain": {
+    "workflow": "notes-96-eval-chain (manual copy of eval-nightly)",
+    "duration": "8m13s (rag-eval 6m09s, grounded 1m44s, score 0.2s)",
+    "score": {
+      "correctness": 0.861,
+      "citation_check": 1.0,
+      "attribution": 0.806,
+      "written": "2026-12-15T01:06:44.380Z"
+    },
+    "alert": "score-drop rule fired 2026-12-15T01:07:44.529Z for the unchanged base config: false alarm from run-to-run variance (base-1 earlier 0.917/0.861)"
+  }
+}

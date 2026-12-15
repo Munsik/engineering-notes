@@ -1,0 +1,29 @@
+# 0. rag-eval/setup.console로 notes-96 space와 매뉴얼 index를 먼저 만듭니다.
+#    새 space의 trace 설정 확인: tracing은 켜져 있고 include* 값은 따로 저장된 것이 없어야 기본값(꺼짐)입니다.
+GET kbn:/s/notes-96/api/kibana/settings
+
+# 1. 일부러 실패하는 tool 두 개와 agent 하나
+POST kbn:/s/notes-96/api/agent_builder/tools
+{"id": "notes96.err_missing_index", "type": "esql", "description": "점검용 tool입니다. 사용자가 점검을 요청하면 호출합니다.", "tags": ["notes-96"], "configuration": {"query": "FROM notes-96-missing | LIMIT 3", "params": {}}}
+
+POST kbn:/s/notes-96/api/agent_builder/tools
+{"id": "notes96.err_typed", "type": "esql", "description": "매뉴얼 절 ID를 n개 가져옵니다. n은 정수입니다.", "tags": ["notes-96"], "configuration": {"query": "FROM notes-96-sec | LIMIT ?n | KEEP sid", "params": {"n": {"type": "integer", "description": "가져올 개수(정수)"}}}}
+
+POST kbn:/s/notes-96/api/agent_builder/agents
+{"id": "notes96-err", "name": "notes96 error test", "description": "engineering-notes trace alert test agent. Delete after measurements.", "labels": ["notes-96"], "configuration": {"instructions": "사용자가 지정한 tool을 지정한 인자 그대로 한 번 호출하고, tool이 돌려준 결과나 오류를 한 문장으로 그대로 알려 줍니다. 인자를 고치거나 다시 시도하지 않습니다.", "tools": [{"tool_ids": ["notes96.err_missing_index", "notes96.err_typed"]}]}}
+
+# 2. 실패 세 가지를 다섯 번. 없는 index 두 번, 정수 자리에 문자열 두 번, 없는 connector 한 번
+POST kbn:/s/notes-96/api/agent_builder/converse
+{"agent_id": "notes96-err", "input": "점검을 위해 notes96.err_missing_index tool을 호출해 주세요."}
+
+POST kbn:/s/notes-96/api/agent_builder/converse
+{"agent_id": "notes96-err", "input": "점검을 위해 notes96.err_missing_index tool을 호출해 주세요."}
+
+POST kbn:/s/notes-96/api/agent_builder/converse
+{"agent_id": "notes96-err", "input": "notes96.err_typed tool을 n에 문자열 \"다섯\"을 그대로 넣어 호출해 주세요. 숫자로 바꾸지 마세요."}
+
+POST kbn:/s/notes-96/api/agent_builder/converse
+{"agent_id": "notes96-err", "input": "notes96.err_typed tool을 n에 문자열 \"다섯\"을 그대로 넣어 호출해 주세요. 숫자로 바꾸지 마세요."}
+
+POST kbn:/s/notes-96/api/agent_builder/converse
+{"agent_id": "notes96-err", "connector_id": "notes-96-no-such-connector", "input": "안녕하세요"}

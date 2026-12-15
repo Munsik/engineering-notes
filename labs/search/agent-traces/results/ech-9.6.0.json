@@ -1,0 +1,119 @@
+{
+  "_env": {
+    "deployment": "Elastic Cloud Hosted 9.6.0",
+    "space": "notes-96, trace settings at defaults (content capture off, names anonymized)",
+    "measured": "2026-12-14 to 2026-12-15 UTC"
+  },
+  "normal_runs_3_days": {
+    "chat haiku 4.5": 352,
+    "invoke_agent": 292,
+    "of which AGENT": 146,
+    "execute_tool": 184,
+    "chat gemini 3.1 flash-lite": 110,
+    "error_spans": 0,
+    "tokens": {
+      "input": 3051226,
+      "output": 65256,
+      "total": 3116482,
+      "chat_spans": 462,
+      "equals_workflow_ai_agent_usage_sum": true
+    },
+    "per_conversation": {
+      "conversations": 150,
+      "max_total": 117721,
+      "p50_total": 20217.5,
+      "max_chats": 13
+    }
+  },
+  "error_tests": {
+    "missing index x2": {
+      "agent_span": "Ok",
+      "tool_span": "execute_tool Error, status.message tool_error",
+      "llm_spans": "3 Ok",
+      "tokens_each": "about 19,700"
+    },
+    "string for integer #1": {
+      "agent_span": "Ok",
+      "tool_span": "none",
+      "llm_spans": "6, of which 4 Error: Failed parsing arguments for notes96_err_typed",
+      "tokens": 48859
+    },
+    "string for integer #2": {
+      "agent_span": "Error (HTTP 500)",
+      "tool_span": "none",
+      "llm_spans": "13, of which 12 Error",
+      "tokens": 117721
+    },
+    "unknown connector": {
+      "http": 404,
+      "trace": "none"
+    }
+  },
+  "official_examples_on_these_traces": {
+    "tool failures": "catches the missing-index case (2), misses argument parsing failures",
+    "agent error rate": "1 error of 4 executions of the error agent (0.25); executions >= 20 not reached",
+    "tokens per conversation > 256000": "no conversation over 256,000; max 117,721"
+  },
+  "rules": {
+    "notes-96-tool-fail": {
+      "window": "1h",
+      "interval": "1m",
+      "groupBy": "row",
+      "instance": "execute_tool custom"
+    },
+    "notes-96-conv-tokens": {
+      "window": "1h",
+      "interval": "1m",
+      "groupBy": "row",
+      "threshold": "total_tokens > 100000 (lab value)",
+      "instance": "7a9ed08e7fb92359"
+    },
+    "first_5_runs": {
+      "execute": 5,
+      "new-instance": 1,
+      "active-instance": 5,
+      "consecutive_matches": 5,
+      "alert_docs_per_instance": 1
+    },
+    "reason_text": "counts rows (1), not failures (2)",
+    "recovery": {
+      "last_tool_error_span": "2026-12-15T00:39:57.577Z",
+      "notes-96-tool-fail": {
+        "start": "2026-12-15T00:47:01.485Z",
+        "active-instance": 53,
+        "recovered": "2026-12-15T01:40:05.921Z"
+      },
+      "notes-96-conv-tokens": {
+        "start": "2026-12-15T00:47:04.482Z",
+        "active-instance": 54,
+        "recovered": "2026-12-15T01:41:05.298Z"
+      },
+      "note": "Recovered on the first run after the error spans left the 1h time window. One alert per instance for the whole period."
+    }
+  },
+  "dashboard": {
+    "name": "[Elastic] Agent Builder Overview, installed in the notes-96 space",
+    "range": "2026-12-14 12:00 to 2026-12-15 01:00 UTC",
+    "input_tokens": 3255634,
+    "output_tokens": 66821,
+    "llm_requests": 487,
+    "conversations": 150,
+    "conversation_latency": {
+      "avg_s": 6.4,
+      "p95_s": 8.05,
+      "max_s": 49.4
+    },
+    "agent_executions": 150,
+    "agent_latency": {
+      "avg_s": 6.29,
+      "p95_s": 7.98,
+      "max_s": 48.57
+    },
+    "tool_spans": 186,
+    "tool_errors": 2,
+    "tool_success_rate": "98.9%",
+    "tool_avg_s": 0.13,
+    "agent_names": "custom-<hash> with default privacy settings",
+    "llm_or_agent_error_panel": "none"
+  }
+}

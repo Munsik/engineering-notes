@@ -1,0 +1,15 @@
+# 공식 예제 두 개를 실측 trace로 rule로 만든 것. action은 붙이지 않았습니다.
+# groupBy "row"는 STATS BY 값마다 alert를 따로 만듭니다.
+POST kbn:/s/notes-96/api/alerting/rule/notes-96-tool-fail
+{"rule_type_id":".es-query","consumer":"stackAlerts","name":"notes-96 tool failures per tool","tags":["notes-96"],"schedule":{"interval":"1m"},"actions":[],"params":{"searchType":"esqlQuery","esqlQuery":{"esql":"FROM traces-agent_builder.otel-notes-96 | WHERE `span.name` LIKE \"execute_tool *\" AND status.code == \"Error\" | STATS failures = COUNT(*) BY `span.name` | WHERE failures > 0"},"timeField":"@timestamp","timeWindowSize":1,"timeWindowUnit":"h","size":0,"threshold":[0],"thresholdComparator":">","groupBy":"row"}}
+
+POST kbn:/s/notes-96/api/alerting/rule/notes-96-conv-tokens
+{"rule_type_id":".es-query","consumer":"stackAlerts","name":"notes-96 tokens per conversation","tags":["notes-96"],"schedule":{"interval":"1m"},"actions":[],"params":{"searchType":"esqlQuery","esqlQuery":{"esql":"FROM traces-agent_builder.otel-notes-96 | WHERE `span.name` LIKE \"chat *\" | STATS total_tokens = SUM(TO_LONG(attributes.gen_ai.usage.input_tokens) + TO_LONG(attributes.gen_ai.usage.output_tokens)), llm_errors = SUM(CASE(status.code == \"Error\", 1, 0)) BY attributes.gen_ai.conversation.id | WHERE total_tokens > 100000"},"timeField":"@timestamp","timeWindowSize":1,"timeWindowUnit":"h","size":0,"threshold":[0],"thresholdComparator":">","groupBy":"row"}}
+
+# rule 실행 기록: execute, new-instance, active-instance, recovered-instance 건수와 처음, 마지막 시각
+POST _query?format=txt
+{"query":"FROM .kibana-event-log-* | WHERE rule.id IN (\"notes-96-tool-fail\", \"notes-96-conv-tokens\") | STATS n = COUNT(*), t0 = MIN(@timestamp), t1 = MAX(@timestamp) BY rule.id, event.action | SORT rule.id, event.action"}
+
+# alert 문서: instance id, 상태, 연속 일치 횟수, 시작과 끝
+POST _query?format=txt
+{"query":"FROM .internal.alerts-stack.alerts-default-* | WHERE kibana.alert.rule.uuid IN (\"notes-96-tool-fail\", \"notes-96-conv-tokens\") | KEEP kibana.alert.rule.uuid, kibana.alert.instance.id, kibana.alert.status, kibana.alert.consecutive_matches, kibana.alert.start, kibana.alert.end"}
