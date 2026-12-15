@@ -1,7 +1,7 @@
 ---
 title: "Monitoring agent runs with traces and alerts: cost, failures, and gaps in the official examples"
 description: How to use the OpenTelemetry traces that Agent Builder writes to see the token cost and failures of agent runs. What the default settings record, how failures I caused on purpose show up in traces, what the official ES|QL alert examples catch and miss, and what the prebuilt dashboard leaves out, measured on Elastic Cloud Hosted 9.6.0.
-translatedFrom: 0ed35f6c61df03eff37c02560235bf79443c07a5
+translatedFrom: f5b6a9b6e73908f1529f15df1beea693713498cd
 sidebar:
   label: 11. Agent traces and alerts
   order: 11
@@ -16,6 +16,17 @@ Agent Builder writes an OpenTelemetry trace for every run. Below I used the trac
 - Measured on Elastic Cloud Hosted 9.6.0. I left the trace settings of a new space at their defaults.
 - Test definitions and results are in [`labs/search/agent-traces/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agent-traces). The normal runs are the evaluation runs in [`labs/search/rag-eval/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval).
 :::
+
+## Takeaways
+
+Here is what the results mean for monitoring agents in production. The evidence is in the sections below.
+
+1. **The response code does not tell you that an agent failed.** When a tool failed reading a missing index, the API returned 200, the agent span was Ok, and the agent answered "the index does not exist". To know about failures, look at span status in the traces, not at responses. ([Failing on purpose](#failing-on-purpose))
+2. **A tool span alert alone is not enough. Add an alert on chat spans.** Each kind of failure landed in a different place. A runtime tool error showed on the tool span, an error from bad tool arguments showed only on chat spans, and a rejected request left no trace at all. The official tool failure example caught the runtime error but missed both argument errors. A tool span alert plus alerts on chat span errors and tokens per conversation covers both failures that reach the traces. Look for rejected requests in the caller's logs. ([Running the official example alerts on these traces](#running-the-official-example-alerts-on-these-traces))
+3. **Tokens are both a cost and a failure signal.** The conversation that failed on bad arguments called the model 13 times and used close to six times the median of all 150 conversations (20,218). One tokens-per-conversation alert catches both runaway cost and repeated failure. Traces were also enough to count cost: the chat span token totals matched the agent usage in the workflow records exactly. ([Seeing run cost](#seeing-run-cost))
+4. **Do not use the official example thresholds as they are.** The 256,000 tokens per conversation and 20 runs conditions never fired in this lab. Measure the token distribution of normal conversations in your own environment first and set the threshold at a few times that.
+5. **How often you get notified depends on the time window and action frequency, not on the query.** The same row continued the same alert instead of creating a new one, and the alert recovered only after the 1-hour time window passed. If you notify only on status change, a repeat of the same failure within that hour goes unnoticed. If you need to hear about every failure, put the failure count in the message and notify on every run, or shorten the time window. ([How the rules actually fire](#how-the-rules-actually-fire))
+6. **Default traces are good for cost and latency, and stop there.** With the default settings, prompts are not recorded, agents and tools you created show as `custom` instead of their names, and IDs are hashes. The prebuilt dashboard has no panel for model call errors either. To go from an alert to the actual conversation and find the cause, you have to turn on name and ID recording. If you also turn on content recording, read access to the data stream becomes read access to conversations, so decide privileges first. ([What the traces record](#what-the-traces-record), [The prebuilt dashboard](#the-prebuilt-dashboard))
 
 ## What the traces record
 
@@ -105,7 +116,7 @@ The documentation states some limits itself. The agent error rate does not count
 
 The documentation's description of the tool failure example did not match what I measured on 9.6.0. It says, as of 9.5, that "Error on an `execute_tool` span is set only for argument and schema validation errors, not for errors the tool catches and returns as its result". On 9.6.0 I saw the opposite. A runtime error (the missing index) was recorded as Error, and an argument error produced no tool span at all. Whether the behavior changed in 9.6, or whether the documentation's validation errors refer to a different case, is unverified. Either way, an alert that only looks at tool spans misses argument errors.
 
-So I put failure alerts on chat spans, not tool spans. Both argument-error conversations left chat span Errors (4 and 12), and the abnormally high token counts came from the same conversations.
+So I add an alert on chat spans to the tool span alert. The tool span alert catches runtime errors, and chat spans catch argument errors. Both argument-error conversations left chat span Errors (4 and 12), and the abnormally high token counts came from the same conversations.
 
 ```esql
 FROM traces-agent_builder.otel-notes-96
@@ -157,7 +168,7 @@ Tokens, latency and tool errors are easy to see at a glance. Some things are not
 - **Agents appear as `custom-<hash>` instead of their names.** This comes from the default privacy settings. With several agents, keep a table that maps hashes to agents, or decide whether to turn on name recording.
 - **The 98.9% tool success rate does not know about argument errors.** A failure that never produced a tool span is in neither the numerator nor the denominator.
 
-Use the dashboard for cost and latency, and catch failures separately with the chat span rule above.
+Use the dashboard for cost and latency, and catch failures separately with the tool span and chat span rules above.
 
 ## Decision guide
 
