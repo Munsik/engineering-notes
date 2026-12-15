@@ -16,6 +16,17 @@ Agent Builder는 실행마다 OpenTelemetry trace를 남깁니다. 아래는 10�
 - 실험 정의와 결과는 [`labs/search/agent-traces/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agent-traces)에 있습니다. 정상 실행은 [`labs/search/rag-eval/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval)의 평가 실행입니다.
 :::
 
+## 결론부터
+
+실험 결과를 운영 판단으로 옮기면 이렇습니다. 근거는 각 절에 있습니다.
+
+1. **agent의 실패는 응답 코드로 알 수 없습니다.** tool이 없는 index를 읽어 실패해도 API는 200, agent span은 Ok였고, agent는 "index가 없습니다"라고 답했습니다. 실패를 알려면 응답이 아니라 trace의 span 상태를 봐야 합니다. ([일부러 실패시키기](#일부러-실패시키기))
+2. **tool span 알림만으로는 부족합니다. chat span 기준 알림을 같이 겁니다.** 실패 종류마다 trace에 남는 곳이 달랐습니다. 실행 중 tool 오류는 tool span에, 모델이 tool 인자를 잘못 만든 오류는 chat span에만 남았고, 요청 거부는 trace가 아예 없었습니다. 공식 문서의 tool 실패 알림 예제는 실행 중 오류는 잡았지만 인자 오류 두 번은 모두 놓쳤습니다. tool span 알림에 chat span 오류와 대화별 토큰 알림을 더하면 trace에 남는 두 가지를 다 잡고, 요청 거부는 호출하는 쪽 로그에서 봅니다. ([공식 예제 알림을 이 trace에 걸면](#공식-예제-알림을-이-trace에-걸면))
+3. **토큰은 비용이면서 실패 신호입니다.** 인자 오류로 실패한 대화는 모델을 13번 부르며 대화 150개의 가운데 값(20,218)의 여섯 배 가까운 토큰을 썼습니다. 대화별 토큰 알림 하나가 비용 폭주와 되풀이 실패를 같이 잡습니다. 비용도 trace만으로 셀 수 있었습니다. chat span 토큰 합이 workflow 기록의 agent usage와 정확히 같았습니다. ([실행 비용 보기](#실행-비용-보기))
+4. **공식 예제의 임계값은 그대로 쓰지 않습니다.** 대화당 256,000 토큰과 실행 20건 기준은 이 lab에서 한 번도 울리지 않았습니다. 자기 환경의 정상 대화 토큰 분포를 먼저 재고, 그 몇 배로 정합니다.
+5. **알림이 몇 번 오는지는 query가 아니라 time window와 action frequency가 정합니다.** 같은 행은 새 alert를 만들지 않고 같은 alert로 이어졌고, 1시간 time window가 지나서야 recovered가 됐습니다. 상태가 바뀔 때만 알림을 보내면 그 1시간 안에 같은 실패가 또 나도 알 수 없습니다. 실패마다 알아야 한다면 실패 건수를 메시지에 넣고 매 실행 알림을 받거나 time window를 줄입니다. ([rule이 실제로 어떻게 울리는가](#rule이-실제로-어떻게-울리는가))
+6. **기본 trace는 비용과 지연을 보는 데까지입니다.** 기본 설정에서는 프롬프트가 남지 않고, 직접 만든 agent와 tool은 이름 대신 `custom`으로, id는 hash로 남습니다. 미리 만든 대시보드에도 모델 호출 오류 패널이 없습니다. alert에서 실제 대화로 찾아가 원인을 보려면 이름과 id 기록을 켜야 하고, 내용까지 켜면 data stream 읽기 권한이 곧 대화 열람 권한이 됩니다. 켜기 전에 권한부터 정합니다. ([trace에 남는 것](#trace에-남는-것), [미리 만든 대시보드](#미리-만든-대시보드))
+
 ## trace에 남는 것
 
 trace는 space마다 `traces-agent_builder.otel-<space id>` data stream에 쌓입니다. 수집은 기본으로 켜져 있습니다. 대화 한 round가 trace 하나이고, 그 안에 agent 실행, 모델 호출, tool 호출이 span으로 들어갑니다.
@@ -104,7 +115,7 @@ POST kbn:/s/notes-96/api/agent_builder/tools
 
 tool 실패 예제의 문서 설명은 9.6.0 실측과 달랐습니다. 문서에는 9.5 기준으로 "`execute_tool` span의 Error는 인자와 schema 검증 오류에만 설정되고, tool이 잡아서 결과로 돌려준 오류는 설정되지 않는다"고 적혀 있습니다. 9.6.0에서는 반대였습니다. 실행 중 오류(없는 index)는 Error로 남았고, 인자 오류는 tool span 자체가 없었습니다. 9.6에서 동작이 바뀐 것인지, 문서의 검증 오류가 다른 경우를 말하는 것인지는 확인 필요입니다. 어느 쪽이든 tool span만 보는 알림은 인자 오류를 놓칩니다.
 
-그래서 저는 실패 알림을 tool span이 아니라 chat span 기준으로 겁니다. 두 인자 오류 대화 모두 chat span Error(4건, 12건)가 남았고, 비정상적으로 많은 토큰도 같은 대화에서 나왔습니다.
+그래서 저는 tool span 알림에 chat span 기준 알림을 더합니다. tool span 알림은 실행 중 오류를 잡고, 인자 오류는 chat span에서 잡습니다. 두 인자 오류 대화 모두 chat span Error(4건, 12건)가 남았고, 비정상적으로 많은 토큰도 같은 대화에서 나왔습니다.
 
 ```esql
 FROM traces-agent_builder.otel-notes-96
@@ -156,7 +167,7 @@ GenAI Settings의 Agent Builder Traces에서 space마다 `[Elastic] Agent Builde
 - **agent가 이름 대신 `custom-<hash>`로 나옵니다.** 기본 privacy 설정이기 때문입니다. agent가 여럿이면 hash와 agent를 맞춰 보는 표를 따로 두거나, 이름 기록을 켤지 정합니다.
 - **tool 성공률 98.9%는 인자 오류를 모릅니다.** tool span이 생기지 않은 실패는 분모에도 분자에도 없습니다.
 
-대시보드는 비용과 지연을 보는 데 쓰고, 실패는 위의 chat span 기준 rule로 따로 잡습니다.
+대시보드는 비용과 지연을 보는 데 쓰고, 실패는 위의 tool span과 chat span rule로 따로 잡습니다.
 
 ## 판단 기준 요약
 
