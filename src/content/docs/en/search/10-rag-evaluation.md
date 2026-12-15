@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG and agent answers: deterministic checks, LLM judges, regression alerts"
 description: How to tell with numbers whether the answers of a RAG setup or an Agent Builder agent got worse. Building a question set, scoring with deterministic checks and an LLM judge, validating the judge against hand labels and other judge models, and storing scores with Workflows so a drop raises an alert, measured on Elastic Cloud Hosted 9.6.0.
-translatedFrom: 0ed35f6c61df03eff37c02560235bf79443c07a5
+translatedFrom: f5b6a9b6e73908f1529f15df1beea693713498cd
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
@@ -19,6 +19,18 @@ Below I scored four configurations with 36 questions, swapped the judge across t
 - The manual is the same fictional internal IT operations manual as in [06](../06-retrieval-layer/): 18 documents, 65 sections, written in Korean.
 - Test definitions and results are in [`labs/search/rag-eval/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval).
 :::
+
+## Takeaways
+
+Here is what the results mean for running an evaluation in production. The evidence is in the sections below.
+
+1. **Do not treat judge scores as a quality number until you have validated the judge.** I scored the same 36 answers with three judge models and got 33, 29 and 20 marked correct. I labeled 72 answers by hand and checked how well each judge agreed before trusting any of them. When you change the judge model, set a new baseline and do not compare with scores from before the change. ([How far can you trust the judge?](#how-far-can-you-trust-the-judge))
+2. **Give the judge the source text the answer cited, not only the reference answer.** A judge that saw only the reference answer marked answers wrong for adding content that is in the manual, and its agreement with the hand labels ranged from 21 to 33 depending on the model. With the cited sections included, all three judges agreed on 34 or 35. In this experiment, what the judge could see mattered more than which model did the judging. ([Judging with the cited passages](#judging-with-the-cited-passages))
+3. **Keep a correctness score and an attribution score separately.** The configuration that passed whole documents got most key facts right, but added content from other sections and cited only one section. The correctness rubric showed a clear drop with only one judge. The grounded rubric had all three judges scoring it 3 to 8 lower. When you change chunking or the search unit, source accuracy degrades before correctness does. If users see the sources on screen, the attribution score is the number that catches the regression.
+4. **Deterministic checks are a pass gate, not a quality score.** Rule-based checks on cited IDs and required phrases did not catch the regression I built at all. They cost nothing and their results do not move, so use them to block large failures such as answers with no citations or answers to questions the manual does not cover. ([Deterministic checks saturate quickly](#deterministic-checks-saturate-quickly))
+5. **A regression alert produces false alarms until you measure the noise.** Rescoring the same answers moved the score by about one question (2.8 percentage points), and regenerating the answers moved it by two (5.6 points). The daily evaluation did fire on a day when nothing had changed. With 36 questions, do not act on differences under 5 points. Put the threshold below the lowest score of an unchanged configuration and decide on consecutive drops or an average. If you need to see small differences, add questions. ([Storing scores and alerting on drops](#storing-scores-and-alerting-on-drops))
+6. **Most of the evaluation cost is the agent's answers, not the judge.** Counting tokens, running both judges with Sonnet 5 came to about 12% of the agent's input. Validation with two judges or repeated scoring of the same answers is cheap. To cut cost, reduce the number of questions and how often you regenerate answers. ([Cost](#cost))
+7. **Record the model that actually ran next to each result.** In 9.6.0, `ai.prompt` ignored `inference-id` without an error. If I had trusted the setting, every cross-judge comparison would have been the same model compared with itself. Set the model with `connector-id` and store `metadata.usage.connectorId` from the step execution with the score.
 
 ## Evaluation set
 
