@@ -1,0 +1,60 @@
+---
+// 한국어 원문의 추천 순서를 두 언어가 공유합니다. 링크는 현재 언어로 발행한 글만 만듭니다.
+import Footer from '@astrojs/starlight/components/Footer.astro';
+import { getCollection } from 'astro:content';
+import { baseIdOf, localizedId, toLocale } from '../lib/i18n.mjs';
+import { findCollection } from '../site-areas.mjs';
+
+const route = Astro.locals.starlightRoute;
+const locale = toLocale(route.locale);
+const id = baseIdOf(route.id);
+const collection = findCollection(id);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+async function relatedArticles() {
+	if (!collection || collection.dir === id || route.isFallback) return [];
+	const docs = await getCollection('docs', ({ data }) => !data.draft);
+	const byId = new Map(docs.map((d) => [d.id, d]));
+	const source = byId.get(id);
+	if (!source) return [];
+	const targets = source.data.related ?? [];
+	const results: typeof docs = [];
+	for (const target of targets) {
+		const group = findCollection(target);
+		if (target === id || !group || target === group.dir || !byId.has(target)) {
+			throw new Error(`Invalid related article: ${id} -> ${target}`);
+		}
+		const doc = byId.get(localizedId(target, locale));
+		if (doc) results.push(doc);
+	}
+	// 새 글에 별도 추천이 없거나 번역이 부족하면 같은 시리즈에서 가까운 글로 보완합니다.
+	if (results.length < 3) {
+		const dir = localizedId(collection.dir, locale);
+		const distance = (order = 0) => Math.abs(order - (source.data.sidebar?.order ?? 0));
+		const siblings = docs.filter((d) => d.id.startsWith(dir + '/') && d.id !== route.id &&
+			d.id !== dir + '/index' && !results.includes(d));
+		siblings.sort((a, b) => distance(a.data.sidebar?.order) - distance(b.data.sidebar?.order) || a.id.localeCompare(b.id));
+		results.push(...siblings.slice(0, 3 - results.length));
+	}
+	return results;
+}
+const articles = await relatedArticles();
+const label = locale === 'en' ? 'Related articles' : '함께 읽을 글';
+---
+{articles.length > 0 && (
+	<nav aria-label={label} data-related data-pagefind-ignore>
+		<strong>{label}</strong>
+		<ul>
+			{articles.map((doc) => (
+				<li><a href={`${base}/${doc.id}/`}>{doc.data.title}</a></li>
+			))}
+		</ul>
+	</nav>
+)}
+<Footer />
+
+<style>
+	nav { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--sl-color-gray-5); }
+	ul { padding-inline-start: 1.2rem; margin-block: 0.5rem 0; }
+	a { display: inline-block; padding-block: 0.3rem; overflow-wrap: anywhere; }
+</style>

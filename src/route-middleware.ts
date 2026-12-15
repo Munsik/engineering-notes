@@ -1,7 +1,7 @@
 // 페이지마다 sidebar를 그 페이지가 속한 영역으로 좁히고, 검색엔진과 AI agent가 읽는 정보를 붙입니다.
 // - sidebar: astro.config.mjs는 영역마다 그룹을 하나씩 만듭니다. 여기서 지금 페이지가 속한 영역(또는 About)
 //   그룹의 내용만 남깁니다. 다른 영역으로는 sidebar 맨 위 영역 목록(src/components/Sidebar.astro)으로 이동합니다.
-// - <title>: 컬렉션 글은 "글 제목 | 컬렉션 topic"으로 만듭니다(site-areas.mjs의 topic).
+// - <title>: 글에는 제품과 주제를 포함한 제목을 사용합니다. 컬렉션에는 영역을 붙입니다.
 // - 공유 미리보기: og:image, twitter:image, og:title
 // - 글 날짜: article:published_time, article:modified_time (git 이력 기준)
 // - Markdown 원문: <link rel="alternate" type="text/markdown">로 같은 글의 .md 주소를 알려 줍니다.
@@ -139,7 +139,7 @@ export const onRequest = defineRouteMiddleware(async (context) => {
     route.sidebar = prune(route.sidebar);
   }
 
-  // 1. <title>과 og:title. 컬렉션 글은 topic을, 컬렉션 개요는 영역 이름을, 홈은 사이트가 다루는 범위를 붙입니다.
+  // 1. 글 제목과 검색 제목을 일치시키고, 컬렉션 개요에만 영역 이름을 덧붙입니다.
   if (!baseId) setTitle(pageHead, `${route.siteTitle} | ${homeTitleSuffix[locale]}`);
   // 컬렉션 개요는 소속 영역 이름을 붙입니다. 예: "수집 | Elastic Stack"
   if (isCollectionIndex && areaEntry) {
@@ -147,10 +147,9 @@ export const onRequest = defineRouteMiddleware(async (context) => {
     setTitle(pageHead, fullTitle);
     setMeta(pageHead, 'property', 'og:title', fullTitle);
   }
-  if (isArticle && text) {
-    const fullTitle = `${title} | ${text.topic}`;
-    setTitle(pageHead, fullTitle);
-    setMeta(pageHead, 'property', 'og:title', fullTitle);
+  if (isArticle) {
+    setTitle(pageHead, title);
+    setMeta(pageHead, 'property', 'og:title', title);
   }
 
   // 2. 공유 미리보기 이미지. 영역, 컬렉션, About 페이지는 제목이 들어간 이미지(src/pages/og/)를, 홈은 기본 이미지를 씁니다.

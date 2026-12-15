@@ -128,6 +128,7 @@ export default defineConfig({
         // sidebar 맨 위에 영역 목록을, 글 제목 위에 "영역 › 컬렉션" 위치 표시를 붙입니다.
         Sidebar: './src/components/Sidebar.astro',
         PageTitle: './src/components/PageTitle.astro',
+        Footer: './src/components/ArticleFooter.astro',
       },
       sidebar: [
         ...areaGroups,

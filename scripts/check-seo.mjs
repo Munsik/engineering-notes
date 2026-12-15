@@ -31,7 +31,17 @@ for (const { loc } of entries('sitemap-index.xml', 'sitemapindex', 'sitemap')) {
   }
 }
 
+// 실제 정적 HTML을 순회합니다. script 안의 JSON 문자열은 링크로 세지 않습니다.
+function* elements(node) {
+  if (node.tagName) yield node;
+  for (const child of node.childNodes ?? []) yield* elements(child);
+}
 const pages = new Map();
+const articles = new Map();
+const directories = new Map();
+const related = new Map();
+const headlines = new Set();
+const articleGroups = new Map();
 for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/)index\.html$/.test(f))) {
   const path = file.slice(0, -'index.html'.length).replaceAll('\\', '/');
   const url = absolute(path);
@@ -59,6 +69,18 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/
     .map((el) => JSON.parse(el.childNodes[0].value));
   assert.ok(schema.length, `JSON-LD 누락: ${url}`);
   const base = baseIdOf(id);
+  const nodes = [...elements(html)];
+  const marked = (attribute) => nodes.find((el) => el.attrs.some((a) => a.name === attribute));
+  const targets = (attribute) => {
+    const group = marked(attribute);
+    if (!group) return [];
+    return [...elements(group)].filter((el) => el.tagName === 'a').map((el) => {
+      const { href } = attributes(el);
+      assert.ok(href, `링크 주소 누락: ${url}`);
+      return new URL(href, url).href;
+    });
+  };
+  if (!base) directories.set(locale, targets('data-article-directory'));
   const collection = findCollection(base);
   if (!collection || base === collection.dir) continue;
   const article = schema.find((item) => [item['@type']].flat().includes('Article'));
@@ -66,7 +88,22 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/
   assert.equal(article.inLanguage, locale, file);
   assert.ok(article.author?.['@id'] && article.headline && article.description, file);
   assert.equal(article.dateModified, listed.get(url), file);
+  const value = (node) => node?.childNodes.map((n) => n.value ?? '').join('').trim();
+  assert.equal(value(tags('title')[0]), article.headline, file);
+  assert.equal(value(nodes.find((n) => n.tagName === 'h1')), article.headline, file);
+  assert.ok(!headlines.has(article.headline), `중복 글 제목: ${url}`);
+  headlines.add(article.headline);
+  assert.equal(value(marked('data-article-summary')), article.description, file);
+  assert.deepEqual(tags('meta').map(attributes).filter((m) => m.name === 'description').map((m) => m.content),
+    [article.description], file);
+  const key = locale + '/' + collection.dir;
+  const group = articleGroups.get(key) ?? [];
+  group.push(url);
+  articleGroups.set(key, group);
+  articles.set(url, locale);
+  related.set(url, targets('data-related'));
   const markdown = read(`${id}.md`);
+  assert.ok(markdown.startsWith(`# ${article.headline}\n\n> ${article.description}\n`), file);
   assert.ok(markdown.includes(`- URL: ${url}\n`), file);
   if (locale === 'en') {
     const source = absolute(`${base}/`);
@@ -84,4 +121,25 @@ for (const url of listed.keys()) {
   assert.equal(links.length, Object.keys(expected).length, url);
   assert.deepEqual(Object.fromEntries(links.map((l) => [l.hreflang, l.href])), expected, url);
 }
+for (const locale of new Set(articles.values())) {
+  const urls = [...articles.keys()].filter((url) => articles.get(url) === locale);
+  const directory = directories.get(locale);
+  assert.ok(directory, `홈 글 목록 누락: ${locale}`);
+  assert.deepEqual(directory.sort(), [...urls].sort(), `홈 글 목록 오류: ${locale}`);
+  const feed = read(locale === 'en' ? 'en/rss.xml' : 'rss.xml');
+  assert.equal(XMLValidator.validate(feed), true, `RSS 오류: ${locale}`);
+  const items = xml.parse(feed).rss.channel.item;
+  assert.deepEqual([items].flat().map((item) => item.link).sort(), urls.sort(), `RSS 글 목록 오류: ${locale}`);
+}
+for (const group of articleGroups.values()) {
+  for (const url of group) {
+    const targets = related.get(url);
+    assert.ok(targets.length >= Math.min(3, group.length - 1) && targets.length <= 3, `추천 개수 오류: ${url}`);
+    assert.equal(new Set(targets).size, targets.length, `중복 추천: ${url}`);
+    for (const to of targets) {
+      assert.ok(to !== url && articles.get(to) === articles.get(url), `잘못된 추천: ${url} -> ${to}`);
+    }
+  }
+}
+console.log(`글 ${articles.size}개, 관련 글 링크 ${[...related.values()].flat().length}개, 언어별 홈과 RSS 검사 통과`);
 console.log(`SEO 검사 통과: 공개 HTML ${pages.size}개, 사이트맵 URL ${listed.size}개`);

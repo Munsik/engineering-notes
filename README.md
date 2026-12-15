@@ -50,7 +50,7 @@ src/content/docs/          사이트 본문 (한국어 원본)
 src/site-areas.mjs         영역과 컬렉션 목록 (sidebar, 홈 카드, llms.txt, RSS가 여기서 만들어짐)
 src/site-upcoming.mjs      예정 주제
 labs/                      글에 쓴 실험 코드, 설정, Dev Tools 요청 묶음, 결과
-scripts/                   링크 검사, 번역 상태 검사
+scripts/                   링크·번역·SEO 검사, 검색 실적 CSV 집계
 templates/                 새 글 작성용 템플릿
 planning/                  작업 계획, TO-DO, 용어와 문체 기준 (사이트에 배포되지 않음)
 ```
@@ -76,7 +76,9 @@ npm run check:links          # 내부 링크와 anchor 검사
 npm run check:translations   # 원본보다 오래된 영어 번역 검사
 ```
 
-PR에서는 GitHub Actions가 빌드와 링크 검사를 돌리고, `main`에 머지하면 빌드해 GitHub Pages에 배포합니다.
+PR과 배포 전에 빌드, 내부 링크, SEO 검사를 실행합니다. 각 글의 제목과 요약은 화면, JSON-LD와 Markdown에 함께 표시됩니다. 한국어 원문의 `related`에 같은 언어로 연결할 글의 기본 경로를 최대 세 개 적습니다. 각 경로에서 언어 접두어, 확장자, 앞뒤 슬래시는 뺍니다. 추천이 부족하면 같은 시리즈의 가까운 글을 연결합니다.
+
+검색 노출과 AI 답변 출처를 확인하는 절차는 [검색 측정 가이드](planning/search-measurement.md)에 있습니다.
 
 ### License
 

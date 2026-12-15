@@ -92,6 +92,10 @@ const stale = isTranslation && translationStatus(entry.filePath, entry.data.tran
 	)
 }
 
+{collection && id !== collection.dir && !route.isFallback && entry.data.description && (
+	<p class="article-summary" data-article-summary>{entry.data.description}</p>
+)}
+
 <script>
 	// Markdown 원문을 받아 클립보드에 복사합니다. 결과는 버튼 글자로 잠시 알려 줍니다.
 	document.querySelectorAll<HTMLButtonElement>('[data-en-copy-md]').forEach((button) => {
@@ -110,6 +114,14 @@ const stale = isTranslation && translationStatus(entry.filePath, entry.data.tran
 </script>
 
 <style>
+	.article-summary {
+		margin: 1.25rem 0 0;
+		padding-inline-start: 1rem;
+		border-inline-start: 3px solid var(--sl-color-text-accent);
+		line-height: 1.7;
+		overflow-wrap: anywhere;
+		color: var(--sl-color-gray-1);
+	}
 	.en-title-bar {
 		display: flex;
 		flex-wrap: wrap;
