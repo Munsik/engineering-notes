@@ -36,6 +36,7 @@ const homeTitleSuffix = {
 
 const person = {
   '@type': 'Person',
+  '@id': `${author.url}#author`,
   name: author.name,
   alternateName: author.alternateName,
   jobTitle: author.jobTitle,
@@ -62,7 +63,7 @@ const setTitle = (head: HeadEntry[], content: string) => {
 const jsonLd = (data: object): HeadEntry => ({
   tag: 'script',
   attrs: { type: 'application/ld+json' },
-  content: JSON.stringify({ '@context': 'https://schema.org', ...data }),
+  content: JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c'),
 });
 
 const breadcrumb = (items: { name: string; url: string }[]) => ({
@@ -101,6 +102,14 @@ export const onRequest = defineRouteMiddleware(async (context) => {
     }
   }
   const pageHead = route.head;
+  // 한국어와 영어 구독자가 각 페이지의 언어로 발행되는 글을 받도록 합니다.
+  pageHead.push({
+    tag: 'link',
+    attrs: {
+      rel: 'alternate', type: 'application/rss+xml', title: route.siteTitle,
+      href: new URL(locale === 'en' ? 'en/rss.xml' : 'rss.xml', siteUrl).href,
+    },
+  });
 
   const { title, description } = route.entry.data;
   const collection = findCollection(baseId);
@@ -168,7 +177,7 @@ export const onRequest = defineRouteMiddleware(async (context) => {
   // 4. 날짜
   const dates = gitDates(entry.filePath);
   const published = dates.published?.toISOString();
-  const modified = (route.lastUpdated ?? dates.modified)?.toISOString();
+  const modified = (dates.modified ?? route.lastUpdated)?.toISOString();
   if (isArticle) {
     if (published) setMeta(pageHead, 'property', 'article:published_time', published);
     if (modified) setMeta(pageHead, 'property', 'article:modified_time', modified);
@@ -256,7 +265,12 @@ export const onRequest = defineRouteMiddleware(async (context) => {
     const collectionUrl = pageUrl(loc(collection.dir));
     pageHead.push(
       jsonLd({
-        '@type': 'TechArticle',
+        '@type': ['Article', 'TechArticle'],
+        '@id': `${url}#article`,
+        articleSection: collectionTitle,
+        ...(locale === 'en' && translatedIds.has(baseId)
+          ? { translationOfWork: { '@id': `${pageUrl(baseId)}#article` } }
+          : {}),
         headline: title,
         description,
         url,

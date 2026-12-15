@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "node scripts/format-sitemap.mjs",
+    "check:seo": "node scripts/check-seo.mjs",
     "preview": "astro preview",
     "check:links": "node scripts/check-links.mjs",
     "check:translations": "node scripts/check-translations.mjs"
@@ -24,5 +26,9 @@
     "satori": "^0.63.2",
     "sharp": "^0.35.5",
     "starlight-image-zoom": "^0.16.3"
+  },
+  "devDependencies": {
+    "fast-xml-parser": "5.12.1",
+    "parse5": "8.1.1"
   }
 }

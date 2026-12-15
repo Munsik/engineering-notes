@@ -116,11 +116,6 @@ export default defineConfig({
         ...verificationMeta,
         // 검색 결과와 Discover에서 큰 미리보기 이미지를 허용합니다.
         { tag: 'meta', attrs: { name: 'robots', content: 'max-image-preview:large' } },
-        // 새 글 피드와 AI agent용 요약 파일을 찾을 수 있게 알려 줍니다.
-        {
-          tag: 'link',
-          attrs: { rel: 'alternate', type: 'application/rss+xml', title: 'Engineering Notes', href: '/engineering-notes/rss.xml' },
-        },
         {
           // Apply the saved TOC width before the first paint so pages do not jump.
           tag: 'script',
