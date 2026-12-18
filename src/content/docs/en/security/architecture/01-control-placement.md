@@ -76,7 +76,7 @@ Minutes start at 9 a.m. The grant is valid from minute 0 up to but excluding min
 
 One of the four expired jobs, D3, arrived at intake at minute 10. Every configuration denied it there. D2 was due at minute 10, B2 and P2 at minute 11. All three still had approval at extraction at minute 2. Both placement and timing changed. If the ledger can veto every dispatch at the last moment, compare it as another candidate. This experiment did not test that design.
 
-The shared service denied D2 and B2 and held B3 when its lookup failed. The direct integration skipped that check. **P2 received receipt 27 and P3 received receipt 28.** P2 had expired. P3 was still within its time window, but the sender could not verify approval. Treating both as confirmed unauthorized exports would give the analyst a misleading starting point.
+The shared service denied D2 and B2 and held B3 when its lookup failed. The direct integration skipped that check. **The receiver logged P2 as 27 and P3 as 28.** P2 had expired. P3 was still within its time window, but the sender could not verify approval. The analyst should check the approval ledger for P3 before deciding whether the export was authorized.
 
 Checking only the direct integration stopped P2 and P3 but left D2, B2 and B3. Relative to intake alone, the shared check prevented three receipts that policy required us to deny or hold. The direct check prevented two. This counts policy exceptions, giving each job equal weight. A failed lookup has a different meaning from a known expiry. If only expiry matters, the reduction is two versus one. The mix of test cases determines the difference. It tells us neither traffic volumes nor incident probabilities.
 
