@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
 description: "An export was approved when the ledger released the records. Approval expired in the queue. Follow two jobs scheduled for 09:11 to decide where to check again."
-translatedFrom: 23691b0f9aa622e9d6db1fc87d884ff7abad8b85
+translatedFrom: f63786b91b0fff941aa34f8d4ca8b66f826960e2
 head:
   - tag: script
     attrs:
@@ -102,7 +102,7 @@ Every configuration checks approval at intake. The table counts new records at t
 - **What if only the screen changes?** The sender also denies screen job D2 at 09:10. Batch and direct jobs follow their original routes.
 - **Which sender covers more of these jobs?** The shared service denies screen job D2 and batch job B2 and holds batch job B3. Checking only the direct integration stops direct jobs P2 and P3 but lets those other three through.
 
-Compared with intake alone, the shared check prevented **three** deliveries that should have been denied or held. The direct check prevented **two**. Counting only expired jobs gives two versus one. The mix of cases determines that difference. These counts cannot tell us the likelihood or cost of a real incident.
+With intake alone, five jobs arrived that should have been denied or held. The shared check prevented **three** of those deliveries. The direct check prevented **two**. Counting only expired jobs gives two versus one. The mix of cases determines that difference. These counts cannot tell us the likelihood or cost of a real incident.
 
 ## What if even one delivery is unacceptable?
 

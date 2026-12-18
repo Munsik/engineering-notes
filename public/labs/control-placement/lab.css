@@ -36,3 +36,17 @@
   .sl-markdown-content:has(#placement-lab) table { width:100%; display:table; table-layout:fixed }
   .sl-markdown-content:has(#placement-lab) table :is(td,th):first-child { width:34% }
 }
+#placement-lab [data-controls] { border-top:1px solid var(--edge); padding-top:.85rem; margin-top:1rem }
+#placement-lab :is([data-context],.cp-action) { background:var(--sl-color-gray-6); padding:.75rem; border-radius:.45rem }
+#placement-lab [data-question] label { display:block; cursor:pointer; margin-top:.8rem }
+#placement-lab small { display:block; margin-top:.25rem; color:var(--sl-color-gray-2); font-size:.88rem }
+#placement-lab [data-summary] { scroll-margin-block:6rem 1rem }
+#placement-lab [data-summary]:not(:empty) { margin-top:1rem }
+#placement-lab table :is(td,th):nth-child(2) { white-space:nowrap; width:5.5rem }
+#placement-lab table :is(td,th) { vertical-align:middle }
+@media (width < 50rem) {
+  .sl-markdown-content:has(#placement-lab) table :is(td,th) { font-size:.87rem; padding:.46rem .24rem; overflow-wrap:anywhere; white-space:normal }
+  #placement-lab table :is(td,th):nth-child(2) { width:4.25rem }
+  :lang(ko) #placement-lab { word-break:keep-all }
+  #placement-lab select { padding-inline:.25rem }
+}
