@@ -19,6 +19,7 @@ sidebar:
 - 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. index는 [06](../06-retrieval-layer/)의 절 단위 index(`jina-embeddings-v5-text-small`)를 그대로 쓰고, 검색은 linear(lexical 0.3, semantic 0.7) + `jina-reranker-v3`입니다. 답을 만든 LLM은 EIS의 Anthropic Claude Haiku 4.5(`.anthropic-claude-4.5-haiku-completion`)입니다.
 - 질문 8개짜리 작은 실험입니다. 어떤 단위가 어떤 실패를 만드는지 보는 용도입니다.
 - 실험 코드와 결과는 [`labs/search/context-assembly/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-assembly)에 있습니다.
+- Elasticsearch 9.6.0의 검색 결과로 문맥 길이를 바꿔 가며 로컬 Ollama의 응답과 토큰 수를 두 차례 확인했습니다.
 :::
 
 ## context 조립 단계

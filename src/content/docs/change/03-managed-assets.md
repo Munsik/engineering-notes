@@ -19,6 +19,7 @@ sidebar:
 - 명령 모음은 [`labs/change/managed-assets.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/managed-assets.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 공용 lab이라 `logs@custom`과 data stream `@custom` pipeline은 다른 이름으로 만들어 요청이 받아지는지와 pipeline 동작(`_simulate`)만 확인했습니다.
 - 9.6.0의 metrics data stream lifecycle 전환은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0 lab에서 따로 만든 time series data stream으로 확인했습니다. 요청은 [`labs/change/metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/metrics-lifecycle-96.console)에 있습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 logs@custom 추가·제거 전후의 세대별 매핑도 두 차례 확인했습니다.
 :::
 
 ## managed 자산은 누가 언제 덮어쓰나

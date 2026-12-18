@@ -17,6 +17,7 @@ API key는 만들기 쉽고, 만료를 정하지 않으면 영원히 남습니�
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 이 lab은 여러 사람이 데모용으로 쓰는 공용 환경이라, key 목록 통계는 오래 쓴 환경의 예로 봐 주세요.
 - 실험 코드와 결과는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 계정 삭제와 소유 키 무효화의 차이도 두 차례 확인했습니다.
 :::
 
 ## key의 세 종류

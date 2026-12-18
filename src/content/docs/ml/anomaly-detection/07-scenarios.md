@@ -17,6 +17,7 @@ field 이름과 숫자는 각자 환경에 맞게 바꿔서 쓰세요.
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 제공 job 설정은 GitHub [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) main 브랜치를 2026년 11월에 봤습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었고, `low_count` detector는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0의 Kibana module 정의로 확인했습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 합성 데이터로 구성한 12개 탐지·예측 시나리오도 두 차례 확인했습니다.
 :::
 
 | # | 시나리오 | 구성 |

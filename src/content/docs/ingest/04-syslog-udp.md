@@ -17,6 +17,7 @@ UDP는 받았다는 확인을 돌려주지 않습니다. 그래서 수신 쪽이
 :::note[기준]
 - Elastic Agent 9.x(Custom UDP Logs, syslog를 받는 integration), Linux 수신 서버 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 설정 예시는 [`labs/ingest/syslog-udp/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp)에 있습니다. 송신 속도별 drop 비율 같은 실측 수치는 하드웨어와 네트워크에 따라 크게 달라 넣지 않았습니다. 같은 방법으로 직접 재는 절차를 적었습니다.
+- 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 전송 경로와 부하에 따른 UDP 누락률도 두 차례 확인했습니다.
 :::
 
 ## 먼저 받아들일 전제

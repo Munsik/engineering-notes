@@ -18,6 +18,7 @@ Kibana 9.5에서 Dashboards API가 GA가 되면서 dashboard를 읽기 쉬운 JS
 - Terraform의 `elasticstack_kibana_dashboard` 리소스는 tech preview입니다.
 - 스크립트, 예시 dashboard, GitHub Actions workflow는 [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code)에 있습니다. 스크립트가 보내는 `PUT`과 `GET` 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 같은 순서로 호출해 확인했고, 당시에는 셸 문법만 확인했습니다. 아래는 9.6.0에서 스크립트를 직접 실행한 결과입니다.
 - Export JSON 화면은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 다시 캡처했습니다.
+- 로컬 Kibana 9.6.0 환경에서 대시보드 배포와 변경 감지, 복구도 두 차례 확인했습니다.
 :::
 
 ## 무엇이 달라졌나

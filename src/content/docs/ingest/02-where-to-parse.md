@@ -19,6 +19,7 @@ sidebar:
 - failure store는 Stack 9.1부터 GA입니다. 9.2부터는 새로 만드는 `logs-*-*` data stream에 기본으로 켜져 있습니다([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)).
 - Streams는 Stack 9.1 preview, 9.2부터 GA입니다.
 - 처리량 비교는 하지 않았습니다. 같은 패턴이라도 하드웨어와 데이터에 따라 결과가 크게 달라 공개 수치로서 의미가 약하기 때문입니다. 직접 측정하는 방법은 [07](../07-collector-sizing/)에 정리했습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 실패 문서 60건의 재처리도 두 차례 확인했습니다.
 :::
 
 ## 세 가지 위치

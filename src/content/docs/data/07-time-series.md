@@ -19,6 +19,7 @@ fingerprint로 중복을 막는 방법은 쓸 수 없고, 수집기가 몇 시�
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB)에서 했습니다. 시간 범위, 중복, 과거 index 실험은 basic 라이선스로, 저장 크기는 basic과 trial 양쪽으로, downsample은 trial로 했습니다. 실험 코드와 결과는 [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/time-series)에 있습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 저장 모드별 크기와 5분 다운샘플링도 두 차례 확인했습니다.
 :::
 
 ## TSDS의 구조

@@ -20,6 +20,7 @@ anomaly detection을 켜고 몇 달이 지나면 대개 둘 중 하나가 됩니
 - Kibana의 Stack Management **Alerts** 페이지는 9.5.5 화면에 **Technical preview**로 표시됩니다. [공식 문서](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts)에서 technical preview는 목록 필터 기능이고, **Acknowledge**는 Stack 9.4, alert tag는 9.3, alert 단위 snooze는 9.5부터 GA입니다.
 - 소스 코드로 확인한 내용은 Elasticsearch main 브랜치 기준이고, 본문에 파일 이름을 적었습니다.
 - 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. Agent Builder로 job을 만드는 기능은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 직접 실행했고, 만든 job과 datafeed는 확인 뒤 지웠습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 미판정 경보가 포함된 정탐 비율 계산도 두 차례 확인했습니다.
 :::
 
 ## 운영 루프

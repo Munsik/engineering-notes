@@ -24,6 +24,7 @@ vector 검색을 붙였는데 답이 엉뚱하다는 문의는 대개 모델 문
 - 실험 코드, 문서 묶음, 결과는 [`labs/search/retrieval-layer/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/retrieval-layer)에 있습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+- 로컬 Elasticsearch 9.6.0 환경에서 두 로컬 임베딩 모델의 검색 순위와 RRF 결과도 두 차례 확인했습니다.
 :::
 
 ## 검색 계층의 구성 요소

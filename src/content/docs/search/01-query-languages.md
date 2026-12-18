@@ -18,6 +18,7 @@ sidebar:
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages)에 있습니다.
 - 본문의 Dev Tools 요청은 [`labs/search/console/01-query-languages.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 일곱 가지 표현이 반환하는 문서 ID도 두 차례 확인했습니다.
 :::
 
 ## 일곱 가지 언어

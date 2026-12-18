@@ -18,6 +18,7 @@ sidebar:
 - 점검 명령은 [`labs/change/upgrade-precheck.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console)에 있습니다.
 - 점검 명령은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 업그레이드 전 snapshot은 lab data stream과 feature state로 범위를 줄여 만들었고, Kibana feature state 복원은 공용 Kibana의 저장 객체를 덮어쓰므로 실행하지 않았습니다.
 - [9.x에서 알려진 문제](#9x에서-알려진-문제)는 2026년 12월에 known issues 문서와 release notes로 확인했습니다. 그중 `simple_pattern` tokenizer는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0 lab에서 확인했고([`labs/change/simple-pattern-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)), 8.x에서 올리는 과정은 재현하지 않았습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 8.19.10 스냅샷 복원과 메이저 업그레이드도 두 차례 확인했습니다.
 :::
 
 ## 되돌릴 수 없는 이유

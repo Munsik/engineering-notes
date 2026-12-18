@@ -16,6 +16,7 @@ role은 사람 수가 아니라 업무(무엇을 하는가)와 데이터 경계(
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 여러 role이 합쳐질 때의 동작과 Discover 권한 이름은 Elastic Cloud Hosted 9.5.5에서 API key의 role descriptor로 확인했습니다. 실측 코드는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 여러 역할을 합쳤을 때 문서와 필드가 보이는 범위도 두 차례 확인했습니다.
 :::
 
 ## 권한의 세 층

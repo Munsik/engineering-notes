@@ -19,6 +19,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB)에서 basic 라이선스로 했습니다. 실험 코드와 결과는 [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/mappings-and-fields)에 있습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 동적 매핑과 사전 매핑의 첫 쓰기 비용도 두 차례 확인했습니다.
 :::
 
 ## 필드가 비용이 되는 지점

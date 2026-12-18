@@ -19,6 +19,7 @@ vector 검색은 색인할 때 쓴 모델과 검색할 때 쓴 모델이 같아�
 - 모델은 [06](../06-retrieval-layer/)과 같이 EIS의 Jina 모델 기준입니다. 같은 원리가 다른 embedding 제공자에도 적용됩니다.
 - 실측은 Elastic Cloud Hosted 9.5.5에서 Kibana console proxy로 했습니다. 06의 문서 묶음과 질의 36개를 그대로 씁니다.
 - 실험 코드와 결과는 [`labs/search/model-dependency/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency)에 있습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 모델 전환과 복귀 시간, 검색 품질도 두 차례 확인했습니다.
 :::
 
 ## 모델에 의존하는 지점

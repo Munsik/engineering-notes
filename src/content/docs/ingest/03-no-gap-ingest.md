@@ -17,6 +17,7 @@ sidebar:
 :::note[기준]
 - Elastic Agent, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 설정 예시는 [`labs/ingest/no-gap/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap)에 있습니다. 출력과 integration 변경 때 다시 읽는지는 Elastic Cloud Hosted 9.5.5의 Fleet에 Docker로 띄운 Elastic Agent 9.5.5 한 대로 확인했습니다. 장애 주입 결과 수치는 넣지 않았습니다. 유실과 중복은 환경마다 달라서, 각자 [05](../05-count-reconciliation/)의 방법으로 직접 재기를 권합니다.
+- 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 Logstash 한 대를 중지했을 때의 누락과 중복도 두 차례 확인했습니다.
 :::
 
 ## 끊김은 어디서 생기나
