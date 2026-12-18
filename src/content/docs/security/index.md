@@ -17,11 +17,36 @@ description: 어떤 반출을 먼저 조사하고 어디서 승인을 다시 확
 | 승인 이력을 조회할 수 없을 때도 경보를 띄워야 할까? | [경보 분류 실습](../security-detection/01-what-to-detect/#triage-lab)에서 차단된 시도와 실제로 전송된 경우를 비교합니다. |
 | 조건을 추가하면 오탐이 줄어들까? | [룰 비교 실습](../security-detection/01-what-to-detect/#rule-lab)에서 조건을 바꾸며 새로 탐지한 건과 놓친 건을 확인합니다. |
 
-두 실습 모두 가상 데이터로 진행합니다. 로그인이나 별도 클러스터 없이 브라우저에서 바로 실행할 수 있습니다.
+실습에는 가상 데이터를 씁니다. 로그인이나 별도 클러스터 없이 브라우저에서 바로 실행할 수 있습니다.
 
 ## [보안 아키텍처](./architecture/)
 
 접수 때 유효했던 승인이 대기 중에 만료됐습니다. [어디서 승인을 다시 확인할지](./architecture/01-control-placement/) 정하고, [통제 위치 실습](./architecture/01-control-placement/#placement-lab)에서 업무 화면, 예약 배치, 직접 연동의 수신 기록을 비교합니다.
+
+## 결정별 실습 찾기
+
+각 글의 실습으로 바로 이동합니다. 표의 조건을 읽고 먼저 판단한 뒤 실행 기록과 비교해 보세요.
+
+### [보안 탐지 설계](../security-detection/)
+
+- [공격 경로가 길수록 더 위험할까?](../security-detection/02-path-length/#decision-03)
+- [단일 이벤트와 상관분석, 언제 어떤 것을 써야 할까?](../security-detection/04-event-link/#decision-08)
+
+### [계정과 권한](./identity/)
+
+- [계정을 비활성화하면 접근도 즉시 차단될까?](./identity/01-account-cutoff/#decision-04)
+
+### [내부 정보 유출](./data-loss/)
+
+- [조회할 수 있는 정보는 외부로 보내도 될까?](./data-loss/01-read-vs-send/#decision-05)
+
+### [보안 통제 효과 검증](./assurance/)
+
+- [보안 정책이 설정되어 있으면 통제도 작동하고 있을까?](./assurance/01-enforcement-proof/#decision-06)
+
+### [AI 에이전트 보안](./agents/)
+
+- [사용자가 할 수 있는 일은 AI 에이전트도 해도 될까?](./agents/01-agent-scope/#decision-07)
 
 ## Elastic Stack에서 구현할 때
 

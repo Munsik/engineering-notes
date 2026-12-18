@@ -14,6 +14,7 @@
 
 공식 문서와 연구 자료는 본문 각 절 및 두 부록에서 직접 연결한다. 수치는 정규화한 가상 입력의 조건식 결과다. SIEM 성능 또는 Elastic Security 룰 실행 실측으로 표시하지 않는다.
 
-## 후속 집필
+## 후속 원고와 실습
 
-[보안 전체 순서](../SECURITY.md)에 따라 8-2 경로와 권한 변화, 8-4 상관분석, 8-3 로그인 이후 행위, 8-5 오탐, 8-6 ATT&CK, 8-7 재검증 순으로 쓴다. 통제 위치를 비교하는 실험은 [9-1](09-security-architecture.md)에 둔다.
+- [x] 8-2. [공격 경로가 길수록 더 위험할까?](../../src/content/docs/security-detection/02-path-length.md) · [English](../../src/content/docs/en/security-detection/02-path-length.md) · [실험](../../labs/security/decisions/03-path-length/)
+- [x] 8-4. [단일 이벤트와 상관분석, 언제 어떤 것을 써야 할까?](../../src/content/docs/security-detection/04-event-link.md) · [English](../../src/content/docs/en/security-detection/04-event-link.md) · [실험](../../labs/security/decisions/08-event-link/)

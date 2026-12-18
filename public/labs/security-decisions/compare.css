@@ -1,0 +1,37 @@
+@import '../security-diagrams.css';
+[data-decisions] {
+  --line:var(--sl-color-gray-5);
+  --accent:var(--sl-color-text-accent);
+  scroll-margin-top:calc(var(--sl-nav-height) + 3.5rem);
+  padding:clamp(.65rem,2.5vw,1.25rem);
+  border:1px solid var(--line);
+  border-top:4px solid var(--accent);
+  border-radius:.8rem;
+  background:var(--sl-color-bg);
+  overflow-wrap:anywhere;
+}
+.sl-markdown-content:has([data-decisions]) table { display:table; table-layout:fixed; width:100%; font-size:.93rem }
+.sl-markdown-content:has([data-decisions]) :is(th,td) { white-space:normal; vertical-align:top; padding:.55rem .4rem; overflow-wrap:anywhere }
+.sl-markdown-content [data-decisions] :is(th,td):first-child { width:31% }
+[data-console] { border-top:1px solid var(--line); padding-top:1rem; margin-top:1rem }
+[data-console] :is(button,select) {
+  min-height:44px; min-width:0; color:var(--sl-color-white); font:inherit; font-size:1rem;
+  padding:.45rem .55rem; border:1px solid var(--line); background:var(--sl-color-bg); border-radius:.48rem; cursor:pointer;
+}
+[data-console] :is(button,select):hover { border-color:var(--accent) }
+[data-console] :is(.sd-bar,.sd-buttons,.sd-tile) { display:flex; justify-content:space-between; align-items:center; gap:.4rem; flex-wrap:wrap }
+[data-console] .sd-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.8rem; margin:.8rem 0 }
+[data-console] select { display:block; width:100%; margin-top:.2rem }
+[data-console] p { margin:.55rem 0 }
+[data-console] .sd-buttons button { flex:1 1 auto }
+[data-console] .sd-show { width:100%; margin-top:.7rem }
+[data-console] :is(.sd-show,[aria-pressed=true]) { background:var(--accent); color:var(--sl-color-bg); font-weight:650 }
+[data-console] :is(.sd-evidence,.sd-tile) { border-radius:.4rem; padding:.65rem; background:var(--sl-color-gray-6); margin:.4rem 0 }
+[data-console] .sd-current { border-inline-start:.3rem solid var(--accent) }
+[data-console] .sd-output:not(:empty) { margin-top:1rem; scroll-margin:8rem 0 1rem }
+[data-console] .sd-output strong { color:var(--accent); font-size:1.12rem }
+@media(width < 50rem){
+  .sl-markdown-content:has([data-decisions]) :is(th,td) { padding:.4rem .2rem; font-size:.87rem }
+  :lang(ko) [data-decisions] { word-break:keep-all }
+  [data-console] select { padding-inline:.2rem }
+}

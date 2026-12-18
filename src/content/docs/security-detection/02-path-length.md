@@ -1,0 +1,86 @@
+---
+title: "공격 경로가 길수록 더 위험할까?"
+description: "경유지 네 곳을 거친 정기 보고서와 한 번에 열린 급여 원장 중 무엇부터 조사할지 정합니다."
+head:
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/compare.mjs
+  - tag: link
+    attrs:
+      rel: stylesheet
+      href: /engineering-notes/labs/security-decisions/compare.css
+sidebar:
+  label: "02. 공격 경로가 길수록 더 위험할까?"
+  order: 2
+related:
+  - security-detection/01-what-to-detect
+  - security/architecture/01-control-placement
+---
+
+관제 화면에 경보가 두 건 떴습니다. 보고서가 네 곳을 거쳐 회계팀에 도착했습니다. 다른 한 건은 지원 계정이 급여 원장을 바로 읽은 기록입니다. 지금 원장 담당자에게 확인할 건 어느 쪽일까요?
+
+[사례별로 직접 판단하기](#decision-03) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json)
+
+## 실습에서 확인할 조건
+
+<section id="decision-03" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;0&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;]}" data-methods="[&quot;세 곳 이상 경유&quot;, &quot;권한 확대와 범위 이탈&quot;, &quot;범위 밖 원본 조회&quot;]" data-outcomes="[&quot;즉시 조사&quot;, &quot;별도 분류&quot;, &quot;판단 보류&quot;]" data-start="0">
+
+**원본 조회가 확인됐나?**
+
+이번 조사 대상은 허용 범위 밖의 원본을 실제로 읽은 건입니다. 원본에 새로 접근할 수 있게 된 계정도 점검하되, 권한만 생겼다면 권한 검토로 넘깁니다. 요청 하나가 시스템 사이를 한 번 이동할 때마다 1회로 셉니다.
+
+표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+
+| 사례 | 판단에 쓸 기록 |
+| --- | --- |
+| 정기 보고 (A) | 경유 횟수 4 · 권한 확대 0 · 범위 밖 0 · 원본 읽음 1 |
+| 지원 계정 조회 (B) | 경유 횟수 1 · 권한 확대 0 · 범위 밖 1 · 원본 읽음 1 |
+| 추가 권한 부여 (C) | 경유 횟수 4 · 권한 확대 1 · 범위 밖 1 · 원본 읽음 0 |
+| 추가 권한 사용 (D) | 경유 횟수 4 · 권한 확대 1 · 범위 밖 1 · 원본 읽음 1 |
+| 조회 기록 누락 (E) | 경유 횟수 1 · 권한 확대 0 · 범위 밖 1 · 원본 읽음 미확인 |
+| 차단된 재시도 (F) | 경유 횟수 1 · 권한 확대 0 · 범위 밖 1 · 원본 읽음 0 |
+| 승인된 긴급 점검 (G) | 경유 횟수 2 · 권한 확대 1 · 범위 밖 0 · 원본 읽음 1 |
+| 기록 복원 후 확인 (H) | 경유 횟수 1 · 권한 확대 0 · 범위 밖 1 · 원본 읽음 1 |
+
+<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+
+</section>
+
+## 기준을 바꾼 결과
+
+가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+
+| 비교 기준 | 판정 결과 (8건) | 업무 기준과 다른 사례 |
+| --- | --- | --- |
+| 세 곳 이상 경유 | 즉시 조사 3 · 별도 분류 5 · 판단 보류 0 | A, B, C, E, H |
+| 권한 확대와 범위 이탈 | 즉시 조사 2 · 별도 분류 6 · 판단 보류 0 | B, C, E, H |
+| 범위 밖 원본 조회 | 즉시 조사 3 · 별도 분류 4 · 판단 보류 1 | 없음 |
+
+지원 계정 조회(B)와 정기 보고(A)의 순서가 뒤집혔습니다. 경유 횟수만 보면 네 곳을 거친 보고가 먼저입니다. 급여 원장은 기존 권한으로 읽었으니 새 권한이 생긴 경우만 찾아도 지원 계정은 빠집니다.
+
+추가 권한 부여(C)와 사용(D)은 경유 횟수도 권한 변화도 같습니다. 둘을 가르는 기록은 급여 원장의 조회 결과입니다. 조회 기록 누락(E)을 미조회로 처리하면 원장을 복원한 뒤에야 확인한 조회(H)를 놓칩니다. 두 행은 증거가 달라진 두 상황으로 셌습니다.
+
+## 업무에 적용할 때
+
+```mermaid
+flowchart TD
+  Z{"판단할 근거가 충분한가?"} -->|아니요| W["보류 후 기록 확인"]
+  Z -->|예| A{"원본 조회가 확인됐나?"}
+  A -->|예| B["승인 범위를 벗어나면 즉시 조사"]
+  A -->|아니요| C["권한만 늘었다면 회수 필요성 검토"]
+```
+
+개인정보 열람 조사가 목적이라면 관제 분석가는 지원 계정의 작업 번호와 원장 조회 내역을 먼저 맞춥니다. 읽힌 필드와 원본 사본이 남은 위치를 확인하고 필요하면 접근을 제한합니다.
+
+첫 조회를 예방하는 팀이라면 추가 권한 부여(C)가 더 급할 수 있습니다. 권한을 거둔 뒤에는 같은 계정의 재요청이 거절되는지 확인하세요. 이 표로 침해 가능성이나 피해 규모를 추정할 수는 없습니다.
+
+## 실험 기록과 근거
+
+Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 CSV는 바이트 단위로 일치했습니다. 작성자가 사례와 기준을 함께 설계해 운영 환경에서의 정확도는 알 수 없습니다.
+
+[재현 방법](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/run2/observations.csv)
+
+2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+
+[NIST SP 800-53 Rev. 5 (5.2.0) · RA-3, AU-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
