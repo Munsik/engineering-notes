@@ -1,0 +1,159 @@
+{
+  "title": [
+    "보안 장비를 하나 더 추가하면 얼마나 안전해질까?",
+    "What does a second security control actually add?"
+  ],
+  "focus": [
+    "두 번째 장치가 새로 막은 경로와 두 장치가 함께 놓친 경로를 구분합니다.",
+    "Count the routes a second control adds and the ones both controls miss."
+  ],
+  "opening": [
+    "첫 번째 장비가 반출 시도 세 건을 차단했습니다. 두 번째 장비도 세 건을 막았다고 보고했습니다. 여섯 건이 막혔다고 예산 검토서에 써도 될까요?",
+    "One control reports blocking three transfers. A second also reports three. Can the budget review claim six blocked transfers?"
+  ],
+  "policy": [
+    "두 장치를 따로 시험하고 같은 요청 번호끼리 맞췄다고 가정합니다. 각 행은 차단해야 할 한 건입니다. 이번에는 둘 중 하나만 막아도 전송이 멈추는 구성에서 차단 여부를 확인합니다. 공통 장애 때 둘 다 동작하지 않는다고 정했습니다.",
+    "Assume separate tests matched by request ID. Each request should be blocked. In the proposed arrangement either control can stop a transfer. A shared outage disables both by design."
+  ],
+  "labels": [
+    [
+      "차단",
+      "통과"
+    ],
+    [
+      "Blocked",
+      "Passed through"
+    ]
+  ],
+  "controls": [
+    "SC-7",
+    "CA-2"
+  ],
+  "more": [],
+  "collection": 9,
+  "order": 2,
+  "sequence": "21",
+  "slug": "second-control",
+  "fields": [
+    "first_hit",
+    "second_hit",
+    "down"
+  ],
+  "columns": [
+    [
+      "첫 장치 일치",
+      "둘째 장치 일치",
+      "공통 장애"
+    ],
+    [
+      "First match",
+      "Second match",
+      "Shared outage"
+    ]
+  ],
+  "rules": {
+    "1": "first_hit AND NOT down",
+    "2": "second_hit AND NOT down",
+    "3": "(first_hit OR second_hit) AND NOT down"
+  },
+  "methods": {
+    "1": [
+      "첫 장치만",
+      "First only"
+    ],
+    "2": [
+      "둘째 장치만",
+      "Second only"
+    ],
+    "3": [
+      "두 장치 병행",
+      "Either control"
+    ]
+  },
+  "cases": {
+    "A": [
+      "업무 화면",
+      "Web request"
+    ],
+    "B": [
+      "예약 전송",
+      "Scheduled send"
+    ],
+    "C": [
+      "구형 연동",
+      "Legacy integration"
+    ],
+    "D": [
+      "신규 연동",
+      "New integration"
+    ],
+    "E": [
+      "공통 장애 중 재시도",
+      "Retry during outage"
+    ],
+    "F": [
+      "미지원 형식",
+      "Unsupported format"
+    ],
+    "G": [
+      "둘째 기록 누락",
+      "Second record missing"
+    ],
+    "H": [
+      "기록 복구 뒤 확인",
+      "Recovered evidence"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      1,
+      0
+    ],
+    "B": [
+      1,
+      1,
+      0
+    ],
+    "C": [
+      1,
+      0,
+      0
+    ],
+    "D": [
+      0,
+      1,
+      0
+    ],
+    "E": [
+      1,
+      1,
+      1
+    ],
+    "F": [
+      0,
+      0,
+      0
+    ],
+    "G": [
+      0,
+      null,
+      0
+    ],
+    "H": [
+      0,
+      0,
+      0
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "1",
+    "C": "1",
+    "D": "1",
+    "E": "0",
+    "F": "0",
+    "G": "?",
+    "H": "0"
+  }
+}

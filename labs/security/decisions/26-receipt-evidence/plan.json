@@ -1,0 +1,170 @@
+{
+  "title": [
+    "파일 전송에 성공했다면 정보 유출이 발생한 것일까?",
+    "Does a successful transfer prove a data leak?"
+  ],
+  "focus": [
+    "송신 성공부터 수신, 열람, 재공유까지 확인한 사실을 단계별로 나눕니다.",
+    "Separate sender success from receipt, access and onward sharing."
+  ],
+  "opening": [
+    "송신 프로그램이 성공을 기록했습니다. 수신자는 파일을 받은 기억이 없다고 합니다. 사고 보고서 첫 줄에 외부 전달, 열람, 재공유 중 어디까지 쓸 수 있을까요?",
+    "A sender reports success. The recipient has no recollection of the file. Can the first incident report claim delivery, viewing or onward sharing?"
+  ],
+  "policy": [
+    "이 판단은 승인 범위 밖의 수신처에 파일이 저장됐는지에 한정합니다. 수신처와 자료 버전이 맞는 저장 기록을 요구합니다. 열람과 재공유는 별도 증거입니다. 수신 거절이 확인되면 저장은 0, 원장이 없으면 미확인입니다.",
+    "Decide whether a copy was stored outside approved scope. Require a matching destination record for that version. Viewing and sharing are separate claims. A verified refusal counts as zero stored. An unavailable ledger is unknown."
+  ],
+  "labels": [
+    [
+      "범위 밖 저장 확인",
+      "해당 없음"
+    ],
+    [
+      "Outside copy confirmed",
+      "No such finding"
+    ]
+  ],
+  "controls": [
+    "AU-3",
+    "IR-4",
+    "AC-21"
+  ],
+  "more": [],
+  "collection": 11,
+  "order": 4,
+  "sequence": "26",
+  "slug": "receipt-evidence",
+  "fields": [
+    "sent",
+    "outside",
+    "stored",
+    "opened",
+    "shared"
+  ],
+  "columns": [
+    [
+      "송신 성공",
+      "범위 밖",
+      "저장",
+      "열람",
+      "재공유"
+    ],
+    [
+      "Sender success",
+      "Outside scope",
+      "Stored",
+      "Opened",
+      "Reshared"
+    ]
+  ],
+  "rules": {
+    "1": "sent",
+    "2": "sent AND outside",
+    "3": "outside AND stored"
+  },
+  "methods": {
+    "1": [
+      "송신 성공",
+      "Sender success"
+    ],
+    "2": [
+      "수신처 범위 추가",
+      "Add destination"
+    ],
+    "3": [
+      "수신 원장 대조",
+      "Receiver ledger"
+    ]
+  },
+  "cases": {
+    "A": [
+      "승인 수신자",
+      "Authorized recipient"
+    ],
+    "B": [
+      "중계 접수 뒤 거절",
+      "Rejected after relay"
+    ],
+    "C": [
+      "수신만 확인",
+      "Storage only confirmed"
+    ],
+    "D": [
+      "열람 확인",
+      "Viewed"
+    ],
+    "E": [
+      "재공유 확인",
+      "Reshared"
+    ],
+    "F": [
+      "수신 기록 누락",
+      "Missing ledger"
+    ],
+    "G": [
+      "응답 유실 후 대사",
+      "Lost response reconciled"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    "B": [
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "C": [
+      1,
+      1,
+      1,
+      null,
+      null
+    ],
+    "D": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "E": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "F": [
+      1,
+      1,
+      null,
+      null,
+      null
+    ],
+    "G": [
+      0,
+      1,
+      1,
+      null,
+      null
+    ]
+  },
+  "answers": {
+    "A": "0",
+    "B": "0",
+    "C": "1",
+    "D": "1",
+    "E": "1",
+    "F": "?",
+    "G": "1"
+  }
+}

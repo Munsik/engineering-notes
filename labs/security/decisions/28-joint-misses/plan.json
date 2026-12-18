@@ -1,0 +1,159 @@
+{
+  "title": [
+    "보안 시스템 두 개가 같은 위협을 탐지하면 더 안전할까?",
+    "Do two security systems detecting the same threat make you safer?"
+  ],
+  "focus": [
+    "겹치는 경보와 두 번째 시스템만 찾은 사건, 둘 다 놓친 사건을 구분합니다.",
+    "Separate duplicate hits, cases added by the second detector and joint misses."
+  ],
+  "opening": [
+    "한 시스템은 시험 사건 네 건을 잡았고 다른 시스템도 네 건을 잡았습니다. 관제팀은 두 경보가 모두 울릴 때만 출동하자고 합니다. 한쪽에만 기록이 남는 사건은 어떻게 될까요?",
+    "Two systems each flag four test incidents. Analysts propose acting only when both agree. What happens to cases visible to just one detector?"
+  ],
+  "policy": [
+    "독립된 시험 원장에서 위반으로 확인한 여섯 건과 정상 두 건을 사용합니다. 각 열은 사건 번호별 경보 유무입니다. 같은 시스템의 재시도는 하나로 접었습니다. 한쪽 기록이 없을 때는 다른 쪽만으로 결정할 수 있는지 확인합니다.",
+    "An independent fixture lists six violations and two normal cases. Each column records an alert by incident ID with retries collapsed. When evidence is missing from one system, ask whether the other can settle the result."
+  ],
+  "labels": [
+    [
+      "경보",
+      "제외"
+    ],
+    [
+      "Alert",
+      "Suppress"
+    ]
+  ],
+  "controls": [
+    "SI-4",
+    "CA-2"
+  ],
+  "more": [],
+  "collection": 12,
+  "order": 4,
+  "sequence": "28",
+  "slug": "joint-misses",
+  "fields": [
+    "det_a",
+    "det_b",
+    "shared_source"
+  ],
+  "columns": [
+    [
+      "첫 경보",
+      "둘째 경보",
+      "공통 수집원"
+    ],
+    [
+      "First alert",
+      "Second alert",
+      "Shared source"
+    ]
+  ],
+  "rules": {
+    "1": "det_a",
+    "2": "det_a OR det_b",
+    "3": "det_a AND det_b"
+  },
+  "methods": {
+    "1": [
+      "첫 시스템만",
+      "First system"
+    ],
+    "2": [
+      "둘 중 하나",
+      "Either system"
+    ],
+    "3": [
+      "두 곳 모두",
+      "Both systems"
+    ]
+  },
+  "cases": {
+    "A": [
+      "공통 탐지",
+      "Shared hit"
+    ],
+    "B": [
+      "재시도 통합",
+      "Merged retries"
+    ],
+    "C": [
+      "첫 시스템 전용 기록",
+      "First only"
+    ],
+    "D": [
+      "둘째 시스템 전용 기록",
+      "Second only"
+    ],
+    "E": [
+      "공통 수집 중단",
+      "Shared outage"
+    ],
+    "F": [
+      "복구 뒤에도 미탐",
+      "Miss after recovery"
+    ],
+    "G": [
+      "정상 대량 조회",
+      "Valid bulk read"
+    ],
+    "H": [
+      "승인된 변경",
+      "Approved change"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      1,
+      1
+    ],
+    "B": [
+      1,
+      1,
+      1
+    ],
+    "C": [
+      1,
+      0,
+      0
+    ],
+    "D": [
+      0,
+      1,
+      0
+    ],
+    "E": [
+      0,
+      0,
+      1
+    ],
+    "F": [
+      0,
+      0,
+      0
+    ],
+    "G": [
+      1,
+      0,
+      0
+    ],
+    "H": [
+      0,
+      1,
+      0
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "1",
+    "C": "1",
+    "D": "1",
+    "E": "1",
+    "F": "1",
+    "G": "0",
+    "H": "0"
+  }
+}

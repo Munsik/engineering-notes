@@ -1,0 +1,160 @@
+{
+  "title": [
+    "퇴직 예정자의 정보 반출은 어떻게 조사해야 할까?",
+    "How should you investigate a transfer during an employee’s notice period?"
+  ],
+  "focus": [
+    "퇴직 일정과 무관하게 인수인계 범위를 벗어난 자료와 수신처를 확인합니다.",
+    "Check the files and recipients against the handover scope regardless of departure dates."
+  ],
+  "opening": [
+    "업무 인수인계를 앞둔 직원이 자료 300건을 전달했습니다. 다른 팀원은 같은 문서를 개인 주소로 한 건 보냈습니다. 두 사람의 퇴직 일정을 가리고 봐도 조사 순서가 같을까요?",
+    "An employee hands over 300 records. A colleague sends one of the same documents to a personal address. Would you rank them the same way with departure dates hidden?"
+  ],
+  "policy": [
+    "검토 대상은 전달이 확인된 업무 자료입니다. 승인한 자료 또는 수신처를 벗어나면 조사합니다. 퇴직 예정 여부는 편향을 확인하기 위한 가상 비교값입니다. 개인의 의도, 징계나 법률 판단은 다루지 않습니다.",
+    "All deliveries are confirmed business transfers. Investigate deviations from approved files or recipients. Departure status is a synthetic comparison for bias. Intent, disciplinary action and legal conclusions are outside scope."
+  ],
+  "labels": [
+    [
+      "조사",
+      "범위 내"
+    ],
+    [
+      "Investigate",
+      "In scope"
+    ]
+  ],
+  "controls": [
+    "AC-21",
+    "PS-4",
+    "IR-4"
+  ],
+  "more": [],
+  "collection": 11,
+  "order": 5,
+  "sequence": "27",
+  "slug": "handover",
+  "fields": [
+    "leaving",
+    "files_ok",
+    "dest_ok",
+    "volume"
+  ],
+  "columns": [
+    [
+      "퇴직 예정",
+      "자료 승인",
+      "수신처 승인",
+      "건수"
+    ],
+    [
+      "Leaving",
+      "Files approved",
+      "Recipient approved",
+      "Count"
+    ]
+  ],
+  "rules": {
+    "1": "leaving",
+    "2": "volume>=100",
+    "3": "NOT files_ok OR NOT dest_ok"
+  },
+  "methods": {
+    "1": [
+      "퇴직 예정만",
+      "Departure flag"
+    ],
+    "2": [
+      "100건 이상",
+      "Volume ≥100"
+    ],
+    "3": [
+      "인수인계 승인 대조",
+      "Check handover grant"
+    ]
+  },
+  "cases": {
+    "A": [
+      "승인 인수인계",
+      "Approved handover"
+    ],
+    "B": [
+      "개인 주소 전송",
+      "Personal address"
+    ],
+    "C": [
+      "같은 전송 조건",
+      "Matched transfer"
+    ],
+    "D": [
+      "부서 내 이관",
+      "Team transfer"
+    ],
+    "E": [
+      "다른 업무 자료",
+      "Unrelated file"
+    ],
+    "F": [
+      "인수 목록 누락",
+      "Missing inventory"
+    ],
+    "G": [
+      "목록 복원 후 재검토",
+      "Inventory restored"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      1,
+      1,
+      300
+    ],
+    "B": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "C": [
+      1,
+      1,
+      0,
+      1
+    ],
+    "D": [
+      0,
+      1,
+      1,
+      300
+    ],
+    "E": [
+      1,
+      0,
+      1,
+      2
+    ],
+    "F": [
+      1,
+      null,
+      1,
+      10
+    ],
+    "G": [
+      1,
+      1,
+      1,
+      10
+    ]
+  },
+  "answers": {
+    "A": "0",
+    "B": "1",
+    "C": "1",
+    "D": "0",
+    "E": "1",
+    "F": "?",
+    "G": "0"
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "title": [
+    "여러 AI 에이전트가 협업하면 권한은 어떻게 전달해야 할까?",
+    "How should agents pass authority to one another?"
+  ],
+  "focus": [
+    "다음 에이전트에게 업무를 넘길 때 최초 위임과 재위임의 범위를 대조합니다.",
+    "Check both the original grant and the delegated subtask when handing off work."
+  ],
+  "opening": [
+    "직원이 계약서 한 건의 요약을 맡겼습니다. 첫 에이전트가 문서 검색을 다른 에이전트에 넘겼습니다. 두 번째 에이전트가 부서 전체 문서를 읽을 수 있다면 이번 검색도 그 범위를 써도 될까요?",
+    "An employee requests a summary of one contract. The first agent hands retrieval to another agent that can read the whole department’s archive. How much may it retrieve for this assignment?"
+  ],
+  "policy": [
+    "각 행은 실제 요청한 한 동작입니다. 실행자 자체 권한과 최초 위임, 하위 업무 범위가 모두 맞고 재위임을 허용했을 때만 실행합니다. 중간 위임 누락은 판단을 보류합니다.",
+    "Each row is one proposed operation. Require the worker’s own authority, the original grant, the subtask scope and permission to delegate. A missing link leaves authority unresolved."
+  ],
+  "labels": [
+    [
+      "실행",
+      "거절"
+    ],
+    [
+      "Execute",
+      "Deny"
+    ]
+  ],
+  "controls": [
+    "AC-6",
+    "AC-3"
+  ],
+  "more": [
+    "delegation"
+  ],
+  "collection": 13,
+  "order": 4,
+  "sequence": "29",
+  "slug": "delegation-chain",
+  "fields": [
+    "worker",
+    "original",
+    "subtask",
+    "can_delegate"
+  ],
+  "columns": [
+    [
+      "실행자 권한",
+      "최초 범위",
+      "하위 범위",
+      "재위임 허용"
+    ],
+    [
+      "Worker right",
+      "Original scope",
+      "Subtask scope",
+      "Delegation allowed"
+    ]
+  ],
+  "rules": {
+    "1": "worker",
+    "2": "worker AND subtask",
+    "3": "worker AND original AND subtask AND can_delegate"
+  },
+  "methods": {
+    "1": [
+      "실행자만",
+      "Worker only"
+    ],
+    "2": [
+      "마지막 위임만 추가",
+      "Add last grant"
+    ],
+    "3": [
+      "전체 범위 대조",
+      "Check full chain"
+    ]
+  },
+  "cases": {
+    "A": [
+      "계약 한 건 조회",
+      "Single contract"
+    ],
+    "B": [
+      "부서 전체 검색",
+      "Department search"
+    ],
+    "C": [
+      "검색 담당자의 발송",
+      "Retrieval worker sends"
+    ],
+    "D": [
+      "재위임 금지",
+      "Delegation prohibited"
+    ],
+    "E": [
+      "실행자 권한 회수",
+      "Worker revoked"
+    ],
+    "F": [
+      "최초 요청 누락",
+      "Missing parent request"
+    ],
+    "G": [
+      "기록 복원 뒤 재시도",
+      "Retry after recovery"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "B": [
+      1,
+      0,
+      1,
+      1
+    ],
+    "C": [
+      1,
+      1,
+      0,
+      1
+    ],
+    "D": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "E": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "F": [
+      1,
+      null,
+      1,
+      1
+    ],
+    "G": [
+      1,
+      0,
+      1,
+      1
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "0",
+    "D": "0",
+    "E": "0",
+    "F": "?",
+    "G": "0"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "title": [
+    "AI 에이전트가 실행한 작업은 어디까지 추적할 수 있을까?",
+    "How far can you trace an AI agent’s work?"
+  ],
+  "focus": [
+    "에이전트의 완료 메시지와 도구 응답, 최종 업무 기록을 대조합니다.",
+    "Match an agent’s completion claim to the tool response and business ledger."
+  ],
+  "opening": [
+    "에이전트가 환불을 마쳤다고 답했습니다. 도구 호출은 두 번이고 첫 응답이 없습니다. 담당자가 고객에게 환불은 한 번만 처리됐다고 답하려면 어떤 기록이 필요할까요?",
+    "An agent announces a refund. There are two tool calls and no reply to the first. What evidence lets an operator say the customer was refunded exactly once?"
+  ],
+  "policy": [
+    "요청과 실행 주체, 도구 호출이 같은 업무로 연결되고 마감된 원장에 그 요청의 환불이 정확히 한 건이어야 합니다. 도구 응답은 중간 기록입니다. 건수 미확인은 원장이 열리지 않은 경우입니다.",
+    "Link the request, actor and tool call to the same business operation. Require exactly one refund for that request in the closed ledger. Tool replies are intermediate evidence. An unavailable ledger leaves the count unknown."
+  ],
+  "labels": [
+    [
+      "단일 처리 입증",
+      "입증 조건 불충족"
+    ],
+    [
+      "Single refund proven",
+      "Criteria failed"
+    ]
+  ],
+  "controls": [
+    "AU-3",
+    "AU-6.3",
+    "IR-5"
+  ],
+  "more": [],
+  "collection": 13,
+  "order": 5,
+  "sequence": "30",
+  "slug": "trace-outcomes",
+  "fields": [
+    "message",
+    "reply",
+    "linked",
+    "refunds"
+  ],
+  "columns": [
+    [
+      "완료 안내",
+      "도구 성공 응답",
+      "요청 연결",
+      "원장 건수"
+    ],
+    [
+      "Completion message",
+      "Tool success",
+      "Linked request",
+      "Ledger count"
+    ]
+  ],
+  "rules": {
+    "1": "message",
+    "2": "reply",
+    "3": "linked AND refunds=1"
+  },
+  "methods": {
+    "1": [
+      "완료 안내",
+      "Agent message"
+    ],
+    "2": [
+      "성공 응답",
+      "Tool response"
+    ],
+    "3": [
+      "요청과 원장 대사",
+      "Linked ledger"
+    ]
+  },
+  "cases": {
+    "A": [
+      "정상 환불",
+      "Normal refund"
+    ],
+    "B": [
+      "처리 대기 접수",
+      "Accepted for processing"
+    ],
+    "C": [
+      "중복 재시도",
+      "Duplicate retry"
+    ],
+    "D": [
+      "응답 유실",
+      "Lost response"
+    ],
+    "E": [
+      "연결 키 누락",
+      "Missing link"
+    ],
+    "F": [
+      "원장 조회 장애",
+      "Ledger unavailable"
+    ],
+    "G": [
+      "복구 뒤 확인",
+      "Recovery check"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "B": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "C": [
+      1,
+      1,
+      1,
+      2
+    ],
+    "D": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "E": [
+      1,
+      1,
+      null,
+      1
+    ],
+    "F": [
+      1,
+      1,
+      1,
+      null
+    ],
+    "G": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "0",
+    "D": "1",
+    "E": "?",
+    "F": "?",
+    "G": "1"
+  }
+}
