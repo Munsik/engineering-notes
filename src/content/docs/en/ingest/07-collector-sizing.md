@@ -1,7 +1,7 @@
 ---
 title: "Sizing CPU and memory for Elastic Agent, Logstash and Fleet Server"
 description: "Measure throughput, event size, CPU and memory on representative input. Size disk buffers for the outage duration the pipeline must absorb."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
 sidebar:
   label: 07. Collector sizing
   order: 7
@@ -13,7 +13,7 @@ Logstash throughput varies so much with hardware, pipelines and data that number
 
 :::note[Scope]
 - Elastic Agent, Fleet Server and Logstash 9.x. The official documentation was rechecked in November 2026.
-- Every number in this article is a measurement or example from the official documentation. No throughput I measured myself is included.
+- The published reference test and the local file test below used different hardware and monitoring settings.
 :::
 
 ## Elastic Agent
@@ -101,7 +101,7 @@ nodes needed = ceil(peak EPS / EPS one node handles reliably) + 1
 
 - Measure "EPS one node handles reliably" yourself, with production data and production pipelines, using the procedure below. Do not use numbers from other environments.
 - The `+1` is headroom so the rest can handle the peak while one node is being upgraded or is lost. A minimum of two nodes is also the official recommendation.
-- Turning on the PQ lowers throughput and uses more CPU, so measure with the PQ on.
+- A persistent queue adds disk writes and checkpoints. Include the production queue settings in your test.
 
 ## Fleet Server
 
@@ -126,6 +126,25 @@ This is the official scalability table for Elastic Cloud Hosted ([Fleet Server s
 
 - An rsyslog relay only receives and forwards, so its CPU load is small. Disk is set by `queue.maxDiskSpace` of the disk-assisted queue, calculated the same way as the PQ (time to hold out x incoming volume).
 - Kafka needs disk for the incoming volume over the retention period multiplied by the replication factor. For details, follow Kafka operations guidance.
+
+## What does each preset cost for the same file?
+
+On December 18, 2026, Agent 9.5.5 and Elasticsearch 9.6.0 shared a Rancher Desktop Linux VM (arm64, 2 vCPUs, 5.79 GiB). Each run started a fresh Agent with self-monitoring off and read 16,000 lines of 512 bytes each through `filestream`. Each cell shows the two direct runs without an outage.
+
+| [Preset](https://www.elastic.co/docs/reference/fleet/es-output-settings) | Searchable EPS, runs 1 / 2 | Mean Agent CPU (%) | Peak sampled RSS (MiB) |
+| --- | --- | --- | --- |
+| balanced | 4,270 / 6,956 | 11.2 / 16.5 | 467 / 470 |
+| throughput | 11,626 / 11,616 | 29.0 / 26.4 | 524 / 525 |
+| scale | 6,844 / 6,838 | 16.6 / 16.1 | 480 / 460 |
+| latency | 5,734 / 4,285 | 25.2 / 21.1 | 451 / 457 |
+
+- Divide 16,000 by the seconds from making the file visible until every document was searchable. The `balanced` runs differed by 2,686 EPS. Refresh timing and polling roughly every 0.45 seconds affect short batches disproportionately. To test per-event delay with `latency`, feed a steady trickle and time each document separately.
+- CPU is the increase in Agent container CPU time divided by elapsed time, expressed as a percentage of one core. For RSS we summed `VmRSS` across container processes at each poll and kept the maximum. Shared pages can count twice and peaks between samples can escape detection.
+- `throughput` finished first in both runs and used the most CPU and RSS. On a busy host, start with `scale`. If backlog grows, check output latency alongside CPU. Low CPU can mean the Agent is waiting for the output.
+
+With Logstash 9.5.5 (512 MiB heap, two workers), completion took **6.59 / 3.70 seconds** with a memory queue and **4.78 / 3.79 seconds** with a [persistent queue](https://www.elastic.co/docs/reference/logstash/persistent-queues). The persistent queue finished first in run one and trailed by 0.09 seconds in run two, less than one poll. Each queue started with a fresh JVM, so these runs cannot isolate the cost of disk writes. Measure sustained capacity with a production-sized queue under load.
+
+[Environment and settings](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [Raw samples](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Calculations](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/report.py)
 
 ## Measuring throughput yourself
 

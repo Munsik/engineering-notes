@@ -1,7 +1,7 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Check whether the source retries and where you need transformation or buffering. Use those constraints to compare direct delivery with Logstash and Kafka paths."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
 sidebar:
   label: 01. Choosing a collector
   order: 1
@@ -14,7 +14,7 @@ You make fewer mistakes by choosing a collector based on what it cannot do rathe
 :::note[Scope]
 - Elastic Agent, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
 - The OpenTelemetry Collector built into Agent is GA as part of Agent from Stack 9.5. Before that, it was a separate product called the EDOT Collector ([Elastic Agent: OpenTelemetry](https://www.elastic.co/docs/reference/edot-collector)).
-- This article has no measurements. The behavior behind each judgment is linked to articles 03 to 07.
+- A local lab below compares direct delivery and intermediate queues. Articles 03 through 07 cover specific failure modes.
 :::
 
 ## What each component does and cannot do
@@ -92,6 +92,25 @@ The most important branch in this tree is whether the source can resend. When th
 - **Copying a polling policy to several Agents.** The same data comes in several times.
 - **A single UDP receiver behind a load balancer.** Even with a redundant load balancer, one receiver means there is nowhere to send data while it restarts.
 - **Adding Kafka only as a buffer with short retention.** If the processing layer is down longer than the retention period, data is lost.
+
+## Sending 16,000 events down four paths
+
+On December 18, 2026, Agent 9.5.5 read 16,000 synthetic 512-byte lines and sent them to Elasticsearch 9.6.0 on Rancher Desktop (arm64, 2 vCPUs, 5.79 GiB). We ran each condition twice without transformation filters. We varied the queue in Logstash 9.5.5 and then added Kafka 3.9.1 upstream.
+
+| Path from Agent | Normal completion in seconds, runs 1 / 2 | Absolute difference (s) | Seconds after Elasticsearch resumed, runs 1 / 2 |
+| --- | --- | --- | --- |
+| Direct (balanced) | 3.75 / 2.30 | 1.45 | 1.43 / 1.39 |
+| Logstash memory queue | 6.59 / 3.70 | 2.89 | 3.40 / 2.36 |
+| Logstash persistent queue | 4.78 / 3.79 | 0.98 | 2.30 / 2.37 |
+| Kafka → Logstash memory queue | 5.34 / 3.35 | 1.99 | 3.36 / 2.44 |
+
+Normal completion runs from file publication to the first `_count` of 16,000. In separate outage runs we paused the local Elasticsearch container, published the file and resumed it 10.25–10.52 seconds later. The last column subtracts time to resume from total elapsed time. Reading and buffering can continue during the pause, so the remaining time can be shorter than normal completion. For slow recovery, check output retries and queue depth together.
+
+Three seconds after observing completion, we reread every document. All 16 runs had zero missing sequence numbers and zero duplicates. Missing counts expected numbers absent from the result. Duplicates equal total hits minus distinct sequence numbers. The source file remained available and no process was killed. These runs cannot establish memory queue durability after a crash.
+
+Direct delivery finished first both times. Surprisingly, the Kafka path also beat Logstash with a memory queue alone both times. The second difference was 0.35 seconds, less than the last polling interval. Input plugins and batching differed, so we cannot attribute that gap to Kafka. We used one broker, one partition and a replication factor of one. Decide whether you need replay or independent consumers, then test retention capacity and drain rate for the longest expected outage.
+
+[Environment and procedure](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [Routing settings](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/collect.py) · [Samples](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Logstash persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)
 
 ## Decision guide
 
