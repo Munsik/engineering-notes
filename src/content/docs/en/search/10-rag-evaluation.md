@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
 description: "Three judges accepted 33, 29 and 20 of the same 36 answers. With the cited passages supplied, each judge agreed with human labels on 34 or 35 answers in this test."
-translatedFrom: 5103bf41d64c27f92448174728d37720e1217f10
+translatedFrom: 265ac5698b557ee375b426445d715ca94cc51d11
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
@@ -12,7 +12,7 @@ Once RAG or an agent is in production, something underneath it always changes: t
 LLM judges, where an LLM does the scoring, are now the common way to get those numbers. If you trust the judge's numbers as they come, you either miss a regression or get an alert when nothing changed.
 Below I scored four configurations with 36 questions, swapped the judge across three models, and compared the results with labels I assigned by hand.
 
-When a fact is missing from an answer, [note 12](../12-context-metrics/) shows how to check whether it reached the model in the first place.
+Did the model ever see the missing fact? [Note 12](../12-context-metrics/) compares the retrieved sections with the ones selected for the model to pinpoint where evidence drops out.
 
 :::note[Scope]
 - Agent Builder is Stack GA 9.3+. Workflows and the `ai.prompt` and `ai.agent` steps are Stack GA 9.4+. Official documentation rechecked in December 2026.

@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, trace agents and evaluate retrieval, context and answers.
-translatedFrom: 5103bf41d64c27f92448174728d37720e1217f10
+translatedFrom: 265ac5698b557ee375b426445d715ca94cc51d11
 sidebar:
   label: Overview
   order: 0
@@ -9,12 +9,12 @@ sidebar:
 
 When someone reports that search is slow or the results look wrong, the cause is usually in one of three places.
 How the query is written, how the fields are mapped, or how the text is split into tokens.
-This series goes through those three in order. 01 to 05 cover search efficiency, and 06 to 12 cover putting semantic search, RAG and agents into production and keeping an eye on their quality and failures.
+Notes 01–05 cover query performance and text analysis. Notes 06–12 explain how to run semantic search, RAG and agents in production, measure quality and investigate failures.
 
 Korean search is the default scenario. The same principles apply to searching logs and security events, so the examples mix a product catalog with synthetic logs.
 
 :::note[Scope]
-- Elasticsearch and Kibana 9.5.x. Each article states its version and test environment at the top.
+- The examples use Elasticsearch and Kibana 9.5.x and 9.6.0. Check each note for the version and test environment.
 - Deployment types covered are self-managed and Elastic Cloud Hosted (ECH).
 - Facts checked against the official documentation link to their source. Judgments and recommendations without a source come from my own field experience, and anything not yet verified is marked "(unverified)". Facts checked against source code or my own runs say so next to them.
 - Test code and results are in [`labs/search/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search) in the repository. For each article, the Dev Tools requests in the text are collected as `.console` files in [`labs/search/console/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). Paste one into Dev Tools and run it from the top.
@@ -61,7 +61,7 @@ Korean search is the default scenario. The same principles apply to searching lo
 | Can I trust LLM judge scores as they are? | The same answers scored anywhere from 33 to 20 correct out of 36 depending on the judge model. Validate against hand labels first. Passing the cited sources to the judge narrowed the gap between judges. | [10](10-rag-evaluation/#how-far-can-you-trust-the-judge) |
 | The evaluation score alert fired when nothing changed | Regenerating answers changes the verdict on a few questions. Measure that noise first and decide on consecutive runs or an average. | [10](10-rag-evaluation/#storing-scores-and-alerting-on-drops) |
 | Is the official tool failure alert enough? | When the model builds bad tool arguments, no tool span is created, so it misses them. Watch chat span errors and tokens per conversation together. | [11](11-agent-traces/#running-the-official-example-alerts-on-these-traces) |
-| The right manual ranked first. Why is a number missing? | Check whether the right section was retrieved, then whether the sentence survived in the final model input. | [12](12-context-metrics/) |
+| Why did the answer omit a number when the right manual ranked first? | Check whether the right section was retrieved, then whether the sentence survived in the final model input. | [12](12-context-metrics/) |
 
 ## Reading order
 
