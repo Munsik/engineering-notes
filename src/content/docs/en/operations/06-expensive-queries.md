@@ -1,7 +1,7 @@
 ---
 title: "Finding and limiting expensive Elasticsearch queries"
 description: "Inspect long-running search tasks. Choose limits and alternatives according to the cause, such as large aggregations, deep pagination or leading wildcards."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 06. Heavy queries
   order: 6
@@ -15,6 +15,8 @@ Elasticsearch does not block these queries by default. Whether to block them, an
 - Most of the cluster settings below cannot be changed on Serverless. This article is written for self-managed and Elastic Cloud Hosted.
 - The commands are in [`labs/operations/expensive-queries.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/expensive-queries.console).
 - The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, the protection settings were sent with `null` instead of a value, to check only that the setting names are accepted.
+
+December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## Risky query types
@@ -79,6 +81,8 @@ What each setting does in practice:
 
 Aggregations with many buckets often hit the request circuit breaker before `search.max_buckets`. How to narrow down a 429 `[request]` breaker error is in [03](../03-node-failure-triage/#circuit-breaker-429).
 
+**Which searches break?** On a separate local 9.6.0 cluster I indexed 100 documents for each of eight keyword values and set `search.allow_expensive_queries` to true, false and then null twice. The exact term `service-1` returned 100 all six times. The [wildcard](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-wildcard-query) `*-1` returned 100, then HTTP 400, then 100 each time. While restricted, success was 2/2 for term and 0/2 for wildcard. Treating the rejection as zero matches hides a failure. Replay dashboard traffic first and switch to exact terms where semantics permit. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
 ## Limits on the Kibana side
 
 Queries from Kibana can also be reduced with Kibana settings. They are changed per space in Advanced Settings ([Kibana advanced settings](https://www.elastic.co/docs/reference/kibana/advanced-settings)).
@@ -139,6 +143,10 @@ GET logs-app-*/_search
   }
 }
 ```
+
+**Zero count error still left five services out.** On ECH 9.6.0 I indexed 25,000 documents per service for eight services. In both runs [terms](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation) with `size: 3` returned three keys. The error bound on returned counts was zero, yet `sum_other_doc_count` was 125,000. Coverage was 3 distinct keys out of 8 known services, or 37.5%.
+
+[Composite](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-composite-aggregation) returned 3, 3, 2 and then 0 buckets on each pass. Coverage was 8/8 both times. Use terms for the leaders. For an inventory, page with the returned `after_key`. This small test measures completeness only. It cannot establish heap or latency savings at high cardinality. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-aggregation.json)
 
 **For deep pagination**, use a point in time (PIT) with `search_after`. The official documentation no longer recommends scroll for deep pagination ([Paginate search results](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results)).
 

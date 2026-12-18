@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -15,6 +15,8 @@ Counting at each stage and comparing over the same time range shows where data w
 - Elastic Agent, Fleet, Logstash and Elasticsearch 9.x. The official documentation was rechecked in November 2026.
 - The failure store is GA from Stack 9.1. Data Set Quality is beta.
 - ES|QL examples and the reconciliation script are in [`labs/ingest/reconciliation/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/reconciliation).
+
+December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## Stages to compare
@@ -71,7 +73,7 @@ Make the comparison window comfortably longer than the ingest delay. For example
 
 If the source adds a sequence number or unique ID, you can count most accurately. The test sender ([`labs/ingest/_sender/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/_sender)) puts a sequence number in `labels.seq` and the test name in `labels.run`.
 
-Count loss and duplicates in one query:
+This first query counts all missing events only when both endpoints arrived.
 
 ```sql
 FROM logs-lab.syslog-*
@@ -83,7 +85,32 @@ FROM logs-lab.syslog-*
 
 In the lab (9.5.5), I indexed sequence numbers 1 to 20000, leaving out 5001 to 5300 and sending 12001 to 12050 twice. The result was `received` 19700, `duplicated` 50, `expected` 20000 and `missing` 300.
 
-I also counted with the same query on a real ingest path (sender → UDP → two Agents → two Logstash nodes → Elasticsearch). For `cap-11`, which sent 2,000 messages per second for 25 minutes, `expected` was 3,000,000, `received` 2,608,967 and `duplicated` 0. The count the sender recorded matched `expected`, which shows that all 391,033 missing messages were lost after sending. Split by minute, the loss rate rises from the moment Agent's output was switched to Logstash. The detailed results are in [04](../04-syslog-udp/#what-the-lab-showed).
+### Ten sent and ten stored, yet two missing
+
+Send 1–10 and receive `2, 3, 4, 4, 4, 5, 6, 7, 8, 9`. Both endpoints are missing and 4 arrived twice extra. The observed span of 2–9 reports **zero missing**. Filter to the sender’s range, then [group by sequence](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by). Set both bounds and the expected count from the sender log.
+
+```sql
+FROM logs-lab.syslog-*
+| WHERE labels.run == "run-01"
+| WHERE labels.seq >= 1 AND labels.seq <= 10
+| STATS copies = COUNT(*) BY labels.seq
+| STATS received = COUNT(*), stored = SUM(copies), duplicated = SUM(CASE(copies > 1, 1, 0))
+| EVAL missing = 10 - received, extra = COALESCE(stored, 0::long) - received
+| KEEP received, stored, duplicated, missing, extra
+```
+
+| Two fresh ECH 9.6.0 indices | Missing by observed span | Missing by sender range | Extra copies |
+| --- | ---: | ---: | ---: |
+| Complete | 0 | 0 | 0 |
+| Both ends missing, 4 three times | 0 | 2 | 2 |
+| 5 and 9 missing, 4 three times | 2 | 2 | 2 |
+| Both ends missing, 4 three times, plus 11 | 1 | 2 | 2 |
+
+Counts agreed in both runs. `received` counts distinct in-range IDs. `duplicated` counts IDs repeated at least once (one here). `extra` subtracts distinct IDs from in-range rows. Coverage for the missing endpoints is 8/10, **80%**. For gaps, check counters by stage. For extra copies, check retries and ID generation. Investigate out-of-range values separately. This tests the calculation on indexed fixtures without injecting network loss. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-sequence.json)
+
+### On the ingest path
+
+I used the first, observed-span query on a real ingest path (sender → UDP → two Agents → two Logstash nodes → Elasticsearch). For `cap-11`, which sent 2,000 messages per second for 25 minutes, `expected` was 3,000,000, `received` 2,608,967 and `duplicated` 0. The count the sender recorded matched `expected`, which shows that all 391,033 missing messages were lost after sending. Split by minute, the loss rate rises from the moment Agent's output was switched to Logstash. The detailed results are in [04](../04-syslog-udp/#what-the-lab-showed).
 
 ```sql
 FROM logs-lab.syslog-*
@@ -94,7 +121,7 @@ FROM logs-lab.syslog-*
 | SORT m
 ```
 
-Find the missing ranges in blocks of 1,000:
+The per-minute formula counts gaps between observed endpoints only when there are no duplicates. Compare with sender records for missing boundaries and entire minutes. A completely absent block of 1,000 below also produces no row.
 
 ```sql
 FROM logs-lab.syslog-*

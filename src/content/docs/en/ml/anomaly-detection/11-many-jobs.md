@@ -1,7 +1,7 @@
 ---
 title: "Capacity limits when running hundreds of Elasticsearch ML jobs"
 description: "Check job slots, available memory and concurrent openings separately. Compare memory usage for many jobs with one partitioned job on the same data."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 11. Many jobs
   order: 11
@@ -13,9 +13,11 @@ Jobs fail to open because the ML nodes have no room, it takes minutes for every 
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. I checked the official documentation and settings reference again in November 2026.
-- I measured on Elastic Cloud Hosted 9.5.5 with one dedicated 32 GB ML node and ML autoscaling turned on. 13 other jobs were already open before the tests.
+- The original tests ran on Elastic Cloud Hosted 9.5.5 with one dedicated 32 GB ML node and ML autoscaling turned on. 13 other jobs were already open before the tests.
 - The test script is in [`labs/anomaly-detection/many-jobs/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/many-jobs), and the data generator is in [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop).
 - The tests cover one ML node and up to 600 jobs. I did not test anything larger.
+
+December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## The order in which limits arrive
@@ -29,7 +31,7 @@ A job can only open if an ML node has room for it. Room is set by these settings
 | `xpack.ml.use_auto_machine_memory_percent` | `false` | If `true`, the share is calculated from the node size and JVM heap instead of the percentage above. Turn it on only on dedicated ML nodes |
 | `xpack.ml.node_concurrent_job_allocations` | 2 | Number of jobs that can be in the `opening` state on one node at the same time |
 
-The memory a job takes is its `model_memory_limit` plus a process overhead. In the lab, a job with `model_memory_limit` set to 16 MB left the message "Job requires at least [26mb] free memory". Each job carries about 10 MB of overhead, and with hundreds of jobs that fixed cost adds up.
+Distinguish the allocation requirement from model statistics after training. In the lab, a job with `model_memory_limit` set to 16 MB left the message "Job requires at least [26mb] free memory". The difference in this allocation example was about 10 MB.
 
 On Elastic Cloud Hosted you cannot change some of these. In the lab, changing `node_concurrent_job_allocations` was rejected with "Operator privileges are required", and `max_open_jobs` could not go above 512. The deployment had `use_auto_machine_memory_percent: true`, `max_lazy_ml_nodes: 1` and `max_ml_node_size: 65536Mb` set as persistent settings.
 
@@ -97,7 +99,15 @@ The surest way to reduce the job count is to put the same analysis into one job.
 | One job per host (a `term` query per host) | 50 | 1,280.8 MB (25.6 MB per job) |
 | One job with `partition_field_name: host.name` | 1 | 28.0 MB |
 
-The difference is about 45 times. A job uses around 25 MB even with a single entity, and each job also carries a process overhead. The partitioned job pays that base cost once. This is a single measurement, and with more entities or more complex data distributions the partitioned job will use more memory.
+The earlier ECH 9.5.5 comparison above ran once. On December 18 I repeated it on 9.6.0 with identical latency inputs on ECH and locally. Each run used fresh jobs for 50 hosts, 4,032 samples per host, a 15-minute `high_mean` detector and 201,600 documents. The second run reversed the order.
+
+| Environment | Sum of 50 jobs (MiB) | One partitioned job (MiB) | Ratio |
+| --- | ---: | ---: | ---: |
+| ECH run 1 | 1,314.21 | 28.69 | 45.81× |
+| ECH run 2 | 1,314.96 | 28.63 | 45.93× |
+| Local macOS arm64, each run | 2.20 | 2.02 | 1.09× |
+
+Divide the sum of the 50 closed jobs’ [`model_bytes`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) by the partitioned job’s value before rounding. The ECH ratios differed by 0.13 using unrounded values. The local results were identical. All jobs processed the expected records and reported `ok`. **The 45× result held on ECH only.** Platform and execution schedules differed. The test cannot isolate why. These are end-of-job statistics. To size a node, measure concurrent peaks, process overhead and headroom on the target deployment. [ECH](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-split.json) · [Local](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-ml.json)
 
 You also give something up when you combine.
 
@@ -186,7 +196,7 @@ Two things to plan for. The default timeout of the enable request is 30 seconds,
 
 - As jobs grow, the limit of 512 open jobs per node can arrive before memory runs out. Even when the "no room" message talks about memory, count the open jobs first.
 - When job count is the limit, add ML nodes instead of making them bigger. Size so that all jobs still fit after losing one node.
-- Put entities watched on the same metric at the same interval into one partitioned job. In the lab, 50 jobs used about 45 times more memory than one partitioned job.
+- Put entities watched on the same metric at the same interval into one partitioned job. Measure the savings on your target deployment.
 - Call the Kibana saved objects sync right after creating jobs through the API. Until you do, anomaly detection rules cannot find the jobs.
 - Give jobs several groups along team, domain and criticality, and split health rules by criticality group.
 - Turning upgrade mode on and off takes longer as the job count grows. Give the requests a generous timeout and put the time when detection is stopped in the change plan.

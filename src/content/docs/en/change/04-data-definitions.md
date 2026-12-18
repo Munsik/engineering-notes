@@ -1,7 +1,7 @@
 ---
 title: "When Elasticsearch template, mapping and pipeline changes apply"
 description: "Templates apply when an index is created. A pipeline change affects the next document that uses it. Test index creation and ingestion separately."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 04. Data definitions
   order: 4
@@ -16,6 +16,8 @@ That is why, for each kind of definition, you need to know when it takes effect,
 - The commands are in [`labs/change/data-definitions.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-definitions.console).
 - All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200.
 - The defaults of the pipeline limits added in 9.6.0 (released December 2026) were checked with `GET _cluster/settings?include_defaults=true` on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The lab is shared, so I did not send requests that exceed the limits.
+
+December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## When changes take effect
@@ -209,6 +211,10 @@ Overrides take precedence over the template, and someone looking only at the tem
 | Changing an analyzer | Search results change | Reindex into a new index. An index-time analyzer cannot be changed on an existing index |
 | Changing `index.mode` (standard, LogsDB, TSDS) | Storage format and some features | From the new backing index after a rollover. Storage effects are in [Data 03](../../data/03-storage-footprint/) |
 | Changing `number_of_shards` | No | From the new backing index after a rollover |
+
+**Can you search historical documents as soon as the mapping appears?** I added `labels.run.raw` as a [multi-field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/multi-fields) to a keyword after loading 41 documents into each of two fresh ECH 9.6.0 indices. Both showed 0/41 immediately after the change and 41/41 after `_update_by_query` and refresh. There were no conflicts or failures.
+
+Divide documents matching `exists` on the new field by eligible documents with a source value. Low coverage calls for checking old mappings and the backfill range. Start with a narrow period and watch load. Even at 100%, sample the values for correctness. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-mapping.json)
 
 For computed fields needed only at search time, you can try a runtime field first. It computes the value at query time without changing the mapping, so it is easy to undo, and once it proves useful you can move it to an indexed field.
 

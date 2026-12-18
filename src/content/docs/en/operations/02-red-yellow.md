@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing red or yellow Elasticsearch health and unassigned shards"
 description: "Red means at least one primary is unassigned. Yellow means only replicas are unassigned. Use allocation explain to identify the blocking decision."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 02. Red and yellow
   order: 2
@@ -23,6 +23,17 @@ Red and yellow are only results. Elasticsearch already explains the cause for ea
 | Red | Some primaries are not assigned | That shard's data is not searchable, and writes to that shard fail |
 
 Source: [Red or yellow cluster health status](https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status).
+
+### One stopped node, two colors
+
+A local 9.6.0 cluster had one master and data nodes A and B. Both indices had one primary and 800 documents. One had a replica. The other had no replica and was pinned to B. I stopped B cleanly and restarted it twice.
+
+| While B was down | Active primaries / all active copies | Unassigned | Health | `_count` |
+| --- | ---: | ---: | --- | --- |
+| One replica | 1 / 1 | 1 | yellow | 200, 800 documents |
+| No replica, pinned to B | 0 / 0 | 1 | red | 503, unavailable |
+
+Both runs agreed. **Each index had one unassigned shard.** Check active primaries in [per-index health](https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status) first. A 503 must never be counted as zero documents. Both returned 800 after recovery. B retained its disk, so permanent loss was outside this test. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
 ## Reading order
 

@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
@@ -19,6 +19,8 @@ Each section has two steps. First, what you have to decide whatever product you 
 - Measured on Elastic Cloud Hosted 9.5.5 (AWS Seoul region) through the Kibana console proxy. The EIS endpoint metadata showed `ap-northeast-1` (Tokyo) as the processing region.
 - The test data is a fictional internal IT operations manual I wrote: 18 documents (65 sections) and 36 queries. One query moves a metric by 0.028, so read the tables as the direction between settings, not as a benchmark that ranks models.
 - Test code, documents and results are in [`labs/search/retrieval-layer/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/retrieval-layer).
+
+December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## Parts of the retrieval layer
@@ -78,7 +80,9 @@ A chunk is both the unit of a search result and the unit passed to the LLM. Deci
 - Size and overlap: a size that holds one topic per chunk. Overlap carries context across boundaries but increases storage and duplicate results
 - Added context: whether to prepend the document and section titles when a chunk on its own does not say what it is about
 
-Korean documents add one more thing. In Korean the unit between spaces is an eojeol, a word with its particles and endings attached, so the same content has fewer "words" than in English. Settings that size chunks by word count produce larger chunks than you expect for Korean. Model input limits are in tokens, so once you settle on a size, check the token count of a few real chunks with the model's tokenizer (I could not download the tokenizer in this lab, so I did not measure it).
+**How many tokens do headings cost?** I used the public [Jina v5 small tokenizer](https://huggingface.co/jinaai/jina-embeddings-v5-text-small/tree/dd76d535f5447ca3897a9c893fb1e612ead98192) on the same 65 Korean sections twice, loading it afresh each time. Body text alone contained 1,692 whitespace-separated units and 4,704 tokens (median 71, range 40–141). Adding the document title and section heading raised the total to 6,057 (median 92, range 58–163), **28.8% more**. Both runs agreed on every section.
+
+Count the IDs returned for the actual passage, excluding special tokens and task prompts here. Longer passages leave less room for context. If the longest exceed your budget, trim repeated headings and rerun retrieval evaluation. The earlier 36-query test gained no accuracy from adding headings. These are local counts, with no EIS inference or billing measurement. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-tokens.json)
 
 ### In Elastic
 

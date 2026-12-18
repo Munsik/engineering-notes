@@ -1,7 +1,7 @@
 ---
 title: "Estimating model_memory_limit and node capacity in Elasticsearch ML"
 description: "Estimate memory from the number of distinct split values as well as job count. Check actual usage and model pruning when sizing ML nodes."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 03. Memory and scale
   order: 3
@@ -13,6 +13,8 @@ From the business side, that means "nothing was wrong" and "we never looked at t
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026.
+
+December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## Settings to check before scaling up
@@ -47,6 +49,8 @@ GET _ml/anomaly_detectors/<job_id>/_stats
 In `hard_limit`, the datafeed may look stuck, but restarting the datafeed alone does not fix it.
 You have to raise the limit, reduce the cardinality of the split fields (by splitting the job or narrowing the datafeed query), or both.
 The order for changing the limit is in the [operations checklist](../06-operations/#order-for-changing-settings).
+
+**When reported bytes exceed the configured limit.** With `model_memory_limit: 16mb` on a single 15-minute detector on ECH 9.6.0, [job stats](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) reported 27,312,128 and 27,570,176 bytes after 4,032 records (spread 258,048). Both reported `memory_status: ok`. Dividing these values by the configured limit alone would misclassify these runs. Check status, processed counts, peaks and pruning under load. The [50-host test](../11-many-jobs/) also varied by environment. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
 
 ## Estimating memory
 

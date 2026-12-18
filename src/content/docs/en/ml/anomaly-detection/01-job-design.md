@@ -1,7 +1,7 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
 description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 01. Job design
   order: 1
@@ -12,6 +12,8 @@ This article walks through what to decide before you create a job. Before any of
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026.
+
+December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## When anomaly detection is the right tool
@@ -122,6 +124,10 @@ On 9.5.5 (Elastic Cloud Hosted), the behavior was slightly different.
 
 This may differ by version. If a metric really needs a forecast, check it yourself.
 :::
+
+**How many records for one incident?** I loaded 4,032 five-minute samples over 14 days on ECH 9.6.0, with latency and errors rising together for 15 minutes. Across two fresh runs of 15-minute `high_mean` jobs, latency alone yielded one record in the spike bucket. Adding an error detector yielded two. Detector 0 averaged 203.33 ms and detector 1 averaged 26 errors. The full hour contained four versus five final records in both runs.
+
+When record volume rises, check which metrics moved together. This fixture has one incident. Group by entity and time for triage and retain detector-level evidence for diagnosis. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
 
 ### Decision guide
 

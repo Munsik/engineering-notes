@@ -1,23 +1,25 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 02. Bucket span and data
   order: 2
 ---
 
-The bucket span sets both the detection resolution and the earliest point an alert can arrive, and it cannot change after the job is created.
+The bucket span sets the detection resolution, and it cannot change after the job is created.
 If you start before the data is ready, false positives from early training and from late-arriving data pile up, and the operations team stops trusting the alerts.
 This article covers how to choose a bucket span and what to do on the data side before training starts.
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Bucket spans of the prebuilt jobs come from the configuration on the main branch of elastic/kibana on GitHub.
+
+December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## Bucket span
 
-The bucket span is the analysis resolution, and also a floor: no alert can arrive faster than one bucket span.
+Time to a final result depends on where the event falls in its bucket, datafeed delay and rule scheduling. Including interim results can produce alerts before the bucket is final.
 The API default is `5m`, and values between 5 minutes and 1 hour are typical. Most periodic patterns follow a daily cycle, so the official documentation says values that divide an hour or a day cleanly work best ([Working with anomaly detection at scale](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)).
 Choose it by weighing the resolution you want, how often data arrives, how long anomalies usually last, and how quickly you need the alert.
 
@@ -34,10 +36,22 @@ Elastic's prebuilt jobs use quite different bucket spans depending on what they 
 Rare functions look at whether a value appeared at least once in a bucket. With long buckets, most values show up at least once, so they look less rare.
 That is why the documentation recommends keeping rare under one hour, usually in minutes.
 
-On the other hand, a long bucket span hides short spikes. If you need to catch anomalies that last a few minutes, shorten the bucket span first.
+On the other hand, a long bucket span can dilute short spikes. If you need to catch anomalies that last a few minutes, shorten the bucket span first.
 Shorter spans and higher cardinality both use more resources, though.
 
 With an aggregation datafeed, the bucket span must be evenly divisible by the date histogram interval.
+
+### Does a 15-minute spike disappear in an hourly bucket?
+
+On ECH 9.6.0, latency was 50–60 ms every five minutes for 14 days except for the first three samples of one hour at 200, 207 and 203 ms. I created fresh `high_mean` jobs twice per condition.
+
+| Span | First bucket mean | Final records in the hour | Peak record_score |
+| --- | ---: | ---: | ---: |
+| 5 minutes | 200 ms | 12 | 94.89 |
+| 15 minutes | 203.33 ms | 4 | 94.89 |
+| 1 hour | 92.08 ms | 1 | 92.49 |
+
+All three metrics agreed across runs. The hourly mean divides the sum of 12 samples by 12. The mean fell sharply, yet **the score stayed above 90**. The baseline was stable and the spike aligned with a bucket boundary. If short incidents disappear, vary duration, start offset and baseline variability. Historical replay cannot measure live alert latency. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
 
 ## How much data training needs
 
@@ -111,7 +125,7 @@ A real example of reading an APM metrics index with a `composite` aggregation is
 
 | Decision | Guide |
 | --- | --- |
-| Bucket span | The lower bound on alert speed. Usually 5 minutes to 1 hour, a value that divides an hour or a day cleanly. Short for rare, smaller to catch short spikes |
+| Bucket span | Analysis interval. Usually 5 minutes to 1 hour, a value that divides an hour or a day cleanly. Short for rare, smaller to catch short spikes |
 | Training period | Three weeks or more for periodic data. No alerts before that |
 | Data not worth analyzing | Exclude it in the datafeed query with `term` filters |
 | Late data | Set `query_delay` to a high percentile of the real ingest delay plus some margin |
