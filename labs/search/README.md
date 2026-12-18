@@ -20,6 +20,10 @@
 
 ## 환경
 
+12편은 별도 환경입니다. [검색 지표 실습](context-metrics/)에서는 Elasticsearch 9.6.0 단일 노드의 Trial 라이선스로 RRF를 실행했습니다. 저장한 순위로 다시 채점할 때는 Node.js만 있으면 됩니다.
+
+### 초기 검색 실험 환경
+
 - 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, heap 1GB), basic 라이선스, 보안 끔, `analysis-nori` 플러그인 설치. `ES` 환경변수로 주소를 바꿉니다.
 - Python 3와 `requests`. 공통 도우미는 [`common.py`](common.py), 한국어 상품 카탈로그 생성기는 [`catalog.py`](catalog.py)(브랜드는 모두 지어낸 이름), 로그 생성기는 [`../_datagen/loggen.py`](../_datagen/loggen.py)입니다.
 - 시험 디스크가 크고 남은 공간이 적어 merge가 멈췄기 때문에 `indices.merge.disk.watermark.high`를 `99%`로 올리고 실행했습니다(운영 권장 아님). 기본 `max_headroom`이 100GB라 큰 디스크에서 남은 공간이 100GB보다 적으면 force merge가 시작되지 않습니다.

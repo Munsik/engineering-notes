@@ -8,12 +8,12 @@ sidebar:
 
 검색이 느리거나 결과가 이상하다는 문의를 따라가 보면 원인은 대개 세 곳 중 하나에 있습니다.
 query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 token으로 나누는 방식입니다.
-이 시리즈는 그 세 가지를 차례로 다룹니다. 01에서 05는 검색 효율화를, 06에서 12는 semantic search와 RAG, agent를 운영에 올리고 품질과 실패를 지켜보는 방법을 다룹니다.
+01편부터 05편까지는 검색 성능과 텍스트 분석을 다룹니다. 06편부터 12편까지는 semantic search, RAG, agent를 운영하면서 품질을 측정하고 실패 원인을 찾는 방법을 다룹니다.
 
 한국어 검색을 기본 시나리오로 씁니다. 로그와 보안 이벤트 검색에도 같은 원리가 적용되므로 예제는 상품 카탈로그와 synthetic 로그를 섞어 씁니다.
 
 :::note[기준]
-- Elasticsearch, Kibana 9.5.x 기준입니다. 글마다 맨 위에 기준 버전과 실측 환경을 따로 적었습니다.
+- Elasticsearch와 Kibana 9.5.x, 9.6.0을 사용했습니다. 실험별 버전과 환경은 각 글에서 확인할 수 있습니다.
 - 배포 형태는 self-managed와 Elastic Cloud Hosted(ECH)를 기준으로 합니다.
 - 공식 문서로 확인한 내용에는 출처를 달았습니다. 출처가 없는 판단과 권장은 제 현장 경험에서 나온 것이고, 아직 확인하지 못한 내용에는 "확인 필요"라고 표시했습니다. 소스 코드나 직접 실행한 결과로 확인한 내용은 그 근거를 같이 적었습니다.
 - 실측 코드와 결과는 저장소의 [`labs/search/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search)에 있습니다. 글마다 본문의 Dev Tools 요청을 [`labs/search/console/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 `.console` 파일로 모아 두었습니다. Dev Tools에 붙여 넣어 위에서부터 실행하면 됩니다.

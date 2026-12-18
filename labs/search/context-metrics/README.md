@@ -1,36 +1,64 @@
-# 검색 지표와 context 평가 / Retrieval and context evaluation
+# 검색 지표와 모델 입력 평가 / Retrieval and model input evaluation
 
-기존 기록 재집계와 새 실행은 구분합니다. 아래 명령은 저장소 루트에서 실행합니다. Node.js 22.23.4 이상, 외부 패키지나 모델 호출은 필요 없습니다.
-Run from the repository root with Node.js 22.23.4 or later. No dependencies or model calls.
+[한국어 실습](https://munsik.github.io/engineering-notes/labs/context-metrics/) · [English exercise](https://munsik.github.io/engineering-notes/labs/context-metrics/?lang=en) · [실험 로그 / Run log](https://github.com/Munsik/engineering-notes/actions/runs/50284754270)
+
+## 먼저 해 볼 실습 / Start here
+
+‘실측 · RRF’를 누릅니다. K만 3에서 4로 올리면 Recall은 0.5에서 1로 오릅니다. 4위에 기본 승인 시간이 적혀 있기 때문입니다. 모델 입력에 넣을 절 수도 4로 바꿔야 ‘4시간’이 입력에 포함됩니다. 저장된 검색 결과로 계산하며 모델을 호출하지 않습니다.
+
+Select **Measured · RRF** and raise K from 3 to 4. Recall goes from 0.5 to 1 because the fourth section gives the default duration. Now raise **Sections in input** to 4. Only then does the simulated input include the four-hour default. The exercise uses saved rankings and makes no model calls.
+
+## 저장된 결과 검증 / Verify the saved results
+
+저장소 루트에서 Node.js 22.23.4 이상으로 실행합니다. 이 단계에는 Elasticsearch나 별도 패키지가 필요하지 않습니다.
+
+Run these commands from the repository root with Node.js 22.23.4 or later. This step needs no Elasticsearch instance or external packages.
 
 ```sh
+node labs/search/context-metrics/test.mjs
 node labs/search/context-metrics/report.mjs
 node labs/search/context-metrics/replay.mjs
 node labs/search/context-metrics/replay.mjs labs/search/context-metrics/sample.json
-node labs/search/context-metrics/test.mjs
 ```
 
-- 두 차트는 저장된 순위와 채점표에서 생성합니다. `test.mjs`가 차트 일치 여부도 검사합니다. Regenerate the two charts from the recorded rankings and judgments with `node labs/search/context-metrics/charts.mjs --write`.
-- [화면 실습](https://munsik.github.io/engineering-notes/labs/context-metrics/) · [Interactive exercise](https://munsik.github.io/engineering-notes/labs/context-metrics/?lang=en). To run locally, use `npm run dev` and open `/engineering-notes/labs/context-metrics/` on the dev server.
-- 인자 없이 실행하면 [06의 질문과 원문](../retrieval-layer/corpus.json), [07의 기록](../context-assembly/results/ech-9.5.5.json)을 다시 읽습니다. [results.json](results.json)은 Node.js 25.8.1에서 2026-12-18에 두 번 계산한 결과입니다. 두 출력은 바이트 단위로 같았습니다. 기존 ECH 9.5.5 검색과 LLM 실행은 반복하지 않았습니다.
-- The replay counts the stored exact-match flags for seven answerable questions. The two string checks on the original DB sections illustrate evidence availability only. They cannot detect paraphrases, contradictions or truncation in a live prompt. In this historical replay only the first three IDs of the first example were observed. The current browser lab uses the new 9.6.0 runs instead.
-- [sample.json](sample.json)은 가상의 세 질문입니다. 같은 질문 ID 세트로 검색 방식마다 파일을 하나씩 만듭니다. `order`에는 중복 없는 결과 ID를 순서대로 넣고, `grades`에는 검색되지 않은 정답까지 포함한 0~3점 평점을 넣습니다. 권한과 문서 버전을 맞추고 필요하면 ID에 index 이름을 포함합니다.
-- Use one input file per method. Supply the same judgments, K, threshold and query IDs for each. Rows are equally weighted. The means of hit, RR and AP are Hit Rate, MRR and MAP. P@K divides by K even for short lists. AP@K uses all known positives as its denominator. Missing judgments earn zero at their original rank and are reported in unjudged. The binary threshold defaults to 2. Graded nDCG uses exponential gain. Separate questions without eligible positives before running. See [score.mjs](../../../public/labs/context-metrics/score.mjs).
-- [Kibana Dev Tools](../console/12-context-metrics.console) uses an existing products index with example IDs. It has no setup or write requests. The offline replay does not run this request.
+| 명령 / Command | 확인할 내용 / What to inspect |
+| --- | --- |
+| `test.mjs` | 두 실행, 한·영 결과 표, 차트, 실습 순위를 대조합니다. Checks both runs, both articles’ tables, the charts and the exercise rankings. |
+| `report.mjs` | 9.6.0의 [첫 번째](run1.json), [두 번째](run2.json) 순위로 [집계 값](measured.json)을 계산합니다. Recomputes the 9.6.0 metrics. The second run reproduced the first, so the report shows one set of scores. |
+| `replay.mjs` | [07편 기록](../context-assembly/results/ech-9.5.5.json)에서 답할 수 있는 질문 7개의 표현 일치 여부와 글자 수를 다시 집계합니다. Recounts the saved answer checks from 9.5.5. The graded orderings in [results.json](results.json) are teaching examples. Only the first three IDs of the first example came from the archived run. |
+| `replay.mjs sample.json` | [가상 질문 세 개](sample.json)로 입력 형식을 확인합니다. Scores three fictional queries to illustrate the input format. |
 
-## 9.6.0 실측 / Fresh retrieval runs
+차트를 다시 만들려면 저장소 루트에서 `node labs/search/context-metrics/charts.mjs --write`를 실행합니다. To regenerate both charts, run that command after reviewing any changes to the source rankings.
 
-[GitHub Actions run 50284754270](https://github.com/Munsik/engineering-notes/actions/runs/50284754270) on 2026-12-18. [Exact workflow at measurement time](https://github.com/Munsik/engineering-notes/blob/d134db557220272dd6d457c3d67316b68e21cac7/.github/workflows/measure-context.yml).
+## 채점 기준 / Scoring
 
-- `run1.json`과 `run2.json`은 두 번의 색인과 검색에서 나온 순위와 Elasticsearch 채점 결과입니다. JSON 공백만 정리했습니다. 두 실행의 순위는 모두 같았습니다. `measured.json`은 `report.mjs`로 계산했습니다. `results.json`은 별개인 07편 기록 재집계와 설명용 예입니다.
-- Each run contains the actual ordered IDs, up to 10 per method, in the order BM25, dense, RRF, RRF followed by an external reranker. The first 36 IDs (s01–s36) follow the original order in [note 06](../retrieval-layer/corpus.json). q01–q30 and u01–u06 use the IDs in [note 10](../rag-eval/questions.json). All documents are fictional. Keep both question sets separate.
-- Single-node Elasticsearch 9.6.0, trial license in an isolated runner, one primary, zero replicas, 768 MB heap, Nori. Title, heading and body joined by newlines. Exact cosine scoring over 65 sections. RRF constant 60 and window 10. SHA-256 hashes and Hugging Face revisions for both ONNX models are pinned in [models.py](models.py). The E5 encoder uses query/passage prefixes, masked mean pooling and L2 normalization. The cross-encoder sorts the ten RRF results by descending logit with a stable tie break. Both models run outside Elasticsearch on CPU. Neither the retrieval test nor the body checks generate answers.
-- Binary judgments for s01–s36. All unlisted sections get 0 in this closed test. AP divides by all labeled positives. The precision column divides by K. The Elasticsearch precision response matches the mean of per-query values computed with returned counts. Other native metrics agree with the offline scorer. `report.mjs` checks both runs. For the 30 answerable questions, every required regex must match at least one returned relevant section body. This proxy does not verify meaning or the actual prompt. For u01–u06 only count whether hits exist.
-- To repeat the full run, use the manual **Measure context retrieval** workflow after merge. Alternatively use an isolated test instance matching the workflow, named `notes-context-local` on loopback port 19279. Python 3.12, curl and about 1 GB of model downloads are required. The script creates and removes only the fresh `lab-context-metrics-12` index. It fails if that index already exists. Never point this lab at a shared cluster.
+- **s01–s36**은 [06편 질문](../retrieval-layer/corpus.json) 순서입니다. 지정한 절은 1점, 나머지는 0점입니다. Precision은 K로 나누고, AP는 K 밖의 정답까지 포함한 전체 정답 수로 나눕니다. BM25의 `_rank_eval` 정밀도는 각 질문에서 실제 반환한 건수로 나눴을 때 일치했습니다.
+- **q01–q30**은 [10편 질문](../rag-eval/questions.json) 중 답할 수 있는 질문입니다. 각 필수 표현(`must`)이 선택된 정답 절 본문 중 적어도 한 곳에 있는지 검사합니다. **u01–u06**은 답이 없는 질문으로, 검색 결과가 나왔는지만 셉니다. 9.6.0 실험에서는 실제 prompt나 새 답변을 평가하지 않았습니다.
+- For **s01–s36**, each labeled section earns 1 and all others earn 0. Precision divides by K. AP divides by all labeled relevant sections. The native BM25 precision matches the mean of per-query scores using the returned counts. Recall, MRR and nDCG match the offline scorer.
+- For **q01–q30**, each required pattern must occur in at least one retrieved, labeled section body. This checks the available text. It cannot verify the final prompt or answer. For **u01–u06**, we count only whether search returned anything.
+
+직접 채점할 때는 검색 방식마다 [sample.json](sample.json)을 복사합니다. `order`에는 중복 없는 결과 ID를 순서대로 넣고 `grades`에는 찾지 못한 정답까지 포함해 평점을 넣습니다. 검색 방식끼리 질문 ID, 권한, 문서 버전, 평점, K와 정답 기준을 맞춥니다. [상품 검색 예제](../console/12-context-metrics.console)는 기존 `products` index가 있어야 하며 이번 실측과 별개입니다.
+
+Use one file per method. Keep query IDs, permissions, corpus version, grades, K and threshold fixed. List unique result IDs in rank order and include missed relevant IDs in the grades. The [scorer](../../../public/labs/context-metrics/score.mjs) accepts grades 0–3, defaults to a binary threshold of 2 and reports unjudged hits separately while giving them zero gain. Set aside queries with no eligible answers. The separate product example requires an existing `products` index.
+
+## 검색 재실행 / Repeat retrieval
+
+2026년 12월 18일 [당시 워크플로](https://github.com/Munsik/engineering-notes/blob/d134db557220272dd6d457c3d67316b68e21cac7/.github/workflows/measure-context.yml)에서 Elasticsearch 9.6.0 단일 노드를 Trial 라이선스로 실행했습니다. 가상 매뉴얼 18개의 65개 절을 두 번 새로 색인했습니다. 결과 배열은 BM25, 벡터 검색, RRF, RRF 후 외부 재정렬 순입니다. 실행 로그의 두 JSON과 저장소 파일은 공백을 제외하고 같습니다.
+
+The December 18, 2026 run used one Elasticsearch 9.6.0 node with a trial license, one primary shard, no replicas, a 768 MB heap and Nori. Each build indexed the same 65 sections from 18 fictional manuals, joining title, heading and body with newlines. The four arrays per query contain up to ten IDs each, in method order.
+
+1. BM25 on the combined text.
+2. Exhaustive cosine scoring with multilingual E5 embeddings. The encoder uses query and passage prefixes, masked mean pooling and L2 normalization.
+3. Elasticsearch RRF with a rank constant of 60 and a window of ten per method.
+4. An external cross-encoder reranks the ten RRF candidates by descending logit, preserving the original order for ties. Both models run on CPU. [models.py](models.py) pins revisions and SHA-256 hashes.
+
+병합 후에는 **Measure context retrieval** 워크플로를 수동 실행하고 `retrieval-runs`를 받습니다. 로컬에서는 127.0.0.1의 19279번 포트에 워크플로와 같은 설정으로 띄운 전용 클러스터 `notes-context-local`만 사용합니다. `measure.py`는 `lab-context-metrics-12` index를 만들고 실험 후 삭제합니다. 이미 같은 이름의 index가 있으면 생성을 중단합니다.
+
+After merge, run **Measure context retrieval** manually and download the `retrieval-runs` artifact. For a local run, use a disposable cluster named `notes-context-local` on loopback port 19279 with the same settings as the workflow. The script creates and removes `lab-context-metrics-12` and stops if the index already exists. Use Python 3.12 and curl. The models take about 1 GB to download.
 
 ```sh
 python3 -m pip install -r labs/search/context-metrics/requirements.txt
 python3 labs/search/context-metrics/measure.py /tmp/notes-context-models
 ```
 
-The two outputs land in the working directory. Compare their parsed JSON with the saved runs before replacing any fixtures. To check the published aggregates locally, run `node labs/search/context-metrics/test.mjs`. Changes in ranking between versions deserve review even when the aggregate is unchanged.
+현재 작업 디렉터리에 `run1.json`과 `run2.json`이 생성됩니다. 평균이 같아도 질문별 순위가 달라질 수 있습니다. Compare each ranked list in the two output files with the saved runs before updating any fixtures, even if aggregate scores match.
