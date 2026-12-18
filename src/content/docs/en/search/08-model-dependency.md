@@ -1,7 +1,7 @@
 ---
 title: "Switching embedding models in Elasticsearch without losing relevance"
 description: "Vectors of equal length from different models can silently change rankings. Test compatible query and document embeddings in a new index before switching the alias."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 08. Model dependency
   order: 8
@@ -16,6 +16,7 @@ Models change more often than you might expect: when you move to a better model,
 - As in [06](../06-retrieval-layer/), the models are the Jina models on EIS. The same principles apply to other embedding providers.
 - Measured on Elastic Cloud Hosted 9.5.5 through the Kibana console proxy, with the documents and 36 queries from 06.
 - Test code and results are in [`labs/search/model-dependency/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency).
+- Follow-up on Elasticsearch 9.6.0 (local) covered model switching, rollback and search quality.
 :::
 
 ## Where search depends on the model

@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
@@ -16,6 +16,7 @@ This article measures these differences and covers what to adjust when you desig
 :::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). The time range, duplicate and past index experiments used a basic license, storage size was measured on both basic and trial, and downsampling used trial. Experiment code and results are in [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/time-series).
+- Follow-up on Elasticsearch 9.6.0 (local) covered storage by index mode and five-minute downsampling.
 :::
 
 ## How a TSDS is structured

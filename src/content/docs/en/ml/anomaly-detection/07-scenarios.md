@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Check what each detector measures and which entities it compares. These 12 examples show why the splits and noise controls vary by scenario."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -14,6 +14,7 @@ For an example that picks and combines these jobs for one business environment a
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the main branch of [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) on GitHub in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The `low_count` detector was checked in the Kibana module definitions on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
+- Follow-up on Elasticsearch 9.6.0 (local) covered twelve detection and forecasting scenarios with synthetic data.
 :::
 
 | # | Scenario | Setup |

@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -15,6 +15,7 @@ This article first looks at how far the built-in screens go, then builds a flow 
 - Kibana, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
 - Streams is GA in Stack 9.2. Streams Map is preview on Serverless and not available on Stack. Data Set Quality is beta, and the Dashboards API (managing dashboards as code) is GA in Stack 9.5. The sources are in the text.
 - Screens and query results were checked in the lab (Stack 9.5.5).
+- Follow-up on Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 (local) covered delivery by sender ID and ACK coverage at the receiver.
 :::
 
 ## Metrics for each stage

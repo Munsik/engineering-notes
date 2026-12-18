@@ -1,7 +1,7 @@
 ---
 title: "Deploying Kibana dashboards from Git with CI/CD"
 description: "Deploy the reviewed definition to a test space and then to production. Check data view references in each environment and compare the deployed dashboard with Git."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
@@ -15,6 +15,7 @@ With the Dashboards API going GA in Kibana 9.5, dashboards can be handled as rea
 - The Terraform `elasticstack_kibana_dashboard` resource is tech preview.
 - Scripts, sample dashboards and the GitHub Actions workflow are in [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code). The `PUT` and `GET` requests the scripts send were called in the same order on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. At that time only syntax was checked. The 9.6.0 replay below runs the scripts directly.
 - The Export JSON screenshot was retaken on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
+- Follow-up on Kibana 9.6.0 (local) covered dashboard deployment, drift detection and repair.
 :::
 
 ## What changed

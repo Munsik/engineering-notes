@@ -1,7 +1,7 @@
 ---
 title: "Monitoring Elasticsearch anomaly detection jobs and datafeeds"
 description: "Monitor job health separately from anomaly alerts. When results stop, check datafeed status, missed data and model memory limits."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -13,6 +13,7 @@ This article covers the order in which to validate, alert, change and recover wh
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features became GA in different versions, the text says so. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I measured how the rule evaluates results in 9.6, and how Alert delay behaves, on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The requests are in [`labs/anomaly-detection/alert-ingested/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested).
+- Follow-up on Elasticsearch 9.6.0 (local) covered scheduled rules on identical spikes.
 :::
 
 ## Validate before turning on alerts

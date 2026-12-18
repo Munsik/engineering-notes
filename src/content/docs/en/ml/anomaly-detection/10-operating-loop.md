@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -17,6 +17,7 @@ Both have the same cause: the verdicts people make never go back into the job. N
 - The Stack Management **Alerts** page shows a **Technical preview** label in Kibana 9.5.5. In the [official documentation](https://www.elastic.co/docs/explore-analyze/alerting/alerts/view-alerts), the technical preview part is filtering the list. **Acknowledge** is GA from Stack 9.4, alert tags from 9.3, and per-alert snooze from 9.5.
 - Statements based on source code refer to the Elasticsearch main branch, and the file names are in the text.
 - Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I ran job creation with Agent Builder myself on Elastic Cloud Hosted 9.6.0 on December 14, 2026, and deleted the jobs and datafeeds it created after checking them.
+- Follow-up on Elasticsearch 9.6.0 (local) covered true-positive share with unresolved alerts.
 :::
 
 ## Operating loop

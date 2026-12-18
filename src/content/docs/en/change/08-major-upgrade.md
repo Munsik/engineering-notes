@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -15,6 +15,7 @@ The procedure below starts from that assumption. Most of it applies to minor upg
 - The check commands are in [`labs/change/upgrade-precheck.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console).
 - The check commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The pre-upgrade snapshot was limited to a lab data stream plus feature states, and the Kibana feature state restore was not run because it would overwrite the shared Kibana's saved objects.
 - The [known issues in 9.x](#known-issues-in-9x) were checked against the known issues page and the release notes in December 2026. Of these, the `simple_pattern` tokenizer was checked on an Elastic Cloud Hosted 9.6.0 lab on December 14, 2026 ([`labs/change/simple-pattern-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)). I did not reproduce an upgrade from 8.x.
+- Follow-up on Elasticsearch 9.6.0 (local) covered restoring an 8.19.10 snapshot before a major upgrade.
 :::
 
 ## Why it cannot be reverted

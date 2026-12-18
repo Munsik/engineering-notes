@@ -1,7 +1,7 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 04. UDP syslog
   order: 4
@@ -14,6 +14,7 @@ When counts drop only at peak times and nobody knows why, this is usually the ca
 :::note[Scope]
 - Elastic Agent 9.x (Custom UDP Logs and integrations that receive syslog) on Linux receiving servers. The official documentation was rechecked in November 2026.
 - Configuration examples are in [`labs/ingest/syslog-udp/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp). Measured numbers such as drop rates by send rate are not included because they vary a lot with hardware and network. Instead, the procedure for measuring them yourself is described.
+- Follow-up on Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 (local) covered UDP loss across paths and rates.
 :::
 
 ## Accept this first

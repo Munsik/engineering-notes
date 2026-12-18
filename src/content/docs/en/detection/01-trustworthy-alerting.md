@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing missing Kibana alerts from data to delivery"
 description: "Check data arrival, rule execution and connector delivery separately. Monitor missing input and failed runs so silence has a clear meaning."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 01. Silence you can trust
   order: 1
@@ -16,6 +16,7 @@ Below I split silence into five causes and show how to cover each one with a rul
 - Measured on Elastic Cloud Hosted 9.5.5. Times are given in minutes since the test started (T+minutes). The screenshots show KST.
 - Test code and results are in [`labs/detection/trustworthy-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/trustworthy-alerting).
 - Elastic Security detection rules run on the same alerting framework but are configured differently, so they are not covered. The execution-failure watchdog works for detection rules as well.
+- Follow-up on Kibana 9.6.0 (local) covered time to first alert with consecutive checks.
 :::
 
 ## Five causes of silence

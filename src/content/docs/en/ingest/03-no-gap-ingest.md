@@ -1,7 +1,7 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -14,6 +14,7 @@ This article first sorts out where gaps appear, then covers architecture pattern
 :::note[Scope]
 - Elastic Agent, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
 - Configuration examples are in [`labs/ingest/no-gap/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap). Whether files are read again after output and integration changes was checked with one Elastic Agent 9.5.5 running in Docker, enrolled in Fleet on Elastic Cloud Hosted 9.5.5. Fault injection numbers are not included. Loss and duplication vary by environment, so I recommend measuring them yourself with the method in [05](../05-count-reconciliation/).
+- Follow-up on Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 (local) covered missing and duplicate IDs during a Logstash stop.
 :::
 
 ## Where gaps happen

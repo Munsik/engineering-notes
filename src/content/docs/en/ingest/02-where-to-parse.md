@@ -1,7 +1,7 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 02. Where to parse
   order: 2
@@ -16,6 +16,7 @@ This article covers how to decide where to parse, where documents that fail pars
 - The failure store is GA from Stack 9.1. From 9.2, it is on by default for newly created `logs-*-*` data streams ([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)).
 - Streams is preview in Stack 9.1 and GA from 9.2.
 - There is no throughput comparison here. Results for the same pattern vary so much with hardware and data that published numbers would mean little. How to measure it yourself is in [07](../07-collector-sizing/).
+- Follow-up on Elasticsearch 9.6.0 (local) covered reprocessing 60 failed documents.
 :::
 
 ## Three places to parse

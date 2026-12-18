@@ -1,7 +1,7 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Check which languages the UI or API accepts. Compare counts on the same data after translating a query because field types and text analysis can change matches."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -15,6 +15,7 @@ Each language is good at different things, and each Elastic feature accepts a fi
 - Elasticsearch and Kibana 9.5.x. The official documentation was rechecked in November 2026. Where features went GA in different versions, the text says so.
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). Test code and results are in [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages).
 - The Dev Tools requests in this article are collected in [`labs/search/console/01-query-languages.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). I ran all of them on ECH 9.5.5.
+- Follow-up on Elasticsearch 9.6.0 (local) covered document IDs returned by seven query expressions.
 :::
 
 ## Seven languages

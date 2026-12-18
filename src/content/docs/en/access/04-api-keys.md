@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch API key expiry and rotation when owners change"
 description: "Track the owner, expiry and consumers of each key. When ownership changes, verify that services and rules run with the replacement before invalidating the old key."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 04. API key lifecycle
   order: 4
@@ -14,6 +14,7 @@ On top of that, Kibana creates far more keys for rules and workflows than people
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026.
 - Measured on Elastic Cloud Hosted 9.5.5. The lab is shared by several people for demos, so read the key statistics as an example of a long-lived environment.
 - Test code and results are in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
+- Follow-up on Elasticsearch 9.6.0 (local) covered account deletion and API key invalidation.
 :::
 
 ## Three kinds of keys

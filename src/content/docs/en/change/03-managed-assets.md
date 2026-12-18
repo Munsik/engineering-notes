@@ -1,7 +1,7 @@
 ---
 title: "Preserving custom settings across Elastic integration upgrades"
 description: "Integration upgrades can replace managed templates and pipelines. Keep overrides in supported @custom components or pipelines and test them after the upgrade."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 03. Managed assets
   order: 3
@@ -16,6 +16,7 @@ The cause is always the same: someone edited managed assets that Elastic install
 - The commands are in [`labs/change/managed-assets.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/managed-assets.console).
 - The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, `logs@custom` and the data stream `@custom` pipeline were created under other names to check that the requests are accepted and that the pipeline works (`_simulate`).
 - The 9.6.0 switch of metrics data streams to data stream lifecycle was checked on December 14, 2026, with a separate time series data stream on an Elastic Cloud Hosted 9.6.0 lab. The requests are in [`labs/change/metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/metrics-lifecycle-96.console).
+- Follow-up on Elasticsearch 9.6.0 (local) covered mappings across rollovers with and without logs@custom.
 :::
 
 ## Who overwrites managed assets, and when
