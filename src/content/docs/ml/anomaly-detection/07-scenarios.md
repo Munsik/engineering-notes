@@ -292,6 +292,22 @@ Elastic이 샘플 module을 job 3개로 나눈 것도, job마다 맞는 입력 �
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [ml1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/ml1.json) · [ml2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/ml2.json)
 
+## 작은 이상까지 걸러 내는 규칙
+
+9.6.0에서 배경 부하는 고정하고 492시간째 입력을 바꿨습니다. 정상, 약한 변화, 강한 변화마다 새 job 14개를 두 번 실행했습니다. 아래는 각 시간의 최고 확정 점수입니다. 왼쪽부터 **06 기본 / 06 예외 적용 / 08 지역별 비교 / 08 사용자만** 순서입니다. 결과가 없는 경우 0으로 표시했습니다.
+
+| 조건 | 1회 | 2회 |
+| --- | --- | --- |
+| 정상 | 0.03 · 0.00 · 0.00 · 0.00 | 0.03 · 0.00 · 0.00 · 0.00 |
+| 약한 변화 | 88.24 · 0.00 · 0.00 · 0.00 | 88.24 · 0.00 · 0.00 · 0.00 |
+| 강한 변화 | 92.07 · 98.21 · 0.00 · 0.00 | 92.07 · 98.21 · 0.00 · 0.00 |
+
+호스트 대기 비율이 0.16인 약한 사건은 원래 88.24점이었지만 `actual < 0.25` 예외를 적용하니 사라졌습니다. 나머지 23시간 중 25점을 넘거나 같은 시간도 3개에서 0개로 줄었습니다. 반면 0.85인 강한 사건은 예외 후에도 98.21점이었습니다. 억제하려는 잡음과 놓치면 안 되는 작은 사건을 함께 넣어 임계값을 정하세요.
+
+평소와 다른 시각의 로그인 한 건은 지역 비교를 없애도 두 번 모두 잡히지 않았습니다. 사용자 한 명의 21일 이력과 1시간 버킷으로는 미탐 원인을 분리할 수 없습니다. 15분 기본 예시의 성능으로 일반화하지 마세요.
+
+[실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [anomaly1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly1.json) · [anomaly2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly2.json)
+
 ## 판단 기준 요약
 
 | 결정 | 기준 |

@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing missing Kibana alerts from data to delivery"
 description: "Check data arrival, rule execution and connector delivery separately. Monitor missing input and failed runs so silence has a clear meaning."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
 sidebar:
   label: 01. Silence you can trust
   order: 1
@@ -254,6 +254,21 @@ Two local Kibana 9.6.0 rules checked whether the two-minute p95 exceeded 2,000 m
 The observed gap was 57.14 / 82.27 s. Other work shared the cluster and rule schedules were offset. For a tight latency budget, check actual execution history alongside the configured interval before changing the consecutive count. This does not measure external delivery or false-positive reduction on short spikes.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [signal-input.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/signal-input.json) · [notifications.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/notifications.json)
+
+## The cost of waiting for another check
+
+Two Classic rules ran concurrently on 9.6.0. Each checked the two-minute p95 by service every minute for values above 2,000 ms. Each run used a new service and sent 14 samples at 5,000 ms followed by 20 at 100 ms, ten seconds apart. Delay starts at the scheduled time of the first high sample and ends at Kibana’s `new-instance` event. Send offset is the largest absolute difference between planned and actual request start.
+
+| Measure | Run 1 | Run 2 |
+| --- | ---: | ---: |
+| One check (s) | 31.561 | 32.501 |
+| Two checks (s) | 88.897 | 88.757 |
+| Added delay (s) | 57.336 | 56.256 |
+| Largest send offset (ms) | 5 | 5 |
+
+The added delays differed by 1.080 seconds across runs. The checks ran at slightly different times, so the difference was also short of a full 60 seconds. If brief incidents require faster response, try fewer consecutive checks and track noisy alerts. External delivery time is excluded.
+
+[Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
 
 ## Decision guide
 

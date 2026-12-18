@@ -1,0 +1,167 @@
+[
+  {
+    "key": "data/07",
+    "runner": "sizes",
+    "cols": [
+      [
+        "basic standard",
+        "basic standard",
+        "basic standard"
+      ],
+      [
+        "basic logsdb",
+        "basic logsdb",
+        "basic logsdb"
+      ],
+      [
+        "basic time_series",
+        "basic time_series",
+        "basic time_series"
+      ],
+      [
+        "trial standard",
+        "trial standard",
+        "trial standard"
+      ],
+      [
+        "trial logsdb",
+        "trial logsdb",
+        "trial logsdb"
+      ],
+      [
+        "trial time_series",
+        "trial time_series",
+        "trial time_series"
+      ]
+    ],
+    "files": [
+      "sizes",
+      "settle",
+      "modes"
+    ]
+  },
+  {
+    "key": "ml/anomaly-detection/07",
+    "runner": "anomaly",
+    "cols": [
+      [
+        "normal",
+        "정상",
+        "Normal"
+      ],
+      [
+        "mild",
+        "약한 변화",
+        "Mild"
+      ],
+      [
+        "strong",
+        "강한 변화",
+        "Strong"
+      ]
+    ],
+    "files": [
+      "anomaly1",
+      "anomaly2"
+    ]
+  },
+  {
+    "key": "search/07",
+    "runner": "context",
+    "cols": [
+      [
+        "one",
+        "상위 1절",
+        "Top 1"
+      ],
+      [
+        "ten",
+        "상위 10절",
+        "Top 10"
+      ]
+    ],
+    "files": [
+      "context1",
+      "context2"
+    ]
+  },
+  {
+    "key": "detection/01",
+    "runner": "alerts",
+    "cols": [
+      [
+        "one",
+        "연속 1회 (초)",
+        "One check (s)"
+      ],
+      [
+        "two",
+        "연속 2회 (초)",
+        "Two checks (s)"
+      ],
+      [
+        "gap",
+        "추가 지연 (초)",
+        "Added delay (s)"
+      ],
+      [
+        "jitter",
+        "최대 송신 시차 (ms)",
+        "Largest send offset (ms)"
+      ]
+    ],
+    "files": [
+      "inputs",
+      "events"
+    ]
+  },
+  {
+    "key": "detection/02",
+    "runner": "alerts",
+    "cols": [
+      [
+        "notes-96-ua-keep",
+        "1 / 1",
+        "1 / 1"
+      ],
+      [
+        "paired-zero",
+        "0 / 0",
+        "0 / 0"
+      ]
+    ],
+    "files": [
+      "inputs",
+      "events"
+    ]
+  },
+  {
+    "key": "ingest/04",
+    "runner": "udp",
+    "cols": [
+      [
+        "direct 256",
+        "직결 256",
+        "Direct 256"
+      ],
+      [
+        "pair 64",
+        "두 대 64",
+        "Pair 64"
+      ],
+      [
+        "pair 256",
+        "두 대 256",
+        "Pair 256"
+      ],
+      [
+        "stop 256",
+        "한 대 중지 256",
+        "Stop 256"
+      ]
+    ],
+    "files": [
+      "path"
+    ]
+  }
+]

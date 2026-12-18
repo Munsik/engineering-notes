@@ -52,7 +52,7 @@ def health(n):
     )
 
 
-def receiver(tag, direct):
+def receiver(tag, direct, read_buffer="256KiB"):
     cfg = {
         "filebeat.inputs": [
             {
@@ -61,7 +61,7 @@ def receiver(tag, direct):
                 "host": "0.0.0.0:5514",
                 "fields": {"tagid": tag},
                 "fields_under_root": True,
-                "read_buffer": "256KiB",
+                "read_buffer": read_buffer,
             }
         ],
         "http.enabled": True,

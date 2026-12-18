@@ -227,6 +227,25 @@ stream {
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
+## 버퍼를 늘렸는데 두 번째는 더 많이 잃었습니다
+
+같은 브리지에서 8,000 EPS로 8초간 64,000건씩 다시 보내면서 Filebeat 컨테이너의 Linux UDP 통계와 5514번 소켓의 드롭 수를 전후로 읽었습니다. 숫자는 요청한 수신 버퍼 크기(KiB)입니다. Elasticsearch 직결, Logstash 두 대 분산, 송신 시작 약 2초 뒤 한 대 중지를 비교했습니다. 2회차는 순서를 뒤집었습니다.
+
+표의 값은 **누락 / RcvbufErrors 증가 / 추가 사본**입니다. 누락은 64,000에서 저장된 고유 순번 수를 뺀 값이고 추가 사본은 저장 건수에서 고유 순번 수를 뺀 값입니다.
+
+| 경로와 버퍼 | 1회 | 2회 |
+| --- | --- | --- |
+| 직결 256 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 두 대 64 | 30,483 / 30,483 / 0 | 3,355 / 3,355 / 0 |
+| 두 대 256 | 1,144 / 1,144 / 0 | 8,734 / 8,734 / 0 |
+| 한 대 중지 256 | 294 / 294 / 0 | 12,294 / 12,294 / 1,600 |
+
+8번 모두 소켓 드롭과 커널 수신 버퍼 오류가 누락 수와 일치했습니다. 반면 관측한 [Filebeat 입력 지표](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 `system_packet_drops`는 계속 0이었고 읽은 건은 모두 ACK를 받았습니다. 한 대를 중지한 경우에는 2회차에만 추가 사본도 생겼습니다.
+
+64KiB에서 회차 간 누락 수 차이가 27,128건이었습니다. 256KiB로 늘리면 1회차에는 누락이 줄고 2회차에는 늘었습니다. 수신 소켓에서 버려진 사실은 확인했지만 하류 처리 지연과 공유 VM의 영향을 분리하지 못했습니다. 버퍼를 결정하기 전에 처리 대기열과 소켓을 함께 관찰하고 부하를 길게 유지해 보세요.
+
+[실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [UDP × 8](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled/results)
+
 ## 판단 기준
 
 | 상황 | 권장 |

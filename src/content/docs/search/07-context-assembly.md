@@ -226,6 +226,21 @@ Agent Builder는 9.5부터 agent trace를 `traces-agent_builder.otel-*` data str
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [answer1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer1.json) · [answer2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer2.json) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
+## 정답과 출처를 따로 채점하면
+
+이전 질문 중 운영 DB 접속 방법을 묻는 질문에 `4시간`을 요구하면, 올바른 접속 경로를 설명해도 틀린 답으로 처리됩니다. 이번에는 질문 7개를 한 가지 사실만 묻도록 좁히고 근거가 없는 질문을 하나 추가했습니다. 기존 순위를 고정해 문맥 구성을 세 가지로 바꿔 두 번씩 총 48개 답변을 새로 생성했습니다.
+
+표의 각 칸은 **기대 답 포함 · 절 ID 완전 일치 · 대괄호 제거 후 ID 일치 · 근거 문장 일치** 순서입니다. 분모는 정답이 있는 질문 7개입니다. 마지막 지표는 올바른 절에서 인용문이 그대로 발견되고 지정한 핵심 표현을 포함해야 통과합니다.
+
+| 문맥 | 1회 | 2회 |
+| --- | --- | --- |
+| 상위 1절 | 7/7 · 5/7 · 7/7 · 7/7 | 7/7 · 5/7 · 7/7 · 7/7 |
+| 상위 10절 | 7/7 · 6/7 · 7/7 · 7/7 | 7/7 · 6/7 · 7/7 · 7/7 |
+
+`[vpn-win#3]`처럼 대괄호를 붙이면 근거가 맞아도 ID 검증에 실패했습니다. 인용 형식을 명시하고 서버에서 허용한 형식만 정규화하세요. 정답 문서 전체를 후보에서 뺀 조건에서는 두 번 모두 8/8이 답변을 보류했습니다. 근거가 있을 때도 보류율이 높으면 검색 누락부터 확인하세요. 모든 정답 절이 이미 1위였고 문항과 채점 기준도 달라졌으므로 앞의 6/8과 개선 폭을 계산할 수 없습니다. 문장 대조로 답변 전체의 사실성을 보증할 수도 없습니다.
+
+[실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [context1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context1.json) · [context2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context2.json)
+
 ## 판단 기준 요약
 
 | 결정 | 시작점 | 바꾸는 신호 |

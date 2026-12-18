@@ -125,11 +125,32 @@ downsample된 문서 하나는 이런 형태입니다.
 | Basic | 59.5 / 45.4 | 41.1 / 40.9 | 39.5 / 48.3 |
 | Trial | 59.0 / 59.1 | 25.7 / 25.7 | 25.4 / 16.7 |
 
-Basic 2회차에는 TSDS가 standard보다 컸습니다. Trial 예비 실험에서 병합 직후 읽은 standard는 59.4 / 6.9까지 벌어졌습니다. 원인을 특정하지 못했습니다. 값이 작을수록 저장 부담은 낮지만, 용량 계획에는 실제 dimension 분포로 재측정한 범위의 상단을 쓰세요.
+Basic 2회차에는 TSDS가 standard보다 컸습니다. Trial 예비 실험에서 병합 직후 읽은 standard는 59.4 / 6.9까지 벌어졌습니다. 원인을 특정하지 못했습니다. 이 표는 당시 관측값으로만 남깁니다. 용량 계획에는 아래 파일 합계로 검증한 결과를 참고하고 실제 dimension 분포로 다시 측정하세요.
 
 별도 Trial에서 5분 경계에 맞춘 72,000건은 두 번 모두 2,400건으로 줄었습니다. 1,776,768 / 2,825,290바이트가 각각 158,376바이트가 됐고 요청은 0.4 / 0.2초였습니다. 기존 2,600건과 비교할 때 시작 시각이 경계에 걸리는지도 확인하세요.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/storage.json) · [dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/dataenv.json) · [pilot-storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-storage.json)
+
+## 문서 수가 먼저 늘고 저장량이 늦게 바뀌었습니다
+
+앞 표의 수치를 용량 산정에 그대로 쓰기 어렵습니다. 9.6.0에서 같은 입력을 넣어 **처음 5,000건에서 저장량을 조회하는 경우와 조회하지 않는 경우**를 비교했습니다. 먼저 조회한 TSDS 두 개 모두 120,000건 적재와 병합, flush를 끝낸 뒤에도 `_stats`에 208,549바이트가 보였습니다. 같은 시점에 단일 primary의 Lucene 파일 합계와 `_disk_usage`는 두 회차 모두 3,053,053바이트였습니다. 조기 조회를 생략한 TSDS는 두 회차 모두 처음부터 세 값이 3,052,989바이트로 일치했습니다. 나중에는 세 값이 일치했습니다.
+
+조회하지 않은 조건도 안심할 수 없습니다. standard 2회차의 첫 통계는 6,558,133바이트였고 파일 합계는 7,116,209바이트였습니다. 앞선 예비 실험의 6.9B/문서도 이런 현상과 양립하지만 그때의 파일 기록이 없어 원인을 확정할 수 없습니다.
+
+같은 문서를 새 스트림에 다시 넣고 두 번째는 모드 순서를 뒤집었습니다. 아래는 세 값이 마지막 세 번의 확인에서 일치한 뒤 파일 합계를 문서 수로 나눈 값입니다. 이 표를 앞선 단기 관측보다 우선하세요.
+
+| 모드 | 1회 B/문서 | 2회 B/문서 |
+| --- | ---: | ---: |
+| basic standard | 58.73 | 59.29 |
+| basic logsdb | 40.98 | 40.89 |
+| basic time_series | 48.28 | 48.29 |
+| trial standard | 59.17 | 58.91 |
+| trial logsdb | 25.66 | 25.70 |
+| trial time_series | 25.44 | 25.44 |
+
+작을수록 같은 문서를 저장하는 데 필요한 공간이 적습니다. 입력 시각과 차원 분포를 맞추고, 짧은 간격으로 같은 숫자가 반복돼도 별도 측정으로 검산하세요. [디스크 사용량 분석](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-disk-usage)은 부하가 있으므로 여기서는 격리한 단일 노드에서만 실행했습니다.
+
+[실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [sizes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/sizes.json) · [settle.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/settle.json) · [modes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/modes.json)
 
 ## 판단 기준
 

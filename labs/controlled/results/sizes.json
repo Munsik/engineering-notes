@@ -1,0 +1,3094 @@
+{
+  "version": {
+    "number": "9.6.0",
+    "build_flavor": "default",
+    "build_type": "tar",
+    "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+    "build_date": "2026-12-01T21:35:14.664057884Z",
+    "build_snapshot": false,
+    "lucene_version": "10.5.2",
+    "minimum_wire_compatibility_version": "8.19.0",
+    "minimum_index_compatibility_version": "8.0.0"
+  },
+  "start": "2026-12-18T13:35:00+00:00",
+  "sha256": "876caee290447869931285ab0b664923436a58e8cae474d73c2ea5e74d4d9537",
+  "license": "trial",
+  "overrides": {
+    "persistent": {},
+    "transient": {}
+  },
+  "rows": [
+    {
+      "run": 1,
+      "mode": "standard",
+      "before": {
+        "ms": 5,
+        "docs": 120000,
+        "bytes": 7106722,
+        "segments": 2,
+        "merging": 0,
+        "flushes": 0
+      },
+      "merge": {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      },
+      "reads": [
+        {
+          "ms": 2,
+          "docs": 120000,
+          "bytes": 7106722,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 261,
+          "docs": 120000,
+          "bytes": 7106722,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 1013,
+          "docs": 120000,
+          "bytes": 7106722,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 2015,
+          "docs": 120000,
+          "bytes": 7106722,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 3017,
+          "docs": 120000,
+          "bytes": 7106722,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        }
+      ],
+      "after_flush": [
+        {
+          "ms": 3066,
+          "docs": 120000,
+          "bytes": 7106722,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 3779,
+          "docs": 120000,
+          "bytes": 7106722,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 4491,
+          "docs": 120000,
+          "bytes": 7106722,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 5201,
+          "docs": 120000,
+          "bytes": 7106722,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        }
+      ],
+      "disk_usage": {
+        "store_size": "6.7mb",
+        "store_size_in_bytes": 7104645,
+        "all_fields": {
+          "total": "6.7mb",
+          "total_in_bytes": 7097538,
+          "inverted_index": {
+            "total": "770.2kb",
+            "total_in_bytes": 788705
+          },
+          "stored_fields": "3.1mb",
+          "stored_fields_in_bytes": 3310972,
+          "doc_values": "1.8mb",
+          "doc_values_in_bytes": 1920572,
+          "points": "1mb",
+          "points_in_bytes": 1077289,
+          "norms": "0b",
+          "norms_in_bytes": 0,
+          "term_vectors": "0b",
+          "term_vectors_in_bytes": 0,
+          "knn_vectors": "0b",
+          "knn_vectors_in_bytes": 0,
+          "bloom_filter": "0b",
+          "bloom_filter_in_bytes": 0
+        },
+        "fields": {
+          "@timestamp": {
+            "total": "124.7kb",
+            "total_in_bytes": 127776,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "117.3kb",
+            "doc_values_in_bytes": 120168,
+            "points": "7.4kb",
+            "points_in_bytes": 7608,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_id": {
+            "total": "1mb",
+            "total_in_bytes": 1152052,
+            "inverted_index": {
+              "total": "642kb",
+              "total_in_bytes": 657423
+            },
+            "stored_fields": "483kb",
+            "stored_fields_in_bytes": 494629,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_primary_term": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_seq_no": {
+            "total": "358kb",
+            "total_in_bytes": 366593,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "234.5kb",
+            "doc_values_in_bytes": 240168,
+            "points": "123.4kb",
+            "points_in_bytes": 126425,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_source": {
+            "total": "2.6mb",
+            "total_in_bytes": 2816343,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "2.6mb",
+            "stored_fields_in_bytes": 2816343,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_version": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "cpu.pct": {
+            "total": "1.2mb",
+            "total_in_bytes": 1293226,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "937.5kb",
+            "doc_values_in_bytes": 960000,
+            "points": "325.4kb",
+            "points_in_bytes": 333226,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "host.name": {
+            "total": "242.5kb",
+            "total_in_bytes": 248381,
+            "inverted_index": {
+              "total": "125.1kb",
+              "total_in_bytes": 128152
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "117.4kb",
+            "doc_values_in_bytes": 120229,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "metric.name": {
+            "total": "3kb",
+            "total_in_bytes": 3137,
+            "inverted_index": {
+              "total": "3kb",
+              "total_in_bytes": 3130
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "7b",
+            "doc_values_in_bytes": 7,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "net.bytes": {
+            "total": "1mb",
+            "total_in_bytes": 1090030,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "468.7kb",
+            "doc_values_in_bytes": 480000,
+            "points": "595.7kb",
+            "points_in_bytes": 610030,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          }
+        }
+      },
+      "final": {
+        "ms": 5260,
+        "docs": 120000,
+        "bytes": 7106722,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      }
+    },
+    {
+      "run": 1,
+      "mode": "time_series",
+      "before": {
+        "ms": 3,
+        "docs": 120000,
+        "bytes": 4493159,
+        "segments": 2,
+        "merging": 0,
+        "flushes": 0
+      },
+      "merge": {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      },
+      "reads": [
+        {
+          "ms": 2,
+          "docs": 120000,
+          "bytes": 4493159,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 260,
+          "docs": 120000,
+          "bytes": 4493159,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 1013,
+          "docs": 120000,
+          "bytes": 4493159,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 2008,
+          "docs": 120000,
+          "bytes": 4493159,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 3009,
+          "docs": 120000,
+          "bytes": 4493159,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        }
+      ],
+      "after_flush": [
+        {
+          "ms": 3047,
+          "docs": 120000,
+          "bytes": 4493159,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 3759,
+          "docs": 120000,
+          "bytes": 4493159,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 4475,
+          "docs": 120000,
+          "bytes": 4493159,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 5184,
+          "docs": 120000,
+          "bytes": 4493159,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        }
+      ],
+      "disk_usage": {
+        "store_size": "2.9mb",
+        "store_size_in_bytes": 3052989,
+        "all_fields": {
+          "total": "2.9mb",
+          "total_in_bytes": 3045079,
+          "inverted_index": {
+            "total": "0b",
+            "total_in_bytes": 0
+          },
+          "stored_fields": "0b",
+          "stored_fields_in_bytes": 0,
+          "doc_values": "925.7kb",
+          "doc_values_in_bytes": 947927,
+          "points": "0b",
+          "points_in_bytes": 0,
+          "norms": "0b",
+          "norms_in_bytes": 0,
+          "term_vectors": "0b",
+          "term_vectors_in_bytes": 0,
+          "knn_vectors": "0b",
+          "knn_vectors_in_bytes": 0,
+          "bloom_filter": "2mb",
+          "bloom_filter_in_bytes": 2097152
+        },
+        "fields": {
+          "@timestamp": {
+            "total": "7.3kb",
+            "total_in_bytes": 7543,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "7.3kb",
+            "doc_values_in_bytes": 7543,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "__root_doc_for_nested": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_id": {
+            "total": "2mb",
+            "total_in_bytes": 2097152,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "2mb",
+            "bloom_filter_in_bytes": 2097152
+          },
+          "_primary_term": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_recovery_source_size": {
+            "total": "50.7kb",
+            "total_in_bytes": 51976,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "50.7kb",
+            "doc_values_in_bytes": 51976,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_seq_no": {
+            "total": "206.1kb",
+            "total_in_bytes": 211111,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "206.1kb",
+            "doc_values_in_bytes": 211111,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_ts_routing_hash": {
+            "total": "2.1kb",
+            "total_in_bytes": 2247,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "2.1kb",
+            "doc_values_in_bytes": 2247,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_tsid": {
+            "total": "6.1kb",
+            "total_in_bytes": 6338,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "6.1kb",
+            "doc_values_in_bytes": 6338,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_version": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "cpu.pct": {
+            "total": "313.2kb",
+            "total_in_bytes": 320778,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "313.2kb",
+            "doc_values_in_bytes": 320778,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "host.name": {
+            "total": "2.3kb",
+            "total_in_bytes": 2368,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "2.3kb",
+            "doc_values_in_bytes": 2368,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "metric.name": {
+            "total": "36b",
+            "total_in_bytes": 36,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "36b",
+            "doc_values_in_bytes": 36,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "net.bytes": {
+            "total": "337.4kb",
+            "total_in_bytes": 345530,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "337.4kb",
+            "doc_values_in_bytes": 345530,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          }
+        }
+      },
+      "final": {
+        "ms": 5201,
+        "docs": 120000,
+        "bytes": 4493159,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      }
+    },
+    {
+      "run": 2,
+      "mode": "time_series",
+      "before": {
+        "ms": 3,
+        "docs": 120000,
+        "bytes": 4416935,
+        "segments": 2,
+        "merging": 0,
+        "flushes": 0
+      },
+      "merge": {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      },
+      "reads": [
+        {
+          "ms": 2,
+          "docs": 120000,
+          "bytes": 4416935,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 265,
+          "docs": 120000,
+          "bytes": 4416935,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 1016,
+          "docs": 120000,
+          "bytes": 4416935,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 2015,
+          "docs": 120000,
+          "bytes": 4416935,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 3012,
+          "docs": 120000,
+          "bytes": 4416935,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        }
+      ],
+      "after_flush": [
+        {
+          "ms": 3046,
+          "docs": 120000,
+          "bytes": 4416935,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 3755,
+          "docs": 120000,
+          "bytes": 4416935,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 4464,
+          "docs": 120000,
+          "bytes": 4416935,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 5175,
+          "docs": 120000,
+          "bytes": 4416935,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        }
+      ],
+      "disk_usage": {
+        "store_size": "2.9mb",
+        "store_size_in_bytes": 3052989,
+        "all_fields": {
+          "total": "2.9mb",
+          "total_in_bytes": 3045079,
+          "inverted_index": {
+            "total": "0b",
+            "total_in_bytes": 0
+          },
+          "stored_fields": "0b",
+          "stored_fields_in_bytes": 0,
+          "doc_values": "925.7kb",
+          "doc_values_in_bytes": 947927,
+          "points": "0b",
+          "points_in_bytes": 0,
+          "norms": "0b",
+          "norms_in_bytes": 0,
+          "term_vectors": "0b",
+          "term_vectors_in_bytes": 0,
+          "knn_vectors": "0b",
+          "knn_vectors_in_bytes": 0,
+          "bloom_filter": "2mb",
+          "bloom_filter_in_bytes": 2097152
+        },
+        "fields": {
+          "@timestamp": {
+            "total": "7.3kb",
+            "total_in_bytes": 7543,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "7.3kb",
+            "doc_values_in_bytes": 7543,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "__root_doc_for_nested": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_id": {
+            "total": "2mb",
+            "total_in_bytes": 2097152,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "2mb",
+            "bloom_filter_in_bytes": 2097152
+          },
+          "_primary_term": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_recovery_source_size": {
+            "total": "50.7kb",
+            "total_in_bytes": 51976,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "50.7kb",
+            "doc_values_in_bytes": 51976,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_seq_no": {
+            "total": "206.1kb",
+            "total_in_bytes": 211111,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "206.1kb",
+            "doc_values_in_bytes": 211111,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_ts_routing_hash": {
+            "total": "2.1kb",
+            "total_in_bytes": 2247,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "2.1kb",
+            "doc_values_in_bytes": 2247,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_tsid": {
+            "total": "6.1kb",
+            "total_in_bytes": 6338,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "6.1kb",
+            "doc_values_in_bytes": 6338,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_version": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "cpu.pct": {
+            "total": "313.2kb",
+            "total_in_bytes": 320778,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "313.2kb",
+            "doc_values_in_bytes": 320778,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "host.name": {
+            "total": "2.3kb",
+            "total_in_bytes": 2368,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "2.3kb",
+            "doc_values_in_bytes": 2368,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "metric.name": {
+            "total": "36b",
+            "total_in_bytes": 36,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "36b",
+            "doc_values_in_bytes": 36,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "net.bytes": {
+            "total": "337.4kb",
+            "total_in_bytes": 345530,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "337.4kb",
+            "doc_values_in_bytes": 345530,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          }
+        }
+      },
+      "final": {
+        "ms": 5190,
+        "docs": 120000,
+        "bytes": 4416935,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      }
+    },
+    {
+      "run": 2,
+      "mode": "standard",
+      "before": {
+        "ms": 3,
+        "docs": 120000,
+        "bytes": 7110474,
+        "segments": 2,
+        "merging": 0,
+        "flushes": 0
+      },
+      "merge": {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      },
+      "reads": [
+        {
+          "ms": 2,
+          "docs": 120000,
+          "bytes": 7110474,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 258,
+          "docs": 120000,
+          "bytes": 7110474,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 1013,
+          "docs": 120000,
+          "bytes": 7110474,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 2010,
+          "docs": 120000,
+          "bytes": 7110474,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 3013,
+          "docs": 120000,
+          "bytes": 7110474,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        }
+      ],
+      "after_flush": [
+        {
+          "ms": 3047,
+          "docs": 120000,
+          "bytes": 7110474,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 3762,
+          "docs": 120000,
+          "bytes": 7110474,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 4475,
+          "docs": 120000,
+          "bytes": 7110474,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 5190,
+          "docs": 120000,
+          "bytes": 7110474,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        }
+      ],
+      "disk_usage": {
+        "store_size": "6.7mb",
+        "store_size_in_bytes": 7058157,
+        "all_fields": {
+          "total": "6.6mb",
+          "total_in_bytes": 7021592,
+          "inverted_index": {
+            "total": "677.4kb",
+            "total_in_bytes": 693731
+          },
+          "stored_fields": "3.1mb",
+          "stored_fields_in_bytes": 3310752,
+          "doc_values": "1.8mb",
+          "doc_values_in_bytes": 1936959,
+          "points": "1mb",
+          "points_in_bytes": 1080150,
+          "norms": "0b",
+          "norms_in_bytes": 0,
+          "term_vectors": "0b",
+          "term_vectors_in_bytes": 0,
+          "knn_vectors": "0b",
+          "knn_vectors_in_bytes": 0,
+          "bloom_filter": "0b",
+          "bloom_filter_in_bytes": 0
+        },
+        "fields": {
+          "@timestamp": {
+            "total": "134.1kb",
+            "total_in_bytes": 137336,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "125.3kb",
+            "doc_values_in_bytes": 128361,
+            "points": "8.7kb",
+            "points_in_bytes": 8975,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_id": {
+            "total": "1mb",
+            "total_in_bytes": 1056985,
+            "inverted_index": {
+              "total": "549.2kb",
+              "total_in_bytes": 562449
+            },
+            "stored_fields": "482.9kb",
+            "stored_fields_in_bytes": 494536,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_primary_term": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_seq_no": {
+            "total": "367.3kb",
+            "total_in_bytes": 376151,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "242.5kb",
+            "doc_values_in_bytes": 248362,
+            "points": "124.7kb",
+            "points_in_bytes": 127789,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_source": {
+            "total": "2.6mb",
+            "total_in_bytes": 2816216,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "2.6mb",
+            "stored_fields_in_bytes": 2816216,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_version": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "cpu.pct": {
+            "total": "1.2mb",
+            "total_in_bytes": 1293226,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "937.5kb",
+            "doc_values_in_bytes": 960000,
+            "points": "325.4kb",
+            "points_in_bytes": 333226,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "host.name": {
+            "total": "242.5kb",
+            "total_in_bytes": 248381,
+            "inverted_index": {
+              "total": "125.1kb",
+              "total_in_bytes": 128152
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "117.4kb",
+            "doc_values_in_bytes": 120229,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "metric.name": {
+            "total": "3kb",
+            "total_in_bytes": 3137,
+            "inverted_index": {
+              "total": "3kb",
+              "total_in_bytes": 3130
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "7b",
+            "doc_values_in_bytes": 7,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "net.bytes": {
+            "total": "1mb",
+            "total_in_bytes": 1090160,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "468.7kb",
+            "doc_values_in_bytes": 480000,
+            "points": "595.8kb",
+            "points_in_bytes": 610160,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          }
+        }
+      },
+      "final": {
+        "ms": 5222,
+        "docs": 120000,
+        "bytes": 7110474,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      }
+    },
+    {
+      "run": 3,
+      "mode": "standard",
+      "before": {
+        "ms": 2,
+        "docs": 120000,
+        "bytes": 7100744,
+        "segments": 2,
+        "merging": 0,
+        "flushes": 0
+      },
+      "merge": {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      },
+      "reads": [
+        {
+          "ms": 2,
+          "docs": 120000,
+          "bytes": 7100744,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 260,
+          "docs": 120000,
+          "bytes": 7100744,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 1014,
+          "docs": 120000,
+          "bytes": 7100744,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 2013,
+          "docs": 120000,
+          "bytes": 7100744,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 3011,
+          "docs": 120000,
+          "bytes": 7100744,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        }
+      ],
+      "after_flush": [
+        {
+          "ms": 3043,
+          "docs": 120000,
+          "bytes": 7100744,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 3758,
+          "docs": 120000,
+          "bytes": 7100744,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 4466,
+          "docs": 120000,
+          "bytes": 7100744,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 5175,
+          "docs": 120000,
+          "bytes": 7100744,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        }
+      ],
+      "disk_usage": {
+        "store_size": "6.7mb",
+        "store_size_in_bytes": 7095531,
+        "all_fields": {
+          "total": "6.6mb",
+          "total_in_bytes": 6997730,
+          "inverted_index": {
+            "total": "654kb",
+            "total_in_bytes": 669744
+          },
+          "stored_fields": "3.1mb",
+          "stored_fields_in_bytes": 3310878,
+          "doc_values": "1.8mb",
+          "doc_values_in_bytes": 1936959,
+          "points": "1mb",
+          "points_in_bytes": 1080149,
+          "norms": "0b",
+          "norms_in_bytes": 0,
+          "term_vectors": "0b",
+          "term_vectors_in_bytes": 0,
+          "knn_vectors": "0b",
+          "knn_vectors_in_bytes": 0,
+          "bloom_filter": "0b",
+          "bloom_filter_in_bytes": 0
+        },
+        "fields": {
+          "@timestamp": {
+            "total": "134.1kb",
+            "total_in_bytes": 137335,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "125.3kb",
+            "doc_values_in_bytes": 128361,
+            "points": "8.7kb",
+            "points_in_bytes": 8974,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_id": {
+            "total": "1008.7kb",
+            "total_in_bytes": 1032951,
+            "inverted_index": {
+              "total": "525.8kb",
+              "total_in_bytes": 538462
+            },
+            "stored_fields": "482.8kb",
+            "stored_fields_in_bytes": 494489,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_primary_term": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_seq_no": {
+            "total": "367.3kb",
+            "total_in_bytes": 376151,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "242.5kb",
+            "doc_values_in_bytes": 248362,
+            "points": "124.7kb",
+            "points_in_bytes": 127789,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_source": {
+            "total": "2.6mb",
+            "total_in_bytes": 2816389,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "2.6mb",
+            "stored_fields_in_bytes": 2816389,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_version": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "cpu.pct": {
+            "total": "1.2mb",
+            "total_in_bytes": 1293226,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "937.5kb",
+            "doc_values_in_bytes": 960000,
+            "points": "325.4kb",
+            "points_in_bytes": 333226,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "host.name": {
+            "total": "242.5kb",
+            "total_in_bytes": 248381,
+            "inverted_index": {
+              "total": "125.1kb",
+              "total_in_bytes": 128152
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "117.4kb",
+            "doc_values_in_bytes": 120229,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "metric.name": {
+            "total": "3kb",
+            "total_in_bytes": 3137,
+            "inverted_index": {
+              "total": "3kb",
+              "total_in_bytes": 3130
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "7b",
+            "doc_values_in_bytes": 7,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "net.bytes": {
+            "total": "1mb",
+            "total_in_bytes": 1090160,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "468.7kb",
+            "doc_values_in_bytes": 480000,
+            "points": "595.8kb",
+            "points_in_bytes": 610160,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          }
+        }
+      },
+      "final": {
+        "ms": 5212,
+        "docs": 120000,
+        "bytes": 7100744,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      }
+    },
+    {
+      "run": 3,
+      "mode": "time_series",
+      "before": {
+        "ms": 2,
+        "docs": 120000,
+        "bytes": 532707,
+        "segments": 2,
+        "merging": 0,
+        "flushes": 0
+      },
+      "merge": {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      },
+      "reads": [
+        {
+          "ms": 2,
+          "docs": 120000,
+          "bytes": 532707,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 262,
+          "docs": 120000,
+          "bytes": 532707,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 1014,
+          "docs": 120000,
+          "bytes": 532707,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 2013,
+          "docs": 120000,
+          "bytes": 532707,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 3010,
+          "docs": 120000,
+          "bytes": 532707,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        }
+      ],
+      "after_flush": [
+        {
+          "ms": 3048,
+          "docs": 120000,
+          "bytes": 532707,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 3761,
+          "docs": 120000,
+          "bytes": 532707,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 4473,
+          "docs": 120000,
+          "bytes": 532707,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 5187,
+          "docs": 120000,
+          "bytes": 532707,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        }
+      ],
+      "disk_usage": {
+        "store_size": "2.9mb",
+        "store_size_in_bytes": 3053053,
+        "all_fields": {
+          "total": "2.9mb",
+          "total_in_bytes": 3045079,
+          "inverted_index": {
+            "total": "0b",
+            "total_in_bytes": 0
+          },
+          "stored_fields": "0b",
+          "stored_fields_in_bytes": 0,
+          "doc_values": "925.7kb",
+          "doc_values_in_bytes": 947927,
+          "points": "0b",
+          "points_in_bytes": 0,
+          "norms": "0b",
+          "norms_in_bytes": 0,
+          "term_vectors": "0b",
+          "term_vectors_in_bytes": 0,
+          "knn_vectors": "0b",
+          "knn_vectors_in_bytes": 0,
+          "bloom_filter": "2mb",
+          "bloom_filter_in_bytes": 2097152
+        },
+        "fields": {
+          "@timestamp": {
+            "total": "7.3kb",
+            "total_in_bytes": 7543,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "7.3kb",
+            "doc_values_in_bytes": 7543,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "__root_doc_for_nested": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_id": {
+            "total": "2mb",
+            "total_in_bytes": 2097152,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "2mb",
+            "bloom_filter_in_bytes": 2097152
+          },
+          "_primary_term": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_recovery_source_size": {
+            "total": "50.7kb",
+            "total_in_bytes": 51976,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "50.7kb",
+            "doc_values_in_bytes": 51976,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_seq_no": {
+            "total": "206.1kb",
+            "total_in_bytes": 211111,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "206.1kb",
+            "doc_values_in_bytes": 211111,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_ts_routing_hash": {
+            "total": "2.1kb",
+            "total_in_bytes": 2247,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "2.1kb",
+            "doc_values_in_bytes": 2247,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_tsid": {
+            "total": "6.1kb",
+            "total_in_bytes": 6338,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "6.1kb",
+            "doc_values_in_bytes": 6338,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_version": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "cpu.pct": {
+            "total": "313.2kb",
+            "total_in_bytes": 320778,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "313.2kb",
+            "doc_values_in_bytes": 320778,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "host.name": {
+            "total": "2.3kb",
+            "total_in_bytes": 2368,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "2.3kb",
+            "doc_values_in_bytes": 2368,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "metric.name": {
+            "total": "36b",
+            "total_in_bytes": 36,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "36b",
+            "doc_values_in_bytes": 36,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "net.bytes": {
+            "total": "337.4kb",
+            "total_in_bytes": 345530,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "337.4kb",
+            "doc_values_in_bytes": 345530,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          }
+        }
+      },
+      "final": {
+        "ms": 5202,
+        "docs": 120000,
+        "bytes": 532707,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      }
+    },
+    {
+      "run": 4,
+      "mode": "time_series",
+      "before": {
+        "ms": 2,
+        "docs": 120000,
+        "bytes": 4418599,
+        "segments": 2,
+        "merging": 0,
+        "flushes": 0
+      },
+      "merge": {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      },
+      "reads": [
+        {
+          "ms": 2,
+          "docs": 120000,
+          "bytes": 4418599,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 265,
+          "docs": 120000,
+          "bytes": 4418599,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 1006,
+          "docs": 120000,
+          "bytes": 4418599,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 2010,
+          "docs": 120000,
+          "bytes": 4418599,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 3012,
+          "docs": 120000,
+          "bytes": 4418599,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        }
+      ],
+      "after_flush": [
+        {
+          "ms": 3049,
+          "docs": 120000,
+          "bytes": 4418599,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 3763,
+          "docs": 120000,
+          "bytes": 4418599,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 4475,
+          "docs": 120000,
+          "bytes": 4418599,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 5188,
+          "docs": 120000,
+          "bytes": 4418599,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        }
+      ],
+      "disk_usage": {
+        "store_size": "2.9mb",
+        "store_size_in_bytes": 3053053,
+        "all_fields": {
+          "total": "2.9mb",
+          "total_in_bytes": 3045079,
+          "inverted_index": {
+            "total": "0b",
+            "total_in_bytes": 0
+          },
+          "stored_fields": "0b",
+          "stored_fields_in_bytes": 0,
+          "doc_values": "925.7kb",
+          "doc_values_in_bytes": 947927,
+          "points": "0b",
+          "points_in_bytes": 0,
+          "norms": "0b",
+          "norms_in_bytes": 0,
+          "term_vectors": "0b",
+          "term_vectors_in_bytes": 0,
+          "knn_vectors": "0b",
+          "knn_vectors_in_bytes": 0,
+          "bloom_filter": "2mb",
+          "bloom_filter_in_bytes": 2097152
+        },
+        "fields": {
+          "@timestamp": {
+            "total": "7.3kb",
+            "total_in_bytes": 7543,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "7.3kb",
+            "doc_values_in_bytes": 7543,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "__root_doc_for_nested": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_id": {
+            "total": "2mb",
+            "total_in_bytes": 2097152,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "2mb",
+            "bloom_filter_in_bytes": 2097152
+          },
+          "_primary_term": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_recovery_source_size": {
+            "total": "50.7kb",
+            "total_in_bytes": 51976,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "50.7kb",
+            "doc_values_in_bytes": 51976,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_seq_no": {
+            "total": "206.1kb",
+            "total_in_bytes": 211111,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "206.1kb",
+            "doc_values_in_bytes": 211111,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_ts_routing_hash": {
+            "total": "2.1kb",
+            "total_in_bytes": 2247,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "2.1kb",
+            "doc_values_in_bytes": 2247,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_tsid": {
+            "total": "6.1kb",
+            "total_in_bytes": 6338,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "6.1kb",
+            "doc_values_in_bytes": 6338,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_version": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "cpu.pct": {
+            "total": "313.2kb",
+            "total_in_bytes": 320778,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "313.2kb",
+            "doc_values_in_bytes": 320778,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "host.name": {
+            "total": "2.3kb",
+            "total_in_bytes": 2368,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "2.3kb",
+            "doc_values_in_bytes": 2368,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "metric.name": {
+            "total": "36b",
+            "total_in_bytes": 36,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "36b",
+            "doc_values_in_bytes": 36,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "net.bytes": {
+            "total": "337.4kb",
+            "total_in_bytes": 345530,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "337.4kb",
+            "doc_values_in_bytes": 345530,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          }
+        }
+      },
+      "final": {
+        "ms": 5209,
+        "docs": 120000,
+        "bytes": 4418599,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      }
+    },
+    {
+      "run": 4,
+      "mode": "standard",
+      "before": {
+        "ms": 2,
+        "docs": 120000,
+        "bytes": 7131478,
+        "segments": 2,
+        "merging": 0,
+        "flushes": 0
+      },
+      "merge": {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      },
+      "reads": [
+        {
+          "ms": 2,
+          "docs": 120000,
+          "bytes": 7131478,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 255,
+          "docs": 120000,
+          "bytes": 7131478,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 1013,
+          "docs": 120000,
+          "bytes": 7131478,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 2011,
+          "docs": 120000,
+          "bytes": 7131478,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        },
+        {
+          "ms": 3012,
+          "docs": 120000,
+          "bytes": 7131478,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 0
+        }
+      ],
+      "after_flush": [
+        {
+          "ms": 3041,
+          "docs": 120000,
+          "bytes": 7131478,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 3754,
+          "docs": 120000,
+          "bytes": 7131478,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 4465,
+          "docs": 120000,
+          "bytes": 7131478,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        },
+        {
+          "ms": 5172,
+          "docs": 120000,
+          "bytes": 7131478,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1
+        }
+      ],
+      "disk_usage": {
+        "store_size": "6.7mb",
+        "store_size_in_bytes": 7104313,
+        "all_fields": {
+          "total": "6.6mb",
+          "total_in_bytes": 6996377,
+          "inverted_index": {
+            "total": "652kb",
+            "total_in_bytes": 667675
+          },
+          "stored_fields": "3.1mb",
+          "stored_fields_in_bytes": 3311596,
+          "doc_values": "1.8mb",
+          "doc_values_in_bytes": 1936959,
+          "points": "1mb",
+          "points_in_bytes": 1080147,
+          "norms": "0b",
+          "norms_in_bytes": 0,
+          "term_vectors": "0b",
+          "term_vectors_in_bytes": 0,
+          "knn_vectors": "0b",
+          "knn_vectors_in_bytes": 0,
+          "bloom_filter": "0b",
+          "bloom_filter_in_bytes": 0
+        },
+        "fields": {
+          "@timestamp": {
+            "total": "134.1kb",
+            "total_in_bytes": 137333,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "125.3kb",
+            "doc_values_in_bytes": 128361,
+            "points": "8.7kb",
+            "points_in_bytes": 8972,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_id": {
+            "total": "1006.8kb",
+            "total_in_bytes": 1031039,
+            "inverted_index": {
+              "total": "523.8kb",
+              "total_in_bytes": 536393
+            },
+            "stored_fields": "483kb",
+            "stored_fields_in_bytes": 494646,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_primary_term": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_seq_no": {
+            "total": "367.3kb",
+            "total_in_bytes": 376151,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "242.5kb",
+            "doc_values_in_bytes": 248362,
+            "points": "124.7kb",
+            "points_in_bytes": 127789,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_source": {
+            "total": "2.6mb",
+            "total_in_bytes": 2816950,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "2.6mb",
+            "stored_fields_in_bytes": 2816950,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "_version": {
+            "total": "0b",
+            "total_in_bytes": 0,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "0b",
+            "doc_values_in_bytes": 0,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "cpu.pct": {
+            "total": "1.2mb",
+            "total_in_bytes": 1293226,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "937.5kb",
+            "doc_values_in_bytes": 960000,
+            "points": "325.4kb",
+            "points_in_bytes": 333226,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "host.name": {
+            "total": "242.5kb",
+            "total_in_bytes": 248381,
+            "inverted_index": {
+              "total": "125.1kb",
+              "total_in_bytes": 128152
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "117.4kb",
+            "doc_values_in_bytes": 120229,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "metric.name": {
+            "total": "3kb",
+            "total_in_bytes": 3137,
+            "inverted_index": {
+              "total": "3kb",
+              "total_in_bytes": 3130
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "7b",
+            "doc_values_in_bytes": 7,
+            "points": "0b",
+            "points_in_bytes": 0,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          },
+          "net.bytes": {
+            "total": "1mb",
+            "total_in_bytes": 1090160,
+            "inverted_index": {
+              "total": "0b",
+              "total_in_bytes": 0
+            },
+            "stored_fields": "0b",
+            "stored_fields_in_bytes": 0,
+            "doc_values": "468.7kb",
+            "doc_values_in_bytes": 480000,
+            "points": "595.8kb",
+            "points_in_bytes": 610160,
+            "norms": "0b",
+            "norms_in_bytes": 0,
+            "term_vectors": "0b",
+            "term_vectors_in_bytes": 0,
+            "knn_vectors": "0b",
+            "knn_vectors_in_bytes": 0,
+            "bloom_filter": "0b",
+            "bloom_filter_in_bytes": 0
+          }
+        }
+      },
+      "final": {
+        "ms": 5202,
+        "docs": 120000,
+        "bytes": 7131478,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      }
+    }
+  ]
+}

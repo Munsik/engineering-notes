@@ -306,6 +306,21 @@ Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [signal-input.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/signal-input.json) · [notifications.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/notifications.json)
 
+## 같은 그룹에 네 번 통지된 이유
+
+9.6.0에서 두 룰에 같은 서비스별 p95 입력과 `keep_last`, `per_alert`, `on_status_change`를 적용했습니다. pending과 recovering 횟수만 바꿨습니다. 아래는 각 회차에 **Workflow가 실제로 받은 상태**를 원인 이벤트 시각 순으로 정렬한 결과입니다.
+
+| pending / recovering | 1회 | 2회 |
+| --- | --- | --- |
+| 1 / 1 | pending → active → recovering → inactive | pending → active → recovering → inactive |
+| 0 / 0 | active → inactive | active → inactive |
+
+그룹 ID는 4개였고 Workflow가 저장한 문서는 12건이었습니다. `payload.id`가 같아도 상태는 바뀌었습니다. 룰과 그룹별로 이벤트 시각을 `fire`와 연결하고 그룹 ID와 상태를 `notified` 및 수신 문서와 대조하니 각 전환에 한 건씩 대응했습니다. 이 실험에서는 중복 재시도 없이도 4건이 설명됩니다. 이전 실험의 내부 원인까지 확정할 수는 없습니다.
+
+수신량이 많으면 [상태 전환](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)과 전송 재시도를 분리해 보세요. 담당자 호출이 목적이라면 Workflow에서 active만 전달하고 복구는 별도 처리하세요. 발송 건수가 줄어도 장애 탐지가 더 정확하다는 뜻은 아닙니다.
+
+[실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
+
 ## 판단 기준 요약
 
 | 질문 | 기준 |

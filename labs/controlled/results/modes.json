@@ -1,0 +1,1282 @@
+{
+  "start": "2026-12-18T13:40:00+00:00",
+  "sha256": "6b16a8c485e2a95065f4a729bae73586f26c629fad495f8d4d55686e3e06f953",
+  "rows": [
+    {
+      "tier": "trial",
+      "mode": "standard",
+      "run": 1,
+      "initial": {
+        "ms": 1210,
+        "docs": 120000,
+        "bytes": 7100501,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      },
+      "disk": 7100501,
+      "reads": [
+        {
+          "ms": 11253,
+          "docs": 120000,
+          "bytes": 7100501,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7100501
+        },
+        {
+          "ms": 13275,
+          "docs": 120000,
+          "bytes": 7100501,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7100501
+        },
+        {
+          "ms": 15295,
+          "docs": 120000,
+          "bytes": 7100501,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7100501
+        },
+        {
+          "ms": 17329,
+          "docs": 120000,
+          "bytes": 7100501,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7100501
+        },
+        {
+          "ms": 19359,
+          "docs": 120000,
+          "bytes": 7100501,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7100501
+        },
+        {
+          "ms": 21369,
+          "docs": 120000,
+          "bytes": 7100501,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7100501
+        },
+        {
+          "ms": 23383,
+          "docs": 120000,
+          "bytes": 7100501,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7100501
+        },
+        {
+          "ms": 25398,
+          "docs": 120000,
+          "bytes": 7100501,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7100501
+        },
+        {
+          "ms": 27421,
+          "docs": 120000,
+          "bytes": 7100501,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7100501
+        },
+        {
+          "ms": 29442,
+          "docs": 120000,
+          "bytes": 7100501,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7100501
+        }
+      ]
+    },
+    {
+      "tier": "trial",
+      "mode": "logsdb",
+      "run": 1,
+      "initial": {
+        "ms": 1488,
+        "docs": 120000,
+        "bytes": 3078632,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      },
+      "disk": 3078632,
+      "reads": [
+        {
+          "ms": 9844,
+          "docs": 120000,
+          "bytes": 3078632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3078632
+        },
+        {
+          "ms": 11863,
+          "docs": 120000,
+          "bytes": 3078632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3078632
+        },
+        {
+          "ms": 13887,
+          "docs": 120000,
+          "bytes": 3078632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3078632
+        },
+        {
+          "ms": 15922,
+          "docs": 120000,
+          "bytes": 3078632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3078632
+        },
+        {
+          "ms": 17947,
+          "docs": 120000,
+          "bytes": 3078632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3078632
+        },
+        {
+          "ms": 19957,
+          "docs": 120000,
+          "bytes": 3078632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3078632
+        },
+        {
+          "ms": 21970,
+          "docs": 120000,
+          "bytes": 3078632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3078632
+        },
+        {
+          "ms": 23986,
+          "docs": 120000,
+          "bytes": 3078632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3078632
+        },
+        {
+          "ms": 26011,
+          "docs": 120000,
+          "bytes": 3078632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3078632
+        },
+        {
+          "ms": 28035,
+          "docs": 120000,
+          "bytes": 3078632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3078632
+        }
+      ]
+    },
+    {
+      "tier": "trial",
+      "mode": "time_series",
+      "run": 1,
+      "initial": {
+        "ms": 1502,
+        "docs": 120000,
+        "bytes": 3052989,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      },
+      "disk": 3052989,
+      "reads": [
+        {
+          "ms": 8153,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 10169,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 12196,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 14231,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 16253,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 18263,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 20276,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 22292,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 24319,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 26345,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        }
+      ]
+    },
+    {
+      "tier": "trial",
+      "mode": "time_series",
+      "run": 2,
+      "initial": {
+        "ms": 1473,
+        "docs": 120000,
+        "bytes": 3053053,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      },
+      "disk": 3053053,
+      "reads": [
+        {
+          "ms": 6456,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 8469,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 10500,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 12534,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 14553,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 16563,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 18577,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 20592,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 22620,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 24649,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        }
+      ]
+    },
+    {
+      "tier": "trial",
+      "mode": "logsdb",
+      "run": 2,
+      "initial": {
+        "ms": 1271,
+        "docs": 120000,
+        "bytes": 3083560,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      },
+      "disk": 3083560,
+      "reads": [
+        {
+          "ms": 4789,
+          "docs": 120000,
+          "bytes": 3083560,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3083560
+        },
+        {
+          "ms": 6800,
+          "docs": 120000,
+          "bytes": 3083560,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3083560
+        },
+        {
+          "ms": 8834,
+          "docs": 120000,
+          "bytes": 3083560,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3083560
+        },
+        {
+          "ms": 10868,
+          "docs": 120000,
+          "bytes": 3083560,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3083560
+        },
+        {
+          "ms": 12884,
+          "docs": 120000,
+          "bytes": 3083560,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3083560
+        },
+        {
+          "ms": 14896,
+          "docs": 120000,
+          "bytes": 3083560,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3083560
+        },
+        {
+          "ms": 16909,
+          "docs": 120000,
+          "bytes": 3083560,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3083560
+        },
+        {
+          "ms": 18923,
+          "docs": 120000,
+          "bytes": 3083560,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3083560
+        },
+        {
+          "ms": 20952,
+          "docs": 120000,
+          "bytes": 3083560,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3083560
+        },
+        {
+          "ms": 22984,
+          "docs": 120000,
+          "bytes": 3083560,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3083560
+        }
+      ]
+    },
+    {
+      "tier": "trial",
+      "mode": "standard",
+      "run": 2,
+      "initial": {
+        "ms": 1252,
+        "docs": 120000,
+        "bytes": 7069632,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      },
+      "disk": 7069632,
+      "reads": [
+        {
+          "ms": 3288,
+          "docs": 120000,
+          "bytes": 7069632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7069632
+        },
+        {
+          "ms": 5298,
+          "docs": 120000,
+          "bytes": 7069632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7069632
+        },
+        {
+          "ms": 7333,
+          "docs": 120000,
+          "bytes": 7069632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7069632
+        },
+        {
+          "ms": 9367,
+          "docs": 120000,
+          "bytes": 7069632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7069632
+        },
+        {
+          "ms": 11381,
+          "docs": 120000,
+          "bytes": 7069632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7069632
+        },
+        {
+          "ms": 13394,
+          "docs": 120000,
+          "bytes": 7069632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7069632
+        },
+        {
+          "ms": 15406,
+          "docs": 120000,
+          "bytes": 7069632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7069632
+        },
+        {
+          "ms": 17420,
+          "docs": 120000,
+          "bytes": 7069632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7069632
+        },
+        {
+          "ms": 19450,
+          "docs": 120000,
+          "bytes": 7069632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7069632
+        },
+        {
+          "ms": 21483,
+          "docs": 120000,
+          "bytes": 7069632,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7069632
+        }
+      ]
+    },
+    {
+      "tier": "basic",
+      "mode": "standard",
+      "run": 1,
+      "initial": {
+        "ms": 1361,
+        "docs": 120000,
+        "bytes": 7047359,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      },
+      "disk": 7047359,
+      "reads": [
+        {
+          "ms": 11441,
+          "docs": 120000,
+          "bytes": 7047359,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7047359
+        },
+        {
+          "ms": 13476,
+          "docs": 120000,
+          "bytes": 7047359,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7047359
+        },
+        {
+          "ms": 15497,
+          "docs": 120000,
+          "bytes": 7047359,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7047359
+        },
+        {
+          "ms": 17526,
+          "docs": 120000,
+          "bytes": 7047359,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7047359
+        },
+        {
+          "ms": 19561,
+          "docs": 120000,
+          "bytes": 7047359,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7047359
+        },
+        {
+          "ms": 21588,
+          "docs": 120000,
+          "bytes": 7047359,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7047359
+        },
+        {
+          "ms": 23639,
+          "docs": 120000,
+          "bytes": 7047359,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7047359
+        },
+        {
+          "ms": 25678,
+          "docs": 120000,
+          "bytes": 7047359,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7047359
+        },
+        {
+          "ms": 27716,
+          "docs": 120000,
+          "bytes": 7047359,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7047359
+        },
+        {
+          "ms": 29762,
+          "docs": 120000,
+          "bytes": 7047359,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7047359
+        }
+      ]
+    },
+    {
+      "tier": "basic",
+      "mode": "logsdb",
+      "run": 1,
+      "initial": {
+        "ms": 1345,
+        "docs": 120000,
+        "bytes": 4917644,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      },
+      "disk": 4917644,
+      "reads": [
+        {
+          "ms": 9877,
+          "docs": 120000,
+          "bytes": 4917644,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4917644
+        },
+        {
+          "ms": 11909,
+          "docs": 120000,
+          "bytes": 4917644,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4917644
+        },
+        {
+          "ms": 13930,
+          "docs": 120000,
+          "bytes": 4917644,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4917644
+        },
+        {
+          "ms": 15961,
+          "docs": 120000,
+          "bytes": 4917644,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4917644
+        },
+        {
+          "ms": 17996,
+          "docs": 120000,
+          "bytes": 4917644,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4917644
+        },
+        {
+          "ms": 20027,
+          "docs": 120000,
+          "bytes": 4917644,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4917644
+        },
+        {
+          "ms": 22075,
+          "docs": 120000,
+          "bytes": 4917644,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4917644
+        },
+        {
+          "ms": 24113,
+          "docs": 120000,
+          "bytes": 4917644,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4917644
+        },
+        {
+          "ms": 26154,
+          "docs": 120000,
+          "bytes": 4917644,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4917644
+        },
+        {
+          "ms": 28198,
+          "docs": 120000,
+          "bytes": 4917644,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4917644
+        }
+      ]
+    },
+    {
+      "tier": "basic",
+      "mode": "time_series",
+      "run": 1,
+      "initial": {
+        "ms": 1557,
+        "docs": 120000,
+        "bytes": 5794156,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      },
+      "disk": 5794156,
+      "reads": [
+        {
+          "ms": 8322,
+          "docs": 120000,
+          "bytes": 5794156,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794156
+        },
+        {
+          "ms": 10352,
+          "docs": 120000,
+          "bytes": 5794156,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794156
+        },
+        {
+          "ms": 12375,
+          "docs": 120000,
+          "bytes": 5794156,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794156
+        },
+        {
+          "ms": 14408,
+          "docs": 120000,
+          "bytes": 5794156,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794156
+        },
+        {
+          "ms": 16441,
+          "docs": 120000,
+          "bytes": 5794156,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794156
+        },
+        {
+          "ms": 18477,
+          "docs": 120000,
+          "bytes": 5794156,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794156
+        },
+        {
+          "ms": 20522,
+          "docs": 120000,
+          "bytes": 5794156,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794156
+        },
+        {
+          "ms": 22559,
+          "docs": 120000,
+          "bytes": 5794156,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794156
+        },
+        {
+          "ms": 24603,
+          "docs": 120000,
+          "bytes": 5794156,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794156
+        },
+        {
+          "ms": 26643,
+          "docs": 120000,
+          "bytes": 5794156,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794156
+        }
+      ]
+    },
+    {
+      "tier": "basic",
+      "mode": "time_series",
+      "run": 2,
+      "initial": {
+        "ms": 1525,
+        "docs": 120000,
+        "bytes": 5794646,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      },
+      "disk": 5794646,
+      "reads": [
+        {
+          "ms": 6560,
+          "docs": 120000,
+          "bytes": 5794646,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794646
+        },
+        {
+          "ms": 8587,
+          "docs": 120000,
+          "bytes": 5794646,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794646
+        },
+        {
+          "ms": 10611,
+          "docs": 120000,
+          "bytes": 5794646,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794646
+        },
+        {
+          "ms": 12646,
+          "docs": 120000,
+          "bytes": 5794646,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794646
+        },
+        {
+          "ms": 14677,
+          "docs": 120000,
+          "bytes": 5794646,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794646
+        },
+        {
+          "ms": 16718,
+          "docs": 120000,
+          "bytes": 5794646,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794646
+        },
+        {
+          "ms": 18760,
+          "docs": 120000,
+          "bytes": 5794646,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794646
+        },
+        {
+          "ms": 20797,
+          "docs": 120000,
+          "bytes": 5794646,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794646
+        },
+        {
+          "ms": 22844,
+          "docs": 120000,
+          "bytes": 5794646,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794646
+        },
+        {
+          "ms": 24882,
+          "docs": 120000,
+          "bytes": 5794646,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 5794646
+        }
+      ]
+    },
+    {
+      "tier": "basic",
+      "mode": "logsdb",
+      "run": 2,
+      "initial": {
+        "ms": 1333,
+        "docs": 120000,
+        "bytes": 4907384,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      },
+      "disk": 4907384,
+      "reads": [
+        {
+          "ms": 4797,
+          "docs": 120000,
+          "bytes": 4907384,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4907384
+        },
+        {
+          "ms": 6822,
+          "docs": 120000,
+          "bytes": 4907384,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4907384
+        },
+        {
+          "ms": 8847,
+          "docs": 120000,
+          "bytes": 4907384,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4907384
+        },
+        {
+          "ms": 10883,
+          "docs": 120000,
+          "bytes": 4907384,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4907384
+        },
+        {
+          "ms": 12912,
+          "docs": 120000,
+          "bytes": 4907384,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4907384
+        },
+        {
+          "ms": 14956,
+          "docs": 120000,
+          "bytes": 4907384,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4907384
+        },
+        {
+          "ms": 16996,
+          "docs": 120000,
+          "bytes": 4907384,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4907384
+        },
+        {
+          "ms": 19033,
+          "docs": 120000,
+          "bytes": 4907384,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4907384
+        },
+        {
+          "ms": 21080,
+          "docs": 120000,
+          "bytes": 4907384,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4907384
+        },
+        {
+          "ms": 23118,
+          "docs": 120000,
+          "bytes": 4907384,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 4907384
+        }
+      ]
+    },
+    {
+      "tier": "basic",
+      "mode": "standard",
+      "run": 2,
+      "initial": {
+        "ms": 1217,
+        "docs": 120000,
+        "bytes": 7114773,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 1
+      },
+      "disk": 7114773,
+      "reads": [
+        {
+          "ms": 3264,
+          "docs": 120000,
+          "bytes": 7114773,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7114773
+        },
+        {
+          "ms": 5289,
+          "docs": 120000,
+          "bytes": 7114773,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7114773
+        },
+        {
+          "ms": 7313,
+          "docs": 120000,
+          "bytes": 7114773,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7114773
+        },
+        {
+          "ms": 9350,
+          "docs": 120000,
+          "bytes": 7114773,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7114773
+        },
+        {
+          "ms": 11378,
+          "docs": 120000,
+          "bytes": 7114773,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7114773
+        },
+        {
+          "ms": 13423,
+          "docs": 120000,
+          "bytes": 7114773,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7114773
+        },
+        {
+          "ms": 15463,
+          "docs": 120000,
+          "bytes": 7114773,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7114773
+        },
+        {
+          "ms": 17500,
+          "docs": 120000,
+          "bytes": 7114773,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7114773
+        },
+        {
+          "ms": 19546,
+          "docs": 120000,
+          "bytes": 7114773,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7114773
+        },
+        {
+          "ms": 21585,
+          "docs": 120000,
+          "bytes": 7114773,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7114773
+        }
+      ]
+    }
+  ],
+  "switch": {
+    "acknowledged": true,
+    "basic_was_started": true
+  }
+}

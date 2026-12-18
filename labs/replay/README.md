@@ -4,6 +4,8 @@
 
 These runs support 25 bilingual articles. Values separated by a slash are runs 1 and 2. Where they agree the text may show one value. Several articles use different measurements from the same run. The two repetitions measure repeatability on these fixtures. They cannot estimate production variability. Earlier 9.5.x records remain separate.
 
+6편의 후속 대조 실험과 저장량 산정에 우선할 수치는 [추가 실험](../controlled/)에 있습니다. For six follow-up comparisons and the file-verified sizing table, see [controlled runs](../controlled/).
+
 ## 원본 검산 / Offline checks
 
 ```bash

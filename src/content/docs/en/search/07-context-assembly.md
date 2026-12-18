@@ -1,7 +1,7 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
 sidebar:
   label: 07. LLM context assembly
   order: 7
@@ -222,6 +222,21 @@ For eight separate questions we used BGE-M3 fused rankings and made 64 calls to 
 Median Ollama total duration for ten sections moved from 1,279.10 to 525.35 ms. Cache and order effects remain entangled. When extra tokens yield no additional phrase matches, start with one section and manually check whether missing phrases like `4시간` and `100GB` are required. This proxy cannot establish factuality or citation quality.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [answer1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer1.json) · [answer2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer2.json) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
+
+## Score the answer and the source separately
+
+The earlier check expected `4시간` even for a question asking how to access a production database. That can reject an answer describing the correct gateway. We narrowed seven questions to one fact each and included one unanswerable question. Holding the saved ranking fixed, we generated 48 fresh answers across three context conditions and two runs.
+
+Each cell shows **expected answer present · exact section ID · ID after removing brackets · supporting quotation**. The denominator is seven answerable questions. A quotation must appear verbatim in the correct section and contain a specified supporting phrase.
+
+| Context | Run 1 | Run 2 |
+| --- | --- | --- |
+| Top 1 | 7/7 · 5/7 · 7/7 · 7/7 | 7/7 · 5/7 · 7/7 · 7/7 |
+| Top 10 | 7/7 · 6/7 · 7/7 · 7/7 | 7/7 · 6/7 · 7/7 · 7/7 |
+
+Brackets around IDs such as `[vpn-win#3]` broke exact matching despite correct evidence. Specify the citation format and normalize only accepted variants on the server. With all sections of the source document removed, the model abstained on 8/8 questions in both runs. If abstention is also high with evidence available, check retrieval first. Every gold section already ranked first, and the questions and rubric changed. Do not compute a gain over the earlier 6/8 or treat a quote match as proof of whole-answer factuality.
+
+[Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [context1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context1.json) · [context2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context2.json)
 
 ## Decision guide
 

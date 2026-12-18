@@ -258,6 +258,21 @@ rule을 운영에 올리기 전에 위 다섯 가지를 실제로 일으켜 봅�
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [signal-input.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/signal-input.json) · [notifications.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/notifications.json)
 
+## 연속 평가를 한 번 더 기다리는 비용
+
+9.6.0에서 두 Classic 룰을 동시에 실행했습니다. 1분마다 최근 2분의 서비스별 p95가 2,000ms를 넘는지 봅니다. 매회 새 서비스에 10초 간격으로 5,000ms 14건과 100ms 20건을 보냈습니다. 첫 이상 문서의 예정 시각부터 Kibana가 `new-instance`를 기록하기까지 걸린 시간입니다. 송신 시차는 실제 요청 시작과 예정 시각 간 차이의 최댓값입니다.
+
+| 측정값 | 1회 | 2회 |
+| --- | ---: | ---: |
+| 연속 1회 (초) | 31.561 | 32.501 |
+| 연속 2회 (초) | 88.897 | 88.757 |
+| 추가 지연 (초) | 57.336 | 56.256 |
+| 최대 송신 시차 (ms) | 5 | 5 |
+
+추가 지연은 두 회차 사이에 1.080초 달라졌습니다. 평가 시각이 정확히 정렬되지 않아 한 주기인 60초와도 다릅니다. 짧은 장애에 빨리 대응해야 한다면 연속 횟수를 낮춰 보고 일시적인 잡음에 경보가 늘어나는지도 확인하세요. 외부 통지 시간은 포함하지 않았습니다.
+
+[실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
+
 ## 판단 기준 요약
 
 | 결정 | 기준 |
