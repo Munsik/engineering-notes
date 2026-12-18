@@ -1,7 +1,7 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 265ac5698b557ee375b426445d715ca94cc51d11
 sidebar:
   label: 07. LLM context assembly
   order: 7
@@ -68,6 +68,8 @@ Two failures show up.
 
 - For "I need to query the production DB", the top search result was the error code section of the same document. With only that chunk, the model said it found nothing. The top 3 also missed the "how to apply" section, so the 4-hour approval time was missing. The right document was found, but the right section was not in the top 3. Adding neighboring sections from the same document, or the whole document, fixed it.
 - For "when is the SEV2 postmortem due", passing only the top chunk gave a direct answer. Passing several made the model start with "not found" and then answer anyway. The document says "SEV1 and SEV2 ...", and with other sections in view the model seems to have looked for a SEV2-only rule. Passing more is not always safer.
+
+Only one of the two relevant sections for the DB question appeared in the top three. In [note 12](../12-context-metrics/), I ran the query again on Elasticsearch 9.6.0. The exercise uses the new ranking to calculate Recall and nDCG and lets you vary how many sections the model sees.
 
 The defaults I use:
 

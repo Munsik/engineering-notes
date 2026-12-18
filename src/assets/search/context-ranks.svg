@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" width="640" height="260" role="img">
+<title>RRF / RRF + reranker · Top 3</title>
+<rect x="0" y="0" width="640" height="260" rx="14" fill="#f5f8fc"/>
+<g font-family="system-ui, sans-serif" font-weight="600">
+<text x="202" y="36" text-anchor="middle" font-size="22" fill="#172e47">RRF</text>
+<text x="490" y="36" text-anchor="middle" font-size="22" fill="#172e47">RRF + reranker</text>
+<text x="49" y="89" text-anchor="middle" font-size="24" fill="#475e74">s26</text>
+<rect x="91" y="54" width="70" height="52" rx="8" fill="#e1e9f3"/>
+<text x="126" y="89" text-anchor="middle" font-size="26" fill="#475e74">–</text>
+<rect x="167" y="54" width="70" height="52" rx="8" fill="#00695f"/>
+<text x="202" y="89" text-anchor="middle" font-size="26" fill="white">2</text>
+<rect x="243" y="54" width="70" height="52" rx="8" fill="#e1e9f3"/>
+<text x="278" y="89" text-anchor="middle" font-size="26" fill="#475e74">–</text>
+<rect x="379" y="54" width="70" height="52" rx="8" fill="#00695f"/>
+<text x="414" y="89" text-anchor="middle" font-size="26" fill="white">1</text>
+<rect x="455" y="54" width="70" height="52" rx="8" fill="#e1e9f3"/>
+<text x="490" y="89" text-anchor="middle" font-size="26" fill="#475e74">–</text>
+<rect x="531" y="54" width="70" height="52" rx="8" fill="#e1e9f3"/>
+<text x="566" y="89" text-anchor="middle" font-size="26" fill="#475e74">–</text>
+<path d="M330 80h31m-10 -10 10 10 -10 10" fill="none" stroke="#475e74" stroke-width="3"/>
+<text x="49" y="157" text-anchor="middle" font-size="24" fill="#475e74">s06</text>
+<rect x="91" y="122" width="70" height="52" rx="8" fill="#00695f"/>
+<text x="126" y="157" text-anchor="middle" font-size="26" fill="white">1</text>
+<rect x="167" y="122" width="70" height="52" rx="8" fill="#00695f"/>
+<text x="202" y="157" text-anchor="middle" font-size="26" fill="white">2</text>
+<rect x="243" y="122" width="70" height="52" rx="8" fill="#e1e9f3"/>
+<text x="278" y="157" text-anchor="middle" font-size="26" fill="#475e74">–</text>
+<rect x="379" y="122" width="70" height="52" rx="8" fill="#00695f"/>
+<text x="414" y="157" text-anchor="middle" font-size="26" fill="white">1</text>
+<rect x="455" y="122" width="70" height="52" rx="8" fill="#e1e9f3"/>
+<text x="490" y="157" text-anchor="middle" font-size="26" fill="#475e74">–</text>
+<rect x="531" y="122" width="70" height="52" rx="8" fill="#00695f"/>
+<text x="566" y="157" text-anchor="middle" font-size="26" fill="white">3</text>
+<path d="M330 148h31m-10 -10 10 10 -10 10" fill="none" stroke="#475e74" stroke-width="3"/>
+<text x="49" y="225" text-anchor="middle" font-size="24" fill="#475e74">s12</text>
+<rect x="91" y="190" width="70" height="52" rx="8" fill="#00695f"/>
+<text x="126" y="225" text-anchor="middle" font-size="26" fill="white">1</text>
+<rect x="167" y="190" width="70" height="52" rx="8" fill="#e1e9f3"/>
+<text x="202" y="225" text-anchor="middle" font-size="26" fill="#475e74">–</text>
+<rect x="243" y="190" width="70" height="52" rx="8" fill="#00695f"/>
+<text x="278" y="225" text-anchor="middle" font-size="26" fill="white">3</text>
+<rect x="379" y="190" width="70" height="52" rx="8" fill="#00695f"/>
+<text x="414" y="225" text-anchor="middle" font-size="26" fill="white">1</text>
+<rect x="455" y="190" width="70" height="52" rx="8" fill="#e1e9f3"/>
+<text x="490" y="225" text-anchor="middle" font-size="26" fill="#475e74">–</text>
+<rect x="531" y="190" width="70" height="52" rx="8" fill="#e1e9f3"/>
+<text x="566" y="225" text-anchor="middle" font-size="26" fill="#475e74">–</text>
+<path d="M330 216h31m-10 -10 10 10 -10 10" fill="none" stroke="#475e74" stroke-width="3"/>
+</g>
+</svg>

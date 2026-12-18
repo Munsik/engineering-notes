@@ -1,7 +1,7 @@
 ---
 title: Search
-description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, and evaluate and trace RAG and agent answers, in the order you need them.
-translatedFrom: 0ed35f6c61df03eff37c02560235bf79443c07a5
+description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, trace agents and evaluate retrieval, context and answers.
+translatedFrom: 265ac5698b557ee375b426445d715ca94cc51d11
 sidebar:
   label: Overview
   order: 0
@@ -9,12 +9,12 @@ sidebar:
 
 When someone reports that search is slow or the results look wrong, the cause is usually in one of three places.
 How the query is written, how the fields are mapped, or how the text is split into tokens.
-This series goes through those three in order. 01 to 05 cover search efficiency, and 06 to 11 cover putting semantic search, RAG and agents into production and keeping an eye on their quality and failures.
+Notes 01–05 cover query performance and text analysis. Notes 06–12 explain how to run semantic search, RAG and agents in production, measure quality and investigate failures.
 
 Korean search is the default scenario. The same principles apply to searching logs and security events, so the examples mix a product catalog with synthetic logs.
 
 :::note[Scope]
-- Elasticsearch and Kibana 9.5.x. Each article states its version and test environment at the top.
+- The examples use Elasticsearch and Kibana 9.5.x and 9.6.0. Check each note for the version and test environment.
 - Deployment types covered are self-managed and Elastic Cloud Hosted (ECH).
 - Facts checked against the official documentation link to their source. Judgments and recommendations without a source come from my own field experience, and anything not yet verified is marked "(unverified)". Facts checked against source code or my own runs say so next to them.
 - Test code and results are in [`labs/search/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search) in the repository. For each article, the Dev Tools requests in the text are collected as `.console` files in [`labs/search/console/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). Paste one into Dev Tools and run it from the top.
@@ -35,6 +35,7 @@ Korean search is the default scenario. The same principles apply to searching lo
 | 09 | [Agents and Workflows in production](09-agents-in-production/) | Whose privileges runs use, scheduled workflows that stop silently, limiting concurrency, backing up and restoring definitions, switching the connected LLM |
 | 10 | [Evaluating RAG and agents](10-rag-evaluation/) | Question sets, deterministic checks, validating an LLM judge against hand labels and other judge models, judging with the cited sources, cost, score drop alerts and false alarms |
 | 11 | [Agent traces and alerts](11-agent-traces/) | What default traces record, token cost, how failures made on purpose show up, failures the official alert examples miss, how rules repeat, gaps in the prebuilt dashboard |
+| 12 | [Retrieval and context metrics](12-context-metrics/) | Calculate Precision, Recall, MRR, MAP and nDCG on the same ranking and trace a missing fact to the stage that lost it |
 
 ## FAQ
 
@@ -60,10 +61,12 @@ Korean search is the default scenario. The same principles apply to searching lo
 | Can I trust LLM judge scores as they are? | The same answers scored anywhere from 33 to 20 correct out of 36 depending on the judge model. Validate against hand labels first. Passing the cited sources to the judge narrowed the gap between judges. | [10](10-rag-evaluation/#how-far-can-you-trust-the-judge) |
 | The evaluation score alert fired when nothing changed | Regenerating answers changes the verdict on a few questions. Measure that noise first and decide on consecutive runs or an average. | [10](10-rag-evaluation/#storing-scores-and-alerting-on-drops) |
 | Is the official tool failure alert enough? | When the model builds bad tool arguments, no tool span is created, so it misses them. Watch chat span errors and tokens per conversation together. | [11](11-agent-traces/#running-the-official-example-alerts-on-these-traces) |
+| Why did the answer omit a number when the right manual ranked first? | Check whether the right section was retrieved, then whether the sentence survived in the final model input. | [12](12-context-metrics/) |
 
 ## Reading order
 
 Start with 01. 02 and 03 cover only Query DSL and only ES|QL, so it helps to decide first which language goes where.
 Read 04 and 05 together. The synonym behavior in 05 assumes the analyzer setup from 04.
 06 to 11 follow the order in which you put RAG and agents into production. 07's context assembly sits on top of 06's retrieval layer, and 08 and 09 cover what changes while you run it. 10 and 11 cover how to watch the answer quality and failures of a running setup with numbers. Read the permission design alongside [Security and access control](../access/).
+To follow a case from retrieval to the answer, read [06](06-retrieval-layer/), [07](07-context-assembly/), [12](12-context-metrics/) and [10](10-rag-evaluation/) in that order.
 Expensive query types and protection settings are in [Operations 06](../operations/06-expensive-queries/), and the cost of field count is in [Data design 06](../data/06-mappings-and-fields/).

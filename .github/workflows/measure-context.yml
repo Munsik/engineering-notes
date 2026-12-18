@@ -1,0 +1,41 @@
+name: Measure context retrieval
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Start an isolated Elasticsearch 9.6.0 node with Nori
+        run: |
+          cd "$RUNNER_TEMP"
+          file=elasticsearch-9.6.0-linux-x86_64.tar.gz
+          curl -fsSL --retry 3 "https://artifacts.elastic.co/downloads/elasticsearch/$file" -o "$file"
+          echo "7a8f2dc3e808ec3846da9cec21a5ddcba8cbac570d5180e35efe1dc990eef2399be25edebb21362524ad40b0cf8fdc7a956dffe95c99901dd15f4df1a54e255e  $file" | sha512sum -c -
+          tar -xzf "$file"
+          cd elasticsearch-9.6.0
+          bin/elasticsearch-plugin install --batch analysis-nori
+          ES_JAVA_OPTS="-Xms768m -Xmx768m -XX:ActiveProcessorCount=3" bin/elasticsearch -d \
+            -Ediscovery.type=single-node -Enetwork.host=127.0.0.1 -Ehttp.port=19279 \
+            -Expack.security.enabled=false -Expack.ml.enabled=false -Eingest.geoip.downloader.enabled=false \
+            -Ecluster.name=notes-context-local -Expack.license.self_generated.type=trial
+          curl -fsS --retry 25 --retry-delay 3 --retry-connrefused http://127.0.0.1:19279/
+      - name: Measure two independent index builds
+        run: |
+          pip install -r labs/search/context-metrics/requirements.txt
+          python -u labs/search/context-metrics/measure.py "$RUNNER_TEMP/models"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-runs
+          path: |
+            run1.json
+            run2.json
+          if-no-files-found: error

@@ -1,0 +1,112 @@
+{
+  "archived": {
+    "top1": {
+      "matched": 5,
+      "n": 7,
+      "median_chars": 160
+    },
+    "top3": {
+      "matched": 6,
+      "n": 7,
+      "median_chars": 477
+    },
+    "top10": {
+      "matched": 7,
+      "n": 7,
+      "median_chars": 1814
+    },
+    "whole_doc": {
+      "matched": 7,
+      "n": 7,
+      "median_chars": 546
+    }
+  },
+  "db": {
+    "top": [
+      "db-access#3",
+      "db-access#1",
+      "db-access#4"
+    ],
+    "labels": [
+      "db-access#2",
+      "db-access#1"
+    ],
+    "relevant": [
+      "db-access#1"
+    ],
+    "facts": [
+      "DBGate",
+      "4시간"
+    ],
+    "found": [
+      "DBGate"
+    ]
+  },
+  "labels06": {
+    "n": 36,
+    "single": 28,
+    "ceiling": 0.888889
+  },
+  "examples": [
+    {
+      "ids": [
+        "3",
+        "1",
+        "4"
+      ],
+      "hit": 1,
+      "rr": 0.5,
+      "precision": 0.333333,
+      "recall": 0.5,
+      "ap": 0.25,
+      "ndcg": 0.212845,
+      "dcg": 1.892789,
+      "ideal": 8.892789
+    },
+    {
+      "ids": [
+        "1",
+        "3",
+        "4"
+      ],
+      "hit": 1,
+      "rr": 1,
+      "precision": 0.333333,
+      "recall": 0.5,
+      "ap": 0.5,
+      "ndcg": 0.337352,
+      "dcg": 3,
+      "ideal": 8.892789
+    },
+    {
+      "ids": [
+        "1",
+        "2",
+        "3"
+      ],
+      "hit": 1,
+      "rr": 1,
+      "precision": 0.666667,
+      "recall": 1,
+      "ap": 1,
+      "ndcg": 0.833991,
+      "dcg": 7.416508,
+      "ideal": 8.892789
+    },
+    {
+      "ids": [
+        "2",
+        "1",
+        "3"
+      ],
+      "hit": 1,
+      "rr": 1,
+      "precision": 0.666667,
+      "recall": 1,
+      "ap": 1,
+      "ndcg": 1,
+      "dcg": 8.892789,
+      "ideal": 8.892789
+    }
+  ]
+}

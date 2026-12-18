@@ -1,0 +1,97 @@
+# 기존 products index와 예시 상품 ID가 필요합니다. 각 요청은 따로 실행합니다.
+
+GET products/_rank_eval
+{
+  "requests": [{
+    "id": "commute",
+    "request": {
+      "query": {
+        "multi_match": {
+          "query": "출근할 때 신을 편한 운동화",
+          "fields": ["name^3", "description"]
+        }
+      }
+    },
+    "ratings": [
+      {"_index": "products", "_id": "P-1544", "rating": 3},
+      {"_index": "products", "_id": "P-2210", "rating": 2},
+      {"_index": "products", "_id": "P-0950", "rating": 2},
+      {"_index": "products", "_id": "P-0733", "rating": 1},
+      {"_index": "products", "_id": "P-0871", "rating": 0},
+      {"_index": "products", "_id": "P-3302", "rating": 0}
+    ]
+  }],
+  "metric": {"dcg": {"k": 5, "normalize": true}}
+}
+
+GET products/_rank_eval
+{
+  "requests": [{
+    "id": "commute",
+    "request": {
+      "query": {
+        "multi_match": {
+          "query": "출근할 때 신을 편한 운동화",
+          "fields": ["name^3", "description"]
+        }
+      }
+    },
+    "ratings": [
+      {"_index": "products", "_id": "P-1544", "rating": 3},
+      {"_index": "products", "_id": "P-2210", "rating": 2},
+      {"_index": "products", "_id": "P-0950", "rating": 2},
+      {"_index": "products", "_id": "P-0733", "rating": 1},
+      {"_index": "products", "_id": "P-0871", "rating": 0},
+      {"_index": "products", "_id": "P-3302", "rating": 0}
+    ]
+  }],
+  "metric": {"precision":{"k":5,"relevant_rating_threshold":2,"ignore_unlabeled":false}}
+}
+
+GET products/_rank_eval
+{
+  "requests": [{
+    "id": "commute",
+    "request": {
+      "query": {
+        "multi_match": {
+          "query": "출근할 때 신을 편한 운동화",
+          "fields": ["name^3", "description"]
+        }
+      }
+    },
+    "ratings": [
+      {"_index": "products", "_id": "P-1544", "rating": 3},
+      {"_index": "products", "_id": "P-2210", "rating": 2},
+      {"_index": "products", "_id": "P-0950", "rating": 2},
+      {"_index": "products", "_id": "P-0733", "rating": 1},
+      {"_index": "products", "_id": "P-0871", "rating": 0},
+      {"_index": "products", "_id": "P-3302", "rating": 0}
+    ]
+  }],
+  "metric": {"recall":{"k":20,"relevant_rating_threshold":2}}
+}
+
+GET products/_rank_eval
+{
+  "requests": [{
+    "id": "commute",
+    "request": {
+      "query": {
+        "multi_match": {
+          "query": "출근할 때 신을 편한 운동화",
+          "fields": ["name^3", "description"]
+        }
+      }
+    },
+    "ratings": [
+      {"_index": "products", "_id": "P-1544", "rating": 3},
+      {"_index": "products", "_id": "P-2210", "rating": 2},
+      {"_index": "products", "_id": "P-0950", "rating": 2},
+      {"_index": "products", "_id": "P-0733", "rating": 1},
+      {"_index": "products", "_id": "P-0871", "rating": 0},
+      {"_index": "products", "_id": "P-3302", "rating": 0}
+    ]
+  }],
+  "metric": {"mean_reciprocal_rank":{"k":5,"relevant_rating_threshold":2}}
+}

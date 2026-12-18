@@ -1,6 +1,6 @@
 ---
 title: 검색
-description: 원하는 데이터를 빠르고 정확하게 찾기 위해 query language를 고르는 기준, Query DSL과 ES|QL을 가볍게 쓰는 방법, 한국어 분석기(Nori)와 사용자 사전, Synonyms API 운영, semantic search와 RAG의 검색 계층, LLM context 조립, Agent Builder와 Workflows 운영, RAG와 agent의 답 품질 평가와 trace 관측까지 순서대로 정리합니다.
+description: 원하는 데이터를 빠르고 정확하게 찾기 위해 query language를 고르는 기준, Query DSL과 ES|QL을 가볍게 쓰는 방법, 한국어 분석기(Nori)와 사용자 사전, Synonyms API 운영, semantic search와 RAG의 검색 계층, LLM context 조립, Agent Builder와 Workflows 운영, RAG와 agent의 답 품질 평가와 trace 관측, 검색 지표와 context 평가까지 순서대로 정리합니다.
 sidebar:
   label: 개요
   order: 0
@@ -8,12 +8,12 @@ sidebar:
 
 검색이 느리거나 결과가 이상하다는 문의를 따라가 보면 원인은 대개 세 곳 중 하나에 있습니다.
 query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 token으로 나누는 방식입니다.
-이 시리즈는 그 세 가지를 차례로 다룹니다. 01에서 05는 검색 효율화를, 06에서 11은 semantic search와 RAG, agent를 운영에 올리고 품질과 실패를 지켜보는 방법을 다룹니다.
+01편부터 05편까지는 검색 성능과 텍스트 분석을 다룹니다. 06편부터 12편까지는 semantic search, RAG, agent를 운영하면서 품질을 측정하고 실패 원인을 찾는 방법을 다룹니다.
 
 한국어 검색을 기본 시나리오로 씁니다. 로그와 보안 이벤트 검색에도 같은 원리가 적용되므로 예제는 상품 카탈로그와 synthetic 로그를 섞어 씁니다.
 
 :::note[기준]
-- Elasticsearch, Kibana 9.5.x 기준입니다. 글마다 맨 위에 기준 버전과 실측 환경을 따로 적었습니다.
+- Elasticsearch와 Kibana 9.5.x, 9.6.0을 사용했습니다. 실험별 버전과 환경은 각 글에서 확인할 수 있습니다.
 - 배포 형태는 self-managed와 Elastic Cloud Hosted(ECH)를 기준으로 합니다.
 - 공식 문서로 확인한 내용에는 출처를 달았습니다. 출처가 없는 판단과 권장은 제 현장 경험에서 나온 것이고, 아직 확인하지 못한 내용에는 "확인 필요"라고 표시했습니다. 소스 코드나 직접 실행한 결과로 확인한 내용은 그 근거를 같이 적었습니다.
 - 실측 코드와 결과는 저장소의 [`labs/search/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search)에 있습니다. 글마다 본문의 Dev Tools 요청을 [`labs/search/console/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 `.console` 파일로 모아 두었습니다. Dev Tools에 붙여 넣어 위에서부터 실행하면 됩니다.
@@ -34,6 +34,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | 09 | [Agent와 Workflow 운영](09-agents-in-production/) | 실행 권한 주체, scheduled workflow가 조용히 멈추는 경우, 동시 실행 제한, 정의 백업과 복구, 연결 LLM 교체 |
 | 10 | [RAG와 agent 평가](10-rag-evaluation/) | 질문 세트, 결정론적 검사, LLM judge를 직접 붙인 라벨과 다른 judge 모델로 검증하기, 인용 근거를 넘기는 채점, 비용, 점수 하락 알림과 오탐 |
 | 11 | [Agent trace 관측과 알림](11-agent-traces/) | 기본 trace에 남는 것, 토큰 비용, 일부러 만든 실패가 찍히는 모습, 공식 알림 예제가 놓치는 실패, rule 반복 동작, 미리 만든 대시보드의 빈 곳 |
+| 12 | [검색 지표와 context 평가](12-context-metrics/) | 같은 순위로 Precision, Recall, MRR, MAP, nDCG를 계산하고 답에 필요한 사실이 모델 입력에서 빠진 단계 찾기 |
 
 ## 자주 묻는 질문
 
@@ -59,10 +60,12 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | LLM judge 점수를 그대로 믿어도 되나 | 같은 답이 judge 모델에 따라 36개 중 33개에서 20개까지 맞았다고 나왔습니다. 직접 붙인 라벨로 먼저 검증하고, 인용한 근거를 같이 넘기면 judge 사이 차이가 줄었습니다. | [10](10-rag-evaluation/#judge를-얼마나-믿을-수-있는가) |
 | 아무것도 안 바꿨는데 평가 점수 alert가 울렸다 | 답을 새로 만들면 질문 몇 개의 판정이 바뀝니다. 흔들림을 먼저 재고 연속 실행이나 평균으로 판단합니다. | [10](10-rag-evaluation/#점수를-쌓고-하락에-알림-걸기) |
 | 공식 문서의 tool 실패 알림이면 충분한가 | 모델이 tool 인자를 잘못 만들면 tool span이 생기지 않아 못 잡습니다. chat span 오류와 대화별 토큰을 같이 봅니다. | [11](11-agent-traces/#공식-예제-알림을-이-trace에-걸면) |
+| 매뉴얼을 1위로 찾았는데 답에 필요한 숫자가 빠졌다 | 정답 절이 검색됐는지, 그 절의 해당 문장이 실제 모델 입력에 남았는지 따로 봅니다. | [12](12-context-metrics/) |
 
 ## 읽는 순서
 
 01을 먼저 읽기를 권합니다. 02와 03이 각각 Query DSL과 ES|QL만 다루므로 어느 언어를 어디에 쓰는지 01에서 먼저 정하는 편이 좋습니다.
 04와 05는 이어서 읽어야 합니다. 05의 synonym 동작이 04의 analyzer 구성을 전제로 합니다.
 06부터 11은 RAG와 agent를 운영에 올리는 순서입니다. 06의 검색 계층 위에 07의 context 조립이 있고, 08과 09는 그 구성을 운영하며 바뀌는 것을 다룹니다. 10과 11은 운영 중인 구성의 답 품질과 실패를 숫자로 지켜보는 방법입니다. 권한 설계는 [보안과 접근 통제](../access/)와 같이 읽습니다.
+검색 결과에서 답변까지 한 사례를 따라가려면 [06](06-retrieval-layer/), [07](07-context-assembly/), [12](12-context-metrics/), [10](10-rag-evaluation/) 순으로 읽습니다.
 비용이 큰 query 유형과 보호 설정은 [운영 06](../operations/06-expensive-queries/)에, 필드 수의 비용은 [설계 06](../data/06-mappings-and-fields/)에 있습니다.

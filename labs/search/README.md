@@ -16,8 +16,13 @@
 | [`agents-in-production/`](agents-in-production/) | heartbeat workflow와 key 무효화, concurrency `queue` 실험 workflow, 정의 내보내기와 같은 id 재생성 결과 | [09. Agent와 Workflow 운영](https://munsik.github.io/engineering-notes/search/09-agents-in-production/) |
 | [`rag-eval/`](rag-eval/) | 질문 36개를 검색 구성 네 가지로 Agent Builder agent에 묻고 결정론적 검사와 LLM judge(Claude Sonnet 5, GPT-5.2, Gemini 3.0 Flash)로 채점, 직접 붙인 라벨과 대조, 점수 index와 하락 alert | [10. RAG와 agent 답 품질 평가](https://munsik.github.io/engineering-notes/search/10-rag-evaluation/) |
 | [`agent-traces/`](agent-traces/) | Agent Builder trace의 span 구성, 일부러 실패시킨 agent 실행, 공식 ES\|QL 알림 예제 시험, 대화별 토큰 rule | [11. Agent trace 관측과 알림](https://munsik.github.io/engineering-notes/search/11-agent-traces/) |
+| [`context-metrics/`](context-metrics/) | 9.6.0 실측 2회, 06·10의 질문 72개로 검색 지표와 근거 누락 확인, [Dev Tools 예제](console/12-context-metrics.console) | [12. 검색 지표와 context 평가](https://munsik.github.io/engineering-notes/search/12-context-metrics/) |
 
 ## 환경
+
+12편은 별도 환경입니다. [검색 지표 실습](context-metrics/)에서는 Elasticsearch 9.6.0 단일 노드의 Trial 라이선스로 RRF를 실행했습니다. 저장한 순위로 다시 채점할 때는 Node.js만 있으면 됩니다.
+
+### 초기 검색 실험 환경
 
 - 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, heap 1GB), basic 라이선스, 보안 끔, `analysis-nori` 플러그인 설치. `ES` 환경변수로 주소를 바꿉니다.
 - Python 3와 `requests`. 공통 도우미는 [`common.py`](common.py), 한국어 상품 카탈로그 생성기는 [`catalog.py`](catalog.py)(브랜드는 모두 지어낸 이름), 로그 생성기는 [`../_datagen/loggen.py`](../_datagen/loggen.py)입니다.

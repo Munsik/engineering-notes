@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="640" height="220" role="img">
+<title>s23 · RRF · DCG@3 / IDCG@3</title>
+<rect x="0" y="0" width="640" height="220" rx="14" fill="#f5f8fc"/>
+<g font-family="system-ui, sans-serif" font-weight="600">
+<text x="20" y="56" text-anchor="start" font-size="22" fill="#475e74">DCG</text>
+<rect x="102" y="22" width="417" height="52" rx="8" fill="#e1e9f3"/>
+<text x="618" y="56" text-anchor="end" font-size="24" fill="#172e47">0.500</text>
+<rect x="102" y="22" width="128" height="52" rx="4" fill="#00695f"/>
+<text x="166" y="55" text-anchor="middle" font-size="21" fill="white">3 → 0.500</text>
+<text x="20" y="128" text-anchor="start" font-size="22" fill="#475e74">IDCG</text>
+<rect x="102" y="94" width="417" height="52" rx="8" fill="#e1e9f3"/>
+<text x="618" y="128" text-anchor="end" font-size="24" fill="#172e47">1.631</text>
+<rect x="102" y="94" width="256" height="52" rx="4" fill="#225aaa"/>
+<text x="230" y="127" text-anchor="middle" font-size="21" fill="white">1 → 1.000</text>
+<rect x="358" y="94" width="161" height="52" rx="4" fill="#43458d"/>
+<text x="438.5" y="127" text-anchor="middle" font-size="21" fill="white">2 → 0.631</text>
+<text x="320" y="195" text-anchor="middle" font-size="24" fill="#172e47">nDCG@3 = 0.500 / 1.631 ≈ 0.307</text>
+</g>
+</svg>

@@ -15,6 +15,8 @@ RAG나 agent를 운영에 올리면 검색 index, chunking, reranker, LLM 중 �
 요즘은 LLM에게 채점을 맡기는 LLM judge를 많이 씁니다. 다만 judge 숫자를 그대로 믿으면 회귀를 놓치거나, 아무것도 바꾸지 않았는데 alert가 울립니다.
 아래는 질문 36개로 네 가지 구성을 채점하고, judge를 세 모델로 바꿔 가며 직접 붙인 라벨과 대조한 결과입니다.
 
+답변에서 빠진 내용이 애초에 모델 입력에 있었을까요? [12편](../12-context-metrics/)에서는 검색한 절과 모델에 보낼 절을 비교해 어느 단계에서 근거가 빠지는지 확인합니다.
+
 :::note[기준]
 - Agent Builder는 Stack GA 9.3+, Workflows와 `ai.prompt`, `ai.agent` step은 Stack GA 9.4+입니다. 공식 문서는 2026년 12월에 다시 확인했습니다.
 - 실측은 Elastic Cloud Hosted 9.6.0에서 Kibana Dev Tools로 했습니다. 모델은 모두 배포에 미리 설정된 Elastic Inference Service(EIS) endpoint와 connector를 썼고, connector나 API key는 새로 만들지 않았습니다.

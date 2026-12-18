@@ -1,7 +1,7 @@
 ---
 title: How this site works
 description: Where Engineering Notes articles start, what they contain and how they are written.
-translatedFrom: ef9c050b823c70cae5828ddaff88c0c062962be0
+translatedFrom: 34987ac4a9ee78793ef6a90be41569f546ff6e70
 sidebar:
   order: 2
 ---
@@ -43,7 +43,7 @@ The synthetic data generators and settings used in the experiments are in the re
 
 The articles are based on my field experience and judgment. Facts taken from the official documentation link to their source. Judgments and recommendations without a source are my own experience and opinion, and anything I could not confirm is marked "(unverified)".
 When something was confirmed from source code or by running it, rather than from the documentation, the article says so.
-Measured results and example values are kept separate. Numbers I have not reproduced are never presented as measurements.
+I repeat comparisons under the same conditions whenever I can run them. I include the versions, inputs, procedure and results. When hardware or access limits prevent a test, I describe the constraint and what remains unverified. I distinguish fresh measurements from recounts of earlier runs and calculations used to illustrate a concept.
 
 Every article lists the version it covers and when it was last checked at the top. Features that are not GA are labeled with their status, such as tech preview.
 Field experience is described only at the industry level, with nothing that could identify a specific environment.
