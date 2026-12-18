@@ -134,7 +134,17 @@ async function exercise(browser, lang, width) {
   assert.ok(await securityRows.count() > 0);
   assert.equal(await securityRows.locator('.ra-topic').count(), await securityRows.count());
   await page.locator('[data-kind=all]').click();
-  assert.ok(await page.locator('[data-rows] [data-topic=elastic]').count() > 0);
+  // A complete batch of security articles can fill the first several pages.
+  const elastic = page.locator('[data-rows] [data-topic=elastic]');
+  const next = page.locator('[data-next]');
+  const seen = new Set();
+  while (!(await elastic.count()) && await next.getAttribute('aria-disabled') === 'false') {
+    const range = await page.locator('[data-page]').innerText();
+    assert(!seen.has(range), 'Pagination should advance');
+    seen.add(range);
+    await next.click();
+  }
+  assert.ok(await elastic.count() > 0, 'All topics must include Elastic articles');
   await topic.locator('header a').click();
   await page.waitForURL(root + 'security/');
   await page.locator('main a[href$="/security-detection/"]').first().click();
