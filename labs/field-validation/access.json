@@ -1,0 +1,442 @@
+{
+  "cases": [
+    {
+      "name": "enfv-1-00",
+      "privileges": {
+        "names": ["enfv-review"],
+        "privileges": ["read"]
+      },
+      "read": 200,
+      "hits": [
+        {
+          "ticket": "0",
+          "department": "A",
+          "contact": "0@example.invalid"
+        },
+        {
+          "ticket": "1",
+          "department": "B",
+          "contact": "1@example.invalid"
+        },
+        {
+          "ticket": "2",
+          "department": "A",
+          "contact": "2@example.invalid"
+        },
+        {
+          "ticket": "3",
+          "department": "B",
+          "contact": "3@example.invalid"
+        }
+      ],
+      "write": 403,
+      "invalidated": true,
+      "retry": 401
+    },
+    {
+      "name": "enfv-1-10",
+      "privileges": {
+        "names": ["enfv-review"],
+        "privileges": ["read"],
+        "query": {
+          "term": {
+            "department": "A"
+          }
+        }
+      },
+      "read": 200,
+      "hits": [
+        {
+          "ticket": "0",
+          "department": "A",
+          "contact": "0@example.invalid"
+        },
+        {
+          "ticket": "2",
+          "department": "A",
+          "contact": "2@example.invalid"
+        }
+      ],
+      "write": 403,
+      "invalidated": true,
+      "retry": 401
+    },
+    {
+      "name": "enfv-1-01",
+      "privileges": {
+        "names": ["enfv-review"],
+        "privileges": ["read"],
+        "field_security": {
+          "grant": ["department", "ticket"]
+        }
+      },
+      "read": 200,
+      "hits": [
+        {
+          "ticket": "0",
+          "department": "A"
+        },
+        {
+          "ticket": "1",
+          "department": "B"
+        },
+        {
+          "ticket": "2",
+          "department": "A"
+        },
+        {
+          "ticket": "3",
+          "department": "B"
+        }
+      ],
+      "write": 403,
+      "invalidated": true,
+      "retry": 401
+    },
+    {
+      "name": "enfv-1-11",
+      "privileges": {
+        "names": ["enfv-review"],
+        "privileges": ["read"],
+        "query": {
+          "term": {
+            "department": "A"
+          }
+        },
+        "field_security": {
+          "grant": ["department", "ticket"]
+        }
+      },
+      "read": 200,
+      "hits": [
+        {
+          "ticket": "0",
+          "department": "A"
+        },
+        {
+          "ticket": "2",
+          "department": "A"
+        }
+      ],
+      "write": 403,
+      "invalidated": true,
+      "retry": 401
+    },
+    {
+      "name": "enfv-2-00",
+      "privileges": {
+        "names": ["enfv-review"],
+        "privileges": ["read"]
+      },
+      "read": 200,
+      "hits": [
+        {
+          "ticket": "0",
+          "department": "A",
+          "contact": "0@example.invalid"
+        },
+        {
+          "ticket": "1",
+          "department": "B",
+          "contact": "1@example.invalid"
+        },
+        {
+          "ticket": "2",
+          "department": "A",
+          "contact": "2@example.invalid"
+        },
+        {
+          "ticket": "3",
+          "department": "B",
+          "contact": "3@example.invalid"
+        }
+      ],
+      "write": 403,
+      "invalidated": true,
+      "retry": 401
+    },
+    {
+      "name": "enfv-2-10",
+      "privileges": {
+        "names": ["enfv-review"],
+        "privileges": ["read"],
+        "query": {
+          "term": {
+            "department": "A"
+          }
+        }
+      },
+      "read": 200,
+      "hits": [
+        {
+          "ticket": "0",
+          "department": "A",
+          "contact": "0@example.invalid"
+        },
+        {
+          "ticket": "2",
+          "department": "A",
+          "contact": "2@example.invalid"
+        }
+      ],
+      "write": 403,
+      "invalidated": true,
+      "retry": 401
+    },
+    {
+      "name": "enfv-2-01",
+      "privileges": {
+        "names": ["enfv-review"],
+        "privileges": ["read"],
+        "field_security": {
+          "grant": ["department", "ticket"]
+        }
+      },
+      "read": 200,
+      "hits": [
+        {
+          "ticket": "0",
+          "department": "A"
+        },
+        {
+          "ticket": "1",
+          "department": "B"
+        },
+        {
+          "ticket": "2",
+          "department": "A"
+        },
+        {
+          "ticket": "3",
+          "department": "B"
+        }
+      ],
+      "write": 403,
+      "invalidated": true,
+      "retry": 401
+    },
+    {
+      "name": "enfv-2-11",
+      "privileges": {
+        "names": ["enfv-review"],
+        "privileges": ["read"],
+        "query": {
+          "term": {
+            "department": "A"
+          }
+        },
+        "field_security": {
+          "grant": ["department", "ticket"]
+        }
+      },
+      "read": 200,
+      "hits": [
+        {
+          "ticket": "0",
+          "department": "A"
+        },
+        {
+          "ticket": "2",
+          "department": "A"
+        }
+      ],
+      "write": 403,
+      "invalidated": true,
+      "retry": 401
+    }
+  ],
+  "audit": [
+    {
+      "opaque_id": "enfv-1-00",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search",
+      "request.name": "SearchRequest"
+    },
+    {
+      "opaque_id": "enfv-1-00",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search[phase/query]",
+      "request.name": "ShardSearchRequest"
+    },
+    {
+      "opaque_id": "enfv-1-00",
+      "event.action": "access_denied",
+      "action": "indices:data/write/index",
+      "request.name": "IndexRequest"
+    },
+    {
+      "opaque_id": "enfv-1-00",
+      "event.action": "anonymous_access_denied",
+      "action": null,
+      "request.name": null
+    },
+    {
+      "opaque_id": "enfv-1-10",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search",
+      "request.name": "SearchRequest"
+    },
+    {
+      "opaque_id": "enfv-1-10",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search[phase/query]",
+      "request.name": "ShardSearchRequest"
+    },
+    {
+      "opaque_id": "enfv-1-10",
+      "event.action": "access_denied",
+      "action": "indices:data/write/index",
+      "request.name": "IndexRequest"
+    },
+    {
+      "opaque_id": "enfv-1-10",
+      "event.action": "anonymous_access_denied",
+      "action": null,
+      "request.name": null
+    },
+    {
+      "opaque_id": "enfv-1-01",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search",
+      "request.name": "SearchRequest"
+    },
+    {
+      "opaque_id": "enfv-1-01",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search[phase/query]",
+      "request.name": "ShardSearchRequest"
+    },
+    {
+      "opaque_id": "enfv-1-01",
+      "event.action": "access_denied",
+      "action": "indices:data/write/index",
+      "request.name": "IndexRequest"
+    },
+    {
+      "opaque_id": "enfv-1-01",
+      "event.action": "anonymous_access_denied",
+      "action": null,
+      "request.name": null
+    },
+    {
+      "opaque_id": "enfv-1-11",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search",
+      "request.name": "SearchRequest"
+    },
+    {
+      "opaque_id": "enfv-1-11",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search[phase/query]",
+      "request.name": "ShardSearchRequest"
+    },
+    {
+      "opaque_id": "enfv-1-11",
+      "event.action": "access_denied",
+      "action": "indices:data/write/index",
+      "request.name": "IndexRequest"
+    },
+    {
+      "opaque_id": "enfv-1-11",
+      "event.action": "anonymous_access_denied",
+      "action": null,
+      "request.name": null
+    },
+    {
+      "opaque_id": "enfv-2-00",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search",
+      "request.name": "SearchRequest"
+    },
+    {
+      "opaque_id": "enfv-2-00",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search[phase/query]",
+      "request.name": "ShardSearchRequest"
+    },
+    {
+      "opaque_id": "enfv-2-00",
+      "event.action": "access_denied",
+      "action": "indices:data/write/index",
+      "request.name": "IndexRequest"
+    },
+    {
+      "opaque_id": "enfv-2-00",
+      "event.action": "anonymous_access_denied",
+      "action": null,
+      "request.name": null
+    },
+    {
+      "opaque_id": "enfv-2-10",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search",
+      "request.name": "SearchRequest"
+    },
+    {
+      "opaque_id": "enfv-2-10",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search[phase/query]",
+      "request.name": "ShardSearchRequest"
+    },
+    {
+      "opaque_id": "enfv-2-10",
+      "event.action": "access_denied",
+      "action": "indices:data/write/index",
+      "request.name": "IndexRequest"
+    },
+    {
+      "opaque_id": "enfv-2-10",
+      "event.action": "anonymous_access_denied",
+      "action": null,
+      "request.name": null
+    },
+    {
+      "opaque_id": "enfv-2-01",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search",
+      "request.name": "SearchRequest"
+    },
+    {
+      "opaque_id": "enfv-2-01",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search[phase/query]",
+      "request.name": "ShardSearchRequest"
+    },
+    {
+      "opaque_id": "enfv-2-01",
+      "event.action": "access_denied",
+      "action": "indices:data/write/index",
+      "request.name": "IndexRequest"
+    },
+    {
+      "opaque_id": "enfv-2-01",
+      "event.action": "anonymous_access_denied",
+      "action": null,
+      "request.name": null
+    },
+    {
+      "opaque_id": "enfv-2-11",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search",
+      "request.name": "SearchRequest"
+    },
+    {
+      "opaque_id": "enfv-2-11",
+      "event.action": "access_granted",
+      "action": "indices:data/read/search[phase/query]",
+      "request.name": "ShardSearchRequest"
+    },
+    {
+      "opaque_id": "enfv-2-11",
+      "event.action": "access_denied",
+      "action": "indices:data/write/index",
+      "request.name": "IndexRequest"
+    },
+    {
+      "opaque_id": "enfv-2-11",
+      "event.action": "anonymous_access_denied",
+      "action": null,
+      "request.name": null
+    }
+  ]
+}

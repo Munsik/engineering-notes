@@ -1,0 +1,28 @@
+{
+  "agents": [
+    {
+      "version": "9.5.5",
+      "status": "online",
+      "revision": 6
+    },
+    {
+      "version": "9.5.4",
+      "status": "online",
+      "revision": 6
+    }
+  ],
+  "versions": {
+    "doc_count_error_upper_bound": 0,
+    "sum_other_doc_count": 0,
+    "buckets": [
+      {
+        "key": "9.5.4",
+        "doc_count": 600
+      },
+      {
+        "key": "9.5.5",
+        "doc_count": 444
+      }
+    ]
+  }
+}

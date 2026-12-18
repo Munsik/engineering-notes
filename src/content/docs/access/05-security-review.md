@@ -97,6 +97,23 @@ semantic search, RAG, Agent Builder를 쓰면 이 항목이 새로 붙습니다.
 | 지원 버전 | 버전별 지원 종료 일정(EOL) | Elastic Product EOL 페이지 |
 | 오픈소스 구성요소 취약점 | 버전별로 SBOM, 취약점 대응 공지 확인 | 공지 |
 
+## 심의 자리에서 같은 검색을 네 가지 권한으로 실행해 보면
+
+A 부서가 자기 부서 티켓만 보고 연락처는 볼 수 없어야 한다고 가정했습니다. 2026년 12월 18일 Rancher Desktop의 Elasticsearch 9.6.0 단일 노드(trial)에서 A·B 부서별로 두 건씩 만들었습니다. `department`, `ticket`, `contact` 세 필드 모두 합성 값입니다. `read`만 준 새 API 키로 조건마다 두 번씩 전체 검색을 했습니다.
+
+| [권한 설정](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level) | 반환 문서 1회 / 2회 | 그중 B 부서 문서 | 연락처가 보인 문서 |
+| --- | --- | --- | --- |
+| 읽기만 허용 | 4 / 4 | 2 / 2 | 4 / 4 |
+| DLS로 A 부서만 | 2 / 2 | 0 / 0 | 2 / 2 |
+| FLS로 부서와 티켓만 | 4 / 4 | 2 / 2 | 0 / 0 |
+| DLS와 FLS 모두 | 2 / 2 | 0 / 0 | 0 / 0 |
+
+두 회차에서 모든 칸의 차이가 0건이었습니다. DLS만 적용해도 반환 건수는 기대한 두 건이지만 두 건 모두 연락처가 남았습니다. 타 부서 노출률은 반환된 B 문서 수 ÷ 입력한 B 문서 수(2), 연락처 노출률은 `contact`가 있는 응답 문서 수 ÷ 반환 문서 수입니다. 둘 다 0%이고 A 부서 두 건이 모두 보여야 통과입니다. 첫 값이 높으면 부서 필터, 둘째가 높으면 필드 허용 목록을 확인하고 다른 역할이 권한을 넓히는지도 봅니다.
+
+여덟 키 모두 검색은 200, 새 티켓 쓰기는 403, [키 무효화](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-invalidate-api-key) 직후 재검색은 401이었습니다. `X-Opaque-Id`로 묶은 감사 이벤트는 32건입니다. 허용된 검색 하나에 검색과 shard 조회가 한 줄씩 남았습니다. 따라서 허용 로그 16줄을 검색 16회로 세면 두 배가 됩니다. 이 실험에서는 키별로 같은 식별자를 재사용해 동작명과 함께 대조했습니다.
+
+격리된 HTTP 실험망에서 접근 제어와 감사만 확인했습니다. TLS, SSO, 감사 로그의 장기 보존이나 규정 준수 여부는 별도 증빙이 필요합니다. [환경](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [권한과 요청](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/access.py) · [검색 응답과 감사 필드](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/access.json)
+
 ## 미리 준비해 둘 것
 
 심의 직전에 급하게 만들면 빠지는 것들입니다.

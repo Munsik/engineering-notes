@@ -82,6 +82,27 @@ Fleet 하나에 정책은 1,000개까지 권장됩니다. 그보다 많으면 Fl
 
 integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레이드 설정과 mapping 변경 위험은 [02](../02-where-to-parse/#운영)에 정리했습니다.
 
+## 카나리 한 대로 확인한 정책 반영과 버전 교체
+
+2026년 12월 18일 Rancher Desktop(arm64, 2 vCPU, 5.79 GiB)에서 Elasticsearch·Kibana 9.6.0, Fleet Server 9.5.5, Agent 9.5.4 두 대를 구동했습니다. 한 대는 파일을 읽는 카나리, 한 대는 별도 정책을 쓰는 대조군입니다. 먼저 카나리의 자체 로그 수집을 켜고 대조군에도 적용한 뒤 같은 순서로 껐습니다. 이 과정을 두 번 반복했습니다.
+
+| 정책 변경 | 카나리(초) 1회 / 2회 | 대조군(초) 1회 / 2회 |
+| --- | --- | --- |
+| 로그 수집 켜기 | 3.38 / 3.76 | 3.95 / 4.14 |
+| 로그 수집 끄기 | 4.41 / 3.72 | 3.67 / 3.94 |
+
+정책 저장 요청부터 Fleet 목록에서 대상 revision과 `online`을 함께 처음 확인할 때까지 쟀습니다. 저장 응답은 1.37–1.98초에 왔지만 반영 확인에는 3.38–4.41초가 걸렸습니다. 8회 모두 반대쪽 revision은 그대로였습니다. 확인이 늦으면 저장 요청 시간과 이후 check-in을 나눠 보고, 다른 정책까지 바뀌면 확대를 멈추고 할당 대상을 확인하세요. 두 대의 관측값으로 수천 대의 배포 시간을 예측할 수는 없습니다.
+
+### 교체할 때 등록 옵션을 다시 넣으면 어떻게 될까
+
+[컨테이너 Agent](https://www.elastic.co/docs/reference/fleet/elastic-agent-container)의 `upgradeable`은 두 대 모두 `false`였습니다. Fleet의 업그레이드 명령과 rollback 대신 카나리 이미지 태그를 바꿨습니다. 상태 볼륨을 보존해도 새 등록 토큰과 `FLEET_ENROLL=1`을 다시 넘기면 두 번 모두 같은 호스트명으로 이전 버전과 새 버전 두 항목이 동시에 `online`으로 보였습니다. 호스트명만 보고 어느 쪽이 현재 수집 중인지 판단하지 마세요.
+
+기존 등록 상태만 재사용한 본 실험에서는 약 0.1초마다 256바이트짜리 한 줄을 썼습니다. 교체 시작부터 목표 버전이 `online`이고 검색 건수가 교체 직전까지 보낸 수를 처음 넘어설 때까지 **9.5.4 → 9.5.5는 20.13 / 20.03초**, **9.5.4 복귀는 19.97 / 19.62초**였습니다. 이 시간에는 종료, 기동, 배치 전송과 검색 갱신이 포함됩니다. 네 번 모두 Agent ID가 유지됐고, 한 파일에 연속으로 쓴 1,044건의 순번을 대조하니 누락과 중복은 각각 0건이었습니다.
+
+파일에 남은 이벤트는 나중에 따라갈 수 있습니다. 같은 결과를 UDP 수신기에 기대할 수 없습니다. 교체 뒤에는 버전과 ID, 최신 순번을 같이 확인하고, 누락이 있으면 다음 배포 전에 원본 보존과 읽기 위치 복구부터 점검하세요.
+
+[재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [정책 조회 원본](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/policy.json) · [교체와 전수 대조](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/rollout.json) · [재등록 1회](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/pilot.json) · [2회](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/reenroll.json)
+
 ## CA와 인증서 교체
 
 공식 문서의 제약입니다([Rotate SSL/TLS CA certificates](https://www.elastic.co/docs/reference/fleet/certificates-rotation)).

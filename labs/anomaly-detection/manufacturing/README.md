@@ -8,6 +8,8 @@ Anomaly detection job 생성 API는 본문에 Dev Tools 형식으로 있습니�
 | `mfg-anomaly-triage.yaml` | anomaly detection alert를 받아 근거 수집, `ai.prompt` 1차 분석, Case 기록, `waitForInput` 판단, `waitForApproval` 승인 후 조치까지 이어지는 workflow |
 | `mfg-workflow-failure-alert.yaml` | 위 workflow가 `failed`로 끝나면 당직 채널로 알리는 `workflows.failed` handler |
 
+[ECH 9.6.0에서 실행한 축약 실험](../../field-validation/)은 A2와 승인 분기를 다룹니다. 위 두 파일의 전체 연동은 검증 범위에 포함하지 않았습니다.
+
 ## 쓰기 전에 바꿀 값
 
 | 위치 | 예시 값 | 바꿀 내용 |
