@@ -1,3 +1,4 @@
+import { securityReadingOrder } from '../security-reading-order.mjs';
 // 홈 "최근 글"이 쓰는 데이터를 만듭니다. src/components/RecentActivity.astro가 읽습니다.
 //
 // - 새 글: 공개된 시리즈(site-areas.mjs)의 글입니다. 날짜는 git에 처음 들어간 날(한국 시간)이고, RSS와 같습니다.
@@ -40,6 +41,8 @@ export async function siteActivity(locale) {
   const collectionOf = (id) =>
     collections.filter(({ dir }) => id.startsWith(`${loc(dir)}/`)).sort((a, b) => b.dir.length - a.dir.length)[0];
 
+  // Posts in a batch share a date. Use the series order in both languages.
+  const order = new Map(securityReadingOrder.map((id, i) => [loc(id), i + 1]));
   const posts = docs
     .map((doc) => {
       const id = indexId(doc.id);
@@ -58,7 +61,7 @@ export async function siteActivity(locale) {
       };
     })
     .filter(Boolean)
-    .sort((a, b) => (a.d === b.d ? a.t.localeCompare(b.t) : a.d < b.d ? 1 : -1));
+    .sort((a, b) => (a.d === b.d ? (order.get(b.id) ?? 0) - (order.get(a.id) ?? 0) || a.t.localeCompare(b.t) : a.d < b.d ? 1 : -1));
 
   const byId = new Map(posts.map((p) => [p.id, p]));
   const updates = siteUpdates

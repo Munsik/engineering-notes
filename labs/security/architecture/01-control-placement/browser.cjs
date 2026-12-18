@@ -23,7 +23,8 @@ async function exercise(browser, lang, width) {
     };
     await p.goto(root);
     await fits();
-    assert.equal(await p.getAttribute('[data-topic="security"] .story','href'), new URL(root + slug).pathname);
+    assert.equal(await p.getAttribute('[data-topic="security"] a[href$="#placement-lab"]','href'),
+      new URL(root + slug).pathname + '#placement-lab');
     await p.click('[data-topic="security"] a[href$="#placement-lab"]');
     await p.waitForURL(root + slug + '#placement-lab');
     await p.waitForFunction(() => document.querySelectorAll('pre.mermaid svg').length === 2);

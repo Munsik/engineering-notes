@@ -76,4 +76,3 @@ if __name__ == '__main__':
     for file in ['observations.csv', 'input.sha256']:
         assert (first/file).read_bytes() == (second/file).read_bytes()
     score(args.folder, first)
-
