@@ -1,0 +1,88 @@
+---
+// One place for each subject, even if another series has eight recent posts.
+import { getCollection } from 'astro:content';
+import { siteActivity } from '../lib/site-activity.mjs';
+import { siteAreas } from '../site-areas.mjs';
+import { localizedId, toLocale } from '../lib/i18n.mjs';
+
+const locale = toLocale(Astro.locals.starlightRoute.locale);
+const en = locale === 'en';
+const { posts } = await siteActivity(locale);
+const docs = await getCollection('docs', ({ data }) => !import.meta.env.PROD || !data.draft);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const url = (id: string) => base + '/' + localizedId(id, locale) + '/';
+const panels = siteAreas.flatMap(({ dir }) => {
+	const id = localizedId(dir, locale);
+	const area = docs.find(d => d.id === id || d.id === id + '/index');
+	const post = posts.find(p => p.area === dir);
+	if (!area || !post) return [];
+	return [{ dir, title: area.data.title, post }];
+});
+const lab = url('security-detection/01-what-to-detect');
+const hasLab = posts.some(p => p.h === lab);
+---
+<nav class="topics not-content" aria-label={en ? 'Latest by topic' : '주제별 최신 글'}>
+	{panels.map(({ dir, title, post }) => (
+		<section data-topic={dir}>
+			<header>
+				<a href={url(dir)}>
+					<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+						{dir === 'security' ? <path d="M12 2 3.5 5.5V11c0 5 3.5 8.5 8.5 11 5-2.5 8.5-6 8.5-11V5.5L12 2Zm-4 10 2.5 2.5 5-5"/> : <path d="m12 2 10 5-10 5L2 7 12 2ZM2 12l10 5 10-5M2 17l10 5 10-5"/>}
+					</svg>
+					{title} <span aria-hidden="true">→</span>
+				</a>
+				<small>{en ? 'Latest' : '최신 글'} · <time datetime={post.d}>{post.d.replaceAll('-', '.')}</time></small>
+			</header>
+			<a class="story" href={post.h}>{post.t}</a>
+			<footer>
+				{dir === 'security' && hasLab ? <>
+					<a href={lab + '#triage-lab'}>{en ? 'Triage exercise' : '경보 분류 실습'}</a>
+					<a href={lab + '#rule-lab'}>{en ? 'Compare rules' : '룰 비교 실습'}</a>
+				</> : <a href={'#area-' + dir}>{en ? 'Explore the series' : '기술 지도와 시리즈 보기'} ↓</a>}
+			</footer>
+		</section>
+	))}
+</nav>
+<nav class="shortcuts not-content" aria-label={en ? 'On the home page' : '홈 바로가기'}>
+	<a href={en ? '#recent-articles' : '#최근-글'}>{en ? 'Recent articles' : '최근 글'}</a>
+	<a href={en ? '#browse-by-topic' : '#주제별-시리즈'}>{en ? 'All series' : '시리즈 전체 보기'}</a>
+	<a href={url('about/principles')}>{en ? 'How this site works' : '이 사이트의 원칙'}</a>
+</nav>
+
+<style>
+	.topics {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+	.topics section {
+		--ink: var(--sl-color-text-accent);
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		border: 1px solid var(--sl-color-gray-5);
+		border-top: 3px solid var(--ink);
+		border-radius: .75rem;
+		padding: 1rem 1.25rem .8rem;
+		background: linear-gradient(125deg, color-mix(in srgb, var(--ink) 7%, transparent), transparent 80%);
+	}
+	.topics [data-topic="security"] { --ink: #55dbbf; }
+	:global([data-theme="light"]) .topics [data-topic="security"] { --ink: #006957; }
+	header, header a, footer, .shortcuts { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+	header { justify-content: space-between; }
+	a { text-decoration: none; color: var(--ink, var(--sl-color-text-accent)); }
+	a:hover, a:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
+	header a { font-size: 1.15rem; font-weight: 700; }
+	small { color: var(--sl-color-gray-2); font-size: .8rem; font-variant-numeric: tabular-nums; }
+	.story { margin: .65rem 0; color: var(--sl-color-white); font-size: 1.08rem; font-weight: 650; line-height: 1.48; overflow-wrap: anywhere; }
+	footer, .shortcuts { gap: .2rem 1rem; font-size: .9rem; font-weight: 600; }
+	footer { margin-top: auto; }
+	footer a, .shortcuts a { padding: .35rem 0; }
+	.shortcuts { margin-top: .7rem; }
+	.shortcuts a { color: var(--sl-color-gray-2); }
+	@media (max-width: 44rem) {
+		.topics { grid-template-columns: 1fr; gap: .75rem; }
+		.topics section { padding: .7rem 1rem .5rem; }
+		.story { margin: .4rem 0; font-size: 1rem; }
+	}
+</style>

@@ -163,3 +163,40 @@ mount(document.getElementById('rule-lab'), `
   <small>${t('두 정책을 모두 해제하면 업로드 성공 여부와 추가 조건만 봅니다.','Clear both policies to test delivery and additional requirements alone.')}</small>
   <div role="status" aria-atomic="true"><p class="expression"></p><div class="scores"></div><p class="delta"></p></div>
   <details><summary>${t('20건의 판정 근거 보기','Inspect all 20 decisions')}</summary><ol></ol></details>`, compare);
+
+// The browser can follow the fragment before the two diagrams above it
+// replace their source text. Correct the initial jump once, after layout.
+function alignInitialExercise() {
+  const hash = location.hash;
+  if (hash !== '#triage-lab' && hash !== '#rule-lab') return;
+  if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+  const target = document.getElementById(hash.slice(1));
+  if (!target) return;
+
+  const diagrams = [...document.querySelectorAll('pre.mermaid')]
+    .filter(node => node.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const controls = new AbortController();
+  const observer = new MutationObserver(afterDiagrams);
+  const stop = () => {
+    controls.abort();
+    observer.disconnect();
+  };
+  // Never pull a reader back after they navigate, interact or start scrolling.
+  for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
+    window.addEventListener(event, stop, { passive: true, signal: controls.signal });
+  }
+  function afterDiagrams() {
+    if (diagrams.some(node => !node.hasAttribute('data-processed'))) return;
+    observer.disconnect();
+    document.fonts.ready.then(() => requestAnimationFrame(() => {
+      if (!controls.signal.aborted && location.hash === hash) {
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+      stop();
+    }));
+  }
+  for (const node of diagrams) observer.observe(node, { attributes: true, attributeFilter: ['data-processed'] });
+  afterDiagrams();
+}
+
+alignInitialExercise();

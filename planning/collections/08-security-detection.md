@@ -1,6 +1,6 @@
 # 8. 보안 탐지 설계
 
-Elastic Stack 영역의 별도 시리즈다. 접근 권한 설정은 access, Kibana 알림의 전달과 신뢰성은 detection, SIEM에서 조사할 행위를 고르고 검증하는 과정은 security-detection에서 다룬다.
+보안 영역(/security/)의 첫 시리즈다. 기존 /security-detection/ 주소를 유지한다. 접근 권한 설정은 access, Kibana 알림의 전달과 신뢰성은 detection, SIEM에서 조사할 행위를 고르고 검증하는 과정은 security-detection에서 다룬다.
 
 ## 8-1. 무엇을 탐지해야 하나?
 

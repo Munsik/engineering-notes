@@ -53,6 +53,7 @@ export async function siteActivity(locale) {
         t: doc.data.title,
         h: `${base}/${id}/`,
         s: collection.index.data.title,
+        area: collection.area,
         v: verifiedVersion(doc.body, collection.pattern) ?? '',
       };
     })
@@ -67,7 +68,7 @@ export async function siteActivity(locale) {
       posts: u.docs
         .map((dir) => byId.get(loc(dir)))
         .filter(Boolean)
-        .map(({ t, h, s }) => ({ t, h, s })),
+        .map(({ t, h, s, area }) => ({ t, h, s, area })),
     }))
     .filter((u) => u.posts.length);
 
@@ -76,7 +77,9 @@ export async function siteActivity(locale) {
   const minorOf = (v) => v.split('.').slice(0, 2).join('.');
   const minors = [...new Set(posts.filter((p) => p.v).map((p) => minorOf(p.v)))].sort(cmp).reverse();
   const bucketOf = (v) => (!v ? 'docs' : minors.indexOf(minorOf(v)) < 2 ? minorOf(v) : 'older');
-  posts.forEach((p) => (p.k = bucketOf(p.v)));
+  // Only areas with product versions belong on the version chart.
+  const versioned = new Set(siteAreas.filter(a => a.version).map(a => a.dir));
+  posts.forEach((p) => (p.k = versioned.has(p.area) ? bucketOf(p.v) : ''));
   const label = (key) => {
     const vs = [...new Set(posts.filter((p) => p.k === key).map((p) => p.v))];
     return vs.length === 1 ? vs[0] : key;

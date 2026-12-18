@@ -1,7 +1,7 @@
 // 사이트의 공개 구조입니다. sidebar, 홈, 글 위의 위치 표시, <title>, JSON-LD, llms.txt가 모두 이 목록을 따릅니다.
 //
 // 구조는 세 단계로 고정합니다: 영역 > 컬렉션 > 글.
-// - 영역(area)은 다루는 기술의 경계입니다. 예: Elastic Stack.
+// - 영역은 제품이나 실무 주제로 구분합니다. 예: Elastic Stack, 보안.
 //   영역마다 개요 페이지(<dir>/index.md)가 있고, 그 title과 description이 sidebar와 홈에 그대로 쓰입니다.
 // - 컬렉션은 그 영역 안에서 업무 문제 하나를 여러 글로 나눠 다룹니다. 이름과 설명은 컬렉션 index.md에서 읽습니다.
 // - 컬렉션 안에 하위 그룹을 만들지 않습니다.
@@ -11,7 +11,7 @@
 //   순서는 planning/ROADMAP.md의 문제 축 순서이고, sidebar와 홈 카드가 같은 순서로 나옵니다.
 // - 새 영역: 아래 맨 끝의 예시처럼 블록 하나를 추가하고 <dir>/index.md를 씁니다.
 //   새 영역의 컬렉션은 URL이 섞이지 않게 영역 폴더 아래(<dir>/<collection>/)에 둡니다.
-//   Elastic Stack의 컬렉션만 영역 도입 전에 공개해서 영역 폴더 밖에 있습니다(URL 유지, 2026-11-28 결정).
+//   기존 Elastic Stack 컬렉션과 security-detection은 공개한 주소를 유지합니다.
 // - 다른 파일(astro.config.mjs, 홈 index.mdx, 컴포넌트)은 고치지 않습니다.
 // - 영역이나 컬렉션의 index.md가 draft면 production build에서 sidebar와 홈에서 자동으로 빠집니다.
 //   영역을 draft로 둘 때는 그 영역의 컬렉션 index.md와 글도 draft로 둡니다. 그래야 RSS와 검색에도 나오지 않습니다.
@@ -28,7 +28,7 @@ export const siteAreas = [
     // 홈 "확인한 버전" 띠가 글의 기준 블록에서 읽는 제품 버전 모양입니다(src/lib/site-activity.mjs).
     // Lucene 같은 다른 제품의 버전과 섞이지 않게 Elastic Stack 버전(9.x.y)만 읽습니다. 10.x가 나오면 여기를 넓힙니다.
     version: { pattern: /(?<![\d.])9\.\d+\.\d+(?![\d])/ },
-    // 홈 "다루는 기술"의 기술 지도입니다. 데이터가 흐르는 순서대로 단계를 놓고, 단계마다 다루는 시리즈 dir를 적습니다.
+    // 홈 "주제별 시리즈"의 기술 지도입니다. 데이터가 흐르는 순서대로 단계를 놓고, 단계마다 다루는 시리즈 dir를 적습니다.
     // - hint: 지도 위에 보이는 한 줄 안내(hintEn은 영어 홈)
     // - source: 맨 앞의 점선 상자(누를 수 없음)
     // - flow: 화살표로 잇는 단계. 배열 하나가 한 칸이고, 한 칸에 단계가 여럿이면 위아래로 쌓습니다.
@@ -43,7 +43,7 @@ export const siteAreas = [
         [{ label: '저장과 설계', collections: ['data'], en: { label: 'Storage and design' } }],
         [
           { label: '검색', collections: ['search'], en: { label: 'Search' } },
-          { label: '탐지와 알림', collections: ['ml/anomaly-detection', 'detection', 'security-detection'], en: { label: 'Detection and alerting' } },
+          { label: '탐지와 알림', collections: ['ml/anomaly-detection', 'detection'], en: { label: 'Detection and alerting' } },
         ],
       ],
       across: [
@@ -71,18 +71,23 @@ export const siteAreas = [
         topic: 'Kibana alerting 설계',
         en: { axis: 'Detection and alerting', topic: 'Kibana alerting design' },
       },
-      {
-        dir: 'security-detection',
-        axis: '탐지와 알림',
-        topic: 'Elastic Security 보안 탐지 설계',
-        en: { axis: 'Detection and alerting', topic: 'Elastic Security detection engineering' },
-      },
       { dir: 'search', axis: '검색', topic: 'Elasticsearch 검색', en: { axis: 'Search', topic: 'Elasticsearch search' } },
       {
         dir: 'access',
         axis: '보안과 접근 통제',
         topic: 'Elastic 보안과 접근 통제',
         en: { axis: 'Security and access control', topic: 'Elastic security and access control' },
+      },
+    ],
+  },
+  {
+    dir: 'security',
+    collections: [
+      {
+        dir: 'security-detection',
+        axis: 'SIEM · 보안 관제',
+        topic: '보안 탐지 설계',
+        en: { axis: 'SIEM · Security operations', topic: 'Security detection engineering' },
       },
     ],
   },

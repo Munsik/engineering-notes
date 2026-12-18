@@ -11,7 +11,12 @@ apply it, how to check it worked, and what goes wrong in production. Every note 
 hands-on work and measured in a lab where possible. It reflects my own experience and does not replace
 the official documentation.
 
-## Series
+## Topics
+
+- [Elastic Stack](https://munsik.github.io/engineering-notes/en/elastic/) covers product design, operations, alert delivery and access control.
+- [Security](https://munsik.github.io/engineering-notes/en/security/) covers SIEM use cases and detection decisions across products. [Security detection engineering](https://munsik.github.io/engineering-notes/en/security-detection/) includes two browser exercises.
+
+## Elastic Stack series
 
 | Series | What it covers |
 |---|---|
@@ -21,7 +26,6 @@ the official documentation.
 | Operations | Daily checks, red and yellow health, node failures, full disks, slow clusters, air-gapped checks, the first 30 minutes of an incident |
 | Change management | Upgrades, configuration, templates and pipelines, Kibana objects as code, what can and cannot be rolled back |
 | Alerting and anomaly detection | Alerting you can trust when it is silent, anomaly detection from job design to daily operation |
-| [Security detection engineering](https://munsik.github.io/engineering-notes/en/security-detection/) | Choose SIEM use cases and test how approvals, missing evidence and additional conditions affect triage |
 | Security and access control | Roles and spaces, document and field level security, audit logs, API keys, security review answers |
 
 The `labs/` folder holds the requests, scripts and results behind the notes, so you can rerun them.
@@ -34,7 +38,7 @@ Text (`src/content/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 비즈니스 문제에서 출발해 기술을 프로덕션에 적용하는 방법과, 설계하고 구현하고 운영하는 과정에서 필요한 판단 기준을 정리하는 사이트입니다.
 
-- 사이트: https://munsik.github.io/engineering-notes/
+- [Elastic Stack](https://munsik.github.io/engineering-notes/elastic/)에서 제품 구축과 운영을, [보안](https://munsik.github.io/engineering-notes/security/)에서 탐지 시나리오와 룰 설계를 다룹니다.
 - 원칙: [이 사이트의 원칙](src/content/docs/about/principles.md)
 
 ### 구조
@@ -46,7 +50,8 @@ src/content/docs/          사이트 본문 (한국어 원본)
   operations/ change/      안정성 운영, 변경 관리
   detection/ ml/anomaly-detection/   Alerting 설계, Anomaly Detection
   search/ access/          검색, 보안과 접근 통제
-  security-detection/      보안 탐지 설계
+  security/                보안 영역 개요
+  security-detection/      보안 영역의 탐지 설계 시리즈 (기존 공개 주소 유지)
   about/                   소개, 원칙
   en/                      영어판 (같은 경로에 1:1)
 src/site-areas.mjs         영역과 컬렉션 목록 (sidebar, 홈 카드, llms.txt, RSS가 여기서 만들어짐)

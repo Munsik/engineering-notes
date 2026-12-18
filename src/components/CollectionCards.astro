@@ -44,7 +44,7 @@ const cards = siteCollections
 					<span class="en-collection-title">{index!.data.title}</span>
 					<span class="en-collection-desc">{index!.data.description}</span>
 					<span class="en-collection-foot">
-						<span>{t(locale, 'articleCount', { n: count })}</span>
+						<span>{locale === 'en' && count === 1 ? '1 article' : t(locale, 'articleCount', { n: count })}</span>
 						<span class="en-collection-go">
 							{t(locale, 'collectionGo')}
 							<Icon name="right-arrow" size="1rem" />
@@ -76,6 +76,8 @@ const cards = siteCollections
 		margin: 0;
 		transition: opacity 0.15s;
 	}
+
+	.en-collections > li:only-child { grid-column: 1 / -1; }
 
 	.en-collections > li.is-dim {
 		opacity: 0.35;
