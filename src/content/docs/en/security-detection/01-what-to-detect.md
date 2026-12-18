@@ -175,7 +175,9 @@ Use a stable transfer ID for the investigation and a separate attempt ID for eac
 
 We tested 20 synthetic cases. Ten placed data under unauthorized control, seven were authorized deliveries and three were blocked. The target was immediate investigation of a realized loss. A rule for blocked attempts would use a different ground truth.
 
-| Condition after confirmed delivery | True positives | False positives | False negatives |
+A true positive (TP) is a loss that triggered an alert. A false positive (FP) is an alert without a loss. A false negative (FN) is a missed loss. In the exercise, a true negative (TN) means there was neither a loss nor an alert.
+
+| Condition after confirmed delivery | TP | FP | FN |
 | --- | ---: | ---: | ---: |
 | At least 3 hops | 2 | 3 | 8 |
 | At least 1,000 rows | 2 | 3 | 8 |
@@ -185,8 +187,6 @@ We tested 20 synthetic cases. Ten placed data under unauthorized control, seven 
 | Mismatch **OR** violation of a blanket ban on personal storage | 8 | 1 | 2 |
 
 ### Exercise 2. Inspect the cases that changed
-
-TP means a loss that triggered an alert. FP is an alert without a loss. FN is a missed loss and TN is a case with neither a loss nor an alert.
 
 Start with an approval mismatch. Require a read within 15 minutes, then inspect the four lost detections. Reset and add the personal storage policy instead. Look at I5, where the approval lookup failed.
 
