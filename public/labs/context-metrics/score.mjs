@@ -31,5 +31,5 @@ export function score(order, grades, k, threshold = 2) {
 }
 
 export const grades = {'1':2,'2':3,'3':0,'4':0};
-// The fourth slot is a spare card, not a recorded fourth hit.
-export const presets = ['3142','1342','1234','2134'];
+// Measured s23, then two hypothetical orderings for practice.
+export const presets = ['3412','4312','1234','2134'];

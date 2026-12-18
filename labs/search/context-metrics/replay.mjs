@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-import {score, grades, presets} from '../../../public/labs/context-metrics/score.mjs';
+import {score, grades} from '../../../public/labs/context-metrics/score.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
 const mean = (rows, key) => rows.reduce((v,r) => v+r[key],0) / rows.length;
@@ -33,7 +33,7 @@ function replay() {
   const found = facts.filter(fact => top.some(id => body(id).includes(fact)));
   const single = queries.filter(q => q.relevant.length === 1).length;
   const ceiling = mean(queries.map(q => ({recall:1/q.relevant.length})),'recall');
-  const examples = presets.map(key => {
+  const examples = ['3142','1342','1234','2134'].map(key => {
     const ids = key.slice(0,3).split('');
     const {hit,rr,precision,recall,ap,ndcg,dcg,ideal} = score(ids,grades,3);
     return {ids,hit,rr,precision,recall,ap,ndcg,dcg,ideal};
