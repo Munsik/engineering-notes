@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import './charts.mjs';
 import {score,grades,presets} from '../../../public/labs/context-metrics/score.mjs';
 
 const run = (...args) => execFileSync(process.execPath,['replay.mjs',...args],

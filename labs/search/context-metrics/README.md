@@ -10,6 +10,7 @@ node labs/search/context-metrics/replay.mjs labs/search/context-metrics/sample.j
 node labs/search/context-metrics/test.mjs
 ```
 
+- 두 차트는 저장된 순위와 채점표에서 생성합니다. `test.mjs`가 차트 일치 여부도 검사합니다. Regenerate the two charts from the recorded rankings and judgments with `node labs/search/context-metrics/charts.mjs --write`.
 - [화면 실습](https://munsik.github.io/engineering-notes/labs/context-metrics/) · [Interactive exercise](https://munsik.github.io/engineering-notes/labs/context-metrics/?lang=en). To run locally, use `npm run dev` and open `/engineering-notes/labs/context-metrics/` on the dev server.
 - 인자 없이 실행하면 [06의 질문과 원문](../retrieval-layer/corpus.json), [07의 기록](../context-assembly/results/ech-9.5.5.json)을 다시 읽습니다. [results.json](results.json)은 Node.js 25.8.1에서 2026-12-18에 두 번 계산한 결과입니다. 두 출력은 바이트 단위로 같았습니다. 기존 ECH 9.5.5 검색과 LLM 실행은 반복하지 않았습니다.
 - The replay counts the stored exact-match flags for seven answerable questions. The two string checks on the original DB sections illustrate evidence availability only. They cannot detect paraphrases, contradictions or truncation in a live prompt. In this historical replay only the first three IDs of the first example were observed. The current browser lab uses the new 9.6.0 runs instead.
