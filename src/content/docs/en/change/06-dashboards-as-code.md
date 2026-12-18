@@ -1,7 +1,7 @@
 ---
 title: "Deploying Kibana dashboards from Git with CI/CD"
 description: "Deploy the reviewed definition to a test space and then to production. Check data view references in each environment and compare the deployed dashboard with Git."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
@@ -13,7 +13,7 @@ With the Dashboards API going GA in Kibana 9.5, dashboards can be handled as rea
 :::note[Scope]
 - Kibana 9.5.x. The Dashboards API and Visualizations API are tech preview in 9.4 and GA in 9.5 ([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).
 - The Terraform `elasticstack_kibana_dashboard` resource is tech preview.
-- Scripts, sample dashboards and the GitHub Actions workflow are in [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code). The `PUT` and `GET` requests the scripts send were called in the same order on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026; the scripts themselves were only syntax-checked (`bash -n`, ShellCheck).
+- Scripts, sample dashboards and the GitHub Actions workflow are in [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code). The `PUT` and `GET` requests the scripts send were called in the same order on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. At that time only syntax was checked. The 9.6.0 replay below runs the scripts directly.
 - The Export JSON screenshot was retaken on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 :::
 
@@ -138,9 +138,9 @@ source "environments/$1.env"
 fail=0
 for f in dashboards/*.json; do
   id="$(basename "$f" .json)"
-  resp="$(curl -s -w '\n%{http_code}' -X PUT "$KIBANA_URL/s/$SPACE/api/dashboards/$id" \
+  resp="$(jq 'if .access_control == {"access_mode":"default"} then del(.access_control) else . end' "$f" | curl -s -w '\n%{http_code}' -X PUT "$KIBANA_URL/s/$SPACE/api/dashboards/$id" \
     -H "Authorization: ApiKey $KIBANA_API_KEY" -H 'kbn-xsrf: true' \
-    -H 'Content-Type: application/json' --data-binary @"$f")"
+    -H 'Content-Type: application/json' --data-binary @-)"
   code="$(tail -n1 <<<"$resp")"; body="$(sed '$d' <<<"$resp")"
   if [[ "$code" != 200 && "$code" != 201 ]]; then
     echo "FAIL $id HTTP $code: $body"; fail=1; continue
@@ -269,6 +269,14 @@ The most common incident I have heard of in the field is starting without a poli
 - Deploy library visualizations shared by several dashboards with the Visualizations API first, and the dashboards after.
 - Tags are referenced by ID. Either create tags with the same ID in every environment, or run without tags.
 - Several small dashboards are easier to review and deploy than one large one.
+
+## Check both deployment and repair
+
+On Kibana 9.6.0 the pilot API key request with explicit default `access_control` returned HTTP 500. The deploy script omits only that exact default on the wire and preserves restrictive settings. A PUT using the same ID in another space returned 409 in both runs. We gave independent copies destination-specific IDs.
+
+For both pairs the drift exit code was 0 after deployment, 1 after a manual title edit and 0 after a second PUT (200) and verification. On exit 1 inspect the log for request errors or real changes. Commit intentional edits before redeploying. We compared one definition and did not test panel rendering or restricted ACLs.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json) · [objects-conflict.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-conflict.json)
 
 ## Summary
 

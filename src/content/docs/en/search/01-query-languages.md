@@ -1,7 +1,7 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Check which languages the UI or API accepts. Compare counts on the same data after translating a query because field types and text analysis can change matches."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -198,6 +198,14 @@ Query DSL is the common language of long-standing features such as Transform, da
   ```
 
 - **KQL versus Lucene**: KQL has no regular expressions or fuzzy matching. Lucene cannot search nested objects. The operators are written differently too (`and` versus `AND`, range syntax), so do not paste one string into the other.
+
+## Do equal counts mean equal documents?
+
+We generated a million logs with seed 42 and added a source sequence field `seq` on local 9.6.0. We ran each of seven expressions twice on one index for payment WARN or ERROR events with status codes of at least 500. All three DSL queries, three ES|QL expressions and SQL returned 677 documents each time.
+
+The symmetric difference between result ID sets contained zero IDs in every comparison. If it grows, check grouping, field types, analyzers and result limits first. Our cap was 5,000. This agreement concerns one predicate and says nothing about speed or ranking.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
 
 ## Decision guide
 

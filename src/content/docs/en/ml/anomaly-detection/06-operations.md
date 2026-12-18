@@ -1,7 +1,7 @@
 ---
 title: "Monitoring Elasticsearch anomaly detection jobs and datafeeds"
 description: "Monitor job health separately from anomaly alerts. When results stop, check datafeed status, missed data and model memory limits."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -266,6 +266,14 @@ Recheck detection quality in production the same way as in [validate before turn
 :::note
 Elastic Agent Builder can create anomaly detection jobs through conversation. It is experimental on both Elastic Cloud Serverless and Elastic Stack 9.6. According to the documentation, the agent explores the data, tests a configuration against historical data, and creates a real-time job once the user approves the results.
 :::
+
+## Does one spike satisfy a consecutive check?
+
+We ran two new local 9.6.0 jobs on the same 1,440 samples spanning 24 hours. Each used high_mean over five-minute buckets with a 15-minute spike to 900 ms. Before starting, we registered one-minute rules with a six-hour lookback and a final bucket threshold of 25. Only the consecutive evaluation count varied between one and two.
+
+Both jobs had three qualifying buckets and a peak score of 53.99. From first `event.ingested` to `new-instance` the single check took 41.23 / 47.26 s. Neither double check opened an alert during observation. Multiple buckets arriving together need not satisfy successive evaluations. For first notification, consider reducing the delay and inspect execution history. Historical batch processing cannot measure live incident latency.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/timing.json)
 
 ## Decision guide
 

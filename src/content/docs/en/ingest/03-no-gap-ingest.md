@@ -1,7 +1,7 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -384,6 +384,14 @@ If Fleet Server stops, Agents keep sending data. Only management tasks such as p
 - Gaps in the collection layer usually show up first as falling counts. Watch the last received time per source and throughput per stage with the dashboard in [06](../06-flow-dashboard/).
 - Turn on Agent's built-in alert rules "High pipeline queue" (queue usage over 90%) and "Dropped events" (drop rate of 5% or more). They are GA from 9.2 and available depending on subscription level ([Elastic Agent built-in alerts](https://www.elastic.co/docs/reference/fleet/alert-templates)).
 - If PQ usage (`queue_backpressure`, queue size) keeps growing, the output side, usually Elasticsearch, is not accepting data fast enough.
+
+## Gaps and duplicates during a stop
+
+Two seconds into each send we requested a graceful stop of one of two Logstash 9.5.5 targets behind Filebeat 9.5.5 load balancing. Subtract distinct sender IDs from Elasticsearch 9.6.0 documents to count duplicates. At 500 EPS for eight seconds all 4,000 IDs arrived in each run, with 0 / 130 extra copies respectively.
+
+At 8,000 EPS, 48,298 / 53,475 of 64,000 IDs arrived with both targets up and 38,520 / 50,063 during a stop. The latter stored 40,120 / 51,663 documents including 1,600 duplicates each. Use stable document IDs for retries and retain a replayable source for gaps before UDP reception. This shared VM test covers neither abrupt crashes nor PQ durability.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
 ## Decision guide
 

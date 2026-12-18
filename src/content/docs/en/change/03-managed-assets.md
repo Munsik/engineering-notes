@@ -1,7 +1,7 @@
 ---
 title: "Preserving custom settings across Elastic integration upgrades"
 description: "Integration upgrades can replace managed templates and pipelines. Keep overrides in supported @custom components or pipelines and test them after the upgrade."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
 sidebar:
   label: 03. Managed assets
   order: 3
@@ -297,6 +297,14 @@ For both [08. Major upgrades](../08-major-upgrade/) and minor upgrades, check th
 - Which integrations upgrade automatically?
 - Do your own pipeline names overlap with the `@custom` convention?
 - If you modified prebuilt rules, what survives an update at your subscription tier?
+
+## Which mappings survive a rollback?
+
+We started with the built-in logs template and no `logs@custom` on isolated 9.6.0. We added `proof_marker`, rolled over, removed the component and rolled over again. In two distinct streams the three generations showed the same sequence of **absent → present → absent**. Earlier generations kept their mappings.
+
+One of three backing indices still had the field in each run. If no generation may retain it, check reindexing or expiry of older indices before declaring the rollback complete. We did not upgrade an integration package here.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [custom1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom1.json) · [custom2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom2.json)
 
 ## Decision guide
 

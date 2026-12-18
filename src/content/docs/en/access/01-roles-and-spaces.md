@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch roles and Kibana spaces for multi-team access"
 description: "Use spaces to separate Kibana objects and roles to restrict index access. Test with all the roles a user holds because their grants add up."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
 sidebar:
   label: 01. Roles and spaces
   order: 1
@@ -142,6 +142,14 @@ As a quarterly review, look at:
 - Roles assigned to people directly (outside role mappings), and whether the reason for the exception is recorded
 - The number of accounts with `superuser`
 - Users who hold a role with DLS and a role without it on the same index
+
+## Combining roles on the same index
+
+On local 9.6.0 Trial we indexed two documents per department. An API key limited to `public` in department 0 saw one field in each of two documents in both runs. Adding a role granting only `extra` in department 1 exposed **both fields on all four documents**, including `extra` in department 0.
+
+Visible document-field pairs rose from two to eight. If that exceeds your intended scope, separate the principals and repeat the search. Both Discover privilege names passed `_has_privileges` in the assigned space and failed in default. Test data visibility separately from UI access. We did not log into the browser with these keys.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access2.json)
 
 ## Decision guide
 

@@ -1,7 +1,7 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
 sidebar:
   label: 04. UDP syslog
   order: 4
@@ -208,6 +208,20 @@ What I take from this:
 - Agent's drop metric counts only what the kernel dropped on that socket. In this lab, loss happened outside it (probably on the virtual network between containers) and did not show up in the metric. I could not confirm exactly where. In production, too, loss at NICs, switches or load balancers does not appear in this metric.
 - So do not conclude "no loss" from the drop metric alone. For acceptance tests, send sequence numbers and count at the end. In production, also watch kernel counters on the receiving host, such as `RcvbufErrors` and NIC drops.
 - The loss rate changed a lot when the output path changed. Measure UDP receiving performance over the whole path including the output, not the receiver alone. When the processing layer changes, run the procedure above again.
+
+## How many IDs went missing on each path?
+
+We paced 256-byte UDP datagrams in groups of ten over a local bridge for eight seconds. Standalone Filebeat 9.5.5 used a 256 KiB read buffer and a 3,200-event memory queue with Logstash 9.5.5 and Elasticsearch 9.6.0. Missing fraction equals sends minus distinct indexed IDs, divided by sends. All six 500 EPS runs lost 0%. Sends divided by elapsed sender seconds rounded to 501 and 8,001 EPS respectively.
+
+| 8,000 EPS × 8 s | 1 | 2 |
+| --- | ---: | ---: |
+| Filebeat → ES | 0% | 0% |
+| Filebeat → LS × 2 → ES | 24.53% | 16.45% |
+| LS × 2 → 1 | 39.81% | 21.78% |
+
+At 8,000 EPS the stop case varied by 18.03 percentage points. Sender errors and sampled `system_packet_drops` stayed at zero. Those counters cannot locate the loss. When gaps grow, reconcile sender IDs with receiver counts before varying buffer size, input distribution or transport one at a time. These short shared-VM runs cannot establish product capacity.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
 ## Decision guide
 

@@ -1,7 +1,7 @@
 ---
 title: "Switching embedding models in Elasticsearch without losing relevance"
 description: "Vectors of equal length from different models can silently change rankings. Test compatible query and document embeddings in a new index before switching the alias."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
 sidebar:
   label: 08. Model dependency
   order: 8
@@ -195,6 +195,14 @@ Model drift does not raise errors, so watch result quality.
 ```json
 GET lab-md-search/_mapping/field/content
 ```
+
+## Timing a model switch and rollback
+
+On Elasticsearch 9.6.0 we built separate indices for 1,024-dimensional BGE-M3 and 768-dimensional EmbeddingGemma-2 270M. Embedding 65 sections and 44 questions plus creating, loading and refreshing the index took 3.51 / 2.05 s and 4.47 / 1.56 s respectively. Model caches were left warm when present.
+
+One remove-and-add request for the read alias took 35.09 / 25.76 ms to acknowledge forward and 30.12 / 27.09 ms back. Counts stayed at 65, yet vector Hit@3 fell from 36 to 32 of 36 evaluated questions. Gate on relevance alongside counts and roll back both the query model and the alias if quality slips. We did not probe availability under concurrent traffic or a remote outage.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
 ## Decision guide
 

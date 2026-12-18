@@ -1,7 +1,7 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: 265ac5698b557ee375b426445d715ca94cc51d11
+translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
 sidebar:
   label: 07. LLM context assembly
   order: 7
@@ -213,6 +213,14 @@ To find which step failed when an answer is wrong, these four need to be recorde
 Applied to the "production DB" question above: the right document was in the top 3 (06 succeeded at document level), but the context did not contain the right section (this step failed). The fix is in chunk selection.
 
 From 9.5, Agent Builder can collect agent traces in the `traces-agent_builder.otel-*` data stream (Stack GA 9.5). Anyone who can read that data stream can see every trace, so grant index access to it separately, keeping in mind how sensitive the questions and search results in the traces are.
+
+## What changed with ten passages?
+
+For eight separate questions we used BGE-M3 fused rankings and made 64 calls to local Gemma 4. We supplied one, three or ten sections or the whole document containing the first section, then reversed the order in run two. Median input tokens were 147.5 / 309 / 925 / 353 respectively in both runs. Six of eight replies contained the expected phrase after removing spaces in every condition.
+
+Median Ollama total duration for ten sections moved from 1,279.10 to 525.35 ms. Cache and order effects remain entangled. When extra tokens yield no additional phrase matches, start with one section and manually check whether missing phrases like `4시간` and `100GB` are required. This proxy cannot establish factuality or citation quality.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [answer1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer1.json) · [answer2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer2.json) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
 ## Decision guide
 

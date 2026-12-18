@@ -1,7 +1,7 @@
 ---
 title: "Korean search in Elasticsearch with Nori and user dictionaries"
 description: "Use _analyze to inspect compounds and prefixes. After an index-time dictionary change, reindex existing documents to replace their stored tokens."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
 sidebar:
   label: 04. Korean analyzer
   order: 4
@@ -366,6 +366,14 @@ PUT catalog-v1
   I tested with four titles: "투명 휴대폰케이스" (clear phone case), "5G 스마트폰 128GB" (smartphone), "휴대폰 거치대" (phone stand) and "누리폰 전용 투명 케이스" (a case for a made-up phone brand). A plain `match` returned all four; the query above returned only the phone stand and the phone case. In `title.whole`, 휴대폰케이스 splits into `휴대폰` and `케이스`, so both documents got the `should` score (ECH 9.5.5).
 - `ko_index` and `ko_search` are identical for now, but split them from the start. Adding synonyms only to the search analyzer later then needs no mapping change.
 - Put a version in the index name and search through an alias (`catalog` → `catalog-v1`). It makes moving to a new index easy when the dictionary changes.
+
+## Matching counts with different index sizes
+
+We indexed 100,000 products twice from seed 42 on 9.6.0 with analysis-nori. Token examples, dictionary results and match counts agreed across runs. A match for `이어폰` returned 7,204 documents in all three Nori modes and zero with standard. In a separate 100-document fixture `휴대폰` matched 100 using OR and 50 using AND.
+
+Title inverted-index bytes from `_disk_usage` were 961,063 / 960,742 for discard, 1,080,039 / 1,079,628 for mixed and 816,149 / 816,648 for none. Higher values use more space for that field. If space matters, test the gain from mixed on queries requiring both compounds and parts. Counts alone cannot establish precision.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [nori1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori1.json) · [nori2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori2.json)
 
 ## Decision guide
 

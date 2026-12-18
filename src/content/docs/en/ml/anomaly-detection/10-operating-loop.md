@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -230,8 +230,8 @@ You can only tell whether anomaly detection helps if verdicts are recorded. I tr
 
 | Metric | Meaning | What to suspect when it gets worse |
 | --- | --- | --- |
-| Share of confirmed issues | Share of alerts with a `true_positive` verdict | The score threshold is too low, or noise is not filtered out |
-| Share of alerts without a verdict | Share of alerts that never got a verdict | Nobody is looking. The alert volume is beyond what the team can handle |
+| Share of confirmed issues | Share of completed verdicts marked `true_positive` | The score threshold is too low, or noise is not filtered out |
+| Share of alerts without a verdict | Share of alerts with a missing or `unknown` verdict | Check for a review backlog or insufficient evidence |
 | Time to verdict | From alert start to verdict | The priority rules do not match reality |
 
 Join the alert documents and the verdict index and count everything in one query. Alerts created by anomaly detection rules are in `.alerts-ml.anomaly-detection.alerts-default`.
@@ -240,13 +240,14 @@ Join the alert documents and the verdict index and count everything in one query
 FROM .alerts-ml.anomaly-detection.alerts-default
 | WHERE kibana.alert.start > NOW() - 90 days
 | LOOKUP JOIN lab-ad-verdicts ON kibana.alert.uuid
-| EVAL decided = CASE(verdict IS NULL, 0, 1),
+| EVAL decided = CASE(verdict IN ("true_positive", "false_positive", "planned"), 1, 0),
        tp = CASE(verdict == "true_positive", 1, 0),
-       wait_min = DATE_DIFF("minute", kibana.alert.start, decided_at)
+       wait_min = CASE(verdict IN ("true_positive", "false_positive", "planned"), DATE_DIFF("minute", kibana.alert.start, decided_at), null)
 | STATS alerts = COUNT(*), decided = SUM(decided), tp = SUM(tp),
         median_wait_min = MEDIAN(wait_min)
     BY kibana.alert.job_id
-| EVAL tp_ratio = ROUND(tp * 100.0 / alerts, 1),
+| EVAL decided_ratio = ROUND(decided * 100.0 / alerts, 1),
+       tp_ratio = CASE(decided > 0, ROUND(tp * 100.0 / decided, 1), null),
        undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)
 ```
 
@@ -294,6 +295,14 @@ Three things still needed a person:
 - No data had arrived after September 23, but the agent did not mention it when creating the real-time job. It only said the job would detect anomalies as new data arrives. Check that recent data keeps arriving in the source indices with the "Data changes" row in the table above.
 
 I told it not to create an alert rule, so it did not. After the test I deleted both jobs, their datafeeds and the conversation.
+
+## Which denominator handles unresolved alerts?
+
+We rebuilt synthetic alerts and a verdict lookup twice on 9.6.0 and ran the LOOKUP JOIN above. Two true positives, one false positive, one unknown and one missing verdict gave identical completion of 3/5 (60%), true positives among completed verdicts of 2/3 (66.7%) and unresolved share of 2/5 (40%). Median time to decision was two minutes.
+
+The old 2/5 is the confirmed share among all alerts. Count planned as complete and leave unknown pending. A second group with two unresolved cases returned null for both the true-positive share and median wait in both runs. Clear a low-completion backlog first and keep one latest verdict per alert UUID to avoid multiplying rows. These are synthetic timestamps, so they cannot measure analyst response times.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [verdict1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict1.json) · [verdict2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict2.json)
 
 ## Decision guide
 
