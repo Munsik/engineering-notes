@@ -3,18 +3,21 @@ title: Engineering Notes
 description: Elastic Stack 구축과 운영, 보안 탐지 설계를 다룹니다. 검색과 RAG, 로그 수집, 장애 대응 실측 자료를 읽고 SIEM 탐지 룰을 직접 비교해 보세요.
 template: splash
 hero:
-  tagline: Elastic Stack 운영과 보안 탐지 설계에서 마주친 문제를 실험으로 확인하고, 판단의 근거를 기록합니다.
+  tagline: 검색과 보안, 운영 현장에서 내린 판단과 그 근거를 글과 실험으로 공유합니다.
 ---
 
+import ProblemFinder from '../../components/ProblemFinder.astro';
 import AreaLatest from '../../components/AreaLatest.astro';
 import AreaSections from '../../components/AreaSections.astro';
 import RecentActivity from '../../components/RecentActivity.astro';
 
 <AreaLatest />
 
-## 최근 글
+<ProblemFinder />
 
-새 글과 수정한 글을 최신순으로 모았습니다. 보안 글만 보거나 월별 작성 기록에서 원하는 달을 선택할 수 있습니다.
+<span id="최근-글"></span>
+
+## 최근 소식
 
 <RecentActivity />
 
