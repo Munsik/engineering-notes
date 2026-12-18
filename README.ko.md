@@ -6,7 +6,7 @@
 
 검색 결과는 맞는데 답변에서 중요한 사실이 빠졌다면 어디부터 확인해야 할까요? 현장에서 만난 이런 질문들을 출발점으로 삼아 설계 과정에서 어떤 선택을 했고 실험실이나 운영 환경에서 무엇을 확인했는지 정리했습니다. 개인의 경험을 담은 글입니다. 제품의 정확한 동작은 공식 문서에서 확인하세요.
 
-[Elastic Stack](https://munsik.github.io/engineering-notes/elastic/)에서는 설계와 운영을, [보안](https://munsik.github.io/engineering-notes/security/)에서는 여러 제품에 공통으로 적용할 수 있는 탐지 설계를 다룹니다. [탐지 설계](https://munsik.github.io/engineering-notes/security-detection/)의 브라우저 실습과 [검색 지표와 컨텍스트 품질 평가](https://munsik.github.io/engineering-notes/search/12-context-metrics/)부터 살펴보세요.
+[Elastic Stack](https://munsik.github.io/engineering-notes/elastic/)에서는 설계와 운영을, [보안](https://munsik.github.io/engineering-notes/security/)에서는 여러 제품에 공통으로 적용할 수 있는 탐지 설계와 [보안 통제 위치](https://munsik.github.io/engineering-notes/security/architecture/)를 다룹니다. 아키텍처 실습에서는 가장 중요한 서버부터 보호하는 것으로 충분한지 확인해 보세요. [탐지 설계](https://munsik.github.io/engineering-notes/security-detection/)의 브라우저 실습 두 가지와 [검색 지표와 컨텍스트 품질 평가](https://munsik.github.io/engineering-notes/search/12-context-metrics/)부터 살펴보세요.
 
 ## Elastic Stack 시리즈
 

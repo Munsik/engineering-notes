@@ -19,6 +19,8 @@ const panels = siteAreas.flatMap(({ dir }) => {
 	return [{ dir, title: area.data.title, post }];
 });
 const lab = url('security-detection/01-what-to-detect');
+const placement = url('security/architecture/01-control-placement');
+const hasPlacement = posts.some(p => p.h === placement);
 const hasLab = posts.some(p => p.h === lab);
 ---
 <nav class="topics not-content" aria-label={en ? 'Latest by topic' : '주제별 최신 글'}>
@@ -36,7 +38,9 @@ const hasLab = posts.some(p => p.h === lab);
 			<a class="story" href={post.h}>{post.t}</a>
 			<footer>
 				{dir === 'security' && hasLab ? <>
-					<a href={lab + '#triage-lab'}>{en ? 'Triage exercise' : '경보 분류 실습'}</a>
+					{hasPlacement ?
+            <a href={placement + '#placement-lab'}>{en ? 'Check placement' : '통제 위치 실습'}</a> :
+            <a href={lab + '#triage-lab'}>{en ? 'Triage exercise' : '경보 분류 실습'}</a>}
 					<a href={lab + '#rule-lab'}>{en ? 'Compare rules' : '룰 비교 실습'}</a>
 				</> : <>
           <a href={'#area-' + dir}>{en ? 'Series map' : '기술 지도'} ↓</a>

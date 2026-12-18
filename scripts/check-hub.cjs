@@ -61,7 +61,7 @@ async function check(browser, lang, width) {
     await fit('practice');
     await p.click('.hub-nav a');
     for (const [kind, count] of [
-      ['experiments', 12],
+      ['experiments', 13],
       ['tools', 3],
       ['workshops', 2],
     ]) {

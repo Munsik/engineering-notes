@@ -6,7 +6,7 @@
 
 A search result looks right, but the answer leaves out a key fact. Where did it disappear? These notes start with questions like this, explain the design decisions and show what I checked in the lab or in production. They reflect my experience. Consult the official documentation for product behavior.
 
-[Elastic Stack](https://munsik.github.io/engineering-notes/en/elastic/) covers design and operations. [Security](https://munsik.github.io/engineering-notes/en/security/) looks at detection across products. Try the browser exercises in [detection engineering](https://munsik.github.io/engineering-notes/en/security-detection/) or explore [search and context metrics](https://munsik.github.io/engineering-notes/en/search/12-context-metrics/).
+[Elastic Stack](https://munsik.github.io/engineering-notes/en/elastic/) covers design and operations. [Security](https://munsik.github.io/engineering-notes/en/security/) covers detection across products and [where to place security controls](https://munsik.github.io/engineering-notes/en/security/architecture/). Use the architecture lab to test whether protecting the most important server first is enough. Try the two browser exercises in [detection engineering](https://munsik.github.io/engineering-notes/en/security-detection/) or explore [search and context metrics](https://munsik.github.io/engineering-notes/en/search/12-context-metrics/).
 
 ## Elastic Stack series
 
