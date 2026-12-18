@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
@@ -120,11 +120,32 @@ The earlier 9.5.5 run used a 99% merge high watermark at 96% disk usage. Local 9
 | Basic | 59.5 / 45.4 | 41.1 / 40.9 | 39.5 / 48.3 |
 | Trial | 59.0 / 59.1 | 25.7 / 25.7 | 25.4 / 16.7 |
 
-On Basic, TSDS exceeded standard in run two. In the Trial pilot, standard measured immediately after the merge ranged from 59.4 to 6.9. The cause remains unresolved. Lower values cost less storage per document. Size for the upper end after repeating with your dimension distribution.
+On Basic, TSDS exceeded standard in run two. In the Trial pilot, standard measured immediately after the merge ranged from 59.4 to 6.9. The cause remains unresolved. Treat these as historical readings. For sizing, use the file-verified measurements below and repeat with your dimension distribution.
 
 In a separate Trial test aligned to five-minute boundaries, 72,000 inputs produced 2,400 documents both times. Storage fell from 1,776,768 / 2,825,290 bytes to 158,376 each time in 0.4 / 0.2 seconds. Check boundary alignment when comparing with the earlier 2,600 documents.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/storage.json) · [dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/dataenv.json) · [pilot-storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-storage.json)
+
+## Document counts changed before stored bytes did
+
+Avoid sizing from the earlier table alone. On 9.6.0 we compared identical loads **with and without a store read after 5,000 documents**. In both early-read TSDS runs, `_stats` still showed 208,549 bytes after loading 120,000 documents, merging and flushing. At that point the Lucene file sum for the single primary and `_disk_usage` both reported 3,053,053 bytes in each run. Without the early read, all three measures agreed on 3,052,989 bytes immediately in both TSDS runs. The early-read results also converged later.
+
+Skipping the early read did not guarantee agreement. In standard run two the initial statistic was 6,558,133 bytes against a file sum of 7,116,209. The earlier pilot’s 6.9 B/doc is consistent with a stale reading, but there was no file snapshot then to establish its cause.
+
+We loaded fresh streams again, reversing mode order on the second run. Prefer the table below for this fixture. It divides the file sum by document count after the last three polls agreed with the disk analysis.
+
+| Mode | Run 1 B/doc | Run 2 B/doc |
+| --- | ---: | ---: |
+| basic standard | 58.73 | 59.29 |
+| basic logsdb | 40.98 | 40.89 |
+| basic time_series | 48.28 | 48.29 |
+| trial standard | 59.17 | 58.91 |
+| trial logsdb | 25.66 | 25.70 |
+| trial time_series | 25.44 | 25.44 |
+
+Lower values use less space for the same documents. Match timestamps and dimension distributions and cross-check even if successive short polls agree. We ran the potentially expensive [disk analysis](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-disk-usage) only on an isolated single node.
+
+[Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [sizes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/sizes.json) · [settle.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/settle.json) · [modes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/modes.json)
 
 ## Decision guide
 

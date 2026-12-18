@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Check what each detector measures and which entities it compares. These 12 examples show why the splits and noise controls vary by scenario."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -288,6 +288,22 @@ At an investigation threshold of 25, skipping results with `actual < 0.25` in 06
 For the linear capacity trend in 11 both runs returned six predictions. At the last timestamp (h=508) the prediction was 149.29 versus 150.80 from `100 + 0.1h`. On identical mixed input in 12 the combined `model_bytes` was 182,092, 7.4% below the separate sum of 196,642. The standalone unfiltered low_count also scored zero. Compare its scope with the service filter in 01. Simplified fields cannot establish attack recall or out-of-box package performance.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [ml1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/ml1.json) · [ml2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/ml2.json)
+
+## An exception can hide a smaller incident
+
+On 9.6.0 we held background traffic fixed and changed hour 492. Each normal, mild and strong profile ran twice with 14 new jobs per run. Cells show peak final scores in the following order, **06 baseline / 06 with exception / 08 regional peers / 08 user only**. Zero stands in for a missing record.
+
+| Profile | Run 1 | Run 2 |
+| --- | --- | --- |
+| Normal | 0.03 · 0.00 · 0.00 · 0.00 | 0.03 · 0.00 · 0.00 · 0.00 |
+| Mild | 88.24 · 0.00 · 0.00 · 0.00 | 88.24 · 0.00 · 0.00 · 0.00 |
+| Strong | 92.07 · 98.21 · 0.00 · 0.00 | 92.07 · 98.21 · 0.00 · 0.00 |
+
+At a mild host wait ratio of 0.16 the baseline scored 88.24. The exception `actual < 0.25` removed that result. It also reduced other hours at or above 25 from three of 23 to zero. At 0.85 the stronger incident still scored 98.21 after filtering. Tune with both expected noise and small incidents you cannot afford to miss.
+
+A single off-hours login still went undetected in both runs after removing the region comparison. One user, 21 days of history and hourly buckets cannot isolate the cause or establish performance for the 15-minute example.
+
+[Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [anomaly1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly1.json) · [anomaly2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly2.json)
 
 ## Decision guide
 

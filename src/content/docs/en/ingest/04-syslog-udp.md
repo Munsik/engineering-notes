@@ -1,7 +1,7 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
 sidebar:
   label: 04. UDP syslog
   order: 4
@@ -223,6 +223,25 @@ We paced 256-byte UDP datagrams in groups of ten over a local bridge for eight s
 At 8,000 EPS the stop case varied by 18.03 percentage points. Sender errors and sampled `system_packet_drops` stayed at zero. Those counters cannot locate the loss. When gaps grow, reconcile sender IDs with receiver counts before varying buffer size, input distribution or transport one at a time. These short shared-VM runs cannot establish product capacity.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
+
+## The larger buffer lost more packets on the second run
+
+We repeated the bridge test at 8,000 EPS for 8 seconds, sending 64,000 datagrams per arm. We read Linux UDP counters and port 5514 socket drops in the Filebeat container before and after each arm. The number is the requested receive buffer in KiB. We compared direct Elasticsearch output, a pair of Logstash targets and stopping one target about 2 seconds into the run. The second run reversed the order.
+
+Cells show **missing / increase in RcvbufErrors / extra copies**. Missing equals 64,000 minus distinct stored IDs. Extra copies equal stored documents minus distinct IDs.
+
+| Path and buffer | Run 1 | Run 2 |
+| --- | --- | --- |
+| Direct 256 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Pair 64 | 30,483 / 30,483 / 0 | 3,355 / 3,355 / 0 |
+| Pair 256 | 1,144 / 1,144 / 0 | 8,734 / 8,734 / 0 |
+| Stop 256 | 294 / 294 / 0 | 12,294 / 12,294 / 1,600 |
+
+Socket drops and kernel receive buffer errors each matched the missing count in all 8 arms. The sampled [Filebeat input metric](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp) `system_packet_drops` stayed at zero, and every event read was acknowledged. Stopping one target produced extra copies only on the second run.
+
+The spread at 64 KiB was 27,128 missing IDs. Raising the buffer to 256 KiB cut loss on the first run but increased it on the second. We located the drops at the receiving socket. We could not separate downstream delays from shared VM effects. Observe queue pressure and the socket together under a longer sustained load before choosing a buffer.
+
+[Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [UDP × 8](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled/results)
 
 ## Decision guide
 

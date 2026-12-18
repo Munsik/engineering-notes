@@ -1,7 +1,7 @@
 ---
 title: "Checking notification gaps during Kibana Universal Alerting migration"
 description: "Run the old and new rules on the same input. Compare state transitions and action delivery when a service stops reporting and when it returns."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2
@@ -302,6 +302,21 @@ On 9.6.0 we drove two successive service groups high and then low with one-minut
 Despite `on_status_change`, dispatch records accompanied both initial breaches and both recovery events per group. The other two breaches were suppressed. Four `fire` and four `notified` entries per group describe two stages of the same deliveries. The Workflow wrote eight local receipts in total. They lack group IDs so we reconciled only the aggregate. Check receipts before assuming one message per transition. Deduplicate by group and incident when repeated action is costly. External email and the internal cause of repeat delivery remain unverified.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [signal-input.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/signal-input.json) · [notifications.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/notifications.json)
+
+## Why one group received four notifications
+
+On 9.6.0 both rules shared the same per-service p95 input, `keep_last`, `per_alert` and `on_status_change` settings. Only the pending and recovering counts varied. The table lists the **states received by the workflow**, ordered by source event time.
+
+| pending / recovering | Run 1 | Run 2 |
+| --- | --- | --- |
+| 1 / 1 | pending → active → recovering → inactive | pending → active → recovering → inactive |
+| 0 / 0 | active → inactive | active → inactive |
+
+Four group IDs produced 12 workflow documents. A single `payload.id` persisted across state changes. Within each rule and group we matched event time to `fire` and reconciled group ID and status with `notified` and the receipts. Each transition had one receipt. Four deliveries here require no duplicate retries to explain them. The earlier run lacks enough detail to establish its cause.
+
+If volume is high, separate [state changes](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview) from retries. For paging, forward only active events and handle recovery separately in the workflow. Fewer deliveries alone do not establish better detection accuracy.
+
+[Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
 
 ## Decision guide
 
