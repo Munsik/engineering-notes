@@ -1,5 +1,7 @@
 # RAG 검색 계층 실험
 
+[9.6.0 후속 실험](../../replay/) · 로컬 모델 두 종의 36문항 순위 원본을 두 번씩 저장했습니다. 기존 EIS 결과와 별개입니다.
+
 [06. RAG 검색 계층 구성](https://munsik.github.io/engineering-notes/search/06-retrieval-layer/)에 쓴 실험입니다. 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)와 질의 36개로 chunking 6종, Jina 모델과 차원, lexical, semantic, rrf, linear, reranker를 비교합니다.
 
 ## 파일

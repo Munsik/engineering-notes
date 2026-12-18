@@ -1,0 +1,208 @@
+[
+  {
+    "input": "2026-12-18T14:37:27.476292+00:00",
+    "rule": {
+      "type": "query",
+      "name": "Replay 1-0",
+      "description": "Synthetic test, no actions",
+      "index": [
+        "audit-transfer-1"
+      ],
+      "interval": "1m",
+      "from": "now-15m",
+      "risk_score": 21,
+      "severity": "low",
+      "language": "kuery",
+      "query": "transfer.classification: \"restricted\" and\ntransfer.result: \"delivered\" and\n(transfer.scope: \"mismatch\" or transfer.destination_policy: \"forbidden\")",
+      "enabled": true,
+      "actions": []
+    },
+    "id": "c59a2590-7206-4d66-8253-96102e795487",
+    "expected": [
+      "A1",
+      "A4",
+      "A5",
+      "E1",
+      "E2",
+      "I1",
+      "I3",
+      "I4",
+      "I5"
+    ],
+    "hits": [
+      {
+        "time": "2026-12-18T14:37:32.369Z",
+        "id": "E1"
+      },
+      {
+        "time": "2026-12-18T14:37:32.370Z",
+        "id": "E2"
+      },
+      {
+        "time": "2026-12-18T14:37:32.370Z",
+        "id": "I1"
+      },
+      {
+        "time": "2026-12-18T14:37:32.371Z",
+        "id": "I3"
+      },
+      {
+        "time": "2026-12-18T14:37:32.371Z",
+        "id": "I4"
+      },
+      {
+        "time": "2026-12-18T14:37:32.371Z",
+        "id": "I5"
+      },
+      {
+        "time": "2026-12-18T14:37:32.372Z",
+        "id": "A1"
+      },
+      {
+        "time": "2026-12-18T14:37:32.372Z",
+        "id": "A4"
+      },
+      {
+        "time": "2026-12-18T14:37:32.372Z",
+        "id": "A5"
+      }
+    ]
+  },
+  {
+    "input": "2026-12-18T14:37:27.476292+00:00",
+    "rule": {
+      "type": "query",
+      "name": "Replay 1-1",
+      "description": "Synthetic test, no actions",
+      "index": [
+        "audit-transfer-1"
+      ],
+      "interval": "1m",
+      "from": "now-15m",
+      "risk_score": 21,
+      "severity": "low",
+      "language": "kuery",
+      "query": "transfer.classification: \"restricted\" and\n(transfer.result: \"unknown\" or\n (transfer.result: \"delivered\" and transfer.scope: \"unknown\" and\n  not transfer.destination_policy: \"forbidden\"))",
+      "enabled": true,
+      "actions": []
+    },
+    "id": "008a9788-eee9-4caf-8551-443ff59cd708",
+    "expected": [
+      "A6",
+      "E6"
+    ],
+    "hits": [
+      {
+        "time": "2026-12-18T14:37:35.384Z",
+        "id": "E6"
+      },
+      {
+        "time": "2026-12-18T14:37:35.384Z",
+        "id": "A6"
+      }
+    ]
+  },
+  {
+    "input": "2026-12-18T14:37:33.405042+00:00",
+    "rule": {
+      "type": "query",
+      "name": "Replay 2-0",
+      "description": "Synthetic test, no actions",
+      "index": [
+        "audit-transfer-2"
+      ],
+      "interval": "1m",
+      "from": "now-15m",
+      "risk_score": 21,
+      "severity": "low",
+      "language": "kuery",
+      "query": "transfer.classification: \"restricted\" and\ntransfer.result: \"delivered\" and\n(transfer.scope: \"mismatch\" or transfer.destination_policy: \"forbidden\")",
+      "enabled": true,
+      "actions": []
+    },
+    "id": "0be2b369-fff8-4cbb-a17d-7a7a521a8bee",
+    "expected": [
+      "A1",
+      "A4",
+      "A5",
+      "E1",
+      "E2",
+      "I1",
+      "I3",
+      "I4",
+      "I5"
+    ],
+    "hits": [
+      {
+        "time": "2026-12-18T14:37:38.417Z",
+        "id": "E1"
+      },
+      {
+        "time": "2026-12-18T14:37:38.419Z",
+        "id": "E2"
+      },
+      {
+        "time": "2026-12-18T14:37:38.419Z",
+        "id": "I1"
+      },
+      {
+        "time": "2026-12-18T14:37:38.420Z",
+        "id": "I3"
+      },
+      {
+        "time": "2026-12-18T14:37:38.420Z",
+        "id": "I4"
+      },
+      {
+        "time": "2026-12-18T14:37:38.420Z",
+        "id": "I5"
+      },
+      {
+        "time": "2026-12-18T14:37:38.422Z",
+        "id": "A1"
+      },
+      {
+        "time": "2026-12-18T14:37:38.423Z",
+        "id": "A4"
+      },
+      {
+        "time": "2026-12-18T14:37:38.425Z",
+        "id": "A5"
+      }
+    ]
+  },
+  {
+    "input": "2026-12-18T14:37:33.405042+00:00",
+    "rule": {
+      "type": "query",
+      "name": "Replay 2-1",
+      "description": "Synthetic test, no actions",
+      "index": [
+        "audit-transfer-2"
+      ],
+      "interval": "1m",
+      "from": "now-15m",
+      "risk_score": 21,
+      "severity": "low",
+      "language": "kuery",
+      "query": "transfer.classification: \"restricted\" and\n(transfer.result: \"unknown\" or\n (transfer.result: \"delivered\" and transfer.scope: \"unknown\" and\n  not transfer.destination_policy: \"forbidden\"))",
+      "enabled": true,
+      "actions": []
+    },
+    "id": "d408bc96-52d2-49fa-9da6-aeee78d98949",
+    "expected": [
+      "A6",
+      "E6"
+    ],
+    "hits": [
+      {
+        "time": "2026-12-18T14:37:41.454Z",
+        "id": "E6"
+      },
+      {
+        "time": "2026-12-18T14:37:41.455Z",
+        "id": "A6"
+      }
+    ]
+  }
+]

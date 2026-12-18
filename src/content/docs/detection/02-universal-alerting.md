@@ -297,6 +297,14 @@ rule, action policy, workflow는 API key로 실행됩니다([overview](https://w
 
 Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 alert를 함께 보여 주는 새 화면으로 바뀝니다. Classic만 보던 예전 화면이 필요하면 space 설정 `alerting:v1:showV1ObservabilityAlertsTable`을 켭니다([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)).
 
+## 상태 변화와 수신 건수가 달랐습니다
+
+9.6.0에서 1분 주기와 2분 조회 범위로 고부하와 정상 구간을 두 서비스에 차례로 만들었습니다. 그룹별 `breached / recovered` 이벤트는 두 번 모두 keep_last 4/2, ignore 4/1, signal 4/0이었습니다. keep_last에만 라우팅 태그를 붙였습니다.
+
+`on_status_change`인데도 그룹마다 첫 두 breached와 두 recovered에 각각 발송 기록이 남았습니다. 나머지 두 번은 억제됐습니다. 그룹별 `fire` 4건과 `notified` 4건은 같은 발송의 두 단계입니다. Workflow가 로컬 인덱스에 쓴 영수증은 총 8건으로, 그룹 ID가 없어 전체 수만 대조했습니다. 상태 전환 한 번에 한 건이라고 가정하지 말고 실제 수신 기록을 확인하세요. 중복 대응 비용이 크면 그룹과 사건 단위로 중복을 걸러 내세요. 외부 메일 전송과 반복 발송의 내부 원인은 확인하지 않았습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [signal-input.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/signal-input.json) · [notifications.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/notifications.json)
+
 ## 판단 기준 요약
 
 | 질문 | 기준 |

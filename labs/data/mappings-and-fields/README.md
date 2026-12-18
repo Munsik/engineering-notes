@@ -1,5 +1,7 @@
 # Mapping과 필드 수 실측
 
+[9.6.0 후속 실험](../../replay/) · 필드 100~50,000개를 동적·사전 매핑으로 나누고 실행 순서도 뒤집었습니다. 첫 두 쓰기의 시간 차이는 순수 매핑 비용이 아닙니다.
+
 [06. Mapping과 필드 수](https://munsik.github.io/engineering-notes/data/06-mappings-and-fields/)의 실험 코드입니다.
 
 ```bash

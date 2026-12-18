@@ -115,6 +115,21 @@ downsample된 문서 하나는 이런 형태입니다.
 - downsample한 뒤에는 원래 간격의 값이 사라집니다. 짧은 간격의 급등을 찾는 탐지나 용량 분석에 쓰는 기간은 downsample 전 단계에 둡니다.
 - 문서 수가 줄어든 비율(약 28분의 1)에 비해 크기는 약 6분의 1로 줄었습니다. gauge 하나가 값 네 개로 늘어나기 때문입니다.
 
+## 디스크 여유를 두고 다시 잰 저장량
+
+기존 9.5.5 실험은 디스크 사용률 96%에서 merge high watermark를 99%로 바꿨습니다. 로컬 9.6.0은 시작 시 약 78%가 비어 있었고 설정 변경 없이 호스트 200대 × 10초 주기 × 100분을 모드별로 두 번 적재했습니다. 아래 값은 한 segment로 병합하고 flush한 뒤 크기가 세 번 같을 때의 primary 바이트 ÷ 120,000입니다.
+
+| B/doc | standard | logsdb | time_series |
+| --- | ---: | ---: | ---: |
+| Basic | 59.5 / 45.4 | 41.1 / 40.9 | 39.5 / 48.3 |
+| Trial | 59.0 / 59.1 | 25.7 / 25.7 | 25.4 / 16.7 |
+
+Basic 2회차에는 TSDS가 standard보다 컸습니다. Trial 예비 실험에서 병합 직후 읽은 standard는 59.4 / 6.9까지 벌어졌습니다. 원인을 특정하지 못했습니다. 값이 작을수록 저장 부담은 낮지만, 용량 계획에는 실제 dimension 분포로 재측정한 범위의 상단을 쓰세요.
+
+별도 Trial에서 5분 경계에 맞춘 72,000건은 두 번 모두 2,400건으로 줄었습니다. 1,776,768 / 2,825,290바이트가 각각 158,376바이트가 됐고 요청은 0.4 / 0.2초였습니다. 기존 2,600건과 비교할 때 시작 시각이 경계에 걸리는지도 확인하세요.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/storage.json) · [dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/dataenv.json) · [pilot-storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-storage.json)
+
 ## 판단 기준
 
 | 상황 | 권장 |

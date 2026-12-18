@@ -1,0 +1,652 @@
+{
+  ".ml-anomalies-*": [
+    {
+      "job_id": "timed-2",
+      "timestamp": 1797597900000,
+      "anomaly_score": 53.98588048634285,
+      "event": {
+        "ingested": 1797605451590
+      }
+    },
+    {
+      "job_id": "timed-1",
+      "timestamp": 1797597900000,
+      "anomaly_score": 53.98588048634285,
+      "event": {
+        "ingested": 1797605451566
+      }
+    },
+    {
+      "job_id": "timed-1",
+      "timestamp": 1797598200000,
+      "anomaly_score": 33.7877,
+      "event": {
+        "ingested": 1797605451570
+      }
+    },
+    {
+      "job_id": "timed-1",
+      "timestamp": 1797598500000,
+      "anomaly_score": 33.7877,
+      "event": {
+        "ingested": 1797605451570
+      }
+    },
+    {
+      "job_id": "timed-2",
+      "timestamp": 1797598200000,
+      "anomaly_score": 33.7877,
+      "event": {
+        "ingested": 1797605451659
+      }
+    },
+    {
+      "job_id": "timed-2",
+      "timestamp": 1797598500000,
+      "anomaly_score": 33.7877,
+      "event": {
+        "ingested": 1797605451659
+      }
+    }
+  ],
+  ".kibana-event-log-*": [
+    {
+      "@timestamp": "2026-12-18T14:53:41.161Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-2-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:53:41.198Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-2-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:53:38.153Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-2-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:53:38.348Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-2-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:53:35.162Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-1-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:53:35.204Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-1-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:53:32.160Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-1-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:53:32.337Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-1-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:50:30.075Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-1-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:50:32.212Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-1-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:50:33.576Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-1-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:50:33.611Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-1-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:50:36.598Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-2-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:50:36.662Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-2-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:50:38.586Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-2-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:50:38.628Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-2-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:51:32.106Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-1-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:51:32.792Z",
+      "event": {
+        "action": "new-instance"
+      },
+      "rule": {
+        "id": "timed-1-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:51:32.792Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "rule": {
+        "id": "timed-1-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:51:32.797Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 1,
+                  "new": 1,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-1-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:51:35.175Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-1-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:51:35.829Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-1-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:51:38.106Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-2-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:51:38.850Z",
+      "event": {
+        "action": "new-instance"
+      },
+      "rule": {
+        "id": "timed-2-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:51:38.851Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "rule": {
+        "id": "timed-2-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:51:38.859Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 1,
+                  "new": 1,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-2-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:51:41.153Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-2-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:51:41.891Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-2-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:52:32.141Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-1-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:52:33.040Z",
+      "event": {
+        "action": "recovered-instance"
+      },
+      "rule": {
+        "id": "timed-1-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:52:33.065Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-1-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:52:35.126Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-1-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:52:36.078Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-1-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:52:38.129Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-2-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:52:39.093Z",
+      "event": {
+        "action": "recovered-instance"
+      },
+      "rule": {
+        "id": "timed-2-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:52:39.101Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-2-1"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:52:41.127Z",
+      "event": {
+        "action": "execute-start"
+      },
+      "rule": {
+        "id": "timed-2-2"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:52:42.126Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "kibana": {
+        "alert": {
+          "rule": {
+            "execution": {
+              "metrics": {
+                "alert_counts": {
+                  "active": 0,
+                  "new": 0,
+                  "recovered": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "rule": {
+        "id": "timed-2-2"
+      }
+    }
+  ]
+}

@@ -183,13 +183,14 @@ POST _query
 FROM .alerts-ml.anomaly-detection.alerts-default
 | WHERE kibana.alert.start > NOW() - 90 days
 | LOOKUP JOIN lab-ad-verdicts ON kibana.alert.uuid
-| EVAL decided = CASE(verdict IS NULL, 0, 1),
+| EVAL decided = CASE(verdict IN ("true_positive", "false_positive", "planned"), 1, 0),
        tp = CASE(verdict == "true_positive", 1, 0),
-       wait_min = DATE_DIFF("minute", kibana.alert.start, decided_at)
+       wait_min = CASE(verdict IN ("true_positive", "false_positive", "planned"), DATE_DIFF("minute", kibana.alert.start, decided_at), null)
 | STATS alerts = COUNT(*), decided = SUM(decided), tp = SUM(tp),
         median_wait_min = MEDIAN(wait_min)
     BY kibana.alert.job_id
-| EVAL tp_ratio = ROUND(tp * 100.0 / alerts, 1),
+| EVAL decided_ratio = ROUND(decided * 100.0 / alerts, 1),
+       tp_ratio = CASE(decided > 0, ROUND(tp * 100.0 / decided, 1), null),
        undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)
 """
 }

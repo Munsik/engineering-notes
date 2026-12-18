@@ -199,6 +199,14 @@ alias 전환은 remove와 add를 한 `_aliases` 요청에 넣어 원자적으로
 GET lab-md-search/_mapping/field/content
 ```
 
+## 모델 교체와 복귀에 걸린 시간
+
+Elasticsearch 9.6.0에 BGE-M3 1,024차원과 EmbeddingGemma-2 270M 768차원을 별도 색인했습니다. 65개 절과 질문 44개 임베딩, 색인 생성, 적재와 refresh까지 각각 3.51 / 2.05초와 4.47 / 1.56초가 들었습니다. 모델 캐시를 비우지 않았습니다.
+
+읽기 alias의 remove와 add를 한 번에 요청해 승인 응답까지 재니 전환 35.09 / 25.76ms, 복귀 30.12 / 27.09ms였습니다. 전환 직후 건수는 매번 65였지만 36개 평가 질문의 벡터 Hit@3은 36개에서 32개로 떨어졌습니다. 건수와 함께 정답 적중률을 점검하고, 기준에 못 미치면 질의 모델과 alias를 함께 되돌리세요. 동시 요청 중 가용성이나 원격 서비스 장애는 시험하지 않았습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
+
 ## 판단 기준 요약
 
 | 결정 | 기준 |

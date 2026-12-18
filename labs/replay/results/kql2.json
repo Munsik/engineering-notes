@@ -1,0 +1,161 @@
+{
+  "input": {
+    "E1": {
+      "classification": "restricted",
+      "scope": "mismatch",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    },
+    "E2": {
+      "classification": "restricted",
+      "scope": "mismatch",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    },
+    "E3": {
+      "classification": "restricted",
+      "scope": "match",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    },
+    "E4": {
+      "classification": "restricted",
+      "scope": "mismatch",
+      "result": "blocked",
+      "destination_policy": "allowed"
+    },
+    "E5": {
+      "classification": "restricted",
+      "scope": "match",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    },
+    "E6": {
+      "classification": "restricted",
+      "scope": "mismatch",
+      "result": "unknown",
+      "destination_policy": "allowed"
+    },
+    "E7": {
+      "classification": "restricted",
+      "scope": "match",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    },
+    "I1": {
+      "classification": "restricted",
+      "scope": "mismatch",
+      "result": "delivered",
+      "destination_policy": "forbidden"
+    },
+    "I2": {
+      "classification": "restricted",
+      "scope": "match",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    },
+    "I3": {
+      "classification": "restricted",
+      "scope": "mismatch",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    },
+    "I4": {
+      "classification": "restricted",
+      "scope": "mismatch",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    },
+    "I5": {
+      "classification": "restricted",
+      "scope": "unknown",
+      "result": "delivered",
+      "destination_policy": "forbidden"
+    },
+    "I6": {
+      "classification": "restricted",
+      "scope": "mismatch",
+      "result": "blocked",
+      "destination_policy": "forbidden"
+    },
+    "I7": {
+      "classification": "restricted",
+      "scope": "match",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    },
+    "A1": {
+      "classification": "restricted",
+      "scope": "mismatch",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    },
+    "A2": {
+      "classification": "restricted",
+      "scope": "mismatch",
+      "result": "blocked",
+      "destination_policy": "allowed"
+    },
+    "A3": {
+      "classification": "restricted",
+      "scope": "match",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    },
+    "A4": {
+      "classification": "restricted",
+      "scope": "mismatch",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    },
+    "A5": {
+      "classification": "restricted",
+      "scope": "mismatch",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    },
+    "A6": {
+      "classification": "restricted",
+      "scope": "unknown",
+      "result": "delivered",
+      "destination_policy": "allowed"
+    }
+  },
+  "rows": [
+    {
+      "query": "transfer.classification: \"restricted\" and\ntransfer.result: \"delivered\" and\n(transfer.scope: \"mismatch\" or transfer.destination_policy: \"forbidden\")",
+      "ids": [
+        "A1",
+        "A4",
+        "A5",
+        "E1",
+        "E2",
+        "I1",
+        "I3",
+        "I4",
+        "I5"
+      ],
+      "tp_fp_fn_tn": [
+        8,
+        1,
+        2,
+        9
+      ],
+      "took": 11
+    },
+    {
+      "query": "transfer.classification: \"restricted\" and\n(transfer.result: \"unknown\" or\n (transfer.result: \"delivered\" and transfer.scope: \"unknown\" and\n  not transfer.destination_policy: \"forbidden\"))",
+      "ids": [
+        "A6",
+        "E6"
+      ],
+      "tp_fp_fn_tn": [
+        1,
+        1,
+        9,
+        9
+      ],
+      "took": 5
+    }
+  ]
+}

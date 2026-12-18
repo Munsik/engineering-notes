@@ -1,5 +1,7 @@
 # 보안과 접근 통제 Labs
 
+[9.6.0 후속 실험](../replay/) · API 키의 역할 조합과 space 권한, 계정 삭제 후 소유 키의 인증을 두 번씩 확인했습니다.
+
 [보안과 접근 통제](https://munsik.github.io/engineering-notes/access/) 컬렉션의 실험 자료입니다.
 
 | 경로 | 내용 | 설명 페이지 |

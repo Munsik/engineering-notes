@@ -380,6 +380,14 @@ flowchart TD
 
 비교는 스크립트로 했습니다. Elasticsearch의 [`_rank_eval`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) API로도 할 수 있지만, 이 실험처럼 retriever 구성을 바꿔 가며 지연까지 같이 보려면 질의를 직접 보내는 스크립트가 다루기 쉬웠습니다.
 
+## 결합하면 항상 정답을 더 많이 찾을까
+
+로컬 9.6.0에서 문서 18개를 65개 절로 나누고 같은 36개 질문을 두 번 새로 색인한 데이터에 던졌습니다. Hit@3은 상위 세 절 중 정답이 하나라도 있는 질문의 비율입니다. 두 번 모두 표준 분석기 BM25는 30/36, BGE-M3 정확 코사인 검색은 36/36, 두 목록의 상위 10개씩을 RRF(상수 60)로 합치면 **35/36**이었습니다.
+
+EmbeddingGemma-2 270M에서는 반대로 벡터 32/36이 결합 후 34/36이 됐습니다. 점수가 낮아지면 결합 전후에 정답이 3위 밖으로 밀린 질문을 찾아 후보 수와 가중치를 검토하세요. 한국어 합성 질문과 클라이언트 결합 결과라 ANN이나 EIS의 순위를 대신할 수 없습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
+
 ## 판단 기준 요약
 
 | 결정 | 시작점 | 바꾸는 신호 |

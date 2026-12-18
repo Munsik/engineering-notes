@@ -1,0 +1,54 @@
+[
+  {
+    "step": "export-saved-objects",
+    "space": "replay-source-1",
+    "status": 0,
+    "ms": 97.16,
+    "out": "exported 1 objects to views.ndjson"
+  },
+  {
+    "step": "import-saved-objects",
+    "space": "replay-target-1",
+    "status": 0,
+    "ms": 919.94,
+    "out": "{\n  \"success\": true,\n  \"successCount\": 1,\n  \"errors\": []\n}"
+  },
+  {
+    "titles": [
+      "replay-events-*"
+    ]
+  },
+  {
+    "step": "import-saved-objects",
+    "space": "replay-target-1",
+    "status": 0,
+    "ms": 962.09,
+    "out": "{\n  \"success\": true,\n  \"successCount\": 1,\n  \"errors\": []\n}"
+  },
+  {
+    "titles": [
+      "replay-events-*"
+    ]
+  },
+  {
+    "step": "deploy",
+    "space": "replay-source-1",
+    "status": 0,
+    "ms": 979.02,
+    "out": "OK   web-logs-overview (201)"
+  },
+  {
+    "step": "export",
+    "space": "replay-source-1",
+    "status": 0,
+    "ms": 38.58,
+    "out": "saved dashboards/web-logs-overview.json"
+  },
+  {
+    "step": "deploy",
+    "space": "replay-target-1",
+    "status": 1,
+    "ms": 57.21,
+    "out": "FAIL web-logs-overview HTTP 409: {\"statusCode\":409,\"error\":\"Conflict\",\"message\":\"Saved object [dashboard/web-logs-overview] conflict\"}"
+  }
+]

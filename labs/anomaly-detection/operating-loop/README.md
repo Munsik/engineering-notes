@@ -1,5 +1,7 @@
 # 운영 루프 실험
 
+[9.6.0 후속 실험](../../replay/) · 과거 1건 결과와 별개로 LOOKUP JOIN을 두 번 실행했습니다. 완료율은 전체, 정탐 비율은 완료 건수를 분모로 합니다. unknown과 누락은 미완료입니다.
+
 [10. 운영 루프](https://munsik.github.io/engineering-notes/ml/anomaly-detection/10-operating-loop/)에 쓴 실험입니다. host 50대의 synthetic metric으로 custom rule과 filter list가 언제 반영되는지 확인하고, triage와 효과 지표를 ES|QL로 계산하고, 판정을 index에 남기는 workflow를 돌립니다.
 
 ## 파일

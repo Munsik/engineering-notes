@@ -16,7 +16,7 @@ Kibana 9.5에서 Dashboards API가 GA가 되면서 dashboard를 읽기 쉬운 JS
 :::note[기준]
 - Kibana 9.5.x 기준입니다. Dashboards API와 Visualizations API는 9.4에서 tech preview, 9.5에서 GA입니다([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).
 - Terraform의 `elasticstack_kibana_dashboard` 리소스는 tech preview입니다.
-- 스크립트, 예시 dashboard, GitHub Actions workflow는 [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code)에 있습니다. 스크립트가 보내는 `PUT`과 `GET` 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 같은 순서로 호출해 확인했고, 스크립트 자체는 문법 검사(`bash -n`, ShellCheck)만 했습니다.
+- 스크립트, 예시 dashboard, GitHub Actions workflow는 [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code)에 있습니다. 스크립트가 보내는 `PUT`과 `GET` 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 같은 순서로 호출해 확인했고, 당시에는 셸 문법만 확인했습니다. 아래는 9.6.0에서 스크립트를 직접 실행한 결과입니다.
 - Export JSON 화면은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 다시 캡처했습니다.
 :::
 
@@ -141,9 +141,9 @@ source "environments/$1.env"
 fail=0
 for f in dashboards/*.json; do
   id="$(basename "$f" .json)"
-  resp="$(curl -s -w '\n%{http_code}' -X PUT "$KIBANA_URL/s/$SPACE/api/dashboards/$id" \
+  resp="$(jq 'if .access_control == {"access_mode":"default"} then del(.access_control) else . end' "$f" | curl -s -w '\n%{http_code}' -X PUT "$KIBANA_URL/s/$SPACE/api/dashboards/$id" \
     -H "Authorization: ApiKey $KIBANA_API_KEY" -H 'kbn-xsrf: true' \
-    -H 'Content-Type: application/json' --data-binary @"$f")"
+    -H 'Content-Type: application/json' --data-binary @-)"
   code="$(tail -n1 <<<"$resp")"; body="$(sed '$d' <<<"$resp")"
   if [[ "$code" != 200 && "$code" != 201 ]]; then
     echo "FAIL $id HTTP $code: $body"; fail=1; continue
@@ -272,6 +272,14 @@ drift를 발견했을 때의 정책은 미리 정합니다([01의 UI 변경 정�
 - 여러 dashboard가 공유하는 library visualization은 Visualizations API로 먼저 배포하고, dashboard를 나중에 배포합니다.
 - tag는 ID로 참조됩니다. tag도 같은 ID로 환경마다 만들거나, tag 없이 운영합니다.
 - 큰 dashboard 하나보다 작은 dashboard 여러 개가 리뷰와 배포 모두 쉽습니다.
+
+## 배포 성공과 원상 복구를 따로 확인하기
+
+Kibana 9.6.0에서 API 키로 배포했을 때 기본 `access_control`을 명시한 예비 요청은 HTTP 500이었습니다. 정확히 기본값인 경우에만 전송에서 빼고, 제한된 접근 설정은 그대로 둡니다. 다른 space에서 같은 ID로 PUT하면 두 회차 모두 409가 났습니다. 독립 복사본에만 대상별 ID를 부여했습니다.
+
+두 쌍 모두 배포 후 drift 종료 코드가 0, 제목을 직접 바꾼 뒤 1, 다시 PUT(200)하고 검증한 뒤 0이었습니다. 1이면 로그에서 실제 차이와 요청 오류를 구분하세요. 의도된 변경은 Git에 반영하고 나머지만 재배포하세요. 단일 예제의 정의 비교이며 패널 렌더링과 제한된 ACL은 시험 범위 밖입니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json) · [objects-conflict.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-conflict.json)
 
 ## 정리
 

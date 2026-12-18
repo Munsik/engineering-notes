@@ -301,6 +301,14 @@ flowchart TB
 - 개인 pipeline 이름이 `@custom` 규칙과 겹치지 않는가
 - prebuilt rule을 수정했다면 구독 등급에 따라 업데이트 때 무엇이 남는가
 
+## 설정을 되돌린 뒤 남는 매핑
+
+격리된 9.6.0의 기본 logs 템플릿에서 `logs@custom`이 없는 상태로 시작했습니다. `proof_marker`를 추가하고 rollover한 뒤 component를 지우고 다시 rollover했습니다. 서로 다른 스트림 두 개에서 세 세대의 실제 매핑은 똑같이 **없음 → 있음 → 없음**이었습니다. 이전 세대는 바뀌지 않았습니다.
+
+마지막 시점에 필드가 남은 backing index는 각각 1/3입니다. 모든 세대에서 없어야 한다면 새 write index만 보고 완료로 판단하지 말고 이전 세대의 재색인이나 만료를 확인하세요. 이 시험에서는 integration 패키지 자체를 교체하지 않았습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [custom1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom1.json) · [custom2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom2.json)
+
 ## 판단 기준 요약
 
 | 결정 | 기준 |

@@ -233,8 +233,8 @@ AD가 도움이 되는지는 판정 기록이 있어야 잴 수 있습니다. �
 
 | 지표 | 뜻 | 나빠질 때 의심할 것 |
 | --- | --- | --- |
-| 확인된 이상 비율 | 판정이 `true_positive`인 alert 비율 | 기준 score가 낮거나, noise를 걸러 내지 않음 |
-| 판정 없는 alert 비율 | 판정이 남지 않은 alert 비율 | 아무도 안 봄. 알림 양이 감당할 수준을 넘음 |
+| 확인된 이상 비율 | 판정 완료 중 `true_positive` 비율 | 기준 score가 낮거나, noise를 걸러 내지 않음 |
+| 판정 없는 alert 비율 | 전체 중 판정이 없거나 `unknown`인 비율 | 판정 적체나 근거 부족을 확인 |
 | 판정까지 걸린 시간 | alert 시작부터 판정까지 | 등급 기준이 현실과 안 맞음 |
 
 alert 문서와 판정 index를 붙여서 한 번에 셉니다. anomaly detection rule이 만든 alert는 `.alerts-ml.anomaly-detection.alerts-default`에 있습니다.
@@ -243,13 +243,14 @@ alert 문서와 판정 index를 붙여서 한 번에 셉니다. anomaly detectio
 FROM .alerts-ml.anomaly-detection.alerts-default
 | WHERE kibana.alert.start > NOW() - 90 days
 | LOOKUP JOIN lab-ad-verdicts ON kibana.alert.uuid
-| EVAL decided = CASE(verdict IS NULL, 0, 1),
+| EVAL decided = CASE(verdict IN ("true_positive", "false_positive", "planned"), 1, 0),
        tp = CASE(verdict == "true_positive", 1, 0),
-       wait_min = DATE_DIFF("minute", kibana.alert.start, decided_at)
+       wait_min = CASE(verdict IN ("true_positive", "false_positive", "planned"), DATE_DIFF("minute", kibana.alert.start, decided_at), null)
 | STATS alerts = COUNT(*), decided = SUM(decided), tp = SUM(tp),
         median_wait_min = MEDIAN(wait_min)
     BY kibana.alert.job_id
-| EVAL tp_ratio = ROUND(tp * 100.0 / alerts, 1),
+| EVAL decided_ratio = ROUND(decided * 100.0 / alerts, 1),
+       tp_ratio = CASE(decided > 0, ROUND(tp * 100.0 / decided, 1), null),
        undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)
 ```
 
@@ -297,6 +298,14 @@ agent는 아래 순서로 진행했습니다.
 - 데이터가 9월 23일 이후 들어오지 않았는데, 실시간 job을 만들 때 이 점을 짚지 않고 새 데이터가 들어오는 대로 탐지한다고만 했습니다. 대상 index에 최근 데이터가 계속 들어오는지는 위 표의 "데이터 변화" 항목으로 사람이 확인합니다.
 
 alert rule은 요청에서 만들지 말라고 했기 때문에 만들지 않았습니다. 시험이 끝난 뒤 두 job과 datafeed, 대화는 지웠습니다.
+
+## 미판정이 섞이면 어떤 비율을 봐야 할까
+
+9.6.0에서 동일한 합성 경보와 판정 인덱스를 두 번 새로 만들고 위 LOOKUP JOIN을 실행했습니다. 정탐 2건, 오탐 1건, unknown 1건, 판정 누락 1건에서 완료율은 3/5(60%), 완료 중 정탐은 2/3(66.7%), 미완료는 2/5(40%)로 두 번 모두 같았습니다. 완료까지의 중앙값은 2분이었습니다.
+
+기존의 2/5는 전체 경보 중 확인된 정탐의 몫입니다. 완료 분모에는 planned도 넣고 unknown은 보류합니다. 두 건 모두 미완료인 별도 그룹의 정탐 비율과 대기시간 중앙값은 두 번 모두 null입니다. 완료율이 낮으면 판정 적체부터 해소하고, 한 경보 UUID에 최신 판정 한 건만 남겨 행이 늘지 않게 하세요. 실제 분석가의 대응 시간을 잰 실험은 아닙니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [verdict1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict1.json) · [verdict2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict2.json)
 
 ## 판단 기준 요약
 

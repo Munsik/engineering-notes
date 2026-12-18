@@ -1,0 +1,40 @@
+[
+  {
+    "step": "export-saved-objects",
+    "space": "replay-source-1",
+    "status": 0,
+    "ms": 137.35,
+    "out": "exported        0 objects to views.ndjson"
+  },
+  {
+    "step": "import-saved-objects",
+    "space": "replay-target-1",
+    "status": 0,
+    "ms": 880.12,
+    "out": "{\n  \"success\": true,\n  \"successCount\": 1,\n  \"errors\": []\n}"
+  },
+  {
+    "titles": [
+      "replay-events-*"
+    ]
+  },
+  {
+    "step": "import-saved-objects",
+    "space": "replay-target-1",
+    "status": 0,
+    "ms": 954.92,
+    "out": "{\n  \"success\": true,\n  \"successCount\": 1,\n  \"errors\": []\n}"
+  },
+  {
+    "titles": [
+      "replay-events-*"
+    ]
+  },
+  {
+    "step": "deploy",
+    "space": "replay-source-1",
+    "status": 1,
+    "ms": 195.07,
+    "out": "FAIL web-logs-overview HTTP 500: {\"statusCode\":500,\"error\":\"Internal Server Error\",\"message\":\"An internal server error occurred. Check Kibana server logs for details.\"}"
+  }
+]

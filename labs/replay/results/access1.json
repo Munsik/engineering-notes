@@ -1,0 +1,213 @@
+{
+  "matrix": [
+    {
+      "roles": {
+        "first": {
+          "indices": [
+            {
+              "names": [
+                "rightsindex-1"
+              ],
+              "privileges": [
+                "read"
+              ],
+              "query": {
+                "term": {
+                  "dept": 0
+                }
+              },
+              "field_security": {
+                "grant": [
+                  "public"
+                ]
+              }
+            }
+          ],
+          "applications": [
+            {
+              "application": "kibana-.kibana",
+              "privileges": [
+                "feature_discover_v2.read",
+                "feature_discover.read"
+              ],
+              "resources": [
+                "space:rights-v3-1"
+              ]
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "docs": {
+        "0": {
+          "public": 1
+        },
+        "2": {
+          "public": 1
+        }
+      },
+      "rights-v3-1": {
+        "kibana-.kibana": {
+          "space:rights-v3-1": {
+            "feature_discover.read": true,
+            "feature_discover_v2.read": true
+          }
+        }
+      },
+      "default": {
+        "kibana-.kibana": {
+          "space:default": {
+            "feature_discover.read": false,
+            "feature_discover_v2.read": false
+          }
+        }
+      },
+      "after_invalidate": 401
+    },
+    {
+      "roles": {
+        "first": {
+          "indices": [
+            {
+              "names": [
+                "rightsindex-1"
+              ],
+              "privileges": [
+                "read"
+              ],
+              "query": {
+                "term": {
+                  "dept": 0
+                }
+              },
+              "field_security": {
+                "grant": [
+                  "public"
+                ]
+              }
+            }
+          ],
+          "applications": [
+            {
+              "application": "kibana-.kibana",
+              "privileges": [
+                "feature_discover_v2.read",
+                "feature_discover.read"
+              ],
+              "resources": [
+                "space:rights-v3-1"
+              ]
+            }
+          ]
+        },
+        "second": {
+          "indices": [
+            {
+              "names": [
+                "rightsindex-1"
+              ],
+              "privileges": [
+                "read"
+              ],
+              "query": {
+                "term": {
+                  "dept": 1
+                }
+              },
+              "field_security": {
+                "grant": [
+                  "extra"
+                ]
+              }
+            }
+          ],
+          "applications": [
+            {
+              "application": "kibana-.kibana",
+              "privileges": [
+                "feature_discover_v2.read",
+                "feature_discover.read"
+              ],
+              "resources": [
+                "space:rights-v3-1"
+              ]
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "docs": {
+        "0": {
+          "public": 1,
+          "extra": 0
+        },
+        "1": {
+          "public": 1,
+          "extra": 1
+        },
+        "2": {
+          "public": 1,
+          "extra": 2
+        },
+        "3": {
+          "public": 1,
+          "extra": 3
+        }
+      },
+      "rights-v3-1": {
+        "kibana-.kibana": {
+          "space:rights-v3-1": {
+            "feature_discover.read": true,
+            "feature_discover_v2.read": true
+          }
+        }
+      },
+      "default": {
+        "kibana-.kibana": {
+          "space:default": {
+            "feature_discover.read": false,
+            "feature_discover_v2.read": false
+          }
+        }
+      },
+      "after_invalidate": 401
+    }
+  ],
+  "expiry": [
+    [
+      0.018,
+      200
+    ],
+    [
+      0.529,
+      200
+    ],
+    [
+      1.04,
+      200
+    ],
+    [
+      1.551,
+      200
+    ],
+    [
+      2.06,
+      200
+    ],
+    [
+      2.569,
+      200
+    ],
+    [
+      3.079,
+      401
+    ]
+  ],
+  "service_key": {
+    "create": 200,
+    "before": 200,
+    "delete_with_token": 400,
+    "after_delete": 200,
+    "after_revoke": 401
+  }
+}

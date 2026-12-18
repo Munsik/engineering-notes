@@ -17,7 +17,7 @@ Kibana 객체를 종류별로 어디서 관리하고, 환경 사이에 어떻게
 - Kibana 9.5.x 기준입니다. 공식 문서와 Kibana API reference는 2026년 11월에 다시 확인했습니다.
 - Dashboards API와 Visualizations API는 9.4에서 tech preview, 9.5에서 GA입니다.
 - 명령 모음과 export 스크립트는 [`labs/change/kibana-objects/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/kibana-objects)에 있습니다.
-- data view 생성, space 사이 복사, export와 import 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 셸 스크립트는 같은 API를 브라우저에서 호출해 확인하고, 스크립트 자체는 문법 검사(`bash -n`, ShellCheck)만 했습니다.
+- data view 생성, space 사이 복사, export와 import 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 셸 스크립트는 같은 API를 브라우저에서 호출해 확인하고, 당시에는 셸 문법만 확인했습니다. 아래는 9.6.0에서 스크립트를 직접 실행한 결과입니다.
 :::
 
 ## 객체 종류별 관리 경로
@@ -186,6 +186,14 @@ Fleet 객체를 Terraform으로 관리하는 조직에서 반복해서 들은 �
 - UI에서 integration을 먼저 업그레이드하면 코드의 integration policy 정의와 어긋납니다. 업그레이드는 코드에서 버전을 바꾸는 것으로만 합니다. UI의 integration policy 화면에서 요청 내용을 보면(Preview API request) 코드에 옮길 정의를 얻을 수 있습니다.
 - agent가 등록된 agent policy는 지울 수 없습니다. 코드에서 policy를 교체(삭제 후 생성)하게 만들면 `apply`가 실패합니다. policy는 교체하지 않고 수정하도록 코드를 짜고, 정말 바꿔야 하면 agent를 새 policy로 먼저 옮깁니다.
 - UI에서 시험 삼아 만든 policy에 agent를 붙여 두면 나중에 코드로 정리할 때 같은 문제가 생깁니다. 시험은 검증 환경에서 합니다.
+
+## 가져오기를 다시 하면 몇 개가 남을까
+
+Kibana 9.6.0에서 새 space 두 쌍에 각각 Data View 하나를 내보내고 같은 NDJSON을 두 번씩 가져왔습니다. 첫 import는 932.08 / 929.18ms였습니다. 네 번 모두 `successCount=1`이고 대상에서 조회한 `replay-events-*`도 매번 하나였습니다. 성공 건수는 요청 단위입니다. 대상의 개수가 늘어나면 ID와 overwrite 옵션을 확인하세요.
+
+예비 실행에서는 export가 0건이라고 표시했는데 import는 1건이었습니다. 마지막 줄에 개행이 없는 파일에서 `wc -l`은 0이 됩니다. JSON 객체 수를 세도록 스크립트를 수정했습니다. 이 실험은 참조가 얽힌 대시보드나 connector 비밀값의 복구를 보장하지 않습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json)
 
 ## 판단 기준 요약
 

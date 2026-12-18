@@ -1,0 +1,8 @@
+docker.elastic.co/kibana/kibana:9.6.0 sha256:3f5058edf5156bd99aa0c0fb0dac50a662f46e87b56fbbc64a98aa4b21a1e3d4
+python:3.12-alpine sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+docker.elastic.co/elastic-agent/elastic-agent:9.5.5 sha256:4610f3c4e8fb1316d4a18290068f0b67ecea220d8b1ccc3267436f27c3cfb15c
+docker.elastic.co/beats/filebeat:9.5.5 sha256:4b2042fcbeb781800bc7271d400f764bb7d670310dfd4fe03ade53d6c7ab78aa
+docker.elastic.co/logstash/logstash:9.5.5 sha256:d170c92166492ff82433395734121dcd2c73140038a03e252299384a01c9aae5
+docker.elastic.co/elasticsearch/elasticsearch:8.19.10 sha256:63c89a29c77eb2c4952114fce5b8ba010cb2aee6823389fd39320f86fb180790
+docker.elastic.co/kibana/kibana:8.19.10 sha256:1c0e72591290f8d306195dcce6f2dc3bc5fe154c6e09c419e2675df9a0accdac
+docker.elastic.co/elasticsearch/elasticsearch:9.6.0 sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17

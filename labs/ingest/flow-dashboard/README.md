@@ -1,5 +1,7 @@
 # 흐름 dashboard 정의
 
+[9.6.0 후속 실험](../../replay/) · 실제 송신 수, 수신 수, ACK와 고유 ID를 대조했습니다. 패널 렌더링은 시험하지 않았습니다.
+
 06의 흐름 dashboard를 만들기 위한 패널 정의입니다. 모든 패널은 ES|QL로 정의해 data view 의존이 없습니다.
 
 - [`panels.esql`](panels.esql): 패널별 query. Discover의 ES|QL에서 하나씩 실행해 볼 수 있습니다.

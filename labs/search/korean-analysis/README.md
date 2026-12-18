@@ -5,7 +5,7 @@
 ## 파일
 
 - `run.py`: 실험 스크립트. 실험마다 docstring에 설명이 있음
-- `results/`: 실험별 결과 JSON. 시간 측정은 두 번 반복했고(`_round1`, `_round2`) 본문에는 중앙값을 적음
+- `results/exp_a.json`부터 `exp_h.json`까지는 실험별 단일 기록입니다. A·B·C·H의 두 회차는 `nori1/2.json`에 있습니다. [9.6.0 원본](../../replay/results/)
 
 ## 환경
 

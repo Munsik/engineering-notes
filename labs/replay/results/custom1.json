@@ -1,0 +1,30 @@
+{
+  "template": {
+    "index_templates": [
+      {
+        "index_template": {
+          "composed_of": [
+            "logs@mappings",
+            "logs@settings",
+            "logs@custom",
+            "ecs@mappings"
+          ]
+        }
+      }
+    ]
+  },
+  "rows": [
+    {
+      ".ds-logs-replay1-default-2026.12.18-000001": false
+    },
+    {
+      ".ds-logs-replay1-default-2026.12.18-000001": false,
+      ".ds-logs-replay1-default-2026.12.18-000002": true
+    },
+    {
+      ".ds-logs-replay1-default-2026.12.18-000001": false,
+      ".ds-logs-replay1-default-2026.12.18-000002": true,
+      ".ds-logs-replay1-default-2026.12.18-000003": false
+    }
+  ]
+}

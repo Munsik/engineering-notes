@@ -1,0 +1,210 @@
+[
+  {
+    "round": 1,
+    "now": "2026-12-18T14:25:00.000Z",
+    "fs": {
+      "available_in_bytes": 84021522432,
+      "total_in_bytes": 105088212992
+    },
+    "exp_d_size_basic.json": {
+      "standard": {
+        "indexed": 120000,
+        "load_s": 2.7,
+        "docs": 120000,
+        "store_bytes": 7116302,
+        "bytes_per_doc": 59.3
+      },
+      "logsdb": {
+        "indexed": 120000,
+        "load_s": 2.1,
+        "docs": 120000,
+        "store_bytes": 4924273,
+        "bytes_per_doc": 41.0
+      },
+      "time_series": {
+        "indexed": 120000,
+        "load_s": 2.5,
+        "docs": 120000,
+        "store_bytes": 5795283,
+        "bytes_per_doc": 48.3
+      },
+      "license": "basic"
+    }
+  },
+  {
+    "round": 2,
+    "now": "2026-12-18T14:25:00.000Z",
+    "fs": {
+      "available_in_bytes": 83921862656,
+      "total_in_bytes": 105088212992
+    },
+    "exp_d_size_basic.json": {
+      "standard": {
+        "indexed": 120000,
+        "load_s": 1.5,
+        "docs": 120000,
+        "store_bytes": 7124620,
+        "bytes_per_doc": 59.4
+      },
+      "logsdb": {
+        "indexed": 120000,
+        "load_s": 2.3,
+        "docs": 120000,
+        "store_bytes": 4925302,
+        "bytes_per_doc": 41.0
+      },
+      "time_series": {
+        "indexed": 120000,
+        "load_s": 2.2,
+        "docs": 120000,
+        "store_bytes": 5794533,
+        "bytes_per_doc": 48.3
+      },
+      "license": "basic"
+    }
+  },
+  {
+    "round": 1,
+    "now": "2026-12-18T14:25:00.000Z",
+    "fs": {
+      "available_in_bytes": 83033948160,
+      "total_in_bytes": 105088212992
+    },
+    "exp_d_size_trial.json": {
+      "standard": {
+        "indexed": 120000,
+        "load_s": 1.4,
+        "docs": 120000,
+        "store_bytes": 7122900,
+        "bytes_per_doc": 59.4
+      },
+      "logsdb": {
+        "indexed": 120000,
+        "load_s": 1.5,
+        "docs": 120000,
+        "store_bytes": 3083565,
+        "bytes_per_doc": 25.7
+      },
+      "time_series": {
+        "indexed": 120000,
+        "load_s": 1.7,
+        "docs": 120000,
+        "store_bytes": 3052994,
+        "bytes_per_doc": 25.4
+      },
+      "license": "trial"
+    },
+    "exp_e_downsample.json": {
+      "backing_indices": [
+        ".ds-metrics-lab.ds-default-2026.12.17-000002",
+        ".ds-metrics-lab.ds-default-2026.12.18-000001"
+      ],
+      "source": {
+        "index": ".ds-metrics-lab.ds-default-2026.12.17-000002",
+        "docs": 72000,
+        "store_bytes": 1776768
+      },
+      "downsample_status": 200,
+      "downsample_error": null,
+      "downsample_s": 0.3,
+      "target": {
+        "index": ".ds-metrics-lab.ds-default-2026.12.17-000002-ds-5m",
+        "docs": 2400,
+        "store_bytes": 158376
+      },
+      "target_sample_source": {
+        "@timestamp": "2026-12-18T07:20:00.000Z",
+        "_doc_count": 30,
+        "cpu": {
+          "pct": {
+            "min": 0.012,
+            "max": 0.997,
+            "sum": 14.02,
+            "value_count": 30
+          }
+        },
+        "host": {
+          "name": "host-0001"
+        },
+        "metric": {
+          "name": "system"
+        },
+        "net": {
+          "bytes": 645135845
+        }
+      }
+    }
+  },
+  {
+    "round": 2,
+    "now": "2026-12-18T14:25:00.000Z",
+    "fs": {
+      "available_in_bytes": 83033874432,
+      "total_in_bytes": 105088212992
+    },
+    "exp_d_size_trial.json": {
+      "standard": {
+        "indexed": 120000,
+        "load_s": 1.5,
+        "docs": 120000,
+        "store_bytes": 822587,
+        "bytes_per_doc": 6.9
+      },
+      "logsdb": {
+        "indexed": 120000,
+        "load_s": 1.5,
+        "docs": 120000,
+        "store_bytes": 3057325,
+        "bytes_per_doc": 25.5
+      },
+      "time_series": {
+        "indexed": 120000,
+        "load_s": 2.2,
+        "docs": 120000,
+        "store_bytes": 2004418,
+        "bytes_per_doc": 16.7
+      },
+      "license": "trial"
+    },
+    "exp_e_downsample.json": {
+      "backing_indices": [
+        ".ds-metrics-lab.ds-default-2026.12.17-000002",
+        ".ds-metrics-lab.ds-default-2026.12.18-000001"
+      ],
+      "source": {
+        "index": ".ds-metrics-lab.ds-default-2026.12.17-000002",
+        "docs": 72000,
+        "store_bytes": 1776768
+      },
+      "downsample_status": 200,
+      "downsample_error": null,
+      "downsample_s": 0.6,
+      "target": {
+        "index": ".ds-metrics-lab.ds-default-2026.12.17-000002-ds-5m",
+        "docs": 2400,
+        "store_bytes": 158376
+      },
+      "target_sample_source": {
+        "@timestamp": "2026-12-18T07:20:00.000Z",
+        "_doc_count": 30,
+        "cpu": {
+          "pct": {
+            "min": 0.012,
+            "max": 0.997,
+            "sum": 14.02,
+            "value_count": 30
+          }
+        },
+        "host": {
+          "name": "host-0001"
+        },
+        "metric": {
+          "name": "system"
+        },
+        "net": {
+          "bytes": 645135845
+        }
+      }
+    }
+  }
+]

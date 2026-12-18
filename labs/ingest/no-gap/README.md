@@ -1,5 +1,7 @@
 # 무중단 수집 구성
 
+[9.6.0 후속 실험](../../replay/) · 아래 구성과 별개로 Filebeat → Logstash 2대 경로에서 한 대 중지를 반복했습니다. 고유 ID 누락과 추가 사본을 따로 계산합니다.
+
 [03. 무중단 수집](https://munsik.github.io/engineering-notes/ingest/03-no-gap-ingest/)에 쓴 실험입니다. Logstash 한 대가 멈춰도 수집이 끊기지 않게 하는 구성 예시입니다. Logstash persistent queue, Beats 입력, HAProxy TCP 부하 분산, Agent의 Logstash output, Kafka를 소비하는 Agent용 unwrap pipeline, Logstash Kafka input을 담았습니다.
 
 ## 파일

@@ -1,0 +1,1114 @@
+{
+  "version": {
+    "number": "9.6.0",
+    "build_flavor": "default",
+    "build_type": "tar",
+    "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+    "build_date": "2026-12-01T21:35:14.664057884Z",
+    "build_snapshot": false,
+    "lucene_version": "10.5.2",
+    "minimum_wire_compatibility_version": "8.19.0",
+    "minimum_index_compatibility_version": "8.0.0"
+  },
+  "start": 1794528000000,
+  "incident": 492,
+  "cases": {
+    "01": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 15091
+        },
+        "model_size_stats": {
+          "model_bytes": 32894,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-01",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "term": {
+            "service": "web"
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "low_count"
+          }
+        ]
+      },
+      "records": {
+        "count": 1,
+        "records": [
+          {
+            "record_score": 94.04693610474982,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "typical": [
+              29.99766850211378
+            ],
+            "actual": [
+              1.0
+            ]
+          }
+        ]
+      },
+      "score": 94.04693610474982,
+      "other25": 0
+    },
+    "02": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 16750
+        },
+        "model_size_stats": {
+          "model_bytes": 84460,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-02",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "term": {
+            "kind": "web"
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "count",
+            "partition_field_name": "status"
+          }
+        ]
+      },
+      "records": {
+        "count": 2,
+        "records": [
+          {
+            "record_score": 96.44540991099271,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "partition_field_value": "200",
+            "typical": [
+              26.998588962691198
+            ],
+            "actual": [
+              0.0
+            ]
+          },
+          {
+            "record_score": 88.44657943118796,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "partition_field_value": "404",
+            "typical": [
+              5.999708652496338
+            ],
+            "actual": [
+              0.0
+            ]
+          }
+        ]
+      },
+      "score": 96.44540991099271,
+      "other25": 0
+    },
+    "03": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 16750
+        },
+        "model_size_stats": {
+          "model_bytes": 258476,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-03",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "term": {
+            "kind": "web"
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "high_mean",
+            "field_name": "latency",
+            "by_field_name": "tx",
+            "partition_field_name": "service"
+          },
+          {
+            "function": "mean",
+            "field_name": "rate",
+            "by_field_name": "tx",
+            "partition_field_name": "service"
+          },
+          {
+            "function": "high_mean",
+            "field_name": "failure",
+            "by_field_name": "tx",
+            "partition_field_name": "service"
+          },
+          {
+            "function": "low_count",
+            "by_field_name": "tx",
+            "partition_field_name": "service"
+          }
+        ]
+      },
+      "records": {
+        "count": 3,
+        "records": [
+          {
+            "record_score": 96.44180612349567,
+            "detector_index": 1,
+            "timestamp": 1796299200000,
+            "by_field_value": "get",
+            "partition_field_value": "web",
+            "typical": [
+              29.999338782712417
+            ],
+            "actual": [
+              1.0
+            ]
+          },
+          {
+            "record_score": 96.44180612349567,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "by_field_value": "get",
+            "partition_field_value": "web",
+            "typical": [
+              50.00739662135713
+            ],
+            "actual": [
+              1700.0
+            ]
+          },
+          {
+            "record_score": 96.44180612349567,
+            "detector_index": 3,
+            "timestamp": 1796299200000,
+            "by_field_value": "get",
+            "partition_field_value": "web",
+            "typical": [
+              29.99766850211378
+            ],
+            "actual": [
+              1.0
+            ]
+          }
+        ]
+      },
+      "score": 96.44180612349567,
+      "other25": 0
+    },
+    "04": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 10154
+        },
+        "model_size_stats": {
+          "model_bytes": 53302,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-04",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "term": {
+            "kind": "traffic"
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "high_distinct_count",
+            "field_name": "url",
+            "over_field_name": "client"
+          }
+        ]
+      },
+      "records": {
+        "count": 1,
+        "records": [
+          {
+            "record_score": 99.64188827178685,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "over_field_value": "c0"
+          }
+        ]
+      },
+      "score": 99.64188827178685,
+      "other25": 0
+    },
+    "05": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 16750
+        },
+        "model_size_stats": {
+          "model_bytes": 58838,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-05",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "term": {
+            "kind": "web"
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "low_count",
+            "partition_field_name": "dataset"
+          }
+        ]
+      },
+      "records": {
+        "count": 1,
+        "records": [
+          {
+            "record_score": 96.44180612349567,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "partition_field_value": "app",
+            "typical": [
+              29.99766850211378
+            ],
+            "actual": [
+              1.0
+            ]
+          }
+        ]
+      },
+      "score": 96.44180612349567,
+      "other25": 0
+    },
+    "06": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 2016
+        },
+        "model_size_stats": {
+          "model_bytes": 122318,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-06",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "term": {
+            "kind": "host"
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "high_mean",
+            "field_name": "wait",
+            "partition_field_name": "host",
+            "custom_rules": [
+              {
+                "actions": [
+                  "skip_result"
+                ],
+                "conditions": [
+                  {
+                    "applies_to": "actual",
+                    "operator": "lt",
+                    "value": 0.25
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "records": {
+        "count": 1,
+        "records": [
+          {
+            "record_score": 98.20695212756466,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.01087737892345333
+            ],
+            "actual": [
+              0.8500000238418579
+            ]
+          }
+        ]
+      },
+      "score": 98.20695212756466,
+      "other25": 0
+    },
+    "06base": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 2016
+        },
+        "model_size_stats": {
+          "model_bytes": 122318,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-06base",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "term": {
+            "kind": "host"
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "high_mean",
+            "field_name": "wait",
+            "partition_field_name": "host"
+          }
+        ]
+      },
+      "records": {
+        "count": 13,
+        "records": [
+          {
+            "record_score": 98.18469378012286,
+            "detector_index": 0,
+            "timestamp": 1796277600000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.010185549885972303
+            ],
+            "actual": [
+              0.18000000715255737
+            ]
+          },
+          {
+            "record_score": 92.06808091654477,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.01087737892345333
+            ],
+            "actual": [
+              0.8500000238418579
+            ]
+          },
+          {
+            "record_score": 67.47086353829627,
+            "detector_index": 0,
+            "timestamp": 1796302800000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.012542876737516313
+            ],
+            "actual": [
+              0.010999999940395355
+            ]
+          },
+          {
+            "record_score": 41.99120571299311,
+            "detector_index": 0,
+            "timestamp": 1796281200000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.012011408674367272
+            ],
+            "actual": [
+              0.010999999940395355
+            ]
+          },
+          {
+            "record_score": 21.98873283322724,
+            "detector_index": 0,
+            "timestamp": 1796306400000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.011518158932425094
+            ],
+            "actual": [
+              0.012000000104308128
+            ]
+          },
+          {
+            "record_score": 21.299871714294643,
+            "detector_index": 0,
+            "timestamp": 1796284800000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.011251319553130523
+            ],
+            "actual": [
+              0.012000000104308128
+            ]
+          },
+          {
+            "record_score": 10.321907018929643,
+            "detector_index": 0,
+            "timestamp": 1796310000000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.011334829169081906
+            ],
+            "actual": [
+              0.009999999776482582
+            ]
+          },
+          {
+            "record_score": 9.327074263326388,
+            "detector_index": 0,
+            "timestamp": 1796288400000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.010243292827521032
+            ],
+            "actual": [
+              0.009999999776482582
+            ]
+          },
+          {
+            "record_score": 4.169742051912529,
+            "detector_index": 0,
+            "timestamp": 1796292000000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.011936178728698664
+            ],
+            "actual": [
+              0.010999999940395355
+            ]
+          },
+          {
+            "record_score": 3.742638717744319,
+            "detector_index": 0,
+            "timestamp": 1796313600000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.012487441933327471
+            ],
+            "actual": [
+              0.010999999940395355
+            ]
+          },
+          {
+            "record_score": 0.5744375622166792,
+            "detector_index": 0,
+            "timestamp": 1796317200000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.01143209930893788
+            ],
+            "actual": [
+              0.012000000104308128
+            ]
+          },
+          {
+            "record_score": 0.40907639194744894,
+            "detector_index": 0,
+            "timestamp": 1796295600000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.011358248314305623
+            ],
+            "actual": [
+              0.012000000104308128
+            ]
+          },
+          {
+            "record_score": 0.004939798671259099,
+            "detector_index": 0,
+            "timestamp": 1796320800000,
+            "partition_field_value": "app0",
+            "typical": [
+              0.01115236859078642
+            ],
+            "actual": [
+              0.009999999776482582
+            ]
+          }
+        ]
+      },
+      "score": 92.06808091654477,
+      "other25": 3
+    },
+    "07": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 2016
+        },
+        "model_size_stats": {
+          "model_bytes": 31664,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-07",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "term": {
+            "kind": "host"
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "rare",
+            "by_field_name": "proc",
+            "partition_field_name": "host"
+          }
+        ]
+      },
+      "records": {
+        "count": 1,
+        "records": [
+          {
+            "record_score": 51.38909481919251,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "by_field_value": "novel",
+            "partition_field_value": "app0",
+            "typical": [
+              0.0024046177704588616
+            ],
+            "actual": [
+              1.0
+            ]
+          }
+        ]
+      },
+      "score": 51.38909481919251,
+      "other25": 0
+    },
+    "08": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 211
+        },
+        "model_size_stats": {
+          "model_bytes": 29364,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-08",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "term": {
+            "kind": "login"
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "time_of_day",
+            "by_field_name": "user",
+            "over_field_name": "region"
+          }
+        ]
+      },
+      "records": {
+        "count": 0
+      },
+      "score": 0,
+      "other25": 0
+    },
+    "09": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 10154
+        },
+        "model_size_stats": {
+          "model_bytes": 53296,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-09",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "term": {
+            "kind": "traffic"
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "high_info_content",
+            "field_name": "dns",
+            "over_field_name": "domain"
+          }
+        ]
+      },
+      "records": {
+        "count": 1,
+        "records": [
+          {
+            "record_score": 99.64188827178685,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "over_field_value": "d0"
+          }
+        ]
+      },
+      "score": 99.64188827178685,
+      "other25": 0
+    },
+    "10": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 2079
+        },
+        "model_size_stats": {
+          "model_bytes": 64864,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-10",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "term": {
+            "kind": "msg"
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "count",
+            "by_field_name": "mlcategory",
+            "partition_field_name": "dataset",
+            "use_null": true
+          }
+        ],
+        "categorization_field_name": "message",
+        "per_partition_categorization": {
+          "enabled": true,
+          "stop_on_warn": true
+        }
+      },
+      "records": {
+        "count": 1,
+        "records": [
+          {
+            "record_score": 96.44180612349567,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "by_field_value": "1",
+            "partition_field_value": "app",
+            "typical": [
+              1.988728086844887
+            ],
+            "actual": [
+              65.0
+            ]
+          }
+        ]
+      },
+      "score": 96.44180612349567,
+      "other25": 0
+    },
+    "11": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 2016
+        },
+        "model_size_stats": {
+          "model_bytes": 36462,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-11",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "term": {
+            "kind": "host"
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "mean",
+            "field_name": "capacity"
+          }
+        ]
+      },
+      "records": {
+        "count": 0
+      },
+      "score": 0,
+      "other25": 0,
+      "forecast": [
+        {
+          "timestamp": 1796338800000,
+          "forecast_lower": 149.02526331157466,
+          "forecast_upper": 149.2889925992085,
+          "forecast_prediction": 149.1571279553916
+        },
+        {
+          "timestamp": 1796342400000,
+          "forecast_lower": 149.042626748474,
+          "forecast_upper": 149.30901713131158,
+          "forecast_prediction": 149.17582193989278
+        },
+        {
+          "timestamp": 1796346000000,
+          "forecast_lower": 149.0637202786672,
+          "forecast_upper": 149.33279860524286,
+          "forecast_prediction": 149.19825944195503
+        },
+        {
+          "timestamp": 1796349600000,
+          "forecast_lower": 149.0888336383656,
+          "forecast_upper": 149.36062702801638,
+          "forecast_prediction": 149.224730333191
+        },
+        {
+          "timestamp": 1796353200000,
+          "forecast_lower": 149.11824336982693,
+          "forecast_upper": 149.39277921542305,
+          "forecast_prediction": 149.255511292625
+        },
+        {
+          "timestamp": 1796356800000,
+          "forecast_lower": 149.15220741045738,
+          "forecast_upper": 149.4295133811566,
+          "forecast_prediction": 149.290860395807
+        }
+      ]
+    },
+    "12": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 26904
+        },
+        "model_size_stats": {
+          "model_bytes": 182092,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-12",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "terms": {
+            "kind": [
+              "web",
+              "traffic"
+            ]
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "low_count"
+          },
+          {
+            "function": "count",
+            "partition_field_name": "status"
+          },
+          {
+            "function": "high_distinct_count",
+            "field_name": "url",
+            "over_field_name": "client"
+          }
+        ]
+      },
+      "records": {
+        "count": 4,
+        "records": [
+          {
+            "record_score": 99.64188827178685,
+            "detector_index": 2,
+            "timestamp": 1796299200000,
+            "over_field_value": "c0"
+          },
+          {
+            "record_score": 97.61631199619302,
+            "detector_index": 1,
+            "timestamp": 1796299200000,
+            "partition_field_value": "200",
+            "typical": [
+              26.998588962691198
+            ],
+            "actual": [
+              0.0
+            ]
+          },
+          {
+            "record_score": 91.65931583736898,
+            "detector_index": 1,
+            "timestamp": 1796299200000,
+            "partition_field_value": "",
+            "typical": [
+              20.001627086927574
+            ],
+            "actual": [
+              94.0
+            ]
+          },
+          {
+            "record_score": 87.45794955371355,
+            "detector_index": 1,
+            "timestamp": 1796299200000,
+            "partition_field_value": "404",
+            "typical": [
+              5.999708652496338
+            ],
+            "actual": [
+              0.0
+            ]
+          }
+        ]
+      },
+      "score": 99.64188827178685,
+      "other25": 0
+    },
+    "12s0": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 26904
+        },
+        "model_size_stats": {
+          "model_bytes": 32896,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-12s0",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "terms": {
+            "kind": [
+              "web",
+              "traffic"
+            ]
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "low_count"
+          }
+        ]
+      },
+      "records": {
+        "count": 0
+      },
+      "score": 0,
+      "other25": 0
+    },
+    "12s1": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 26904
+        },
+        "model_size_stats": {
+          "model_bytes": 110444,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-12s1",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "terms": {
+            "kind": [
+              "web",
+              "traffic"
+            ]
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "count",
+            "partition_field_name": "status"
+          }
+        ]
+      },
+      "records": {
+        "count": 3,
+        "records": [
+          {
+            "record_score": 97.61631199619302,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "partition_field_value": "200",
+            "typical": [
+              26.998588962691198
+            ],
+            "actual": [
+              0.0
+            ]
+          },
+          {
+            "record_score": 91.65931583736898,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "partition_field_value": "",
+            "typical": [
+              20.001627086927574
+            ],
+            "actual": [
+              94.0
+            ]
+          },
+          {
+            "record_score": 87.45794955371355,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "partition_field_value": "404",
+            "typical": [
+              5.999708652496338
+            ],
+            "actual": [
+              0.0
+            ]
+          }
+        ]
+      },
+      "score": 97.61631199619302,
+      "other25": 0
+    },
+    "12s2": {
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 26904
+        },
+        "model_size_stats": {
+          "model_bytes": 53302,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "input": {
+        "job_id": "replay-ml-1-12s2",
+        "indices": [
+          "replay-ml-1"
+        ],
+        "query": {
+          "terms": {
+            "kind": [
+              "web",
+              "traffic"
+            ]
+          }
+        }
+      },
+      "config": {
+        "bucket_span": "1h",
+        "detectors": [
+          {
+            "function": "high_distinct_count",
+            "field_name": "url",
+            "over_field_name": "client"
+          }
+        ]
+      },
+      "records": {
+        "count": 1,
+        "records": [
+          {
+            "record_score": 99.64188827178685,
+            "detector_index": 0,
+            "timestamp": 1796299200000,
+            "over_field_value": "c0"
+          }
+        ]
+      },
+      "score": 99.64188827178685,
+      "other25": 0
+    }
+  }
+}
