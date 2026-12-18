@@ -1,0 +1,170 @@
+{
+  "title": [
+    "단일 이벤트와 상관분석, 언제 어떤 것을 써야 할까?",
+    "When should you correlate events instead of using one alert?"
+  ],
+  "focus": [
+    "직접 확인한 위반과 두 기록을 연결해야 보이는 이상 징후를 분리합니다.",
+    "Separate a confirmed violation from a sequence that needs two records."
+  ],
+  "opening": [
+    "승인받지 않은 전송이 확인됐습니다. 그런데 앞선 조회 기록이 없다는 이유로 경보가 사라졌습니다. 반대로 승인 여부가 불분명한 전송 직전에 권한이 바뀌었다면 두 사건을 어떻게 연결할까요?",
+    "An unapproved send disappears from the alert queue because a preceding read is missing. In another case a role changed just before a transfer. When should one record suffice, and when should two be linked?"
+  ],
+  "policy": [
+    "직접 확인된 위반은 바로 조사합니다. 그 밖에는 같은 작업에서 권한 변경 뒤 0분 이상 10분 이내에 전송이 있었을 때 조사합니다. 차이는 전송 시각에서 변경 시각을 뺀 값입니다. 음수면 순서가 반대입니다. 연결할 후보가 없다고 확인한 경우는 같은 작업 칸에 0을 넣습니다.",
+    "Investigate a confirmed violation immediately. Also investigate a send zero to ten minutes inclusive after a role change on the same job. Subtract change time from send time. A negative gap reverses the order. A verified absence of candidates counts as no match."
+  ],
+  "labels": [
+    [
+      "조사",
+      "대기열 제외"
+    ],
+    [
+      "Investigate",
+      "Keep off queue"
+    ]
+  ],
+  "controls": [
+    "AU-6",
+    "AU-8",
+    "SI-4"
+  ],
+  "more": [],
+  "collection": 8,
+  "order": 4,
+  "sequence": "08",
+  "slug": "event-link",
+  "fields": [
+    "violation",
+    "same_job",
+    "gap"
+  ],
+  "columns": [
+    [
+      "확인된 위반",
+      "같은 작업",
+      "시각 차이(분)"
+    ],
+    [
+      "Confirmed violation",
+      "Same job",
+      "Gap in minutes"
+    ]
+  ],
+  "rules": {
+    "1": "violation",
+    "2": "same_job AND gap BETWEEN 0 AND 10",
+    "3": "violation OR (same_job AND gap BETWEEN 0 AND 10)"
+  },
+  "methods": {
+    "1": [
+      "위반 기록만",
+      "Confirmed events only"
+    ],
+    "2": [
+      "연결 기록만",
+      "Sequences only"
+    ],
+    "3": [
+      "둘 중 하나",
+      "Either signal"
+    ]
+  },
+  "cases": {
+    "A": [
+      "직접 확인한 전송",
+      "Confirmed transfer"
+    ],
+    "B": [
+      "경계 시각 재시도",
+      "Retry at the boundary"
+    ],
+    "C": [
+      "지연 전송",
+      "Late transfer"
+    ],
+    "D": [
+      "다른 작업",
+      "Other job"
+    ],
+    "E": [
+      "전송 후 변경",
+      "Change after send"
+    ],
+    "F": [
+      "연결 키 누락",
+      "Missing job key"
+    ],
+    "G": [
+      "키 복구",
+      "Key recovered"
+    ],
+    "H": [
+      "지연 수집 중 위반",
+      "Violation during log lag"
+    ],
+    "I": [
+      "같은 분에 변경 후 전송",
+      "Ordered within a minute"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      0,
+      null
+    ],
+    "B": [
+      0,
+      1,
+      10
+    ],
+    "C": [
+      0,
+      1,
+      11
+    ],
+    "D": [
+      0,
+      0,
+      2
+    ],
+    "E": [
+      0,
+      1,
+      -1
+    ],
+    "F": [
+      0,
+      null,
+      5
+    ],
+    "G": [
+      0,
+      1,
+      5
+    ],
+    "H": [
+      1,
+      null,
+      null
+    ],
+    "I": [
+      0,
+      1,
+      0
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "1",
+    "C": "0",
+    "D": "0",
+    "E": "0",
+    "F": "?",
+    "G": "1",
+    "H": "1",
+    "I": "1"
+  }
+}
