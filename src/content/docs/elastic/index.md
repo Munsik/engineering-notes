@@ -20,7 +20,7 @@ Elastic Stack은 데이터를 수집하고, 저장하고, 검색하고, 시각�
 | 구성 요소 | 하는 일 | 주로 다루는 시리즈 |
 | --- | --- | --- |
 | Elasticsearch | 데이터 저장, 검색, 분석. 여러 노드로 클러스터를 구성하고 index를 shard 단위로 나눠 저장 | [데이터 설계](../data/), [안정성 운영](../operations/), [검색](../search/), [보안과 접근 통제](../access/) |
-| Kibana | UI, dashboard, alerting rule, Agent Builder와 Workflows, Stack 관리 | [변경 관리](../change/), [Alerting 설계](../detection/), [Anomaly Detection in Production](../ml/anomaly-detection/), [검색](../search/) |
+| Kibana | UI, dashboard, alerting rule, Agent Builder와 Workflows, Stack 관리 | [변경 관리](../change/), [Alerting 설계](../detection/), [Anomaly Detection in Production](../ml/anomaly-detection/), [검색](../search/), [보안 탐지 설계](../security-detection/) |
 | Elastic Agent와 Fleet | 호스트에서 로그, 메트릭, 보안 데이터를 수집하는 agent와 중앙 관리 도구 | [수집](../ingest/), [변경 관리](../change/) |
 | Logstash | 데이터 변환과 중계 | [수집](../ingest/) |
 | Elastic Inference Service(EIS) | embedding, rerank, LLM을 ML node 없이 쓰는 Elastic Cloud 서비스 | [검색](../search/) |
@@ -49,6 +49,7 @@ flowchart LR
 | [변경 관리](../change/) | 업그레이드, 구성 변경, template과 pipeline, Kibana 객체를 롤백할 수 있게 바꾸고 코드로 관리하는 방법, 9.5에서 9.6으로 올릴 때 바뀌는 기본 동작 |
 | [Anomaly Detection in Production](../ml/anomaly-detection/) | ML anomaly detection의 job 설계, 결과 해석, noise 처리, 운영 루프, job이 많을 때 |
 | [Alerting 설계](../detection/) | alert가 오지 않을 때 정상인지 고장인지 구분하는 rule 설계: no-data 처리, 늦게 들어오는 데이터, rule 실행 실패와 알림 경로 감시, Classic에서 Universal Alerting으로 옮길 때 달라지는 동작 |
+| [보안 탐지 설계](../security-detection/) | SIEM 탐지 시나리오 선정, 경보 분류, 같은 20건에 조건을 바꿔 가며 정탐·오탐·미탐 비교 |
 | [검색](../search/) | query language 고르기, Query DSL과 ES\|QL, 한국어 분석기(Nori)와 Synonyms API, semantic search와 RAG의 검색 계층, context 조립, 모델 의존성, Agent Builder와 Workflows 운영 |
 | [보안과 접근 통제](../access/) | role과 space 설계, DLS와 FLS, audit log, API key 수명 관리, 보안성 심의 대응 |
 

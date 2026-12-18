@@ -1,0 +1,246 @@
+{
+  "decisions": {
+    "E1": [
+      "high",
+      "high"
+    ],
+    "E2": [
+      "high",
+      "high"
+    ],
+    "E3": [
+      "no_hit",
+      "no_hit"
+    ],
+    "E4": [
+      "blocked",
+      "blocked"
+    ],
+    "E5": [
+      "no_hit",
+      "no_hit"
+    ],
+    "E6": [
+      "review",
+      "review"
+    ],
+    "E7": [
+      "no_hit",
+      "no_hit"
+    ],
+    "I1": [
+      "high",
+      "high"
+    ],
+    "I2": [
+      "no_hit",
+      "no_hit"
+    ],
+    "I3": [
+      "high",
+      "high"
+    ],
+    "I4": [
+      "high",
+      "high"
+    ],
+    "I5": [
+      "review",
+      "high"
+    ],
+    "I6": [
+      "blocked",
+      "blocked"
+    ],
+    "I7": [
+      "no_hit",
+      "no_hit"
+    ],
+    "A1": [
+      "high",
+      "high"
+    ],
+    "A2": [
+      "blocked",
+      "blocked"
+    ],
+    "A3": [
+      "no_hit",
+      "no_hit"
+    ],
+    "A4": [
+      "high",
+      "high"
+    ],
+    "A5": [
+      "high",
+      "high"
+    ],
+    "A6": [
+      "review",
+      "review"
+    ]
+  },
+  "rules": {
+    "": [
+      "E1",
+      "E2",
+      "E3",
+      "E5",
+      "E7",
+      "I1",
+      "I2",
+      "I3",
+      "I4",
+      "I5",
+      "I7",
+      "A1",
+      "A3",
+      "A4",
+      "A5",
+      "A6"
+    ],
+    "approval": [
+      "E1",
+      "E2",
+      "I1",
+      "I3",
+      "I4",
+      "A1",
+      "A4",
+      "A5"
+    ],
+    "personal": [
+      "I1",
+      "I5"
+    ],
+    "read": [
+      "E2",
+      "E3",
+      "E5",
+      "E7",
+      "I2",
+      "I3",
+      "I4",
+      "I5",
+      "I7",
+      "A1",
+      "A3",
+      "A6"
+    ],
+    "bulk": [
+      "E2",
+      "E3",
+      "I2",
+      "I3",
+      "A3"
+    ],
+    "path": [
+      "E2",
+      "E3",
+      "I2",
+      "A3",
+      "A4"
+    ],
+    "approval,personal": [
+      "E1",
+      "E2",
+      "I1",
+      "I3",
+      "I4",
+      "I5",
+      "A1",
+      "A4",
+      "A5"
+    ],
+    "approval,read": [
+      "E2",
+      "I3",
+      "I4",
+      "A1"
+    ],
+    "approval,bulk": [
+      "E2",
+      "I3"
+    ],
+    "approval,path": [
+      "E2",
+      "A4"
+    ],
+    "personal,read": [
+      "I5"
+    ],
+    "personal,bulk": [],
+    "personal,path": [],
+    "read,bulk": [
+      "E2",
+      "E3",
+      "I2",
+      "I3",
+      "A3"
+    ],
+    "read,path": [
+      "E2",
+      "E3",
+      "I2",
+      "A3"
+    ],
+    "bulk,path": [
+      "E2",
+      "E3",
+      "I2",
+      "A3"
+    ],
+    "approval,personal,read": [
+      "E2",
+      "I3",
+      "I4",
+      "I5",
+      "A1"
+    ],
+    "approval,personal,bulk": [
+      "E2",
+      "I3"
+    ],
+    "approval,personal,path": [
+      "E2",
+      "A4"
+    ],
+    "approval,read,bulk": [
+      "E2",
+      "I3"
+    ],
+    "approval,read,path": [
+      "E2"
+    ],
+    "approval,bulk,path": [
+      "E2"
+    ],
+    "personal,read,bulk": [],
+    "personal,read,path": [],
+    "personal,bulk,path": [],
+    "read,bulk,path": [
+      "E2",
+      "E3",
+      "I2",
+      "A3"
+    ],
+    "approval,personal,read,bulk": [
+      "E2",
+      "I3"
+    ],
+    "approval,personal,read,path": [
+      "E2"
+    ],
+    "approval,personal,bulk,path": [
+      "E2"
+    ],
+    "approval,read,bulk,path": [
+      "E2"
+    ],
+    "personal,read,bulk,path": [],
+    "approval,personal,read,bulk,path": [
+      "E2"
+    ]
+  }
+}

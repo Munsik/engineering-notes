@@ -1,7 +1,7 @@
 ---
 title: Elastic Stack
 description: Design and operating decisions for building and running Search, Observability and Security on the Elastic Stack, organized into series by business problem.
-translatedFrom: 5cb0bd40052b9b79fe36dbfbb5cdde8a64c91420
+translatedFrom: ace4fadbb9f2bf790c24078f42587d637fbb8745
 ---
 
 Elastic delivers Search, Observability and Security on top of a single engine, Elasticsearch ([Elastic](https://www.elastic.co/)). The use cases differ, but all of them collect, store and search data, so most operating problems are shared: shard design, ingest architecture, incident response, change management.
@@ -21,7 +21,7 @@ The Elastic Stack is a set of products for collecting, storing, searching and vi
 | Component | What it does | Main series |
 | --- | --- | --- |
 | Elasticsearch | Stores, searches and analyzes data. Runs as a cluster of nodes and stores each index as shards | [Data design](../data/), [Operations](../operations/), [Search](../search/), [Security and access control](../access/) |
-| Kibana | UI, dashboards, alerting rules, Agent Builder and Workflows, Stack management | [Change management](../change/), [Alerting design](../detection/), [Anomaly Detection in Production](../ml/anomaly-detection/), [Search](../search/) |
+| Kibana | UI, dashboards, alerting rules, Agent Builder and Workflows, Stack management | [Change management](../change/), [Alerting design](../detection/), [Anomaly Detection in Production](../ml/anomaly-detection/), [Search](../search/), [Security detection engineering](../security-detection/) |
 | Elastic Agent and Fleet | An agent that collects logs, metrics and security data from hosts, and the tool that manages agents centrally | [Ingest](../ingest/), [Change management](../change/) |
 | Logstash | Transforms and relays data | [Ingest](../ingest/) |
 | Elastic Inference Service (EIS) | An Elastic Cloud service for embeddings, reranking and LLMs without ML nodes | [Search](../search/) |
@@ -50,6 +50,7 @@ flowchart LR
 | [Change management](../change/) | Making upgrades, configuration changes, templates and pipelines, and Kibana objects reversible, and managing them as code; default behavior that changes when upgrading from 9.5 to 9.6 |
 | [Anomaly Detection in Production](../ml/anomaly-detection/) | Job design, reading results, handling noise, the operating loop and running many jobs for ML anomaly detection |
 | [Alerting design](../detection/) | Rules you can trust when they stay quiet: no-data handling, late data, and monitoring rule execution and notification paths; what behaves differently when moving from Classic to Universal Alerting |
+| [Security detection engineering](../security-detection/) | Choose SIEM use cases, triage alerts and compare rule conditions on the same 20 cases |
 | [Search](../search/) | Choosing a query language, Query DSL and ES\|QL, Korean analysis (Nori) and the Synonyms API, the retrieval layer for semantic search and RAG, context assembly, model dependency, running Agent Builder and Workflows |
 | [Security and access control](../access/) | Role and space design, DLS and FLS, audit logs, API key lifecycle, answering security review questions |
 

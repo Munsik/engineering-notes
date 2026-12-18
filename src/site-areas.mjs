@@ -43,7 +43,7 @@ export const siteAreas = [
         [{ label: '저장과 설계', collections: ['data'], en: { label: 'Storage and design' } }],
         [
           { label: '검색', collections: ['search'], en: { label: 'Search' } },
-          { label: '탐지와 알림', collections: ['ml/anomaly-detection', 'detection'], en: { label: 'Detection and alerting' } },
+          { label: '탐지와 알림', collections: ['ml/anomaly-detection', 'detection', 'security-detection'], en: { label: 'Detection and alerting' } },
         ],
       ],
       across: [
@@ -70,6 +70,12 @@ export const siteAreas = [
         axis: '탐지와 알림',
         topic: 'Kibana alerting 설계',
         en: { axis: 'Detection and alerting', topic: 'Kibana alerting design' },
+      },
+      {
+        dir: 'security-detection',
+        axis: '탐지와 알림',
+        topic: 'Elastic Security 보안 탐지 설계',
+        en: { axis: 'Detection and alerting', topic: 'Elastic Security detection engineering' },
       },
       { dir: 'search', axis: '검색', topic: 'Elasticsearch 검색', en: { axis: 'Search', topic: 'Elasticsearch search' } },
       {

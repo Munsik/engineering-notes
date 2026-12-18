@@ -1,0 +1,36 @@
+.sd-lab {
+  --edge: var(--sl-color-gray-5);
+  --ink: var(--sl-color-white);
+  --tone: var(--sl-color-text-accent);
+  --wash: color-mix(in srgb, var(--tone) 8%, var(--sl-color-bg));
+  margin-block: 1.5rem;
+  scroll-margin-top: calc(var(--sl-nav-height) + 2rem);
+  line-height: 1.55;
+  font-size: 0.96rem;
+  overflow-wrap: anywhere;
+}
+.sd-lab form { padding: clamp(.7rem, 3vw, 1.3rem); border: 1px solid var(--edge); border-radius: 12px; }
+.sd-lab .top, .sd-lab .options { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.sd-lab .top { justify-content: space-between; color: var(--ink); font-size: 1.05rem; }
+.sd-lab fieldset { border: none; margin: 1rem 0 .45rem; padding: 0; min-inline-size: 0; }
+.sd-lab legend { padding: 0; margin-bottom: .4rem; font-weight: 600; }
+.sd-lab button, .sd-lab label {
+  font: inherit; font-size: .9rem; color: var(--ink); background: var(--sl-color-bg);
+  cursor: pointer; min-height: 44px; padding: .45rem .75rem; border: 1px solid var(--edge);
+  border-radius: 7px; display: inline-flex; align-items: center; gap: .45rem;
+}
+.sd-lab input { width: 1em; height: 1em; flex: none; margin: 0; accent-color: var(--tone); }
+.sd-lab label:has(:checked), .sd-lab button:hover { background: var(--wash); border-color: var(--tone); color: var(--tone); }
+.sd-lab label:focus-within, .sd-lab button:focus-visible, .sd-lab summary:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+.sd-lab p, .sd-lab ol, .sd-lab details { margin: .75rem 0 0; }
+.sd-lab small { display: block; font-size: .84rem; font-weight: 400; color: var(--sl-color-gray-2); }
+.sd-lab .outcome, .sd-lab .expression, .sd-lab .scores > div { background: var(--wash); padding: .85rem; border-radius: 7px; }
+.sd-lab .outcome { margin-top: 1rem; border-inline-start: 4px solid var(--tone); }
+.sd-lab .outcome[data-status=high] { border-color: #d45338; }
+.sd-lab .outcome[data-status=review] { border-color: #be8919; }
+.sd-lab strong { display: block; font-size: 1.22rem; color: var(--ink); }
+.sd-lab .scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7.4rem, 100%), 1fr)); gap: .55rem; margin-top: .6rem; }
+.sd-lab .scores > div { padding: .6rem; background: var(--sl-color-bg); border: 1px solid var(--edge); }
+.sd-lab summary { cursor: pointer; color: var(--tone); font-weight: 600; padding-block: .6rem; }
+.sd-lab ol { list-style: none; padding: 0; }
+.sd-lab li { padding-block: .6rem; border-top: 1px solid var(--edge); }

@@ -25,3 +25,19 @@ jobs:
       - run: npm run build
       - run: npm run check:links
       - run: npm run check:seo
+      - name: Check detection exercises when their sources change
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet "$BASE_SHA" HEAD -- labs/security-detection public/labs/security-detection src/content/docs/{en/,}security-detection; then
+            exit 0
+          fi
+          node labs/security-detection/test.mjs
+          npm install --prefix "$RUNNER_TEMP/sd-tests" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          mkdir -p "$RUNNER_TEMP/sd-site"
+          ln -s "$PWD/dist" "$RUNNER_TEMP/sd-site/engineering-notes"
+          python3 -m http.server 4719 --bind 127.0.0.1 --directory "$RUNNER_TEMP/sd-site" > "$RUNNER_TEMP/sd-http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4719/engineering-notes/ -o /dev/null
+          NODE_PATH="$RUNNER_TEMP/sd-tests/node_modules" node labs/security-detection/browser.cjs
