@@ -1,3 +1,4 @@
+import '../security-diagrams.mjs';
 // One set of receiver-backed traces, two languages. The page never dispatches jobs.
 const root = document.getElementById('placement-lab');
 const en = document.documentElement.lang === 'en';

@@ -1,3 +1,4 @@
+@import '../security-diagrams.css';
 #placement-lab {
   --edge: var(--sl-color-gray-5);
   --ink: var(--sl-color-text-accent);
@@ -30,3 +31,8 @@
 #placement-lab summary { cursor:pointer; min-height:44px; padding:.6rem 0; font-weight:600 }
 #placement-lab .cp-risk { border-left:4px solid var(--sl-color-orange); background:var(--sl-color-orange-low) }
 #placement-lab details div { font-size:.88rem; padding:.25rem 0 }
+@media (width < 50rem) {
+  .sl-markdown-content:has(#placement-lab) table:has(th:nth-child(4)) :is(th,td):not(:first-child) { white-space:normal }
+  .sl-markdown-content:has(#placement-lab) table { width:100%; display:table; table-layout:fixed }
+  .sl-markdown-content:has(#placement-lab) table :is(td,th):first-child { width:34% }
+}
