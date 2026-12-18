@@ -25,6 +25,11 @@ jobs:
       - run: npm run build
       - run: npm run check:links
       - run: npm run check:seo
+      - name: Verify captures, linked metrics and bilingual version filters
+        working-directory: labs/replay
+        run: |
+          python3 verify.py
+          python3 check_articles.py
       - name: Check detection exercises when their sources change
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

@@ -216,7 +216,7 @@ An explicit guard, `CASE(acked > 0, ROUND(dup * 100.0 / acked, 1), null)`, retur
 
 ## Full ACK coverage can hide gaps
 
-We restarted standalone Filebeat 9.5.5 for each case and divided final output `acked` by UDP `received_events_total`. All twelve combinations of path, load and run returned 100%. Yet when one Logstash target stopped at 8,000 EPS, distinct IDs in Elasticsearch 9.6.0 divided by 64,000 sends reached only 60.19% / 78.22%.
+We restarted standalone Filebeat 9.5.5 for each case and divided final output `acked` by UDP `received_events_total`. All combinations of three paths, two loads and two runs returned 100%. Yet when one Logstash target stopped at 8,000 EPS, distinct IDs in Elasticsearch 9.6.0 divided by 64,000 sends reached only 60.19% / 78.22%.
 
 Output `failed` reached 3,200 each time and 130 / 260 at 500 EPS, where no IDs were missing. Retries contribute to the counter. Avoid adding it to permanent losses. For low ACK coverage inspect output backlog. For high coverage with low delivery, chart gaps and duplicates across the receiver boundary. Zero receives leave the ratio undefined.
 

@@ -9,6 +9,8 @@ These runs support 25 bilingual articles. Values separated by a slash are runs 1
 ```bash
 cd labs/replay
 python3 verify.py
+# After npm run build at the repository root
+python3 check_articles.py
 ```
 
 Python 3.11+ standard library only. [verify.py](verify.py) checks the captured data, including decoding all UDP IDs, reading rule events, comparing seven result sets and recalculating retrieval hits. It checks the committed observations. New runs can change times, counts and rankings. Keep them separate from the published captures.
@@ -29,6 +31,10 @@ Python 3.11+ standard library only. [verify.py](verify.py) checks the captured d
 | search 06, 07, 08 | [retrieval.py](retrieval.py) | `rank1/2`, `answer1/2`, [model digests](results/models.json). Local models, client fusion and alias swaps. |
 | detection 01, 02 | [notify.py](notify.py) | `signal-input`, `notifications`. Sequential independent service names, same schedules and policy. |
 | security-detection 01 | [controls.py](controls.py), [siem.py](siem.py) | `kql1/2`, `siem`. Two synthetic fixtures, four scheduled Custom query rules with no external actions. |
+
+[본문 대조](check_articles.py)는 이 디렉터리에 연결된 25편의 회차별 원본과 실행 파일, 한·영 주요 지표 및 빌드된 홈페이지의 버전·업데이트 분류를 확인합니다. 소수와 두 자리 이상 숫자를 언어별로 대조합니다. 일상적인 수 표현을 일부 정규화하므로 문장 의미나 모든 단일 자릿수까지 자동으로 검증하지는 않습니다. 새 비교를 연결하면 `evidence()`에 원본에서 계산할 지표도 등록하세요.
+
+The PR check runs both commands offline against committed captures. It checks selected results against both languages, compares decimal and multi-digit values in the measured sections and reads the built home metadata. A passing check does not establish experimental independence, causal attribution or semantic equivalence. Add newly linked comparisons to `evidence()`. Live jobs are never started in CI.
 
 ## 실행 조건 / Environment
 

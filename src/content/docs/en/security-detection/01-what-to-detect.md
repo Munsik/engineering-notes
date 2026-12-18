@@ -247,7 +247,7 @@ Use [rule preview](https://www.elastic.co/docs/solutions/security/detect-and-ale
 
 On local Elastic Security 9.6.0 we loaded the same 20 synthetic cases into two fresh indices. Both KQL searches matched the source IDs of alerts from one-minute Custom query rules in both runs. Nine cases needed immediate investigation and two needed review (E6 and A6). The ban on personal destinations put I5 in the immediate queue even though the approval lookup failed.
 
-Against ten labeled losses, immediate investigation had precision 8/9 (88.9%) and recall 8/10 (80%). For low precision inspect authorized cases. For low recall check missing receipts and the unresolved queue. Repeating the same labels cannot estimate production detection rates. We precomputed approval matching and performed no external transfers or blocking.
+Against ten labeled losses, immediate investigation had precision 8/9 (88.9%) and recall 8/10 (80%). For low precision inspect authorized cases. For low recall check missing receipts and the unresolved queue. Repeating the same 20 cases cannot estimate production detection rates. We precomputed approval matching and performed no external transfers or blocking.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [kql1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/kql1.json) · [kql2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/kql2.json) · [siem.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/siem.json)
 
