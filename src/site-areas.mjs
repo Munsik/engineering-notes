@@ -89,6 +89,12 @@ export const siteAreas = [
         topic: '보안 탐지 설계',
         en: { axis: 'SIEM · Security operations', topic: 'Security detection engineering' },
       },
+      {
+        dir: 'security/architecture',
+        axis: '통제 위치와 업무 연속성',
+        topic: '보안 아키텍처',
+        en: { axis: 'Controls and continuity', topic: 'Security architecture' },
+      },
     ],
   },
   // 다음 영역 자리입니다. 주제가 정해지면 주석을 풀고 <dir>/index.md를 draft로 먼저 만듭니다.
