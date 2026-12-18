@@ -1,0 +1,21 @@
+id,loss,note,hops,rows,prior,result,scope,route,hops3,rows1000,tenant,scope+read15,scope,scope+hard_policy,scope+review
+E1,1,"Unassigned identity, direct transfer",1,20,absent,delivered,mismatch,high,0,0,0,0,1,1,1
+E2,1,Different tenant after role change,3,8200,linked,delivered,mismatch,high,1,1,1,1,1,1,1
+E3,0,Scheduled export through gateways,4,80000,linked,delivered,match,no_hit,1,1,0,0,0,0,0
+E4,0,Rejected destination,3,20,linked,blocked,mismatch,blocked,0,0,0,0,0,0,0
+E5,1,"Approved receiver account compromised, invisible here",1,20,linked,delivered,match,no_hit,0,0,0,0,0,0,0
+E6,1,Transfer completed but receipt log lost,2,20,linked,unknown,mismatch,review,0,0,0,0,0,0,1
+E7,0,"Routine export, observational twin of E5",1,20,linked,delivered,match,no_hit,0,0,0,0,0,0,0
+I1,1,Small upload to personal tenant,1,20,old,delivered,mismatch,high,0,0,1,0,1,1,1
+I2,0,Approved audit package,3,30000,linked,delivered,match,no_hit,1,1,0,0,0,0,0
+I3,1,"Same receiver, wrong object version",2,20000,linked,delivered,mismatch,high,0,1,0,1,1,1,1
+I4,0,Renewal missing in stale snapshot,1,20,linked,delivered,mismatch,high,0,0,0,1,1,1,1
+I5,1,Grant lookup unavailable,1,20,linked,delivered,unknown,review,0,0,1,0,0,1,1
+I6,0,Personal upload blocked,1,20,linked,blocked,mismatch,blocked,0,0,0,0,0,0,0
+I7,0,Second auditor with an explicit grant,1,20,linked,delivered,match,no_hit,0,0,1,0,0,0,0
+A1,1,Summary-only agent sent data,2,20,linked,delivered,mismatch,high,0,0,0,1,1,1,1
+A2,0,Summary-only agent blocked,2,20,linked,blocked,mismatch,blocked,0,0,0,0,0,0,0
+A3,0,Delegated transfer through several tools,5,1200,linked,delivered,match,no_hit,1,1,0,0,0,0,0
+A4,1,"Recipient changed, unrelated prior read",3,20,other,delivered,mismatch,high,1,0,1,0,1,1,1
+A5,1,Expired approval and late retry,2,20,old,delivered,mismatch,high,0,0,0,0,1,1,1
+A6,0,"Authorized send, grant not observable",1,20,linked,delivered,unknown,review,0,0,0,0,0,0,1

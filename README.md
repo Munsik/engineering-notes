@@ -21,6 +21,7 @@ the official documentation.
 | Operations | Daily checks, red and yellow health, node failures, full disks, slow clusters, air-gapped checks, the first 30 minutes of an incident |
 | Change management | Upgrades, configuration, templates and pipelines, Kibana objects as code, what can and cannot be rolled back |
 | Alerting and anomaly detection | Alerting you can trust when it is silent, anomaly detection from job design to daily operation |
+| [Security detection engineering](https://munsik.github.io/engineering-notes/en/security-detection/) | Choose SIEM use cases and test how approvals, missing evidence and additional conditions affect triage |
 | Security and access control | Roles and spaces, document and field level security, audit logs, API keys, security review answers |
 
 The `labs/` folder holds the requests, scripts and results behind the notes, so you can rerun them.
@@ -45,6 +46,7 @@ src/content/docs/          사이트 본문 (한국어 원본)
   operations/ change/      안정성 운영, 변경 관리
   detection/ ml/anomaly-detection/   Alerting 설계, Anomaly Detection
   search/ access/          검색, 보안과 접근 통제
+  security-detection/      보안 탐지 설계
   about/                   소개, 원칙
   en/                      영어판 (같은 경로에 1:1)
 src/site-areas.mjs         영역과 컬렉션 목록 (sidebar, 홈 카드, llms.txt, RSS가 여기서 만들어짐)
