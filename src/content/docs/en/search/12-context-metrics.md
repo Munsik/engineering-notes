@@ -1,7 +1,7 @@
 ---
 title: "Using Recall, MRR and nDCG to evaluate RAG retrieval and context"
 description: "The right manual ranked first, but the answer missed the four-hour access limit. Score the same results with six metrics and trace the missing fact to the model input."
-translatedFrom: 5585813a99acb6369d7a519a38dece80db9aae9b
+translatedFrom: da6fd0a2bcb4a1048b934b5ee9581a1e51833804
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
@@ -36,7 +36,7 @@ Each heading in the manual starts a section. For this question (s23), the rubric
 
 `#2` means the second section of the manual. It ranked fourth. The first result mentions approval, but it gives no duration.
 
-**The number after @ is the last rank you score.** At @3, read only the first three rows. Likewise, nDCG@5 scores the first five results and nDCG@10 the first ten. You decide separately how many to send to the model.
+**K, the number after @, is the last rank you score.** At @3, read only the first three rows. Likewise, nDCG@5 scores the first five results and nDCG@10 the first ten. You decide separately how many to send to the model.
 
 ### How one hit earns 1, 0.333 and 0.5
 
@@ -80,9 +80,9 @@ Select **Measured · RRF** in the [exercise](../../../labs/context-metrics/?lang
 
 | Change | Recall | nDCG | Evidence in the input |
 | --- | --- | --- | --- |
-| Start at K 3, send 3 | 0.500 | 0.307 | DBGate only |
-| Raise K to 4, still send 3 | 1.000 | 0.571 | Still just DBGate |
-| Send 4 as well | 1.000 | 0.571 | DBGate and the four-hour default |
+| Start at K=3, send 3 | 0.500 | 0.307 | DBGate only |
+| Set K=4, still send 3 | 1.000 | 0.571 | Still just DBGate |
+| Keep K=4, send 4 | 1.000 | 0.571 | DBGate and the four-hour default |
 
 The scores rise in the second row while the model sees exactly the same text. Only the third row adds the duration. **When an answer omits a fact, compare the search results with the text sent to the model.**
 
@@ -129,7 +129,7 @@ Two relevant sections may offer alternative sources for the same fact. One would
 
 BM25 matches query terms. Vector search looks for similar meaning. RRF combines both rankings. A reranker scores each candidate from RRF by pairing it with the question.
 
-Sections labeled relevant in note 06 earned 1. All others earned 0, including sections no reviewer explicitly judged irrelevant. These are averages over 36 questions with three slots per question.
+Sections labeled relevant in note 06 earned 1. All others earned 0, including sections no reviewer explicitly judged irrelevant. These are averages over 36 questions with three slots per question. P@3 is short for Precision@3.
 
 | Method | Hit Rate@3 | P@3 | Recall@3 | MRR@3 | MAP@3 | nDCG@3 |
 | --- | --- | --- | --- | --- | --- | --- |
