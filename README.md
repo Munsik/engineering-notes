@@ -66,12 +66,6 @@ templates/                 새 글 작성용 템플릿
 planning/                  작업 계획, TO-DO, 용어와 문체 기준 (사이트에 배포되지 않음)
 ```
 
-### 실험·도구·워크숍 등록
-
-[자료 목록](src/site-assets.mjs)에 고유 ID, 한영 제목과 설명, 실행 위치, 함께 읽을 글을 적습니다. 첫 번째 글이 자료에서 돌아갈 기본 경로입니다. 자료 ID는 공유 주소에 쓰이므로 유지하세요. 홈의 문제별 안내는 `paths`, 최근 소식은 `changes`에 등록합니다. 날짜는 해당 변경을 공개한 날을 사용합니다. 다른 저장소의 커밋을 자동으로 발행하지 않습니다.
-
-The [resource catalog](src/site-assets.mjs) drives both languages and article recommendations. Keep IDs stable for shared links. Add a dated entry to `changes` for a published milestone and use `paths` for problem-based navigation. The site reads the catalog at build time. No GitHub API calls are needed in the browser.
-
 ### 글 쓰기
 
 1. `templates/use-case.md`를 복사해 해당 컬렉션 폴더에 둡니다. 템플릿의 섹션은 필수 목차가 아니므로, 주제에 필요 없는 섹션은 지웁니다. 글이 무엇을 담는지는 [이 사이트의 원칙](src/content/docs/about/principles.md)을 따릅니다.
@@ -79,6 +73,12 @@ The [resource catalog](src/site-assets.mjs) drives both languages and article re
 3. 공개할 때 `draft: true`를 지우고 컬렉션 개요(`index.md`)의 상태를 바꿉니다.
 4. 다음에 쓸 글과 진행 상태는 [planning/ROADMAP.md](planning/ROADMAP.md)에서 관리합니다. 출처 기준은 [planning/SOURCES.md](planning/SOURCES.md)를 따릅니다.
 5. 흐름도는 ` ```mermaid ` 코드 블록으로 씁니다. [astro-mermaid](https://github.com/joesaby/astro-mermaid)가 브라우저에서 다이어그램으로 그리고, 라이트/다크 테마를 따라갑니다.
+
+### 실험·도구·워크숍 등록
+
+[자료 목록](src/site-assets.mjs)에 고유 ID, 한영 제목과 설명, 실행 위치, 함께 읽을 글을 적습니다. 첫 번째 글이 자료에서 돌아갈 기본 경로입니다. 자료 ID는 공유 주소에 쓰이므로 유지하세요. 홈의 문제별 안내는 `paths`, 최근 소식은 `changes`에 등록합니다. 날짜는 해당 변경을 공개한 날을 사용합니다. 다른 저장소의 커밋을 자동으로 발행하지 않습니다.
+
+The [resource catalog](src/site-assets.mjs) drives both languages and article recommendations. Keep IDs stable for shared links. Add a dated entry to `changes` for a published milestone and use `paths` for problem-based navigation. The site reads the catalog at build time. No GitHub API calls are needed in the browser.
 
 ### 로컬 실행
 
