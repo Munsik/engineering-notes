@@ -15,6 +15,8 @@ sidebar:
 | [01. 사용자가 할 수 있는 일은 AI 에이전트도 해도 될까?](01-agent-scope/) | [직원의 권한과 요약 작업에 맡긴 범위를 나눠 도구 호출을 판단합니다.](01-agent-scope/#decision-07) |
 | [02. AI 에이전트가 읽은 문서를 어디까지 신뢰해야 할까?](02-document-boundary/) | [문서에서 읽은 요청과 사용자가 직접 맡긴 일을 구분합니다.](02-document-boundary/#decision-18) |
 | [03. 사람이 승인하면 AI 에이전트의 실행을 신뢰할 수 있을까?](03-approval-drift/) | [검토한 문안과 실행 직전의 내용, 대상, 도구를 같은 승인 번호로 대조합니다.](03-approval-drift/#decision-19) |
+| [04. 여러 AI 에이전트가 협업하면 권한은 어떻게 전달해야 할까?](04-delegation-chain/) | [다음 에이전트에게 업무를 넘길 때 최초 위임과 재위임의 범위를 대조합니다.](04-delegation-chain/#decision-29) |
+| [05. AI 에이전트가 실행한 작업은 어디까지 추적할 수 있을까?](05-trace-outcomes/) | [에이전트의 완료 메시지와 도구 응답, 최종 업무 기록을 대조합니다.](05-trace-outcomes/#decision-30) |
 
 ## 자주 받는 질문
 

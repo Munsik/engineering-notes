@@ -1,0 +1,85 @@
+---
+title: "권한이 각각 적절해도 합쳐지면 문제가 될까?"
+description: "서로 다른 계정에 나뉜 기안과 승인 권한을 실제 사용자 기준으로 합쳐 봅니다."
+head:
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/compare.mjs
+  - tag: link
+    attrs:
+      rel: stylesheet
+      href: /engineering-notes/labs/security-decisions/compare.css
+sidebar:
+  label: "03. 권한이 각각 적절해도 합쳐지면 문제가 될까?"
+  order: 3
+related:
+  - security/identity/02-needed-rights
+  - security/identity/01-account-cutoff
+---
+
+구매팀 직원이 구매 요청을 올립니다. 결재자가 휴가를 가면서 같은 직원이 대결 계정도 맡았습니다. 계정 두 개에 역할을 하나씩만 부여했다면 직무 분리 검사를 통과할까요?
+
+[사례별로 직접 판단하기](#decision-23) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/plan.json)
+
+## 실습에서 확인할 조건
+
+<section id="decision-23" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;계정 번호만&quot;, &quot;사람 기준&quot;, &quot;사람과 대상 및 기간&quot;]" data-outcomes="[&quot;충돌&quot;, &quot;충돌 없음&quot;, &quot;판단 보류&quot;]" data-start="1">
+
+**한 사람이 두 권한을 동시에 행사할 수 있나?**
+
+한 행은 두 역할의 조합입니다. 같은 사람이 같은 구매 범위에서 동시에 기안과 승인을 할 수 있으면 충돌입니다. 기안권과 승인권이 각각 있다고 가정합니다. 실제로 자기 요청을 승인했는지는 별도 거래 기록이 필요합니다.
+
+표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+
+| 사례 | 판단에 쓸 기록 |
+| --- | --- |
+| 한 계정의 두 역할 (A) | 같은 계정 1 · 같은 사람 1 · 대상 겹침 1 · 기간 겹침 1 |
+| 대결 계정 (B) | 같은 계정 0 · 같은 사람 1 · 대상 겹침 1 · 기간 겹침 1 |
+| 서로 다른 담당자 (C) | 같은 계정 0 · 같은 사람 0 · 대상 겹침 1 · 기간 겹침 1 |
+| 다른 사업장 (D) | 같은 계정 0 · 같은 사람 1 · 대상 겹침 0 · 기간 겹침 1 |
+| 인사 이동 뒤 정리 (E) | 같은 계정 0 · 같은 사람 1 · 대상 겹침 1 · 기간 겹침 0 |
+| 계정 연결 누락 (F) | 같은 계정 0 · 같은 사람 미확인 · 대상 겹침 1 · 기간 겹침 1 |
+| 연결 복구 후 재검토 (G) | 같은 계정 0 · 같은 사람 1 · 대상 겹침 1 · 기간 겹침 1 |
+
+<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+
+</section>
+
+## 기준을 바꾼 결과
+
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+
+| 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
+| --- | --- | --- |
+| 계정 번호만 | 충돌 1 · 충돌 없음 6 · 판단 보류 0 | B, F, G |
+| 사람 기준 | 충돌 5 · 충돌 없음 1 · 판단 보류 1 | D, E |
+| 사람과 대상 및 기간 | 충돌 3 · 충돌 없음 3 · 판단 보류 1 | 없음 |
+
+한 계정의 두 역할(A)은 계정 번호만으로도 찾습니다. 대결 계정(B)은 같은 직원이 기안 계정과 대결 계정을 따로 쓰므로 빠집니다. 결재 화면에서 두 계정이 다른 이름으로 보여도 승인 주체는 같을 수 있습니다.
+
+사람 기준으로 합치면 다른 사업장(D)과 인사 이동 뒤 기간이 겹치지 않는 경우(E)도 표시됩니다. 이번 규칙이 금지한 조합은 같은 구매 건에 동시에 행사할 수 있는 권한입니다.
+
+## 업무에 적용할 때
+
+```mermaid
+flowchart TD
+  Z{"판단할 근거가 충분한가?"} -->|아니요| W["보류 후 기록 확인"]
+  Z -->|예| A{"한 사람이 두 권한을 동시에 행사할 수 있나?"}
+  A -->|예| B["구매 대상이 겹치는지 확인"]
+  A -->|아니요| C["대결 기간과 연결 정보 재확인"]
+```
+
+구매 책임자는 대결 기간 중 두 권한이 겹치는 요청을 다른 승인자에게 배정합니다. 계정 관리자는 대결 종료 후 위임을 회수하고 기존 결재함에서도 승인이 거절되는지 확인합니다.
+
+직무 조합 자체를 금지한 조직에서는 사업장이 달라도 충돌입니다. 계정 연결이 불명확하면 사람을 단정하지 말고 인사 기준 번호와 위임 이력을 먼저 대조합니다.
+
+## 실험 기록과 근거
+
+Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 CSV는 바이트 단위로 일치했습니다. 작성자가 사례와 기준을 함께 설계해 운영 환경에서의 정확도는 알 수 없습니다.
+
+[재현 방법](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/run2/observations.csv)
+
+2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+
+[NIST SP 800-53 Rev. 5 (5.2.0) · AC-5, AC-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
