@@ -18,6 +18,8 @@ sidebar:
 - Elastic Agent, Fleet, Logstash, Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - failure store는 Stack 9.1 GA, Data Set Quality는 beta입니다.
 - ES|QL 예시와 대조 스크립트는 [`labs/ingest/reconciliation/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/reconciliation)에 있습니다.
+
+2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## 대조 구간
@@ -74,7 +76,7 @@ PUT _ingest/pipeline/add-event-ingested
 
 소스가 순번이나 고유 ID를 넣어 준다면 가장 정확하게 셀 수 있습니다. 시험 송신기([`labs/ingest/_sender/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/_sender))는 `labels.seq`에 순번, `labels.run`에 시험 이름을 넣습니다.
 
-유실과 중복을 한 번에 셉니다.
+첫 순번과 마지막 순번을 모두 받았을 때만 다음 식으로 전체 유실을 셀 수 있습니다.
 
 ```sql
 FROM logs-lab.syslog-*
@@ -86,7 +88,32 @@ FROM logs-lab.syslog-*
 
 lab(9.5.5)에서 순번 1부터 20000까지 중 5001에서 5300을 빼고, 12001에서 12050은 두 번 넣어 확인했습니다. 결과는 `received` 19700, `duplicated` 50, `expected` 20000, `missing` 300입니다.
 
-실제 수집 경로(송신기 → UDP → Agent 2대 → Logstash 2대 → Elasticsearch)에서도 같은 query로 셌습니다. 초당 2,000건을 25분 보낸 `cap-11`은 `expected` 3,000,000, `received` 2,608,967, `duplicated` 0이었습니다. 송신기가 기록한 송신 건수와 `expected`가 같아서, 빠진 391,033건이 모두 송신 이후 구간에서 생겼다는 것을 알 수 있습니다. 분 단위로 나누어 보면 Agent 출력을 Logstash로 바꾼 시점부터 유실률이 올라갑니다. 자세한 결과는 [04](../04-syslog-udp/#lab에서-본-것)에 있습니다.
+### 10건을 보내고 10건을 받아도 2건이 빠지는 경우
+
+1번부터 10번까지 보냈는데 `2, 3, 4, 4, 4, 5, 6, 7, 8, 9`가 도착했습니다. 1과 10이 빠지고 4가 두 번 더 왔습니다. 위 식은 2번부터 9번까지만 보고 **누락 0건**이라고 합니다. 송신 범위를 알면 그 범위로 제한한 뒤 [순번별로 묶어](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by) 셉니다. 아래의 1, 10, 기대 건수 10은 송신 기록에 맞춥니다.
+
+```sql
+FROM logs-lab.syslog-*
+| WHERE labels.run == "run-01"
+| WHERE labels.seq >= 1 AND labels.seq <= 10
+| STATS copies = COUNT(*) BY labels.seq
+| STATS received = COUNT(*), stored = SUM(copies), duplicated = SUM(CASE(copies > 1, 1, 0))
+| EVAL missing = 10 - received, extra = COALESCE(stored, 0::long) - received
+| KEEP received, stored, duplicated, missing, extra
+```
+
+| ECH 9.6.0에서 새 index로 두 번 실행 | 관측 범위 기준 누락 | 송신 범위 기준 누락 | 초과 사본 |
+| --- | ---: | ---: | ---: |
+| 정상 | 0 | 0 | 0 |
+| 양끝 누락, 4가 세 번 | 0 | 2 | 2 |
+| 5와 9 누락, 4가 세 번 | 2 | 2 | 2 |
+| 양끝 누락 사례에 11 추가 | 1 | 2 | 2 |
+
+두 회차의 모든 건수가 같았습니다. `received`는 범위 안에서 받은 고유 순번 수, `duplicated`는 두 번 이상 온 순번의 수(여기서는 1), `extra`는 저장 건수에서 고유 순번 수를 뺀 값입니다. 양끝 누락 사례의 실제 수집률은 8/10, **80%**입니다. 누락이 크면 구간별 카운터를, 초과 사본이 많으면 재전송과 ID 생성을 확인합니다. 11처럼 범위 밖인 값은 별도로 조사합니다. 이 실험은 색인된 데이터로 계산식을 검증했습니다. 네트워크 유실은 주입하지 않았습니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-sequence.json)
+
+### 수집 경로에서 확인한 예
+
+실제 수집 경로(송신기 → UDP → Agent 2대 → Logstash 2대 → Elasticsearch)에서는 위의 첫 번째 식으로 셌습니다. 초당 2,000건을 25분 보낸 `cap-11`은 `expected` 3,000,000, `received` 2,608,967, `duplicated` 0이었습니다. 송신기가 기록한 송신 건수와 `expected`가 같아서, 빠진 391,033건이 모두 송신 이후 구간에서 생겼다는 것을 알 수 있습니다. 분 단위로 나누어 보면 Agent 출력을 Logstash로 바꾼 시점부터 유실률이 올라갑니다. 자세한 결과는 [04](../04-syslog-udp/#lab에서-본-것)에 있습니다.
 
 ```sql
 FROM logs-lab.syslog-*
@@ -97,7 +124,7 @@ FROM logs-lab.syslog-*
 | SORT m
 ```
 
-빠진 구간을 1,000건 단위로 찾습니다.
+분별 식은 중복이 없을 때 각 분에 관측된 양끝 사이의 빈자리만 셉니다. 통째로 사라진 분이나 경계 누락은 송신 기록과 대조하세요. 1,000건 묶음도 전부 빠지면 행 자체가 없습니다.
 
 ```sql
 FROM logs-lab.syslog-*

@@ -1,0 +1,824 @@
+[
+  [
+    {
+      "jobs": [
+        {
+          "job_id": "enlab-1218-b7e2-r1-15m",
+          "data_counts": {
+            "processed_record_count": 4032
+          },
+          "model_size_stats": {
+            "model_bytes": 27312128,
+            "memory_status": "ok"
+          },
+          "state": "closed"
+        },
+        {
+          "job_id": "enlab-1218-b7e2-r1-1h",
+          "data_counts": {
+            "processed_record_count": 4032
+          },
+          "model_size_stats": {
+            "model_bytes": 27250688,
+            "memory_status": "ok"
+          },
+          "state": "closed"
+        },
+        {
+          "job_id": "enlab-1218-b7e2-r1-5m",
+          "data_counts": {
+            "processed_record_count": 4032
+          },
+          "model_size_stats": {
+            "model_bytes": 27381760,
+            "memory_status": "ok"
+          },
+          "state": "closed"
+        },
+        {
+          "job_id": "enlab-1218-b7e2-r1-dual",
+          "data_counts": {
+            "processed_record_count": 4032
+          },
+          "model_size_stats": {
+            "model_bytes": 27385856,
+            "memory_status": "ok"
+          },
+          "state": "closed"
+        },
+        {
+          "job_id": "enlab-1218-b7e2-r1-skip",
+          "data_counts": {
+            "processed_record_count": 4032
+          },
+          "model_size_stats": {
+            "model_bytes": 27328512,
+            "memory_status": "ok"
+          },
+          "state": "closed"
+        }
+      ]
+    },
+    {
+      "count": 12,
+      "records": [
+        {
+          "record_score": 9.261984855623146,
+          "initial_record_score": 9.261984855623146,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797447300000,
+          "typical": [
+            55.36714582641773
+          ],
+          "actual": [
+            50
+          ]
+        },
+        {
+          "record_score": 12.211038830522329,
+          "initial_record_score": 12.211038830522329,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797447000000,
+          "typical": [
+            52.134132161369195
+          ],
+          "actual": [
+            54
+          ]
+        },
+        {
+          "record_score": 15.504758362850579,
+          "initial_record_score": 15.504758362850579,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797446700000,
+          "typical": [
+            57.26195360776064
+          ],
+          "actual": [
+            58
+          ]
+        },
+        {
+          "record_score": 19.44620701392331,
+          "initial_record_score": 19.44620701392331,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797446400000,
+          "typical": [
+            54.82442485021415
+          ],
+          "actual": [
+            51
+          ]
+        },
+        {
+          "record_score": 24.22291628023191,
+          "initial_record_score": 24.22291628023191,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797446100000,
+          "typical": [
+            51.83169550499252
+          ],
+          "actual": [
+            55
+          ]
+        },
+        {
+          "record_score": 30.091625738987148,
+          "initial_record_score": 30.091625738987148,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797445800000,
+          "typical": [
+            58.611842198733285
+          ],
+          "actual": [
+            59
+          ]
+        },
+        {
+          "record_score": 37.333829625151246,
+          "initial_record_score": 37.333829625151246,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797445500000,
+          "typical": [
+            55.741179458650514
+          ],
+          "actual": [
+            52
+          ]
+        },
+        {
+          "record_score": 46.42853603906788,
+          "initial_record_score": 46.42853603906788,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797445200000,
+          "typical": [
+            52.82809859951079
+          ],
+          "actual": [
+            56
+          ]
+        },
+        {
+          "record_score": 58.09563524595936,
+          "initial_record_score": 58.09563524595936,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444900000,
+          "typical": [
+            59.726754244612955
+          ],
+          "actual": [
+            60
+          ]
+        },
+        {
+          "record_score": 85.03297,
+          "initial_record_score": 90.64813256029979,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444600000,
+          "typical": [
+            56.29473285762014
+          ],
+          "actual": [
+            203
+          ]
+        },
+        {
+          "record_score": 94.88883,
+          "initial_record_score": 90.64813256029979,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444300000,
+          "typical": [
+            55.42540841383165
+          ],
+          "actual": [
+            207
+          ]
+        },
+        {
+          "record_score": 94.88883,
+          "initial_record_score": 90.64813256029979,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444000000,
+          "typical": [
+            52.937834720977705
+          ],
+          "actual": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "count": 4,
+      "records": [
+        {
+          "record_score": 5.378082333846203,
+          "initial_record_score": 5.378082333846203,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797446700000,
+          "typical": [
+            54.44988685831541
+          ],
+          "actual": [
+            54
+          ]
+        },
+        {
+          "record_score": 13.11739186629183,
+          "initial_record_score": 13.11739186629183,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797445800000,
+          "typical": [
+            54.73198054211153
+          ],
+          "actual": [
+            55.00000000000001
+          ]
+        },
+        {
+          "record_score": 25.208887271418916,
+          "initial_record_score": 25.208887271418916,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444900000,
+          "typical": [
+            56.286422111633925
+          ],
+          "actual": [
+            56
+          ]
+        },
+        {
+          "record_score": 94.88883,
+          "initial_record_score": 90.64813256029979,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444000000,
+          "typical": [
+            53.62542601693663
+          ],
+          "actual": [
+            203.33333333333334
+          ]
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "records": [
+        {
+          "record_score": 92.49449870362811,
+          "initial_record_score": 92.49449870362811,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444000000,
+          "typical": [
+            54.82706199572533
+          ],
+          "actual": [
+            92.08333333333331
+          ]
+        }
+      ]
+    },
+    {
+      "count": 3,
+      "records": [
+        {
+          "record_score": 32.00110902917785,
+          "initial_record_score": 32.00110902917785,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797446700000,
+          "typical": [
+            54.44988685831541
+          ],
+          "actual": [
+            54
+          ]
+        },
+        {
+          "record_score": 76.01739562135283,
+          "initial_record_score": 76.01739562135283,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797445800000,
+          "typical": [
+            54.73198054211153
+          ],
+          "actual": [
+            55.00000000000001
+          ]
+        },
+        {
+          "record_score": 94.85354402699771,
+          "initial_record_score": 94.85354402699771,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444900000,
+          "typical": [
+            56.286422111633925
+          ],
+          "actual": [
+            56
+          ]
+        }
+      ]
+    },
+    {
+      "count": 5,
+      "records": [
+        {
+          "record_score": 5.378082333846203,
+          "initial_record_score": 5.378082333846203,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797446700000,
+          "typical": [
+            54.44988685831541
+          ],
+          "actual": [
+            54
+          ]
+        },
+        {
+          "record_score": 13.11739186629183,
+          "initial_record_score": 13.11739186629183,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797445800000,
+          "typical": [
+            54.73198054211153
+          ],
+          "actual": [
+            55.00000000000001
+          ]
+        },
+        {
+          "record_score": 25.208887271418916,
+          "initial_record_score": 25.208887271418916,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444900000,
+          "typical": [
+            56.286422111633925
+          ],
+          "actual": [
+            56
+          ]
+        },
+        {
+          "record_score": 94.88883,
+          "initial_record_score": 90.64813256029979,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444000000,
+          "typical": [
+            53.62542601693663
+          ],
+          "actual": [
+            203.33333333333334
+          ]
+        },
+        {
+          "record_score": 94.88883,
+          "initial_record_score": 90.64813256029979,
+          "detector_index": 1,
+          "is_interim": false,
+          "timestamp": 1797444000000,
+          "typical": [
+            1.001347550155296
+          ],
+          "actual": [
+            26
+          ]
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "jobs": [
+        {
+          "job_id": "enlab-1218-b7e2-r2-15m",
+          "data_counts": {
+            "processed_record_count": 4032
+          },
+          "model_size_stats": {
+            "model_bytes": 27570176,
+            "memory_status": "ok"
+          },
+          "state": "closed"
+        },
+        {
+          "job_id": "enlab-1218-b7e2-r2-1h",
+          "data_counts": {
+            "processed_record_count": 4032
+          },
+          "model_size_stats": {
+            "model_bytes": 27291648,
+            "memory_status": "ok"
+          },
+          "state": "closed"
+        },
+        {
+          "job_id": "enlab-1218-b7e2-r2-5m",
+          "data_counts": {
+            "processed_record_count": 4032
+          },
+          "model_size_stats": {
+            "model_bytes": 27475968,
+            "memory_status": "ok"
+          },
+          "state": "closed"
+        },
+        {
+          "job_id": "enlab-1218-b7e2-r2-dual",
+          "data_counts": {
+            "processed_record_count": 4032
+          },
+          "model_size_stats": {
+            "model_bytes": 27586560,
+            "memory_status": "ok"
+          },
+          "state": "closed"
+        },
+        {
+          "job_id": "enlab-1218-b7e2-r2-skip",
+          "data_counts": {
+            "processed_record_count": 4032
+          },
+          "model_size_stats": {
+            "model_bytes": 27316224,
+            "memory_status": "ok"
+          },
+          "state": "closed"
+        }
+      ]
+    },
+    {
+      "count": 12,
+      "records": [
+        {
+          "record_score": 9.261984855623146,
+          "initial_record_score": 9.261984855623146,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797447300000,
+          "typical": [
+            55.36714582641773
+          ],
+          "actual": [
+            50
+          ]
+        },
+        {
+          "record_score": 12.211038830522329,
+          "initial_record_score": 12.211038830522329,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797447000000,
+          "typical": [
+            52.134132161369195
+          ],
+          "actual": [
+            54
+          ]
+        },
+        {
+          "record_score": 15.504758362850579,
+          "initial_record_score": 15.504758362850579,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797446700000,
+          "typical": [
+            57.26195360776064
+          ],
+          "actual": [
+            58
+          ]
+        },
+        {
+          "record_score": 19.44620701392331,
+          "initial_record_score": 19.44620701392331,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797446400000,
+          "typical": [
+            54.82442485021415
+          ],
+          "actual": [
+            51
+          ]
+        },
+        {
+          "record_score": 24.22291628023191,
+          "initial_record_score": 24.22291628023191,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797446100000,
+          "typical": [
+            51.83169550499252
+          ],
+          "actual": [
+            55
+          ]
+        },
+        {
+          "record_score": 30.091625738987148,
+          "initial_record_score": 30.091625738987148,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797445800000,
+          "typical": [
+            58.611842198733285
+          ],
+          "actual": [
+            59
+          ]
+        },
+        {
+          "record_score": 37.333829625151246,
+          "initial_record_score": 37.333829625151246,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797445500000,
+          "typical": [
+            55.741179458650514
+          ],
+          "actual": [
+            52
+          ]
+        },
+        {
+          "record_score": 46.42853603906788,
+          "initial_record_score": 46.42853603906788,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797445200000,
+          "typical": [
+            52.82809859951079
+          ],
+          "actual": [
+            56
+          ]
+        },
+        {
+          "record_score": 58.09563524595936,
+          "initial_record_score": 58.09563524595936,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444900000,
+          "typical": [
+            59.726754244612955
+          ],
+          "actual": [
+            60
+          ]
+        },
+        {
+          "record_score": 85.03297,
+          "initial_record_score": 90.64813256029979,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444600000,
+          "typical": [
+            56.29473285762014
+          ],
+          "actual": [
+            203
+          ]
+        },
+        {
+          "record_score": 94.88883,
+          "initial_record_score": 90.64813256029979,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444300000,
+          "typical": [
+            55.42540841383165
+          ],
+          "actual": [
+            207
+          ]
+        },
+        {
+          "record_score": 94.88883,
+          "initial_record_score": 90.64813256029979,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444000000,
+          "typical": [
+            52.937834720977705
+          ],
+          "actual": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "count": 4,
+      "records": [
+        {
+          "record_score": 5.378082333846203,
+          "initial_record_score": 5.378082333846203,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797446700000,
+          "typical": [
+            54.44988685831541
+          ],
+          "actual": [
+            54
+          ]
+        },
+        {
+          "record_score": 13.11739186629183,
+          "initial_record_score": 13.11739186629183,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797445800000,
+          "typical": [
+            54.73198054211153
+          ],
+          "actual": [
+            55.00000000000001
+          ]
+        },
+        {
+          "record_score": 25.208887271418916,
+          "initial_record_score": 25.208887271418916,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444900000,
+          "typical": [
+            56.286422111633925
+          ],
+          "actual": [
+            56
+          ]
+        },
+        {
+          "record_score": 94.88883,
+          "initial_record_score": 90.64813256029979,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444000000,
+          "typical": [
+            53.62542601693663
+          ],
+          "actual": [
+            203.33333333333334
+          ]
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "records": [
+        {
+          "record_score": 92.49449870362811,
+          "initial_record_score": 92.49449870362811,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444000000,
+          "typical": [
+            54.82706199572533
+          ],
+          "actual": [
+            92.08333333333331
+          ]
+        }
+      ]
+    },
+    {
+      "count": 3,
+      "records": [
+        {
+          "record_score": 32.00110902917785,
+          "initial_record_score": 32.00110902917785,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797446700000,
+          "typical": [
+            54.44988685831541
+          ],
+          "actual": [
+            54
+          ]
+        },
+        {
+          "record_score": 76.01739562135283,
+          "initial_record_score": 76.01739562135283,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797445800000,
+          "typical": [
+            54.73198054211153
+          ],
+          "actual": [
+            55.00000000000001
+          ]
+        },
+        {
+          "record_score": 94.85354402699771,
+          "initial_record_score": 94.85354402699771,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444900000,
+          "typical": [
+            56.286422111633925
+          ],
+          "actual": [
+            56
+          ]
+        }
+      ]
+    },
+    {
+      "count": 5,
+      "records": [
+        {
+          "record_score": 5.378082333846203,
+          "initial_record_score": 5.378082333846203,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797446700000,
+          "typical": [
+            54.44988685831541
+          ],
+          "actual": [
+            54
+          ]
+        },
+        {
+          "record_score": 13.11739186629183,
+          "initial_record_score": 13.11739186629183,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797445800000,
+          "typical": [
+            54.73198054211153
+          ],
+          "actual": [
+            55.00000000000001
+          ]
+        },
+        {
+          "record_score": 25.208887271418916,
+          "initial_record_score": 25.208887271418916,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444900000,
+          "typical": [
+            56.286422111633925
+          ],
+          "actual": [
+            56
+          ]
+        },
+        {
+          "record_score": 94.88883,
+          "initial_record_score": 90.64813256029979,
+          "detector_index": 0,
+          "is_interim": false,
+          "timestamp": 1797444000000,
+          "typical": [
+            53.62542601693663
+          ],
+          "actual": [
+            203.33333333333334
+          ]
+        },
+        {
+          "record_score": 94.88883,
+          "initial_record_score": 90.64813256029979,
+          "detector_index": 1,
+          "is_interim": false,
+          "timestamp": 1797444000000,
+          "typical": [
+            1.001347550155296
+          ],
+          "actual": [
+            26
+          ]
+        }
+      ]
+    }
+  ]
+]

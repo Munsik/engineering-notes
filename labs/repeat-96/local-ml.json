@@ -1,0 +1,1906 @@
+{
+  "version": {
+    "number": "9.6.0",
+    "build_flavor": "default",
+    "build_type": "tar",
+    "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+    "build_date": "2026-12-01T21:35:14.664057884Z",
+    "build_snapshot": false,
+    "lucene_version": "10.5.2",
+    "minimum_wire_compatibility_version": "8.19.0",
+    "minimum_index_compatibility_version": "8.0.0"
+  },
+  "start": 1796256000000,
+  "end": 1797465600000,
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "refresh_interval": "-1"
+  },
+  "runs": [
+    {
+      "5m": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45884,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed",
+        "window": {
+          "count": 11,
+          "records": [
+            {
+              "record_score": 94.85712021628217,
+              "initial_record_score": 94.85712021628217,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797447300000,
+              "typical": [
+                49.694336648828404
+              ],
+              "actual": [
+                184.5
+              ]
+            },
+            {
+              "record_score": 86.65822,
+              "initial_record_score": 94.85354403107749,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797447000000,
+              "typical": [
+                49.6677079341282
+              ],
+              "actual": [
+                159.0
+              ]
+            },
+            {
+              "record_score": 86.65822,
+              "initial_record_score": 94.85354403107749,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797446700000,
+              "typical": [
+                49.65492894899616
+              ],
+              "actual": [
+                179.8
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 86.49098603809728,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797446400000,
+              "typical": [
+                49.630143676631924
+              ],
+              "actual": [
+                159.8
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 86.49098603809728,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797446100000,
+              "typical": [
+                49.611660749930536
+              ],
+              "actual": [
+                159.2
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 86.49098603809728,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797445800000,
+              "typical": [
+                49.587369539584074
+              ],
+              "actual": [
+                173.3
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 86.49098603809728,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797445500000,
+              "typical": [
+                49.547389722524656
+              ],
+              "actual": [
+                181.3
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 93.99764627417949,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797445200000,
+              "typical": [
+                49.49377128099833
+              ],
+              "actual": [
+                175.0
+              ]
+            },
+            {
+              "record_score": 86.66126,
+              "initial_record_score": 94.8499570126407,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444900000,
+              "typical": [
+                49.43365325878385
+              ],
+              "actual": [
+                190.0
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 94.8499570126407,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444600000,
+              "typical": [
+                49.356338602563156
+              ],
+              "actual": [
+                182.1
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 94.8499570126407,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444300000,
+              "typical": [
+                49.274142014086095
+              ],
+              "actual": [
+                158.1
+              ]
+            }
+          ]
+        }
+      },
+      "1h": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 50140,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed",
+        "window": {
+          "count": 1,
+          "records": [
+            {
+              "record_score": 92.49449870527405,
+              "initial_record_score": 92.49449870527405,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444000000,
+              "typical": [
+                49.993170611195836
+              ],
+              "actual": [
+                162.35833333333332
+              ]
+            }
+          ]
+        }
+      },
+      "skip": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45750,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed",
+        "window": {
+          "count": 0
+        }
+      },
+      "dual": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 78734,
+          "total_partition_field_count": 3,
+          "memory_status": "ok"
+        },
+        "state": "closed",
+        "window": {
+          "count": 8,
+          "records": [
+            {
+              "record_score": 85.77696236447551,
+              "initial_record_score": 85.77696236447551,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797446700000,
+              "typical": [
+                49.92334380729909
+              ],
+              "actual": [
+                174.43333333333334
+              ]
+            },
+            {
+              "record_score": 76.70831,
+              "initial_record_score": 74.42567974690542,
+              "detector_index": 1,
+              "is_interim": false,
+              "timestamp": 1797446700000,
+              "typical": [
+                1.0367098532421282
+              ],
+              "actual": [
+                20.666666666666668
+              ]
+            },
+            {
+              "record_score": 85.64497,
+              "initial_record_score": 82.16038491107679,
+              "detector_index": 1,
+              "is_interim": false,
+              "timestamp": 1797445800000,
+              "typical": [
+                1.0352784999473814
+              ],
+              "actual": [
+                21.333333333333336
+              ]
+            },
+            {
+              "record_score": 77.46799,
+              "initial_record_score": 85.63750115720791,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797445800000,
+              "typical": [
+                49.732666925010335
+              ],
+              "actual": [
+                164.10000000000002
+              ]
+            },
+            {
+              "record_score": 94.85354402853699,
+              "initial_record_score": 94.85354402853699,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444900000,
+              "typical": [
+                49.52969697480073
+              ],
+              "actual": [
+                182.10000000000002
+              ]
+            },
+            {
+              "record_score": 94.85354402699771,
+              "initial_record_score": 94.85354402699771,
+              "detector_index": 1,
+              "is_interim": false,
+              "timestamp": 1797444900000,
+              "typical": [
+                1.033806092610706
+              ],
+              "actual": [
+                21.333333333333336
+              ]
+            },
+            {
+              "record_score": 77.46799,
+              "initial_record_score": 94.8499570126407,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444000000,
+              "typical": [
+                49.25351023767445
+              ],
+              "actual": [
+                128.8
+              ]
+            },
+            {
+              "record_score": 76.70831,
+              "initial_record_score": 90.64813256029979,
+              "detector_index": 1,
+              "is_interim": false,
+              "timestamp": 1797444000000,
+              "typical": [
+                1.0378967669007801
+              ],
+              "actual": [
+                14.333333333333334
+              ]
+            }
+          ]
+        }
+      },
+      "partition": {
+        "data_counts": {
+          "processed_record_count": 201600
+        },
+        "model_size_stats": {
+          "model_bytes": 2119362,
+          "total_partition_field_count": 51,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h01": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45694,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h02": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45720,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h03": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45680,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h04": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45734,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h05": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45728,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h06": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45698,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h07": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45762,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h08": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45686,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h09": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45720,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h10": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45726,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h11": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45674,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h12": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45750,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed",
+        "window": {
+          "count": 4,
+          "records": [
+            {
+              "record_score": 85.77696236447551,
+              "initial_record_score": 85.77696236447551,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797446700000,
+              "typical": [
+                49.92334380729909
+              ],
+              "actual": [
+                174.43333333333334
+              ]
+            },
+            {
+              "record_score": 77.46799,
+              "initial_record_score": 85.63750115720791,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797445800000,
+              "typical": [
+                49.732666925010335
+              ],
+              "actual": [
+                164.10000000000002
+              ]
+            },
+            {
+              "record_score": 94.85354402853699,
+              "initial_record_score": 94.85354402853699,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444900000,
+              "typical": [
+                49.52969697480073
+              ],
+              "actual": [
+                182.10000000000002
+              ]
+            },
+            {
+              "record_score": 77.46799,
+              "initial_record_score": 94.8499570126407,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444000000,
+              "typical": [
+                49.25351023767445
+              ],
+              "actual": [
+                128.8
+              ]
+            }
+          ]
+        }
+      },
+      "h13": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45728,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h14": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45752,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h15": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45758,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h16": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45850,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h17": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45818,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h18": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45818,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h19": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45862,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h20": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45812,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h21": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45820,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h22": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45822,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h23": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45806,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h24": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45882,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h25": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45842,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h26": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45824,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h27": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45858,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h28": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45868,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h29": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45820,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h30": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 49712,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h31": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 49668,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h32": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45774,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h33": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45838,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h34": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45838,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h35": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45862,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h36": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45856,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h37": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45826,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h38": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45838,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h39": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45838,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h40": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45840,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h41": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45832,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h42": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45870,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h43": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45846,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h44": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45880,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h45": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45822,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h46": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45868,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h47": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45862,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h48": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45854,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h49": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45876,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h50": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 49654,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      }
+    },
+    {
+      "h50": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 49654,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h49": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45876,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h48": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45854,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h47": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45862,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h46": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45868,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h45": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45822,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h44": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45880,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h43": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45846,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h42": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45870,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h41": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45832,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h40": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45840,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h39": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45838,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h38": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45838,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h37": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45826,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h36": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45856,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h35": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45862,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h34": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45838,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h33": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45838,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h32": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45774,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h31": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 49668,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h30": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 49712,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h29": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45820,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h28": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45868,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h27": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45858,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h26": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45824,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h25": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45842,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h24": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45882,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h23": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45806,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h22": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45822,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h21": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45820,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h20": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45812,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h19": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45862,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h18": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45818,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h17": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45818,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h16": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45850,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h15": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45758,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h14": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45752,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h13": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45728,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h12": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45750,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed",
+        "window": {
+          "count": 4,
+          "records": [
+            {
+              "record_score": 85.77696236447551,
+              "initial_record_score": 85.77696236447551,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797446700000,
+              "typical": [
+                49.92334380729909
+              ],
+              "actual": [
+                174.43333333333334
+              ]
+            },
+            {
+              "record_score": 77.46799,
+              "initial_record_score": 85.63750115720791,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797445800000,
+              "typical": [
+                49.732666925010335
+              ],
+              "actual": [
+                164.10000000000002
+              ]
+            },
+            {
+              "record_score": 94.85354402853699,
+              "initial_record_score": 94.85354402853699,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444900000,
+              "typical": [
+                49.52969697480073
+              ],
+              "actual": [
+                182.10000000000002
+              ]
+            },
+            {
+              "record_score": 77.46799,
+              "initial_record_score": 94.8499570126407,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444000000,
+              "typical": [
+                49.25351023767445
+              ],
+              "actual": [
+                128.8
+              ]
+            }
+          ]
+        }
+      },
+      "h11": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45674,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h10": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45726,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h09": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45720,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h08": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45686,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h07": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45762,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h06": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45698,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h05": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45728,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h04": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45734,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h03": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45680,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h02": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45720,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "h01": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45694,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "partition": {
+        "data_counts": {
+          "processed_record_count": 201600
+        },
+        "model_size_stats": {
+          "model_bytes": 2119362,
+          "total_partition_field_count": 51,
+          "memory_status": "ok"
+        },
+        "state": "closed"
+      },
+      "dual": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 78734,
+          "total_partition_field_count": 3,
+          "memory_status": "ok"
+        },
+        "state": "closed",
+        "window": {
+          "count": 8,
+          "records": [
+            {
+              "record_score": 85.77696236447551,
+              "initial_record_score": 85.77696236447551,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797446700000,
+              "typical": [
+                49.92334380729909
+              ],
+              "actual": [
+                174.43333333333334
+              ]
+            },
+            {
+              "record_score": 76.70831,
+              "initial_record_score": 74.42567974690542,
+              "detector_index": 1,
+              "is_interim": false,
+              "timestamp": 1797446700000,
+              "typical": [
+                1.0367098532421282
+              ],
+              "actual": [
+                20.666666666666668
+              ]
+            },
+            {
+              "record_score": 85.64497,
+              "initial_record_score": 82.16038491107679,
+              "detector_index": 1,
+              "is_interim": false,
+              "timestamp": 1797445800000,
+              "typical": [
+                1.0352784999473814
+              ],
+              "actual": [
+                21.333333333333336
+              ]
+            },
+            {
+              "record_score": 77.46799,
+              "initial_record_score": 85.63750115720791,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797445800000,
+              "typical": [
+                49.732666925010335
+              ],
+              "actual": [
+                164.10000000000002
+              ]
+            },
+            {
+              "record_score": 94.85354402853699,
+              "initial_record_score": 94.85354402853699,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444900000,
+              "typical": [
+                49.52969697480073
+              ],
+              "actual": [
+                182.10000000000002
+              ]
+            },
+            {
+              "record_score": 94.85354402699771,
+              "initial_record_score": 94.85354402699771,
+              "detector_index": 1,
+              "is_interim": false,
+              "timestamp": 1797444900000,
+              "typical": [
+                1.033806092610706
+              ],
+              "actual": [
+                21.333333333333336
+              ]
+            },
+            {
+              "record_score": 77.46799,
+              "initial_record_score": 94.8499570126407,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444000000,
+              "typical": [
+                49.25351023767445
+              ],
+              "actual": [
+                128.8
+              ]
+            },
+            {
+              "record_score": 76.70831,
+              "initial_record_score": 90.64813256029979,
+              "detector_index": 1,
+              "is_interim": false,
+              "timestamp": 1797444000000,
+              "typical": [
+                1.0378967669007801
+              ],
+              "actual": [
+                14.333333333333334
+              ]
+            }
+          ]
+        }
+      },
+      "skip": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45750,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed",
+        "window": {
+          "count": 0
+        }
+      },
+      "1h": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 50140,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed",
+        "window": {
+          "count": 1,
+          "records": [
+            {
+              "record_score": 92.49449870527405,
+              "initial_record_score": 92.49449870527405,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444000000,
+              "typical": [
+                49.993170611195836
+              ],
+              "actual": [
+                162.35833333333332
+              ]
+            }
+          ]
+        }
+      },
+      "5m": {
+        "data_counts": {
+          "processed_record_count": 4032
+        },
+        "model_size_stats": {
+          "model_bytes": 45884,
+          "total_partition_field_count": 2,
+          "memory_status": "ok"
+        },
+        "state": "closed",
+        "window": {
+          "count": 11,
+          "records": [
+            {
+              "record_score": 94.85712021628217,
+              "initial_record_score": 94.85712021628217,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797447300000,
+              "typical": [
+                49.694336648828404
+              ],
+              "actual": [
+                184.5
+              ]
+            },
+            {
+              "record_score": 86.65822,
+              "initial_record_score": 94.85354403107749,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797447000000,
+              "typical": [
+                49.6677079341282
+              ],
+              "actual": [
+                159.0
+              ]
+            },
+            {
+              "record_score": 86.65822,
+              "initial_record_score": 94.85354403107749,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797446700000,
+              "typical": [
+                49.65492894899616
+              ],
+              "actual": [
+                179.8
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 86.49098603809728,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797446400000,
+              "typical": [
+                49.630143676631924
+              ],
+              "actual": [
+                159.8
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 86.49098603809728,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797446100000,
+              "typical": [
+                49.611660749930536
+              ],
+              "actual": [
+                159.2
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 86.49098603809728,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797445800000,
+              "typical": [
+                49.587369539584074
+              ],
+              "actual": [
+                173.3
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 86.49098603809728,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797445500000,
+              "typical": [
+                49.547389722524656
+              ],
+              "actual": [
+                181.3
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 93.99764627417949,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797445200000,
+              "typical": [
+                49.49377128099833
+              ],
+              "actual": [
+                175.0
+              ]
+            },
+            {
+              "record_score": 86.66126,
+              "initial_record_score": 94.8499570126407,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444900000,
+              "typical": [
+                49.43365325878385
+              ],
+              "actual": [
+                190.0
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 94.8499570126407,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444600000,
+              "typical": [
+                49.356338602563156
+              ],
+              "actual": [
+                182.1
+              ]
+            },
+            {
+              "record_score": 78.04824,
+              "initial_record_score": 94.8499570126407,
+              "detector_index": 0,
+              "is_interim": false,
+              "timestamp": 1797444300000,
+              "typical": [
+                49.274142014086095
+              ],
+              "actual": [
+                158.1
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

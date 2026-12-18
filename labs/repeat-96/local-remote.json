@@ -1,0 +1,270 @@
+{
+  "versions": [
+    {
+      "number": "9.6.0",
+      "build_flavor": "default",
+      "build_type": "tar",
+      "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+      "build_date": "2026-12-01T21:35:14.664057884Z",
+      "build_snapshot": false,
+      "lucene_version": "10.5.2",
+      "minimum_wire_compatibility_version": "8.19.0",
+      "minimum_index_compatibility_version": "8.0.0"
+    },
+    {
+      "number": "9.6.0",
+      "build_flavor": "default",
+      "build_type": "tar",
+      "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+      "build_date": "2026-12-01T21:35:14.664057884Z",
+      "build_snapshot": false,
+      "lucene_version": "10.5.2",
+      "minimum_wire_compatibility_version": "8.19.0",
+      "minimum_index_compatibility_version": "8.0.0"
+    }
+  ],
+  "mapping": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": {
+          "type": "date"
+        },
+        "seq": {
+          "type": "long"
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "request": {
+        "source": {
+          "index": "enremote-e6b1aea1c7d5",
+          "remote": {
+            "host": "http://127.0.0.1:19276"
+          },
+          "size": 2000,
+          "query": {
+            "range": {
+              "@timestamp": {
+                "lt": "2026-11-01"
+              }
+            }
+          }
+        },
+        "dest": {
+          "index": "enremote-e6b1aea1c7d5",
+          "op_type": "create"
+        },
+        "conflicts": "proceed"
+      },
+      "copies": [
+        {
+          "response": {
+            "took": 276,
+            "timed_out": false,
+            "total": 4500,
+            "updated": 0,
+            "created": 4500,
+            "deleted": 0,
+            "batches": 3,
+            "version_conflicts": 0,
+            "noops": 0,
+            "retries": {
+              "bulk": 0,
+              "search": 0
+            },
+            "throttled_millis": 0,
+            "requests_per_second": -1.0,
+            "throttled_until_millis": 0,
+            "failures": []
+          },
+          "check": {
+            "took": 30,
+            "timed_out": false,
+            "_shards": {
+              "total": 1,
+              "successful": 1,
+              "skipped": 0,
+              "failed": 0
+            },
+            "hits": {
+              "total": {
+                "value": 4500,
+                "relation": "eq"
+              },
+              "max_score": null,
+              "hits": []
+            },
+            "aggregations": {
+              "total": {
+                "value": 10127250.0
+              }
+            }
+          }
+        },
+        {
+          "response": {
+            "took": 71,
+            "timed_out": false,
+            "total": 4500,
+            "updated": 0,
+            "created": 0,
+            "deleted": 0,
+            "batches": 3,
+            "version_conflicts": 4500,
+            "noops": 0,
+            "retries": {
+              "bulk": 0,
+              "search": 0
+            },
+            "throttled_millis": 0,
+            "requests_per_second": -1.0,
+            "throttled_until_millis": 0,
+            "failures": []
+          },
+          "check": {
+            "took": 1,
+            "timed_out": false,
+            "_shards": {
+              "total": 1,
+              "successful": 1,
+              "skipped": 0,
+              "failed": 0
+            },
+            "hits": {
+              "total": {
+                "value": 4500,
+                "relation": "eq"
+              },
+              "max_score": null,
+              "hits": []
+            },
+            "aggregations": {
+              "total": {
+                "value": 10127250.0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "source": {
+          "index": "enremote-90edfc677b94",
+          "remote": {
+            "host": "http://127.0.0.1:19276"
+          },
+          "size": 2000,
+          "query": {
+            "range": {
+              "@timestamp": {
+                "lt": "2026-11-01"
+              }
+            }
+          }
+        },
+        "dest": {
+          "index": "enremote-90edfc677b94",
+          "op_type": "create"
+        },
+        "conflicts": "proceed"
+      },
+      "copies": [
+        {
+          "response": {
+            "took": 179,
+            "timed_out": false,
+            "total": 4500,
+            "updated": 0,
+            "created": 4500,
+            "deleted": 0,
+            "batches": 3,
+            "version_conflicts": 0,
+            "noops": 0,
+            "retries": {
+              "bulk": 0,
+              "search": 0
+            },
+            "throttled_millis": 0,
+            "requests_per_second": -1.0,
+            "throttled_until_millis": 0,
+            "failures": []
+          },
+          "check": {
+            "took": 1,
+            "timed_out": false,
+            "_shards": {
+              "total": 1,
+              "successful": 1,
+              "skipped": 0,
+              "failed": 0
+            },
+            "hits": {
+              "total": {
+                "value": 4500,
+                "relation": "eq"
+              },
+              "max_score": null,
+              "hits": []
+            },
+            "aggregations": {
+              "total": {
+                "value": 10127250.0
+              }
+            }
+          }
+        },
+        {
+          "response": {
+            "took": 45,
+            "timed_out": false,
+            "total": 4500,
+            "updated": 0,
+            "created": 0,
+            "deleted": 0,
+            "batches": 3,
+            "version_conflicts": 4500,
+            "noops": 0,
+            "retries": {
+              "bulk": 0,
+              "search": 0
+            },
+            "throttled_millis": 0,
+            "requests_per_second": -1.0,
+            "throttled_until_millis": 0,
+            "failures": []
+          },
+          "check": {
+            "took": 0,
+            "timed_out": false,
+            "_shards": {
+              "total": 1,
+              "successful": 1,
+              "skipped": 0,
+              "failed": 0
+            },
+            "hits": {
+              "total": {
+                "value": 4500,
+                "relation": "eq"
+              },
+              "max_score": null,
+              "hits": []
+            },
+            "aggregations": {
+              "total": {
+                "value": 10127250.0
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

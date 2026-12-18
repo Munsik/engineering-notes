@@ -15,6 +15,8 @@ alert 임계값도 결국 이 score를 기준으로 정합니다. 그래서 scor
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. [ES|QL로 결과 조회하기](#esql로-결과-조회하기)의 query는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 실행해 확인했습니다.
+
+2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## 결과의 세 종류
@@ -86,6 +88,10 @@ Kibana의 Anomaly detection rule은 이 둘을 고르는 옵션이 없습니다.
 
 "어제 90이던 score가 오늘 55가 됐다"는 질문은 대부분 renormalization 때문입니다. 설정을 의심하기 전에 두 score를 나란히 놓고 보세요.
 얼마나 먼 과거까지 다시 계산할지는 `renormalization_window_days`로 정해집니다.
+
+**같은 record의 최초 점수와 나중 점수.** ECH 9.6.0에서 [15분 급증](../02-bucket-span-and-data/)을 5분 단위로 분석했습니다. 두 번 모두 첫 세 record의 최초 점수는 90.65로 같았지만, 분석 종료 후에는 시간순으로 94.89, 94.89, 85.03이었습니다. 예를 들어 기준을 90 이상으로 잡으면 최초 점수로는 3개, 나중 점수로는 2개입니다. 실제 알림을 세지는 않았습니다.
+
+[`record_score`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)는 이상 확률을 바탕으로 정규화한 0~100 점수입니다. 높으면 해당 모델에서 더 이례적입니다. 낮아진 점수만 보고 당시 알림을 오탐으로 분류하기 전에 같은 timestamp와 detector의 최초 점수, 알림 당시 값, 현재 값을 나란히 확인하세요. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
 
 ## Severity 구간
 

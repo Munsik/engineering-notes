@@ -17,7 +17,9 @@ sidebar:
 - 대상은 Elasticsearch 9.5.x입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 다른 플랫폼에 대한 평가는 하지 않습니다. 공개 자료로 확인할 수 있는 호환성 차이만 적었습니다.
 - 명령 모음과 검증 스크립트는 [`labs/change/data-migration.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-migration.console)에 있습니다.
-- remote reindex는 소스 클러스터가 없어 실행하지 못했습니다. 같은 요청에서 `remote` 절만 빼고 lab data stream 사이에서 실행해 나머지 설정(`size`, `query`, `op_type: create`)을 확인했습니다(2026년 11월 30일, Elastic Cloud Hosted 9.5.5).
+- 9.5.5에서는 remote 절을 뺐습니다. 12월 18일에는 로컬 9.6.0 두 클러스터 사이에서 원격 이관을, ECH 9.6.0에서는 같은 클러스터 안에서 재시도를 실측했습니다.
+
+2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## 이관 방식 비교
@@ -124,6 +126,14 @@ GET logs-app-default/_search
 ```
 
 날짜별 비교에서는 `time_zone`을 양쪽에서 같게 둡니다. 시간대를 빼면 하루 경계가 달라져 날짜마다 조금씩 어긋나 보입니다. 소스 시스템이 날짜를 시간대 없이 저장했는지도 확인합니다. 원본 대비 건수를 맞추는 방법은 [수집 05](../../ingest/05-count-reconciliation/)의 접근을 그대로 쓸 수 있습니다.
+
+### 건수가 같아도 다시 읽어야 하는 이유
+
+**원격 이관.** 로컬 9.6.0 두 클러스터 사이에서 원본 5,000건 중 11월 1일 이전 4,500건을 배치 크기 2,000으로 복사했습니다. 새 index로 두 번 모두 3개 배치에서 4,500건을 생성했습니다(276 / 179ms). 같은 ID로 `create`를 재시도하자 매번 생성 0건, 충돌 4,500건이었습니다(71 / 45ms). 필터를 통과한 원본 대비 저장률은 모두 100%였습니다. loopback 환경이라 구버전·OpenSearch 호환성, TLS와 실제 회선 처리량은 별도 검증이 필요합니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-remote.json)
+
+**대상 문서가 바뀌었다면.** ECH 9.6.0의 일반 index에 41건을 복사하고 순번 하나를 1에서 99로 바꿨습니다. [`create`와 `conflicts: proceed`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)로 재시도하면 두 번 모두 실패 목록이 비어도 41건이 충돌했습니다. 건수는 같지만 순번 합계가 219에서 317로 바뀐 채였습니다. 기본 덮어쓰기는 두 번 모두 41건을 갱신해 합계를 219로 돌렸습니다.
+
+충돌률은 `version_conflicts / total`입니다. 100%라면 이번 요청으로는 한 건도 새로 넣지 못했습니다. 먼저 어느 쪽 변경을 살릴지 정하고 ID별 값을 대조하세요. 합계가 같아도 서로 상쇄되는 오류가 있을 수 있습니다. data stream 대상에는 `create`가 필수입니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-migration.json)
 
 ## 전환 순서
 

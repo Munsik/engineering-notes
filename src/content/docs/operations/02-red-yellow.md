@@ -27,6 +27,17 @@ RED와 YELLOW는 결과일 뿐이고, 원인은 shard마다 Elasticsearch가 이
 
 근거: [Red or yellow cluster health status](https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status).
 
+### 같은 노드가 내려갔는데 색이 다른 이유
+
+로컬 9.6.0에서 master 1개와 data 노드 A, B를 띄웠습니다. index마다 primary 1개에 800건씩 넣고 한쪽만 replica 1개를 뒀습니다. replica가 없는 쪽은 B에 고정했습니다. B를 정상 종료하고 다시 띄우는 시험을 두 번 했습니다.
+
+| B가 내려간 동안 | 활성 primary / 전체 활성 사본 | 미할당 | 상태 | `_count` |
+| --- | ---: | ---: | --- | --- |
+| replica 1 | 1 / 1 | 1 | yellow | 200, 800건 |
+| replica 0, B에 고정 | 0 / 0 | 1 | red | 503, 조회 실패 |
+
+두 회차의 상태와 건수가 같았습니다. **미할당 수가 둘 다 1**이어도 결과가 다릅니다. [index별 health](https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status)에서 활성 primary부터 확인하세요. 503은 0건으로 집계하면 안 됩니다. 재합류와 할당 복원 뒤에는 모두 800건이었습니다. 같은 디스크로 돌아온 경우라 영구 유실을 검증하지는 못했습니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
 ## 읽는 순서
 
 ```mermaid

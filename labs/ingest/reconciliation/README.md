@@ -14,3 +14,5 @@ ES|QL query 4개는 Elastic Cloud Hosted 9.5.5에서 실행해 확인했습니�
 ## 실행
 
 `../_sender/send.py`로 순번을 붙여 보낸 뒤 `queries.esql`의 query를 Discover나 Dev Tools에서 실행합니다. `labels.run` 값을 시험 이름으로 바꿉니다.
+
+2026-12-18에 송신 범위로 세는 6번 식을 추가했습니다. 1번과 5번은 관측한 최소·최대 사이의 빈자리만 보며, 5번은 중복이 있으면 누락을 적게 셉니다. [양끝 누락과 중복을 섞은 2회 측정](../../repeat-96/ech-sequence.json)과 [재현 절차](../../repeat-96/)를 참고하세요.

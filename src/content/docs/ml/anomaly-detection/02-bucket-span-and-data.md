@@ -10,17 +10,19 @@ sidebar:
   order: 2
 ---
 
-bucket span은 탐지 해상도와 alert가 올 수 있는 가장 빠른 시점을 함께 정하고, job을 만든 뒤에는 바꿀 수 없습니다.
+bucket span은 탐지 해상도를 정하고, job을 만든 뒤에는 바꿀 수 없습니다.
 데이터 준비가 덜 된 채 시작하면 학습 초반의 결과와 늦게 들어온 데이터 때문에 오탐이 쌓이고, 운영팀이 alert를 믿지 않게 됩니다.
 bucket span을 고르는 기준과 학습을 시작하기 전에 데이터 쪽에서 해 둘 일을 봅니다.
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 제공 job의 bucket span은 GitHub elastic/kibana main 브랜치의 설정을 봤습니다.
+
+2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## Bucket span
 
-bucket span은 분석 해상도이자, alert가 아무리 빨라도 그보다 빨리 올 수는 없는 하한선입니다.
+확정 결과를 기다릴 때는 이벤트가 bucket의 어디에 들어왔는지, datafeed 지연과 rule 주기가 얼마인지도 봅니다. interim 결과를 포함하면 확정 전에 알림을 받을 수 있습니다.
 API 기본값은 `5m`이고 보통 5분에서 1시간 사이를 씁니다. 주기 패턴이 대개 하루 단위라서, 한 시간이나 하루를 깔끔하게 나누는 값이 가장 잘 맞는다고 공식 문서는 설명합니다([Working with anomaly detection at scale](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)).
 어느 정도 해상도로 보고 싶은지, 데이터가 얼마나 자주 들어오는지, 이상이 보통 얼마나 이어지는지, alert가 얼마나 빨리 필요한지를 같이 놓고 정합니다.
 
@@ -37,10 +39,22 @@ Elastic이 제공하는 job들은 용도에 따라 bucket span을 꽤 다르게 
 rare 계열 function은 bucket 안에 한 번이라도 나타났는지를 봅니다. bucket이 길면 웬만한 값은 한 번쯤 나타나기 때문에 덜 드물어 보입니다.
 그래서 공식 문서도 rare는 1시간보다 짧게, 보통 분 단위로 잡으라고 합니다.
 
-반대로 bucket span이 길면 짧은 spike가 묻힙니다. 몇 분짜리 이상을 잡아야 한다면 bucket span부터 줄여야 합니다.
+bucket span이 길면 짧은 spike가 평균에 묻힐 수 있습니다. 몇 분짜리 이상을 잡아야 한다면 bucket span부터 줄여야 합니다.
 다만 짧을수록, 그리고 cardinality가 높을수록 자원을 많이 씁니다.
 
 aggregation datafeed를 쓴다면 bucket span이 date histogram의 interval로 나누어떨어져야 합니다.
+
+### 15분 급증을 한 시간으로 묶으면 사라질까
+
+ECH 9.6.0에서 14일 동안 5분마다 지연을 50~60ms로 만들고 한 시간의 첫 세 값만 200, 207, 203ms로 올렸습니다. `high_mean` job을 조건마다 두 번 새로 만들었습니다.
+
+| bucket span | 첫 bucket의 평균 지연 | 해당 시간의 확정 record 수 | 최고 record_score |
+| --- | ---: | ---: | ---: |
+| 5분 | 200ms | 12 | 94.89 |
+| 15분 | 203.33ms | 4 | 94.89 |
+| 1시간 | 92.08ms | 1 | 92.49 |
+
+세 지표 모두 회차 간 차이는 0이었습니다. 1시간 평균은 12개 값의 합을 12로 나눕니다. 평균은 크게 낮아졌지만 **이상 점수는 여전히 90을 넘었습니다.** 평소 변동이 작은 데이터이고 급증이 bucket 경계에 맞았습니다. 짧은 이상을 놓친다면 실제 지속 시간, 시작 시각, 평시 변동 폭을 바꿔 다시 보세요. 과거 데이터를 재생해 얻은 점수라 실시간 알림 지연은 알 수 없습니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
 
 ## 학습에 필요한 데이터 양
 
@@ -114,7 +128,7 @@ APM metric index를 `composite` aggregation으로 읽는 실제 예는 [09장 A2
 
 | 결정 | 기준 |
 | --- | --- |
-| bucket span | alert 속도의 하한. 보통 5분에서 1시간, 한 시간이나 하루를 깔끔하게 나누는 값. rare는 짧게, 짧은 spike를 잡으려면 줄임 |
+| bucket span | 분석 시간 단위. 보통 5분에서 1시간, 한 시간이나 하루를 깔끔하게 나누는 값. rare는 짧게, 짧은 spike를 잡으려면 줄임 |
 | 학습 기간 | 주기성이 있으면 3주 이상. 그전에는 alert를 켜지 않음 |
 | 분석할 필요 없는 데이터 | datafeed query에서 `term` filter로 뺌 |
 | 늦게 들어오는 데이터 | `query_delay`를 실제 ingest 지연의 상위 백분위에 여유를 더한 값으로 |

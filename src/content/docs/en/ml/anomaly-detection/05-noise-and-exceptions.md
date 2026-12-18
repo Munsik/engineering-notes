@@ -1,7 +1,7 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Consider rules and filter lists for recurring exceptions and calendars for scheduled maintenance. Check the effects on results and model updates separately."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -13,6 +13,8 @@ This article covers how to sort noise by cause and how to pick the right fix for
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation and API reference were rechecked in November 2026.
+
+December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## Handling noise by type
@@ -54,6 +56,18 @@ Rules are attached per detector. They are also one of the few detector settings 
 In Kibana, you can create or edit rules from Actions → Configure job rules on a row of the Anomalies table. The actual and typical values of the selected anomaly are shown, which makes it easier to pick a threshold.
 
 ![The Edit job rule screen, with Skip result and Skip model update checkboxes and the condition "WHEN actual IS LESS THAN 20".](../../../../../assets/ml-ad/job-rule.jpg)
+
+### Suppressing a spike can leave high scores in later buckets
+
+On ECH 9.6.0 I applied [`skip_result`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) when `actual > 120` during the [15-minute spike](../02-bucket-span-and-data/). I compared fresh 15-minute `high_mean` jobs twice.
+
+| Same hour | Baseline | With rule |
+| --- | ---: | ---: |
+| Spike bucket record_score | 94.89 | No record |
+| Next bucket record_score (56 ms mean) | 25.21 | 94.85 |
+| Records scoring at least 75 | 1 | 2 |
+
+Both runs agreed. The first record disappeared, yet more records crossed the threshold. This test did not isolate the cause of the increase. With `skip_result` alone the model continues to update. Compare threshold crossings and missed incidents across the full surrounding window. These are final records. The test did not measure rule executions or notifications. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
 
 ### Example rules by situation
 

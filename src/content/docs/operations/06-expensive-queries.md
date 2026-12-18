@@ -18,6 +18,8 @@ Elasticsearch는 이런 query를 기본으로 막지 않습니다. 막을지, �
 - Serverless에서는 아래 클러스터 설정 대부분을 바꿀 수 없습니다. self-managed와 Elastic Cloud Hosted 기준으로 씁니다.
 - 명령 모음은 [`labs/operations/expensive-queries.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/expensive-queries.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 보호 설정은 공용 lab이라 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했습니다.
+
+2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## 위험한 query 유형
@@ -82,6 +84,8 @@ PUT _cluster/settings
 
 bucket이 많은 집계는 `search.max_buckets`에 걸리기 전에 request circuit breaker에 먼저 걸리기도 합니다. 429 `[request]` breaker 오류의 원인을 좁히는 방법은 [03](../03-node-failure-triage/#circuit-breaker-429)에 있습니다.
 
+**제한을 켜면 어떤 검색이 멈출까요?** 별도의 로컬 9.6.0에서 keyword 8종을 각각 100건씩 넣고 `search.allow_expensive_queries`를 true → false → null로 두 번 바꿨습니다. `term: service-1`은 여섯 번 모두 100건이었습니다. [wildcard](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-wildcard-query) `*-1`은 매번 100건 → HTTP 400 → 100건이었습니다. 제한 중 성공률은 term 2/2, wildcard 0/2입니다. 차단을 무검색 결과로 처리하면 장애가 숨습니다. 적용 전 dashboard가 보낸 요청을 재생하고, 정확히 일치시킬 수 있는 조건부터 바꾸세요. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
 ## Kibana 쪽 제한
 
 Kibana에서 오는 query는 Kibana 설정으로도 줄일 수 있습니다. Advanced Settings에서 space마다 바꿉니다([Kibana advanced settings](https://www.elastic.co/docs/reference/kibana/advanced-settings)).
@@ -142,6 +146,10 @@ GET logs-app-*/_search
   }
 }
 ```
+
+**오차가 0인데도 서비스 5개가 빠졌습니다.** ECH 9.6.0에서 서비스 8개에 25,000건씩 넣고 두 번 비교했습니다. [terms](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation)의 `size: 3`은 매번 3개만 돌려줬습니다. 반환된 bucket의 건수 오차 상한은 0이었지만, 목록 밖 문서 수(`sum_other_doc_count`)는 125,000이었습니다. 고유 서비스 수를 분모로 한 목록 완성도는 3/8, 37.5%입니다.
+
+[composite](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-composite-aggregation)는 매번 3 → 3 → 2 → 0개로 끝났습니다. 중복을 뺀 키가 8/8로 두 번 모두 100%였습니다. 상위 항목만 보면 terms로 충분합니다. 전수 대조라면 응답의 `after_key`를 그대로 써서 다음 페이지를 받습니다. 이 작은 실험으로 대규모 집계의 속도나 heap 절감량까지 판단할 수는 없습니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-aggregation.json)
 
 **깊은 페이지**는 point in time(PIT)과 `search_after`를 씁니다. 공식 문서는 깊은 페이지에 scroll을 더 이상 권하지 않습니다([Paginate search results](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results)).
 

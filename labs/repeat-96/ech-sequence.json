@@ -1,0 +1,250 @@
+[
+  {
+    "acknowledged": true,
+    "shards_acknowledged": true,
+    "index": "enlab-1218-b7e2-seq1"
+  },
+  {
+    "errors": false
+  },
+  {
+    "took": 6,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        10,
+        0,
+        1,
+        10,
+        10,
+        0
+      ]
+    ]
+  },
+  {
+    "took": 7,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        10,
+        10,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "took": 37,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        8,
+        1,
+        2,
+        9,
+        8,
+        0
+      ]
+    ]
+  },
+  {
+    "took": 19,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        8,
+        10,
+        1,
+        2,
+        2
+      ]
+    ]
+  },
+  {
+    "took": 11,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        8,
+        1,
+        1,
+        10,
+        10,
+        2
+      ]
+    ]
+  },
+  {
+    "took": 12,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        8,
+        10,
+        1,
+        2,
+        2
+      ]
+    ]
+  },
+  {
+    "took": 7,
+    "is_partial": false,
+    "documents_found": 11,
+    "values": [
+      [
+        9,
+        1,
+        2,
+        11,
+        10,
+        1
+      ]
+    ]
+  },
+  {
+    "took": 4,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        8,
+        10,
+        1,
+        2,
+        2
+      ]
+    ]
+  },
+  {
+    "acknowledged": true,
+    "shards_acknowledged": true,
+    "index": "enlab-1218-b7e2-seq2"
+  },
+  {
+    "errors": false
+  },
+  {
+    "took": 4,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        10,
+        0,
+        1,
+        10,
+        10,
+        0
+      ]
+    ]
+  },
+  {
+    "took": 81,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        10,
+        10,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "took": 4,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        8,
+        1,
+        2,
+        9,
+        8,
+        0
+      ]
+    ]
+  },
+  {
+    "took": 6,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        8,
+        10,
+        1,
+        2,
+        2
+      ]
+    ]
+  },
+  {
+    "took": 9,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        8,
+        1,
+        1,
+        10,
+        10,
+        2
+      ]
+    ]
+  },
+  {
+    "took": 15,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        8,
+        10,
+        1,
+        2,
+        2
+      ]
+    ]
+  },
+  {
+    "took": 7,
+    "is_partial": false,
+    "documents_found": 11,
+    "values": [
+      [
+        9,
+        1,
+        2,
+        11,
+        10,
+        1
+      ]
+    ]
+  },
+  {
+    "took": 4,
+    "is_partial": false,
+    "documents_found": 10,
+    "values": [
+      [
+        8,
+        10,
+        1,
+        2,
+        2
+      ]
+    ]
+  }
+]

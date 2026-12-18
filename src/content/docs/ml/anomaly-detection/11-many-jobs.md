@@ -16,9 +16,11 @@ ML node에 자리가 없어 job이 열리지 않고, 재시작 뒤 모든 job이
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서와 설정 reference는 2026년 11월에 다시 확인했습니다.
-- 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. ML 전용 node는 32GB 1대이고, ML autoscaling이 켜져 있습니다. 실험 전부터 다른 job 13개가 열려 있었습니다.
+- 기존 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. ML 전용 node는 32GB 1대이고, ML autoscaling이 켜져 있습니다. 실험 전부터 다른 job 13개가 열려 있었습니다.
 - 실험 스크립트는 [`labs/anomaly-detection/many-jobs/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/many-jobs)에, 데이터 생성기는 [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop)에 있습니다.
 - 측정 범위는 node 1대, job 600개까지입니다. 그보다 큰 규모는 확인하지 못했습니다.
+
+2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## 한계가 오는 순서
@@ -32,7 +34,7 @@ job이 열리려면 ML node에 자리가 있어야 합니다. 자리는 세 가�
 | `xpack.ml.use_auto_machine_memory_percent` | `false` | `true`면 위 비율 대신 node 크기와 JVM heap을 보고 자동으로 계산합니다. ML 전용 node에서만 켭니다 |
 | `xpack.ml.node_concurrent_job_allocations` | 2 | node 하나에서 동시에 `opening` 상태일 수 있는 job 수 |
 
-job 하나가 차지하는 메모리는 `model_memory_limit`에 process 오버헤드가 더해진 값입니다. lab에서 `model_memory_limit`을 16MB로 둔 job은 "Job requires at least [26mb] free memory"라는 메시지를 남겼습니다. job마다 오버헤드가 약 10MB 붙습니다. job이 수백 개면 이 고정비가 쌓입니다.
+job 할당에 필요한 메모리와 학습 후 모델 통계를 구분합니다. lab에서 `model_memory_limit`을 16MB로 둔 job은 "Job requires at least [26mb] free memory"라는 메시지를 남겼습니다. 이 할당 예에서 차이는 약 10MB입니다. job이 수백 개면 이 고정비가 쌓입니다.
 
 Elastic Cloud Hosted에서는 이 중 일부를 바꿀 수 없습니다. lab에서 `node_concurrent_job_allocations`를 바꾸려 하자 "Operator privileges are required"로 거부됐고, `max_open_jobs`는 512보다 크게 줄 수 없었습니다. 배포에는 `use_auto_machine_memory_percent: true`, `max_lazy_ml_nodes: 1`, `max_ml_node_size: 65536Mb`가 persistent로 들어가 있었습니다.
 
@@ -100,7 +102,15 @@ job 수를 가장 확실하게 줄이려면 같은 분석을 job 하나에 묶�
 | host마다 job 하나 (`term` query로 host 하나씩) | 50 | 1,280.8MB (job 하나 25.6MB) |
 | `partition_field_name: host.name` job 하나 | 1 | 28.0MB |
 
-차이가 45배쯤 납니다. job 하나는 entity가 하나여도 기본으로 25MB 정도를 쓰고, 여기에 job마다 process 오버헤드가 더 붙습니다. partition job은 그 기본 비용을 한 번만 냅니다. 이 결과는 한 번 측정한 값이고, entity가 많거나 데이터 분포가 복잡하면 partition job의 메모리는 더 커집니다.
+위 ECH 9.5.5 표는 한 번 잰 기록입니다. 12월 18일에는 9.6.0에서 지연 값을 똑같이 맞춰 ECH와 로컬에서 두 번씩 비교했습니다. host 50대에 각 4,032건, 총 201,600건입니다. 15분 `high_mean` job을 매번 새로 만들고 두 번째에는 순서를 뒤집었습니다.
+
+| 환경 | job 50개 합계(MiB) | partition job 1개(MiB) | 배율 |
+| --- | ---: | ---: | ---: |
+| ECH 1회 | 1,314.21 | 28.69 | 45.81배 |
+| ECH 2회 | 1,314.96 | 28.63 | 45.93배 |
+| 로컬 macOS arm64 1·2회 각각 | 2.20 | 2.02 | 1.09배 |
+
+종료한 job 50개의 [`model_bytes`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) 합을 partition job 값으로 나눴습니다. 반올림 전 배율의 회차 간 차이는 ECH 0.13배, 로컬 0입니다. 모두 입력 건수가 맞고 상태는 `ok`였습니다. **45배라는 결과는 ECH에서만 재현됐습니다.** 플랫폼과 job 실행 일정이 달라 원인을 하나로 특정할 수 없습니다. 이 값은 종료 시점의 통계입니다. 실제 노드 용량은 대상 환경에서 동시 실행 시의 최대 사용량과 프로세스 비용, 여유 메모리까지 재서 정합니다. [ECH](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-split.json) · [Local](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-ml.json)
 
 묶을 때 잃는 것도 있습니다.
 
@@ -189,7 +199,7 @@ lab에서 열린 job 수를 바꿔 가며 쟀습니다.
 
 - job이 늘면 node당 열린 job 수 512가 메모리보다 먼저 한계가 될 수 있습니다. 자리가 없다는 메시지가 메모리를 말해도 열린 job 수부터 셉니다.
 - job 수가 한계라면 ML node를 키우지 말고 대수를 늘립니다. node 1대가 빠져도 job이 다 들어가게 잡습니다.
-- 같은 지표를 같은 주기로 보는 entity는 partition job 하나로 묶습니다. lab에서는 job 50개가 partition job 하나보다 메모리를 45배쯤 더 썼습니다.
+- 같은 지표를 같은 주기로 보는 entity는 partition job 하나로 묶습니다. 절감 폭은 배포 환경에서 따로 측정합니다.
 - API로 만든 job은 만든 직후 Kibana saved object sync를 부릅니다. 안 부르면 anomaly detection rule이 job을 찾지 못합니다.
 - group은 팀, 도메인, 중요도를 축으로 여러 개 붙이고, health rule은 중요도 group마다 나눕니다.
 - upgrade mode를 켜고 끄는 데 job 수에 비례해 시간이 걸립니다. timeout을 넉넉히 주고, 탐지가 멈추는 시간을 작업 계획에 넣습니다.

@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch node changes and rolling restart checks"
 description: "Before removing a node, check that the remaining nodes can elect a master and take the shards. Verify cluster health between steps."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 07. Cluster configuration
   order: 7
@@ -53,6 +53,8 @@ GET _cluster/health?wait_for_status=green&timeout=30m
 Forgetting to set `cluster.routing.allocation.enable` back is common. When the work is done, check with `GET _cluster/settings?flat_settings=true` that no temporary settings are left.
 
 The node shutdown API (`PUT _nodes/<id>/shutdown`) is for orchestrators such as ECE, ECH and ECK. Its visibility in the Elasticsearch REST API spec is private, and it is not an API users call directly on self-managed clusters. On self-managed, use the procedure above and the allocation filtering below.
+
+**Verify the rollback.** I applied the setting on local 9.6.0 after the earlier ECH check had only validated its name. When the second data node rejoined, one replica stayed unassigned under `primaries`. No override existed before the experiment. Clearing it with `null` restored green and zero unassigned copies in both runs. Restore the previous value if there was an override. Record the settings acknowledgement separately from [recovery](../../operations/08-recoverability/). [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
 ## Adding and removing nodes
 

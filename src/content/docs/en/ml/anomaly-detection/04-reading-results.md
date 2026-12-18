@@ -1,7 +1,7 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -12,6 +12,8 @@ Alert thresholds are also set on these scores, so you need to understand how the
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The query in [Querying results with ES|QL](#querying-results-with-esql) was run on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
+
+December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## Three kinds of results
@@ -83,6 +85,10 @@ The Kibana Anomaly detection rule has no option for this. You pick a result type
 
 Questions like "a score that was 90 yesterday is 55 today" are almost always about renormalization. Before suspecting the configuration, look at the two scores side by side.
 How far back scores are recalculated is set by `renormalization_window_days`.
+
+**Initial and later scores on the same records.** I analyzed the [15-minute spike](../02-bucket-span-and-data/) in five-minute buckets on ECH 9.6.0. In both runs the first three records started at 90.65. At job completion their scores in time order were 94.89, 94.89 and 85.03. A cutoff of 90 would count three initially and two later. The experiment did not send alerts.
+
+[`record_score`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) normalizes anomalousness to 0–100. Higher means more unusual for this model. Before classifying a past alert as a false positive, compare the initial, alert-time and current scores for the same timestamp and detector. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
 
 ## Severity bands
 

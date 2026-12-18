@@ -22,6 +22,8 @@ vector 검색을 붙였는데 답이 엉뚱하다는 문의는 대개 모델 문
 - 실측은 Elastic Cloud Hosted 9.5.5(AWS 서울 region)에서 Kibana console proxy로 했습니다. EIS endpoint metadata에 나온 처리 region은 `ap-northeast-1`(도쿄)입니다.
 - 실험 데이터는 직접 만든 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)와 질의 36개입니다. 질의 하나가 지표 0.028이라, 표의 숫자는 설정 사이의 방향을 보는 용도로 읽어 주세요. 모델 순위를 정하는 벤치마크가 아닙니다.
 - 실험 코드, 문서 묶음, 결과는 [`labs/search/retrieval-layer/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/retrieval-layer)에 있습니다.
+
+2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## 검색 계층의 구성 요소
@@ -81,7 +83,9 @@ chunk는 검색 결과의 단위이자 LLM에 넘기는 단위입니다. 세 가
 - 크기와 겹침: 한 chunk에 한 가지 주제만 들어가는 크기. 겹침은 경계에서 잘린 문맥을 이어 주지만 저장량과 중복 결과가 늘어납니다
 - 문맥 붙이기: chunk만 보면 무엇에 대한 내용인지 모를 때 문서 제목과 절 제목을 앞에 붙일지
 
-한국어 문서에서 하나 더 볼 것이 있습니다. 한국어는 조사와 어미가 붙은 어절이 띄어쓰기 단위라, 같은 내용을 쓸 때 영어보다 word 수가 적게 나옵니다. word 수로 크기를 정하는 설정은 한국어 문서에서 생각보다 큰 chunk를 만듭니다. 모델 입력 한도는 token 수로 정해지므로, 크기를 정한 뒤 실제 chunk 몇 개의 token 수를 모델 tokenizer로 확인해 두면 좋습니다(이 lab에서는 tokenizer를 내려받을 수 없어 재지 못했습니다).
+**제목을 붙이면 토큰이 얼마나 늘어날까요?** 같은 한국어 65개 절을 [Jina v5 small 공개 tokenizer](https://huggingface.co/jinaai/jina-embeddings-v5-text-small/tree/dd76d535f5447ca3897a9c893fb1e612ead98192)로 두 번 셌습니다. 본문만 넣으면 공백 기준 1,692어절이 4,704토큰입니다(절당 중앙값 71, 범위 40–141). 문서 제목과 절 제목을 붙이면 6,057토큰으로 **28.8%** 늘었습니다(중앙값 92, 범위 58–163). tokenizer를 새로 읽어도 모든 절에서 차이는 0이었습니다.
+
+실제로 넘기는 문자열을 인코딩한 뒤 ID 개수를 셌습니다. 특수 토큰과 작업 지시문은 뺐습니다. 입력이 길수록 같은 한도에 담을 수 있는 본문이 줄어듭니다. 가장 긴 절이 한도를 넘으면 반복되는 제목부터 줄이고 검색 품질을 다시 봅니다. 아래 36개 질의 실험에서는 제목을 붙여도 정확도가 오르지 않았습니다. 토큰 수는 로컬에서 쟀고 EIS 호출이나 과금량은 측정하지 않았습니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-tokens.json)
 
 ### Elastic에서는
 

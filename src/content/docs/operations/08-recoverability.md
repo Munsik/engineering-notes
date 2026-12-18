@@ -152,7 +152,7 @@ GET _cat/recovery?v&active_only=true
 POST _ml/set_upgrade_mode?enabled=false
 ```
 
-1단계가 필요한 이유는 `index.unassigned.node_left.delayed_timeout`(기본 1분) 때문입니다. 1분 안에 노드가 돌아오지 않으면 그 노드의 replica를 다른 노드에 새로 만들기 시작하고, 돌아온 뒤에는 또 옮깁니다. 재시작이 1분을 넘기는 환경에서는 이 복사가 rolling restart를 몇 배로 늘립니다.
+1단계가 필요한 이유는 `index.unassigned.node_left.delayed_timeout`(기본 1분) 때문입니다. 기본 할당을 유지하면 이 시간이 지난 뒤 다른 적격 노드가 있을 때 replica를 새로 만들 수 있습니다. 노드가 돌아온 뒤 재배치까지 겹치면 복구가 길어질 수 있습니다.
 
 rolling restart가 오래 걸리는 흔한 이유입니다.
 
@@ -173,6 +173,10 @@ rolling restart가 오래 걸리는 흔한 이유입니다.
 | `cluster.routing.allocation.node_initial_primaries_recoveries` | 4 | 재시작 뒤 로컬 디스크에서 primary를 여는 수. 역시 바꾸지 말라고 권함 |
 
 근거: [Index recovery settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-recovery-settings), [Cluster-level shard allocation settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings). 디스크와 네트워크에 여유가 있을 때 `max_bytes_per_sec`를 작업 시간 동안만 올리고 끝나면 되돌립니다. 너무 높이면 recovery가 검색과 적재의 자원을 가져가고, 심하면 클러스터가 불안정해진다고 공식 문서가 설명합니다.
+
+**노드 3대가 다시 보여도 다음 노드로 넘어가면 안 되는 경우.** 로컬 9.6.0에서 master 1대와 data 2대 중 data 한 대를 재시작했습니다. [할당을 primaries로 제한](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings)한 상태에서 노드 수는 3 → 2 → 3으로 돌아왔습니다. 그런데 replica 1개를 둔 index의 활성 사본은 2 → 1 → 1이었습니다. 제한을 풀어야 2개가 됐습니다. 두 회차 모두 재합류 직후에도 조회는 800/800건이었습니다.
+
+문서 800건을 전부 읽을 수 있었지만 복제율은 50%였습니다. 복제율은 여기서 활성 사본 수를 설정한 전체 사본 수로 나눈 값입니다. 다음 노드를 내리기 전에는 기존 설정 복원, green, 활성 사본 수를 모두 확인합니다. 같은 머신에서 프로세스만 재시작했으므로 zone 장애나 복구 시간 목표를 검증한 결과는 아닙니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
 ## 노드를 영구히 뺄 때
 

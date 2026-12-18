@@ -1,7 +1,7 @@
 ---
 title: "Planning replicas and snapshots for Elasticsearch node failures"
 description: "Set recovery time and data loss targets. Spread replicas across failure domains and test snapshot frequency and restore time against those targets."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 08. Recoverability
   order: 8
@@ -149,7 +149,7 @@ GET _cat/recovery?v&active_only=true
 POST _ml/set_upgrade_mode?enabled=false
 ```
 
-Step 1 is needed because of `index.unassigned.node_left.delayed_timeout` (default 1 minute). If the node does not come back within 1 minute, its replicas start being rebuilt on other nodes, and then they move again once it returns. Where a restart takes longer than 1 minute, this copying makes a rolling restart take several times longer.
+Step 1 is needed because of `index.unassigned.node_left.delayed_timeout` (default 1 minute). With normal allocation, replicas can be rebuilt on eligible nodes after the delay. Rebalancing on return can add more work and extend recovery.
 
 Common reasons a rolling restart takes a long time:
 
@@ -170,6 +170,10 @@ Common reasons a rolling restart takes a long time:
 | `cluster.routing.allocation.node_initial_primaries_recoveries` | 4 | How many primaries are opened from local disk after a restart. Also recommended to leave as is |
 
 Sources: [Index recovery settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-recovery-settings), [Cluster-level shard allocation settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings). When disk and network have headroom, raise `max_bytes_per_sec` only for the duration of the work and set it back afterward. The official documentation says setting it too high lets recovery take resources from search and indexing and, in bad cases, makes the cluster unstable.
+
+**Three nodes back does not mean the next restart is safe.** I restarted one of two data nodes with a separate master on local 9.6.0. With [allocation limited to primaries](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings), membership went 3 → 2 → 3. Active copies of the replicated shard went 2 → 1 → 1. Restoring allocation brought the count back to two. Both runs returned 800/800 documents just after rejoin.
+
+Full document coverage coexisted with 50% copy coverage, defined here as active copies divided by configured copies. Before stopping another node, verify the prior setting, green health and active copies. The processes shared a machine, so this does not establish zone resilience or recovery time. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
 ## Removing a node permanently
 

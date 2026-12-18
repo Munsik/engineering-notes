@@ -95,7 +95,7 @@ def split():
         es("PUT", f"/_ml/datafeeds/datafeed-{jid}", {"job_id": jid, "indices": ["lab-loop-metrics"],
                                                     "query": {"term": {"host.name": h}}})
         es("POST", f"/_ml/anomaly_detectors/{jid}/_open")
-        es("POST", f"/_ml/datafeeds/datafeed-{jid}/_start", {"end": end})
+        es("POST", f"/_ml/datafeeds/datafeed-{jid}/_start", {"end": str(end)})
 
     with cf.ThreadPoolExecutor(25) as ex:
         list(ex.map(one, hosts))
@@ -108,7 +108,7 @@ def split():
         "results_index_name": "lab-split"})
     es("PUT", "/_ml/datafeeds/datafeed-lab-split-partition", {"job_id": "lab-split-partition", "indices": ["lab-loop-metrics"]})
     es("POST", "/_ml/anomaly_detectors/lab-split-partition/_open")
-    es("POST", "/_ml/datafeeds/datafeed-lab-split-partition/_start", {"end": end})
+    es("POST", "/_ml/datafeeds/datafeed-lab-split-partition/_start", {"end": str(end)})
     while True:
         _, s = es("GET", "/_ml/anomaly_detectors/lab-split-*/_stats")
         if all(j["state"] == "closed" for j in s["jobs"]):

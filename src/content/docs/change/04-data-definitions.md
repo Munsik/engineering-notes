@@ -19,6 +19,8 @@ template을 고쳤는데 데이터는 그대로입니다. 반대로 pipeline 하
 - 명령 모음은 [`labs/change/data-definitions.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-definitions.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다.
 - 9.6.0(2026년 12월 출시)에서 생긴 pipeline 제한의 기본값은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 `GET _cluster/settings?include_defaults=true`로 확인했습니다. 공용 lab이라 제한을 넘는 요청은 보내지 않았습니다.
+
+2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## 언제 반영되나
@@ -212,6 +214,10 @@ override는 template보다 우선하고, template만 보는 사람에게는 보�
 | analyzer 변경 | 검색 결과가 달라짐 | 새 index로 reindex. 색인 시점 analyzer는 기존 index에서 바꿀 수 없음 |
 | `index.mode` 변경(standard, LogsDB, TSDS) | 저장 방식과 일부 기능 | rollover로 새 backing index부터. 저장 효과는 [데이터 설계 03](../../data/03-storage-footprint/) |
 | `number_of_shards` 변경 | 아니오 | rollover로 새 backing index부터 |
+
+**mapping이 보이면 과거 데이터도 검색될까요?** ECH 9.6.0의 새 index 두 개에 각각 41건을 넣고 기존 keyword에 `labels.run.raw`를 [multi-field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/multi-fields)로 추가했습니다. 두 번 모두 mapping 변경 직후에는 0/41, 그 index에 `_update_by_query`를 실행하고 refresh한 뒤에는 41/41이었습니다. 충돌과 실패는 0건이었습니다.
+
+채움률은 새 필드가 `exists`에 잡히는 문서 수를 원래 값을 가진 대상 문서 수로 나눈 값입니다. 낮으면 과거 index의 mapping과 갱신 범위를 확인합니다. 운영에서는 대상 기간부터 좁히고 부하를 보면서 진행합니다. 100%여도 값의 정확성은 표본으로 확인합니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-mapping.json)
 
 검색할 때만 필요한 계산 필드는 runtime field로 먼저 만들어 보는 방법이 있습니다. mapping을 바꾸지 않고 query 시점에 값을 만들기 때문에 되돌리기 쉽고, 쓸모가 확인되면 그때 색인 필드로 옮깁니다.
 

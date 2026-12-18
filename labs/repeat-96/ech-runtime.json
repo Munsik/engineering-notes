@@ -1,0 +1,321 @@
+[
+  {
+    "took": 91,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        25000,
+        "auth"
+      ],
+      [
+        25000,
+        "cart"
+      ],
+      [
+        25000,
+        "checkout"
+      ],
+      [
+        25000,
+        "inventory"
+      ],
+      [
+        25000,
+        "payment"
+      ],
+      [
+        25000,
+        "search"
+      ],
+      [
+        25000,
+        "shipping"
+      ],
+      [
+        25000,
+        "user"
+      ]
+    ]
+  },
+  {
+    "took": 27,
+    "is_partial": false,
+    "documents_found": 1,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 879,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        0
+      ]
+    ]
+  },
+  {
+    "took": 737,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 967,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 710,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 3079,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        50000
+      ]
+    ]
+  },
+  {
+    "took": 371,
+    "is_partial": false,
+    "documents_found": 25000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 167,
+    "is_partial": false,
+    "documents_found": 25000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 2048,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        50000
+      ]
+    ]
+  },
+  {
+    "took": 536,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 872,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 402,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 390,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        0
+      ]
+    ]
+  },
+  {
+    "took": 9,
+    "is_partial": false,
+    "documents_found": 1,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 392,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 592,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 527,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 1596,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        50000
+      ]
+    ]
+  },
+  {
+    "took": 136,
+    "is_partial": false,
+    "documents_found": 25000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 9,
+    "is_partial": false,
+    "documents_found": 1,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 382,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        0
+      ]
+    ]
+  },
+  {
+    "took": 603,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        0
+      ]
+    ]
+  },
+  {
+    "took": 8,
+    "is_partial": false,
+    "documents_found": 1,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 139,
+    "is_partial": false,
+    "documents_found": 25000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 1368,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        50000
+      ]
+    ]
+  },
+  {
+    "took": 522,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 598,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  },
+  {
+    "took": 391,
+    "is_partial": false,
+    "documents_found": 200000,
+    "values": [
+      [
+        25000
+      ]
+    ]
+  }
+]

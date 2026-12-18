@@ -1,7 +1,7 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and results from the same searches and aggregations."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
 sidebar:
   label: 10. Data migration
   order: 10
@@ -14,7 +14,9 @@ So decide the validation method and the cutover order at the same time as you ch
 - The target is Elasticsearch 9.5.x. The official documentation was rechecked in November 2026.
 - This article does not evaluate other platforms. It only notes compatibility differences that can be confirmed from public material.
 - Commands and validation scripts are in [`labs/change/data-migration.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-migration.console).
-- Remote reindex was not run because there was no source cluster. The same request without the `remote` block was run between lab data streams to check the rest of the settings (`size`, `query`, `op_type: create`) (November 30, 2026, Elastic Cloud Hosted 9.5.5).
+- The 9.5.5 check omitted the remote block. The December 18 rerun used two separate local 9.6.0 clusters for remote reindex and ECH 9.6.0 for same-cluster retries.
+
+December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## Comparing migration methods
@@ -121,6 +123,14 @@ GET logs-app-default/_search
 ```
 
 When comparing by day, use the same `time_zone` on both sides. Without the time zone, day boundaries move and every day looks slightly off. Also check whether the source system stored dates without a time zone. For matching counts against the originals, the approach in [Ingest 05](../../ingest/05-count-reconciliation/) can be used as is.
+
+### Why matching counts can hide drift
+
+**Remote copy.** Two local 9.6.0 clusters copied the 4,500 of 5,000 documents dated before November 1, in batches of 2,000. Each fresh destination took three batches (276 / 179 ms). Retrying the same IDs with `create` created zero and reported 4,500 conflicts each time (71 / 45 ms). Destination count divided by eligible source count was always 100%. Loopback leaves older versions, OpenSearch compatibility, TLS and WAN throughput untested. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-remote.json)
+
+**Changed destination.** On a regular ECH 9.6.0 index I copied 41 documents and changed one sequence from 1 to 99. In both trials [`create` with `conflicts: proceed`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) reported 41 conflicts and an empty failure list. The count stayed at 41 but the sum remained 317 instead of 219. Default overwrite updated all 41 documents and restored the sum to 219 both times.
+
+Conflict rate is `version_conflicts / total`. At 100% this request added nothing. Decide which side owns changes before overwriting, then compare values by ID. Equal sums can hide offsetting errors. A data stream destination requires `create`. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-migration.json)
 
 ## Cutover order
 

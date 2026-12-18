@@ -19,7 +19,9 @@ ES|QL은 pipe로 이어 쓰기 때문에 SQL처럼 읽히고, 처음 쓰는 사�
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 단일 노드이고 데이터가 작아 절대값보다 비교에 의미가 있습니다. 측정은 두 번씩 반복했고 표에는 두 번의 중앙값을 적었습니다. 실험 코드와 결과는 [`labs/search/esql/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - 데이터: synthetic 로그 100만 건(`lab-logs`, 명시 mapping, `message`는 `match_only_text`)과 30만 건(`lab-map-dynamic`, dynamic 기본 mapping, `message`는 `text`). 생성기는 [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen)입니다.
 - 본문의 Dev Tools 요청은 [`labs/search/console/03-esql.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
-- runtime search의 9.6 동작은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 다시 확인했습니다. 20만 건 표는 같은 모양의 데이터를 새로 만들어 쟀고, option과 analyzer는 문서 한 건으로 따로 확인했습니다.
+- runtime search의 9.6 동작은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 다시 확인했습니다. 20만 건 표는 12월 18일 재측정 값이고, option과 analyzer는 문서 한 건으로 따로 확인했습니다.
+
+2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## 주요 command
@@ -96,24 +98,27 @@ FROM lab-logs METADATA _score
 
 index가 없는 값(`EVAL`로 계산한 열, `STATS` 결과)을 `MATCH`로 찾는 runtime search는 9.5에서 preview, 9.6에서 GA입니다([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). 쓸 때는 열의 타입을 먼저 봅니다. `CONCAT` 같은 문자열 함수는 `keyword`를 돌려주므로, 그 열에 건 `MATCH`는 값 전체가 같아야만 맞습니다. 단어 하나로 찾으려면 `TO_TEXT`로 `text`로 바꿉니다.
 
-ECH 9.6.0에서 20만 건으로 확인했습니다. 데이터는 `message`가 모두 `request handled`이고 `service.name`이 8가지인 synthetic 20만 건입니다. 64건을 넣고 `_reindex`로 문서 ID를 바꿔 가며 다섯 배씩 다섯 번 늘려서, `service.name` 값마다 정확히 25,000건입니다. query는 모두 `FROM notes-96-rt`로 시작해 `| STATS c = COUNT(*)`로 끝나고, took은 한 번씩 잰 값입니다. 요청은 [`labs/search/console/03-esql-runtime-search-200k-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-200k-96.console)에 있습니다.
+2026년 12월 18일 ECH 9.6.0에서 기존 여섯 조건에 사전 필터를 더해 다시 쟀습니다. 합성 로그 20만 건의 `message`는 모두 `request handled`이고 서비스 8개에 25,000건씩입니다. 모든 query는 `STATS c = COUNT(*)`로 끝납니다. 같은 index에서 순서를 바꿔 네 번씩 실행했고 첫 회도 포함했습니다.
 
-| query | 건수 | took(ms) |
-| --- | --- | --- |
-| `WHERE service.name == "payment"` | 25,000 | 10 |
-| `EVAL m = CONCAT(message, " ", service.name) \| WHERE MATCH(m, "payment")` | 0 | 1,031 |
-| `EVAL m = CONCAT(message, " ", service.name) \| WHERE MATCH(m, "request handled payment")` | 25,000 | 1,008 |
-| `EVAL m = TO_TEXT(CONCAT(message, " ", service.name)) \| WHERE MATCH(m, "payment")` | 25,000 | 1,179 |
-| `EVAL m = TO_TEXT(CONCAT(message, " ", service.name)) \| WHERE MATCH_PHRASE(m, "handled payment")` | 25,000 | 1,067 |
-| `EVAL m = TO_TEXT(CONCAT(message, " ", service.name)) \| WHERE MATCH(m, "payment cart", {"operator": "OR"})` | 50,000 | 3,233 |
+| Query | 건수 | 회차별 시간(ms) | 중앙값(ms) |
+| --- | ---: | --- | ---: |
+| `WHERE service.name == "payment"` | 25,000 | 27, 9, 9, 8 | 9 |
+| `EVAL m = CONCAT(message, " ", service.name) \| WHERE MATCH(m, "payment")` | 0 | 879, 390, 382, 603 | 496.5 |
+| `EVAL m = CONCAT(message, " ", service.name) \| WHERE MATCH(m, "request handled payment")` | 25,000 | 737, 402, 392, 391 | 397 |
+| `EVAL m = TO_TEXT(CONCAT(message, " ", service.name)) \| WHERE MATCH(m, "payment")` | 25,000 | 967, 872, 592, 598 | 735 |
+| `EVAL m = TO_TEXT(CONCAT(message, " ", service.name)) \| WHERE MATCH_PHRASE(m, "handled payment")` | 25,000 | 710, 536, 527, 522 | 531.5 |
+| `EVAL m = TO_TEXT(CONCAT(message, " ", service.name)) \| WHERE MATCH(m, "payment cart", {"operator": "OR"})` | 50,000 | 3079, 2048, 1596, 1368 | 1822 |
+| `WHERE service.name == "payment"` 후 4행 실행 | 25,000 | 371, 167, 136, 139 | 153 |
 
-ECH 9.5.5에서 만든 다른 20만 건(`payment` 25,522건)에서도 위 2행에서 4행까지는 0, 25,522, 25,522건으로 같았습니다. runtime search query는 응답의 `documents_found`가 모두 200,000이었습니다. 계산한 열에는 index가 없어 문서를 전부 읽습니다. 그래서 indexed field 비교는 10ms였고 runtime search는 1초가 넘었습니다. 한 번씩만 잰 값이라 절대값보다 차이의 크기를 봅니다.
+먼저 건수를 봅니다. 2행은 네 번 모두 **0건**입니다. 빨라도 원하는 문서를 놓칩니다. 4행과 7행은 모두 25,000건이었고, 서비스 조건을 먼저 걸자 `documents_found`가 20만에서 25,000으로 줄었습니다. 중앙값은 **735ms에서 153ms**로 내려갔습니다. 여기서는 서비스명에만 payment가 들어갑니다. 다른 서비스의 메시지에도 payment가 나온다면 이 필터는 검색 범위를 바꿉니다. 서비스만 찾을 때는 1행으로 충분합니다.
+
+`took`은 서버가 보고한 처리 시간입니다. 클라이언트 왕복 시간은 빠집니다. 중앙값은 네 값을 정렬한 뒤 가운데 두 값의 평균입니다. 4행은 592–967ms, 6행은 1,368–3,079ms로 흔들렸고 건수 편차와 부분 응답은 없었습니다. 실험 전후 데이터 노드가 3대에서 4대로 바뀌었고 종료 시 shard 2개가 이동 중이었습니다. 캐시와 배경 부하도 통제하지 못했습니다. 용량을 정할 때는 노드 구성이 안정된 상태에서 다시 잽니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-runtime.json)
 
 0건이 오류 없이 나오므로 놓치기 쉽습니다. 문서가 밝힌 9.5의 제한도 함께 봅니다. `MATCH`와 `:`만 되고 `MATCH_PHRASE`는 안 됩니다. 위치 제한은 indexed field와 같고, option을 받지 않으며, 항상 standard analyzer로 분석하고, `_score`에 반영되지 않습니다.
 
 9.6에서는 이 제한이 풀렸습니다. `MATCH_PHRASE`도 runtime search로 돌고, `STATS`, `LIMIT`, `FORK` 뒤에도 쓸 수 있으며, `operator`, `fuzziness` 같은 option이 indexed field와 같게 동작합니다. 값을 분석하는 analyzer는 열을 만드는 `TO_TEXT`의 `analyzer` option으로 정합니다(기본 standard). 점수는 index 통계가 없어 BM25가 아니고, 맞은 query term마다 `boost`(기본 1.0)를 더해 `_score`에 들어갑니다. 위 표의 `MATCH_PHRASE`와 `operator` 행은 9.6에서만 됩니다.
 
-위치 제한과 option, analyzer는 같은 날 ECH 9.6.0에서 문서 한 건으로 확인했습니다. `message`(`text`)는 `connection pool exhausted`, `svc`(`keyword`)는 `a`입니다. 요청은 [`labs/search/console/03-esql-runtime-search-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-96.console)에 있습니다.
+위치 제한과 option, analyzer는 12월 14일 ECH 9.6.0에서 문서 한 건으로 확인했습니다. `message`(`text`)는 `connection pool exhausted`, `svc`(`keyword`)는 `a`입니다. 요청은 [`labs/search/console/03-esql-runtime-search-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-96.console)에 있습니다.
 
 | query | 결과 |
 | --- | --- |
