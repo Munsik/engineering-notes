@@ -1,7 +1,7 @@
 ---
 title: "Using Recall, MRR and nDCG to evaluate RAG retrieval and context"
 description: "The right manual ranked first, but the answer missed the four-hour access limit. Score the same results with six metrics and trace the missing fact to the model input."
-translatedFrom: 34987ac4a9ee78793ef6a90be41569f546ff6e70
+translatedFrom: 5585813a99acb6369d7a519a38dece80db9aae9b
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
@@ -9,20 +9,11 @@ sidebar:
 
 “I need to look up some data in the production database.”
 
-In the [experiment in note 07](../07-context-assembly/), all three top results for this question came from the production database access manual. The answer even cited the manual. It left out the default approval period of four hours.
+In [note 07](../07-context-assembly/), all three top results came from the production database access manual. The answer even cited the manual. It left out one detail. **Access lasts four hours by default.**
 
-The sections sent to the model explain the omission.
+A person can open the first result and read the whole manual. The model received just three excerpts. Did any of them specify how long approval lasts?
 
-| Rank | Manual section | What it says |
-| --- | --- | --- |
-| 1 | #3 Access denied | DBG-110 means the approval expired |
-| 2 | #1 How to connect | Connect through DBGate |
-| 3 | #4 Exporting results | File downloads require a separate request |
-| Outside the top three | #2 Requesting access | Four hours by default, eight at most |
-
-At the document level, the first result is right. [Note 06](../06-retrieval-layer/) marked two sections as relevant, #1 and #2. We found one. If the question were just about the default duration, none of the three hits would answer it.
-
-[Note 10](../10-rag-evaluation/) evaluated answers after generation. When an answer leaves out a fact, I first check **whether that fact appeared in the final request sent to the model**. Here the context layer covers retrieval from sources the user can read, ranking, passage selection and assembly of the model input.
+[Note 10](../10-rag-evaluation/) evaluated the finished answer. Here we step back to the point just before generation. The **context layer** retrieves material the user can read, ranks it and selects what goes into the model input.
 
 :::note[Scope and exercise]
 - I checked the Elasticsearch 9.x [ranking evaluation guide](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) on December 18, 2026. The calculations use ranked IDs and grades from either self-managed Elasticsearch or Elastic Cloud Hosted.
@@ -30,17 +21,82 @@ At the document level, the first result is right. [Note 06](../06-retrieval-laye
 - [Reorder the results in your browser](../../../labs/context-metrics/?lang=en) · [Scoring code and input files](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics)
 :::
 
-## Three decisions before scoring
+## How a useful result can leave out a fact
 
-1. **Choose the unit.** A document ID works for a screen that opens a manual. If the model reads three sections, keep IDs such as `db-access#2`. When scoring documents, count the same manual only once even if three sections match.
-2. **Choose the cutoff.** K after the @ is the last rank you score. If you rerank 50 candidates, show five results and send three to the model, check the candidate pool at 50, the screen at five and the actual three passages in the prompt. The [reranker's rank_window_size](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever) sets the number of candidates considered for reranking.
-3. **Write down what counts as a good answer.** The original request never mentioned duration. Note 07 required the four-hour default. Keep the user's words intact and write “explain how to connect and how long default approval lasts” in the rubric so reviewers agree.
+I ran the same query again on Elasticsearch 9.6.0. [Reciprocal rank fusion (RRF)](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever) combined the rankings from keyword and vector search. We'll score the order below. The order differed slightly in note 07, but both runs left the duration out of the top three.
 
-Of the [36 questions in note 06](https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/corpus.json), 28 had one relevant section and eight had two. Suppose every first result is relevant. Hit Rate@1 reaches 100%. Where two sections are labeled, a single result can recover only half of them. The highest possible mean Recall@1 is `(28 × 1 + 8 × 0.5) / 36 = 88.9%`.
+Each heading in the manual starts a section. For this question (s23), the rubric requires both **how to connect** and **how long approval lasts by default**. Each section that supplies one of these facts earns one point.
 
-Two relevant sections may offer alternative sources for the same fact. One would do. The connection method and the default duration, however, are both required. A list of relevant IDs alone cannot tell these situations apart.
+| Rank | What the section says | Grade |
+| --- | --- | --- |
+| 1 | #3 · DBG-110 means approval expired | 0 |
+| 2 | #4 · Downloading a file requires a separate request | 0 |
+| 3 | #1 · **Connect through DBGate** | 1 |
+| 4 | #2 · **Four hours by default**, up to eight on request | 1 |
 
-## Reading the scores
+`#2` means the second section of the manual. It ranked fourth. The first result mentions approval, but it gives no duration.
+
+**The number after @ is the last rank you score.** At @3, read only the first three rows. Likewise, nDCG@5 scores the first five results and nDCG@10 the first ten. You decide separately how many to send to the model.
+
+### How one hit earns 1, 0.333 and 0.5
+
+Cover the fourth row. The DBGate section is the only relevant result left.
+
+| What to ask | Metric | Calculation |
+| --- | --- | --- |
+| Did we get any relevant result? | Hit@3 | Yes, so **1** |
+| How many of the three slots were useful? | Precision@3 | One hit ÷ three slots = **0.333** |
+| How many of the two required sections did we find? | Recall@3 | One hit ÷ two relevant sections = **0.500** |
+
+Precision divides by **available slots**. Recall divides by **all the sections we needed**. Uncover the fourth row and precision becomes 2/4 while recall reaches 2/2. We found both sections, yet half the results still contribute nothing to this answer.
+
+### How position changes the score
+
+Imagine opening results one by one to fix an error. A useful result at rank one takes one click. At rank three it takes three. **Reciprocal rank (RR)** is one divided by the position of the first relevant result. Here it earns 1/3. If none appears within the cutoff, it earns zero.
+
+| Metric | What it rewards | Score on this question |
+| --- | --- | --- |
+| RR@3 | Finding the first relevant section early | 1/3 = **0.333** |
+| AP@3, average precision | High precision each time a relevant result appears | (1/3 + 0 for the missing hit) ÷ 2 = **0.167** |
+| nDCG@3 | Coming close to the best order for these grades | 0.500 ÷ 1.631 ≈ **0.307** |
+
+At rank four we find the second hit. RR stays the same because the first hit still ranks third. For AP, add the precision at rank three (1/3) to the precision at rank four (2/4) and divide by two. **AP@4 rises to 0.417**.
+
+### How nDCG comes out to 0.307
+
+Divide the points earned in the actual order by the most points possible. The engine uses `_score` to rank. Evaluation uses only position and the assigned grade.
+
+- **Gain** gives each section a value. With `2^grade - 1`, grades 0, 1, 2 and 3 earn 0, 1, 3 and 7 points.
+- **Discounted cumulative gain** divides each value by `log₂(rank + 1)` before adding them. First gets full credit, second about 63%, third half. Only rank 3 earns points, so DCG@3 is 0.5.
+- **Normalized** means comparing this sum to the best possible score under the same judgments. Putting both relevant sections first, including the missing #2, gives an ideal DCG of 1.631. That yields `0.5 / 1.631 ≈ 0.307`. It tells us neither the number of relevant results nor the proportion of satisfied users.
+
+Each arrow in the bars reads “rank → points earned at that rank.” The top bar shows the measured order. The lower bar represents the best possible order under the same judgments.
+
+![The third result contributes 0.500 points. The ideal first and second results together contribute 1.631.](../../../../assets/search/context-dcg.svg)
+
+### Change the cutoff and the model input separately
+
+Select **Measured · RRF** in the [exercise](../../../labs/context-metrics/?lang=en). Follow the rows in order. The exercise takes whole sections from the recorded ranking and simulates sending them. It runs no live search or model call.
+
+| Change | Recall | nDCG | Evidence in the input |
+| --- | --- | --- | --- |
+| Start at K 3, send 3 | 0.500 | 0.307 | DBGate only |
+| Raise K to 4, still send 3 | 1.000 | 0.571 | Still just DBGate |
+| Send 4 as well | 1.000 | 0.571 | DBGate and the four-hour default |
+
+The scores rise in the second row while the model sees exactly the same text. Only the third row adds the duration. **When an answer omits a fact, compare the search results with the text sent to the model.**
+
+Practice mode lets you give the duration grade 3 and the access method grade 2, or reorder the results. The reported averages exclude these practice settings.
+
+## Reading MRR and MAP across questions
+
+Average the Hit values to get Hit Rate, the RR values to get MRR, and the AP values to get MAP. The initial M stands for mean.
+
+With BM25 the first relevant hit for `SL-2040` came first. For “I connected from home but the wiki won't open” it came second. “Why are production releases blocked at month end?” missed the top three. Across these three queries Hit Rate@3 is 2/3 and MRR@3 is `(1 + 1/2 + 0) / 3 = 0.5`. Reading this as an average rank of two loses the miss.
+
+For AP, record precision at each relevant rank. Under RRF, “PageRota shift change” (s12) earned 1/1 at rank 1 and 2/3 at rank 3. Adding them and dividing by the number of positives gives `(1 + 2/3) / 2 = 0.833`. Reranking pushed the second positive below the cutoff, giving `(1 + 0) / 2 = 0.5`. MAP averages individual AP values. Here AP@K divides by all known positives, including those outside K. See [Introduction to Information Retrieval, chapter 8](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf#page=197).
+
+## Choosing a metric and investigating low scores
 
 **Relevance** describes how useful a passage is for this particular question. An error code section may be exactly right for troubleshooting and score zero for a question about the approval period. **Rank** is a position starting at one. A **grade** is assigned in advance. The list of IDs and grades for each query is often called relevance judgments or qrels.
 
@@ -59,15 +115,19 @@ Precision and recall can diverge. With exactly two relevant sections, retrieving
 
 For an error code lookup, start with MRR and the number of misses. For evidence collection, start with Recall and MAP. For graded product search, start with nDCG. For RAG, join candidate Recall, post-rerank nDCG and coverage of the actual input by question ID.
 
-## Repeating the search on Elasticsearch 9.6.0
+## Three decisions for your own rubric
 
-The [run log](https://github.com/Munsik/engineering-notes/actions/runs/50284754270) and [ranked IDs and scoring code](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics) are public. I indexed the 65 sections of the 18 fictional IT manuals from note 06. Each indexed passage combined the title, section heading and body. All sections were visible, with no permission filters.
+1. **Choose the unit.** A document ID works for a screen that opens a manual. If the model reads three sections, keep IDs such as `db-access#2`. When scoring documents, count the same manual only once even if three sections match.
+2. **Choose the cutoff.** K after the @ is the last rank you score. If you rerank 50 candidates, show five results and send three to the model, check the candidate pool at 50, the screen at five and the actual three passages in the prompt. The [reranker's rank_window_size](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever) sets the number of candidates considered for reranking.
+3. **Write down what counts as a good answer.** The original request never mentioned duration. Note 07 required the four-hour default. Keep the user's words intact and write “explain how to connect and how long default approval lasts” in the rubric so reviewers agree.
 
-- A GitHub Ubuntu runner hosted a single Elasticsearch 9.6.0 node with one primary shard, no replicas and a 768 MB heap. I compared BM25 using [Nori](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori) with 384-dimensional [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) embeddings. With only 65 sections, [script_score](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-script-score-query) could score cosine similarity exhaustively.
-- [RRF](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever) fused up to ten hits per branch with a rank constant of 60. A [multilingual cross-encoder](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1) reranked just the ten RRF candidates. Elasticsearch handled search and RRF. ONNX Runtime on the same runner handled embeddings and reranking.
-- I rebuilt the index for each of two runs. All four methods returned the same ordered IDs across runs through rank ten for all 72 questions, 36 each from notes 06 and 10. Repeating the same questions does not double the sample size.
+Of the [36 questions in note 06](https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/corpus.json), 28 had one relevant section and eight had two. Suppose every first result is relevant. Hit Rate@1 reaches 100%. Where two sections are labeled, a single result can recover only half of them. The highest possible mean Recall@1 is `(28 × 1 + 8 × 0.5) / 36 = 88.9%`.
 
-### The 36 retrieval questions
+Two relevant sections may offer alternative sources for the same fact. One would do. The connection method and the default duration, however, are both required. A list of relevant IDs alone cannot tell these situations apart.
+
+## First and later hits across 36 retrieval questions
+
+BM25 matches query terms. Vector search looks for similar meaning. RRF combines both rankings. A reranker scores each candidate from RRF by pairing it with the question.
 
 Sections labeled relevant in note 06 earned 1. All others earned 0, including sections no reviewer explicitly judged irrelevant. These are averages over 36 questions with three slots per question.
 
@@ -80,50 +140,27 @@ Sections labeled relevant in note 06 earned 1. All others earned 0, including se
 
 RRF found at least one relevant section for all 36 questions. It found every labeled section for 32 questions, dropping to 31 after reranking. **MRR rose while nDCG fell.** Per-query nDCG@3 improved once, stayed flat 33 times and fell twice.
 
-| Question | Relevant ranks under RRF | After reranking | What changed |
-| --- | --- | --- | --- |
-| s26 · My CorpPass codes keep failing | 2 | 1 | The first hit moved up, raising RR from 0.5 to 1. |
-| s06 · orbit.yaml timeout_seconds | 1, 2 | 1, 3 | The first hit stayed put. The second fell, lowering nDCG. |
-| s12 · PageRota shift change | 1, 3 | Only rank 1 remained | Recall@3 dropped from 1 to 0.5 despite the same first hit. |
+These are the three questions where scores changed. Each group runs from rank one to three, left to right. Numbers mark relevant sections. Compare the first hit on each side, then follow the second.
+
+![After reranking, the first hit for s26 moves from second to first. The second hit for s06 slips from second to third. The second hit for s12 drops out of the top three.](../../../../assets/search/context-ranks.svg)
+
+- **s26 · My CorpPass codes keep failing.** The first hit went from second to first. RR rose from 0.5 to 1.
+- **s06 · orbit.yaml timeout_seconds.** The first hit stayed at rank one. The second slipped from second to third. Recall stayed at 1 because both were present, but nDCG fell.
+- **s12 · PageRota shift change.** The first hit stayed at rank one. The other fell from third to tenth. RR stayed at 1, but Recall@3 dropped from 1 to 0.5.
 
 These three queries account for the difference. They give little basis for ranking rerankers in general. A screen opening a single result benefits from s26. An answer that needs both passages makes s12 the regression to investigate.
+
+### Comparing nDCG@5 and nDCG@10
+
+On the same 36 questions, RRF averaged **0.941** for nDCG@5 and **0.946** for nDCG@10. The number of questions with all relevant sections rose from 33 to 34. Only the cutoff changed on the stored rankings. If the first screen shows five results, gains at ranks six through ten do nothing for that screen.
+
+The section with the default duration ranked fifth with BM25 and fourth with dense search, RRF and reranking. All four methods found it in the top five and missed it in the top three.
 
 ### Why Precision@3 came out to both 0.343 and 0.440
 
 BM25 returned fewer than three results on six queries. For example, `DBG-110` returned one hit and it was relevant. Scoring all three slots gives 1/3. Dividing by the actual number returned gives 1/1.
 
 The Elasticsearch 9.6.0 `_rank_eval` call produced 0.439815 for precision. Recomputing per question with the returned count reproduced it. Using three fixed slots as in the table gave 0.342593. Recall, MRR and nDCG agreed across both calculations. Label whether you measure useful slots on a screen or the relevance of the results actually shown.
-
-## Scoring the production DB question by hand
-
-This RRF run returned #3, #4, #1 and #2 in that order. The configuration differs from note 07. The default duration in #2 came **fourth** here. It ranked fifth with BM25 and fourth with dense search and after reranking.
-
-At K=3 the grades are 0, 0, 1. Two sections are relevant overall.
-
-| Metric | Calculation | Score |
-| --- | --- | --- |
-| Hit@3 | At least one relevant section in the first three | 1 |
-| Precision@3 | One relevant hit / three slots | 0.333 |
-| Recall@3 | One found / two relevant | 0.500 |
-| RR@3 | First relevant hit at rank 3, so 1/3 | 0.333 |
-| AP@3 | Precision of 1/3 at rank 3 plus zero for the missing hit, divided by two | 0.167 |
-| nDCG@3 | Actual gain 0.500 / ideal gain 1.631 | 0.307 |
-
-### From RR to MRR and AP to MAP
-
-With BM25 the first relevant hit for `SL-2040` came first. For “I connected from home but the wiki won't open” it came second. “Why are production releases blocked at month end?” missed the top three. Across these three queries Hit Rate@3 is 2/3 and MRR@3 is `(1 + 1/2 + 0) / 3 = 0.5`. Reading this as an average rank of two loses the miss.
-
-For AP, record precision at each relevant rank. Under RRF, s12 earned 1/1 at rank 1 and 2/3 at rank 3. Adding them and dividing by the number of positives gives `(1 + 2/3) / 2 = 0.833`. Reranking pushed the second positive below the cutoff, giving `(1 + 0) / 2 = 0.5`. MAP averages individual AP values. Here AP@K divides by all known positives, including those outside K. See [Introduction to Information Retrieval, chapter 8](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf#page=197).
-
-### The three parts of nDCG
-
-The engine uses `_score` to rank. Evaluation uses only position and the assigned grade.
-
-- **Gain** gives each section a value. With `2^grade - 1`, grades 0, 1, 2 and 3 earn 0, 1, 3 and 7 points.
-- **Discounted cumulative gain** divides each value by `log₂(rank + 1)` before adding them. First gets full credit, second about 63%, third half. Only rank 3 earns points, so DCG@3 is 0.5.
-- **Normalized** means comparing this sum to the best possible score under the same judgments. Putting both relevant sections first, including the missing #2, gives an ideal DCG of 1.631. That yields `0.5 / 1.631 ≈ 0.307`. It tells us neither the number of relevant results nor the proportion of satisfied users.
-
-In the [exercise](../../../labs/context-metrics/?lang=en), select “Measured · RRF” and set both K and sections sent to four. Recall reaches 1 while nDCG is 0.571 because the positives rank third and fourth. **Keep K at four and reduce sections sent to three.** nDCG stays the same, but the four-hour fact disappears. Practice mode lets you grade the duration 3 and access 2 or reorder the cards. The published means exclude practice settings.
 
 ## Checking inputs for the questions from note 10
 
@@ -180,6 +217,14 @@ These manuals were short enough that the whole document took fewer characters th
 
 One top-section answer used “부당직자” for the backup on-call engineer and missed the expected string “부 당직” because of spacing. It was correct. In the top-ten run, the SEV2 answer opened with “not found” and then gave the right deadline, passing the check. These answer string checks measure something different from tracing the two facts to the original DB passages.
 
+## Reproducing the measurements
+
+The [run log](https://github.com/Munsik/engineering-notes/actions/runs/50284754270) and [ranked IDs and scoring code](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics) are public. I indexed the 65 sections of the 18 fictional IT manuals from note 06. Each indexed passage combined the title, section heading and body. All sections were visible, with no permission filters.
+
+- A GitHub Ubuntu runner hosted a single Elasticsearch 9.6.0 node with one primary shard, no replicas and a 768 MB heap. I compared BM25 using [Nori](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori) with 384-dimensional [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) embeddings. With only 65 sections, [script_score](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-script-score-query) could score cosine similarity exhaustively.
+- [RRF](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever) fused up to ten hits per branch with a rank constant of 60. A [multilingual cross-encoder](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1) reranked just the ten RRF candidates. Elasticsearch handled search and RRF. ONNX Runtime on the same runner handled embeddings and reranking.
+- I rebuilt the index for each of two runs. All four methods returned the same ordered IDs across runs through rank ten for all 72 questions, 36 each from notes 06 and 10. Repeating the same questions does not double the sample size.
+
 ## Getting started in Elasticsearch
 
 The measured runs used manuals. These [Dev Tools requests](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/12-context-metrics.console) apply the same idea to an existing `products` index with the listed IDs. The original catalog was unavailable in the 9.6.0 lab, so the table excludes product scores. The same product may deserve a different grade for another query. The [evaluation API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-rank-eval) uses `ratings` for scoring and searches the full index.
@@ -224,6 +269,20 @@ Read nDCG@5 from `details.commute.metric_score`. The actual and ideal scores app
 
 ## Checks before release
 
+If the answer omits “four hours,” trace the sentence until you find where it disappeared.
+
+```mermaid
+flowchart TD
+  A{"Is #2 a candidate?"} -->|"No"| B["Check index and filters"]
+  A -->|"Yes"| C{"In the final top three?"}
+  C -->|"No"| D["Compare ranks before and after"]
+  C -->|"Yes"| E{"Four hours in the input?"}
+  E -->|"No"| F["Check deduplication and length limits"]
+  E -->|"Yes"| G["Check answer and citations"]
+```
+
+This RRF run stops at the second question. Section #2 ranked fourth. Sending the first three sections leaves out the default duration. Test promoting #2 and [including adjacent sections from the same manual](../07-context-assembly/) in separate runs.
+
 | Observation | First check |
 | --- | --- |
 | Candidate Recall@K fell | Indexing, permissions, effective dates and which branch missed the section |
@@ -235,5 +294,3 @@ Read nDCG@5 from `details.commute.metric_score`. The actual and ideal scores app
 Start with query ID, intent, permission scope, corpus version, candidate and final ranks, source spans sent, missing facts and answer and citation grades. Compare sensitive text in a restricted evaluation environment and keep it out of general logs.
 
 Change one setting at a time on the same questions. Beside the mean, count improved, unchanged and regressed questions. Split error codes, paraphrases and questions needing multiple facts so the average cannot hide those failures. Keep tuning questions separate from the final test.
-
-For the DB case, locate #2 first. If the reranker never saw it, inspect retrieval. If it was a candidate but missed the top three, inspect ranking. If it made the top three but the four-hour sentence vanished, go back to [context assembly](../07-context-assembly/).
