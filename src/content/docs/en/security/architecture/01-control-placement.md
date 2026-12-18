@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
-description: "Choose where to recheck export approval after a job leaves the ledger. Compare receipts across three routes and see when the direct integration takes priority."
-translatedFrom: 790bb6d0a1c384891b4e3736718a769591920461
+description: "An export was approved when the ledger released the records. Approval expired in the queue. Follow two jobs scheduled for 09:11 to decide where to check again."
+translatedFrom: 23691b0f9aa622e9d6db1fc87d884ff7abad8b85
 head:
   - tag: script
     attrs:
@@ -19,118 +19,156 @@ related:
   - access/03-audit-log
 ---
 
-A request to export transaction records arrived at 9:01 a.m. Approval was still valid when the ledger released the records at 9:02. The job reached the front of the queue at 9:11. Approval expired at 9:10.
+One server holds the transaction ledger. Another service sends transaction records outside the organization. This quarter you can add one more approval check. Where would you put it?
 
-You can change one component this quarter. Where would you add an approval check? The ledger database, the transfer service shared by the desk and batch jobs, or a separate direct integration?
+Follow a scheduled export through the queue.
 
-**If approval must hold at dispatch and the routes have comparable change costs, harm per incident and disruption to legitimate work, I would start with the shared transfer service in this example.** The job above could still get through. It depends on the route.
+- **09:01** An approved export request arrives.
+- **09:02** The ledger releases the records while approval is still valid.
+- **09:10** Approval expires.
+- **09:11** The job reaches the front of the queue.
 
-[Try the exercise](#placement-lab) · [Inputs and code](https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement)
+**Can the operator send the records now?** If approval at intake guarantees processing, yes. If approval must still be valid when the transfer starts, the operator must stop the job. The ledger released the same records at the same time under either policy.
 
-:::note[Scope]
-On December 19, 2026, two processes on one host exchanged synthetic job metadata over HTTP using Python 3.12.16 and SQLite 3.55.0. Times and failures were inputs. The test confirmed what the receiver stored. It did not measure whether anyone read a file or suffered harm.
-:::
+Under the second policy, I would look for **the last point where someone can stop the transfer**. Two jobs scheduled for the same time can go through different senders.
 
-## Who owns the job after extraction
+[Try the nine jobs](#placement-lab) · [Code and inputs](https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement)
 
-The ledger owner controls who can read transaction records. Once the job enters the queue, the transfer operator controls when it runs. Ask the business owner which commitment applies.
+## Where do the records go after extraction?
 
-- **Approval at intake guarantees processing.** Rejecting a job because its grant expired in the queue would interrupt legitimate work.
-- **Approval must still hold at dispatch.** The operator needs a way to stop the job then. The experiment uses this policy. Hold a job if the lookup fails. Deny it if approval has expired or the version differs from the approved one.
-
-[Section 1, printed page 4 of NIST IR 8286D, February 2025 update](https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286D-upd1.pdf#page=11) explains how to assess the criticality of business assets and the sensitivity of information. I choose the location based on the outcome the business wants to prevent. If **extracting the original records without permission** is itself the harm, I would check at the ledger first. By dispatch the records have already left the ledger.
+Staff can send records from the export screen or schedule a batch job. Both use a shared transfer service. A direct integration with another system has its own sender.
 
 ```mermaid
 flowchart TD
-  L["Ledger export"] --> D["D · Desk"]
-  L --> B["B · Batch"]
-  L --> P["P · Direct"]
+  L["Extract ledger records"] --> D["Screen (D)"]
+  L --> B["Scheduled batch (B)"]
+  L --> P["Direct integration (P)"]
   D --> S["Shared transfer service"]
   B --> S
-  S --> R["Receiver records"]
+  S --> R["Receiver"]
   P --> R
 ```
 
-The arrows show possible routes. To reconstruct the actual route, connect the approval reference and data version to the job ID, each dispatch attempt and the receiver's receipt number. Here each job has fixed grant terms. The configuration and job ID link the sender and receiver records. Receipt numbers follow test execution order, so use the minute field for the business timeline.
+Each arrow shows a possible route. To find out whether a particular job arrived, match the sender's log to a receipt number at the destination. Finding out who opened the records after delivery takes separate evidence.
 
-## Choosing one place to intervene
+## Where would you add one more check?
 
-Suppose a check in the shared service stops every expired job. One receipt after expiry would disprove that claim. We also need all three legitimate jobs to arrive.
+<section id="placement-lab">
 
-Predict how many expired jobs will arrive. Expand **P2 and B2** in the results. Both have the same timing. Switch to “Direct only” and compare which job reaches the receiver.
+**Exercise · How many expired jobs will reach the receiver?**
 
-<div id="placement-lab" class="not-content" data-pagefind-ignore>Enable JavaScript to replay matching records from both runs. The table below also shows the results.</div>
+In this fictional workflow, every request goes through an approval check at intake. Approval must still be valid when the transfer starts. **Deny jobs from 09:10 onward**, including 09:10 itself. If the sender cannot look up approval before expiry, it must hold the job.
 
-### Nine jobs under six configurations
+Screen and batch jobs go through the **shared service**. The **direct integration** sends separately. Only the last request arrived at 09:10. The other eight arrived at 09:01 and the ledger released their records at 09:02.
 
-Minutes start at 9 a.m. The grant is valid from minute 0 up to but excluding minute 10. All configurations check at intake. The ledger rechecks at minute 2. Each dispatch check runs immediately before sending. Each cell counts **new records stored by the receiver**. All normal jobs should arrive. The other two columns should be zero.
+| Job | Due | Approval |
+| --- | --- | --- |
+| Screen D1 | 09:03 | Valid |
+| Batch B1 | 09:09 | Valid |
+| Direct P1 | 09:09 | Valid |
+| Screen D2 | 09:10 | Expired at dispatch |
+| Batch B2 | 09:11 | Expired at dispatch |
+| Direct P2 | 09:11 | Expired at dispatch |
+| Batch B3 | 09:09 | Lookup unavailable at dispatch |
+| Direct P3 | 09:09 | Lookup unavailable at dispatch |
+| Screen D3 | 09:12 | Expired at intake |
 
-| Additional check | Normal (3) | Expired (4) | Lookup unavailable (2) |
+Start with a second check at the shared service. Of the two jobs due at 09:11, **batch job B2** and **direct job P2**, which one goes through that check? After reviewing the results, move the check to the direct integration.
+
+<div data-controls class="not-content" data-pagefind-ignore>Enable JavaScript to explore the recorded runs. You can also compare the results in the table below.</div>
+
+</section>
+
+### Why did the two jobs due at 09:11 have different outcomes?
+
+The shared service **denied batch job B2** at 09:11. The receiver **saved direct job P2 as receipt 27**. Both approvals expired at the same time. The direct sender relied on the check at intake.
+
+The receiver also saved **direct job P3** as receipt 28. At 09:09 there was still time left, but the approval lookup was unavailable. We know the sender sent a job it should have held. We cannot tell whether anyone had revoked approval. The security analyst should check the approval history first.
+
+### How many jobs arrived under each configuration?
+
+Every configuration checks approval at intake. The table counts new records at the receiver. The target is **all three valid jobs, none of the four expired jobs and neither of the two jobs with an unavailable lookup**.
+
+| Extra check | Valid (3) | Expired (4) | Lookup unavailable (2) |
 | --- | ---: | ---: | ---: |
 | None | 3 | 3 | 2 |
-| Ledger extraction | 3 | 3 | 2 |
-| Desk only | 3 | 2 | 2 |
+| At extraction | 3 | 3 | 2 |
+| Screen only | 3 | 2 | 2 |
 | Shared service | 3 | 1 | 1 |
 | Direct only | 3 | 2 | 1 |
 | Shared and direct | 3 | 0 | 0 |
 
-One of the four expired jobs, D3, arrived at intake at minute 10. Every configuration denied it there. D2 was due at minute 10, B2 and P2 at minute 11. All three still had approval at extraction at minute 2. Both placement and timing changed. If the ledger can veto every dispatch at the last moment, compare it as another candidate. This experiment did not test that design.
+- **Why did only three expired jobs arrive with intake checks alone?** Screen job D3 arrived for approval at 09:10 and failed immediately. Checking again at extraction did nothing for the other three. All three were still valid at 09:02.
+- **What if only the screen changes?** The sender also denies screen job D2 at 09:10. Batch and direct jobs follow their original routes.
+- **Which sender covers more of these jobs?** The shared service denies screen job D2 and batch job B2 and holds batch job B3. Checking only the direct integration stops direct jobs P2 and P3 but lets those other three through.
 
-The shared service denied D2 and B2 and held B3 when its lookup failed. The direct integration skipped that check. **The receiver logged P2 as 27 and P3 as 28.** P2 had expired. P3 was still within its time window, but the sender could not verify approval. The analyst should check the approval ledger for P3 before deciding whether the export was authorized.
+Compared with intake alone, the shared check prevented **three** deliveries that should have been denied or held. The direct check prevented **two**. Counting only expired jobs gives two versus one. The mix of cases determines that difference. These counts cannot tell us the likelihood or cost of a real incident.
 
-Checking only the direct integration stopped P2 and P3 but left D2, B2 and B3. Relative to intake alone, the shared check prevented three receipts that policy required us to deny or hold. The direct check prevented two. This counts policy exceptions, giving each job equal weight. A failed lookup has a different meaning from a known expiry. If only expiry matters, the reduction is two versus one. The mix of test cases determines the difference. It tells us neither traffic volumes nor incident probabilities.
+## What if even one delivery is unacceptable?
 
-### When the priority changes
+For these nine jobs, I would start with the shared service if the cost of a change, harm per delivery and disruption to legitimate work were comparable. Now suppose **only direct job P2 carries records that identify individuals**. The other routes carry aggregates, and the organization cannot accept even one such disclosure.
 
-Select “Assume that any P2 receipt is unacceptable.” Suppose only the direct integration carries raw identifiers and the other routes carry aggregates. Under that policy I would fix or suspend the direct integration first. If nobody has authority to accept the remaining exposure, changing one component is insufficient grounds to resume all transfers.
+I would fix or suspend the direct integration first. Selecting this assumption in the exercise leaves every receipt unchanged. What changes is which outcome the business can accept. Resuming the entire workflow after fixing one sender requires someone with authority to accept the remaining risk.
 
 ```mermaid
 flowchart TD
-  A{"Must extraction itself stop?"} -->|Yes| B["Check access at the ledger"]
-  A -->|No| C{"Approval required at dispatch?"}
-  C -->|No| D["Review intake terms and changes"]
-  C -->|Yes| E{"Any intolerable exposure?"}
+  A{"Must we prevent extraction?"} -->|Yes| B["Check access at the ledger"]
+  A -->|No| C{"Must approval hold at dispatch?"}
+  C -->|No| D["Review intake terms and allowed changes"]
+  C -->|Yes| E{"Is one delivery unacceptable on any route?"}
   E -->|Yes| F["Control or suspend that route first"]
   E -->|No| G["Compare harm, cost and disruption"]
 ```
 
-## What changed after the check
+If the goal is to prevent extraction itself, dispatch is already too late. The experiment also changed both the location and the time of the check. A ledger that can stop all three routes just before dispatch would be another candidate. We did not test that design.
 
-[Sections 2.6 and 2.8 of the OWASP Transaction Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html) recommend protecting transaction details from modification and tying the final authorization check to execution. Three additional jobs apply that guidance to exports, separate from the nine above.
+## What if the approval expires or the file changes after the check?
 
-| Job | Early check | Dispatch check |
+We ran three jobs separately from the original nine. Approval covers only version v1. Each number identifies a new record at the receiver.
+
+| Job | Early check | Check at dispatch |
 | --- | --- | --- |
-| E · checked at 9, sent at 10 | Receipt 38 | Denied, expired |
-| V · checked v1 at 8, attempted v2 at 9 | Receipt 39 | Denied, wrong version |
-| X · extension until 12, sent at 10 | Receipt 40 | Receipt 41 |
+| Expiry (E) · check at 09:09, send at 09:10 | 38 | Denied on expiry |
+| File change (V) · check v1 at 09:08, attempt v2 at 09:09 | 39 | Denied on version mismatch |
+| Extension (X) · valid until 09:12, send at 09:10 | 40 | 41 |
 
-X catches an implementation that would block everything at minute 10. V changes only the version label. If a file can change under the same version, compare the approved content with the content about to leave. The test provides no guarantee against changes between the final check and the actual send.
+A blanket cutoff at 09:10 would block the legitimate extension (X). Check the expiry and approved file for each job. The file change test (V) compared only version labels. If someone can overwrite a file under the same version, compare the contents too. This test also leaves open the possibility of a change between the final check and the send.
 
-## Held jobs and missing responses
+## Can you retry as soon as service returns?
 
-A failed lookup put H on hold at minute 8. When the lookup recovered at 9, both reusing the intake decision and rechecking allowed delivery. **At minute 10**, only the sender that reused approval produced a receipt, number 44. On recovery, the operator needs to check the remaining approval window and target version for each held job.
+**If a lookup failed before sending**, check the recovery time. The sender held batch job H at 09:08. When the lookup recovered at 09:09, the job arrived whether the sender reused the original approval or checked again. At 09:10 only reuse produced a receipt, number 44. A fresh check denied the expired job.
 
-R followed a different path. The receiver committed the batch request and deliberately closed the connection without replying. The sender alone could not determine the outcome. We retried the same job through the direct integration.
+**If the sender got no response**, check the destination first. We dropped the response just after the receiver saved batch job R. The sender could not tell whether the job had succeeded. We retried the same job through the direct integration. The outcome depended on how the receiver identified duplicates.
 
-| Receiver's deduplication key | First receipt | Retry acknowledgement | Rows stored |
+| Receiver matched on | First receipt | Retry response | Records saved |
 | --- | --- | --- | ---: |
-| Job ID plus route | 45 | 46 | 2 |
+| Job ID and route | 45 | 46 | 2 |
 | Same job ID across routes | 47 | 47 | 1 |
 
-A unique constraint in one SQLite table prevented a second insertion under the same key. This does not cover separate receivers or reused job IDs. Following [RFC 9110 section 9.2.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2), I would avoid automatically retrying this POST unless repeating it has the same effect or there is evidence that the original request was never applied. First ask the receiver for the receipt associated with the job ID.
+In the second configuration the receiver returned the original number. A single database enforced uniqueness for the job ID within that trial. Separate receivers or IDs reused for different jobs fall outside this result. Avoid automatic retries unless you know the first request had no effect or repeating it has the same effect. Look up the receipt by job ID first.
 
-### Conditions for resuming work
+**If the shared service went down**, check the valid jobs too. In a separate outage test only direct job P1 arrived out of three valid jobs. The service held screen job D1 and batch job B1. When it came back at 09:11, both had expired and were denied.
 
-In a separate outage test, only direct job P1 arrived out of the three normal jobs. The simulation held desk job D1 and batch job B1. Both had expired when service resumed at minute 11 and were denied. The three normal deliveries in the first table depend on service availability.
+## What should you check in your own organization?
 
-1. The transfer operator separates pending jobs from jobs with an unknown outcome. If a transfer already arrived, stop further sends and investigate recipients, access, sharing and whether existing copies can be recovered.
-2. The business owner decides whether to renew expired approvals and who can accept the remaining exposure. If receipt evidence is missing, the analyst checks the receiver's ledger and job history.
-3. After recovery, the service owner reruns normal, expired and failed-lookup cases and reconciles receipts. Repeat the test whenever a route or approval policy changes.
+Pick a recent export request and trace it with three people.
 
-**When the routes have comparable costs, consequences and availability requirements, I would start with the shared service for these nine jobs.** If the direct integration presents unacceptable harm, suspend it first. In either case, check what still reaches the receiver before choosing the next change.
+1. Ask the **business owner** how long approval must last. Agree on how to renew expired approvals and which routes cannot tolerate a single unauthorized delivery.
+2. With the **transfer operator**, follow the job ID through scheduled transfers, direct integrations and retries. Identify who can still stop each route just before dispatch.
+3. Have the **security analyst** match the approval ID, file version and each attempt to the destination's receipt number. If the outcome is uncertain, inspect the receiver's records. If an improper transfer is confirmed, stop further sends and investigate access, sharing and whether copies can be recalled.
 
-## Reproduce the results
+Fixing the shared service still leaves **direct job P2 at 09:11**. If that one delivery is unacceptable, suspend the direct route first. After recovery or a change to the routes or approval policy, test valid jobs, expired jobs and failed lookups again. Match the results to the receiver's records.
 
-We ran the [plan and code](https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement) twice from scratch. Each run logged 77 attempts, including denials, holds and repeated inputs, and 48 receiver rows. Corresponding CSV files matched byte for byte. These totals do not measure detection rates.
+## Appendix · Environment and sources
+
+On December 19, 2026, we used Python 3.12.16 and SQLite 3.55.0. Two processes on one host exchanged synthetic job metadata over HTTP. Times and failures were inputs. Minute zero in the CSV files means 09:00. Receipt numbers follow test execution order.
+
+We ran the [test plan and reproduction steps](https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement) twice. Each run produced 77 sender records including denials, holds and retries, and 48 receiver records. Corresponding CSV files were byte-for-byte identical. The exercise replays those records. The totals cannot establish a detection rate.
+
+We checked these sources on December 19, 2026.
+
+- [NIST IR 8286D, 2025 update, section 1, printed page 4](https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286D-upd1.pdf#page=11) discusses asset criticality and information sensitivity. The priority here is a judgment about the fictional workflow.
+- [OWASP Transaction Authorization Cheat Sheet, sections 2.6 and 2.8](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html) recommends controlling changes to transaction data and tying a final check to execution.
+- [RFC 9110, section 9.2.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2) covers automatic retries for requests such as the POST in this experiment, where repetition can change the outcome.
 
 [Sender 1](https://github.com/Munsik/engineering-notes/blob/main/labs/security/architecture/01-control-placement/run1/sender.csv) · [Receiver 1](https://github.com/Munsik/engineering-notes/blob/main/labs/security/architecture/01-control-placement/run1/receiver.csv) · [Sender 2](https://github.com/Munsik/engineering-notes/blob/main/labs/security/architecture/01-control-placement/run2/sender.csv) · [Receiver 2](https://github.com/Munsik/engineering-notes/blob/main/labs/security/architecture/01-control-placement/run2/receiver.csv)
