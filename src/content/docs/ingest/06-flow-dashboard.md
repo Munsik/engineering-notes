@@ -164,7 +164,7 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 | SORT dropped DESC, dup_pct DESC
 ```
 
-이 query는 실행해 보지 않았습니다(문서 기준). 필드는 elastic_agent 패키지 2.9.6의 필드 정의에서 확인했습니다.
+이 쿼리는 아래 9.6.0 합성 데이터로 검증했습니다. 필드는 elastic_agent 패키지 2.9.6의 필드 정의에서 확인했습니다.
 
 - `duplicates`는 다시 보낸 문서가 409로 막힌 수입니다. fingerprint `_id`를 쓰면 생깁니다. 상시 비율이 높으면 출력이 응답을 늦게 받아 다시 보내고 있다는 신호입니다. 현장 사례에서 15%, 38%처럼 계속 높은 비율이 나온 경우가 있었습니다.
 - `toomany`는 Elasticsearch가 429로 거절한 수입니다. 버리지 않고 다시 보내지만, 계속 생기면 클러스터 쓰기 용량이 모자란 것입니다.
@@ -200,6 +200,21 @@ curl -X PUT "$KIBANA_URL/api/dashboards/lab-ingest-flow" \
 ```
 
 API로 만들 때 ES|QL 표 패널의 `type`은 `data_table`, 선 차트는 `xy`입니다. Logstash가 없는 환경에서는 P1-b, P4 패널이 `Unknown column` 오류를 표시합니다. 해당 data stream이 없으면 ES|QL이 필드를 찾지 못하기 때문입니다.
+
+## acked가 0이면 패널에 무엇이 보일까
+
+2026년 12월 18일 로컬 Elasticsearch 9.6.0에서 [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) 쿼리를 실행했습니다. 매회 새 시계열 데이터 스트림 두 개에 5개 시계열을 1분 간격으로 3점씩 넣었습니다. 누적 카운터의 시작값은 모두 10입니다.
+
+| component | duplicates / toomany / dropped / acked 증가량 | 1차와 2차 dup_pct |
+| --- | --- | --- |
+| mixed | 3 / 2 / 1 / 100 | 3.0%, 3.0% |
+| retry | 0 / 4 / 0 / 0 | null, null |
+
+두 번 모두 정상 계열과 제외 조건에 걸린 두 계열은 나오지 않았습니다. 중복 비율은 `100 × Δduplicates ÷ Δacked`입니다. 값이 높으면 재전송과 ID 충돌을 확인하세요. `null`은 정상 0%로 표시하면 안 됩니다. 여기서는 성공이 없는데 거부가 4건이므로 `toomany`도 따로 경보에 넣어야 합니다.
+
+`CASE(acked > 0, ROUND(dup * 100.0 / acked, 1), null)`로 분모를 검사해도 결과는 같았습니다. 원문과 CASE 순서로 실행한 서버 `took`은 715/96 ms, 48/49 ms였습니다. 실행 순서를 고정해 첫 실행 비용을 분리할 수 없습니다. 합성 카운터로 집계식을 검증했으며 Agent에서 실제 유실을 유발하지 않았습니다.
+
+[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [counters.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/counters.py) · [counter1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter1.json) · [counter2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter2.json)
 
 ## 판단 기준
 

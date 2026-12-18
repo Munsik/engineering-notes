@@ -163,6 +163,21 @@ GET logs-app-*/_field_caps?fields=*&filter_path=fields.*.*.type
 - key를 예측할 수 없는 객체는 `flattened` 타입으로 받거나, 그 부분의 동적 mapping을 끕니다. 이미 만들어진 필드는 줄일 수 없으므로 새 index template에 넣고 rollover나 reindex로 옮깁니다.
 - 한도를 크게 올리는 것은 해결이 아닙니다. 소스에서 데이터 구조를 바로잡는 것이 먼저라고 공식 문서가 설명합니다.
 
+## green인데 조회가 먼저 끊긴 33초
+
+2026년 12월 18일 Rancher Desktop에 Elasticsearch 9.6.0 노드 3대를 띄웠습니다. master 후보 2대는 그대로 두고 데이터 노드 n3만 Docker 네트워크에서 분리했습니다. `single`은 n3에만, `paired`는 n1과 n3에 한 부씩 뒀습니다. n1에서 `preference=_local`로 같은 문서를 읽고 0.8초 안에 응답이 없으면 timeout으로 기록했습니다.
+
+| 회차 | 분리 후 노드 2대, red 관측 | 분리 중 single / paired | 재연결 후 3대, green 관측 |
+| --- | --- | --- | --- |
+| 1 | 32.50초 | 503 / 200 | 0.42초 |
+| 2 | 32.86초 | 503 / 200 | 0.86초 |
+
+두 번 모두 첫 health 응답은 green이었지만 바로 이어진 `single` 조회는 시간 안에 끝나지 않았습니다. 노드가 빠진 뒤에는 503이 돌아왔습니다. 반대로 `paired`는 두 회차 각 28번 모두 200이었습니다. 컨테이너는 계속 실행 중이었습니다.
+
+시간은 분리·연결 명령이 끝난 뒤 목표 상태를 처음 관측할 때까지입니다. 조회 대기와 상태 확인 간격이 포함됩니다. 첫 시험에서는 문서 조회 하나가 10초를 넘겨 관측이 중단됐습니다. 그래서 본 측정에서는 timeout도 결과에 남겼습니다. 탐지가 늦으면 health와 함께 실제 읽기 성공률을 보고, 복구가 느리면 미할당 사유와 복구 중인 shard를 확인하세요. [노드 이탈 진단](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)의 모든 원인이나 master 과반 상실을 재현한 것은 아닙니다.
+
+[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [partition.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/partition.py) · [partition.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/partition.json)
+
 ## 판단 기준
 
 | 상황 | 먼저 할 것 |

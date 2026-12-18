@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
 description: "Align Elasticsearch, JVM and OS logs at the time of exit. A circuit breaker can return HTTP 429 while the node is still running."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
 sidebar:
   label: 03. Node failures
   order: 3
@@ -117,6 +117,21 @@ These come from the important system configuration section of the official docum
 - In short, putting the value in `/etc/sysctl.d/elasticsearch.conf` works on every distribution. After upgrades and reboots, check the actual value with `sysctl vm.max_map_count`.
 
 Tuning such as THP (transparent huge pages) or glibc malloc arenas is not in the official important system configuration. Do not change these without evidence.
+
+## What a search for exit code 137 misses
+
+On December 18, 2026, we started fresh Elasticsearch 9.6.0 containers on Rancher Desktop with networking disabled, a fixed 512 MiB heap and `AlwaysPreTouch`. We varied the memory limit and compared Docker's recorded exit states.
+
+| Condition | Exit code, runs 1 / 2 | `State.OOMKilled`, runs 1 / 2 |
+| --- | --- | --- |
+| 1,400 MiB limit, SIGKILL after the startup log | 137 / 137 | false / false |
+| 384 MiB limit, memory exhaustion during startup | 70 / 70 | true / true |
+
+Both outcomes repeated exactly. Classifying only 137 as OOM would misclassify both forced stops and miss both events the runtime recorded as OOM. Code 70 alone cannot identify an OOM either. Capture `docker inspect` state, memory limits and kernel logs for the same interval before replacing the container.
+
+This test constrained memory during startup. We did not exhaust the heap of a running JVM or the memory of the entire host. Host kernel logs were unavailable inside the container, so we could not establish which process the kernel killed.
+
+[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [exit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/exit.json)
 
 ## Decision guide
 

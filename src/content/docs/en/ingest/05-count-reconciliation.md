@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 1bf6914e7b6aaca3eb8b3382f4f747a8774d586f
+translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -234,7 +234,7 @@ DLQ defaults ([Dead letter queues](https://www.elastic.co/docs/reference/logstas
 
 If mapping errors continue for a few days, 1024mb fills quickly. Rejections after that are not kept in the DLQ either. Check the DLQ size every day, and if it is close to the limit, fix the cause first. If you raise the limit, plan the disk to match.
 
-Keep the replay pipeline separate from the original pipeline. The configuration below combines the input options from the official documentation with the method in [finding and preventing duplicates](#finding-and-preventing-duplicates). I have not run it (based on the documentation).
+Keep the replay pipeline separate from the original pipeline. The configuration below combines the input options from the official documentation with the method in [finding and preventing duplicates](#finding-and-preventing-duplicates). It repairs only `qty` values with units. See `dlq.py` below for the exact container paths, output target and authentication used.
 
 ```ruby
 input {
@@ -248,9 +248,11 @@ input {
 }
 filter {
   # Replay only the error that was just fixed
-  if [@metadata][dead_letter_queue][reason] !~ /cannot be changed from type/ {
+  if [@metadata][dead_letter_queue][reason] !~ /failed to parse field .qty./ or [qty] !~ /^[0-9]+ units$/ {
     drop { }
   }
+  mutate { gsub => ["qty", " units$", ""] }
+  mutate { convert => { "qty" => "integer" } }
   fingerprint {
     source              => ["message", "[host][name]", "@timestamp"]
     concatenate_sources => true
@@ -286,6 +288,23 @@ This is the setup I use.
 2. Put the source-side counts in the same index. If the source has an API, do it in the same job; otherwise the source owner uploads a file.
 3. Send an alert when the difference exceeds the tolerance or the failure store count is not 0. Use an ES|QL-based alerting rule.
 4. Watch for sources that stop sending in real time. The rule that finds datasets and hosts with no data for longer than a threshold is in [06](../06-flow-dashboard/#alerting-on-gaps).
+
+## An empty DLQ can hide missing fields
+
+On December 18, 2026 we sent eight records through local Logstash 9.5.5 to Elasticsearch 9.6.0. Two were valid, four had units appended to integer `qty` and two had invalid `code` values. We repeated the matrix twice with a fresh stream and DLQ per configuration.
+
+| After sending eight records | Default logsdb | `ignore_malformed: false` |
+| --- | ---: | ---: |
+| Initially indexed | 8 | 2 |
+| Documents with a malformed field in `_ignored` | 6 | 0 |
+| Read from DLQ | 0 | 6 |
+| Total after first replay → second replay | 8 → 8 | 6 → 6 |
+
+Every count matched across runs. By document count alone the default stream received 100%, yet 6/8 documents (75%) lacked a searchable integer field. When [ignored fields](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field) rise, compare input formats with mappings. The DLQ cannot repair documents it never received.
+
+With strict parsing, all six failures returned 400. The old `cannot be changed from type` condition matched zero. Checking the actual error and the value format before stripping units restored 4/4 eligible records, or 4/6 of all failures. Two `code` errors still need separate handling. Reading again with a new cursor preserved all four SHA-256 IDs and added zero documents. Both writes targeted the same backing index. This test does not cover rollover.
+
+[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [dlq.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/dlq.py) · [strict.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/strict.py) · [dlq-1/ignored.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/ignored.json) · [dlq-1/dlq-retry1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/dlq-retry1.json) · [dlq-2/dlq-retry2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-2/dlq-retry2.json)
 
 ## Decision guide
 

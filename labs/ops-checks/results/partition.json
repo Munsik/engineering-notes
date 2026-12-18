@@ -1,0 +1,692 @@
+[
+  {
+    "initial": {
+      "status": "green",
+      "number_of_nodes": 3,
+      "relocating_shards": 0,
+      "initializing_shards": 0,
+      "unassigned_shards": 0,
+      "seconds": 0.005,
+      "single": 200,
+      "paired": 200
+    },
+    "loss": [
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 0.007,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 1.235,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 2.478,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 3.702,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 4.919,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 6.136,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 7.364,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 8.587,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 9.808,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 11.034,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 12.25,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 13.473,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 14.696,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 15.92,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 17.143,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 18.365,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 19.59,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 20.814,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 22.034,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 23.25,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 24.467,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 25.686,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 26.91,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 28.135,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 29.355,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 30.582,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 31.802,
+        "single": 502,
+        "paired": 200
+      },
+      {
+        "status": "red",
+        "number_of_nodes": 2,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 3,
+        "seconds": 32.502,
+        "single": 503,
+        "paired": 200
+      }
+    ],
+    "state": "running",
+    "shards": [
+      {
+        "index": "paired",
+        "prirep": "p",
+        "state": "STARTED",
+        "node": "n1",
+        "unassigned.reason": null
+      },
+      {
+        "index": "paired",
+        "prirep": "r",
+        "state": "UNASSIGNED",
+        "node": null,
+        "unassigned.reason": "NODE_LEFT"
+      },
+      {
+        "index": "single",
+        "prirep": "p",
+        "state": "UNASSIGNED",
+        "node": null,
+        "unassigned.reason": "NODE_LEFT"
+      }
+    ],
+    "join": [
+      {
+        "status": "red",
+        "number_of_nodes": 2,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 3,
+        "seconds": 0.006,
+        "single": 503,
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 0.422,
+        "single": 200,
+        "paired": 200
+      }
+    ]
+  },
+  {
+    "initial": {
+      "status": "green",
+      "number_of_nodes": 3,
+      "relocating_shards": 0,
+      "initializing_shards": 0,
+      "unassigned_shards": 0,
+      "seconds": 0.008,
+      "single": 200,
+      "paired": 200
+    },
+    "loss": [
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 0.01,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 1.233,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 2.458,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 3.678,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 4.907,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 6.136,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 7.357,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 8.581,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 9.807,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 11.026,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 12.257,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 13.489,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 14.73,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 15.954,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 17.174,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 18.398,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 19.623,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 20.851,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 22.077,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 23.301,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 24.528,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 25.757,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 26.979,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 28.203,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 29.426,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 30.651,
+        "single": "timeout",
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 31.883,
+        "single": 502,
+        "paired": 200
+      },
+      {
+        "status": "red",
+        "number_of_nodes": 2,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 3,
+        "seconds": 32.856,
+        "single": 503,
+        "paired": 200
+      }
+    ],
+    "state": "running",
+    "shards": [
+      {
+        "index": "paired",
+        "prirep": "p",
+        "state": "STARTED",
+        "node": "n1",
+        "unassigned.reason": null
+      },
+      {
+        "index": "paired",
+        "prirep": "r",
+        "state": "UNASSIGNED",
+        "node": null,
+        "unassigned.reason": "NODE_LEFT"
+      },
+      {
+        "index": "single",
+        "prirep": "p",
+        "state": "UNASSIGNED",
+        "node": null,
+        "unassigned.reason": "NODE_LEFT"
+      }
+    ],
+    "join": [
+      {
+        "status": "red",
+        "number_of_nodes": 2,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 3,
+        "seconds": 0.006,
+        "single": 503,
+        "paired": 200
+      },
+      {
+        "status": "red",
+        "number_of_nodes": 2,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 3,
+        "seconds": 0.426,
+        "single": 503,
+        "paired": 200
+      },
+      {
+        "status": "green",
+        "number_of_nodes": 3,
+        "relocating_shards": 0,
+        "initializing_shards": 0,
+        "unassigned_shards": 0,
+        "seconds": 0.863,
+        "single": 200,
+        "paired": 200
+      }
+    ]
+  }
+]

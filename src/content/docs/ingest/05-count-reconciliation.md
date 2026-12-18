@@ -237,7 +237,7 @@ DLQ 설정의 기본값입니다([Dead letter queues](https://www.elastic.co/doc
 
 mapping 오류가 며칠 이어지면 1024mb는 금방 찹니다. 그 뒤의 거부분은 DLQ에도 남지 않습니다. 매일 DLQ 크기를 보고, 크기가 한도에 가까우면 원인부터 고칩니다. 한도를 키우려면 디스크도 같이 잡습니다.
 
-다시 넣는 pipeline은 원래 pipeline과 따로 둡니다. 아래 설정은 공식 문서의 input 옵션과 [중복 찾기와 막기](#중복-찾기와-막기)의 방법을 조합한 것이고, 실행해 보지는 않았습니다(문서 기준).
+다시 넣는 pipeline은 원래 pipeline과 따로 둡니다. 아래 설정은 공식 문서의 input 옵션과 [중복 찾기와 막기](#중복-찾기와-막기)의 방법을 조합했습니다. 단위가 붙은 `qty`만 고칩니다. 실험에 사용한 컨테이너 경로와 출력 대상, 인증 설정은 아래 `dlq.py`에 있습니다.
 
 ```ruby
 input {
@@ -251,9 +251,11 @@ input {
 }
 filter {
   # 이번에 고친 오류만 다시 넣는다
-  if [@metadata][dead_letter_queue][reason] !~ /cannot be changed from type/ {
+  if [@metadata][dead_letter_queue][reason] !~ /failed to parse field .qty./ or [qty] !~ /^[0-9]+ units$/ {
     drop { }
   }
+  mutate { gsub => ["qty", " units$", ""] }
+  mutate { convert => { "qty" => "integer" } }
   fingerprint {
     source              => ["message", "[host][name]", "@timestamp"]
     concatenate_sources => true
@@ -289,6 +291,23 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 2. 소스 쪽 건수를 같은 index에 넣습니다. 소스가 API를 제공하면 같은 작업에서, 아니면 소스 담당자가 파일로 올립니다.
 3. 차이가 허용 오차를 넘거나 failure store 건수가 0이 아니면 알림을 보냅니다. ES|QL 기반 alerting rule을 씁니다.
 4. 소스별 무수신은 실시간으로 봅니다. 기준 시간 이상 들어오지 않은 dataset, 호스트를 찾는 rule은 [06](../06-flow-dashboard/#끊김-알림)에 있습니다.
+
+## DLQ가 비어 있어도 필드가 빠질 수 있습니다
+
+2026년 12월 18일 로컬 Elasticsearch 9.6.0과 Logstash 9.5.5에서 정상 2건, 정수 `qty`에 단위가 붙은 4건, `code`가 잘못된 2건을 넣었습니다. 설정마다 새 data stream과 빈 DLQ로 시작해 전체 절차를 두 번 반복했습니다.
+
+| 8건을 보낸 뒤 | 기본 logsdb | `ignore_malformed: false` |
+| --- | ---: | ---: |
+| 최초 저장 문서 | 8 | 2 |
+| `_ignored`에 잘못된 필드가 남은 문서 | 6 | 0 |
+| DLQ에서 읽은 문서 | 0 | 6 |
+| 첫 재처리 후 → 같은 DLQ를 다시 읽은 후 | 8 → 8 | 6 → 6 |
+
+두 회차의 건수 차이는 모두 0이었습니다. 기본값에서는 문서 수만 대조하면 100%지만 6/8건(75%)에서 정수 필드 하나가 검색 대상에서 빠졌습니다. [무시된 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)가 많으면 입력 형식과 매핑을 대조하세요. 이미 저장된 문서는 DLQ로 복구할 수 없습니다.
+
+엄격한 설정에서는 6건 모두 400이었지만 기존 `cannot be changed from type` 조건과 일치한 건은 0건이었습니다. 실제 오류 문구와 값 형식을 함께 확인해 단위를 제거하자 복구 대상 중 4/4건이 저장됐습니다. 전체 실패 기준으로는 4/6건입니다. `code` 오류 2건은 별도 조치가 필요합니다. 읽기 위치를 바꿔 한 번 더 처리해도 같은 SHA-256 ID 네 개가 유지됐습니다. 추가 문서 수는 0건이었습니다. rollover를 거쳐 다른 backing index에 쓰는 경우까지 검증한 결과는 아닙니다.
+
+[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [dlq.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/dlq.py) · [strict.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/strict.py) · [dlq-1/ignored.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/ignored.json) · [dlq-1/dlq-retry1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/dlq-retry1.json) · [dlq-2/dlq-retry2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-2/dlq-retry2.json)
 
 ## 판단 기준
 

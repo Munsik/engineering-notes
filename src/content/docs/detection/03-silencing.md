@@ -31,7 +31,7 @@ sidebar:
 | resolve | alert 하나를 닫음 | 바로 닫힘. 조건이 계속 맞으면 다음 실행에 새 alert | `deactivate` 1건, `suppress`(reason `deactivate`) |
 | alert snooze | 같은 series(`group_hash`)의 alert. snooze 뒤 새로 열린 alert 포함 | 정한 시각에 저절로 풀리거나 Unsnooze로 풂. Indefinitely는 Unsnooze해야 풀림 | `snooze` 1건(`expiry`에 끝나는 시각, Indefinitely면 null). 건너뛴 실행마다 `suppress`(reason `snooze`). 저절로 풀릴 때는 기록 없음, Unsnooze하면 `unsnooze` 1건 |
 | action policy snooze | policy 하나. 그 policy로 가는 모든 alert | 정한 시각에 저절로 풀림 | 없음. event log에도 없음 |
-| maintenance window | 문서 기준 space의 모든 action policy. scope KQL을 주면 맞는 alert만 | 일정이 끝나면 풀림 | 건너뛴 실행마다 `suppress`(reason `maintenance_window:<id>`) |
+| maintenance window | V2 적용 여부와 scope KQL을 확인. 생략 시 아래 결과 참고 | 일정이 끝나면 풀림 | 건너뛴 실행마다 `suppress`(reason `maintenance_window:<id>`) |
 
 event log(`.kibana-event-log-*`)의 `alerting_v2` 기록에는 ack, snooze, maintenance window로 건너뛴 내역이 없었습니다. 멈춤의 흔적을 찾을 곳은 `.alert-actions`입니다. policy snooze만은 어디에도 남지 않아서, policy 자체의 `snoozed_until`을 봐야 합니다([잊은 멈춤 찾기](#잊은-멈춤-찾기)).
 
@@ -136,7 +136,7 @@ scope는 Classic(`alerting`)과 Universal Alerting(`alerting_v2`)에 따로 줍�
 
 `gamma`는 41분에서 44분까지 받지 못했고, `.alert-actions`에는 `maintenance_window:<id>` reason으로 4건이 남았습니다. 08:45에 window가 끝나자 그 분 실행에서 두 policy가 바로 보냈습니다. `pst3`는 마지막 알림(39분) 뒤 6분 만에 보낸 셈이고, 그 뒤로는 45분을 기준으로 간격을 다시 셌습니다.
 
-같은 시간에 `alpha`, `beta`, `eps`는 평소대로 받았습니다. 문서는 maintenance window 동안 space의 모든 action policy가 멈춘다고 적고 있지만, scope KQL을 준 window는 scope에 맞는 alert만 멈췄습니다. scope 없이 만든 window는 이번에 실측하지 않았습니다.
+같은 시간에 `alpha`, `beta`, `eps`는 평소대로 받았습니다. 문서는 maintenance window 동안 space의 모든 action policy가 멈춘다고 적고 있지만, scope KQL을 준 window는 scope에 맞는 alert만 멈췄습니다. scope를 생략한 경우는 아래 로컬 실험에서 따로 확인했습니다.
 
 ## maintenance window 안에서 열리고 닫힌 alert
 
@@ -256,6 +256,21 @@ GET kbn:/api/alerting/v2/action_policies?per_page=50
 snooze한 적이 없는 policy는 `snoozed_until`이 없었고, `rep1`에는 `2026-12-14T08:51:00.000Z`가 있었습니다. 이 값은 snooze가 풀린 뒤에도 그대로 남아 있었습니다. 값이 있다고 지금 멈춘 것이 아니라서, 현재 시각과 비교해야 합니다.
 
 maintenance window는 `GET kbn:/api/maintenance_window/_find`로 봅니다. 한 번만 도는 window는 끝난 뒤 `status`가 `archived`로 바뀌어 있었습니다. window가 도는 동안 Classic Alerts 화면에는 "One or more maintenance windows are running" 배너가 떴습니다.
+
+## scope를 생략하면 알림이 모두 멈출까
+
+2026년 12월 18일 다른 정책이 없는 로컬 Kibana 9.6.0에서 `west`와 `east`에 5,000 ms를 계속 넣었습니다. 1분 주기 규칙과 매회 실행하는 정책 하나를 두고 외부 발송 대신 workflow가 쓴 문서를 셌습니다. 두 조건 모두 KQL은 비웠습니다.
+
+| window 설정 | 회차 | fire / notified / suppress | 수신 문서 |
+| --- | --- | --- | ---: |
+| scope 생략, 120초 | 1, 2 각각 | 4 / 4 / 0 | 4 |
+| `scope.alerting_v2.enabled: true`, 90초 | 1, 2 각각 | 2 / 2 / 2 | 2 |
+
+억제율은 해당 구간의 `suppress ÷ (fire + suppress)`입니다. `notified`는 발송 확인이라 분모에서 뺍니다. 각 조건의 두 회차 차이는 0%p였습니다. scope를 생략하면 0%였고 V2를 명시하면 50%였습니다. 하지만 50%를 정책의 성공률로 해석하면 안 됩니다.
+
+V2를 명시한 두 구간에서 시작 약 5초 뒤 발송된 건은 직전 규칙 평가가 시작 **약 5초 전**이었습니다. 구간 안에서 처음 평가한 두 그룹은 시작 약 64초 뒤 모두 억제됐습니다. 평가 시각과 action 시각을 따로 확인하고, 작업 전에 시험 이벤트로 억제 사유와 실제 수신처를 확인하세요. 구간 길이와 평가 시점이 달라 설정만의 효과나 필요한 여유 시간을 추정할 수 없습니다. 첫 번째 생략 구간은 상태 폴링이 종료 후에 시작돼 예약 시각과 이벤트만 대조했습니다.
+
+[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [alerts.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/alerts.py) · [windows.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/windows.json) · [explicit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/explicit.json) · [window-status.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/window-status.json) · [alerts.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/alerts.json)
 
 ## 고르는 기준
 

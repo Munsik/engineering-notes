@@ -16,7 +16,7 @@ support diagnostic 도구가 무엇을 모으는지부터 보고, 반출할 수 
 :::note[기준]
 - Elasticsearch 9.x, self-managed 기준입니다. 공식 문서와 support-diagnostics 저장소는 2026년 11월에 다시 확인했습니다.
 - 수집 스크립트는 [`labs/operations/offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh)에 있습니다. 모든 요청은 GET입니다.
-- 스크립트의 요청 37개는 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 호출해 확인했습니다. `_nodes/shutdown`은 ECH에서 operator 권한이 필요해 403이고, `_cluster/allocation/explain`은 할당되지 않은 shard가 없으면 400입니다. 스크립트 자체는 문법 검사(`bash -n`, ShellCheck)만 했습니다.
+- 스크립트의 요청 37개는 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 호출해 확인했습니다. `_nodes/shutdown`은 ECH에서 operator 권한이 필요해 403이고, `_cluster/allocation/explain`은 할당되지 않은 shard가 없으면 400입니다. 스크립트 전체는 12월 18일 별도의 로컬 환경에서 두 번 실행했습니다.
 :::
 
 ## support diagnostic 도구가 모으는 것
@@ -120,6 +120,22 @@ flowchart TD
 | `cluster_stats` | 전체 shard 수, `mappings.total_field_count` | [07의 cluster state가 클 때](../07-unstable-cluster/#cluster-state가-클-때) |
 
 `cluster_settings`는 기본값을 뺀 것과 포함한 것을 둘 다 모읍니다. 앞의 파일이 "누가 무엇을 바꿨는지"를 바로 보여 주기 때문에, 원인이 설정 변경인 장애를 빨리 찾을 수 있습니다.
+
+## 수집이 끝나도 비어 있는 항목이 있습니다
+
+2026년 12월 18일 Rancher Desktop의 Elasticsearch 9.6.0 3노드 클러스터에서 n1 컨테이너 안으로 `offline-collect.sh`를 복사해 두 번 실행했습니다. 매번 별도 디렉터리에 저장했습니다.
+
+| 지표 | 1회 | 2회 |
+| --- | --- | --- |
+| 스크립트 실행 시간 | 1.030초 | 0.846초 |
+| HTTP 200 / 전체 요청 | 36 / 37 | 36 / 37 |
+| 응답 본문이 있는 파일 | 37 / 37 | 37 / 37 |
+
+두 번 모두 `allocation_explain`만 400이었습니다. 당시 미할당 shard가 0개여서 설명할 대상이 없었습니다. ECH 9.5.5에서 403이던 `_nodes/shutdown`도 이 로컬 구성에서는 200이었습니다. 두 환경은 권한과 배포 형태가 달라 버전 차이로 해석할 수 없습니다.
+
+HTTP 성공률은 200 건수 ÷ 요청 수로 97.3%입니다. 파일 수만 보면 100%입니다. 두 비율이 갈리면 `_status.txt`에서 오류 본문을 먼저 찾으세요. OS 결과도 따로 봐야 합니다. 이미지에 `swapon`과 `dmesg`가 없어 두 섹션은 각각 0줄이었습니다. swap과 OOM이 없다는 근거로 쓸 수 없습니다. 호스트에서 보완 수집하세요. 원본 중 시스템 식별 정보가 들어가는 내용은 빼고 응답 코드, 파일 크기와 섹션별 행 수를 공개했습니다.
+
+[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [offline.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/offline.json)
 
 ## 판단 기준
 

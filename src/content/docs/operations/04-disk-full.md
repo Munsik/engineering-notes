@@ -107,6 +107,21 @@ master 전용 노드나 기타 노드의 디스크가 차는 경우는 [Fix mast
 
 sizing 단계에서 디스크를 85%까지 쓸 수 있다고 보지 않습니다. 노드 하나를 잃었을 때 나머지 노드가 그 shard를 받아야 하므로, 평소 사용률은 그만큼 낮아야 합니다.
 
+## 공간을 확보하고 몇 초 뒤에 다시 쓸 수 있었나
+
+2026년 12월 18일 Rancher Desktop의 Elasticsearch 9.6.0 노드 3대 중 한 대에 복제본 없는 인덱스를 고정했습니다. 데이터 경로를 256 MiB tmpfs로 제한하고 247 MiB 파일을 썼습니다. 호스트 디스크는 채우지 않았습니다. [flood stage](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors)는 95%, high는 90%, 디스크 통계 갱신 주기는 10초로 설정했습니다.
+
+| 회차 | 차단 관측 시 사용률 | 파일 생성 후 차단까지 | 파일 삭제 후 자동 해제까지 | 쓰기 HTTP 상태 |
+| --- | --- | --- | --- | --- |
+| 1 | 96.55% | 7.33초 | 9.93초 | 201 → 429 → 200 |
+| 2 | 96.57% | 9.88초 | 9.92초 | 200 → 429 → 200 |
+
+사용률은 100 × (1 − 사용 가능 바이트 ÷ 전체 바이트)입니다. 0.5초 간격으로 차단 설정이 처음 나타나고 사라진 시점을 확인했습니다. 같은 ID를 써서 최초 생성만 201입니다. 차단까지 걸린 시간은 두 번에 2.55초 차이가 났습니다. 공간을 비워도 다음 통계 갱신 전에는 쓰기가 계속 막힐 수 있습니다.
+
+두 번 모두 429의 원인은 `cluster_block_exception`이었습니다. 재시도 횟수를 늘리기 전에 공간을 확보하고, 계속 막히면 해당 인덱스의 모든 shard가 놓인 노드의 여유 공간과 차단 설정을 확인하세요. 이 실험은 용량에 따른 차단 동작만 봅니다. 실제 디스크 I/O와 shard 이동 시간은 포함하지 않았습니다.
+
+[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [disk.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/disk.py) · [water.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/water.json)
+
 ## 판단 기준
 
 | 상황 | 권장 |

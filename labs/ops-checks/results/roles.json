@@ -1,0 +1,84 @@
+[
+  {
+    "workflow": "managed-grant",
+    "before": 0,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Error occurred during service account token exchange (status 400)."
+      }
+    },
+    "after": 0
+  },
+  {
+    "workflow": "managed-forbid",
+    "before": 2,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Error occurred during service account token exchange (status 400)."
+      }
+    },
+    "after": 2
+  },
+  {
+    "workflow": "ops-control",
+    "before": 2,
+    "execution": {
+      "status": "completed"
+    },
+    "after": 3
+  },
+  {
+    "workflow": "managed-grant",
+    "before": 0,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Error occurred during service account token exchange (status 400)."
+      }
+    },
+    "after": 0
+  },
+  {
+    "workflow": "managed-forbid",
+    "before": 3,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Error occurred during service account token exchange (status 400)."
+      }
+    },
+    "after": 3
+  },
+  {
+    "workflow": "ops-control",
+    "before": 3,
+    "execution": {
+      "status": "completed"
+    },
+    "after": 4
+  },
+  {
+    "workflow": "managed-grant",
+    "before": 0,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Error occurred during service account token exchange (status 401)."
+      }
+    },
+    "after": 0
+  },
+  {
+    "workflow": "managed-grant",
+    "before": 0,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Error occurred during service account token exchange (status 401)."
+      }
+    },
+    "after": 0
+  }
+]

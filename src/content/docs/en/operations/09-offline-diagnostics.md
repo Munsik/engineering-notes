@@ -1,7 +1,7 @@
 ---
 title: "Collecting Elasticsearch diagnostics in an air-gapped network"
 description: "Identify what can leave the network. When diagnostics must stay on site, collect the relevant API responses locally and compare them with the incident timeline."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
 sidebar:
   label: 09. Offline diagnostics
   order: 9
@@ -13,7 +13,7 @@ This article starts with what the support diagnostic tool collects, then covers 
 :::note[Scope]
 - Elasticsearch 9.x, self-managed. The official documentation and the support-diagnostics repository were rechecked in November 2026.
 - The collection script is in [`labs/operations/offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh). Every request is a GET.
-- The 37 requests in the script were called on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. `_nodes/shutdown` returns 403 on ECH because it needs operator privileges, and `_cluster/allocation/explain` returns 400 when there are no unassigned shards. The script itself was only syntax-checked (`bash -n`, ShellCheck).
+- The 37 requests in the script were called on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. `_nodes/shutdown` returns 403 on ECH because it needs operator privileges, and `_cluster/allocation/explain` returns 400 when there are no unassigned shards. We ran the full script twice in a separate local lab on December 18.
 :::
 
 ## What the support diagnostic tool collects
@@ -117,6 +117,22 @@ flowchart TD
 | `cluster_stats` | Total shard count, `mappings.total_field_count` | [When the cluster state is large in 07](../07-unstable-cluster/#when-the-cluster-state-is-large) |
 
 `cluster_settings` is collected both without and with defaults. The first file shows straight away who changed what, so outages caused by a settings change are found quickly.
+
+## A complete file count can hide missing evidence
+
+On December 18, 2026, we copied `offline-collect.sh` into n1 of a three-node Elasticsearch 9.6.0 cluster on Rancher Desktop. We ran it twice with separate output directories.
+
+| Metric | Run 1 | Run 2 |
+| --- | --- | --- |
+| Script elapsed time | 1.030 s | 0.846 s |
+| HTTP 200 / requests | 36 / 37 | 36 / 37 |
+| Nonempty response files | 37 / 37 | 37 / 37 |
+
+Only `allocation_explain` returned 400, both times. There were no unassigned shards to explain. `_nodes/shutdown` returned 200 locally after returning 403 on ECH 9.5.5. Deployment and permissions differed, so the version effect cannot be isolated.
+
+The 200 count divided by requests gives 97.3% success. Counting nonempty files gives 100%. When these diverge, use `_status.txt` to locate error bodies. Check OS sections separately. The image lacked `swapon` and `dmesg`, leaving both sections empty. That does not rule out swapping or OOM events. Collect those records on the host. The archive retains status codes, file sizes and section line counts while excluding identifying system details.
+
+[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [offline.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/offline.json)
 
 ## Decision guide
 

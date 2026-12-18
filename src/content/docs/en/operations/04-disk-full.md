@@ -1,7 +1,7 @@
 ---
 title: "Recovering from Elasticsearch flood-stage write blocks"
 description: "Free disk space and check shard relocation. Elasticsearch automatically removes the write block once disk usage drops below the high watermark."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
 sidebar:
   label: 04. Disk full
   order: 4
@@ -103,6 +103,21 @@ If you run 9.5.0 to 9.5.2, check the known issue first. When a node holding a pr
 | Watch ILM errors | `GET */_ilm/explain?only_errors=true`. When ILM stops, both deletion and rollover stop |
 
 When sizing, do not assume disks can be used up to 85%. If one node is lost, the remaining nodes have to take its shards, so normal usage has to stay lower by that amount.
+
+## How long did writes take to resume?
+
+On December 18, 2026, we pinned an index with no replica to one of three Elasticsearch 9.6.0 nodes on Rancher Desktop. We wrote a 247 MiB file to a 256 MiB tmpfs data path, leaving the host disk alone. [Flood stage](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) was 95%, high was 90%, and the disk update interval was 10 seconds.
+
+| Run | Used at block | File creation to block | Removal to automatic release | Write HTTP status |
+| --- | --- | --- | --- | --- |
+| 1 | 96.55% | 7.33 s | 9.93 s | 201 → 429 → 200 |
+| 2 | 96.57% | 9.88 s | 9.92 s | 200 → 429 → 200 |
+
+Used percentage is 100 × (1 − available bytes / total bytes). We polled for the block to appear and disappear every 0.5 seconds. Reusing the document ID explains why only the first write returned 201. Block onset differed by 2.55 seconds. Writes can remain blocked until the next disk update after space is freed.
+
+Both 429 responses carried `cluster_block_exception`. Free space before increasing retries. If the block persists, check free space on every node hosting a shard of the index and inspect the block setting. This test covers capacity thresholds. Physical I/O and relocation times remain unmeasured.
+
+[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [disk.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/disk.py) · [water.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/water.json)
 
 ## Decision guide
 

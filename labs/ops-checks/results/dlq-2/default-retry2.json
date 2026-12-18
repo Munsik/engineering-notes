@@ -1,0 +1,56 @@
+{
+  "stage": "retry2",
+  "hits": [
+    {
+      "key": "auto",
+      "code": 200,
+      "message": "1-a",
+      "qty": "3 units"
+    },
+    {
+      "key": "auto",
+      "code": 200,
+      "message": "1-b",
+      "qty": "4 units"
+    },
+    {
+      "key": "auto",
+      "code": 200,
+      "message": "1-ok",
+      "qty": 1
+    },
+    {
+      "key": "auto",
+      "code": "bad",
+      "message": "1-other",
+      "qty": 2
+    },
+    {
+      "key": "auto",
+      "code": 200,
+      "message": "2-a",
+      "qty": "3 units"
+    },
+    {
+      "key": "auto",
+      "code": 200,
+      "message": "2-b",
+      "qty": "4 units"
+    },
+    {
+      "key": "auto",
+      "code": 200,
+      "message": "2-ok",
+      "qty": 1
+    },
+    {
+      "key": "auto",
+      "code": "bad",
+      "message": "2-other",
+      "qty": 2
+    }
+  ],
+  "dlq_events": [],
+  "stdout_400_matches": 0,
+  "stdout_409_matches": 0
+}

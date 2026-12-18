@@ -16,7 +16,7 @@ sidebar:
 :::note[기준]
 - Elastic Stack 9.x 기준입니다. 공식 페이지는 2026년 11월에 다시 확인했습니다.
 - 버전 인벤토리 스크립트는 [`labs/change/version-inventory.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/version-inventory.sh)에 있습니다.
-- 스크립트가 부르는 Elasticsearch, Kibana, Fleet API는 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 호출해 응답 구조를 확인했습니다. 스크립트 자체는 문법 검사(`bash -n`, ShellCheck)만 했습니다.
+- 스크립트가 부르는 Elasticsearch, Kibana, Fleet API는 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 호출해 응답 구조를 확인했습니다. 스크립트 전체는 12월 18일 별도의 로컬 환경에서 두 번 실행했습니다.
 :::
 
 ## 공식 정보가 나오는 곳
@@ -119,6 +119,16 @@ Elasticsearch는 OpenJDK를 함께 배포합니다. 공식 문서는 번들 JVM�
 - 현재 사용 버전의 EOL 날짜를 달력에 등록
 - 분기마다 같은 마이너의 최신 patch로 올리는 정기 patch 주기. patch를 미뤄 두면 보안 공지 때 여러 patch를 한꺼번에 건너뛰게 되고, 변경 범위가 커집니다
 - 검증 환경을 운영과 같은 버전으로 유지
+
+## 보고서의 Agent 수가 Fleet과 일치하는지 확인하기
+
+2026년 12월 18일 로컬 Elasticsearch와 Kibana 9.6.0에서 [Fleet Agent 목록](https://www.elastic.co/docs/api/doc/kibana/operation/operation-get-fleet-agents)과 `version-inventory.sh`의 출력을 대조했습니다. 매회 클러스터 `monitor`와 기본 space의 Fleet 읽기 권한만 부여한 10분짜리 API 키를 발급하고 실행 뒤 폐기했습니다. 같은 날 파일명이 겹쳐 회차별로 디렉터리를 나눴습니다.
+
+두 번 모두 종료 코드 0, 노드 1대(번들 JDK 27.0.1.1), 추가 플러그인 0개였습니다. Agent 9.5.4 두 대와 Fleet Server 9.5.5 한 대가 잡혔습니다. 버전별로 일치한 대수의 합을 API의 전체 대수로 나누면 두 번 모두 3/3입니다. 스크립트 실행 시간은 0.218초와 0.208초로 0.010초 차이였습니다.
+
+전체 대수가 같아도 버전별 분포가 다르면 패치 대상을 놓칠 수 있습니다. 차이가 나면 키의 접근 범위, 조회 시점, 다음 페이지 누락을 확인하세요. 세 대는 한 페이지에 들어가므로 대규모 페이지 순회는 검증하지 못했습니다.
+
+[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [inventory.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/inventory.py) · [inventory.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/inventory.json)
 
 ## 판단 기준 요약
 

@@ -1,0 +1,24 @@
+[
+  {
+    "title": "unscoped-0",
+    "enabled": true,
+    "schedule": {
+      "custom": {
+        "start": "2026-12-18T13:57:38.000Z",
+        "duration": "2m"
+      }
+    },
+    "returned_scope": null
+  },
+  {
+    "title": "unscoped-1",
+    "enabled": true,
+    "schedule": {
+      "custom": {
+        "start": "2026-12-18T14:01:38.000Z",
+        "duration": "2m"
+      }
+    },
+    "returned_scope": null
+  }
+]

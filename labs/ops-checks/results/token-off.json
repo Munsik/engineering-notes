@@ -1,0 +1,15 @@
+{
+  "error": {
+    "root_cause": [
+      {
+        "type": "feature_not_enabled_exception",
+        "reason": "security tokens are not enabled",
+        "disabled.feature": "security_tokens"
+      }
+    ],
+    "type": "feature_not_enabled_exception",
+    "reason": "security tokens are not enabled",
+    "disabled.feature": "security_tokens"
+  },
+  "status": 400
+}

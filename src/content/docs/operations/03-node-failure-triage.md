@@ -121,6 +121,21 @@ GC가 계속 돌아도 heap이 줄지 않는 상태는 저절로 회복되지 �
 
 THP(transparent huge pages), glibc malloc arena 같은 튜닝은 공식 important system configuration에 없습니다. 근거 없이 바꾸지 않습니다.
 
+## 종료 코드 137만 찾으면 놓치는 경우
+
+2026년 12월 18일 Rancher Desktop에서 네트워크를 끈 Elasticsearch 9.6.0 컨테이너를 매번 새로 만들었습니다. heap은 512 MiB로 고정하고 `AlwaysPreTouch`를 켰습니다. 컨테이너 메모리 상한을 바꾸고 Docker가 남긴 종료 상태를 대조했습니다.
+
+| 조건 | 종료 코드 1회 / 2회 | `State.OOMKilled` 1회 / 2회 |
+| --- | --- | --- |
+| 상한 1,400 MiB, 시작 로그 확인 후 SIGKILL | 137 / 137 | false / false |
+| 상한 384 MiB, 시작 중 메모리 부족 | 70 / 70 | true / true |
+
+두 조건 모두 같은 결과가 반복됐습니다. 이 네 건에서 137만 OOM으로 분류하면 강제 종료 두 건을 모두 잘못 분류하고, 런타임이 OOM으로 기록한 두 건은 모두 놓칩니다. 70도 OOM 전용 코드는 아닙니다. 컨테이너를 다시 만들기 전에 `docker inspect`의 종료 상태, 메모리 제한과 같은 시각의 커널 기록을 함께 확보하세요.
+
+이 실험은 컨테이너 시작 시점의 메모리 부족을 다뤘습니다. 실행 중 JVM heap을 소진시키거나 호스트 전체의 메모리를 고갈시키지 않았습니다. 컨테이너 안에서 호스트 커널 로그를 볼 수 없어 커널이 종료한 세부 프로세스까지는 확인하지 못했습니다.
+
+[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [exit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/exit.json)
+
 ## 판단 기준
 
 | 상황 | 먼저 할 것 |

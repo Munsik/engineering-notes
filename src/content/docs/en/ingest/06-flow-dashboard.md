@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -161,7 +161,7 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 | SORT dropped DESC, dup_pct DESC
 ```
 
-I have not run this query (based on the documentation). The fields were checked against the field definitions in elastic_agent package 2.9.6.
+We ran this query on the synthetic 9.6.0 data below. The fields were checked against the field definitions in elastic_agent package 2.9.6.
 
 - `duplicates` is the number of resent documents blocked with 409. It appears when you use fingerprint `_id` values. A persistently high ratio is a sign that the output receives responses late and is resending. In the field, I have seen cases with persistently high ratios such as 15% and 38%.
 - `toomany` is the number of documents Elasticsearch rejected with 429. They are resent, not dropped, but if this keeps happening, the cluster lacks write capacity.
@@ -197,6 +197,21 @@ curl -X PUT "$KIBANA_URL/api/dashboards/lab-ingest-flow" \
 ```
 
 When creating through the API, the `type` of an ES|QL table panel is `data_table`, and a line chart is `xy`. In environments without Logstash, panels P1-b and P4 show an `Unknown column` error, because ES|QL cannot find the fields when the data stream does not exist.
+
+## What appears when acked is zero?
+
+On December 18, 2026 we ran the [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) query on local Elasticsearch 9.6.0. Each run used two new time series data streams, five series and three samples per series a minute apart. Every cumulative counter started at 10.
+
+| Component | Increases in duplicates / toomany / dropped / acked | dup_pct in runs 1 and 2 |
+| --- | --- | --- |
+| mixed | 3 / 2 / 1 / 100 | 3.0%, 3.0% |
+| retry | 0 / 4 / 0 / 0 | null, null |
+
+Both runs excluded the healthy series and the two filtered components. The duplicate percentage is `100 × Δduplicates ÷ Δacked`. High values warrant checking retransmissions and ID collisions. Keep `null` distinct from 0%. Four rejections with zero acknowledgments justify a separate alert on `toomany`.
+
+An explicit guard, `CASE(acked > 0, ROUND(dup * 100.0 / acked, 1), null)`, returned the same rows. Server `took` for original/guarded was 715/96 ms and 48/49 ms. Fixed execution order leaves first-run costs confounded. This tests aggregation over synthetic counters. We did not induce live Agent loss.
+
+[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [counters.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/counters.py) · [counter1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter1.json) · [counter2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter2.json)
 
 ## Decision guide
 

@@ -1,0 +1,51 @@
+{
+  "stage": "retry2",
+  "hits": [
+    {
+      "key": "fd4992c038292ca8c8116db1a89f7c3f57630a2ef0ef674e9b5346e8d75478bb",
+      "code": 200,
+      "message": "1-a",
+      "qty": 3
+    },
+    {
+      "key": "ac0717f5a00e219e3aa76242cdd2fb38f5d8980c1e7477a509f432b2b9962656",
+      "code": 200,
+      "message": "1-b",
+      "qty": 4
+    },
+    {
+      "key": "auto",
+      "code": 200,
+      "message": "1-ok",
+      "qty": 1
+    },
+    {
+      "key": "24f46bfc250f9ced2677cbd5918608285eb0b4db550925aa49f2ab09e5bc0c03",
+      "code": 200,
+      "message": "2-a",
+      "qty": 3
+    },
+    {
+      "key": "e745e1224a6decfaa828769a199174d19f292733b8080ba68ae46a3c47a1304a",
+      "code": 200,
+      "message": "2-b",
+      "qty": 4
+    },
+    {
+      "key": "auto",
+      "code": 200,
+      "message": "2-ok",
+      "qty": 1
+    }
+  ],
+  "dlq_events": [
+    "TRACE 1-a miss 3 Could not index event to Elasticsearch. status: 400, action: [\"create\", {_id: nil, _index: \"logs-ops.dlq-default\", routing: nil}, {\"code\" => 200, \"host\" => {\"name\" => \"app\"}, \"@version\" => \"1\", \"qty\" => \"3 units\", \"@timestamp\" => 2026-12-18T14:00:38.359495216Z, \"event\" => {\"sequence\" => 0, \"original\" => \"{\\\"message\\\": \\\"1-a\\\", \\\"host\\\": {\\\"name\\\": \\\"app\\\"}, \\\"qty\\\": \\\"3 units\\\", \\\"code\\\": 200}\"}, \"message\" => \"1-a\", \"data_stream\" => {\"type\" => \"logs\", \"dataset\" => \"ops.dlq\", \"namespace\" => \"default\"}}], response: {\"create\" => {\"status\" => 400, \"error\" => {\"type\" => \"document_parsing_exception\", \"reason\" => \"[1:56] failed to parse field [qty] of type [integer] in document with id 'AaKJdAwNo7kOZ6NtvVFw'. Preview of field's value: '3 units'\", \"caused_by\" => {\"type\" => \"number_format_exception\", \"reason\" => \"For input string: \\\"3 units\\\"\"}}}}",
+    "TRACE 1-b miss 4 Could not index event to Elasticsearch. status: 400, action: [\"create\", {_id: nil, _index: \"logs-ops.dlq-default\", routing: nil}, {\"code\" => 200, \"host\" => {\"name\" => \"app\"}, \"@version\" => \"1\", \"qty\" => \"4 units\", \"@timestamp\" => 2026-12-18T14:00:38.359693508Z, \"event\" => {\"sequence\" => 0, \"original\" => \"{\\\"message\\\": \\\"1-b\\\", \\\"host\\\": {\\\"name\\\": \\\"app\\\"}, \\\"qty\\\": \\\"4 units\\\", \\\"code\\\": 200}\"}, \"message\" => \"1-b\", \"data_stream\" => {\"type\" => \"logs\", \"dataset\" => \"ops.dlq\", \"namespace\" => \"default\"}}], response: {\"create\" => {\"status\" => 400, \"error\" => {\"type\" => \"document_parsing_exception\", \"reason\" => \"[1:56] failed to parse field [qty] of type [integer] in document with id 'AaKJdAwNo7kOZ6NtvVFx'. Preview of field's value: '4 units'\", \"caused_by\" => {\"type\" => \"number_format_exception\", \"reason\" => \"For input string: \\\"4 units\\\"\"}}}}",
+    "TRACE 1-other miss 2 Could not index event to Elasticsearch. status: 400, action: [\"create\", {_id: nil, _index: \"logs-ops.dlq-default\", routing: nil}, {\"code\" => \"bad\", \"host\" => {\"name\" => \"app\"}, \"@version\" => \"1\", \"qty\" => 2, \"@timestamp\" => 2026-12-18T14:00:38.359854091Z, \"event\" => {\"sequence\" => 0, \"original\" => \"{\\\"message\\\": \\\"1-other\\\", \\\"host\\\": {\\\"name\\\": \\\"app\\\"}, \\\"qty\\\": 2, \\\"code\\\": \\\"bad\\\"}\"}, \"message\" => \"1-other\", \"data_stream\" => {\"type\" => \"logs\", \"dataset\" => \"ops.dlq\", \"namespace\" => \"default\"}}], response: {\"create\" => {\"status\" => 400, \"error\" => {\"type\" => \"document_parsing_exception\", \"reason\" => \"[1:9] failed to parse field [code] of type [integer] in document with id 'AaKJdAwNo7kOZ6NtvVFy'. Preview of field's value: 'bad'\", \"caused_by\" => {\"type\" => \"number_format_exception\", \"reason\" => \"For input string: \\\"bad\\\"\"}}}}",
+    "TRACE 2-a miss 3 Could not index event to Elasticsearch. status: 400, action: [\"create\", {_id: nil, _index: \"logs-ops.dlq-default\", routing: nil}, {\"code\" => 200, \"host\" => {\"name\" => \"app\"}, \"@version\" => \"1\", \"qty\" => \"3 units\", \"@timestamp\" => 2026-12-18T14:00:38.360316008Z, \"event\" => {\"sequence\" => 0, \"original\" => \"{\\\"message\\\": \\\"2-a\\\", \\\"host\\\": {\\\"name\\\": \\\"app\\\"}, \\\"qty\\\": \\\"3 units\\\", \\\"code\\\": 200}\"}, \"message\" => \"2-a\", \"data_stream\" => {\"type\" => \"logs\", \"dataset\" => \"ops.dlq\", \"namespace\" => \"default\"}}], response: {\"create\" => {\"status\" => 400, \"error\" => {\"type\" => \"document_parsing_exception\", \"reason\" => \"[1:56] failed to parse field [qty] of type [integer] in document with id 'AaKJdAwNo7kOZ6NtvVF0'. Preview of field's value: '3 units'\", \"caused_by\" => {\"type\" => \"number_format_exception\", \"reason\" => \"For input string: \\\"3 units\\\"\"}}}}",
+    "TRACE 2-b miss 4 Could not index event to Elasticsearch. status: 400, action: [\"create\", {_id: nil, _index: \"logs-ops.dlq-default\", routing: nil}, {\"code\" => 200, \"host\" => {\"name\" => \"app\"}, \"@version\" => \"1\", \"qty\" => \"4 units\", \"@timestamp\" => 2026-12-18T14:00:38.360449799Z, \"event\" => {\"sequence\" => 0, \"original\" => \"{\\\"message\\\": \\\"2-b\\\", \\\"host\\\": {\\\"name\\\": \\\"app\\\"}, \\\"qty\\\": \\\"4 units\\\", \\\"code\\\": 200}\"}, \"message\" => \"2-b\", \"data_stream\" => {\"type\" => \"logs\", \"dataset\" => \"ops.dlq\", \"namespace\" => \"default\"}}], response: {\"create\" => {\"status\" => 400, \"error\" => {\"type\" => \"document_parsing_exception\", \"reason\" => \"[1:56] failed to parse field [qty] of type [integer] in document with id 'AaKJdAwNo7kOZ6NtvVF1'. Preview of field's value: '4 units'\", \"caused_by\" => {\"type\" => \"number_format_exception\", \"reason\" => \"For input string: \\\"4 units\\\"\"}}}}",
+    "TRACE 2-other miss 2 Could not index event to Elasticsearch. status: 400, action: [\"create\", {_id: nil, _index: \"logs-ops.dlq-default\", routing: nil}, {\"code\" => \"bad\", \"host\" => {\"name\" => \"app\"}, \"@version\" => \"1\", \"qty\" => 2, \"@timestamp\" => 2026-12-18T14:00:38.360577258Z, \"event\" => {\"sequence\" => 0, \"original\" => \"{\\\"message\\\": \\\"2-other\\\", \\\"host\\\": {\\\"name\\\": \\\"app\\\"}, \\\"qty\\\": 2, \\\"code\\\": \\\"bad\\\"}\"}, \"message\" => \"2-other\", \"data_stream\" => {\"type\" => \"logs\", \"dataset\" => \"ops.dlq\", \"namespace\" => \"default\"}}], response: {\"create\" => {\"status\" => 400, \"error\" => {\"type\" => \"document_parsing_exception\", \"reason\" => \"[1:9] failed to parse field [code] of type [integer] in document with id 'AaKJdAwNo7kOZ6NtvVF2'. Preview of field's value: 'bad'\", \"caused_by\" => {\"type\" => \"number_format_exception\", \"reason\" => \"For input string: \\\"bad\\\"\"}}}}"
+  ],
+  "stdout_400_matches": 0,
+  "stdout_409_matches": 0
+}
