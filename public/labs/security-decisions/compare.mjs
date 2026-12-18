@@ -1,4 +1,5 @@
 import '../security-diagrams.mjs';
+import { criteria } from './criteria.mjs';
 
 // The static tables work without JavaScript. Compare settled observations only.
 const lab = document.querySelector('[data-decisions]');
@@ -34,6 +35,9 @@ if (lab) {
   const which = picker(t('사례','Case'),rows.map((_,i)=>name(i)));
   const mode = picker(t('적용할 기준','Rule to test'),methods);
   const evidence = make('div','',host,'sd-evidence');
+  const hints = criteria[lab.id.slice(-2)];
+  const hint = make('p','',host,'sd-hint');
+  hint.setAttribute('aria-live','polite');
   const question = make('p', t('선택한 기준은 이 사례를 어떻게 판정할까요?', 'What will this rule decide?'),host);
   const choices = make('div','',host,'sd-buttons');
   choices.setAttribute('role','group');
@@ -56,6 +60,7 @@ if (lab) {
     panel.replaceChildren();
     votes.forEach(b=>b.setAttribute('aria-pressed','false'));
     const cells=rows[which.selectedIndex].cells;
+    hint.textContent=hints[mode.selectedIndex][Number(en)];
     evidence.textContent=cells[1].textContent.trim();
   }
   which.onchange=mode.onchange=change;
@@ -70,6 +75,8 @@ if (lab) {
     const [answer,...seen]=results[keys[i]];
     panel.replaceChildren();
     make('strong',name(i)+' · '+label(seen[j]),panel);
+    make('p',hint.textContent,panel,'sd-reason');
+    if(seen[j]==='?' && evidence.textContent.includes(t('미확인','Unknown'))) make('p',t('판정에 필요한 값이 빠졌습니다. 위 기록에서 미확인으로 표시한 항목을 확인하세요.','The rule needs evidence that is missing. Check the fields marked Unknown.'),panel);
     if(guess) make('p',guess===seen[j]?t('예상과 같습니다.','Your prediction matched.'):
       t('예상한 결과','Your prediction')+' · '+label(guess),panel);
     make('p',t('업무 기준에 따른 판정','Policy reference')+' · '+label(answer),panel);

@@ -1,7 +1,7 @@
 ---
 title: Security
 description: Decide which data transfers to investigate and where to check approval before dispatch. Compare synthetic receipts across three routes.
-translatedFrom: fa42fc3e948d5e4ac0151671fd02c1d8bdef7413
+translatedFrom: 5d41c848217e79ca4620d513ea39cee42bd38620
 ---
 
 An audit team sends 80,000 approved records to its auditor. A branch employee uploads 20 records to a personal account. Which transfer should trigger an investigation?
@@ -35,6 +35,7 @@ Each link opens the exercise in its article. Make a prediction from the inputs b
 - [When should you correlate events instead of using one alert?](../security-detection/04-event-link/#decision-08)
 - [Does cutting false alarms make a rule better?](../security-detection/05-alert-exceptions/#decision-10)
 - [Do more ATT&CK mappings mean broader detection coverage?](../security-detection/06-technique-evidence/#decision-16)
+- [When does a detection rule need a new test?](../security-detection/07-rule-lifetime/#decision-31)
 
 ### [Security architecture](./architecture/)
 
@@ -42,6 +43,7 @@ Each link opens the exercise in its article. Make a prediction from the inputs b
 - [What does network segmentation protect?](./architecture/03-network-boundary/#decision-22)
 - [Should a security outage stop the business?](./architecture/04-outage-policy/#decision-13)
 - [When should you block an action and when should you investigate?](./architecture/05-intervene/#decision-20)
+- [Does a successful backup mean you can recover?](./architecture/06-restore-test/#decision-35)
 
 ### [Identity and access](./identity/)
 
@@ -58,6 +60,7 @@ Each link opens the exercise in its article. Make a prediction from the inputs b
 - [Why block a file that was already approved?](./data-loss/03-changed-file/#decision-14)
 - [Does a successful transfer prove a data leak?](./data-loss/04-receipt-evidence/#decision-26)
 - [How should you investigate a transfer during an employee’s notice period?](./data-loss/05-handover/#decision-27)
+- [Is revoking access enough after a file has been shared?](./data-loss/06-existing-copies/#decision-33)
 
 ### [Control assessment](./assurance/)
 
@@ -65,6 +68,8 @@ Each link opens the exercise in its article. Make a prediction from the inputs b
 - [How do you know security logs are arriving?](./assurance/02-log-receipts/#decision-12)
 - [Can you trust a 95% detection rate?](./assurance/03-denominator/#decision-17)
 - [Do two security systems detecting the same threat make you safer?](./assurance/04-joint-misses/#decision-28)
+- [When does a security exception become a risk?](./assurance/05-exception-expiry/#decision-32)
+- [How can you demonstrate that a control worked last quarter?](./assurance/06-quarter-evidence/#decision-36)
 
 ### [AI agent security](./agents/)
 
@@ -73,6 +78,7 @@ Each link opens the exercise in its article. Make a prediction from the inputs b
 - [Can you trust an agent action after human approval?](./agents/03-approval-drift/#decision-19)
 - [How should agents pass authority to one another?](./agents/04-delegation-chain/#decision-29)
 - [How far can you trace an AI agent’s work?](./agents/05-trace-outcomes/#decision-30)
+- [Does stopping an agent stop work already in progress?](./agents/06-agent-stop/#decision-34)
 
 ## Implementing controls in Elastic Stack
 

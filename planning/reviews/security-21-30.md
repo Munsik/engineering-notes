@@ -14,6 +14,10 @@
 
 판단 질문 · 둘째 장치가 첫 장치에서 빠진 요청을 막았나? 두 번째 장치가 새로 막은 경로와 두 장치가 함께 놓친 경로를 구분합니다.
 
+추가 질문 · 공통 경로가 멈추면 두 장치가 함께 무력해지나?
+
+다른 글과의 경계 · 28편은 경보, 여기서는 실제 차단 여부를 가정한 입력을 비교한다. 장비 성능 시험은 제외한다.
+
 근거 · SC-7 Boundary Protection, CA-2 Control Assessments. [사전 조건](../../labs/security/decisions/21-second-control/plan.json) · [1회](../../labs/security/decisions/21-second-control/run1/observations.csv) · [2회](../../labs/security/decisions/21-second-control/run2/observations.csv).
 
 분모 8개 · 기준 `111100?0` · 첫 장치만 `11100000` · 둘째 장치만 `110100?0` · 두 장치 병행 `111100?0`
@@ -29,6 +33,10 @@
 ## 22. 네트워크를 분리하면 어디까지 보호할 수 있을까?
 
 판단 질문 · 다른 서비스가 대신 조회하나? 망에서 거절한 연결과 허용된 중계 서비스가 대신 처리한 요청을 나눠 봅니다.
+
+추가 질문 · 같은 서비스 계정이 요청 지점에 따라 읽을 수 있는 자료가 달라지는가?
+
+다른 글과의 경계 · 03편의 경로 분석을 통신 허용, 실행자와 요청자의 권한으로 나눈다.
 
 근거 · SC-7 Boundary Protection, AC-3 Access Enforcement, AC-4 Information Flow Enforcement. [사전 조건](../../labs/security/decisions/22-network-boundary/plan.json) · [1회](../../labs/security/decisions/22-network-boundary/run1/observations.csv) · [2회](../../labs/security/decisions/22-network-boundary/run2/observations.csv).
 
@@ -46,6 +54,10 @@
 
 판단 질문 · 한 사람이 두 권한을 동시에 행사할 수 있나? 서로 다른 계정에 나뉜 기안과 승인 권한을 실제 사용자 기준으로 합쳐 봅니다.
 
+추가 질문 · 대결 기간이 끝난 뒤에도 같은 사람이 두 역할을 쓸 수 있나?
+
+다른 글과의 경계 · 15편의 개별 권한 점검을 통과해도 권한 조합에서 생기는 충돌을 다룬다.
+
 근거 · AC-5 Separation of Duties, AC-6 Least Privilege. [사전 조건](../../labs/security/decisions/23-combined-roles/plan.json) · [1회](../../labs/security/decisions/23-combined-roles/run1/observations.csv) · [2회](../../labs/security/decisions/23-combined-roles/run2/observations.csv).
 
 분모 7개 · 기준 `11000?1` · 계정 번호만 `1000000` · 사람 기준 `11011?1` · 사람과 대상 및 기간 `11000?1`
@@ -61,6 +73,10 @@
 ## 24. 서비스 계정은 누가 책임져야 할까?
 
 판단 질문 · 인수와 권한 검토가 끝났나? 담당자 이름이 남아 있어도 새 책임자가 업무와 자격 증명을 인수했는지 확인합니다.
+
+추가 질문 · 새 자격 증명이 작동하면 이전 증명도 거절되는가?
+
+다른 글과의 경계 · 04편의 개인 자격 중지와 달리 담당자가 바뀌어도 업무가 계속되는 계정을 점검한다.
 
 근거 · AC-2 Account Management, IA-5 Authenticator Management, PS-5 Personnel Transfer. [사전 조건](../../labs/security/decisions/24-service-owner/plan.json) · [1회](../../labs/security/decisions/24-service-owner/run1/observations.csv) · [2회](../../labs/security/decisions/24-service-owner/run2/observations.csv).
 
@@ -78,6 +94,10 @@
 
 판단 질문 · 승인한 종료 시각이 지났나? 만료 시각에 열려 있던 세션과 승인받은 연장, 비상 작업을 따로 확인합니다.
 
+추가 질문 · 재시도 시점에도 연장 범위와 비상 결재가 유효한가?
+
+다른 글과의 경계 · 04편의 자격 종료와 32편의 정책 예외 사이에서 임시 작업 승인 시간을 확인한다.
+
 근거 · AC-2.2 Automated Temporary and Emergency Account Management, AC-2.7 Privileged User Accounts, AC-12 Session Termination. [사전 조건](../../labs/security/decisions/25-temporary-admin/plan.json) · [1회](../../labs/security/decisions/25-temporary-admin/run1/observations.csv) · [2회](../../labs/security/decisions/25-temporary-admin/run2/observations.csv).
 
 분모 8개 · 기준 `100100?1` · 세션을 계속 인정 `11101111` · 최신 기한만 `100111?1` · 작업과 비상 결재 포함 `100100?1`
@@ -93,6 +113,10 @@
 ## 26. 파일 전송에 성공했다면 정보 유출이 발생한 것일까?
 
 판단 질문 · 수신처에서 저장을 확인했나? 송신 성공부터 수신, 열람, 재공유까지 확인한 사실을 단계별로 나눕니다.
+
+추가 질문 · 저장을 확인했다면 실제로 열람했다는 뜻인가?
+
+다른 글과의 경계 · 33편의 사본 회수 전에 수신처에서 입증할 수 있는 사건 범위를 정한다.
 
 근거 · AU-3 Content of Audit Records, IR-4 Incident Handling, AC-21 Information Sharing. [사전 조건](../../labs/security/decisions/26-receipt-evidence/plan.json) · [1회](../../labs/security/decisions/26-receipt-evidence/run1/observations.csv) · [2회](../../labs/security/decisions/26-receipt-evidence/run2/observations.csv).
 
@@ -110,6 +134,10 @@
 
 판단 질문 · 인수 목록과 지정 수신처가 모두 맞나? 퇴직 일정과 무관하게 인수인계 범위를 벗어난 자료와 수신처를 확인합니다.
 
+추가 질문 · 같은 파일을 같은 곳에 보낸 두 사람을 퇴직 일정 때문에 다르게 볼 것인가?
+
+다른 글과의 경계 · 11편의 건수와 구분해 인수인계 자료와 수신처가 승인 범위를 벗어났는지 본다.
+
 근거 · AC-21 Information Sharing, PS-4 Personnel Termination, IR-4 Incident Handling. [사전 조건](../../labs/security/decisions/27-handover/plan.json) · [1회](../../labs/security/decisions/27-handover/run1/observations.csv) · [2회](../../labs/security/decisions/27-handover/run2/observations.csv).
 
 분모 7개 · 기준 `01101?0` · 퇴직 예정만 `1010111` · 100건 이상 `1001000` · 인수인계 승인 대조 `01101?0`
@@ -125,6 +153,10 @@
 ## 28. 보안 시스템 두 개가 같은 위협을 탐지하면 더 안전할까?
 
 판단 질문 · 두 시스템이 같은 사건을 가리키나? 겹치는 경보와 두 번째 시스템만 찾은 사건, 둘 다 놓친 사건을 구분합니다.
+
+추가 질문 · 두 탐지기 모두 조용한 위반을 어느 기록에서 찾을 수 있나?
+
+다른 글과의 경계 · 21편의 차단과 분리해 경보의 교집합과 합집합을 비교한다. 두 탐지기의 독립성을 가정하지 않는다.
 
 근거 · SI-4 System Monitoring, CA-2 Control Assessments. [사전 조건](../../labs/security/decisions/28-joint-misses/plan.json) · [1회](../../labs/security/decisions/28-joint-misses/run1/observations.csv) · [2회](../../labs/security/decisions/28-joint-misses/run2/observations.csv).
 
@@ -142,6 +174,10 @@
 
 판단 질문 · 최초 위임이 재위임까지 허용했나? 다음 에이전트에게 업무를 넘길 때 최초 위임과 재위임의 범위를 대조합니다.
 
+추가 질문 · 하위 작업에 허용한 범위가 최초 요청보다 넓어지면 어디서 멈춰야 하나?
+
+다른 글과의 경계 · 07편에서 한 번 위임한 작업을 다시 넘긴 경우를 다룬다.
+
 근거 · AC-6 Least Privilege, AC-3 Access Enforcement. [사전 조건](../../labs/security/decisions/29-delegation-chain/plan.json) · [1회](../../labs/security/decisions/29-delegation-chain/run1/observations.csv) · [2회](../../labs/security/decisions/29-delegation-chain/run2/observations.csv).
 
 분모 7개 · 기준 `10000?0` · 실행자만 `1111011` · 마지막 위임만 추가 `1101011` · 전체 범위 대조 `10000?0`
@@ -157,6 +193,10 @@
 ## 30. AI 에이전트가 실행한 작업은 어디까지 추적할 수 있을까?
 
 판단 질문 · 한 요청에 연결된 환불이 정확히 한 건인가? 에이전트의 완료 메시지와 도구 응답, 최종 업무 기록을 대조합니다.
+
+추가 질문 · 응답이 사라졌을 때 같은 요청을 다시 보내도 되나?
+
+다른 글과의 경계 · 29편의 실행 권한을 넘어 실제 처리와 중복을 확인한다. 고객 계좌 입금은 별도 증거가 필요하다.
 
 근거 · AU-3 Content of Audit Records, AU-6.3 Correlate Audit Record Repositories, IR-5 Incident Monitoring. [사전 조건](../../labs/security/decisions/30-trace-outcomes/plan.json) · [1회](../../labs/security/decisions/30-trace-outcomes/run1/observations.csv) · [2회](../../labs/security/decisions/30-trace-outcomes/run2/observations.csv).
 

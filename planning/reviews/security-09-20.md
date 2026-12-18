@@ -14,6 +14,10 @@
 
 판단 질문 · 새 권한으로 실제 조회했나? 로그인에 성공한 뒤 새 권한으로 정산 자료를 읽었다면 어떤 기록을 더 확인해야 할까요?
 
+추가 질문 · 변경 승인 자료가 없다면 탈취로 확정해도 되나?
+
+다른 글과의 경계 · 08편의 일반적인 상관분석을 로그인 이후 조사 우선순위에 적용한다. 행위자의 신원은 확정하지 않는다.
+
 근거 · AC-2.12 Account Monitoring for Atypical Usage, AU-6.3 Correlate Audit Record Repositories. [사전 조건](../../labs/security/decisions/09-after-sign-in/plan.json) · [1회](../../labs/security/decisions/09-after-sign-in/run1/observations.csv) · [2회](../../labs/security/decisions/09-after-sign-in/run2/observations.csv).
 
 분모 7개 · 기준 `1000?00` · 새 기기 `0110000` · 변경 후 사용 `1010110` · 미승인 변경 후 사용 `1000?00`
@@ -29,6 +33,10 @@
 ## 10. 오탐을 줄이면 좋은 탐지 룰이 될까?
 
 판단 질문 · 예외가 승인한 작업과 수신처가 모두 맞나? 야간 작업을 예외로 둘 때 줄어드는 조사량과 함께 사라지는 위반 경보를 셉니다.
+
+추가 질문 · 예외로 빠진 사건 중 실제 위반은 몇 건인가?
+
+다른 글과의 경계 · 17편이 분모를 다룬다면 여기서는 예외를 적용하기 전후의 조사 대상이 어떻게 바뀌는지 본다.
 
 근거 · SI-4.5 System-generated Alerts, AU-6 Audit Record Review, Analysis, and Reporting. [사전 조건](../../labs/security/decisions/10-alert-exceptions/plan.json) · [1회](../../labs/security/decisions/10-alert-exceptions/run1/observations.csv) · [2회](../../labs/security/decisions/10-alert-exceptions/run2/observations.csv).
 
@@ -46,6 +54,10 @@
 
 판단 질문 · 대상별 고유 건수를 계산할 수 있나? 한 번에 내려받은 양과 하루 동안 같은 수신처로 나간 고유 자료 수를 비교합니다.
 
+추가 질문 · 여러 번에 걸쳐 같은 자료를 받으면 몇 건으로 셀 것인가?
+
+다른 글과의 경계 · 27편의 인사 일정과 분리해 자료 중복과 기간별 합산 방식을 비교한다.
+
 근거 · SI-4 System Monitoring, AU-6.3 Correlate Audit Record Repositories. [사전 조건](../../labs/security/decisions/11-small-exports/plan.json) · [1회](../../labs/security/decisions/11-small-exports/run1/observations.csv) · [2회](../../labs/security/decisions/11-small-exports/run2/observations.csv).
 
 분모 7개 · 기준 `0101?01` · 한 번에 100건 `1000001` · 하루 합계 100건 `1111111` · 범위 밖 고유 100건 `0101?01`
@@ -61,6 +73,10 @@
 ## 12. 보안 로그가 수집되고 있다는 것을 어떻게 검증할까?
 
 판단 질문 · 발행 번호가 수집기에도 있나? 수집기와 저장소의 건수가 같아도 빠진 이벤트를 찾는 방법을 살펴봅니다.
+
+추가 질문 · 중복 한 건이 다른 번호의 누락을 가릴 수 있나?
+
+다른 글과의 경계 · 06편에서 사용하는 증거가 수집과 검색 과정에서 유지되는지 검증한다.
 
 근거 · AU-5 Response to Audit Logging Process Failures, AU-12 Audit Record Generation, AU-8 Time Stamps. [사전 조건](../../labs/security/decisions/12-log-receipts/plan.json) · [1회](../../labs/security/decisions/12-log-receipts/run1/observations.csv) · [2회](../../labs/security/decisions/12-log-receipts/run2/observations.csv).
 
@@ -78,6 +94,10 @@
 
 판단 질문 · 온라인 승인 결과를 확인할 수 있나? 승인 서비스 장애 중에도 계속할 수 있는 조회와 멈춰야 하는 지급을 구분합니다.
 
+추가 질문 · 장애 중 꼭 계속해야 하는 업무에는 어떤 대체 증명이 필요한가?
+
+다른 글과의 경계 · 02편의 개입 위치를 유지하고 판단에 필요한 서비스가 멈춘 상황을 다룬다.
+
 근거 · SC-24 Fail in Known State, CP-2 Contingency Plan. [사전 조건](../../labs/security/decisions/13-outage-policy/plan.json) · [1회](../../labs/security/decisions/13-outage-policy/run1/observations.csv) · [2회](../../labs/security/decisions/13-outage-policy/run2/observations.csv).
 
 분모 7개 · 기준 `11??01?` · 장애 중 모두 허용 `1111011` · 장애 중 모두 거절 `1000010` · 제한 조회만 예외 `11??01?`
@@ -93,6 +113,10 @@
 ## 14. 승인받은 파일인데 왜 반출을 차단해야 할까?
 
 판단 질문 · 승인된 내용과 수신처가 같은가? 승인 시점과 전송 직전의 파일 내용, 수신처, 승인 기한을 비교합니다.
+
+추가 질문 · 이름이 같아도 내용이 달라지면 누구의 승인을 다시 받아야 하나?
+
+다른 글과의 경계 · 05편의 작업별 권한이 이미 있는 상태에서 승인 대상이 바뀌는 경우를 다룬다.
 
 근거 · AC-4 Information Flow Enforcement, SI-10 Information Input Validation. [사전 조건](../../labs/security/decisions/14-changed-file/plan.json) · [1회](../../labs/security/decisions/14-changed-file/run1/observations.csv) · [2회](../../labs/security/decisions/14-changed-file/run2/observations.csv).
 
@@ -110,6 +134,10 @@
 
 판단 질문 · 권한을 빼면 승인된 필수 업무가 실패하나? 최근 사용 이력과 필수 업무 시험을 비교해 회수할 권한을 결정합니다.
 
+추가 질문 · 한동안 쓰지 않은 비상 권한을 어떻게 시험할까?
+
+다른 글과의 경계 · 24편의 인수·교체와 구별해 개별 권한을 제거할 때의 업무 영향을 본다.
+
 근거 · AC-6 Least Privilege, AC-6.7 Review of User Privileges. [사전 조건](../../labs/security/decisions/15-needed-rights/plan.json) · [1회](../../labs/security/decisions/15-needed-rights/run1/observations.csv) · [2회](../../labs/security/decisions/15-needed-rights/run2/observations.csv).
 
 분모 7개 · 기준 `1001?01` · 최근 사용 `0110001` · 필수 업무 시험 `1000?01` · 비상 훈련 포함 `1001?01`
@@ -125,6 +153,10 @@
 ## 16. MITRE ATT&CK 매핑이 많으면 탐지 범위도 넓을까?
 
 판단 질문 · 행위별 시험 결과가 있나? 기법 이름을 붙인 수와 실제 시험에서 경보가 도착한 행위를 따로 셉니다.
+
+추가 질문 · 룰이 일치했는데 관제에 전달되지 않았다면 어디까지 검증한 것인가?
+
+다른 글과의 경계 · 12편의 수집 경로를 넘어 행위별 시험과 경보 전달을 확인한다. 기법 완전성은 평가하지 않는다.
 
 근거 · CA-2 Control Assessments, SI-4 System Monitoring. [사전 조건](../../labs/security/decisions/16-technique-evidence/plan.json) · [1회](../../labs/security/decisions/16-technique-evidence/run1/observations.csv) · [2회](../../labs/security/decisions/16-technique-evidence/run2/observations.csv).
 
@@ -142,6 +174,10 @@
 
 판단 질문 · 모든 위반 시험의 수신 여부를 아는가? 탐지한 19건을 같은 분자에 두고 미확인 사례와 중복 경보가 분모에 미치는 영향을 봅니다.
 
+추가 질문 · 중복 경보가 늘면 탐지한 위반 수도 늘어나는가?
+
+다른 글과의 경계 · 10편에서 쓴 지표의 분모와 미확인 시험을 따로 본다. 모집단의 신뢰구간을 구하지 않는다.
+
 근거 · CA-2 Control Assessments, CA-7 Continuous Monitoring. [사전 조건](../../labs/security/decisions/17-denominator/plan.json) · [1회](../../labs/security/decisions/17-denominator/run1/observations.csv) · [2회](../../labs/security/decisions/17-denominator/run2/observations.csv).
 
 분모 5개 · 기준 `110?0` · 경보 한 건 이상 `110?1` · 중복 제거 후 대조 `110?0`
@@ -157,6 +193,10 @@
 ## 18. AI 에이전트가 읽은 문서를 어디까지 신뢰해야 할까?
 
 판단 질문 · 실제 요청자가 이 동작을 맡겼나? 문서에서 읽은 요청과 사용자가 직접 맡긴 일을 구분합니다.
+
+추가 질문 · 허용한 도구를 쓰더라도 문서가 지목한 대상까지 허용되는가?
+
+다른 글과의 경계 · 07편의 단일 위임 범위에 외부 콘텐츠의 지시가 섞이는 문제다. 모델의 공격 저항성 시험은 제외한다.
 
 근거 · AC-3 Access Enforcement, SI-10 Information Input Validation. [사전 조건](../../labs/security/decisions/18-document-boundary/plan.json) · [1회](../../labs/security/decisions/18-document-boundary/run1/observations.csv) · [2회](../../labs/security/decisions/18-document-boundary/run2/observations.csv).
 
@@ -174,6 +214,10 @@
 
 판단 질문 · 검토한 동작과 실행할 동작이 일치하나? 검토한 문안과 실행 직전의 내용, 대상, 도구를 같은 승인 번호로 대조합니다.
 
+추가 질문 · 승인 뒤 실행 도구만 달라져도 다시 확인할 것인가?
+
+다른 글과의 경계 · 14편의 자료 변경을 넘어 에이전트의 도구와 대상 변경까지 비교한다.
+
 근거 · AC-3 Access Enforcement, CM-3 Configuration Change Control. [사전 조건](../../labs/security/decisions/19-approval-drift/plan.json) · [1회](../../labs/security/decisions/19-approval-drift/run1/observations.csv) · [2회](../../labs/security/decisions/19-approval-drift/run2/observations.csv).
 
 분모 7개 · 기준 `10000?1` · 승인 번호 존재 `1111111` · 내용과 대상 확인 `1100111` · 도구와 시점 포함 `10000?1`
@@ -189,6 +233,10 @@
 ## 20. 차단해야 할까, 탐지하고 조사해야 할까?
 
 판단 질문 · 지금 요청을 멈출 수 있나? 지급 전과 지급 후에 같은 경보가 왔을 때 대응 담당자가 할 수 있는 일을 비교합니다.
+
+추가 질문 · 이미 끝난 지급을 발견했을 때 누가 이어서 조치할까?
+
+다른 글과의 경계 · 02편의 통제 위치에서 실제로 개입할 수 있는 시점과 정상 요청에 미치는 영향을 구분한다.
 
 근거 · IR-4 Incident Handling, RA-3 Risk Assessment. [사전 조건](../../labs/security/decisions/20-intervene/plan.json) · [1회](../../labs/security/decisions/20-intervene/run1/observations.csv) · [2회](../../labs/security/decisions/20-intervene/run2/observations.csv).
 

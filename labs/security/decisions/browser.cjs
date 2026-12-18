@@ -55,11 +55,16 @@ async function inspect(browser,lang,width){
       assert((await rows.nth(i).innerText()).includes(plan.cases[key][+en]));
     }
     const chosen=await fields.first().inputValue();
+    const hints=new Set();
     for(const [j,m] of Object.keys(plan.methods).entries()){
       await fields.last().selectOption(String(j));
       await fields.first().selectOption(String((+chosen+j)%Object.keys(data).length));
+      const hint=await lab.locator('.sd-hint').innerText();
+      assert(hint.length>5 && /[가-힣]/.test(hint)===!en);
+      hints.add(hint);
       await lab.locator('.sd-buttons button').nth(j%3).click();
       await lab.locator('.sd-show').click();
+      assert.equal(await panel.locator('.sd-reason').innerText(),hint);
       assert.equal(await panel.locator('.sd-tile').count(),Object.keys(plan.methods).length);
       const v=Object.values(data)[(+chosen+j)%Object.keys(data).length][j+1];
       assert.equal(await panel.locator('.sd-current b').innerText(),[...plan.labels[+en],en?'Unresolved':'판단 보류'][['1','0','?'].indexOf(v)]);
@@ -68,6 +73,7 @@ async function inspect(browser,lang,width){
       await panel.locator('button').click();
       assert.equal(await fields.last().inputValue(),String((j+1)%Object.keys(plan.methods).length));
     }
+    assert.equal(hints.size,Object.keys(plan.methods).length);
     await lab.locator('.sd-bar button').click();
     assert.equal(await fields.first().inputValue(),chosen);
     assert.equal(await fields.last().inputValue(),'0');

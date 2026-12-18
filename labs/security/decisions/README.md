@@ -24,3 +24,9 @@ The first command pair creates fresh output. The loop checks stored pairs, input
 The scorer reads the answer key after each run. SQL has no answer column. The author chose both the rules and the key, so agreement tests internal consistency only. No operational success rate, prevalence, timing, authorization guarantee or comparative product performance can be inferred. See the review notes in planning/reviews for reversals and missing evidence. The browser compares frozen results and never sends a request to a protected service.
 
 For the browser check, serve the production build at http://127.0.0.1:4719/engineering-notes/ as in the existing detection lab. From the repository root run `node labs/security/decisions/browser.cjs` with playwright-core on NODE_PATH and Chrome installed or CHROME_PATH set. Optional numeric arguments select an inclusive range such as 3 8. Set SECURITY_SHOTS to an existing directory to save mobile previews.
+
+## Reproduce all 34 comparisons
+
+From this directory, run `python3 -B verify.py`. The verifier runs each plan twice in fresh temporary directories and compares both observations and SHA-256 digests with the recorded pairs. It checks the complete case × rule grid per article. It also runs the [isolated file restore](35-restore-test/README.md) twice and compares its separate CSVs.
+
+The browser shows one short explanation per predicate from [criteria.mjs](../../../public/labs/security-decisions/criteria.mjs). Update both languages in plan order when a predicate changes. The browser test checks the language and distinct explanations, compares the selected explanation before and after revealing a decision, and checks the stored data against observations. Review meaning separately against plan.json.
