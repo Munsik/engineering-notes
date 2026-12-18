@@ -199,4 +199,51 @@ function alignInitialExercise() {
   afterDiagrams();
 }
 
+// Keep each Mermaid SVG unique (it owns IDs for labels and arrowheads).
+// Reserve its space in the article while the reader pans the actual diagram.
+function addTreeViewer(tree, index) {
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'sd-enlarge';
+  trigger.textContent = t('의사결정 트리 확대', 'Enlarge decision tree');
+  trigger.setAttribute('aria-label', t('의사결정 트리 ' + (index + 1) + ' 확대', 'Enlarge decision tree ' + (index + 1)));
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  tree.before(trigger);
+  trigger.addEventListener('click', () => {
+    const svg = tree.querySelector('svg');
+    if (!svg) return;
+    const viewer = document.createElement('dialog');
+    viewer.className = 'sd-viewer';
+    viewer.setAttribute('aria-label', t('의사결정 트리', 'Decision tree'));
+    const toolbar = document.createElement('div');
+    toolbar.textContent = t('그림을 밀어서 이동하세요.', 'Swipe to explore the diagram.');
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = t('닫기', 'Close');
+    toolbar.append(close);
+    const placeholder = document.createElement('div');
+    placeholder.style.height = tree.getBoundingClientRect().height + 'px';
+    tree.replaceWith(placeholder);
+    const pane = document.createElement('div');
+    pane.className = 'sd-pan';
+    pane.tabIndex = 0;
+    pane.append(tree);
+    viewer.append(toolbar, pane);
+    document.body.append(viewer);
+    viewer.addEventListener('close', () => {
+      placeholder.replaceWith(tree);
+      viewer.remove();
+      trigger.focus({ preventScroll: true });
+    }, { once: true });
+    close.addEventListener('click', () => viewer.close());
+    viewer.showModal();
+    const entry = svg.querySelector('g.node')?.getBoundingClientRect();
+    pane.scrollLeft = (entry ? entry.left + entry.width / 2 - pane.getBoundingClientRect().left : pane.scrollWidth / 2) - pane.clientWidth / 2;
+  });
+}
+
+if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+  document.querySelectorAll('main pre.mermaid').forEach(addTreeViewer);
+}
+
 alignInitialExercise();

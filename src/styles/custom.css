@@ -297,3 +297,25 @@
 .sl-markdown-content > aside.starlight-aside--note:first-of-type li + li {
 	margin-top: 0.15rem;
 }
+
+/* Keep the header controls and the title on one line below Starlight's desktop breakpoint. */
+@media screen and (width < 50rem) {
+	:root {
+		--sl-nav-gap: .375rem;
+		--sl-menu-button-size: 44px;
+		--sl-nav-pad-x: clamp(.5rem, 2.5vw, 1rem);
+	}
+	header button[data-open-modal] {
+		min-width: 44px;
+		min-height: 44px;
+		justify-content: center;
+	}
+	.sl-menu-button { padding: .875rem; }
+	.en-md-actions :is(a, button) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 44px;
+		min-width: 44px;
+	}
+}
