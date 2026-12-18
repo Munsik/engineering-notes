@@ -36,7 +36,7 @@ async function check(browser, lang, width) {
     await fit('home');
     await p.click('.finder > summary');
     await p.click('.paths summary');
-    assert.equal(await p.locator('.paths details').count(), 6);
+    assert.equal(await p.locator('.paths details').count(), 4);
     await fit('finder');
     await p.click('.paths details[open] a[href*="experiments/"]');
     await p.waitForURL(root + 'experiments/#hybrid-search');
@@ -62,8 +62,8 @@ async function check(browser, lang, width) {
     await p.click('.hub-nav a');
     for (const [kind, count] of [
       ['experiments', 13],
-      ['tools', 3],
-      ['workshops', 2],
+      ['tools', 1],
+      ['workshops', 1],
     ]) {
       await p.waitForSelector('[data-type]');
       await p.selectOption('[data-type]', kind);
@@ -72,6 +72,14 @@ async function check(browser, lang, width) {
       await p.click('.hub-nav a[href$="/' + kind + '/"]');
       await p.waitForURL(root + kind + '/');
       assert.equal(await p.locator('[data-asset]').count(), count);
+      if (kind !== 'experiments') {
+        const id = kind === 'tools' ? 'slack' : 'search-lab';
+        const repo = kind === 'tools' ? 'elastic-slack-automation' : 'es-hybrid-search-lab';
+        const suffix = lang === 'ko' ? '/blob/main/README.ko.md' : '';
+        assert.equal(await p.getAttribute('[data-asset]', 'data-asset'), id);
+        assert.equal(await p.getAttribute('[data-asset] .primary', 'href'),
+          'https://github.com/Munsik/' + repo + suffix);
+      }
       await fit(kind);
       if (mobile) {
         const target = lang === 'ko' ? 'en' : 'ko';
