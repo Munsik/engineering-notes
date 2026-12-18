@@ -6,6 +6,8 @@
 // - 오른쪽에는 Markdown 원문 보기와 복사 버튼을 둡니다.
 // - 영어 번역 페이지는 제목 아래에 한국어 원문 링크를, 원문이 번역 뒤에 바뀌었으면 안내를 보여 줍니다(src/lib/translation.mjs).
 import { author } from '../site-seo.mjs';
+import { catalog } from '../site-assets.mjs';
+import HubNav from './HubNav.astro';
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { getCollection } from 'astro:content';
 import { findArea, findCollection, findExtra } from '../site-areas.mjs';
@@ -27,6 +29,7 @@ const id = baseIdOf(pageId);
 const area = findArea(id);
 const collection = findCollection(id);
 
+const practice = collection && catalog(locale, base).recommendations(id).selected.length > 0;
 const trail = [];
 if (area && id !== area.dir) {
 	trail.push({ label: indexOf(area.dir)?.data.title, href: href(area.dir) });
@@ -47,7 +50,7 @@ const isTranslation = locale === 'en' && !route.isFallback;
 const sourceHref = `${base}/${id ? `${id}/` : ''}`;
 const stale = isTranslation && translationStatus(entry.filePath, entry.data.translatedFrom).stale;
 ---
-
+<HubNav />
 {
 	(crumbs.length > 0 || markdownHref) && (
 		<div class="en-title-bar">
@@ -80,6 +83,7 @@ const stale = isTranslation && translationStatus(entry.filePath, entry.data.tran
 	collection && id !== collection.dir && !route.isFallback && (
 		<p class="en-byline">
 			<a rel="author" href={href('about')}>{locale === 'en' ? author.name : author.alternateName}</a>
+			{practice && <a class="jump-practice" data-pagefind-ignore href="#practice">{locale === 'en' ? 'Try it yourself' : '직접 해보기'} ↓</a>}
 		</p>
 	)
 }
@@ -168,6 +172,8 @@ const stale = isTranslation && translationStatus(entry.filePath, entry.data.tran
 	.en-trail a:hover {
 		color: var(--sl-color-text-accent);
 	}
+	.en-byline {display:flex;align-items:center;flex-wrap:wrap;gap:0 1rem}
+	.jump-practice {display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-underline-offset:.2em}
 	.en-byline,
 	.en-translation {
 		margin: 0.5rem 0 0;

@@ -1,15 +1,19 @@
 ---
-// 홈 "최근 글"입니다. 왼쪽은 새 글과 업데이트 목록, 오른쪽은 월별 작성 기록, 아래는 확인한 버전 띠입니다.
+// 홈의 최근 소식입니다. 도구·실험·워크숍 소식은 site-assets.mjs에서 읽습니다. 왼쪽은 새 글과 업데이트 목록, 오른쪽은 월별 작성 기록, 아래는 확인한 버전 띠입니다.
 // - 데이터는 src/lib/site-activity.mjs가 만듭니다. 새 글은 git, 업데이트는 src/site-updates.mjs, 버전은 글의 기준 블록입니다.
 // - 처음 화면(새 글과 업데이트 묶음, 첫 8줄)은 빌드할 때 그려 두고, 거르기와 쪽 넘김, 월별 기록은 브라우저에서 그립니다.
 //   월별 기록의 "이번 달"은 빌드한 날이 아니라 보는 날 기준입니다.
 // - 글을 발행하거나 업데이트할 때 이 파일은 고치지 않습니다.
+import { catalog, sections } from '../site-assets.mjs';
 import { siteActivity } from '../lib/site-activity.mjs';
 import { raw, t, toLocale } from '../lib/i18n.mjs';
 
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const { posts, updates, versions } = await siteActivity(locale);
+const { activity } = catalog(locale, base);
+const typeLabels = Object.fromEntries(Object.entries(sections).map(([key,labels])=>[key,labels[locale]]));
+const badges = locale === 'en' ? {experiments:'Lab',tools:'Tool',workshops:'Workshop'} : {experiments:'실험',tools:'도구',workshops:'워크숍'};
 const PER = 8;
 // 동적 페이지 전환과 독립된 시리즈별 정적 링크 목록입니다.
 const series = Object.groupBy(posts, (post) => post.s);
@@ -19,14 +23,15 @@ const thisYear = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year
 const fmt = (d: string) => (d.slice(0, 4) === thisYear ? d.slice(5) : d).replaceAll('-', '.');
 
 // 처음 화면: 새 글과 업데이트 묶음을 날짜순으로 섞고, 같은 날이면 업데이트 묶음을 먼저 둡니다.
-type Row = { d: string; group?: boolean; title: string; href?: string; area?: string; where: string };
+type Row = { d: string; group?: boolean; badge?: string; title: string; href?: string; area?: string; where: string };
 const first: Row[] = [
+	...activity.map(a=>({ d:a.d, title:a.t, href:a.h, where:a.s, badge:badges[a.type] })),
 	...posts.map((p) => ({ d: p.d, title: p.t, href: p.h, area: p.area, where: p.s })),
 	...updates.map((u) => ({ d: u.d, group: true, title: `${u.note} →`, where: t(locale, 'groupCount', { n: u.posts.length }) })),
 ]
 	.sort((a, b) => (a.d === b.d ? Number(!!b.group) - Number(!!a.group) : a.d < b.d ? 1 : -1))
 	.slice(0, PER);
-const total = posts.length + updates.length;
+const total = posts.length + updates.length + activity.length;
 
 const versionName = (v: { k: string; v: string }) =>
 	v.k === 'docs' ? t(locale, 'versionDocs') : v.k === 'older' ? t(locale, 'versionOlder', { v: v.v }) : t(locale, 'versionAt', { v: v.v });
@@ -39,6 +44,7 @@ const keys = [
 ] as const;
 const strings = Object.fromEntries(keys.map((k) => [k, raw(locale, k)]));
 const data = {
+	activity, badges,
 	locale,
 	posts,
 	updates,
@@ -51,11 +57,15 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 <div class="ra not-content" data-ra>
 	<div class="ra-chips" role="group" aria-label={t(locale, 'filterLabel')}>
 		<button type="button" class="ra-chip" data-kind="all" aria-pressed="true">{t(locale, 'filterAll')}</button>
-		<button type="button" class="ra-chip" data-kind="new" aria-pressed="false">{t(locale, 'filterNew')}</button>
-		<button type="button" class="ra-chip" data-kind="update" aria-pressed="false">{t(locale, 'filterUpdate')}</button>
 		{posts.some((p) => p.area === 'security') && (
 			<button type="button" class="ra-chip" data-kind="security" aria-pressed="false">{locale === 'en' ? 'Security' : '보안'}</button>
 		)}
+		<select class="ra-chip" data-type aria-label={locale==='en'?'Filter by type':'유형별 보기'}>
+			<option value="all">{locale==='en'?'By type':'유형별 보기'}</option>
+			<option value="new">{t(locale, 'filterNew')}</option>
+			<option value="update">{t(locale, 'filterUpdate')}</option>
+			{Object.entries(typeLabels).map(([value,label])=><option value={value}>{label}</option>)}
+		</select>
 		<button type="button" class="ra-clear" data-clear hidden aria-label={t(locale, 'clearFilter')}></button>
 	</div>
 
@@ -75,7 +85,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 								<div role="row" class="ra-row" data-topic={r.area}>
 									<span role="cell" class="ra-date">{fmt(r.d)}</span>
 									<span role="cell">
-										<span class="ra-badge">{t(locale, r.group ? 'kindUpdate' : 'kindNew')}</span>
+										<span class="ra-badge">{r.badge ?? t(locale, r.group ? 'kindUpdate' : 'kindNew')}</span>
 									</span>
 									<span role="cell" class="ra-title">
 										{r.area === 'security' && <b class="ra-topic">{locale === 'en' ? 'Security' : '보안'}</b>}
@@ -180,11 +190,13 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 	type Data = {
 		locale: 'ko' | 'en';
 		posts: Post[];
+		activity: Ev[];
+		badges: Record<string,string>;
 		updates: Update[];
 		versions: { k: string; name: string }[];
 		strings: Record<string, string>;
 	};
-	type Ev = { type: 'new' | 'update' | 'group'; d: string; t: string; h?: string; area?: string; s: string; k?: string; n?: number };
+	type Ev = { type: 'new' | 'update' | 'group' | 'experiments' | 'tools' | 'workshops'; d: string; t: string; h?: string; area?: string; s: string; k?: string; n?: number };
 
 	const PER = 8;
 	const fill = (text: string, vars: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
@@ -235,6 +247,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		const prevBtn = root.querySelector<HTMLButtonElement>('[data-prev]')!;
 		const nextBtn = root.querySelector<HTMLButtonElement>('[data-next]')!;
 		const clearBtn = root.querySelector<HTMLButtonElement>('[data-clear]')!;
+		const typeFilter = root.querySelector<HTMLSelectElement>('[data-type]')!;
 		const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-kind]')];
 		const bands = [...root.querySelectorAll<HTMLButtonElement>('[data-ver]')];
 		const side = root.querySelector<HTMLElement>('[data-side]')!;
@@ -246,8 +259,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		// 칸 크기를 모두 같게 하려고, 3칸까지는 한 줄에 하나씩, 4칸부터는 두 개씩 놓습니다.
 		// 다음 달 점선 칸은 이 배치에서 빈자리가 생기지 않을 때만 더합니다.
 		const amount: Record<string, number> = {};
-		newEv.concat(upEv).forEach((e) => (amount[ym(e.d)] = (amount[ym(e.d)] || 0) + 1));
-		const firstMonth = newEv.reduce((a, e) => (ym(e.d) < a ? ym(e.d) : a), thisMonth);
+		newEv.concat(upEv, D.activity).forEach((e) => (amount[ym(e.d)] = (amount[ym(e.d)] || 0) + 1));
+		const firstMonth = newEv.concat(D.activity).reduce((a, e) => (ym(e.d) < a ? ym(e.d) : a), thisMonth);
 		const months: string[] = [];
 		for (let m = firstMonth; m <= thisMonth; m = addMonth(m, 1)) months.push(m);
 		while (months.length > 6) months.shift();
@@ -259,7 +272,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		rangeBox.textContent = `${dot(months[0])} ~ ${dot(months[months.length - 1])}`;
 		monthsBox.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
 		monthsBox.style.gridTemplateRows = `repeat(${Math.ceil(months.length / cols)}, minmax(0, 1fr))`;
-		const last = newEv.concat(upEv).reduce((a, e) => (e.d > a ? e.d : a), '');
+		const last = newEv.concat(upEv, D.activity).reduce((a, e) => (e.d > a ? e.d : a), '');
 		if (last) {
 			const day = fill(S.dayLabel, {
 				m: Number(last.slice(5, 7)),
@@ -305,7 +318,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 				return c;
 			};
 			cell('ra-date').textContent = fmt(e.d);
-			cell().append(el('span', 'ra-badge', e.type === 'new' ? S.kindNew : S.kindUpdate));
+			cell().append(el('span', 'ra-badge', D.badges[e.type] ?? (e.type === 'new' ? S.kindNew : S.kindUpdate)));
 			const title = cell('ra-title');
 			if (e.area) r.dataset.topic = e.area;
 			if (e.area === 'security') title.append(el('b', 'ra-topic', D.locale === 'en' ? 'Security' : '보안'));
@@ -329,12 +342,12 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 			let list: Ev[];
 			if (st.ver) list = newEv.filter((e) => e.k === st.ver);
 			else if (st.group !== null) list = upEv.filter((e) => String(e.n) === st.group);
-			else if (st.month) list = newEv.concat(upEv).filter((e) => ym(e.d) === st.month);
+			else if (st.month) list = newEv.concat(upEv, D.activity).filter((e) => ym(e.d) === st.month);
 			else if (st.kind === 'security') list = newEv.concat(upEv);
-			else list = newEv.concat(groups);
+			else list = D.activity.concat(newEv, groups);
 			if (st.group === null && !st.ver)
-				list = list.filter((e) => st.kind === 'all' || (st.kind === 'security' ? e.area === 'security' : st.kind === 'new' ? e.type === 'new' : e.type !== 'new'));
-			const rank = (e: Ev) => (e.type === 'new' ? 1 : 0);
+				list = list.filter((e) => st.kind === 'all' || (st.kind === 'security' ? e.area === 'security' : st.kind === 'update' ? e.type === 'update' || e.type === 'group' : e.type === st.kind));
+			const rank = (e: Ev) => (e.type === 'group' || e.type === 'update' ? 0 : 1);
 			list = [...list].sort((p, q) => (p.d === q.d ? rank(p) - rank(q) : p.d < q.d ? 1 : -1));
 
 			const pages = Math.max(1, Math.ceil(list.length / PER));
@@ -347,6 +360,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 			nextBtn.setAttribute('aria-disabled', String(st.page >= pages - 1));
 
 			const filtered = st.group !== null || !!st.ver;
+			typeFilter.value = filtered || st.kind==='security' ? 'all' : st.kind;
+			typeFilter.classList.toggle('chosen',typeFilter.value!=='all');
 			chips.forEach((c) => c.setAttribute('aria-pressed', String(!filtered && st.kind === c.dataset.kind)));
 			monthBtns.forEach((b) => b.setAttribute('aria-pressed', String(st.month === b.dataset.month)));
 			bands.forEach((b) => {
@@ -365,7 +380,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 			clearBtn.textContent = label ? `${label} ✕` : '';
 		}
 
-		chips.forEach((c) => c.addEventListener('click', () => set({ kind: c.dataset.kind!, month: c.dataset.kind === 'security' ? null : st.month, group: null, ver: null, page: 0 })));
+		typeFilter.addEventListener('change', () => set({kind:typeFilter.value, month:null, group:null, ver:null, page:0}));
+		chips.forEach((c) => c.addEventListener('click', () => set({ kind: c.dataset.kind!, month: null, group: null, ver: null, page: 0 })));
 		bands.forEach((b) =>
 			b.addEventListener('click', () => set({ ver: st.ver === b.dataset.ver ? null : b.dataset.ver!, month: null, group: null, page: 0 }))
 		);
@@ -413,7 +429,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 	.ra [hidden] {
 		display: none !important;
 	}
-	.ra :is(button, a):focus-visible {
+	.ra :is(button, a, select):focus-visible {
 		outline: 2px solid var(--sl-color-text-accent);
 		outline-offset: 2px;
 	}
@@ -439,7 +455,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		font-weight: 600;
 		cursor: pointer;
 	}
-	.ra-chip[aria-pressed='true'] {
+	.ra select {color-scheme:inherit;max-width:46%;background:var(--sl-color-bg)}
+	.ra select option {color:var(--sl-color-white);background:var(--sl-color-bg)}
+	.ra .chosen, .ra-chip[aria-pressed='true'] {
 		border-color: var(--sl-color-accent-high);
 		background: var(--sl-color-accent-high);
 		color: var(--sl-color-black);
@@ -484,7 +502,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
 	.ra-row {
 		display: grid;
-		grid-template-columns: 3.25rem 4.75rem minmax(0, 1fr) 6.5rem;
+		grid-template-columns: 3.25rem 5.4rem minmax(0, 1fr) 6.5rem;
 		column-gap: 0.75rem;
 		align-items: center;
 		height: 2.75rem;
@@ -497,12 +515,12 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		font-size: var(--sl-text-xs);
 		font-weight: 600;
 	}
-	.ra-rows .ra-row[data-topic="security"] {
+	.ra-rows .ra-row {
 		height: auto;
 		min-height: 2.75rem;
 		padding-block: .45rem;
 	}
-	.ra-row[data-topic="security"] .ra-title > a { white-space: normal; overflow-wrap: anywhere; }
+	.ra-rows .ra-title > :is(a, button) { white-space: normal; overflow-wrap: anywhere; }
 	.ra-rows .ra-row:last-child {
 		border-bottom: 0;
 	}
@@ -571,6 +589,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 			padding-inline: clamp(.35rem, 1.8vw, .8rem);
 		}
 		.ra-chip { flex: 1 0 auto; }
+		.ra select { flex: 1 1 auto; min-width: 0; width: 40%; }
 		.ra-clear { max-width: 100%; overflow-wrap: anywhere; }
 		.ra-head {
 			/* Preserve column names for screen readers. */
@@ -580,7 +599,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 			overflow: hidden;
 			clip-path: inset(50%);
 		}
-		.ra-rows .ra-row, .ra-rows .ra-row[data-topic="security"] {
+		.ra-rows .ra-row {
 			height: auto;
 			padding-block: .65rem .35rem;
 			grid-template-columns: max-content max-content minmax(0, 1fr);

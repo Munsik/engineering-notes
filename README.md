@@ -11,6 +11,8 @@ apply it, how to check it worked, and what goes wrong in production. Every note 
 hands-on work and measured in a lab where possible. It reflects my own experience and does not replace
 the official documentation.
 
+[Experiments](https://munsik.github.io/engineering-notes/en/experiments/) · [Tools](https://munsik.github.io/engineering-notes/en/tools/) · [Workshops](https://munsik.github.io/engineering-notes/en/workshops/)
+
 ## Topics
 
 - [Elastic Stack](https://munsik.github.io/engineering-notes/en/elastic/) covers product design, operations, alert delivery and access control.
@@ -35,6 +37,8 @@ The `labs/` folder holds the requests, scripts and results behind the notes, so 
 Text (`src/content/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code (`labs/`, site config): MIT.
 
 ## 한국어
+
+[실험실](https://munsik.github.io/engineering-notes/experiments/) · [도구](https://munsik.github.io/engineering-notes/tools/) · [워크숍](https://munsik.github.io/engineering-notes/workshops/)
 
 비즈니스 문제에서 출발해 기술을 프로덕션에 적용하는 방법과, 설계하고 구현하고 운영하는 과정에서 필요한 판단 기준을 정리하는 사이트입니다.
 
@@ -61,6 +65,12 @@ scripts/                   링크·번역·SEO 검사, 검색 실적 CSV 집계
 templates/                 새 글 작성용 템플릿
 planning/                  작업 계획, TO-DO, 용어와 문체 기준 (사이트에 배포되지 않음)
 ```
+
+### 실험·도구·워크숍 등록
+
+[자료 목록](src/site-assets.mjs)에 고유 ID, 한영 제목과 설명, 실행 위치, 함께 읽을 글을 적습니다. 첫 번째 글이 자료에서 돌아갈 기본 경로입니다. 자료 ID는 공유 주소에 쓰이므로 유지하세요. 홈의 문제별 안내는 `paths`, 최근 소식은 `changes`에 등록합니다. 날짜는 해당 변경을 공개한 날을 사용합니다. 다른 저장소의 커밋을 자동으로 발행하지 않습니다.
+
+The [resource catalog](src/site-assets.mjs) drives both languages and article recommendations. Keep IDs stable for shared links. Add a dated entry to `changes` for a published milestone and use `paths` for problem-based navigation. The site reads the catalog at build time. No GitHub API calls are needed in the browser.
 
 ### 글 쓰기
 

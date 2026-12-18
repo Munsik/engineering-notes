@@ -38,13 +38,16 @@ const hasLab = posts.some(p => p.h === lab);
 				{dir === 'security' && hasLab ? <>
 					<a href={lab + '#triage-lab'}>{en ? 'Triage exercise' : '경보 분류 실습'}</a>
 					<a href={lab + '#rule-lab'}>{en ? 'Compare rules' : '룰 비교 실습'}</a>
-				</> : <a href={'#area-' + dir}>{en ? 'Explore the series' : '기술 지도와 시리즈 보기'} ↓</a>}
+				</> : <>
+          <a href={'#area-' + dir}>{en ? 'Series map' : '기술 지도'} ↓</a>
+          {dir==='elastic' && <a href={url('experiments')+'#hybrid-search'}>{en?'Search lab':'검색 결과 비교 실습'}</a>}
+        </>}
 			</footer>
 		</section>
 	))}
 </nav>
 <nav class="shortcuts not-content" aria-label={en ? 'On the home page' : '홈 바로가기'}>
-	<a href={en ? '#recent-articles' : '#최근-글'}>{en ? 'Recent articles' : '최근 글'}</a>
+	<a href={en ? '#latest-updates' : '#최근-소식'}>{en ? 'Latest updates' : '최근 소식'}</a>
 	<a href={en ? '#browse-by-topic' : '#주제별-시리즈'}>{en ? 'All series' : '시리즈 전체 보기'}</a>
 	<a href={url('about/principles')}>{en ? 'How this site works' : '이 사이트의 원칙'}</a>
 </nav>
