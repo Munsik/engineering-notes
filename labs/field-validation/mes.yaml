@@ -1,0 +1,33 @@
+version: "1"
+name: enfv-mes-b21c
+enabled: true
+triggers:
+  - type: manual
+    inputs:
+      properties:
+        evidence:
+          type: string
+steps:
+  - name: triage
+    type: ai.prompt
+    with:
+      prompt: |
+        Classify a synthetic factory MES TrackIn interval. Detector 0 is latency in microseconds, 1 transactions per minute, 2 failure percent, 3 count. Choose line_stop_risk if failures exceed 20 percent and count is below half typical. Otherwise choose investigate. Evidence: {{ inputs.evidence }}
+      schema:
+        type: object
+        properties:
+          category:
+            type: string
+            enum: [line_stop_risk, investigate]
+        required: [category]
+  - name: gate
+    type: waitForApproval
+    if: 'steps.triage.output.content.category : "line_stop_risk"'
+    timeout: 30m
+    with:
+      message: "Record a simulated restart marker only?"
+  - name: marker
+    type: data.set
+    if: 'steps.gate.output.response.approved : true'
+    with:
+      simulated: true

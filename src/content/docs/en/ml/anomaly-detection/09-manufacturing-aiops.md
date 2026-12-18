@@ -1,7 +1,7 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -10,9 +10,9 @@ sidebar:
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. The Workflow examples target 9.5 and later. Differences in 9.4 are listed in [feature status](#feature-status).
 - The official documentation and API reference were rechecked in November 2026. The structure of Kibana's prebuilt jobs and alert documents comes from the main branch of [elastic/kibana](https://github.com/elastic/kibana), and workflow conventions follow the examples in [elastic/workflows](https://github.com/elastic/workflows).
-- The jobs and workflows here are a design generalized, at the industry level, from requirements that come up again and again at manufacturing sites. Index names, field names and thresholds are examples. They are design criteria, not measurements.
+- The jobs and workflows here are a design generalized, at the industry level, from requirements that come up again and again at manufacturing sites. The example index names, field names and thresholds are design choices. The measured subset is identified below.
 - The full Workflow YAML is in [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing) in the repository.
-- Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). On Elastic Cloud Hosted 9.6.0 on December 14, 2026, I checked that the transaction count drop (`low_count`) detector is in the Kibana 9.6.0 APM module definition. I have not run the other 9.6 features in the lab.
+- The lab section before the rollout steps covers two runs of the four A2 detectors and a shortened approval flow on ECH 9.6.0.
 :::
 
 ## Questions this article answers
@@ -1928,6 +1928,33 @@ Custom rules, groups, custom URLs, model plot and results retention can be chang
 | Adding the calendar event fails | No `manage_ml` privilege, or a malformed end time | Check the response values in the run screen. The end time must be ISO 8601 with a time zone, like `2026-12-06T20:00:00+09:00` |
 | The workflow runs several times for the same anomaly | ongoing is enabled in the action status | Keep only new in the Action frequency status |
 | An action ran without approval | The action step is missing its `if` condition. A rejection also ends the step successfully | Check that every action step has `if: "steps.<approval step>.output.response.approved : true"` |
+
+## A2 detection and the approval gate in a lab
+
+On December 18, 2026, two fresh jobs on ECH 9.6.0 (four data nodes) each processed 1,352 synthetic 15-minute summaries for `mes / TrackIn`. Counts ranged from 1,500 to 1,590 for 14 days. We injected one incident in the first interval of day 15 and appended seven normal intervals. Both jobs closed after processing all rows.
+
+| A2 detector | Model estimate → observed during the incident | Final record score, runs 1 / 2 |
+| --- | --- | --- |
+| Latency | 50.54 → 600 ms | 94.89 / 94.89 |
+| Transactions per minute | 100.06 → 10 | 94.89 / 94.89 |
+| Failure rate | 1.19 → 35% | 94.89 / 94.89 |
+| Count per 15 minutes | 1,497.98 → 150 | 94.89 / 94.89 |
+
+Both jobs returned zero final records in the same interval a day earlier and four during the incident. `typical` is the model estimate. The [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records) normalizes the model probability on a 0–100 scale. Higher values indicate more unusual behavior. Four identical scores can reflect a single incident. Here, throughput equals count divided by 15. Group alerts by service and time. If a known incident scores low, check the aggregation interval and missing buckets first.
+
+We passed each result to a manual workflow. The deployed connector was `.anthropic-claude-4.8-opus-chat_completion`. The `ai.prompt` instruction specified `line_stop_risk` when failures exceeded 20% and count fell below half of typical. We answered the [approval step](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval) through the [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume).
+
+| Input and decision | AI step time in ms, runs 1 / 2 | Reached approval | Ran simulated action |
+| --- | --- | --- | --- |
+| Incident, approve | 1,817 / 1,619 | 2/2 | 2/2 |
+| Incident, reject | 1,615 / 1,549 | 2/2 | 0/2 |
+| Previous day, no records | 1,551 / 1,615 | 0/2 | 0/2 |
+
+All six runs ended as `completed`. Counting completed runs alone would hide whether rejection blocked the action. Divide the number of rejected runs that reached `marker` by the number rejected. If the result exceeds 0%, suspend automation and check the response path and `approved : true` condition. AI time is the step's `executionTimeMs` and excludes the approval wait.
+
+Repeating one incident with an explicit rule cannot establish classification accuracy. We used preaggregated input and a short prompt. Without factory telemetry, on-call staff or an equipment API, this test leaves the one-minute rollup, alert wiring, Cases, Slack, operator response time and restarts unverified. Approval only wrote a `data.set` marker.
+
+[Inputs and procedure](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [ML responses](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/mes.json) · [Workflow YAML](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/mes.yaml) · [Step outputs](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/steps.json)
 
 ## Validation and rollout order
 

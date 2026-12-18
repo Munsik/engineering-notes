@@ -1,0 +1,385 @@
+[
+  {
+    "name": "canary",
+    "logs": true,
+    "before": {
+      "control": [1, "online", "9.5.4", false],
+      "canary": [2, "online", "9.5.4", false]
+    },
+    "target": 3,
+    "ack": 1.373,
+    "polls": [
+      [
+        1.41,
+        {
+          "control": [1, "online", "9.5.4", false],
+          "canary": [2, "online", "9.5.4", false]
+        }
+      ],
+      [
+        1.912,
+        {
+          "control": [1, "online", "9.5.4", false],
+          "canary": [2, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.392,
+        {
+          "control": [1, "online", "9.5.4", false],
+          "canary": [2, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.878,
+        {
+          "control": [1, "online", "9.5.4", false],
+          "canary": [2, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.378,
+        {
+          "control": [1, "online", "9.5.4", false],
+          "canary": [3, "online", "9.5.4", false]
+        }
+      ]
+    ]
+  },
+  {
+    "name": "control",
+    "logs": true,
+    "before": {
+      "control": [1, "online", "9.5.4", false],
+      "canary": [3, "online", "9.5.4", false]
+    },
+    "target": 2,
+    "ack": 1.978,
+    "polls": [
+      [
+        2.006,
+        {
+          "control": [1, "online", "9.5.4", false],
+          "canary": [3, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.492,
+        {
+          "control": [1, "online", "9.5.4", false],
+          "canary": [3, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.975,
+        {
+          "control": [1, "online", "9.5.4", false],
+          "canary": [3, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.461,
+        {
+          "control": [1, "online", "9.5.4", false],
+          "canary": [3, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.95,
+        {
+          "control": [2, "online", "9.5.4", false],
+          "canary": [3, "online", "9.5.4", false]
+        }
+      ]
+    ]
+  },
+  {
+    "name": "canary",
+    "logs": false,
+    "before": {
+      "control": [2, "online", "9.5.4", false],
+      "canary": [3, "online", "9.5.4", false]
+    },
+    "target": 4,
+    "ack": 1.979,
+    "polls": [
+      [
+        1.998,
+        {
+          "control": [2, "online", "9.5.4", false],
+          "canary": [3, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.493,
+        {
+          "control": [2, "online", "9.5.4", false],
+          "canary": [3, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.974,
+        {
+          "control": [2, "online", "9.5.4", false],
+          "canary": [3, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.449,
+        {
+          "control": [2, "online", "9.5.4", false],
+          "canary": [3, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.936,
+        {
+          "control": [2, "online", "9.5.4", false],
+          "canary": [3, "online", "9.5.4", false]
+        }
+      ],
+      [
+        4.41,
+        {
+          "control": [2, "online", "9.5.4", false],
+          "canary": [4, "online", "9.5.4", false]
+        }
+      ]
+    ]
+  },
+  {
+    "name": "control",
+    "logs": false,
+    "before": {
+      "control": [2, "online", "9.5.4", false],
+      "canary": [4, "online", "9.5.4", false]
+    },
+    "target": 3,
+    "ack": 1.529,
+    "polls": [
+      [
+        1.548,
+        {
+          "control": [2, "online", "9.5.4", false],
+          "canary": [4, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.029,
+        {
+          "control": [2, "online", "9.5.4", false],
+          "canary": [4, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.567,
+        {
+          "control": [2, "online", "9.5.4", false],
+          "canary": [4, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.084,
+        {
+          "control": [2, "online", "9.5.4", false],
+          "canary": [4, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.669,
+        {
+          "control": [3, "online", "9.5.4", false],
+          "canary": [4, "online", "9.5.4", false]
+        }
+      ]
+    ]
+  },
+  {
+    "name": "canary",
+    "logs": true,
+    "before": {
+      "control": [3, "online", "9.5.4", false],
+      "canary": [4, "online", "9.5.4", false]
+    },
+    "target": 5,
+    "ack": 1.75,
+    "polls": [
+      [
+        1.768,
+        {
+          "control": [3, "online", "9.5.4", false],
+          "canary": [4, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.267,
+        {
+          "control": [3, "online", "9.5.4", false],
+          "canary": [4, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.755,
+        {
+          "control": [3, "online", "9.5.4", false],
+          "canary": [4, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.265,
+        {
+          "control": [3, "online", "9.5.4", false],
+          "canary": [4, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.758,
+        {
+          "control": [3, "online", "9.5.4", false],
+          "canary": [5, "online", "9.5.4", false]
+        }
+      ]
+    ]
+  },
+  {
+    "name": "control",
+    "logs": true,
+    "before": {
+      "control": [3, "online", "9.5.4", false],
+      "canary": [5, "online", "9.5.4", false]
+    },
+    "target": 4,
+    "ack": 1.969,
+    "polls": [
+      [
+        1.997,
+        {
+          "control": [3, "online", "9.5.4", false],
+          "canary": [5, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.487,
+        {
+          "control": [3, "online", "9.5.4", false],
+          "canary": [5, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.006,
+        {
+          "control": [3, "online", "9.5.4", false],
+          "canary": [5, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.505,
+        {
+          "control": [3, "online", "9.5.4", false],
+          "canary": [5, "online", "9.5.4", false]
+        }
+      ],
+      [
+        4.141,
+        {
+          "control": [4, "online", "9.5.4", false],
+          "canary": [5, "online", "9.5.4", false]
+        }
+      ]
+    ]
+  },
+  {
+    "name": "canary",
+    "logs": false,
+    "before": {
+      "control": [4, "online", "9.5.4", false],
+      "canary": [5, "online", "9.5.4", false]
+    },
+    "target": 6,
+    "ack": 1.736,
+    "polls": [
+      [
+        1.765,
+        {
+          "control": [4, "online", "9.5.4", false],
+          "canary": [5, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.264,
+        {
+          "control": [4, "online", "9.5.4", false],
+          "canary": [5, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.755,
+        {
+          "control": [4, "online", "9.5.4", false],
+          "canary": [5, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.237,
+        {
+          "control": [4, "online", "9.5.4", false],
+          "canary": [5, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.717,
+        {
+          "control": [4, "online", "9.5.4", false],
+          "canary": [6, "online", "9.5.4", false]
+        }
+      ]
+    ]
+  },
+  {
+    "name": "control",
+    "logs": false,
+    "before": {
+      "control": [4, "online", "9.5.4", false],
+      "canary": [6, "online", "9.5.4", false]
+    },
+    "target": 5,
+    "ack": 1.955,
+    "polls": [
+      [
+        1.979,
+        {
+          "control": [4, "online", "9.5.4", false],
+          "canary": [6, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.46,
+        {
+          "control": [4, "online", "9.5.4", false],
+          "canary": [6, "online", "9.5.4", false]
+        }
+      ],
+      [
+        2.955,
+        {
+          "control": [4, "online", "9.5.4", false],
+          "canary": [6, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.462,
+        {
+          "control": [4, "online", "9.5.4", false],
+          "canary": [6, "online", "9.5.4", false]
+        }
+      ],
+      [
+        3.936,
+        {
+          "control": [5, "online", "9.5.4", false],
+          "canary": [6, "online", "9.5.4", false]
+        }
+      ]
+    ]
+  }
+]

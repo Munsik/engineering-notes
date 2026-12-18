@@ -1,0 +1,160 @@
+[
+  [
+    {
+      "stepId": "triage",
+      "status": "completed",
+      "output": {
+        "metadata": {
+          "usage": {
+            "connectorId": ".anthropic-claude-4.8-opus-chat_completion"
+          }
+        },
+        "content": {
+          "category": "line_stop_risk"
+        }
+      },
+      "executionTimeMs": 1817
+    },
+    {
+      "stepId": "gate",
+      "status": "completed",
+      "output": {
+        "response": {
+          "approved": true
+        }
+      },
+      "executionTimeMs": 44009
+    },
+    {
+      "stepId": "marker",
+      "status": "completed",
+      "executionTimeMs": 0,
+      "output": {
+        "simulated": true
+      }
+    }
+  ],
+  [
+    {
+      "stepId": "triage",
+      "status": "completed",
+      "output": {
+        "metadata": {
+          "usage": {
+            "connectorId": ".anthropic-claude-4.8-opus-chat_completion"
+          }
+        },
+        "content": {
+          "category": "line_stop_risk"
+        }
+      },
+      "executionTimeMs": 1619
+    },
+    {
+      "stepId": "gate",
+      "status": "completed",
+      "output": {
+        "response": {
+          "approved": true
+        }
+      },
+      "executionTimeMs": 45385
+    },
+    {
+      "stepId": "marker",
+      "status": "completed",
+      "executionTimeMs": 0,
+      "output": {
+        "simulated": true
+      }
+    }
+  ],
+  [
+    {
+      "stepId": "triage",
+      "status": "completed",
+      "output": {
+        "metadata": {
+          "usage": {
+            "connectorId": ".anthropic-claude-4.8-opus-chat_completion"
+          }
+        },
+        "content": {
+          "category": "line_stop_risk"
+        }
+      },
+      "executionTimeMs": 1615
+    },
+    {
+      "stepId": "gate",
+      "status": "completed",
+      "output": {
+        "response": {
+          "approved": false
+        }
+      },
+      "executionTimeMs": 37391
+    }
+  ],
+  [
+    {
+      "stepId": "triage",
+      "status": "completed",
+      "output": {
+        "metadata": {
+          "usage": {
+            "connectorId": ".anthropic-claude-4.8-opus-chat_completion"
+          }
+        },
+        "content": {
+          "category": "line_stop_risk"
+        }
+      },
+      "executionTimeMs": 1549
+    },
+    {
+      "stepId": "gate",
+      "status": "completed",
+      "output": {
+        "response": {
+          "approved": false
+        }
+      },
+      "executionTimeMs": 38539
+    }
+  ],
+  [
+    {
+      "stepId": "triage",
+      "status": "completed",
+      "output": {
+        "metadata": {
+          "usage": {
+            "connectorId": ".anthropic-claude-4.8-opus-chat_completion"
+          }
+        },
+        "content": {
+          "category": "investigate"
+        }
+      },
+      "executionTimeMs": 1551
+    }
+  ],
+  [
+    {
+      "stepId": "triage",
+      "status": "completed",
+      "output": {
+        "metadata": {
+          "usage": {
+            "connectorId": ".anthropic-claude-4.8-opus-chat_completion"
+          }
+        },
+        "content": {
+          "category": "investigate"
+        }
+      },
+      "executionTimeMs": 1615
+    }
+  ]
+]

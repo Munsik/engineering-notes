@@ -1,7 +1,7 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "Start with a small group. Verify agent health and event flow before expanding a rollout, and test connectivity during a Fleet Server outage."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
 sidebar:
   label: 08. Fleet at scale
   order: 8
@@ -78,6 +78,27 @@ Recommended order:
 Always check known issues in step 1. For example, Fleet 9.4.6 and 9.5.3 had a problem where Agents in policies that used a remote Elasticsearch output as the Agent monitoring output went into a crash loop right after starting or after a policy change. The workaround was to switch the monitoring output to the default Elasticsearch output, and it was fixed in 9.4.7 and 9.5.4 ([Fleet Server known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues)). Problems like this appear only with specific combinations of settings, so keep the canary policy identical to production down to the output and monitoring settings.
 
 Handle integration upgrades in the same order. Automatic upgrade settings and the risk of mapping changes are covered in [02](../02-where-to-parse/#operations).
+
+## Policy propagation and image changes on one canary
+
+On December 18, 2026, we ran Elasticsearch and Kibana 9.6.0, Fleet Server 9.5.5 and two 9.5.4 Agents on Rancher Desktop (arm64, 2 vCPUs, 5.79 GiB). A canary read a file. The control had a separate policy. We enabled Agent log monitoring on the canary, then the control, and disabled it in the same order. We repeated the cycle twice.
+
+| Policy change | Canary seconds, runs 1 / 2 | Control seconds, runs 1 / 2 |
+| --- | --- | --- |
+| Enable log monitoring | 3.38 / 3.76 | 3.95 / 4.14 |
+| Disable log monitoring | 4.41 / 3.72 | 3.67 / 3.94 |
+
+We timed from sending the update until the Fleet list first showed both the target revision and `online`. The update request returned in 1.37–1.98 seconds. Confirming the revision took 3.38–4.41 seconds. The other policy's revision stayed unchanged in all eight tests. If propagation is slow, separate the save time from the subsequent check-in. If another policy changes, stop expanding the rollout and check assignments. Two clients cannot predict rollout time for thousands of Agents.
+
+### What happens if you enroll again during replacement?
+
+Both [containerized Agents](https://www.elastic.co/docs/reference/fleet/elastic-agent-container) reported `upgradeable: false`. We changed image tags on the canary. This leaves Fleet's in-place upgrade and rollback commands untested. Even with the state volume preserved, passing a fresh enrollment token and `FLEET_ENROLL=1` again left two `online` entries with the same hostname and different versions in both trials. The hostname alone could not identify the active collector.
+
+In the main test we reused the existing enrollment and appended one 256-byte line roughly every 0.1 seconds. Starting at shutdown, we waited for the target version to be `online` and for the searchable count to exceed the number sent before replacement. The **9.5.4 → 9.5.5** changes took **20.13 / 20.03 seconds**. Returning to **9.5.4** took **19.97 / 19.62 seconds**. These times include shutdown, startup, batching and refresh. The Agent ID survived all four changes. Across the continuous file, all 1,044 sequence numbers arrived with zero omissions and zero duplicates.
+
+A retained file allows catch-up. UDP receivers lack that safeguard. Check the version, Agent ID and latest sequence number together. If gaps remain, verify source retention and recovery of the read position before proceeding.
+
+[Procedure](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [Policy polls](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/policy.json) · [Image changes and reconciliation](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/rollout.json) · [Re-enrollment trial 1](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/pilot.json) · [Trial 2](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/reenroll.json)
 
 ## Rotating CAs and certificates
 

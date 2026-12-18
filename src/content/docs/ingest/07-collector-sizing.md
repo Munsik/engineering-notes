@@ -16,7 +16,7 @@ Logstash 처리량은 하드웨어, pipeline, 데이터에 따라 크게 달라�
 
 :::note[기준]
 - Elastic Agent, Fleet Server, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- 이 글의 수치는 모두 공식 문서의 측정값이나 예시입니다. 직접 측정한 처리량은 넣지 않았습니다.
+- 공식 문서의 시험과 아래 로컬 파일 수집 실험은 하드웨어와 모니터링 조건이 다릅니다.
 :::
 
 ## Elastic Agent
@@ -104,7 +104,7 @@ queue.max_bytes ≈ 초당 이벤트 x 이벤트 크기 x 버틸 초 x 1.1
 
 - "한 대가 안정적으로 처리하는 EPS"는 아래 절차로 운영 데이터와 운영 pipeline으로 직접 측정합니다. 다른 환경의 숫자를 쓰지 않습니다.
 - `+1`은 한 대를 업그레이드하거나 잃어도 나머지가 피크를 받기 위한 여유입니다. 최소 2대는 공식 권장이기도 합니다.
-- PQ를 켜면 처리량이 낮아지고 CPU를 더 쓰므로, 측정도 PQ를 켠 상태로 합니다.
+- PQ는 디스크 쓰기와 체크포인트 비용이 있으므로 실제 운영할 설정으로 측정합니다.
 
 ## Fleet Server
 
@@ -129,6 +129,25 @@ Elastic Cloud Hosted 기준 공식 scalability 표입니다([Fleet Server scalab
 
 - rsyslog relay는 받아서 넘기기만 해서 CPU 부담이 작습니다. 디스크는 disk-assisted queue의 `queue.maxDiskSpace`로 정하고, 크기는 PQ와 같은 방식(버틸 시간 x 유입량)으로 계산합니다.
 - Kafka는 보존 기간 동안의 유입량에 replication factor를 곱한 디스크가 필요합니다. 상세는 Kafka 운영 자료를 따릅니다.
+
+## 프리셋을 바꾸면 같은 파일을 읽는 비용이 얼마나 달라질까
+
+2026년 12월 18일 Rancher Desktop의 Linux VM(arm64, 2 vCPU, 5.79 GiB)에서 Agent 9.5.5와 Elasticsearch 9.6.0을 함께 실행했습니다. 매번 새 Agent로 512바이트짜리 16,000줄을 `filestream`으로 읽었습니다. 자체 모니터링은 껐습니다. 아래는 장애를 넣지 않은 직접 전송 두 번의 값입니다.
+
+| [프리셋](https://www.elastic.co/docs/reference/fleet/es-output-settings) | 검색 완료 기준 EPS 1회 / 2회 | Agent 평균 CPU(%) | 관측 최대 RSS(MiB) |
+| --- | --- | --- | --- |
+| balanced | 4,270 / 6,956 | 11.2 / 16.5 | 467 / 470 |
+| throughput | 11,626 / 11,616 | 29.0 / 26.4 | 524 / 525 |
+| scale | 6,844 / 6,838 | 16.6 / 16.1 | 480 / 460 |
+| latency | 5,734 / 4,285 | 25.2 / 21.1 | 451 / 457 |
+
+- EPS는 16,000을 파일 공개부터 전량이 검색될 때까지의 초로 나눴습니다. 두 번의 차이가 `balanced`에서 2,686 EPS였습니다. 검색 갱신과 약 0.45초 간격의 조회까지 포함해 짧은 배치일수록 오차가 큽니다. `latency`의 개별 이벤트 지연을 비교하려면 일정한 저속 입력으로 문서별 도착 시간을 재세요.
+- CPU는 Agent 컨테이너의 CPU 사용 시간 증가량을 경과 시간으로 나눈 백분율입니다. 한 코어가 100%입니다. RSS는 매번 컨테이너 안 프로세스의 `VmRSS`를 합산한 뒤 가장 큰 값을 골랐습니다. 공유 페이지가 중복될 수 있고 조회 사이의 순간 피크는 빠집니다.
+- `throughput`은 두 번 모두 가장 빨랐지만 CPU와 RSS도 가장 높았습니다. 업무 서버 여유가 적으면 `scale`로 시작하고 적체가 늘면 출력 지연과 CPU를 함께 보세요. CPU가 낮아도 출력 응답을 기다리는 중일 수 있습니다.
+
+같은 파일을 Logstash 9.5.5(512 MiB heap, worker 2개)에 보내면 메모리 큐는 **6.59 / 3.70초**, [영속 큐](https://www.elastic.co/docs/reference/logstash/persistent-queues)는 **4.78 / 3.79초**가 걸렸습니다. 첫 회는 영속 큐가 빨랐고 두 번째는 0.09초 느렸습니다. 두 번째 차이는 조회 간격보다 작습니다. 각 큐의 첫 실행에는 새 JVM의 영향도 들어가므로 이 결과로 디스크 쓰기 비용을 단정할 수 없습니다. 운영 크기와 같은 큐를 채우며 장시간 안정적으로 처리하는 속도를 따로 재세요.
+
+[환경과 설정](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [시계열 원본](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [계산 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/report.py)
 
 ## 처리량을 직접 측정하는 절차
 

@@ -13,9 +13,9 @@ sidebar:
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. Workflow 예시는 9.5 이상을 기준으로 썼고, 9.4와 다른 부분은 [기능별 상태](#기능별-상태)에 정리했습니다.
 - 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다. Kibana 제공 job과 alert 문서 구조는 [elastic/kibana](https://github.com/elastic/kibana) main 브랜치를, workflow 작성 관례는 [elastic/workflows](https://github.com/elastic/workflows) 예제를 참고했습니다.
-- 이 글의 job과 workflow는 여러 제조 현장에서 반복해서 나오는 요구를 업종 수준으로 일반화한 설계입니다. index, field 이름, 임계값은 예시이고, 측정 결과가 아니라 설계 기준입니다.
+- 이 글의 job과 workflow는 여러 제조 현장에서 반복해서 나오는 요구를 업종 수준으로 일반화한 설계입니다. index와 field 이름, 임계값은 설계 예시입니다. 실험한 구간은 아래에 구분했습니다.
 - Workflow 전체 YAML은 저장소 [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing)에 있습니다.
-- 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. 트랜잭션 건수 급감(`low_count`) detector가 Kibana 9.6.0의 APM module 정의에 들어 있는 것은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 확인했고, 다른 9.6 기능은 lab에서 실행해 보지 않았습니다.
+- ECH 9.6.0에서 A2 detector 네 개와 축약한 승인 흐름을 두 차례씩 실행했습니다. 실측 범위와 결과는 아래 검증 절차 앞에 정리했습니다.
 :::
 
 ## 이 글이 답하는 질문
@@ -1930,6 +1930,33 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 | calendar 등록이 실패한다 | `manage_ml` 권한 없음, 종료 시각 형식 오류 | 실행 화면에서 응답 값 확인. 종료 시각은 `2026-12-06T20:00:00+09:00`처럼 시간대를 포함한 ISO 8601 |
 | 같은 이상으로 workflow가 여러 번 돈다 | action 상태에 ongoing이 켜져 있음 | Action frequency의 상태를 new만 남김 |
 | 승인 없이 조치가 실행됐다 | 조치 step에 `if` 조건 누락. 거절도 step 성공으로 끝남 | 조치 step마다 `if: "steps.<승인 step>.output.response.approved : true"` 확인 |
+
+## 실측한 구간은 A2 탐지부터 승인 뒤의 분기까지입니다
+
+2026년 12월 18일 ECH 9.6.0(데이터 노드 4대)에서 `mes / TrackIn`의 15분 집계 1,352건을 두 개의 새 job에 각각 넣었습니다. 14일간 건수는 1,500–1,590건이었고, 15일째 첫 구간에 한 번만 장애를 넣었습니다. 뒤에 정상 구간 7개를 더 보냈습니다. 두 job 모두 1,352건을 처리하고 종료했습니다.
+
+| A2 detector | 장애 구간의 모델 예상값 → 관측값 | 최종 record score 1회 / 2회 |
+| --- | --- | --- |
+| 응답 시간 | 50.54 → 600 ms | 94.89 / 94.89 |
+| 분당 처리량 | 100.06 → 10건 | 94.89 / 94.89 |
+| 실패율 | 1.19 → 35% | 94.89 / 94.89 |
+| 15분 건수 | 1,497.98 → 150건 | 94.89 / 94.89 |
+
+두 번 모두 전날 같은 시각의 15분에는 확정 레코드가 0개, 장애 구간에는 4개였습니다. `typical`은 모델이 예상한 값입니다. [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records)는 모델이 계산한 확률을 0–100으로 정규화한 값입니다. 높을수록 이례적입니다. 네 점수가 같아도 원인이 네 개라는 뜻은 아닙니다. 이 입력에서 분당 처리량은 건수를 15로 나눈 값입니다. 같은 서비스와 시간대의 경보를 묶고, 장애인데도 점수가 낮다면 집계 간격과 누락된 구간부터 확인하세요.
+
+두 job의 해당 구간 결과를 수동으로 Workflow에 넘겼습니다. 실제 사용한 커넥터는 `.anthropic-claude-4.8-opus-chat_completion`입니다. `ai.prompt`에 실패율이 20%를 초과하고 건수가 예상값의 절반 미만이면 `line_stop_risk`로 분류하라고 지정했습니다. [승인 단계](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)는 [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume)로 응답했습니다.
+
+| 입력과 응답 | AI 단계 소요 시간(ms) 1회 / 2회 | 승인 대기 진입 | 모의 조치 실행 |
+| --- | --- | --- | --- |
+| 장애, 승인 | 1,817 / 1,619 | 2/2 | 2/2 |
+| 장애, 거절 | 1,615 / 1,549 | 2/2 | 0/2 |
+| 전날, 레코드 없음 | 1,551 / 1,615 | 0/2 | 0/2 |
+
+여섯 실행이 모두 `completed`였습니다. 그래서 완료 건수만 보면 거절 뒤 조치가 차단됐는지 알 수 없습니다. 거절 후 실행률은 거절 뒤 `marker`가 실행된 건수 ÷ 거절 건수입니다. 0%를 넘으면 자동 조치를 멈추고 `approved : true` 조건과 응답 경로를 점검하세요. AI 시간은 해당 단계의 `executionTimeMs`입니다. 사람의 대기 시간은 제외했습니다.
+
+미리 집계한 입력과 짧은 분류 지시를 썼습니다. 장애 한 종류를 반복한 결과로 분류 정확도를 추정할 수 없습니다. 실제 공장의 APM 원본, 당직자, 설비 API가 없어 1분 집계 변환, alert 연결, Case·Slack, 현장 대응 시간과 재시작은 검증 범위에서 뺐습니다. 승인 뒤에는 `data.set`으로 표시만 남겼습니다.
+
+[입력 생성과 실행 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [ML 응답](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/mes.json) · [실행한 YAML](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/mes.yaml) · [단계별 응답](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/steps.json)
 
 ## 검증과 적용 순서
 

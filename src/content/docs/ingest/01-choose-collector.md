@@ -17,7 +17,7 @@ sidebar:
 :::note[기준]
 - Elastic Agent, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - Agent에 내장된 OpenTelemetry Collector는 Stack 9.5부터 Agent의 일부로 GA입니다. 그 전에는 EDOT Collector라는 별도 제품이었습니다([Elastic Agent: OpenTelemetry](https://www.elastic.co/docs/reference/edot-collector)).
-- 이 글에는 실측이 없습니다. 판단 근거가 되는 동작은 03에서 07까지의 글로 연결했습니다.
+- 직접 전송과 중간 큐를 비교한 로컬 실험을 아래에 실었습니다. 장애 유형별 검증은 03부터 07까지 이어집니다.
 :::
 
 ## 구성 요소별로 하는 일과 하지 못하는 일
@@ -95,6 +95,25 @@ flowchart TD
 - **폴링 정책을 여러 Agent에 복제.** 같은 데이터가 여러 번 들어옵니다.
 - **UDP 수신기를 LB 뒤에 하나만.** LB가 이중화돼도 수신기가 하나면 재시작 동안 받을 곳이 없습니다.
 - **Kafka를 버퍼로만 넣고 보존 기간을 짧게.** 처리 계층 장애가 보존 기간보다 길면 데이터가 사라집니다.
+
+## 같은 로그 16,000건을 네 경로로 보냈습니다
+
+2026년 12월 18일 Rancher Desktop(arm64, 2 vCPU, 5.79 GiB)에서 Agent 9.5.5가 512바이트짜리 합성 로그 16,000줄을 읽고 Elasticsearch 9.6.0에 넣었습니다. 변환은 생략했습니다. 중간에 Logstash 9.5.5를 두고 큐를 바꿔 봤고, 마지막에는 그 앞에 Kafka 3.9.1을 추가했습니다. 각 조건을 두 번씩 실행했습니다.
+
+| Agent에서 출발하는 경로 | 정상 완료(초) 1회 / 2회 | 두 회차 차이(초) | Elasticsearch 재개 후 완료(초) 1회 / 2회 |
+| --- | --- | --- | --- |
+| 직접 전송(balanced) | 3.75 / 2.30 | 1.45 | 1.43 / 1.39 |
+| Logstash 메모리 큐 | 6.59 / 3.70 | 2.89 | 3.40 / 2.36 |
+| Logstash 영속 큐 | 4.78 / 3.79 | 0.98 | 2.30 / 2.37 |
+| Kafka → Logstash 메모리 큐 | 5.34 / 3.35 | 1.99 | 3.36 / 2.44 |
+
+정상 완료 시간은 파일을 공개한 뒤 `_count`가 처음 16,000에 도달할 때까지입니다. 장애 실험에서는 로컬 Elasticsearch 컨테이너를 일시 정지하고 파일을 넣은 뒤 10.25–10.52초에 재개했습니다. 마지막 열은 전체 경과 시간에서 재개까지 걸린 시간을 뺐습니다. 대기 중에도 파일 읽기와 버퍼링이 가능해 정상 완료보다 짧게 나올 수 있습니다. 복구가 늦으면 출력 재시도와 큐 적체를 함께 봅니다.
+
+정상·중단 16회 모두 완료 관측 3초 뒤 다시 읽었을 때 빠진 순번과 중복이 각각 0건이었습니다. 누락은 기대 순번 중 없는 수, 중복은 전체 문서 수에서 고유 순번 수를 뺀 값입니다. 원본 파일을 유지했고 프로세스를 종료하지 않았습니다. 이 결과로 메모리 큐가 강제 종료를 견딘다고 판단할 수 없습니다.
+
+직접 전송이 두 번 모두 가장 빨랐습니다. 반면 Kafka를 거친 경로는 두 번 모두 Logstash 메모리 큐만 거칠 때보다 빨랐습니다. 두 번째 차이는 0.35초로 마지막 조회 간격보다 작았습니다. 입력 플러그인과 배치 방식도 달라 Kafka 덕분이라고 단정하기 어렵습니다. 브로커 한 대, 파티션 하나, 복제 계수 1입니다. 재처리나 소비자 분리가 필요한지부터 판단하고, 장기 장애를 견뎌야 한다면 실제 보존 용량과 복구 속도를 따로 재세요.
+
+[환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [경로별 설정](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/collect.py) · [원본](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Logstash 영속 큐](https://www.elastic.co/docs/reference/logstash/persistent-queues)
 
 ## 판단 기준
 
