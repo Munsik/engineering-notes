@@ -1,0 +1,149 @@
+{
+  "title": [
+    "지난 분기 동안 보안 통제가 정상적으로 작동했다고 어떻게 입증할까?",
+    "How can you demonstrate that a control worked last quarter?"
+  ],
+  "focus": [
+    "분기 말 화면과 기간 중 변경, 예외, 누락된 거래 기록을 함께 대조합니다.",
+    "Reconcile the quarter-end screen with changes, exceptions and missing transaction records."
+  ],
+  "opening": [
+    "분기 마지막 날에는 모든 승인 규칙이 켜져 있습니다. 그런데 5월에 한 번 배포가 실패했고 6월에는 예외를 연장했습니다. 감사인이 4월부터 6월까지 계속 작동했는지 묻는다면 어떤 자료를 내시겠습니까?",
+    "All approval rules are enabled at quarter end. A deployment failed in May and an exception was extended in June. What can you show an auditor asking about the whole April–June period?"
+  ],
+  "policy": [
+    "가상의 한 분기를 서로 겹치지 않는 구간 여섯 개로 나눴습니다. 각 구간에서 적용한 정책 또는 승인된 대체 절차가 유효하고, 거래 목록이 완전하며, 판정과 처리 결과가 일치해야 입증으로 셉니다. 첫 열은 모든 행에 같은 분기 말 화면을 붙인 값입니다.",
+    "Divide a fictional quarter into six nonoverlapping intervals. Require a valid policy or authorized fallback, a complete transaction list and consistent decisions and outcomes. Every row carries the same quarter-end snapshot in the first column."
+  ],
+  "labels": [
+    [
+      "입증",
+      "불일치"
+    ],
+    [
+      "Demonstrated",
+      "Mismatch"
+    ]
+  ],
+  "controls": [
+    "CA-7",
+    "AU-6",
+    "CA-2"
+  ],
+  "more": [],
+  "collection": 12,
+  "order": 6,
+  "sequence": "36",
+  "slug": "quarter-evidence",
+  "fields": [
+    "snapshot",
+    "policy_ok",
+    "complete",
+    "aligned"
+  ],
+  "columns": [
+    [
+      "분기 말 활성",
+      "당시 통제 유효",
+      "목록 완전",
+      "결과 일치"
+    ],
+    [
+      "Enabled at close",
+      "Control valid then",
+      "Complete list",
+      "Outcomes match"
+    ]
+  ],
+  "rules": {
+    "1": "snapshot",
+    "2": "policy_ok",
+    "3": "policy_ok AND complete AND aligned"
+  },
+  "methods": {
+    "1": [
+      "분기 말 화면",
+      "Quarter-end snapshot"
+    ],
+    "2": [
+      "기간별 통제 이력",
+      "Interval history"
+    ],
+    "3": [
+      "거래까지 대조",
+      "Reconcile outcomes"
+    ]
+  },
+  "cases": {
+    "A": [
+      "4월 정기 운영",
+      "April operations"
+    ],
+    "B": [
+      "5월 배포 장애",
+      "May failed release"
+    ],
+    "C": [
+      "5월 복구 뒤",
+      "May after recovery"
+    ],
+    "D": [
+      "6월 초 수집 공백",
+      "Early June log gap"
+    ],
+    "E": [
+      "6월 승인 예외",
+      "June approved fallback"
+    ],
+    "F": [
+      "6월 말 재시도 오류",
+      "Late June retry error"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "B": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "C": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "D": [
+      1,
+      1,
+      null,
+      1
+    ],
+    "E": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "F": [
+      1,
+      1,
+      1,
+      0
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "1",
+    "D": "?",
+    "E": "1",
+    "F": "0"
+  }
+}

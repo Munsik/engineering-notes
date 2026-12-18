@@ -1,0 +1,7 @@
+case,backup,opened,history,balance,write_ok,before,after,error
+A,1,1,1,1,1,80,75,
+B,1,1,0,0,1,100,95,
+C,1,1,1,0,1,81,76,
+D,1,1,1,1,0,80,80,SQLITE_READONLY
+E,1,0,?,?,?,?,?,SQLITE_NOTADB
+F,1,1,1,1,1,80,75,

@@ -1,0 +1,170 @@
+{
+  "title": [
+    "탐지 룰에도 수명이 있을까?",
+    "When does a detection rule need a new test?"
+  ],
+  "focus": [
+    "업무 변경과 필드 누락, 예외 누적이 탐지 결과에 남긴 흔적을 확인합니다.",
+    "Check how a workflow change, a missing field and stale exceptions affect the same detection."
+  ],
+  "opening": [
+    "이번 달 경보가 한 건도 없습니다. 위반이 줄었을까요? 전송 프로그램이 바뀌면서 예전 수신처 필드가 비기 시작했습니다. 이 상태로 다음 분기에도 같은 룰을 쓸 수 있을까요?",
+    "No alerts arrived this month. Did violations stop? A transfer application changed and its old destination field went blank. Can the rule stay in service next quarter?"
+  ],
+  "policy": [
+    "한 행은 룰을 다시 배포하기 전에 재생한 시험 묶음입니다. 필요한 필드가 채워지고 위반 시험이 경보를 내며 정상 시험은 조용해야 합니다. 사용 중인 예외의 근거도 모두 유효해야 유지합니다. 경보 수는 최근 운영 상황을 가정한 값입니다.",
+    "Each row represents a test suite before redeployment. Required fields must arrive, a positive test must alert and a negative control must stay quiet. Active exemptions need valid justification. Recent alert counts are hypothetical context."
+  ],
+  "labels": [
+    [
+      "유지",
+      "수정 후 재시험"
+    ],
+    [
+      "Keep",
+      "Revise and retest"
+    ]
+  ],
+  "controls": [
+    "CA-7",
+    "SI-4",
+    "CM-3"
+  ],
+  "more": [],
+  "collection": 8,
+  "order": 7,
+  "sequence": "31",
+  "slug": "rule-lifetime",
+  "fields": [
+    "alerts",
+    "fields",
+    "positive",
+    "quiet",
+    "exceptions"
+  ],
+  "columns": [
+    [
+      "최근 경보 수",
+      "필드 충족",
+      "위반 탐지",
+      "정상 무경보",
+      "예외 유효"
+    ],
+    [
+      "Recent alerts",
+      "Fields present",
+      "Positive hit",
+      "Negative quiet",
+      "Exemptions valid"
+    ]
+  ],
+  "rules": {
+    "1": "alerts>0",
+    "2": "positive",
+    "3": "fields AND positive AND quiet AND exceptions"
+  },
+  "methods": {
+    "1": [
+      "최근 경보 존재",
+      "Recent alert"
+    ],
+    "2": [
+      "위반 시험 통과",
+      "Positive test"
+    ],
+    "3": [
+      "필드와 정상 및 예외 확인",
+      "Full regression"
+    ]
+  },
+  "cases": {
+    "A": [
+      "조용한 정상 기간",
+      "Quiet period"
+    ],
+    "B": [
+      "수신처 필드 변경",
+      "Changed field"
+    ],
+    "C": [
+      "만료 예외 잔존",
+      "Stale exception"
+    ],
+    "D": [
+      "신규 정상 업무",
+      "New legitimate workflow"
+    ],
+    "E": [
+      "예외 결재 확인 중",
+      "Exemption under review"
+    ],
+    "F": [
+      "복원 후 재시험",
+      "Retest after repair"
+    ],
+    "G": [
+      "누적 예외 발견",
+      "Old exclusion found"
+    ]
+  },
+  "inputs": {
+    "A": [
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "B": [
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    "C": [
+      8,
+      1,
+      0,
+      1,
+      0
+    ],
+    "D": [
+      8,
+      1,
+      1,
+      0,
+      1
+    ],
+    "E": [
+      1,
+      1,
+      1,
+      1,
+      null
+    ],
+    "F": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "G": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "0",
+    "D": "0",
+    "E": "?",
+    "F": "1",
+    "G": "0"
+  }
+}

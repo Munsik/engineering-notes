@@ -1,0 +1,182 @@
+{
+  "title": [
+    "보안 예외는 언제부터 위험해질까?",
+    "When does a security exception become a risk?"
+  ],
+  "focus": [
+    "기한이 남아 있어도 예외 적용을 멈춰야 할 때와 재승인 조건을 구분합니다.",
+    "Identify when an exception must stop before expiry and what a renewal requires."
+  ],
+  "opening": [
+    "한시적으로 야간 반출을 허용하면서 다음 날 원장을 대조하기로 했습니다. 승인 기한은 아직 사흘 남았는데 이틀째 담당자의 대조 기록이 없습니다. 오늘 밤도 예외를 유지하시겠습니까?",
+    "A temporary overnight export requires reconciliation the next morning. Three days remain on the approval, but two days of review records are missing. Does tonight’s export still qualify?"
+  ],
+  "policy": [
+    "승인된 범위에 한해 현재 기한이 남고 보완 통제를 확인한 경우에만 예외를 적용합니다. 연장은 사유를 새로 검토해야 합니다. 최초 신청은 재검토 칸을 사용하지 않습니다. 남은 일수가 0이면 효력이 끝났습니다.",
+    "Apply the exception only within scope, before expiry and with a verified compensating control. Renewals require a fresh review of the reason. The renewal review field is unused for an initial grant. Zero remaining days means expired."
+  ],
+  "labels": [
+    [
+      "예외 적용",
+      "기본 통제 적용"
+    ],
+    [
+      "Apply exception",
+      "Use standard control"
+    ]
+  ],
+  "controls": [
+    "CA-5",
+    "CA-7",
+    "AC-2.2"
+  ],
+  "more": [],
+  "collection": 12,
+  "order": 5,
+  "sequence": "32",
+  "slug": "exception-expiry",
+  "fields": [
+    "days",
+    "scope_ok",
+    "compensated",
+    "renewals",
+    "reviewed"
+  ],
+  "columns": [
+    [
+      "남은 일수",
+      "범위 일치",
+      "보완 통제 확인",
+      "연장 횟수",
+      "연장 검토"
+    ],
+    [
+      "Days left",
+      "In scope",
+      "Safeguard verified",
+      "Renewals",
+      "Reviewed"
+    ]
+  ],
+  "rules": {
+    "1": "days>0",
+    "2": "days>0 AND scope_ok AND compensated",
+    "3": "days>0 AND scope_ok AND compensated AND (renewals=0 OR reviewed)"
+  },
+  "methods": {
+    "1": [
+      "기한만",
+      "Deadline"
+    ],
+    "2": [
+      "범위와 보완 통제",
+      "Scope and safeguard"
+    ],
+    "3": [
+      "연장 근거 포함",
+      "Review renewals"
+    ]
+  },
+  "cases": {
+    "A": [
+      "최초 승인",
+      "Initial approval"
+    ],
+    "B": [
+      "대조 기록 누락",
+      "Missing review log"
+    ],
+    "C": [
+      "보완 절차 미수행",
+      "Review skipped"
+    ],
+    "D": [
+      "연장 기한 도달",
+      "Renewal expired"
+    ],
+    "E": [
+      "관행적 연장",
+      "Automatic renewal"
+    ],
+    "F": [
+      "재검토한 연장",
+      "Reviewed renewal"
+    ],
+    "G": [
+      "대상 확대",
+      "Scope expanded"
+    ],
+    "H": [
+      "기록 복구",
+      "Log recovered"
+    ]
+  },
+  "inputs": {
+    "A": [
+      3,
+      1,
+      1,
+      0,
+      null
+    ],
+    "B": [
+      3,
+      1,
+      null,
+      0,
+      null
+    ],
+    "C": [
+      3,
+      1,
+      0,
+      0,
+      null
+    ],
+    "D": [
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "E": [
+      5,
+      1,
+      1,
+      3,
+      0
+    ],
+    "F": [
+      5,
+      1,
+      1,
+      3,
+      1
+    ],
+    "G": [
+      5,
+      0,
+      1,
+      1,
+      1
+    ],
+    "H": [
+      2,
+      1,
+      1,
+      0,
+      null
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "?",
+    "C": "0",
+    "D": "0",
+    "E": "0",
+    "F": "1",
+    "G": "0",
+    "H": "1"
+  }
+}
