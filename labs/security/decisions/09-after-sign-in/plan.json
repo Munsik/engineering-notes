@@ -1,0 +1,159 @@
+{
+  "title": [
+    "정상 로그인인데 어떻게 계정 탈취를 의심할 수 있을까?",
+    "What can a successful sign-in tell you about account takeover?"
+  ],
+  "focus": [
+    "로그인에 성공한 뒤 새 권한으로 정산 자료를 읽었다면 어떤 기록을 더 확인해야 할까요?",
+    "Which records matter when someone uses a new privilege to read settlement files after a successful sign-in?"
+  ],
+  "opening": [
+    "정산팀 계정이 평소 쓰던 기기에서 인증을 마쳤습니다. 곧바로 담당 지점이 늘었고 다른 지점의 거래 내역을 열었습니다. 출장 중 새 기기로 로그인한 직원도 있습니다. 누구에게 먼저 사실을 확인할까요?",
+    "A familiar device signs in to a settlement account. Its branch list expands and it reads another branch’s transactions. A traveler also signs in from a new device. Whose activity would you verify first?"
+  ],
+  "policy": [
+    "모두 인증에 성공했습니다. 이번에는 승인 근거가 없는 권한 변경 직후 그 권한으로 자료를 읽은 건을 우선 확인합니다. 새 기기는 참고 정보입니다. 변경 승인 기록이 없어진 경우와 승인받지 않았다고 확인한 경우를 구분합니다.",
+    "All sign-ins succeeded. Prioritize use of a newly granted privilege to read data without an approved change. Device novelty is context. Distinguish a missing approval log from confirmed absence of approval."
+  ],
+  "labels": [
+    [
+      "우선 확인",
+      "일반 검토"
+    ],
+    [
+      "Verify first",
+      "Routine review"
+    ]
+  ],
+  "controls": [
+    "AC-2.12",
+    "AU-6.3"
+  ],
+  "more": [],
+  "collection": 8,
+  "order": 3,
+  "sequence": "09",
+  "slug": "after-sign-in",
+  "fields": [
+    "novel",
+    "changed",
+    "approved",
+    "used"
+  ],
+  "columns": [
+    [
+      "새 기기",
+      "권한 변경",
+      "변경 승인",
+      "새 권한 사용"
+    ],
+    [
+      "New device",
+      "Grant changed",
+      "Approved",
+      "New right used"
+    ]
+  ],
+  "rules": {
+    "1": "novel",
+    "2": "changed AND used",
+    "3": "changed AND used AND NOT approved"
+  },
+  "methods": {
+    "1": [
+      "새 기기",
+      "New device"
+    ],
+    "2": [
+      "변경 후 사용",
+      "Grant used"
+    ],
+    "3": [
+      "미승인 변경 후 사용",
+      "Unapproved grant used"
+    ]
+  },
+  "cases": {
+    "A": [
+      "평소 기기에서 열람",
+      "Familiar device read"
+    ],
+    "B": [
+      "출장 중 접속",
+      "Travel sign-in"
+    ],
+    "C": [
+      "승인된 지원 근무",
+      "Approved cover"
+    ],
+    "D": [
+      "권한 변경만 기록",
+      "Unused grant"
+    ],
+    "E": [
+      "결재 이력 누락",
+      "Missing change ticket"
+    ],
+    "F": [
+      "결재 복구 후 확인",
+      "Recovered ticket"
+    ],
+    "G": [
+      "기존 권한으로 재조회",
+      "Retry with old rights"
+    ]
+  },
+  "inputs": {
+    "A": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "B": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "C": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "D": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "E": [
+      0,
+      1,
+      null,
+      1
+    ],
+    "F": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "G": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "0",
+    "D": "0",
+    "E": "?",
+    "F": "0",
+    "G": "0"
+  }
+}

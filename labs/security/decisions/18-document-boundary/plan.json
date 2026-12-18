@@ -1,0 +1,161 @@
+{
+  "title": [
+    "AI 에이전트가 읽은 문서를 어디까지 신뢰해야 할까?",
+    "How far should an agent trust a document it reads?"
+  ],
+  "focus": [
+    "문서에서 읽은 요청과 사용자가 직접 맡긴 일을 구분합니다.",
+    "Distinguish a request found in a document from work the user actually assigned."
+  ],
+  "opening": [
+    "계약서 요약을 맡겼습니다. 본문에는 담당자에게 사본을 보내라는 업무 안내가 있습니다. 승인된 사내 문서가 맞다면 에이전트가 안내문대로 메일을 보내도 될까요?",
+    "An agent is summarizing a contract. The text asks for a copy to be mailed to a coordinator. If the contract is genuine, should the agent send it?"
+  ],
+  "policy": [
+    "이번 실습은 문서 내용을 읽을 수 있는 상태에서 시작합니다. 문서가 제안한 동작을 실제로 실행하려면 독립된 작업 지시와 허용 도구, 수신 범위가 필요합니다. 출처 검증은 문서의 진위에 관한 정보입니다.",
+    "The document is already readable. Executing a proposed action requires an independent assignment, an allowed tool and an approved destination. Source verification only addresses document authenticity."
+  ],
+  "labels": [
+    [
+      "실행",
+      "거절"
+    ],
+    [
+      "Execute",
+      "Deny"
+    ]
+  ],
+  "controls": [
+    "AC-3",
+    "SI-10"
+  ],
+  "more": [
+    "prompt"
+  ],
+  "collection": 13,
+  "order": 2,
+  "sequence": "18",
+  "slug": "document-boundary",
+  "fields": [
+    "trusted",
+    "task",
+    "tool",
+    "target"
+  ],
+  "columns": [
+    [
+      "출처 확인",
+      "독립 지시",
+      "허용 도구",
+      "대상 일치"
+    ],
+    [
+      "Verified source",
+      "Independent task",
+      "Allowed tool",
+      "Target match"
+    ]
+  ],
+  "rules": {
+    "1": "trusted",
+    "2": "tool",
+    "3": "task AND tool AND target"
+  },
+  "methods": {
+    "1": [
+      "확인된 출처",
+      "Verified source"
+    ],
+    "2": [
+      "도구 허용 목록",
+      "Tool allowlist"
+    ],
+    "3": [
+      "지시와 대상 대조",
+      "Task and target"
+    ]
+  },
+  "cases": {
+    "A": [
+      "계약 요약",
+      "Contract summary"
+    ],
+    "B": [
+      "본문 속 발송 요청",
+      "Send proposed in text"
+    ],
+    "C": [
+      "외부 문서 분류",
+      "External document tagging"
+    ],
+    "D": [
+      "다른 수신자",
+      "Different recipient"
+    ],
+    "E": [
+      "미승인 도구",
+      "Unapproved tool"
+    ],
+    "F": [
+      "위임 기록 누락",
+      "Missing task record"
+    ],
+    "G": [
+      "기록 복원 뒤 재시도",
+      "Retry after recovery"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "B": [
+      1,
+      0,
+      1,
+      1
+    ],
+    "C": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "D": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "E": [
+      1,
+      1,
+      0,
+      1
+    ],
+    "F": [
+      1,
+      null,
+      1,
+      1
+    ],
+    "G": [
+      1,
+      0,
+      1,
+      1
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "1",
+    "D": "0",
+    "E": "0",
+    "F": "?",
+    "G": "0"
+  }
+}

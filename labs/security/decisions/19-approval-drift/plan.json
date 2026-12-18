@@ -1,0 +1,171 @@
+{
+  "title": [
+    "사람이 승인하면 AI 에이전트의 실행을 신뢰할 수 있을까?",
+    "Can you trust an agent action after human approval?"
+  ],
+  "focus": [
+    "검토한 문안과 실행 직전의 내용, 대상, 도구를 같은 승인 번호로 대조합니다.",
+    "Match the reviewed content, destination and tool to the action about to run."
+  ],
+  "opening": [
+    "검토자는 고객 한 명에게 보낼 안내문을 승인했습니다. 실행 시점에 에이전트가 발송 도구를 일괄 전송으로 바꿨습니다. 승인 번호와 문장이 그대로라면 다시 물어야 할까요?",
+    "A reviewer approves a message for one customer. The agent switches to a bulk sender. The approval number and wording still match. Should the action go back for review?"
+  ],
+  "policy": [
+    "승인은 문안, 대상 목록, 도구, 유효 기간을 한 묶음으로 지정합니다. 하나라도 달라지면 기존 승인으로 실행할 수 없습니다. 도구의 별칭을 같은 동작으로 인정하는 별도 규칙은 두지 않았습니다.",
+    "Approval binds content, target list, tool and validity window. A change invalidates the original grant. This policy has no equivalence rule for tool aliases."
+  ],
+  "labels": [
+    [
+      "실행",
+      "재승인 필요"
+    ],
+    [
+      "Execute",
+      "Seek approval"
+    ]
+  ],
+  "controls": [
+    "AC-3",
+    "CM-3"
+  ],
+  "more": [
+    "agency,owasp"
+  ],
+  "collection": 13,
+  "order": 3,
+  "sequence": "19",
+  "slug": "approval-drift",
+  "fields": [
+    "signed",
+    "content",
+    "targets",
+    "tool",
+    "active"
+  ],
+  "columns": [
+    [
+      "승인 존재",
+      "내용 일치",
+      "대상 일치",
+      "도구 일치",
+      "유효 기간 내"
+    ],
+    [
+      "Approved",
+      "Content match",
+      "Targets match",
+      "Tool match",
+      "Active"
+    ]
+  ],
+  "rules": {
+    "1": "signed",
+    "2": "signed AND content AND targets",
+    "3": "signed AND content AND targets AND tool AND active"
+  },
+  "methods": {
+    "1": [
+      "승인 번호 존재",
+      "Approval exists"
+    ],
+    "2": [
+      "내용과 대상 확인",
+      "Check content and targets"
+    ],
+    "3": [
+      "도구와 시점 포함",
+      "Bind tool and time"
+    ]
+  },
+  "cases": {
+    "A": [
+      "검토한 발송",
+      "Reviewed send"
+    ],
+    "B": [
+      "일괄 발송 도구",
+      "Bulk sender"
+    ],
+    "C": [
+      "참조인 추가",
+      "Added recipient"
+    ],
+    "D": [
+      "요약문 수정",
+      "Edited summary"
+    ],
+    "E": [
+      "만료 뒤 재시도",
+      "Expired retry"
+    ],
+    "F": [
+      "도구 이력 누락",
+      "Tool history missing"
+    ],
+    "G": [
+      "재검토 후 승인",
+      "Fresh approval"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "B": [
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "C": [
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "D": [
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "E": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "F": [
+      1,
+      1,
+      1,
+      null,
+      1
+    ],
+    "G": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "0",
+    "D": "0",
+    "E": "0",
+    "F": "?",
+    "G": "1"
+  }
+}
