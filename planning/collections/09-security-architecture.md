@@ -21,3 +21,4 @@
 - [x] 9-3. [네트워크를 분리하면 어디까지 보호할 수 있을까?](../../src/content/docs/security/architecture/03-network-boundary.md) · [English](../../src/content/docs/en/security/architecture/03-network-boundary.md) · [실험](../../labs/security/decisions/22-network-boundary/)
 - [x] 9-4. [보안 시스템이 장애를 일으키면 업무를 멈춰야 할까?](../../src/content/docs/security/architecture/04-outage-policy.md) · [English](../../src/content/docs/en/security/architecture/04-outage-policy.md) · [실험](../../labs/security/decisions/13-outage-policy/)
 - [x] 9-5. [차단해야 할까, 탐지하고 조사해야 할까?](../../src/content/docs/security/architecture/05-intervene.md) · [English](../../src/content/docs/en/security/architecture/05-intervene.md) · [실험](../../labs/security/decisions/20-intervene/)
+- [x] 9-6. [백업에 성공했다면 복구도 가능할까?](../../src/content/docs/security/architecture/06-restore-test.md) · [English](../../src/content/docs/en/security/architecture/06-restore-test.md) · [실험](../../labs/security/decisions/35-restore-test/)

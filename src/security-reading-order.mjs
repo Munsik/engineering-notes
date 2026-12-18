@@ -28,5 +28,11 @@ export const securityReadingOrder = [
   "security/data-loss/05-handover",
   "security/assurance/04-joint-misses",
   "security/agents/04-delegation-chain",
-  "security/agents/05-trace-outcomes"
+  "security/agents/05-trace-outcomes",
+  "security-detection/07-rule-lifetime",
+  "security/assurance/05-exception-expiry",
+  "security/data-loss/06-existing-copies",
+  "security/agents/06-agent-stop",
+  "security/architecture/06-restore-test",
+  "security/assurance/06-quarter-evidence"
 ];

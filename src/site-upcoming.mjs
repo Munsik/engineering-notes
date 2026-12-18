@@ -10,19 +10,4 @@
 // - 날짜나 완료 시점은 적지 않습니다. 보류한 주제(ROADMAP의 `보류`)도 넣지 않습니다.
 // - 목록이 비면 홈(src/content/docs/index.mdx, en/index.mdx)의 "다음에 쓸 글" 절과 UpcomingTopics import를 뺍니다.
 //   주제를 다시 넣을 때 그 절을 되살립니다.
-export const upcomingTopics = [
-  {
-    "area": "security",
-    "collection": "security-detection",
-    "axis": "SIEM · 보안 관제",
-    "topics": [
-      "탐지 룰에도 수명이 있을까?"
-    ],
-    "en": {
-      "axis": "SIEM · Security operations",
-      "topics": [
-        "Do detection rules expire?"
-      ]
-    }
-  }
-];
+export const upcomingTopics = [];

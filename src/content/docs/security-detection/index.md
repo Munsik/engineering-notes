@@ -18,6 +18,7 @@ sidebar:
 | [04. 단일 이벤트와 상관분석, 언제 어떤 것을 써야 할까?](04-event-link/) | [직접 확인한 위반과 두 기록을 연결해야 보이는 이상 징후를 분리합니다.](04-event-link/#decision-08) |
 | [05. 오탐을 줄이면 좋은 탐지 룰이 될까?](05-alert-exceptions/) | [야간 작업을 예외로 둘 때 줄어드는 조사량과 함께 사라지는 위반 경보를 셉니다.](05-alert-exceptions/#decision-10) |
 | [06. MITRE ATT&CK 매핑이 많으면 탐지 범위도 넓을까?](06-technique-evidence/) | [기법 이름을 붙인 수와 실제 시험에서 경보가 도착한 행위를 따로 셉니다.](06-technique-evidence/#decision-16) |
+| [07. 탐지 룰에도 수명이 있을까?](07-rule-lifetime/) | [업무 변경과 필드 누락, 예외 누적이 탐지 결과에 남긴 흔적을 확인합니다.](07-rule-lifetime/#decision-31) |
 
 - [첫 글 실습 1 · 경보 분류](01-what-to-detect/#triage-lab)에서 차단, 승인 불일치, 승인 조회 실패를 구분합니다.
 - [첫 글 실습 2 · 룰 비교](01-what-to-detect/#rule-lab)에서 같은 20건에 조건을 하나씩 더하고 빠진 사례의 로그를 비교합니다.

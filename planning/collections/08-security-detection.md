@@ -21,3 +21,4 @@
 - [x] 8-4. [단일 이벤트와 상관분석, 언제 어떤 것을 써야 할까?](../../src/content/docs/security-detection/04-event-link.md) · [English](../../src/content/docs/en/security-detection/04-event-link.md) · [실험](../../labs/security/decisions/08-event-link/)
 - [x] 8-5. [오탐을 줄이면 좋은 탐지 룰이 될까?](../../src/content/docs/security-detection/05-alert-exceptions.md) · [English](../../src/content/docs/en/security-detection/05-alert-exceptions.md) · [실험](../../labs/security/decisions/10-alert-exceptions/)
 - [x] 8-6. [MITRE ATT&CK 매핑이 많으면 탐지 범위도 넓을까?](../../src/content/docs/security-detection/06-technique-evidence.md) · [English](../../src/content/docs/en/security-detection/06-technique-evidence.md) · [실험](../../labs/security/decisions/16-technique-evidence/)
+- [x] 8-7. [탐지 룰에도 수명이 있을까?](../../src/content/docs/security-detection/07-rule-lifetime.md) · [English](../../src/content/docs/en/security-detection/07-rule-lifetime.md) · [실험](../../labs/security/decisions/31-rule-lifetime/)
