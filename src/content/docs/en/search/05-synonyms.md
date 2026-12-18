@@ -1,7 +1,7 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 05. Synonyms API
   order: 5
@@ -16,6 +16,7 @@ With Nori, though, there are conditions where rules drop out without an error, o
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). Test code and results are in [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/synonyms). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
 - The Dev Tools requests in this article are collected in [`labs/search/console/05-synonyms.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). I ran all of them on ECH 9.5.5.
 - The analyzer is the [recommended setup from 04](../04-korean-analysis/#recommended-setup), with synonyms added only to the search analyzer.
+- Follow-up on Elasticsearch 9.6.0 (local) covered time to update and reload 20 synonym rules.
 :::
 
 ## Dictionary versus synonyms
@@ -300,6 +301,14 @@ Sending `match: model3` to `_validate/query?explain` before and after the reload
 
 - Write rules in the form the analyzer leaves behind. Avoid forms with particles or suffixes attached and use the base noun. For words in the dictionary, use the dictionary form.
 - Revalidate the whole set after a dictionary change. Rules are analyzed by the same chain, so existing rules can drop out after a dictionary change.
+
+## Did batching still win after reload?
+
+On local 9.6.0 each condition started with a fresh index and the same initial dictionary. We added the same twenty rules, reversing condition order in run two. Summed PUT round trips with `refresh=false` took 486.400 / 448.752 ms and final reload took 14.171 / 6.057 ms. Totals of 500.571 / 454.809 ms beat per-update refresh at 582.975 / 536.212 ms in both runs.
+
+For `모델3` the `model` token was absent before the batch reload. Favor individual refreshes when visibility cannot wait. For long update cycles try batching and verify tokens afterward. Totals sum API round trips and exclude analysis probes and end-user search latency.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn2.json)
 
 ## Decision guide
 

@@ -1,5 +1,7 @@
 # LLM context 조립 실험
 
+[9.6.0 후속 실험](../../replay/) · 로컬 Gemma 4로 8개 질문 × 4개 문맥 × 2회를 새로 생성했습니다. 문구 일치와 정답 판정은 다릅니다.
+
 [07. LLM context 조립](https://munsik.github.io/engineering-notes/search/07-context-assembly/)에 쓴 실험입니다. LLM에 넘기는 단위(1등, 상위 3, 상위 10, 문서 전체)를 바꿔 답을 비교하고, DLS를 건 API key 두 개로 같은 질문을 했을 때와 Agent Builder index search tool을 관리자와 DLS key로 호출했을 때 결과를 비교합니다.
 
 ## 파일

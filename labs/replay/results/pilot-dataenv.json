@@ -1,0 +1,24 @@
+{
+  "version": {
+    "number": "9.6.0",
+    "build_flavor": "default",
+    "build_type": "docker",
+    "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+    "build_date": "2026-12-01T21:35:14.664057884Z",
+    "build_snapshot": false,
+    "lucene_version": "10.5.2",
+    "minimum_wire_compatibility_version": "8.19.0",
+    "minimum_index_compatibility_version": "8.0.0"
+  },
+  "disk": {
+    "available_in_bytes": 84149755904,
+    "total_in_bytes": 105088212992
+  },
+  "mac": "26.7.3",
+  "python": "3.14.2",
+  "requests": "2.32.3",
+  "overrides": {
+    "persistent": {},
+    "transient": {}
+  }
+}

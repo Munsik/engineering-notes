@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -16,6 +16,7 @@ This article covers what one field costs, what happens when the limit is exceede
 :::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap) with a basic license. Experiment code and results are in [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/mappings-and-fields).
+- Follow-up on Elasticsearch 9.6.0 (local) covered first writes with dynamic and explicit mappings.
 :::
 
 ## What each field costs
@@ -46,7 +47,7 @@ I indexed documents with n numeric fields into one index and recorded how much t
 
 - The heap estimate grew by 1,024 bytes per field (mapper). That is a formula, not a measurement. Elasticsearch computes `total_estimated_overhead` per index as the mapper count times 1KiB (source: `IndexService.getNodeMappingStats`). Read this column as the estimate Elasticsearch uses, not as actual heap usage.
 - The estimate applies **per index**. By the same formula, 300 backing indices of 50,000 fields each on a data node come to about 14GB of estimate alone. This test did not check whether actual heap matches that number.
-- The gap between the first and second document is the time spent on the mapping update. With a single node it does not include propagation between nodes. With more nodes it takes longer.
+- The first write includes mapping updates. The gap also includes initialization and refresh effects and excludes propagation across nodes.
 
 ### What happened when the limit was raised: cases from the field
 
@@ -122,6 +123,14 @@ Upgrading an integration changes its template, and the new mapping applies from 
 - On data streams already near the field limit, the upgrade can fail once the new template's fields are added.
 
 The checks before and after an upgrade are in [Ingest 02](../../ingest/02-where-to-parse/#operations). For fields that already conflict, convert the type when reading with ES|QL, or wait for the old backing indices to age out of retention.
+
+## When to declare 50,000 fields
+
+On local 9.6.0 we created fresh indices with 100 to 50,000 fields and reversed the order in run two. At 50,000 fields the first write with `refresh=true` took 1,092.14 / 971.10 ms with dynamic mapping and 468.48 / 381.71 ms with explicit mapping. Second writes still took 463.49 / 400.96 and 433.32 / 365.78 ms respectively.
+
+Adding the create and first-write round trips narrows the gap to 1,131.46 / 1,037.86 versus 1,088.54 / 893.66 ms. Precreate the index if the first write is on the critical path. Include creation time when budgeting for rollover. This single node excludes cross-node propagation.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-dataenv.json)
 
 ## Decision guide
 

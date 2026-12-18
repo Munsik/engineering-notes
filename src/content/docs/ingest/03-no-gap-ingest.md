@@ -17,6 +17,7 @@ sidebar:
 :::note[기준]
 - Elastic Agent, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 설정 예시는 [`labs/ingest/no-gap/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap)에 있습니다. 출력과 integration 변경 때 다시 읽는지는 Elastic Cloud Hosted 9.5.5의 Fleet에 Docker로 띄운 Elastic Agent 9.5.5 한 대로 확인했습니다. 장애 주입 결과 수치는 넣지 않았습니다. 유실과 중복은 환경마다 달라서, 각자 [05](../05-count-reconciliation/)의 방법으로 직접 재기를 권합니다.
+- 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 Logstash 한 대를 중지했을 때의 누락과 중복도 두 차례 확인했습니다.
 :::
 
 ## 끊김은 어디서 생기나
@@ -387,6 +388,14 @@ Fleet Server가 멈춰도 Agent의 데이터 전송은 계속됩니다. 정책 �
 - 수집 계층의 끊김은 대개 건수가 줄어드는 것으로 먼저 보입니다. 소스별 마지막 수신 시각과 단계별 처리량을 [06](../06-flow-dashboard/)의 dashboard로 봅니다.
 - Agent 내장 알림 규칙의 "High pipeline queue"(queue 사용률 90% 초과)와 "Dropped events"(drop 비율 5% 이상)를 켭니다. 9.2부터 GA이고, 구독 등급에 따라 제공됩니다([Elastic Agent built-in alerts](https://www.elastic.co/docs/reference/fleet/alert-templates)).
 - PQ 사용량(`queue_backpressure`, queue 크기)이 계속 늘면 출력 쪽, 대개 Elasticsearch가 받는 속도가 모자란 것입니다.
+
+## 한 대를 멈췄을 때 누락과 중복
+
+Filebeat 9.5.5가 Logstash 9.5.5 두 대로 분산 전송하는 중에 2초 시점에 한 대의 중지를 요청했습니다. 최종 Elasticsearch 9.6.0 문서 수에서 고유 전송 ID 수를 빼면 중복 수가 나옵니다. 500 EPS로 8초간 보낸 4,000건은 두 번 모두 도착했지만 중복은 0 / 130건이었습니다.
+
+8,000 EPS에서는 중지 없이 64,000건 중 48,298 / 53,475개 ID가 남았고 중지 시에는 38,520 / 50,063개만 남았습니다. 중지 시 저장된 40,120 / 51,663건에는 중복도 각각 1,600건 있습니다. 재시도에 대비해 송신 ID를 문서 키로 쓰되, UDP 수신 전에 사라진 ID는 재처리 가능한 원본이 있어야 복구됩니다. 공유 VM에서의 정상 종료 요청이며 강제 장애나 PQ 내구성 시험은 별도입니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
 ## 판단 기준
 

@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
@@ -16,6 +16,7 @@ This article measures these differences and covers what to adjust when you desig
 :::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). The time range, duplicate and past index experiments used a basic license, storage size was measured on both basic and trial, and downsampling used trial. Experiment code and results are in [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/time-series).
+- Follow-up on Elasticsearch 9.6.0 (local) covered storage by index mode and five-minute downsampling.
 :::
 
 ## How a TSDS is structured
@@ -109,6 +110,21 @@ Things to watch in production:
 - Downsampling only works on backing indices that are no longer written to (read-only). Actions such as downsample, force merge and searchable snapshot in ILM or data stream lifecycle start only after the backing index's `end_time` has passed (Time-bound TSDS page).
 - After downsampling, values at the original interval are gone. Keep the period you need for detecting short spikes or for capacity analysis in the phase before downsampling.
 - The document count dropped to about 1/28, but size only to about 1/6, because each gauge becomes four values.
+
+## Storage with free disk space
+
+The earlier 9.5.5 run used a 99% merge high watermark at 96% disk usage. Local 9.6.0 started about 78% free with no overrides. We loaded 200 hosts at ten-second intervals for 100 minutes twice per mode. Each value is primary store bytes divided by 120,000 after merging to one segment, flushing and observing three equal sizes.
+
+| B/doc | standard | logsdb | time_series |
+| --- | ---: | ---: | ---: |
+| Basic | 59.5 / 45.4 | 41.1 / 40.9 | 39.5 / 48.3 |
+| Trial | 59.0 / 59.1 | 25.7 / 25.7 | 25.4 / 16.7 |
+
+On Basic, TSDS exceeded standard in run two. In the Trial pilot, standard measured immediately after the merge ranged from 59.4 to 6.9. The cause remains unresolved. Lower values cost less storage per document. Size for the upper end after repeating with your dimension distribution.
+
+In a separate Trial test aligned to five-minute boundaries, 72,000 inputs produced 2,400 documents both times. Storage fell from 1,776,768 / 2,825,290 bytes to 158,376 each time in 0.4 / 0.2 seconds. Check boundary alignment when comparing with the earlier 2,600 documents.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/storage.json) · [dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/dataenv.json) · [pilot-storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-storage.json)
 
 ## Decision guide
 

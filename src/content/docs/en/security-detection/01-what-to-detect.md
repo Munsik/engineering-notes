@@ -1,7 +1,7 @@
 ---
 title: "What should we detect? Designing SIEM use cases"
 description: "How many downloaded records should trigger an alert? Use normal business activity to design rules for account compromise, insider data loss and AI agents that exceed their delegated authority."
-translatedFrom: ace4fadbb9f2bf790c24078f42587d637fbb8745
+translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
 head:
   - tag: script
     attrs:
@@ -241,7 +241,15 @@ Set `result` to `unknown` after the receipt deadline or when delivery and denial
 
 Consider an [EQL correlation rule](https://www.elastic.co/docs/solutions/security/detect-and-alert/eql) when order matters, such as an export starting after a grant in the same session. [Asset criticality](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/asset-criticality) and [entity risk scoring](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/entity-risk-scoring) inform triage. Set [rule severity](https://www.elastic.co/docs/solutions/security/detect-and-alert/common-rule-settings) and document response and escalation criteria in the [investigation guide](https://www.elastic.co/docs/solutions/security/detect-and-alert/write-investigation-guides).
 
-Use [rule preview](https://www.elastic.co/docs/solutions/security/detect-and-alert/validate-and-test-rules) across month-end and audit periods. Review [execution history and gaps](https://www.elastic.co/docs/solutions/security/detect-and-alert/monitor-rule-executions) and measure time from alert to intervention separately. We checked the Boolean conditions locally without running the queries in an Elastic cluster.
+Use [rule preview](https://www.elastic.co/docs/solutions/security/detect-and-alert/validate-and-test-rules) across month-end and audit periods. Review [execution history and gaps](https://www.elastic.co/docs/solutions/security/detect-and-alert/monitor-rule-executions) and measure time from alert to intervention separately.
+
+## Alerts from scheduled rules
+
+On local Elastic Security 9.6.0 we loaded the same 20 synthetic cases into two fresh indices. Both KQL searches matched the source IDs of alerts from one-minute Custom query rules in both runs. Nine cases needed immediate investigation and two needed review (E6 and A6). The ban on personal destinations put I5 in the immediate queue even though the approval lookup failed.
+
+Against ten labeled losses, immediate investigation had precision 8/9 (88.9%) and recall 8/10 (80%). For low precision inspect authorized cases. For low recall check missing receipts and the unresolved queue. Repeating the same 20 cases cannot estimate production detection rates. We precomputed approval matching and performed no external transfers or blocking.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [kql1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/kql1.json) · [kql2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/kql2.json) · [siem.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/siem.json)
 
 ## Appendix 2. ATT&CK mapping and research
 

@@ -240,7 +240,15 @@ transfer.classification: "restricted" and
 
 권한 부여 후 같은 세션에서 추출이 시작되는 순서가 중요할 때는 [EQL 상관분석 룰](https://www.elastic.co/docs/solutions/security/detect-and-alert/eql)을 검토합니다. [자산 중요도](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/asset-criticality)와 [엔터티 위험 점수](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/entity-risk-scoring)는 조사 우선순위를 정할 때 참고합니다. [룰 심각도](https://www.elastic.co/docs/solutions/security/detect-and-alert/common-rule-settings)와 [조사 가이드](https://www.elastic.co/docs/solutions/security/detect-and-alert/write-investigation-guides)에 초동 조치와 이관 기준을 남깁니다.
 
-운영 전에는 월말이나 감사 기간을 포함해 [룰 미리 보기](https://www.elastic.co/docs/solutions/security/detect-and-alert/validate-and-test-rules)로 경보량을 확인합니다. [룰 실행 이력과 누락 구간](https://www.elastic.co/docs/solutions/security/detect-and-alert/monitor-rule-executions), 경보 발생부터 실제 조치까지 걸린 시간도 따로 점검합니다. 위 쿼리는 조건식만 검증했으며 실제 Elastic 클러스터에서 실행하지 않았습니다.
+운영 전에는 월말이나 감사 기간을 포함해 [룰 미리 보기](https://www.elastic.co/docs/solutions/security/detect-and-alert/validate-and-test-rules)로 경보량을 확인합니다. [룰 실행 이력과 누락 구간](https://www.elastic.co/docs/solutions/security/detect-and-alert/monitor-rule-executions), 경보 발생부터 실제 조치까지 걸린 시간도 따로 점검합니다.
+
+## 예약 룰이 실제로 만든 경보
+
+로컬 Elastic Security 9.6.0에서 합성 사례 20건을 새 인덱스 두 개에 각각 적재했습니다. 두 KQL 검색과 1분 주기 Custom query 룰의 경보 원본 ID가 두 번 모두 일치했습니다. 즉시 조사 9건, 추가 확인 2건(E6·A6)이었습니다. 개인 저장소를 금지한 조건 때문에 승인 조회가 실패한 I5도 즉시 조사에 포함됐습니다.
+
+실제 유출로 표시한 10건을 기준으로 즉시 조사 조건의 정밀도는 8/9(88.9%), 재현율은 8/10(80%)였습니다. 정밀도가 낮으면 정상 승인 사례를, 재현율이 낮으면 누락된 결과 로그와 미확인 대기열을 검토하세요. 20건의 같은 정답을 반복한 결과라 운영 탐지율로 일반화할 수 없습니다. 승인 대조는 미리 계산했고 외부 반출이나 차단은 실행하지 않았습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [kql1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/kql1.json) · [kql2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/kql2.json) · [siem.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/siem.json)
 
 ## 부록 2. ATT&CK 매핑과 연구 근거
 

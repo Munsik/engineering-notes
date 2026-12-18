@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing missing Kibana alerts from data to delivery"
 description: "Check data arrival, rule execution and connector delivery separately. Monitor missing input and failed runs so silence has a clear meaning."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 01. Silence you can trust
   order: 1
@@ -16,6 +16,7 @@ Below I split silence into five causes and show how to cover each one with a rul
 - Measured on Elastic Cloud Hosted 9.5.5. Times are given in minutes since the test started (T+minutes). The screenshots show KST.
 - Test code and results are in [`labs/detection/trustworthy-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/trustworthy-alerting).
 - Elastic Security detection rules run on the same alerting framework but are configured differently, so they are not covered. The execution-failure watchdog works for detection rules as well.
+- Follow-up on Kibana 9.6.0 (local) covered time to first alert with consecutive checks.
 :::
 
 ## Five causes of silence
@@ -245,6 +246,14 @@ Before a rule goes to production, actually cause each of the five failures.
 | Heartbeat | Next day at the set time | Arrives on the receiving side |
 
 As a monthly review, look at rules that never sent a notification (the condition may not match reality, or there may be no data), alerts that have been flapping for a long time, and disabled or snoozed rules that were forgotten.
+
+## How long did a second breach take?
+
+Two local Kibana 9.6.0 rules checked whether the two-minute p95 exceeded 2,000 ms per service every minute. We targeted 153 seconds at 5,000 ms followed by 160 seconds at 100 ms per group, sampling roughly every ten seconds. Scheduling delays left 16 and 14 high samples respectively and 16 normal samples each. From the first high sample to the event log’s `new-instance`, one required breach took 58.69 / 37.38 s and two consecutive breaches took 115.83 / 119.65 s. All four alerts recovered.
+
+The observed gap was 57.14 / 82.27 s. Other work shared the cluster and rule schedules were offset. For a tight latency budget, check actual execution history alongside the configured interval before changing the consecutive count. This does not measure external delivery or false-positive reduction on short spikes.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [signal-input.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/signal-input.json) · [notifications.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/notifications.json)
 
 ## Decision guide
 

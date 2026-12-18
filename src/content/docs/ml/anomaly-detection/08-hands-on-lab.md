@@ -14,6 +14,7 @@ sidebar:
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 결과와 화면은 Elastic Cloud Hosted 9.5.5에서 이 순서대로 실행해 얻었습니다. 샘플 데이터는 추가한 날짜를 기준으로 시각이 정해지기 때문에, 직접 해 보면 날짜는 다르게 나옵니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. [ES|QL `.ml-anomalies` view](../04-reading-results/#esql로-결과-조회하기)는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 이 실습의 job 결과로 확인했습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 Web logs 예측과 스냅샷 복원도 두 차례 확인했습니다.
 :::
 
 ## 준비
@@ -282,6 +283,14 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/model_snapshots/<snapshot_id>/_r
 # 설정은 그대로 두고 결과와 모델만 지운 뒤 처음부터 다시 학습
 POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 ```
+
+## 고정한 Web logs로 예측과 복원 반복하기
+
+Kibana 9.6.0에 샘플을 한 번 설치하고 같은 14,074건을 두 세트의 새 job에 넣었습니다. UTC 2026-12-06부터 2027-02-04까지의 샘플 시각입니다. 두 번 모두 1시간 버킷 세 detector를 묶은 job에서 record 118건, 최고 점수 99.62가 나왔습니다. 스냅샷은 한 개씩이었고 해당 스냅샷으로 revert한 뒤 reset하자 record가 0건이 됐습니다.
+
+7일 예측 결과 문서는 매번 low_count 단독 168건, 통합 672건이었고 population 단독은 HTTP 400이었습니다. 결과 수는 시계열과 시점별 행의 합입니다. 많아도 예측이 정확하다는 뜻은 아닙니다. 예측이 필요하면 대상 시계열을 분리하고 실제값과 비교하세요. 샘플을 재설치하면 날짜가 달라집니다. UI와 calendar 설정은 반복 범위에서 제외했습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [web1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json) · [web2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json)
 
 ## 판단 기준 요약
 

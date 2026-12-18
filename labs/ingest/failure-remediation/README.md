@@ -1,5 +1,7 @@
 # failure store 재처리
 
+[9.6.0 후속 실험](../../replay/) · 비어 있는 스트림에서 300건 중 60건을 두 번씩 복구했습니다. 누적 실패 이력과 재처리 후 실패를 구분합니다.
+
 [02. 파싱 위치](https://munsik.github.io/engineering-notes/ingest/02-where-to-parse/)에 쓴 실험입니다. failure store에 쌓인 mapping 실패와 pipeline 실패 문서를 원인을 고친 뒤 원래 data stream으로 재처리하고, 건수가 맞는지 확인합니다.
 
 ## 파일

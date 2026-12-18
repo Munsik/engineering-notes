@@ -17,6 +17,7 @@ UDP는 받았다는 확인을 돌려주지 않습니다. 그래서 수신 쪽이
 :::note[기준]
 - Elastic Agent 9.x(Custom UDP Logs, syslog를 받는 integration), Linux 수신 서버 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 설정 예시는 [`labs/ingest/syslog-udp/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp)에 있습니다. 송신 속도별 drop 비율 같은 실측 수치는 하드웨어와 네트워크에 따라 크게 달라 넣지 않았습니다. 같은 방법으로 직접 재는 절차를 적었습니다.
+- 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 전송 경로와 부하에 따른 UDP 누락률도 두 차례 확인했습니다.
 :::
 
 ## 먼저 받아들일 전제
@@ -211,6 +212,20 @@ stream {
 - Agent의 drop 지표는 그 socket에서 커널이 버린 것만 셉니다. 이 lab에서는 유실이 그 바깥(컨테이너 사이 가상 네트워크 구간으로 추정)에서 생겨 지표에 잡히지 않았습니다. 정확한 지점은 확인하지 못했습니다. 운영에서도 NIC, 스위치, 부하 분산기에서 생긴 유실은 이 지표에 나오지 않습니다.
 - 그래서 drop 지표만 보고 "유실 없음"이라고 판단하지 않습니다. 도입 시험은 순번 송신으로 끝에서 세고, 운영에서는 수신 호스트의 `RcvbufErrors`, NIC drop 같은 커널 카운터를 같이 봅니다.
 - 출력 경로가 바뀌자 유실률이 크게 달라졌습니다. UDP 수신 성능은 수신기 단독이 아니라 출력까지 포함한 전체 경로로 측정합니다. 처리 계층을 바꾸면 위 절차를 다시 돌립니다.
+
+## 같은 송신량에서 경로별로 얼마나 빠졌나
+
+로컬 브리지에서 256바이트 UDP를 10건씩 묶어 8초간 보냈습니다. 수신기는 독립형 Filebeat 9.5.5, 버퍼 256KiB, 메모리 큐 3,200건입니다. Logstash 9.5.5와 Elasticsearch 9.6.0을 사용했습니다. 누락률은 (송신 수 − 저장된 고유 ID 수) ÷ 송신 수입니다. 500 EPS는 여섯 번 모두 0%였습니다. 송신 수를 실제 전송 초로 나누면 반올림한 속도는 각각 501 / 8,001 EPS였습니다.
+
+| 8,000 EPS × 8 s | 1 | 2 |
+| --- | ---: | ---: |
+| Filebeat → ES | 0% | 0% |
+| Filebeat → LS × 2 → ES | 24.53% | 16.45% |
+| LS × 2 → 1 | 39.81% | 21.78% |
+
+8,000 EPS에서 중지 조건의 편차는 18.03%p였습니다. 송신 오류와 관측한 `system_packet_drops`는 모두 0이었습니다. 이 수치만으로 손실 지점을 특정할 수 없습니다. 누락률이 올라가면 송신 ID와 수신 수부터 대조하고 버퍼·입력 분산·전송 방식을 하나씩 바꿔 보세요. 공유 VM의 짧은 부하라 제품별 처리 한계로 쓸 수 없습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
 ## 판단 기준
 

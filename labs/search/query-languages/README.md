@@ -5,7 +5,7 @@
 ## 파일
 
 - `run.py`: 실험 스크립트. 실험마다 docstring에 설명이 있음
-- `results/`: 실험별 결과 JSON. 시간 측정은 두 번 반복했고(`_round1`, `_round2`) 본문에는 중앙값을 적음
+- `results/result.json`은 언어별 결과 1세트입니다. 같은 7가지 표현의 ID를 대조한 두 회차는 `language1/2.json`에 있습니다. [9.6.0 원본](../../replay/results/)
 
 ## 환경
 

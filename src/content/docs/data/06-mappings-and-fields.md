@@ -19,6 +19,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB)에서 basic 라이선스로 했습니다. 실험 코드와 결과는 [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/mappings-and-fields)에 있습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 동적 매핑과 사전 매핑의 첫 쓰기 비용도 두 차례 확인했습니다.
 :::
 
 ## 필드가 비용이 되는 지점
@@ -49,7 +50,7 @@ index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_
 
 - heap 추정치는 필드(mapper) 하나에 1,024 byte씩 늘었습니다. 측정값이 아니라 계산식입니다. Elasticsearch는 index마다 mapper 수에 1KiB를 곱해 `total_estimated_overhead`를 냅니다(소스 `IndexService.getNodeMappingStats`). 그래서 이 열은 실제 heap 사용량이 아니라 Elasticsearch가 쓰는 추정 기준으로 읽습니다.
 - 이 추정은 **index 하나마다** 붙습니다. 같은 기준으로 계산하면 필드 5만 개짜리 backing index가 data node에 300개 있을 때 추정치만 약 14GB입니다. 실제 heap이 정확히 이만큼인지는 이 실험으로 확인하지 않았습니다.
-- 첫 문서와 두 번째 문서의 차이가 mapping 갱신에 든 시간입니다. 단일 노드라 노드 사이 전파 시간은 들어 있지 않습니다. 노드가 많으면 더 걸립니다.
+- 첫 쓰기에 mapping 갱신이 포함됩니다. 두 요청의 시간 차이에는 초기화와 refresh 비용도 섞이고 단일 노드라 노드 간 전파는 빠집니다.
 
 ### 한도를 올린 결과: 현장 사례
 
@@ -125,6 +126,14 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 - 필드가 한도에 가까운 data stream은 새 template의 필드가 더해지면서 업그레이드가 실패할 수 있습니다.
 
 업그레이드 전후의 확인 순서는 [수집 02](../../ingest/02-where-to-parse/#운영)에 정리했습니다. 이미 conflict가 생긴 필드는 ES|QL에서 타입을 변환해 읽거나, 옛 backing index가 보존 기간을 지나 지워지기를 기다립니다.
+
+## 필드 5만 개를 언제 정의할까
+
+로컬 9.6.0에서 필드 100~50,000개를 새 인덱스에 넣고 두 번째 회차에는 실행 순서를 뒤집었습니다. 5만 개에서 `refresh=true`인 첫 쓰기는 dynamic이 1,092.14 / 971.10ms, 미리 정의하면 468.48 / 381.71ms였습니다. 두 번째 쓰기도 각각 463.49 / 400.96ms와 433.32 / 365.78ms가 걸렸습니다.
+
+생성 요청과 첫 쓰기의 왕복 시간을 더하면 1,131.46 / 1,037.86ms 대 1,088.54 / 893.66ms로 차이가 줄어듭니다. 첫 요청 지연이 문제라면 미리 만들고, rollover 비용이 문제라면 생성 시간까지 보세요. 단일 노드라 다른 노드로 전파하는 비용은 빠집니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-dataenv.json)
 
 ## 판단 기준
 

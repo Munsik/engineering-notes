@@ -19,6 +19,7 @@ sidebar:
 - 명령 모음은 [`labs/change/managed-assets.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/managed-assets.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 공용 lab이라 `logs@custom`과 data stream `@custom` pipeline은 다른 이름으로 만들어 요청이 받아지는지와 pipeline 동작(`_simulate`)만 확인했습니다.
 - 9.6.0의 metrics data stream lifecycle 전환은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0 lab에서 따로 만든 time series data stream으로 확인했습니다. 요청은 [`labs/change/metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/metrics-lifecycle-96.console)에 있습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 logs@custom 추가·제거 전후의 세대별 매핑도 두 차례 확인했습니다.
 :::
 
 ## managed 자산은 누가 언제 덮어쓰나
@@ -300,6 +301,14 @@ flowchart TB
 - 자동 업그레이드되는 integration은 무엇인가
 - 개인 pipeline 이름이 `@custom` 규칙과 겹치지 않는가
 - prebuilt rule을 수정했다면 구독 등급에 따라 업데이트 때 무엇이 남는가
+
+## 설정을 되돌린 뒤 남는 매핑
+
+격리된 9.6.0의 기본 logs 템플릿에서 `logs@custom`이 없는 상태로 시작했습니다. `proof_marker`를 추가하고 rollover한 뒤 component를 지우고 다시 rollover했습니다. 서로 다른 스트림 두 개에서 세 세대의 실제 매핑은 똑같이 **없음 → 있음 → 없음**이었습니다. 이전 세대는 바뀌지 않았습니다.
+
+마지막 시점에 필드가 남은 backing index는 각각 1/3입니다. 모든 세대에서 없어야 한다면 새 write index만 보고 완료로 판단하지 말고 이전 세대의 재색인이나 만료를 확인하세요. 이 시험에서는 integration 패키지 자체를 교체하지 않았습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [custom1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom1.json) · [custom2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom2.json)
 
 ## 판단 기준 요약
 

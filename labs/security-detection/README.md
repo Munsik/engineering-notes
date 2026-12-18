@@ -1,5 +1,7 @@
 # SIEM 탐지 설계 실습 / Security detection lab
 
+[9.6.0 후속 실험](../replay/) · 브라우저 실습과 별개로 실제 KQL과 예약 룰의 경보 ID를 두 번 대조했습니다. The optional Stack replay checks scheduled rule alerts against both KQL result sets.
+
 [한국어](https://munsik.github.io/engineering-notes/security-detection/01-what-to-detect/) · [English](https://munsik.github.io/engineering-notes/en/security-detection/01-what-to-detect/)
 
 고객정보 반출 20건에 조건을 하나씩 바꿔 봅니다. 신규 데이터 수집이나 외부 API 호출은 없습니다. 실습 1은 권한·업로드·메일의 단일 시도를 분류하고 실습 2는 **전송에 의한 실제 피해**를 즉시 조사 대상으로 잡았는지 비교합니다. 차단 시도를 따로 탐지하려면 정답 기준도 바꿔야 합니다.

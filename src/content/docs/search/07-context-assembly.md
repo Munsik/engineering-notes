@@ -19,6 +19,7 @@ sidebar:
 - 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. index는 [06](../06-retrieval-layer/)의 절 단위 index(`jina-embeddings-v5-text-small`)를 그대로 쓰고, 검색은 linear(lexical 0.3, semantic 0.7) + `jina-reranker-v3`입니다. 답을 만든 LLM은 EIS의 Anthropic Claude Haiku 4.5(`.anthropic-claude-4.5-haiku-completion`)입니다.
 - 질문 8개짜리 작은 실험입니다. 어떤 단위가 어떤 실패를 만드는지 보는 용도입니다.
 - 실험 코드와 결과는 [`labs/search/context-assembly/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-assembly)에 있습니다.
+- Elasticsearch 9.6.0의 검색 결과로 문맥 길이를 바꿔 가며 로컬 Ollama의 응답과 토큰 수를 두 차례 확인했습니다.
 :::
 
 ## context 조립 단계
@@ -216,6 +217,14 @@ Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 �
 위 실측의 "운영 DB" 질문을 이 표로 보면, 검색 결과 상위 3개에 정답 문서는 있었고(06 단계는 문서 수준에서 성공), 넘긴 context에 정답 절이 없었습니다(이 글의 단계에서 실패). 고칠 곳은 chunk 고르기입니다.
 
 Agent Builder는 9.5부터 agent trace를 `traces-agent_builder.otel-*` data stream에 모을 수 있습니다(Stack GA 9.5). 이 data stream을 읽을 수 있는 사람은 모든 trace를 볼 수 있으므로, trace에 들어가는 질문과 검색 결과의 민감도를 생각해 index 권한을 따로 줍니다.
+
+## 근거를 열 개까지 늘려 본 결과
+
+별도 질문 8개에 BGE-M3 결합 순위를 쓰고 로컬 Gemma 4에 64번 요청했습니다. 상위 1·3·10개 절과 첫 절이 속한 문서 전체 순으로 넣고, 두 번째는 순서를 뒤집었습니다. 두 번 모두 입력 토큰 중앙값은 각각 147.5 / 309 / 925 / 353개였고 공백을 뺀 기대 문구가 포함된 답변은 조건마다 6/8이었습니다.
+
+열 개 절의 Ollama 전체 처리 시간 중앙값은 1,279.10ms에서 525.35ms로 바뀌었습니다. 캐시와 순서 영향을 분리하지 못했습니다. 토큰이 늘어도 문구 적중이 그대로라면 먼저 한 절에서 시작하고, `4시간`과 `100GB`처럼 빠진 문구가 질문에 꼭 필요한지 사람이 검토하세요. 이 방식으로 사실성이나 인용 정확도를 판정할 수 없습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [answer1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer1.json) · [answer2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer2.json) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
 ## 판단 기준 요약
 

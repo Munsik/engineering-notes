@@ -16,6 +16,7 @@ role은 사람 수가 아니라 업무(무엇을 하는가)와 데이터 경계(
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 여러 role이 합쳐질 때의 동작과 Discover 권한 이름은 Elastic Cloud Hosted 9.5.5에서 API key의 role descriptor로 확인했습니다. 실측 코드는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 여러 역할을 합쳤을 때 문서와 필드가 보이는 범위도 두 차례 확인했습니다.
 :::
 
 ## 권한의 세 층
@@ -145,6 +146,14 @@ Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에
 - 사람에게 직접 준 role(role mapping 밖). 예외로 둔 이유가 기록돼 있는지
 - `superuser`를 가진 계정 수
 - 같은 index에 DLS가 있는 role과 없는 role을 함께 가진 사용자
+
+## 같은 인덱스에서 두 역할을 합치면
+
+로컬 9.6.0 Trial에서 부서별 문서 두 건씩을 만들었습니다. API 키에 부서 0의 `public`만 허용하면 두 회차 모두 문서 2건에서 한 필드씩 보였습니다. 부서 1의 `extra`만 허용하는 역할까지 더하면 **4건 모두에서 두 필드**가 보였습니다. 부서 0에서도 `extra`를 읽을 수 있었습니다.
+
+조회한 문서와 필드 조합은 2개에서 8개로 늘었습니다. 허용 범위를 넘으면 같은 주체에 두 권한을 합치지 말고 분리한 뒤 다시 조회하세요. `_has_privileges`에서 두 Discover 권한은 지정 space에서만 참이고 default에서는 거짓이었습니다. 화면 접근과 데이터 접근은 따로 검증해야 합니다. 여기서는 브라우저 로그인까지 시험하지 않았습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access2.json)
 
 ## 판단 기준 요약
 

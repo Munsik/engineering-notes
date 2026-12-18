@@ -19,6 +19,7 @@ sidebar:
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/synonyms)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - 본문의 Dev Tools 요청은 [`labs/search/console/05-synonyms.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
 - analyzer 구성은 [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고, search analyzer에만 synonym을 붙였습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 동의어 20개를 반영하고 다시 불러오는 시간도 두 차례 확인했습니다.
 :::
 
 ## 사전과 synonym의 역할
@@ -303,6 +304,14 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 
 - rule은 analyzer가 남기는 형태로 씁니다. 조사나 접미사가 붙은 형태를 피하고 명사 원형으로 씁니다. 사전에 넣은 단어는 사전 형태 그대로 씁니다.
 - 사전을 바꾸면 set 전체를 다시 검증합니다. 같은 chain으로 rule을 분석하므로 사전 변경 뒤 기존 rule이 빠질 수 있습니다.
+
+## reload를 포함해도 일괄 반영이 빨랐을까
+
+로컬 9.6.0에서 같은 초기 사전으로 조건마다 새 색인을 만들고 동일한 규칙 20개를 추가했습니다. 두 번째는 순서를 뒤집었습니다. `refresh=false` PUT 왕복 시간의 합은 486.400 / 448.752ms, 마지막 reload는 14.171 / 6.057ms였습니다. 합계 500.571 / 454.809ms로 매번 갱신한 582.975 / 536.212ms보다 두 번 모두 짧았습니다.
+
+`모델3`에 대한 `model` 토큰은 일괄 방식에서 reload 전에는 나오지 않았습니다. 반영 대기 시간이 길면 개별 갱신을, 처리 시간이 길면 일괄 갱신과 마지막 토큰 확인을 고려하세요. 합계는 API 왕복의 합이며 검사용 분석 요청과 실제 사용자 검색 지연은 제외했습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn2.json)
 
 ## 판단 기준
 

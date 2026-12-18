@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -15,6 +15,7 @@ The procedure below starts from that assumption. Most of it applies to minor upg
 - The check commands are in [`labs/change/upgrade-precheck.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console).
 - The check commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The pre-upgrade snapshot was limited to a lab data stream plus feature states, and the Kibana feature state restore was not run because it would overwrite the shared Kibana's saved objects.
 - The [known issues in 9.x](#known-issues-in-9x) were checked against the known issues page and the release notes in December 2026. Of these, the `simple_pattern` tokenizer was checked on an Elastic Cloud Hosted 9.6.0 lab on December 14, 2026 ([`labs/change/simple-pattern-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)). I did not reproduce an upgrade from 8.x.
+- Follow-up on Elasticsearch 9.6.0 (local) covered restoring an 8.19.10 snapshot before a major upgrade.
 :::
 
 ## Why it cannot be reverted
@@ -194,6 +195,14 @@ The default is the latest patch of the target minor. But if the latest patch has
 | ECH | Changing the version in the console or API makes the platform replace nodes in order. Take one more manual snapshot before the upgrade besides `cloud-snapshot-policy`. Upgrade Assistant and deprecation checks are needed just the same |
 | ECE | Upgrading the platform itself (ECE) and upgrading deployments are separate. Check first that ECE supports the target Stack version |
 | ECK | Changing `version` in the manifest makes the operator apply it in a rolling fashion. Check first that the operator version supports the target Stack version |
+
+## Upgrading a restored 8.19.10 node to 9.6.0
+
+On each of two fresh volume pairs we snapshotted 12 documents and Kibana feature state. We deleted the Data View, stopped Kibana and deleted the index. Restore on 8.19.10 took 0.50 / 0.61 s with 11/11 successful shards each time. After upgrading on the same data volume, the cluster UUID, sequence 0–11 and `fixture*` Data View matched.
+
+From each 9.6.0 container launch, Elasticsearch reached the health check in 12.22 / 10.83 s and Kibana reached available in 16.16 / 12.96 s. A pilot create-index request exceeded 45 seconds. We stopped competing experiments and raised the timeout to 120 seconds, so the cause remains uncertain. For gaps or delays inspect shard recovery and saved object migration logs. This single-node rehearsal with security disabled does not measure production downtime, rolling upgrades or a return to the old version after upgrading.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [major1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major1.json) · [major2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major2.json) · [major-timeout.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major-timeout.json)
 
 ## Decision guide
 

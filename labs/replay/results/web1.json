@@ -1,0 +1,428 @@
+{
+  "input": {
+    "min_t": {
+      "value": 1796517542912.0,
+      "value_as_string": "2026-12-06T00:39:02.912Z"
+    },
+    "max_t": {
+      "value": 1801777526749.0,
+      "value_as_string": "2027-02-04T21:45:26.749Z"
+    },
+    "codes": {
+      "value": 3
+    },
+    "ips": {
+      "value": 1001
+    },
+    "urls": {
+      "value": 448
+    }
+  },
+  "jobs": {
+    "advanced": {
+      "config": {
+        "description": "실습: 샘플 module의 세 관점을 detector 3개로 묶은 advanced job",
+        "groups": [
+          "lab"
+        ],
+        "analysis_config": {
+          "bucket_span": "1h",
+          "detectors": [
+            {
+              "detector_description": "응답코드별 요청 수",
+              "function": "count",
+              "partition_field_name": "response.keyword"
+            },
+            {
+              "detector_description": "client IP별 URL 다양성 (population)",
+              "function": "high_distinct_count",
+              "field_name": "url.keyword",
+              "over_field_name": "clientip"
+            },
+            {
+              "detector_description": "전체 요청 급감",
+              "function": "low_count"
+            }
+          ],
+          "influencers": [
+            "clientip",
+            "response.keyword"
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "64mb"
+        },
+        "data_description": {
+          "time_field": "timestamp"
+        },
+        "model_plot_config": {
+          "enabled": false
+        },
+        "results_index_name": "play-advanced-1"
+      },
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 14074,
+          "bucket_count": 1461
+        },
+        "model_size_stats": {
+          "model_bytes": 25690112
+        },
+        "state": "closed"
+      },
+      "feed": {
+        "job_id": "play-advanced-1",
+        "indices": [
+          "kibana_sample_data_logs"
+        ],
+        "query": {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "event.dataset": "sample_web_logs"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "top": {
+        "count": 118,
+        "records": [
+          {
+            "record_score": 99.62449295210544,
+            "detector_index": 1,
+            "timestamp": 1800100800000
+          },
+          {
+            "record_score": 98.80882399074758,
+            "detector_index": 0,
+            "timestamp": 1800100800000
+          },
+          {
+            "record_score": 97.24162,
+            "detector_index": 2,
+            "timestamp": 1799150400000
+          },
+          {
+            "record_score": 94.70149,
+            "detector_index": 0,
+            "timestamp": 1799150400000
+          },
+          {
+            "record_score": 77.05267,
+            "detector_index": 0,
+            "timestamp": 1797069600000
+          }
+        ]
+      },
+      "snapshots": {
+        "count": 1,
+        "model_snapshots": [
+          {
+            "timestamp": 1797605524000,
+            "snapshot_id": "1797605524"
+          }
+        ]
+      },
+      "forecast": {
+        "forecasts_stats": {
+          "total": 1,
+          "forecasted_jobs": 1,
+          "memory_bytes": {
+            "total": 41164.0,
+            "min": 41164.0,
+            "avg": 41164.0,
+            "max": 41164.0
+          },
+          "records": {
+            "total": 672.0,
+            "min": 672.0,
+            "avg": 672.0,
+            "max": 672.0
+          },
+          "processing_time_ms": {
+            "total": 40.0,
+            "min": 40.0,
+            "avg": 40.0,
+            "max": 40.0
+          },
+          "status": {
+            "finished": 1
+          }
+        }
+      },
+      "predictions": {
+        "count": 672,
+        "_shards": {
+          "total": 2,
+          "successful": 2,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "revert": {
+        "model": {
+          "job_id": "play-advanced-1",
+          "snapshot_id": "1797605524"
+        }
+      },
+      "reset": {
+        "acknowledged": true
+      },
+      "after": {
+        "count": 0
+      }
+    },
+    "low": {
+      "config": {
+        "description": "실습: 샘플 module의 세 관점을 detector 3개로 묶은 advanced job",
+        "groups": [
+          "lab"
+        ],
+        "analysis_config": {
+          "bucket_span": "1h",
+          "detectors": [
+            {
+              "detector_description": "전체 요청 급감",
+              "function": "low_count"
+            }
+          ],
+          "influencers": [
+            "clientip",
+            "response.keyword"
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "64mb"
+        },
+        "data_description": {
+          "time_field": "timestamp"
+        },
+        "model_plot_config": {
+          "enabled": false
+        },
+        "results_index_name": "play-low-1"
+      },
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 14074,
+          "bucket_count": 1461
+        },
+        "model_size_stats": {
+          "model_bytes": 24772608
+        },
+        "state": "closed"
+      },
+      "feed": {
+        "job_id": "play-low-1",
+        "indices": [
+          "kibana_sample_data_logs"
+        ],
+        "query": {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "event.dataset": "sample_web_logs"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "top": {
+        "count": 5,
+        "records": [
+          {
+            "record_score": 95.20772032793631,
+            "detector_index": 0,
+            "timestamp": 1799150400000
+          },
+          {
+            "record_score": 0.9813863,
+            "detector_index": 0,
+            "timestamp": 1799146800000
+          },
+          {
+            "record_score": 0.7498859,
+            "detector_index": 0,
+            "timestamp": 1797688800000
+          },
+          {
+            "record_score": 0.2769066,
+            "detector_index": 0,
+            "timestamp": 1797501600000
+          },
+          {
+            "record_score": 0.07977978,
+            "detector_index": 0,
+            "timestamp": 1797076800000
+          }
+        ]
+      },
+      "snapshots": {
+        "count": 1,
+        "model_snapshots": [
+          {
+            "timestamp": 1797605527000,
+            "snapshot_id": "1797605527"
+          }
+        ]
+      },
+      "forecast": {
+        "forecasts_stats": {
+          "total": 1,
+          "forecasted_jobs": 1,
+          "memory_bytes": {
+            "total": 9817.0,
+            "min": 9817.0,
+            "avg": 9817.0,
+            "max": 9817.0
+          },
+          "records": {
+            "total": 168.0,
+            "min": 168.0,
+            "avg": 168.0,
+            "max": 168.0
+          },
+          "processing_time_ms": {
+            "total": 10.0,
+            "min": 10.0,
+            "avg": 10.0,
+            "max": 10.0
+          },
+          "status": {
+            "finished": 1
+          }
+        }
+      },
+      "predictions": {
+        "count": 168,
+        "_shards": {
+          "total": 2,
+          "successful": 2,
+          "skipped": 0,
+          "failed": 0
+        }
+      },
+      "reset": {
+        "acknowledged": true
+      },
+      "after": {
+        "count": 0
+      }
+    },
+    "population": {
+      "config": {
+        "description": "실습: 샘플 module의 세 관점을 detector 3개로 묶은 advanced job",
+        "groups": [
+          "lab"
+        ],
+        "analysis_config": {
+          "bucket_span": "1h",
+          "detectors": [
+            {
+              "detector_description": "client IP별 URL 다양성 (population)",
+              "function": "high_distinct_count",
+              "field_name": "url.keyword",
+              "over_field_name": "clientip"
+            }
+          ],
+          "influencers": [
+            "clientip",
+            "response.keyword"
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "64mb"
+        },
+        "data_description": {
+          "time_field": "timestamp"
+        },
+        "model_plot_config": {
+          "enabled": false
+        },
+        "results_index_name": "play-population-1"
+      },
+      "stats": {
+        "data_counts": {
+          "processed_record_count": 14074,
+          "bucket_count": 1461
+        },
+        "model_size_stats": {
+          "model_bytes": 24772608
+        },
+        "state": "closed"
+      },
+      "feed": {
+        "job_id": "play-population-1",
+        "indices": [
+          "kibana_sample_data_logs"
+        ],
+        "query": {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "event.dataset": "sample_web_logs"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "top": {
+        "count": 101,
+        "records": [
+          {
+            "record_score": 99.62449295210544,
+            "detector_index": 0,
+            "timestamp": 1800100800000
+          },
+          {
+            "record_score": 0.024511160697708496,
+            "detector_index": 0,
+            "timestamp": 1801735200000
+          },
+          {
+            "record_score": 0.02322677362844205,
+            "detector_index": 0,
+            "timestamp": 1801656000000
+          },
+          {
+            "record_score": 0.021720145169708376,
+            "detector_index": 0,
+            "timestamp": 1801569600000
+          },
+          {
+            "record_score": 0.02079158998855513,
+            "detector_index": 0,
+            "timestamp": 1801476000000
+          }
+        ]
+      },
+      "snapshots": {
+        "count": 1,
+        "model_snapshots": [
+          {
+            "timestamp": 1797605530000,
+            "snapshot_id": "1797605530"
+          }
+        ]
+      },
+      "forecast_error": [
+        "_ml/anomaly_detectors/play-population-1/_forecast",
+        400,
+        "{\"error\":{\"root_cause\":[{\"type\":\"status_exception\",\"reason\":\"Cannot run forecast: Forecast is not supported for population analysis\"}],\"type\":\"status_exception\",\"reason\":\"Cannot run forecast: Forecast is not supported for population analysis\",\"caused_by\":{\"type\":\"status_exception\",\"reason\":\"Cannot r"
+      ],
+      "reset": {
+        "acknowledged": true
+      },
+      "after": {
+        "count": 0
+      }
+    }
+  }
+}

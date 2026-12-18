@@ -1,5 +1,7 @@
 # Anomaly Detection Labs
 
+[9.6.0 후속 실험](../replay/) · 06의 예약 룰, 07의 12개 축소 시나리오, 08의 Web logs와 10의 혼합 판정 집계를 두 번씩 실행했습니다.
+
 [Anomaly Detection in Production](https://munsik.github.io/engineering-notes/ml/anomaly-detection/) 컬렉션의 실습 자료입니다.
 
 | 경로 | 내용 | 설명 페이지 |

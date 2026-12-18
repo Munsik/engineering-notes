@@ -1,5 +1,7 @@
 # 06. Dashboard CI/CD
 
+[9.6.0 후속 실험](../../replay/) · API 키로 스크립트를 두 번 실행했습니다. 정확히 기본 ACL만 PUT에서 생략합니다. 같은 ID의 space 간 충돌(409)과 제목 변경에 따른 drift도 기록했습니다. GitHub Actions 배포 자체는 실행하지 않았습니다.
+
 Kibana Dashboards API(9.5 GA)로 dashboard를 Git에 두고 배포하는 예시입니다. 스크립트가 보내는 `PUT`, `GET` 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 같은 순서로 호출해 확인했고, 스크립트 자체는 `bash -n`과 ShellCheck로 문법만 검사했습니다.
 
 예시 dashboard는 `export.sh`로 받은 형태(GET 응답의 `data`, key 정렬)입니다. 손으로 쓴 최소 정의를 배포하면 Kibana가 기본값 필드를 채워 저장하므로 `verify.sh`와 `drift.sh`가 항상 차이를 보고합니다. 새 dashboard는 한 번 배포한 뒤 `export.sh`로 다시 받아 커밋합니다. lab에서 export된 정의는 `PUT` 후 되읽어도 그대로였습니다.

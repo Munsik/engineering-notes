@@ -1,5 +1,7 @@
 # compose lab
 
+[9.6.0 후속 실험](../../replay/) · 이 구성과 별개로 Filebeat 9.5.5의 3개 출력 조건을 두 속도에서 두 번씩 실행했습니다. 과거 일부 송신 원본이 없는 구간은 새 회차와 합산하지 않습니다.
+
 03, 04, 05, 06, 08의 실측과 화면에 쓴 구성입니다. Elasticsearch, Kibana, Fleet Server는 Elastic Cloud를 쓰고, 나머지를 Docker로 띄웁니다.
 
 | 컨테이너 | 역할 |

@@ -1,0 +1,3270 @@
+{
+  "changes": [
+    [
+      "replay-search-2-0",
+      true,
+      36.58,
+      65
+    ],
+    [
+      "replay-search-2-1",
+      true,
+      25.76,
+      65
+    ],
+    [
+      "replay-search-2-0",
+      true,
+      27.09,
+      65
+    ]
+  ],
+  "models": {
+    "bge-m3:latest": {
+      "dim": 1024,
+      "build_ms": 2052.8,
+      "rows": [
+        {
+          "q": "SL-2040",
+          "gold": [
+            "vpn-win#3"
+          ],
+          "lex": [
+            "vpn-win#3",
+            "vpn-mac#3"
+          ],
+          "vec": [
+            "vpn-win#3",
+            "vpn-mac#3",
+            "deploy-pipeline#3",
+            "incident-sev#2",
+            "log-search#1",
+            "log-search#2",
+            "incident-sev#3",
+            "log-search#4",
+            "vpn-mac#1",
+            "meeting-room#3"
+          ],
+          "rrf": [
+            "vpn-win#3",
+            "vpn-mac#3",
+            "deploy-pipeline#3",
+            "incident-sev#2",
+            "log-search#1",
+            "log-search#2",
+            "incident-sev#3",
+            "log-search#4",
+            "vpn-mac#1",
+            "meeting-room#3"
+          ]
+        },
+        {
+          "q": "SL-5010 오류",
+          "gold": [
+            "vpn-mac#3"
+          ],
+          "lex": [
+            "vpn-mac#3",
+            "vpn-win#3"
+          ],
+          "vec": [
+            "vpn-mac#3",
+            "vpn-win#3",
+            "deploy-pipeline#3",
+            "db-access#3",
+            "account-lock#1",
+            "incident-sev#2",
+            "incident-sev#1",
+            "account-lock#3",
+            "incident-sev#3",
+            "laptop-replace#2"
+          ],
+          "rrf": [
+            "vpn-mac#3",
+            "vpn-win#3",
+            "deploy-pipeline#3",
+            "db-access#3",
+            "account-lock#1",
+            "incident-sev#2",
+            "incident-sev#1",
+            "account-lock#3",
+            "incident-sev#3",
+            "laptop-replace#2"
+          ]
+        },
+        {
+          "q": "ORB-402",
+          "gold": [
+            "deploy-pipeline#3"
+          ],
+          "lex": [
+            "deploy-pipeline#3"
+          ],
+          "vec": [
+            "deploy-pipeline#3",
+            "vpn-win#3",
+            "deploy-pipeline#4",
+            "vpn-win#2",
+            "deploy-pipeline#2",
+            "deploy-pipeline#1",
+            "corppass#2",
+            "corppass#1",
+            "deploy-freeze#2",
+            "db-access#3"
+          ],
+          "rrf": [
+            "deploy-pipeline#3",
+            "vpn-win#3",
+            "deploy-pipeline#4",
+            "vpn-win#2",
+            "deploy-pipeline#2",
+            "deploy-pipeline#1",
+            "corppass#2",
+            "corppass#1",
+            "deploy-freeze#2",
+            "db-access#3"
+          ]
+        },
+        {
+          "q": "ORB-409 배포",
+          "gold": [
+            "deploy-pipeline#3"
+          ],
+          "lex": [
+            "deploy-pipeline#3",
+            "deploy-pipeline#1",
+            "deploy-pipeline#2",
+            "deploy-pipeline#4",
+            "deploy-freeze#3",
+            "deploy-freeze#1",
+            "deploy-freeze#2"
+          ],
+          "vec": [
+            "deploy-pipeline#3",
+            "deploy-pipeline#2",
+            "deploy-pipeline#1",
+            "deploy-pipeline#4",
+            "deploy-freeze#2",
+            "deploy-freeze#1",
+            "vpn-win#2",
+            "laptop-replace#3",
+            "vpn-win#3",
+            "usb-policy#2"
+          ],
+          "rrf": [
+            "deploy-pipeline#3",
+            "deploy-pipeline#1",
+            "deploy-pipeline#2",
+            "deploy-pipeline#4",
+            "deploy-freeze#2",
+            "deploy-freeze#1",
+            "deploy-freeze#3",
+            "vpn-win#2",
+            "laptop-replace#3",
+            "vpn-win#3"
+          ]
+        },
+        {
+          "q": "DBG-110",
+          "gold": [
+            "db-access#3"
+          ],
+          "lex": [
+            "db-access#3"
+          ],
+          "vec": [
+            "db-access#3",
+            "deploy-pipeline#3",
+            "vpn-win#3",
+            "deploy-freeze#1",
+            "k8s-quota#1",
+            "backup#4",
+            "log-search#1",
+            "deploy-freeze#2",
+            "db-access#1",
+            "meeting-room#3"
+          ],
+          "rrf": [
+            "db-access#3",
+            "deploy-pipeline#3",
+            "vpn-win#3",
+            "deploy-freeze#1",
+            "k8s-quota#1",
+            "backup#4",
+            "log-search#1",
+            "deploy-freeze#2",
+            "db-access#1",
+            "meeting-room#3"
+          ]
+        },
+        {
+          "q": "orbit.yaml timeout_seconds",
+          "gold": [
+            "deploy-pipeline#2",
+            "deploy-pipeline#3"
+          ],
+          "lex": [
+            "deploy-pipeline#2"
+          ],
+          "vec": [
+            "deploy-pipeline#2",
+            "deploy-pipeline#3",
+            "k8s-quota#3",
+            "deploy-freeze#1",
+            "vpn-win#2",
+            "deploy-pipeline#4",
+            "vpn-win#3",
+            "incident-sev#2",
+            "deploy-pipeline#1",
+            "meeting-room#1"
+          ],
+          "rrf": [
+            "deploy-pipeline#2",
+            "deploy-pipeline#3",
+            "k8s-quota#3",
+            "deploy-freeze#1",
+            "vpn-win#2",
+            "deploy-pipeline#4",
+            "vpn-win#3",
+            "incident-sev#2",
+            "deploy-pipeline#1",
+            "meeting-room#1"
+          ]
+        },
+        {
+          "q": "ipconfig /flushdns",
+          "gold": [
+            "vpn-win#4"
+          ],
+          "lex": [
+            "vpn-win#4"
+          ],
+          "vec": [
+            "vpn-win#4",
+            "k8s-quota#2",
+            "vpn-mac#1",
+            "vpn-win#1",
+            "account-lock#2",
+            "vpn-mac#2",
+            "db-access#4",
+            "vpn-mac#3",
+            "db-access#1",
+            "laptop-replace#3"
+          ],
+          "rrf": [
+            "vpn-win#4",
+            "k8s-quota#2",
+            "vpn-mac#1",
+            "vpn-win#1",
+            "account-lock#2",
+            "vpn-mac#2",
+            "db-access#4",
+            "vpn-mac#3",
+            "db-access#1",
+            "laptop-replace#3"
+          ]
+        },
+        {
+          "q": "trace_id 검색",
+          "gold": [
+            "log-search#3"
+          ],
+          "lex": [
+            "log-search#2",
+            "wiki-guide#3",
+            "log-search#3",
+            "log-search#4",
+            "log-search#1",
+            "wiki-guide#2"
+          ],
+          "vec": [
+            "log-search#3",
+            "log-search#2",
+            "log-search#4",
+            "log-search#1",
+            "db-access#4",
+            "vpn-mac#1",
+            "usb-policy#3",
+            "account-lock#4",
+            "incident-sev#2",
+            "vpn-win#4"
+          ],
+          "rrf": [
+            "log-search#2",
+            "log-search#3",
+            "log-search#4",
+            "log-search#1",
+            "wiki-guide#3",
+            "db-access#4",
+            "wiki-guide#2",
+            "vpn-mac#1",
+            "usb-policy#3",
+            "account-lock#4"
+          ]
+        },
+        {
+          "q": "exceeded quota",
+          "gold": [
+            "k8s-quota#3"
+          ],
+          "lex": [
+            "k8s-quota#3"
+          ],
+          "vec": [
+            "k8s-quota#3",
+            "k8s-quota#2",
+            "k8s-quota#1",
+            "backup#4",
+            "deploy-pipeline#3",
+            "alert-rules#3",
+            "deploy-freeze#2",
+            "vpn-win#3",
+            "db-access#3",
+            "expense#2"
+          ],
+          "rrf": [
+            "k8s-quota#3",
+            "k8s-quota#2",
+            "k8s-quota#1",
+            "backup#4",
+            "deploy-pipeline#3",
+            "alert-rules#3",
+            "deploy-freeze#2",
+            "vpn-win#3",
+            "db-access#3",
+            "expense#2"
+          ]
+        },
+        {
+          "q": "MeetBar 공유 코드",
+          "gold": [
+            "meeting-room#2"
+          ],
+          "lex": [
+            "meeting-room#2",
+            "meeting-room#3",
+            "backup#1",
+            "account-lock#4",
+            "backup#2"
+          ],
+          "vec": [
+            "meeting-room#2",
+            "meeting-room#3",
+            "deploy-pipeline#2",
+            "vpn-mac#3",
+            "k8s-quota#3",
+            "vpn-win#3",
+            "k8s-quota#2",
+            "incident-sev#2",
+            "k8s-quota#1",
+            "log-search#2"
+          ],
+          "rrf": [
+            "meeting-room#2",
+            "meeting-room#3",
+            "backup#1",
+            "deploy-pipeline#2",
+            "account-lock#4",
+            "vpn-mac#3",
+            "backup#2",
+            "k8s-quota#3",
+            "vpn-win#3",
+            "k8s-quota#2"
+          ]
+        },
+        {
+          "q": "Spendly 정산 기한",
+          "gold": [
+            "expense#1"
+          ],
+          "lex": [
+            "expense#1",
+            "expense#3",
+            "expense#2",
+            "deploy-freeze#1"
+          ],
+          "vec": [
+            "expense#1",
+            "expense#3",
+            "expense#2",
+            "deploy-freeze#1",
+            "incident-sev#4",
+            "laptop-replace#1",
+            "laptop-replace#4",
+            "deploy-pipeline#2",
+            "incident-sev#2",
+            "alert-rules#2"
+          ],
+          "rrf": [
+            "expense#1",
+            "expense#3",
+            "expense#2",
+            "deploy-freeze#1",
+            "incident-sev#4",
+            "laptop-replace#1",
+            "laptop-replace#4",
+            "deploy-pipeline#2",
+            "incident-sev#2",
+            "alert-rules#2"
+          ]
+        },
+        {
+          "q": "PageRota 교대",
+          "gold": [
+            "oncall#1",
+            "oncall#3"
+          ],
+          "lex": [
+            "oncall#3"
+          ],
+          "vec": [
+            "oncall#4",
+            "oncall#1",
+            "oncall#3",
+            "log-search#2",
+            "deploy-pipeline#4",
+            "laptop-replace#3",
+            "oncall#2",
+            "corppass#2",
+            "deploy-freeze#2",
+            "laptop-replace#2"
+          ],
+          "rrf": [
+            "oncall#3",
+            "oncall#4",
+            "oncall#1",
+            "log-search#2",
+            "deploy-pipeline#4",
+            "laptop-replace#3",
+            "oncall#2",
+            "corppass#2",
+            "deploy-freeze#2",
+            "laptop-replace#2"
+          ]
+        },
+        {
+          "q": "집에서 회사망 붙었는데 위키가 안 열려요",
+          "gold": [
+            "vpn-win#4"
+          ],
+          "lex": [
+            "oncall#3",
+            "incident-sev#1",
+            "account-lock#3"
+          ],
+          "vec": [
+            "vpn-win#4",
+            "wiki-guide#3",
+            "vpn-mac#1",
+            "vpn-win#2",
+            "vpn-mac#2",
+            "vpn-win#1",
+            "vpn-mac#4",
+            "vpn-mac#3",
+            "wiki-guide#1",
+            "account-lock#4"
+          ],
+          "rrf": [
+            "oncall#3",
+            "vpn-win#4",
+            "incident-sev#1",
+            "wiki-guide#3",
+            "account-lock#3",
+            "vpn-mac#1",
+            "vpn-win#2",
+            "vpn-mac#2",
+            "vpn-win#1",
+            "vpn-mac#4"
+          ]
+        },
+        {
+          "q": "휴대폰 새로 샀는데 인증번호 앱은 어떻게 옮기나요",
+          "gold": [
+            "corppass#2"
+          ],
+          "lex": [
+            "corppass#3",
+            "vpn-win#3",
+            "corppass#1",
+            "account-lock#4",
+            "account-lock#1",
+            "corppass#2"
+          ],
+          "vec": [
+            "corppass#2",
+            "corppass#1",
+            "account-lock#3",
+            "corppass#3",
+            "laptop-replace#3",
+            "usb-policy#3",
+            "vpn-win#2",
+            "account-lock#2",
+            "vpn-win#3",
+            "account-lock#1"
+          ],
+          "rrf": [
+            "corppass#3",
+            "corppass#1",
+            "corppass#2",
+            "vpn-win#3",
+            "account-lock#1",
+            "account-lock#3",
+            "account-lock#4",
+            "laptop-replace#3",
+            "usb-policy#3",
+            "vpn-win#2"
+          ]
+        },
+        {
+          "q": "비번을 바꿨는데도 자꾸 로그인이 막혀요",
+          "gold": [
+            "account-lock#4",
+            "account-lock#1"
+          ],
+          "lex": [],
+          "vec": [
+            "account-lock#1",
+            "account-lock#2",
+            "account-lock#4",
+            "account-lock#3",
+            "vpn-mac#2",
+            "vpn-win#3",
+            "vpn-mac#3",
+            "vpn-win#2",
+            "db-access#3",
+            "laptop-replace#3"
+          ],
+          "rrf": [
+            "account-lock#1",
+            "account-lock#2",
+            "account-lock#4",
+            "account-lock#3",
+            "vpn-mac#2",
+            "vpn-win#3",
+            "vpn-mac#3",
+            "vpn-win#2",
+            "db-access#3",
+            "laptop-replace#3"
+          ]
+        },
+        {
+          "q": "실수로 공유 폴더에서 파일을 지웠어요",
+          "gold": [
+            "backup#2",
+            "backup#1"
+          ],
+          "lex": [
+            "backup#1",
+            "backup#2",
+            "vpn-mac#1",
+            "meeting-room#2",
+            "account-lock#4"
+          ],
+          "vec": [
+            "backup#2",
+            "backup#1",
+            "backup#3",
+            "laptop-replace#3",
+            "laptop-replace#2",
+            "account-lock#3",
+            "laptop-replace#4",
+            "vpn-win#4",
+            "usb-policy#3",
+            "account-lock#1"
+          ],
+          "rrf": [
+            "backup#1",
+            "backup#2",
+            "vpn-mac#1",
+            "backup#3",
+            "meeting-room#2",
+            "laptop-replace#3",
+            "account-lock#4",
+            "laptop-replace#2",
+            "account-lock#3",
+            "laptop-replace#4"
+          ]
+        },
+        {
+          "q": "월말에 운영 반영이 막혀 있는 이유",
+          "gold": [
+            "deploy-freeze#1"
+          ],
+          "lex": [
+            "db-access#2",
+            "db-access#1",
+            "deploy-freeze#1",
+            "oncall#3",
+            "incident-sev#1",
+            "db-access#4",
+            "deploy-pipeline#1",
+            "db-access#3",
+            "deploy-pipeline#4"
+          ],
+          "vec": [
+            "deploy-freeze#1",
+            "deploy-pipeline#3",
+            "incident-sev#1",
+            "db-access#3",
+            "log-search#4",
+            "expense#1",
+            "k8s-quota#3",
+            "deploy-freeze#2",
+            "deploy-freeze#3",
+            "db-access#1"
+          ],
+          "rrf": [
+            "deploy-freeze#1",
+            "incident-sev#1",
+            "db-access#1",
+            "db-access#3",
+            "db-access#2",
+            "deploy-pipeline#3",
+            "oncall#3",
+            "log-search#4",
+            "db-access#4",
+            "expense#1"
+          ]
+        },
+        {
+          "q": "급한 보안 패치를 연말에 내보내야 해요",
+          "gold": [
+            "deploy-freeze#2"
+          ],
+          "lex": [
+            "wiki-guide#3",
+            "laptop-replace#3",
+            "usb-policy#2",
+            "log-search#1",
+            "corppass#1",
+            "deploy-freeze#2",
+            "corppass#2"
+          ],
+          "vec": [
+            "deploy-freeze#2",
+            "account-lock#3",
+            "account-lock#2",
+            "backup#1",
+            "usb-policy#2",
+            "deploy-freeze#1",
+            "corppass#1",
+            "deploy-pipeline#2",
+            "deploy-freeze#3",
+            "laptop-replace#3"
+          ],
+          "rrf": [
+            "deploy-freeze#2",
+            "usb-policy#2",
+            "laptop-replace#3",
+            "corppass#1",
+            "wiki-guide#3",
+            "account-lock#3",
+            "account-lock#2",
+            "log-search#1",
+            "backup#1",
+            "deploy-freeze#1"
+          ]
+        },
+        {
+          "q": "새벽에 호출 왔는데 못 받으면 어떻게 되나요",
+          "gold": [
+            "oncall#2"
+          ],
+          "lex": [
+            "oncall#2",
+            "oncall#4",
+            "laptop-replace#3",
+            "oncall#1",
+            "oncall#3"
+          ],
+          "vec": [
+            "alert-rules#4",
+            "oncall#2",
+            "account-lock#3",
+            "corppass#3",
+            "db-access#3",
+            "account-lock#1",
+            "oncall#3",
+            "account-lock#4",
+            "oncall#4",
+            "deploy-pipeline#3"
+          ],
+          "rrf": [
+            "oncall#2",
+            "oncall#4",
+            "oncall#3",
+            "alert-rules#4",
+            "laptop-replace#3",
+            "account-lock#3",
+            "oncall#1",
+            "corppass#3",
+            "db-access#3",
+            "account-lock#1"
+          ]
+        },
+        {
+          "q": "고객 서비스가 완전히 멈췄을 때 누구에게 언제 알려야 하나",
+          "gold": [
+            "incident-sev#2",
+            "incident-sev#1"
+          ],
+          "lex": [
+            "incident-sev#1",
+            "laptop-replace#4",
+            "deploy-pipeline#3",
+            "usb-policy#3",
+            "log-search#3",
+            "db-access#3",
+            "vpn-win#3",
+            "expense#3",
+            "meeting-room#3",
+            "log-search#4"
+          ],
+          "vec": [
+            "incident-sev#1",
+            "incident-sev#2",
+            "alert-rules#4",
+            "oncall#2",
+            "expense#1",
+            "account-lock#1",
+            "deploy-freeze#1",
+            "account-lock#3",
+            "alert-rules#2",
+            "alert-rules#3"
+          ],
+          "rrf": [
+            "incident-sev#1",
+            "laptop-replace#4",
+            "incident-sev#2",
+            "deploy-pipeline#3",
+            "alert-rules#4",
+            "usb-policy#3",
+            "oncall#2",
+            "log-search#3",
+            "expense#1",
+            "db-access#3"
+          ]
+        },
+        {
+          "q": "작업하는 동안 경보가 울리지 않게 하고 싶어요",
+          "gold": [
+            "alert-rules#2"
+          ],
+          "lex": [
+            "alert-rules#2",
+            "log-search#1",
+            "backup#1",
+            "usb-policy#2",
+            "account-lock#1"
+          ],
+          "vec": [
+            "alert-rules#2",
+            "alert-rules#4",
+            "alert-rules#3",
+            "alert-rules#1",
+            "oncall#3",
+            "k8s-quota#3",
+            "meeting-room#3",
+            "deploy-pipeline#3",
+            "deploy-freeze#3",
+            "deploy-freeze#1"
+          ],
+          "rrf": [
+            "alert-rules#2",
+            "log-search#1",
+            "alert-rules#4",
+            "backup#1",
+            "alert-rules#3",
+            "usb-policy#2",
+            "alert-rules#1",
+            "account-lock#1",
+            "oncall#3",
+            "k8s-quota#3"
+          ]
+        },
+        {
+          "q": "모니터링 경보가 하나도 안 오는데 정말 괜찮은 건가요",
+          "gold": [
+            "alert-rules#4"
+          ],
+          "lex": [
+            "alert-rules#4",
+            "oncall#3",
+            "alert-rules#1",
+            "alert-rules#3",
+            "incident-sev#1",
+            "account-lock#3",
+            "alert-rules#2"
+          ],
+          "vec": [
+            "alert-rules#4",
+            "alert-rules#2",
+            "alert-rules#1",
+            "alert-rules#3",
+            "deploy-pipeline#3",
+            "meeting-room#3",
+            "db-access#3",
+            "deploy-freeze#3",
+            "account-lock#1",
+            "incident-sev#3"
+          ],
+          "rrf": [
+            "alert-rules#4",
+            "alert-rules#1",
+            "alert-rules#3",
+            "alert-rules#2",
+            "oncall#3",
+            "incident-sev#1",
+            "deploy-pipeline#3",
+            "account-lock#3",
+            "meeting-room#3",
+            "db-access#3"
+          ]
+        },
+        {
+          "q": "운영 DB에서 데이터 좀 조회해야 합니다",
+          "gold": [
+            "db-access#2",
+            "db-access#1"
+          ],
+          "lex": [
+            "db-access#1",
+            "db-access#4",
+            "db-access#3",
+            "laptop-replace#3",
+            "deploy-freeze#1",
+            "deploy-pipeline#1",
+            "db-access#2",
+            "expense#2",
+            "deploy-pipeline#4",
+            "account-lock#2"
+          ],
+          "vec": [
+            "db-access#1",
+            "db-access#3",
+            "db-access#4",
+            "db-access#2",
+            "log-search#1",
+            "log-search#3",
+            "log-search#2",
+            "log-search#4",
+            "k8s-quota#3",
+            "k8s-quota#2"
+          ],
+          "rrf": [
+            "db-access#1",
+            "db-access#4",
+            "db-access#3",
+            "db-access#2",
+            "laptop-replace#3",
+            "deploy-freeze#1",
+            "log-search#1",
+            "deploy-pipeline#1",
+            "log-search#3",
+            "log-search#2"
+          ]
+        },
+        {
+          "q": "맥북 덮었다 열면 회사 연결이 끊겨요",
+          "gold": [
+            "vpn-mac#4"
+          ],
+          "lex": [
+            "backup#2",
+            "alert-rules#4",
+            "vpn-mac#4"
+          ],
+          "vec": [
+            "vpn-mac#4",
+            "vpn-mac#3",
+            "vpn-mac#1",
+            "vpn-mac#2",
+            "vpn-win#4",
+            "account-lock#1",
+            "laptop-replace#3",
+            "backup#4",
+            "account-lock#4",
+            "usb-policy#1"
+          ],
+          "rrf": [
+            "vpn-mac#4",
+            "backup#2",
+            "alert-rules#4",
+            "vpn-mac#3",
+            "vpn-mac#1",
+            "vpn-mac#2",
+            "vpn-win#4",
+            "account-lock#1",
+            "laptop-replace#3",
+            "backup#4"
+          ]
+        },
+        {
+          "q": "SecureLink 동시에 몇 대까지 접속 가능",
+          "gold": [
+            "vpn-win#3"
+          ],
+          "lex": [
+            "vpn-win#3",
+            "vpn-mac#1",
+            "vpn-mac#4",
+            "vpn-mac#3",
+            "vpn-win#1",
+            "vpn-win#4",
+            "vpn-mac#2",
+            "vpn-win#2"
+          ],
+          "vec": [
+            "vpn-win#2",
+            "vpn-win#3",
+            "vpn-mac#1",
+            "vpn-win#1",
+            "vpn-mac#3",
+            "vpn-mac#2",
+            "vpn-mac#4",
+            "vpn-win#4",
+            "backup#4",
+            "account-lock#2"
+          ],
+          "rrf": [
+            "vpn-win#3",
+            "vpn-mac#1",
+            "vpn-win#2",
+            "vpn-mac#3",
+            "vpn-win#1",
+            "vpn-mac#4",
+            "vpn-mac#2",
+            "vpn-win#4",
+            "backup#4",
+            "account-lock#2"
+          ]
+        },
+        {
+          "q": "CorpPass 숫자가 계속 틀리다고 나와요",
+          "gold": [
+            "corppass#3",
+            "vpn-win#3"
+          ],
+          "lex": [
+            "corppass#3",
+            "corppass#1",
+            "alert-rules#2",
+            "account-lock#4",
+            "account-lock#1",
+            "account-lock#2",
+            "vpn-mac#2",
+            "corppass#2"
+          ],
+          "vec": [
+            "corppass#1",
+            "corppass#3",
+            "account-lock#2",
+            "corppass#2",
+            "account-lock#3",
+            "vpn-win#2",
+            "vpn-win#3",
+            "account-lock#1",
+            "laptop-replace#3",
+            "backup#4"
+          ],
+          "rrf": [
+            "corppass#3",
+            "corppass#1",
+            "account-lock#2",
+            "corppass#2",
+            "account-lock#1",
+            "alert-rules#2",
+            "account-lock#4",
+            "account-lock#3",
+            "vpn-win#2",
+            "vpn-mac#2"
+          ]
+        },
+        {
+          "q": "Orbit에서 잘못 배포한 버전 되돌리기",
+          "gold": [
+            "deploy-pipeline#4"
+          ],
+          "lex": [
+            "deploy-pipeline#4",
+            "deploy-freeze#2",
+            "backup#2",
+            "vpn-win#1"
+          ],
+          "vec": [
+            "deploy-pipeline#4",
+            "deploy-pipeline#1",
+            "deploy-pipeline#3",
+            "deploy-freeze#2",
+            "deploy-pipeline#2",
+            "backup#2",
+            "deploy-freeze#1",
+            "laptop-replace#3",
+            "corppass#3",
+            "corppass#2"
+          ],
+          "rrf": [
+            "deploy-pipeline#4",
+            "deploy-freeze#2",
+            "backup#2",
+            "deploy-pipeline#1",
+            "deploy-pipeline#3",
+            "vpn-win#1",
+            "deploy-pipeline#2",
+            "deploy-freeze#1",
+            "laptop-replace#3",
+            "corppass#3"
+          ]
+        },
+        {
+          "q": "LogScope에서 두 달 전 로그 보기",
+          "gold": [
+            "log-search#1"
+          ],
+          "lex": [
+            "log-search#1",
+            "expense#1",
+            "deploy-freeze#1",
+            "vpn-mac#2",
+            "log-search#3",
+            "log-search#4",
+            "deploy-freeze#2",
+            "log-search#2",
+            "vpn-win#3"
+          ],
+          "vec": [
+            "log-search#1",
+            "log-search#2",
+            "log-search#4",
+            "log-search#3",
+            "backup#2",
+            "incident-sev#4",
+            "incident-sev#2",
+            "db-access#3",
+            "oncall#2",
+            "wiki-guide#2"
+          ],
+          "rrf": [
+            "log-search#1",
+            "log-search#4",
+            "log-search#3",
+            "log-search#2",
+            "expense#1",
+            "deploy-freeze#1",
+            "vpn-mac#2",
+            "backup#2",
+            "incident-sev#4",
+            "deploy-freeze#2"
+          ]
+        },
+        {
+          "q": "CorpSync 용량 다 차면 어떻게 되나",
+          "gold": [
+            "backup#4"
+          ],
+          "lex": [
+            "backup#4",
+            "vpn-mac#2"
+          ],
+          "vec": [
+            "backup#4",
+            "laptop-replace#3",
+            "corppass#1",
+            "backup#3",
+            "deploy-pipeline#4",
+            "deploy-pipeline#2",
+            "k8s-quota#3",
+            "vpn-win#2",
+            "vpn-mac#4",
+            "account-lock#3"
+          ],
+          "rrf": [
+            "backup#4",
+            "vpn-mac#2",
+            "laptop-replace#3",
+            "corppass#1",
+            "backup#3",
+            "deploy-pipeline#4",
+            "deploy-pipeline#2",
+            "k8s-quota#3",
+            "vpn-win#2",
+            "vpn-mac#4"
+          ]
+        },
+        {
+          "q": "DBGate 조회 결과 엑셀로 받기",
+          "gold": [
+            "db-access#4"
+          ],
+          "lex": [
+            "db-access#4",
+            "db-access#3"
+          ],
+          "vec": [
+            "db-access#4",
+            "db-access#1",
+            "db-access#3",
+            "log-search#4",
+            "db-access#2",
+            "log-search#2",
+            "log-search#1",
+            "backup#2",
+            "log-search#3",
+            "usb-policy#3"
+          ],
+          "rrf": [
+            "db-access#4",
+            "db-access#3",
+            "db-access#1",
+            "log-search#4",
+            "db-access#2",
+            "log-search#2",
+            "log-search#1",
+            "backup#2",
+            "log-search#3",
+            "usb-policy#3"
+          ]
+        },
+        {
+          "q": "pod가 OOMKilled로 계속 죽어요",
+          "gold": [
+            "k8s-quota#3"
+          ],
+          "lex": [
+            "k8s-quota#3",
+            "alert-rules#2",
+            "account-lock#4",
+            "account-lock#1"
+          ],
+          "vec": [
+            "k8s-quota#3",
+            "vpn-mac#4",
+            "account-lock#4",
+            "vpn-mac#3",
+            "account-lock#1",
+            "alert-rules#3",
+            "deploy-pipeline#3",
+            "log-search#3",
+            "vpn-win#3",
+            "vpn-win#2"
+          ],
+          "rrf": [
+            "k8s-quota#3",
+            "account-lock#4",
+            "account-lock#1",
+            "alert-rules#2",
+            "vpn-mac#4",
+            "vpn-mac#3",
+            "alert-rules#3",
+            "deploy-pipeline#3",
+            "log-search#3",
+            "vpn-win#3"
+          ]
+        },
+        {
+          "q": "USB로 고객 자료 옮겨도 되나요",
+          "gold": [
+            "usb-policy#3",
+            "usb-policy#1"
+          ],
+          "lex": [
+            "incident-sev#1",
+            "usb-policy#3",
+            "log-search#3"
+          ],
+          "vec": [
+            "usb-policy#1",
+            "laptop-replace#3",
+            "usb-policy#3",
+            "account-lock#3",
+            "backup#3",
+            "backup#1",
+            "backup#4",
+            "usb-policy#2",
+            "backup#2",
+            "db-access#1"
+          ],
+          "rrf": [
+            "usb-policy#3",
+            "incident-sev#1",
+            "usb-policy#1",
+            "laptop-replace#3",
+            "log-search#3",
+            "account-lock#3",
+            "backup#3",
+            "backup#1",
+            "backup#4",
+            "usb-policy#2"
+          ]
+        },
+        {
+          "q": "SEV2 장애 사후 검토는 언제까지",
+          "gold": [
+            "incident-sev#4"
+          ],
+          "lex": [
+            "incident-sev#4",
+            "usb-policy#3",
+            "incident-sev#3",
+            "incident-sev#2",
+            "db-access#1",
+            "oncall#2",
+            "oncall#3",
+            "deploy-freeze#2",
+            "incident-sev#1"
+          ],
+          "vec": [
+            "incident-sev#4",
+            "incident-sev#2",
+            "incident-sev#1",
+            "incident-sev#3",
+            "oncall#2",
+            "usb-policy#2",
+            "log-search#1",
+            "backup#1",
+            "laptop-replace#1",
+            "deploy-freeze#1"
+          ],
+          "rrf": [
+            "incident-sev#4",
+            "incident-sev#2",
+            "incident-sev#3",
+            "oncall#2",
+            "incident-sev#1",
+            "usb-policy#3",
+            "db-access#1",
+            "usb-policy#2",
+            "oncall#3",
+            "log-search#1"
+          ]
+        },
+        {
+          "q": "노트북 바꿀 때 USB 없이 파일 옮기는 법",
+          "gold": [
+            "laptop-replace#3"
+          ],
+          "lex": [
+            "log-search#4",
+            "corppass#2",
+            "usb-policy#1",
+            "laptop-replace#2",
+            "backup#1",
+            "backup#2",
+            "laptop-replace#1",
+            "laptop-replace#4",
+            "meeting-room#2",
+            "backup#4"
+          ],
+          "vec": [
+            "laptop-replace#3",
+            "laptop-replace#4",
+            "laptop-replace#2",
+            "laptop-replace#1",
+            "backup#3",
+            "usb-policy#1",
+            "meeting-room#3",
+            "meeting-room#2",
+            "corppass#2",
+            "account-lock#3"
+          ],
+          "rrf": [
+            "laptop-replace#2",
+            "usb-policy#1",
+            "laptop-replace#4",
+            "corppass#2",
+            "laptop-replace#1",
+            "meeting-room#2",
+            "log-search#4",
+            "laptop-replace#3",
+            "backup#1",
+            "backup#3"
+          ]
+        },
+        {
+          "q": "위키 문서가 오래됐다고 표시되는 기준",
+          "gold": [
+            "wiki-guide#2"
+          ],
+          "lex": [
+            "incident-sev#2",
+            "wiki-guide#1",
+            "wiki-guide#3",
+            "incident-sev#4",
+            "wiki-guide#2",
+            "incident-sev#3",
+            "incident-sev#1"
+          ],
+          "vec": [
+            "wiki-guide#2",
+            "log-search#4",
+            "wiki-guide#3",
+            "incident-sev#4",
+            "wiki-guide#1",
+            "log-search#1",
+            "laptop-replace#4",
+            "deploy-freeze#2",
+            "db-access#3",
+            "alert-rules#3"
+          ],
+          "rrf": [
+            "wiki-guide#2",
+            "wiki-guide#3",
+            "wiki-guide#1",
+            "incident-sev#4",
+            "incident-sev#2",
+            "log-search#4",
+            "incident-sev#3",
+            "log-search#1",
+            "incident-sev#1",
+            "laptop-replace#4"
+          ]
+        },
+        {
+          "q": "회의실 예약이 저절로 취소됐어요",
+          "gold": [
+            "meeting-room#1"
+          ],
+          "lex": [
+            "meeting-room#1"
+          ],
+          "vec": [
+            "meeting-room#1",
+            "account-lock#3",
+            "db-access#3",
+            "deploy-freeze#2",
+            "incident-sev#1",
+            "account-lock#1",
+            "oncall#2",
+            "laptop-replace#4",
+            "deploy-freeze#1",
+            "laptop-replace#3"
+          ],
+          "rrf": [
+            "meeting-room#1",
+            "account-lock#3",
+            "db-access#3",
+            "deploy-freeze#2",
+            "incident-sev#1",
+            "account-lock#1",
+            "oncall#2",
+            "laptop-replace#4",
+            "deploy-freeze#1",
+            "laptop-replace#3"
+          ]
+        },
+        {
+          "q": "SecureLink 동시에 몇 대까지 접속 가능",
+          "gold": [],
+          "lex": [
+            "vpn-win#3",
+            "vpn-mac#1",
+            "vpn-mac#4",
+            "vpn-mac#3",
+            "vpn-win#1",
+            "vpn-win#4",
+            "vpn-mac#2",
+            "vpn-win#2"
+          ],
+          "vec": [
+            "vpn-win#2",
+            "vpn-win#3",
+            "vpn-mac#1",
+            "vpn-win#1",
+            "vpn-mac#3",
+            "vpn-mac#2",
+            "vpn-mac#4",
+            "vpn-win#4",
+            "backup#4",
+            "account-lock#2"
+          ],
+          "rrf": [
+            "vpn-win#3",
+            "vpn-mac#1",
+            "vpn-win#2",
+            "vpn-mac#3",
+            "vpn-win#1",
+            "vpn-mac#4",
+            "vpn-mac#2",
+            "vpn-win#4",
+            "backup#4",
+            "account-lock#2"
+          ]
+        },
+        {
+          "q": "운영 DB에서 데이터 좀 조회해야 합니다",
+          "gold": [],
+          "lex": [
+            "db-access#1",
+            "db-access#4",
+            "db-access#3",
+            "laptop-replace#3",
+            "deploy-freeze#1",
+            "deploy-pipeline#1",
+            "db-access#2",
+            "expense#2",
+            "deploy-pipeline#4",
+            "account-lock#2"
+          ],
+          "vec": [
+            "db-access#1",
+            "db-access#3",
+            "db-access#4",
+            "db-access#2",
+            "log-search#1",
+            "log-search#3",
+            "log-search#2",
+            "log-search#4",
+            "k8s-quota#3",
+            "k8s-quota#2"
+          ],
+          "rrf": [
+            "db-access#1",
+            "db-access#4",
+            "db-access#3",
+            "db-access#2",
+            "laptop-replace#3",
+            "deploy-freeze#1",
+            "log-search#1",
+            "deploy-pipeline#1",
+            "log-search#3",
+            "log-search#2"
+          ]
+        },
+        {
+          "q": "Orbit에서 잘못 배포한 버전 되돌리기",
+          "gold": [],
+          "lex": [
+            "deploy-pipeline#4",
+            "deploy-freeze#2",
+            "backup#2",
+            "vpn-win#1"
+          ],
+          "vec": [
+            "deploy-pipeline#4",
+            "deploy-pipeline#1",
+            "deploy-pipeline#3",
+            "deploy-freeze#2",
+            "deploy-pipeline#2",
+            "backup#2",
+            "deploy-freeze#1",
+            "laptop-replace#3",
+            "corppass#3",
+            "corppass#2"
+          ],
+          "rrf": [
+            "deploy-pipeline#4",
+            "deploy-freeze#2",
+            "backup#2",
+            "deploy-pipeline#1",
+            "deploy-pipeline#3",
+            "vpn-win#1",
+            "deploy-pipeline#2",
+            "deploy-freeze#1",
+            "laptop-replace#3",
+            "corppass#3"
+          ]
+        },
+        {
+          "q": "CorpSync 용량 다 차면 어떻게 되나",
+          "gold": [],
+          "lex": [
+            "backup#4",
+            "vpn-mac#2"
+          ],
+          "vec": [
+            "backup#4",
+            "laptop-replace#3",
+            "corppass#1",
+            "backup#3",
+            "deploy-pipeline#4",
+            "deploy-pipeline#2",
+            "k8s-quota#3",
+            "vpn-win#2",
+            "vpn-mac#4",
+            "account-lock#3"
+          ],
+          "rrf": [
+            "backup#4",
+            "vpn-mac#2",
+            "laptop-replace#3",
+            "corppass#1",
+            "backup#3",
+            "deploy-pipeline#4",
+            "deploy-pipeline#2",
+            "k8s-quota#3",
+            "vpn-win#2",
+            "vpn-mac#4"
+          ]
+        },
+        {
+          "q": "새벽에 호출 왔는데 못 받으면 어떻게 되나요",
+          "gold": [],
+          "lex": [
+            "oncall#2",
+            "oncall#4",
+            "laptop-replace#3",
+            "oncall#1",
+            "oncall#3"
+          ],
+          "vec": [
+            "alert-rules#4",
+            "oncall#2",
+            "account-lock#3",
+            "corppass#3",
+            "db-access#3",
+            "account-lock#1",
+            "oncall#3",
+            "account-lock#4",
+            "oncall#4",
+            "deploy-pipeline#3"
+          ],
+          "rrf": [
+            "oncall#2",
+            "oncall#4",
+            "oncall#3",
+            "alert-rules#4",
+            "laptop-replace#3",
+            "account-lock#3",
+            "oncall#1",
+            "corppass#3",
+            "db-access#3",
+            "account-lock#1"
+          ]
+        },
+        {
+          "q": "SEV2 장애 사후 검토는 언제까지",
+          "gold": [],
+          "lex": [
+            "incident-sev#4",
+            "usb-policy#3",
+            "incident-sev#3",
+            "incident-sev#2",
+            "db-access#1",
+            "oncall#2",
+            "oncall#3",
+            "deploy-freeze#2",
+            "incident-sev#1"
+          ],
+          "vec": [
+            "incident-sev#4",
+            "incident-sev#2",
+            "incident-sev#1",
+            "incident-sev#3",
+            "oncall#2",
+            "usb-policy#2",
+            "log-search#1",
+            "backup#1",
+            "laptop-replace#1",
+            "deploy-freeze#1"
+          ],
+          "rrf": [
+            "incident-sev#4",
+            "incident-sev#2",
+            "incident-sev#3",
+            "oncall#2",
+            "incident-sev#1",
+            "usb-policy#3",
+            "db-access#1",
+            "usb-policy#2",
+            "oncall#3",
+            "log-search#1"
+          ]
+        },
+        {
+          "q": "회의실 예약이 저절로 취소됐어요",
+          "gold": [],
+          "lex": [
+            "meeting-room#1"
+          ],
+          "vec": [
+            "meeting-room#1",
+            "account-lock#3",
+            "db-access#3",
+            "deploy-freeze#2",
+            "incident-sev#1",
+            "account-lock#1",
+            "oncall#2",
+            "laptop-replace#4",
+            "deploy-freeze#1",
+            "laptop-replace#3"
+          ],
+          "rrf": [
+            "meeting-room#1",
+            "account-lock#3",
+            "db-access#3",
+            "deploy-freeze#2",
+            "incident-sev#1",
+            "account-lock#1",
+            "oncall#2",
+            "laptop-replace#4",
+            "deploy-freeze#1",
+            "laptop-replace#3"
+          ]
+        },
+        {
+          "q": "사내 식당 이번 주 메뉴 알려줘",
+          "gold": [],
+          "lex": [
+            "oncall#1",
+            "vpn-win#4",
+            "vpn-win#1",
+            "account-lock#2",
+            "corppass#1",
+            "vpn-mac#2",
+            "vpn-win#2",
+            "vpn-mac#1",
+            "wiki-guide#1",
+            "wiki-guide#3"
+          ],
+          "vec": [
+            "vpn-win#4",
+            "k8s-quota#2",
+            "oncall#1",
+            "wiki-guide#2",
+            "expense#2",
+            "account-lock#2",
+            "oncall#4",
+            "incident-sev#2",
+            "k8s-quota#1",
+            "oncall#3"
+          ],
+          "rrf": [
+            "vpn-win#4",
+            "oncall#1",
+            "account-lock#2",
+            "k8s-quota#2",
+            "vpn-win#1",
+            "wiki-guide#2",
+            "corppass#1",
+            "expense#2",
+            "vpn-mac#2",
+            "vpn-win#2"
+          ]
+        }
+      ]
+    },
+    "embeddinggemma-2:270m": {
+      "dim": 768,
+      "build_ms": 1560.6,
+      "rows": [
+        {
+          "q": "SL-2040",
+          "gold": [
+            "vpn-win#3"
+          ],
+          "lex": [
+            "vpn-win#3",
+            "vpn-mac#3"
+          ],
+          "vec": [
+            "vpn-win#3",
+            "vpn-mac#3",
+            "alert-rules#2",
+            "wiki-guide#2",
+            "alert-rules#3",
+            "log-search#2",
+            "alert-rules#4",
+            "vpn-win#4",
+            "db-access#3",
+            "oncall#3"
+          ],
+          "rrf": [
+            "vpn-win#3",
+            "vpn-mac#3",
+            "alert-rules#2",
+            "wiki-guide#2",
+            "alert-rules#3",
+            "log-search#2",
+            "alert-rules#4",
+            "vpn-win#4",
+            "db-access#3",
+            "oncall#3"
+          ]
+        },
+        {
+          "q": "SL-5010 오류",
+          "gold": [
+            "vpn-mac#3"
+          ],
+          "lex": [
+            "vpn-mac#3",
+            "vpn-win#3"
+          ],
+          "vec": [
+            "vpn-mac#3",
+            "vpn-win#3",
+            "alert-rules#2",
+            "alert-rules#4",
+            "alert-rules#3",
+            "log-search#2",
+            "oncall#3",
+            "db-access#3",
+            "usb-policy#1",
+            "log-search#4"
+          ],
+          "rrf": [
+            "vpn-mac#3",
+            "vpn-win#3",
+            "alert-rules#2",
+            "alert-rules#4",
+            "alert-rules#3",
+            "log-search#2",
+            "oncall#3",
+            "db-access#3",
+            "usb-policy#1",
+            "log-search#4"
+          ]
+        },
+        {
+          "q": "ORB-402",
+          "gold": [
+            "deploy-pipeline#3"
+          ],
+          "lex": [
+            "deploy-pipeline#3"
+          ],
+          "vec": [
+            "deploy-pipeline#3",
+            "deploy-pipeline#2",
+            "deploy-pipeline#1",
+            "deploy-pipeline#4",
+            "k8s-quota#3",
+            "deploy-freeze#1",
+            "deploy-freeze#2",
+            "db-access#3",
+            "log-search#4",
+            "db-access#4"
+          ],
+          "rrf": [
+            "deploy-pipeline#3",
+            "deploy-pipeline#2",
+            "deploy-pipeline#1",
+            "deploy-pipeline#4",
+            "k8s-quota#3",
+            "deploy-freeze#1",
+            "deploy-freeze#2",
+            "db-access#3",
+            "log-search#4",
+            "db-access#4"
+          ]
+        },
+        {
+          "q": "ORB-409 배포",
+          "gold": [
+            "deploy-pipeline#3"
+          ],
+          "lex": [
+            "deploy-pipeline#3",
+            "deploy-pipeline#1",
+            "deploy-pipeline#2",
+            "deploy-pipeline#4",
+            "deploy-freeze#3",
+            "deploy-freeze#1",
+            "deploy-freeze#2"
+          ],
+          "vec": [
+            "deploy-pipeline#3",
+            "deploy-pipeline#1",
+            "deploy-pipeline#2",
+            "deploy-pipeline#4",
+            "deploy-freeze#1",
+            "deploy-freeze#2",
+            "k8s-quota#3",
+            "db-access#4",
+            "db-access#3",
+            "log-search#4"
+          ],
+          "rrf": [
+            "deploy-pipeline#3",
+            "deploy-pipeline#1",
+            "deploy-pipeline#2",
+            "deploy-pipeline#4",
+            "deploy-freeze#1",
+            "deploy-freeze#2",
+            "deploy-freeze#3",
+            "k8s-quota#3",
+            "db-access#4",
+            "db-access#3"
+          ]
+        },
+        {
+          "q": "DBG-110",
+          "gold": [
+            "db-access#3"
+          ],
+          "lex": [
+            "db-access#3"
+          ],
+          "vec": [
+            "db-access#3",
+            "oncall#3",
+            "db-access#1",
+            "log-search#3",
+            "deploy-pipeline#2",
+            "log-search#2",
+            "backup#4",
+            "log-search#4",
+            "backup#1",
+            "usb-policy#1"
+          ],
+          "rrf": [
+            "db-access#3",
+            "oncall#3",
+            "db-access#1",
+            "log-search#3",
+            "deploy-pipeline#2",
+            "log-search#2",
+            "backup#4",
+            "log-search#4",
+            "backup#1",
+            "usb-policy#1"
+          ]
+        },
+        {
+          "q": "orbit.yaml timeout_seconds",
+          "gold": [
+            "deploy-pipeline#2",
+            "deploy-pipeline#3"
+          ],
+          "lex": [
+            "deploy-pipeline#2"
+          ],
+          "vec": [
+            "deploy-pipeline#2",
+            "deploy-pipeline#3",
+            "deploy-pipeline#1",
+            "k8s-quota#3",
+            "deploy-pipeline#4",
+            "deploy-freeze#1",
+            "usb-policy#2",
+            "deploy-freeze#2",
+            "log-search#4",
+            "db-access#2"
+          ],
+          "rrf": [
+            "deploy-pipeline#2",
+            "deploy-pipeline#3",
+            "deploy-pipeline#1",
+            "k8s-quota#3",
+            "deploy-pipeline#4",
+            "deploy-freeze#1",
+            "usb-policy#2",
+            "deploy-freeze#2",
+            "log-search#4",
+            "db-access#2"
+          ]
+        },
+        {
+          "q": "ipconfig /flushdns",
+          "gold": [
+            "vpn-win#4"
+          ],
+          "lex": [
+            "vpn-win#4"
+          ],
+          "vec": [
+            "vpn-win#4",
+            "vpn-mac#4",
+            "vpn-mac#2",
+            "vpn-win#2",
+            "alert-rules#4",
+            "deploy-pipeline#2",
+            "account-lock#4",
+            "backup#1",
+            "vpn-mac#3",
+            "backup#3"
+          ],
+          "rrf": [
+            "vpn-win#4",
+            "vpn-mac#4",
+            "vpn-mac#2",
+            "vpn-win#2",
+            "alert-rules#4",
+            "deploy-pipeline#2",
+            "account-lock#4",
+            "backup#1",
+            "vpn-mac#3",
+            "backup#3"
+          ]
+        },
+        {
+          "q": "trace_id 검색",
+          "gold": [
+            "log-search#3"
+          ],
+          "lex": [
+            "log-search#2",
+            "wiki-guide#3",
+            "log-search#3",
+            "log-search#4",
+            "log-search#1",
+            "wiki-guide#2"
+          ],
+          "vec": [
+            "log-search#3",
+            "log-search#4",
+            "log-search#2",
+            "log-search#1",
+            "wiki-guide#2",
+            "db-access#4",
+            "expense#2",
+            "account-lock#4",
+            "account-lock#2",
+            "backup#2"
+          ],
+          "rrf": [
+            "log-search#2",
+            "log-search#3",
+            "log-search#4",
+            "log-search#1",
+            "wiki-guide#2",
+            "wiki-guide#3",
+            "db-access#4",
+            "expense#2",
+            "account-lock#4",
+            "account-lock#2"
+          ]
+        },
+        {
+          "q": "exceeded quota",
+          "gold": [
+            "k8s-quota#3"
+          ],
+          "lex": [
+            "k8s-quota#3"
+          ],
+          "vec": [
+            "k8s-quota#3",
+            "alert-rules#3",
+            "k8s-quota#1",
+            "deploy-freeze#2",
+            "k8s-quota#2",
+            "log-search#4",
+            "usb-policy#3",
+            "deploy-freeze#3",
+            "alert-rules#1",
+            "alert-rules#4"
+          ],
+          "rrf": [
+            "k8s-quota#3",
+            "alert-rules#3",
+            "k8s-quota#1",
+            "deploy-freeze#2",
+            "k8s-quota#2",
+            "log-search#4",
+            "usb-policy#3",
+            "deploy-freeze#3",
+            "alert-rules#1",
+            "alert-rules#4"
+          ]
+        },
+        {
+          "q": "MeetBar 공유 코드",
+          "gold": [
+            "meeting-room#2"
+          ],
+          "lex": [
+            "meeting-room#2",
+            "meeting-room#3",
+            "backup#1",
+            "account-lock#4",
+            "backup#2"
+          ],
+          "vec": [
+            "meeting-room#2",
+            "meeting-room#3",
+            "account-lock#2",
+            "corppass#1",
+            "expense#2",
+            "log-search#4",
+            "alert-rules#1",
+            "alert-rules#4",
+            "account-lock#4",
+            "alert-rules#3"
+          ],
+          "rrf": [
+            "meeting-room#2",
+            "meeting-room#3",
+            "account-lock#4",
+            "backup#1",
+            "account-lock#2",
+            "corppass#1",
+            "backup#2",
+            "expense#2",
+            "log-search#4",
+            "alert-rules#1"
+          ]
+        },
+        {
+          "q": "Spendly 정산 기한",
+          "gold": [
+            "expense#1"
+          ],
+          "lex": [
+            "expense#1",
+            "expense#3",
+            "expense#2",
+            "deploy-freeze#1"
+          ],
+          "vec": [
+            "expense#1",
+            "expense#2",
+            "expense#3",
+            "deploy-freeze#1",
+            "deploy-freeze#2",
+            "alert-rules#3",
+            "deploy-freeze#3",
+            "deploy-pipeline#1",
+            "oncall#4",
+            "oncall#3"
+          ],
+          "rrf": [
+            "expense#1",
+            "expense#3",
+            "expense#2",
+            "deploy-freeze#1",
+            "deploy-freeze#2",
+            "alert-rules#3",
+            "deploy-freeze#3",
+            "deploy-pipeline#1",
+            "oncall#4",
+            "oncall#3"
+          ]
+        },
+        {
+          "q": "PageRota 교대",
+          "gold": [
+            "oncall#1",
+            "oncall#3"
+          ],
+          "lex": [
+            "oncall#3"
+          ],
+          "vec": [
+            "oncall#4",
+            "oncall#1",
+            "oncall#3",
+            "oncall#2",
+            "wiki-guide#2",
+            "corppass#2",
+            "vpn-mac#2",
+            "vpn-win#4",
+            "account-lock#2",
+            "laptop-replace#2"
+          ],
+          "rrf": [
+            "oncall#3",
+            "oncall#4",
+            "oncall#1",
+            "oncall#2",
+            "wiki-guide#2",
+            "corppass#2",
+            "vpn-mac#2",
+            "vpn-win#4",
+            "account-lock#2",
+            "laptop-replace#2"
+          ]
+        },
+        {
+          "q": "집에서 회사망 붙었는데 위키가 안 열려요",
+          "gold": [
+            "vpn-win#4"
+          ],
+          "lex": [
+            "oncall#3",
+            "incident-sev#1",
+            "account-lock#3"
+          ],
+          "vec": [
+            "wiki-guide#3",
+            "wiki-guide#2",
+            "vpn-win#4",
+            "wiki-guide#1",
+            "account-lock#1",
+            "vpn-win#2",
+            "account-lock#3",
+            "account-lock#2",
+            "vpn-mac#2",
+            "account-lock#4"
+          ],
+          "rrf": [
+            "account-lock#3",
+            "oncall#3",
+            "wiki-guide#3",
+            "incident-sev#1",
+            "wiki-guide#2",
+            "vpn-win#4",
+            "wiki-guide#1",
+            "account-lock#1",
+            "vpn-win#2",
+            "account-lock#2"
+          ]
+        },
+        {
+          "q": "휴대폰 새로 샀는데 인증번호 앱은 어떻게 옮기나요",
+          "gold": [
+            "corppass#2"
+          ],
+          "lex": [
+            "corppass#3",
+            "vpn-win#3",
+            "corppass#1",
+            "account-lock#4",
+            "account-lock#1",
+            "corppass#2"
+          ],
+          "vec": [
+            "corppass#1",
+            "corppass#2",
+            "corppass#3",
+            "account-lock#4",
+            "account-lock#2",
+            "account-lock#3",
+            "vpn-win#2",
+            "account-lock#1",
+            "vpn-win#3",
+            "usb-policy#3"
+          ],
+          "rrf": [
+            "corppass#3",
+            "corppass#1",
+            "corppass#2",
+            "account-lock#4",
+            "vpn-win#3",
+            "account-lock#1",
+            "account-lock#2",
+            "account-lock#3",
+            "vpn-win#2",
+            "usb-policy#3"
+          ]
+        },
+        {
+          "q": "비번을 바꿨는데도 자꾸 로그인이 막혀요",
+          "gold": [
+            "account-lock#4",
+            "account-lock#1"
+          ],
+          "lex": [],
+          "vec": [
+            "account-lock#1",
+            "account-lock#2",
+            "account-lock#4",
+            "log-search#1",
+            "log-search#4",
+            "vpn-win#3",
+            "account-lock#3",
+            "alert-rules#3",
+            "log-search#3",
+            "usb-policy#1"
+          ],
+          "rrf": [
+            "account-lock#1",
+            "account-lock#2",
+            "account-lock#4",
+            "log-search#1",
+            "log-search#4",
+            "vpn-win#3",
+            "account-lock#3",
+            "alert-rules#3",
+            "log-search#3",
+            "usb-policy#1"
+          ]
+        },
+        {
+          "q": "실수로 공유 폴더에서 파일을 지웠어요",
+          "gold": [
+            "backup#2",
+            "backup#1"
+          ],
+          "lex": [
+            "backup#1",
+            "backup#2",
+            "vpn-mac#1",
+            "meeting-room#2",
+            "account-lock#4"
+          ],
+          "vec": [
+            "backup#2",
+            "backup#3",
+            "backup#1",
+            "laptop-replace#3",
+            "vpn-win#4",
+            "usb-policy#3",
+            "db-access#4",
+            "usb-policy#1",
+            "wiki-guide#1",
+            "backup#4"
+          ],
+          "rrf": [
+            "backup#2",
+            "backup#1",
+            "backup#3",
+            "vpn-mac#1",
+            "meeting-room#2",
+            "laptop-replace#3",
+            "account-lock#4",
+            "vpn-win#4",
+            "usb-policy#3",
+            "db-access#4"
+          ]
+        },
+        {
+          "q": "월말에 운영 반영이 막혀 있는 이유",
+          "gold": [
+            "deploy-freeze#1"
+          ],
+          "lex": [
+            "db-access#2",
+            "db-access#1",
+            "deploy-freeze#1",
+            "oncall#3",
+            "incident-sev#1",
+            "db-access#4",
+            "deploy-pipeline#1",
+            "db-access#3",
+            "deploy-pipeline#4"
+          ],
+          "vec": [
+            "db-access#3",
+            "db-access#4",
+            "incident-sev#2",
+            "deploy-freeze#1",
+            "alert-rules#3",
+            "deploy-freeze#2",
+            "incident-sev#4",
+            "backup#1",
+            "expense#1",
+            "deploy-freeze#3"
+          ],
+          "rrf": [
+            "deploy-freeze#1",
+            "db-access#4",
+            "db-access#3",
+            "db-access#2",
+            "db-access#1",
+            "incident-sev#2",
+            "oncall#3",
+            "incident-sev#1",
+            "alert-rules#3",
+            "deploy-freeze#2"
+          ]
+        },
+        {
+          "q": "급한 보안 패치를 연말에 내보내야 해요",
+          "gold": [
+            "deploy-freeze#2"
+          ],
+          "lex": [
+            "wiki-guide#3",
+            "laptop-replace#3",
+            "usb-policy#2",
+            "log-search#1",
+            "corppass#1",
+            "deploy-freeze#2",
+            "corppass#2"
+          ],
+          "vec": [
+            "account-lock#2",
+            "usb-policy#2",
+            "expense#2",
+            "vpn-win#2",
+            "deploy-freeze#2",
+            "corppass#2",
+            "usb-policy#1",
+            "corppass#1",
+            "usb-policy#3",
+            "vpn-win#3"
+          ],
+          "rrf": [
+            "usb-policy#2",
+            "deploy-freeze#2",
+            "corppass#1",
+            "corppass#2",
+            "wiki-guide#3",
+            "account-lock#2",
+            "laptop-replace#3",
+            "expense#2",
+            "log-search#1",
+            "vpn-win#2"
+          ]
+        },
+        {
+          "q": "새벽에 호출 왔는데 못 받으면 어떻게 되나요",
+          "gold": [
+            "oncall#2"
+          ],
+          "lex": [
+            "oncall#2",
+            "oncall#4",
+            "laptop-replace#3",
+            "oncall#1",
+            "oncall#3"
+          ],
+          "vec": [
+            "oncall#3",
+            "alert-rules#4",
+            "oncall#4",
+            "oncall#1",
+            "alert-rules#3",
+            "oncall#2",
+            "alert-rules#1",
+            "account-lock#3",
+            "alert-rules#2",
+            "deploy-freeze#3"
+          ],
+          "rrf": [
+            "oncall#4",
+            "oncall#3",
+            "oncall#2",
+            "oncall#1",
+            "alert-rules#4",
+            "laptop-replace#3",
+            "alert-rules#3",
+            "alert-rules#1",
+            "account-lock#3",
+            "alert-rules#2"
+          ]
+        },
+        {
+          "q": "고객 서비스가 완전히 멈췄을 때 누구에게 언제 알려야 하나",
+          "gold": [
+            "incident-sev#2",
+            "incident-sev#1"
+          ],
+          "lex": [
+            "incident-sev#1",
+            "laptop-replace#4",
+            "deploy-pipeline#3",
+            "usb-policy#3",
+            "log-search#3",
+            "db-access#3",
+            "vpn-win#3",
+            "expense#3",
+            "meeting-room#3",
+            "log-search#4"
+          ],
+          "vec": [
+            "alert-rules#3",
+            "deploy-freeze#2",
+            "alert-rules#1",
+            "incident-sev#2",
+            "oncall#3",
+            "incident-sev#1",
+            "vpn-win#3",
+            "oncall#2",
+            "alert-rules#4",
+            "log-search#4"
+          ],
+          "rrf": [
+            "incident-sev#1",
+            "vpn-win#3",
+            "log-search#4",
+            "alert-rules#3",
+            "laptop-replace#4",
+            "deploy-freeze#2",
+            "deploy-pipeline#3",
+            "alert-rules#1",
+            "usb-policy#3",
+            "incident-sev#2"
+          ]
+        },
+        {
+          "q": "작업하는 동안 경보가 울리지 않게 하고 싶어요",
+          "gold": [
+            "alert-rules#2"
+          ],
+          "lex": [
+            "alert-rules#2",
+            "log-search#1",
+            "backup#1",
+            "usb-policy#2",
+            "account-lock#1"
+          ],
+          "vec": [
+            "alert-rules#3",
+            "alert-rules#2",
+            "oncall#3",
+            "alert-rules#4",
+            "deploy-freeze#3",
+            "account-lock#4",
+            "incident-sev#4",
+            "oncall#2",
+            "oncall#4",
+            "alert-rules#1"
+          ],
+          "rrf": [
+            "alert-rules#2",
+            "alert-rules#3",
+            "log-search#1",
+            "backup#1",
+            "oncall#3",
+            "usb-policy#2",
+            "alert-rules#4",
+            "account-lock#1",
+            "deploy-freeze#3",
+            "account-lock#4"
+          ]
+        },
+        {
+          "q": "모니터링 경보가 하나도 안 오는데 정말 괜찮은 건가요",
+          "gold": [
+            "alert-rules#4"
+          ],
+          "lex": [
+            "alert-rules#4",
+            "oncall#3",
+            "alert-rules#1",
+            "alert-rules#3",
+            "incident-sev#1",
+            "account-lock#3",
+            "alert-rules#2"
+          ],
+          "vec": [
+            "alert-rules#4",
+            "alert-rules#3",
+            "alert-rules#2",
+            "alert-rules#1",
+            "laptop-replace#2",
+            "db-access#3",
+            "deploy-freeze#3",
+            "oncall#3",
+            "meeting-room#3",
+            "vpn-win#3"
+          ],
+          "rrf": [
+            "alert-rules#4",
+            "alert-rules#3",
+            "alert-rules#1",
+            "oncall#3",
+            "alert-rules#2",
+            "incident-sev#1",
+            "laptop-replace#2",
+            "account-lock#3",
+            "db-access#3",
+            "deploy-freeze#3"
+          ]
+        },
+        {
+          "q": "운영 DB에서 데이터 좀 조회해야 합니다",
+          "gold": [
+            "db-access#2",
+            "db-access#1"
+          ],
+          "lex": [
+            "db-access#1",
+            "db-access#4",
+            "db-access#3",
+            "laptop-replace#3",
+            "deploy-freeze#1",
+            "deploy-pipeline#1",
+            "db-access#2",
+            "expense#2",
+            "deploy-pipeline#4",
+            "account-lock#2"
+          ],
+          "vec": [
+            "db-access#4",
+            "db-access#3",
+            "db-access#1",
+            "db-access#2",
+            "log-search#4",
+            "deploy-pipeline#4",
+            "log-search#1",
+            "backup#2",
+            "log-search#3",
+            "wiki-guide#2"
+          ],
+          "rrf": [
+            "db-access#4",
+            "db-access#1",
+            "db-access#3",
+            "db-access#2",
+            "deploy-pipeline#4",
+            "laptop-replace#3",
+            "deploy-freeze#1",
+            "log-search#4",
+            "deploy-pipeline#1",
+            "log-search#1"
+          ]
+        },
+        {
+          "q": "맥북 덮었다 열면 회사 연결이 끊겨요",
+          "gold": [
+            "vpn-mac#4"
+          ],
+          "lex": [
+            "backup#2",
+            "alert-rules#4",
+            "vpn-mac#4"
+          ],
+          "vec": [
+            "vpn-mac#4",
+            "vpn-mac#3",
+            "laptop-replace#2",
+            "vpn-mac#1",
+            "vpn-mac#2",
+            "vpn-win#2",
+            "account-lock#1",
+            "account-lock#2",
+            "vpn-win#3",
+            "account-lock#4"
+          ],
+          "rrf": [
+            "vpn-mac#4",
+            "backup#2",
+            "alert-rules#4",
+            "vpn-mac#3",
+            "laptop-replace#2",
+            "vpn-mac#1",
+            "vpn-mac#2",
+            "vpn-win#2",
+            "account-lock#1",
+            "account-lock#2"
+          ]
+        },
+        {
+          "q": "SecureLink 동시에 몇 대까지 접속 가능",
+          "gold": [
+            "vpn-win#3"
+          ],
+          "lex": [
+            "vpn-win#3",
+            "vpn-mac#1",
+            "vpn-mac#4",
+            "vpn-mac#3",
+            "vpn-win#1",
+            "vpn-win#4",
+            "vpn-mac#2",
+            "vpn-win#2"
+          ],
+          "vec": [
+            "vpn-win#3",
+            "vpn-win#2",
+            "vpn-mac#4",
+            "vpn-mac#2",
+            "vpn-mac#1",
+            "vpn-win#1",
+            "vpn-win#4",
+            "vpn-mac#3",
+            "account-lock#4",
+            "log-search#1"
+          ],
+          "rrf": [
+            "vpn-win#3",
+            "vpn-mac#4",
+            "vpn-mac#1",
+            "vpn-win#2",
+            "vpn-mac#2",
+            "vpn-win#1",
+            "vpn-mac#3",
+            "vpn-win#4",
+            "account-lock#4",
+            "log-search#1"
+          ]
+        },
+        {
+          "q": "CorpPass 숫자가 계속 틀리다고 나와요",
+          "gold": [
+            "corppass#3",
+            "vpn-win#3"
+          ],
+          "lex": [
+            "corppass#3",
+            "corppass#1",
+            "alert-rules#2",
+            "account-lock#4",
+            "account-lock#1",
+            "account-lock#2",
+            "vpn-mac#2",
+            "corppass#2"
+          ],
+          "vec": [
+            "account-lock#2",
+            "corppass#1",
+            "corppass#3",
+            "corppass#2",
+            "account-lock#3",
+            "vpn-win#2",
+            "backup#4",
+            "vpn-mac#2",
+            "expense#2",
+            "backup#3"
+          ],
+          "rrf": [
+            "corppass#3",
+            "corppass#1",
+            "account-lock#2",
+            "corppass#2",
+            "vpn-mac#2",
+            "alert-rules#2",
+            "account-lock#4",
+            "account-lock#1",
+            "account-lock#3",
+            "vpn-win#2"
+          ]
+        },
+        {
+          "q": "Orbit에서 잘못 배포한 버전 되돌리기",
+          "gold": [
+            "deploy-pipeline#4"
+          ],
+          "lex": [
+            "deploy-pipeline#4",
+            "deploy-freeze#2",
+            "backup#2",
+            "vpn-win#1"
+          ],
+          "vec": [
+            "deploy-pipeline#4",
+            "deploy-pipeline#1",
+            "deploy-pipeline#3",
+            "deploy-pipeline#2",
+            "deploy-freeze#2",
+            "deploy-freeze#1",
+            "db-access#4",
+            "k8s-quota#3",
+            "laptop-replace#3",
+            "laptop-replace#4"
+          ],
+          "rrf": [
+            "deploy-pipeline#4",
+            "deploy-freeze#2",
+            "deploy-pipeline#1",
+            "backup#2",
+            "deploy-pipeline#3",
+            "vpn-win#1",
+            "deploy-pipeline#2",
+            "deploy-freeze#1",
+            "db-access#4",
+            "k8s-quota#3"
+          ]
+        },
+        {
+          "q": "LogScope에서 두 달 전 로그 보기",
+          "gold": [
+            "log-search#1"
+          ],
+          "lex": [
+            "log-search#1",
+            "expense#1",
+            "deploy-freeze#1",
+            "vpn-mac#2",
+            "log-search#3",
+            "log-search#4",
+            "deploy-freeze#2",
+            "log-search#2",
+            "vpn-win#3"
+          ],
+          "vec": [
+            "log-search#1",
+            "log-search#4",
+            "log-search#2",
+            "log-search#3",
+            "wiki-guide#2",
+            "db-access#3",
+            "usb-policy#3",
+            "alert-rules#3",
+            "account-lock#2",
+            "backup#1"
+          ],
+          "rrf": [
+            "log-search#1",
+            "log-search#4",
+            "log-search#3",
+            "log-search#2",
+            "expense#1",
+            "deploy-freeze#1",
+            "vpn-mac#2",
+            "wiki-guide#2",
+            "db-access#3",
+            "deploy-freeze#2"
+          ]
+        },
+        {
+          "q": "CorpSync 용량 다 차면 어떻게 되나",
+          "gold": [
+            "backup#4"
+          ],
+          "lex": [
+            "backup#4",
+            "vpn-mac#2"
+          ],
+          "vec": [
+            "backup#4",
+            "backup#3",
+            "laptop-replace#3",
+            "account-lock#2",
+            "corppass#1",
+            "usb-policy#1",
+            "backup#1",
+            "vpn-win#2",
+            "corppass#3",
+            "corppass#2"
+          ],
+          "rrf": [
+            "backup#4",
+            "vpn-mac#2",
+            "backup#3",
+            "laptop-replace#3",
+            "account-lock#2",
+            "corppass#1",
+            "usb-policy#1",
+            "backup#1",
+            "vpn-win#2",
+            "corppass#3"
+          ]
+        },
+        {
+          "q": "DBGate 조회 결과 엑셀로 받기",
+          "gold": [
+            "db-access#4"
+          ],
+          "lex": [
+            "db-access#4",
+            "db-access#3"
+          ],
+          "vec": [
+            "db-access#4",
+            "db-access#3",
+            "log-search#4",
+            "db-access#1",
+            "log-search#2",
+            "log-search#1",
+            "log-search#3",
+            "backup#2",
+            "db-access#2",
+            "usb-policy#3"
+          ],
+          "rrf": [
+            "db-access#4",
+            "db-access#3",
+            "log-search#4",
+            "db-access#1",
+            "log-search#2",
+            "log-search#1",
+            "log-search#3",
+            "backup#2",
+            "db-access#2",
+            "usb-policy#3"
+          ]
+        },
+        {
+          "q": "pod가 OOMKilled로 계속 죽어요",
+          "gold": [
+            "k8s-quota#3"
+          ],
+          "lex": [
+            "k8s-quota#3",
+            "alert-rules#2",
+            "account-lock#4",
+            "account-lock#1"
+          ],
+          "vec": [
+            "k8s-quota#3",
+            "alert-rules#3",
+            "oncall#3",
+            "deploy-pipeline#2",
+            "usb-policy#1",
+            "wiki-guide#2",
+            "meeting-room#3",
+            "account-lock#1",
+            "alert-rules#1",
+            "deploy-freeze#2"
+          ],
+          "rrf": [
+            "k8s-quota#3",
+            "account-lock#1",
+            "alert-rules#2",
+            "alert-rules#3",
+            "account-lock#4",
+            "oncall#3",
+            "deploy-pipeline#2",
+            "usb-policy#1",
+            "wiki-guide#2",
+            "meeting-room#3"
+          ]
+        },
+        {
+          "q": "USB로 고객 자료 옮겨도 되나요",
+          "gold": [
+            "usb-policy#3",
+            "usb-policy#1"
+          ],
+          "lex": [
+            "incident-sev#1",
+            "usb-policy#3",
+            "log-search#3"
+          ],
+          "vec": [
+            "usb-policy#3",
+            "usb-policy#1",
+            "laptop-replace#3",
+            "usb-policy#2",
+            "backup#2",
+            "backup#1",
+            "backup#4",
+            "backup#3",
+            "laptop-replace#4",
+            "account-lock#4"
+          ],
+          "rrf": [
+            "usb-policy#3",
+            "incident-sev#1",
+            "usb-policy#1",
+            "log-search#3",
+            "laptop-replace#3",
+            "usb-policy#2",
+            "backup#2",
+            "backup#1",
+            "backup#4",
+            "backup#3"
+          ]
+        },
+        {
+          "q": "SEV2 장애 사후 검토는 언제까지",
+          "gold": [
+            "incident-sev#4"
+          ],
+          "lex": [
+            "incident-sev#4",
+            "usb-policy#3",
+            "incident-sev#3",
+            "incident-sev#2",
+            "db-access#1",
+            "oncall#2",
+            "oncall#3",
+            "deploy-freeze#2",
+            "incident-sev#1"
+          ],
+          "vec": [
+            "incident-sev#4",
+            "incident-sev#3",
+            "incident-sev#1",
+            "incident-sev#2",
+            "deploy-freeze#2",
+            "usb-policy#2",
+            "deploy-freeze#3",
+            "backup#2",
+            "alert-rules#3",
+            "db-access#3"
+          ],
+          "rrf": [
+            "incident-sev#4",
+            "incident-sev#3",
+            "incident-sev#2",
+            "incident-sev#1",
+            "deploy-freeze#2",
+            "usb-policy#3",
+            "db-access#1",
+            "oncall#2",
+            "usb-policy#2",
+            "oncall#3"
+          ]
+        },
+        {
+          "q": "노트북 바꿀 때 USB 없이 파일 옮기는 법",
+          "gold": [
+            "laptop-replace#3"
+          ],
+          "lex": [
+            "log-search#4",
+            "corppass#2",
+            "usb-policy#1",
+            "laptop-replace#2",
+            "backup#1",
+            "backup#2",
+            "laptop-replace#1",
+            "laptop-replace#4",
+            "meeting-room#2",
+            "backup#4"
+          ],
+          "vec": [
+            "laptop-replace#3",
+            "laptop-replace#2",
+            "usb-policy#1",
+            "laptop-replace#4",
+            "backup#3",
+            "backup#1",
+            "usb-policy#3",
+            "backup#2",
+            "laptop-replace#1",
+            "backup#4"
+          ],
+          "rrf": [
+            "laptop-replace#2",
+            "usb-policy#1",
+            "backup#1",
+            "laptop-replace#4",
+            "backup#2",
+            "laptop-replace#1",
+            "backup#4",
+            "log-search#4",
+            "laptop-replace#3",
+            "corppass#2"
+          ]
+        },
+        {
+          "q": "위키 문서가 오래됐다고 표시되는 기준",
+          "gold": [
+            "wiki-guide#2"
+          ],
+          "lex": [
+            "incident-sev#2",
+            "wiki-guide#1",
+            "wiki-guide#3",
+            "incident-sev#4",
+            "wiki-guide#2",
+            "incident-sev#3",
+            "incident-sev#1"
+          ],
+          "vec": [
+            "wiki-guide#2",
+            "wiki-guide#1",
+            "wiki-guide#3",
+            "laptop-replace#4",
+            "log-search#4",
+            "backup#2",
+            "deploy-freeze#2",
+            "log-search#1",
+            "incident-sev#4",
+            "alert-rules#3"
+          ],
+          "rrf": [
+            "wiki-guide#1",
+            "wiki-guide#2",
+            "wiki-guide#3",
+            "incident-sev#4",
+            "incident-sev#2",
+            "laptop-replace#4",
+            "log-search#4",
+            "incident-sev#3",
+            "backup#2",
+            "incident-sev#1"
+          ]
+        },
+        {
+          "q": "회의실 예약이 저절로 취소됐어요",
+          "gold": [
+            "meeting-room#1"
+          ],
+          "lex": [
+            "meeting-room#1"
+          ],
+          "vec": [
+            "meeting-room#1",
+            "meeting-room#3",
+            "alert-rules#3",
+            "meeting-room#2",
+            "usb-policy#1",
+            "deploy-freeze#2",
+            "expense#2",
+            "account-lock#1",
+            "db-access#3",
+            "oncall#2"
+          ],
+          "rrf": [
+            "meeting-room#1",
+            "meeting-room#3",
+            "alert-rules#3",
+            "meeting-room#2",
+            "usb-policy#1",
+            "deploy-freeze#2",
+            "expense#2",
+            "account-lock#1",
+            "db-access#3",
+            "oncall#2"
+          ]
+        },
+        {
+          "q": "SecureLink 동시에 몇 대까지 접속 가능",
+          "gold": [],
+          "lex": [
+            "vpn-win#3",
+            "vpn-mac#1",
+            "vpn-mac#4",
+            "vpn-mac#3",
+            "vpn-win#1",
+            "vpn-win#4",
+            "vpn-mac#2",
+            "vpn-win#2"
+          ],
+          "vec": [
+            "vpn-win#3",
+            "vpn-win#2",
+            "vpn-mac#4",
+            "vpn-mac#2",
+            "vpn-mac#1",
+            "vpn-win#1",
+            "vpn-win#4",
+            "vpn-mac#3",
+            "account-lock#4",
+            "log-search#1"
+          ],
+          "rrf": [
+            "vpn-win#3",
+            "vpn-mac#4",
+            "vpn-mac#1",
+            "vpn-win#2",
+            "vpn-mac#2",
+            "vpn-win#1",
+            "vpn-mac#3",
+            "vpn-win#4",
+            "account-lock#4",
+            "log-search#1"
+          ]
+        },
+        {
+          "q": "운영 DB에서 데이터 좀 조회해야 합니다",
+          "gold": [],
+          "lex": [
+            "db-access#1",
+            "db-access#4",
+            "db-access#3",
+            "laptop-replace#3",
+            "deploy-freeze#1",
+            "deploy-pipeline#1",
+            "db-access#2",
+            "expense#2",
+            "deploy-pipeline#4",
+            "account-lock#2"
+          ],
+          "vec": [
+            "db-access#4",
+            "db-access#3",
+            "db-access#1",
+            "db-access#2",
+            "log-search#4",
+            "deploy-pipeline#4",
+            "log-search#1",
+            "backup#2",
+            "log-search#3",
+            "wiki-guide#2"
+          ],
+          "rrf": [
+            "db-access#4",
+            "db-access#1",
+            "db-access#3",
+            "db-access#2",
+            "deploy-pipeline#4",
+            "laptop-replace#3",
+            "deploy-freeze#1",
+            "log-search#4",
+            "deploy-pipeline#1",
+            "log-search#1"
+          ]
+        },
+        {
+          "q": "Orbit에서 잘못 배포한 버전 되돌리기",
+          "gold": [],
+          "lex": [
+            "deploy-pipeline#4",
+            "deploy-freeze#2",
+            "backup#2",
+            "vpn-win#1"
+          ],
+          "vec": [
+            "deploy-pipeline#4",
+            "deploy-pipeline#1",
+            "deploy-pipeline#3",
+            "deploy-pipeline#2",
+            "deploy-freeze#2",
+            "deploy-freeze#1",
+            "db-access#4",
+            "k8s-quota#3",
+            "laptop-replace#3",
+            "laptop-replace#4"
+          ],
+          "rrf": [
+            "deploy-pipeline#4",
+            "deploy-freeze#2",
+            "deploy-pipeline#1",
+            "backup#2",
+            "deploy-pipeline#3",
+            "vpn-win#1",
+            "deploy-pipeline#2",
+            "deploy-freeze#1",
+            "db-access#4",
+            "k8s-quota#3"
+          ]
+        },
+        {
+          "q": "CorpSync 용량 다 차면 어떻게 되나",
+          "gold": [],
+          "lex": [
+            "backup#4",
+            "vpn-mac#2"
+          ],
+          "vec": [
+            "backup#4",
+            "backup#3",
+            "laptop-replace#3",
+            "account-lock#2",
+            "corppass#1",
+            "usb-policy#1",
+            "backup#1",
+            "vpn-win#2",
+            "corppass#3",
+            "corppass#2"
+          ],
+          "rrf": [
+            "backup#4",
+            "vpn-mac#2",
+            "backup#3",
+            "laptop-replace#3",
+            "account-lock#2",
+            "corppass#1",
+            "usb-policy#1",
+            "backup#1",
+            "vpn-win#2",
+            "corppass#3"
+          ]
+        },
+        {
+          "q": "새벽에 호출 왔는데 못 받으면 어떻게 되나요",
+          "gold": [],
+          "lex": [
+            "oncall#2",
+            "oncall#4",
+            "laptop-replace#3",
+            "oncall#1",
+            "oncall#3"
+          ],
+          "vec": [
+            "oncall#3",
+            "alert-rules#4",
+            "oncall#4",
+            "oncall#1",
+            "alert-rules#3",
+            "oncall#2",
+            "alert-rules#1",
+            "account-lock#3",
+            "alert-rules#2",
+            "deploy-freeze#3"
+          ],
+          "rrf": [
+            "oncall#4",
+            "oncall#3",
+            "oncall#2",
+            "oncall#1",
+            "alert-rules#4",
+            "laptop-replace#3",
+            "alert-rules#3",
+            "alert-rules#1",
+            "account-lock#3",
+            "alert-rules#2"
+          ]
+        },
+        {
+          "q": "SEV2 장애 사후 검토는 언제까지",
+          "gold": [],
+          "lex": [
+            "incident-sev#4",
+            "usb-policy#3",
+            "incident-sev#3",
+            "incident-sev#2",
+            "db-access#1",
+            "oncall#2",
+            "oncall#3",
+            "deploy-freeze#2",
+            "incident-sev#1"
+          ],
+          "vec": [
+            "incident-sev#4",
+            "incident-sev#3",
+            "incident-sev#1",
+            "incident-sev#2",
+            "deploy-freeze#2",
+            "usb-policy#2",
+            "deploy-freeze#3",
+            "backup#2",
+            "alert-rules#3",
+            "db-access#3"
+          ],
+          "rrf": [
+            "incident-sev#4",
+            "incident-sev#3",
+            "incident-sev#2",
+            "incident-sev#1",
+            "deploy-freeze#2",
+            "usb-policy#3",
+            "db-access#1",
+            "oncall#2",
+            "usb-policy#2",
+            "oncall#3"
+          ]
+        },
+        {
+          "q": "회의실 예약이 저절로 취소됐어요",
+          "gold": [],
+          "lex": [
+            "meeting-room#1"
+          ],
+          "vec": [
+            "meeting-room#1",
+            "meeting-room#3",
+            "alert-rules#3",
+            "meeting-room#2",
+            "usb-policy#1",
+            "deploy-freeze#2",
+            "expense#2",
+            "account-lock#1",
+            "db-access#3",
+            "oncall#2"
+          ],
+          "rrf": [
+            "meeting-room#1",
+            "meeting-room#3",
+            "alert-rules#3",
+            "meeting-room#2",
+            "usb-policy#1",
+            "deploy-freeze#2",
+            "expense#2",
+            "account-lock#1",
+            "db-access#3",
+            "oncall#2"
+          ]
+        },
+        {
+          "q": "사내 식당 이번 주 메뉴 알려줘",
+          "gold": [],
+          "lex": [
+            "oncall#1",
+            "vpn-win#4",
+            "vpn-win#1",
+            "account-lock#2",
+            "corppass#1",
+            "vpn-mac#2",
+            "vpn-win#2",
+            "vpn-mac#1",
+            "wiki-guide#1",
+            "wiki-guide#3"
+          ],
+          "vec": [
+            "account-lock#2",
+            "wiki-guide#3",
+            "wiki-guide#1",
+            "wiki-guide#2",
+            "account-lock#1",
+            "expense#2",
+            "oncall#1",
+            "account-lock#3",
+            "account-lock#4",
+            "laptop-replace#2"
+          ],
+          "rrf": [
+            "account-lock#2",
+            "oncall#1",
+            "wiki-guide#3",
+            "wiki-guide#1",
+            "vpn-win#4",
+            "vpn-win#1",
+            "wiki-guide#2",
+            "corppass#1",
+            "account-lock#1",
+            "vpn-mac#2"
+          ]
+        }
+      ]
+    }
+  }
+}

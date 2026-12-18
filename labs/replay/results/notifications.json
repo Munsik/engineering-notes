@@ -1,0 +1,1044 @@
+{
+  ".rule-events": [
+    {
+      "@timestamp": "2026-12-18T14:44:06.542384126Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-keep"
+      },
+      "status": "recovered"
+    },
+    {
+      "@timestamp": "2026-12-18T14:43:06.611092931Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-keep"
+      },
+      "status": "recovered"
+    },
+    {
+      "@timestamp": "2026-12-18T14:43:06.591464015Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-ignore"
+      },
+      "status": "recovered"
+    },
+    {
+      "@timestamp": "2026-12-18T14:42:06.593396444Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-keep"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:42:06.597323986Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-ignore"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:42:06.506867736Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-signal"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:41:06.495379291Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-signal"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:41:06.706806916Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-keep"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:41:06.740708041Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-ignore"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:40:07.087487096Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-ignore"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:40:06.851255512Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-signal"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:40:06.896887387Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-keep"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:38:44.361636348Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-signal"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:38:41.434442013Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-keep"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:38:41.480089263Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-keep"
+      },
+      "status": "recovered"
+    },
+    {
+      "@timestamp": "2026-12-18T14:38:38.427004553Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "rule": {
+        "id": "notes-96-ua-ignore"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:37:41.476834235Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-keep"
+      },
+      "status": "recovered"
+    },
+    {
+      "@timestamp": "2026-12-18T14:37:38.430771400Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-ignore"
+      },
+      "status": "recovered"
+    },
+    {
+      "@timestamp": "2026-12-18T14:36:44.401217832Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-signal"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:36:41.567367373Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-keep"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:36:38.644990080Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-ignore"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:35:44.334245762Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-signal"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:35:41.467263052Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-keep"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:35:38.501656634Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-ignore"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:34:42.028699566Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-signal"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:34:39.111030314Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-ignore"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:34:39.109148106Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-keep"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:33:45.008501622Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-signal"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:33:39.218632494Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-ignore"
+      },
+      "status": "breached"
+    },
+    {
+      "@timestamp": "2026-12-18T14:33:39.216886869Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "rule": {
+        "id": "notes-96-ua-keep"
+      },
+      "status": "breached"
+    }
+  ],
+  ".alert-actions": [
+    {
+      "reason": "dispatched by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:44:14.027697213Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "action_type": "fire"
+    },
+    {
+      "reason": "notified by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:44:14.027943505Z",
+      "action_type": "notified",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3"
+    },
+    {
+      "reason": "dispatched by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:43:13.783764810Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "action_type": "fire"
+    },
+    {
+      "reason": "no matching action policy",
+      "@timestamp": "2026-12-18T14:43:13.783937976Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "action_type": "unmatched"
+    },
+    {
+      "reason": "notified by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:43:13.783990268Z",
+      "action_type": "notified",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3"
+    },
+    {
+      "reason": "suppressed by throttled policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:42:12.544353989Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "action_type": "suppress"
+    },
+    {
+      "reason": "no matching action policy",
+      "@timestamp": "2026-12-18T14:42:12.544489447Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "action_type": "unmatched"
+    },
+    {
+      "reason": "suppressed by throttled policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:41:12.526118460Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "action_type": "suppress"
+    },
+    {
+      "reason": "no matching action policy",
+      "@timestamp": "2026-12-18T14:41:12.526242294Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "action_type": "unmatched"
+    },
+    {
+      "reason": "dispatched by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:40:14.063917432Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "action_type": "fire"
+    },
+    {
+      "reason": "no matching action policy",
+      "@timestamp": "2026-12-18T14:40:14.064051682Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "action_type": "unmatched"
+    },
+    {
+      "reason": "notified by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:40:14.064102891Z",
+      "action_type": "notified",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3"
+    },
+    {
+      "reason": "dispatched by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:38:48.975853850Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "action_type": "fire"
+    },
+    {
+      "reason": "dispatched by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:38:48.976588850Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "action_type": "fire"
+    },
+    {
+      "reason": "no matching action policy",
+      "@timestamp": "2026-12-18T14:38:48.976680100Z",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3",
+      "action_type": "unmatched"
+    },
+    {
+      "reason": "notified by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:38:48.976826850Z",
+      "action_type": "notified",
+      "group_hash": "b019ba197ffcab058d044a6923606b857331ee3f851fcec8fee25dc0d9c35dc3"
+    },
+    {
+      "reason": "notified by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:38:48.977029558Z",
+      "action_type": "notified",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15"
+    },
+    {
+      "reason": "dispatched by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:37:48.575145905Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "action_type": "fire"
+    },
+    {
+      "reason": "no matching action policy",
+      "@timestamp": "2026-12-18T14:37:48.575291446Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "action_type": "unmatched"
+    },
+    {
+      "reason": "notified by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:37:48.575333280Z",
+      "action_type": "notified",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15"
+    },
+    {
+      "reason": "suppressed by throttled policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:36:47.595865126Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "action_type": "suppress"
+    },
+    {
+      "reason": "no matching action policy",
+      "@timestamp": "2026-12-18T14:36:47.596011959Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "action_type": "unmatched"
+    },
+    {
+      "reason": "suppressed by throttled policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:35:47.474965472Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "action_type": "suppress"
+    },
+    {
+      "reason": "no matching action policy",
+      "@timestamp": "2026-12-18T14:35:47.477399180Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "action_type": "unmatched"
+    },
+    {
+      "reason": "dispatched by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:34:46.331971276Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "action_type": "fire"
+    },
+    {
+      "reason": "no matching action policy",
+      "@timestamp": "2026-12-18T14:34:46.332109484Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "action_type": "unmatched"
+    },
+    {
+      "reason": "notified by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:34:46.332173901Z",
+      "action_type": "notified",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15"
+    },
+    {
+      "reason": "dispatched by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:33:46.877423123Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "action_type": "fire"
+    },
+    {
+      "reason": "no matching action policy",
+      "@timestamp": "2026-12-18T14:33:46.877721539Z",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15",
+      "action_type": "unmatched"
+    },
+    {
+      "reason": "notified by policy notes-96-ua-policy",
+      "@timestamp": "2026-12-18T14:33:46.877784331Z",
+      "action_type": "notified",
+      "group_hash": "142af7662f1952e894560cf9cad23127c5fe1721cab52f2cad4db5b7f52e1a15"
+    }
+  ],
+  "notes-96-ua-notify": [
+    {
+      "executed_at": "Fri Dec 18 2026 14:33:48 GMT+0000 (Coordinated Universal Time)",
+      "policy_id": "notes-96-ua-policy"
+    },
+    {
+      "executed_at": "Fri Dec 18 2026 14:34:47 GMT+0000 (Coordinated Universal Time)",
+      "policy_id": "notes-96-ua-policy"
+    },
+    {
+      "executed_at": "Fri Dec 18 2026 14:37:50 GMT+0000 (Coordinated Universal Time)",
+      "policy_id": "notes-96-ua-policy"
+    },
+    {
+      "executed_at": "Fri Dec 18 2026 14:38:50 GMT+0000 (Coordinated Universal Time)",
+      "policy_id": "notes-96-ua-policy"
+    },
+    {
+      "executed_at": "Fri Dec 18 2026 14:38:50 GMT+0000 (Coordinated Universal Time)",
+      "policy_id": "notes-96-ua-policy"
+    },
+    {
+      "executed_at": "Fri Dec 18 2026 14:40:15 GMT+0000 (Coordinated Universal Time)",
+      "policy_id": "notes-96-ua-policy"
+    },
+    {
+      "executed_at": "Fri Dec 18 2026 14:43:15 GMT+0000 (Coordinated Universal Time)",
+      "policy_id": "notes-96-ua-policy"
+    },
+    {
+      "executed_at": "Fri Dec 18 2026 14:44:15 GMT+0000 (Coordinated Universal Time)",
+      "policy_id": "notes-96-ua-policy"
+    }
+  ],
+  ".alerts-stack.alerts-default": [
+    {
+      "kibana.alert.rule.name": "notes-96 classic esql latency",
+      "@timestamp": "2026-12-18T14:44:06.453Z",
+      "kibana.alert.instance.id": "app2",
+      "kibana.alert.status": "recovered",
+      "kibana.alert.start": "2026-12-18T14:40:06.041Z",
+      "kibana.alert.end": "2026-12-18T14:43:06.444Z"
+    },
+    {
+      "kibana.alert.rule.name": "replay active one",
+      "@timestamp": "2026-12-18T14:44:06.453Z",
+      "kibana.alert.instance.id": "app2",
+      "kibana.alert.status": "recovered",
+      "kibana.alert.start": "2026-12-18T14:38:44.308Z",
+      "kibana.alert.end": "2026-12-18T14:43:06.444Z"
+    },
+    {
+      "kibana.alert.rule.name": "notes-96 classic esql latency",
+      "@timestamp": "2026-12-18T14:44:06.453Z",
+      "kibana.alert.instance.id": "app1",
+      "kibana.alert.status": "recovered",
+      "kibana.alert.start": "2026-12-18T14:34:41.947Z",
+      "kibana.alert.end": "2026-12-18T14:37:41.311Z"
+    },
+    {
+      "kibana.alert.rule.name": "replay active one",
+      "@timestamp": "2026-12-18T14:44:06.453Z",
+      "kibana.alert.instance.id": "app1",
+      "kibana.alert.status": "recovered",
+      "kibana.alert.start": "2026-12-18T14:33:44.925Z",
+      "kibana.alert.end": "2026-12-18T14:37:44.315Z"
+    }
+  ],
+  ".kibana-event-log-*": [
+    {
+      "@timestamp": "2026-12-18T14:44:06.989Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:44:06.997Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:43:06.731Z",
+      "event": {
+        "action": "recovered-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app2"
+        }
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:43:06.733Z",
+      "event": {
+        "action": "recovered-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app2"
+        }
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:43:06.748Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:43:06.757Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:32:43.593Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:32:44.998Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:33:43.120Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:33:45.136Z",
+      "event": {
+        "action": "new-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app1"
+        }
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:33:45.136Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app1"
+        }
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:33:45.245Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:34:42.276Z",
+      "event": {
+        "action": "new-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app1"
+        }
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:34:42.277Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app1"
+        }
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:34:42.287Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:34:45.308Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app1"
+        }
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:34:45.312Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:35:41.691Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app1"
+        }
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:35:41.706Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:35:44.728Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app1"
+        }
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:35:44.735Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:36:42.187Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app1"
+        }
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:36:42.252Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:36:45.337Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app1"
+        }
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:36:45.383Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:37:41.541Z",
+      "event": {
+        "action": "recovered-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app1"
+        }
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:37:41.546Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:37:44.554Z",
+      "event": {
+        "action": "recovered-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app1"
+        }
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:37:44.562Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:38:41.929Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:38:44.933Z",
+      "event": {
+        "action": "new-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app2"
+        }
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:38:44.933Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app2"
+        }
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:38:44.947Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:40:07.205Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app2"
+        }
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:40:07.207Z",
+      "event": {
+        "action": "new-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app2"
+        }
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:40:07.207Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app2"
+        }
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:40:07.221Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:40:07.228Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:41:07.301Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app2"
+        }
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:41:07.308Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app2"
+        }
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:41:07.329Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:41:07.335Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:42:07.418Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app2"
+        }
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:42:07.420Z",
+      "event": {
+        "action": "active-instance"
+      },
+      "kibana": {
+        "alerting": {
+          "instance_id": "app2"
+        }
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:42:07.427Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "notes-96 classic esql latency"
+      }
+    },
+    {
+      "@timestamp": "2026-12-18T14:42:07.433Z",
+      "event": {
+        "action": "execute",
+        "outcome": "success"
+      },
+      "rule": {
+        "name": "replay active one"
+      }
+    }
+  ]
+}

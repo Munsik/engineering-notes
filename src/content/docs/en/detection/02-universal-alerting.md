@@ -1,7 +1,7 @@
 ---
 title: "Checking notification gaps during Kibana Universal Alerting migration"
 description: "Run the old and new rules on the same input. Compare state transitions and action delivery when a service stops reporting and when it returns."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2
@@ -16,6 +16,7 @@ Below are the results of running a Classic rule and Universal Alerting rules on 
 - Universal Alerting is GA from Elastic Stack 9.6. It was experimental in 9.5 and changed a lot in 9.6. Recheck any settings you built on 9.5 against the 9.6 documentation.
 - On Elastic Stack, sending notifications with Universal Alerting requires an Enterprise license ([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)). Using rules and rule events alone is a separate matter.
 - The Classic Alerting design is in [01. Silence you can trust](../01-trustworthy-alerting/). Code and results for the first test are in [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting), and for the second experiment in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
+- Follow-up on Kibana 9.6.0 (local) covered status events and local Workflow receipts.
 :::
 
 ## What changes
@@ -293,6 +294,14 @@ This is the order I use, based on this test.
 Rules, action policies and workflows run with API keys ([overview](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)). If the creator's privileges change or the key becomes invalid, it shows up as Failed with `missing_api_key`. API key management for Classic rules is in [Change management 05](../../change/05-kibana-objects/#rules-and-api-keys). In these tests too, Kibana created internal API keys when I created the rules and the policies.
 
 When Universal Alerting is on, the Observability Alerts page becomes a new page that shows alerts from both systems together. If you need the old page that shows only Classic alerts, turn on the space setting `alerting:v1:showV1ObservabilityAlertsTable` ([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)).
+
+## State changes and receipts diverged
+
+On 9.6.0 we drove two successive service groups high and then low with one-minute schedules and a two-minute lookback. Each group recorded the same `breached / recovered` event counts, 4/2 for keep_last, 4/1 for ignore and 4/0 for signal. Only keep_last had the routing tag.
+
+Despite `on_status_change`, dispatch records accompanied both initial breaches and both recovery events per group. The other two breaches were suppressed. Four `fire` and four `notified` entries per group describe two stages of the same deliveries. The Workflow wrote eight local receipts in total. They lack group IDs so we reconciled only the aggregate. Check receipts before assuming one message per transition. Deduplicate by group and incident when repeated action is costly. External email and the internal cause of repeat delivery remain unverified.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [signal-input.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/signal-input.json) · [notifications.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/notifications.json)
 
 ## Decision guide
 

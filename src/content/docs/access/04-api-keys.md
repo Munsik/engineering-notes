@@ -17,6 +17,7 @@ API key는 만들기 쉽고, 만료를 정하지 않으면 영원히 남습니�
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 이 lab은 여러 사람이 데모용으로 쓰는 공용 환경이라, key 목록 통계는 오래 쓴 환경의 예로 봐 주세요.
 - 실험 코드와 결과는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 계정 삭제와 소유 키 무효화의 차이도 두 차례 확인했습니다.
 :::
 
 ## key의 세 종류
@@ -29,7 +30,7 @@ API key는 만들기 쉽고, 만료를 정하지 않으면 영원히 남습니�
 
 ECH의 Kibana 도움말 메뉴(Connection details)에서 만드는 사람용 key는 기본 만료가 90일입니다. API나 API keys 화면에서 만들면 기본은 만료 없음입니다([Elasticsearch API keys](https://www.elastic.co/docs/deploy-manage/api-keys/elasticsearch-api-keys)).
 
-여기서 서비스 전용 사용자는 서비스가 쓰도록 만든 일반 사용자입니다. Elasticsearch의 service account와는 다릅니다. Stack 9.6부터 Kibana **Service accounts** 화면에서 user-managed service account(`kibana/<이름>`)를 만들 수 있고(GA), workflow의 `settings.run_as`로 지정하면 Kibana가 credential을 직접 관리해 key를 복사할 일이 없습니다. 만든 뒤 role 변경과 비활성화는 Kibana 화면이 아니라 Elasticsearch API로 하고, account를 지워도 그 account가 소유한 API key는 무효화되지 않습니다([Create and manage service accounts in Kibana](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/manage-service-accounts-in-kibana)). 이 기능은 lab에서 실행해 보지 않았습니다.
+여기서 서비스 전용 사용자는 서비스가 쓰도록 만든 일반 사용자입니다. Elasticsearch의 service account와는 다릅니다. Stack 9.6부터 Kibana **Service accounts** 화면에서 user-managed service account(`kibana/<이름>`)를 만들 수 있고(GA), workflow의 `settings.run_as`로 지정하면 Kibana가 credential을 직접 관리해 key를 복사할 일이 없습니다. 만든 뒤 role 변경과 비활성화는 Kibana 화면이 아니라 Elasticsearch API로 하고, account를 지워도 그 account가 소유한 API key는 무효화되지 않습니다([Create and manage service accounts in Kibana](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/manage-service-accounts-in-kibana)). 아래 실험에서 Elasticsearch API로 계정 삭제와 키 무효화를 따로 확인했습니다.
 
 ### 공용 lab의 key 목록
 
@@ -146,6 +147,14 @@ POST _security/_query/api_key
 - 만료 없는 사람용, 서비스용 key(위 query)
 - 소유자가 퇴사했거나 비활성화된 key
 - 90일 넘게 쓰이지 않은 key. 9.5.5의 key 조회 결과에는 마지막 사용 시각이 없어(`id`, `name`, `creation`, `expiration`, `invalidated`, `username`, `metadata` 등만 있음) audit log의 `authentication.api_key.id`로 찾습니다([03](../03-audit-log/))
+
+## 계정 삭제 뒤에도 검색이 될까
+
+9.6.0 Trial에서 사용자 관리 서비스 계정에 읽기와 `manage_own_api_key`를 주고 5분짜리 키를 발급했습니다. 두 회차 모두 토큰이 남은 상태에서는 계정 삭제가 400으로 거절됐습니다. 토큰과 계정을 차례로 삭제한 뒤에도 키로 검색하면 삭제 전과 같은 200이었습니다. 키를 무효화한 뒤에야 401이 됐습니다. 퇴역 검증은 이전 키로 성공하는 요청이 0건인지 확인하는 단계까지 포함하세요.
+
+별도로 4초 만료 키를 발급한 뒤 약 0.5초 간격으로 조회했습니다. 생성 응답 이후 첫 401은 3.079 / 3.099초였습니다. 서버 발급 시각과 측정 시작이 다르므로 이 값으로 만료 오차를 계산할 수 없습니다. Kibana의 자격 증명 자동 관리는 이 경로에 포함되지 않습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access2.json)
 
 ## 판단 기준 요약
 

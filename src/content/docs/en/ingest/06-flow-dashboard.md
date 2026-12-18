@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -15,6 +15,7 @@ This article first looks at how far the built-in screens go, then builds a flow 
 - Kibana, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
 - Streams is GA in Stack 9.2. Streams Map is preview on Serverless and not available on Stack. Data Set Quality is beta, and the Dashboards API (managing dashboards as code) is GA in Stack 9.5. The sources are in the text.
 - Screens and query results were checked in the lab (Stack 9.5.5).
+- Follow-up on Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 (local) covered delivery by sender ID and ACK coverage at the receiver.
 :::
 
 ## Metrics for each stage
@@ -212,6 +213,14 @@ Both runs excluded the healthy series and the two filtered components. The dupli
 An explicit guard, `CASE(acked > 0, ROUND(dup * 100.0 / acked, 1), null)`, returned the same rows. Server `took` for original/guarded was 715/96 ms and 48/49 ms. Fixed execution order leaves first-run costs confounded. This tests aggregation over synthetic counters. We did not induce live Agent loss.
 
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [counters.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/counters.py) · [counter1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter1.json) · [counter2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter2.json)
+
+## Full ACK coverage can hide gaps
+
+We restarted standalone Filebeat 9.5.5 for each case and divided final output `acked` by UDP `received_events_total`. All combinations of three paths, two loads and two runs returned 100%. Yet when one Logstash target stopped at 8,000 EPS, distinct IDs in Elasticsearch 9.6.0 divided by 64,000 sends reached only 60.19% / 78.22%.
+
+Output `failed` reached 3,200 each time and 130 / 260 at 500 EPS, where no IDs were missing. Retries contribute to the counter. Avoid adding it to permanent losses. For low ACK coverage inspect output backlog. For high coverage with low delivery, chart gaps and duplicates across the receiver boundary. Zero receives leave the ratio undefined.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
 ## Decision guide
 

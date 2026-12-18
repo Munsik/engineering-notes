@@ -19,6 +19,7 @@ Stack 9.6에서 Universal Alerting이 GA가 됐습니다. Elastic Cloud Hosted 9
 - Universal Alerting은 Elastic Stack 9.6부터 GA입니다. 9.5에서는 experimental이었고 9.6에서 크게 바뀌었습니다. 9.5에서 만든 설정은 9.6 문서 기준으로 다시 확인해야 합니다.
 - Elastic Stack에서 Universal Alerting으로 알림을 보내려면 Enterprise license가 필요합니다([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)). rule과 rule event만 쓰는 것은 이 조건과 별개입니다.
 - Classic Alerting 쪽 설계는 [01. 조용한 실패 막기](../01-trustworthy-alerting/)에 있습니다. 첫 실험의 코드와 결과는 [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting)에, 두 번째 실험은 [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)에 있습니다.
+- 로컬 Kibana 9.6.0 환경에서 상태별 이벤트와 로컬 Workflow 수신 건수도 두 차례 확인했습니다.
 :::
 
 ## 무엇이 달라지나
@@ -296,6 +297,14 @@ PUT kbn:/api/alerting/v2/rules/notes-96-ua2-meta-nodata
 rule, action policy, workflow는 API key로 실행됩니다([overview](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)). 만든 사람의 권한이 바뀌거나 key가 무효가 되면 Failed의 `missing_api_key`로 나타납니다. Classic rule의 API key 관리는 [변경 관리 05](../../change/05-kibana-objects/#rule과-api-key)에 있습니다. 이번 실험에서도 rule과 policy를 만들 때 Kibana가 내부 API key를 만들었습니다.
 
 Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 alert를 함께 보여 주는 새 화면으로 바뀝니다. Classic만 보던 예전 화면이 필요하면 space 설정 `alerting:v1:showV1ObservabilityAlertsTable`을 켭니다([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)).
+
+## 상태 변화와 수신 건수가 달랐습니다
+
+9.6.0에서 1분 주기와 2분 조회 범위로 고부하와 정상 구간을 두 서비스에 차례로 만들었습니다. 그룹별 `breached / recovered` 이벤트는 두 번 모두 keep_last 4/2, ignore 4/1, signal 4/0이었습니다. keep_last에만 라우팅 태그를 붙였습니다.
+
+`on_status_change`인데도 그룹마다 첫 두 breached와 두 recovered에 각각 발송 기록이 남았습니다. 나머지 두 번은 억제됐습니다. 그룹별 `fire` 4건과 `notified` 4건은 같은 발송의 두 단계입니다. Workflow가 로컬 인덱스에 쓴 영수증은 총 8건으로, 그룹 ID가 없어 전체 수만 대조했습니다. 상태 전환 한 번에 한 건이라고 가정하지 말고 실제 수신 기록을 확인하세요. 중복 대응 비용이 크면 그룹과 사건 단위로 중복을 걸러 내세요. 외부 메일 전송과 반복 발송의 내부 원인은 확인하지 않았습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [signal-input.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/signal-input.json) · [notifications.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/notifications.json)
 
 ## 판단 기준 요약
 

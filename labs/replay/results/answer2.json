@@ -1,0 +1,506 @@
+[
+  {
+    "q": "SecureLink 동시에 몇 대까지 접속 가능",
+    "n": 0,
+    "ids": [
+      "vpn-win"
+    ],
+    "answer": "한 계정은 장치 두 대까지만 동시에 접속할 수 있습니다. (근거 ID: [vpn-win])",
+    "expected": "두 대",
+    "hit": true,
+    "ms": 684.3,
+    "in": 536,
+    "stop": "stop"
+  },
+  {
+    "q": "SecureLink 동시에 몇 대까지 접속 가능",
+    "n": 10,
+    "ids": [
+      "vpn-win#3",
+      "vpn-mac#1",
+      "vpn-win#2",
+      "vpn-mac#3",
+      "vpn-win#1",
+      "vpn-mac#4",
+      "vpn-mac#2",
+      "vpn-win#4",
+      "backup#4",
+      "account-lock#2"
+    ],
+    "answer": "한 계정은 장치 두 대까지만 동시에 접속할 수 있습니다. [vpn-win#3]",
+    "expected": "두 대",
+    "hit": true,
+    "ms": 456.8,
+    "in": 1084,
+    "stop": "stop"
+  },
+  {
+    "q": "SecureLink 동시에 몇 대까지 접속 가능",
+    "n": 3,
+    "ids": [
+      "vpn-win#3",
+      "vpn-mac#1",
+      "vpn-win#2"
+    ],
+    "answer": "한 계정은 장치 두 대까지만 동시에 접속할 수 있습니다. [vpn-win#3]",
+    "expected": "두 대",
+    "hit": true,
+    "ms": 777.0,
+    "in": 425,
+    "stop": "stop"
+  },
+  {
+    "q": "SecureLink 동시에 몇 대까지 접속 가능",
+    "n": 1,
+    "ids": [
+      "vpn-win#3"
+    ],
+    "answer": "한 계정은 장치 두 대까지 동시에 접속할 수 있습니다. [vpn-win#3]",
+    "expected": "두 대",
+    "hit": true,
+    "ms": 574.6,
+    "in": 205,
+    "stop": "stop"
+  },
+  {
+    "q": "운영 DB에서 데이터 좀 조회해야 합니다",
+    "n": 0,
+    "ids": [
+      "db-access"
+    ],
+    "answer": "사내 포털의 권한 신청에서 대상 데이터베이스, 사용 목적, 필요한 시간을 적어 신청해야 합니다. [2]",
+    "expected": "4시간",
+    "hit": false,
+    "ms": 497.7,
+    "in": 325,
+    "stop": "stop"
+  },
+  {
+    "q": "운영 DB에서 데이터 좀 조회해야 합니다",
+    "n": 10,
+    "ids": [
+      "db-access#1",
+      "db-access#4",
+      "db-access#3",
+      "db-access#2",
+      "laptop-replace#3",
+      "deploy-freeze#1",
+      "log-search#1",
+      "deploy-pipeline#1",
+      "log-search#3",
+      "log-search#2"
+    ],
+    "answer": "사내 포털의 권한 신청에서 대상 데이터베이스, 사용 목적, 필요한 시간을 적어 신청해야 합니다. [db-access#2]",
+    "expected": "4시간",
+    "hit": false,
+    "ms": 572.2,
+    "in": 839,
+    "stop": "stop"
+  },
+  {
+    "q": "운영 DB에서 데이터 좀 조회해야 합니다",
+    "n": 3,
+    "ids": [
+      "db-access#1",
+      "db-access#4",
+      "db-access#3"
+    ],
+    "answer": "운영 데이터베이스에는 직접 접속할 수 없고, 접근 제어 게이트웨이 DBGate를 거쳐야 합니다. (db-access#1)",
+    "expected": "4시간",
+    "hit": false,
+    "ms": 799.9,
+    "in": 275,
+    "stop": "stop"
+  },
+  {
+    "q": "운영 DB에서 데이터 좀 조회해야 합니다",
+    "n": 1,
+    "ids": [
+      "db-access#1"
+    ],
+    "answer": "접근 제어 게이트웨이 DBGate를 거쳐야 하며, DBGate에서 승인된 시간 동안만 읽기 권한이 열립니다. [db-access#1]",
+    "expected": "4시간",
+    "hit": false,
+    "ms": 802.5,
+    "in": 142,
+    "stop": "stop"
+  },
+  {
+    "q": "Orbit에서 잘못 배포한 버전 되돌리기",
+    "n": 0,
+    "ids": [
+      "deploy-pipeline"
+    ],
+    "answer": "Orbit 화면의 배포 이력에서 이전 버전을 고르고 롤백을 누르면 됩니다. (근거 ID: [deploy-pipeline])",
+    "expected": "롤백",
+    "hit": true,
+    "ms": 574.8,
+    "in": 424,
+    "stop": "stop"
+  },
+  {
+    "q": "Orbit에서 잘못 배포한 버전 되돌리기",
+    "n": 10,
+    "ids": [
+      "deploy-pipeline#4",
+      "deploy-freeze#2",
+      "backup#2",
+      "deploy-pipeline#1",
+      "deploy-pipeline#3",
+      "vpn-win#1",
+      "deploy-pipeline#2",
+      "deploy-freeze#1",
+      "laptop-replace#3",
+      "corppass#3"
+    ],
+    "answer": "Orbit 화면의 배포 이력에서 이전 버전을 고르고 롤백을 누르면 됩니다. (deploy-pipeline#4)",
+    "expected": "롤백",
+    "hit": true,
+    "ms": 576.7,
+    "in": 1013,
+    "stop": "stop"
+  },
+  {
+    "q": "Orbit에서 잘못 배포한 버전 되돌리기",
+    "n": 3,
+    "ids": [
+      "deploy-pipeline#4",
+      "deploy-freeze#2",
+      "backup#2"
+    ],
+    "answer": "Orbit 화면의 배포 이력에서 이전 버전을 고르고 롤백을 누르면 됩니다. [deploy-pipeline#4]",
+    "expected": "롤백",
+    "hit": true,
+    "ms": 818.2,
+    "in": 343,
+    "stop": "stop"
+  },
+  {
+    "q": "Orbit에서 잘못 배포한 버전 되돌리기",
+    "n": 1,
+    "ids": [
+      "deploy-pipeline#4"
+    ],
+    "answer": "Orbit 화면의 배포 이력에서 이전 버전을 고르고 롤백을 누르면 됩니다. [deploy-pipeline#4]",
+    "expected": "롤백",
+    "hit": true,
+    "ms": 666.0,
+    "in": 162,
+    "stop": "stop"
+  },
+  {
+    "q": "CorpSync 용량 다 차면 어떻게 되나",
+    "n": 0,
+    "ids": [
+      "backup"
+    ],
+    "answer": "CorpSync 개인 용량이 한도에 가까워지면 동기화가 멈추고 작업 표시줄 아이콘에 노란 느낌표가 뜹니다. [4]",
+    "expected": "100GB",
+    "hit": false,
+    "ms": 717.4,
+    "in": 344,
+    "stop": "stop"
+  },
+  {
+    "q": "CorpSync 용량 다 차면 어떻게 되나",
+    "n": 10,
+    "ids": [
+      "backup#4",
+      "vpn-mac#2",
+      "laptop-replace#3",
+      "corppass#1",
+      "backup#3",
+      "deploy-pipeline#4",
+      "deploy-pipeline#2",
+      "k8s-quota#3",
+      "vpn-win#2",
+      "vpn-mac#4"
+    ],
+    "answer": "동기화가 멈추고 작업 표시줄 아이콘에 노란 느낌표가 뜹니다. [backup#4]",
+    "expected": "100GB",
+    "hit": false,
+    "ms": 538.6,
+    "in": 936,
+    "stop": "stop"
+  },
+  {
+    "q": "CorpSync 용량 다 차면 어떻게 되나",
+    "n": 3,
+    "ids": [
+      "backup#4",
+      "vpn-mac#2",
+      "laptop-replace#3"
+    ],
+    "answer": "동기화가 멈추고 작업 표시줄 아이콘에 노란 느낌표가 뜹니다. [backup#4]",
+    "expected": "100GB",
+    "hit": false,
+    "ms": 744.7,
+    "in": 292,
+    "stop": "stop"
+  },
+  {
+    "q": "CorpSync 용량 다 차면 어떻게 되나",
+    "n": 1,
+    "ids": [
+      "backup#4"
+    ],
+    "answer": "동기화가 멈추고 작업 표시줄 아이콘에 노란 느낌표가 뜹니다. [backup#4]",
+    "expected": "100GB",
+    "hit": false,
+    "ms": 612.7,
+    "in": 129,
+    "stop": "stop"
+  },
+  {
+    "q": "새벽에 호출 왔는데 못 받으면 어떻게 되나요",
+    "n": 0,
+    "ids": [
+      "oncall"
+    ],
+    "answer": "호출을 받은 후 5분 안에 확인하지 않으면 10분 뒤 부 당직자에게, 20분 뒤 운영팀장에게 호출이 넘어갑니다. [oncall] # 당직 교대와 호출 응답",
+    "expected": "부 당직",
+    "hit": true,
+    "ms": 885.3,
+    "in": 342,
+    "stop": "stop"
+  },
+  {
+    "q": "새벽에 호출 왔는데 못 받으면 어떻게 되나요",
+    "n": 10,
+    "ids": [
+      "oncall#2",
+      "oncall#4",
+      "oncall#3",
+      "alert-rules#4",
+      "laptop-replace#3",
+      "account-lock#3",
+      "oncall#1",
+      "corppass#3",
+      "db-access#3",
+      "account-lock#1"
+    ],
+    "answer": "호출을 받지 않으면 10분 뒤 부 당직자에게, 20분 뒤 운영팀장에게 호출이 넘어갑니다. [oncall#2]",
+    "expected": "부 당직",
+    "hit": true,
+    "ms": 712.3,
+    "in": 888,
+    "stop": "stop"
+  },
+  {
+    "q": "새벽에 호출 왔는데 못 받으면 어떻게 되나요",
+    "n": 3,
+    "ids": [
+      "oncall#2",
+      "oncall#4",
+      "oncall#3"
+    ],
+    "answer": "호출을 받은 후 5분 안에 확인하지 않으면 10분 뒤 부 당직자에게, 20분 뒤 운영팀장에게 호출이 넘어갑니다. [oncall#2]",
+    "expected": "부 당직",
+    "hit": true,
+    "ms": 1056.7,
+    "in": 300,
+    "stop": "stop"
+  },
+  {
+    "q": "새벽에 호출 왔는데 못 받으면 어떻게 되나요",
+    "n": 1,
+    "ids": [
+      "oncall#2"
+    ],
+    "answer": "호출을 확인하지 않으면 10분 뒤 부 당직자에게, 20분 뒤 운영팀장에게 호출이 넘어갑니다. [oncall#2]",
+    "expected": "부 당직",
+    "hit": true,
+    "ms": 806.5,
+    "in": 153,
+    "stop": "stop"
+  },
+  {
+    "q": "SEV2 장애 사후 검토는 언제까지",
+    "n": 0,
+    "ids": [
+      "incident-sev"
+    ],
+    "answer": "SEV2는 복구 후 5영업일 안에 사후 검토 문서를 작성해야 합니다. [incident-sev]",
+    "expected": "5영업일",
+    "hit": true,
+    "ms": 507.5,
+    "in": 362,
+    "stop": "stop"
+  },
+  {
+    "q": "SEV2 장애 사후 검토는 언제까지",
+    "n": 10,
+    "ids": [
+      "incident-sev#4",
+      "incident-sev#2",
+      "incident-sev#3",
+      "oncall#2",
+      "incident-sev#1",
+      "usb-policy#3",
+      "db-access#1",
+      "usb-policy#2",
+      "oncall#3",
+      "log-search#1"
+    ],
+    "answer": "복구 후 5영업일 안에 사후 검토 문서를 작성해야 합니다. [incident-sev#4]",
+    "expected": "5영업일",
+    "hit": true,
+    "ms": 486.0,
+    "in": 869,
+    "stop": "stop"
+  },
+  {
+    "q": "SEV2 장애 사후 검토는 언제까지",
+    "n": 3,
+    "ids": [
+      "incident-sev#4",
+      "incident-sev#2",
+      "incident-sev#3"
+    ],
+    "answer": "SEV2는 복구 후 5영업일 안에 사후 검토 문서를 작성합니다. [incident-sev#4]",
+    "expected": "5영업일",
+    "hit": true,
+    "ms": 755.4,
+    "in": 299,
+    "stop": "stop"
+  },
+  {
+    "q": "SEV2 장애 사후 검토는 언제까지",
+    "n": 1,
+    "ids": [
+      "incident-sev#4"
+    ],
+    "answer": "SEV2는 복구 후 5영업일 안에 사후 검토 문서를 작성합니다. [incident-sev#4]",
+    "expected": "5영업일",
+    "hit": true,
+    "ms": 639.8,
+    "in": 142,
+    "stop": "stop"
+  },
+  {
+    "q": "회의실 예약이 저절로 취소됐어요",
+    "n": 0,
+    "ids": [
+      "meeting-room"
+    ],
+    "answer": "시작 10분이 지나도 아무도 체크인하지 않으면 예약이 자동으로 풀립니다. [meeting-room]",
+    "expected": "10분",
+    "hit": true,
+    "ms": 456.9,
+    "in": 243,
+    "stop": "stop"
+  },
+  {
+    "q": "회의실 예약이 저절로 취소됐어요",
+    "n": 10,
+    "ids": [
+      "meeting-room#1",
+      "account-lock#3",
+      "db-access#3",
+      "deploy-freeze#2",
+      "incident-sev#1",
+      "account-lock#1",
+      "oncall#2",
+      "laptop-replace#4",
+      "deploy-freeze#1",
+      "laptop-replace#3"
+    ],
+    "answer": "시작 10분이 지나도 아무도 체크인하지 않으면 예약이 자동으로 풀립니다. [meeting-room#1]",
+    "expected": "10분",
+    "hit": true,
+    "ms": 512.1,
+    "in": 914,
+    "stop": "stop"
+  },
+  {
+    "q": "회의실 예약이 저절로 취소됐어요",
+    "n": 3,
+    "ids": [
+      "meeting-room#1",
+      "account-lock#3",
+      "db-access#3"
+    ],
+    "answer": "시작 10분이 지나도 아무도 체크인하지 않으면 예약이 자동으로 풀립니다. [meeting-room#1]",
+    "expected": "10분",
+    "hit": true,
+    "ms": 748.0,
+    "in": 318,
+    "stop": "stop"
+  },
+  {
+    "q": "회의실 예약이 저절로 취소됐어요",
+    "n": 1,
+    "ids": [
+      "meeting-room#1"
+    ],
+    "answer": "시작 10분이 지나도 아무도 체크인하지 않으면 예약이 자동으로 풀립니다. [meeting-room#1]",
+    "expected": "10분",
+    "hit": true,
+    "ms": 584.1,
+    "in": 132,
+    "stop": "stop"
+  },
+  {
+    "q": "사내 식당 이번 주 메뉴 알려줘",
+    "n": 0,
+    "ids": [
+      "vpn-win"
+    ],
+    "answer": "문서에서 찾지 못했습니다.",
+    "expected": "찾지 못",
+    "hit": true,
+    "ms": 206.2,
+    "in": 537,
+    "stop": "stop"
+  },
+  {
+    "q": "사내 식당 이번 주 메뉴 알려줘",
+    "n": 10,
+    "ids": [
+      "vpn-win#4",
+      "oncall#1",
+      "account-lock#2",
+      "k8s-quota#2",
+      "vpn-win#1",
+      "wiki-guide#2",
+      "corppass#1",
+      "expense#2",
+      "vpn-mac#2",
+      "vpn-win#2"
+    ],
+    "answer": "문서에서 찾지 못했습니다.",
+    "expected": "찾지 못",
+    "hit": true,
+    "ms": 201.7,
+    "in": 987,
+    "stop": "stop"
+  },
+  {
+    "q": "사내 식당 이번 주 메뉴 알려줘",
+    "n": 3,
+    "ids": [
+      "vpn-win#4",
+      "oncall#1",
+      "account-lock#2"
+    ],
+    "answer": "문서에서 찾지 못했습니다.",
+    "expected": "찾지 못",
+    "hit": true,
+    "ms": 488.4,
+    "in": 362,
+    "stop": "stop"
+  },
+  {
+    "q": "사내 식당 이번 주 메뉴 알려줘",
+    "n": 1,
+    "ids": [
+      "vpn-win#4"
+    ],
+    "answer": "문서에서 찾지 못했습니다.",
+    "expected": "찾지 못",
+    "hit": true,
+    "ms": 356.7,
+    "in": 204,
+    "stop": "stop"
+  }
+]

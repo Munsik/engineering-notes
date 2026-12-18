@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Check what each detector measures and which entities it compares. These 12 examples show why the splits and noise controls vary by scenario."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -14,6 +14,7 @@ For an example that picks and combines these jobs for one business environment a
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the main branch of [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) on GitHub in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The `low_count` detector was checked in the Kibana module definitions on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
+- Follow-up on Elasticsearch 9.6.0 (local) covered twelve detection and forecasting scenarios with synthetic data.
 :::
 
 | # | Scenario | Setup |
@@ -269,6 +270,24 @@ Which is right depends on what can be shared.
 
 If the goal is to see symptoms together on one screen, group the detectors. If forecasts, aggregation, bucket span or alert policy need to differ for any of them, separate jobs work better.
 Elastic's choice to split the sample module into three jobs also looks like a way to keep the right input method (aggregation) and forecasts for each job.
+
+## Replaying the twelve designs on one timeline
+
+We replayed 504 synthetic hours in hourly buckets twice on local 9.6.0 Trial. Each run closed 16 fresh jobs before reading final records for the last 24 hours. The table gives the maximum `record_score` in the incident bucket at hour 492. Zero stands in for a missing record here. Both runs agreed to two decimals.
+
+| 01 | 02 | 03 | 04 | 05 | 06 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 94.05 | 96.45 | 96.44 | 99.64 | 96.44 | 98.21 |
+
+| 07 | 08 | 09 | 10 | 11 | 12 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 51.39 | 0 | 99.64 | 96.44 | forecast | 99.64 |
+
+At an investigation threshold of 25, skipping results with `actual < 0.25` in 06 cut other flagged hours from three of 23 to zero. Check which small changes matter before applying the rule. In 08 a single off-hours login produced no record either time. Revisit user history and peer selection before treating a low score as reassurance.
+
+For the linear capacity trend in 11 both runs returned six predictions. At the last timestamp (h=508) the prediction was 149.29 versus 150.80 from `100 + 0.1h`. On identical mixed input in 12 the combined `model_bytes` was 182,092, 7.4% below the separate sum of 196,642. The standalone unfiltered low_count also scored zero. Compare its scope with the service filter in 01. Simplified fields cannot establish attack recall or out-of-box package performance.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [ml1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/ml1.json) · [ml2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/ml2.json)
 
 ## Decision guide
 

@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch API key expiry and rotation when owners change"
 description: "Track the owner, expiry and consumers of each key. When ownership changes, verify that services and rules run with the replacement before invalidating the old key."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 04. API key lifecycle
   order: 4
@@ -14,6 +14,7 @@ On top of that, Kibana creates far more keys for rules and workflows than people
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026.
 - Measured on Elastic Cloud Hosted 9.5.5. The lab is shared by several people for demos, so read the key statistics as an example of a long-lived environment.
 - Test code and results are in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
+- Follow-up on Elasticsearch 9.6.0 (local) covered account deletion and API key invalidation.
 :::
 
 ## Three kinds of keys
@@ -26,7 +27,7 @@ On top of that, Kibana creates far more keys for rules and workflows than people
 
 Personal keys created from the Kibana help menu (Connection details) on ECH expire after 90 days by default. Keys created through the API or the API keys page do not expire by default ([Elasticsearch API keys](https://www.elastic.co/docs/deploy-manage/api-keys/elasticsearch-api-keys)).
 
-A dedicated service user here means an ordinary user created for a service to use. It is not an Elasticsearch service account. From Stack 9.6 you can create user-managed service accounts (`kibana/<name>`) on the Kibana **Service accounts** page (GA). When you set one as a workflow's `settings.run_as`, Kibana manages the credential itself, so no key gets copied around. After creating an account, you change its roles or deactivate it through the Elasticsearch API, not the Kibana UI, and deleting the account does not invalidate API keys it owns ([Create and manage service accounts in Kibana](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/manage-service-accounts-in-kibana)). I did not run this in the lab.
+A dedicated service user here means an ordinary user created for a service to use. It is not an Elasticsearch service account. From Stack 9.6 you can create user-managed service accounts (`kibana/<name>`) on the Kibana **Service accounts** page (GA). When you set one as a workflow's `settings.run_as`, Kibana manages the credential itself, so no key gets copied around. After creating an account, you change its roles or deactivate it through the Elasticsearch API, not the Kibana UI, and deleting the account does not invalidate API keys it owns ([Create and manage service accounts in Kibana](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/manage-service-accounts-in-kibana)). The replay below checks account deletion and key invalidation separately through the Elasticsearch API.
 
 ### Keys in a shared lab
 
@@ -143,6 +144,14 @@ POST _security/_query/api_key
 - Personal and service keys without expiration (the query above)
 - Keys whose owner has left or been deactivated
 - Keys unused for more than 90 days. The key info in 9.5.5 has no last-used time (only fields such as `id`, `name`, `creation`, `expiration`, `invalidated`, `username` and `metadata`), so find them through `authentication.api_key.id` in the audit log ([03](../03-audit-log/))
+
+## Can the key still search after account deletion?
+
+On 9.6.0 Trial a user-managed service account with read and `manage_own_api_key` issued a five-minute key. In both runs deletion failed with 400 while a token existed. After deleting the token and then the account, the key still returned 200 on search, just as before deletion. Only explicit key invalidation produced 401. Verify that no retired key still succeeds.
+
+Separately we polled a four-second key about every 0.5 seconds. The first 401 came 3.079 / 3.099 seconds after the creation response. The server issuance and client clock origins differ, so this cannot quantify expiry error. Kibana-managed credential rotation was outside this path.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access2.json)
 
 ## Decision guide
 

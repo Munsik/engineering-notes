@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: 1bf6914e7b6aaca3eb8b3382f4f747a8774d586f
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
@@ -21,6 +21,7 @@ Each section has two steps. First, what you have to decide whatever product you 
 - Test code, documents and results are in [`labs/search/retrieval-layer/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/retrieval-layer).
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+- Follow-up on Elasticsearch 9.6.0 (local) covered ranking and RRF with two local embedding models.
 :::
 
 ## Parts of the retrieval layer
@@ -376,6 +377,14 @@ flowchart TD
 4. Read the failed queries one by one. Numbers alone do not tell you what to change. Reasons like "another document with similar codes came first" or "lexical pulled toward a title word" tell you what to change next.
 
 I compared with a script. Elasticsearch's [`_rank_eval`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) API can do it too, but to change retriever setups and track latency at the same time, a script that sends the queries directly was easier.
+
+## Does fusion always find more answers?
+
+We built two fresh local 9.6.0 indices per model from 65 sections in 18 documents and evaluated the same 36 questions. Hit@3 is the fraction with at least one gold section in the first three. In both runs standard-analyzer BM25 hit 30/36, exact BGE-M3 cosine search hit 36/36 and RRF over each top ten with constant 60 dropped to **35/36**.
+
+With EmbeddingGemma-2 270M the direction reversed, from 32/36 vector hits to 34/36 fused. If coverage drops, inspect questions where fusion pushed a gold section out of the top three before adjusting candidate depth or weights. These synthetic Korean questions and client-side fusion do not measure ANN or EIS rankings.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
 ## Decision guide
 

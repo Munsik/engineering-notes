@@ -1,0 +1,103 @@
+[
+  {
+    "step": "export-saved-objects",
+    "space": "replay-source-2",
+    "status": 0,
+    "ms": 101.54,
+    "out": "exported 1 objects to views.ndjson"
+  },
+  {
+    "step": "import-saved-objects",
+    "space": "replay-target-2",
+    "status": 0,
+    "ms": 929.18,
+    "out": "{\n  \"success\": true,\n  \"successCount\": 1,\n  \"errors\": []\n}"
+  },
+  {
+    "titles": [
+      "replay-events-*"
+    ]
+  },
+  {
+    "step": "import-saved-objects",
+    "space": "replay-target-2",
+    "status": 0,
+    "ms": 969.59,
+    "out": "{\n  \"success\": true,\n  \"successCount\": 1,\n  \"errors\": []\n}"
+  },
+  {
+    "titles": [
+      "replay-events-*"
+    ]
+  },
+  {
+    "step": "deploy",
+    "space": "replay-source-2",
+    "status": 0,
+    "ms": 974.42,
+    "out": "OK   web-logs-overview (201)"
+  },
+  {
+    "step": "export",
+    "space": "replay-source-2",
+    "status": 0,
+    "ms": 46.54,
+    "out": "saved dashboards/web-logs-overview.json"
+  },
+  {
+    "step": "deploy",
+    "space": "replay-target-2",
+    "status": 1,
+    "ms": 74.89,
+    "out": "FAIL web-logs-overview HTTP 409: {\"statusCode\":409,\"error\":\"Conflict\",\"message\":\"Saved object [dashboard/web-logs-overview] conflict\"}"
+  },
+  {
+    "step": "deploy",
+    "space": "replay-target-2",
+    "status": 0,
+    "ms": 872.27,
+    "out": "OK   web-logs-overview-replay-target-2 (201)"
+  },
+  {
+    "step": "verify",
+    "space": "replay-target-2",
+    "status": 0,
+    "ms": 49.94,
+    "out": "MATCH    web-logs-overview-replay-target-2"
+  },
+  {
+    "step": "drift",
+    "space": "replay-target-2",
+    "status": 0,
+    "ms": 88.44,
+    "out": ""
+  },
+  {
+    "step": "drift",
+    "space": "replay-target-2",
+    "status": 1,
+    "ms": 85.9,
+    "out": "DRIFT web-logs-overview-replay-target-2 updated_at=2026-12-18T14:33:19.995Z updated_by=redacted"
+  },
+  {
+    "step": "deploy",
+    "space": "replay-target-2",
+    "status": 0,
+    "ms": 964.08,
+    "out": "OK   web-logs-overview-replay-target-2 (200)"
+  },
+  {
+    "step": "verify",
+    "space": "replay-target-2",
+    "status": 0,
+    "ms": 53.3,
+    "out": "MATCH    web-logs-overview-replay-target-2"
+  },
+  {
+    "step": "drift",
+    "space": "replay-target-2",
+    "status": 0,
+    "ms": 52.71,
+    "out": ""
+  }
+]

@@ -18,6 +18,7 @@ sidebar:
 - Kibana, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - Streams는 Stack 9.2 GA입니다. Streams Map은 Serverless preview이고 Stack에서는 쓸 수 없습니다. Data Set Quality는 beta, Dashboards API(dashboard를 코드로 관리)는 Stack 9.5 GA입니다. 근거는 본문에 적었습니다.
 - 화면과 query 결과는 lab(Stack 9.5.5)에서 확인했습니다.
+- 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 송신 ID 대비 도착률과 수신 대비 ACK 비율도 두 차례 확인했습니다.
 :::
 
 ## 단계별 측정 지표
@@ -215,6 +216,14 @@ API로 만들 때 ES|QL 표 패널의 `type`은 `data_table`, 선 차트는 `xy`
 `CASE(acked > 0, ROUND(dup * 100.0 / acked, 1), null)`로 분모를 검사해도 결과는 같았습니다. 원문과 CASE 순서로 실행한 서버 `took`은 715/96 ms, 48/49 ms였습니다. 실행 순서를 고정해 첫 실행 비용을 분리할 수 없습니다. 합성 카운터로 집계식을 검증했으며 Agent에서 실제 유실을 유발하지 않았습니다.
 
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [counters.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/counters.py) · [counter1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter1.json) · [counter2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter2.json)
+
+## ACK가 전부 돌아와도 생기는 빈틈
+
+독립형 Filebeat 9.5.5를 매번 새로 띄워 마지막 output `acked`를 UDP `received_events_total`로 나눴습니다. 직접 전송, Logstash 두 대, 한 대 중지 × 두 부하 × 두 회차 모두 100%였습니다. 반면 한 대 중지 시 8,000 EPS에서 송신 64,000건 대비 Elasticsearch 9.6.0 고유 ID 비율은 60.19% / 78.22%였습니다.
+
+같은 조건에서 output `failed`는 각각 3,200이었고 500 EPS에서는 130 / 260이었지만 저부하에서 누락된 ID는 없었습니다. 재시도도 카운터에 남으므로 누적 실패 수를 영구 손실로 더하지 마세요. ACK 비율이 낮으면 출력 대기를, 높지만 도착률이 낮으면 수신 전후의 누락과 중복을 따로 표시하세요. 수신이 0이면 비율은 미정입니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
 ## 판단 기준
 

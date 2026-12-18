@@ -1,7 +1,7 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check version compatibility and referenced IDs before import. Run each rule with its target credentials and connector to verify delivery."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 05. Kibana objects
   order: 5
@@ -14,7 +14,8 @@ This article covers where to manage each type of Kibana object, how to move it b
 - Kibana 9.5.x. The official documentation and Kibana API reference were rechecked in November 2026.
 - The Dashboards API and Visualizations API are tech preview in 9.4 and GA in 9.5.
 - Commands and export scripts are in [`labs/change/kibana-objects/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/kibana-objects).
-- Creating a data view, copying between spaces, and the export and import requests were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The shell scripts were checked by calling the same APIs from the browser; the scripts themselves were only syntax-checked (`bash -n`, ShellCheck).
+- Creating a data view, copying between spaces, and the export and import requests were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The shell scripts were checked by calling the same APIs from the browser. At that time only syntax was checked. The 9.6.0 replay below runs the scripts directly.
+- Follow-up on Kibana 9.6.0 (local) covered Data View export and repeated imports.
 :::
 
 ## How to manage each object type
@@ -183,6 +184,14 @@ Problems I heard again and again from organizations managing Fleet objects with 
 - If someone upgrades an integration in the UI first, it no longer matches the integration policy definition in code. Upgrade only by changing the version in code. The request shown on the integration policy screen in the UI (Preview API request) gives you the definition to move into code.
 - An agent policy with agents enrolled cannot be deleted. If the code replaces a policy (delete, then create), `apply` fails. Write the code to modify policies rather than replace them, and if a policy really has to change, move the agents to the new policy first.
 - If agents are left enrolled in a policy created in the UI as a trial, the same problem comes up when you later clean it up in code. Run trials in the test environment.
+
+## What survives a second import?
+
+In two fresh pairs of Kibana 9.6.0 spaces we exported a single Data View and imported the same NDJSON twice per pair. Initial imports took 932.08 / 929.18 ms. All four calls returned `successCount=1` and each destination still listed one `replay-events-*`. The count describes a request. If the destination count grows, inspect IDs and overwrite options.
+
+In the pilot, export reported zero and import reported one. A file without a trailing newline fools `wc -l`. The script now counts JSON objects. This test covers neither a dashboard dependency graph nor connector secrets.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json)
 
 ## Decision guide
 

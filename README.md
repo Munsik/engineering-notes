@@ -28,6 +28,8 @@ the official documentation.
 | Alerting and anomaly detection | Alerting you can trust when it is silent, anomaly detection from job design to daily operation |
 | Security and access control | Roles and spaces, document and field level security, audit logs, API keys, security review answers |
 
+[Repeated measurements](labs/replay/) link the bilingual articles to per-run results, unsuccessful trials and reproduction steps.
+
 The `labs/` folder holds the requests, scripts and results behind the notes, so you can rerun them.
 
 ## License
@@ -61,6 +63,8 @@ scripts/                   링크·번역·SEO 검사, 검색 실적 CSV 집계
 templates/                 새 글 작성용 템플릿
 planning/                  작업 계획, TO-DO, 용어와 문체 기준 (사이트에 배포되지 않음)
 ```
+
+[반복 실측과 원본](labs/replay/)에서 한·영 글별 측정 범위, 실패한 시도와 재현 절차를 확인할 수 있습니다.
 
 ### 글 쓰기
 

@@ -19,6 +19,7 @@ alert가 오지 않는다는 사실만으로는 아무것도 알 수 없습니�
 - 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 시간은 실험 시작 후 분(T+분)으로 적었습니다. 캡처 화면의 시각은 KST입니다.
 - 실험 코드와 결과는 [`labs/detection/trustworthy-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/trustworthy-alerting)에 있습니다.
 - Elastic Security의 detection rule은 같은 alerting framework 위에서 돌지만 설정 방법이 달라 다루지 않습니다. 실행 실패 감시는 detection rule에도 그대로 씁니다.
+- 로컬 Kibana 9.6.0 환경에서 연속 조건에 따른 최초 경보 지연도 두 차례 확인했습니다.
 :::
 
 ## 조용함의 다섯 가지 원인
@@ -248,6 +249,14 @@ rule을 운영에 올리기 전에 위 다섯 가지를 실제로 일으켜 봅�
 | heartbeat | 다음 날 정해진 시각 | 받는 쪽에 도착 |
 
 정기 점검으로는 한 달에 한 번 다음을 봅니다. 한 번도 알림을 보내지 않은 rule(조건이 현실과 맞지 않거나 데이터가 없을 가능성), flapping 상태가 오래 이어진 alert, 꺼 둔 rule과 snooze 상태로 잊힌 rule입니다.
+
+## 연속 두 번을 기다리는 실제 시간
+
+로컬 Kibana 9.6.0에서 서비스별 2분 p95가 2,000ms를 넘는지 1분마다 확인했습니다. 두 그룹에 각각 153초간 5,000ms, 이어 160초간 100ms 표본을 약 10초 간격으로 보냈습니다. 실행 지연으로 실제 고부하 표본은 16개와 14개, 정상 표본은 각각 16개였습니다. 최초 고부하 표본 시각부터 event log의 `new-instance`까지, 한 번만 요구한 룰은 58.69 / 37.38초, 연속 두 번은 115.83 / 119.65초였습니다. 네 경보 모두 복구됐습니다.
+
+두 룰의 관측 차이는 57.14 / 82.27초였습니다. 같은 클러스터에서 다른 작업도 돌았고 두 룰의 실행 시각도 달랐습니다. 지연 예산이 작으면 예약 실행 간격과 실제 실행 이력을 함께 보고 연속 횟수를 조정하세요. 짧은 스파이크의 오탐 감소나 외부 통지 지연까지 잰 값은 아닙니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [signal-input.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/signal-input.json) · [notifications.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/notifications.json)
 
 ## 판단 기준 요약
 

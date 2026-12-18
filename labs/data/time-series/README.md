@@ -1,5 +1,7 @@
 # Metrics와 TSDS 실측
 
+[9.6.0 후속 실험](../../replay/) · 9.5.5의 watermark 조정 기록은 아래와 같습니다. 설정 변경 없이 모드별 2회와 5분 downsample 2회를 별도 보관했습니다.
+
 [07. Metrics와 TSDS](https://munsik.github.io/engineering-notes/data/07-time-series/)의 실험 코드입니다.
 
 ```bash

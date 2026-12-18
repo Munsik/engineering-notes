@@ -16,6 +16,7 @@ job을 실제 운영에 붙일 때 검증, alert, 변경, 장애 대응을 어�
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. 9.6에서 바뀐 rule의 결과 평가 방식과 Alert delay는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 직접 재 봤습니다. 요청은 [`labs/anomaly-detection/alert-ingested/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested)에 있습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 동일한 급증 입력에 대한 예약 룰의 반응도 두 차례 확인했습니다.
 :::
 
 ## Alert를 켜기 전에 검증하기
@@ -269,6 +270,14 @@ job이 failed 상태가 되면 datafeed를 force 옵션으로 멈추고, job도 
 :::note
 Elastic Agent Builder와 대화하면서 anomaly detection job을 만드는 기능이 있습니다. Elastic Cloud Serverless와 Elastic Stack 9.6 모두 experimental입니다. 공식 문서 설명으로는 agent가 데이터를 살펴보고, 과거 데이터로 설정을 시험해 본 뒤, 사용자가 결과를 승인하면 실시간 job을 만듭니다.
 :::
+
+## 한 번의 급증이 연속 조건을 통과할까
+
+로컬 9.6.0에서 같은 24시간 입력 1,440건으로 새 job 두 개를 돌렸습니다. 5분 버킷, high_mean, 15분간 900ms 급증입니다. 시작 전에 1분 간격, 6시간 조회, 확정 bucket 점수 25 이상의 룰을 등록하고 필요한 연속 횟수만 1과 2로 바꿨습니다.
+
+두 job 모두 기준을 넘긴 버킷은 3개, 최고 점수는 53.99였습니다. 첫 `event.ingested`에서 `new-instance`까지 한 번 조건은 41.23 / 47.26초, 두 번 조건은 관측 중 두 회차 모두 신규 경보가 없었습니다. 여러 버킷이 한 번에 들어오면 연속 평가 두 번을 보장하지 않습니다. 첫 통지가 중요하면 지연 조건을 낮추고 실행 이력을 확인하세요. 과거 데이터를 일괄 분석했으므로 원래 사건부터의 실시간 지연은 알 수 없습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/timing.json)
 
 ## 판단 기준 요약
 

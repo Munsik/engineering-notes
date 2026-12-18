@@ -1,0 +1,123 @@
+[
+  {
+    "refresh": true,
+    "put_ms": [
+      28.819,
+      25.295,
+      28.745,
+      24.827,
+      30.498,
+      23.607,
+      24.171,
+      24.332,
+      28.721,
+      24.109,
+      33.063,
+      25.603,
+      27.614,
+      27.377,
+      23.737,
+      23.809,
+      25.819,
+      26.638,
+      30.938,
+      28.49
+    ],
+    "reload_ms": 0,
+    "before": [
+      "모델",
+      "3"
+    ],
+    "mid": [
+      "model",
+      "모델",
+      "3",
+      "3"
+    ],
+    "after": [
+      "model",
+      "모델",
+      "3",
+      "3"
+    ],
+    "response": {
+      "result": "created",
+      "reload_analyzers_details": {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "reload_details": [
+          {
+            "index": "lab-change-2-1",
+            "reloaded_analyzers": [
+              "ko_search"
+            ],
+            "reloaded_node_ids": [
+              "N79wZvLORFeUyZH6PDg6qg"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "refresh": false,
+    "put_ms": [
+      25.03,
+      21.854,
+      21.168,
+      20.707,
+      21.208,
+      22.026,
+      28.968,
+      21.993,
+      22.056,
+      20.92,
+      21.115,
+      21.91,
+      23.123,
+      22.031,
+      22.894,
+      24.804,
+      22.112,
+      21.877,
+      22.174,
+      20.782
+    ],
+    "reload_ms": 6.057,
+    "before": [
+      "모델",
+      "3"
+    ],
+    "mid": [
+      "모델",
+      "3"
+    ],
+    "after": [
+      "model",
+      "모델",
+      "3",
+      "3"
+    ],
+    "response": {
+      "_shards": {
+        "total": 1,
+        "successful": 1,
+        "failed": 0
+      },
+      "reload_details": [
+        {
+          "index": "lab-change-2-0",
+          "reloaded_analyzers": [
+            "ko_search"
+          ],
+          "reloaded_node_ids": [
+            "N79wZvLORFeUyZH6PDg6qg"
+          ]
+        }
+      ]
+    }
+  }
+]

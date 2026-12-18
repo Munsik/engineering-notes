@@ -24,6 +24,7 @@ vector 검색을 붙였는데 답이 엉뚱하다는 문의는 대개 모델 문
 - 실험 코드, 문서 묶음, 결과는 [`labs/search/retrieval-layer/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/retrieval-layer)에 있습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+- 로컬 Elasticsearch 9.6.0 환경에서 두 로컬 임베딩 모델의 검색 순위와 RRF 결과도 두 차례 확인했습니다.
 :::
 
 ## 검색 계층의 구성 요소
@@ -379,6 +380,14 @@ flowchart TD
 4. 틀린 질의를 하나씩 읽습니다. 숫자만 보면 무엇을 바꿔야 할지 모릅니다. "코드가 비슷한 다른 문서가 1등", "제목 단어에 끌려간 lexical"처럼 이유가 보여야 다음에 바꿀 것이 정해집니다.
 
 비교는 스크립트로 했습니다. Elasticsearch의 [`_rank_eval`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) API로도 할 수 있지만, 이 실험처럼 retriever 구성을 바꿔 가며 지연까지 같이 보려면 질의를 직접 보내는 스크립트가 다루기 쉬웠습니다.
+
+## 결합하면 항상 정답을 더 많이 찾을까
+
+로컬 9.6.0에서 문서 18개를 65개 절로 나누고 같은 36개 질문을 두 번 새로 색인한 데이터에 던졌습니다. Hit@3은 상위 세 절 중 정답이 하나라도 있는 질문의 비율입니다. 두 번 모두 표준 분석기 BM25는 30/36, BGE-M3 정확 코사인 검색은 36/36, 두 목록의 상위 10개씩을 RRF(상수 60)로 합치면 **35/36**이었습니다.
+
+EmbeddingGemma-2 270M에서는 반대로 벡터 32/36이 결합 후 34/36이 됐습니다. 점수가 낮아지면 결합 전후에 정답이 3위 밖으로 밀린 질문을 찾아 후보 수와 가중치를 검토하세요. 한국어 합성 질문과 클라이언트 결합 결과라 ANN이나 EIS의 순위를 대신할 수 없습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
 ## 판단 기준 요약
 

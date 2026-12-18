@@ -1,7 +1,7 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
 sidebar:
   label: 02. Where to parse
   order: 2
@@ -16,6 +16,7 @@ This article covers how to decide where to parse, where documents that fail pars
 - The failure store is GA from Stack 9.1. From 9.2, it is on by default for newly created `logs-*-*` data streams ([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)).
 - Streams is preview in Stack 9.1 and GA from 9.2.
 - There is no throughput comparison here. Results for the same pattern vary so much with hardware and data that published numbers would mean little. How to measure it yourself is in [07](../07-collector-sizing/).
+- Follow-up on Elasticsearch 9.6.0 (local) covered reprocessing 60 failed documents.
 :::
 
 ## Three places to parse
@@ -152,6 +153,14 @@ The Filebeat syslog input was deprecated in 8.14, and the documentation says to 
 - With Fleet's **Keep integration policies up to date automatically** on (the default), integration policies are upgraded automatically when a new version comes out. Integrations that Fleet installs by default, such as System, Elastic Agent and Fleet Server, are upgraded automatically ([Upgrade an integration](https://www.elastic.co/docs/reference/fleet/upgrade-integration)). For integrations you want to canary first, turn this setting off and upgrade them yourself. If your subscription supports it, from 9.3 you can roll back to the previous version within 7 days of an upgrade ([Roll back an integration](https://www.elastic.co/docs/reference/fleet/roll-back-integration)).
 - Check failure store counts and the `_ignored` rate per data stream every day. Add them as panels to the dashboard in [06](../06-flow-dashboard/).
 - With Logstash, turn on the DLQ and monitor its size and growth. By default, the DLQ holds at most 1024mb per pipeline, and once full it drops newly rejected events (`dead_letter_queue.storage_policy: drop_newer`) ([Dead letter queues](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)). How to put events back is in [05](../05-count-reconciliation/#replaying-the-logstash-dlq).
+
+## Why 60 failure records remained after recovery
+
+On local 9.6.0 we induced 30 pipeline and 30 mapping failures among 300 events. In both runs, after remediation, reindex `created ÷ total` was 60/60 with zero conflicts or failures. The final stream held 300 documents, 30 with `labels.response_raw` and 270 with `user.name`.
+
+Recovery reached 100% while all 60 historical failures remained both times. Check new failure timestamps before assuming errors continue. If recovery is low, group errors by type and fix mappings and processors separately before replay. These counts cannot compare parser throughput or prove safe duplicate replay.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [failure1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json) · [failure2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json)
 
 ## Decision guide
 

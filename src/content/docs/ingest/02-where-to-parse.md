@@ -19,6 +19,7 @@ sidebar:
 - failure store는 Stack 9.1부터 GA입니다. 9.2부터는 새로 만드는 `logs-*-*` data stream에 기본으로 켜져 있습니다([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)).
 - Streams는 Stack 9.1 preview, 9.2부터 GA입니다.
 - 처리량 비교는 하지 않았습니다. 같은 패턴이라도 하드웨어와 데이터에 따라 결과가 크게 달라 공개 수치로서 의미가 약하기 때문입니다. 직접 측정하는 방법은 [07](../07-collector-sizing/)에 정리했습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 실패 문서 60건의 재처리도 두 차례 확인했습니다.
 :::
 
 ## 세 가지 위치
@@ -155,6 +156,14 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 - Fleet의 **Keep integration policies up to date automatically**가 켜져 있으면(기본값) 새 버전이 나올 때 integration 정책이 자동으로 올라갑니다. System, Elastic Agent, Fleet Server처럼 Fleet이 기본으로 설치하는 integration은 자동으로 업그레이드됩니다([Upgrade an integration](https://www.elastic.co/docs/reference/fleet/upgrade-integration)). 업그레이드를 canary로 먼저 보고 싶은 integration은 이 설정을 끄고 직접 올립니다. 구독 등급이 지원하면 9.3부터 업그레이드 후 7일 안에 이전 버전으로 되돌릴 수 있습니다([Roll back an integration](https://www.elastic.co/docs/reference/fleet/roll-back-integration)).
 - failure store 건수와 `_ignored` 비율을 data stream별로 매일 봅니다. [06](../06-flow-dashboard/)의 dashboard에 패널로 넣습니다.
 - Logstash를 쓰면 DLQ를 켜고, DLQ 크기와 증가 추세를 모니터링합니다. DLQ는 pipeline마다 기본 1024mb까지만 쌓이고, 차면 새로 거부된 이벤트를 버립니다(`dead_letter_queue.storage_policy: drop_newer`)([Dead letter queues](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)). 다시 넣는 절차는 [05](../05-count-reconciliation/#logstash-dlq를-다시-넣기)에 있습니다.
+
+## 복구 후에도 failure store에 60건이 남은 이유
+
+로컬 9.6.0에서 300건 중 파이프라인 실패 30건과 매핑 실패 30건을 만들었습니다. 두 차례 모두 수정 후 reindex의 `created ÷ total`은 60/60, 충돌과 실패는 0건, 데이터 스트림은 최종 300건이었습니다. 원문을 `labels.response_raw`에 둔 30건과 `user.name`이 있는 270건도 확인했습니다.
+
+복구율은 100%인데 과거 실패 60건은 두 번 다 남았습니다. 남은 총량만으로 실패가 계속된다고 판단하지 마세요. 복구율이 낮을 때는 새 실패 시각과 오류 유형을 나누고 매핑과 파이프라인을 각각 고친 뒤 다시 처리하세요. 중복 재실행이나 파서 간 처리량은 이 수치로 비교할 수 없습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [failure1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json) · [failure2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json)
 
 ## 판단 기준
 

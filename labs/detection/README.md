@@ -1,5 +1,7 @@
 # 탐지와 알림 Labs
 
+[9.6.0 후속 실험](../replay/) · 두 서비스 그룹에서 Classic과 V2를 비교했습니다. 정책의 fire·notified와 로컬 Workflow 영수증을 구분했습니다.
+
 2026-12-18 추가 실측 · 03의 scope 생략과 V2 명시 비교를 [9.6.0 로컬 실험과 원본 결과](../ops-checks/)에서 확인할 수 있습니다.
 
 [Alerting 설계](https://munsik.github.io/engineering-notes/detection/) 컬렉션의 실험 자료입니다.

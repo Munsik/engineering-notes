@@ -19,6 +19,7 @@ sidebar:
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔, Lucene 10.5.2)에서 했습니다. 상품 카탈로그는 지어낸 브랜드로 만든 synthetic 데이터 10만 건입니다. 실험 코드와 결과는 [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - 본문의 Dev Tools 요청은 [`labs/search/console/04-korean-analysis.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
 - 형태소 분석 결과는 Nori가 쓰는 mecab-ko-dic 사전에 따라 정해집니다. 아래 token은 이 버전의 결과이고, 버전이 바뀌면 일부 단어의 분석이 달라질 수 있습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 분석 토큰과 색인 크기, 검색 결과도 두 차례 확인했습니다.
 :::
 
 ## analyzer의 구조
@@ -367,6 +368,14 @@ PUT catalog-v1
   "투명 휴대폰케이스", "5G 스마트폰 128GB", "휴대폰 거치대", "누리폰 전용 투명 케이스" 네 건으로 시험했습니다. 기본 `match`는 네 건을 모두 돌려줬고, 위 query는 휴대폰 거치대와 휴대폰케이스 두 건만 돌려줬습니다. `title.whole`에서 휴대폰케이스는 `휴대폰`, `케이스`로 나뉘므로 두 문서 모두 `should` 점수를 받았습니다(ECH 9.5.5).
 - `ko_index`와 `ko_search`는 지금은 같지만 처음부터 나눠 둡니다. 나중에 search analyzer에만 synonym을 붙일 때 mapping을 바꾸지 않아도 됩니다.
 - index 이름에 버전을 붙이고 alias로 검색합니다(`catalog` → `catalog-v1`). 사전을 바꿀 때 새 index로 옮기기 쉽습니다.
+
+## 같은 검색 결과에도 색인 크기는 달랐습니다
+
+9.6.0과 analysis-nori에서 seed 42로 상품 10만 건을 두 번 새로 색인했습니다. 분석 예시와 사전 실험의 토큰, 검색 건수는 회차 간 동일했습니다. `이어폰` match는 Nori 세 모드 모두 7,204건, standard는 0건입니다. 별도 100건에서 `휴대폰`은 OR 100건, AND 50건이었습니다.
+
+`_disk_usage`에서 title 역색인 바이트는 discard 961,063 / 960,742, mixed 1,080,039 / 1,079,628, none 816,149 / 816,648이었습니다. 값이 클수록 이 필드의 역색인 공간을 더 씁니다. 비용이 크면 복합어와 부분어가 모두 필요한 질문에서만 mixed의 이득을 확인하세요. 결과 건수만으로 정답률을 알 수 없습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [nori1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori1.json) · [nori2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori2.json)
 
 ## 판단 기준
 

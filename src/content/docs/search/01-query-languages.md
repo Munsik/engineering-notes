@@ -18,6 +18,7 @@ sidebar:
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages)에 있습니다.
 - 본문의 Dev Tools 요청은 [`labs/search/console/01-query-languages.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 일곱 가지 표현이 반환하는 문서 ID도 두 차례 확인했습니다.
 :::
 
 ## 일곱 가지 언어
@@ -201,6 +202,14 @@ Query DSL은 Transform, datafeed, Watcher처럼 오래전부터 있던 기능이
   ```
 
 - **KQL과 Lucene의 차이**: KQL은 정규식과 fuzzy를 지원하지 않습니다. Lucene은 nested object를 검색하지 못합니다. 두 문법은 연산자 표기도 다르므로(`and`와 `AND`, 범위 표기) 문자열을 그대로 바꿔 넣으면 안 됩니다.
+
+## 건수가 같으면 문서도 같을까
+
+로컬 9.6.0에 seed 42로 로그 100만 건을 만들고 원본 순번 `seq`를 붙였습니다. 같은 인덱스에 결제 서비스의 WARN·ERROR 중 상태 코드 500 이상을 찾는 7개 표현을 각각 두 번 실행했습니다. 세 DSL 쿼리, 세 ES|QL 표현과 SQL이 모두 매회 677건을 반환했습니다.
+
+정렬한 ID 집합에서 서로 한쪽에만 있는 ID 수는 모든 비교에서 0개였습니다. 값이 크면 괄호 우선순위, 필드 타입, 분석기와 반환 상한부터 맞춰 보세요. 여기서는 반환 한도를 5,000건으로 뒀습니다. 이 일치는 해당 조건에 한정되며 실행 속도나 관련도 순서는 비교하지 않았습니다.
+
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
 
 ## 판단 기준
 

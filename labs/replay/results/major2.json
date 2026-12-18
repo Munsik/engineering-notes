@@ -1,0 +1,73 @@
+{
+  "8.19.10": {
+    "es_s": 8.23,
+    "status": "green",
+    "version": {
+      "number": "8.19.10",
+      "build_flavor": "default",
+      "build_type": "docker",
+      "build_hash": "493241b351be6d9f40d52a1406c91a23b4148821",
+      "build_date": "2026-01-08T22:07:49.939644068Z",
+      "build_snapshot": false,
+      "lucene_version": "9.12.2",
+      "minimum_wire_compatibility_version": "7.17.0",
+      "minimum_index_compatibility_version": "7.0.0"
+    },
+    "kb_s": 13.92
+  },
+  "before": "fixture*",
+  "snapshot": {
+    "state": "SUCCESS",
+    "features": [
+      "kibana"
+    ],
+    "shards": {
+      "total": 11,
+      "failed": 0,
+      "successful": 11
+    }
+  },
+  "restore": {
+    "seconds": 0.61,
+    "shards": {
+      "total": 11,
+      "failed": 0,
+      "successful": 11
+    },
+    "count": 12
+  },
+  "9.6.0": {
+    "es_s": 10.83,
+    "status": "green",
+    "version": {
+      "number": "9.6.0",
+      "build_flavor": "default",
+      "build_type": "docker",
+      "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+      "build_date": "2026-12-01T21:35:14.664057884Z",
+      "build_snapshot": false,
+      "lucene_version": "10.5.2",
+      "minimum_wire_compatibility_version": "8.19.0",
+      "minimum_index_compatibility_version": "8.0.0"
+    },
+    "kb_s": 12.96
+  },
+  "same_uuid": true,
+  "after": {
+    "title": "fixture*",
+    "seq": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  }
+}
