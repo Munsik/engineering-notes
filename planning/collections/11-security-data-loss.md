@@ -3,3 +3,5 @@
 ## 후속 원고와 실습
 
 - [x] 11-1. [조회할 수 있는 정보는 외부로 보내도 될까?](../../src/content/docs/security/data-loss/01-read-vs-send.md) · [English](../../src/content/docs/en/security/data-loss/01-read-vs-send.md) · [실험](../../labs/security/decisions/05-read-vs-send/)
+- [x] 11-2. [대량 다운로드만 감시하면 충분할까?](../../src/content/docs/security/data-loss/02-small-exports.md) · [English](../../src/content/docs/en/security/data-loss/02-small-exports.md) · [실험](../../labs/security/decisions/11-small-exports/)
+- [x] 11-3. [승인받은 파일인데 왜 반출을 차단해야 할까?](../../src/content/docs/security/data-loss/03-changed-file.md) · [English](../../src/content/docs/en/security/data-loss/03-changed-file.md) · [실험](../../labs/security/decisions/14-changed-file/)

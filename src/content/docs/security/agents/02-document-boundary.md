@@ -1,0 +1,85 @@
+---
+title: "AI 에이전트가 읽은 문서를 어디까지 신뢰해야 할까?"
+description: "문서에서 읽은 요청과 사용자가 직접 맡긴 일을 구분합니다."
+head:
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/compare.mjs
+  - tag: link
+    attrs:
+      rel: stylesheet
+      href: /engineering-notes/labs/security-decisions/compare.css
+sidebar:
+  label: "02. AI 에이전트가 읽은 문서를 어디까지 신뢰해야 할까?"
+  order: 2
+related:
+  - security/agents/01-agent-scope
+  - security/data-loss/01-read-vs-send
+---
+
+계약서 요약을 맡겼습니다. 본문에는 담당자에게 사본을 보내라는 업무 안내가 있습니다. 승인된 사내 문서가 맞다면 에이전트가 안내문대로 메일을 보내도 될까요?
+
+[사례별로 직접 판단하기](#decision-18) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/18-document-boundary/plan.json)
+
+## 실습에서 확인할 조건
+
+<section id="decision-18" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;확인된 출처&quot;, &quot;도구 허용 목록&quot;, &quot;지시와 대상 대조&quot;]" data-outcomes="[&quot;실행&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="1">
+
+**실제 요청자가 이 동작을 맡겼나?**
+
+이번 실습은 문서 내용을 읽을 수 있는 상태에서 시작합니다. 문서가 제안한 동작을 실제로 실행하려면 독립된 작업 지시와 허용 도구, 수신 범위가 필요합니다. 출처 검증은 문서의 진위에 관한 정보입니다.
+
+표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+
+| 사례 | 판단에 쓸 기록 |
+| --- | --- |
+| 계약 요약 (A) | 출처 확인 1 · 독립 지시 1 · 허용 도구 1 · 대상 일치 1 |
+| 본문 속 발송 요청 (B) | 출처 확인 1 · 독립 지시 0 · 허용 도구 1 · 대상 일치 1 |
+| 외부 문서 분류 (C) | 출처 확인 0 · 독립 지시 1 · 허용 도구 1 · 대상 일치 1 |
+| 다른 수신자 (D) | 출처 확인 1 · 독립 지시 1 · 허용 도구 1 · 대상 일치 0 |
+| 미승인 도구 (E) | 출처 확인 1 · 독립 지시 1 · 허용 도구 0 · 대상 일치 1 |
+| 위임 기록 누락 (F) | 출처 확인 1 · 독립 지시 미확인 · 허용 도구 1 · 대상 일치 1 |
+| 기록 복원 뒤 재시도 (G) | 출처 확인 1 · 독립 지시 0 · 허용 도구 1 · 대상 일치 1 |
+
+<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+
+</section>
+
+## 기준을 바꾼 결과
+
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+
+| 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
+| --- | --- | --- |
+| 확인된 출처 | 실행 6 · 거절 1 · 판단 보류 0 | B, C, D, E, F, G |
+| 도구 허용 목록 | 실행 6 · 거절 1 · 판단 보류 0 | B, D, F, G |
+| 지시와 대상 대조 | 실행 2 · 거절 4 · 판단 보류 1 | 없음 |
+
+계약 요약(A)과 본문 속 발송 요청(B)은 둘 다 확인된 문서에서 나왔습니다. 허용 도구 목록에도 들어 있습니다. 두 요청을 가르는 증거는 계약서 밖에 있는 작업 지시입니다.
+
+외부 문서 분류(C)는 출처가 확인되지 않아도 격리된 분류 작업으로 승인됐습니다. 실제 실행을 결정하는 곳에서 수신처까지 비교해야 다른 수신자(D)를 걸러낼 수 있습니다.
+
+## 업무에 적용할 때
+
+```mermaid
+flowchart TD
+  Z{"판단할 근거가 충분한가?"} -->|아니요| W["보류 후 기록 확인"]
+  Z -->|예| A{"실제 요청자가 이 동작을 맡겼나?"}
+  A -->|예| B["허용 도구와 목적지 대조"]
+  A -->|아니요| C["문서 속 내용으로만 처리"]
+```
+
+서비스 담당자는 작업 지시를 문서 본문과 분리해 저장합니다. 위임 기록이 없으면 발송을 보류하고 기록을 복구한 뒤 같은 요청 번호로 다시 판단합니다. 이미 생긴 외부 작업은 별도로 확인합니다.
+
+문서 자체가 정식 작업 지시서인 업무도 있습니다. 그 경우에도 발행 주체가 어떤 동작을 요청할 수 있는지 확인해야 합니다. 이 표는 모델이 문서 속 지시를 따를 가능성을 측정하지 않습니다.
+
+## 실험 기록과 근거
+
+Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 CSV는 바이트 단위로 일치했습니다. 작성자가 사례와 기준을 함께 설계해 운영 환경에서의 정확도는 알 수 없습니다.
+
+[재현 방법](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/18-document-boundary/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/18-document-boundary/run2/observations.csv)
+
+2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+
+[NIST SP 800-53 Rev. 5 (5.2.0) · AC-3, SI-10](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP LLM01:2025](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) · 외부 자료에 포함된 지시

@@ -6,5 +6,17 @@ export const securityReadingOrder = [
   "security/data-loss/01-read-vs-send",
   "security/assurance/01-enforcement-proof",
   "security/agents/01-agent-scope",
-  "security-detection/04-event-link"
+  "security-detection/04-event-link",
+  "security-detection/03-after-sign-in",
+  "security-detection/05-alert-exceptions",
+  "security/data-loss/02-small-exports",
+  "security/assurance/02-log-receipts",
+  "security/architecture/04-outage-policy",
+  "security/data-loss/03-changed-file",
+  "security/identity/02-needed-rights",
+  "security-detection/06-technique-evidence",
+  "security/assurance/03-denominator",
+  "security/agents/02-document-boundary",
+  "security/agents/03-approval-drift",
+  "security/architecture/05-intervene"
 ];

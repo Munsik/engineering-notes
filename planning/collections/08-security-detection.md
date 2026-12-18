@@ -17,4 +17,7 @@
 ## 후속 원고와 실습
 
 - [x] 8-2. [공격 경로가 길수록 더 위험할까?](../../src/content/docs/security-detection/02-path-length.md) · [English](../../src/content/docs/en/security-detection/02-path-length.md) · [실험](../../labs/security/decisions/03-path-length/)
+- [x] 8-3. [정상 로그인인데 어떻게 계정 탈취를 의심할 수 있을까?](../../src/content/docs/security-detection/03-after-sign-in.md) · [English](../../src/content/docs/en/security-detection/03-after-sign-in.md) · [실험](../../labs/security/decisions/09-after-sign-in/)
 - [x] 8-4. [단일 이벤트와 상관분석, 언제 어떤 것을 써야 할까?](../../src/content/docs/security-detection/04-event-link.md) · [English](../../src/content/docs/en/security-detection/04-event-link.md) · [실험](../../labs/security/decisions/08-event-link/)
+- [x] 8-5. [오탐을 줄이면 좋은 탐지 룰이 될까?](../../src/content/docs/security-detection/05-alert-exceptions.md) · [English](../../src/content/docs/en/security-detection/05-alert-exceptions.md) · [실험](../../labs/security/decisions/10-alert-exceptions/)
+- [x] 8-6. [MITRE ATT&CK 매핑이 많으면 탐지 범위도 넓을까?](../../src/content/docs/security-detection/06-technique-evidence.md) · [English](../../src/content/docs/en/security-detection/06-technique-evidence.md) · [실험](../../labs/security/decisions/16-technique-evidence/)
