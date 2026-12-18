@@ -152,7 +152,7 @@ def main():
     names = list(rules(CASES[0].grant, CASES[0].event))
     if sys.argv[1:] == ['--csv']:
         w = csv.writer(sys.stdout, lineterminator='\n')
-        w.writerow(['id','loss','note','hops','rows','prior','result','scope','route'] + names)
+        w.writerow(['id','loss','note','hops','rows','prior','result','approval_state','route'] + names)
         for c in CASES:
             g,e = c.grant,c.event
             w.writerow([c.id,int(c.loss),c.note,e.hops,e.rows,e.prior,e.result,
