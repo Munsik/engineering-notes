@@ -372,7 +372,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		clearBtn.addEventListener('click', () => set({ month: null, group: null, ver: null, page: 0 }));
 		function turnPage(step: number) {
 			set({ page: st.page + step });
-			if (window.matchMedia('(max-width: 40rem)').matches) {
+			if (window.matchMedia('(width < 50rem)').matches) {
 				rowsBox.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
 				rowsBox.scrollIntoView({ block: 'start', behavior: 'instant' });
 			}
@@ -562,7 +562,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	@media (max-width: 40rem) {
+	@media (width < 50rem) {
 		.ra-card { padding: .65rem .8rem; }
 		.ra-chips { gap: .35rem; }
 		.ra-chip, .ra-clear, .ra-page-btn {

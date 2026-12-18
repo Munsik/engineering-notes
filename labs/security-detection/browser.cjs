@@ -37,24 +37,23 @@ async function mobileHome(page, root, lang, width) {
   await page.locator('site-search dialog[open]').waitFor();
   await page.keyboard.press('Escape');
   await page.locator('site-search dialog').waitFor({ state: 'hidden' });
-  if (width <= 640) {
-    const titles = page.locator('[data-rows] .ra-title > :is(a,button)');
-    const trimmed = () => titles.evaluateAll(items => items.filter(el =>
-      el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1 || el.clientHeight < 44
-    ).map(el => el.textContent));
-    const first = await titles.first().innerText();
-    assert.deepEqual(await trimmed(), []);
-    assert.ok(await page.locator('.ra-chips [data-kind]').evaluateAll(items => items.every(el =>
-      el.clientHeight + 2 >= 44 && el.getBoundingClientRect().top === items[0].getBoundingClientRect().top
-    )), 'Filter buttons should fit one row');
-    await page.locator('[data-next]').click();
-    assert.notEqual(await titles.first().innerText(), first);
-    assert.deepEqual(await trimmed(), []);
-    const pos = await titles.first().boundingBox();
-    assert.ok(pos.y > 50 && pos.y < 220, 'First row of the next page should be visible');
-    await page.locator('[data-prev]').click();
-    assert.equal(await titles.first().innerText(), first);
-  }
+
+  const titles = page.locator('[data-rows] .ra-title > :is(a,button)');
+  const trimmed = () => titles.evaluateAll(items => items.filter(el =>
+    el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1 || el.clientHeight < 44
+  ).map(el => el.textContent));
+  const first = await titles.first().innerText();
+  assert.deepEqual(await trimmed(), []);
+  assert.ok(await page.locator('.ra-chips [data-kind]').evaluateAll(items => items.every(el =>
+    el.clientHeight + 2 >= 44 && el.getBoundingClientRect().top === items[0].getBoundingClientRect().top
+  )), 'Filter buttons should fit one row');
+  await page.locator('[data-next]').click();
+  assert.notEqual(await titles.first().innerText(), first);
+  assert.deepEqual(await trimmed(), []);
+  const pos = await titles.first().boundingBox();
+  assert.ok(pos.y > 50 && pos.y < 220, 'First row of the next page should be visible');
+  await page.locator('[data-prev]').click();
+  assert.equal(await titles.first().innerText(), first);
   console.log(lang, width, 'mobile language round trip, header, search and recent articles passed');
 }
 
@@ -112,11 +111,15 @@ async function exercise(browser, lang, width) {
   };
 
   await page.goto(root);
-  await mobileHome(page, root, lang, width);
+  await page.evaluate(() => document.fonts.ready.then(() => true));
   const latest = topic.locator('.story');
   const intro = await latest.boundingBox();
   console.log(lang, width, 'security headline:', intro);
-  assert.ok(intro && intro.y + intro.height <= height);
+  assert.ok(intro && intro.y >= 55 && intro.y + intro.height <= height);
+  const links = await topic.locator('footer a').evaluateAll(anchors => anchors.map(el => el.getBoundingClientRect().bottom));
+  console.log(lang, width, 'home exercise links bottom:', links, 'viewport:', height);
+  assert.ok(links.length === 2 && links.every(y => y > 55 && y <= height));
+  await mobileHome(page, root, lang, width);
   assert.ok((await latest.getAttribute('href')).startsWith(new URL(root).pathname + 'security'));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   assert.equal(await page.locator('#area-elastic [data-dir="security-detection"]').count(), 0);
