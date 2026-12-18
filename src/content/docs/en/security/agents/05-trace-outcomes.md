@@ -1,0 +1,86 @@
+---
+title: "How far can you trace an AI agent’s work?"
+description: "Match an agent’s completion claim to the tool response and business ledger."
+translatedFrom: fa42fc3e948d5e4ac0151671fd02c1d8bdef7413
+head:
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/compare.mjs
+  - tag: link
+    attrs:
+      rel: stylesheet
+      href: /engineering-notes/labs/security-decisions/compare.css
+sidebar:
+  label: "05. How far can you trace an AI agent’s work?"
+  order: 5
+related:
+  - security/agents/04-delegation-chain
+  - security/assurance/02-log-receipts
+---
+
+An agent announces a refund. There are two tool calls and no reply to the first. What evidence lets an operator say the customer was refunded exactly once?
+
+[Try the cases](#decision-30) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/plan.json)
+
+## Conditions for the exercise
+
+<section id="decision-30" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Agent message&quot;, &quot;Tool response&quot;, &quot;Linked ledger&quot;]" data-outcomes="[&quot;Single refund proven&quot;, &quot;Criteria failed&quot;, &quot;Unresolved&quot;]" data-start="1">
+
+**Is exactly one refund linked to this request??**
+
+Link the request, actor and tool call to the same business operation. Require exactly one refund for that request in the closed ledger. Tool replies are intermediate evidence. An unavailable ledger leaves the count unknown.
+
+Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+
+| Case | Available evidence |
+| --- | --- |
+| Normal refund (A) | Completion message 1 · Tool success 1 · Linked request 1 · Ledger count 1 |
+| Accepted for processing (B) | Completion message 1 · Tool success 1 · Linked request 1 · Ledger count 0 |
+| Duplicate retry (C) | Completion message 1 · Tool success 1 · Linked request 1 · Ledger count 2 |
+| Lost response (D) | Completion message 0 · Tool success 0 · Linked request 1 · Ledger count 1 |
+| Missing link (E) | Completion message 1 · Tool success 1 · Linked request Unknown · Ledger count 1 |
+| Ledger unavailable (F) | Completion message 1 · Tool success 1 · Linked request 1 · Ledger count Unknown |
+| Recovery check (G) | Completion message 1 · Tool success 1 · Linked request 1 · Ledger count 1 |
+
+<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+
+</section>
+
+## What changed
+
+Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+
+| Rule | Decisions (7 cases) | Differs from policy |
+| --- | --- | --- |
+| Agent message | Single refund proven 6 · Criteria failed 1 · Unresolved 0 | B, C, D, E, F |
+| Tool response | Single refund proven 6 · Criteria failed 1 · Unresolved 0 | B, C, D, E, F |
+| Linked ledger | Single refund proven 3 · Criteria failed 2 · Unresolved 2 | None |
+
+The normal refund (A), queued request (B) and duplicate retry (C) all have a completion message and a successful tool reply. Ledger counts are one, zero and two. Moving from text to the tool response alone cannot separate them.
+
+The lost reply (D) has neither intermediate signal but one linked refund. A missing key (E) leaves the owner of a single entry uncertain. Treating an inaccessible ledger (F) as zero could trigger a second refund.
+
+## Applying the decision
+
+```mermaid
+flowchart TD
+  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
+  Z -->|Yes| A{"Is exactly one refund linked to this request??"}
+  A -->|Yes| B["Verify the customer credit"]
+  A -->|No| C["Pause retries and resolve gaps or duplicates"]
+```
+
+Join request ID, delegating identity, attempt IDs and refund reference. Pause retries until the ledger can be reconciled. Have an authorized operator correct duplicates and verify the result.
+
+If the ledger only records intake, the evidence supports a single acceptance. A customer credit needs additional confirmation from the payment provider.
+
+## Experiment and sources
+
+Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. The same author designed the cases and reference decisions. This comparison cannot estimate production accuracy.
+
+[Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/run2/observations.csv)
+
+Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+
+[NIST SP 800-53 Rev. 5 (5.2.0) · AU-3, AU-6.3, IR-5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
