@@ -1,0 +1,96 @@
+[
+  {
+    "acknowledged": true
+  },
+  {
+    "took": 3,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "hits": {
+      "total": {
+        "value": 41,
+        "relation": "eq"
+      }
+    },
+    "aggregations": {
+      "covered": {
+        "doc_count": 0
+      }
+    }
+  },
+  {
+    "took": 30,
+    "timed_out": false,
+    "total": 41,
+    "updated": 41,
+    "version_conflicts": 0,
+    "failures": []
+  },
+  {
+    "took": 3,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "hits": {
+      "total": {
+        "value": 41,
+        "relation": "eq"
+      }
+    },
+    "aggregations": {
+      "covered": {
+        "doc_count": 41
+      }
+    }
+  },
+  {
+    "acknowledged": true
+  },
+  {
+    "took": 0,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "hits": {
+      "total": {
+        "value": 41,
+        "relation": "eq"
+      }
+    },
+    "aggregations": {
+      "covered": {
+        "doc_count": 0
+      }
+    }
+  },
+  {
+    "took": 16,
+    "timed_out": false,
+    "total": 41,
+    "updated": 41,
+    "version_conflicts": 0,
+    "failures": []
+  },
+  {
+    "took": 2,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "hits": {
+      "total": {
+        "value": 41,
+        "relation": "eq"
+      }
+    },
+    "aggregations": {
+      "covered": {
+        "doc_count": 41
+      }
+    }
+  }
+]

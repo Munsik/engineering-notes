@@ -1,6 +1,6 @@
 // 05. 건수 정합성 query 모음. Stack 9.5.5 lab에서 실행 확인
 
-// 1) 순번 기반 유실, 중복(COUNT_DISTINCT 근사값을 피해 행 수와 SUM으로 센다)
+// 1) 수신한 양끝 사이만 계산. 송신 범위를 알면 6번 사용. 순번 기반 유실, 중복(COUNT_DISTINCT 근사값을 피해 행 수와 SUM으로 센다)
 FROM logs-lab.syslog-*
 | WHERE labels.run == "run-01"
 | STATS copies = COUNT(*) BY labels.seq
@@ -28,10 +28,19 @@ FROM logs-*::failures
 | STATS failed = COUNT(*) BY document.index, error.type
 | SORT failed DESC
 
-// 5) 분 단위 유실률(순번이 시간 순서대로 붙는 송신기 기준)
+// 5) 중복이 없을 때 관측된 구간 안에서만 유효. 분 단위 유실률(순번이 시간 순서대로 붙는 송신기 기준)
 FROM logs-lab.syslog-*
 | WHERE labels.run == "cap-11"
 | STATS got = COUNT(*), lo = MIN(labels.seq), hi = MAX(labels.seq) BY m = BUCKET(@timestamp, 1 minute)
 | EVAL span = hi - lo + 1, miss = span - got, pct = ROUND(100.0 * miss / span, 1)
 | KEEP m, got, miss, pct
 | SORT m
+
+// 6) ECH 9.6.0에서 검증한 송신 범위 기준. run 이름과 양끝, 기대 건수는 송신 기록에 맞춥니다.
+FROM logs-lab.syslog-*
+| WHERE labels.run == "run-01"
+| WHERE labels.seq >= 1 AND labels.seq <= 10
+| STATS copies = COUNT(*) BY labels.seq
+| STATS received = COUNT(*), stored = SUM(copies), duplicated = SUM(CASE(copies > 1, 1, 0))
+| EVAL missing = 10 - received, extra = COALESCE(stored, 0::long) - received
+| KEEP received, stored, duplicated, missing, extra

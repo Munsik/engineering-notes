@@ -16,6 +16,8 @@ job이 늘어나거나 split field의 cardinality가 커지면 제일 먼저 부
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
+
+2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## 규모를 키울 때 먼저 볼 설정
@@ -50,6 +52,8 @@ GET _ml/anomaly_detectors/<job_id>/_stats
 `hard_limit` 상태에서 datafeed가 멈춘 것처럼 보이더라도 datafeed만 다시 켜서는 해결되지 않습니다.
 한도를 올리든, split field의 cardinality를 줄이든(job을 쪼개거나 datafeed query로 범위를 좁히는 식으로), 둘 다 하든 해야 합니다.
 한도를 바꾸는 순서는 [운영 체크리스트](../06-operations/#설정을-바꾸는-순서)에 적어 두었습니다.
+
+**실측에서 한도보다 큰 값이 나오면.** ECH 9.6.0에서 15분 단일 detector에 `model_memory_limit: 16mb`를 설정했습니다. 4,032건 처리 후 [job stats](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)의 `model_bytes`는 27,312,128과 27,570,176바이트(차이 258,048)였고 두 번 모두 `memory_status: ok`였습니다. 이 두 값의 비율만으로 한도 초과를 판정하면 여기서 잘못 판단합니다. 상태와 처리 건수를 확인하고 실제 부하에서 peak와 pruning을 봅니다. [50대 비교](../11-many-jobs/)에서는 환경별 차이도 컸습니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
 
 ## 메모리 추정
 

@@ -1,0 +1,1444 @@
+{
+  "tokenizers": "0.21.4",
+  "python": "3.12.15",
+  "model": "jinaai/jina-embeddings-v5-text-small",
+  "revision": "dd76d535f5447ca3897a9c893fb1e612ead98192",
+  "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "corpus_sha256": "6a1d69d158a9de27d43fb612a2755e5337e70311cfb01710960bf3b2449f6919",
+  "runs": [
+    [
+      {
+        "id": "vpn-win#1",
+        "bare": {
+          "words": 43,
+          "tokens": 120
+        },
+        "title": {
+          "words": 50,
+          "tokens": 137
+        }
+      },
+      {
+        "id": "vpn-win#2",
+        "bare": {
+          "words": 40,
+          "tokens": 110
+        },
+        "title": {
+          "words": 48,
+          "tokens": 130
+        }
+      },
+      {
+        "id": "vpn-win#3",
+        "bare": {
+          "words": 47,
+          "tokens": 141
+        },
+        "title": {
+          "words": 56,
+          "tokens": 163
+        }
+      },
+      {
+        "id": "vpn-win#4",
+        "bare": {
+          "words": 43,
+          "tokens": 124
+        },
+        "title": {
+          "words": 56,
+          "tokens": 155
+        }
+      },
+      {
+        "id": "vpn-mac#1",
+        "bare": {
+          "words": 42,
+          "tokens": 115
+        },
+        "title": {
+          "words": 49,
+          "tokens": 133
+        }
+      },
+      {
+        "id": "vpn-mac#2",
+        "bare": {
+          "words": 30,
+          "tokens": 74
+        },
+        "title": {
+          "words": 38,
+          "tokens": 95
+        }
+      },
+      {
+        "id": "vpn-mac#3",
+        "bare": {
+          "words": 30,
+          "tokens": 83
+        },
+        "title": {
+          "words": 39,
+          "tokens": 106
+        }
+      },
+      {
+        "id": "vpn-mac#4",
+        "bare": {
+          "words": 25,
+          "tokens": 67
+        },
+        "title": {
+          "words": 36,
+          "tokens": 96
+        }
+      },
+      {
+        "id": "account-lock#1",
+        "bare": {
+          "words": 32,
+          "tokens": 99
+        },
+        "title": {
+          "words": 42,
+          "tokens": 125
+        }
+      },
+      {
+        "id": "account-lock#2",
+        "bare": {
+          "words": 27,
+          "tokens": 72
+        },
+        "title": {
+          "words": 36,
+          "tokens": 96
+        }
+      },
+      {
+        "id": "account-lock#3",
+        "bare": {
+          "words": 31,
+          "tokens": 99
+        },
+        "title": {
+          "words": 43,
+          "tokens": 127
+        }
+      },
+      {
+        "id": "account-lock#4",
+        "bare": {
+          "words": 30,
+          "tokens": 85
+        },
+        "title": {
+          "words": 40,
+          "tokens": 110
+        }
+      },
+      {
+        "id": "corppass#1",
+        "bare": {
+          "words": 28,
+          "tokens": 87
+        },
+        "title": {
+          "words": 38,
+          "tokens": 110
+        }
+      },
+      {
+        "id": "corppass#2",
+        "bare": {
+          "words": 37,
+          "tokens": 92
+        },
+        "title": {
+          "words": 48,
+          "tokens": 121
+        }
+      },
+      {
+        "id": "corppass#3",
+        "bare": {
+          "words": 24,
+          "tokens": 71
+        },
+        "title": {
+          "words": 36,
+          "tokens": 98
+        }
+      },
+      {
+        "id": "deploy-pipeline#1",
+        "bare": {
+          "words": 26,
+          "tokens": 82
+        },
+        "title": {
+          "words": 33,
+          "tokens": 100
+        }
+      },
+      {
+        "id": "deploy-pipeline#2",
+        "bare": {
+          "words": 24,
+          "tokens": 68
+        },
+        "title": {
+          "words": 33,
+          "tokens": 88
+        }
+      },
+      {
+        "id": "deploy-pipeline#3",
+        "bare": {
+          "words": 39,
+          "tokens": 123
+        },
+        "title": {
+          "words": 48,
+          "tokens": 147
+        }
+      },
+      {
+        "id": "deploy-pipeline#4",
+        "bare": {
+          "words": 33,
+          "tokens": 95
+        },
+        "title": {
+          "words": 40,
+          "tokens": 115
+        }
+      },
+      {
+        "id": "deploy-freeze#1",
+        "bare": {
+          "words": 32,
+          "tokens": 83
+        },
+        "title": {
+          "words": 41,
+          "tokens": 104
+        }
+      },
+      {
+        "id": "deploy-freeze#2",
+        "bare": {
+          "words": 34,
+          "tokens": 90
+        },
+        "title": {
+          "words": 43,
+          "tokens": 112
+        }
+      },
+      {
+        "id": "deploy-freeze#3",
+        "bare": {
+          "words": 20,
+          "tokens": 48
+        },
+        "title": {
+          "words": 30,
+          "tokens": 71
+        }
+      },
+      {
+        "id": "db-access#1",
+        "bare": {
+          "words": 27,
+          "tokens": 77
+        },
+        "title": {
+          "words": 35,
+          "tokens": 94
+        }
+      },
+      {
+        "id": "db-access#2",
+        "bare": {
+          "words": 31,
+          "tokens": 73
+        },
+        "title": {
+          "words": 39,
+          "tokens": 90
+        }
+      },
+      {
+        "id": "db-access#3",
+        "bare": {
+          "words": 25,
+          "tokens": 72
+        },
+        "title": {
+          "words": 34,
+          "tokens": 93
+        }
+      },
+      {
+        "id": "db-access#4",
+        "bare": {
+          "words": 17,
+          "tokens": 40
+        },
+        "title": {
+          "words": 26,
+          "tokens": 58
+        }
+      },
+      {
+        "id": "backup#1",
+        "bare": {
+          "words": 20,
+          "tokens": 58
+        },
+        "title": {
+          "words": 30,
+          "tokens": 79
+        }
+      },
+      {
+        "id": "backup#2",
+        "bare": {
+          "words": 30,
+          "tokens": 89
+        },
+        "title": {
+          "words": 40,
+          "tokens": 111
+        }
+      },
+      {
+        "id": "backup#3",
+        "bare": {
+          "words": 29,
+          "tokens": 77
+        },
+        "title": {
+          "words": 39,
+          "tokens": 97
+        }
+      },
+      {
+        "id": "backup#4",
+        "bare": {
+          "words": 14,
+          "tokens": 47
+        },
+        "title": {
+          "words": 23,
+          "tokens": 67
+        }
+      },
+      {
+        "id": "incident-sev#1",
+        "bare": {
+          "words": 35,
+          "tokens": 94
+        },
+        "title": {
+          "words": 43,
+          "tokens": 111
+        }
+      },
+      {
+        "id": "incident-sev#2",
+        "bare": {
+          "words": 25,
+          "tokens": 79
+        },
+        "title": {
+          "words": 33,
+          "tokens": 95
+        }
+      },
+      {
+        "id": "incident-sev#3",
+        "bare": {
+          "words": 26,
+          "tokens": 69
+        },
+        "title": {
+          "words": 34,
+          "tokens": 86
+        }
+      },
+      {
+        "id": "incident-sev#4",
+        "bare": {
+          "words": 22,
+          "tokens": 61
+        },
+        "title": {
+          "words": 30,
+          "tokens": 78
+        }
+      },
+      {
+        "id": "oncall#1",
+        "bare": {
+          "words": 20,
+          "tokens": 63
+        },
+        "title": {
+          "words": 28,
+          "tokens": 81
+        }
+      },
+      {
+        "id": "oncall#2",
+        "bare": {
+          "words": 27,
+          "tokens": 76
+        },
+        "title": {
+          "words": 36,
+          "tokens": 95
+        }
+      },
+      {
+        "id": "oncall#3",
+        "bare": {
+          "words": 30,
+          "tokens": 76
+        },
+        "title": {
+          "words": 40,
+          "tokens": 97
+        }
+      },
+      {
+        "id": "oncall#4",
+        "bare": {
+          "words": 16,
+          "tokens": 43
+        },
+        "title": {
+          "words": 24,
+          "tokens": 61
+        }
+      },
+      {
+        "id": "log-search#1",
+        "bare": {
+          "words": 27,
+          "tokens": 72
+        },
+        "title": {
+          "words": 37,
+          "tokens": 93
+        }
+      },
+      {
+        "id": "log-search#2",
+        "bare": {
+          "words": 26,
+          "tokens": 72
+        },
+        "title": {
+          "words": 36,
+          "tokens": 93
+        }
+      },
+      {
+        "id": "log-search#3",
+        "bare": {
+          "words": 22,
+          "tokens": 49
+        },
+        "title": {
+          "words": 32,
+          "tokens": 70
+        }
+      },
+      {
+        "id": "log-search#4",
+        "bare": {
+          "words": 21,
+          "tokens": 57
+        },
+        "title": {
+          "words": 32,
+          "tokens": 80
+        }
+      },
+      {
+        "id": "alert-rules#1",
+        "bare": {
+          "words": 22,
+          "tokens": 63
+        },
+        "title": {
+          "words": 32,
+          "tokens": 89
+        }
+      },
+      {
+        "id": "alert-rules#2",
+        "bare": {
+          "words": 26,
+          "tokens": 73
+        },
+        "title": {
+          "words": 37,
+          "tokens": 103
+        }
+      },
+      {
+        "id": "alert-rules#3",
+        "bare": {
+          "words": 24,
+          "tokens": 58
+        },
+        "title": {
+          "words": 35,
+          "tokens": 85
+        }
+      },
+      {
+        "id": "alert-rules#4",
+        "bare": {
+          "words": 22,
+          "tokens": 59
+        },
+        "title": {
+          "words": 33,
+          "tokens": 86
+        }
+      },
+      {
+        "id": "laptop-replace#1",
+        "bare": {
+          "words": 16,
+          "tokens": 48
+        },
+        "title": {
+          "words": 23,
+          "tokens": 65
+        }
+      },
+      {
+        "id": "laptop-replace#2",
+        "bare": {
+          "words": 24,
+          "tokens": 66
+        },
+        "title": {
+          "words": 32,
+          "tokens": 86
+        }
+      },
+      {
+        "id": "laptop-replace#3",
+        "bare": {
+          "words": 25,
+          "tokens": 74
+        },
+        "title": {
+          "words": 32,
+          "tokens": 92
+        }
+      },
+      {
+        "id": "laptop-replace#4",
+        "bare": {
+          "words": 17,
+          "tokens": 49
+        },
+        "title": {
+          "words": 23,
+          "tokens": 64
+        }
+      },
+      {
+        "id": "usb-policy#1",
+        "bare": {
+          "words": 17,
+          "tokens": 47
+        },
+        "title": {
+          "words": 25,
+          "tokens": 64
+        }
+      },
+      {
+        "id": "usb-policy#2",
+        "bare": {
+          "words": 27,
+          "tokens": 71
+        },
+        "title": {
+          "words": 36,
+          "tokens": 91
+        }
+      },
+      {
+        "id": "usb-policy#3",
+        "bare": {
+          "words": 19,
+          "tokens": 44
+        },
+        "title": {
+          "words": 27,
+          "tokens": 62
+        }
+      },
+      {
+        "id": "expense#1",
+        "bare": {
+          "words": 17,
+          "tokens": 51
+        },
+        "title": {
+          "words": 25,
+          "tokens": 70
+        }
+      },
+      {
+        "id": "expense#2",
+        "bare": {
+          "words": 23,
+          "tokens": 59
+        },
+        "title": {
+          "words": 30,
+          "tokens": 77
+        }
+      },
+      {
+        "id": "expense#3",
+        "bare": {
+          "words": 18,
+          "tokens": 50
+        },
+        "title": {
+          "words": 28,
+          "tokens": 75
+        }
+      },
+      {
+        "id": "meeting-room#1",
+        "bare": {
+          "words": 20,
+          "tokens": 59
+        },
+        "title": {
+          "words": 26,
+          "tokens": 75
+        }
+      },
+      {
+        "id": "meeting-room#2",
+        "bare": {
+          "words": 18,
+          "tokens": 58
+        },
+        "title": {
+          "words": 25,
+          "tokens": 78
+        }
+      },
+      {
+        "id": "meeting-room#3",
+        "bare": {
+          "words": 19,
+          "tokens": 56
+        },
+        "title": {
+          "words": 28,
+          "tokens": 77
+        }
+      },
+      {
+        "id": "wiki-guide#1",
+        "bare": {
+          "words": 18,
+          "tokens": 46
+        },
+        "title": {
+          "words": 27,
+          "tokens": 61
+        }
+      },
+      {
+        "id": "wiki-guide#2",
+        "bare": {
+          "words": 29,
+          "tokens": 70
+        },
+        "title": {
+          "words": 38,
+          "tokens": 88
+        }
+      },
+      {
+        "id": "wiki-guide#3",
+        "bare": {
+          "words": 19,
+          "tokens": 47
+        },
+        "title": {
+          "words": 27,
+          "tokens": 62
+        }
+      },
+      {
+        "id": "k8s-quota#1",
+        "bare": {
+          "words": 14,
+          "tokens": 42
+        },
+        "title": {
+          "words": 23,
+          "tokens": 58
+        }
+      },
+      {
+        "id": "k8s-quota#2",
+        "bare": {
+          "words": 22,
+          "tokens": 64
+        },
+        "title": {
+          "words": 31,
+          "tokens": 82
+        }
+      },
+      {
+        "id": "k8s-quota#3",
+        "bare": {
+          "words": 29,
+          "tokens": 78
+        },
+        "title": {
+          "words": 40,
+          "tokens": 99
+        }
+      }
+    ],
+    [
+      {
+        "id": "vpn-win#1",
+        "bare": {
+          "words": 43,
+          "tokens": 120
+        },
+        "title": {
+          "words": 50,
+          "tokens": 137
+        }
+      },
+      {
+        "id": "vpn-win#2",
+        "bare": {
+          "words": 40,
+          "tokens": 110
+        },
+        "title": {
+          "words": 48,
+          "tokens": 130
+        }
+      },
+      {
+        "id": "vpn-win#3",
+        "bare": {
+          "words": 47,
+          "tokens": 141
+        },
+        "title": {
+          "words": 56,
+          "tokens": 163
+        }
+      },
+      {
+        "id": "vpn-win#4",
+        "bare": {
+          "words": 43,
+          "tokens": 124
+        },
+        "title": {
+          "words": 56,
+          "tokens": 155
+        }
+      },
+      {
+        "id": "vpn-mac#1",
+        "bare": {
+          "words": 42,
+          "tokens": 115
+        },
+        "title": {
+          "words": 49,
+          "tokens": 133
+        }
+      },
+      {
+        "id": "vpn-mac#2",
+        "bare": {
+          "words": 30,
+          "tokens": 74
+        },
+        "title": {
+          "words": 38,
+          "tokens": 95
+        }
+      },
+      {
+        "id": "vpn-mac#3",
+        "bare": {
+          "words": 30,
+          "tokens": 83
+        },
+        "title": {
+          "words": 39,
+          "tokens": 106
+        }
+      },
+      {
+        "id": "vpn-mac#4",
+        "bare": {
+          "words": 25,
+          "tokens": 67
+        },
+        "title": {
+          "words": 36,
+          "tokens": 96
+        }
+      },
+      {
+        "id": "account-lock#1",
+        "bare": {
+          "words": 32,
+          "tokens": 99
+        },
+        "title": {
+          "words": 42,
+          "tokens": 125
+        }
+      },
+      {
+        "id": "account-lock#2",
+        "bare": {
+          "words": 27,
+          "tokens": 72
+        },
+        "title": {
+          "words": 36,
+          "tokens": 96
+        }
+      },
+      {
+        "id": "account-lock#3",
+        "bare": {
+          "words": 31,
+          "tokens": 99
+        },
+        "title": {
+          "words": 43,
+          "tokens": 127
+        }
+      },
+      {
+        "id": "account-lock#4",
+        "bare": {
+          "words": 30,
+          "tokens": 85
+        },
+        "title": {
+          "words": 40,
+          "tokens": 110
+        }
+      },
+      {
+        "id": "corppass#1",
+        "bare": {
+          "words": 28,
+          "tokens": 87
+        },
+        "title": {
+          "words": 38,
+          "tokens": 110
+        }
+      },
+      {
+        "id": "corppass#2",
+        "bare": {
+          "words": 37,
+          "tokens": 92
+        },
+        "title": {
+          "words": 48,
+          "tokens": 121
+        }
+      },
+      {
+        "id": "corppass#3",
+        "bare": {
+          "words": 24,
+          "tokens": 71
+        },
+        "title": {
+          "words": 36,
+          "tokens": 98
+        }
+      },
+      {
+        "id": "deploy-pipeline#1",
+        "bare": {
+          "words": 26,
+          "tokens": 82
+        },
+        "title": {
+          "words": 33,
+          "tokens": 100
+        }
+      },
+      {
+        "id": "deploy-pipeline#2",
+        "bare": {
+          "words": 24,
+          "tokens": 68
+        },
+        "title": {
+          "words": 33,
+          "tokens": 88
+        }
+      },
+      {
+        "id": "deploy-pipeline#3",
+        "bare": {
+          "words": 39,
+          "tokens": 123
+        },
+        "title": {
+          "words": 48,
+          "tokens": 147
+        }
+      },
+      {
+        "id": "deploy-pipeline#4",
+        "bare": {
+          "words": 33,
+          "tokens": 95
+        },
+        "title": {
+          "words": 40,
+          "tokens": 115
+        }
+      },
+      {
+        "id": "deploy-freeze#1",
+        "bare": {
+          "words": 32,
+          "tokens": 83
+        },
+        "title": {
+          "words": 41,
+          "tokens": 104
+        }
+      },
+      {
+        "id": "deploy-freeze#2",
+        "bare": {
+          "words": 34,
+          "tokens": 90
+        },
+        "title": {
+          "words": 43,
+          "tokens": 112
+        }
+      },
+      {
+        "id": "deploy-freeze#3",
+        "bare": {
+          "words": 20,
+          "tokens": 48
+        },
+        "title": {
+          "words": 30,
+          "tokens": 71
+        }
+      },
+      {
+        "id": "db-access#1",
+        "bare": {
+          "words": 27,
+          "tokens": 77
+        },
+        "title": {
+          "words": 35,
+          "tokens": 94
+        }
+      },
+      {
+        "id": "db-access#2",
+        "bare": {
+          "words": 31,
+          "tokens": 73
+        },
+        "title": {
+          "words": 39,
+          "tokens": 90
+        }
+      },
+      {
+        "id": "db-access#3",
+        "bare": {
+          "words": 25,
+          "tokens": 72
+        },
+        "title": {
+          "words": 34,
+          "tokens": 93
+        }
+      },
+      {
+        "id": "db-access#4",
+        "bare": {
+          "words": 17,
+          "tokens": 40
+        },
+        "title": {
+          "words": 26,
+          "tokens": 58
+        }
+      },
+      {
+        "id": "backup#1",
+        "bare": {
+          "words": 20,
+          "tokens": 58
+        },
+        "title": {
+          "words": 30,
+          "tokens": 79
+        }
+      },
+      {
+        "id": "backup#2",
+        "bare": {
+          "words": 30,
+          "tokens": 89
+        },
+        "title": {
+          "words": 40,
+          "tokens": 111
+        }
+      },
+      {
+        "id": "backup#3",
+        "bare": {
+          "words": 29,
+          "tokens": 77
+        },
+        "title": {
+          "words": 39,
+          "tokens": 97
+        }
+      },
+      {
+        "id": "backup#4",
+        "bare": {
+          "words": 14,
+          "tokens": 47
+        },
+        "title": {
+          "words": 23,
+          "tokens": 67
+        }
+      },
+      {
+        "id": "incident-sev#1",
+        "bare": {
+          "words": 35,
+          "tokens": 94
+        },
+        "title": {
+          "words": 43,
+          "tokens": 111
+        }
+      },
+      {
+        "id": "incident-sev#2",
+        "bare": {
+          "words": 25,
+          "tokens": 79
+        },
+        "title": {
+          "words": 33,
+          "tokens": 95
+        }
+      },
+      {
+        "id": "incident-sev#3",
+        "bare": {
+          "words": 26,
+          "tokens": 69
+        },
+        "title": {
+          "words": 34,
+          "tokens": 86
+        }
+      },
+      {
+        "id": "incident-sev#4",
+        "bare": {
+          "words": 22,
+          "tokens": 61
+        },
+        "title": {
+          "words": 30,
+          "tokens": 78
+        }
+      },
+      {
+        "id": "oncall#1",
+        "bare": {
+          "words": 20,
+          "tokens": 63
+        },
+        "title": {
+          "words": 28,
+          "tokens": 81
+        }
+      },
+      {
+        "id": "oncall#2",
+        "bare": {
+          "words": 27,
+          "tokens": 76
+        },
+        "title": {
+          "words": 36,
+          "tokens": 95
+        }
+      },
+      {
+        "id": "oncall#3",
+        "bare": {
+          "words": 30,
+          "tokens": 76
+        },
+        "title": {
+          "words": 40,
+          "tokens": 97
+        }
+      },
+      {
+        "id": "oncall#4",
+        "bare": {
+          "words": 16,
+          "tokens": 43
+        },
+        "title": {
+          "words": 24,
+          "tokens": 61
+        }
+      },
+      {
+        "id": "log-search#1",
+        "bare": {
+          "words": 27,
+          "tokens": 72
+        },
+        "title": {
+          "words": 37,
+          "tokens": 93
+        }
+      },
+      {
+        "id": "log-search#2",
+        "bare": {
+          "words": 26,
+          "tokens": 72
+        },
+        "title": {
+          "words": 36,
+          "tokens": 93
+        }
+      },
+      {
+        "id": "log-search#3",
+        "bare": {
+          "words": 22,
+          "tokens": 49
+        },
+        "title": {
+          "words": 32,
+          "tokens": 70
+        }
+      },
+      {
+        "id": "log-search#4",
+        "bare": {
+          "words": 21,
+          "tokens": 57
+        },
+        "title": {
+          "words": 32,
+          "tokens": 80
+        }
+      },
+      {
+        "id": "alert-rules#1",
+        "bare": {
+          "words": 22,
+          "tokens": 63
+        },
+        "title": {
+          "words": 32,
+          "tokens": 89
+        }
+      },
+      {
+        "id": "alert-rules#2",
+        "bare": {
+          "words": 26,
+          "tokens": 73
+        },
+        "title": {
+          "words": 37,
+          "tokens": 103
+        }
+      },
+      {
+        "id": "alert-rules#3",
+        "bare": {
+          "words": 24,
+          "tokens": 58
+        },
+        "title": {
+          "words": 35,
+          "tokens": 85
+        }
+      },
+      {
+        "id": "alert-rules#4",
+        "bare": {
+          "words": 22,
+          "tokens": 59
+        },
+        "title": {
+          "words": 33,
+          "tokens": 86
+        }
+      },
+      {
+        "id": "laptop-replace#1",
+        "bare": {
+          "words": 16,
+          "tokens": 48
+        },
+        "title": {
+          "words": 23,
+          "tokens": 65
+        }
+      },
+      {
+        "id": "laptop-replace#2",
+        "bare": {
+          "words": 24,
+          "tokens": 66
+        },
+        "title": {
+          "words": 32,
+          "tokens": 86
+        }
+      },
+      {
+        "id": "laptop-replace#3",
+        "bare": {
+          "words": 25,
+          "tokens": 74
+        },
+        "title": {
+          "words": 32,
+          "tokens": 92
+        }
+      },
+      {
+        "id": "laptop-replace#4",
+        "bare": {
+          "words": 17,
+          "tokens": 49
+        },
+        "title": {
+          "words": 23,
+          "tokens": 64
+        }
+      },
+      {
+        "id": "usb-policy#1",
+        "bare": {
+          "words": 17,
+          "tokens": 47
+        },
+        "title": {
+          "words": 25,
+          "tokens": 64
+        }
+      },
+      {
+        "id": "usb-policy#2",
+        "bare": {
+          "words": 27,
+          "tokens": 71
+        },
+        "title": {
+          "words": 36,
+          "tokens": 91
+        }
+      },
+      {
+        "id": "usb-policy#3",
+        "bare": {
+          "words": 19,
+          "tokens": 44
+        },
+        "title": {
+          "words": 27,
+          "tokens": 62
+        }
+      },
+      {
+        "id": "expense#1",
+        "bare": {
+          "words": 17,
+          "tokens": 51
+        },
+        "title": {
+          "words": 25,
+          "tokens": 70
+        }
+      },
+      {
+        "id": "expense#2",
+        "bare": {
+          "words": 23,
+          "tokens": 59
+        },
+        "title": {
+          "words": 30,
+          "tokens": 77
+        }
+      },
+      {
+        "id": "expense#3",
+        "bare": {
+          "words": 18,
+          "tokens": 50
+        },
+        "title": {
+          "words": 28,
+          "tokens": 75
+        }
+      },
+      {
+        "id": "meeting-room#1",
+        "bare": {
+          "words": 20,
+          "tokens": 59
+        },
+        "title": {
+          "words": 26,
+          "tokens": 75
+        }
+      },
+      {
+        "id": "meeting-room#2",
+        "bare": {
+          "words": 18,
+          "tokens": 58
+        },
+        "title": {
+          "words": 25,
+          "tokens": 78
+        }
+      },
+      {
+        "id": "meeting-room#3",
+        "bare": {
+          "words": 19,
+          "tokens": 56
+        },
+        "title": {
+          "words": 28,
+          "tokens": 77
+        }
+      },
+      {
+        "id": "wiki-guide#1",
+        "bare": {
+          "words": 18,
+          "tokens": 46
+        },
+        "title": {
+          "words": 27,
+          "tokens": 61
+        }
+      },
+      {
+        "id": "wiki-guide#2",
+        "bare": {
+          "words": 29,
+          "tokens": 70
+        },
+        "title": {
+          "words": 38,
+          "tokens": 88
+        }
+      },
+      {
+        "id": "wiki-guide#3",
+        "bare": {
+          "words": 19,
+          "tokens": 47
+        },
+        "title": {
+          "words": 27,
+          "tokens": 62
+        }
+      },
+      {
+        "id": "k8s-quota#1",
+        "bare": {
+          "words": 14,
+          "tokens": 42
+        },
+        "title": {
+          "words": 23,
+          "tokens": 58
+        }
+      },
+      {
+        "id": "k8s-quota#2",
+        "bare": {
+          "words": 22,
+          "tokens": 64
+        },
+        "title": {
+          "words": 31,
+          "tokens": 82
+        }
+      },
+      {
+        "id": "k8s-quota#3",
+        "bare": {
+          "words": 29,
+          "tokens": 78
+        },
+        "title": {
+          "words": 40,
+          "tokens": 99
+        }
+      }
+    ]
+  ]
+}

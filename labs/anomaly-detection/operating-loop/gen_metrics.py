@@ -39,17 +39,10 @@ def gauss():
     return math.sqrt(-2 * math.log(u)) * math.cos(2 * math.pi * v)
 
 
-def main():
-    now = int(time.time() * 1000) // STEP * STEP
-    start = now - 14 * 24 * 3600 * 1000
-    requests.delete(f"{ES}/{INDEX}", headers=H)
-    requests.put(f"{ES}/{INDEX}", headers={**H, "Content-Type": "application/json"}, data=json.dumps({
-        "settings": {"number_of_shards": 1, "number_of_replicas": 0},
-        "mappings": {"properties": {
-            "@timestamp": {"type": "date"}, "host.name": {"type": "keyword"}, "service.name": {"type": "keyword"},
-            "latency_ms": {"type": "double"}, "requests": {"type": "long"}, "errors": {"type": "long"}}}})).raise_for_status()
+def samples(start, now):
+    global seed
+    seed = 42
     hosts = [f"h{i + 1:02d}" for i in range(50)]
-    lines, total = [], 0
     t = start
     while t < now:
         utc_hour = (t // 3600000) % 24
@@ -65,15 +58,29 @@ def main():
             if h == "h12" and now - 6 * 3600000 < t < now - 5 * 3600000:
                 lat *= 3.5
                 err += 20
-            lines.append('{"index":{}}')
-            lines.append(json.dumps({"@timestamp": t, "host.name": h, "service.name": f"svc-{i % 5}",
-                                     "latency_ms": round(lat * 10) / 10, "requests": req, "errors": err}))
-            total += 1
-            if len(lines) >= 10000:
-                r = requests.post(f"{ES}/{INDEX}/_bulk", headers=H, data="\n".join(lines) + "\n")
-                r.raise_for_status()
-                lines = []
+            yield {"@timestamp": t, "host.name": h, "service.name": f"svc-{i % 5}",
+                   "latency_ms": round(lat * 10) / 10, "requests": req, "errors": err}
         t += STEP
+
+
+def main():
+    now = int(time.time() * 1000) // STEP * STEP
+    start = now - 14 * 24 * 3600 * 1000
+    requests.delete(f"{ES}/{INDEX}", headers=H)
+    requests.put(f"{ES}/{INDEX}", headers={**H, "Content-Type": "application/json"}, data=json.dumps({
+        "settings": {"number_of_shards": 1, "number_of_replicas": 0},
+        "mappings": {"properties": {
+            "@timestamp": {"type": "date"}, "host.name": {"type": "keyword"}, "service.name": {"type": "keyword"},
+            "latency_ms": {"type": "double"}, "requests": {"type": "long"}, "errors": {"type": "long"}}}})).raise_for_status()
+    lines, total = [], 0
+    for sample in samples(start, now):
+        lines.append('{"index":{}}')
+        lines.append(json.dumps(sample))
+        total += 1
+        if len(lines) >= 10000:
+            r = requests.post(f"{ES}/{INDEX}/_bulk", headers=H, data="\n".join(lines) + "\n")
+            r.raise_for_status()
+            lines = []
     if lines:
         requests.post(f"{ES}/{INDEX}/_bulk", headers=H, data="\n".join(lines) + "\n").raise_for_status()
     requests.post(f"{ES}/{INDEX}/_refresh", headers=H)

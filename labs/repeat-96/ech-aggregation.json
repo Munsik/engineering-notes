@@ -1,0 +1,272 @@
+[
+  {
+    "took": 12,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "aggregations": {
+      "s": {
+        "doc_count_error_upper_bound": 0,
+        "sum_other_doc_count": 125000,
+        "buckets": [
+          {
+            "key": "auth",
+            "doc_count": 25000
+          },
+          {
+            "key": "cart",
+            "doc_count": 25000
+          },
+          {
+            "key": "checkout",
+            "doc_count": 25000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "took": 24,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "aggregations": {
+      "s": {
+        "after_key": {
+          "svc": "checkout"
+        },
+        "buckets": [
+          {
+            "key": {
+              "svc": "auth"
+            },
+            "doc_count": 25000
+          },
+          {
+            "key": {
+              "svc": "cart"
+            },
+            "doc_count": 25000
+          },
+          {
+            "key": {
+              "svc": "checkout"
+            },
+            "doc_count": 25000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "took": 14,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "aggregations": {
+      "s": {
+        "after_key": {
+          "svc": "search"
+        },
+        "buckets": [
+          {
+            "key": {
+              "svc": "inventory"
+            },
+            "doc_count": 25000
+          },
+          {
+            "key": {
+              "svc": "payment"
+            },
+            "doc_count": 25000
+          },
+          {
+            "key": {
+              "svc": "search"
+            },
+            "doc_count": 25000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "took": 6,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "aggregations": {
+      "s": {
+        "after_key": {
+          "svc": "user"
+        },
+        "buckets": [
+          {
+            "key": {
+              "svc": "shipping"
+            },
+            "doc_count": 25000
+          },
+          {
+            "key": {
+              "svc": "user"
+            },
+            "doc_count": 25000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "took": 3,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "aggregations": {
+      "s": {
+        "buckets": []
+      }
+    }
+  },
+  {
+    "took": 4,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "aggregations": {
+      "s": {
+        "doc_count_error_upper_bound": 0,
+        "sum_other_doc_count": 125000,
+        "buckets": [
+          {
+            "key": "auth",
+            "doc_count": 25000
+          },
+          {
+            "key": "cart",
+            "doc_count": 25000
+          },
+          {
+            "key": "checkout",
+            "doc_count": 25000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "took": 4,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "aggregations": {
+      "s": {
+        "after_key": {
+          "svc": "checkout"
+        },
+        "buckets": [
+          {
+            "key": {
+              "svc": "auth"
+            },
+            "doc_count": 25000
+          },
+          {
+            "key": {
+              "svc": "cart"
+            },
+            "doc_count": 25000
+          },
+          {
+            "key": {
+              "svc": "checkout"
+            },
+            "doc_count": 25000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "took": 6,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "aggregations": {
+      "s": {
+        "after_key": {
+          "svc": "search"
+        },
+        "buckets": [
+          {
+            "key": {
+              "svc": "inventory"
+            },
+            "doc_count": 25000
+          },
+          {
+            "key": {
+              "svc": "payment"
+            },
+            "doc_count": 25000
+          },
+          {
+            "key": {
+              "svc": "search"
+            },
+            "doc_count": 25000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "took": 5,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "aggregations": {
+      "s": {
+        "after_key": {
+          "svc": "user"
+        },
+        "buckets": [
+          {
+            "key": {
+              "svc": "shipping"
+            },
+            "doc_count": 25000
+          },
+          {
+            "key": {
+              "svc": "user"
+            },
+            "doc_count": 25000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "took": 3,
+    "timed_out": false,
+    "_shards": {
+      "failed": 0
+    },
+    "aggregations": {
+      "s": {
+        "buckets": []
+      }
+    }
+  }
+]

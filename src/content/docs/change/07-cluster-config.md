@@ -57,6 +57,8 @@ GET _cluster/health?wait_for_status=green&timeout=30m
 
 node shutdown API(`PUT _nodes/<id>/shutdown`)는 ECE, ECH, ECK 같은 오케스트레이터가 쓰는 API입니다. Elasticsearch REST API spec에서 visibility가 private이고, self-managed에서 사용자가 직접 호출하는 API가 아닙니다. self-managed에서는 위 절차와 아래의 allocation filtering을 씁니다.
 
+**원복 확인.** ECH에서는 이름만 확인했던 설정을 로컬 9.6.0에서 실제로 바꿨습니다. data 노드 2대 중 하나가 재합류해도 `primaries`를 유지하면 replica가 1개 미할당이었습니다. 이전에 명시한 값이 없던 이 환경은 `null`로 해제한 뒤 2회 모두 미할당 0개와 green을 확인했습니다. 변경 전 명시한 값이 있으면 그 값을 복원합니다. 설정 API의 성공 응답과 [복구 완료](../../operations/08-recoverability/)를 따로 기록합니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
 ## 노드 추가와 제거
 
 노드를 추가하면 Elasticsearch가 shard를 새 노드로 옮겨 균형을 맞춥니다. 옮기는 양이 많으면 네트워크와 디스크 부하가 커지므로, 업무 시간에는 recovery 속도 설정을 낮게 둡니다.

@@ -1,0 +1,1230 @@
+[
+  [
+    {
+      "job_id": "enad-8e4f-r1-h01",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27398144,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h02",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27422720,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h03",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27574272,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h04",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27492352,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h05",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27504640,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h06",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27516928,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h07",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27844608,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h08",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27578368,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h09",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27521024,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h10",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27541504,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h11",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27488256,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h12",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27635712,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h13",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27574272,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h14",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27308032,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h15",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27570176,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h16",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27795456,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h17",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27697152,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h18",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27541504,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h19",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27594752,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h20",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27500544,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h21",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27668480,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h22",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27590656,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h23",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27787264,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h24",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27574272,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h25",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27623424,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h26",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27615232,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h27",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27611136,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h28",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27570176,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h29",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27480064,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h30",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27557888,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h31",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27611136,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h32",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27627520,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h33",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27471872,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h34",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27488256,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h35",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27582464,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h36",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27492352,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h37",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27533312,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h38",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27570176,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h39",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27447296,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h40",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27545600,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h41",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27537408,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h42",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27815936,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h43",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27508736,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h44",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27504640,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h45",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27414528,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h46",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27484160,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h47",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27545600,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h48",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27688960,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h49",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27504640,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-h50",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27496448,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r1-partition",
+      "data_counts": {
+        "processed_record_count": 201600
+      },
+      "model_size_stats": {
+        "model_bytes": 30085120,
+        "total_partition_field_count": 51,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    }
+  ],
+  [
+    {
+      "job_id": "enad-8e4f-r2-h01",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27623424,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h02",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27549696,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h03",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27672576,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h04",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27631616,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h05",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27525120,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h06",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27561984,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h07",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27467776,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h08",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27557888,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h09",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27435008,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h10",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27676672,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h11",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27373568,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h12",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27635712,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h13",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27615232,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h14",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27389952,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h15",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27607040,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h16",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27525120,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h17",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27623424,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h18",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27746304,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h19",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27525120,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h20",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27566080,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h21",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27578368,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h22",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27598848,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h23",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27664384,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h24",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27590656,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h25",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27533312,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h26",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27549696,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h27",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27619328,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h28",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27705344,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h29",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27570176,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h30",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27467776,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h31",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27635712,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h32",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27467776,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h33",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27566080,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h34",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27631616,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h35",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27688960,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h36",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27598848,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h37",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27627520,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h38",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27619328,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h39",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27426816,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h40",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27414528,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h41",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27742208,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h42",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27705344,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h43",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27750400,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h44",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27504640,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h45",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27537408,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h46",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27688960,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h47",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27480064,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h48",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27504640,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h49",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27529216,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-h50",
+      "data_counts": {
+        "processed_record_count": 4032
+      },
+      "model_size_stats": {
+        "model_bytes": 27525120,
+        "total_partition_field_count": 2,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    },
+    {
+      "job_id": "enad-8e4f-r2-partition",
+      "data_counts": {
+        "processed_record_count": 201600
+      },
+      "model_size_stats": {
+        "model_bytes": 30019584,
+        "total_partition_field_count": 51,
+        "memory_status": "ok"
+      },
+      "state": "closed"
+    }
+  ]
+]

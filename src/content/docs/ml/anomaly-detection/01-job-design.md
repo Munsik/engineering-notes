@@ -15,6 +15,8 @@ job 설계는 대부분 되돌릴 수 없습니다. detector 구성과 bucket sp
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
+
+2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## 이 문제에 맞는 도구인가
@@ -125,6 +127,10 @@ API 문서는 `over_field_name`이 있는 job에 forecast를 요청하면 에러
 
 버전에 따라 다를 수 있으니, forecast가 꼭 필요한 지표라면 직접 확인해 보세요.
 :::
+
+**두 지표가 같이 튀면 몇 건일까요?** ECH 9.6.0에 14일치 5분 간격 데이터 4,032건을 넣었습니다. 15분 동안 지연과 오류가 함께 올랐습니다. 15분 `high_mean` job을 새로 만들어 두 번씩 돌리자 급증 bucket에 지연만 본 job은 record 1건, 오류 detector도 둔 job은 2건이었습니다. 둘째 job의 `detector_index` 0은 평균 지연 203.33ms, 1은 평균 오류 26건이었습니다. 해당 한 시간의 확정 record 수는 4건과 5건으로 두 회차가 같았습니다.
+
+record 수가 많을 때는 같은 시각에 어떤 지표가 함께 반응했는지 먼저 보세요. 이 사례의 장애는 한 번입니다. 장애 건수를 셀 때는 같은 대상과 시간의 결과를 묶고, 원인 분석에는 detector별 값을 남깁니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
 
 ### 판단 기준
 

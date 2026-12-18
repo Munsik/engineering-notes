@@ -1,0 +1,613 @@
+{
+  "version": {
+    "number": "9.6.0",
+    "build_flavor": "default",
+    "build_type": "tar",
+    "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+    "build_date": "2026-12-01T21:35:14.664057884Z",
+    "build_snapshot": false,
+    "lucene_version": "10.5.2",
+    "minimum_wire_compatibility_version": "8.19.0",
+    "minimum_index_compatibility_version": "8.0.0"
+  },
+  "rounds": [
+    {
+      "before": {
+        "protected": {
+          "health": {
+            "status": "green",
+            "timed_out": false,
+            "number_of_nodes": 3,
+            "active_primary_shards": 1,
+            "active_shards": 2,
+            "unassigned_shards": 0
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        },
+        "single": {
+          "health": {
+            "status": "green",
+            "timed_out": false,
+            "number_of_nodes": 3,
+            "active_primary_shards": 1,
+            "active_shards": 1,
+            "unassigned_shards": 0
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        }
+      },
+      "search": [
+        {
+          "setting": true,
+          "probes": [
+            {
+              "status": 200,
+              "response": {
+                "took": 7,
+                "hits": {
+                  "total": {
+                    "value": 100,
+                    "relation": "eq"
+                  }
+                }
+              }
+            },
+            {
+              "status": 200,
+              "response": {
+                "took": 11,
+                "hits": {
+                  "total": {
+                    "value": 100,
+                    "relation": "eq"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "setting": false,
+          "probes": [
+            {
+              "status": 200,
+              "response": {
+                "took": 1,
+                "hits": {
+                  "total": {
+                    "value": 100,
+                    "relation": "eq"
+                  }
+                }
+              }
+            },
+            {
+              "status": 400,
+              "response": {
+                "error": {
+                  "root_cause": [
+                    {
+                      "type": "exception",
+                      "reason": "[wildcard] queries cannot be executed when 'search.allow_expensive_queries' is set to false."
+                    }
+                  ],
+                  "type": "search_phase_execution_exception",
+                  "reason": "all shards failed",
+                  "phase": "query",
+                  "grouped": true,
+                  "failed_shards": [
+                    {
+                      "shard": 0,
+                      "index": "protected",
+                      "node": "5Ucp0GCETweHIehetM29xg",
+                      "reason": {
+                        "type": "query_shard_exception",
+                        "reason": "failed to create query: [wildcard] queries cannot be executed when 'search.allow_expensive_queries' is set to false.",
+                        "index_uuid": "6CXZ0iw9Ra-ze201lbyFXA",
+                        "index": "protected",
+                        "caused_by": {
+                          "type": "exception",
+                          "reason": "[wildcard] queries cannot be executed when 'search.allow_expensive_queries' is set to false."
+                        }
+                      }
+                    }
+                  ],
+                  "caused_by": {
+                    "type": "exception",
+                    "reason": "[wildcard] queries cannot be executed when 'search.allow_expensive_queries' is set to false."
+                  }
+                },
+                "status": 400
+              }
+            }
+          ]
+        },
+        {
+          "setting": null,
+          "probes": [
+            {
+              "status": 200,
+              "response": {
+                "took": 1,
+                "hits": {
+                  "total": {
+                    "value": 100,
+                    "relation": "eq"
+                  }
+                }
+              }
+            },
+            {
+              "status": 200,
+              "response": {
+                "took": 9,
+                "hits": {
+                  "total": {
+                    "value": 100,
+                    "relation": "eq"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "down": {
+        "protected": {
+          "health": {
+            "status": "yellow",
+            "timed_out": false,
+            "number_of_nodes": 2,
+            "active_primary_shards": 1,
+            "active_shards": 1,
+            "unassigned_shards": 1
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        },
+        "single": {
+          "health": {
+            "status": "red",
+            "timed_out": false,
+            "number_of_nodes": 2,
+            "active_primary_shards": 0,
+            "active_shards": 0,
+            "unassigned_shards": 1
+          },
+          "count": {
+            "status": 503,
+            "response": {
+              "error": {
+                "root_cause": [
+                  {
+                    "type": "no_shard_available_action_exception",
+                    "reason": null
+                  }
+                ],
+                "type": "search_phase_execution_exception",
+                "reason": "all shards failed",
+                "phase": "query",
+                "grouped": true,
+                "failed_shards": [
+                  {
+                    "shard": 0,
+                    "index": "single",
+                    "node": null,
+                    "reason": {
+                      "type": "no_shard_available_action_exception",
+                      "reason": null
+                    }
+                  }
+                ]
+              },
+              "status": 503
+            }
+          }
+        }
+      },
+      "rejoined": {
+        "protected": {
+          "health": {
+            "status": "yellow",
+            "timed_out": false,
+            "number_of_nodes": 3,
+            "active_primary_shards": 1,
+            "active_shards": 1,
+            "unassigned_shards": 1
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        },
+        "single": {
+          "health": {
+            "status": "green",
+            "timed_out": false,
+            "number_of_nodes": 3,
+            "active_primary_shards": 1,
+            "active_shards": 1,
+            "unassigned_shards": 0
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        }
+      },
+      "restored": {
+        "protected": {
+          "health": {
+            "status": "green",
+            "timed_out": false,
+            "number_of_nodes": 3,
+            "active_primary_shards": 1,
+            "active_shards": 2,
+            "unassigned_shards": 0
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        },
+        "single": {
+          "health": {
+            "status": "green",
+            "timed_out": false,
+            "number_of_nodes": 3,
+            "active_primary_shards": 1,
+            "active_shards": 1,
+            "unassigned_shards": 0
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        }
+      },
+      "settings": {}
+    },
+    {
+      "before": {
+        "protected": {
+          "health": {
+            "status": "green",
+            "timed_out": false,
+            "number_of_nodes": 3,
+            "active_primary_shards": 1,
+            "active_shards": 2,
+            "unassigned_shards": 0
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        },
+        "single": {
+          "health": {
+            "status": "green",
+            "timed_out": false,
+            "number_of_nodes": 3,
+            "active_primary_shards": 1,
+            "active_shards": 1,
+            "unassigned_shards": 0
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        }
+      },
+      "search": [
+        {
+          "setting": true,
+          "probes": [
+            {
+              "status": 200,
+              "response": {
+                "took": 5,
+                "hits": {
+                  "total": {
+                    "value": 100,
+                    "relation": "eq"
+                  }
+                }
+              }
+            },
+            {
+              "status": 200,
+              "response": {
+                "took": 12,
+                "hits": {
+                  "total": {
+                    "value": 100,
+                    "relation": "eq"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "setting": false,
+          "probes": [
+            {
+              "status": 200,
+              "response": {
+                "took": 1,
+                "hits": {
+                  "total": {
+                    "value": 100,
+                    "relation": "eq"
+                  }
+                }
+              }
+            },
+            {
+              "status": 400,
+              "response": {
+                "error": {
+                  "root_cause": [
+                    {
+                      "type": "exception",
+                      "reason": "[wildcard] queries cannot be executed when 'search.allow_expensive_queries' is set to false."
+                    }
+                  ],
+                  "type": "search_phase_execution_exception",
+                  "reason": "all shards failed",
+                  "phase": "query",
+                  "grouped": true,
+                  "failed_shards": [
+                    {
+                      "shard": 0,
+                      "index": "protected",
+                      "node": "z5NnXBqdRlm2WB13RHQYyQ",
+                      "reason": {
+                        "type": "query_shard_exception",
+                        "reason": "failed to create query: [wildcard] queries cannot be executed when 'search.allow_expensive_queries' is set to false.",
+                        "index_uuid": "6CXZ0iw9Ra-ze201lbyFXA",
+                        "index": "protected",
+                        "caused_by": {
+                          "type": "exception",
+                          "reason": "[wildcard] queries cannot be executed when 'search.allow_expensive_queries' is set to false."
+                        }
+                      }
+                    }
+                  ],
+                  "caused_by": {
+                    "type": "exception",
+                    "reason": "[wildcard] queries cannot be executed when 'search.allow_expensive_queries' is set to false."
+                  }
+                },
+                "status": 400
+              }
+            }
+          ]
+        },
+        {
+          "setting": null,
+          "probes": [
+            {
+              "status": 200,
+              "response": {
+                "took": 0,
+                "hits": {
+                  "total": {
+                    "value": 100,
+                    "relation": "eq"
+                  }
+                }
+              }
+            },
+            {
+              "status": 200,
+              "response": {
+                "took": 0,
+                "hits": {
+                  "total": {
+                    "value": 100,
+                    "relation": "eq"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "down": {
+        "protected": {
+          "health": {
+            "status": "yellow",
+            "timed_out": false,
+            "number_of_nodes": 2,
+            "active_primary_shards": 1,
+            "active_shards": 1,
+            "unassigned_shards": 1
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        },
+        "single": {
+          "health": {
+            "status": "red",
+            "timed_out": false,
+            "number_of_nodes": 2,
+            "active_primary_shards": 0,
+            "active_shards": 0,
+            "unassigned_shards": 1
+          },
+          "count": {
+            "status": 503,
+            "response": {
+              "error": {
+                "root_cause": [
+                  {
+                    "type": "no_shard_available_action_exception",
+                    "reason": null
+                  }
+                ],
+                "type": "search_phase_execution_exception",
+                "reason": "all shards failed",
+                "phase": "query",
+                "grouped": true,
+                "failed_shards": [
+                  {
+                    "shard": 0,
+                    "index": "single",
+                    "node": null,
+                    "reason": {
+                      "type": "no_shard_available_action_exception",
+                      "reason": null
+                    }
+                  }
+                ]
+              },
+              "status": 503
+            }
+          }
+        }
+      },
+      "rejoined": {
+        "protected": {
+          "health": {
+            "status": "yellow",
+            "timed_out": false,
+            "number_of_nodes": 3,
+            "active_primary_shards": 1,
+            "active_shards": 1,
+            "unassigned_shards": 1
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        },
+        "single": {
+          "health": {
+            "status": "green",
+            "timed_out": false,
+            "number_of_nodes": 3,
+            "active_primary_shards": 1,
+            "active_shards": 1,
+            "unassigned_shards": 0
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        }
+      },
+      "restored": {
+        "protected": {
+          "health": {
+            "status": "green",
+            "timed_out": false,
+            "number_of_nodes": 3,
+            "active_primary_shards": 1,
+            "active_shards": 2,
+            "unassigned_shards": 0
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        },
+        "single": {
+          "health": {
+            "status": "green",
+            "timed_out": false,
+            "number_of_nodes": 3,
+            "active_primary_shards": 1,
+            "active_shards": 1,
+            "unassigned_shards": 0
+          },
+          "count": {
+            "status": 200,
+            "response": {
+              "count": 800,
+              "_shards": {
+                "failed": 0
+              }
+            }
+          }
+        }
+      },
+      "settings": {}
+    }
+  ]
+}

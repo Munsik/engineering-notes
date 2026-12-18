@@ -18,3 +18,5 @@
 10, 11의 실측은 Elastic Cloud Hosted 9.5.5(ML node 32GB 1대)에서 했습니다. 스크립트와 같은 절차를 Kibana console proxy로 실행했고, 결과는 각 폴더의 `results/ech-9.5.5.json`에 환경과 함께 적었습니다. `gen_metrics.py`는 실행 시점을 기준으로 시각을 만들기 때문에 날짜는 다르게 나옵니다.
 
 `alert-ingested/`의 실측은 Elastic Cloud Hosted 9.6.0에서 했습니다. `python3 gen_ad.py`로 만든 `01`, `02`를 실행하고, `03`으로 rule을 만든 뒤 `04-spikes.console`을 넣습니다. spike가 들어간 bucket의 결과가 쓰이는 시각(spike 시각 + bucket span + query delay 정도)부터 `05`로 결과를 봅니다.
+
+2026-12-18에 추가한 01~05와 11의 ECH·로컬 9.6.0 반복 비교는 [별도 재현 절차와 원본](../repeat-96/)을 사용합니다. 기존 600개 할당 실험은 포함하지 않습니다.

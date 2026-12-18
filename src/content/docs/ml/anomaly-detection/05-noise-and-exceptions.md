@@ -16,6 +16,8 @@ noise의 원인을 나누고 원인마다 맞는 방법을 고르는 기준을 �
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다.
+
+2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
 ## Noise 유형별 대응
@@ -57,6 +59,18 @@ rule은 detector마다 따로 붙습니다. 그리고 운영 중에 update API�
 Kibana에서는 Anomalies 표 행의 Actions → Configure job rules에서 rule을 만들거나 고칠 수 있습니다. 선택한 이상의 actual과 typical 값이 같이 보여서 임계값을 정하기 편합니다.
 
 ![Edit job rule 화면. Skip result와 Skip model update 체크박스, "WHEN actual IS LESS THAN 20" condition이 보입니다.](../../../../assets/ml-ad/job-rule.jpg)
+
+### 급증을 숨겨도 다음 구간에 점수가 남습니다
+
+ECH 9.6.0에서 [15분 급증](../02-bucket-span-and-data/)에 `actual > 120`이면 [`skip_result`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)를 적용했습니다. 15분 `high_mean` job을 새로 만들어 두 번씩 비교했습니다.
+
+| 같은 한 시간 | 기본 | 예외 적용 |
+| --- | ---: | ---: |
+| 급증 bucket의 record_score | 94.89 | record 없음 |
+| 다음 bucket의 record_score (평균 56ms) | 25.21 | 94.85 |
+| 점수 75 이상인 record 수 | 1 | 2 |
+
+두 회차가 같았습니다. 예상과 달리 첫 구간이 사라져도 높은 점수의 record는 늘었습니다. 왜 그만큼 올랐는지는 분리해 검증하지 못했습니다. `skip_result`만 쓰면 모델 갱신은 계속됩니다. 예외 전후를 포함한 전체 구간에서 기준 이상 건수와 실제 장애를 놓친 건수를 함께 비교하세요. 이 표는 확정 record를 센 것으로 rule 실행 횟수나 발송 건수는 알 수 없습니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
 
 ### 상황별 rule 예
 
