@@ -1,0 +1,3066 @@
+{
+  "start": "2026-12-18T13:37:00+00:00",
+  "sha256": "40dacdc11a113bdccde4a6db3120c34ff345f0cfc35d93201213c9ab4190cca4",
+  "rows": [
+    {
+      "name": "metrics-store1standard1-default",
+      "mode": "standard",
+      "early": true,
+      "run": 1,
+      "samples": [
+        {
+          "ms": 1246,
+          "docs": 120000,
+          "bytes": 366712,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 14550,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 16601,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 18646,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 20687,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 22706,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 24723,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 26739,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 28752,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 30769,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 32787,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 34803,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 36817,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 38830,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 40845,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 42863,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 44884,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 46901,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 48921,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 50957,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 52971,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 54985,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 57003,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 59020,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 61036,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 63074,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 65088,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 67106,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 69121,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 71139,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 73156,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 75171,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 77187,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 79204,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 81225,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 83248,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 85270,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 87286,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 89295,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 91312,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        },
+        {
+          "ms": 93331,
+          "docs": 120000,
+          "bytes": 7088415,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7088415
+        }
+      ],
+      "primed": {
+        "ms": 59,
+        "docs": 5000,
+        "bytes": 366712,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 0,
+        "files": 366712
+      },
+      "disk": 7088415
+    },
+    {
+      "name": "metrics-store1standard0-default",
+      "mode": "standard",
+      "early": false,
+      "run": 1,
+      "samples": [
+        {
+          "ms": 1223,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 13075,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 15125,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 17170,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 19205,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 21224,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 23241,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 25257,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 27270,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 29286,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 31305,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 33321,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 35335,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 37349,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 39363,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 41381,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 43402,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 45418,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 47442,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 49475,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 51489,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 53502,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 55521,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 57538,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 59559,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 61591,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 63606,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 65623,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 67639,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 69656,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 71674,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 73688,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 75705,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 77722,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 79743,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 81768,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 83788,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 85803,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 87813,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 89830,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        },
+        {
+          "ms": 91849,
+          "docs": 120000,
+          "bytes": 7203402,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7203402
+        }
+      ],
+      "disk": 7203402
+    },
+    {
+      "name": "metrics-store1timeseries1-default",
+      "mode": "time_series",
+      "early": true,
+      "run": 1,
+      "samples": [
+        {
+          "ms": 1487,
+          "docs": 120000,
+          "bytes": 208549,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 11661,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 13709,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 15756,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 17784,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 19804,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 21820,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 23837,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 25850,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 27866,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 29885,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 31900,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 33914,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 35929,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 37942,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 39961,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 41982,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 43997,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 46025,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 48055,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 50068,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 52081,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 54100,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 56117,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 58142,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 60171,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 62186,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 64203,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 66219,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 68236,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 70253,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 72268,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 74285,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 76302,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 78322,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 80349,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 82367,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 84383,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 86393,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 88409,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 90428,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        }
+      ],
+      "primed": {
+        "ms": 70,
+        "docs": 5000,
+        "bytes": 208549,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 0,
+        "files": 208549
+      },
+      "disk": 3053053
+    },
+    {
+      "name": "metrics-store1timeseries0-default",
+      "mode": "time_series",
+      "early": false,
+      "run": 1,
+      "samples": [
+        {
+          "ms": 1517,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 9942,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 11989,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 14039,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 16061,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 18081,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 20097,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 22114,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 24126,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 26143,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 28161,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 30177,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 32191,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 34206,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 36219,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 38238,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 40258,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 42274,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 44305,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 46331,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 48344,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 50358,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 52377,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 54393,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 56423,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 58447,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 60462,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 62479,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 64496,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 66513,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 68529,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 70545,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 72561,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 74579,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 76599,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 78626,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 80644,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 82659,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 84669,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 86686,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 88705,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        }
+      ],
+      "disk": 3052989
+    },
+    {
+      "name": "metrics-store2timeseries0-default",
+      "mode": "time_series",
+      "early": false,
+      "run": 2,
+      "samples": [
+        {
+          "ms": 1537,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 8212,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 10259,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 12309,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 14329,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 16349,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 18364,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 20381,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 22394,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 24410,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 26429,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 28445,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 30458,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 32474,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 34487,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 36507,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 38526,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 40541,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 42575,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 44599,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 46612,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 48625,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 50644,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 52661,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 54695,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 56715,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 58730,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 60747,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 62764,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 64781,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 66797,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 68813,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 70829,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 72847,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 74867,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 76895,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 78911,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 80926,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 82937,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 84953,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        },
+        {
+          "ms": 86974,
+          "docs": 120000,
+          "bytes": 3052989,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3052989
+        }
+      ],
+      "disk": 3052989
+    },
+    {
+      "name": "metrics-store2timeseries1-default",
+      "mode": "time_series",
+      "early": true,
+      "run": 2,
+      "samples": [
+        {
+          "ms": 1507,
+          "docs": 120000,
+          "bytes": 208549,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 6461,
+          "docs": 120000,
+          "bytes": 208549,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 8507,
+          "docs": 120000,
+          "bytes": 208549,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 10558,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 12575,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 14596,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 16611,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 18628,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 20641,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 22657,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 24676,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 26692,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 28705,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 30721,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 32735,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 34754,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 36773,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 38788,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 40823,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 42846,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 44859,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 46872,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 48892,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 50907,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 52944,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 54961,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 56977,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 58994,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 61011,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 63027,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 65043,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 67060,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 69076,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 71094,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 73113,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 75143,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 77158,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 79173,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 81184,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 83200,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        },
+        {
+          "ms": 85220,
+          "docs": 120000,
+          "bytes": 3053053,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 3053053
+        }
+      ],
+      "primed": {
+        "ms": 67,
+        "docs": 5000,
+        "bytes": 208549,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 0,
+        "files": 208549
+      },
+      "disk": 3053053
+    },
+    {
+      "name": "metrics-store2standard0-default",
+      "mode": "standard",
+      "early": false,
+      "run": 2,
+      "samples": [
+        {
+          "ms": 1229,
+          "docs": 120000,
+          "bytes": 6558133,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 4721,
+          "docs": 120000,
+          "bytes": 6558133,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 6766,
+          "docs": 120000,
+          "bytes": 6558133,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 8817,
+          "docs": 120000,
+          "bytes": 6558133,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 10832,
+          "docs": 120000,
+          "bytes": 6558133,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 12853,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 14868,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 16885,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 18898,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 20914,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 22933,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 24949,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 26962,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 28978,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 30992,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 33012,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 35030,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 37045,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 39081,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 41103,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 43116,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 45128,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 47149,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 49164,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 51203,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 53218,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 55234,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 57251,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 59268,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 61284,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 63300,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 65317,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 67333,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 69351,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 71370,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 73400,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 75415,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 77429,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 79441,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 81457,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        },
+        {
+          "ms": 83477,
+          "docs": 120000,
+          "bytes": 7116209,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7116209
+        }
+      ],
+      "disk": 7116209
+    },
+    {
+      "name": "metrics-store2standard1-default",
+      "mode": "standard",
+      "early": true,
+      "run": 2,
+      "samples": [
+        {
+          "ms": 1228,
+          "docs": 120000,
+          "bytes": 366866,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 3288,
+          "docs": 120000,
+          "bytes": 366866,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 5331,
+          "docs": 120000,
+          "bytes": 366866,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 7383,
+          "docs": 120000,
+          "bytes": 366866,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 9396,
+          "docs": 120000,
+          "bytes": 366866,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 11418,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 13431,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 15449,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 17461,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 19478,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 21496,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 23513,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 25525,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 27542,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 29555,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 31577,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 33593,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 35608,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 37647,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 39666,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 41679,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 43692,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 45713,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 47728,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 49768,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 51781,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 53798,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 55814,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 57832,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 59848,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 61864,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 63881,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 65896,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 67915,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 69934,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 71965,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 73978,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 75993,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 78005,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 80021,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        },
+        {
+          "ms": 82041,
+          "docs": 120000,
+          "bytes": 7156441,
+          "segments": 1,
+          "merging": 0,
+          "flushes": 1,
+          "files": 7156441
+        }
+      ],
+      "primed": {
+        "ms": 62,
+        "docs": 5000,
+        "bytes": 366866,
+        "segments": 1,
+        "merging": 0,
+        "flushes": 0,
+        "files": 366866
+      },
+      "disk": 7156441
+    }
+  ]
+}

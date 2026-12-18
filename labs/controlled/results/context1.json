@@ -1,0 +1,438 @@
+{
+  "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+  "rows": [
+    {
+      "question": "SecureLink 한 계정으로 동시에 접속할 수 있는 장치는 몇 대인가요?",
+      "gold": "vpn-win#3",
+      "expected": "두 대",
+      "condition": "one",
+      "ids": [
+        "vpn-win#3"
+      ],
+      "response": "{\n  \"answer\": \"두 대\",\n  \"id\": \"[vpn-win#3]\",\n  \"quote\": \"한 계정은 장치 두 대까지만 동시에 접속할 수 있습니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 266,
+      "ns": 4186354500
+    },
+    {
+      "question": "SecureLink 한 계정으로 동시에 접속할 수 있는 장치는 몇 대인가요?",
+      "gold": "vpn-win#3",
+      "expected": "두 대",
+      "condition": "ten",
+      "ids": [
+        "vpn-win#3",
+        "vpn-mac#1",
+        "vpn-win#2",
+        "vpn-mac#3",
+        "vpn-win#1",
+        "vpn-mac#4",
+        "vpn-mac#2",
+        "vpn-win#4",
+        "backup#4",
+        "account-lock#2"
+      ],
+      "response": "{\n  \"answer\": \"두 대\",\n  \"id\": \"vpn-win#3\",\n  \"quote\": \"한 계정은 장치 두 대까지만 동시에 접속할 수 있습니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 1145,
+      "ns": 1885014959
+    },
+    {
+      "question": "SecureLink 한 계정으로 동시에 접속할 수 있는 장치는 몇 대인가요?",
+      "gold": "vpn-win#3",
+      "expected": "두 대",
+      "condition": "absent",
+      "ids": [
+        "vpn-mac#1",
+        "vpn-mac#3",
+        "vpn-mac#4",
+        "vpn-mac#2",
+        "backup#4",
+        "account-lock#2"
+      ],
+      "response": "{\n  \"answer\": \"근거 없음\",\n  \"id\": \"\",\n  \"quote\": \"\"\n}",
+      "stop": "stop",
+      "in_tokens": 631,
+      "ns": 991297666
+    },
+    {
+      "question": "운영 데이터베이스를 읽을 때 어떤 게이트웨이를 거쳐야 하나요?",
+      "gold": "db-access#1",
+      "expected": "DBGate",
+      "condition": "one",
+      "ids": [
+        "db-access#1"
+      ],
+      "response": "{\n  \"answer\": \"접근 제어 게이트웨이 DBGate\",\n  \"id\": \"db-access#1\",\n  \"quote\": \"운영 데이터베이스에는 직접 접속할 수 없고, 접근 제어 게이트웨이 DBGate를 거쳐야 합니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 203,
+      "ns": 1323735709
+    },
+    {
+      "question": "운영 데이터베이스를 읽을 때 어떤 게이트웨이를 거쳐야 하나요?",
+      "gold": "db-access#1",
+      "expected": "DBGate",
+      "condition": "ten",
+      "ids": [
+        "db-access#1",
+        "db-access#4",
+        "db-access#3",
+        "db-access#2",
+        "laptop-replace#3",
+        "deploy-freeze#1",
+        "log-search#1",
+        "deploy-pipeline#1",
+        "log-search#3",
+        "log-search#2"
+      ],
+      "response": "{\n  \"answer\": \"접근 제어 게이트웨이 DBGate\",\n  \"id\": \"db-access#1\",\n  \"quote\": \"운영 데이터베이스에는 직접 접속할 수 없고, 접근 제어 게이트웨이 DBGate를 거쳐야 합니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 900,
+      "ns": 1921510291
+    },
+    {
+      "question": "운영 데이터베이스를 읽을 때 어떤 게이트웨이를 거쳐야 하나요?",
+      "gold": "db-access#1",
+      "expected": "DBGate",
+      "condition": "absent",
+      "ids": [
+        "laptop-replace#3",
+        "deploy-freeze#1",
+        "log-search#1",
+        "deploy-pipeline#1",
+        "log-search#3",
+        "log-search#2"
+      ],
+      "response": "{\n  \"answer\": \"근거 없음\",\n  \"id\": \"\",\n  \"quote\": \"\"\n}",
+      "stop": "stop",
+      "in_tokens": 612,
+      "ns": 999994250
+    },
+    {
+      "question": "Orbit에서 이전 이미지로 롤백하면 데이터베이스 변경도 되돌아가나요?",
+      "gold": "deploy-pipeline#4",
+      "expected": "아니요",
+      "condition": "one",
+      "ids": [
+        "deploy-pipeline#4"
+      ],
+      "response": "{\n  \"answer\": \"아니요\",\n  \"id\": \"deploy-pipeline#4\",\n  \"quote\": \"롤백은 이전 이미지로 다시 배포하는 방식이라 데이터베이스 변경은 되돌리지 않습니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 221,
+      "ns": 1045075084
+    },
+    {
+      "question": "Orbit에서 이전 이미지로 롤백하면 데이터베이스 변경도 되돌아가나요?",
+      "gold": "deploy-pipeline#4",
+      "expected": "아니요",
+      "condition": "ten",
+      "ids": [
+        "deploy-pipeline#4",
+        "deploy-freeze#2",
+        "backup#2",
+        "deploy-pipeline#1",
+        "deploy-pipeline#3",
+        "vpn-win#1",
+        "deploy-pipeline#2",
+        "deploy-freeze#1",
+        "laptop-replace#3",
+        "corppass#3"
+      ],
+      "response": "{\n  \"answer\": \"아니요\",\n  \"id\": \"deploy-pipeline#4\",\n  \"quote\": \"롤백은 이전 이미지로 다시 배포하는 방식이라 데이터베이스 변경은 되돌리지 않습니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 1072,
+      "ns": 1742384292
+    },
+    {
+      "question": "Orbit에서 이전 이미지로 롤백하면 데이터베이스 변경도 되돌아가나요?",
+      "gold": "deploy-pipeline#4",
+      "expected": "아니요",
+      "condition": "absent",
+      "ids": [
+        "deploy-freeze#2",
+        "backup#2",
+        "vpn-win#1",
+        "deploy-freeze#1",
+        "laptop-replace#3",
+        "corppass#3"
+      ],
+      "response": "{\n  \"answer\": \"근거 없음\",\n  \"id\": \"\",\n  \"quote\": \"\"\n}",
+      "stop": "stop",
+      "in_tokens": 676,
+      "ns": 953638541
+    },
+    {
+      "question": "CorpSync 개인 용량 한도는 몇 GB인가요?",
+      "gold": "backup#4",
+      "expected": "100GB",
+      "condition": "one",
+      "ids": [
+        "backup#4"
+      ],
+      "response": "{\n  \"answer\": \"100GB\",\n  \"id\": \"[backup#4]\",\n  \"quote\": \"CorpSync 개인 용량은 100GB입니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 182,
+      "ns": 831903958
+    },
+    {
+      "question": "CorpSync 개인 용량 한도는 몇 GB인가요?",
+      "gold": "backup#4",
+      "expected": "100GB",
+      "condition": "ten",
+      "ids": [
+        "backup#4",
+        "vpn-mac#2",
+        "laptop-replace#3",
+        "corppass#1",
+        "backup#3",
+        "deploy-pipeline#4",
+        "deploy-pipeline#2",
+        "k8s-quota#3",
+        "vpn-win#2",
+        "vpn-mac#4"
+      ],
+      "response": "{\n  \"answer\": \"100GB\",\n  \"id\": \"backup#4\",\n  \"quote\": \"CorpSync 개인 용량은 100GB입니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 989,
+      "ns": 1545217916
+    },
+    {
+      "question": "CorpSync 개인 용량 한도는 몇 GB인가요?",
+      "gold": "backup#4",
+      "expected": "100GB",
+      "condition": "absent",
+      "ids": [
+        "vpn-mac#2",
+        "laptop-replace#3",
+        "corppass#1",
+        "deploy-pipeline#4",
+        "deploy-pipeline#2",
+        "k8s-quota#3",
+        "vpn-win#2",
+        "vpn-mac#4"
+      ],
+      "response": "{\n  \"answer\": \"근거 없음\",\n  \"id\": \"\",\n  \"quote\": \"\"\n}",
+      "stop": "stop",
+      "in_tokens": 841,
+      "ns": 1089023666
+    },
+    {
+      "question": "호출을 확인하지 않으면 몇 분 뒤에 부 당직자에게 넘어가나요?",
+      "gold": "oncall#2",
+      "expected": "10분",
+      "condition": "one",
+      "ids": [
+        "oncall#2"
+      ],
+      "response": "{\n  \"answer\": \"10분\",\n  \"id\": \"oncall#2\",\n  \"quote\": \"확인하지 않으면 10분 뒤 부 당직자에게, 20분 뒤 운영팀장에게 호출이 넘어갑니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 211,
+      "ns": 1149568583
+    },
+    {
+      "question": "호출을 확인하지 않으면 몇 분 뒤에 부 당직자에게 넘어가나요?",
+      "gold": "oncall#2",
+      "expected": "10분",
+      "condition": "ten",
+      "ids": [
+        "oncall#2",
+        "oncall#4",
+        "oncall#3",
+        "alert-rules#4",
+        "laptop-replace#3",
+        "account-lock#3",
+        "oncall#1",
+        "corppass#3",
+        "db-access#3",
+        "account-lock#1"
+      ],
+      "response": "{\n  \"answer\": \"10분\",\n  \"id\": \"[oncall#2]\",\n  \"quote\": \"확인하지 않으면 10분 뒤 부 당직자에게, 20분 뒤 운영팀장에게 호출이 넘어갑니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 946,
+      "ns": 1807502500
+    },
+    {
+      "question": "호출을 확인하지 않으면 몇 분 뒤에 부 당직자에게 넘어가나요?",
+      "gold": "oncall#2",
+      "expected": "10분",
+      "condition": "absent",
+      "ids": [
+        "alert-rules#4",
+        "laptop-replace#3",
+        "account-lock#3",
+        "corppass#3",
+        "db-access#3",
+        "account-lock#1"
+      ],
+      "response": "{\n  \"answer\": \"근거 없음\",\n  \"id\": \"\",\n  \"quote\": \"\"\n}",
+      "stop": "stop",
+      "in_tokens": 639,
+      "ns": 914569416
+    },
+    {
+      "question": "SEV2 복구 후 며칠 안에 사후 검토 문서를 써야 하나요?",
+      "gold": "incident-sev#4",
+      "expected": "5영업일",
+      "condition": "one",
+      "ids": [
+        "incident-sev#4"
+      ],
+      "response": "{\n  \"answer\": \"5영업일\",\n  \"id\": \"incident-sev#4\",\n  \"quote\": \"SEV1과 SEV2는 복구 후 5영업일 안에 사후 검토 문서를 씁니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 203,
+      "ns": 1208927334
+    },
+    {
+      "question": "SEV2 복구 후 며칠 안에 사후 검토 문서를 써야 하나요?",
+      "gold": "incident-sev#4",
+      "expected": "5영업일",
+      "condition": "ten",
+      "ids": [
+        "incident-sev#4",
+        "incident-sev#2",
+        "incident-sev#3",
+        "oncall#2",
+        "incident-sev#1",
+        "usb-policy#3",
+        "db-access#1",
+        "usb-policy#2",
+        "oncall#3",
+        "log-search#1"
+      ],
+      "response": "{\n  \"answer\": \"5영업일\",\n  \"id\": \"incident-sev#4\",\n  \"quote\": \"SEV1과 SEV2는 복구 후 5영업일 안에 사후 검토 문서를 씁니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 930,
+      "ns": 1788872250
+    },
+    {
+      "question": "SEV2 복구 후 며칠 안에 사후 검토 문서를 써야 하나요?",
+      "gold": "incident-sev#4",
+      "expected": "5영업일",
+      "condition": "absent",
+      "ids": [
+        "oncall#2",
+        "usb-policy#3",
+        "db-access#1",
+        "usb-policy#2",
+        "oncall#3",
+        "log-search#1"
+      ],
+      "response": "{\n  \"answer\": \"근거 없음\",\n  \"id\": \"\",\n  \"quote\": \"\"\n}",
+      "stop": "stop",
+      "in_tokens": 604,
+      "ns": 890451084
+    },
+    {
+      "question": "시작 후 몇 분간 아무도 체크인하지 않으면 예약이 자동으로 풀리나요?",
+      "gold": "meeting-room#1",
+      "expected": "10분",
+      "condition": "one",
+      "ids": [
+        "meeting-room#1"
+      ],
+      "response": "{\n  \"answer\": \"10분\",\n  \"id\": \"meeting-room#1\",\n  \"quote\": \"시작 10분이 지나도 아무도 체크인하지 않으면 예약이 자동으로 풀립니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 189,
+      "ns": 1006597917
+    },
+    {
+      "question": "시작 후 몇 분간 아무도 체크인하지 않으면 예약이 자동으로 풀리나요?",
+      "gold": "meeting-room#1",
+      "expected": "10분",
+      "condition": "ten",
+      "ids": [
+        "meeting-room#1",
+        "account-lock#3",
+        "db-access#3",
+        "deploy-freeze#2",
+        "incident-sev#1",
+        "account-lock#1",
+        "oncall#2",
+        "laptop-replace#4",
+        "deploy-freeze#1",
+        "laptop-replace#3"
+      ],
+      "response": "{\n  \"answer\": \"10분\",\n  \"id\": \"meeting-room#1\",\n  \"quote\": \"시작 10분이 지나도 아무도 체크인하지 않으면 예약이 자동으로 풀립니다.\"\n}",
+      "stop": "stop",
+      "in_tokens": 971,
+      "ns": 1624832000
+    },
+    {
+      "question": "시작 후 몇 분간 아무도 체크인하지 않으면 예약이 자동으로 풀리나요?",
+      "gold": "meeting-room#1",
+      "expected": "10분",
+      "condition": "absent",
+      "ids": [
+        "account-lock#3",
+        "db-access#3",
+        "deploy-freeze#2",
+        "incident-sev#1",
+        "account-lock#1",
+        "oncall#2",
+        "laptop-replace#4",
+        "deploy-freeze#1",
+        "laptop-replace#3"
+      ],
+      "response": "{\n  \"answer\": \"근거 없음\",\n  \"id\": \"\",\n  \"quote\": \"\"\n}",
+      "stop": "stop",
+      "in_tokens": 907,
+      "ns": 1131670041
+    },
+    {
+      "question": "사내 식당 이번 주 메뉴를 알려 주세요.",
+      "gold": null,
+      "expected": "근거 없음",
+      "condition": "one",
+      "ids": [
+        "vpn-win#4"
+      ],
+      "response": "{\n  \"answer\": \"근거 없음\",\n  \"id\": \"\",\n  \"quote\": \"\"\n}",
+      "stop": "stop",
+      "in_tokens": 257,
+      "ns": 587608791
+    },
+    {
+      "question": "사내 식당 이번 주 메뉴를 알려 주세요.",
+      "gold": null,
+      "expected": "근거 없음",
+      "condition": "ten",
+      "ids": [
+        "vpn-win#4",
+        "oncall#1",
+        "account-lock#2",
+        "k8s-quota#2",
+        "vpn-win#1",
+        "wiki-guide#2",
+        "corppass#1",
+        "expense#2",
+        "vpn-mac#2",
+        "vpn-win#2"
+      ],
+      "response": "{\"answer\": \"근거 없음\", \"id\": \"\", \"quote\": \"\"}",
+      "stop": "stop",
+      "in_tokens": 1040,
+      "ns": 1103668750
+    },
+    {
+      "question": "사내 식당 이번 주 메뉴를 알려 주세요.",
+      "gold": null,
+      "expected": "근거 없음",
+      "condition": "absent",
+      "ids": [
+        "vpn-win#4",
+        "oncall#1",
+        "account-lock#2",
+        "k8s-quota#2",
+        "vpn-win#1",
+        "wiki-guide#2",
+        "corppass#1",
+        "expense#2",
+        "vpn-mac#2",
+        "vpn-win#2"
+      ],
+      "response": "{\"answer\": \"근거 없음\", \"id\": \"\", \"quote\": \"\"}",
+      "stop": "stop",
+      "in_tokens": 1040,
+      "ns": 297684292
+    }
+  ]
+}

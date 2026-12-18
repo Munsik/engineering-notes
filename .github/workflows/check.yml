@@ -3,7 +3,7 @@ name: Check pull request
 # PR마다 빌드와 링크 검사를 돌려, 깨진 링크가 main에 들어가기 전에 알 수 있게 합니다.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'labs/**']
     paths-ignore:
       - 'planning/**'
 
@@ -30,6 +30,7 @@ jobs:
         run: |
           python3 verify.py
           python3 check_articles.py
+          python3 ../controlled/verify.py
       - name: Check detection exercises when their sources change
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
