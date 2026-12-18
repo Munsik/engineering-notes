@@ -16,6 +16,7 @@
 | [`agents-in-production/`](agents-in-production/) | heartbeat workflow와 key 무효화, concurrency `queue` 실험 workflow, 정의 내보내기와 같은 id 재생성 결과 | [09. Agent와 Workflow 운영](https://munsik.github.io/engineering-notes/search/09-agents-in-production/) |
 | [`rag-eval/`](rag-eval/) | 질문 36개를 검색 구성 네 가지로 Agent Builder agent에 묻고 결정론적 검사와 LLM judge(Claude Sonnet 5, GPT-5.2, Gemini 3.0 Flash)로 채점, 직접 붙인 라벨과 대조, 점수 index와 하락 alert | [10. RAG와 agent 답 품질 평가](https://munsik.github.io/engineering-notes/search/10-rag-evaluation/) |
 | [`agent-traces/`](agent-traces/) | Agent Builder trace의 span 구성, 일부러 실패시킨 agent 실행, 공식 ES\|QL 알림 예제 시험, 대화별 토큰 rule | [11. Agent trace 관측과 알림](https://munsik.github.io/engineering-notes/search/11-agent-traces/) |
+| [`context-metrics/`](context-metrics/) | 06의 정답 절과 07의 검색 기록으로 순위 지표와 전달한 필수 사실 비교, [Dev Tools 예제](console/12-context-metrics.console) | [12. 검색 지표와 context 평가](https://munsik.github.io/engineering-notes/search/12-context-metrics/) |
 
 ## 환경
 

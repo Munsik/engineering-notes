@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Engineering Notes · Search 12</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#182939;font:16px/1.55 system-ui,sans-serif;word-break:keep-all}
+main{max-width:960px;margin:auto;padding:24px 16px 52px}nav,.flex,header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{padding-bottom:14px;border-bottom:1px solid #cad5db;font-size:.9rem}a{color:#125b79;text-underline-offset:4px}
+h1{font-size:clamp(1.55rem,4vw,2.1rem);letter-spacing:-.04em;margin:26px 0 4px}p{margin:4px 0 16px}
+button,select{color:inherit;background:white;border:1px solid #bac9d2;border-radius:7px;font:inherit;cursor:pointer;padding:7px 11px}
+button:hover:not(:disabled){background:#def3f2;color:#133a40}button:focus-visible,select:focus-visible{outline:3px solid #12709d;outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}button[aria-pressed=true]{background:#163954;color:white}#examples{justify-content:flex-start;gap:6px;margin:18px 0}
+section{background:white;border:1px solid #d6dfe5;border-radius:14px;padding:20px}header{margin-bottom:12px}
+ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:32px 1fr auto;align-items:center;padding:10px;border-top:1px solid #e3e8ed;gap:6px}
+li.sent{box-shadow:inset 4px 0 #087967;background:#ecfaf5}li.out{background:#f6f7f9;color:#536575}
+small{display:block;color:#435e70;font-size:.84rem}li button{width:40px;height:40px;padding:0;margin:1px;font-size:1.18rem}
+#metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:22px 0 12px}
+meter{display:block;width:100%;height:12px}meter::-webkit-meter-optimum-value{background:#087967}
+#metrics b{display:block;font:600 1.4rem/1.5 ui-monospace,monospace}
+#feedback{margin:16px 0 0;background:#163954;color:white;padding:16px;border-radius:9px}
+footer{margin:16px 0;font-size:.9rem;color:#405365}
+@media(max-width:650px){section{padding:12px}#metrics{grid-template-columns:repeat(3,1fr)}li{padding:10px 4px 10px 8px;grid-template-columns:23px 1fr auto}#examples button{font-size:.9rem}li small{font-size:.77rem}}
+</style>
+</head>
+<body>
+<main>
+<nav><a id="back" href="../../search/12-context-metrics/">Engineering Notes · Search 12</a><a id="lang" href="?lang=en">English</a></nav>
+<h1 id="title"></h1><p id="intro"></p>
+<div class="flex" id="examples"></div>
+<section>
+<header><label>K <select id="cut"><option>1</option><option>2</option><option selected>3</option></select></label>
+<label><span id="budget"></span> <select id="limit"><option>1</option><option>2</option><option selected>3</option></select></label></header>
+<ol id="cards"></ol>
+<div aria-live="polite" aria-atomic="true">
+<div id="metrics"></div><small id="calc"></small><p id="feedback"></p>
+</div>
+</section>
+<footer id="foot"></footer>
+<noscript>JavaScript가 필요합니다. Enable JavaScript to try the exercise.</noscript>
+</main>
+<script type="module" src="demo.mjs"></script>
+</body>
+</html>
