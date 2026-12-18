@@ -9,7 +9,7 @@
     "postbuild": "node scripts/format-sitemap.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "preview": "astro preview",
-    "check:links": "node scripts/check-links.mjs",
+    "check:links": "node scripts/check-links.mjs && node scripts/check-assets.mjs",
     "check:translations": "node scripts/check-translations.mjs"
   },
   "dependencies": {

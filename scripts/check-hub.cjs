@@ -1,0 +1,115 @@
+// Use the same local server and browser as the detection exercises.
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+const host = process.argv[2] || 'http://127.0.0.1:4719';
+const base = host + '/engineering-notes/';
+async function check(browser, lang, width) {
+  const root = base + (lang === 'en' ? 'en/' : '');
+  const mobile = width < 800;
+  const p = await browser.newPage({
+    viewport: { width, height: width === 320 ? 640 : 860 },
+    hasTouch: mobile,
+    isMobile: mobile,
+    colorScheme: width === 390 ? 'dark' : 'light',
+  });
+  p.setDefaultTimeout(8000);
+  const errors = [];
+  p.on('pageerror', (error) => errors.push(error.message));
+  const fit = async (id) => {
+    await p.evaluate(() => document.fonts.ready);
+    if (process.env.HUB_SHOTS)
+      await p.screenshot({ path: process.env.HUB_SHOTS + '/' + lang + width + id + '.png' });
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id + ' overflow');
+    assert.equal(await p.getAttribute('html', 'lang'), lang);
+    const links = p.locator('.hub-nav a');
+    assert.equal(await links.count(), 5);
+    assert(
+      await links.evaluateAll((els) =>
+        els.every((el) => el.offsetHeight >= 44 && el.offsetTop === els[0].offsetTop),
+      ),
+      id + ' nav',
+    );
+    assert(!/undefined|\[object Object\]/.test(await p.innerText('main')), id);
+  };
+  try {
+    await p.goto(root);
+    await fit('home');
+    await p.click('.finder > summary');
+    await p.click('.paths summary');
+    assert.equal(await p.locator('.paths details').count(), 6);
+    await fit('finder');
+    await p.click('.paths details[open] a[href*="experiments/"]');
+    await p.waitForURL(root + 'experiments/#hybrid-search');
+    await p.waitForSelector('#hybrid-search:target');
+    assert((await p.locator('#hybrid-search').boundingBox()).y >= 50);
+    if (mobile) {
+      const target = lang === 'ko' ? 'en' : 'ko';
+      await p.click('.home-language [hreflang="' + target + '"]');
+      await p.waitForURL(base + (target === 'en' ? 'en/' : '') + 'experiments/#hybrid-search');
+      await p.click('.home-language [hreflang="' + lang + '"]');
+      await p.waitForURL(root + 'experiments/#hybrid-search');
+    }
+    const experiment = new URL(await p.getAttribute('#hybrid-search .primary', 'href'));
+    assert.equal(experiment.searchParams.get('lang'), lang);
+    assert.equal(experiment.searchParams.get('id'), '800');
+    await p.click('#hybrid-search .note');
+    await p.waitForSelector('[data-practice]');
+    assert.equal(await p.getAttribute('[data-practice] a', 'href'), experiment.href);
+    await fit('article');
+    await p.click('a[href="#practice"]');
+    await p.waitForSelector('#practice:target');
+    await fit('practice');
+    await p.click('.hub-nav a');
+    for (const [kind, count] of [
+      ['experiments', 12],
+      ['tools', 3],
+      ['workshops', 2],
+    ]) {
+      await p.waitForSelector('[data-type]');
+      await p.selectOption('[data-type]', kind);
+      await p.waitForSelector('[data-rows] a[href*="/' + kind + '/#"]');
+      assert.equal(await p.locator('[data-rows] a:not([href*="/' + kind + '/#"])').count(), 0);
+      await p.click('.hub-nav a[href$="/' + kind + '/"]');
+      await p.waitForURL(root + kind + '/');
+      assert.equal(await p.locator('[data-asset]').count(), count);
+      await fit(kind);
+      if (mobile) {
+        const target = lang === 'ko' ? 'en' : 'ko';
+        await p.click('.home-language [hreflang="' + target + '"]');
+        await p.waitForURL(base + (target === 'en' ? 'en/' : '') + kind + '/');
+        await p.click('.home-language [hreflang="' + lang + '"]');
+        await p.waitForURL(root + kind + '/');
+      }
+      await p.click('.hub-nav a');
+    }
+    await p.waitForSelector('[data-kind="all"]');
+    assert.deepEqual(errors, []);
+    console.log('PASS', lang, width);
+  } finally {
+    await p.close();
+  }
+}
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const failures = [];
+  try {
+    for (const width of [320, 390, 768, 800, 1280]) {
+      await Promise.all(
+        ['ko', 'en'].map(async (lang) => {
+          try {
+            await check(browser, lang, width);
+          } catch (e) {
+            console.error(lang, width, e);
+            failures.push([lang, width]);
+          }
+        }),
+      );
+    }
+    assert.deepEqual(failures, []);
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

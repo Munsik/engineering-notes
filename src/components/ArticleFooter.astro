@@ -1,5 +1,6 @@
 ---
 // 한국어 원문의 추천 순서를 두 언어가 공유합니다. 링크는 현재 언어로 발행한 글만 만듭니다.
+import RelatedAssets from './RelatedAssets.astro';
 import Footer from '@astrojs/starlight/components/Footer.astro';
 import { getCollection } from 'astro:content';
 import { baseIdOf, localizedId, toLocale } from '../lib/i18n.mjs';
@@ -41,6 +42,7 @@ async function relatedArticles() {
 const articles = await relatedArticles();
 const label = locale === 'en' ? 'Related articles' : '함께 읽을 글';
 ---
+{!route.isFallback && collection && <RelatedAssets id={id} />}
 {articles.length > 0 && (
 	<nav aria-label={label} data-related data-pagefind-ignore>
 		<strong>{label}</strong>

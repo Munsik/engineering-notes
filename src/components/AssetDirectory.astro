@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import { localizedId, toLocale } from '../lib/i18n.mjs';
+import { catalog } from '../site-assets.mjs';
+const { kind } = Astro.props;
+const locale = toLocale(Astro.locals.starlightRoute.locale);
+const en = locale === 'en';
+const { assets } = catalog(locale, import.meta.env.BASE_URL);
+const entries = assets.filter(a => a.kind === kind);
+const labels = [...new Set(entries.map(a => a.group))];
+const docs = await getCollection('docs', ({data}) => !data.draft);
+const byId = new Map(docs.map(d=>[d.id,d.data.title]));
+const start = kind === 'experiments' ? (en?'Try it':'실험 시작') : kind === 'tools' ? (en?'Open guide':'사용법 보기') : (en?'View workshop':'워크숍 안내');
+---
+<section class="directory not-content">
+  {kind==='experiments' && <aside>
+    <div><strong>Engineering Mythbusters</strong><p>{en?'Can you bring a guitar on a plane? Try moving the cabin policy from tenth place to first.':'기타를 기내에 가져가도 되는지 검색했더니 안내문이 10위에 나왔습니다. 이 문서를 1위로 올려 볼까요?'}</p></div>
+    <a class="primary" href={'https://munsik.github.io/engineering-mythbusters/?lang='+locale}>{en?'Start with the example':'첫 예제 따라 하기'} →</a>
+  </aside>}
+  {labels.length>1 && <nav aria-label={en?'Jump to a topic':'주제 바로가기'}>{labels.map((label,i)=><a href={'#group-'+i}>{label}</a>)}</nav>}
+  {labels.map((label,i)=><section>
+    {label && <h2 id={'group-'+i}>{label}</h2>}
+    {entries.filter(a=>a.group===label).map(a=><article id={a.id} data-asset={a.id}>
+      <div>
+        <small>{a.mode}</small>
+        {label ? <h3>{a.title}</h3> : <h2>{a.title}</h2>}
+        <p>{a.description}</p>
+        <a class="note" href={a.note}>{en?'Read':'관련 글'} · {byId.get(localizedId(a.articles[0],locale))}</a>
+      </div>
+      <a class="primary" href={a.link} aria-label={start+' · '+a.title}>{a.id==='aiops'?(en?'Usage terms':'이용 조건'):start} →</a>
+    </article>)}
+  </section>)}
+</section>
+<style>
+  .directory{margin-block:0 1rem}
+  aside,article{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:1.15rem 0}
+  aside{background:var(--sl-color-gray-6);padding:1.15rem;border-radius:.7rem;border-left:4px solid var(--sl-color-text-accent)}
+  aside strong{font-size:1.18rem;color:var(--sl-color-white)}
+  nav{display:flex;gap:0 1.35rem;flex-wrap:wrap;font-weight:600;font-size:.93rem;margin-top:.55rem}
+  nav a,.note{display:inline-flex;align-items:center;min-height:44px;padding-block:.4rem;text-underline-offset:.22em}
+  h2[id]{margin-top:1.7rem;font-size:1.42rem}
+  article{border-bottom:1px solid var(--sl-color-gray-5);scroll-margin-top:calc(var(--sl-nav-height) + .6rem)}
+  article:target{background:var(--sl-color-gray-6);box-shadow:inset .25rem 0 var(--sl-color-text-accent);padding-inline:1rem}
+  article :is(h2,h3){font-size:1.15rem;line-height:1.45;margin-block:.25rem}
+  p{font-size:1rem;line-height:1.65;color:var(--sl-color-gray-2);max-width:68ch;margin-top:.25rem}
+  small{color:var(--sl-color-text-accent);font-weight:600}
+  .note{font-size:.92rem;margin-top:.25rem}
+  .primary{display:inline-flex;align-items:center;min-height:44px;flex:none;border:1px solid var(--sl-color-text-accent);font-size:.92rem;font-weight:650;padding:.45rem .85rem;text-decoration:none;border-radius:.48rem}
+  aside .primary,.primary:hover{background:var(--sl-color-accent-high);color:var(--sl-color-black);border-color:transparent}
+  a:hover{text-decoration:underline}
+  @media(width < 49rem){aside,article{flex-direction:column;align-items:flex-start;gap:.65rem}article{padding-block:1rem}nav{gap:0 .85rem}aside{padding:1rem}}
+</style>

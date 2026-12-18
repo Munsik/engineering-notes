@@ -1,0 +1,29 @@
+---
+import { baseIdOf, toLocale } from '../lib/i18n.mjs';
+const route = Astro.locals.starlightRoute;
+const locale = toLocale(route.locale);
+const en = locale === 'en';
+const root = import.meta.env.BASE_URL.replace(/\/$/, '') + (en ? '/en/' : '/');
+const id = baseIdOf(route.id.replace(/(^|\/)index$/, '')).split('/')[0];
+const tabs = [
+  ['', en ? 'Notes' : '기술 노트'],
+  ['experiments', en ? 'Labs' : '실험실'],
+  ['tools', en ? 'Tools' : '도구'],
+  ['workshops', en ? 'Workshops' : '워크숍'],
+  ['about', en ? 'About' : '소개'],
+];
+const active = tabs.some(([slug]) => slug === id) ? id : '';
+---
+<nav class="hub-nav not-content print:hidden" data-pagefind-ignore aria-label={en ? 'Site sections' : '사이트 메뉴'}>
+  {tabs.map(([slug, title]) => <a href={root + (slug ? slug + '/' : '')}
+    aria-current={slug === active ? (id === slug ? 'page' : 'location') : undefined}>{title}</a>)}
+</nav>
+<style>
+  .hub-nav {display:flex;gap:clamp(.75rem,3vw,2rem);border-bottom:1px solid var(--sl-color-gray-5);margin-block:-.7rem 1rem;align-items:stretch;flex-wrap:wrap}
+  a {display:flex;align-items:center;justify-content:center;color:var(--sl-color-gray-2);text-decoration:none;font-weight:600;font-size:.95rem;min-height:44px;border-bottom:2px solid transparent;margin-bottom:-1px;}
+  a:is(:hover,[aria-current]) {color:var(--sl-color-text-accent);border-color:currentColor}
+  @media(width < 32rem) {
+    .hub-nav{justify-content:space-between;gap:0;margin-bottom:.7rem}
+    a{font-size:clamp(.78rem,3.7vw,.95rem);min-width:44px}
+  }
+</style>

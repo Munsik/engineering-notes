@@ -1,0 +1,28 @@
+---
+import { toLocale } from '../lib/i18n.mjs';
+import { catalog } from '../site-assets.mjs';
+const locale = toLocale(Astro.locals.starlightRoute.locale);
+const en = locale === 'en';
+const { routes } = catalog(locale, import.meta.env.BASE_URL);
+---
+<details class="finder not-content">
+  <summary>{en ? 'What are you trying to solve?' : '지금 겪는 문제로 찾기'}</summary>
+  <div class="paths">
+    {routes.map(route => <details name="problem">
+      <summary>{route.title}</summary>
+      <ol>
+        <li><a href={route.steps[0].note}>{en ? 'Read the related article' : '관련 글부터 읽기'}</a></li>
+        {route.steps.map(step => <li><a href={step.url}>{step.title}</a></li>)}
+      </ol>
+    </details>)}
+  </div>
+</details>
+<style>
+  .finder{margin-block:1rem;border:1px solid var(--sl-color-gray-5);border-radius:.65rem;padding:0 1rem;}
+  summary{cursor:pointer;padding:.7rem 0;min-height:44px;font-weight:600;line-height:1.5}
+  summary:hover,summary::marker{color:var(--sl-color-text-accent)}
+  .paths details{border-top:1px solid var(--sl-color-gray-5)}
+  .paths summary{font-size:.96rem}
+  ol{padding:0 0 .6rem 1.6rem}
+  a{display:inline-block;padding:.55rem 0;min-height:44px}
+</style>
