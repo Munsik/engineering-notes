@@ -1,0 +1,60 @@
+{
+  "settings": {
+    ".ds-logs-ops.dlq-default-2026.12.18-000001": {
+      "settings": {
+        "index.mode": "logsdb"
+      },
+      "defaults": {
+        "index.mapping.ignore_malformed": "true"
+      }
+    }
+  },
+  "hits": [
+    {
+      "_ignored": ["qty"],
+      "_source": {
+        "message": "2-b"
+      }
+    },
+    {
+      "_ignored": ["code"],
+      "_source": {
+        "message": "2-other"
+      }
+    },
+    {
+      "_ignored": ["qty"],
+      "_source": {
+        "message": "1-a"
+      }
+    },
+    {
+      "_ignored": ["qty"],
+      "_source": {
+        "message": "1-b"
+      }
+    },
+    {
+      "_ignored": ["code"],
+      "_source": {
+        "message": "1-other"
+      }
+    },
+    {
+      "_source": {
+        "message": "2-ok"
+      }
+    },
+    {
+      "_ignored": ["qty"],
+      "_source": {
+        "message": "2-a"
+      }
+    },
+    {
+      "_source": {
+        "message": "1-ok"
+      }
+    }
+  ]
+}

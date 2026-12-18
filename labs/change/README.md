@@ -1,5 +1,7 @@
 # 변경 관리 labs
 
+2026-12-18 추가 실측 · 09의 버전 인벤토리 스크립트 실행을 [9.6.0 로컬 실험과 원본 결과](../ops-checks/)에서 확인할 수 있습니다.
+
 [변경 관리 컬렉션](https://munsik.github.io/engineering-notes/change/)의 명령 모음과 스크립트입니다. `.console` 파일은 Kibana Dev Tools에 붙여 넣어 씁니다. 이름이 `my-`, `logs-app-`, `prod-repo`인 부분은 환경에 맞게 바꿉니다.
 
 | 파일 | 글 |

@@ -1,5 +1,7 @@
 # 탐지와 알림 Labs
 
+2026-12-18 추가 실측 · 03의 scope 생략과 V2 명시 비교를 [9.6.0 로컬 실험과 원본 결과](../ops-checks/)에서 확인할 수 있습니다.
+
 [Alerting 설계](https://munsik.github.io/engineering-notes/detection/) 컬렉션의 실험 자료입니다.
 
 | 경로 | 내용 | 설명 페이지 |

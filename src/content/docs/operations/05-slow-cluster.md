@@ -194,6 +194,23 @@ PUT _cluster/settings
 
 근거: [Networking settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings). keepalive 값을 장비 idle timeout보다 짧게 두면 연결이 살아 있는 동안 장비가 끊지 않습니다. 노드 사이 transport 연결도 같은 이유로 끊기면 클러스터가 불안정해집니다. 그 경우는 [07](../07-unstable-cluster/#연결이-밖에서-끊길-때)에서 다룹니다.
 
+## 검색 요청을 늘리자 GC보다 먼저 달라진 지표
+
+2026년 12월 18일 Rancher Desktop(2 vCPU)의 Elasticsearch 9.6.0 노드 3대에서 단일 shard의 문서 3만 건에 같은 스크립트 집계를 실행했습니다. 요청 캐시를 끄고 5회 예열했습니다. 검색 스레드 1개, 대기열 4칸으로 의도적으로 좁혀 두고, 클라이언트 1개와 10개를 번갈아 6초씩 두 번 실행했습니다. 각 클라이언트는 응답 뒤 40ms를 쉬었습니다.
+
+| 동시 클라이언트 | 거절 / 전체 요청 | 성공한 요청 p95 | 데이터 노드 CPU | GC 누적 시간 증가분 |
+| --- | --- | --- | --- | --- |
+| 1개, 1회차 | 0 / 82 | 33.50 ms | 32.37% | 16 ms |
+| 10개, 1회차 | 347 / 661 | 113.04 ms | 102.02% | 0 ms |
+| 1개, 2회차 | 0 / 83 | 32.92 ms | 33.04% | 13 ms |
+| 10개, 2회차 | 360 / 687 | 103.54 ms | 102.82% | 9 ms |
+
+p95는 성공 응답의 왕복 시간을 정렬해 건수의 95%를 올림한 순번의 값입니다. 빨리 끝난 429를 섞으면 사용자가 실제로 받은 결과의 지연이 가려집니다. CPU는 shard를 처리한 노드의 프로세스 CPU 시간 증가분을 관측 시간으로 나눈 값으로 한 코어가 100%입니다. GC는 같은 구간의 collector별 소요 시간 증가분을 합쳤습니다.
+
+10개일 때 대기열은 두 번 모두 4칸을 채웠고, [검색 거절](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests) 증가분이 HTTP 429 건수와 일치했습니다. 거절률은 52.50%, 52.40%였습니다. 성공 p95는 두 번에 9.50 ms 차이가 났지만 GC 시간은 저부하 때보다 짧았습니다. 이런 경우에는 heap 증설에 앞서 동시 요청을 제한하고 집계 비용을 줄인 뒤 같은 부하를 다시 걸어 봅니다. 이 수치는 작은 대기열에서 증상을 재현한 값이라 기본 구성의 용량 산정에 쓸 수 없습니다.
+
+[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [load.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/load.py) · [load.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/load.json)
+
 ## 판단 기준
 
 | 상황 | 먼저 할 것 |

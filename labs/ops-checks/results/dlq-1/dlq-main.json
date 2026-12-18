@@ -1,0 +1,20 @@
+{
+  "stage": "main",
+  "hits": [
+    {
+      "key": "auto",
+      "code": 200,
+      "message": "1-ok",
+      "qty": 1
+    },
+    {
+      "key": "auto",
+      "code": 200,
+      "message": "2-ok",
+      "qty": 1
+    }
+  ],
+  "dlq_events": [],
+  "stdout_400_matches": 0,
+  "stdout_409_matches": 0
+}

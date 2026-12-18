@@ -1,0 +1,14 @@
+[
+  {
+    "exit": 0,
+    "seconds": 0.218,
+    "report": ["# 버전 인벤토리 2026-12-18 22:58:37 KST", "", "## Elasticsearch 노드", "| node | version | jvm | bundled jdk | os |", "| --- | --- | --- | --- | --- |", "| node1 | 9.6.0 | 27.0.1.1 | true | Red Hat Enterprise Linux 9.9 (Plow) |", "", "## Elasticsearch plugin", "", "## Kibana", "- version: 9.6.0, build: 7cd2c77d4e30b20bab895da66b523614d1df4931", "", "## Fleet Agent 버전 분포", "- 9.5.4: 2대", "- 9.5.5: 1대"],
+    "fleet_check": ["9.5.4", "9.5.4", "9.5.5"]
+  },
+  {
+    "exit": 0,
+    "seconds": 0.208,
+    "report": ["# 버전 인벤토리 2026-12-18 22:58:39 KST", "", "## Elasticsearch 노드", "| node | version | jvm | bundled jdk | os |", "| --- | --- | --- | --- | --- |", "| node1 | 9.6.0 | 27.0.1.1 | true | Red Hat Enterprise Linux 9.9 (Plow) |", "", "## Elasticsearch plugin", "", "## Kibana", "- version: 9.6.0, build: 7cd2c77d4e30b20bab895da66b523614d1df4931", "", "## Fleet Agent 버전 분포", "- 9.5.4: 2대", "- 9.5.5: 1대"],
+    "fleet_check": ["9.5.4", "9.5.4", "9.5.5"]
+  }
+]

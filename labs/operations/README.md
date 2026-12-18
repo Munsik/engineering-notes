@@ -1,5 +1,7 @@
 # 안정성 운영 labs
 
+2026-12-18 추가 실측 · 03·04·05·07·09의 장애 재현과 수집 스크립트 실행을 [9.6.0 로컬 실험과 원본 결과](../ops-checks/)에서 확인할 수 있습니다.
+
 [안정성 운영 컬렉션](https://munsik.github.io/engineering-notes/operations/)의 진단 명령 모음입니다. Kibana Dev Tools에 붙여 넣어 씁니다.
 
 | 파일 | 글 |

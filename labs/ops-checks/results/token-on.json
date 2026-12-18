@@ -1,0 +1,78 @@
+[
+  {
+    "workflow": "managed-grant",
+    "before": 0,
+    "execution": {
+      "status": "completed"
+    },
+    "after": 1
+  },
+  {
+    "workflow": "managed-forbid",
+    "before": 4,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "security_exception\n\tRoot causes:\n\t\tsecurity_exception: action [indices:data/write/bulk[s]] is unauthorized for service account [kibana/notes-managed] on indices [ops-denied], this action is granted by the index privileges [create_doc,create,delete,index,write,all]"
+      }
+    },
+    "after": 4
+  },
+  {
+    "workflow": "ops-control",
+    "before": 4,
+    "execution": {
+      "status": "completed"
+    },
+    "after": 5
+  },
+  {
+    "workflow": "managed-grant",
+    "before": 1,
+    "execution": {
+      "status": "completed"
+    },
+    "after": 2
+  },
+  {
+    "workflow": "managed-forbid",
+    "before": 5,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "security_exception\n\tRoot causes:\n\t\tsecurity_exception: action [indices:data/write/bulk[s]] is unauthorized for service account [kibana/notes-managed] on indices [ops-denied], this action is granted by the index privileges [create_doc,create,delete,index,write,all]"
+      }
+    },
+    "after": 5
+  },
+  {
+    "workflow": "ops-control",
+    "before": 5,
+    "execution": {
+      "status": "completed"
+    },
+    "after": 6
+  },
+  {
+    "workflow": "managed-grant",
+    "before": 2,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Error occurred during service account token exchange (status 401)."
+      }
+    },
+    "after": 2
+  },
+  {
+    "workflow": "managed-grant",
+    "before": 2,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Error occurred during service account token exchange (status 401)."
+      }
+    },
+    "after": 2
+  }
+]

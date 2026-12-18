@@ -1,0 +1,84 @@
+[
+  {
+    "workflow": "ops-grant",
+    "before": 0,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Unable to exchange token for service account [kibana/notesops]: missing stored credential"
+      }
+    },
+    "after": 0
+  },
+  {
+    "workflow": "ops-forbid",
+    "before": 0,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Unable to exchange token for service account [kibana/notesops]: missing stored credential"
+      }
+    },
+    "after": 0
+  },
+  {
+    "workflow": "ops-control",
+    "before": 0,
+    "execution": {
+      "status": "completed"
+    },
+    "after": 1
+  },
+  {
+    "workflow": "ops-grant",
+    "before": 0,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Unable to exchange token for service account [kibana/notesops]: missing stored credential"
+      }
+    },
+    "after": 0
+  },
+  {
+    "workflow": "ops-forbid",
+    "before": 1,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Unable to exchange token for service account [kibana/notesops]: missing stored credential"
+      }
+    },
+    "after": 1
+  },
+  {
+    "workflow": "ops-control",
+    "before": 1,
+    "execution": {
+      "status": "completed"
+    },
+    "after": 2
+  },
+  {
+    "workflow": "ops-grant",
+    "before": 0,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Unable to exchange token for service account [kibana/notesops]: missing stored credential"
+      }
+    },
+    "after": 0
+  },
+  {
+    "workflow": "ops-grant",
+    "before": 0,
+    "execution": {
+      "status": "failed",
+      "error": {
+        "message": "Unable to exchange token for service account [kibana/notesops]: missing stored credential"
+      }
+    },
+    "after": 0
+  }
+]

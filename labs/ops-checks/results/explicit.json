@@ -1,0 +1,54 @@
+[
+  {
+    "title": "ua-all-0",
+    "enabled": true,
+    "schedule": {
+      "custom": {
+        "start": "2026-12-18T13:59:48.000Z",
+        "duration": "90s"
+      }
+    },
+    "scope": {
+      "alerting_v2": {
+        "enabled": true
+      }
+    },
+    "returned_scope": {
+      "alerting": {
+        "enabled": false,
+        "query": {
+          "kql": ""
+        }
+      },
+      "alerting_v2": {
+        "enabled": true
+      }
+    }
+  },
+  {
+    "title": "ua-all-1",
+    "enabled": true,
+    "schedule": {
+      "custom": {
+        "start": "2026-12-18T14:03:48.000Z",
+        "duration": "90s"
+      }
+    },
+    "scope": {
+      "alerting_v2": {
+        "enabled": true
+      }
+    },
+    "returned_scope": {
+      "alerting": {
+        "enabled": false,
+        "query": {
+          "kql": ""
+        }
+      },
+      "alerting_v2": {
+        "enabled": true
+      }
+    }
+  }
+]

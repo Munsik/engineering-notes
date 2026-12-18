@@ -1,0 +1,26 @@
+{
+  "version": {
+    "number": "9.6.0",
+    "build_flavor": "default",
+    "build_type": "docker",
+    "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+    "build_date": "2026-12-01T21:35:14.664057884Z",
+    "build_snapshot": false,
+    "lucene_version": "10.5.2",
+    "minimum_wire_compatibility_version": "8.19.0",
+    "minimum_index_compatibility_version": "8.0.0"
+  },
+  "license": "trial",
+  "docker": "29.1.3 aarch64 2 6212427776",
+  "python": "3.14.2",
+  "requests": "2.32.3",
+  "macos": "26.7.3",
+  "images": [
+    "docker.elastic.co/kibana/kibana:9.6.0 sha256:3f5058edf5156bd99aa0c0fb0dac50a662f46e87b56fbbc64a98aa4b21a1e3d4",
+    "docker.elastic.co/elastic-agent/elastic-agent:9.5.5 sha256:4610f3c4e8fb1316d4a18290068f0b67ecea220d8b1ccc3267436f27c3cfb15c",
+    "docker.elastic.co/logstash/logstash:9.5.5 sha256:d170c92166492ff82433395734121dcd2c73140038a03e252299384a01c9aae5",
+    "docker.elastic.co/elastic-agent/elastic-agent:9.5.4 sha256:faf12795c91f90334985c83a77756bed9e9d7325f622f410a2ae10890a18f4cc",
+    "apache/kafka:3.9.1 sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed",
+    "docker.elastic.co/elasticsearch/elasticsearch:9.6.0 sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17"
+  ]
+}

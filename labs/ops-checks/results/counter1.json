@@ -1,0 +1,87 @@
+{
+  "start": 1797601909000,
+  "deltas": {
+    "clean": [0, 0, 0, 100],
+    "mixed": [3, 2, 1, 100],
+    "retry": [0, 4, 0, 0],
+    "monitoring-x": [10, 0, 0, 100],
+    "elasticsearch-x": [10, 0, 0, 100]
+  },
+  "query": "TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*\n| WHERE @timestamp >= NOW() - 6 hours\n  AND NOT component.id LIKE \"*monitoring*\" AND NOT component.id LIKE \"elasticsearch-*\"\n| STATS dup = SUM(INCREASE(beat.stats.libbeat.output.events.duplicates)),\n        too_many = SUM(INCREASE(beat.stats.libbeat.output.events.toomany)),\n        dropped = SUM(INCREASE(beat.stats.libbeat.output.events.dropped)),\n        acked = SUM(INCREASE(beat.stats.libbeat.output.events.acked))\n  BY agent.name, component.id\n| EVAL dup_pct = ROUND(dup * 100.0 / acked, 1)\n| WHERE dup > 0 OR too_many > 0 OR dropped > 0\n| SORT dropped DESC, dup_pct DESC",
+  "original": {
+    "took": 715,
+    "is_partial": false,
+    "columns": [
+      {
+        "name": "dup",
+        "type": "double"
+      },
+      {
+        "name": "too_many",
+        "type": "double"
+      },
+      {
+        "name": "dropped",
+        "type": "double"
+      },
+      {
+        "name": "acked",
+        "type": "double"
+      },
+      {
+        "name": "agent.name",
+        "type": "keyword"
+      },
+      {
+        "name": "component.id",
+        "type": "keyword"
+      },
+      {
+        "name": "dup_pct",
+        "type": "double"
+      }
+    ],
+    "values": [
+      [3.0, 2.0, 1.0, 100.0, "agent1", "mixed", 3.0],
+      [0.0, 4.0, 0.0, 0.0, "agent1", "retry", null]
+    ]
+  },
+  "guarded": {
+    "took": 96,
+    "is_partial": false,
+    "columns": [
+      {
+        "name": "dup",
+        "type": "double"
+      },
+      {
+        "name": "too_many",
+        "type": "double"
+      },
+      {
+        "name": "dropped",
+        "type": "double"
+      },
+      {
+        "name": "acked",
+        "type": "double"
+      },
+      {
+        "name": "agent.name",
+        "type": "keyword"
+      },
+      {
+        "name": "component.id",
+        "type": "keyword"
+      },
+      {
+        "name": "dup_pct",
+        "type": "double"
+      }
+    ],
+    "values": [
+      [3.0, 2.0, 1.0, 100.0, "agent1", "mixed", 3.0],
+      [0.0, 4.0, 0.0, 0.0, "agent1", "retry", null]
+    ]
+  }
+}

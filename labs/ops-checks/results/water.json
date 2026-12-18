@@ -1,0 +1,492 @@
+[
+  {
+    "initial": {
+      "seconds": 0.068,
+      "available": 268316672,
+      "total": 268435456,
+      "block": null
+    },
+    "before": [201, "created", ""],
+    "fill_mib": 247,
+    "rise": [
+      {
+        "seconds": 0.014,
+        "available": 268316672,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 0.538,
+        "available": 268316672,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 1.073,
+        "available": 9306112,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 1.594,
+        "available": 9306112,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 2.121,
+        "available": 9306112,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 2.649,
+        "available": 9306112,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 3.173,
+        "available": 9273344,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 3.687,
+        "available": 9273344,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 4.206,
+        "available": 9273344,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 4.735,
+        "available": 9273344,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 5.251,
+        "available": 9273344,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 5.776,
+        "available": 9273344,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 6.293,
+        "available": 9273344,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 6.815,
+        "available": 9273344,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 7.328,
+        "available": 9256960,
+        "total": 268435456,
+        "block": "true"
+      }
+    ],
+    "during": [
+      429,
+      "cluster_block_exception",
+      "index [water] blocked by: [TOO_MANY_REQUESTS/12/disk usage exceeded flood-stage watermark, index has read-only-allow-delete block; for more information, see https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors?version=9.6];"
+    ],
+    "fall": [
+      {
+        "seconds": 0.012,
+        "available": 9256960,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 0.538,
+        "available": 9256960,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 1.057,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 1.573,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 2.09,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 2.602,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 3.126,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 3.649,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 4.173,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 4.696,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 5.215,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 5.742,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 6.277,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 6.802,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 7.323,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 7.845,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 8.365,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 8.889,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 9.419,
+        "available": 268242944,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 9.933,
+        "available": 268242944,
+        "total": 268435456,
+        "block": null
+      }
+    ],
+    "after": [200, "updated", ""]
+  },
+  {
+    "initial": {
+      "seconds": 0.01,
+      "available": 268242944,
+      "total": 268435456,
+      "block": null
+    },
+    "before": [200, "updated", ""],
+    "fill_mib": 247,
+    "rise": [
+      {
+        "seconds": 0.014,
+        "available": 268242944,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 0.538,
+        "available": 9244672,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 1.057,
+        "available": 9244672,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 1.584,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 2.111,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 2.631,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 3.144,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 3.662,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 4.178,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 4.697,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 5.221,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 5.747,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 6.26,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 6.778,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 7.29,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 7.809,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 8.326,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 8.853,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 9.365,
+        "available": 9199616,
+        "total": 268435456,
+        "block": null
+      },
+      {
+        "seconds": 9.879,
+        "available": 9199616,
+        "total": 268435456,
+        "block": "true"
+      }
+    ],
+    "during": [
+      429,
+      "cluster_block_exception",
+      "index [water] blocked by: [TOO_MANY_REQUESTS/12/disk usage exceeded flood-stage watermark, index has read-only-allow-delete block; for more information, see https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors?version=9.6];"
+    ],
+    "fall": [
+      {
+        "seconds": 0.01,
+        "available": 9199616,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 0.529,
+        "available": 9199616,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 1.049,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 1.567,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 2.097,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 2.621,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 3.147,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 3.668,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 4.191,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 4.716,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 5.237,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 5.755,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 6.27,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 6.8,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 7.326,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 7.851,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 8.374,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 8.892,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 9.408,
+        "available": 268197888,
+        "total": 268435456,
+        "block": "true"
+      },
+      {
+        "seconds": 9.921,
+        "available": 268197888,
+        "total": 268435456,
+        "block": null
+      }
+    ],
+    "after": [200, "updated", ""]
+  }
+]

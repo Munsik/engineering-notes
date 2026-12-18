@@ -16,7 +16,7 @@ Agent Builder와 Workflows는 PoC에서는 금방 동작합니다. 관리자 계
 
 :::note[기준]
 - Agent Builder는 Stack GA 9.3+(9.2 preview), Workflows는 Stack GA 9.4+(9.3 preview)입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- 실측은 Elastic Cloud Hosted 9.5.5에서 Kibana API로 했습니다. 9.6에서 GA된 workflow `settings.run_as`(service account로 실행)는 권한 설계에 영향이 있어 공식 문서로 확인해 반영했고, lab에서는 실행하지 않았습니다.
+- 기존 실험은 Elastic Cloud Hosted 9.5.5에서 Kibana API로 진행했습니다. 9.6에서 GA된 workflow `settings.run_as`는 로컬 9.6.0에서 별도로 검증했습니다.
 - 실험 정의와 결과는 [`labs/search/agents-in-production/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agents-in-production)에 있습니다. agent와 index search tool 실험은 [07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)과 같은 것을 씁니다.
 :::
 
@@ -189,6 +189,23 @@ agent가 쓰는 LLM을 바꾸면 같은 instructions와 tool에서도 tool을 �
 - 권한 밖 질문에서 다른 문서로 답을 지어내지 않는지
 
 폐쇄망에서는 EIS를 쓸 수 없으므로 내부에 둔 LLM을 OpenAI 호환 connector나 inference endpoint로 연결합니다. 이때 agent가 쓰는 tool 호출 형식(function calling)을 그 모델이 지원하는지가 먼저입니다. 지원하지 않는 모델은 tool을 고르지 못합니다.
+
+## 관리자 실행이 성공해도 run_as는 실패할 수 있습니다
+
+2026년 12월 18일 로컬 Elasticsearch·Kibana 9.6.0 trial에서 관리자가 같은 쓰기 단계를 수동 실행했습니다. Kibana 서비스 계정에는 `ops-allowed`에만 `create_doc`을 부여했습니다. 매번 실행 상태와 refresh 후 대상 문서 수 증가분을 대조했습니다.
+
+| 조건 | 쓰기 성공 / 실행 | 문서 증가분 1차 / 2차 |
+| --- | ---: | --- |
+| 계정 미지정, 관리자, ops-denied | 2/2 | +1 / +1 |
+| 계정 지정, ops-allowed | 2/2 | +1 / +1 |
+| 계정 지정, ops-denied | 0/2 | 0 / 0 |
+| 계정 비활성화, ops-allowed | 0/2 | 0 / 0 |
+
+권한 밖의 쓰기는 `security_exception`으로 실패했습니다. 계정을 끄자 토큰 교환 단계에서 401이 발생했고 관리자 권한으로 재시도한 흔적은 없었습니다. 허용 대상의 성공률이 낮으면 실행 오류를 확인하고, 금지 대상에 한 건이라도 기록되면 배포를 멈추고 역할과 `run_as` 바인딩을 확인하세요.
+
+이 표에 이르기 전 실패도 두 번씩 재현했습니다. Elasticsearch에서만 계정을 만들면 Kibana에 저장된 자격 증명이 없었습니다. Kibana에서 계정을 만들어도 이 HTTP 실험 환경의 [토큰 서비스](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/security-settings)가 꺼져 있으면 교환 단계에서 400이 발생했습니다. 격리된 노드에서 서비스를 켜고 재시작한 뒤 위 결과를 얻었습니다. 운영에서는 TLS와 [공식 계정 설정 절차](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)를 사용하세요. 예약 실행과 외부 커넥터는 이 비교에서 제외했습니다.
+
+[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/identity.py) · [managed.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/managed.py) · [retry_identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/retry_identity.py) · [es-only.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/es-only.json) · [roles.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/roles.json) · [token-off.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-off.json) · [token-on.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-on.json)
 
 ## 판단 기준 요약
 
