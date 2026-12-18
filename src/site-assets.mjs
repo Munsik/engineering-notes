@@ -153,6 +153,18 @@ const items = [
     ),
   ),
   lab(
+    'control-placement',
+    koEn('보안 아키텍처', 'Security architecture'),
+    '#placement-lab',
+    ['security/architecture/01-control-placement'],
+    koEn('반출 승인을 어디서 다시 확인할까요?', 'Where should you recheck export approval?'),
+    koEn(
+      '같은 9건을 여섯 가지 설정으로 전송한 기록을 비교하고 응답이 사라진 작업을 추적합니다.',
+      'Replay nine jobs under six configurations and trace a retry after a lost response.',
+    ),
+    koEn('합성 실험 재생', 'Synthetic replay'),
+  ),
+  lab(
     'triage',
     detection,
     '#triage-lab',
@@ -256,6 +268,7 @@ export const paths = [
 ];
 
 const changes = [
+  ['2026-12-19', 'control-placement', koEn('반출 승인 재검사 위치 비교', 'Compare approval checks across export routes')],
   [
     '2026-12-18',
     'hybrid-search',

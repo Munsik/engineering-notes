@@ -13,3 +13,7 @@
 [한국어](../../src/content/docs/security-detection/01-what-to-detect.md) · [English](../../src/content/docs/en/security-detection/01-what-to-detect.md) · [실습](../../labs/security-detection/)
 
 공식 문서와 연구 자료는 본문 각 절 및 두 부록에서 직접 연결한다. 수치는 정규화한 가상 입력의 조건식 결과다. SIEM 성능 또는 Elastic Security 룰 실행 실측으로 표시하지 않는다.
+
+## 후속 집필
+
+[보안 전체 순서](../SECURITY.md)에 따라 8-2 경로와 권한 변화, 8-4 상관분석, 8-3 로그인 이후 행위, 8-5 오탐, 8-6 ATT&CK, 8-7 재검증 순으로 쓴다. 통제 위치를 비교하는 실험은 [9-1](09-security-architecture.md)에 둔다.

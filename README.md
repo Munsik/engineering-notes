@@ -16,7 +16,7 @@ the official documentation.
 ## Topics
 
 - [Elastic Stack](https://munsik.github.io/engineering-notes/en/elastic/) covers product design, operations, alert delivery and access control.
-- [Security](https://munsik.github.io/engineering-notes/en/security/) covers SIEM use cases and detection decisions across products. [Security detection engineering](https://munsik.github.io/engineering-notes/en/security-detection/) includes two browser exercises.
+- [Security](https://munsik.github.io/engineering-notes/en/security/) covers detection decisions and [control placement](https://munsik.github.io/engineering-notes/en/security/architecture/). [Security detection engineering](https://munsik.github.io/engineering-notes/en/security-detection/) includes two browser exercises.
 
 ## Elastic Stack series
 
@@ -44,7 +44,7 @@ Text (`src/content/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 비즈니스 문제에서 출발해 기술을 프로덕션에 적용하는 방법과, 설계하고 구현하고 운영하는 과정에서 필요한 판단 기준을 정리하는 사이트입니다.
 
-- [Elastic Stack](https://munsik.github.io/engineering-notes/elastic/)에서 제품 구축과 운영을, [보안](https://munsik.github.io/engineering-notes/security/)에서 탐지 시나리오와 룰 설계를 다룹니다.
+- [Elastic Stack](https://munsik.github.io/engineering-notes/elastic/)에서 제품 구축과 운영을, [보안](https://munsik.github.io/engineering-notes/security/)에서 탐지 시나리오와 [보안 통제 위치](https://munsik.github.io/engineering-notes/security/architecture/)를 다룹니다.
 - 원칙: [이 사이트의 원칙](src/content/docs/about/principles.md)
 
 ### 구조
@@ -56,7 +56,7 @@ src/content/docs/          사이트 본문 (한국어 원본)
   operations/ change/      안정성 운영, 변경 관리
   detection/ ml/anomaly-detection/   Alerting 설계, Anomaly Detection
   search/ access/          검색, 보안과 접근 통제
-  security/                보안 영역 개요
+  security/                보안 영역 개요와 architecture/ 보안 아키텍처
   security-detection/      보안 영역의 탐지 설계 시리즈 (기존 공개 주소 유지)
   about/                   소개, 원칙
   en/                      영어판 (같은 경로에 1:1)
