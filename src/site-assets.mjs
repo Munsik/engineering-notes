@@ -7,8 +7,6 @@ const agents = 'search/09-agents-in-production';
 const context = 'search/07-context-assembly';
 const evaluation = 'search/10-rag-evaluation';
 const security = 'security-detection/01-what-to-detect';
-const slow = 'operations/05-slow-cluster';
-const offline = 'operations/09-offline-diagnostics';
 const myth = 'https://munsik.github.io/engineering-mythbusters/';
 const github = 'https://github.com/Munsik/';
 const recorded = koEn('실측 결과', 'Recorded results');
@@ -189,30 +187,6 @@ const items = [
     exercise,
   ),
   {
-    id: 'esdoctor',
-    kind: 'tools',
-    repo: 'airgapped-es-diag-analyzer',
-    articles: [offline],
-    title: koEn('ES Doctor · 폐쇄망 진단', 'ES Doctor · Offline diagnostics'),
-    description: koEn(
-      '진단 파일을 외부로 보내기 어려울 때 사용합니다. 이미 수집한 파일을 로컬에서 분석하고 진단 결과를 노드별로 확인합니다.',
-      'Analyze an existing Elasticsearch diagnostic bundle locally and review findings by node without sending files off-site.',
-    ),
-    mode: koEn('로컬 분석 · Python', 'Local analysis · Python'),
-  },
-  {
-    id: 'disk',
-    kind: 'tools',
-    repo: 'es-disk-probe',
-    articles: [slow],
-    title: koEn('ES Disk Probe · 디스크 지연 분석', 'ES Disk Probe · Disk latency'),
-    description: koEn(
-      '먼저 기존 모니터링 자료를 사용하세요. 노드에 새 프로그램을 실행하지 않고 저장해 둔 자료로 I/O 지연을 살펴볼 수 있습니다.',
-      'Start with existing monitoring exports. The offline workflow lets you investigate I/O delays without running anything new on production nodes.',
-    ),
-    mode: koEn('오프라인 분석 가능', 'Offline option'),
-  },
-  {
     id: 'slack',
     kind: 'tools',
     repo: 'elastic-slack-automation',
@@ -236,18 +210,6 @@ const items = [
     ),
     mode: koEn('실습 환경 필요', 'Setup required'),
   },
-  {
-    id: 'aiops',
-    kind: 'workshops',
-    repo: 'aiops_with_elastic',
-    articles: [agents, 'search/11-agent-traces'],
-    title: koEn('Agentic AIOps 워크숍 복습', 'Review the Agentic AIOps workshop'),
-    description: koEn(
-      'Workflows와 Agent Builder로 장애 대응 과정을 따라갑니다. 한국어 발표 자료는 참가자의 개인 학습용입니다. 이용 조건을 먼저 확인하세요.',
-      'Review an incident response workflow with Agent Builder. The Korean slides are for participants’ personal study. Read the usage terms before opening the deck.',
-    ),
-    mode: koEn('참가자 전용 · 한국어', 'Participants only · Korean slides'),
-  },
 ];
 
 export const paths = [
@@ -257,13 +219,10 @@ export const paths = [
     'routing',
     'retry',
   ],
-  [koEn('클러스터가 느려졌어요', 'My cluster is slow'), 'disk'],
-  [koEn('진단 파일을 외부로 보낼 수 없어요', 'I need to keep diagnostics on site'), 'esdoctor'],
   [koEn('보안 경보가 너무 많이 발생해요', 'I get too many security alerts'), 'rules', 'triage'],
   [
     koEn('AI 에이전트를 운영에 도입하려고 해요', 'I want to put an agent into production'),
     'slack',
-    'aiops',
   ],
 ];
 
@@ -279,16 +238,6 @@ const changes = [
   ],
   [
     '2026-12-16',
-    'esdoctor',
-    koEn('노드와 심각도별로 진단 결과 보기', 'Review diagnostics by node and severity'),
-  ],
-  [
-    '2026-12-16',
-    'disk',
-    koEn('기존 자료로 디스크 지연 분석하기', 'Investigate disk latency with existing exports'),
-  ],
-  [
-    '2026-12-16',
     'slack',
     koEn(
       'Slack 워크플로 실행 전 권한과 확인 절차',
@@ -300,11 +249,6 @@ const changes = [
     'search-lab',
     koEn('하이브리드 검색 데모와 순위 평가 실습', 'Run the hybrid search demo and evaluate rankings'),
   ],
-  [
-    '2026-12-11',
-    'aiops',
-    koEn('Agentic AIOps 참가자 복습 자료', 'Agentic AIOps workshop materials for participants'),
-  ],
 ];
 
 export function catalog(locale, base) {
@@ -315,7 +259,7 @@ export function catalog(locale, base) {
     const note = root + articles[0] + '/';
     let link;
     if (repo) {
-      link = github + repo + (locale === 'ko' && id !== 'aiops' ? '/blob/main/README.ko.md' : '');
+      link = github + repo + (locale === 'ko' ? '/blob/main/README.ko.md' : '');
     } else if (path.startsWith('#')) link = note + path;
     else {
       const target = new URL(path, myth);

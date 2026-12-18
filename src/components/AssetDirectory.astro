@@ -27,7 +27,7 @@ const start = kind === 'experiments' ? (en?'Try it':'실험 시작') : kind === 
         <p>{a.description}</p>
         <a class="note" href={a.note}>{en?'Read':'관련 글'} · {byId.get(localizedId(a.articles[0],locale))}</a>
       </div>
-      <a class="primary" href={a.link} aria-label={start+' · '+a.title}>{a.id==='aiops'?(en?'Usage terms':'이용 조건'):start} →</a>
+      <a class="primary" href={a.link} aria-label={start+' · '+a.title}>{start} →</a>
     </article>)}
   </section>)}
 </section>
