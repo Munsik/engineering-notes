@@ -1,0 +1,86 @@
+---
+title: "Is watching for large downloads enough?"
+description: "Compare the largest download with distinct records sent to one recipient during a day."
+translatedFrom: ba283f435be4bda5b73937e2bc78d77bf3ba94f3
+head:
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/compare.mjs
+  - tag: link
+    attrs:
+      rel: stylesheet
+      href: /engineering-notes/labs/security-decisions/compare.css
+sidebar:
+  label: "02. Is watching for large downloads enough?"
+  order: 2
+related:
+  - security/data-loss/01-read-vs-send
+  - security-detection/05-alert-exceptions
+---
+
+An auditor gets 500 records in one download. A personal folder gets four deliveries of 30. Would your priority change if they were four copies of the same 30?
+
+[Try the cases](#decision-11) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/plan.json)
+
+## Conditions for the exercise
+
+<section id="decision-11" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Single transfer ≥100&quot;, &quot;Daily total ≥100&quot;, &quot;Out of scope and distinct ≥100&quot;]" data-outcomes="[&quot;Priority&quot;, &quot;Routine review&quot;, &quot;Unresolved&quot;]" data-start="0">
+
+**Can you count distinct records per recipient??**
+
+Group by day, user and recipient. Prioritize at least 100 distinct records outside approval. Totals include duplicates. Distinct counts are supplied after deduplication by record ID. Smaller violations still require separate review.
+
+Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+
+| Case | Available evidence |
+| --- | --- |
+| Approved audit (A) | Peak 500 · Total 500 · Distinct 500 · In scope 1 |
+| Four different batches (B) | Peak 30 · Total 120 · Distinct 120 · In scope 0 |
+| Same batch retried (C) | Peak 30 · Total 120 · Distinct 30 · In scope 0 |
+| Exact threshold (D) | Peak 60 · Total 100 · Distinct 100 · In scope 0 |
+| Missing identifiers (E) | Peak 20 · Total 120 · Distinct Unknown · In scope 0 |
+| Recount after recovery (F) | Peak 20 · Total 120 · Distinct 80 · In scope 0 |
+| Single export (G) | Peak 120 · Total 120 · Distinct 120 · In scope 0 |
+
+<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+
+</section>
+
+## What changed
+
+Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+
+| Rule | Decisions (7 cases) | Differs from policy |
+| --- | --- | --- |
+| Single transfer ≥100 | Priority 2 · Routine review 5 · Unresolved 0 | A, B, D, E |
+| Daily total ≥100 | Priority 7 · Routine review 0 · Unresolved 0 | A, C, E, F |
+| Out of scope and distinct ≥100 | Priority 3 · Routine review 3 · Unresolved 1 | None |
+
+Four batches (B) and repeated copies (C) have the same peak and total. A total-only rule escalates all seven groups, including the authorized audit (A). The retry represents just 30 distinct records.
+
+A total of 120 without record IDs (E) leaves overlap unknown. Recovery (F) yields 80 distinct records. The exact boundary of 100 (D) qualifies under this rule.
+
+## Applying the decision
+
+```mermaid
+flowchart TD
+  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
+  Z -->|Yes| A{"Can you count distinct records per recipient??"}
+  A -->|Yes| B["Compare scope and threshold"]
+  A -->|No| C["Recover IDs and transfer groups"]
+```
+
+Group retries by recipient and record ID, adding version when records can change. Ask the destination what remains stored and whether removal is possible.
+
+Escalate a single high-impact record separately. Midnight and multiple recipients can split the group. Test transfers straddling a date boundary before rollout.
+
+## Experiment and sources
+
+Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. The same author designed the cases and reference decisions. This comparison cannot estimate production accuracy.
+
+[Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/run2/observations.csv)
+
+Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+
+[NIST SP 800-53 Rev. 5 (5.2.0) · SI-4, AU-6.3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

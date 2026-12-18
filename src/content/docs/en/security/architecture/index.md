@@ -1,7 +1,7 @@
 ---
 title: Security architecture
 description: Choose where to stop a transaction along multiple routes. Compare the remaining exposure with the effect on legitimate work.
-translatedFrom: 790bb6d0a1c384891b4e3736718a769591920461
+translatedFrom: ba283f435be4bda5b73937e2bc78d77bf3ba94f3
 sidebar:
   label: Overview
   order: 0
@@ -14,6 +14,8 @@ Restricting access to the ledger still leaves previously exported files in the q
 | Article | Try it |
 | --- | --- |
 | [01. Should you protect the most critical server first?](01-control-placement/) | [Move the approval check](01-control-placement/#placement-lab) and decide which jobs to resume after recovery. |
+| [04. Should a security outage stop the business?](04-outage-policy/) | [Decide which reads may continue and which payments must wait during an approval outage.](04-outage-policy/#decision-13) |
+| [05. When should you block an action and when should you investigate?](05-intervene/) | [Compare the options available before and after a payment settles.](05-intervene/#decision-20) |
 
 ## Common questions
 
