@@ -19,9 +19,9 @@ const thisYear = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year
 const fmt = (d: string) => (d.slice(0, 4) === thisYear ? d.slice(5) : d).replaceAll('-', '.');
 
 // 처음 화면: 새 글과 업데이트 묶음을 날짜순으로 섞고, 같은 날이면 업데이트 묶음을 먼저 둡니다.
-type Row = { d: string; group?: boolean; title: string; href?: string; where: string };
+type Row = { d: string; group?: boolean; title: string; href?: string; area?: string; where: string };
 const first: Row[] = [
-	...posts.map((p) => ({ d: p.d, title: p.t, href: p.h, where: p.s })),
+	...posts.map((p) => ({ d: p.d, title: p.t, href: p.h, area: p.area, where: p.s })),
 	...updates.map((u) => ({ d: u.d, group: true, title: `${u.note} →`, where: t(locale, 'groupCount', { n: u.posts.length }) })),
 ]
 	.sort((a, b) => (a.d === b.d ? Number(!!b.group) - Number(!!a.group) : a.d < b.d ? 1 : -1))
@@ -53,6 +53,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		<button type="button" class="ra-chip" data-kind="all" aria-pressed="true">{t(locale, 'filterAll')}</button>
 		<button type="button" class="ra-chip" data-kind="new" aria-pressed="false">{t(locale, 'filterNew')}</button>
 		<button type="button" class="ra-chip" data-kind="update" aria-pressed="false">{t(locale, 'filterUpdate')}</button>
+		{posts.some((p) => p.area === 'security') && (
+			<button type="button" class="ra-chip" data-kind="security" aria-pressed="false">{locale === 'en' ? 'Security' : '보안'}</button>
+		)}
 		<button type="button" class="ra-clear" data-clear hidden aria-label={t(locale, 'clearFilter')}></button>
 	</div>
 
@@ -69,12 +72,13 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 					<div class="ra-rows" data-rows>
 						{
 							first.map((r) => (
-								<div role="row" class="ra-row">
+								<div role="row" class="ra-row" data-topic={r.area}>
 									<span role="cell" class="ra-date">{fmt(r.d)}</span>
 									<span role="cell">
 										<span class="ra-badge">{t(locale, r.group ? 'kindUpdate' : 'kindNew')}</span>
 									</span>
 									<span role="cell" class="ra-title">
+										{r.area === 'security' && <b class="ra-topic">{locale === 'en' ? 'Security' : '보안'}</b>}
 										{r.href ? <a href={r.href} title={r.title}>{r.title}</a> : <span title={r.title}>{r.title}</span>}
 									</span>
 									<span role="cell" class="ra-series ra-where">{r.where}</span>
@@ -171,8 +175,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 </style>
 
 <script>
-	type Post = { d: string; t: string; h: string; s: string; k: string };
-	type Update = { d: string; note: string; posts: { t: string; h: string; s: string }[] };
+	type Post = { d: string; t: string; h: string; area: string; s: string; k: string };
+	type Update = { d: string; note: string; posts: { t: string; h: string; area: string; s: string }[] };
 	type Data = {
 		locale: 'ko' | 'en';
 		posts: Post[];
@@ -180,7 +184,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		versions: { k: string; name: string }[];
 		strings: Record<string, string>;
 	};
-	type Ev = { type: 'new' | 'update' | 'group'; d: string; t: string; h?: string; s: string; k?: string; n?: number };
+	type Ev = { type: 'new' | 'update' | 'group'; d: string; t: string; h?: string; area?: string; s: string; k?: string; n?: number };
 
 	const PER = 8;
 	const fill = (text: string, vars: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
@@ -219,10 +223,10 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 			return `${y + Math.floor(mo / 12)}-${String((((mo % 12) + 12) % 12) + 1).padStart(2, '0')}`;
 		};
 
-		const newEv: Ev[] = D.posts.map((p) => ({ type: 'new', d: p.d, t: p.t, h: p.h, s: p.s, k: p.k }));
+		const newEv: Ev[] = D.posts.map((p) => ({ type: 'new', d: p.d, t: p.t, h: p.h, area: p.area, s: p.s, k: p.k }));
 		const upEv: Ev[] = [];
 		const groups: Ev[] = D.updates.map((u, i) => {
-			u.posts.forEach((p) => upEv.push({ type: 'update', d: u.d, t: p.t, h: p.h, s: p.s, n: i }));
+			u.posts.forEach((p) => upEv.push({ type: 'update', d: u.d, t: p.t, h: p.h, area: p.area, s: p.s, n: i }));
 			return { type: 'group', d: u.d, t: `${u.note} →`, s: fill(S.groupCount, { n: u.posts.length }), n: i };
 		});
 
@@ -303,6 +307,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 			cell('ra-date').textContent = fmt(e.d);
 			cell().append(el('span', 'ra-badge', e.type === 'new' ? S.kindNew : S.kindUpdate));
 			const title = cell('ra-title');
+			if (e.area) r.dataset.topic = e.area;
+			if (e.area === 'security') title.append(el('b', 'ra-topic', D.locale === 'en' ? 'Security' : '보안'));
 			if (e.type === 'group') {
 				const b = el('button', 'ra-group', e.t);
 				b.type = 'button';
@@ -324,9 +330,10 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 			if (st.ver) list = newEv.filter((e) => e.k === st.ver);
 			else if (st.group !== null) list = upEv.filter((e) => String(e.n) === st.group);
 			else if (st.month) list = newEv.concat(upEv).filter((e) => ym(e.d) === st.month);
+			else if (st.kind === 'security') list = newEv.concat(upEv);
 			else list = newEv.concat(groups);
 			if (st.group === null && !st.ver)
-				list = list.filter((e) => st.kind === 'all' || (st.kind === 'new' ? e.type === 'new' : e.type !== 'new'));
+				list = list.filter((e) => st.kind === 'all' || (st.kind === 'security' ? e.area === 'security' : st.kind === 'new' ? e.type === 'new' : e.type !== 'new'));
 			const rank = (e: Ev) => (e.type === 'new' ? 1 : 0);
 			list = [...list].sort((p, q) => (p.d === q.d ? rank(p) - rank(q) : p.d < q.d ? 1 : -1));
 
@@ -358,7 +365,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 			clearBtn.textContent = label ? `${label} ✕` : '';
 		}
 
-		chips.forEach((c) => c.addEventListener('click', () => set({ kind: c.dataset.kind!, group: null, ver: null, page: 0 })));
+		chips.forEach((c) => c.addEventListener('click', () => set({ kind: c.dataset.kind!, month: c.dataset.kind === 'security' ? null : st.month, group: null, ver: null, page: 0 })));
 		bands.forEach((b) =>
 			b.addEventListener('click', () => set({ ver: st.ver === b.dataset.ver ? null : b.dataset.ver!, month: null, group: null, page: 0 }))
 		);
@@ -483,9 +490,12 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		font-size: var(--sl-text-xs);
 		font-weight: 600;
 	}
-	.ra-rows {
-		min-height: calc(8 * 2.75rem);
+	.ra-rows .ra-row[data-topic="security"] {
+		height: auto;
+		min-height: 2.75rem;
+		padding-block: .45rem;
 	}
+	.ra-row[data-topic="security"] .ra-title > a { white-space: normal; overflow-wrap: anywhere; }
 	.ra-rows .ra-row:last-child {
 		border-bottom: 0;
 	}
@@ -503,7 +513,16 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		font-weight: 600;
 		white-space: nowrap;
 	}
+	.ra-topic {
+		flex: none;
+		color: #55dbbf;
+		font-size: var(--sl-text-xs);
+		margin-right: .45rem;
+	}
+	[data-theme="light"] .ra-topic { color: #006957; }
 	.ra-title {
+		display: flex;
+		align-items: center;
 		min-width: 0;
 	}
 	.ra-title > :is(a, span, button) {

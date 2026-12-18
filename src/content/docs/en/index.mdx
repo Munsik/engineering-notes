@@ -1,25 +1,31 @@
 ---
 title: Engineering Notes
-description: Practical Elasticsearch guides on search, RAG, ingestion, incident response and anomaly detection, with lab results and reproducible steps in English and Korean.
+description: Elastic Stack operations and security detection engineering. Explore search, RAG, log ingestion and incident response, then test SIEM rules in your browser.
 template: splash
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: f2c6fd37784d591000287f33e079a7810a2c5da6
 hero:
-  tagline: 'From a business problem to a production system:<br class="en-tagline-br" /> the design, implementation and operating decisions it takes, and why.'
-  actions:
-    - text: Recent articles
-      link: '#recent-articles'
-      icon: down-arrow
-    - text: All series
-      link: '#technologies'
-      variant: secondary
-    - text: How this site works
-      link: /engineering-notes/en/about/principles/
-      icon: document
-      variant: minimal
+  tagline: How I run Elastic Stack in production and design detections for security teams.
 ---
 
+import AreaLatest from '../../../components/AreaLatest.astro';
 import AreaSections from '../../../components/AreaSections.astro';
 import RecentActivity from '../../../components/RecentActivity.astro';
+
+<AreaLatest />
+
+## Recent articles
+
+New and updated articles, newest first. The grid on the right shades each month by how much was published, and selecting a month keeps only that month's articles in the list.
+
+<RecentActivity />
+
+<span id="technologies"></span>
+
+## Browse by topic
+
+Choose **Elastic Stack** for product implementation and operations or **Security** for detection decisions and exercises.
+
+<AreaSections />
 
 <aside class="site-author not-content" aria-label="Author">
   <div>
@@ -36,16 +42,3 @@ import RecentActivity from '../../../components/RecentActivity.astro';
 </aside>
 
 <p class="site-disclaimer">Personal notes, not official documentation. Most articles are based on what I ran and measured myself, and each one states the product version and the date I checked it at the top.</p>
-
-## Recent articles
-
-New and updated articles, newest first. The grid on the right shades each month by how much was published, and selecting a month keeps only that month's articles in the list.
-
-<RecentActivity />
-
-## Technologies
-
-Articles are grouped into series by technology. Each series follows one operating question from start to finish. These pages are translated from the Korean originals, and series that have not been translated yet are listed on the [Korean home page](/engineering-notes/).
-
-<AreaSections />
-

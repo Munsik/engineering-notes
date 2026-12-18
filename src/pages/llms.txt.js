@@ -8,8 +8,8 @@ export async function GET() {
   const enSections = await siteSections('en');
   const out = [
     '# Engineering Notes',
-    '> Elastic의 Search, Observability, Security를 엔터프라이즈 프로덕션에 올릴 때 필요한 판단 기준과 운영 경험을 정리한 기술 노트입니다. ' +
-      'Practitioner notes on designing and running Elasticsearch, Kibana and Elastic solutions in production.',
+    '> Elastic Stack 구축과 운영, 보안 탐지 설계에 관한 기술 노트입니다. ' +
+      'Practitioner notes on Elastic Stack operations and security detection engineering.',
     [
       '- 글은 한국어로 쓰고, 기술 용어와 API 이름은 영어 원어 그대로 둡니다. Content is written in Korean; technical terms stay in English.',
       '- 영어 번역이 있는 글은 같은 경로 앞에 /en/을 붙인 주소에 있습니다. 목록은 맨 아래 English translation 절에 있습니다. English translations live under /en/ and are listed in the English translation section below.',

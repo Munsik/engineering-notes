@@ -1,5 +1,5 @@
 ---
-// 홈 "다루는 기술"입니다. src/site-areas.mjs의 영역(화면 이름은 다루는 기술)마다 이름, 개요 링크, 기술 지도, 시리즈 카드를 그립니다.
+// 홈 "주제별 시리즈"입니다. src/site-areas.mjs의 영역(화면 이름은 주제별 시리즈)마다 이름, 개요 링크, 기술 지도, 시리즈 카드를 그립니다.
 // - 이름은 영역 개요(<dir>/index.md)의 title이고, 개요 페이지로 링크합니다.
 // - 기술 지도는 영역의 map 설정을 따릅니다. map이 없는 영역은 시리즈 카드만 그립니다.
 //   단계를 누르면 그 단계를 다루는 시리즈 카드만 밝게 남깁니다. 스크립트가 없어도 지도와 카드는 그대로 보입니다.
@@ -51,7 +51,7 @@ const areas = siteAreas
 
 {
 	areas.map(({ dir, href, index, map }) => (
-		<section class="en-area" data-area>
+		<section class="en-area" id={`area-${dir}`} data-area={dir}>
 			<div class="en-area-head">
 				<h3>
 					<a href={href}>{index!.data.title}</a>
@@ -131,6 +131,7 @@ const areas = siteAreas
 </script>
 
 <style>
+	.en-area { scroll-margin-top: calc(var(--sl-nav-height) + 1rem); }
 	.en-area + .en-area {
 		margin-top: 2.5rem;
 	}

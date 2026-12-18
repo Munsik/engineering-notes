@@ -28,7 +28,7 @@ export const toLocale = (routeLocale) => (routeLocale === 'en' ? 'en' : 'ko');
 // 직접 만든 컴포넌트와 파일에 쓰는 UI 문자열입니다. Starlight 기본 UI 문자열은 Starlight가 번역합니다.
 const strings = {
   ko: {
-    areaNav: '다루는 기술',
+    areaNav: '주제별 시리즈',
     trailNav: '위치',
     areaOverview: '{name} 개요',
     overview: '개요',
@@ -70,7 +70,7 @@ const strings = {
     filterGroup: '{date} 업데이트한 글 {n}편',
     filterVersion: '{name} {n}편',
     clearFilter: '거르기 해제',
-    versionsTitle: '확인한 버전',
+    versionsTitle: 'Elastic Stack에서 확인한 버전',
     versionsLine: '가장 최근 버전은 {v}이고, {n}편이 이 버전에서 확인한 내용까지 담고 있습니다.',
     versionsHow: '확인 기준 보기',
     versionsNote: 'lab에서 직접 실행해 확인한 버전 가운데 가장 최근 것을 셉니다. 공식 문서 기준은 실측 없이 문서와 API reference로 확인한 글입니다. 띠를 누르면 그 글만 위 목록에 남습니다.',
@@ -79,7 +79,7 @@ const strings = {
     versionOlder: '{v} 이하에서 확인',
     versionDocs: '공식 문서 기준',
     versionPosts: '{name}한 글',
-    // 홈 "다루는 기술"(src/components/AreaSections.astro)
+    // 홈 "주제별 시리즈"(src/components/AreaSections.astro)
     mapLabel: '{name} 기술 지도. 단계를 누르면 그 단계를 다루는 시리즈만 밝게 보입니다.',
     mapReset: '모든 시리즈 다시 보기',
     copy: '복사',
@@ -88,7 +88,7 @@ const strings = {
     staleTranslation: '',
   },
   en: {
-    areaNav: 'Technologies',
+    areaNav: 'Topics',
     trailNav: 'Breadcrumb',
     areaOverview: '{name} overview',
     overview: 'Overview',
@@ -129,7 +129,7 @@ const strings = {
     filterGroup: 'Updated on {date}: {n}',
     filterVersion: '{name}: {n}',
     clearFilter: 'Clear filter',
-    versionsTitle: 'Versions checked',
+    versionsTitle: 'Elastic Stack versions checked',
     versionsLine: 'The newest version is {v}, and {n} articles include what I checked on it.',
     versionsHow: 'How I check',
     versionsNote: 'Counts the newest version I ran each article on in a lab. Documentation only means checked against the docs and API reference without a lab run. Select a band to show only those articles above.',

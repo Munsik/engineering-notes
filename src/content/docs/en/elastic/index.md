@@ -1,7 +1,7 @@
 ---
 title: Elastic Stack
 description: Design and operating decisions for building and running Search, Observability and Security on the Elastic Stack, organized into series by business problem.
-translatedFrom: ace4fadbb9f2bf790c24078f42587d637fbb8745
+translatedFrom: f2c6fd37784d591000287f33e079a7810a2c5da6
 ---
 
 Elastic delivers Search, Observability and Security on top of a single engine, Elasticsearch ([Elastic](https://www.elastic.co/)). The use cases differ, but all of them collect, store and search data, so most operating problems are shared: shard design, ingest architecture, incident response, change management.
@@ -21,7 +21,7 @@ The Elastic Stack is a set of products for collecting, storing, searching and vi
 | Component | What it does | Main series |
 | --- | --- | --- |
 | Elasticsearch | Stores, searches and analyzes data. Runs as a cluster of nodes and stores each index as shards | [Data design](../data/), [Operations](../operations/), [Search](../search/), [Security and access control](../access/) |
-| Kibana | UI, dashboards, alerting rules, Agent Builder and Workflows, Stack management | [Change management](../change/), [Alerting design](../detection/), [Anomaly Detection in Production](../ml/anomaly-detection/), [Search](../search/), [Security detection engineering](../security-detection/) |
+| Kibana | UI, dashboards, alerting rules, Agent Builder and Workflows, Stack management | [Change management](../change/), [Alerting design](../detection/), [Anomaly Detection in Production](../ml/anomaly-detection/), [Search](../search/) |
 | Elastic Agent and Fleet | An agent that collects logs, metrics and security data from hosts, and the tool that manages agents centrally | [Ingest](../ingest/), [Change management](../change/) |
 | Logstash | Transforms and relays data | [Ingest](../ingest/) |
 | Elastic Inference Service (EIS) | An Elastic Cloud service for embeddings, reranking and LLMs without ML nodes | [Search](../search/) |
@@ -50,13 +50,12 @@ flowchart LR
 | [Change management](../change/) | Making upgrades, configuration changes, templates and pipelines, and Kibana objects reversible, and managing them as code; default behavior that changes when upgrading from 9.5 to 9.6 |
 | [Anomaly Detection in Production](../ml/anomaly-detection/) | Job design, reading results, handling noise, the operating loop and running many jobs for ML anomaly detection |
 | [Alerting design](../detection/) | Rules you can trust when they stay quiet: no-data handling, late data, and monitoring rule execution and notification paths; what behaves differently when moving from Classic to Universal Alerting |
-| [Security detection engineering](../security-detection/) | Choose SIEM use cases, triage alerts and compare rule conditions on the same 20 cases |
 | [Search](../search/) | Choosing a query language, Query DSL and ES\|QL, Korean analysis (Nori) and the Synonyms API, the retrieval layer for semantic search and RAG, context assembly, model dependency, running Agent Builder and Workflows |
 | [Security and access control](../access/) | Role and space design, DLS and FLS, audit logs, API key lifecycle, answering security review questions |
 
 ## Reading order
 
-This is the order I recommend.
+For help deciding which security events merit investigation, start in [Security](../security/). For Elastic Stack implementation, choose a series below.
 
 - If you are building a new cluster, read [Data design](../data/), [Ingest](../ingest/) and [Operations](../operations/) in that order. The shard and tier decisions in the first series feed into ingest sizing and operating thresholds.
 - If several departments will share the cluster or a security review is coming, read [Security and access control](../access/) early in the build. Roles and permission fields are hard to change later.

@@ -20,7 +20,7 @@ Elastic Stack은 데이터를 수집하고, 저장하고, 검색하고, 시각�
 | 구성 요소 | 하는 일 | 주로 다루는 시리즈 |
 | --- | --- | --- |
 | Elasticsearch | 데이터 저장, 검색, 분석. 여러 노드로 클러스터를 구성하고 index를 shard 단위로 나눠 저장 | [데이터 설계](../data/), [안정성 운영](../operations/), [검색](../search/), [보안과 접근 통제](../access/) |
-| Kibana | UI, dashboard, alerting rule, Agent Builder와 Workflows, Stack 관리 | [변경 관리](../change/), [Alerting 설계](../detection/), [Anomaly Detection in Production](../ml/anomaly-detection/), [검색](../search/), [보안 탐지 설계](../security-detection/) |
+| Kibana | UI, dashboard, alerting rule, Agent Builder와 Workflows, Stack 관리 | [변경 관리](../change/), [Alerting 설계](../detection/), [Anomaly Detection in Production](../ml/anomaly-detection/), [검색](../search/) |
 | Elastic Agent와 Fleet | 호스트에서 로그, 메트릭, 보안 데이터를 수집하는 agent와 중앙 관리 도구 | [수집](../ingest/), [변경 관리](../change/) |
 | Logstash | 데이터 변환과 중계 | [수집](../ingest/) |
 | Elastic Inference Service(EIS) | embedding, rerank, LLM을 ML node 없이 쓰는 Elastic Cloud 서비스 | [검색](../search/) |
@@ -49,13 +49,12 @@ flowchart LR
 | [변경 관리](../change/) | 업그레이드, 구성 변경, template과 pipeline, Kibana 객체를 롤백할 수 있게 바꾸고 코드로 관리하는 방법, 9.5에서 9.6으로 올릴 때 바뀌는 기본 동작 |
 | [Anomaly Detection in Production](../ml/anomaly-detection/) | ML anomaly detection의 job 설계, 결과 해석, noise 처리, 운영 루프, job이 많을 때 |
 | [Alerting 설계](../detection/) | alert가 오지 않을 때 정상인지 고장인지 구분하는 rule 설계: no-data 처리, 늦게 들어오는 데이터, rule 실행 실패와 알림 경로 감시, Classic에서 Universal Alerting으로 옮길 때 달라지는 동작 |
-| [보안 탐지 설계](../security-detection/) | SIEM 탐지 시나리오 선정, 경보 분류, 같은 20건에 조건을 바꿔 가며 정탐·오탐·미탐 비교 |
 | [검색](../search/) | query language 고르기, Query DSL과 ES\|QL, 한국어 분석기(Nori)와 Synonyms API, semantic search와 RAG의 검색 계층, context 조립, 모델 의존성, Agent Builder와 Workflows 운영 |
 | [보안과 접근 통제](../access/) | role과 space 설계, DLS와 FLS, audit log, API key 수명 관리, 보안성 심의 대응 |
 
 ## 읽는 순서
 
-제가 권하는 순서입니다.
+SIEM에서 어떤 행위를 탐지할지 고민 중이라면 [보안](../security/)에서 시작하세요. Elastic Stack 구축과 운영은 아래에서 상황에 맞는 시리즈를 고르면 됩니다.
 
 - 새로 구축한다면 [데이터 설계](../data/), [수집](../ingest/), [안정성 운영](../operations/) 순서로 읽습니다. 앞에서 정한 shard와 tier 구성이 수집 사이징과 운영 기준의 전제가 됩니다.
 - 여러 부서가 함께 쓰거나 보안성 심의를 앞두고 있다면 [보안과 접근 통제](../access/)를 구축 초기에 같이 읽습니다. role과 권한 field는 나중에 바꾸기 어렵습니다.

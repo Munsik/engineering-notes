@@ -8,8 +8,8 @@ import { gitDates } from './git-dates.mjs';
 import { localizedId } from './i18n.mjs';
 
 const text = {
-  ko: { description: 'Elastic의 Search, Observability, Security를 프로덕션에 올릴 때 필요한 판단 기준과 운영 경험', language: 'ko' },
-  en: { description: 'Practitioner notes on designing and running Search, Observability and Security on Elastic in production', language: 'en' },
+  ko: { description: 'Elastic Stack 운영과 보안 탐지 설계에 관한 실무 기록과 재현 가능한 실험', language: 'ko' },
+  en: { description: 'Practical notes and reproducible experiments on Elastic Stack operations and security detection engineering', language: 'en' },
 };
 
 export async function feed(locale) {

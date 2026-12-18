@@ -1,24 +1,30 @@
 ---
 title: Engineering Notes
-description: Elasticsearch 검색과 RAG, 로그 수집, 장애 대응, 이상 탐지에 필요한 운영 판단을 실험 결과와 재현 절차로 설명합니다. 한국어 원문과 영어 번역을 제공합니다.
+description: Elastic Stack 구축과 운영, 보안 탐지 설계를 다룹니다. 검색과 RAG, 로그 수집, 장애 대응 실측 자료를 읽고 SIEM 탐지 룰을 직접 비교해 보세요.
 template: splash
 hero:
-  tagline: '비즈니스 문제를 기술로 풀어 프로덕션에 올리기까지,<br class="en-tagline-br" /> 설계와 구현, 운영에서 내린 판단과 그 근거를 기록합니다.'
-  actions:
-    - text: 최근 글
-      link: '#최근-글'
-      icon: down-arrow
-    - text: 시리즈 전체 보기
-      link: '#다루는-기술'
-      variant: secondary
-    - text: 이 사이트의 원칙
-      link: /engineering-notes/about/principles/
-      icon: document
-      variant: minimal
+  tagline: Elastic Stack 운영과 보안 탐지 설계에서 마주친 문제를 실험으로 확인하고, 판단의 근거를 기록합니다.
 ---
 
+import AreaLatest from '../../components/AreaLatest.astro';
 import AreaSections from '../../components/AreaSections.astro';
 import RecentActivity from '../../components/RecentActivity.astro';
+
+<AreaLatest />
+
+## 최근 글
+
+새로 쓴 글과 업데이트한 글을 날짜순으로 모았습니다. 오른쪽 기록은 달마다 올라온 양을 진하기로 보여 주고, 달을 누르면 그달의 글만 목록에 남습니다.
+
+<RecentActivity />
+
+<span id="다루는-기술"></span>
+
+## 주제별 시리즈
+
+제품 설정과 운영 방법은 **Elastic Stack**에서, 탐지 기준을 정하고 검증하는 방법은 **보안**에서 찾을 수 있습니다.
+
+<AreaSections />
 
 <aside class="site-author not-content" aria-label="글쓴이">
   <div>
@@ -35,16 +41,3 @@ import RecentActivity from '../../components/RecentActivity.astro';
 </aside>
 
 <p class="site-disclaimer">공식 문서를 대신하지 않는 개인 기록입니다. 직접 실행하고 측정한 내용을 중심으로 쓰고, 글마다 확인한 제품 버전과 날짜를 맨 위에 적습니다.</p>
-
-## 최근 글
-
-새로 쓴 글과 업데이트한 글을 날짜순으로 모았습니다. 오른쪽 기록은 달마다 올라온 양을 진하기로 보여 주고, 달을 누르면 그달의 글만 목록에 남습니다.
-
-<RecentActivity />
-
-## 다루는 기술
-
-기술마다 시리즈로 묶었습니다. 시리즈는 한 가지 운영 질문을 처음부터 끝까지 따라가는 글 모음입니다.
-
-<AreaSections />
-
