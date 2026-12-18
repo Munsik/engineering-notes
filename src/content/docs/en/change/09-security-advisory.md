@@ -1,7 +1,7 @@
 ---
 title: "Choosing a patch version from an Elastic security advisory"
 description: "Match affected versions and conditions in the advisory to the components you run. For a bundled JDK issue, check which JDK the process actually uses."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
 sidebar:
   label: 09. Security advisories
   order: 9
@@ -13,7 +13,7 @@ This article goes through reading the advisory, deciding whether it applies, cho
 :::note[Scope]
 - Elastic Stack 9.x. The official pages were rechecked in November 2026.
 - The version inventory script is in [`labs/change/version-inventory.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/version-inventory.sh).
-- The Elasticsearch, Kibana and Fleet APIs the script calls were called on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 to check the response structure. The script itself was only syntax-checked (`bash -n`, ShellCheck).
+- The Elasticsearch, Kibana and Fleet APIs the script calls were called on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 to check the response structure. We ran the full script twice in a separate local lab on December 18.
 :::
 
 ## Where official information is published
@@ -116,6 +116,16 @@ Separating "version in range" from "conditions apply" lets the security team jud
 - The EOL dates of the versions in use, in the calendar
 - A regular patch cycle that moves to the latest patch of the same minor every quarter. If patches are put off, a security advisory forces you to skip several patches at once and the change gets bigger
 - The test environment kept on the same version as production
+
+## Reconcile the report against Fleet
+
+On December 18, 2026 we compared `version-inventory.sh` with the [Fleet agents API](https://www.elastic.co/docs/api/doc/kibana/operation/operation-get-fleet-agents) on local Elasticsearch and Kibana 9.6.0. Each run used a new ten-minute API key restricted to cluster `monitor` and Fleet read access in the default space. We revoked it after use and separated output directories because same-day filenames collide.
+
+Both runs exited 0 and found one node (bundled JDK 27.0.1.1), zero extra plugins, two 9.5.4 clients and one 9.5.5 Fleet Server. Summing matched counts per version and dividing by the API total gave 3/3 twice. Script wall time was 0.218 and 0.208 seconds, a spread of 0.010 seconds.
+
+Equal totals can hide a different set of patch targets. If version counts diverge, check key scope, snapshot timing and pagination. Three agents fit on one page, so this does not validate multi-page traversal.
+
+[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [inventory.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/inventory.py) · [inventory.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/inventory.json)
 
 ## Decision guide
 

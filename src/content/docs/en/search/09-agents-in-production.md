@@ -1,7 +1,7 @@
 ---
 title: "Elastic Agent Builder and Workflows permissions and missed runs"
 description: "Test agents and workflows with production user permissions. For scheduled workflows, monitor missing runs as well as runs that report an error."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
 sidebar:
   label: 09. Agents and Workflows in production
   order: 9
@@ -13,7 +13,7 @@ Below are those questions, checked one by one in a lab.
 
 :::note[Scope]
 - Agent Builder is Stack GA 9.3+ (preview in 9.2), Workflows is Stack GA 9.4+ (preview in 9.3). Official documentation rechecked in November 2026.
-- Measured on Elastic Cloud Hosted 9.5.5 through the Kibana API. Workflow `settings.run_as` (running as a service account, GA in 9.6) changes the permission design, so I added it from the official documentation. I did not run it in the lab.
+- The original measurements used the Kibana API on Elastic Cloud Hosted 9.5.5. We tested workflow `settings.run_as` (GA in 9.6) separately on local 9.6.0.
 - Test definitions and results are in [`labs/search/agents-in-production/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agents-in-production). The agent and index search tool tests are the same ones as in [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool).
 :::
 
@@ -186,6 +186,23 @@ Changing the LLM behind an agent changes how it picks tools, how often it retrie
 - That it does not make up answers from other documents for questions outside the user's access
 
 In an air-gapped network you cannot use EIS, so you connect an internal LLM through an OpenAI-compatible connector or an inference endpoint. The first thing to check is whether that model supports the tool calling format (function calling) the agent uses. A model without it cannot pick tools.
+
+## A successful admin run can hide a failing run_as
+
+On December 18, 2026 an administrator manually triggered the same write step on local Elasticsearch and Kibana 9.6.0 trial. The Kibana service account had `create_doc` only on `ops-allowed`. We compared execution status with the change in document count after refresh.
+
+| Condition | Successful writes / runs | Count change, runs 1 / 2 |
+| --- | ---: | --- |
+| Unassigned, admin, ops-denied | 2/2 | +1 / +1 |
+| Assigned, ops-allowed | 2/2 | +1 / +1 |
+| Assigned, ops-denied | 0/2 | 0 / 0 |
+| Disabled, ops-allowed | 0/2 | 0 / 0 |
+
+The forbidden write failed with `security_exception`. Disabling the account produced 401 during token exchange with no observed admin fallback. Inspect execution errors when allowed writes fail. Stop deployment and check roles and the `run_as` binding if even one forbidden write succeeds.
+
+We also repeated two setup failures twice. Creating the account only in Elasticsearch left Kibana without a stored credential. A Kibana-managed account still failed exchange with 400 while the [token service](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/security-settings) was off in our HTTP lab. The table follows enabling that service and restarting the isolated node. Use TLS and the [documented account setup](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account) in production. This comparison excludes schedules and external connectors.
+
+[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/identity.py) · [managed.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/managed.py) · [retry_identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/retry_identity.py) · [es-only.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/es-only.json) · [roles.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/roles.json) · [token-off.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-off.json) · [token-on.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-on.json)
 
 ## Decision guide
 

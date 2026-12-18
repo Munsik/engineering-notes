@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting slow searches and indexing in Elasticsearch"
 description: "Isolate the slowdown to a cluster, node or request. Compare hot threads, thread pool queues and running tasks from the same time window."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
 sidebar:
   label: 05. Slow cluster
   order: 5
@@ -190,6 +190,23 @@ If cluster metrics look normal but the application gets timeouts or connection e
 | Client connection pool | An option to close idle connections before the device timeout, and retrying on another node on failure |
 
 Source: [Networking settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings). With keepalive shorter than the device idle timeout, the device does not cut a connection while it is alive. Transport connections between nodes cut for the same reason make the cluster unstable. That case is covered in [07](../07-unstable-cluster/#when-connections-are-cut-from-outside).
+
+## Which signals changed as search load rose?
+
+On December 18, 2026, three Elasticsearch 9.6.0 nodes shared two vCPUs on Rancher Desktop. Each request ran the same scripted aggregation over 30,000 documents on one shard. We disabled the request cache and warmed up five times. We deliberately limited search to one thread and four queue slots, alternating one and ten clients for two six-second runs each. Each client waited 40 ms after a response.
+
+| Concurrent clients | Rejected / total | Successful request p95 | Data node CPU | GC time delta |
+| --- | --- | --- | --- | --- |
+| 1, run 1 | 0 / 82 | 33.50 ms | 32.37% | 16 ms |
+| 10, run 1 | 347 / 661 | 113.04 ms | 102.02% | 0 ms |
+| 1, run 2 | 0 / 83 | 32.92 ms | 33.04% | 13 ms |
+| 10, run 2 | 360 / 687 | 103.54 ms | 102.82% | 9 ms |
+
+Sort successful round trips and take the one-based rank ceiling(0.95 × count) for p95. Including fast 429s can hide how long it took to get results. CPU is the increase in process CPU time on the shard host divided by elapsed time, with one core at 100%. GC time sums collection time deltas across collectors.
+
+At ten clients the queue reached four in both runs. Increases in [search rejections](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests) matched the HTTP 429 counts. Rejection rates were 52.50% and 52.40%. Successful p95 differed by 9.50 ms between those runs, yet GC time fell relative to the lighter load. Limit concurrency and reduce aggregation cost before adding heap, then repeat the load. These deliberately small queues cannot establish capacity under default settings.
+
+[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [load.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/load.py) · [load.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/load.json)
 
 ## Decision guide
 

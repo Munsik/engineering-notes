@@ -1,7 +1,7 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose the scope first, from one alert to an entire policy. Test whether an alert that starts during maintenance and stays active triggers a later notification."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
 sidebar:
   label: 03. Pausing notifications
   order: 3
@@ -28,7 +28,7 @@ The [Reduce notification noise](https://www.elastic.co/docs/explore-analyze/aler
 | resolve | Closes one alert | Closes at once. If the condition still matches, the next run opens a new alert | One `deactivate`, plus `suppress` (reason `deactivate`) |
 | alert snooze | Alerts in the same series (`group_hash`), including alerts that open after the snooze | Lifts on its own at the time you set, or when you click Unsnooze. Indefinitely lifts only with Unsnooze | One `snooze` (`expiry` holds the end time, null for Indefinitely). A `suppress` (reason `snooze`) for every skipped run. Nothing when it lifts on its own, one `unsnooze` when you click Unsnooze |
 | action policy snooze | One policy, for every alert routed to it | Lifts on its own at the time you set | Nothing. Nothing in the event log either |
-| maintenance window | Every action policy in the space, per the documentation. With a scope KQL, only matching alerts | Lifts when the schedule ends | A `suppress` (reason `maintenance_window:<id>`) for every skipped run |
+| maintenance window | Check V2 enablement and scope KQL. See the omitted-scope test below | Lifts when the schedule ends | A `suppress` (reason `maintenance_window:<id>`) for every skipped run |
 
 The `alerting_v2` entries in the event log (`.kibana-event-log-*`) had no record of runs skipped by ack, snooze or a maintenance window. `.alert-actions` is where pauses leave a trace. Only the policy snooze leaves nothing anywhere, so you have to read `snoozed_until` on the policy itself ([Finding forgotten pauses](#finding-forgotten-pauses)).
 
@@ -133,7 +133,7 @@ The scope is set separately for Classic (`alerting`) and Universal Alerting (`al
 
 `gamma` got nothing from minute 41 to 44, and `.alert-actions` recorded 4 entries with the reason `maintenance_window:<id>`. When the window ended at 08:45, both policies sent in that minute's run. For `pst3` that came 6 minutes after its last notification (minute 39), and from then on it counted the interval from minute 45.
 
-During the same minutes `alpha`, `beta` and `eps` got notifications as usual. The documentation says every action policy in the space stops during a maintenance window, but a window with a scope KQL stopped only the alerts that matched the scope. I did not measure a window without a scope this time.
+During the same minutes `alpha`, `beta` and `eps` got notifications as usual. The documentation says every action policy in the space stops during a maintenance window, but a window with a scope KQL stopped only the alerts that matched the scope. The local test below covers windows without scope.
 
 ## Alerts that open and close inside a maintenance window
 
@@ -253,6 +253,21 @@ GET kbn:/api/alerting/v2/action_policies?per_page=50
 Policies that had never been snoozed had no `snoozed_until`, and `rep1` had `2026-12-14T08:51:00.000Z`. The value stayed there after the snooze lifted. A value does not mean the policy is paused now, so compare it with the current time.
 
 For maintenance windows, use `GET kbn:/api/maintenance_window/_find`. A one-off window had its `status` changed to `archived` after it ended. While a window was running, the Classic Alerts page showed a "One or more maintenance windows are running" banner.
+
+## Does omitting scope silence every notification?
+
+On December 18, 2026 we fed 5,000 ms samples for `west` and `east` to a one-minute rule with a single every-time policy on isolated Kibana 9.6.0. We counted workflow writes to a local index as receipts. Neither configuration supplied KQL.
+
+| Window | Runs | fire / notified / suppress | Receipts |
+| --- | --- | --- | ---: |
+| Scope omitted, 120 s | Each of 1 and 2 | 4 / 4 / 0 | 4 |
+| `scope.alerting_v2.enabled: true`, 90 s | Each of 1 and 2 | 2 / 2 / 2 | 2 |
+
+Count `suppress ÷ (fire + suppress)` inside the scheduled interval. Exclude `notified` because it confirms dispatch. Both pairs differed by zero percentage points. We saw 0% with scope omitted and 50% with V2 enabled. Timing explains why the latter is a poor measure of policy effectiveness.
+
+In both V2 windows, dispatches about five seconds after the start followed evaluations about **five seconds before** the start. Both groups first evaluated inside each window were suppressed around +64 seconds. Check evaluation and action times separately. Test the suppression reason and the actual destination before maintenance. Different durations and evaluation offsets preclude isolating a scope effect or prescribing a lead time. Status polling began after the first omitted-scope window, so that interval uses schedule and event timestamps alone.
+
+[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [alerts.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/alerts.py) · [windows.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/windows.json) · [explicit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/explicit.json) · [window-status.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/window-status.json) · [alerts.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/alerts.json)
 
 ## Decision guide
 

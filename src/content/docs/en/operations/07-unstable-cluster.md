@@ -1,7 +1,7 @@
 ---
 title: "Investigating repeated node-left events in Elasticsearch"
 description: "Read the node-left reason on the elected master. A disconnection and a node lagging on cluster state updates call for different checks."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
 sidebar:
   label: 07. Unstable cluster
   order: 7
@@ -159,6 +159,21 @@ GET logs-app-*/_field_caps?fields=*&filter_path=fields.*.*.type
 - With `index.mapping.total_fields.ignore_dynamic_beyond_limit: true`, documents are accepted and only the dynamic fields beyond the limit are ignored.
 - Take objects with unpredictable keys as the `flattened` type, or turn off dynamic mapping for that part. Fields that already exist cannot be removed, so put the change in a new index template and move over with rollover or reindex.
 - Raising the limit by a lot does not solve it. The official documentation says fixing the data structure at the source comes first.
+
+## Reads timed out while the cluster was green
+
+On December 18, 2026, we ran three Elasticsearch 9.6.0 nodes on Rancher Desktop. We left both master-eligible nodes connected and disconnected only data node n3 from the Docker network. The only copy of `single` was on n3. `paired` had copies on n1 and n3. We read the same document from n1 using `preference=_local` with a 0.8-second client timeout.
+
+| Run | Disconnect to two nodes and red | At red, single / paired | Reconnect to three nodes and green |
+| --- | --- | --- | --- |
+| 1 | 32.50 s | 503 / 200 | 0.42 s |
+| 2 | 32.86 s | 503 / 200 | 0.86 s |
+
+In both runs the first health response was green, yet the next `single` read timed out. Once the node left, reads returned 503. All 28 `paired` probes per run returned 200. The container stayed running.
+
+Times start when the network command returns and end at the first matching health observation. They include polling and intervening reads. An initial probe stalled for ten seconds, so the timed runs capture timeouts explicitly. When detection lags, compare read success with health. When recovery lags, inspect unassigned reasons and recovering shards. This covers one [node departure](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster) with a surviving master quorum.
+
+[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [partition.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/partition.py) · [partition.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/partition.json)
 
 ## Decision guide
 
