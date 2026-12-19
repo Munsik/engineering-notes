@@ -148,3 +148,18 @@ Run `python3 -B storage.py` for the byte conversions and merge denominators in D
 Run `python3 -B check_collections.py` here to compare the article sets, direct entries, internal destination counts and overview structure in both languages. Page anchors are checked separately by the site build. Navigation coverage does not establish the meaning of a translated answer.
 
 For Data 04, `storage.py` checks both the CSV and JSONL for the per-tenant and shared layouts. It calculates the throughput, storage and aggregation ratios separately for each run. For Data 07, first run `python3 -B tsds/check.py` to validate the [six bulk actions and search results](tsds/). Then `storage.py` checks both language tables against each capture.
+
+## 2026-12-20 · 원본 대조와 재실측 / Rechecks
+
+저장소 루트에서 실행한다. 네트워크 없이 보관 자료와 양쪽 원고를 대조한다. 마지막 명령은 전체 Git 이력이 필요하다. [수치별 검토 범위](../../planning/reviews/numeric-688.md)와 [그림별 이력](../../planning/reviews/asset-sources.md)은 편집 기록이다.
+
+Run from the repository root. These commands read saved observations only. The last command needs full Git history. See [isolated bulk trials](bulk/) and [ECH analysis requests](nori/) for separate instructions to repeat the measurements. The [ML job check](../anomaly-detection/operating-loop/results/agent-recheck.json) records a negative lookup, not the original job statistics.
+
+```sh
+python3 -B labs/editorial-103/recompute.py
+python3 -B labs/editorial-103/bulk/replay.py
+python3 -B labs/editorial-103/outcomes.py
+python3 -B labs/editorial-103/nori/verify.py
+python3 -B labs/editorial-103/check_pairs.py
+python3 -B labs/editorial-103/review_lines.py
+```

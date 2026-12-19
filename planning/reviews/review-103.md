@@ -1,5 +1,7 @@
 # 103편 병합 전 재검토
 
+> 12월 20일 후속 검토는 [수치 표기와 재실측](numeric-688.md) 및 [그림별 이력](asset-sources.md)에 기록했다. 아래 원고와 링크 수는 각 검토 시점 기준이다. 병합 보류를 유지한다.
+
 [최신 재심과 숫자 대조 위치](evidence-recheck.md)에서 이번 수정분과 남은 확인 항목을 함께 확인할 수 있다.
 
 2026-12-19 KST · [기준 원고](https://github.com/Munsik/engineering-notes/tree/7e52ab2d0dd74c5393f5d9c0934dc4fbb60ae9a1) · [공통 기준](../ARTICLE-CHECKLIST.md) · [보안 검증](../SECURITY-VALIDATION.md) · [두 회차 원본과 판정식](../../labs/editorial-103/)

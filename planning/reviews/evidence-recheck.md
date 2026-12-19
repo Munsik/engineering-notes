@@ -1,5 +1,7 @@
 # 원전과 재실측 재심 · 2026년 12월 19일
 
+> 12월 20일 후속 검토는 [수치 표기와 재실측](numeric-688.md) 및 [그림별 이력](asset-sources.md)에 기록했다. 아래 원고와 링크 수는 각 검토 시점 기준이다. 병합 보류를 유지한다.
+
 **병합 보류** · [한영 기준 원고](https://github.com/Munsik/engineering-notes/tree/fb7ede4fee33ada9ce94ebf9e859972d6665610e/src/content/docs) · [편별 원전 대조표](sources-103.md) · [편별 반론과 다음 행동](review-103.md) · [54개 조건](../ARTICLE-CHECKLIST.md)
 
 455292c 이후 보안 34편을 포함한 한영 71쌍을 추가 수정했다. 수정 편수와 심사 완료 편수는 구분한다. [보안 36편의 재실행과 원전 범위](security-editorial-01-36.md#618ed68-이후의-재심), [데이터 설계 07의 두 회차](../../labs/editorial-103/tsds/)와 [목차 검사](../../labs/editorial-103/check_collections.py)를 추가했다.

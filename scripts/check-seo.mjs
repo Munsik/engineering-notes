@@ -127,6 +127,19 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/
   for (const detail of [url, article.headline, author.name, contentLicense, publicationDay(new Date(article.datePublished))]) {
     assert.ok(citation.includes(detail), `Citation missing ${detail} in ${file}`);
   }
+  const [published, modified, byline] = locale === 'ko'
+    ? ['최초 발행', '마지막 수정', '글쓴이']
+    : ['First published', 'Last modified', 'Author'];
+  for (const [label, stamp] of [[published, article.datePublished], [modified, article.dateModified]]) {
+    assert.ok(markdown.includes(`- ${label}: ${publicationDay(new Date(stamp))}\n`),
+      `Incorrect Markdown ${label} in ${file}`);
+  }
+  assert.ok(markdown.includes(`- ${byline}: ${author.name}`), `Missing Markdown author in ${file}`);
+  if (/!\[[^\]]*\]\(https:\/\/raw\.githubusercontent\.com\//.test(markdown)) {
+    const notice = locale === 'ko' ? '그림, 제품 화면, 상표' : 'illustrations, product screenshots and trademarks';
+    assert.ok(plain(marked('data-article-rights')).includes(notice) && markdown.includes(notice),
+      `Missing image attribution notice in ${file}`);
+  }
   const rights = targets('data-article-rights');
   for (const href of [url, contentLicense, repositoryLicense]) {
     assert.ok(rights.includes(href) && markdown.includes(href), `Missing ${href} in ${file}`);
