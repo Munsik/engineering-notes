@@ -3,21 +3,54 @@ import { toLocale } from '../lib/i18n.mjs';
 import { catalog } from '../site-assets.mjs';
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const en = locale === 'en';
+const reading = new Map([
+  ['hybrid-search', en ? 'Compare keyword and vector retrieval' : '키워드 검색과 벡터 검색의 결과 비교하기'],
+  ['routing', en ? 'Check which evidence reached the model' : '검색한 근거가 모델에 전달됐는지 확인하기'],
+  ['rules', en ? 'Decide which activity warrants an alert' : '어떤 행위에 경보를 낼지 정하기'],
+  ['slack', en ? 'Review agent permissions and missed actions' : '에이전트 실행 권한과 누락된 작업 확인하기'],
+]);
 const { routes } = catalog(locale, import.meta.env.BASE_URL);
 ---
 <details class="finder not-content">
-  <summary>{en ? 'What are you trying to solve?' : '지금 겪는 문제로 찾기'}</summary>
+  <summary>{en ? 'What are you trying to solve?' : '지금 겪는 문제로 찾기'}
+    <span>{en ? 'Search quality · Missing evidence in RAG · Alerts · AI agents' : '검색 품질 · RAG 답변 누락 · 보안 경보 · AI 에이전트 운영'}</span>
+  </summary>
   <div class="paths">
-    {routes.map(route => <details name="problem">
+    {routes.map(route => <details name="problem" data-path={route.steps[0].id}>
       <summary>{route.title}</summary>
       <ol>
-        <li><a href={route.steps[0].note}>{en ? 'Read the related article' : '관련 글부터 읽기'}</a></li>
+        <li><a href={route.steps[0].note}>{reading.get(route.steps[0].id) ?? route.title}</a></li>
         {route.steps.map(step => <li><a href={step.url}>{step.title}</a></li>)}
       </ol>
     </details>)}
   </div>
 </details>
+<script>
+  // Scope this to one history entry: a new visit starts with a compact homepage.
+  const finder = document.querySelector<HTMLDetailsElement>('details.finder');
+  if (finder) {
+    const paths = [...finder.querySelectorAll<HTMLDetailsElement>('details[data-path]')];
+    const saved = history.state?.notesFinder;
+    if (saved?.open) {
+      finder.open = true;
+      const selected = paths.find(p => p.dataset.path === saved.path);
+      if (selected) selected.open = true;
+    }
+    function remember() {
+      history.replaceState({ ...history.state, notesFinder: {
+        open: finder!.open, path: paths.find(p => p.open)?.dataset.path
+      } }, '');
+    }
+    finder.addEventListener('toggle', remember, true);
+    finder.addEventListener('click', e => {
+      if (e.target instanceof Element && e.target.closest('a')) remember();
+    });
+  }
+</script>
 <style>
+  .finder > summary span{display:block;color:var(--sl-color-gray-2);font-size:.9rem;font-weight:400;margin-top:.2rem;word-break:keep-all}
+  .finder[open] > summary span{display:none}
+  :is(a,summary):focus-visible{outline:2px solid var(--sl-color-text-accent);outline-offset:2px}
   .finder{margin-block:1rem;border:1px solid var(--sl-color-gray-5);border-radius:.65rem;padding:0 1rem;}
   summary{cursor:pointer;padding:.7rem 0;min-height:44px;font-weight:600;line-height:1.5}
   summary:hover,summary::marker{color:var(--sl-color-text-accent)}

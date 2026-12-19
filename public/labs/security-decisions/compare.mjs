@@ -1,9 +1,10 @@
-import { linkTakeaway } from '../security-diagrams.mjs';
+import { addLabContext, linkTakeaway } from '../security-diagrams.mjs';
 import { criteria } from './criteria.mjs';
 
 // The static tables work without JavaScript. Compare settled observations only.
 const lab = document.querySelector('[data-decisions]');
 if (lab) {
+  addLabContext(lab);
   const en = document.documentElement.lang.startsWith('en');
   const t = (ko, us) => en ? us : ko;
   const rows = [...lab.querySelectorAll('tbody tr')];

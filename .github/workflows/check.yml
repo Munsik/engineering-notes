@@ -3,7 +3,7 @@ name: Check pull request
 # PR마다 빌드와 링크 검사를 돌려, 깨진 링크가 main에 들어가기 전에 알 수 있게 합니다.
 on:
   pull_request:
-    branches: [main, 'labs/**']
+    branches: [main, 'labs/**', 'editorial/**']
     paths-ignore:
       - 'planning/**'
 
@@ -25,6 +25,7 @@ jobs:
       - run: npm run build
       - run: npm run check:links
       - run: npm run check:seo
+      - run: npm run check:translations
       - name: Verify captures, linked metrics and bilingual version filters
         working-directory: labs/replay
         run: |
@@ -35,7 +36,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --quiet "$BASE_SHA" HEAD -- scripts/check-hub.cjs src/site-assets.mjs src/content/docs/{en/,}{experiments,tools,workshops}.mdx labs/security-detection public/labs/security-detection src/content/docs/{en/,}{index.mdx,security,security-detection} src/{components,lib,styles,site-areas.mjs,route-middleware.ts}; then
+          if git diff --quiet "$BASE_SHA" HEAD -- scripts/check-hub.cjs scripts/check-reading.cjs src/scripts public/labs/security-diagrams.mjs public/labs/control-placement public/labs/security-decisions src/site-assets.mjs src/content/docs/{en/,}{experiments,tools,workshops}.mdx labs/security-detection public/labs/security-detection src/content/docs/{en/,}{index.mdx,security,security-detection} src/{components,lib,styles,site-areas.mjs,route-middleware.ts}; then
             exit 0
           fi
           node labs/security-detection/test.mjs
@@ -46,5 +47,6 @@ jobs:
           server=$!
           trap 'kill "$server" || true' EXIT
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4719/engineering-notes/ -o /dev/null
+          NODE_PATH="$RUNNER_TEMP/sd-tests/node_modules" node scripts/check-reading.cjs
           NODE_PATH="$RUNNER_TEMP/sd-tests/node_modules" node labs/security-detection/browser.cjs
           NODE_PATH="$RUNNER_TEMP/sd-tests/node_modules" node scripts/check-hub.cjs

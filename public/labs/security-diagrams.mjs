@@ -1,40 +1,5 @@
 const t = (ko, en) => document.documentElement.lang.startsWith('en') ? en : ko;
 
-// The browser can follow the fragment before the two diagrams above it
-// replace their source text. Correct the initial jump once, after layout.
-function alignInitialExercise() {
-  const hash = location.hash;
-  if (!['#triage-lab', '#rule-lab', '#placement-lab', '#key-takeaway'].includes(hash)) return;
-  if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
-  const target = document.getElementById(hash.slice(1));
-  if (!target) return;
-
-  const diagrams = [...document.querySelectorAll('pre.mermaid')]
-    .filter(node => node.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
-  const controls = new AbortController();
-  const observer = new MutationObserver(afterDiagrams);
-  const stop = () => {
-    controls.abort();
-    observer.disconnect();
-  };
-  // Never pull a reader back after they navigate, interact or start scrolling.
-  for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
-    window.addEventListener(event, stop, { passive: true, signal: controls.signal });
-  }
-  function afterDiagrams() {
-    if (diagrams.some(node => !node.hasAttribute('data-processed'))) return;
-    observer.disconnect();
-    document.fonts.ready.then(() => requestAnimationFrame(() => {
-      if (!controls.signal.aborted && location.hash === hash) {
-        target.scrollIntoView({ block: 'start', behavior: 'instant' });
-      }
-      stop();
-    }));
-  }
-  for (const node of diagrams) observer.observe(node, { attributes: true, attributeFilter: ['data-processed'] });
-  afterDiagrams();
-}
-
 // Keep each Mermaid SVG unique (it owns IDs for labels and arrowheads).
 // Reserve its space in the article while the reader pans the actual diagram.
 function addTreeViewer(tree, index) {
@@ -82,7 +47,19 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
   document.querySelectorAll('main pre.mermaid').forEach(addTreeViewer);
 }
 
-alignInitialExercise();
+// Add orientation only at a direct exercise link. The answer stays in the result.
+export function addLabContext(lab) {
+  const trail = document.querySelector('.en-trail a:last-child');
+  if (!lab || !trail) return;
+  const line = document.createElement('div');
+  line.className = 'lab-context not-content';
+  line.setAttribute('data-pagefind-ignore', '');
+  const start = document.createElement('a');
+  start.href = '#_top';
+  start.textContent = t('글 처음부터 읽기', 'Read from the start');
+  line.append(trail.cloneNode(true), document.createTextNode(' · '), start);
+  lab.prepend(line);
+}
 
 // A result links to the article's static guidance, never to a predicted answer.
 export function linkTakeaway(parent) {
