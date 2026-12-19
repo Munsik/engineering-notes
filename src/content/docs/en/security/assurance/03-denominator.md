@@ -1,7 +1,7 @@
 ---
 title: "Can you trust a 95% detection rate?"
 description: "Remove duplicate alerts and see how five tests with missing results change the range of possible detection rates."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -48,9 +48,11 @@ Each row groups tests with the same outcome. Five groups cover 25 violations and
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule evaluated the same five groups of tests. The table counts groups. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Alert counts and distinct tests detected
+
+The table counts five groups. Both the 18 routine violations (A) and the single violation with three alerts (B) count as one group each.
 
 | Rule | Decisions (5 groups) | Differs from policy |
 | --- | --- | --- |
@@ -65,12 +67,12 @@ Including the five pending violation tests (D) brings the denominator to 25. Fiv
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Deduplicate alerts by test ID. Count verified runs with unavailable delivery records separately." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Report unresolved tests alongside the detection rate.**
 
-The 95% figure covers 19 detections among 20 known outcomes. Across the 25 violation tests, the breakdown is 19 detected, 1 missed and 5 unresolved.
+The 95% figure counts 19 alerts after deduplication across 20 violation tests with known outcomes. Across the 25 violation tests, the breakdown is 19 detected, 1 missed and 5 unresolved.
 
 Show all three counts. Match execution records to alerts for the 5 outstanding cases. If execution itself is uncertain, verify the denominator first.
 

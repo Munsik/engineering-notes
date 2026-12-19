@@ -1,7 +1,7 @@
 ---
 title: "When does a detection rule need a new test?"
 description: "Check how a workflow change, a missing field and stale exceptions affect the same detection."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -54,9 +54,11 @@ The first table assumes test outcomes. The follow-up runs a local rule on parsed
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Retesting two periods without alerts
+
+Alert counts and test outcomes for these seven periods are inputs. The follow-up runs a local rule after changing the field mapping.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -99,12 +101,12 @@ This isolates one mapping change in a local SQL rule. Stale exclusions require a
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Compare the raw and mapped destinations, then replay a known violation and a legitimate transfer." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **When alerts disappear, replay one known violation and one legitimate event.**
 
-Reading the wrong recipient field silenced both cases. Restoring the original field brought back only the violation alert.
+The rule missed the violation when it read the wrong destination field. Restoring the mapping brought it back. The legitimate event never raised an alert in any of the three runs.
 
 Compare the raw and mapped recipient values. If they match, inspect exceptions. If the workflow has ended, identify any replacement route before retiring the rule.
 

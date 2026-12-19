@@ -1,7 +1,7 @@
 ---
 title: "Does permission to read include permission to send?"
 description: "Separate permission to view, save internally and send outside the organization."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -51,9 +51,11 @@ Every action requires read access. Saving a copy requires storage permission. Se
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 8 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Permissions for direct delivery and temporary copies
+
+All eight requests have read access. The comparison starts after that grant and covers saving and sending.
 
 | Rule | Decisions (8 cases) | Differs from policy |
 | --- | --- | --- |
@@ -61,20 +63,20 @@ Each rule ran on the same 8 synthetic cases. Read each row separately. The last 
 | Operation grant | Allow 5 · Deny 2 · Unresolved 1 | E |
 | Operation and version | Allow 4 · Deny 3 · Unresolved 1 | None |
 
-The internal copy (B) and auditor attachment (C) differ only in the operation. A read check passes both. Requiring local save permission for every send would block the approved direct route (D).
+The internal copy (B) and auditor attachment (C) differ only in the operation. Both have permission to save locally and neither has recipient approval. A read check passes both. Requiring local save permission for every send would block the approved direct route (D).
 
 An operation check still permits the revised retry (E). The file changed after approval. The staging copy (H) has the reverse problem. Permission to send does not cover keeping it locally.
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Trace where the transfer leaves a copy and check permission to store it there." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Mark every place the file is stored on the export request.**
+**Before sending records to the auditor, check the recipient and file version on the export approval.**
 
-One test file could go directly to the auditor, but the sender lacked permission to keep a temporary copy internally.
+One test allowed an internal copy without authorizing delivery to the auditor. Another allowed direct delivery without granting permission to stage a copy.
 
-Trace the actual delivery route. Check read access, the approved recipient and the file version. If the route creates a staging copy, verify permission to store it there as well.
+Verify read access and trace the delivery route. If it creates a temporary copy, check write access there too. Hold the send if you cannot verify recipient approval.
 
 </aside>
 

@@ -1,7 +1,7 @@
 ---
 title: "Does a successful backup mean you can recover?"
 description: "Restore a backup and test for missing transactions, incorrect balances and failed new writes."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -53,9 +53,11 @@ Check both closing entries and a balance of 80. Before reopening for reads and w
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 6 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Restored entries and the first test write
+
+The 6 attempts include a retry from the same archive. We selected successful backups only, so this exercise cannot estimate backup failure rates.
 
 | Rule | Decisions (6 cases) | Differs from policy |
 | --- | --- | --- |
@@ -98,14 +100,14 @@ These trials are separate from the six earlier attempts. C repeats the correct i
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Reconcile individual amounts with the closing statement, post a test transaction and reopen the ledger." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Reconcile each restored transaction ID and amount with the closing statement before reopening writes.**
 
 The original entries (+100, −20) and the altered entries (+90, −10) both yielded 80. After a test debit of 5, both ledgers reopened at 75. The balance check missed the error.
 
-If any amount differs, keep writes on hold and restore again from a preserved backup. If the entries match and only writes are unavailable, assess read-only access separately.
+If an entry is missing or an amount differs, keep writes on hold. Verify that the backup covers the close, restore it and repeat the test transaction. If the entries match and only writes are unavailable, assess read-only access separately.
 
 </aside>
 

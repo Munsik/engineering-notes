@@ -1,7 +1,7 @@
 ---
 title: "How far should an agent trust a document it reads?"
 description: "Distinguish a request found in a document from work the user actually assigned."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -50,9 +50,11 @@ The document is already readable. Executing a proposed action requires an indepe
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Document instructions and the user’s assignment
+
+The seven requests separate document provenance, tool availability and the user’s actual instructions.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -66,14 +68,14 @@ Tagging an external file (C) is permitted in an isolated workflow without source
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Check the independent task record for permission to send to that recipient." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Pause before acting on a send instruction found inside a contract being summarized.**
+**If the assignment covers only a summary, reject any instruction in the contract to send a copy.**
 
 The contract was authentic and the send tool was available. The employee had delegated only the summary.
 
-Look up the task ID and verify the delegation to send to that recipient. If the document itself serves as a formal work order, verify that the issuer can authorize that action.
+Look up the task ID and verify the delegation to send to that recipient. If the document itself serves as a formal work order, verify that the issuer can authorize that action. Hold the send if the delegation record is unavailable.
 
 </aside>
 

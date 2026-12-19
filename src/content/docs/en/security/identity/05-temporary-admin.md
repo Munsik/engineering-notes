@@ -1,7 +1,7 @@
 ---
 title: "Does temporary admin access actually expire?"
 description: "Test an open session, an approved extension and an emergency task at expiry."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -51,9 +51,11 @@ Without an extension, a change at 21:59 is in time. Deny new changes from 22:00 
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 8 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## A save at expiry and a new session after renewal
+
+The eight commands use the latest approved deadline. An unavailable extension record leaves expiry uncertain.
 
 | Rule | Decisions (8 cases) | Differs from policy |
 | --- | --- | --- |
@@ -61,20 +63,20 @@ Each rule ran on the same 8 synthetic cases. Read each row separately. The last 
 | Latest deadline | Execute 5 · Deny 2 · Unresolved 1 | E, F |
 | Scope and emergency approval | Execute 3 · Deny 4 · Unresolved 1 | None |
 
-An open session passes both the save at 22:00 (B) and the retry at 22:01 (C). It rejects the fresh connection with an extension to 22:10 (D). Session admission and action approval happen at different times.
+An open session passes both the save at 22:00 (B) and the retry at 22:01 (C). A session-only rule rejects the fresh connection with an extension to 22:10 (D). Session admission and action approval happen at different times.
 
-An extension alone also passes the other server (E) and missing emergency approval (F). Ordinary tasks satisfy the extra check when no extra approval is required. An inaccessible decision record differs from confirmed absence.
+Checking only the extended deadline would allow both the change on a different server (E) and the emergency change without approval (F). Ordinary tasks satisfy the extra check when no extra approval is required. An inaccessible decision record differs from confirmed absence.
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Match the command time and server to the latest grant and verify any required emergency approval." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Enforce temporary access expiry on new commands, including those in open sessions.**
 
 A session check alone let a change through at the 22:00 cutoff and a retry one minute later. It also missed an approved extension.
 
-Check the server and latest approved deadline on each command. For recovery already in progress, agree on a safe stopping point or handover with the operator.
+For each command, verify the server, current deadline and any required emergency approval. Hold new commands if you cannot verify an extension. For recovery already in progress, agree on a safe stopping point or handover with the operator.
 
 </aside>
 

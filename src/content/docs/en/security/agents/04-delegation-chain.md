@@ -1,7 +1,7 @@
 ---
 title: "How should agents pass authority to one another?"
 description: "Check both the original grant and the delegated subtask when handing off work."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -54,9 +54,11 @@ The first exercise covers one handoff. Check the worker’s rights, the original
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Permissions that survive each delegation
+
+These seven requests compare the original assignment with the delegated task. The follow-up adds an intermediate grant.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -103,14 +105,14 @@ Validate each current grant against the mandate ledger. Actor history alone cann
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Trace child tasks from the original request ID and check scope, expiry and revocation at every step." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Carry restrictions imposed by intermediate agents through to the final tool call.**
 
 Checking only the initial request and final actor let work proceed despite an intermediate restriction or revocation.
 
-Trace child tasks from the original request ID. Check scope and expiry at every step. Deny the action if a grant has ended and hold it if a link cannot be verified.
+Trace child tasks by request ID. Check scope and expiry in the delegation records at each step. A list of past actors cannot establish current authority. Deny the action if a grant has ended and hold it if a link cannot be verified.
 
 </aside>
 

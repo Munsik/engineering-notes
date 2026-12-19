@@ -1,7 +1,7 @@
 ---
 title: "Is revoking access enough after a file has been shared?"
 description: "Trace existing copies and onward sharing after closing a link."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -50,9 +50,11 @@ Decide whether work on the known distribution chain can close. Require link revo
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Copies left after a link was disabled
+
+The seven cases test whether responders can close the known scope. They cannot establish that every copy has disappeared.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -66,14 +68,14 @@ B leaves a copy with the first recipient. In C the first copy was addressed, but
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Follow downloads and forwarding records by file version. Verify each recipient’s disposition of the copy." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **After closing a shared link, trace copies that recipients already downloaded.**
 
 Only 2 of 6 closed links supported closure within the known scope. One had no downloads. In the other, forwarded copies had also been addressed.
 
-Record recipients and the disposition of each copy by file version. Reopen the relevant path if a new recipient emerges and document any unverified copies as residual risk.
+Record recipients and the disposition of each copy by file version. Reopen the investigation if a new recipient emerges. Keep unverified copies marked as such and document the business owner’s decision on residual risk before closing the case.
 
 </aside>
 

@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
 description: "An export was approved when the ledger released the records. Approval expired in the queue. Follow two jobs scheduled for 09:11 to decide where to check again."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -154,11 +154,11 @@ In the second configuration the receiver returned the original number. A single 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If approval must last until dispatch, recheck it at the last point where each route can stop the transfer.**
+**If approval must last until dispatch and you can change only one route, identify any route where even one expired delivery is unacceptable.**
 
-The shared service rechecked approval, yet an expired job still reached the receiver through the direct integration at 09:11.
+At 09:11 the shared service rejected batch B2. Direct job P2 bypassed that check and reached the receiver.
 
-Have the operator test the same request on both scheduled and direct routes. If even one expired direct delivery is unacceptable, pause that route first and add the check there.
+If that direct delivery is unacceptable, suspend the integration and add a check at dispatch. If the risks and costs are comparable, test the shared service first. It stopped more expired jobs in this exercise.
 
 </aside>
 
@@ -168,7 +168,7 @@ Pick a recent export request and trace it with three people.
 2. With the **transfer operator**, follow the job ID through scheduled transfers, direct integrations and retries. Identify who can still stop each route just before dispatch.
 3. Have the **security analyst** match the approval ID, file version and each attempt to the destination's receipt number. If the outcome is uncertain, inspect the receiver's records. If an improper transfer is confirmed, stop further sends and investigate access, sharing and whether copies can be recalled.
 
-Fixing the shared service still leaves **direct job P2 at 09:11**. If that one delivery is unacceptable, suspend the direct route first. After recovery or a change to the routes or approval policy, test valid jobs, expired jobs and failed lookups again. Match the results to the receiver's records.
+After recovery or a change to the routes or approval policy, test valid jobs, expired jobs and failed lookups again. Match the results to the receiver's records.
 
 ## Appendix · Environment and sources
 

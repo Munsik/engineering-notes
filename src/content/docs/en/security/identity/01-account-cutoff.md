@@ -1,7 +1,7 @@
 ---
 title: "Does disabling an account cut off access immediately?"
 description: "Check existing sessions and queued work at the same cutoff as new sign-ins."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -55,9 +55,11 @@ Personal access ends at 09:00. Only formally transferred work can continue after
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 8 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## The last allowed request after deactivation
+
+The eight request times are simulated. At 09:04, E and F differ in both prior credentials and handover status.
 
 | Rule | Decisions (8 cases) | Differs from policy |
 | --- | --- | --- |
@@ -104,14 +106,14 @@ This assumes an authoritative HR cutoff. If the job identity conflicts with that
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Check which account used each session, token or scheduled job around the cutoff." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Before closing a deactivation ticket, check who can still act through open sessions and scheduled jobs.**
 
 The same handover approval covered two test runs. The former operator’s run was denied and the successor’s was allowed.
 
-Record the last success and first denial on each route relative to cutoff. Let the transferred job continue only after matching the actual operator to the approved successor.
+For sign-ins, sessions, tokens and scheduled jobs, record the last success and first denial around cutoff. If no denial was observed, leave the time access actually ended unverified. Let the transferred job continue only after matching the actual operator to the approved successor.
 
 </aside>
 

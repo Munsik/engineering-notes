@@ -42,7 +42,7 @@ if (lab) {
   const hints = criteria[lab.id.slice(-2)];
   const hint = make('p','',host,'sd-hint');
   hint.setAttribute('aria-live','polite');
-  const question = make('p', t('선택한 기준은 이 사례를 어떻게 판정할까요?', 'What will this rule decide?'),host);
+  const question = make('p', t('판정을 먼저 예상해 보세요. 선택하면 저장된 실습 결과를 확인할 수 있습니다.', 'Predict the rule’s decision, then compare it with the recorded result.'),host);
   const choices = make('div','',host,'sd-buttons');
   choices.setAttribute('role','group');
   choices.setAttribute('aria-label',question.textContent);
@@ -54,6 +54,7 @@ if (lab) {
     const btn=make('button',label(v),choices);
     btn.onclick=()=>{
       guess=v;
+      reveal.disabled=false;
       votes.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
       panel.replaceChildren();
     };
@@ -61,6 +62,7 @@ if (lab) {
   });
   function change(){
     guess=undefined;
+    reveal.disabled=true;
     panel.replaceChildren();
     votes.forEach(b=>b.setAttribute('aria-pressed','false'));
     const cells=rows[which.selectedIndex].cells;
@@ -89,7 +91,7 @@ if (lab) {
     if(id==='20' && key==='B') target=t('이미 송금됨 · 회수 가능성 검토','Settled · assess recovery');
     let headline=t('업무 판단','Policy decision')+' · '+target;
     if(truth) {
-      const status=answer==='1' ? (observed==='1'?t('정탐','True positive'):t('미탐','False negative'))
+      const status=observed==='?' ? t('경보 여부 미확인','Alert status unknown') : answer==='1' ? (observed==='1'?t('정탐','True positive'):t('미탐','False negative'))
         : (observed==='1'?t('오탐','False positive'):t('정상 무경보','True negative'));
       headline=(answer==='1'?t('조사로 확인한 위반','Confirmed violation'):t('조사로 확인한 정상 업무','Confirmed legitimate activity'))+' · '+status;
     }

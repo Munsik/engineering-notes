@@ -1,6 +1,6 @@
 ---
 title: "오탐을 줄이면 좋은 탐지 룰이 될까?"
-description: "야간 작업을 예외로 둘 때 줄어드는 조사량과 함께 사라지는 위반 경보를 셉니다."
+description: "야간 계정 전체를 제외할 때와 승인된 작업만 제외할 때의 경보 수와 미탐을 비교합니다."
 head:
   - tag: script
     attrs:
@@ -18,7 +18,7 @@ related:
   - security-detection/04-event-link
 ---
 
-밤마다 정산 경보가 쌓입니다. 야간 계정을 예외로 두면 경보는 8건에서 4건으로 줄어듭니다. 그런데 위반 5건 중 찾아낸 건수도 4건에서 2건으로 줄어듭니다. 이 예외를 유지하시겠습니까?
+야간 정산 경보가 쌓이자 당직팀에서 정산 계정을 예외로 두자는 제안이 나왔습니다. 같은 계정으로 평소와 다른 수신처에 보낸 파일까지 조사 목록에서 빼도 될까요?
 
 [사례별로 직접 판단하기](#decision-10) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json)
 
@@ -26,7 +26,7 @@ related:
 
 <section id="decision-10" data-reasons="{&quot;A&quot;:&quot;작업과 수신처가 모두 승인 범위 안에 있습니다.&quot;,&quot;B&quot;:&quot;야간 작업 승인은 바뀐 수신처까지 포함하지 않습니다.&quot;,&quot;C&quot;:&quot;승인된 작업을 같은 수신처로 다시 보냈습니다.&quot;,&quot;D&quot;:&quot;수신처가 맞아도 이 작업은 승인받지 않았습니다.&quot;,&quot;E&quot;:&quot;별도 조사에서 정상 점검으로 확인했습니다.&quot;,&quot;F&quot;:&quot;조사에서 승인받지 않은 전송을 확인했습니다.&quot;,&quot;G&quot;:&quot;재전송도 승인 범위를 벗어났습니다.&quot;,&quot;H&quot;:&quot;별도 조사에서 정상 복구 시험으로 확인했습니다.&quot;,&quot;I&quot;:&quot;원래 경보가 없었습니다. 예외를 조정해도 이 위반은 잡히지 않습니다.&quot;,&quot;J&quot;:&quot;승인한 작업과 수신처로 마감했고 경보도 없었습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;I&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;J&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;기존 경보&quot;, &quot;야간 계정 제외&quot;, &quot;승인 범위만 제외&quot;]" data-outcomes="[&quot;경보&quot;, &quot;제외&quot;, &quot;판단 보류&quot;]" data-start="0">
 
-**예외가 승인한 작업과 수신처가 모두 맞나?**
+**작업 번호와 수신처가 모두 승인 내역과 맞나?**
 
 한 행은 검토가 끝난 전송 한 건입니다. 위반 여부는 수신처 조사로 따로 정했습니다. 경보를 띄울 대상을 골라 보세요. 예외는 승인한 야간 작업 번호와 수신처가 모두 일치할 때만 인정합니다. 정답은 조건식에서 읽지 않습니다.
 
@@ -52,9 +52,11 @@ related:
 
 </section>
 
-## 기준을 바꾼 결과
+<span id="기준을-바꾼-결과"></span>
 
-가상 사례 10건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열은 별도 정답표와 대조해 찾은 오탐과 미탐입니다.
+## 예외 적용으로 사라진 위반 경보
+
+수신처를 조사해 전송 10건을 위반 5건과 정상 5건으로 구분했습니다. 마지막 열에는 놓친 위반과 잘못 울린 경보를 함께 표시했습니다.
 
 | 비교 기준 | 판정 결과 (10건) | 오탐과 미탐 |
 | --- | --- | --- |
@@ -68,10 +70,10 @@ related:
 
 ## 업무에 적용할 때
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="예외로 빠진 전송을 수신처 조사 기록과 맞춰 보고, 처음부터 경보가 없던 전송도 따로 살펴보세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**야간 작업 경보는 작업 번호와 수신처가 모두 승인 내역과 맞을 때만 제외하세요.**
+**야간 정산 경보는 작업 번호와 수신처가 모두 승인 내역과 맞을 때만 제외하세요.**
 
 실습에서 야간 계정을 통째로 제외하자 경보는 8건에서 4건으로 줄었지만 위반 5건 중 찾아낸 건수도 4건에서 2건으로 줄었습니다. 예외를 승인 범위로 좁히자 경보는 6건이었고 위반 4건을 그대로 찾았습니다.
 

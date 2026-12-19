@@ -1,7 +1,7 @@
 ---
 title: "What should we detect? Designing SIEM use cases"
 description: "How many downloaded records should trigger an alert? Use normal business activity to design rules for account compromise, insider data loss and AI agents that exceed their delegated authority."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -19,20 +19,11 @@ related:
   - detection/01-trustworthy-alerting
   - search/11-agent-traces
 ---
+The audit team sends 80,000 customer transactions to an accounting firm. A branch employee uploads 20 to personal cloud storage. Which transfer should an analyst investigate first?
 
-A security information and event management (SIEM) system brings security records together for analysis. One question comes up repeatedly when teams decide what to detect.
+Both teams at this fictional bank may read the records. The bank approved the audit package and the recipient account in advance. It prohibits storing customer data in personal accounts.
 
-> “What should we detect first?”
-
-When the concern is customer data loss, the discussion usually starts with bulk queries or downloads. Before long, everyone is debating how many records per day qualify as “bulk.”
-
-I ask one more question. **Which teams need to download large amounts of customer data as part of their job?**
-
-Suppose the audit team extracts 80,000 transactions for an external accounting firm. A branch employee uploads 20 transaction records to personal cloud storage after downloading them for a customer service task. The audit team obtained approval in advance. Company policy prohibits storing customer data in personal accounts.
-
-A download threshold alone could force the audit team to explain every routine transfer while the 20 records go unnoticed. Both teams can read customer data. The difference is **where each team may send it**.
-
-I'd start with uploads of files containing customer data to personal accounts. The download count is still useful when narrowing an investigation.
+A security information and event management (SIEM) system brings records from multiple sources together. For your first rule, would you trigger an alert on the download count or on the receiving account?
 
 :::note[Scope and exercises]
 These are synthetic examples. The checks run in your browser. The KQL examples target Elastic Security 9.x on self-managed clusters and Elastic Cloud Hosted. Documentation reviewed December 18, 2026.
@@ -177,6 +168,12 @@ We tested 20 synthetic cases. Ten placed data under unauthorized control, seven 
 
 A true positive (TP) is a loss that triggered an alert. A false positive (FP) is an alert without a loss. A false negative (FN) is a missed loss. In the exercise, a true negative (TN) means there was neither a loss nor an alert.
 
+### Exercise 2. Inspect the cases that changed
+
+Start with approval mismatch. Predict what happens to false positives and misses when you require a linked read within 15 minutes. Reset and try adding the personal storage ban instead.
+
+<div id="rule-lab" class="sd-lab not-content" data-pagefind-ignore>Enable JavaScript to compare conditions. The table below shows six reference results.</div>
+
 | Condition after confirmed delivery | TP | FP | FN |
 | --- | ---: | ---: | ---: |
 | At least 3 hops | 2 | 3 | 8 |
@@ -185,12 +182,6 @@ A true positive (TP) is a loss that triggered an alert. A false positive (FP) is
 | Approval mismatch | 7 | 1 | 3 |
 | Mismatch **AND** a linked read within 15 minutes | 3 | 1 | 7 |
 | Mismatch **OR** violation of a blanket ban on personal storage | 8 | 1 | 2 |
-
-### Exercise 2. Inspect the cases that changed
-
-Start with an approval mismatch. Require a read within 15 minutes, then inspect the four lost detections. Reset and add the personal storage policy instead. Look at I5, where the approval lookup failed.
-
-<div id="rule-lab" class="sd-lab not-content" data-pagefind-ignore>Enable JavaScript to compare conditions. The six reference results are in the table above.</div>
 
 Compare rows four and five. Requiring a read before the transfer seemed likely to reduce false positives. The false positive remained and four detections disappeared. Two reads occurred 30 minutes earlier, one was missing and one belonged to a different transaction. Keep the prior read as context for investigators and leave it out of the trigger in this case.
 
@@ -209,7 +200,7 @@ From [the lab directory](https://github.com/Munsik/engineering-notes/tree/main/l
 
 **Investigate out-of-scope transfers even when there is no recent file read.**
 
-In the exercise, requiring a read in the previous 15 minutes cut detected losses from 7 to 3. Both rules produced 1 false positive.
+Requiring a linked read within 15 minutes cut detections from 7 to 3 of the 10 simulated losses. Both rules flagged 1 of the 10 other attempts in error.
 
 Test the rule by changing only the recipient account. If an approved transfer and an unauthorized one look identical, first capture the evidence that ties the destination account to the approval.
 

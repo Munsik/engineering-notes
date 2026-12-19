@@ -1,7 +1,7 @@
 ---
 title: "How do you know security logs are arriving?"
 description: "Find a missing event even when collector and storage totals match."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -55,9 +55,11 @@ One row follows one source event ID. This first table uses a receipt flag and th
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 8 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Event IDs behind the two search hits
+
+Two of the eight cases, D and E, each have one search hit. The simulated delays to first visibility are 5 and 6 minutes, respectively.
 
 | Rule | Decisions (8 cases) | Differs from policy |
 | --- | --- | --- |
@@ -65,7 +67,7 @@ Each rule ran on the same 8 synthetic cases. Read each row separately. The last 
 | Any search hit | Pass 5 · Investigate 2 · Unresolved 1 | A, E |
 | Reconcile each ID | Pass 3 · Investigate 4 · Unresolved 1 | None |
 
-Combine duplicate retry A and missing write B. The source has two IDs and search returns two rows, but only one distinct ID. Both reached the collector, so start with write acknowledgments and retry handling.
+Consider the duplicate in A alongside the missing record in B. The source has two IDs and search returns two rows, but only one distinct ID. Both reached the collector, so start with write acknowledgments and retry handling.
 
 The late arrival (E) is searchable but misses the five-minute response window. An unavailable search (F) cannot support a count of zero. Recovery (G) assumes the original first-hit time can be established.
 
@@ -106,7 +108,7 @@ Check clock skew and ID reuse first. Replaying F before recovering its receipt c
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Look up collector receipt and first search time by source event ID. Check the clocks if timestamps run backward." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Start a log delivery check with the IDs the source emitted.**

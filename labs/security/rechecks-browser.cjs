@@ -46,6 +46,7 @@ async function exercise(browser,width,lang) {
         }
         const buttons=box.locator('.rc-choices button');
         await buttons.nth(['1','0','?'].indexOf(data.after)).click();
+        assert((await out.locator('.sd-action').innerText()).length > 10);
         assert.equal(data.target,expected[k]);
         assert.equal(await out.locator('.rc-feedback').innerText(),lang==='ko'?'두 번째 규칙의 동작을 맞혔습니다.':'You predicted the second rule correctly.');
         assert((await out.locator('strong').innerText()).includes(data.reference));

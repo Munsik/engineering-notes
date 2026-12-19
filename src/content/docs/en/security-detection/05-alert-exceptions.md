@@ -1,7 +1,7 @@
 ---
 title: "Does cutting false alarms make a rule better?"
-description: "Count work saved and violations lost when exempting night jobs."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+description: "Compare alert counts and missed violations under account-wide and job-specific exceptions."
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -19,7 +19,7 @@ related:
   - security-detection/04-event-link
 ---
 
-Exempting the overnight settlement account cuts alerts from eight to four. It also cuts the number of violations detected from four out of five to two out of five. Would you keep that exception?
+Overnight settlement alerts are piling up. The on-call team wants to exempt the account. Should the exception also cover a file sent to an unfamiliar destination?
 
 [Try the cases](#decision-10) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json)
 
@@ -53,9 +53,11 @@ Each row is a reviewed transfer. Destination evidence supplied a separate violat
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 10 synthetic cases. Read each row separately. The last column lists false alarms and misses against the separate case labels.
+## Violations hidden by the overnight exception
+
+Separate recipient checks classified 5 of 10 transfers as violations and 5 as legitimate. The last column lists both misses and false alarms.
 
 | Rule | Decisions (10 cases) | False positives and misses |
 | --- | --- | --- |
@@ -69,10 +71,10 @@ A scoped exception removes the scheduled close (A) and approved retry (C). Four 
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Check suppressed transfers against the recipient investigation. Review transfers that never triggered an alert separately." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Suppress a night-shift alert only when both the job ID and destination match the approval.**
+**Suppress an overnight settlement alert only when both the job ID and destination match the approval.**
 
 Exempting the whole account cut alerts from 8 to 4 and detections from 4 of 5 violations to 2 of 5. The narrower exception left 6 alerts and retained all 4 detections.
 

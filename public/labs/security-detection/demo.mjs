@@ -12,7 +12,7 @@ const scenarios = {
     subject: t('고객정보 파일을 외부 저장소에 업로드', 'Upload of customer data to cloud storage'),
     ban: t('개인 계정으로 반출 금지', 'No transfers to personal accounts'),
     check: t('파일 버전과 대상 계정이 반출 승인서와 일치하나요?', 'Do the file version and recipient match the approval?'),
-    logs: t('DLP 파일 분류, 클라우드 저장 로그, 반출 승인 이력. 전송 ID와 시도 번호를 대조합니다.', 'Match file classification, cloud storage logs and export approvals by transfer and attempt ID.'),
+    logs: t('파일의 보안 등급, 클라우드 저장 로그, 반출 승인 이력. 전송 ID와 시도 번호를 대조합니다.', 'Match file classification, cloud storage logs and export approvals by transfer and attempt ID.'),
     high: t('파일과 대상 계정을 확인하고 추가 반출을 제한합니다. 외부 공유와 열람 범위를 조사합니다.', 'Verify the file and account, limit further exports and check sharing and access.'),
     blocked: t('같은 파일을 다른 계정이나 저장소로 다시 전송했는지 확인합니다.', 'Check for retries with the same file under another account or storage service.'),
     review: t('반출 시스템의 처리 내역을 원본과 대조합니다. 다음 반출 전에 담당자에게 확인을 요청합니다.', 'Reconcile the export ledger with source records. Ask the owner to verify before the next send.'),
@@ -62,10 +62,34 @@ function mount(root, body, render) {
   form.innerHTML = body;
   form.addEventListener('submit', e => e.preventDefault());
   form.addEventListener('change', () => render(form));
-  form.addEventListener('reset', () => requestAnimationFrame(() => render(form)));
-  render(form);
+  const output = form.querySelector('[role=status]');
+  const reveal = document.createElement('button');
+  reveal.type = 'button';
+  reveal.className = 'sd-reveal';
+  reveal.textContent = t('예상한 뒤 결과 보기', 'Check your prediction');
+  const results = document.createElement('div');
+  output.before(reveal, results);
+  results.append(output);
+  const details = form.querySelector('details:not(.inputs)');
+  if (details) results.append(details);
+  function resetView() {
+    results.hidden = true;
+    reveal.hidden = false;
+    form.querySelectorAll('details').forEach(item => item.open = false);
+    results.querySelector('.sd-takeaway-link')?.remove();
+    render(form);
+  }
+  reveal.onclick = () => {
+    reveal.hidden = true;
+    results.hidden = false;
+    linkTakeaway(results);
+    results.tabIndex = -1;
+    results.focus({preventScroll:true});
+    results.scrollIntoView({block:'nearest'});
+  };
+  form.addEventListener('reset', () => requestAnimationFrame(resetView));
+  resetView();
   root.replaceChildren(form);
-  linkTakeaway(root);
 }
 
 function triage(form) {
@@ -82,7 +106,7 @@ function triage(form) {
   form.querySelector('[name=scope]').closest('fieldset').hidden = !complete || forbidden;
   const box = form.querySelector('.outcome');
   box.dataset.status = status;
-  const reason = !complete ? (result === 'blocked' ? t('차단 기록 확인', 'Denial recorded') : t('처리 결과 미확인', 'Outcome unknown'))
+  const reason = !complete ? (result === 'blocked' ? t('차단 기록 확인', 'Block confirmed') : t('처리 결과 미확인', 'Outcome unknown'))
     : forbidden ? t('완료 → 금지 정책 위반', 'Completed → unconditional prohibition')
     : t('완료 → ', 'Completed → ') + {match:t('승인 일치','approved'), mismatch:t('승인 범위 초과','outside approval'), unknown:t('승인 미확인','approval unknown')}[scope];
   box.innerHTML = `<small>${reason}</small><strong>${outcomes[status]}</strong>
@@ -91,12 +115,12 @@ function triage(form) {
 
 const fields = {
   approval:t('승인 범위 불일치','Approval mismatch'), personal:t('개인 저장소 금지 위반','Personal storage ban'),
-  read:t('15분 내 동일 파일 열람','Linked read within 15 min'), bulk:t('1,000행 이상','1,000+ rows'), path:t('3홉 이상','3+ hops'),
+  read:t('같은 전송 건과 버전의 15분 이내 선행 열람','Same transfer and version read in the preceding 15 minutes'), bulk:t('1,000행 이상','1,000+ rows'), path:t('3홉 이상','3+ hops'),
 };
 const labels = {tp:t('정탐','TP'), fp:t('오탐','FP'), fn:t('미탐','FN'), tn:t('정상 제외','TN')};
 const evidence = {
   unknown:t('업로드 결과 미확인','Outcome missing'), blocked:t('업로드 차단','Blocked'),
-  old:t('30분 전 열람','Read 30 min earlier'), absent:t('열람 기록 없음','Read absent'),
+  old:t('30분 전 열람','Read 30 min earlier'), absent:t('열람 기록 없음','No read record'),
   other:t('다른 전송 건의 열람','Read for a different transfer'),
   bulk:t('1,000행 미만','Under 1,000 rows'), path:t('3홉 미만','Under 3 hops'),
 };
@@ -152,6 +176,7 @@ function compare(form) {
 mount(document.getElementById('triage-lab'), `
   <div class="top"><b>${t('사례에 따라 판단하기','Triage an attempt')}</b>${reset}</div>
   ${choices('scenario',t('시나리오','Scenario'),Object.fromEntries(Object.entries(scenarios).map(([k,v])=>[k,v.name])),'transfer')}
+  <p>${t('시도 한 건을 분류합니다. 완료된 작업은 금지 정책과 승인 범위를 확인합니다. 결과를 모르면 추가 확인 대상으로 둡니다.', 'Classify one attempt. For completed actions, check prohibitions and approval scope. An unknown outcome needs review.')}</p>
   <p class="subject"></p>
   ${choices('result',t('1. 처리 결과는?','1. What happened?'),{delivered:t('완료','Completed'),blocked:t('차단','Blocked'),unknown:t('확인 불가','Unknown')},'delivered')}
   ${choices('ban',t('2. 예외 없는 금지 정책을 위반했나요?','2. Did it violate an unconditional ban?')+'<small class="ban-example"></small>',{yes:t('예','Yes'),no:t('아니요','No')},'yes')}
@@ -160,8 +185,18 @@ mount(document.getElementById('triage-lab'), `
 
 mount(document.getElementById('rule-lab'), `
   <div class="top"><b>${t('가상 반출 20건','20 synthetic transfers')}</b>${reset}</div>
+  <p>${t('피해 10건, 승인된 전송 7건, 차단 3건입니다. 피해를 즉시 조사하면 정탐, 놓치면 미탐입니다. 나머지 10건을 즉시 조사하면 오탐입니다.', 'The 20 attempts include 10 losses, 7 approved transfers and 3 blocks. Flagging a loss is a true positive. Missing one is a false negative. Flagging any other attempt is a false positive.')}</p>
+  <details class="inputs"><summary>${t('판정 전 입력 20건 보기','Inspect all 20 inputs')}</summary>
+  <ul>${cases.map(c => {
+    const result = c.result === 'delivered' ? t('완료','Delivered') : evidence[c.result];
+    const scope = {match:t('승인 일치','In scope'), mismatch:t('승인 불일치','Out of scope'), unknown:t('승인 미확인','Approval unknown')}[c.scope];
+    const read = c.prior === 'linked' ? fields.read : evidence[c.prior];
+    const dest = c.tenant === 'personal' ? t('개인 저장소','Personal storage') : c.tenant;
+    return `<li>${c.id} · ${[result,scope,dest,read,c.rows+t('행',' rows'),c.hops+t('홉',' hops')].join(' · ')}</li>`;
+  }).join('')}</ul></details>
   ${choices('filter',t('정책 조건 · 하나 이상 충족 (OR)','Policy · any selected condition (OR)'),{approval:fields.approval,personal:fields.personal},'approval','checkbox')}
   ${choices('filter',t('추가 조건 · 모두 충족 (AND)','Additional requirements · all selected (AND)'),{read:fields.read,bulk:fields.bulk,path:fields.path},null,'checkbox')}
   <small>${t('두 정책을 모두 해제하면 업로드 성공 여부와 추가 조건만 봅니다.','Clear both policies to test delivery and additional requirements alone.')}</small>
-  <div role="status" aria-atomic="true"><p class="expression"></p><div class="scores"></div><p class="delta"></p></div>
+  <p class="expression"></p>
+  <div role="status" aria-atomic="true"><div class="scores"></div><p class="delta"></p></div>
   <details><summary>${t('20건의 판정 근거 보기','Inspect all 20 decisions')}</summary><ol></ol></details>`, compare);

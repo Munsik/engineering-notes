@@ -1,7 +1,7 @@
 ---
 title: "How should you investigate a transfer during an employee’s notice period?"
 description: "Check the files and recipients against the handover scope regardless of departure dates."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -50,9 +50,11 @@ All deliveries are confirmed business transfers. Investigate deviations from app
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Two transfers compared without departure dates
+
+Two of the seven transfers go to personal addresses and differ only in departure status. Compare how the same evidence is treated.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -66,14 +68,14 @@ An unrelated file (E) needs investigation even at the right destination. A missi
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Compare the record ID and recipient on the handover list with the transfer log." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Apply the same test to personal-address transfers regardless of departure plans.**
 
 Screening only departing employees missed one of two otherwise identical transfers. Some large handovers were authorized.
 
-Match the data ID to the approved recipient. If the handover is in scope, volume alone does not warrant expanding the investigation. Follow the scheduled offboarding process separately.
+Check both the record ID and the destination against the approved handover list. If the handover is in scope, volume alone does not warrant expanding the investigation. Follow the scheduled offboarding process separately.
 
 </aside>
 

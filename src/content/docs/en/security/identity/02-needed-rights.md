@@ -1,7 +1,7 @@
 ---
 title: "How do you verify least privilege?"
 description: "Use task tests alongside activity history to decide which grants to retain."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -50,9 +50,11 @@ An unused permission may still be needed at quarter end. Keep an approved right 
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Tasks that fail when a permission is removed
+
+The seven permissions include one whose necessity surfaced only in a recovery drill.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -66,12 +68,12 @@ A redundant grant (C) can be removed on its own. Removing both roles may still b
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Remove a single permission from a test account and run required tasks, including close and emergency recovery." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Before removing a permission, identify which current tasks would fail without it.**
 
-An idle permission supported quarterly close. A report opened daily belonged to the employee’s former team.
+The quarter-end test failed without the idle permission. The daily report belonged to the employee’s former team.
 
 List required tasks with the business owner. Remove one grant from a test account. If a required task fails, restore just that grant to check the cause. Retire grants for work already handed over.
 

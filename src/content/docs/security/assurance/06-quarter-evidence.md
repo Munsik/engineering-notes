@@ -52,9 +52,11 @@ related:
 
 </section>
 
-## 기준을 바꾼 결과
+<span id="기준을-바꾼-결과"></span>
 
-가상 사례 6건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
+## 분기 말 설정으로 설명할 수 없는 기간
+
+첫 실습의 여섯 구간은 분기 말 설정이 모두 같습니다. 각 구간의 정책 이력과 거래를 대조했을 때 달라지는 결과를 비교했습니다.
 
 | 비교 기준 | 판정 결과 (6건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |
@@ -62,11 +64,13 @@ related:
 | 기간별 통제 이력 | 입증 5 · 불일치 1 · 판단 보류 0 | D, F |
 | 거래까지 대조 | 입증 3 · 불일치 2 · 판단 보류 1 | 없음 |
 
-분기 말 설정을 여섯 구간에 그대로 적용하면 모두 통과합니다. 5월 배포가 실패한 B는 변경 이력을 보면 드러납니다. 6월 말 F에서는 정책이 유효했지만 재시도 결과가 달랐습니다. 설정 이력만 봤다면 이 차이는 남습니다.
+분기 말 설정을 여섯 구간에 그대로 적용하면 모두 통과합니다. 5월 배포가 실패한 B는 변경 이력을 보면 드러납니다. 6월 말 F에서는 정책이 유효했지만 재시도 결과가 달랐습니다. 설정 이력만 봤다면 이 오류를 놓쳤을 겁니다.
 
 확인한 구간은 A·C·E 세 곳이고 불일치는 B·F 두 곳입니다. D는 거래 목록의 완전성을 확인할 수 없어 보류했습니다. 구간마다 길이와 거래량이 다를 수 있어 여섯 구간 중 세 곳을 입증했다고 분기 통제 효과가 50%라는 뜻은 아닙니다.
 
-## 추가 실습 · 잘못된 승인도 그대로 처리하면 두 기록이 일치합니다
+<span id="추가-실습--잘못된-승인도-그대로-처리하면-두-기록이-일치합니다"></span>
+
+## 추가 실습 · 주문 당시의 한도로 다시 판단하기
 
 <section id="recheck-36" data-recheck="{&quot;methods&quot;:[&quot;판정과 저장 대조&quot;,&quot;기대 판정까지 대조&quot;],&quot;outcomes&quot;:[&quot;입증&quot;,&quot;불일치&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;정상 주문&quot;,&quot;inputs&quot;:&quot;금액 80 · 입력 허용 1 · 최종 저장 1 · 정책 유효 1 · 판정 누락 0 · 대체 한도 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;기본 한도 안에서 승인하고 저장했습니다.&quot;,&quot;reference&quot;:&quot;입증&quot;,&quot;display&quot;:&quot;금액 80 · 서버의 허용 판정 예 · 최종 저장 예 · 정책 유효 예 · 적용 한도 100&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;잘못된 허용&quot;,&quot;inputs&quot;:&quot;금액 120 · 입력 허용 1 · 최종 저장 1 · 정책 유효 1 · 판정 누락 0 · 대체 한도 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;기본 한도 100을 넘은 120을 승인하고 저장했습니다.&quot;,&quot;reference&quot;:&quot;불일치&quot;,&quot;display&quot;:&quot;금액 120 · 서버의 허용 판정 예 · 최종 저장 예 · 정책 유효 예 · 적용 한도 100&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;한도 초과 차단&quot;,&quot;inputs&quot;:&quot;금액 120 · 입력 허용 0 · 최종 저장 0 · 정책 유효 1 · 판정 누락 0 · 대체 한도 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;한도를 넘은 주문을 거절했고 저장하지 않았습니다.&quot;,&quot;reference&quot;:&quot;입증&quot;,&quot;display&quot;:&quot;금액 120 · 서버의 허용 판정 아니요 · 최종 저장 아니요 · 정책 유효 예 · 적용 한도 100&quot;,&quot;target&quot;:&quot;1&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;허용 후 미저장&quot;,&quot;inputs&quot;:&quot;금액 80 · 입력 허용 1 · 최종 저장 0 · 정책 유효 1 · 판정 누락 0 · 대체 한도 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;승인했지만 저장되지 않았습니다.&quot;,&quot;reference&quot;:&quot;불일치&quot;,&quot;display&quot;:&quot;금액 80 · 서버의 허용 판정 예 · 최종 저장 아니요 · 정책 유효 예 · 적용 한도 100&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;무효 정책&quot;,&quot;inputs&quot;:&quot;금액 80 · 입력 허용 1 · 최종 저장 1 · 정책 유효 0 · 판정 누락 0 · 대체 한도 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;당시 유효한 정책이 없었습니다.&quot;,&quot;reference&quot;:&quot;불일치&quot;,&quot;display&quot;:&quot;금액 80 · 서버의 허용 판정 예 · 최종 저장 예 · 정책 유효 아니요 · 적용 한도 100&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;판정 기록 누락&quot;,&quot;inputs&quot;:&quot;금액 80 · 입력 허용 1 · 최종 저장 1 · 정책 유효 1 · 판정 누락 1 · 대체 한도 0&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;판정 기록이 없어 주문 원장과 연결할 수 없습니다.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;금액 80 · 판정 기록 없음 · 최종 저장 예 · 정책 유효 예 · 적용 한도 100&quot;,&quot;target&quot;:&quot;?&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;승인된 대체 절차&quot;,&quot;inputs&quot;:&quot;금액 120 · 입력 허용 1 · 최종 저장 1 · 정책 유효 1 · 판정 누락 0 · 대체 한도 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;승인된 대체 한도 150에서는 120을 허용합니다.&quot;,&quot;reference&quot;:&quot;입증&quot;,&quot;display&quot;:&quot;금액 120 · 서버의 허용 판정 예 · 최종 저장 예 · 정책 유효 예 · 적용 한도 150&quot;,&quot;target&quot;:&quot;1&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;한도 경계&quot;,&quot;inputs&quot;:&quot;금액 100 · 입력 허용 1 · 최종 저장 1 · 정책 유효 1 · 판정 누락 0 · 대체 한도 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;100은 한도에 포함됩니다.&quot;,&quot;reference&quot;:&quot;입증&quot;,&quot;display&quot;:&quot;금액 100 · 서버의 허용 판정 예 · 최종 저장 예 · 정책 유효 예 · 적용 한도 100&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
@@ -96,20 +100,20 @@ related:
 
 </section>
 
-B와 G는 모두 120을 승인하고 저장했습니다. 기본 한도 100을 적용한 B는 불일치이고, 승인된 한도 150을 적용한 G는 일치합니다. 여덟 구간 중 입증한 구간은 5개에서 4개로 줄었습니다. F는 주문 원장에 있지만 판정 기록을 찾지 못했습니다.
+두 기준에서 판정이 달라진 주문은 잘못된 승인(B) 한 건입니다. 여덟 구간 중 입증한 구간은 5개에서 4개로 줄었습니다. F는 주문 원장에 있지만 판정 기록을 찾지 못했습니다.
 
 구간당 한 건인 합성 시험입니다. 주문 원장은 완전하다고 가정했고 별도 기관이 작성한 자료는 아닙니다. 감사 대응 담당자는 실제 대상 목록이 빠짐없는지 다른 업무 기록과 맞춘 뒤 당시 한도와 예외 번호까지 확인합니다.
 
 ## 업무에 적용할 때
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="배포와 예외 적용 시각으로 기간을 나누고 주문별 한도와 판정, 저장 결과를 대조하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**분기 보고서에는 당시 규칙대로 처리됐음을 입증한 기간과 확인하지 못한 기간을 구분하세요.**
+**분기 감사에서는 주문마다 처리 당시의 한도와 실제 승인 판정, 저장 결과를 대조하세요.**
 
-추가 실습에서 120을 승인하고 저장한 두 주문 중 하나만 적절했습니다. 기본 한도 100을 적용한 주문은 거절해야 했고, 예외 한도 150을 승인받은 주문은 허용할 수 있었습니다.
+추가 실습에서 금액이 120인 두 주문을 모두 승인하고 저장했습니다. 기본 한도 100을 적용한 주문(B)은 거절해야 했고, 예외 한도 150을 승인받은 주문(G)은 허용할 수 있었습니다.
 
-감사 담당자는 배포와 예외가 적용된 시각을 기준으로 기간을 나누고 주문별로 당시 한도와 저장 결과를 대조하세요. 판정 기록이 비어 있다면 그 구간은 증거를 복구한 뒤 다시 평가하세요.
+감사 담당자는 잘못 처리된 주문과 판정 기록이 없는 주문을 구분하세요. 기록이 빠진 구간은 판단을 보류하고, 복구한 뒤 해당 기간의 주문 목록과 다시 대조하세요.
 
 </aside>
 
