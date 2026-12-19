@@ -13,7 +13,7 @@ sidebar:
 에이전트가 자료를 찾지 못했다고 답했고 HTTP 상태는 200입니다. 검색 결과가 비었을까요, 도구를 호출하기 전에 인자 검증에서 막혔을까요? [고정 질문 평가](../10-rag-evaluation/)와 별도로 요청 한 건의 실행 기록을 따라가 봅니다.
 
 :::note[정정 · 2026년 12월 19일]
-매분 동작을 실행하면 시간당 60번 발송된다고 설명했습니다. 이 실험에서는 통지 동작을 연결하지 않았습니다. [실행 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json)으로 확인한 범위는 경보 생성과 유지, 복구까지입니다.
+매분 동작을 실행하면 시간당 60번 발송된다고 설명했습니다. 이 실험에서는 통지 동작을 연결하지 않았습니다. [실행 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json)으로 확인한 범위는 경보 생성과 유지, 복구까지입니다. 토큰 합계와 실제 청구액도 구분하고, 서로 다른 시간 범위에서 집계한 요청 수의 차이를 특정 모델 탓으로 돌린 설명을 바로잡았습니다.
 :::
 
 :::note[기준]
@@ -30,10 +30,10 @@ sidebar:
 
 1. **agent의 실패는 응답 코드로 알 수 없습니다.** tool이 없는 index를 읽어 실패해도 API는 200, agent span은 Ok였고, agent는 "index가 없습니다"라고 답했습니다. 실패를 알려면 응답이 아니라 trace의 span 상태를 봐야 합니다. ([일부러 실패시키기](#일부러-실패시키기))
 2. **tool span 알림만으로는 부족합니다. chat span 기준 알림을 같이 겁니다.** 실패 종류마다 trace에 남는 곳이 달랐습니다. 실행 중 tool 오류는 tool span에, 모델이 tool 인자를 잘못 만든 오류는 chat span에만 남았고, 요청 거부는 trace가 아예 없었습니다. 공식 문서의 tool 실패 알림 예제는 실행 중 오류는 잡았지만 인자 오류 두 번은 모두 놓쳤습니다. tool span 알림에 chat span 오류와 대화별 토큰 알림을 더하면 trace에 남는 두 가지를 다 잡고, 요청 거부는 호출하는 쪽 로그에서 봅니다. ([공식 예제 알림을 이 trace에 걸면](#공식-예제-알림을-이-trace에-걸면))
-3. **토큰은 비용이면서 실패 신호입니다.** 인자 오류로 실패한 대화는 모델을 13번 부르며 대화 150개의 가운데 값(20,218)의 여섯 배 가까운 토큰을 썼습니다. 대화별 토큰 알림 하나가 비용 폭주와 되풀이 실패를 같이 잡습니다. 비용도 trace만으로 셀 수 있었습니다. chat span 토큰 합이 workflow 기록의 agent usage와 정확히 같았습니다. ([실행 비용 보기](#실행-비용-보기))
-4. **공식 예제의 임계값은 그대로 쓰지 않습니다.** 대화당 256,000 토큰과 실행 20건 기준은 이 lab에서 한 번도 울리지 않았습니다. 자기 환경의 정상 대화 토큰 분포를 먼저 재고, 그 몇 배로 정합니다.
+3. **토큰이 급증하면 같은 호출을 반복했는지 확인하세요.** 인자 오류를 낸 대화 한 건은 모델을 13번 호출해 117,721토큰을 사용했습니다. 정상적인 긴 대화도 임계값을 넘을 수 있으니 chat span의 오류와 함께 보세요. ([토큰 사용량 대조](#토큰-사용량-대조))
+4. **공식 예제의 임계값은 그대로 쓰지 않습니다.** 대화당 256,000 토큰과 실행 20건 기준은 이 lab에서 한 번도 울리지 않았습니다. 자기 환경에서 성공한 대화와 실패한 대화의 토큰 분포를 비교한 뒤 임계값을 정하세요.
 5. **경보 상태와 실제 통지 횟수를 따로 확인하세요.** 1시간 조회 구간에서 같은 행이 반복되자 하나의 경보가 이어졌습니다. 이 실험에서는 통지 동작을 연결하지 않았습니다. ([Rule 실행과 경보 기록](#rule-실행과-경보-기록))
-6. **기본 trace는 비용과 지연을 보는 데까지입니다.** 기본 설정에서는 프롬프트가 남지 않고, 직접 만든 agent와 tool은 이름 대신 `custom`으로, id는 hash로 남습니다. 미리 만든 dashboard에도 모델 호출 오류 패널이 없습니다. alert에서 실제 대화로 찾아가 원인을 보려면 이름과 id 기록을 켜야 하고, 내용까지 켜면 data stream 읽기 권한이 곧 대화 열람 권한이 됩니다. 켜기 전에 권한부터 정합니다. ([trace에 남는 것](#trace에-남는-것), [기본 dashboard](#기본-dashboard))
+6. **기본 trace에서 토큰과 지연을 살펴보세요.** 기본 설정에서는 프롬프트가 남지 않고, 직접 만든 agent와 tool은 이름 대신 `custom`으로, id는 hash로 남습니다. 미리 만든 dashboard에도 모델 호출 오류 패널이 없습니다. alert에서 실제 대화로 찾아가 원인을 보려면 이름과 id 기록을 켜야 하고, 내용까지 켜면 data stream 읽기 권한이 곧 대화 열람 권한이 됩니다. 켜기 전에 권한부터 정합니다. ([trace에 남는 것](#trace에-남는-것), [기본 dashboard](#기본-dashboard))
 
 ## trace에 남는 것
 
@@ -55,11 +55,13 @@ span 종류는 `attributes.elastic.inference.span.kind`(`AGENT`, `LLM`, `TOOL`, 
 
 이 기본값은 Kibana 소스 코드(`agent_builder/server/ui_settings.ts`, 9.6.0)의 설정 기본값과도 같습니다. 설정은 space마다 따로 적용됩니다. 한 space에서 내용 기록을 켜도 다른 space는 꺼진 그대로이고, 반대로 이미 켜 둔 space가 있을 수 있으니 space마다 확인합니다. 내용을 켜면 data stream을 읽을 수 있는 사람은 누구나 프롬프트와 응답을 볼 수 있으므로, 켜기 전에 index 권한부터 정합니다.
 
-Workflows의 `ai.prompt` step 호출은 이 data stream에 남지 않았습니다. 10에서 judge로 Sonnet 5를 수백 번 불렀지만 Sonnet 5 chat span은 한 건도 없었습니다. `ai.agent` step으로 부른 agent 실행은 남습니다. judge 비용은 trace가 아니라 workflow step 실행 기록에서 셉니다(10의 [비용](../10-rag-evaluation/#비용)).
+이 시험에서 Workflows의 `ai.prompt` 채점 호출은 해당 data stream에 나타나지 않았습니다. `ai.agent` 호출은 확인할 수 있었습니다. 두 단계의 사용량을 합치려면 [workflow 실행 기록](../10-rag-evaluation/#비용)을 먼저 확인하고 같은 호출을 두 번 세지 마세요.
 
-## 실행 비용 보기
+<span id="실행-비용-보기"></span>
 
-평가 실행 3일 치 trace는 agent 실행(`invoke_agent`, AGENT) 146건, Claude Haiku 4.5 chat span 352건, Gemini 3.1 Flash-Lite chat span 110건, tool span 184건이었고 오류 span은 없었습니다.
+## 토큰 사용량 대조
+
+3일 조회 조건으로 저장한 집계에는 agent 실행(`invoke_agent`, AGENT) 146건, Claude Haiku 4.5 chat span 352건, Gemini 3.1 Flash-Lite chat span 110건, tool span 184건이 있었습니다. 오류 span은 0건이었습니다.
 
 토큰은 chat span의 `gen_ai.usage`를 더하면 됩니다.
 
@@ -75,9 +77,9 @@ FROM traces-agent_builder.otel-notes-96
 | STATS convs = COUNT(*), max_total = MAX(total_tokens), p50 = PERCENTILE(total_tokens, 50), max_chats = MAX(chats)
 ```
 
-입력 3,051,226, 출력 65,256 토큰이었습니다. 같은 실행을 workflow step 실행 기록의 `ai.agent` usage로 더한 값과 정확히 같았습니다. trace만으로 agent 비용을 셀 수 있다는 뜻입니다.
+위 query는 대화별 분포를 구합니다. [별도 합계 query](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/queries.console)로 chat span 462건의 입력 3,051,226토큰과 출력 65,256토큰을 더하면 3,116,482토큰입니다. 실행 기록의 `ai.agent` 사용량 합계와 일치했습니다. 실제 청구액은 확인하지 않았습니다.
 
-대화 150개 중 가운데 값은 20,218 토큰, 최대는 117,721 토큰이었습니다. 한 대화에서 모델을 최대 13번 불렀습니다. 최대값은 아래에서 일부러 만든 실패 대화입니다. 정상 대화는 모델을 평균 세 번 남짓 부르고 끝나는데, 실패한 대화는 같은 일을 열 번 넘게 되풀이하면서 토큰을 여섯 배 썼습니다. 비용 알림이 실패 알림 역할도 하는 이유입니다.
+[대화별 집계](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json)는 150건, 중앙값 20,217.5토큰, 최댓값 117,721토큰입니다. 별도 인자 오류 시험에서도 117,721토큰이 관측됐습니다. 원본 요약에는 두 집계의 대화 ID 목록이 없어 같은 대화인지 확인할 수 없습니다. 이 중앙값을 정상 대화만의 기준으로 쓰지 마세요.
 
 ## 일부러 실패시키기
 
@@ -134,7 +136,7 @@ FROM traces-agent_builder.otel-notes-96
 | WHERE total_tokens > 100000
 ```
 
-100,000은 lab 값입니다. 정상 대화의 토큰 분포(여기서는 가운데 값 2만)를 먼저 보고, 그 몇 배로 정합니다. `WHERE` 조건을 `llm_errors > 0`으로 바꾸면 토큰과 관계없이 모델 호출 오류가 있었던 대화를 잡습니다.
+100,000은 실험용 임계값입니다. 실제 적용 전에는 성공한 대화와 오류가 난 대화의 분포를 따로 비교해 오탐과 누락을 확인하세요. `WHERE` 조건을 `llm_errors > 0`으로 바꾸면 토큰과 관계없이 모델 호출 오류가 있었던 대화를 잡습니다.
 
 <span id="rule이-실제로-어떻게-울리는가"></span>
 
@@ -167,11 +169,11 @@ POST kbn:/s/notes-96/api/alerting/rule/notes-96-tool-fail
 
 ## 기본 dashboard
 
-GenAI Settings의 Agent Builder Traces에서 space마다 `[Elastic] Agent Builder Overview` dashboard를 설치할 수 있습니다. 같은 기간을 dashboard로 봤습니다.
+GenAI Settings의 Agent Builder Traces에서 space마다 `[Elastic] Agent Builder Overview` dashboard를 설치할 수 있습니다. dashboard의 조회 범위는 UTC 기준 2026년 12월 14일 12시부터 15일 01시까지였습니다.
 
 ![Agent Builder Overview dashboard 위쪽. 입력 토큰 3,255,634, 출력 66,821, LLM 요청 487건과 모델별 토큰 추이가 보입니다.](../../../assets/search/agent-traces-dashboard-tokens.jpg)
 
-토큰과 요청 수는 오류 시험의 Sonnet 5 호출까지 더해져 위 query보다 조금 많습니다(chat span 462건에 오류 시험 중의 Claude Sonnet 5 21건과 Gemini 3.5 Flash-Lite 4건). 대화 150개의 처리 시간은 평균 6.40초, p95 8.05초, 최대 49.40초였습니다.
+dashboard의 모델 요청 수는 487건이었습니다. 앞의 3일 조회 조건에서 센 chat span 462건과 25건 차이가 납니다. 두 집계의 조회 구간이 달라 차이 전체를 오류 시험에 귀속할 수 없습니다. 같은 시간 범위로 다시 조회한 뒤 호출 ID를 대조해야 합니다. dashboard에서 대화 150건의 처리 시간은 평균 6.40초, p95 8.05초, 최대 49.40초였습니다.
 
 ![같은 dashboard의 Agent Execution과 Tool 영역. agent는 custom-로 시작하는 hash로 나오고, tool span 186건 중 오류 2건, 성공률 98.9%가 보입니다.](../../../assets/search/agent-traces-dashboard-agent-tool.jpg)
 
@@ -181,7 +183,7 @@ GenAI Settings의 Agent Builder Traces에서 space마다 `[Elastic] Agent Builde
 - **agent가 이름 대신 `custom-<hash>`로 나옵니다.** 기본 privacy 설정이기 때문입니다. agent가 여럿이면 hash와 agent를 맞춰 보는 표를 따로 두거나, 이름 기록을 켤지 정합니다.
 - **tool 성공률 98.9%는 인자 오류를 모릅니다.** tool span이 생기지 않은 실패는 분모에도 분자에도 없습니다.
 
-dashboard는 비용과 지연을 보는 데 쓰고, 실패는 위의 tool span과 chat span rule로 따로 잡습니다.
+dashboard는 사용량과 지연을 보는 데 쓰고, 실패는 위의 tool span과 chat span rule로 따로 잡습니다.
 
 ## 판단 기준 요약
 
@@ -197,9 +199,9 @@ dashboard는 비용과 지연을 보는 데 쓰고, 실패는 위의 tool span�
 | 결정 | 기준 |
 | --- | --- |
 | 무엇을 남길지 | 기본은 구조만(토큰, 지연, 모델, 상태). 내용 기록은 space마다 켜고, 켜기 전에 data stream 읽기 권한을 정함 |
-| 비용 | chat span의 `gen_ai.usage` 합. `ai.agent` 실행은 workflow usage와 같았음. `ai.prompt` 호출은 trace에 없으므로 workflow step 기록에서 셈 |
+| 토큰 사용량 | chat span의 `gen_ai.usage` 합. `ai.agent` 실행은 workflow usage와 같았음. `ai.prompt` 호출은 trace에 없으므로 workflow step 기록에서 셈 |
 | 실패 알림 | tool span Error만 보면 인자 오류를 놓침. chat span Error와 대화별 토큰을 같이 봄 |
-| 임계값 | 정상 대화의 토큰 분포를 먼저 재고 그 몇 배로. 공식 예제 값(256,000, 실행 20건)은 그대로 쓰지 않음 |
+| 임계값 | 성공과 실패를 구분한 대화 표본에서 오탐과 누락을 확인. 공식 예제 값(256,000, 실행 20건)은 그대로 쓰지 않음 |
 | rule 설정 | ES\|QL rule은 이전 일치 제외가 없음. 같은 행은 같은 alert로 이어지므로 알림 횟수는 action frequency로 정함 |
 | trace에 없는 실패 | 요청 거부(404 등)는 trace가 생기지 않음. 호출하는 쪽 로그에서 봄 |
-| dashboard | 비용과 지연 확인용. 모델 호출 오류와 agent 오류는 따로 rule로 |
+| dashboard | 사용량과 지연 확인용. 모델 호출 오류와 agent 오류는 따로 rule로 |

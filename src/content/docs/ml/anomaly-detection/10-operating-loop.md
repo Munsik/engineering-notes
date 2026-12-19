@@ -12,6 +12,10 @@ sidebar:
 
 경보 임계값을 올리자 당직자에게 오는 알림이 줄었습니다. 그중 실제 장애는 없었을까요? 제외된 사례를 이전 조사 기록과 맞춰야 임계값을 유지할지 되돌릴지 정할 수 있습니다. [작업 중단](../06-operations/)으로 생긴 공백은 따로 표시하고, [제조 업무의 승인 기록](../09-manufacturing-aiops/)처럼 실제 조치와 연결할 수 있는 근거를 남기세요.
 
+:::note[정정 · 2026년 12월 19일]
+완료율을 계산하기 전에 경보 하나에 판정이 한 건만 붙는지 확인하는 절차를 추가했습니다.
+:::
+
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다.
 - 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 데이터 생성기와 요청은 [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop)에 있습니다.
@@ -258,6 +262,8 @@ FROM .alerts-ml.anomaly-detection.alerts-default
        tp_ratio = CASE(decided > 0, ROUND(tp * 100.0 / decided, 1), null),
        undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)
 ```
+
+분모가 경보 수와 같은지 먼저 확인하세요. [9.6.0에서 합성 경보 3건에 판정 2건을 연결](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting)하고 판정 하나를 중복 저장했습니다. 두 번 모두 조인 결과는 3행에서 4행으로, 판정이 붙은 행은 2행에서 3행으로 늘었습니다. 실제로 판정한 경보는 여전히 2건인데 완료율은 2/3에서 3/4로 보입니다. 조인 전후 행 수를 비교하고, 판정 이력이 여러 건이면 경보 ID별로 집계 시점에 유효한 판정 하나만 남기세요.
 
 alert 문서의 `kibana.alert.anomaly_score`는 alert가 갱신될 때마다 값이 쌓여 배열이 됩니다. lab에서는 alert 하나에 같은 값이 네 개 들어 있었습니다. score로 정렬하거나 거를 때는 `MV_MAX(kibana.alert.anomaly_score)`를 씁니다.
 

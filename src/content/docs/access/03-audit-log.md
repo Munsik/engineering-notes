@@ -12,9 +12,13 @@ sidebar:
 
 감사 담당자가 특정 문서를 누가 읽었는지 묻습니다. 로그인 기록은 있고 검색 요청도 남아 있습니다. 그 문서가 실제 응답에 들어갔는지까지 답할 수 있을까요? 필요한 증거부터 정해야 감사 로그의 수집 범위와 보관 기간을 고를 수 있습니다.
 
+:::note[정정 · 2026년 12월 19일]
+인덱스 이름을 펼친 뒤의 행 수를 이벤트 수로 잘못 표시했습니다. 일치하는 행과 요청 ID가 없는 행을 따로 세도록 고쳤습니다.
+:::
+
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 9.5에서 활성화 방법이 바뀌어 버전별로 적었습니다.
-- Elasticsearch audit은 Elastic Cloud Hosted 9.5.5 lab에서 켜고 실제 event로 확인했습니다. `PUT _cluster/settings`로 audit을 켜고, Logs and metrics 전송 대상을 같은 deployment로 지정했습니다. 감사 query 네 개 모두 이 event로 돌려 봤습니다. 인증 실패는 Kibana 로그인 화면에서 비밀번호를 틀려 만들었습니다. Kibana audit은 켜지 않았습니다. 실행한 요청은 [`labs/access/03-audit-log.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console)에 있습니다.
+- Elasticsearch audit은 Elastic Cloud Hosted 9.5.5 lab에서 켜고 실제 event로 확인했습니다. `PUT _cluster/settings`로 audit을 켜고, Logs and metrics 전송 대상을 같은 deployment로 지정했습니다. 기존 감사 쿼리 네 개는 이 이벤트로 실행했습니다. 아래에서 수정한 집계는 9.6.0의 합성 데이터로 따로 시험했습니다. 인증 실패는 Kibana 로그인 화면에서 비밀번호를 틀려 만들었습니다. Kibana audit은 켜지 않았습니다. 수정한 예제는 [`labs/access/03-audit-log.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console)에 있습니다.
 
 자체 구축용 [구독표](https://www.elastic.co/subscriptions)에서 Elasticsearch와 Kibana의 audit logging은 Basic에 포함되지 않습니다. ECH에서는 [배포별 활성화 절차](https://www.elastic.co/docs/deploy-manage/security/logging-configuration/enabling-audit-logs)와 실제 구독을 확인하세요.
 :::
@@ -130,13 +134,15 @@ FROM logs-elasticsearch.audit-*
 | WHERE @timestamp > NOW() - 7 days AND event.action == "access_granted"
 | MV_EXPAND elasticsearch.audit.indices
 | WHERE elasticsearch.audit.indices LIKE "logs-hr-*"
-| STATS requests = COUNT_DISTINCT(elasticsearch.audit.request.id), events = COUNT(*) BY user.name
+| STATS requests = COUNT_DISTINCT(elasticsearch.audit.request.id), matched_rows = COUNT(*), missing_rows = COUNT(*) WHERE elasticsearch.audit.request.id IS NULL BY user.name
 | SORT requests DESC
 ```
 
 `elasticsearch.audit.indices`는 요청 하나가 여러 index를 건드리면 값이 여러 개입니다. ES|QL은 따로 적지 않은 함수가 다중 값에 `null`을 돌려준다고 설명하므로([Multivalued fields](https://www.elastic.co/docs/reference/query-languages/esql/esql-multivalued-fields)), `MV_EXPAND`로 펼친 뒤 거릅니다.
 
-event 수를 그대로 세면 요청 수보다 훨씬 많이 나옵니다. Kibana에서 ES|QL query 하나를 실행하면 field 확인(`field_caps`, `resolve_fields`), shard 확인(`search_shards`), 데이터 조회(`esql/data`)가 각각 event를 남기고, 같은 동작이 REST와 transport 두 층에서 한 번씩 남기도 합니다. lab에서 한 사용자의 event는 170건이었지만 `request.id`로 묶으면 60건이었습니다. 먼저 `request.id`가 없는 event를 따로 세세요. ID가 있는 범위에서만 고유 요청 수를 추정하고, 전수 감사에서는 원본 ID 목록과 대조하세요. `COUNT_DISTINCT`는 근사값이지만 기본 설정에서 3,000건 정도까지는 거의 정확합니다([COUNT_DISTINCT](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct)).
+한 이벤트가 조건에 맞는 인덱스 두 개를 가리키면 `matched_rows`에 두 번 들어갑니다. [9.6.0에서 합성 이벤트 4건으로 두 번 시험](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting)했더니 매번 5행이 남았습니다. 요청 ID가 없는 행은 1개였고 나머지 4행에서 구별되는 ID는 2개였습니다. ID가 없는 행이 어느 요청에 속하는지는 이 집계로 알 수 없습니다.
+
+[COUNT_DISTINCT](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct)의 기본 정밀도 기준은 3,000입니다. 그 아래에서도 정확한 개수가 보장되지는 않습니다. 전수 감사에서는 원본 요청 ID 목록과 대조하고, ID가 없는 이벤트는 별도로 추적하세요.
 
 ```sql
 // 권한 변경 기록(사용자, role, role mapping, API key)
