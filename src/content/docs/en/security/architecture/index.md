@@ -1,7 +1,7 @@
 ---
 title: Security architecture
 description: Choose where to stop a transaction along multiple routes. Compare the remaining exposure with the effect on legitimate work.
-translatedFrom: fa42fc3e948d5e4ac0151671fd02c1d8bdef7413
+translatedFrom: 5d41c848217e79ca4620d513ea39cee42bd38620
 sidebar:
   label: Overview
   order: 0
@@ -18,6 +18,7 @@ Restricting access to the ledger still leaves previously exported files in the q
 | [03. What does network segmentation protect?](03-network-boundary/) | [Separate denied direct connections from requests handled by an approved intermediary.](03-network-boundary/#decision-22) |
 | [04. Should a security outage stop the business?](04-outage-policy/) | [Decide which reads may continue and which payments must wait during an approval outage.](04-outage-policy/#decision-13) |
 | [05. When should you block an action and when should you investigate?](05-intervene/) | [Compare the options available before and after a payment settles.](05-intervene/#decision-20) |
+| [06. Does a successful backup mean you can recover?](06-restore-test/) | [Restore a backup and test for missing transactions, incorrect balances and failed new writes.](06-restore-test/#decision-35) |
 
 ## Common questions
 

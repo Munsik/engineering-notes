@@ -1,0 +1,23 @@
+{
+  "goal": "Restore two entries, require the exact closing statement +100 and -20, then persist -5. C is a retry of the correct input.",
+  "fields": [
+    "credit",
+    "debit"
+  ],
+  "cases": {
+    "A": [
+      100,
+      -20
+    ],
+    "B": [
+      90,
+      -10
+    ],
+    "C": [
+      100,
+      -20
+    ]
+  },
+  "baseline": "count, balance and successful debit",
+  "challenge": "also verify the two individual entries"
+}

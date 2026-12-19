@@ -7,3 +7,4 @@
 - [x] 13-3. [사람이 승인하면 AI 에이전트의 실행을 신뢰할 수 있을까?](../../src/content/docs/security/agents/03-approval-drift.md) · [English](../../src/content/docs/en/security/agents/03-approval-drift.md) · [실험](../../labs/security/decisions/19-approval-drift/)
 - [x] 13-4. [여러 AI 에이전트가 협업하면 권한은 어떻게 전달해야 할까?](../../src/content/docs/security/agents/04-delegation-chain.md) · [English](../../src/content/docs/en/security/agents/04-delegation-chain.md) · [실험](../../labs/security/decisions/29-delegation-chain/)
 - [x] 13-5. [AI 에이전트가 실행한 작업은 어디까지 추적할 수 있을까?](../../src/content/docs/security/agents/05-trace-outcomes.md) · [English](../../src/content/docs/en/security/agents/05-trace-outcomes.md) · [실험](../../labs/security/decisions/30-trace-outcomes/)
+- [x] 13-6. [AI 에이전트를 중지하면 이미 시작된 작업도 멈출까?](../../src/content/docs/security/agents/06-agent-stop.md) · [English](../../src/content/docs/en/security/agents/06-agent-stop.md) · [실험](../../labs/security/decisions/34-agent-stop/)

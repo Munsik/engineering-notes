@@ -6,7 +6,13 @@
 
 A search result looks right, but the answer leaves out a key fact. Where did it disappear? These notes start with questions like this, explain the design decisions and show what I checked in the lab or in production. They reflect my experience. Consult the official documentation for product behavior.
 
-[Elastic Stack](https://munsik.github.io/engineering-notes/en/elastic/) covers design and operations. [Security](https://munsik.github.io/engineering-notes/en/security/) covers detection across products and [where to place security controls](https://munsik.github.io/engineering-notes/en/security/architecture/). Use the architecture lab to test whether protecting the most important server first is enough. Try the two browser exercises in [detection engineering](https://munsik.github.io/engineering-notes/en/security-detection/) or explore [search and context metrics](https://munsik.github.io/engineering-notes/en/search/12-context-metrics/).
+[Elastic Stack](https://munsik.github.io/engineering-notes/en/elastic/) covers design and operations. Start with [search and context metrics](https://munsik.github.io/engineering-notes/en/search/12-context-metrics/) to compare retrieved results with the evidence used in an answer.
+
+## Security exercises
+
+[Security](https://munsik.github.io/engineering-notes/en/security/) spans [36 articles](planning/SECURITY.md) on detection, architecture, identity, data loss, control assurance and AI agents. Start with [detection engineering](https://munsik.github.io/engineering-notes/en/security-detection/) and [control placement](https://munsik.github.io/engineering-notes/en/security/architecture/01-control-placement/#placement-lab), or try the [restore exercise](https://munsik.github.io/engineering-notes/en/security/architecture/06-restore-test/#decision-35) to see why a readable ledger may still be unsafe to reopen.
+
+Choose a synthetic case and compare rules in the browser. The [reproduction guide](labs/security/decisions/) links the exercises to their inputs and two recorded runs. These comparisons cannot estimate a product’s detection rate.
 
 ## Elastic Stack series
 

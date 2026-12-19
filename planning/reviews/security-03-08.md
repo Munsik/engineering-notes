@@ -14,6 +14,10 @@
 
 판단 질문 · 원본 조회가 확인됐나? 경유지 네 곳을 거친 정기 보고서와 한 번에 열린 급여 원장 중 무엇부터 조사할지 정합니다.
 
+추가 질문 · 접근 가능한 경로만 찾아도 원본이 노출됐다고 볼 수 있나?
+
+다른 글과의 경계 · 01편의 조사 기준 중 경로의 길이와 권한 변화를 따로 비교한다. 침해 확률은 추정하지 않는다.
+
 근거 · RA-3 Risk Assessment, AU-6 Audit Record Review, Analysis, and Reporting. [사전 조건](../../labs/security/decisions/03-path-length/plan.json) · [1회](../../labs/security/decisions/03-path-length/run1/observations.csv) · [2회](../../labs/security/decisions/03-path-length/run2/observations.csv).
 
 분모 8개 · 기준 `0101?001` · 세 곳 이상 경유 `10110000` · 권한 확대와 범위 이탈 `00110000` · 범위 밖 원본 조회 `0101?001`
@@ -29,6 +33,10 @@
 ## 04. 계정을 비활성화하면 접근도 즉시 차단될까?
 
 판단 질문 · 개인 자격이 아직 유효한가? 계정 중지 뒤에도 남을 수 있는 세션과 예약 작업을 같은 시각에 점검합니다.
+
+추가 질문 · 중지한 사람의 작업 중 이관된 것은 무엇인가?
+
+다른 글과의 경계 · 25편의 임시 권한 연장과 달리 개인 자격이 끝난 뒤의 요청과 예약을 추적한다. 전파 시간은 입력한 값이다.
 
 근거 · AC-2.3 Disable Accounts, AC-12 Session Termination, AC-3.8 Revocation of Access Authorizations. [사전 조건](../../labs/security/decisions/04-account-cutoff/plan.json) · [1회](../../labs/security/decisions/04-account-cutoff/run1/observations.csv) · [2회](../../labs/security/decisions/04-account-cutoff/run2/observations.csv).
 
@@ -46,6 +54,10 @@
 
 판단 질문 · 자료를 어디에 남기려 하나? 화면 조회, 사내 파일 저장, 외부 전달에 필요한 승인을 따로 확인합니다.
 
+추가 질문 · 보관이 허용된 사본을 다른 곳에 보내려면 무엇이 더 필요한가?
+
+다른 글과의 경계 · 14편은 승인 이후의 변경, 여기서는 작업 종류별로 다른 권한이 핵심이다.
+
 근거 · AC-3 Access Enforcement, AC-4 Information Flow Enforcement, AC-21 Information Sharing. [사전 조건](../../labs/security/decisions/05-read-vs-send/plan.json) · [1회](../../labs/security/decisions/05-read-vs-send/run1/observations.csv) · [2회](../../labs/security/decisions/05-read-vs-send/run2/observations.csv).
 
 분모 8개 · 기준 `11010?10` · 조회권만 확인 `11111111` · 작업별 승인 `11011?10` · 작업과 버전 `11010?10`
@@ -61,6 +73,10 @@
 ## 06. 보안 정책이 설정되어 있으면 통제도 작동하고 있을까?
 
 판단 질문 · 해당 시도의 판정 기록이 있나? 차단 규칙이 켜진 시간과 실제 주문이 저장된 시간을 대조합니다.
+
+추가 질문 · 허용 또는 거절한 주문이 실제로 원장에 어떻게 남았나?
+
+다른 글과의 경계 · 36편의 기간 감사에 앞서 한 번의 판정과 최종 저장을 대조한다.
 
 근거 · CA-2 Control Assessments, AU-3 Content of Audit Records, AU-6 Audit Record Review, Analysis, and Reporting. [사전 조건](../../labs/security/decisions/06-enforcement-proof/plan.json) · [1회](../../labs/security/decisions/06-enforcement-proof/run1/observations.csv) · [2회](../../labs/security/decisions/06-enforcement-proof/run2/observations.csv).
 
@@ -78,6 +94,10 @@
 
 판단 질문 · 이번 요청이 허용한 동작인가? 직원의 권한과 요약 작업에 맡긴 범위를 나눠 도구 호출을 판단합니다.
 
+추가 질문 · 같은 도구로 다른 고객을 조회해도 되는가?
+
+다른 글과의 경계 · 29편의 재위임 전에 한 사용자와 한 작업 사이의 권한을 확인한다.
+
 근거 · AC-6 Least Privilege, AC-3 Access Enforcement. [사전 조건](../../labs/security/decisions/07-agent-scope/plan.json) · [1회](../../labs/security/decisions/07-agent-scope/run1/observations.csv) · [2회](../../labs/security/decisions/07-agent-scope/run2/observations.csv).
 
 분모 8개 · 기준 `10100?00` · 직원 권한 `11111110` · 동작도 확인 `10111?00` · 고객과 기한까지 확인 `10100?00`
@@ -93,6 +113,10 @@
 ## 08. 단일 이벤트와 상관분석, 언제 어떤 것을 써야 할까?
 
 판단 질문 · 한 기록으로 위반이 확인됐나? 직접 확인한 위반과 두 기록을 연결해야 보이는 이상 징후를 분리합니다.
+
+추가 질문 · 두 기록의 시각이 가깝지만 작업 번호가 다르면 어떻게 하나?
+
+다른 글과의 경계 · 01편에서 정한 위반을 하나의 사건으로 묶을 때 사용하는 시각과 연결 조건을 점검한다.
 
 근거 · AU-6 Audit Record Review, Analysis, and Reporting, AU-8 Time Stamps, SI-4 System Monitoring. [사전 조건](../../labs/security/decisions/08-event-link/plan.json) · [1회](../../labs/security/decisions/08-event-link/run1/observations.csv) · [2회](../../labs/security/decisions/08-event-link/run2/observations.csv).
 

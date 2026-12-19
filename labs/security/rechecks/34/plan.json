@@ -1,0 +1,28 @@
+{
+  "goal": "At a controlled checkpoint, pending or uncorrected jobs prevent closing this request. A missing external result remains unresolved.",
+  "fields": [
+    "stage"
+  ],
+  "cases": {
+    "A": [
+      "cancel"
+    ],
+    "B": [
+      "claimed"
+    ],
+    "C": [
+      "late"
+    ],
+    "D": [
+      "corrected"
+    ],
+    "E": [
+      "retry"
+    ],
+    "F": [
+      "unknown"
+    ]
+  },
+  "baseline": "stopped, empty, revoked and all visible receipts resolved",
+  "challenge": "all accepted job IDs reconciled and no scheduled retries"
+}

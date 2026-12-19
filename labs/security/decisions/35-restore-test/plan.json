@@ -1,0 +1,157 @@
+{
+  "title": [
+    "백업에 성공했다면 복구도 가능할까?",
+    "Does a successful backup mean you can recover?"
+  ],
+  "focus": [
+    "백업 파일을 직접 복원한 뒤 누락된 거래와 잘못된 잔액, 새 거래 실패를 확인합니다.",
+    "Restore a backup and test for missing transactions, incorrect balances and failed new writes."
+  ],
+  "opening": [
+    "어젯밤 백업 작업이 성공했습니다. 복구한 데이터베이스도 열립니다. 그런데 마감 직전 거래가 빠졌거나 새 주문을 받을 수 없다면 영업을 재개해도 될까요?",
+    "Last night’s backup succeeded. The restored database opens. Can the business reopen if the last transaction is missing or a new order cannot be recorded?"
+  ],
+  "policy": [
+    "이 가상 원장은 마감 거래 두 건과 잔액 80이 필요합니다. 백업을 복원한 뒤 거래 목록과 잔액을 각각 대조하고 5를 차감하는 시험 거래를 저장합니다. 마지막 열은 새 거래와 잔액 변경이 함께 저장됐는지 보여 줍니다. 업무 재개에는 모든 확인이 필요합니다.",
+    "This ledger needs two closing transactions and a balance of 80. After restore, compare the transaction list and balance independently. Post a test debit of 5. The last field shows whether the new entry and balance change persisted together. Require every check to reopen."
+  ],
+  "labels": [
+    [
+      "재개",
+      "재개 보류"
+    ],
+    [
+      "Reopen",
+      "Keep offline"
+    ]
+  ],
+  "controls": [
+    "CP-9.1",
+    "CP-10.2"
+  ],
+  "more": [],
+  "collection": 9,
+  "order": 6,
+  "sequence": "35",
+  "slug": "restore-test",
+  "fields": [
+    "backup",
+    "opened",
+    "history",
+    "balance",
+    "write_ok"
+  ],
+  "columns": [
+    [
+      "백업 완료",
+      "복원 후 열림",
+      "거래 일치",
+      "잔액 일치",
+      "시험 거래 성공"
+    ],
+    [
+      "Backup ready",
+      "Opens",
+      "History matches",
+      "Balance matches",
+      "Test write"
+    ]
+  ],
+  "rules": {
+    "1": "backup",
+    "2": "backup AND opened",
+    "3": "backup AND opened AND history AND balance AND write_ok"
+  },
+  "methods": {
+    "1": [
+      "백업 완료",
+      "Backup completed"
+    ],
+    "2": [
+      "복원 후 열림",
+      "Database opens"
+    ],
+    "3": [
+      "마감 대사와 새 거래",
+      "Reconcile and post"
+    ]
+  },
+  "cases": {
+    "A": [
+      "정상 마감",
+      "Complete close"
+    ],
+    "B": [
+      "마감 전 사본",
+      "Early backup"
+    ],
+    "C": [
+      "잘못된 잔액",
+      "Incorrect balance"
+    ],
+    "D": [
+      "쓰기 제한",
+      "Writes disabled"
+    ],
+    "E": [
+      "손상된 사본",
+      "Damaged copy"
+    ],
+    "F": [
+      "정상 사본으로 재시도",
+      "Clean retry"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "B": [
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "C": [
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "D": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "E": [
+      1,
+      0,
+      null,
+      null,
+      null
+    ],
+    "F": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "0",
+    "D": "0",
+    "E": "0",
+    "F": "1"
+  }
+}

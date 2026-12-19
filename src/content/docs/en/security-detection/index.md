@@ -1,7 +1,7 @@
 ---
 title: Security detection engineering
 description: Choose the behaviors to detect, identify logs that distinguish them from ordinary work and design SIEM rules. Change conditions and see which cases become false positives or false negatives.
-translatedFrom: ba283f435be4bda5b73937e2bc78d77bf3ba94f3
+translatedFrom: 5d41c848217e79ca4620d513ea39cee42bd38620
 sidebar:
   label: Overview
   order: 0
@@ -19,6 +19,7 @@ sidebar:
 | [04. When should you correlate events instead of using one alert?](04-event-link/) | [Separate a confirmed violation from a sequence that needs two records.](04-event-link/#decision-08) |
 | [05. Does cutting false alarms make a rule better?](05-alert-exceptions/) | [Count work saved and violations lost when exempting night jobs.](05-alert-exceptions/#decision-10) |
 | [06. Do more ATT&CK mappings mean broader detection coverage?](06-technique-evidence/) | [Separate technique labels from tested behaviors that produced delivered alerts.](06-technique-evidence/#decision-16) |
+| [07. When does a detection rule need a new test?](07-rule-lifetime/) | [Check how a workflow change, a missing field and stale exceptions affect the same detection.](07-rule-lifetime/#decision-31) |
 
 - [Exercise 1 · Triage](01-what-to-detect/#triage-lab) distinguishes a blocked attempt from an approval mismatch or an unavailable approval record.
 - [Exercise 2 · Rule comparison](01-what-to-detect/#rule-lab) lets you change one condition at a time and inspect the records you missed across the same 20 cases.

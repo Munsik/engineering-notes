@@ -34,6 +34,7 @@ description: 어떤 반출을 먼저 조사하고 어디서 승인을 다시 확
 - [단일 이벤트와 상관분석, 언제 어떤 것을 써야 할까?](../security-detection/04-event-link/#decision-08)
 - [오탐을 줄이면 좋은 탐지 룰이 될까?](../security-detection/05-alert-exceptions/#decision-10)
 - [MITRE ATT&CK 매핑이 많으면 탐지 범위도 넓을까?](../security-detection/06-technique-evidence/#decision-16)
+- [탐지 룰에도 수명이 있을까?](../security-detection/07-rule-lifetime/#decision-31)
 
 ### [보안 아키텍처](./architecture/)
 
@@ -41,6 +42,7 @@ description: 어떤 반출을 먼저 조사하고 어디서 승인을 다시 확
 - [네트워크를 분리하면 어디까지 보호할 수 있을까?](./architecture/03-network-boundary/#decision-22)
 - [보안 시스템이 장애를 일으키면 업무를 멈춰야 할까?](./architecture/04-outage-policy/#decision-13)
 - [차단해야 할까, 탐지하고 조사해야 할까?](./architecture/05-intervene/#decision-20)
+- [백업에 성공했다면 복구도 가능할까?](./architecture/06-restore-test/#decision-35)
 
 ### [계정과 권한](./identity/)
 
@@ -57,6 +59,7 @@ description: 어떤 반출을 먼저 조사하고 어디서 승인을 다시 확
 - [승인받은 파일인데 왜 반출을 차단해야 할까?](./data-loss/03-changed-file/#decision-14)
 - [파일 전송에 성공했다면 정보 유출이 발생한 것일까?](./data-loss/04-receipt-evidence/#decision-26)
 - [퇴직 예정자의 정보 반출은 어떻게 조사해야 할까?](./data-loss/05-handover/#decision-27)
+- [유출된 파일의 접근 권한을 회수하면 대응이 끝날까?](./data-loss/06-existing-copies/#decision-33)
 
 ### [보안 통제 효과 검증](./assurance/)
 
@@ -64,6 +67,8 @@ description: 어떤 반출을 먼저 조사하고 어디서 승인을 다시 확
 - [보안 로그가 수집되고 있다는 것을 어떻게 검증할까?](./assurance/02-log-receipts/#decision-12)
 - [탐지율 95%라는 수치를 믿어도 될까?](./assurance/03-denominator/#decision-17)
 - [보안 시스템 두 개가 같은 위협을 탐지하면 더 안전할까?](./assurance/04-joint-misses/#decision-28)
+- [보안 예외는 언제부터 위험해질까?](./assurance/05-exception-expiry/#decision-32)
+- [지난 분기 동안 보안 통제가 정상적으로 작동했다고 어떻게 입증할까?](./assurance/06-quarter-evidence/#decision-36)
 
 ### [AI 에이전트 보안](./agents/)
 
@@ -72,6 +77,7 @@ description: 어떤 반출을 먼저 조사하고 어디서 승인을 다시 확
 - [사람이 승인하면 AI 에이전트의 실행을 신뢰할 수 있을까?](./agents/03-approval-drift/#decision-19)
 - [여러 AI 에이전트가 협업하면 권한은 어떻게 전달해야 할까?](./agents/04-delegation-chain/#decision-29)
 - [AI 에이전트가 실행한 작업은 어디까지 추적할 수 있을까?](./agents/05-trace-outcomes/#decision-30)
+- [AI 에이전트를 중지하면 이미 시작된 작업도 멈출까?](./agents/06-agent-stop/#decision-34)
 
 ## Elastic Stack에서 구현할 때
 
