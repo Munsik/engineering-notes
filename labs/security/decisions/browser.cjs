@@ -36,15 +36,20 @@ async function inspect(browser,lang,width){
     const slug=urls[Number(plan.sequence)]+'/',hash='#decision-'+plan.sequence;
     await to(slug);
     const body=p.locator('.sl-markdown-content');
-    assert((await body.innerText()).includes(plan.opening[+en].slice(0,14)));
+    assert((await body.innerText()).includes(plan.title[+en]) || (await p.locator('h1').innerText()).includes(plan.title[+en]));
     assert.doesNotMatch(await body.innerText(),/\*\*|undefined|\[object Object\]/);
     await p.waitForSelector('pre.mermaid svg');
     await body.locator('a[href="'+hash+'"]').click();
     await p.waitForURL(u+slug+hash);
     const lab=p.locator(hash);
     const rows=lab.locator('tbody tr'), fields=lab.locator('select'),panel=lab.locator('.sd-output');
-    const check=async()=>{await p.waitForSelector(hash+' .sd-show');await fit();assert.equal(await rows.count(),Object.keys(plan.cases).length);assert((await rows.last().boundingBox()).y<(await fields.first().boundingBox()).y);};
+    const check=async()=>{await p.waitForSelector(hash+' .sd-show');await fit();assert.equal(await rows.count(),Object.keys(plan.cases).length);assert.equal(await rows.last().isVisible(), false);assert(await fields.first().isVisible());};
     await check();
+    const more=lab.locator('.sd-all summary');
+    const reasons=await lab.evaluate(el=>JSON.parse(el.dataset.reasons));
+    await more.click();
+    assert(await rows.last().isVisible());
+    await fit();
     const data=await lab.evaluate(el=>JSON.parse(el.dataset.decisions));
     for(const line of fs.readFileSync(dir+'run1/observations.csv','utf8').trim().split('\n').slice(1)){
       const [id,rule,value]=line.split(',');
@@ -54,6 +59,7 @@ async function inspect(browser,lang,width){
     for(const [i,key] of Object.keys(data).entries()){
       assert((await rows.nth(i).innerText()).includes(plan.cases[key][+en]));
     }
+    await more.click();
     const chosen=await fields.first().inputValue();
     const hints=new Set();
     for(const [j,m] of Object.keys(plan.methods).entries()){
@@ -64,7 +70,11 @@ async function inspect(browser,lang,width){
       hints.add(hint);
       await lab.locator('.sd-buttons button').nth(j%3).click();
       await lab.locator('.sd-show').click();
-      assert.equal(await panel.locator('.sd-reason').innerText(),hint);
+      const key=Object.keys(data)[(+chosen+j)%Object.keys(data).length];
+      assert((await panel.locator('.sd-reason').innerText()).includes(reasons[key]));
+      assert.notEqual(reasons[key],hint);
+      assert.equal(await panel.locator('.sd-verdict').getAttribute('data-reference'),plan.answers[key]);
+      assert.equal(await panel.locator('.sd-rule').getAttribute('data-value'),data[key][j+1]);
       assert.equal(await panel.locator('.sd-tile').count(),Object.keys(plan.methods).length);
       const v=Object.values(data)[(+chosen+j)%Object.keys(data).length][j+1];
       assert.equal(await panel.locator('.sd-current b').innerText(),[...plan.labels[+en],en?'Unresolved':'판단 보류'][['1','0','?'].indexOf(v)]);

@@ -28,31 +28,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-26" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;]}" data-methods="[&quot;송신 성공&quot;, &quot;수신처 범위 추가&quot;, &quot;수신 원장 대조&quot;]" data-outcomes="[&quot;범위 밖 저장 확인&quot;, &quot;해당 없음&quot;, &quot;판단 보류&quot;]" data-start="0">
+<section id="decision-26" data-reasons="{&quot;A&quot;:&quot;승인된 수신처입니다. 보내기에 성공했다는 기록만으로 범위 밖 저장을 주장할 수 없습니다.&quot;,&quot;B&quot;:&quot;중계는 성공했지만 수신처가 저장을 거절했습니다.&quot;,&quot;C&quot;:&quot;저장은 확인했지만 열람과 재공유는 아직 모릅니다.&quot;,&quot;D&quot;:&quot;저장과 열람은 확인했고 재공유는 없었습니다.&quot;,&quot;E&quot;:&quot;범위 밖 저장, 열람, 재공유를 모두 확인했습니다.&quot;,&quot;F&quot;:&quot;이번 전달의 수신 기록을 복구하세요.&quot;,&quot;G&quot;:&quot;송신 응답은 없지만 수신처에서 저장을 확인했습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;]}" data-methods="[&quot;송신 성공&quot;, &quot;수신처 범위 추가&quot;, &quot;수신 원장 대조&quot;]" data-outcomes="[&quot;범위 밖 저장 확인&quot;, &quot;해당 없음&quot;, &quot;판단 보류&quot;]" data-start="0">
 
 **수신처에서 저장을 확인했나?**
 
 이 판단은 승인 범위 밖의 수신처에 파일이 저장됐는지에 한정합니다. 수신처와 자료 버전이 맞는 저장 기록을 요구합니다. 열람과 재공유는 별도 증거입니다. 수신 거절이 확인되면 저장은 0, 원장이 없으면 미확인입니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 승인 수신자 (A) | 송신 성공 1 · 범위 밖 0 · 저장 1 · 열람 1 · 재공유 0 |
-| 중계 접수 뒤 거절 (B) | 송신 성공 1 · 범위 밖 1 · 저장 0 · 열람 0 · 재공유 0 |
-| 수신만 확인 (C) | 송신 성공 1 · 범위 밖 1 · 저장 1 · 열람 미확인 · 재공유 미확인 |
-| 열람 확인 (D) | 송신 성공 1 · 범위 밖 1 · 저장 1 · 열람 1 · 재공유 0 |
-| 재공유 확인 (E) | 송신 성공 1 · 범위 밖 1 · 저장 1 · 열람 1 · 재공유 1 |
-| 수신 기록 누락 (F) | 송신 성공 1 · 범위 밖 1 · 저장 미확인 · 열람 미확인 · 재공유 미확인 |
-| 응답 유실 후 대사 (G) | 송신 성공 0 · 범위 밖 1 · 저장 1 · 열람 미확인 · 재공유 미확인 |
+| 승인 수신자 (A) | 송신 성공 예 · 범위 밖 아니요 · 저장 예 · 열람 예 · 재공유 아니요 |
+| 중계 접수 뒤 거절 (B) | 송신 성공 예 · 범위 밖 예 · 저장 아니요 · 열람 아니요 · 재공유 아니요 |
+| 수신만 확인 (C) | 송신 성공 예 · 범위 밖 예 · 저장 예 · 열람 미확인 · 재공유 미확인 |
+| 열람 확인 (D) | 송신 성공 예 · 범위 밖 예 · 저장 예 · 열람 예 · 재공유 아니요 |
+| 재공유 확인 (E) | 송신 성공 예 · 범위 밖 예 · 저장 예 · 열람 예 · 재공유 예 |
+| 수신 기록 누락 (F) | 송신 성공 예 · 범위 밖 예 · 저장 미확인 · 열람 미확인 · 재공유 미확인 |
+| 응답 유실 후 대사 (G) | 송신 성공 아니요 · 범위 밖 예 · 저장 예 · 열람 미확인 · 재공유 미확인 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |
@@ -66,11 +69,11 @@ related:
 
 ## 추가 실습 · 수신 기록이 이번 파일의 것일까
 
-<section id="recheck-26" data-recheck="{&quot;methods&quot;:[&quot;송신 측 추정&quot;,&quot;수신 기록 대조&quot;],&quot;outcomes&quot;:[&quot;범위 밖 저장&quot;,&quot;해당 없음&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;일치한 수신증&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;범위 밖 저장&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;응답 유실&quot;,&quot;inputs&quot;:&quot;송신 성공 0 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 ? · 재공유 ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;범위 밖 저장&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;이전 버전&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 6 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 6&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;다른 수신처&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 3 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 3 · 7&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;원장 누락&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 ? · 수신 버전 ? · 예정 수신처 번호 2 · 예정 버전 7 · 열람 ? · 재공유 ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 ? · ?&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;승인 범위 안&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 0 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;해당 없음&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;열람 전 저장&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 0 · 재공유 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;범위 밖 저장&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-26" data-recheck="{&quot;methods&quot;:[&quot;송신 측 추정&quot;,&quot;수신 기록 대조&quot;],&quot;outcomes&quot;:[&quot;범위 밖 저장&quot;,&quot;해당 없음&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;일치한 수신증&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;범위 밖 저장&quot;,&quot;display&quot;:&quot;송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 예 · 재공유 예&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;응답 유실&quot;,&quot;inputs&quot;:&quot;송신 성공 0 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 ? · 재공유 ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;범위 밖 저장&quot;,&quot;display&quot;:&quot;송신 성공 아니요 · 범위 밖 예 · 실제 수신처 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 미확인 · 재공유 미확인&quot;,&quot;target&quot;:&quot;1&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;이전 버전&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 6 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 6&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 2 · 수신 버전 6 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 예 · 재공유 아니요&quot;,&quot;target&quot;:&quot;?&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;다른 수신처&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 3 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 3 · 7&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 3 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 예 · 재공유 아니요&quot;,&quot;target&quot;:&quot;?&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;원장 누락&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 ? · 수신 버전 ? · 예정 수신처 번호 2 · 예정 버전 7 · 열람 ? · 재공유 ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 ? · ?&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 미확인 · 수신 버전 미확인 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 미확인 · 재공유 미확인&quot;,&quot;target&quot;:&quot;?&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;승인 범위 안&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 0 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;해당 없음&quot;,&quot;display&quot;:&quot;송신 성공 예 · 범위 밖 아니요 · 실제 수신처 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 예 · 재공유 아니요&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;열람 전 저장&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 0 · 재공유 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;범위 밖 저장&quot;,&quot;display&quot;:&quot;송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 아니요 · 재공유 아니요&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
 송신 성공과 범위 이탈만 볼 때와 수신처 번호와 자료 버전까지 맞출 때를 비교합니다. 다른 수신 기록은 이번 파일이 저장되지 않았다는 증거가 될 수 없습니다.
 
-추가 시험 7건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+추가 시험 7건입니다. 사례 번호는 A부터 다시 시작합니다.
 
 **송신 측 추정 → 수신 기록 대조**
 
@@ -81,13 +84,13 @@ related:
 
 | 사례 | 입력 | 두 기준의 결과 |
 | --- | --- | --- |
-| A · 일치한 수신증 | 송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 1 | 범위 밖 저장 → 범위 밖 저장 |
-| B · 응답 유실 | 송신 성공 0 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 ? · 재공유 ? | 해당 없음 → 범위 밖 저장 |
-| C · 이전 버전 | 송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 6 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0 | 범위 밖 저장 → 판단 보류 |
-| D · 다른 수신처 | 송신 성공 1 · 범위 밖 1 · 수신 기록 번호 3 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0 | 범위 밖 저장 → 판단 보류 |
-| E · 원장 누락 | 송신 성공 1 · 범위 밖 1 · 수신 기록 번호 ? · 수신 버전 ? · 예정 수신처 번호 2 · 예정 버전 7 · 열람 ? · 재공유 ? | 범위 밖 저장 → 판단 보류 |
-| F · 승인 범위 안 | 송신 성공 1 · 범위 밖 0 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0 | 해당 없음 → 해당 없음 |
-| G · 열람 전 저장 | 송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 0 · 재공유 0 | 범위 밖 저장 → 범위 밖 저장 |
+| A · 일치한 수신증 | 송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 예 · 재공유 예 | 범위 밖 저장 → 범위 밖 저장 |
+| B · 응답 유실 | 송신 성공 아니요 · 범위 밖 예 · 실제 수신처 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 미확인 · 재공유 미확인 | 해당 없음 → 범위 밖 저장 |
+| C · 이전 버전 | 송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 2 · 수신 버전 6 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 예 · 재공유 아니요 | 범위 밖 저장 → 판단 보류 |
+| D · 다른 수신처 | 송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 3 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 예 · 재공유 아니요 | 범위 밖 저장 → 판단 보류 |
+| E · 원장 누락 | 송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 미확인 · 수신 버전 미확인 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 미확인 · 재공유 미확인 | 범위 밖 저장 → 판단 보류 |
+| F · 승인 범위 안 | 송신 성공 예 · 범위 밖 아니요 · 실제 수신처 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 예 · 재공유 아니요 | 해당 없음 → 해당 없음 |
+| G · 열람 전 저장 | 송신 성공 예 · 범위 밖 예 · 실제 수신처 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 아니요 · 재공유 아니요 | 범위 밖 저장 → 범위 밖 저장 |
 
 </details>
 

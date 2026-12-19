@@ -1,7 +1,7 @@
 ---
 title: "Is watching for large downloads enough?"
 description: "Compare the largest download with distinct records sent to one recipient during a day."
-translatedFrom: ba283f435be4bda5b73937e2bc78d77bf3ba94f3
+translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
 head:
   - tag: script
     attrs:
@@ -25,25 +25,28 @@ An auditor gets 500 records in one download. A personal folder gets four deliver
 
 ## Conditions for the exercise
 
-<section id="decision-11" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Single transfer ≥100&quot;, &quot;Daily total ≥100&quot;, &quot;Out of scope and distinct ≥100&quot;]" data-outcomes="[&quot;Priority&quot;, &quot;Routine review&quot;, &quot;Unresolved&quot;]" data-start="0">
+<section id="decision-11" data-reasons="{&quot;A&quot;:&quot;All 500 records were within scope.&quot;,&quot;B&quot;:&quot;The transfer included 120 distinct out-of-scope records.&quot;,&quot;C&quot;:&quot;Four deliveries repeated the same 30 records. Still review the violation.&quot;,&quot;D&quot;:&quot;Exactly 100 distinct records meet the threshold.&quot;,&quot;E&quot;:&quot;Missing IDs prevent deduplication.&quot;,&quot;F&quot;:&quot;Deduplication leaves 80 records. Continue routine review.&quot;,&quot;G&quot;:&quot;One transfer contained 120 distinct out-of-scope records.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Single transfer ≥100&quot;, &quot;Daily total ≥100&quot;, &quot;Out of scope and distinct ≥100&quot;]" data-outcomes="[&quot;Priority&quot;, &quot;Routine review&quot;, &quot;Unresolved&quot;]" data-start="0">
 
-**Can you count distinct records per recipient??**
+**Can you count distinct records per recipient?**
 
-Group by day, user and recipient. Prioritize at least 100 distinct records outside approval. Totals include duplicates. Distinct counts are supplied after deduplication by record ID. Smaller violations still require separate review.
+Group deliveries by day, user and recipient. Sending the same 30 records four times gives 120 deliveries but only 30 distinct records. Prioritize transfers of at least 100 distinct records outside approval. Review smaller violations separately.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Approved audit (A) | Peak 500 · Total 500 · Distinct 500 · In scope 1 |
-| Four different batches (B) | Peak 30 · Total 120 · Distinct 120 · In scope 0 |
-| Same batch retried (C) | Peak 30 · Total 120 · Distinct 30 · In scope 0 |
-| Exact threshold (D) | Peak 60 · Total 100 · Distinct 100 · In scope 0 |
-| Missing identifiers (E) | Peak 20 · Total 120 · Distinct Unknown · In scope 0 |
-| Recount after recovery (F) | Peak 20 · Total 120 · Distinct 80 · In scope 0 |
-| Single export (G) | Peak 120 · Total 120 · Distinct 120 · In scope 0 |
+| Approved audit (A) | Largest batch 500 · Total 500 · Distinct 500 · In scope yes |
+| Four different batches (B) | Largest batch 30 · Total 120 · Distinct 120 · In scope no |
+| Same batch retried (C) | Largest batch 30 · Total 120 · Distinct 30 · In scope no |
+| Exact threshold (D) | Largest batch 60 · Total 100 · Distinct 100 · In scope no |
+| Missing identifiers (E) | Largest batch 20 · Total 120 · Distinct unknown · In scope no |
+| Recount after recovery (F) | Largest batch 20 · Total 120 · Distinct 80 · In scope no |
+| Single export (G) | Largest batch 120 · Total 120 · Distinct 120 · In scope no |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -66,7 +69,7 @@ A total of 120 without record IDs (E) leaves overlap unknown. Recovery (F) yield
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Can you count distinct records per recipient??"}
+  Z -->|Yes| A{"Can you count distinct records per recipient?"}
   A -->|Yes| B["Compare scope and threshold"]
   A -->|No| C["Recover IDs and transfer groups"]
 ```

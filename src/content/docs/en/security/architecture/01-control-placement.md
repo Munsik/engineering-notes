@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
 description: "An export was approved when the ledger released the records. Approval expired in the queue. Follow two jobs scheduled for 09:11 to decide where to check again."
-translatedFrom: f63786b91b0fff941aa34f8d4ca8b66f826960e2
+translatedFrom: b5de001feddbe55e553fbcc57810e9264b119530
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 One server holds the transaction ledger. Another service sends transaction records outside the organization. This quarter you can add one more approval check. Where would you put it?
 
-Follow a scheduled export through the queue.
+Follow one scheduled export through the queue. Compare the approval at two points, when the records are retrieved and when they are about to leave.
 
 - **09:01** An approved export request arrives.
 - **09:02** The ledger releases the records while approval is still valid.

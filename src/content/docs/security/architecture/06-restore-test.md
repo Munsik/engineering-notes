@@ -28,30 +28,33 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-35" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;백업 완료&quot;, &quot;복원 후 열림&quot;, &quot;마감 대사와 새 거래&quot;]" data-outcomes="[&quot;재개&quot;, &quot;재개 보류&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-35" data-reasons="{&quot;A&quot;:&quot;거래 내역과 잔액이 일치하고 새 거래도 저장됐습니다.&quot;,&quot;B&quot;:&quot;마감 거래 한 건이 빠졌습니다. 마감 시점이 맞는 사본으로 다시 복원하세요.&quot;,&quot;C&quot;:&quot;거래 내역은 맞지만 잔액은 80이 아닌 81입니다.&quot;,&quot;D&quot;:&quot;마감 내역은 맞아도 새 거래를 저장할 수 없습니다.&quot;,&quot;E&quot;:&quot;손상된 사본이 열리지 않습니다. 보존한 백업에서 다시 복원하세요.&quot;,&quot;F&quot;:&quot;다시 복원한 뒤 거래와 잔액을 대조하고 새 거래 저장까지 확인했습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;백업 완료&quot;, &quot;복원 후 열림&quot;, &quot;마감 대사와 새 거래&quot;]" data-outcomes="[&quot;재개&quot;, &quot;재개 보류&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **마감 거래와 잔액이 맞고 새 거래도 저장되는가?**
 
-이 가상 원장은 마감 거래 두 건과 잔액 80이 필요합니다. 백업을 복원한 뒤 거래 목록과 잔액을 각각 대조하고 5를 차감하는 시험 거래를 저장합니다. 마지막 열은 새 거래와 잔액 변경이 함께 저장됐는지 보여 줍니다. 업무 재개에는 모든 확인이 필요합니다.
+복원한 원장에 마감 거래 두 건이 정확히 남아 있고 잔액은 80이어야 합니다. 5를 차감하는 시험 거래와 새 잔액 75까지 함께 저장돼야 읽기와 쓰기를 재개합니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 정상 마감 (A) | 백업 완료 1 · 복원 후 열림 1 · 거래 일치 1 · 잔액 일치 1 · 시험 거래 성공 1 |
-| 마감 전 사본 (B) | 백업 완료 1 · 복원 후 열림 1 · 거래 일치 0 · 잔액 일치 0 · 시험 거래 성공 1 |
-| 잘못된 잔액 (C) | 백업 완료 1 · 복원 후 열림 1 · 거래 일치 1 · 잔액 일치 0 · 시험 거래 성공 1 |
-| 쓰기 제한 (D) | 백업 완료 1 · 복원 후 열림 1 · 거래 일치 1 · 잔액 일치 1 · 시험 거래 성공 0 |
-| 손상된 사본 (E) | 백업 완료 1 · 복원 후 열림 0 · 거래 일치 미확인 · 잔액 일치 미확인 · 시험 거래 성공 미확인 |
-| 정상 사본으로 재시도 (F) | 백업 완료 1 · 복원 후 열림 1 · 거래 일치 1 · 잔액 일치 1 · 시험 거래 성공 1 |
+| 정상 마감 (A) | 백업 완료 예 · 복원 후 열림 예 · 거래 일치 예 · 잔액 일치 예 · 시험 거래 성공 예 |
+| 마감 전 사본 (B) | 백업 완료 예 · 복원 후 열림 예 · 거래 일치 아니요 · 잔액 일치 아니요 · 시험 거래 성공 예 |
+| 잘못된 잔액 (C) | 백업 완료 예 · 복원 후 열림 예 · 거래 일치 예 · 잔액 일치 아니요 · 시험 거래 성공 예 |
+| 쓰기 제한 (D) | 백업 완료 예 · 복원 후 열림 예 · 거래 일치 예 · 잔액 일치 예 · 시험 거래 성공 아니요 |
+| 손상된 사본 (E) | 백업 완료 예 · 복원 후 열림 아니요 · 거래 일치 미확인 · 잔액 일치 미확인 · 시험 거래 성공 미확인 |
+| 정상 사본으로 재시도 (F) | 백업 완료 예 · 복원 후 열림 예 · 거래 일치 예 · 잔액 일치 예 · 시험 거래 성공 예 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 6건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 6건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (6건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |
@@ -65,7 +68,7 @@ related:
 
 ## 추가 실습 · 잔액도 건수도 같은데 거래가 다르다면
 
-<section id="recheck-35" data-recheck="{&quot;methods&quot;:[&quot;건수·잔액·쓰기&quot;,&quot;거래별 대조 포함&quot;],&quot;outcomes&quot;:[&quot;재개 조건 충족&quot;,&quot;재개 보류&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;마감 명세대로 복원&quot;,&quot;inputs&quot;:&quot;첫 거래 100 · 둘째 거래 -20&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;복원 내역 100, -20 · 잔액 변화 80 → 75&quot;,&quot;reference&quot;:&quot;재개 조건 충족&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;같은 잔액의 다른 거래&quot;,&quot;inputs&quot;:&quot;첫 거래 90 · 둘째 거래 -10&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;복원 내역 90, -10 · 잔액 변화 80 → 75&quot;,&quot;reference&quot;:&quot;재개 보류&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;정상 입력으로 재시험&quot;,&quot;inputs&quot;:&quot;첫 거래 100 · 둘째 거래 -20&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;복원 내역 100, -20 · 잔액 변화 80 → 75&quot;,&quot;reference&quot;:&quot;재개 조건 충족&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-35" data-recheck="{&quot;methods&quot;:[&quot;건수·잔액·쓰기&quot;,&quot;거래별 대조 포함&quot;],&quot;outcomes&quot;:[&quot;재개 조건 충족&quot;,&quot;재개 보류&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;마감 명세대로 복원&quot;,&quot;inputs&quot;:&quot;첫 거래 100 · 둘째 거래 -20&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;복원 내역 100, -20 · 잔액 변화 80 → 75&quot;,&quot;reference&quot;:&quot;재개 조건 충족&quot;,&quot;display&quot;:&quot;첫 거래 100 · 둘째 거래 -20&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;같은 잔액의 다른 거래&quot;,&quot;inputs&quot;:&quot;첫 거래 90 · 둘째 거래 -10&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;복원 내역 90, -10 · 잔액 변화 80 → 75&quot;,&quot;reference&quot;:&quot;재개 보류&quot;,&quot;display&quot;:&quot;첫 거래 90 · 둘째 거래 -10&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;정상 입력으로 재시험&quot;,&quot;inputs&quot;:&quot;첫 거래 100 · 둘째 거래 -20&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;복원 내역 100, -20 · 잔액 변화 80 → 75&quot;,&quot;reference&quot;:&quot;재개 조건 충족&quot;,&quot;display&quot;:&quot;첫 거래 100 · 둘째 거래 -20&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
 새 임시 파일에 두 거래를 저장하고 각각 백업한 뒤 별도 파일에 복원했습니다. 마감 명세는 +100과 −20입니다. 먼저 두 건, 잔액 80, 시험 거래 −5와 잔액 75가 다시 열어도 남는지 봅니다. 다음은 마감 거래별 금액까지 확인합니다.
 

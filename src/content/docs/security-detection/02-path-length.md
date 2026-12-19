@@ -24,32 +24,35 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-03" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;0&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;]}" data-methods="[&quot;세 곳 이상 경유&quot;, &quot;권한 확대와 범위 이탈&quot;, &quot;범위 밖 원본 조회&quot;]" data-outcomes="[&quot;즉시 조사&quot;, &quot;별도 분류&quot;, &quot;판단 보류&quot;]" data-start="0">
+<section id="decision-03" data-reasons="{&quot;A&quot;:&quot;네 곳을 거쳤지만 승인 범위 안에서 읽었습니다.&quot;,&quot;B&quot;:&quot;한 번만 거쳤어도 지원 계정이 범위 밖의 원본을 읽었습니다.&quot;,&quot;C&quot;:&quot;권한은 늘었지만 원본을 읽지 않았습니다. 부여한 권한을 검토하세요.&quot;,&quot;D&quot;:&quot;늘어난 권한으로 범위 밖의 원본을 읽었습니다.&quot;,&quot;E&quot;:&quot;원본 조회 기록을 복구해 실제 열람 여부를 확인하세요.&quot;,&quot;F&quot;:&quot;재시도가 차단돼 원본을 읽지 못했습니다. 시도는 따로 기록하세요.&quot;,&quot;G&quot;:&quot;긴급 점검에서 승인된 자료만 읽었습니다.&quot;,&quot;H&quot;:&quot;복원한 기록에서 범위 밖 조회를 확인했습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;0&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;]}" data-methods="[&quot;세 곳 이상 경유&quot;, &quot;권한 확대와 범위 이탈&quot;, &quot;범위 밖 원본 조회&quot;]" data-outcomes="[&quot;즉시 조사&quot;, &quot;별도 분류&quot;, &quot;판단 보류&quot;]" data-start="0">
 
 **원본 조회가 확인됐나?**
 
-이번 조사 대상은 허용 범위 밖의 원본을 실제로 읽은 건입니다. 원본에 새로 접근할 수 있게 된 계정도 점검하되, 권한만 생겼다면 권한 검토로 넘깁니다. 요청 하나가 시스템 사이를 한 번 이동할 때마다 1회로 셉니다.
+이번에는 승인 범위를 벗어나 급여 원본을 실제로 읽은 경우부터 조사합니다. 권한만 생겼다면 별도로 검토합니다. 요청이 한 시스템에서 다른 시스템으로 넘어갈 때마다 경유 횟수를 하나씩 셉니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 정기 보고 (A) | 경유 횟수 4 · 권한 확대 0 · 범위 밖 0 · 원본 읽음 1 |
-| 지원 계정 조회 (B) | 경유 횟수 1 · 권한 확대 0 · 범위 밖 1 · 원본 읽음 1 |
-| 추가 권한 부여 (C) | 경유 횟수 4 · 권한 확대 1 · 범위 밖 1 · 원본 읽음 0 |
-| 추가 권한 사용 (D) | 경유 횟수 4 · 권한 확대 1 · 범위 밖 1 · 원본 읽음 1 |
-| 조회 기록 누락 (E) | 경유 횟수 1 · 권한 확대 0 · 범위 밖 1 · 원본 읽음 미확인 |
-| 차단된 재시도 (F) | 경유 횟수 1 · 권한 확대 0 · 범위 밖 1 · 원본 읽음 0 |
-| 승인된 긴급 점검 (G) | 경유 횟수 2 · 권한 확대 1 · 범위 밖 0 · 원본 읽음 1 |
-| 기록 복원 후 확인 (H) | 경유 횟수 1 · 권한 확대 0 · 범위 밖 1 · 원본 읽음 1 |
+| 정기 보고 (A) | 경유 횟수 4 · 권한 확대 아니요 · 범위 밖 아니요 · 원본 읽음 예 |
+| 지원 계정 조회 (B) | 경유 횟수 1 · 권한 확대 아니요 · 범위 밖 예 · 원본 읽음 예 |
+| 추가 권한 부여 (C) | 경유 횟수 4 · 권한 확대 예 · 범위 밖 예 · 원본 읽음 아니요 |
+| 추가 권한 사용 (D) | 경유 횟수 4 · 권한 확대 예 · 범위 밖 예 · 원본 읽음 예 |
+| 조회 기록 누락 (E) | 경유 횟수 1 · 권한 확대 아니요 · 범위 밖 예 · 원본 읽음 미확인 |
+| 차단된 재시도 (F) | 경유 횟수 1 · 권한 확대 아니요 · 범위 밖 예 · 원본 읽음 아니요 |
+| 승인된 긴급 점검 (G) | 경유 횟수 2 · 권한 확대 예 · 범위 밖 아니요 · 원본 읽음 예 |
+| 기록 복원 후 확인 (H) | 경유 횟수 1 · 권한 확대 아니요 · 범위 밖 예 · 원본 읽음 예 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (8건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

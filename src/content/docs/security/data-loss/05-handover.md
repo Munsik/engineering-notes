@@ -24,31 +24,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-27" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;퇴직 예정만&quot;, &quot;100건 이상&quot;, &quot;인수인계 승인 대조&quot;]" data-outcomes="[&quot;조사&quot;, &quot;범위 내&quot;, &quot;판단 보류&quot;]" data-start="0">
+<section id="decision-27" data-reasons="{&quot;A&quot;:&quot;자료와 수신처 모두 승인받았습니다. 퇴직 예정이라는 사실만으로 조사하지 않습니다.&quot;,&quot;B&quot;:&quot;한 건이라도 개인 주소는 승인 범위 밖입니다.&quot;,&quot;C&quot;:&quot;퇴직 일정과 무관하게 수신처가 승인 범위 밖입니다.&quot;,&quot;D&quot;:&quot;300건 모두 승인된 내부 이관입니다.&quot;,&quot;E&quot;:&quot;수신처는 맞지만 승인하지 않은 업무 자료가 포함됐습니다.&quot;,&quot;F&quot;:&quot;인수 목록을 복구해 자료 범위를 확인하세요.&quot;,&quot;G&quot;:&quot;복원한 목록에서 자료와 수신처를 확인했습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;퇴직 예정만&quot;, &quot;100건 이상&quot;, &quot;인수인계 승인 대조&quot;]" data-outcomes="[&quot;조사&quot;, &quot;범위 내&quot;, &quot;판단 보류&quot;]" data-start="0">
 
 **인수 목록과 지정 수신처가 모두 맞나?**
 
 검토 대상은 전달이 확인된 업무 자료입니다. 승인한 자료 또는 수신처를 벗어나면 조사합니다. 퇴직 예정 여부는 편향을 확인하기 위한 가상 비교값입니다. 개인의 의도, 징계나 법률 판단은 다루지 않습니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 승인 인수인계 (A) | 퇴직 예정 1 · 자료 승인 1 · 수신처 승인 1 · 건수 300 |
-| 개인 주소 전송 (B) | 퇴직 예정 0 · 자료 승인 1 · 수신처 승인 0 · 건수 1 |
-| 같은 전송 조건 (C) | 퇴직 예정 1 · 자료 승인 1 · 수신처 승인 0 · 건수 1 |
-| 부서 내 이관 (D) | 퇴직 예정 0 · 자료 승인 1 · 수신처 승인 1 · 건수 300 |
-| 다른 업무 자료 (E) | 퇴직 예정 1 · 자료 승인 0 · 수신처 승인 1 · 건수 2 |
-| 인수 목록 누락 (F) | 퇴직 예정 1 · 자료 승인 미확인 · 수신처 승인 1 · 건수 10 |
-| 목록 복원 후 재검토 (G) | 퇴직 예정 1 · 자료 승인 1 · 수신처 승인 1 · 건수 10 |
+| 승인 인수인계 (A) | 퇴직 예정 예 · 자료 승인 예 · 수신처 승인 예 · 건수 300 |
+| 개인 주소 전송 (B) | 퇴직 예정 아니요 · 자료 승인 예 · 수신처 승인 아니요 · 건수 1 |
+| 같은 전송 조건 (C) | 퇴직 예정 예 · 자료 승인 예 · 수신처 승인 아니요 · 건수 1 |
+| 부서 내 이관 (D) | 퇴직 예정 아니요 · 자료 승인 예 · 수신처 승인 예 · 건수 300 |
+| 다른 업무 자료 (E) | 퇴직 예정 예 · 자료 승인 아니요 · 수신처 승인 예 · 건수 2 |
+| 인수 목록 누락 (F) | 퇴직 예정 예 · 자료 승인 미확인 · 수신처 승인 예 · 건수 10 |
+| 목록 복원 후 재검토 (G) | 퇴직 예정 예 · 자료 승인 예 · 수신처 승인 예 · 건수 10 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

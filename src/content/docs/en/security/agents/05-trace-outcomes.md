@@ -1,7 +1,7 @@
 ---
 title: "How far can you trace an AI agent’s work?"
 description: "Match an agent’s completion claim to the tool response and business ledger."
-translatedFrom: fa42fc3e948d5e4ac0151671fd02c1d8bdef7413
+translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
 head:
   - tag: script
     attrs:
@@ -25,25 +25,28 @@ An agent announces a refund. There are two tool calls and no reply to the first.
 
 ## Conditions for the exercise
 
-<section id="decision-30" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Agent message&quot;, &quot;Tool response&quot;, &quot;Linked ledger&quot;]" data-outcomes="[&quot;Single refund proven&quot;, &quot;Criteria failed&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-30" data-reasons="{&quot;A&quot;:&quot;One refund matches the request ID.&quot;,&quot;B&quot;:&quot;The message says complete but the closed ledger shows no refund. Check settlement.&quot;,&quot;C&quot;:&quot;Two refunds posted. Stop retries and investigate the duplicate.&quot;,&quot;D&quot;:&quot;One refund posted despite the lost response.&quot;,&quot;E&quot;:&quot;Link the refund to this request before counting it.&quot;,&quot;F&quot;:&quot;Pause retries until the ledger can be checked.&quot;,&quot;G&quot;:&quot;The restored ledger confirms exactly one refund.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Agent message&quot;, &quot;Tool response&quot;, &quot;Linked ledger&quot;]" data-outcomes="[&quot;Single refund proven&quot;, &quot;Criteria failed&quot;, &quot;Unresolved&quot;]" data-start="1">
 
-**Is exactly one refund linked to this request??**
+**Is exactly one refund linked to this request?**
 
 Link the request, actor and tool call to the same business operation. Require exactly one refund for that request in the closed ledger. Tool replies are intermediate evidence. An unavailable ledger leaves the count unknown.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Normal refund (A) | Completion message 1 · Tool success 1 · Linked request 1 · Ledger count 1 |
-| Accepted for processing (B) | Completion message 1 · Tool success 1 · Linked request 1 · Ledger count 0 |
-| Duplicate retry (C) | Completion message 1 · Tool success 1 · Linked request 1 · Ledger count 2 |
-| Lost response (D) | Completion message 0 · Tool success 0 · Linked request 1 · Ledger count 1 |
-| Missing link (E) | Completion message 1 · Tool success 1 · Linked request Unknown · Ledger count 1 |
-| Ledger unavailable (F) | Completion message 1 · Tool success 1 · Linked request 1 · Ledger count Unknown |
-| Recovery check (G) | Completion message 1 · Tool success 1 · Linked request 1 · Ledger count 1 |
+| Normal refund (A) | Completion message yes · Tool success yes · Linked request yes · Ledger count 1 |
+| Accepted for processing (B) | Completion message yes · Tool success yes · Linked request yes · Ledger count 0 |
+| Duplicate retry (C) | Completion message yes · Tool success yes · Linked request yes · Ledger count 2 |
+| Lost response (D) | Completion message no · Tool success no · Linked request yes · Ledger count 1 |
+| Missing link (E) | Completion message yes · Tool success yes · Linked request unknown · Ledger count 1 |
+| Ledger unavailable (F) | Completion message yes · Tool success yes · Linked request yes · Ledger count unknown |
+| Recovery check (G) | Completion message yes · Tool success yes · Linked request yes · Ledger count 1 |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -66,7 +69,7 @@ The lost reply (D) has neither intermediate signal but one linked refund. A miss
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is exactly one refund linked to this request??"}
+  Z -->|Yes| A{"Is exactly one refund linked to this request?"}
   A -->|Yes| B["Verify the customer credit"]
   A -->|No| C["Pause retries and resolve gaps or duplicates"]
 ```

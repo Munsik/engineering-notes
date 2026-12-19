@@ -24,31 +24,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-30" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;완료 안내&quot;, &quot;성공 응답&quot;, &quot;요청과 원장 대사&quot;]" data-outcomes="[&quot;단일 처리 입증&quot;, &quot;입증 조건 불충족&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-30" data-reasons="{&quot;A&quot;:&quot;요청 번호와 연결된 환불을 한 건 확인했습니다.&quot;,&quot;B&quot;:&quot;완료 안내가 나갔지만 마감 원장에 환불이 없습니다. 지급 상태를 확인하세요.&quot;,&quot;C&quot;:&quot;두 건이 반영됐습니다. 추가 재시도를 중지하고 중복분을 확인하세요.&quot;,&quot;D&quot;:&quot;응답은 유실됐지만 원장에서 환불 한 건을 확인했습니다.&quot;,&quot;E&quot;:&quot;한 건이 있어도 이번 요청의 환불인지 연결해야 합니다.&quot;,&quot;F&quot;:&quot;원장을 다시 조회하기 전까지 재전송을 보류하세요.&quot;,&quot;G&quot;:&quot;복구한 원장에서 한 건만 확인했습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;완료 안내&quot;, &quot;성공 응답&quot;, &quot;요청과 원장 대사&quot;]" data-outcomes="[&quot;단일 처리 입증&quot;, &quot;입증 조건 불충족&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **한 요청에 연결된 환불이 정확히 한 건인가?**
 
 요청과 실행 주체, 도구 호출이 같은 업무로 연결되고 마감된 원장에 그 요청의 환불이 정확히 한 건이어야 합니다. 도구 응답은 중간 기록입니다. 건수 미확인은 원장이 열리지 않은 경우입니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 정상 환불 (A) | 완료 안내 1 · 도구 성공 응답 1 · 요청 연결 1 · 원장 건수 1 |
-| 처리 대기 접수 (B) | 완료 안내 1 · 도구 성공 응답 1 · 요청 연결 1 · 원장 건수 0 |
-| 중복 재시도 (C) | 완료 안내 1 · 도구 성공 응답 1 · 요청 연결 1 · 원장 건수 2 |
-| 응답 유실 (D) | 완료 안내 0 · 도구 성공 응답 0 · 요청 연결 1 · 원장 건수 1 |
-| 연결 키 누락 (E) | 완료 안내 1 · 도구 성공 응답 1 · 요청 연결 미확인 · 원장 건수 1 |
-| 원장 조회 장애 (F) | 완료 안내 1 · 도구 성공 응답 1 · 요청 연결 1 · 원장 건수 미확인 |
-| 복구 뒤 확인 (G) | 완료 안내 1 · 도구 성공 응답 1 · 요청 연결 1 · 원장 건수 1 |
+| 정상 환불 (A) | 완료 안내 예 · 도구 성공 응답 예 · 요청 연결 예 · 원장 건수 1 |
+| 처리 대기 접수 (B) | 완료 안내 예 · 도구 성공 응답 예 · 요청 연결 예 · 원장 건수 0 |
+| 중복 재시도 (C) | 완료 안내 예 · 도구 성공 응답 예 · 요청 연결 예 · 원장 건수 2 |
+| 응답 유실 (D) | 완료 안내 아니요 · 도구 성공 응답 아니요 · 요청 연결 예 · 원장 건수 1 |
+| 연결 키 누락 (E) | 완료 안내 예 · 도구 성공 응답 예 · 요청 연결 미확인 · 원장 건수 1 |
+| 원장 조회 장애 (F) | 완료 안내 예 · 도구 성공 응답 예 · 요청 연결 예 · 원장 건수 미확인 |
+| 복구 뒤 확인 (G) | 완료 안내 예 · 도구 성공 응답 예 · 요청 연결 예 · 원장 건수 1 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

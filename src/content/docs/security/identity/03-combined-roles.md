@@ -18,37 +18,40 @@ related:
   - security/identity/01-account-cutoff
 ---
 
-구매팀 직원이 구매 요청을 올립니다. 결재자가 휴가를 가면서 같은 직원이 대결 계정도 맡았습니다. 계정 두 개에 역할을 하나씩만 부여했다면 직무 분리 검사를 통과할까요?
+구매팀 직원이 구매 요청을 올립니다. 결재자가 휴가를 가면서 이 직원은 결재자를 대신해 승인할 수 있는 계정도 맡았습니다. 이를 대결 계정이라고 합니다. 계정 두 개에 역할을 하나씩만 부여했다면 직무 분리 검사를 통과할까요?
 
 [사례별로 직접 판단하기](#decision-23) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/plan.json)
 
 ## 실습에서 확인할 조건
 
-<section id="decision-23" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;계정 번호만&quot;, &quot;사람 기준&quot;, &quot;사람과 대상 및 기간&quot;]" data-outcomes="[&quot;충돌&quot;, &quot;충돌 없음&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-23" data-reasons="{&quot;A&quot;:&quot;한 사람에게 같은 대상의 기안과 승인 권한이 동시에 있습니다.&quot;,&quot;B&quot;:&quot;계정은 달라도 두 권한을 같은 사람이 동시에 쓸 수 있습니다.&quot;,&quot;C&quot;:&quot;서로 다른 사람이 두 역할을 맡고 있습니다.&quot;,&quot;D&quot;:&quot;두 역할로 처리할 수 있는 사업장이 다릅니다.&quot;,&quot;E&quot;:&quot;역할을 사용할 수 있는 기간이 겹치지 않습니다.&quot;,&quot;F&quot;:&quot;계정 소유자를 확인해 동일인인지 대조하세요.&quot;,&quot;G&quot;:&quot;두 계정이 같은 사람에게 연결됐고 대상과 기간이 겹칩니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;계정 번호만&quot;, &quot;사람 기준&quot;, &quot;사람과 대상 및 기간&quot;]" data-outcomes="[&quot;충돌&quot;, &quot;충돌 없음&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **한 사람이 두 권한을 동시에 행사할 수 있나?**
 
 한 행은 두 역할의 조합입니다. 같은 사람이 같은 구매 범위에서 동시에 기안과 승인을 할 수 있으면 충돌입니다. 기안권과 승인권이 각각 있다고 가정합니다. 실제로 자기 요청을 승인했는지는 별도 거래 기록이 필요합니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 한 계정의 두 역할 (A) | 같은 계정 1 · 같은 사람 1 · 대상 겹침 1 · 기간 겹침 1 |
-| 대결 계정 (B) | 같은 계정 0 · 같은 사람 1 · 대상 겹침 1 · 기간 겹침 1 |
-| 서로 다른 담당자 (C) | 같은 계정 0 · 같은 사람 0 · 대상 겹침 1 · 기간 겹침 1 |
-| 다른 사업장 (D) | 같은 계정 0 · 같은 사람 1 · 대상 겹침 0 · 기간 겹침 1 |
-| 인사 이동 뒤 정리 (E) | 같은 계정 0 · 같은 사람 1 · 대상 겹침 1 · 기간 겹침 0 |
-| 계정 연결 누락 (F) | 같은 계정 0 · 같은 사람 미확인 · 대상 겹침 1 · 기간 겹침 1 |
-| 연결 복구 후 재검토 (G) | 같은 계정 0 · 같은 사람 1 · 대상 겹침 1 · 기간 겹침 1 |
+| 한 계정의 두 역할 (A) | 같은 계정 예 · 같은 사람 예 · 대상 겹침 예 · 기간 겹침 예 |
+| 대결 계정 (B) | 같은 계정 아니요 · 같은 사람 예 · 대상 겹침 예 · 기간 겹침 예 |
+| 서로 다른 담당자 (C) | 같은 계정 아니요 · 같은 사람 아니요 · 대상 겹침 예 · 기간 겹침 예 |
+| 다른 사업장 (D) | 같은 계정 아니요 · 같은 사람 예 · 대상 겹침 아니요 · 기간 겹침 예 |
+| 인사 이동 뒤 정리 (E) | 같은 계정 아니요 · 같은 사람 예 · 대상 겹침 예 · 기간 겹침 아니요 |
+| 계정 연결 누락 (F) | 같은 계정 아니요 · 같은 사람 미확인 · 대상 겹침 예 · 기간 겹침 예 |
+| 연결 복구 후 재검토 (G) | 같은 계정 아니요 · 같은 사람 예 · 대상 겹침 예 · 기간 겹침 예 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

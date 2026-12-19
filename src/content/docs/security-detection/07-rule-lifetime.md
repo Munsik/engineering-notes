@@ -28,31 +28,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-31" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;최근 경보 존재&quot;, &quot;위반 시험 통과&quot;, &quot;필드와 정상 및 예외 확인&quot;]" data-outcomes="[&quot;유지&quot;, &quot;수정 후 재시험&quot;, &quot;판단 보류&quot;]" data-start="0">
+<section id="decision-31" data-reasons="{&quot;A&quot;:&quot;최근 경보가 없어도 위반과 정상을 구분했고 예외도 유효합니다.&quot;,&quot;B&quot;:&quot;수신처가 비어 위반을 놓쳤습니다. 필드 변환을 확인하세요.&quot;,&quot;C&quot;:&quot;만료된 예외를 정리하고 위반 시험을 다시 실행하세요.&quot;,&quot;D&quot;:&quot;새로 허용한 정상 업무에도 경보가 발생했습니다.&quot;,&quot;E&quot;:&quot;예외의 결재 내역을 먼저 복구하세요.&quot;,&quot;F&quot;:&quot;복원 후 위반에만 경보가 발생했고 예외도 유효합니다.&quot;,&quot;G&quot;:&quot;두 시험을 통과했지만 유효하지 않은 예외가 남았습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;최근 경보 존재&quot;, &quot;위반 시험 통과&quot;, &quot;필드와 정상 및 예외 확인&quot;]" data-outcomes="[&quot;유지&quot;, &quot;수정 후 재시험&quot;, &quot;판단 보류&quot;]" data-start="0">
 
 **현재 업무에서 위반과 정상을 구분하고 예외의 근거도 확인했는가?**
 
 첫 표는 배포 전 시험 결과를 가정한 사례입니다. 실제 필드 변환과 로컬 룰 실행은 뒤의 추가 시험에서 확인합니다. 필요한 필드가 채워지고 위반 시험이 경보를 내며 정상 시험은 조용해야 합니다. 사용 중인 예외의 근거도 모두 유효해야 유지합니다. 경보 수는 최근 운영 상황을 가정한 값입니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 조용한 정상 기간 (A) | 최근 경보 수 0 · 필드 충족 1 · 위반 탐지 1 · 정상 무경보 1 · 예외 유효 1 |
-| 수신처 필드 변경 (B) | 최근 경보 수 0 · 필드 충족 0 · 위반 탐지 0 · 정상 무경보 1 · 예외 유효 1 |
-| 만료 예외 잔존 (C) | 최근 경보 수 8 · 필드 충족 1 · 위반 탐지 0 · 정상 무경보 1 · 예외 유효 0 |
-| 신규 정상 업무 (D) | 최근 경보 수 8 · 필드 충족 1 · 위반 탐지 1 · 정상 무경보 0 · 예외 유효 1 |
-| 예외 결재 확인 중 (E) | 최근 경보 수 1 · 필드 충족 1 · 위반 탐지 1 · 정상 무경보 1 · 예외 유효 미확인 |
-| 복원 후 재시험 (F) | 최근 경보 수 1 · 필드 충족 1 · 위반 탐지 1 · 정상 무경보 1 · 예외 유효 1 |
-| 누적 예외 발견 (G) | 최근 경보 수 1 · 필드 충족 1 · 위반 탐지 1 · 정상 무경보 1 · 예외 유효 0 |
+| 조용한 정상 기간 (A) | 최근 경보 수 0 · 필드 충족 예 · 위반 탐지 예 · 정상 무경보 예 · 예외 유효 예 |
+| 수신처 필드 변경 (B) | 최근 경보 수 0 · 필드 충족 아니요 · 위반 탐지 아니요 · 정상 무경보 예 · 예외 유효 예 |
+| 만료 예외 잔존 (C) | 최근 경보 수 8 · 필드 충족 예 · 위반 탐지 아니요 · 정상 무경보 예 · 예외 유효 아니요 |
+| 신규 정상 업무 (D) | 최근 경보 수 8 · 필드 충족 예 · 위반 탐지 예 · 정상 무경보 아니요 · 예외 유효 예 |
+| 예외 결재 확인 중 (E) | 최근 경보 수 1 · 필드 충족 예 · 위반 탐지 예 · 정상 무경보 예 · 예외 유효 미확인 |
+| 복원 후 재시험 (F) | 최근 경보 수 1 · 필드 충족 예 · 위반 탐지 예 · 정상 무경보 예 · 예외 유효 예 |
+| 누적 예외 발견 (G) | 최근 경보 수 1 · 필드 충족 예 · 위반 탐지 예 · 정상 무경보 예 · 예외 유효 아니요 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |
@@ -66,9 +69,9 @@ related:
 
 ## 추가 실습 · 같은 이벤트로 수신처 필드만 바꿔 보기
 
-<section id="recheck-31" data-recheck="{&quot;methods&quot;:[&quot;정상 무경보&quot;,&quot;필드와 두 사건 대조&quot;],&quot;outcomes&quot;:[&quot;통과&quot;,&quot;재시험&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;기존 매핑&quot;,&quot;inputs&quot;:&quot;읽을 필드 dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;누락 필드 0 · 경보 ID V&quot;,&quot;reference&quot;:&quot;통과&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;잘못된 매핑&quot;,&quot;inputs&quot;:&quot;읽을 필드 recipient&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;누락 필드 2 · 경보 ID 없음&quot;,&quot;reference&quot;:&quot;재시험&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;매핑 복원&quot;,&quot;inputs&quot;:&quot;읽을 필드 dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;누락 필드 0 · 경보 ID V&quot;,&quot;reference&quot;:&quot;통과&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-31" data-recheck="{&quot;methods&quot;:[&quot;정상 무경보&quot;,&quot;필드와 두 사건 대조&quot;],&quot;outcomes&quot;:[&quot;통과&quot;,&quot;재시험&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;기존 매핑&quot;,&quot;inputs&quot;:&quot;읽을 필드 dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;누락 필드 0 · 경보 ID V&quot;,&quot;reference&quot;:&quot;통과&quot;,&quot;display&quot;:&quot;읽을 필드 dest&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;잘못된 매핑&quot;,&quot;inputs&quot;:&quot;읽을 필드 recipient&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;누락 필드 2 · 경보 ID 없음&quot;,&quot;reference&quot;:&quot;재시험&quot;,&quot;display&quot;:&quot;읽을 필드 recipient&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;매핑 복원&quot;,&quot;inputs&quot;:&quot;읽을 필드 dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;누락 필드 0 · 경보 ID V&quot;,&quot;reference&quot;:&quot;통과&quot;,&quot;display&quot;:&quot;읽을 필드 dest&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
-같은 JSON 두 줄을 매번 다시 읽었습니다. 정상 N은 dest 값이 internal이고 위반 V는 external입니다. 읽을 필드만 바꾸고 SQLite에서 목적지가 external인 이벤트의 ID를 조회했습니다. 첫 기준은 정상 경보가 없는지만 봅니다. 다음 기준은 필드가 모두 채워지고 V만 경보에 있어야 통과합니다.
+원문 두 줄에 수신처를 담은 항목은 dest입니다. recipient는 원문에 없습니다. 정상 사건 N의 수신처는 내부(internal), 위반 사건 V는 외부(external)입니다. 읽을 항목만 바꿔 SQLite에서 외부 수신처를 찾습니다. 처음에는 N에 경보가 없는지만 봅니다. 다음에는 두 수신처가 모두 읽히고 V에만 경보가 나야 통과합니다.
 
 추가 시험 3건입니다. 사례 번호는 A부터 다시 시작합니다.
 

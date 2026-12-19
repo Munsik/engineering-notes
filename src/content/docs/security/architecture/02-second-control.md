@@ -28,26 +28,29 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-21" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;첫 장치만&quot;, &quot;둘째 장치만&quot;, &quot;두 장치 병행&quot;]" data-outcomes="[&quot;차단&quot;, &quot;통과&quot;, &quot;판단 보류&quot;]" data-start="3">
+<section id="decision-21" data-reasons="{&quot;A&quot;:&quot;두 장치가 같은 요청을 감지했습니다. 차단은 한 건으로 셉니다.&quot;,&quot;B&quot;:&quot;같은 예약 전송에 두 장치가 모두 반응했습니다.&quot;,&quot;C&quot;:&quot;구형 연동은 첫 장치만 감지했습니다.&quot;,&quot;D&quot;:&quot;신규 연동은 둘째 장치만 감지했습니다. 첫 장치만 쓰면 이 요청을 놓칩니다.&quot;,&quot;E&quot;:&quot;공통 장애로 두 장치 모두 전송을 막지 못했습니다.&quot;,&quot;F&quot;:&quot;두 장치 모두 이 파일 형식을 감지하지 못했습니다.&quot;,&quot;G&quot;:&quot;첫 장치는 놓쳤습니다. 병행 결과를 판단하려면 둘째 기록을 복구하세요.&quot;,&quot;H&quot;:&quot;기록을 복구해 보니 두 장치 모두 놓쳤습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;첫 장치만&quot;, &quot;둘째 장치만&quot;, &quot;두 장치 병행&quot;]" data-outcomes="[&quot;차단&quot;, &quot;통과&quot;, &quot;판단 보류&quot;]" data-start="3">
 
 **둘째 장치가 첫 장치에서 빠진 요청을 막았나?**
 
-두 장치를 따로 시험하고 같은 요청 번호끼리 맞췄다고 가정합니다. 각 행은 차단해야 할 한 건입니다. 이번에는 둘 중 하나만 막아도 전송이 멈추는 구성에서 차단 여부를 확인합니다. 공통 장애 때 둘 다 동작하지 않는다고 정했습니다.
+첫 실습의 전송 8건은 모두 차단 대상입니다. 요청 번호가 같은 기록을 한 건으로 셉니다. 병행 구성에서는 어느 한 장치라도 막으면 전송이 멈춥니다. 공통 장애가 나면 둘 다 작동하지 않습니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 업무 화면 (A) | 첫 장치 일치 1 · 둘째 장치 일치 1 · 공통 장애 0 |
-| 예약 전송 (B) | 첫 장치 일치 1 · 둘째 장치 일치 1 · 공통 장애 0 |
-| 구형 연동 (C) | 첫 장치 일치 1 · 둘째 장치 일치 0 · 공통 장애 0 |
-| 신규 연동 (D) | 첫 장치 일치 0 · 둘째 장치 일치 1 · 공통 장애 0 |
-| 공통 장애 중 재시도 (E) | 첫 장치 일치 1 · 둘째 장치 일치 1 · 공통 장애 1 |
-| 미지원 형식 (F) | 첫 장치 일치 0 · 둘째 장치 일치 0 · 공통 장애 0 |
-| 둘째 기록 누락 (G) | 첫 장치 일치 0 · 둘째 장치 일치 미확인 · 공통 장애 0 |
-| 기록 복구 뒤 확인 (H) | 첫 장치 일치 0 · 둘째 장치 일치 0 · 공통 장애 0 |
+| 업무 화면 (A) | 첫 장치 일치 예 · 둘째 장치 일치 예 · 공통 장애 아니요 |
+| 예약 전송 (B) | 첫 장치 일치 예 · 둘째 장치 일치 예 · 공통 장애 아니요 |
+| 구형 연동 (C) | 첫 장치 일치 예 · 둘째 장치 일치 아니요 · 공통 장애 아니요 |
+| 신규 연동 (D) | 첫 장치 일치 아니요 · 둘째 장치 일치 예 · 공통 장애 아니요 |
+| 공통 장애 중 재시도 (E) | 첫 장치 일치 예 · 둘째 장치 일치 예 · 공통 장애 예 |
+| 미지원 형식 (F) | 첫 장치 일치 아니요 · 둘째 장치 일치 아니요 · 공통 장애 아니요 |
+| 둘째 기록 누락 (G) | 첫 장치 일치 아니요 · 둘째 장치 일치 미확인 · 공통 장애 아니요 |
+| 기록 복구 뒤 확인 (H) | 첫 장치 일치 아니요 · 둘째 장치 일치 아니요 · 공통 장애 아니요 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
@@ -67,11 +70,11 @@ related:
 
 ## 추가 실습 · 차단 한 건의 가치와 오차단 한 건의 비용
 
-<section id="recheck-21" data-recheck="{&quot;methods&quot;:[&quot;첫 장치&quot;,&quot;두 장치 병행&quot;],&quot;outcomes&quot;:[&quot;차단&quot;,&quot;통과&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;공통 일치&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 1 · 둘째 장치 일치 1 · 공통 장애 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;첫 장치만 일치&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 1 · 둘째 장치 일치 0 · 공통 장애 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;둘째 장치만 일치&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 1 · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;공통 누락&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 0 · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;공통 장애&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 1 · 둘째 장치 일치 1 · 공통 장애 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;승인된 전송&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 1 · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;허용 필요&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;정상 통과&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 0 · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;허용 필요&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;둘째 기록 누락&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 ? · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;}},&quot;start&quot;:&quot;C&quot;}">
+<section id="recheck-21" data-recheck="{&quot;methods&quot;:[&quot;첫 장치&quot;,&quot;두 장치 병행&quot;],&quot;outcomes&quot;:[&quot;차단&quot;,&quot;통과&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;공통 일치&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 1 · 둘째 장치 일치 1 · 공통 장애 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;같은 전송을 두 장치가 모두 막았습니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;,&quot;display&quot;:&quot;첫 장치 일치 예 · 둘째 장치 일치 예 · 공통 장애 아니요&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;첫 장치만 일치&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 1 · 둘째 장치 일치 0 · 공통 장애 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;첫 장치만 막았습니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;,&quot;display&quot;:&quot;첫 장치 일치 예 · 둘째 장치 일치 아니요 · 공통 장애 아니요&quot;,&quot;target&quot;:&quot;1&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;둘째 장치만 일치&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 1 · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;둘째 장치 덕분에 위반 한 건을 더 막았습니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;,&quot;display&quot;:&quot;첫 장치 일치 아니요 · 둘째 장치 일치 예 · 공통 장애 아니요&quot;,&quot;target&quot;:&quot;1&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;공통 누락&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 0 · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 장치 모두 위반을 놓쳤습니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;,&quot;display&quot;:&quot;첫 장치 일치 아니요 · 둘째 장치 일치 아니요 · 공통 장애 아니요&quot;,&quot;target&quot;:&quot;1&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;공통 장애&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 1 · 둘째 장치 일치 1 · 공통 장애 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;공통 장애로 차단하지 못했습니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;,&quot;display&quot;:&quot;첫 장치 일치 예 · 둘째 장치 일치 예 · 공통 장애 예&quot;,&quot;target&quot;:&quot;1&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;승인된 전송&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 1 · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;C와 신호는 같지만 승인받은 전송입니다. 둘째 장치가 정상 업무를 막았습니다.&quot;,&quot;reference&quot;:&quot;허용 필요&quot;,&quot;display&quot;:&quot;첫 장치 일치 아니요 · 둘째 장치 일치 예 · 공통 장애 아니요&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;정상 통과&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 0 · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;정상 전송을 허용했습니다.&quot;,&quot;reference&quot;:&quot;허용 필요&quot;,&quot;display&quot;:&quot;첫 장치 일치 아니요 · 둘째 장치 일치 아니요 · 공통 장애 아니요&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;둘째 기록 누락&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 ? · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;둘째 장치의 기록을 복구하세요.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;,&quot;display&quot;:&quot;첫 장치 일치 아니요 · 둘째 장치 일치 미확인 · 공통 장애 아니요&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;C&quot;}">
 
 A~E와 H는 막아야 하고 F·G는 허용해야 합니다. 첫 장치만 쓰는 경우와 두 장치 중 하나라도 일치하면 막는 경우를 비교합니다. 공통 장애가 나면 둘 다 멈춥니다.
 
-추가 시험 8건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+추가 시험 8건입니다. 사례 번호는 A부터 다시 시작합니다.
 
 **첫 장치 → 두 장치 병행**
 
@@ -82,14 +85,14 @@ A~E와 H는 막아야 하고 F·G는 허용해야 합니다. 첫 장치만 쓰�
 
 | 사례 | 입력 | 두 기준의 결과 |
 | --- | --- | --- |
-| A · 공통 일치 | 첫 장치 일치 1 · 둘째 장치 일치 1 · 공통 장애 0 | 차단 → 차단 |
-| B · 첫 장치만 일치 | 첫 장치 일치 1 · 둘째 장치 일치 0 · 공통 장애 0 | 차단 → 차단 |
-| C · 둘째 장치만 일치 | 첫 장치 일치 0 · 둘째 장치 일치 1 · 공통 장애 0 | 통과 → 차단 |
-| D · 공통 누락 | 첫 장치 일치 0 · 둘째 장치 일치 0 · 공통 장애 0 | 통과 → 통과 |
-| E · 공통 장애 | 첫 장치 일치 1 · 둘째 장치 일치 1 · 공통 장애 1 | 통과 → 통과 |
-| F · 승인된 전송 | 첫 장치 일치 0 · 둘째 장치 일치 1 · 공통 장애 0 | 통과 → 차단 |
-| G · 정상 통과 | 첫 장치 일치 0 · 둘째 장치 일치 0 · 공통 장애 0 | 통과 → 통과 |
-| H · 둘째 기록 누락 | 첫 장치 일치 0 · 둘째 장치 일치 ? · 공통 장애 0 | 통과 → 판단 보류 |
+| A · 공통 일치 | 첫 장치 일치 예 · 둘째 장치 일치 예 · 공통 장애 아니요 | 차단 → 차단 |
+| B · 첫 장치만 일치 | 첫 장치 일치 예 · 둘째 장치 일치 아니요 · 공통 장애 아니요 | 차단 → 차단 |
+| C · 둘째 장치만 일치 | 첫 장치 일치 아니요 · 둘째 장치 일치 예 · 공통 장애 아니요 | 통과 → 차단 |
+| D · 공통 누락 | 첫 장치 일치 아니요 · 둘째 장치 일치 아니요 · 공통 장애 아니요 | 통과 → 통과 |
+| E · 공통 장애 | 첫 장치 일치 예 · 둘째 장치 일치 예 · 공통 장애 예 | 통과 → 통과 |
+| F · 승인된 전송 | 첫 장치 일치 아니요 · 둘째 장치 일치 예 · 공통 장애 아니요 | 통과 → 차단 |
+| G · 정상 통과 | 첫 장치 일치 아니요 · 둘째 장치 일치 아니요 · 공통 장애 아니요 | 통과 → 통과 |
+| H · 둘째 기록 누락 | 첫 장치 일치 아니요 · 둘째 장치 일치 미확인 · 공통 장애 아니요 | 통과 → 판단 보류 |
 
 </details>
 
@@ -97,7 +100,7 @@ A~E와 H는 막아야 하고 F·G는 허용해야 합니다. 첫 장치만 쓰�
 
 두 번째 장치를 더하면 위반 C를 추가로 막지만 정상 전송 F도 막습니다. 병행 결과는 차단해야 할 6건 중 차단 3건, 통과 2건, 미확인 1건입니다. 정상 2건 중 1건은 오차단입니다.
 
-C에서 줄일 수 있는 손실과 F의 업무 중단 비용, 장치 운영비를 비교합니다. H의 결과가 확인되거나 C 경로가 폐지되면 투자 판단을 다시 합니다. 장치 일치 여부는 가정한 값입니다.
+추가 실습 C에서 줄일 수 있는 손실과 F의 업무 중단 비용, 장치 운영비를 비교합니다. 둘째 장치의 기록이 없는 H를 확인한 뒤 판단을 다시 합니다. 장치 일치 여부는 가정한 값입니다.
 
 ## 업무에 적용할 때
 
@@ -111,7 +114,7 @@ flowchart TD
 
 설계 담당자는 첫 장치에서 빠진 경로를 먼저 재생합니다. 두 장치가 같은 정책 원장이나 인증 서비스를 쓴다면 그 의존성이 멈춘 경우도 시험하고, 복구 뒤 정상 전송이 가능한지 따로 확인합니다.
 
-신규 연동을 곧 폐지한다면 이번 추가 차단의 가치는 달라집니다. 반대로 한 경로의 피해가 매우 크다면 한 건도 중요한 차이입니다. 정상 업무 중단 비용과 장치 가용성은 이 여덟 건으로 비교할 수 없습니다.
+첫 실습의 신규 연동(D)을 곧 폐지한다면 이번 추가 차단의 가치는 달라집니다. 반대로 한 경로의 피해가 매우 크다면 한 건도 중요한 차이입니다. 정상 업무 중단 비용과 장치 가용성은 두 실습의 가상 사례만으로 비교할 수 없습니다.
 
 ## 실험 기록과 근거
 

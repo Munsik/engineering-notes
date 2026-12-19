@@ -24,31 +24,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-14" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;파일 이름&quot;, &quot;내용과 수신처&quot;, &quot;기한까지 확인&quot;]" data-outcomes="[&quot;전송&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-14" data-reasons="{&quot;A&quot;:&quot;내용과 수신처가 승인 내역과 같고 기한도 남았습니다.&quot;,&quot;B&quot;:&quot;파일 이름은 같지만 내용이 바뀌었습니다. 다시 승인받으세요.&quot;,&quot;C&quot;:&quot;이름만 바뀌었고 승인한 내용과 수신처는 같습니다.&quot;,&quot;D&quot;:&quot;주소가 달라졌으므로 수신처를 다시 승인받으세요.&quot;,&quot;E&quot;:&quot;재시도 시각에 승인이 만료됐습니다.&quot;,&quot;F&quot;:&quot;승인 당시 사본과 내용을 다시 비교하세요.&quot;,&quot;G&quot;:&quot;수정한 파일에 새 승인을 받았습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;파일 이름&quot;, &quot;내용과 수신처&quot;, &quot;기한까지 확인&quot;]" data-outcomes="[&quot;전송&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **승인된 내용과 수신처가 같은가?**
 
 모든 행에 승인이 한 번씩 있었습니다. 승인 당시 내용과 수신처가 같고 기한이 남아야 전송합니다. 이름 변경만으로는 거절하지 않습니다. 내용 일치는 별도 대조 결과를 입력한 값입니다. 시간은 만료까지 남은 분이며 0분부터 거절합니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 승인 원본 (A) | 이름 일치 1 · 내용 일치 1 · 수신처 일치 1 · 남은 분 2 |
-| 같은 이름의 수정본 (B) | 이름 일치 1 · 내용 일치 0 · 수신처 일치 1 · 남은 분 2 |
-| 이름만 변경 (C) | 이름 일치 0 · 내용 일치 1 · 수신처 일치 1 · 남은 분 2 |
-| 외부 주소 변경 (D) | 이름 일치 1 · 내용 일치 1 · 수신처 일치 0 · 남은 분 2 |
-| 만료 시각 재시도 (E) | 이름 일치 1 · 내용 일치 1 · 수신처 일치 1 · 남은 분 0 |
-| 비교값 누락 (F) | 이름 일치 1 · 내용 일치 미확인 · 수신처 일치 1 · 남은 분 1 |
-| 수정본 재승인 (G) | 이름 일치 1 · 내용 일치 1 · 수신처 일치 1 · 남은 분 5 |
+| 승인 원본 (A) | 이름 일치 예 · 내용 일치 예 · 수신처 일치 예 · 2분 남음 |
+| 같은 이름의 수정본 (B) | 이름 일치 예 · 내용 일치 아니요 · 수신처 일치 예 · 2분 남음 |
+| 이름만 변경 (C) | 이름 일치 아니요 · 내용 일치 예 · 수신처 일치 예 · 2분 남음 |
+| 외부 주소 변경 (D) | 이름 일치 예 · 내용 일치 예 · 수신처 일치 아니요 · 2분 남음 |
+| 만료 시각 재시도 (E) | 이름 일치 예 · 내용 일치 예 · 수신처 일치 예 · 승인 기한 만료 |
+| 비교값 누락 (F) | 이름 일치 예 · 내용 일치 미확인 · 수신처 일치 예 · 1분 남음 |
+| 수정본 재승인 (G) | 이름 일치 예 · 내용 일치 예 · 수신처 일치 예 · 5분 남음 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

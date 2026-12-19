@@ -1,7 +1,7 @@
 ---
 title: "Does cutting false alarms make a rule better?"
 description: "Count work saved and violations lost when exempting night jobs."
-translatedFrom: e50f4134067a1c7103395328afed97d96fd95e58
+translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
 head:
   - tag: script
     attrs:
@@ -19,34 +19,37 @@ related:
   - security-detection/04-event-link
 ---
 
-Settlement alerts fill the night shift. Someone proposes exempting the entire night account. Would the analyst accept half the workload if genuine violations disappeared too?
+Exempting the overnight settlement account cuts alerts from eight to four. It also cuts the number of violations detected from four out of five to two out of five. Would you keep that exception?
 
 [Try the cases](#decision-10) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json)
 
 ## Conditions for the exercise
 
-<section id="decision-10" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;I&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;J&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;Original alerts&quot;, &quot;Exclude night account&quot;, &quot;Exempt scoped jobs&quot;]" data-outcomes="[&quot;Alert&quot;, &quot;Suppress&quot;, &quot;Unresolved&quot;]" data-start="0">
+<section id="decision-10" data-reasons="{&quot;A&quot;:&quot;The scheduled job and destination were both approved.&quot;,&quot;B&quot;:&quot;The approved job does not cover the new destination.&quot;,&quot;C&quot;:&quot;The retry used the approved job and destination.&quot;,&quot;D&quot;:&quot;The destination matches but the job was never approved.&quot;,&quot;E&quot;:&quot;An independent check confirmed routine maintenance.&quot;,&quot;F&quot;:&quot;The investigation confirmed an unauthorized transfer.&quot;,&quot;G&quot;:&quot;The repeat transfer also exceeded the approved scope.&quot;,&quot;H&quot;:&quot;The investigation confirmed an authorized recovery test.&quot;,&quot;I&quot;:&quot;There was no original alert. Changing suppression rules cannot recover this miss.&quot;,&quot;J&quot;:&quot;The approved closing job used the right destination and produced no alert.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;I&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;J&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;Original alerts&quot;, &quot;Exclude night account&quot;, &quot;Exempt scoped jobs&quot;]" data-outcomes="[&quot;Alert&quot;, &quot;Suppress&quot;, &quot;Unresolved&quot;]" data-start="0">
 
 **Do both job and destination match the exception?**
 
 Each row is a reviewed transfer. Destination evidence supplied a separate violation label. Decide which transfers to flag. An exception requires both the approved night job and the approved destination. The rules never see the labels.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Scheduled close (A) | Original alert 1 · Night account 1 · Job approved 1 · Destination match 1 |
-| Changed destination (B) | Original alert 1 · Night account 1 · Job approved 1 · Destination match 0 |
-| Approved retry (C) | Original alert 1 · Night account 1 · Job approved 1 · Destination match 1 |
-| Unscheduled job (D) | Original alert 1 · Night account 1 · Job approved 0 · Destination match 1 |
-| Daytime check (E) | Original alert 1 · Night account 0 · Job approved 0 · Destination match 1 |
-| Unauthorized send (F) | Original alert 1 · Night account 0 · Job approved 0 · Destination match 0 |
-| Improper resend (G) | Original alert 1 · Night account 0 · Job approved 0 · Destination match 0 |
-| Recovery drill (H) | Original alert 1 · Night account 0 · Job approved 1 · Destination match 1 |
-| Missing alert (I) | Original alert 0 · Night account 0 · Job approved 0 · Destination match 0 |
-| Normal close (J) | Original alert 0 · Night account 1 · Job approved 1 · Destination match 1 |
+| Scheduled close (A) | Original alert yes · Night account yes · Job approved yes · Destination match yes |
+| Changed destination (B) | Original alert yes · Night account yes · Job approved yes · Destination match no |
+| Approved retry (C) | Original alert yes · Night account yes · Job approved yes · Destination match yes |
+| Unscheduled job (D) | Original alert yes · Night account yes · Job approved no · Destination match yes |
+| Daytime check (E) | Original alert yes · Night account no · Job approved no · Destination match yes |
+| Unauthorized send (F) | Original alert yes · Night account no · Job approved no · Destination match no |
+| Improper resend (G) | Original alert yes · Night account no · Job approved no · Destination match no |
+| Recovery drill (H) | Original alert yes · Night account no · Job approved yes · Destination match yes |
+| Missing alert (I) | Original alert no · Night account no · Job approved no · Destination match no |
+| Normal close (J) | Original alert no · Night account yes · Job approved yes · Destination match yes |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -60,7 +63,7 @@ Each rule ran on the same 10 synthetic cases. Read each row separately. The last
 | Exclude night account | Alert 4 · Suppress 6 · Unresolved 0 | B, D, E, H, I |
 | Exempt scoped jobs | Alert 6 · Suppress 4 · Unresolved 0 | E, H, I |
 
-Four of eight original alerts are violations. Dropping the night account leaves two violations in four alerts. Precision, the share of alerts that were violations, stays at 50%. Recall, the share of the five violations flagged, falls from 80% to 40%.
+Four of eight original alerts are violations. Exempting the night account leaves four alerts, only two of which flag violations. Precision, the share of alerts that were violations, stays at 50%. Recall, the share of the five violations flagged, falls from 80% to 40%.
 
 A scoped exception removes the scheduled close (A) and approved retry (C). Four of the remaining six alerts are violations. It retains the destination change (B) and unscheduled job (D). All three rules miss the original gap (I).
 

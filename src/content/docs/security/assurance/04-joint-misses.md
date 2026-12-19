@@ -28,26 +28,29 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-28" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;첫 시스템만&quot;, &quot;둘 중 하나&quot;, &quot;두 곳 모두&quot;]" data-outcomes="[&quot;경보&quot;, &quot;제외&quot;, &quot;판단 보류&quot;]" data-start="3">
+<section id="decision-28" data-reasons="{&quot;A&quot;:&quot;두 시스템이 같은 위반 한 건을 탐지했습니다.&quot;,&quot;B&quot;:&quot;재시도 경보는 같은 사건 한 건으로 셉니다.&quot;,&quot;C&quot;:&quot;첫 시스템만 이 위반을 탐지했습니다.&quot;,&quot;D&quot;:&quot;둘째 시스템만 탐지했습니다. 첫 경보를 필수로 두면 이 사건을 놓칩니다.&quot;,&quot;E&quot;:&quot;공통 수집이 중단돼 두 시스템 모두 위반을 놓쳤습니다.&quot;,&quot;F&quot;:&quot;복구 뒤에도 두 시스템 모두 이 위반을 놓쳤습니다.&quot;,&quot;G&quot;:&quot;별도 확인한 정상 조회에 첫 시스템만 경보를 냈습니다.&quot;,&quot;H&quot;:&quot;승인된 변경에 둘째 시스템만 경보를 냈습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;첫 시스템만&quot;, &quot;둘 중 하나&quot;, &quot;두 곳 모두&quot;]" data-outcomes="[&quot;경보&quot;, &quot;제외&quot;, &quot;판단 보류&quot;]" data-start="3">
 
 **두 시스템이 같은 사건을 가리키나?**
 
-독립된 시험 원장에서 위반으로 확인한 여섯 건과 정상 두 건을 사용합니다. 각 열은 사건 번호별 경보 유무입니다. 같은 시스템의 재시도는 하나로 접었습니다. 이 표에서는 양쪽 기록을 모두 확인했습니다. 기록 유실은 추가 시험에서 다룹니다.
+첫 실습은 별도 기록으로 확인한 위반 6건과 정상 업무 2건을 다룹니다. 같은 시스템에서 같은 사건에 경보가 여러 번 와도 한 건으로 셉니다. 두 시스템의 기록은 모두 있습니다. 기록이 빠진 경우는 추가 실습에서 다룹니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 공통 탐지 (A) | 첫 경보 1 · 둘째 경보 1 · 공통 수집원 1 |
-| 재시도 통합 (B) | 첫 경보 1 · 둘째 경보 1 · 공통 수집원 1 |
-| 첫 시스템 전용 기록 (C) | 첫 경보 1 · 둘째 경보 0 · 공통 수집원 0 |
-| 둘째 시스템 전용 기록 (D) | 첫 경보 0 · 둘째 경보 1 · 공통 수집원 0 |
-| 공통 수집 중단 (E) | 첫 경보 0 · 둘째 경보 0 · 공통 수집원 1 |
-| 복구 뒤에도 미탐 (F) | 첫 경보 0 · 둘째 경보 0 · 공통 수집원 0 |
-| 정상 대량 조회 (G) | 첫 경보 1 · 둘째 경보 0 · 공통 수집원 0 |
-| 승인된 변경 (H) | 첫 경보 0 · 둘째 경보 1 · 공통 수집원 0 |
+| 공통 탐지 (A) | 첫 경보 있음 · 둘째 경보 있음 · 공통 수집원 예 |
+| 재시도 통합 (B) | 첫 경보 있음 · 둘째 경보 있음 · 공통 수집원 예 |
+| 첫 시스템 전용 기록 (C) | 첫 경보 있음 · 둘째 경보 없음 · 공통 수집원 아니요 |
+| 둘째 시스템 전용 기록 (D) | 첫 경보 없음 · 둘째 경보 있음 · 공통 수집원 아니요 |
+| 공통 수집 중단 (E) | 첫 경보 없음 · 둘째 경보 없음 · 공통 수집원 예 |
+| 복구 뒤에도 미탐 (F) | 첫 경보 없음 · 둘째 경보 없음 · 공통 수집원 아니요 |
+| 정상 대량 조회 (G) | 첫 경보 있음 · 둘째 경보 없음 · 공통 수집원 아니요 |
+| 승인된 변경 (H) | 첫 경보 없음 · 둘째 경보 있음 · 공통 수집원 아니요 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
@@ -67,11 +70,11 @@ related:
 
 ## 추가 실습 · 경보가 없었던 걸까, 기록을 잃은 걸까
 
-<section id="recheck-28" data-recheck="{&quot;methods&quot;:[&quot;두 곳 모두&quot;,&quot;한 곳 이상&quot;],&quot;outcomes&quot;:[&quot;경보&quot;,&quot;경보 없음&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;시험 원장&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;두 경보&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;위반&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;첫 경보만&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;위반&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;둘째 경보만&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;위반&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;두 곳 모두 무경보&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;정상&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;첫 경보와 누락&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;위반&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;첫 무경보와 누락&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;정상&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;누락과 둘째 경보&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 1&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;정상&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;누락과 둘째 무경보&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;위반&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;모두 미확인&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;정상&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-28" data-recheck="{&quot;methods&quot;:[&quot;두 곳 모두&quot;,&quot;한 곳 이상&quot;],&quot;outcomes&quot;:[&quot;경보&quot;,&quot;경보 없음&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;시험 원장&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;두 경보&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 있음 · 둘째 경보 있음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;첫 경보만&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 있음 · 둘째 경보 없음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;둘째 경보만&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 없음 · 둘째 경보 있음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;두 곳 모두 무경보&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 없음 · 둘째 경보 없음&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;첫 경보와 누락&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 있음 · 둘째 경보 미확인&quot;,&quot;target&quot;:&quot;1&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;첫 무경보와 누락&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한쪽에서라도 경보가 울렸는지 확인하려면 누락된 기록이 필요합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 없음 · 둘째 경보 미확인&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;누락과 둘째 경보&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 1&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 미확인 · 둘째 경보 있음&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;누락과 둘째 무경보&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한쪽에서라도 경보가 울렸는지 확인하려면 누락된 기록이 필요합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 미확인 · 둘째 경보 없음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;모두 미확인&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한쪽에서라도 경보가 울렸는지 확인하려면 누락된 기록이 필요합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 미확인 · 둘째 경보 미확인&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
-각 시스템의 경보를 1, 경보가 없다고 확인한 경우를 0, 기록을 볼 수 없는 경우를 미확인으로 둡니다. 두 곳이 모두 울려야 하는 기준과 한 곳만 울려도 되는 기준을 비교합니다.
+첫 실습의 사건 8건과 별도로 경보가 울림, 울리지 않음, 기록 미확인을 두 시스템에 조합해 9가지 경우를 만들었습니다. 두 곳 모두 경보가 필요한 기준과 한 곳만 울려도 되는 기준을 비교합니다.
 
-추가 시험 9건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+추가 시험 9건입니다. 사례 번호는 A부터 다시 시작합니다.
 
 **두 곳 모두 → 한 곳 이상**
 
@@ -82,21 +85,21 @@ related:
 
 | 사례 | 입력 | 두 기준의 결과 |
 | --- | --- | --- |
-| A · 두 경보 | 첫 경보 1 · 둘째 경보 1 | 경보 → 경보 |
-| B · 첫 경보만 | 첫 경보 1 · 둘째 경보 0 | 경보 없음 → 경보 |
-| C · 둘째 경보만 | 첫 경보 0 · 둘째 경보 1 | 경보 없음 → 경보 |
-| D · 두 곳 모두 무경보 | 첫 경보 0 · 둘째 경보 0 | 경보 없음 → 경보 없음 |
-| E · 첫 경보와 누락 | 첫 경보 1 · 둘째 경보 ? | 판단 보류 → 경보 |
-| F · 첫 무경보와 누락 | 첫 경보 0 · 둘째 경보 ? | 경보 없음 → 판단 보류 |
-| G · 누락과 둘째 경보 | 첫 경보 ? · 둘째 경보 1 | 판단 보류 → 경보 |
-| H · 누락과 둘째 무경보 | 첫 경보 ? · 둘째 경보 0 | 경보 없음 → 판단 보류 |
-| I · 모두 미확인 | 첫 경보 ? · 둘째 경보 ? | 판단 보류 → 판단 보류 |
+| A · 두 경보 | 첫 경보 있음 · 둘째 경보 있음 | 경보 → 경보 |
+| B · 첫 경보만 | 첫 경보 있음 · 둘째 경보 없음 | 경보 없음 → 경보 |
+| C · 둘째 경보만 | 첫 경보 없음 · 둘째 경보 있음 | 경보 없음 → 경보 |
+| D · 두 곳 모두 무경보 | 첫 경보 없음 · 둘째 경보 없음 | 경보 없음 → 경보 없음 |
+| E · 첫 경보와 누락 | 첫 경보 있음 · 둘째 경보 미확인 | 판단 보류 → 경보 |
+| F · 첫 무경보와 누락 | 첫 경보 없음 · 둘째 경보 미확인 | 경보 없음 → 판단 보류 |
+| G · 누락과 둘째 경보 | 첫 경보 미확인 · 둘째 경보 있음 | 판단 보류 → 경보 |
+| H · 누락과 둘째 무경보 | 첫 경보 미확인 · 둘째 경보 없음 | 경보 없음 → 판단 보류 |
+| I · 모두 미확인 | 첫 경보 미확인 · 둘째 경보 미확인 | 판단 보류 → 판단 보류 |
 
 </details>
 
 </section>
 
-아홉 조합에서 두 곳 모두 요구하면 경보 1건, 무경보 5건, 보류 3건입니다. 한 곳 이상이면 각각 5건, 1건, 3건입니다. E에서는 한 곳의 경보로 충분하지만 F에서는 나머지 기록이 필요합니다.
+아홉 조합에서 두 곳 모두 요구하면 경보 1건, 무경보 5건, 보류 3건입니다. 한 곳 이상이면 각각 5건, 1건, 3건입니다. 보류 건수는 같아도 어떤 조합에서 판단을 미루는지는 달라집니다. E에서는 한 곳의 경보로 충분하지만 F에서는 나머지 기록이 필요합니다.
 
 앞 실습에서 첫 시스템에 둘째를 더해 새로 찾은 위반 D와 새 오탐 H의 비용을 따져 봅니다. 이번 아홉 조합은 누락 처리 방식을 비교하기 위한 입력입니다. 관제팀은 증거 복구 작업도 별도로 배정합니다.
 

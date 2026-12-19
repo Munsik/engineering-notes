@@ -6,9 +6,9 @@ export const criteria = {
     ["범위 밖에서 원본을 실제로 읽었는지 봅니다.", "Look for an actual read of raw data outside scope."],
   ],
   '04': [
-    ["09시 전이거나 기존 증표가 있으면 허용합니다.", "Allow requests before 09:00 or with an existing credential."],
-    ["실행 시점의 자격만 봅니다.", "Use only the current authorization."],
-    ["현행 자격이 있거나 업무가 정식 이관됐으면 허용합니다.", "Accept current authority or an approved transfer."],
+    ["09시 전이거나 기존 세션이나 토큰가 있으면 허용합니다.", "Allow requests before 09:00 or with an existing credential."],
+    ["실행 시점의 권한만 봅니다.", "Use only the current authorization."],
+    ["현재 권한이 있거나 업무가 정식 이관됐으면 허용합니다.", "Accept current authority or an approved transfer."],
   ],
   '05': [
     ["조회권이 있으면 모든 작업을 허용합니다.", "Read access permits every operation."],
@@ -53,7 +53,7 @@ export const criteria = {
   '13': [
     ["장애 중에는 모두 허용하고 평소에는 승인에 따릅니다.", "Allow all during outages. Otherwise use the online decision."],
     ["온라인 확인이 가능하고 승인을 받아야 합니다.", "Require an available service and online approval."],
-    ["평소엔 승인에 따릅니다. 장애 중에는 대체 증명이 유효한 축약 조회만 허용하고 나머지는 보류합니다.", "Use online approval when available. During outages, allow only limited reads with valid fallback evidence and defer the rest."],
+    ["평소엔 승인에 따릅니다. 장애 중에는 대체 증명이 유효한 잔액 조회만 허용하고 나머지는 보류합니다.", "Use online approval when available. During outages, allow only limited reads with valid fallback evidence and defer the rest."],
   ],
   '14': [
     ["파일 이름만 비교합니다.", "Match only the filename."],
@@ -107,12 +107,12 @@ export const criteria = {
   '24': [
     ["최근 사용 기록만 봅니다.", "Check only recent use."],
     ["인수를 확인하고 권한 정리를 마쳐야 합니다.", "Require a confirmed handover and a rights review."],
-    ["인수와 권한 정리 후 새 증명은 성공하고 이전 증명은 거절돼야 합니다.", "After handover and review, require the new credential to work and the old one to fail."],
+    ["인수와 권한 정리 후 새 인증 정보로는 작업에 성공하고 이전 인증 정보로는 접근이 거절돼야 합니다.", "After handover and review, require the new credential to work and the old one to fail."],
   ],
   '25': [
     ["원래 만료 전이거나 기존 세션이 있으면 허용합니다.", "Allow before the original deadline or with an existing session."],
     ["연장을 반영한 기한이 남아야 합니다.", "Require time left on the latest grant."],
-    ["기한이 남고 대상이 일치하며 필요한 추가 결재를 마쳐야 합니다.", "Require time left, matching scope and any additional approval."],
+    ["만료 시각 전이고 대상이 일치하며 필요한 추가 결재를 마쳐야 합니다.", "Require time left, matching scope and any additional approval."],
   ],
   '26': [
     ["송신 성공을 범위 밖 저장으로 간주합니다.", "Treat a successful send as proof of out-of-scope storage."],
@@ -147,7 +147,7 @@ export const criteria = {
   '32': [
     ["기한이 남았는지만 봅니다.", "Check only the deadline."],
     ["기한, 적용 범위와 보완 통제를 모두 확인합니다.", "Require time left, matching scope and a verified safeguard."],
-    ["기한, 범위와 보완 통제를 확인합니다. 연장했다면 사유도 다시 검토해야 합니다.", "Check deadline, scope and safeguard. A renewal also requires fresh review."],
+    ["기한과 범위, 다음 날 원장 대조 여부를 확인합니다. 연장했다면 사유도 다시 검토해야 합니다.", "Check deadline, scope and safeguard. A renewal also requires fresh review."],
   ],
   '33': [
     ["링크를 닫았으면 종결합니다.", "Close once the link is disabled."],

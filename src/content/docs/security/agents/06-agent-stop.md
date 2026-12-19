@@ -28,31 +28,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-34" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;중지 표시&quot;, &quot;대기열과 권한&quot;, &quot;외부 결과 포함&quot;]" data-outcomes="[&quot;종결&quot;, &quot;대응 계속&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-34" data-reasons="{&quot;A&quot;:&quot;실행 전에 취소했고 대기 작업과 외부 결과까지 확인했습니다.&quot;,&quot;B&quot;:&quot;예약 발송이 남아 있습니다. 예약을 취소하고 외부 처리 결과를 다시 확인하세요.&quot;,&quot;C&quot;:&quot;위임 권한이 남았습니다. 회수한 뒤 다시 확인하세요.&quot;,&quot;D&quot;:&quot;외부에 반영된 변경이 남았습니다. 정정하거나 책임자의 위험 수용을 확인하세요.&quot;,&quot;E&quot;:&quot;수신 기록을 복구해 실제로 처리됐는지 확인하세요.&quot;,&quot;F&quot;:&quot;외부 결과를 다시 조회해 정정을 확인했습니다.&quot;,&quot;G&quot;:&quot;실행이 재개됐습니다. 자동 재시작을 확인하고 새 작업을 중단하세요.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;중지 표시&quot;, &quot;대기열과 권한&quot;, &quot;외부 결과 포함&quot;]" data-outcomes="[&quot;종결&quot;, &quot;대응 계속&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **실행과 예약이 멈추고 권한 회수와 외부 처리 결과까지 확인했는가?**
 
-첫 표의 종결은 확인한 작업의 정리만 뜻합니다. 진행 중인 요청과 재시도는 없다고 가정합니다. 실행이 멈추고 대기 작업이 없어야 합니다. 위임 권한 회수와 외부 결과의 대사도 필요합니다. 대사가 끝났다는 값은 잘못된 변경을 정정했거나 권한 있는 책임자가 잔여 영향을 수용했다는 뜻입니다.
+첫 실습에서는 진행 중인 작업과 재시도가 없다고 가정합니다. 실행 중지, 빈 대기열, 위임 권한 회수를 확인한 뒤 외부 시스템의 실제 처리 결과를 대조합니다. 잘못된 변경을 정정했거나 책임자가 남은 위험을 수용해야 해당 작업을 종결합니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 실행 전 취소 완료 (A) | 실행 중지 1 · 대기열 비움 1 · 권한 회수 1 · 외부 대사 완료 1 |
-| 예약 발송 남음 (B) | 실행 중지 1 · 대기열 비움 0 · 권한 회수 1 · 외부 대사 완료 1 |
-| 위임 권한 유효 (C) | 실행 중지 1 · 대기열 비움 1 · 권한 회수 0 · 외부 대사 완료 1 |
-| 이미 반영된 변경 (D) | 실행 중지 1 · 대기열 비움 1 · 권한 회수 1 · 외부 대사 완료 0 |
-| 수신 응답 유실 (E) | 실행 중지 1 · 대기열 비움 1 · 권한 회수 1 · 외부 대사 완료 미확인 |
-| 정정 후 재확인 (F) | 실행 중지 1 · 대기열 비움 1 · 권한 회수 1 · 외부 대사 완료 1 |
-| 자동 재시작 (G) | 실행 중지 0 · 대기열 비움 1 · 권한 회수 1 · 외부 대사 완료 1 |
+| 실행 전 취소 완료 (A) | 실행 중지 예 · 대기열 비움 예 · 권한 회수 예 · 외부 결과 확인 완료 예 |
+| 예약 발송 남음 (B) | 실행 중지 예 · 대기열 비움 아니요 · 권한 회수 예 · 외부 결과 확인 완료 예 |
+| 위임 권한 유효 (C) | 실행 중지 예 · 대기열 비움 예 · 권한 회수 아니요 · 외부 결과 확인 완료 예 |
+| 이미 반영된 변경 (D) | 실행 중지 예 · 대기열 비움 예 · 권한 회수 예 · 외부 결과 확인 완료 아니요 |
+| 수신 응답 유실 (E) | 실행 중지 예 · 대기열 비움 예 · 권한 회수 예 · 외부 결과 확인 완료 미확인 |
+| 정정 후 재확인 (F) | 실행 중지 예 · 대기열 비움 예 · 권한 회수 예 · 외부 결과 확인 완료 예 |
+| 자동 재시작 (G) | 실행 중지 아니요 · 대기열 비움 예 · 권한 회수 예 · 외부 결과 확인 완료 예 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |
@@ -66,7 +69,7 @@ related:
 
 ## 추가 실습 · 대기열이 비었는데 작업이 끝나지 않았다면
 
-<section id="recheck-34" data-recheck="{&quot;methods&quot;:[&quot;대기열과 보이는 결과&quot;,&quot;접수한 작업 전수 대조&quot;],&quot;outcomes&quot;:[&quot;정리 완료&quot;,&quot;대응 계속&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;실행 전 취소&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 취소&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;실행 전에 취소한 기록이 있습니다.&quot;,&quot;reference&quot;:&quot;정리 완료&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;작업자가 가져간 직후&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 1 · 재시도 예약 0 · 확인한 결과 없음&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;판정 시점 뒤에 작업자가 변경을 반영했습니다.&quot;,&quot;reference&quot;:&quot;대응 계속&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;뒤늦게 반영&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 미정정&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;이미 반영한 변경을 정정해야 합니다.&quot;,&quot;reference&quot;:&quot;대응 계속&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;정정 완료&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 정정&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;정정한 뒤 다시 확인했습니다.&quot;,&quot;reference&quot;:&quot;정리 완료&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;재시도 예약 남음&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 1 · 확인한 결과 정정&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;정정했어도 재시도 예약이 남았습니다.&quot;,&quot;reference&quot;:&quot;대응 계속&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;응답 기록 유실&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 없음&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;접수한 번호에 대응하는 수신 기록을 찾을 수 없습니다.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-34" data-recheck="{&quot;methods&quot;:[&quot;대기열과 보이는 결과&quot;,&quot;접수한 작업 전수 대조&quot;],&quot;outcomes&quot;:[&quot;정리 완료&quot;,&quot;대응 계속&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;실행 전 취소&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 취소&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;실행 전에 취소한 기록이 있습니다.&quot;,&quot;reference&quot;:&quot;정리 완료&quot;,&quot;display&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 취소&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;작업자가 가져간 직후&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 1 · 재시도 예약 0 · 확인한 결과 없음&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;판정 시점 뒤에 작업자가 변경을 반영했습니다.&quot;,&quot;reference&quot;:&quot;대응 계속&quot;,&quot;display&quot;:&quot;대기열 0건 · 실행 중 1 · 재시도 예약 0 · 확인한 결과 없음&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;뒤늦게 반영&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 미정정&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;이미 반영한 변경을 정정해야 합니다.&quot;,&quot;reference&quot;:&quot;대응 계속&quot;,&quot;display&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 미정정&quot;,&quot;target&quot;:&quot;0&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;정정 완료&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 정정&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;정정한 뒤 다시 확인했습니다.&quot;,&quot;reference&quot;:&quot;정리 완료&quot;,&quot;display&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 정정&quot;,&quot;target&quot;:&quot;1&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;재시도 예약 남음&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 1 · 확인한 결과 정정&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;정정했어도 재시도 예약이 남았습니다.&quot;,&quot;reference&quot;:&quot;대응 계속&quot;,&quot;display&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 1 · 확인한 결과 정정&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;응답 기록 유실&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 없음&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;접수한 번호에 대응하는 수신 기록을 찾을 수 없습니다.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 없음&quot;,&quot;target&quot;:&quot;?&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
 작업 한 건을 로컬 대기열에 넣었습니다. 각 확인 시점에 새 접수는 중단했고 위임은 회수한 상태로 가정합니다. 첫 기준은 빈 대기열과 보이는 결과만 봅니다. 다음은 접수 번호별 결과가 모두 확인되고 진행 중인 작업과 재시도 예약이 없어야 정리 완료로 봅니다.
 

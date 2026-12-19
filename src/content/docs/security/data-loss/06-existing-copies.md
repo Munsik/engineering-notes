@@ -24,31 +24,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-33" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;]}" data-methods="[&quot;링크만&quot;, &quot;첫 사본 포함&quot;, &quot;전달 범위 포함&quot;]" data-outcomes="[&quot;범위 내 종결&quot;, &quot;조치 계속&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-33" data-reasons="{&quot;A&quot;:&quot;링크를 닫았고 저장된 사본과 추가 전달이 없음을 확인했습니다.&quot;,&quot;B&quot;:&quot;이미 저장한 사본이 남아 있습니다. 수신자에게 처리 결과를 확인하세요.&quot;,&quot;C&quot;:&quot;재공유한 대상에 대한 조치가 남았습니다.&quot;,&quot;D&quot;:&quot;수신자 목록을 복원해 추가 전달을 확인하세요.&quot;,&quot;E&quot;:&quot;알려진 사본과 추가 수신자에 대한 조치를 확인했습니다.&quot;,&quot;F&quot;:&quot;원본 링크가 다시 열렸습니다. 접근부터 제한하세요.&quot;,&quot;G&quot;:&quot;다운로드 기록을 복구해야 사본이 남았는지 알 수 있습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;]}" data-methods="[&quot;링크만&quot;, &quot;첫 사본 포함&quot;, &quot;전달 범위 포함&quot;]" data-outcomes="[&quot;범위 내 종결&quot;, &quot;조치 계속&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **링크를 닫고 알려진 사본과 추가 수신자까지 확인했는가?**
 
 여기서는 확인한 전달 범위의 조치를 마칠 수 있는지 판단합니다. 링크가 닫히고 알려진 사본과 재공유 대상의 조치가 확인돼야 합니다. 사본이 없다고 확인된 경우에는 사본 처리 여부를 묻지 않습니다. 추가 수신자가 없다고 확인한 경우도 후속 확인 완료로 셉니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 다운로드 없음 (A) | 링크 회수 1 · 사본 존재 0 · 사본 처리 미확인 · 후속 확인 완료 1 |
-| 저장본 남음 (B) | 링크 회수 1 · 사본 존재 1 · 사본 처리 0 · 후속 확인 완료 1 |
-| 재공유 미조치 (C) | 링크 회수 1 · 사본 존재 1 · 사본 처리 1 · 후속 확인 완료 0 |
-| 수신자 목록 누락 (D) | 링크 회수 1 · 사본 존재 1 · 사본 처리 1 · 후속 확인 완료 미확인 |
-| 후속 확인 완료 (E) | 링크 회수 1 · 사본 존재 1 · 사본 처리 1 · 후속 확인 완료 1 |
-| 원본 링크 재활성 (F) | 링크 회수 0 · 사본 존재 1 · 사본 처리 1 · 후속 확인 완료 1 |
-| 다운로드 기록 장애 (G) | 링크 회수 1 · 사본 존재 미확인 · 사본 처리 0 · 후속 확인 완료 1 |
+| 다운로드 없음 (A) | 링크 회수 예 · 사본 존재 아니요 · 사본 처리 미확인 · 후속 확인 완료 예 |
+| 저장본 남음 (B) | 링크 회수 예 · 사본 존재 예 · 사본 처리 아니요 · 후속 확인 완료 예 |
+| 재공유 미조치 (C) | 링크 회수 예 · 사본 존재 예 · 사본 처리 예 · 후속 확인 완료 아니요 |
+| 수신자 목록 누락 (D) | 링크 회수 예 · 사본 존재 예 · 사본 처리 예 · 후속 확인 완료 미확인 |
+| 후속 확인 완료 (E) | 링크 회수 예 · 사본 존재 예 · 사본 처리 예 · 후속 확인 완료 예 |
+| 원본 링크 재활성 (F) | 링크 회수 아니요 · 사본 존재 예 · 사본 처리 예 · 후속 확인 완료 예 |
+| 다운로드 기록 장애 (G) | 링크 회수 예 · 사본 존재 미확인 · 사본 처리 아니요 · 후속 확인 완료 예 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

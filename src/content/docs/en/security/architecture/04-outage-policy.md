@@ -1,7 +1,7 @@
 ---
 title: "Should a security outage stop the business?"
 description: "Decide which reads may continue and which payments must wait during an approval outage."
-translatedFrom: ba283f435be4bda5b73937e2bc78d77bf3ba94f3
+translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
 head:
   - tag: script
     attrs:
@@ -25,25 +25,28 @@ During an approval outage a customer wants a balance and treasury requests a pay
 
 ## Conditions for the exercise
 
-<section id="decision-13" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;]}" data-methods="[&quot;Allow during outage&quot;, &quot;Deny during outage&quot;, &quot;Limited fallback&quot;]" data-outcomes="[&quot;Proceed&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="2">
+<section id="decision-13" data-reasons="{&quot;A&quot;:&quot;The approval service authorized the payment.&quot;,&quot;B&quot;:&quot;Valid fallback evidence permits a balance check only.&quot;,&quot;C&quot;:&quot;A balance check cannot authorize payment. Wait for the approval service and check again.&quot;,&quot;D&quot;:&quot;The fallback has expired. Wait for valid evidence.&quot;,&quot;E&quot;:&quot;After recovery the service explicitly denied the payment.&quot;,&quot;F&quot;:&quot;A fresh approval is available. Check for a prior payment before proceeding.&quot;,&quot;G&quot;:&quot;Recover the record showing whether the fallback is valid.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;]}" data-methods="[&quot;Allow during outage&quot;, &quot;Deny during outage&quot;, &quot;Limited fallback&quot;]" data-outcomes="[&quot;Proceed&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="2">
 
-**Is the online decision available??**
+**Is the online decision available?**
 
-Read 1 means a preapproved limited view. During an outage it may continue with valid fallback evidence. Payment 0 must wait. When online, follow the live decision. A failed lookup differs from an explicit denial.
+Follow the approval service when it responds. During an outage, allow only a balance check backed by valid fallback evidence. Hold payments until the service recovers and approval can be verified.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Approved payment (A) | Online 1 · Approved 1 · Limited view 0 · Fallback valid 0 |
-| Balance view (B) | Online 0 · Approved Unknown · Limited view 1 · Fallback valid 1 |
-| Queued payment (C) | Online 0 · Approved Unknown · Limited view 0 · Fallback valid 1 |
-| Expired fallback (D) | Online 0 · Approved Unknown · Limited view 1 · Fallback valid 0 |
-| Expired after recovery (E) | Online 1 · Approved 0 · Limited view 0 · Fallback valid 1 |
-| Reapproved payment (F) | Online 1 · Approved 1 · Limited view 0 · Fallback valid 0 |
-| Missing evidence (G) | Online 0 · Approved Unknown · Limited view 1 · Fallback valid Unknown |
+| Approved payment (A) | Service available yes · Approved yes · Payment · Fallback valid no |
+| Balance view (B) | Service available no · Approved unknown · Balance check · Fallback valid yes |
+| Queued payment (C) | Service available no · Approved unknown · Payment · Fallback valid yes |
+| Expired fallback (D) | Service available no · Approved unknown · Balance check · Fallback valid no |
+| Expired after recovery (E) | Service available yes · Approved no · Payment · Fallback valid yes |
+| Reapproved payment (F) | Service available yes · Approved yes · Payment · Fallback valid no |
+| Missing evidence (G) | Service available no · Approved unknown · Balance check · Fallback valid unknown |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -66,7 +69,7 @@ An expired fallback (D) cannot authorize a read. Deny the expired payment at rec
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is the online decision available??"}
+  Z -->|Yes| A{"Is the online decision available?"}
   A -->|Yes| B["Use the current decision"]
   A -->|No| C["Permit documented limited reads only"]
 ```
