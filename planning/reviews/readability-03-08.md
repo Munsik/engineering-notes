@@ -25,3 +25,22 @@
 - 기존 실험과 추가 실험의 판정을 다시 재현했다. 이름과 설명, 표시 순서를 바꿨고 판정식·사례별 정답·원본 출력은 유지했다.
 - Chromium에서 한영 예측, 이유와 규칙 출력, 표 펼치기, 초기화, 언어 전환을 확인했다. [기존 실습 검사](../../labs/security/decisions/browser.cjs)와 [추가 실습 검사](../../labs/security/rechecks-browser.cjs)를 사용한다.
 - 판정은 위 실습 범위에서 편집 검토 통과다. 실제 독자의 이해도 조사, 기기별 실측, 배포 검증이나 운영 효과 측정은 포함하지 않는다.
+
+## 병합 전 최종 대조 · 2026-12-19 KST
+
+검토 기준본 `f5a6790f`과 이 기록에 연결된 수정본을 대조했다. 한영판에서 일반적인 증거 확인 질문을 글별 판단으로 바꾸고, 기록 누락이 결론에 영향을 주는 경우에는 확인할 자료를 표시했다. 아래 표는 [기존 주장별 근거](security-03-08.md)와 [추가 실험의 반론 및 범위](countercheck-03-08.md)를 함께 읽는 최종 검토표다.
+
+1편은 [20건의 판정](../../labs/security-detection/summary.txt)과 [예약 룰 경보](../../labs/replay/results/siem.json)를 대조했다. 선행 조회를 요구하면 정탐은 7건에서 3건으로 줄고 오탐은 1건으로 같다. 개인 저장소 금지 조건을 포함한 별도 기준의 즉시 조사 9건 중 8건이 정탐이다. [미리 보기와 실제 실행](https://www.elastic.co/docs/solutions/security/detect-and-alert/validate-and-test-rules)의 차이와 [로컬 Trial 설정](../../labs/field-validation/lab.py)을 명시했다. 저장된 두 실행의 원본을 재검산했고 Elastic 클러스터를 새로 실행하지 않았다. 운영 탐지율과 구독 등급별 동작은 판단하지 않는다. 이 범위에서 통과다.
+
+2편은 [첫 심사와 반례](09-01.md)의 수신 번호 대조를 반복했다. 두 번 새로 실행해 매회 송신 77행과 수신 48행이 보관본과 일치했다. 공통 서비스에서 검사해도 직접 연동 P2와 P3가 남는다. P2는 만료, P3는 보류 대상이다. 추출 자체가 금지된 업무에는 전송 전 검사만으로 충분하지 않다. 기존 원고의 한정된 결론을 유지한다.
+
+| 글과 원본 | 반례 또는 경계 | 수정 후 판단과 적용 한계 |
+|---|---|---|
+| [3편](../../labs/security/decisions/03-path-length/run1/observations.csv) | E·H | 경유 횟수로 열람을 단정하지 않는다. 급여 원본 조회 기록이 빠진 E는 복구 후 다시 확인한다. |
+| [4편](../../labs/security/decisions/04-account-cutoff/run1/observations.csv) · [추가](../../labs/security/rechecks/04/run1.json) | 추가 C·D·E | 이관 결재가 있어도 이전 계정으로 실행한 C는 거절한다. 후임자 실행이 확인된 D만 허용하고 E는 보류한다. |
+| [5편](../../labs/security/decisions/05-read-vs-send/run1/observations.csv) | B·F | 조회 권한이 저장이나 발송까지 허용하지 않는다. 수신처가 미확인인 F는 발송 전에 확인한다. |
+| [6편](../../labs/security/decisions/06-enforcement-proof/run1/observations.csv) · [추가](../../labs/security/rechecks/06/run1.json) | 첫 B와 추가 B | 거절 뒤 저장은 처리 실패다. 허용한 대로 저장해도 당시 한도를 넘겼다면 승인 자체가 잘못됐다. |
+| [7편](../../labs/security/decisions/07-agent-scope/run1/observations.csv) | B·F | 직원에게 발송 권한이 있어도 이번 업무에 맡기지 않았다면 거절한다. 위임 여부가 불명확하면 지시부터 확인한다. |
+| [8편](../../labs/security/decisions/08-event-link/run1/observations.csv) | A·B·F | 독립된 위반은 시각 차이가 없어도 조사한다. 연결이 필요한 건은 0분과 10분을 포함하고 작업 번호가 없으면 복구한다. |
+
+**재검토 통과.** 첫 실험과 추가 실험은 각각 두 번 새로 실행해 보관본과 대조했다. 위 판정은 이 입력과 정책에 한정한다. 한영판에 동일한 업무 분기를 적용했다. 흐름도는 본문과 추가 시험을 종합한 운영 판단 순서이며 과거 실행에 없던 조건을 측정한 것으로 해석하지 않는다. 검토는 작성자 재검토이며 외부 독자 시험과 배포 후 확인은 포함하지 않는다.

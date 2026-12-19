@@ -1,7 +1,7 @@
 ---
 title: "Does a longer attack path mean greater risk?"
 description: "Choose between a scheduled report with four handoffs and a payroll read with just one."
-translatedFrom: b5de001feddbe55e553fbcc57810e9264b119530
+translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
 head:
   - tag: script
     attrs:
@@ -69,10 +69,9 @@ The grant (C) and its use (D) have identical paths and privilege changes. The le
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is there evidence of a raw read?"}
-  A -->|Yes| B["Investigate reads outside scope"]
-  A -->|No| C["For a grant alone, review whether to revoke"]
+  A{"Was raw payroll data read outside the approved scope?"} -->|Yes| A1["Investigate and establish what was read"]
+  A -->|No| A2["Review any new grants separately"]
+  A -->|Unknown| A3["Recover the read log"]
 ```
 
 For a privacy investigation, match the support ticket to the ledger read first. Identify the fields returned and any copies, then restrict access as needed.

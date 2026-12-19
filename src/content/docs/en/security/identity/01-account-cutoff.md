@@ -1,7 +1,7 @@
 ---
 title: "Does disabling an account cut off access immediately?"
 description: "Check existing sessions and queued work at the same cutoff as new sign-ins."
-translatedFrom: b5de001feddbe55e553fbcc57810e9264b119530
+translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
 head:
   - tag: script
     attrs:
@@ -106,10 +106,12 @@ This assumes an authoritative HR cutoff. If the job identity conflicts with that
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is personal authority still valid?"}
-  A -->|Yes| B["Continue authorized personal work"]
-  A -->|No| C["Verify transfer and new operator"]
+  A{"Is personal access still valid?"} -->|Yes| A1["Allow only authorized work"]
+  A -->|No| D
+  A -->|Unknown| A3["Check access at execution time"]
+  D{"Did the approved successor run the transferred job?"} -->|Yes| D1["Allow only the transferred task"]
+  D -->|No| D2["Deny personal requests"]
+  D -->|Unknown| D3["Hold and verify the operator"]
 ```
 
 Have the identity team record cutoff, last allowance and first denial per route. The scheduler owner should inspect queued identities, stop personal jobs and retest the transferred close.
