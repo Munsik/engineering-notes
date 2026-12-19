@@ -5,6 +5,10 @@ head:
   - tag: script
     attrs:
       type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
+  - tag: script
+    attrs:
+      type: module
       src: /engineering-notes/labs/security-decisions/compare.mjs
   - tag: link
     attrs:
@@ -20,7 +24,7 @@ related:
 
 09:00에 계약이 끝났습니다. 담당자가 새 로그인을 거절한 화면을 보여 줍니다. 그런데 08:55에 열어 둔 화면에서 09:01에 명세서를 다시 요청하면 어떻게 될까요? 09:04에 실행할 예약 작업은요?
 
-[사례별로 직접 판단하기](#decision-04) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/plan.json)
+[사례별로 직접 판단하기](#decision-04) · [추가 실습](#recheck-04) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -61,6 +65,39 @@ related:
 
 개인 자격을 매번 확인하면 중지 뒤 개인 요청은 허용되지 않습니다. 대신 이관한 결산(F)도 거절됩니다. 09:05의 조회 장애(G)를 보류하고 복구 직후 다시 검사해야 보류가 실제 거절로 끝났는지 알 수 있습니다.
 
+## 추가 실습 · 인사 기록과 접근 권한이 다를 때
+
+<section id="recheck-04" data-recheck="{&quot;methods&quot;:[&quot;캐시 또는 결재&quot;,&quot;종료 원장과 실행자&quot;],&quot;outcomes&quot;:[&quot;허용&quot;,&quot;거절&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;종료 전&quot;,&quot;inputs&quot;:&quot;종료 기준 분 -1 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;허용&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;종료 뒤 캐시 잔존&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;이전 주체로 실행&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;새 주체로 전환&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;허용&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;실행 주체 기록 누락&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;회수 반영&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 0 · 이관 승인 0 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;종료 시각&quot;,&quot;inputs&quot;:&quot;종료 기준 분 0 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;거절&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+계약 종료를 0분으로 둡니다. 기존 기준은 캐시에 권한이 남았거나 이관 결재가 있으면 허용합니다. 새 기준은 종료 시각부터 개인 요청을 거절하고 이관한 작업은 새 실행 주체까지 확인합니다.
+
+추가 시험 7건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+
+**캐시 또는 결재 → 종료 원장과 실행자**
+
+<div class="not-content" data-replay data-pagefind-ignore>아래 표를 열어 입력과 결과를 비교하세요.</div>
+
+<details>
+<summary>모든 추가 입력과 두 결과 보기</summary>
+
+| 사례 | 입력 | 두 기준의 결과 |
+| --- | --- | --- |
+| A · 종료 전 | 종료 기준 분 -1 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0 | 허용 → 허용 |
+| B · 종료 뒤 캐시 잔존 | 종료 기준 분 2 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0 | 허용 → 거절 |
+| C · 이전 주체로 실행 | 종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 0 | 허용 → 거절 |
+| D · 새 주체로 전환 | 종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 1 | 허용 → 허용 |
+| E · 실행 주체 기록 누락 | 종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 ? | 허용 → 판단 보류 |
+| F · 회수 반영 | 종료 기준 분 2 · 캐시 허용 0 · 이관 승인 0 · 새 주체 확인 0 | 거절 → 거절 |
+| G · 종료 시각 | 종료 기준 분 0 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0 | 허용 → 거절 |
+
+</details>
+
+</section>
+
+종료 2분 뒤에도 권한이 남은 B는 캐시를 믿으면 허용됩니다. C와 D에는 같은 이관 결재가 있습니다. 실제 실행자가 바뀐 D만 계속할 수 있고, 실행자를 모르는 E는 보류합니다.
+
+인사 원장의 종료 시각이 정확하다고 가정했습니다. 계정 담당자는 인사 기록과 실제 실행 계정이 다르면 개인 작업을 멈추고 새 주체로 인계한 뒤 다시 확인합니다.
+
 ## 업무에 적용할 때
 
 ```mermaid
@@ -84,3 +121,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-2.3, AC-12, AC-3.8](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [RFC 7009 §2.1](https://www.rfc-editor.org/rfc/rfc7009.html#section-2.1) · 토큰 회수의 전파 지연
+
+추가 시험은 별도 프로세스에서 두 번 실행했습니다. 두 결과 파일이 일치했습니다. 화면에서 선택하면 저장된 관측값을 보여 줍니다.
+
+[실행 방법](https://github.com/Munsik/engineering-notes/blob/9895c29f6f7bb40d0060a165be5cb01f4f9d2f8b/labs/security/rechecks/README.md) · [실행기](https://github.com/Munsik/engineering-notes/blob/9895c29f6f7bb40d0060a165be5cb01f4f9d2f8b/labs/security/rechecks/replay.py) · [입력](https://github.com/Munsik/engineering-notes/blob/9895c29f6f7bb40d0060a165be5cb01f4f9d2f8b/labs/security/rechecks/04/plan.json) · [기대값](https://github.com/Munsik/engineering-notes/blob/9895c29f6f7bb40d0060a165be5cb01f4f9d2f8b/labs/security/rechecks/04/expected.json) · [첫 실행](https://github.com/Munsik/engineering-notes/blob/9895c29f6f7bb40d0060a165be5cb01f4f9d2f8b/labs/security/rechecks/04/run1.json) · [반복 실행](https://github.com/Munsik/engineering-notes/blob/9895c29f6f7bb40d0060a165be5cb01f4f9d2f8b/labs/security/rechecks/04/run2.json)
