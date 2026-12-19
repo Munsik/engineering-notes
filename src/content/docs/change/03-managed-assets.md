@@ -10,8 +10,7 @@ sidebar:
   order: 3
 ---
 
-업그레이드를 마치고 며칠 뒤, 보관 기간이 90일이던 로그가 지워지지 않고 계속 쌓이는 것을 발견합니다. integration의 template에 직접 넣어 둔 shard 설정과, built-in ILM policy에 추가했던 delete phase가 업그레이드 때 원래 값으로 돌아간 것입니다. pipeline에 넣어 둔 개인정보 마스킹 processor가 사라져 있기도 합니다.
-원인은 같습니다. Elastic이 설치하고 갱신하는 managed 자산을 직접 고쳤기 때문입니다. managed 자산을 구분하는 방법과, 업그레이드 뒤에도 바꾼 내용이 유지되도록 설정을 넣을 위치를 차례로 봅니다.
+패키지를 업데이트한 뒤 새 로그에서 개인정보가 그대로 보입니다. 운영팀이 추가한 마스킹 처리가 다음 업데이트에도 남으려면 어디에 둬야 할까요? Elastic이 갱신하는 자산과 사용자가 관리할 수 있는 설정을 먼저 구분합니다.
 
 :::note[기준]
 - Elasticsearch, Kibana, Fleet 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했고, built-in template의 구성은 Elasticsearch 소스 코드(`x-pack/plugin/core/template-resources`)로 확인했습니다.

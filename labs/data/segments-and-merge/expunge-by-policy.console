@@ -53,8 +53,8 @@ POST expunge-timebased/_forcemerge?only_expunge_deletes=true
 # expunge-timebased  segment 1개(78,400건), 삭제 0건
 GET _cat/segments/expunge-*?v&h=index,segment,docs.count,docs.deleted,size
 
-# 참고: 디스크 여유가 merge disk watermark(기본 95%) 아래면 merge가 대기열에서 시작하지 않고
-# _forcemerge 요청도 끝나지 않습니다. 작은 lab 디스크라면 아래처럼 기준을 낮춘 뒤 실행하고, 끝나면 되돌립니다.
+# 참고: 디스크 사용률이 높아 필요한 여유 공간이 부족하면 merge가 대기열에서 시작하지 않고
+# _forcemerge 요청도 끝나지 않습니다. 아래는 폐기할 실험 노드에서 허용 사용률을 높인 예입니다. 운영 환경에서는 여유 공간부터 확보합니다.
 # PUT _cluster/settings
 # { "persistent": { "indices.merge.disk.watermark.high": "99%", "indices.merge.disk.watermark.high.max_headroom": "1gb" } }
 

@@ -10,9 +10,7 @@ sidebar:
   order: 5
 ---
 
-소스 시스템 담당자는 "보냈다"고 하고, 수집 담당자는 "안 왔다"고 하는 상황이 자주 생깁니다.
-관제나 감사 계약에 "수집률 99.9% 이상" 같은 조건이 들어가는데, 저장된 건수만으로는 근거를 낼 수 없습니다. 어느 구간에서 빠졌는지 모르면 고칠 곳도 모릅니다.
-구간마다 건수를 세어 같은 시간 범위로 대조하면 어디서 빠졌는지 알 수 있습니다. 유실과 중복, 저장되지 않은 문서를 세는 방법도 함께 봅니다.
+송신 측과 저장 측이 각각 10건을 기록했습니다. 이 숫자로 수집률 100%를 보고해도 될까요? 송신 순번을 기준으로 도착한 횟수와 서로 다른 이벤트 수를 따로 세면 답이 달라집니다.
 
 :::note[기준]
 - Elastic Agent, Fleet, Logstash, Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -312,6 +310,8 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [dlq.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/dlq.py) · [strict.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/strict.py) · [dlq-1/ignored.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/ignored.json) · [dlq-1/dlq-retry1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/dlq-retry1.json) · [dlq-2/dlq-retry2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-2/dlq-retry2.json)
 
 ## 판단 기준
+
+순번 1부터 10까지를 기대하고 문서 10건을 실제로 색인했습니다. ES|QL로 순번별 건수를 세니 고유 순번은 8개였고 4번은 3건이었습니다. 여기서는 누락과 중복을 입력에 넣었습니다. 전송 중에 실제로 잃은 양을 잰 값은 아닙니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

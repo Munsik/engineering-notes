@@ -10,8 +10,7 @@ sidebar:
   order: 4
 ---
 
-template을 고쳤는데 데이터는 그대로입니다. 반대로 pipeline 하나를 고쳤을 뿐인데 그때부터 적재가 실패합니다. 데이터 정의의 변경은 반영되는 시점이 제각각이라, 바꾼 사람이 기대한 시점과 실제로 영향이 나타나는 시점이 다릅니다.
-그래서 정의 종류마다 반영 시점, 적용 전 확인 방법, 함께 영향을 받는 대상을 먼저 알아 둬야 합니다. managed 자산의 수정 위치는 [03](../03-managed-assets/)에서 다룹니다.
+[관리 대상 자산의 수정 위치](../03-managed-assets/)를 정하고 템플릿과 파이프라인을 함께 바꿨습니다. 새 값이 문자열인데 현재 인덱스는 숫자만 받습니다. 첫 오류가 다음 롤오버까지 기다려 줄까요?
 
 :::note[기준]
 - Elasticsearch 9.5.x 기준입니다. 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다.
@@ -321,6 +320,8 @@ Agent 운영 전반은 [수집 08](../../ingest/08-fleet-at-scale/)에 있습니
 | transform | 정의를 바꾸면 destination index의 의미가 바뀝니다. 새 transform과 새 destination으로 만들고 전환하는 편이 안전합니다 |
 
 ## 판단 기준 요약
+
+`code`를 숫자에서 문자열로 바꾸는 시험에서 새 템플릿과 파이프라인을 저장한 뒤 `pending`을 쓰면 HTTP 400이 나왔습니다. 쓰기 별칭을 롤오버한 뒤 같은 입력은 HTTP 201로 저장됐습니다. 이전 문서와 새 문서를 함께 읽는 쿼리도 별도로 점검해야 합니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

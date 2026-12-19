@@ -10,8 +10,7 @@ sidebar:
   order: 7
 ---
 
-노드가 빠졌다 들어오기를 반복하면 다른 문제는 풀 수 없습니다. shard가 빠질 때마다 replica를 다시 만들고, 노드가 돌아오면 또 옮기고, 그사이 검색과 적재가 실패합니다. 상태가 YELLOW와 RED를 오가니 원인을 찾으려고 보는 지표도 계속 흔들립니다.
-공식 문서도 master가 안정되고 노드 구성이 고정되기 전에는 다른 문제를 풀 수 없다고 설명합니다([Troubleshoot an unstable cluster](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)). 아래 내용도 그 순서를 따릅니다.
+같은 노드가 클러스터에서 나갔다가 곧바로 돌아옵니다. 연결이 끊겼을까요, 새 상태를 제때 적용하지 못했을까요? 당시 마스터가 적은 이탈 사유와 해당 노드의 시각을 맞추는 것이 첫 단서입니다. 이탈 사유별 점검은 [Elastic의 장애 진단 절차](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)를 따릅니다.
 
 :::note[기준]
 - Elasticsearch 9.x, Linux, self-managed 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.

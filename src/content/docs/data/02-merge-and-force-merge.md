@@ -10,9 +10,7 @@ sidebar:
   order: 2
 ---
 
-segment가 많아서 검색이 느리다는 얘기를 듣고 force merge를 매일 밤 돌리는 환경을 자주 봅니다.
-그런데 쓰기 중인 index에 force merge를 하면 디스크가 순간 세 배로 뛰고, snapshot이 매번 전체 크기로 올라가고, 나중에는 지운 문서가 정리되지 않는 segment가 남습니다.
-merge는 Elasticsearch가 알아서 하는 일이라 평소에는 신경 쓸 일이 적습니다. 그래도 언제 직접 손대고 언제 그대로 둘지는 구조를 알아야 판단할 수 있습니다.
+야간 작업으로 세그먼트를 하나까지 합치자는 제안이 나왔습니다. 대상 인덱스에는 늦게 도착한 로그가 계속 들어옵니다. 쓰기가 끝난 인덱스에서 얻은 공간 절감 효과를 여기에도 기대해도 될까요?
 
 segment가 무엇이고 왜 쌓이는지는 [01. Segment 생명주기](../01-segments/)에서 다뤘습니다.
 
@@ -260,9 +258,9 @@ flowchart TD
 | 디스크 사용률이 이미 높은 노드 | force merge 전에 여유 공간부터 계산. merge는 flood stage 근처에서 새로 시작하지 않으므로 merge가 밀리기 시작하면 indexing도 같이 느려진다 |
 | merge 때문에 indexing이 느린지 의심될 때 | `indexing.throttle_time_in_millis`, `merges.current`, `merges.total_throttled_time_in_millis`를 같이 본다. refresh 주기를 늘리고 bulk 크기를 조정하는 것부터 해 본다 |
 
-merge disk watermark에 걸린 노드에서는 force merge도 끝나지 않습니다. 로컬 9.5.5에서 디스크 여유가 기준(95%) 아래로 내려가자 새 merge가 대기열에 쌓였고, `_forcemerge` 요청은 응답 없이 계속 기다렸습니다. 로그에는 merge를 시작할 디스크 공간이 부족하다는 경고가 5초마다 남았고, 기준을 낮추자 대기 중이던 merge가 바로 실행됐습니다(실측). force merge task는 취소할 수 없으므로, 디스크부터 확인하고 실행합니다.
+디스크 사용률과 여유 공간의 방향을 구분하세요. 로컬 9.5.5에서 새 병합에 필요한 여유 공간이 부족해지자 `_forcemerge` 요청이 대기했고 5초마다 경고가 남았습니다. [실험 F의 설정 예시](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console)는 허용하는 **사용률**을 95%에서 99%로 올리고 여유 공간 상한도 바꿉니다. 두 설정을 함께 완화했으므로 어느 하나의 효과를 분리할 수 없습니다. 운영 노드에서 이 값을 따라 하면 디스크가 가득 찰 위험이 커집니다. 쓰기를 마치고 여유 공간을 확보한 뒤 병합하세요.
 
-디스크 여유는 이렇게 계산합니다. 한 노드에서 동시에 force merge되는 shard 수는 `force_merge` thread pool 크기와 같습니다. 그래서 필요한 여유 공간은 "그 노드에서 가장 큰 shard 크기 x 3 x `force_merge` thread pool 크기"입니다. thread pool 크기를 바꿨다면 그 값으로 계산합니다. vCPU 16개 노드라면 thread pool이 2이므로, 50GB shard 기준으로 300GB가 필요합니다(예시 값).
+한 노드의 `force_merge` 스레드 풀 크기는 동시 작업 수의 상한입니다. 가장 큰 샤드 크기의 3배에 풀 크기를 곱하면 모든 작업이 가장 큰 샤드를 처리한다고 가정한 보수적인 공간 예산을 얻습니다. 예를 들어 풀 크기 2, 샤드 50GB라면 300GB입니다. 실제 추가 사용량은 동시 작업 수와 세그먼트 구성에 따라 달라집니다. 다른 쓰기에 필요한 공간은 따로 남겨 두세요.
 
 ## 참고 문서
 

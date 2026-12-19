@@ -10,9 +10,7 @@ sidebar:
   order: 1
 ---
 
-같은 팀 안에서도 Discover에서는 KQL을, 알림 rule에서는 Query DSL을, dashboard에서는 ES|QL을 쓰는 일이 흔합니다.
-조건은 같은데 결과 건수가 다르게 나오거나, 화면에서 만든 조건을 애플리케이션으로 옮길 때 처음부터 다시 짜야 하는 문제가 여기서 생깁니다.
-언어마다 잘하는 일이 다르고, Elastic 기능마다 받는 언어도 정해져 있습니다. 이걸 먼저 정리해 두면 뒤의 글에서 다룰 Query DSL과 ES|QL 튜닝을 어디에 써야 하는지도 분명해집니다.
+Discover에서 찾은 주문을 애플리케이션에서는 찾을 수 없습니다. KQL로 쓴 조건을 Query DSL이나 ES|QL로 옮길 때 어떤 필드와 비교 방식을 유지해야 같은 주문이 나올까요?
 
 :::note[기준]
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다.
@@ -214,6 +212,8 @@ Query DSL은 Transform, datafeed, Watcher처럼 오래전부터 있던 기능이
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
 
 ## 판단 기준
+
+두 문서에 같은 형식의 `keyword` 필드를 두고 A팀을 찾았습니다. 필수 일치 조건을 명시한 Query DSL과 ES|QL은 모두 ID `a`만 반환했습니다. 이 비교는 분석된 문장 검색이나 KQL까지 검증하지 않습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

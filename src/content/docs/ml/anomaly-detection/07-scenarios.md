@@ -10,10 +10,7 @@ sidebar:
   order: 7
 ---
 
-Elastic은 Kibana에 꽤 많은 anomaly detection job을 미리 만들어 넣어 두었습니다(supplied configuration). 데이터가 맞으면 버튼 한 번으로 만들 수 있는 job들입니다.
-그 설정을 GitHub에서 하나씩 열어 보고 정리했습니다. 무엇을 보려는 job인지, detector와 split을 왜 그렇게 골랐는지, noise는 어떻게 처리하는지를 같이 적었습니다.
-field 이름과 숫자는 각자 환경에 맞게 바꿔서 쓰세요.
-여기 나온 job들을 한 업무 환경에 맞게 골라 조합하고, alert 이후의 대응까지 이은 예는 [09장 공장 생산망 AIOps](../09-manufacturing-aiops/)에 있습니다.
+서비스 전체 요청량은 일정한데 특정 호스트에서만 요청이 끊겼습니다. Kibana의 기본 이상 탐지 설정 중 어느 것이 이 변화를 볼 수 있을까요? 탐지기(detector)가 세는 값과 대상을 먼저 읽어 봅니다. [제조 현장 설계 예시](../09-manufacturing-aiops/)에서는 기본 설정으로 부족한 신호를 따로 설계합니다.
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 제공 job 설정은 GitHub [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) main 브랜치를 2026년 11월에 봤습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었고, `low_count` detector는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0의 Kibana module 정의로 확인했습니다.

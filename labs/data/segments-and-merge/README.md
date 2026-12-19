@@ -58,5 +58,5 @@
 - 실험 C2의 replica 1 조건은 2회차 D의 `segments-lab-policy-ts-field-r2`를 `number_of_replicas: 1`로 바꾼 뒤 `expForceMergePeak('segments-lab-policy-ts-field-r2')`로 쟀습니다.
 - 실험 E를 기본 merge policy로 돌리면(`expKnn()`) 3만 건을 넣는 동안 segment가 2개로 합쳐져 비교가 되지 않았습니다. 그래서 `expKnnSegments()`는 `index.merge.policy.segments_per_tier: 64`, `refresh_interval: -1`로 만들고 750건마다 `_refresh`해서 segment 40개를 만든 뒤 비교합니다. `segments_per_tier`는 현재 공식 문서에 없는 설정이라 실험용으로만 썼습니다.
 - 실험 D의 close/open 단계는 원래 실행에서 seed를 `7 + 절대 위치`로 줬습니다. `lab.js`는 `offset` 옵션을 써서 seed 계산이 조금 다릅니다. 문서 내용만 달라지고 크기와 분포는 같습니다.
-- 실험 F는 Elastic Cloud Hosted가 아니라 로컬 Elasticsearch 9.5.5 단일 노드(tarball, JVM heap 1GB)에서 돌렸습니다. lab 디스크 여유가 merge disk watermark 아래라서 처음에는 merge가 시작되지 않았고, `indices.merge.disk.watermark.high`를 낮춘 뒤 진행했습니다.
+- 실험 F는 Elastic Cloud Hosted가 아니라 로컬 Elasticsearch 9.5.5 단일 노드(tarball, JVM heap 1GB)에서 돌렸습니다. 처음에는 여유 공간이 부족해 병합이 대기했습니다. 실험용 설정 예시는 허용 사용률을 95%에서 99%로 올리고 max headroom을 1gb로 바꿉니다. 두 설정의 개별 효과는 분리하지 않았습니다. 운영 환경에 적용할 권장값이 아닙니다.
 - `refresh.external_total`은 index를 만들 때 shard가 열리면서 2가 됩니다. 실험 A의 미설정, `-1` index에 찍힌 2회는 이 값입니다.

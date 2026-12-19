@@ -10,6 +10,8 @@ sidebar:
   order: 9
 ---
 
+생산 실적 보고가 늦어지면서 이상 점수가 올랐습니다. 제조 실행 시스템(MES)의 지연과 실제 생산 중단을 구별하기 전에 어디까지 자동화해도 될까요? 담당자에게 진단 자료를 모아 주는 단계와 설비에 영향을 주는 조치의 승인 경계를 정합니다.
+
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. Workflow 예시는 9.5 이상을 기준으로 썼고, 9.4와 다른 부분은 [기능별 상태](#기능별-상태)에 정리했습니다.
 - 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다. Kibana 제공 job과 alert 문서 구조는 [elastic/kibana](https://github.com/elastic/kibana) main 브랜치를, workflow 작성 관례는 [elastic/workflows](https://github.com/elastic/workflows) 예제를 참고했습니다.

@@ -10,9 +10,7 @@ sidebar:
   order: 2
 ---
 
-"로그는 들어오는데 필드가 비어 있다"는 문의는 대개 파싱 문제입니다.
-더 곤란한 경우는 파싱에 실패한 문서가 흔적 없이 사라지는 경우입니다. 건수가 맞지 않는데 오류 화면에는 아무것도 없습니다.
-파싱 위치를 나누는 기준과, 파싱에 실패한 문서가 어디로 가고 어떻게 확인하는지를 봅니다.
+같은 형식의 로그 두 건 중 하나는 검색되지만 필드가 비어 있고, 다른 하나는 문서 자체가 없습니다. 원문을 한 건씩 다시 보내면 어느 단계에서 변환이나 저장이 실패했는지 구분할 수 있습니다.
 
 :::note[기준]
 - Elasticsearch, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -168,6 +166,8 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [failure1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json) · [failure2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json)
 
 ## 판단 기준
+
+숫자 필드에 파이프라인이 `pending`을 넣자 문서 전체가 거절됐습니다. 반면 필드 한도를 넘긴 값을 무시하도록 한 별도 시험에서는 원문만 남고 그 필드로는 검색되지 않았습니다. 두 증상은 재처리 대상이 다릅니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

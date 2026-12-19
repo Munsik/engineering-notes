@@ -10,11 +10,7 @@ sidebar:
   order: 1
 ---
 
-운영하다 보면 설명이 잘 안 되는 증상을 자주 만납니다.
-문서를 넣었는데 바로 검색이 안 됩니다. update만 했는데 디스크가 늘어납니다. merge가 끝났는데도 용량이 그대로입니다. 재시작하면 shard가 늦게 올라옵니다.
-이 증상들은 모두 shard 안에서 segment가 어떻게 생기고 사라지는지로 설명됩니다. 이 구조를 모르면 `refresh_interval`, translog, force merge 같은 설정을 감으로 바꾸게 됩니다.
-
-segment가 생기고 사라지는 과정을 Lucene 수준에서 차례로 봅니다. merge와 force merge는 [다음 글](../02-merge-and-force-merge/)에서 다룹니다.
+방금 쓴 문서를 ID로 읽을 수 있는데 검색하면 나오지 않습니다. 나중에 검색되기 시작해도 지운 문서가 차지하던 공간은 그대로입니다. 샤드 안에서 검색이 읽는 파일 묶음인 세그먼트가 언제 보이고 언제 교체되는지 나눠 보겠습니다. 쓰기가 끝난 뒤 [강제로 병합할 조건](../02-merge-and-force-merge/)은 별도로 판단합니다.
 
 :::note[기준]
 - Elasticsearch 9.5.5(Lucene 10.5.1) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -287,6 +283,8 @@ stateDiagram-v2
 `@timestamp`가 있어 LogByteSizeMergePolicy를 쓰는 index에는 이 기준이 없습니다. 삭제 비율로 merge 대상을 고르지 않기 때문에 update나 delete가 많으면 삭제 문서가 더 오래 남을 수 있습니다(같은 소스, [lucene#16701](https://github.com/apache/lucene/issues/16701)). 두 policy의 차이는 [다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다)에서 다룹니다.
 
 ## 판단 기준 요약
+
+자동 갱신을 끄고 문서 두 건을 썼습니다. ID로 첫 문서를 읽을 수 있을 때 검색은 0건이었고, 명시적으로 refresh한 뒤 2건이 나왔습니다. 이 시험으로 기본 설정의 지연 시간은 알 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

@@ -10,9 +10,7 @@ sidebar:
   order: 10
 ---
 
-anomaly detection을 켜고 몇 달이 지나면 대개 둘 중 하나가 됩니다. alert가 쌓이는데 아무도 열어 보지 않거나, 오탐을 줄이려고 기준 score를 계속 올리다가 진짜 이상까지 놓칩니다.
-둘 다 원인이 같습니다. 사람이 내린 판정이 job으로 돌아가지 않습니다. 판정이 남지 않으니 무엇이 오탐이었는지 모르고, 모르니 고칠 곳도 정하지 못합니다.
-[06](../06-operations/)은 alert를 켜기 전에 할 일을, [09](../09-manufacturing-aiops/)는 alert에서 Workflow와 Case로 이어지는 연결을 다뤘습니다. 여기서는 켜 놓은 뒤 계속 돌리는 운영 루프를 다룹니다.
+경보 임계값을 올리자 당직자에게 오는 알림이 줄었습니다. 그중 실제 장애는 없었을까요? 제외된 사례를 이전 조사 기록과 맞춰야 임계값을 유지할지 되돌릴지 정할 수 있습니다. [작업 중단](../06-operations/)으로 생긴 공백은 따로 표시하고, [제조 업무의 승인 기록](../09-manufacturing-aiops/)처럼 실제 조치와 연결할 수 있는 근거를 남기세요.
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다.
@@ -311,6 +309,8 @@ alert rule은 요청에서 만들지 말라고 했기 때문에 만들지 않았
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [verdict1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict1.json) · [verdict2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict2.json)
 
 ## 판단 기준 요약
+
+이 다섯 건에서 미완료 두 건이 모두 오탐이라면 전체 정탐 비중은 2/5, 모두 정탐이라면 4/5입니다. 이 범위에는 애초에 경보가 없던 장애가 들어가지 않습니다. 탐지 누락을 알고 싶다면 별도 장애 원장과 대조하세요.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

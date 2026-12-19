@@ -10,11 +10,7 @@ sidebar:
   order: 6
 ---
 
-"필드 한도 초과" 오류가 나면 가장 먼저 나오는 대응이 `index.mapping.total_fields.limit`을 올리는 것입니다.
-당장은 적재가 다시 되지만, 필드는 index를 만든 뒤에는 줄일 수 없습니다. 한도를 몇 번 올리다 보면 필드가 수만 개인 index가 수백 개 쌓이고, 그때부터는 heap과 master가 버티지 못합니다.
-필드가 왜 늘어나는지 보면 대개 원인은 데이터 쪽에 있습니다. 필드 이름에 ID나 UUID 같은 값이 들어가는 경우가 가장 흔합니다.
-
-필드 하나가 드는 비용, 한도를 넘었을 때 생기는 일, 필드 수를 처음부터 관리하는 방법을 차례로 봅니다.
+필드 한도에 걸린 로그를 다시 받으려 합니다. 원문에서 요청 ID가 값이 아니라 필드 이름으로 들어갑니다. 한도를 올릴 때와 한도 밖의 필드를 색인하지 않을 때, 나중에 검색할 수 있는 정보는 어떻게 달라질까요?
 
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -138,6 +134,8 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-dataenv.json)
 
 ## 판단 기준
+
+필드 한도를 1로 두고 `x`만 매핑한 뒤 `y`도 보냈습니다. 기본 처리에서는 문서가 거절됐습니다. `ignore_dynamic_beyond_limit`을 켜자 두 값이 원문에 남았지만 `exists`로 `y`를 찾은 결과는 0건이었습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

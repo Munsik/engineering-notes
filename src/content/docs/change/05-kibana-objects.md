@@ -10,8 +10,7 @@ sidebar:
   order: 5
 ---
 
-Kibana에는 화면에서 만든 것들이 쌓입니다. dashboard, data view, rule, connector, space, role. 대부분 누군가 UI에서 만들었고, 원본은 운영 Kibana 안에만 있습니다. 개발 환경에서 만든 dashboard를 운영으로 옮기려고 export했더니 import가 안 되고, 담당자가 퇴사하자 rule이 멈춥니다.
-Kibana 객체를 종류별로 어디서 관리하고, 환경 사이에 어떻게 옮기고, 어떤 설정을 파일로 고정할지를 봅니다. dashboard의 CI/CD는 [06](../06-dashboards-as-code/)에서 따로 다룹니다.
+가져온 대시보드는 열리는데 같은 배포에 포함한 룰에서 알림이 오지 않습니다. 파일을 다시 가져오기 전에 대상 공간의 참조 ID, 실행 권한, 알림을 전달할 커넥터 중 무엇이 옮겨졌는지 확인해야 합니다. 대시보드 정의를 버전별로 보관하는 절차는 [배포본 대조](../06-dashboards-as-code/)에서 이어집니다.
 
 :::note[기준]
 - Kibana 9.5.x 기준입니다. 공식 문서와 Kibana API reference는 2026년 11월에 다시 확인했습니다.

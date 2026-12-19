@@ -10,8 +10,7 @@ sidebar:
   order: 1
 ---
 
-처음에는 사용자마다 role을 하나씩 만들어 줍니다. 사용자가 수십 명을 넘으면 누가 무엇을 볼 수 있는지 아무도 한눈에 답하지 못합니다. 보안성 심의나 내부 감사에서 "이 사람은 왜 이 index를 볼 수 있느냐"는 질문에 답하려면 role 하나하나를 열어 봐야 합니다.
-role은 사람 수가 아니라 업무(무엇을 하는가)와 데이터 경계(무엇을 보는가)의 조합으로 나눠야 수가 일정하게 유지되고 설명할 수 있습니다.
+인사팀에서 부서를 옮긴 직원이 이전 팀의 로그를 계속 읽을 수 있는지 묻습니다. Kibana에서 예전 대시보드가 사라졌습니다. 같은 계정으로 인덱스를 직접 조회하면 어떻게 될까요?
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -158,6 +157,8 @@ Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access2.json)
 
 ## 판단 기준 요약
+
+제한된 역할만 쓴 계정은 두 문서 중 하나만 읽었습니다. 같은 인덱스에 제한 없는 읽기 역할을 더하자 두 문서가 모두 보였습니다. 이 비교는 인덱스 권한만 시험했습니다. Kibana 공간은 바꾸지 않았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

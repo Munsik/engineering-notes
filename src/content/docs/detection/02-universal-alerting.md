@@ -10,9 +10,7 @@ sidebar:
   order: 2
 ---
 
-Stack 9.6에서 Universal Alerting이 GA가 됐습니다. Elastic Cloud Hosted 9.6.0에서는 기본으로 켜져 있고, Observability의 Alerting 메뉴가 새 화면으로 바뀝니다. 기존 Classic rule은 그대로 돕니다.
-옮기는 일은 rule을 다시 쓰는 것보다 알림 경로를 다시 설계하는 일에 가깝습니다. Universal Alerting에서는 rule이 알림을 보내지 않고, action policy가 workflow를 호출해 알림을 보냅니다. 이 연결이 하나라도 어긋나면 alert는 화면에 열려 있는데 받는 쪽에는 아무것도 오지 않습니다.
-아래는 같은 데이터에 Classic rule과 Universal Alerting rule을 나란히 걸어 두고, 어디서 동작이 달라지고 어디서 알림이 빠지는지 확인한 결과입니다.
+Classic 룰과 Universal Alerting 룰이 같은 사건을 열었는데 한쪽에서만 메시지가 왔습니다. 9.6.0 시험 환경에서 룰이 만든 경보와 알림 동작을 정하는 정책(action policy)을 따로 대조했습니다.
 
 :::note[기준]
 - Elastic Cloud Hosted 9.6.0에서 2026년 12월 14일에 두 번 실측했습니다. 첫 실험은 Classic과 나란히 돌린 비교이고, [두 번째 실험](#두-번째-실험)은 08:29부터 frequency, severity 조건, `resolve`, 감시 rule을 본 것입니다. 본문과 캡처의 시각은 UTC입니다. 공식 문서는 같은 날 다시 확인했습니다.

@@ -10,17 +10,13 @@ sidebar:
   order: 6
 ---
 
-vector 검색을 붙였는데 답이 엉뚱하다는 문의는 대개 모델 문제로 시작합니다. 따라가 보면 원인은 모델 앞뒤에 있는 경우가 많습니다.
-문서를 어떤 단위로 잘랐는지, 정확한 문자열이 중요한 질의를 vector만으로 찾았는지, 상위 몇 건을 다시 정렬했는지가 결과를 더 크게 바꿉니다.
-제가 RAG를 프로덕션에 올리면서 가장 오래 걸린 일도 chunking, 그리고 hybrid 검색에서 text와 vector 가중치와 reranking을 정하는 일이었습니다.
-
-절마다 두 단계로 씁니다. 먼저 어떤 제품을 쓰든 정해야 하는 것과 판단 기준을 쓰고, 이어서 Elastic에서는 그것을 어떻게 하는지 씁니다.
+답이 있는 매뉴얼을 찾았는데 정작 필요한 절은 검색 후보에 없습니다. 순위를 다시 매기는 모델을 바꾸기 전에, 문서를 나눈 경계와 최초 검색에서 그 절이 어느 위치에 있었는지 확인해야 합니다.
 
 :::note[기준]
 - Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 달라 본문에 따로 적었습니다.
 - 한국어 문서가 기준이라 embedding과 reranker는 Elastic Inference Service(EIS)의 Jina 모델만 다룹니다. ELSER는 공식 문서도 영어 데이터에 권장하므로 다루지 않습니다. ML node에 모델을 직접 배포하는 방식도 이 글의 범위가 아닙니다.
 - 실측은 Elastic Cloud Hosted 9.5.5(AWS 서울 region)에서 Kibana console proxy로 했습니다. EIS endpoint metadata에 나온 처리 region은 `ap-northeast-1`(도쿄)입니다.
-- 실험 데이터는 직접 만든 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)와 질의 36개입니다. 질의 하나가 지표 0.028이라, 표의 숫자는 설정 사이의 방향을 보는 용도로 읽어 주세요. 모델 순위를 정하는 벤치마크가 아닙니다.
+- 실험 데이터는 직접 만든 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)와 질의 36개입니다. Hit@3에서 한 질의만 실패에서 성공으로 바뀌면 전체 비율은 1/36(약 0.028) 오릅니다. 순위별로 점수를 다르게 주는 지표에서는 이동 폭이 달라집니다. 모델 순위를 정하는 벤치마크가 아닙니다.
 - 실험 코드, 문서 묶음, 결과는 [`labs/search/retrieval-layer/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/retrieval-layer)에 있습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)

@@ -10,9 +10,7 @@ sidebar:
   order: 11
 ---
 
-agent는 실패해도 조용합니다. tool이 오류를 내면 agent가 그 오류를 읽고 "찾지 못했습니다"라고 답하고, 응답 코드는 200입니다. 모델이 tool 인자를 잘못 만들면 혼자 몇 번 다시 시도하다가 토큰만 쓰고 끝납니다.
-[10](../10-rag-evaluation/)의 평가는 정해 둔 질문으로 품질을 재지만, 실제 사용자 질문에서 생기는 실패와 비용은 실행 기록을 봐야 알 수 있습니다.
-Agent Builder는 실행마다 OpenTelemetry trace를 남깁니다. 아래는 10의 평가 실행으로 쌓인 trace와, 일부러 실패시킨 실행의 trace로 알림 rule과 대시보드를 확인한 결과입니다.
+에이전트가 자료를 찾지 못했다고 답했고 HTTP 상태는 200입니다. 검색 결과가 비었을까요, 도구를 호출하기 전에 인자 검증에서 막혔을까요? [고정 질문 평가](../10-rag-evaluation/)와 별도로 요청 한 건의 실행 기록을 따라가 봅니다.
 
 :::note[기준]
 - 공식 문서 기준으로 trace 설정이 space마다 따로 적용되는 것은 9.5.5부터이고, 대화 제목과 사용자 정보를 남기는 privacy 설정은 9.6에서 추가됐습니다. 공식 문서는 2026년 12월에 다시 확인했습니다([Collect traces](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces), [Create alerts](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts), [Traces overview dashboard](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/agent-traces-dashboard)).
@@ -30,7 +28,7 @@ Agent Builder는 실행마다 OpenTelemetry trace를 남깁니다. 아래는 10�
 2. **tool span 알림만으로는 부족합니다. chat span 기준 알림을 같이 겁니다.** 실패 종류마다 trace에 남는 곳이 달랐습니다. 실행 중 tool 오류는 tool span에, 모델이 tool 인자를 잘못 만든 오류는 chat span에만 남았고, 요청 거부는 trace가 아예 없었습니다. 공식 문서의 tool 실패 알림 예제는 실행 중 오류는 잡았지만 인자 오류 두 번은 모두 놓쳤습니다. tool span 알림에 chat span 오류와 대화별 토큰 알림을 더하면 trace에 남는 두 가지를 다 잡고, 요청 거부는 호출하는 쪽 로그에서 봅니다. ([공식 예제 알림을 이 trace에 걸면](#공식-예제-알림을-이-trace에-걸면))
 3. **토큰은 비용이면서 실패 신호입니다.** 인자 오류로 실패한 대화는 모델을 13번 부르며 대화 150개의 가운데 값(20,218)의 여섯 배 가까운 토큰을 썼습니다. 대화별 토큰 알림 하나가 비용 폭주와 되풀이 실패를 같이 잡습니다. 비용도 trace만으로 셀 수 있었습니다. chat span 토큰 합이 workflow 기록의 agent usage와 정확히 같았습니다. ([실행 비용 보기](#실행-비용-보기))
 4. **공식 예제의 임계값은 그대로 쓰지 않습니다.** 대화당 256,000 토큰과 실행 20건 기준은 이 lab에서 한 번도 울리지 않았습니다. 자기 환경의 정상 대화 토큰 분포를 먼저 재고, 그 몇 배로 정합니다.
-5. **알림이 몇 번 오는지는 query가 아니라 time window와 action frequency가 정합니다.** 같은 행은 새 alert를 만들지 않고 같은 alert로 이어졌고, 1시간 time window가 지나서야 recovered가 됐습니다. 상태가 바뀔 때만 알림을 보내면 그 1시간 안에 같은 실패가 또 나도 알 수 없습니다. 실패마다 알아야 한다면 실패 건수를 메시지에 넣고 매 실행 알림을 받거나 time window를 줄입니다. ([rule이 실제로 어떻게 울리는가](#rule이-실제로-어떻게-울리는가))
+5. **경보 상태와 실제 통지 횟수를 따로 확인하세요.** 1시간 조회 구간에서 같은 행이 반복되자 하나의 경보가 이어졌습니다. 이 실험에서는 통지 동작을 연결하지 않았습니다. ([rule이 실제로 어떻게 울리는가](#rule이-실제로-어떻게-울리는가))
 6. **기본 trace는 비용과 지연을 보는 데까지입니다.** 기본 설정에서는 프롬프트가 남지 않고, 직접 만든 agent와 tool은 이름 대신 `custom`으로, id는 hash로 남습니다. 미리 만든 대시보드에도 모델 호출 오류 패널이 없습니다. alert에서 실제 대화로 찾아가 원인을 보려면 이름과 id 기록을 켜야 하고, 내용까지 켜면 data stream 읽기 권한이 곧 대화 열람 권한이 됩니다. 켜기 전에 권한부터 정합니다. ([trace에 남는 것](#trace에-남는-것), [미리 만든 대시보드](#미리-만든-대시보드))
 
 ## trace에 남는 것
@@ -152,10 +150,12 @@ POST kbn:/s/notes-96/api/alerting/rule/notes-96-tool-fail
 
 - 처음 5번 실행에서 각 rule은 `new-instance` 1번, `active-instance` 5번이었습니다.
 - alert 문서는 instance마다 하나였고, `kibana.alert.consecutive_matches`가 5로 올라갔습니다. tool 실패의 instance id는 `execute_tool custom`, 대화별 토큰은 대화 hash였습니다.
-- 같은 행은 새 alert를 만들지 않고 같은 alert가 active로 이어졌습니다. 알림이 몇 번 가는지는 action frequency로 정해집니다. 상태가 바뀔 때만 보내도록 두면 한 번, 매 실행마다 보내도록 두면 1시간 동안 60번입니다.
+- 첫 5회 실행에서 새 경보는 1건이었습니다. 매분 조건이 맞고 매 실행마다 동작을 예약한다면 한 시간에 60번의 실행 기회가 있습니다. 실제 발송 건수는 수신 기록으로 확인해야 합니다.
 - alert reason 문구는 일치한 행 수를 셉니다. tool 실패 2건이 한 행으로 묶여 있어서 reason에는 1로 나왔습니다. 실패 건수는 query 결과의 `failures` 값을 action 메시지에 넣어야 보입니다.
 
-회복도 확인했습니다. 마지막 tool 오류 span은 00:39:57이었고, tool 실패 alert는 00:47에 시작해 `active-instance`를 53번 기록한 뒤 01:40:05에 recovered가 됐습니다. 오류가 1시간 time window 밖으로 나간 뒤 첫 실행입니다. 대화별 토큰 alert도 1분 뒤 recovered가 됐습니다. time window가 곧 alert가 이어지는 시간입니다. 상태가 바뀔 때만 알림을 보내도록 두면, 실패가 한 번 나도 1시간 동안 alert가 열려 있다가 닫히고, 그 사이에 같은 실패가 또 나면 새 알림 없이 같은 alert가 이어집니다. 실패가 새로 날 때마다 알아야 한다면 상태 변화만으로는 부족합니다. 실패 건수를 메시지에 넣고 매 실행 알림을 받거나, time window를 짧게 잡습니다. 공식 문서 설명대로 time window를 check interval보다 짧게 하면 실행 사이에 빈틈이 생기므로, 둘을 너무 가깝게 두지는 않습니다.
+마지막 도구 오류 시각은 00:39:57이었고 경보는 00:47에 시작했습니다. [실행 원본](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json)에는 `active-instance`가 53번 남았고, 오류가 1시간 조회 구간을 벗어난 뒤 첫 실행인 01:40:05에 복구됐습니다. 대화별 토큰 경보도 1분 뒤 복구됐습니다. 조회 구간이 1시간이라도 경보가 열린 시간은 첫 일치 시각과 마지막 오류 시각에 따라 달라집니다.
+
+실패마다 대응해야 한다면 원래 이벤트 ID와 수신 기록을 맞춰 보세요. 상태가 바뀔 때만 알리면 이미 열린 경보에 합쳐진 오류를 놓칠 수 있습니다. 반대로 매번 알리면 같은 오류가 반복될 수 있습니다. 조회 구간을 실행 간격보다 짧게 줄이면 사이에 빈틈이 생깁니다.
 
 ## 미리 만든 대시보드
 

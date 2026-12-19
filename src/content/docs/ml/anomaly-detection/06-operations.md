@@ -10,9 +10,7 @@ sidebar:
   order: 6
 ---
 
-anomaly detection job은 실패해도 겉으로 드러나지 않습니다. datafeed가 멈추거나 메모리 한도에 걸려도 결과가 안 나올 뿐이라, 따로 챙기지 않으면 "이상 없음"과 구분이 안 됩니다.
-그리고 검증 없이 alert부터 걸면 처음 몇 주의 오탐이 그대로 알림이 되어, 운영팀이 job을 믿지 않게 됩니다.
-job을 실제 운영에 붙일 때 검증, alert, 변경, 장애 대응을 어떤 순서로 할지 봅니다.
+어제부터 이상 점수가 한 건도 없습니다. 서비스가 안정된 걸까요? 마지막으로 처리한 분석 구간과 원본의 최신 시각을 맞춰 보면 데이터 공급이 멈춘 경우부터 가려낼 수 있습니다.
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. 9.6에서 바뀐 rule의 결과 평가 방식과 Alert delay는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 직접 재 봤습니다. 요청은 [`labs/anomaly-detection/alert-ingested/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested)에 있습니다.

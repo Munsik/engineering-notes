@@ -10,8 +10,7 @@ sidebar:
   order: 11
 ---
 
-9.6은 minor 업그레이드라 가볍게 보기 쉽습니다. 9.5.7에서 `GET _migration/deprecations`를 돌려 보면 결과가 모두 비어 있습니다. 그런데 9.6.0 release notes에는 breaking change가 다섯 개 있고, 대부분은 설정을 하나도 바꾸지 않아도 업그레이드 직후나 첫 rollover부터 동작이 달라집니다.
-삭제가 멈춰 디스크가 계속 차거나, 배포 pipeline이 pipeline 하나 때문에 실패하는 식입니다. 9.5.7 노드에 영향을 받을 객체를 만들어 두고 같은 data path로 9.6.0을 띄워서, 무엇이 언제 바뀌는지 확인했습니다.
+9.5.7 시험 환경에서 `GET _migration/deprecations`를 실행했더니 경고가 없었습니다. 이 결과만으로 9.6.0 전환을 승인해도 될까요? 첫 롤오버와 다음 배포 때 비로소 드러날 변경을 릴리스 노트와 대조했습니다.
 
 :::note[기준]
 - 2026년 12월 14일 로컬 self-managed 단일 노드에서 확인했습니다. Elasticsearch 9.5.7을 띄워 테스트 객체를 만들고, 노드를 멈춘 뒤 같은 data path로 9.6.0을 띄웠습니다. security와 ML은 껐습니다. 업그레이드 뒤 `cluster_uuid`는 같았고, 15초 정도 뒤 green이 됐습니다.

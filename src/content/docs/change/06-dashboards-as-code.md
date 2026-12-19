@@ -10,8 +10,7 @@ sidebar:
   order: 6
 ---
 
-같은 이름의 dashboard가 개발, 검증, 운영 Kibana에 하나씩 있는데 내용이 조금씩 다릅니다. 누가 언제 운영 dashboard의 query를 바꿨는지 아무도 모르고, 이전 상태로 돌리려 해도 이전 상태가 없습니다.
-Kibana 9.5에서 Dashboards API가 GA가 되면서 dashboard를 읽기 쉬운 JSON으로 다루고 그대로 다시 적용할 수 있게 됐습니다. 이 API로 dashboard 정의를 Git에 두고 CI/CD로 배포할 수 있습니다.
+개발과 운영에 이름이 같은 대시보드가 있습니다. 운영에서만 숫자가 다르면 쿼리가 바뀐 걸까요, 조회 대상이 다른 걸까요? Kibana의 Dashboards API로 정의를 읽어 Git에 보관한 배포본과 비교할 수 있습니다.
 
 :::note[기준]
 - Kibana 9.5.x 기준입니다. Dashboards API와 Visualizations API는 9.4에서 tech preview, 9.5에서 GA입니다([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).

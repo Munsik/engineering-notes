@@ -10,8 +10,7 @@ sidebar:
   order: 6
 ---
 
-로그 클러스터에서 장애 원인을 따라가 보면 사용자 한 명의 query인 경우가 꽤 있습니다. 30일치 데이터에 고유값이 수백만 개인 필드로 terms 집계를 걸거나, 앞이 열린 wildcard로 전체 index를 훑는 식입니다. 그 query 하나가 search thread와 heap을 잡는 동안 다른 사용자의 dashboard와 알림이 함께 느려집니다.
-Elasticsearch는 이런 query를 기본으로 막지 않습니다. 막을지, 어디까지 막을지는 운영자가 정해야 합니다.
+사용자가 마지막 페이지를 열 때와 큰 집계를 실행할 때 모두 검색이 느려집니다. 두 요청에 같은 제한을 걸면 필요한 조회까지 막힐 수 있습니다. 실행 중인 작업을 요청 본문과 맞춰 비용이 커지는 지점을 찾습니다.
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 적었습니다.
@@ -172,6 +171,8 @@ GET _search
 **오래 걸리는 분석**은 async search로 보내 연결을 붙잡지 않게 합니다. Kibana의 background search도 async search로 돌고, Query activity에 Async search로 보입니다.
 
 ## 판단 기준
+
+결과 창 상한을 1로 줄인 인덱스에서 1건 요청은 성공하고 2건 요청은 HTTP 400으로 거절됐습니다. 한도가 적용되는 조건만 확인한 시험입니다. 적절한 운영 상한이나 집계 비용은 이 결과로 정할 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
