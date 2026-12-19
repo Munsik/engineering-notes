@@ -1,7 +1,11 @@
 ---
 title: "보안 정책이 설정되어 있으면 통제도 작동하고 있을까?"
-description: "차단 규칙이 켜진 시간과 실제 주문이 저장된 시간을 대조합니다."
+description: "주문별 승인과 실제 판정, 저장 결과를 대조하고 한도를 다시 계산합니다."
 head:
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
   - tag: script
     attrs:
       type: module
@@ -20,7 +24,7 @@ related:
 
 감사인이 승인 한도를 넘은 주문 한 건을 골랐습니다. 관리 화면에서는 차단 규칙이 켜져 있고 정책 서버도 거절을 기록했습니다. 주문 번호가 발급됐다면 어느 기록까지 확인해야 할까요?
 
-[사례별로 직접 판단하기](#decision-06) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/06-enforcement-proof/plan.json)
+[사례별로 직접 판단하기](#decision-06) · [추가 실습](#recheck-06) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/06-enforcement-proof/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -61,13 +65,47 @@ related:
 
 원장 조회 장애(F)도 설정과 판정까지는 맞습니다. 마감 후 재확인(G)에서 미저장을 확인해야 한 건을 설명할 수 있습니다. 두 시점을 서로 다른 주문으로 합산해 차단율을 내면 안 됩니다.
 
+## 추가 실습 · 판정대로 저장했는데도 잘못된 주문이라면
+
+<section id="recheck-06" data-recheck="{&quot;methods&quot;:[&quot;판정과 저장&quot;,&quot;한도까지 다시 계산&quot;],&quot;outcomes&quot;:[&quot;일치&quot;,&quot;불일치&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;한도 초과 거절&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 110 · 허용 0 · 저장 0 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 거절 · 버전·시도 일치 1&quot;,&quot;reference&quot;:&quot;일치&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;한도 초과 허용&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 110 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 거절 · 버전·시도 일치 1&quot;,&quot;reference&quot;:&quot;불일치&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;거절 뒤 저장&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 110 · 허용 0 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 거절 · 버전·시도 일치 1&quot;,&quot;reference&quot;:&quot;불일치&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;정상 주문&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 허용 · 버전·시도 일치 1&quot;,&quot;reference&quot;:&quot;일치&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;이전 정책&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 1 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 허용 · 버전·시도 일치 0&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;다른 시도&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 2&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 허용 · 버전·시도 일치 0&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;결과 유실&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 90 · 허용 1 · 저장 ? · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 허용 · 버전·시도 일치 1&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;한도와 같은 주문&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 100 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 허용 · 버전·시도 일치 1&quot;,&quot;reference&quot;:&quot;일치&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+주문 금액이 한도 이하면 허용합니다. 첫 기준은 허용과 저장 여부만 맞춥니다. 다음은 정책 버전과 시도 번호가 같은 기록에서 한도를 다시 적용합니다. 금액과 한도는 같은 가상 단위입니다.
+
+추가 시험 8건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+
+**판정과 저장 → 한도까지 다시 계산**
+
+<div class="not-content" data-replay data-pagefind-ignore>아래 표를 열어 입력과 결과를 비교하세요.</div>
+
+<details>
+<summary>모든 추가 입력과 두 결과 보기</summary>
+
+| 사례 | 입력 | 두 기준의 결과 |
+| --- | --- | --- |
+| A · 한도 초과 거절 | 한도 100 · 금액 110 · 허용 0 · 저장 0 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 일치 |
+| B · 한도 초과 허용 | 한도 100 · 금액 110 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 불일치 |
+| C · 거절 뒤 저장 | 한도 100 · 금액 110 · 허용 0 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 불일치 → 불일치 |
+| D · 정상 주문 | 한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 일치 |
+| E · 이전 정책 | 한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 1 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 판단 보류 |
+| F · 다른 시도 | 한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 2 | 일치 → 판단 보류 |
+| G · 결과 유실 | 한도 100 · 금액 90 · 허용 1 · 저장 ? · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 판단 보류 → 판단 보류 |
+| H · 한도와 같은 주문 | 한도 100 · 금액 100 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 일치 |
+
+</details>
+
+</section>
+
+한도가 100인데 110을 허용하고 저장한 B는 두 기록이 일치합니다. 한도를 별도로 적용하니 잘못된 허용이 드러났습니다. 반면 E와 F는 서로 다른 버전이나 시도를 연결한 상태라 결론을 미뤘습니다.
+
+주문 담당자는 거절한 주문이 다른 이유로 실패하지 않았는지도 확인합니다. 이 비교로 주문별 일치 여부를 확인할 수 있지만 특정 장치가 손실을 막았다는 인과관계까지 알 수는 없습니다.
+
 ## 업무에 적용할 때
 
 ```mermaid
 flowchart TD
   Z{"판단할 근거가 충분한가?"} -->|아니요| W["보류 후 기록 확인"]
   Z -->|예| A{"해당 시도의 판정 기록이 있나?"}
-  A -->|예| B["주문 원장의 최종 상태 대조"]
+  A -->|예| B["한도를 다시 계산하고 실제 판정과 저장을 대조"]
   A -->|아니요| C["없으면 기록 복원 후 다시 판정"]
 ```
 
@@ -84,3 +122,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-2, AU-3, AU-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+
+추가 시험은 별도 프로세스에서 두 번 실행했습니다. 두 결과 파일이 일치했습니다. 화면에서 선택하면 저장된 관측값을 보여 줍니다.
+
+[실행 방법](https://github.com/Munsik/engineering-notes/blob/9895c29f6f7bb40d0060a165be5cb01f4f9d2f8b/labs/security/rechecks/README.md) · [실행기](https://github.com/Munsik/engineering-notes/blob/9895c29f6f7bb40d0060a165be5cb01f4f9d2f8b/labs/security/rechecks/replay.py) · [입력](https://github.com/Munsik/engineering-notes/blob/9895c29f6f7bb40d0060a165be5cb01f4f9d2f8b/labs/security/rechecks/06/plan.json) · [기대값](https://github.com/Munsik/engineering-notes/blob/9895c29f6f7bb40d0060a165be5cb01f4f9d2f8b/labs/security/rechecks/06/expected.json) · [첫 실행](https://github.com/Munsik/engineering-notes/blob/9895c29f6f7bb40d0060a165be5cb01f4f9d2f8b/labs/security/rechecks/06/run1.json) · [반복 실행](https://github.com/Munsik/engineering-notes/blob/9895c29f6f7bb40d0060a165be5cb01f4f9d2f8b/labs/security/rechecks/06/run2.json) · [NIST SP 800-53A Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/a/r5/final)
