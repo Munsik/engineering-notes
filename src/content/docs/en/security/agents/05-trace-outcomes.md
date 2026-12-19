@@ -1,7 +1,7 @@
 ---
 title: "How far can you trace an AI agent’s work?"
 description: "Match an agent’s completion claim to the tool response and business ledger."
-translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
+translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
 head:
   - tag: script
     attrs:
@@ -68,10 +68,12 @@ The lost reply (D) has neither intermediate signal but one linked refund. A miss
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is exactly one refund linked to this request?"}
-  A -->|Yes| B["Verify the customer credit"]
-  A -->|No| C["Pause retries and resolve gaps or duplicates"]
+  A{"Can the request, caller and tool invocation be linked?"} -->|Yes| D
+  A -->|No| A2["Single refund unproven"]
+  A -->|Unknown| A3["Pause retries and recover the links"]
+  D{"Exactly one matching refund in the closed ledger?"} -->|Yes| D1["Confirm one refund and verify receipt"]
+  D -->|No| D2["Pause retries and check for missing or duplicate refunds"]
+  D -->|Unknown| D3["Pause retries and recover the ledger"]
 ```
 
 Join request ID, delegating identity, attempt IDs and refund reference. Pause retries until the ledger can be reconciled. Have an authorized operator correct duplicates and verify the result.

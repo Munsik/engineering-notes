@@ -1,7 +1,7 @@
 ---
 title: "How should you investigate a transfer during an employee’s notice period?"
 description: "Check the files and recipients against the handover scope regardless of departure dates."
-translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
+translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
 head:
   - tag: script
     attrs:
@@ -68,10 +68,9 @@ An unrelated file (E) needs investigation even at the right destination. A missi
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Do the files and recipient match the handover?"}
-  A -->|Yes| B["Keep the approval evidence"]
-  A -->|No| C["Investigate the discrepancy"]
+  A{"Are the files and recipient both approved for handover?"} -->|Yes| A1["Retain the approval"]
+  A -->|No| A2["Investigate the out-of-scope transfer"]
+  A -->|Unknown| A3["Recover the handover list and receipts"]
 ```
 
 Begin with record IDs and the destination information needed for the review. Record the reason and authority for access. Restore an approved handover route if further transfers were restricted.

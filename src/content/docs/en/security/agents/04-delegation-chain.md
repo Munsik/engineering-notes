@@ -1,7 +1,7 @@
 ---
 title: "How should agents pass authority to one another?"
 description: "Check both the original grant and the delegated subtask when handing off work."
-translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
+translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
 head:
   - tag: script
     attrs:
@@ -105,10 +105,12 @@ Validate each current grant against the mandate ledger. Actor history alone cann
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Does the original grant allow delegation?"}
-  A -->|Yes| B["Check scope at every step"]
-  A -->|No| C["Pause downstream work and verify authority"]
+  A{"Are execution and delegation authorized?"} -->|Yes| D
+  A -->|No| A2["Deny the delegated task"]
+  A -->|Unknown| A3["Recover the request and grants"]
+  D{"Is every grant in scope, unexpired and unrevoked?"} -->|Yes| D1["Perform only the delegated task"]
+  D -->|No| D2["Deny the delegated task"]
+  D -->|Unknown| D3["Hold and recover intermediate grants"]
 ```
 
 Link parent and child IDs. Each service should check its own authority and the current assignment. Inspect outstanding children after cancelling the parent.

@@ -1,7 +1,7 @@
 ---
 title: "What can a successful sign-in tell you about account takeover?"
 description: "Which records matter when someone uses a new privilege to read settlement files after a successful sign-in?"
-translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
+translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
 head:
   - tag: script
     attrs:
@@ -106,10 +106,12 @@ A person may continue work across sessions. Trace unmatched reads separately and
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Was the new right exercised?"}
-  A -->|Yes| B["Match the change ticket to the read"]
-  A -->|No| C["Review unused grants separately"]
+  A{"Was the new grant used in the same session within 0–10 min?"} -->|Yes| D
+  A -->|No| A2["Route to routine review"]
+  A -->|Unknown| A3["Check session IDs and timestamps"]
+  D{"Was the change approved?"} -->|Yes| D1["Routine review"]
+  D -->|No| D2["Prioritize use of the unapproved grant"]
+  D -->|Unknown| D3["Recover the approval record"]
 ```
 
 Join the session, grant issuer and permission used for the read. Confirm shift changes through a separate channel. Revoke an unauthorized grant and retest the existing session.

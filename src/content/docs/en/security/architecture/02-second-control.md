@@ -1,7 +1,7 @@
 ---
 title: "What does a second security control actually add?"
 description: "Count the routes a second control adds and the ones both controls miss."
-translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
+translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
 head:
   - tag: script
     attrs:
@@ -107,10 +107,12 @@ In the follow-up, weigh the loss avoided in C against disruption in F and operat
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Did the second device stop a missed request?"}
-  A -->|Yes| B["Confirm the added route"]
-  A -->|No| C["Separate overlap and shared failures"]
+  A{"Should this transfer be blocked?"} -->|Yes| D
+  A -->|No| A2["Check for false blocks on legitimate transfers"]
+  A -->|Unknown| A3["Verify the transfer policy"]
+  D{"Did only the second control stop it?"} -->|Yes| D1["Count the added block and weigh false-block costs"]
+  D -->|No| D2["Separate overlap from joint misses"]
+  D -->|Unknown| D3["Recover missing control records"]
 ```
 
 Replay routes missed by the first control. If both depend on one policy store or identity service, test that dependency failing. Verify legitimate transfers separately after recovery.

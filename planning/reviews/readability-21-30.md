@@ -29,3 +29,22 @@
 - 기존 실험과 추가 실험의 판정을 다시 재현했다. 이름과 설명, 표시 순서를 바꿨고 판정식·사례별 정답·원본 출력은 유지했다.
 - Chromium에서 한영 예측, 이유와 규칙 출력, 표 펼치기, 초기화, 언어 전환을 확인했다. [기존 실습 검사](../../labs/security/decisions/browser.cjs)와 [추가 실습 검사](../../labs/security/rechecks-browser.cjs)를 사용한다.
 - 판정은 위 실습 범위에서 편집 검토 통과다. 실제 독자의 이해도 조사, 기기별 실측, 배포 검증이나 운영 효과 측정은 포함하지 않는다.
+
+## 병합 전 최종 대조 · 2026-12-19 KST
+
+검토 기준본 `d84f05d0`과 이 기록에 연결된 수정본을 대조했다. 한영판에서 일반적인 증거 확인 질문을 글별 판단으로 바꾸고, 기록 누락이 결론에 영향을 주는 경우에는 확인할 자료를 표시했다. 아래 표는 [기존 주장별 근거](security-21-30.md)와 [추가 실험의 반론 및 범위](countercheck-21-30.md)를 함께 읽는 최종 검토표다.
+
+| 글과 원본 | 반례 또는 경계 | 수정 후 판단과 적용 한계 |
+|---|---|---|
+| [21편](../../labs/security/decisions/21-second-control/run1/observations.csv) · [추가](../../labs/security/rechecks/21/run1.json) | 첫 D와 추가 C·F·H | 첫 실습과 추가 실습의 요청을 합치지 않는다. 추가 차단의 가치와 정상 업무 오차단 비용을 비교하고 H를 성공으로 세지 않는다. |
+| [22편](../../labs/security/decisions/22-network-boundary/run1/observations.csv) | 직접 조회·F | 통신 허용만으로는 부족하다. 서비스가 대신 읽을 때 원래 요청자의 위임도 확인한다. |
+| [23편](../../labs/security/decisions/23-combined-roles/run1/observations.csv) | A·F | 같은 사람이 같은 대상의 두 역할을 동시에 쓸 수 있다는 사실만으로 실제 자기 승인을 단정하지 않는다. |
+| [24편](../../labs/security/decisions/24-service-owner/run1/observations.csv) | 교체 시험·F | 새 인증 정보의 성공만으로 이전 권한이 사라졌다고 볼 수 없다. 이전 인증 정보의 거절을 별도로 확인한다. |
+| [25편](../../labs/security/decisions/25-temporary-admin/run1/observations.csv) | B·D·G | 연장이 없으면 22시 정각에 새 명령을 거절한다. 연장한 D에는 새 기한을 적용한다. 이력을 확인할 수 없는 G는 보류한다. |
+| [26편](../../labs/security/decisions/26-receipt-evidence/run1/observations.csv) · [추가](../../labs/security/rechecks/26/run1.json) | 첫 F와 추가 시험 | 송신 성공과 수신처 저장은 다른 사실이다. 다른 수신처나 버전의 기록만 있으면 해당 전달의 저장 여부를 보류한다. |
+| [27편](../../labs/security/decisions/27-handover/run1/observations.csv) | 인수 범위·F | 퇴직 예정 여부로 전송자의 의도를 추론하지 않는다. 자료와 수신처를 대조하고 목록 누락은 복구한다. |
+| [28편](../../labs/security/decisions/28-joint-misses/run1/observations.csv) · [추가](../../labs/security/rechecks/28/run1.json) | 추가 E·F | 한 곳이라도 울리면 경보가 있는 E와 한 곳이 조용하고 다른 기록이 없는 F를 구분한다. F는 미확인이다. |
+| [29편](../../labs/security/decisions/29-delegation-chain/run1/observations.csv) · [추가](../../labs/security/rechecks/29/run1.json) | 첫 F와 추가 시험 | 마지막 위임만으로 실행하지 않는다. 최초·중간·최종 범위와 회수 여부를 대조하고 기한 정각부터 거절한다. |
+| [30편](../../labs/security/decisions/30-trace-outcomes/run1/observations.csv) | B·E·F | 성공 응답이나 환불 한 건만으로 처리 완료를 단정하지 않는다. 마감 내역을 이번 요청과 연결하기 전 재전송을 보류한다. |
+
+**재검토 통과.** 첫 실험과 추가 실험은 각각 두 번 새로 실행해 보관본과 대조했다. 위 판정은 이 입력과 정책에 한정한다. 한영판에 동일한 업무 분기를 적용했다. 흐름도는 본문과 추가 시험을 종합한 운영 판단 순서이며 과거 실행에 없던 조건을 측정한 것으로 해석하지 않는다. 검토는 작성자 재검토이며 외부 독자 시험과 배포 후 확인은 포함하지 않는다.

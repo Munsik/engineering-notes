@@ -1,7 +1,7 @@
 ---
 title: "Who is accountable for a service account?"
 description: "Check whether a successor actually took over the workload and its credentials."
-translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
+translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
 head:
   - tag: script
     attrs:
@@ -68,10 +68,12 @@ A successful new job leaves the old credential untested (C). Rejecting the old o
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Are ownership and grant review complete?"}
-  A -->|Yes| B["Test the replacement and retire the old credential"]
-  A -->|No| C["Assign ownership and review again"]
+  A{"Are handover and access review complete?"} -->|Yes| D
+  A -->|No| A2["Assign an owner and review access"]
+  A -->|Unknown| A3["Verify handover and permissions"]
+  D{"Does the new credential work and the old one fail?"} -->|Yes| D1["Renewal criteria met"]
+  D -->|No| D2["Rotate credentials and retest both"]
+  D -->|Unknown| D3["Verify rejection of old credentials"]
 ```
 
 The service owner maintains the caller list and handover record. Track credential identifiers and last-use times without recording secrets. Use an approved recovery method if the replacement fails.

@@ -1,7 +1,7 @@
 ---
 title: "Do two security systems detecting the same threat make you safer?"
 description: "Separate duplicate hits, cases added by the second detector and joint misses."
-translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
+translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
 head:
   - tag: script
     attrs:
@@ -108,10 +108,10 @@ In the first exercise, weigh the added detection D against the extra false alarm
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Do the alerts refer to the same incident?"}
-  A -->|Yes| B["Keep both records and combine the case"]
-  A -->|No| C["Reconcile unique hits and misses"]
+  A{"Did either system alert?"} -->|Yes| A1["Group alerts for the same case and retain originals"]
+  A -->|No confirmed alert| D
+  D{"Are both systems confirmed silent?"} -->|Yes| D1["Compare silent cases against the incident ledger"]
+  D -->|No| D2["Defer until missing records are recovered"]
 ```
 
 Start with incidents present only in the reference ledger. Check ingestion, matching and delivery separately. Replay the unique detections after recovery.

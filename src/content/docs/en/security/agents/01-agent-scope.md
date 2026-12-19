@@ -1,7 +1,7 @@
 ---
 title: "Should an AI agent be allowed to do everything its user can?"
 description: "Check a tool request against both the employee’s access and the task they delegated."
-translatedFrom: b5de001feddbe55e553fbcc57810e9264b119530
+translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
 head:
   - tag: script
     attrs:
@@ -69,10 +69,12 @@ Checking only the action passes the wrong customer (D) and late retry (E). Pause
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Does this assignment cover the action?"}
-  A -->|Yes| B["Check customer and time at execution"]
-  A -->|No| C["Obtain a separate grant for a new action"]
+  A{"Do both the employee and the agent have authority for this action?"} -->|Yes| D
+  A -->|No| A2["Decline and check what authority is needed"]
+  A -->|Unknown| A3["Hold until the grant is available"]
+  D{"Do the customer and time window match?"} -->|Yes| D1["Perform the delegated action only"]
+  D -->|No| D2["Decline the action"]
+  D -->|Unknown| D3["Hold and verify customer and expiry"]
 ```
 
 At the tool boundary, bind employee, action, customer and expiry to the request. If mail has gone out, reconcile the send record with actual recipients.

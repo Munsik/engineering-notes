@@ -1,7 +1,7 @@
 ---
 title: "Does a successful transfer prove a data leak?"
 description: "Separate sender success from receipt, access and onward sharing."
-translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
+translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
 head:
   - tag: script
     attrs:
@@ -105,10 +105,12 @@ These seven cases are separate from the first set. Join request IDs to receipts 
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is destination storage confirmed?"}
-  A -->|Yes| B["Check authorization and later access"]
-  A -->|No| C["Distinguish refusal from missing evidence"]
+  A{"Is the destination outside scope?"} -->|Yes| D
+  A -->|No| A2["No out-of-scope storage"]
+  A -->|Unknown| A3["Verify the approved destination"]
+  D{"Does a matching receipt confirm storage of this version?"} -->|Yes| D1["Confirm storage outside scope"]
+  D -->|Receipt rejected| D2["Exclude confirmed rejections"]
+  D -->|Unknown| D3["Recover a matching receipt"]
 ```
 
 Match destination account, version and receipt. Restrict further sharing and update the report as access logs, recipients and recoverable copies become known.
