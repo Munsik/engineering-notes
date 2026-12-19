@@ -101,6 +101,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AC-4 addresses information flows and SI-10 covers input validation. This exercise checks the approved contents and recipient. Check the actual approval to see whether it also fixes the filename.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-4, SI-10](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP §2.6, §2.8](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html) · Changes and final authorization

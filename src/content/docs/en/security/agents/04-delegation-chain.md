@@ -138,7 +138,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. We check separate grants at each step to apply AC-6 and AC-3. In RFC 8693, nested prior actors supply history. That history cannot authorize the current action.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-6, AC-3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [RFC 8693 §4.1](https://www.rfc-editor.org/rfc/rfc8693.html#section-4.1) · Current actor and delegation history
 

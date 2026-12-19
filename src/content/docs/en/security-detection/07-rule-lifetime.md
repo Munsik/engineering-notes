@@ -134,7 +134,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. CA-7 and SI-4 address monitoring. CM-3 covers configuration changes. Here a field transformation change prompts a replay of both legitimate activity and a violation.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-7, SI-4, CM-3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

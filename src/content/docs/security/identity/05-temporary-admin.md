@@ -101,6 +101,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AC-2.2는 임시·긴급 계정의 자동 처리, AC-2.7은 특권 계정 관리, AC-12는 세션 종료를 다룹니다. 이미 진행 중인 복구를 어디까지 허용할지는 별도 운영 절차로 정하세요.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-2.2, AC-2.7, AC-12](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

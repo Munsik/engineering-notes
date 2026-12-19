@@ -123,14 +123,18 @@ If an event appears later, retain the original miss and the time it first became
 
 </aside>
 
+This chart uses the follow-up exercise, which records receipt time. A yes or no for collection in the first exercise cannot reveal timestamps out of order.
+
 ```mermaid
 flowchart TD
-  A{"Exactly one searchable copy at cutoff?"} -->|Yes| D
-  A -->|No| A2["Investigate loss or duplication"]
-  A -->|Unknown| A3["Restore search and retry"]
-  D{"Did collection and search follow emission in order?"} -->|Yes| D1["Pass within 5 min of emission, otherwise investigate delay"]
-  D -->|No| D2["Defer and check clocks and logs"]
-  D -->|Unknown| D3["Recover missing timestamps"]
+  A{"Exactly one searchable copy at cutoff?"} -->|Yes| B
+  A -->|No| A1["Investigate loss or duplication"]
+  A -->|Unknown| A2["Restore search and retry"]
+  B{"Emission, receipt and first search in order?"} -->|Yes| C
+  B -->|Reversed| B1["Defer and check clocks and logs"]
+  B -->|Unknown| B2["Defer and recover missing timestamps"]
+  C{"First search within five minutes of emission?"} -->|Yes| C1["Pass this test"]
+  C -->|No| C2["Investigate delay by stage"]
 ```
 
 Start with the source list. At each stage separate missing IDs from repeated ones. Replay only the missing set first and recount both duplicates and late arrivals.
@@ -143,7 +147,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. AU-12 covers audit generation, AU-8 timestamps and AU-5 responses to logging failures. We set a local target of exactly one searchable copy within five minutes of emission.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AU-5, AU-12, AU-8](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

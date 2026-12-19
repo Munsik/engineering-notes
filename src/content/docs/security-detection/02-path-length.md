@@ -98,6 +98,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. RA-3은 위협과 영향을 평가하고 AU-6은 감사 기록에서 이상 활동을 살피는 근거입니다. 이 실습은 급여 원문을 권한 밖에서 읽은 경우를 먼저 조사합니다. 경로 길이에 대한 표준 임계값은 없습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · RA-3, AU-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

@@ -83,6 +83,8 @@ python3 -B contracts/verify.py
 python3 -B lazy/verify.py
 ```
 
+The same check compares all 101 rule rows in each language with each of two CSV captures. It checks the three decision counts and the exact case IDs that differ from the reference. The 13 follow-ups restart their case IDs. Each of the 89 follow-up rows is checked against its own target and both outputs in each language and each run. These comparisons test transcription. They do not turn the repeated observations into additional test cases or validate a production policy.
+
 For fresh runs, use the image and verified Nori archive specified above on a trusted local Docker context. Put the ZIP in the current directory. Each output directory must be new. The wrapper stages the same scripts in a temporary working copy, verifies the archive and checks the new captures.
 
 ```sh

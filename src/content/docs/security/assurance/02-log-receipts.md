@@ -120,14 +120,18 @@ B의 검색 시각은 발행 1분 전이고 C는 접수보다 1분 빠릅니다.
 
 </aside>
 
+아래는 접수 시각까지 확인하는 추가 실습의 흐름입니다. 기본 실습의 접수 여부만으로는 시각 역전을 찾을 수 없습니다.
+
 ```mermaid
 flowchart TD
-  A{"마감 후 같은 번호가 한 번만 검색됐나?"} -->|예| D
-  A -->|아니요| A2["누락이나 중복 원인 확인"]
-  A -->|미확인| A3["검색 복구 후 재조회"]
-  D{"발행부터 접수와 검색까지 순서가 맞나?"} -->|예| D1["발행 후 5분 이내면 통과하고 초과하면 지연 조사"]
-  D -->|아니요| D2["판단 보류 후 시계와 기록 대조"]
-  D -->|미확인| D3["누락된 시각 복구"]
+  A{"마감 후 같은 번호가 한 번만 검색됐나?"} -->|예| B
+  A -->|아니요| A1["누락 또는 중복 조사"]
+  A -->|미확인| A2["검색 복구 후 재조회"]
+  B{"발행, 접수, 첫 검색 시각이 순서대로인가?"} -->|예| C
+  B -->|역전| B1["판단 보류 후 시계와 기록 확인"]
+  B -->|미확인| B2["판단 보류 후 누락된 시각 복구"]
+  C{"발행부터 첫 검색까지 5분 이내인가?"} -->|예| C1["이번 시험 통과"]
+  C -->|아니요| C2["단계별 지연 조사"]
 ```
 
 수집 담당자는 발행 목록에서 시작해 단계마다 사라진 번호와 두 번 이상 나타난 번호를 따로 뽑습니다. 재처리할 때는 누락된 번호부터 좁혀 보내고 중복과 지연을 다시 셉니다.
@@ -140,7 +144,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AU-12는 감사 기록 생성, AU-8은 시각 기록, AU-5는 기록 과정의 장애 대응을 다룹니다. 발행 후 5분 이내에 한 번만 검색돼야 한다는 목표는 이 사례에서 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AU-5, AU-12, AU-8](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 

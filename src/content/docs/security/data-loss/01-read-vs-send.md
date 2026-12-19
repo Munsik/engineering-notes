@@ -83,9 +83,18 @@ related:
 
 ```mermaid
 flowchart TD
-  A{"무슨 작업을 요청했나?"} -->|조회| A1["조회 권한 확인"]
-  A -->|사내 저장| A2["조회권과 저장 승인 및 버전 확인"]
-  A -->|외부 전송| A3["조회권과 수신처 승인 및 버전 확인"]
+  A{"조회 권한이 있나?"} -->|예| B
+  A -->|아니요| A1["모든 작업 거절"]
+  A -->|미확인| A2["보류하고 조회 권한 확인"]
+  B{"어떤 작업인가?"} -->|조회| B1["조회만 허용"]
+  B -->|저장| C{"저장 승인과 버전이 맞나?"}
+  B -->|전송| D{"수신처 승인과 버전이 맞나?"}
+  C -->|예| C1["저장 허용"]
+  D -->|예| D1["전송 허용"]
+  C -->|아니요| E["해당 작업 거절"]
+  D -->|아니요| E
+  C -->|미확인| F["보류하고 승인 기록 복구"]
+  D -->|미확인| F
 ```
 
 정산 담당자는 조회 이력, 저장 위치, 발송 승인서의 자료 번호를 차례로 맞춥니다. 수신처가 불명확하면 보류하고 승인 내역을 복원한 뒤 같은 버전으로 다시 판단합니다.
@@ -98,6 +107,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AC-3은 접근 권한, AC-4는 정보 흐름, AC-21은 공유 상대의 권한을 다룹니다. 자료를 저장하거나 보낼 때 버전을 다시 확인하는 절차는 이 사례의 업무 규칙입니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-3, AC-4, AC-21](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

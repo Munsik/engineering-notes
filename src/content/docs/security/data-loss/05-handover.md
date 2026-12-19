@@ -97,6 +97,6 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. AC-21은 공유 권한을, PS-4와 IR-4는 각각 퇴직 절차와 사고 대응을 다룹니다. 이관 목록과 목적지가 모두 승인된 경우에만 정상 인계로 보는 것은 이 조직의 예시 정책입니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-21, PS-4, IR-4](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

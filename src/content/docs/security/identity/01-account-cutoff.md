@@ -118,14 +118,19 @@ related:
 
 </aside>
 
+다음 흐름도는 추가 실습의 기준을 따릅니다. 기본 실습의 G에서는 실행 권한이 미확인입니다. 추가 실습의 G에서는 계약이 끝났다는 인사 기록만으로도 개인 요청을 거절합니다.
+
 ```mermaid
 flowchart TD
-  A{"개인 권한이 아직 유효한가?"} -->|예| A1["승인된 개인 작업만 허용"]
+  A{"정식으로 이관한 작업인가?"} -->|예| B
   A -->|아니요| D
-  A -->|미확인| A3["실행 시점의 권한 조회"]
-  D{"이관 결재와 실제 후임자가 일치하나?"} -->|예| D1["이관한 작업만 허용"]
+  A -->|미확인| C["보류하고 이관 결재 확인"]
+  B{"승인된 후임자가 실행하나?"} -->|예| B1["이관한 작업만 허용"]
+  B -->|아니요| B2["실행 거절"]
+  B -->|미확인| B3["보류하고 실행자 확인"]
+  D{"계약 종료 전이고 개인 권한이 유효한가?"} -->|예| D1["승인된 개인 작업만 허용"]
   D -->|아니요| D2["개인 요청 거절"]
-  D -->|미확인| D3["실행 주체 확인 전 보류"]
+  D -->|미확인| D3["보류하고 인사 원장과 실행 권한 확인"]
 ```
 
 예약 작업 담당자는 기존 대기열의 실행 주체를 확인하고 개인 작업을 중지한 뒤 이관한 결산을 다시 시험합니다.
@@ -138,7 +143,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 
 [재현 방법](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/run2/observations.csv)
 
-2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+2026년 12월 19일 확인. 계정 중지(AC-2.3), 세션 종료(AC-12), 권한 회수(AC-3.8)는 확인할 대상이 다릅니다. 09:00은 계약을 끝내기로 정한 시각입니다. 토큰 회수 요청의 성공 시각만으로 모든 서비스에서 차단된 시각을 알 수는 없습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-2.3, AC-12, AC-3.8](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [RFC 7009 §2.1](https://www.rfc-editor.org/rfc/rfc7009.html#section-2.1) · 토큰 회수의 전파 지연
 

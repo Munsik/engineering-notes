@@ -85,10 +85,13 @@ Keep the requester fixed and change only the branch. If both requests fail, ordi
 flowchart TD
   A{"Are the route and reader authorized?"} -->|Yes| D
   A -->|No| A2["Deny the read"]
-  A -->|Unknown| A3["Check the route and reader identity"]
-  D{"Is a service acting for someone else?"} -->|Yes| D1["Allow only within scope and deny out-of-scope reads"]
+  A -->|Unknown| A3["Hold and verify route and account"]
+  D{"Is a service acting for someone else?"} -->|Yes| G
   D -->|No| D2["Allow direct access"]
-  D -->|Unknown| D3["Verify the requester and scope"]
+  D -->|Unknown| D3["Hold and verify the request path"]
+  G{"Within the original requester’s delegated scope?"} -->|Yes| G1["Allow the branch read"]
+  G -->|No| G2["Deny the out-of-scope read"]
+  G -->|Unknown| G3["Hold and recover the grant"]
 ```
 
 Have network operations supply the route decision and the application owner supply request ID and branch read. Retest an assigned and an unassigned branch after joining both records.
@@ -101,6 +104,6 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. SC-7 concerns network boundaries, AC-3 access and AC-4 information flows. The branch restriction on a request made through a service comes from our application policy.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SC-7, AC-3, AC-4](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)

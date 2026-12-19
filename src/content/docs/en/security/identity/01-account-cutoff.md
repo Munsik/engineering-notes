@@ -119,14 +119,19 @@ Give new sign-ins, existing sessions and scheduled work separate entries in the 
 
 </aside>
 
+The chart uses the follow-up policy. In the first exercise, G lacks a current access decision. In the follow-up, G is a personal request that the HR cutoff alone rules out.
+
 ```mermaid
 flowchart TD
-  A{"Is personal access still valid?"} -->|Yes| A1["Allow only authorized work"]
+  A{"Was this task formally transferred?"} -->|Yes| B
   A -->|No| D
-  A -->|Unknown| A3["Check access at execution time"]
-  D{"Did the approved successor run the transferred job?"} -->|Yes| D1["Allow only the transferred task"]
-  D -->|No| D2["Deny personal requests"]
-  D -->|Unknown| D3["Hold and verify the operator"]
+  A -->|Unknown| C["Hold and recover the transfer approval"]
+  B{"Is the approved successor running it?"} -->|Yes| B1["Allow only the transferred task"]
+  B -->|No| B2["Deny execution"]
+  B -->|Unknown| B3["Hold and verify the operator"]
+  D{"Before cutoff with valid personal access?"} -->|Yes| D1["Allow only authorized personal work"]
+  D -->|No| D2["Deny the personal request"]
+  D -->|Unknown| D3["Hold and verify HR and access records"]
 ```
 
 Have the identity team record cutoff, last allowance and first denial per route. The scheduler owner should inspect queued identities, stop personal jobs and retest the transferred close.
@@ -139,7 +144,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 
 [Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/run2/observations.csv)
 
-Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+Checked December 19, 2026. Check account disabling (AC-2.3), session termination (AC-12) and access revocation (AC-3.8) separately. The contract in this exercise ends at 09:00. A successful token revocation request alone cannot establish when every service stopped accepting the token.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-2.3, AC-12, AC-3.8](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [RFC 7009 §2.1](https://www.rfc-editor.org/rfc/rfc7009.html#section-2.1) · Token revocation propagation
 

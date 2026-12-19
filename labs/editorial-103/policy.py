@@ -79,11 +79,44 @@ def extract(text, name):
     return json.loads(html.unescape(re.search('data-' + name + '="([^"]+)"', text)[1]))
 
 
+def check_table(text, plan, lang, observations):
+    """Check visible counts and disagreement IDs, separately from the widget."""
+    for rule, names in plan["methods"].items():
+        prefix = f"| {names[lang]} | "
+        line, = [line for line in text.splitlines() if line.startswith(prefix)]
+        _, _, counts, differences, _ = line.split("|")
+        actual = {key: observations[key, rule] for key in plan["inputs"]}
+        totals = [list(actual.values()).count(value) for value in ("1", "0", "?")]
+        assert [int(v) for v in re.findall(r"\d+", counts)] == totals, line
+        ids = [key for key, value in actual.items() if plan["answers"][key] != value]
+        assert re.findall(r"\b[A-Z]\b", differences) == ids, line
+        if not ids:
+            assert differences.strip() in ("없음", "None"), line
+    return len(plan["methods"])
+
+
+def check_followup(text, folder, run):
+    """The second exercise restarts the case IDs and has its own answer file."""
+    targets = json.loads((folder / "expected.json").read_text())
+    rows = json.loads((folder / f"run{run}.json").read_text())["rows"]
+    displayed = extract(text, "recheck")["rows"]
+    assert displayed.keys() == rows.keys() == targets.keys()
+    for key, row in rows.items():
+        assert displayed[key]["target"] == targets[key], (folder, key)
+        for column in ("before", "after"):
+            value = "?" if row[column] is None else str(int(row[column]))
+            assert displayed[key][column] == value, (folder, key, column)
+    return len(rows)
+
+
+tables = followups = groups = 0
 checked = fixed = comparisons = 0
 for i in range(3, 37):
     folder, = plans.glob(f"{i:02}-*")
     plan = json.loads((folder / "plan.json").read_text())
     article, = [p for p in docs.glob("security*/**/*.md") if f'id="decision-{i:02}"' in p.read_text()]
+    extra = plans.parent / "rechecks" / plan["sequence"]
+    groups += extra.is_dir()
     expected = {}
     for k, v in plan["inputs"].items():
         if i in (10, 28):
@@ -106,4 +139,10 @@ for i in range(3, 37):
             assert actual == {k: [answer] + [obs[k, r] for r in plan["rules"]]
                               for k, answer in expected.items()}, (i, lang)
             comparisons += len(obs)
+            tables += check_table(s, plan, lang, obs)
+            assert (f'id="recheck-{i:02}"' in s) == extra.is_dir()
+            if extra.is_dir():
+                followups += check_followup(s, extra, n)
+assert groups == 13
+print(tables, "localized table rows,", followups, "localized follow-up cases over two runs")
 print(checked, "policy cases,", fixed, "supplied labels,", comparisons, "localized rule checks")
