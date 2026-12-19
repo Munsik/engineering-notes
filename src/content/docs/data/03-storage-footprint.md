@@ -13,7 +13,7 @@ sidebar:
 보관 기간을 두 배로 늘릴 때 LogsDB의 절감률을 현재 디스크 사용량에 바로 곱해도 될까요? 이미 `best_compression`을 쓰는 팀이라면 기본 압축과 비교한 수치부터 다시 살펴야 합니다.
 
 그래서 같은 로그를 다섯 가지 설정으로 넣고 크기, 적재 비용, 조회 지연, 돌아오는 `_source`를 함께 비교했습니다.
-저장 공간이 segment 파일 어디에 쓰이는지는 [01. Segment 생명주기](../01-segments/#실측-저장-공간은-어디에-쓰이나)에서, 비교 전에 force merge를 하는 이유는 [02. Merge와 force merge](../02-merge-and-force-merge/#줄어든-용량)에서 다뤘습니다.
+저장 공간이 segment 파일 어디에 쓰이는지는 [01. Segment 생명주기](../01-segments/#저장-공간의-용도별-실측)에서, 비교 전에 force merge를 하는 이유는 [02. Merge와 force merge](../02-merge-and-force-merge/#줄어든-용량)에서 다뤘습니다.
 
 :::note[기준]
 - Elasticsearch 9.6.0(Lucene 10.5.2) 기준입니다. 9.5.5(Lucene 10.5.1)에서 먼저 잰 결과와 비교했습니다. 공식 문서는 2026년 12월에 다시 확인했습니다.

@@ -63,7 +63,7 @@ TSDS의 backing index는 각자 받을 수 있는 `@timestamp` 범위(`index.tim
 
 - 이 범위는 최근 데이터만 들어오는 정상 상황을 기준으로 잡혀 있습니다. **수집기가 몇 시간 멈췄다가 밀린 metrics를 한꺼번에 보내면, 범위를 벗어난 부분은 거부됩니다.** 로그 data stream에서는 생기지 않는 유실입니다.
 - 소스 시계가 30분 이상 빠른 호스트의 metrics도 거부됩니다. NTP가 어긋난 호스트를 찾는 단서가 되기도 합니다.
-- Agent는 거부된 문서를 기본으로 버립니다([수집 02](../../ingest/02-where-to-parse/#실패한-문서는-어디로-가나)). failure store가 켜져 있으면 남습니다. 내장 template으로 새로 만든 `logs-*-*` data stream은 failure store가 켜져 있었지만, `metrics-*-*`는 꺼져 있었습니다(실측, `GET _data_stream/<이름>`의 `failure_store.enabled`). metrics도 거부를 추적하려면 따로 켭니다.
+- Agent는 거부된 문서를 기본으로 버립니다([수집 02](../../ingest/02-where-to-parse/#처리-실패-후-문서의-경로)). failure store가 켜져 있으면 남습니다. 내장 template으로 새로 만든 `logs-*-*` data stream은 failure store가 켜져 있었지만, `metrics-*-*`는 꺼져 있었습니다(실측, `GET _data_stream/<이름>`의 `failure_store.enabled`). metrics도 거부를 추적하려면 따로 켭니다.
 
 ### 늦게 온 데이터: 과거 backing index 자동 생성(9.5)
 

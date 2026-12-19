@@ -44,7 +44,7 @@ flowchart LR
 
 - ①과 ② 사이: 네트워크, UDP drop([04](../04-syslog-udp/)), 수집기가 멈춘 구간([03](../03-no-gap-ingest/))
 - ②와 ③ 사이: 수집기의 drop processor, 조건부 버림, Logstash filter의 `drop`, memory queue 유실
-- ③과 ⑤ 사이: 파싱 실패, mapping 충돌, 400/404로 DLQ나 버림([02](../02-where-to-parse/#실패한-문서는-어디로-가나))
+- ③과 ⑤ 사이: 파싱 실패, mapping 충돌, 400/404로 DLQ나 버림([02](../02-where-to-parse/#처리-실패-후-문서의-경로))
 - ⑤가 ①보다 많음: 중복
 
 수집기 카운터 위치는 다음과 같습니다.
@@ -208,7 +208,7 @@ output {
 | 필드 일부가 버려진 문서 | `_ignored`가 있는 문서 수. Data Set Quality(beta) 페이지의 degraded document |
 | Logstash DLQ | DLQ 디렉터리 크기와 이벤트 수. DLQ input으로 다시 읽어 셈. 가득 찬 뒤 버려진 건수는 남지 않음 |
 | 수집기에서 drop | Agent `beat.stats.libbeat.pipeline.events.dropped`, Logstash filter 단계의 차이(`in` - `out`) |
-| Elasticsearch가 거부해 Agent가 버린 문서 | Agent `beat.stats.libbeat.output.events.dropped`. failure store가 없는 data stream의 mapping 충돌이 여기로 옴([02](../02-where-to-parse/#실패한-문서는-어디로-가나)) |
+| Elasticsearch가 거부해 Agent가 버린 문서 | Agent `beat.stats.libbeat.output.events.dropped`. failure store가 없는 data stream의 mapping 충돌이 여기로 옴([02](../02-where-to-parse/#처리-실패-후-문서의-경로)) |
 
 failure store는 9.2부터 새로 만드는 `logs-*-*` data stream에 기본으로 켜져 있고, 다른 data stream은 index template의 `data_stream_options`로 켭니다([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)).
 

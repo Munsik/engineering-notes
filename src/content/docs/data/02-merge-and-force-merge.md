@@ -86,7 +86,7 @@ primary는 Tiered, replica는 LogByteSize처럼 움직였습니다. copy는 merg
 
 ### 실측: 같은 데이터, 다른 policy
 
-[01의 refresh 실험](../01-segments/#실측-refresh_interval에-따라-segment가-어떻게-생기나)과 같은 조건(100만 건, `refresh_interval: 1s`, 2,000건씩 bulk)에서 시간 필드만 바꿨습니다. 두 번 돌렸고, 칸마다 "1회차 / 2회차"로 적었습니다.
+[01의 refresh 실험](../01-segments/#refresh_interval에-따른-segment-생성-실측)과 같은 조건(100만 건, `refresh_interval: 1s`, 2,000건씩 bulk)에서 시간 필드만 바꿨습니다. 두 번 돌렸고, 칸마다 "1회차 / 2회차"로 적었습니다.
 
 | index | 시간 필드 | 적용된 policy | merge 횟수 | merge가 다시 쓴 문서 | merge가 다시 쓴 크기 | merge IO throttle | 적재 후 segment |
 | --- | --- | --- | --- | --- | --- | --- | --- |

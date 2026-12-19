@@ -216,7 +216,7 @@ job과 detector의 `description`에는 무엇을 왜 보는지 자세히 적어 
 
 ## 설정을 바꾸는 순서
 
-메모리 한도나 datafeed 설정을 바꿀 때는 아래 순서를 따르는 게 안전합니다. 열린 job에는 바로 적용되지 않거나 거부되는 설정이 있기 때문입니다. custom rule, filter list, calendar event는 예외입니다. 열린 job에 바로 반영되므로 job을 닫지 않아도 됩니다([05](../05-noise-and-exceptions/#custom-rule), [10](../10-operating-loop/#바꾸면-언제부터-반영되나)).
+메모리 한도나 datafeed 설정을 바꿀 때는 아래 순서를 따르는 게 안전합니다. 열린 job에는 바로 적용되지 않거나 거부되는 설정이 있기 때문입니다. custom rule, filter list, calendar event는 예외입니다. 열린 job에 바로 반영되므로 job을 닫지 않아도 됩니다([05](../05-noise-and-exceptions/#custom-rule), [10](../10-operating-loop/#변경-반영-시점)).
 
 ```json
 POST _ml/datafeeds/datafeed-<job_id>/_stop

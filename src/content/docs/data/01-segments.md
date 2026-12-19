@@ -26,11 +26,11 @@ sidebar:
 | 증상 | 원인 | 이 글의 절 |
 | --- | --- | --- |
 | 넣은 문서가 몇 초 동안 검색되지 않는다 | 아직 refresh가 안 돼서 새 segment가 열리지 않았다 | [쓰기 경로](#문서-하나가-검색되기까지) |
-| 검색이 없는 index는 1초가 지나도 검색되지 않는다 | search idle 상태에서는 주기 refresh를 건너뛴다 | [refresh 주기 실측](#실측-refresh_interval에-따라-segment가-어떻게-생기나) |
+| 검색이 없는 index는 1초가 지나도 검색되지 않는다 | search idle 상태에서는 주기 refresh를 건너뛴다 | [refresh 주기 실측](#refresh_interval에-따른-segment-생성-실측) |
 | update만 했는데 디스크가 늘어난다 | update는 삭제 표시와 새 문서 추가다. 옛 문서는 merge 전까지 남는다 | [삭제와 update](#삭제와-update) |
 | merge가 끝났는데 `store.size`가 그대로다 | 마지막 commit point가 merge 전 segment 파일을 아직 잡고 있다 | [commit point가 잡고 있는 파일](#commit-point가-잡고-있는-파일) |
 | 재시작하면 shard가 늦게 올라온다 | 마지막 commit 이후 작업을 translog에서 다시 실행한다 | [translog와 flush](#translog와-flush) |
-| 대량 적재가 생각보다 느리다 | segment를 자주 만들고 merge하느라 IO를 쓴다 | [refresh 주기 실측](#실측-refresh_interval에-따라-segment가-어떻게-생기나), [다음 글](../02-merge-and-force-merge/) |
+| 대량 적재가 생각보다 느리다 | segment를 자주 만들고 merge하느라 IO를 쓴다 | [refresh 주기 실측](#refresh_interval에-따른-segment-생성-실측), [다음 글](../02-merge-and-force-merge/) |
 
 ## Shard는 Lucene index다
 

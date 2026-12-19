@@ -53,7 +53,7 @@ flowchart LR
 | --- | --- |
 | 업그레이드했더니 직접 고친 ILM, pipeline이 사라졌다 | [03](03-managed-assets/) |
 | integration의 shard 수나 보관 기간을 바꾸고 싶다 | [03](03-managed-assets/#수정-위치-정리) |
-| template을 고쳤는데 데이터에 반영되지 않는다 | [04](04-data-definitions/#언제-반영되나) |
+| template을 고쳤는데 데이터에 반영되지 않는다 | [04](04-data-definitions/#변경-사항별-반영-시점) |
 | 필드 type을 바꿔야 한다 | [04](04-data-definitions/#breaking-change와-그렇지-않은-변경) |
 | 개발 Kibana의 dashboard를 운영으로 옮기고 싶다 | [05](05-kibana-objects/), [06](06-dashboards-as-code/) |
 | 담당자가 퇴사했더니 rule이 멈췄다 | [05](05-kibana-objects/#rule과-api-key) |

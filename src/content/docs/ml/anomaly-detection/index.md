@@ -40,7 +40,7 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | 질문 | 짧은 답 | 자세히 |
 | --- | --- | --- |
 | 임계값 alert 대신 anomaly detection을 써야 하나 | 정상 범위를 숫자로 정할 수 있거나 규정상 고정 기준이 있다면 임계값 rule이 낫습니다. 시간대마다 정상 값이 다르거나, entity가 너무 많거나, 무엇이 이상인지 미리 정의할 수 없을 때 anomaly detection이 맞습니다. 둘을 같이 쓰는 경우가 많습니다. | [01](01-job-design/#이-문제에-맞는-도구인가) |
-| detector를 1개 둘까, 여러 개 둘까 | 같은 데이터를 같은 bucket span으로 보고, 같은 entity와 influencer로 조사하는 지표라면 한 job에 묶으면 됩니다. bucket span, datafeed, aggregation, forecast, alert 정책 중 하나라도 달라야 하면 job을 나눕니다. | [01](01-job-design/#detector를-1개-둘까-여러-개-둘까) |
+| detector를 1개 둘까, 여러 개 둘까 | 같은 데이터를 같은 bucket span으로 보고, 같은 entity와 influencer로 조사하는 지표라면 한 job에 묶으면 됩니다. bucket span, datafeed, aggregation, forecast, alert 정책 중 하나라도 달라야 하면 job을 나눕니다. | [01](01-job-design/#detector-수를-정하는-기준) |
 | advanced job과 multi-metric job은 뭐가 다른가 | 둘 다 detector를 여러 개 둘 수 있습니다. 다만 multi-metric wizard는 split field 하나를 모든 detector에 똑같이 적용하고, advanced는 detector마다 `by`, `over`, `partition`을 따로 정합니다. | [01](01-job-design/#job-유형과-wizard) |
 | `partition`, `by`, `over`는 뭐가 다른가 | `partition`은 값마다 완전히 따로 만든 baseline, `by`는 값마다 자기 과거와 비교, `over`는 같은 시점의 다른 entity들과 비교(population)입니다. | [01](01-job-design/#partition-by-over) |
 | bucket, record, influencer score는 각각 뭔가 | bucket은 그 시간대 job 전체를 요약한 값, record는 detector와 entity 하나하나의 이상, influencer는 detector를 가로질러 entity별로 모은 기여도입니다. 셋 다 0~100입니다. | [04](04-reading-results/) |
@@ -49,7 +49,7 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | alert를 언제 켜나 | 학습 기간이 지난 뒤, 과거 데이터로 돌려서 알려진 사건을 잡는지와 알림 양이 감당할 만한지 확인하고 켭니다. | [06](06-operations/#alert를-켜기-전에-검증하기) |
 | alert 이후 조사와 판단까지 자동화할 수 있나 | alert rule에서 Workflow를 호출해 근거를 모으고, AI로 1차 분류한 뒤 담당자 판단을 받아 후속 조치까지 이을 수 있습니다. | [09](09-manufacturing-aiops/#alert에서-workflow로-ai-분석과-사람의-판단) |
 | alert가 쌓이는데 아무도 안 본다 | 판정이 job으로 돌아가지 않아서입니다. 등급과 담당을 정하고, 판정을 집계할 수 있는 곳에 남기고, 반복되는 오탐을 custom rule과 filter list로 되돌립니다. | [10](10-operating-loop/) |
-| 운영 중에 custom rule을 바꾸면 언제부터 적용되나 | 열린 job에서 바꿔도 다음 bucket부터 반영됩니다. 이미 만들어진 결과는 그대로 남습니다. | [10](10-operating-loop/#바꾸면-언제부터-반영되나) |
+| 운영 중에 custom rule을 바꾸면 언제부터 적용되나 | 열린 job에서 바꿔도 다음 bucket부터 반영됩니다. 이미 만들어진 결과는 그대로 남습니다. | [10](10-operating-loop/#변경-반영-시점) |
 | job이 수백 개면 ML node를 어떻게 잡나 | node당 열린 job은 512개가 상한이라 메모리보다 먼저 닿을 수 있습니다. job 수가 한계라면 node를 키우지 말고 대수를 늘리고, 같은 지표는 partition job으로 묶습니다. | [11](11-many-jobs/) |
 | API로 만든 job이 Kibana에 안 보인다 | Kibana saved object가 없어서입니다. 만든 직후 ML saved objects sync API를 부릅니다. 부르기 전에는 anomaly detection rule도 job을 찾지 못합니다. | [11](11-many-jobs/#api로-만든-job은-kibana에-바로-보이지-않는다) |
 | 운영에서 꼭 챙길 것 | 학습 기간, model memory, 늦게 들어오는 데이터, alert rule과 job health rule 한 쌍, 이벤트와 DST calendar, 결과와 snapshot retention입니다. | [06](06-operations/) |

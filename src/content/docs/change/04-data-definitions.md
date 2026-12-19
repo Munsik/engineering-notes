@@ -305,7 +305,7 @@ integration을 업그레이드하면 그 integration의 template, pipeline, mapp
 
 - integration 업그레이드는 검증 환경에서 먼저 하고, 업그레이드한 Agent 몇 대의 데이터로 failure store와 mapping 충돌을 확인한 뒤 넓힙니다.
 - 운영에서는 Agent policy 단위로 단계적으로 배포합니다. Fleet의 자동 업그레이드는 비율을 정해 단계적으로 올릴 수 있습니다(9.1부터, 구독 조건 있음)([Auto-upgrade agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent#auto-upgrade-agents)).
-- 자동으로 업그레이드되는 integration이 무엇인지 알아 둡니다([03](../03-managed-assets/#managed-자산은-누가-언제-덮어쓰나)).
+- 자동으로 업그레이드되는 integration이 무엇인지 알아 둡니다([03](../03-managed-assets/#managed-자산-갱신-주체와-시점)).
 - 업그레이드 뒤에는 rollover로 새 backing index를 만들어 새 mapping으로 데이터가 들어가는지 확인합니다.
 
 Agent 운영 전반은 [수집 08](../../ingest/08-fleet-at-scale/)에 있습니다.
