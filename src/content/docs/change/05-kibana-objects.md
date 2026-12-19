@@ -163,7 +163,7 @@ Kibana는 업그레이드할 때 saved object를 새 버전 형식으로 바꿉�
 
 - Kibana는 항상 Elasticsearch 다음에, 같은 버전으로 올립니다.
 - rolling upgrade를 지원하지 않습니다. 이전 버전 인스턴스를 모두 내린 뒤 새 버전을 띄웁니다. 이전 버전이 살아 있는 상태로 업그레이드하면 데이터 손실이나 실패가 생길 수 있습니다.
-- 모든 인스턴스의 버전, 설정, plugin이 같아야 합니다.
+- 같은 배포 안에서는 Kibana 버전과 플러그인을 맞추세요. 인증·세션 설정과 암호화 키는 공유하되, 파일에 로그를 쓰면 각 인스턴스의 대상 파일은 달라야 합니다.
 - `.kibana`와 `.kibana_task_manager` index 크기의 두 배 이상 디스크 여유, 충분한 heap, GREEN 상태가 필요합니다.
 - 실패하면 이전 버전으로 돌아가기 위해 업그레이드 전 snapshot의 `kibana` feature state가 필요합니다.
 

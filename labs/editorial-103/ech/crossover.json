@@ -1,0 +1,40 @@
+{
+  "date_kst": "2026-12-20",
+  "deployment": "ECH 9.6.0",
+  "source": "Kibana Console response fields, hot node names replaced by A/B/C for this series",
+  "settings": {
+    "source_primaries": 3, "source_bulk_size": 2500, "source_bulk_requests": 40,
+    "replicas": 0, "refresh_interval": "-1", "max_shards_per_index_per_node": 1,
+    "slices": 3, "source_batch_size": 500, "op_type": "create"
+  },
+  "common_to_14_reindex_responses": {
+    "timed_out": false, "total": 100000, "created": 100000, "updated": 0,
+    "batches": 201, "version_conflicts": 0, "failures": [],
+    "retries": {"bulk": 0, "search": 0}
+  },
+  "refresh": {"total":31,"successful":31,"failed":0},
+  "final_each_of_15": {
+    "count": 100000, "min": 0, "max": 99999, "avg": 49999.5, "sum": 4999950000,
+    "timed_out": false, "failed_shards": 0, "index_total": 100000, "index_failed": 0
+  },
+  "fields": ["index", "took_ms", "nodes_by_shard", "documents_by_shard", "merges_at_final_check"],
+  "input": ["src", null, "BCA", [33436,33183,33381], 0],
+  "warmup": [["w1",935,"B",[100000],1],["w3",927,"CAB",[33436,33183,33381],0]],
+  "first": [
+    ["a1",942,"A",[100000],1], ["a3",912,"ABC",[33436,33183,33381],0],
+    ["b3",872,"ABC",[33436,33183,33381],0], ["b1",920,"B",[100000],1],
+    ["c1",889,"C",[100000],0], ["c3",904,"CAB",[33436,33183,33381],0]
+  ],
+  "second": [
+    ["d3",856,"CAB",[33436,33183,33381],0], ["d1",897,"A",[100000],0],
+    ["e1",812,"B",[100000],1], ["e3",947,"BCA",[33436,33183,33381],0],
+    ["f3",912,"BCA",[33436,33183,33381],0], ["f1",886,"C",[100000],0]
+  ],
+  "cat_nodes_cpu_heap_percent_transient_samples_abc": {
+    "before": [[28,26],[8,56],[11,27]],
+    "after_warmup": [[15,56],[13,57],[8,15]],
+    "after_first": [[29,22],[19,18],[14,31]],
+    "after_second": [[40,45],[21,37],[20,47]]
+  },
+  "cleanup": {"acknowledged":true,"remaining_indices":0,"status":"green","unassigned_shards":0,"relocating_shards":0,"initializing_shards":0,"number_of_pending_tasks":0}
+}

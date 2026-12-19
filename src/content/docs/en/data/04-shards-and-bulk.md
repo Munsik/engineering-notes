@@ -120,20 +120,39 @@ Containers in a single VM share CPU and storage. I used the [two-container trial
 
 Each target allowed one shard per node and had zero replicas. I reindexed the same 20,000 synthetic documents into one or three primaries. I fixed `_reindex` at three slices and a source batch size of 500. After one warm-up per condition, the order was 1→3, 3→1, 3→1, 1→3.
 
-| Primaries | Documents by node | Four durations (ms) | Median of per-run documents/s |
+| Primaries | Documents by shard | Four durations (ms) | Median of per-run documents/s |
 | ---: | --- | --- | ---: |
 | 1 | 20,000 on one node | 198 / 219 / 211 / 170 | 97,898 |
 | 3 | 6,685 / 6,628 / 6,687 on three nodes | 202 / 183 / 185 / 197 | 104,815 |
 
-Three nodes shared the writes. I divided 20,000 by each reindex response’s `took` in seconds. Three primaries had a higher median rate and finished faster in two of four pairs. Each run lasted under 0.22 seconds and included source reads. For sustained capacity, use real documents and client concurrency and observe merges and write rejections.
+For each run I divided the document count by the reindex response’s `took` in seconds. The median rate was 7.1% higher with three primaries. Yet the first run won all four pairs. Both times the single primary went first, it ran on the same node. Each run lasted less than 0.22 seconds. That leaves little evidence for predicting a capacity gain.
 
 A separate direct `_bulk` request added 5,000 documents per index. Each request produced one or three primary operations, respectively. Seven of eight responses reported `took: 0`, so I excluded these values from speed calculations. All eight indices finished with 25,000 documents and a sequence sum of 312,487,500.
+
+### Does the result hold when the same node goes second?
+
+In the [follow-up](https://github.com/Munsik/engineering-notes/blob/main/labs/editorial-103/ech/crossover.json), I increased the input to 100,000 documents. Each node hosted the single primary twice, once going first and once going second. Each run used a fresh index. With three primaries, each node held one.
+
+| Single primary on | Order | One primary (ms) | Three primaries (ms) |
+| --- | --- | ---: | ---: |
+| A | 1→3 | 942 | 912 |
+| B | 3→1 | 920 | 872 |
+| C | 1→3 | 889 | 904 |
+| A | 3→1 | 897 | 856 |
+| B | 1→3 | 812 | 947 |
+| C | 3→1 | 886 | 912 |
+
+The three nodes shared 33,436, 33,183 and 33,381 writes. Three primaries finished faster in three of six pairs. The median rates were 111,984 documents/s for one primary and 110,134 for three. The ranking reversed from the first trial.
+
+The writes spread across nodes. Each run still took less than a second, included source reads and did not establish the capacity of a single node. To size a deployment, increase concurrency with representative documents and monitor CPU and disk waits per node, merges and rejected writes. Hold the load steady and check whether throughput and latency meet your targets.
 
 ### Will a replica speed up an individual search?
 
 I chose two indices with a single primary on the same node and added two replicas to one index. Each `_msearch` contained 48 range queries with grouped aggregations at a concurrency limit of four. With the request cache off, I warmed up both arms, compared four pairs, swapped the replica counts and repeated the test.
 
-Without replicas, one node handled all 384 searches. With two replicas, the primary handled 126 and the replicas together handled 258. Median elapsed time across eight batches of 48 fell from 37 ms to 34 ms, while **individual p95 over 384 searches per condition was 4 ms in both**. Each search [selects one copy per shard](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents), so concurrent searches can use different copies. If all nodes already serve traffic, additional copies can reduce filesystem cache per copy. Apply the [search tuning guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed) and measure batch time and individual latency separately at the same load.
+Without replicas, one node handled all 384 searches. With two replicas, the primary handled 126 and the replicas together handled 258. Median elapsed time across eight batches of 48 fell from 37 ms to 34 ms, while **individual p95 over 384 searches per condition was 4 ms in both**. Before the swap, the batch medians were 40 ms with zero replicas and 34 ms with two. After the swap they were 33.5 ms and 34 ms. The pooled 3 ms difference did not hold across both phases.
+
+Each search [selects one copy per shard](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents), so concurrent searches can use different copies. If all nodes already serve traffic, additional copies can reduce filesystem cache per copy. Apply the [search tuning guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed) and measure batch time and individual latency separately at the same load.
 
 ### Comparing with the official recommendation
 

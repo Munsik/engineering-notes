@@ -160,7 +160,7 @@ During an upgrade, Kibana converts saved objects to the new version's format. Th
 
 - Always upgrade Kibana after Elasticsearch, to the same version.
 - Rolling upgrades are not supported. Stop every old-version instance, then start the new version. Upgrading while an old instance is still running can cause data loss or failures.
-- Every instance needs the same version, settings and plugins.
+- Match the Kibana version and plugins across the deployment. Share authentication settings, session settings and encryption keys. If you log to files, give each instance its own file.
 - You need free disk of at least twice the size of the `.kibana` and `.kibana_task_manager` indices, enough heap, and green health.
 - To go back to the previous version after a failure, you need the `kibana` feature state from a snapshot taken before the upgrade.
 
