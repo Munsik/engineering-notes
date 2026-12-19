@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import zlib
 
+from ledgers import verify_archive
+
 if not __debug__:
     raise SystemExit('Enable assertions')
 
@@ -83,3 +85,5 @@ for folder, expected in [('recorded',4),('stops',6),('ack',6)]:
         if folder=='stops':
             assert trial['stop_after_seconds'] in (2,2.08,2.16)
         print(folder, name, trial['count'], 'documents', extra, 'repeats')
+
+verify_archive()
