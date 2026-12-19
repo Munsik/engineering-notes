@@ -95,6 +95,30 @@ export const siteAreas = [
         topic: '보안 아키텍처',
         en: { axis: 'Controls and continuity', topic: 'Security architecture' },
       },
+      {
+        dir: 'security/identity',
+        axis: '권한 부여와 회수',
+        topic: '계정과 권한',
+        en: { axis: 'Granting and revoking access', topic: 'Identity and access' },
+      },
+      {
+        dir: 'security/data-loss',
+        axis: '자료 반출과 회수',
+        topic: '내부 정보 유출',
+        en: { axis: 'Transfers and copies', topic: 'Data loss from inside the organization' },
+      },
+      {
+        dir: 'security/assurance',
+        axis: '운영 증거와 감사',
+        topic: '보안 통제 효과 검증',
+        en: { axis: 'Evidence and audit', topic: 'Control assessment' },
+      },
+      {
+        dir: 'security/agents',
+        axis: '위임과 실행 책임',
+        topic: 'AI 에이전트 보안',
+        en: { axis: 'Delegation and accountability', topic: 'AI agent security' },
+      },
     ],
   },
   // 다음 영역 자리입니다. 주제가 정해지면 주석을 풀고 <dir>/index.md를 draft로 먼저 만듭니다.

@@ -1,0 +1,97 @@
+{
+  "goal": "Test order consistency against the applicable inclusive limit. A mismatched attempt or version cannot support a finding.",
+  "fields": [
+    "limit_value",
+    "amount",
+    "decision",
+    "saved",
+    "policy_version",
+    "event_version",
+    "attempt",
+    "ledger_attempt"
+  ],
+  "cases": {
+    "A": [
+      100,
+      110,
+      0,
+      0,
+      2,
+      2,
+      1,
+      1
+    ],
+    "B": [
+      100,
+      110,
+      1,
+      1,
+      2,
+      2,
+      1,
+      1
+    ],
+    "C": [
+      100,
+      110,
+      0,
+      1,
+      2,
+      2,
+      1,
+      1
+    ],
+    "D": [
+      100,
+      90,
+      1,
+      1,
+      2,
+      2,
+      1,
+      1
+    ],
+    "E": [
+      100,
+      90,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1
+    ],
+    "F": [
+      100,
+      90,
+      1,
+      1,
+      2,
+      2,
+      1,
+      2
+    ],
+    "G": [
+      100,
+      90,
+      1,
+      null,
+      2,
+      2,
+      1,
+      1
+    ],
+    "H": [
+      100,
+      100,
+      1,
+      1,
+      2,
+      2,
+      1,
+      1
+    ]
+  },
+  "baseline": "decision=saved",
+  "challenge": "CASE WHEN policy_version=event_version AND attempt=ledger_attempt THEN (amount<=limit_value)=decision AND decision=saved END"
+}

@@ -1,7 +1,7 @@
 ---
 title: "What should we detect? Designing SIEM use cases"
 description: "How many downloaded records should trigger an alert? Use normal business activity to design rules for account compromise, insider data loss and AI agents that exceed their delegated authority."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
 head:
   - tag: script
     attrs:
@@ -20,7 +20,7 @@ related:
   - search/11-agent-traces
 ---
 
-One question comes up more than any other when a SIEM project reaches the detection workshop.
+A security information and event management (SIEM) system brings security records together for analysis. One question comes up repeatedly when teams decide what to detect.
 
 > “What should we detect first?”
 
@@ -241,11 +241,13 @@ Set `result` to `unknown` after the receipt deadline or when delivery and denial
 
 Consider an [EQL correlation rule](https://www.elastic.co/docs/solutions/security/detect-and-alert/eql) when order matters, such as an export starting after a grant in the same session. [Asset criticality](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/asset-criticality) and [entity risk scoring](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/entity-risk-scoring) inform triage. Set [rule severity](https://www.elastic.co/docs/solutions/security/detect-and-alert/common-rule-settings) and document response and escalation criteria in the [investigation guide](https://www.elastic.co/docs/solutions/security/detect-and-alert/write-investigation-guides).
 
-Use [rule preview](https://www.elastic.co/docs/solutions/security/detect-and-alert/validate-and-test-rules) across month-end and audit periods. Review [execution history and gaps](https://www.elastic.co/docs/solutions/security/detect-and-alert/monitor-rule-executions) and measure time from alert to intervention separately.
+Use [rule preview](https://www.elastic.co/docs/solutions/security/detect-and-alert/validate-and-test-rules) across month-end and audit periods to estimate alert volume. Preview creates no alerts. The scheduled rules in the test below did create alerts. Review [execution history and gaps](https://www.elastic.co/docs/solutions/security/detect-and-alert/monitor-rule-executions) and measure time from alert to intervention separately.
 
 ## Alerts from scheduled rules
 
-On local Elastic Security 9.6.0 we loaded the same 20 synthetic cases into two fresh indices. Both KQL searches matched the source IDs of alerts from one-minute Custom query rules in both runs. Nine cases needed immediate investigation and two needed review (E6 and A6). The ban on personal destinations put I5 in the immediate queue even though the approval lookup failed.
+We ran the test on a self-managed Elastic Security 9.6.0 cluster with a [trial license](https://github.com/Munsik/engineering-notes/blob/1385ae12791d482b78b8d7897335cc45baf6816e/labs/field-validation/lab.py). We did not repeat it on Elastic Cloud Hosted or with another subscription tier.
+
+We loaded the same 20 synthetic cases into two fresh indices. Both KQL searches matched the source IDs of alerts from one-minute Custom query rules in both runs. Nine cases needed immediate investigation and two needed review (E6 and A6). The ban on personal destinations put I5 in the immediate queue even though the approval lookup failed.
 
 Against ten labeled losses, immediate investigation had precision 8/9 (88.9%) and recall 8/10 (80%). For low precision inspect authorized cases. For low recall check missing receipts and the unresolved queue. Repeating the same 20 cases cannot estimate production detection rates. We precomputed approval matching and performed no external transfers or blocking.
 

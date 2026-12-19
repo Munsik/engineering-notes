@@ -1,0 +1,173 @@
+{
+  "title": [
+    "계정을 비활성화하면 접근도 즉시 차단될까?",
+    "Does disabling an account cut off access immediately?"
+  ],
+  "focus": [
+    "계정 중지 뒤에도 남을 수 있는 세션과 예약 작업을 같은 시각에 점검합니다.",
+    "Check existing sessions and queued work at the same cutoff as new sign-ins."
+  ],
+  "opening": [
+    "09:00에 계약이 끝났습니다. 담당자가 새 로그인을 거절한 화면을 보여 줍니다. 그런데 08:55에 열어 둔 화면에서 09:01에 명세서를 다시 요청하면 어떻게 될까요? 09:04에 실행할 예약 작업은요?",
+    "A contract ends at 09:00. The operator shows a denied sign-in. What about a new statement request at 09:01 from a tab opened at 08:55? Or a queued job due at 09:04?"
+  ],
+  "policy": [
+    "각 요청을 허용할지 결정합니다. 09:00부터 개인 권한은 끝납니다. 명시적으로 이관한 공용 업무만 계속합니다. 시각은 09:00 기준 분이고 음수는 중지 전입니다. 기존 증표는 해당 요청에 쓸 수 있는 세션이나 토큰을 뜻합니다. 현행 자격은 실행 시 조회한 값입니다.",
+    "Decide whether to allow each request. Personal authority ends at 09:00. Only explicitly transferred work may continue. Minutes are relative to 09:00. A prior credential can be a session or a token valid for that request. Current authority comes from a fresh lookup."
+  ],
+  "labels": [
+    [
+      "허용",
+      "거절"
+    ],
+    [
+      "Allow",
+      "Deny"
+    ]
+  ],
+  "controls": [
+    "AC-2.3",
+    "AC-12",
+    "AC-3.8"
+  ],
+  "more": [
+    "rfc"
+  ],
+  "collection": 10,
+  "order": 1,
+  "sequence": "04",
+  "slug": "account-cutoff",
+  "fields": [
+    "minute",
+    "prior",
+    "current",
+    "handover"
+  ],
+  "columns": [
+    [
+      "상대 시각",
+      "기존 증표",
+      "현행 자격",
+      "업무 이관"
+    ],
+    [
+      "Minute",
+      "Prior credential",
+      "Current authority",
+      "Transferred"
+    ]
+  ],
+  "rules": {
+    "1": "minute < 0 OR prior",
+    "2": "current",
+    "3": "current OR handover"
+  },
+  "methods": {
+    "1": [
+      "신규 로그인만 중지",
+      "Block only new logins"
+    ],
+    "2": [
+      "실행마다 자격 조회",
+      "Check current authority"
+    ],
+    "3": [
+      "이관 승인까지 확인",
+      "Honor approved transfers"
+    ]
+  },
+  "cases": {
+    "A": [
+      "계약 중 조회",
+      "Before cutoff"
+    ],
+    "B": [
+      "새 로그인",
+      "New sign-in"
+    ],
+    "C": [
+      "기존 세션",
+      "Existing session"
+    ],
+    "D": [
+      "발급된 토큰",
+      "Issued token"
+    ],
+    "E": [
+      "개인 예약 작업",
+      "Personal job"
+    ],
+    "F": [
+      "이관한 결산",
+      "Transferred close"
+    ],
+    "G": [
+      "재시도 중 조회 장애",
+      "Lookup failed on retry"
+    ],
+    "H": [
+      "조회 복구",
+      "Lookup restored"
+    ]
+  },
+  "inputs": {
+    "A": [
+      -1,
+      1,
+      1,
+      0
+    ],
+    "B": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "C": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "D": [
+      2,
+      1,
+      0,
+      0
+    ],
+    "E": [
+      4,
+      1,
+      0,
+      0
+    ],
+    "F": [
+      4,
+      0,
+      0,
+      1
+    ],
+    "G": [
+      5,
+      1,
+      null,
+      0
+    ],
+    "H": [
+      6,
+      1,
+      0,
+      0
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "0",
+    "D": "0",
+    "E": "0",
+    "F": "1",
+    "G": "?",
+    "H": "0"
+  }
+}

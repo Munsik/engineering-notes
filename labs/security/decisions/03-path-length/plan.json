@@ -1,0 +1,170 @@
+{
+  "title": [
+    "공격 경로가 길수록 더 위험할까?",
+    "Does a longer attack path mean greater risk?"
+  ],
+  "focus": [
+    "경유지 네 곳을 거친 정기 보고서와 한 번에 열린 급여 원장 중 무엇부터 조사할지 정합니다.",
+    "Choose between a scheduled report with four handoffs and a payroll read with just one."
+  ],
+  "opening": [
+    "관제 화면에 경보가 두 건 떴습니다. 보고서가 네 곳을 거쳐 회계팀에 도착했습니다. 다른 한 건은 지원 계정이 급여 원장을 바로 읽은 기록입니다. 지금 원장 담당자에게 확인할 건 어느 쪽일까요?",
+    "Two alerts arrive. A report passed through four systems on its way to accounting. A support account read payroll directly. Which one warrants a call to the payroll owner now?"
+  ],
+  "policy": [
+    "이번 조사 대상은 허용 범위 밖의 원본을 실제로 읽은 건입니다. 원본에 새로 접근할 수 있게 된 계정도 점검하되, 권한만 생겼다면 권한 검토로 넘깁니다. 요청 하나가 시스템 사이를 한 번 이동할 때마다 1회로 셉니다.",
+    "Here the queue is for confirmed reads of raw records outside an approved scope. A new entitlement without a read goes to an access review. Count each transfer between systems as one handoff."
+  ],
+  "labels": [
+    [
+      "즉시 조사",
+      "별도 분류"
+    ],
+    [
+      "Investigate now",
+      "Other queue"
+    ]
+  ],
+  "controls": [
+    "RA-3",
+    "AU-6"
+  ],
+  "more": [],
+  "collection": 8,
+  "order": 2,
+  "sequence": "03",
+  "slug": "path-length",
+  "fields": [
+    "hops",
+    "expanded",
+    "outside",
+    "read_raw"
+  ],
+  "columns": [
+    [
+      "경유 횟수",
+      "권한 확대",
+      "범위 밖",
+      "원본 읽음"
+    ],
+    [
+      "Handoffs",
+      "Privilege gain",
+      "Out of scope",
+      "Raw read"
+    ]
+  ],
+  "rules": {
+    "1": "hops >= 3",
+    "2": "expanded AND outside",
+    "3": "outside AND read_raw"
+  },
+  "methods": {
+    "1": [
+      "세 곳 이상 경유",
+      "At least three handoffs"
+    ],
+    "2": [
+      "권한 확대와 범위 이탈",
+      "Privilege gain outside scope"
+    ],
+    "3": [
+      "범위 밖 원본 조회",
+      "Out-of-scope read"
+    ]
+  },
+  "cases": {
+    "A": [
+      "정기 보고",
+      "Scheduled report"
+    ],
+    "B": [
+      "지원 계정 조회",
+      "Support read"
+    ],
+    "C": [
+      "추가 권한 부여",
+      "New grant"
+    ],
+    "D": [
+      "추가 권한 사용",
+      "New grant used"
+    ],
+    "E": [
+      "조회 기록 누락",
+      "Missing read log"
+    ],
+    "F": [
+      "차단된 재시도",
+      "Retry denied"
+    ],
+    "G": [
+      "승인된 긴급 점검",
+      "Authorized emergency check"
+    ],
+    "H": [
+      "기록 복원 후 확인",
+      "Read confirmed after recovery"
+    ]
+  },
+  "inputs": {
+    "A": [
+      4,
+      0,
+      0,
+      1
+    ],
+    "B": [
+      1,
+      0,
+      1,
+      1
+    ],
+    "C": [
+      4,
+      1,
+      1,
+      0
+    ],
+    "D": [
+      4,
+      1,
+      1,
+      1
+    ],
+    "E": [
+      1,
+      0,
+      1,
+      null
+    ],
+    "F": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "G": [
+      2,
+      1,
+      0,
+      1
+    ],
+    "H": [
+      1,
+      0,
+      1,
+      1
+    ]
+  },
+  "answers": {
+    "A": "0",
+    "B": "1",
+    "C": "0",
+    "D": "1",
+    "E": "?",
+    "F": "0",
+    "G": "0",
+    "H": "1"
+  }
+}

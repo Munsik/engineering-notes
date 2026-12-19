@@ -230,10 +230,19 @@ Engineering Notes
 
 - [x] 8-1. 무엇을 탐지해야 하나? SIEM 탐지 시나리오 설계 방법 `발행` (`security-detection/01-what-to-detect.md`)
 
-- [ ] 8-2. 공격 경로가 길수록 더 위험할까?
+
 
 ### 9. 보안 아키텍처 ([상세](collections/09-security-architecture.md))
 
-- [ ] 9-1. 가장 중요한 서버부터 보호하면 될까? (PR, 병합 후 공개 확인)
+- [x] 9-1. 가장 중요한 서버부터 보호하면 될까? `발행`
 
 후속 글과 10~13의 전체 목록은 [보안 집필 계획](SECURITY.md)에서 관리합니다.
+
+### 보안 후속 원고 (브랜치 기준, 공개 여부는 별도 확인)
+
+- [8. 보안 탐지 설계](collections/08-security-detection.md)
+- [9. 보안 아키텍처](collections/09-security-architecture.md)
+- [10. 계정과 권한](collections/10-security-identity.md)
+- [11. 내부 정보 유출](collections/11-security-data-loss.md)
+- [12. 보안 통제 효과 검증](collections/12-security-assurance.md)
+- [13. AI 에이전트 보안](collections/13-security-agents.md)
