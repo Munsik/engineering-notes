@@ -1,0 +1,79 @@
+{
+  "goal": "One order per interval. Standard limit 100 inclusive. A signed fallback raises the limit to 150 for G only. Missing attempt is unresolved.",
+  "fields": [
+    "amount",
+    "verdict",
+    "saved",
+    "policy_valid",
+    "missing_event",
+    "fallback"
+  ],
+  "cases": {
+    "A": [
+      80,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "B": [
+      120,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "C": [
+      120,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "D": [
+      80,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "E": [
+      80,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "F": [
+      80,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "G": [
+      120,
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "H": [
+      100,
+      1,
+      1,
+      1,
+      0,
+      0
+    ]
+  },
+  "baseline": "valid policy, complete and verdict=saved",
+  "challenge": "recompute expected verdict from the independent amount and effective limit, then check execution"
+}

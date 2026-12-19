@@ -1,0 +1,66 @@
+{
+  "inputs": {
+    "expected.json": "4dec9557fe6d21db3e088448be5aecf96b5908587669c872cdcb0d05bc97a0f5",
+    "plan.json": "b6c58638093eef2a2d04aa72b060e349c2ed9c457a73adad8c19bf2478651720",
+    "trial.py": "7c3d7797131ff04ff19b7aa835c220ab175d80908eb3bdfa5c6502c07283dc6d"
+  },
+  "rows": {
+    "A": {
+      "entries": [
+        [
+          1,
+          100
+        ],
+        [
+          2,
+          -20
+        ]
+      ],
+      "close": 80,
+      "reopened": 75,
+      "posted": [
+        -5
+      ],
+      "before": 1,
+      "after": 1
+    },
+    "B": {
+      "entries": [
+        [
+          1,
+          90
+        ],
+        [
+          2,
+          -10
+        ]
+      ],
+      "close": 80,
+      "reopened": 75,
+      "posted": [
+        -5
+      ],
+      "before": 1,
+      "after": 0
+    },
+    "C": {
+      "entries": [
+        [
+          1,
+          100
+        ],
+        [
+          2,
+          -20
+        ]
+      ],
+      "close": 80,
+      "reopened": 75,
+      "posted": [
+        -5
+      ],
+      "before": 1,
+      "after": 1
+    }
+  }
+}

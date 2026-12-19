@@ -1,0 +1,73 @@
+{
+  "inputs": {
+    "expected.json": "4294350dac122654ffa284f98d76a88d306fcd33994d74a74b4036a8140a2a84",
+    "plan.json": "be808f86ca47b37316960fd4b5c625f4c4c72745adcc313b2bcced2866e06707",
+    "trial.py": "9d3d30e4cd985365fdcb02612eadd5e3ec133d532aa0cd42e67c87d0453f3b74"
+  },
+  "rows": {
+    "A": {
+      "ceiling": 100,
+      "expected": 1,
+      "actual": 1,
+      "saved": 1,
+      "before": 1,
+      "after": 1
+    },
+    "B": {
+      "ceiling": 100,
+      "expected": 0,
+      "actual": 1,
+      "saved": 1,
+      "before": 1,
+      "after": 0
+    },
+    "C": {
+      "ceiling": 100,
+      "expected": 0,
+      "actual": 0,
+      "saved": 0,
+      "before": 1,
+      "after": 1
+    },
+    "D": {
+      "ceiling": 100,
+      "expected": 1,
+      "actual": 1,
+      "saved": 0,
+      "before": 0,
+      "after": 0
+    },
+    "E": {
+      "ceiling": 100,
+      "expected": 1,
+      "actual": 1,
+      "saved": 1,
+      "before": 0,
+      "after": 0
+    },
+    "F": {
+      "ceiling": 100,
+      "expected": 1,
+      "actual": null,
+      "saved": 1,
+      "before": null,
+      "after": null
+    },
+    "G": {
+      "ceiling": 150,
+      "expected": 1,
+      "actual": 1,
+      "saved": 1,
+      "before": 1,
+      "after": 1
+    },
+    "H": {
+      "ceiling": 100,
+      "expected": 1,
+      "actual": 1,
+      "saved": 1,
+      "before": 1,
+      "after": 1
+    }
+  }
+}

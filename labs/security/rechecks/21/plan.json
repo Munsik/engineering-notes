@@ -1,0 +1,52 @@
+{
+  "goal": "Compare predicted blocks against separate policy labels. F and G are permitted. H lacks a second log. No live devices.",
+  "fields": [
+    "first_hit",
+    "second_hit",
+    "common_down"
+  ],
+  "cases": {
+    "A": [
+      1,
+      1,
+      0
+    ],
+    "B": [
+      1,
+      0,
+      0
+    ],
+    "C": [
+      0,
+      1,
+      0
+    ],
+    "D": [
+      0,
+      0,
+      0
+    ],
+    "E": [
+      1,
+      1,
+      1
+    ],
+    "F": [
+      0,
+      1,
+      0
+    ],
+    "G": [
+      0,
+      0,
+      0
+    ],
+    "H": [
+      0,
+      null,
+      0
+    ]
+  },
+  "baseline": "first_hit AND NOT common_down",
+  "challenge": "(first_hit OR second_hit) AND NOT common_down"
+}

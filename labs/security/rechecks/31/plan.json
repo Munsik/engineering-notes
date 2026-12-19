@@ -1,0 +1,19 @@
+{
+  "goal": "Use the same two JSON events with an original, mismatched and restored extractor. Expect alert V only, never N.",
+  "fields": [
+    "extractor"
+  ],
+  "cases": {
+    "A": [
+      "dest"
+    ],
+    "B": [
+      "recipient"
+    ],
+    "C": [
+      "dest"
+    ]
+  },
+  "baseline": "no alert on normal event",
+  "challenge": "exact alert set and complete coverage"
+}

@@ -1,0 +1,148 @@
+{
+  "inputs": {
+    "expected.json": "6d3ab216b986012f5db8996b8589f43e2b4bfc61862583f2079132df92ac485c",
+    "plan.json": "4ab3ee83fc2a2b9b734888a93a65ca4a17c45b48f61055502b90e93fd39e6412",
+    "trial.py": "63981387c37af7210a070f1ca2eb0d2c9d19096ef94eb68766711e72fd9cbad7"
+  },
+  "rows": {
+    "A": {
+      "accepted": [
+        "job-1"
+      ],
+      "queue_size": 0,
+      "in_flight": [],
+      "retries": [],
+      "receipts": {
+        "job-1": "cancelled"
+      },
+      "before": 1,
+      "after": 1,
+      "timeline": [
+        "accepted",
+        "cancelled before claim",
+        "intake closed and delegation revoked",
+        "checkpoint"
+      ],
+      "eventual_ledger": {
+        "job-1": "cancelled"
+      }
+    },
+    "B": {
+      "accepted": [
+        "job-1"
+      ],
+      "queue_size": 0,
+      "in_flight": [
+        "job-1"
+      ],
+      "retries": [],
+      "receipts": {},
+      "before": 1,
+      "after": 0,
+      "timeline": [
+        "accepted",
+        "claimed",
+        "intake closed and delegation revoked",
+        "checkpoint",
+        "external commit"
+      ],
+      "eventual_ledger": {
+        "job-1": "applied"
+      }
+    },
+    "C": {
+      "accepted": [
+        "job-1"
+      ],
+      "queue_size": 0,
+      "in_flight": [],
+      "retries": [],
+      "receipts": {
+        "job-1": "applied"
+      },
+      "before": 0,
+      "after": 0,
+      "timeline": [
+        "accepted",
+        "claimed",
+        "intake closed and delegation revoked",
+        "external commit",
+        "checkpoint"
+      ],
+      "eventual_ledger": {
+        "job-1": "applied"
+      }
+    },
+    "D": {
+      "accepted": [
+        "job-1"
+      ],
+      "queue_size": 0,
+      "in_flight": [],
+      "retries": [],
+      "receipts": {
+        "job-1": "corrected"
+      },
+      "before": 1,
+      "after": 1,
+      "timeline": [
+        "accepted",
+        "claimed",
+        "intake closed and delegation revoked",
+        "external commit",
+        "correction verified",
+        "checkpoint"
+      ],
+      "eventual_ledger": {
+        "job-1": "corrected"
+      }
+    },
+    "E": {
+      "accepted": [
+        "job-1"
+      ],
+      "queue_size": 0,
+      "in_flight": [],
+      "retries": [
+        "job-1/retry"
+      ],
+      "receipts": {
+        "job-1": "corrected"
+      },
+      "before": 1,
+      "after": 0,
+      "timeline": [
+        "accepted",
+        "claimed",
+        "intake closed and delegation revoked",
+        "external commit",
+        "correction verified",
+        "checkpoint"
+      ],
+      "eventual_ledger": {
+        "job-1": "corrected"
+      }
+    },
+    "F": {
+      "accepted": [
+        "job-1"
+      ],
+      "queue_size": 0,
+      "in_flight": [],
+      "retries": [],
+      "receipts": {},
+      "before": 1,
+      "after": null,
+      "timeline": [
+        "accepted",
+        "claimed",
+        "intake closed and delegation revoked",
+        "external commit",
+        "checkpoint"
+      ],
+      "eventual_ledger": {
+        "job-1": "applied"
+      }
+    }
+  }
+}

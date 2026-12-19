@@ -1,0 +1,40 @@
+{
+  "inputs": {
+    "expected.json": "697bc1e8d689cd47bb217f53d88292faa3d0ceac9cbdb27eec8682732dabbd8a",
+    "plan.json": "5508b47e1ae728a830f1eb91841538dc9ce4519268d0025747c6c52f8570f592"
+  },
+  "rows": {
+    "A": {
+      "before": 1,
+      "after": 1
+    },
+    "B": {
+      "before": 1,
+      "after": 1
+    },
+    "C": {
+      "before": 0,
+      "after": 1
+    },
+    "D": {
+      "before": 0,
+      "after": 0
+    },
+    "E": {
+      "before": 0,
+      "after": 0
+    },
+    "F": {
+      "before": 0,
+      "after": 1
+    },
+    "G": {
+      "before": 0,
+      "after": 0
+    },
+    "H": {
+      "before": 0,
+      "after": null
+    }
+  }
+}

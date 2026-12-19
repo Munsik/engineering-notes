@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "alert-key.json": "a4449cd8e1112114fe5da059c35f683da4a5d4decda5c690b9c5e179cfa27fdb",
+    "events.jsonl": "e6e2384ae2fbf7f673e49e74b127eebad5d7ebc768fee320dfab506ab7411678",
+    "expected.json": "4dec9557fe6d21db3e088448be5aecf96b5908587669c872cdcb0d05bc97a0f5",
+    "plan.json": "70ac0746563f0b21285e7e784beb39d5099620ef4d66226fa39bd68a84f3e2fe",
+    "trial.py": "d89a658b1211bae7484388de62674facae7fec316a7a7b38da113de6b5b37578"
+  },
+  "rows": {
+    "A": {
+      "parsed": [
+        [
+          "N",
+          "internal"
+        ],
+        [
+          "V",
+          "external"
+        ]
+      ],
+      "alerts": [
+        "V"
+      ],
+      "missing": 0,
+      "before": 1,
+      "after": 1
+    },
+    "B": {
+      "parsed": [
+        [
+          "N",
+          null
+        ],
+        [
+          "V",
+          null
+        ]
+      ],
+      "alerts": [],
+      "missing": 2,
+      "before": 1,
+      "after": 0
+    },
+    "C": {
+      "parsed": [
+        [
+          "N",
+          "internal"
+        ],
+        [
+          "V",
+          "external"
+        ]
+      ],
+      "alerts": [
+        "V"
+      ],
+      "missing": 0,
+      "before": 1,
+      "after": 1
+    }
+  }
+}
