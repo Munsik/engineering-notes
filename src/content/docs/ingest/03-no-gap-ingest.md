@@ -14,8 +14,8 @@ sidebar:
 
 :::note[기준]
 - Elastic Agent, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- 설정 예시는 [`labs/ingest/no-gap/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap)에 있습니다. 출력과 integration 변경 때 다시 읽는지는 Elastic Cloud Hosted 9.5.5의 Fleet에 Docker로 띄운 Elastic Agent 9.5.5 한 대로 확인했습니다. 장애 주입 결과 수치는 넣지 않았습니다. 유실과 중복은 환경마다 달라서, 각자 [05](../05-count-reconciliation/)의 방법으로 직접 재기를 권합니다.
-- 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 Logstash 한 대를 중지했을 때의 누락과 중복도 두 차례 확인했습니다.
+- [Fleet 설정 변경 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap)은 Elastic Cloud Hosted 9.5.5에 등록한 Elastic Agent 9.5.5 한 대로 진행했습니다. 파일을 다시 읽는 조건을 확인했습니다.
+- 경로 전환은 별도로 UDP → Filebeat 9.5.5 → Logstash 9.5.5 두 대 → Elasticsearch 9.6.0에서 확인했습니다. 2026년 12월 20일 재실험에서는 두 대를 모두 가동한 조건과 한 대를 중지한 조건을 두 번씩 비교했습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -28,16 +28,16 @@ sidebar:
 
 | 소스의 성격 | 예 | 수집기가 멈추면 |
 | --- | --- | --- |
-| 소스가 데이터를 보관함 | 파일, 클라우드 큐(S3+SQS 등), API 폴링, Kafka | 수집기가 다시 시작하면 마지막 위치부터 다시 읽음. 소스의 보존 기간 안이면 유실 없음 |
-| 송신 측이 ack를 받고 다시 보냄 | Agent → Logstash, Agent → Elasticsearch | 송신 측이 ack를 못 받은 이벤트를 다시 보냄. 유실은 없고 중복이 생길 수 있음 |
-| 소스가 밀어 넣고 끝 | TCP, UDP syslog, HTTP push | 수집기가 멈춘 동안 들어온 데이터는 받을 곳이 없음 |
+| 소스가 데이터를 보관함 | 파일, S3와 SQS, API 폴링, Kafka | 마지막 처리 위치가 남아 있고 보관 기간 안에 따라잡을 수 있는지 확인 |
+| 송신 측이 응답을 기다림 | Agent → Logstash, Agent → Elasticsearch | 확인 응답을 받지 못한 이벤트를 다시 보낼 수 있음. 송신 측에 재전송할 데이터가 남아 있어야 함 |
+| 소스가 전송 후 보관하지 않음 | 버퍼나 재전송이 없는 TCP·UDP syslog | 수신 중단 중에 놓친 이벤트를 복구할 원본이 있는지 확인 |
 
 여기에 수집기 내부에 쌓여 있던 이벤트가 있습니다. memory queue에 있던 이벤트는 프로세스가 죽으면 사라지고, 앞 단계가 다시 보내 주지 않으면 그대로 유실됩니다.
 
 근거는 다음과 같습니다.
 
 - Beats와 Agent는 ack를 지원하는 출력(Elasticsearch, Logstash, Kafka 등)에 at-least-once로 보냅니다. 출력이 이벤트를 받았지만 ack를 돌려주지 못하면 같은 이벤트를 다시 보내 중복이 생길 수 있습니다([Deduplicate data](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication)).
-- Logstash의 TCP, UDP, HTTP 입력은 애플리케이션 수준의 ack가 없어서 연결 문제가 생기면 데이터를 잃을 수 있습니다([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
+- Logstash의 [TCP·UDP 입력](https://www.elastic.co/docs/reference/logstash/persistent-queues)에는 이벤트별 수신 확인이 없습니다. [HTTP 입력](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-http)은 429를 반환할 수 있습니다. 429에는 대기 시간을 점차 늘려 재시도하세요. 시간 초과 뒤에도 처리가 이어질 수 있으므로 같은 이벤트를 다시 보낼 때는 저장 여부를 대조하세요.
 - Agent는 사용자가 disk queue를 설정할 수 없습니다([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)). Agent의 memory queue가 차면, 파일 입력은 읽기를 멈추고 기다리지만 UDP 입력은 받은 패킷을 둘 곳이 없습니다. 이 차이가 [04](../04-syslog-udp/)의 출발점입니다.
 
 ```mermaid
@@ -121,7 +121,7 @@ Fleet의 Logstash output 설정 화면에서 host를 여러 개 넣고, 고급 Y
 loadbalance: true
 ```
 
-- Logstash 한 대가 멈추면 Agent는 ack를 받지 못한 batch를 다른 Logstash로 다시 보냅니다. 멈춘 Logstash가 이미 Elasticsearch에 넣은 이벤트였다면 중복이 됩니다. 중복을 막는 방법은 [05](../05-count-reconciliation/#중복-찾기와-막기)에서 다룹니다.
+- 확인 응답을 받지 못한 전송을 다른 Logstash가 다시 처리할 수 있습니다. 두 시도가 모두 색인되고 Elasticsearch가 각각 새 `_id`를 부여하면 같은 이벤트가 두 문서로 남습니다. [05](../05-count-reconciliation/#중복-찾기와-막기)에서는 재전송 때 유지할 키를 정합니다.
 - 공식 문서는 Beats가 Logstash 그룹으로 부하를 분산하고, 고가용성을 위해 Logstash를 최소 2대 두라고 권합니다([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
 
 ![Fleet의 Logstash 출력 설정. Logstash hosts에 두 대가 있고, Advanced YAML configuration에 loadbalance가 켜져 있습니다.](../../../assets/ingest/ingest-fleet-logstash-output.jpg)
@@ -170,7 +170,7 @@ output {
 
 한 대를 정지한 뒤에도 분당 저장량이 비슷하다면 전환에 성공한 걸까요? [기존 실습](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose)에는 정지 순서가 남아 있지만 구간별 원본 카운터와 송신 ID 목록은 없습니다. 당시의 대략적인 처리량으로는 유실 지점이나 중복 여부를 확인할 수 없습니다.
 
-대신 아래의 두 회차에서 송신 순번과 저장 문서 수를 비교했습니다. 500 EPS로 8초간 보낸 4,000개 ID가 모두 도착했는데도 두 번째에는 문서가 4,130건이었습니다. 빠진 ID와 중복 문서가 동시에 생기면 전체 건수가 맞아도 전환을 승인할 수 없습니다. [UDP 구간을 좁히는 방법](../04-syslog-udp/#lab에서-본-것)도 함께 확인하세요.
+예를 들어 Filebeat 출력의 `total`이 4,130이면 문서도 그만큼 저장됐을까요? 아래 중지 시험에서 같은 값이 두 번 나왔지만 실제 저장량은 매번 4,000건이었습니다. [UDP 수신 구간](../04-syslog-udp/#lab에서-본-것)과 출력 재시도를 구분하려면 전송 순번을 응답 문서까지 추적해야 합니다.
 
 ### 패턴 2: TCP, HTTP 소스 앞에 L4 부하 분산
 
@@ -387,9 +387,20 @@ Fleet Server가 멈춰도 Agent의 데이터 전송은 계속됩니다. 정책 �
 
 ## 한 대를 멈췄을 때 누락과 중복
 
-Filebeat 9.5.5가 Logstash 9.5.5 두 대로 분산 전송하는 중에 2초 시점에 한 대의 중지를 요청했습니다. 최종 Elasticsearch 9.6.0 문서 수에서 고유 전송 ID 수를 빼면 중복 수가 나옵니다. 500 EPS로 8초간 보낸 4,000건은 두 번 모두 도착했지만 중복은 0 / 130건이었습니다.
+송신기는 8초간 초당 500건을 목표로 순번 0~3,999를 메시지 앞에 한 번씩 넣었습니다. 중지 조건에서는 송신 시작 약 2초 뒤 Logstash 한 대에 정상 종료를 요청했습니다. 매번 새 인덱스를 만들었고, Logstash에서 `document_id`를 지정하지 않았습니다. 송신 순번은 이벤트를 식별하고 Elasticsearch의 `_id`는 저장된 문서를 식별합니다.
 
-8,000 EPS에서는 중지 없이 64,000건 중 48,298 / 53,475개 ID가 남았고 중지 시에는 38,520 / 50,063개만 남았습니다. 중지 시 저장된 40,120 / 51,663건에는 중복도 각각 1,600건 있습니다. 재시도에 대비해 송신 ID를 문서 키로 쓰되, UDP 수신 전에 사라진 ID는 재처리 가능한 원본이 있어야 복구됩니다. 공유 VM에서의 정상 종료 요청이며 강제 장애나 PQ 내구성 시험은 별도입니다.
+| 조건 | Filebeat 수신 / 출력 ACK | 출력 total / failed | 저장 문서 / 고유 순번 | 두 번 나온 순번 수 |
+| --- | ---: | ---: | ---: | ---: |
+| 기존 중지 1회 | 4,000 / 4,000 | 4,130 / 130 | 4,000 / 4,000 | 0 |
+| 기존 중지 2회 | 4,000 / 4,000 | 4,260 / 260 | 4,130 / 4,000 | 130 |
+| 재실험 두 대 가동, 두 회차 각각 | 4,000 / 4,000 | 4,000 / 0 | 4,000 / 4,000 | 0 |
+| 재실험 한 대 중지, 두 회차 각각 | 4,000 / 4,000 | 4,130 / 130 | 4,000 / 4,000 | 0 |
+
+[기존 2회차 원본](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/udp-2-stop-500.json)에서 순번 1,950~2,079만 두 번씩 나왔습니다. 나머지 3,870개는 한 번씩 나왔고 마지막 `_count`도 4,130이었습니다. 원본에 각 문서의 `_id`와 경로별 ACK 기록이 없어 어느 단계가 다시 보냈는지는 확인할 수 없습니다.
+
+[Rancher 재실험](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/delivery)에서는 경로를 표시하고, 종료 후 건수가 안정되면 새로 고침한 뒤 `_count`, 문서 `_id`, 메시지별 건수를 대조했습니다. 네 번 모두 서로 다른 문서 4,000건에 각 순번이 한 번씩 있었습니다. **이번에는 순번 중복이 재현되지 않았습니다.** 경로 표시와 측정 시점도 달라 과거 결과와의 차이를 종료 시점 하나로 설명할 수 없습니다.
+
+기존 8,000 EPS 시험은 별도입니다. 64,000건 중 두 대 가동 시 48,298 / 53,475개, 중지 시 38,520 / 50,063개의 순번이 남았습니다. 중지 때 저장된 40,120 / 51,663건에서 회차마다 1,600개 순번이 두 번 나왔습니다. 이 결과로 강제 종료나 영속 큐(PQ)의 내구성을 판단할 수 없습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
@@ -398,9 +409,9 @@ Filebeat 9.5.5가 Logstash 9.5.5 두 대로 분산 전송하는 중에 2초 시�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**수집기 이중화는 한 대를 정지하고 다시 올려서 검증하세요.**
+**다음 수집기를 멈추기 전에 송신 목록과 저장된 순번을 대조하세요.**
 
-두 번째 시험에서는 4,000개 ID가 모두 도착했지만 문서가 130건 더 있었습니다. 다음 수집기를 멈추기 전에 송신 목록과 고유 ID 수, 저장 건수를 대조하세요. 큐를 비운 뒤에도 빠진 ID가 있으면 작업을 멈추고 다시 보낼 원본부터 확인하세요.
+기존 중지 시험 한 번에서는 순번 130개가 두 번 나왔지만, 재실험 두 번에서는 출력 실패가 130건씩 기록돼도 중복은 없었습니다. 큐가 비면 누락된 순번과 두 번 이상 나온 순번을 따로 세세요. 누락이 있으면 전환을 멈추고 복구할 원본을 찾으세요. 중복만 있으면 재전송 기록과 문서 키부터 확인하세요.
 
 </aside>
 

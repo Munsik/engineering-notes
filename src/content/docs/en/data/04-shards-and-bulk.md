@@ -12,12 +12,14 @@ Larger bulk requests lengthen the queue on just one node. Should you increase th
 :::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026. Written for self-managed and Elastic Cloud Hosted.
 - On Elastic Cloud Serverless, Elastic manages and adjusts sharding automatically, and custom routing is not available ([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). The shard count decisions in this article do not apply to Serverless.
-- Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). A three-node cluster was planned, but this round only measures the cost of shard and request counts, not how load spreads across nodes. Look at ratios between conditions rather than absolute values. Experiment code and results are in [`labs/data/shards-and-bulk/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk).
+- The [original test](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk) used one 9.5.5 node with one vCPU and a 1 GB JVM heap. On December 20, 2026, I tested request splitting on one 9.6.0 node and work distribution on two 9.6.0 nodes sharing a VM.
 :::
 
 [Key takeaway](#key-takeaway)
 
 ## What each shard costs
+
+If writes saturate one node while another sits idle, more primaries can put the second node’s CPU and storage to work. Throughput can increase when placement spreads the primaries across nodes, routing spreads the documents and clients keep enough requests in flight. A single-node test cannot measure that benefit ([shard distribution](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards), [parallel indexing](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 
 A shard is a Lucene index ([01](../01-segments/#a-shard-is-a-lucene-index)). Each shard has its own segments, mappings and statistics, so the same data costs more to manage when it is spread over more shards.
 
@@ -112,6 +114,19 @@ On December 20, 2026, I used a fresh Elasticsearch 9.6.0 Basic node on Rancher D
 
 Each configuration stored all 20,000 documents without errors and matched the expected primary bulk count. The ranking at 5,000 documents reversed again. One run per order cannot establish the cause. The rate divides 20,000 by the sum of curl request times in seconds, excluding gaps and the final refresh. The input and timer differ from the 9.5.5 study, so the two studies cannot measure a version speedup. [Code and observations](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/bulk)
 
+### Which node did the work?
+
+In the [two-node trial](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/distribution), each node had a one-CPU limit. Both shared a two-vCPU VM and its storage. During indexing, each index had zero replicas and a limit of one shard per node. Four workers sent 40 batches of 500 documents. Run 2 reversed the order of the primary counts.
+
+| Primaries | Documents on A / B in run 1 | Documents on A / B in run 2 | Documents per second, runs 1 / 2 |
+| ---: | ---: | ---: | ---: |
+| 1 | 0 / 20,000 | 0 / 20,000 | 31,268 / 42,180 |
+| 2 | 9,921 / 10,079 | 10,029 / 9,971 | 35,765 / 29,682 |
+
+**Writes spread across both nodes in both runs.** The rate divides 20,000 by elapsed seconds from submitting the first batch to receiving the last response. Each interval lasted less than a second, too short to estimate sustained throughput. We could not isolate ordering, CPU contention or disk waits. For capacity planning, hold input and concurrency constant and compare per-node CPU, disk waits, rejections and throughput through sustained merges.
+
+What changed for reads? With one primary and zero replicas, node B served all 32 searches in each run. After adding one replica on A, the same workload sent 19 then 13 searches to A and 13 then 19 to B. These are changes in per-copy `search.query_total`. [A search selects one copy of each targeted shard](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents). Replicas let concurrent requests share the work across nodes. If every node is already busy, additional copies can reduce filesystem cache per copy. Following the [search tuning guide](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed), measure concurrent throughput and p95 request latency separately. This trial established where requests ran.
+
 ### Comparing with the official recommendation
 
 The official documentation does not set bulk size by document count. It recommends starting at 100 documents on a single node with one shard and doubling until throughput flattens. If results are similar, pick the smaller size, and keep each request under a few tens of MB because many concurrent requests put pressure on memory ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
@@ -200,7 +215,7 @@ flowchart TD
     D --> E["3. Shard placement and size<br/>_cat/allocation, _cat/shards"]
     E --> F["4. Which shards receive writes<br/>_stats/indexing?level=shards"]
     F --> G{"Cause"}
-    G -- "Shards of a write-heavy index<br/>sit on only some nodes" --> G1["Match primary count to node count<br/>and spread with total_shards_per_node"]
+    G -- "Shards of a write-heavy index<br/>sit on only some nodes" --> G1["Check spare capacity and allocation rules<br/>Test spreading primaries"]
     G -- "Routing skew" --> G2["Split out large tenants,<br/>redesign routing"]
     G -- "Uneven shard sizes" --> G3["Base rollover<br/>on size"]
 ```
@@ -226,15 +241,15 @@ Node stats are cumulative since the node started. To see where load is concentra
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Compare bulk sizes with real documents until throughput plateaus.**
+**Check which nodes can take more writes before changing batch size.**
 
-With 5,000 documents per request, one and 20 primaries switched places between runs. Compare shard operations and rejections on the same input first. If one shard takes most writes, inspect routing before changing batch size.
+With two nodes, increasing the primary count from one to two split 20,000 writes almost evenly. Check indexing counts by shard, CPU and disk waits by node. If a node sits idle while another takes most writes, inspect placement and routing. If writes are balanced, vary batch size and concurrency one at a time with real documents and compare throughput and rejections.
 
 </aside>
 
 | Decision | Guideline |
 | --- | --- |
-| Primary shard count | Start with one for light writes or the hot node count for heavy writes. Compare throughput and recovery time. |
+| Primary shard count | Start from target size and expected volume. If writes concentrate on a few nodes, test spreading them to spare nodes and compare sustained throughput and recovery time |
 | Shard size | Base rollover on `max_primary_shard_size: 50gb`. Do not use `max_age` alone |
 | Bulk size | Vary size on identical input. Choose the smaller request if throughput is similar. |
 | Bulk and shard count | Check per-shard counts and rejections. Vary request size and concurrency separately |

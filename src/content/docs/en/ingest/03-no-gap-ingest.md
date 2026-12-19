@@ -11,8 +11,8 @@ You stop one collector and new logs arrive through another. What happened to the
 
 :::note[Scope]
 - Elastic Agent, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
-- Configuration examples are in [`labs/ingest/no-gap/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap). Whether files are read again after output and integration changes was checked with one Elastic Agent 9.5.5 running in Docker, enrolled in Fleet on Elastic Cloud Hosted 9.5.5. Fault injection numbers are not included. Loss and duplication vary by environment, so I recommend measuring them yourself with the method in [05](../05-count-reconciliation/).
-- Follow-up on Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 (local) covered missing and duplicate IDs during a Logstash stop.
+- The [Fleet configuration test](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap) used one Elastic Agent 9.5.5 enrolled in Elastic Cloud Hosted 9.5.5 to check when it rereads files.
+- A separate local test used UDP → Filebeat 9.5.5 → two Logstash 9.5.5 instances → Elasticsearch 9.6.0. On December 20, 2026, I ran two controls with both instances up and two trials with one stop.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -23,16 +23,16 @@ What happens to data when a collector stops depends more on the source than on t
 
 | Kind of source | Examples | When the collector stops |
 | --- | --- | --- |
-| The source keeps the data | Files, cloud queues (S3+SQS and others), API polling, Kafka | When the collector restarts, it reads again from its last position. No loss within the source's retention period |
-| The sender waits for an ack and resends | Agent → Logstash, Agent → Elasticsearch | The sender resends events that were not acknowledged. No loss, but duplicates can occur |
-| The source pushes and moves on | TCP, UDP syslog, HTTP push | Data that arrives while the collector is down has nowhere to go |
+| The source retains the data | Files, S3 and SQS, API polling, Kafka | Check that the checkpoint survives and the reader can catch up before the data expires |
+| The sender waits for acknowledgment | Agent → Logstash, Agent → Elasticsearch | An unacknowledged event can be retried while the sender still has the data |
+| The source discards events after sending | TCP or UDP syslog without buffering or retries | Identify a replay source for events missed while the receiver was unavailable |
 
 On top of that, there are events queued inside the collector. Events in a memory queue disappear when the process dies, and unless the previous stage resends them, they are lost.
 
 The basis:
 
 - Beats and Agent send at-least-once to outputs that support acknowledgments (Elasticsearch, Logstash, Kafka and others). If the output received an event but could not return an ack, the same event is sent again and a duplicate can occur ([Deduplicate data](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication)).
-- Logstash's TCP, UDP and HTTP inputs have no application-level ack, so connection problems can lose data ([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
+- Logstash [TCP and UDP inputs](https://www.elastic.co/docs/reference/logstash/persistent-queues) lack event acknowledgments. The [HTTP input](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-http) can return 429. Retry with backoff and jitter on 429. Processing can continue after a client timeout, so reconcile writes when resending the event.
 - Users cannot configure a disk queue on Agent ([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)). When Agent's memory queue is full, a file input stops reading and waits, but a UDP input has nowhere to put the packets it receives. That difference is the starting point of [04](../04-syslog-udp/).
 
 ```mermaid
@@ -116,7 +116,7 @@ In the Logstash output settings in Fleet, add several hosts and put the followin
 loadbalance: true
 ```
 
-- When one Logstash node stops, Agent resends the batches it has not received acks for to another Logstash node. If the stopped node had already written those events to Elasticsearch, they become duplicates. How to prevent duplicates is covered in [05](../05-count-reconciliation/#finding-and-preventing-duplicates).
+- Another Logstash instance may process a retry after an acknowledgment fails to arrive. If both writes succeed with auto-generated Elasticsearch IDs, two documents represent the same event. See [05](../05-count-reconciliation/#finding-and-preventing-duplicates) for choosing a stable key.
 - The official documentation says Beats load-balance across a group of Logstash nodes, and recommends at least two Logstash nodes for high availability ([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
 
 ![Logstash output settings in Fleet. Two hosts are listed under Logstash hosts, and loadbalance is enabled in Advanced YAML configuration.](../../../../assets/ingest/ingest-fleet-logstash-output.jpg)
@@ -165,7 +165,7 @@ output {
 
 If the stored volume per minute stays flat after stopping a node, did failover work? The [earlier exercise](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose) preserves the stop sequence but lacks the original per-interval counters and sent IDs. Approximate throughput alone cannot establish where a loss occurred or rule out duplicates.
 
-The two runs below compare sent IDs with stored documents. At 500 events per second for eight seconds, all 4,000 IDs arrived, yet the second run stored 4,130 documents. Missing IDs and duplicates can cancel each other out in a total. Reconcile both before accepting failover. See [how to narrow down UDP loss](../04-syslog-udp/#what-the-lab-showed).
+Does a Filebeat output `total` of 4,130 mean 4,130 stored documents? Both new stop trials showed that counter with just 4,000 documents in Elasticsearch. Trace each sequence number through storage to distinguish [UDP reception](../04-syslog-udp/#what-the-lab-showed) from output retries.
 
 ### Pattern 2: L4 load balancing in front of TCP and HTTP sources
 
@@ -382,9 +382,20 @@ If Fleet Server stops, Agents keep sending data. Only management tasks such as p
 
 ## Gaps and duplicates during a stop
 
-Two seconds into each send we requested a graceful stop of one of two Logstash 9.5.5 targets behind Filebeat 9.5.5 load balancing. Subtract distinct sender IDs from Elasticsearch 9.6.0 documents to count duplicates. At 500 EPS for eight seconds all 4,000 IDs arrived in each run, with 0 / 130 extra copies respectively.
+The sender put each sequence from 0 through 3,999 in one message, targeting 500 events per second for eight seconds. In the stop trials we requested a graceful shutdown of one Logstash instance about two seconds into the run. Every trial used a fresh index. Logstash left `document_id` unset. The sequence identifies the event and Elasticsearch assigns a document `_id` at index time.
 
-At 8,000 EPS, 48,298 / 53,475 of 64,000 IDs arrived with both targets up and 38,520 / 50,063 during a stop. The latter stored 40,120 / 51,663 documents including 1,600 duplicates each. Use stable document IDs for retries and retain a replayable source for gaps before UDP reception. This shared VM test covers neither abrupt crashes nor PQ durability.
+| Condition | Filebeat received / output ACKs | Output total / failed | Documents / unique sequences | Sequences seen twice |
+| --- | ---: | ---: | ---: | ---: |
+| Original stop 1 | 4,000 / 4,000 | 4,130 / 130 | 4,000 / 4,000 | 0 |
+| Original stop 2 | 4,000 / 4,000 | 4,260 / 260 | 4,130 / 4,000 | 130 |
+| New controls, each of two runs | 4,000 / 4,000 | 4,000 / 0 | 4,000 / 4,000 | 0 |
+| New stops, each of two runs | 4,000 / 4,000 | 4,130 / 130 | 4,000 / 4,000 | 0 |
+
+In the [original second stop](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/udp-2-stop-500.json), only sequences 1,950 through 2,079 appeared twice. The other 3,870 appeared once and the final `_count` was 4,130. The archive lacks individual document IDs and per-path acknowledgment records, so it cannot identify the stage responsible for replay.
+
+In the [Rancher rerun](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/delivery), we labeled each path, waited for stable counts and refreshed before comparing `_count`, distinct document IDs and per-message frequencies. All four trials returned 4,000 distinct documents with one occurrence of each sequence. **The repeated sequences did not recur.** Path labeling and sampling also changed, so we cannot isolate shutdown timing as the cause.
+
+The older 8,000 EPS trials were separate. Of 64,000 sequences, 48,298 / 53,475 arrived with both targets up and 38,520 / 50,063 during a stop. The 40,120 / 51,663 stored documents in the stop trials included 1,600 sequences seen twice in each run. These results cannot establish behavior during a crash or persistent queue durability.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
@@ -393,9 +404,9 @@ At 8,000 EPS, 48,298 / 53,475 of 64,000 IDs arrived with both targets up and 38,
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Take one collector offline and bring it back to test failover.**
+**Reconcile the sender manifest with stored sequences before stopping the next collector.**
 
-In the second run all 4,000 IDs arrived with 130 extra documents. Before servicing the next collector, reconcile the sender manifest against unique IDs and total writes. If IDs are missing after the queue drains, pause the rollout and check the replay source.
+One earlier stop produced 130 repeated sequences. In both new stops, 130 output failures coincided with zero repeated sequences. After the queue drains, list missing and repeated sequences separately. Pause the rollout and locate a replay source for gaps. For repeats alone, inspect retries and the document key.
 
 </aside>
 

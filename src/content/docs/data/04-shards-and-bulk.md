@@ -15,12 +15,14 @@ sidebar:
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. self-managed와 Elastic Cloud Hosted를 기준으로 썼습니다.
 - Elastic Cloud Serverless는 Elastic이 sharding을 직접 관리하고 자동으로 조정합니다. custom routing도 쓸 수 없습니다([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). 이 글의 shard 수 결정은 Serverless에는 해당하지 않습니다.
-- 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB)에서 했습니다. 기획 단계에서는 3노드 구성을 생각했지만, 이번에는 노드 사이 분산이 아니라 shard와 요청 수가 만드는 비용만 측정했습니다. 절대값보다 조건 사이의 비율을 보세요. 실험 코드와 결과는 [`labs/data/shards-and-bulk/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk)에 있습니다.
+- [기존 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk)은 단일 노드 9.5.5(vCPU 1개, JVM 힙 1GB)에서 진행했습니다. 2026년 12월 20일 9.6.0에서는 단일 노드의 요청 분할과 두 노드의 작업 분산을 따로 확인했습니다. 두 노드는 한 VM을 공유합니다.
 :::
 
 [핵심 판단](#key-takeaway)
 
 ## Shard가 비용이 되는 지점
+
+쓰기 요청이 한 노드에 몰려 다른 노드가 놀고 있다면 primary를 늘려 그 노드의 CPU와 디스크도 쓸 수 있습니다. 새 primary가 실제로 다른 노드에 배치되고, 문서가 여러 primary로 나뉘며, 동시에 충분한 요청이 들어와야 이 여력이 처리량 증가로 이어집니다. 한 노드 안에서 primary 수만 바꾸는 실험으로는 이 효과를 알 수 없습니다([샤드 배치](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards), [병렬 색인](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 
 shard 하나는 Lucene index 하나입니다([01](../01-segments/#shard는-lucene-index다)). shard마다 segment, mapping, 통계가 따로 있어서, 같은 데이터라도 shard가 많으면 관리 비용이 늘어납니다.
 
@@ -115,6 +117,19 @@ write thread pool rejection은 모든 조건에서 0이었습니다. 결과 원�
 
 모든 조건에서 오류 없이 20,000건이 저장됐고 primary의 bulk 작업 수는 예상과 일치했습니다. 5,000건 요청의 처리량 순위는 이번에도 바뀌었습니다. 순서별로 한 번씩만 실행해 원인을 특정할 수 없습니다. 초당 문서 수는 20,000을 각 요청의 curl 전송 시간 합계(초)로 나눈 값입니다. 요청 사이의 대기와 마지막 refresh는 제외했습니다. 9.5.5 실험과 입력과 타이머가 달라 버전 간 속도 비교에는 쓸 수 없습니다. [실험 코드와 회차별 관측값](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/bulk)
 
+### 노드가 두 대면 어디에서 일할까
+
+[두 노드 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/distribution)에서는 노드별로 CPU 1개를 상한으로 두고 같은 VM의 vCPU 2개와 저장장치를 공유했습니다. 색인할 때는 복제본을 두지 않고, 인덱스마다 노드당 샤드 한 개로 제한했습니다. 500건씩 40개 요청을 작업자 4개가 보냈습니다. 두 번째 회차는 primary 수를 바꿔 시험하는 순서를 뒤집었습니다.
+
+| primary 수 | 1회차 A / B 노드 색인 건수 | 2회차 A / B 노드 색인 건수 | 초당 문서 1회 / 2회 |
+| ---: | ---: | ---: | ---: |
+| 1 | 0 / 20,000 | 0 / 20,000 | 31,268 / 42,180 |
+| 2 | 9,921 / 10,079 | 10,029 / 9,971 | 35,765 / 29,682 |
+
+**쓰기 분산은 두 번 모두 확인했습니다.** 초당 문서 수는 20,000을 첫 요청 제출부터 마지막 응답까지 걸린 초로 나눴습니다. 각 구간이 1초 미만이라 지속 처리량을 추정하기에는 짧습니다. 실행 순서, CPU 경합과 디스크 대기를 분리해 측정하지 않았습니다. 운영에서는 같은 문서와 동시 요청 수로 노드별 CPU와 디스크 대기, 쓰기 거절, 병합이 이어지는 동안의 처리량을 비교하세요.
+
+검색은 어떻게 달라질까요? primary 하나에 복제본이 없을 때는 매회 검색 32건을 B 노드가 모두 처리했습니다. A 노드에 복제본을 하나 추가한 뒤 같은 검색을 보내자 A가 19건과 13건, B가 13건과 19건을 처리했습니다. 샤드별 `search.query_total`의 실행 전후 차이로 셌습니다. [검색 요청은 샤드마다 사본 하나를 선택합니다](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents). 복제본은 여러 요청을 나눠 처리할 기회를 줍니다. 이미 모든 노드를 사용하고 있다면 사본마다 쓸 수 있는 파일시스템 캐시가 줄어들 수도 있습니다. [검색 성능 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)에 따라 동시 검색 처리량과 개별 요청의 p95 지연 시간을 따로 재세요. 여기서는 실행 위치만 확인했습니다.
+
 ### 공식 권장과 맞춰 보기
 
 공식 문서는 bulk 크기를 문서 수로 정하지 않고, shard 하나짜리 단일 노드에서 100건부터 두 배씩 늘리며 처리량이 평평해지는 지점을 찾으라고 권합니다. 비슷하면 작은 쪽을 고르고, 동시 요청이 많을 때 메모리 압박이 생기니 요청 하나가 수십 MB를 넘지 않게 하라고 합니다([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
@@ -203,7 +218,7 @@ flowchart TD
     D --> E["3. shard 배치와 크기<br/>_cat/allocation, _cat/shards"]
     E --> F["4. 어떤 shard가 쓰기를 받나<br/>_stats/indexing?level=shards"]
     F --> G{"원인"}
-    G -- "쓰기 많은 index의 shard가<br/>일부 노드에만" --> G1["primary 수를 노드 수에 맞추고<br/>total_shards_per_node로 분산"]
+    G -- "쓰기 많은 index의 shard가<br/>일부 노드에만" --> G1["노드별 여유와 배치 제약 확인<br/>primary 분산 시험"]
     G -- "routing 편중" --> G2["큰 tenant 분리,<br/>routing 재설계"]
     G -- "shard 크기 편차" --> G3["rollover 조건을<br/>크기 기준으로"]
 ```
@@ -229,15 +244,15 @@ GET _stats/indexing?level=shards&filter_path=indices.*.shards.*.routing.node,ind
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**Bulk 크기는 실제 문서로 처리량이 더 늘지 않는 지점까지 비교하세요.**
+**벌크 크기를 바꾸기 전에 쓰기를 나눠 받을 노드가 있는지 확인하세요.**
 
-5,000건씩 보낸 두 회차에서 primary 1개와 20개의 처리량 순위가 바뀌었습니다. 먼저 같은 입력으로 shard 작업 수와 거절 건수를 대조하세요. 쓰기가 한 shard에 몰리면 요청 크기를 바꾸기 전에 라우팅을 확인하세요.
+두 노드에서 primary를 1개에서 2개로 늘리자 2만 건이 양쪽에 거의 절반씩 나뉘었습니다. 샤드별 색인 건수와 노드별 CPU·디스크 대기부터 보세요. 여유 노드가 있는데 쓰기가 한곳에 몰리면 배치와 라우팅을 확인하세요. 이미 고르게 쓰고 있다면 실제 문서로 벌크 크기와 동시 요청 수를 하나씩 바꿔 처리량과 거절 건수를 비교하세요.
 
 </aside>
 
 | 결정 | 기준 |
 | --- | --- |
-| primary shard 수 | 쓰기 부하가 낮으면 1개부터, 높으면 hot 노드 수를 출발점으로 삼고 처리량과 복구 시간을 비교 |
+| primary shard 수 | 목표 크기와 예상 데이터양으로 시작하고, 쓰기가 몰리면 여유 노드에 분산한 뒤 지속 처리량과 복구 시간을 비교 |
 | shard 크기 | rollover를 `max_primary_shard_size: 50gb` 기준으로. `max_age`만 쓰지 않는다 |
 | bulk 크기 | 같은 입력에서 크기만 바꾸고 처리량이 비슷하면 더 작은 요청을 선택 |
 | bulk와 shard 수 | shard별 건수와 쓰기 거절을 확인하고 bulk 크기와 동시 요청 수를 따로 조정 |
