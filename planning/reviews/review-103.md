@@ -2,6 +2,10 @@
 
 2026-12-19 KST · [기준 원고](https://github.com/Munsik/engineering-notes/tree/7e52ab2d0dd74c5393f5d9c0934dc4fbb60ae9a1) · [공통 기준](../ARTICLE-CHECKLIST.md) · [보안 검증](../SECURITY-VALIDATION.md) · [두 회차 원본과 판정식](../../labs/editorial-103/)
 
+**후속 검토** · [103편별 원전과 추가 실측](sources-103.md)에서 이번에 수정한 판단과 재실행 범위를 확인할 수 있다. 아래의 14편·53편 구분과 링크 수는 앞선 검토 시점의 기록이다. 병합 보류는 유지한다.
+
+## 앞선 검토 범위
+
 **수정 범위는 한국어 103편과 영어 103편이다.** 보안 36편의 실습과 Elastic 14편에서 다룬 일부 동작을 두 번씩 새로 실행했다. Elastic의 나머지 53편은 기존 자료를 사용했다. 표의 각 행은 그 글의 한영판을 한 쌍으로 다룬다. 새 실험은 여러 글이 공유한다. 이전 [핵심 판단 대조표](site-editorial-103.md)와 [보안 36편 기록](security-editorial-01-36.md)은 각 시점의 기록으로 남긴다.
 
 ## 병합 판정 · 보류

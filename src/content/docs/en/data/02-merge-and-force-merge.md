@@ -1,7 +1,7 @@
 ---
 title: "When to force merge an Elasticsearch index"
 description: "Consider force merge only after writes stop. Merging to one segment can temporarily require up to three times the shard size in free space."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 9857fec3d51bc083f51f4826c445550f7de40817
 sidebar:
   label: 02. Merge and force merge
   order: 2
@@ -12,7 +12,7 @@ A nightly job would force each shard down to one segment. Late logs still arrive
 What segments are and why they pile up is covered in [01. Segment lifecycle](../01-segments/).
 
 :::note[Correction · December 19, 2026]
-The earlier version said experiment F lowered the disk threshold. The [example settings](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console) raise permitted disk usage from 95% to 99% and change the headroom cap. These values are for the experiment only.
+The earlier version said experiment F lowered the disk threshold. The [example settings](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console) raise permitted disk usage from 95% to 99% and change the headroom cap. These values are for the experiment only. I also corrected the claims that a single deletion percentage selects a merge and that the next snapshot always adds the entire index.
 :::
 
 :::note[Scope]
@@ -48,7 +48,7 @@ Elasticsearch picks one of two merge policies based on the index mapping (source
 | Max merged segment | 5GB | 100GB |
 | Segments allowed per level | 8 (`segments_per_tier`) | Merges once 32 accumulate (`merge_factor`) |
 | Small segment floor | Segments under 16MB count as 16MB (`floor_segment`) | Same |
-| Reclaiming deletes | A segment becomes a merge candidate once its delete ratio exceeds `deletes_pct_allowed` (default 20%) | No delete-ratio criterion. Deletes only reduce the size used in calculations |
+| Reclaiming deletes | Considers overall and per-segment deletion percentages, sizes and counts. The default `deletes_pct_allowed` is 20% | No deletion percentage threshold. Deletes affect the size calculation. |
 
 - The caps are the node settings `indices.merge.policy.max_merged_segment` (default 5GB) and `indices.merge.policy.max_time_based_merged_segment` (default 100GB). A source comment explains the high time-based cap: time-based data is usually rolled over anyway, and a low cap would split merges and increase how much gets rewritten. The documentation ([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge), [Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)) only mentions 5GB as the automatic merge cap. The 100GB comes from the source.
 - Using LogByteSizeMergePolicy for time-based data has been the default since 8.8.0 ([PR #92684](https://github.com/elastic/elasticsearch/pull/92684); merge factor 32 in [PR #94134](https://github.com/elastic/elasticsearch/pull/94134)).
@@ -58,7 +58,7 @@ Elasticsearch picks one of two merge policies based on the index mapping (source
 - The index setting `index.merge.policy.type` (`unset`, `tiered`, `time_based`) selects the policy explicitly (source). It is not documented, so in production I recommend leaving it at the default. It is a dynamic setting and takes effect immediately. Switching a large index with many accumulated deletes to `tiered` can trigger a burst of postponed delete-reclaiming merges.
 
 At the Lucene level, both policies exclude large segments from merging.
-TieredMergePolicy drops segments larger than half the cap (2.5GB) from the candidates unless their delete ratio is high. LogByteSizeMergePolicy skips segments at or above the cap (Lucene source `TieredMergePolicy.java`, `LogMergePolicy.java`).
+For a segment over half the size cap (2.5GB by default), [TieredMergePolicy](https://github.com/apache/lucene/blob/releases/lucene/10.5.1/lucene/core/src/java/org/apache/lucene/index/TieredMergePolicy.java#L386-L426) excludes it if either the overall or the individual deletion percentage is at or below the threshold. Exceeding both thresholds does not guarantee a merge. LogByteSizeMergePolicy skips segments at or above its cap.
 
 ### The policy is decided once, when the shard opens
 
@@ -168,10 +168,10 @@ The ILM `forcemerge` action can be used in the hot and warm phases, and in the h
 
 Do not force merge an index that is still receiving writes. The documentation gives two reasons (Force merge API):
 
-- It creates large segments that regular merges skip. Force merge can produce segments over 5GB, and those are excluded from regular merging. Deleted documents from later updates and deletes keep piling up in them, which hurts both disk usage and search performance. Per the Lucene source, the pile-up is not unbounded: TieredMergePolicy makes a large segment a candidate again once both its own delete ratio and the index-wide delete ratio exceed `deletes_pct_allowed` (20%). Until then it carries the deleted documents (Lucene `TieredMergePolicy.java`).
-- Snapshots stop being incremental. The segment files are replaced wholesale, so the next snapshot uploads the entire index again.
+- Force merge can produce segments larger than 5GB. When regular merges skip them, later updates and deletes can leave old versions behind and increase disk usage and search overhead.
+- [Snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore) reuse segments already in the repository. Rewriting many files can increase the bytes transferred for the next snapshot.
 
-5GB is the default cap of TieredMergePolicy. Indices with `@timestamp` have a 100GB cap, so the size at which a segment drops out of regular merging differs (per the source). Time-based indices are force merged after rollover anyway, so the real problem is update-heavy indices. On Tiered indices, deletes pile up in the large segments a force merge created; on regular indices with `@timestamp`, the policy itself has no delete-reclaiming criterion.
+The default cap is 5GB for TieredMergePolicy and 100GB for the time-based LogByteSizeMergePolicy. After rollover, check for late writes to the old index and inspect its lifecycle policy for a force merge action.
 
 It is also expensive:
 
@@ -209,11 +209,11 @@ An index with 19 segments and 163MB was snapshotted before and after a force mer
 | 2. Again, no changes | 0 | 0MB | 163.2MB |
 | 3. After force merge | 4 | 161.7MB | 161.7MB |
 
-Snapshot 1 uploaded 0MB because the deployment's default snapshot policy had already uploaded this index. After the force merge, the whole index was uploaded again (measured). Force merging a live index every day adds that index's full size to the snapshot repository every day.
+All 161.7MB in the third ECH snapshot consisted of new files. That observation alone cannot predict daily repository growth. In [two local 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/c15166ef9f0bc83664a6a079ad2b47c5bf6ca530/labs/editorial-103/snapshots/) we blocked writes, merged four segments into one and observed new files in the next snapshot. Repeating the request with one segment and no new writes added zero bytes in both runs. Check `stats.incremental.size_in_bytes` in snapshot status and account for retention when estimating storage costs.
 
 #### Space saved
 
-On the two indices without deleted documents, `store.size` shrank by only 1% to 1.4% after the force merge (163.2MB to 161.7MB, 478.3MB to 471.5MB). A force merge only saves disk when there are deleted documents to drop. The storage comparisons in this series run after a force merge to keep conditions equal, not to shrink anything.
+With no deleted documents, `store.size` fell from 163.2MB to 161.7MB (about 0.9%) and from 478.3MB to 471.5MB (about 1.4%). The savings were small in these two cases. We merged before comparing storage to hold the segment count constant.
 
 ### Reclaiming deleted documents only: only_expunge_deletes
 
