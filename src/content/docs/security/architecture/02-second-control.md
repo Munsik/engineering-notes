@@ -5,6 +5,10 @@ head:
   - tag: script
     attrs:
       type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
+  - tag: script
+    attrs:
+      type: module
       src: /engineering-notes/labs/security-decisions/compare.mjs
   - tag: link
     attrs:
@@ -20,7 +24,7 @@ related:
 
 첫 번째 장비가 반출 시도 세 건을 차단했습니다. 두 번째 장비도 세 건을 막았다고 보고했습니다. 여섯 건이 막혔다고 예산 검토서에 써도 될까요?
 
-[사례별로 직접 판단하기](#decision-21) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/plan.json)
+[사례별로 직접 판단하기](#decision-21) · [추가 실습](#recheck-21) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -49,9 +53,9 @@ related:
 
 ## 기준을 바꾼 결과
 
-가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열은 병행 구성의 예상 동작과 다른 사례입니다. 통과는 차단 실패입니다.
 
-| 비교 기준 | 판정 결과 (8건) | 업무 기준과 다른 사례 |
+| 비교 기준 | 판정 결과 (8건) | 병행 예상과 다른 사례 |
 | --- | --- | --- |
 | 첫 장치만 | 차단 3 · 통과 5 · 판단 보류 0 | D, G |
 | 둘째 장치만 | 차단 3 · 통과 4 · 판단 보류 1 | C |
@@ -60,6 +64,40 @@ related:
 업무 화면(A)과 예약 전송(B)을 두 장치가 모두 막습니다. 첫 장치만 막은 구형 연동(C), 둘째만 막은 신규 연동(D)을 더하면 확인된 차단은 서로 다른 네 건입니다. 첫 장치에 둘째를 추가해 새로 막은 요청은 한 건입니다.
 
 공통 장애가 난 재시도(E)는 두 장치의 조건에 모두 맞아도 통과합니다. 둘째 장치 기록이 빠진 요청(G)은 복구 전까지 차단 건수에 넣지 않습니다. 복구된 사례(H)에서는 둘 다 막지 못했습니다.
+
+## 추가 실습 · 차단 한 건의 가치와 오차단 한 건의 비용
+
+<section id="recheck-21" data-recheck="{&quot;methods&quot;:[&quot;첫 장치&quot;,&quot;두 장치 병행&quot;],&quot;outcomes&quot;:[&quot;차단&quot;,&quot;통과&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;공통 일치&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 1 · 둘째 장치 일치 1 · 공통 장애 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;첫 장치만 일치&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 1 · 둘째 장치 일치 0 · 공통 장애 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;둘째 장치만 일치&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 1 · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;공통 누락&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 0 · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;공통 장애&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 1 · 둘째 장치 일치 1 · 공통 장애 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;승인된 전송&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 1 · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;허용 필요&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;정상 통과&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 0 · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;허용 필요&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;둘째 기록 누락&quot;,&quot;inputs&quot;:&quot;첫 장치 일치 0 · 둘째 장치 일치 ? · 공통 장애 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;두 장치 모두 공통 장애의 영향을 받습니다. 예상한 통과와 업무상 허용은 구분합니다.&quot;,&quot;reference&quot;:&quot;차단 필요&quot;}},&quot;start&quot;:&quot;C&quot;}">
+
+A~E와 H는 막아야 하고 F·G는 허용해야 합니다. 첫 장치만 쓰는 경우와 두 장치 중 하나라도 일치하면 막는 경우를 비교합니다. 공통 장애가 나면 둘 다 멈춥니다.
+
+추가 시험 8건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+
+**첫 장치 → 두 장치 병행**
+
+<div class="not-content" data-replay data-pagefind-ignore>아래 표를 열어 입력과 결과를 비교하세요.</div>
+
+<details>
+<summary>모든 추가 입력과 두 결과 보기</summary>
+
+| 사례 | 입력 | 두 기준의 결과 |
+| --- | --- | --- |
+| A · 공통 일치 | 첫 장치 일치 1 · 둘째 장치 일치 1 · 공통 장애 0 | 차단 → 차단 |
+| B · 첫 장치만 일치 | 첫 장치 일치 1 · 둘째 장치 일치 0 · 공통 장애 0 | 차단 → 차단 |
+| C · 둘째 장치만 일치 | 첫 장치 일치 0 · 둘째 장치 일치 1 · 공통 장애 0 | 통과 → 차단 |
+| D · 공통 누락 | 첫 장치 일치 0 · 둘째 장치 일치 0 · 공통 장애 0 | 통과 → 통과 |
+| E · 공통 장애 | 첫 장치 일치 1 · 둘째 장치 일치 1 · 공통 장애 1 | 통과 → 통과 |
+| F · 승인된 전송 | 첫 장치 일치 0 · 둘째 장치 일치 1 · 공통 장애 0 | 통과 → 차단 |
+| G · 정상 통과 | 첫 장치 일치 0 · 둘째 장치 일치 0 · 공통 장애 0 | 통과 → 통과 |
+| H · 둘째 기록 누락 | 첫 장치 일치 0 · 둘째 장치 일치 ? · 공통 장애 0 | 통과 → 판단 보류 |
+
+</details>
+
+</section>
+
+두 번째 장치를 더하면 위반 C를 추가로 막지만 정상 전송 F도 막습니다. 병행 결과는 차단해야 할 6건 중 차단 3건, 통과 2건, 미확인 1건입니다. 정상 2건 중 1건은 오차단입니다.
+
+C에서 줄일 수 있는 손실과 F의 업무 중단 비용, 장치 운영비를 비교합니다. H의 결과가 확인되거나 C 경로가 폐지되면 투자 판단을 다시 합니다. 장치 일치 여부는 가정한 값입니다.
 
 ## 업무에 적용할 때
 
@@ -84,3 +122,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SC-7, CA-2](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+
+추가 시험은 별도 프로세스에서 두 번 실행했습니다. 두 결과 파일이 일치했습니다. 화면에서 선택하면 저장된 관측값을 보여 줍니다.
+
+[실행 방법](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/README.md) · [실행기](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/replay.py) · [입력](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/21/plan.json) · [기대값](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/21/expected.json) · [첫 실행](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/21/run1.json) · [반복 실행](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/21/run2.json)

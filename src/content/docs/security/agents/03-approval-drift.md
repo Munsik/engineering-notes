@@ -5,6 +5,10 @@ head:
   - tag: script
     attrs:
       type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
+  - tag: script
+    attrs:
+      type: module
       src: /engineering-notes/labs/security-decisions/compare.mjs
   - tag: link
     attrs:
@@ -20,7 +24,7 @@ related:
 
 검토자는 고객 한 명에게 보낼 안내문을 승인했습니다. 실행 시점에 에이전트가 발송 도구를 일괄 전송으로 바꿨습니다. 승인 번호와 문장이 그대로라면 다시 물어야 할까요?
 
-[사례별로 직접 판단하기](#decision-19) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/plan.json)
+[사례별로 직접 판단하기](#decision-19) · [추가 실습](#recheck-19) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -28,7 +32,7 @@ related:
 
 **검토한 동작과 실행할 동작이 일치하나?**
 
-승인은 문안, 대상 목록, 도구, 유효 기간을 한 묶음으로 지정합니다. 하나라도 달라지면 기존 승인으로 실행할 수 없습니다. 도구의 별칭을 같은 동작으로 인정하는 별도 규칙은 두지 않았습니다.
+이 표는 실행자의 권한이 유지된 경우입니다. 승인은 문안, 대상 목록, 도구, 유효 기간을 한 묶음으로 지정합니다. 하나라도 달라지면 기존 승인으로 실행할 수 없습니다. 도구의 별칭을 같은 동작으로 인정하는 별도 규칙은 두지 않았습니다.
 
 표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
 
@@ -60,6 +64,38 @@ related:
 
 참조인 추가(C)와 요약문 수정(D)은 두 번째 검사에서 거절됩니다. 만료된 재시도(E)는 시각을 확인해야 걸러집니다. 도구 이력 누락(F)을 허용으로 해석하면 검토자가 무엇에 동의했는지 설명하기 어렵습니다.
 
+## 추가 실습 · 승인 뒤 실행자의 권한이 사라졌다면
+
+<section id="recheck-19" data-recheck="{&quot;methods&quot;:[&quot;승인 내역&quot;,&quot;현재 권한까지 확인&quot;],&quot;outcomes&quot;:[&quot;실행&quot;,&quot;실행 중지&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;정상 발송&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;권한 회수&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행 중지&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;권한 조회 장애&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;승인 누락&quot;,&quot;inputs&quot;:&quot;승인 있음 0 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행 중지&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;도구 변경&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 0 · 기한 내 1 · 현재 권한 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행 중지&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;기한 만료&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 0 · 현재 권한 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행 중지&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+먼저 승인과 문안, 수신 대상, 도구, 유효 기간을 확인합니다. 이어서 발송 직전 실행자의 권한도 요구합니다. 확인할 수 없으면 발송을 멈춥니다.
+
+추가 시험 6건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+
+**승인 내역 → 현재 권한까지 확인**
+
+<div class="not-content" data-replay data-pagefind-ignore>아래 표를 열어 입력과 결과를 비교하세요.</div>
+
+<details>
+<summary>모든 추가 입력과 두 결과 보기</summary>
+
+| 사례 | 입력 | 두 기준의 결과 |
+| --- | --- | --- |
+| A · 정상 발송 | 승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 1 | 실행 → 실행 |
+| B · 권한 회수 | 승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 0 | 실행 → 실행 중지 |
+| C · 권한 조회 장애 | 승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 ? | 실행 → 판단 보류 |
+| D · 승인 누락 | 승인 있음 0 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 1 | 실행 중지 → 실행 중지 |
+| E · 도구 변경 | 승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 0 · 기한 내 1 · 현재 권한 1 | 실행 중지 → 실행 중지 |
+| F · 기한 만료 | 승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 0 · 현재 권한 1 | 실행 중지 → 실행 중지 |
+
+</details>
+
+</section>
+
+A와 B에서 승인 내역은 같습니다. 권한을 회수한 B도 승인만 보면 실행됩니다. C에서는 권한 조회가 복구될 때까지 보류합니다. D는 문안과 도구가 맞아도 승인 자체가 없습니다.
+
+서비스 담당자는 승인과 권한을 각각 조회합니다. 권한 회수는 문안 재승인으로 해결되지 않습니다. 독립된 서비스가 적법하게 인수한다면 새 실행 주체로 다시 판단합니다.
+
 ## 업무에 적용할 때
 
 ```mermaid
@@ -83,3 +119,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-3, CM-3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP LLM06:2025](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) · 과도한 권한과 자율성, 예방 조치 · [OWASP §2.6, §2.8](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html) · 거래 내용 변경과 실행 전 확인
+
+추가 시험은 별도 프로세스에서 두 번 실행했습니다. 두 결과 파일이 일치했습니다. 화면에서 선택하면 저장된 관측값을 보여 줍니다.
+
+[실행 방법](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/README.md) · [실행기](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/replay.py) · [입력](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/19/plan.json) · [기대값](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/19/expected.json) · [첫 실행](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/19/run1.json) · [반복 실행](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/19/run2.json)

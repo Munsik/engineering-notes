@@ -5,6 +5,10 @@ head:
   - tag: script
     attrs:
       type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
+  - tag: script
+    attrs:
+      type: module
       src: /engineering-notes/labs/security-decisions/compare.mjs
   - tag: link
     attrs:
@@ -20,7 +24,7 @@ related:
 
 한 시스템은 시험 사건 네 건을 잡았고 다른 시스템도 네 건을 잡았습니다. 관제팀은 두 경보가 모두 울릴 때만 출동하자고 합니다. 한쪽에만 기록이 남는 사건은 어떻게 될까요?
 
-[사례별로 직접 판단하기](#decision-28) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/plan.json)
+[사례별로 직접 판단하기](#decision-28) · [추가 실습](#recheck-28) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -28,7 +32,7 @@ related:
 
 **두 시스템이 같은 사건을 가리키나?**
 
-독립된 시험 원장에서 위반으로 확인한 여섯 건과 정상 두 건을 사용합니다. 각 열은 사건 번호별 경보 유무입니다. 같은 시스템의 재시도는 하나로 접었습니다. 한쪽 기록이 없을 때는 다른 쪽만으로 결정할 수 있는지 확인합니다.
+독립된 시험 원장에서 위반으로 확인한 여섯 건과 정상 두 건을 사용합니다. 각 열은 사건 번호별 경보 유무입니다. 같은 시스템의 재시도는 하나로 접었습니다. 이 표에서는 양쪽 기록을 모두 확인했습니다. 기록 유실은 추가 시험에서 다룹니다.
 
 표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
 
@@ -49,9 +53,9 @@ related:
 
 ## 기준을 바꾼 결과
 
-가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열은 별도 정답표와 대조해 찾은 오탐과 미탐입니다.
 
-| 비교 기준 | 판정 결과 (8건) | 업무 기준과 다른 사례 |
+| 비교 기준 | 판정 결과 (8건) | 오탐과 미탐 |
 | --- | --- | --- |
 | 첫 시스템만 | 경보 4 · 제외 4 · 판단 보류 0 | D, E, F, G |
 | 둘 중 하나 | 경보 6 · 제외 2 · 판단 보류 0 | E, F, G, H |
@@ -60,6 +64,41 @@ related:
 각 시스템의 경보 네 건에는 위반 세 건과 정상 한 건이 섞여 있습니다. 첫 시스템에 둘째를 더하면 위반 여섯 건 중 탐지한 사건이 세 건에서 네 건으로 늘어납니다. 동시에 정상 경보도 한 건에서 두 건으로 늘어납니다.
 
 두 곳 모두 울린 사건만 조사하면 오탐은 사라지지만 위반도 두 건만 남습니다. 공통 수집 중단(E)과 복구 뒤 미탐(F)은 어느 쪽에서도 경보가 없었습니다. 수집원 공유 여부만으로 두 미탐의 원인이 같다고 할 수 없습니다.
+
+## 추가 실습 · 경보가 없었던 걸까, 기록을 잃은 걸까
+
+<section id="recheck-28" data-recheck="{&quot;methods&quot;:[&quot;두 곳 모두&quot;,&quot;한 곳 이상&quot;],&quot;outcomes&quot;:[&quot;경보&quot;,&quot;경보 없음&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;시험 원장&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;두 경보&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;위반&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;첫 경보만&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;위반&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;둘째 경보만&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;위반&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;두 곳 모두 무경보&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;정상&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;첫 경보와 누락&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;위반&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;첫 무경보와 누락&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;정상&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;누락과 둘째 경보&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 1&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;정상&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;누락과 둘째 무경보&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;위반&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;모두 미확인&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;두 곳 모두 요구할 때는 0 하나가, 한 곳만 요구할 때는 1 하나가 결정을 확정합니다. 나머지 미확인 값은 그대로 둡니다.&quot;,&quot;reference&quot;:&quot;정상&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+각 시스템의 경보를 1, 경보가 없다고 확인한 경우를 0, 기록을 볼 수 없는 경우를 미확인으로 둡니다. 두 곳이 모두 울려야 하는 기준과 한 곳만 울려도 되는 기준을 비교합니다.
+
+추가 시험 9건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+
+**두 곳 모두 → 한 곳 이상**
+
+<div class="not-content" data-replay data-pagefind-ignore>아래 표를 열어 입력과 결과를 비교하세요.</div>
+
+<details>
+<summary>모든 추가 입력과 두 결과 보기</summary>
+
+| 사례 | 입력 | 두 기준의 결과 |
+| --- | --- | --- |
+| A · 두 경보 | 첫 경보 1 · 둘째 경보 1 | 경보 → 경보 |
+| B · 첫 경보만 | 첫 경보 1 · 둘째 경보 0 | 경보 없음 → 경보 |
+| C · 둘째 경보만 | 첫 경보 0 · 둘째 경보 1 | 경보 없음 → 경보 |
+| D · 두 곳 모두 무경보 | 첫 경보 0 · 둘째 경보 0 | 경보 없음 → 경보 없음 |
+| E · 첫 경보와 누락 | 첫 경보 1 · 둘째 경보 ? | 판단 보류 → 경보 |
+| F · 첫 무경보와 누락 | 첫 경보 0 · 둘째 경보 ? | 경보 없음 → 판단 보류 |
+| G · 누락과 둘째 경보 | 첫 경보 ? · 둘째 경보 1 | 판단 보류 → 경보 |
+| H · 누락과 둘째 무경보 | 첫 경보 ? · 둘째 경보 0 | 경보 없음 → 판단 보류 |
+| I · 모두 미확인 | 첫 경보 ? · 둘째 경보 ? | 판단 보류 → 판단 보류 |
+
+</details>
+
+</section>
+
+아홉 조합에서 두 곳 모두 요구하면 경보 1건, 무경보 5건, 보류 3건입니다. 한 곳 이상이면 각각 5건, 1건, 3건입니다. E에서는 한 곳의 경보로 충분하지만 F에서는 나머지 기록이 필요합니다.
+
+앞 실습에서 첫 시스템에 둘째를 더해 새로 찾은 위반 D와 새 오탐 H의 비용을 따져 봅니다. 이번 아홉 조합은 누락 처리 방식을 비교하기 위한 입력입니다. 관제팀은 증거 복구 작업도 별도로 배정합니다.
 
 ## 업무에 적용할 때
 
@@ -84,3 +123,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · SI-4, CA-2](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+
+추가 시험은 별도 프로세스에서 두 번 실행했습니다. 두 결과 파일이 일치했습니다. 화면에서 선택하면 저장된 관측값을 보여 줍니다.
+
+[실행 방법](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/README.md) · [실행기](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/replay.py) · [입력](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/28/plan.json) · [기대값](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/28/expected.json) · [첫 실행](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/28/run1.json) · [반복 실행](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/28/run2.json)
