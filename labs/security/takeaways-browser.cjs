@@ -52,6 +52,9 @@ async function check(browser, slugs, lang, width) {
           assert.equal(await link.count(), 0);
           await lab.locator('[data-guess]').first().click();
           await lab.locator('[data-show]').click();
+        } else {
+          assert.equal(await link.count(), 0);
+          await lab.locator('.sd-reveal').click();
         }
         await jump(link);
       }

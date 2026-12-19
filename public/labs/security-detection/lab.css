@@ -35,3 +35,6 @@
 .sd-lab summary { cursor: pointer; color: var(--tone); font-weight: 600; padding-block: .6rem; }
 .sd-lab ol { list-style: none; padding: 0; }
 .sd-lab li { padding-block: .6rem; border-top: 1px solid var(--edge); }
+.sd-lab [hidden] { display: none !important; }
+.sd-lab .sd-reveal { margin-top: .75rem; color: var(--tone); font-weight: 600; }
+.sd-lab .inputs li { margin-block: .4rem; }

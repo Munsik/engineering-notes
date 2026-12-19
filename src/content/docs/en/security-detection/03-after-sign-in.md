@@ -1,7 +1,7 @@
 ---
 title: "What can a successful sign-in tell you about account takeover?"
 description: "Which records matter when someone uses a new privilege to read settlement files after a successful sign-in?"
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -54,9 +54,11 @@ All sign-ins succeeded. A priority review does not establish account takeover. T
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## New devices and access to another branch
+
+Among seven cases, A and F both use new access on a familiar device. Only the approval differs.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -64,7 +66,7 @@ Each rule ran on the same 7 synthetic cases. Read each row separately. The last 
 | Grant used | Verify first 4 · Routine review 3 · Unresolved 0 | C, E, F |
 | Unapproved grant used | Verify first 1 · Routine review 5 · Unresolved 1 | None |
 
-The familiar read (A) never enters a new-device queue. Travel (B) and approved cover (C) both do. Given one more record, I would look up who authorized the branch change.
+A new-device filter misses the read from a familiar device (A). It flags both the traveler (B) and the authorized substitute (C). Check who approved the branch change and when the approval applied.
 
 Requiring use of a new right still catches approved cover (C). The missing ticket (E) is ambiguous. Compare it with the recovered approval (F) to see how a legitimate shift can become suspicious.
 
@@ -104,7 +106,7 @@ A person may continue work across sessions. Trace unmatched reads separately and
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Match the branch approval to the read session and contact the owner through a separate channel." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Prioritize the use of an unapproved grant over a new-device flag.**

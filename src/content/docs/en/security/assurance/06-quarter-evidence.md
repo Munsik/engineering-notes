@@ -1,7 +1,7 @@
 ---
 title: "How can you demonstrate that a control worked last quarter?"
 description: "Reconcile the quarter-end screen with changes, exceptions and missing transaction records."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -53,9 +53,11 @@ Check six intervals against one quarter-end snapshot. Each needs a valid policy 
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 6 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Intervals the quarter-end snapshot cannot explain
+
+All six intervals share the same quarter-end snapshot. The second rule adds policy history and the third also checks transaction outcomes.
 
 | Rule | Decisions (6 cases) | Differs from policy |
 | --- | --- | --- |
@@ -63,11 +65,13 @@ Each rule ran on the same 6 synthetic cases. Read each row separately. The last 
 | Interval history | Demonstrated 5 · Mismatch 1 · Unresolved 0 | D, F |
 | Reconcile outcomes | Demonstrated 3 · Mismatch 2 · Unresolved 1 | None |
 
-Applying the closing snapshot to all six intervals clears every interval. Change history exposes the failed May deployment in B. In late June (F) the policy was valid but the retry outcome diverged. Configuration history alone misses this discrepancy.
+The quarter-end snapshot alone would clear all six intervals. Change history exposes the failed May deployment in B. In late June (F) the policy was valid but the retry outcome diverged. Configuration history alone misses this discrepancy.
 
 A, C and E have supporting evidence. B and F show discrepancies. D stays unresolved because the transaction list may be incomplete. Intervals can differ in duration and volume. Demonstrating three of six does not establish 50% effectiveness.
 
-## Follow-up exercise · Two matching records can both be wrong
+<span id="follow-up-exercise--two-matching-records-can-both-be-wrong"></span>
+
+## Follow-up exercise · Recalculate each decision using the applicable limit
 
 <section id="recheck-36" data-recheck="{&quot;methods&quot;:[&quot;Decision and storage&quot;,&quot;Include expected decision&quot;],&quot;outcomes&quot;:[&quot;Supported&quot;,&quot;Mismatch&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Normal order&quot;,&quot;inputs&quot;:&quot;Amount 80 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;The order was approved and saved within the limit.&quot;,&quot;reference&quot;:&quot;Supported&quot;,&quot;display&quot;:&quot;Amount 80 · Allow decision yes · Saved yes · Valid policy yes · Limit 100&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Incorrect approval&quot;,&quot;inputs&quot;:&quot;Amount 120 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;An order for 120 was approved and saved despite the limit of 100.&quot;,&quot;reference&quot;:&quot;Mismatch&quot;,&quot;display&quot;:&quot;Amount 120 · Allow decision yes · Saved yes · Valid policy yes · Limit 100&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Correct denial&quot;,&quot;inputs&quot;:&quot;Amount 120 · Input approval 0 · Saved 0 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;The excess was denied and never saved.&quot;,&quot;reference&quot;:&quot;Supported&quot;,&quot;display&quot;:&quot;Amount 120 · Allow decision no · Saved no · Valid policy yes · Limit 100&quot;,&quot;target&quot;:&quot;1&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Approved but missing&quot;,&quot;inputs&quot;:&quot;Amount 80 · Input approval 1 · Saved 0 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;The approved order was not saved.&quot;,&quot;reference&quot;:&quot;Mismatch&quot;,&quot;display&quot;:&quot;Amount 80 · Allow decision yes · Saved no · Valid policy yes · Limit 100&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;Invalid policy&quot;,&quot;inputs&quot;:&quot;Amount 80 · Input approval 1 · Saved 1 · Valid policy 0 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;The policy was invalid at the time.&quot;,&quot;reference&quot;:&quot;Mismatch&quot;,&quot;display&quot;:&quot;Amount 80 · Allow decision yes · Saved yes · Valid policy no · Limit 100&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Decision missing&quot;,&quot;inputs&quot;:&quot;Amount 80 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 1 · Fallback limit 0&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;The missing decision cannot be linked to the order.&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Amount 80 · Decision record missing · Saved yes · Valid policy yes · Limit 100&quot;,&quot;target&quot;:&quot;?&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;Approved fallback&quot;,&quot;inputs&quot;:&quot;Amount 120 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;The approved limit of 150 covers 120.&quot;,&quot;reference&quot;:&quot;Supported&quot;,&quot;display&quot;:&quot;Amount 120 · Allow decision yes · Saved yes · Valid policy yes · Limit 150&quot;,&quot;target&quot;:&quot;1&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;At limit&quot;,&quot;inputs&quot;:&quot;Amount 100 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;The limit includes 100.&quot;,&quot;reference&quot;:&quot;Supported&quot;,&quot;display&quot;:&quot;Amount 100 · Allow decision yes · Saved yes · Valid policy yes · Limit 100&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
@@ -97,20 +101,20 @@ This separate set has 8 cases. IDs restart at A.
 
 </section>
 
-B and G both approve and save 120. B violates the standard limit of 100. G meets its approved limit of 150. Supported intervals fall from five to four out of eight. F has an order but no decision record.
+Only the incorrect approval (B) changes the result when the limit is checked independently. Supported intervals fall from five to four out of eight. F has an order but no decision record.
 
 This synthetic test has one transaction per interval. The order list is assumed complete and was created by the same author. In an audit, reconcile the population with another business record and verify effective limits and exception IDs.
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Split the timeline at deployments and exceptions. Compare each order’s applicable limit, decision and final write." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Separate verified periods from gaps in the quarterly control report.**
+**For the quarterly audit, compare each order’s applicable limit with the actual decision and the final write.**
 
-Two orders for 120 were approved and stored. Only one was valid. The default limit was 100, while an approved exception raised the other order’s limit to 150.
+The system approved and stored two orders for 120 each. It should have denied order B under the standard limit of 100. An approved exception raised the limit for order G to 150.
 
-Split the quarter at deployment and exception changes. Compare each stored order with the limit in force at the time. Reassess gaps once the missing decision records are recovered.
+Report incorrect decisions separately from missing records. Leave intervals with missing decisions unresolved until you recover the records and reconcile them against the orders for that period.
 
 </aside>
 

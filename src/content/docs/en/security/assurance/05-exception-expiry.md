@@ -1,7 +1,7 @@
 ---
 title: "When does a security exception become a risk?"
 description: "Identify when an exception must stop before expiry and what a renewal requires."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -51,9 +51,11 @@ This exception requires a ledger check the next day. Verify the scope, the remai
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 8 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Missing reconciliation records and skipped checks
+
+Two of the eight exceptions, E and F, have the same number of renewals and days left. Only the renewal review differs.
 
 | Rule | Decisions (8 cases) | Differs from policy |
 | --- | --- | --- |
@@ -67,14 +69,14 @@ E and F are both on their third renewal with five days left. Only F has a fresh 
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Match yesterday’s transactions to the reconciliation record and check the review behind any renewal." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Return today’s exports to standard approval if the promised reconciliation was skipped, even while the exception is current.**
 
 Three exceptions had three days left. Only one had evidence of the previous day’s reconciliation.
 
-Match the transaction list to the review record. If only the record is missing, recover it and reassess. If the review was skipped, assess the affected period as well.
+Match the transaction list to the review record. If the record is unavailable, hold the exception until you recover the evidence and reassess. If the review was skipped, assess the affected period as well.
 
 </aside>
 

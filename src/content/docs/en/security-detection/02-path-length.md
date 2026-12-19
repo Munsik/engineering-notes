@@ -1,7 +1,7 @@
 ---
 title: "Does a longer attack path mean greater risk?"
 description: "Choose between a scheduled report with four handoffs and a payroll read with just one."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -19,7 +19,7 @@ related:
   - security/architecture/01-control-placement
 ---
 
-Two alerts arrive. A report passed through four systems on its way to accounting. A support account read payroll directly. Which one warrants a call to the payroll owner now?
+A routine accounting report passed through four systems. A support account read payroll directly. Which alert would you take to the payroll owner first?
 
 [Try the cases](#decision-03) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json)
 
@@ -51,9 +51,11 @@ Investigate confirmed reads of payroll records outside the approved scope first.
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 8 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## The payroll read missed by counting handoffs
+
+Of the eight paths, C and D both cross four systems and gain access. Only the payroll read differs.
 
 | Rule | Decisions (8 cases) | Differs from policy |
 | --- | --- | --- |
@@ -67,12 +69,12 @@ The grant (C) and its use (D) have identical paths and privilege changes. The le
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Use the job ID to compare the payroll fields read with the fields approved." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **For a payroll exposure investigation, start with the support account that read the source records directly.**
 
-The report crossed four systems within its approval. The support account used existing access to read payroll data outside its remit.
+The four-step route was approved. The support account used existing access to read payroll data outside its remit.
 
 Match the job ID to the ledger audit log to establish who read which fields. If the goal is to prevent the first read, review unused new grants for revocation too.
 

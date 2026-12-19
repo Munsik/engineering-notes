@@ -1,7 +1,7 @@
 ---
 title: "Do two security systems detecting the same threat make you safer?"
 description: "Separate duplicate hits, cases added by the second detector and joint misses."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -55,9 +55,11 @@ The first exercise covers six violations and two legitimate events verified sepa
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 8 synthetic cases. Read each row separately. The last column lists false alarms and misses against the separate case labels.
+## Joint misses and single-system alerts
+
+Both systems have complete alert histories for these eight incidents. The last column shows false alarms and misses against the separate incident review.
 
 | Rule | Decisions (8 cases) | False positives and misses |
 | --- | --- | --- |
@@ -106,14 +108,14 @@ In the first exercise, weigh the added detection D against the extra false alarm
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Match alerts by incident ID. If collection failed, check the source records first." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Keep single-system alerts in the investigation queue even if automatic blocking requires both systems.**
+**Keep incidents flagged by only one system in the investigation queue.**
 
 Either signal caught 4 of 6 violations and produced 2 false positives in the first exercise. Requiring both eliminated false positives but caught only 2 violations.
 
-Review what would be lost by discarding each single-system alert. If the systems share a source and both fall silent, verify delivery of the source records first.
+Review what would be lost by discarding each single-system alert. Distinguish a confirmed absence of alerts from an unavailable log. If collection may have failed, match source records to receipts.
 
 </aside>
 

@@ -1,7 +1,7 @@
 ---
 title: "Who is accountable for a service account?"
 description: "Check whether a successor actually took over the workload and its credentials."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -50,9 +50,11 @@ Before renewal, confirm that the new owner accepted the service and reviewed its
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Ownership transfer and credential rotation
+
+Among seven scenarios, C and G both support the job with the new credential. Compare whether the old credential still works.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -60,13 +62,13 @@ Each rule ran on the same 7 synthetic cases. Read each row separately. The last 
 | Owner and rights | Renew 5 · Remediate 2 · Unresolved 0 | C, E, F |
 | Both credential checks | Renew 2 · Remediate 4 · Unresolved 1 | None |
 
-Recent activity renews the account with a departed owner (A) and misses the quarterly job (D). In D a separate drill verified replacement even though no recent production run occurred.
+A check based on recent use would renew the account after its owner changed teams (A) and overlook the quarterly job (D). In D a separate drill verified replacement even though no recent production run occurred.
 
 A successful new job leaves the old credential untested (C). Rejecting the old one does little for continuity if its replacement fails (E). Distinguish unavailable rejection evidence (F) from a verified recovery test (G).
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Record when the new credential worked and when the old one was rejected in the handover log." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Have the incoming service owner verify that the old credential no longer works.**

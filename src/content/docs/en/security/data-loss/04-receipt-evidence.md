@@ -1,7 +1,7 @@
 ---
 title: "Does a successful transfer prove a data leak?"
 description: "Separate sender success from receipt, access and onward sharing."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -54,9 +54,11 @@ Decide whether a copy was stored outside approved scope. Require a matching dest
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Sender acknowledgments and copies saved at the destination
+
+The first seven cases ask whether the recipient stored a copy outside the approved scope. Viewing and forwarding require separate evidence.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -103,10 +105,10 @@ These seven cases are separate from the first set. Join request IDs to receipts 
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Match the recipient, version and receipt ID, then look separately for access and forwarding records." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Use receiver records to establish which files were stored outside the approved boundary.**
+**Confirm external storage only when a destination record matches the transfer.**
 
 One file was stored without a success signal from the sender. A receipt for a different version could not establish delivery of this copy.
 

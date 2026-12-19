@@ -1,7 +1,7 @@
 ---
 title: "Does stopping an agent stop work already in progress?"
 description: "Check queued tasks, delegated rights and external changes after stopping a run."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -54,9 +54,11 @@ For this first exercise assume there are no active jobs or retries. Check that e
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Scheduled jobs and external changes after a stop
+
+Six of the seven runs are marked stopped. Check the external result even after clearing scheduled work and revoking delegated access.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -102,14 +104,14 @@ Only cancellation A and verified correction D pass full reconciliation. External
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Trace in-flight jobs, scheduled work, retries, downstream changes and corrections by run ID." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **After stopping an agent, trace jobs that workers already took from the queue.**
 
 In the local test the queue was empty because a worker had claimed the job. The ledger changed only when the worker resumed.
 
-Stop new requests and check retries and external outcomes by run ID. Verify any correction against the destination. For irreversible effects, record the remaining impact and the owner’s decision.
+Stop new requests. Check scheduled work, retries and downstream outcomes by run ID. Verify any correction against the destination. If the change cannot be reversed, record the remaining impact and the owner’s decision.
 
 </aside>
 

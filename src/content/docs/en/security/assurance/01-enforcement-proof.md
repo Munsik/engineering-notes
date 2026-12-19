@@ -1,7 +1,7 @@
 ---
 title: "Does a configured policy prove that a control worked?"
-description: "Compare approval, decision and storage for each order and recompute its limit."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+description: "Apply the limit in force for each order and compare the expected decision with the actual decision and final write."
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -55,9 +55,11 @@ Match approval, decision and final write by order and attempt. The rule must be 
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 8 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Order records after a denial
+
+The eight scenarios distinguish an inaccessible ledger from a closed ledger with no matching order.
 
 | Rule | Decisions (8 cases) | Differs from policy |
 | --- | --- | --- |
@@ -105,14 +107,14 @@ Check whether an unrelated failure also prevented fulfillment. Agreement for an 
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Match the approval terms, decision and final write by order and attempt ID." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Before counting a block, check whether the denied order was saved.**
 
 One denied order was saved. In another test, the system approved and saved 110 against a limit of 100. The records agreed on the wrong outcome.
 
-Match the limit, decision and stored order by attempt ID. Pause downstream processing for improper orders. Keep unverified cases out of the count until the ledger is available.
+Match the limit, decision and final write for the same order, attempt and policy version. Pause downstream processing for improper orders. Keep unverified cases out of the count until the ledger is available.
 
 </aside>
 

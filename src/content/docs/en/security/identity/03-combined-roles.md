@@ -1,7 +1,7 @@
 ---
 title: "Can two legitimate roles create a conflict?"
 description: "Join initiation and approval rights across accounts belonging to one person."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -50,9 +50,11 @@ Each row pairs an initiator grant with an approver grant. A conflict exists when
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Two accounts on the same purchase
+
+The seven role combinations test whether one person could both request and approve the same purchase. An actual approval requires separate evidence.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -66,14 +68,14 @@ Joining by person also flags different sites (D) and grants with disjoint dates 
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Compare employee IDs for the requester and delegate. Check for overlapping dates and business units." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Check whether a requester could approve their own purchase as a delegate.**
 
 In the exercise one employee held two accounts, so a check by account alone missed the conflict.
 
-Assign a different approver when the delegation overlaps in time and scope. Check the purchase history before concluding that anyone actually approved their own request.
+Assign a different approver when the delegation overlaps in time and scope. Check the approval history for that purchase before concluding that anyone actually approved their own request.
 
 </aside>
 

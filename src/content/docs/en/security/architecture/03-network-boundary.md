@@ -1,7 +1,7 @@
 ---
 title: "What does network segmentation protect?"
 description: "Separate denied direct connections from requests handled by an approved intermediary."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -50,9 +50,11 @@ Check connectivity and the read permissions of the account that accesses the dat
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Branch access through the same reporting service
+
+The same service reads the ledger in B and C. Of the seven requests, this pair isolates the original caller’s permission for the branch.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -66,14 +68,14 @@ The reader check rejects the revoked service (D). With a missing mandate (F), al
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Use the report request ID to match the caller and branch to the data returned." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **After segmentation, test whether the permitted reporting service can read another branch’s data.**
 
 The direct connection was denied in the exercise. Both branch reports used the same service account and network route.
 
-Link each request ID to the original caller and the branch queried. A network denial establishes the direct connection restriction. For branch isolation, verify that only the authorized report returns data.
+Link each request ID to the original caller and the branch queried. The network denial establishes that this direct request was blocked. For branch isolation, verify that only the authorized report returns data.
 
 </aside>
 

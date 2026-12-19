@@ -68,6 +68,7 @@ async function inspect(browser,lang,width){
       const hint=await lab.locator('.sd-hint').innerText();
       assert(hint.length>5 && /[가-힣]/.test(hint)===!en);
       hints.add(hint);
+      assert(await lab.locator('.sd-show').isDisabled());
       await lab.locator('.sd-buttons button').nth(j%3).click();
       await lab.locator('.sd-show').click();
       const key=Object.keys(data)[(+chosen+j)%Object.keys(data).length];
@@ -75,6 +76,7 @@ async function inspect(browser,lang,width){
       assert.notEqual(reasons[key],hint);
       assert.equal(await panel.locator('.sd-verdict').getAttribute('data-reference'),plan.answers[key]);
       assert.equal(await panel.locator('.sd-rule').getAttribute('data-value'),data[key][j+1]);
+      assert((await panel.locator('.sd-action').innerText()).length > 10);
       assert.equal(await panel.locator('.sd-tile').count(),Object.keys(plan.methods).length);
       const v=Object.values(data)[(+chosen+j)%Object.keys(data).length][j+1];
       assert.equal(await panel.locator('.sd-current b').innerText(),[...plan.labels[+en],en?'Unresolved':'판단 보류'][['1','0','?'].indexOf(v)]);

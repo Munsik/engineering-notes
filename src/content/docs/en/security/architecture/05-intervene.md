@@ -1,7 +1,7 @@
 ---
 title: "When should you block an action and when should you investigate?"
 description: "Compare the options available before and after a payment settles."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -50,9 +50,11 @@ Reject a confirmed violation while payment is still pending. Hold uncertain requ
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## The last chance to stop a payment
+
+For each of seven payments the question is whether to reject it now. Investigations and recovery are separate decisions.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -66,12 +68,12 @@ Checking stage alone rejects the emergency (C) and misses the independently conf
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Look up the payment ID in the ledger. If funds have settled, check recovery options." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **When a payment alert arrives, check the ledger for funds you can still stop.**
 
-A pending payment and a settled transfer triggered identical alerts. Only the pending one could still be denied.
+A pending payment and a settled transfer triggered identical alerts. Only the pending payment could still be stopped.
 
 Ask the authorized operator to stop a confirmed violation while it is pending and verify the result. For settled funds, investigate recovery and further payments. Exclude the transfer from the blocked count.
 

@@ -86,7 +86,14 @@ alignInitialExercise();
 
 // A result links to the article's static guidance, never to a predicted answer.
 export function linkTakeaway(parent) {
-  if (!document.getElementById('key-takeaway')) return;
+  const takeaway = document.getElementById('key-takeaway');
+  if (!takeaway) return;
+  if (takeaway.dataset.next) {
+    const action = document.createElement('p');
+    action.className = 'sd-action';
+    action.textContent = takeaway.dataset.next;
+    parent.append(action);
+  }
   const link = document.createElement('a');
   link.className = 'sd-takeaway-link';
   link.href = '#key-takeaway';
