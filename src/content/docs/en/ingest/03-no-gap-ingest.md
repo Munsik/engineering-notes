@@ -12,7 +12,7 @@ You stop one collector and new logs arrive through another. What happened to the
 :::note[Scope]
 - Elastic Agent, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
 - The [Fleet configuration test](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap) used one Elastic Agent 9.5.5 enrolled in Elastic Cloud Hosted 9.5.5 to check when it rereads files.
-- A separate local test used UDP → Filebeat 9.5.5 → two Logstash 9.5.5 instances → Elasticsearch 9.6.0. On December 20, 2026, I ran two controls with both instances up and two trials with one stop.
+- On December 20, 2026, I tested failover and delayed acknowledgments separately with UDP, Filebeat 9.5.5, two Logstash 9.5.5 instances and Elasticsearch 9.6.0. The 500 EPS trials use synthetic input to trace delivery.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -165,7 +165,7 @@ output {
 
 If the stored volume per minute stays flat after stopping a node, did failover work? The [earlier exercise](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose) preserves the stop sequence but lacks the original per-interval counters and sent IDs. Approximate throughput alone cannot establish where a loss occurred or rule out duplicates.
 
-Does a Filebeat output `total` of 4,130 mean 4,130 stored documents? Both new stop trials showed that counter with just 4,000 documents in Elasticsearch. Trace each sequence number through storage to distinguish [UDP reception](../04-syslog-udp/#what-the-lab-showed) from output retries.
+How many documents reached Elasticsearch when Filebeat reported an output `total` of 4,130? Check [UDP reception](../04-syslog-udp/#what-the-lab-showed) for gaps first. The tests below show how the same output count led to different stored counts.
 
 ### Pattern 2: L4 load balancing in front of TCP and HTTP sources
 
@@ -382,18 +382,21 @@ If Fleet Server stops, Agents keep sending data. Only management tasks such as p
 
 ## Gaps and duplicates during a stop
 
-The sender put each sequence from 0 through 3,999 in one message, targeting 500 events per second for eight seconds. In the stop trials we requested a graceful shutdown of one Logstash instance about two seconds into the run. Every trial used a fresh index. Logstash left `document_id` unset. The sequence identifies the event and Elasticsearch assigns a document `_id` at index time.
+Does a graceful stop alone store the same log twice? I sent one message per sequence from 0 through 3,999 at a target of 500 events per second for eight seconds. Each trial used a fresh index. I counted **sequences in the messages** separately from **Elasticsearch document IDs**.
 
-| Condition | Filebeat received / output ACKs | Output total / failed | Documents / unique sequences | Sequences seen twice |
-| --- | ---: | ---: | ---: | ---: |
-| Original stop 1 | 4,000 / 4,000 | 4,130 / 130 | 4,000 / 4,000 | 0 |
-| Original stop 2 | 4,000 / 4,000 | 4,260 / 260 | 4,130 / 4,000 | 130 |
-| New controls, each of two runs | 4,000 / 4,000 | 4,000 / 0 | 4,000 / 4,000 | 0 |
-| New stops, each of two runs | 4,000 / 4,000 | 4,130 / 130 | 4,000 / 4,000 | 0 |
+Four controls with both receivers up and ten graceful stops all produced **4,000 documents from 4,000 messages**. The stop requests came 2.00 to 2.16 seconds after the start. In all ten stops Filebeat reported 4,130 output events and 130 failures. Despite retries, each sequence appeared once in storage.
 
-In the [original second stop](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/udp-2-stop-500.json), only sequences 1,950 through 2,079 appeared twice. The other 3,870 appeared once and the final `_count` was 4,130. The archive lacks individual document IDs and per-path acknowledgment records, so it cannot identify the stage responsible for replay.
+When can one sequence leave two documents? In a separate test, both receivers stayed up. I delayed only the acknowledgment of the first 130 events by five seconds. Filebeat waited three seconds. The first connection went to A and the next to B. Each condition ran twice, reversing order the second time.
 
-In the [Rancher rerun](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/delivery), we labeled each path, waited for stable counts and refreshed before comparing `_count`, distinct document IDs and per-message frequencies. All four trials returned 4,000 distinct documents with one occurrence of each sequence. **The repeated sequences did not recur.** Path labeling and sampling also changed, so we cannot isolate shutdown timing as the cause.
+| Condition | Processed by A / B | Documents / distinct sequences | Sequences stored twice |
+| --- | ---: | ---: | ---: |
+| Normal reply, automatic IDs | 4,000 / 0 | 4,000 / 4,000 | 0 |
+| Delayed reply, automatic IDs | 130 / 4,000 | 4,130 / 4,000 | 130 |
+| Delayed reply, stable IDs | 130 / 4,000 | 4,000 / 4,000 | 0 |
+
+In both rounds, sequences 0–129 processed by A also reached B. With automatic IDs, each pair had identical Filebeat timestamps and payloads but different paths and document IDs. **The delayed acknowledgment triggered a retry, and each write got a new document ID.** Reusing a stable ID with the `index` action in the same regular index left one document per event. Both receivers still processed the retries.
+
+The stable key here was the entire 256-byte synthetic message, including its sequence. In production, include source and run boundaries so legitimate repetitions stay distinct. A data stream uses `create`, which can return a conflict for the same ID in the same target. After rollover the same ID can exist in different backing indices. [Delivery records and checks](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/delivery) · [Filebeat deduplication](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication) · [Index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)
 
 The older 8,000 EPS trials were separate. Of 64,000 sequences, 48,298 / 53,475 arrived with both targets up and 38,520 / 50,063 during a stop. The 40,120 / 51,663 stored documents in the stop trials included 1,600 sequences seen twice in each run. These results cannot establish behavior during a crash or persistent queue durability.
 
@@ -406,7 +409,7 @@ The older 8,000 EPS trials were separate. Of 64,000 sequences, 48,298 / 53,475 a
 
 **Reconcile the sender manifest with stored sequences before stopping the next collector.**
 
-One earlier stop produced 130 repeated sequences. In both new stops, 130 output failures coincided with zero repeated sequences. After the queue drains, list missing and repeated sequences separately. Pause the rollout and locate a replay source for gaps. For repeats alone, inspect retries and the document key.
+Ten graceful stops produced no repeated sequences. Delaying the first acknowledgment left two documents for each of 130 events with automatic IDs and one each with a stable key. Once the queue drains, count missing and repeated sequences separately. Pause the rollout and locate a replay source for gaps. For repeats alone, compare acknowledgment timing and document keys.
 
 </aside>
 

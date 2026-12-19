@@ -1,0 +1,62 @@
+{
+  "delay-1": {
+    "both_paths": 130,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 130,
+    "same_timestamp": 130,
+    "send_sha256": "eeb7047109bf1791d6356ab523366ff0f214aded04ceab6cac058cc34c1ca7ce",
+    "store_sha256": "da9761818c39343f28bf3ed9babcc4d9feeca3e7c03402f47b017fc846658586",
+    "stored_rows": 4130
+  },
+  "delay-2": {
+    "both_paths": 130,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 130,
+    "same_timestamp": 130,
+    "send_sha256": "12662f808d843a1ac99cd8c802fda3eb779973931b286a50f77660f5943a3fd1",
+    "store_sha256": "92df5c18398718cac39b2cf06bb224499418c1260625afcb3afdc4f323fb62d1",
+    "stored_rows": 4130
+  },
+  "normal-1": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "6a3e2854cd0c363782fcfc0c48b3def48188d68b18087633021995d7a3b387d9",
+    "store_sha256": "5c4c1d467ca36d7b3c657116e37a5ad5b85c9f381acd2f3b41b4c118cf948304",
+    "stored_rows": 4000
+  },
+  "normal-2": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "64a1c41f279318ae72d90235556824936c1b74ec3a47a0acc8578f6a58f7be60",
+    "store_sha256": "a0ae599ed00b80247cc1d5cb3f82ae368ad96df23cb0a9da7ff670080a0dab31",
+    "stored_rows": 4000
+  },
+  "stable-1": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "b6309d4fd9f48d05433f4966a88167479c4967f2c1badd1e4a9b6ce3d69b590d",
+    "store_sha256": "36577b4bba5f7acc0929fe8640bbc64f2d9cfd319ec23024def31007037f8d2c",
+    "stored_rows": 4000
+  },
+  "stable-2": {
+    "both_paths": 0,
+    "distinct_messages": 4000,
+    "input_rows": 4000,
+    "repeated_keys": 0,
+    "same_timestamp": 0,
+    "send_sha256": "514612ab30aa9b793aa15c5af5a3c0af574b10a7a21043928b5a6761067a47e9",
+    "store_sha256": "b5b3a046288ea6cd897010c22a5f7288e077b1141313a577571b21d5abe858d8",
+    "stored_rows": 4000
+  }
+}

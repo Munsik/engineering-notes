@@ -15,7 +15,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. self-managed와 Elastic Cloud Hosted를 기준으로 썼습니다.
 - Elastic Cloud Serverless는 Elastic이 sharding을 직접 관리하고 자동으로 조정합니다. custom routing도 쓸 수 없습니다([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). 이 글의 shard 수 결정은 Serverless에는 해당하지 않습니다.
-- [기존 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk)은 단일 노드 9.5.5(vCPU 1개, JVM 힙 1GB)에서 진행했습니다. 2026년 12월 20일 9.6.0에서는 단일 노드의 요청 분할과 두 노드의 작업 분산을 따로 확인했습니다. 두 노드는 한 VM을 공유합니다.
+- [기존 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk)은 단일 노드 9.5.5(vCPU 1개, JVM 힙 1GB)에서 진행했습니다. 분산 성능은 2026년 12월 20일 Elastic Cloud Hosted 9.6.0의 hot 노드 3대에서 별도로 측정했습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -117,18 +117,26 @@ write thread pool rejection은 모든 조건에서 0이었습니다. 결과 원�
 
 모든 조건에서 오류 없이 20,000건이 저장됐고 primary의 bulk 작업 수는 예상과 일치했습니다. 5,000건 요청의 처리량 순위는 이번에도 바뀌었습니다. 순서별로 한 번씩만 실행해 원인을 특정할 수 없습니다. 초당 문서 수는 20,000을 각 요청의 curl 전송 시간 합계(초)로 나눈 값입니다. 요청 사이의 대기와 마지막 refresh는 제외했습니다. 9.5.5 실험과 입력과 타이머가 달라 버전 간 속도 비교에는 쓸 수 없습니다. [실험 코드와 회차별 관측값](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/bulk)
 
-### 노드가 두 대면 어디에서 일할까
+### ECH에서 세 노드로 쓰기를 나누면
 
-[두 노드 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/distribution)에서는 노드별로 CPU 1개를 상한으로 두고 같은 VM의 vCPU 2개와 저장장치를 공유했습니다. 색인할 때는 복제본을 두지 않고, 인덱스마다 노드당 샤드 한 개로 제한했습니다. 500건씩 40개 요청을 작업자 4개가 보냈습니다. 두 번째 회차는 primary 수를 바꿔 시험하는 순서를 뒤집었습니다.
+같은 VM에서 노드 수만 늘리면 CPU와 디스크를 공유합니다. [두 컨테이너 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/distribution)은 작업 위치만 확인하는 데 썼습니다. 성능 비교는 [ECH 9.6.0의 hot 노드 3대](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/ech)에서 진행했습니다. 배포 중 샤드가 빠진 예열은 폐기하고, 클러스터가 green으로 돌아온 뒤 새 인덱스로 다시 시작했습니다.
 
-| primary 수 | 1회차 A / B 노드 색인 건수 | 2회차 A / B 노드 색인 건수 | 초당 문서 1회 / 2회 |
-| ---: | ---: | ---: | ---: |
-| 1 | 0 / 20,000 | 0 / 20,000 | 31,268 / 42,180 |
-| 2 | 9,921 / 10,079 | 10,029 / 9,971 | 35,765 / 29,682 |
+primary 1개와 3개를 비교했습니다. 대상 인덱스는 노드당 샤드 한 개로 제한하고 복제본 없이 같은 합성 문서 20,000건을 재색인했습니다. `_reindex`에서 동시 슬라이스 3개, 읽기 단위 500건으로 고정하고 양쪽을 한 번씩 예열했습니다. 두 조건을 실행하는 순서는 1→3, 3→1, 3→1, 1→3입니다.
 
-**쓰기 분산은 두 번 모두 확인했습니다.** 초당 문서 수는 20,000을 첫 요청 제출부터 마지막 응답까지 걸린 초로 나눴습니다. 각 구간이 1초 미만이라 지속 처리량을 추정하기에는 짧습니다. 실행 순서, CPU 경합과 디스크 대기를 분리해 측정하지 않았습니다. 운영에서는 같은 문서와 동시 요청 수로 노드별 CPU와 디스크 대기, 쓰기 거절, 병합이 이어지는 동안의 처리량을 비교하세요.
+| primary | 노드별 저장 건수 | 4회 소요 시간(ms) | 회차별 초당 문서 수의 중앙값 |
+| ---: | --- | --- | ---: |
+| 1 | 한 대에 20,000 | 198 / 219 / 211 / 170 | 97,898 |
+| 3 | 세 대에 6,685 / 6,628 / 6,687 | 202 / 183 / 185 / 197 | 104,815 |
 
-검색은 어떻게 달라질까요? primary 하나에 복제본이 없을 때는 매회 검색 32건을 B 노드가 모두 처리했습니다. A 노드에 복제본을 하나 추가한 뒤 같은 검색을 보내자 A가 19건과 13건, B가 13건과 19건을 처리했습니다. 샤드별 `search.query_total`의 실행 전후 차이로 셌습니다. [검색 요청은 샤드마다 사본 하나를 선택합니다](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents). 복제본은 여러 요청을 나눠 처리할 기회를 줍니다. 이미 모든 노드를 사용하고 있다면 사본마다 쓸 수 있는 파일시스템 캐시가 줄어들 수도 있습니다. [검색 성능 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)에 따라 동시 검색 처리량과 개별 요청의 p95 지연 시간을 따로 재세요. 여기서는 실행 위치만 확인했습니다.
+세 노드가 쓰기를 나눠 맡았습니다. 회차별 처리량은 20,000을 재색인 API의 `took`을 초로 바꾼 값으로 나눴습니다. primary 3개의 중앙값이 높았고, 네 쌍 중 두 쌍에서 더 빨랐습니다. 각 실행은 0.22초 미만이었고 원본 읽기까지 포함했습니다. 장시간 색인 용량은 실제 문서와 동시 요청으로 병합과 쓰기 거절까지 보면서 정하세요.
+
+별도로 `_bulk` 한 번에 5,000건을 더 보냈습니다. primary의 작업 수는 매번 1개와 3개로 나뉘었습니다. 요청 8개 중 7개가 `took: 0`으로 표시돼 이 값으로 속도를 계산하지 않았습니다. 8개 인덱스 모두 최종 25,000건과 순번 합계 312,487,500을 확인했습니다.
+
+### 복제본이 있으면 검색 한 건도 빨라질까
+
+같은 노드에 각각 primary가 하나씩 있는 인덱스 두 개를 골라 한쪽에 복제본 두 개를 뒀습니다. 각 인덱스에서 범위 검색과 그룹 집계 48건을 `_msearch`로 묶고 동시 실행을 4개로 제한했습니다. 요청 캐시를 끄고 예열한 뒤 네 쌍을 비교하고, 두 인덱스의 복제본 수를 맞바꿔 같은 시험을 반복했습니다.
+
+복제본이 없으면 한 노드가 384건을 모두 처리했습니다. 두 개를 두면 primary가 126건, 복제본 두 개가 합쳐서 258건을 처리했습니다. 48건 묶음 8회의 소요 시간 중앙값은 37ms에서 34ms로 줄었지만 **개별 검색 384건의 p95는 양쪽 모두 4ms**였습니다. [샤드마다 사본 하나를 선택](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents)하므로 동시 요청을 나눠 받을 수 있습니다. 이미 모든 노드를 쓰고 있다면 사본당 파일시스템 캐시가 줄어들 수 있습니다. [검색 성능 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)에 따라 같은 부하에서 묶음 처리 시간과 개별 지연 시간을 구분하세요.
 
 ### 공식 권장과 맞춰 보기
 
@@ -246,7 +254,7 @@ GET _stats/indexing?level=shards&filter_path=indices.*.shards.*.routing.node,ind
 
 **벌크 크기를 바꾸기 전에 쓰기를 나눠 받을 노드가 있는지 확인하세요.**
 
-두 노드에서 primary를 1개에서 2개로 늘리자 2만 건이 양쪽에 거의 절반씩 나뉘었습니다. 샤드별 색인 건수와 노드별 CPU·디스크 대기부터 보세요. 여유 노드가 있는데 쓰기가 한곳에 몰리면 배치와 라우팅을 확인하세요. 이미 고르게 쓰고 있다면 실제 문서로 벌크 크기와 동시 요청 수를 하나씩 바꿔 처리량과 거절 건수를 비교하세요.
+ECH에서 primary가 1개면 노드 한 대가, 3개면 세 대가 2만 건의 색인을 맡았습니다. 샤드별 색인 건수와 노드별 CPU·디스크 대기를 보세요. 여유 노드가 있는데 쓰기가 몰리면 배치와 라우팅을 확인하고, 이미 고르게 쓰고 있다면 벌크 크기와 동시 요청 수를 하나씩 바꾸세요. 검색용 복제본은 동시 처리량과 개별 지연 시간을 따로 보고 결정하세요.
 
 </aside>
 

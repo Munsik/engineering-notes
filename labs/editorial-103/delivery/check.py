@@ -50,3 +50,36 @@ for run in (1, 2):
         assert len(new['samples']) >= 14
         assert all(x[1:] == [4000,4000,4000,0,failed,4000+failed] for x in new['samples'][-5:])
         print(tag, 'output total', new['samples'][-1][-1], 'stored', new['count'])
+
+for folder, expected in [('recorded',4),('stops',6),('ack',6)]:
+    report = json.loads((here / folder / 'ledgers.json').read_text())
+    assert len(report) == expected
+    for name, counts in sorted(report.items()):
+        trial = json.loads((here / folder / (name+'.json')).read_text())
+        assert trial['index'] == 'delivery-'+name
+        assert trial['sent'] == counts['input_rows'] == trial['unique_messages'] == counts['distinct_messages'] == 4000
+        assert trial['count'] == counts['stored_rows'] == trial['unique_doc_ids']
+        assert trial['missing'] == []
+        assert sum(trial['paths'].values()) == trial['count']
+        retry = name.split('-')[0] in ('delay','stable','stop')
+        assert trial['samples'][-1][1:] == [trial['count'],4000,4000,0,130 if retry else 0,4130 if retry else 4000]
+        extra = 130 if name.startswith('delay-') else 0
+        assert trial['count'] == 4000 + extra
+        assert counts['both_paths'] == counts['same_timestamp'] == counts['repeated_keys'] == extra
+        assert set(trial['repeated']) == set(map(str, range(extra)))
+        doc_ids = set()
+        for events in trial['repeated'].values():
+            assert len(events)==2 and {e[2] for e in events} == {'u1','u2'}
+            assert len({e[3] for e in events}) == 1 and len({e[1] for e in events}) == 2
+            doc_ids.update(e[0] for e in events)
+        assert len(doc_ids) == 2*extra
+        if folder=='ack':
+            assert trial['reply'][0][0] == '324100000082'
+            assert trial['connections'] == (['u1','u2'] if retry else ['u1'])
+            for node,num in zip(('u1','u2'),(130,4000) if retry else (4000,0)):
+                assert [x-y for x,y in zip(trial['after_'+node],trial['before_'+node])] == [num,num]
+        if name.startswith('stop-'):
+            assert trial['exit_code']==0
+        if folder=='stops':
+            assert trial['stop_after_seconds'] in (2,2.08,2.16)
+        print(folder, name, trial['count'], 'documents', extra, 'repeats')

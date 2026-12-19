@@ -12,7 +12,7 @@ Larger bulk requests lengthen the queue on just one node. Should you increase th
 :::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026. Written for self-managed and Elastic Cloud Hosted.
 - On Elastic Cloud Serverless, Elastic manages and adjusts sharding automatically, and custom routing is not available ([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). The shard count decisions in this article do not apply to Serverless.
-- The [original test](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk) used one 9.5.5 node with one vCPU and a 1 GB JVM heap. On December 20, 2026, I tested request splitting on one 9.6.0 node and work distribution on two 9.6.0 nodes sharing a VM.
+- The [original experiment](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk) ran on one 9.5.5 node with one vCPU and a 1 GB JVM heap. I measured distributed performance separately on three hot nodes in Elastic Cloud Hosted 9.6.0 on December 20, 2026.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -114,18 +114,26 @@ On December 20, 2026, I used a fresh Elasticsearch 9.6.0 Basic node on Rancher D
 
 Each configuration stored all 20,000 documents without errors and matched the expected primary bulk count. The ranking at 5,000 documents reversed again. One run per order cannot establish the cause. The rate divides 20,000 by the sum of curl request times in seconds, excluding gaps and the final refresh. The input and timer differ from the 9.5.5 study, so the two studies cannot measure a version speedup. [Code and observations](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/bulk)
 
-### Which node did the work?
+### Distributing writes across three ECH nodes
 
-In the [two-node trial](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/distribution), each node had a one-CPU limit. Both shared a two-vCPU VM and its storage. During indexing, each index had zero replicas and a limit of one shard per node. Four workers sent 40 batches of 500 documents. Run 2 reversed the order of the primary counts.
+Containers in a single VM share CPU and storage. I used the [two-container trial](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/distribution) to verify placement. For performance I used [three hot nodes on ECH 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/ech). I discarded a warm-up that lost access to a shard during a deployment and started over on fresh indices after the cluster returned to green.
 
-| Primaries | Documents on A / B in run 1 | Documents on A / B in run 2 | Documents per second, runs 1 / 2 |
-| ---: | ---: | ---: | ---: |
-| 1 | 0 / 20,000 | 0 / 20,000 | 31,268 / 42,180 |
-| 2 | 9,921 / 10,079 | 10,029 / 9,971 | 35,765 / 29,682 |
+Each target allowed one shard per node and had zero replicas. I reindexed the same 20,000 synthetic documents into one or three primaries. I fixed `_reindex` at three slices and a source batch size of 500. After one warm-up per condition, the order was 1→3, 3→1, 3→1, 1→3.
 
-**Writes spread across both nodes in both runs.** The rate divides 20,000 by elapsed seconds from submitting the first batch to receiving the last response. Each interval lasted less than a second, too short to estimate sustained throughput. We could not isolate ordering, CPU contention or disk waits. For capacity planning, hold input and concurrency constant and compare per-node CPU, disk waits, rejections and throughput through sustained merges.
+| Primaries | Documents by node | Four durations (ms) | Median of per-run documents/s |
+| ---: | --- | --- | ---: |
+| 1 | 20,000 on one node | 198 / 219 / 211 / 170 | 97,898 |
+| 3 | 6,685 / 6,628 / 6,687 on three nodes | 202 / 183 / 185 / 197 | 104,815 |
 
-What changed for reads? With one primary and zero replicas, node B served all 32 searches in each run. After adding one replica on A, the same workload sent 19 then 13 searches to A and 13 then 19 to B. These are changes in per-copy `search.query_total`. [A search selects one copy of each targeted shard](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents). Replicas let concurrent requests share the work across nodes. If every node is already busy, additional copies can reduce filesystem cache per copy. Following the [search tuning guide](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed), measure concurrent throughput and p95 request latency separately. This trial established where requests ran.
+Three nodes shared the writes. I divided 20,000 by each reindex response’s `took` in seconds. Three primaries had a higher median rate and finished faster in two of four pairs. Each run lasted under 0.22 seconds and included source reads. For sustained capacity, use real documents and client concurrency and observe merges and write rejections.
+
+A separate direct `_bulk` request added 5,000 documents per index. Each request produced one or three primary operations, respectively. Seven of eight responses reported `took: 0`, so I excluded these values from speed calculations. All eight indices finished with 25,000 documents and a sequence sum of 312,487,500.
+
+### Will a replica speed up an individual search?
+
+I chose two indices with a single primary on the same node and added two replicas to one index. Each `_msearch` contained 48 range queries with grouped aggregations at a concurrency limit of four. With the request cache off, I warmed up both arms, compared four pairs, swapped the replica counts and repeated the test.
+
+Without replicas, one node handled all 384 searches. With two replicas, the primary handled 126 and the replicas together handled 258. Median elapsed time across eight batches of 48 fell from 37 ms to 34 ms, while **individual p95 over 384 searches per condition was 4 ms in both**. Each search [selects one copy per shard](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents), so concurrent searches can use different copies. If all nodes already serve traffic, additional copies can reduce filesystem cache per copy. Apply the [search tuning guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed) and measure batch time and individual latency separately at the same load.
 
 ### Comparing with the official recommendation
 
@@ -243,7 +251,7 @@ Node stats are cumulative since the node started. To see where load is concentra
 
 **Check which nodes can take more writes before changing batch size.**
 
-With two nodes, increasing the primary count from one to two split 20,000 writes almost evenly. Check indexing counts by shard, CPU and disk waits by node. If a node sits idle while another takes most writes, inspect placement and routing. If writes are balanced, vary batch size and concurrency one at a time with real documents and compare throughput and rejections.
+On ECH, one node handled 20,000 writes with one primary. Three nodes shared them with three primaries. Check writes per shard, CPU and disk waits per node. If capacity sits idle, check placement and routing. Once writes are balanced, vary batch size and concurrency separately. For replicas, evaluate concurrent throughput and individual latency separately.
 
 </aside>
 
