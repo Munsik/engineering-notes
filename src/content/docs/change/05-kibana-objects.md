@@ -14,7 +14,7 @@ sidebar:
 
 :::note[기준]
 - Kibana 9.5.x 기준입니다. 공식 문서와 Kibana API reference는 2026년 11월에 다시 확인했습니다.
-- Dashboards API와 Visualizations API는 9.4에서 tech preview, 9.5에서 GA입니다.
+- [Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards)와 [Visualizations API](https://www.elastic.co/docs/api/kibana/group/endpoint-visualizations)는 9.4에서 실험 단계였습니다. 9.5에서 정식 출시되면서 호환성이 깨지는 변경이 있었습니다. 9.4에서 쓰던 요청 본문은 배포 전에 대상 버전에서 검증합니다.
 - 명령 모음과 export 스크립트는 [`labs/change/kibana-objects/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/kibana-objects)에 있습니다.
 - data view 생성, space 사이 복사, export와 import 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 셸 스크립트는 같은 API를 브라우저에서 호출해 확인하고, 당시에는 셸 문법만 확인했습니다. 아래는 9.6.0에서 스크립트를 직접 실행한 결과입니다.
 - 로컬 Kibana 9.6.0 환경에서 Data View 내보내기와 반복 가져오기도 두 차례 확인했습니다.

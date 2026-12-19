@@ -271,17 +271,17 @@ POST _sql?format=txt
  "runtime_mappings":{"conn":{"type":"keyword","script":"def o = params._source.output; if (o != null && o.metadata != null && o.metadata.usage != null && o.metadata.usage.connectorId != null) { emit(o.metadata.usage.connectorId.toString()) } else { emit('none') }"}}}
 ```
 
-| Per call | Average input tokens | Average output tokens |
-| --- | --- | --- |
-| Agent answer (`ai.agent`, 146 calls) | 20,899 | 447 |
-| Reference judge, Sonnet 5 | 1,038 | 210 |
-| Reference judge, GPT-5.2 | 286 | 115 |
-| Reference judge, Gemini 3.0 Flash | 264 | 643 |
-| Grounded judge, Sonnet 5 | 1,497 | 208 |
-| Grounded judge, GPT-5.2 | 507 | 137 |
-| Grounded judge, Gemini 3.0 Flash | 488 | 822 |
+| Step | Calls | Mean input tokens | Mean output tokens |
+| --- | ---: | ---: | ---: |
+| Agent answer (`ai.agent`) | 146 | 20,899 | 447 |
+| Reference recheck, Sonnet 5 | 216 | 1,038.3 | 210.2 |
+| Reference recheck, GPT-5.2 | 146 | 285.7 | 114.6 |
+| Reference recheck, Gemini 3.0 Flash | 146 | 263.5 | 643.4 |
+| Grounded judge, Sonnet 5 | 291 | 1,496.8 | 208.1 |
+| Grounded judge, GPT-5.2 | 144 | 507.3 | 136.9 |
+| Grounded judge, Gemini 3.0 Flash | 144 | 488.3 | 822.4 |
 
-The Sonnet 5 reference rechecks (216 calls) and grounded checks (291 calls) averaged 1,038 and 1,497 input tokens, respectively. Relative to 20,899 mean input tokens for the 146 answer calls, that gives `(1,038 + 1,497) / 20,899 ≈ 12.1%`. This compares means across three groups with different call counts. It cannot establish a per-question billing ratio or total savings.
+The reference rows exclude the 184 inline Sonnet 5 calls during answer generation. The Sonnet 5 reference rechecks (216 calls) and grounded checks (291 calls) averaged 1,038.3 and 1,496.8 input tokens, respectively. Relative to 20,899 mean input tokens for the 146 answer calls, that gives `(1,038.3 + 1,496.8) / 20,899 ≈ 12.1%`. This compares means across three groups with different call counts. It cannot establish a per-question billing ratio or total savings.
 
 For a budget, total cached input, uncached input and output by model and apply the corresponding rates. Providers may count tokens differently. We did not reconcile these records against a bill.
 

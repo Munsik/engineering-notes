@@ -272,18 +272,21 @@ PUT kbn:/api/alerting/v2/rules/notes-96-ua2-meta-nodata
 - `no_data` 감시 alert는 `delta`가 계속 데이터를 보내지 않는데도 7분 만에 닫혔습니다. `resolve`도 첫 실험의 `keep_last`도 `no_data`를 한 번만 남기므로, lookback 5분이 지나면 조건이 풀립니다. 이 rule은 끊겼다는 사실을 한 번 알리는 용도로 씁니다. 받는 쪽에서는 open 알림이 오면 사람이 볼 일을 만들고, 감시 alert가 닫힌 것을 수집이 돌아온 것으로 읽지 않습니다.
 - 감시 alert는 `group_hash`로 묶입니다. 이번 실측에서 `.rule-events`의 `data.*`는 ES|QL로 읽히지 않아 서비스 이름으로 묶을 수 없었습니다. 알림을 받은 쪽은 hash로 원래 alert를 찾아야 합니다.
 - `beta`는 08:38에 사람이 닫고 새 alert가 열렸는데, 오래 열린 alert 감시에서는 한 alert로 이어졌습니다. `group_hash`로 세면 episode가 바뀐 것은 구분되지 않습니다.
-- 감시 rule에 routing tag를 붙이지 않아서 이 실험 동안 `.alert-actions`에 `unmatched`가 106건 쌓였습니다. 운영에서는 감시 rule에도 routing tag와 policy를 둡니다.
+- 감시 룰도 어느 정책이 받을지 정하고 라우팅 태그를 확인합니다. 매칭되지 않은 기록이 있다면 먼저 룰 ID로 나눠 봅니다. 같은 시간대의 다른 룰도 함께 집계될 수 있습니다.
 
 ### event log와 `.alert-actions`의 건수
 
-같은 기간(08:29 이후)을 두 곳에서 세면 단위가 다릅니다.
+08:29 UTC부터 집계한 [두 번째 실험의 저장 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json)에서 `alert_actions_counts_since_0829`를 정책별로 더했습니다.
 
-| 기록 | 건수 | 한 건의 단위 |
+| 기록 | 정책별 건수 | 합계와 해석 |
 | --- | --- | --- |
-| event log `dispatched`, `throttled`, `unmatched` | 46, 57, 31 | dispatcher 실행 한 번, policy 하나 |
-| `.alert-actions` `fire`, `notified`, throttled `suppress`, `unmatched` | 153, 150, 129, 106 | alert 하나. `notified`는 workflow 호출 하나 |
+| `fire` | 1 + 19 + 36 + 97 | 153건, alert 단위 |
+| `notified` | 1 + 16 + 36 + 97 | 150건, workflow 호출 단위 |
+| `suppress` 중 throttled | 23 + 32 + 74 | 129건, ack 등 다른 억제 사유 제외 |
 
-[Execution history 문서](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/review-action-policy-execution-history)도 한 줄이 dispatcher 실행 한 번과 policy 하나라고 적고 있습니다. 첫 실험의 event log 건수도 실행 단위입니다. 알림을 받지 못한 alert가 몇 개인지는 `.alert-actions`로 세고, policy가 실패했는지는 event log로 봅니다. ack, snooze, maintenance window로 건너뛴 alert는 `.alert-actions`에만 남습니다([03](../03-silencing/)).
+세 건 차이는 `int3`에서 회복 alert 네 개를 한 번의 호출로 묶었을 때 생겼습니다. 이 차이로 전달 실패 건수를 계산할 수 없습니다. 실제 수신 여부는 대상 시스템의 기록과 대조합니다.
+
+[실행 이력](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/review-action-policy-execution-history)은 정책별 dispatcher 실행 단위입니다. 같은 구간의 실행별 원본과 `unmatched` 합계는 요약에 없어 두 기록의 비율을 계산하지 않았습니다. [별도 로컬 시험](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)에서는 `unmatched` 10건이 모두 `notes-96-ua-ignore`에서 나왔습니다. [억제 사유 확인](../03-silencing/)으로 이어집니다.
 
 ## 옮기는 순서
 

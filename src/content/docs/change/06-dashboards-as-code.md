@@ -13,7 +13,7 @@ sidebar:
 개발과 운영에 이름이 같은 dashboard가 있습니다. 운영에서만 숫자가 다르면 query가 바뀐 걸까요, 조회 대상이 다른 걸까요? Kibana의 Dashboards API로 정의를 읽어 Git에 보관한 배포본과 비교할 수 있습니다.
 
 :::note[기준]
-- Kibana 9.5.x 기준입니다. Dashboards API와 Visualizations API는 9.4에서 tech preview, 9.5에서 GA입니다([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).
+- Kibana 9.5.x 기준입니다. [Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards)와 [Visualizations API](https://www.elastic.co/docs/api/kibana/group/endpoint-visualizations)는 9.4에서 실험 단계였습니다. 9.5에서 정식 출시되면서 호환성이 깨지는 변경이 있었습니다. 9.4에서 쓰던 요청 본문은 배포 전에 대상 버전에서 검증합니다([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).
 - Terraform의 `elasticstack_kibana_dashboard` 리소스는 tech preview입니다.
 - 스크립트, 예시 dashboard, GitHub Actions workflow는 [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code)에 있습니다. 스크립트가 보내는 `PUT`과 `GET` 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 같은 순서로 호출해 확인했고, 당시에는 셸 문법만 확인했습니다. 아래는 9.6.0에서 스크립트를 직접 실행한 결과입니다.
 - Export JSON 화면은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 다시 캡처했습니다.

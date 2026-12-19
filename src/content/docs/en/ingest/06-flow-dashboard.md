@@ -186,7 +186,7 @@ For "source stopped sending" alerts, the normal interval differs per source. If 
 
 ## Managing dashboards as code
 
-The Dashboards API is GA from Stack 9.5 (preview in 9.4). Store the definition as JSON and send the same request to each environment. The `elasticstack_kibana_dashboard` resource of the Terraform provider uses the same API but is still in technical preview. Panels defined in ES|QL do not reference data views or library visualizations, which makes them easy to move between environments ([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)).
+The [Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards) was experimental in 9.4. Version 9.5 made it generally available with breaking changes. If you have a 9.4 definition, test it against the target version and compare the resulting panels before deploying. The `elasticstack_kibana_dashboard` resource of the Terraform provider uses the same API but is still in technical preview. Panels defined in ES|QL do not reference data views or library visualizations, which makes them easy to move between environments ([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)).
 
 The dashboard from this article is in [`labs/ingest/flow-dashboard/dashboard.json`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/flow-dashboard). It was created in the lab (9.5.5) with the request below. With an ID in the `PUT`, sending it again overwrites the same dashboard.
 

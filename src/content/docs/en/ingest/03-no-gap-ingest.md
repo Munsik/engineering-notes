@@ -163,15 +163,9 @@ output {
 - `ssl_client_authentication => "required"` accepts only Agents with a certificate. Without it, anyone who can reach port 5044 can send events.
 - The `[@metadata][_id]` branch passes the document ID that Agent set with a fingerprint through to Elasticsearch. Without this branch, the deduplication done on the Agent side is lost on the way through Logstash ([05](../05-count-reconciliation/#finding-and-preventing-duplicates)).
 
-In the lab, I stopped one Logstash node in this setup. With two receiving Agents (9.5.4), two Logstash nodes (9.5.5) and a sender pushing 2,000 UDP syslog messages per second for 25 minutes, `lab-ls-01` was stopped with `docker compose stop` at minute 8 for 5 minutes (measured).
+If the stored volume per minute stays flat after stopping a node, did failover work? The [earlier exercise](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose) preserves the stop sequence but lacks the original per-interval counters and sent IDs. Approximate throughput alone cannot establish where a loss occurred or rule out duplicates.
 
-| Period | `lab-ls-01` input (per second) | `lab-ls-02` input (per second) | Stored in Elasticsearch (per minute) |
-| --- | --- | --- | --- |
-| Both running | about 900 | about 900 | about 105,000 |
-| `lab-ls-01` stopped for 5 minutes | 0 | about 1,850 | about 105,000 |
-| After `lab-ls-01` restarted | about 900 | about 900 | about 105,000 |
-
-The remaining node immediately took twice the load, so the stored volume did not drop. Counted by sequence number, there were 0 duplicates. `docker compose stop` sends Logstash a shutdown signal so it finishes the batches in progress, which produces fewer duplicates than a process that dies suddenly. Stored volume being lower than sent volume (120,000 per minute) is loss on the UDP segment, covered in [04](../04-syslog-udp/#what-the-lab-showed).
+The two runs below compare sent IDs with stored documents. At 500 events per second for eight seconds, all 4,000 IDs arrived, yet the second run stored 4,130 documents. Missing IDs and duplicates can cancel each other out in a total. Reconcile both before accepting failover. See [how to narrow down UDP loss](../04-syslog-udp/#what-the-lab-showed).
 
 ### Pattern 2: L4 load balancing in front of TCP and HTTP sources
 
@@ -401,7 +395,7 @@ At 8,000 EPS, 48,298 / 53,475 of 64,000 IDs arrived with both targets up and 38,
 
 **Take one collector offline and bring it back to test failover.**
 
-A new connection can succeed while events remain queued. Check that the backlog drains and missing sequence numbers arrive before servicing the next collector.
+In the second run all 4,000 IDs arrived with 130 extra documents. Before servicing the next collector, reconcile the sender manifest against unique IDs and total writes. If IDs are missing after the queue drains, pause the rollout and check the replay source.
 
 </aside>
 

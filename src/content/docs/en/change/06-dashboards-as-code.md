@@ -10,7 +10,7 @@ sidebar:
 Two dashboards have the same name, but production shows a different count. Did the query change, or is it reading a different index? Fetch the dashboard through Kibana’s Dashboards API and compare it with the release in Git.
 
 :::note[Scope]
-- Kibana 9.5.x. The Dashboards API and Visualizations API are tech preview in 9.4 and GA in 9.5 ([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).
+- Kibana 9.5.x. The [Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards) and [Visualizations API](https://www.elastic.co/docs/api/kibana/group/endpoint-visualizations) were experimental in 9.4. Both became generally available with breaking changes in 9.5. Validate 9.4 payloads on the target version before deployment ([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).
 - The Terraform `elasticstack_kibana_dashboard` resource is tech preview.
 - Scripts, sample dashboards and the GitHub Actions workflow are in [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code). The `PUT` and `GET` requests the scripts send were called in the same order on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. At that time only syntax was checked. The 9.6.0 replay below runs the scripts directly.
 - The Export JSON screenshot was retaken on Elastic Cloud Hosted 9.6.0 on December 14, 2026.

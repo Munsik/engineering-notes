@@ -189,7 +189,7 @@ Agent 내장 규칙은 9.2부터 GA이고, Agent를 설치하거나 업그레이
 
 ## dashboard를 코드로 관리하기
 
-Dashboards API는 Stack 9.5부터 GA입니다(9.4는 preview). 정의를 JSON으로 저장해 두고 환경마다 같은 요청을 보내면 됩니다. Terraform provider의 `elasticstack_kibana_dashboard` resource도 같은 API를 쓰지만 아직 technical preview입니다. ES|QL로 정의한 패널은 data view나 라이브러리 시각화를 참조하지 않아 환경 사이로 옮기기 쉽습니다([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)).
+[Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards)는 9.4에서 실험 단계였고 9.5에서 정식 출시되면서 호환성이 깨지는 변경이 있었습니다. 9.4에서 저장한 JSON은 대상 버전의 검증 환경에 먼저 적용하고 패널이 같은지 비교하세요. Terraform provider의 `elasticstack_kibana_dashboard` resource도 같은 API를 쓰지만 아직 technical preview입니다. ES|QL로 정의한 패널은 data view나 라이브러리 시각화를 참조하지 않아 환경 사이로 옮기기 쉽습니다([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)).
 
 이 글의 dashboard는 [`labs/ingest/flow-dashboard/dashboard.json`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/flow-dashboard)에 있습니다. lab(9.5.5)에서 아래 요청으로 만들었습니다. `PUT`에 ID를 정해 주면 다시 보내도 같은 dashboard를 덮어씁니다.
 

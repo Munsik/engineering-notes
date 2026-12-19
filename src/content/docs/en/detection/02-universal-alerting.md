@@ -267,18 +267,21 @@ The long-open watchdog counts records with `type == "alert" AND episode.status =
 - The `no_data` watchdog alert closed after 7 minutes even though `delta` was still not sending data. Both `resolve` and `keep_last` from the first test write `no_data` only once, so the condition clears once the 5-minute lookback passes. Use this rule to say once that ingest stopped. On the receiving side, open a task for a person when the open notification arrives, and do not read the watchdog alert closing as ingest coming back.
 - Watchdog alerts are grouped by `group_hash`. In this test the `data.*` fields of `.rule-events` were not readable from ES|QL, so I could not group by service name. Whoever receives the notification has to look up the original alert by its hash.
 - A person closed `beta` at 08:38 and a new alert opened, but the long-open watchdog saw it as one continuous alert. Counting by `group_hash` does not tell episodes apart.
-- I gave the watchdog rules no routing tag, so 106 `unmatched` records piled up in `.alert-actions` during the test. In production, give watchdog rules a routing tag and a policy too.
+- Give watchdog rules a matching policy and check their routing tags. Group unmatched records by rule ID first. The same window can contain other rules.
 
 ### Counts in the event log and `.alert-actions`
 
-If you count the same period (from 08:29) in both places, the units differ.
+I summed the policy counts in `alert_actions_counts_since_0829` from the [second experiment](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json), starting at 08:29 UTC.
 
-| Record | Count | What one record stands for |
+| Record | Counts by policy | Total and unit |
 | --- | --- | --- |
-| Event log `dispatched`, `throttled`, `unmatched` | 46, 57, 31 | One dispatcher run for one policy |
-| `.alert-actions` `fire`, `notified`, throttled `suppress`, `unmatched` | 153, 150, 129, 106 | One alert. `notified` is one workflow call |
+| `fire` | 1 + 19 + 36 + 97 | 153 alert actions |
+| `notified` | 1 + 16 + 36 + 97 | 150 workflow calls |
+| Throttled `suppress` | 23 + 32 + 74 | 129 suppressions, excluding other reasons such as acknowledgement |
 
-The [Execution history documentation](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/review-action-policy-execution-history) also says one row is one dispatcher run for one policy. The event log counts in the first test are per run too. Count how many alerts went without a notification in `.alert-actions`, and check whether a policy failed in the event log. Alerts skipped because of ack, snooze or a maintenance window appear only in `.alert-actions` ([03](../03-silencing/)).
+The difference of three came from `int3` grouping four recovery alerts into one call. Subtracting the two counts cannot establish delivery failures. Check receipts in the target system.
+
+[Execution history](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/review-action-policy-execution-history) counts dispatcher runs per policy. The summary lacks the individual dispatcher records and the unmatched total for that window. I did not derive a ratio between the two logs. In a [separate local test](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json), all ten unmatched records came from `notes-96-ua-ignore`. See [how to investigate suppressions](../03-silencing/).
 
 ## Migration order
 

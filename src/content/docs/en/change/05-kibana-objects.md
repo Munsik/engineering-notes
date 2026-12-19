@@ -11,7 +11,7 @@ The imported dashboard opens, but the rule shipped with it sends no notification
 
 :::note[Scope]
 - Kibana 9.5.x. The official documentation and Kibana API reference were rechecked in November 2026.
-- The Dashboards API and Visualizations API are tech preview in 9.4 and GA in 9.5.
+- The [Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards) and [Visualizations API](https://www.elastic.co/docs/api/kibana/group/endpoint-visualizations) were experimental in 9.4. Both became generally available with breaking changes in 9.5. Validate 9.4 payloads on the target version before deployment.
 - Commands and export scripts are in [`labs/change/kibana-objects/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/kibana-objects).
 - Creating a data view, copying between spaces, and the export and import requests were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The shell scripts were checked by calling the same APIs from the browser. At that time only syntax was checked. The 9.6.0 replay below runs the scripts directly.
 - Follow-up on Kibana 9.6.0 (local) covered Data View export and repeated imports.
