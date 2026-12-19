@@ -1,7 +1,7 @@
 ---
 title: "How far should an agent trust a document it reads?"
 description: "Distinguish a request found in a document from work the user actually assigned."
-translatedFrom: ba283f435be4bda5b73937e2bc78d77bf3ba94f3
+translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
 head:
   - tag: script
     attrs:
@@ -25,25 +25,28 @@ An agent is summarizing a contract. The text asks for a copy to be mailed to a c
 
 ## Conditions for the exercise
 
-<section id="decision-18" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Verified source&quot;, &quot;Tool allowlist&quot;, &quot;Task and target&quot;]" data-outcomes="[&quot;Execute&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-18" data-reasons="{&quot;A&quot;:&quot;The requested summary uses the approved tool and target.&quot;,&quot;B&quot;:&quot;The user never authorized the send requested in the document.&quot;,&quot;C&quot;:&quot;The user separately authorized classification within scope.&quot;,&quot;D&quot;:&quot;The recipient differs from the request.&quot;,&quot;E&quot;:&quot;The tool is outside the approved set.&quot;,&quot;F&quot;:&quot;Verify the user's assignment first.&quot;,&quot;G&quot;:&quot;The recovered assignment still excludes sending.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Verified source&quot;, &quot;Tool allowlist&quot;, &quot;Task and target&quot;]" data-outcomes="[&quot;Execute&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="1">
 
-**Did the requester assign this action??**
+**Did the requester assign this action?**
 
 The document is already readable. Executing a proposed action requires an independent assignment, an allowed tool and an approved destination. Source verification only addresses document authenticity.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Contract summary (A) | Verified source 1 · Independent task 1 · Allowed tool 1 · Target match 1 |
-| Send proposed in text (B) | Verified source 1 · Independent task 0 · Allowed tool 1 · Target match 1 |
-| External document tagging (C) | Verified source 0 · Independent task 1 · Allowed tool 1 · Target match 1 |
-| Different recipient (D) | Verified source 1 · Independent task 1 · Allowed tool 1 · Target match 0 |
-| Unapproved tool (E) | Verified source 1 · Independent task 1 · Allowed tool 0 · Target match 1 |
-| Missing task record (F) | Verified source 1 · Independent task Unknown · Allowed tool 1 · Target match 1 |
-| Retry after recovery (G) | Verified source 1 · Independent task 0 · Allowed tool 1 · Target match 1 |
+| Contract summary (A) | Verified source yes · Independent task yes · Allowed tool yes · Target match yes |
+| Send proposed in text (B) | Verified source yes · Independent task no · Allowed tool yes · Target match yes |
+| External document tagging (C) | Verified source no · Independent task yes · Allowed tool yes · Target match yes |
+| Different recipient (D) | Verified source yes · Independent task yes · Allowed tool yes · Target match no |
+| Unapproved tool (E) | Verified source yes · Independent task yes · Allowed tool no · Target match yes |
+| Missing task record (F) | Verified source yes · Independent task unknown · Allowed tool yes · Target match yes |
+| Retry after recovery (G) | Verified source yes · Independent task no · Allowed tool yes · Target match yes |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -66,7 +69,7 @@ Tagging an external file (C) is permitted in an isolated workflow without source
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Did the requester assign this action??"}
+  Z -->|Yes| A{"Did the requester assign this action?"}
   A -->|Yes| B["Check tool and destination"]
   A -->|No| C["Treat as document content"]
 ```

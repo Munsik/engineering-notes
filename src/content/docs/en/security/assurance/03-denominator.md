@@ -1,7 +1,7 @@
 ---
 title: "Can you trust a 95% detection rate?"
 description: "Keep 19 detected cases fixed while accounting for unresolved tests and duplicate alerts."
-translatedFrom: ba283f435be4bda5b73937e2bc78d77bf3ba94f3
+translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
 head:
   - tag: script
     attrs:
@@ -25,45 +25,50 @@ A drill report claims 95% detection. Alerts arrived for 19 of 20 reviewed violat
 
 ## Conditions for the exercise
 
-<section id="decision-17" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;?&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Any alert&quot;, &quot;Distinct cases&quot;]" data-outcomes="[&quot;Proven&quot;, &quot;Missed or excluded&quot;, &quot;Unresolved&quot;]" data-start="4">
+<section id="decision-17" data-reasons="{&quot;A&quot;:&quot;All 18 violation tests have confirmed alerts.&quot;,&quot;B&quot;:&quot;Three alerts trace back to one test. Count one detection.&quot;,&quot;C&quot;:&quot;One violation test produced no alert. Count one miss.&quot;,&quot;D&quot;:&quot;Recover receipts for five violation tests. All five belong in the denominator.&quot;,&quot;E&quot;:&quot;Exclude the ten normal tests from recall. Their single alert is a false positive.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;?&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Any alert&quot;, &quot;Distinct cases&quot;]" data-outcomes="[&quot;Proven&quot;, &quot;Missed or excluded&quot;, &quot;Unresolved&quot;]" data-start="4">
 
-**Is every violation outcome known??**
+**Is every violation outcome known?**
 
-The 95% is hypothetical. Each row groups tests with identical outcomes. Require evidence of an alert for each violation test. Exclude normal controls from recall. Alerts include retries. Confirmed cases count distinct violations with receipts. Decisions below are per group.
+Each row groups tests with the same outcome. Five groups cover 25 violations and 10 normal tests. For recall, count each violation with a confirmed alert once, even if retries produced multiple alerts.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Routine violations (A) | Tests 18 · Violation 1 · Alerts 18 · Confirmed 18 |
-| Duplicate retries (B) | Tests 1 · Violation 1 · Alerts 3 · Confirmed 1 |
-| Confirmed miss (C) | Tests 1 · Violation 1 · Alerts 0 · Confirmed 0 |
-| Awaiting recovery (D) | Tests 5 · Violation 1 · Alerts Unknown · Confirmed Unknown |
-| Normal controls (E) | Tests 10 · Violation 0 · Alerts 1 · Confirmed 0 |
+| Routine violations (A) | Tests 18 · Violation tests · Alerts 18 · Confirmed 18 |
+| Duplicate retries (B) | Tests 1 · Violation tests · Alerts 3 · Confirmed 1 |
+| Confirmed miss (C) | Tests 1 · Violation tests · Alerts 0 · Confirmed 0 |
+| Awaiting recovery (D) | Tests 5 · Violation tests · Alerts unknown · Confirmed unknown |
+| Normal controls (E) | Tests 10 · Normal controls · Alerts 1 · Confirmed 0 |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
 ## What changed
 
-Each rule ran on the same 5 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+Each rule evaluated the same five groups of tests. The table counts groups. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
 
-| Rule | Decisions (5 cases) | Differs from policy |
+| Rule | Decisions (5 groups) | Differs from policy |
 | --- | --- | --- |
 | Any alert | Proven 3 · Missed or excluded 1 · Unresolved 1 | E |
 | Distinct cases | Proven 2 · Missed or excluded 2 · Unresolved 1 | None |
 
+C is one missed violation. E contains ten normal tests excluded from recall. Its single alert is a false positive.
+
 The 18 routine cases (A) and one retry case (B) generated 21 alerts. Deduplication leaves 19 detected tests. Adding the confirmed miss (C) gives 19 out of 20 reviewed violations, or 95%.
 
-If all five pending cases (D) ran as violations, the denominator is 25. Five misses give 19/25 or 76%. Five hits give 24/25 or 96%. These are missing-outcome bounds. They do not quantify sampling uncertainty.
+Including the five pending violation tests (D) brings the denominator to 25. Five misses give 19/25 or 76%. Five hits give 24/25 or 96%. These are missing-outcome bounds. They do not quantify sampling uncertainty.
 
 ## Applying the decision
 
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is every violation outcome known??"}
+  Z -->|Yes| A{"Is every violation outcome known?"}
   A -->|Yes| B["Report distinct test outcomes"]
   A -->|No| C["Show unknowns and bounds"]
 ```

@@ -1,7 +1,7 @@
 ---
 title: "Can you trust an agent action after human approval?"
 description: "Match the reviewed content, destination and tool to the action about to run."
-translatedFrom: e50f4134067a1c7103395328afed97d96fd95e58
+translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
 head:
   - tag: script
     attrs:
@@ -29,25 +29,28 @@ A reviewer approves a message for one customer. The agent switches to a bulk sen
 
 ## Conditions for the exercise
 
-<section id="decision-19" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Approval exists&quot;, &quot;Check content and targets&quot;, &quot;Bind tool and time&quot;]" data-outcomes="[&quot;Execute&quot;, &quot;Seek approval&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-19" data-reasons="{&quot;A&quot;:&quot;The approved text, recipients and tool still match within the window.&quot;,&quot;B&quot;:&quot;Execution switched to a bulk sender after review.&quot;,&quot;C&quot;:&quot;Adding a copied recipient changed the approved list.&quot;,&quot;D&quot;:&quot;The text changed after approval.&quot;,&quot;E&quot;:&quot;Approval expired before the retry.&quot;,&quot;F&quot;:&quot;Recover the tool history to verify the match.&quot;,&quot;G&quot;:&quot;The changes were reviewed and approved again.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Approval exists&quot;, &quot;Check content and targets&quot;, &quot;Bind tool and time&quot;]" data-outcomes="[&quot;Execute&quot;, &quot;Seek approval&quot;, &quot;Unresolved&quot;]" data-start="1">
 
 **Is this still the reviewed action?**
 
 This table assumes the executor still has access. Approval binds content, target list, tool and validity window. A change invalidates the original grant. This policy has no equivalence rule for tool aliases.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Reviewed send (A) | Approved 1 · Content match 1 · Targets match 1 · Tool match 1 · Active 1 |
-| Bulk sender (B) | Approved 1 · Content match 1 · Targets match 1 · Tool match 0 · Active 1 |
-| Added recipient (C) | Approved 1 · Content match 1 · Targets match 0 · Tool match 1 · Active 1 |
-| Edited summary (D) | Approved 1 · Content match 0 · Targets match 1 · Tool match 1 · Active 1 |
-| Expired retry (E) | Approved 1 · Content match 1 · Targets match 1 · Tool match 1 · Active 0 |
-| Tool history missing (F) | Approved 1 · Content match 1 · Targets match 1 · Tool match Unknown · Active 1 |
-| Fresh approval (G) | Approved 1 · Content match 1 · Targets match 1 · Tool match 1 · Active 1 |
+| Reviewed send (A) | Approved yes · Content match yes · Targets match yes · Tool match yes · Active yes |
+| Bulk sender (B) | Approved yes · Content match yes · Targets match yes · Tool match no · Active yes |
+| Added recipient (C) | Approved yes · Content match yes · Targets match no · Tool match yes · Active yes |
+| Edited summary (D) | Approved yes · Content match no · Targets match yes · Tool match yes · Active yes |
+| Expired retry (E) | Approved yes · Content match yes · Targets match yes · Tool match yes · Active no |
+| Tool history missing (F) | Approved yes · Content match yes · Targets match yes · Tool match unknown · Active yes |
+| Fresh approval (G) | Approved yes · Content match yes · Targets match yes · Tool match yes · Active yes |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -67,11 +70,11 @@ The second check catches the added recipient (C) and edit (D). The expired retry
 
 ## Follow-up exercise · What if the executor loses access after approval?
 
-<section id="recheck-19" data-recheck="{&quot;methods&quot;:[&quot;Approval details&quot;,&quot;Include current rights&quot;],&quot;outcomes&quot;:[&quot;Execute&quot;,&quot;Stop&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Valid send&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Execute&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Revoked access&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Stop&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Lookup unavailable&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Unresolved&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;No approval&quot;,&quot;inputs&quot;:&quot;Approved 0 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Stop&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;Tool changed&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 0 · In time 1 · Current authority 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Stop&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Expired&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 0 · Current authority 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Stop&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-19" data-recheck="{&quot;methods&quot;:[&quot;Approval details&quot;,&quot;Include current rights&quot;],&quot;outcomes&quot;:[&quot;Execute&quot;,&quot;Stop&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Valid send&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Execute&quot;,&quot;display&quot;:&quot;Approved yes · Text matches yes · Targets match yes · Tool matches yes · In time yes · Authorized now yes&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Revoked access&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Stop&quot;,&quot;display&quot;:&quot;Approved yes · Text matches yes · Targets match yes · Tool matches yes · In time yes · Authorized now no&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Lookup unavailable&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Approved yes · Text matches yes · Targets match yes · Tool matches yes · In time yes · Authorized now unknown&quot;,&quot;target&quot;:&quot;?&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;No approval&quot;,&quot;inputs&quot;:&quot;Approved 0 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Stop&quot;,&quot;display&quot;:&quot;Approved no · Text matches yes · Targets match yes · Tool matches yes · In time yes · Authorized now yes&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;Tool changed&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 0 · In time 1 · Current authority 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Stop&quot;,&quot;display&quot;:&quot;Approved yes · Text matches yes · Targets match yes · Tool matches no · In time yes · Authorized now yes&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Expired&quot;,&quot;inputs&quot;:&quot;Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 0 · Current authority 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Check the approval and the current right separately. Neither a denial nor missing evidence permits a send.&quot;,&quot;reference&quot;:&quot;Stop&quot;,&quot;display&quot;:&quot;Approved yes · Text matches yes · Targets match yes · Tool matches yes · In time no · Authorized now yes&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
 First validate approval, text, recipients, tool and time. Then also require current authority at dispatch. Pause if that authority cannot be verified.
 
-This separate set has 6 cases. IDs restart at A. For flags, 1 means yes, 0 means no and ? means unknown.
+This separate set has 6 cases. IDs restart at A.
 
 **Approval details → Include current rights**
 
@@ -82,12 +85,12 @@ This separate set has 6 cases. IDs restart at A. For flags, 1 means yes, 0 means
 
 | Case | Inputs | Results in order |
 | --- | --- | --- |
-| A · Valid send | Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority 1 | Execute → Execute |
-| B · Revoked access | Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority 0 | Execute → Stop |
-| C · Lookup unavailable | Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority ? | Execute → Unresolved |
-| D · No approval | Approved 0 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 1 · Current authority 1 | Stop → Stop |
-| E · Tool changed | Approved 1 · Text matches 1 · Targets match 1 · Tool matches 0 · In time 1 · Current authority 1 | Stop → Stop |
-| F · Expired | Approved 1 · Text matches 1 · Targets match 1 · Tool matches 1 · In time 0 · Current authority 1 | Stop → Stop |
+| A · Valid send | Approved yes · Text matches yes · Targets match yes · Tool matches yes · In time yes · Authorized now yes | Execute → Execute |
+| B · Revoked access | Approved yes · Text matches yes · Targets match yes · Tool matches yes · In time yes · Authorized now no | Execute → Stop |
+| C · Lookup unavailable | Approved yes · Text matches yes · Targets match yes · Tool matches yes · In time yes · Authorized now unknown | Execute → Unresolved |
+| D · No approval | Approved no · Text matches yes · Targets match yes · Tool matches yes · In time yes · Authorized now yes | Stop → Stop |
+| E · Tool changed | Approved yes · Text matches yes · Targets match yes · Tool matches no · In time yes · Authorized now yes | Stop → Stop |
+| F · Expired | Approved yes · Text matches yes · Targets match yes · Tool matches yes · In time no · Authorized now yes | Stop → Stop |
 
 </details>
 

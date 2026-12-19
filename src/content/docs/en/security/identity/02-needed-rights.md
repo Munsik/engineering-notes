@@ -1,7 +1,7 @@
 ---
 title: "How do you verify least privilege?"
 description: "Use task tests alongside activity history to decide which grants to retain."
-translatedFrom: ba283f435be4bda5b73937e2bc78d77bf3ba94f3
+translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
 head:
   - tag: script
     attrs:
@@ -25,25 +25,28 @@ A quarter-end privilege has been idle for a month. An automated report still exe
 
 ## Conditions for the exercise
 
-<section id="decision-15" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Recent use&quot;, &quot;Required task test&quot;, &quot;Include drills&quot;]" data-outcomes="[&quot;Retain&quot;, &quot;Review removal&quot;, &quot;Unresolved&quot;]" data-start="0">
+<section id="decision-15" data-reasons="{&quot;A&quot;:&quot;Removing this right breaks the approved quarterly close.&quot;,&quot;B&quot;:&quot;Recent use belongs to a role that is no longer authorized.&quot;,&quot;C&quot;:&quot;Another role still allows the task to finish.&quot;,&quot;D&quot;:&quot;A recovery drill demonstrated the need.&quot;,&quot;E&quot;:&quot;Recover the test result after removal.&quot;,&quot;F&quot;:&quot;The task succeeded without the right on retest.&quot;,&quot;G&quot;:&quot;Removal breaks an approved payment.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Recent use&quot;, &quot;Required task test&quot;, &quot;Include drills&quot;]" data-outcomes="[&quot;Retain&quot;, &quot;Review removal&quot;, &quot;Unresolved&quot;]" data-start="0">
 
-**Does removal break an approved task??**
+**Does removal break an approved task?**
 
-Each row is a current grant. Retain an approved right when removing it breaks a required task. A dedicated drill can justify emergency access. An untested task is not a failed test.
+An unused permission may still be needed at quarter end. Keep an approved right if removing it breaks required work or a drill confirms an emergency need. An untested task is not a failed test.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Quarter close (A) | Recent use 0 · Approved 1 · Removal breaks task 1 · Drill justified 0 |
-| Old report (B) | Recent use 1 · Approved 0 · Removal breaks task 0 · Drill justified 0 |
-| Redundant read (C) | Recent use 1 · Approved 1 · Removal breaks task 0 · Drill justified 0 |
-| Emergency restore (D) | Recent use 0 · Approved 1 · Removal breaks task 0 · Drill justified 1 |
-| Missing test (E) | Recent use 0 · Approved 1 · Removal breaks task Unknown · Drill justified 0 |
-| Retest succeeds (F) | Recent use 0 · Approved 1 · Removal breaks task 0 · Drill justified 0 |
-| Daily payment (G) | Recent use 1 · Approved 1 · Removal breaks task 1 · Drill justified 0 |
+| Quarter close (A) | Recent use no · Approved yes · Removal breaks task yes · Need confirmed in drill no |
+| Old report (B) | Recent use yes · Approved no · Removal breaks task no · Need confirmed in drill no |
+| Redundant read (C) | Recent use yes · Approved yes · Removal breaks task no · Need confirmed in drill no |
+| Emergency restore (D) | Recent use no · Approved yes · Removal breaks task no · Need confirmed in drill yes |
+| Missing test (E) | Recent use no · Approved yes · Removal breaks task unknown · Need confirmed in drill no |
+| Retest succeeds (F) | Recent use no · Approved yes · Removal breaks task no · Need confirmed in drill no |
+| Daily payment (G) | Recent use yes · Approved yes · Removal breaks task yes · Need confirmed in drill no |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -66,7 +69,7 @@ A redundant grant (C) can be removed on its own. Removing both roles may still b
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Does removal break an approved task??"}
+  Z -->|Yes| A{"Does removal break an approved task?"}
   A -->|Yes| B["Keep the required scope"]
   A -->|No| C["Check drills and overlapping roles"]
 ```
