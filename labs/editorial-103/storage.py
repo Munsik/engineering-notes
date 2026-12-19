@@ -80,3 +80,58 @@ for lic in ("basic", "trial"):
         cells[m].extend((f"{size/1e6:.1f}MB", f"{size/row['docs']:.1f}B"))
     ratios.append(f'{results["time_series"]["store_bytes"]/results["standard"]["store_bytes"]:.0%}')
 verify(7, ratios + ["| " + " | ".join([m, *cells[m]]) + " |" for m in modes])
+
+
+def table(name):
+    with (segments / (name + ".csv")).open() as stream:
+        return list(csv.DictReader(stream))
+
+
+# Resolve rows by condition, preserving run order and the original display precision.
+def pair(rows, key, convert=str):
+    assert [r["run"] for r in rows] == ["1", "2"]
+    return " / ".join(convert(r[key]) for r in rows)
+
+
+for locale in ("", "en"):
+    folder = root / "src/content/docs" / locale / "data"
+    one, = folder.glob("01-*.md")
+    two, = folder.glob("02-*.md")
+    lines = [v.replace("회", "").replace("개", "") for v in one.read_text().splitlines()]
+    second = two.read_text().replace("초", "s").replace("개", "")
+    for variant in ("default", "1s", "30s", "off"):
+        group = [r for r in table("A_refresh") if r["variant"] == variant]
+        sizes = pair(group, "store_mb_after_load", lambda v: v + "MB")
+        line, = [v for v in lines if sizes in v]
+        assert pair(group, "external_refreshes") in line and pair(group, "merges") in line
+        for r in group:
+            assert "{listed_segments_after_load} ({searchable_after_load} / {committed_after_load})".format(**r) in line
+    for row in table("B_update"):
+        if row["step"] == "round 4":  # The table prints rounds 0, 1, 2, 3 and 5.
+            continue
+        tail = f'| {int(row["docs"]):,} | {int(row["docs_deleted"]):,} | {row["store_mb"]}MB | {row["searchable_segments"]} |'
+        assert sum(v.endswith(tail) for v in lines) == 1, row["step"]
+
+    def docs(value, exact=False):
+        v = int(value)
+        if not locale:
+            return f"{v / 10000:.1f}만"
+        if exact:
+            return f"{round(v, -3):,}"
+        return f"{v/1e6:.3f}M" if v >= 1000000 else f"{v/1e3:.0f}K"
+
+    for copy in ("primary", "replica"):
+        group = [r for r in table("D2_policy_per_copy") if r["copy"] == copy]
+        assert " | ".join([pair(group, "merges"), pair(group, "merged_docs", lambda v: docs(v, True)),
+                           pair(group, "segments_after_load")]) in second
+    assert len(policies) == 8
+    for offset in range(0, 8, 2):
+        group = policies[offset:offset + 2]
+        assert " | ".join([pair(group, "merges"), pair(group, "merged_docs", docs),
+                           pair(group, "merged_mb", lambda v: f"{float(v):.0f}MB"),
+                           pair(group, "merge_io_throttled_s", lambda v: v + "s"),
+                           pair(group, "searchable_segments_after")]) in second
+    for row in table("C_snapshot"):
+        tail = f'{row["incremental_files"]} | {float(row["incremental_mb"]):g}MB | {row["total_mb"]}MB |'
+        assert tail in second, row
+    print(locale or "ko", "refresh, update, merge policy, per-copy and snapshot rows checked")
