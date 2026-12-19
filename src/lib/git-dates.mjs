@@ -5,6 +5,8 @@
 import { execFileSync } from 'node:child_process';
 
 const cache = new Map();
+const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
+export const publicationDay = (date) => calendar.format(date);
 
 const git = (args) => {
   try {

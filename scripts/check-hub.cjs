@@ -59,6 +59,18 @@ async function check(browser, lang, width) {
     await p.click('a[href="#practice"]');
     await p.waitForSelector('#practice:target');
     await fit('practice');
+    const cite = p.locator('button[data-citation]');
+    const citation = await cite.getAttribute('data-citation');
+    assert(citation.includes('Munsik Kim') && citation.includes('CC BY 4.0'));
+    assert(citation.includes(new URL(p.url()).pathname));
+    await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async s => { window.citationCopy = s; } } }));
+    await cite.click();
+    await p.waitForFunction(expected => window.citationCopy === expected, citation);
+    await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+    await cite.click();
+    const fallback = p.locator('[data-citation-fallback] textarea');
+    await fallback.waitFor({state: 'visible'});
+    assert.equal(await fallback.inputValue(), citation);
     await p.click('.hub-nav a');
     for (const [kind, count] of [
       ['experiments', 47],

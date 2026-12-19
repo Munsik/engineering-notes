@@ -1,6 +1,8 @@
 // 검색엔진과 AI agent에 보여 줄 사이트 정보입니다.
 // astro.config.mjs, src/route-middleware.ts, src/pages/rss.xml.js가 이 파일을 함께 읽습니다.
 
+export const contentLicense = 'https://creativecommons.org/licenses/by/4.0/';
+export const repositoryLicense = 'https://github.com/Munsik/engineering-notes/blob/main/LICENSE';
 export const siteUrl = 'https://munsik.github.io/engineering-notes/';
 
 // 글쓴이. JSON-LD의 author와 About 페이지(ProfilePage)에 들어갑니다.

@@ -8,6 +8,8 @@ if (en) {
   $('lang').href = '?lang=ko';
   put('lang','한국어');
   $('back').href = '../../en/search/12-context-metrics/';
+  $('takeaway').href = $('back').href + '#key-takeaway';
+  put('takeaway','See the key takeaway');
 }
 document.title = t('RAG 검색 지표 실습','RAG ranking lab') + ' | Engineering Notes';
 put('title',t('운영 DB에서 데이터 좀 조회해야 합니다',

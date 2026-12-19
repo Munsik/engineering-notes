@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
 description: "Three judges accepted 33, 29 and 20 of the same 36 answers. With the cited passages supplied, each judge agreed with human labels on 34 or 35 answers in this test."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: 7d07af28fa8964b53b42a2c7ba04ac3784d1f0db
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
@@ -24,9 +24,9 @@ Did the model ever see the missing fact? [Note 12](../12-context-metrics/) compa
 
 [Key takeaway](#key-takeaway)
 
-## Takeaways
+<span id="takeaways"></span>
 
-Here is what the results mean for running an evaluation in production. The evidence is in the sections below.
+## How the judge and its inputs affected scores
 
 1. **Do not treat judge scores as a quality number until you have validated the judge.** I scored the same 36 answers with three judge models and got 33, 29 and 20 marked correct. I labeled 72 answers by hand and checked how well each judge agreed before trusting any of them. When you change the judge model, set a new baseline and do not compare with scores from before the change. ([How far can you trust the judge?](#how-far-can-you-trust-the-judge))
 2. **Give the judge the source text the answer cited, not only the reference answer.** A judge that saw only the reference answer marked answers wrong for adding content that is in the manual, and its agreement with the hand labels ranged from 21 to 33 depending on the model. With the cited sections included, all three judges agreed on 34 or 35. In this experiment, what the judge could see mattered more than which model did the judging. ([Judging with the cited passages](#judging-with-the-cited-passages))

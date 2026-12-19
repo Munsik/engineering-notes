@@ -1,7 +1,7 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
 description: "In the 9.6.0 tests, tool execution errors appeared on tool spans and malformed arguments only on chat spans. Check caller logs for rejected requests with no trace."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: 7d07af28fa8964b53b42a2c7ba04ac3784d1f0db
 sidebar:
   label: 11. Agent traces and alerts
   order: 11
@@ -19,9 +19,9 @@ Agent Builder writes an OpenTelemetry trace for every run. Below I used the trac
 
 [Key takeaway](#key-takeaway)
 
-## Takeaways
+<span id="takeaways"></span>
 
-Here is what the results mean for monitoring agents in production. The evidence is in the sections below.
+## Which failures left traces and triggered alerts
 
 1. **The response code does not tell you that an agent failed.** When a tool failed reading a missing index, the API returned 200, the agent span was Ok, and the agent answered "the index does not exist". To know about failures, look at span status in the traces, not at responses. ([Failing on purpose](#failing-on-purpose))
 2. **A tool span alert alone is not enough. Add an alert on chat spans.** Each kind of failure landed in a different place. A runtime tool error showed on the tool span, an error from bad tool arguments showed only on chat spans, and a rejected request left no trace at all. The official tool failure example caught the runtime error but missed both argument errors. A tool span alert plus alerts on chat span errors and tokens per conversation covers both failures that reach the traces. Look for rejected requests in the caller's logs. ([Running the official example alerts on these traces](#running-the-official-example-alerts-on-these-traces))
