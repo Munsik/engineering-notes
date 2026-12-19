@@ -1,14 +1,13 @@
 ---
 title: "Elasticsearch node changes and rolling restart checks"
 description: "Before removing a node, check that the remaining nodes can elect a master and take the shards. Verify cluster health between steps."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 07. Cluster configuration
   order: 7
 ---
 
-Upgrades get a plan and an approval, but certificate replacements and node swaps are often treated as "simple jobs." Yet on the expiry date a certificate suddenly cuts communication between nodes, and removing two master-eligible nodes at once leaves the cluster unable to elect a master.
-Configuration changes that are not version upgrades also differ in impact and order from one kind to the next.
+The first node rejoins after a certificate rotation. Can you stop the second one? Check whether the remaining nodes can elect a master and which shard copies will still be available.
 
 :::note[Scope]
 - Elasticsearch 9.5.x, self-managed. The official documentation was rechecked in November 2026.

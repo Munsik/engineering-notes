@@ -1,7 +1,7 @@
 ---
 title: "What should we detect? Designing SIEM use cases"
 description: "How many downloaded records should trigger an alert? Use normal business activity to design rules for account compromise, insider data loss and AI agents that exceed their delegated authority."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -203,6 +203,8 @@ From [the lab directory](https://github.com/Munsik/engineering-notes/tree/main/l
 Requiring a linked read within 15 minutes cut detections from 7 to 3 of the 10 simulated losses. Both rules flagged 1 of the 10 other attempts in error.
 
 Test the rule by changing only the recipient account. If an approved transfer and an unauthorized one look identical, first capture the evidence that ties the destination account to the approval.
+
+If the goal is to reduce workload, all 4 investigations saved by the read requirement in this sample would have been real losses.
 
 </aside>
 

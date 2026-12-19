@@ -1,15 +1,13 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 05. Synonyms API
   order: 5
 ---
 
-You cannot put every word into the user dictionary in advance. New products, abbreviations, typos and industry jargon keep appearing while the service runs.
-But a dictionary change needs a reindex ([04](../04-korean-analysis/#what-happens-when-the-user-dictionary-changes)). You cannot reindex every time, so you need a separate way to make changes right away in production. That is search-time synonyms with the Synonyms API.
-With Nori, though, there are conditions where rules drop out without an error, or where one bad rule turns the index RED after a restart.
+A product indexed as 노트북 should also match 랩탑. Do you need to reindex? If the [Korean tokens](../04-korean-analysis/) are correct, try expanding synonyms at search time and check the original terms as well.
 
 :::note[Scope]
 - Elasticsearch 9.5.x with the analysis-nori plugin. The official documentation was rechecked in November 2026. Multiple synonym sets in one filter and the rule count setting are available from 9.5.
@@ -313,6 +311,8 @@ For `모델3` the `model` token was absent before the batch reload. Favor indivi
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn2.json)
 
 ## Decision guide
+
+One English document isolated the rule change. Replacing `notebook` with `portable` as a synonym of `laptop` added the new match and lost the old one without reindexing. The original term still matched. Korean tokenization needs a separate test. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

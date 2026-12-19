@@ -1,15 +1,13 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "Start with a small group. Verify agent health and event flow before expanding a rollout, and test connectivity during a Fleet Server outage."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 08. Fleet at scale
   order: 8
 ---
 
-Once you have thousands of Agents, every policy change affects thousands of them at the same time.
-One bad setting can stop all collection, and a certificate rotation can take Agents offline all at once.
-This article covers how to split policies, the order for rolling out changes and upgrades in stages, and what to watch when rotating certificates.
+Fleet reports a healthy Agent after a policy change, yet the latest log from its host hasn’t advanced. Check the management connection and the data path separately before rolling out to the next group.
 
 :::note[Scope]
 - Fleet, Fleet Server and Elastic Agent 9.x, written mainly for self-managed Fleet Server. The official documentation was rechecked in November 2026.

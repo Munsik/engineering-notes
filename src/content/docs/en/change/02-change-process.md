@@ -1,14 +1,13 @@
 ---
 title: "Elastic Stack change checks and rollback criteria"
 description: "Record a baseline and rollback criteria before rollout. For template changes, verify ingestion into the next backing index after rollover."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 02. Change procedure
   order: 2
 ---
 
-The time right after a change is riskier than the change itself. After a template change, nothing happens until the next rollover, and then indexing starts failing in the early morning when the new backing index is created. The upgrade finishes, and a week later one particular query gets slow.
-So treat a change as one package: plan, execute, observe and decide on rollback. The technical details for each kind of change are in articles 03 to 10.
+A template update finishes with no indexing errors. The next index won’t be created until early morning. Can you close the change now? Schedule observation and the rollback decision around the first use of the new settings.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x. The official documentation was rechecked in November 2026.
@@ -195,6 +194,8 @@ Stop changes during periods when an outage would hurt the business most. Large s
 When the change is done, add the results to the plan: actual time taken, what differed from the plan, problems found, and what to change next time. For work done once every few years, such as upgrades, this record is the only material the next owner will have.
 
 ## Decision guide
+
+The current index kept its numeric mapping after the template changed. As soon as the pipeline emitted text, indexing failed before rollover. The same input succeeded after rollover. Monitoring had to start with the pipeline change. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

@@ -1,17 +1,13 @@
 ---
 title: "How Lucene segments change inside an Elasticsearch shard"
 description: "A refresh makes new documents searchable. Reclaiming deleted space takes a merge that rewrites the segment and release of references to the old files."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 01. Segment lifecycle
   order: 1
 ---
 
-A few symptoms keep coming up in production and are hard to explain.
-You index a document and it is not searchable right away. You only ran updates and the disk grew. A merge finished and the size did not change. After a restart, a shard takes a long time to come back.
-All of them come down to how segments are created and removed inside a shard. Without that picture, settings like `refresh_interval`, the translog and force merge end up being tuned by guesswork.
-
-This article follows a segment from creation to removal at the Lucene level. Merge and force merge are covered in the [next article](../02-merge-and-force-merge/).
+You can fetch a new document by ID, but a search misses it. Later, search finds it while deleted documents still occupy disk space. The two timelines depend on when Lucene exposes a segment to readers and when it replaces the files. Once writes stop, consider [whether a force merge is warranted](../02-merge-and-force-merge/).
 
 :::note[Scope]
 - Elasticsearch 9.5.5 (Lucene 10.5.1). The official documentation was rechecked in November 2026.
@@ -282,6 +278,8 @@ The 20% comes from the default threshold at which TieredMergePolicy considers de
 Indices with `@timestamp` use LogByteSizeMergePolicy, which has no such threshold. It does not pick merges by delete ratio, so with many updates or deletes, deleted documents can stay around longer (same source, [lucene#16701](https://github.com/apache/lucene/issues/16701)). The difference between the two policies is covered in the [next article](../02-merge-and-force-merge/#there-are-two-merge-policies).
 
 ## Decision guide
+
+With periodic refresh disabled, a GET by ID found the first document while search returned zero. After an explicit refresh, search returned both documents. This test cannot establish the delay under default settings. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

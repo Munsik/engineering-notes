@@ -1,14 +1,13 @@
 ---
 title: "Finding and limiting expensive Elasticsearch queries"
 description: "Inspect long-running search tasks. Choose limits and alternatives according to the cause, such as large aggregations, deep pagination or leading wildcards."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 06. Heavy queries
   order: 6
 ---
 
-When you trace an outage on a log cluster, the cause is quite often one user's query. A terms aggregation on a field with millions of unique values over 30 days of data, or a leading wildcard that scans every index. While that one query holds search threads and heap, other users' dashboards and alerts slow down with it.
-Elasticsearch does not block these queries by default. Whether to block them, and how far, is a decision for the operator.
+Search slows down both on the last page of results and during a large aggregation. A blanket limit could block legitimate work. Match running tasks to requests to see where each one incurs its cost.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features went GA in different versions, the text says so.
@@ -169,6 +168,8 @@ GET _search
 **For long-running analysis**, send it as an async search so it does not hold a connection. Background search in Kibana also runs as async search and appears in Query activity as Async search.
 
 ## Decision guide
+
+With a result window of 1, requesting one hit succeeded and requesting two returned HTTP 400. This checks enforcement only. It cannot size a production limit or estimate aggregation cost. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

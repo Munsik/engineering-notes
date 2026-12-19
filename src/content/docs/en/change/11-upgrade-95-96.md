@@ -1,14 +1,13 @@
 ---
 title: "Five Elasticsearch upgrade checks from 9.5.7 to 9.6.0"
 description: "The 9.5.7 lab returned no deprecation warnings. Check TSDS lifecycle settings, lookup indices, pipeline size and dense_vector retrieval before moving to 9.6.0."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 11. 9.6 upgrade
   order: 11
 ---
 
-9.6 is a minor upgrade, so it is easy to treat lightly. On 9.5.7, `GET _migration/deprecations` comes back empty. The 9.6.0 release notes still list five breaking changes, and most of them change behavior right after the upgrade or at the first rollover without any setting being touched.
-The symptoms are things like deletion quietly stopping and disks filling up, or a deployment pipeline failing because of one ingest pipeline. I created objects that the changes would affect on a 9.5.7 node, started 9.6.0 on the same data path, and recorded what changed and when.
+The test cluster on 9.5.7 returned no warnings from `GET _migration/deprecations`. Is that enough to approve 9.6.0? We checked the release notes for changes that might first surface at rollover or during the next deployment.
 
 :::note[Scope]
 - Tested on December 14, 2026 on a local self-managed single node. I started Elasticsearch 9.5.7, created test objects, stopped the node and started 9.6.0 on the same data path. Security and ML were disabled. The `cluster_uuid` stayed the same and the cluster was green about 15 seconds after the 9.6.0 start.

@@ -1,15 +1,13 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 03. Storage footprint
   order: 3
 ---
 
-When someone asks to double the retention period, the first question is whether disk has to double too.
-That is when numbers like "logsdb saves 60%", "65%" or "77%" come up. All three appear in Elastic's own material, but each one is measured against a different baseline.
-Plug one of them into a sizing estimate without knowing its baseline, and you either overstate the savings for a cluster that already uses `best_compression` or plan far too conservatively.
+Can you apply a published LogsDB savings figure to today’s disk usage when you double retention? A team already using `best_compression` starts from a different baseline than one using default compression.
 
 So I loaded the same logs with five different settings and compared size, indexing cost, query latency and the `_source` you get back.
 Where storage goes inside segment files is covered in [01. Segment lifecycle](../01-segments/#measured-where-the-storage-goes), and why the comparison runs after a force merge is covered in [02. Merge and force merge](../02-merge-and-force-merge/#space-saved).

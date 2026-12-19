@@ -1,14 +1,13 @@
 ---
 title: "Planning replicas and snapshots for Elasticsearch node failures"
 description: "Set recovery time and data loss targets. Spread replicas across failure domains and test snapshot frequency and restore time against those targets."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 08. Recoverability
   order: 8
 ---
 
-The hardest moment in an incident is finding out there is no copy. If the disk fails on a node holding an index whose replicas were set to 0 to save cost, the only options left are restoring a snapshot or giving up the data ([when no copy is left in 02](../02-red-yellow/#when-no-copy-is-left)).
-Recoverability cannot be built after the failure. It is decided by everyday design and maintenance procedures.
+An accidental deletion reaches the replica. How far back can you recover, and when can the business reopen? Include the time to reconcile restored records with later writes in the recovery drill. [If no readable copy remains](../02-red-yellow/#when-no-copy-is-left), locate a recovery source first.
 
 :::note[Scope]
 - Elasticsearch 9.x, self-managed. The official documentation was rechecked in November 2026.

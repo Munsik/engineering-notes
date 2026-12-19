@@ -1,7 +1,7 @@
 ---
 title: "Who is accountable for a service account?"
 description: "Check whether a successor actually took over the workload and its credentials."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -76,6 +76,8 @@ A successful new job leaves the old credential untested (C). Rejecting the old o
 A regularly used account lacked a handover record. A quarterly job had a rotation test despite no recent production run.
 
 Record when the job succeeded with the new credential and when the old one was rejected. If both are valid during a transition, repeat the test at the cutoff before closing the change.
+
+Identify which credential completed settlement after the handover. A successful retry with the old credential leaves the new owner’s readiness untested.
 
 </aside>
 

@@ -1,17 +1,13 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
 ---
 
-Most `metrics-*-*` data streams collected by Elastic Agent are time series data streams (TSDS).
-A TSDS looks the same as a log data stream from the outside, but it builds document IDs differently and accepts a different time range. Some techniques that work for logs do not carry over.
-Fingerprint-based deduplication cannot be used, and when a collector stops for a few hours and then sends its backlog of metrics, documents for those times are rejected.
-
-This article measures these differences and covers what to adjust when you design and run metrics.
+After a collector recovers, two measurements arrive with the same timestamp. Are they from different devices or is one a retry? In a time series data stream (TSDS), check the dimensions, timestamp and accepted time range together.
 
 :::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.

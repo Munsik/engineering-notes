@@ -1,14 +1,13 @@
 ---
 title: "Collecting Elasticsearch diagnostics in an air-gapped network"
 description: "Identify what can leave the network. When diagnostics must stay on site, collect the relevant API responses locally and compare them with the incident timeline."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 09. Offline diagnostics
   order: 9
 ---
 
-Many clusters in finance, manufacturing and the public sector run on air-gapped networks. Taking a diagnostics file out requires a transfer review, and in many places it cannot leave at all. The information needed to find the cause of an outage then stays only with the customer's own staff.
-This article starts with what the support diagnostic tool collects, then covers how to gather and analyze the same information yourself when it cannot leave.
+An isolated site cannot export diagnostics during an incident. Which records must stay on site, and what approved summary can explain the timeline and impact to a support team?
 
 :::note[Scope]
 - Elasticsearch 9.x, self-managed. The official documentation and the support-diagnostics repository were rechecked in November 2026.

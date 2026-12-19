@@ -1,7 +1,7 @@
 ---
 title: "Does cutting false alarms make a rule better?"
 description: "Compare alert counts and missed violations under account-wide and job-specific exceptions."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -79,6 +79,8 @@ A scoped exception removes the scheduled close (A) and approved retry (C). Four 
 Exempting the whole account cut alerts from 8 to 4 and detections from 4 of 5 violations to 2 of 5. The narrower exception left 6 alerts and retained all 4 detections.
 
 Review every alert the exception removes. Roll it back if it hides a violation, and sample transfers that never triggered an alert separately.
+
+After withdrawing the exception, compare a routine settlement file with a test delivery to another recipient. Overnight alert volume alone cannot tell you which one returned.
 
 </aside>
 

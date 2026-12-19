@@ -1,7 +1,7 @@
 ---
 title: "When should you block an action and when should you investigate?"
 description: "Compare the options available before and after a payment settles."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -76,6 +76,8 @@ Checking stage alone rejects the emergency (C) and misses the independently conf
 A pending payment and a settled transfer triggered identical alerts. Only the pending payment could still be stopped.
 
 Ask the authorized operator to stop a confirmed violation while it is pending and verify the result. For settled funds, investigate recovery and further payments. Exclude the transfer from the blocked count.
+
+Record when the stop was requested and when it took effect. Route payments completed in between to the recovery team.
 
 </aside>
 

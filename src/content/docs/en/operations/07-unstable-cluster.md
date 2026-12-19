@@ -1,14 +1,13 @@
 ---
 title: "Investigating repeated node-left events in Elasticsearch"
 description: "Read the node-left reason on the elected master. A disconnection and a node lagging on cluster state updates call for different checks."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 07. Unstable cluster
   order: 7
 ---
 
-While nodes keep leaving and rejoining, no other problem can be solved. Every time a node leaves, replicas are rebuilt, shards move again when it returns, and search and indexing fail in between. Health swings between yellow and red, so the metrics you would use to find the cause keep moving too.
-The official documentation also says no other problem can be solved until the master is stable and node membership is fixed ([Troubleshoot an unstable cluster](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)). This article follows that order.
+The same node keeps leaving and rejoining. Did it lose its connection or fall behind applying cluster state? Start with the departure reason on the elected master and the corresponding timestamp on the node. For checks by departure reason, see [Elastic’s troubleshooting guide](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster).
 
 :::note[Scope]
 - Elasticsearch 9.x on Linux, self-managed. The official documentation was rechecked in November 2026.

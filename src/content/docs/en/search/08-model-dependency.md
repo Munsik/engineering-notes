@@ -1,15 +1,13 @@
 ---
 title: "Switching embedding models in Elasticsearch without losing relevance"
 description: "Vectors of equal length from different models can silently change rankings. Test compatible query and document embeddings in a new index before switching the alias."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 08. Model dependency
   order: 8
 ---
 
-Vector search only works when the model that embedded the documents is the model that embeds the query. When they differ, nothing errors. You get scores and results; only the ranking is wrong.
-So you cannot catch a model change through errors. You have to prevent it with design and procedure.
-Models change more often than you might expect: when you move to a better model, when you move to a smaller one for cost, and when you changed nothing but an upgrade changed the default.
+An embedding model changes. Vector dimensions match and no error appears, yet the top documents shift. How can you tell whether the new query vectors are compatible with the stored document vectors?
 
 :::note[Scope]
 - Elasticsearch 9.x. Official documentation rechecked in November 2026.

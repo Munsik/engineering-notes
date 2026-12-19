@@ -1,7 +1,7 @@
 ---
 title: "How do you know security logs are arriving?"
 description: "Find a missing event even when collector and storage totals match."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -116,6 +116,8 @@ Check clock skew and ID reuse first. Replaying F before recovering its receipt c
 Two search hits for the same ID can hide a missing event. One test even showed a search hit before the collector received the event.
 
 Record receipt and first search time for each test ID. Trace gaps along the route. If timestamps run backward, check the clocks and records before calculating latency.
+
+If an event appears later, retain the original miss and the time it first became searchable. Both matter when checking what the rule could see at execution time.
 
 </aside>
 

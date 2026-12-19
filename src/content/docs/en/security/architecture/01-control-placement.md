@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
 description: "An export was approved when the ledger released the records. Approval expired in the queue. Follow two jobs scheduled for 09:11 to decide where to check again."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -159,6 +159,8 @@ In the second configuration the receiver returned the original number. A single 
 At 09:11 the shared service rejected batch B2. Direct job P2 bypassed that check and reached the receiver.
 
 If that direct delivery is unacceptable, suspend the integration and add a check at dispatch. If the risks and costs are comparable, test the shared service first. It stopped more expired jobs in this exercise.
+
+Include receipt 27 for P2 in the budget review. It shows what still reached the destination after the shared check. Whether the business can tolerate that delivery determines which path to address first.
 
 </aside>
 

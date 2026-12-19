@@ -1,23 +1,19 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
 ---
 
-"We added vector search and the answers are off" usually starts as a question about the model. When you trace it, the cause is more often before or after the model.
-How the documents were split, whether queries that hinge on an exact string were answered by vectors alone, and whether the top results were reordered change the outcome more.
-When I took RAG to production, the parts that took longest were chunking, and choosing the text and vector weights and the reranking in hybrid search.
-
-Each section has two steps. First, what you have to decide whatever product you use and how I decide it. Then how to do it in Elastic.
+Search returns the right manual but leaves the relevant section out of the candidate list. Before switching rerankers, check the section boundaries and the first retrieval stage at which the passage disappeared.
 
 :::note[Scope]
 - Elasticsearch 9.x. Official documentation rechecked in November 2026. GA versions differ by feature, so they are noted in the text.
 - The documents are Korean, so embeddings and rerankers are limited to the Jina models on the Elastic Inference Service (EIS). ELSER is recommended for English data in the official documentation and is not covered. Deploying models on your own ML nodes is out of scope.
 - Measured on Elastic Cloud Hosted 9.5.5 (AWS Seoul region) through the Kibana console proxy. The EIS endpoint metadata showed `ap-northeast-1` (Tokyo) as the processing region.
-- The test data is a fictional internal IT operations manual I wrote: 18 documents (65 sections) and 36 queries. One query moves a metric by 0.028, so read the tables as the direction between settings, not as a benchmark that ranks models.
+- The test data is a fictional internal IT operations manual I wrote: 18 documents (65 sections) and 36 queries. Changing a single Hit@3 miss into a hit raises the mean by 1/36 (about 0.028). A rank-weighted metric can move by a different amount. Use the comparison to guide further tests, not to rank models.
 - Test code, documents and results are in [`labs/search/retrieval-layer/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/retrieval-layer).
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)

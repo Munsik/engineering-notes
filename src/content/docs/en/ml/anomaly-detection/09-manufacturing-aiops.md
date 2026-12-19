@@ -1,11 +1,13 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
 ---
+
+Production reports arrive late and the anomaly score rises. How far should automation go before anyone can distinguish a manufacturing execution system (MES) delay from a line stoppage? Draw the approval boundary between gathering evidence and acting on equipment.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. The Workflow examples target 9.5 and later. Differences in 9.4 are listed in [feature status](#feature-status).

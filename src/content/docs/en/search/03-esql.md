@@ -1,15 +1,13 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 03. ES|QL
   order: 3
 ---
 
-ES|QL is written as a pipe, so it reads like SQL and new users get results quickly.
-Yet two queries that return the same result can differ in time by a factor of hundreds. That happens when text is searched with `LIKE`, when a condition is put on a computed column, or when every column comes back whether it is needed or not.
-Most of it can be avoided once you know which conditions use the Lucene index and which ones read documents row by row.
+Two ES|QL queries look for the same incidents. One finishes sooner after a filter on a computed column moves earlier. Did any rows disappear? Compare IDs and missing values before timing the alternatives.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x. The official documentation was rechecked in November 2026. Commands went GA in different versions, so the table lists them.

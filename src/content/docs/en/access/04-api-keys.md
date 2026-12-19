@@ -1,14 +1,13 @@
 ---
 title: "Elasticsearch API key expiry and rotation when owners change"
 description: "Track the owner, expiry and consumers of each key. When ownership changes, verify that services and rules run with the replacement before invalidating the old key."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 04. API key lifecycle
   order: 4
 ---
 
-API keys are easy to create, and without an expiration they live forever. Open the API key list on a cluster that has been running for a few years, and most keys are ones nobody can explain.
-On top of that, Kibana creates far more keys for rules and workflows than people create by hand. Those keys run with the privileges of whoever saved the rule or workflow, so they have to be managed when that person leaves or their privileges change.
+An engineer transfers teams. Which ingestion jobs and scheduled rules would stop if you invalidated that engineer’s API keys today? Trace each key to its workload and test the replacement with the same task.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026.

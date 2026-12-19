@@ -1,14 +1,13 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 08. Major upgrades
   order: 8
 ---
 
-"If something goes wrong, can we go back to the previous version?" This question comes up in almost every upgrade approval meeting. The honest answer is "not as it stands." So the rollback plan has to be "move the service to a new cluster on the previous version," not "revert to the previous version," and it also has to decide what to do with the data that arrived in between.
-The procedure below starts from that assumption. Most of it applies to minor upgrades as well.
+You took a snapshot before the upgrade. How would you recover the next two hours of orders on the previous version? Budget time for a separate cluster and identify a source for replaying writes after the snapshot.
 
 :::note[Scope]
 - A self-managed upgrade from 8.19.x to 9.5.x. The official documentation was rechecked in November 2026. Only the differences are noted for ECH, ECE and ECK.

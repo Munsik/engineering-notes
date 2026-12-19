@@ -1,7 +1,7 @@
 ---
 title: "How far should an agent trust a document it reads?"
 description: "Distinguish a request found in a document from work the user actually assigned."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -76,6 +76,8 @@ Tagging an external file (C) is permitted in an isolated workflow without source
 The contract was authentic and the send tool was available. The employee had delegated only the summary.
 
 Look up the task ID and verify the delegation to send to that recipient. If the document itself serves as a formal work order, verify that the issuer can authorize that action. Hold the send if the delegation record is unavailable.
+
+For a separate delivery request, have an authorized person identify the recipient and the copy to send. Quoting the contract alone leaves both unchecked.
 
 </aside>
 

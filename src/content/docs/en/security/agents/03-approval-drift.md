@@ -1,7 +1,7 @@
 ---
 title: "Can you trust an agent action after human approval?"
 description: "Match the reviewed content, destination and tool to the action about to run."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -112,6 +112,8 @@ Look up approval and authority separately. Approving the text again cannot resto
 Two follow-up cases used the same approval. Revoking the sender’s permission changed the correct decision from allow to deny.
 
 Get a new approval if the text, recipients or tool behavior changed. Deny the send if the sender lost permission. If the permission lookup fails, hold the send until it can be verified.
+
+Show the revised recipient list and the pending action during reapproval. Reviewing the unchanged wording alone can hide the switch to bulk delivery.
 
 </aside>
 

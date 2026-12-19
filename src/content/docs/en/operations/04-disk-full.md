@@ -1,14 +1,13 @@
 ---
 title: "Recovering from Elasticsearch flood-stage write blocks"
 description: "Free disk space and check shard relocation. Elasticsearch automatically removes the write block once disk usage drops below the high watermark."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 04. Disk full
   order: 4
 ---
 
-One day every write fails with `index has read-only-allow-delete block`. The disk passed 95% and Elasticsearch made that node's indices read-only.
-Disk problems are the most common outage and also the easiest to prevent. This article covers what each watermark does, the order for clearing read-only, and what to check when disk grows for no clear reason.
+Writes fail with a `read-only-allow-delete` block. Can you retry as soon as space is available? Check disk usage, shard relocation and when the block actually clears.
 
 :::note[Scope]
 - Elasticsearch 9.x. The official documentation and known issues were rechecked in November 2026.

@@ -1,15 +1,13 @@
 ---
 title: "Sizing CPU and memory for Elastic Agent, Logstash and Fleet Server"
 description: "Measure throughput, event size, CPU and memory on representative input. Size disk buffers for the outage duration the pipeline must absorb."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 07. Collector sizing
   order: 7
 ---
 
-Resources for the collection layer often get a rough guess, buried inside Elasticsearch sizing.
-The result: Agent uses more CPU on business servers than expected, Logstash runs short on heap and loses throughput to GC, or the PQ disk fills up and input stops.
-Logstash throughput varies so much with hardware, pipelines and data that numbers from another environment cannot be used as is. Start from the official figures, then adjust by measuring with your own production data.
+The event rate is steady, yet the queue fills sooner than forecast. Which sample should you use to size CPU for normal parsing, and which tells you how much disk you need during an outage?
 
 :::note[Scope]
 - Elastic Agent, Fleet Server and Logstash 9.x. The official documentation was rechecked in November 2026.

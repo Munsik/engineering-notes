@@ -1,15 +1,13 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 02. Bucket span and data
   order: 2
 ---
 
-The bucket span sets the detection resolution, and it cannot change after the job is created.
-If you start before the data is ready, false positives from early training and from late-arriving data pile up, and the operations team stops trusting the alerts.
-This article covers how to choose a bucket span and what to do on the data side before training starts.
+Errors spike for a few minutes. Some logs arrive late. Would shorter analysis intervals, or buckets, surface the incident? Test bucket span separately from how long the datafeed waits for late events.
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Bucket spans of the prebuilt jobs come from the configuration on the main branch of elastic/kibana on GitHub.

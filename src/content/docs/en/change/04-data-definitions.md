@@ -1,14 +1,13 @@
 ---
 title: "When Elasticsearch template, mapping and pipeline changes apply"
 description: "Templates apply when an index is created. A pipeline change affects the next document that uses it. Test index creation and ingestion separately."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 04. Data definitions
   order: 4
 ---
 
-You changed a template and the data stayed the same. Or you changed a single pipeline and indexing started failing from that moment. Data definition changes take effect at different times, so the moment the person who made the change expects and the moment the impact actually shows up are different.
-That is why, for each kind of definition, you need to know when it takes effect, how to check before applying, and what else it affects. Where to edit managed assets is covered in [03](../03-managed-assets/).
+You’ve chosen [where to customize managed assets](../03-managed-assets/) and changed both the template and the pipeline. The pipeline now emits text into a numeric field. Will the first error wait until rollover?
 
 :::note[Scope]
 - Elasticsearch 9.5.x. The official documentation and API reference were rechecked in November 2026.
@@ -318,6 +317,8 @@ Running Agent at scale is covered in [Ingest 08](../../ingest/08-fleet-at-scale/
 | Transforms | Changing the definition changes what the destination index means. It is safer to create a new transform with a new destination and switch over |
 
 ## Decision guide
+
+After updating the template and pipeline, writing `pending` to the numeric `code` field returned HTTP 400. The same input returned HTTP 201 after rolling over the write alias. Queries spanning both mappings still need a separate check. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

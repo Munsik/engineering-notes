@@ -1,14 +1,13 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and results from the same searches and aggregations."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 10. Data migration
   order: 10
 ---
 
-What comes after moving the data is harder than the move itself. The document counts match, but the same query returns different results, aggregate values are slightly off, and some fields cannot be searched. The causes are usually differences in mappings and analyzers, data that arrived during the move, and date and time zone handling.
-So decide the validation method and the cutover order at the same time as you choose how to migrate.
+Document counts match after migration, but daily revenue differs. Pause the cutover and find the first day that diverges. Which records, mappings and time zone settings could account for the discrepancy?
 
 :::note[Scope]
 - The target is Elasticsearch 9.5.x. The official documentation was rechecked in November 2026.

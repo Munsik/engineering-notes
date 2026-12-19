@@ -1,14 +1,13 @@
 ---
 title: "Planning Elastic Stack changes and rollback options"
 description: "Identify the authoritative copy and recovery method for each layer, from the platform to Kibana objects. Test recovery before making irreversible changes."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 01. What changes
   order: 1
 ---
 
-Most change incidents start with "I didn't know that was there." Someone edited a template in Dev Tools, a dashboard was changed directly in production Kibana, and an ILM policy was overwritten by an upgrade with nobody having recorded the old values.
-So change management starts with deciding what can change and where the source of truth for each thing lives.
+Your index template lives in Git. Someone edited the dashboard directly in production Kibana. Which versions would you restore if the release failed? Pair each item in the change inventory with its authoritative copy and a recovery owner.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x. The official documentation and the Terraform provider repository were rechecked in November 2026.

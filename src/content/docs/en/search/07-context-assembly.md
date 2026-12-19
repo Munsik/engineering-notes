@@ -1,15 +1,13 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 07. LLM context assembly
   order: 7
 ---
 
-If you paste the top few search results into a prompt, you get a plausible answer most of the time. The problem is the rest.
-The top chunk does not contain the answer, so the model says it found nothing. You pass too much, and the model compares documents and reaches the wrong conclusion. Or content from documents the user may not see ends up in the answer.
-This step is sometimes called context engineering. These are the decisions after the retrieval layer in [06](../06-retrieval-layer/) and before the LLM.
+The production database access manual ranks near the top, but the answer omits the approval window. Where did that condition disappear between the source the user could access and the final model input? If the first candidate set lacks the answer, start with [retrieval](../06-retrieval-layer/).
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026. Agent Builder is Stack GA 9.3+.

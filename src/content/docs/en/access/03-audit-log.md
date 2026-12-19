@@ -1,14 +1,13 @@
 ---
 title: "Tracing data access with Elasticsearch and Kibana audit logs"
 description: "Run a test search and a permission change, then compare both audit logs. Check what sensitive data a request body could expose before logging it."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 03. Audit logs
   order: 3
 ---
 
-"Who looked at this data?" is a question asked after an incident. Without audit logs there is no way to answer it, and audit logs are off by default.
-Turning them on is not the end either. The volume is large, so you choose what to record, and you decide together where to keep it, for how long, and how auditors will find what they need.
+An auditor wants to know who saw a particular document. You have a sign-in event and a search request. Can you establish that the response included the document? That distinction determines what to log and how long to keep it.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026. How to enable it changed in 9.5, so both are described.

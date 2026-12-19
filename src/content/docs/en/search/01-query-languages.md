@@ -1,15 +1,13 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Check which languages the UI or API accepts. Compare counts on the same data after translating a query because field types and text analysis can change matches."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 01. Choosing a query language
   order: 1
 ---
 
-Even within one team, it is common to use KQL in Discover, Query DSL in alert rules and ES|QL in dashboards.
-That is where the trouble starts: the same condition returns different counts, or a condition built on screen has to be rewritten from scratch when it moves into an application.
-Each language is good at different things, and each Elastic feature accepts a fixed set of languages. Sorting this out first also makes it clear where the Query DSL and ES|QL tuning in the next articles applies.
+An order appears in Discover but disappears in the application. When translating a KQL filter into Query DSL or ES|QL, which field and comparison will match the same order?
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x. The official documentation was rechecked in November 2026. Where features went GA in different versions, the text says so.
@@ -211,6 +209,8 @@ The symmetric difference between result ID sets contained zero IDs in every comp
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
 
 ## Decision guide
+
+On two documents with a `keyword` field, Query DSL with an explicit match requirement and ES|QL both returned only ID `a` for team A. The comparison excludes analyzed text and KQL. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

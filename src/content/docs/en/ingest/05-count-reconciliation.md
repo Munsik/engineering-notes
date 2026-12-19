@@ -1,15 +1,13 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 05. Count reconciliation
   order: 5
 ---
 
-It happens all the time: the source system owner says "we sent it", and the ingest owner says "it never arrived".
-Monitoring and audit contracts include conditions such as "ingest rate of 99.9% or higher", but the stored document count alone cannot back that up. And if you do not know which stage dropped the data, you do not know what to fix.
-Counting at each stage and comparing over the same time range shows where data went missing. This article also covers how to count loss, duplicates and documents that were not stored.
+The sender recorded 10 events and the destination stored 10 documents. Can you report 100% coverage? Count deliveries and distinct source sequence numbers separately.
 
 :::note[Scope]
 - Elastic Agent, Fleet, Logstash and Elasticsearch 9.x. The official documentation was rechecked in November 2026.
@@ -309,6 +307,8 @@ With strict parsing, all six failures returned 400. The old `cannot be changed f
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [dlq.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/dlq.py) · [strict.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/strict.py) · [dlq-1/ignored.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/ignored.json) · [dlq-1/dlq-retry1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/dlq-retry1.json) · [dlq-2/dlq-retry2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-2/dlq-retry2.json)
 
 ## Decision guide
+
+We expected IDs 1 through 10 and indexed 10 documents. Grouping by ID with ES|QL returned 8 distinct IDs and three copies of ID 4. The fixture deliberately contained gaps and duplicates. It cannot estimate transport loss. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

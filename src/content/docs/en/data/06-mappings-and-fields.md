@@ -1,17 +1,13 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 06. Mappings and field count
   order: 6
 ---
 
-When a "field limit exceeded" error shows up, the first fix people reach for is raising `index.mapping.total_fields.limit`.
-Indexing works again for now, but fields cannot be removed from an index once it exists. After raising the limit a few times you have hundreds of indices with tens of thousands of fields each, and at that point neither the heap nor the master node can keep up.
-When you look at why fields keep growing, the cause is usually in the data. The most common one is an ID or UUID inside the field name.
-
-This article covers what one field costs, what happens when the limit is exceeded, and how to keep field count under control from the start.
+Ingestion hits the field limit. Each request ID becomes a new field name. If you raise the limit or skip indexing excess fields, which values will still be searchable?
 
 :::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.
@@ -135,6 +131,8 @@ Adding the create and first-write round trips narrows the gap to 1,131.46 / 1,03
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-dataenv.json)
 
 ## Decision guide
+
+With a field limit of 1 and only `x` mapped, adding `y` caused the write to fail. With `ignore_dynamic_beyond_limit` enabled, both values survived in the source, yet an `exists` query for `y` returned no hits. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

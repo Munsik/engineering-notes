@@ -1,17 +1,13 @@
 ---
 title: "Sizing Elasticsearch shards and bulk requests"
 description: "Estimate the primary count from volume and target shard size. Benchmark increasing bulk sizes with real documents and check for uneven writes across shards."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 04. Shards and bulk
   order: 4
 ---
 
-I often see clusters still using the primary shard count chosen on day one, years later.
-The data has grown tenfold while the shard count stayed the same, so a single shard is now hundreds of GB. Or the opposite: a data stream was created per customer or per service, and the cluster has thousands of shards.
-Shard count is hard to change once an index exists, and bulk shape is buried in client code, so nobody looks at either until something goes wrong.
-
-This article covers how to set shard count, shard size and bulk size, and measures the cost of getting them wrong.
+Larger bulk requests lengthen the queue on just one node. Should you increase the batch size again or investigate a hot shard? Trace how a single request splits across primary shards.
 
 :::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026. Written for self-managed and Elastic Cloud Hosted.

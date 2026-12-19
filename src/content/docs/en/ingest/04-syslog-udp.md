@@ -1,15 +1,13 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 04. UDP syslog
   order: 4
 ---
 
-Many firewalls, switches and security appliances still send only to UDP 514. Yet the audit requirement is "no loss".
-UDP never confirms receipt. So when the receiving side slows down or stops briefly, the sending device keeps sending without knowing, and the logs from that window are gone.
-When counts drop only at peak times and nobody knows why, this is usually the cause. This article first looks at where loss happens and how to measure it, then covers architectures that reduce it.
+A device can only send logs over UDP on port 514. The receiver reports no drops, yet fewer events were stored than sent. Where can you count datagrams that never reached the receiver?
 
 :::note[Scope]
 - Elastic Agent 9.x (Custom UDP Logs and integrations that receive syslog) on Linux receiving servers. The official documentation was rechecked in November 2026.

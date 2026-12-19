@@ -1,14 +1,13 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check version compatibility and referenced IDs before import. Run each rule with its target credentials and connector to verify delivery."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 05. Kibana objects
   order: 5
 ---
 
-Things built in the UI pile up in Kibana: dashboards, data views, rules, connectors, spaces, roles. Most were made by someone in the UI, and the only original is inside production Kibana. You export a dashboard made in development to move it to production and the import fails. The owner leaves the company and their rules stop.
-This article covers where to manage each type of Kibana object, how to move it between environments, and which settings to pin in files. CI/CD for dashboards is covered separately in [06](../06-dashboards-as-code/).
+The imported dashboard opens, but the rule shipped with it sends no notifications. Before importing again, check which references, execution privileges and connector settings made it to the target space. For versioning the dashboard itself, see [comparing deployed definitions](../06-dashboards-as-code/).
 
 :::note[Scope]
 - Kibana 9.5.x. The official documentation and Kibana API reference were rechecked in November 2026.

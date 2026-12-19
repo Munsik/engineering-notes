@@ -1,15 +1,13 @@
 ---
 title: "Elastic Agent Builder and Workflows permissions and missed runs"
 description: "Test agents and workflows with production user permissions. For scheduled workflows, monitor missing runs as well as runs that report an error."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 09. Agents and Workflows in production
   order: 9
 ---
 
-Agent Builder and Workflows work quickly in a PoC, because you build them as an admin and run them as an admin.
-In production the questions change. What does a regular user see? What happens to a scheduled workflow when the person who built it leaves? Can you restore a definition someone deleted by mistake?
-Below are those questions, checked one by one in a lab.
+An agent completes a request under an administrator’s account. Can tomorrow’s scheduled run read the same documents and save its result? Trace the execution identity, privileges and run history together.
 
 :::note[Scope]
 - Agent Builder is Stack GA 9.3+ (preview in 9.2), Workflows is Stack GA 9.4+ (preview in 9.3). Official documentation rechecked in November 2026.

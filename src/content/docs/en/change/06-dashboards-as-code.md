@@ -1,14 +1,13 @@
 ---
 title: "Deploying Kibana dashboards from Git with CI/CD"
 description: "Deploy the reviewed definition to a test space and then to production. Check data view references in each environment and compare the deployed dashboard with Git."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
 ---
 
-There is a dashboard with the same name in development, staging and production Kibana, and each is slightly different. Nobody knows who changed the production dashboard's query or when, and there is no previous state to go back to.
-With the Dashboards API going GA in Kibana 9.5, dashboards can be handled as readable JSON and applied again as is. With this API you can keep dashboard definitions in Git and deploy them with CI/CD.
+Two dashboards have the same name, but production shows a different count. Did the query change, or is it reading a different index? Fetch the dashboard through Kibana’s Dashboards API and compare it with the release in Git.
 
 :::note[Scope]
 - Kibana 9.5.x. The Dashboards API and Visualizations API are tech preview in 9.4 and GA in 9.5 ([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).

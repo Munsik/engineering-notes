@@ -1,14 +1,13 @@
 ---
 title: "Elasticsearch DLS and FLS with multiple roles"
 description: "DLS limits which documents a user can read. FLS limits the fields. Check whether another role grants unrestricted access to the same index."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 02. DLS and FLS
   order: 2
 ---
 
-Splitting indices by team keeps access control simple, but when several teams share the same logs or one search page has to find everything, splitting is hard. That is where DLS and FLS come in.
-Two questions always come up once you turn them on: does it slow things down, and is everything really hidden? Below I answer both with measurements.
+Two departments share an index. Staff should see their own department’s records, with salaries hidden even there. What do document-level security (DLS) and field-level security (FLS) change in the results and in query latency?
 
 :::note[Scope]
 - Elasticsearch 9.x. Official documentation rechecked in November 2026 ([Controlling access at the document and field level](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)).
@@ -124,6 +123,8 @@ FROM logs-app-*
 - RAG and agents: semantic search and agent tools that run with user privileges get DLS applied as is. [Search 07](../../search/07-context-assembly/#permissions) checked this the same way.
 
 ## Decision guide
+
+Each document contained `team` and `private`. The limited role exposed only `team` on team A’s document. An additional unrestricted read role exposed both fields on both teams’ documents. This comparison did not measure latency. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

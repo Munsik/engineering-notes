@@ -1,14 +1,13 @@
 ---
 title: "Preserving custom settings across Elastic integration upgrades"
 description: "Integration upgrades can replace managed templates and pipelines. Keep overrides in supported @custom components or pipelines and test them after the upgrade."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 03. Managed assets
   order: 3
 ---
 
-A few days after an upgrade, you notice that logs with 90-day retention are no longer being deleted and keep piling up. The shard settings put directly into the integration's template, and the delete phase added to the built-in ILM policy, went back to their original values during the upgrade. Sometimes a personal data masking processor added to a pipeline is gone too.
-The cause is always the same: someone edited managed assets that Elastic installs and updates. This article covers how to recognize managed assets, and where to put settings so your changes survive upgrades.
+After a package update, personal data appears unmasked in new logs. Where should a custom masking step live so it survives the next update? Identify which assets Elastic replaces and which settings your team controls.
 
 :::note[Scope]
 - Elasticsearch, Kibana and Fleet 9.5.x. The official documentation was rechecked in November 2026, and the structure of built-in templates was checked in the Elasticsearch source code (`x-pack/plugin/core/template-resources`).

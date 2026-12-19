@@ -1,7 +1,7 @@
 ---
 title: "Should a security outage stop the business?"
 description: "Decide which reads may continue and which payments must wait during an approval outage."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -76,6 +76,8 @@ An expired fallback (D) cannot authorize a read. Deny the expired payment at rec
 Denying all requests blocked the balance check (B). Allowing all requests released the pending payment (C).
 
 List the permitted fields and expiry in the outage procedure. Suspend reads when the evidence expires. After recovery, check for duplicate payments and confirm approval before releasing funds.
+
+Keep the original request ID with each queued payment. The payments team needs it to reconcile attempts on either side of the outage.
 
 </aside>
 

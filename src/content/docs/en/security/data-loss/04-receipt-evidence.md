@@ -1,7 +1,7 @@
 ---
 title: "Does a successful transfer prove a data leak?"
 description: "Separate sender success from receipt, access and onward sharing."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -113,6 +113,8 @@ These seven cases are separate from the first set. Join request IDs to receipts 
 One file was stored without a success signal from the sender. A receipt for a different version could not establish delivery of this copy.
 
 Restrict further sharing of copies matched by recipient account, version and receipt ID. If policy requires reporting attempts, report promptly and update the storage status as evidence arrives.
+
+A receipt still leaves viewing and resharing unconfirmed. For each extension of the initial report, record when the supporting evidence arrived and which action it establishes.
 
 </aside>
 

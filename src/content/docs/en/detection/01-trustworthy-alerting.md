@@ -1,15 +1,13 @@
 ---
 title: "Diagnosing missing Kibana alerts from data to delivery"
 description: "Check data arrival, rule execution and connector delivery separately. Monitor missing input and failed runs so silence has a clear meaning."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 01. Silence you can trust
   order: 1
 ---
 
-No alert tells you nothing on its own. Sometimes there really is no problem. But it is just as quiet when ingest has stopped and there is nothing to evaluate, when the rule is failing on every run, or when the chat integration is broken and notifications never leave Kibana.
-When you trace "why didn't we get an alert?" after an incident, it is almost always one of these.
-Below I split silence into five causes and show how to cover each one with a rule setting or a watchdog rule. Every case was reproduced in a lab by creating the failure on purpose.
+An application emits an error, but the on-call engineer hears nothing. Can you find the event, the rule execution that should have seen it and a delivery receipt? The first gap tells you where to test next.
 
 :::note[Scope]
 - Kibana 9.x Classic Alerting (today's rules, connectors and actions). Official documentation rechecked in November 2026. What changes when you move to Universal Alerting, GA in 9.6, is in [02](../02-universal-alerting/).

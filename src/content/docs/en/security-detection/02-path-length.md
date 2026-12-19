@@ -1,7 +1,7 @@
 ---
 title: "Does a longer attack path mean greater risk?"
 description: "Choose between a scheduled report with four handoffs and a payroll read with just one."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -77,6 +77,8 @@ The grant (C) and its use (D) have identical paths and privilege changes. The le
 The four-step route was approved. The support account used existing access to read payroll data outside its remit.
 
 Match the job ID to the ledger audit log to establish who read which fields. If the goal is to prevent the first read, review unused new grants for revocation too.
+
+Separate the number of systems traversed from the payroll fields actually read. Until you identify those fields, the extent of exposure remains unknown.
 
 </aside>
 

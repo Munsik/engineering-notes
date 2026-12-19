@@ -1,7 +1,7 @@
 ---
 title: "When does a security exception become a risk?"
 description: "Identify when an exception must stop before expiry and what a renewal requires."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -77,6 +77,8 @@ E and F are both on their third renewal with five days left. Only F has a fresh 
 Three exceptions had three days left. Only one had evidence of the previous day’s reconciliation.
 
 Match the transaction list to the review record. If the record is unavailable, hold the exception until you recover the evidence and reassess. If the review was skipped, assess the affected period as well.
+
+If the reconciliation was late, record when it actually finished. Timely checks and eventual cleanup answer different audit questions.
 
 </aside>
 

@@ -1,15 +1,13 @@
 ---
 title: "Daily Elasticsearch cluster health checks and alert thresholds"
 description: "Start with impacts in the health report. Compare current heap, GC, disk usage and shard count with their recent trends to spot changes early."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 01. Daily checks
   order: 1
 ---
 
-Most outages do not arrive suddenly. Heap climbs over several weeks, disk fills a little every day, and the shard count grows with every rollover.
-The trouble is that nobody is watching these signs. When you open the monitoring screens after an outage, the signs were usually there weeks earlier.
-This article covers what to look at, against which thresholds, and how often.
+Heap usage is high during the morning check. Does the baseline rise after garbage collection, and do client requests queue at the same time? The answers determine what to investigate.
 
 :::note[Scope]
 - Elasticsearch 9.x. The official documentation was rechecked in November 2026.

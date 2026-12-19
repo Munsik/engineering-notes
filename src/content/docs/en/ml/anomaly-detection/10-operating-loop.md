@@ -1,15 +1,13 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 10. Operating loop
   order: 10
 ---
 
-A few months after anomaly detection goes live, one of two things usually happens. Alerts pile up and nobody opens them, or the team keeps raising the score threshold to cut false positives until real incidents slip through as well.
-Both have the same cause: the verdicts people make never go back into the job. Nobody records which alerts were false positives, so nobody knows what to fix.
-[06](../06-operations/) covered what to do before turning on alerts, and [09](../09-manufacturing-aiops/) covered the path from an alert to a Workflow and a Case. This article is about the loop you keep running once the jobs are live.
+Raising the threshold cuts the page count. Did it also hide a real incident? Match the suppressed cases to earlier investigations before deciding whether to keep the change. Flag gaps from [stalled jobs](../06-operations/) and keep evidence of the action taken, such as the [manufacturing approval record](../09-manufacturing-aiops/).
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. I checked the official documentation and API reference again in November 2026.
@@ -308,6 +306,8 @@ The old 2/5 is the confirmed share among all alerts. Count planned as complete a
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [verdict1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict1.json) · [verdict2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict2.json)
 
 ## Decision guide
+
+Across these five alerts, the confirmed-positive share would be 2/5 if both unresolved cases were false positives and 4/5 if both were true positives. This range excludes incidents that generated no alert. To assess misses, compare against a separate incident ledger.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

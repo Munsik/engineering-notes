@@ -1,15 +1,13 @@
 ---
 title: "Capacity limits when running hundreds of Elasticsearch ML jobs"
 description: "Check job slots, available memory and concurrent openings separately. Compare memory usage for many jobs with one partitioned job on the same data."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 11. Many jobs
   order: 11
 ---
 
-Create one job per service or per machine and you soon have hundreds. From that point the number of jobs drives operations more than how well any single job is built.
-Jobs fail to open because the ML nodes have no room, it takes minutes for every job to be reassigned after a restart, and Kibana shows only some of the jobs. None of this shows up while you have a few dozen jobs.
-[03](../03-memory-and-scale/) covered the memory of a single job. This article measures what happens as the job count grows and looks at when to combine jobs and when to split them.
+Some anomaly detection jobs fail to open after a restart. Even with spare memory, placement constraints or concurrent opening limits can delay them. Identify the binding constraint before adding capacity. [Estimating model memory](../03-memory-and-scale/) is the first placement check.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. I checked the official documentation and settings reference again in November 2026.

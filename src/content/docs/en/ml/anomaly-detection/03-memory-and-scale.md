@@ -1,15 +1,13 @@
 ---
 title: "Estimating model_memory_limit and node capacity in Elasticsearch ML"
 description: "Estimate memory from the number of distinct split values as well as job count. Check actual usage and model pruning when sizing ML nodes."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 03. Memory and scale
   order: 3
 ---
 
-As the number of jobs or the cardinality of split fields grows, memory is the first limit you hit.
-Models stay in ML node memory while a job is open. When a model reaches its limit, there is no error. Detection quality just drops, which is hard to notice unless you watch for it.
-From the business side, that means "nothing was wrong" and "we never looked at the new entities" look the same. So settle memory before you scale up.
+The job count hasn’t changed, but model memory has grown since a service came online. How many more entities would the model track if you split by user instead of host?
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026.

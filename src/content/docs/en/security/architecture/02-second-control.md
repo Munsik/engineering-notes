@@ -1,7 +1,7 @@
 ---
 title: "What does a second security control actually add?"
 description: "Count the routes a second control adds and the ones both controls miss."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -115,6 +115,8 @@ In the follow-up, weigh the loss avoided in C against disruption in F and operat
 In the follow-up it blocked 1 additional violation out of 6 and 1 of 2 legitimate transfers. A missing record left the outcome of 1 violation unresolved.
 
 Match both logs by request ID and recover the missing entry. Ask the business owner whether the additional loss avoided would outweigh disruption and operating costs. Retest if the routes change.
+
+In the follow-up exercise, C and F present identical inputs to both controls but require opposite business decisions. The cost of catching C includes reprocessing the legitimate request F.
 
 </aside>
 

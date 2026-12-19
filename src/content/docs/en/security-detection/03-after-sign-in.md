@@ -1,7 +1,7 @@
 ---
 title: "What can a successful sign-in tell you about account takeover?"
 description: "Which records matter when someone uses a new privilege to read settlement files after a successful sign-in?"
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -114,6 +114,8 @@ A person may continue work across sessions. Trace unmatched reads separately and
 A familiar device was used to read another branch’s records. In a separate test, a read just 2 minutes after a grant belonged to a different session.
 
 Match the grant approval to the read session and confirm the change with the owner through a separate channel. A session change weakens the link, but a reported loss still warrants checking what was read.
+
+A traveler can confirm a sign-in without authorizing a change in branch access. Hand off the confirmed event and the outstanding access review separately.
 
 </aside>
 

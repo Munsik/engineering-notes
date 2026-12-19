@@ -1,15 +1,13 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose the scope first, from one alert to an entire policy. Test whether an alert that starts during maintenance and stays active triggers a later notification."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 03. Pausing notifications
   order: 3
 ---
 
-During a deployment or a maintenance task you pause notifications for a while. There are several ways to do it, and they differ in what they stop, how they end and what they leave behind.
-If the method you pick stops more than you expect, outage notifications unrelated to the work go missing too. If you use a method with no end time and forget to lift it, notifications keep going missing afterwards, and almost nothing on screen tells you.
-I put all five pauses on the same rule and action policies and checked where notifications went while each pause was active and after it ended.
+You want to silence one service for an hour during deployment. Will a failure in another service in the same space still page someone? Check what happens to alerts that remain open past the end of maintenance, too.
 
 :::note[Scope]
 - Measured on Elastic Cloud Hosted 9.6.0 on December 14, 2026. I used the same rule and action policies as the [second experiment in 02](../02-universal-alerting/#second-experiment), ran a separate maintenance window test from 09:22, from 11:33 ran another one on whether an alert snooze also stops a newly opened alert and on what Indefinitely and Unsnooze record, and from 14:27 ran one more on whether a `group_hash` scope stops the recovery notification of an alert that closed inside the window. Times in the text are UTC. The official documentation was rechecked the same day.

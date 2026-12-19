@@ -1,15 +1,13 @@
 ---
 title: "Checking notification gaps during Kibana Universal Alerting migration"
 description: "Run the old and new rules on the same input. Compare state transitions and action delivery when a service stops reporting and when it returns."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2
 ---
 
-Universal Alerting became GA in Stack 9.6. On Elastic Cloud Hosted 9.6.0 it is on by default, and the Alerting menu in Observability switches to the new pages. Existing Classic rules keep running.
-Moving to it is less about rewriting rules and more about redesigning the notification path. In Universal Alerting a rule does not send notifications. An action policy calls a workflow, and the workflow sends them. If any link in that chain is wrong, the alert stays open on screen while nothing reaches the people on call.
-Below are the results of running a Classic rule and Universal Alerting rules on the same data, side by side, to see where the behavior differs and where notifications get lost.
+A Classic rule and a Universal Alerting rule both open an alert for the same event. Only one sends a message. In the 9.6.0 test, we checked alert state separately from the action policy governing delivery.
 
 :::note[Scope]
 - Measured twice on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The first test compares Classic and Universal Alerting side by side. The [second experiment](#second-experiment), from 08:29, covers frequency, severity conditions, `resolve` and watchdog rules. Times in the text and screenshots are UTC. The official documentation was rechecked the same day.

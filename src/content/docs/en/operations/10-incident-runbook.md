@@ -1,14 +1,13 @@
 ---
 title: "The first 30 minutes of an Elasticsearch incident"
 description: "Establish service impact and capture transient evidence such as hot threads and running tasks before restarting. Choose mitigation based on the symptoms."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 10. First 30 minutes
   order: 10
 ---
 
-When an outage hits, the first thing everyone wants to do is restart nodes. Often a restart does make the symptom go away. The problem is that the information that would explain the cause goes away with it. Hot threads, running tasks and memory state cannot be seen again after a restart, and the same outage comes back the following week.
-This runbook puts the diagnostic procedures from 01 to 09 in the order of an incident. The order and the time split are the way I do it.
+Search requests are backing up and someone proposes a restart. Which evidence would disappear? If the impact leaves no time to wait, assign one responder to recovery and another to capture what is still available.
 
 :::note[Scope]
 - Elasticsearch 9.x, self-managed. The official documentation was rechecked in November 2026.

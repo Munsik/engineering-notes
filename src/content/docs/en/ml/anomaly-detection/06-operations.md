@@ -1,15 +1,13 @@
 ---
 title: "Monitoring Elasticsearch anomaly detection jobs and datafeeds"
 description: "Monitor job health separately from anomaly alerts. When results stop, check datafeed status, missed data and model memory limits."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 06. Operations checklist
   order: 6
 ---
 
-Anomaly detection jobs fail quietly. If a datafeed stops or a job hits its memory limit, results simply stop appearing, and unless you check, that looks the same as "no anomalies".
-And if you turn on alerts without validating first, the false positives of the first few weeks go straight out as notifications, and the operations team stops trusting the job.
-This article covers the order in which to validate, alert, change and recover when you put a job into production.
+There have been no anomaly scores since yesterday. Is the service stable? Compare the last processed bucket with the newest source event before interpreting the silence.
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features became GA in different versions, the text says so. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I measured how the rule evaluates results in 9.6, and how Alert delay behaves, on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The requests are in [`labs/anomaly-detection/alert-ingested/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested).

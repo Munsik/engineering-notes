@@ -1,15 +1,13 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 06. Flow dashboard
   order: 6
 ---
 
-When ingest drops, the first question is always "where is it stuck?"
-The fix is completely different depending on whether the source sent less, Agent could not read it, Logstash fell behind or Elasticsearch rejected it. But the metrics for each stage are scattered across different screens, which makes them hard to compare at a glance.
-This article first looks at how far the built-in screens go, then builds a flow dashboard that puts every stage's metrics on one screen, plus alerts for gaps.
+Indexing falls while the source rate holds steady. Is the Agent falling behind on file reads, or is Logstash waiting on its output? Align input, output and queue depth on the same timeline.
 
 :::note[Scope]
 - Kibana, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.

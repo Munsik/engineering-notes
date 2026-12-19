@@ -1,15 +1,13 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
 description: "In the 9.6.0 tests, tool execution errors appeared on tool spans and malformed arguments only on chat spans. Check caller logs for rejected requests with no trace."
-translatedFrom: 7d07af28fa8964b53b42a2c7ba04ac3784d1f0db
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 11. Agent traces and alerts
   order: 11
 ---
 
-Agents fail quietly. When a tool returns an error, the agent reads it, answers "I couldn't find it", and the response code is 200. When the model builds bad tool arguments, it retries on its own a few times and ends after spending tokens.
-The evaluation in [10](../10-rag-evaluation/) measures quality with a fixed question set, but the failures and cost from real user questions only show up in the run records.
-Agent Builder writes an OpenTelemetry trace for every run. Below I used the traces from the evaluation runs in 10, plus traces from runs I made fail on purpose, to check alert rules and the dashboard.
+An agent says it found nothing and returns HTTP 200. Was the result empty, or did argument validation fail before the tool ran? Complement the [fixed evaluation set](../10-rag-evaluation/) by tracing one live request.
 
 :::note[Scope]
 - According to the official documentation, trace settings apply per space from 9.5.5, and the privacy settings that record conversation titles and user details were added in 9.6. Official documentation rechecked in December 2026 ([Collect traces](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces), [Create alerts](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts), [Traces overview dashboard](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/agent-traces-dashboard)).
@@ -27,7 +25,7 @@ Agent Builder writes an OpenTelemetry trace for every run. Below I used the trac
 2. **A tool span alert alone is not enough. Add an alert on chat spans.** Each kind of failure landed in a different place. A runtime tool error showed on the tool span, an error from bad tool arguments showed only on chat spans, and a rejected request left no trace at all. The official tool failure example caught the runtime error but missed both argument errors. A tool span alert plus alerts on chat span errors and tokens per conversation covers both failures that reach the traces. Look for rejected requests in the caller's logs. ([Running the official example alerts on these traces](#running-the-official-example-alerts-on-these-traces))
 3. **Tokens are both a cost and a failure signal.** The conversation that failed on bad arguments called the model 13 times and used close to six times the median of all 150 conversations (20,218). One tokens-per-conversation alert catches both runaway cost and repeated failure. Traces were also enough to count cost: the chat span token totals matched the agent usage in the workflow records exactly. ([Seeing run cost](#seeing-run-cost))
 4. **Do not use the official example thresholds as they are.** The 256,000 tokens per conversation and 20 runs conditions never fired in this lab. Measure the token distribution of normal conversations in your own environment first and set the threshold at a few times that.
-5. **How often you get notified depends on the time window and action frequency, not on the query.** The same row continued the same alert instead of creating a new one, and the alert recovered only after the 1-hour time window passed. If you notify only on status change, a repeat of the same failure within that hour goes unnoticed. If you need to hear about every failure, put the failure count in the message and notify on every run, or shorten the time window. ([How the rules actually fire](#how-the-rules-actually-fire))
+5. **Check alert state and message delivery separately.** Repeated matches within the one-hour lookback kept one alert active. The test had no notification action. ([How the rules actually fire](#how-the-rules-actually-fire))
 6. **Default traces are good for cost and latency, and stop there.** With the default settings, prompts are not recorded, agents and tools you created show as `custom` instead of their names, and IDs are hashes. The prebuilt dashboard has no panel for model call errors either. To go from an alert to the actual conversation and find the cause, you have to turn on name and ID recording. If you also turn on content recording, read access to the data stream becomes read access to conversations, so decide privileges first. ([What the traces record](#what-the-traces-record), [The prebuilt dashboard](#the-prebuilt-dashboard))
 
 ## What the traces record
@@ -149,10 +147,12 @@ The official documentation says ES\|QL rules have no option to exclude matches f
 
 - In the first five runs, each rule logged `new-instance` once and `active-instance` five times.
 - There was one alert document per instance, and `kibana.alert.consecutive_matches` rose to 5. The tool failure rule's instance ID was `execute_tool custom`, and the tokens-per-conversation rule's was the conversation hash.
-- The same row did not create a new alert. The same alert stayed active. How many notifications go out depends on the action frequency. Sending only on status change sends one. Sending on every run sends 60 in an hour.
+- The first 5 runs created one alert. A match every minute with actions scheduled on every run would give 60 opportunities in an hour. Only delivery records can establish how many messages arrived.
 - The alert reason text counts matching rows. The 2 tool failures were grouped into one row, so the reason said 1. To see the failure count, put the `failures` value from the query result into the action message.
 
-I also checked recovery. The last tool error span was at 00:39:57. The tool failure alert started at 00:47, logged `active-instance` 53 times, and recovered at 01:40:05, on the first run after the error left the 1-hour time window. The tokens-per-conversation alert recovered a minute later. The time window is how long an alert stays open. If you notify only on status change, one failure keeps the alert open for an hour and then closes it, and if the same failure happens again in that hour, the same alert continues without a new notification. If you need to know about every new failure, status changes are not enough. Put the failure count in the message and notify on every run, or use a shorter time window. As the official documentation explains, a time window shorter than the check interval leaves gaps between runs, so do not set the two too close.
+The final tool error occurred at 00:39:57 and the alert opened at 00:47. The [run record](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) shows 53 `active-instance` events and recovery at 01:40:05, the first check after the error left the one-hour window. The conversation token alert recovered a minute later. The time an alert stays open depends on the first match and the last error, even with a fixed lookback.
+
+If each failure needs a response, reconcile source event IDs with delivery receipts. Sending only on status changes can hide errors folded into an open alert. Sending on every run can repeat the same error. A lookback shorter than the check interval leaves gaps.
 
 ## The prebuilt dashboard
 

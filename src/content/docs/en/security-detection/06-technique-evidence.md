@@ -1,7 +1,7 @@
 ---
 title: "Do more ATT&CK mappings mean broader detection coverage?"
 description: "Report technique mappings, test runs, rule matches and confirmed alert delivery separately."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -75,6 +75,8 @@ The rule missed transfer B. Delivery failed after a hit in E. Restore D was neve
 The exercise lists 8 mappings across 6 behaviors. It marks 5 tests as run and confirms alert delivery for 2 of those 5. One had no mapping.
 
 Match rule results to delivery records by test ID. Fix and retest the missed rule match and the delivery failure separately. Schedule the test that never ran. Recover the missing receipt before classifying the retry.
+
+Assign the unrun case to the test owner and the missing receipt to the delivery owner. Each needs different evidence before a retest.
 
 </aside>
 

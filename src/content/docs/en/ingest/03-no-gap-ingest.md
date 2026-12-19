@@ -1,15 +1,13 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 03. Gap-free ingest
   order: 3
 ---
 
-In many environments, logs go missing for a few minutes every time a collector is upgraded or reconfigured.
-Security monitoring and audit requirements say "no gaps", yet neither Logstash nor Elastic Agent has a clustering feature that ties several instances into one. A request to "cluster our Logstash nodes" cannot be solved with a feature. It has to be solved with architecture.
-This article first sorts out where gaps appear, then covers architecture patterns that fit each kind of source and the upgrade procedure.
+You stop one collector and new logs arrive through another. What happened to the events queued on the stopped collector? Reconcile the handoff and check again after the original collector recovers and drains its queue.
 
 :::note[Scope]
 - Elastic Agent, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.

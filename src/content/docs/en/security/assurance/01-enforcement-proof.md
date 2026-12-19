@@ -1,7 +1,7 @@
 ---
 title: "Does a configured policy prove that a control worked?"
 description: "Apply the limit in force for each order and compare the expected decision with the actual decision and final write."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -115,6 +115,8 @@ Check whether an unrelated failure also prevented fulfillment. Agreement for an 
 One denied order was saved. In another test, the system approved and saved 110 against a limit of 100. The records agreed on the wrong outcome.
 
 Match the limit, decision and final write for the same order, attempt and policy version. Pause downstream processing for improper orders. Keep unverified cases out of the count until the ledger is available.
+
+For an order that persisted after a denial, give the correction team the order ID and version so they can check whether downstream processing used it.
 
 </aside>
 

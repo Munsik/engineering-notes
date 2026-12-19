@@ -1,17 +1,13 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 05. Old data
   order: 5
 ---
 
-"We look at the last two weeks often, a year of data now and then, and three years only for audits." Most log retention requirements sound something like that.
-Keeping everything on hot node NVMe with replicas costs too much. Keeping old data only as snapshots means every audit request starts with a restore.
-Data tiers and searchable snapshots fill that gap. Handle frozen data carelessly, though, and dashboards and detection rules slow down or partly fail.
-
-This article covers how to split data across tiers, how to query old data, and what to watch out for along the way.
+People rarely open last month’s logs, but a detection rule reads them every hour. If you move those logs to a cheaper tier, can the rule finish before its next run?
 
 :::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.

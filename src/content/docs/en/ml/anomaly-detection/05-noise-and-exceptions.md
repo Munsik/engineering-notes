@@ -1,15 +1,13 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Consider rules and filter lists for recurring exceptions and calendars for scheduled maintenance. Check the effects on results and model updates separately."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 05. Noise and exceptions
   order: 5
 ---
 
-If you cannot keep noise under control, the people receiving alerts start ignoring them, and real anomalies get buried along with the noise.
-Pick the wrong way to remove noise, though, and the results look clean while the model keeps learning the wrong thing, or anomalies you needed to see disappear too.
-This article covers how to sort noise by cause and how to pick the right fix for each cause.
+A maintenance window recurs every week. One host also produces high values on ordinary days. If you apply the same exception to both, what happens to unrelated incidents and future learning?
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation and API reference were rechecked in November 2026.

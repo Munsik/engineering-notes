@@ -1,7 +1,7 @@
 ---
 title: "When should you correlate events instead of using one alert?"
 description: "Separate a confirmed violation from a sequence that needs two records."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -78,6 +78,8 @@ A sequence alone drops the confirmed transfer (A) and defers the violation with 
 One transfer was a confirmed violation without an earlier change record. A different transfer occurred just 2 minutes after a change, but the job IDs differed.
 
 Test direct evidence and correlated signals separately. For a sequence, verify the job ID and event order, then choose a time window using delays observed in that workflow.
+
+When earlier evidence arrives late, link it to the same operation and update the existing case. Opening another violation for the same transfer inflates the workload.
 
 </aside>
 

@@ -1,15 +1,13 @@
 ---
 title: "When to force merge an Elasticsearch index"
 description: "Consider force merge only after writes stop. Merging to one segment can temporarily require up to three times the shard size in free space."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 02. Merge and force merge
   order: 2
 ---
 
-Here is a pattern I see often. Someone hears that too many segments slow down search, so they schedule a force merge every night.
-On an index that is still being written to, that force merge briefly triples disk usage, makes every snapshot upload the whole index again, and eventually leaves segments whose deleted documents never get cleaned up.
-Elasticsearch handles merges on its own, so most of the time there is nothing to do. But to know when to step in and when to leave it alone, you need to understand how merging works.
+A nightly job would force each shard down to one segment. Late logs still arrive in the target index. Can you count on the space savings measured on an index that no longer accepts writes?
 
 What segments are and why they pile up is covered in [01. Segment lifecycle](../01-segments/).
 
@@ -257,9 +255,9 @@ flowchart TD
 | Nodes whose disk is already highly used | Calculate free space before a force merge. Merges are not started near flood stage, so once merges fall behind, indexing slows down too |
 | Suspecting merges are slowing indexing | Look at `indexing.throttle_time_in_millis`, `merges.current` and `merges.total_throttled_time_in_millis` together. Start by lengthening the refresh interval and adjusting bulk size |
 
-On a node held back by the merge disk watermark, a force merge never finishes either. On a local 9.5.5 node, once free disk fell below the threshold (95%), new merges queued up and the `_forcemerge` request kept waiting without a response. The log warned every 5 seconds that there was not enough disk space to start merges, and lowering the threshold let the queued merges run immediately (measured). Since a force merge task cannot be cancelled, check the disk before running it.
+Watch the direction of the disk threshold. On the local 9.5.5 node, insufficient free space held up the `_forcemerge` request and produced warnings every 5 seconds. [Experiment F’s example](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console) raises the permitted **used** percentage from 95% to 99% and changes the headroom cap. The two changes prevent attributing the effect to either one alone. Copying these settings into production risks filling the disk. Finish writes and secure free space first.
 
-Calculate free disk like this: the number of shards force merged at once on a node equals the `force_merge` thread pool size. So the free space needed is "largest shard on that node x 3 x `force_merge` thread pool size". If you changed the pool size, use that value. A 16-vCPU node has a pool size of 2, so with 50GB shards it needs 300GB (example values).
+The `force_merge` thread pool size limits concurrency on a node. A conservative space budget assumes every worker handles a shard as large as the largest one and reserves three times that size per worker. With a pool of 2 and 50GB shards, that gives 300GB. Actual additional usage depends on concurrency and segment layout. Leave room for unrelated writes as well.
 
 ## References
 

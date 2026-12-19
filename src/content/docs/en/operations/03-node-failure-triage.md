@@ -1,14 +1,13 @@
 ---
 title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
 description: "Align Elasticsearch, JVM and OS logs at the time of exit. A circuit breaker can return HTTP 429 while the node is still running."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 03. Node failures
   order: 3
 ---
 
-A common question is "the node restarted, but there is nothing in the Elasticsearch log." The missing clue is itself a clue. It usually means the process did not stop on its own but was killed from outside.
-So first work out how the node stopped, and if it is a memory problem, narrow down the cause.
+A node restarts with no final error in the Elasticsearch log. Which timestamps can distinguish a JVM exit from an operating system termination?
 
 :::note[Scope]
 - Elasticsearch 9.x on Linux. The official documentation was rechecked in November 2026.

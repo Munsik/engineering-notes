@@ -1,7 +1,7 @@
 ---
 title: "What does network segmentation protect?"
 description: "Separate denied direct connections from requests handled by an approved intermediary."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -76,6 +76,8 @@ The reader check rejects the revoked service (D). With a missing mandate (F), al
 The direct connection was denied in the exercise. Both branch reports used the same service account and network route.
 
 Link each request ID to the original caller and the branch queried. The network denial establishes that this direct request was blocked. For branch isolation, verify that only the authorized report returns data.
+
+Keep the requester fixed and change only the branch. If both requests fail, ordinary work is blocked and the test cannot establish whether branch restrictions work.
 
 </aside>
 

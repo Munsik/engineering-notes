@@ -1,13 +1,13 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
 description: "The right manual ranked first. Why did the answer omit the default access period? Calculate six metrics from Elasticsearch results and check which facts reach the model."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
 ---
 
-“I need to look up some data in the production database.”
+“I need to look up some data in the production database.” Would you judge this search by the manual’s rank or by the facts that actually reach the model?
 
 In [note 07](../07-context-assembly/), the top three results all came from the production database access manual. The answer cited the manual but left out **the four-hour default access period**.
 

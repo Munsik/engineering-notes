@@ -1,16 +1,13 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Check what each detector measures and which entities it compares. These 12 examples show why the splits and noise controls vary by scenario."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
 ---
 
-Elastic ships quite a few prebuilt anomaly detection jobs with Kibana (supplied configurations). If your data matches, you can create them with one click.
-I opened each of those configurations on GitHub and summarized them: what each job is meant to watch, why it uses those detectors and splits, and how it handles noise.
-Adapt the field names and numbers to your own environment.
-For an example that picks and combines these jobs for one business environment and continues through the response after an alert, see [article 09, AIOps for a factory production network](../09-manufacturing-aiops/).
+Overall traffic is steady, yet one host has stopped receiving requests. Which built-in Kibana jobs could see the change? Start with what each detector counts and how it groups the observations. The [manufacturing example](../09-manufacturing-aiops/) covers signals that need custom jobs.
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the main branch of [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) on GitHub in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The `low_count` detector was checked in the Kibana module definitions on Elastic Cloud Hosted 9.6.0 on December 14, 2026.

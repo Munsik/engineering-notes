@@ -1,15 +1,13 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 02. Where to parse
   order: 2
 ---
 
-"Logs are coming in, but the fields are empty" is usually a parsing problem.
-The harder case is when documents that fail parsing disappear without a trace. The counts do not match, and yet nothing shows up on any error screen.
-This article covers how to decide where to parse, where documents that fail parsing go, and how to check on them.
+One log is searchable with a missing field. Another with the same format is missing altogether. Replay each original record and follow it through parsing and indexing to locate the first difference.
 
 :::note[Scope]
 - Elasticsearch, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
@@ -165,6 +163,8 @@ Recovery reached 100% while all 60 historical failures remained both times. Chec
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [failure1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json) · [failure2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json)
 
 ## Decision guide
+
+A pipeline writing `pending` into a numeric field caused the whole document to fail. In a separate test, ignoring fields beyond the mapping limit preserved the source but left the extra field unsearchable. The two failures call for different replay sets. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

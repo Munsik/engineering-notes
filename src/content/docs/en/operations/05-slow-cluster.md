@@ -1,14 +1,13 @@
 ---
 title: "Troubleshooting slow searches and indexing in Elasticsearch"
 description: "Isolate the slowdown to a cluster, node or request. Compare hot threads, thread pool queues and running tasks from the same time window."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 05. Slow cluster
   order: 5
 ---
 
-A report that "dashboards have been slow since yesterday" usually has several causes mixed together. CPU may be short, writes may have piled onto one node, or one user's query may be holding every thread. Sometimes the cluster is fine and the client is holding on to dead connections.
-Changing settings before working out the scope hides the cause. So first split the scope, then check the places that matter for each one.
+A dashboard slows down while average cluster CPU stays low. Is one node queuing requests, or is the slowdown confined to a particular query?
 
 :::note[Scope]
 - Elasticsearch 9.x. The official documentation and Elasticsearch source were rechecked in November 2026. Where features went GA in different versions, the text says so.

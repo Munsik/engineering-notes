@@ -1,14 +1,13 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
 description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 01. Job design
   order: 1
 ---
 
-Most job design decisions cannot be undone. Detectors and bucket span cannot change after the job is created, so if you get them wrong, you have to recreate the job and wait through the training period again.
-This article walks through what to decide before you create a job. Before any of that, it checks whether anomaly detection is the right tool for the problem at all.
+A user’s download count jumps. Are you looking for someone who downloads more than their peers or more than they usually do? Those questions use the same logs but require different baselines in an anomaly detection job.
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026.

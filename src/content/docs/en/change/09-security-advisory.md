@@ -1,14 +1,13 @@
 ---
 title: "Choosing a patch version from an Elastic security advisory"
 description: "Match affected versions and conditions in the advisory to the components you run. For a bundled JDK issue, check which JDK the process actually uses."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 09. Security advisories
   order: 9
 ---
 
-When a security advisory comes out, the security team asks about impact the same day. "Is our Elasticsearch affected, and when will it be fixed?" If the operations team cannot produce the version of each component right away, a whole day goes into working out whether it applies. It is also common for a vulnerability scanner to flag the JDK in the Elasticsearch install path and report it as "critical."
-This article goes through reading the advisory, deciding whether it applies, choosing a target version and reporting, in that order.
+A scanner flags a JDK in the Elasticsearch installation directory. Is the running node using it? Match the installed files and runtime versions to the advisory’s applicability criteria before scheduling emergency work.
 
 :::note[Scope]
 - Elastic Stack 9.x. The official pages were rechecked in November 2026.

@@ -1,15 +1,13 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Check whether the source retries and where you need transformation or buffering. Use those constraints to compare direct delivery with Logstash and Kafka paths."
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 01. Choosing a collector
   order: 1
 ---
 
-"Do we really need Logstash?" comes up in almost every project.
-I also often see setups with a single Logstash node dropped in. There is no transformation, yet it runs as a single node, so when that one node stops, all collection stops.
-You make fewer mistakes by choosing a collector based on what it cannot do rather than on its feature list. This article looks first at what each component cannot do, then lays out recommended paths per source and a decision tree.
+Suppose the destination stops for an hour. A server can reread a file, while a network device sends an event once. Would you use the same collection path for both? Locate the first point where replay is possible before adding Logstash or a broker.
 
 :::note[Scope]
 - Elastic Agent, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
