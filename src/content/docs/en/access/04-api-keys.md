@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch API key expiry and rotation when owners change"
 description: "Track the owner, expiry and consumers of each key. When ownership changes, verify that services and rules run with the replacement before invalidating the old key."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: 21af9001e9edb7d1e09bf01aa72a7b11b0d615c0
 sidebar:
   label: 04. API key lifecycle
   order: 4
@@ -10,7 +10,7 @@ sidebar:
 An engineer transfers teams. Which ingestion jobs and scheduled rules would stop if you invalidated that engineer’s API keys today? Trace each key to its workload and test the replacement with the same task.
 
 :::note[Correction · December 19, 2026]
-I previously described expiry and invalidation as instantaneous. The probes established rejection after three seconds and 27 ms respectively. The default seven-day retention period determines eligibility for deletion, not the exact time a record disappears.
+I previously described expiry and invalidation as instantaneous. The probes showed rejection after expiry and 27 ms after invalidation. The request after expiry was recorded only to the second. The default seven-day retention period determines eligibility for deletion, not the exact time a record disappears.
 :::
 
 :::note[Scope]
@@ -56,7 +56,7 @@ I checked with a key that expires in one minute and a key I invalidated right aw
 
 | Case | Result |
 | --- | --- |
-| Request 3 seconds after expiry | 401 `unable to authenticate with provided credentials` |
+| [Expiry](https://github.com/Munsik/engineering-notes/blob/main/labs/access/results/ech-9.5.5.json) at 11:38:00.634 UTC, request logged at 11:38:03 UTC | 401 `unable to authenticate with provided credentials` |
 | First request after invalidation (27 ms later) | 401, same message |
 | Key info for the expired key | `invalidated: false`, just past its expiration |
 

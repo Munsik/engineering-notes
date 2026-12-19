@@ -6,7 +6,7 @@
 
 ## 다시 측정한 부분
 
-모두 합성 데이터다. Elasticsearch 9.6.0 단일 노드를 매 회차 새로 만들었다. 6개 실험을 두 번씩 실행해 준비·진단·예상한 실패를 포함한 HTTP 응답 344개를 보관했다. 두 회차의 표에 적은 판정은 일치했다. 이전 70개 요청 두 회차는 이 합계에서 뺐다. 운영 성능이나 전달 성공률을 측정하지 않았다.
+모두 합성 데이터다. Elasticsearch 9.6.0 단일 노드를 매 회차 새로 만들었다. 7개 실험을 두 번씩 실행해 준비·진단·예상한 실패를 포함한 HTTP 응답 392개를 보관했다. 두 회차의 표에 적은 판정은 일치했다. 이전 70개 요청 두 회차는 이 합계에서 뺐다. 운영 성능이나 전달 성공률을 측정하지 않았다.
 
 | 원본과 판정식 | 회차당 요청 | 해석이 달라지는 사례 |
 | --- | ---: | --- |
@@ -16,12 +16,15 @@
 | [집계 단위](../../labs/editorial-103/counting/) | 32 | 감사 이벤트 4건이 5행으로 늘고, 중복 판정 1건에 경보 3건이 4행으로 보였다. 순번 7~9가 전부 빠지자 해당 묶음 행도 없었다. |
 | [삭제 표시](../../labs/editorial-103/deletes/) | 21 | 문서 10건에서 삭제 요청 2건이 성공했다. 새로 고친 샤드에 살아 있는 문서 8건과 삭제 표시 4건이 남았다. |
 | [스냅샷 증분](../../labs/editorial-103/snapshots/) | 24 | 쓰기를 막고 세그먼트 4개를 1개로 합치자 스냅샷에 새 파일이 추가됐다. 같은 요청을 반복한 뒤 추가 전송량은 0바이트였다. |
+| [감사 기록 연결](../../labs/editorial-103/grouping/) | 24 | 요청 ID가 없는 변경과 접근 기록이 잘못 연결됐다. ID를 확인하자 실제로 짝을 이룬 행만 남았다. 다른 비교에서 사용자 한 명의 이벤트 11건이 주소별로 6건과 5건으로 나뉘었다. |
 
 ## 기존 자료로 다시 계산한 부분
 
+- [접근 제어 04의 API 키 기록](../../labs/access/results/ech-9.5.5.json)에서 만료 시각은 밀리초 단위, 이후 요청은 초 단위로 저장됐다. 따라서 정확히 3초 뒤 거절됐다는 설명을 두 시각으로 바꿨다. 무효화 후 27ms는 별도 키의 첫 관측이다.
+- [데이터 02의 ECH 기록](../../labs/data/segments-and-merge/results/C_snapshot.csv)에서 세 번째 스냅샷의 추가 용량은 전체 161.7MB와 같았다. 매일 같은 양이 추가된다는 결론은 위의 별도 재실험과 맞지 않아 삭제했다.
 - [검색 10·11](../../labs/editorial-103/verify.py)에서 정답 수의 변동과 알림 기록, 입력 토큰을 다시 계산했다. [저장된 집계](../../labs/search/agent-traces/results/ech-9.6.0.json)의 3일 조회 결과와 13시간 대시보드 수치는 개별 요청 ID로 연결할 수 없다. 두 값의 차이를 특정 모델이나 과금으로 설명하는 문장을 삭제했다. 통지 전송과 실제 청구액은 확인하지 않았다.
 - [검색 12](../../labs/editorial-103/ranking.py)는 원래 정답 목록과 두 회차 순위를 NIST 구현으로 채점했다. 36개 질의의 평균을 방식 4개, K 4개, 지표 4개, 회차 2개로 비교한 128개 값이 허용 오차 0.000051 이내였다. 검색·재정렬·모델 추론을 새로 수행하거나 정답 목록을 재판정한 결과는 아니다.
-- 한국어와 영어의 글별 외부 Markdown 링크 집합을 대조했다. GitHub 외 464개 주소 중 458개가 직접 요청에서 HTTP 200이었다. Red Hat과 보안 01의 Google, ASD, MITRE, ScienceDirect, No Starch 주소는 직접 요청에서 403이었다. 접근 경로와 해당 주장의 근거는 구분한다. 이 저장소의 문서·실험 경로 389개는 참조 리비전에서 확인했다. 링크가 열린다는 사실만으로 그 문장을 승인하지 않는다.
+- 한국어와 영어의 글별 외부 Markdown 링크 집합을 대조했다. GitHub 외 464개 주소 중 458개가 직접 요청에서 HTTP 200이었다. Red Hat과 보안 01의 Google, ASD, MITRE, ScienceDirect, No Starch 주소는 직접 요청에서 403이었다. 접근 경로와 해당 주장의 근거는 구분한다. 이 저장소의 문서·실험 경로 391개는 참조 리비전에서 확인했다. 링크가 열린다는 사실만으로 그 문장을 승인하지 않는다.
 
 ## Elastic 67편
 
@@ -33,7 +36,7 @@
 | --- | --- | --- |
 | 01 [한](../../src/content/docs/access/01-roles-and-spaces.md) · [영](../../src/content/docs/en/access/01-roles-and-spaces.md) | [Multiple roles with document and field level security](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level) | 같은 index의 여러 역할에서 DLS 조건은 OR로 합쳐진다. 공간 가시성과 읽기 권한은 별개로 본다. |
 | 02 [한](../../src/content/docs/access/02-dls-fls.md) · [영](../../src/content/docs/en/access/02-dls-fls.md) | [Multiple roles with document and field level security](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level) | 같은 index에 제한 없는 읽기 권한을 추가하면 한 역할의 제한만으로 결과를 예측할 수 없다. 두 필드와 두 문서의 원본도 대조했다. |
-| 03 [한](../../src/content/docs/access/03-audit-log.md) · [영](../../src/content/docs/en/access/03-audit-log.md) | [Parameters](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct) | COUNT_DISTINCT 기본 정밀도 기준 3,000은 정확성 보장이 아니다. 요청 ID 누락과 event 중복을 먼저 분리했다. |
+| 03 [한](../../src/content/docs/access/03-audit-log.md) · [영](../../src/content/docs/en/access/03-audit-log.md) | [Parameters](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct) | COUNT_DISTINCT 기본 정밀도 기준 3,000은 정확성 보장이 아니다. 요청 ID가 비어 있는 행은 변경자 대조에서 분리했다. 과거 ECH 감사 로그 원문이 없어 계정별 비중과 횟수를 삭제했다. |
 | 04 [한](../../src/content/docs/access/04-api-keys.md) · [영](../../src/content/docs/en/access/04-api-keys.md) | [Simple API key creation](https://www.elastic.co/docs/deploy-manage/api-keys/elasticsearch-api-keys) | Connection details에서 만든 개인 key의 기본 90일과 직접 생성 경로를 구분했다. 보존 기한과 삭제 작업 주기는 별도로 확인했다. |
 | 05 [한](../../src/content/docs/access/05-security-review.md) · [영](../../src/content/docs/en/access/05-security-review.md) | [Use a customer-managed encryption key](https://www.elastic.co/docs/deploy-manage/security/encrypt-deployment-with-customer-managed-encryption-key) | ECH 고객 관리 키 적용의 Enterprise 전제를 확인했다. 이 기능만으로 조회 권한을 제한할 수는 없다. |
 

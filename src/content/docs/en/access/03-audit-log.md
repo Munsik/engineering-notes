@@ -1,7 +1,7 @@
 ---
 title: "Tracing data access with Elasticsearch and Kibana audit logs"
 description: "Run a test search and a permission change, then compare both audit logs. Check what sensitive data a request body could expose before logging it."
-translatedFrom: 0d1ed05460ad09c3765a2ffe49b615dc9310c153
+translatedFrom: 21af9001e9edb7d1e09bf01aa72a7b11b0d615c0
 sidebar:
   label: 03. Audit logs
   order: 3
@@ -10,12 +10,12 @@ sidebar:
 An auditor wants to know who saw a particular document. You have a sign-in event and a search request. Can you establish that the response included the document? That distinction determines what to log and how long to keep it.
 
 :::note[Correction · December 19, 2026]
-The earlier query labeled expanded rows as events. It now reports matching rows and rows without a request ID separately.
+The earlier query labeled expanded rows as events. It now reports matching rows and rows without a request ID separately. I also excluded missing request IDs from actor attribution and removed historical account shares and failure counts that could not be checked against raw events.
 :::
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026. How to enable it changed in 9.5, so both are described.
-- I turned on Elasticsearch audit in an Elastic Cloud Hosted 9.5.5 lab and checked it against real events. I enabled audit with `PUT _cluster/settings` and set the deployment itself as the Logs and metrics destination. The original four queries ran against those events. The revised aggregation below was tested separately with synthetic fields on 9.6.0. I produced the authentication failures by entering wrong passwords on the Kibana login page. Kibana audit was not turned on. The current examples are in [`labs/access/03-audit-log.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console).
+- On Elastic Cloud Hosted 9.5.5 I enabled Elasticsearch auditing only. The original raw events are unavailable, so the examples below cannot establish volumes or proportions. I tested the revised aggregations with synthetic events on 9.6.0. The [current queries](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console) use the ECH collection path.
 
 The [self-managed matrix](https://www.elastic.co/subscriptions) excludes both Elasticsearch and Kibana audit logging from Basic. For ECH, check the [deployment steps](https://www.elastic.co/docs/deploy-manage/security/logging-configuration/enabling-audit-logs) and your subscription.
 :::
@@ -53,16 +53,9 @@ PUT _cluster/settings
 
 On ECH, add `xpack.security.audit.enabled: true` to the Elasticsearch and Kibana user settings on the deployment edit page of the Cloud console. A plan change runs, and audit logs go to the monitoring deployment you set as the deployment's logging destination ([Enable audit logging](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/enabling-audit-logs)). The order is: prepare the monitoring deployment, configure logs and metrics shipping, then turn on audit.
 
-This is what happened when I tried it in the ECH 9.5.5 lab:
+In the ECH 9.5.5 lab I used the same deployment as the logging destination. In production, consider a separate monitoring deployment with independent deletion privileges. If no events arrive, check auditing and log shipping separately, then look for `event.dataset: elasticsearch.audit` at the destination.
 
-- The `PUT _cluster/settings` call above also turned on Elasticsearch audit. Nothing restarted.
-- Before logs and metrics shipping was on, turning on audit left nothing in the cluster. Users cannot open the audit file on the nodes.
-- Once the destination was set to the same deployment, an `elastic-cloud-logs-9` data stream appeared and audit events arrived within a minute as `event.dataset: elasticsearch.audit`. They are collected by the Filebeat Elasticsearch module (`fileset.name: audit`), so the field names are the same as with the Elastic Agent integration.
-- In production, ship to a separate monitoring deployment. If you ship to the same deployment, the production cluster admins can delete their own trail.
-
-In the lab node settings, audit was off but ignore filters were already in place. They drop events from Cloud internal accounts (`found-internal-*`, `cloud-internal-*`, `autoops-agent` and others). They look like they are there so the log is not flooded with internal events the moment you turn it on.
-
-Volume was still high. Of the roughly 22,000 events recorded in the first few minutes, about 70% came from Kibana's service account `elastic/kibana`. The default ignore list only has the older Kibana account name (`found-internal-kibana4-server`), not this one. Dropping this account with an ignore policy cuts volume a lot, but you also lose the work Kibana does with its own privileges (task manager, saved objects, field list lookups). Data a user queries through Kibana is recorded separately under that user's name. In the lab, ES|QL queries were recorded under the name of the user logged in through SAML. I keep the account at first, watch the volume for about a month, and then decide.
+Before excluding the Kibana service account `elastic/kibana`, compare volumes by account over the same interval. Check whether you could still investigate work performed under Kibana's own privileges.
 
 ## What to record
 
@@ -106,8 +99,8 @@ With `xpack.security.audit.logfile.events.emit_request_body: true`, REST request
 
 ## Audit questions as queries
 
-Prepare the questions auditors ask most often as queries. The queries below assume audit logs collected with the Elasticsearch integration in Elastic Agent. I checked the field names against the integration's ingest pipeline and field definitions (the `elasticsearch` package in elastic/integrations, `data_stream/audit`, main branch in December 2026).
-On ECH, change only the `FROM` line. The field names are the same, and this is how I ran them in the ECH 9.5.5 lab:
+The examples assume the Elasticsearch integration in Elastic Agent. Compare one collected document from your installed package with the field mappings in the [audit event pipeline](https://github.com/elastic/integrations/blob/main/packages/elasticsearch/data_stream/audit/elasticsearch/ingest_pipeline/pipeline-json.yml).
+If your ECH logs use the collection path below, replace the first line of each query with these two lines.
 
 ```sql
 FROM elastic-cloud-logs-*
@@ -149,12 +142,13 @@ FROM logs-elasticsearch.audit-*
 | SORT @timestamp DESC
 ```
 
-`user.name` in this query is the user that was changed. Events for role, role mapping and API key changes have an empty `user.name`. The integration removes the content under `put`, so read the changed role name from the raw event in `message`. Up to 9.5, `security_config_change` events carry no field for the person who made the change. From 9.6, `xpack.security.audit.logfile.events.emit_security_config_change_actor` adds it, and it defaults to `false` ([Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events)). Find the person in the `access_granted` event with the same `request.id`. Group the two events by `request.id` and each row shows what changed and who changed it.
+The query below assumes actor attribution is off and the pipeline maps the target of a user change to `user.name`. For fields dropped by the pipeline, such as role details, check whether `message` retains the original event. From 9.6, `xpack.security.audit.logfile.events.emit_security_config_change_actor` adds it, and it defaults to `false` ([Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events)). If you enable it, identify the actor and target in the original record, check how the pipeline stores each one and adjust the query before using it. Find the person in the `access_granted` event with the same `request.id`. Review missing IDs separately with the preceding query. If several actors appear under a request, this aggregation cannot establish which one made the change.
 
 ```sql
 // Permission changes and who made them (grouped by request.id)
 FROM logs-elasticsearch.audit-*
 | WHERE @timestamp > NOW() - 30 days
+  AND elasticsearch.audit.request.id IS NOT NULL
   AND (elasticsearch.audit.layer == "security_config_change"
        OR (event.action == "access_granted" AND elasticsearch.audit.action LIKE "cluster:admin/xpack/security/*"))
 | EVAL change = CASE(elasticsearch.audit.layer == "security_config_change", event.action),
@@ -166,7 +160,7 @@ FROM logs-elasticsearch.audit-*
 | SORT changed_at DESC
 ```
 
-This is the result in the lab after creating a role and a role mapping, disabling and re-enabling a user, and creating an API key.
+In [two tests on 9.6.0](https://github.com/Munsik/engineering-notes/tree/43d1a953f5bdc0e423e124a169bb03e4b81204f9/labs/editorial-103/grouping), an unrelated access event and a change with no request ID grouped together and falsely implicated another user. Excluding missing IDs left only the pair with a shared ID. The table illustrates how to read the fields for different changes.
 
 | `change` | `target` | `actor` |
 | --- | --- | --- |
@@ -176,9 +170,9 @@ This is the result in the lab after creating a role and a role mapping, disablin
 | `put_role_mapping` | (empty) | `elastic` |
 | `put_role` | (empty) | `elastic` |
 
-Do not look only at `access_granted` for `cluster:admin/xpack/security/*`. Kibana calls `has_privileges` and `authenticate` on almost every request, so filtering on that action alone returns little else. `VALUES` is GA from Stack 9.4.
+An `access_granted` event shows authorization. Look for the corresponding `security_config_change` event before attributing a recorded change.
 
-For requests that came through Kibana, `source.ip` was an internal address on the Kibana side, not the user's machine. The user's address is in `client.ip` in the Kibana audit ([Kibana audit events](https://www.elastic.co/docs/reference/kibana/kibana-audit-events)).
+For requests routed through Kibana, Elasticsearch may see an intermediary in `source.ip`. Compare `client.ip` in [Kibana audit events](https://www.elastic.co/docs/reference/kibana/kibana-audit-events) with proxy records.
 
 ```sql
 // Users with many authentication failures
@@ -190,9 +184,9 @@ FROM logs-elasticsearch.audit-*
 | WHERE failures > 10
 ```
 
-I checked this in the lab after entering a wrong password five times for the `elastic` user on the Kibana login page. All five were recorded as `authentication_failed` with `user.name` set to `elastic`. `opaque_id` contained `kibana:application:security_login`, which tells you the attempt came from the Kibana login page. `source.ip` changed between four internal addresses over the five attempts. Kibana authenticates against Elasticsearch on the user's behalf, so `source.ip` is an address on the Kibana side, not the user's machine. Grouping by `user.name, source.ip`, as the first version of this query did, split the failures by address, and no group went above two. The query above groups by user name only and just counts how many addresses there were. The address of the machine that tried to log in is in `client.ip` in the Kibana audit.
+The threshold of ten is illustrative. We split [eleven synthetic failure events](https://github.com/Munsik/engineering-notes/tree/43d1a953f5bdc0e423e124a169bb03e4b81204f9/labs/editorial-103/grouping) for one user across two addresses. In both runs, grouping by address as well gave six and five events, so neither group crossed the threshold. Grouping by user alone returned eleven events, eight with our simulated login marker. Check your raw events for that marker before relying on it.
 
-A wrong API key is recorded differently. I sent 12 requests from the browser through Kibana with a wrong API key, and they were recorded as 12 `anonymous_access_denied` events without a user name, not as `authentication_failed`. To catch API key guessing, count `anonymous_access_denied` separately.
+This query counts only `authentication_failed`. Review `anonymous_access_denied` separately. That event alone cannot identify the credential type.
 
 Turn this query into a rule. How to keep alerting rules from failing quietly is covered in [Detection and alerting 01](../../detection/01-trustworthy-alerting/).
 
@@ -203,14 +197,14 @@ Turn this query into a rule. How to keep alerting rules from failing quietly is 
 
 **Test whether the audit trail answers the question.**
 
-Run a read and a privilege change with a test account, then locate the actor and target across the Kibana and Elasticsearch logs. If you need query details, assess sensitive data exposure before logging request bodies.
+Two missing IDs can falsely connect a user to a change. Run a read and a privilege change with a test account, then locate the actor and target across the Kibana and Elasticsearch logs. If you need query details, assess sensitive data exposure before logging request bodies.
 
 </aside>
 
 | Decision | Guide |
 | --- | --- |
 | Scope | Both Elasticsearch and Kibana |
-| Default events | Keep. Reduce `access_granted` volume by dropping ingest and monitoring accounts with an ignore policy |
+| Default events | Check volume by account. Test that exclusions preserve the records needed for investigations. |
 | Request bodies | Only when you must audit search terms. If on, restrict access to the audit log as tightly as to the data |
 | Location | Separate from the production cluster |
 | Retention | ILM for the required period, frozen tier for older data |
