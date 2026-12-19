@@ -40,7 +40,7 @@ sidebar:
 | 켜는 설정 | `xpack.security.audit.enabled` | `xpack.security.audit.enabled`(kibana.yml) |
 | event 목록 | [Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events) | [Kibana audit events](https://www.elastic.co/docs/reference/kibana/kibana-audit-events) |
 
-Kibana 화면에서 Discover로 데이터를 조회하면, Kibana가 사용자를 대신해 Elasticsearch에 검색을 보냅니다. 데이터 조회 기록은 Elasticsearch audit의 `access_granted`에 그 사용자 이름으로 남습니다. Kibana audit에는 어떤 dashboard를 열었는지가 남습니다. "누가 무엇을 봤는가"에 답하려면 둘 다 켭니다.
+Elasticsearch의 `access_granted`는 해당 작업을 수행할 권한이 있었다는 뜻입니다. Kibana에서 대시보드 같은 저장 객체를 읽은 기록과 대조해도 어떤 문서가 검색 응답에 포함됐는지는 알 수 없습니다. 특정 문서가 반환됐는지 확인하려면 같은 요청의 응답에서 문서 ID를 대조하세요. 응답에 포함됐더라도 사용자가 화면에서 읽었다는 증거는 별도로 필요합니다.
 
 ## 켜는 방법
 
@@ -129,7 +129,7 @@ integration을 거치면 원본 audit event의 필드가 이렇게 바뀝니다.
 | `put` 아래의 변경 내용 | 지워짐 | 원문은 `message`에 남음 |
 
 ```sql
-// 특정 index에 접근한 사용자와 요청 수(지난 7일)
+// 지난 7일 해당 인덱스의 허용 이벤트에 나타난 요청 ID 추정 수. 쓰기 포함
 FROM logs-elasticsearch.audit-*
 | WHERE @timestamp > NOW() - 7 days AND event.action == "access_granted"
 | MV_EXPAND elasticsearch.audit.indices
@@ -205,9 +205,9 @@ FROM logs-elasticsearch.audit-*
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**감사 질문에 답할 수 있는지부터 시험하세요.**
+**감사 기록에서 검색 허용과 문서 반환을 구분하세요.**
 
-요청 ID가 없는 두 기록을 합치면 무관한 사용자가 행위자로 보일 수 있습니다. 테스트 계정으로 조회와 권한 변경을 따로 실행하고 Kibana와 Elasticsearch 기록에서 행위자와 대상을 찾으세요. 검색 조건까지 필요하다면 요청 본문에 노출될 민감정보를 먼저 검토하세요.
+두 회차 모두 20번째 요청에 허용 이벤트가 두 건 남았지만, 검색 응답은 문서 한 건이었습니다. 같은 요청의 응답에서 문서 ID를 확인할 수 없다면 반환 여부를 미확인으로 남기세요. 권한 변경은 별도로 시험하세요. 요청 ID가 비어 있는 기록끼리 연결하면 무관한 사용자가 변경자로 보일 수 있습니다.
 
 </aside>
 

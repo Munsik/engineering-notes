@@ -37,7 +37,7 @@ The two are enabled separately and recorded separately.
 | Setting | `xpack.security.audit.enabled` | `xpack.security.audit.enabled` (kibana.yml) |
 | Event list | [Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events) | [Kibana audit events](https://www.elastic.co/docs/reference/kibana/kibana-audit-events) |
 
-When someone queries data in Discover, Kibana sends the search to Elasticsearch on the user's behalf. The data access is recorded in the Elasticsearch audit as `access_granted` under that user's name. The Kibana audit records which dashboard was opened. To answer "who saw what", turn both on.
+Elasticsearch records `access_granted` when the user has permission to attempt the action. A Kibana saved object read can identify a dashboard, but neither event lists the documents returned by a search. To establish that a particular document was returned, match its ID to the response for that request. Even that does not establish that a person read it.
 
 ## How to enable it
 
@@ -126,7 +126,7 @@ The integration changes the fields of the original audit event like this:
 | The change details under `put` | Removed | The raw event stays in `message` |
 
 ```sql
-// Users who accessed an index and how many requests (last 7 days)
+// Estimate distinct IDs in grant events for matching indices over seven days, including writes
 FROM logs-elasticsearch.audit-*
 | WHERE @timestamp > NOW() - 7 days AND event.action == "access_granted"
 | MV_EXPAND elasticsearch.audit.indices
@@ -202,9 +202,9 @@ Turn this query into a rule. How to keep alerting rules from failing quietly is 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Test whether the audit trail answers the question.**
+**Distinguish permission to search from evidence that a document was returned.**
 
-Two missing IDs can falsely connect a user to a change. Run a read and a privilege change with a test account, then locate the actor and target across the Kibana and Elasticsearch logs. If you need query details, assess sensitive data exposure before logging request bodies.
+In both runs, request 20 produced two grant events and returned one document. If you cannot check the document ID in the response for that request, leave the result unconfirmed. Test permission changes separately. Joining records with missing request IDs can attribute a change to the wrong person.
 
 </aside>
 

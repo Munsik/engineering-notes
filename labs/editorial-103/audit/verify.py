@@ -33,6 +33,12 @@ for n in (1, 2):
     for key, row in requests.items():
         found = [e for e in events if e["opaque_id"] == key]
         assert all(e.get("request.id") for e in found)
+        if key == "review-20":
+            assert sorted(e["action"] for e in found) == [
+                "indices:data/read/search", "indices:data/read/search[phase/query]"
+            ]
+            assert len({e["request.id"] for e in found}) == 1
+            assert [hit["_id"] for hit in row[5]["hits"]["hits"]] == ["2"]
         if key == "review-15":
             assert found == []
         elif key in ("review-14", "review-19"):
