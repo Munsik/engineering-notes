@@ -1919,7 +1919,9 @@ POST _ml/anomaly_detectors/mes-host-cpu-pct/_update
 
 custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중에 바꿀 수 있습니다. detector, 분할 field, bucket span은 바꿀 수 없어서 job을 다시 만들어야 합니다([01장](../01-job-design/#구성-요소)).
 
-## 무엇이 잘못될 수 있는가
+<span id="무엇이-잘못될-수-있는가"></span>
+
+## 실패 유형과 대응
 
 | 증상 | 원인 | 확인과 대응 |
 | --- | --- | --- |

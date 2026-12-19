@@ -10,19 +10,21 @@ sidebar:
   order: 6
 ---
 
-개발과 운영에 이름이 같은 대시보드가 있습니다. 운영에서만 숫자가 다르면 쿼리가 바뀐 걸까요, 조회 대상이 다른 걸까요? Kibana의 Dashboards API로 정의를 읽어 Git에 보관한 배포본과 비교할 수 있습니다.
+개발과 운영에 이름이 같은 dashboard가 있습니다. 운영에서만 숫자가 다르면 query가 바뀐 걸까요, 조회 대상이 다른 걸까요? Kibana의 Dashboards API로 정의를 읽어 Git에 보관한 배포본과 비교할 수 있습니다.
 
 :::note[기준]
 - Kibana 9.5.x 기준입니다. Dashboards API와 Visualizations API는 9.4에서 tech preview, 9.5에서 GA입니다([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).
 - Terraform의 `elasticstack_kibana_dashboard` 리소스는 tech preview입니다.
 - 스크립트, 예시 dashboard, GitHub Actions workflow는 [`labs/change/dashboards-as-code/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/dashboards-as-code)에 있습니다. 스크립트가 보내는 `PUT`과 `GET` 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 같은 순서로 호출해 확인했고, 당시에는 셸 문법만 확인했습니다. 아래는 9.6.0에서 스크립트를 직접 실행한 결과입니다.
 - Export JSON 화면은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 다시 캡처했습니다.
-- 로컬 Kibana 9.6.0 환경에서 대시보드 배포와 변경 감지, 복구도 두 차례 확인했습니다.
+- 로컬 Kibana 9.6.0 환경에서 dashboard 배포와 변경 감지, 복구도 두 차례 확인했습니다.
 :::
 
 [핵심 판단](#key-takeaway)
 
-## 무엇이 달라졌나
+<span id="무엇이-달라졌나"></span>
+
+## Dashboards API로 달라진 배포 방식
 
 예전에도 dashboard를 saved objects NDJSON으로 export해서 Git에 둘 수 있었습니다. 문제는 그 파일이 사람이 읽고 리뷰하기 어렵다는 점이었습니다. 패널 설정이 문자열로 직렬화된 JSON 안에 들어 있어서, query 하나를 바꿔도 diff가 한 줄짜리 거대한 문자열로 나옵니다. 공식 문서도 export 결과를 opaque 데이터로 다루라고 안내합니다.
 
@@ -288,7 +290,7 @@ Kibana 9.6.0에서 API 키로 배포했을 때 기본 `access_control`을 명시
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**운영 대시보드가 검토한 버전과 같은지 배포 후 다시 확인하세요.**
+**운영 dashboard가 검토한 버전과 같은지 배포 후 다시 확인하세요.**
 
 화면이 열려도 data view가 다른 환경을 가리킬 수 있습니다. 배포 담당자는 기준 문서가 보이는지 확인하고 차이가 나면 참조 ID와 Git 변경분을 대조하세요.
 

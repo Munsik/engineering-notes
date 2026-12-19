@@ -87,7 +87,9 @@ multi-metric job에서 field로 split하면 값마다 독립된 baseline이 생�
 다만 wizard마다 어떤 split 속성을 쓰는지까지는 공식 문서에 없어서, Kibana 소스 코드([job_creator](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/public/application/jobs/new_job/common/job_creator))를 보고 정리했습니다.
 :::
 
-## Detector를 1개 둘까, 여러 개 둘까
+<span id="detector를-1개-둘까-여러-개-둘까"></span>
+
+## Detector 수를 정하는 기준
 
 detector가 여러 개인 job은 독립된 single metric job 여러 개를 한 묶음으로 돌린다고 생각하면 됩니다.
 시계열 모델은 detector마다 따로 만들어지지만, 데이터를 읽는 datafeed와 bucket span, influencer, 메모리 한도, 결과 index, calendar는 job 단위로 같이 씁니다.

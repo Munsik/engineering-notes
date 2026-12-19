@@ -271,7 +271,9 @@ job이 failed 상태가 되면 datafeed를 force 옵션으로 멈추고, job도 
 Elastic Agent Builder와 대화하면서 anomaly detection job을 만드는 기능이 있습니다. Elastic Cloud Serverless와 Elastic Stack 9.6 모두 experimental입니다. 공식 문서 설명으로는 agent가 데이터를 살펴보고, 과거 데이터로 설정을 시험해 본 뒤, 사용자가 결과를 승인하면 실시간 job을 만듭니다.
 :::
 
-## 한 번의 급증이 연속 조건을 통과할까
+<span id="한-번의-급증이-연속-조건을-통과할까"></span>
+
+## 한 번의 급증과 연속 조건
 
 로컬 9.6.0에서 같은 24시간 입력 1,440건으로 새 job 두 개를 돌렸습니다. 5분 버킷, high_mean, 15분간 900ms 급증입니다. 시작 전에 1분 간격, 6시간 조회, 확정 bucket 점수 25 이상의 룰을 등록하고 필요한 연속 횟수만 1과 2로 바꿨습니다.
 

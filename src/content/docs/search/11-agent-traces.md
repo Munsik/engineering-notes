@@ -12,6 +12,10 @@ sidebar:
 
 에이전트가 자료를 찾지 못했다고 답했고 HTTP 상태는 200입니다. 검색 결과가 비었을까요, 도구를 호출하기 전에 인자 검증에서 막혔을까요? [고정 질문 평가](../10-rag-evaluation/)와 별도로 요청 한 건의 실행 기록을 따라가 봅니다.
 
+:::note[정정 · 2026년 12월 19일]
+매분 동작을 실행하면 시간당 60번 발송된다고 설명했습니다. 이 실험에서는 통지 동작을 연결하지 않았습니다. [실행 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json)으로 확인한 범위는 경보 생성과 유지, 복구까지입니다.
+:::
+
 :::note[기준]
 - 공식 문서 기준으로 trace 설정이 space마다 따로 적용되는 것은 9.5.5부터이고, 대화 제목과 사용자 정보를 남기는 privacy 설정은 9.6에서 추가됐습니다. 공식 문서는 2026년 12월에 다시 확인했습니다([Collect traces](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces), [Create alerts](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts), [Traces overview dashboard](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/agent-traces-dashboard)).
 - 실측은 Elastic Cloud Hosted 9.6.0에서 했습니다. 새로 만든 space의 trace 설정을 기본값 그대로 두었습니다.
@@ -28,8 +32,8 @@ sidebar:
 2. **tool span 알림만으로는 부족합니다. chat span 기준 알림을 같이 겁니다.** 실패 종류마다 trace에 남는 곳이 달랐습니다. 실행 중 tool 오류는 tool span에, 모델이 tool 인자를 잘못 만든 오류는 chat span에만 남았고, 요청 거부는 trace가 아예 없었습니다. 공식 문서의 tool 실패 알림 예제는 실행 중 오류는 잡았지만 인자 오류 두 번은 모두 놓쳤습니다. tool span 알림에 chat span 오류와 대화별 토큰 알림을 더하면 trace에 남는 두 가지를 다 잡고, 요청 거부는 호출하는 쪽 로그에서 봅니다. ([공식 예제 알림을 이 trace에 걸면](#공식-예제-알림을-이-trace에-걸면))
 3. **토큰은 비용이면서 실패 신호입니다.** 인자 오류로 실패한 대화는 모델을 13번 부르며 대화 150개의 가운데 값(20,218)의 여섯 배 가까운 토큰을 썼습니다. 대화별 토큰 알림 하나가 비용 폭주와 되풀이 실패를 같이 잡습니다. 비용도 trace만으로 셀 수 있었습니다. chat span 토큰 합이 workflow 기록의 agent usage와 정확히 같았습니다. ([실행 비용 보기](#실행-비용-보기))
 4. **공식 예제의 임계값은 그대로 쓰지 않습니다.** 대화당 256,000 토큰과 실행 20건 기준은 이 lab에서 한 번도 울리지 않았습니다. 자기 환경의 정상 대화 토큰 분포를 먼저 재고, 그 몇 배로 정합니다.
-5. **경보 상태와 실제 통지 횟수를 따로 확인하세요.** 1시간 조회 구간에서 같은 행이 반복되자 하나의 경보가 이어졌습니다. 이 실험에서는 통지 동작을 연결하지 않았습니다. ([rule이 실제로 어떻게 울리는가](#rule이-실제로-어떻게-울리는가))
-6. **기본 trace는 비용과 지연을 보는 데까지입니다.** 기본 설정에서는 프롬프트가 남지 않고, 직접 만든 agent와 tool은 이름 대신 `custom`으로, id는 hash로 남습니다. 미리 만든 대시보드에도 모델 호출 오류 패널이 없습니다. alert에서 실제 대화로 찾아가 원인을 보려면 이름과 id 기록을 켜야 하고, 내용까지 켜면 data stream 읽기 권한이 곧 대화 열람 권한이 됩니다. 켜기 전에 권한부터 정합니다. ([trace에 남는 것](#trace에-남는-것), [미리 만든 대시보드](#미리-만든-대시보드))
+5. **경보 상태와 실제 통지 횟수를 따로 확인하세요.** 1시간 조회 구간에서 같은 행이 반복되자 하나의 경보가 이어졌습니다. 이 실험에서는 통지 동작을 연결하지 않았습니다. ([Rule 실행과 경보 기록](#rule이-실제로-어떻게-울리는가))
+6. **기본 trace는 비용과 지연을 보는 데까지입니다.** 기본 설정에서는 프롬프트가 남지 않고, 직접 만든 agent와 tool은 이름 대신 `custom`으로, id는 hash로 남습니다. 미리 만든 dashboard에도 모델 호출 오류 패널이 없습니다. alert에서 실제 대화로 찾아가 원인을 보려면 이름과 id 기록을 켜야 하고, 내용까지 켜면 data stream 읽기 권한이 곧 대화 열람 권한이 됩니다. 켜기 전에 권한부터 정합니다. ([trace에 남는 것](#trace에-남는-것), [기본 dashboard](#기본-dashboard))
 
 ## trace에 남는 것
 
@@ -117,7 +121,7 @@ POST kbn:/s/notes-96/api/agent_builder/tools
 
 문서에도 한계가 적혀 있습니다. agent 오류율은 agent가 처리하고 정상 응답으로 돌려준 오류를 세지 않고, 256,000은 예시 값이며 Agent Builder가 긴 대화를 압축하므로 넘어도 실패는 아닙니다.
 
-tool 실패 예제의 문서 설명은 9.6.0 실측과 달랐습니다. 문서에는 9.5 기준으로 "`execute_tool` span의 Error는 인자와 schema 검증 오류에만 설정되고, tool이 잡아서 결과로 돌려준 오류는 설정되지 않는다"고 적혀 있습니다. 9.6.0에서는 반대였습니다. 실행 중 오류(없는 index)는 Error로 남았고, 인자 오류는 tool span 자체가 없었습니다. 9.6에서 동작이 바뀐 것인지, 문서의 검증 오류가 다른 경우를 말하는 것인지는 확인 필요입니다. 어느 쪽이든 tool span만 보는 알림은 인자 오류를 놓칩니다.
+tool 실패 예제의 문서 설명은 9.6.0 실측과 달랐습니다. 문서에는 9.5 기준으로 "`execute_tool` span의 Error는 인자와 schema 검증 오류에만 설정되고, tool이 잡아서 결과로 돌려준 오류는 설정되지 않는다"고 적혀 있습니다. 9.6.0에서는 반대였습니다. 실행 중 오류(없는 index)는 Error로 남았고, 인자 오류는 tool span 자체가 없었습니다. 9.6의 변경인지 문서와 시험의 오류 유형이 다른지는 확인하지 못했습니다. 이 두 사례에서는 tool span만 보는 경보가 인자 오류를 놓쳤습니다.
 
 그래서 저는 tool span 알림에 chat span 기준 알림을 더합니다. tool span 알림은 실행 중 오류를 잡고, 인자 오류는 chat span에서 잡습니다. 두 인자 오류 대화 모두 chat span Error(4건, 12건)가 남았고, 비정상적으로 많은 토큰도 같은 대화에서 나왔습니다.
 
@@ -132,7 +136,9 @@ FROM traces-agent_builder.otel-notes-96
 
 100,000은 lab 값입니다. 정상 대화의 토큰 분포(여기서는 가운데 값 2만)를 먼저 보고, 그 몇 배로 정합니다. `WHERE` 조건을 `llm_errors > 0`으로 바꾸면 토큰과 관계없이 모델 호출 오류가 있었던 대화를 잡습니다.
 
-## rule이 실제로 어떻게 울리는가
+<span id="rule이-실제로-어떻게-울리는가"></span>
+
+## Rule 실행과 경보 기록
 
 tool 실패와 대화별 토큰 두 query를 Elasticsearch query rule로 만들었습니다. time window 1시간, check interval 1분, alert group은 행마다 하나(`groupBy: row`), action은 붙이지 않았습니다.
 
@@ -157,23 +163,25 @@ POST kbn:/s/notes-96/api/alerting/rule/notes-96-tool-fail
 
 실패마다 대응해야 한다면 원래 이벤트 ID와 수신 기록을 맞춰 보세요. 상태가 바뀔 때만 알리면 이미 열린 경보에 합쳐진 오류를 놓칠 수 있습니다. 반대로 매번 알리면 같은 오류가 반복될 수 있습니다. 조회 구간을 실행 간격보다 짧게 줄이면 사이에 빈틈이 생깁니다.
 
-## 미리 만든 대시보드
+<span id="미리-만든-대시보드"></span>
 
-GenAI Settings의 Agent Builder Traces에서 space마다 `[Elastic] Agent Builder Overview` 대시보드를 설치할 수 있습니다. 같은 기간을 대시보드로 봤습니다.
+## 기본 dashboard
 
-![Agent Builder Overview 대시보드 위쪽. 입력 토큰 3,255,634, 출력 66,821, LLM 요청 487건과 모델별 토큰 추이가 보입니다.](../../../assets/search/agent-traces-dashboard-tokens.jpg)
+GenAI Settings의 Agent Builder Traces에서 space마다 `[Elastic] Agent Builder Overview` dashboard를 설치할 수 있습니다. 같은 기간을 dashboard로 봤습니다.
+
+![Agent Builder Overview dashboard 위쪽. 입력 토큰 3,255,634, 출력 66,821, LLM 요청 487건과 모델별 토큰 추이가 보입니다.](../../../assets/search/agent-traces-dashboard-tokens.jpg)
 
 토큰과 요청 수는 오류 시험의 Sonnet 5 호출까지 더해져 위 query보다 조금 많습니다(chat span 462건에 오류 시험 중의 Claude Sonnet 5 21건과 Gemini 3.5 Flash-Lite 4건). 대화 150개의 처리 시간은 평균 6.40초, p95 8.05초, 최대 49.40초였습니다.
 
-![같은 대시보드의 Agent Execution과 Tool 영역. agent는 custom-로 시작하는 hash로 나오고, tool span 186건 중 오류 2건, 성공률 98.9%가 보입니다.](../../../assets/search/agent-traces-dashboard-agent-tool.jpg)
+![같은 dashboard의 Agent Execution과 Tool 영역. agent는 custom-로 시작하는 hash로 나오고, tool span 186건 중 오류 2건, 성공률 98.9%가 보입니다.](../../../assets/search/agent-traces-dashboard-agent-tool.jpg)
 
 토큰, 지연, tool 오류는 한눈에 보입니다. 보이지 않는 것도 있습니다.
 
-- **모델 호출 오류와 agent 오류 패널이 없습니다.** 인자 오류 두 번과 500으로 끝난 실행은 대시보드에서 오류로 보이지 않았습니다. agent 최대 실행 시간 48.57초와 토큰 그래프의 튀는 값으로만 짐작할 수 있습니다.
+- **모델 호출 오류와 agent 오류 패널이 없습니다.** 인자 오류 두 번과 500으로 끝난 실행은 dashboard에서 오류로 보이지 않았습니다. agent 최대 실행 시간 48.57초와 토큰 그래프의 튀는 값으로만 짐작할 수 있습니다.
 - **agent가 이름 대신 `custom-<hash>`로 나옵니다.** 기본 privacy 설정이기 때문입니다. agent가 여럿이면 hash와 agent를 맞춰 보는 표를 따로 두거나, 이름 기록을 켤지 정합니다.
 - **tool 성공률 98.9%는 인자 오류를 모릅니다.** tool span이 생기지 않은 실패는 분모에도 분자에도 없습니다.
 
-대시보드는 비용과 지연을 보는 데 쓰고, 실패는 위의 tool span과 chat span rule로 따로 잡습니다.
+dashboard는 비용과 지연을 보는 데 쓰고, 실패는 위의 tool span과 chat span rule로 따로 잡습니다.
 
 ## 판단 기준 요약
 
@@ -194,4 +202,4 @@ GenAI Settings의 Agent Builder Traces에서 space마다 `[Elastic] Agent Builde
 | 임계값 | 정상 대화의 토큰 분포를 먼저 재고 그 몇 배로. 공식 예제 값(256,000, 실행 20건)은 그대로 쓰지 않음 |
 | rule 설정 | ES\|QL rule은 이전 일치 제외가 없음. 같은 행은 같은 alert로 이어지므로 알림 횟수는 action frequency로 정함 |
 | trace에 없는 실패 | 요청 거부(404 등)는 trace가 생기지 않음. 호출하는 쪽 로그에서 봄 |
-| 대시보드 | 비용과 지연 확인용. 모델 호출 오류와 agent 오류는 따로 rule로 |
+| dashboard | 비용과 지연 확인용. 모델 호출 오류와 agent 오류는 따로 rule로 |

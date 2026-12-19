@@ -12,6 +12,10 @@ sidebar:
 
 노드가 다시 올라왔지만 Elasticsearch 로그에는 종료 직전의 오류가 없습니다. JVM이 스스로 종료했는지 운영체제가 프로세스를 중단했는지 가리려면 어느 시각의 기록을 맞춰야 할까요?
 
+:::note[정정 · 2026년 12월 19일]
+모든 배포판에서 같은 파일이 우선한다고 설명한 부분을 바로잡았습니다. 직접 재현한 범위는 Ubuntu 24.04입니다. 다른 환경에서는 링크와 TuneD 설정을 확인하고 재부팅 뒤 실제 값을 읽으세요.
+:::
+
 :::note[기준]
 - Elasticsearch 9.x, Linux 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 명령 모음은 [`labs/operations/node-triage.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/node-triage.console)에 있습니다.

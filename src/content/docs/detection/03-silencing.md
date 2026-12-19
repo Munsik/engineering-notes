@@ -53,7 +53,9 @@ workflow는 받은 payload를 index에 쓰게 해서, 알림이 간 시각을 �
 | 08:44:22 | alert snooze, 6분 | `eps` alert |
 | 08:47:16 | action policy snooze, 08:51까지 | `rep1` policy |
 
-## 무엇이 멈추고 언제 다시 알리나
+<span id="무엇이-멈추고-언제-다시-알리나"></span>
+
+## 중지 범위와 알림 재개 시점
 
 workflow가 받은 알림의 시각(분)입니다. `i`는 inactive 알림입니다.
 
@@ -217,9 +219,9 @@ POST _query
 
 마지막 `WHERE`를 빼고 실행하면 처음 실험의 두 series가 나왔습니다. `alpha`는 ack 1건, unack 1건이었고, `eps`는 `snooze_until`이 08:50:11.334였습니다. `WHERE`를 넣으면 둘 다 이미 풀려서 결과가 비었습니다. `.alert-actions`의 `actor`는 객체이고, 이번에 본 `actor.type`에는 `user`가 들어 있었습니다.
 
-그런데 이 쿼리는 두 경우를 틀리게 봅니다. `notes-96-ua3-main`으로 확인했습니다.
+그런데 이 query는 두 경우를 틀리게 봅니다. `notes-96-ua3-main`으로 확인했습니다.
 
-| 시각 | 한 일 | `.alert-actions` 기록 | 처음 쿼리 | 고친 쿼리 |
+| 시각 | 한 일 | `.alert-actions` 기록 | 처음 query | 고친 query |
 | --- | --- | --- | --- | --- |
 | 11:57:15 | `notes96-ctl`을 Indefinitely로 snooze | `snooze`, `expiry` null | 안 나옴(틀림) | 나옴 |
 | 12:01:03 | `notes96-ctl` Unsnooze | `unsnooze`, `expiry` null | 안 나옴 | 안 나옴 |
@@ -245,7 +247,7 @@ POST _query
 | LIMIT 50"""}
 ```
 
-두 series를 모두 Unsnooze한 뒤에는 처음 쿼리가 `notes96-snz` 한 건을 돌려줬고, 고친 쿼리는 비어 있었습니다. 이 쿼리를 Universal Alerting rule로 걸어 두면 오래 남은 멈춤을 알림으로 받을 수 있습니다.
+두 series를 모두 Unsnooze한 뒤에는 처음 query가 `notes96-snz` 한 건을 돌려줬고, 고친 query는 비어 있었습니다. 이 query를 Universal Alerting rule로 걸어 두면 오래 남은 멈춤을 알림으로 받을 수 있습니다.
 
 action policy snooze는 기록이 없으니 policy 목록을 직접 봅니다.
 
@@ -257,7 +259,9 @@ snooze한 적이 없는 policy는 `snoozed_until`이 없었고, `rep1`에는 `20
 
 maintenance window는 `GET kbn:/api/maintenance_window/_find`로 봅니다. 한 번만 도는 window는 끝난 뒤 `status`가 `archived`로 바뀌어 있었습니다. window가 도는 동안 Classic Alerts 화면에는 "One or more maintenance windows are running" 배너가 떴습니다.
 
-## scope를 생략하면 알림이 모두 멈출까
+<span id="scope를-생략하면-알림이-모두-멈출까"></span>
+
+## scope를 생략했을 때의 알림 범위
 
 2026년 12월 18일 다른 정책이 없는 로컬 Kibana 9.6.0에서 `west`와 `east`에 5,000 ms를 계속 넣었습니다. 1분 주기 규칙과 매회 실행하는 정책 하나를 두고 외부 발송 대신 workflow가 쓴 문서를 셌습니다. 두 조건 모두 KQL은 비웠습니다.
 
@@ -288,7 +292,7 @@ V2를 명시한 두 구간에서 시작 약 5초 뒤 발송된 건은 직전 규
 | 상황 | 고르는 방법 | 이유 |
 | --- | --- | --- |
 | 배포나 점검처럼 시작과 끝이 정해져 있다 | maintenance window. scope KQL로 대상만 | 끝나면 풀리고, 끝날 때 열려 있는 alert는 바로 알립니다. window 안에서 닫힌 alert의 회복 알림은 `data` 필드만 쓴 scope로는 멈추지 않으니 `group_hash`도 넣습니다 |
-| 누군가 이미 보고 있다는 것을 알리고 반복 알림만 끄고 싶다 | acknowledge | alert 하나에만 걸립니다. 만료가 없으니 잊은 ack를 찾는 쿼리를 함께 둡니다 |
-| 알고 있는 문제라 몇 시간만 조용히 하고 싶다 | alert snooze, 시간을 정해서 | `expiry`가 기록되고 저절로 풀립니다. Indefinitely는 쓰지 않고, 썼다면 위 쿼리로 찾습니다 |
+| 누군가 이미 보고 있다는 것을 알리고 반복 알림만 끄고 싶다 | acknowledge | alert 하나에만 걸립니다. 만료가 없으니 잊은 ack를 찾는 query를 함께 둡니다 |
+| 알고 있는 문제라 몇 시간만 조용히 하고 싶다 | alert snooze, 시간을 정해서 | `expiry`가 기록되고 저절로 풀립니다. Indefinitely는 쓰지 않고, 썼다면 위 query로 찾습니다 |
 | 받는 쪽(메신저, 티켓 시스템)이 점검 중이다 | action policy snooze | 그 경로만 멈춥니다. 기록이 남지 않으니 언제 왜 멈췄는지 따로 적어 둡니다 |
 | 문제가 끝났는데 alert가 열려 있다 | resolve | 조건이 계속 맞으면 1분 뒤 새 alert가 열립니다. 알림을 끄는 용도로 쓰지 않습니다 |

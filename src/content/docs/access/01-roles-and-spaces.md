@@ -10,7 +10,7 @@ sidebar:
   order: 1
 ---
 
-인사팀에서 부서를 옮긴 직원이 이전 팀의 로그를 계속 읽을 수 있는지 묻습니다. Kibana에서 예전 대시보드가 사라졌습니다. 같은 계정으로 인덱스를 직접 조회하면 어떻게 될까요?
+인사팀에서 부서를 옮긴 직원이 이전 팀의 로그를 계속 읽을 수 있는지 묻습니다. Kibana에서 예전 dashboard가 사라졌습니다. 같은 계정으로 index를 직접 조회하면 어떻게 될까요?
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -148,7 +148,9 @@ Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에
 - `superuser`를 가진 계정 수
 - 같은 index에 DLS가 있는 role과 없는 role을 함께 가진 사용자
 
-## 같은 인덱스에서 두 역할을 합치면
+<span id="같은-인덱스에서-두-역할을-합치면"></span>
+
+## 한 index에 적용되는 두 역할
 
 로컬 9.6.0 Trial에서 부서별 문서 두 건씩을 만들었습니다. API 키에 부서 0의 `public`만 허용하면 두 회차 모두 문서 2건에서 한 필드씩 보였습니다. 부서 1의 `extra`만 허용하는 역할까지 더하면 **4건 모두에서 두 필드**가 보였습니다. 부서 0에서도 `extra`를 읽을 수 있었습니다.
 
@@ -158,14 +160,14 @@ Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에
 
 ## 판단 기준 요약
 
-제한된 역할만 쓴 계정은 두 문서 중 하나만 읽었습니다. 같은 인덱스에 제한 없는 읽기 역할을 더하자 두 문서가 모두 보였습니다. 이 비교는 인덱스 권한만 시험했습니다. Kibana 공간은 바꾸지 않았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+제한된 역할만 쓴 계정은 두 문서 중 하나만 읽었습니다. 같은 index에 제한 없는 읽기 역할을 더하자 두 문서가 모두 보였습니다. 이 비교는 index 권한만 시험했습니다. Kibana 공간은 바꾸지 않았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
 **부서별 접근 범위는 실제 사용자의 계정으로 확인하세요.**
 
-Space에서 대시보드를 숨겨도 다른 role로 같은 인덱스를 읽을 수 있습니다. 권한 담당자는 허용한 문서와 제외한 문서를 각각 조회하고, 둘 다 보이면 role 매핑을 다시 검토하세요.
+Space에서 dashboard를 숨겨도 다른 role로 같은 index를 읽을 수 있습니다. 권한 담당자는 허용한 문서와 제외한 문서를 각각 조회하고, 둘 다 보이면 role mapping을 다시 검토하세요.
 
 </aside>
 

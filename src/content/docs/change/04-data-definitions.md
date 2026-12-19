@@ -10,7 +10,7 @@ sidebar:
   order: 4
 ---
 
-[관리 대상 자산의 수정 위치](../03-managed-assets/)를 정하고 템플릿과 파이프라인을 함께 바꿨습니다. 새 값이 문자열인데 현재 인덱스는 숫자만 받습니다. 첫 오류가 다음 롤오버까지 기다려 줄까요?
+[관리 대상 자산의 수정 위치](../03-managed-assets/)를 정하고 template과 pipeline을 함께 바꿨습니다. 새 값이 문자열인데 현재 index는 숫자만 받습니다. 첫 오류가 다음 rollover까지 기다려 줄까요?
 
 :::note[기준]
 - Elasticsearch 9.5.x 기준입니다. 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다.
@@ -24,7 +24,9 @@ sidebar:
 
 [핵심 판단](#key-takeaway)
 
-## 언제 반영되나
+<span id="언제-반영되나"></span>
+
+## 변경 사항별 반영 시점
 
 | 정의 | 반영 시점 | 기존 데이터 |
 | --- | --- | --- |
@@ -321,14 +323,14 @@ Agent 운영 전반은 [수집 08](../../ingest/08-fleet-at-scale/)에 있습니
 
 ## 판단 기준 요약
 
-`code`를 숫자에서 문자열로 바꾸는 시험에서 새 템플릿과 파이프라인을 저장한 뒤 `pending`을 쓰면 HTTP 400이 나왔습니다. 쓰기 별칭을 롤오버한 뒤 같은 입력은 HTTP 201로 저장됐습니다. 이전 문서와 새 문서를 함께 읽는 쿼리도 별도로 점검해야 합니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+`code`를 숫자에서 문자열로 바꾸는 시험에서 새 template과 pipeline을 저장한 뒤 `pending`을 쓰면 HTTP 400이 나왔습니다. 쓰기 별칭을 rollover한 뒤 같은 입력은 HTTP 201로 저장됐습니다. 이전 문서와 새 문서를 함께 읽는 query도 별도로 점검해야 합니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
 **Pipeline과 template을 함께 바꿨다면 현재 세대와 다음 세대에 각각 시험 문서를 넣으세요.**
 
-다음 문서는 새 변환을 거쳐도 기존 매핑에 쓰일 수 있습니다. 한쪽에서만 실패하면 해당 세대의 매핑과 변환 결과를 대조하세요.
+다음 문서는 새 변환을 거쳐도 기존 mapping에 쓰일 수 있습니다. 한쪽에서만 실패하면 해당 세대의 mapping과 변환 결과를 대조하세요.
 
 </aside>
 

@@ -303,7 +303,7 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 | DLQ에서 읽은 문서 | 0 | 6 |
 | 첫 재처리 후 → 같은 DLQ를 다시 읽은 후 | 8 → 8 | 6 → 6 |
 
-두 회차의 건수 차이는 모두 0이었습니다. 기본값에서는 문서 수만 대조하면 100%지만 6/8건(75%)에서 정수 필드 하나가 검색 대상에서 빠졌습니다. [무시된 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)가 많으면 입력 형식과 매핑을 대조하세요. 이미 저장된 문서는 DLQ로 복구할 수 없습니다.
+두 회차의 건수 차이는 모두 0이었습니다. 기본값에서는 문서 수만 대조하면 100%지만 6/8건(75%)에서 정수 필드 하나가 검색 대상에서 빠졌습니다. [무시된 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)가 많으면 입력 형식과 mapping을 대조하세요. 이미 저장된 문서는 DLQ로 복구할 수 없습니다.
 
 엄격한 설정에서는 6건 모두 400이었지만 기존 `cannot be changed from type` 조건과 일치한 건은 0건이었습니다. 실제 오류 문구와 값 형식을 함께 확인해 단위를 제거하자 복구 대상 중 4/4건이 저장됐습니다. 전체 실패 기준으로는 4/6건입니다. `code` 오류 2건은 별도 조치가 필요합니다. 읽기 위치를 바꿔 한 번 더 처리해도 같은 SHA-256 ID 네 개가 유지됐습니다. 추가 문서 수는 0건이었습니다. rollover를 거쳐 다른 backing index에 쓰는 경우까지 검증한 결과는 아닙니다.
 

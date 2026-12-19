@@ -10,7 +10,7 @@ sidebar:
   order: 2
 ---
 
-클러스터가 노란색인데 검색은 됩니다. 다음 노드를 정비해도 될까요? 할당되지 않은 샤드가 어느 인덱스에 속하는지, 읽을 수 있는 사본이 어디에 남는지 확인해야 합니다.
+클러스터가 노란색인데 검색은 됩니다. 다음 노드를 정비해도 될까요? 할당되지 않은 shard가 어느 index에 속하는지, 읽을 수 있는 사본이 어디에 남는지 확인해야 합니다.
 
 :::note[기준]
 - Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -100,7 +100,7 @@ primary를 가진 노드를 잃고 replica도 없으면 선택지는 아래 순�
 
 ## 판단 기준
 
-단일 노드에서 복제본 1개를 요청하자 상태가 노란색이어도 문서를 읽었습니다. 복제본 설정을 0으로 줄이면 녹색이 됐지만 사본은 늘지 않았습니다. 색상만으로 정비 중 가용성을 보장할 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+단일 노드에서 replica 1개를 요청하자 상태가 노란색이어도 문서를 읽었습니다. replica 설정을 0으로 줄이면 녹색이 됐지만 사본은 늘지 않았습니다. 색상만으로 정비 중 가용성을 보장할 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

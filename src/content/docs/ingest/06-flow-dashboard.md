@@ -1,5 +1,5 @@
 ---
-title: "Elastic Agent에서 Elasticsearch까지 수집 지연을 보는 대시보드"
+title: "Elastic Agent에서 Elasticsearch까지 수집 지연을 보는 dashboard"
 description: "수집 단계별 처리량과 적체, 지연을 같은 시간축에 놓습니다. 처음 차이가 생긴 구간을 찾아 소스의 전송 감소와 하위 단계 병목을 구분합니다."
 related:
   - ingest/05-count-reconciliation
@@ -165,7 +165,7 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 | SORT dropped DESC, dup_pct DESC
 ```
 
-이 쿼리는 아래 9.6.0 합성 데이터로 검증했습니다. 필드는 elastic_agent 패키지 2.9.6의 필드 정의에서 확인했습니다.
+이 query는 아래 9.6.0 합성 데이터로 검증했습니다. 필드는 elastic_agent 패키지 2.9.6의 필드 정의에서 확인했습니다.
 
 - `duplicates`는 다시 보낸 문서가 409로 막힌 수입니다. fingerprint `_id`를 쓰면 생깁니다. 상시 비율이 높으면 출력이 응답을 늦게 받아 다시 보내고 있다는 신호입니다. 현장 사례에서 15%, 38%처럼 계속 높은 비율이 나온 경우가 있었습니다.
 - `toomany`는 Elasticsearch가 429로 거절한 수입니다. 버리지 않고 다시 보내지만, 계속 생기면 클러스터 쓰기 용량이 모자란 것입니다.
@@ -202,9 +202,11 @@ curl -X PUT "$KIBANA_URL/api/dashboards/lab-ingest-flow" \
 
 API로 만들 때 ES|QL 표 패널의 `type`은 `data_table`, 선 차트는 `xy`입니다. Logstash가 없는 환경에서는 P1-b, P4 패널이 `Unknown column` 오류를 표시합니다. 해당 data stream이 없으면 ES|QL이 필드를 찾지 못하기 때문입니다.
 
-## acked가 0이면 패널에 무엇이 보일까
+<span id="acked가-0이면-패널에-무엇이-보일까"></span>
 
-2026년 12월 18일 로컬 Elasticsearch 9.6.0에서 [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) 쿼리를 실행했습니다. 매회 새 시계열 데이터 스트림 두 개에 5개 시계열을 1분 간격으로 3점씩 넣었습니다. 누적 카운터의 시작값은 모두 10입니다.
+## acked가 0일 때의 패널 표시
+
+2026년 12월 18일 로컬 Elasticsearch 9.6.0에서 [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) query를 실행했습니다. 매회 새 시계열 데이터 스트림 두 개에 5개 시계열을 1분 간격으로 3점씩 넣었습니다. 누적 카운터의 시작값은 모두 10입니다.
 
 | component | duplicates / toomany / dropped / acked 증가량 | 1차와 2차 dup_pct |
 | --- | --- | --- |

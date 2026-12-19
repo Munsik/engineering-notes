@@ -10,7 +10,7 @@ sidebar:
   order: 2
 ---
 
-템플릿 변경을 마친 뒤에도 적재 오류는 없습니다. 그런데 다음 인덱스가 만들어지는 시각은 새벽입니다. 지금 변경을 종료해도 될까요? 관찰 기간과 복구 판단 시각은 새 설정이 처음 사용되는 때에 맞춰야 합니다.
+template 변경을 마친 뒤에도 적재 오류는 없습니다. 그런데 다음 index가 만들어지는 시각은 새벽입니다. 지금 변경을 종료해도 될까요? 관찰 기간과 복구 판단 시각은 새 설정이 처음 사용되는 때에 맞춰야 합니다.
 
 :::note[기준]
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -198,14 +198,14 @@ failure store는 9.1에서 GA가 됐고, 9.2부터 `logs-*-*` 패턴의 새 data
 
 ## 판단 기준 요약
 
-새 템플릿을 저장해도 현재 인덱스의 숫자 매핑은 남았습니다. 파이프라인이 문자열을 쓰기 시작하자 롤오버 전에 적재가 거절됐고, 롤오버 뒤 같은 입력이 저장됐습니다. 관찰은 변환을 바꾼 직후부터 필요했습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+새 template을 저장해도 현재 index의 숫자 mapping은 남았습니다. pipeline이 문자열을 쓰기 시작하자 rollover 전에 적재가 거절됐고, rollover 뒤 같은 입력이 저장됐습니다. 관찰은 변환을 바꾼 직후부터 필요했습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
 **변경이 처음 영향을 주는 시점까지 지켜보세요.**
 
-Template 저장 직후에 보이던 정상 수치는 이전 세대의 결과일 수 있습니다. 다음 rollover 뒤 새 인덱스의 적재 오류를 평소 범위와 비교해 후속 배포를 결정하세요.
+Template 저장 직후에 보이던 정상 수치는 이전 세대의 결과일 수 있습니다. 다음 rollover 뒤 새 index의 적재 오류를 평소 범위와 비교해 후속 배포를 결정하세요.
 
 </aside>
 

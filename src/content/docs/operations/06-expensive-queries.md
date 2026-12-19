@@ -172,7 +172,7 @@ GET _search
 
 ## 판단 기준
 
-결과 창 상한을 1로 줄인 인덱스에서 1건 요청은 성공하고 2건 요청은 HTTP 400으로 거절됐습니다. 한도가 적용되는 조건만 확인한 시험입니다. 적절한 운영 상한이나 집계 비용은 이 결과로 정할 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+결과 창 상한을 1로 줄인 index에서 1건 요청은 성공하고 2건 요청은 HTTP 400으로 거절됐습니다. 한도가 적용되는 조건만 확인한 시험입니다. 적절한 운영 상한이나 집계 비용은 이 결과로 정할 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

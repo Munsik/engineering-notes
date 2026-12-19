@@ -202,9 +202,9 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 
 ## 복원한 8.19.10을 9.6.0으로 올려 보니
 
-독립 볼륨 두 세트에서 문서 12건과 Kibana feature state를 스냅샷에 담았습니다. Data View를 지우고 Kibana를 내린 뒤 인덱스까지 삭제했습니다. 8.19.10에서 복원은 0.50 / 0.61초, 성공 shard는 두 번 모두 11/11이었습니다. 같은 데이터 볼륨에서 9.6.0으로 올린 뒤 클러스터 UUID, 순번 0~11, `fixture*` Data View가 모두 일치했습니다.
+독립 볼륨 두 세트에서 문서 12건과 Kibana feature state를 스냅샷에 담았습니다. Data View를 지우고 Kibana를 내린 뒤 index까지 삭제했습니다. 8.19.10에서 복원은 0.50 / 0.61초, 성공 shard는 두 번 모두 11/11이었습니다. 같은 데이터 볼륨에서 9.6.0으로 올린 뒤 클러스터 UUID, 순번 0~11, `fixture*` Data View가 모두 일치했습니다.
 
-9.6.0 컨테이너 실행부터 Elasticsearch 상태 확인까지 12.22 / 10.83초, 별도로 Kibana available까지 16.16 / 12.96초였습니다. 예비 실행에서 인덱스 생성이 45초를 넘겼습니다. 다른 실험을 내리고 요청 제한을 120초로 늘려 재실행했으므로 원인은 분리할 수 없습니다. 복원 누락이나 시작 지연이 있으면 샤드 복구와 saved object 마이그레이션 로그를 확인하세요. 보안이 꺼진 단일 노드의 리허설입니다. 운영 중단 시간, rolling upgrade, 업그레이드 후 이전 버전으로의 복귀는 측정하지 않았습니다.
+9.6.0 컨테이너 실행부터 Elasticsearch 상태 확인까지 12.22 / 10.83초, 별도로 Kibana available까지 16.16 / 12.96초였습니다. 예비 실행에서 index 생성이 45초를 넘겼습니다. 다른 실험을 내리고 요청 제한을 120초로 늘려 재실행했으므로 원인은 분리할 수 없습니다. 복원 누락이나 시작 지연이 있으면 shard 복구와 saved object 마이그레이션 로그를 확인하세요. 보안이 꺼진 단일 노드의 리허설입니다. 운영 중단 시간, rolling upgrade, 업그레이드 후 이전 버전으로의 복귀는 측정하지 않았습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [major1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major1.json) · [major2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major2.json) · [major-timeout.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major-timeout.json)
 

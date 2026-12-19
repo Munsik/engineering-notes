@@ -201,7 +201,7 @@ POST kbn:/api/agent_builder/tools
 - 결과가 없자 agent가 질의를 바꿔 두 번 더 검색했습니다. 응답 시간이 거의 두 배가 됐습니다. 권한이 없는 질문이 많은 서비스라면, instructions에 "한 번 검색해서 없으면 바로 찾지 못했다고 답하라"를 넣어 재시도를 줄입니다.
 - key에는 `feature_agentBuilder.read`, `feature_actions.read`, cluster `monitor_inference`, index `read`와 `view_index_metadata`를 줬습니다. index search tool은 내부에서 mapping을 보므로 `view_index_metadata`가 필요합니다.
 
-Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 운영 문제는 [09](../09-agents-in-production/)에서 이어서 다룹니다. MCP server로 다른 agent에 같은 tool을 내보낼 때도 권한 원칙은 같습니다. 9.6에 나오는 Context Engine은 Stack experimental이라 이 글에서는 다루지 않았습니다.
+Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 운영 문제는 [09](../09-agents-in-production/)에서 이어서 다룹니다. MCP server로 다른 agent에 같은 tool을 내보낼 때도 권한 원칙은 같습니다. 9.6의 Context Engine은 이 시험에 포함하지 않았습니다.
 
 ## 기록과 실패 분석
 

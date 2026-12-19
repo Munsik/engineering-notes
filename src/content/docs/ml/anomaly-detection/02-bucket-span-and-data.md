@@ -44,7 +44,9 @@ bucket span이 길면 짧은 spike가 평균에 묻힐 수 있습니다. 몇 분
 
 aggregation datafeed를 쓴다면 bucket span이 date histogram의 interval로 나누어떨어져야 합니다.
 
-### 15분 급증을 한 시간으로 묶으면 사라질까
+<span id="15분-급증을-한-시간으로-묶으면-사라질까"></span>
+
+### 한 시간 구간에서 본 15분 급증
 
 ECH 9.6.0에서 14일 동안 5분마다 지연을 50~60ms로 만들고 한 시간의 첫 세 값만 200, 207, 203ms로 올렸습니다. `high_mean` job을 조건마다 두 번 새로 만들었습니다.
 

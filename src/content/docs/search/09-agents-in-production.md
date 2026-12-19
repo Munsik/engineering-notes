@@ -20,7 +20,9 @@ sidebar:
 
 [핵심 판단](#key-takeaway)
 
-## 누구의 권한으로 실행되는가
+<span id="누구의-권한으로-실행되는가"></span>
+
+## 실행 주체와 적용 권한
 
 운영에서 가장 먼저 정할 것은 실행 주체입니다. Agent Builder와 Workflows는 이 부분이 다르게 동작합니다.
 

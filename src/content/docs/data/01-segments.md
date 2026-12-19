@@ -10,7 +10,7 @@ sidebar:
   order: 1
 ---
 
-방금 쓴 문서를 ID로 읽을 수 있는데 검색하면 나오지 않습니다. 나중에 검색되기 시작해도 지운 문서가 차지하던 공간은 그대로입니다. 샤드 안에서 검색이 읽는 파일 묶음인 세그먼트가 언제 보이고 언제 교체되는지 나눠 보겠습니다. 쓰기가 끝난 뒤 [강제로 병합할 조건](../02-merge-and-force-merge/)은 별도로 판단합니다.
+방금 쓴 문서를 ID로 읽을 수 있는데 검색하면 나오지 않습니다. 나중에 검색되기 시작해도 지운 문서가 차지하던 공간은 그대로입니다. shard 안에서 검색이 읽는 파일 묶음인 segment가 언제 보이고 언제 교체되는지 나눠 보겠습니다. 쓰기가 끝난 뒤 [강제로 병합할 조건](../02-merge-and-force-merge/)은 별도로 판단합니다.
 
 :::note[기준]
 - Elasticsearch 9.5.5(Lucene 10.5.1) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -69,7 +69,9 @@ vector도 마찬가지입니다. BBQ로 quantize한 vector는 `.veq` 대신 Elas
 작은 segment는 이 파일들을 `.cfs` 하나로 묶습니다. 파일 수가 줄어서 file handle을 덜 씁니다.
 Elasticsearch는 buffer에서 새로 쓴 segment를 compound file로 만들고(소스 `EngineConfig.java`), merge로 만든 segment는 1GB 이하일 때만 compound file로 만듭니다(`index.compound_format` 기본값 `1gb`, 소스 `MergePolicyConfig.java`). `_cat/segments`의 `compound` 열로 확인할 수 있습니다.
 
-### 실측: 저장 공간은 어디에 쓰이나
+<span id="실측-저장-공간은-어디에-쓰이나"></span>
+
+### 저장 공간의 용도별 실측
 
 [Analyze index disk usage API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage)는 필드별로, 구성 요소별로 저장 공간을 나눠 보여 줍니다.
 아래 실험 A의 `refresh-off` index(synthetic 로그 100만 건, segment 3개)에서 실행한 결과입니다.
@@ -172,7 +174,9 @@ Elasticsearch에서 flush는 Lucene commit을 하고 새 translog generation을 
 - `_0`은 살아 있는 문서가 없고 삭제 표시만 1만 건입니다. update로 옛 버전이 전부 지워진 segment입니다. 이 segment는 다음 flush 때 사라졌습니다(실측).
 - `_1`은 1만 건 중 2천 건에 삭제 표시가 붙었습니다. 이런 segment는 merge가 다시 써야 공간이 돌아옵니다.
 
-### 실측: refresh_interval에 따라 segment가 어떻게 생기나
+<span id="실측-refresh_interval에-따라-segment가-어떻게-생기나"></span>
+
+### refresh_interval에 따른 segment 생성 실측
 
 같은 synthetic 로그 100만 건(문서당 약 350바이트)을 `refresh_interval`만 바꿔 넣었습니다. client 하나가 2,000건씩 bulk로 보냈고, 적재에는 네 경우 모두 84초 정도 걸렸습니다.
 기본값(미설정) index는 만든 뒤 40초를 기다려서 search idle 상태에서 적재를 시작했습니다. 같은 실험을 두 번 돌렸고, 표는 1회차 값과 2회차 값을 같이 적었습니다.

@@ -47,7 +47,9 @@ lab의 전체 key를 세어 봤습니다.
 key의 96%가 alerting rule의 key였습니다. Kibana는 rule을 저장할 때마다 저장한 사람의 권한으로 key를 하나 만들고, 그 key로 rule을 실행합니다. 데모용 Security rule을 일괄로 켠 결과 rule 수만큼 key가 생겼습니다.
 workflow의 수동 실행과 wait step 재개용 key(`workflow:run`, `workflow:resume`)는 실행이 끝나고 몇 시간 안에 무효화돼 있었습니다. scheduled workflow의 key(`workflow:scheduled`)는 workflow가 켜져 있는 동안 남습니다.
 
-## 만료와 무효화는 언제 반영되나
+<span id="만료와-무효화는-언제-반영되나"></span>
+
+## 만료와 무효화 반영 시점
 
 만료 1분짜리 key와 바로 무효화한 key로 확인했습니다.
 
@@ -149,7 +151,9 @@ POST _security/_query/api_key
 - 소유자가 퇴사했거나 비활성화된 key
 - 90일 넘게 쓰이지 않은 key. 9.5.5의 key 조회 결과에는 마지막 사용 시각이 없어(`id`, `name`, `creation`, `expiration`, `invalidated`, `username`, `metadata` 등만 있음) audit log의 `authentication.api_key.id`로 찾습니다([03](../03-audit-log/))
 
-## 계정 삭제 뒤에도 검색이 될까
+<span id="계정-삭제-뒤에도-검색이-될까"></span>
+
+## 계정 삭제 후 API key의 검색 권한
 
 9.6.0 Trial에서 사용자 관리 서비스 계정에 읽기와 `manage_own_api_key`를 주고 5분짜리 키를 발급했습니다. 두 회차 모두 토큰이 남은 상태에서는 계정 삭제가 400으로 거절됐습니다. 토큰과 계정을 차례로 삭제한 뒤에도 키로 검색하면 삭제 전과 같은 200이었습니다. 키를 무효화한 뒤에야 401이 됐습니다. 퇴역 검증은 이전 키로 성공하는 요청이 0건인지 확인하는 단계까지 포함하세요.
 

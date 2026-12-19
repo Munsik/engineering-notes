@@ -130,7 +130,9 @@ Elastic Cloud Hosted 기준 공식 scalability 표입니다([Fleet Server scalab
 - rsyslog relay는 받아서 넘기기만 해서 CPU 부담이 작습니다. 디스크는 disk-assisted queue의 `queue.maxDiskSpace`로 정하고, 크기는 PQ와 같은 방식(버틸 시간 x 유입량)으로 계산합니다.
 - Kafka는 보존 기간 동안의 유입량에 replication factor를 곱한 디스크가 필요합니다. 상세는 Kafka 운영 자료를 따릅니다.
 
-## 프리셋을 바꾸면 같은 파일을 읽는 비용이 얼마나 달라질까
+<span id="프리셋을-바꾸면-같은-파일을-읽는-비용이-얼마나-달라질까"></span>
+
+## 같은 파일을 읽을 때 프리셋별 자원 사용량
 
 2026년 12월 18일 Rancher Desktop의 Linux VM(arm64, 2 vCPU, 5.79 GiB)에서 Agent 9.5.5와 Elasticsearch 9.6.0을 함께 실행했습니다. 매번 새 Agent로 512바이트짜리 16,000줄을 `filestream`으로 읽었습니다. 자체 모니터링은 껐습니다. 아래는 장애를 넣지 않은 직접 전송 두 번의 값입니다.
 

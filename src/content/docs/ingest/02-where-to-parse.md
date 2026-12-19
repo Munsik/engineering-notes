@@ -67,7 +67,9 @@ PUT _ingest/pipeline/logs-nginx.access@custom
 
 integration의 pipeline 자체를 고치면 integration을 업그레이드할 때 덮어씁니다. 보완은 항상 `@custom`에 넣습니다.
 
-## 실패한 문서는 어디로 가나
+<span id="실패한-문서는-어디로-가나"></span>
+
+## 처리 실패 후 문서의 경로
 
 | 실패 지점 | 기본 동작 | 남기는 방법 |
 | --- | --- | --- |
@@ -159,15 +161,15 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 
 ## 복구 후에도 failure store에 60건이 남은 이유
 
-로컬 9.6.0에서 300건 중 파이프라인 실패 30건과 매핑 실패 30건을 만들었습니다. 두 차례 모두 수정 후 reindex의 `created ÷ total`은 60/60, 충돌과 실패는 0건, 데이터 스트림은 최종 300건이었습니다. 원문을 `labels.response_raw`에 둔 30건과 `user.name`이 있는 270건도 확인했습니다.
+로컬 9.6.0에서 300건 중 pipeline 실패 30건과 mapping 실패 30건을 만들었습니다. 두 차례 모두 수정 후 reindex의 `created ÷ total`은 60/60, 충돌과 실패는 0건, 데이터 스트림은 최종 300건이었습니다. 원문을 `labels.response_raw`에 둔 30건과 `user.name`이 있는 270건도 확인했습니다.
 
-복구율은 100%인데 과거 실패 60건은 두 번 다 남았습니다. 남은 총량만으로 실패가 계속된다고 판단하지 마세요. 복구율이 낮을 때는 새 실패 시각과 오류 유형을 나누고 매핑과 파이프라인을 각각 고친 뒤 다시 처리하세요. 중복 재실행이나 파서 간 처리량은 이 수치로 비교할 수 없습니다.
+복구율은 100%인데 과거 실패 60건은 두 번 다 남았습니다. 남은 총량만으로 실패가 계속된다고 판단하지 마세요. 복구율이 낮을 때는 새 실패 시각과 오류 유형을 나누고 mapping과 pipeline을 각각 고친 뒤 다시 처리하세요. 중복 재실행이나 파서 간 처리량은 이 수치로 비교할 수 없습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [failure1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json) · [failure2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json)
 
 ## 판단 기준
 
-숫자 필드에 파이프라인이 `pending`을 넣자 문서 전체가 거절됐습니다. 반면 필드 한도를 넘긴 값을 무시하도록 한 별도 시험에서는 원문만 남고 그 필드로는 검색되지 않았습니다. 두 증상은 재처리 대상이 다릅니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+숫자 필드에 pipeline이 `pending`을 넣자 문서 전체가 거절됐습니다. 반면 필드 한도를 넘긴 값을 무시하도록 한 별도 시험에서는 원문만 남고 그 필드로는 검색되지 않았습니다. 두 증상은 재처리 대상이 다릅니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

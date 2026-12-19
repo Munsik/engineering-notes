@@ -10,7 +10,7 @@ sidebar:
   order: 2
 ---
 
-두 부서가 인덱스를 공유합니다. 다른 부서의 문서는 숨기고, 자기 부서 문서에서도 급여는 숨겨야 합니다. 문서 수준 보안(DLS)과 필드 수준 보안(FLS)을 함께 적용할 때 조회 결과와 응답 시간은 어떻게 달라질까요?
+두 부서가 index를 공유합니다. 다른 부서의 문서는 숨기고, 자기 부서 문서에서도 급여는 숨겨야 합니다. 문서 수준 보안(DLS)과 필드 수준 보안(FLS)을 함께 적용할 때 조회 결과와 응답 시간은 어떻게 달라질까요?
 
 :::note[기준]
 - Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다([Controlling access at the document and field level](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)).
@@ -127,14 +127,14 @@ FROM logs-app-*
 
 ## 판단 기준 요약
 
-두 문서에 각각 `team`과 `private`을 넣었습니다. 제한된 역할로는 A팀 문서의 `team`만 보였고, 같은 인덱스의 읽기 역할을 더하자 두 팀 모두 `private`까지 보였습니다. 이 비교에서는 응답 시간을 평가하지 않았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+두 문서에 각각 `team`과 `private`을 넣었습니다. 제한된 역할로는 A팀 문서의 `team`만 보였고, 같은 index의 읽기 역할을 더하자 두 팀 모두 `private`까지 보였습니다. 이 비교에서는 응답 시간을 평가하지 않았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
 **문서와 필드의 노출을 따로 검사하세요.**
 
-같은 인덱스에 제한 없는 읽기 권한이 더해지면 단독 role 시험을 통과했던 제한이 사라질 수 있습니다. 역할을 합친 계정에서 다른 부서의 행과 가려야 할 열을 각각 확인한 뒤 권한을 승인하세요.
+같은 index에 제한 없는 읽기 권한이 더해지면 단독 role 시험을 통과했던 제한이 사라질 수 있습니다. 역할을 합친 계정에서 다른 부서의 행과 가려야 할 열을 각각 확인한 뒤 권한을 승인하세요.
 
 </aside>
 
