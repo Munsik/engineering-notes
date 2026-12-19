@@ -60,7 +60,7 @@ Korean search is the default scenario. The same principles apply to searching lo
 | Will I notice if a scheduled workflow stops? | When its run key becomes invalid it fails, but the list still shows it as enabled. Watch the time of its last output with a rule. | [09](09-agents-in-production/#when-a-scheduled-workflow-silently-stops) |
 | Can I trust LLM judge scores as they are? | The same answers scored anywhere from 33 to 20 correct out of 36 depending on the judge model. Validate against hand labels first. Passing the cited sources to the judge narrowed the gap between judges. | [10](10-rag-evaluation/#agreement-with-human-judgments) |
 | The evaluation score alert fired when nothing changed | Regenerating answers changes the verdict on a few questions. Measure that noise first and decide on consecutive runs or an average. | [10](10-rag-evaluation/#storing-scores-and-alerting-on-drops) |
-| Is the official tool failure alert enough? | When the model builds bad tool arguments, no tool span is created, so it misses them. Watch chat span errors and tokens per conversation together. | [11](11-agent-traces/#running-the-official-example-alerts-on-these-traces) |
+| Is the official tool failure alert enough? | Two tool errors fell below the example threshold of more than five. The two argument errors had no tool spans and appeared on chat spans. | [11](11-agent-traces/#running-the-official-example-alerts-on-these-traces) |
 | Why did the answer omit a number when the right manual ranked first? | Check whether the right section was retrieved, then whether the sentence survived in the final model input. | [12](12-context-metrics/) |
 
 ## Reading order

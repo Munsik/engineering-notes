@@ -12,6 +12,12 @@
 | `cleanup.console` | 이 폴더에서 만든 객체 삭제 |
 | `results/ech-9.6.0.json` | 실측 결과와 환경 |
 
+## 실패 건수와 경보 조건
+
+원본 요약의 “catches the missing-index case (2)”는 임계값 적용 전 보이는 두 오류를 가리킵니다. [공식 예제](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts)의 `failures > 5`에는 두 건이 걸리지 않습니다. 등록한 [두 규칙](rules.console)은 각각 `failures > 0`, `total_tokens > 100000`을 썼습니다. 인자 오류 두 대화 중 후자의 조건에 맞는 것은 117,721개를 쓴 한 건입니다. 48,859개를 쓴 대화는 빠집니다. 오류 수를 별도로 계산해도 마지막 필터가 토큰만 비교하면 결과는 같습니다.
+
+[로컬 9.6.0에서 검산한 조건](../../editorial-103/trace-thresholds/)과 ECH에서 실행한 규칙은 분리했습니다. `python3 -B verify_recheck.py`로 설정과 보관 자료를 확인하고, `python3 -B ../../editorial-103/trace-thresholds/replay.py`로 합성 입력에 대한 두 회차의 결과를 대조할 수 있습니다.
+
 ## 기존 경보 재검산
 
 2026년 12월 19일에 [읽기 전용 쿼리](recheck.console)로 기존 기록을 다시 집계했다. [결과](results/recheck-9.6.0.json)는 Console에서 확인한 집계값만 옮겼다. 재검산에는 기존 실험의 경보 문서와 이벤트 로그를 읽을 권한이 필요하다. 내부 인덱스 이름은 9.6.0 시험 환경에 한정된다. 규칙을 새로 만들거나 정리 절차를 실행할 필요가 없다.

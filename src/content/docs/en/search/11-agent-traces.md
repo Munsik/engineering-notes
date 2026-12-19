@@ -26,9 +26,9 @@ The earlier text described 60 deliveries per hour. No notification action was at
 ## Which failures left traces and triggered alerts
 
 1. **The response code does not tell you that an agent failed.** When a tool failed reading a missing index, the API returned 200, the agent span was Ok, and the agent answered "the index does not exist". To know about failures, look at span status in the traces, not at responses. ([Failing on purpose](#failing-on-purpose))
-2. **A tool span alert alone is not enough. Add an alert on chat spans.** Each kind of failure landed in a different place. A runtime tool error showed on the tool span, an error from bad tool arguments showed only on chat spans, and a rejected request left no trace at all. The official tool failure example caught the runtime error but missed both argument errors. A tool span alert plus alerts on chat span errors and tokens per conversation covers both failures that reach the traces. Look for rejected requests in the caller's logs. ([Running the official example alerts on these traces](#running-the-official-example-alerts-on-these-traces))
+2. **Distinguish a recorded error from a matching alert query.** Two failed lookups left tool spans. The example requires more than five errors under the same name. Neither argument error left a tool span, so lowering the threshold cannot recover them. ([Running the official example alerts on these traces](#running-the-official-example-alerts-on-these-traces))
 3. **When token usage spikes, check for repeated calls.** One conversation with invalid arguments made 13 model calls and used 117,721 tokens. Long successful conversations can cross a threshold too. Check the chat span errors. ([Reconcile token totals](#reconcile-token-totals))
-4. **Do not use the official example thresholds as they are.** The 256,000 tokens per conversation and 20 runs conditions never fired in this lab. Compare successful and failed conversations in your environment before choosing a threshold.
+4. **Check successful and failed conversations before choosing a threshold.** The two argument errors used 48,859 and 117,721 tokens. A cutoff above 100,000 would miss one of them.
 5. **Check alert state and message delivery separately.** Repeated matches within the one-hour lookback kept one alert active. The test had no notification action. ([How the rules actually fire](#how-the-rules-actually-fire))
 6. **Use default traces to inspect tokens and latency.** With the default settings, prompts are not recorded, agents and tools you created show as `custom` instead of their names, and IDs are hashes. The prebuilt dashboard has no panel for model call errors either. To go from an alert to the actual conversation and find the cause, you have to turn on name and ID recording. If you also turn on content recording, read access to the data stream becomes read access to conversations, so decide privileges first. ([What the traces record](#what-the-traces-record), [The prebuilt dashboard](#the-prebuilt-dashboard))
 
@@ -110,19 +110,19 @@ The three failures show up in the traces in completely different ways.
 
 ## Running the official example alerts on these traces
 
-The official documentation gives four example ES\|QL rules for traces and says they are "a starting point, not validated rules". I ran three of them as written against the traces above.
+The table compares three example filters with the [original diagnostic queries](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/queries.console). I previously wrote that I ran the examples unchanged and caught two tool errors. The diagnostic queries reported counts before filtering. The two rules I installed used different thresholds.
 
 | Example | Condition | On these traces |
 | --- | --- | --- |
 | Tokens per conversation | One conversation above 256,000 tokens | Does not apply. The maximum was 117,721 |
-| Agent error rate | `executions >= 20 AND error_rate > 0.1` | The failing agent had 1 Error in 4 runs (0.25). Below the 20-run condition, so it did not fire |
-| Tool failures | More than 5 `execute_tool` spans with Error | Catches only the 2 missing-index failures. Misses both argument errors because they have no tool span |
+| Agent error rate | `executions >= 20 AND error_rate > 0.1` | One error in four runs gives 0.25 but fails the minimum of 20 runs |
+| Tool failures | `failures > 5` for the same `span.name` | Two failed lookups fall below the threshold. Argument errors never enter this count because there is no tool span |
 
 The documentation states some limits itself. The agent error rate does not count errors the agent handled and returned as a normal response, and 256,000 is an example value. Agent Builder compacts long conversations, so going past it is not a failure.
 
-The documentation's description of the tool failure example did not match what I measured on 9.6.0. It says, as of 9.5, that "Error on an `execute_tool` span is set only for argument and schema validation errors, not for errors the tool catches and returns as its result". On 9.6.0 I saw the opposite. A runtime error (the missing index) was recorded as Error, and an argument error produced no tool span at all. I could not tell whether 9.6 changed the behavior or the documentation described a different validation error. An alert based only on tool spans missed both argument errors in these tests.
+The example distinguishes validation failures from errors handled by the tool itself. In our 9.6.0 test, the missing index produced an Error on `execute_tool`. Both argument errors occurred before the tool ran, leaving no tool span. The failures occurred at different stages, so this test cannot establish a change between versions.
 
-So I add an alert on chat spans to the tool span alert. The tool span alert catches runtime errors, and chat spans catch argument errors. Both argument-error conversations left chat span Errors (4 and 12), and the abnormally high token counts came from the same conversations.
+The two conversations had 4 and 12 chat span errors. The query below displays those counts but its final filter tests **only the token total**.
 
 ```esql
 FROM traces-agent_builder.otel-notes-96
@@ -133,11 +133,13 @@ FROM traces-agent_builder.otel-notes-96
 | WHERE total_tokens > 100000
 ```
 
-We used 100,000 for the test. Compare successful and failed conversations separately and check both false alarms and missed failures at your proposed threshold. Change the `WHERE` condition to `llm_errors > 0` to catch any conversation that had a failed model call, whatever its token count.
+Changing the last line to `WHERE llm_errors > 0` would keep both conversations. It would also include other model errors. Check the error message before classifying them. We did not install this variant as a rule.
 
 ## How the rules actually fire
 
-I made Elasticsearch query rules from the tool failure and tokens-per-conversation queries: a 1-hour time window, a 1-minute check interval, one alert group per row (`groupBy: row`) and no actions.
+The [rules installed on ECH](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/rules.console) used `failures > 0` per tool name and `total_tokens > 100000` per conversation. Both checked the previous hour every minute and grouped alerts by row (`groupBy: row`). Neither had a notification action.
+
+We [tested the filters twice on fresh local 9.6.0 Basic nodes](https://github.com/Munsik/engineering-notes/tree/8a13c5dca4f4746a3d72ebc6ebce3940782968dc/labs/editorial-103/trace-thresholds) using synthetic inputs. With 0, 2, 5 and 6 errors under one tool name, `> 5` returned one row only for 6. The `> 0` filter returned one row each for 2, 5 and 6. Two errors in 20 executions equaled 10% and failed the strict rate test. Three passed. This ran only the ES|QL filters. It did not reproduce historical conversations or Kibana alerts.
 
 ```json
 POST kbn:/s/notes-96/api/alerting/rule/notes-96-tool-fail
@@ -187,7 +189,7 @@ Use the dashboard for usage and latency, and catch failures separately with the 
 
 **Monitor chat spans alongside tool failures.**
 
-In the 9.6.0 test, invalid arguments left no tool span. Reconcile calls with traces and check the caller’s rejection logs if the trace is absent.
+Two tool errors fell below the example cutoff of more than five. Neither argument error had a tool span, so lowering that cutoff would miss both. Count errors before filtering. If the tool span is missing, inspect chat spans. If there is no trace, check the caller’s rejection logs.
 
 </aside>
 
