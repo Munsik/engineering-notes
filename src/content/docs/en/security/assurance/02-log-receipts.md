@@ -1,7 +1,7 @@
 ---
 title: "How do you know security logs are arriving?"
 description: "Find a missing event even when collector and storage totals match."
-translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
+translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
 head:
   - tag: script
     attrs:
@@ -108,10 +108,12 @@ Check clock skew and ID reuse first. Replaying F before recovering its receipt c
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Does the collector have the source ID?"}
-  A -->|Yes| B["Check count and timestamp order"]
-  A -->|No| C["Trace the source to the collector"]
+  A{"Exactly one searchable copy at cutoff?"} -->|Yes| D
+  A -->|No| A2["Investigate loss or duplication"]
+  A -->|Unknown| A3["Restore search and retry"]
+  D{"Did collection and search follow emission in order?"} -->|Yes| D1["Pass within 5 min of emission, otherwise investigate delay"]
+  D -->|No| D2["Defer and check clocks and logs"]
+  D -->|Unknown| D3["Recover missing timestamps"]
 ```
 
 Start with the source list. At each stage separate missing IDs from repeated ones. Replay only the missing set first and recount both duplicates and late arrivals.

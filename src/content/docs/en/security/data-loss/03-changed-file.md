@@ -1,7 +1,7 @@
 ---
 title: "Why block a file that was already approved?"
 description: "Compare file contents, recipient and expiry at approval and dispatch."
-translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
+translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
 head:
   - tag: script
     attrs:
@@ -68,10 +68,12 @@ Content and destination checks still pass the expired retry (E). Recover the evi
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Do content and destination still match?"}
-  A -->|Yes| B["Check remaining validity"]
-  A -->|No| C["Show the change and seek approval"]
+  A{"Do the contents and recipient match the approval?"} -->|Yes| D
+  A -->|No| A2["Request approval for the changes"]
+  A -->|Unknown| A3["Recover the approved copy"]
+  D{"Is the approval still valid?"} -->|Yes| D1["Send the approved file"]
+  D -->|No| D2["Reject at or after expiry"]
+  D -->|Unknown| D3["Hold and verify expiry"]
 ```
 
 Bind the reviewed version to the outgoing copy. If staging permits changes, reconcile the copy actually delivered with the one checked.

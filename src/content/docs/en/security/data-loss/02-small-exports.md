@@ -1,7 +1,7 @@
 ---
 title: "Is watching for large downloads enough?"
 description: "Compare the largest download with distinct records sent to one recipient during a day."
-translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
+translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
 head:
   - tag: script
     attrs:
@@ -68,10 +68,12 @@ A total of 120 without record IDs (E) leaves overlap unknown. Recovery (F) yield
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Can you count distinct records per recipient?"}
-  A -->|Yes| B["Compare scope and threshold"]
-  A -->|No| C["Recover IDs and transfer groups"]
+  A{"Were the day's transfers for this sender and recipient outside scope?"} -->|Yes| D
+  A -->|No| A2["Routine review"]
+  A -->|Unknown| A3["Recover the approved scope"]
+  D{"At least 100 distinct records?"} -->|Yes| D1["Investigate first"]
+  D -->|No| D2["Review smaller violations separately"]
+  D -->|Unknown| D3["Recover IDs and deduplicate"]
 ```
 
 Group retries by recipient and record ID, adding version when records can change. Ask the destination what remains stored and whether removal is possible.

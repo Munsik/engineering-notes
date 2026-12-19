@@ -1,7 +1,7 @@
 ---
 title: "Do more ATT&CK mappings mean broader detection coverage?"
 description: "Separate technique labels from tested behaviors that produced delivered alerts."
-translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
+translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
 head:
   - tag: script
     attrs:
@@ -67,10 +67,12 @@ The rule missed transfer B. Delivery failed after a hit in E. Restore D was neve
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Was the behavior tested?"}
-  A -->|Yes| B["Join the hit to its receipt"]
-  A -->|No| C["Record an untested behavior"]
+  A{"Did the test run?"} -->|Yes| D
+  A -->|No| A2["Record as untested and schedule it"]
+  A -->|Unknown| A3["Recover execution evidence"]
+  D{"Did the rule match and the alert reach the SOC?"} -->|Yes| D1["Confirm detection for this test"]
+  D -->|No| D2["Locate the failed stage"]
+  D -->|Unknown| D3["Recover alert delivery records"]
 ```
 
 Detection engineers record inputs and expected hits per behavior. Analysts supply console IDs. Retest working routes after repairing delivery.
