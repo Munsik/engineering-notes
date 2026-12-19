@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
 description: "Align Elasticsearch, JVM and OS logs at the time of exit. A circuit breaker can return HTTP 429 while the node is still running."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 03. Node failures
   order: 3
@@ -15,6 +15,8 @@ So first work out how the node stopped, and if it is a memory problem, narrow do
 - The commands are in [`labs/operations/node-triage.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/node-triage.console).
 - All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200. The OS commands could not be run on the lab and were not checked.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Memory layout
 
@@ -134,6 +136,15 @@ This test constrained memory during startup. We did not exhaust the heap of a ru
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [exit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/exit.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Anchor a node investigation to the process exit time.**
+
+A 429 response alone does not establish a JVM exit. Compare Elasticsearch, JVM and operating system logs for that interval. If the process stayed up, investigate request rejection.
+
+</aside>
 
 | Situation | First step |
 | --- | --- |

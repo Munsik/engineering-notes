@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 05. Old data
   order: 5
@@ -18,6 +18,8 @@ This article covers how to split data across tiers, how to query old data, and w
 - Searchable snapshots require an Enterprise license ([Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)). Moving to frozen with data stream lifecycle (`frozen_after`) is GA from Stack 9.5 and not available on Serverless. Serverless has no data tiers.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap, 1GB shared cache) with a trial license. The snapshot repository is an `fs` repository on the same disk. First-query latency on an S3 repository was measured separately on Elastic Cloud Hosted 9.5.5 (see "First query on an S3 repository" below). Experiment code and results are in [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention).
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## What each tier is for
 
@@ -268,6 +270,15 @@ An Elastic Search Labs article on Deepfreeze goes one step further: create a new
 It is not built into Elasticsearch. It is a separate Python tool ([elastic/deepfreeze](https://github.com/elastic/deepfreeze), Elastic License 2.0). The blog post says it supports AWS only, but the README in December 2026 lists AWS (Glacier, Glacier Deep Archive), Azure (Archive tier) and GCP (Archive storage class). It works with self-managed and Elastic Cloud Hosted clusters on Elasticsearch 8.x and 9.x, and not with Serverless. To use data moved to archive storage, wait for the cloud provider's restore and then mount it. The README does not say the tool is covered by Elastic support, so confirm support with Elastic before using it in production.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Time a cold-cache query before moving older data.**
+
+A detection rule may read history on every run even if people rarely do. Revisit the lookback window and tier placement if the rule misses its deadline.
+
+</aside>
 
 ```mermaid
 flowchart TD

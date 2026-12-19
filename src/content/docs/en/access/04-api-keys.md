@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch API key expiry and rotation when owners change"
 description: "Track the owner, expiry and consumers of each key. When ownership changes, verify that services and rules run with the replacement before invalidating the old key."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 04. API key lifecycle
   order: 4
@@ -16,6 +16,8 @@ On top of that, Kibana creates far more keys for rules and workflows than people
 - Test code and results are in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
 - Follow-up on Elasticsearch 9.6.0 (local) covered account deletion and API key invalidation.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Three kinds of keys
 
@@ -154,6 +156,15 @@ Separately we polled a four-second key about every 0.5 seconds. The first 401 ca
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Include scheduled work in a routine key handover.**
+
+An owner list cannot show whether a job will run. Have the service owner verify a cycle with the replacement key, invalidate the old one, and confirm that it can no longer access the service.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

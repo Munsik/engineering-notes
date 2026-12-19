@@ -1,7 +1,7 @@
 ---
 title: "When to force merge an Elasticsearch index"
 description: "Consider force merge only after writes stop. Merging to one segment can temporarily require up to three times the shard size in free space."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 02. Merge and force merge
   order: 2
@@ -20,6 +20,8 @@ What segments are and why they pile up is covered in [01. Segment lifecycle](../
 - The per-policy behavior of `only_expunge_deletes` and the merge disk watermark were also checked on a local single-node Elasticsearch 9.5.5.
 - Force merge is not available on Elastic Cloud Serverless ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## What a merge does
 
@@ -224,6 +226,15 @@ The segment with 8% deletes left behind in [the update measurement in 01](../01-
 On an update-heavy Tiered index, this is a lighter way than `max_num_segments=1` to get space back without stopping writes. On a `@timestamp` index it rewrites every segment with deletes, so check those segments' sizes and the free disk first.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Evaluate a force merge only once writes have stopped.**
+
+Merging down to one segment can require substantial temporary space. Check free space per shard and defer the operation if writes resume or capacity is tight.
+
+</aside>
 
 ```mermaid
 flowchart TD

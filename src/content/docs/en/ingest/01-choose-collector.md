@@ -1,7 +1,7 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Check whether the source retries and where you need transformation or buffering. Use those constraints to compare direct delivery with Logstash and Kafka paths."
-translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 01. Choosing a collector
   order: 1
@@ -16,6 +16,8 @@ You make fewer mistakes by choosing a collector based on what it cannot do rathe
 - The OpenTelemetry Collector built into Agent is GA as part of Agent from Stack 9.5. Before that, it was a separate product called the EDOT Collector ([Elastic Agent: OpenTelemetry](https://www.elastic.co/docs/reference/edot-collector)).
 - A local lab below compares direct delivery and intermediate queues. Articles 03 through 07 cover specific failure modes.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## What each component does and cannot do
 
@@ -113,6 +115,15 @@ Direct delivery finished first both times. Surprisingly, the Kafka path also bea
 [Environment and procedure](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [Routing settings](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/collect.py) · [Samples](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Logstash persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Design the intake path around the sender’s replay capability.**
+
+A buffer cannot recover an event lost upstream. Simulate an output outage and recovery. If sequence gaps remain, revisit buffer placement and replay coverage.
+
+</aside>
 
 | Question | Guide |
 | --- | --- |

@@ -1,7 +1,7 @@
 ---
 title: "Collecting Elasticsearch diagnostics in an air-gapped network"
 description: "Identify what can leave the network. When diagnostics must stay on site, collect the relevant API responses locally and compare them with the incident timeline."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 09. Offline diagnostics
   order: 9
@@ -15,6 +15,8 @@ This article starts with what the support diagnostic tool collects, then covers 
 - The collection script is in [`labs/operations/offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh). Every request is a GET.
 - The 37 requests in the script were called on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. `_nodes/shutdown` returns 403 on ECH because it needs operator privileges, and `_cluster/allocation/explain` returns 400 when there are no unassigned shards. We ran the full script twice in a separate local lab on December 18.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## What the support diagnostic tool collects
 
@@ -135,6 +137,15 @@ The 200 count divided by requests gives 97.3% success. Counting nonempty files g
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [offline.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/offline.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Agree on export boundaries before diagnosing an isolated cluster.**
+
+Correlate API results with the incident timeline inside the environment when records must stay there. If the key interval is missing, document what to collect next and leave the cause open.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

@@ -1,7 +1,7 @@
 ---
 title: "Deploying Kibana dashboards from Git with CI/CD"
 description: "Deploy the reviewed definition to a test space and then to production. Check data view references in each environment and compare the deployed dashboard with Git."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
@@ -17,6 +17,8 @@ With the Dashboards API going GA in Kibana 9.5, dashboards can be handled as rea
 - The Export JSON screenshot was retaken on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 - Follow-up on Kibana 9.6.0 (local) covered dashboard deployment, drift detection and repair.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## What changed
 
@@ -280,6 +282,15 @@ For both pairs the drift exit code was 0 after deployment, 1 after a manual titl
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json) · [objects-conflict.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-conflict.json)
 
 ## Summary
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Verify the deployed dashboard against the reviewed revision.**
+
+A panel can load against the wrong data view. Check for a known record in production and compare reference IDs with the Git diff if it is missing.
+
+</aside>
 
 | Decision | Recommended default |
 | --- | --- |

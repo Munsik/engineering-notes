@@ -1,7 +1,7 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "Start with a small group. Verify agent health and event flow before expanding a rollout, and test connectivity during a Fleet Server outage."
-translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 08. Fleet at scale
   order: 8
@@ -15,6 +15,8 @@ This article covers how to split policies, the order for rolling out changes and
 - Fleet, Fleet Server and Elastic Agent 9.x, written mainly for self-managed Fleet Server. The official documentation was rechecked in November 2026.
 - Automatic upgrades per policy are GA in Stack 9.1, and upgrade rollback for Fleet-managed Agents is GA in 9.3. Both depend on subscription level.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Fleet structure: policies, revisions, check-in
 
@@ -139,6 +141,15 @@ If you do it in reverse, Agents that do not know the new CA cannot connect the m
 | Known issues | [Fleet Server known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues), Elastic Agent release notes |
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Expand a Fleet rollout only after checking data volume from the pilot group.**
+
+Management connectivity and delivery can change independently. If healthy agents stop sending events, pause the rollout and inspect the output path.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

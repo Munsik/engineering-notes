@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
 description: "The right manual ranked first. Why did the answer omit the default access period? Calculate six metrics from Elasticsearch results and check which facts reach the model."
-translatedFrom: 265ac5698b557ee375b426445d715ca94cc51d11
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
@@ -22,6 +22,8 @@ In retrieval-augmented generation (RAG), a model draws on retrieved material to 
 - The [answers from note 07](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json) came from an earlier experiment on Elastic Cloud Hosted 9.5.5. For this note I ran retrieval and reranking twice on Elasticsearch 9.6.0 using fictional IT manuals. I generated no new answers.
 - [Reorder the results in your browser](../../../labs/context-metrics/?lang=en) · [Scoring code and input files](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## How a useful result can leave out a fact
 
@@ -287,6 +289,15 @@ Read nDCG@5 from `details.commute.metric_score` and the actual and ideal scores 
 - For RRF and reranking, save the ordered IDs from each [search request](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers). Replace `order` and `grades` in the [lab's sample.json](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics). When chunk boundaries change, map both versions to source spans or required facts.
 
 ## Checks before release
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Check that required facts reach the model before release.**
+
+The top-ranked manual still left the four-hour default access period out of the input. With rankings unchanged, inspect selected passages and token limits. If all facts arrived, review generation.
+
+</aside>
 
 If the answer omits “four hours,” trace the sentence until you find where it disappeared.
 

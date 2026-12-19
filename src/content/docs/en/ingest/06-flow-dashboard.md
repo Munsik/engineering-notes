@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -17,6 +17,8 @@ This article first looks at how far the built-in screens go, then builds a flow 
 - Screens and query results were checked in the lab (Stack 9.5.5).
 - Follow-up on Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 (local) covered delivery by sender ID and ACK coverage at the receiver.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Metrics for each stage
 
@@ -223,6 +225,15 @@ Output `failed` reached 3,200 each time and 130 / 260 at 500 EPS, where no IDs w
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Find the first point where rates diverge.**
+
+A growing queue with steady input suggests a downstream slowdown. If input fell too, check sender volume before adding collectors.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

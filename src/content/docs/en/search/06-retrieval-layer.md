@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
@@ -23,6 +23,8 @@ Each section has two steps. First, what you have to decide whatever product you 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 - Follow-up on Elasticsearch 9.6.0 (local) covered ranking and RRF with two local embedding models.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Parts of the retrieval layer
 
@@ -387,6 +389,15 @@ With EmbeddingGemma-2 270M the direction reversed, from 32/36 vector hits to 34/
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Check candidate membership before tuning ranking.**
+
+A reranker cannot recover an absent passage. Compare lexical and vector candidates for the same query and inspect chunk boundaries and filters if both miss it.
+
+</aside>
 
 | Decision | Start with | Change when |
 | --- | --- | --- |

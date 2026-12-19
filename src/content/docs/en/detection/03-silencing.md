@@ -1,7 +1,7 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose the scope first, from one alert to an entire policy. Test whether an alert that starts during maintenance and stays active triggers a later notification."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 03. Pausing notifications
   order: 3
@@ -17,6 +17,8 @@ I put all five pauses on the same rule and action policies and checked where not
 - The Classic rule had no connector. On the Classic side I could not see whether a notification went out, only what was recorded.
 - Test code and results are in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Five ways to pause
 
@@ -270,6 +272,15 @@ In both V2 windows, dispatches about five seconds after the start followed evalu
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [alerts.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/alerts.py) · [windows.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/windows.json) · [explicit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/explicit.json) · [window-status.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/window-status.json) · [alerts.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/alerts.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Define which notifications to silence and when to resume them.**
+
+An alert still active after maintenance may behave differently from a new one. Test delivery to the recipient and arrange a manual handoff for any gap.
+
+</aside>
 
 This is the guide I use, based on these measurements.
 

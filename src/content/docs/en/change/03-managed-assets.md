@@ -1,7 +1,7 @@
 ---
 title: "Preserving custom settings across Elastic integration upgrades"
 description: "Integration upgrades can replace managed templates and pipelines. Keep overrides in supported @custom components or pipelines and test them after the upgrade."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 03. Managed assets
   order: 3
@@ -18,6 +18,8 @@ The cause is always the same: someone edited managed assets that Elastic install
 - The 9.6.0 switch of metrics data streams to data stream lifecycle was checked on December 14, 2026, with a separate time series data stream on an Elastic Cloud Hosted 9.6.0 lab. The requests are in [`labs/change/metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/metrics-lifecycle-96.console).
 - Follow-up on Elasticsearch 9.6.0 (local) covered mappings across rollovers with and without logs@custom.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Who overwrites managed assets, and when
 
@@ -308,6 +310,15 @@ One of three backing indices still had the field in each run. If no generation m
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [custom1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom1.json) · [custom2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Put persistent transformations in a supported customization hook.**
+
+Package upgrades can replace managed pipelines. Replay the same event before and after an upgrade. If a field disappears, check how the pipeline calls `@custom`.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

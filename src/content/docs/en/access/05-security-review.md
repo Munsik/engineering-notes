@@ -1,7 +1,7 @@
 ---
 title: "Evidence for an Elastic Stack security review"
 description: "Pair each review question with a configuration and a record showing how it works. For external AI services, document what data leaves and where it is processed."
-translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 05. Security review
   order: 5
@@ -15,6 +15,8 @@ Review forms differ by company, but the questions are similar. Below I mapped th
 - For the current list of certifications and compliance attestations (ISO 27001, SOC 2 and others), check Elastic's [Trust Center](https://www.elastic.co/trust). This article covers technical settings only.
 - "Evidence" in the tables means settings and screens the customer can check directly. Items that need contract or legal review are marked as such.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## How a review goes
 
@@ -123,6 +125,15 @@ These get missed when prepared in a rush just before the review.
 - What is not in place yet, with a remediation schedule. Showing a schedule gets you approved faster than hiding the gap
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Pair each review answer with evidence from the running system.**
+
+A successful login says nothing about fields sent to an external AI service. Leave that item open until the integration owner can document the payload and processing location.
+
+</aside>
 
 | Area | Main evidence |
 | --- | --- |

@@ -1,7 +1,7 @@
 ---
 title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
 description: "Run three supplied jobs and one advanced job on the same web logs. Compare results and check how rules and calendars affect scores and alerts."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 08. Hands-on lab
   order: 8
@@ -13,6 +13,8 @@ Reading configurations alone does not give you a feel for why a score comes out 
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Results and screenshots come from running these steps in order on Elastic Cloud Hosted 9.5.5. Sample data timestamps are based on the date the data was added, so your dates will differ. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The [ES|QL `.ml-anomalies` view](../04-reading-results/#querying-results-with-esql) was checked with this lab's job results on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 - Follow-up on Elasticsearch 9.6.0 (local) covered Web logs forecasts and snapshot restore.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Setup
 
@@ -290,6 +292,15 @@ Seven-day forecasts returned 168 prediction documents for low_count alone and 67
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [web1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json) · [web2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Save results before introducing exceptions in the lab.**
+
+Jobs can compare different populations in the same web logs. Apply the rule and calendar separately over the same window to identify which results and notifications changed.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

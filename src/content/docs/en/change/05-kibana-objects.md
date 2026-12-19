@@ -1,7 +1,7 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check version compatibility and referenced IDs before import. Run each rule with its target credentials and connector to verify delivery."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 05. Kibana objects
   order: 5
@@ -17,6 +17,8 @@ This article covers where to manage each type of Kibana object, how to move it b
 - Creating a data view, copying between spaces, and the export and import requests were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The shell scripts were checked by calling the same APIs from the browser. At that time only syntax was checked. The 9.6.0 replay below runs the scripts directly.
 - Follow-up on Kibana 9.6.0 (local) covered Data View export and repeated imports.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## How to manage each object type
 
@@ -194,6 +196,15 @@ In the pilot, export reported zero and import reported one. A file without a tra
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Finish a rule migration with a test notification in the destination.**
+
+A successful import does not validate references, execution privileges or connectors. If the rule detects the test event but nobody receives it, compare the action log with the intended destination.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

@@ -1,7 +1,7 @@
 ---
 title: "When Elasticsearch template, mapping and pipeline changes apply"
 description: "Templates apply when an index is created. A pipeline change affects the next document that uses it. Test index creation and ingestion separately."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 04. Data definitions
   order: 4
@@ -19,6 +19,8 @@ That is why, for each kind of definition, you need to know when it takes effect,
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## When changes take effect
 
@@ -316,6 +318,15 @@ Running Agent at scale is covered in [Ingest 08](../../ingest/08-fleet-at-scale/
 | Transforms | Changing the definition changes what the destination index means. It is safer to create a new transform with a new destination and switch over |
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Test a write in both the current and next index generations when changing a pipeline and a template together.**
+
+A transformed document can still hit an old mapping. If only one write fails, compare the transformed fields with that generation’s mapping.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

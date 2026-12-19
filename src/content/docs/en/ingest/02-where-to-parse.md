@@ -1,7 +1,7 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 02. Where to parse
   order: 2
@@ -18,6 +18,8 @@ This article covers how to decide where to parse, where documents that fail pars
 - There is no throughput comparison here. Results for the same pattern vary so much with hardware and data that published numbers would mean little. How to measure it yourself is in [07](../07-collector-sizing/).
 - Follow-up on Elasticsearch 9.6.0 (local) covered reprocessing 60 failed documents.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Three places to parse
 
@@ -163,6 +165,15 @@ Recovery reached 100% while all 60 historical failures remained both times. Chec
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [failure1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json) · [failure2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Find the first processing stage where the document changed.**
+
+A rejected document and a missing field leave different evidence. After fixing the transformation, replay the input and search for the intended field.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

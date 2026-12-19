@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
@@ -18,6 +18,8 @@ This article measures these differences and covers what to adjust when you desig
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). The time range, duplicate and past index experiments used a basic license, storage size was measured on both basic and trial, and downsampling used trial. Experiment code and results are in [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/time-series).
 - Follow-up on Elasticsearch 9.6.0 (local) covered storage by index mode and five-minute downsampling.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## How a TSDS is structured
 
@@ -148,6 +150,15 @@ Lower values use less space for the same documents. Match timestamps and dimensi
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [sizes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/sizes.json) · [settle.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/settle.json) · [modes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/modes.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Trace a missing TSDS point by timestamp and dimensions.**
+
+Two series can have different points at the same instant. If the pair is absent, compare arrival time with the timestamp range accepted by the relevant backing index.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

@@ -1,7 +1,7 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -16,6 +16,8 @@ This article first sorts out where gaps appear, then covers architecture pattern
 - Configuration examples are in [`labs/ingest/no-gap/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap). Whether files are read again after output and integration changes was checked with one Elastic Agent 9.5.5 running in Docker, enrolled in Fleet on Elastic Cloud Hosted 9.5.5. Fault injection numbers are not included. Loss and duplication vary by environment, so I recommend measuring them yourself with the method in [05](../05-count-reconciliation/).
 - Follow-up on Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 (local) covered missing and duplicate IDs during a Logstash stop.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Where gaps happen
 
@@ -395,6 +397,15 @@ At 8,000 EPS, 48,298 / 53,475 of 64,000 IDs arrived with both targets up and 38,
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Take one collector offline and bring it back to test failover.**
+
+A new connection can succeed while events remain queued. Check that the backlog drains and missing sequence numbers arrive before servicing the next collector.
+
+</aside>
 
 | Situation | Recommended setup |
 | --- | --- |

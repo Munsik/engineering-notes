@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch roles and Kibana spaces for multi-team access"
 description: "Use spaces to separate Kibana objects and roles to restrict index access. Test with all the roles a user holds because their grants add up."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 01. Roles and spaces
   order: 1
@@ -15,6 +15,8 @@ Splitting roles by the combination of duty (what someone does) and data boundary
 - How combined roles behave and the Discover privilege names were checked on Elastic Cloud Hosted 9.5.5 with API key role descriptors. Test code is in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
 - Follow-up on Elasticsearch 9.6.0 (local) covered document and field visibility with combined roles.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Three layers of privileges
 
@@ -153,6 +155,15 @@ Visible document-field pairs rose from two to eight. If that exceeds your intend
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Test department boundaries with the user’s effective roles.**
+
+Another role can grant index access even when a dashboard is hidden in a space. Have the access administrator query an allowed document and an excluded one. If both appear, revisit the role mappings.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

@@ -1,7 +1,7 @@
 ---
 title: "Capacity limits when running hundreds of Elasticsearch ML jobs"
 description: "Check job slots, available memory and concurrent openings separately. Compare memory usage for many jobs with one partitioned job on the same data."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 11. Many jobs
   order: 11
@@ -19,6 +19,8 @@ Jobs fail to open because the ML nodes have no room, it takes minutes for every 
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## The order in which limits arrive
 
@@ -193,6 +195,15 @@ While upgrade mode is on, jobs stay in the `opened` state but are removed from t
 Two things to plan for. The default timeout of the enable request is 30 seconds, so with hundreds of jobs it may not finish in time. Give it a generous timeout. And for the two minutes or so after disabling, while jobs are being reassigned, detection is stopped. No alerts in that window does not mean everything is fine. Put that window in the maintenance window and the change notice.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Check job count, memory and concurrent opening limits separately.**
+
+Jobs can wait during startup even with free memory. Compare a staggered start before deciding to repartition the workload or add capacity.
+
+</aside>
 
 - As jobs grow, the limit of 512 open jobs per node can arrive before memory runs out. Even when the "no room" message talks about memory, count the open jobs first.
 - When job count is the limit, add ML nodes instead of making them bigger. Size so that all jobs still fit after losing one node.

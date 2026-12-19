@@ -1,7 +1,7 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 07. LLM context assembly
   order: 7
@@ -18,6 +18,8 @@ This step is sometimes called context engineering. These are the decisions after
 - Test code and results are in [`labs/search/context-assembly/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-assembly).
 - The local follow-up used rankings from Elasticsearch 9.6.0 and compared responses and token use across context sizes in Ollama.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Steps in context assembly
 
@@ -239,6 +241,15 @@ Brackets around IDs such as `[vpn-win#3]` broke exact matching despite correct e
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [context1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context1.json) · [context2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Compare the authorized source with the actual prompt when an answer omits a condition.**
+
+Retrieval can find the right document and still lose a passage during assembly. If the passage survived, inspect generation and citation mapping.
+
+</aside>
 
 | Decision | Start with | Change when |
 | --- | --- | --- |

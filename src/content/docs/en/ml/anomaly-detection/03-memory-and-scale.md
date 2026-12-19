@@ -1,7 +1,7 @@
 ---
 title: "Estimating model_memory_limit and node capacity in Elasticsearch ML"
 description: "Estimate memory from the number of distinct split values as well as job count. Check actual usage and model pruning when sizing ML nodes."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 03. Memory and scale
   order: 3
@@ -16,6 +16,8 @@ Elasticsearch and Kibana 9.x. The official documentation was rechecked in Novemb
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Settings to check before scaling up
 
@@ -87,6 +89,15 @@ On Elastic Cloud, turning on ML node autoscaling adds and removes nodes as neede
 A job opens only once it is assigned to an ML node. If you want it to wait instead of failing when there is no room, turn on the job's `allow_lazy_open`.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Measure split-field cardinality when sizing ML nodes.**
+
+Equal job counts can hide different numbers of modeled entities. Compare estimates with actual memory over a representative period and revisit the split and limits if pruning occurs.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

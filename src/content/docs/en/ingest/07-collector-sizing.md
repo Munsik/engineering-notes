@@ -1,7 +1,7 @@
 ---
 title: "Sizing CPU and memory for Elastic Agent, Logstash and Fleet Server"
 description: "Measure throughput, event size, CPU and memory on representative input. Size disk buffers for the outage duration the pipeline must absorb."
-translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 07. Collector sizing
   order: 7
@@ -15,6 +15,8 @@ Logstash throughput varies so much with hardware, pipelines and data that number
 - Elastic Agent, Fleet Server and Logstash 9.x. The official documentation was rechecked in November 2026.
 - The published reference test and the local file test below used different hardware and monitoring settings.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Elastic Agent
 
@@ -159,6 +161,15 @@ These are the steps I use.
 Size Agent the same way: turn on the integrations on a production server and watch CPU and memory for a few days.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Size sustained processing and outage storage separately.**
+
+The same event rate can represent very different byte volumes. Simulate the target outage and resize if the buffer fills or the backlog persists after recovery.
+
+</aside>
 
 | Component | Starting point | How to adjust |
 | --- | --- | --- |

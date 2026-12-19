@@ -1,7 +1,7 @@
 ---
 title: "Elastic Stack change checks and rollback criteria"
 description: "Record a baseline and rollback criteria before rollout. For template changes, verify ingestion into the next backing index after rollover."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 02. Change procedure
   order: 2
@@ -15,6 +15,8 @@ So treat a change as one package: plan, execute, observe and decide on rollback.
 - The check commands are in [`labs/change/change-process.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-process.console).
 - All check commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. For the restore, I backed up a lab data stream to the lab repository (`found-snapshots`) and restored it with the same request.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Classify the change
 
@@ -193,6 +195,15 @@ Stop changes during periods when an outage would hurt the business most. Large s
 When the change is done, add the results to the plan: actual time taken, what differed from the plan, problems found, and what to change next time. For work done once every few years, such as upgrades, this record is the only material the next owner will have.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Watch through the first affected write.**
+
+Healthy metrics immediately after saving a template may still describe the previous generation. Compare ingestion errors on the new index after rollover with the agreed baseline before expanding the rollout.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

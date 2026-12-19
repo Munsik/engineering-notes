@@ -1,7 +1,7 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -15,6 +15,8 @@ Elasticsearch and Kibana 9.x. The official documentation was rechecked in Novemb
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Three kinds of results
 
@@ -151,6 +153,15 @@ Run as is against the `response_code_rates` job from the [lab](../08-hands-on-la
 ![Running the `.ml-anomalies` view query in Dev Tools Console. The query is on the left and the result on the right, and the top row has a max_score of 98.8.](../../../../../assets/ml-ad/esql-ml-anomalies-view.jpg)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Save the score and observed value at investigation time.**
+
+A larger anomaly can change historical scores. When revisiting an alert, compare actual and typical values in the record for that bucket.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

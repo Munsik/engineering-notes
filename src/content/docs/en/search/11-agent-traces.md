@@ -1,7 +1,7 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
 description: "In the 9.6.0 tests, tool execution errors appeared on tool spans and malformed arguments only on chat spans. Check caller logs for rejected requests with no trace."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 11. Agent traces and alerts
   order: 11
@@ -16,6 +16,8 @@ Agent Builder writes an OpenTelemetry trace for every run. Below I used the trac
 - Measured on Elastic Cloud Hosted 9.6.0. I left the trace settings of a new space at their defaults.
 - Test definitions and results are in [`labs/search/agent-traces/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agent-traces). The normal runs are the evaluation runs in [`labs/search/rag-eval/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval).
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Takeaways
 
@@ -171,6 +173,15 @@ Tokens, latency and tool errors are easy to see at a glance. Some things are not
 Use the dashboard for cost and latency, and catch failures separately with the tool span and chat span rules above.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Monitor chat spans alongside tool failures.**
+
+In the 9.6.0 test, invalid arguments left no tool span. Reconcile calls with traces and check the caller’s rejection logs if the trace is absent.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

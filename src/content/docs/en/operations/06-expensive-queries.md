@@ -1,7 +1,7 @@
 ---
 title: "Finding and limiting expensive Elasticsearch queries"
 description: "Inspect long-running search tasks. Choose limits and alternatives according to the cause, such as large aggregations, deep pagination or leading wildcards."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 06. Heavy queries
   order: 6
@@ -18,6 +18,8 @@ Elasticsearch does not block these queries by default. Whether to block them, an
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Risky query types
 
@@ -167,6 +169,15 @@ GET _search
 **For long-running analysis**, send it as an async search so it does not hold a connection. Background search in Kibana also runs as async search and appears in Query activity as Async search.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Inspect the running task and query shape before restricting expensive requests.**
+
+Deep pagination and large aggregations incur different costs. Check that the replacement returns equivalent results and look elsewhere if latency persists.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

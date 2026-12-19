@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch node changes and rolling restart checks"
 description: "Before removing a node, check that the remaining nodes can elect a master and take the shards. Verify cluster health between steps."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 07. Cluster configuration
   order: 7
@@ -16,6 +16,8 @@ Configuration changes that are not version upgrades also differ in impact and or
 - The commands are in [`labs/change/cluster-config.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/cluster-config.console).
 - The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, requests that change cluster settings were sent with `null` instead of a value, to check only that the setting names are accepted. Voting configuration exclusions were not run.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Impact by change
 
@@ -181,6 +183,15 @@ Use repository analysis when using S3-compatible storage or a NAS as a snapshot 
 Registering the same repository as writable on two clusters at the same time can corrupt it. If another cluster needs to read it, register it with `readonly: true`. For a repository used by searchable snapshots, deleting the old repository loses the frozen data ([Data 05](../../data/05-tiers-and-retention/)). Before replacing it, check which repository your searchable snapshot indices use.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Recheck election capacity and shard placement before taking the next node out of service.**
+
+Shards may still be moving after a replacement. Pause if the remaining voters or disk capacity are insufficient and confirm recovery before resuming.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

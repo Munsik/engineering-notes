@@ -1,7 +1,7 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: 1bf6914e7b6aaca3eb8b3382f4f747a8774d586f
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -20,6 +20,8 @@ Most of it can be avoided once you know which conditions use the Lucene index an
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Main commands
 
@@ -361,6 +363,15 @@ Services missing from the lookup index were not dropped; their `team` and `oncal
 ![The Query activity page. Running queries are listed regardless of language and can be canceled with the button on the right.](../../../../assets/search/query-activity.jpg)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Check result equivalence before timing ES|QL alternatives.**
+
+Field types and functions affect how much work can be filtered early. Compare the plan and returned rows and suspend the performance comparison if the rows differ.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

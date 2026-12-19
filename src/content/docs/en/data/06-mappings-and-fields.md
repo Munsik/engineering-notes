@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -18,6 +18,8 @@ This article covers what one field costs, what happens when the limit is exceede
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap) with a basic license. Experiment code and results are in [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/mappings-and-fields).
 - Follow-up on Elasticsearch 9.6.0 (local) covered first writes with dynamic and explicit mappings.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## What each field costs
 
@@ -133,6 +135,15 @@ Adding the create and first-write round trips narrows the gap to 1,131.46 / 1,03
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-dataenv.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Find the input creating new field names before raising the limit.**
+
+Values used as keys can exhaust the higher limit too. Compare the source with the mapping and test that previously missing or rejected fields are searchable after the input changes.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

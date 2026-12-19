@@ -1,7 +1,7 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 04. UDP syslog
   order: 4
@@ -16,6 +16,8 @@ When counts drop only at peak times and nobody knows why, this is usually the ca
 - Configuration examples are in [`labs/ingest/syslog-udp/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp). Measured numbers such as drop rates by send rate are not included because they vary a lot with hardware and network. Instead, the procedure for measuring them yourself is described.
 - Follow-up on Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 (local) covered UDP loss across paths and rates.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Accept this first
 
@@ -244,6 +246,15 @@ The spread at 64 KiB was 27,128 missing IDs. Raising the buffer to 256 KiB cut l
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [UDP × 8](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled/results)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Align sender records to the same window when UDP volume falls.**
+
+Receiver counts cannot reveal packets lost before arrival. Compare send volume, kernel drops and Agent input. Leave end-to-end loss unquantified when sender records are missing.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

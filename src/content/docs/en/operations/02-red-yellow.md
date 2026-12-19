@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing red or yellow Elasticsearch health and unassigned shards"
 description: "Red means at least one primary is unassigned. Yellow means only replicas are unassigned. Use allocation explain to identify the blocking decision."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 02. Red and yellow
   order: 2
@@ -14,6 +14,8 @@ Red and yellow are only results. Elasticsearch already explains the cause for ea
 - Elasticsearch 9.x. The official documentation was rechecked in November 2026.
 - The commands are in [`labs/operations/red-yellow.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/red-yellow.console) and were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Red and yellow
 
@@ -95,6 +97,15 @@ If you lose the node that held a primary and there is no replica, the options ar
 `allocate_stale_primary` promotes an older copy to primary and loses every change after it. Both commands are risky enough to require `accept_data_loss: true` ([Cluster reroute API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-reroute)). Do not use them while there is still a chance of recovering the node.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Identify whether the unassigned shard is a primary or a replica.**
+
+The former can make data unavailable and the latter reduces resilience. Resolve the constraint reported by allocation explain and verify that the affected copy is assigned.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

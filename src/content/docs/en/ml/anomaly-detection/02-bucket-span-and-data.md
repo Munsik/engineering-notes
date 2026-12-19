@@ -1,7 +1,7 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 02. Bucket span and data
   order: 2
@@ -16,6 +16,8 @@ Elasticsearch and Kibana 9.x. The official documentation was rechecked in Novemb
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Bucket span
 
@@ -122,6 +124,15 @@ An aggregation datafeed lets the data nodes summarize data before passing it on,
 A real example of reading an APM metrics index with a `composite` aggregation is in [A2 in article 09](../09-manufacturing-aiops/#a2-key-mes-transactions-mes-apm-key-tx).
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Test bucket spans against the duration of the event you need to catch.**
+
+Late arrivals can leave short buckets empty. Check counts and arrival delays per bucket. If lateness explains the gaps, adjust the datafeed delay first.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

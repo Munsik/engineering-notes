@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -21,6 +21,8 @@ Where storage goes inside segment files is covered in [01. Segment lifecycle](..
 - The test environment is a local single-node Elasticsearch 9.6.0 (4 vCPUs, 1GB JVM heap), measured on December 14, 2026. 9.5.5 was measured on November 26, 2026 on a different machine (1 vCPU, 1GB JVM heap). The indexing client ran on the same machine, so treat indexing throughput and query latency as trends only. The size numbers can be taken as measured. Because the machines differ, I do not compare indexing throughput or query latency across versions. Experiment code and results are in [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint).
 - The 9.6 columnar defaults for `text` fields, `ignore_above` and `ignore_malformed` were checked separately on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Every savings figure has a baseline
 
@@ -283,6 +285,15 @@ Check these before switching:
 - Use the table above to check whether anything reads `_source` verbatim.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Measure storage savings against your current configuration.**
+
+The same logs yield different percentages with different baselines. If a service reads the original document, compare reconstructed values as well as bytes and reconsider the setting if required values change.
+
+</aside>
 
 ```mermaid
 flowchart TD

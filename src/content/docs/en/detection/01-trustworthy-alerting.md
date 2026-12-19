@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing missing Kibana alerts from data to delivery"
 description: "Check data arrival, rule execution and connector delivery separately. Monitor missing input and failed runs so silence has a clear meaning."
-translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 01. Silence you can trust
   order: 1
@@ -18,6 +18,8 @@ Below I split silence into five causes and show how to cover each one with a rul
 - Elastic Security detection rules run on the same alerting framework but are configured differently, so they are not covered. The execution-failure watchdog works for detection rules as well.
 - Follow-up on Kibana 9.6.0 (local) covered time to first alert with consecutive checks.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Five causes of silence
 
@@ -271,6 +273,15 @@ The added delays differed by 1.080 seconds across runs. The checks ran at slight
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Trace a recent event through the alerting path before giving the all-clear.**
+
+A working feed can still lead to a missed evaluation or notification. Record any gap in arrival times, rule history or delivery evidence in the shift handover.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

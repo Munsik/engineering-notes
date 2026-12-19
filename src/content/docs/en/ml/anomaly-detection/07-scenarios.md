@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Check what each detector measures and which entities it compares. These 12 examples show why the splits and noise controls vary by scenario."
-translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -31,6 +31,8 @@ Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the
 | 10 | [Spikes in log message patterns](#spikes-in-log-message-patterns) | Categorization, per-partition categorization |
 | 11 | [Forecasting capacity trends](#forecasting-capacity-trends) | Forecast |
 | 12 | [Same goal: three jobs or one advanced job](#same-goal-three-jobs-or-one-advanced-job) | Choosing a detector layout |
+
+[Key takeaway](#key-takeaway)
 
 ## Drop in total service requests
 
@@ -306,6 +308,15 @@ A single off-hours login still went undetected in both runs after removing the r
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [anomaly1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly1.json) · [anomaly2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Explain what the detector counts with one known incident before adopting a prebuilt job.**
+
+A global total can hide changes in one entity. If the incident disappears, retest with a different aggregation unit or split field.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

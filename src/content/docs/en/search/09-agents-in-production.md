@@ -1,7 +1,7 @@
 ---
 title: "Elastic Agent Builder and Workflows permissions and missed runs"
 description: "Test agents and workflows with production user permissions. For scheduled workflows, monitor missing runs as well as runs that report an error."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 09. Agents and Workflows in production
   order: 9
@@ -16,6 +16,8 @@ Below are those questions, checked one by one in a lab.
 - The original measurements used the Kibana API on Elastic Cloud Hosted 9.5.5. We tested workflow `settings.run_as` (GA in 9.6) separately on local 9.6.0.
 - Test definitions and results are in [`labs/search/agents-in-production/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agents-in-production). The agent and index search tool tests are the same ones as in [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool).
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Whose privileges does it run with?
 
@@ -205,6 +207,15 @@ We also repeated two setup failures twice. Creating the account only in Elastics
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/identity.py) · [managed.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/managed.py) · [retry_identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/retry_identity.py) · [es-only.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/es-only.json) · [roles.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/roles.json) · [token-off.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-off.json) · [token-on.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-on.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Test scheduled work under its production identity and match due times to run history.**
+
+An administrator’s success may hide a privilege mismatch. If no run exists, inspect the schedule and identity before waiting for an error log.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

@@ -1,7 +1,7 @@
 ---
 title: "Planning Elastic Stack changes and rollback options"
 description: "Identify the authoritative copy and recovery method for each layer, from the platform to Kibana objects. Test recovery before making irreversible changes."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 01. What changes
   order: 1
@@ -15,6 +15,8 @@ So change management starts with deciding what can change and where the source o
 - The commands are in [`labs/change/change-map.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-map.console).
 - All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Split it into four layers
 
@@ -156,6 +158,15 @@ So:
 - Separate privileges so people do not edit rules directly in the production space.
 
 ## Summary
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Identify the recovery source for each change.**
+
+Cluster settings and Kibana objects follow different recovery paths. Defer an irreversible change until an operator can restore the affected asset from its designated source in a test environment.
+
+</aside>
 
 | Decision | Recommended default |
 | --- | --- |

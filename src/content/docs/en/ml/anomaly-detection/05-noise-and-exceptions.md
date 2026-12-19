@@ -1,7 +1,7 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Consider rules and filter lists for recurring exceptions and calendars for scheduled maintenance. Check the effects on results and model updates separately."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -16,6 +16,8 @@ Elasticsearch and Kibana 9.x. The official documentation and API reference were 
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Handling noise by type
 
@@ -159,6 +161,15 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 | Clone and rerun | Retrain with changed settings (including adding detectors or changing the bucket span) | Needs the training period again. Run it after the rules are settled |
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Decide which results and model updates an exception should affect.**
+
+A recurring value and a scheduled maintenance window call for different scopes. Replay cases inside and outside the exception and narrow it if a required detection disappears.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

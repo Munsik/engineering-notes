@@ -1,7 +1,7 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 05. Synonyms API
   order: 5
@@ -18,6 +18,8 @@ With Nori, though, there are conditions where rules drop out without an error, o
 - The analyzer is the [recommended setup from 04](../04-korean-analysis/#recommended-setup), with synonyms added only to the search analyzer.
 - Follow-up on Elasticsearch 9.6.0 (local) covered time to update and reload 20 synonym rules.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Dictionary versus synonyms
 
@@ -311,6 +313,15 @@ For `모델3` the `model` token was absent before the batch reload. Favor indivi
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Test a new synonym alongside queries that should remain unchanged.**
+
+Unexpected Nori tokens can prevent the rule from matching. If analysis looks right but results stay the same, check for cached responses.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

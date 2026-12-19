@@ -1,7 +1,7 @@
 ---
 title: "Switching embedding models in Elasticsearch without losing relevance"
 description: "Vectors of equal length from different models can silently change rankings. Test compatible query and document embeddings in a new index before switching the alias."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 08. Model dependency
   order: 8
@@ -18,6 +18,8 @@ Models change more often than you might expect: when you move to a better model,
 - Test code and results are in [`labs/search/model-dependency/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency).
 - Follow-up on Elasticsearch 9.6.0 (local) covered model switching, rollback and search quality.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Where search depends on the model
 
@@ -206,6 +208,15 @@ One remove-and-add request for the read alias took 35.09 / 25.76 ms to acknowled
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Switch document and query embeddings as a pair.**
+
+Mixing models with matching dimensions can silently change ranking. Test a fixed query set in a separate index and postpone the alias switch if critical results fall.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

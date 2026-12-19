@@ -1,7 +1,7 @@
 ---
 title: "How Lucene segments change inside an Elasticsearch shard"
 description: "A refresh makes new documents searchable. Reclaiming deleted space takes a merge that rewrites the segment and release of references to the old files."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 01. Segment lifecycle
   order: 1
@@ -19,6 +19,8 @@ This article follows a segment from creation to removal at the Lucene level. Mer
 - Measurements were taken on Elastic Cloud Hosted 9.5.5: two hot nodes (8GB RAM, 4GB JVM heap, 2 vCPU each), indices with one primary and zero replicas. Experiment code and results are in the repository under [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge).
 - Absolute numbers depend on the environment. Focus on the differences between conditions.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Symptoms and causes
 
@@ -280,6 +282,15 @@ The 20% comes from the default threshold at which TieredMergePolicy considers de
 Indices with `@timestamp` use LogByteSizeMergePolicy, which has no such threshold. It does not pick merges by delete ratio, so with many updates or deletes, deleted documents can stay around longer (same source, [lucene#16701](https://github.com/apache/lucene/issues/16701)). The difference between the two policies is covered in the [next article](../02-merge-and-force-merge/#there-are-two-merge-policies).
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Diagnose search visibility and disk reclamation separately.**
+
+A refresh can expose the new document while older segment files remain. If space stays allocated, check merge progress and readers that still hold those files.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

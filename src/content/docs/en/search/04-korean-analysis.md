@@ -1,7 +1,7 @@
 ---
 title: "Korean search in Elasticsearch with Nori and user dictionaries"
 description: "Use _analyze to inspect compounds and prefixes. After an index-time dictionary change, reindex existing documents to replace their stored tokens."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 04. Korean analyzer
   order: 4
@@ -18,6 +18,8 @@ The Nori morphological analyzer solves that, but the results depend heavily on h
 - Morphological analysis follows the mecab-ko-dic dictionary that Nori uses. The tokens below come from this version, and some words may be analyzed differently in other versions.
 - Follow-up on Elasticsearch 9.6.0 (local) covered tokens, index size and search results.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## How an analyzer is built
 
@@ -377,6 +379,15 @@ Title inverted-index bytes from `_disk_usage` were 961,063 / 960,742 for discard
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [nori1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori1.json) · [nori2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Inspect index and query tokens for the same Korean compound.**
+
+Changing an indexing dictionary leaves existing tokens intact. If only new documents match, assess whether the old ones need reindexing.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

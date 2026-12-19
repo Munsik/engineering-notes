@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -17,6 +17,8 @@ The procedure below starts from that assumption. Most of it applies to minor upg
 - The [known issues in 9.x](#known-issues-in-9x) were checked against the known issues page and the release notes in December 2026. Of these, the `simple_pattern` tokenizer was checked on an Elastic Cloud Hosted 9.6.0 lab on December 14, 2026 ([`labs/change/simple-pattern-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)). I did not reproduce an upgrade from 8.x.
 - Follow-up on Elasticsearch 9.6.0 (local) covered restoring an 8.19.10 snapshot before a major upgrade.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Why it cannot be reverted
 
@@ -205,6 +207,15 @@ From each 9.6.0 container launch, Elasticsearch reached the health check in 12.2
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [major1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major1.json) · [major2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major2.json) · [major-timeout.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major-timeout.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Rehearse the return path before upgrading.**
+
+Reinstalling an older binary is unsupported. Restore a pre-upgrade snapshot to a compatible cluster and postpone the cutover if a representative business query fails.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

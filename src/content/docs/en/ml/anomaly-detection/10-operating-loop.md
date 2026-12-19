@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -19,6 +19,8 @@ Both have the same cause: the verdicts people make never go back into the job. N
 - Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I ran job creation with Agent Builder myself on Elastic Cloud Hosted 9.6.0 on December 14, 2026, and deleted the jobs and datafeeds it created after checking them.
 - Follow-up on Elasticsearch 9.6.0 (local) covered true-positive share with unresolved alerts.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Operating loop
 
@@ -306,6 +308,15 @@ The old 2/5 is the confirmed share among all alerts. Count planned as complete a
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [verdict1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict1.json) · [verdict2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Evaluate exceptions against analyst dispositions.**
+
+A drop in alert volume may include important cases. Score both periods with the same rubric and revisit the exception if misses increase.
+
+</aside>
 
 - Do not triage on score alone. Look at entity criticality and how long the anomaly lasted. Keep criticality in a lookup index outside the job.
 - Record verdicts with fixed values in a place you can count. I use a verdict index, and keep Cases and annotations for investigation and notes.

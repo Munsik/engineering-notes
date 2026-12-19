@@ -1,7 +1,7 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Check which languages the UI or API accepts. Compare counts on the same data after translating a query because field types and text analysis can change matches."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -17,6 +17,8 @@ Each language is good at different things, and each Elastic feature accepts a fi
 - The Dev Tools requests in this article are collected in [`labs/search/console/01-query-languages.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). I ran all of them on ECH 9.5.5.
 - Follow-up on Elasticsearch 9.6.0 (local) covered document IDs returned by seven query expressions.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Seven languages
 
@@ -209,6 +211,15 @@ The symmetric difference between result ID sets contained zero IDs in every comp
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Compare matching document IDs on the same input when switching query languages.**
+
+Valid syntax can still compare analyzed text and exact values differently. Inspect field types and analysis when the sets diverge.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

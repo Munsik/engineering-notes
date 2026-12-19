@@ -1,7 +1,7 @@
 ---
 title: "Choosing a patch version from an Elastic security advisory"
 description: "Match affected versions and conditions in the advisory to the components you run. For a bundled JDK issue, check which JDK the process actually uses."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 09. Security advisories
   order: 9
@@ -15,6 +15,8 @@ This article goes through reading the advisory, deciding whether it applies, cho
 - The version inventory script is in [`labs/change/version-inventory.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/version-inventory.sh).
 - The Elasticsearch, Kibana and Fleet APIs the script calls were called on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 to check the response structure. We ran the full script twice in a separate local lab on December 18.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Where official information is published
 
@@ -128,6 +130,15 @@ Equal totals can hide a different set of patch targets. If version counts diverg
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [inventory.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/inventory.py) · [inventory.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/inventory.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Scope an advisory against each running component.**
+
+The product version alone may not settle a bundled JDK issue. Compare each node’s runtime with the advisory conditions and keep unverified nodes in scope.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

@@ -1,7 +1,7 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -14,6 +14,8 @@ sidebar:
 - The full Workflow YAML is in [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing) in the repository.
 - The lab section before the rollout steps covers two runs of the four A2 detectors and a shortened approval flow on ECH 9.6.0.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Questions this article answers
 
@@ -1978,6 +1980,15 @@ Repeating one incident with an explicit rule cannot establish classification acc
 | 6 | Actions behind `waitForApproval` | Turn these on last. Settle the idempotency and rollback of the target API first. |
 
 ## Summary
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Let the plant owner set the boundary for automated action.**
+
+The 13 jobs illustrate a design. Scores alone cannot establish production impact. Align MES, APM and host timestamps and escalate for investigation when the evidence conflicts.
+
+</aside>
 
 - On a factory production network, the anomalies that matter most are often "something that should arrive does not" rather than "something happened". Put the `low_count` jobs (H6, L3, A2) in place first.
 - The default influencer for linking logs and traces is `trace.id`, which crosses service boundaries. Put it only on per-event jobs (L1, A3), and link aggregated-input jobs through ES|QL queries.

@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting slow searches and indexing in Elasticsearch"
 description: "Isolate the slowdown to a cluster, node or request. Compare hot threads, thread pool queues and running tasks from the same time window."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 05. Slow cluster
   order: 5
@@ -15,6 +15,8 @@ Changing settings before working out the scope hides the cause. So first split t
 - The commands are in [`labs/operations/slow-cluster.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/slow-cluster.console).
 - The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, requests that change cluster settings were sent with `null` instead of a value, to check only that the setting names are accepted.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Start with the scope
 
@@ -209,6 +211,15 @@ At ten clients the queue reached four in both runs. Increases in [search rejecti
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [load.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/load.py) · [load.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/load.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Localize latency by node and request.**
+
+A cluster average can conceal one node’s queue. Compare hot threads and running tasks from the same window and follow the caller if the same request keeps appearing.
+
+</aside>
 
 | Situation | First step |
 | --- | --- |

@@ -1,7 +1,7 @@
 ---
 title: "Checking notification gaps during Kibana Universal Alerting migration"
 description: "Run the old and new rules on the same input. Compare state transitions and action delivery when a service stops reporting and when it returns."
-translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2
@@ -18,6 +18,8 @@ Below are the results of running a Classic rule and Universal Alerting rules on 
 - The Classic Alerting design is in [01. Silence you can trust](../01-trustworthy-alerting/). Code and results for the first test are in [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting), and for the second experiment in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
 - Follow-up on Kibana 9.6.0 (local) covered status events and local Workflow receipts.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## What changes
 
@@ -319,6 +321,15 @@ If volume is high, separate [state changes](https://www.elastic.co/docs/explore-
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Run both rules against the same incident before switching.**
+
+Matching states can yield different notification counts under different action policies. Retire the old rule only after checking what recipients received through an outage and recovery.
+
+</aside>
 
 | Question | Guide |
 | --- | --- |

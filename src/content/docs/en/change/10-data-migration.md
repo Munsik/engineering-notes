@@ -1,7 +1,7 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and results from the same searches and aggregations."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 10. Data migration
   order: 10
@@ -18,6 +18,8 @@ So decide the validation method and the cutover order at the same time as you ch
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Comparing migration methods
 
@@ -151,6 +153,15 @@ flowchart LR
 - Move Kibana objects (dashboards, rules) with the methods in [05](../05-kibana-objects/) and [06](../06-dashboards-as-code/). Visualization objects from other platforms have a different format, so plan on rebuilding them.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Run the same business queries on both sides before cutover.**
+
+Matching counts can hide aggregations that changed with the mapping. If results diverge, align the comparison window and check field types before repeating the test.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

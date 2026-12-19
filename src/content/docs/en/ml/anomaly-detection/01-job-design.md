@@ -1,7 +1,7 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
 description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 01. Job design
   order: 1
@@ -15,6 +15,8 @@ Elasticsearch and Kibana 9.x. The official documentation was rechecked in Novemb
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## When anomaly detection is the right tool
 
@@ -189,6 +191,15 @@ A design that follows the cause across different jobs by joining their results o
 Influencers are calculated by checking whether the anomaly goes away when the data with a given value is removed and the bucket is evaluated again. So only statistically meaningful influencers show up in the results.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Choose the comparison population before opening a job.**
+
+A value can look ordinary for a group and unusual for one member. Replay known cases under both designs and validate a separate job if the baseline represents the wrong population.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

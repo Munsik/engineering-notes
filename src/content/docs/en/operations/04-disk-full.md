@@ -1,7 +1,7 @@
 ---
 title: "Recovering from Elasticsearch flood-stage write blocks"
 description: "Free disk space and check shard relocation. Elasticsearch automatically removes the write block once disk usage drops below the high watermark."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 04. Disk full
   order: 4
@@ -14,6 +14,8 @@ Disk problems are the most common outage and also the easiest to prevent. This a
 - Elasticsearch 9.x. The official documentation and known issues were rechecked in November 2026.
 - The commands are in [`labs/operations/disk-full.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/disk-full.console) and were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Watermarks
 
@@ -120,6 +122,15 @@ Both 429 responses carried `cluster_block_exception`. Free space before increasi
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [disk.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/disk.py) · [water.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/water.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Restore disk headroom first when writes are blocked.**
+
+Relocation needs room on other nodes too. Check shard movement and recovery below the high watermark. If writes still fail, inspect the remaining blocks.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

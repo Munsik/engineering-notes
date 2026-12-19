@@ -1,7 +1,7 @@
 ---
 title: "Tracing data access with Elasticsearch and Kibana audit logs"
 description: "Run a test search and a permission change, then compare both audit logs. Check what sensitive data a request body could expose before logging it."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 03. Audit logs
   order: 3
@@ -14,6 +14,8 @@ Turning them on is not the end either. The volume is large, so you choose what t
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026. How to enable it changed in 9.5, so both are described.
 - I turned on Elasticsearch audit in an Elastic Cloud Hosted 9.5.5 lab and checked it against real events. I enabled audit with `PUT _cluster/settings` and set the deployment itself as the Logs and metrics destination. All four audit queries ran against those events. I produced the authentication failures by entering wrong passwords on the Kibana login page. Kibana audit was not turned on. The requests I ran are in [`labs/access/03-audit-log.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console).
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Elasticsearch audit and Kibana audit
 
@@ -188,6 +190,15 @@ A wrong API key is recorded differently. I sent 12 requests from the browser thr
 Turn this query into a rule. How to keep alerting rules from failing quietly is covered in [Detection and alerting 01](../../detection/01-trustworthy-alerting/).
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Test whether the audit trail answers the question.**
+
+Run a read and a privilege change with a test account, then locate the actor and target across the Kibana and Elasticsearch logs. If you need query details, assess sensitive data exposure before logging request bodies.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

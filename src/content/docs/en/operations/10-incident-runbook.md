@@ -1,7 +1,7 @@
 ---
 title: "The first 30 minutes of an Elasticsearch incident"
 description: "Establish service impact and capture transient evidence such as hot threads and running tasks before restarting. Choose mitigation based on the symptoms."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 10. First 30 minutes
   order: 10
@@ -15,6 +15,8 @@ This runbook puts the diagnostic procedures from 01 to 09 in the order of an inc
 - The commands for preserving information are in [`labs/operations/incident-first-30min.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/incident-first-30min.console) and [`offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh).
 - The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. `_cluster/allocation/explain` returns 400 when there are no unassigned shards.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Timeline
 
@@ -142,6 +144,15 @@ Within a week of the incident ending, write it up with the template below. Write
 | Preventing a repeat | Tasks with an owner and a due date. Things to add to the [checklists in 01](../01-daily-checks/) or the alert thresholds |
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Assess service impact and capture transient evidence before a restart.**
+
+Running tasks and hot threads are hard to reconstruct. If urgent mitigation is necessary, note what you captured and repeat the affected request afterward.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

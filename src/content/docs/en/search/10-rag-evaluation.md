@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
 description: "Three judges accepted 33, 29 and 20 of the same 36 answers. With the cited passages supplied, each judge agreed with human labels on 34 or 35 answers in this test."
-translatedFrom: 265ac5698b557ee375b426445d715ca94cc51d11
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
@@ -21,6 +21,8 @@ Did the model ever see the missing fact? [Note 12](../12-context-metrics/) compa
 - The manual is the same fictional internal IT operations manual as in [06](../06-retrieval-layer/): 18 documents, 65 sections, written in Korean.
 - Test definitions and results are in [`labs/search/rag-eval/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval).
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Takeaways
 
@@ -347,6 +349,15 @@ This is how I set the threshold:
 I also checked one Workflows behavior. In 9.6.0, a disabled workflow refused even a manual run with `400 Workflow is disabled. Enable it to run it.` To test the daily bundle by hand, make a copy without the scheduled trigger and run that.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Calibrate a new judge against human decisions on fixed answers.**
+
+Three judges accepted 33, 29 and 20 of the same 36 answers. If scores fall, repeat the evaluation with fixed source passages and grading conditions before raising a quality alert.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

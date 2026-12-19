@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch DLS and FLS with multiple roles"
 description: "DLS limits which documents a user can read. FLS limits the fields. Check whether another role grants unrestricted access to the same index."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   label: 02. DLS and FLS
   order: 2
@@ -15,6 +15,8 @@ Two questions always come up once you turn them on: does it slow things down, an
 - Measured on Elastic Cloud Hosted 9.5.5. I reindexed 2 million syslog documents from the lab and added `dept` (20 teams), `grade` (5% `secret`), `owner`, `salary` and `ssn_masked` fields (`lab-acl`, 1 shard, 1 segment). I sent the same requests with API keys carrying different DLS and FLS settings.
 - Test code and results are in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Settings
 
@@ -122,6 +124,15 @@ FROM logs-app-*
 - RAG and agents: semantic search and agent tools that run with user privileges get DLS applied as is. [Search 07](../../search/07-context-assembly/#permissions) checked this the same way.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Check document and field visibility separately.**
+
+An unrestricted grant on the same index can undo a restriction that passed in isolation. Before granting access, test both a row from another department and a protected field with all roles assigned.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |
