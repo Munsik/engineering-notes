@@ -1,7 +1,7 @@
 ---
 title: "Do more ATT&CK mappings mean broader detection coverage?"
 description: "Separate technique labels from tested behaviors that produced delivered alerts."
-translatedFrom: ba283f435be4bda5b73937e2bc78d77bf3ba94f3
+translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
 head:
   - tag: script
     attrs:
@@ -25,24 +25,27 @@ Two rules label the same behavior with different techniques. A third has no labe
 
 ## Conditions for the exercise
 
-<section id="decision-16" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;]}" data-methods="[&quot;Any label&quot;, &quot;Rule hit&quot;, &quot;Console receipt&quot;]" data-outcomes="[&quot;Verified&quot;, &quot;Failed&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-16" data-reasons="{&quot;A&quot;:&quot;The rule matched and the team received the alert.&quot;,&quot;B&quot;:&quot;Three technique labels did not produce a rule match in the test.&quot;,&quot;C&quot;:&quot;The test alert arrived even without a technique label.&quot;,&quot;D&quot;:&quot;Run the test before drawing a conclusion.&quot;,&quot;E&quot;:&quot;The rule matched but the alert never arrived.&quot;,&quot;F&quot;:&quot;Recover the receipt for the retry.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;]}" data-methods="[&quot;Any label&quot;, &quot;Rule hit&quot;, &quot;Console receipt&quot;]" data-outcomes="[&quot;Verified&quot;, &quot;Failed&quot;, &quot;Unresolved&quot;]" data-start="1">
 
-**Was the behavior tested??**
+**Was the behavior tested?**
 
-The denominator is six distinct defensive tests. Require execution evidence, a correct rule decision and receipt at the console. Mappings count technique labels. No adversary technique was executed and no product was scored.
+An ATT&CK mapping links a rule to a technique. For each of six defensive tests, check that the test ran, the rule responded correctly and the alert reached the team. No attack technique was executed or product performance measured.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Grant change (A) | Mappings 2 · Test run 1 · Rule hit 1 · Delivered 1 |
-| Unapproved transfer (B) | Mappings 3 · Test run 1 · Rule hit 0 · Delivered 0 |
-| Use after revocation (C) | Mappings 0 · Test run 1 · Rule hit 1 · Delivered 1 |
-| Restore test pending (D) | Mappings 1 · Test run 0 · Rule hit Unknown · Delivered Unknown |
-| Delivery failure (E) | Mappings 1 · Test run 1 · Rule hit 1 · Delivered 0 |
-| Retry receipt missing (F) | Mappings 1 · Test run 1 · Rule hit 1 · Delivered Unknown |
+| Grant change (A) | Mappings 2 · Test run yes · Rule hit yes · Delivered yes |
+| Unapproved transfer (B) | Mappings 3 · Test run yes · Rule hit no · Delivered no |
+| Use after revocation (C) | Mappings 0 · Test run yes · Rule hit yes · Delivered yes |
+| Restore test pending (D) | Mappings 1 · Test run no · Rule hit unknown · Delivered unknown |
+| Delivery failure (E) | Mappings 1 · Test run yes · Rule hit yes · Delivered no |
+| Retry receipt missing (F) | Mappings 1 · Test run yes · Rule hit yes · Delivered unknown |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -65,7 +68,7 @@ The rule missed transfer B. Delivery failed after a hit in E. Restore D was neve
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Was the behavior tested??"}
+  Z -->|Yes| A{"Was the behavior tested?"}
   A -->|Yes| B["Join the hit to its receipt"]
   A -->|No| C["Record an untested behavior"]
 ```

@@ -24,32 +24,35 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-05" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;조회권만 확인&quot;, &quot;작업별 승인&quot;, &quot;작업과 버전&quot;]" data-outcomes="[&quot;허용&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="2">
+<section id="decision-05" data-reasons="{&quot;A&quot;:&quot;화면에서 읽기만 하므로 조회 권한으로 충분합니다.&quot;,&quot;B&quot;:&quot;해당 버전을 사내에 저장할 권한이 있습니다.&quot;,&quot;C&quot;:&quot;사내 저장 승인은 감사인에게 보낼 권한까지 주지 않습니다.&quot;,&quot;D&quot;:&quot;수신처와 버전이 맞아 직접 보낼 수 있습니다.&quot;,&quot;E&quot;:&quot;수정한 버전은 새로 승인받아야 합니다.&quot;,&quot;F&quot;:&quot;승인된 수신처를 확인한 뒤 전송하세요.&quot;,&quot;G&quot;:&quot;복원한 승인서에서 수신처와 버전이 일치합니다.&quot;,&quot;H&quot;:&quot;임시 사본도 저장 권한이 있어야 합니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;조회권만 확인&quot;, &quot;작업별 승인&quot;, &quot;작업과 버전&quot;]" data-outcomes="[&quot;허용&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="2">
 
 **자료를 어디에 남기려 하나?**
 
-자료를 읽을 권한이 있어야 합니다. 사내 저장은 저장 승인이, 외부 전송은 수신처가 지정된 별도 승인이 필요합니다. 두 작업 모두 승인한 버전만 허용합니다. 작업 번호 1은 조회, 2는 저장, 3은 외부 전송입니다. 전송은 사내 저장을 거치지 않아도 됩니다.
+모든 작업에 조회 권한이 필요합니다. 사내에 저장하려면 저장 승인을, 외부로 보내려면 해당 수신처에 대한 승인을 받아야 합니다. 두 경우 모두 승인한 버전만 허용합니다. 바로 보내는 파일은 사내에 저장할 필요가 없습니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 화면 확인 (A) | 작업 번호 1 · 조회권 1 · 저장권 0 · 수신처 승인 0 · 버전 일치 0 |
-| 사내 보관 (B) | 작업 번호 2 · 조회권 1 · 저장권 1 · 수신처 승인 0 · 버전 일치 1 |
-| 감사인 첨부 (C) | 작업 번호 3 · 조회권 1 · 저장권 1 · 수신처 승인 0 · 버전 일치 1 |
-| 승인된 직접 전송 (D) | 작업 번호 3 · 조회권 1 · 저장권 0 · 수신처 승인 1 · 버전 일치 1 |
-| 수정본 재전송 (E) | 작업 번호 3 · 조회권 1 · 저장권 1 · 수신처 승인 1 · 버전 일치 0 |
-| 수신처 기록 누락 (F) | 작업 번호 3 · 조회권 1 · 저장권 1 · 수신처 승인 미확인 · 버전 일치 1 |
-| 승인 원장 복원 (G) | 작업 번호 3 · 조회권 1 · 저장권 1 · 수신처 승인 1 · 버전 일치 1 |
-| 전송용 임시 사본 (H) | 작업 번호 2 · 조회권 1 · 저장권 0 · 수신처 승인 1 · 버전 일치 1 |
+| 화면 확인 (A) | 조회 · 조회권 있음 · 저장권 없음 · 수신처 승인 아니요 · 버전 일치 아니요 |
+| 사내 보관 (B) | 사내 저장 · 조회권 있음 · 저장권 있음 · 수신처 승인 아니요 · 버전 일치 예 |
+| 감사인 첨부 (C) | 외부 전송 · 조회권 있음 · 저장권 있음 · 수신처 승인 아니요 · 버전 일치 예 |
+| 승인된 직접 전송 (D) | 외부 전송 · 조회권 있음 · 저장권 없음 · 수신처 승인 예 · 버전 일치 예 |
+| 수정본 재전송 (E) | 외부 전송 · 조회권 있음 · 저장권 있음 · 수신처 승인 예 · 버전 일치 아니요 |
+| 수신처 기록 누락 (F) | 외부 전송 · 조회권 있음 · 저장권 있음 · 수신처 승인 미확인 · 버전 일치 예 |
+| 승인 원장 복원 (G) | 외부 전송 · 조회권 있음 · 저장권 있음 · 수신처 승인 예 · 버전 일치 예 |
+| 전송용 임시 사본 (H) | 사내 저장 · 조회권 있음 · 저장권 없음 · 수신처 승인 예 · 버전 일치 예 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (8건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

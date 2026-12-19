@@ -24,31 +24,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-15" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;최근 사용&quot;, &quot;필수 업무 시험&quot;, &quot;비상 훈련 포함&quot;]" data-outcomes="[&quot;유지&quot;, &quot;회수 검토&quot;, &quot;판단 보류&quot;]" data-start="0">
+<section id="decision-15" data-reasons="{&quot;A&quot;:&quot;권한을 빼면 승인된 분기 결산이 실패합니다.&quot;,&quot;B&quot;:&quot;최근에도 썼지만 현재 업무에는 승인되지 않았습니다.&quot;,&quot;C&quot;:&quot;다른 역할로도 업무를 마칠 수 있습니다.&quot;,&quot;D&quot;:&quot;비상 복구 훈련에서 필요성을 확인했습니다.&quot;,&quot;E&quot;:&quot;권한을 뺀 시험 결과를 복구하세요.&quot;,&quot;F&quot;:&quot;권한을 빼고도 재시험에 성공했습니다.&quot;,&quot;G&quot;:&quot;권한을 제거하면 승인된 결제가 실패합니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;최근 사용&quot;, &quot;필수 업무 시험&quot;, &quot;비상 훈련 포함&quot;]" data-outcomes="[&quot;유지&quot;, &quot;회수 검토&quot;, &quot;판단 보류&quot;]" data-start="0">
 
 **권한을 빼면 승인된 필수 업무가 실패하나?**
 
-한 행은 현재 부여한 권한 하나입니다. 업무 책임자가 승인했고 권한을 뺐을 때 필수 업무 시험이 실패하는 경우에 유지합니다. 비상 전용은 별도의 훈련으로 필요성을 확인합니다. 미실시는 실패로 세지 않습니다.
+최근에 사용하지 않은 권한도 분기 결산에 필요할 수 있습니다. 업무 책임자가 승인했고, 권한을 빼면 필수 업무가 실패하거나 훈련에서 비상 복구에 필요하다고 확인한 경우에 유지합니다. 시험하지 않은 경우는 실패로 세지 않습니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 분기 결산 (A) | 최근 사용 0 · 현 업무 승인 1 · 제거 시 실패 1 · 비상 훈련 필요 확인 0 |
-| 이전 부서 보고서 (B) | 최근 사용 1 · 현 업무 승인 0 · 제거 시 실패 0 · 비상 훈련 필요 확인 0 |
-| 중복 역할로 조회 (C) | 최근 사용 1 · 현 업무 승인 1 · 제거 시 실패 0 · 비상 훈련 필요 확인 0 |
-| 비상 복구 (D) | 최근 사용 0 · 현 업무 승인 1 · 제거 시 실패 0 · 비상 훈련 필요 확인 1 |
-| 시험 결과 누락 (E) | 최근 사용 0 · 현 업무 승인 1 · 제거 시 실패 미확인 · 비상 훈련 필요 확인 0 |
-| 재시험 성공 (F) | 최근 사용 0 · 현 업무 승인 1 · 제거 시 실패 0 · 비상 훈련 필요 확인 0 |
-| 일상 결제 (G) | 최근 사용 1 · 현 업무 승인 1 · 제거 시 실패 1 · 비상 훈련 필요 확인 0 |
+| 분기 결산 (A) | 최근 사용 아니요 · 현재 업무에 필요하다고 승인 예 · 제거 시 실패 예 · 훈련에서 필요성 확인 아니요 |
+| 이전 부서 보고서 (B) | 최근 사용 예 · 현재 업무에 필요하다고 승인 아니요 · 제거 시 실패 아니요 · 훈련에서 필요성 확인 아니요 |
+| 중복 역할로 조회 (C) | 최근 사용 예 · 현재 업무에 필요하다고 승인 예 · 제거 시 실패 아니요 · 훈련에서 필요성 확인 아니요 |
+| 비상 복구 (D) | 최근 사용 아니요 · 현재 업무에 필요하다고 승인 예 · 제거 시 실패 아니요 · 훈련에서 필요성 확인 예 |
+| 시험 결과 누락 (E) | 최근 사용 아니요 · 현재 업무에 필요하다고 승인 예 · 제거 시 실패 미확인 · 훈련에서 필요성 확인 아니요 |
+| 재시험 성공 (F) | 최근 사용 아니요 · 현재 업무에 필요하다고 승인 예 · 제거 시 실패 아니요 · 훈련에서 필요성 확인 아니요 |
+| 일상 결제 (G) | 최근 사용 예 · 현재 업무에 필요하다고 승인 예 · 제거 시 실패 예 · 훈련에서 필요성 확인 아니요 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

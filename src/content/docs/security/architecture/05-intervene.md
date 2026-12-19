@@ -24,31 +24,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-20" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;경보 즉시 차단&quot;, &quot;진행 단계 확인&quot;, &quot;위반 근거까지 확인&quot;]" data-outcomes="[&quot;즉시 거절&quot;, &quot;현재 요청 차단 안 함&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-20" data-reasons="{&quot;A&quot;:&quot;아직 결재 대기 중이고 위반을 확인했습니다. 지급을 중단하세요.&quot;,&quot;B&quot;:&quot;이미 송금됐습니다. 지급 결과를 확인하고 회수 절차를 검토하세요.&quot;,&quot;C&quot;:&quot;긴급 지급 승인이 유효합니다. 경보만으로 차단하지 마세요.&quot;,&quot;D&quot;:&quot;위반 여부가 불분명합니다. 증빙을 복구할 때까지 지급을 보류하세요.&quot;,&quot;E&quot;:&quot;경보가 없어도 신고로 위반을 확인했고 아직 막을 수 있습니다.&quot;,&quot;F&quot;:&quot;재시도도 같은 위반입니다. 아직 막을 수 있으니 거절하세요.&quot;,&quot;G&quot;:&quot;복구한 증빙에서 정상 지급임을 확인했습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;경보 즉시 차단&quot;, &quot;진행 단계 확인&quot;, &quot;위반 근거까지 확인&quot;]" data-outcomes="[&quot;즉시 거절&quot;, &quot;현재 요청 차단 안 함&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **지금 요청을 멈출 수 있나?**
 
-이번 결정은 현재 지급 요청을 즉시 거절할지입니다. 취소 가능한 단계이고 위반이 확인돼야 거절합니다. 증거가 부족하면 보류합니다. 이미 끝난 지급은 별도 사고 대응으로 넘깁니다. 진행 중인 정상 지급은 계속합니다.
+위반이 확인됐고 송금 전이라면 지급을 거절합니다. 증빙이 부족하면 보류하고 정상 지급은 진행합니다. 송금이 끝났다면 지금 할 일은 지급 결과를 확인하고 회수 가능성을 검토하는 것입니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 결재 대기 위반 (A) | 경보 1 · 차단 가능 1 · 위반 확인 1 |
-| 송금 완료 위반 (B) | 경보 1 · 차단 가능 0 · 위반 확인 1 |
-| 승인된 긴급 지급 (C) | 경보 1 · 차단 가능 1 · 위반 확인 0 |
-| 증빙 누락 (D) | 경보 1 · 차단 가능 1 · 위반 확인 미확인 |
-| 별도 신고 확인 (E) | 경보 0 · 차단 가능 1 · 위반 확인 1 |
-| 차단 뒤 재시도 (F) | 경보 1 · 차단 가능 1 · 위반 확인 1 |
-| 증빙 복원 (G) | 경보 1 · 차단 가능 1 · 위반 확인 0 |
+| 결재 대기 위반 (A) | 경보 있음 · 차단 가능 예 · 위반 확인 예 |
+| 송금 완료 위반 (B) | 경보 있음 · 차단 가능 아니요 · 위반 확인 예 |
+| 승인된 긴급 지급 (C) | 경보 있음 · 차단 가능 예 · 위반 확인 아니요 |
+| 증빙 누락 (D) | 경보 있음 · 차단 가능 예 · 위반 확인 미확인 |
+| 별도 신고 확인 (E) | 경보 없음 · 차단 가능 예 · 위반 확인 예 |
+| 차단 뒤 재시도 (F) | 경보 있음 · 차단 가능 예 · 위반 확인 예 |
+| 증빙 복원 (G) | 경보 있음 · 차단 가능 예 · 위반 확인 아니요 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

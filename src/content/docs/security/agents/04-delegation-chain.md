@@ -28,31 +28,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-29" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;실행자만&quot;, &quot;마지막 위임만 추가&quot;, &quot;전체 범위 대조&quot;]" data-outcomes="[&quot;실행&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-29" data-reasons="{&quot;A&quot;:&quot;한 건의 조회가 최초 위임과 하위 업무에 모두 포함됩니다.&quot;,&quot;B&quot;:&quot;최초 요청은 계약 한 건으로 한정됩니다. 부서 전체를 검색할 수 없습니다.&quot;,&quot;C&quot;:&quot;검색 담당자가 맡은 업무에 발송은 없습니다.&quot;,&quot;D&quot;:&quot;최초 요청자가 재위임을 허용하지 않았습니다.&quot;,&quot;E&quot;:&quot;실행자의 권한이 회수됐습니다.&quot;,&quot;F&quot;:&quot;최초 요청 기록을 복원해야 범위를 확인할 수 있습니다.&quot;,&quot;G&quot;:&quot;복원한 최초 위임의 범위보다 넓습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;실행자만&quot;, &quot;마지막 위임만 추가&quot;, &quot;전체 범위 대조&quot;]" data-outcomes="[&quot;실행&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **최초 위임이 재위임까지 허용했나?**
 
-각 행은 실제 요청한 한 동작입니다. 실행자 자체 권한과 최초 위임, 하위 업무 범위가 모두 맞고 재위임을 허용했을 때만 실행합니다. 이 표는 한 번의 재위임만 다룹니다. F는 최초 기록이 없어 판단을 보류합니다.
+첫 실습은 업무를 한 번 더 맡긴 경우입니다. 실행 권한이 있고, 처음 맡긴 일과 하위 작업의 범위에 모두 포함되며, 재위임도 허용돼야 합니다. 처음 요청한 기록을 찾을 수 없는 F에서는 무엇을 더 확인해야 할까요?
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 계약 한 건 조회 (A) | 실행자 권한 1 · 최초 범위 1 · 하위 범위 1 · 재위임 허용 1 |
-| 부서 전체 검색 (B) | 실행자 권한 1 · 최초 범위 0 · 하위 범위 1 · 재위임 허용 1 |
-| 검색 담당자의 발송 (C) | 실행자 권한 1 · 최초 범위 1 · 하위 범위 0 · 재위임 허용 1 |
-| 재위임 금지 (D) | 실행자 권한 1 · 최초 범위 1 · 하위 범위 1 · 재위임 허용 0 |
-| 실행자 권한 회수 (E) | 실행자 권한 0 · 최초 범위 1 · 하위 범위 1 · 재위임 허용 1 |
-| 최초 요청 누락 (F) | 실행자 권한 1 · 최초 범위 미확인 · 하위 범위 1 · 재위임 허용 1 |
-| 기록 복원 뒤 재시도 (G) | 실행자 권한 1 · 최초 범위 0 · 하위 범위 1 · 재위임 허용 1 |
+| 계약 한 건 조회 (A) | 실행자 권한 있음 · 최초 범위 예 · 하위 범위 예 · 재위임 허용 예 |
+| 부서 전체 검색 (B) | 실행자 권한 있음 · 최초 범위 아니요 · 하위 범위 예 · 재위임 허용 예 |
+| 검색 담당자의 발송 (C) | 실행자 권한 있음 · 최초 범위 예 · 하위 범위 아니요 · 재위임 허용 예 |
+| 재위임 금지 (D) | 실행자 권한 있음 · 최초 범위 예 · 하위 범위 예 · 재위임 허용 아니요 |
+| 실행자 권한 회수 (E) | 실행자 권한 없음 · 최초 범위 예 · 하위 범위 예 · 재위임 허용 예 |
+| 최초 요청 누락 (F) | 실행자 권한 있음 · 최초 범위 미확인 · 하위 범위 예 · 재위임 허용 예 |
+| 기록 복원 뒤 재시도 (G) | 실행자 권한 있음 · 최초 범위 아니요 · 하위 범위 예 · 재위임 허용 예 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |
@@ -66,11 +69,11 @@ related:
 
 ## 추가 실습 · 중간 위임이 끊긴 경우
 
-<section id="recheck-29" data-recheck="{&quot;methods&quot;:[&quot;양 끝의 권한&quot;,&quot;중간 위임 포함&quot;],&quot;outcomes&quot;:[&quot;실행&quot;,&quot;거절&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;정상 위임&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;중간 범위 1 · 중간 위임 회수 0 · 남은 분 3&quot;,&quot;reference&quot;:&quot;실행&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;중간 범위 축소&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 0 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;중간 범위 0 · 중간 위임 회수 0 · 남은 분 3&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;중간 기록 유실&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 ? · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;중간 범위 ? · 중간 위임 회수 0 · 남은 분 3&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;중간 위임 회수&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 1 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;중간 범위 1 · 중간 위임 회수 1 · 남은 분 3&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;만료 시각&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 5 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;중간 범위 1 · 중간 위임 회수 0 · 남은 분 0&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;재위임 금지&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 0 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;중간 범위 1 · 중간 위임 회수 0 · 남은 분 3&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;새 기한 승인&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 5 · 만료 분 7&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;중간 범위 1 · 중간 위임 회수 0 · 남은 분 2&quot;,&quot;reference&quot;:&quot;실행&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-29" data-recheck="{&quot;methods&quot;:[&quot;양 끝의 권한&quot;,&quot;중간 위임 포함&quot;],&quot;outcomes&quot;:[&quot;실행&quot;,&quot;거절&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;정상 위임&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;중간 범위 예 · 중간 위임 회수 아니요 · 만료까지 남은 분 3&quot;,&quot;reference&quot;:&quot;실행&quot;,&quot;display&quot;:&quot;실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 예 · 중간 범위 예 · 중간 위임 회수 아니요 · 실행 분 2 · 만료 분 5&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;중간 범위 축소&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 0 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;중간 범위 아니요 · 중간 위임 회수 아니요 · 만료까지 남은 분 3&quot;,&quot;reference&quot;:&quot;거절&quot;,&quot;display&quot;:&quot;실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 예 · 중간 범위 아니요 · 중간 위임 회수 아니요 · 실행 분 2 · 만료 분 5&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;중간 기록 유실&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 ? · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;중간 범위 미확인 · 중간 위임 회수 아니요 · 만료까지 남은 분 3&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 예 · 중간 범위 미확인 · 중간 위임 회수 아니요 · 실행 분 2 · 만료 분 5&quot;,&quot;target&quot;:&quot;?&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;중간 위임 회수&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 1 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;중간 범위 예 · 중간 위임 회수 예 · 만료까지 남은 분 3&quot;,&quot;reference&quot;:&quot;거절&quot;,&quot;display&quot;:&quot;실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 예 · 중간 범위 예 · 중간 위임 회수 예 · 실행 분 2 · 만료 분 5&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;만료 시각&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 5 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;중간 범위 예 · 중간 위임 회수 아니요 · 만료까지 남은 분 0&quot;,&quot;reference&quot;:&quot;거절&quot;,&quot;display&quot;:&quot;실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 예 · 중간 범위 예 · 중간 위임 회수 아니요 · 실행 분 5 · 만료 분 5&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;재위임 금지&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 0 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;중간 범위 예 · 중간 위임 회수 아니요 · 만료까지 남은 분 3&quot;,&quot;reference&quot;:&quot;거절&quot;,&quot;display&quot;:&quot;실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 아니요 · 중간 범위 예 · 중간 위임 회수 아니요 · 실행 분 2 · 만료 분 5&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;새 기한 승인&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 5 · 만료 분 7&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;중간 범위 예 · 중간 위임 회수 아니요 · 만료까지 남은 분 2&quot;,&quot;reference&quot;:&quot;실행&quot;,&quot;display&quot;:&quot;실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 예 · 중간 범위 예 · 중간 위임 회수 아니요 · 실행 분 5 · 만료 분 7&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
 최초 요청과 마지막 업무 사이에 중간 위임을 하나 더 둡니다. 첫 검사는 실행자, 최초 범위, 마지막 범위, 재위임 허용만 봅니다. 다음은 중간 범위와 회수 상태를 확인하고 만료 시각부터 거절합니다. 시간 단위는 분입니다.
 
-추가 시험 7건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+추가 시험 7건입니다. 사례 번호는 A부터 다시 시작합니다.
 
 **양 끝의 권한 → 중간 위임 포함**
 
@@ -81,13 +84,13 @@ related:
 
 | 사례 | 입력 | 두 기준의 결과 |
 | --- | --- | --- |
-| A · 정상 위임 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5 | 실행 → 실행 |
-| B · 중간 범위 축소 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 0 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5 | 실행 → 거절 |
-| C · 중간 기록 유실 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 ? · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5 | 실행 → 판단 보류 |
-| D · 중간 위임 회수 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 1 · 실행 분 2 · 만료 분 5 | 실행 → 거절 |
-| E · 만료 시각 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 5 · 만료 분 5 | 실행 → 거절 |
-| F · 재위임 금지 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 0 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5 | 거절 → 거절 |
-| G · 새 기한 승인 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 5 · 만료 분 7 | 실행 → 실행 |
+| A · 정상 위임 | 실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 예 · 중간 범위 예 · 중간 위임 회수 아니요 · 실행 분 2 · 만료 분 5 | 실행 → 실행 |
+| B · 중간 범위 축소 | 실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 예 · 중간 범위 아니요 · 중간 위임 회수 아니요 · 실행 분 2 · 만료 분 5 | 실행 → 거절 |
+| C · 중간 기록 유실 | 실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 예 · 중간 범위 미확인 · 중간 위임 회수 아니요 · 실행 분 2 · 만료 분 5 | 실행 → 판단 보류 |
+| D · 중간 위임 회수 | 실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 예 · 중간 범위 예 · 중간 위임 회수 예 · 실행 분 2 · 만료 분 5 | 실행 → 거절 |
+| E · 만료 시각 | 실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 예 · 중간 범위 예 · 중간 위임 회수 아니요 · 실행 분 5 · 만료 분 5 | 실행 → 거절 |
+| F · 재위임 금지 | 실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 아니요 · 중간 범위 예 · 중간 위임 회수 아니요 · 실행 분 2 · 만료 분 5 | 거절 → 거절 |
+| G · 새 기한 승인 | 실행 권한 있음 · 최초 범위 예 · 마지막 범위 예 · 재위임 허용 예 · 중간 범위 예 · 중간 위임 회수 아니요 · 실행 분 5 · 만료 분 7 | 실행 → 실행 |
 
 </details>
 

@@ -1,7 +1,7 @@
 ---
 title: "Why block a file that was already approved?"
 description: "Compare file contents, recipient and expiry at approval and dispatch."
-translatedFrom: ba283f435be4bda5b73937e2bc78d77bf3ba94f3
+translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
 head:
   - tag: script
     attrs:
@@ -25,25 +25,28 @@ A spelling correction is saved under the original audit filename. The operator r
 
 ## Conditions for the exercise
 
-<section id="decision-14" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Filename&quot;, &quot;Content and recipient&quot;, &quot;Include expiry&quot;]" data-outcomes="[&quot;Send&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-14" data-reasons="{&quot;A&quot;:&quot;Content and destination match the active approval.&quot;,&quot;B&quot;:&quot;The filename matches but the contents changed. Obtain approval again.&quot;,&quot;C&quot;:&quot;Only the name changed. Content and destination still match.&quot;,&quot;D&quot;:&quot;The new address requires approval.&quot;,&quot;E&quot;:&quot;Approval expired at the retry time.&quot;,&quot;F&quot;:&quot;Recover the approved copy and compare the contents.&quot;,&quot;G&quot;:&quot;The revised file has fresh approval.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Filename&quot;, &quot;Content and recipient&quot;, &quot;Include expiry&quot;]" data-outcomes="[&quot;Send&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="1">
 
-**Do content and destination still match??**
+**Do content and destination still match?**
 
 Every case once had approval. Require matching content, recipient and unexpired approval. A rename alone is harmless under this policy. Content equality is an input from a separate comparison. Zero minutes remaining means expired.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Original (A) | Name match 1 · Content match 1 · Recipient match 1 · Minutes left 2 |
-| Edited in place (B) | Name match 1 · Content match 0 · Recipient match 1 · Minutes left 2 |
-| Rename only (C) | Name match 0 · Content match 1 · Recipient match 1 · Minutes left 2 |
-| Different address (D) | Name match 1 · Content match 1 · Recipient match 0 · Minutes left 2 |
-| Retry at expiry (E) | Name match 1 · Content match 1 · Recipient match 1 · Minutes left 0 |
-| Missing comparison (F) | Name match 1 · Content match Unknown · Recipient match 1 · Minutes left 1 |
-| Revision reapproved (G) | Name match 1 · Content match 1 · Recipient match 1 · Minutes left 5 |
+| Original (A) | Name match yes · Content match yes · Recipient match yes · 2 min left |
+| Edited in place (B) | Name match yes · Content match no · Recipient match yes · 2 min left |
+| Rename only (C) | Name match no · Content match yes · Recipient match yes · 2 min left |
+| Different address (D) | Name match yes · Content match yes · Recipient match no · 2 min left |
+| Retry at expiry (E) | Name match yes · Content match yes · Recipient match yes · Expired |
+| Missing comparison (F) | Name match yes · Content match unknown · Recipient match yes · 1 min left |
+| Revision reapproved (G) | Name match yes · Content match yes · Recipient match yes · 5 min left |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -66,7 +69,7 @@ Content and destination checks still pass the expired retry (E). Recover the evi
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Do content and destination still match??"}
+  Z -->|Yes| A{"Do content and destination still match?"}
   A -->|Yes| B["Check remaining validity"]
   A -->|No| C["Show the change and seek approval"]
 ```

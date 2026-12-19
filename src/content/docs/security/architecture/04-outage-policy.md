@@ -24,31 +24,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-13" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;]}" data-methods="[&quot;장애 중 모두 허용&quot;, &quot;장애 중 모두 거절&quot;, &quot;제한 조회만 예외&quot;]" data-outcomes="[&quot;진행&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="2">
+<section id="decision-13" data-reasons="{&quot;A&quot;:&quot;승인 서버가 지급을 허용했습니다.&quot;,&quot;B&quot;:&quot;유효한 대체 증명이 있어 잔액만 조회할 수 있습니다.&quot;,&quot;C&quot;:&quot;잔액 조회용 증명으로는 지급할 수 없습니다. 승인 서버가 복구되면 다시 확인하세요.&quot;,&quot;D&quot;:&quot;대체 증명이 만료됐습니다. 유효한 증명을 확인할 때까지 기다리세요.&quot;,&quot;E&quot;:&quot;복구 뒤 승인 서버가 지급을 거절했습니다.&quot;,&quot;F&quot;:&quot;복구 뒤 새 승인을 받았습니다. 중복 처리 여부를 확인하고 진행하세요.&quot;,&quot;G&quot;:&quot;대체 증명이 유효한지 확인할 기록을 복구하세요.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;]}" data-methods="[&quot;장애 중 모두 허용&quot;, &quot;장애 중 모두 거절&quot;, &quot;제한 조회만 예외&quot;]" data-outcomes="[&quot;진행&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="2">
 
 **온라인 승인 결과를 확인할 수 있나?**
 
-조회 1은 사전 승인된 축약 조회입니다. 장애 중에는 이 조회만 유효한 대체 증명으로 계속합니다. 지급 0은 확인 전까지 보류합니다. 정상 시에는 온라인 승인 결과를 따릅니다. 장애와 거절을 구분합니다.
+승인 서버가 응답하면 그 결과를 따릅니다. 장애 중에는 유효한 대체 증명이 있는 잔액 조회만 허용합니다. 지급은 서버가 복구돼 승인을 확인할 때까지 보류합니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 정상 지급 (A) | 조회 가능 1 · 온라인 승인 1 · 축약 조회 0 · 유효한 대체 증명 0 |
-| 잔액 확인 (B) | 조회 가능 0 · 온라인 승인 미확인 · 축약 조회 1 · 유효한 대체 증명 1 |
-| 대기 지급 (C) | 조회 가능 0 · 온라인 승인 미확인 · 축약 조회 0 · 유효한 대체 증명 1 |
-| 만료된 대체 증명 (D) | 조회 가능 0 · 온라인 승인 미확인 · 축약 조회 1 · 유효한 대체 증명 0 |
-| 복구 후 기한 경과 (E) | 조회 가능 1 · 온라인 승인 0 · 축약 조회 0 · 유효한 대체 증명 1 |
-| 재승인 지급 (F) | 조회 가능 1 · 온라인 승인 1 · 축약 조회 0 · 유효한 대체 증명 0 |
-| 증명 기록 누락 (G) | 조회 가능 0 · 온라인 승인 미확인 · 축약 조회 1 · 유효한 대체 증명 미확인 |
+| 정상 지급 (A) | 승인 서버 응답 예 · 온라인 승인 예 · 지급 요청 · 유효한 대체 증명 아니요 |
+| 잔액 확인 (B) | 승인 서버 응답 아니요 · 온라인 승인 미확인 · 잔액 조회 · 유효한 대체 증명 예 |
+| 대기 지급 (C) | 승인 서버 응답 아니요 · 온라인 승인 미확인 · 지급 요청 · 유효한 대체 증명 예 |
+| 만료된 대체 증명 (D) | 승인 서버 응답 아니요 · 온라인 승인 미확인 · 잔액 조회 · 유효한 대체 증명 아니요 |
+| 복구 후 기한 경과 (E) | 승인 서버 응답 예 · 온라인 승인 아니요 · 지급 요청 · 유효한 대체 증명 예 |
+| 재승인 지급 (F) | 승인 서버 응답 예 · 온라인 승인 예 · 지급 요청 · 유효한 대체 증명 아니요 |
+| 증명 기록 누락 (G) | 승인 서버 응답 아니요 · 온라인 승인 미확인 · 잔액 조회 · 유효한 대체 증명 미확인 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |
@@ -72,7 +75,7 @@ flowchart TD
 
 자금팀은 장애 중 쌓인 지급 번호와 이미 처리된 번호부터 대조합니다. 조회 담당자는 대체 증명의 기한과 노출한 항목을 확인합니다. 복구 시 정상 경로로 전환하고 예외를 해제합니다.
 
-잔액 조회조차 허용할 수 없는 업무라면 축약 조회도 보류합니다. 실제 대기열의 처리 능력과 고객 대기 시간은 이 판정표에서 알 수 없습니다.
+잔액 조회조차 허용할 수 없는 업무라면 서버가 복구될 때까지 조회도 보류합니다. 실제 대기열의 처리 능력과 고객 대기 시간은 이 판정표에서 알 수 없습니다.
 
 ## 실험 기록과 근거
 

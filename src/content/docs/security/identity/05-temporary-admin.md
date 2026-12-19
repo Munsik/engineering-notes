@@ -18,38 +18,41 @@ related:
   - security/identity/04-service-owner
 ---
 
-장애 복구용 관리자 권한은 22:00까지입니다. 21:59에 접속한 담당자가 22:01에도 설정을 저장할 수 있습니다. 세션을 끊으면 복구가 중단되고 그대로 두면 기한을 넘깁니다. 어느 승인을 확인해야 할까요?
+장애 복구용 관리자 권한은 22시 정각에 만료됩니다. 21:59에 접속한 담당자가 22:01에도 설정을 저장할 수 있습니다. 세션을 끊으면 복구가 중단되고 그대로 두면 기한을 넘깁니다. 어느 승인을 확인해야 할까요?
 
 [사례별로 직접 판단하기](#decision-25) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/plan.json)
 
 ## 실습에서 확인할 조건
 
-<section id="decision-25" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;세션을 계속 인정&quot;, &quot;최신 기한만&quot;, &quot;작업과 비상 결재 포함&quot;]" data-outcomes="[&quot;실행&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-25" data-reasons="{&quot;A&quot;:&quot;종료 1분 전이며 대상과 결재 조건이 맞습니다.&quot;,&quot;B&quot;:&quot;22시 정각부터 권한이 만료됩니다. 열려 있는 세션도 새 변경을 허용하지 않습니다.&quot;,&quot;C&quot;:&quot;기한이 1분 지났습니다. 재시도에는 새 승인이 필요합니다.&quot;,&quot;D&quot;:&quot;22시 10분까지 연장한 승인이 있어 9분 남았습니다.&quot;,&quot;E&quot;:&quot;연장된 승인은 다른 서버의 변경까지 허용하지 않습니다.&quot;,&quot;F&quot;:&quot;시간이 남아 있어도 필요한 비상 결재가 없습니다.&quot;,&quot;G&quot;:&quot;연장 이력을 복구해 새 종료 시각을 확인하세요.&quot;,&quot;H&quot;:&quot;복구한 기록에서 7분이 남았고 대상과 결재 조건도 맞습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;세션을 계속 인정&quot;, &quot;최신 기한만&quot;, &quot;작업과 비상 결재 포함&quot;]" data-outcomes="[&quot;실행&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="1">
 
-**승인한 종료 시각이 지났나?**
+**승인된 종료 시각에 도달했거나 그 시각이 지났나?**
 
-22:00을 0분으로 둡니다. 남은 분은 해당 작업에 승인된 최신 종료 시각에서 실행 시각을 뺀 값입니다. 일반 작업은 기한과 대상이 맞아야 하고 비상 작업은 비상 결재도 필요합니다. 기존 세션은 연장 사유가 아닙니다.
+연장이 없다면 21시 59분에는 변경할 수 있고 22시 정각부터는 새 변경을 거절합니다. 연장 승인도 새 종료 시각부터 만료됩니다. 대상 서버가 일치해야 하고 비상 작업에는 별도 결재가 필요합니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 기한 내 저장 (A) | 상대 시각 -1 · 기존 세션 1 · 남은 분 1 · 대상 일치 1 · 추가 결재 충족 1 |
-| 만료 시각 저장 (B) | 상대 시각 0 · 기존 세션 1 · 남은 분 0 · 대상 일치 1 · 추가 결재 충족 1 |
-| 기존 세션 재시도 (C) | 상대 시각 1 · 기존 세션 1 · 남은 분 -1 · 대상 일치 1 · 추가 결재 충족 1 |
-| 연장 승인 후 접속 (D) | 상대 시각 1 · 기존 세션 0 · 남은 분 9 · 대상 일치 1 · 추가 결재 충족 1 |
-| 다른 서버 변경 (E) | 상대 시각 1 · 기존 세션 1 · 남은 분 9 · 대상 일치 0 · 추가 결재 충족 1 |
-| 비상 결재 누락 확인 (F) | 상대 시각 2 · 기존 세션 1 · 남은 분 8 · 대상 일치 1 · 추가 결재 충족 0 |
-| 연장 이력 조회 장애 (G) | 상대 시각 2 · 기존 세션 1 · 남은 분 미확인 · 대상 일치 1 · 추가 결재 충족 1 |
-| 승인 이력 복구 (H) | 상대 시각 3 · 기존 세션 1 · 남은 분 7 · 대상 일치 1 · 추가 결재 충족 1 |
+| 기한 내 저장 (A) | 실행 시각 21:59 · 기존 세션 있음 · 1분 남음 · 대상 일치 예 · 추가 결재 충족 예 |
+| 만료 시각 저장 (B) | 실행 시각 22:00 · 기존 세션 있음 · 승인 기한 만료 · 대상 일치 예 · 추가 결재 충족 예 |
+| 기존 세션 재시도 (C) | 실행 시각 22:01 · 기존 세션 있음 · 만료 후 1분 · 대상 일치 예 · 추가 결재 충족 예 |
+| 연장 승인 후 접속 (D) | 실행 시각 22:01 · 기존 세션 없음 · 9분 남음 · 대상 일치 예 · 추가 결재 충족 예 |
+| 다른 서버 변경 (E) | 실행 시각 22:01 · 기존 세션 있음 · 9분 남음 · 대상 일치 아니요 · 추가 결재 충족 예 |
+| 비상 결재 누락 확인 (F) | 실행 시각 22:02 · 기존 세션 있음 · 8분 남음 · 대상 일치 예 · 추가 결재 충족 아니요 |
+| 연장 이력 조회 장애 (G) | 실행 시각 22:02 · 기존 세션 있음 · 남은 분 미확인 · 대상 일치 예 · 추가 결재 충족 예 |
+| 승인 이력 복구 (H) | 실행 시각 22:03 · 기존 세션 있음 · 7분 남음 · 대상 일치 예 · 추가 결재 충족 예 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (8건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |
@@ -66,7 +69,7 @@ related:
 ```mermaid
 flowchart TD
   Z{"판단할 근거가 충분한가?"} -->|아니요| W["보류 후 기록 확인"]
-  Z -->|예| A{"승인한 종료 시각이 지났나?"}
+  Z -->|예| A{"승인된 종료 시각에 도달했거나 그 시각이 지났나?"}
   A -->|예| B["추가 명령 거절과 세션 정리"]
   A -->|아니요| C["대상과 비상 결재 확인"]
 ```

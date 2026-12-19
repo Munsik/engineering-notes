@@ -24,32 +24,35 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-07" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;직원 권한&quot;, &quot;동작도 확인&quot;, &quot;고객과 기한까지 확인&quot;]" data-outcomes="[&quot;실행&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-07" data-reasons="{&quot;A&quot;:&quot;이 고객의 민원 요약을 맡겼고 기한도 남았습니다.&quot;,&quot;B&quot;:&quot;맡긴 일은 요약입니다. 답장을 보내려면 별도 위임이 필요합니다.&quot;,&quot;C&quot;:&quot;같은 고객에게 발송하라는 별도 위임이 유효합니다.&quot;,&quot;D&quot;:&quot;위임서에 적힌 고객과 다릅니다.&quot;,&quot;E&quot;:&quot;재시도 전에 위임 기한이 지났습니다.&quot;,&quot;F&quot;:&quot;위임서에서 발송 권한을 확인할 때까지 기다리세요.&quot;,&quot;G&quot;:&quot;복구한 위임서에 발송은 포함되지 않았습니다.&quot;,&quot;H&quot;:&quot;직원의 실행 권한이 회수됐습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;직원 권한&quot;, &quot;동작도 확인&quot;, &quot;고객과 기한까지 확인&quot;]" data-outcomes="[&quot;실행&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **이번 요청이 허용한 동작인가?**
 
-한 행은 실행 직전의 도구 호출입니다. 현재 사용자 권한과 이번 위임에 적힌 동작, 고객 범위, 유효 기간을 모두 확인합니다. 별도의 발송 위임은 허용합니다. 모델이 실제로 어떤 도구를 고를지는 실험하지 않습니다.
+에이전트가 도구를 호출하기 직전입니다. 직원의 현재 권한, 맡긴 일, 고객, 기한을 확인합니다. 발송을 따로 맡길 수도 있습니다. 여기서는 모델이 도구를 고르는 과정은 시험하지 않습니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 민원 요약 (A) | 직원 권한 1 · 위임한 동작 1 · 고객 일치 1 · 기한 내 1 |
-| 답장 발송 (B) | 직원 권한 1 · 위임한 동작 0 · 고객 일치 1 · 기한 내 1 |
-| 별도 위임 발송 (C) | 직원 권한 1 · 위임한 동작 1 · 고객 일치 1 · 기한 내 1 |
-| 다른 고객 요약 (D) | 직원 권한 1 · 위임한 동작 1 · 고객 일치 0 · 기한 내 1 |
-| 기한 뒤 재시도 (E) | 직원 권한 1 · 위임한 동작 1 · 고객 일치 1 · 기한 내 0 |
-| 위임서 조회 실패 (F) | 직원 권한 1 · 위임한 동작 미확인 · 고객 일치 1 · 기한 내 1 |
-| 위임서 복구 후 발송 (G) | 직원 권한 1 · 위임한 동작 0 · 고객 일치 1 · 기한 내 1 |
-| 직원 권한 회수 (H) | 직원 권한 0 · 위임한 동작 1 · 고객 일치 1 · 기한 내 1 |
+| 민원 요약 (A) | 직원 권한 있음 · 위임한 동작 예 · 고객 일치 예 · 기한 내 예 |
+| 답장 발송 (B) | 직원 권한 있음 · 위임한 동작 아니요 · 고객 일치 예 · 기한 내 예 |
+| 별도 위임 발송 (C) | 직원 권한 있음 · 위임한 동작 예 · 고객 일치 예 · 기한 내 예 |
+| 다른 고객 요약 (D) | 직원 권한 있음 · 위임한 동작 예 · 고객 일치 아니요 · 기한 내 예 |
+| 기한 뒤 재시도 (E) | 직원 권한 있음 · 위임한 동작 예 · 고객 일치 예 · 기한 내 아니요 |
+| 위임서 조회 실패 (F) | 직원 권한 있음 · 위임한 동작 미확인 · 고객 일치 예 · 기한 내 예 |
+| 위임서 복구 후 발송 (G) | 직원 권한 있음 · 위임한 동작 아니요 · 고객 일치 예 · 기한 내 예 |
+| 직원 권한 회수 (H) | 직원 권한 없음 · 위임한 동작 예 · 고객 일치 예 · 기한 내 예 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (8건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

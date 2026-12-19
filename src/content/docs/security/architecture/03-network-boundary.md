@@ -24,31 +24,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-22" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;통신 경로만&quot;, &quot;실행자 권한 포함&quot;, &quot;요청자 범위 포함&quot;]" data-outcomes="[&quot;조회 허용&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="2">
+<section id="decision-22" data-reasons="{&quot;A&quot;:&quot;실행자에게 조회권이 있어도 직접 통신할 수 없습니다.&quot;,&quot;B&quot;:&quot;서비스와 요청자 모두 담당 지점 자료에 접근할 수 있습니다.&quot;,&quot;C&quot;:&quot;서비스는 조회할 수 있지만 요청자가 다른 지점까지 위임하지 않았습니다.&quot;,&quot;D&quot;:&quot;중계 서비스의 조회 권한이 회수됐습니다.&quot;,&quot;E&quot;:&quot;직접 조회에 필요한 통신과 읽기 권한을 확인했습니다.&quot;,&quot;F&quot;:&quot;원래 요청자가 위임한 범위를 먼저 확인하세요.&quot;,&quot;G&quot;:&quot;복구한 위임서의 범위를 벗어납니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;통신 경로만&quot;, &quot;실행자 권한 포함&quot;, &quot;요청자 범위 포함&quot;]" data-outcomes="[&quot;조회 허용&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="2">
 
 **다른 서비스가 대신 조회하나?**
 
-지정한 경로로 통신할 수 있고 실행 주체에게 조회권이 있어야 합니다. 서비스가 대신 조회한다면 원래 요청자의 위임 범위까지 맞아야 합니다. 직접 요청에는 위임 검사가 필요 없습니다. 각 행은 한 경로의 조회 요청입니다.
+먼저 통신이 허용되는지, 실제로 자료를 읽는 계정에 조회 권한이 있는지 확인합니다. 보고서 서비스가 대신 읽는 경우에는 처음 요청한 사람의 위임 범위도 확인합니다. 직접 조회할 때는 이 단계가 필요 없습니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 업무망 직접 조회 (A) | 통신 허용 0 · 실행자 조회권 1 · 중계 사용 0 · 위임 범위 내 0 |
-| 담당 지점 보고서 (B) | 통신 허용 1 · 실행자 조회권 1 · 중계 사용 1 · 위임 범위 내 1 |
-| 다른 지점 보고서 (C) | 통신 허용 1 · 실행자 조회권 1 · 중계 사용 1 · 위임 범위 내 0 |
-| 서비스 권한 회수 (D) | 통신 허용 1 · 실행자 조회권 0 · 중계 사용 1 · 위임 범위 내 1 |
-| 승인된 직접 점검 (E) | 통신 허용 1 · 실행자 조회권 1 · 중계 사용 0 · 위임 범위 내 0 |
-| 위임서 누락 (F) | 통신 허용 1 · 실행자 조회권 1 · 중계 사용 1 · 위임 범위 내 미확인 |
-| 복구 후 재시도 (G) | 통신 허용 1 · 실행자 조회권 1 · 중계 사용 1 · 위임 범위 내 0 |
+| 업무망 직접 조회 (A) | 통신 허용 아니요 · 실행자 조회권 있음 · 서비스가 대신 조회 아니요 · 위임 범위 내 아니요 |
+| 담당 지점 보고서 (B) | 통신 허용 예 · 실행자 조회권 있음 · 서비스가 대신 조회 예 · 위임 범위 내 예 |
+| 다른 지점 보고서 (C) | 통신 허용 예 · 실행자 조회권 있음 · 서비스가 대신 조회 예 · 위임 범위 내 아니요 |
+| 서비스 권한 회수 (D) | 통신 허용 예 · 실행자 조회권 없음 · 서비스가 대신 조회 예 · 위임 범위 내 예 |
+| 승인된 직접 점검 (E) | 통신 허용 예 · 실행자 조회권 있음 · 서비스가 대신 조회 아니요 · 위임 범위 내 아니요 |
+| 위임서 누락 (F) | 통신 허용 예 · 실행자 조회권 있음 · 서비스가 대신 조회 예 · 위임 범위 내 미확인 |
+| 복구 후 재시도 (G) | 통신 허용 예 · 실행자 조회권 있음 · 서비스가 대신 조회 예 · 위임 범위 내 아니요 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

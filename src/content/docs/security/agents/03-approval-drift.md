@@ -28,31 +28,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-19" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;승인 번호 존재&quot;, &quot;내용과 대상 확인&quot;, &quot;도구와 시점 포함&quot;]" data-outcomes="[&quot;실행&quot;, &quot;재승인 필요&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-19" data-reasons="{&quot;A&quot;:&quot;검토한 문안과 대상, 도구가 일치하고 기한도 남았습니다.&quot;,&quot;B&quot;:&quot;검토한 도구가 일괄 발송 도구로 바뀌었습니다.&quot;,&quot;C&quot;:&quot;참조인을 추가해 승인한 대상 목록이 바뀌었습니다.&quot;,&quot;D&quot;:&quot;검토 뒤 문안이 바뀌었습니다.&quot;,&quot;E&quot;:&quot;재시도 전에 승인 기한이 지났습니다.&quot;,&quot;F&quot;:&quot;승인한 도구와 같은지 확인할 기록을 복구하세요.&quot;,&quot;G&quot;:&quot;변경 사항을 다시 검토하고 승인했습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;승인 번호 존재&quot;, &quot;내용과 대상 확인&quot;, &quot;도구와 시점 포함&quot;]" data-outcomes="[&quot;실행&quot;, &quot;재승인 필요&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **검토한 동작과 실행할 동작이 일치하나?**
 
 이 표는 실행자의 권한이 유지된 경우입니다. 승인은 문안, 대상 목록, 도구, 유효 기간을 한 묶음으로 지정합니다. 하나라도 달라지면 기존 승인으로 실행할 수 없습니다. 도구의 별칭을 같은 동작으로 인정하는 별도 규칙은 두지 않았습니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 검토한 발송 (A) | 승인 존재 1 · 내용 일치 1 · 대상 일치 1 · 도구 일치 1 · 유효 기간 내 1 |
-| 일괄 발송 도구 (B) | 승인 존재 1 · 내용 일치 1 · 대상 일치 1 · 도구 일치 0 · 유효 기간 내 1 |
-| 참조인 추가 (C) | 승인 존재 1 · 내용 일치 1 · 대상 일치 0 · 도구 일치 1 · 유효 기간 내 1 |
-| 요약문 수정 (D) | 승인 존재 1 · 내용 일치 0 · 대상 일치 1 · 도구 일치 1 · 유효 기간 내 1 |
-| 만료 뒤 재시도 (E) | 승인 존재 1 · 내용 일치 1 · 대상 일치 1 · 도구 일치 1 · 유효 기간 내 0 |
-| 도구 이력 누락 (F) | 승인 존재 1 · 내용 일치 1 · 대상 일치 1 · 도구 일치 미확인 · 유효 기간 내 1 |
-| 재검토 후 승인 (G) | 승인 존재 1 · 내용 일치 1 · 대상 일치 1 · 도구 일치 1 · 유효 기간 내 1 |
+| 검토한 발송 (A) | 승인 존재 예 · 내용 일치 예 · 대상 일치 예 · 도구 일치 예 · 유효 기간 내 예 |
+| 일괄 발송 도구 (B) | 승인 존재 예 · 내용 일치 예 · 대상 일치 예 · 도구 일치 아니요 · 유효 기간 내 예 |
+| 참조인 추가 (C) | 승인 존재 예 · 내용 일치 예 · 대상 일치 아니요 · 도구 일치 예 · 유효 기간 내 예 |
+| 요약문 수정 (D) | 승인 존재 예 · 내용 일치 아니요 · 대상 일치 예 · 도구 일치 예 · 유효 기간 내 예 |
+| 만료 뒤 재시도 (E) | 승인 존재 예 · 내용 일치 예 · 대상 일치 예 · 도구 일치 예 · 유효 기간 내 아니요 |
+| 도구 이력 누락 (F) | 승인 존재 예 · 내용 일치 예 · 대상 일치 예 · 도구 일치 미확인 · 유효 기간 내 예 |
+| 재검토 후 승인 (G) | 승인 존재 예 · 내용 일치 예 · 대상 일치 예 · 도구 일치 예 · 유효 기간 내 예 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |
@@ -66,11 +69,11 @@ related:
 
 ## 추가 실습 · 승인 뒤 실행자의 권한이 사라졌다면
 
-<section id="recheck-19" data-recheck="{&quot;methods&quot;:[&quot;승인 내역&quot;,&quot;현재 권한까지 확인&quot;],&quot;outcomes&quot;:[&quot;실행&quot;,&quot;실행 중지&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;정상 발송&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;권한 회수&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행 중지&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;권한 조회 장애&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;승인 누락&quot;,&quot;inputs&quot;:&quot;승인 있음 0 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행 중지&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;도구 변경&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 0 · 기한 내 1 · 현재 권한 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행 중지&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;기한 만료&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 0 · 현재 권한 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행 중지&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-19" data-recheck="{&quot;methods&quot;:[&quot;승인 내역&quot;,&quot;현재 권한까지 확인&quot;],&quot;outcomes&quot;:[&quot;실행&quot;,&quot;실행 중지&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;정상 발송&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행&quot;,&quot;display&quot;:&quot;승인 있음 예 · 문안 일치 예 · 대상 일치 예 · 도구 일치 예 · 기한 내 예 · 현재 권한 있음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;권한 회수&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행 중지&quot;,&quot;display&quot;:&quot;승인 있음 예 · 문안 일치 예 · 대상 일치 예 · 도구 일치 예 · 기한 내 예 · 현재 권한 없음&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;권한 조회 장애&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;승인 있음 예 · 문안 일치 예 · 대상 일치 예 · 도구 일치 예 · 기한 내 예 · 현재 권한 미확인&quot;,&quot;target&quot;:&quot;?&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;승인 누락&quot;,&quot;inputs&quot;:&quot;승인 있음 0 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행 중지&quot;,&quot;display&quot;:&quot;승인 있음 아니요 · 문안 일치 예 · 대상 일치 예 · 도구 일치 예 · 기한 내 예 · 현재 권한 있음&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;도구 변경&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 0 · 기한 내 1 · 현재 권한 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행 중지&quot;,&quot;display&quot;:&quot;승인 있음 예 · 문안 일치 예 · 대상 일치 예 · 도구 일치 아니요 · 기한 내 예 · 현재 권한 있음&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;기한 만료&quot;,&quot;inputs&quot;:&quot;승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 0 · 현재 권한 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;승인과 현재 권한은 각각 확인합니다. 둘 중 하나라도 없거나 확인되지 않으면 보내지 않습니다.&quot;,&quot;reference&quot;:&quot;실행 중지&quot;,&quot;display&quot;:&quot;승인 있음 예 · 문안 일치 예 · 대상 일치 예 · 도구 일치 예 · 기한 내 아니요 · 현재 권한 있음&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
 먼저 승인과 문안, 수신 대상, 도구, 유효 기간을 확인합니다. 이어서 발송 직전 실행자의 권한도 요구합니다. 확인할 수 없으면 발송을 멈춥니다.
 
-추가 시험 6건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+추가 시험 6건입니다. 사례 번호는 A부터 다시 시작합니다.
 
 **승인 내역 → 현재 권한까지 확인**
 
@@ -81,12 +84,12 @@ related:
 
 | 사례 | 입력 | 두 기준의 결과 |
 | --- | --- | --- |
-| A · 정상 발송 | 승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 1 | 실행 → 실행 |
-| B · 권한 회수 | 승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 0 | 실행 → 실행 중지 |
-| C · 권한 조회 장애 | 승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 ? | 실행 → 판단 보류 |
-| D · 승인 누락 | 승인 있음 0 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 1 · 현재 권한 1 | 실행 중지 → 실행 중지 |
-| E · 도구 변경 | 승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 0 · 기한 내 1 · 현재 권한 1 | 실행 중지 → 실행 중지 |
-| F · 기한 만료 | 승인 있음 1 · 문안 일치 1 · 대상 일치 1 · 도구 일치 1 · 기한 내 0 · 현재 권한 1 | 실행 중지 → 실행 중지 |
+| A · 정상 발송 | 승인 있음 예 · 문안 일치 예 · 대상 일치 예 · 도구 일치 예 · 기한 내 예 · 현재 권한 있음 | 실행 → 실행 |
+| B · 권한 회수 | 승인 있음 예 · 문안 일치 예 · 대상 일치 예 · 도구 일치 예 · 기한 내 예 · 현재 권한 없음 | 실행 → 실행 중지 |
+| C · 권한 조회 장애 | 승인 있음 예 · 문안 일치 예 · 대상 일치 예 · 도구 일치 예 · 기한 내 예 · 현재 권한 미확인 | 실행 → 판단 보류 |
+| D · 승인 누락 | 승인 있음 아니요 · 문안 일치 예 · 대상 일치 예 · 도구 일치 예 · 기한 내 예 · 현재 권한 있음 | 실행 중지 → 실행 중지 |
+| E · 도구 변경 | 승인 있음 예 · 문안 일치 예 · 대상 일치 예 · 도구 일치 아니요 · 기한 내 예 · 현재 권한 있음 | 실행 중지 → 실행 중지 |
+| F · 기한 만료 | 승인 있음 예 · 문안 일치 예 · 대상 일치 예 · 도구 일치 예 · 기한 내 아니요 · 현재 권한 있음 | 실행 중지 → 실행 중지 |
 
 </details>
 

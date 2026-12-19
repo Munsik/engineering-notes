@@ -1,7 +1,7 @@
 ---
 title: "When should you block an action and when should you investigate?"
 description: "Compare the options available before and after a payment settles."
-translatedFrom: ba283f435be4bda5b73937e2bc78d77bf3ba94f3
+translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
 head:
   - tag: script
     attrs:
@@ -25,25 +25,28 @@ Two suspicious payments are flagged. One is awaiting release and the other has s
 
 ## Conditions for the exercise
 
-<section id="decision-20" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Block on alert&quot;, &quot;Check stage&quot;, &quot;Check evidence&quot;]" data-outcomes="[&quot;Reject now&quot;, &quot;No current block&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-20" data-reasons="{&quot;A&quot;:&quot;The violation is confirmed and settlement is still pending. Stop payment.&quot;,&quot;B&quot;:&quot;The payment has settled. Verify the outcome and assess recovery options.&quot;,&quot;C&quot;:&quot;The emergency payment is authorized. An alert alone is insufficient to block it.&quot;,&quot;D&quot;:&quot;Hold payment while you recover the missing evidence.&quot;,&quot;E&quot;:&quot;A separate report confirmed a violation while the payment can still be stopped.&quot;,&quot;F&quot;:&quot;The retry repeats a confirmed violation and can still be stopped.&quot;,&quot;G&quot;:&quot;The recovered evidence confirms a legitimate payment.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Block on alert&quot;, &quot;Check stage&quot;, &quot;Check evidence&quot;]" data-outcomes="[&quot;Reject now&quot;, &quot;No current block&quot;, &quot;Unresolved&quot;]" data-start="1">
 
-**Can this request still be stopped??**
+**Can this request still be stopped?**
 
-Decide whether to reject the current payment. Require a confirmed violation and a stage where rejection is still possible. Defer uncertain requests. Settled cases go to incident review. Valid pending payments may proceed.
+Reject a confirmed violation while payment is still pending. Hold uncertain requests and let valid ones proceed. After settlement, verify the outcome and assess recovery options.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Violation pending (A) | Alert 1 · Can still block 1 · Violation 1 |
-| Violation settled (B) | Alert 1 · Can still block 0 · Violation 1 |
-| Approved emergency (C) | Alert 1 · Can still block 1 · Violation 0 |
-| Missing evidence (D) | Alert 1 · Can still block 1 · Violation Unknown |
-| Confirmed by report (E) | Alert 0 · Can still block 1 · Violation 1 |
-| Retry after denial (F) | Alert 1 · Can still block 1 · Violation 1 |
-| Evidence restored (G) | Alert 1 · Can still block 1 · Violation 0 |
+| Violation pending (A) | Alert yes · Can still block yes · Violation yes |
+| Violation settled (B) | Alert yes · Can still block no · Violation yes |
+| Approved emergency (C) | Alert yes · Can still block yes · Violation no |
+| Missing evidence (D) | Alert yes · Can still block yes · Violation unknown |
+| Confirmed by report (E) | Alert no · Can still block yes · Violation yes |
+| Retry after denial (F) | Alert yes · Can still block yes · Violation yes |
+| Evidence restored (G) | Alert yes · Can still block yes · Violation no |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -66,7 +69,7 @@ Checking stage alone rejects the emergency (C) and misses the independently conf
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Can this request still be stopped??"}
+  Z -->|Yes| A{"Can this request still be stopped?"}
   A -->|Yes| B["Deny a violation or hold an uncertain case"]
   A -->|No| C["Check settlement and recovery"]
 ```

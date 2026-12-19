@@ -28,32 +28,35 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-06" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;설정 화면&quot;, &quot;설정과 판정&quot;, &quot;주문 원장 대조&quot;]" data-outcomes="[&quot;입증&quot;, &quot;불일치&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-06" data-reasons="{&quot;A&quot;:&quot;승인되지 않은 주문을 거절했고 마감 원장에도 없습니다.&quot;,&quot;B&quot;:&quot;거절한 주문이 저장됐습니다. 후속 처리를 멈추고 주문 번호와 시도 번호를 확인하세요.&quot;,&quot;C&quot;:&quot;추가 승인을 받은 주문이 허용되고 저장됐습니다.&quot;,&quot;D&quot;:&quot;승인된 주문을 거절해 정상 업무가 중단됐습니다.&quot;,&quot;E&quot;:&quot;정책 서버의 판정 기록부터 복구하세요. 저장되지 않은 이유를 알 수 없습니다.&quot;,&quot;F&quot;:&quot;거절은 확인했지만 저장 여부는 모릅니다. 마감 원장을 다시 확인하세요.&quot;,&quot;G&quot;:&quot;마감 원장까지 확인하니 거절된 주문은 저장되지 않았습니다.&quot;,&quot;H&quot;:&quot;다른 장치가 막았습니다. 꺼져 있던 이 규칙의 효과는 입증할 수 없습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;설정 화면&quot;, &quot;설정과 판정&quot;, &quot;주문 원장 대조&quot;]" data-outcomes="[&quot;입증&quot;, &quot;불일치&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **해당 시도의 판정 기록이 있나?**
 
-주문 시도별로 당시 규칙이 켜져 있었고, 승인 여부에 맞는 판정이 있었으며, 최종 저장 결과까지 일치해야 작동을 입증한 것으로 봅니다. 미저장은 마감된 원장의 확인값입니다. 원장을 열 수 없으면 미확인으로 둡니다.
+주문 한 건의 승인 내역, 정책 서버의 판단, 실제 저장 결과를 같은 시도 번호로 맞춥니다. 규칙이 켜져 있고 세 기록이 일치해야 통제가 작동했다고 봅니다. 마감 원장에 없는 주문과 원장을 열지 못한 주문은 구분합니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 한도 초과 차단 (A) | 규칙 켜짐 1 · 주문 승인 0 · 허용 판정 0 · 최종 저장 0 |
-| 거절 뒤 주문 저장 (B) | 규칙 켜짐 1 · 주문 승인 0 · 허용 판정 0 · 최종 저장 1 |
-| 추가 승인 주문 (C) | 규칙 켜짐 1 · 주문 승인 1 · 허용 판정 1 · 최종 저장 1 |
-| 정상 주문 차단 (D) | 규칙 켜짐 1 · 주문 승인 1 · 허용 판정 0 · 최종 저장 0 |
-| 판정 기록 누락 (E) | 규칙 켜짐 1 · 주문 승인 0 · 허용 판정 미확인 · 최종 저장 0 |
-| 원장 조회 장애 (F) | 규칙 켜짐 1 · 주문 승인 0 · 허용 판정 0 · 최종 저장 미확인 |
-| 마감 후 재확인 (G) | 규칙 켜짐 1 · 주문 승인 0 · 허용 판정 0 · 최종 저장 0 |
-| 다른 장치가 차단 (H) | 규칙 켜짐 0 · 주문 승인 0 · 허용 판정 0 · 최종 저장 0 |
+| 한도 초과 차단 (A) | 규칙 켜짐 예 · 주문 승인 아니요 · 허용 판정 아니요 · 최종 저장 아니요 |
+| 거절 뒤 주문 저장 (B) | 규칙 켜짐 예 · 주문 승인 아니요 · 허용 판정 아니요 · 최종 저장 예 |
+| 추가 승인 주문 (C) | 규칙 켜짐 예 · 주문 승인 예 · 허용 판정 예 · 최종 저장 예 |
+| 정상 주문 차단 (D) | 규칙 켜짐 예 · 주문 승인 예 · 허용 판정 아니요 · 최종 저장 아니요 |
+| 판정 기록 누락 (E) | 규칙 켜짐 예 · 주문 승인 아니요 · 허용 판정 미확인 · 최종 저장 아니요 |
+| 원장 조회 장애 (F) | 규칙 켜짐 예 · 주문 승인 아니요 · 허용 판정 아니요 · 최종 저장 미확인 |
+| 마감 후 재확인 (G) | 규칙 켜짐 예 · 주문 승인 아니요 · 허용 판정 아니요 · 최종 저장 아니요 |
+| 다른 장치가 차단 (H) | 규칙 켜짐 아니요 · 주문 승인 아니요 · 허용 판정 아니요 · 최종 저장 아니요 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (8건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |
@@ -63,15 +66,15 @@ related:
 
 한도 초과 차단(A)과 거절 뒤 저장(B)은 정책 서버에서 똑같이 보입니다. 거절 로그만 모아 차단 건수를 보고하면 두 번째 주문이 실제로 생성됐다는 사실이 빠집니다.
 
-원장 조회 장애(F)도 설정과 판정까지는 맞습니다. 마감 후 재확인(G)에서 미저장을 확인해야 한 건을 설명할 수 있습니다. 두 시점을 서로 다른 주문으로 합산해 차단율을 내면 안 됩니다.
+원장 조회 장애(F)도 설정과 판정까지는 맞습니다. 마감 원장을 다시 확인한 G에서는 주문이 저장되지 않았다는 사실까지 확인할 수 있습니다. 두 시점을 서로 다른 주문으로 합산해 차단율을 내면 안 됩니다.
 
 ## 추가 실습 · 판정대로 저장했는데도 잘못된 주문이라면
 
-<section id="recheck-06" data-recheck="{&quot;methods&quot;:[&quot;판정과 저장&quot;,&quot;한도까지 다시 계산&quot;],&quot;outcomes&quot;:[&quot;일치&quot;,&quot;불일치&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;한도 초과 거절&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 110 · 허용 0 · 저장 0 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 거절 · 버전·시도 일치 1&quot;,&quot;reference&quot;:&quot;일치&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;한도 초과 허용&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 110 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 거절 · 버전·시도 일치 1&quot;,&quot;reference&quot;:&quot;불일치&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;거절 뒤 저장&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 110 · 허용 0 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 거절 · 버전·시도 일치 1&quot;,&quot;reference&quot;:&quot;불일치&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;정상 주문&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 허용 · 버전·시도 일치 1&quot;,&quot;reference&quot;:&quot;일치&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;이전 정책&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 1 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 허용 · 버전·시도 일치 0&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;다른 시도&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 2&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 허용 · 버전·시도 일치 0&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;결과 유실&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 90 · 허용 1 · 저장 ? · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 허용 · 버전·시도 일치 1&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;한도와 같은 주문&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 100 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;한도 기준 판정 · 허용 · 버전·시도 일치 1&quot;,&quot;reference&quot;:&quot;일치&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-06" data-recheck="{&quot;methods&quot;:[&quot;판정과 저장&quot;,&quot;한도까지 다시 계산&quot;],&quot;outcomes&quot;:[&quot;일치&quot;,&quot;불일치&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;한도 초과 거절&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 110 · 허용 0 · 저장 0 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;한도 100, 주문 110. 초과 주문을 거절했고 저장하지 않았습니다.&quot;,&quot;reference&quot;:&quot;일치&quot;,&quot;display&quot;:&quot;한도 100 · 금액 110 · 허용 아니요 · 저장 아니요 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;한도 초과 허용&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 110 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;한도 100, 주문 110. 초과 주문을 허용하고 저장했습니다. 두 기록이 일치해도 승인 오류입니다.&quot;,&quot;reference&quot;:&quot;불일치&quot;,&quot;display&quot;:&quot;한도 100 · 금액 110 · 허용 예 · 저장 예 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;거절 뒤 저장&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 110 · 허용 0 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;한도 100, 주문 110. 거절했지만 저장됐습니다.&quot;,&quot;reference&quot;:&quot;불일치&quot;,&quot;display&quot;:&quot;한도 100 · 금액 110 · 허용 아니요 · 저장 예 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;target&quot;:&quot;0&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;정상 주문&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;한도 100, 주문 90. 정상 승인한 주문을 저장했습니다.&quot;,&quot;reference&quot;:&quot;일치&quot;,&quot;display&quot;:&quot;한도 100 · 금액 90 · 허용 예 · 저장 예 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;target&quot;:&quot;1&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;이전 정책&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 1 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한도 100, 주문 90. 다른 정책 버전의 기록입니다.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;한도 100 · 금액 90 · 허용 예 · 저장 예 · 정책 버전 2 · 사용 버전 1 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;다른 시도&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 2&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한도 100, 주문 90. 시도 번호가 서로 다릅니다.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;한도 100 · 금액 90 · 허용 예 · 저장 예 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 2&quot;,&quot;target&quot;:&quot;?&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;결과 유실&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 90 · 허용 1 · 저장 ? · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한도 100, 주문 90. 저장 여부를 먼저 확인하세요.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;한도 100 · 금액 90 · 허용 예 · 저장 미확인 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;한도와 같은 주문&quot;,&quot;inputs&quot;:&quot;한도 100 · 금액 100 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;한도 100, 주문 100. 한도와 같은 금액은 허용합니다.&quot;,&quot;reference&quot;:&quot;일치&quot;,&quot;display&quot;:&quot;한도 100 · 금액 100 · 허용 예 · 저장 예 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
 주문 금액이 한도 이하면 허용합니다. 첫 기준은 허용과 저장 여부만 맞춥니다. 다음은 정책 버전과 시도 번호가 같은 기록에서 한도를 다시 적용합니다. 금액과 한도는 같은 가상 단위입니다.
 
-추가 시험 8건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+추가 시험 8건입니다. 사례 번호는 A부터 다시 시작합니다.
 
 **판정과 저장 → 한도까지 다시 계산**
 
@@ -82,14 +85,14 @@ related:
 
 | 사례 | 입력 | 두 기준의 결과 |
 | --- | --- | --- |
-| A · 한도 초과 거절 | 한도 100 · 금액 110 · 허용 0 · 저장 0 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 일치 |
-| B · 한도 초과 허용 | 한도 100 · 금액 110 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 불일치 |
-| C · 거절 뒤 저장 | 한도 100 · 금액 110 · 허용 0 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 불일치 → 불일치 |
-| D · 정상 주문 | 한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 일치 |
-| E · 이전 정책 | 한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 1 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 판단 보류 |
-| F · 다른 시도 | 한도 100 · 금액 90 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 2 | 일치 → 판단 보류 |
-| G · 결과 유실 | 한도 100 · 금액 90 · 허용 1 · 저장 ? · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 판단 보류 → 판단 보류 |
-| H · 한도와 같은 주문 | 한도 100 · 금액 100 · 허용 1 · 저장 1 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 일치 |
+| A · 한도 초과 거절 | 한도 100 · 금액 110 · 허용 아니요 · 저장 아니요 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 일치 |
+| B · 한도 초과 허용 | 한도 100 · 금액 110 · 허용 예 · 저장 예 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 불일치 |
+| C · 거절 뒤 저장 | 한도 100 · 금액 110 · 허용 아니요 · 저장 예 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 불일치 → 불일치 |
+| D · 정상 주문 | 한도 100 · 금액 90 · 허용 예 · 저장 예 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 일치 |
+| E · 이전 정책 | 한도 100 · 금액 90 · 허용 예 · 저장 예 · 정책 버전 2 · 사용 버전 1 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 판단 보류 |
+| F · 다른 시도 | 한도 100 · 금액 90 · 허용 예 · 저장 예 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 2 | 일치 → 판단 보류 |
+| G · 결과 유실 | 한도 100 · 금액 90 · 허용 예 · 저장 미확인 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 판단 보류 → 판단 보류 |
+| H · 한도와 같은 주문 | 한도 100 · 금액 100 · 허용 예 · 저장 예 · 정책 버전 2 · 사용 버전 2 · 시도 번호 1 · 원장 시도 번호 1 | 일치 → 일치 |
 
 </details>
 
@@ -111,7 +114,7 @@ flowchart TD
 
 주문 운영자는 주문 번호와 재시도 번호를 분리해 결재, 판정, 저장 기록을 연결합니다. 거절 뒤 저장된 주문의 후속 처리를 멈추고 취소 권한자와 정정 내역을 확인합니다.
 
-다른 장치가 차단한 주문(H)은 피해를 막았어도 이 규칙이 작동했다는 증거가 아닙니다. 주문을 되돌린 뒤 정상 주문도 통과하는지 재시험합니다.
+첫 실습에서 다른 장치가 차단한 주문(H)은 피해를 막았어도 이 규칙이 작동했다는 증거가 아닙니다. 주문을 되돌린 뒤 정상 주문도 통과하는지 재시험합니다.
 
 ## 실험 기록과 근거
 

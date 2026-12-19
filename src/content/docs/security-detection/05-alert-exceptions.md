@@ -18,34 +18,37 @@ related:
   - security-detection/04-event-link
 ---
 
-밤마다 정산 경보가 쌓입니다. 야간 계정을 통째로 제외하자는 제안이 나왔습니다. 처리할 경보 수가 절반으로 줄어도 실제 위반이 사라진다면 당직자는 이 변경을 받아들일까요?
+밤마다 정산 경보가 쌓입니다. 야간 계정을 예외로 두면 경보는 8건에서 4건으로 줄어듭니다. 그런데 위반 5건 중 찾아낸 건수도 4건에서 2건으로 줄어듭니다. 이 예외를 유지하시겠습니까?
 
 [사례별로 직접 판단하기](#decision-10) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json)
 
 ## 실습에서 확인할 조건
 
-<section id="decision-10" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;I&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;J&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;기존 경보&quot;, &quot;야간 계정 제외&quot;, &quot;승인 범위만 제외&quot;]" data-outcomes="[&quot;경보&quot;, &quot;제외&quot;, &quot;판단 보류&quot;]" data-start="0">
+<section id="decision-10" data-reasons="{&quot;A&quot;:&quot;작업과 수신처가 모두 승인 범위 안에 있습니다.&quot;,&quot;B&quot;:&quot;야간 작업 승인은 바뀐 수신처까지 포함하지 않습니다.&quot;,&quot;C&quot;:&quot;승인된 작업을 같은 수신처로 다시 보냈습니다.&quot;,&quot;D&quot;:&quot;수신처가 맞아도 이 작업은 승인받지 않았습니다.&quot;,&quot;E&quot;:&quot;별도 조사에서 정상 점검으로 확인했습니다.&quot;,&quot;F&quot;:&quot;조사에서 승인받지 않은 전송을 확인했습니다.&quot;,&quot;G&quot;:&quot;재전송도 승인 범위를 벗어났습니다.&quot;,&quot;H&quot;:&quot;별도 조사에서 정상 복구 시험으로 확인했습니다.&quot;,&quot;I&quot;:&quot;원래 경보가 없었습니다. 예외를 조정해도 이 위반은 잡히지 않습니다.&quot;,&quot;J&quot;:&quot;승인한 작업과 수신처로 마감했고 경보도 없었습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;I&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;J&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;기존 경보&quot;, &quot;야간 계정 제외&quot;, &quot;승인 범위만 제외&quot;]" data-outcomes="[&quot;경보&quot;, &quot;제외&quot;, &quot;판단 보류&quot;]" data-start="0">
 
 **예외가 승인한 작업과 수신처가 모두 맞나?**
 
 한 행은 검토가 끝난 전송 한 건입니다. 위반 여부는 수신처 조사로 따로 정했습니다. 경보를 띄울 대상을 골라 보세요. 예외는 승인한 야간 작업 번호와 수신처가 모두 일치할 때만 인정합니다. 정답은 조건식에서 읽지 않습니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 정기 정산 (A) | 기존 경보 1 · 야간 계정 1 · 승인 작업 1 · 수신처 일치 1 |
-| 다른 수신처 (B) | 기존 경보 1 · 야간 계정 1 · 승인 작업 1 · 수신처 일치 0 |
-| 승인된 재시도 (C) | 기존 경보 1 · 야간 계정 1 · 승인 작업 1 · 수신처 일치 1 |
-| 임의 작업 (D) | 기존 경보 1 · 야간 계정 1 · 승인 작업 0 · 수신처 일치 1 |
-| 주간 점검 (E) | 기존 경보 1 · 야간 계정 0 · 승인 작업 0 · 수신처 일치 1 |
-| 무단 전송 (F) | 기존 경보 1 · 야간 계정 0 · 승인 작업 0 · 수신처 일치 0 |
-| 재전송 위반 (G) | 기존 경보 1 · 야간 계정 0 · 승인 작업 0 · 수신처 일치 0 |
-| 복구 시험 (H) | 기존 경보 1 · 야간 계정 0 · 승인 작업 1 · 수신처 일치 1 |
-| 탐지 기록 누락 (I) | 기존 경보 0 · 야간 계정 0 · 승인 작업 0 · 수신처 일치 0 |
-| 정상 마감 (J) | 기존 경보 0 · 야간 계정 1 · 승인 작업 1 · 수신처 일치 1 |
+| 정기 정산 (A) | 기존 경보 예 · 야간 계정 예 · 승인 작업 예 · 수신처 일치 예 |
+| 다른 수신처 (B) | 기존 경보 예 · 야간 계정 예 · 승인 작업 예 · 수신처 일치 아니요 |
+| 승인된 재시도 (C) | 기존 경보 예 · 야간 계정 예 · 승인 작업 예 · 수신처 일치 예 |
+| 임의 작업 (D) | 기존 경보 예 · 야간 계정 예 · 승인 작업 아니요 · 수신처 일치 예 |
+| 주간 점검 (E) | 기존 경보 예 · 야간 계정 아니요 · 승인 작업 아니요 · 수신처 일치 예 |
+| 무단 전송 (F) | 기존 경보 예 · 야간 계정 아니요 · 승인 작업 아니요 · 수신처 일치 아니요 |
+| 재전송 위반 (G) | 기존 경보 예 · 야간 계정 아니요 · 승인 작업 아니요 · 수신처 일치 아니요 |
+| 복구 시험 (H) | 기존 경보 예 · 야간 계정 아니요 · 승인 작업 예 · 수신처 일치 예 |
+| 탐지 기록 누락 (I) | 기존 경보 아니요 · 야간 계정 아니요 · 승인 작업 아니요 · 수신처 일치 아니요 |
+| 정상 마감 (J) | 기존 경보 아니요 · 야간 계정 예 · 승인 작업 예 · 수신처 일치 예 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
@@ -59,7 +62,7 @@ related:
 | 야간 계정 제외 | 경보 4 · 제외 6 · 판단 보류 0 | B, D, E, H, I |
 | 승인 범위만 제외 | 경보 6 · 제외 4 · 판단 보류 0 | E, H, I |
 
-기존 경보 8건 중 위반은 4건입니다. 야간 계정을 제외하면 경보는 4건으로 줄지만 실제 위반도 2건만 남습니다. 경보 중 위반 비율인 정밀도는 두 경우 모두 50%입니다. 위반 5건 중 잡아낸 비율인 재현율은 80%에서 40%로 떨어집니다.
+기존 경보 8건 중 위반은 4건입니다. 야간 계정을 제외하면 경보는 4건으로 줄지만 위반 5건 중 경보에 잡힌 건은 2건뿐입니다. 경보 중 위반 비율인 정밀도는 두 경우 모두 50%입니다. 위반 5건 중 잡아낸 비율인 재현율은 80%에서 40%로 떨어집니다.
 
 승인 범위만 제외하면 정기 정산(A)과 승인된 재시도(C)가 빠집니다. 남은 경보 6건 중 4건이 위반입니다. 수신처 변경(B)과 임의 작업(D)은 남지만 처음부터 경보가 없던 위반(I)은 세 조건 모두 놓칩니다.
 
