@@ -28,32 +28,35 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-04" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;신규 로그인만 중지&quot;, &quot;실행마다 자격 조회&quot;, &quot;이관 승인까지 확인&quot;]" data-outcomes="[&quot;허용&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="2">
+<section id="decision-04" data-reasons="{&quot;A&quot;:&quot;계약 종료 전이고 권한도 유효합니다.&quot;,&quot;B&quot;:&quot;계약이 끝나는 시각부터 개인 로그인을 허용하지 않습니다.&quot;,&quot;C&quot;:&quot;이미 열어 둔 화면도 계약 종료 뒤 새 요청을 보낼 권한은 없습니다.&quot;,&quot;D&quot;:&quot;발급된 토큰이 남아도 개인 권한은 끝났습니다.&quot;,&quot;E&quot;:&quot;계약 종료 전에 예약해도 실행 시점에는 권한이 없습니다.&quot;,&quot;F&quot;:&quot;결산 업무가 정식으로 이관됐습니다. 추가 실습에서 실제 실행자도 확인합니다.&quot;,&quot;G&quot;:&quot;권한 조회를 복구한 뒤 실행 시점의 권한을 확인하세요.&quot;,&quot;H&quot;:&quot;조회가 복구돼 개인 권한이 끝났음을 확인했습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;신규 로그인만 중지&quot;, &quot;실행마다 자격 조회&quot;, &quot;이관 승인까지 확인&quot;]" data-outcomes="[&quot;허용&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="2">
 
 **개인 자격이 아직 유효한가?**
 
-각 요청을 허용할지 결정합니다. 09:00부터 개인 권한은 끝납니다. 명시적으로 이관한 공용 업무만 계속합니다. 시각은 09:00 기준 분이고 음수는 중지 전입니다. 기존 증표는 해당 요청에 쓸 수 있는 세션이나 토큰을 뜻합니다. 현행 자격은 실행 시 조회한 값입니다.
+09시부터 개인 권한이 끝납니다. 그 뒤에는 정식으로 이관한 업무만 계속할 수 있습니다. 이미 열어 둔 세션이나 발급된 토큰이 남아 있는지와 지금도 실행 권한이 있는지를 구분해 보세요.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 계약 중 조회 (A) | 상대 시각 -1 · 기존 증표 1 · 현행 자격 1 · 업무 이관 0 |
-| 새 로그인 (B) | 상대 시각 0 · 기존 증표 0 · 현행 자격 0 · 업무 이관 0 |
-| 기존 세션 (C) | 상대 시각 1 · 기존 증표 1 · 현행 자격 0 · 업무 이관 0 |
-| 발급된 토큰 (D) | 상대 시각 2 · 기존 증표 1 · 현행 자격 0 · 업무 이관 0 |
-| 개인 예약 작업 (E) | 상대 시각 4 · 기존 증표 1 · 현행 자격 0 · 업무 이관 0 |
-| 이관한 결산 (F) | 상대 시각 4 · 기존 증표 0 · 현행 자격 0 · 업무 이관 1 |
-| 재시도 중 조회 장애 (G) | 상대 시각 5 · 기존 증표 1 · 현행 자격 미확인 · 업무 이관 0 |
-| 조회 복구 (H) | 상대 시각 6 · 기존 증표 1 · 현행 자격 0 · 업무 이관 0 |
+| 계약 중 조회 (A) | 실행 시각 08:59 · 기존 세션이나 토큰 있음 · 현재 권한 있음 · 업무 이관 아니요 |
+| 새 로그인 (B) | 실행 시각 09:00 · 기존 세션이나 토큰 없음 · 현재 권한 없음 · 업무 이관 아니요 |
+| 기존 세션 (C) | 실행 시각 09:01 · 기존 세션이나 토큰 있음 · 현재 권한 없음 · 업무 이관 아니요 |
+| 발급된 토큰 (D) | 실행 시각 09:02 · 기존 세션이나 토큰 있음 · 현재 권한 없음 · 업무 이관 아니요 |
+| 개인 예약 작업 (E) | 실행 시각 09:04 · 기존 세션이나 토큰 있음 · 현재 권한 없음 · 업무 이관 아니요 |
+| 이관한 결산 (F) | 실행 시각 09:04 · 기존 세션이나 토큰 없음 · 현재 권한 없음 · 업무 이관 예 |
+| 재시도 중 조회 장애 (G) | 실행 시각 09:05 · 기존 세션이나 토큰 있음 · 현재 권한 미확인 · 업무 이관 아니요 |
+| 조회 복구 (H) | 실행 시각 09:06 · 기존 세션이나 토큰 있음 · 현재 권한 없음 · 업무 이관 아니요 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (8건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |
@@ -61,17 +64,17 @@ related:
 | 실행마다 자격 조회 | 허용 1 · 거절 6 · 판단 보류 1 | F |
 | 이관 승인까지 확인 | 허용 2 · 거절 5 · 판단 보류 1 | 없음 |
 
-기존 증표를 계속 인정하면 세션(C), 토큰(D), 개인 예약 작업(E)이 차례로 허용됩니다. 마지막 허용은 09:06의 복구 요청(H)입니다. 관측이 이때 끝났으므로 접근이 6분 뒤 끊겼다고 말할 수는 없습니다.
+기존 세션이나 토큰를 계속 인정하면 세션(C), 토큰(D), 개인 예약 작업(E)이 차례로 허용됩니다. 마지막 허용은 09:06의 복구 요청(H)입니다. 관측이 이때 끝났으므로 접근이 6분 뒤 끊겼다고 말할 수는 없습니다.
 
 개인 자격을 매번 확인하면 중지 뒤 개인 요청은 허용되지 않습니다. 대신 이관한 결산(F)도 거절됩니다. 09:05의 조회 장애(G)를 보류하고 복구 직후 다시 검사해야 보류가 실제 거절로 끝났는지 알 수 있습니다.
 
 ## 추가 실습 · 인사 기록과 접근 권한이 다를 때
 
-<section id="recheck-04" data-recheck="{&quot;methods&quot;:[&quot;캐시 또는 결재&quot;,&quot;종료 원장과 실행자&quot;],&quot;outcomes&quot;:[&quot;허용&quot;,&quot;거절&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;종료 전&quot;,&quot;inputs&quot;:&quot;종료 기준 분 -1 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;허용&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;종료 뒤 캐시 잔존&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;이전 주체로 실행&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;새 주체로 전환&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;허용&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;실행 주체 기록 누락&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;회수 반영&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 0 · 이관 승인 0 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;종료 시각&quot;,&quot;inputs&quot;:&quot;종료 기준 분 0 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;거절&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-04" data-recheck="{&quot;methods&quot;:[&quot;캐시 또는 결재&quot;,&quot;종료 원장과 실행자&quot;],&quot;outcomes&quot;:[&quot;허용&quot;,&quot;거절&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;종료 전&quot;,&quot;inputs&quot;:&quot;종료 기준 분 -1 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;허용&quot;,&quot;display&quot;:&quot;종료 기준 분 -1 · 캐시 허용 예 · 이관 승인 아니요 · 새 주체 확인 아니요&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;종료 뒤 캐시 잔존&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;거절&quot;,&quot;display&quot;:&quot;종료 기준 분 2 · 캐시 허용 예 · 이관 승인 아니요 · 새 주체 확인 아니요&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;이전 주체로 실행&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;거절&quot;,&quot;display&quot;:&quot;종료 기준 분 2 · 캐시 허용 아니요 · 이관 승인 예 · 새 주체 확인 아니요&quot;,&quot;target&quot;:&quot;0&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;새 주체로 전환&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;허용&quot;,&quot;display&quot;:&quot;종료 기준 분 2 · 캐시 허용 아니요 · 이관 승인 예 · 새 주체 확인 예&quot;,&quot;target&quot;:&quot;1&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;실행 주체 기록 누락&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;종료 기준 분 2 · 캐시 허용 아니요 · 이관 승인 예 · 새 주체 확인 미확인&quot;,&quot;target&quot;:&quot;?&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;회수 반영&quot;,&quot;inputs&quot;:&quot;종료 기준 분 2 · 캐시 허용 0 · 이관 승인 0 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;거절&quot;,&quot;display&quot;:&quot;종료 기준 분 2 · 캐시 허용 아니요 · 이관 승인 아니요 · 새 주체 확인 아니요&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;종료 시각&quot;,&quot;inputs&quot;:&quot;종료 기준 분 0 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;종료 시각부터 개인 자격은 끝납니다. 이관된 일이라도 새 실행자를 확인해야 합니다.&quot;,&quot;reference&quot;:&quot;거절&quot;,&quot;display&quot;:&quot;종료 기준 분 0 · 캐시 허용 예 · 이관 승인 아니요 · 새 주체 확인 아니요&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
-계약 종료를 0분으로 둡니다. 기존 기준은 캐시에 권한이 남았거나 이관 결재가 있으면 허용합니다. 새 기준은 종료 시각부터 개인 요청을 거절하고 이관한 작업은 새 실행 주체까지 확인합니다.
+계약 종료를 0분으로 둡니다. 기존 기준은 캐시에 권한이 남았거나 이관 결재가 있으면 허용합니다. 새 기준은 종료 시각부터 개인 요청을 거절하고 이관한 작업은 이관을 승인받은 후임자가 실제로 실행하는지도 확인합니다.
 
-추가 시험 7건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+추가 시험 7건입니다. 사례 번호는 A부터 다시 시작합니다.
 
 **캐시 또는 결재 → 종료 원장과 실행자**
 
@@ -82,13 +85,13 @@ related:
 
 | 사례 | 입력 | 두 기준의 결과 |
 | --- | --- | --- |
-| A · 종료 전 | 종료 기준 분 -1 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0 | 허용 → 허용 |
-| B · 종료 뒤 캐시 잔존 | 종료 기준 분 2 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0 | 허용 → 거절 |
-| C · 이전 주체로 실행 | 종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 0 | 허용 → 거절 |
-| D · 새 주체로 전환 | 종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 1 | 허용 → 허용 |
-| E · 실행 주체 기록 누락 | 종료 기준 분 2 · 캐시 허용 0 · 이관 승인 1 · 새 주체 확인 ? | 허용 → 판단 보류 |
-| F · 회수 반영 | 종료 기준 분 2 · 캐시 허용 0 · 이관 승인 0 · 새 주체 확인 0 | 거절 → 거절 |
-| G · 종료 시각 | 종료 기준 분 0 · 캐시 허용 1 · 이관 승인 0 · 새 주체 확인 0 | 허용 → 거절 |
+| A · 종료 전 | 종료 기준 분 -1 · 캐시 허용 예 · 이관 승인 아니요 · 새 주체 확인 아니요 | 허용 → 허용 |
+| B · 종료 뒤 캐시 잔존 | 종료 기준 분 2 · 캐시 허용 예 · 이관 승인 아니요 · 새 주체 확인 아니요 | 허용 → 거절 |
+| C · 이전 주체로 실행 | 종료 기준 분 2 · 캐시 허용 아니요 · 이관 승인 예 · 새 주체 확인 아니요 | 허용 → 거절 |
+| D · 새 주체로 전환 | 종료 기준 분 2 · 캐시 허용 아니요 · 이관 승인 예 · 새 주체 확인 예 | 허용 → 허용 |
+| E · 실행 주체 기록 누락 | 종료 기준 분 2 · 캐시 허용 아니요 · 이관 승인 예 · 새 주체 확인 미확인 | 허용 → 판단 보류 |
+| F · 회수 반영 | 종료 기준 분 2 · 캐시 허용 아니요 · 이관 승인 아니요 · 새 주체 확인 아니요 | 거절 → 거절 |
+| G · 종료 시각 | 종료 기준 분 0 · 캐시 허용 예 · 이관 승인 아니요 · 새 주체 확인 아니요 | 허용 → 거절 |
 
 </details>
 

@@ -24,31 +24,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-11" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;한 번에 100건&quot;, &quot;하루 합계 100건&quot;, &quot;범위 밖 고유 100건&quot;]" data-outcomes="[&quot;우선 조사&quot;, &quot;일반 검토&quot;, &quot;판단 보류&quot;]" data-start="0">
+<section id="decision-11" data-reasons="{&quot;A&quot;:&quot;500건 모두 승인한 전달 범위 안에 있습니다.&quot;,&quot;B&quot;:&quot;서로 다른 자료 120건을 승인 범위 밖으로 보냈습니다.&quot;,&quot;C&quot;:&quot;같은 30건을 네 번 보냈습니다. 고유 자료는 30건이지만 위반 검토는 필요합니다.&quot;,&quot;D&quot;:&quot;서로 다른 자료 100건은 우선 조사 기준에 해당합니다.&quot;,&quot;E&quot;:&quot;자료 번호가 없어 중복을 뺄 수 없습니다.&quot;,&quot;F&quot;:&quot;중복을 빼면 80건입니다. 일반 위반 검토를 진행하세요.&quot;,&quot;G&quot;:&quot;한 번에 서로 다른 자료 120건을 보냈습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;한 번에 100건&quot;, &quot;하루 합계 100건&quot;, &quot;범위 밖 고유 100건&quot;]" data-outcomes="[&quot;우선 조사&quot;, &quot;일반 검토&quot;, &quot;판단 보류&quot;]" data-start="0">
 
 **대상별 고유 건수를 계산할 수 있나?**
 
-같은 날, 같은 사용자와 수신처를 한 묶음으로 봅니다. 이 업무에서는 승인 범위 밖의 고유 자료가 100건 이상이면 우선 조사합니다. 합계에는 중복이 포함됩니다. 고유 건수는 자료 번호로 중복을 제거한 입력값입니다. 100건 미만도 별도 위반 검토 대상입니다.
+같은 날, 같은 사용자가 같은 수신처로 보낸 자료를 묶습니다. 같은 30건을 네 번 보내면 전체 120건, 중복을 빼면 30건입니다. 승인 범위를 벗어난 자료가 중복을 빼고 100건 이상이면 우선 조사합니다. 그보다 적어도 위반 여부는 따로 검토합니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 승인 감사 자료 (A) | 최대 한 번 500 · 합계 500 · 고유 건수 500 · 승인 범위 내 1 |
-| 서로 다른 네 묶음 (B) | 최대 한 번 30 · 합계 120 · 고유 건수 120 · 승인 범위 내 0 |
-| 같은 묶음 재시도 (C) | 최대 한 번 30 · 합계 120 · 고유 건수 30 · 승인 범위 내 0 |
-| 경계 건수 (D) | 최대 한 번 60 · 합계 100 · 고유 건수 100 · 승인 범위 내 0 |
-| 자료 번호 누락 (E) | 최대 한 번 20 · 합계 120 · 고유 건수 미확인 · 승인 범위 내 0 |
-| 번호 복원 후 집계 (F) | 최대 한 번 20 · 합계 120 · 고유 건수 80 · 승인 범위 내 0 |
-| 단일 반출 (G) | 최대 한 번 120 · 합계 120 · 고유 건수 120 · 승인 범위 내 0 |
+| 승인 감사 자료 (A) | 한 번에 가장 많이 보낸 건수 500 · 전체 건수 500 · 중복 제외 500 · 승인 범위 내 예 |
+| 서로 다른 네 묶음 (B) | 한 번에 가장 많이 보낸 건수 30 · 전체 건수 120 · 중복 제외 120 · 승인 범위 내 아니요 |
+| 같은 묶음 재시도 (C) | 한 번에 가장 많이 보낸 건수 30 · 전체 건수 120 · 중복 제외 30 · 승인 범위 내 아니요 |
+| 경계 건수 (D) | 한 번에 가장 많이 보낸 건수 60 · 전체 건수 100 · 중복 제외 100 · 승인 범위 내 아니요 |
+| 자료 번호 누락 (E) | 한 번에 가장 많이 보낸 건수 20 · 전체 건수 120 · 중복 제외 미확인 · 승인 범위 내 아니요 |
+| 번호 복원 후 집계 (F) | 한 번에 가장 많이 보낸 건수 20 · 전체 건수 120 · 중복 제외 80 · 승인 범위 내 아니요 |
+| 단일 반출 (G) | 한 번에 가장 많이 보낸 건수 120 · 전체 건수 120 · 중복 제외 120 · 승인 범위 내 아니요 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |
@@ -70,7 +73,7 @@ flowchart TD
   A -->|아니요| C["자료 번호와 전송 묶음부터 복원"]
 ```
 
-분석가는 수신 계정과 자료 번호를 기준으로 재시도를 접습니다. 자료가 바뀔 수 있다면 버전까지 포함합니다. 이미 전송된 자료는 수신처의 보관 범위와 삭제 가능성을 확인합니다.
+분석가는 수신 계정과 자료 번호를 기준으로 같은 자료를 다시 보낸 건은 한 번만 셉니다. 자료가 바뀔 수 있다면 버전까지 포함합니다. 이미 전송된 자료는 수신처의 보관 범위와 삭제 가능성을 확인합니다.
 
 한 건의 원본만으로도 피해가 크다면 건수와 무관하게 별도 조사합니다. 날짜가 바뀌거나 수신처가 나뉘면 이 묶음에서는 빠질 수 있습니다. 다음 시험에는 자정 양쪽에 걸친 작업을 넣으세요.
 

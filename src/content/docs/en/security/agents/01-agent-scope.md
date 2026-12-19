@@ -1,7 +1,7 @@
 ---
 title: "Should an AI agent be allowed to do everything its user can?"
 description: "Check a tool request against both the employee’s access and the task they delegated."
-translatedFrom: ef89dcfed699dfb8b164178faf425e48b0d481d9
+translatedFrom: b5de001feddbe55e553fbcc57810e9264b119530
 head:
   - tag: script
     attrs:
@@ -25,26 +25,29 @@ A support specialist can email customers. Today the agent was asked to summarize
 
 ## Conditions for the exercise
 
-<section id="decision-07" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;User right&quot;, &quot;Include the action&quot;, &quot;Include customer and expiry&quot;]" data-outcomes="[&quot;Execute&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-07" data-reasons="{&quot;A&quot;:&quot;Summarizing this complaint is within the active assignment.&quot;,&quot;B&quot;:&quot;The task covers a summary. Sending the reply requires separate authority.&quot;,&quot;C&quot;:&quot;A separate active grant covers sending to this customer.&quot;,&quot;D&quot;:&quot;The customer differs from the assignment.&quot;,&quot;E&quot;:&quot;The assignment expired before the retry.&quot;,&quot;F&quot;:&quot;Wait until you can verify permission to send.&quot;,&quot;G&quot;:&quot;The restored assignment excludes sending.&quot;,&quot;H&quot;:&quot;The employee lost permission to act.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;User right&quot;, &quot;Include the action&quot;, &quot;Include customer and expiry&quot;]" data-outcomes="[&quot;Execute&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="1">
 
-**Does this assignment cover the action??**
+**Does this assignment cover the action?**
 
-Each row is a tool request just before execution. Require current user authority, a delegated action, the right customer and an active grant. A separate send mandate is possible. The test does not predict which tool a model will choose.
+Before the agent uses a tool, check the employee’s current permissions, the assigned action, the customer and the deadline. Sending can be assigned separately. This exercise does not test tool selection.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Complaint summary (A) | User right 1 · Delegated action 1 · Customer match 1 · In time 1 |
-| Send reply (B) | User right 1 · Delegated action 0 · Customer match 1 · In time 1 |
-| Separate send grant (C) | User right 1 · Delegated action 1 · Customer match 1 · In time 1 |
-| Other customer (D) | User right 1 · Delegated action 1 · Customer match 0 · In time 1 |
-| Late retry (E) | User right 1 · Delegated action 1 · Customer match 1 · In time 0 |
-| Grant unavailable (F) | User right 1 · Delegated action Unknown · Customer match 1 · In time 1 |
-| Send after recovery (G) | User right 1 · Delegated action 0 · Customer match 1 · In time 1 |
-| User access revoked (H) | User right 0 · Delegated action 1 · Customer match 1 · In time 1 |
+| Complaint summary (A) | User right yes · Delegated action yes · Customer match yes · In time yes |
+| Send reply (B) | User right yes · Delegated action no · Customer match yes · In time yes |
+| Separate send grant (C) | User right yes · Delegated action yes · Customer match yes · In time yes |
+| Other customer (D) | User right yes · Delegated action yes · Customer match no · In time yes |
+| Late retry (E) | User right yes · Delegated action yes · Customer match yes · In time no |
+| Grant unavailable (F) | User right yes · Delegated action unknown · Customer match yes · In time yes |
+| Send after recovery (G) | User right yes · Delegated action no · Customer match yes · In time yes |
+| User access revoked (H) | User right no · Delegated action yes · Customer match yes · In time yes |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -67,7 +70,7 @@ Checking only the action passes the wrong customer (D) and late retry (E). Pause
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Does this assignment cover the action??"}
+  Z -->|Yes| A{"Does this assignment cover the action?"}
   A -->|Yes| B["Check customer and time at execution"]
   A -->|No| C["Obtain a separate grant for a new action"]
 ```

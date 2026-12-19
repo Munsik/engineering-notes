@@ -1,7 +1,7 @@
 ---
 title: "Does permission to read include permission to send?"
 description: "Separate permission to view, save internally and send outside the organization."
-translatedFrom: ef89dcfed699dfb8b164178faf425e48b0d481d9
+translatedFrom: b5de001feddbe55e553fbcc57810e9264b119530
 head:
   - tag: script
     attrs:
@@ -25,26 +25,29 @@ A reconciliation analyst can view transactions and save an internal copy. The au
 
 ## Conditions for the exercise
 
-<section id="decision-05" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;Read access alone&quot;, &quot;Operation grant&quot;, &quot;Operation and version&quot;]" data-outcomes="[&quot;Allow&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="2">
+<section id="decision-05" data-reasons="{&quot;A&quot;:&quot;Read access covers viewing the record.&quot;,&quot;B&quot;:&quot;The internal copy is approved for this version.&quot;,&quot;C&quot;:&quot;Internal storage approval does not cover sending to the auditor.&quot;,&quot;D&quot;:&quot;The approved recipient and version permit direct delivery.&quot;,&quot;E&quot;:&quot;The revised file needs fresh approval.&quot;,&quot;F&quot;:&quot;Verify recipient approval before sending.&quot;,&quot;G&quot;:&quot;The recovered approval matches the recipient and version.&quot;,&quot;H&quot;:&quot;Even a temporary copy needs storage permission.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;Read access alone&quot;, &quot;Operation grant&quot;, &quot;Operation and version&quot;]" data-outcomes="[&quot;Allow&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="2">
 
-**Where will the data go??**
+**Where will the data go?**
 
-All operations require read access. Saving requires a storage grant. Sending requires a grant for that recipient. Both require the approved version. Operation 1 means view, 2 means save, 3 means external send. A direct send needs no local copy.
+Every action requires read access. Saving a copy requires storage permission. Sending it requires approval for that recipient. Both require the approved version. A direct transfer needs no local copy.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Screen view (A) | Operation 1 · Read 1 · Save 0 · Recipient approved 0 · Version match 0 |
-| Internal copy (B) | Operation 2 · Read 1 · Save 1 · Recipient approved 0 · Version match 1 |
-| Auditor attachment (C) | Operation 3 · Read 1 · Save 1 · Recipient approved 0 · Version match 1 |
-| Approved direct send (D) | Operation 3 · Read 1 · Save 0 · Recipient approved 1 · Version match 1 |
-| Revised file retry (E) | Operation 3 · Read 1 · Save 1 · Recipient approved 1 · Version match 0 |
-| Missing recipient grant (F) | Operation 3 · Read 1 · Save 1 · Recipient approved Unknown · Version match 1 |
-| Grant recovered (G) | Operation 3 · Read 1 · Save 1 · Recipient approved 1 · Version match 1 |
-| Local staging copy (H) | Operation 2 · Read 1 · Save 0 · Recipient approved 1 · Version match 1 |
+| Screen view (A) | View · Read yes · Save no · Recipient approved no · Version match no |
+| Internal copy (B) | Save internally · Read yes · Save yes · Recipient approved no · Version match yes |
+| Auditor attachment (C) | Send externally · Read yes · Save yes · Recipient approved no · Version match yes |
+| Approved direct send (D) | Send externally · Read yes · Save no · Recipient approved yes · Version match yes |
+| Revised file retry (E) | Send externally · Read yes · Save yes · Recipient approved yes · Version match no |
+| Missing recipient grant (F) | Send externally · Read yes · Save yes · Recipient approved unknown · Version match yes |
+| Grant recovered (G) | Send externally · Read yes · Save yes · Recipient approved yes · Version match yes |
+| Local staging copy (H) | Save internally · Read yes · Save no · Recipient approved yes · Version match yes |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -67,7 +70,7 @@ An operation check still permits the revised retry (E). The file changed after a
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Where will the data go??"}
+  Z -->|Yes| A{"Where will the data go?"}
   A -->|Internal| B["For a save, check the storage location"]
   A -->|External| C["For a send, match recipient and version"]
 ```

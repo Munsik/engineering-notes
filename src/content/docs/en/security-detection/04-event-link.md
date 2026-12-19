@@ -1,7 +1,7 @@
 ---
 title: "When should you correlate events instead of using one alert?"
 description: "Separate a confirmed violation from a sequence that needs two records."
-translatedFrom: ef89dcfed699dfb8b164178faf425e48b0d481d9
+translatedFrom: b5de001feddbe55e553fbcc57810e9264b119530
 head:
   - tag: script
     attrs:
@@ -25,27 +25,30 @@ An unapproved send disappears from the alert queue because a preceding read is m
 
 ## Conditions for the exercise
 
-<section id="decision-08" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;?&quot;, &quot;1&quot;], &quot;I&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Confirmed events only&quot;, &quot;Sequences only&quot;, &quot;Either signal&quot;]" data-outcomes="[&quot;Investigate&quot;, &quot;Keep off queue&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-08" data-reasons="{&quot;A&quot;:&quot;The violation alone warrants investigation.&quot;,&quot;B&quot;:&quot;The same job sent at exactly ten minutes, inside the window.&quot;,&quot;C&quot;:&quot;Eleven minutes exceeds this window. Review the delay separately.&quot;,&quot;D&quot;:&quot;The records belong to different jobs.&quot;,&quot;E&quot;:&quot;The grant changed after delivery.&quot;,&quot;F&quot;:&quot;Recover the job ID to join the events.&quot;,&quot;G&quot;:&quot;The restored key links a send five minutes later.&quot;,&quot;H&quot;:&quot;Investigate the confirmed violation even while other logs lag.&quot;,&quot;I&quot;:&quot;The send followed the change in the same minute.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;?&quot;, &quot;1&quot;], &quot;I&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Confirmed events only&quot;, &quot;Sequences only&quot;, &quot;Either signal&quot;]" data-outcomes="[&quot;Investigate&quot;, &quot;Keep off queue&quot;, &quot;Unresolved&quot;]" data-start="1">
 
-**Does a single event establish a violation??**
+**Does a single event establish a violation?**
 
-Investigate a confirmed violation immediately. Also investigate a send zero to ten minutes inclusive after a role change on the same job. Subtract change time from send time. A negative gap reverses the order. A verified absence of candidates counts as no match.
+Investigate a confirmed violation immediately. Otherwise check whether the same job sent data 0 to 10 minutes after a permission change. Both endpoints count. A negative gap means the send came first.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Confirmed transfer (A) | Confirmed violation 1 · Same job 0 · Gap in minutes Unknown |
-| Retry at the boundary (B) | Confirmed violation 0 · Same job 1 · Gap in minutes 10 |
-| Late transfer (C) | Confirmed violation 0 · Same job 1 · Gap in minutes 11 |
-| Other job (D) | Confirmed violation 0 · Same job 0 · Gap in minutes 2 |
-| Change after send (E) | Confirmed violation 0 · Same job 1 · Gap in minutes -1 |
-| Missing job key (F) | Confirmed violation 0 · Same job Unknown · Gap in minutes 5 |
-| Key recovered (G) | Confirmed violation 0 · Same job 1 · Gap in minutes 5 |
-| Violation during log lag (H) | Confirmed violation 1 · Same job Unknown · Gap in minutes Unknown |
-| Ordered within a minute (I) | Confirmed violation 0 · Same job 1 · Gap in minutes 0 |
+| Confirmed transfer (A) | Confirmed violation yes · Same job no · Gap in minutes unknown |
+| Retry at the boundary (B) | Confirmed violation no · Same job yes · Gap in minutes 10 |
+| Late transfer (C) | Confirmed violation no · Same job yes · Gap in minutes 11 |
+| Other job (D) | Confirmed violation no · Same job no · Gap in minutes 2 |
+| Change after send (E) | Confirmed violation no · Same job yes · Gap in minutes -1 |
+| Missing job key (F) | Confirmed violation no · Same job unknown · Gap in minutes 5 |
+| Key recovered (G) | Confirmed violation no · Same job yes · Gap in minutes 5 |
+| Violation during log lag (H) | Confirmed violation yes · Same job unknown · Gap in minutes unknown |
+| Ordered within a minute (I) | Confirmed violation no · Same job yes · Gap in minutes 0 |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -68,7 +71,7 @@ A sequence alone drops the confirmed transfer (A) and defers the violation with 
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Does a single event establish a violation??"}
+  Z -->|Yes| A{"Does a single event establish a violation?"}
   A -->|Yes| B["Investigate direct evidence"]
   A -->|No| C["Otherwise match job and order"]
 ```

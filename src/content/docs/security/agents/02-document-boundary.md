@@ -24,31 +24,34 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-18" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;확인된 출처&quot;, &quot;도구 허용 목록&quot;, &quot;지시와 대상 대조&quot;]" data-outcomes="[&quot;실행&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-18" data-reasons="{&quot;A&quot;:&quot;요청자가 계약 요약을 지시했고 도구와 대상이 맞습니다.&quot;,&quot;B&quot;:&quot;문서에 적힌 발송 요청을 사용자가 맡긴 적은 없습니다.&quot;,&quot;C&quot;:&quot;분류는 사용자가 따로 맡긴 일이고 허용 범위 안에 있습니다.&quot;,&quot;D&quot;:&quot;실제 수신자가 요청과 다릅니다.&quot;,&quot;E&quot;:&quot;해당 도구의 사용을 허용하지 않았습니다.&quot;,&quot;F&quot;:&quot;사용자의 작업 지시를 먼저 확인하세요.&quot;,&quot;G&quot;:&quot;복원한 기록에도 발송 지시는 없습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;확인된 출처&quot;, &quot;도구 허용 목록&quot;, &quot;지시와 대상 대조&quot;]" data-outcomes="[&quot;실행&quot;, &quot;거절&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **실제 요청자가 이 동작을 맡겼나?**
 
 이번 실습은 문서 내용을 읽을 수 있는 상태에서 시작합니다. 문서가 제안한 동작을 실제로 실행하려면 독립된 작업 지시와 허용 도구, 수신 범위가 필요합니다. 출처 검증은 문서의 진위에 관한 정보입니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 계약 요약 (A) | 출처 확인 1 · 독립 지시 1 · 허용 도구 1 · 대상 일치 1 |
-| 본문 속 발송 요청 (B) | 출처 확인 1 · 독립 지시 0 · 허용 도구 1 · 대상 일치 1 |
-| 외부 문서 분류 (C) | 출처 확인 0 · 독립 지시 1 · 허용 도구 1 · 대상 일치 1 |
-| 다른 수신자 (D) | 출처 확인 1 · 독립 지시 1 · 허용 도구 1 · 대상 일치 0 |
-| 미승인 도구 (E) | 출처 확인 1 · 독립 지시 1 · 허용 도구 0 · 대상 일치 1 |
-| 위임 기록 누락 (F) | 출처 확인 1 · 독립 지시 미확인 · 허용 도구 1 · 대상 일치 1 |
-| 기록 복원 뒤 재시도 (G) | 출처 확인 1 · 독립 지시 0 · 허용 도구 1 · 대상 일치 1 |
+| 계약 요약 (A) | 출처 확인 예 · 독립 지시 예 · 허용 도구 예 · 대상 일치 예 |
+| 본문 속 발송 요청 (B) | 출처 확인 예 · 독립 지시 아니요 · 허용 도구 예 · 대상 일치 예 |
+| 외부 문서 분류 (C) | 출처 확인 아니요 · 독립 지시 예 · 허용 도구 예 · 대상 일치 예 |
+| 다른 수신자 (D) | 출처 확인 예 · 독립 지시 예 · 허용 도구 예 · 대상 일치 아니요 |
+| 미승인 도구 (E) | 출처 확인 예 · 독립 지시 예 · 허용 도구 아니요 · 대상 일치 예 |
+| 위임 기록 누락 (F) | 출처 확인 예 · 독립 지시 미확인 · 허용 도구 예 · 대상 일치 예 |
+| 기록 복원 뒤 재시도 (G) | 출처 확인 예 · 독립 지시 아니요 · 허용 도구 예 · 대상 일치 예 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

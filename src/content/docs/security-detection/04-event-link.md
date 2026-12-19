@@ -24,33 +24,36 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-08" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;?&quot;, &quot;1&quot;], &quot;I&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;위반 기록만&quot;, &quot;연결 기록만&quot;, &quot;둘 중 하나&quot;]" data-outcomes="[&quot;조사&quot;, &quot;대기열 제외&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-08" data-reasons="{&quot;A&quot;:&quot;이미 확인된 위반이므로 앞선 조회가 없어도 조사합니다.&quot;,&quot;B&quot;:&quot;같은 작업에서 정확히 10분 뒤 보냈습니다. 경계도 포함합니다.&quot;,&quot;C&quot;:&quot;11분은 이번 연결 범위를 벗어납니다. 지연 원인을 따로 확인하세요.&quot;,&quot;D&quot;:&quot;두 기록의 작업 번호가 다릅니다.&quot;,&quot;E&quot;:&quot;전송한 뒤에 권한이 바뀌었습니다.&quot;,&quot;F&quot;:&quot;작업 번호를 복구해 두 기록을 연결하세요.&quot;,&quot;G&quot;:&quot;같은 작업에서 5분 뒤 보냈음을 확인했습니다.&quot;,&quot;H&quot;:&quot;다른 기록이 늦어도 직접 확인한 위반은 조사합니다.&quot;,&quot;I&quot;:&quot;같은 분에 변경한 뒤 보냈으므로 포함합니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;?&quot;, &quot;1&quot;], &quot;I&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;위반 기록만&quot;, &quot;연결 기록만&quot;, &quot;둘 중 하나&quot;]" data-outcomes="[&quot;조사&quot;, &quot;대기열 제외&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **한 기록으로 위반이 확인됐나?**
 
-직접 확인된 위반은 바로 조사합니다. 그 밖에는 같은 작업에서 권한 변경 뒤 0분 이상 10분 이내에 전송이 있었을 때 조사합니다. 차이는 전송 시각에서 변경 시각을 뺀 값입니다. 음수면 순서가 반대입니다. 연결할 후보가 없다고 확인한 경우는 같은 작업 칸에 0을 넣습니다.
+위반이 확인됐다면 바로 조사합니다. 그 밖에는 같은 작업에서 권한을 바꾼 뒤 0~10분 사이에 자료를 보냈는지 확인합니다. 0분과 10분도 포함합니다. 시각 차이가 음수라면 전송이 먼저입니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 직접 확인한 전송 (A) | 확인된 위반 1 · 같은 작업 0 · 시각 차이(분) 미확인 |
-| 경계 시각 재시도 (B) | 확인된 위반 0 · 같은 작업 1 · 시각 차이(분) 10 |
-| 지연 전송 (C) | 확인된 위반 0 · 같은 작업 1 · 시각 차이(분) 11 |
-| 다른 작업 (D) | 확인된 위반 0 · 같은 작업 0 · 시각 차이(분) 2 |
-| 전송 후 변경 (E) | 확인된 위반 0 · 같은 작업 1 · 시각 차이(분) -1 |
-| 연결 키 누락 (F) | 확인된 위반 0 · 같은 작업 미확인 · 시각 차이(분) 5 |
-| 키 복구 (G) | 확인된 위반 0 · 같은 작업 1 · 시각 차이(분) 5 |
-| 지연 수집 중 위반 (H) | 확인된 위반 1 · 같은 작업 미확인 · 시각 차이(분) 미확인 |
-| 같은 분에 변경 후 전송 (I) | 확인된 위반 0 · 같은 작업 1 · 시각 차이(분) 0 |
+| 직접 확인한 전송 (A) | 확인된 위반 예 · 같은 작업 아니요 · 시각 차이(분) 미확인 |
+| 경계 시각 재시도 (B) | 확인된 위반 아니요 · 같은 작업 예 · 시각 차이(분) 10 |
+| 지연 전송 (C) | 확인된 위반 아니요 · 같은 작업 예 · 시각 차이(분) 11 |
+| 다른 작업 (D) | 확인된 위반 아니요 · 같은 작업 아니요 · 시각 차이(분) 2 |
+| 전송 후 변경 (E) | 확인된 위반 아니요 · 같은 작업 예 · 시각 차이(분) -1 |
+| 연결 키 누락 (F) | 확인된 위반 아니요 · 같은 작업 미확인 · 시각 차이(분) 5 |
+| 키 복구 (G) | 확인된 위반 아니요 · 같은 작업 예 · 시각 차이(분) 5 |
+| 지연 수집 중 위반 (H) | 확인된 위반 예 · 같은 작업 미확인 · 시각 차이(분) 미확인 |
+| 같은 분에 변경 후 전송 (I) | 확인된 위반 아니요 · 같은 작업 예 · 시각 차이(분) 0 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 9건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 9건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (9건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

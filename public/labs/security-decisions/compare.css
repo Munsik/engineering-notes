@@ -48,3 +48,30 @@
 [data-replay] .rc-result:not(:empty) { border-top:1px solid var(--sl-color-gray-5); padding-top:.75rem; margin-top:.8rem }
 [data-replay] .rc-result .rc-line:nth-of-type(2) { border-inline-start:4px solid var(--sl-color-text-accent) }
 [data-replay] .rc-trace { font-size:.94rem }
+
+/* Keep evidence readable even when the selected rule disagrees with the case. */
+[data-decisions] .sd-all {margin-block:1rem 0}
+[data-decisions] .sd-all summary {cursor:pointer; padding:.55rem 0; min-height:44px}
+.sd-fields,.rc-result {scroll-margin-top:8rem}
+[data-console] .sd-verdict,[data-replay] .rc-ref {display:block; color:var(--sl-color-white); font-size:1.08rem; line-height:1.45}
+[data-console] .sd-output:not(:empty),[data-replay] .rc-result:not(:empty) {
+  border:1px solid var(--line,var(--sl-color-gray-5)); border-top:4px solid var(--sl-color-text-accent);
+  border-radius:.65rem; padding:clamp(.6rem,1.8vw,1rem); margin-top:1rem
+}
+.sd-rule,.sd-caption,.rc-feedback,.sd-feedback {font-size:.93rem}
+.sd-rule,.rc-feedback {border-top:1px solid var(--sl-color-gray-5); padding-top:.65rem}
+.sd-evidence,.rc-input {display:flex;flex-wrap:wrap;gap:.3rem .5rem;align-items:flex-start}
+.sd-evidence span,.rc-input span {
+  background:var(--sl-color-bg);padding:.14rem .45rem;border-radius:.32rem;
+  font-size:.93rem;line-height:1.55;max-width:100%;overflow-wrap:anywhere
+}
+[data-replay] select {width:100%}
+@media(width < 50rem){
+  .sl-markdown-content :is([data-decisions],[data-recheck]) {scroll-margin-top:.75rem}
+  .sl-markdown-content [data-decisions] > p {margin-block:.55rem}
+  [data-console] {padding-top:.5rem;margin-top:.5rem}
+  [data-console] .sd-fields {gap:.5rem;margin:.4rem 0}
+  [data-console] .sd-fields label {min-width:0}
+  [data-console] .sd-tile {display:grid;grid-template-columns:1fr auto}
+  [data-console] .sd-tile b {max-width:9rem;text-align:end}
+}

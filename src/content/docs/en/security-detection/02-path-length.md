@@ -1,7 +1,7 @@
 ---
 title: "Does a longer attack path mean greater risk?"
 description: "Choose between a scheduled report with four handoffs and a payroll read with just one."
-translatedFrom: ef89dcfed699dfb8b164178faf425e48b0d481d9
+translatedFrom: b5de001feddbe55e553fbcc57810e9264b119530
 head:
   - tag: script
     attrs:
@@ -25,26 +25,29 @@ Two alerts arrive. A report passed through four systems on its way to accounting
 
 ## Conditions for the exercise
 
-<section id="decision-03" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;0&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;]}" data-methods="[&quot;At least three handoffs&quot;, &quot;Privilege gain outside scope&quot;, &quot;Out-of-scope read&quot;]" data-outcomes="[&quot;Investigate now&quot;, &quot;Other queue&quot;, &quot;Unresolved&quot;]" data-start="0">
+<section id="decision-03" data-reasons="{&quot;A&quot;:&quot;Four hops led to a read within scope.&quot;,&quot;B&quot;:&quot;The support account read raw data outside scope in just one hop.&quot;,&quot;C&quot;:&quot;Access expanded without a read. Review the grant.&quot;,&quot;D&quot;:&quot;Expanded rights were used to read raw data outside scope.&quot;,&quot;E&quot;:&quot;Recover the read log to verify access.&quot;,&quot;F&quot;:&quot;The retry failed to read the data. Record the attempt separately.&quot;,&quot;G&quot;:&quot;The emergency check stayed within its approval.&quot;,&quot;H&quot;:&quot;The recovered log confirms an out-of-scope read.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;0&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;]}" data-methods="[&quot;At least three handoffs&quot;, &quot;Privilege gain outside scope&quot;, &quot;Out-of-scope read&quot;]" data-outcomes="[&quot;Investigate now&quot;, &quot;Other queue&quot;, &quot;Unresolved&quot;]" data-start="0">
 
-**Is there evidence of a raw read??**
+**Is there evidence of a raw read?**
 
-Here the queue is for confirmed reads of raw records outside an approved scope. A new entitlement without a read goes to an access review. Count each transfer between systems as one handoff.
+Investigate confirmed reads of payroll records outside the approved scope first. Review unused grants separately. Each transfer between systems counts as one hop.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Scheduled report (A) | Handoffs 4 · Privilege gain 0 · Out of scope 0 · Raw read 1 |
-| Support read (B) | Handoffs 1 · Privilege gain 0 · Out of scope 1 · Raw read 1 |
-| New grant (C) | Handoffs 4 · Privilege gain 1 · Out of scope 1 · Raw read 0 |
-| New grant used (D) | Handoffs 4 · Privilege gain 1 · Out of scope 1 · Raw read 1 |
-| Missing read log (E) | Handoffs 1 · Privilege gain 0 · Out of scope 1 · Raw read Unknown |
-| Retry denied (F) | Handoffs 1 · Privilege gain 0 · Out of scope 1 · Raw read 0 |
-| Authorized emergency check (G) | Handoffs 2 · Privilege gain 1 · Out of scope 0 · Raw read 1 |
-| Read confirmed after recovery (H) | Handoffs 1 · Privilege gain 0 · Out of scope 1 · Raw read 1 |
+| Scheduled report (A) | Handoffs 4 · Privilege gain no · Out of scope no · Raw read yes |
+| Support read (B) | Handoffs 1 · Privilege gain no · Out of scope yes · Raw read yes |
+| New grant (C) | Handoffs 4 · Privilege gain yes · Out of scope yes · Raw read no |
+| New grant used (D) | Handoffs 4 · Privilege gain yes · Out of scope yes · Raw read yes |
+| Missing read log (E) | Handoffs 1 · Privilege gain no · Out of scope yes · Raw read unknown |
+| Retry denied (F) | Handoffs 1 · Privilege gain no · Out of scope yes · Raw read no |
+| Authorized emergency check (G) | Handoffs 2 · Privilege gain yes · Out of scope no · Raw read yes |
+| Read confirmed after recovery (H) | Handoffs 1 · Privilege gain no · Out of scope yes · Raw read yes |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -67,7 +70,7 @@ The grant (C) and its use (D) have identical paths and privilege changes. The le
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is there evidence of a raw read??"}
+  Z -->|Yes| A{"Is there evidence of a raw read?"}
   A -->|Yes| B["Investigate reads outside scope"]
   A -->|No| C["For a grant alone, review whether to revoke"]
 ```

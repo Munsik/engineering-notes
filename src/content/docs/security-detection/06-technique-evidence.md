@@ -24,30 +24,33 @@ related:
 
 ## 실습에서 확인할 조건
 
-<section id="decision-16" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;]}" data-methods="[&quot;매핑 존재&quot;, &quot;룰 판정까지&quot;, &quot;관제 도착까지&quot;]" data-outcomes="[&quot;검증됨&quot;, &quot;검증 실패&quot;, &quot;판단 보류&quot;]" data-start="1">
+<section id="decision-16" data-reasons="{&quot;A&quot;:&quot;룰이 반응했고 관제팀도 경보를 받았습니다.&quot;,&quot;B&quot;:&quot;기법 세 개를 연결했지만 위반 시험에서 룰이 반응하지 않았습니다.&quot;,&quot;C&quot;:&quot;기법 표시가 없어도 시험 경보가 관제팀에 도착했습니다.&quot;,&quot;D&quot;:&quot;시험을 실행한 뒤 판단하세요.&quot;,&quot;E&quot;:&quot;룰은 반응했지만 관제팀에 경보가 도착하지 않았습니다.&quot;,&quot;F&quot;:&quot;재시도에 해당하는 수신 기록을 복구하세요.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;]}" data-methods="[&quot;매핑 존재&quot;, &quot;룰 판정까지&quot;, &quot;관제 도착까지&quot;]" data-outcomes="[&quot;검증됨&quot;, &quot;검증 실패&quot;, &quot;판단 보류&quot;]" data-start="1">
 
 **행위별 시험 결과가 있나?**
 
-분모는 서로 다른 방어 시험 여섯 건입니다. 각 행위에 시험 기록, 올바른 룰 판정, 관제 도착이 모두 있어야 검증으로 셉니다. 매핑은 연결한 기법 수입니다. 실제 ATT&CK 기법을 실행하거나 제품별 탐지율을 비교하지 않습니다.
+ATT&CK 매핑은 탐지 규칙에 관련 공격 기법을 연결해 두는 일입니다. 여기서는 서로 다른 방어 시험 6건을 비교합니다. 시험 실행과 올바른 판정, 관제팀의 경보 수신까지 확인해야 검증한 것으로 봅니다. 실제 공격 기법을 실행하거나 제품 성능을 측정하지 않았습니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 권한 변경 (A) | 매핑 수 2 · 시험 실행 1 · 룰 일치 1 · 관제 도착 1 |
-| 승인 누락 전송 (B) | 매핑 수 3 · 시험 실행 1 · 룰 일치 0 · 관제 도착 0 |
-| 계정 회수 뒤 사용 (C) | 매핑 수 0 · 시험 실행 1 · 룰 일치 1 · 관제 도착 1 |
-| 미실시 복구 시험 (D) | 매핑 수 1 · 시험 실행 0 · 룰 일치 미확인 · 관제 도착 미확인 |
-| 전달 실패 (E) | 매핑 수 1 · 시험 실행 1 · 룰 일치 1 · 관제 도착 0 |
-| 재시도 접수증 누락 (F) | 매핑 수 1 · 시험 실행 1 · 룰 일치 1 · 관제 도착 미확인 |
+| 권한 변경 (A) | 연결한 기법 수 2 · 시험 실행 예 · 룰 일치 예 · 관제 도착 예 |
+| 승인 누락 전송 (B) | 연결한 기법 수 3 · 시험 실행 예 · 룰 일치 아니요 · 관제 도착 아니요 |
+| 계정 회수 뒤 사용 (C) | 연결한 기법 수 0 · 시험 실행 예 · 룰 일치 예 · 관제 도착 예 |
+| 미실시 복구 시험 (D) | 연결한 기법 수 1 · 시험 실행 아니요 · 룰 일치 미확인 · 관제 도착 미확인 |
+| 전달 실패 (E) | 연결한 기법 수 1 · 시험 실행 예 · 룰 일치 예 · 관제 도착 아니요 |
+| 재시도 접수증 누락 (F) | 연결한 기법 수 1 · 시험 실행 예 · 룰 일치 예 · 관제 도착 미확인 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 6건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 6건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (6건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |

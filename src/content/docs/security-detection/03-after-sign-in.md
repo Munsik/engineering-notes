@@ -22,37 +22,40 @@ related:
   - security/identity/01-account-cutoff
 ---
 
-정산팀 계정이 평소 쓰던 기기에서 인증을 마쳤습니다. 곧바로 담당 지점이 늘었고 다른 지점의 거래 내역을 열었습니다. 출장 중 새 기기로 로그인한 직원도 있습니다. 누구에게 먼저 사실을 확인할까요?
+정산팀 계정이 평소 쓰던 기기에서 인증을 마쳤습니다. 곧바로 담당 지점이 늘었고 다른 지점의 거래 내역을 열었습니다. 출장 중 새 기기로 로그인한 직원도 있습니다. 누구에게 먼저 사실을 확인할까요? 우선 확인 대상으로 골랐다고 해서 계정 탈취가 확정되는 것은 아닙니다.
 
 [사례별로 직접 판단하기](#decision-09) · [추가 실습](#recheck-09) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json)
 
 ## 실습에서 확인할 조건
 
-<section id="decision-09" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;새 기기&quot;, &quot;변경 후 사용&quot;, &quot;미승인 변경 후 사용&quot;]" data-outcomes="[&quot;우선 확인&quot;, &quot;일반 검토&quot;, &quot;판단 보류&quot;]" data-start="0">
+<section id="decision-09" data-reasons="{&quot;A&quot;:&quot;평소 기기에서도 승인 없이 늘어난 권한을 실제 사용했습니다.&quot;,&quot;B&quot;:&quot;새 기기만으로 권한 오용을 단정할 수 없습니다.&quot;,&quot;C&quot;:&quot;지원 업무에 추가 권한을 쓰도록 승인받았습니다.&quot;,&quot;D&quot;:&quot;실제 사용은 없었습니다. 권한 부여는 따로 검토하세요.&quot;,&quot;E&quot;:&quot;변경 결재 이력을 복구하세요.&quot;,&quot;F&quot;:&quot;복구한 기록에서 변경 승인을 확인했습니다.&quot;,&quot;G&quot;:&quot;기존 권한으로 읽었습니다. 다른 이상 징후는 별도로 확인하세요.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;새 기기&quot;, &quot;변경 후 사용&quot;, &quot;미승인 변경 후 사용&quot;]" data-outcomes="[&quot;우선 확인&quot;, &quot;일반 검토&quot;, &quot;판단 보류&quot;]" data-start="0">
 
 **새 권한으로 실제 조회했나?**
 
 모두 인증에 성공했습니다. 이 표에서는 변경과 조회를 연결했다고 가정합니다. 이번에는 승인받지 않은 권한 변경 직후 그 권한으로 자료를 읽은 건을 우선 확인합니다. 새 기기는 참고 정보입니다. 변경 승인 기록이 없어진 경우와 승인받지 않았다고 확인한 경우를 구분합니다.
 
-표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
 
 | 사례 | 판단에 쓸 기록 |
 | --- | --- |
-| 평소 기기에서 열람 (A) | 새 기기 0 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 1 |
-| 출장 중 접속 (B) | 새 기기 1 · 권한 변경 0 · 변경 승인 0 · 새 권한 사용 0 |
-| 승인된 지원 근무 (C) | 새 기기 1 · 권한 변경 1 · 변경 승인 1 · 새 권한 사용 1 |
-| 권한 변경만 기록 (D) | 새 기기 0 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 0 |
-| 결재 이력 누락 (E) | 새 기기 0 · 권한 변경 1 · 변경 승인 미확인 · 새 권한 사용 1 |
-| 결재 복구 후 확인 (F) | 새 기기 0 · 권한 변경 1 · 변경 승인 1 · 새 권한 사용 1 |
-| 기존 권한으로 재조회 (G) | 새 기기 0 · 권한 변경 0 · 변경 승인 0 · 새 권한 사용 0 |
+| 평소 기기에서 열람 (A) | 새 기기 아니요 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 예 |
+| 출장 중 접속 (B) | 새 기기 예 · 권한 변경 아니요 · 변경 승인 아니요 · 새 권한 사용 아니요 |
+| 승인된 지원 근무 (C) | 새 기기 예 · 권한 변경 예 · 변경 승인 예 · 새 권한 사용 예 |
+| 권한 변경만 기록 (D) | 새 기기 아니요 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 아니요 |
+| 결재 이력 누락 (E) | 새 기기 아니요 · 권한 변경 예 · 변경 승인 미확인 · 새 권한 사용 예 |
+| 결재 복구 후 확인 (F) | 새 기기 아니요 · 권한 변경 예 · 변경 승인 예 · 새 권한 사용 예 |
+| 기존 권한으로 재조회 (G) | 새 기기 아니요 · 권한 변경 아니요 · 변경 승인 아니요 · 새 권한 사용 아니요 |
 
-<div class="not-content" data-console data-pagefind-ignore>아래 표에서 실행 결과를 비교할 수 있습니다.</div>
+</details>
 
 </section>
 
 ## 기준을 바꾼 결과
 
-가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 보류를 포함해 사전에 정한 업무 판정과 다른 경우를 마지막 열에 표시했습니다.
+가상 사례 7건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
 
 | 비교 기준 | 판정 결과 (7건) | 업무 기준과 다른 사례 |
 | --- | --- | --- |
@@ -66,11 +69,11 @@ related:
 
 ## 추가 실습 · 두 기록이 같은 로그인에서 나왔을까
 
-<section id="recheck-09" data-recheck="{&quot;methods&quot;:[&quot;사용 표시&quot;,&quot;세션과 시각 대조&quot;],&quot;outcomes&quot;:[&quot;우선 확인&quot;,&quot;별도 검토&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;동일 세션&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;시각 차이(분) 2 · 같은 세션 1&quot;,&quot;reference&quot;:&quot;우선 확인&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;다른 세션&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 12 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;시각 차이(분) 2 · 같은 세션 0&quot;,&quot;reference&quot;:&quot;별도 검토&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;순서 반대&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 -1 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;시각 차이(분) -1 · 같은 세션 1&quot;,&quot;reference&quot;:&quot;별도 검토&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;10분 경계&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 10 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;시각 차이(분) 10 · 같은 세션 1&quot;,&quot;reference&quot;:&quot;우선 확인&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;11분 경과&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 11 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;시각 차이(분) 11 · 같은 세션 1&quot;,&quot;reference&quot;:&quot;별도 검토&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;세션 누락&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 ? · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;시각 차이(분) 2 · 같은 세션 ?&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;승인된 변경&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 1 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;시각 차이(분) 2 · 같은 세션 1&quot;,&quot;reference&quot;:&quot;별도 검토&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;기존 권한&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 0 · 변경 승인 0 · 새 권한 사용 표시 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;시각 차이(분) 2 · 같은 세션 1&quot;,&quot;reference&quot;:&quot;별도 검토&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-09" data-recheck="{&quot;methods&quot;:[&quot;사용 표시&quot;,&quot;세션과 시각 대조&quot;],&quot;outcomes&quot;:[&quot;우선 확인&quot;,&quot;별도 검토&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;동일 세션&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 기록의 시각 차이는 2분입니다. 같은 세션입니다.&quot;,&quot;reference&quot;:&quot;우선 확인&quot;,&quot;display&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 표시 예&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;다른 세션&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 12 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 기록의 시각 차이는 2분입니다. 세션이 다릅니다.&quot;,&quot;reference&quot;:&quot;별도 검토&quot;,&quot;display&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 12 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 표시 예&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;순서 반대&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 -1 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 기록의 시각 차이는 -1분입니다. 같은 세션입니다.&quot;,&quot;reference&quot;:&quot;별도 검토&quot;,&quot;display&quot;:&quot;변경 분 0 · 조회 분 -1 · 변경 세션 11 · 조회 세션 11 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 표시 예&quot;,&quot;target&quot;:&quot;0&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;10분 경계&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 10 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 기록의 시각 차이는 10분입니다. 같은 세션입니다.&quot;,&quot;reference&quot;:&quot;우선 확인&quot;,&quot;display&quot;:&quot;변경 분 0 · 조회 분 10 · 변경 세션 11 · 조회 세션 11 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 표시 예&quot;,&quot;target&quot;:&quot;1&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;11분 경과&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 11 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 기록의 시각 차이는 11분입니다. 같은 세션입니다.&quot;,&quot;reference&quot;:&quot;별도 검토&quot;,&quot;display&quot;:&quot;변경 분 0 · 조회 분 11 · 변경 세션 11 · 조회 세션 11 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 표시 예&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;세션 누락&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 ? · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;두 기록의 시각 차이는 2분입니다. 세션을 확인할 수 없습니다.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 미확인 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 표시 예&quot;,&quot;target&quot;:&quot;?&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;승인된 변경&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 1 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 기록의 시각 차이는 2분입니다. 같은 세션입니다.&quot;,&quot;reference&quot;:&quot;별도 검토&quot;,&quot;display&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 예 · 변경 승인 예 · 새 권한 사용 표시 예&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;기존 권한&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 0 · 변경 승인 0 · 새 권한 사용 표시 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 기록의 시각 차이는 2분입니다. 같은 세션입니다.&quot;,&quot;reference&quot;:&quot;별도 검토&quot;,&quot;display&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 아니요 · 변경 승인 아니요 · 새 권한 사용 표시 아니요&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
 처음에는 승인 없이 바꾼 권한의 사용 표시만 봅니다. 추가로 같은 세션에서 변경한 뒤 0~10분 이내에 조회했는지 확인합니다. 시간은 같은 기준점부터 지난 분이며 양 끝을 포함합니다.
 
-추가 시험 8건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+추가 시험 8건입니다. 사례 번호는 A부터 다시 시작합니다.
 
 **사용 표시 → 세션과 시각 대조**
 
@@ -81,14 +84,14 @@ related:
 
 | 사례 | 입력 | 두 기준의 결과 |
 | --- | --- | --- |
-| A · 동일 세션 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1 | 우선 확인 → 우선 확인 |
-| B · 다른 세션 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 12 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1 | 우선 확인 → 별도 검토 |
-| C · 순서 반대 | 변경 분 0 · 조회 분 -1 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1 | 우선 확인 → 별도 검토 |
-| D · 10분 경계 | 변경 분 0 · 조회 분 10 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1 | 우선 확인 → 우선 확인 |
-| E · 11분 경과 | 변경 분 0 · 조회 분 11 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1 | 우선 확인 → 별도 검토 |
-| F · 세션 누락 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 ? · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1 | 우선 확인 → 판단 보류 |
-| G · 승인된 변경 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 1 · 새 권한 사용 표시 1 | 별도 검토 → 별도 검토 |
-| H · 기존 권한 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 0 · 변경 승인 0 · 새 권한 사용 표시 0 | 별도 검토 → 별도 검토 |
+| A · 동일 세션 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 표시 예 | 우선 확인 → 우선 확인 |
+| B · 다른 세션 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 12 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 표시 예 | 우선 확인 → 별도 검토 |
+| C · 순서 반대 | 변경 분 0 · 조회 분 -1 · 변경 세션 11 · 조회 세션 11 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 표시 예 | 우선 확인 → 별도 검토 |
+| D · 10분 경계 | 변경 분 0 · 조회 분 10 · 변경 세션 11 · 조회 세션 11 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 표시 예 | 우선 확인 → 우선 확인 |
+| E · 11분 경과 | 변경 분 0 · 조회 분 11 · 변경 세션 11 · 조회 세션 11 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 표시 예 | 우선 확인 → 별도 검토 |
+| F · 세션 누락 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 미확인 · 권한 변경 예 · 변경 승인 아니요 · 새 권한 사용 표시 예 | 우선 확인 → 판단 보류 |
+| G · 승인된 변경 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 예 · 변경 승인 예 · 새 권한 사용 표시 예 | 별도 검토 → 별도 검토 |
+| H · 기존 권한 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 아니요 · 변경 승인 아니요 · 새 권한 사용 표시 아니요 | 별도 검토 → 별도 검토 |
 
 </details>
 
@@ -110,7 +113,7 @@ flowchart TD
 
 관제 분석가는 로그인 세션, 권한을 부여한 주체, 조회에 사용한 권한을 연결합니다. 담당자에게 별도 채널로 근무 변경을 확인하고 무단 부여가 맞으면 새 권한을 회수한 뒤 기존 세션에서도 거절되는지 시험합니다.
 
-기존 권한으로 재조회한 건(G)은 이 조건으로 탈취 여부를 알 수 없습니다. 변경 기록이 없더라도 피해 신고가 있으면 원래 권한으로 읽은 범위를 조사해야 합니다. 이 실습의 정답은 확인 순서입니다.
+첫 실습에서 기존 권한으로 다시 조회한 사례(G)은 이 조건으로 탈취 여부를 알 수 없습니다. 변경 기록이 없더라도 피해 신고가 있으면 원래 권한으로 읽은 범위를 조사해야 합니다. 이 실습의 정답은 확인 순서입니다.
 
 ## 실험 기록과 근거
 
