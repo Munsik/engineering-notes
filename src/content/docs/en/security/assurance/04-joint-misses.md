@@ -1,7 +1,7 @@
 ---
 title: "Do two security systems detecting the same threat make you safer?"
 description: "Separate duplicate hits, cases added by the second detector and joint misses."
-translatedFrom: 13d0e0f7d40b54d421a7b9a019c5ee850cf0211c
+translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
 head:
   - tag: script
     attrs:
@@ -29,26 +29,29 @@ Two systems each flag four test incidents. Analysts propose acting only when bot
 
 ## Conditions for the exercise
 
-<section id="decision-28" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;First system&quot;, &quot;Either system&quot;, &quot;Both systems&quot;]" data-outcomes="[&quot;Alert&quot;, &quot;Suppress&quot;, &quot;Unresolved&quot;]" data-start="3">
+<section id="decision-28" data-reasons="{&quot;A&quot;:&quot;Both systems flagged the same violation.&quot;,&quot;B&quot;:&quot;Count repeated alerts for this incident once.&quot;,&quot;C&quot;:&quot;Only the first system detected this violation.&quot;,&quot;D&quot;:&quot;Only the second system detected this violation. Requiring the first would miss it.&quot;,&quot;E&quot;:&quot;Both systems missed the violation during the shared outage.&quot;,&quot;F&quot;:&quot;Both systems missed this violation after recovery.&quot;,&quot;G&quot;:&quot;Only the first system flagged this verified legitimate read.&quot;,&quot;H&quot;:&quot;Only the second system flagged this approved change.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;First system&quot;, &quot;Either system&quot;, &quot;Both systems&quot;]" data-outcomes="[&quot;Alert&quot;, &quot;Suppress&quot;, &quot;Unresolved&quot;]" data-start="3">
 
 **Do the alerts refer to the same incident?**
 
-An independent fixture lists six violations and two normal cases. Each column records an alert by incident ID with retries collapsed. Both streams are complete here. The follow-up tests missing telemetry.
+The first exercise covers six violations and two legitimate events verified separately. Count repeat alerts from the same system for the same event once. Both logs are complete here. The follow-up introduces missing records.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Shared hit (A) | First alert 1 · Second alert 1 · Shared source 1 |
-| Merged retries (B) | First alert 1 · Second alert 1 · Shared source 1 |
-| First only (C) | First alert 1 · Second alert 0 · Shared source 0 |
-| Second only (D) | First alert 0 · Second alert 1 · Shared source 0 |
-| Shared outage (E) | First alert 0 · Second alert 0 · Shared source 1 |
-| Miss after recovery (F) | First alert 0 · Second alert 0 · Shared source 0 |
-| Valid bulk read (G) | First alert 1 · Second alert 0 · Shared source 0 |
-| Approved change (H) | First alert 0 · Second alert 1 · Shared source 0 |
+| Shared hit (A) | First alert yes · Second alert yes · Shared source yes |
+| Merged retries (B) | First alert yes · Second alert yes · Shared source yes |
+| First only (C) | First alert yes · Second alert no · Shared source no |
+| Second only (D) | First alert no · Second alert yes · Shared source no |
+| Shared outage (E) | First alert no · Second alert no · Shared source yes |
+| Miss after recovery (F) | First alert no · Second alert no · Shared source no |
+| Valid bulk read (G) | First alert yes · Second alert no · Shared source no |
+| Approved change (H) | First alert no · Second alert yes · Shared source no |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -68,11 +71,11 @@ Requiring agreement eliminates these false alarms but keeps only two violations.
 
 ## Follow-up exercise · No alert or no evidence?
 
-<section id="recheck-28" data-recheck="{&quot;methods&quot;:[&quot;Both required&quot;,&quot;Either sufficient&quot;],&quot;outcomes&quot;:[&quot;Alert&quot;,&quot;No alert&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Test label&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Both alert&quot;,&quot;inputs&quot;:&quot;First alert 1 · Second alert 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known zero settles AND. A known one settles OR. Leave any remaining uncertainty unresolved.&quot;,&quot;reference&quot;:&quot;Violation&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;First only&quot;,&quot;inputs&quot;:&quot;First alert 1 · Second alert 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known zero settles AND. A known one settles OR. Leave any remaining uncertainty unresolved.&quot;,&quot;reference&quot;:&quot;Violation&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Second only&quot;,&quot;inputs&quot;:&quot;First alert 0 · Second alert 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known zero settles AND. A known one settles OR. Leave any remaining uncertainty unresolved.&quot;,&quot;reference&quot;:&quot;Violation&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Neither alerts&quot;,&quot;inputs&quot;:&quot;First alert 0 · Second alert 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;A known zero settles AND. A known one settles OR. Leave any remaining uncertainty unresolved.&quot;,&quot;reference&quot;:&quot;Normal&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;First alert and gap&quot;,&quot;inputs&quot;:&quot;First alert 1 · Second alert ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known zero settles AND. A known one settles OR. Leave any remaining uncertainty unresolved.&quot;,&quot;reference&quot;:&quot;Violation&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;First quiet and gap&quot;,&quot;inputs&quot;:&quot;First alert 0 · Second alert ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;A known zero settles AND. A known one settles OR. Leave any remaining uncertainty unresolved.&quot;,&quot;reference&quot;:&quot;Normal&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;Gap and second alert&quot;,&quot;inputs&quot;:&quot;First alert ? · Second alert 1&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known zero settles AND. A known one settles OR. Leave any remaining uncertainty unresolved.&quot;,&quot;reference&quot;:&quot;Normal&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;Gap and second quiet&quot;,&quot;inputs&quot;:&quot;First alert ? · Second alert 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;A known zero settles AND. A known one settles OR. Leave any remaining uncertainty unresolved.&quot;,&quot;reference&quot;:&quot;Violation&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;Both unknown&quot;,&quot;inputs&quot;:&quot;First alert ? · Second alert ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;A known zero settles AND. A known one settles OR. Leave any remaining uncertainty unresolved.&quot;,&quot;reference&quot;:&quot;Normal&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-28" data-recheck="{&quot;methods&quot;:[&quot;Both required&quot;,&quot;Either sufficient&quot;],&quot;outcomes&quot;:[&quot;Alert&quot;,&quot;No alert&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Test label&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Both alert&quot;,&quot;inputs&quot;:&quot;First alert 1 · Second alert 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert yes · Second alert yes&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;First only&quot;,&quot;inputs&quot;:&quot;First alert 1 · Second alert 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert yes · Second alert no&quot;,&quot;target&quot;:&quot;1&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Second only&quot;,&quot;inputs&quot;:&quot;First alert 0 · Second alert 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert no · Second alert yes&quot;,&quot;target&quot;:&quot;1&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Neither alerts&quot;,&quot;inputs&quot;:&quot;First alert 0 · Second alert 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Normal&quot;,&quot;display&quot;:&quot;First alert no · Second alert no&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;First alert and gap&quot;,&quot;inputs&quot;:&quot;First alert 1 · Second alert ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert yes · Second alert unknown&quot;,&quot;target&quot;:&quot;1&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;First quiet and gap&quot;,&quot;inputs&quot;:&quot;First alert 0 · Second alert ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Recover the missing evidence to tell whether either source alerted.&quot;,&quot;reference&quot;:&quot;Normal&quot;,&quot;display&quot;:&quot;First alert no · Second alert unknown&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;Gap and second alert&quot;,&quot;inputs&quot;:&quot;First alert ? · Second alert 1&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;A known non-hit rules out a joint alert. One known hit is enough for either-source alerting.&quot;,&quot;reference&quot;:&quot;Normal&quot;,&quot;display&quot;:&quot;First alert unknown · Second alert yes&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;Gap and second quiet&quot;,&quot;inputs&quot;:&quot;First alert ? · Second alert 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Recover the missing evidence to tell whether either source alerted.&quot;,&quot;reference&quot;:&quot;Violation&quot;,&quot;display&quot;:&quot;First alert unknown · Second alert no&quot;,&quot;target&quot;:&quot;1&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;Both unknown&quot;,&quot;inputs&quot;:&quot;First alert ? · Second alert ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Recover the missing evidence to tell whether either source alerted.&quot;,&quot;reference&quot;:&quot;Normal&quot;,&quot;display&quot;:&quot;First alert unknown · Second alert unknown&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
-A 1 records an alert. A 0 is a verified non-hit. Unknown means telemetry is missing. Compare requiring both alerts with accepting either alert.
+These nine combinations are separate from the original eight cases. Each system can report an alert, confirm no alert or have a missing record. Compare requiring both alerts with accepting either alert.
 
-This separate set has 9 cases. IDs restart at A. For flags, 1 means yes, 0 means no and ? means unknown.
+This separate set has 9 cases. IDs restart at A.
 
 **Both required → Either sufficient**
 
@@ -83,21 +86,21 @@ This separate set has 9 cases. IDs restart at A. For flags, 1 means yes, 0 means
 
 | Case | Inputs | Results in order |
 | --- | --- | --- |
-| A · Both alert | First alert 1 · Second alert 1 | Alert → Alert |
-| B · First only | First alert 1 · Second alert 0 | No alert → Alert |
-| C · Second only | First alert 0 · Second alert 1 | No alert → Alert |
-| D · Neither alerts | First alert 0 · Second alert 0 | No alert → No alert |
-| E · First alert and gap | First alert 1 · Second alert ? | Unresolved → Alert |
-| F · First quiet and gap | First alert 0 · Second alert ? | No alert → Unresolved |
-| G · Gap and second alert | First alert ? · Second alert 1 | Unresolved → Alert |
-| H · Gap and second quiet | First alert ? · Second alert 0 | No alert → Unresolved |
-| I · Both unknown | First alert ? · Second alert ? | Unresolved → Unresolved |
+| A · Both alert | First alert yes · Second alert yes | Alert → Alert |
+| B · First only | First alert yes · Second alert no | No alert → Alert |
+| C · Second only | First alert no · Second alert yes | No alert → Alert |
+| D · Neither alerts | First alert no · Second alert no | No alert → No alert |
+| E · First alert and gap | First alert yes · Second alert unknown | Unresolved → Alert |
+| F · First quiet and gap | First alert no · Second alert unknown | No alert → Unresolved |
+| G · Gap and second alert | First alert unknown · Second alert yes | Unresolved → Alert |
+| H · Gap and second quiet | First alert unknown · Second alert no | No alert → Unresolved |
+| I · Both unknown | First alert unknown · Second alert unknown | Unresolved → Unresolved |
 
 </details>
 
 </section>
 
-Across nine combinations, requiring both yields one alert, five non-hits and three unresolved decisions. Accepting either yields five, one and three. One alert settles E under the second rule. F still needs the missing record.
+Across nine combinations, requiring both yields one alert, five non-hits and three unresolved decisions. Accepting either yields five, one and three. Each rule leaves three combinations unresolved, but the sets differ. One alert settles E under the second rule. F still needs the missing record.
 
 In the first exercise, weigh the added detection D against the extra false alarm H. These nine combinations test missing evidence. Assign recovery of missing telemetry separately from alert review.
 

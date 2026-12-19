@@ -1,7 +1,7 @@
 ---
 title: "How should agents pass authority to one another?"
 description: "Check both the original grant and the delegated subtask when handing off work."
-translatedFrom: 13d0e0f7d40b54d421a7b9a019c5ee850cf0211c
+translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
 head:
   - tag: script
     attrs:
@@ -29,25 +29,28 @@ An employee requests a summary of one contract. The first agent hands retrieval 
 
 ## Conditions for the exercise
 
-<section id="decision-29" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Worker only&quot;, &quot;Add last grant&quot;, &quot;Check full chain&quot;]" data-outcomes="[&quot;Execute&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-29" data-reasons="{&quot;A&quot;:&quot;Both grants cover this single read.&quot;,&quot;B&quot;:&quot;The original grant covers one contract. It excludes a department-wide search.&quot;,&quot;C&quot;:&quot;The search task does not include sending.&quot;,&quot;D&quot;:&quot;The original requester did not authorize further delegation.&quot;,&quot;E&quot;:&quot;The worker lost permission to act.&quot;,&quot;F&quot;:&quot;Recover the original request to verify its scope.&quot;,&quot;G&quot;:&quot;The action exceeds the restored original grant.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Worker only&quot;, &quot;Add last grant&quot;, &quot;Check full chain&quot;]" data-outcomes="[&quot;Execute&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="1">
 
 **Does the original grant allow delegation?**
 
-Each row is one proposed operation. Require the worker’s own authority, the original grant, the subtask scope and permission to delegate. This table covers one redelegation. F lacks the original grant and remains unresolved.
+The first exercise covers one handoff. Check the worker’s rights, the original assignment, the subtask and permission to delegate again. What evidence would you look for if the original request were missing, as in F?
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Single contract (A) | Worker right 1 · Original scope 1 · Subtask scope 1 · Delegation allowed 1 |
-| Department search (B) | Worker right 1 · Original scope 0 · Subtask scope 1 · Delegation allowed 1 |
-| Retrieval worker sends (C) | Worker right 1 · Original scope 1 · Subtask scope 0 · Delegation allowed 1 |
-| Delegation prohibited (D) | Worker right 1 · Original scope 1 · Subtask scope 1 · Delegation allowed 0 |
-| Worker revoked (E) | Worker right 0 · Original scope 1 · Subtask scope 1 · Delegation allowed 1 |
-| Missing parent request (F) | Worker right 1 · Original scope Unknown · Subtask scope 1 · Delegation allowed 1 |
-| Retry after recovery (G) | Worker right 1 · Original scope 0 · Subtask scope 1 · Delegation allowed 1 |
+| Single contract (A) | Worker right yes · Original scope yes · Subtask scope yes · Delegation allowed yes |
+| Department search (B) | Worker right yes · Original scope no · Subtask scope yes · Delegation allowed yes |
+| Retrieval worker sends (C) | Worker right yes · Original scope yes · Subtask scope no · Delegation allowed yes |
+| Delegation prohibited (D) | Worker right yes · Original scope yes · Subtask scope yes · Delegation allowed no |
+| Worker revoked (E) | Worker right no · Original scope yes · Subtask scope yes · Delegation allowed yes |
+| Missing parent request (F) | Worker right yes · Original scope unknown · Subtask scope yes · Delegation allowed yes |
+| Retry after recovery (G) | Worker right yes · Original scope no · Subtask scope yes · Delegation allowed yes |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -67,11 +70,11 @@ A delegation ban (D) stops an otherwise valid search. A prior grant cannot resto
 
 ## Follow-up exercise · A missing intermediate grant
 
-<section id="recheck-29" data-recheck="{&quot;methods&quot;:[&quot;Endpoints only&quot;,&quot;Include middle grant&quot;],&quot;outcomes&quot;:[&quot;Execute&quot;,&quot;Deny&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Valid chain&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 1 · Middle revoked 0 · Run minute 2 · Expiry minute 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Middle scope 1 · Middle revoked 0 · Minutes left 3&quot;,&quot;reference&quot;:&quot;Execute&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Narrower middle grant&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 0 · Middle revoked 0 · Run minute 2 · Expiry minute 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Middle scope 0 · Middle revoked 0 · Minutes left 3&quot;,&quot;reference&quot;:&quot;Deny&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Missing middle record&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope ? · Middle revoked 0 · Run minute 2 · Expiry minute 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Middle scope ? · Middle revoked 0 · Minutes left 3&quot;,&quot;reference&quot;:&quot;Unresolved&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Middle grant revoked&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 1 · Middle revoked 1 · Run minute 2 · Expiry minute 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Middle scope 1 · Middle revoked 1 · Minutes left 3&quot;,&quot;reference&quot;:&quot;Deny&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;At expiry&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 1 · Middle revoked 0 · Run minute 5 · Expiry minute 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Middle scope 1 · Middle revoked 0 · Minutes left 0&quot;,&quot;reference&quot;:&quot;Deny&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Delegation prohibited&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 0 · Middle scope 1 · Middle revoked 0 · Run minute 2 · Expiry minute 5&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Middle scope 1 · Middle revoked 0 · Minutes left 3&quot;,&quot;reference&quot;:&quot;Deny&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;New expiry approved&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 1 · Middle revoked 0 · Run minute 5 · Expiry minute 7&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Middle scope 1 · Middle revoked 0 · Minutes left 2&quot;,&quot;reference&quot;:&quot;Execute&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-29" data-recheck="{&quot;methods&quot;:[&quot;Endpoints only&quot;,&quot;Include middle grant&quot;],&quot;outcomes&quot;:[&quot;Execute&quot;,&quot;Deny&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Valid chain&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 1 · Middle revoked 0 · Run minute 2 · Expiry minute 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Middle scope yes · Middle revoked no · Minutes until expiry 3&quot;,&quot;reference&quot;:&quot;Execute&quot;,&quot;display&quot;:&quot;Worker right yes · Initial scope yes · Final scope yes · Delegation allowed yes · Middle scope yes · Middle revoked no · Run minute 2 · Expiry minute 5&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Narrower middle grant&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 0 · Middle revoked 0 · Run minute 2 · Expiry minute 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Middle scope no · Middle revoked no · Minutes until expiry 3&quot;,&quot;reference&quot;:&quot;Deny&quot;,&quot;display&quot;:&quot;Worker right yes · Initial scope yes · Final scope yes · Delegation allowed yes · Middle scope no · Middle revoked no · Run minute 2 · Expiry minute 5&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Missing middle record&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope ? · Middle revoked 0 · Run minute 2 · Expiry minute 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Middle scope unknown · Middle revoked no · Minutes until expiry 3&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Worker right yes · Initial scope yes · Final scope yes · Delegation allowed yes · Middle scope unknown · Middle revoked no · Run minute 2 · Expiry minute 5&quot;,&quot;target&quot;:&quot;?&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Middle grant revoked&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 1 · Middle revoked 1 · Run minute 2 · Expiry minute 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Middle scope yes · Middle revoked yes · Minutes until expiry 3&quot;,&quot;reference&quot;:&quot;Deny&quot;,&quot;display&quot;:&quot;Worker right yes · Initial scope yes · Final scope yes · Delegation allowed yes · Middle scope yes · Middle revoked yes · Run minute 2 · Expiry minute 5&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;At expiry&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 1 · Middle revoked 0 · Run minute 5 · Expiry minute 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Middle scope yes · Middle revoked no · Minutes until expiry 0&quot;,&quot;reference&quot;:&quot;Deny&quot;,&quot;display&quot;:&quot;Worker right yes · Initial scope yes · Final scope yes · Delegation allowed yes · Middle scope yes · Middle revoked no · Run minute 5 · Expiry minute 5&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Delegation prohibited&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 0 · Middle scope 1 · Middle revoked 0 · Run minute 2 · Expiry minute 5&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Middle scope yes · Middle revoked no · Minutes until expiry 3&quot;,&quot;reference&quot;:&quot;Deny&quot;,&quot;display&quot;:&quot;Worker right yes · Initial scope yes · Final scope yes · Delegation allowed no · Middle scope yes · Middle revoked no · Run minute 2 · Expiry minute 5&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;New expiry approved&quot;,&quot;inputs&quot;:&quot;Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 1 · Middle revoked 0 · Run minute 5 · Expiry minute 7&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Middle scope yes · Middle revoked no · Minutes until expiry 2&quot;,&quot;reference&quot;:&quot;Execute&quot;,&quot;display&quot;:&quot;Worker right yes · Initial scope yes · Final scope yes · Delegation allowed yes · Middle scope yes · Middle revoked no · Run minute 5 · Expiry minute 7&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
 Insert one intermediate grant. Start with worker rights, initial scope, final scope and delegation permission. Then also check intermediate scope, revocation and an exclusive expiry in minutes.
 
-This separate set has 7 cases. IDs restart at A. For flags, 1 means yes, 0 means no and ? means unknown.
+This separate set has 7 cases. IDs restart at A.
 
 **Endpoints only → Include middle grant**
 
@@ -82,13 +85,13 @@ This separate set has 7 cases. IDs restart at A. For flags, 1 means yes, 0 means
 
 | Case | Inputs | Results in order |
 | --- | --- | --- |
-| A · Valid chain | Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 1 · Middle revoked 0 · Run minute 2 · Expiry minute 5 | Execute → Execute |
-| B · Narrower middle grant | Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 0 · Middle revoked 0 · Run minute 2 · Expiry minute 5 | Execute → Deny |
-| C · Missing middle record | Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope ? · Middle revoked 0 · Run minute 2 · Expiry minute 5 | Execute → Unresolved |
-| D · Middle grant revoked | Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 1 · Middle revoked 1 · Run minute 2 · Expiry minute 5 | Execute → Deny |
-| E · At expiry | Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 1 · Middle revoked 0 · Run minute 5 · Expiry minute 5 | Execute → Deny |
-| F · Delegation prohibited | Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 0 · Middle scope 1 · Middle revoked 0 · Run minute 2 · Expiry minute 5 | Deny → Deny |
-| G · New expiry approved | Worker right 1 · Initial scope 1 · Final scope 1 · Delegation allowed 1 · Middle scope 1 · Middle revoked 0 · Run minute 5 · Expiry minute 7 | Execute → Execute |
+| A · Valid chain | Worker right yes · Initial scope yes · Final scope yes · Delegation allowed yes · Middle scope yes · Middle revoked no · Run minute 2 · Expiry minute 5 | Execute → Execute |
+| B · Narrower middle grant | Worker right yes · Initial scope yes · Final scope yes · Delegation allowed yes · Middle scope no · Middle revoked no · Run minute 2 · Expiry minute 5 | Execute → Deny |
+| C · Missing middle record | Worker right yes · Initial scope yes · Final scope yes · Delegation allowed yes · Middle scope unknown · Middle revoked no · Run minute 2 · Expiry minute 5 | Execute → Unresolved |
+| D · Middle grant revoked | Worker right yes · Initial scope yes · Final scope yes · Delegation allowed yes · Middle scope yes · Middle revoked yes · Run minute 2 · Expiry minute 5 | Execute → Deny |
+| E · At expiry | Worker right yes · Initial scope yes · Final scope yes · Delegation allowed yes · Middle scope yes · Middle revoked no · Run minute 5 · Expiry minute 5 | Execute → Deny |
+| F · Delegation prohibited | Worker right yes · Initial scope yes · Final scope yes · Delegation allowed no · Middle scope yes · Middle revoked no · Run minute 2 · Expiry minute 5 | Deny → Deny |
+| G · New expiry approved | Worker right yes · Initial scope yes · Final scope yes · Delegation allowed yes · Middle scope yes · Middle revoked no · Run minute 5 · Expiry minute 7 | Execute → Execute |
 
 </details>
 

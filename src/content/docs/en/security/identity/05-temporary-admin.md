@@ -1,7 +1,7 @@
 ---
 title: "Does temporary admin access actually expire?"
 description: "Test an open session, an approved extension and an emergency task at expiry."
-translatedFrom: fa42fc3e948d5e4ac0151671fd02c1d8bdef7413
+translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
 head:
   - tag: script
     attrs:
@@ -25,26 +25,29 @@ Administrator access expires at 22:00. An operator signed in at 21:59 and can st
 
 ## Conditions for the exercise
 
-<section id="decision-25" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Honor open sessions&quot;, &quot;Latest deadline&quot;, &quot;Scope and emergency approval&quot;]" data-outcomes="[&quot;Execute&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-25" data-reasons="{&quot;A&quot;:&quot;One minute remains and the scope and approval checks pass.&quot;,&quot;B&quot;:&quot;The grant expires at 22:00 sharp. An open session cannot authorize another change.&quot;,&quot;C&quot;:&quot;The grant expired one minute ago. The retry needs fresh approval.&quot;,&quot;D&quot;:&quot;The extension to 22:10 leaves nine minutes.&quot;,&quot;E&quot;:&quot;The extension does not cover the other server.&quot;,&quot;F&quot;:&quot;The required emergency approval is missing despite time remaining.&quot;,&quot;G&quot;:&quot;Recover the extension history to establish the deadline.&quot;,&quot;H&quot;:&quot;The recovered grant has seven minutes left and covers the task.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Honor open sessions&quot;, &quot;Latest deadline&quot;, &quot;Scope and emergency approval&quot;]" data-outcomes="[&quot;Execute&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="1">
 
-**Has the approved deadline arrived??**
+**Has the approved deadline arrived?**
 
-Count minutes from 22:00. Remaining time is the latest approved end for this task minus the action time. Require scope and positive remaining time. Emergency work also needs emergency approval. An open session grants no extension.
+Without an extension, a change at 21:59 is in time. Deny new changes from 22:00 sharp. An extension also expires at its exact deadline. Check the server and require separate approval for emergency work.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Save before expiry (A) | Minute -1 · Open session 1 · Minutes left 1 · Scope match 1 · Extra approval met 1 |
-| Save at expiry (B) | Minute 0 · Open session 1 · Minutes left 0 · Scope match 1 · Extra approval met 1 |
-| Retry in open session (C) | Minute 1 · Open session 1 · Minutes left -1 · Scope match 1 · Extra approval met 1 |
-| Approved extension (D) | Minute 1 · Open session 0 · Minutes left 9 · Scope match 1 · Extra approval met 1 |
-| Other server (E) | Minute 1 · Open session 1 · Minutes left 9 · Scope match 0 · Extra approval met 1 |
-| Emergency approval absent (F) | Minute 2 · Open session 1 · Minutes left 8 · Scope match 1 · Extra approval met 0 |
-| Extension log unavailable (G) | Minute 2 · Open session 1 · Minutes left Unknown · Scope match 1 · Extra approval met 1 |
-| Approval recovered (H) | Minute 3 · Open session 1 · Minutes left 7 · Scope match 1 · Extra approval met 1 |
+| Save before expiry (A) | Action at 21:59 · Open session yes · 1 min left · Scope match yes · Extra approval met yes |
+| Save at expiry (B) | Action at 22:00 · Open session yes · Expired · Scope match yes · Extra approval met yes |
+| Retry in open session (C) | Action at 22:01 · Open session yes · 1 min past expiry · Scope match yes · Extra approval met yes |
+| Approved extension (D) | Action at 22:01 · Open session no · 9 min left · Scope match yes · Extra approval met yes |
+| Other server (E) | Action at 22:01 · Open session yes · 9 min left · Scope match no · Extra approval met yes |
+| Emergency approval absent (F) | Action at 22:02 · Open session yes · 8 min left · Scope match yes · Extra approval met no |
+| Extension log unavailable (G) | Action at 22:02 · Open session yes · Minutes left unknown · Scope match yes · Extra approval met yes |
+| Approval recovered (H) | Action at 22:03 · Open session yes · 7 min left · Scope match yes · Extra approval met yes |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -67,7 +70,7 @@ An extension alone also passes the other server (E) and missing emergency approv
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Has the approved deadline arrived??"}
+  Z -->|Yes| A{"Has the approved deadline arrived?"}
   A -->|Yes| B["Reject new changes and end access"]
   A -->|No| C["Confirm target and emergency approval"]
 ```

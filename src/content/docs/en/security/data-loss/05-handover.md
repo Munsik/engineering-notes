@@ -1,7 +1,7 @@
 ---
 title: "How should you investigate a transfer during an employee’s notice period?"
 description: "Check the files and recipients against the handover scope regardless of departure dates."
-translatedFrom: fa42fc3e948d5e4ac0151671fd02c1d8bdef7413
+translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
 head:
   - tag: script
     attrs:
@@ -25,25 +25,28 @@ An employee hands over 300 records. A colleague sends one of the same documents 
 
 ## Conditions for the exercise
 
-<section id="decision-27" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;Departure flag&quot;, &quot;Volume ≥100&quot;, &quot;Check handover grant&quot;]" data-outcomes="[&quot;Investigate&quot;, &quot;In scope&quot;, &quot;Unresolved&quot;]" data-start="0">
+<section id="decision-27" data-reasons="{&quot;A&quot;:&quot;Both files and recipient were approved. Departure alone does not trigger review.&quot;,&quot;B&quot;:&quot;Even one record went to an unauthorized personal address.&quot;,&quot;C&quot;:&quot;The destination is outside scope regardless of departure.&quot;,&quot;D&quot;:&quot;All 300 records belong to an approved handover.&quot;,&quot;E&quot;:&quot;The recipient matches but the files exceed the handover scope.&quot;,&quot;F&quot;:&quot;Recover the handover list to check the file scope.&quot;,&quot;G&quot;:&quot;The restored list confirms the files and recipient.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;0&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;Departure flag&quot;, &quot;Volume ≥100&quot;, &quot;Check handover grant&quot;]" data-outcomes="[&quot;Investigate&quot;, &quot;In scope&quot;, &quot;Unresolved&quot;]" data-start="0">
 
-**Do the files and recipient match the handover??**
+**Do the files and recipient match the handover?**
 
 All deliveries are confirmed business transfers. Investigate deviations from approved files or recipients. Departure status is a synthetic comparison for bias. Intent, disciplinary action and legal conclusions are outside scope.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Approved handover (A) | Leaving 1 · Files approved 1 · Recipient approved 1 · Count 300 |
-| Personal address (B) | Leaving 0 · Files approved 1 · Recipient approved 0 · Count 1 |
-| Matched transfer (C) | Leaving 1 · Files approved 1 · Recipient approved 0 · Count 1 |
-| Team transfer (D) | Leaving 0 · Files approved 1 · Recipient approved 1 · Count 300 |
-| Unrelated file (E) | Leaving 1 · Files approved 0 · Recipient approved 1 · Count 2 |
-| Missing inventory (F) | Leaving 1 · Files approved Unknown · Recipient approved 1 · Count 10 |
-| Inventory restored (G) | Leaving 1 · Files approved 1 · Recipient approved 1 · Count 10 |
+| Approved handover (A) | Leaving yes · Files approved yes · Recipient approved yes · Count 300 |
+| Personal address (B) | Leaving no · Files approved yes · Recipient approved no · Count 1 |
+| Matched transfer (C) | Leaving yes · Files approved yes · Recipient approved no · Count 1 |
+| Team transfer (D) | Leaving no · Files approved yes · Recipient approved yes · Count 300 |
+| Unrelated file (E) | Leaving yes · Files approved no · Recipient approved yes · Count 2 |
+| Missing inventory (F) | Leaving yes · Files approved unknown · Recipient approved yes · Count 10 |
+| Inventory restored (G) | Leaving yes · Files approved yes · Recipient approved yes · Count 10 |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -66,7 +69,7 @@ An unrelated file (E) needs investigation even at the right destination. A missi
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Do the files and recipient match the handover??"}
+  Z -->|Yes| A{"Do the files and recipient match the handover?"}
   A -->|Yes| B["Keep the approval evidence"]
   A -->|No| C["Investigate the discrepancy"]
 ```

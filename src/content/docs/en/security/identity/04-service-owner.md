@@ -1,7 +1,7 @@
 ---
 title: "Who is accountable for a service account?"
 description: "Check whether a successor actually took over the workload and its credentials."
-translatedFrom: fa42fc3e948d5e4ac0151671fd02c1d8bdef7413
+translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
 head:
   - tag: script
     attrs:
@@ -25,25 +25,28 @@ Settlement ran last night. The person on call moved departments two months ago. 
 
 ## Conditions for the exercise
 
-<section id="decision-24" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Recent use&quot;, &quot;Owner and rights&quot;, &quot;Both credential checks&quot;]" data-outcomes="[&quot;Renew&quot;, &quot;Remediate&quot;, &quot;Unresolved&quot;]" data-start="0">
+<section id="decision-24" data-reasons="{&quot;A&quot;:&quot;Recent activity does not establish that a new owner accepted the account.&quot;,&quot;B&quot;:&quot;Remove unnecessary write access before renewal.&quot;,&quot;C&quot;:&quot;The previous credential still works.&quot;,&quot;D&quot;:&quot;Handover, access review and rotation tests passed despite inactivity.&quot;,&quot;E&quot;:&quot;The scheduled job failed with the new credential.&quot;,&quot;F&quot;:&quot;Verify rejection of the previous credential.&quot;,&quot;G&quot;:&quot;Only the new credential worked on retest.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Recent use&quot;, &quot;Owner and rights&quot;, &quot;Both credential checks&quot;]" data-outcomes="[&quot;Renew&quot;, &quot;Remediate&quot;, &quot;Unresolved&quot;]" data-start="0">
 
-**Are ownership and grant review complete??**
+**Are ownership and grant review complete?**
 
-Renewal here requires an accepting owner, reviewed grants, a successful job with replacement credentials and rejection of the former credentials. Recent use is context. Review scheduled and emergency tasks before removing unused rights.
+Before renewal, confirm that the new owner accepted the service and reviewed its permissions. The job must succeed with the new credential and access must fail with the old one. Recent activity is only a clue.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Transferred owner (A) | Recent use 1 · Owner accepts 0 · Grants reviewed 1 · New works 1 · Old denied 1 |
-| Unused write access (B) | Recent use 1 · Owner accepts 1 · Grants reviewed 0 · New works 1 · Old denied 1 |
-| Both credentials work (C) | Recent use 1 · Owner accepts 1 · Grants reviewed 1 · New works 1 · Old denied 0 |
-| Quarterly drill (D) | Recent use 0 · Owner accepts 1 · Grants reviewed 1 · New works 1 · Old denied 1 |
-| Replacement failed (E) | Recent use 1 · Owner accepts 1 · Grants reviewed 1 · New works 0 · Old denied 1 |
-| Missing rejection log (F) | Recent use 1 · Owner accepts 1 · Grants reviewed 1 · New works 1 · Old denied Unknown |
-| Recovery test (G) | Recent use 1 · Owner accepts 1 · Grants reviewed 1 · New works 1 · Old denied 1 |
+| Transferred owner (A) | Recent use yes · Owner accepts no · Grants reviewed yes · New credential works yes · Old credential rejected yes |
+| Unused write access (B) | Recent use yes · Owner accepts yes · Grants reviewed no · New credential works yes · Old credential rejected yes |
+| Both credentials work (C) | Recent use yes · Owner accepts yes · Grants reviewed yes · New credential works yes · Old credential rejected no |
+| Quarterly drill (D) | Recent use no · Owner accepts yes · Grants reviewed yes · New credential works yes · Old credential rejected yes |
+| Replacement failed (E) | Recent use yes · Owner accepts yes · Grants reviewed yes · New credential works no · Old credential rejected yes |
+| Missing rejection log (F) | Recent use yes · Owner accepts yes · Grants reviewed yes · New credential works yes · Old credential rejected unknown |
+| Recovery test (G) | Recent use yes · Owner accepts yes · Grants reviewed yes · New credential works yes · Old credential rejected yes |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -66,7 +69,7 @@ A successful new job leaves the old credential untested (C). Rejecting the old o
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Are ownership and grant review complete??"}
+  Z -->|Yes| A{"Are ownership and grant review complete?"}
   A -->|Yes| B["Test the replacement and retire the old credential"]
   A -->|No| C["Assign ownership and review again"]
 ```

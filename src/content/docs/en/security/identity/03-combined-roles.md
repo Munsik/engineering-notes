@@ -1,7 +1,7 @@
 ---
 title: "Can two legitimate roles create a conflict?"
 description: "Join initiation and approval rights across accounts belonging to one person."
-translatedFrom: fa42fc3e948d5e4ac0151671fd02c1d8bdef7413
+translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
 head:
   - tag: script
     attrs:
@@ -19,31 +19,34 @@ related:
   - security/identity/01-account-cutoff
 ---
 
-A buyer creates a purchase request. During a manager’s absence the same person gets a substitute approval account. Each login has only one role. Does that satisfy separation of duties?
+A buyer creates a purchase request. While the manager is away, the buyer gets a second account to approve purchases on the manager’s behalf. Each login has only one role. Does that satisfy separation of duties?
 
 [Try the cases](#decision-23) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/plan.json)
 
 ## Conditions for the exercise
 
-<section id="decision-23" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Same login&quot;, &quot;Same person&quot;, &quot;Person, scope and time&quot;]" data-outcomes="[&quot;Conflict&quot;, &quot;No conflict&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-23" data-reasons="{&quot;A&quot;:&quot;One person can both initiate and approve the same purchase.&quot;,&quot;B&quot;:&quot;One person can use both rights through different accounts.&quot;,&quot;C&quot;:&quot;Different people hold the two roles.&quot;,&quot;D&quot;:&quot;The two roles cover different sites.&quot;,&quot;E&quot;:&quot;The effective periods do not overlap.&quot;,&quot;F&quot;:&quot;Verify who holds each account.&quot;,&quot;G&quot;:&quot;One person holds both accounts with overlapping scope and dates.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Same login&quot;, &quot;Same person&quot;, &quot;Person, scope and time&quot;]" data-outcomes="[&quot;Conflict&quot;, &quot;No conflict&quot;, &quot;Unresolved&quot;]" data-start="1">
 
-**Can one person exercise both rights at once??**
+**Can one person exercise both rights at once?**
 
 Each row pairs an initiator grant with an approver grant. A conflict exists when one person can exercise both over the same purchases at the same time. Whether anyone actually approved their own request needs transaction evidence.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Both roles on one login (A) | Same login 1 · Same person 1 · Scope overlap 1 · Time overlap 1 |
-| Substitute login (B) | Same login 0 · Same person 1 · Scope overlap 1 · Time overlap 1 |
-| Separate people (C) | Same login 0 · Same person 0 · Scope overlap 1 · Time overlap 1 |
-| Different sites (D) | Same login 0 · Same person 1 · Scope overlap 0 · Time overlap 1 |
-| No overlap after transfer (E) | Same login 0 · Same person 1 · Scope overlap 1 · Time overlap 0 |
-| Missing owner link (F) | Same login 0 · Same person Unknown · Scope overlap 1 · Time overlap 1 |
-| Ownership restored (G) | Same login 0 · Same person 1 · Scope overlap 1 · Time overlap 1 |
+| Both roles on one login (A) | Same login yes · Same person yes · Scope overlap yes · Time overlap yes |
+| Substitute login (B) | Same login no · Same person yes · Scope overlap yes · Time overlap yes |
+| Separate people (C) | Same login no · Same person no · Scope overlap yes · Time overlap yes |
+| Different sites (D) | Same login no · Same person yes · Scope overlap no · Time overlap yes |
+| No overlap after transfer (E) | Same login no · Same person yes · Scope overlap yes · Time overlap no |
+| Missing owner link (F) | Same login no · Same person unknown · Scope overlap yes · Time overlap yes |
+| Ownership restored (G) | Same login no · Same person yes · Scope overlap yes · Time overlap yes |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -66,7 +69,7 @@ Joining by person also flags different sites (D) and grants with disjoint dates 
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Can one person exercise both rights at once??"}
+  Z -->|Yes| A{"Can one person exercise both rights at once?"}
   A -->|Yes| B["Check purchase overlap"]
   A -->|No| C["Recheck delegation dates and identity links"]
 ```

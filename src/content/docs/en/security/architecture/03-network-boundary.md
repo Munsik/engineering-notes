@@ -1,7 +1,7 @@
 ---
 title: "What does network segmentation protect?"
 description: "Separate denied direct connections from requests handled by an approved intermediary."
-translatedFrom: fa42fc3e948d5e4ac0151671fd02c1d8bdef7413
+translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
 head:
   - tag: script
     attrs:
@@ -25,25 +25,28 @@ A direct connection from the office network to the ledger fails. A reporting ser
 
 ## Conditions for the exercise
 
-<section id="decision-22" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Route only&quot;, &quot;Include the reader&quot;, &quot;Include delegation&quot;]" data-outcomes="[&quot;Allow read&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="2">
+<section id="decision-22" data-reasons="{&quot;A&quot;:&quot;The direct path is closed even though the reader has permission.&quot;,&quot;B&quot;:&quot;Both the service and requester can access this branch.&quot;,&quot;C&quot;:&quot;The service can read the data but the requester's grant excludes that branch.&quot;,&quot;D&quot;:&quot;The intermediary lost read access.&quot;,&quot;E&quot;:&quot;The direct request passes both connectivity and read checks.&quot;,&quot;F&quot;:&quot;Verify the original delegated scope.&quot;,&quot;G&quot;:&quot;The restored grant excludes the request.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Route only&quot;, &quot;Include the reader&quot;, &quot;Include delegation&quot;]" data-outcomes="[&quot;Allow read&quot;, &quot;Deny&quot;, &quot;Unresolved&quot;]" data-start="2">
 
-**Is a service acting for the requester??**
+**Is a service acting for the requester?**
 
-The route must be permitted and the executing identity must have read access. For an intermediary, require a matching delegation from the requester. Direct requests need no delegation. Each row tests one read on one route.
+Check connectivity and the read permissions of the account that accesses the data. If a reporting service reads on someone’s behalf, also check what the original requester delegated. Direct reads need no delegation.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Office direct (A) | Route allowed 0 · Reader authorized 1 · Intermediary 0 · In scope 0 |
-| Assigned branch report (B) | Route allowed 1 · Reader authorized 1 · Intermediary 1 · In scope 1 |
-| Other branch report (C) | Route allowed 1 · Reader authorized 1 · Intermediary 1 · In scope 0 |
-| Reader revoked (D) | Route allowed 1 · Reader authorized 0 · Intermediary 1 · In scope 1 |
-| Approved direct check (E) | Route allowed 1 · Reader authorized 1 · Intermediary 0 · In scope 0 |
-| Missing delegation (F) | Route allowed 1 · Reader authorized 1 · Intermediary 1 · In scope Unknown |
-| Retry after recovery (G) | Route allowed 1 · Reader authorized 1 · Intermediary 1 · In scope 0 |
+| Office direct (A) | Route allowed no · Reader authorized yes · Intermediary no · In scope no |
+| Assigned branch report (B) | Route allowed yes · Reader authorized yes · Intermediary yes · In scope yes |
+| Other branch report (C) | Route allowed yes · Reader authorized yes · Intermediary yes · In scope no |
+| Reader revoked (D) | Route allowed yes · Reader authorized no · Intermediary yes · In scope yes |
+| Approved direct check (E) | Route allowed yes · Reader authorized yes · Intermediary no · In scope no |
+| Missing delegation (F) | Route allowed yes · Reader authorized yes · Intermediary yes · In scope unknown |
+| Retry after recovery (G) | Route allowed yes · Reader authorized yes · Intermediary yes · In scope no |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -66,7 +69,7 @@ The reader check rejects the revoked service (D). With a missing mandate (F), al
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is a service acting for the requester??"}
+  Z -->|Yes| A{"Is a service acting for the requester?"}
   A -->|Yes| B["Check both identities"]
   A -->|No| C["Check route and reader"]
 ```
