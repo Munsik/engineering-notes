@@ -57,8 +57,11 @@ async function check(browser, lang, width) {
     const result = page.locator('site-search .pagefind-ui__result-nested a[href*="06-retrieval-layer/"]');
     await result.first().waitFor();
     const relevant = await result.evaluateAll(links => links.map(link => decodeURIComponent(link.hash.slice(1))));
-    const selected = relevant.includes(slug[lang]) ? slug[lang] : relevant.find(id => id && id !== '_top');
-    assert(selected, 'No section match: ' + JSON.stringify(relevant));
+    const selected = slug[lang];
+    assert(relevant.includes(selected), 'Missing chunking section: ' + JSON.stringify(relevant));
+    const intros = await page.locator('site-search .pagefind-ui__result-nested a[href$="#_top"]').allTextContents();
+    console.log('RAG intro labels', label, intros);
+    assert(intros.every(text => text === (lang === 'ko' ? '글 도입부' : 'Introduction')));
     await result.nth(relevant.indexOf(selected)).click();
     console.log('PASS search', label, selected, await landed(selected));
 
@@ -77,6 +80,10 @@ async function check(browser, lang, width) {
     await page.click('[data-topic="security"] a[href$="#placement-lab"]');
     const lab = page.locator('#placement-lab');
     const top = await landed('placement-lab');
+    const title = lab.locator('.lab-context > span');
+    assert.equal(await title.innerText(), await page.locator('h1#_top').innerText());
+    const rect = await title.boundingBox();
+    assert(rect && rect.y >= 55 && rect.y + rect.height < page.viewportSize().height);
     assert(await lab.locator('.lab-context a[href="#_top"]').isVisible());
     await lab.locator('[data-show]').waitFor();
     assert(await lab.locator('[data-show]').isDisabled());
@@ -87,11 +94,14 @@ async function check(browser, lang, width) {
     assert(await lab.locator('[data-show]').isDisabled());
     await lab.locator('.lab-context a[href="#_top"]').click();
     assert.equal(new URL(page.url()).hash, '#_top');
+    assert(!await title.isVisible());
     console.log('PASS updates, keyboard, back, lab and reset', label, top);
 
     await page.goto(prefix + 'experiments/#group-9');
     await landed('group-9');
-    assert.equal(await page.locator('#group-9').evaluate(el => el.parentElement.id), 'topic-triage');
+    const legacy = ['quality','setup','rag','design','identity','loss','assurance','agents','architecture','triage'];
+    assert.deepEqual(await page.evaluate(() => Array.from({ length: 10 }, (_, n) =>
+      document.getElementById('group-' + n)?.parentElement.id)), legacy.map(id => 'topic-' + id));
     assert.equal(await page.locator('.topic-row a').count(), 10);
     await page.click('a[href="#topic-design"]');
     await landed('topic-design');

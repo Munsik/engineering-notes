@@ -74,8 +74,12 @@ if (search) {
     const matches = search.querySelectorAll<HTMLAnchorElement>('.pagefind-ui__result-nested a[href$="#_top"]');
     for (const link of matches) {
       const title = link.closest('.pagefind-ui__result-inner')?.querySelector<HTMLAnchorElement>(':scope > .pagefind-ui__result-title a');
-      if (title && link.textContent !== intro && title.textContent === link.textContent &&
-        title.pathname === link.pathname) link.textContent = intro;
+      // Preserve the text node that Pagefind reuses when the query changes.
+      const text = link.firstChild;
+      if (title && text instanceof Text && text.data !== intro &&
+        title.textContent?.trim() === text.data.trim() && title.pathname === link.pathname) {
+        text.data = intro;
+      }
     }
-  }).observe(search, { childList: true, subtree: true });
+  }).observe(search, { childList: true, subtree: true, characterData: true });
 }
