@@ -35,6 +35,8 @@ Elasticsearch, Kibana 9.x 기준입니다. 제공 job 설정은 GitHub [elastic/
 | 11 | [용량 추세 예측](#용량-추세-예측) | forecast |
 | 12 | [같은 목적, job 3개 vs advanced job 1개](#같은-목적-job-3개-vs-advanced-job-1개) | detector 구성을 고르는 예 |
 
+[핵심 판단](#key-takeaway)
+
 ## 서비스 전체 요청 급감
 
 웹 서비스 전체 요청이 평소보다 확 줄었다면 장애나 배포 실패, 앞단 네트워크 문제일 가능성이 큽니다. 보통 가장 먼저 만드는 KPI job입니다.
@@ -309,6 +311,15 @@ Elastic이 샘플 module을 job 3개로 나눈 것도, job마다 맞는 입력 �
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [anomaly1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly1.json) · [anomaly2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly2.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**기본 job을 채택하기 전에 detector가 무엇을 세는지 한 사례로 설명해 보세요.**
+
+전체 발생량을 보면 특정 대상의 변화가 묻힐 수 있습니다. 알려진 사건이 드러나지 않으면 집계 단위와 분할 필드를 바꿔 다시 비교하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

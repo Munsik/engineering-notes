@@ -22,6 +22,8 @@ sidebar:
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 대조 구간
 
 ```mermaid
@@ -310,6 +312,15 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [dlq.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/dlq.py) · [strict.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/strict.py) · [dlq-1/ignored.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/ignored.json) · [dlq-1/dlq-retry1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/dlq-retry1.json) · [dlq-2/dlq-retry2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-2/dlq-retry2.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**송신과 저장 건수가 같아도 순번을 대조하세요.**
+
+예제에서는 4번이 세 번 들어와 1번과 10번이 빠진 채로 총 10건이 됐습니다. 수집 담당자는 송신 범위를 확보하고 재처리 뒤 고유 순번 10개가 모두 있는지 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

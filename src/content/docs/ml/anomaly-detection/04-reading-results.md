@@ -19,6 +19,8 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 결과의 세 종류
 
 | 결과 | 뜻 | 주로 어디에 쓰나 |
@@ -154,6 +156,15 @@ Elastic Cloud Hosted 9.6.0에서 [실습](../08-hands-on-lab/)의 `response_code
 ![Dev Tools Console에서 `.ml-anomalies` view query를 실행한 화면. 왼쪽이 query, 오른쪽이 결과이고 맨 위 행의 max_score가 98.8입니다.](../../../../assets/ml-ad/esql-ml-anomalies-view.jpg)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**조사 당시의 점수와 관측값을 함께 기록하세요.**
+
+더 큰 이상이 나타나면 과거 점수가 달라질 수 있습니다. 나중에 알림을 재검토할 때는 해당 bucket의 record에서 실제 값과 평소 값을 대조하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

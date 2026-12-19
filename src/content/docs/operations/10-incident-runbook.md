@@ -19,6 +19,8 @@ sidebar:
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. `_cluster/allocation/explain`은 할당되지 않은 shard가 없으면 400을 돌려줍니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 시간 순서
 
 ```mermaid
@@ -145,6 +147,15 @@ curl -k -u recovery-admin https://<그 노드>:9200/_cluster/health
 | 재발 방지 | 담당자와 기한이 있는 작업. [01의 점검표](../01-daily-checks/)나 알림 기준에 넣을 것 |
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**첫 대응에서는 서비스 영향을 확인하고 재시작으로 사라질 증거를 확보하세요.**
+
+진행 중인 task와 hot threads는 나중에 같은 상태로 보기 어렵습니다. 긴급 완화가 필요하면 확보한 범위를 적고 조치 뒤 같은 요청의 성공 여부를 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

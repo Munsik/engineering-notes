@@ -20,6 +20,8 @@ sidebar:
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했고, voting configuration exclusion은 실행하지 않았습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 변경별 영향 요약
 
 | 변경 | 재시작 필요 | 위험 | 먼저 볼 절 |
@@ -184,6 +186,15 @@ repository analysis는 S3 호환 스토리지나 NAS를 처음 snapshot 저장�
 같은 저장소를 두 클러스터에서 동시에 쓰기 가능하게 등록하면 저장소가 손상될 수 있습니다. 다른 클러스터에서 읽어야 하면 `readonly: true`로 등록합니다. searchable snapshot이 쓰는 저장소는 이전 저장소를 지우면 frozen 데이터를 잃습니다([데이터 설계 05](../../data/05-tiers-and-retention/)). 교체 전에 searchable snapshot index가 어느 저장소를 쓰는지 확인합니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**다음 노드를 내리기 전에 남은 노드로 선출과 할당이 가능한지 다시 판단하세요.**
+
+첫 교체가 끝나도 shard 이동은 진행 중일 수 있습니다. 선출에 필요한 노드나 수용 공간이 부족하면 교체를 멈추고 복구를 확인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

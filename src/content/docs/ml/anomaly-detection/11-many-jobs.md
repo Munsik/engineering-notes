@@ -23,6 +23,8 @@ ML node에 자리가 없어 job이 열리지 않고, 재시작 뒤 모든 job이
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 한계가 오는 순서
 
 job이 열리려면 ML node에 자리가 있어야 합니다. 자리는 세 가지 설정이 정합니다.
@@ -196,6 +198,15 @@ lab에서 열린 job 수를 바꿔 가며 쟀습니다.
 두 가지를 챙깁니다. 켜는 요청의 기본 timeout은 30초라, job이 수백 개면 시간 안에 끝나지 않을 수 있습니다. timeout을 넉넉히 줍니다. 그리고 끈 뒤 job이 다시 붙는 2분 남짓 동안은 탐지가 멈춰 있습니다. 이 구간은 alert가 오지 않아도 정상이 아닙니다. maintenance window와 작업 공지에 이 시간을 넣어 둡니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**Job 추가가 막히면 개수와 메모리, 동시 기동 제한을 따로 확인하세요.**
+
+노드에 메모리가 남아도 여러 job을 한꺼번에 여는 단계에서 기다릴 수 있습니다. 순차 기동 결과를 비교한 뒤 분할이나 증설을 결정하세요.
+
+</aside>
 
 - job이 늘면 node당 열린 job 수 512가 메모리보다 먼저 한계가 될 수 있습니다. 자리가 없다는 메시지가 메모리를 말해도 열린 job 수부터 셉니다.
 - job 수가 한계라면 ML node를 키우지 말고 대수를 늘립니다. node 1대가 빠져도 job이 다 들어가게 잡습니다.

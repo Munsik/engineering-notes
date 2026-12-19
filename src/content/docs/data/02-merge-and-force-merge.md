@@ -24,6 +24,8 @@ segment가 무엇이고 왜 쌓이는지는 [01. Segment 생명주기](../01-seg
 - force merge는 Elastic Cloud Serverless에서는 쓸 수 없습니다([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## Merge가 하는 일
 
 merge는 segment 여러 개를 읽어서 새 segment 하나로 다시 씁니다. 다시 쓰는 동안 삭제 표시가 붙은 문서는 빼고 씁니다. 새 segment가 열리면 옛 segment는 다음 commit 뒤에 지워집니다([Force merge API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-forcemerge)).
@@ -227,6 +229,15 @@ segment 19개, 163MB인 index를 force merge 전후로 snapshot했습니다. rep
 update가 많은 Tiered index에서 쓰기를 멈추지 않고 공간만 돌려받고 싶을 때 `max_num_segments=1`보다 부담이 적은 선택지입니다. `@timestamp` index에서는 삭제가 있는 segment 전체를 다시 쓰는 작업이 되므로, 해당 segment 크기와 디스크 여유를 먼저 확인합니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**쓰기가 끝난 인덱스에서만 force merge의 이득을 따져 보세요.**
+
+Segment 하나로 합칠 때는 임시 공간이 크게 늘 수 있습니다. 작업 전에 shard별 여유 공간을 확인하고 쓰기가 재개되거나 공간이 부족하면 미루세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

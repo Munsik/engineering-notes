@@ -21,6 +21,8 @@ Kibana 9.5에서 Dashboards API가 GA가 되면서 dashboard를 읽기 쉬운 JS
 - 로컬 Kibana 9.6.0 환경에서 대시보드 배포와 변경 감지, 복구도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 무엇이 달라졌나
 
 예전에도 dashboard를 saved objects NDJSON으로 export해서 Git에 둘 수 있었습니다. 문제는 그 파일이 사람이 읽고 리뷰하기 어렵다는 점이었습니다. 패널 설정이 문자열로 직렬화된 JSON 안에 들어 있어서, query 하나를 바꿔도 diff가 한 줄짜리 거대한 문자열로 나옵니다. 공식 문서도 export 결과를 opaque 데이터로 다루라고 안내합니다.
@@ -283,6 +285,15 @@ Kibana 9.6.0에서 API 키로 배포했을 때 기본 `access_control`을 명시
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json) · [objects-conflict.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-conflict.json)
 
 ## 정리
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**운영 대시보드가 검토한 버전과 같은지 배포 후 다시 확인하세요.**
+
+화면이 열려도 data view가 다른 환경을 가리킬 수 있습니다. 배포 담당자는 기준 문서가 보이는지 확인하고 차이가 나면 참조 ID와 Git 변경분을 대조하세요.
+
+</aside>
 
 | 결정할 것 | 권하는 기본값 |
 | --- | --- |

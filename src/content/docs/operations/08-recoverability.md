@@ -20,6 +20,8 @@ sidebar:
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 저장소 이름은 lab 것(`found-snapshots`)으로 바꿨고, allocation 설정은 값 대신 `null`로 보내 설정 이름만 확인했습니다. 노드 제외 설정은 존재하지 않는 노드 이름으로 넣었다가 바로 지웠습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 복구 목표부터 정한다
 
 설계는 두 질문에서 출발합니다.
@@ -197,6 +199,15 @@ PUT _cluster/settings
 - 노드를 내리기 전에 남은 노드의 디스크가 옮겨 올 shard를 받을 수 있는지 계산합니다. 받을 수 없으면 2단계에서 멈춥니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**복구 가능성은 실제 복원한 시점과 걸린 시간으로 판정하세요.**
+
+Replica가 있어도 과거 데이터를 되돌려야 하는 사고는 남습니다. 복원 시험에서 손실 허용치를 넘으면 snapshot 주기를, 업무 재개가 늦으면 복구 절차를 다시 검토하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

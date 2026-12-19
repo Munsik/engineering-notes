@@ -27,6 +27,8 @@ vector 검색을 붙였는데 답이 엉뚱하다는 문의는 대개 모델 문
 - 로컬 Elasticsearch 9.6.0 환경에서 두 로컬 임베딩 모델의 검색 순위와 RRF 결과도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 검색 계층의 구성 요소
 
 RAG의 검색 계층은 아래 단계로 나눌 수 있습니다. 색인 쪽에서 한 결정(정리, chunking, embedding)은 바꾸려면 다시 색인해야 하고, 질의 쪽 결정(결합, rerank)은 요청만 바꾸면 됩니다. 그래서 색인 쪽을 먼저, 조심해서 정합니다.
@@ -390,6 +392,15 @@ EmbeddingGemma-2 270M에서는 반대로 벡터 32/36이 결합 후 34/36이 됐
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**순위를 조정하기 전에 정답 절이 검색 후보에 들어왔는지 확인하세요.**
+
+후보에 없는 절은 재정렬해도 돌아오지 않습니다. 같은 질문으로 키워드와 벡터 후보를 대조하고 양쪽 모두 놓쳤다면 문서 분할과 필터를 점검하세요.
+
+</aside>
 
 | 결정 | 시작점 | 바꾸는 신호 |
 | --- | --- | --- |

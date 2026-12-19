@@ -20,6 +20,8 @@ API key는 만들기 쉽고, 만료를 정하지 않으면 영원히 남습니�
 - 로컬 Elasticsearch 9.6.0 환경에서 계정 삭제와 소유 키 무효화의 차이도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## key의 세 종류
 
 | 종류 | 만드는 주체 | 예 | 관리 방법 |
@@ -157,6 +159,15 @@ POST _security/_query/api_key
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access2.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**담당자가 바뀔 때는 키를 사용하는 작업까지 인계하세요.**
+
+소유자 목록만으로는 예약 작업의 성공 여부를 알 수 없습니다. 서비스 담당자는 새 키로 한 주기를 확인한 뒤 기존 키를 무효화하고 이전 키의 접근이 거부되는지 확인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

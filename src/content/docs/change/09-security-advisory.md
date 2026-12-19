@@ -19,6 +19,8 @@ sidebar:
 - 스크립트가 부르는 Elasticsearch, Kibana, Fleet API는 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 호출해 응답 구조를 확인했습니다. 스크립트 전체는 12월 18일 별도의 로컬 환경에서 두 번 실행했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 공식 정보가 나오는 곳
 
 | 정보 | 위치 |
@@ -131,6 +133,15 @@ Elasticsearch는 OpenJDK를 함께 배포합니다. 공식 문서는 번들 JVM�
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [inventory.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/inventory.py) · [inventory.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/inventory.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**공지의 적용 여부는 실제 실행 중인 구성 요소별로 판단하세요.**
+
+번들 JDK 관련 공지는 제품 버전만으로 영향 범위를 확정하기 어렵습니다. 노드별 런타임과 공지 조건을 대조하고 확인하지 못한 노드는 조사 대상에 남겨 두세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

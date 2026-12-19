@@ -22,6 +22,8 @@ sidebar:
 - 로컬 Elasticsearch 9.6.0 환경에서 동적 매핑과 사전 매핑의 첫 쓰기 비용도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 필드가 비용이 되는 지점
 
 `index.mapping.total_fields.limit`(기본 1,000)은 leaf 필드만 세지 않습니다. object mapping, multi-field, field alias, 매핑된 runtime field가 모두 들어갑니다([Mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)). `host.os.name` 하나에도 `host`, `os` object mapper가 따라옵니다.
@@ -136,6 +138,15 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-dataenv.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**필드 한도를 높이기 전에 새 필드 이름이 생기는 입력을 찾으세요.**
+
+값이 키로 들어오면 한도를 올려도 다시 찹니다. 원문과 매핑을 대조하고 입력 구조를 고친 뒤 누락되거나 거부된 필드가 검색되는지 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

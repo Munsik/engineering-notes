@@ -20,6 +20,8 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서와 API reference는 202
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## Noise 유형별 대응
 
 흔히 noise라고 뭉뚱그려 부르지만, 원인은 제각각입니다. 원인부터 나누면 쓸 방법이 정해집니다.
@@ -162,6 +164,15 @@ DST calendar는 데이터가 만들어진 지역의 시간대를 고르면, 그 
 | clone 후 재실행 | 설정을 바꿔서 새로 학습(detector 추가, bucket span 변경 포함) | 학습 기간이 다시 필요함. rule을 다 정한 다음에 돌리기 |
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**예외를 적용하기 전에 어느 결과와 학습을 바꿀지 정하세요.**
+
+반복되는 특정 값과 예정된 점검 시간은 적용 범위가 다릅니다. 예외 안팎의 데이터를 재생해 잡아야 할 이상까지 사라지면 범위를 좁히세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

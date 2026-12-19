@@ -20,6 +20,8 @@ sidebar:
 - 직접 전송과 중간 큐를 비교한 로컬 실험을 아래에 실었습니다. 장애 유형별 검증은 03부터 07까지 이어집니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 구성 요소별로 하는 일과 하지 못하는 일
 
 | 구성 요소 | 하는 일 | 하지 못하는 일 |
@@ -116,6 +118,15 @@ flowchart TD
 [환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [경로별 설정](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/collect.py) · [원본](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Logstash 영속 큐](https://www.elastic.co/docs/reference/logstash/persistent-queues)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**수집 경로는 송신자가 다시 보낼 수 있는 지점부터 설계하세요.**
+
+중간 버퍼도 도착하기 전에 잃은 이벤트는 복구하지 못합니다. 수집 담당자가 출력을 멈췄다 복구한 뒤 빠진 순번이 있으면 버퍼 위치와 재전송 범위를 다시 정하세요.
+
+</aside>
 
 | 질문 | 기준 |
 | --- | --- |

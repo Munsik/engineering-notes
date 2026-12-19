@@ -20,6 +20,8 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 규모를 키울 때 먼저 볼 설정
 
 | 설정 | 기본값과 권장 | 왜 중요한가 |
@@ -90,6 +92,15 @@ Elastic Cloud에서는 ML node autoscaling을 켜 두면 필요한 만큼 node�
 job은 ML node에 자리를 받아야 열립니다. 자리가 없을 때 에러 대신 기다리게 하고 싶다면 job의 `allow_lazy_open`을 켜세요.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**ML 노드를 산정할 때는 분할 필드의 고유값 수를 함께 재세요.**
+
+Job 수가 같아도 학습할 대상 수에 따라 메모리가 달라집니다. 대표 구간의 추정치와 실제 사용량을 비교하고 pruning이 발생하면 분할 기준과 한도를 다시 검토하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

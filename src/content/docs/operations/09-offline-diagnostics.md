@@ -19,6 +19,8 @@ support diagnostic 도구가 무엇을 모으는지부터 보고, 반출할 수 
 - 스크립트의 요청 37개는 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 호출해 확인했습니다. `_nodes/shutdown`은 ECH에서 operator 권한이 필요해 403이고, `_cluster/allocation/explain`은 할당되지 않은 shard가 없으면 400입니다. 스크립트 전체는 12월 18일 별도의 로컬 환경에서 두 번 실행했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## support diagnostic 도구가 모으는 것
 
 Elastic의 [Support Diagnostic](https://github.com/elastic/support-diagnostics) 도구는 클러스터 통계와 설정 대부분을 한 시점에 모아 압축 파일로 만듭니다. 모든 호출이 읽기 전용 GET이고, 공식 문서는 운영 클러스터에서 돌려도 안전하다고 설명합니다. index가 아주 많으면 `_cluster/state`, `_stats` 같은 몇 개의 호출이 오래 걸릴 수 있습니다([Capture diagnostics](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnostic)).
@@ -138,6 +140,15 @@ HTTP 성공률은 200 건수 ÷ 요청 수로 97.3%입니다. 파일 수만 보�
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [offline.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/offline.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**폐쇄망에서는 진단을 시작하기 전에 반출 가능한 항목을 정하세요.**
+
+현장 기록을 외부로 옮길 수 없다면 내부에서 장애 시각과 API 결과를 맞춰 보세요. 핵심 시점이 빠졌다면 원인 확정을 미루고 다음 수집 항목을 기록하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

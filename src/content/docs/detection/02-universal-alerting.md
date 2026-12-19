@@ -22,6 +22,8 @@ Stack 9.6에서 Universal Alerting이 GA가 됐습니다. Elastic Cloud Hosted 9
 - 로컬 Kibana 9.6.0 환경에서 상태별 이벤트와 로컬 Workflow 수신 건수도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 무엇이 달라지나
 
 Universal Alerting은 다섯 가지로 나뉩니다. 사람이 만드는 것은 rule, action policy, workflow이고, rule event와 alert는 Kibana가 rule 결과로 만듭니다([overview](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)).
@@ -322,6 +324,15 @@ Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**새 룰로 전환하기 전에 같은 사건으로 두 룰을 나란히 실행하세요.**
+
+상태가 맞아도 action policy에 따라 통지 횟수는 달라집니다. 수집이 끊겼다가 돌아온 구간의 수신 기록까지 맞아야 기존 룰을 끌 수 있습니다.
+
+</aside>
 
 | 질문 | 기준 |
 | --- | --- |

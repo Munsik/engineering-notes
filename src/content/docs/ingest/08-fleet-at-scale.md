@@ -19,6 +19,8 @@ Agent가 수천 대가 되면 정책을 한 번 바꿀 때마다 수천 대가 �
 - 정책 단위 자동 업그레이드는 Stack 9.1 GA, Fleet 관리 Agent의 업그레이드 rollback은 9.3 GA입니다. 두 기능 모두 구독 등급 조건이 있습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## Fleet 구조: 정책, revision, check-in
 
 - Agent는 Fleet Server에 HTTP long-polling으로 check-in합니다. 요청은 설정 변경이나 action이 생기거나 5분이 지날 때까지 열려 있고, 그 뒤 다시 요청합니다([Agent health status](https://www.elastic.co/docs/reference/fleet/agent-health-status)).
@@ -143,6 +145,15 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**Fleet 정책은 소규모 그룹의 실제 수집량을 확인한 뒤 확대하세요.**
+
+관리 연결 상태와 데이터 전송 상태는 따로 바뀔 수 있습니다. Agent 상태가 정상인데 새 이벤트가 끊기면 다음 배포를 멈추고 출력 경로를 점검하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

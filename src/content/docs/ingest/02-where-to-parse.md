@@ -22,6 +22,8 @@ sidebar:
 - 로컬 Elasticsearch 9.6.0 환경에서 실패 문서 60건의 재처리도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 세 가지 위치
 
 | 위치 | 잘하는 것 | 비용과 제약 |
@@ -166,6 +168,15 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [failure1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json) · [failure2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**파싱 오류가 나면 문서가 처음 달라진 단계부터 찾으세요.**
+
+문서 전체가 거부된 경우와 필드만 빠진 경우에는 확인할 기록이 다릅니다. 실패한 입력을 다시 처리한 뒤 대상 필드로 실제 검색이 되는지 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

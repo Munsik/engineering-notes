@@ -19,6 +19,8 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 이 문제에 맞는 도구인가
 
 공식 문서는 anomaly detection에 맞는 데이터의 조건으로 세 가지를 듭니다. 시계열 데이터여야 하고, 시스템이나 업무의 상태를 보여 주는 핵심 지표여야 하며, Elasticsearch에 있어서 datafeed로 실시간으로 읽을 수 있으면 가장 좋습니다([Getting started](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)).
@@ -192,6 +194,15 @@ influencer는 detector에서 쓰지 않은 field여도 됩니다. 다만 datafee
 influencer는 특정 값을 가진 데이터를 빼고 다시 평가했을 때 이상이 사라지는지를 보는 식으로 계산됩니다. 그래서 통계적으로 의미 있는 influencer만 결과에 남습니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**Job을 열기 전에 누구의 평소 값과 비교할지 정하세요.**
+
+같은 수치도 집단 기준과 개별 기준에서 의미가 달라집니다. 분석가는 알려진 사례를 두 설계로 재생하고 비교 대상이 틀렸다면 별도 job으로 다시 검증하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

@@ -18,6 +18,8 @@ sidebar:
 - Elasticsearch audit은 Elastic Cloud Hosted 9.5.5 lab에서 켜고 실제 event로 확인했습니다. `PUT _cluster/settings`로 audit을 켜고, Logs and metrics 전송 대상을 같은 deployment로 지정했습니다. 감사 query 네 개 모두 이 event로 돌려 봤습니다. 인증 실패는 Kibana 로그인 화면에서 비밀번호를 틀려 만들었습니다. Kibana audit은 켜지 않았습니다. 실행한 요청은 [`labs/access/03-audit-log.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console)에 있습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## Elasticsearch audit과 Kibana audit
 
 두 audit은 따로 켜고 따로 남습니다.
@@ -191,6 +193,15 @@ lab에서 Kibana 로그인 화면에 `elastic` 사용자로 비밀번호를 다�
 이 query는 rule로 만들어 알림을 받습니다. 알림 rule이 조용히 실패하지 않게 하는 방법은 [탐지와 알림 01](../../detection/01-trustworthy-alerting/)에서 다뤘습니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**감사 질문에 답할 수 있는지부터 시험하세요.**
+
+테스트 계정으로 조회와 권한 변경을 따로 실행하고 Kibana와 Elasticsearch 기록에서 행위자와 대상을 찾으세요. 검색 조건까지 필요하다면 요청 본문에 노출될 민감정보를 먼저 검토하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

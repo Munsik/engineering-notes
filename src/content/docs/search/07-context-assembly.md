@@ -22,6 +22,8 @@ sidebar:
 - Elasticsearch 9.6.0의 검색 결과로 문맥 길이를 바꿔 가며 로컬 Ollama의 응답과 토큰 수를 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## context 조립 단계
 
 ```mermaid
@@ -242,6 +244,15 @@ Agent Builder는 9.5부터 agent trace를 `traces-agent_builder.otel-*` data str
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [context1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context1.json) · [context2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context2.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**답변에서 중요한 조건이 빠지면 사용자가 볼 수 있는 원문과 실제 prompt를 대조하세요.**
+
+올바른 문서를 찾아도 필요한 절이 잘릴 수 있습니다. 누락된 절이 입력에 남아 있다면 생성 과정과 인용 연결을 조사하세요.
+
+</aside>
 
 | 결정 | 시작점 | 바꾸는 신호 |
 | --- | --- | --- |

@@ -20,6 +20,8 @@ sidebar:
 - 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 Logstash 한 대를 중지했을 때의 누락과 중복도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 끊김은 어디서 생기나
 
 수집기가 멈췄을 때 데이터가 어떻게 되는지는 수집기보다 소스가 결정합니다.
@@ -398,6 +400,15 @@ Filebeat 9.5.5가 Logstash 9.5.5 두 대로 분산 전송하는 중에 2초 시�
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**수집기 이중화는 한 대를 정지하고 다시 올려서 검증하세요.**
+
+연결이 다른 경로로 넘어가도 버퍼에 쌓인 데이터가 남을 수 있습니다. 복구 후 적체가 줄고 누락된 순번이 채워지는지 확인한 뒤 다음 수집기를 점검하세요.
+
+</aside>
 
 | 상황 | 권장 구성 |
 | --- | --- |

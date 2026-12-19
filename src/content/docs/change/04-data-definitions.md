@@ -23,6 +23,8 @@ template을 고쳤는데 데이터는 그대로입니다. 반대로 pipeline 하
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 언제 반영되나
 
 | 정의 | 반영 시점 | 기존 데이터 |
@@ -319,6 +321,15 @@ Agent 운영 전반은 [수집 08](../../ingest/08-fleet-at-scale/)에 있습니
 | transform | 정의를 바꾸면 destination index의 의미가 바뀝니다. 새 transform과 새 destination으로 만들고 전환하는 편이 안전합니다 |
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**Pipeline과 template을 함께 바꿨다면 현재 세대와 다음 세대에 각각 시험 문서를 넣으세요.**
+
+다음 문서는 새 변환을 거쳐도 기존 매핑에 쓰일 수 있습니다. 한쪽에서만 실패하면 해당 세대의 매핑과 변환 결과를 대조하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

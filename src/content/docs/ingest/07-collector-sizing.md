@@ -19,6 +19,8 @@ Logstash 처리량은 하드웨어, pipeline, 데이터에 따라 크게 달라�
 - 공식 문서의 시험과 아래 로컬 파일 수집 실험은 하드웨어와 모니터링 조건이 다릅니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## Elastic Agent
 
 공식 문서의 측정값입니다. AWS `m7i.large`(2 vCPU, 8GB 메모리)에서 로그 파일 하나를 최대한 빠르게 수집했고, self-monitoring을 포함했습니다([Install Elastic Agents: Resource requirements](https://www.elastic.co/docs/reference/fleet/install-elastic-agents#elastic-agent-installation-resource-requirements)).
@@ -162,6 +164,15 @@ Elastic Cloud Hosted 기준 공식 scalability 표입니다([Fleet Server scalab
 Agent도 같은 방식으로, 운영 서버에 integration을 켠 상태로 며칠간 CPU와 메모리를 관찰해 정합니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**수집기 자원은 평상시 처리량과 장애 중 쌓일 양을 따로 계산하세요.**
+
+같은 초당 건수라도 이벤트 크기에 따라 저장할 바이트가 다릅니다. 목표 중단 시간을 재현해 버퍼가 차거나 복구 후 적체가 남으면 용량을 조정하세요.
+
+</aside>
 
 | 구성 요소 | 출발점 | 맞추는 방법 |
 | --- | --- | --- |

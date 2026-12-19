@@ -22,6 +22,8 @@ vector 검색은 색인할 때 쓴 모델과 검색할 때 쓴 모델이 같아�
 - 로컬 Elasticsearch 9.6.0 환경에서 모델 전환과 복귀 시간, 검색 품질도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 모델에 의존하는 지점
 
 ```mermaid
@@ -209,6 +211,15 @@ Elasticsearch 9.6.0에 BGE-M3 1,024차원과 EmbeddingGemma-2 270M 768차원을 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**임베딩 모델은 문서와 질의를 한 쌍으로 교체하세요.**
+
+차원이 같아도 서로 다른 모델을 섞으면 오류 없이 순위가 바뀔 수 있습니다. 별도 인덱스에서 고정 질문의 순위를 비교하고 핵심 결과가 밀리면 alias 전환을 미루세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

@@ -20,6 +20,8 @@ UDP는 받았다는 확인을 돌려주지 않습니다. 그래서 수신 쪽이
 - 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 전송 경로와 부하에 따른 UDP 누락률도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 먼저 받아들일 전제
 
 UDP 구간이 남아 있는 한 유실 0을 보장할 수 없습니다. 할 수 있는 것은 세 가지입니다.
@@ -247,6 +249,15 @@ stream {
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [UDP × 8](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled/results)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**UDP 수집량이 줄면 송신 기록부터 같은 시간대로 맞추세요.**
+
+수신기가 본 건수에는 도착 전 손실이 보이지 않습니다. 송신량과 커널 drop, Agent 입력을 대조하고 송신 기록이 없으면 전체 손실률 계산을 보류하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

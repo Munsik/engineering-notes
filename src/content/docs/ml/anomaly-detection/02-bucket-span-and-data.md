@@ -20,6 +20,8 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## Bucket span
 
 확정 결과를 기다릴 때는 이벤트가 bucket의 어디에 들어왔는지, datafeed 지연과 rule 주기가 얼마인지도 봅니다. interim 결과를 포함하면 확정 전에 알림을 받을 수 있습니다.
@@ -125,6 +127,15 @@ aggregation datafeed를 쓰면 data node가 데이터를 먼저 요약해서 넘
 APM metric index를 `composite` aggregation으로 읽는 실제 예는 [09장 A2 핵심 MES 트랜잭션](../09-manufacturing-aiops/#a2-핵심-mes-트랜잭션-mes-apm-key-tx)에 있습니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**찾으려는 이상이 지속되는 시간에 맞춰 bucket span을 시험하세요.**
+
+구간이 짧아도 이벤트가 늦게 도착하면 빈 구간이 생깁니다. 실제 도착 지연과 구간별 건수를 확인하고 늦은 데이터가 원인이면 datafeed 지연 설정부터 조정하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

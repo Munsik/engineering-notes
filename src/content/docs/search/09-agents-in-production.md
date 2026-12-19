@@ -20,6 +20,8 @@ Agent Builder와 Workflows는 PoC에서는 금방 동작합니다. 관리자 계
 - 실험 정의와 결과는 [`labs/search/agents-in-production/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agents-in-production)에 있습니다. agent와 index search tool 실험은 [07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)과 같은 것을 씁니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 누구의 권한으로 실행되는가
 
 운영에서 가장 먼저 정할 것은 실행 주체입니다. Agent Builder와 Workflows는 이 부분이 다르게 동작합니다.
@@ -208,6 +210,15 @@ agent가 쓰는 LLM을 바꾸면 같은 instructions와 tool에서도 tool을 �
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/identity.py) · [managed.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/managed.py) · [retry_identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/retry_identity.py) · [es-only.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/es-only.json) · [roles.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/roles.json) · [token-off.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-off.json) · [token-on.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-on.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**예약 작업은 운영 계정으로 실행해 보고 예정 시각과 실행 이력을 대조하세요.**
+
+관리자 시험이 성공해도 실제 실행 권한은 다를 수 있습니다. 이력 자체가 없으면 실패 로그를 기다리지 말고 스케줄과 실행 주체부터 확인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

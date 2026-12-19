@@ -24,6 +24,8 @@ ES|QL은 pipe로 이어 쓰기 때문에 SQL처럼 읽히고, 처음 쓰는 사�
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 주요 command
 
 자주 쓰는 command와 9.x에서 GA가 된 버전입니다. 버전 표시가 없는 것은 8.x부터 GA입니다([ES|QL commands](https://www.elastic.co/docs/reference/query-languages/esql/esql-commands)).
@@ -364,6 +366,15 @@ lookup index에 없는 서비스는 행이 빠지지 않고 `team`, `oncall`이 
 ![Query activity 화면. 실행 중인 query를 언어와 상관없이 보고, 오른쪽 버튼으로 취소합니다.](../../../assets/search/query-activity.jpg)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**ES|QL 최적화는 같은 결과가 유지되는지 확인한 뒤 시간을 비교하세요.**
+
+조건이 같아 보여도 필드 타입과 함수에 따라 먼저 걸러지는 양이 다릅니다. 실행 계획과 반환 행을 대조하고 결과가 다르면 성능 비교를 보류하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

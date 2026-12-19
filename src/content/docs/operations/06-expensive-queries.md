@@ -22,6 +22,8 @@ Elasticsearch는 이런 query를 기본으로 막지 않습니다. 막을지, �
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 위험한 query 유형
 
 | 유형 | 부담이 큰 이유 | 대안 |
@@ -170,6 +172,15 @@ GET _search
 **오래 걸리는 분석**은 async search로 보내 연결을 붙잡지 않게 합니다. Kibana의 background search도 async search로 돌고, Query activity에 Async search로 보입니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**비싼 요청을 제한하기 전에 실행 중인 task와 질의 형태를 함께 보세요.**
+
+깊은 페이지 조회와 대규모 집계의 비용은 서로 다른 곳에서 생깁니다. 대체 질의로 같은 결과를 내는지 확인하고 지연이 그대로면 다른 병목을 찾으세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

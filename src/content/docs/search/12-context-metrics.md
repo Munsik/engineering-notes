@@ -26,6 +26,8 @@ RAG(검색 증강 생성)는 검색한 자료를 참고해 답을 작성하는 �
 - [브라우저에서 순서 바꾸기](../../labs/context-metrics/) · [계산 코드와 입력 파일](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics)
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 정답을 찾았는데도 안내가 빠진 이유
 
 같은 질문을 Elasticsearch 9.6.0에서 다시 검색했습니다. 키워드 검색과 벡터 검색에서 나온 두 순위를 합치는 [RRF(Reciprocal Rank Fusion)](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever)를 썼습니다. 07편에서는 접속 경로가 2위였고, 이번에는 3위입니다. 아래 계산과 실습은 이번 순위를 기준으로 합니다.
@@ -291,6 +293,15 @@ GET products/_rank_eval
 - RRF와 reranker를 비교할 때는 실제 [검색 요청](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers)의 결과 ID를 순서대로 저장해 같은 채점기에 넣을 수 있습니다. [실습](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics)의 `sample.json`에서 `order`와 `grades`를 교체하면 됩니다. 서로 다른 chunk 경계를 비교할 때는 공통 원문 위치나 필수 사실로 다시 연결합니다.
 
 ## 배포 전에 보는 순서
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**배포 전에 필수 사실이 모델 입력까지 남았는지 채점하세요.**
+
+실습에서는 매뉴얼이 1위여도 기본 승인 시간 4시간이 빠졌습니다. 순위가 그대로라면 입력에 넣은 절과 토큰 한도를 비교하고, 사실이 모두 전달됐다면 답변 생성을 확인하세요.
+
+</aside>
 
 운영 DB 답변에 ‘4시간’이 빠졌다면 그 문장이 사라진 지점을 순서대로 찾습니다.
 

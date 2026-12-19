@@ -23,6 +23,8 @@ segment가 생기고 사라지는 과정을 Lucene 수준에서 차례로 봅니
 - 절대값은 환경마다 다릅니다. 조건 사이의 차이를 보는 용도로 읽어 주세요.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 증상과 원인
 
 | 증상 | 원인 | 이 글의 절 |
@@ -285,6 +287,15 @@ stateDiagram-v2
 `@timestamp`가 있어 LogByteSizeMergePolicy를 쓰는 index에는 이 기준이 없습니다. 삭제 비율로 merge 대상을 고르지 않기 때문에 update나 delete가 많으면 삭제 문서가 더 오래 남을 수 있습니다(같은 소스, [lucene#16701](https://github.com/apache/lucene/issues/16701)). 두 policy의 차이는 [다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다)에서 다룹니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**검색 지연과 디스크 회수를 분리해서 진단하세요.**
+
+Refresh 뒤 새 문서가 보여도 이전 segment 파일은 남을 수 있습니다. 공간이 줄지 않으면 운영자는 merge 진행 상황과 이전 파일을 참조하는 작업을 확인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

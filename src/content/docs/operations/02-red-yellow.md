@@ -18,6 +18,8 @@ RED와 YELLOW는 결과일 뿐이고, 원인은 shard마다 Elasticsearch가 이
 - 명령 모음은 [`labs/operations/red-yellow.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/red-yellow.console)에 있고, 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## RED와 YELLOW
 
 | 상태 | 뜻 | 영향 |
@@ -98,6 +100,15 @@ primary를 가진 노드를 잃고 replica도 없으면 선택지는 아래 순�
 `allocate_stale_primary`는 오래된 복사본을 primary로 올려 그 뒤의 변경을 잃습니다. 두 명령 모두 `accept_data_loss: true`를 요구할 만큼 위험합니다([Cluster reroute API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-reroute)). 노드를 복구할 가능성이 남아 있으면 쓰지 않습니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**할당되지 않은 shard가 primary인지 replica인지 먼저 구분하세요.**
+
+전자는 일부 데이터를 읽지 못할 수 있고 후자는 추가 장애에 취약합니다. 운영자는 allocation explain에 나온 제약을 해소한 뒤 해당 사본이 실제로 할당됐는지 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

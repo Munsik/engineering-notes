@@ -17,6 +17,8 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다
 - 로컬 Elasticsearch 9.6.0 환경에서 Web logs 예측과 스냅샷 복원도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 준비
 
 - Kibana Dev Tools Console에서 실행합니다. Machine Learning 권한(`machine_learning_admin` 등)이 필요합니다.
@@ -293,6 +295,15 @@ Kibana 9.6.0에 샘플을 한 번 설치하고 같은 14,074건을 두 세트의
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [web1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json) · [web2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**실습에서는 예외를 넣기 전의 결과를 먼저 보관하세요.**
+
+같은 웹 로그라도 job마다 비교 대상이 다릅니다. 동일한 구간에서 rule과 calendar를 하나씩 적용해 어떤 결과와 통지가 바뀌었는지 구분하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

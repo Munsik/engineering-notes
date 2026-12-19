@@ -22,6 +22,8 @@ sidebar:
 - 로컬 Elasticsearch 9.6.0 환경에서 분석 토큰과 색인 크기, 검색 결과도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## analyzer의 구조
 
 analyzer는 세 단계로 텍스트를 token으로 바꿉니다([Anatomy of an analyzer](https://www.elastic.co/docs/manage-data/data-store/text-analysis/anatomy-of-an-analyzer)).
@@ -378,6 +380,15 @@ PUT catalog-v1
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [nori1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori1.json) · [nori2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori2.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**한국어 검색 누락은 같은 복합명사로 색인과 검색 양쪽의 토큰을 확인하세요.**
+
+색인 사전을 바꿔도 기존 문서의 토큰은 그대로입니다. 새 문서만 검색된다면 기존 문서의 재색인 필요성을 검토하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

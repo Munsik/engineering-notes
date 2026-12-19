@@ -22,6 +22,8 @@ fingerprint로 중복을 막는 방법은 쓸 수 없고, 수집기가 몇 시�
 - 로컬 Elasticsearch 9.6.0 환경에서 저장 모드별 크기와 5분 다운샘플링도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## TSDS의 구조
 
 TSDS는 `index.mode: time_series`로 만든 data stream입니다. mapping에서 어떤 필드가 시계열을 구별하는지(dimension), 어떤 필드가 측정값인지(metric)를 지정합니다([Time series data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)).
@@ -153,6 +155,15 @@ Basic 2회차에는 TSDS가 standard보다 컸습니다. Trial 예비 실험에�
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [sizes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/sizes.json) · [settle.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/settle.json) · [modes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/modes.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**TSDS에 빠진 측정값은 시각과 dimension 조합으로 추적하세요.**
+
+같은 시각이라도 시계열이 다르면 다른 측정값입니다. 동일한 조합이 없다면 수집 시각과 해당 구간을 받는 backing index의 시간 범위를 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

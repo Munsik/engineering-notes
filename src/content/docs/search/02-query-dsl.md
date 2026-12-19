@@ -21,6 +21,8 @@ Query DSL은 조건을 어디에 두느냐에 따라 같은 결과를 내면서�
 - 본문의 Dev Tools 요청은 [`labs/search/console/02-query-dsl.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## query context와 filter context
 
 같은 조건도 어디에 두느냐에 따라 두 가지로 실행됩니다([Query and filter context](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-filter-context)).
@@ -405,6 +407,15 @@ GET lab-logs/_search
 첫 요청의 `explanation`은 `+(ConstantScore(message:pool) ConstantScore(message:exhausted)) #service.name:payment`였습니다(ECH 9.5.5). `+`는 점수를 더하는 필수 절, `#`은 점수 없는 filter입니다. `match_only_text`라 단어마다 `ConstantScore`가 붙었습니다. 두 번째 요청은 응답의 `profile.shards[].searches[].query`에서 절마다 걸린 시간을 봅니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**반드시 일치해야 하는 should 조건에는 최소 일치 수를 명시하세요.**
+
+Must나 filter를 추가하면 기본값이 0이 될 수 있습니다. Should가 하나도 맞지 않는 문서를 넣고 결과에서 제외되는지 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

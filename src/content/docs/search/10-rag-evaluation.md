@@ -25,6 +25,8 @@ RAG나 agent를 운영에 올리면 검색 index, chunking, reranker, LLM 중 �
 - 실험 정의와 결과는 [`labs/search/rag-eval/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval)에 있습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 결론부터
 
 실험 결과를 운영 판단으로 옮기면 이렇습니다. 근거는 각 절에 있습니다.
@@ -346,6 +348,15 @@ steps:
 Workflows 동작도 하나 확인했습니다. 9.6.0에서 비활성 workflow는 수동 실행도 `400 Workflow is disabled. Enable it to run it.`으로 거부했습니다. 매일 도는 묶음을 손으로 시험하려면 scheduled trigger를 뺀 복사본을 만들어 돌립니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**자동 채점 모델을 바꾸기 전에 같은 답으로 수동 판정과 대조하세요.**
+
+실험에서 같은 36개 답을 세 모델이 각각 33개, 29개, 20개씩 맞다고 봤습니다. 점수가 떨어지면 인용 원문과 채점 조건을 고정해 다시 확인한 뒤 품질 경보를 판단하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

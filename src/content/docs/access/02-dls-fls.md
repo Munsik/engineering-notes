@@ -19,6 +19,8 @@ DLS와 FLS를 걸면 두 가지 질문이 꼭 나옵니다. 느려지지 않는�
 - 실험 코드와 결과는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 설정
 
 DLS는 role의 index 권한에 query를, FLS는 `field_security`를 넣습니다.
@@ -125,6 +127,15 @@ FROM logs-app-*
 - RAG와 agent: semantic 검색과 agent tool도 사용자 권한으로 돌면 DLS가 그대로 적용됩니다. [Search 07](../../search/07-context-assembly/#권한)에서 같은 방식으로 확인했습니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**문서와 필드의 노출을 따로 검사하세요.**
+
+같은 인덱스에 제한 없는 읽기 권한이 더해지면 단독 role 시험을 통과했던 제한이 사라질 수 있습니다. 역할을 합친 계정에서 다른 부서의 행과 가려야 할 열을 각각 확인한 뒤 권한을 승인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

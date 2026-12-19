@@ -20,6 +20,8 @@ sidebar:
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다. OS 명령과 로그 검색은 lab에서 실행할 수 없어 확인하지 않았습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 통계보다 로그를 본다
 
 불안정한 클러스터에서는 통계 API가 거의 도움이 되지 않습니다. 한 시점의 모습만 보여 주는데, 문제는 시간에 따라 반복되는 패턴이기 때문입니다. 공식 문서는 elected master의 로그를 보라고 권합니다(같은 문서).
@@ -179,6 +181,15 @@ GET logs-app-*/_field_caps?fields=*&filter_path=fields.*.*.type
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [partition.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/partition.py) · [partition.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/partition.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**노드가 반복해서 이탈하면 당시 master가 남긴 node-left 사유부터 읽으세요.**
+
+연결 단절과 상태 반영 지연은 점검할 곳이 다릅니다. 해당 시각의 연결 기록이나 노드 부하와 맞지 않으면 원인을 확정하지 마세요.
+
+</aside>
 
 | 상황 | 먼저 할 것 |
 | --- | --- |

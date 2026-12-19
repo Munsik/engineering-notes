@@ -19,6 +19,8 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다
 - 로컬 Elasticsearch 9.6.0 환경에서 동일한 급증 입력에 대한 예약 룰의 반응도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## Alert를 켜기 전에 검증하기
 
 job을 만들자마자 alert를 걸면, 학습 초반의 결과와 아직 정리하지 않은 noise가 그대로 알림이 됩니다. 알림을 몇 번 무시하기 시작하면 나중에 진짜 이상이 와도 묻힙니다.
@@ -280,6 +282,15 @@ Elastic Agent Builder와 대화하면서 anomaly detection job을 만드는 기�
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/timing.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**이상 점수가 없을 때는 job이 해당 구간을 처리했는지 먼저 확인하세요.**
+
+Datafeed가 멈춰도 조용한 구간처럼 보일 수 있습니다. 마지막 처리 시각과 입력 공백, 메모리 상태를 확인하기 전에는 정상 판정을 보류하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

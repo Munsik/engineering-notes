@@ -21,6 +21,8 @@ sidebar:
 - 로컬 Elasticsearch 9.6.0 환경에서 8.19.10 스냅샷 복원과 메이저 업그레이드도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 되돌릴 수 없는 이유
 
 공식 문서의 표현은 분명합니다([Upgrade Elasticsearch](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch), [Prepare to upgrade](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)).
@@ -208,6 +210,15 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [major1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major1.json) · [major2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major2.json) · [major-timeout.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major-timeout.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**업그레이드 전 버전으로 돌아갈 수 있는지 별도 환경에서 시험하세요.**
+
+이전 바이너리를 다시 설치하는 방식은 지원되지 않습니다. 업그레이드 전 snapshot을 호환 클러스터에 복원하고 업무 조회가 실패하면 전환을 미루세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

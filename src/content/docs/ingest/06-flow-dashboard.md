@@ -21,6 +21,8 @@ sidebar:
 - 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 송신 ID 대비 도착률과 수신 대비 ACK 비율도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 단계별 측정 지표
 
 | 단계 | 처리량 | 적체, 실패 | 소스 |
@@ -226,6 +228,15 @@ API로 만들 때 ES|QL 표 패널의 `type`은 `data_table`, 선 차트는 `xy`
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**처리량이 떨어지면 흐름이 처음 어긋난 구간을 찾으세요.**
+
+입력이 일정한데 대기열이 늘면 하위 단계의 지연을 의심할 수 있습니다. 입력도 함께 줄었다면 수집기를 늘리기 전에 송신량을 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

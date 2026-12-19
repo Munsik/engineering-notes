@@ -19,6 +19,8 @@ sidebar:
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 범위부터 구분한다
 
 아래 순서는 제가 쓰는 방법입니다. 앞 단계에서 범위가 좁혀지면 그 범위의 절로 바로 갑니다.
@@ -212,6 +214,15 @@ p95는 성공 응답의 왕복 시간을 정렬해 건수의 95%를 올림한 �
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [load.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/load.py) · [load.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/load.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**지연이 어느 노드와 요청에 집중되는지 먼저 좁히세요.**
+
+클러스터 평균은 한 노드의 대기열을 가릴 수 있습니다. 같은 시간대의 hot threads와 task를 대조하고 특정 요청이 반복되면 그 호출 경로부터 조사하세요.
+
+</aside>
 
 | 상황 | 먼저 할 것 |
 | --- | --- |

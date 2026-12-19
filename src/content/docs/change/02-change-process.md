@@ -19,6 +19,8 @@ sidebar:
 - 점검 명령은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 확인했습니다. snapshot 복원은 lab 저장소(`found-snapshots`)에 lab data stream을 백업한 뒤 같은 요청으로 복원했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 변경을 분류한다
 
 모든 변경에 같은 절차를 적용하면 절차가 무시됩니다. 위험에 따라 나눕니다.
@@ -196,6 +198,15 @@ failure store는 9.1에서 GA가 됐고, 9.2부터 `logs-*-*` 패턴의 새 data
 변경이 끝나면 계획서에 결과를 덧붙입니다. 실제 소요 시간, 계획과 달랐던 점, 발견한 문제, 다음에 바꿀 점입니다. 업그레이드처럼 몇 년에 한 번 하는 작업은 이 기록이 다음 담당자의 유일한 자료가 됩니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**변경이 처음 영향을 주는 시점까지 지켜보세요.**
+
+Template 저장 직후에 보이던 정상 수치는 이전 세대의 결과일 수 있습니다. 다음 rollover 뒤 새 인덱스의 적재 오류를 평소 범위와 비교해 후속 배포를 결정하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

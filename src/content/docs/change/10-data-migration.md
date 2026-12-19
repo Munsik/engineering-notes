@@ -22,6 +22,8 @@ sidebar:
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 이관 방식 비교
 
 | 방식 | 소스 | 조건 | 장점 | 한계 |
@@ -154,6 +156,15 @@ flowchart LR
 - Kibana 객체(dashboard, rule)는 [05](../05-kibana-objects/)와 [06](../06-dashboards-as-code/)의 방법으로 옮깁니다. 다른 플랫폼의 시각화 객체는 형식이 다르므로 다시 만드는 것을 전제로 계획합니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**이관 전후에 같은 업무 질의를 실행한 뒤 전환하세요.**
+
+문서 수가 같아도 매핑이 바뀌면 집계 결과가 달라질 수 있습니다. 결과가 어긋나면 비교 시점과 필드 타입을 맞춘 뒤 다시 판정하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

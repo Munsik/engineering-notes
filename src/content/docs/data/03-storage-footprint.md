@@ -25,6 +25,8 @@ sidebar:
 - 9.6의 columnar 기본값 중 `text` 필드, `ignore_above`, `ignore_malformed` 동작은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 따로 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 절감률은 baseline과 함께 읽는다
 
 공개 자료에 나오는 대표 수치와 그 비교 기준입니다.
@@ -286,6 +288,15 @@ POST logs-nginx.access-default/_rollover
 - `_source`를 그대로 읽는 소비자가 있는지 위의 표로 점검합니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**저장 비용을 추산할 때는 현재 설정을 기준선으로 다시 재세요.**
+
+같은 로그라도 비교 대상에 따라 절감률이 달라집니다. 원문을 읽는 서비스가 있다면 크기와 함께 복원한 문서를 대조하고 필요한 값이 달라지면 설정을 재검토하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

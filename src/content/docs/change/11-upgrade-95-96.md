@@ -20,6 +20,8 @@ sidebar:
 - 테스트 객체를 만드는 스크립트, 점검 스크립트, 실행 결과는 [`labs/change/upgrade-95-96/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/upgrade-95-96)에 있습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 다섯 가지 변경과 드러나는 시점
 
 | 변경 | 언제 드러나나 | 이번 실측 | 되돌리는 방법 |
@@ -171,6 +173,15 @@ could not create pipeline [notes-new] because the maximum number of pipelines [2
 9.6.0에는 breaking change 말고도 known issues가 올라 있습니다. `simple_pattern` tokenizer를 실제로 확인한 결과는 [08](../08-major-upgrade/#9x에서-알려진-문제)에 있습니다. 그 밖의 항목은 [Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)에서 9.6.0을 찾아 봅니다. 이번 실측에서는 다루지 않았습니다.
 
 ## 업그레이드 체크리스트
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**9.6.0 전환 여부를 deprecations API 하나로 정하지 마세요.**
+
+9.5.7 실험에서 응답이 비어 있어도 따로 확인할 항목이 남았습니다. 실제 template의 rollover와 pipeline 등록, 벡터 조회를 시험하고 기존 클라이언트가 처리하지 못하면 전환을 미루세요.
+
+</aside>
 
 1. 9.5.x에서 `precheck-96.py`를 돌려 대상을 찾습니다.
 2. TSDS마다 ILM에 남길지, data stream lifecycle로 옮길지 정하고 template에 반영합니다. `prefer_ilm: false`인데 lifecycle이 없는 TSDS를 먼저 봅니다.

@@ -21,6 +21,8 @@ Kibana 객체를 종류별로 어디서 관리하고, 환경 사이에 어떻게
 - 로컬 Kibana 9.6.0 환경에서 Data View 내보내기와 반복 가져오기도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 객체 종류별 관리 경로
 
 | 객체 | 코드로 두는 방법 | 환경 간 이동 | 메모 |
@@ -197,6 +199,15 @@ Kibana 9.6.0에서 새 space 두 쌍에 각각 Data View 하나를 내보내고 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**Rule 이관은 대상 환경에서 알림을 받아야 완료로 처리하세요.**
+
+가져오기에 성공해도 참조 ID와 실행 권한, connector는 달라질 수 있습니다. 시험 이벤트가 탐지됐는데 통지가 없다면 실행 이력과 전송 대상을 대조하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

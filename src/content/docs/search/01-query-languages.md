@@ -21,6 +21,8 @@ sidebar:
 - 로컬 Elasticsearch 9.6.0 환경에서 일곱 가지 표현이 반환하는 문서 ID도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 일곱 가지 언어
 
 공식 문서가 나열하는 query language는 일곱 가지입니다([Query languages](https://www.elastic.co/docs/explore-analyze/query-filter/languages)).
@@ -212,6 +214,15 @@ Query DSL은 Transform, datafeed, Watcher처럼 오래전부터 있던 기능이
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**질의 언어를 바꿀 때는 같은 입력에서 일치한 문서 ID를 비교하세요.**
+
+화면이 지원하는 문법이라도 분석된 문자열과 정확한 값의 비교는 다를 수 있습니다. 결과가 갈리면 필드 타입과 분석 결과를 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

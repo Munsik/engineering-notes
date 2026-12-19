@@ -23,6 +23,8 @@ anomaly detection을 켜고 몇 달이 지나면 대개 둘 중 하나가 됩니
 - 로컬 Elasticsearch 9.6.0 환경에서 미판정 경보가 포함된 정탐 비율 계산도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 운영 루프
 
 아래 순서를 한 바퀴로 봅니다. 판정을 남기는 단계와 반영하는 단계가 빠지면 나머지 단계는 같은 일을 반복할 뿐입니다.
@@ -309,6 +311,15 @@ alert rule은 요청에서 만들지 말라고 했기 때문에 만들지 않았
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [verdict1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict1.json) · [verdict2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict2.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**예외 처리의 효과는 담당자의 판정 기록으로 확인하세요.**
+
+알림이 줄어도 중요한 사례가 함께 빠질 수 있습니다. 같은 기준으로 전후를 채점하고 놓친 사례가 늘면 예외를 재검토하세요.
+
+</aside>
 
 - triage는 score 하나로 하지 않습니다. entity 중요도와 이상이 이어진 시간을 같이 봅니다. 중요도는 job 밖의 lookup index에 둡니다.
 - 판정은 정해진 값으로, 집계할 수 있는 곳에 남깁니다. 저는 판정 index를 쓰고, Case와 annotation은 조사와 메모 용도로 씁니다.

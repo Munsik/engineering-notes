@@ -19,6 +19,8 @@ sidebar:
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 네 계층으로 나눈다
 
 | 계층 | 대상 예 | source of truth | 적용 방법 | 롤백 방법 | 검증 |
@@ -159,6 +161,15 @@ audit logging은 구독 조건이 있습니다. 적용 등급은 [subscription �
 - 운영 space에서 사람이 rule을 직접 수정하지 않게 권한을 나눕니다.
 
 ## 정리
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**변경 대상을 정할 때 복구에 쓸 원본도 지정하세요.**
+
+클러스터 설정과 Kibana 객체는 되돌리는 절차가 다릅니다. 운영자가 원본으로 시험 복구를 마치지 못했다면 되돌리기 어려운 변경은 미루세요.
+
+</aside>
 
 | 결정할 것 | 기본값으로 권하는 것 |
 | --- | --- |

@@ -18,6 +18,8 @@ sidebar:
 - ECH 9.6.0에서 A2 detector 네 개와 축약한 승인 흐름을 두 차례씩 실행했습니다. 실측 범위와 결과는 아래 검증 절차 앞에 정리했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 이 글이 답하는 질문
 
 - 공장 생산망(MES, 설비 인터페이스, DB)에서 anomaly detection으로 무엇부터 잡아야 효과가 큰가
@@ -1980,6 +1982,15 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 | 6 | `waitForApproval`을 건 조치 | 마지막에 켭니다. 조치 대상 API의 멱등성과 롤백 방법을 먼저 정합니다. |
 
 ## 정리
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**생산망의 자동 조치 범위는 현장 책임자가 정하세요.**
+
+예시의 13개 job은 설계안이며 점수만으로 생산 영향이 확정되지는 않습니다. MES 기록과 APM, 호스트 지표의 시각을 맞춘 뒤 증거가 엇갈리면 조치를 보류하고 조사로 넘기세요.
+
+</aside>
 
 - 공장 생산망에서 효과가 큰 이상은 "무언가 생긴 것"보다 "와야 할 것이 오지 않는 것"인 경우가 많습니다. `low_count` 계열 job(H6, L3, A2)을 먼저 두세요.
 - 로그와 트레이스를 잇는 influencer는 서비스 경계를 넘는 `trace.id`가 기본입니다. 개별 이벤트 job(L1, A3)에만 넣고, 집계 입력 job은 ES|QL 조회로 잇습니다.

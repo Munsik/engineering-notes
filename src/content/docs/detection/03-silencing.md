@@ -21,6 +21,8 @@ sidebar:
 - 실험 코드와 결과는 [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)에 있습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 다섯 가지 방법
 
 [Reduce notification noise](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/reduce-notification-noise) 문서는 Universal Alerting에서 알림을 줄이는 방법으로 acknowledge, snooze, resolve, action policy snooze, maintenance window를 듭니다. 문서 기준으로 dispatcher는 멈춘 alert를 policy를 보기 전에 걸러 냅니다. 실측에서 확인한 범위와 끝나는 방식은 이렇습니다.
@@ -273,6 +275,15 @@ V2를 명시한 두 구간에서 시작 약 5초 뒤 발송된 건은 직전 규
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [alerts.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/alerts.py) · [windows.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/windows.json) · [explicit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/explicit.json) · [window-status.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/window-status.json) · [alerts.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/alerts.json)
 
 ## 고르는 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**점검 중 멈출 통지의 범위와 종료 시각을 먼저 정하세요.**
+
+점검이 끝나도 계속 열려 있는 경보는 새로 발생한 경보와 통지 조건이 다를 수 있습니다. 수신자가 다시 알림을 받는지 시험하고 공백이 남으면 별도 인계를 잡으세요.
+
+</aside>
 
 아래는 이번 실측을 바탕으로 제가 쓰는 기준입니다.
 

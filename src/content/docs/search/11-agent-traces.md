@@ -20,6 +20,8 @@ Agent Builder는 실행마다 OpenTelemetry trace를 남깁니다. 아래는 10�
 - 실험 정의와 결과는 [`labs/search/agent-traces/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agent-traces)에 있습니다. 정상 실행은 [`labs/search/rag-eval/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval)의 평가 실행입니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 결론부터
 
 실험 결과를 운영 판단으로 옮기면 이렇습니다. 근거는 각 절에 있습니다.
@@ -174,6 +176,15 @@ GenAI Settings의 Agent Builder Traces에서 space마다 `[Elastic] Agent Builde
 대시보드는 비용과 지연을 보는 데 쓰고, 실패는 위의 tool span과 chat span rule로 따로 잡습니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**도구 오류를 감시할 때는 chat span도 함께 보세요.**
+
+9.6.0 실험에서 잘못된 인자는 tool span에 남지 않았습니다. 호출 기록과 trace를 대조하고 trace가 없다면 호출 측에서 요청이 거부됐는지 확인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

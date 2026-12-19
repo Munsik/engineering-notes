@@ -19,6 +19,8 @@ sidebar:
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다. OS 명령은 lab에서 실행할 수 없어 확인하지 않았습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 메모리 구조
 
 | 영역 | 크기 | 넘치면 |
@@ -137,6 +139,15 @@ THP(transparent huge pages), glibc malloc arena 같은 튜닝은 공식 importan
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [exit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/exit.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**노드 장애 조사는 프로세스가 종료된 시각부터 시작하세요.**
+
+429 응답만으로 JVM 종료를 단정할 수 없습니다. 같은 시각의 Elasticsearch와 JVM, 운영체제 기록을 대조하고 프로세스가 살아 있었다면 요청 거부 원인을 조사하세요.
+
+</aside>
 
 | 상황 | 먼저 할 것 |
 | --- | --- |

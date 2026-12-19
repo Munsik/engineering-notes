@@ -18,6 +18,8 @@ sidebar:
 - 명령 모음은 [`labs/operations/disk-full.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/disk-full.console)에 있고, 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## watermark 단계
 
 | 단계 | 기본값(퍼센트 / 남은 공간 상한) | 동작 |
@@ -123,6 +125,15 @@ sizing 단계에서 디스크를 85%까지 쓸 수 있다고 보지 않습니다
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [disk.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/disk.py) · [water.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/water.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**디스크 부족으로 쓰기가 막히면 공간 확보를 우선하세요.**
+
+다른 노드에도 여유가 없으면 shard를 옮기기 어렵습니다. 이동과 high watermark 아래로의 회복을 확인한 뒤에도 쓰기가 실패할 때 남은 차단 설정을 조사하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

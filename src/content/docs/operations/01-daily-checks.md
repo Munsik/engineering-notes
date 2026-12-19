@@ -20,6 +20,8 @@ sidebar:
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 한 번에 보기: health report
 
 `GET _health_report`는 클러스터 상태를 indicator별로 나눠 green, yellow, red와 원인, 영향, 조치 방법을 함께 돌려줍니다. `_cluster/health`가 shard 할당 상태만 알려 주는 것과 달리, 디스크, shard 용량, master 안정성, ILM, SLM, repository 같은 항목을 함께 봅니다([Health report API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)).
@@ -105,6 +107,15 @@ GET */_ilm/explain?only_errors=true
 운영 클러스터의 지표는 운영 클러스터가 아닌 곳에 모읍니다. 운영 클러스터가 죽으면 그 안의 모니터링 데이터도 볼 수 없기 때문입니다. 공식 Stack Monitoring 문서도 운영 클러스터와 monitoring 클러스터를 분리한 구성을 전형적인 구조로 제시합니다([Stack Monitoring](https://www.elastic.co/docs/deploy-manage/monitor/stack-monitoring)).
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**일상 점검에서는 서비스에 영향을 주는 변화부터 추적하세요.**
+
+현재 heap 수치 하나로는 사용량이 회복되는지 알기 어렵습니다. Health report의 영향 항목과 최근 GC 전후 추이를 맞춰 보고 회복되지 않는 노드를 조사하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

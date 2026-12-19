@@ -19,6 +19,8 @@ role은 사람 수가 아니라 업무(무엇을 하는가)와 데이터 경계(
 - 로컬 Elasticsearch 9.6.0 환경에서 여러 역할을 합쳤을 때 문서와 필드가 보이는 범위도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 권한의 세 층
 
 ```mermaid
@@ -156,6 +158,15 @@ Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access2.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**부서별 접근 범위는 실제 사용자의 계정으로 확인하세요.**
+
+Space에서 대시보드를 숨겨도 다른 role로 같은 인덱스를 읽을 수 있습니다. 권한 담당자는 허용한 문서와 제외한 문서를 각각 조회하고, 둘 다 보이면 role 매핑을 다시 검토하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

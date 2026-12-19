@@ -22,6 +22,8 @@ shard 수와 크기, bulk 크기를 정하는 기준과, 잘못 정했을 때 �
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB)에서 했습니다. 기획 단계에서는 3노드 구성을 생각했지만, 이번에는 노드 사이 분산이 아니라 shard와 요청 수가 만드는 비용만 측정했습니다. 절대값보다 조건 사이의 비율을 보세요. 실험 코드와 결과는 [`labs/data/shards-and-bulk/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk)에 있습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## Shard가 비용이 되는 지점
 
 shard 하나는 Lucene index 하나입니다([01](../01-segments/#shard는-lucene-index다)). shard마다 segment, mapping, 통계가 따로 있어서, 같은 데이터라도 shard가 많으면 관리 비용이 늘어납니다.
@@ -219,6 +221,15 @@ GET _stats/indexing?level=shards&filter_path=indices.*.shards.*.routing.node,ind
 - 쓰기가 끝난 index는 shrink로 shard 수를 줄이거나, 짧은 기간의 index를 reindex로 합칩니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**Bulk 크기는 실제 문서로 처리량이 더 늘지 않는 지점까지 비교하세요.**
+
+전체 처리량이 낮아도 쓰기가 한 shard에 몰렸다면 요청을 키워도 병목이 남습니다. Shard별 부하가 쏠리면 라우팅부터 확인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

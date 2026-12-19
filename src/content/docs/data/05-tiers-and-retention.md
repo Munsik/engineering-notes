@@ -22,6 +22,8 @@ tier를 나누는 기준, 오래된 데이터를 조회하는 방법, 그때 주
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB, shared cache 1GB)에서 trial 라이선스로 했습니다. snapshot repository는 같은 디스크의 `fs` 타입입니다. S3 repository에서의 첫 조회는 Elastic Cloud Hosted 9.5.5에서 따로 쟀습니다(아래 "S3 repository에서 첫 조회"). 실험 코드와 결과는 [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention)에 있습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## Tier별 역할
 
 | tier | 데이터 | 저장 방식 | replica | 쓰기 |
@@ -271,6 +273,15 @@ Elastic Search Labs의 Deepfreeze 글은 여기서 한 단계 더 나가, reposi
 Elasticsearch에 내장된 기능이 아니라 별도로 돌리는 Python 도구([elastic/deepfreeze](https://github.com/elastic/deepfreeze), Elastic License 2.0)입니다. 블로그 글은 AWS만 지원한다고 적었지만, 2026년 12월 README는 AWS(Glacier, Glacier Deep Archive), Azure(Archive tier), GCP(Archive storage class)를 모두 지원 대상으로 적고 있습니다. 대상 클러스터는 Elasticsearch 8.x, 9.x의 self-managed와 Elastic Cloud Hosted이고 Serverless는 지원하지 않습니다. archive 저장소로 옮긴 데이터를 다시 쓰려면 클라우드 쪽 복원 시간을 기다린 뒤 mount합니다. README에는 Elastic 기술지원 대상이라는 표시가 없으므로, 운영에 쓰기 전에 지원 여부를 Elastic에 확인합니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**오래된 데이터를 옮기기 전에 캐시가 비어 있을 때의 조회 시간을 재세요.**
+
+평소 조회가 드물어도 탐지 룰은 매번 과거 구간을 읽을 수 있습니다. 룰 실행 기한을 넘기면 조회 범위와 tier 배치를 다시 정하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

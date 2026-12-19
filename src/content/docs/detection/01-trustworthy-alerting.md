@@ -22,6 +22,8 @@ alert가 오지 않는다는 사실만으로는 아무것도 알 수 없습니�
 - 로컬 Kibana 9.6.0 환경에서 연속 조건에 따른 최초 경보 지연도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 조용함의 다섯 가지 원인
 
 ```mermaid
@@ -274,6 +276,15 @@ rule을 운영에 올리기 전에 위 다섯 가지를 실제로 일으켜 봅�
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**경보가 조용할 때는 최근 이벤트 한 건을 끝까지 추적하세요.**
+
+데이터가 들어와도 룰 실행이나 통지에서 끊길 수 있습니다. 관제 담당자는 마지막 수집 시각, 실행 이력, 전송 결과 중 확인하지 못한 구간을 인계 기록에 남기세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

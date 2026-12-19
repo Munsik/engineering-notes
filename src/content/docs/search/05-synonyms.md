@@ -22,6 +22,8 @@ sidebar:
 - 로컬 Elasticsearch 9.6.0 환경에서 동의어 20개를 반영하고 다시 불러오는 시간도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 사전과 synonym의 역할
 
 두 가지는 고치는 대상과 반영 방식이 다릅니다.
@@ -314,6 +316,15 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn2.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**동의어를 추가할 때는 새로 찾을 표현과 그대로 유지할 질의를 함께 시험하세요.**
+
+Nori가 만든 토큰이 예상과 다르면 등록한 규칙이 적용되지 않을 수 있습니다. 분석 결과가 맞는데 검색이 그대로라면 캐시 영향도 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

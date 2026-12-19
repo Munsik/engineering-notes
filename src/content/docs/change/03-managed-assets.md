@@ -22,6 +22,8 @@ sidebar:
 - 로컬 Elasticsearch 9.6.0 환경에서 logs@custom 추가·제거 전후의 세대별 매핑도 두 차례 확인했습니다.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## managed 자산은 누가 언제 덮어쓰나
 
 managed 자산을 만들고 갱신하는 곳은 세 군데입니다.
@@ -311,6 +313,15 @@ flowchart TB
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [custom1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom1.json) · [custom2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom2.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**패키지 업데이트 뒤에도 남아야 하는 변환은 지원되는 사용자 정의 지점에 두세요.**
+
+관리 대상 pipeline은 교체될 수 있습니다. 담당자는 업데이트 전후에 같은 이벤트를 넣고 필드가 사라지면 `@custom`이 호출되는 경로부터 확인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |
