@@ -7,7 +7,7 @@ import sys
 
 here = Path(__file__).resolve().parent
 study, directory = sys.argv[1:]
-if study not in {"boundaries", "contracts", "lazy", "counting"} or not __debug__:
+if study not in {"boundaries", "contracts", "lazy", "counting", "deletes", "snapshots"} or not __debug__:
     raise ValueError(study)
 work = Path(directory).resolve()
 plugin = Path("analysis-nori-9.6.0.zip")
@@ -20,6 +20,10 @@ if study == "lazy":
     key = '"-e", "node.name=review",'
     assert code.count(key) == 1
     code = code.replace(key, key + '\n                 "-e", "node.roles=master,data,ingest,remote_cluster_client",')
+if study == "snapshots":
+    key = '"-e", "node.name=review",'
+    assert code.count(key) == 1
+    code = code.replace(key, key + '\n                 "-e", "path.repo=/usr/share/elasticsearch/data/snapshots",')
 (work / "cluster.py").write_text(code)
 shutil.copyfile(here / study / "cases.py", work / "cases.py")
 subprocess.run([sys.executable, "-B", "cluster.py", "capture"], cwd=work, check=True)

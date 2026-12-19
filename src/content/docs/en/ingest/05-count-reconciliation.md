@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 0d1ed05460ad09c3765a2ffe49b615dc9310c153
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -134,6 +134,8 @@ FROM logs-lab.syslog-*
 ```
 
 Sequence numbers start at 1, so grouping by `labels.seq - 1` makes the blocks 1 to 1000, 1001 to 2000 and so on. Grouping by `labels.seq / 1000` makes the first block (1 to 999) and the last sequence number always look incomplete (checked in the lab). If the sent range is not a multiple of 1000, the last block is naturally incomplete. With the same lab data, only block 5 comes out, and its first sequence number is 5301, which tells you 5001 to 5300 are missing.
+
+An empty result can still hide a gap. In [two runs on 9.6.0 with blocks of three](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting), the expected range was 1–12. We repeated 2 and omitted 7–9. After deduplication, blocks 0, 1 and 3 each contained three entries. Filtering for `present < 3` would miss block 2 entirely. Build a list of expected block IDs and counts from the sender and fill absent IDs with zero before comparing.
 
 `COUNT_DISTINCT` is approximate and loses accuracy with many values. That is why the queries above group by sequence number first and then count rows (`COUNT(*)`) and use `SUM(CASE(...))`. Use per-sequence grouping at test scale, and the count comparison below for production data.
 

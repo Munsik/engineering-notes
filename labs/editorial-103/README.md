@@ -105,3 +105,7 @@ git -C "$work/trec_eval" checkout --detach 5a3423cf19024371c2ca8c666ac70d83b4a36
 make -C "$work/trec_eval" trec_eval
 python3 -B ranking.py "$work/trec_eval/trec_eval"
 ```
+
+## Deleted documents and snapshot files
+
+[Deleted counts](deletes/) compare two delete responses with the counts on a refreshed shard. [Incremental snapshots](snapshots/) compare two consecutive requests to merge to a single segment. Each study used two new isolated clusters. The first adds 21 requests per run and the second adds 24. Check the archives with `python3 -B deletes/verify.py` and `python3 -B snapshots/verify.py`. Each study includes the fresh capture command and explains what the measurements cannot establish.

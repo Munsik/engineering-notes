@@ -1,13 +1,17 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 0d1ed05460ad09c3765a2ffe49b615dc9310c153
 sidebar:
   label: 10. Operating loop
   order: 10
 ---
 
 Raising the threshold cuts the page count. Did it also hide a real incident? Match the suppressed cases to earlier investigations before deciding whether to keep the change. Flag gaps from [stalled jobs](../06-operations/) and keep evidence of the action taken, such as the [manufacturing approval record](../09-manufacturing-aiops/).
+
+:::note[Correction · December 19, 2026]
+The completion rate assumes at most one matching verdict per alert. I added a check for duplicate matches.
+:::
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. I checked the official documentation and API reference again in November 2026.
@@ -251,6 +255,8 @@ FROM .alerts-ml.anomaly-detection.alerts-default
        tp_ratio = CASE(decided > 0, ROUND(tp * 100.0 / decided, 1), null),
        undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)
 ```
+
+Check the denominator before using the rate. We [joined three synthetic alerts to two verdicts on 9.6.0](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting), then duplicated one verdict. In both runs the join grew from three to four rows, and labeled rows rose from two to three. The apparent completion rate went from 2/3 to 3/4 even though only two alerts had a decision. Compare row counts before and after the join. If the lookup holds a history, retain only the verdict in effect for each alert ID at the reporting cutoff.
 
 `kibana.alert.anomaly_score` on an alert document collects a value every time the alert is updated, so it becomes an array. In the lab, one alert held the same value four times. Use `MV_MAX(kibana.alert.anomaly_score)` when you sort or filter by score.
 

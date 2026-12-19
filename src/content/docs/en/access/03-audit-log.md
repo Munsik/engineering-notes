@@ -1,7 +1,7 @@
 ---
 title: "Tracing data access with Elasticsearch and Kibana audit logs"
 description: "Run a test search and a permission change, then compare both audit logs. Check what sensitive data a request body could expose before logging it."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: 0d1ed05460ad09c3765a2ffe49b615dc9310c153
 sidebar:
   label: 03. Audit logs
   order: 3
@@ -9,9 +9,13 @@ sidebar:
 
 An auditor wants to know who saw a particular document. You have a sign-in event and a search request. Can you establish that the response included the document? That distinction determines what to log and how long to keep it.
 
+:::note[Correction · December 19, 2026]
+The earlier query labeled expanded rows as events. It now reports matching rows and rows without a request ID separately.
+:::
+
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026. How to enable it changed in 9.5, so both are described.
-- I turned on Elasticsearch audit in an Elastic Cloud Hosted 9.5.5 lab and checked it against real events. I enabled audit with `PUT _cluster/settings` and set the deployment itself as the Logs and metrics destination. All four audit queries ran against those events. I produced the authentication failures by entering wrong passwords on the Kibana login page. Kibana audit was not turned on. The requests I ran are in [`labs/access/03-audit-log.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console).
+- I turned on Elasticsearch audit in an Elastic Cloud Hosted 9.5.5 lab and checked it against real events. I enabled audit with `PUT _cluster/settings` and set the deployment itself as the Logs and metrics destination. The original four queries ran against those events. The revised aggregation below was tested separately with synthetic fields on 9.6.0. I produced the authentication failures by entering wrong passwords on the Kibana login page. Kibana audit was not turned on. The current examples are in [`labs/access/03-audit-log.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console).
 
 The [self-managed matrix](https://www.elastic.co/subscriptions) excludes both Elasticsearch and Kibana audit logging from Basic. For ECH, check the [deployment steps](https://www.elastic.co/docs/deploy-manage/security/logging-configuration/enabling-audit-logs) and your subscription.
 :::
@@ -127,13 +131,15 @@ FROM logs-elasticsearch.audit-*
 | WHERE @timestamp > NOW() - 7 days AND event.action == "access_granted"
 | MV_EXPAND elasticsearch.audit.indices
 | WHERE elasticsearch.audit.indices LIKE "logs-hr-*"
-| STATS requests = COUNT_DISTINCT(elasticsearch.audit.request.id), events = COUNT(*) BY user.name
+| STATS requests = COUNT_DISTINCT(elasticsearch.audit.request.id), matched_rows = COUNT(*), missing_rows = COUNT(*) WHERE elasticsearch.audit.request.id IS NULL BY user.name
 | SORT requests DESC
 ```
 
 `elasticsearch.audit.indices` holds several values when one request touches several indices. ES|QL functions return `null` on multivalued fields unless documented otherwise ([Multivalued fields](https://www.elastic.co/docs/reference/query-languages/esql/esql-multivalued-fields)), so expand the field with `MV_EXPAND` before filtering.
 
-Counting events gives a number far above the number of requests. One ES|QL query run from Kibana records separate events for the field lookups (`field_caps`, `resolve_fields`), the shard lookup (`search_shards`) and the data read (`esql/data`), and the same action is often recorded once at the REST layer and once at the transport layer. In the lab, one user had 170 events that grouped into 60 requests by `request.id`. Count events without a `request.id` separately. Estimate distinct requests only among events with IDs. For a complete audit, reconcile them with the original ID list. `COUNT_DISTINCT` is approximate, but with the default setting it is close to exact up to about 3,000 values ([COUNT_DISTINCT](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct)).
+One event matching two indices contributes twice to `matched_rows`. In [two runs with four synthetic events on 9.6.0](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting), each run returned five matching rows. One lacked a request ID. The other four covered two distinct IDs. The aggregation cannot tell us which request the unassigned row belongs to.
+
+The default precision threshold for [COUNT_DISTINCT](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct) is 3,000. Counts below it can still be approximate. For a full audit, reconcile the IDs against the original request list and investigate events without IDs separately.
 
 ```sql
 // Permission changes (users, roles, role mappings, API keys)
