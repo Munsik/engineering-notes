@@ -79,7 +79,7 @@ FROM traces-agent_builder.otel-notes-96
 
 위 query는 대화별 분포를 구합니다. [별도 합계 query](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/queries.console)로 chat span 462건의 입력 3,051,226토큰과 출력 65,256토큰을 더하면 3,116,482토큰입니다. 실행 기록의 `ai.agent` 사용량 합계와 일치했습니다. 실제 청구액은 확인하지 않았습니다.
 
-[대화별 집계](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json)는 150건, 중앙값 20,217.5토큰, 최댓값 117,721토큰입니다. 별도 인자 오류 시험에서도 117,721토큰이 관측됐습니다. 원본 요약에는 두 집계의 대화 ID 목록이 없어 같은 대화인지 확인할 수 없습니다. 이 중앙값을 정상 대화만의 기준으로 쓰지 마세요.
+[저장된 요약](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json)에는 agent 실행이 146건인데 대화는 150건입니다. 최댓값 117,721토큰은 인자 오류 시험에도 등장합니다. 12월 19일에는 원래 trace 스트림을 조회할 수 없어 대화 ID를 맞춰 볼 수 없었습니다. 중앙값 20,217.5토큰이 정상 대화를 대표하는지 확인할 수 없으므로 임계값을 정할 때는 제외하세요. 같은 시간대의 대화를 성공과 실패로 나눠 다시 집계해야 합니다.
 
 ## 일부러 실패시키기
 
@@ -161,7 +161,9 @@ POST kbn:/s/notes-96/api/alerting/rule/notes-96-tool-fail
 - 첫 5회 실행에서 새 경보는 1건이었습니다. 매분 조건이 맞고 매 실행마다 동작을 예약한다면 한 시간에 60번의 실행 기회가 있습니다. 실제 발송 건수는 수신 기록으로 확인해야 합니다.
 - alert reason 문구는 일치한 행 수를 셉니다. tool 실패 2건이 한 행으로 묶여 있어서 reason에는 1로 나왔습니다. 실패 건수는 query 결과의 `failures` 값을 action 메시지에 넣어야 보입니다.
 
-마지막 도구 오류 시각은 00:39:57이었고 경보는 00:47에 시작했습니다. [실행 원본](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json)에는 `active-instance`가 53번 남았고, 오류가 1시간 조회 구간을 벗어난 뒤 첫 실행인 01:40:05에 복구됐습니다. 대화별 토큰 경보도 1분 뒤 복구됐습니다. 조회 구간이 1시간이라도 경보가 열린 시간은 첫 일치 시각과 마지막 오류 시각에 따라 달라집니다.
+12월 19일 ECH 9.6.0에서 [규칙 ID별로 이벤트를 다시 집계했습니다](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/recheck-9.6.0.json). 15일 00:46부터 01:43 직전까지(UTC) 도구 오류 규칙은 활성 53회, 대화 토큰 규칙은 활성 54회였습니다. 두 규칙 모두 신규와 복구가 각각 한 번이었고, 경보 문서의 시작과 종료 시각은 [당시 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json)과 밀리초까지 일치했습니다.
+
+도구의 마지막 오류는 00:39:57에 발생했고 경보는 00:47에 열렸습니다. 경보 문서의 종료 시각은 01:40:05.921이지만 복구 이벤트가 기록된 시각은 01:40:06.908입니다. 경보가 열린 시간은 경보 문서의 시작과 종료 필드로 계산하세요. 두 기록의 차이 987밀리초로는 통지 지연을 알 수 없습니다. 이 실험에는 통지 동작이 없었습니다.
 
 실패마다 대응해야 한다면 원래 이벤트 ID와 수신 기록을 맞춰 보세요. 상태가 바뀔 때만 알리면 이미 열린 경보에 합쳐진 오류를 놓칠 수 있습니다. 반대로 매번 알리면 같은 오류가 반복될 수 있습니다. 조회 구간을 실행 간격보다 짧게 줄이면 사이에 빈틈이 생깁니다.
 
@@ -173,7 +175,7 @@ GenAI Settings의 Agent Builder Traces에서 space마다 `[Elastic] Agent Builde
 
 ![Agent Builder Overview dashboard 위쪽. 입력 토큰 3,255,634, 출력 66,821, LLM 요청 487건과 모델별 토큰 추이가 보입니다.](../../../assets/search/agent-traces-dashboard-tokens.jpg)
 
-dashboard의 모델 요청 수는 487건이었습니다. 앞의 3일 조회 조건에서 센 chat span 462건과 25건 차이가 납니다. 두 집계의 조회 구간이 달라 차이 전체를 오류 시험에 귀속할 수 없습니다. 같은 시간 범위로 다시 조회한 뒤 호출 ID를 대조해야 합니다. dashboard에서 대화 150건의 처리 시간은 평균 6.40초, p95 8.05초, 최대 49.40초였습니다.
+dashboard의 모델 요청 수는 487건이었습니다. 앞의 3일 조회 조건에서 센 chat span 462건과 25건 차이가 납니다. 두 집계의 조회 구간이 달라 차이 전체를 오류 시험에 귀속할 수 없습니다. 남은 로그는 trace ID 4개에 걸친 20건입니다. 이 로그로는 차이 25건을 복원할 수 없습니다. trace 스트림을 정리하기 전에 조회 구간과 요청별 호출 ID를 남겨 두세요. dashboard에서 대화 150건의 처리 시간은 평균 6.40초, p95 8.05초, 최대 49.40초였습니다.
 
 ![같은 dashboard의 Agent Execution과 Tool 영역. agent는 custom-로 시작하는 hash로 나오고, tool span 186건 중 오류 2건, 성공률 98.9%가 보입니다.](../../../assets/search/agent-traces-dashboard-agent-tool.jpg)
 

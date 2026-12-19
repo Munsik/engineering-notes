@@ -76,7 +76,7 @@ FROM traces-agent_builder.otel-notes-96
 
 The query above computes conversation statistics. A [separate total](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/queries.console) across 462 chat spans gave 3,051,226 input and 65,256 output tokens, or 3,116,482 in all. This matched the recorded `ai.agent` usage. We did not check a bill.
 
-The [conversation summary](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) lists 150 conversations, a median of 20,217.5 tokens and a maximum of 117,721. A separate invalid-argument test also recorded 117,721 tokens. The summaries lack the IDs needed to establish that the two records refer to the same conversation. Do not use this median as a baseline for successful conversations.
+The [archived summary](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) lists 146 agent executions but 150 conversations. Its maximum of 117,721 tokens also appears in an invalid-argument test. The original trace stream was unavailable on December 19. We could not match the conversation IDs or establish that the median of 20,217.5 tokens describes successful conversations. Exclude that figure when setting a threshold. Group new measurements by outcome over one fixed window.
 
 ## Failing on purpose
 
@@ -156,7 +156,9 @@ The official documentation says ES\|QL rules have no option to exclude matches f
 - The first 5 runs created one alert. A match every minute with actions scheduled on every run would give 60 opportunities in an hour. Only delivery records can establish how many messages arrived.
 - The alert reason text counts matching rows. The 2 tool failures were grouped into one row, so the reason said 1. To see the failure count, put the `failures` value from the query result into the action message.
 
-The final tool error occurred at 00:39:57 and the alert opened at 00:47. The [run record](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) shows 53 `active-instance` events and recovery at 01:40:05, the first check after the error left the one-hour window. The conversation token alert recovered a minute later. The time an alert stays open depends on the first match and the last error, even with a fixed lookback.
+On December 19 we [recounted the retained events](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/recheck-9.6.0.json) by rule ID in ECH 9.6.0. Between 00:46 and 01:43 UTC on December 15, the tool rule recorded 53 active events and the token rule recorded 54. Each opened once and recovered once. The alert documents matched the [original record](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) to the millisecond.
+
+For the tool rule, the last error occurred at 00:39:57 UTC. The alert opened at 00:47 and ended at 01:40:05.921. The recovery event was logged at 01:40:06.908. Use the alert start and end fields to measure how long the alert stayed open. The 987 ms difference between the two timestamps cannot tell you how long a notification took to arrive. We configured no notification action.
 
 If each failure needs a response, reconcile source event IDs with delivery receipts. Sending only on status changes can hide errors folded into an open alert. Sending on every run can repeat the same error. A lookback shorter than the check interval leaves gaps.
 
@@ -166,7 +168,7 @@ In GenAI Settings, under Agent Builder Traces, you can install the `[Elastic] Ag
 
 ![Top of the Agent Builder Overview dashboard. It shows 3,255,634 input tokens, 66,821 output tokens, 487 LLM requests, and token trends by model.](../../../../assets/search/agent-traces-dashboard-tokens.jpg)
 
-The dashboard recorded 487 model requests, 25 more than the 462 chat spans in the three-day query. The windows differ, so the gap cannot be attributed to the error tests alone. Align the windows and compare call IDs first. For the dashboard’s 150 conversations, latency averaged 6.40 seconds, with a p95 of 8.05 seconds and a maximum of 49.40 seconds.
+The dashboard recorded 487 model requests, 25 more than the 462 chat spans in the three-day query. The windows differ, so the gap cannot be attributed to the error tests alone. The 20 remaining log records across four trace IDs cannot reconstruct the 25 calls. Save the query bounds and a call ID for each request before removing the trace stream. For the dashboard’s 150 conversations, latency averaged 6.40 seconds, with a p95 of 8.05 seconds and a maximum of 49.40 seconds.
 
 ![The Agent Execution and Tool areas of the same dashboard. Agents appear as hashes starting with custom-, and the tool panel shows 2 errors out of 186 tool spans, a 98.9% success rate.](../../../../assets/search/agent-traces-dashboard-agent-tool.jpg)
 
