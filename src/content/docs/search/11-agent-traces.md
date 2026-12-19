@@ -22,9 +22,9 @@ Agent Builder는 실행마다 OpenTelemetry trace를 남깁니다. 아래는 10�
 
 [핵심 판단](#key-takeaway)
 
-## 결론부터
+<span id="결론부터"></span>
 
-실험 결과를 운영 판단으로 옮기면 이렇습니다. 근거는 각 절에 있습니다.
+## 실패 유형별로 남은 기록과 알림
 
 1. **agent의 실패는 응답 코드로 알 수 없습니다.** tool이 없는 index를 읽어 실패해도 API는 200, agent span은 Ok였고, agent는 "index가 없습니다"라고 답했습니다. 실패를 알려면 응답이 아니라 trace의 span 상태를 봐야 합니다. ([일부러 실패시키기](#일부러-실패시키기))
 2. **tool span 알림만으로는 부족합니다. chat span 기준 알림을 같이 겁니다.** 실패 종류마다 trace에 남는 곳이 달랐습니다. 실행 중 tool 오류는 tool span에, 모델이 tool 인자를 잘못 만든 오류는 chat span에만 남았고, 요청 거부는 trace가 아예 없었습니다. 공식 문서의 tool 실패 알림 예제는 실행 중 오류는 잡았지만 인자 오류 두 번은 모두 놓쳤습니다. tool span 알림에 chat span 오류와 대화별 토큰 알림을 더하면 trace에 남는 두 가지를 다 잡고, 요청 거부는 호출하는 쪽 로그에서 봅니다. ([공식 예제 알림을 이 trace에 걸면](#공식-예제-알림을-이-trace에-걸면))
