@@ -50,8 +50,8 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | alert 이후 조사와 판단까지 자동화할 수 있나 | alert rule에서 Workflow를 호출해 근거를 모으고, AI로 1차 분류한 뒤 담당자 판단을 받아 후속 조치까지 이을 수 있습니다. | [09](09-manufacturing-aiops/#alert에서-workflow로-ai-분석과-사람의-판단) |
 | alert가 쌓이는데 아무도 안 본다 | 판정이 job으로 돌아가지 않아서입니다. 등급과 담당을 정하고, 판정을 집계할 수 있는 곳에 남기고, 반복되는 오탐을 custom rule과 filter list로 되돌립니다. | [10](10-operating-loop/) |
 | 운영 중에 custom rule을 바꾸면 언제부터 적용되나 | 열린 job에서 바꿔도 다음 bucket부터 반영됩니다. 이미 만들어진 결과는 그대로 남습니다. | [10](10-operating-loop/#변경-반영-시점) |
-| job이 수백 개면 ML node를 어떻게 잡나 | node당 열린 job은 512개가 상한이라 메모리보다 먼저 닿을 수 있습니다. job 수가 한계라면 node를 키우지 말고 대수를 늘리고, 같은 지표는 partition job으로 묶습니다. | [11](11-many-jobs/) |
-| API로 만든 job이 Kibana에 안 보인다 | Kibana saved object가 없어서입니다. 만든 직후 ML saved objects sync API를 부릅니다. 부르기 전에는 anomaly detection rule도 job을 찾지 못합니다. | [11](11-many-jobs/#api로-만든-job은-kibana에-바로-보이지-않는다) |
+| job이 수백 개면 ML node를 어떻게 잡나 | 노드별 작업 수 한도와 가용 메모리를 대조합니다. 자리가 부족하면 노드 추가나 partition 통합을 시험합니다. 한 대가 빠진 상황도 확인합니다. | [11](11-many-jobs/) |
+| API로 만든 job이 Kibana에 안 보인다 | 사용할 Space와 권한을 확인합니다. `simulate=true`로 누락된 객체를 확인하고 즉시 동기화할지 결정합니다. | [11](11-many-jobs/#api로-만든-job은-kibana에-바로-보이지-않는다) |
 | 운영에서 꼭 챙길 것 | 학습 기간, model memory, 늦게 들어오는 데이터, alert rule과 job health rule 한 쌍, 이벤트와 DST calendar, 결과와 snapshot retention입니다. | [06](06-operations/) |
 
 ## 읽는 순서

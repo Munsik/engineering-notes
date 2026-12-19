@@ -31,7 +31,7 @@ Elasticsearch 실험과 별도로 [Linux 루프백 수신 시험](../../labs/edi
 - [검색 10·11](../../labs/editorial-103/verify.py)에서 정답 수의 변동과 알림 기록, 입력 토큰을 다시 계산했다. [저장된 집계](../../labs/search/agent-traces/results/ech-9.6.0.json)의 3일 조회 결과와 13시간 대시보드 수치는 개별 요청 ID로 연결할 수 없다. 두 값의 차이를 특정 모델이나 과금으로 설명하는 문장을 삭제했다. 통지 전송과 실제 청구액은 확인하지 않았다.
 - [검색 12](../../labs/editorial-103/ranking.py)는 원래 정답 목록과 두 회차 순위를 NIST 구현으로 채점했다. 36개 질의의 평균을 방식 4개, K 4개, 지표 4개, 회차 2개로 비교한 128개 값이 허용 오차 0.000051 이내였다. 검색·재정렬·모델 추론을 새로 수행하거나 정답 목록을 재판정한 결과는 아니다.
 - 각 글의 한영 외부 Markdown 링크 집합은 일치했다. GitHub 외 467개 기본 URL 중 461개는 직접 요청에서 HTTP 200이었다. 나머지 여섯 주소는 403을 반환해 별도 경로로 원문 공개 범위를 확인했다. 접근 제한을 우회하거나 구독자용 본문을 확인했다고 가정하지 않았다.
-- 이 저장소의 파일과 디렉터리 링크 420개를 Git 객체와 대조했다. 커밋이 지정된 191개는 지정한 리비전에서 확인했다. main을 가리키는 229개는 이번 변경이 들어간 뒤의 경로를 검사했으므로 병합 전 공개 여부와 구분한다. Actions 링크 1개는 파일 경로 집계에서 제외했다.
+- 이 저장소의 파일과 디렉터리 링크 421개를 Git 객체와 대조했다. 커밋이 지정된 191개는 지정한 리비전에서 확인했다. main을 가리키는 230개는 이번 변경이 들어간 뒤의 경로를 검사했으므로 병합 전 공개 여부와 구분한다. Actions 링크 1개는 파일 경로 집계에서 제외했다.
 
 ### 직접 요청에서 열리지 않은 여섯 출처
 
@@ -121,7 +121,7 @@ Elasticsearch 실험과 별도로 [Linux 루프백 수신 시험](../../labs/edi
 | 08 [한](../../src/content/docs/ml/anomaly-detection/08-hands-on-lab.md) · [영](../../src/content/docs/en/ml/anomaly-detection/08-hands-on-lab.md) | [Tutorial: Getting started with anomaly detection](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) | 샘플 job의 데이터셋과 구성 경로를 대조했다. 샘플 조회와 ML 구독 조건을 분리했다. |
 | 09 [한](../../src/content/docs/ml/anomaly-detection/09-manufacturing-aiops.md) · [영](../../src/content/docs/en/ml/anomaly-detection/09-manufacturing-aiops.md) | [Metric functions](https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions) | metric 함수는 bucket 단위로 값을 집계한다. 예시 설비의 경보를 실제 설비 관측으로 확대하지 않았다. |
 | 10 [한](../../src/content/docs/ml/anomaly-detection/10-operating-loop.md) · [영](../../src/content/docs/en/ml/anomaly-detection/10-operating-loop.md) | [Description](https://www.elastic.co/docs/reference/query-languages/esql/commands/lookup-join) | LOOKUP JOIN에서 한 행에 여러 문서가 일치하면 결과 행이 늘어난다. 경보 ID 중복을 분리한다. |
-| 11 [한](../../src/content/docs/ml/anomaly-detection/11-many-jobs.md) · [영](../../src/content/docs/en/ml/anomaly-detection/11-many-jobs.md) | [General machine learning settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings) | 노드별 max_open_jobs 상한과 기본값 512를 확인했다. 동시 기동 수와 메모리 한계는 별개다. |
+| 11 [한](../../src/content/docs/ml/anomaly-detection/11-many-jobs.md) · [영](../../src/content/docs/en/ml/anomaly-detection/11-many-jobs.md) | [General machine learning settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings) | 노드별 max_open_jobs 상한과 기본값 512를 확인했다. 동시 기동 수와 메모리 한계는 별개다. [업그레이드 모드](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-set-upgrade-mode)의 기본 30초와 호출 도구의 45초를 구분했다. [동기화](https://www.elastic.co/docs/api/kibana/operation/operation-mlsync)는 자동으로도 실행된다. simulate=true는 미리보기다. |
 
 ### 운영
 

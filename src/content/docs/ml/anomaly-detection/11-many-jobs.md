@@ -13,7 +13,7 @@ sidebar:
 재시작 직후 일부 이상 탐지 작업이 열리지 않습니다. 노드에 여유 메모리가 보여도 한 번에 여는 작업 수나 배치 조건이 걸림돌일 수 있습니다. 증설 전에 어느 제한이 먼저 작동했는지 확인해 봅니다. [모델 메모리 산정](../03-memory-and-scale/)은 배치 가능성을 확인하는 첫 단계입니다.
 
 :::note[기준]
-- Elasticsearch, Kibana 9.x 기준입니다. 공식 문서와 설정 reference는 2026년 11월에 다시 확인했습니다.
+- Elasticsearch와 Kibana 9.x 기준입니다. 노드별 작업 수, 업그레이드 모드와 동기화 API의 조건은 2026년 12월 19일에 다시 확인했습니다.
 - 기존 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. ML 전용 node는 32GB 1대이고, ML autoscaling이 켜져 있습니다. 실험 전부터 다른 job 13개가 열려 있었습니다.
 - 실험 스크립트는 [`labs/anomaly-detection/many-jobs/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/many-jobs)에, 데이터 생성기는 [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop)에 있습니다.
 - 측정 범위는 node 1대, job 600개까지입니다. 그보다 큰 규모는 확인하지 못했습니다.
@@ -44,18 +44,18 @@ Elastic Cloud Hosted에서는 이 중 일부를 바꿀 수 없습니다. lab에�
 
 datafeed 없이 `count` detector 하나만 둔 job을 600개 만들고, 25개씩 동시에 열었습니다. ML node의 ML 메모리 한도는 23.8GB였고, 기존 job 13개가 9.6GB를 쓰고 있었습니다.
 
-| 단계 | 연 job | 모두 붙을 때까지 | ML 메모리 사용 |
+| 단계 | 열기를 요청한 범위 | 관찰한 할당 결과 | ML 메모리 사용 |
 | --- | --- | --- | --- |
 | 1 | 1에서 100번 | 약 16초 | 9.9GB |
 | 2 | 101에서 300번 | 65초 시점에 모두 붙어 있음(중간 시각은 못 잼) | 17.3GB |
-| 3 | 301에서 500번 | 499번까지 약 56초, 500번은 붙지 않음 | 22.4GB |
-| 4 | 501에서 600번 | 붙지 않음 | 22.4GB |
+| 3 | 301에서 500번 | 약 56초에 시험 작업 499개 할당, 1개 대기 | 22.4GB |
+| 4 | 501에서 600번 | 추가 할당 0개, 누적 대기 101개 | 기록 없음 |
 
 ![Stack Management의 Machine Learning Overview. Nodes 영역에 ML node 1대(32GB)의 메모리 사용 막대가, 아래 Anomaly Detection Jobs 영역에 전체 562개, 열린 job 493개가 보입니다.](../../../../assets/ml-ad/many-jobs-ml-overview.jpg)
 
 Stack Management의 **Machine Learning Overview**에서 node별 메모리 사용과 열린 job 수를 한 화면에 볼 수 있습니다. 위 화면은 시험용 job 480개를 열어 둔 상태입니다(기존 job 13개 포함 493개).
 
-3단계에서 node의 열린 job이 기존 13개를 합쳐 정확히 512개가 됐고, 그 뒤 job은 모두 `opening` 상태로 남았습니다. 메모리는 1.4GB 남아 있었으니, 먼저 닿은 한계는 메모리가 아니라 node당 job 수였습니다.
+3단계에서 기존 13개와 시험 작업 499개를 합해 512개가 찼습니다. 600개 중 101개가 기다린 이유를 설명할 수 있습니다. 병렬로 열었고 기록에는 개수만 남아 있어 어느 ID가 먼저 대기했는지는 모릅니다.
 
 ### 자리가 없을 때 남는 메시지
 
@@ -68,7 +68,7 @@ Job requires at least [26mb] free memory on a machine learning node to run; [0b]
 The current total capacity for ML [total: 23.7gb, largest node: 23.7gb].
 ```
 
-메시지는 메모리가 0이라고 말하지만 실제로는 1.4GB가 남아 있었습니다. 이 메시지의 여유 메모리는 job 수 한도에 닿은 node를 빼고 계산합니다. 남은 ML node 가운데 여유 메모리가 가장 큰 값을 보여 주는데, 남은 node가 없으면 0이 됩니다(Elasticsearch 9.5.5 소스 `JobNodeSelector.java`의 `currentCapacityAndMaxFreeMemory`). 이 audit 메시지는 lazy node를 기다리는 할당 상태에서만 남습니다(`AbstractJobPersistentTasksExecutor.java`). ML autoscaling을 켠 ECH가 이 경우입니다. lazy node가 없는 cluster에서는 `assignment_explanation`에 node별 이유가 나오고, 한도에 닿은 node는 `This node is full`로 표시됩니다(`JobNodeSelector.java`). 이 메시지만 보고 `model_memory_limit`을 줄이거나 메모리를 늘려도 job은 열리지 않습니다. 열린 job 수부터 셉니다.
+3단계 한도 23.8GB와 사용량 22.35GB의 차이는 약 1.45GB입니다. 표시값을 뺀 결과라 실제로 새 작업에 할당할 수 있는 양과는 다릅니다. 메시지의 `[0b]`만 보고 메모리가 소진됐다고 판단하면 노드당 작업 수 한도를 놓칠 수 있습니다. 먼저 노드별 할당 건수와 대기 사유를 확인합니다.
 
 ```json
 GET _ml/anomaly_detectors/_stats?filter_path=jobs.job_id,jobs.state,jobs.node.name
@@ -87,13 +87,15 @@ GET _autoscaling/capacity
 required total memory: 35715448832 (current: 34355544064)
 ```
 
-판단 이유에는 대기 중인 job 수가 나오지만, 요청하는 값은 메모리입니다. 기다리는 job이 필요로 하는 메모리를 더해 node 크기나 전체 메모리를 요청합니다. node 크기가 커지는 방향으로 늘면 node당 512개 한도는 그대로라 job 수 문제는 풀리지 않습니다. job 수가 한계라면 ML node 수가 늘어야 합니다. lab에서는 10분 넘게 기다려도 node가 늘지 않았습니다. 배포의 ML autoscaling 최대 크기에 이미 닿았는지는 확인하지 못했습니다.
+대기열 때문에 메모리 증설을 요청한 기록입니다. 10분 안에 ML 노드가 추가되지는 않았습니다. 배포의 자동 확장 상한에 도달했는지는 확인하지 못했습니다. 노드 한 대의 메모리만 늘려도 작업 수 상한은 그대로입니다.
 
-job이 수백 개가 될 환경이라면 ML node 크기를 키우기보다 여러 대로 나누는 편이 맞습니다. node 1대에 job 512개가 상한이므로, 1,000개를 열려면 node가 최소 2대 필요합니다. 장애에 대비해 한 대를 잃어도 나머지에 다 들어가게 하려면 3대가 필요합니다.
+예를 들어 각 노드가 512개를 받을 수 있고 다른 작업이 없다면 1,000개를 열기 위한 최소치는 두 대입니다. 한 대 장애까지 고려하면 최소 세 대입니다. 실제 설정이 더 낮거나 메모리가 먼저 부족하면 이 계산으로는 충분하지 않습니다.
 
-### 다시 열 때가 처음보다 느렸다
+<span id="다시-열-때가-처음보다-느렸다"></span>
 
-모든 job을 닫았다가 480개를 다시 열자 모두 붙는 데 132초가 걸렸습니다. 처음 40초 동안은 초당 1개 정도였고, 그 뒤 초당 5개 정도로 빨라졌습니다. 처음 열 때보다 느린 이유는 확인하지 못했습니다. 재시작 계획에는 "job 수백 개가 다시 붙는 데 몇 분"을 넣어 두는 게 안전합니다.
+### 다시 열 때 요청 종료와 할당 완료
+
+480개를 다시 열 때 요청은 49.7초에 끝났고 480개가 모두 할당된 것을 확인한 시점은 132초였습니다. 최초 실행은 단계별로 작업 수가 달랐습니다. 이 결과로 재시작이 몇 배 더 느리다고 계산할 수 없습니다. 작업 계획에는 마지막 할당과 데이터 처리 재개를 따로 확인하는 절차를 둡니다.
 
 <span id="묶을까-나눌까"></span>
 
@@ -103,8 +105,10 @@ job 수를 가장 확실하게 줄이려면 같은 분석을 job 하나에 묶�
 
 | 구성 | job 수 | model_bytes 합계 |
 | --- | --- | --- |
-| host마다 job 하나 (`term` query로 host 하나씩) | 50 | 1,280.8MB (job 하나 25.6MB) |
-| `partition_field_name: host.name` job 하나 | 1 | 28.0MB |
+| host마다 job 하나 (`term` query로 host 하나씩) | 50 | 합계 기록 1,280.8 MB (예시 1개 25.6 MiB) |
+| `partition_field_name: host.name` job 하나 | 1 | 28.0 MiB |
+
+9.5.5 요약에서 합계는 `_mb`로 끝나는 필드에 기록됐습니다. 개별 50개의 바이트 값과 환산식은 남아 있지 않습니다. 예시 한 개와 partition 작업만 바이트 단위로 검산할 수 있습니다. 배율은 아래 9.6.0 원본으로 계산합니다.
 
 위 ECH 9.5.5 표는 한 번 잰 기록입니다. 12월 18일에는 9.6.0에서 지연 값을 똑같이 맞춰 ECH와 로컬에서 두 번씩 비교했습니다. host 50대에 각 4,032건, 총 201,600건입니다. 15분 `high_mean` job을 매번 새로 만들고 두 번째에는 순서를 뒤집었습니다.
 
@@ -129,24 +133,26 @@ job 수를 가장 확실하게 줄이려면 같은 분석을 job 하나에 묶�
 
 ## job을 코드로 관리할 때
 
-job이 수백 개면 Kibana에서 손으로 만들 수 없습니다. 정의를 파일로 두고 API로 배포합니다. 이때 놓치기 쉬운 것이 Kibana 쪽입니다.
+작업 수가 늘어 API로 정의를 배포한다면 Kibana에서 같은 작업을 사용할 수 있는지도 확인합니다.
 
-### API로 만든 job은 Kibana에 바로 보이지 않는다
+<span id="api로-만든-job은-kibana에-바로-보이지-않는다"></span>
 
-Elasticsearch API로 만든 job은 Kibana saved object가 없어서 Machine Learning 화면에 보이지 않습니다. lab에서는 더 큰 문제가 있었습니다. API로 만든 job을 대상으로 anomaly detection rule을 만들자, rule이 실행될 때마다 이렇게 실패했습니다.
+### API로 만든 작업이 보이지 않을 때
+
+ECH 9.5.5에서 API로 만든 작업을 선택한 이상 탐지 규칙에 다음 오류가 남았습니다.
 
 ```text
 No known job with id 'lab-loop-latency'
 ```
 
-Kibana의 sync API를 부르자 job 602개의 saved object가 만들어졌고, 그다음 실행부터 rule이 정상 동작했습니다.
+동기화 기록에는 생성된 이상 탐지 작업 객체가 602개로 나옵니다. 이 수는 실패한 규칙의 개수가 아닙니다. [동기화 API](https://www.elastic.co/docs/api/kibana/operation/operation-mlsync)는 Kibana 시작 시와 이후 주기적으로 실행됩니다. 먼저 해당 Space의 권한과 작업의 공개 범위를 확인합니다. Kibana의 Machine Learning 기능에 `All` 권한이 있으면 기본 Space에서 변경 예정 목록을 아래처럼 확인할 수 있습니다.
 
 ```bash
-curl -X GET "${KIBANA_URL}/api/ml/saved_objects/sync" \
+curl -X GET "${KIBANA_URL}/api/ml/saved_objects/sync?simulate=true" \
   -H "Authorization: ApiKey ${API_KEY}" -H "kbn-xsrf: true"
 ```
 
-공식 문서는 이 sync가 Kibana가 시작될 때와 그 뒤 주기적으로 자동으로 돈다고 설명합니다. 다만 주기를 기다리는 동안 rule이 실패하므로, 배포 스크립트에서 job을 만든 직후에 직접 부르는 게 안전합니다. space를 나눠 쓴다면 `/s/<space_id>/api/ml/saved_objects/sync`로 해당 space에서 부르거나, `update_jobs_spaces` API로 job이 보일 space를 정합니다.
+`simulate=true`는 변경을 적용하지 않습니다. 누락된 객체를 즉시 만들어야 한다면 목록과 범위를 확인한 뒤 이 매개변수를 빼고 실행합니다. 이후 같은 Space에서 작업이 보이는지, 규칙의 다음 실행이 성공하는지 확인합니다.
 
 ### 이름과 group 규칙
 
@@ -172,13 +178,13 @@ job이 수백 개면 rule 하나로 전부 걸지 말고 중요도 group마다 �
 | tier-1 job health | group `tier-1` | datafeed 미시작, memory limit, 데이터 지연, job 메시지 에러 모두 |
 | 나머지 job health | `*`, 제외 `tier-1` | memory limit, job 메시지 에러 |
 
-열린 job 수가 node 한도에 가까워지는 것은 health rule이 보지 않습니다. 열린 job 수를 정기적으로 세서 node 수 × 512의 80%쯤에서 알리게 해 둡니다. 숫자는 예시입니다.
+저는 노드별로 설정된 작업 수 한도와 현재 할당 수를 비교합니다. 클러스터 전체의 평균만 보면 이미 가득 찬 노드가 가려집니다. 장애 때 옮겨야 할 작업 수와 가용 메모리도 함께 봅니다.
 
 ## 업그레이드와 재시작
 
-job이 많을수록 재시작 시간이 길어집니다. 공식 업그레이드 준비 문서는 ML job을 업그레이드 전에 닫았다가 끝난 뒤 여는 것을 선택 사항으로 둡니다. job이 rolling upgrade 중에도 돌 수는 있지만 클러스터 부담이 커지기 때문입니다.
+롤링 업그레이드 중 작업을 계속 실행하면 부하가 생깁니다. 아래는 중지와 재개 시간을 따로 관리하기 위해 업그레이드 모드를 시험한 경우입니다.
 
-job을 하나씩 닫고 여는 대신 upgrade mode를 쓸 수 있습니다. 켜면 모든 job과 datafeed의 task가 멈추고, 새 job을 열 수 없습니다.
+아래 요청은 클러스터 전체의 ML 작업에 영향을 줍니다. 격리된 실습 환경에서만 예제를 실행합니다. 모드를 켜고 상태를 확인한 뒤 마지막 요청으로 해제합니다.
 
 ```json
 POST _ml/set_upgrade_mode?enabled=true&timeout=10m
@@ -188,16 +194,17 @@ GET _ml/info?filter_path=upgrade_mode
 POST _ml/set_upgrade_mode?enabled=false&timeout=10m
 ```
 
-lab에서 열린 job 수를 바꿔 가며 쟀습니다.
+ECH 9.5.5의 [회차별 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json)에는 전환 요청과 재할당 관측이 따로 남아 있습니다.
 
-| 열린 job | 켜는 요청이 끝나기까지 | 끈 뒤 모든 job이 다시 붙기까지 |
+| 열린 작업 | 모드 활성화 요청 | 해제 후 재할당을 확인한 대상과 시간 |
 | --- | --- | --- |
-| 14 | 1.5초 | 약 4초 |
-| 494 | 42.9초 | 96초, 다시 측정했을 때 124초 |
+| 14 | 1.5초 | 전체 14개, 3.6초 |
+| 494 · 1회 | 45초 초과로 도구 시간 초과, 완료 시각 미상 | 480개, 96초 |
+| 494 · 2회 | 42.9초 | 480개, 124초 |
 
-켜져 있는 동안 job은 `opened` 상태 그대로지만 node에서 빠집니다. assignment explanation에 "persistent task cannot be assigned while upgrade mode is enabled."가 남고, ML 메모리 사용은 0이 됩니다. job을 열려고 하면 "Cannot perform cluster:admin/xpack/ml/job/open action while upgrade mode is enabled"로 거부됩니다.
+모드가 켜진 동안 기존 작업의 할당이 보류됐고 새 작업 열기 요청은 거절됐습니다. 494개 중 나머지 14개의 재할당 시각과 데이터 처리 재개 시각은 기록하지 않았습니다.
 
-두 가지를 챙깁니다. 켜는 요청의 기본 timeout은 30초라, job이 수백 개면 시간 안에 끝나지 않을 수 있습니다. timeout을 넉넉히 줍니다. 그리고 끈 뒤 job이 다시 붙는 2분 남짓 동안은 탐지가 멈춰 있습니다. 이 구간은 alert가 오지 않아도 정상이 아닙니다. maintenance window와 작업 공지에 이 시간을 넣어 둡니다.
+[API 기본 시간 제한](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-set-upgrade-mode)은 30초입니다. 첫 회차의 45초는 호출 도구의 한계입니다. 시간 초과 후에는 상태를 조회하세요. 두 번째 회차의 재할당 관측은 첫 회차보다 28초 늦었습니다. 이 차이를 탐지 중단 시간으로 쓰거나 작업 수에 비례해 외삽할 수 없습니다.
 
 ## 판단 기준 요약
 
@@ -212,10 +219,10 @@ lab에서 열린 job 수를 바꿔 가며 쟀습니다.
 
 - job이 늘면 node당 열린 job 수 512가 메모리보다 먼저 한계가 될 수 있습니다. 자리가 없다는 메시지가 메모리를 말해도 열린 job 수부터 셉니다.
 - job 수가 한계라면 ML node를 키우지 말고 대수를 늘립니다. node 1대가 빠져도 job이 다 들어가게 잡습니다.
-- 같은 지표를 같은 주기로 보는 entity는 partition job 하나로 묶습니다. 절감 폭은 배포 환경에서 따로 측정합니다.
-- API로 만든 job은 만든 직후 Kibana saved object sync를 부릅니다. 안 부르면 anomaly detection rule이 job을 찾지 못합니다.
+- 주기와 복구 단위가 같으면 partition 통합을 시험하고, 대상 환경의 메모리와 처리량을 비교합니다.
+- API로 만든 작업이 보이지 않으면 권한과 Space, 동기화 예정 목록을 확인합니다.
 - group은 팀, 도메인, 중요도를 축으로 여러 개 붙이고, health rule은 중요도 group마다 나눕니다.
-- upgrade mode를 켜고 끄는 데 job 수에 비례해 시간이 걸립니다. timeout을 넉넉히 주고, 탐지가 멈추는 시간을 작업 계획에 넣습니다.
+- 업그레이드 때 요청 완료와 작업 재할당, 데이터 처리 재개를 따로 기록합니다.
 
 ## 참고 문서
 
