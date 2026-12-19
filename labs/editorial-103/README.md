@@ -109,3 +109,7 @@ python3 -B ranking.py "$work/trec_eval/trec_eval"
 ## Deleted documents and snapshot files
 
 [Deleted counts](deletes/) compare two delete responses with the counts on a refreshed shard. [Incremental snapshots](snapshots/) compare two consecutive requests to merge to a single segment. Each study used two new isolated clusters. The first adds 21 requests per run and the second adds 24. Check the archives with `python3 -B deletes/verify.py` and `python3 -B snapshots/verify.py`. Each study includes the fresh capture command and explains what the measurements cannot establish.
+
+## Missing correlation IDs
+
+[Audit grouping](grouping/) uses 24 requests on each of two further isolated nodes. Check the captures with `python3 -B grouping/verify.py`. Together, the seven additional studies use 392 requests across 14 fresh single-node runs. The earlier pair of 70-request captures is separate.

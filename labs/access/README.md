@@ -11,6 +11,8 @@
 | [`03-audit-log.console`](03-audit-log.console) | audit 켜기, 시험 event 만들기, 감사 query 다섯 개(ECH `elastic-cloud-logs-*` 기준) | [03](https://munsik.github.io/engineering-notes/access/03-audit-log/) |
 | [`results/ech-9.5.5.json`](results/ech-9.5.5.json) | 위 실험의 결과와 공용 lab의 API key 통계 | |
 
+[인덱스 이름을 펼친 뒤의 행 수](../editorial-103/counting/)와 [요청 ID 누락, 사용자별 집계](../editorial-103/grouping/)는 로컬 9.6.0의 합성 입력으로 대조했습니다. 과거 ECH 감사 이벤트 원문은 이 저장소에 없습니다.
+
 ## 환경과 실행
 
 - Elastic Cloud Hosted 9.5.5. Kibana에 로그인한 브라우저의 개발자 도구 콘솔에서 실행합니다.
