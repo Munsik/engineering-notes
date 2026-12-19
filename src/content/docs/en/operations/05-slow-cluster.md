@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting slow searches and indexing in Elasticsearch"
 description: "Isolate the slowdown to a cluster, node or request. Compare hot threads, thread pool queues and running tasks from the same time window."
-translatedFrom: 024e9adb7006ccc85bf70634675b129d295e04f3
+translatedFrom: ca64e3d2726d4c3e375aa3f2a62d30a41824aa26
 sidebar:
   label: 05. Slow cluster
   order: 5

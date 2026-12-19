@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing missing Kibana alerts from data to delivery"
 description: "Check data arrival, rule execution and connector delivery separately. Monitor missing input and failed runs so silence has a clear meaning."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: ca64e3d2726d4c3e375aa3f2a62d30a41824aa26
 sidebar:
   label: 01. Silence you can trust
   order: 1

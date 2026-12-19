@@ -1,7 +1,7 @@
 ---
 title: "Sizing Elasticsearch shards and bulk requests"
 description: "Estimate the primary count from volume and target shard size. Benchmark increasing bulk sizes with real documents and check for uneven writes across shards."
-translatedFrom: ce9730025d011211f5cecb643622d6b0f9bb4f50
+translatedFrom: da1c95fbc06f94fbcd10ca19e5ad7c9dbea5ce98
 sidebar:
   label: 04. Shards and bulk
   order: 4

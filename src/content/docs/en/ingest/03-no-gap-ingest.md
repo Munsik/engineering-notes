@@ -1,7 +1,7 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: c071d86e07d9f58e544b05483f87f1fba2e6e558
+translatedFrom: da1c95fbc06f94fbcd10ca19e5ad7c9dbea5ce98
 sidebar:
   label: 03. Gap-free ingest
   order: 3
