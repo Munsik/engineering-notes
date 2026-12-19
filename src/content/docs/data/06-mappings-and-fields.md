@@ -10,17 +10,15 @@ sidebar:
   order: 6
 ---
 
-"필드 한도 초과" 오류가 나면 가장 먼저 나오는 대응이 `index.mapping.total_fields.limit`을 올리는 것입니다.
-당장은 적재가 다시 되지만, 필드는 index를 만든 뒤에는 줄일 수 없습니다. 한도를 몇 번 올리다 보면 필드가 수만 개인 index가 수백 개 쌓이고, 그때부터는 heap과 master가 버티지 못합니다.
-필드가 왜 늘어나는지 보면 대개 원인은 데이터 쪽에 있습니다. 필드 이름에 ID나 UUID 같은 값이 들어가는 경우가 가장 흔합니다.
-
-필드 하나가 드는 비용, 한도를 넘었을 때 생기는 일, 필드 수를 처음부터 관리하는 방법을 차례로 봅니다.
+필드 한도에 걸린 로그를 다시 받으려 합니다. 원문에서 요청 ID가 값이 아니라 필드 이름으로 들어갑니다. 한도를 올릴 때와 한도 밖의 필드를 색인하지 않을 때, 나중에 검색할 수 있는 정보는 어떻게 달라질까요?
 
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB)에서 basic 라이선스로 했습니다. 실험 코드와 결과는 [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/mappings-and-fields)에 있습니다.
-- 로컬 Elasticsearch 9.6.0 환경에서 동적 매핑과 사전 매핑의 첫 쓰기 비용도 두 차례 확인했습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 동적 mapping과 사전 mapping의 첫 쓰기 비용도 두 차례 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 필드가 비용이 되는 지점
 
@@ -127,15 +125,30 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 
 업그레이드 전후의 확인 순서는 [수집 02](../../ingest/02-where-to-parse/#운영)에 정리했습니다. 이미 conflict가 생긴 필드는 ES|QL에서 타입을 변환해 읽거나, 옛 backing index가 보존 기간을 지나 지워지기를 기다립니다.
 
-## 필드 5만 개를 언제 정의할까
+<span id="필드-5만-개를-언제-정의할까"></span>
 
-로컬 9.6.0에서 필드 100~50,000개를 새 인덱스에 넣고 두 번째 회차에는 실행 순서를 뒤집었습니다. 5만 개에서 `refresh=true`인 첫 쓰기는 dynamic이 1,092.14 / 971.10ms, 미리 정의하면 468.48 / 381.71ms였습니다. 두 번째 쓰기도 각각 463.49 / 400.96ms와 433.32 / 365.78ms가 걸렸습니다.
+## 필드 5만 개의 정의 시점
+
+로컬 9.6.0에서 필드 100~50,000개를 새 index에 넣고 두 번째 회차에는 실행 순서를 뒤집었습니다. 5만 개에서 `refresh=true`인 첫 쓰기는 dynamic이 1,092.14 / 971.10ms, 미리 정의하면 468.48 / 381.71ms였습니다. 두 번째 쓰기도 각각 463.49 / 400.96ms와 433.32 / 365.78ms가 걸렸습니다.
 
 생성 요청과 첫 쓰기의 왕복 시간을 더하면 1,131.46 / 1,037.86ms 대 1,088.54 / 893.66ms로 차이가 줄어듭니다. 첫 요청 지연이 문제라면 미리 만들고, rollover 비용이 문제라면 생성 시간까지 보세요. 단일 노드라 다른 노드로 전파하는 비용은 빠집니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-dataenv.json)
 
 ## 판단 기준
+
+필드 한도를 1로 두고 `x`만 매핑한 뒤 `y`도 보냈습니다. 기본 처리에서는 문서가 거절됐습니다. `ignore_dynamic_beyond_limit`을 켜자 두 값이 원문에 남았지만 `exists`로 `y`를 찾은 결과는 0건이었습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+검색되지 않는 이유도 구별해야 합니다. [9.6.0에서 두 번](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries) `keyword`에 `ignore_above: 3`을 두고 `abc`, `abcd`, `null`, 필드가 없는 문서를 하나씩 넣었습니다. `exists`는 `abc`만 찾았습니다. [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)에는 `abcd`가 들어간 문서에서만 해당 필드명이 남았습니다. `_ignored`만 세면 값이 비거나 처음부터 빠진 경우를 놓칩니다.
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**필드 한도를 높이기 전에 새 필드 이름이 생기는 입력을 찾으세요.**
+
+값이 키로 들어오면 한도를 올려도 다시 찹니다. 원문과 mapping을 대조하고 입력 구조를 고친 뒤 누락되거나 거부된 필드가 검색되는지 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

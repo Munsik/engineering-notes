@@ -10,14 +10,17 @@ sidebar:
   order: 1
 ---
 
-job 설계는 대부분 되돌릴 수 없습니다. detector 구성과 bucket span은 job을 만든 뒤에는 바꿀 수 없어서, 처음에 잘못 정하면 job을 다시 만들고 학습 기간을 처음부터 기다려야 합니다.
-그래서 만들기 전에 정할 것들을 차례로 봅니다. 그보다 먼저 anomaly detection이 이 문제에 맞는 도구인지부터 따져 봅니다.
+한 사용자의 다운로드 건수가 늘었습니다. 팀 안에서 유난히 많이 받는 사람을 찾을까요, 평소보다 많이 받은 사람을 찾을까요? 두 질문은 같은 로그를 쓰면서도 이상 탐지 작업(job)의 비교 대상을 다르게 정합니다.
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+여기서 사용하는 Machine learning anomaly detection은 Platinum과 Enterprise 항목입니다. 작업 생성 권한과 ML 용량도 따로 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 이 문제에 맞는 도구인가
 
@@ -86,7 +89,9 @@ multi-metric job에서 field로 split하면 값마다 독립된 baseline이 생�
 다만 wizard마다 어떤 split 속성을 쓰는지까지는 공식 문서에 없어서, Kibana 소스 코드([job_creator](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/public/application/jobs/new_job/common/job_creator))를 보고 정리했습니다.
 :::
 
-## Detector를 1개 둘까, 여러 개 둘까
+<span id="detector를-1개-둘까-여러-개-둘까"></span>
+
+## Detector 수를 정하는 기준
 
 detector가 여러 개인 job은 독립된 single metric job 여러 개를 한 묶음으로 돌린다고 생각하면 됩니다.
 시계열 모델은 detector마다 따로 만들어지지만, 데이터를 읽는 datafeed와 bucket span, influencer, 메모리 한도, 결과 index, calendar는 job 단위로 같이 씁니다.
@@ -192,6 +197,15 @@ influencer는 detector에서 쓰지 않은 field여도 됩니다. 다만 datafee
 influencer는 특정 값을 가진 데이터를 빼고 다시 평가했을 때 이상이 사라지는지를 보는 식으로 계산됩니다. 그래서 통계적으로 의미 있는 influencer만 결과에 남습니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**Job을 열기 전에 누구의 평소 값과 비교할지 정하세요.**
+
+같은 수치도 집단 기준과 개별 기준에서 의미가 달라집니다. 분석가는 알려진 사례를 두 설계로 재생하고 비교 대상이 틀렸다면 별도 job으로 다시 검증하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

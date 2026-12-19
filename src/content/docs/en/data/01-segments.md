@@ -1,17 +1,17 @@
 ---
 title: "How Lucene segments change inside an Elasticsearch shard"
 description: "A refresh makes new documents searchable. Reclaiming deleted space takes a merge that rewrites the segment and release of references to the old files."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 9857fec3d51bc083f51f4826c445550f7de40817
 sidebar:
   label: 01. Segment lifecycle
   order: 1
 ---
 
-A few symptoms keep coming up in production and are hard to explain.
-You index a document and it is not searchable right away. You only ran updates and the disk grew. A merge finished and the size did not change. After a restart, a shard takes a long time to come back.
-All of them come down to how segments are created and removed inside a shard. Without that picture, settings like `refresh_interval`, the translog and force merge end up being tuned by guesswork.
+You can fetch a new document by ID, but a search misses it. Later, search finds it while deleted documents still occupy disk space. The two timelines depend on when Lucene exposes a segment to readers and when it replaces the files. Once writes stop, consider [whether a force merge is warranted](../02-merge-and-force-merge/).
 
-This article follows a segment from creation to removal at the Lucene level. Merge and force merge are covered in the [next article](../02-merge-and-force-merge/).
+:::note[Correction · December 19, 2026]
+The original check divided deleted documents by live documents and compared the result to a merge policy threshold. The two ratios have different denominators.
+:::
 
 :::note[Scope]
 - Elasticsearch 9.5.5 (Lucene 10.5.1). The official documentation was rechecked in November 2026.
@@ -19,6 +19,8 @@ This article follows a segment from creation to removal at the Lucene level. Mer
 - Measurements were taken on Elastic Cloud Hosted 9.5.5: two hot nodes (8GB RAM, 4GB JVM heap, 2 vCPU each), indices with one primary and zero replicas. Experiment code and results are in the repository under [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge).
 - Absolute numbers depend on the environment. Focus on the differences between conditions.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Symptoms and causes
 
@@ -270,16 +272,31 @@ These are the checks I run during routine reviews, in this order.
 | What to check | Request | Warning sign |
 | --- | --- | --- |
 | Segment count and state | `GET _cat/segments/<index>?v&h=shard,prirep,segment,docs.count,docs.deleted,size,committed,searchable` | Dozens of small segments stay on the same shard |
-| Share of deleted documents | `GET _cat/indices/<index>?v&h=index,docs.count,docs.deleted,store.size` | On a Tiered index, `docs.deleted` stays above 20% of `docs.count` for a long time. On a `@timestamp` index, watch whether the trend keeps rising |
+| Deleted documents over time | `GET <index>/_stats/docs?level=shards` | Check whether merges make progress as deleted counts rise on the same shard copy |
 | Refresh load | `GET <index>/_stats/refresh` | `external_total` climbs every second on a write-heavy index |
 | Flush and translog | `GET <index>/_stats/flush,translog` | `translog.uncommitted_size_in_bytes` stays large. Recovery after a restart takes longer |
 | Retention leases | `GET <index>/_stats?level=shards&filter_path=**.retention_leases` | `retaining_seq_no` does not move forward for a long time |
 
 `_cat/segments` lists the segments of both primaries and replicas. For indices with replicas, split them with the `prirep` column.
-The 20% comes from the default threshold at which TieredMergePolicy considers deletes high (`index.merge.policy.deletes_pct_allowed`, source `MergePolicyConfig.java`).
-Indices with `@timestamp` use LogByteSizeMergePolicy, which has no such threshold. It does not pick merges by delete ratio, so with many updates or deletes, deleted documents can stay around longer (same source, [lucene#16701](https://github.com/apache/lucene/issues/16701)). The difference between the two policies is covered in the [next article](../02-merge-and-force-merge/#there-are-two-merge-policies).
+
+On [a single 9.6.0 node](https://github.com/Munsik/engineering-notes/tree/c15166ef9f0bc83664a6a079ad2b47c5bf6ca530/labs/editorial-103/deletes/), we indexed ten documents, deleted two and refreshed. Both runs returned eight live documents, yet the primary reported four in `docs.deleted`. The [delete path](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/engine/InternalEngine.java#L2554-L2574) also marks the internal record of the deletion, called a tombstone, as deleted. The [statistics code](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/engine/Engine.java#L260-L278) sums Lucene's deleted document counts. Count delete operations from request records. Merge timing can change the observed count.
+
+With four deleted and eight live documents, the deleted share on this copy is 4/(8+4), about 33.3%. Dividing by live documents alone gives 50%. Neither value predicts the next merge. [Lucene 10.5.1 TieredMergePolicy](https://github.com/apache/lucene/blob/releases/lucene/10.5.1/lucene/core/src/java/org/apache/lucene/index/TieredMergePolicy.java#L386-L426) treats ongoing merges separately and considers both the overall and per-segment deletion percentages when excluding large segments. Its default 20% setting feeds that decision.
+
+When the engine selects LogByteSizeMergePolicy for a time-based index, this threshold does not apply. It does not pick merges by delete ratio, so with many updates or deletes, deleted documents can stay around longer (same source, [lucene#16701](https://github.com/apache/lucene/issues/16701)). The difference between the two policies is covered in the [next article](../02-merge-and-force-merge/#there-are-two-merge-policies).
 
 ## Decision guide
+
+With periodic refresh disabled, a GET by ID found the first document while search returned zero. After an explicit refresh, search returned both documents. This test cannot establish the delay under default settings. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Diagnose search visibility and disk reclamation separately.**
+
+A refresh can expose the new document while older segment files remain. If space stays allocated, check merge progress and readers that still hold those files.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |
@@ -287,7 +304,7 @@ Indices with `@timestamp` use LogByteSizeMergePolicy, which has no such threshol
 | When documents must be searchable quickly | Keep the default 1-second refresh and account for the segment and merge load |
 | `translog.durability` | Default `request`. `async` can lose operations since the last fsync on failure |
 | Measuring storage | After a flush, not right after a merge. Also wait out the `store.size` cache (10 seconds) |
-| Update-heavy indices | Space from deleted documents returns when a merge rewrites the segment. Watch for `docs.deleted` above 20% for long periods on Tiered indices |
+| Update-heavy indices | Compare deleted counts and file sizes on the same shard copy before and after a merge. |
 | Space not coming back | Check whether a retention lease is holding it because a replica is down or a CCR follower is behind |
 | Check order | `_cat/segments`, deleted document ratio, refresh count, translog size, retention leases |
 

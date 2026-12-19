@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, trace agents and evaluate retrieval, context and answers.
-translatedFrom: 265ac5698b557ee375b426445d715ca94cc51d11
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: Overview
   order: 0
@@ -58,7 +58,7 @@ Korean search is the default scenario. The same principles apply to searching lo
 | Is passing only the top result to the LLM enough? | If the top result is another section of the same document, there is no answer. Pass the top few and the neighboring sections of the same document. | [07](07-context-assembly/#the-unit-to-pass) |
 | What if I change semantic_text's inference_id to another model? | With the same dimensions it changes without error, and search accuracy dropped to near zero. Switch with a new index and an alias. | [08](08-model-dependency/#a-different-model-with-the-same-dimensions-breaks-quietly) |
 | Will I notice if a scheduled workflow stops? | When its run key becomes invalid it fails, but the list still shows it as enabled. Watch the time of its last output with a rule. | [09](09-agents-in-production/#when-a-scheduled-workflow-silently-stops) |
-| Can I trust LLM judge scores as they are? | The same answers scored anywhere from 33 to 20 correct out of 36 depending on the judge model. Validate against hand labels first. Passing the cited sources to the judge narrowed the gap between judges. | [10](10-rag-evaluation/#how-far-can-you-trust-the-judge) |
+| Can I trust LLM judge scores as they are? | The same answers scored anywhere from 33 to 20 correct out of 36 depending on the judge model. Validate against hand labels first. Passing the cited sources to the judge narrowed the gap between judges. | [10](10-rag-evaluation/#agreement-with-human-judgments) |
 | The evaluation score alert fired when nothing changed | Regenerating answers changes the verdict on a few questions. Measure that noise first and decide on consecutive runs or an average. | [10](10-rag-evaluation/#storing-scores-and-alerting-on-drops) |
 | Is the official tool failure alert enough? | When the model builds bad tool arguments, no tool span is created, so it misses them. Watch chat span errors and tokens per conversation together. | [11](11-agent-traces/#running-the-official-example-alerts-on-these-traces) |
 | Why did the answer omit a number when the right manual ranked first? | Check whether the right section was retrieved, then whether the sentence survived in the final model input. | [12](12-context-metrics/) |

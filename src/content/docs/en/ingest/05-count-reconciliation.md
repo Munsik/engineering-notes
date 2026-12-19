@@ -1,15 +1,17 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 05. Count reconciliation
   order: 5
 ---
 
-It happens all the time: the source system owner says "we sent it", and the ingest owner says "it never arrived".
-Monitoring and audit contracts include conditions such as "ingest rate of 99.9% or higher", but the stored document count alone cannot back that up. And if you do not know which stage dropped the data, you do not know what to fix.
-Counting at each stage and comparing over the same time range shows where data went missing. This article also covers how to count loss, duplicates and documents that were not stored.
+The sender recorded 10 events and the destination stored 10 documents. Can you report 100% coverage? Count deliveries and distinct source sequence numbers separately.
+
+:::note[Correction · December 19, 2026]
+I removed loss rates and an explanation of where packets went missing because the original send and receive records were unavailable. The revised comparison uses recorded sequence numbers.
+:::
 
 :::note[Scope]
 - Elastic Agent, Fleet, Logstash and Elasticsearch 9.x. The official documentation was rechecked in November 2026.
@@ -18,6 +20,8 @@ Counting at each stage and comparing over the same time range shows where data w
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Stages to compare
 
@@ -83,7 +87,7 @@ FROM logs-lab.syslog-*
 | EVAL expected = max_seq - min_seq + 1, missing = expected - received
 ```
 
-In the lab (9.5.5), I indexed sequence numbers 1 to 20000, leaving out 5001 to 5300 and sending 12001 to 12050 twice. The result was `received` 19700, `duplicated` 50, `expected` 20000 and `missing` 300.
+In [two fresh runs on a single 9.6.0 trial node](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation), I omitted 5,001–5,300 from 1–20,000 and sent 12,001–12,050 twice. Both runs stored 19,750 documents with 19,700 distinct IDs, 50 repeated IDs and 300 missing IDs. `duplicated` counts IDs that repeat. Three copies of one ID add one to this count and two to the excess copy count.
 
 ### Ten sent and ten stored, yet two missing
 
@@ -110,11 +114,13 @@ Counts agreed in both runs. `received` counts distinct in-range IDs. `duplicated
 
 ### On the ingest path
 
-I used the first, observed-span query on a real ingest path (sender → UDP → two Agents → two Logstash nodes → Elasticsearch). For `cap-11`, which sent 2,000 messages per second for 25 minutes, `expected` was 3,000,000, `received` 2,608,967 and `duplicated` 0. The count the sender recorded matched `expected`, which shows that all 391,033 missing messages were lost after sending. Split by minute, the loss rate rises from the moment Agent's output was switched to Logstash. The detailed results are in [04](../04-syslog-udp/#what-the-lab-showed).
+In the [second run with one of two Logstash nodes stopped](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/path-2-stop-256.json), the sender recorded 64,000 sends and the index held 53,306 rows. Subtraction alone suggests 10,694 missing. Only 51,706 IDs were distinct, so 12,294 were missing. The 1,600 extra copies concealed that many gaps. Compare both runs and the other paths in [04](../04-syslog-udp/#what-the-lab-showed).
+
+The following example assumes sequence numbers and timestamps. Narrow the investigation to individual minutes and then reconcile against the sender’s ID list.
 
 ```sql
 FROM logs-lab.syslog-*
-| WHERE labels.run == "cap-11"
+| WHERE labels.run == "run-01"
 | STATS got = COUNT(*), lo = MIN(labels.seq), hi = MAX(labels.seq) BY m = BUCKET(@timestamp, 1 minute)
 | EVAL span = hi - lo + 1, miss = span - got, pct = ROUND(100.0 * miss / span, 1)
 | KEEP m, got, miss, pct
@@ -133,7 +139,11 @@ FROM logs-lab.syslog-*
 | SORT block
 ```
 
-Sequence numbers start at 1, so grouping by `labels.seq - 1` makes the blocks 1 to 1000, 1001 to 2000 and so on. Grouping by `labels.seq / 1000` makes the first block (1 to 999) and the last sequence number always look incomplete (checked in the lab). If the sent range is not a multiple of 1000, the last block is naturally incomplete. With the same lab data, only block 5 comes out, and its first sequence number is 5301, which tells you 5001 to 5300 are missing.
+Subtract one from a sequence starting at 1 to keep 1–1,000 together. Only block 5 appears in the 20,000-ID example. Its 700 distinct IDs span 5,301–6,000, accounting for every ID except the first 300 in that block. Derive the last block’s expected size from the sender.
+
+For a second test we omitted 2,001–3,000 and 5,001–5,300 from 1–7,000 and repeated 5,301. Both endpoints arrived, yet subtracting the row count gave 1,299 missing. The query above again returned only block 5. Block 2 had no rows to aggregate. Reconciling against the sender’s list revealed all 1,300 missing IDs.
+
+An empty result can still hide a gap. In [two runs on 9.6.0 with blocks of three](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting), the expected range was 1–12. We repeated 2 and omitted 7–9. After deduplication, blocks 0, 1 and 3 each contained three entries. Filtering for `present < 3` would miss block 2 entirely. Build a list of expected block IDs and counts from the sender and fill absent IDs with zero before comparing.
 
 `COUNT_DISTINCT` is approximate and loses accuracy with many values. That is why the queries above group by sequence number first and then count rows (`COUNT(*)`) and use `SUM(CASE(...))`. Use per-sequence grouping at test scale, and the count comparison below for production data.
 
@@ -307,6 +317,17 @@ With strict parsing, all six failures returned 400. The old `cannot be changed f
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [dlq.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/dlq.py) · [strict.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/strict.py) · [dlq-1/ignored.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/ignored.json) · [dlq-1/dlq-retry1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/dlq-retry1.json) · [dlq-2/dlq-retry2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-2/dlq-retry2.json)
 
 ## Decision guide
+
+We expected IDs 1 through 10 and indexed 10 documents. Grouping by ID with ES|QL returned 8 distinct IDs and three copies of ID 4. The fixture deliberately contained gaps and duplicates. It cannot estimate transport loss. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Reconcile sequence numbers even when sent and stored counts match.**
+
+Three copies of event 4 hid the loss of events 1 and 10 in a batch of 10. Obtain the sender’s range and check for all 10 distinct IDs after replay.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

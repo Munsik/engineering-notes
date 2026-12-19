@@ -1,15 +1,13 @@
 ---
 title: "Diagnosing missing Kibana alerts from data to delivery"
 description: "Check data arrival, rule execution and connector delivery separately. Monitor missing input and failed runs so silence has a clear meaning."
-translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 01. Silence you can trust
   order: 1
 ---
 
-No alert tells you nothing on its own. Sometimes there really is no problem. But it is just as quiet when ingest has stopped and there is nothing to evaluate, when the rule is failing on every run, or when the chat integration is broken and notifications never leave Kibana.
-When you trace "why didn't we get an alert?" after an incident, it is almost always one of these.
-Below I split silence into five causes and show how to cover each one with a rule setting or a watchdog rule. Every case was reproduced in a lab by creating the failure on purpose.
+An application emits an error, but the on-call engineer hears nothing. Can you find the event, the rule execution that should have seen it and a delivery receipt? The first gap tells you where to test next.
 
 :::note[Scope]
 - Kibana 9.x Classic Alerting (today's rules, connectors and actions). Official documentation rechecked in November 2026. What changes when you move to Universal Alerting, GA in 9.6, is in [02](../02-universal-alerting/).
@@ -18,6 +16,8 @@ Below I split silence into five causes and show how to cover each one with a rul
 - Elastic Security detection rules run on the same alerting framework but are configured differently, so they are not covered. The execution-failure watchdog works for detection rules as well.
 - Follow-up on Kibana 9.6.0 (local) covered time to first alert with consecutive checks.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Five causes of silence
 
@@ -247,7 +247,9 @@ Before a rule goes to production, actually cause each of the five failures.
 
 As a monthly review, look at rules that never sent a notification (the condition may not match reality, or there may be no data), alerts that have been flapping for a long time, and disabled or snoozed rules that were forgotten.
 
-## How long did a second breach take?
+<span id="how-long-did-a-second-breach-take"></span>
+
+## Time to a second breach
 
 Two local Kibana 9.6.0 rules checked whether the two-minute p95 exceeded 2,000 ms per service every minute. We targeted 153 seconds at 5,000 ms followed by 160 seconds at 100 ms per group, sampling roughly every ten seconds. Scheduling delays left 16 and 14 high samples respectively and 16 normal samples each. From the first high sample to the event log’s `new-instance`, one required breach took 58.69 / 37.38 s and two consecutive breaches took 115.83 / 119.65 s. All four alerts recovered.
 
@@ -271,6 +273,15 @@ The added delays differed by 1.080 seconds across runs. The checks ran at slight
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Trace a recent event through the alerting path before giving the all-clear.**
+
+A working feed can still lead to a missed evaluation or notification. Record any gap in arrival times, rule history or delivery evidence in the shift handover.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

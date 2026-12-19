@@ -1,20 +1,25 @@
 ---
 title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
 description: "Align Elasticsearch, JVM and OS logs at the time of exit. A circuit breaker can return HTTP 429 while the node is still running."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 03. Node failures
   order: 3
 ---
 
-A common question is "the node restarted, but there is nothing in the Elasticsearch log." The missing clue is itself a clue. It usually means the process did not stop on its own but was killed from outside.
-So first work out how the node stopped, and if it is a memory problem, narrow down the cause.
+A node restarts with no final error in the Elasticsearch log. Which timestamps can distinguish a JVM exit from an operating system termination?
+
+:::note[Correction · December 19, 2026]
+The previous version generalized the precedence of one file to all distributions. The test covered Ubuntu 24.04. Elsewhere, inspect the symlink and TuneD settings and check the effective value after reboot.
+:::
 
 :::note[Scope]
 - Elasticsearch 9.x on Linux. The official documentation was rechecked in November 2026.
 - The commands are in [`labs/operations/node-triage.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/node-triage.console).
 - All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200. The OS commands could not be run on the lab and were not checked.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Memory layout
 
@@ -112,9 +117,9 @@ These come from the important system configuration section of the official docum
 | 1048576 in `/etc/sysctl.d/elasticsearch.conf` | Both | 1048576. The same name replaces the package file |
 
 - Ubuntu 24.04 ships its own default of 1048576 in `/etc/sysctl.d/10-map-count.conf`. The `elasticsearch.conf` that Elasticsearch packages up to 9.5 install sorts later and lowers it to 262144.
-- Distributions with the link include Ubuntu 24.04 (reproduced above), RHEL 7 and later ([Red Hat solution 3726391](https://access.redhat.com/solutions/3726391)) and Debian 12. Debian 13 removed the link, so `systemd-sysctl` does not read `/etc/sysctl.conf` at all ([Debian 13 release notes 5.1.15](https://www.debian.org/releases/trixie/release-notes/issues.html#etc-sysctl-conf-is-no-longer-honored)).
-- On RHEL with tuned running, tuned's sysctl plugin applies `/etc/sysctl.conf` again at the end ([RHEL-6884](https://issues.redhat.com/browse/RHEL-6884)). The same configuration can therefore give different results depending on whether tuned is running.
-- In short, putting the value in `/etc/sysctl.d/elasticsearch.conf` works on every distribution. After upgrades and reboots, check the actual value with `sysctl vm.max_map_count`.
+- The test above ran on Ubuntu 24.04. On other systems, check where `/etc/sysctl.d/99-sysctl.conf` actually points. The [Debian 13 release notes](https://www.debian.org/releases/trixie/release-notes/issues.html#etc-sysctl-conf-is-no-longer-honored) explain the effect of removing this link.
+- On RHEL, check the [link state](https://access.redhat.com/solutions/3726391) and [TuneD’s `reapply_sysctl` setting](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf). The result can depend on whether system settings are reapplied after the profile. This experiment did not reproduce the RHEL boot sequence.
+- For the tested package, `/etc/sysctl.d/elasticsearch.conf` overrode the vendor file of the same name. Check the effective value with `sysctl vm.max_map_count` after upgrades and reboots. If it differs, identify which setting was applied last.
 
 Tuning such as THP (transparent huge pages) or glibc malloc arenas is not in the official important system configuration. Do not change these without evidence.
 
@@ -134,6 +139,15 @@ This test constrained memory during startup. We did not exhaust the heap of a ru
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [exit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/exit.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Anchor a node investigation to the process exit time.**
+
+A 429 response alone does not establish a JVM exit. Compare Elasticsearch, JVM and operating system logs for that interval. If the process stayed up, investigate request rejection.
+
+</aside>
 
 | Situation | First step |
 | --- | --- |
@@ -155,4 +169,4 @@ This test constrained memory during startup. We did not exhaust the heap of a ru
 - [vm.max_map_count](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count)
 - [Red Hat solution 3726391](https://access.redhat.com/solutions/3726391)
 - [Debian 13 release notes 5.1.15](https://www.debian.org/releases/trixie/release-notes/issues.html)
-- [RHEL-6884](https://issues.redhat.com/browse/RHEL-6884)
+- [TuneD · reapply_sysctl](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf)

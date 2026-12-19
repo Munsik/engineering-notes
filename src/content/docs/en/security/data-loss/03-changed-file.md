@@ -1,7 +1,7 @@
 ---
 title: "Why block a file that was already approved?"
 description: "Compare file contents, recipient and expiry at approval and dispatch."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -76,6 +76,8 @@ Content and destination checks still pass the expired retry (E). Recover the evi
 A name check accepted an edited file under its old name and rejected an unchanged file under a new name.
 
 Check the outgoing copy against the approved version, recipient and expiry. If the recipient and timing still match and the filename is unrestricted, a rename is fine. Get fresh approval for any change to the contents.
+
+After renewed approval, inspect the queued copy. If it differs from the approved version, replace the queued item before release.
 
 </aside>
 

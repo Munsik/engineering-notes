@@ -1,7 +1,7 @@
 ---
 title: "Does disabling an account cut off access immediately?"
 description: "Check existing sessions and queued work at the same cutoff as new sign-ins."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -114,6 +114,8 @@ This assumes an authoritative HR cutoff. If the job identity conflicts with that
 The same handover approval covered two test runs. The former operator’s run was denied and the successor’s was allowed.
 
 For sign-ins, sessions, tokens and scheduled jobs, record the last success and first denial around cutoff. If no denial was observed, leave the time access actually ended unverified. Let the transferred job continue only after matching the actual operator to the approved successor.
+
+Give new sign-ins, existing sessions and scheduled work separate entries in the handover. Copying the sign-in denial time into all three entries hides any remaining access window.
 
 </aside>
 

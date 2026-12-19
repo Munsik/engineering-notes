@@ -10,8 +10,7 @@ sidebar:
   order: 7
 ---
 
-업그레이드는 계획을 세우고 승인을 받지만, 인증서 교체나 노드 교체는 "간단한 작업"으로 처리되곤 합니다. 그런데 인증서는 만료일에 갑자기 노드 간 통신을 끊고, master 후보 노드 두 대를 한꺼번에 빼면 클러스터가 master를 뽑지 못합니다.
-버전 업그레이드가 아닌 구성 변경도 종류마다 영향과 순서가 다릅니다.
+인증서 교체를 마친 첫 노드가 다시 보입니다. 두 번째 노드를 내려도 될까요? 교체 순서를 정하려면 남는 노드가 마스터를 선출할 수 있는지, 필요한 shard 사본이 어디에 있는지 알아야 합니다.
 
 :::note[기준]
 - Elasticsearch 9.5.x, self-managed 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -19,6 +18,8 @@ sidebar:
 - 명령 모음은 [`labs/change/cluster-config.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/cluster-config.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했고, voting configuration exclusion은 실행하지 않았습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 변경별 영향 요약
 
@@ -184,6 +185,15 @@ repository analysis는 S3 호환 스토리지나 NAS를 처음 snapshot 저장�
 같은 저장소를 두 클러스터에서 동시에 쓰기 가능하게 등록하면 저장소가 손상될 수 있습니다. 다른 클러스터에서 읽어야 하면 `readonly: true`로 등록합니다. searchable snapshot이 쓰는 저장소는 이전 저장소를 지우면 frozen 데이터를 잃습니다([데이터 설계 05](../../data/05-tiers-and-retention/)). 교체 전에 searchable snapshot index가 어느 저장소를 쓰는지 확인합니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**다음 노드를 내리기 전에 남은 노드로 선출과 할당이 가능한지 다시 판단하세요.**
+
+첫 교체가 끝나도 shard 이동은 진행 중일 수 있습니다. 선출에 필요한 노드나 수용 공간이 부족하면 교체를 멈추고 복구를 확인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

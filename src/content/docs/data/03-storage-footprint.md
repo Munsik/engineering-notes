@@ -10,12 +10,10 @@ sidebar:
   order: 3
 ---
 
-보관 기간을 두 배로 늘려 달라는 요구가 오면 디스크도 두 배 필요한지부터 계산하게 됩니다.
-이때 "logsdb를 켜면 60%가 준다", "65%가 준다", "77%가 준다" 같은 숫자를 자주 듣습니다. 세 숫자 모두 공식 자료에 나오지만 비교 기준이 서로 다릅니다.
-기준을 모르고 숫자를 sizing에 넣으면, 이미 `best_compression`을 쓰는 환경에서 절감 폭을 크게 잡거나 반대로 너무 보수적으로 잡게 됩니다.
+보관 기간을 두 배로 늘릴 때 LogsDB의 절감률을 현재 디스크 사용량에 바로 곱해도 될까요? 이미 `best_compression`을 쓰는 팀이라면 기본 압축과 비교한 수치부터 다시 살펴야 합니다.
 
 그래서 같은 로그를 다섯 가지 설정으로 넣고 크기, 적재 비용, 조회 지연, 돌아오는 `_source`를 함께 비교했습니다.
-저장 공간이 segment 파일 어디에 쓰이는지는 [01. Segment 생명주기](../01-segments/#실측-저장-공간은-어디에-쓰이나)에서, 비교 전에 force merge를 하는 이유는 [02. Merge와 force merge](../02-merge-and-force-merge/#줄어든-용량)에서 다뤘습니다.
+저장 공간이 segment 파일 어디에 쓰이는지는 [01. Segment 생명주기](../01-segments/#저장-공간의-용도별-실측)에서, 비교 전에 force merge를 하는 이유는 [02. Merge와 force merge](../02-merge-and-force-merge/#줄어든-용량)에서 다뤘습니다.
 
 :::note[기준]
 - Elasticsearch 9.6.0(Lucene 10.5.2) 기준입니다. 9.5.5(Lucene 10.5.1)에서 먼저 잰 결과와 비교했습니다. 공식 문서는 2026년 12월에 다시 확인했습니다.
@@ -24,6 +22,8 @@ sidebar:
 - 실측 환경은 로컬 Elasticsearch 9.6.0 단일 노드(vCPU 4, JVM heap 1GB)이고, 2026년 12월 14일에 쟀습니다. 9.5.5는 2026년 11월 26일에 다른 머신(vCPU 1, JVM heap 1GB)에서 쟀습니다. 적재 클라이언트도 같은 머신에서 돌았기 때문에 적재 속도와 조회 지연은 경향만 보고, 크기는 그대로 읽어도 됩니다. 머신이 달라서 적재 속도와 조회 지연은 버전끼리 비교하지 않습니다. 실험 코드와 결과는 [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint)에 있습니다.
 - 9.6의 columnar 기본값 중 `text` 필드, `ignore_above`, `ignore_malformed` 동작은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 따로 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 절감률은 baseline과 함께 읽는다
 
@@ -112,7 +112,11 @@ sidebar:
 
 `_disk_usage`로 보면 줄어든 곳은 doc values입니다(`base` 16.9MB에서 13.4MB). inverted index와 `message`는 그대로였습니다. 많이 줄어든 필드는 값 종류가 적은 keyword였습니다. 값이 6개인 `user_agent.original`은 0.86MB에서 0.12MB, `url.path`는 0.68MB에서 0.15MB, 값이 2,000개인 `user.name`은 0.86MB에서 0.44MB가 됐습니다. 값이 거의 모두 다른 `trace.id`는 5.03MB에서 4.80MB로 조금만 줄었습니다.
 
-9.6.0 release notes에는 "Use the columnar doc values format by default in columnar index modes"([#161944](https://github.com/elastic/elasticsearch/pull/161944))가 있습니다. 9.5.0의 columnar는 cardinality에 따라 dictionary와 블록 압축을 고르는 기능이 아직 없어 keyword를 블록 압축으로만 저장했습니다([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)). 값 종류가 적은 필드만 크게 줄어든 결과는 이 기능이 9.6.0에서 켜졌다는 설명과 맞습니다. 9.6.0 소스(`libs/columnar`)를 보면 새 format은 문자열 column마다 dictionary와 plain 중 하나를 고릅니다. 반복되는 값의 사전이 512KB 안에 들고, 그 사전으로 값의 90% 이상을 가리킬 수 있고, 사전 크기가 column 크기의 20% 이하일 때만 dictionary로 저장합니다(`StringColumnOptions.DEFAULT_DICTIONARY`, `DictionaryPolicy`). 값 종류가 적은 keyword만 크게 줄고 `trace.id`는 거의 그대로인 결과와 맞습니다. 이 format은 index를 만든 버전이 9.6 이상인 columnar index에만 쓰입니다(`ColumnarDocValuesFormatSelector`가 `IndexVersions.COLUMNAR_CODEC_NO_FEATURE_FLAG` 이후로 판단). 9.5에서 만든 columnar index는 9.6으로 올려도 merge나 force merge로는 새 format이 되지 않고, 새로 만든 index(data stream이면 rollover 뒤의 backing index)부터 적용됩니다. 업그레이드 뒤 실제 index로 이 차이를 재 보지는 않았습니다. columnar는 9.6에서도 tech preview이고, 크기는 GA까지 다시 바뀔 수 있습니다.
+9.6.0 release notes에는 "Use the columnar doc values format by default in columnar index modes"([#161944](https://github.com/elastic/elasticsearch/pull/161944))가 있습니다. 9.5.0의 columnar는 cardinality에 따라 dictionary와 블록 압축을 고르는 기능이 아직 없어 keyword를 블록 압축으로만 저장했습니다([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)).
+
+9.6.0의 [기본 설정](https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/StringColumnOptions.java#L112)에서 사전에 담을 문자열 바이트의 상한은 512 KiB입니다. [채택 조건](https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/DictionaryPolicy.java#L61-L87)은 두 가지입니다. 사전이 값의 90% 이상을 설명해야 하고, 사전의 문자열 바이트가 열의 값 바이트 합계의 20% 이하여야 합니다. 값의 종류가 적은 필드에서 절감 폭이 컸다는 관측과 일치하지만, 필드별로 어떤 인코딩을 골랐는지 직접 추적하지는 않았습니다.
+
+[코덱 선택 코드](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/codec/columnar/ColumnarDocValuesFormatSelector.java#L58-L61)는 columnar 모드와 **인덱스를 만든 버전**을 확인합니다. 9.5 때 만든 인덱스를 9.6에서 강제 병합하는 것만으로는 생성 버전 조건을 충족하지 않습니다. 데이터 스트림이라면 롤오버 뒤 새 인덱스를 따로 측정하세요. 업그레이드 전후를 같은 인덱스에서 비교한 실측은 없습니다. 9.6의 columnar는 기술 미리 보기 단계입니다.
 
 ### 어디가 줄었나: `_disk_usage`
 
@@ -182,7 +186,7 @@ sidebar:
 
 9.5.5와 9.6.0의 결과가 같았습니다. 결과 원본은 [`results/9.6.0/fidelity.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/fidelity.json)에 있습니다.
 
-- logsdb는 `index.mapping.synthetic_source_keep` 기본값이 `arrays`라서 배열 순서와 중복, 객체 배열 묶음을 지켰습니다. 대신 그만큼 저장 공간을 더 씁니다([Configure a logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#synthetic-source)).
+- logsdb는 `index.mapping.synthetic_source_keep` 기본값이 `arrays`라서 배열 순서와 중복, 객체 배열 묶음을 지켰습니다. 대신 그만큼 저장 공간을 더 씁니다([Configure a logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-synthetic-source)).
 - standard index에 synthetic `_source`만 켜면 keep 기본값이 `none`이라 IP 배열이 정렬되고 중복이 사라졌습니다. DNS 응답처럼 순서와 중복이 의미 있는 필드는 이렇게 바뀝니다.
 - `logsdb_columnar`는 객체 배열의 짝을 복원할 수 없고, 매핑되지 않은 내용은 버립니다. 필드 하나만 원본을 보관하는 옵션(`synthetic_source_keep`, `store: true`)도 거부합니다. 짝이 중요한 객체 배열은 `nested`로 매핑해야 합니다([What columnar `_source` preserves](https://www.elastic.co/docs/reference/elasticsearch/columnar#columnar-source-fidelity)).
 
@@ -286,6 +290,15 @@ POST logs-nginx.access-default/_rollover
 - `_source`를 그대로 읽는 소비자가 있는지 위의 표로 점검합니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**저장 비용을 추산할 때는 현재 설정을 기준선으로 다시 재세요.**
+
+같은 로그라도 비교 대상에 따라 절감률이 달라집니다. 원문을 읽는 서비스가 있다면 크기와 함께 복원한 문서를 대조하고 필요한 값이 달라지면 설정을 재검토하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

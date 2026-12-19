@@ -10,9 +10,7 @@ sidebar:
   order: 1
 ---
 
-alert가 오지 않는다는 사실만으로는 아무것도 알 수 없습니다. 정말 문제가 없는 경우도 있지만, 수집이 끊겨서 볼 데이터가 없거나, rule이 실행에 실패하고 있거나, 메신저 연결이 끊겨 알림이 나가지 못하는 경우도 똑같이 조용합니다.
-장애가 난 뒤 "왜 알림이 안 왔느냐"를 따라가면 대부분 이 중 하나입니다.
-아래에서 조용함의 원인을 다섯 가지로 나누고, 원인마다 rule 설정이나 감시 rule로 막는 방법을 lab에서 장애를 직접 만들어 확인했습니다.
+오류 로그가 발생했는데 당직자에게 연락이 오지 않았습니다. 해당 로그가 검색되는지, 룰이 그 시각에 실행됐는지, 통지 요청을 수신처가 받았는지 차례로 확인하면 다시 시험할 구간이 좁아집니다.
 
 :::note[기준]
 - Kibana 9.x의 Classic Alerting(지금의 rule, connector, action) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 9.6에서 GA가 된 Universal Alerting으로 옮길 때 달라지는 점은 [02](../02-universal-alerting/)에 있습니다.
@@ -21,6 +19,8 @@ alert가 오지 않는다는 사실만으로는 아무것도 알 수 없습니�
 - Elastic Security의 detection rule은 같은 alerting framework 위에서 돌지만 설정 방법이 달라 다루지 않습니다. 실행 실패 감시는 detection rule에도 그대로 씁니다.
 - 로컬 Kibana 9.6.0 환경에서 연속 조건에 따른 최초 경보 지연도 두 차례 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 조용함의 다섯 가지 원인
 
@@ -274,6 +274,15 @@ rule을 운영에 올리기 전에 위 다섯 가지를 실제로 일으켜 봅�
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**경보가 조용할 때는 최근 이벤트 한 건을 끝까지 추적하세요.**
+
+데이터가 들어와도 룰 실행이나 통지에서 끊길 수 있습니다. 관제 담당자는 마지막 수집 시각, 실행 이력, 전송 결과 중 확인하지 못한 구간을 인계 기록에 남기세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

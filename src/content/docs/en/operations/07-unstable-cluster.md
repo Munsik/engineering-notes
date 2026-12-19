@@ -1,14 +1,13 @@
 ---
 title: "Investigating repeated node-left events in Elasticsearch"
 description: "Read the node-left reason on the elected master. A disconnection and a node lagging on cluster state updates call for different checks."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 07. Unstable cluster
   order: 7
 ---
 
-While nodes keep leaving and rejoining, no other problem can be solved. Every time a node leaves, replicas are rebuilt, shards move again when it returns, and search and indexing fail in between. Health swings between yellow and red, so the metrics you would use to find the cause keep moving too.
-The official documentation also says no other problem can be solved until the master is stable and node membership is fixed ([Troubleshoot an unstable cluster](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)). This article follows that order.
+The same node keeps leaving and rejoining. Did it lose its connection or fall behind applying cluster state? Start with the departure reason on the elected master and the corresponding timestamp on the node. For checks by departure reason, see [Elastic’s troubleshooting guide](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster).
 
 :::note[Scope]
 - Elasticsearch 9.x on Linux, self-managed. The official documentation was rechecked in November 2026.
@@ -16,6 +15,8 @@ The official documentation also says no other problem can be solved until the ma
 - The commands are in [`labs/operations/unstable-cluster.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/unstable-cluster.console).
 - All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200. The OS commands and log searches could not be run on the lab and were not checked.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Read the logs, not the stats
 
@@ -176,6 +177,15 @@ Times start when the network command returns and end at the first matching healt
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [partition.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/partition.py) · [partition.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/partition.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Read the elected master’s node-left reason for each departure.**
+
+A disconnect and a slow cluster state update call for different checks. Keep the cause open if connection logs or node load at that time do not support the diagnosis.
+
+</aside>
 
 | Situation | First step |
 | --- | --- |

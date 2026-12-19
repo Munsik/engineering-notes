@@ -10,9 +10,11 @@ sidebar:
   order: 10
 ---
 
-anomaly detection을 켜고 몇 달이 지나면 대개 둘 중 하나가 됩니다. alert가 쌓이는데 아무도 열어 보지 않거나, 오탐을 줄이려고 기준 score를 계속 올리다가 진짜 이상까지 놓칩니다.
-둘 다 원인이 같습니다. 사람이 내린 판정이 job으로 돌아가지 않습니다. 판정이 남지 않으니 무엇이 오탐이었는지 모르고, 모르니 고칠 곳도 정하지 못합니다.
-[06](../06-operations/)은 alert를 켜기 전에 할 일을, [09](../09-manufacturing-aiops/)는 alert에서 Workflow와 Case로 이어지는 연결을 다뤘습니다. 여기서는 켜 놓은 뒤 계속 돌리는 운영 루프를 다룹니다.
+경보 임계값을 올리자 당직자에게 오는 알림이 줄었습니다. 그중 실제 장애는 없었을까요? 제외된 사례를 이전 조사 기록과 맞춰야 임계값을 유지할지 되돌릴지 정할 수 있습니다. [작업 중단](../06-operations/)으로 생긴 공백은 따로 표시하고, [제조 업무의 승인 기록](../09-manufacturing-aiops/)처럼 실제 조치와 연결할 수 있는 근거를 남기세요.
+
+:::note[정정 · 2026년 12월 19일]
+완료율을 계산하기 전에 경보 하나에 판정이 한 건만 붙는지 확인하는 절차를 추가했습니다.
+:::
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다.
@@ -21,7 +23,11 @@ anomaly detection을 켜고 몇 달이 지나면 대개 둘 중 하나가 됩니
 - 소스 코드로 확인한 내용은 Elasticsearch main 브랜치 기준이고, 본문에 파일 이름을 적었습니다.
 - 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. Agent Builder로 job을 만드는 기능은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 직접 실행했고, 만든 job과 datafeed는 확인 뒤 지웠습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 미판정 경보가 포함된 정탐 비율 계산도 두 차례 확인했습니다.
+
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 조사 결과를 집계하는 쿼리만 실행해서는 탐지 작업의 실행 가능 여부를 확인할 수 없습니다. (2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 운영 루프
 
@@ -104,7 +110,9 @@ lab 데이터에서는 두 줄이 나왔습니다.
 
 `h12`는 진짜 장애로 넣은 host라 1등급입니다. `h27`은 잡음만 있는 host인데 한 bucket에서 score 94가 나왔습니다. score만 보면 1등급과 비슷하지만 한 bucket으로 끝났고 중요도 정보도 없어 3등급으로 둡니다. 중요도가 비어 있는 줄은 lookup index에 빠진 장비를 찾는 데도 씁니다.
 
-## 판정을 어디에 남기나
+<span id="판정을-어디에-남기나"></span>
+
+## 판정 기록의 저장 위치
 
 판정은 나중에 집계할 수 있어야 의미가 있습니다. "이 job의 alert 중 몇 %가 오탐이었나"에 답할 수 없으면 반영할 곳도 정하지 못합니다.
 Elastic 안에서 판정을 남길 수 있는 곳은 네 군데입니다.
@@ -177,7 +185,9 @@ PUT lab-ad-verdicts
 | 날짜가 정해진 작업 | calendar scheduled event | 반복 작업이면 [05의 calendar](../05-noise-and-exceptions/#calendar와-scheduled-event) |
 | 같은 종류의 오탐이 여러 entity에서 계속 | job 재설계 (detector, bucket span, datafeed query) | clone으로 새 job을 만들어 나란히 돌린 뒤 바꿈 |
 
-### 바꾸면 언제부터 반영되나
+<span id="바꾸면-언제부터-반영되나"></span>
+
+### 변경 반영 시점
 
 lab에서 직접 확인했습니다. `h07`은 매일 02:00에 지연이 4배가 되는 host입니다. 계획된 야간 배치라고 가정했고, 아무 예외 없이 돌리면 첫날과 둘째 날 모두 이상으로 잡힙니다.
 
@@ -255,6 +265,8 @@ FROM .alerts-ml.anomaly-detection.alerts-default
        undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)
 ```
 
+분모가 경보 수와 같은지 먼저 확인하세요. [9.6.0에서 합성 경보 3건에 판정 2건을 연결](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting)하고 판정 하나를 중복 저장했습니다. 두 번 모두 조인 결과는 3행에서 4행으로, 판정이 붙은 행은 2행에서 3행으로 늘었습니다. 실제로 판정한 경보는 여전히 2건인데 완료율은 2/3에서 3/4로 보입니다. 조인 전후 행 수를 비교하고, 판정 이력이 여러 건이면 경보 ID별로 집계 시점에 유효한 판정 하나만 남기세요.
+
 alert 문서의 `kibana.alert.anomaly_score`는 alert가 갱신될 때마다 값이 쌓여 배열이 됩니다. lab에서는 alert 하나에 같은 값이 네 개 들어 있었습니다. score로 정렬하거나 거를 때는 `MV_MAX(kibana.alert.anomaly_score)`를 씁니다.
 
 alert 문서는 Kibana가 관리하는 `.alerts-ilm-policy`를 따릅니다. lab에서 본 policy는 hot phase에서 30일이나 primary shard 50GB에 rollover만 하고 지우지 않습니다. 장기 추세를 볼 데이터는 남지만, managed policy는 직접 고치지 않습니다([변경 관리 03](../../../change/03-managed-assets/)).
@@ -300,15 +312,28 @@ agent는 아래 순서로 진행했습니다.
 
 alert rule은 요청에서 만들지 말라고 했기 때문에 만들지 않았습니다. 시험이 끝난 뒤 두 job과 datafeed, 대화는 지웠습니다.
 
-## 미판정이 섞이면 어떤 비율을 봐야 할까
+<span id="미판정이-섞이면-어떤-비율을-봐야-할까"></span>
 
-9.6.0에서 동일한 합성 경보와 판정 인덱스를 두 번 새로 만들고 위 LOOKUP JOIN을 실행했습니다. 정탐 2건, 오탐 1건, unknown 1건, 판정 누락 1건에서 완료율은 3/5(60%), 완료 중 정탐은 2/3(66.7%), 미완료는 2/5(40%)로 두 번 모두 같았습니다. 완료까지의 중앙값은 2분이었습니다.
+## 미판정 경보가 있을 때의 분모
+
+9.6.0에서 동일한 합성 경보와 판정 index를 두 번 새로 만들고 위 LOOKUP JOIN을 실행했습니다. 정탐 2건, 오탐 1건, unknown 1건, 판정 누락 1건에서 완료율은 3/5(60%), 완료 중 정탐은 2/3(66.7%), 미완료는 2/5(40%)로 두 번 모두 같았습니다. 완료까지의 중앙값은 2분이었습니다.
 
 기존의 2/5는 전체 경보 중 확인된 정탐의 몫입니다. 완료 분모에는 planned도 넣고 unknown은 보류합니다. 두 건 모두 미완료인 별도 그룹의 정탐 비율과 대기시간 중앙값은 두 번 모두 null입니다. 완료율이 낮으면 판정 적체부터 해소하고, 한 경보 UUID에 최신 판정 한 건만 남겨 행이 늘지 않게 하세요. 실제 분석가의 대응 시간을 잰 실험은 아닙니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [verdict1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict1.json) · [verdict2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict2.json)
 
 ## 판단 기준 요약
+
+이 다섯 건에서 미완료 두 건이 모두 오탐이라면 전체 정탐 비중은 2/5, 모두 정탐이라면 4/5입니다. 이 범위에는 애초에 경보가 없던 장애가 들어가지 않습니다. 탐지 누락을 알고 싶다면 별도 장애 원장과 대조하세요.
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**예외 처리의 효과는 담당자의 판정 기록으로 확인하세요.**
+
+알림이 줄어도 중요한 사례가 함께 빠질 수 있습니다. 같은 기준으로 전후를 채점하고 놓친 사례가 늘면 예외를 재검토하세요.
+
+</aside>
 
 - triage는 score 하나로 하지 않습니다. entity 중요도와 이상이 이어진 시간을 같이 봅니다. 중요도는 job 밖의 lookup index에 둡니다.
 - 판정은 정해진 값으로, 집계할 수 있는 곳에 남깁니다. 저는 판정 index를 쓰고, Case와 annotation은 조사와 메모 용도로 씁니다.

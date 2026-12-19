@@ -1,7 +1,7 @@
 ---
 title: "Does stopping an agent stop work already in progress?"
 description: "Check queued tasks, delegated rights and external changes after stopping a run."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -112,6 +112,8 @@ Only cancellation A and verified correction D pass full reconciliation. External
 In the local test the queue was empty because a worker had claimed the job. The ledger changed only when the worker resumed.
 
 Stop new requests. Check scheduled work, retries and downstream outcomes by run ID. Verify any correction against the destination. If the change cannot be reversed, record the remaining impact and the owner’s decision.
+
+Reopen the case if the external system reports completion after the scheduled time. Keep the observed stop time so responders can reconstruct the intervening exposure.
 
 </aside>
 

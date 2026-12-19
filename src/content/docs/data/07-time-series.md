@@ -10,17 +10,15 @@ sidebar:
   order: 7
 ---
 
-Elastic Agent로 수집하는 `metrics-*-*` data stream은 대부분 time series data stream(TSDS)입니다.
-TSDS는 로그 data stream과 겉보기에는 같지만, 문서 ID를 만드는 방식과 받는 시간 범위가 다릅니다. 그래서 로그에서 쓰던 방법이 그대로 통하지 않는 경우가 있습니다.
-fingerprint로 중복을 막는 방법은 쓸 수 없고, 수집기가 몇 시간 멈췄다가 밀린 metrics를 보내면 그 시각의 문서는 거부됩니다.
-
-이 차이를 실측으로 확인하고, 메트릭을 설계하고 운영할 때 바꿔야 할 점을 봅니다.
+수집기가 복구된 뒤 같은 시각의 메트릭이 두 건 도착했습니다. 서로 다른 장비의 측정값일까요, 한 장비가 다시 보낸 값일까요? 시계열 데이터 스트림(TSDS)에서는 차원 값과 시각, 쓰기를 받는 시간 범위를 함께 확인해야 합니다.
 
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB)에서 했습니다. 시간 범위, 중복, 과거 index 실험은 basic 라이선스로, 저장 크기는 basic과 trial 양쪽으로, downsample은 trial로 했습니다. 실험 코드와 결과는 [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/time-series)에 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 저장 모드별 크기와 5분 다운샘플링도 두 차례 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## TSDS의 구조
 
@@ -65,7 +63,7 @@ TSDS의 backing index는 각자 받을 수 있는 `@timestamp` 범위(`index.tim
 
 - 이 범위는 최근 데이터만 들어오는 정상 상황을 기준으로 잡혀 있습니다. **수집기가 몇 시간 멈췄다가 밀린 metrics를 한꺼번에 보내면, 범위를 벗어난 부분은 거부됩니다.** 로그 data stream에서는 생기지 않는 유실입니다.
 - 소스 시계가 30분 이상 빠른 호스트의 metrics도 거부됩니다. NTP가 어긋난 호스트를 찾는 단서가 되기도 합니다.
-- Agent는 거부된 문서를 기본으로 버립니다([수집 02](../../ingest/02-where-to-parse/#실패한-문서는-어디로-가나)). failure store가 켜져 있으면 남습니다. 내장 template으로 새로 만든 `logs-*-*` data stream은 failure store가 켜져 있었지만, `metrics-*-*`는 꺼져 있었습니다(실측, `GET _data_stream/<이름>`의 `failure_store.enabled`). metrics도 거부를 추적하려면 따로 켭니다.
+- Agent는 거부된 문서를 기본으로 버립니다([수집 02](../../ingest/02-where-to-parse/#처리-실패-후-문서의-경로)). failure store가 켜져 있으면 남습니다. 내장 template으로 새로 만든 `logs-*-*` data stream은 failure store가 켜져 있었지만, `metrics-*-*`는 꺼져 있었습니다(실측, `GET _data_stream/<이름>`의 `failure_store.enabled`). metrics도 거부를 추적하려면 따로 켭니다.
 
 ### 늦게 온 데이터: 과거 backing index 자동 생성(9.5)
 
@@ -153,6 +151,15 @@ Basic 2회차에는 TSDS가 standard보다 컸습니다. Trial 예비 실험에�
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [sizes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/sizes.json) · [settle.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/settle.json) · [modes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/modes.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**TSDS에 빠진 측정값은 시각과 dimension 조합으로 추적하세요.**
+
+같은 시각이라도 시계열이 다르면 다른 측정값입니다. 동일한 조합이 없다면 수집 시각과 해당 구간을 받는 backing index의 시간 범위를 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

@@ -1,14 +1,17 @@
 ---
 title: "Elasticsearch API key expiry and rotation when owners change"
 description: "Track the owner, expiry and consumers of each key. When ownership changes, verify that services and rules run with the replacement before invalidating the old key."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 21af9001e9edb7d1e09bf01aa72a7b11b0d615c0
 sidebar:
   label: 04. API key lifecycle
   order: 4
 ---
 
-API keys are easy to create, and without an expiration they live forever. Open the API key list on a cluster that has been running for a few years, and most keys are ones nobody can explain.
-On top of that, Kibana creates far more keys for rules and workflows than people create by hand. Those keys run with the privileges of whoever saved the rule or workflow, so they have to be managed when that person leaves or their privileges change.
+An engineer transfers teams. Which ingestion jobs and scheduled rules would stop if you invalidated that engineer’s API keys today? Trace each key to its workload and test the replacement with the same task.
+
+:::note[Correction · December 19, 2026]
+I previously described expiry and invalidation as instantaneous. The probes showed rejection after expiry and 27 ms after invalidation. The request after expiry was recorded only to the second. The default seven-day retention period determines eligibility for deletion, not the exact time a record disappears.
+:::
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026.
@@ -16,6 +19,8 @@ On top of that, Kibana creates far more keys for rules and workflows than people
 - Test code and results are in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
 - Follow-up on Elasticsearch 9.6.0 (local) covered account deletion and API key invalidation.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Three kinds of keys
 
@@ -43,23 +48,25 @@ I counted every key in the lab.
 96% of the keys belonged to alerting rules. Every time a rule is saved, Kibana creates a key with the saver's privileges and runs the rule with it. Enabling the demo Security rules in bulk produced one key per rule.
 Keys for manual workflow runs and for resuming wait steps (`workflow:run`, `workflow:resume`) had been invalidated within a few hours of the run. The scheduled workflow key (`workflow:scheduled`) stays as long as the workflow is enabled.
 
-## When do expiration and invalidation take effect?
+<span id="when-do-expiration-and-invalidation-take-effect"></span>
+
+## Expiration and invalidation timing
 
 I checked with a key that expires in one minute and a key I invalidated right away.
 
 | Case | Result |
 | --- | --- |
-| Request 3 seconds after expiry | 401 `unable to authenticate with provided credentials` |
+| [Expiry](https://github.com/Munsik/engineering-notes/blob/main/labs/access/results/ech-9.5.5.json) at 11:38:00.634 UTC, request logged at 11:38:03 UTC | 401 `unable to authenticate with provided credentials` |
 | First request after invalidation (27 ms later) | 401, same message |
 | Key info for the expired key | `invalidated: false`, just past its expiration |
 
-Both took effect immediately, and the client saw the same error. From client logs alone you cannot tell whether a key expired or was invalidated by someone. Make services that use keys alert on 401, and look up the cause with the get API key API.
+Both probes returned the same error. There were no intervening requests to establish when rejection began. From client logs alone you cannot tell whether a key expired or was invalidated by someone. Make services that use keys alert on 401, and look up the cause with the get API key API.
 
 ```json
 GET _security/api_key?name=svc-report-batch*&active_only=false
 ```
 
-Invalidated and expired keys stay visible for a retention period (7 days by default) and are then deleted.
+Expired or invalidated keys become eligible for deletion after the [retention period](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/security-settings#api-key-service-settings-delete-retention-period), seven days by default. By default, deletion jobs on a given node run at least 24 hours apart. The time a key disappears from the list does not establish when authentication stopped working.
 
 ## Creating a key with a key
 
@@ -145,7 +152,9 @@ POST _security/_query/api_key
 - Keys whose owner has left or been deactivated
 - Keys unused for more than 90 days. The key info in 9.5.5 has no last-used time (only fields such as `id`, `name`, `creation`, `expiration`, `invalidated`, `username` and `metadata`), so find them through `authentication.api_key.id` in the audit log ([03](../03-audit-log/))
 
-## Can the key still search after account deletion?
+<span id="can-the-key-still-search-after-account-deletion"></span>
+
+## Search access after account deletion
 
 On 9.6.0 Trial a user-managed service account with read and `manage_own_api_key` issued a five-minute key. In both runs deletion failed with 400 while a token existed. After deleting the token and then the account, the key still returned 200 on search, just as before deletion. Only explicit key invalidation produced 401. Verify that no retired key still succeeds.
 
@@ -154,6 +163,15 @@ Separately we polled a four-second key about every 0.5 seconds. The first 401 ca
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Include scheduled work in a routine key handover.**
+
+An owner list cannot show whether a job will run. Have the service owner verify a cycle with the replacement key, invalidate the old one, and confirm that it can no longer access the service.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

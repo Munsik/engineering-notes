@@ -10,7 +10,7 @@ sidebar:
   order: 12
 ---
 
-“운영 DB에서 데이터 좀 조회해야 합니다.”
+“운영 DB에서 데이터 좀 조회해야 합니다.” 이 질문에서 검색이 성공했다는 기준을 매뉴얼의 순위로 잡을까요, 모델이 받은 필수 사실로 잡을까요?
 
 [07편](../07-context-assembly/)에서 이 질문을 받았을 때 검색 결과 1위부터 3위까지가 모두 운영 DB 접근 매뉴얼이었습니다. 답변에 출처도 붙었습니다. 그런데 **기본 승인 시간은 4시간**이라는 안내가 빠졌습니다.
 
@@ -24,7 +24,11 @@ RAG(검색 증강 생성)는 검색한 자료를 참고해 답을 작성하는 �
 - Elasticsearch 9.x의 [Ranking evaluation](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval)을 2026년 12월 18일에 확인했습니다. 아래 계산은 self-managed와 Elastic Cloud Hosted 어디서든 검색 결과 ID와 평점으로 재현할 수 있습니다.
 - [07편의 답변 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json)은 Elastic Cloud Hosted 9.5.5에서 나온 결과입니다. 이번에는 가상의 사내 매뉴얼로 Elasticsearch 9.6.0에서 검색과 재정렬을 두 번 실행했습니다. 새 답변은 생성하지 않았습니다.
 - [브라우저에서 순서 바꾸기](../../labs/context-metrics/) · [계산 코드와 입력 파일](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics)
+
+이 실험은 trial에서 RRF를 실행했습니다. 두 구독표에서 RRF는 Enterprise 항목입니다. 정답표로 순위 지표를 다시 계산할 때는 클러스터가 필요 없습니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 정답을 찾았는데도 안내가 빠진 이유
 
@@ -83,7 +87,7 @@ nDCG는 실제 순위에서 얻은 점수를 같은 채점표의 최고점으로
 
 ### 실습으로 채점 범위와 모델 입력 구분하기
 
-[실습 화면](../../labs/context-metrics/)에서 **실측 · RRF**를 누르고 아래 순서로 값을 바꿔 보세요. 저장한 순위에서 앞의 몇 절을 그대로 보낼지 바꾸는 실습입니다. 새 검색이나 모델 호출은 없습니다.
+[실습 화면](../../labs/context-metrics/)에서 **실측 · RRF**를 누르고 처음에 입력에 남을 필수 사실의 개수를 예상해 선택하세요. 예상과 관측을 비교한 뒤 아래 순서로 값을 바꿔 보세요. ‘처음부터 다시 하기’를 누르면 초기 순위로 돌아갑니다. 저장한 순위에서 앞의 몇 절을 그대로 보낼지 바꾸는 실습입니다. 새 검색이나 모델 호출은 없습니다.
 
 | 바꿀 설정 | Recall | nDCG | 입력에 남는 근거 |
 | --- | --- | --- | --- |
@@ -109,7 +113,7 @@ nDCG는 실제 순위에서 얻은 점수를 같은 채점표의 최고점으로
 
 세 질문 중 두 개에서 정답을 찾았으므로 Hit Rate@3는 2/3입니다. MRR@3는 `(1 + 1/2 + 0) / 3 = 0.5`입니다. MRR이 0.5라고 해서 첫 정답이 평균 2위에 나왔다고 해석하면 세 번째 질문의 실패를 놓칩니다.
 
-AP는 정답이 나올 때마다 그 순위까지의 정밀도를 적습니다. ‘PageRota 교대’(s12)의 RRF 결과에서 1위는 1/1, 3위는 2/3입니다. 둘을 더해 전체 정답 수로 나누면 `(1 + 2/3) / 2 = 0.833`입니다. 재정렬 후에는 두 번째 정답이 상위 세 개 밖으로 밀려 `(1 + 0) / 2 = 0.5`입니다. 질문별 AP를 평균하면 MAP입니다. 여기서 AP@K의 분모는 K 밖까지 포함한 전체 정답 수입니다. [정보 검색 교재 8장](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf#page=197)
+AP는 정답이 나올 때마다 그 순위까지의 정밀도를 적습니다. ‘PageRota 교대’(s12)의 RRF 결과에서 1위는 1/1, 3위는 2/3입니다. 둘을 더해 전체 정답 수로 나누면 `(1 + 2/3) / 2 = 0.833`입니다. 재정렬 후에는 두 번째 정답이 상위 세 개 밖으로 밀려 `(1 + 0) / 2 = 0.5`입니다. 질문별 AP를 평균하면 MAP입니다. 여기서 AP@K의 분모는 K 밖까지 포함한 전체 정답 수입니다. [NIST trec_eval의 map_cut 계산식](https://github.com/usnistgov/trec_eval/blob/5a3423cf19024371c2ca8c666ac70d83b4a36b71/m_map_cut.c#L57-L78)
 
 ## 업무별 지표 선택과 점수가 낮을 때 점검할 곳
 
@@ -291,6 +295,15 @@ GET products/_rank_eval
 - RRF와 reranker를 비교할 때는 실제 [검색 요청](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers)의 결과 ID를 순서대로 저장해 같은 채점기에 넣을 수 있습니다. [실습](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics)의 `sample.json`에서 `order`와 `grades`를 교체하면 됩니다. 서로 다른 chunk 경계를 비교할 때는 공통 원문 위치나 필수 사실로 다시 연결합니다.
 
 ## 배포 전에 보는 순서
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**배포 전에 필수 사실이 모델 입력까지 남았는지 채점하세요.**
+
+실습에서는 매뉴얼이 1위여도 기본 승인 시간 4시간이 빠졌습니다. 순위가 그대로라면 입력에 넣은 절과 토큰 한도를 비교하고, 사실이 모두 전달됐다면 답변 생성을 확인하세요.
+
+</aside>
 
 운영 DB 답변에 ‘4시간’이 빠졌다면 그 문장이 사라진 지점을 순서대로 찾습니다.
 

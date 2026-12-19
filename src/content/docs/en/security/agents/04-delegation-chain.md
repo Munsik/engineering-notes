@@ -1,7 +1,7 @@
 ---
 title: "How should agents pass authority to one another?"
 description: "Check both the original grant and the delegated subtask when handing off work."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -113,6 +113,8 @@ Validate each current grant against the mandate ledger. Actor history alone cann
 Checking only the initial request and final actor let work proceed despite an intermediate restriction or revocation.
 
 Trace child tasks by request ID. Check scope and expiry in the delegation records at each step. A list of past actors cannot establish current authority. Deny the action if a grant has ended and hold it if a link cannot be verified.
+
+Carry the original contract ID into each retry. Broader search privileges on the downstream agent do not expand the delegated task.
 
 </aside>
 

@@ -1,23 +1,27 @@
 ---
 title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
 description: "Run three supplied jobs and one advanced job on the same web logs. Compare results and check how rules and calendars affect scores and alerts."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 08. Hands-on lab
   order: 8
 ---
 
-Reading configurations alone does not give you a feel for why a score comes out the way it does, or how rules and calendars change the results. This lab runs what the earlier articles describe on Kibana sample data.
+You want to exclude an anomaly in Kibana’s sample web logs. Which results disappear when you apply a rule or a calendar to the same interval? Save the original results so you can compare the two runs.
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Results and screenshots come from running these steps in order on Elastic Cloud Hosted 9.5.5. Sample data timestamps are based on the date the data was added, so your dates will differ. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The [ES|QL `.ml-anomalies` view](../04-reading-results/#querying-results-with-esql) was checked with this lab's job results on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 - Follow-up on Elasticsearch 9.6.0 (local) covered Web logs forecasts and snapshot restore.
+
+Viewing sample data alone does not establish that a job can run. The matrices list machine learning anomaly detection under Platinum and Enterprise. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Setup
 
 - Run the requests in Kibana Dev Tools Console. You need Machine Learning privileges (such as `machine_learning_admin`).
-- The data is the Kibana sample Web logs (`kibana_sample_data_logs`). Add it from the sample data screen on the Kibana home page. The field names used below (`timestamp`, `clientip`, `url.keyword`, `response.keyword`, `event.dataset`) match Kibana's sample job configuration.
+- The data is the [Kibana sample Web logs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) (`kibana_sample_data_logs`). Add it from the sample data screen on the Kibana home page. The field names used below (`timestamp`, `clientip`, `url.keyword`, `response.keyword`, `event.dataset`) match Kibana's sample job configuration.
 - The sample data includes future timestamps. When you start a datafeed, do not run it in real time (No end time). Always set `end`.
 - The flow: create the three Kibana sample jobs (Lab 1), build the same views as one advanced job (Lab 2), then compare the two (Lab 3).
 - The Dev Tools requests on this page are collected in order in [`labs/anomaly-detection/hands-on-lab.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/hands-on-lab.console) in the repository. Paste the file into Console and run it from the top. Its descriptions and comments are in Korean.
@@ -290,6 +294,15 @@ Seven-day forecasts returned 168 prediction documents for low_count alone and 67
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [web1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json) · [web2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Save results before introducing exceptions in the lab.**
+
+Jobs can compare different populations in the same web logs. Apply the rule and calendar separately over the same window to identify which results and notifications changed.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

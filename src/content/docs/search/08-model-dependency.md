@@ -10,9 +10,7 @@ sidebar:
   order: 8
 ---
 
-vector 검색은 색인할 때 쓴 모델과 검색할 때 쓴 모델이 같아야 동작합니다. 둘이 어긋나도 오류는 나지 않습니다. 점수가 나오고 결과도 나옵니다. 순위만 엉망이 됩니다.
-그래서 모델이 바뀌는 지점은 오류로 알 수 없고, 설계와 절차로 막아야 합니다.
-모델이 바뀌는 경우는 생각보다 많습니다. 더 좋은 모델로 옮길 때, 비용 때문에 작은 모델로 갈 때, 그리고 아무것도 바꾸지 않았는데 업그레이드로 기본값이 바뀔 때입니다.
+임베딩 모델을 교체한 뒤에도 오류는 없고 벡터 차원도 같습니다. 그런데 같은 질문에서 상위 문서가 달라졌습니다. 새 질의 벡터를 기존 문서 벡터와 비교해도 되는지 무엇으로 확인할까요?
 
 :::note[기준]
 - Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -20,7 +18,11 @@ vector 검색은 색인할 때 쓴 모델과 검색할 때 쓴 모델이 같아�
 - 실측은 Elastic Cloud Hosted 9.5.5에서 Kibana console proxy로 했습니다. 06의 문서 묶음과 질의 36개를 그대로 씁니다.
 - 실험 코드와 결과는 [`labs/search/model-dependency/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency)에 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 모델 전환과 복귀 시간, 검색 품질도 두 차례 확인했습니다.
+
+Elastic Inference Service는 Enterprise 항목입니다. 실제 모델과 리전 가용성은 대상 배포에서 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 모델에 의존하는 지점
 
@@ -209,6 +211,15 @@ Elasticsearch 9.6.0에 BGE-M3 1,024차원과 EmbeddingGemma-2 270M 768차원을 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**임베딩 모델은 문서와 질의를 한 쌍으로 교체하세요.**
+
+차원이 같아도 서로 다른 모델을 섞으면 오류 없이 순위가 바뀔 수 있습니다. 별도 index에서 고정 질문의 순위를 비교하고 핵심 결과가 밀리면 alias 전환을 미루세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

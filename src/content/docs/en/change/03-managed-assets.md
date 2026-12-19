@@ -1,14 +1,13 @@
 ---
 title: "Preserving custom settings across Elastic integration upgrades"
 description: "Integration upgrades can replace managed templates and pipelines. Keep overrides in supported @custom components or pipelines and test them after the upgrade."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 03. Managed assets
   order: 3
 ---
 
-A few days after an upgrade, you notice that logs with 90-day retention are no longer being deleted and keep piling up. The shard settings put directly into the integration's template, and the delete phase added to the built-in ILM policy, went back to their original values during the upgrade. Sometimes a personal data masking processor added to a pipeline is gone too.
-The cause is always the same: someone edited managed assets that Elastic installs and updates. This article covers how to recognize managed assets, and where to put settings so your changes survive upgrades.
+After a package update, personal data appears unmasked in new logs. Where should a custom masking step live so it survives the next update? Identify which assets Elastic replaces and which settings your team controls.
 
 :::note[Scope]
 - Elasticsearch, Kibana and Fleet 9.5.x. The official documentation was rechecked in November 2026, and the structure of built-in templates was checked in the Elasticsearch source code (`x-pack/plugin/core/template-resources`).
@@ -18,6 +17,8 @@ The cause is always the same: someone edited managed assets that Elastic install
 - The 9.6.0 switch of metrics data streams to data stream lifecycle was checked on December 14, 2026, with a separate time series data stream on an Elastic Cloud Hosted 9.6.0 lab. The requests are in [`labs/change/metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/metrics-lifecycle-96.console).
 - Follow-up on Elasticsearch 9.6.0 (local) covered mappings across rollovers with and without logs@custom.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Who overwrites managed assets, and when
 
@@ -299,7 +300,9 @@ For both [08. Major upgrades](../08-major-upgrade/) and minor upgrades, check th
 - Do your own pipeline names overlap with the `@custom` convention?
 - If you modified prebuilt rules, what survives an update at your subscription tier?
 
-## Which mappings survive a rollback?
+<span id="which-mappings-survive-a-rollback"></span>
+
+## Mappings retained after rollback
 
 We started with the built-in logs template and no `logs@custom` on isolated 9.6.0. We added `proof_marker`, rolled over, removed the component and rolled over again. In two distinct streams the three generations showed the same sequence of **absent → present → absent**. Earlier generations kept their mappings.
 
@@ -308,6 +311,15 @@ One of three backing indices still had the field in each run. If no generation m
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [custom1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom1.json) · [custom2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Put persistent transformations in a supported customization hook.**
+
+Package upgrades can replace managed pipelines. Replay the same event before and after an upgrade. If a field disappears, check how the pipeline calls `@custom`.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

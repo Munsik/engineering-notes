@@ -1,14 +1,17 @@
 ---
 title: "Finding and limiting expensive Elasticsearch queries"
 description: "Inspect long-running search tasks. Choose limits and alternatives according to the cause, such as large aggregations, deep pagination or leading wildcards."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 06. Heavy queries
   order: 6
 ---
 
-When you trace an outage on a log cluster, the cause is quite often one user's query. A terms aggregation on a field with millions of unique values over 30 days of data, or a leading wildcard that scans every index. While that one query holds search threads and heap, other users' dashboards and alerts slow down with it.
-Elasticsearch does not block these queries by default. Whether to block them, and how far, is a decision for the operator.
+Search slows down both on the last page of results and during a large aggregation. A blanket limit could block legitimate work. Match running tasks to requests to see where each one incurs its cost.
+
+:::note[Correction · December 19, 2026]
+The old example passed only a timestamp to the next page. This can skip documents with the same timestamp. Omit `search_after` on the first request and copy the last hit’s entire `sort` array thereafter.
+:::
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features went GA in different versions, the text says so.
@@ -18,6 +21,8 @@ Elasticsearch does not block these queries by default. Whether to block them, an
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Risky query types
 
@@ -80,6 +85,8 @@ What each setting does in practice:
 - Do not raise `index.max_result_window` to allow deep pagination. The official documentation also says to use `search_after` instead of raising it.
 
 Aggregations with many buckets often hit the request circuit breaker before `search.max_buckets`. How to narrow down a 429 `[request]` breaker error is in [03](../03-node-failure-triage/#circuit-breaker-429).
+
+I indexed three distinct values on one shard and lowered `search.max_buckets` to 2. A terms aggregation requesting two buckets succeeded. Requesting three returned HTTP 400 with `too_many_buckets_exception` in both runs. The limit of 2 was chosen for [this isolated test](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries).
 
 **Which searches break?** On a separate local 9.6.0 cluster I indexed 100 documents for each of eight keyword values and set `search.allow_expensive_queries` to true, false and then null twice. The exact term `service-1` returned 100 all six times. The [wildcard](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-wildcard-query) `*-1` returned 100, then HTTP 400, then 100 each time. While restricted, success was 2/2 for term and 0/2 for wildcard. Treating the rejection as zero matches hides a failure. Replay dashboard traffic first and switch to exact terms where semantics permit. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
@@ -157,16 +164,43 @@ GET _search
 {
   "size": 1000,
   "pit": { "id": "<pit_id>", "keep_alive": "1m" },
+  "sort": [ { "@timestamp": "asc" } ]
+}
+
+GET _search
+{
+  "size": 1000,
+  "pit": { "id": "<latest_pit_id>", "keep_alive": "1m" },
   "sort": [ { "@timestamp": "asc" } ],
-  "search_after": [ 1764000000000 ]
+  "search_after": [ 1764000000000, 0 ]
+}
+
+DELETE _pit
+{
+  "id": "<latest_pit_id>"
 }
 ```
+
+The numbers in the second request are examples. With a PIT, Elasticsearch adds a `_shard_doc` tiebreaker. Use the most recent `pit_id` returned for the next request and when closing the PIT.
+
+On a single 9.6.0 node I fetched three records with identical timestamps, one per page. The first hit had `[1764000000000, 0]` as its sort values. Sending just the timestamp returned HTTP 200 and an empty page. Both values together returned the second document in [both runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts).
 
 **For fields that often need substring search**, map them as the `wildcard` field type. wildcard, regexp, fuzzy and prefix queries on this type are not on the expensive query list.
 
 **For long-running analysis**, send it as an async search so it does not hold a connection. Background search in Kibana also runs as async search and appears in Query activity as Async search.
 
 ## Decision guide
+
+With a result window of 1, requesting one hit succeeded and requesting two returned HTTP 400. This checks enforcement only. It cannot size a production limit or estimate aggregation cost. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Inspect the running task and query shape before restricting expensive requests.**
+
+Deep pagination and large aggregations incur different costs. Check that the replacement returns equivalent results and look elsewhere if latency persists.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

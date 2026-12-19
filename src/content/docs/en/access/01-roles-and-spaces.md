@@ -1,20 +1,23 @@
 ---
 title: "Elasticsearch roles and Kibana spaces for multi-team access"
 description: "Use spaces to separate Kibana objects and roles to restrict index access. Test with all the roles a user holds because their grants add up."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 01. Roles and spaces
   order: 1
 ---
 
-At first you give each user a role of their own. Past a few dozen users, nobody can say at a glance who can see what. When a security review or an internal audit asks "why can this person read this index?", you have to open each role to answer.
-Splitting roles by the combination of duty (what someone does) and data boundary (what they see) keeps the number of roles stable and explainable.
+An employee changes teams. The old dashboard disappears from Kibana. Can the employee still query the former team’s logs directly? Check how job duties and data access combine across roles.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026.
 - How combined roles behave and the Discover privilege names were checked on Elastic Cloud Hosted 9.5.5 with API key role descriptors. Test code is in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
 - Follow-up on Elasticsearch 9.6.0 (local) covered document and field visibility with combined roles.
+
+Basic includes role-based access control and Kibana Spaces. For SAML group mapping, also check the single sign-on entry under Platinum or Enterprise. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Three layers of privileges
 
@@ -153,6 +156,17 @@ Visible document-field pairs rose from two to eight. If that exceeds your intend
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access2.json)
 
 ## Decision guide
+
+With the limited role, the account read one of two documents. Adding unrestricted read access to the same index exposed both. This test varied index privileges only. It did not change Kibana spaces. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Test department boundaries with the user’s effective roles.**
+
+Another role can grant index access even when a dashboard is hidden in a space. Have the access administrator query an allowed document and an excluded one. If both appear, revisit the role mappings.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

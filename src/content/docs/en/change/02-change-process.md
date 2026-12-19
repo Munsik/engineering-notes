@@ -1,20 +1,23 @@
 ---
 title: "Elastic Stack change checks and rollback criteria"
 description: "Record a baseline and rollback criteria before rollout. For template changes, verify ingestion into the next backing index after rollover."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 02. Change procedure
   order: 2
 ---
 
-The time right after a change is riskier than the change itself. After a template change, nothing happens until the next rollover, and then indexing starts failing in the early morning when the new backing index is created. The upgrade finishes, and a week later one particular query gets slow.
-So treat a change as one package: plan, execute, observe and decide on rollback. The technical details for each kind of change are in articles 03 to 10.
+A template update finishes with no indexing errors. The next index won’t be created until early morning. Can you close the change now? Schedule observation and the rollback decision around the first use of the new settings.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x. The official documentation was rechecked in November 2026.
 - The check commands are in [`labs/change/change-process.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-process.console).
 - All check commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. For the restore, I backed up a lab data stream to the lab repository (`found-snapshots`) and restored it with the same request.
+
+Both matrices list Maintenance Windows under Platinum and Enterprise. Agree on a contact procedure for deployments without that option. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Classify the change
 
@@ -193,6 +196,17 @@ Stop changes during periods when an outage would hurt the business most. Large s
 When the change is done, add the results to the plan: actual time taken, what differed from the plan, problems found, and what to change next time. For work done once every few years, such as upgrades, this record is the only material the next owner will have.
 
 ## Decision guide
+
+The current index kept its numeric mapping after the template changed. As soon as the pipeline emitted text, indexing failed before rollover. The same input succeeded after rollover. Monitoring had to start with the pipeline change. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Watch through the first affected write.**
+
+Healthy metrics immediately after saving a template may still describe the previous generation. Compare ingestion errors on the new index after rollover with the agreed baseline before expanding the rollout.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

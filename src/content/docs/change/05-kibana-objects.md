@@ -10,8 +10,7 @@ sidebar:
   order: 5
 ---
 
-Kibana에는 화면에서 만든 것들이 쌓입니다. dashboard, data view, rule, connector, space, role. 대부분 누군가 UI에서 만들었고, 원본은 운영 Kibana 안에만 있습니다. 개발 환경에서 만든 dashboard를 운영으로 옮기려고 export했더니 import가 안 되고, 담당자가 퇴사하자 rule이 멈춥니다.
-Kibana 객체를 종류별로 어디서 관리하고, 환경 사이에 어떻게 옮기고, 어떤 설정을 파일로 고정할지를 봅니다. dashboard의 CI/CD는 [06](../06-dashboards-as-code/)에서 따로 다룹니다.
+가져온 dashboard는 열리는데 같은 배포에 포함한 룰에서 알림이 오지 않습니다. 파일을 다시 가져오기 전에 대상 공간의 참조 ID, 실행 권한, 알림을 전달할 커넥터 중 무엇이 옮겨졌는지 확인해야 합니다. dashboard 정의를 버전별로 보관하는 절차는 [배포본 대조](../06-dashboards-as-code/)에서 이어집니다.
 
 :::note[기준]
 - Kibana 9.5.x 기준입니다. 공식 문서와 Kibana API reference는 2026년 11월에 다시 확인했습니다.
@@ -20,6 +19,8 @@ Kibana 객체를 종류별로 어디서 관리하고, 환경 사이에 어떻게
 - data view 생성, space 사이 복사, export와 import 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 셸 스크립트는 같은 API를 브라우저에서 호출해 확인하고, 당시에는 셸 문법만 확인했습니다. 아래는 9.6.0에서 스크립트를 직접 실행한 결과입니다.
 - 로컬 Kibana 9.6.0 환경에서 Data View 내보내기와 반복 가져오기도 두 차례 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 객체 종류별 관리 경로
 
@@ -188,15 +189,26 @@ Fleet 객체를 Terraform으로 관리하는 조직에서 반복해서 들은 �
 - agent가 등록된 agent policy는 지울 수 없습니다. 코드에서 policy를 교체(삭제 후 생성)하게 만들면 `apply`가 실패합니다. policy는 교체하지 않고 수정하도록 코드를 짜고, 정말 바꿔야 하면 agent를 새 policy로 먼저 옮깁니다.
 - UI에서 시험 삼아 만든 policy에 agent를 붙여 두면 나중에 코드로 정리할 때 같은 문제가 생깁니다. 시험은 검증 환경에서 합니다.
 
-## 가져오기를 다시 하면 몇 개가 남을까
+<span id="가져오기를-다시-하면-몇-개가-남을까"></span>
+
+## 두 번째 가져오기 후 남은 객체
 
 Kibana 9.6.0에서 새 space 두 쌍에 각각 Data View 하나를 내보내고 같은 NDJSON을 두 번씩 가져왔습니다. 첫 import는 932.08 / 929.18ms였습니다. 네 번 모두 `successCount=1`이고 대상에서 조회한 `replay-events-*`도 매번 하나였습니다. 성공 건수는 요청 단위입니다. 대상의 개수가 늘어나면 ID와 overwrite 옵션을 확인하세요.
 
-예비 실행에서는 export가 0건이라고 표시했는데 import는 1건이었습니다. 마지막 줄에 개행이 없는 파일에서 `wc -l`은 0이 됩니다. JSON 객체 수를 세도록 스크립트를 수정했습니다. 이 실험은 참조가 얽힌 대시보드나 connector 비밀값의 복구를 보장하지 않습니다.
+예비 실행에서는 export가 0건이라고 표시했는데 import는 1건이었습니다. 마지막 줄에 개행이 없는 파일에서 `wc -l`은 0이 됩니다. JSON 객체 수를 세도록 스크립트를 수정했습니다. 이 실험은 참조가 얽힌 dashboard나 connector 비밀값의 복구를 보장하지 않습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**Rule 이관은 대상 환경에서 알림을 받아야 완료로 처리하세요.**
+
+가져오기에 성공해도 참조 ID와 실행 권한, connector는 달라질 수 있습니다. 시험 이벤트가 탐지됐는데 통지가 없다면 실행 이력과 전송 대상을 대조하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

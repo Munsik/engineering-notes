@@ -1,14 +1,13 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and results from the same searches and aggregations."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 10. Data migration
   order: 10
 ---
 
-What comes after moving the data is harder than the move itself. The document counts match, but the same query returns different results, aggregate values are slightly off, and some fields cannot be searched. The causes are usually differences in mappings and analyzers, data that arrived during the move, and date and time zone handling.
-So decide the validation method and the cutover order at the same time as you choose how to migrate.
+Document counts match after migration, but daily revenue differs. Pause the cutover and find the first day that diverges. Which records, mappings and time zone settings could account for the discrepancy?
 
 :::note[Scope]
 - The target is Elasticsearch 9.5.x. The official documentation was rechecked in November 2026.
@@ -18,6 +17,8 @@ So decide the validation method and the cutover order at the same time as you ch
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Comparing migration methods
 
@@ -132,6 +133,8 @@ When comparing by day, use the same `time_zone` on both sides. Without the time 
 
 Conflict rate is `version_conflicts / total`. At 100% this request added nothing. Decide which side owns changes before overwriting, then compare values by ID. Equal sums can hide offsetting errors. A data stream destination requires `create`. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-migration.json)
 
+A partial conflict still needs a decision. In [two 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries), only the first of three IDs already existed at the destination. Its source value was 1 and its destination value was 99. With `create` and `conflicts: proceed`, two inserts succeeded and one conflict preserved 99. From the same initial state, default writes inserted two and changed 99 to 1. Both destinations ended with three documents.
+
 ## Cutover order
 
 ```mermaid
@@ -151,6 +154,15 @@ flowchart LR
 - Move Kibana objects (dashboards, rules) with the methods in [05](../05-kibana-objects/) and [06](../06-dashboards-as-code/). Visualization objects from other platforms have a different format, so plan on rebuilding them.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Run the same business queries on both sides before cutover.**
+
+Matching counts can hide aggregations that changed with the mapping. If results diverge, align the comparison window and check field types before repeating the test.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

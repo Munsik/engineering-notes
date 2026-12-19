@@ -1,15 +1,13 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 05. Synonyms API
   order: 5
 ---
 
-You cannot put every word into the user dictionary in advance. New products, abbreviations, typos and industry jargon keep appearing while the service runs.
-But a dictionary change needs a reindex ([04](../04-korean-analysis/#what-happens-when-the-user-dictionary-changes)). You cannot reindex every time, so you need a separate way to make changes right away in production. That is search-time synonyms with the Synonyms API.
-With Nori, though, there are conditions where rules drop out without an error, or where one bad rule turns the index RED after a restart.
+A product indexed as 노트북 should also match 랩탑. Do you need to reindex? If the [Korean tokens](../04-korean-analysis/) are correct, try expanding synonyms at search time and check the original terms as well.
 
 :::note[Scope]
 - Elasticsearch 9.5.x with the analysis-nori plugin. The official documentation was rechecked in November 2026. Multiple synonym sets in one filter and the rule count setting are available from 9.5.
@@ -18,6 +16,8 @@ With Nori, though, there are conditions where rules drop out without an error, o
 - The analyzer is the [recommended setup from 04](../04-korean-analysis/#recommended-setup), with synonyms added only to the search analyzer.
 - Follow-up on Elasticsearch 9.6.0 (local) covered time to update and reload 20 synonym rules.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Dictionary versus synonyms
 
@@ -302,7 +302,9 @@ Sending `match: model3` to `_validate/query?explain` before and after the reload
 - Write rules in the form the analyzer leaves behind. Avoid forms with particles or suffixes attached and use the base noun. For words in the dictionary, use the dictionary form.
 - Revalidate the whole set after a dictionary change. Rules are analyzed by the same chain, so existing rules can drop out after a dictionary change.
 
-## Did batching still win after reload?
+<span id="did-batching-still-win-after-reload"></span>
+
+## Batch timing including reload
 
 On local 9.6.0 each condition started with a fresh index and the same initial dictionary. We added the same twenty rules, reversing condition order in run two. Summed PUT round trips with `refresh=false` took 486.400 / 448.752 ms and final reload took 14.171 / 6.057 ms. Totals of 500.571 / 454.809 ms beat per-update refresh at 582.975 / 536.212 ms in both runs.
 
@@ -311,6 +313,17 @@ For `모델3` the `model` token was absent before the batch reload. Favor indivi
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn2.json)
 
 ## Decision guide
+
+One English document isolated the rule change. Replacing `notebook` with `portable` as a synonym of `laptop` added the new match and lost the old one without reindexing. The original term still matched. Korean tokenization needs a separate test. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Test a new synonym alongside queries that should remain unchanged.**
+
+Unexpected Nori tokens can prevent the rule from matching. If analysis looks right but results stay the same, check for cached responses.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

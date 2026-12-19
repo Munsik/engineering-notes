@@ -1,15 +1,17 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: 1bf6914e7b6aaca3eb8b3382f4f747a8774d586f
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 03. ES|QL
   order: 3
 ---
 
-ES|QL is written as a pipe, so it reads like SQL and new users get results quickly.
-Yet two queries that return the same result can differ in time by a factor of hundreds. That happens when text is searched with `LIKE`, when a condition is put on a computed column, or when every column comes back whether it is needed or not.
-Most of it can be avoided once you know which conditions use the Lucene index and which ones read documents row by row.
+Two ES|QL queries look for the same incidents. One finishes sooner after a filter on a computed column moves earlier. Did any rows disappear? Compare IDs and missing values before timing the alternatives.
+
+:::note[Correction · December 19, 2026]
+The two conditional aggregates disagree on empty input. The timing data also do not isolate the cause of the parsing difference.
+:::
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x. The official documentation was rechecked in November 2026. Commands went GA in different versions, so the table lists them.
@@ -20,6 +22,8 @@ Most of it can be avoided once you know which conditions use the Lucene index an
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Main commands
 
@@ -59,6 +63,8 @@ These are the functions used inside commands that come up most in search and agg
 | Strings | `CONCAT`, `SUBSTRING`, `TO_LOWER`, `STARTS_WITH` | Shape values. In conditions, check pushdown with profile |
 | Type conversion | `TO_STRING`, `TO_LONG`, `TO_DATETIME`, `TO_IP` | Align fields whose type differs across indices |
 | IP and multi-value | `CIDR_MATCH`, `MV_COUNT`, `MV_FIRST` | Network range conditions, array fields |
+
+**Choose the unit before counting.** Three documents in 9.6.0 had tags `["a","b","c"]`, `["a"]` or no `tag`. In [both runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries), `COUNT(*)` returned 3 and `COUNT(tag)` returned 4. An `exists` query matched two documents. [COUNT](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count) with a field argument can count multiple values from one document. For ingestion checks, first decide which ID represents one event.
 
 ## Filtering is not searching
 
@@ -224,11 +230,13 @@ FROM lab-logs
   BY service.name
 ```
 
-Building the same result with `EVAL ... CASE()` and `SUM` took 157ms, and with per-aggregation `WHERE` 98ms. `CASE` computes a new column for every row, while a per-aggregation `WHERE` feeds only matching rows into that aggregation.
+The [9.5.7 run medians](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_d.json) were 193 / 121 ms for `CASE` with `SUM` and 111.5 / 84 ms for per-aggregation `WHERE`. The latter was faster in both runs.
+
+Decide how to handle empty input first. [Two single-node 9.6.0 trial runs](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation) used status codes 500, 503, 200 and one document without a code. Both expressions counted two codes at or above 500. Keeping only 200 gave zero for both. Keeping only 404 left no rows. Without a grouping key, `SUM(CASE(...))` returned `null` and conditional `COUNT(*)` returned zero. Include total rows and rows with a code in the alert so a silent feed is distinguishable from zero errors.
 
 ### DISSECT versus GROK
 
-`DISSECT` took 1,739ms and `GROK` 2,016ms, so `DISSECT` was a little faster. The gap is small because in both cases most of the time went into reading `message`, a `match_only_text` field, from `_source`. The number of rows read matters more than the parsing cost, so reduce rows with `WHERE` before parsing. If the same parsing runs every day, it is better to create the fields at ingest time ([Ingest 02](../../ingest/02-where-to-parse/)).
+[Median times by run](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_g.json) were 1,764 / 1,714.5 ms for `DISSECT` and 1,891.5 / 2,141 ms for `GROK`. The measurements combine field access and parsing. Compare missing fields on a mix of message formats before choosing a parser.
 
 ### The same aggregation in Query DSL
 
@@ -362,13 +370,22 @@ Services missing from the lookup index were not dropped; their `team` and `oncal
 
 ## Decision guide
 
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Check result equivalence before timing ES|QL alternatives.**
+
+Field types and functions affect how much work can be filtered early. Compare the plan and returned rows and suspend the performance comparison if the rows differ.
+
+</aside>
+
 | Situation | Recommendation |
 | --- | --- |
 | Finding words in text | `MATCH` instead of `LIKE`; `MATCH_PHRASE` when order matters |
 | Relevance order needed | `FROM ... METADATA _score` with `SORT _score DESC` |
 | Comparing a `text` field with `==` | Switch to `MATCH` or `KQL()`, or name `.keyword` explicitly |
 | Condition on a computed column | If the condition can use the original field, filter before `EVAL`. Otherwise create the field at index time |
-| Conditional aggregation | Per-aggregation `WHERE` instead of `CASE` |
+| Conditional aggregation | For a zero on empty input, consider conditional `COUNT(*)` and show total rows too |
 | Results returned to Kibana or an API | Only the columns you need with `KEEP`, and only as many rows as you need with `LIMIT` |
 | An app that calls the same top N aggregation often | Look at a Query DSL `terms` aggregation with the request cache first |
 | Not sure whether a query is slow | Check where `FilterOperator` and `ValuesSourceReaderOperator` appear in `profile: true` |

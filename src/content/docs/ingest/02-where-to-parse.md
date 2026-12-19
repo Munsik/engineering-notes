@@ -10,9 +10,7 @@ sidebar:
   order: 2
 ---
 
-"로그는 들어오는데 필드가 비어 있다"는 문의는 대개 파싱 문제입니다.
-더 곤란한 경우는 파싱에 실패한 문서가 흔적 없이 사라지는 경우입니다. 건수가 맞지 않는데 오류 화면에는 아무것도 없습니다.
-파싱 위치를 나누는 기준과, 파싱에 실패한 문서가 어디로 가고 어떻게 확인하는지를 봅니다.
+같은 형식의 로그 두 건 중 하나는 검색되지만 필드가 비어 있고, 다른 하나는 문서 자체가 없습니다. 원문을 한 건씩 다시 보내면 어느 단계에서 변환이나 저장이 실패했는지 구분할 수 있습니다.
 
 :::note[기준]
 - Elasticsearch, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -21,6 +19,8 @@ sidebar:
 - 처리량 비교는 하지 않았습니다. 같은 패턴이라도 하드웨어와 데이터에 따라 결과가 크게 달라 공개 수치로서 의미가 약하기 때문입니다. 직접 측정하는 방법은 [07](../07-collector-sizing/)에 정리했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 실패 문서 60건의 재처리도 두 차례 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 세 가지 위치
 
@@ -40,6 +40,8 @@ Logstash에서 integration의 ingest pipeline을 그대로 실행하는 `elastic
 - 첫 번째 filter로 둡니다. 그 앞에서 이벤트를 바꿀수록 Elasticsearch에서 처리한 결과와 달라집니다.
 
 ## `@custom` pipeline으로 보완하기
+
+요청에서 지정한 pipeline과 index의 [기본·최종 pipeline](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules)을 구분하세요. [9.6.0 두 회차](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries)에서 빈 문서에 단계별로 이름을 추가했습니다. 요청에 지정하지 않으면 `base → last`, `pipeline=override`는 `override → last`, `pipeline=_none`은 `last`만 남았습니다. 기본 pipeline을 건너뛰어도 최종 처리에서 필드가 바뀔 수 있습니다.
 
 Fleet이 설치하는 기본 ingest pipeline은 8.4부터 존재하지 않는 `@custom` pipeline을 호출합니다. 만들지 않으면 아무 일도 하지 않고, 만들면 그 안의 처리가 실행됩니다. 8.12부터는 범위별로 여러 단계가 있습니다([Elastic Agent data streams](https://www.elastic.co/docs/reference/fleet/data-streams)).
 
@@ -67,7 +69,9 @@ PUT _ingest/pipeline/logs-nginx.access@custom
 
 integration의 pipeline 자체를 고치면 integration을 업그레이드할 때 덮어씁니다. 보완은 항상 `@custom`에 넣습니다.
 
-## 실패한 문서는 어디로 가나
+<span id="실패한-문서는-어디로-가나"></span>
+
+## 처리 실패 후 문서의 경로
 
 | 실패 지점 | 기본 동작 | 남기는 방법 |
 | --- | --- | --- |
@@ -159,13 +163,24 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 
 ## 복구 후에도 failure store에 60건이 남은 이유
 
-로컬 9.6.0에서 300건 중 파이프라인 실패 30건과 매핑 실패 30건을 만들었습니다. 두 차례 모두 수정 후 reindex의 `created ÷ total`은 60/60, 충돌과 실패는 0건, 데이터 스트림은 최종 300건이었습니다. 원문을 `labels.response_raw`에 둔 30건과 `user.name`이 있는 270건도 확인했습니다.
+로컬 9.6.0에서 300건 중 pipeline 실패 30건과 mapping 실패 30건을 만들었습니다. 두 차례 모두 수정 후 reindex의 `created ÷ total`은 60/60, 충돌과 실패는 0건, 데이터 스트림은 최종 300건이었습니다. 원문을 `labels.response_raw`에 둔 30건과 `user.name`이 있는 270건도 확인했습니다.
 
-복구율은 100%인데 과거 실패 60건은 두 번 다 남았습니다. 남은 총량만으로 실패가 계속된다고 판단하지 마세요. 복구율이 낮을 때는 새 실패 시각과 오류 유형을 나누고 매핑과 파이프라인을 각각 고친 뒤 다시 처리하세요. 중복 재실행이나 파서 간 처리량은 이 수치로 비교할 수 없습니다.
+복구율은 100%인데 과거 실패 60건은 두 번 다 남았습니다. 남은 총량만으로 실패가 계속된다고 판단하지 마세요. 복구율이 낮을 때는 새 실패 시각과 오류 유형을 나누고 mapping과 pipeline을 각각 고친 뒤 다시 처리하세요. 중복 재실행이나 파서 간 처리량은 이 수치로 비교할 수 없습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [failure1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json) · [failure2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json)
 
 ## 판단 기준
+
+숫자 필드에 pipeline이 `pending`을 넣자 문서 전체가 거절됐습니다. 반면 필드 한도를 넘긴 값을 무시하도록 한 별도 시험에서는 원문만 남고 그 필드로는 검색되지 않았습니다. 두 증상은 재처리 대상이 다릅니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**파싱 오류가 나면 문서가 처음 달라진 단계부터 찾으세요.**
+
+문서 전체가 거부된 경우와 필드만 빠진 경우에는 확인할 기록이 다릅니다. 실패한 입력을 다시 처리한 뒤 대상 필드로 실제 검색이 되는지 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

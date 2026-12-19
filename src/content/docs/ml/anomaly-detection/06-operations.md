@@ -10,14 +10,16 @@ sidebar:
   order: 6
 ---
 
-anomaly detection job은 실패해도 겉으로 드러나지 않습니다. datafeed가 멈추거나 메모리 한도에 걸려도 결과가 안 나올 뿐이라, 따로 챙기지 않으면 "이상 없음"과 구분이 안 됩니다.
-그리고 검증 없이 alert부터 걸면 처음 몇 주의 오탐이 그대로 알림이 되어, 운영팀이 job을 믿지 않게 됩니다.
-job을 실제 운영에 붙일 때 검증, alert, 변경, 장애 대응을 어떤 순서로 할지 봅니다.
+어제부터 이상 점수가 한 건도 없습니다. 서비스가 안정된 걸까요? 마지막으로 처리한 분석 구간과 원본의 최신 시각을 맞춰 보면 데이터 공급이 멈춘 경우부터 가려낼 수 있습니다.
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. 9.6에서 바뀐 rule의 결과 평가 방식과 Alert delay는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 직접 재 봤습니다. 요청은 [`labs/anomaly-detection/alert-ingested/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested)에 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 동일한 급증 입력에 대한 예약 룰의 반응도 두 차례 확인했습니다.
+
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. ML 경보 유형에도 같은 두 등급이 표시됩니다. 실제 통지에 쓸 커넥터는 별도로 확인하세요. (2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## Alert를 켜기 전에 검증하기
 
@@ -216,7 +218,7 @@ job과 detector의 `description`에는 무엇을 왜 보는지 자세히 적어 
 
 ## 설정을 바꾸는 순서
 
-메모리 한도나 datafeed 설정을 바꿀 때는 아래 순서를 따르는 게 안전합니다. 열린 job에는 바로 적용되지 않거나 거부되는 설정이 있기 때문입니다. custom rule, filter list, calendar event는 예외입니다. 열린 job에 바로 반영되므로 job을 닫지 않아도 됩니다([05](../05-noise-and-exceptions/#custom-rule), [10](../10-operating-loop/#바꾸면-언제부터-반영되나)).
+메모리 한도나 datafeed 설정을 바꿀 때는 아래 순서를 따르는 게 안전합니다. 열린 job에는 바로 적용되지 않거나 거부되는 설정이 있기 때문입니다. custom rule, filter list, calendar event는 예외입니다. 열린 job에 바로 반영되므로 job을 닫지 않아도 됩니다([05](../05-noise-and-exceptions/#custom-rule), [10](../10-operating-loop/#변경-반영-시점)).
 
 ```json
 POST _ml/datafeeds/datafeed-<job_id>/_stop
@@ -271,7 +273,9 @@ job이 failed 상태가 되면 datafeed를 force 옵션으로 멈추고, job도 
 Elastic Agent Builder와 대화하면서 anomaly detection job을 만드는 기능이 있습니다. Elastic Cloud Serverless와 Elastic Stack 9.6 모두 experimental입니다. 공식 문서 설명으로는 agent가 데이터를 살펴보고, 과거 데이터로 설정을 시험해 본 뒤, 사용자가 결과를 승인하면 실시간 job을 만듭니다.
 :::
 
-## 한 번의 급증이 연속 조건을 통과할까
+<span id="한-번의-급증이-연속-조건을-통과할까"></span>
+
+## 한 번의 급증과 연속 조건
 
 로컬 9.6.0에서 같은 24시간 입력 1,440건으로 새 job 두 개를 돌렸습니다. 5분 버킷, high_mean, 15분간 900ms 급증입니다. 시작 전에 1분 간격, 6시간 조회, 확정 bucket 점수 25 이상의 룰을 등록하고 필요한 연속 횟수만 1과 2로 바꿨습니다.
 
@@ -280,6 +284,15 @@ Elastic Agent Builder와 대화하면서 anomaly detection job을 만드는 기�
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/timing.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**이상 점수가 없을 때는 job이 해당 구간을 처리했는지 먼저 확인하세요.**
+
+Datafeed가 멈춰도 조용한 구간처럼 보일 수 있습니다. 마지막 처리 시각과 입력 공백, 메모리 상태를 확인하기 전에는 정상 판정을 보류하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

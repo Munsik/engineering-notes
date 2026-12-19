@@ -10,15 +10,17 @@ sidebar:
   order: 5
 ---
 
-noise를 다루지 못하면 받는 사람이 alert를 무시하기 시작하고, 그러면 진짜 이상도 같이 묻힙니다.
-반대로 noise를 지우는 방법을 잘못 고르면 결과는 깨끗해 보여도 모델은 계속 잘못 배우거나, 봐야 할 이상까지 사라집니다.
-noise의 원인을 나누고 원인마다 맞는 방법을 고르는 기준을 봅니다.
+매주 같은 시간에 점검을 하고, 특정 호스트에서는 평소에도 큰 값이 나옵니다. 이 두 경우에 같은 예외를 쓰면 그 시간대의 다른 장애나 이후의 학습에는 어떤 영향이 있을까요?
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 필터를 적용할 작업의 구성을 내보내고 아래 예제와 비교하세요. (2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## Noise 유형별 대응
 
@@ -76,8 +78,8 @@ ECH 9.6.0에서 [15분 급증](../02-bucket-span-and-data/)에 `actual > 120`이
 
 | 상황 | rule |
 | --- | --- |
-| CPU iowait가 아주 낮은 수준에서 오르내림 | condition `actual lt 0.25`, `skip_result` (Elastic 제공 job의 기본값) |
-| DNS 질의의 정보량이 낮은 결과 | condition `actual lt 350`, `skip_result` (Elastic 제공 job의 기본값) |
+| CPU iowait가 아주 낮은 수준에서 오르내림 | condition `actual lt 0.25`, `skip_result` ([Kibana 9.6.0 · `high_mean_cpu_iowait_ecs`](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json)) |
+| DNS 질의의 정보량이 낮은 결과 | condition `actual lt 350`, `skip_result` ([Kibana 9.6.0 · `dns_tunneling_ea`](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/security_network/ml/dns_tunneling_ea.json)) |
 | 하우스키핑 process가 가끔 실행됨 | process 이름 filter list를 scope에 연결, `skip_result` (Elastic Security 문서의 예) |
 | 건수가 적은 응답코드가 조금 흔들림 | condition `actual lt N`, `skip_result` |
 | 부하 테스트 서버가 늘 이상하게 보여 다른 결과까지 흐려짐 | 해당 host filter list를 scope에 연결, `skip_result`와 `skip_model_update` |
@@ -102,7 +104,7 @@ POST _ml/anomaly_detectors/<job_id>/_update
 
 rule은 앞으로 나올 결과에만 적용됩니다. 이미 만들어진 anomaly는 그대로 남습니다. 과거 결과까지 정리하고 싶다면 job을 clone해서 다시 돌리세요.
 
-job을 닫지 않아도 됩니다. 열린 job에서 custom rule이나 rule이 쓰는 filter list를 바꾸면, 변경 뒤에 처리하는 bucket부터 반영됩니다. Elasticsearch는 바뀐 rule과 filter를 열린 job의 process에 바로 보냅니다(소스 `AutodetectCommunicator`의 `writeUpdateDetectorRulesMessage`, `writeUpdateFiltersMessage`). [10장](../10-operating-loop/#바꾸면-언제부터-반영되나)에서 lab으로 확인한 결과도 같습니다. 반면 update API 문서는 `background_persist_interval`은 job을 닫았다 다시 열어야 반영된다고 적고 있습니다.
+job을 닫지 않아도 됩니다. 열린 job에서 custom rule이나 rule이 쓰는 filter list를 바꾸면, 변경 뒤에 처리하는 bucket부터 반영됩니다. Elasticsearch는 바뀐 rule과 filter를 열린 job의 process에 바로 보냅니다(소스 `AutodetectCommunicator`의 `writeUpdateDetectorRulesMessage`, `writeUpdateFiltersMessage`). [10장](../10-operating-loop/#변경-반영-시점)에서 lab으로 확인한 결과도 같습니다. 반면 update API 문서는 `background_persist_interval`은 job을 닫았다 다시 열어야 반영된다고 적고 있습니다.
 
 `time` condition은 직접 쓸 일이 거의 없습니다. API 문서에는 값으로만 나와 있고 단위 설명이 없는데, 소스를 보면 epoch 초입니다. 비교 대상은 하루 중 시각이 아니라 절대 시각이라서, "매일 새벽 2시에서 3시"처럼 반복되는 시간대는 표현할 수 없습니다. 비교하는 시각은 count와 sum 계열이 bucket 중간 시각이고, mean, min, max 같은 metric 계열은 bucket 값이 가진 시각입니다(ml-cpp 소스 `CRuleCondition.cc`, `ModelTypes.cc`의 `sampleTime`).
 calendar의 scheduled event가 바로 이 condition으로 동작합니다. Elasticsearch는 event 하나를 bucket 경계에 맞춘 `time` condition 두 개(시작 이상, 끝 미만)로 바꿔 job에 보냅니다(Elasticsearch 소스 `ScheduledEvent.java`의 `toDetectionRule`). 특정 구간을 빼고 싶다면 calendar를 씁니다. 이름과 기간이 남아서 나중에 왜 결과가 없는지 설명하기도 쉽습니다.
@@ -162,6 +164,15 @@ DST calendar는 데이터가 만들어진 지역의 시간대를 고르면, 그 
 | clone 후 재실행 | 설정을 바꿔서 새로 학습(detector 추가, bucket span 변경 포함) | 학습 기간이 다시 필요함. rule을 다 정한 다음에 돌리기 |
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**예외를 적용하기 전에 어느 결과와 학습을 바꿀지 정하세요.**
+
+반복되는 특정 값과 예정된 점검 시간은 적용 범위가 다릅니다. 예외 안팎의 데이터를 재생해 잡아야 할 이상까지 사라지면 범위를 좁히세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

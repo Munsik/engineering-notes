@@ -1,20 +1,23 @@
 ---
 title: "Elasticsearch DLS and FLS with multiple roles"
 description: "DLS limits which documents a user can read. FLS limits the fields. Check whether another role grants unrestricted access to the same index."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 02. DLS and FLS
   order: 2
 ---
 
-Splitting indices by team keeps access control simple, but when several teams share the same logs or one search page has to find everything, splitting is hard. That is where DLS and FLS come in.
-Two questions always come up once you turn them on: does it slow things down, and is everything really hidden? Below I answer both with measurements.
+Two departments share an index. Staff should see their own department’s records, with salaries hidden even there. What do document-level security (DLS) and field-level security (FLS) change in the results and in query latency?
 
 :::note[Scope]
 - Elasticsearch 9.x. Official documentation rechecked in November 2026 ([Controlling access at the document and field level](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)).
 - Measured on Elastic Cloud Hosted 9.5.5. I reindexed 2 million syslog documents from the lab and added `dept` (20 teams), `grade` (5% `secret`), `owner`, `salary` and `ssn_masked` fields (`lab-acl`, 1 shard, 1 segment). I sent the same requests with API keys carrying different DLS and FLS settings.
 - Test code and results are in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
+
+Both matrices list field- and document-level security under Platinum and Enterprise. Granting ordinary role-based access does not apply these restrictions. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Settings
 
@@ -122,6 +125,17 @@ FROM logs-app-*
 - RAG and agents: semantic search and agent tools that run with user privileges get DLS applied as is. [Search 07](../../search/07-context-assembly/#permissions) checked this the same way.
 
 ## Decision guide
+
+Each document contained `team` and `private`. The limited role exposed only `team` on team A’s document. An additional unrestricted read role exposed both fields on both teams’ documents. This comparison did not measure latency. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Check document and field visibility separately.**
+
+An unrestricted grant on the same index can undo a restriction that passed in isolation. Before granting access, test both a row from another department and a protected field with all roles assigned.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

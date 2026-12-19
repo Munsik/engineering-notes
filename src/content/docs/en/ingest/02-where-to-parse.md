@@ -1,15 +1,13 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 02. Where to parse
   order: 2
 ---
 
-"Logs are coming in, but the fields are empty" is usually a parsing problem.
-The harder case is when documents that fail parsing disappear without a trace. The counts do not match, and yet nothing shows up on any error screen.
-This article covers how to decide where to parse, where documents that fail parsing go, and how to check on them.
+One log is searchable with a missing field. Another with the same format is missing altogether. Replay each original record and follow it through parsing and indexing to locate the first difference.
 
 :::note[Scope]
 - Elasticsearch, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
@@ -18,6 +16,8 @@ This article covers how to decide where to parse, where documents that fail pars
 - There is no throughput comparison here. Results for the same pattern vary so much with hardware and data that published numbers would mean little. How to measure it yourself is in [07](../07-collector-sizing/).
 - Follow-up on Elasticsearch 9.6.0 (local) covered reprocessing 60 failed documents.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Three places to parse
 
@@ -37,6 +37,8 @@ There is also the `elastic_integration` filter, which runs an integration's inge
 - Put it as the first filter. The more you change the event before it, the more the result differs from what Elasticsearch would have produced.
 
 ## Filling gaps with a `@custom` pipeline
+
+Distinguish the request pipeline from the index’s [default and final pipelines](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules). In [two 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries), each stage appended its name to an empty document. Omitting the parameter gave `base → last`. Setting `pipeline=override` gave `override → last`, and `pipeline=_none` left only `last`. Check the final stage even when the default was bypassed.
 
 Since 8.4, the default ingest pipelines that Fleet installs call a `@custom` pipeline that does not exist yet. If you never create it, nothing happens. If you create it, its processors run. Since 8.12 there are several levels by scope ([Elastic Agent data streams](https://www.elastic.co/docs/reference/fleet/data-streams)).
 
@@ -163,6 +165,17 @@ Recovery reached 100% while all 60 historical failures remained both times. Chec
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [failure1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json) · [failure2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json)
 
 ## Decision guide
+
+A pipeline writing `pending` into a numeric field caused the whole document to fail. In a separate test, ignoring fields beyond the mapping limit preserved the source but left the extra field unsearchable. The two failures call for different replay sets. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Find the first processing stage where the document changed.**
+
+A rejected document and a missing field leave different evidence. After fixing the transformation, replay the input and search for the intended field.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

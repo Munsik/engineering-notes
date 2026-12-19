@@ -1,14 +1,13 @@
 ---
 title: "Five Elasticsearch upgrade checks from 9.5.7 to 9.6.0"
 description: "The 9.5.7 lab returned no deprecation warnings. Check TSDS lifecycle settings, lookup indices, pipeline size and dense_vector retrieval before moving to 9.6.0."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 11. 9.6 upgrade
   order: 11
 ---
 
-9.6 is a minor upgrade, so it is easy to treat lightly. On 9.5.7, `GET _migration/deprecations` comes back empty. The 9.6.0 release notes still list five breaking changes, and most of them change behavior right after the upgrade or at the first rollover without any setting being touched.
-The symptoms are things like deletion quietly stopping and disks filling up, or a deployment pipeline failing because of one ingest pipeline. I created objects that the changes would affect on a 9.5.7 node, started 9.6.0 on the same data path, and recorded what changed and when.
+The test cluster on 9.5.7 returned no warnings from `GET _migration/deprecations`. Is that enough to approve 9.6.0? We checked the release notes for changes that might first surface at rollover or during the next deployment.
 
 :::note[Scope]
 - Tested on December 14, 2026 on a local self-managed single node. I started Elasticsearch 9.5.7, created test objects, stopped the node and started 9.6.0 on the same data path. Security and ML were disabled. The `cluster_uuid` stayed the same and the cluster was green about 15 seconds after the 9.6.0 start.
@@ -16,6 +15,8 @@ The symptoms are things like deletion quietly stopping and disks filling up, or 
 - The scope of each breaking change comes from [Breaking changes 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes), the changelog entries at the Elasticsearch v9.6.0 tag, and the source code.
 - The scripts that create the test objects, the pre-upgrade check and the raw results are in [`labs/change/upgrade-95-96/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/upgrade-95-96).
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Five changes and when they show up
 
@@ -168,6 +169,15 @@ I indexed the same vector two ways into an index with `index.mapping.exclude_sou
 9.6.0 also has known issues apart from the breaking changes. My test of the `simple_pattern` tokenizer is in [08](../08-major-upgrade/#known-issues-in-9x). For the rest, look up 9.6.0 in [Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues). I did not test them here.
 
 ## Upgrade checklist
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Keep a separate readiness check for 9.6.0.**
+
+The 9.5.7 test returned no deprecations yet left compatibility questions open. Exercise rollover with your templates, pipeline registration and vector retrieval. Postpone cutover if existing clients cannot handle the results.
+
+</aside>
 
 1. Run `precheck-96.py` on 9.5.x to find what is affected.
 2. For each TSDS, decide between staying on ILM and moving to data stream lifecycle, and put it in the template. Look first at TSDS with `prefer_ilm: false` and no lifecycle.

@@ -10,9 +10,7 @@ sidebar:
   order: 2
 ---
 
-Stack 9.6에서 Universal Alerting이 GA가 됐습니다. Elastic Cloud Hosted 9.6.0에서는 기본으로 켜져 있고, Observability의 Alerting 메뉴가 새 화면으로 바뀝니다. 기존 Classic rule은 그대로 돕니다.
-옮기는 일은 rule을 다시 쓰는 것보다 알림 경로를 다시 설계하는 일에 가깝습니다. Universal Alerting에서는 rule이 알림을 보내지 않고, action policy가 workflow를 호출해 알림을 보냅니다. 이 연결이 하나라도 어긋나면 alert는 화면에 열려 있는데 받는 쪽에는 아무것도 오지 않습니다.
-아래는 같은 데이터에 Classic rule과 Universal Alerting rule을 나란히 걸어 두고, 어디서 동작이 달라지고 어디서 알림이 빠지는지 확인한 결과입니다.
+Classic 룰과 Universal Alerting 룰이 같은 사건을 열었는데 한쪽에서만 메시지가 왔습니다. 9.6.0 시험 환경에서 룰이 만든 경보와 알림 동작을 정하는 정책(action policy)을 따로 대조했습니다.
 
 :::note[기준]
 - Elastic Cloud Hosted 9.6.0에서 2026년 12월 14일에 두 번 실측했습니다. 첫 실험은 Classic과 나란히 돌린 비교이고, [두 번째 실험](#두-번째-실험)은 08:29부터 frequency, severity 조건, `resolve`, 감시 rule을 본 것입니다. 본문과 캡처의 시각은 UTC입니다. 공식 문서는 같은 날 다시 확인했습니다.
@@ -22,7 +20,11 @@ Stack 9.6에서 Universal Alerting이 GA가 됐습니다. Elastic Cloud Hosted 9
 - 로컬 Kibana 9.6.0 환경에서 상태별 이벤트와 로컬 Workflow 수신 건수도 두 차례 확인했습니다.
 :::
 
-## 무엇이 달라지나
+[핵심 판단](#key-takeaway)
+
+<span id="무엇이-달라지나"></span>
+
+## Universal Alerting의 변경 사항
 
 Universal Alerting은 다섯 가지로 나뉩니다. 사람이 만드는 것은 rule, action policy, workflow이고, rule event와 alert는 Kibana가 rule 결과로 만듭니다([overview](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)).
 
@@ -302,7 +304,7 @@ Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 
 
 9.6.0에서 1분 주기와 2분 조회 범위로 고부하와 정상 구간을 두 서비스에 차례로 만들었습니다. 그룹별 `breached / recovered` 이벤트는 두 번 모두 keep_last 4/2, ignore 4/1, signal 4/0이었습니다. keep_last에만 라우팅 태그를 붙였습니다.
 
-`on_status_change`인데도 그룹마다 첫 두 breached와 두 recovered에 각각 발송 기록이 남았습니다. 나머지 두 번은 억제됐습니다. 그룹별 `fire` 4건과 `notified` 4건은 같은 발송의 두 단계입니다. Workflow가 로컬 인덱스에 쓴 영수증은 총 8건으로, 그룹 ID가 없어 전체 수만 대조했습니다. 상태 전환 한 번에 한 건이라고 가정하지 말고 실제 수신 기록을 확인하세요. 중복 대응 비용이 크면 그룹과 사건 단위로 중복을 걸러 내세요. 외부 메일 전송과 반복 발송의 내부 원인은 확인하지 않았습니다.
+`on_status_change`인데도 그룹마다 첫 두 breached와 두 recovered에 각각 발송 기록이 남았습니다. 나머지 두 번은 억제됐습니다. 그룹별 `fire` 4건과 `notified` 4건은 같은 발송의 두 단계입니다. Workflow가 로컬 index에 쓴 영수증은 총 8건으로, 그룹 ID가 없어 전체 수만 대조했습니다. 상태 전환 한 번에 한 건이라고 가정하지 말고 실제 수신 기록을 확인하세요. 중복 대응 비용이 크면 그룹과 사건 단위로 중복을 걸러 내세요. 외부 메일 전송과 반복 발송의 내부 원인은 확인하지 않았습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [signal-input.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/signal-input.json) · [notifications.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/notifications.json)
 
@@ -322,6 +324,15 @@ Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**새 룰로 전환하기 전에 같은 사건으로 두 룰을 나란히 실행하세요.**
+
+상태가 맞아도 action policy에 따라 통지 횟수는 달라집니다. 수집이 끊겼다가 돌아온 구간의 수신 기록까지 맞아야 기존 룰을 끌 수 있습니다.
+
+</aside>
 
 | 질문 | 기준 |
 | --- | --- |

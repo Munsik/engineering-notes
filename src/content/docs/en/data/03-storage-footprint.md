@@ -1,15 +1,13 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 03. Storage footprint
   order: 3
 ---
 
-When someone asks to double the retention period, the first question is whether disk has to double too.
-That is when numbers like "logsdb saves 60%", "65%" or "77%" come up. All three appear in Elastic's own material, but each one is measured against a different baseline.
-Plug one of them into a sizing estimate without knowing its baseline, and you either overstate the savings for a cluster that already uses `best_compression` or plan far too conservatively.
+Can you apply a published LogsDB savings figure to today’s disk usage when you double retention? A team already using `best_compression` starts from a different baseline than one using default compression.
 
 So I loaded the same logs with five different settings and compared size, indexing cost, query latency and the `_source` you get back.
 Where storage goes inside segment files is covered in [01. Segment lifecycle](../01-segments/#measured-where-the-storage-goes), and why the comparison runs after a force merge is covered in [02. Merge and force merge](../02-merge-and-force-merge/#space-saved).
@@ -21,6 +19,8 @@ Where storage goes inside segment files is covered in [01. Segment lifecycle](..
 - The test environment is a local single-node Elasticsearch 9.6.0 (4 vCPUs, 1GB JVM heap), measured on December 14, 2026. 9.5.5 was measured on November 26, 2026 on a different machine (1 vCPU, 1GB JVM heap). The indexing client ran on the same machine, so treat indexing throughput and query latency as trends only. The size numbers can be taken as measured. Because the machines differ, I do not compare indexing throughput or query latency across versions. Experiment code and results are in [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint).
 - The 9.6 columnar defaults for `text` fields, `ignore_above` and `ignore_malformed` were checked separately on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Every savings figure has a baseline
 
@@ -109,7 +109,11 @@ I ran the same scripts and data on 9.5.5 first. Four of the settings came out wi
 
 `_disk_usage` shows that the drop is in doc values (16.9MB to 13.4MB on `base`). The inverted index and `message` stayed the same. The fields that shrank most were keywords with few distinct values. `user_agent.original`, with 6 values, went from 0.86MB to 0.12MB, `url.path` from 0.68MB to 0.15MB, and `user.name`, with 2,000 values, from 0.86MB to 0.44MB. `trace.id`, where almost every value is unique, only went from 5.03MB to 4.80MB.
 
-The 9.6.0 release notes include "Use the columnar doc values format by default in columnar index modes" ([#161944](https://github.com/elastic/elasticsearch/pull/161944)). In 9.5.0, columnar could not yet choose between dictionary and block compression based on cardinality, so it stored keywords with block compression only ([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)). The fact that only low-cardinality fields shrank a lot fits the explanation that this format is on by default in 9.6.0. In the 9.6.0 source (`libs/columnar`), the new format picks dictionary or plain encoding for each string column. It uses a dictionary only when the repeated values fit in 512KB, the dictionary covers at least 90% of the values, and it takes no more than 20% of the column's size (`StringColumnOptions.DEFAULT_DICTIONARY`, `DictionaryPolicy`). That matches low-cardinality keywords shrinking a lot while `trace.id` barely moved. The format is only used for columnar indices created on 9.6 or later (`ColumnarDocValuesFormatSelector` checks for `IndexVersions.COLUMNAR_CODEC_NO_FEATURE_FLAG`). A columnar index created on 9.5 does not switch to the new format after an upgrade, even through merges or a force merge. Only newly created indices get it, which for a data stream means backing indices after a rollover. I did not measure this difference on an upgraded index. Columnar is still tech preview in 9.6, and sizes may change again before GA.
+The 9.6.0 release notes include "Use the columnar doc values format by default in columnar index modes" ([#161944](https://github.com/elastic/elasticsearch/pull/161944)). In 9.5.0, columnar could not yet choose between dictionary and block compression based on cardinality, so it stored keywords with block compression only ([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)).
+
+The [9.6.0 defaults](https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/StringColumnOptions.java#L112) cap term bytes in the dictionary at 512 KiB. The [admission test](https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/DictionaryPolicy.java#L61-L87) requires at least 90% coverage by value count and limits dictionary term bytes to 20% of the column’s value bytes. The larger savings on low-cardinality fields fit this explanation. The test did not trace which encoding each field used.
+
+The [codec selector](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/codec/columnar/ColumnarDocValuesFormatSelector.java#L58-L61) checks both columnar mode and the **index creation version**. A force merge on 9.6 cannot change the creation version of a 9.5 index. For a data stream, measure a new backing index after rollover separately. I did not test the same index across an upgrade. Columnar remains in technical preview in 9.6.
 
 ### Where the space went: `_disk_usage`
 
@@ -179,7 +183,7 @@ I indexed the same document with four settings and read it back with a search. T
 
 9.5.5 and 9.6.0 gave the same results. Raw results are in [`results/9.6.0/fidelity.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/fidelity.json).
 
-- In logsdb, `index.mapping.synthetic_source_keep` defaults to `arrays`, so array order, duplicates and object array grouping were preserved. This comes at the cost of some extra storage ([Configure a logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#synthetic-source)).
+- In logsdb, `index.mapping.synthetic_source_keep` defaults to `arrays`, so array order, duplicates and object array grouping were preserved. This comes at the cost of some extra storage ([Configure a logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-synthetic-source)).
 - Enabling only synthetic `_source` on a standard index leaves the keep default at `none`, so the IP array was sorted and its duplicates removed. Fields where order and duplicates carry meaning, such as DNS answers, change this way.
 - `logsdb_columnar` cannot restore the pairing inside object arrays and drops unmapped content. It also rejects the options that keep the original for a single field (`synthetic_source_keep`, `store: true`). Object arrays where pairing matters must be mapped as `nested` ([What columnar `_source` preserves](https://www.elastic.co/docs/reference/elasticsearch/columnar#columnar-source-fidelity)).
 
@@ -283,6 +287,15 @@ Check these before switching:
 - Use the table above to check whether anything reads `_source` verbatim.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Measure storage savings against your current configuration.**
+
+The same logs yield different percentages with different baselines. If a service reads the original document, compare reconstructed values as well as bytes and reconsider the setting if required values change.
+
+</aside>
 
 ```mermaid
 flowchart TD

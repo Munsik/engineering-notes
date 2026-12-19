@@ -10,8 +10,11 @@ sidebar:
   order: 4
 ---
 
-API key는 만들기 쉽고, 만료를 정하지 않으면 영원히 남습니다. 몇 년 운영한 cluster에서 API key 목록을 열면 누가 무엇에 쓰려고 만들었는지 모르는 key가 대부분입니다.
-게다가 사람이 직접 만드는 key보다 Kibana가 rule과 workflow를 위해 만드는 key가 훨씬 많습니다. 이 key는 만든 사람의 권한으로 돌기 때문에, 담당자가 퇴사하거나 권한이 바뀔 때 함께 관리해야 합니다.
+담당자가 팀을 옮깁니다. 오늘 그 사람의 API 키를 폐기하면 어떤 수집 작업과 예약 룰이 멈출까요? 키마다 실행 주체와 마지막 사용처를 확인하고, 대체 키로 같은 일을 수행할 수 있는지 시험해야 합니다.
+
+:::note[정정 · 2026년 12월 19일]
+앞서 만료와 무효화가 즉시 반영된다고 썼습니다. 실험에서 확인한 것은 만료 후 요청과 무효화 27ms 뒤 첫 요청이 거절됐다는 점입니다. 만료 후 요청 시각은 초 단위까지만 남았습니다. 기본 보존 기간인 7일이 지나면 삭제 대상이 되지만 정확한 삭제 시각은 다릅니다.
+:::
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -19,6 +22,8 @@ API key는 만들기 쉽고, 만료를 정하지 않으면 영원히 남습니�
 - 실험 코드와 결과는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 계정 삭제와 소유 키 무효화의 차이도 두 차례 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## key의 세 종류
 
@@ -46,23 +51,25 @@ lab의 전체 key를 세어 봤습니다.
 key의 96%가 alerting rule의 key였습니다. Kibana는 rule을 저장할 때마다 저장한 사람의 권한으로 key를 하나 만들고, 그 key로 rule을 실행합니다. 데모용 Security rule을 일괄로 켠 결과 rule 수만큼 key가 생겼습니다.
 workflow의 수동 실행과 wait step 재개용 key(`workflow:run`, `workflow:resume`)는 실행이 끝나고 몇 시간 안에 무효화돼 있었습니다. scheduled workflow의 key(`workflow:scheduled`)는 workflow가 켜져 있는 동안 남습니다.
 
-## 만료와 무효화는 언제 반영되나
+<span id="만료와-무효화는-언제-반영되나"></span>
+
+## 만료와 무효화 반영 시점
 
 만료 1분짜리 key와 바로 무효화한 key로 확인했습니다.
 
 | 경우 | 결과 |
 | --- | --- |
-| 만료 시각 3초 뒤 요청 | 401 `unable to authenticate with provided credentials` |
+| [만료 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/access/results/ech-9.5.5.json) 11:38:00.634 UTC, 요청 기록 11:38:03 UTC | 401 `unable to authenticate with provided credentials` |
 | 무효화 직후 첫 요청(27ms 뒤) | 401, 같은 메시지 |
 | 만료된 key의 조회 결과 | `invalidated: false`, 만료 시각만 지남 |
 
-만료와 무효화 모두 바로 반영됐고, 클라이언트가 받는 오류는 같았습니다. 클라이언트 쪽 로그만으로는 key가 만료된 것인지 누가 무효화한 것인지 구분할 수 없습니다. key를 쓰는 서비스는 401을 받으면 알림을 보내게 하고, 원인은 key 조회 API로 확인합니다.
+두 요청 모두 같은 오류를 받았습니다. 중간에 요청을 보내지 않아 언제부터 거절됐는지는 알 수 없습니다. 클라이언트 쪽 로그만으로는 key가 만료된 것인지 누가 무효화한 것인지 구분할 수 없습니다. key를 쓰는 서비스는 401을 받으면 알림을 보내게 하고, 원인은 key 조회 API로 확인합니다.
 
 ```json
 GET _security/api_key?name=svc-report-batch*&active_only=false
 ```
 
-무효화된 key와 만료된 key는 정해진 보존 기간(기본 7일) 동안 조회되다가 삭제됩니다.
+만료되거나 무효화된 key는 [기본 보존 기간](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/security-settings#api-key-service-settings-delete-retention-period) 7일을 넘기면 삭제 대상이 됩니다. 노드별 삭제 작업 사이의 최소 간격은 기본 24시간입니다. 원인을 조사할 때는 목록에서 사라진 시각과 인증이 거부된 시각을 구분하세요.
 
 ## API key로 API key를 만들 때
 
@@ -148,7 +155,9 @@ POST _security/_query/api_key
 - 소유자가 퇴사했거나 비활성화된 key
 - 90일 넘게 쓰이지 않은 key. 9.5.5의 key 조회 결과에는 마지막 사용 시각이 없어(`id`, `name`, `creation`, `expiration`, `invalidated`, `username`, `metadata` 등만 있음) audit log의 `authentication.api_key.id`로 찾습니다([03](../03-audit-log/))
 
-## 계정 삭제 뒤에도 검색이 될까
+<span id="계정-삭제-뒤에도-검색이-될까"></span>
+
+## 계정 삭제 후 API key의 검색 권한
 
 9.6.0 Trial에서 사용자 관리 서비스 계정에 읽기와 `manage_own_api_key`를 주고 5분짜리 키를 발급했습니다. 두 회차 모두 토큰이 남은 상태에서는 계정 삭제가 400으로 거절됐습니다. 토큰과 계정을 차례로 삭제한 뒤에도 키로 검색하면 삭제 전과 같은 200이었습니다. 키를 무효화한 뒤에야 401이 됐습니다. 퇴역 검증은 이전 키로 성공하는 요청이 0건인지 확인하는 단계까지 포함하세요.
 
@@ -157,6 +166,15 @@ POST _security/_query/api_key
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access2.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**담당자가 바뀔 때는 키를 사용하는 작업까지 인계하세요.**
+
+소유자 목록만으로는 예약 작업의 성공 여부를 알 수 없습니다. 서비스 담당자는 새 키로 한 주기를 확인한 뒤 기존 키를 무효화하고 이전 키의 접근이 거부되는지 확인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

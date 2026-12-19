@@ -10,15 +10,21 @@ sidebar:
   order: 3
 ---
 
-job이 늘어나거나 split field의 cardinality가 커지면 제일 먼저 부딪히는 게 메모리입니다.
-모델은 job이 열려 있는 동안 ML node 메모리에 올라가 있는데, 한도에 닿으면 에러 없이 탐지 품질만 떨어지기 때문에, 따로 지켜보지 않으면 알아채기 어렵습니다.
-업무 쪽에서 보면 "이상이 없었다"와 "새로 생긴 entity를 보지 못했다"가 구분되지 않는다는 뜻입니다. 그래서 메모리는 규모를 키우기 전에 먼저 정해 둡니다.
+이상 탐지 작업 수는 그대로인데 새 서비스가 들어온 뒤 모델 메모리 사용량이 늘었습니다. 호스트별로 나눠 학습하던 작업을 사용자별로 바꾸면 몇 개의 대상을 더 기억해야 할까요?
+
+:::note[정정 · 2026년 12월 19일]
+이전 설명은 작업의 대기 옵션만 다뤘습니다. ML 노드가 없는 환경에서는 열기 요청의 성공과 실제 할당을 구분해야 합니다.
+:::
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+Machine learning anomaly detection은 Platinum과 Enterprise에 표시됩니다. 구독 확인 후 실제 job을 할당할 노드가 있는지도 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 규모를 키울 때 먼저 볼 설정
 
@@ -81,15 +87,28 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 
 Elastic Stack 9.5부터(GA) Kibana의 Anomaly Detection Jobs 화면에서 닫힌 job을 편집하면, 현재 `model_memory_limit`이 추정값과 다를 때 추정값을 보여 주고 Apply로 바로 바꿀 수 있습니다. job을 다시 만들 필요는 없지만, 먼저 datafeed를 멈추고 job을 닫아야 합니다([설정을 바꾸는 순서](../06-operations/#설정을-바꾸는-순서)).
 
+위 요청에서 bucket당 최대 host 수는 500으로 고정하고 전체 host 수만 500에서 5,000으로 바꿨습니다. [9.6.0 두 회차](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts)에서 추정값은 모두 `26mb`에서 `167mb`로 바뀌었습니다. 학습 후 실제 사용량은 이 API로 확인할 수 없습니다.
+
 ## ML node 구성
 
 직접 구축한 환경이라면 ML 전용 node를 두는 걸 권합니다. ML node에서 다른 프로세스가 돌지 않는다면 `xpack.ml.max_machine_memory_percent`를 기본값 30%보다 올려도 됩니다. 공식 문서는 다른 소프트웨어가 없는 메모리 24GB 이상 전용 node라면 90%까지 올리는 예를 듭니다.
 
 Elastic Cloud에서는 ML node autoscaling을 켜 두면 필요한 만큼 node가 늘었다 줄었다 합니다.
 
-job은 ML node에 자리를 받아야 열립니다. 자리가 없을 때 에러 대신 기다리게 하고 싶다면 job의 `allow_lazy_open`을 켜세요.
+**작업 열기 요청이 성공해도 할당을 확인하세요.** [job 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job)의 `allow_lazy_open`과 [클러스터 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)의 `xpack.ml.max_lazy_ml_nodes`를 함께 봅니다.
+
+[ML 역할이 없는 9.6.0 노드에서 두 번](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/lazy) 네 가지 조합을 시험했습니다. 두 값이 각각 `false`와 0일 때는 HTTP 429였고 작업은 `closed`였습니다. 작업 옵션만 켜거나 클러스터 값을 1로 두거나 둘 다 바꾼 세 경우는 HTTP 200과 `opened: true`가 왔지만 `node`는 빈 문자열이었습니다. 직후 `GET _ml/anomaly_detectors/<job_id>/_stats`에서 세 작업 모두 `opening`이었습니다. `state`와 `assignment_explanation`을 확인하세요. 이 실험은 실제 노드가 추가되기까지의 시간이나 기존 ML 노드의 메모리가 부족한 경우를 다루지 않습니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**ML 노드를 산정할 때는 분할 필드의 고유값 수를 함께 재세요.**
+
+Job 수가 같아도 학습할 대상 수에 따라 메모리가 달라집니다. 대표 구간의 추정치와 실제 사용량을 비교하고 pruning이 발생하면 분할 기준과 한도를 다시 검토하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |
@@ -98,7 +117,7 @@ job은 ML node에 자리를 받아야 열립니다. 자리가 없을 때 에러 
 | 큰 job | 전용 결과 index, model plot은 끄거나 `terms`로 일부만 |
 | 결과 보관 | `results_retention_days`로 정함. 시스템 annotation도 같이 지워짐 |
 | `background_persist_interval` | 모델이 크면 너무 짧게 두지 않음 |
-| ML node | 직접 구축은 ML 전용 node. Elastic Cloud는 autoscaling, 자리가 없으면 기다리게 하려면 `allow_lazy_open` |
+| ML node | 두 대기 설정을 확인하고 job stats에서 할당과 상태를 확인 |
 
 ## 참고 문서
 

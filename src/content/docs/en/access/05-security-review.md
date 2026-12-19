@@ -1,20 +1,21 @@
 ---
 title: "Evidence for an Elastic Stack security review"
 description: "Pair each review question with a configuration and a record showing how it works. For external AI services, document what data leaves and where it is processed."
-translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 05. Security review
   order: 5
 ---
 
-A security review is passed with evidence, not feature descriptions. Rather than "we support it", the review needs "it is configured this way with this setting, and you can check it on this screen and in this record".
-Review forms differ by company, but the questions are similar. Below I mapped those items to Elastic and attached the settings and records to show as evidence for each. Filling in these tables before adoption means fewer answers improvised in the review meeting.
+A reviewer asks which fields reach an external AI service. You brought a screenshot of the authentication settings. Which questions can it answer, and which require a record of the outgoing request?
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x, self-managed and Elastic Cloud Hosted (ECH). Official documentation rechecked in November 2026.
 - For the current list of certifications and compliance attestations (ISO 27001, SOC 2 and others), check Elastic's [Trust Center](https://www.elastic.co/trust). This article covers technical settings only.
 - "Evidence" in the tables means settings and screens the customer can check directly. Items that need contract or legal review are marked as such.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## How a review goes
 
@@ -123,6 +124,15 @@ These get missed when prepared in a rush just before the review.
 - What is not in place yet, with a remediation schedule. Showing a schedule gets you approved faster than hiding the gap
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Pair each review answer with evidence from the running system.**
+
+A successful login says nothing about fields sent to an external AI service. Leave that item open until the integration owner can document the payload and processing location.
+
+</aside>
 
 | Area | Main evidence |
 | --- | --- |

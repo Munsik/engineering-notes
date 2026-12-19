@@ -1,23 +1,27 @@
 ---
 title: "Elastic Agent Builder and Workflows permissions and missed runs"
 description: "Test agents and workflows with production user permissions. For scheduled workflows, monitor missing runs as well as runs that report an error."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 09. Agents and Workflows in production
   order: 9
 ---
 
-Agent Builder and Workflows work quickly in a PoC, because you build them as an admin and run them as an admin.
-In production the questions change. What does a regular user see? What happens to a scheduled workflow when the person who built it leaves? Can you restore a definition someone deleted by mistake?
-Below are those questions, checked one by one in a lab.
+An agent completes a request under an administrator’s account. Can tomorrow’s scheduled run read the same documents and save its result? Trace the execution identity, privileges and run history together.
 
 :::note[Scope]
 - Agent Builder is Stack GA 9.3+ (preview in 9.2), Workflows is Stack GA 9.4+ (preview in 9.3). Official documentation rechecked in November 2026.
 - The original measurements used the Kibana API on Elastic Cloud Hosted 9.5.5. We tested workflow `settings.run_as` (GA in 9.6) separately on local 9.6.0.
 - Test definitions and results are in [`labs/search/agents-in-production/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agents-in-production). The agent and index search tool tests are the same ones as in [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool).
+
+Elastic Workflows, used here to test scheduling and execution identity, appears under Enterprise. Check the execution identity’s privileges separately. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
 
-## Whose privileges does it run with?
+[Key takeaway](#key-takeaway)
+
+<span id="whose-privileges-does-it-run-with"></span>
+
+## Execution identity and privileges
 
 The first thing to settle for production is who the run executes as. Agent Builder and Workflows differ here.
 
@@ -121,7 +125,7 @@ When each alert calls a workflow, a burst of alerts means a burst of workflow ru
 
 | strategy | When a new run exceeds the limit | Use when |
 | --- | --- | --- |
-| `queue` (Stack GA 9.5) | Waits in line and runs in turn. Skipped beyond `queue-size` (default 100) or `queue-ttl` (default 24h) | Every trigger must eventually be handled |
+| `queue` (Stack GA 9.5) | Waits in line and runs in turn. Skipped beyond `queue-size` (default 100) or `queue-ttl` (default 24h) | Process in order within the queue limits. Reconcile and replay skipped runs if every trigger matters |
 | `drop` | Skipped immediately | The running execution is already doing the same work |
 | `cancel-in-progress` | Cancels the running execution and starts the new one | The new trigger carries fresher information |
 
@@ -142,12 +146,12 @@ Two runs fit in the queue and the fourth was skipped immediately. About 3 second
 
 ## When agent usage grows
 
-One agent conversation is several LLM calls and several tool calls. In [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool) the same question took 12.8 seconds with one tool call and 23.4 seconds with three. As users grow, these hit their limits first.
+In [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool), the same question took 12.8 seconds with one tool call for the admin and 23.4 seconds with three for the restricted API key. [The two recorded responses](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json) differ in access and search results too. Their latency difference cannot price two extra calls. For sizing, count actual calls and tokens per conversation by permission level.
 
 | Bottleneck | Where to look |
 | --- | --- |
 | Requests and tokens of the LLM connector | EIS rate limits or the external LLM provider's limits |
-| Embeddings and rerankers called by search tools | EIS rate limits. Rerankers allow 600 requests per minute ([06](../06-retrieval-layer/#what-else-to-settle-with-eis)) |
+| Embeddings and reranking in search tools | [EIS limits](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits) for Jina Reranker v3 apply at 600 requests or six million tokens per minute per organization, whichever comes first. [Worked example](../06-retrieval-layer/#what-else-to-settle-with-eis) |
 | Tool retries | Agent instructions. How many times it searches again when nothing is found |
 | Kibana | Agents run in Kibana, and one conversation takes tens of seconds. Kibana instance count and memory |
 
@@ -205,6 +209,15 @@ We also repeated two setup failures twice. Creating the account only in Elastics
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/identity.py) · [managed.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/managed.py) · [retry_identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/retry_identity.py) · [es-only.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/es-only.json) · [roles.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/roles.json) · [token-off.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-off.json) · [token-on.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-on.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Test scheduled work under its production identity and match due times to run history.**
+
+An administrator’s success may hide a privilege mismatch. If no run exists, inspect the schedule and identity before waiting for an error log.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

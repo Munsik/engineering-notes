@@ -1,7 +1,7 @@
 ---
 title: "Does a successful backup mean you can recover?"
 description: "Restore a backup and test for missing transactions, incorrect balances and failed new writes."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -108,6 +108,8 @@ These trials are separate from the six earlier attempts. C repeats the correct i
 The original entries (+100, −20) and the altered entries (+90, −10) both yielded 80. After a test debit of 5, both ledgers reopened at 75. The balance check missed the error.
 
 If an entry is missing or an amount differs, keep writes on hold. Verify that the backup covers the close, restore it and repeat the test transaction. If the entries match and only writes are unavailable, assess read-only access separately.
+
+The two amount errors cancel in the total. Give the person authorizing reopening the affected transaction IDs and both amounts for each entry.
 
 </aside>
 

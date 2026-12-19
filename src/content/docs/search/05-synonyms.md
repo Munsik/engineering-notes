@@ -10,9 +10,7 @@ sidebar:
   order: 5
 ---
 
-사용자 사전에 모든 단어를 미리 넣을 수는 없습니다. 신제품, 약어, 오타, 업계 은어는 서비스를 운영하면서 계속 생깁니다.
-그런데 사전을 바꾸면 재색인이 필요합니다([04](../04-korean-analysis/#사용자-사전을-바꾸면-생기는-일)). 매번 재색인할 수 없으니, 운영 중에 바로 바꿀 수 있는 수단이 따로 있어야 합니다. 그 수단이 search-time synonym과 Synonyms API입니다.
-다만 Nori와 같이 쓰면 rule이 오류 없이 빠지거나, 잘못된 rule 하나가 재시작 뒤 index를 RED로 만드는 조건이 있습니다.
+‘노트북’으로 등록한 상품을 ‘랩탑’으로도 찾게 하려 합니다. 기존 문서를 다시 색인해야 할까요? [형태소 분석 결과](../04-korean-analysis/)가 맞다면 검색 때 동의어를 확장하고, 기존 표현까지 그대로 검색되는지 확인할 수 있습니다.
 
 :::note[기준]
 - Elasticsearch 9.5.x와 analysis-nori 플러그인 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. filter 하나에 synonym set 여러 개를 쓰는 기능과 rule 개수 설정은 9.5부터입니다.
@@ -21,6 +19,8 @@ sidebar:
 - analyzer 구성은 [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고, search analyzer에만 synonym을 붙였습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 동의어 20개를 반영하고 다시 불러오는 시간도 두 차례 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 사전과 synonym의 역할
 
@@ -305,7 +305,9 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 - rule은 analyzer가 남기는 형태로 씁니다. 조사나 접미사가 붙은 형태를 피하고 명사 원형으로 씁니다. 사전에 넣은 단어는 사전 형태 그대로 씁니다.
 - 사전을 바꾸면 set 전체를 다시 검증합니다. 같은 chain으로 rule을 분석하므로 사전 변경 뒤 기존 rule이 빠질 수 있습니다.
 
-## reload를 포함해도 일괄 반영이 빨랐을까
+<span id="reload를-포함해도-일괄-반영이-빨랐을까"></span>
+
+## 다시 불러오는 시간을 포함한 일괄 반영 속도
 
 로컬 9.6.0에서 같은 초기 사전으로 조건마다 새 색인을 만들고 동일한 규칙 20개를 추가했습니다. 두 번째는 순서를 뒤집었습니다. `refresh=false` PUT 왕복 시간의 합은 486.400 / 448.752ms, 마지막 reload는 14.171 / 6.057ms였습니다. 합계 500.571 / 454.809ms로 매번 갱신한 582.975 / 536.212ms보다 두 번 모두 짧았습니다.
 
@@ -314,6 +316,17 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/syn2.json)
 
 ## 판단 기준
+
+영문 한 건으로 규칙 교체만 분리해 봤습니다. `laptop`의 동의어를 `notebook`에서 `portable`로 바꾸자 재색인 없이 새 표현은 검색됐고 기존 표현은 빠졌습니다. 원래 단어는 계속 검색됐습니다. 한국어 형태소 처리는 별도로 시험해야 합니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**동의어를 추가할 때는 새로 찾을 표현과 그대로 유지할 질의를 함께 시험하세요.**
+
+Nori가 만든 토큰이 예상과 다르면 등록한 규칙이 적용되지 않을 수 있습니다. 분석 결과가 맞는데 검색이 그대로라면 캐시 영향도 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

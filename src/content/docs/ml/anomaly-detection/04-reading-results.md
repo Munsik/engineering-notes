@@ -10,14 +10,17 @@ sidebar:
   order: 4
 ---
 
-결과를 잘못 읽으면 두 가지 일이 생깁니다. 원인 entity를 엉뚱하게 고르거나, score가 내려간 것을 설정 문제로 오해해서 멀쩡한 job을 고칩니다.
-alert 임계값도 결국 이 score를 기준으로 정합니다. 그래서 score가 어떻게 매겨지는지부터 알아야 합니다.
+당직자가 경보를 받았을 때와 다음 날 같은 구간을 열었을 때 이상 점수가 다릅니다. 원본 값이 바뀌었을까요, 더 큰 이상이 나타나 점수의 상대적 위치가 바뀌었을까요?
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. [ES|QL로 결과 조회하기](#esql로-결과-조회하기)의 query는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 실행해 확인했습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 점수가 저장된 결과를 읽는 실습과 새 점수를 생성하는 작업을 구분하세요. (2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 결과의 세 종류
 
@@ -154,6 +157,15 @@ Elastic Cloud Hosted 9.6.0에서 [실습](../08-hands-on-lab/)의 `response_code
 ![Dev Tools Console에서 `.ml-anomalies` view query를 실행한 화면. 왼쪽이 query, 오른쪽이 결과이고 맨 위 행의 max_score가 98.8입니다.](../../../../assets/ml-ad/esql-ml-anomalies-view.jpg)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**조사 당시의 점수와 관측값을 함께 기록하세요.**
+
+더 큰 이상이 나타나면 과거 점수가 달라질 수 있습니다. 나중에 알림을 재검토할 때는 해당 bucket의 record에서 실제 값과 평소 값을 대조하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

@@ -1,20 +1,19 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Check what each detector measures and which entities it compares. These 12 examples show why the splits and noise controls vary by scenario."
-translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
 ---
 
-Elastic ships quite a few prebuilt anomaly detection jobs with Kibana (supplied configurations). If your data matches, you can create them with one click.
-I opened each of those configurations on GitHub and summarized them: what each job is meant to watch, why it uses those detectors and splits, and how it handles noise.
-Adapt the field names and numbers to your own environment.
-For an example that picks and combines these jobs for one business environment and continues through the response after an alert, see [article 09, AIOps for a factory production network](../09-manufacturing-aiops/).
+Overall traffic is steady, yet one host has stopped receiving requests. Which built-in Kibana jobs could see the change? Start with what each detector counts and how it groups the observations. The [manufacturing example](../09-manufacturing-aiops/) covers signals that need custom jobs.
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the main branch of [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) on GitHub in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The `low_count` detector was checked in the Kibana module definitions on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 - Follow-up on Elasticsearch 9.6.0 (local) covered twelve detection and forecasting scenarios with synthetic data.
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. The prebuilt anomaly detection jobs used as references below appear in both tiers too. (December 19, 2026)
 :::
 
 | # | Scenario | Setup |
@@ -31,6 +30,8 @@ Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the
 | 10 | [Spikes in log message patterns](#spikes-in-log-message-patterns) | Categorization, per-partition categorization |
 | 11 | [Forecasting capacity trends](#forecasting-capacity-trends) | Forecast |
 | 12 | [Same goal: three jobs or one advanced job](#same-goal-three-jobs-or-one-advanced-job) | Choosing a detector layout |
+
+[Key takeaway](#key-takeaway)
 
 ## Drop in total service requests
 
@@ -148,7 +149,7 @@ For metrics whose values are naturally very small, such as CPU iowait, a statist
 | Bucket span and more | 10m, memory 25mb, influencer `host.name` |
 | Why this setup | Load levels differ per host, so it uses `partition`. The rule removes only results below a meaningful level and still feeds them into model training (because only `skip_result` is set). |
 | Noise and caveats | Reset the 0.25 threshold to match your own operating criteria. |
-| Prebuilt job used as reference | `high_mean_cpu_iowait_ecs` (metricbeat_system_ecs) |
+| Prebuilt job used as reference | [`high_mean_cpu_iowait_ecs` · 9.6.0](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json) (metricbeat_system_ecs) |
 
 ```json
 {
@@ -173,7 +174,7 @@ Every server has its own list of processes that usually run. A process that is c
 | Influencers | `host.name`, `host.id`, `process.name`, `user.name`, `event.module`, `process.executable`, `process.args` (7) |
 | Bucket span and more | 45m, memory 256mb |
 | Why this setup | `partition` runs a separate analysis per host, and within it `by` tracks each process's history. The executable path and arguments needed for investigation are kept as influencers. |
-| Rare function constraints | Do not combine with `exclude_frequent`. Use scope rules instead of condition rules. No forecasts. Training needs at least 20 buckets, and a short bucket span works best. |
+| [Rare function constraints](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) | Avoid `exclude_frequent`. Conditions in rules and forecasts are unsupported. Typical data requires at least 20 training buckets. Compare shorter spans first because longer buckets can make rare events appear routine. |
 | Noise and caveats | Register deployment and patch windows in a calendar. For approved admin tools, attach a filter list to the scope of the `by` field (`process.name`). |
 | Prebuilt jobs used as reference | `v3_rare_process_by_host_linux_ea`, `v3_rare_process_by_host_windows_ea` |
 
@@ -211,7 +212,7 @@ When data is smuggled out inside DNS query names, the information content (rando
 | Influencers | `destination.ip`, `host.name`, `host.id`, `dns_question_etld`, `dns.question.type`, `dns.question.name`, `source.ip` |
 | Bucket span and more | 15m, memory 256mb |
 | Why this setup | Population analysis compares domains with each other, and a rule removes results below a certain level of information content. The Elastic Security documentation also gives an `actual` condition rule on the DNS tunneling job as a way to reduce results (the documentation's example uses the job's older name, `packetbeat_dns_tunneling`). |
-| Prebuilt job used as reference | `dns_tunneling_ea` (security_network) |
+| Prebuilt job used as reference | [`dns_tunneling_ea` · 9.6.0](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/security_network/ml/dns_tunneling_ea.json) (security_network) |
 
 ## Spikes in log message patterns
 
@@ -306,6 +307,15 @@ A single off-hours login still went undetected in both runs after removing the r
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [anomaly1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly1.json) · [anomaly2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Explain what the detector counts with one known incident before adopting a prebuilt job.**
+
+A global total can hide changes in one entity. If the incident disappears, retest with a different aggregation unit or split field.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

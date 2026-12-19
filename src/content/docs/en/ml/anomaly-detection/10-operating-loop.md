@@ -1,15 +1,17 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 10. Operating loop
   order: 10
 ---
 
-A few months after anomaly detection goes live, one of two things usually happens. Alerts pile up and nobody opens them, or the team keeps raising the score threshold to cut false positives until real incidents slip through as well.
-Both have the same cause: the verdicts people make never go back into the job. Nobody records which alerts were false positives, so nobody knows what to fix.
-[06](../06-operations/) covered what to do before turning on alerts, and [09](../09-manufacturing-aiops/) covered the path from an alert to a Workflow and a Case. This article is about the loop you keep running once the jobs are live.
+Raising the threshold cuts the page count. Did it also hide a real incident? Match the suppressed cases to earlier investigations before deciding whether to keep the change. Flag gaps from [stalled jobs](../06-operations/) and keep evidence of the action taken, such as the [manufacturing approval record](../09-manufacturing-aiops/).
+
+:::note[Correction · December 19, 2026]
+The completion rate assumes at most one matching verdict per alert. I added a check for duplicate matches.
+:::
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. I checked the official documentation and API reference again in November 2026.
@@ -18,7 +20,11 @@ Both have the same cause: the verdicts people make never go back into the job. N
 - Statements based on source code refer to the Elasticsearch main branch, and the file names are in the text.
 - Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I ran job creation with Agent Builder myself on Elastic Cloud Hosted 9.6.0 on December 14, 2026, and deleted the jobs and datafeeds it created after checking them.
 - Follow-up on Elasticsearch 9.6.0 (local) covered true-positive share with unresolved alerts.
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Replaying the query on investigation outcomes does not test whether the detection job can run. (December 19, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Operating loop
 
@@ -252,6 +258,8 @@ FROM .alerts-ml.anomaly-detection.alerts-default
        undecided_ratio = ROUND((alerts - decided) * 100.0 / alerts, 1)
 ```
 
+Check the denominator before using the rate. We [joined three synthetic alerts to two verdicts on 9.6.0](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting), then duplicated one verdict. In both runs the join grew from three to four rows, and labeled rows rose from two to three. The apparent completion rate went from 2/3 to 3/4 even though only two alerts had a decision. Compare row counts before and after the join. If the lookup holds a history, retain only the verdict in effect for each alert ID at the reporting cutoff.
+
 `kibana.alert.anomaly_score` on an alert document collects a value every time the alert is updated, so it becomes an array. In the lab, one alert held the same value four times. Use `MV_MAX(kibana.alert.anomaly_score)` when you sort or filter by score.
 
 Alert documents follow the Kibana-managed `.alerts-ilm-policy`. The policy I saw in the lab only rolls over in the hot phase at 30 days or a 50 GB primary shard, and never deletes. The data for long-term trends stays, but do not edit a managed policy yourself ([Change management 03](../../../change/03-managed-assets/)).
@@ -297,7 +305,9 @@ Three things still needed a person:
 
 I told it not to create an alert rule, so it did not. After the test I deleted both jobs, their datafeeds and the conversation.
 
-## Which denominator handles unresolved alerts?
+<span id="which-denominator-handles-unresolved-alerts"></span>
+
+## Denominators for unresolved alerts
 
 We rebuilt synthetic alerts and a verdict lookup twice on 9.6.0 and ran the LOOKUP JOIN above. Two true positives, one false positive, one unknown and one missing verdict gave identical completion of 3/5 (60%), true positives among completed verdicts of 2/3 (66.7%) and unresolved share of 2/5 (40%). Median time to decision was two minutes.
 
@@ -306,6 +316,17 @@ The old 2/5 is the confirmed share among all alerts. Count planned as complete a
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [verdict1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict1.json) · [verdict2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/verdict2.json)
 
 ## Decision guide
+
+Across these five alerts, the confirmed-positive share would be 2/5 if both unresolved cases were false positives and 4/5 if both were true positives. This range excludes incidents that generated no alert. To assess misses, compare against a separate incident ledger.
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Evaluate exceptions against analyst dispositions.**
+
+A drop in alert volume may include important cases. Score both periods with the same rubric and revisit the exception if misses increase.
+
+</aside>
 
 - Do not triage on score alone. Look at entity criticality and how long the anomaly lasted. Keep criticality in a lookup index outside the job.
 - Record verdicts with fixed values in a place you can count. I use a verdict index, and keep Cases and annotations for investigation and notes.

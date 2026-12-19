@@ -1,15 +1,13 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Check which languages the UI or API accepts. Compare counts on the same data after translating a query because field types and text analysis can change matches."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 01. Choosing a query language
   order: 1
 ---
 
-Even within one team, it is common to use KQL in Discover, Query DSL in alert rules and ES|QL in dashboards.
-That is where the trouble starts: the same condition returns different counts, or a condition built on screen has to be rewritten from scratch when it moves into an application.
-Each language is good at different things, and each Elastic feature accepts a fixed set of languages. Sorting this out first also makes it clear where the Query DSL and ES|QL tuning in the next articles applies.
+An order appears in Discover but disappears in the application. When translating a KQL filter into Query DSL or ES|QL, which field and comparison will match the same order?
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x. The official documentation was rechecked in November 2026. Where features went GA in different versions, the text says so.
@@ -17,6 +15,8 @@ Each language is good at different things, and each Elastic feature accepts a fi
 - The Dev Tools requests in this article are collected in [`labs/search/console/01-query-languages.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). I ran all of them on ECH 9.5.5.
 - Follow-up on Elasticsearch 9.6.0 (local) covered document IDs returned by seven query expressions.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Seven languages
 
@@ -200,7 +200,9 @@ Query DSL is the common language of long-standing features such as Transform, da
 
 - **KQL versus Lucene**: KQL has no regular expressions or fuzzy matching. Lucene cannot search nested objects. The operators are written differently too (`and` versus `AND`, range syntax), so do not paste one string into the other.
 
-## Do equal counts mean equal documents?
+<span id="do-equal-counts-mean-equal-documents"></span>
+
+## Comparing document IDs at equal counts
 
 We generated a million logs with seed 42 and added a source sequence field `seq` on local 9.6.0. We ran each of seven expressions twice on one index for payment WARN or ERROR events with status codes of at least 500. All three DSL queries, three ES|QL expressions and SQL returned 677 documents each time.
 
@@ -209,6 +211,17 @@ The symmetric difference between result ID sets contained zero IDs in every comp
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
 
 ## Decision guide
+
+On two documents with a `keyword` field, Query DSL with an explicit match requirement and ES|QL both returned only ID `a` for team A. The comparison excludes analyzed text and KQL. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Compare matching document IDs on the same input when switching query languages.**
+
+Valid syntax can still compare analyzed text and exact values differently. Inspect field types and analysis when the sets diverge.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

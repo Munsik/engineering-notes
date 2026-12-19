@@ -1,23 +1,21 @@
 ---
 title: "Sizing Elasticsearch shards and bulk requests"
 description: "Estimate the primary count from volume and target shard size. Benchmark increasing bulk sizes with real documents and check for uneven writes across shards."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 04. Shards and bulk
   order: 4
 ---
 
-I often see clusters still using the primary shard count chosen on day one, years later.
-The data has grown tenfold while the shard count stayed the same, so a single shard is now hundreds of GB. Or the opposite: a data stream was created per customer or per service, and the cluster has thousands of shards.
-Shard count is hard to change once an index exists, and bulk shape is buried in client code, so nobody looks at either until something goes wrong.
-
-This article covers how to set shard count, shard size and bulk size, and measures the cost of getting them wrong.
+Larger bulk requests lengthen the queue on just one node. Should you increase the batch size again or investigate a hot shard? Trace how a single request splits across primary shards.
 
 :::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026. Written for self-managed and Elastic Cloud Hosted.
 - On Elastic Cloud Serverless, Elastic manages and adjusts sharding automatically, and custom routing is not available ([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). The shard count decisions in this article do not apply to Serverless.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). A three-node cluster was planned, but this round only measures the cost of shard and request counts, not how load spreads across nodes. Look at ratios between conditions rather than absolute values. Experiment code and results are in [`labs/data/shards-and-bulk/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk).
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## What each shard costs
 
@@ -216,6 +214,15 @@ Node stats are cumulative since the node started. To see where load is concentra
 - For indices that are no longer written to, reduce shards with shrink, or merge short-period indices with reindex.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Compare bulk sizes with real documents until throughput plateaus.**
+
+Larger requests cannot fix a single hot shard. If per-shard write rates are skewed, inspect routing before increasing batch size.
+
+</aside>
 
 | Decision | Guideline |
 | --- | --- |

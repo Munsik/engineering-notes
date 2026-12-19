@@ -1,13 +1,32 @@
 ---
 import HubNav from './HubNav.astro';
+import { toLocale, baseIdOf } from '../lib/i18n.mjs';
+import { author } from '../site-seo.mjs';
+const route = Astro.locals.starlightRoute;
+const home = !baseIdOf(route.id.replace(/(^|\/)index$/, ''));
+const en = toLocale(route.locale) === 'en';
+const root = import.meta.env.BASE_URL.replace(/\/$/, '') + (en ? '/en/' : '/');
 const {title,hero} = Astro.locals.starlightRoute.entry.data;
 ---
 <HubNav />
 <div class="hub-intro">
+  {home && <div class="by"><a href={root + 'about/'}>{en ? author.name : author.alternateName + ' · ' + author.name}</a> <span>Security Engineering &amp; Data Systems</span></div>}
   <h1 id="_top">{title}</h1>
   <p>{hero?.tagline}</p>
+  {home && <nav aria-label={en ? 'Browse the notes' : '분야별 바로가기'}>
+    <a href={root + 'security/'}>{en ? 'Security engineering' : '보안 엔지니어링'} →</a>
+    <a href={root + 'elastic/'}>Elastic Stack →</a>
+    <a href="#start">{en ? 'Start here' : '읽기 순서'} ↓</a>
+  </nav>}
 </div>
 <style>
+  .by,nav {display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:center;font-weight:600}
+  .by {font-size:.9rem;margin-bottom:.6rem;color:var(--sl-color-gray-2)}
+  nav {margin-top:.65rem;gap:0 1.4rem;font-size:.96rem}
+  @media(width < 25rem){nav{gap:0 .9rem;font-size:.875rem}}
+  nav a {display:inline-flex;align-items:center;min-height:44px}
+  a {text-decoration:none}
+  a:hover {text-decoration:underline;text-underline-offset:.2em}
   h1 {font-size:clamp(1.55rem,4vw,2.65rem);line-height:1.18;letter-spacing:-.03em}
   p {color:var(--sl-color-gray-2);font-size:clamp(.94rem,2vw,1.13rem);margin-top:.5rem;line-height:1.55;max-width:73ch}
   @media(width < 32rem){p{margin-top:.35rem}.hub-intro{margin-bottom:-.45rem}}

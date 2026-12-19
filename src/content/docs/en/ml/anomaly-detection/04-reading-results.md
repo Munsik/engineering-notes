@@ -1,20 +1,23 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 04. Reading the results
   order: 4
 ---
 
-Misreading the results leads to two kinds of mistakes. You pick the wrong entity as the cause, or you mistake a score that went down for a configuration problem and start fixing a job that was fine.
-Alert thresholds are also set on these scores, so you need to understand how they are calculated first.
+The same interval shows one anomaly score when the page arrives and another the next morning. Did the underlying values change, or did a larger anomaly change the relative score?
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The query in [Querying results with ES|QL](#querying-results-with-esql) was run on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Replaying a saved score does not exercise the job that generates it. (December 19, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Three kinds of results
 
@@ -151,6 +154,15 @@ Run as is against the `response_code_rates` job from the [lab](../08-hands-on-la
 ![Running the `.ml-anomalies` view query in Dev Tools Console. The query is on the left and the result on the right, and the top row has a max_score of 98.8.](../../../../../assets/ml-ad/esql-ml-anomalies-view.jpg)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Save the score and observed value at investigation time.**
+
+A larger anomaly can change historical scores. When revisiting an alert, compare actual and typical values in the record for that bucket.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

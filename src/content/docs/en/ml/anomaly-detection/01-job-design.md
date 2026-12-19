@@ -1,20 +1,23 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
 description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 01. Job design
   order: 1
 ---
 
-Most job design decisions cannot be undone. Detectors and bucket span cannot change after the job is created, so if you get them wrong, you have to recreate the job and wait through the training period again.
-This article walks through what to decide before you create a job. Before any of that, it checks whether anomaly detection is the right tool for the problem at all.
+A user’s download count jumps. Are you looking for someone who downloads more than their peers or more than they usually do? Those questions use the same logs but require different baselines in an anomaly detection job.
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+The matrices list machine learning anomaly detection under Platinum and Enterprise. Check privileges and ML capacity separately. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## When anomaly detection is the right tool
 
@@ -189,6 +192,15 @@ A design that follows the cause across different jobs by joining their results o
 Influencers are calculated by checking whether the anomaly goes away when the data with a given value is removed and the bucket is evaluated again. So only statistically meaningful influencers show up in the results.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Choose the comparison population before opening a job.**
+
+A value can look ordinary for a group and unusual for one member. Replay known cases under both designs and validate a separate job if the baseline represents the wrong population.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

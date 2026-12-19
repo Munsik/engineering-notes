@@ -1,7 +1,7 @@
 ---
 title: "Does cutting false alarms make a rule better?"
 description: "Compare alert counts and missed violations under account-wide and job-specific exceptions."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 head:
   - tag: script
     attrs:
@@ -69,6 +69,8 @@ Four of eight original alerts are violations. Exempting the night account leaves
 
 A scoped exception removes the scheduled close (A) and approved retry (C). Four of the remaining six alerts are violations. It retains the destination change (B) and unscheduled job (D). All three rules miss the original gap (I).
 
+**What if the approval record was wrong?** Keep the [alerts from both runs](https://github.com/Munsik/engineering-notes/blob/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/labels.py) fixed and suppose a recipient review reclassifies only A as a violation. The job-and-destination exception still suppresses A. Violations rise from five to six and missed violations from one to two. Reopen suppressed transfers for the affected period if an approval changes. This is a sensitivity check on synthetic labels.
+
 ## Applying the decision
 
 <aside id="key-takeaway" data-next="Check suppressed transfers against the recipient investigation. Review transfers that never triggered an alert separately." aria-labelledby="takeaway-label" tabindex="-1">
@@ -79,6 +81,8 @@ A scoped exception removes the scheduled close (A) and approved retry (C). Four 
 Exempting the whole account cut alerts from 8 to 4 and detections from 4 of 5 violations to 2 of 5. The narrower exception left 6 alerts and retained all 4 detections.
 
 Review every alert the exception removes. Roll it back if it hides a violation, and sample transfers that never triggered an alert separately.
+
+After withdrawing the exception, compare a routine settlement file with a test delivery to another recipient. Overnight alert volume alone cannot tell you which one returned.
 
 </aside>
 

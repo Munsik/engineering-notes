@@ -10,16 +10,18 @@ sidebar:
   order: 3
 ---
 
-배포나 점검 중에는 알림을 잠시 멈춥니다. 방법이 여러 개인데, 멈추는 범위와 끝나는 방식, 남는 기록이 서로 다릅니다.
-고른 방법이 생각보다 넓게 멈추면 점검과 상관없는 장애 알림까지 빠집니다. 끝나는 시각이 없는 방법을 쓰고 풀지 않으면 그 뒤로 알림이 계속 빠지는데, 어디에도 표시가 잘 나지 않습니다.
-아래는 같은 rule과 action policy에 다섯 가지 멈춤을 걸어 보고, 멈춘 동안과 풀린 뒤에 알림이 어떻게 갔는지 확인한 결과입니다.
+배포 중인 서비스만 한 시간 동안 조용히 하고 싶습니다. 같은 공간의 다른 서비스에서 장애가 나면 통지가 올까요? 점검이 끝나도 계속 열려 있는 경보가 어떻게 처리되는지도 방법을 고르는 기준입니다.
 
 :::note[기준]
 - Elastic Cloud Hosted 9.6.0에서 2026년 12월 14일에 실측했습니다. [02의 두 번째 실험](../02-universal-alerting/#두-번째-실험)과 같은 rule과 action policy를 썼고, maintenance window 실험은 09:22부터, alert snooze가 새로 열린 alert까지 멈추는지와 Indefinitely, Unsnooze가 남기는 기록은 11:33부터, window 안에서 닫힌 alert의 회복 알림을 `group_hash` scope로 멈추는지는 14:27부터 따로 돌렸습니다. 본문 시각은 UTC입니다. 공식 문서는 같은 날 다시 확인했습니다.
 - Universal Alerting과 maintenance window의 Universal Alerting 적용은 Elastic Stack 9.6부터 GA입니다([Maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)).
 - Classic rule에는 connector를 붙이지 않았습니다. 그래서 Classic 쪽은 알림이 갔는지는 보지 못했고, 기록에 무엇이 남는지만 봤습니다.
 - 실험 코드와 결과는 [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)에 있습니다.
+
+점검 구간(Maintenance Windows)은 Platinum과 Enterprise에 표시됩니다. Universal Alerting에서 실제로 통지를 보내는 권한과 구별하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 다섯 가지 방법
 
@@ -53,7 +55,9 @@ workflow는 받은 payload를 index에 쓰게 해서, 알림이 간 시각을 �
 | 08:44:22 | alert snooze, 6분 | `eps` alert |
 | 08:47:16 | action policy snooze, 08:51까지 | `rep1` policy |
 
-## 무엇이 멈추고 언제 다시 알리나
+<span id="무엇이-멈추고-언제-다시-알리나"></span>
+
+## 중지 범위와 알림 재개 시점
 
 workflow가 받은 알림의 시각(분)입니다. `i`는 inactive 알림입니다.
 
@@ -217,9 +221,9 @@ POST _query
 
 마지막 `WHERE`를 빼고 실행하면 처음 실험의 두 series가 나왔습니다. `alpha`는 ack 1건, unack 1건이었고, `eps`는 `snooze_until`이 08:50:11.334였습니다. `WHERE`를 넣으면 둘 다 이미 풀려서 결과가 비었습니다. `.alert-actions`의 `actor`는 객체이고, 이번에 본 `actor.type`에는 `user`가 들어 있었습니다.
 
-그런데 이 쿼리는 두 경우를 틀리게 봅니다. `notes-96-ua3-main`으로 확인했습니다.
+그런데 이 query는 두 경우를 틀리게 봅니다. `notes-96-ua3-main`으로 확인했습니다.
 
-| 시각 | 한 일 | `.alert-actions` 기록 | 처음 쿼리 | 고친 쿼리 |
+| 시각 | 한 일 | `.alert-actions` 기록 | 처음 query | 고친 query |
 | --- | --- | --- | --- | --- |
 | 11:57:15 | `notes96-ctl`을 Indefinitely로 snooze | `snooze`, `expiry` null | 안 나옴(틀림) | 나옴 |
 | 12:01:03 | `notes96-ctl` Unsnooze | `unsnooze`, `expiry` null | 안 나옴 | 안 나옴 |
@@ -245,7 +249,7 @@ POST _query
 | LIMIT 50"""}
 ```
 
-두 series를 모두 Unsnooze한 뒤에는 처음 쿼리가 `notes96-snz` 한 건을 돌려줬고, 고친 쿼리는 비어 있었습니다. 이 쿼리를 Universal Alerting rule로 걸어 두면 오래 남은 멈춤을 알림으로 받을 수 있습니다.
+두 series를 모두 Unsnooze한 뒤에는 처음 query가 `notes96-snz` 한 건을 돌려줬고, 고친 query는 비어 있었습니다. 이 query를 Universal Alerting rule로 걸어 두면 오래 남은 멈춤을 알림으로 받을 수 있습니다.
 
 action policy snooze는 기록이 없으니 policy 목록을 직접 봅니다.
 
@@ -257,7 +261,9 @@ snooze한 적이 없는 policy는 `snoozed_until`이 없었고, `rep1`에는 `20
 
 maintenance window는 `GET kbn:/api/maintenance_window/_find`로 봅니다. 한 번만 도는 window는 끝난 뒤 `status`가 `archived`로 바뀌어 있었습니다. window가 도는 동안 Classic Alerts 화면에는 "One or more maintenance windows are running" 배너가 떴습니다.
 
-## scope를 생략하면 알림이 모두 멈출까
+<span id="scope를-생략하면-알림이-모두-멈출까"></span>
+
+## scope를 생략했을 때의 알림 범위
 
 2026년 12월 18일 다른 정책이 없는 로컬 Kibana 9.6.0에서 `west`와 `east`에 5,000 ms를 계속 넣었습니다. 1분 주기 규칙과 매회 실행하는 정책 하나를 두고 외부 발송 대신 workflow가 쓴 문서를 셌습니다. 두 조건 모두 KQL은 비웠습니다.
 
@@ -274,12 +280,21 @@ V2를 명시한 두 구간에서 시작 약 5초 뒤 발송된 건은 직전 규
 
 ## 고르는 기준
 
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**점검 중 멈출 통지의 범위와 종료 시각을 먼저 정하세요.**
+
+점검이 끝나도 계속 열려 있는 경보는 새로 발생한 경보와 통지 조건이 다를 수 있습니다. 수신자가 다시 알림을 받는지 시험하고 공백이 남으면 별도 인계를 잡으세요.
+
+</aside>
+
 아래는 이번 실측을 바탕으로 제가 쓰는 기준입니다.
 
 | 상황 | 고르는 방법 | 이유 |
 | --- | --- | --- |
 | 배포나 점검처럼 시작과 끝이 정해져 있다 | maintenance window. scope KQL로 대상만 | 끝나면 풀리고, 끝날 때 열려 있는 alert는 바로 알립니다. window 안에서 닫힌 alert의 회복 알림은 `data` 필드만 쓴 scope로는 멈추지 않으니 `group_hash`도 넣습니다 |
-| 누군가 이미 보고 있다는 것을 알리고 반복 알림만 끄고 싶다 | acknowledge | alert 하나에만 걸립니다. 만료가 없으니 잊은 ack를 찾는 쿼리를 함께 둡니다 |
-| 알고 있는 문제라 몇 시간만 조용히 하고 싶다 | alert snooze, 시간을 정해서 | `expiry`가 기록되고 저절로 풀립니다. Indefinitely는 쓰지 않고, 썼다면 위 쿼리로 찾습니다 |
+| 누군가 이미 보고 있다는 것을 알리고 반복 알림만 끄고 싶다 | acknowledge | alert 하나에만 걸립니다. 만료가 없으니 잊은 ack를 찾는 query를 함께 둡니다 |
+| 알고 있는 문제라 몇 시간만 조용히 하고 싶다 | alert snooze, 시간을 정해서 | `expiry`가 기록되고 저절로 풀립니다. Indefinitely는 쓰지 않고, 썼다면 위 query로 찾습니다 |
 | 받는 쪽(메신저, 티켓 시스템)이 점검 중이다 | action policy snooze | 그 경로만 멈춥니다. 기록이 남지 않으니 언제 왜 멈췄는지 따로 적어 둡니다 |
 | 문제가 끝났는데 alert가 열려 있다 | resolve | 조건이 계속 맞으면 1분 뒤 새 alert가 열립니다. 알림을 끄는 용도로 쓰지 않습니다 |

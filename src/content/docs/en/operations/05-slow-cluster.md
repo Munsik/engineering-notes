@@ -1,20 +1,21 @@
 ---
 title: "Troubleshooting slow searches and indexing in Elasticsearch"
 description: "Isolate the slowdown to a cluster, node or request. Compare hot threads, thread pool queues and running tasks from the same time window."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 05. Slow cluster
   order: 5
 ---
 
-A report that "dashboards have been slow since yesterday" usually has several causes mixed together. CPU may be short, writes may have piled onto one node, or one user's query may be holding every thread. Sometimes the cluster is fine and the client is holding on to dead connections.
-Changing settings before working out the scope hides the cause. So first split the scope, then check the places that matter for each one.
+A dashboard slows down while average cluster CPU stays low. Is one node queuing requests, or is the slowdown confined to a particular query?
 
 :::note[Scope]
 - Elasticsearch 9.x. The official documentation and Elasticsearch source were rechecked in November 2026. Where features went GA in different versions, the text says so.
 - The commands are in [`labs/operations/slow-cluster.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/slow-cluster.console).
 - The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, requests that change cluster settings were sent with `null` instead of a value, to check only that the setting names are accepted.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Start with the scope
 
@@ -76,12 +77,14 @@ Default sizes in 9.x. `P` is the number of processors allocated to the node.
 
 | Pool | Size | Queue | Notes |
 | --- | --- | --- | --- |
-| `search` | `P × 3 / 2 + 1` | size × 1000 | Up to 8.x the queue was fixed at 1000 |
+| `search` | `floor(P × 3 / 2) + 1` | size × 1000 | Up to 8.x the queue was fixed at 1000 |
 | `write` | `P` | `max(10000, P × 750)` | Fixed at 10000 up to 9.1. Up to 9.0, bulk also ran in this pool |
 | `write_coordination` | `P` | 10000 | From 9.1. Coordinates bulk requests |
 | `management` | Up to 5 (scaling) | - | Management work such as collecting stats and status queries |
 
 Source: [Thread pool settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings). The same values were also checked in the 9.0 and 9.5 source (`DefaultBuiltInExecutorBuilders.java`).
+
+With two allocated processors on 9.6.0, `search` had four threads and a queue of 4,000. Both write pools had two threads and a queue of 10,000 each. [Both fresh nodes](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts) reported these capacities. Measure throughput separately.
 
 A bigger queue does not make rejections go away. It only means more requests wait, so responses get slower and heap use goes up. The official documentation also says to change thread pool sizes only after load testing ([Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)).
 
@@ -191,7 +194,9 @@ If cluster metrics look normal but the application gets timeouts or connection e
 
 Source: [Networking settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings). With keepalive shorter than the device idle timeout, the device does not cut a connection while it is alive. Transport connections between nodes cut for the same reason make the cluster unstable. That case is covered in [07](../07-unstable-cluster/#when-connections-are-cut-from-outside).
 
-## Which signals changed as search load rose?
+<span id="which-signals-changed-as-search-load-rose"></span>
+
+## Signals under increasing search load
 
 On December 18, 2026, three Elasticsearch 9.6.0 nodes shared two vCPUs on Rancher Desktop. Each request ran the same scripted aggregation over 30,000 documents on one shard. We disabled the request cache and warmed up five times. We deliberately limited search to one thread and four queue slots, alternating one and ten clients for two six-second runs each. Each client waited 40 ms after a response.
 
@@ -209,6 +214,15 @@ At ten clients the queue reached four in both runs. Increases in [search rejecti
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [load.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/load.py) · [load.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/load.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Localize latency by node and request.**
+
+A cluster average can conceal one node’s queue. Compare hot threads and running tasks from the same window and follow the caller if the same request keeps appearing.
+
+</aside>
 
 | Situation | First step |
 | --- | --- |

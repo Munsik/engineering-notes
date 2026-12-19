@@ -10,13 +10,19 @@ sidebar:
   order: 9
 ---
 
+생산 실적 보고가 늦어지면서 이상 점수가 올랐습니다. 제조 실행 시스템(MES)의 지연과 실제 생산 중단을 구별하기 전에 어디까지 자동화해도 될까요? 담당자에게 진단 자료를 모아 주는 단계와 설비에 영향을 주는 조치의 승인 경계를 정합니다.
+
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. Workflow 예시는 9.5 이상을 기준으로 썼고, 9.4와 다른 부분은 [기능별 상태](#기능별-상태)에 정리했습니다.
 - 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다. Kibana 제공 job과 alert 문서 구조는 [elastic/kibana](https://github.com/elastic/kibana) main 브랜치를, workflow 작성 관례는 [elastic/workflows](https://github.com/elastic/workflows) 예제를 참고했습니다.
 - 이 글의 job과 workflow는 여러 제조 현장에서 반복해서 나오는 요구를 업종 수준으로 일반화한 설계입니다. index와 field 이름, 임계값은 설계 예시입니다. 실험한 구간은 아래에 구분했습니다.
 - Workflow 전체 YAML은 저장소 [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing)에 있습니다.
 - ECH 9.6.0에서 A2 detector 네 개와 축약한 승인 흐름을 두 차례씩 실행했습니다. 실측 범위와 결과는 아래 검증 절차 앞에 정리했습니다.
+
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 이 설계에서 승인 단계를 맡는 Elastic Workflows는 Enterprise 항목입니다. (2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 이 글이 답하는 질문
 
@@ -245,7 +251,7 @@ trace.id influencer의 동작도 알아 두세요.
 
 ### 결과 필터
 
-통계적으로는 이상이지만 운영에서 의미 없는 결과는 custom rule로 거릅니다. 평소 5%이던 CPU가 15%가 되면 통계적으로는 이상이지만 조치할 일은 아닙니다. Elastic이 제공하는 job도 같은 방식으로 iowait 0.25 미만, 디스크 0.75 미만을 결과에서 뺍니다([metricbeat_system_ecs](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml)). 이 글의 임계값은 예시입니다. rule 종류와 동작은 [05장](../05-noise-and-exceptions/#custom-rule)에 있습니다.
+CPU 사용률이 5%에서 15%로 바뀌었다는 사실만으로 작업을 중단할 이유는 없습니다. 같은 시간의 처리 지연과 대기열을 확인하세요. Kibana 9.6.0의 [CPU 대기 비율 작업](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json)은 `high_mean`의 실제 값이 0.25 미만일 때, [파일 시스템 사용률 작업](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/max_disk_utilization_ecs.json)은 `max`가 0.75 미만일 때 `skip_result`를 적용합니다. 각각의 작업에 들어 있는 예입니다. [05의 예외 처리](../05-noise-and-exceptions/#custom-rule)를 참고해 현장의 지연 기준으로 다시 시험하세요.
 
 ### 학습 기간과 계획 정지
 
@@ -1915,7 +1921,9 @@ POST _ml/anomaly_detectors/mes-host-cpu-pct/_update
 
 custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중에 바꿀 수 있습니다. detector, 분할 field, bucket span은 바꿀 수 없어서 job을 다시 만들어야 합니다([01장](../01-job-design/#구성-요소)).
 
-## 무엇이 잘못될 수 있는가
+<span id="무엇이-잘못될-수-있는가"></span>
+
+## 실패 유형과 대응
 
 | 증상 | 원인 | 확인과 대응 |
 | --- | --- | --- |
@@ -1980,6 +1988,15 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 | 6 | `waitForApproval`을 건 조치 | 마지막에 켭니다. 조치 대상 API의 멱등성과 롤백 방법을 먼저 정합니다. |
 
 ## 정리
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**생산망의 자동 조치 범위는 현장 책임자가 정하세요.**
+
+예시의 13개 job은 설계안이며 점수만으로 생산 영향이 확정되지는 않습니다. MES 기록과 APM, 호스트 지표의 시각을 맞춘 뒤 증거가 엇갈리면 조치를 보류하고 조사로 넘기세요.
+
+</aside>
 
 - 공장 생산망에서 효과가 큰 이상은 "무언가 생긴 것"보다 "와야 할 것이 오지 않는 것"인 경우가 많습니다. `low_count` 계열 job(H6, L3, A2)을 먼저 두세요.
 - 로그와 트레이스를 잇는 influencer는 서비스 경계를 넘는 `trace.id`가 기본입니다. 개별 이벤트 job(L1, A3)에만 넣고, 집계 입력 job은 ES|QL 조회로 잇습니다.

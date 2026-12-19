@@ -1,20 +1,21 @@
 ---
 title: "Planning Elastic Stack changes and rollback options"
 description: "Identify the authoritative copy and recovery method for each layer, from the platform to Kibana objects. Test recovery before making irreversible changes."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 01. What changes
   order: 1
 ---
 
-Most change incidents start with "I didn't know that was there." Someone edited a template in Dev Tools, a dashboard was changed directly in production Kibana, and an ILM policy was overwritten by an upgrade with nobody having recorded the old values.
-So change management starts with deciding what can change and where the source of truth for each thing lives.
+Your index template lives in Git. Someone edited the dashboard directly in production Kibana. Which versions would you restore if the release failed? Pair each item in the change inventory with its authoritative copy and a recovery owner.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.5.x. The official documentation and the Terraform provider repository were rechecked in November 2026.
 - The commands are in [`labs/change/change-map.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-map.console).
 - All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Split it into four layers
 
@@ -156,6 +157,15 @@ So:
 - Separate privileges so people do not edit rules directly in the production space.
 
 ## Summary
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Identify the recovery source for each change.**
+
+Cluster settings and Kibana objects follow different recovery paths. Defer an irreversible change until an operator can restore the affected asset from its designated source in a test environment.
+
+</aside>
 
 | Decision | Recommended default |
 | --- | --- |

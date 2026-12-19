@@ -10,17 +10,21 @@ sidebar:
   order: 9
 ---
 
-Agent Builder와 Workflows는 PoC에서는 금방 동작합니다. 관리자 계정으로 만들고, 관리자 계정으로 돌려 보기 때문입니다.
-운영으로 옮기면 질문이 바뀝니다. 일반 사용자가 쓰면 무엇이 보이는지, 만든 사람이 퇴사하면 scheduled workflow가 어떻게 되는지, 정의를 실수로 지우면 복구할 수 있는지입니다.
-아래는 그 질문을 lab에서 하나씩 확인한 결과입니다.
+관리자 계정으로는 에이전트가 요청을 처리했습니다. 내일 새벽 예약 실행에서도 같은 자료를 읽고 결과를 저장할 수 있을까요? 실행 주체와 권한, 작업 이력을 연결해 확인해야 합니다.
 
 :::note[기준]
 - Agent Builder는 Stack GA 9.3+(9.2 preview), Workflows는 Stack GA 9.4+(9.3 preview)입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 기존 실험은 Elastic Cloud Hosted 9.5.5에서 Kibana API로 진행했습니다. 9.6에서 GA된 workflow `settings.run_as`는 로컬 9.6.0에서 별도로 검증했습니다.
 - 실험 정의와 결과는 [`labs/search/agents-in-production/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agents-in-production)에 있습니다. agent와 index search tool 실험은 [07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)과 같은 것을 씁니다.
+
+이 글에서 예약과 실행 주체를 시험한 Elastic Workflows는 Enterprise 항목입니다. 구독을 확인한 뒤 실행 계정의 권한을 따로 검사하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
 
-## 누구의 권한으로 실행되는가
+[핵심 판단](#key-takeaway)
+
+<span id="누구의-권한으로-실행되는가"></span>
+
+## 실행 주체와 적용 권한
 
 운영에서 가장 먼저 정할 것은 실행 주체입니다. Agent Builder와 Workflows는 이 부분이 다르게 동작합니다.
 
@@ -124,7 +128,7 @@ workflow의 `settings.concurrency`로 같은 key를 가진 실행의 동시 개�
 
 | strategy | 새 실행이 한도를 넘으면 | 쓰는 경우 |
 | --- | --- | --- |
-| `queue`(Stack GA 9.5) | 줄을 세웠다가 차례로 실행. `queue-size`(기본 100), `queue-ttl`(기본 24h)을 넘으면 건너뜀 | 모든 trigger가 결국 처리돼야 할 때 |
+| `queue`(Stack GA 9.5) | 줄을 세웠다가 차례로 실행. `queue-size`(기본 100), `queue-ttl`(기본 24h)을 넘으면 건너뜀 | 대기 한도 안에서 순서대로 처리할 때. 누락을 허용하지 않으면 건너뛴 실행을 별도로 대조하고 재처리 |
 | `drop` | 바로 건너뜀 | 진행 중인 실행이 같은 일을 하고 있을 때 |
 | `cancel-in-progress` | 진행 중인 실행을 취소하고 새 실행 | 새 trigger가 더 최신 정보를 가질 때 |
 
@@ -145,12 +149,12 @@ queue에 두 개까지 들어가고 네 번째는 바로 skipped가 됐습니다
 
 ## agent 사용량이 늘 때
 
-agent 한 번의 대화는 LLM 호출 여러 번과 tool 호출 여러 번으로 이뤄집니다. [07](../07-context-assembly/#agent가-검색을-tool로-쓸-때) 실측에서 같은 질문이 tool 호출 1번에 12.8초, 3번에 23.4초가 걸렸습니다. 사용자가 늘면 아래가 먼저 한도에 닿습니다.
+[07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)의 같은 질문에서 관리자는 도구를 한 번 호출해 12.8초, 열람 범위를 제한한 API 키는 세 번 호출해 23.4초가 걸렸습니다. [저장된 두 응답](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json)은 접근 권한과 검색 결과까지 다릅니다. 이 차이를 도구 두 번의 추가 비용으로 쓰면 안 됩니다. 용량을 정할 때는 권한별로 대화당 실제 호출 수와 토큰 수를 집계하세요.
 
 | 병목 | 보는 곳 |
 | --- | --- |
 | LLM connector의 요청, token 한도 | EIS rate limit 또는 외부 LLM 제공자의 한도 |
-| 검색 tool이 부르는 embedding, reranker | EIS rate limit. reranker는 분당 600 요청([06](../06-retrieval-layer/#eis를-쓸-때-같이-정할-것)) |
+| 검색 도구의 임베딩과 재정렬 | [EIS 한도](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)에서 Jina Reranker v3는 조직별 분당 600회와 600만 토큰 중 먼저 닿는 한도를 적용합니다. [계산 예](../06-retrieval-layer/#eis를-쓸-때-같이-정할-것) |
 | tool 재시도 | agent instructions. 결과가 없을 때 다시 검색하는 횟수 |
 | Kibana | agent 실행은 Kibana에서 돌고, 대화 하나가 수십 초 걸립니다. Kibana 인스턴스 수와 메모리 |
 
@@ -208,6 +212,15 @@ agent가 쓰는 LLM을 바꾸면 같은 instructions와 tool에서도 tool을 �
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/identity.py) · [managed.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/managed.py) · [retry_identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/retry_identity.py) · [es-only.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/es-only.json) · [roles.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/roles.json) · [token-off.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-off.json) · [token-on.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-on.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**예약 작업은 운영 계정으로 실행해 보고 예정 시각과 실행 이력을 대조하세요.**
+
+관리자 시험이 성공해도 실제 실행 권한은 다를 수 있습니다. 이력 자체가 없으면 실패 로그를 기다리지 말고 스케줄과 실행 주체부터 확인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

@@ -203,6 +203,8 @@ flowchart TD
 
 관제팀은 같은 파일의 수신 계정만 바꿔서 경보를 시험하세요. 승인된 전송과 위반을 구별할 수 없다면 수신 계정과 승인 내역을 연결할 기록부터 확보하세요.
 
+조사 인력을 아끼려고 열람 조건을 넣는다면, 이 표본에서 줄어든 조사 대상 4건은 모두 실제 피해였다는 점을 고려하세요.
+
 </aside>
 
 실제 경보를 발송하기 전에는 월말을 포함해 기존 룰과 병행해 봅니다. 경보가 없었던 전송도 표본을 뽑아 업무 담당자와 대조합니다. 놓친 위반 건수, 미확인 건수, 건당 조사 시간을 함께 기록합니다. 예를 들어 하루에 이 룰에 쓸 수 있는 시간이 90분이고 한 건에 6분이 걸린다면 약 15건을 처리할 수 있습니다. 하루 40건이 들어온다고 임계치부터 올리면 소량 반출을 다시 놓칩니다. 반복되는 오탐과 증거가 부족한 건부터 따로 살펴봅니다.
@@ -269,8 +271,8 @@ ATT&CK은 시나리오를 설계할 때 빠뜨린 행위를 찾고, 검증 후�
 
 - **자산과 경로.** [NIST CSF 2.0 ID.AM-05](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), [SP 800-61 Rev. 3 DE.AE-03·04](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf), [호주 ASD 등의 SIEM 로그 수집 지침](https://www.cyber.gov.au/publication/priority-logs-for-siem-ingestion-practitioner-guidance)을 참고했습니다. [Zhang 외, IEEE CSF 2025](https://hxnguyen.github.io/files/Rethinking_Attack_Path_Management_A_New_Metric_for_Choke_Points_in_Attack_Graphs_CSF_2025.pdf)는 AD 권한 그래프에서 최단 경로 위주로 통제 지점을 선정할 때 생기는 한계를 분석했습니다. 실시간 경보 점수를 산정한 연구는 아닙니다.
 - **관제 경보의 해석.** [Yang 외, USENIX Security 2024, 표 4](https://www.usenix.org/system/files/usenixsecurity24-yang-limin.pdf)는 한 관제센터의 경보 약 1,443만 건 중 23.72%를 원인 미상으로 분류했습니다. 확인되지 않은 건을 오탐으로 간주하지 않았습니다. [Virkud 외, 같은 학회](https://www.usenix.org/conference/usenixsecurity24/presentation/virkud)는 동일한 ATT&CK 기법을 표기한 룰이라도 탐지 범위가 다를 수 있음을 보였습니다.
-- **내부 정보 유출.** [MITRE의 행동 분석](https://insiderthreat.mitre.org/wp-content/uploads/2024/06/MITREInTResearchSolutions-CyberUAM2023Analyses-24-1647_2024-05-24.pdf)에서는 약 596만 개의 행동 순서 중 13개만 잠재적으로 유용했습니다. [Doodson 외의 직원 154명 대상 실험](https://www.sciencedirect.com/science/article/abs/pii/S0167404826003561)은 업무 도구의 사용 기록만으로 의도를 구별하기 어렵다는 점을 다룹니다. 같은 연구진의 관련 자료이며 후자는 2027년 1월호에 앞서 공개된 초록을 참고했습니다.
+- **내부 정보 유출.** [MITRE의 행동 분석](https://insiderthreat.mitre.org/wp-content/uploads/2024/06/MITREInTResearchSolutions-CyberUAM2023Analyses-24-1647_2024-05-24.pdf)에서는 행동 순서 후보 5,957,005개 중 13개를 잠재적으로 유용한 단서로 분류했습니다. 분모는 검토한 순서의 수입니다. 이 비율로 사람이나 사건에 대한 탐지율을 계산할 수 없습니다. [Doodson 외의 직원 154명 대상 실험](https://www.sciencedirect.com/science/article/abs/pii/S0167404826003561)은 업무 도구의 사용 기록만으로 의도를 구별하기 어렵다는 점을 다룹니다. 같은 연구진의 관련 자료이며 후자는 2027년 1월호에 앞서 공개된 초록을 참고했습니다.
 - **AI 에이전트.** [OpenAI의 Atlas 모의시험](https://openai.com/index/hardening-atlas-against-prompt-injection/), [AgentDojo](https://papers.neurips.cc/paper_files/paper/2024/file/97091a5177d8dc64b1da8bf3e1f6fb54-Paper-Datasets_and_Benchmarks_Track.pdf), [SecFid](https://proceedings.mlr.press/v306/hermon26a.html)를 참고했습니다. 예를 들어 전달 지시가 포함된 메일을 번역할 때, 해당 문장까지 정확히 번역하면서 실제로 메일을 발송하지 않아야 정상입니다.
-- **전문 서적.** Dennis Chow의 [Automating Security Detection Engineering](https://www.packtpub.com/en-EC/product/automating-security-detection-engineering-9781837636419), Alfie Champion의 [Practical Purple Teaming 3장](https://nostarch.com/download/PracticalPurpleTeaming_chapter3.pdf), Thomas De Vos의 [Enterprise AI Agent Security](https://www.oreilly.com/library/view/enterprise-ai-agent/9781808828652/)에서 룰 수명 주기, 개별 행위 검증, 도구 실행 권한을 다룬 부분을 참고했습니다.
+- **추가 읽을거리.** [Practical Purple Teaming 3장](https://nostarch.com/download/PracticalPurpleTeaming_chapter3.pdf)은 개별 행위의 검증을 더 살펴볼 때 참고하세요. 위 수치와 판정은 이 글의 합성 입력과 실행 기록에서 확인할 수 있습니다.
 
 문헌은 2023년 12월 18일부터 2026년 12월 18일까지 공개된 자료를 중심으로 선정했습니다. 유료 자료는 공개 초록, 목차와 미리 보기 범위에서 참고했습니다.

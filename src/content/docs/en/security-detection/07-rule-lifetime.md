@@ -1,7 +1,7 @@
 ---
 title: "When does a detection rule need a new test?"
 description: "Check how a workflow change, a missing field and stale exceptions affect the same detection."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -109,6 +109,8 @@ This isolates one mapping change in a local SQL rule. Stale exclusions require a
 The rule missed the violation when it read the wrong destination field. Restoring the mapping brought it back. The legitimate event never raised an alert in any of the three runs.
 
 Compare the raw and mapped recipient values. If they match, inspect exceptions. If the workflow has ended, identify any replacement route before retiring the rule.
+
+After fixing the transformation, check whether you can replay the affected interval. A successful test today leaves the earlier monitoring gap unresolved.
 
 </aside>
 

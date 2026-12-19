@@ -1,19 +1,20 @@
 ---
 title: "Diagnosing red or yellow Elasticsearch health and unassigned shards"
 description: "Red means at least one primary is unassigned. Yellow means only replicas are unassigned. Use allocation explain to identify the blocking decision."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 02. Red and yellow
   order: 2
 ---
 
-When health turns red, the urge is usually to restart nodes or change settings right away. But acting without knowing the cause can lose shards that still had a copy.
-Red and yellow are only results. Elasticsearch already explains the cause for each shard. Once you know the order for reading that explanation, you can find the cause in most cases.
+The cluster is yellow and searches still work. Can the next node go down for maintenance? Identify the affected indices and locate the remaining readable shard copies.
 
 :::note[Scope]
 - Elasticsearch 9.x. The official documentation was rechecked in November 2026.
 - The commands are in [`labs/operations/red-yellow.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/red-yellow.console) and were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Red and yellow
 
@@ -95,6 +96,17 @@ If you lose the node that held a primary and there is no replica, the options ar
 `allocate_stale_primary` promotes an older copy to primary and loses every change after it. Both commands are risky enough to require `accept_data_loss: true` ([Cluster reroute API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-reroute)). Do not use them while there is still a chance of recovering the node.
 
 ## Decision guide
+
+A single node served the document while health was yellow with one replica requested. Setting replicas to zero turned health green without adding a copy. Color alone cannot establish availability during maintenance. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Identify whether the unassigned shard is a primary or a replica.**
+
+The former can make data unavailable and the latter reduces resilience. Resolve the constraint reported by allocation explain and verify that the affected copy is assigned.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

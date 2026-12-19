@@ -1,20 +1,21 @@
 ---
 title: "Choosing a patch version from an Elastic security advisory"
 description: "Match affected versions and conditions in the advisory to the components you run. For a bundled JDK issue, check which JDK the process actually uses."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 09. Security advisories
   order: 9
 ---
 
-When a security advisory comes out, the security team asks about impact the same day. "Is our Elasticsearch affected, and when will it be fixed?" If the operations team cannot produce the version of each component right away, a whole day goes into working out whether it applies. It is also common for a vulnerability scanner to flag the JDK in the Elasticsearch install path and report it as "critical."
-This article goes through reading the advisory, deciding whether it applies, choosing a target version and reporting, in that order.
+A scanner flags a JDK in the Elasticsearch installation directory. Is the running node using it? Match the installed files and runtime versions to the advisory’s applicability criteria before scheduling emergency work.
 
 :::note[Scope]
 - Elastic Stack 9.x. The official pages were rechecked in November 2026.
 - The version inventory script is in [`labs/change/version-inventory.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/version-inventory.sh).
 - The Elasticsearch, Kibana and Fleet APIs the script calls were called on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 to check the response structure. We ran the full script twice in a separate local lab on December 18.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Where official information is published
 
@@ -128,6 +129,15 @@ Equal totals can hide a different set of patch targets. If version counts diverg
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [inventory.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/inventory.py) · [inventory.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/inventory.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Scope an advisory against each running component.**
+
+The product version alone may not settle a bundled JDK issue. Compare each node’s runtime with the advisory conditions and keep unverified nodes in scope.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

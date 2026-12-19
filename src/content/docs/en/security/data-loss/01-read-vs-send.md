@@ -1,7 +1,7 @@
 ---
 title: "Does permission to read include permission to send?"
 description: "Separate permission to view, save internally and send outside the organization."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -77,6 +77,8 @@ An operation check still permits the revised retry (E). The file changed after a
 One test allowed an internal copy without authorizing delivery to the auditor. Another allowed direct delivery without granting permission to stage a copy.
 
 Verify read access and trace the delivery route. If it creates a temporary copy, check write access there too. Hold the send if you cannot verify recipient approval.
+
+Verifying the auditor’s address cannot extend an internal storage approval. Record who authorized the external transfer.
 
 </aside>
 

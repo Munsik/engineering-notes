@@ -10,14 +10,15 @@ sidebar:
   order: 10
 ---
 
-장애가 나면 가장 먼저 하고 싶은 일은 노드 재시작입니다. 실제로 재시작으로 증상이 사라지는 경우도 많습니다. 문제는 그 순간 원인을 알려 줄 정보도 함께 사라진다는 것입니다. hot threads, 실행 중인 task, 메모리 상태는 재시작 뒤에는 다시 볼 수 없고, 같은 장애는 다음 주에 또 납니다.
-아래는 01에서 09까지의 진단 절차를 장애 시간 순서로 묶은 runbook입니다. 아래 순서와 시간 배분은 제가 쓰는 방법입니다.
+검색 요청이 밀리자 재시작을 제안합니다. 지금 재시작하면 어떤 단서가 사라질까요? 서비스 영향이 커서 기다릴 수 없다면 한 사람은 복구를 맡고 다른 사람은 남길 수 있는 기록부터 확보합니다.
 
 :::note[기준]
 - Elasticsearch 9.x, self-managed 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 정보 보존용 명령은 [`labs/operations/incident-first-30min.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/incident-first-30min.console)과 [`offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. `_cluster/allocation/explain`은 할당되지 않은 shard가 없으면 400을 돌려줍니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 시간 순서
 
@@ -145,6 +146,15 @@ curl -k -u recovery-admin https://<그 노드>:9200/_cluster/health
 | 재발 방지 | 담당자와 기한이 있는 작업. [01의 점검표](../01-daily-checks/)나 알림 기준에 넣을 것 |
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**첫 대응에서는 서비스 영향을 확인하고 재시작으로 사라질 증거를 확보하세요.**
+
+진행 중인 task와 hot threads는 나중에 같은 상태로 보기 어렵습니다. 긴급 완화가 필요하면 확보한 범위를 적고 조치 뒤 같은 요청의 성공 여부를 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

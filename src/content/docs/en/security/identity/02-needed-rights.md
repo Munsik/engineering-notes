@@ -1,7 +1,7 @@
 ---
 title: "How do you verify least privilege?"
 description: "Use task tests alongside activity history to decide which grants to retain."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -76,6 +76,8 @@ A redundant grant (C) can be removed on its own. Removing both roles may still b
 The quarter-end test failed without the idle permission. The daily report belonged to the employee’s former team.
 
 List required tasks with the business owner. Remove one grant from a test account. If a required task fails, restore just that grant to check the cause. Retire grants for work already handed over.
+
+Include the next quarterly close in the review window. Omitting that task from the removal test leaves the interruption risk untested.
 
 </aside>
 

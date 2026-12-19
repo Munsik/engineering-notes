@@ -1,15 +1,13 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 07. LLM context assembly
   order: 7
 ---
 
-If you paste the top few search results into a prompt, you get a plausible answer most of the time. The problem is the rest.
-The top chunk does not contain the answer, so the model says it found nothing. You pass too much, and the model compares documents and reaches the wrong conclusion. Or content from documents the user may not see ends up in the answer.
-This step is sometimes called context engineering. These are the decisions after the retrieval layer in [06](../06-retrieval-layer/) and before the LLM.
+The production database access manual ranks near the top, but the answer omits the approval window. Where did that condition disappear between the source the user could access and the final model input? If the first candidate set lacks the answer, start with [retrieval](../06-retrieval-layer/).
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026. Agent Builder is Stack GA 9.3+.
@@ -18,6 +16,8 @@ This step is sometimes called context engineering. These are the decisions after
 - Test code and results are in [`labs/search/context-assembly/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-assembly).
 - The local follow-up used rankings from Elasticsearch 9.6.0 and compared responses and token use across context sizes in Ollama.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Steps in context assembly
 
@@ -198,7 +198,7 @@ The question was "운영 DB에서 데이터 좀 조회해야 합니다. 신청�
 - With nothing found, the agent rewrote the query and searched twice more, almost doubling the response time. If many questions fall outside users' permissions, add "if one search finds nothing, say so right away" to the instructions to cut retries.
 - The key had `feature_agentBuilder.read`, `feature_actions.read`, cluster `monitor_inference`, and index `read` and `view_index_metadata`. The index search tool reads the mapping internally, so it needs `view_index_metadata`.
 
-Operational topics for Agent Builder, such as user permissions, schedules and switching the connected LLM, continue in [09](../09-agents-in-production/). The same permission principle applies when you expose the tool to other agents through the MCP server. Context Engine, coming in 9.6, is Stack experimental and not covered here.
+Operational topics for Agent Builder, such as user permissions, schedules and switching the connected LLM, continue in [09](../09-agents-in-production/). The same permission principle applies when you expose the tool to other agents through the MCP server. This test did not cover Context Engine in 9.6.
 
 ## Logging and failure analysis
 
@@ -215,7 +215,9 @@ Applied to the "production DB" question above: the right document was in the top
 
 From 9.5, Agent Builder can collect agent traces in the `traces-agent_builder.otel-*` data stream (Stack GA 9.5). Anyone who can read that data stream can see every trace, so grant index access to it separately, keeping in mind how sensitive the questions and search results in the traces are.
 
-## What changed with ten passages?
+<span id="what-changed-with-ten-passages"></span>
+
+## Results with ten passages
 
 For eight separate questions we used BGE-M3 fused rankings and made 64 calls to local Gemma 4. We supplied one, three or ten sections or the whole document containing the first section, then reversed the order in run two. Median input tokens were 147.5 / 309 / 925 / 353 respectively in both runs. Six of eight replies contained the expected phrase after removing spaces in every condition.
 
@@ -239,6 +241,15 @@ Brackets around IDs such as `[vpn-win#3]` broke exact matching despite correct e
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [context1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context1.json) · [context2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context2.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Compare the authorized source with the actual prompt when an answer omits a condition.**
+
+Retrieval can find the right document and still lose a passage during assembly. If the passage survived, inspect generation and citation mapping.
+
+</aside>
 
 | Decision | Start with | Change when |
 | --- | --- | --- |

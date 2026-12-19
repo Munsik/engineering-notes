@@ -1,20 +1,21 @@
 ---
 title: "Collecting Elasticsearch diagnostics in an air-gapped network"
 description: "Identify what can leave the network. When diagnostics must stay on site, collect the relevant API responses locally and compare them with the incident timeline."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 09. Offline diagnostics
   order: 9
 ---
 
-Many clusters in finance, manufacturing and the public sector run on air-gapped networks. Taking a diagnostics file out requires a transfer review, and in many places it cannot leave at all. The information needed to find the cause of an outage then stays only with the customer's own staff.
-This article starts with what the support diagnostic tool collects, then covers how to gather and analyze the same information yourself when it cannot leave.
+An isolated site cannot export diagnostics during an incident. Which records must stay on site, and what approved summary can explain the timeline and impact to a support team?
 
 :::note[Scope]
 - Elasticsearch 9.x, self-managed. The official documentation and the support-diagnostics repository were rechecked in November 2026.
 - The collection script is in [`labs/operations/offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh). Every request is a GET.
 - The 37 requests in the script were called on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. `_nodes/shutdown` returns 403 on ECH because it needs operator privileges, and `_cluster/allocation/explain` returns 400 when there are no unassigned shards. We ran the full script twice in a separate local lab on December 18.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## What the support diagnostic tool collects
 
@@ -135,6 +136,15 @@ The 200 count divided by requests gives 97.3% success. Counting nonempty files g
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [offline.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/offline.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Agree on export boundaries before diagnosing an isolated cluster.**
+
+Correlate API results with the incident timeline inside the environment when records must stay there. If the key interval is missing, document what to collect next and leave the cause open.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

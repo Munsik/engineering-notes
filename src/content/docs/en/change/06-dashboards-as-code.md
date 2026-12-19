@@ -1,14 +1,13 @@
 ---
 title: "Deploying Kibana dashboards from Git with CI/CD"
 description: "Deploy the reviewed definition to a test space and then to production. Check data view references in each environment and compare the deployed dashboard with Git."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
 ---
 
-There is a dashboard with the same name in development, staging and production Kibana, and each is slightly different. Nobody knows who changed the production dashboard's query or when, and there is no previous state to go back to.
-With the Dashboards API going GA in Kibana 9.5, dashboards can be handled as readable JSON and applied again as is. With this API you can keep dashboard definitions in Git and deploy them with CI/CD.
+Two dashboards have the same name, but production shows a different count. Did the query change, or is it reading a different index? Fetch the dashboard through Kibana’s Dashboards API and compare it with the release in Git.
 
 :::note[Scope]
 - Kibana 9.5.x. The Dashboards API and Visualizations API are tech preview in 9.4 and GA in 9.5 ([Create dashboards programmatically](https://www.elastic.co/docs/explore-analyze/dashboards/create-dashboards-programmatically)).
@@ -17,6 +16,8 @@ With the Dashboards API going GA in Kibana 9.5, dashboards can be handled as rea
 - The Export JSON screenshot was retaken on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 - Follow-up on Kibana 9.6.0 (local) covered dashboard deployment, drift detection and repair.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## What changed
 
@@ -280,6 +281,15 @@ For both pairs the drift exit code was 0 after deployment, 1 after a manual titl
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json) · [objects-conflict.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-conflict.json)
 
 ## Summary
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Verify the deployed dashboard against the reviewed revision.**
+
+A panel can load against the wrong data view. Check for a known record in production and compare reference IDs with the Git diff if it is missing.
+
+</aside>
 
 | Decision | Recommended default |
 | --- | --- |

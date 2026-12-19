@@ -1,0 +1,35 @@
+---
+import { toLocale } from '../lib/i18n.mjs';
+import { firstPath } from '../lib/first-path.mjs';
+
+const locale = toLocale(Astro.locals.starlightRoute.locale);
+const en = locale === 'en';
+const root = import.meta.env.BASE_URL.replace(/\/$/, '') + (en ? '/en/' : '/');
+---
+<section class="start not-content" id="start" aria-labelledby="case-title">
+  <div>
+    <strong>{en ? 'Start here' : '처음 읽는 분께'}</strong>
+    <h2 id="case-title">{en ? 'No alerts overnight. Can you give the all-clear?' : '밤새 경보가 없었다면 정상으로 보고해도 될까요?'}</h2>
+    <p>{en ? 'Prepare a shift handover that separates verified activity from gaps in coverage. Continue to the last two steps for a quarterly review.' : '확인한 범위와 판단을 보류할 구간을 나눠 야간 인수인계를 작성해 보세요. 분기 보고까지 맡았다면 마지막 두 단계로 이어집니다.'}</p>
+    <a class="begin" href={root + firstPath[0].id + '/'}>{en ? 'Start the investigation' : '첫 단계부터 읽기'} →</a>
+  </div>
+  <ol>
+    {firstPath.map((step,i) => <li><a href={root + step.id + '/'}><span>{String(i + 1).padStart(2, '0')}</span>{step[locale]}</a></li>)}
+  </ol>
+</section>
+<style>
+  .start {--ink:#5cddc4; display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(1.25rem,4vw,3rem);align-items:center;
+    border:1px solid var(--sl-color-gray-5);border-radius:1rem;padding:clamp(1rem,3vw,2rem);
+    background:linear-gradient(120deg,color-mix(in srgb,var(--ink) 7%,transparent),transparent 80%);scroll-margin-top:6rem}
+  :global([data-theme="light"]) .start {--ink:#006957}
+  strong,span {color:var(--ink);font-size:.85rem}
+  h2 {font-size:clamp(1.3rem,2.7vw,1.8rem);line-height:1.35;letter-spacing:-.025em;margin:.5rem 0;word-break:keep-all;text-wrap:balance}
+  p {line-height:1.65;color:var(--sl-color-gray-2);font-size:.96rem;word-break:keep-all;overflow-wrap:anywhere}
+  ol {list-style:none;margin:0;padding:0}
+  li+li {border-top:1px solid var(--sl-color-gray-5)}
+  a {display:flex;gap:1rem;min-height:44px;align-items:center;font-size:.95rem;color:var(--sl-color-white);text-decoration:none;font-weight:600}
+  a:is(:focus-visible,:hover) {text-decoration:underline;text-underline-offset:.24em}
+  span {font-variant-numeric:tabular-nums}
+  .begin {margin-top:.9rem;padding:.45rem 1rem;background:var(--ink);color:var(--sl-color-black);border-radius:.5rem;width:fit-content}
+  @media(width < 46rem){.start{grid-template-columns:1fr;gap:.7rem}}
+</style>

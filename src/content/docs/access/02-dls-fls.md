@@ -10,14 +10,17 @@ sidebar:
   order: 2
 ---
 
-부서별로 index를 나누면 접근 통제는 단순해지지만, 같은 로그를 여러 부서가 함께 쓰거나 한 검색 화면에서 모든 문서를 찾아야 하는 경우에는 나누기 어렵습니다. 그때 쓰는 것이 DLS와 FLS입니다.
-DLS와 FLS를 걸면 두 가지 질문이 꼭 나옵니다. 느려지지 않는지, 그리고 정말 다 가려지는지입니다. 아래에서 두 질문에 실측으로 답합니다.
+두 부서가 index를 공유합니다. 다른 부서의 문서는 숨기고, 자기 부서 문서에서도 급여는 숨겨야 합니다. 문서 수준 보안(DLS)과 필드 수준 보안(FLS)을 함께 적용할 때 조회 결과와 응답 시간은 어떻게 달라질까요?
 
 :::note[기준]
 - Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다([Controlling access at the document and field level](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)).
 - 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. lab의 syslog 200만 건을 reindex하며 `dept`(20개 부서), `grade`(5%가 `secret`), `owner`, `salary`, `ssn_masked` field를 붙인 index(`lab-acl`, shard 1개, segment 1개)를 썼습니다. 권한은 DLS, FLS를 건 API key로 바꿔 가며 같은 요청을 보냈습니다.
 - 실험 코드와 결과는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
+
+DLS와 FLS는 두 구독표에서 모두 Platinum과 Enterprise에 표시됩니다. 일반적인 role 기반 권한만으로 같은 제한이 적용되지는 않습니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 설정
 
@@ -125,6 +128,17 @@ FROM logs-app-*
 - RAG와 agent: semantic 검색과 agent tool도 사용자 권한으로 돌면 DLS가 그대로 적용됩니다. [Search 07](../../search/07-context-assembly/#권한)에서 같은 방식으로 확인했습니다.
 
 ## 판단 기준 요약
+
+두 문서에 각각 `team`과 `private`을 넣었습니다. 제한된 역할로는 A팀 문서의 `team`만 보였고, 같은 index의 읽기 역할을 더하자 두 팀 모두 `private`까지 보였습니다. 이 비교에서는 응답 시간을 평가하지 않았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**문서와 필드의 노출을 따로 검사하세요.**
+
+같은 index에 제한 없는 읽기 권한이 더해지면 단독 role 시험을 통과했던 제한이 사라질 수 있습니다. 역할을 합친 계정에서 다른 부서의 행과 가려야 할 열을 각각 확인한 뒤 권한을 승인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

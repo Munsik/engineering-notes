@@ -70,7 +70,9 @@ related:
 
 두 곳 모두 울린 사건만 조사하면 오탐은 사라지지만 위반도 두 건만 남습니다. 공통 수집 중단(E)과 복구 뒤 미탐(F)은 어느 쪽에서도 경보가 없었습니다. 수집원 공유 여부만으로 두 미탐의 원인이 같다고 할 수 없습니다.
 
-## 추가 실습 · 경보가 없었던 걸까, 기록을 잃은 걸까
+<span id="추가-실습--경보가-없었던-걸까-기록을-잃은-걸까"></span>
+
+## 추가 실습 · 경보가 없는 경우와 기록이 누락된 경우
 
 <section id="recheck-28" data-recheck="{&quot;methods&quot;:[&quot;두 곳 모두&quot;,&quot;한 곳 이상&quot;],&quot;outcomes&quot;:[&quot;경보&quot;,&quot;경보 없음&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;시험 원장&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;두 경보&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 있음 · 둘째 경보 있음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;첫 경보만&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 있음 · 둘째 경보 없음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;둘째 경보만&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 없음 · 둘째 경보 있음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;두 곳 모두 무경보&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 없음 · 둘째 경보 없음&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;첫 경보와 누락&quot;,&quot;inputs&quot;:&quot;첫 경보 1 · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 있음 · 둘째 경보 미확인&quot;,&quot;target&quot;:&quot;1&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;첫 무경보와 누락&quot;,&quot;inputs&quot;:&quot;첫 경보 0 · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한쪽에서라도 경보가 울렸는지 확인하려면 누락된 기록이 필요합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 없음 · 둘째 경보 미확인&quot;,&quot;target&quot;:&quot;0&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;누락과 둘째 경보&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 1&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;두 신호를 모두 요구하면 하나라도 무경보일 때 제외합니다. 하나만 요구하면 한쪽의 경보로 충분합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 미확인 · 둘째 경보 있음&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;누락과 둘째 무경보&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한쪽에서라도 경보가 울렸는지 확인하려면 누락된 기록이 필요합니다.&quot;,&quot;reference&quot;:&quot;위반&quot;,&quot;display&quot;:&quot;첫 경보 미확인 · 둘째 경보 없음&quot;,&quot;target&quot;:&quot;1&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;모두 미확인&quot;,&quot;inputs&quot;:&quot;첫 경보 ? · 둘째 경보 ?&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;한쪽에서라도 경보가 울렸는지 확인하려면 누락된 기록이 필요합니다.&quot;,&quot;reference&quot;:&quot;정상&quot;,&quot;display&quot;:&quot;첫 경보 미확인 · 둘째 경보 미확인&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
@@ -105,6 +107,8 @@ related:
 
 앞 실습에서 첫 시스템에 둘째를 더해 새로 찾은 위반 D와 새 오탐 H의 비용을 따져 봅니다. 이번 아홉 조합은 누락 처리 방식을 비교하기 위한 입력입니다. 관제팀은 증거 복구 작업도 별도로 배정합니다.
 
+**같은 입력으로 다른 판단을 할 수 있을까요?** C와 G의 세 입력은 서로 같고 D와 H도 마찬가지입니다. 각 쌍에서 한 건만 위반입니다. 따라서 세 입력만으로 매번 같은 답을 내는 이진 규칙은 여덟 건 중 적어도 두 건을 틀립니다. [두 회차를 다시 계산해](https://github.com/Munsik/engineering-notes/blob/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/labels.py) G만 위반이라고 가정하면 한쪽 경보라도 받는 방식의 적중은 4건에서 5건으로 늘지만, 두 시스템이 함께 놓친 E와 F는 그대로입니다. 이 한계는 합성 사례에만 적용됩니다. 판정을 보류한 사건은 별도로 세세요.
+
 ## 업무에 적용할 때
 
 <aside id="key-takeaway" data-next="사건 번호로 두 경보 목록을 맞추고 수집 장애가 있었다면 원본부터 확인하세요." aria-labelledby="takeaway-label" tabindex="-1">
@@ -115,6 +119,8 @@ related:
 첫 실습에서 한쪽만 울려도 조사하면 위반 6건 중 4건을 찾고 오탐 2건을 검토해야 했습니다. 양쪽 경보를 요구하면 오탐은 사라졌지만 위반도 2건만 찾았습니다.
 
 관제팀은 한쪽에서만 잡힌 사건을 추려 놓치면 어떤 피해가 생길지 확인하세요. 한쪽에서 경보가 없었다는 사실과 그쪽 기록을 열 수 없는 상황을 구분하세요. 수집 장애가 의심되면 원본과 수신 기록을 대조하세요.
+
+추가 실습에서 G는 두 번째 경보로 조사를 시작할 수 있지만 원장과 대조하면 오탐입니다. 반대로 H는 확인한 쪽에 경보가 없고 다른 기록이 빠졌지만 실제 위반입니다.
 
 </aside>
 

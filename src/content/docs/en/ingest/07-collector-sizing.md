@@ -1,20 +1,20 @@
 ---
 title: "Sizing CPU and memory for Elastic Agent, Logstash and Fleet Server"
 description: "Measure throughput, event size, CPU and memory on representative input. Size disk buffers for the outage duration the pipeline must absorb."
-translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 07. Collector sizing
   order: 7
 ---
 
-Resources for the collection layer often get a rough guess, buried inside Elasticsearch sizing.
-The result: Agent uses more CPU on business servers than expected, Logstash runs short on heap and loses throughput to GC, or the PQ disk fills up and input stops.
-Logstash throughput varies so much with hardware, pipelines and data that numbers from another environment cannot be used as is. Start from the official figures, then adjust by measuring with your own production data.
+The event rate is steady, yet the queue fills sooner than forecast. Which sample should you use to size CPU for normal parsing, and which tells you how much disk you need during an outage?
 
 :::note[Scope]
 - Elastic Agent, Fleet Server and Logstash 9.x. The official documentation was rechecked in November 2026.
 - The published reference test and the local file test below used different hardware and monitoring settings.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Elastic Agent
 
@@ -127,7 +127,9 @@ This is the official scalability table for Elastic Cloud Hosted ([Fleet Server s
 - An rsyslog relay only receives and forwards, so its CPU load is small. Disk is set by `queue.maxDiskSpace` of the disk-assisted queue, calculated the same way as the PQ (time to hold out x incoming volume).
 - Kafka needs disk for the incoming volume over the retention period multiplied by the replication factor. For details, follow Kafka operations guidance.
 
-## What does each preset cost for the same file?
+<span id="what-does-each-preset-cost-for-the-same-file"></span>
+
+## Resource use by preset for the same file
 
 On December 18, 2026, Agent 9.5.5 and Elasticsearch 9.6.0 shared a Rancher Desktop Linux VM (arm64, 2 vCPUs, 5.79 GiB). Each run started a fresh Agent with self-monitoring off and read 16,000 lines of 512 bytes each through `filestream`. Each cell shows the two direct runs without an outage.
 
@@ -159,6 +161,15 @@ These are the steps I use.
 Size Agent the same way: turn on the integrations on a production server and watch CPU and memory for a few days.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Size sustained processing and outage storage separately.**
+
+The same event rate can represent very different byte volumes. Simulate the target outage and resize if the buffer fills or the backlog persists after recovery.
+
+</aside>
 
 | Component | Starting point | How to adjust |
 | --- | --- | --- |

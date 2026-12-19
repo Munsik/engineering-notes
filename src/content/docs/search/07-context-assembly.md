@@ -10,9 +10,7 @@ sidebar:
   order: 7
 ---
 
-검색 결과 상위 몇 건을 그대로 prompt에 붙이면 대부분 그럴듯한 답이 나옵니다. 문제는 그렇지 않은 몇 건입니다.
-1등 chunk에 답이 없어서 "찾지 못했다"고 답하거나, 너무 많이 넘겨서 모델이 문서끼리 비교하다 엉뚱한 결론을 내거나, 사용자가 볼 수 없는 문서의 내용을 답에 섞습니다.
-이 단계를 context engineering이라고 부르기도 합니다. [06](../06-retrieval-layer/)의 검색 계층 뒤, LLM 앞에서 결정할 것들입니다.
+운영 DB 접근 매뉴얼이 검색 결과 상단에 있는데 답변에서는 승인 시간이 빠졌습니다. 사용자가 볼 수 있는 원문부터 모델에 전달한 마지막 입력까지 따라가면 어느 단계에서 조건이 사라졌을까요? 최초 후보에도 정답이 없었다면 [후보 검색](../06-retrieval-layer/)부터 확인하세요.
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. Agent Builder는 Stack GA 9.3+입니다.
@@ -21,6 +19,8 @@ sidebar:
 - 실험 코드와 결과는 [`labs/search/context-assembly/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-assembly)에 있습니다.
 - Elasticsearch 9.6.0의 검색 결과로 문맥 길이를 바꿔 가며 로컬 Ollama의 응답과 토큰 수를 두 차례 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## context 조립 단계
 
@@ -201,7 +201,7 @@ POST kbn:/api/agent_builder/tools
 - 결과가 없자 agent가 질의를 바꿔 두 번 더 검색했습니다. 응답 시간이 거의 두 배가 됐습니다. 권한이 없는 질문이 많은 서비스라면, instructions에 "한 번 검색해서 없으면 바로 찾지 못했다고 답하라"를 넣어 재시도를 줄입니다.
 - key에는 `feature_agentBuilder.read`, `feature_actions.read`, cluster `monitor_inference`, index `read`와 `view_index_metadata`를 줬습니다. index search tool은 내부에서 mapping을 보므로 `view_index_metadata`가 필요합니다.
 
-Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 운영 문제는 [09](../09-agents-in-production/)에서 이어서 다룹니다. MCP server로 다른 agent에 같은 tool을 내보낼 때도 권한 원칙은 같습니다. 9.6에 나오는 Context Engine은 Stack experimental이라 이 글에서는 다루지 않았습니다.
+Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 운영 문제는 [09](../09-agents-in-production/)에서 이어서 다룹니다. MCP server로 다른 agent에 같은 tool을 내보낼 때도 권한 원칙은 같습니다. 9.6의 Context Engine은 이 시험에 포함하지 않았습니다.
 
 ## 기록과 실패 분석
 
@@ -242,6 +242,15 @@ Agent Builder는 9.5부터 agent trace를 `traces-agent_builder.otel-*` data str
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [context1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context1.json) · [context2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/context2.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**답변에서 중요한 조건이 빠지면 사용자가 볼 수 있는 원문과 실제 prompt를 대조하세요.**
+
+올바른 문서를 찾아도 필요한 절이 잘릴 수 있습니다. 누락된 절이 입력에 남아 있다면 생성 과정과 인용 연결을 조사하세요.
+
+</aside>
 
 | 결정 | 시작점 | 바꾸는 신호 |
 | --- | --- | --- |

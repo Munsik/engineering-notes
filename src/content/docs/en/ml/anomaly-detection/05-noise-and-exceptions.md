@@ -1,21 +1,23 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Consider rules and filter lists for recurring exceptions and calendars for scheduled maintenance. Check the effects on results and model updates separately."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 05. Noise and exceptions
   order: 5
 ---
 
-If you cannot keep noise under control, the people receiving alerts start ignoring them, and real anomalies get buried along with the noise.
-Pick the wrong way to remove noise, though, and the results look clean while the model keeps learning the wrong thing, or anomalies you needed to see disappear too.
-This article covers how to sort noise by cause and how to pick the right fix for each cause.
+A maintenance window recurs every week. One host also produces high values on ordinary days. If you apply the same exception to both, what happens to unrelated incidents and future learning?
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation and API reference were rechecked in November 2026.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Export the target job and compare its rules with the examples before applying an exception. (December 19, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Handling noise by type
 
@@ -73,8 +75,8 @@ Both runs agreed. The first record disappeared, yet more records crossed the thr
 
 | Situation | Rule |
 | --- | --- |
-| CPU iowait moves up and down at very low levels | Condition `actual lt 0.25`, `skip_result` (default in Elastic's prebuilt job) |
-| Low-information DNS query results | Condition `actual lt 350`, `skip_result` (default in Elastic's prebuilt job) |
+| CPU iowait moves up and down at very low levels | Condition `actual lt 0.25`, `skip_result` ([Kibana 9.6.0 · `high_mean_cpu_iowait_ecs`](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json)) |
+| Low-information DNS query results | Condition `actual lt 350`, `skip_result` ([Kibana 9.6.0 · `dns_tunneling_ea`](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/security_network/ml/dns_tunneling_ea.json)) |
 | A housekeeping process runs now and then | Attach a filter list of process names to the scope, `skip_result` (example from the Elastic Security documentation) |
 | Low-volume response codes wobble a little | Condition `actual lt N`, `skip_result` |
 | A load-test server always looks unusual and muddies other results | Attach a filter list with that host to the scope, `skip_result` and `skip_model_update` |
@@ -159,6 +161,15 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 | Clone and rerun | Retrain with changed settings (including adding detectors or changing the bucket span) | Needs the training period again. Run it after the rules are settled |
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Decide which results and model updates an exception should affect.**
+
+A recurring value and a scheduled maintenance window call for different scopes. Replay cases inside and outside the exception and narrow it if a required detection disappears.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

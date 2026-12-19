@@ -1,7 +1,7 @@
 ---
 title: "Can you trust a 95% detection rate?"
 description: "Remove duplicate alerts and see how five tests with missing results change the range of possible detection rates."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -75,6 +75,8 @@ Including the five pending violation tests (D) brings the denominator to 25. Fiv
 The 95% figure counts 19 alerts after deduplication across 20 violation tests with known outcomes. Across the 25 violation tests, the breakdown is 19 detected, 1 missed and 5 unresolved.
 
 Show all three counts. Match execution records to alerts for the 5 outstanding cases. If execution itself is uncertain, verify the denominator first.
+
+For each recovered receipt, move one case out of the unknown group and into its observed outcome. The denominator stays at 25 for tests already run.
 
 </aside>
 

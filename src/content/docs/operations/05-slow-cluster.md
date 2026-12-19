@@ -10,14 +10,15 @@ sidebar:
   order: 5
 ---
 
-"어제부터 dashboard가 느리다"는 문의에는 원인이 여러 겹으로 섞여 있습니다. CPU가 모자랄 수도 있고, 노드 하나에 쓰기가 몰렸을 수도 있고, 사용자 한 명의 query가 thread를 다 잡고 있을 수도 있습니다. 클러스터는 멀쩡한데 클라이언트가 끊긴 연결을 붙잡고 있는 경우도 있습니다.
-범위를 구분하지 않고 설정부터 바꾸면 원인을 덮어 버립니다. 그래서 먼저 범위를 나누고, 범위마다 확인할 곳을 봅니다.
+dashboard는 느린데 클러스터 평균 CPU는 낮습니다. 같은 시간에 한 노드만 요청을 기다리게 했는지, 특정 query만 느려졌는지부터 좁혀 봅니다.
 
 :::note[기준]
 - Elasticsearch 9.x 기준입니다. 공식 문서와 Elasticsearch 소스는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 적었습니다.
 - 명령 모음은 [`labs/operations/slow-cluster.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/slow-cluster.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 범위부터 구분한다
 
@@ -79,12 +80,14 @@ CPU가 GC 때문에 높은 경우도 많습니다. hot threads에서 `other` CPU
 
 | pool | 크기 | queue | 비고 |
 | --- | --- | --- | --- |
-| `search` | `P × 3 / 2 + 1` | 크기 × 1000 | 8.x까지는 queue가 1000으로 고정 |
+| `search` | `floor(P × 3 / 2) + 1` | 크기 × 1000 | 8.x까지는 queue가 1000으로 고정 |
 | `write` | `P` | `max(10000, P × 750)` | 9.1까지는 10000 고정. 9.0까지는 bulk도 이 pool에서 처리 |
 | `write_coordination` | `P` | 10000 | 9.1부터. bulk 요청 조정 |
 | `management` | 최대 5(scaling) | - | 통계 수집, 상태 조회 같은 관리 작업 |
 
 근거: [Thread pool settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings). 9.0과 9.5 소스(`DefaultBuiltInExecutorBuilders.java`)에서도 같은 값을 확인했습니다.
+
+9.6.0 노드에서 할당된 프로세서가 2개일 때 `search`는 스레드 4개와 대기열 4,000개, `write`와 `write_coordination`은 각각 스레드 2개와 대기열 10,000개였습니다. [두 노드의 설정](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts)은 같았습니다. 초당 처리량은 별도로 측정해야 합니다.
 
 queue가 커졌다고 거부가 사라지지는 않습니다. 기다리는 요청이 많아질 뿐이라 응답은 더 느려지고 heap도 더 씁니다. 공식 문서도 thread pool 크기 조정은 부하 시험을 한 뒤에만 하라고 설명합니다([Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)).
 
@@ -212,6 +215,15 @@ p95는 성공 응답의 왕복 시간을 정렬해 건수의 95%를 올림한 �
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [load.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/load.py) · [load.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/load.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**지연이 어느 노드와 요청에 집중되는지 먼저 좁히세요.**
+
+클러스터 평균은 한 노드의 대기열을 가릴 수 있습니다. 같은 시간대의 hot threads와 task를 대조하고 특정 요청이 반복되면 그 호출 경로부터 조사하세요.
+
+</aside>
 
 | 상황 | 먼저 할 것 |
 | --- | --- |

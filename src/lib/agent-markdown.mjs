@@ -11,7 +11,7 @@ import { posix } from 'node:path';
 import { getCollection } from 'astro:content';
 import { collectionText, siteAreas, siteCollections } from '../site-areas.mjs';
 import { baseIdOf, localizedId } from './i18n.mjs';
-import { author, siteUrl } from '../site-seo.mjs';
+import { author, siteUrl, contentLicense, repositoryLicense } from '../site-seo.mjs';
 import { gitDates } from './git-dates.mjs';
 
 const rawBase = 'https://raw.githubusercontent.com/Munsik/engineering-notes/main/';
@@ -114,6 +114,9 @@ export function entryToMarkdown(entry, section) {
     : { area: '영역', collection: '컬렉션', modified: '마지막 수정', author: '글쓴이' };
   const meta = [
     `- URL: ${pageUrl(id)}`,
+    en ? `- Article text: CC BY 4.0 (${contentLicense}). Credit the author, retain notices and indicate changes.`
+      : `- 본문: CC BY 4.0 (${contentLicense}). 저자와 출처를 밝히고 기존 고지와 변경 사항을 표시해 주세요.`,
+    `- ${en ? 'Repository license' : '저장소 라이선스'}: ${repositoryLicense}`,
     en ? `- Korean original: ${pageUrl(baseIdOf(id))}` : undefined,
     section?.area ? `- ${label.area}: ${section.area}` : undefined,
     section?.kind === 'collection' ? `- ${label.collection}: ${section.title} (${section.topic})` : undefined,

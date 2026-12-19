@@ -1,15 +1,13 @@
 ---
 title: "Elasticsearch bool queries and minimum_should_match defaults"
 description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 02. Query DSL
   order: 2
 ---
 
-In Query DSL, where you put a condition changes its cost even when the result is the same.
-It is common to put conditions that need no score in `must`, or to mix `filter` and `should` without noticing that `should` is ignored.
-The bigger difference comes from the mapping, not the query. In an index loaded without a mapping, a `term` query returns nothing, and the same data takes 24% more disk (measured).
+You add a team filter to narrow a search and get more hits. Does the existing `should` clause still have to match, or does it only affect ranking?
 
 :::note[Scope]
 - Elasticsearch 9.5.x. The official documentation was rechecked in November 2026.
@@ -17,6 +15,8 @@ The bigger difference comes from the mapping, not the query. In an index loaded 
 - Expensive query types (large terms aggregations, deep pagination, leading wildcards, scripts) and protection settings are covered in [Operations 06](../../operations/06-expensive-queries/).
 - The Dev Tools requests in this article are collected in [`labs/search/console/02-query-dsl.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). I ran all of them on ECH 9.5.5.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Query context and filter context
 
@@ -402,6 +402,17 @@ GET lab-logs/_search
 The `explanation` for the first request was `+(ConstantScore(message:pool) ConstantScore(message:exhausted)) #service.name:payment` (ECH 9.5.5). `+` marks a required clause that adds to the score, and `#` a filter with no score. Because the field is `match_only_text`, each word got a `ConstantScore`. For the second request, look at `profile.shards[].searches[].query` in the response for the time spent on each clause.
 
 ## Decision guide
+
+A `should` clause for team A returned ID `a`. Adding an `exists` filter that both documents passed returned `a` and `b`. Setting `minimum_should_match: 1` restored the original match. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Set `minimum_should_match` explicitly when a should clause is required.**
+
+Adding must or filter can bring the default to 0. Test a document matching none of the should clauses and verify that it is excluded.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

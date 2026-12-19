@@ -10,8 +10,7 @@ sidebar:
   order: 8
 ---
 
-장애 대응에서 가장 어려운 순간은 복사본이 없다는 것을 알게 될 때입니다. 비용을 아끼려고 replica를 0으로 둔 index가 있던 노드의 디스크가 망가지면, 남은 선택지는 snapshot 복원이나 데이터 포기뿐입니다([02의 남은 복사본이 없을 때](../02-red-yellow/#남은-복사본이-없을-때)).
-복구 가능성은 장애가 난 뒤에 만들 수 없습니다. 평소 설계와 작업 절차로 정해집니다.
+실수로 지운 문서가 replica에서도 사라졌습니다. 어느 시점까지 되돌릴 수 있고 업무는 언제 재개할 수 있을까요? 복원된 문서와 그 이후의 쓰기를 대조하는 시간도 복구 시간에 포함해야 합니다. [읽을 사본이 없는 경우](../02-red-yellow/#남은-복사본이-없을-때)에는 복원에 쓸 원본 확보가 먼저입니다.
 
 :::note[기준]
 - Elasticsearch 9.x, self-managed 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -19,6 +18,8 @@ sidebar:
 - 명령 모음은 [`labs/operations/recoverability.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/recoverability.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 저장소 이름은 lab 것(`found-snapshots`)으로 바꿨고, allocation 설정은 값 대신 `null`로 보내 설정 이름만 확인했습니다. 노드 제외 설정은 존재하지 않는 노드 이름으로 넣었다가 바로 지웠습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 복구 목표부터 정한다
 
@@ -197,6 +198,15 @@ PUT _cluster/settings
 - 노드를 내리기 전에 남은 노드의 디스크가 옮겨 올 shard를 받을 수 있는지 계산합니다. 받을 수 없으면 2단계에서 멈춥니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**복구 가능성은 실제 복원한 시점과 걸린 시간으로 판정하세요.**
+
+Replica가 있어도 과거 데이터를 되돌려야 하는 사고는 남습니다. 복원 시험에서 손실 허용치를 넘으면 snapshot 주기를, 업무 재개가 늦으면 복구 절차를 다시 검토하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

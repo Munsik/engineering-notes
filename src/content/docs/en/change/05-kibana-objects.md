@@ -1,14 +1,13 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check version compatibility and referenced IDs before import. Run each rule with its target credentials and connector to verify delivery."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 05. Kibana objects
   order: 5
 ---
 
-Things built in the UI pile up in Kibana: dashboards, data views, rules, connectors, spaces, roles. Most were made by someone in the UI, and the only original is inside production Kibana. You export a dashboard made in development to move it to production and the import fails. The owner leaves the company and their rules stop.
-This article covers where to manage each type of Kibana object, how to move it between environments, and which settings to pin in files. CI/CD for dashboards is covered separately in [06](../06-dashboards-as-code/).
+The imported dashboard opens, but the rule shipped with it sends no notifications. Before importing again, check which references, execution privileges and connector settings made it to the target space. For versioning the dashboard itself, see [comparing deployed definitions](../06-dashboards-as-code/).
 
 :::note[Scope]
 - Kibana 9.5.x. The official documentation and Kibana API reference were rechecked in November 2026.
@@ -17,6 +16,8 @@ This article covers where to manage each type of Kibana object, how to move it b
 - Creating a data view, copying between spaces, and the export and import requests were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The shell scripts were checked by calling the same APIs from the browser. At that time only syntax was checked. The 9.6.0 replay below runs the scripts directly.
 - Follow-up on Kibana 9.6.0 (local) covered Data View export and repeated imports.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## How to manage each object type
 
@@ -185,7 +186,9 @@ Problems I heard again and again from organizations managing Fleet objects with 
 - An agent policy with agents enrolled cannot be deleted. If the code replaces a policy (delete, then create), `apply` fails. Write the code to modify policies rather than replace them, and if a policy really has to change, move the agents to the new policy first.
 - If agents are left enrolled in a policy created in the UI as a trial, the same problem comes up when you later clean it up in code. Run trials in the test environment.
 
-## What survives a second import?
+<span id="what-survives-a-second-import"></span>
+
+## Objects retained after a second import
 
 In two fresh pairs of Kibana 9.6.0 spaces we exported a single Data View and imported the same NDJSON twice per pair. Initial imports took 932.08 / 929.18 ms. All four calls returned `successCount=1` and each destination still listed one `replay-events-*`. The count describes a request. If the destination count grows, inspect IDs and overwrite options.
 
@@ -194,6 +197,15 @@ In the pilot, export reported zero and import reported one. A file without a tra
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Finish a rule migration with a test notification in the destination.**
+
+A successful import does not validate references, execution privileges or connectors. If the rule detects the test event but nobody receives it, compare the action log with the intended destination.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

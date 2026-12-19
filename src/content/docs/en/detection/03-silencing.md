@@ -1,22 +1,24 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose the scope first, from one alert to an entire policy. Test whether an alert that starts during maintenance and stays active triggers a later notification."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 03. Pausing notifications
   order: 3
 ---
 
-During a deployment or a maintenance task you pause notifications for a while. There are several ways to do it, and they differ in what they stop, how they end and what they leave behind.
-If the method you pick stops more than you expect, outage notifications unrelated to the work go missing too. If you use a method with no end time and forget to lift it, notifications keep going missing afterwards, and almost nothing on screen tells you.
-I put all five pauses on the same rule and action policies and checked where notifications went while each pause was active and after it ended.
+You want to silence one service for an hour during deployment. Will a failure in another service in the same space still page someone? Check what happens to alerts that remain open past the end of maintenance, too.
 
 :::note[Scope]
 - Measured on Elastic Cloud Hosted 9.6.0 on December 14, 2026. I used the same rule and action policies as the [second experiment in 02](../02-universal-alerting/#second-experiment), ran a separate maintenance window test from 09:22, from 11:33 ran another one on whether an alert snooze also stops a newly opened alert and on what Indefinitely and Unsnooze record, and from 14:27 ran one more on whether a `group_hash` scope stops the recovery notification of an alert that closed inside the window. Times in the text are UTC. The official documentation was rechecked the same day.
 - Universal Alerting, and maintenance windows applied to Universal Alerting, are GA from Elastic Stack 9.6 ([Maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)).
 - The Classic rule had no connector. On the Classic side I could not see whether a notification went out, only what was recorded.
 - Test code and results are in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
+
+Both matrices list Maintenance Windows under Platinum and Enterprise. Check the separate notification requirements for Universal Alerting. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Five ways to pause
 
@@ -254,7 +256,9 @@ Policies that had never been snoozed had no `snoozed_until`, and `rep1` had `202
 
 For maintenance windows, use `GET kbn:/api/maintenance_window/_find`. A one-off window had its `status` changed to `archived` after it ended. While a window was running, the Classic Alerts page showed a "One or more maintenance windows are running" banner.
 
-## Does omitting scope silence every notification?
+<span id="does-omitting-scope-silence-every-notification"></span>
+
+## Notification scope when the filter is omitted
 
 On December 18, 2026 we fed 5,000 ms samples for `west` and `east` to a one-minute rule with a single every-time policy on isolated Kibana 9.6.0. We counted workflow writes to a local index as receipts. Neither configuration supplied KQL.
 
@@ -270,6 +274,15 @@ In both V2 windows, dispatches about five seconds after the start followed evalu
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [alerts.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/alerts.py) · [windows.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/windows.json) · [explicit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/explicit.json) · [window-status.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/window-status.json) · [alerts.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/alerts.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Define which notifications to silence and when to resume them.**
+
+An alert still active after maintenance may behave differently from a new one. Test delivery to the recipient and arrange a manual handoff for any gap.
+
+</aside>
 
 This is the guide I use, based on these measurements.
 

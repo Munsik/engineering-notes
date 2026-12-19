@@ -10,15 +10,15 @@ sidebar:
   order: 1
 ---
 
-장애 대부분은 갑자기 오지 않습니다. heap이 몇 주에 걸쳐 올라가고, 디스크가 매일 조금씩 차고, shard 수가 rollover마다 늘어납니다.
-문제는 이런 징후를 아무도 보고 있지 않다는 점입니다. 장애가 난 뒤 모니터링 화면을 열어 보면 대개 몇 주 전부터 징후가 있었습니다.
-평소에 무엇을, 어떤 기준으로, 얼마나 자주 봐야 하는지 정리했습니다.
+아침 점검에서 JVM heap 사용률이 높습니다. 메모리 회수 뒤에도 기준선이 오르는지, 같은 시각 사용자의 요청이 밀렸는지에 따라 추적할 문제가 달라집니다.
 
 :::note[기준]
 - Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 명령 모음은 [`labs/operations/daily-checks.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/daily-checks.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 한 번에 보기: health report
 
@@ -105,6 +105,15 @@ GET */_ilm/explain?only_errors=true
 운영 클러스터의 지표는 운영 클러스터가 아닌 곳에 모읍니다. 운영 클러스터가 죽으면 그 안의 모니터링 데이터도 볼 수 없기 때문입니다. 공식 Stack Monitoring 문서도 운영 클러스터와 monitoring 클러스터를 분리한 구성을 전형적인 구조로 제시합니다([Stack Monitoring](https://www.elastic.co/docs/deploy-manage/monitor/stack-monitoring)).
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**일상 점검에서는 서비스에 영향을 주는 변화부터 추적하세요.**
+
+현재 heap 수치 하나로는 사용량이 회복되는지 알기 어렵습니다. Health report의 영향 항목과 최근 GC 전후 추이를 맞춰 보고 회복되지 않는 노드를 조사하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

@@ -1,14 +1,13 @@
 ---
 title: "Planning replicas and snapshots for Elasticsearch node failures"
 description: "Set recovery time and data loss targets. Spread replicas across failure domains and test snapshot frequency and restore time against those targets."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 08. Recoverability
   order: 8
 ---
 
-The hardest moment in an incident is finding out there is no copy. If the disk fails on a node holding an index whose replicas were set to 0 to save cost, the only options left are restoring a snapshot or giving up the data ([when no copy is left in 02](../02-red-yellow/#when-no-copy-is-left)).
-Recoverability cannot be built after the failure. It is decided by everyday design and maintenance procedures.
+An accidental deletion reaches the replica. How far back can you recover, and when can the business reopen? Include the time to reconcile restored records with later writes in the recovery drill. [If no readable copy remains](../02-red-yellow/#when-no-copy-is-left), locate a recovery source first.
 
 :::note[Scope]
 - Elasticsearch 9.x, self-managed. The official documentation was rechecked in November 2026.
@@ -16,6 +15,8 @@ Recoverability cannot be built after the failure. It is decided by everyday desi
 - The commands are in [`labs/operations/recoverability.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/recoverability.console).
 - The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. The repository name was changed to the lab's (`found-snapshots`), and the allocation setting was sent with `null` instead of a value to check only the setting name. The node exclusion was set with a node name that does not exist and removed right away.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Start with recovery goals
 
@@ -194,6 +195,15 @@ PUT _cluster/settings
 - Before stopping the node, work out whether the remaining nodes' disks can take the shards moving to them. If they cannot, the move stops at step 2.
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Judge recovery by the restored data point and elapsed time.**
+
+Replicas still leave cases that require older data. Revisit snapshot frequency if the restored point is too old and the recovery procedure if service resumes too late.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

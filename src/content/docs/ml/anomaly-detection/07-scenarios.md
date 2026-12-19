@@ -10,14 +10,13 @@ sidebar:
   order: 7
 ---
 
-Elastic은 Kibana에 꽤 많은 anomaly detection job을 미리 만들어 넣어 두었습니다(supplied configuration). 데이터가 맞으면 버튼 한 번으로 만들 수 있는 job들입니다.
-그 설정을 GitHub에서 하나씩 열어 보고 정리했습니다. 무엇을 보려는 job인지, detector와 split을 왜 그렇게 골랐는지, noise는 어떻게 처리하는지를 같이 적었습니다.
-field 이름과 숫자는 각자 환경에 맞게 바꿔서 쓰세요.
-여기 나온 job들을 한 업무 환경에 맞게 골라 조합하고, alert 이후의 대응까지 이은 예는 [09장 공장 생산망 AIOps](../09-manufacturing-aiops/)에 있습니다.
+서비스 전체 요청량은 일정한데 특정 호스트에서만 요청이 끊겼습니다. Kibana의 기본 이상 탐지 설정 중 어느 것이 이 변화를 볼 수 있을까요? 탐지기(detector)가 세는 값과 대상을 먼저 읽어 봅니다. [제조 현장 설계 예시](../09-manufacturing-aiops/)에서는 기본 설정으로 부족한 신호를 따로 설계합니다.
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 제공 job 설정은 GitHub [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) main 브랜치를 2026년 11월에 봤습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었고, `low_count` detector는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0의 Kibana module 정의로 확인했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 합성 데이터로 구성한 12개 탐지·예측 시나리오도 두 차례 확인했습니다.
+
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 아래에서 참조하는 사전 구성 작업도 두 등급에 포함됩니다. (2026-12-19)
 :::
 
 | # | 시나리오 | 구성 |
@@ -34,6 +33,8 @@ Elasticsearch, Kibana 9.x 기준입니다. 제공 job 설정은 GitHub [elastic/
 | 10 | [로그 메시지 패턴 급증](#로그-메시지-패턴-급증) | categorization, per-partition categorization |
 | 11 | [용량 추세 예측](#용량-추세-예측) | forecast |
 | 12 | [같은 목적, job 3개 vs advanced job 1개](#같은-목적-job-3개-vs-advanced-job-1개) | detector 구성을 고르는 예 |
+
+[핵심 판단](#key-takeaway)
 
 ## 서비스 전체 요청 급감
 
@@ -151,7 +152,7 @@ CPU iowait처럼 값이 원래 아주 작은 지표는, 통계적으로는 크�
 | bucket span 등 | 10m, memory 25mb, influencer `host.name` |
 | 왜 이렇게 | 호스트마다 부하 수준이 달라서 `partition`을 씁니다. rule은 의미 있는 수준 아래의 결과만 지우고, 모델 학습에는 그대로 반영합니다(`skip_result`만 줬기 때문). |
 | noise와 주의 | 0.25라는 기준은 각자 환경의 운영 기준에 맞게 다시 정하세요. |
-| 참고한 제공 job | `high_mean_cpu_iowait_ecs`(metricbeat_system_ecs) |
+| 참고한 제공 job | [`high_mean_cpu_iowait_ecs` · 9.6.0](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json)(metricbeat_system_ecs) |
 
 ```json
 {
@@ -176,7 +177,7 @@ CPU iowait처럼 값이 원래 아주 작은 지표는, 통계적으로는 크�
 | influencer | `host.name`, `host.id`, `process.name`, `user.name`, `event.module`, `process.executable`, `process.args` (7개) |
 | bucket span 등 | 45m, memory 256mb |
 | 왜 이렇게 | `partition`으로 호스트마다 분석을 따로 하고, 그 안에서 `by`로 process별 출현 이력을 봅니다. 조사할 때 필요한 실행 경로와 인자는 influencer로 같이 남깁니다. |
-| rare 계열 제약 | `exclude_frequent`와 같이 쓰지 않습니다. condition rule 대신 scope rule을 씁니다. forecast는 안 됩니다. 학습에 bucket 20개 이상이 필요하고, bucket span은 짧게 잡는 게 좋습니다. |
+| [rare 계열 제약](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) | `exclude_frequent`와 함께 쓰지 않습니다. condition rule과 forecast는 지원하지 않습니다. 일반적인 데이터는 학습에 최소 20개 bucket이 필요합니다. 긴 구간에서는 드문 사건도 매 구간에 나타날 수 있어 짧은 구간부터 비교합니다. |
 | noise와 주의 | 배포나 패치 시간은 calendar로 등록합니다. 승인된 관리 도구는 filter list를 `by` field(`process.name`) scope에 연결하세요. |
 | 참고한 제공 job | `v3_rare_process_by_host_linux_ea`, `v3_rare_process_by_host_windows_ea` |
 
@@ -214,7 +215,7 @@ DNS 질의 이름에 데이터를 실어서 빼돌리면, 질의 문자열의 �
 | influencer | `destination.ip`, `host.name`, `host.id`, `dns_question_etld`, `dns.question.type`, `dns.question.name`, `source.ip` |
 | bucket span 등 | 15m, memory 256mb |
 | 왜 이렇게 | population 분석으로 도메인끼리 비교하고, 정보량이 일정 수준이 안 되는 결과는 rule로 지웁니다. Elastic Security 문서도 결과를 줄이는 방법으로 DNS tunneling job에 `actual` 조건 rule을 거는 예를 듭니다(문서의 예는 이전 이름인 `packetbeat_dns_tunneling` job 기준). |
-| 참고한 제공 job | `dns_tunneling_ea`(security_network) |
+| 참고한 제공 job | [`dns_tunneling_ea` · 9.6.0](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/security_network/ml/dns_tunneling_ea.json)(security_network) |
 
 ## 로그 메시지 패턴 급증
 
@@ -309,6 +310,15 @@ Elastic이 샘플 module을 job 3개로 나눈 것도, job마다 맞는 입력 �
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [anomaly1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly1.json) · [anomaly2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly2.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**기본 job을 채택하기 전에 detector가 무엇을 세는지 한 사례로 설명해 보세요.**
+
+전체 발생량을 보면 특정 대상의 변화가 묻힐 수 있습니다. 알려진 사건이 드러나지 않으면 집계 단위와 분할 필드를 바꿔 다시 비교하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

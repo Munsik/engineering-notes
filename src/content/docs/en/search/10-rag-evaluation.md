@@ -1,43 +1,49 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
 description: "Three judges accepted 33, 29 and 20 of the same 36 answers. With the cited passages supplied, each judge agreed with human labels on 34 or 35 answers in this test."
-translatedFrom: 265ac5698b557ee375b426445d715ca94cc51d11
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
 ---
 
-Once RAG or an agent is in production, something underneath it always changes: the search index, chunking, the reranker or the LLM.
-"The answers look fine" is not enough to decide whether the change was safe. You need numbers that compare answers to the same questions before and after.
-LLM judges, where an LLM does the scoring, are now the common way to get those numbers. If you trust the judge's numbers as they come, you either miss a regression or get an alert when nothing changed.
-Below I scored four configurations with 36 questions, swapped the judge across three models, and compared the results with labels I assigned by hand.
+The retrieval configuration is unchanged, but answer scores fall. Should you roll back the release or rescore the same answers first? When a language model acts as judge, separate changes in the answers from variation in the verdicts.
 
 Did the model ever see the missing fact? [Note 12](../12-context-metrics/) compares the retrieved sections with the ones selected for the model to pinpoint where evidence drops out.
 
+:::note[Correction · December 19, 2026]
+The four scores for identical answers spanned two items. The previous summary described a one-item change. The [recorded alert test](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json) ran manually. The input-token comparison cannot establish the relative cost on a bill.
+:::
+
 :::note[Scope]
+- [Agent Builder setup](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/get-started) and [AI steps in Workflows](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) describe execution. The numbers below come from the recorded runs on synthetic questions.
 - Agent Builder is Stack GA 9.3+. Workflows and the `ai.prompt` and `ai.agent` steps are Stack GA 9.4+. Official documentation rechecked in December 2026.
 - Measured on Elastic Cloud Hosted 9.6.0 with Kibana Dev Tools. Every model was a preconfigured Elastic Inference Service (EIS) endpoint or connector on the deployment. I created no connectors or API keys.
 - Agent answers used Claude Haiku 4.5, and the model swap comparison used Gemini 3.1 Flash-Lite. The judges were the deployment's default AI connector, Claude Sonnet 5, plus GPT-5.2 and Gemini 3.0 Flash.
 - The manual is the same fictional internal IT operations manual as in [06](../06-retrieval-layer/): 18 documents, 65 sections, written in Korean.
 - Test definitions and results are in [`labs/search/rag-eval/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval).
+
+The matrices list Elastic Workflows and Elastic Inference Service under Enterprise. Verify token consumption and actual charges separately. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
 
-## Takeaways
+[Key takeaway](#key-takeaway)
 
-Here is what the results mean for running an evaluation in production. The evidence is in the sections below.
+<span id="takeaways"></span>
 
-1. **Do not treat judge scores as a quality number until you have validated the judge.** I scored the same 36 answers with three judge models and got 33, 29 and 20 marked correct. I labeled 72 answers by hand and checked how well each judge agreed before trusting any of them. When you change the judge model, set a new baseline and do not compare with scores from before the change. ([How far can you trust the judge?](#how-far-can-you-trust-the-judge))
+## How the judge and its inputs affected scores
+
+1. **Do not treat judge scores as a quality number until you have validated the judge.** I scored the same 36 answers with three judge models and got 33, 29 and 20 marked correct. I labeled 72 answers by hand and checked how well each judge agreed before trusting any of them. When you change the judge model, set a new baseline and do not compare with scores from before the change. ([Agreement with human judgments](#agreement-with-human-judgments))
 2. **Give the judge the source text the answer cited, not only the reference answer.** A judge that saw only the reference answer marked answers wrong for adding content that is in the manual, and its agreement with the hand labels ranged from 21 to 33 depending on the model. With the cited sections included, all three judges agreed on 34 or 35. In this experiment, what the judge could see mattered more than which model did the judging. ([Judging with the cited passages](#judging-with-the-cited-passages))
 3. **Keep a correctness score and an attribution score separately.** The configuration that passed whole documents got most key facts right, but added content from other sections and cited only one section. The correctness rubric showed a clear drop with only one judge. The grounded rubric had all three judges scoring it 3 to 8 lower. When you change chunking or the search unit, source accuracy degrades before correctness does. If users see the sources on screen, the attribution score is the number that catches the regression.
-4. **Deterministic checks are a pass gate, not a quality score.** Rule-based checks on cited IDs and required phrases did not catch the regression I built at all. They cost nothing and their results do not move, so use them to block large failures such as answers with no citations or answers to questions the manual does not cover. ([Deterministic checks saturate quickly](#deterministic-checks-saturate-quickly))
-5. **A regression alert produces false alarms until you measure the noise.** Rescoring the same answers moved the score by about one question (2.8 percentage points), and regenerating the answers moved it by two (5.6 points). The daily evaluation did fire on a day when nothing had changed. With 36 questions, do not act on differences under 5 points. Put the threshold below the lowest score of an unchanged configuration and decide on consecutive drops or an average. If you need to see small differences, add questions. ([Storing scores and alerting on drops](#storing-scores-and-alerting-on-drops))
-6. **Most of the evaluation cost is the agent's answers, not the judge.** Counting tokens, running both judges with Sonnet 5 came to about 12% of the agent's input. Validation with two judges or repeated scoring of the same answers is cheap. To cut cost, reduce the number of questions and how often you regenerate answers. ([Cost](#cost))
+4. **Deterministic checks are a pass gate, not a quality score.** Rule-based checks on cited IDs and required phrases did not catch the regression I built at all. They require no extra model calls and their results do not move, so use them to block large failures such as answers with no citations or answers to questions the manual does not cover. ([Deterministic checks saturate quickly](#deterministic-checks-saturate-quickly))
+5. **Check the spread when rescoring identical answers.** The reference-only judge accepted 33, 34, 33 and 32 of 36 answers. Each item is about 2.8 percentage points. The observed range spans two items, about 5.6 points. Four runs cannot predict the future false alarm rate. ([Storing scores and alerting on drops](#storing-scores-and-alerting-on-drops))
+6. **Budget from billable usage.** The sum of the two judges’ mean input counts was about 12% of the agent’s mean input count. That ratio cannot tell you the price once output, caching and model-specific rates enter the calculation. ([Cost](#cost))
 7. **Record the model that actually ran next to each result.** In 9.6.0, `ai.prompt` ignored `inference-id` without an error. If I had trusted the setting, every cross-judge comparison would have been the same model compared with itself. Set the model with `connector-id` and store `metadata.usage.connectorId` from the step execution with the score.
 
 ## Evaluation set
 
 Evaluation starts with a question set. I wrote 30 questions whose answer is in the manual and 6 whose answer is not.
-The unanswerable questions are there because the most expensive RAG failure is an answer made up when the system does not know. For these questions, the correct answer is "not found".
+The unanswerable questions are there to test whether the system invents answers absent from the manuals. For these questions, the correct answer is "not found".
 
 Each question has a reference answer, the section that supports it, and phrases the answer must contain.
 
@@ -144,9 +150,11 @@ Deterministic checks score with rules and no LLM. An answerable question passes 
 | flash | 0.967 | 1.0 | 34/36 |
 
 The deterministic checks did not catch the doc regression at all. The doc answers also cited the correct section ID and included the key phrases. What went wrong was the extra sentences around them.
-I still keep the checks. They cost nothing, their results do not move, and they reliably catch large failures such as an answer with no citations or an answer to a question the manual does not cover. I use the deterministic checks as a pass gate and the judge as the quality score.
+I still keep the checks. They require no extra model calls, their results do not move, and they reliably catch large failures such as an answer with no citations or an answer to a question the manual does not cover. I use the deterministic checks as a pass gate and the judge as the quality score.
 
-## How far can you trust the judge?
+<span id="how-far-can-you-trust-the-judge"></span>
+
+## Agreement with human judgments
 
 Before you make decisions on judge numbers, check that the judge is right. I looked at three things. Does it agree with labels a person assigned? Does it give the same verdict when it scores the same answer again? Does it agree when you change the judge model?
 
@@ -245,7 +253,9 @@ Some limits remain.
 - Only Gemini 3.0 Flash caught q17 (Orbit). Sonnet 5 and GPT-5.2 let it through even with the cited section in front of them. Gemini, in turn, marked the grounded q27 as wrong.
 - Compared with the correctness labels, the grounded judge agreed on only 30/36 for base. The grounded score is not an accuracy rate. That is why I keep the two scores apart: the reference rubric measures correctness and the grounded rubric measures attribution.
 
-## Does a judge favor models from its own family?
+<span id="does-a-judge-favor-models-from-its-own-family"></span>
+
+## Scoring bias within a model family
 
 Judges are said to score answers from their own model family more generously. Here too, all three judges ranked flash (Gemini 3.1 Flash-Lite) above base (Claude Haiku 4.5) with the reference rubric. The gap was 1 for Sonnet 5, 5 for GPT-5.2 and 9 for Gemini 3.0 Flash.
 
@@ -253,7 +263,7 @@ The hand correctness labels are the same for both, 35/36. The difference is that
 
 ## Cost
 
-I counted cost from the step execution records in `.workflows-step-executions*`. `ai.prompt` calls do not appear in the Agent Builder traces (`traces-agent_builder.otel-*`; see [11](../11-agent-traces/)). The model ID is an unmapped field and ES\|QL cannot see it, so I pulled it out with an SQL runtime field.
+I counted tokens from the step execution records in `.workflows-step-executions*`. `ai.prompt` calls do not appear in the Agent Builder traces (`traces-agent_builder.otel-*`; see [11](../11-agent-traces/)). The model ID is an unmapped field and ES\|QL cannot see it, so I pulled it out with an SQL runtime field.
 
 ```json
 POST _sql?format=txt
@@ -271,8 +281,9 @@ POST _sql?format=txt
 | Grounded judge, GPT-5.2 | 507 | 137 |
 | Grounded judge, Gemini 3.0 Flash | 488 | 822 |
 
-Judging costs far less than answering. The agent receives the search results, tool definitions and instructions every time, so each question took more than 20,000 input tokens. Counting tokens only, running both judges with Sonnet 5 comes to about 12% of the agent's input.
-With the same prompt, input token counts differ by more than three times between providers. Token counts follow each provider's tokenizer, so they cannot be compared across providers, and cost has to be worked out with each provider's own prices. Gemini's high output count looks like it includes reasoning tokens (unverified).
+The Sonnet 5 reference rechecks (216 calls) and grounded checks (291 calls) averaged 1,038 and 1,497 input tokens, respectively. Relative to 20,899 mean input tokens for the 146 answer calls, that gives `(1,038 + 1,497) / 20,899 ≈ 12.1%`. This compares means across three groups with different call counts. It cannot establish a per-question billing ratio or total savings.
+
+For a budget, total cached input, uncached input and output by model and apply the corresponding rates. Providers may count tokens differently. We did not reconcile these records against a bill.
 
 ## Storing scores and alerting on drops
 
@@ -304,7 +315,7 @@ POST kbn:/s/notes-96/api/alerting/rule/notes-96-score-drop
 
 With only the base score (0.917, 1.0, 0.861) there was no alert. When I wrote the doc score (0.806, 1.0, 0.639), an alert appeared 12 seconds later, and when I wrote the base score again it recovered.
 
-Next I tested a bundle that runs once a day. It chains the answer, grounded judging and score workflows with `workflow.execute`. The parent workflow waited in `waiting_for_child` until each child finished, and the whole run took 8 minutes 13 seconds (6 minutes 9 seconds for answers, 1 minute 44 seconds for grounded judging).
+The example below shows the daily schedule. The test used one manual run of a copy without the scheduled trigger. It chains the answer, grounded judging and score workflows with `workflow.execute`. The parent workflow waited in `waiting_for_child` until each child finished, and the whole run took 8 minutes 13 seconds (6 minutes 9 seconds for answers, 1 minute 44 seconds for grounded judging).
 
 ```yaml
 triggers:
@@ -335,12 +346,11 @@ steps:
         judge_run_id: "nightly-g-{{ execution.id }}"
 ```
 
-The configuration was base, unchanged, yet the scores came out at correctness 0.861 (31/36) and attribution 0.806 (29/36), and the alert fired a minute later. It was a false alarm: nothing had changed.
+The manual run scored 0.861 (31/36) on correctness and 0.806 (29/36) on attribution. An alert fired about a minute later. Only correctness fell below its 0.9 threshold. Attribution stayed above 0.8.
 
-The cause was that the answers were generated again. When I rescored the same answers, the grounded judge gave 31 all three times. When answers are regenerated, the agent words them differently and adds different things. Two questions changing out of 36 moves the score by 5.6 percentage points.
-This is how I set the threshold:
+Repeating the whole workflow reruns both generation and judging, even with the configuration fixed. Three grounded checks of the frozen answers each scored 31/36. Those observations cannot isolate generation as the sole cause of this drop. The [run records](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json) separate rescoring from the manual workflow run.
 
-- Run the unchanged configuration a few times first and measure how much the score moves. Put the threshold below the lowest score you saw.
+- Validate a candidate threshold on held-out questions and known failures. Setting it below the minimum of a few runs may hide a real regression.
 - Do not fire on a single score. Fire when two runs in a row are below the threshold, or when the average of the last few runs drops. In the rule's ES\|QL, replace `LIMIT 1` with the last N documents grouped with `STATS`.
 - More questions make each question count for less. Cost grows in proportion to the number of questions.
 
@@ -348,13 +358,22 @@ I also checked one Workflows behavior. In 9.6.0, a disabled workflow refused eve
 
 ## Decision guide
 
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Calibrate a new judge against human decisions on fixed answers.**
+
+Three judges accepted 33, 29 and 20 of the same 36 answers. If scores fall, repeat the evaluation with fixed source passages and grading conditions before raising a quality alert.
+
+</aside>
+
 | Decision | Guide |
 | --- | --- |
 | Evaluation set | Questions in users' own words, including unanswerable ones. Each with a reference answer, supporting section and required phrases |
-| Deterministic checks | Rules for cited IDs, required phrases and refusing unanswerable questions. No cost. Use as a pass gate, not a quality score |
+| Deterministic checks | Rules for cited IDs, required phrases and refusing unanswerable questions. No extra model calls. Use as a pass gate, not a quality score |
 | Judge rubric | Separate reference comparison (correctness) from cited-section comparison (attribution). A judge that cannot see the sources penalizes grounded additions too |
 | Validating the judge | Compare with hand labels, rescore the same answers, compare with other judge models |
 | Judge model | A different family from the answer model. Re-baseline scores after a change. Set `ai.prompt` with `connector-id` and check `metadata.usage.connectorId` |
 | Comparing configurations | Meaningful only when the difference is larger than the noise from rescoring and regenerating. With 36 questions, one question is 2.8 percentage points |
-| Cost | Judging is a few percent of the agent's input. Do not compare token counts across providers. `ai.prompt` is not in traces, so count it from step execution records |
+| Cost | Apply model-specific rates to input, output and cache usage. `ai.prompt` is not in traces, so count it from step execution records |
 | Regression alerts | Store score documents and alert with an ES\|QL rule. Measure the noise first, then set the threshold and judge on consecutive runs or an average |

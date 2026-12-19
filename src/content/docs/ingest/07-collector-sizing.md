@@ -10,14 +10,14 @@ sidebar:
   order: 7
 ---
 
-수집 계층의 자원은 Elasticsearch sizing에 묻혀 대충 잡히는 경우가 많습니다.
-그 결과 Agent가 업무 서버의 CPU를 생각보다 많이 쓰거나, Logstash heap이 모자라 GC로 처리량이 떨어지거나, PQ 디스크가 차서 입력이 멈춥니다.
-Logstash 처리량은 하드웨어, pipeline, 데이터에 따라 크게 달라서 다른 환경의 숫자를 그대로 쓸 수 없습니다. 공식 수치로 출발점을 잡고, 운영 데이터로 직접 측정해 맞춰 가는 방법을 씁니다.
+초당 이벤트 수는 그대로인데 큐 디스크가 예상보다 일찍 찹니다. 평소 변환에 쓸 CPU와 전송 중단 중 데이터를 버틸 저장 공간은 각각 어떤 표본으로 산정해야 할까요?
 
 :::note[기준]
 - Elastic Agent, Fleet Server, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 공식 문서의 시험과 아래 로컬 파일 수집 실험은 하드웨어와 모니터링 조건이 다릅니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## Elastic Agent
 
@@ -130,7 +130,9 @@ Elastic Cloud Hosted 기준 공식 scalability 표입니다([Fleet Server scalab
 - rsyslog relay는 받아서 넘기기만 해서 CPU 부담이 작습니다. 디스크는 disk-assisted queue의 `queue.maxDiskSpace`로 정하고, 크기는 PQ와 같은 방식(버틸 시간 x 유입량)으로 계산합니다.
 - Kafka는 보존 기간 동안의 유입량에 replication factor를 곱한 디스크가 필요합니다. 상세는 Kafka 운영 자료를 따릅니다.
 
-## 프리셋을 바꾸면 같은 파일을 읽는 비용이 얼마나 달라질까
+<span id="프리셋을-바꾸면-같은-파일을-읽는-비용이-얼마나-달라질까"></span>
+
+## 같은 파일을 읽을 때 프리셋별 자원 사용량
 
 2026년 12월 18일 Rancher Desktop의 Linux VM(arm64, 2 vCPU, 5.79 GiB)에서 Agent 9.5.5와 Elasticsearch 9.6.0을 함께 실행했습니다. 매번 새 Agent로 512바이트짜리 16,000줄을 `filestream`으로 읽었습니다. 자체 모니터링은 껐습니다. 아래는 장애를 넣지 않은 직접 전송 두 번의 값입니다.
 
@@ -162,6 +164,15 @@ Elastic Cloud Hosted 기준 공식 scalability 표입니다([Fleet Server scalab
 Agent도 같은 방식으로, 운영 서버에 integration을 켠 상태로 며칠간 CPU와 메모리를 관찰해 정합니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**수집기 자원은 평상시 처리량과 장애 중 쌓일 양을 따로 계산하세요.**
+
+같은 초당 건수라도 이벤트 크기에 따라 저장할 바이트가 다릅니다. 목표 중단 시간을 재현해 버퍼가 차거나 복구 후 적체가 남으면 용량을 조정하세요.
+
+</aside>
 
 | 구성 요소 | 출발점 | 맞추는 방법 |
 | --- | --- | --- |

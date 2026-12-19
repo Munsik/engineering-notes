@@ -1,15 +1,13 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 06. Flow dashboard
   order: 6
 ---
 
-When ingest drops, the first question is always "where is it stuck?"
-The fix is completely different depending on whether the source sent less, Agent could not read it, Logstash fell behind or Elasticsearch rejected it. But the metrics for each stage are scattered across different screens, which makes them hard to compare at a glance.
-This article first looks at how far the built-in screens go, then builds a flow dashboard that puts every stage's metrics on one screen, plus alerts for gaps.
+Indexing falls while the source rate holds steady. Is the Agent falling behind on file reads, or is Logstash waiting on its output? Align input, output and queue depth on the same timeline.
 
 :::note[Scope]
 - Kibana, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
@@ -17,6 +15,8 @@ This article first looks at how far the built-in screens go, then builds a flow 
 - Screens and query results were checked in the lab (Stack 9.5.5).
 - Follow-up on Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 (local) covered delivery by sender ID and ACK coverage at the receiver.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Metrics for each stage
 
@@ -199,7 +199,9 @@ curl -X PUT "$KIBANA_URL/api/dashboards/lab-ingest-flow" \
 
 When creating through the API, the `type` of an ES|QL table panel is `data_table`, and a line chart is `xy`. In environments without Logstash, panels P1-b and P4 show an `Unknown column` error, because ES|QL cannot find the fields when the data stream does not exist.
 
-## What appears when acked is zero?
+<span id="what-appears-when-acked-is-zero"></span>
+
+## Panel output when acked is zero
 
 On December 18, 2026 we ran the [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) query on local Elasticsearch 9.6.0. Each run used two new time series data streams, five series and three samples per series a minute apart. Every cumulative counter started at 10.
 
@@ -223,6 +225,15 @@ Output `failed` reached 3,200 each time and 130 / 260 at 500 EPS, where no IDs w
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Find the first point where rates diverge.**
+
+A growing queue with steady input suggests a downstream slowdown. If input fell too, check sender volume before adding collectors.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

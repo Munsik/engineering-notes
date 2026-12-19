@@ -1,15 +1,13 @@
 ---
 title: "Checking notification gaps during Kibana Universal Alerting migration"
 description: "Run the old and new rules on the same input. Compare state transitions and action delivery when a service stops reporting and when it returns."
-translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2
 ---
 
-Universal Alerting became GA in Stack 9.6. On Elastic Cloud Hosted 9.6.0 it is on by default, and the Alerting menu in Observability switches to the new pages. Existing Classic rules keep running.
-Moving to it is less about rewriting rules and more about redesigning the notification path. In Universal Alerting a rule does not send notifications. An action policy calls a workflow, and the workflow sends them. If any link in that chain is wrong, the alert stays open on screen while nothing reaches the people on call.
-Below are the results of running a Classic rule and Universal Alerting rules on the same data, side by side, to see where the behavior differs and where notifications get lost.
+A Classic rule and a Universal Alerting rule both open an alert for the same event. Only one sends a message. In the 9.6.0 test, we checked alert state separately from the action policy governing delivery.
 
 :::note[Scope]
 - Measured twice on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The first test compares Classic and Universal Alerting side by side. The [second experiment](#second-experiment), from 08:29, covers frequency, severity conditions, `resolve` and watchdog rules. Times in the text and screenshots are UTC. The official documentation was rechecked the same day.
@@ -18,6 +16,8 @@ Below are the results of running a Classic rule and Universal Alerting rules on 
 - The Classic Alerting design is in [01. Silence you can trust](../01-trustworthy-alerting/). Code and results for the first test are in [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting), and for the second experiment in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
 - Follow-up on Kibana 9.6.0 (local) covered status events and local Workflow receipts.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## What changes
 
@@ -319,6 +319,15 @@ If volume is high, separate [state changes](https://www.elastic.co/docs/explore-
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Run both rules against the same incident before switching.**
+
+Matching states can yield different notification counts under different action policies. Retire the old rule only after checking what recipients received through an outage and recovery.
+
+</aside>
 
 | Question | Guide |
 | --- | --- |

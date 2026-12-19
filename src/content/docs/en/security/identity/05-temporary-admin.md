@@ -1,7 +1,7 @@
 ---
 title: "Does temporary admin access actually expire?"
 description: "Test an open session, an approved extension and an emergency task at expiry."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -77,6 +77,8 @@ Checking only the extended deadline would allow both the change on a different s
 A session check alone let a change through at the 22:00 cutoff and a retry one minute later. It also missed an approved extension.
 
 For each command, verify the server, current deadline and any required emergency approval. Hold new commands if you cannot verify an extension. For recovery already in progress, agree on a safe stopping point or handover with the operator.
+
+Distinguish continuing recovery in the session opened at 21:59 from submitting a new change at 22:01. Permission to finish the recovery does not authorize the new change.
 
 </aside>
 

@@ -1,12 +1,12 @@
 ---
 title: How this site works
 description: Where Engineering Notes articles start, what they contain and how they are written.
-translatedFrom: 34987ac4a9ee78793ef6a90be41569f546ff6e70
+translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
 sidebar:
   order: 2
 ---
 
-> Start with the business problem. Write down the engineering decisions that turn a technology into something that works in production.
+> What can we conclude from the evidence we have?
 
 Official documentation explains what a product does and how to configure it.
 This site starts from a business problem and the outcome you want, then walks through the design, implementation and verification decisions it takes to put a technology into a real environment and keep it running.
@@ -26,7 +26,7 @@ Most articles try to answer these questions:
 Not every article answers all six. Each one picks the questions that fit its scope and goes deep on those.
 Series, which group related articles, work the same way.
 
-The site has three levels: technology, series and article. A technology is a product family (currently the Elastic Stack). A series is built around one business problem, not around a feature.
+Security covers controls and the evidence for their effectiveness. Elastic Stack covers implementation and operations. Both paths can lead to the same article.
 
 ## What goes into an article
 
@@ -51,3 +51,13 @@ Field experience is described only at the industry level, with nothing that coul
 If you spot a mistake, please open a GitHub issue. Corrections are kept in the repository history.
 
 The Korean pages are the originals. The [English translation guide](https://github.com/Munsik/engineering-notes/blob/main/planning/en-style-guide.md) explains how translations are kept in sync.
+
+## Reading the key takeaway
+
+Each technical article identifies a decision, the evidence behind it, and what to check next. In the [ingestion example](../../ingest/05-count-reconciliation/#key-takeaway), matching send and storage counts hid missing events. Consider what you would need to know if the sender’s range were unknown.
+
+New experiments that inform an existing decision belong in the same article. A new decision with its own evidence warrants a separate one.
+
+## Attribution and reuse
+
+Use “Copy citation” to copy the author, title, original URL and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) link. Retain existing notices and indicate any changes. Check the terms of third-party material separately. Code and labs outside `src/content/` in this repository follow the [MIT license](https://github.com/Munsik/engineering-notes/blob/main/LICENSE).

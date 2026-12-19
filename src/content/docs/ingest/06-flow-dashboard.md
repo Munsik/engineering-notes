@@ -1,5 +1,5 @@
 ---
-title: "Elastic Agent에서 Elasticsearch까지 수집 지연을 보는 대시보드"
+title: "Elastic Agent에서 Elasticsearch까지 수집 지연을 보는 dashboard"
 description: "수집 단계별 처리량과 적체, 지연을 같은 시간축에 놓습니다. 처음 차이가 생긴 구간을 찾아 소스의 전송 감소와 하위 단계 병목을 구분합니다."
 related:
   - ingest/05-count-reconciliation
@@ -10,9 +10,7 @@ sidebar:
   order: 6
 ---
 
-수집이 줄었을 때 처음 받는 질문은 "어디서 막혔나"입니다.
-소스에서 덜 보냈는지, Agent가 못 읽었는지, Logstash가 밀렸는지, Elasticsearch가 거부했는지에 따라 할 일이 전혀 다릅니다. 그런데 각 단계의 지표가 서로 다른 화면에 흩어져 있어서 한눈에 비교하기 어렵습니다.
-기본 제공 화면으로 확인할 수 있는 범위를 먼저 보고, 단계별 지표를 한 화면에 모으는 흐름 dashboard와 끊김 알림을 만듭니다.
+저장 건수가 떨어진 시각에도 입력량은 일정합니다. Agent가 파일을 읽지 못했을까요, Logstash가 출력을 기다리고 있을까요? 같은 시간축에 입력과 출력, 큐의 변화를 놓으면 먼저 확인할 지점을 고를 수 있습니다.
 
 :::note[기준]
 - Kibana, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -20,6 +18,8 @@ sidebar:
 - 화면과 query 결과는 lab(Stack 9.5.5)에서 확인했습니다.
 - 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 송신 ID 대비 도착률과 수신 대비 ACK 비율도 두 차례 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 단계별 측정 지표
 
@@ -165,11 +165,11 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 | SORT dropped DESC, dup_pct DESC
 ```
 
-이 쿼리는 아래 9.6.0 합성 데이터로 검증했습니다. 필드는 elastic_agent 패키지 2.9.6의 필드 정의에서 확인했습니다.
+이 query는 아래 9.6.0 합성 데이터로 검증했습니다. 필드는 elastic_agent 패키지 2.9.6의 필드 정의에서 확인했습니다.
 
 - `duplicates`는 다시 보낸 문서가 409로 막힌 수입니다. fingerprint `_id`를 쓰면 생깁니다. 상시 비율이 높으면 출력이 응답을 늦게 받아 다시 보내고 있다는 신호입니다. 현장 사례에서 15%, 38%처럼 계속 높은 비율이 나온 경우가 있었습니다.
 - `toomany`는 Elasticsearch가 429로 거절한 수입니다. 버리지 않고 다시 보내지만, 계속 생기면 클러스터 쓰기 용량이 모자란 것입니다.
-- `dropped`는 Elasticsearch가 거부해 Agent가 버린 수입니다. failure store가 없는 data stream의 mapping 충돌이 여기로 옵니다([02](../02-where-to-parse/#실패한-문서는-어디로-가나)). beats는 failure store로 간 수를 `output.events.failure_store`로도 세지만, 패키지 2.9.6에는 이 필드 정의가 없습니다. failure store 건수는 위의 `::failures` query로 셉니다.
+- `dropped`는 Elasticsearch가 거부해 Agent가 버린 수입니다. failure store가 없는 data stream의 mapping 충돌이 여기로 옵니다([02](../02-where-to-parse/#처리-실패-후-문서의-경로)). beats는 failure store로 간 수를 `output.events.failure_store`로도 세지만, 패키지 2.9.6에는 이 필드 정의가 없습니다. failure store 건수는 위의 `::failures` query로 셉니다.
 
 ## 끊김 알림
 
@@ -202,9 +202,11 @@ curl -X PUT "$KIBANA_URL/api/dashboards/lab-ingest-flow" \
 
 API로 만들 때 ES|QL 표 패널의 `type`은 `data_table`, 선 차트는 `xy`입니다. Logstash가 없는 환경에서는 P1-b, P4 패널이 `Unknown column` 오류를 표시합니다. 해당 data stream이 없으면 ES|QL이 필드를 찾지 못하기 때문입니다.
 
-## acked가 0이면 패널에 무엇이 보일까
+<span id="acked가-0이면-패널에-무엇이-보일까"></span>
 
-2026년 12월 18일 로컬 Elasticsearch 9.6.0에서 [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) 쿼리를 실행했습니다. 매회 새 시계열 데이터 스트림 두 개에 5개 시계열을 1분 간격으로 3점씩 넣었습니다. 누적 카운터의 시작값은 모두 10입니다.
+## acked가 0일 때의 패널 표시
+
+2026년 12월 18일 로컬 Elasticsearch 9.6.0에서 [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) query를 실행했습니다. 매회 새 시계열 데이터 스트림 두 개에 5개 시계열을 1분 간격으로 3점씩 넣었습니다. 누적 카운터의 시작값은 모두 10입니다.
 
 | component | duplicates / toomany / dropped / acked 증가량 | 1차와 2차 dup_pct |
 | --- | --- | --- |
@@ -226,6 +228,15 @@ API로 만들 때 ES|QL 표 패널의 `type`은 `data_table`, 선 차트는 `xy`
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**처리량이 떨어지면 흐름이 처음 어긋난 구간을 찾으세요.**
+
+입력이 일정한데 대기열이 늘면 하위 단계의 지연을 의심할 수 있습니다. 입력도 함께 줄었다면 수집기를 늘리기 전에 송신량을 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

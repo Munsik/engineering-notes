@@ -1,21 +1,21 @@
 ---
 title: "Daily Elasticsearch cluster health checks and alert thresholds"
 description: "Start with impacts in the health report. Compare current heap, GC, disk usage and shard count with their recent trends to spot changes early."
-translatedFrom: 92a966332f198ddd6198cc61282370ca4e89d57f
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 01. Daily checks
   order: 1
 ---
 
-Most outages do not arrive suddenly. Heap climbs over several weeks, disk fills a little every day, and the shard count grows with every rollover.
-The trouble is that nobody is watching these signs. When you open the monitoring screens after an outage, the signs were usually there weeks earlier.
-This article covers what to look at, against which thresholds, and how often.
+Heap usage is high during the morning check. Does the baseline rise after garbage collection, and do client requests queue at the same time? The answers determine what to investigate.
 
 :::note[Scope]
 - Elasticsearch 9.x. The official documentation was rechecked in November 2026.
 - The commands are in [`labs/operations/daily-checks.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/daily-checks.console).
 - All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## One view: the health report
 
@@ -102,6 +102,15 @@ GET */_ilm/explain?only_errors=true
 Collect a production cluster's metrics somewhere other than that cluster. If the production cluster goes down, you cannot see the monitoring data stored in it either. The official Stack Monitoring documentation also presents separate production and monitoring clusters as the typical setup ([Stack Monitoring](https://www.elastic.co/docs/deploy-manage/monitor/stack-monitoring)).
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Start routine checks with changes that affect the service.**
+
+One heap reading cannot show recovery. Correlate health report impacts with trends across recent GC cycles and investigate nodes that fail to recover.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

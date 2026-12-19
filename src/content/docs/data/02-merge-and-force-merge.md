@@ -10,11 +10,13 @@ sidebar:
   order: 2
 ---
 
-segment가 많아서 검색이 느리다는 얘기를 듣고 force merge를 매일 밤 돌리는 환경을 자주 봅니다.
-그런데 쓰기 중인 index에 force merge를 하면 디스크가 순간 세 배로 뛰고, snapshot이 매번 전체 크기로 올라가고, 나중에는 지운 문서가 정리되지 않는 segment가 남습니다.
-merge는 Elasticsearch가 알아서 하는 일이라 평소에는 신경 쓸 일이 적습니다. 그래도 언제 직접 손대고 언제 그대로 둘지는 구조를 알아야 판단할 수 있습니다.
+야간 작업으로 segment를 하나까지 합치자는 제안이 나왔습니다. 대상 index에는 늦게 도착한 로그가 계속 들어옵니다. 쓰기가 끝난 index에서 얻은 공간 절감 효과를 여기에도 기대해도 될까요?
 
 segment가 무엇이고 왜 쌓이는지는 [01. Segment 생명주기](../01-segments/)에서 다뤘습니다.
+
+:::note[정정 · 2026년 12월 19일]
+이전 글에서 실험 F의 디스크 기준을 낮췄다고 설명했습니다. [실험 설정](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console)은 허용 사용률을 95%에서 99%로 높이고 여유 공간 상한도 바꿉니다. 운영 노드에 적용할 권장값이 아닙니다. 삭제 비율만으로 병합 대상이 정해진다는 설명과 다음 스냅샷에 항상 전체 용량이 추가된다는 설명도 고쳤습니다.
+:::
 
 :::note[기준]
 - Elasticsearch 9.5.5(Lucene 10.5.1) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -23,6 +25,8 @@ segment가 무엇이고 왜 쌓이는지는 [01. Segment 생명주기](../01-seg
 - `only_expunge_deletes`의 policy별 차이와 merge disk watermark 동작은 로컬 Elasticsearch 9.5.5 단일 노드에서 추가로 확인했습니다.
 - force merge는 Elastic Cloud Serverless에서는 쓸 수 없습니다([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## Merge가 하는 일
 
@@ -47,7 +51,7 @@ Elasticsearch는 index mapping에 따라 merge policy를 둘 중 하나로 고�
 | merge 결과 상한 | 5GB | 100GB |
 | 한 단계에 허용하는 segment 수 | 8개(`segments_per_tier`) | 32개가 모이면 합침(`merge_factor`) |
 | 작은 segment 기준 | 16MB 미만은 16MB로 취급(`floor_segment`) | 같음 |
-| 삭제 문서 회수 | 삭제 비율이 `deletes_pct_allowed`(기본 20%)를 넘으면 그 segment를 merge 후보로 올림 | 삭제 비율로 고르는 기준이 없음. 크기를 계산할 때 삭제분을 빼는 정도만 반영 |
+| 삭제 문서 회수 | 전체와 개별 세그먼트의 삭제 비율, 크기와 개수를 함께 고려. `deletes_pct_allowed` 기본값은 20% | 삭제 비율로 대상을 고르지는 않지만 크기 계산에 삭제가 반영됨 |
 
 - 상한은 노드 설정 `indices.merge.policy.max_merged_segment`(기본 5GB)와 `indices.merge.policy.max_time_based_merged_segment`(기본 100GB)입니다. 시간 기반 데이터는 보통 rollover되니 상한이 크게 의미 없고, 상한 때문에 merge가 잘게 쪼개지면 다시 쓰는 양이 늘어난다는 이유로 일부러 높게 잡았다고 소스 주석에 적혀 있습니다. 공식 문서([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge), [Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search))는 자동 merge 상한을 5GB로만 설명합니다. 100GB는 소스 기준입니다.
 - 시간 기반 데이터에 LogByteSizeMergePolicy를 쓰는 동작은 8.8.0부터 기본입니다([PR #92684](https://github.com/elastic/elasticsearch/pull/92684), merge factor 32는 [PR #94134](https://github.com/elastic/elasticsearch/pull/94134)).
@@ -57,7 +61,7 @@ Elasticsearch는 index mapping에 따라 merge policy를 둘 중 하나로 고�
 - index 설정 `index.merge.policy.type`(`unset`, `tiered`, `time_based`)으로 policy를 직접 고를 수도 있습니다(소스). 공식 문서에 없는 설정이라 운영에서는 기본 판정에 맡기는 쪽을 권합니다. dynamic 설정이라 운영 중에도 바로 바뀝니다. 삭제 문서가 많이 쌓인 큰 index를 `tiered`로 바꾸면 그동안 미뤄진 삭제 회수 merge가 한꺼번에 몰릴 수 있습니다.
 
 Lucene 수준에서 보면 두 policy 모두 큰 segment를 merge 대상에서 뺍니다.
-TieredMergePolicy는 상한의 절반(2.5GB)을 넘는 segment를 삭제 비율이 낮으면 후보에서 뺍니다. LogByteSizeMergePolicy는 상한 이상인 segment를 건너뜁니다(Lucene 소스 `TieredMergePolicy.java`, `LogMergePolicy.java`).
+[TieredMergePolicy](https://github.com/apache/lucene/blob/releases/lucene/10.5.1/lucene/core/src/java/org/apache/lucene/index/TieredMergePolicy.java#L386-L426)가 상한의 절반(기본 2.5GB)을 넘는 세그먼트를 검토할 때는 전체 삭제 비율과 그 세그먼트의 삭제 비율 중 하나라도 기준 이하이면 후보에서 뺍니다. 두 값이 모두 기준을 넘어도 병합이 보장되지는 않습니다. LogByteSizeMergePolicy는 상한 이상인 세그먼트를 건너뜁니다.
 
 ### 판정은 shard가 열릴 때 한 번 한다
 
@@ -82,7 +86,7 @@ primary는 Tiered, replica는 LogByteSize처럼 움직였습니다. copy는 merg
 
 ### 실측: 같은 데이터, 다른 policy
 
-[01의 refresh 실험](../01-segments/#실측-refresh_interval에-따라-segment가-어떻게-생기나)과 같은 조건(100만 건, `refresh_interval: 1s`, 2,000건씩 bulk)에서 시간 필드만 바꿨습니다. 두 번 돌렸고, 칸마다 "1회차 / 2회차"로 적었습니다.
+[01의 refresh 실험](../01-segments/#refresh_interval에-따른-segment-생성-실측)과 같은 조건(100만 건, `refresh_interval: 1s`, 2,000건씩 bulk)에서 시간 필드만 바꿨습니다. 두 번 돌렸고, 칸마다 "1회차 / 2회차"로 적었습니다.
 
 | index | 시간 필드 | 적용된 policy | merge 횟수 | merge가 다시 쓴 문서 | merge가 다시 쓴 크기 | merge IO throttle | 적재 후 segment |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -167,10 +171,10 @@ ILM `forcemerge` action은 hot과 warm phase에서 쓸 수 있고, hot phase에�
 
 쓰기가 계속 들어오는 index에는 하지 않습니다. 공식 문서가 드는 이유는 두 가지입니다(Force merge API).
 
-- merge 대상에서 빠지는 큰 segment가 생깁니다. force merge는 5GB가 넘는 segment를 만들 수 있고, 이 segment는 일반 merge 대상에서 빠집니다. 이후 update와 delete로 생긴 삭제 문서가 그 segment에 계속 쌓여 디스크와 검색 성능이 나빠집니다. Lucene 소스 기준으로는 끝없이 쌓이지는 않습니다. TieredMergePolicy는 큰 segment라도 그 segment와 index 전체의 삭제 비율이 모두 `deletes_pct_allowed`(20%)를 넘으면 다시 merge 후보로 올립니다. 그 전까지는 삭제 문서를 떠안고 있습니다(Lucene `TieredMergePolicy.java`).
-- snapshot이 증분으로 올라가지 않습니다. segment 파일이 통째로 바뀌기 때문에 다음 snapshot은 index 전체를 새로 올립니다.
+- 강제 병합으로 5GB가 넘는 세그먼트가 만들어질 수 있습니다. 일반 병합에서 큰 세그먼트가 제외되면 이후 갱신과 삭제로 생긴 이전 버전이 남아 디스크 사용량과 검색 부담이 커질 수 있습니다.
+- [스냅샷](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)은 저장소에 이미 있는 세그먼트를 재사용합니다. 병합으로 새로 쓴 파일이 많으면 다음 스냅샷에서 전송할 양도 커질 수 있습니다.
 
-5GB는 TieredMergePolicy의 기본 상한입니다. `@timestamp`가 있는 index는 상한이 100GB라서, 같은 크기의 segment라도 일반 merge 대상에서 빠지는 기준이 다릅니다(소스 기준). 다만 시간 기반 index는 어차피 rollover 뒤에 force merge하므로, 실제로 문제가 되는 곳은 update가 많은 index입니다. Tiered index는 force merge로 생긴 큰 segment에, `@timestamp`가 있는 일반 index는 policy 자체에 삭제 회수 기준이 없어서 삭제 문서가 쌓입니다.
+기본 상한은 TieredMergePolicy에서 5GB, 시간 기반 LogByteSizeMergePolicy에서 100GB입니다. rollover가 끝났더라도 이전 인덱스에 늦은 쓰기가 들어오는지, 수명 주기 정책에 강제 병합 단계가 있는지 따로 확인하세요.
 
 비용도 큽니다.
 
@@ -208,11 +212,11 @@ segment 19개, 163MB인 index를 force merge 전후로 snapshot했습니다. rep
 | 2. 변경 없이 한 번 더 | 0개 | 0MB | 163.2MB |
 | 3. force merge 후 | 4개 | 161.7MB | 161.7MB |
 
-1번이 0MB인 것은 배포의 기본 snapshot 정책이 이미 이 index를 올려 두었기 때문입니다. force merge 뒤에는 index 전체가 다시 올라갔습니다(실측). 쓰기 중인 index를 매일 force merge하면 snapshot 저장소가 매일 그 index 크기만큼 늘어납니다.
+기존 ECH 실험의 세 번째 스냅샷에서는 161.7MB 전체가 새 파일이었습니다. 이 결과만으로 매일 그만큼 저장소가 늘어난다고 계산할 수는 없습니다. [9.6.0 로컬 저장소에서 두 번 시험](https://github.com/Munsik/engineering-notes/tree/c15166ef9f0bc83664a6a079ad2b47c5bf6ca530/labs/editorial-103/snapshots/)했습니다. 쓰기를 차단하고 세그먼트 4개를 1개로 합치자 다음 스냅샷에 새 파일이 생겼습니다. 그대로 다시 한 개까지 병합을 요청하자 두 회차 모두 추가 전송량은 0바이트였습니다. 저장 비용을 추정할 때는 스냅샷 상태의 `stats.incremental.size_in_bytes`와 보존 기간을 확인하세요.
 
 #### 줄어든 용량
 
-삭제 문서가 없는 두 index에서 force merge 뒤 `store.size`는 1%에서 1.4%밖에 줄지 않았습니다(163.2MB에서 161.7MB, 478.3MB에서 471.5MB). force merge로 디스크를 줄이려면 지울 문서가 있어야 합니다. 저장 용량 비교를 force merge 뒤에 하는 이유는 줄이려는 게 아니라 조건을 맞추기 위해서입니다.
+삭제 문서가 없는 두 인덱스에서 `store.size`는 각각 163.2MB에서 161.7MB로 약 0.9%, 478.3MB에서 471.5MB로 약 1.4% 줄었습니다. 두 사례의 절감 폭은 작았습니다. 이 글에서 용량을 비교하기 전에 강제 병합한 이유는 세그먼트 수를 맞추기 위해서입니다.
 
 ### 지운 문서만 정리하기: only_expunge_deletes
 
@@ -227,6 +231,15 @@ segment 19개, 163MB인 index를 force merge 전후로 snapshot했습니다. rep
 update가 많은 Tiered index에서 쓰기를 멈추지 않고 공간만 돌려받고 싶을 때 `max_num_segments=1`보다 부담이 적은 선택지입니다. `@timestamp` index에서는 삭제가 있는 segment 전체를 다시 쓰는 작업이 되므로, 해당 segment 크기와 디스크 여유를 먼저 확인합니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**쓰기가 끝난 index에서만 force merge의 이득을 따져 보세요.**
+
+Segment 하나로 합칠 때는 임시 공간이 크게 늘 수 있습니다. 작업 전에 shard별 여유 공간을 확인하고 쓰기가 재개되거나 공간이 부족하면 미루세요.
+
+</aside>
 
 ```mermaid
 flowchart TD
@@ -249,9 +262,9 @@ flowchart TD
 | 디스크 사용률이 이미 높은 노드 | force merge 전에 여유 공간부터 계산. merge는 flood stage 근처에서 새로 시작하지 않으므로 merge가 밀리기 시작하면 indexing도 같이 느려진다 |
 | merge 때문에 indexing이 느린지 의심될 때 | `indexing.throttle_time_in_millis`, `merges.current`, `merges.total_throttled_time_in_millis`를 같이 본다. refresh 주기를 늘리고 bulk 크기를 조정하는 것부터 해 본다 |
 
-merge disk watermark에 걸린 노드에서는 force merge도 끝나지 않습니다. 로컬 9.5.5에서 디스크 여유가 기준(95%) 아래로 내려가자 새 merge가 대기열에 쌓였고, `_forcemerge` 요청은 응답 없이 계속 기다렸습니다. 로그에는 merge를 시작할 디스크 공간이 부족하다는 경고가 5초마다 남았고, 기준을 낮추자 대기 중이던 merge가 바로 실행됐습니다(실측). force merge task는 취소할 수 없으므로, 디스크부터 확인하고 실행합니다.
+디스크 사용률과 여유 공간의 방향을 구분하세요. 로컬 9.5.5에서 새 병합에 필요한 여유 공간이 부족해지자 `_forcemerge` 요청이 대기했고 5초마다 경고가 남았습니다. [실험 F의 설정 예시](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console)는 허용하는 **사용률**을 95%에서 99%로 올리고 여유 공간 상한도 바꿉니다. 두 설정을 함께 완화했으므로 어느 하나의 효과를 분리할 수 없습니다. 운영 노드에서 이 값을 따라 하면 디스크가 가득 찰 위험이 커집니다. 쓰기를 마치고 여유 공간을 확보한 뒤 병합하세요.
 
-디스크 여유는 이렇게 계산합니다. 한 노드에서 동시에 force merge되는 shard 수는 `force_merge` thread pool 크기와 같습니다. 그래서 필요한 여유 공간은 "그 노드에서 가장 큰 shard 크기 x 3 x `force_merge` thread pool 크기"입니다. thread pool 크기를 바꿨다면 그 값으로 계산합니다. vCPU 16개 노드라면 thread pool이 2이므로, 50GB shard 기준으로 300GB가 필요합니다(예시 값).
+한 노드의 `force_merge` 스레드 풀 크기는 동시 작업 수의 상한입니다. 가장 큰 shard 크기의 3배에 풀 크기를 곱하면 모든 작업이 가장 큰 shard를 처리한다고 가정한 보수적인 공간 예산을 얻습니다. 예를 들어 풀 크기 2, shard 50GB라면 300GB입니다. 실제 추가 사용량은 동시 작업 수와 segment 구성에 따라 달라집니다. 다른 쓰기에 필요한 공간은 따로 남겨 두세요.
 
 ## 참고 문서
 

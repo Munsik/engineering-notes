@@ -1,21 +1,23 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 02. Bucket span and data
   order: 2
 ---
 
-The bucket span sets the detection resolution, and it cannot change after the job is created.
-If you start before the data is ready, false positives from early training and from late-arriving data pile up, and the operations team stops trusting the alerts.
-This article covers how to choose a bucket span and what to do on the data side before training starts.
+Errors spike for a few minutes. Some logs arrive late. Would shorter analysis intervals, or buckets, surface the incident? Test bucket span separately from how long the datafeed waits for late events.
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Bucket spans of the prebuilt jobs come from the configuration on the main branch of elastic/kibana on GitHub.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Check the datafeed’s read privileges separately from the subscription for running detection. (December 19, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Bucket span
 
@@ -41,7 +43,9 @@ Shorter spans and higher cardinality both use more resources, though.
 
 With an aggregation datafeed, the bucket span must be evenly divisible by the date histogram interval.
 
-### Does a 15-minute spike disappear in an hourly bucket?
+<span id="does-a-15-minute-spike-disappear-in-an-hourly-bucket"></span>
+
+### A 15-minute spike in a one-hour bucket
 
 On ECH 9.6.0, latency was 50–60 ms every five minutes for 14 days except for the first three samples of one hour at 200, 207 and 203 ms. I created fresh `high_mean` jobs twice per condition.
 
@@ -122,6 +126,15 @@ An aggregation datafeed lets the data nodes summarize data before passing it on,
 A real example of reading an APM metrics index with a `composite` aggregation is in [A2 in article 09](../09-manufacturing-aiops/#a2-key-mes-transactions-mes-apm-key-tx).
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Test bucket spans against the duration of the event you need to catch.**
+
+Late arrivals can leave short buckets empty. Check counts and arrival delays per bucket. If lateness explains the gaps, adjust the datafeed delay first.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

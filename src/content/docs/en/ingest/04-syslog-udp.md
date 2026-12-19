@@ -1,21 +1,25 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 05e060e0fe3563313860316f3f46ce8370b996af
+translatedFrom: 014c8ebe232fcd4e252c65831b708f561f13fe5f
 sidebar:
   label: 04. UDP syslog
   order: 4
 ---
 
-Many firewalls, switches and security appliances still send only to UDP 514. Yet the audit requirement is "no loss".
-UDP never confirms receipt. So when the receiving side slows down or stops briefly, the sending device keeps sending without knowing, and the logs from that window are gone.
-When counts drop only at peak times and nobody knows why, this is usually the cause. This article first looks at where loss happens and how to measure it, then covers architectures that reduce it.
+A device can only send logs over UDP on port 514. The receiver reports no drops, yet fewer events were stored than sent. Where can you count datagrams that never reached the receiver?
+
+:::note[Correction · December 19, 2026]
+I removed loss rates and an explanation of where packets went missing because the original send and receive records were unavailable. The revised comparison uses recorded sequence numbers.
+:::
 
 :::note[Scope]
 - Elastic Agent 9.x (Custom UDP Logs and integrations that receive syslog) on Linux receiving servers. The official documentation was rechecked in November 2026.
-- Configuration examples are in [`labs/ingest/syslog-udp/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp). Measured numbers such as drop rates by send rate are not included because they vary a lot with hardware and network. Instead, the procedure for measuring them yourself is described.
+- The [receiver examples](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp) include relay and load balancing options. The local socket and Filebeat tests did not validate those options.
 - Follow-up on Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 (local) covered UDP loss across paths and rates.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Accept this first
 
@@ -179,38 +183,22 @@ If a device supports two syslog targets, send the same logs to two receivers. If
 4. Raise the rate step by step to find where drops start, then change buffers and receiver count and measure again.
 5. At the same rate, restart a receiving Agent to see the difference between direct reception and going through a relay.
 
-You can first check that the sender and `check-drops.sh` work as intended on a single Linux machine. With the receive buffer cut to 4KB and a receiver that reads slowly on purpose, the sender sent 3,000 messages per second for 3 seconds (measured in a Linux container, using a loopback address).
+In a [Linux loopback test](https://github.com/Munsik/engineering-notes/tree/444a7dc04a41dfe78dd3145d1c6007d0b15bfefa/labs/editorial-103/udp), the receiver waited until the sender had sent all 64 four-byte sequence numbers on the same host. We used a fresh socket each time and varied only the requested receive buffer. Both runs gave the same counts.
 
-| Item | Value |
-| --- | --- |
-| Messages the sender recorded as sent (`sent`) | 9,000 |
-| Send errors (`send_errors`) | 0 |
-| Messages the receiver read | 34 |
-| Increase in `RcvbufErrors` over the same period | 8,966 |
-
-The sending side had no errors at all, and the 8,966 dropped messages appeared only in `RcvbufErrors` on the receiving host. That is exactly the number sent minus the number read. It shows plainly that with UDP, the sender's records alone cannot tell you about loss.
+| Requested buffer | Socket readback | Successful sends | IDs received | Missing | Increase in RcvbufErrors |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4 KiB | 8 KiB | 64 | 9 | 55 | 55 |
+| 128 KiB | 256 KiB | 64 | 64 | 0 | 0 |
 
 ## What the lab showed
 
-These results come from two receiving Agents (9.5.4, Docker), two Logstash nodes and a sender container on the same Docker network on Rancher Desktop on a Mac (measured). The sent count is from the sender's records, and the received count is from sequence numbers counted in Elasticsearch.
+With the small buffer all sends succeeded, yet 55 IDs were missing and the kernel receive buffer error count rose by 55. Other UDP traffic in the same network namespace can affect this counter. Check drops on the receiving socket as well when several inputs are active.
 
-| Test | Sent | Stored | Lost | Increase in Agent `system_packet_drops` |
-| --- | --- | --- | --- | --- |
-| 2,000 per second for 25 minutes (`cap-11`) | 3,000,000 | 2,608,967 | 391,033 (13.0%) | 0 |
-| Maximum rate (about 27,000 per second) for 2 minutes (`cap-12`) | 3,280,000 | 843,545 | 2,436,455 (74.3%) | 0 |
+This was a short burst. To size a buffer, repeat with a continuously reading receiver and include the output path. In the following measurements, even runs with identical buffers had different loss rates.
 
-- The sender's `send_errors` was 0 in both tests. There were no duplicates.
-- The first 2 minutes of `cap-11` were with Agent sending directly to Elasticsearch, and loss per minute was 0.4% to 1.4%. After switching to the Logstash output, it moved between 9% and 21% per minute. Logstash worker utilization was 15% to 35% at that point, with room to spare.
-- During `cap-12`, worker utilization on both Logstash nodes reached 99%, and `queue_backpressure` rose to around 0.9. The processing layer could not keep up.
-- Throughout both tests, the Agent UDP input's `system_packet_drops` and `receive_queue_length` stayed at 0.
+<span id="how-many-ids-went-missing-on-each-path"></span>
 
-What I take from this:
-
-- Agent's drop metric counts only what the kernel dropped on that socket. In this lab, loss happened outside it (probably on the virtual network between containers) and did not show up in the metric. I could not confirm exactly where. In production, too, loss at NICs, switches or load balancers does not appear in this metric.
-- So do not conclude "no loss" from the drop metric alone. For acceptance tests, send sequence numbers and count at the end. In production, also watch kernel counters on the receiving host, such as `RcvbufErrors` and NIC drops.
-- The loss rate changed a lot when the output path changed. Measure UDP receiving performance over the whole path including the output, not the receiver alone. When the processing layer changes, run the procedure above again.
-
-## How many IDs went missing on each path?
+## Missing IDs by delivery path
 
 We paced 256-byte UDP datagrams in groups of ten over a local bridge for eight seconds. Standalone Filebeat 9.5.5 used a 256 KiB read buffer and a 3,200-event memory queue with Logstash 9.5.5 and Elasticsearch 9.6.0. Missing fraction equals sends minus distinct indexed IDs, divided by sends. All six 500 EPS runs lost 0%. Sends divided by elapsed sender seconds rounded to 501 and 8,001 EPS respectively.
 
@@ -244,6 +232,15 @@ The spread at 64 KiB was 27,128 missing IDs. Raising the buffer to 256 KiB cut l
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [UDP × 8](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled/results)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Align sender records to the same window when UDP volume falls.**
+
+Receiver counts cannot reveal packets lost before arrival. Compare send volume, kernel drops and Agent input. Leave end-to-end loss unquantified when sender records are missing.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

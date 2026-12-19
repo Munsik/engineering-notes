@@ -10,17 +10,15 @@ sidebar:
   order: 4
 ---
 
-처음 클러스터를 만들 때 정한 primary shard 수를 몇 년째 그대로 쓰는 환경을 자주 봅니다.
-그사이 데이터는 열 배가 됐는데 shard는 그대로라 하나가 수백 GB가 되거나, 반대로 고객사나 서비스마다 data stream을 따로 만들어 shard가 수천 개로 불어나 있습니다.
-shard 수는 index를 만든 뒤에는 바꾸기 어렵고, bulk 형태는 클라이언트 코드에 묻혀 있어서 문제가 생기기 전까지 잘 보지 않습니다.
-
-shard 수와 크기, bulk 크기를 정하는 기준과, 잘못 정했을 때 늘어나는 비용을 실측으로 확인합니다.
+벌크 요청을 키웠는데 한 노드의 대기열만 길어집니다. 요청을 더 크게 보낼지, 쓰기가 몰리는 shard를 먼저 찾을지 결정하려면 요청 한 건이 어떻게 나뉘는지 알아야 합니다.
 
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. self-managed와 Elastic Cloud Hosted를 기준으로 썼습니다.
 - Elastic Cloud Serverless는 Elastic이 sharding을 직접 관리하고 자동으로 조정합니다. custom routing도 쓸 수 없습니다([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). 이 글의 shard 수 결정은 Serverless에는 해당하지 않습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB)에서 했습니다. 기획 단계에서는 3노드 구성을 생각했지만, 이번에는 노드 사이 분산이 아니라 shard와 요청 수가 만드는 비용만 측정했습니다. 절대값보다 조건 사이의 비율을 보세요. 실험 코드와 결과는 [`labs/data/shards-and-bulk/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk)에 있습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## Shard가 비용이 되는 지점
 
@@ -219,6 +217,15 @@ GET _stats/indexing?level=shards&filter_path=indices.*.shards.*.routing.node,ind
 - 쓰기가 끝난 index는 shrink로 shard 수를 줄이거나, 짧은 기간의 index를 reindex로 합칩니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**Bulk 크기는 실제 문서로 처리량이 더 늘지 않는 지점까지 비교하세요.**
+
+전체 처리량이 낮아도 쓰기가 한 shard에 몰렸다면 요청을 키워도 병목이 남습니다. Shard별 부하가 쏠리면 라우팅부터 확인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

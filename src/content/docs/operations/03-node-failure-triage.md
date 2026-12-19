@@ -10,14 +10,19 @@ sidebar:
   order: 3
 ---
 
-"노드가 재시작됐는데 Elasticsearch 로그에는 단서가 없다"는 문의가 많습니다. 로그에 단서가 없다는 것 자체가 단서입니다. 프로세스가 스스로 내려간 것이 아니라 밖에서 죽었을 가능성이 크기 때문입니다.
-그래서 먼저 어떻게 죽었는지를 구분하고, 메모리 문제라면 원인을 좁혀 갑니다.
+노드가 다시 올라왔지만 Elasticsearch 로그에는 종료 직전의 오류가 없습니다. JVM이 스스로 종료했는지 운영체제가 프로세스를 중단했는지 가리려면 어느 시각의 기록을 맞춰야 할까요?
+
+:::note[정정 · 2026년 12월 19일]
+모든 배포판에서 같은 파일이 우선한다고 설명한 부분을 바로잡았습니다. 직접 재현한 범위는 Ubuntu 24.04입니다. 다른 환경에서는 링크와 TuneD 설정을 확인하고 재부팅 뒤 실제 값을 읽으세요.
+:::
 
 :::note[기준]
 - Elasticsearch 9.x, Linux 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 명령 모음은 [`labs/operations/node-triage.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/node-triage.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다. OS 명령은 lab에서 실행할 수 없어 확인하지 않았습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 메모리 구조
 
@@ -115,9 +120,9 @@ GC가 계속 돌아도 heap이 줄지 않는 상태는 저절로 회복되지 �
 | `/etc/sysctl.d/elasticsearch.conf`에 1048576 | 둘 다 | 1048576. 같은 이름이 패키지 파일을 대체 |
 
 - Ubuntu 24.04는 자체 기본값으로 `/etc/sysctl.d/10-map-count.conf`에 1048576을 둡니다. 9.5까지의 Elasticsearch 패키지가 넣는 `elasticsearch.conf`는 이름 순서상 뒤라 이 값을 262144로 낮춥니다.
-- 링크가 있는 배포판은 Ubuntu 24.04(위 재현), RHEL 7 이후([Red Hat solution 3726391](https://access.redhat.com/solutions/3726391)), Debian 12입니다. Debian 13은 이 링크를 없애서 `systemd-sysctl`이 `/etc/sysctl.conf`를 아예 읽지 않습니다([Debian 13 release notes 5.1.15](https://www.debian.org/releases/trixie/release-notes/issues.html#etc-sysctl-conf-is-no-longer-honored)).
-- RHEL에서 tuned가 돌면 tuned의 sysctl plugin이 `/etc/sysctl.conf`를 마지막에 다시 적용합니다([RHEL-6884](https://issues.redhat.com/browse/RHEL-6884)). 그래서 같은 설정이라도 tuned 유무에 따라 결과가 달라질 수 있습니다.
-- 정리하면 배포판과 상관없이 `/etc/sysctl.d/elasticsearch.conf`에 두는 방법이 확실합니다. 업그레이드와 재부팅 뒤에는 `sysctl vm.max_map_count`로 실제 값을 확인합니다.
+- 위 시험은 Ubuntu 24.04에서 했습니다. 다른 배포판에서는 `/etc/sysctl.d/99-sysctl.conf`가 실제로 어디를 가리키는지 확인하세요. [Debian 13 릴리스 노트](https://www.debian.org/releases/trixie/release-notes/issues.html#etc-sysctl-conf-is-no-longer-honored)는 이 링크를 제거한 영향을 설명합니다.
+- RHEL에서는 [링크 상태](https://access.redhat.com/solutions/3726391)와 [TuneD의 `reapply_sysctl` 설정](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf)을 함께 확인하세요. 프로필 적용 뒤 시스템 설정을 다시 읽는지에 따라 결과가 달라질 수 있습니다. 이 실험에서는 RHEL의 부팅 순서를 재현하지 않았습니다.
+- 시험한 패키지에서는 `/etc/sysctl.d/elasticsearch.conf`로 같은 이름의 배포 파일을 대체했습니다. 업그레이드와 재부팅 뒤에는 `sysctl vm.max_map_count`로 실제 값을 확인하고 기대값과 다르면 마지막으로 적용한 설정을 추적하세요.
 
 THP(transparent huge pages), glibc malloc arena 같은 튜닝은 공식 important system configuration에 없습니다. 근거 없이 바꾸지 않습니다.
 
@@ -137,6 +142,15 @@ THP(transparent huge pages), glibc malloc arena 같은 튜닝은 공식 importan
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [exit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/exit.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**노드 장애 조사는 프로세스가 종료된 시각부터 시작하세요.**
+
+429 응답만으로 JVM 종료를 단정할 수 없습니다. 같은 시각의 Elasticsearch와 JVM, 운영체제 기록을 대조하고 프로세스가 살아 있었다면 요청 거부 원인을 조사하세요.
+
+</aside>
 
 | 상황 | 먼저 할 것 |
 | --- | --- |
@@ -158,4 +172,4 @@ THP(transparent huge pages), glibc malloc arena 같은 튜닝은 공식 importan
 - [vm.max_map_count](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count)
 - [Red Hat solution 3726391](https://access.redhat.com/solutions/3726391)
 - [Debian 13 release notes 5.1.15](https://www.debian.org/releases/trixie/release-notes/issues.html)
-- [RHEL-6884](https://issues.redhat.com/browse/RHEL-6884)
+- [TuneD · reapply_sysctl](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf)

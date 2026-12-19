@@ -10,8 +10,7 @@ sidebar:
   order: 10
 ---
 
-데이터를 옮기는 일 자체보다 옮긴 뒤가 어렵습니다. 문서 수는 맞는데 같은 query의 결과가 다르고, 집계 값이 미묘하게 어긋나고, 일부 필드는 검색이 안 됩니다. 원인은 대개 mapping과 analyzer의 차이, 옮기는 도중 들어온 데이터, 날짜와 시간대 처리입니다.
-그래서 이관 방식을 고를 때부터 검증 방법과 전환 순서를 같이 정해 둡니다.
+이관 전후 문서 수는 같은데 일별 매출 합계가 다릅니다. 전환을 보류하고 첫 차이가 난 날짜를 찾았다면, 어떤 문서와 mapping, 시간대 설정을 비교해야 할까요?
 
 :::note[기준]
 - 대상은 Elasticsearch 9.5.x입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -21,6 +20,8 @@ sidebar:
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 이관 방식 비교
 
@@ -135,6 +136,8 @@ GET logs-app-default/_search
 
 충돌률은 `version_conflicts / total`입니다. 100%라면 이번 요청으로는 한 건도 새로 넣지 못했습니다. 먼저 어느 쪽 변경을 살릴지 정하고 ID별 값을 대조하세요. 합계가 같아도 서로 상쇄되는 오류가 있을 수 있습니다. data stream 대상에는 `create`가 필수입니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-migration.json)
 
+충돌이 일부일 때도 같은 결정을 내려야 합니다. [9.6.0 단일 노드 실험](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries)에서 원본 3건 중 첫 ID만 대상에 있었고, 그 값은 원본 1, 대상 99였습니다. `create`와 `conflicts: proceed`로 실행하면 두 건을 추가하고 한 건은 충돌해 99가 남았습니다. 같은 초기 상태에서 기본 쓰기 방식은 두 건을 추가하고 99를 1로 바꿨습니다. 두 회차 모두 최종 건수는 양쪽 모두 3건이었습니다.
+
 ## 전환 순서
 
 ```mermaid
@@ -154,6 +157,15 @@ flowchart LR
 - Kibana 객체(dashboard, rule)는 [05](../05-kibana-objects/)와 [06](../06-dashboards-as-code/)의 방법으로 옮깁니다. 다른 플랫폼의 시각화 객체는 형식이 다르므로 다시 만드는 것을 전제로 계획합니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**이관 전후에 같은 업무 질의를 실행한 뒤 전환하세요.**
+
+문서 수가 같아도 mapping이 바뀌면 집계 결과가 달라질 수 있습니다. 결과가 어긋나면 비교 시점과 필드 타입을 맞춘 뒤 다시 판정하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

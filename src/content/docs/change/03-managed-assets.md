@@ -10,8 +10,7 @@ sidebar:
   order: 3
 ---
 
-업그레이드를 마치고 며칠 뒤, 보관 기간이 90일이던 로그가 지워지지 않고 계속 쌓이는 것을 발견합니다. integration의 template에 직접 넣어 둔 shard 설정과, built-in ILM policy에 추가했던 delete phase가 업그레이드 때 원래 값으로 돌아간 것입니다. pipeline에 넣어 둔 개인정보 마스킹 processor가 사라져 있기도 합니다.
-원인은 같습니다. Elastic이 설치하고 갱신하는 managed 자산을 직접 고쳤기 때문입니다. managed 자산을 구분하는 방법과, 업그레이드 뒤에도 바꾼 내용이 유지되도록 설정을 넣을 위치를 차례로 봅니다.
+패키지를 업데이트한 뒤 새 로그에서 개인정보가 그대로 보입니다. 운영팀이 추가한 마스킹 처리가 다음 업데이트에도 남으려면 어디에 둬야 할까요? Elastic이 갱신하는 자산과 사용자가 관리할 수 있는 설정을 먼저 구분합니다.
 
 :::note[기준]
 - Elasticsearch, Kibana, Fleet 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했고, built-in template의 구성은 Elasticsearch 소스 코드(`x-pack/plugin/core/template-resources`)로 확인했습니다.
@@ -19,10 +18,14 @@ sidebar:
 - 명령 모음은 [`labs/change/managed-assets.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/managed-assets.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 공용 lab이라 `logs@custom`과 data stream `@custom` pipeline은 다른 이름으로 만들어 요청이 받아지는지와 pipeline 동작(`_simulate`)만 확인했습니다.
 - 9.6.0의 metrics data stream lifecycle 전환은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0 lab에서 따로 만든 time series data stream으로 확인했습니다. 요청은 [`labs/change/metrics-lifecycle-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/metrics-lifecycle-96.console)에 있습니다.
-- 로컬 Elasticsearch 9.6.0 환경에서 logs@custom 추가·제거 전후의 세대별 매핑도 두 차례 확인했습니다.
+- 로컬 Elasticsearch 9.6.0 환경에서 logs@custom 추가·제거 전후의 세대별 mapping도 두 차례 확인했습니다.
 :::
 
-## managed 자산은 누가 언제 덮어쓰나
+[핵심 판단](#key-takeaway)
+
+<span id="managed-자산은-누가-언제-덮어쓰나"></span>
+
+## Managed 자산 갱신 주체와 시점
 
 managed 자산을 만들고 갱신하는 곳은 세 군데입니다.
 
@@ -302,15 +305,26 @@ flowchart TB
 - 개인 pipeline 이름이 `@custom` 규칙과 겹치지 않는가
 - prebuilt rule을 수정했다면 구독 등급에 따라 업데이트 때 무엇이 남는가
 
-## 설정을 되돌린 뒤 남는 매핑
+<span id="설정을-되돌린-뒤-남는-매핑"></span>
 
-격리된 9.6.0의 기본 logs 템플릿에서 `logs@custom`이 없는 상태로 시작했습니다. `proof_marker`를 추가하고 rollover한 뒤 component를 지우고 다시 rollover했습니다. 서로 다른 스트림 두 개에서 세 세대의 실제 매핑은 똑같이 **없음 → 있음 → 없음**이었습니다. 이전 세대는 바뀌지 않았습니다.
+## 설정을 되돌린 뒤 남는 mapping
+
+격리된 9.6.0의 기본 logs template에서 `logs@custom`이 없는 상태로 시작했습니다. `proof_marker`를 추가하고 rollover한 뒤 component를 지우고 다시 rollover했습니다. 서로 다른 스트림 두 개에서 세 세대의 실제 mapping은 똑같이 **없음 → 있음 → 없음**이었습니다. 이전 세대는 바뀌지 않았습니다.
 
 마지막 시점에 필드가 남은 backing index는 각각 1/3입니다. 모든 세대에서 없어야 한다면 새 write index만 보고 완료로 판단하지 말고 이전 세대의 재색인이나 만료를 확인하세요. 이 시험에서는 integration 패키지 자체를 교체하지 않았습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [custom1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom1.json) · [custom2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom2.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**패키지 업데이트 뒤에도 남아야 하는 변환은 지원되는 사용자 정의 지점에 두세요.**
+
+관리 대상 pipeline은 교체될 수 있습니다. 담당자는 업데이트 전후에 같은 이벤트를 넣고 필드가 사라지면 `@custom`이 호출되는 경로부터 확인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

@@ -1,7 +1,7 @@
 ---
 title: "Should an AI agent be allowed to do everything its user can?"
 description: "Check a tool request against both the employee’s access and the task they delegated."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -77,6 +77,8 @@ Checking only the action passes the wrong customer (D) and late retry (E). Pause
 The employee had the same permissions in both tests. Only one request delegated the right to send.
 
 Record the allowed action, customer and expiry against the task ID. Send only to that customer while both the explicit delegation and the employee’s own permission remain valid.
+
+Return the authorized summary to the reviewer. Record why delivery is on hold so the reviewer can resolve it without requesting another summary.
 
 </aside>
 

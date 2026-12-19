@@ -10,8 +10,7 @@ sidebar:
   order: 7
 ---
 
-노드가 빠졌다 들어오기를 반복하면 다른 문제는 풀 수 없습니다. shard가 빠질 때마다 replica를 다시 만들고, 노드가 돌아오면 또 옮기고, 그사이 검색과 적재가 실패합니다. 상태가 YELLOW와 RED를 오가니 원인을 찾으려고 보는 지표도 계속 흔들립니다.
-공식 문서도 master가 안정되고 노드 구성이 고정되기 전에는 다른 문제를 풀 수 없다고 설명합니다([Troubleshoot an unstable cluster](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)). 아래 내용도 그 순서를 따릅니다.
+같은 노드가 클러스터에서 나갔다가 곧바로 돌아옵니다. 연결이 끊겼을까요, 새 상태를 제때 적용하지 못했을까요? 당시 마스터가 적은 이탈 사유와 해당 노드의 시각을 맞추는 것이 첫 단서입니다. 이탈 사유별 점검은 [Elastic의 장애 진단 절차](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster)를 따릅니다.
 
 :::note[기준]
 - Elasticsearch 9.x, Linux, self-managed 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -19,6 +18,8 @@ sidebar:
 - 명령 모음은 [`labs/operations/unstable-cluster.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/unstable-cluster.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다. OS 명령과 로그 검색은 lab에서 실행할 수 없어 확인하지 않았습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 통계보다 로그를 본다
 
@@ -179,6 +180,15 @@ GET logs-app-*/_field_caps?fields=*&filter_path=fields.*.*.type
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [partition.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/partition.py) · [partition.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/partition.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**노드가 반복해서 이탈하면 당시 master가 남긴 node-left 사유부터 읽으세요.**
+
+연결 단절과 상태 반영 지연은 점검할 곳이 다릅니다. 해당 시각의 연결 기록이나 노드 부하와 맞지 않으면 원인을 확정하지 마세요.
+
+</aside>
 
 | 상황 | 먼저 할 것 |
 | --- | --- |

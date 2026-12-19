@@ -10,8 +10,7 @@ sidebar:
   order: 8
 ---
 
-"문제가 생기면 이전 버전으로 돌아갈 수 있습니까?" 업그레이드 승인 회의에서 거의 반드시 나오는 질문입니다. 솔직한 답은 "그대로는 돌아갈 수 없습니다"입니다. 그래서 롤백 계획은 "이전 버전으로 되돌리기"가 아니라 "이전 버전의 새 클러스터로 서비스를 옮기기"로 세워야 하고, 그 사이에 쌓인 데이터를 어떻게 할지까지 정해야 합니다.
-아래 절차는 이 전제에서 출발합니다. 마이너 업그레이드에도 대부분 그대로 적용됩니다.
+업그레이드 전 스냅샷을 확보했습니다. 전환 뒤 두 시간 동안 받은 주문까지 이전 버전 환경에서 복구하려면 무엇이 더 필요할까요? 별도 클러스터를 준비하는 시간과 그 사이의 쓰기를 되살릴 경로가 복구 계획에 들어가야 합니다.
 
 :::note[기준]
 - 8.19.x에서 9.5.x로 올리는 self-managed 업그레이드 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. ECH, ECE, ECK는 다른 점만 적었습니다.
@@ -20,6 +19,8 @@ sidebar:
 - [9.x에서 알려진 문제](#9x에서-알려진-문제)는 2026년 12월에 known issues 문서와 release notes로 확인했습니다. 그중 `simple_pattern` tokenizer는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0 lab에서 확인했고([`labs/change/simple-pattern-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)), 8.x에서 올리는 과정은 재현하지 않았습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 8.19.10 스냅샷 복원과 메이저 업그레이드도 두 차례 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 되돌릴 수 없는 이유
 
@@ -120,7 +121,7 @@ GET kbn:/api/upgrade_assistant/status
 
 known issues 문서에는 9.0.0부터 9.6.0까지 여러 버전에 걸쳐 올라 있는 항목이 있습니다. 8.x에서 올라올 때 영향이 큰 것은 아래 세 가지입니다([Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)).
 
-- **`simple_pattern` tokenizer**: regex가 DFA(Deterministic Finite Automaton)로 바뀌지 않는 패턴이면 9.x에서 tokenizer를 만들지 못합니다. 이 tokenizer를 쓰는 index는 9.x 노드에서 shard를 열지 못합니다. rolling upgrade 중에는 올라간 노드에 replica가 할당되지 않고, 모든 노드가 9.x가 되면 primary도 열리지 않습니다. `[a-z]+`, `foo|bar` 같은 단순한 패턴은 괜찮고 `ab|ac` 같은 패턴이 실패합니다. `simple_pattern_split`은 영향이 없습니다. 9.0.0의 Lucene 10 업그레이드로 생긴 결함입니다. 수정(#164859)은 9.5.7 release notes에 있고, 9.4.10까지의 9.4.x release notes에는 없습니다. known issues 문서는 이 문제를 9.6.0에도 올리고 수정 버전을 9.5.7, 9.6.1, 9.7.0으로 적습니다. 2026년 12월 14일 현재 9.6.1 release notes는 아직 없습니다. 그런데 Elasticsearch v9.6.0 tag의 소스(`SimplePatternTokenizerFactory.java`)에는 패턴을 직접 DFA로 바꾸는 같은 수정이 이미 들어 있고, Elastic Cloud Hosted 9.6.0에서도 문서에 나온 두 패턴(`ab|ac`, 날짜 패턴)으로 `_analyze`와 index 생성이 모두 정상으로 동작했습니다. 이 tokenizer를 쓴다면 9.5.x에서는 9.5.7 이상을 목표로 잡습니다. 9.6.0은 소스와 실측으로는 정상이지만 문서가 수정 버전으로 적지 않았으므로, 9.6.0으로 올린다면 실제 패턴으로 `_analyze`를 먼저 돌려 봅니다. 업그레이드 전에 index settings의 analysis에서 `simple_pattern` tokenizer와 그 패턴을 찾아 둡니다.
+- **`simple_pattern` tokenizer**. [알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)의 9.6.0 절에는 일부 정규식에서 tokenizer 생성이 실패해 shard를 열지 못할 수 있다고 나옵니다. 앞서 ECH 9.6.0에서 `ab|ac`와 날짜 패턴으로 `_analyze`와 index 생성을 시험했을 때는 둘 다 성공했습니다. 이 두 패턴만으로 다른 index의 호환성을 판단할 수 없습니다. 기존 index의 패턴을 수집하고 목표 버전의 별도 환경에서 분석과 shard 열기를 모두 확인하세요.
 - **`term` filter와 무거운 절의 조합**: bool query의 `term` filter 값이 segment에 없지만 있는 값들 사이에 정렬되는 경우, 9.x는 그 segment의 다른 필수 절을 건너뛰지 못합니다. 앞에 wildcard가 붙은 `wildcard`나 `query_string`처럼 비싼 절이 함께 있으면 8.19보다 크게 느려질 수 있습니다. 값 하나짜리 `terms` query로 바꾸면 8.19처럼 건너뜁니다. 이것도 Lucene 10 업그레이드로 생긴 결함입니다. 리허설에서 대표 query의 지연을 비교할 때 이 모양의 query를 꼭 넣습니다.
 - **cluster state 암호화 password**: 9.5.0 이후 버전에 올라 있습니다. 암호화 key가 만들어진 뒤에는 password(`cluster.state.encryption.active_password_id`와 짝이 맞는 `cluster.state.encryption.password.<id>`)가 없는 노드가 cluster state를 디스크에 쓰지 못합니다. 모든 노드의 keystore에 password를 넣기 전에 `POST _nodes/reload_secure_settings`를 실행하면 생길 수 있습니다. 오류 메시지에 `cannot wrap PEK for disk`가 나옵니다.
 
@@ -201,13 +202,22 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 
 ## 복원한 8.19.10을 9.6.0으로 올려 보니
 
-독립 볼륨 두 세트에서 문서 12건과 Kibana feature state를 스냅샷에 담았습니다. Data View를 지우고 Kibana를 내린 뒤 인덱스까지 삭제했습니다. 8.19.10에서 복원은 0.50 / 0.61초, 성공 shard는 두 번 모두 11/11이었습니다. 같은 데이터 볼륨에서 9.6.0으로 올린 뒤 클러스터 UUID, 순번 0~11, `fixture*` Data View가 모두 일치했습니다.
+독립 볼륨 두 세트에서 문서 12건과 Kibana feature state를 스냅샷에 담았습니다. Data View를 지우고 Kibana를 내린 뒤 index까지 삭제했습니다. 8.19.10에서 복원은 0.50 / 0.61초, 성공 shard는 두 번 모두 11/11이었습니다. 같은 데이터 볼륨에서 9.6.0으로 올린 뒤 클러스터 UUID, 순번 0~11, `fixture*` Data View가 모두 일치했습니다.
 
-9.6.0 컨테이너 실행부터 Elasticsearch 상태 확인까지 12.22 / 10.83초, 별도로 Kibana available까지 16.16 / 12.96초였습니다. 예비 실행에서 인덱스 생성이 45초를 넘겼습니다. 다른 실험을 내리고 요청 제한을 120초로 늘려 재실행했으므로 원인은 분리할 수 없습니다. 복원 누락이나 시작 지연이 있으면 샤드 복구와 saved object 마이그레이션 로그를 확인하세요. 보안이 꺼진 단일 노드의 리허설입니다. 운영 중단 시간, rolling upgrade, 업그레이드 후 이전 버전으로의 복귀는 측정하지 않았습니다.
+9.6.0 컨테이너 실행부터 Elasticsearch 상태 확인까지 12.22 / 10.83초, 별도로 Kibana available까지 16.16 / 12.96초였습니다. 예비 실행에서 index 생성이 45초를 넘겼습니다. 다른 실험을 내리고 요청 제한을 120초로 늘려 재실행했으므로 원인은 분리할 수 없습니다. 복원 누락이나 시작 지연이 있으면 shard 복구와 saved object 마이그레이션 로그를 확인하세요. 보안이 꺼진 단일 노드의 리허설입니다. 운영 중단 시간, rolling upgrade, 업그레이드 후 이전 버전으로의 복귀는 측정하지 않았습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [major1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major1.json) · [major2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major2.json) · [major-timeout.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major-timeout.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**업그레이드 전 버전으로 돌아갈 수 있는지 별도 환경에서 시험하세요.**
+
+이전 바이너리를 다시 설치하는 방식은 지원되지 않습니다. 업그레이드 전 snapshot을 호환 클러스터에 복원하고 업무 조회가 실패하면 전환을 미루세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

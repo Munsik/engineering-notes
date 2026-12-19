@@ -10,9 +10,7 @@ sidebar:
   order: 1
 ---
 
-같은 팀 안에서도 Discover에서는 KQL을, 알림 rule에서는 Query DSL을, dashboard에서는 ES|QL을 쓰는 일이 흔합니다.
-조건은 같은데 결과 건수가 다르게 나오거나, 화면에서 만든 조건을 애플리케이션으로 옮길 때 처음부터 다시 짜야 하는 문제가 여기서 생깁니다.
-언어마다 잘하는 일이 다르고, Elastic 기능마다 받는 언어도 정해져 있습니다. 이걸 먼저 정리해 두면 뒤의 글에서 다룰 Query DSL과 ES|QL 튜닝을 어디에 써야 하는지도 분명해집니다.
+Discover에서 찾은 주문을 애플리케이션에서는 찾을 수 없습니다. KQL로 쓴 조건을 Query DSL이나 ES|QL로 옮길 때 어떤 필드와 비교 방식을 유지해야 같은 주문이 나올까요?
 
 :::note[기준]
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다.
@@ -20,6 +18,8 @@ sidebar:
 - 본문의 Dev Tools 요청은 [`labs/search/console/01-query-languages.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 일곱 가지 표현이 반환하는 문서 ID도 두 차례 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 일곱 가지 언어
 
@@ -203,15 +203,28 @@ Query DSL은 Transform, datafeed, Watcher처럼 오래전부터 있던 기능이
 
 - **KQL과 Lucene의 차이**: KQL은 정규식과 fuzzy를 지원하지 않습니다. Lucene은 nested object를 검색하지 못합니다. 두 문법은 연산자 표기도 다르므로(`and`와 `AND`, 범위 표기) 문자열을 그대로 바꿔 넣으면 안 됩니다.
 
-## 건수가 같으면 문서도 같을까
+<span id="건수가-같으면-문서도-같을까"></span>
 
-로컬 9.6.0에 seed 42로 로그 100만 건을 만들고 원본 순번 `seq`를 붙였습니다. 같은 인덱스에 결제 서비스의 WARN·ERROR 중 상태 코드 500 이상을 찾는 7개 표현을 각각 두 번 실행했습니다. 세 DSL 쿼리, 세 ES|QL 표현과 SQL이 모두 매회 677건을 반환했습니다.
+## 같은 건수에서 문서 ID 대조
+
+로컬 9.6.0에 seed 42로 로그 100만 건을 만들고 원본 순번 `seq`를 붙였습니다. 같은 index에 결제 서비스의 WARN·ERROR 중 상태 코드 500 이상을 찾는 7개 표현을 각각 두 번 실행했습니다. 세 DSL query, 세 ES|QL 표현과 SQL이 모두 매회 677건을 반환했습니다.
 
 정렬한 ID 집합에서 서로 한쪽에만 있는 ID 수는 모든 비교에서 0개였습니다. 값이 크면 괄호 우선순위, 필드 타입, 분석기와 반환 상한부터 맞춰 보세요. 여기서는 반환 한도를 5,000건으로 뒀습니다. 이 일치는 해당 조건에 한정되며 실행 속도나 관련도 순서는 비교하지 않았습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
 
 ## 판단 기준
+
+두 문서에 같은 형식의 `keyword` 필드를 두고 A팀을 찾았습니다. 필수 일치 조건을 명시한 Query DSL과 ES|QL은 모두 ID `a`만 반환했습니다. 이 비교는 분석된 문장 검색이나 KQL까지 검증하지 않습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**질의 언어를 바꿀 때는 같은 입력에서 일치한 문서 ID를 비교하세요.**
+
+화면이 지원하는 문법이라도 분석된 문자열과 정확한 값의 비교는 다를 수 있습니다. 결과가 갈리면 필드 타입과 분석 결과를 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

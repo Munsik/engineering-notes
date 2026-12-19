@@ -1,7 +1,7 @@
 ---
 title: "Can two legitimate roles create a conflict?"
 description: "Join initiation and approval rights across accounts belonging to one person."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -76,6 +76,8 @@ Joining by person also flags different sites (D) and grants with disjoint dates 
 In the exercise one employee held two accounts, so a check by account alone missed the conflict.
 
 Assign a different approver when the delegation overlaps in time and scope. Check the approval history for that purchase before concluding that anyone actually approved their own request.
+
+For a request filed before delegation ended, check the actual approval time. Today’s role list may not identify who used each account at the time.
 
 </aside>
 

@@ -10,14 +10,17 @@ sidebar:
   order: 2
 ---
 
-변경 자체보다 변경 직후가 더 위험합니다. template을 바꾼 뒤 다음 rollover까지는 아무 일도 없다가, 새 backing index가 생기는 새벽에 적재가 실패하기 시작합니다. 업그레이드는 끝났는데 일주일 뒤 특정 query만 느려집니다.
-그래서 변경은 계획, 실행, 관찰, 롤백 판단까지 한 묶음으로 다룹니다. 변경 종류별 기술 내용은 03부터 10까지의 글에 있습니다.
+template 변경을 마친 뒤에도 적재 오류는 없습니다. 그런데 다음 index가 만들어지는 시각은 새벽입니다. 지금 변경을 종료해도 될까요? 관찰 기간과 복구 판단 시각은 새 설정이 처음 사용되는 때에 맞춰야 합니다.
 
 :::note[기준]
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 점검 명령은 [`labs/change/change-process.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-process.console)에 있습니다.
 - 점검 명령은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 확인했습니다. snapshot 복원은 lab 저장소(`found-snapshots`)에 lab data stream을 백업한 뒤 같은 요청으로 복원했습니다.
+
+변경 중 알림을 멈추는 Maintenance Windows는 Platinum과 Enterprise에 표시됩니다. 사용할 수 없을 때의 연락 절차도 정해 두세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 변경을 분류한다
 
@@ -196,6 +199,17 @@ failure store는 9.1에서 GA가 됐고, 9.2부터 `logs-*-*` 패턴의 새 data
 변경이 끝나면 계획서에 결과를 덧붙입니다. 실제 소요 시간, 계획과 달랐던 점, 발견한 문제, 다음에 바꿀 점입니다. 업그레이드처럼 몇 년에 한 번 하는 작업은 이 기록이 다음 담당자의 유일한 자료가 됩니다.
 
 ## 판단 기준 요약
+
+새 template을 저장해도 현재 index의 숫자 mapping은 남았습니다. pipeline이 문자열을 쓰기 시작하자 rollover 전에 적재가 거절됐고, rollover 뒤 같은 입력이 저장됐습니다. 관찰은 변환을 바꾼 직후부터 필요했습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**변경이 처음 영향을 주는 시점까지 지켜보세요.**
+
+Template 저장 직후에 보이던 정상 수치는 이전 세대의 결과일 수 있습니다. 다음 rollover 뒤 새 index의 적재 오류를 평소 범위와 비교해 후속 배포를 결정하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

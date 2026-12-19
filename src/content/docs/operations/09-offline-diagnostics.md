@@ -10,14 +10,15 @@ sidebar:
   order: 9
 ---
 
-금융, 제조, 공공 고객의 클러스터는 대부분 폐쇄망에 있습니다. 진단 결과 파일을 밖으로 내려면 반출 심의를 거쳐야 하고, 아예 낼 수 없는 곳도 많습니다. 그러면 장애 원인을 찾는 데 필요한 정보가 고객 쪽 담당자 손에만 남습니다.
-support diagnostic 도구가 무엇을 모으는지부터 보고, 반출할 수 없을 때 같은 정보를 직접 모아 분석하는 방법을 봅니다.
+장애가 난 폐쇄망에서 진단 파일을 외부로 보낼 수 없습니다. 현장에서 보관할 원본과 외부 지원팀에 전달할 수 있는 요약을 어떻게 나누면 장애 시각과 영향을 함께 설명할 수 있을까요?
 
 :::note[기준]
 - Elasticsearch 9.x, self-managed 기준입니다. 공식 문서와 support-diagnostics 저장소는 2026년 11월에 다시 확인했습니다.
 - 수집 스크립트는 [`labs/operations/offline-collect.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/offline-collect.sh)에 있습니다. 모든 요청은 GET입니다.
 - 스크립트의 요청 37개는 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 호출해 확인했습니다. `_nodes/shutdown`은 ECH에서 operator 권한이 필요해 403이고, `_cluster/allocation/explain`은 할당되지 않은 shard가 없으면 400입니다. 스크립트 전체는 12월 18일 별도의 로컬 환경에서 두 번 실행했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## support diagnostic 도구가 모으는 것
 
@@ -138,6 +139,15 @@ HTTP 성공률은 200 건수 ÷ 요청 수로 97.3%입니다. 파일 수만 보�
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [offline.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/offline.json)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**폐쇄망에서는 진단을 시작하기 전에 반출 가능한 항목을 정하세요.**
+
+현장 기록을 외부로 옮길 수 없다면 내부에서 장애 시각과 API 결과를 맞춰 보세요. 핵심 시점이 빠졌다면 원인 확정을 미루고 다음 수집 항목을 기록하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

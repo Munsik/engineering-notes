@@ -1,7 +1,7 @@
 ---
 title: "Is watching for large downloads enough?"
 description: "Compare the largest download with distinct records sent to one recipient during a day."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -76,6 +76,8 @@ A total of 120 without record IDs (E) leaves overlap unknown. Recovery (F) yield
 Four batches of 30 exposed 120 distinct records in one case and just 30 in another. If record IDs are missing, recover them before estimating overlap.
 
 Deduplicate by record ID and version for each sender, recipient and day. If a single sensitive record could cause serious harm, investigate even below the volume threshold.
+
+Use distinct records to estimate exposure. Preserve the delivery count for the separate question of repeated attempts.
 
 </aside>
 

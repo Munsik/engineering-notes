@@ -10,9 +10,7 @@ sidebar:
   order: 2
 ---
 
-Query DSL은 조건을 어디에 두느냐에 따라 같은 결과를 내면서도 비용이 달라집니다.
-점수가 필요 없는 조건을 `must`에 넣거나, `filter`와 `should`를 섞으면서 `should`가 무시되는 것을 모르는 경우가 흔합니다.
-더 큰 차이는 query가 아니라 mapping에서 납니다. mapping을 정하지 않고 넣은 index에서는 `term` query가 0건을 돌려주고, 같은 데이터가 24% 더 많은 디스크를 씁니다(실측).
+검색 대상 팀을 좁히는 필터를 추가했더니 오히려 결과가 늘었습니다. 기존 `should` 절이 여전히 필수 조건인지, 순위에만 영향을 주는지 어떻게 구분할까요?
 
 :::note[기준]
 - Elasticsearch 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -20,6 +18,8 @@ Query DSL은 조건을 어디에 두느냐에 따라 같은 결과를 내면서�
 - 비용이 큰 query 유형(큰 terms 집계, 깊은 페이지, 앞이 열린 wildcard, script)과 보호 설정은 [운영 06](../../operations/06-expensive-queries/)에서 다뤘습니다.
 - 본문의 Dev Tools 요청은 [`labs/search/console/02-query-dsl.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## query context와 filter context
 
@@ -405,6 +405,17 @@ GET lab-logs/_search
 첫 요청의 `explanation`은 `+(ConstantScore(message:pool) ConstantScore(message:exhausted)) #service.name:payment`였습니다(ECH 9.5.5). `+`는 점수를 더하는 필수 절, `#`은 점수 없는 filter입니다. `match_only_text`라 단어마다 `ConstantScore`가 붙었습니다. 두 번째 요청은 응답의 `profile.shards[].searches[].query`에서 절마다 걸린 시간을 봅니다.
 
 ## 판단 기준
+
+A팀만 고르는 `should`는 ID `a` 한 건을 찾았습니다. 두 문서 모두 통과하는 `exists` 필터를 더하자 `a`와 `b`가 나왔습니다. `minimum_should_match: 1`을 지정하면 다시 `a`만 남았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**반드시 일치해야 하는 should 조건에는 최소 일치 수를 명시하세요.**
+
+Must나 filter를 추가하면 기본값이 0이 될 수 있습니다. Should가 하나도 맞지 않는 문서를 넣고 결과에서 제외되는지 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

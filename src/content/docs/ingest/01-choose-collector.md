@@ -10,15 +10,15 @@ sidebar:
   order: 1
 ---
 
-"Logstash를 꼭 써야 하나요"라는 질문은 거의 모든 프로젝트에서 나옵니다.
-반대로 이미 Logstash를 한 대 끼워 넣은 구성도 자주 봅니다. 변환도 없는데 단일 노드로 들어가 있어서, 그 한 대가 멈추면 전체 수집이 멈춥니다.
-수집기는 기능 목록보다 "무엇을 하지 못하는가"로 고르는 편이 실수가 적습니다. 구성 요소마다 하지 못하는 일을 먼저 보고, 소스별 권장 경로와 decision tree로 정리합니다.
+전송 대상이 한 시간 멈춘다고 가정합니다. 원본 파일을 다시 읽을 수 있는 서버와 한 번만 전송하는 네트워크 장비에 같은 수집 경로를 써도 될까요? Logstash나 메시지 큐를 추가할 위치는 어느 단계부터 재전송할 수 있는지에 따라 달라집니다.
 
 :::note[기준]
 - Elastic Agent, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - Agent에 내장된 OpenTelemetry Collector는 Stack 9.5부터 Agent의 일부로 GA입니다. 그 전에는 EDOT Collector라는 별도 제품이었습니다([Elastic Agent: OpenTelemetry](https://www.elastic.co/docs/reference/edot-collector)).
 - 직접 전송과 중간 큐를 비교한 로컬 실험을 아래에 실었습니다. 장애 유형별 검증은 03부터 07까지 이어집니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 구성 요소별로 하는 일과 하지 못하는 일
 
@@ -116,6 +116,15 @@ flowchart TD
 [환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [경로별 설정](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/collect.py) · [원본](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Logstash 영속 큐](https://www.elastic.co/docs/reference/logstash/persistent-queues)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**수집 경로는 송신자가 다시 보낼 수 있는 지점부터 설계하세요.**
+
+중간 버퍼도 도착하기 전에 잃은 이벤트는 복구하지 못합니다. 수집 담당자가 출력을 멈췄다 복구한 뒤 빠진 순번이 있으면 버퍼 위치와 재전송 범위를 다시 정하세요.
+
+</aside>
 
 | 질문 | 기준 |
 | --- | --- |

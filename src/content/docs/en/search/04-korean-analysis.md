@@ -1,15 +1,13 @@
 ---
 title: "Korean search in Elasticsearch with Nori and user dictionaries"
 description: "Use _analyze to inspect compounds and prefixes. After an index-time dictionary change, reindex existing documents to replace their stored tokens."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 sidebar:
   label: 04. Korean analyzer
   order: 4
 ---
 
-In Korean, particles and endings attach directly to words, and compound nouns are often written without spaces.
-So a default analyzer that splits only on spaces cannot find a document stored as "엘라스틱서치를" (Elasticsearch plus an object particle) with the search term "엘라스틱서치".
-The Nori morphological analyzer solves that, but the results depend heavily on how compound nouns are split, which parts of speech are dropped, and how words missing from the dictionary are added. After a dictionary change, existing documents can even become harder to find.
+A product matches 휴대폰 (mobile phone) but disappears for 폰 (phone). Splitting the compound can also change phrase matches. Compare the tokens produced by Nori, the Korean morphological analyzer, at index and search time.
 
 :::note[Scope]
 - Elasticsearch 9.5.x with the analysis-nori plugin. The official documentation was rechecked in November 2026.
@@ -18,6 +16,8 @@ The Nori morphological analyzer solves that, but the results depend heavily on h
 - Morphological analysis follows the mecab-ko-dic dictionary that Nori uses. The tokens below come from this version, and some words may be analyzed differently in other versions.
 - Follow-up on Elasticsearch 9.6.0 (local) covered tokens, index size and search results.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## How an analyzer is built
 
@@ -377,6 +377,17 @@ Title inverted-index bytes from `_disk_usage` were 961,063 / 960,742 for discard
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [nori1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori1.json) · [nori2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori2.json)
 
 ## Decision guide
+
+For 가곡역, the Nori tokenizer alone emitted 가곡역 in `none` mode, 가곡 and 역 in `discard` mode, and all three tokens in `mixed` mode. A part-of-speech filter can change what reaches the query. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Inspect index and query tokens for the same Korean compound.**
+
+Changing an indexing dictionary leaves existing tokens intact. If only new documents match, assess whether the old ones need reindexing.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

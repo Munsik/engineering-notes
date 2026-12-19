@@ -10,9 +10,7 @@ sidebar:
   order: 3
 ---
 
-수집기를 업그레이드하거나 설정을 바꿀 때마다 몇 분씩 로그가 비는 환경이 많습니다.
-보안 관제나 감사 요구사항은 "무중단"인데, Logstash도 Elastic Agent도 여러 대를 하나로 묶는 clustering 기능이 없습니다. "Logstash를 cluster로 묶어 달라"는 요구는 기능으로는 풀 수 없고, 구성으로 풀어야 합니다.
-끊김이 생기는 지점부터 나누고, 소스 특성에 맞는 구성 패턴과 업그레이드 절차를 봅니다.
+수집기 한 대를 멈추자 다른 경로로 새 로그가 들어옵니다. 멈춘 수집기의 큐에 남아 있던 로그도 모두 도착했을까요? 업그레이드 절차에는 전환 시점과 복구 후 대기열을 비운 시점의 대조가 모두 필요합니다.
 
 :::note[기준]
 - Elastic Agent, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -20,7 +18,11 @@ sidebar:
 - 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 Logstash 한 대를 중지했을 때의 누락과 중복도 두 차례 확인했습니다.
 :::
 
-## 끊김은 어디서 생기나
+[핵심 판단](#key-takeaway)
+
+<span id="끊김은-어디서-생기나"></span>
+
+## 수집이 끊기는 지점
 
 수집기가 멈췄을 때 데이터가 어떻게 되는지는 수집기보다 소스가 결정합니다.
 
@@ -398,6 +400,15 @@ Filebeat 9.5.5가 Logstash 9.5.5 두 대로 분산 전송하는 중에 2초 시�
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**수집기 이중화는 한 대를 정지하고 다시 올려서 검증하세요.**
+
+연결이 다른 경로로 넘어가도 버퍼에 쌓인 데이터가 남을 수 있습니다. 복구 후 적체가 줄고 누락된 순번이 채워지는지 확인한 뒤 다음 수집기를 점검하세요.
+
+</aside>
 
 | 상황 | 권장 구성 |
 | --- | --- |

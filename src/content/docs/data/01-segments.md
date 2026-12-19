@@ -10,11 +10,11 @@ sidebar:
   order: 1
 ---
 
-운영하다 보면 설명이 잘 안 되는 증상을 자주 만납니다.
-문서를 넣었는데 바로 검색이 안 됩니다. update만 했는데 디스크가 늘어납니다. merge가 끝났는데도 용량이 그대로입니다. 재시작하면 shard가 늦게 올라옵니다.
-이 증상들은 모두 shard 안에서 segment가 어떻게 생기고 사라지는지로 설명됩니다. 이 구조를 모르면 `refresh_interval`, translog, force merge 같은 설정을 감으로 바꾸게 됩니다.
+방금 쓴 문서를 ID로 읽을 수 있는데 검색하면 나오지 않습니다. 나중에 검색되기 시작해도 지운 문서가 차지하던 공간은 그대로입니다. shard 안에서 검색이 읽는 파일 묶음인 segment가 언제 보이고 언제 교체되는지 나눠 보겠습니다. 쓰기가 끝난 뒤 [강제로 병합할 조건](../02-merge-and-force-merge/)은 별도로 판단합니다.
 
-segment가 생기고 사라지는 과정을 Lucene 수준에서 차례로 봅니다. merge와 force merge는 [다음 글](../02-merge-and-force-merge/)에서 다룹니다.
+:::note[정정 · 2026년 12월 19일]
+삭제 표시 수를 살아 있는 문서 수로 나눈 비율을 병합 정책의 20% 기준과 비교한 설명을 고쳤습니다. 두 비율은 분모가 다릅니다.
+:::
 
 :::note[기준]
 - Elasticsearch 9.5.5(Lucene 10.5.1) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -23,16 +23,18 @@ segment가 생기고 사라지는 과정을 Lucene 수준에서 차례로 봅니
 - 절대값은 환경마다 다릅니다. 조건 사이의 차이를 보는 용도로 읽어 주세요.
 :::
 
+[핵심 판단](#key-takeaway)
+
 ## 증상과 원인
 
 | 증상 | 원인 | 이 글의 절 |
 | --- | --- | --- |
 | 넣은 문서가 몇 초 동안 검색되지 않는다 | 아직 refresh가 안 돼서 새 segment가 열리지 않았다 | [쓰기 경로](#문서-하나가-검색되기까지) |
-| 검색이 없는 index는 1초가 지나도 검색되지 않는다 | search idle 상태에서는 주기 refresh를 건너뛴다 | [refresh 주기 실측](#실측-refresh_interval에-따라-segment가-어떻게-생기나) |
+| 검색이 없는 index는 1초가 지나도 검색되지 않는다 | search idle 상태에서는 주기 refresh를 건너뛴다 | [refresh 주기 실측](#refresh_interval에-따른-segment-생성-실측) |
 | update만 했는데 디스크가 늘어난다 | update는 삭제 표시와 새 문서 추가다. 옛 문서는 merge 전까지 남는다 | [삭제와 update](#삭제와-update) |
 | merge가 끝났는데 `store.size`가 그대로다 | 마지막 commit point가 merge 전 segment 파일을 아직 잡고 있다 | [commit point가 잡고 있는 파일](#commit-point가-잡고-있는-파일) |
 | 재시작하면 shard가 늦게 올라온다 | 마지막 commit 이후 작업을 translog에서 다시 실행한다 | [translog와 flush](#translog와-flush) |
-| 대량 적재가 생각보다 느리다 | segment를 자주 만들고 merge하느라 IO를 쓴다 | [refresh 주기 실측](#실측-refresh_interval에-따라-segment가-어떻게-생기나), [다음 글](../02-merge-and-force-merge/) |
+| 대량 적재가 생각보다 느리다 | segment를 자주 만들고 merge하느라 IO를 쓴다 | [refresh 주기 실측](#refresh_interval에-따른-segment-생성-실측), [다음 글](../02-merge-and-force-merge/) |
 
 ## Shard는 Lucene index다
 
@@ -71,7 +73,9 @@ vector도 마찬가지입니다. BBQ로 quantize한 vector는 `.veq` 대신 Elas
 작은 segment는 이 파일들을 `.cfs` 하나로 묶습니다. 파일 수가 줄어서 file handle을 덜 씁니다.
 Elasticsearch는 buffer에서 새로 쓴 segment를 compound file로 만들고(소스 `EngineConfig.java`), merge로 만든 segment는 1GB 이하일 때만 compound file로 만듭니다(`index.compound_format` 기본값 `1gb`, 소스 `MergePolicyConfig.java`). `_cat/segments`의 `compound` 열로 확인할 수 있습니다.
 
-### 실측: 저장 공간은 어디에 쓰이나
+<span id="실측-저장-공간은-어디에-쓰이나"></span>
+
+### 저장 공간의 용도별 실측
 
 [Analyze index disk usage API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage)는 필드별로, 구성 요소별로 저장 공간을 나눠 보여 줍니다.
 아래 실험 A의 `refresh-off` index(synthetic 로그 100만 건, segment 3개)에서 실행한 결과입니다.
@@ -174,7 +178,9 @@ Elasticsearch에서 flush는 Lucene commit을 하고 새 translog generation을 
 - `_0`은 살아 있는 문서가 없고 삭제 표시만 1만 건입니다. update로 옛 버전이 전부 지워진 segment입니다. 이 segment는 다음 flush 때 사라졌습니다(실측).
 - `_1`은 1만 건 중 2천 건에 삭제 표시가 붙었습니다. 이런 segment는 merge가 다시 써야 공간이 돌아옵니다.
 
-### 실측: refresh_interval에 따라 segment가 어떻게 생기나
+<span id="실측-refresh_interval에-따라-segment가-어떻게-생기나"></span>
+
+### refresh_interval에 따른 segment 생성 실측
 
 같은 synthetic 로그 100만 건(문서당 약 350바이트)을 `refresh_interval`만 바꿔 넣었습니다. client 하나가 2,000건씩 bulk로 보냈고, 적재에는 네 경우 모두 84초 정도 걸렸습니다.
 기본값(미설정) index는 만든 뒤 40초를 기다려서 search idle 상태에서 적재를 시작했습니다. 같은 실험을 두 번 돌렸고, 표는 1회차 값과 2회차 값을 같이 적었습니다.
@@ -275,16 +281,31 @@ stateDiagram-v2
 | 확인할 것 | 요청 | 이상 징후 |
 | --- | --- | --- |
 | segment 수와 상태 | `GET _cat/segments/<index>?v&h=shard,prirep,segment,docs.count,docs.deleted,size,committed,searchable` | 같은 shard에 작은 segment가 수십 개 이상 계속 남아 있음 |
-| 삭제 문서 비율 | `GET _cat/indices/<index>?v&h=index,docs.count,docs.deleted,store.size` | Tiered index에서 `docs.deleted`가 `docs.count`의 20%를 넘는 상태가 오래 감. `@timestamp` index는 추세가 계속 오르는지 봄 |
+| 삭제 표시 추이 | `GET <index>/_stats/docs?level=shards` | 같은 샤드 사본에서 삭제 표시가 늘어나는 동안 병합이 진행되는지 확인 |
 | refresh 부담 | `GET <index>/_stats/refresh` | 쓰기가 많은 index에서 `external_total`이 초 단위로 늘어남 |
 | flush와 translog | `GET <index>/_stats/flush,translog` | `translog.uncommitted_size_in_bytes`가 계속 큼. 재시작 시 복구가 길어짐 |
 | retention lease | `GET <index>/_stats?level=shards&filter_path=**.retention_leases` | `retaining_seq_no`가 오래 앞으로 가지 않음 |
 
 `_cat/segments`는 primary와 replica의 segment를 모두 나열합니다. replica가 있는 index는 `prirep` 열로 나눠서 봅니다.
-20%는 TieredMergePolicy가 삭제 문서를 많다고 보는 기본 기준(`index.merge.policy.deletes_pct_allowed`, 소스 `MergePolicyConfig.java`)에서 가져온 값입니다.
+
+[9.6.0 단일 노드 실험](https://github.com/Munsik/engineering-notes/tree/c15166ef9f0bc83664a6a079ad2b47c5bf6ca530/labs/editorial-103/deletes/)에서 문서 10건을 넣고 2건을 삭제한 뒤 refresh했습니다. 두 회차 모두 검색 결과는 8건이었지만 primary의 `docs.deleted`는 4였습니다. [삭제 처리 코드](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/engine/InternalEngine.java#L2554-L2574)는 기존 문서를 지울 때 삭제 이력을 나타내는 문서(tombstone)에도 삭제 표시를 붙입니다. [통계 코드](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/engine/Engine.java#L260-L278)는 Lucene이 보고한 삭제 문서를 합산합니다. 삭제 요청 건수는 요청 기록에서 확인하세요. 병합 시점이 달라지면 통계도 달라질 수 있습니다.
+
+삭제 표시가 4개이고 살아 있는 문서가 8개라면, 이 사본에서 삭제 표시가 차지하는 비중은 4/(8+4)로 약 33.3%입니다. 4/8로 구한 50%와 다릅니다. 이 비중으로 병합 시점을 예측할 수도 없습니다. [Lucene 10.5.1의 TieredMergePolicy](https://github.com/apache/lucene/blob/releases/lucene/10.5.1/lucene/core/src/java/org/apache/lucene/index/TieredMergePolicy.java#L386-L426)는 이미 병합 중인 세그먼트를 별도로 처리하고 큰 세그먼트를 제외할 때 전체와 개별 세그먼트의 삭제 비율을 함께 봅니다. 기본 20%는 이 선택 과정에 쓰는 값입니다.
+
 `@timestamp`가 있어 LogByteSizeMergePolicy를 쓰는 index에는 이 기준이 없습니다. 삭제 비율로 merge 대상을 고르지 않기 때문에 update나 delete가 많으면 삭제 문서가 더 오래 남을 수 있습니다(같은 소스, [lucene#16701](https://github.com/apache/lucene/issues/16701)). 두 policy의 차이는 [다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다)에서 다룹니다.
 
 ## 판단 기준 요약
+
+자동 갱신을 끄고 문서 두 건을 썼습니다. ID로 첫 문서를 읽을 수 있을 때 검색은 0건이었고, 명시적으로 refresh한 뒤 2건이 나왔습니다. 이 시험으로 기본 설정의 지연 시간은 알 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**검색 지연과 디스크 회수를 분리해서 진단하세요.**
+
+Refresh 뒤 새 문서가 보여도 이전 segment 파일은 남을 수 있습니다. 공간이 줄지 않으면 운영자는 merge 진행 상황과 이전 파일을 참조하는 작업을 확인하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |
@@ -292,7 +313,7 @@ stateDiagram-v2
 | 검색에 바로 보여야 할 때 | 기본 1초 refresh를 유지하고 segment와 merge 부담을 감안 |
 | `translog.durability` | 기본 `request`. `async`는 장애 때 마지막 fsync 이후 작업을 잃을 수 있음 |
 | 용량 측정 | merge 직후가 아니라 flush 뒤에. `store.size` 캐시(10초)도 기다림 |
-| update가 많은 index | 삭제 문서는 merge가 그 segment를 다시 쓸 때 돌아옴. Tiered index에서 `docs.deleted`가 20%를 오래 넘는지 봄 |
+| update가 많은 index | 같은 샤드 사본의 삭제 표시 수와 병합 전후의 파일 크기를 함께 비교합니다. |
 | 공간이 돌아오지 않을 때 | replica가 내려가 있거나 CCR follower가 밀려 retention lease가 잡고 있는지 확인 |
 | 점검 순서 | `_cat/segments`, 삭제 문서 비율, refresh 횟수, translog 크기, retention lease |
 

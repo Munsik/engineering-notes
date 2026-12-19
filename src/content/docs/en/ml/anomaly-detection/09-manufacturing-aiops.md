@@ -1,11 +1,13 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
 ---
+
+Production reports arrive late and the anomaly score rises. How far should automation go before anyone can distinguish a manufacturing execution system (MES) delay from a line stoppage? Draw the approval boundary between gathering evidence and acting on equipment.
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. The Workflow examples target 9.5 and later. Differences in 9.4 are listed in [feature status](#feature-status).
@@ -13,7 +15,11 @@ sidebar:
 - The jobs and workflows here are a design generalized, at the industry level, from requirements that come up again and again at manufacturing sites. The example index names, field names and thresholds are design choices. The measured subset is identified below.
 - The full Workflow YAML is in [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing) in the repository.
 - The lab section before the rollout steps covers two runs of the four A2 detectors and a shortened approval flow on ECH 9.6.0.
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Elastic Workflows, used here for the approval step, is listed under Enterprise. (December 19, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Questions this article answers
 
@@ -242,7 +248,7 @@ Know how the trace.id influencer behaves, too.
 
 ### Result filters
 
-Results that are statistically unusual but meaningless in operations are filtered out with custom rules. CPU going from its usual 5% to 15% is statistically unusual but needs no action. Elastic's prebuilt jobs do the same thing, excluding iowait below 0.25 and disk below 0.75 from results ([metricbeat_system_ecs](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml)). The thresholds in this article are examples. Rule types and behavior are covered in [article 05](../05-noise-and-exceptions/#custom-rules).
+A CPU increase from 5% to 15% alone cannot tell you whether to stop a job. Check queue depth and latency over the same interval. In Kibana 9.6.0 the [CPU iowait job](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json) skips results when the actual `high_mean` falls below 0.25. The [filesystem usage job](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/max_disk_utilization_ecs.json) skips results when the actual `max` falls below 0.75. Both thresholds belong to specific jobs. Test exceptions against your latency objective using the [rules in 05](../05-noise-and-exceptions/#custom-rules).
 
 ### Training period and planned downtime
 
@@ -1978,6 +1984,15 @@ Repeating one incident with an explicit rule cannot establish classification acc
 | 6 | Actions behind `waitForApproval` | Turn these on last. Settle the idempotency and rollback of the target API first. |
 
 ## Summary
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Let the plant owner set the boundary for automated action.**
+
+The 13 jobs illustrate a design. Scores alone cannot establish production impact. Align MES, APM and host timestamps and escalate for investigation when the evidence conflicts.
+
+</aside>
 
 - On a factory production network, the anomalies that matter most are often "something that should arrive does not" rather than "something happened". Put the `low_count` jobs (H6, L3, A2) in place first.
 - The default influencer for linking logs and traces is `trace.id`, which crosses service boundaries. Put it only on per-event jobs (L1, A3), and link aggregated-input jobs through ES|QL queries.

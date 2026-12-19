@@ -10,14 +10,15 @@ sidebar:
   order: 1
 ---
 
-변경 사고의 대부분은 "그게 어디 있었는지 몰랐다"에서 시작합니다. template은 누군가 Dev Tools에서 고쳤고, dashboard는 운영 Kibana에서 직접 수정했고, ILM policy는 업그레이드 때 덮어써졌는데 아무도 이전 값을 기록하지 않았습니다.
-그래서 변경 관리는 무엇이 바뀔 수 있는지, 각각의 source of truth가 어디에 있는지를 정하는 데서 시작합니다.
+index template은 Git에서, dashboard는 운영 Kibana에서 직접 수정했습니다. 변경을 취소해야 한다면 각각 어느 버전을 복원할까요? 변경 목록에 원본 위치와 복원 담당자를 함께 적어 두면 이 질문에 답할 수 있습니다.
 
 :::note[기준]
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서와 Terraform provider 저장소는 2026년 11월에 다시 확인했습니다.
 - 명령 모음은 [`labs/change/change-map.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-map.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 200을 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 네 계층으로 나눈다
 
@@ -159,6 +160,15 @@ audit logging은 구독 조건이 있습니다. 적용 등급은 [subscription �
 - 운영 space에서 사람이 rule을 직접 수정하지 않게 권한을 나눕니다.
 
 ## 정리
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**변경 대상을 정할 때 복구에 쓸 원본도 지정하세요.**
+
+클러스터 설정과 Kibana 객체는 되돌리는 절차가 다릅니다. 운영자가 원본으로 시험 복구를 마치지 못했다면 되돌리기 어려운 변경은 미루세요.
+
+</aside>
 
 | 결정할 것 | 기본값으로 권하는 것 |
 | --- | --- |

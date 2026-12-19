@@ -10,14 +10,17 @@ sidebar:
   order: 1
 ---
 
-처음에는 사용자마다 role을 하나씩 만들어 줍니다. 사용자가 수십 명을 넘으면 누가 무엇을 볼 수 있는지 아무도 한눈에 답하지 못합니다. 보안성 심의나 내부 감사에서 "이 사람은 왜 이 index를 볼 수 있느냐"는 질문에 답하려면 role 하나하나를 열어 봐야 합니다.
-role은 사람 수가 아니라 업무(무엇을 하는가)와 데이터 경계(무엇을 보는가)의 조합으로 나눠야 수가 일정하게 유지되고 설명할 수 있습니다.
+인사팀에서 부서를 옮긴 직원이 이전 팀의 로그를 계속 읽을 수 있는지 묻습니다. Kibana에서 예전 dashboard가 사라졌습니다. 같은 계정으로 index를 직접 조회하면 어떻게 될까요?
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 여러 role이 합쳐질 때의 동작과 Discover 권한 이름은 Elastic Cloud Hosted 9.5.5에서 API key의 role descriptor로 확인했습니다. 실측 코드는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 여러 역할을 합쳤을 때 문서와 필드가 보이는 범위도 두 차례 확인했습니다.
+
+기본 역할 관리와 Kibana Spaces는 Basic에서도 쓸 수 있습니다. SAML로 그룹을 연결하는 구성이라면 Platinum 또는 Enterprise의 SSO 항목도 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 권한의 세 층
 
@@ -147,7 +150,9 @@ Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에
 - `superuser`를 가진 계정 수
 - 같은 index에 DLS가 있는 role과 없는 role을 함께 가진 사용자
 
-## 같은 인덱스에서 두 역할을 합치면
+<span id="같은-인덱스에서-두-역할을-합치면"></span>
+
+## 한 index에 적용되는 두 역할
 
 로컬 9.6.0 Trial에서 부서별 문서 두 건씩을 만들었습니다. API 키에 부서 0의 `public`만 허용하면 두 회차 모두 문서 2건에서 한 필드씩 보였습니다. 부서 1의 `extra`만 허용하는 역할까지 더하면 **4건 모두에서 두 필드**가 보였습니다. 부서 0에서도 `extra`를 읽을 수 있었습니다.
 
@@ -156,6 +161,17 @@ Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/access2.json)
 
 ## 판단 기준 요약
+
+제한된 역할만 쓴 계정은 두 문서 중 하나만 읽었습니다. 같은 index에 제한 없는 읽기 역할을 더하자 두 문서가 모두 보였습니다. 이 비교는 index 권한만 시험했습니다. Kibana 공간은 바꾸지 않았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**부서별 접근 범위는 실제 사용자의 계정으로 확인하세요.**
+
+Space에서 dashboard를 숨겨도 다른 role로 같은 index를 읽을 수 있습니다. 권한 담당자는 허용한 문서와 제외한 문서를 각각 조회하고, 둘 다 보이면 role mapping을 다시 검토하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

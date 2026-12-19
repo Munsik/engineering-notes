@@ -1,7 +1,7 @@
 ---
 title: "How can you demonstrate that a control worked last quarter?"
 description: "Reconcile the quarter-end screen with changes, exceptions and missing transaction records."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -115,6 +115,8 @@ This synthetic test has one transaction per interval. The order list is assumed 
 The system approved and stored two orders for 120 each. It should have denied order B under the standard limit of 100. An approved exception raised the limit for order G to 150.
 
 Report incorrect decisions separately from missing records. Leave intervals with missing decisions unresolved until you recover the records and reconcile them against the orders for that period.
+
+Report the failed May deployment and the June exception extension separately. Recovering evidence for one interval may leave the other unresolved.
 
 </aside>
 

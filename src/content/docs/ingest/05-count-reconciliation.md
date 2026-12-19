@@ -10,9 +10,11 @@ sidebar:
   order: 5
 ---
 
-소스 시스템 담당자는 "보냈다"고 하고, 수집 담당자는 "안 왔다"고 하는 상황이 자주 생깁니다.
-관제나 감사 계약에 "수집률 99.9% 이상" 같은 조건이 들어가는데, 저장된 건수만으로는 근거를 낼 수 없습니다. 어느 구간에서 빠졌는지 모르면 고칠 곳도 모릅니다.
-구간마다 건수를 세어 같은 시간 범위로 대조하면 어디서 빠졌는지 알 수 있습니다. 유실과 중복, 저장되지 않은 문서를 세는 방법도 함께 봅니다.
+송신 측과 저장 측이 각각 10건을 기록했습니다. 이 숫자로 수집률 100%를 보고해도 될까요? 송신 순번을 기준으로 도착한 횟수와 서로 다른 이벤트 수를 따로 세면 답이 달라집니다.
+
+:::note[정정 · 2026년 12월 19일]
+과거 UDP 시험의 송수신 원본을 확인할 수 없어 해당 손실률과 손실 지점에 대한 추정을 뺐습니다. 순번을 대조할 수 있는 실험으로 계산 근거를 바꿨습니다.
+:::
 
 :::note[기준]
 - Elastic Agent, Fleet, Logstash, Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -21,6 +23,8 @@ sidebar:
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 대조 구간
 
@@ -44,7 +48,7 @@ flowchart LR
 
 - ①과 ② 사이: 네트워크, UDP drop([04](../04-syslog-udp/)), 수집기가 멈춘 구간([03](../03-no-gap-ingest/))
 - ②와 ③ 사이: 수집기의 drop processor, 조건부 버림, Logstash filter의 `drop`, memory queue 유실
-- ③과 ⑤ 사이: 파싱 실패, mapping 충돌, 400/404로 DLQ나 버림([02](../02-where-to-parse/#실패한-문서는-어디로-가나))
+- ③과 ⑤ 사이: 파싱 실패, mapping 충돌, 400/404로 DLQ나 버림([02](../02-where-to-parse/#처리-실패-후-문서의-경로))
 - ⑤가 ①보다 많음: 중복
 
 수집기 카운터 위치는 다음과 같습니다.
@@ -86,7 +90,7 @@ FROM logs-lab.syslog-*
 | EVAL expected = max_seq - min_seq + 1, missing = expected - received
 ```
 
-lab(9.5.5)에서 순번 1부터 20000까지 중 5001에서 5300을 빼고, 12001에서 12050은 두 번 넣어 확인했습니다. 결과는 `received` 19700, `duplicated` 50, `expected` 20000, `missing` 300입니다.
+기존 예제를 [9.6.0 trial 단일 노드에서 두 번](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation) 다시 실행했습니다. 1~20,000 중 5,001~5,300을 빼고 12,001~12,050은 두 번 넣었습니다. 저장된 문서는 19,750건, 고유 순번은 19,700개, 중복된 순번은 50개, 누락은 300개였습니다. `duplicated`는 여러 번 온 순번의 수입니다. 같은 순번이 세 번 오면 이 값은 1이고 초과 사본은 2개입니다.
 
 ### 10건을 보내고 10건을 받아도 2건이 빠지는 경우
 
@@ -113,11 +117,13 @@ FROM logs-lab.syslog-*
 
 ### 수집 경로에서 확인한 예
 
-실제 수집 경로(송신기 → UDP → Agent 2대 → Logstash 2대 → Elasticsearch)에서는 위의 첫 번째 식으로 셌습니다. 초당 2,000건을 25분 보낸 `cap-11`은 `expected` 3,000,000, `received` 2,608,967, `duplicated` 0이었습니다. 송신기가 기록한 송신 건수와 `expected`가 같아서, 빠진 391,033건이 모두 송신 이후 구간에서 생겼다는 것을 알 수 있습니다. 분 단위로 나누어 보면 Agent 출력을 Logstash로 바꾼 시점부터 유실률이 올라갑니다. 자세한 결과는 [04](../04-syslog-udp/#lab에서-본-것)에 있습니다.
+[Logstash 두 대 중 한 대를 멈춘 두 번째 시험](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/path-2-stop-256.json)에서는 64,000건을 보냈고 53,306건이 저장됐습니다. 단순히 빼면 10,694건이 부족합니다. 하지만 고유 ID는 51,706개여서 실제 누락은 12,294건입니다. 중복으로 들어온 1,600건이 그만큼의 누락을 가렸습니다. 다른 경로와 두 회차의 차이는 [04](../04-syslog-udp/#lab에서-본-것)에서 비교합니다.
+
+아래는 순번과 시각이 있는 별도 예시입니다. 분별로 조사할 구간을 좁힌 뒤 송신한 순번 목록과 다시 대조합니다.
 
 ```sql
 FROM logs-lab.syslog-*
-| WHERE labels.run == "cap-11"
+| WHERE labels.run == "run-01"
 | STATS got = COUNT(*), lo = MIN(labels.seq), hi = MAX(labels.seq) BY m = BUCKET(@timestamp, 1 minute)
 | EVAL span = hi - lo + 1, miss = span - got, pct = ROUND(100.0 * miss / span, 1)
 | KEEP m, got, miss, pct
@@ -136,7 +142,11 @@ FROM logs-lab.syslog-*
 | SORT block
 ```
 
-순번이 1부터 시작하므로 `labels.seq - 1`로 묶어야 각 묶음이 1에서 1000, 1001에서 2000이 됩니다. `labels.seq / 1000`으로 묶으면 첫 묶음(1에서 999)과 마지막 순번 하나가 늘 빠진 것처럼 나옵니다(lab에서 확인). 송신 범위가 1000의 배수가 아니면 마지막 묶음은 원래 덜 찹니다. 같은 lab 데이터에서는 5번 묶음 하나만 나오고, 그 안의 첫 순번이 5301이라 5001에서 5300이 빠졌다는 것을 알 수 있습니다.
+순번이 1부터 시작하면 1을 빼야 1~1,000이 같은 구간에 들어갑니다. 위의 20,000건 예제에서 부족한 구간은 5번뿐입니다. 첫 순번이 5,301이고 마지막이 6,000이며 고유 순번이 700개라서 앞쪽 300개가 빠진 것을 알 수 있습니다. 마지막 구간의 기대 건수는 송신 범위로 계산하세요.
+
+두 번째 시험에서는 1~7,000에서 2,001~3,000과 5,001~5,300을 빼고 5,301을 한 번 더 넣었습니다. 양 끝이 있어도 문서 수만 빼면 1,299건으로 한 건 적게 셉니다. 위 쿼리에는 또 5번만 나옵니다. 2번 구간에는 집계할 행 자체가 없습니다. 송신 원장과 대조해야 실제 누락 1,300건이 드러납니다.
+
+누락이 있어도 이 쿼리의 결과가 비어 있을 수 있습니다. [9.6.0에서 묶음 크기를 3으로 줄인 두 번의 시험](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting)에서 송신 범위를 1~12로 정하고 2를 한 번 더 넣은 뒤 7~9를 뺐습니다. 중복을 제거하면 0번, 1번, 3번 묶음만 각각 3건입니다. `present < 3`으로는 빠진 2번 묶음을 찾을 수 없습니다. 송신 기록에서 예상 묶음 번호와 건수를 먼저 만들고, 수신 결과에 없는 번호를 0건으로 채워 비교하세요.
 
 `COUNT_DISTINCT`는 근사값이라 값이 많으면 오차가 생깁니다. 그래서 위 query는 순번별로 먼저 묶은 뒤 행 수(`COUNT(*)`)와 `SUM(CASE(...))`로 셉니다. 순번 단위로 묶는 query는 시험 규모에서 쓰고, 운영 데이터에는 아래의 건수 대조를 씁니다.
 
@@ -208,7 +218,7 @@ output {
 | 필드 일부가 버려진 문서 | `_ignored`가 있는 문서 수. Data Set Quality(beta) 페이지의 degraded document |
 | Logstash DLQ | DLQ 디렉터리 크기와 이벤트 수. DLQ input으로 다시 읽어 셈. 가득 찬 뒤 버려진 건수는 남지 않음 |
 | 수집기에서 drop | Agent `beat.stats.libbeat.pipeline.events.dropped`, Logstash filter 단계의 차이(`in` - `out`) |
-| Elasticsearch가 거부해 Agent가 버린 문서 | Agent `beat.stats.libbeat.output.events.dropped`. failure store가 없는 data stream의 mapping 충돌이 여기로 옴([02](../02-where-to-parse/#실패한-문서는-어디로-가나)) |
+| Elasticsearch가 거부해 Agent가 버린 문서 | Agent `beat.stats.libbeat.output.events.dropped`. failure store가 없는 data stream의 mapping 충돌이 여기로 옴([02](../02-where-to-parse/#처리-실패-후-문서의-경로)) |
 
 failure store는 9.2부터 새로 만드는 `logs-*-*` data stream에 기본으로 켜져 있고, 다른 data stream은 index template의 `data_stream_options`로 켭니다([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)).
 
@@ -303,13 +313,24 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 | DLQ에서 읽은 문서 | 0 | 6 |
 | 첫 재처리 후 → 같은 DLQ를 다시 읽은 후 | 8 → 8 | 6 → 6 |
 
-두 회차의 건수 차이는 모두 0이었습니다. 기본값에서는 문서 수만 대조하면 100%지만 6/8건(75%)에서 정수 필드 하나가 검색 대상에서 빠졌습니다. [무시된 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)가 많으면 입력 형식과 매핑을 대조하세요. 이미 저장된 문서는 DLQ로 복구할 수 없습니다.
+두 회차의 건수 차이는 모두 0이었습니다. 기본값에서는 문서 수만 대조하면 100%지만 6/8건(75%)에서 정수 필드 하나가 검색 대상에서 빠졌습니다. [무시된 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)가 많으면 입력 형식과 mapping을 대조하세요. 이미 저장된 문서는 DLQ로 복구할 수 없습니다.
 
 엄격한 설정에서는 6건 모두 400이었지만 기존 `cannot be changed from type` 조건과 일치한 건은 0건이었습니다. 실제 오류 문구와 값 형식을 함께 확인해 단위를 제거하자 복구 대상 중 4/4건이 저장됐습니다. 전체 실패 기준으로는 4/6건입니다. `code` 오류 2건은 별도 조치가 필요합니다. 읽기 위치를 바꿔 한 번 더 처리해도 같은 SHA-256 ID 네 개가 유지됐습니다. 추가 문서 수는 0건이었습니다. rollover를 거쳐 다른 backing index에 쓰는 경우까지 검증한 결과는 아닙니다.
 
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [dlq.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/dlq.py) · [strict.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/strict.py) · [dlq-1/ignored.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/ignored.json) · [dlq-1/dlq-retry1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/dlq-retry1.json) · [dlq-2/dlq-retry2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-2/dlq-retry2.json)
 
 ## 판단 기준
+
+순번 1부터 10까지를 기대하고 문서 10건을 실제로 색인했습니다. ES|QL로 순번별 건수를 세니 고유 순번은 8개였고 4번은 3건이었습니다. 여기서는 누락과 중복을 입력에 넣었습니다. 전송 중에 실제로 잃은 양을 잰 값은 아닙니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**송신과 저장 건수가 같아도 순번을 대조하세요.**
+
+예제에서는 4번이 세 번 들어와 1번과 10번이 빠진 채로 총 10건이 됐습니다. 수집 담당자는 송신 범위를 확보하고 재처리 뒤 고유 순번 10개가 모두 있는지 확인하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

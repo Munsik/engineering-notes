@@ -112,6 +112,18 @@ async function exercise(browser, lang, width) {
 
   await page.goto(root);
   await page.evaluate(() => document.fonts.ready.then(() => true));
+  // The first screen now offers both topic hubs and the starting path.
+  const entry = page.locator('.hub-intro nav a');
+  assert.deepEqual(await entry.evaluateAll(items => items.map(a => a.href)),
+    [root + 'security/', root + 'elastic/', root + '#start']);
+  assert(await entry.evaluateAll(items => items.every(a =>
+    a.getBoundingClientRect().top >= 55 && a.getBoundingClientRect().bottom <= innerHeight)));
+  await entry.last().click();
+  await page.waitForURL(root + '#start');
+  assert.equal(await page.locator('#start li a').count(), 6);
+  assert.equal(await page.locator('#start .begin').getAttribute('href'), new URL(article).pathname);
+  // Keep the headline and both lab links visible together when reading updates.
+  await topic.evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}));
   const latest = topic.locator('.story');
   const intro = await latest.boundingBox();
   console.log(lang, width, 'security headline:', intro);
@@ -119,6 +131,7 @@ async function exercise(browser, lang, width) {
   const links = await topic.locator('footer a').evaluateAll(anchors => anchors.map(el => el.getBoundingClientRect().bottom));
   console.log(lang, width, 'home exercise links bottom:', links, 'viewport:', height);
   assert.ok(links.length === 2 && links.every(y => y > 55 && y <= height));
+  await page.goto(root);
   await mobileHome(page, root, lang, width);
   assert.ok((await latest.getAttribute('href')).startsWith(new URL(root).pathname + 'security'));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));

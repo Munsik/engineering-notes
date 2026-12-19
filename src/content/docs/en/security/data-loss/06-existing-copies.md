@@ -1,7 +1,7 @@
 ---
 title: "Is revoking access enough after a file has been shared?"
 description: "Trace existing copies and onward sharing after closing a link."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -76,6 +76,8 @@ B leaves a copy with the first recipient. In C the first copy was addressed, but
 Only 2 of 6 closed links supported closure within the known scope. One had no downloads. In the other, forwarded copies had also been addressed.
 
 Record recipients and the disposition of each copy by file version. Reopen the investigation if a new recipient emerges. Keep unverified copies marked as such and document the business owner’s decision on residual risk before closing the case.
+
+Even if the original recipient confirms deletion, track the forwarded copy separately. Another person may be responsible for removing it.
 
 </aside>
 

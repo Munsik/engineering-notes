@@ -10,17 +10,15 @@ sidebar:
   order: 5
 ---
 
-"최근 2주는 자주 보고, 1년치는 가끔 보고, 3년치는 감사 때만 본다." 로그 보관 요구는 대개 이렇습니다.
-모든 데이터를 hot node의 NVMe에 replica까지 두면 비용이 감당되지 않습니다. 그렇다고 오래된 데이터를 snapshot으로만 두면 감사 요청이 올 때마다 복원부터 해야 합니다.
-data tier와 searchable snapshot은 이 사이를 메우는 기능입니다. 다만 frozen 데이터를 잘못 건드리면 dashboard와 탐지 rule이 느려지거나 일부 실패합니다.
-
-tier를 나누는 기준, 오래된 데이터를 조회하는 방법, 그때 주의할 점을 차례로 봅니다.
+사람이 지난달 로그를 여는 일은 드물지만 탐지 룰은 매시간 그 구간을 읽습니다. 오래된 데이터를 저렴한 계층으로 옮겨도 다음 실행 전까지 조회가 끝날까요?
 
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - searchable snapshot은 Enterprise 라이선스가 필요합니다([Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)). data stream lifecycle의 frozen 전환(`frozen_after`)은 Stack 9.5부터 GA이고 Serverless에서는 쓸 수 없습니다. Serverless에는 data tier가 없습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB, shared cache 1GB)에서 trial 라이선스로 했습니다. snapshot repository는 같은 디스크의 `fs` 타입입니다. S3 repository에서의 첫 조회는 Elastic Cloud Hosted 9.5.5에서 따로 쟀습니다(아래 "S3 repository에서 첫 조회"). 실험 코드와 결과는 [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention)에 있습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## Tier별 역할
 
@@ -99,7 +97,7 @@ ILM `searchable_snapshot` action에서 알아 둘 동작입니다([Searchable sn
 | fully mounted | 110MB | `data_cold,data_warm,data_hot` | 0.5초 |
 | partially mounted | 0MB | `data_frozen` | 0.3초 |
 
-snapshot은 3.2초 걸렸습니다. 로컬 `fs` repository라서 mount와 snapshot이 모두 빨랐습니다.
+[생성 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/setup.jsonl)에서 스냅샷 생성은 3.2초였습니다. 로컬 `fs` 저장소에서 측정한 한 번의 결과입니다. 표의 마운트 시간에는 이후 첫 조회 시간이 들어 있지 않습니다.
 partially mounted index는 `store.size`가 0으로 나왔습니다. 데이터는 노드의 shared cache에 올라가고, index 자체의 저장 크기로 잡히지 않습니다. frozen node의 디스크 사용량은 index 크기가 아니라 shared cache 크기로 봐야 합니다.
 
 ### 첫 조회와 반복 조회
@@ -176,7 +174,7 @@ POST _snapshot/lab-repo/snap-1/_restore?wait_for_completion=true
 ```
 
 `indices`에는 mount된 index 이름이 아니라 `index.store.snapshot.index_name` 값을 넣습니다. ILM이 clone 위에서 force merge했다면 `fm-clone-*` 같은 중간 이름이 들어 있습니다.
-로컬 실측에서 110MB 복원은 3.2초 걸렸고, 복원하는 동안과 그 뒤에는 mount된 index와 regular index가 같은 데이터를 따로 갖습니다. 복원할 tier에 전체 크기만큼 디스크가 있어야 합니다. 원래 snapshot은 regular index를 확인하고 mount된 index를 지운 뒤에 정리합니다.
+[일반 인덱스로 복원한 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/restore.jsonl)에도 100만 건, 110MB를 복원하는 데 3.2초가 걸렸습니다. 생성과 복원은 별도로 잰 값이며 한 번씩 같았다고 해서 두 작업의 소요 시간이 같다고 볼 수는 없습니다. 복원 중에는 두 인덱스가 공존하므로 대상 티어에 전체 크기만큼 여유 공간을 확보하세요. 일반 인덱스의 문서 수와 조회를 확인하고 마운트한 인덱스를 제거한 뒤에 원본 스냅샷의 다른 사용처와 보관 정책을 확인하세요.
 
 ## Frozen 데이터를 조회하는 query와 rule
 
@@ -271,6 +269,15 @@ Elastic Search Labs의 Deepfreeze 글은 여기서 한 단계 더 나가, reposi
 Elasticsearch에 내장된 기능이 아니라 별도로 돌리는 Python 도구([elastic/deepfreeze](https://github.com/elastic/deepfreeze), Elastic License 2.0)입니다. 블로그 글은 AWS만 지원한다고 적었지만, 2026년 12월 README는 AWS(Glacier, Glacier Deep Archive), Azure(Archive tier), GCP(Archive storage class)를 모두 지원 대상으로 적고 있습니다. 대상 클러스터는 Elasticsearch 8.x, 9.x의 self-managed와 Elastic Cloud Hosted이고 Serverless는 지원하지 않습니다. archive 저장소로 옮긴 데이터를 다시 쓰려면 클라우드 쪽 복원 시간을 기다린 뒤 mount합니다. README에는 Elastic 기술지원 대상이라는 표시가 없으므로, 운영에 쓰기 전에 지원 여부를 Elastic에 확인합니다.
 
 ## 판단 기준
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**오래된 데이터를 옮기기 전에 캐시가 비어 있을 때의 조회 시간을 재세요.**
+
+평소 조회가 드물어도 탐지 룰은 매번 과거 구간을 읽을 수 있습니다. 룰 실행 기한을 넘기면 조회 범위와 tier 배치를 다시 정하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

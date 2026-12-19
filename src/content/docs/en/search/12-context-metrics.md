@@ -1,13 +1,13 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
 description: "The right manual ranked first. Why did the answer omit the default access period? Calculate six metrics from Elasticsearch results and check which facts reach the model."
-translatedFrom: 265ac5698b557ee375b426445d715ca94cc51d11
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
 ---
 
-“I need to look up some data in the production database.”
+“I need to look up some data in the production database.” Would you judge this search by the manual’s rank or by the facts that actually reach the model?
 
 In [note 07](../07-context-assembly/), the top three results all came from the production database access manual. The answer cited the manual but left out **the four-hour default access period**.
 
@@ -21,7 +21,11 @@ In retrieval-augmented generation (RAG), a model draws on retrieved material to 
 - I checked the Elasticsearch 9.x [ranking evaluation guide](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) on December 18, 2026. The calculations use ranked IDs and grades from either self-managed Elasticsearch or Elastic Cloud Hosted.
 - The [answers from note 07](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json) came from an earlier experiment on Elastic Cloud Hosted 9.5.5. For this note I ran retrieval and reranking twice on Elasticsearch 9.6.0 using fictional IT manuals. I generated no new answers.
 - [Reorder the results in your browser](../../../labs/context-metrics/?lang=en) · [Scoring code and input files](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics)
+
+This test ran RRF under a trial. Both matrices list RRF under Enterprise. Recomputing ranking metrics from saved judgments needs no cluster. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## How a useful result can leave out a fact
 
@@ -80,7 +84,7 @@ Each arrow in the bars reads “rank → points earned at that rank.” The top 
 
 ### Change the cutoff and the model input separately
 
-Select **Measured · RRF** in the [exercise](../../../labs/context-metrics/?lang=en). Follow the rows in order. The exercise takes whole sections from the recorded ranking and simulates sending them. It runs no live search or model call.
+Select **Measured · RRF** in the [exercise](../../../labs/context-metrics/?lang=en). Predict how many required facts will reach the model and select that count. Compare your prediction with the observed input, then follow the rows in order. Reset exercise restores the initial ranking. The exercise takes whole sections from the recorded ranking and simulates sending them. It runs no live search or model call.
 
 | Change | Recall | nDCG | Evidence in the input |
 | --- | --- | --- | --- |
@@ -106,7 +110,7 @@ Consider three queries from the keyword search (BM25) run.
 
 Two of the three queries had a hit in the top three, so Hit Rate@3 is 2/3. MRR@3 is `(1 + 1/2 + 0) / 3 = 0.5`. Reading that as “the first useful result ranked second on average” would hide the miss on the third query.
 
-For AP, record precision at each relevant rank. Under RRF, “PageRota shift change” (s12) earned 1/1 at rank 1 and 2/3 at rank 3. Adding them and dividing by the number of positives gives `(1 + 2/3) / 2 = 0.833`. Reranking pushed the second positive below the cutoff, giving `(1 + 0) / 2 = 0.5`. MAP averages individual AP values. Here AP@K divides by all known positives, including those outside K. See [Introduction to Information Retrieval, chapter 8](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf#page=197).
+For AP, record precision at each relevant rank. Under RRF, “PageRota shift change” (s12) earned 1/1 at rank 1 and 2/3 at rank 3. Adding them and dividing by the number of positives gives `(1 + 2/3) / 2 = 0.833`. Reranking pushed the second positive below the cutoff, giving `(1 + 0) / 2 = 0.5`. MAP averages individual AP values. Here AP@K divides by all known positives, including those outside K. See [NIST trec_eval’s map_cut implementation](https://github.com/usnistgov/trec_eval/blob/5a3423cf19024371c2ca8c666ac70d83b4a36b71/m_map_cut.c#L57-L78).
 
 ## Choosing a metric and investigating low scores
 
@@ -287,6 +291,15 @@ Read nDCG@5 from `details.commute.metric_score` and the actual and ideal scores 
 - For RRF and reranking, save the ordered IDs from each [search request](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers). Replace `order` and `grades` in the [lab's sample.json](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics). When chunk boundaries change, map both versions to source spans or required facts.
 
 ## Checks before release
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Check that required facts reach the model before release.**
+
+The top-ranked manual still left the four-hour default access period out of the input. With rankings unchanged, inspect selected passages and token limits. If all facts arrived, review generation.
+
+</aside>
 
 If the answer omits “four hours,” trace the sentence until you find where it disappeared.
 

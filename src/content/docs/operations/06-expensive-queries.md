@@ -10,8 +10,11 @@ sidebar:
   order: 6
 ---
 
-로그 클러스터에서 장애 원인을 따라가 보면 사용자 한 명의 query인 경우가 꽤 있습니다. 30일치 데이터에 고유값이 수백만 개인 필드로 terms 집계를 걸거나, 앞이 열린 wildcard로 전체 index를 훑는 식입니다. 그 query 하나가 search thread와 heap을 잡는 동안 다른 사용자의 dashboard와 알림이 함께 느려집니다.
-Elasticsearch는 이런 query를 기본으로 막지 않습니다. 막을지, 어디까지 막을지는 운영자가 정해야 합니다.
+사용자가 마지막 페이지를 열 때와 큰 집계를 실행할 때 모두 검색이 느려집니다. 두 요청에 같은 제한을 걸면 필요한 조회까지 막힐 수 있습니다. 실행 중인 작업을 요청 본문과 맞춰 비용이 커지는 지점을 찾습니다.
+
+:::note[정정 · 2026년 12월 19일]
+이전 예제는 다음 페이지에 시각만 넘겼습니다. 같은 시각에 여러 문서가 있으면 누락될 수 있습니다. 첫 페이지에서는 `search_after`를 빼고 다음부터 마지막 문서의 `sort` 배열을 그대로 넘기세요.
+:::
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 적었습니다.
@@ -21,6 +24,8 @@ Elasticsearch는 이런 query를 기본으로 막지 않습니다. 막을지, �
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 위험한 query 유형
 
@@ -83,6 +88,8 @@ PUT _cluster/settings
 - `index.max_result_window`를 올려 깊은 페이지를 허용하지 않습니다. 공식 문서도 이 값을 올리는 대신 `search_after`를 쓰라고 설명합니다.
 
 bucket이 많은 집계는 `search.max_buckets`에 걸리기 전에 request circuit breaker에 먼저 걸리기도 합니다. 429 `[request]` breaker 오류의 원인을 좁히는 방법은 [03](../03-node-failure-triage/#circuit-breaker-429)에 있습니다.
+
+단일 shard에 서로 다른 값 3개를 넣고 `search.max_buckets`를 2로 낮췄습니다. 같은 terms 집계에서 bucket 2개를 요청하면 성공했고 3개를 요청하면 두 회차 모두 HTTP 400과 `too_many_buckets_exception`이 돌아왔습니다. [격리 실험](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries)의 한도를 운영 권장값으로 쓰지 마세요.
 
 **제한을 켜면 어떤 검색이 멈출까요?** 별도의 로컬 9.6.0에서 keyword 8종을 각각 100건씩 넣고 `search.allow_expensive_queries`를 true → false → null로 두 번 바꿨습니다. `term: service-1`은 여섯 번 모두 100건이었습니다. [wildcard](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-wildcard-query) `*-1`은 매번 100건 → HTTP 400 → 100건이었습니다. 제한 중 성공률은 term 2/2, wildcard 0/2입니다. 차단을 무검색 결과로 처리하면 장애가 숨습니다. 적용 전 dashboard가 보낸 요청을 재생하고, 정확히 일치시킬 수 있는 조건부터 바꾸세요. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
@@ -160,16 +167,43 @@ GET _search
 {
   "size": 1000,
   "pit": { "id": "<pit_id>", "keep_alive": "1m" },
+  "sort": [ { "@timestamp": "asc" } ]
+}
+
+GET _search
+{
+  "size": 1000,
+  "pit": { "id": "<latest_pit_id>", "keep_alive": "1m" },
   "sort": [ { "@timestamp": "asc" } ],
-  "search_after": [ 1764000000000 ]
+  "search_after": [ 1764000000000, 0 ]
+}
+
+DELETE _pit
+{
+  "id": "<latest_pit_id>"
 }
 ```
+
+두 번째 요청의 숫자는 예시입니다. PIT를 쓰면 Elasticsearch가 같은 시각의 문서를 구별하는 `_shard_doc` 값을 정렬 기준에 추가합니다. 응답에 새 `pit_id`가 오면 다음 요청과 종료에 가장 최근 값을 사용하세요.
+
+9.6.0 단일 노드에서 시각이 같은 3건을 한 건씩 읽었습니다. 첫 건의 정렬값은 `[1764000000000, 0]`이었습니다. 시각만 보냈을 때 HTTP 200과 빈 페이지가 왔습니다. 두 값을 모두 보내자 두 번째 문서가 나왔습니다. [두 회차의 요청과 응답](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts)에서 결과가 같았습니다.
 
 **부분 문자열 검색**이 자주 필요한 필드는 `wildcard` 필드 타입으로 mapping합니다. 이 타입의 wildcard, regexp, fuzzy, prefix query는 expensive query 목록에서 빠집니다.
 
 **오래 걸리는 분석**은 async search로 보내 연결을 붙잡지 않게 합니다. Kibana의 background search도 async search로 돌고, Query activity에 Async search로 보입니다.
 
 ## 판단 기준
+
+결과 창 상한을 1로 줄인 index에서 1건 요청은 성공하고 2건 요청은 HTTP 400으로 거절됐습니다. 한도가 적용되는 조건만 확인한 시험입니다. 적절한 운영 상한이나 집계 비용은 이 결과로 정할 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**비싼 요청을 제한하기 전에 실행 중인 task와 질의 형태를 함께 보세요.**
+
+깊은 페이지 조회와 대규모 집계의 비용은 서로 다른 곳에서 생깁니다. 대체 질의로 같은 결과를 내는지 확인하고 지연이 그대로면 다른 병목을 찾으세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

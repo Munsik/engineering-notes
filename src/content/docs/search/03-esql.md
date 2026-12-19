@@ -10,9 +10,11 @@ sidebar:
   order: 3
 ---
 
-ES|QL은 pipe로 이어 쓰기 때문에 SQL처럼 읽히고, 처음 쓰는 사람도 금방 결과를 얻습니다.
-그런데 같은 결과를 내는 두 query의 시간이 수백 배 차이 나는 일도 생깁니다. 문자열을 `LIKE`로 찾거나, 계산한 열에 조건을 걸거나, 필요 없는 열을 모두 돌려받는 경우입니다.
-어떤 조건이 Lucene index를 타고 어떤 조건이 문서를 한 행씩 읽는지를 알면 대부분 피할 수 있습니다.
+같은 사건을 찾는 ES|QL query 두 개 중 하나가 더 빨리 끝납니다. 계산한 열의 조건을 앞쪽으로 옮기면서 빠진 문서는 없을까요? 먼저 문서 ID와 누락된 값을 대조한 뒤 실행 비용을 비교합니다.
+
+:::note[정정 · 2026년 12월 19일]
+조건부 집계 두 식이 빈 입력에서도 같다는 전제를 바로잡았습니다. 파싱 시간 차이의 원인도 단정하지 않습니다.
+:::
 
 :::note[기준]
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. command마다 GA 버전이 달라 표에 따로 적었습니다.
@@ -23,6 +25,8 @@ ES|QL은 pipe로 이어 쓰기 때문에 SQL처럼 읽히고, 처음 쓰는 사�
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 주요 command
 
@@ -62,6 +66,8 @@ command 안에서 쓰는 함수 중 검색과 집계에 자주 나오는 함수�
 | 문자열 | `CONCAT`, `SUBSTRING`, `TO_LOWER`, `STARTS_WITH` | 값 가공. 조건에 쓰면 pushdown 여부를 profile로 확인 |
 | 형 변환 | `TO_STRING`, `TO_LONG`, `TO_DATETIME`, `TO_IP` | index마다 타입이 다른 필드를 맞출 때 |
 | IP, 다중 값 | `CIDR_MATCH`, `MV_COUNT`, `MV_FIRST` | 대역 조건, 배열 필드 다루기 |
+
+**문서와 값의 개수를 구분하세요.** 9.6.0에서 세 문서에 각각 `["a","b","c"]`, `["a"]`를 넣거나 `tag`를 생략했습니다. [두 회차](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries) 모두 `COUNT(*)`는 3, `COUNT(tag)`는 4였습니다. `exists`로 `tag`가 있는 문서만 세면 2건입니다. [COUNT](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count)에 필드를 주면 한 문서가 여러 값을 기여할 수 있습니다. 수집 누락을 볼 때는 먼저 어떤 ID를 한 건으로 셀지 정하세요.
 
 ## 필터와 검색은 다르다
 
@@ -227,11 +233,13 @@ FROM lab-logs
   BY service.name
 ```
 
-같은 결과를 `EVAL ... CASE()`와 `SUM`으로 만들었을 때 157ms, 집계별 `WHERE`로 만들었을 때 98ms였습니다. `CASE`는 모든 행에 열을 새로 계산하지만, 집계별 `WHERE`는 조건에 맞는 행만 그 집계에 넣습니다.
+[9.5.7의 회차별 중앙값](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_d.json)은 `CASE`와 `SUM` 조합이 193 / 121ms, 집계별 `WHERE`가 111.5 / 84ms였습니다. 두 회차 모두 후자가 빨랐습니다.
+
+속도를 비교하기 전에 입력이 비어 있을 때의 값을 정하세요. [9.6.0 trial 단일 노드 두 회차](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation)에서 상태 코드 500, 503, 200과 코드가 없는 문서 한 건을 넣었습니다. 500 이상은 두 식 모두 2건이었습니다. 200만 남기면 둘 다 0이지만 404만 남겨 입력이 없어지면 그룹 없는 집계에서 `SUM(CASE(...))`은 `null`, 조건부 `COUNT(*)`는 0이었습니다. 경보에는 전체 행 수와 코드가 있는 행 수도 남겨야 수집 중단과 오류 0건을 구분할 수 있습니다.
 
 ### DISSECT 대 GROK
 
-`DISSECT` 1,739ms, `GROK` 2,016ms로 `DISSECT`가 조금 빨랐습니다. 차이가 작은 것은 두 경우 모두 `match_only_text`인 `message`를 `_source`에서 읽는 시간이 대부분이었기 때문입니다. 파싱 비용보다 읽는 행 수가 더 중요하므로, 파싱 전에 `WHERE`로 행을 먼저 줄입니다. 매일 같은 파싱을 한다면 ingest 시점에 필드로 만드는 편이 낫습니다([수집 02](../../ingest/02-where-to-parse/)).
+[두 회차의 중앙값](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_g.json)은 `DISSECT`가 1,764 / 1,714.5ms, `GROK`이 1,891.5 / 2,141ms였습니다. 이 실험은 필드 읽기와 파싱 시간을 분리하지 않았습니다. 형식이 다른 행을 섞어 누락된 필드를 먼저 비교하세요.
 
 ### 같은 집계를 Query DSL로
 
@@ -365,13 +373,22 @@ lookup index에 없는 서비스는 행이 빠지지 않고 `team`, `oncall`이 
 
 ## 판단 기준
 
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**ES|QL 최적화는 같은 결과가 유지되는지 확인한 뒤 시간을 비교하세요.**
+
+조건이 같아 보여도 필드 타입과 함수에 따라 먼저 걸러지는 양이 다릅니다. 실행 계획과 반환 행을 대조하고 결과가 다르면 성능 비교를 보류하세요.
+
+</aside>
+
 | 상황 | 권장 |
 | --- | --- |
 | 텍스트에서 단어 찾기 | `LIKE` 대신 `MATCH`, 순서가 중요하면 `MATCH_PHRASE` |
 | 관련도 순서가 필요함 | `FROM ... METADATA _score`와 `SORT _score DESC` |
 | `text` 필드를 `==`로 비교함 | `MATCH`나 `KQL()`로 바꾸거나 `.keyword`를 명시 |
 | 조건이 계산한 열에 걸림 | 원 필드로 조건을 바꿀 수 있으면 `EVAL` 앞에서 거름. 아니면 색인 시점에 필드로 |
-| 조건부 집계 | `CASE` 대신 집계별 `WHERE` |
+| 조건부 집계 | 빈 입력을 0으로 셀 때는 조건부 `COUNT(*)`를 검토하고 전체 행 수도 표시 |
 | 결과를 Kibana나 API로 돌려받음 | `KEEP`으로 필요한 열만, `LIMIT`은 필요한 만큼만 |
 | 같은 상위 N개 집계를 자주 호출하는 앱 | Query DSL `terms` 집계와 request cache를 먼저 검토 |
 | 느린지 아닌지 판단이 안 됨 | `profile: true`로 `FilterOperator`, `ValuesSourceReaderOperator`가 어디에 있는지 봄 |

@@ -10,22 +10,26 @@ sidebar:
   order: 6
 ---
 
-vector 검색을 붙였는데 답이 엉뚱하다는 문의는 대개 모델 문제로 시작합니다. 따라가 보면 원인은 모델 앞뒤에 있는 경우가 많습니다.
-문서를 어떤 단위로 잘랐는지, 정확한 문자열이 중요한 질의를 vector만으로 찾았는지, 상위 몇 건을 다시 정렬했는지가 결과를 더 크게 바꿉니다.
-제가 RAG를 프로덕션에 올리면서 가장 오래 걸린 일도 chunking, 그리고 hybrid 검색에서 text와 vector 가중치와 reranking을 정하는 일이었습니다.
+답이 있는 매뉴얼을 찾았는데 정작 필요한 절은 검색 후보에 없습니다. 순위를 다시 매기는 모델을 바꾸기 전에, 문서를 나눈 경계와 최초 검색에서 그 절이 어느 위치에 있었는지 확인해야 합니다.
 
-절마다 두 단계로 씁니다. 먼저 어떤 제품을 쓰든 정해야 하는 것과 판단 기준을 쓰고, 이어서 Elastic에서는 그것을 어떻게 하는지 씁니다.
+:::note[정정 · 2026년 12월 19일]
+질의 한 건이 바뀔 때마다 지표가 0.028씩 움직인다는 설명을 수정했습니다. 36건 중 하나가 실패에서 적중으로 바뀐 경우의 Hit@3 변화량입니다. 순위에 따라 가중치를 주는 지표에는 그대로 적용할 수 없습니다.
+:::
 
 :::note[기준]
 - Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 달라 본문에 따로 적었습니다.
 - 한국어 문서가 기준이라 embedding과 reranker는 Elastic Inference Service(EIS)의 Jina 모델만 다룹니다. ELSER는 공식 문서도 영어 데이터에 권장하므로 다루지 않습니다. ML node에 모델을 직접 배포하는 방식도 이 글의 범위가 아닙니다.
 - 실측은 Elastic Cloud Hosted 9.5.5(AWS 서울 region)에서 Kibana console proxy로 했습니다. EIS endpoint metadata에 나온 처리 region은 `ap-northeast-1`(도쿄)입니다.
-- 실험 데이터는 직접 만든 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)와 질의 36개입니다. 질의 하나가 지표 0.028이라, 표의 숫자는 설정 사이의 방향을 보는 용도로 읽어 주세요. 모델 순위를 정하는 벤치마크가 아닙니다.
+- 실험 데이터는 직접 만든 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)와 질의 36개입니다. Hit@3에서 한 질의만 실패에서 성공으로 바뀌면 전체 비율은 1/36(약 0.028) 오릅니다. 순위별로 점수를 다르게 주는 지표에서는 이동 폭이 달라집니다. 모델 순위를 정하는 벤치마크가 아닙니다.
 - 실험 코드, 문서 묶음, 결과는 [`labs/search/retrieval-layer/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/retrieval-layer)에 있습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 - 로컬 Elasticsearch 9.6.0 환경에서 두 로컬 임베딩 모델의 검색 순위와 RRF 결과도 두 차례 확인했습니다.
+
+두 구독표에서 RRF와 Elastic Inference Service는 Enterprise 항목입니다. 실험을 설계할 때 검색 방식과 모델 호출 비용을 나눠 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 검색 계층의 구성 요소
 
@@ -70,7 +74,7 @@ PDF와 스캔 문서는 텍스트 추출 품질이 가장 큰 변수입니다. �
 
 ### Elastic에서는
 
-- 텍스트 추출은 ingest pipeline의 `attachment` processor로 할 수 있습니다. 구조 보존이 중요하면 pipeline 밖에서 Markdown으로 바꿔 넣는 편이 다루기 쉽습니다. PDF, 이미지, 웹 페이지를 Markdown으로 바꾸는 EIS의 Jina Reader(`document_extraction`)는 Stack 9.6부터 preview입니다(Serverless도 preview). 이 글의 실측은 9.5.5에서 했기 때문에 쓰지 않았습니다. 스캔 문서는 그 안에서 `jina-ocr-v1` 모델로 OCR을 합니다([Document extraction with Jina Reader on EIS](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#document-extraction-with-jina-reader-on-eis)).
+- 텍스트 추출은 ingest pipeline의 `attachment` processor로 할 수 있습니다. 구조 보존이 중요하면 pipeline 밖에서 Markdown으로 바꿔 넣는 편이 다루기 쉽습니다. PDF, 이미지, 웹 페이지를 Markdown으로 바꾸는 EIS의 Jina Reader(`document_extraction`)는 Stack 9.6부터 preview입니다(Serverless도 preview). 이 글의 실측은 9.5.5에서 했기 때문에 쓰지 않았습니다. 스캔 문서는 그 안에서 `jina-ocr-v1` 모델로 OCR을 합니다([Document extraction with Jina Reader on EIS](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#document-extraction-on-eis)).
 - 메타데이터는 `keyword`, `date` 필드로 따로 둡니다. 뒤에서 filter와 권한에 그대로 씁니다.
 - 본문은 `semantic_text` 필드와 Nori를 쓰는 `text` 필드에 같이 넣습니다. lexical과 semantic을 한 index에서 합치기 위해서입니다([hybrid](#hybrid-lexical과-semantic을-합치는-방법)).
 
@@ -171,7 +175,7 @@ EIS는 Elastic이 운영하는 GPU에서 embedding, rerank, LLM을 제공합니�
 
 - ECH 9.4 이후에 `inference_id` 없이 만든 `semantic_text`는 `.jina-embeddings-v5-text-small`을 씁니다. 기본 endpoint는 버전과 배포 형태마다 다르므로, 운영 index에는 `inference_id`를 항상 적습니다([08](../08-model-dependency/)).
 - v5 text small의 상태 표시는 문서마다 다릅니다. EIS 페이지는 Stack preview 9.4로, 모델 목록은 GA 9.3으로 적고 있고, lab(ECH 9.5.5)의 endpoint metadata는 `ga`였습니다. 도입할 때 해당 버전 문서로 다시 확인합니다.
-- 텍스트, 이미지, PDF를 한 vector 공간에 넣는 `jina-embeddings-v5-omni-small`, `jina-embeddings-v5-omni-nano`도 있습니다. Stack GA 9.3이고, `semantic_text`에는 9.4부터 텍스트만, 9.5부터 `semantic` 필드에 모든 형식을 넣을 수 있습니다([Jina v5 omni embedding models](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#jina-v5-omni-embedding-models)). 이 글은 텍스트 문서만 다뤄 쓰지 않았습니다.
+- 텍스트, 이미지, PDF를 한 vector 공간에 넣는 `jina-embeddings-v5-omni-small`, `jina-embeddings-v5-omni-nano`도 있습니다. Stack GA 9.3이고, `semantic_text`에는 9.4부터 텍스트만, 9.5부터 `semantic` 필드에 모든 형식을 넣을 수 있습니다([Jina v5 omni embedding models](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#jina-embeddings-v5-omni)). 이 글은 텍스트 문서만 다뤄 쓰지 않았습니다.
 - `dimensions`를 준 endpoint를 따로 만들면 더 짧은 vector를 받습니다. Jina v5는 앞쪽 차원에 정보가 몰리도록 학습된 모델이라 잘라 써도 성능이 덜 떨어집니다.
 
 ```json
@@ -217,7 +221,7 @@ PUT _inference/text_embedding/lab-jina-v5-small-d256
 | rate limit | 조직 단위, 모델별입니다. v5 small과 nano는 검색 분당 60,000 요청과 6,000,000 token, 색인 분당 30,000 요청과 30,000,000 token입니다. reranker는 분당 600 요청입니다. 넘으면 429를 받습니다([Rate limits](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)) |
 | 과금 | token 단위입니다. 처음 전체 색인과 재색인의 token 수를 미리 계산해 둡니다 |
 
-reranker의 분당 600 요청은 검색 한 번에 rerank를 한 번 거는 구성에서 검색 처리량의 상한이 됩니다. 초당 10건입니다. 검색량이 이보다 많으면 rerank를 거는 질의를 고르거나 다른 방법을 같이 설계해야 합니다. 보안성 심의에서 물어보는 처리 위치와 보관 항목은 [보안과 접근 통제 05](../../access/05-security-review/)에서 다룹니다.
+**초당 10건을 보장하는 한도는 아닙니다.** [Jina Reranker v3의 조직별 한도](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)는 분당 600회와 600만 토큰입니다. 둘 중 먼저 도달하는 쪽을 적용합니다. 검색마다 한 번 호출하고 다른 트래픽이 없다면 요청 수 기준으로는 분당 600건입니다. 호출마다 20,000토큰을 쓰는 예에서는 600만 ÷ 20,000 = 300건, 분당 평균을 초로 환산하면 5건입니다. 이동 시간 창에 사용량이 몰리면 평균이 낮아도 429가 발생할 수 있습니다. 재시도와 다른 서비스의 사용량까지 더해 예산을 잡으세요. [외부 처리 위치와 보관 조건](../../access/05-security-review/)도 확인해야 합니다.
 
 ## hybrid: lexical과 semantic을 합치는 방법
 
@@ -381,7 +385,9 @@ flowchart TD
 
 비교는 스크립트로 했습니다. Elasticsearch의 [`_rank_eval`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) API로도 할 수 있지만, 이 실험처럼 retriever 구성을 바꿔 가며 지연까지 같이 보려면 질의를 직접 보내는 스크립트가 다루기 쉬웠습니다.
 
-## 결합하면 항상 정답을 더 많이 찾을까
+<span id="결합하면-항상-정답을-더-많이-찾을까"></span>
+
+## 검색 결과 결합 전후의 적중률
 
 로컬 9.6.0에서 문서 18개를 65개 절로 나누고 같은 36개 질문을 두 번 새로 색인한 데이터에 던졌습니다. Hit@3은 상위 세 절 중 정답이 하나라도 있는 질문의 비율입니다. 두 번 모두 표준 분석기 BM25는 30/36, BGE-M3 정확 코사인 검색은 36/36, 두 목록의 상위 10개씩을 RRF(상수 60)로 합치면 **35/36**이었습니다.
 
@@ -390,6 +396,15 @@ EmbeddingGemma-2 270M에서는 반대로 벡터 32/36이 결합 후 34/36이 됐
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**순위를 조정하기 전에 정답 절이 검색 후보에 들어왔는지 확인하세요.**
+
+후보에 없는 절은 재정렬해도 돌아오지 않습니다. 같은 질문으로 키워드와 벡터 후보를 대조하고 양쪽 모두 놓쳤다면 문서 분할과 필터를 점검하세요.
+
+</aside>
 
 | 결정 | 시작점 | 바꾸는 신호 |
 | --- | --- | --- |

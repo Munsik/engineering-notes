@@ -1,20 +1,22 @@
 ---
 title: "Monitoring Elasticsearch anomaly detection jobs and datafeeds"
 description: "Monitor job health separately from anomaly alerts. When results stop, check datafeed status, missed data and model memory limits."
-translatedFrom: 06acff5223632733a7674c850a8c25cd330bcb6e
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 06. Operations checklist
   order: 6
 ---
 
-Anomaly detection jobs fail quietly. If a datafeed stops or a job hits its memory limit, results simply stop appearing, and unless you check, that looks the same as "no anomalies".
-And if you turn on alerts without validating first, the false positives of the first few weeks go straight out as notifications, and the operations team stops trusting the job.
-This article covers the order in which to validate, alert, change and recover when you put a job into production.
+There have been no anomaly scores since yesterday. Is the service stable? Compare the last processed bucket with the newest source event before interpreting the silence.
 
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features became GA in different versions, the text says so. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I measured how the rule evaluates results in 9.6, and how Alert delay behaves, on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The requests are in [`labs/anomaly-detection/alert-ingested/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested).
 - Follow-up on Elasticsearch 9.6.0 (local) covered scheduled rules on identical spikes.
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. ML anomaly detection rule types have the same two tiers. Check the notification connector separately. (December 19, 2026)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Validate before turning on alerts
 
@@ -268,7 +270,9 @@ Recheck detection quality in production the same way as in [validate before turn
 Elastic Agent Builder can create anomaly detection jobs through conversation. It is experimental on both Elastic Cloud Serverless and Elastic Stack 9.6. According to the documentation, the agent explores the data, tests a configuration against historical data, and creates a real-time job once the user approves the results.
 :::
 
-## Does one spike satisfy a consecutive check?
+<span id="does-one-spike-satisfy-a-consecutive-check"></span>
+
+## A single spike under a consecutive check
 
 We ran two new local 9.6.0 jobs on the same 1,440 samples spanning 24 hours. Each used high_mean over five-minute buckets with a 15-minute spike to 900 ms. Before starting, we registered one-minute rules with a six-hour lookback and a final bucket threshold of 25. Only the consecutive evaluation count varied between one and two.
 
@@ -277,6 +281,15 @@ Both jobs had three qualifying buckets and a peak score of 53.99. From first `ev
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/timing.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Verify that the job processed the interval before interpreting an empty result.**
+
+A stalled datafeed can resemble a quiet period. Check the last processed time, input gaps and memory status before giving the all-clear.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

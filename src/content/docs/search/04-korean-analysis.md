@@ -10,9 +10,7 @@ sidebar:
   order: 4
 ---
 
-한국어는 조사와 어미가 단어에 붙고, 복합명사를 띄어 쓰지 않는 일이 많습니다.
-그래서 띄어쓰기로만 나누는 기본 analyzer로는 "엘라스틱서치를"로 저장된 문서를 "엘라스틱서치"로 찾지 못합니다.
-형태소 분석기 Nori를 쓰면 이 문제는 풀리지만, 복합명사를 어떻게 나눌지, 어떤 품사를 버릴지, 사전에 없는 단어를 어떻게 넣을지에 따라 결과가 크게 달라집니다. 사전을 바꾼 뒤 기존 문서가 오히려 검색되지 않는 일도 생깁니다.
+‘휴대폰’으로는 나오던 상품이 ‘폰’으로는 보이지 않습니다. 반대로 단어를 잘게 나누면 구문 검색이 달라질 수 있습니다. 한국어 형태소 분석기 Nori가 색인할 때와 검색할 때 각각 어떤 토큰을 만드는지 비교합니다.
 
 :::note[기준]
 - Elasticsearch 9.5.x와 analysis-nori 플러그인 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
@@ -21,6 +19,8 @@ sidebar:
 - 형태소 분석 결과는 Nori가 쓰는 mecab-ko-dic 사전에 따라 정해집니다. 아래 token은 이 버전의 결과이고, 버전이 바뀌면 일부 단어의 분석이 달라질 수 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 분석 토큰과 색인 크기, 검색 결과도 두 차례 확인했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## analyzer의 구조
 
@@ -378,6 +378,17 @@ PUT catalog-v1
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [nori1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori1.json) · [nori2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori2.json)
 
 ## 판단 기준
+
+Nori 토크나이저만으로 ‘가곡역’을 분석하면 `none`은 ‘가곡역’, `discard`는 ‘가곡’과 ‘역’, `mixed`는 세 토큰을 모두 냈습니다. 품사 필터를 거친 최종 검색 결과와 구분해야 합니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**한국어 검색 누락은 같은 복합명사로 색인과 검색 양쪽의 토큰을 확인하세요.**
+
+색인 사전을 바꿔도 기존 문서의 토큰은 그대로입니다. 새 문서만 검색된다면 기존 문서의 재색인 필요성을 검토하세요.
+
+</aside>
 
 | 상황 | 권장 |
 | --- | --- |

@@ -1,20 +1,20 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "Start with a small group. Verify agent health and event flow before expanding a rollout, and test connectivity during a Fleet Server outage."
-translatedFrom: c9598869a7cb3678a98e6c4a9faddc53351ac72e
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 08. Fleet at scale
   order: 8
 ---
 
-Once you have thousands of Agents, every policy change affects thousands of them at the same time.
-One bad setting can stop all collection, and a certificate rotation can take Agents offline all at once.
-This article covers how to split policies, the order for rolling out changes and upgrades in stages, and what to watch when rotating certificates.
+Fleet reports a healthy Agent after a policy change, yet the latest log from its host hasn’t advanced. Check the management connection and the data path separately before rolling out to the next group.
 
 :::note[Scope]
 - Fleet, Fleet Server and Elastic Agent 9.x, written mainly for self-managed Fleet Server. The official documentation was rechecked in November 2026.
 - Automatic upgrades per policy are GA in Stack 9.1, and upgrade rollback for Fleet-managed Agents is GA in 9.3. Both depend on subscription level.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Fleet structure: policies, revisions, check-in
 
@@ -90,7 +90,9 @@ On December 18, 2026, we ran Elasticsearch and Kibana 9.6.0, Fleet Server 9.5.5 
 
 We timed from sending the update until the Fleet list first showed both the target revision and `online`. The update request returned in 1.37–1.98 seconds. Confirming the revision took 3.38–4.41 seconds. The other policy's revision stayed unchanged in all eight tests. If propagation is slow, separate the save time from the subsequent check-in. If another policy changes, stop expanding the rollout and check assignments. Two clients cannot predict rollout time for thousands of Agents.
 
-### What happens if you enroll again during replacement?
+<span id="what-happens-if-you-enroll-again-during-replacement"></span>
+
+### Reenrollment during replacement
 
 Both [containerized Agents](https://www.elastic.co/docs/reference/fleet/elastic-agent-container) reported `upgradeable: false`. We changed image tags on the canary. This leaves Fleet's in-place upgrade and rollback commands untested. Even with the state volume preserved, passing a fresh enrollment token and `FLEET_ENROLL=1` again left two `online` entries with the same hostname and different versions in both trials. The hostname alone could not identify the active collector.
 
@@ -139,6 +141,15 @@ If you do it in reverse, Agents that do not know the new CA cannot connect the m
 | Known issues | [Fleet Server known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues), Elastic Agent release notes |
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Expand a Fleet rollout only after checking data volume from the pilot group.**
+
+Management connectivity and delivery can change independently. If healthy agents stop sending events, pause the rollout and inspect the output path.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |

@@ -10,14 +10,15 @@ sidebar:
   order: 9
 ---
 
-보안 공지가 나오면 보안 조직은 당일 영향도를 묻습니다. "우리 Elasticsearch가 해당되나요, 언제 조치하나요?" 이때 운영 조직이 구성 요소별 버전을 바로 내놓지 못하면, 해당 여부를 판단하는 데만 하루가 갑니다. 취약점 스캐너가 Elasticsearch 설치 경로의 JDK를 잡아 "치명적"으로 보고하는 일도 흔합니다.
-공지를 읽고, 해당 여부를 판단하고, 목표 버전을 고르고, 보고하기까지를 순서대로 봅니다.
+스캐너가 Elasticsearch 설치 경로에서 공지 대상 JDK를 찾았습니다. 실행 중인 노드도 이 JDK를 쓰고 있을까요? 긴급 작업 일정을 정하기 전에 설치 파일, 실행 버전, 공지의 적용 조건을 대조합니다.
 
 :::note[기준]
 - Elastic Stack 9.x 기준입니다. 공식 페이지는 2026년 11월에 다시 확인했습니다.
 - 버전 인벤토리 스크립트는 [`labs/change/version-inventory.sh`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/version-inventory.sh)에 있습니다.
 - 스크립트가 부르는 Elasticsearch, Kibana, Fleet API는 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 호출해 응답 구조를 확인했습니다. 스크립트 전체는 12월 18일 별도의 로컬 환경에서 두 번 실행했습니다.
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## 공식 정보가 나오는 곳
 
@@ -131,6 +132,15 @@ Elasticsearch는 OpenJDK를 함께 배포합니다. 공식 문서는 번들 JVM�
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [inventory.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/inventory.py) · [inventory.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/inventory.json)
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**공지의 적용 여부는 실제 실행 중인 구성 요소별로 판단하세요.**
+
+번들 JDK 관련 공지는 제품 버전만으로 영향 범위를 확정하기 어렵습니다. 노드별 런타임과 공지 조건을 대조하고 확인하지 못한 노드는 조사 대상에 남겨 두세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

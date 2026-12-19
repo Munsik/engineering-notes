@@ -1,7 +1,7 @@
 ---
 title: "How far can you trace an AI agent’s work?"
 description: "Match an agent’s completion claim to the tool response and business ledger."
-translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
+translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
 head:
   - tag: script
     attrs:
@@ -76,6 +76,8 @@ The lost reply (D) has neither intermediate signal but one linked refund. A miss
 The agent and tool both reported success. The ledger showed 1 refund for the normal request (A), 0 for the pending request (B) and 2 after a duplicate retry (C).
 
 If the ledger is unavailable, hold the retry. If it shows zero entries, check for pending work. Match a single entry to the approved amount. For two entries, stop retries and request a correction. Confirm customer credit separately with the payment provider.
+
+Look up the original refund ID with the payment processor before resubmitting a request that timed out. Success on the second call leaves the first outcome unresolved.
 
 </aside>
 

@@ -10,15 +10,17 @@ sidebar:
   order: 2
 ---
 
-bucket span은 탐지 해상도를 정하고, job을 만든 뒤에는 바꿀 수 없습니다.
-데이터 준비가 덜 된 채 시작하면 학습 초반의 결과와 늦게 들어온 데이터 때문에 오탐이 쌓이고, 운영팀이 alert를 믿지 않게 됩니다.
-bucket span을 고르는 기준과 학습을 시작하기 전에 데이터 쪽에서 해 둘 일을 봅니다.
+오류가 몇 분간 몰린 뒤 사라지고 일부 로그는 뒤늦게 도착합니다. 분석 시간 구간(bucket span)을 줄이면 그 짧은 장애를 더 잘 찾을까요? 구간을 나누는 폭과 데이터가 도착할 때까지 기다리는 시간을 따로 시험해야 합니다.
 
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 제공 job의 bucket span은 GitHub elastic/kibana main 브랜치의 설정을 봤습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 데이터피드가 읽을 권한과 이상 탐지 작업을 실행할 구독을 따로 확인하세요. (2026-12-19)
 :::
+
+[핵심 판단](#key-takeaway)
 
 ## Bucket span
 
@@ -44,7 +46,9 @@ bucket span이 길면 짧은 spike가 평균에 묻힐 수 있습니다. 몇 분
 
 aggregation datafeed를 쓴다면 bucket span이 date histogram의 interval로 나누어떨어져야 합니다.
 
-### 15분 급증을 한 시간으로 묶으면 사라질까
+<span id="15분-급증을-한-시간으로-묶으면-사라질까"></span>
+
+### 한 시간 구간에서 본 15분 급증
 
 ECH 9.6.0에서 14일 동안 5분마다 지연을 50~60ms로 만들고 한 시간의 첫 세 값만 200, 207, 203ms로 올렸습니다. `high_mean` job을 조건마다 두 번 새로 만들었습니다.
 
@@ -125,6 +129,15 @@ aggregation datafeed를 쓰면 data node가 데이터를 먼저 요약해서 넘
 APM metric index를 `composite` aggregation으로 읽는 실제 예는 [09장 A2 핵심 MES 트랜잭션](../09-manufacturing-aiops/#a2-핵심-mes-트랜잭션-mes-apm-key-tx)에 있습니다.
 
 ## 판단 기준 요약
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**찾으려는 이상이 지속되는 시간에 맞춰 bucket span을 시험하세요.**
+
+구간이 짧아도 이벤트가 늦게 도착하면 빈 구간이 생깁니다. 실제 도착 지연과 구간별 건수를 확인하고 늦은 데이터가 원인이면 datafeed 지연 설정부터 조정하세요.
+
+</aside>
 
 | 결정 | 기준 |
 | --- | --- |

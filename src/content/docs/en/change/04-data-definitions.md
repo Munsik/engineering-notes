@@ -1,14 +1,13 @@
 ---
 title: "When Elasticsearch template, mapping and pipeline changes apply"
 description: "Templates apply when an index is created. A pipeline change affects the next document that uses it. Test index creation and ingestion separately."
-translatedFrom: 8c4ba47596835157215783a0f3296e5f7fc8df88
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 04. Data definitions
   order: 4
 ---
 
-You changed a template and the data stayed the same. Or you changed a single pipeline and indexing started failing from that moment. Data definition changes take effect at different times, so the moment the person who made the change expects and the moment the impact actually shows up are different.
-That is why, for each kind of definition, you need to know when it takes effect, how to check before applying, and what else it affects. Where to edit managed assets is covered in [03](../03-managed-assets/).
+You’ve chosen [where to customize managed assets](../03-managed-assets/) and changed both the template and the pipeline. The pipeline now emits text into a numeric field. Will the first error wait until rollover?
 
 :::note[Scope]
 - Elasticsearch 9.5.x. The official documentation and API reference were rechecked in November 2026.
@@ -19,6 +18,8 @@ That is why, for each kind of definition, you need to know when it takes effect,
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## When changes take effect
 
@@ -136,7 +137,7 @@ When the value is `-`, as in the second document, the `verbose` output shows `co
 
 An example with the simulate ingest API. Send documents with the real index name, and pass a pipeline and component template that are not saved yet as substitutes.
 
-`pipeline_substitutions` only applies to pipelines that run as the target index's default or final pipeline. A pipeline called by a `pipeline` processor inside another pipeline, such as `logs@custom`, did not change even when its name was included (9.5.5 lab run). So to test processors you plan to add to `logs@custom`, put a definition that combines the existing processors with the new ones in place of the default pipeline, `logs@default-pipeline`.
+In the 9.5.5 test, substituting only the nested `logs@custom` pipeline left the output unchanged. In [two 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts), replacing the default pipeline `parent` set `marker` to `new`. Replacing just the child `leaf` left it at `original`. Both responses listed only `parent` in `executed_pipelines`. A missing child name does not establish that its processors never ran. Compare the output fields.
 
 ```console
 POST _ingest/_simulate
@@ -177,7 +178,7 @@ POST _ingest/_simulate
 
 ![The `_ingest/_simulate` result from the 9.5.5 lab with no `_id` in the document. The substitute default pipeline ran and `time` changed to 35, but the document carried an `_id` error, so no mapping validation result came back.](../../../../assets/change/ingest-simulate-result.jpg)
 
-The response shows the processed documents, the list of pipelines run and the index they would be written to, and any mismatch with the mapping is attached to each document as an error. Give every document an `_id`. Without one, every document gets the error `_id should have been set on the coordinating node` at the mapping validation step and no mapping validation result comes back. In real indexing the coordinating node generates the `_id`; simulate skips that step (Elasticsearch source `TransportSimulateBulkAction.java`, `ProvidedIdFieldMapper.java`). This is what I saw in the 9.5.5 lab:
+Inspect each document’s `error` even on HTTP 200. In 9.6.0, omitting `_id` produced an ID error after transformation. Including it and sending `35ms` to a `long` field exposed the parsing error. The four simulations left the index empty. The table below describes the earlier 9.5.5 test.
 
 | Request | Result |
 | --- | --- |
@@ -316,6 +317,17 @@ Running Agent at scale is covered in [Ingest 08](../../ingest/08-fleet-at-scale/
 | Transforms | Changing the definition changes what the destination index means. It is safer to create a new transform with a new destination and switch over |
 
 ## Decision guide
+
+After updating the template and pipeline, writing `pending` to the numeric `code` field returned HTTP 400. The same input returned HTTP 201 after rolling over the write alias. Queries spanning both mappings still need a separate check. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Test a write in both the current and next index generations when changing a pipeline and a template together.**
+
+A transformed document can still hit an old mapping. If only one write fails, compare the transformed fields with that generation’s mapping.
+
+</aside>
 
 | Decision | Guide |
 | --- | --- |

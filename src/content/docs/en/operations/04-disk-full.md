@@ -1,19 +1,20 @@
 ---
 title: "Recovering from Elasticsearch flood-stage write blocks"
 description: "Free disk space and check shard relocation. Elasticsearch automatically removes the write block once disk usage drops below the high watermark."
-translatedFrom: 73be951260752dd4c516db8ab315abe2bd21037e
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 04. Disk full
   order: 4
 ---
 
-One day every write fails with `index has read-only-allow-delete block`. The disk passed 95% and Elasticsearch made that node's indices read-only.
-Disk problems are the most common outage and also the easiest to prevent. This article covers what each watermark does, the order for clearing read-only, and what to check when disk grows for no clear reason.
+Writes fail with a `read-only-allow-delete` block. Can you retry as soon as space is available? Check disk usage, shard relocation and when the block actually clears.
 
 :::note[Scope]
 - Elasticsearch 9.x. The official documentation and known issues were rechecked in November 2026.
 - The commands are in [`labs/operations/disk-full.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/disk-full.console) and were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026.
 :::
+
+[Key takeaway](#key-takeaway)
 
 ## Watermarks
 
@@ -104,7 +105,9 @@ If you run 9.5.0 to 9.5.2, check the known issue first. When a node holding a pr
 
 When sizing, do not assume disks can be used up to 85%. If one node is lost, the remaining nodes have to take its shards, so normal usage has to stay lower by that amount.
 
-## How long did writes take to resume?
+<span id="how-long-did-writes-take-to-resume"></span>
+
+## Time to resume writes
 
 On December 18, 2026, we pinned an index with no replica to one of three Elasticsearch 9.6.0 nodes on Rancher Desktop. We wrote a 247 MiB file to a 256 MiB tmpfs data path, leaving the host disk alone. [Flood stage](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) was 95%, high was 90%, and the disk update interval was 10 seconds.
 
@@ -120,6 +123,15 @@ Both 429 responses carried `cluster_block_exception`. Free space before increasi
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [disk.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/disk.py) · [water.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/water.json)
 
 ## Decision guide
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Restore disk headroom first when writes are blocked.**
+
+Relocation needs room on other nodes too. Check shard movement and recovery below the high watermark. If writes still fail, inspect the remaining blocks.
+
+</aside>
 
 | Situation | Recommendation |
 | --- | --- |
