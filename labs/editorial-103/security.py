@@ -35,4 +35,5 @@ with tempfile.TemporaryDirectory() as tmp:
             print(i, name, hashlib.sha256(raw).hexdigest())
     print(run(arch, "verify.py", *dirs).decode().strip())
 print(run(labs / "security/decisions", "verify.py").decode().strip())
-print(run(labs / "security/rechecks", "replay.py").decode().strip())
+for line in run(labs / "security/rechecks", "replay.py").decode().splitlines():
+    print(line.rstrip())

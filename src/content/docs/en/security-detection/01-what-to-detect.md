@@ -1,7 +1,7 @@
 ---
 title: "What should we detect? Designing SIEM use cases"
 description: "How many downloaded records should trigger an alert? Use normal business activity to design rules for account compromise, insider data loss and AI agents that exceed their delegated authority."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 98feee9becf1f386070bc4ea509048e68c0bcbaf
 head:
   - tag: script
     attrs:
@@ -274,6 +274,6 @@ Use ATT&CK to identify overlooked actions during design and record what tests ac
 - **Alert interpretation.** [Yang et al., USENIX Security 2024, Table 4](https://www.usenix.org/system/files/usenixsecurity24-yang-limin.pdf) left 23.72% of roughly 14.43 million alerts at one SOC unresolved. They kept unknowns distinct from false positives. [Virkud et al., at the same conference](https://www.usenix.org/conference/usenixsecurity24/presentation/virkud) showed that rules sharing ATT&CK labels may cover different threats.
 - **Insider data loss.** [MITRE](https://insiderthreat.mitre.org/wp-content/uploads/2024/06/MITREInTResearchSolutions-CyberUAM2023Analyses-24-1647_2024-05-24.pdf) found only 13 potentially useful sequences among about 5.96 million candidates. [A 154-employee experiment by Doodson et al.](https://www.sciencedirect.com/science/article/abs/pii/S0167404826003561) illustrates why ordinary tools reveal little about intent. These are related analyses. The latter abstract was public before the January 2027 issue.
 - **AI agents.** [OpenAI's Atlas test](https://openai.com/index/hardening-atlas-against-prompt-injection/), [AgentDojo](https://papers.neurips.cc/paper_files/paper/2024/file/97091a5177d8dc64b1da8bf3e1f6fb54-Paper-Datasets_and_Benchmarks_Track.pdf) and [SecFid](https://proceedings.mlr.press/v306/hermon26a.html) inform tests of safe task completion. An agent translating a forwarding instruction should translate the text faithfully without sending the message.
-- **Books.** Dennis Chow's [Automating Security Detection Engineering](https://www.packtpub.com/en-EC/product/automating-security-detection-engineering-9781837636419), Alfie Champion's [Practical Purple Teaming, chapter 3](https://nostarch.com/download/PracticalPurpleTeaming_chapter3.pdf) and Thomas De Vos's [Enterprise AI Agent Security](https://www.oreilly.com/library/view/enterprise-ai-agent/9781808828652/) informed the rule lifecycle, individual action tests and tool authorization examples.
+- **Books.** Dennis Chow's [Automating Security Detection Engineering](https://subscription.packtpub.com/book/security/9781837636419/pref/preflvl1sec01/preface), Alfie Champion's [Practical Purple Teaming, chapter 3](https://nostarch.com/download/PracticalPurpleTeaming_chapter3.pdf) and Thomas De Vos's [Enterprise AI Agent Security](https://www.oreilly.com/library/view/enterprise-ai-agent/9781808828652/) informed the rule lifecycle, individual action tests and tool authorization examples.
 
 The review focuses on material made public between December 18, 2023 and December 18, 2026. For paywalled sources, we used public abstracts, tables of contents and previews.

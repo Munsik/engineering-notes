@@ -1,7 +1,7 @@
 ---
 title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
 description: "Run three supplied jobs and one advanced job on the same web logs. Compare results and check how rules and calendars affect scores and alerts."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 98feee9becf1f386070bc4ea509048e68c0bcbaf
 sidebar:
   label: 08. Hands-on lab
   order: 8
@@ -19,7 +19,7 @@ Elasticsearch and Kibana 9.x. The official documentation was rechecked in Novemb
 ## Setup
 
 - Run the requests in Kibana Dev Tools Console. You need Machine Learning privileges (such as `machine_learning_admin`).
-- The data is the Kibana sample Web logs (`kibana_sample_data_logs`). Add it from the sample data screen on the Kibana home page. The field names used below (`timestamp`, `clientip`, `url.keyword`, `response.keyword`, `event.dataset`) match Kibana's sample job configuration.
+- The data is the [Kibana sample Web logs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) (`kibana_sample_data_logs`). Add it from the sample data screen on the Kibana home page. The field names used below (`timestamp`, `clientip`, `url.keyword`, `response.keyword`, `event.dataset`) match Kibana's sample job configuration.
 - The sample data includes future timestamps. When you start a datafeed, do not run it in real time (No end time). Always set `end`.
 - The flow: create the three Kibana sample jobs (Lab 1), build the same views as one advanced job (Lab 2), then compare the two (Lab 3).
 - The Dev Tools requests on this page are collected in order in [`labs/anomaly-detection/hands-on-lab.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/hands-on-lab.console) in the repository. Paste the file into Console and run it from the top. Its descriptions and comments are in Korean.

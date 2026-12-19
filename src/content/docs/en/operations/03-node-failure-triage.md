@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
 description: "Align Elasticsearch, JVM and OS logs at the time of exit. A circuit breaker can return HTTP 429 while the node is still running."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 98feee9becf1f386070bc4ea509048e68c0bcbaf
 sidebar:
   label: 03. Node failures
   order: 3
@@ -113,9 +113,9 @@ These come from the important system configuration section of the official docum
 | 1048576 in `/etc/sysctl.d/elasticsearch.conf` | Both | 1048576. The same name replaces the package file |
 
 - Ubuntu 24.04 ships its own default of 1048576 in `/etc/sysctl.d/10-map-count.conf`. The `elasticsearch.conf` that Elasticsearch packages up to 9.5 install sorts later and lowers it to 262144.
-- Distributions with the link include Ubuntu 24.04 (reproduced above), RHEL 7 and later ([Red Hat solution 3726391](https://access.redhat.com/solutions/3726391)) and Debian 12. Debian 13 removed the link, so `systemd-sysctl` does not read `/etc/sysctl.conf` at all ([Debian 13 release notes 5.1.15](https://www.debian.org/releases/trixie/release-notes/issues.html#etc-sysctl-conf-is-no-longer-honored)).
-- On RHEL with tuned running, tuned's sysctl plugin applies `/etc/sysctl.conf` again at the end ([RHEL-6884](https://issues.redhat.com/browse/RHEL-6884)). The same configuration can therefore give different results depending on whether tuned is running.
-- In short, putting the value in `/etc/sysctl.d/elasticsearch.conf` works on every distribution. After upgrades and reboots, check the actual value with `sysctl vm.max_map_count`.
+- The test above ran on Ubuntu 24.04. On other systems, check where `/etc/sysctl.d/99-sysctl.conf` actually points. The [Debian 13 release notes](https://www.debian.org/releases/trixie/release-notes/issues.html#etc-sysctl-conf-is-no-longer-honored) explain the effect of removing this link.
+- On RHEL, check the [link state](https://access.redhat.com/solutions/3726391) and [TuneD’s `reapply_sysctl` setting](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf). The result can depend on whether system settings are reapplied after the profile. This experiment did not reproduce the RHEL boot sequence.
+- For the tested package, `/etc/sysctl.d/elasticsearch.conf` overrode the vendor file of the same name. Check the effective value with `sysctl vm.max_map_count` after upgrades and reboots. If it differs, identify which setting was applied last.
 
 Tuning such as THP (transparent huge pages) or glibc malloc arenas is not in the official important system configuration. Do not change these without evidence.
 
@@ -165,4 +165,4 @@ A 429 response alone does not establish a JVM exit. Compare Elasticsearch, JVM a
 - [vm.max_map_count](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count)
 - [Red Hat solution 3726391](https://access.redhat.com/solutions/3726391)
 - [Debian 13 release notes 5.1.15](https://www.debian.org/releases/trixie/release-notes/issues.html)
-- [RHEL-6884](https://issues.redhat.com/browse/RHEL-6884)
+- [TuneD · reapply_sysctl](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf)

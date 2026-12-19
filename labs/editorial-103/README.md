@@ -1,0 +1,65 @@
+# 103편 재검토 실험 · Review runs
+
+2026-12-19 KST · [편별 판단과 적용 범위](../../planning/reviews/review-103.md) · [실행할 입력과 판정식](cases.py) · [첫 회차](run1.ndjson) · [두 번째 회차](run2.ndjson)
+
+## Elasticsearch 9.6.0
+
+새 단일 노드 두 대를 **한 번에 한 대씩** 만들었습니다. 회차마다 격리된 새 데이터 디렉터리에서 같은 순서로 70개 HTTP 요청을 실행했습니다. 한 회차 안의 요청은 앞선 설정에 의존합니다. 독립 표본 140개로 계산하지 않습니다. 비교 전 기대 조건은 각 요청 옆의 assertion에 있습니다. 두 회차 모두 아래 판정과 일치했습니다. 소요 시간, 임의 ID, 시스템 시각과 전체 응답 바이트의 일치는 판정 조건이 아닙니다. 부하, p99, 운영 비용, 외부 전달 성공률은 추정하지 않습니다.
+
+Each run started from an empty single-node cluster. The 70 requests within each run include setup, checks and intentional failures. The unit of replication is one cluster run. We compare the outputs below and preserve timings without interpreting them as a benchmark. These synthetic fixtures do not use customer data or remote production services.
+
+| NDJSON 행 / Lines | 바꾼 조건 / Contrast | 1회 / Run 1 | 2회 / Run 2 |
+|---|---|---|---|
+| 1–3 | Version, license, node count | 9.6.0, trial, 1 | 9.6.0, trial, 1 |
+| 4–10 | Realtime GET, search before and after explicit refresh | found, 0 → 2 | found, 0 → 2 |
+| 11–16 | Restricted role, then add a broad read role. Documents × fields | 1 × 1 → 2 × 2 | 1 × 1 → 2 × 2 |
+| 17–20 | should, add exists filter, require one match, ES\|QL equality | a → a,b → a → a | a → a,b → a → a |
+| 21–23 | 가곡역 · none, discard, mixed. Token counts | 1, 2, 3 | 1, 2, 3 |
+| 24–32 | laptop synonym replacement. Hits for notebook / portable | 1/0 → 0/1 | 1/0 → 0/1 |
+| 33–39 | One mapped field. Reject an extra field or keep it only in source | 400 → 201, exists 0 | 400 → 201, exists 0 |
+| 40–49 | Old long field, changed pipeline, rollover to keyword | 201 → 400 → 201 | 201 → 400 → 201 |
+| 50–62 | Expected IDs 1–10. Stored count / distinct count. Missing and repeated IDs | 10/8, −1 −10, 4 × 3 | 10/8, −1 −10, 4 × 3 |
+| 63–70 | One node. Replicas 1 → 0. Window 1, request sizes 1 and 2 | yellow → green, 200/400 | yellow → green, 200/400 |
+
+The three expected HTTP 400 responses on lines 34, 46 and 67 are negative controls. The role comparison uses two synthetic native users via run-as. It tests effective read privileges, not a sign-in flow or a Kibana space. Only the Nori tokenizer is used for the compound. The synonym test uses an English word and the standard tokenizer. Missing sequence numbers are intentional inputs. Removing a replica request does not create redundancy.
+
+### 재현 / Reproduction
+
+Rancher Desktop, Darwin arm64, Python 3.15.0, Docker image `docker.elastic.co/elasticsearch/elasticsearch:9.6.0` (local image ID `sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17`), 2 CPUs, 2700 MiB container, 1 GiB JVM heap. The node has no external network, published port or host data mount. The runner generates disposable credentials, omits passwords and authentication headers from the captures, and removes only the container and anonymous volumes it created. Each NDJSON row holds method, route, input, run-as identity, status and decoded response. Use a trusted local Docker context. Review code before running.
+
+```sh
+cd labs/editorial-103
+python3 -B verify.py
+# For fresh measurements, start in a clean temporary directory.
+work=$(mktemp -d)
+cp cluster.py cases.py "$work"
+cd "$work"
+docker pull docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+file=analysis-nori-9.6.0.zip
+url=https://artifacts.elastic.co/downloads/elasticsearch-plugins/analysis-nori
+curl -fSLO "$url/$file"
+echo "42da7d07eff67f4e0d7c76baf5063d321a78274f6433b1dff6ce427aa666a5e8905d084aa8816e610c50a029fc5b8e44a6b68e49adfb445c0041b4f950608f76  $file" | shasum -a 512 -c -
+python3 -B cluster.py fresh
+```
+
+최종 두 회차 전에 별도 환경에서 Linux tar 실행을 시도했지만 커널에 `/proc/self/coredump_filter`가 없어 기동하지 못했습니다. Rancher Desktop의 첫 준비 실행에서는 라이선스 초기화 전 HTTP 404를 받았습니다. 첫 비교는 동의어 생성이 HTTP 201인데 200을 기대해 24행에서, 다음 비교는 ES\|QL이 집계 열을 먼저 반환해 62행에서 중단했습니다. 대기 시간을 추가하고 생성과 수정 코드를 구분했으며 `KEEP seq, n`으로 순서를 고정하고 열 이름도 확인했습니다. 중단된 실행은 두 회차에 포함하지 않았습니다. 초기화가 늦으면 준비 단계에서 실패할 수 있습니다.
+
+The initial Linux bootstrap lacked a kernel entry. Preliminary Docker attempts stopped on license readiness, synonym creation status and aggregation column order. The final runner waits after startup, distinguishes creation from update and checks column names before comparing counts. Only the two completed runs are recorded.
+
+## Security
+
+```sh
+# From the repository root
+python3 -B labs/editorial-103/security.py
+node labs/security-detection/test.mjs
+```
+
+[실행 기록 / Transcript](security.txt) · [01](../security-detection/) · [02](../security/architecture/01-control-placement/) · [03–36](../security/decisions/) · [추가 실습 / Counterchecks](../security/rechecks/)
+
+01의 합성 사례 20개는 두 번 새로 계산해 CSV와 요약을 비교했습니다. 02는 새 수신 프로세스와 SQLite 저장소에서 매회 전송 시도 77건, 저장 48건을 확인했습니다. 03~36의 입력은 248개이고 두 번의 규칙 판정은 총 1,478건입니다. 별도 복원 시험과 추가 대조 13편도 두 번 실행했습니다. 같은 결과가 나왔다는 뜻은 관측값이 보존된 원본과 일치한다는 뜻입니다. 추가 21·28에서는 업무 기준과 판정이 다릅니다. 사례 ID는 첫 실습과 추가 대조에서 각각 새로 시작합니다.
+
+The runner creates temporary state for every comparison. The [original archives](../security/decisions/) contain the paired CSVs verified byte for byte. Reproducible disagreements with the reference labels are retained. These cases test synthetic policies, local queues, receivers and restoration. They do not establish production efficacy or represent fresh scheduled SIEM executions.
+
+## Offline checks
+
+`verify.py` replays assertions on the two response logs and checks archived RAG scores, token counts and alert state. It sends no requests. From the repository root, run `node labs/search/context-metrics/test.mjs` to validate recorded rankings. With the built site served at `http://127.0.0.1:4719/engineering-notes/`, make playwright-core available and run `node labs/editorial-103/browser.cjs`. Set CHROME_PATH if Chrome is outside the default channel. The checks cover predictions, changed input scope, reset and language-specific navigation.

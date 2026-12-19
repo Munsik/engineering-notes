@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
 description: "The right manual ranked first. Why did the answer omit the default access period? Calculate six metrics from Elasticsearch results and check which facts reach the model."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 98feee9becf1f386070bc4ea509048e68c0bcbaf
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
@@ -82,7 +82,7 @@ Each arrow in the bars reads “rank → points earned at that rank.” The top 
 
 ### Change the cutoff and the model input separately
 
-Select **Measured · RRF** in the [exercise](../../../labs/context-metrics/?lang=en). Follow the rows in order. The exercise takes whole sections from the recorded ranking and simulates sending them. It runs no live search or model call.
+Select **Measured · RRF** in the [exercise](../../../labs/context-metrics/?lang=en). Predict how many required facts will reach the model and select that count. Compare your prediction with the observed input, then follow the rows in order. Reset exercise restores the initial ranking. The exercise takes whole sections from the recorded ranking and simulates sending them. It runs no live search or model call.
 
 | Change | Recall | nDCG | Evidence in the input |
 | --- | --- | --- | --- |
@@ -108,7 +108,7 @@ Consider three queries from the keyword search (BM25) run.
 
 Two of the three queries had a hit in the top three, so Hit Rate@3 is 2/3. MRR@3 is `(1 + 1/2 + 0) / 3 = 0.5`. Reading that as “the first useful result ranked second on average” would hide the miss on the third query.
 
-For AP, record precision at each relevant rank. Under RRF, “PageRota shift change” (s12) earned 1/1 at rank 1 and 2/3 at rank 3. Adding them and dividing by the number of positives gives `(1 + 2/3) / 2 = 0.833`. Reranking pushed the second positive below the cutoff, giving `(1 + 0) / 2 = 0.5`. MAP averages individual AP values. Here AP@K divides by all known positives, including those outside K. See [Introduction to Information Retrieval, chapter 8](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf#page=197).
+For AP, record precision at each relevant rank. Under RRF, “PageRota shift change” (s12) earned 1/1 at rank 1 and 2/3 at rank 3. Adding them and dividing by the number of positives gives `(1 + 2/3) / 2 = 0.833`. Reranking pushed the second positive below the cutoff, giving `(1 + 0) / 2 = 0.5`. MAP averages individual AP values. Here AP@K divides by all known positives, including those outside K. See [Introduction to Information Retrieval, Evaluation of ranked retrieval results](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html).
 
 ## Choosing a metric and investigating low scores
 

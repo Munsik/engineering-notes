@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
 description: "Three judges accepted 33, 29 and 20 of the same 36 answers. With the cited passages supplied, each judge agreed with human labels on 34 or 35 answers in this test."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 98feee9becf1f386070bc4ea509048e68c0bcbaf
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
@@ -12,6 +12,7 @@ The retrieval configuration is unchanged, but answer scores fall. Should you rol
 Did the model ever see the missing fact? [Note 12](../12-context-metrics/) compares the retrieved sections with the ones selected for the model to pinpoint where evidence drops out.
 
 :::note[Scope]
+- [Agent Builder setup](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/get-started) and [AI steps in Workflows](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) describe execution. The numbers below come from the recorded runs on synthetic questions.
 - Agent Builder is Stack GA 9.3+. Workflows and the `ai.prompt` and `ai.agent` steps are Stack GA 9.4+. Official documentation rechecked in December 2026.
 - Measured on Elastic Cloud Hosted 9.6.0 with Kibana Dev Tools. Every model was a preconfigured Elastic Inference Service (EIS) endpoint or connector on the deployment. I created no connectors or API keys.
 - Agent answers used Claude Haiku 4.5, and the model swap comparison used Gemini 3.1 Flash-Lite. The judges were the deployment's default AI connector, Claude Sonnet 5, plus GPT-5.2 and Gemini 3.0 Flash.
@@ -28,15 +29,15 @@ Did the model ever see the missing fact? [Note 12](../12-context-metrics/) compa
 1. **Do not treat judge scores as a quality number until you have validated the judge.** I scored the same 36 answers with three judge models and got 33, 29 and 20 marked correct. I labeled 72 answers by hand and checked how well each judge agreed before trusting any of them. When you change the judge model, set a new baseline and do not compare with scores from before the change. ([How far can you trust the judge?](#how-far-can-you-trust-the-judge))
 2. **Give the judge the source text the answer cited, not only the reference answer.** A judge that saw only the reference answer marked answers wrong for adding content that is in the manual, and its agreement with the hand labels ranged from 21 to 33 depending on the model. With the cited sections included, all three judges agreed on 34 or 35. In this experiment, what the judge could see mattered more than which model did the judging. ([Judging with the cited passages](#judging-with-the-cited-passages))
 3. **Keep a correctness score and an attribution score separately.** The configuration that passed whole documents got most key facts right, but added content from other sections and cited only one section. The correctness rubric showed a clear drop with only one judge. The grounded rubric had all three judges scoring it 3 to 8 lower. When you change chunking or the search unit, source accuracy degrades before correctness does. If users see the sources on screen, the attribution score is the number that catches the regression.
-4. **Deterministic checks are a pass gate, not a quality score.** Rule-based checks on cited IDs and required phrases did not catch the regression I built at all. They cost nothing and their results do not move, so use them to block large failures such as answers with no citations or answers to questions the manual does not cover. ([Deterministic checks saturate quickly](#deterministic-checks-saturate-quickly))
+4. **Deterministic checks are a pass gate, not a quality score.** Rule-based checks on cited IDs and required phrases did not catch the regression I built at all. They require no extra model calls and their results do not move, so use them to block large failures such as answers with no citations or answers to questions the manual does not cover. ([Deterministic checks saturate quickly](#deterministic-checks-saturate-quickly))
 5. **Check the spread when rescoring identical answers.** The reference-only judge accepted 33, 34, 33 and 32 of 36 answers. Each item is about 2.8 percentage points. The observed range spans two items, about 5.6 points. Four runs cannot predict the future false alarm rate. ([Storing scores and alerting on drops](#storing-scores-and-alerting-on-drops))
-6. **Most of the evaluation cost is the agent's answers, not the judge.** Counting tokens, running both judges with Sonnet 5 came to about 12% of the agent's input. Validation with two judges or repeated scoring of the same answers is cheap. To cut cost, reduce the number of questions and how often you regenerate answers. ([Cost](#cost))
+6. **Budget from billable usage.** The sum of the two judges’ mean input counts was about 12% of the agent’s mean input count. That ratio cannot tell you the price once output, caching and model-specific rates enter the calculation. ([Cost](#cost))
 7. **Record the model that actually ran next to each result.** In 9.6.0, `ai.prompt` ignored `inference-id` without an error. If I had trusted the setting, every cross-judge comparison would have been the same model compared with itself. Set the model with `connector-id` and store `metadata.usage.connectorId` from the step execution with the score.
 
 ## Evaluation set
 
 Evaluation starts with a question set. I wrote 30 questions whose answer is in the manual and 6 whose answer is not.
-The unanswerable questions are there because the most expensive RAG failure is an answer made up when the system does not know. For these questions, the correct answer is "not found".
+The unanswerable questions are there to test whether the system invents answers absent from the manuals. For these questions, the correct answer is "not found".
 
 Each question has a reference answer, the section that supports it, and phrases the answer must contain.
 
@@ -143,7 +144,7 @@ Deterministic checks score with rules and no LLM. An answerable question passes 
 | flash | 0.967 | 1.0 | 34/36 |
 
 The deterministic checks did not catch the doc regression at all. The doc answers also cited the correct section ID and included the key phrases. What went wrong was the extra sentences around them.
-I still keep the checks. They cost nothing, their results do not move, and they reliably catch large failures such as an answer with no citations or an answer to a question the manual does not cover. I use the deterministic checks as a pass gate and the judge as the quality score.
+I still keep the checks. They require no extra model calls, their results do not move, and they reliably catch large failures such as an answer with no citations or an answer to a question the manual does not cover. I use the deterministic checks as a pass gate and the judge as the quality score.
 
 ## How far can you trust the judge?
 
@@ -252,7 +253,7 @@ The hand correctness labels are the same for both, 35/36. The difference is that
 
 ## Cost
 
-I counted cost from the step execution records in `.workflows-step-executions*`. `ai.prompt` calls do not appear in the Agent Builder traces (`traces-agent_builder.otel-*`; see [11](../11-agent-traces/)). The model ID is an unmapped field and ES\|QL cannot see it, so I pulled it out with an SQL runtime field.
+I counted tokens from the step execution records in `.workflows-step-executions*`. `ai.prompt` calls do not appear in the Agent Builder traces (`traces-agent_builder.otel-*`; see [11](../11-agent-traces/)). The model ID is an unmapped field and ES\|QL cannot see it, so I pulled it out with an SQL runtime field.
 
 ```json
 POST _sql?format=txt
@@ -270,8 +271,9 @@ POST _sql?format=txt
 | Grounded judge, GPT-5.2 | 507 | 137 |
 | Grounded judge, Gemini 3.0 Flash | 488 | 822 |
 
-Judging costs far less than answering. The agent receives the search results, tool definitions and instructions every time, so each question took more than 20,000 input tokens. Counting tokens only, running both judges with Sonnet 5 comes to about 12% of the agent's input.
-With the same prompt, input token counts differ by more than three times between providers. Token counts follow each provider's tokenizer, so they cannot be compared across providers, and cost has to be worked out with each provider's own prices. Gemini's high output count looks like it includes reasoning tokens (unverified).
+The Sonnet 5 reference rechecks (216 calls) and grounded checks (291 calls) averaged 1,038 and 1,497 input tokens, respectively. Relative to 20,899 mean input tokens for the 146 answer calls, that gives `(1,038 + 1,497) / 20,899 ≈ 12.1%`. This compares means across three groups with different call counts. It cannot establish a per-question billing ratio or total savings.
+
+For a budget, total cached input, uncached input and output by model and apply the corresponding rates. Providers may count tokens differently. We did not reconcile these records against a bill.
 
 ## Storing scores and alerting on drops
 
@@ -358,10 +360,10 @@ Three judges accepted 33, 29 and 20 of the same 36 answers. If scores fall, repe
 | Decision | Guide |
 | --- | --- |
 | Evaluation set | Questions in users' own words, including unanswerable ones. Each with a reference answer, supporting section and required phrases |
-| Deterministic checks | Rules for cited IDs, required phrases and refusing unanswerable questions. No cost. Use as a pass gate, not a quality score |
+| Deterministic checks | Rules for cited IDs, required phrases and refusing unanswerable questions. No extra model calls. Use as a pass gate, not a quality score |
 | Judge rubric | Separate reference comparison (correctness) from cited-section comparison (attribution). A judge that cannot see the sources penalizes grounded additions too |
 | Validating the judge | Compare with hand labels, rescore the same answers, compare with other judge models |
 | Judge model | A different family from the answer model. Re-baseline scores after a change. Set `ai.prompt` with `connector-id` and check `metadata.usage.connectorId` |
 | Comparing configurations | Meaningful only when the difference is larger than the noise from rescoring and regenerating. With 36 questions, one question is 2.8 percentage points |
-| Cost | Judging is a few percent of the agent's input. Do not compare token counts across providers. `ai.prompt` is not in traces, so count it from step execution records |
+| Cost | Apply model-specific rates to input, output and cache usage. `ai.prompt` is not in traces, so count it from step execution records |
 | Regression alerts | Store score documents and alert with an ES\|QL rule. Measure the noise first, then set the threshold and judge on consecutive runs or an average |
