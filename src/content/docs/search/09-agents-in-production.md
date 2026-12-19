@@ -16,6 +16,8 @@ sidebar:
 - Agent Builder는 Stack GA 9.3+(9.2 preview), Workflows는 Stack GA 9.4+(9.3 preview)입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 기존 실험은 Elastic Cloud Hosted 9.5.5에서 Kibana API로 진행했습니다. 9.6에서 GA된 workflow `settings.run_as`는 로컬 9.6.0에서 별도로 검증했습니다.
 - 실험 정의와 결과는 [`labs/search/agents-in-production/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agents-in-production)에 있습니다. agent와 index search tool 실험은 [07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)과 같은 것을 씁니다.
+
+이 글에서 예약과 실행 주체를 시험한 Elastic Workflows는 Enterprise 항목입니다. 구독을 확인한 뒤 실행 계정의 권한을 따로 검사하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)

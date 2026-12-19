@@ -136,6 +136,8 @@ GET logs-app-default/_search
 
 충돌률은 `version_conflicts / total`입니다. 100%라면 이번 요청으로는 한 건도 새로 넣지 못했습니다. 먼저 어느 쪽 변경을 살릴지 정하고 ID별 값을 대조하세요. 합계가 같아도 서로 상쇄되는 오류가 있을 수 있습니다. data stream 대상에는 `create`가 필수입니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-migration.json)
 
+충돌이 일부일 때도 같은 결정을 내려야 합니다. [9.6.0 단일 노드 실험](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries)에서 원본 3건 중 첫 ID만 대상에 있었고, 그 값은 원본 1, 대상 99였습니다. `create`와 `conflicts: proceed`로 실행하면 두 건을 추가하고 한 건은 충돌해 99가 남았습니다. 같은 초기 상태에서 기본 쓰기 방식은 두 건을 추가하고 99를 1로 바꿨습니다. 두 회차 모두 최종 건수는 양쪽 모두 3건이었습니다.
+
 ## 전환 순서
 
 ```mermaid

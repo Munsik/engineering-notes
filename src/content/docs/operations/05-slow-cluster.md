@@ -80,12 +80,14 @@ CPU가 GC 때문에 높은 경우도 많습니다. hot threads에서 `other` CPU
 
 | pool | 크기 | queue | 비고 |
 | --- | --- | --- | --- |
-| `search` | `P × 3 / 2 + 1` | 크기 × 1000 | 8.x까지는 queue가 1000으로 고정 |
+| `search` | `floor(P × 3 / 2) + 1` | 크기 × 1000 | 8.x까지는 queue가 1000으로 고정 |
 | `write` | `P` | `max(10000, P × 750)` | 9.1까지는 10000 고정. 9.0까지는 bulk도 이 pool에서 처리 |
 | `write_coordination` | `P` | 10000 | 9.1부터. bulk 요청 조정 |
 | `management` | 최대 5(scaling) | - | 통계 수집, 상태 조회 같은 관리 작업 |
 
 근거: [Thread pool settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings). 9.0과 9.5 소스(`DefaultBuiltInExecutorBuilders.java`)에서도 같은 값을 확인했습니다.
+
+9.6.0 노드에서 할당된 프로세서가 2개일 때 `search`는 스레드 4개와 대기열 4,000개, `write`와 `write_coordination`은 각각 스레드 2개와 대기열 10,000개였습니다. [두 노드의 설정](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts)은 같았습니다. 초당 처리량은 별도로 측정해야 합니다.
 
 queue가 커졌다고 거부가 사라지지는 않습니다. 기다리는 요청이 많아질 뿐이라 응답은 더 느려지고 heap도 더 씁니다. 공식 문서도 thread pool 크기 조정은 부하 시험을 한 뒤에만 하라고 설명합니다([Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)).
 

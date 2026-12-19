@@ -142,7 +142,7 @@ POST _ingest/pipeline/_simulate?verbose=true
 
 simulate ingest API의 예입니다. 실제 index 이름으로 넣고, 아직 저장하지 않은 pipeline과 component template을 대체 정의로 줍니다.
 
-`pipeline_substitutions`는 대상 index의 default pipeline, final pipeline 자리에서 실행되는 pipeline에만 적용됩니다. `logs@custom`처럼 다른 pipeline 안의 `pipeline` processor로 불리는 pipeline은 이름을 넣어도 바뀌지 않았습니다(9.5.5 lab 실행 결과). 그래서 `logs@custom`에 넣을 processor를 시험할 때는 default pipeline인 `logs@default-pipeline` 자리에 기존 processor와 새 processor를 합친 정의를 넣습니다.
+9.5.5의 `logs@custom` 실험에서 하위 pipeline만 대체하면 변경이 반영되지 않았습니다. [9.6.0 단일 노드에서 두 번](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts) 같은 구조를 시험했습니다. 기본 pipeline인 `parent`를 바꾸면 `marker`가 `new`였고, `parent`가 호출하는 `leaf`만 바꾸면 `original`이었습니다. 두 응답의 `executed_pipelines`에는 모두 `parent`만 나왔습니다. 이 목록만 보고 하위 processor가 실행되지 않았다고 판단하지 마세요. 변경 전후의 출력 필드를 대조하세요.
 
 ```console
 POST _ingest/_simulate
@@ -183,7 +183,7 @@ POST _ingest/_simulate
 
 ![9.5.5 lab에서 문서에 `_id` 없이 실행한 `_ingest/_simulate` 결과. 대체한 default pipeline이 실행돼 `time`이 35로 바뀌었지만, 문서에 `_id` 오류가 붙어 mapping 검증 결과는 나오지 않았습니다.](../../../assets/change/ingest-simulate-result.jpg)
 
-응답에는 처리된 문서, 실행된 pipeline 목록, 저장될 index 이름이 나오고, mapping과 맞지 않으면 그 오류가 문서마다 붙습니다. 문서마다 `_id`를 넣어야 합니다. 빼면 mapping 검증 단계에서 모든 문서에 `_id should have been set on the coordinating node` 오류가 붙고 mapping 검증 결과가 나오지 않습니다. 실제 색인에서는 `_id`를 coordinating node가 만들어 넣는데, simulate는 그 단계를 거치지 않기 때문입니다(Elasticsearch 소스 `TransportSimulateBulkAction.java`, `ProvidedIdFieldMapper.java`). 9.5.5 lab에서 확인한 결과는 이렇습니다.
+HTTP 200이어도 문서마다 `error`를 확인하세요. 9.6.0에서 `_id`를 빼면 변환은 됐지만 ID 오류가 남았습니다. ID를 주고 `long` 필드에 `35ms`를 보내자 형식 오류가 보였습니다. 모의 실행 네 번 뒤 실제 저장 건수는 0건이었습니다. 아래 표는 앞서 진행한 9.5.5 실험입니다.
 
 | 요청 | 결과 |
 | --- | --- |

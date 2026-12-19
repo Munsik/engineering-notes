@@ -16,6 +16,8 @@ sidebar:
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+여기서 사용하는 Machine learning anomaly detection은 Platinum과 Enterprise 항목입니다. 작업 생성 권한과 ML 용량도 따로 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)

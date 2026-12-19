@@ -63,6 +63,8 @@ command 안에서 쓰는 함수 중 검색과 집계에 자주 나오는 함수�
 | 형 변환 | `TO_STRING`, `TO_LONG`, `TO_DATETIME`, `TO_IP` | index마다 타입이 다른 필드를 맞출 때 |
 | IP, 다중 값 | `CIDR_MATCH`, `MV_COUNT`, `MV_FIRST` | 대역 조건, 배열 필드 다루기 |
 
+**문서와 값의 개수를 구분하세요.** 9.6.0에서 세 문서에 각각 `["a","b","c"]`, `["a"]`를 넣거나 `tag`를 생략했습니다. [두 회차](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries) 모두 `COUNT(*)`는 3, `COUNT(tag)`는 4였습니다. `exists`로 `tag`가 있는 문서만 세면 2건입니다. [COUNT](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count)에 필드를 주면 한 문서가 여러 값을 기여할 수 있습니다. 수집 누락을 볼 때는 먼저 어떤 ID를 한 건으로 셀지 정하세요.
+
 ## 필터와 검색은 다르다
 
 ES|QL에는 문서를 찾는 방법이 두 가지 있습니다([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).

@@ -12,6 +12,10 @@ sidebar:
 
 담당자가 팀을 옮깁니다. 오늘 그 사람의 API 키를 폐기하면 어떤 수집 작업과 예약 룰이 멈출까요? 키마다 실행 주체와 마지막 사용처를 확인하고, 대체 키로 같은 일을 수행할 수 있는지 시험해야 합니다.
 
+:::note[정정 · 2026년 12월 19일]
+앞서 만료와 무효화가 즉시 반영된다고 썼습니다. 실험에서 확인한 것은 각각 3초 뒤와 27ms 뒤 요청이 거절된 시점입니다. 기본 보존 기간인 7일이 지나면 삭제 대상이 되지만 정확한 삭제 시각은 다릅니다.
+:::
+
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 이 lab은 여러 사람이 데모용으로 쓰는 공용 환경이라, key 목록 통계는 오래 쓴 환경의 예로 봐 주세요.
@@ -59,13 +63,13 @@ workflow의 수동 실행과 wait step 재개용 key(`workflow:run`, `workflow:r
 | 무효화 직후 첫 요청(27ms 뒤) | 401, 같은 메시지 |
 | 만료된 key의 조회 결과 | `invalidated: false`, 만료 시각만 지남 |
 
-만료와 무효화 모두 바로 반영됐고, 클라이언트가 받는 오류는 같았습니다. 클라이언트 쪽 로그만으로는 key가 만료된 것인지 누가 무효화한 것인지 구분할 수 없습니다. key를 쓰는 서비스는 401을 받으면 알림을 보내게 하고, 원인은 key 조회 API로 확인합니다.
+두 요청 모두 같은 오류를 받았습니다. 중간에 요청을 보내지 않아 언제부터 거절됐는지는 알 수 없습니다. 클라이언트 쪽 로그만으로는 key가 만료된 것인지 누가 무효화한 것인지 구분할 수 없습니다. key를 쓰는 서비스는 401을 받으면 알림을 보내게 하고, 원인은 key 조회 API로 확인합니다.
 
 ```json
 GET _security/api_key?name=svc-report-batch*&active_only=false
 ```
 
-무효화된 key와 만료된 key는 정해진 보존 기간(기본 7일) 동안 조회되다가 삭제됩니다.
+만료되거나 무효화된 key는 [기본 보존 기간](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/security-settings#api-key-service-settings-delete-retention-period) 7일을 넘기면 삭제 대상이 됩니다. 노드별 삭제 작업 사이의 최소 간격은 기본 24시간입니다. 원인을 조사할 때는 목록에서 사라진 시각과 인증이 거부된 시각을 구분하세요.
 
 ## API key로 API key를 만들 때
 

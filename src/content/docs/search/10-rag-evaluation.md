@@ -25,6 +25,8 @@ sidebar:
 - agent 답은 Claude Haiku 4.5, 모델 교체 비교는 Gemini 3.1 Flash-Lite입니다. judge는 배포의 기본 AI connector인 Claude Sonnet 5, 그리고 GPT-5.2와 Gemini 3.0 Flash입니다.
 - 매뉴얼은 [06](../06-retrieval-layer/)과 같은 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)입니다.
 - 실험 정의와 결과는 [`labs/search/rag-eval/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval)에 있습니다.
+
+실험에서 사용한 Elastic Workflows와 Elastic Inference Service는 Enterprise 항목입니다. 토큰 사용량과 실제 청구 내역은 별도로 확인해야 합니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)

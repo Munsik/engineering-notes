@@ -41,6 +41,8 @@ Logstash에서 integration의 ingest pipeline을 그대로 실행하는 `elastic
 
 ## `@custom` pipeline으로 보완하기
 
+요청에서 지정한 pipeline과 index의 [기본·최종 pipeline](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules)을 구분하세요. [9.6.0 두 회차](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries)에서 빈 문서에 단계별로 이름을 추가했습니다. 요청에 지정하지 않으면 `base → last`, `pipeline=override`는 `override → last`, `pipeline=_none`은 `last`만 남았습니다. 기본 pipeline을 건너뛰어도 최종 처리에서 필드가 바뀔 수 있습니다.
+
 Fleet이 설치하는 기본 ingest pipeline은 8.4부터 존재하지 않는 `@custom` pipeline을 호출합니다. 만들지 않으면 아무 일도 하지 않고, 만들면 그 안의 처리가 실행됩니다. 8.12부터는 범위별로 여러 단계가 있습니다([Elastic Agent data streams](https://www.elastic.co/docs/reference/fleet/data-streams)).
 
 | 이름 | 적용 범위 |

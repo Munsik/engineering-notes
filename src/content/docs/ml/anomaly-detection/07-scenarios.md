@@ -175,7 +175,7 @@ CPU iowait처럼 값이 원래 아주 작은 지표는, 통계적으로는 크�
 | influencer | `host.name`, `host.id`, `process.name`, `user.name`, `event.module`, `process.executable`, `process.args` (7개) |
 | bucket span 등 | 45m, memory 256mb |
 | 왜 이렇게 | `partition`으로 호스트마다 분석을 따로 하고, 그 안에서 `by`로 process별 출현 이력을 봅니다. 조사할 때 필요한 실행 경로와 인자는 influencer로 같이 남깁니다. |
-| rare 계열 제약 | `exclude_frequent`와 같이 쓰지 않습니다. condition rule 대신 scope rule을 씁니다. forecast는 안 됩니다. 학습에 bucket 20개 이상이 필요하고, bucket span은 짧게 잡는 게 좋습니다. |
+| [rare 계열 제약](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) | `exclude_frequent`와 함께 쓰지 않습니다. condition rule과 forecast는 지원하지 않습니다. 일반적인 데이터는 학습에 최소 20개 bucket이 필요합니다. 긴 구간에서는 드문 사건도 매 구간에 나타날 수 있어 짧은 구간부터 비교합니다. |
 | noise와 주의 | 배포나 패치 시간은 calendar로 등록합니다. 승인된 관리 도구는 filter list를 `by` field(`process.name`) scope에 연결하세요. |
 | 참고한 제공 job | `v3_rare_process_by_host_linux_ea`, `v3_rare_process_by_host_windows_ea` |
 

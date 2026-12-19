@@ -15,6 +15,8 @@ Kibana 샘플 웹 로그에서 특정 구간의 이상을 제외하려고 합니
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 결과와 화면은 Elastic Cloud Hosted 9.5.5에서 이 순서대로 실행해 얻었습니다. 샘플 데이터는 추가한 날짜를 기준으로 시각이 정해지기 때문에, 직접 해 보면 날짜는 다르게 나옵니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. [ES|QL `.ml-anomalies` view](../04-reading-results/#esql로-결과-조회하기)는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 이 실습의 job 결과로 확인했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 Web logs 예측과 스냅샷 복원도 두 차례 확인했습니다.
+
+샘플 데이터를 볼 수 있어도 ML job이 실행된다고 단정할 수 없습니다. Machine learning anomaly detection은 Platinum과 Enterprise에 표시됩니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)

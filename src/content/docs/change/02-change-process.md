@@ -16,6 +16,8 @@ template 변경을 마친 뒤에도 적재 오류는 없습니다. 그런데 다
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 점검 명령은 [`labs/change/change-process.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-process.console)에 있습니다.
 - 점검 명령은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모두 실행해 확인했습니다. snapshot 복원은 lab 저장소(`found-snapshots`)에 lab data stream을 백업한 뒤 같은 요청으로 복원했습니다.
+
+변경 중 알림을 멈추는 Maintenance Windows는 Platinum과 Enterprise에 표시됩니다. 사용할 수 없을 때의 연락 절차도 정해 두세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)

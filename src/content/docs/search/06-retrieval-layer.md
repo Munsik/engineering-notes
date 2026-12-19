@@ -25,6 +25,8 @@ sidebar:
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 - 로컬 Elasticsearch 9.6.0 환경에서 두 로컬 임베딩 모델의 검색 순위와 RRF 결과도 두 차례 확인했습니다.
+
+두 구독표에서 RRF와 Elastic Inference Service는 Enterprise 항목입니다. 실험을 설계할 때 검색 방식과 모델 호출 비용을 나눠 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)
@@ -72,7 +74,7 @@ PDF와 스캔 문서는 텍스트 추출 품질이 가장 큰 변수입니다. �
 
 ### Elastic에서는
 
-- 텍스트 추출은 ingest pipeline의 `attachment` processor로 할 수 있습니다. 구조 보존이 중요하면 pipeline 밖에서 Markdown으로 바꿔 넣는 편이 다루기 쉽습니다. PDF, 이미지, 웹 페이지를 Markdown으로 바꾸는 EIS의 Jina Reader(`document_extraction`)는 Stack 9.6부터 preview입니다(Serverless도 preview). 이 글의 실측은 9.5.5에서 했기 때문에 쓰지 않았습니다. 스캔 문서는 그 안에서 `jina-ocr-v1` 모델로 OCR을 합니다([Document extraction with Jina Reader on EIS](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#document-extraction-with-jina-reader-on-eis)).
+- 텍스트 추출은 ingest pipeline의 `attachment` processor로 할 수 있습니다. 구조 보존이 중요하면 pipeline 밖에서 Markdown으로 바꿔 넣는 편이 다루기 쉽습니다. PDF, 이미지, 웹 페이지를 Markdown으로 바꾸는 EIS의 Jina Reader(`document_extraction`)는 Stack 9.6부터 preview입니다(Serverless도 preview). 이 글의 실측은 9.5.5에서 했기 때문에 쓰지 않았습니다. 스캔 문서는 그 안에서 `jina-ocr-v1` 모델로 OCR을 합니다([Document extraction with Jina Reader on EIS](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#document-extraction-on-eis)).
 - 메타데이터는 `keyword`, `date` 필드로 따로 둡니다. 뒤에서 filter와 권한에 그대로 씁니다.
 - 본문은 `semantic_text` 필드와 Nori를 쓰는 `text` 필드에 같이 넣습니다. lexical과 semantic을 한 index에서 합치기 위해서입니다([hybrid](#hybrid-lexical과-semantic을-합치는-방법)).
 
@@ -173,7 +175,7 @@ EIS는 Elastic이 운영하는 GPU에서 embedding, rerank, LLM을 제공합니�
 
 - ECH 9.4 이후에 `inference_id` 없이 만든 `semantic_text`는 `.jina-embeddings-v5-text-small`을 씁니다. 기본 endpoint는 버전과 배포 형태마다 다르므로, 운영 index에는 `inference_id`를 항상 적습니다([08](../08-model-dependency/)).
 - v5 text small의 상태 표시는 문서마다 다릅니다. EIS 페이지는 Stack preview 9.4로, 모델 목록은 GA 9.3으로 적고 있고, lab(ECH 9.5.5)의 endpoint metadata는 `ga`였습니다. 도입할 때 해당 버전 문서로 다시 확인합니다.
-- 텍스트, 이미지, PDF를 한 vector 공간에 넣는 `jina-embeddings-v5-omni-small`, `jina-embeddings-v5-omni-nano`도 있습니다. Stack GA 9.3이고, `semantic_text`에는 9.4부터 텍스트만, 9.5부터 `semantic` 필드에 모든 형식을 넣을 수 있습니다([Jina v5 omni embedding models](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#jina-v5-omni-embedding-models)). 이 글은 텍스트 문서만 다뤄 쓰지 않았습니다.
+- 텍스트, 이미지, PDF를 한 vector 공간에 넣는 `jina-embeddings-v5-omni-small`, `jina-embeddings-v5-omni-nano`도 있습니다. Stack GA 9.3이고, `semantic_text`에는 9.4부터 텍스트만, 9.5부터 `semantic` 필드에 모든 형식을 넣을 수 있습니다([Jina v5 omni embedding models](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#jina-embeddings-v5-omni)). 이 글은 텍스트 문서만 다뤄 쓰지 않았습니다.
 - `dimensions`를 준 endpoint를 따로 만들면 더 짧은 vector를 받습니다. Jina v5는 앞쪽 차원에 정보가 몰리도록 학습된 모델이라 잘라 써도 성능이 덜 떨어집니다.
 
 ```json

@@ -15,6 +15,8 @@ sidebar:
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 9.5에서 활성화 방법이 바뀌어 버전별로 적었습니다.
 - Elasticsearch audit은 Elastic Cloud Hosted 9.5.5 lab에서 켜고 실제 event로 확인했습니다. `PUT _cluster/settings`로 audit을 켜고, Logs and metrics 전송 대상을 같은 deployment로 지정했습니다. 감사 query 네 개 모두 이 event로 돌려 봤습니다. 인증 실패는 Kibana 로그인 화면에서 비밀번호를 틀려 만들었습니다. Kibana audit은 켜지 않았습니다. 실행한 요청은 [`labs/access/03-audit-log.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console)에 있습니다.
+
+자체 구축용 [구독표](https://www.elastic.co/subscriptions)에서 Elasticsearch와 Kibana의 audit logging은 Basic에 포함되지 않습니다. ECH에서는 [배포별 활성화 절차](https://www.elastic.co/docs/deploy-manage/security/logging-configuration/enabling-audit-logs)와 실제 구독을 확인하세요.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -134,7 +136,7 @@ FROM logs-elasticsearch.audit-*
 
 `elasticsearch.audit.indices`는 요청 하나가 여러 index를 건드리면 값이 여러 개입니다. ES|QL은 따로 적지 않은 함수가 다중 값에 `null`을 돌려준다고 설명하므로([Multivalued fields](https://www.elastic.co/docs/reference/query-languages/esql/esql-multivalued-fields)), `MV_EXPAND`로 펼친 뒤 거릅니다.
 
-event 수를 그대로 세면 요청 수보다 훨씬 많이 나옵니다. Kibana에서 ES|QL query 하나를 실행하면 field 확인(`field_caps`, `resolve_fields`), shard 확인(`search_shards`), 데이터 조회(`esql/data`)가 각각 event를 남기고, 같은 동작이 REST와 transport 두 층에서 한 번씩 남기도 합니다. lab에서 한 사용자의 event는 170건이었지만 `request.id`로 묶으면 60건이었습니다. 그래서 요청 수는 `request.id`의 개수로 셉니다. `COUNT_DISTINCT`는 근사값이지만 기본 설정에서 3,000건 정도까지는 거의 정확합니다([COUNT_DISTINCT](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct)).
+event 수를 그대로 세면 요청 수보다 훨씬 많이 나옵니다. Kibana에서 ES|QL query 하나를 실행하면 field 확인(`field_caps`, `resolve_fields`), shard 확인(`search_shards`), 데이터 조회(`esql/data`)가 각각 event를 남기고, 같은 동작이 REST와 transport 두 층에서 한 번씩 남기도 합니다. lab에서 한 사용자의 event는 170건이었지만 `request.id`로 묶으면 60건이었습니다. 먼저 `request.id`가 없는 event를 따로 세세요. ID가 있는 범위에서만 고유 요청 수를 추정하고, 전수 감사에서는 원본 ID 목록과 대조하세요. `COUNT_DISTINCT`는 근사값이지만 기본 설정에서 3,000건 정도까지는 거의 정확합니다([COUNT_DISTINCT](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct)).
 
 ```sql
 // 권한 변경 기록(사용자, role, role mapping, API key)

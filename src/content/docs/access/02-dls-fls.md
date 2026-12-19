@@ -16,6 +16,8 @@ sidebar:
 - Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다([Controlling access at the document and field level](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)).
 - 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. lab의 syslog 200만 건을 reindex하며 `dept`(20개 부서), `grade`(5%가 `secret`), `owner`, `salary`, `ssn_masked` field를 붙인 index(`lab-acl`, shard 1개, segment 1개)를 썼습니다. 권한은 DLS, FLS를 건 API key로 바꿔 가며 같은 요청을 보냈습니다.
 - 실험 코드와 결과는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
+
+DLS와 FLS는 두 구독표에서 모두 Platinum과 Enterprise에 표시됩니다. 일반적인 role 기반 권한만으로 같은 제한이 적용되지는 않습니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)

@@ -17,6 +17,8 @@ sidebar:
 - Universal Alerting과 maintenance window의 Universal Alerting 적용은 Elastic Stack 9.6부터 GA입니다([Maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)).
 - Classic rule에는 connector를 붙이지 않았습니다. 그래서 Classic 쪽은 알림이 갔는지는 보지 못했고, 기록에 무엇이 남는지만 봤습니다.
 - 실험 코드와 결과는 [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)에 있습니다.
+
+점검 구간(Maintenance Windows)은 Platinum과 Enterprise에 표시됩니다. Universal Alerting에서 실제로 통지를 보내는 권한과 구별하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)

@@ -18,6 +18,8 @@ sidebar:
 - 실측은 Elastic Cloud Hosted 9.5.5에서 Kibana console proxy로 했습니다. 06의 문서 묶음과 질의 36개를 그대로 씁니다.
 - 실험 코드와 결과는 [`labs/search/model-dependency/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency)에 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 모델 전환과 복귀 시간, 검색 품질도 두 차례 확인했습니다.
+
+Elastic Inference Service는 Enterprise 항목입니다. 실제 모델과 리전 가용성은 대상 배포에서 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)
