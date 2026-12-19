@@ -1,7 +1,7 @@
 ---
 title: "Does a successful backup mean you can recover?"
 description: "Restore a backup and test for missing transactions, incorrect balances and failed new writes."
-translatedFrom: fb81a67ed42dfd1ff3f04e849c8e192460bb9e45
+translatedFrom: 1f83d4454757d55744ec49504dc7b09c4c0ccb20
 head:
   - tag: script
     attrs:
@@ -29,24 +29,27 @@ Last night’s backup succeeded. The restored database opens. Can the business r
 
 ## Conditions for the exercise
 
-<section id="decision-35" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Backup completed&quot;, &quot;Database opens&quot;, &quot;Reconcile and post&quot;]" data-outcomes="[&quot;Reopen&quot;, &quot;Keep offline&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-35" data-reasons="{&quot;A&quot;:&quot;Entries and balance match. A new transaction persisted.&quot;,&quot;B&quot;:&quot;A closing entry is missing. Restore a copy from the correct cutoff.&quot;,&quot;C&quot;:&quot;The entries match but the balance is 81 instead of 80.&quot;,&quot;D&quot;:&quot;Closing data matches but a new write failed.&quot;,&quot;E&quot;:&quot;The damaged copy cannot be opened. Restore again from the preserved backup.&quot;,&quot;F&quot;:&quot;The second restore passed the entry, balance and write checks.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Backup completed&quot;, &quot;Database opens&quot;, &quot;Reconcile and post&quot;]" data-outcomes="[&quot;Reopen&quot;, &quot;Keep offline&quot;, &quot;Unresolved&quot;]" data-start="1">
 
 **Do closing entries and the balance match, and does a new transaction persist?**
 
-This ledger needs two closing transactions and a balance of 80. After restore, compare the transaction list and balance independently. Post a test debit of 5. The last field shows whether the new entry and balance change persisted together. Require every check to reopen.
+Check both closing entries and a balance of 80. Before reopening for reads and writes, verify that a test debit of 5 and the new balance of 75 were saved together.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Complete close (A) | Backup ready 1 · Opens 1 · History matches 1 · Balance matches 1 · Test write 1 |
-| Early backup (B) | Backup ready 1 · Opens 1 · History matches 0 · Balance matches 0 · Test write 1 |
-| Incorrect balance (C) | Backup ready 1 · Opens 1 · History matches 1 · Balance matches 0 · Test write 1 |
-| Writes disabled (D) | Backup ready 1 · Opens 1 · History matches 1 · Balance matches 1 · Test write 0 |
-| Damaged copy (E) | Backup ready 1 · Opens 0 · History matches Unknown · Balance matches Unknown · Test write Unknown |
-| Clean retry (F) | Backup ready 1 · Opens 1 · History matches 1 · Balance matches 1 · Test write 1 |
+| Complete close (A) | Backup ready yes · Opens yes · History matches yes · Balance matches yes · Test write yes |
+| Early backup (B) | Backup ready yes · Opens yes · History matches no · Balance matches no · Test write yes |
+| Incorrect balance (C) | Backup ready yes · Opens yes · History matches yes · Balance matches no · Test write yes |
+| Writes disabled (D) | Backup ready yes · Opens yes · History matches yes · Balance matches yes · Test write no |
+| Damaged copy (E) | Backup ready yes · Opens no · History matches unknown · Balance matches unknown · Test write unknown |
+| Clean retry (F) | Backup ready yes · Opens yes · History matches yes · Balance matches yes · Test write yes |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -66,7 +69,7 @@ C contains both transactions but starts at 81 and ends at 76. The new write pres
 
 ## Follow-up exercise · Same balance and count, different transactions
 
-<section id="recheck-35" data-recheck="{&quot;methods&quot;:[&quot;Count, balance and write&quot;,&quot;Include individual entries&quot;],&quot;outcomes&quot;:[&quot;Ready&quot;,&quot;Hold&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Statement matches&quot;,&quot;inputs&quot;:&quot;First entry 100 · Second entry -20&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Restored entries 100, -20 · Balance 80 → 75&quot;,&quot;reference&quot;:&quot;Ready&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Offsetting errors&quot;,&quot;inputs&quot;:&quot;First entry 90 · Second entry -10&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Restored entries 90, -10 · Balance 80 → 75&quot;,&quot;reference&quot;:&quot;Hold&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Correct input repeated&quot;,&quot;inputs&quot;:&quot;First entry 100 · Second entry -20&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Restored entries 100, -20 · Balance 80 → 75&quot;,&quot;reference&quot;:&quot;Ready&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-35" data-recheck="{&quot;methods&quot;:[&quot;Count, balance and write&quot;,&quot;Include individual entries&quot;],&quot;outcomes&quot;:[&quot;Ready&quot;,&quot;Hold&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Statement matches&quot;,&quot;inputs&quot;:&quot;First entry 100 · Second entry -20&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Restored entries 100, -20 · Balance 80 → 75&quot;,&quot;reference&quot;:&quot;Ready&quot;,&quot;display&quot;:&quot;First entry 100 · Second entry -20&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Offsetting errors&quot;,&quot;inputs&quot;:&quot;First entry 90 · Second entry -10&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Restored entries 90, -10 · Balance 80 → 75&quot;,&quot;reference&quot;:&quot;Hold&quot;,&quot;display&quot;:&quot;First entry 90 · Second entry -10&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Correct input repeated&quot;,&quot;inputs&quot;:&quot;First entry 100 · Second entry -20&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Restored entries 100, -20 · Balance 80 → 75&quot;,&quot;reference&quot;:&quot;Ready&quot;,&quot;display&quot;:&quot;First entry 100 · Second entry -20&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
 Create a fresh file for each pair, back it up and restore to another file. The closing statement specifies +100 and −20. Check for two entries, a balance of 80 and a persisted debit of 5 leaving 75 after reopening. Then compare each closing amount.
 

@@ -1,7 +1,7 @@
 ---
 title: "When does a detection rule need a new test?"
 description: "Check how a workflow change, a missing field and stale exceptions affect the same detection."
-translatedFrom: fb81a67ed42dfd1ff3f04e849c8e192460bb9e45
+translatedFrom: 1f83d4454757d55744ec49504dc7b09c4c0ccb20
 head:
   - tag: script
     attrs:
@@ -29,25 +29,28 @@ No alerts arrived this month. Did violations stop? A transfer application change
 
 ## Conditions for the exercise
 
-<section id="decision-31" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Recent alert&quot;, &quot;Positive test&quot;, &quot;Full regression&quot;]" data-outcomes="[&quot;Keep&quot;, &quot;Revise and retest&quot;, &quot;Unresolved&quot;]" data-start="0">
+<section id="decision-31" data-reasons="{&quot;A&quot;:&quot;The rule distinguishes both tests and has valid exceptions despite a quiet period.&quot;,&quot;B&quot;:&quot;The missing destination hid the violation. Check field extraction.&quot;,&quot;C&quot;:&quot;Remove the expired exception and rerun the violation test.&quot;,&quot;D&quot;:&quot;The rule also flagged a newly authorized workflow.&quot;,&quot;E&quot;:&quot;Recover the exception approval before deciding.&quot;,&quot;F&quot;:&quot;After restoration only the violation triggered and exemptions are valid.&quot;,&quot;G&quot;:&quot;Both tests passed but an invalid exception remains.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Recent alert&quot;, &quot;Positive test&quot;, &quot;Full regression&quot;]" data-outcomes="[&quot;Keep&quot;, &quot;Revise and retest&quot;, &quot;Unresolved&quot;]" data-start="0">
 
 **Can the rule distinguish violations from legitimate work today, with every exemption justified?**
 
 The first table assumes test outcomes. The follow-up runs a local rule on parsed events. Required fields must arrive, a positive test must alert and a negative control must stay quiet. Active exemptions need valid justification. Recent alert counts are hypothetical context.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Quiet period (A) | Recent alerts 0 · Fields present 1 · Positive hit 1 · Negative quiet 1 · Exemptions valid 1 |
-| Changed field (B) | Recent alerts 0 · Fields present 0 · Positive hit 0 · Negative quiet 1 · Exemptions valid 1 |
-| Stale exception (C) | Recent alerts 8 · Fields present 1 · Positive hit 0 · Negative quiet 1 · Exemptions valid 0 |
-| New legitimate workflow (D) | Recent alerts 8 · Fields present 1 · Positive hit 1 · Negative quiet 0 · Exemptions valid 1 |
-| Exemption under review (E) | Recent alerts 1 · Fields present 1 · Positive hit 1 · Negative quiet 1 · Exemptions valid Unknown |
-| Retest after repair (F) | Recent alerts 1 · Fields present 1 · Positive hit 1 · Negative quiet 1 · Exemptions valid 1 |
-| Old exclusion found (G) | Recent alerts 1 · Fields present 1 · Positive hit 1 · Negative quiet 1 · Exemptions valid 0 |
+| Quiet period (A) | Recent alerts 0 · Fields present yes · Violation detected yes · No alert on normal test yes · Exemptions valid yes |
+| Changed field (B) | Recent alerts 0 · Fields present no · Violation detected no · No alert on normal test yes · Exemptions valid yes |
+| Stale exception (C) | Recent alerts 8 · Fields present yes · Violation detected no · No alert on normal test yes · Exemptions valid no |
+| New legitimate workflow (D) | Recent alerts 8 · Fields present yes · Violation detected yes · No alert on normal test no · Exemptions valid yes |
+| Exemption under review (E) | Recent alerts 1 · Fields present yes · Violation detected yes · No alert on normal test yes · Exemptions valid unknown |
+| Retest after repair (F) | Recent alerts 1 · Fields present yes · Violation detected yes · No alert on normal test yes · Exemptions valid yes |
+| Old exclusion found (G) | Recent alerts 1 · Fields present yes · Violation detected yes · No alert on normal test yes · Exemptions valid no |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -67,9 +70,9 @@ D has eight recent alerts and passes the positive test. Only the negative contro
 
 ## Follow-up exercise · Replaying the same events with a different field mapping
 
-<section id="recheck-31" data-recheck="{&quot;methods&quot;:[&quot;Quiet normal event&quot;,&quot;Fields and both events&quot;],&quot;outcomes&quot;:[&quot;Pass&quot;,&quot;Retest&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Original mapping&quot;,&quot;inputs&quot;:&quot;Extraction key dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Missing destinations 0 · Alert ID V&quot;,&quot;reference&quot;:&quot;Pass&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Wrong mapping&quot;,&quot;inputs&quot;:&quot;Extraction key recipient&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Missing destinations 2 · Alert ID None&quot;,&quot;reference&quot;:&quot;Retest&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Restored mapping&quot;,&quot;inputs&quot;:&quot;Extraction key dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Missing destinations 0 · Alert ID V&quot;,&quot;reference&quot;:&quot;Pass&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-31" data-recheck="{&quot;methods&quot;:[&quot;Quiet normal event&quot;,&quot;Fields and both events&quot;],&quot;outcomes&quot;:[&quot;Pass&quot;,&quot;Retest&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Original mapping&quot;,&quot;inputs&quot;:&quot;Extraction key dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Missing destinations 0 · Alert ID V&quot;,&quot;reference&quot;:&quot;Pass&quot;,&quot;display&quot;:&quot;Extraction key dest&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Wrong mapping&quot;,&quot;inputs&quot;:&quot;Extraction key recipient&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Missing destinations 2 · Alert ID None&quot;,&quot;reference&quot;:&quot;Retest&quot;,&quot;display&quot;:&quot;Extraction key recipient&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Restored mapping&quot;,&quot;inputs&quot;:&quot;Extraction key dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Missing destinations 0 · Alert ID V&quot;,&quot;reference&quot;:&quot;Pass&quot;,&quot;display&quot;:&quot;Extraction key dest&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
-Each replay reads the same two JSON lines. N has dest set to internal and V has dest set to external. Only the extraction key changes. A local SQLite query returns IDs whose destination is external. First check for a quiet normal event. Then require complete fields and exactly the alert V.
+The two JSON records store the destination in dest. Neither has a field called recipient. Normal event N goes to an internal address and violation V to an external one. Change only the field that feeds the SQLite check. First check for silence on N. Then require both fields to be populated and only V to trigger an alert.
 
 This separate set has 3 cases. IDs restart at A.
 

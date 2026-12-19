@@ -1,7 +1,7 @@
 ---
 title: "How can you demonstrate that a control worked last quarter?"
 description: "Reconcile the quarter-end screen with changes, exceptions and missing transaction records."
-translatedFrom: fb81a67ed42dfd1ff3f04e849c8e192460bb9e45
+translatedFrom: 1f83d4454757d55744ec49504dc7b09c4c0ccb20
 head:
   - tag: script
     attrs:
@@ -29,24 +29,27 @@ All approval rules are enabled at quarter end. A deployment failed in May and an
 
 ## Conditions for the exercise
 
-<section id="decision-36" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Quarter-end snapshot&quot;, &quot;Interval history&quot;, &quot;Reconcile outcomes&quot;]" data-outcomes="[&quot;Demonstrated&quot;, &quot;Mismatch&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-36" data-reasons="{&quot;A&quot;:&quot;April has a complete list and matching decisions and outcomes.&quot;,&quot;B&quot;:&quot;The rule was enabled at quarter end but no valid control covered the May outage.&quot;,&quot;C&quot;:&quot;The records agree after recovery. Assess the earlier outage separately.&quot;,&quot;D&quot;:&quot;Recover the records needed to check the early June population.&quot;,&quot;E&quot;:&quot;This check accepts an approved fallback. It cannot prove uninterrupted automation.&quot;,&quot;F&quot;:&quot;The late June retry conflicts with the decision. Reconcile the affected transaction.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;]}" data-methods="[&quot;Quarter-end snapshot&quot;, &quot;Interval history&quot;, &quot;Reconcile outcomes&quot;]" data-outcomes="[&quot;Demonstrated&quot;, &quot;Mismatch&quot;, &quot;Unresolved&quot;]" data-start="1">
 
 **Do decisions and outcomes agree for the interval?**
 
-Divide a fictional quarter into six nonoverlapping intervals. Require a valid policy or authorized fallback, a complete transaction list and consistent decisions and outcomes. Here, demonstrated means the records agree. The next test separately checks whether the decision was correct. Every row carries the same quarter-end snapshot in the first column.
+Check six intervals against one quarter-end snapshot. Each needs a valid policy or fallback, a complete order list and matching decisions and outcomes. The follow-up tests policy correctness.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| April operations (A) | Enabled at close 1 · Control valid then 1 · Complete list 1 · Outcomes match 1 |
-| May failed release (B) | Enabled at close 1 · Control valid then 0 · Complete list 1 · Outcomes match 0 |
-| May after recovery (C) | Enabled at close 1 · Control valid then 1 · Complete list 1 · Outcomes match 1 |
-| Early June log gap (D) | Enabled at close 1 · Control valid then 1 · Complete list Unknown · Outcomes match 1 |
-| June approved fallback (E) | Enabled at close 1 · Control valid then 1 · Complete list 1 · Outcomes match 1 |
-| Late June retry error (F) | Enabled at close 1 · Control valid then 1 · Complete list 1 · Outcomes match 0 |
+| April operations (A) | Enabled at close yes · Control valid then yes · Complete list yes · Decision matches outcome yes |
+| May failed release (B) | Enabled at close yes · Control valid then no · Complete list yes · Decision matches outcome no |
+| May after recovery (C) | Enabled at close yes · Control valid then yes · Complete list yes · Decision matches outcome yes |
+| Early June log gap (D) | Enabled at close yes · Control valid then yes · Complete list unknown · Decision matches outcome yes |
+| June approved fallback (E) | Enabled at close yes · Control valid then yes · Complete list yes · Decision matches outcome yes |
+| Late June retry error (F) | Enabled at close yes · Control valid then yes · Complete list yes · Decision matches outcome no |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
@@ -66,11 +69,11 @@ A, C and E have supporting evidence. B and F show discrepancies. D stays unresol
 
 ## Follow-up exercise · Two matching records can both be wrong
 
-<section id="recheck-36" data-recheck="{&quot;methods&quot;:[&quot;Decision and storage&quot;,&quot;Include expected decision&quot;],&quot;outcomes&quot;:[&quot;Supported&quot;,&quot;Mismatch&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Normal order&quot;,&quot;inputs&quot;:&quot;Amount 80 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Limit 100 · Expected → actual → saved · 1 → 1 → 1&quot;,&quot;reference&quot;:&quot;Supported&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Incorrect approval&quot;,&quot;inputs&quot;:&quot;Amount 120 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Limit 100 · Expected → actual → saved · 0 → 1 → 1&quot;,&quot;reference&quot;:&quot;Mismatch&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Correct denial&quot;,&quot;inputs&quot;:&quot;Amount 120 · Input approval 0 · Saved 0 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Limit 100 · Expected → actual → saved · 0 → 0 → 0&quot;,&quot;reference&quot;:&quot;Supported&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Approved but missing&quot;,&quot;inputs&quot;:&quot;Amount 80 · Input approval 1 · Saved 0 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Limit 100 · Expected → actual → saved · 1 → 1 → 0&quot;,&quot;reference&quot;:&quot;Mismatch&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;Invalid policy&quot;,&quot;inputs&quot;:&quot;Amount 80 · Input approval 1 · Saved 1 · Valid policy 0 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Limit 100 · Expected → actual → saved · 1 → 1 → 1&quot;,&quot;reference&quot;:&quot;Mismatch&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Decision missing&quot;,&quot;inputs&quot;:&quot;Amount 80 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 1 · Fallback limit 0&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Limit 100 · Expected → actual → saved · 1 → ? → 1&quot;,&quot;reference&quot;:&quot;Unresolved&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;Approved fallback&quot;,&quot;inputs&quot;:&quot;Amount 120 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Limit 150 · Expected → actual → saved · 1 → 1 → 1&quot;,&quot;reference&quot;:&quot;Supported&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;At limit&quot;,&quot;inputs&quot;:&quot;Amount 100 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Limit 100 · Expected → actual → saved · 1 → 1 → 1&quot;,&quot;reference&quot;:&quot;Supported&quot;}},&quot;start&quot;:&quot;B&quot;}">
+<section id="recheck-36" data-recheck="{&quot;methods&quot;:[&quot;Decision and storage&quot;,&quot;Include expected decision&quot;],&quot;outcomes&quot;:[&quot;Supported&quot;,&quot;Mismatch&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Normal order&quot;,&quot;inputs&quot;:&quot;Amount 80 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;The order was approved and saved within the limit.&quot;,&quot;reference&quot;:&quot;Supported&quot;,&quot;display&quot;:&quot;Amount 80 · Allow decision yes · Saved yes · Valid policy yes · Limit 100&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Incorrect approval&quot;,&quot;inputs&quot;:&quot;Amount 120 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;An order for 120 was approved and saved despite the limit of 100.&quot;,&quot;reference&quot;:&quot;Mismatch&quot;,&quot;display&quot;:&quot;Amount 120 · Allow decision yes · Saved yes · Valid policy yes · Limit 100&quot;,&quot;target&quot;:&quot;0&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Correct denial&quot;,&quot;inputs&quot;:&quot;Amount 120 · Input approval 0 · Saved 0 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;The excess was denied and never saved.&quot;,&quot;reference&quot;:&quot;Supported&quot;,&quot;display&quot;:&quot;Amount 120 · Allow decision no · Saved no · Valid policy yes · Limit 100&quot;,&quot;target&quot;:&quot;1&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Approved but missing&quot;,&quot;inputs&quot;:&quot;Amount 80 · Input approval 1 · Saved 0 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;The approved order was not saved.&quot;,&quot;reference&quot;:&quot;Mismatch&quot;,&quot;display&quot;:&quot;Amount 80 · Allow decision yes · Saved no · Valid policy yes · Limit 100&quot;,&quot;target&quot;:&quot;0&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;Invalid policy&quot;,&quot;inputs&quot;:&quot;Amount 80 · Input approval 1 · Saved 1 · Valid policy 0 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;The policy was invalid at the time.&quot;,&quot;reference&quot;:&quot;Mismatch&quot;,&quot;display&quot;:&quot;Amount 80 · Allow decision yes · Saved yes · Valid policy no · Limit 100&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Decision missing&quot;,&quot;inputs&quot;:&quot;Amount 80 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 1 · Fallback limit 0&quot;,&quot;before&quot;:&quot;?&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;The missing decision cannot be linked to the order.&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Amount 80 · Decision record missing · Saved yes · Valid policy yes · Limit 100&quot;,&quot;target&quot;:&quot;?&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;Approved fallback&quot;,&quot;inputs&quot;:&quot;Amount 120 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;The approved limit of 150 covers 120.&quot;,&quot;reference&quot;:&quot;Supported&quot;,&quot;display&quot;:&quot;Amount 120 · Allow decision yes · Saved yes · Valid policy yes · Limit 150&quot;,&quot;target&quot;:&quot;1&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;At limit&quot;,&quot;inputs&quot;:&quot;Amount 100 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;The limit includes 100.&quot;,&quot;reference&quot;:&quot;Supported&quot;,&quot;display&quot;:&quot;Amount 100 · Allow decision yes · Saved yes · Valid policy yes · Limit 100&quot;,&quot;target&quot;:&quot;1&quot;}},&quot;start&quot;:&quot;B&quot;}">
 
-Each interval has one order. Orders, policies, decisions and final states occupy separate tables. Require a valid policy. Allow up to 100, or 150 only under G’s approved fallback. First compare decisions with storage. Then recalculate the expected decision from the amount. A missing flag removes the decision record regardless of its input value.
+This separate set has eight new intervals with one order each. Orders, policies, decisions and final states occupy separate tables. Require a valid policy. Allow up to 100, or 150 only under G’s approved fallback. First compare decisions with storage. Then recalculate the expected decision from the amount. A missing decision leaves the outcome unresolved.
 
-This separate set has 8 cases. IDs restart at A. For flags, 1 means yes, 0 means no and ? means unknown.
+This separate set has 8 cases. IDs restart at A.
 
 **Decision and storage → Include expected decision**
 
@@ -81,14 +84,14 @@ This separate set has 8 cases. IDs restart at A. For flags, 1 means yes, 0 means
 
 | Case | Inputs | Results in order |
 | --- | --- | --- |
-| A · Normal order | Amount 80 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 0 | Supported → Supported |
-| B · Incorrect approval | Amount 120 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 0 | Supported → Mismatch |
-| C · Correct denial | Amount 120 · Input approval 0 · Saved 0 · Valid policy 1 · Decision missing 0 · Fallback limit 0 | Supported → Supported |
-| D · Approved but missing | Amount 80 · Input approval 1 · Saved 0 · Valid policy 1 · Decision missing 0 · Fallback limit 0 | Mismatch → Mismatch |
-| E · Invalid policy | Amount 80 · Input approval 1 · Saved 1 · Valid policy 0 · Decision missing 0 · Fallback limit 0 | Mismatch → Mismatch |
-| F · Decision missing | Amount 80 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 1 · Fallback limit 0 | Unresolved → Unresolved |
-| G · Approved fallback | Amount 120 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 1 | Supported → Supported |
-| H · At limit | Amount 100 · Input approval 1 · Saved 1 · Valid policy 1 · Decision missing 0 · Fallback limit 0 | Supported → Supported |
+| A · Normal order | Amount 80 · Allow decision yes · Saved yes · Valid policy yes · Limit 100 | Supported → Supported |
+| B · Incorrect approval | Amount 120 · Allow decision yes · Saved yes · Valid policy yes · Limit 100 | Supported → Mismatch |
+| C · Correct denial | Amount 120 · Allow decision no · Saved no · Valid policy yes · Limit 100 | Supported → Supported |
+| D · Approved but missing | Amount 80 · Allow decision yes · Saved no · Valid policy yes · Limit 100 | Mismatch → Mismatch |
+| E · Invalid policy | Amount 80 · Allow decision yes · Saved yes · Valid policy no · Limit 100 | Mismatch → Mismatch |
+| F · Decision missing | Amount 80 · Decision record missing · Saved yes · Valid policy yes · Limit 100 | Unresolved → Unresolved |
+| G · Approved fallback | Amount 120 · Allow decision yes · Saved yes · Valid policy yes · Limit 150 | Supported → Supported |
+| H · At limit | Amount 100 · Allow decision yes · Saved yes · Valid policy yes · Limit 100 | Supported → Supported |
 
 </details>
 

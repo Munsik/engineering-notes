@@ -1,7 +1,7 @@
 ---
 title: "When does a security exception become a risk?"
 description: "Identify when an exception must stop before expiry and what a renewal requires."
-translatedFrom: 5d41c848217e79ca4620d513ea39cee42bd38620
+translatedFrom: 1f83d4454757d55744ec49504dc7b09c4c0ccb20
 head:
   - tag: script
     attrs:
@@ -25,26 +25,29 @@ A temporary overnight export requires reconciliation the next morning. Three day
 
 ## Conditions for the exercise
 
-<section id="decision-32" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Deadline&quot;, &quot;Scope and safeguard&quot;, &quot;Review renewals&quot;]" data-outcomes="[&quot;Apply exception&quot;, &quot;Use standard control&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-32" data-reasons="{&quot;A&quot;:&quot;Scope, deadline and reconciliation are verified for the initial grant.&quot;,&quot;B&quot;:&quot;The reconciliation record is missing. Ask the owner to verify completion.&quot;,&quot;C&quot;:&quot;The required reconciliation was skipped.&quot;,&quot;D&quot;:&quot;The grant has expired.&quot;,&quot;E&quot;:&quot;The renewal lacked a fresh review.&quot;,&quot;F&quot;:&quot;Renewal, scope and the additional safeguard were verified.&quot;,&quot;G&quot;:&quot;The expanded scope exceeds the exception.&quot;,&quot;H&quot;:&quot;Recovered evidence confirms reconciliation.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Deadline&quot;, &quot;Scope and safeguard&quot;, &quot;Review renewals&quot;]" data-outcomes="[&quot;Apply exception&quot;, &quot;Use standard control&quot;, &quot;Unresolved&quot;]" data-start="1">
 
 **Are the scope, deadline, safeguards and any required renewal review verified?**
 
-Apply the exception only within scope, before expiry and with a verified compensating control. Renewals require a fresh review of the reason. The renewal review field is unused for an initial grant. Zero remaining days means expired.
+This exception requires a ledger check the next day. Verify the scope, the remaining time and the check itself. Review the reason again on renewal. Initial grants need no renewal review. Zero days left means expired.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| Initial approval (A) | Days left 3 · In scope 1 · Safeguard verified 1 · Renewals 0 · Reviewed Unknown |
-| Missing review log (B) | Days left 3 · In scope 1 · Safeguard verified Unknown · Renewals 0 · Reviewed Unknown |
-| Review skipped (C) | Days left 3 · In scope 1 · Safeguard verified 0 · Renewals 0 · Reviewed Unknown |
-| Renewal expired (D) | Days left 0 · In scope 1 · Safeguard verified 1 · Renewals 1 · Reviewed 1 |
-| Automatic renewal (E) | Days left 5 · In scope 1 · Safeguard verified 1 · Renewals 3 · Reviewed 0 |
-| Reviewed renewal (F) | Days left 5 · In scope 1 · Safeguard verified 1 · Renewals 3 · Reviewed 1 |
-| Scope expanded (G) | Days left 5 · In scope 0 · Safeguard verified 1 · Renewals 1 · Reviewed 1 |
-| Log recovered (H) | Days left 2 · In scope 1 · Safeguard verified 1 · Renewals 0 · Reviewed Unknown |
+| Initial approval (A) | Days left 3 · In scope yes · Safeguard verified yes · Renewals 0 · Reviewed unknown |
+| Missing review log (B) | Days left 3 · In scope yes · Safeguard verified unknown · Renewals 0 · Reviewed unknown |
+| Review skipped (C) | Days left 3 · In scope yes · Safeguard verified no · Renewals 0 · Reviewed unknown |
+| Renewal expired (D) | Days left 0 · In scope yes · Safeguard verified yes · Renewals 1 · Reviewed yes |
+| Automatic renewal (E) | Days left 5 · In scope yes · Safeguard verified yes · Renewals 3 · Reviewed no |
+| Reviewed renewal (F) | Days left 5 · In scope yes · Safeguard verified yes · Renewals 3 · Reviewed yes |
+| Scope expanded (G) | Days left 5 · In scope no · Safeguard verified yes · Renewals 1 · Reviewed yes |
+| Log recovered (H) | Days left 2 · In scope yes · Safeguard verified yes · Renewals 0 · Reviewed unknown |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 

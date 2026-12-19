@@ -1,7 +1,7 @@
 ---
 title: "Is revoking access enough after a file has been shared?"
 description: "Trace existing copies and onward sharing after closing a link."
-translatedFrom: 5d41c848217e79ca4620d513ea39cee42bd38620
+translatedFrom: 1f83d4454757d55744ec49504dc7b09c4c0ccb20
 head:
   - tag: script
     attrs:
@@ -25,25 +25,28 @@ A shared link sent to the wrong recipient has been disabled. The recipient downl
 
 ## Conditions for the exercise
 
-<section id="decision-33" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;]}" data-methods="[&quot;Link only&quot;, &quot;First copy&quot;, &quot;Follow the chain&quot;]" data-outcomes="[&quot;Close known scope&quot;, &quot;Continue response&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-33" data-reasons="{&quot;A&quot;:&quot;The link is closed with no known download or onward transfer.&quot;,&quot;B&quot;:&quot;A downloaded copy remains. Verify its disposition with the recipient.&quot;,&quot;C&quot;:&quot;Follow up with the additional recipient.&quot;,&quot;D&quot;:&quot;Recover the recipient list to verify further sharing.&quot;,&quot;E&quot;:&quot;Known copies and downstream recipients have been addressed.&quot;,&quot;F&quot;:&quot;The original link is active again. Restrict access first.&quot;,&quot;G&quot;:&quot;Recover download history to establish whether a copy exists.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;]}" data-methods="[&quot;Link only&quot;, &quot;First copy&quot;, &quot;Follow the chain&quot;]" data-outcomes="[&quot;Close known scope&quot;, &quot;Continue response&quot;, &quot;Unresolved&quot;]" data-start="1">
 
 **Is the link closed with all known copies and recipients accounted for?**
 
 Decide whether work on the known distribution chain can close. Require link revocation, resolved known copies and completed follow-up for downstream recipients. A confirmed absence of copies needs no deletion. A verified absence of further recipients satisfies follow-up.
 
-Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
 
 | Case | Available evidence |
 | --- | --- |
-| No download (A) | Revoked 1 · Copied 0 · Copy resolved Unknown · Follow-up complete 1 |
-| Local copy remains (B) | Revoked 1 · Copied 1 · Copy resolved 0 · Follow-up complete 1 |
-| Forward unresolved (C) | Revoked 1 · Copied 1 · Copy resolved 1 · Follow-up complete 0 |
-| Recipient list missing (D) | Revoked 1 · Copied 1 · Copy resolved 1 · Follow-up complete Unknown |
-| Follow-up complete (E) | Revoked 1 · Copied 1 · Copy resolved 1 · Follow-up complete 1 |
-| Link reopened (F) | Revoked 0 · Copied 1 · Copy resolved 1 · Follow-up complete 1 |
-| Download log unavailable (G) | Revoked 1 · Copied Unknown · Copy resolved 0 · Follow-up complete 1 |
+| No download (A) | Revoked yes · Copied no · Copy resolved unknown · Follow-up complete yes |
+| Local copy remains (B) | Revoked yes · Copied yes · Copy resolved no · Follow-up complete yes |
+| Forward unresolved (C) | Revoked yes · Copied yes · Copy resolved yes · Follow-up complete no |
+| Recipient list missing (D) | Revoked yes · Copied yes · Copy resolved yes · Follow-up complete unknown |
+| Follow-up complete (E) | Revoked yes · Copied yes · Copy resolved yes · Follow-up complete yes |
+| Link reopened (F) | Revoked no · Copied yes · Copy resolved yes · Follow-up complete yes |
+| Download log unavailable (G) | Revoked yes · Copied unknown · Copy resolved no · Follow-up complete yes |
 
-<div class="not-content" data-console data-pagefind-ignore>The table below also shows the recorded results.</div>
+</details>
 
 </section>
 
