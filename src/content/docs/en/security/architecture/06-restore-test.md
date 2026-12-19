@@ -1,8 +1,12 @@
 ---
 title: "Does a successful backup mean you can recover?"
 description: "Restore a backup and test for missing transactions, incorrect balances and failed new writes."
-translatedFrom: 5d41c848217e79ca4620d513ea39cee42bd38620
+translatedFrom: bf0ff273a6375be4d68f609b622d4c239c2fcb44
 head:
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
   - tag: script
     attrs:
       type: module
@@ -21,7 +25,7 @@ related:
 
 Last night’s backup succeeded. The restored database opens. Can the business reopen if the last transaction is missing or a new order cannot be recorded?
 
-[Try the cases](#decision-35) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json)
+[Try the cases](#decision-35) · [Follow-up exercise](#recheck-35) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json)
 
 ## Conditions for the exercise
 
@@ -60,6 +64,35 @@ Five archives supported six restore attempts, including one retry. Five restored
 
 C contains both transactions but starts at 81 and ends at 76. The new write preserves the error. D has the right closing records but rejects the debit, leaving 80. A damaged working copy in E prevented reconciliation altogether.
 
+## Follow-up exercise · Same balance and count, different transactions
+
+<section id="recheck-35" data-recheck="{&quot;methods&quot;:[&quot;Count, balance and write&quot;,&quot;Include individual entries&quot;],&quot;outcomes&quot;:[&quot;Ready&quot;,&quot;Hold&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Statement matches&quot;,&quot;inputs&quot;:&quot;First entry 100 · Second entry -20&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Restored entries 100, -20 · Balance 80 → 75&quot;,&quot;reference&quot;:&quot;Ready&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Offsetting errors&quot;,&quot;inputs&quot;:&quot;First entry 90 · Second entry -10&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Restored entries 90, -10 · Balance 80 → 75&quot;,&quot;reference&quot;:&quot;Hold&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Correct input repeated&quot;,&quot;inputs&quot;:&quot;First entry 100 · Second entry -20&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Restored entries 100, -20 · Balance 80 → 75&quot;,&quot;reference&quot;:&quot;Ready&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+Create a fresh file for each pair, back it up and restore to another file. The closing statement specifies +100 and −20. Check for two entries, a balance of 80 and a persisted debit of 5 leaving 75 after reopening. Then compare each closing amount.
+
+This separate set has 3 cases. IDs restart at A.
+
+**Count, balance and write → Include individual entries**
+
+<div class="not-content" data-replay data-pagefind-ignore>Expand the table below to see the inputs and results.</div>
+
+<details>
+<summary>All additional inputs and both results</summary>
+
+| Case | Inputs | Results in order |
+| --- | --- | --- |
+| A · Statement matches | First entry 100 · Second entry -20 | Ready → Ready |
+| B · Offsetting errors | First entry 90 · Second entry -10 | Ready → Hold |
+| C · Correct input repeated | First entry 100 · Second entry -20 | Ready → Ready |
+
+</details>
+
+</section>
+
+The +90 and −10 in B still total 80. The test entry persisted and the reopened balance was 75. All three trials passed the first check. Comparing individual amounts held back B alone.
+
+These trials are separate from the six earlier attempts. C repeats the correct input as a control. Compare the restore with a separately held closing statement, then check the actual time and data loss objectives.
+
 ## Applying the decision
 
 ```mermaid
@@ -89,3 +122,7 @@ We ran the file-based restore suite twice. At the end of each run, we checked th
 [restore.py](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/restore.py) · [README](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/README.md) · [CSV 1](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/restore1.csv) · [CSV 2](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/restore2.csv)
 
 [SQLite Online Backup API](https://www.sqlite.org/backup.html) · [Python 3.12 Connection.backup](https://docs.python.org/3.12/library/sqlite3.html#sqlite3.Connection.backup)
+
+Two fresh processes produced identical additional records. The controls replay those observations.
+
+[Protocol](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/README.md) · [Runner](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/replay.py) · [Inputs](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/35/plan.json) · [Reference](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/35/expected.json) · [Run 1](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/35/run1.json) · [Run 2](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/35/run2.json) · [Trial code](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/35/trial.py)

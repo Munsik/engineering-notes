@@ -1,8 +1,12 @@
 ---
 title: "When does a detection rule need a new test?"
 description: "Check how a workflow change, a missing field and stale exceptions affect the same detection."
-translatedFrom: 5d41c848217e79ca4620d513ea39cee42bd38620
+translatedFrom: bf0ff273a6375be4d68f609b622d4c239c2fcb44
 head:
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
   - tag: script
     attrs:
       type: module
@@ -21,7 +25,7 @@ related:
 
 No alerts arrived this month. Did violations stop? A transfer application changed and its old destination field went blank. Can the rule stay in service next quarter?
 
-[Try the cases](#decision-31) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/plan.json)
+[Try the cases](#decision-31) · [Follow-up exercise](#recheck-31) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/plan.json)
 
 ## Conditions for the exercise
 
@@ -29,7 +33,7 @@ No alerts arrived this month. Did violations stop? A transfer application change
 
 **Can the rule distinguish violations from legitimate work today, with every exemption justified?**
 
-Each row represents a test suite before redeployment. Required fields must arrive, a positive test must alert and a negative control must stay quiet. Active exemptions need valid justification. Recent alert counts are hypothetical context.
+The first table assumes test outcomes. The follow-up runs a local rule on parsed events. Required fields must arrive, a positive test must alert and a negative control must stay quiet. Active exemptions need valid justification. Recent alert counts are hypothetical context.
 
 Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
 
@@ -57,9 +61,38 @@ Each rule ran on the same 7 synthetic cases. Read each row separately. The last 
 | Positive test | Keep 5 · Revise and retest 2 · Unresolved 0 | D, E, G |
 | Full regression | Keep 2 · Revise and retest 4 · Unresolved 1 | None |
 
-Replay the same violation in the two periods with no live alerts (A and B). It triggers an alert in A. In B the rule cannot read the destination and stays quiet. The live counts alone look identical.
+Assume a hit in A and a miss with a missing destination in B. These assigned outcomes alone cannot establish causality. The live counts alone look identical.
 
 D has eight recent alerts and passes the positive test. Only the negative control reveals that newly authorized work triggers an alert too. G passes both tests while retaining an obsolete exclusion.
+
+## Follow-up exercise · Replaying the same events with a different field mapping
+
+<section id="recheck-31" data-recheck="{&quot;methods&quot;:[&quot;Quiet normal event&quot;,&quot;Fields and both events&quot;],&quot;outcomes&quot;:[&quot;Pass&quot;,&quot;Retest&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Original mapping&quot;,&quot;inputs&quot;:&quot;Extraction key dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Missing destinations 0 · Alert ID V&quot;,&quot;reference&quot;:&quot;Pass&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Wrong mapping&quot;,&quot;inputs&quot;:&quot;Extraction key recipient&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Missing destinations 2 · Alert ID None&quot;,&quot;reference&quot;:&quot;Retest&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Restored mapping&quot;,&quot;inputs&quot;:&quot;Extraction key dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Missing destinations 0 · Alert ID V&quot;,&quot;reference&quot;:&quot;Pass&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+Each replay reads the same two JSON lines. N has dest set to internal and V has dest set to external. Only the extraction key changes. A local SQLite query returns IDs whose destination is external. First check for a quiet normal event. Then require complete fields and exactly the alert V.
+
+This separate set has 3 cases. IDs restart at A.
+
+**Quiet normal event → Fields and both events**
+
+<div class="not-content" data-replay data-pagefind-ignore>Expand the table below to see the inputs and results.</div>
+
+<details>
+<summary>All additional inputs and both results</summary>
+
+| Case | Inputs | Results in order |
+| --- | --- | --- |
+| A · Original mapping | Extraction key dest | Pass → Pass |
+| B · Wrong mapping | Extraction key recipient | Pass → Retest |
+| C · Restored mapping | Extraction key dest | Pass → Pass |
+
+</details>
+
+</section>
+
+A returned V. Reading the absent recipient field in B produced two missing destinations and zero alerts. Restoring dest in C brought V back. N remained quiet throughout.
+
+This isolates one mapping change in a local SQL rule. Stale exclusions require a separate test. Before rollout, compare both event IDs and verify delivery through the real alerting path.
 
 ## Applying the decision
 
@@ -84,3 +117,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-7, SI-4, CM-3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+
+Two fresh processes produced identical additional records. The controls replay those observations.
+
+[Protocol](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/README.md) · [Runner](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/replay.py) · [Inputs](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/plan.json) · [Reference](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/expected.json) · [Run 1](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/run1.json) · [Run 2](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/run2.json) · [Trial code](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/trial.py) · [Source events](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/events.jsonl)

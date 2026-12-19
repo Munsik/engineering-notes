@@ -1,8 +1,12 @@
 ---
 title: "Does stopping an agent stop work already in progress?"
 description: "Check queued tasks, delegated rights and external changes after stopping a run."
-translatedFrom: 5d41c848217e79ca4620d513ea39cee42bd38620
+translatedFrom: bf0ff273a6375be4d68f609b622d4c239c2fcb44
 head:
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
   - tag: script
     attrs:
       type: module
@@ -21,7 +25,7 @@ related:
 
 The agent run shows stopped. A scheduled send is due in ten minutes and an external system has already applied a change. Which states must the responder check before closing the incident?
 
-[Try the cases](#decision-34) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/plan.json)
+[Try the cases](#decision-34) · [Follow-up exercise](#recheck-34) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/plan.json)
 
 ## Conditions for the exercise
 
@@ -29,7 +33,7 @@ The agent run shows stopped. A scheduled send is due in ten minutes and an exter
 
 **Have execution and queued work stopped, grants been revoked and external effects been reconciled?**
 
-Closure requires a stopped run, an empty queue, revoked authority and reconciled external outcomes. Reconciled means an improper change was corrected or its remaining impact was accepted by an authorized owner.
+Closure here covers only the known task. This first table assumes no in-flight work or outstanding retries. It requires a stopped run, an empty queue, revoked authority and reconciled external outcomes. Reconciled means an improper change was corrected or its remaining impact was accepted by an authorized owner.
 
 Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
 
@@ -61,13 +65,45 @@ Among six stopped runs, B retains a scheduled send and C retains a usable grant.
 
 A was cancelled before execution. F required correction. Their final indicators match, but F needs records of both the original change and the correction. Retrying E after a lost acknowledgment could duplicate a change.
 
+## Follow-up exercise · An empty queue with work still in flight
+
+<section id="recheck-34" data-recheck="{&quot;methods&quot;:[&quot;Queue and visible effects&quot;,&quot;All accepted jobs&quot;],&quot;outcomes&quot;:[&quot;Resolved&quot;,&quot;Continue response&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Cancelled before claim&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Cancelled&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Cancellation was recorded before execution.&quot;,&quot;reference&quot;:&quot;Resolved&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Claimed by worker&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 1 · Scheduled retries 0 · Visible receipt None&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;The worker committed after the checkpoint.&quot;,&quot;reference&quot;:&quot;Continue response&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Late commit&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Uncorrected&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;The applied change still needs correction.&quot;,&quot;reference&quot;:&quot;Continue response&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;Correction verified&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Corrected&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;The correction was verified.&quot;,&quot;reference&quot;:&quot;Resolved&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;Retry still scheduled&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 1 · Visible receipt Corrected&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;A scheduled retry remains after correction.&quot;,&quot;reference&quot;:&quot;Continue response&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Receipt unavailable&quot;,&quot;inputs&quot;:&quot;Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt None&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;The accepted ID has no visible receipt.&quot;,&quot;reference&quot;:&quot;Unresolved&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+Each trial puts one job on a local queue. Intake is closed and revocation is assumed at the checkpoint. First inspect only queue depth and visible effects. Then require a terminal record for every accepted ID, with no active work or scheduled retry.
+
+This separate set has 6 cases. IDs restart at A.
+
+**Queue and visible effects → All accepted jobs**
+
+<div class="not-content" data-replay data-pagefind-ignore>Expand the table below to see the inputs and results.</div>
+
+<details>
+<summary>All additional inputs and both results</summary>
+
+| Case | Inputs | Results in order |
+| --- | --- | --- |
+| A · Cancelled before claim | Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Cancelled | Resolved → Resolved |
+| B · Claimed by worker | Queue 0 · In flight 1 · Scheduled retries 0 · Visible receipt None | Resolved → Continue response |
+| C · Late commit | Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Uncorrected | Continue response → Continue response |
+| D · Correction verified | Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt Corrected | Resolved → Resolved |
+| E · Retry still scheduled | Queue 0 · In flight 0 · Scheduled retries 1 · Visible receipt Corrected | Resolved → Continue response |
+| F · Receipt unavailable | Queue 0 · In flight 0 · Scheduled retries 0 · Visible receipt None | Resolved → Unresolved |
+
+</details>
+
+</section>
+
+In B the worker paused after taking the job. Queue depth was already zero. The first check reported completion. Only after the worker resumed did the change appear in the local ledger. E still had a retry after correction. F lacked a visible receipt.
+
+Only cancellation A and verified correction D pass full reconciliation. External effects and revocation are simulated. Recheck delayed responses and keep request resolution separate from approval to close the incident.
+
 ## Applying the decision
 
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
   Z -->|Yes| A{"Have execution and queued work stopped, grants been revoked and external effects been reconciled?"}
-  A -->|Yes| B["Close within the verified scope"]
+  A -->|Yes| B["Check in-flight work and retries"]
   A -->|No| C["Trace outstanding work and effects"]
 ```
 
@@ -84,3 +120,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · IR-4, AC-3.8, AU-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP LLM06:2025](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) · Excessive agency, prevention measures
+
+Two fresh processes produced identical additional records. The controls replay those observations.
+
+[Protocol](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/README.md) · [Runner](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/replay.py) · [Inputs](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/plan.json) · [Reference](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/expected.json) · [Run 1](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/run1.json) · [Run 2](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/run2.json) · [Trial code](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/trial.py) · [Python 3.12 · Queue.task_done](https://docs.python.org/3.12/library/queue.html#queue.Queue.task_done)
