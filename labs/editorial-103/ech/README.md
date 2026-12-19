@@ -15,3 +15,16 @@ To repeat on a disposable three-hot-node lab, use `python3 requests.py notes-tes
 5. Remove only the exact disposable names created for this run. Confirm no matching shards remain and health is green. No cluster setting changes are needed.
 
 [Reindex](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) · [Multi search](https://www.elastic.co/docs/api/elasticsearch/operation/operation-msearch) · [Indexing](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed) · [Search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)
+
+## Reversing the order on each node with 100,000 documents
+
+The first run won all four pairs in the smaller trial. The same node held the single primary both times that condition ran first. Separating the search phases also matters. Batch medians with zero and two replicas were 40 and 34 ms before the swap, then 33.5 and 34 ms after it. The pooled difference was not consistent across phases.
+
+[The follow-up](crossover.json) used new input and new indices. Node labels A, B and C apply only within this series. Print each stage with a command such as `python3 crossover.py notes-test-abcdefgh preflight`. Replace the example suffix and use a different prefix from the first trial. The script only prints requests.
+
+1. Run `preflight`. Require no conflicting names, green health, no relocating, initializing or unassigned shards and three hot nodes with spare resources. Stop on any failed request. Substitute actual node names into `create --nodes A B C`. Check placement of 31 primaries across 15 test indices.
+2. Run `input1`, `input2` and `input3` once each. The three stages send 8, 16 and 16 requests with 2,500 documents each. Verify no errors, 100,000 documents, minimum 0, maximum 99,999 and sum 4,999,950,000.
+3. Exclude both `warm` runs. In `first` and `second`, place the single primary on A, B then C. Reverse the order of the two conditions at each node. Both source and targets use zero replicas and disabled periodic refresh on disposable data. Read in batches of 500 with three slices. Require 100,000 creations per run without failures, conflicts, retries or timeouts.
+4. Run `verify` to check statistics and placement for all 15 indices. Clean up only the exact names created for the run, then check remaining indices and health with `after`. Run `python3 -B check.py` to compare both series of recorded response fields to the articles.
+
+Median rates were 111,984 documents/s for one primary and 110,134 for three. Three won twice against a single primary on A, once on B and neither time on C. There was only one pair per node and order. CPU and heap readings are snapshots around each block. Merge counts are cumulative at verification. They cannot attribute differences to node capacity or merges. Counts and sums do not prove sequence identity. The [delivery study](../delivery/) checks individual records separately.

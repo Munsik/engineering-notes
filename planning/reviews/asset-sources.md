@@ -7,6 +7,16 @@
 - PNG 3개와 SVG 2개도 원본과 작성 경위 확인 대상이다. [저장소 고지](../../LICENSE)의 본문 범위는 `src/content/`다. `src/assets/`의 그림을 본문과 동일하게 재허락한다는 표시는 추가하지 않았다. 기존 저작권자 표기도 그대로 두었다.
 - 아래는 출처 추적 기록이다. 직무저작물 여부와 회사·제삼자의 개별 허락은 확인할 자료가 없어 미결이다. [검토 기준](../ARTICLE-CHECKLIST.md)과 [글별 대조](sources-103.md)를 함께 본다.
 
+## 삭제 전 캡처 기록에서 확인한 범위
+
+Git 이력에 남은 캡처 문서 세 개에서 현재 파일명 37개를 찾았다. 제작 지시와 촬영 기록을 구분했다. 파일명 일치만으로 지시를 모두 따랐는지나 공개 허가를 받았는지 확인할 수 없다.
+
+- [수집 지시서](https://github.com/Munsik/engineering-notes/blob/0bca17ceae3302ac1d938895f161b3ac33f3c745/planning/captures/ingest.md)에 현재 7개 중 7개가 나온다. 합성 syslog와 Agent 자체 모니터링을 사용하고 고객명과 실제 호스트를 제외하라는 지시가 있다.
+- [변경 관리 지시서](https://github.com/Munsik/engineering-notes/blob/b2cd97dac41ec9a5f3a449725fe3393f9d1e8039/planning/captures/change-captures.md)에 17개 중 17개가 나온다. 실습용 객체 이름을 쓰고 개인정보를 확인하라는 지시가 있다.
+- [검색 촬영 기록](https://github.com/Munsik/engineering-notes/blob/b2cd97dac41ec9a5f3a449725fe3393f9d1e8039/planning/captures/search-captures.md)에 18개 중 13개가 나온다. 2026년 11월 29일 ECH 9.5.5 실습 화면에서 노드 식별자를 가렸다고 기록했다. 나머지 5개에 이 기록을 적용하지 않는다.
+
+## 파일별 대조
+
 | 파일 | 경로의 첫 기록 | 현재와 비교 | 글 |
 | --- | --- | --- | --- |
 | [access/api-keys-lab.jpg](../../src/assets/access/api-keys-lab.jpg) | [60e75d6](https://github.com/Munsik/engineering-notes/blob/60e75d6b21c71ec145c0ad1c0444da726af9f098/src/assets/access/api-keys-lab.jpg) | 동일 | access 04 [한](../../src/content/docs/access/04-api-keys.md) [영](../../src/content/docs/en/access/04-api-keys.md) |

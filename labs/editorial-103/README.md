@@ -2,6 +2,20 @@
 
 2026-12-19 KST · [편별 판단과 적용 범위](../../planning/reviews/review-103.md) · [실행할 입력과 판정식](cases.py) · [첫 회차](run1.ndjson) · [두 번째 회차](run2.ndjson)
 
+## 2026-12-20 · 추가 실험과 재검산 / Follow-up experiments
+
+[운영 지침 14개 대조](../../planning/reviews/production-guidance-103.md) · [ECH 성능](ech/README.ko.md) / [ECH performance](ech/) · [수집 원장](delivery/README.ko.md) / [Delivery ledgers](delivery/) · [작업 배치](distribution/README.ko.md) / [Placement](distribution/) · [요청별 대조](correlation/README.ko.md) / [Request correlation](correlation/)
+
+아래 명령은 저장소 최상위에서 실행하며 운영 환경에 접속하지 않는다. Run these offline checks from the repository root.
+
+```sh
+python3 -B labs/editorial-103/ech/check.py
+python3 -B labs/editorial-103/delivery/check.py
+python3 -B labs/editorial-103/distribution/check.py
+python3 -B labs/editorial-103/correlation/trial.py
+python3 -B labs/editorial-103/outcomes.py
+```
+
 ## Elasticsearch 9.6.0
 
 새 단일 노드 두 대를 **한 번에 한 대씩** 만들었습니다. 회차마다 격리된 새 데이터 디렉터리에서 같은 순서로 70개 HTTP 요청을 실행했습니다. 한 회차 안의 요청은 앞선 설정에 의존합니다. 독립 표본 140개로 계산하지 않습니다. 비교 전 기대 조건은 각 요청 옆의 assertion에 있습니다. 두 회차 모두 아래 판정과 일치했습니다. 소요 시간, 임의 ID, 시스템 시각과 전체 응답 바이트의 일치는 판정 조건이 아닙니다. 부하, p99, 운영 비용, 외부 전달 성공률은 추정하지 않습니다.

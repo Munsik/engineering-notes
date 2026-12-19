@@ -15,3 +15,16 @@
 5. 직접 만든 임시 인덱스만 이름을 하나씩 지정해 정리한다. 남은 실험 샤드가 없고 클러스터가 green인지 확인한다. 클러스터 설정을 바꿀 필요가 없다.
 
 [재색인](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) · [다중 검색](https://www.elastic.co/docs/api/elasticsearch/operation/operation-msearch) · [색인](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed) · [검색](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)
+
+## 같은 노드에서 순서를 바꾼 10만 건 시험
+
+2만 건 시험의 네 쌍에서는 매번 먼저 실행한 조건이 빨랐다. 단일 primary가 먼저였던 두 번은 같은 노드였다. 검색도 복제본을 맞바꾸기 전과 후로 나누면 0개와 2개의 묶음 중앙값이 각각 40 대 34ms, 33.5 대 34ms다. 두 구간을 합친 중앙값 차이를 일관된 개선 폭으로 쓰지 않는다.
+
+[추가 관측](crossover.json)은 별도 입력과 새 인덱스를 쓴다. 이 시험 안에서만 노드 이름을 A, B, C로 치환했다. 단계별 요청은 `python3 crossover.py notes-test-abcdefgh preflight`처럼 출력한다. 예시 접미사를 바꾸고 첫 시험과 다른 접두사를 쓴다. 스크립트는 요청을 출력만 한다.
+
+1. `preflight`에서 이름 충돌이 없고, green이며 이동·초기화·미할당 샤드가 없고, 여유 있는 hot 노드 세 대가 있는지 확인한다. 실패한 요청이 있으면 멈춘다. `create --nodes A B C`에 실제 노드 이름 세 개를 넣는다. 전용 인덱스 15개, primary 31개와 배치를 확인한다.
+2. `input1`, `input2`, `input3`을 한 번씩 실행한다. 요청당 2,500건씩 8회, 16회, 16회다. 오류가 없고 원본이 10만 건, 최솟값 0, 최댓값 99,999, 합계 4,999,950,000인지 확인한다.
+3. `warm` 두 회는 제외한다. `first`와 `second`는 각각 A, B, C 순서로 단일 primary를 두며, 각 노드에서 비교 순서를 뒤집는다. 원본과 대상 모두 복제본 0개, 주기적 새로 고침 중지, 원본 읽기 단위 500건, 슬라이스 3개다. 이 설정은 다시 만들 수 있는 시험 데이터에만 쓴다. 매회 10만 건이 생성되고 실패와 충돌, 재시도, 시간 초과가 없어야 한다.
+4. `verify`에서 15개 인덱스의 통계와 샤드 위치를 대조한다. 검증 후 직접 생성한 이름만 지정해 정리하고 `after`로 잔여 인덱스와 클러스터 상태를 확인한다. `python3 -B check.py`가 저장한 두 시험의 응답 필드와 본문을 대조한다.
+
+초당 문서 수 중앙값은 1개 111,984건, 3개 110,134건이었다. 단일 primary가 A일 때는 두 번 다 3개가, C일 때는 두 번 다 1개가 빨랐다. B에서는 한 번씩 빨랐다. 각 노드에서 순서당 한 번뿐이다. CPU·힙은 구간 전후의 순간값이고 병합은 검증 시점 누계다. 특정 노드의 성능이나 병합이 차이를 만들었다고 판단할 수 없다. 건수와 합계 검사는 순번 전수 대조와 구분한다. 송신·저장 원장 대조는 [별도 수집 실험](../delivery/README.ko.md)에 있다.

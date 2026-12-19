@@ -1,5 +1,7 @@
 # 수치 표기 688줄의 검토 기록
 
+> [12월 20일 운영 지침 대조 및 ECH 추가 시험](production-guidance-103.md)에서 단일 노드 비교의 범위를 좁혔다. 기존 500 EPS 중지 2회차는 전환 판단 근거에서 제외하고 확인 응답 지연 실험으로 대체했다.
+
 2026년 12월 20일 · [검토 대상 103쌍](evidence-recheck.md#편별-수치-재검토-위치) · [원전별 적용 범위](sources-103.md) · [이미지 이력](asset-sources.md)
 
 **병합 보류.** [고정 원고](https://github.com/Munsik/engineering-notes/tree/fb7ede4fee33ada9ce94ebf9e859972d6665610e/src/content/docs)에서 추린 57쌍의 한국어 339줄과 영어 349줄을 [수정 원고](https://github.com/Munsik/engineering-notes/tree/4eb5edbd7d235dc3ff88307f2da38f2eef952e9e/src/content/docs)와 대조했다. 67줄이 바뀌거나 삭제됐고 621줄은 같았다. 이 밖에도 문맥·출처·예외를 수정했다. 예를 들어 검색 04의 근거 없는 0건은 세 자리 수를 우선 표시하는 기존 검사에서 잡히지 않았다.

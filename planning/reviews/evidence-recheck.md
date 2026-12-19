@@ -1,5 +1,7 @@
 # 원전과 재실측 재심 · 2026년 12월 19일
 
+> [12월 20일 운영 지침 대조 및 ECH 추가 시험](production-guidance-103.md)에서 단일 노드 비교의 범위를 좁혔다. 기존 500 EPS 중지 2회차는 전환 판단 근거에서 제외하고 확인 응답 지연 실험으로 대체했다.
+
 > 12월 20일 후속 검토는 [수치 표기와 재실측](numeric-688.md) 및 [그림별 이력](asset-sources.md)에 기록했다. 아래 원고와 링크 수는 각 검토 시점 기준이다. 병합 보류를 유지한다.
 
 **병합 보류** · [한영 기준 원고](https://github.com/Munsik/engineering-notes/tree/fb7ede4fee33ada9ce94ebf9e859972d6665610e/src/content/docs) · [편별 원전 대조표](sources-103.md) · [편별 반론과 다음 행동](review-103.md) · [54개 조건](../ARTICLE-CHECKLIST.md)
