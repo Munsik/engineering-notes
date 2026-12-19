@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -47,11 +47,13 @@ I indexed documents with n numeric fields into one index and recorded how much t
 - The estimate applies **per index**. By the same formula, 300 backing indices of 50,000 fields each on a data node come to about 14GB of estimate alone. This test did not check whether actual heap matches that number.
 - The first write includes mapping updates. The gap also includes initialization and refresh effects and excludes propagation across nodes.
 
-### What happened when the limit was raised: cases from the field
+<span id="what-happened-when-the-limit-was-raised-cases-from-the-field"></span>
 
-In one cluster with the field limit raised to 300,000, indexing nodes repeatedly went down with OutOfMemory. The OOMs coincided with merges, and the analysis pointed to per-segment field information filling the heap. As the measurement above shows, one field costs little, but multiplied by field count, index count and segment count it fills the entire heap.
+### Before raising the field limit
 
-In another case, Agent 9.4.3 monitoring data produced field names containing UUIDs, and the field count kept climbing. Raising the limit to 3,000 filled up again right away. Raising the limit without fixing the cause just brings the problem back.
+A merge and a memory failure at the same time do not establish a cause. Record field counts, segment counts and heap use by node over the same interval. Repeat after changing the input structure.
+
+In the [synthetic UUID test](https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/results/exp_c_uuid_keys.json), logsdb accepted all 2,000 documents, yet the query for the last document’s key found zero hits. When testing a higher limit, check searchable keys from both ends of the batch.
 
 ## What happens when the limit is exceeded
 
@@ -116,8 +118,8 @@ Where you put a setting decides whether it survives an integration upgrade.
 
 Upgrading an integration changes its template, and the new mapping applies from the next backing index. If a field's type changes, backing indices in the same data stream end up with different types for it.
 
-- The data view shows the field as a conflict, and aggregations or sorting on it may fail. In one case from the field, about 60 fields showed up as `keyword` versus `long` conflicts after an upgrade.
-- Values that do not fit the new type go to the failure store. In another case, millions of documents piled up in the failure store right after an upgrade.
+- If a field changes from `keyword` to `long`, test both aggregations and sorting across old and new indices together.
+- Send a value that violates the new type and inspect the response. Check the failure store if enabled and inspect `_ignored` on the stored document if `ignore_malformed` applies.
 - On data streams already near the field limit, the upgrade can fail once the new template's fields are added.
 
 The checks before and after an upgrade are in [Ingest 02](../../ingest/02-where-to-parse/#operations). For fields that already conflict, convert the type when reading with ES|QL, or wait for the old backing indices to age out of retention.

@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -283,7 +283,7 @@ POST logs-nginx.access-default/_rollover
 Check these before switching:
 
 - If `host.name` is already mapped as something other than keyword, you can get a mapping error. In that case, change the sort field or sort on `@timestamp` only.
-- logsdb enables `ignore_malformed: true`, `ignore_above: 8191` and `ignore_dynamic_beyond_limit: true` by default. Malformed values are stored instead of being rejected.
+- In [two 9.6.0 trial runs](https://github.com/Munsik/engineering-notes/tree/acd6b036fee784d923cd377ab7210b1ece3028dd/labs/editorial-103/defaults), logsdb defaulted to `ignore_malformed: true`, `ignore_above: 8191` and `ignore_dynamic_beyond_limit: true`. With `unknown` in an integer field, standard returned 400. Logsdb returned 201 and listed the field in `_ignored`. Other mapping errors can still reject the document.
 - Use the table above to check whether anything reads `_source` verbatim.
 
 ## Decision guide
@@ -316,7 +316,7 @@ flowchart TD
 | Logs that already use `best_compression` | The logsdb gain is around 45% in this experiment, and smaller with high host cardinality |
 | Security events and audit logs with many fields | `_source` is a large share, so logsdb helps a lot. 73% in this experiment |
 | Application logs with many long stack traces | Avoid standard + synthetic `_source` alone. The original-text field is stored with LZ4 and saved less than `best_compression` |
-| Switching a running data stream to logsdb | Before switching, check node CPU headroom and write thread pool `rejected`. The official documentation says indexing cost can rise by 10% to 20%, and in the field, clusters that already had no CPU headroom saw more write rejections after the switch. Switch a few data streams first and watch rejections |
+| Moving a live data stream to logsdb | Pilot a few streams at the same offered load. Compare CPU headroom, the increase in write pool `rejected` and the documents processed over equal intervals. |
 | Size does not drop as much as expected | Look at per-field size with `_disk_usage` and check whether high-cardinality ID fields have both an index and doc values |
 | Estimating the saving for your own data in advance | Load about a day of data into two template-based data streams, force merge, and compare `store.size` and `_disk_usage`. The measurement script is `labs/data/storage-footprint/run.py` |
 

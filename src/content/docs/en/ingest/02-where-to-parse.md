@@ -1,7 +1,7 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: 02. Where to parse
   order: 2
@@ -144,7 +144,7 @@ FROM logs-*::failures
 | Time is off by 9 hours | The device sends local time without a time zone | The integration's time zone setting or the `timezone` of the `date` processor |
 | A multiline stack trace is split into several documents | Lines were not joined at collection | The multiline setting in Agent filestream. It cannot be undone at the parsing stage |
 | A numeric field is empty | Some values are not numbers and were dropped by `ignore_malformed` | Find them with `_ignored` and check the source format |
-| Long values are not searchable | Keywords longer than `ignore_above` (8191 characters by default in logsdb) | Check the field length and adjust the mapping |
+| A long value is missing from search | The [default for an explicit keyword in logsdb](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword) is 8,191 characters. In [two 9.6.0 trial runs](https://github.com/Munsik/engineering-notes/tree/acd6b036fee784d923cd377ab7210b1ece3028dd/labs/editorial-103/defaults), a keyword of 8,191 ASCII characters was searchable. At 8,192 the document was stored but the field was ignored. | Check the field mapping and `_ignored`. |
 
 The Filebeat syslog input was deprecated in 8.14, and the documentation says to use the syslog processor instead ([Filebeat syslog input](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-syslog)).
 

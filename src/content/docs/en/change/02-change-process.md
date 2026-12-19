@@ -1,7 +1,7 @@
 ---
 title: "Elastic Stack change checks and rollback criteria"
 description: "Record a baseline and rollback criteria before rollout. For template changes, verify ingestion into the next backing index after rollover."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: 02. Change procedure
   order: 2
@@ -173,7 +173,7 @@ Some changes show problems late even if everything looks fine right after.
 | Upgrades | Rare jobs such as weekly batches and month-end aggregation | 1 to 2 weeks |
 | Integration upgrades | The first data sent by the new Agent version | One day after the Agent rollout finishes |
 
-Decide on rollback only by the conditions written in the plan beforehand. In the field, rollbacks are usually late because of "let's watch a little longer." For example:
+Further observation can consume the time reserved for recovery. Before starting, have the change owner record a stop condition and the latest time to start rollback. For example, use the following checks.
 
 - Roll back if documents from the changed data stream keep piling up in the failure store for 10 minutes
 - Roll back if the p95 of representative queries stays at twice the pre-change value or more for 30 minutes

@@ -1,7 +1,7 @@
 ---
 title: "Planning Elastic Stack changes and rollback options"
 description: "Identify the authoritative copy and recovery method for each layer, from the platform to Kibana objects. Test recovery before making irreversible changes."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: 01. What changes
   order: 1
@@ -62,7 +62,7 @@ Because of the last point, you need a policy for UI changes. There are two optio
 | Block UI changes | Give read-only access to those objects in the production space. Make changes in a development space, export them and open a PR | Objects that only certain people change, such as production dashboards and rules |
 | Bring UI changes into Git | Export regularly, compare with Git and turn the differences into a PR | Dashboards that analysts change often |
 
-In the field, teams often started with the second, then moved to the first as drift piled up. I recommend making the production space read-only from the start.
+Decide who can edit the production space. If all releases go through code, grant ordinary users read access and name someone to bring emergency edits back into version control.
 
 ## Tools for managing as code
 
@@ -80,7 +80,7 @@ The same thing can be managed with several tools. Pick only one tool per target,
 
 The Terraform resource list was checked in [docs/resources in the provider repository](https://github.com/elastic/terraform-provider-elasticstack/tree/main/docs/resources). For detections as code, the [detection-rules repository](https://github.com/elastic/detection-rules#detections-as-code-dac) states the `kibana export-rules` and `kibana import-rules` commands as its support scope.
 
-Two problems came up often with Terraform in the field. If someone upgrades an integration in the UI first, it no longer matches the definition in code, and the next `apply` fails or reverts it. An agent policy with agents enrolled cannot be deleted, so trying to replace the policy in code stalls the `apply`. Both happen because UI work breaks the "code is the source of truth" principle.
+For Terraform, check the version proposed by the next `plan` after a UI upgrade. If the plan replaces an agent policy, account for the agents still enrolled in it before reaching the deletion step.
 
 ## Checking for drift
 
@@ -147,7 +147,7 @@ Audit logging depends on your subscription. Check which tier applies on the [sub
 Keep the accounts automation uses separate from people's accounts, for these reasons.
 
 - When you change a detection rule with an API key, that key is attached to the rule. If the key is deleted or the user is deactivated, the rule stops. If the key has different privileges from before, the rule can behave differently ([Patch a detection rule](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)). Alerting rules use API keys the same way.
-- If a person edits an object created by automation once in production Kibana, the object's key or owner changes to that person. When that person leaves the company, the same problem occurs. This came up again and again in the field.
+- After a UI edit to an automated rule, check the owner and privileges of the key used at the next execution. The saved object’s last editor alone cannot establish which identity ran the rule.
 
 So:
 

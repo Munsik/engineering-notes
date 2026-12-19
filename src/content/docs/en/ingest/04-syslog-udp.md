@@ -1,7 +1,7 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 014c8ebe232fcd4e252c65831b708f561f13fe5f
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: 04. UDP syslog
   order: 4
@@ -91,7 +91,7 @@ The screen shows the high-rate period from "What the lab showed" below. This met
 
 The `component.id` in Agent metrics is built from the input type and output name (such as `udp-default` or `tcp-default`). If one policy receives the same input type through several integrations and sends to the same output, they are grouped as one component in the metrics, and queue metrics are reported per component (observed in the lab in [06](../06-flow-dashboard/)). I take this to mean those inputs share the output-side queue.
 
-In that case, if one device's logs take a long time to process, collection from other devices in the same component can fall behind too. In one field diagnosis, a single firewall sending malformed messages caused large processing delays, and collection from other devices on the same component fell behind as well. Once that firewall was moved to a separate Agent, the rest returned to normal.
+To test whether parsing one device’s events delays the others, replay the same inputs through shared and separate components. Hold the send rate per device constant and compare receive lag and missing sequence IDs. If separation makes no difference, check the shared output path.
 
 Receive high-volume or unreliably formatted syslog sources on Agents in a separate policy. An Agent belongs to only one policy, so separation means separate Agents ([08](../08-fleet-at-scale/#policy-design)).
 

@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -44,11 +44,11 @@ If regulations or internal policy require a rollback plan, a table of the option
 
 The Logstash option relies on 8.19 Logstash being compatible with 9.x Elasticsearch. The official documentation says 8.19 Agent, Beats and Logstash are compatible with every 9.x Elasticsearch ([Prepare to upgrade](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade#prepare-upgrade-from-8.x)). So a single 8.19 Logstash can read from 9.x and write to 8.19. This is not an official rollback procedure, though. It uses the compatibility range, so always test it in the rehearsal. The old cluster's templates and mappings have to be able to accept the new data, and fields or types new in 9.x may not be accepted on 8.19.
 
-The combination that got rollback plans approved in the field was usually "restore the pre-upgrade snapshot plus reprocess from the source." If the ingest layer has Kafka, just recording the offset at upgrade time cuts the cost of a rollback a great deal ([Ingest 03](../../ingest/03-no-gap-ingest/)). If there is no queue and data after the upgrade must not be lost either, look at the parallel cluster or Logstash options.
+Check whether you can restore a pre-upgrade snapshot and replay the gap. With Kafka, record the offset and retention deadline for each partition ([Ingest 03](../../ingest/03-no-gap-ingest/)). Without a replay source, test whether parallel ingestion can cover the cutover.
 
 ## A dedicated pre-upgrade snapshot
 
-A rollback rests on the snapshot taken right before the upgrade. This actually happened in the field. A Kibana upgrade failed and the team tried to follow the official rollback procedure, but the pre-upgrade snapshot had already been deleted by the SLM retention policy. They could not do the official rollback and had to recover by removing the write block on the Kibana system indices by hand.
+If the pre-upgrade snapshot expires before the rollback deadline, the recovery copy may be gone when you need it. Check its name, completion status, required feature states and retention deadline against the change plan.
 
 So take the upgrade snapshot separately from SLM.
 

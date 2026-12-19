@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -164,7 +164,7 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 
 We ran this query on the synthetic 9.6.0 data below. The fields were checked against the field definitions in elastic_agent package 2.9.6.
 
-- `duplicates` is the number of resent documents blocked with 409. It appears when you use fingerprint `_id` values. A persistently high ratio is a sign that the output receives responses late and is resending. In the field, I have seen cases with persistently high ratios such as 15% and 38%.
+- When `duplicates` rises, trace repeated document IDs. Both retries and source replay can produce them. Compare output latency with retry records and the sender’s ledger for the same window before attributing a cause.
 - `toomany` is the number of documents Elasticsearch rejected with 429. They are resent, not dropped, but if this keeps happening, the cluster lacks write capacity.
 - `dropped` is the number of documents Elasticsearch rejected and Agent dropped. Mapping conflicts on data streams without a failure store end up here ([02](../02-where-to-parse/#where-failed-documents-go)). Beats also counts documents sent to the failure store as `output.events.failure_store`, but package 2.9.6 has no definition for this field. Count failure store documents with the `::failures` query above.
 

@@ -1,7 +1,7 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: 02. Bucket span and data
   order: 2
@@ -102,7 +102,7 @@ Increasing `query_delay` makes the datafeed wait for late documents before readi
 If ingest delays recur on a regular basis, functions such as `low_count` can produce false positives, because a bucket that has not received all its data looks like a drop in volume.
 
 By default, the delayed data check rescans the longer of 2 hours or 8 times the bucket span. If documents were missed, it adds an annotation and logs the message `Datafeed missed XXXX documents due to ingest latency`.
-When you see this message, try increasing `query_delay` first. If it keeps appearing, find the cause of the ingest delay. In the field, the usual causes were traffic bursts, heavy ingest pipelines and clock skew between servers. If real-time results are not essential, the documentation notes that leaving it as is is also a common choice.
+Measure the gap between event time and ingestion time first. If documents arrive late, increase `query_delay` in a test and compare both missed data and detection latency. Check clock skew and delays isolated to one pipeline before settling on a longer wait.
 
 :::tip
 I find it works well to set `query_delay` to a high percentile of the actual ingest delay (P95, for example) plus a small margin. You can see the delay distribution from the difference between the document's time field and `event.ingested`.

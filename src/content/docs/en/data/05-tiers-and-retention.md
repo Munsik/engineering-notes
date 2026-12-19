@@ -1,13 +1,17 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: 05. Old data
   order: 5
 ---
 
 People rarely open last month’s logs, but a detection rule reads them every hour. If you move those logs to a cheaper tier, can the rule finish before its next run?
+
+:::note[Correction · December 19, 2026]
+The previous comparison mixed local client round trips with ECH server times. Compare first and repeated requests within each environment. Cache write counts and byte totals are reported separately.
+:::
 
 :::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.
@@ -99,7 +103,7 @@ The partially mounted index showed a `store.size` of 0. Its data lives in the no
 
 ### First query and repeated queries
 
-I sent the same requests to all three indices and recorded the first run and the median of the next 10 runs (ms). The second round was measured after restarting the node to clear the shared cache. The JVM had not warmed up right after the restart, so the first run on the regular index was slower as well. Each cell is "round 1 / round 2".
+The [local client](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/run.py) timed round trips in milliseconds. Each cell shows run 1 / run 2, rounded to the nearest millisecond. For each query type we recorded the first request and the median of the next ten. We restarted the node before run 2. The queries ran in sequence within a run, so earlier queries could warm the cache for later rows.
 
 | Request | Regular first | Regular repeat | Fully mounted first | Fully mounted repeat | Partially mounted first | Partially mounted repeat |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -109,14 +113,14 @@ I sent the same requests to all three indices and recorded the first run and the
 
 Raw results are in [`results/latency.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency.jsonl).
 
-- **Fully mounted was on par with the regular index.** After the node restart it used its local data without fetching it again. The official documentation also says local data of a fully mounted index survives restarts.
-- **Partially mounted was slow only on the first query.** Even with an `fs` repository on the same disk, the first fetch that read `_source` took 1.9 seconds. Repeated queries were close to the regular index.
-- Shared cache stats (`GET _searchable_snapshots/cache/stats`) show these requests wrote 7 regions of 16MB, about 116MB, to the cache. That is almost the whole 110MB index, which happened only because the index in this experiment was small. Real frozen data is much larger than the cache, so wide searches keep evicting and fetching again.
-- On S3, first-query latency was close to this experiment too. See "First query on an S3 repository" below. The official documentation recommends async search for long-running frozen searches.
+- Even the regular index went from 157 to 408 ms for the first range aggregation after the restart. These timings cannot isolate the effect of clearing the cache from other restart effects.
+- On the partial mount, fetching 100 documents first took 1,885 / 1,869 ms. Repeat medians were 104 / 100 ms.
+- [Local cache counters](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/cache_stats.jsonl) increased by seven writes and 115,769,344 bytes in each run. Regions are 16 MiB. The write count cannot establish the number of distinct regions.
+- The S3 table below reports server time. Subtracting one table from the other cannot estimate repository latency.
 
 ### First query on an S3 repository
 
-I ran the same experiment again on Elastic Cloud Hosted 9.5.5 (Seoul region), with one frozen node (4GB RAM), two hot nodes, and the default `found-snapshots` repository on S3. I snapshotted and mounted 1 million documents (111MB) with the same fields and distributions as the local test, in the same order. Values are the `took` (ms) that Elasticsearch reports in the response. For run 2, I deleted the partially mounted index and mounted the same snapshot again to start from an empty shared cache. Each cell shows "run 1 / run 2".
+The ECH 9.5.5 run used one frozen node (4 GB RAM), two hot nodes in Seoul and the default S3 repository, `found-snapshots`. The table shows Elasticsearch `took` in milliseconds, run 1 / run 2. The partial index was remounted from the same snapshot before run 2. The records do not establish that the entire node cache was empty.
 
 | Request | Regular first | Regular repeat | Fully mounted first | Fully mounted repeat | Partially mounted first | Partially mounted repeat |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -126,10 +130,10 @@ I ran the same experiment again on Elastic Cloud Hosted 9.5.5 (Seoul region), wi
 
 Raw results are in [`results/latency_ech_s3.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl).
 
-- The first query on the partially mounted index was at the same level as with the local `fs` repository. The fetch took 1.8 to 1.9 seconds in both environments. At this size, pulling 16MB regions from S3 in the same region did not change latency much.
-- Both runs wrote seven 16MB regions (about 117MB) to the shared cache. These numbers also show that remounting changes the index UUID and fills the cache again.
+- The first 100-document fetch on the partial mount took 1,832 / 1,789 ms on the server. The same requests took 1,886 / 1,854 ms through Kibana Console. The client path differs from the local test, so we cannot isolate the storage backend.
+- Cumulative ECH writes ended at 7 and 14, with 116,895,744 and 233,791,488 bytes written. Subtracting gives seven additional writes and 116,895,744 bytes in run 2. The record lacks a pre-run 1 counter.
 - The snapshot took 3.5 seconds, and both mount types finished within 1.3 seconds.
-- These numbers are for the first read of one 110MB index. Real frozen searches read many indices over a wide time range, so expect first-query latency to grow with the number of regions read. Repeatedly looking at a range wider than the cache evicts regions and fetches them again.
+- This test covered a single index. If a rule spans several indices, time the first and repeated executions over both the usual and longest lookback periods.
 
 ### How ILM moves an index to frozen
 
@@ -270,9 +274,9 @@ It is not built into Elasticsearch. It is a separate Python tool ([elastic/deepf
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Time a cold-cache query before moving older data.**
+**Check whether the first run of the detection rule meets its deadline before moving older data.**
 
-A detection rule may read history on every run even if people rarely do. Revisit the lookback window and tier placement if the rule misses its deadline.
+On the ECH partial mount, the first 100-document fetch took 1,832 / 1,789 ms of server time. Repeat medians were 64.5 / 53 ms. Have the operator record first and repeat completion times with the rule’s actual lookback. If even the first run alone misses its deadline, postpone the move and retest the cache and tier layout.
 
 </aside>
 

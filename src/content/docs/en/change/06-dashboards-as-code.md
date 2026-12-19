@@ -1,7 +1,7 @@
 ---
 title: "Deploying Kibana dashboards from Git with CI/CD"
 description: "Deploy the reviewed definition to a test space and then to production. Check data view references in each environment and compare the deployed dashboard with Git."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
@@ -76,7 +76,7 @@ Do not manage managed dashboards installed by integrations as code. To adapt one
 
 The official documentation says the Terraform resource suits dashboards written in code from the start, not bringing in dashboards that already exist ([Automate with Terraform](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code#dashboards-as-code-terraform)). If analysts build dashboards in the UI and the operations team deploys them, calling the API directly fits. The rest of this article assumes direct API calls.
 
-In the field, people mention that plan and refresh take several minutes when Terraform manages many dashboards, because it reads and compares the full definition of every dashboard. If you have many dashboards, measure the time in the test environment beforehand.
+Time Terraform’s `plan` with the intended number of dashboards in a test environment. Include the time spent refreshing state when you reserve a deployment window.
 
 ## Repository layout
 
@@ -261,7 +261,7 @@ Decide in advance what happens when drift is found ([UI change policy in 01](../
 | No UI changes | Overwrite with the next deployment. Ask the person who made the change to submit it again as a PR | Read-only Dashboard privileges in the production space, the `write_restricted` access mode on the dashboard |
 | Bring UI changes back | Export and open a PR automatically for review | Also run the drift check right before deployment, and stop the deployment if there are changes not brought back yet |
 
-The most common incident I have heard of in the field is starting without a policy, and then a deployment of an unrelated dashboard wiping out someone's UI change. Whichever policy you pick, a drift check right before deployment is the safe choice.
+For example, a release that ships two dashboards together can overwrite a UI edit on the unchanged one. Compare every deployment target with its approved definition just before release.
 
 ## What to watch in production
 

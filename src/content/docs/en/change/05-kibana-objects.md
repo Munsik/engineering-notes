@@ -1,7 +1,7 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check version compatibility and referenced IDs before import. Run each rule with its target credentials and connector to verify delivery."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: 05. Kibana objects
   order: 5
@@ -106,7 +106,7 @@ POST kbn:/api/data_views/data_view
 
 Kibana alerting rules and detection rules use an API key when they run. The key is created with the privileges of the user who created or last edited the rule, and attached to the rule. The detection rule API documentation calls this out as a warning. When you edit a rule with an API key, that key is attached to the rule. If the key is deleted or the user is deactivated, the rule stops, and editing with a key that has different privileges can change how the rule behaves ([Patch a detection rule](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)).
 
-Two things happen often in the field.
+Check two things even after the import succeeds.
 
 - Rules created with an owner's account all stop after that person leaves or their account is deactivated. The error appears only in the rule's execution status, and since no alerts arrive, people assume nothing is wrong.
 - If someone edits a rule created by automation once in the production UI, the key changes to that person's. The next deployment switches it back to the automation key, and results differ in between because of the difference in privileges.
@@ -180,7 +180,7 @@ The rollback procedure is in [08](../08-major-upgrade/#rolling-back-kibana).
 
 ## Managing Fleet as code
 
-Problems I heard again and again from organizations managing Fleet objects with Terraform:
+When managing Fleet objects with Terraform, check the following in the proposed changes.
 
 - If someone upgrades an integration in the UI first, it no longer matches the integration policy definition in code. Upgrade only by changing the version in code. The request shown on the integration policy screen in the UI (Preview API request) gives you the definition to move into code.
 - An agent policy with agents enrolled cannot be deleted. If the code replaces a policy (delete, then create), `apply` fails. Write the code to modify policies rather than replace them, and if a policy really has to change, move the agents to the new policy first.

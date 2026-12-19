@@ -1,7 +1,7 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -12,7 +12,7 @@ Production reports arrive late and the anomaly score rises. How far should autom
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. The Workflow examples target 9.5 and later. Differences in 9.4 are listed in [feature status](#feature-status).
 - The official documentation and API reference were rechecked in November 2026. The structure of Kibana's prebuilt jobs and alert documents comes from the main branch of [elastic/kibana](https://github.com/elastic/kibana), and workflow conventions follow the examples in [elastic/workflows](https://github.com/elastic/workflows).
-- The jobs and workflows here are a design generalized, at the industry level, from requirements that come up again and again at manufacturing sites. The example index names, field names and thresholds are design choices. The measured subset is identified below.
+- The design uses a fictional production network. Index names, field names and thresholds are illustrative. The measured subset is identified below.
 - The full Workflow YAML is in [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing) in the repository.
 - The lab section before the rollout steps covers two runs of the four A2 detectors and a shortened approval flow on ECH 9.6.0.
 
@@ -161,7 +161,7 @@ The JSON bodies have no comments, so they can be pasted into Kibana Dev Tools as
 
 ### Converting utilization
 
-CPU, memory and disk utilization are stored in the source as ratios between 0 and 1, such as `0.8123`. In the field, people often want results and alerts to show an integer percentage like `81`, so a runtime field in the datafeed **converts the value to an integer between 0 and 100 before analysis**. It rounds at the first decimal place, so `0.8123` becomes `81` and `0.8150` becomes `82`. The source index does not change ([runtime fields in datafeeds](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-transform)).
+CPU, memory and disk utilization are stored in the source as ratios between 0 and 1, such as `0.8123`. To display whole percentages in these results and alerts, a runtime field in the datafeed **converts the value to an integer between 0 and 100 before analysis**. It rounds at the first decimal place, so `0.8123` becomes `81` and `0.8150` becomes `82`. The source index does not change ([runtime fields in datafeeds](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-transform)).
 
 ```java
 if (!doc.containsKey('SOURCE_FIELD') || doc['SOURCE_FIELD'].size() == 0) { return; }

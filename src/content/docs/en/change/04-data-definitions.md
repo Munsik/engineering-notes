@@ -1,7 +1,7 @@
 ---
 title: "When Elasticsearch template, mapping and pipeline changes apply"
 description: "Templates apply when an index is created. A pipeline change affects the next document that uses it. Test index creation and ingestion separately."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
 sidebar:
   label: 04. Data definitions
   order: 4
@@ -296,7 +296,7 @@ In Kibana's saved objects screen, Relationships for each object lets you follow 
 
 Upgrading an integration changes its templates, pipelines and mappings. Upgrading Agent can change the field structure it sends even for the same integration. Treat both as data definition changes.
 
-A case from the field: after some Windows Agents were upgraded, events from only the upgraded Agents started going to the failure store from that moment. Agent status showed as healthy. The types of the fields the new Agent sent did not match the existing data stream's mapping, or what the installed integration pipeline expected. If Agent looks healthy but data is failing, look here first.
+Suppose you upgrade a few Windows Agents. They report healthy, yet only events from the new version reach the failure store. Pick one event of the same kind from each version. Compare source field types, pipeline output and the destination mapping to find the first divergence.
 
 - Upgrade integrations in the test environment first, check the failure store and mapping conflicts with data from a few upgraded Agents, then widen the rollout.
 - In production, roll out in stages by Agent policy. Fleet's automatic upgrades can raise the percentage in stages (from 9.1, depends on subscription) ([Auto-upgrade agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent#auto-upgrade-agents)).
