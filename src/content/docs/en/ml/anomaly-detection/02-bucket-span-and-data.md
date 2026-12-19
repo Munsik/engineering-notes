@@ -1,7 +1,7 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 02. Bucket span and data
   order: 2
@@ -13,6 +13,8 @@ Errors spike for a few minutes. Some logs arrive late. Would shorter analysis in
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Bucket spans of the prebuilt jobs come from the configuration on the main branch of elastic/kibana on GitHub.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Check the datafeed’s read privileges separately from the subscription for running detection. (December 19, 2026)
 :::
 
 [Key takeaway](#key-takeaway)

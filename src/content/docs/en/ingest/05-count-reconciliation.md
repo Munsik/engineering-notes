@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 014c8ebe232fcd4e252c65831b708f561f13fe5f
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -87,7 +87,7 @@ FROM logs-lab.syslog-*
 | EVAL expected = max_seq - min_seq + 1, missing = expected - received
 ```
 
-In the lab (9.5.5), I indexed sequence numbers 1 to 20000, leaving out 5001 to 5300 and sending 12001 to 12050 twice. The result was `received` 19700, `duplicated` 50, `expected` 20000 and `missing` 300.
+In [two fresh runs on a single 9.6.0 trial node](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation), I omitted 5,001–5,300 from 1–20,000 and sent 12,001–12,050 twice. Both runs stored 19,750 documents with 19,700 distinct IDs, 50 repeated IDs and 300 missing IDs. `duplicated` counts IDs that repeat. Three copies of one ID add one to this count and two to the excess copy count.
 
 ### Ten sent and ten stored, yet two missing
 
@@ -139,7 +139,9 @@ FROM logs-lab.syslog-*
 | SORT block
 ```
 
-Sequence numbers start at 1, so grouping by `labels.seq - 1` makes the blocks 1 to 1000, 1001 to 2000 and so on. Grouping by `labels.seq / 1000` makes the first block (1 to 999) and the last sequence number always look incomplete (checked in the lab). If the sent range is not a multiple of 1000, the last block is naturally incomplete. With the same lab data, only block 5 comes out, and its first sequence number is 5301, which tells you 5001 to 5300 are missing.
+Subtract one from a sequence starting at 1 to keep 1–1,000 together. Only block 5 appears in the 20,000-ID example. Its 700 distinct IDs span 5,301–6,000, accounting for every ID except the first 300 in that block. Derive the last block’s expected size from the sender.
+
+For a second test we omitted 2,001–3,000 and 5,001–5,300 from 1–7,000 and repeated 5,301. Both endpoints arrived, yet subtracting the row count gave 1,299 missing. The query above again returned only block 5. Block 2 had no rows to aggregate. Reconciling against the sender’s list revealed all 1,300 missing IDs.
 
 An empty result can still hide a gap. In [two runs on 9.6.0 with blocks of three](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting), the expected range was 1–12. We repeated 2 and omitted 7–9. After deduplication, blocks 0, 1 and 3 each contained three entries. Filtering for `present < 3` would miss block 2 entirely. Build a list of expected block IDs and counts from the sender and fill absent IDs with zero before comparing.
 

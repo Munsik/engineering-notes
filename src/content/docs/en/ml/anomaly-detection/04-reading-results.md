@@ -1,7 +1,7 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -13,6 +13,8 @@ The same interval shows one anomaly score when the page arrives and another the 
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The query in [Querying results with ES|QL](#querying-results-with-esql) was run on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Replaying a saved score does not exercise the job that generates it. (December 19, 2026)
 :::
 
 [Key takeaway](#key-takeaway)

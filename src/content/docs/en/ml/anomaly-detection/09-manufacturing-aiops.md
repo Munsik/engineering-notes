@@ -1,7 +1,7 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -15,6 +15,8 @@ Production reports arrive late and the anomaly score rises. How far should autom
 - The jobs and workflows here are a design generalized, at the industry level, from requirements that come up again and again at manufacturing sites. The example index names, field names and thresholds are design choices. The measured subset is identified below.
 - The full Workflow YAML is in [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing) in the repository.
 - The lab section before the rollout steps covers two runs of the four A2 detectors and a shortened approval flow on ECH 9.6.0.
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Elastic Workflows, used here for the approval step, is listed under Enterprise. (December 19, 2026)
 :::
 
 [Key takeaway](#key-takeaway)
@@ -246,7 +248,7 @@ Know how the trace.id influencer behaves, too.
 
 ### Result filters
 
-Results that are statistically unusual but meaningless in operations are filtered out with custom rules. CPU going from its usual 5% to 15% is statistically unusual but needs no action. Elastic's prebuilt jobs do the same thing, excluding iowait below 0.25 and disk below 0.75 from results ([metricbeat_system_ecs](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml)). The thresholds in this article are examples. Rule types and behavior are covered in [article 05](../05-noise-and-exceptions/#custom-rules).
+A CPU increase from 5% to 15% alone cannot tell you whether to stop a job. Check queue depth and latency over the same interval. In Kibana 9.6.0 the [CPU iowait job](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json) skips results when the actual `high_mean` falls below 0.25. The [filesystem usage job](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/max_disk_utilization_ecs.json) skips results when the actual `max` falls below 0.75. Both thresholds belong to specific jobs. Test exceptions against your latency objective using the [rules in 05](../05-noise-and-exceptions/#custom-rules).
 
 ### Training period and planned downtime
 

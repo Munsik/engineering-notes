@@ -1,7 +1,7 @@
 ---
 title: "Monitoring Elasticsearch anomaly detection jobs and datafeeds"
 description: "Monitor job health separately from anomaly alerts. When results stop, check datafeed status, missed data and model memory limits."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -12,6 +12,8 @@ There have been no anomaly scores since yesterday. Is the service stable? Compar
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features became GA in different versions, the text says so. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I measured how the rule evaluates results in 9.6, and how Alert delay behaves, on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The requests are in [`labs/anomaly-detection/alert-ingested/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested).
 - Follow-up on Elasticsearch 9.6.0 (local) covered scheduled rules on identical spikes.
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. ML anomaly detection rule types have the same two tiers. Check the notification connector separately. (December 19, 2026)
 :::
 
 [Key takeaway](#key-takeaway)

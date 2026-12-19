@@ -1,7 +1,7 @@
 ---
 title: "Does cutting false alarms make a rule better?"
 description: "Compare alert counts and missed violations under account-wide and job-specific exceptions."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 head:
   - tag: script
     attrs:
@@ -68,6 +68,8 @@ Separate recipient checks classified 5 of 10 transfers as violations and 5 as le
 Four of eight original alerts are violations. Exempting the night account leaves four alerts, only two of which flag violations. Precision, the share of alerts that were violations, stays at 50%. Recall, the share of the five violations flagged, falls from 80% to 40%.
 
 A scoped exception removes the scheduled close (A) and approved retry (C). Four of the remaining six alerts are violations. It retains the destination change (B) and unscheduled job (D). All three rules miss the original gap (I).
+
+**What if the approval record was wrong?** Keep the [alerts from both runs](https://github.com/Munsik/engineering-notes/blob/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/labels.py) fixed and suppose a recipient review reclassifies only A as a violation. The job-and-destination exception still suppresses A. Violations rise from five to six and missed violations from one to two. Reopen suppressed transfers for the affected period if an approval changes. This is a sensitivity check on synthetic labels.
 
 ## Applying the decision
 

@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
-translatedFrom: 0d1ed05460ad09c3765a2ffe49b615dc9310c153
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -20,6 +20,8 @@ The completion rate assumes at most one matching verdict per alert. I added a ch
 - Statements based on source code refer to the Elasticsearch main branch, and the file names are in the text.
 - Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). I ran job creation with Agent Builder myself on Elastic Cloud Hosted 9.6.0 on December 14, 2026, and deleted the jobs and datafeeds it created after checking them.
 - Follow-up on Elasticsearch 9.6.0 (local) covered true-positive share with unresolved alerts.
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Replaying the query on investigation outcomes does not test whether the detection job can run. (December 19, 2026)
 :::
 
 [Key takeaway](#key-takeaway)

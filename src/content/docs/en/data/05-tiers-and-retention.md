@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 05. Old data
   order: 5
@@ -94,7 +94,7 @@ One million log documents went into a logsdb data stream. After a rollover, the 
 | Fully mounted | 110MB | `data_cold,data_warm,data_hot` | 0.5s |
 | Partially mounted | 0MB | `data_frozen` | 0.3s |
 
-The snapshot took 3.2 seconds. Both were fast because the `fs` repository was local.
+The [setup record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/setup.jsonl) shows 3.2 seconds to create the snapshot in one run with a local `fs` repository. The mount times exclude the subsequent first search.
 The partially mounted index showed a `store.size` of 0. Its data lives in the node's shared cache and is not counted as the index's own storage. On frozen nodes, judge disk usage by the shared cache size, not by index sizes.
 
 ### First query and repeated queries
@@ -171,7 +171,7 @@ POST _snapshot/lab-repo/snap-1/_restore?wait_for_completion=true
 ```
 
 For `indices`, use the value of `index.store.snapshot.index_name`, not the mounted index name. If ILM force merged on a clone, it holds an intermediate name such as `fm-clone-*`.
-In the local measurement, restoring 110MB took 3.2 seconds. During and after the restore, the mounted index and the regular index hold the same data separately, so the target tier needs disk for the full size. Clean up the original snapshot only after checking the regular index and deleting the mounted one.
+The separate [restore record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/restore.jsonl) also shows 3.2 seconds for one million documents (110 MB) restored to a regular index. One matching pair does not establish equal creation and recovery times. Allow space on the target tier for the full regular index while both copies exist. Verify counts and searches, remove the mounted index, then check other users of the snapshot and its retention policy before considering deletion.
 
 ## Queries and rules that touch frozen data
 

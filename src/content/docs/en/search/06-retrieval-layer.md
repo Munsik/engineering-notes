@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
@@ -218,7 +218,7 @@ How I pick:
 | Rate limits | Per organization, per model. v5 small and nano allow 60,000 requests and 6,000,000 tokens per minute for search, and 30,000 requests and 30,000,000 tokens per minute for ingest. Rerankers allow 600 requests per minute. Above that you get 429 ([Rate limits](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)) |
 | Billing | Per token. Estimate tokens for the initial load and for reindexing in advance |
 
-The reranker limit of 600 requests per minute caps search throughput when every search reranks once: 10 searches per second. Above that, choose which queries get reranked or design another path alongside. Processing location and retention, which security reviews ask about, are covered in [Security and access control 05](../../access/05-security-review/).
+**Dividing 600 by 60 does not guarantee ten searches per second.** [Jina Reranker v3](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits) allows 600 requests and six million tokens per minute per organization. The first limit reached applies. With one call per search and no competing traffic, the request budget allows 600 searches per minute. At 20,000 tokens per call, the token budget allows 6,000,000 ÷ 20,000 = 300 searches per minute, or five per second on average. Bursts can still exhaust a sliding window and return HTTP 429. Budget for retries and other services. Review [processing location and retention](../../access/05-security-review/) as well.
 
 ## Hybrid: how to combine lexical and semantic
 

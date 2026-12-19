@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -109,7 +109,11 @@ I ran the same scripts and data on 9.5.5 first. Four of the settings came out wi
 
 `_disk_usage` shows that the drop is in doc values (16.9MB to 13.4MB on `base`). The inverted index and `message` stayed the same. The fields that shrank most were keywords with few distinct values. `user_agent.original`, with 6 values, went from 0.86MB to 0.12MB, `url.path` from 0.68MB to 0.15MB, and `user.name`, with 2,000 values, from 0.86MB to 0.44MB. `trace.id`, where almost every value is unique, only went from 5.03MB to 4.80MB.
 
-The 9.6.0 release notes include "Use the columnar doc values format by default in columnar index modes" ([#161944](https://github.com/elastic/elasticsearch/pull/161944)). In 9.5.0, columnar could not yet choose between dictionary and block compression based on cardinality, so it stored keywords with block compression only ([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)). The fact that only low-cardinality fields shrank a lot fits the explanation that this format is on by default in 9.6.0. In the 9.6.0 source (`libs/columnar`), the new format picks dictionary or plain encoding for each string column. It uses a dictionary only when the repeated values fit in 512KB, the dictionary covers at least 90% of the values, and it takes no more than 20% of the column's size (`StringColumnOptions.DEFAULT_DICTIONARY`, `DictionaryPolicy`). That matches low-cardinality keywords shrinking a lot while `trace.id` barely moved. The format is only used for columnar indices created on 9.6 or later (`ColumnarDocValuesFormatSelector` checks for `IndexVersions.COLUMNAR_CODEC_NO_FEATURE_FLAG`). A columnar index created on 9.5 does not switch to the new format after an upgrade, even through merges or a force merge. Only newly created indices get it, which for a data stream means backing indices after a rollover. I did not measure this difference on an upgraded index. Columnar is still tech preview in 9.6, and sizes may change again before GA.
+The 9.6.0 release notes include "Use the columnar doc values format by default in columnar index modes" ([#161944](https://github.com/elastic/elasticsearch/pull/161944)). In 9.5.0, columnar could not yet choose between dictionary and block compression based on cardinality, so it stored keywords with block compression only ([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)).
+
+The [9.6.0 defaults](https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/StringColumnOptions.java#L112) cap term bytes in the dictionary at 512 KiB. The [admission test](https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/DictionaryPolicy.java#L61-L87) requires at least 90% coverage by value count and limits dictionary term bytes to 20% of the column’s value bytes. The larger savings on low-cardinality fields fit this explanation. The test did not trace which encoding each field used.
+
+The [codec selector](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/codec/columnar/ColumnarDocValuesFormatSelector.java#L58-L61) checks both columnar mode and the **index creation version**. A force merge on 9.6 cannot change the creation version of a 9.5 index. For a data stream, measure a new backing index after rollover separately. I did not test the same index across an upgrade. Columnar remains in technical preview in 9.6.
 
 ### Where the space went: `_disk_usage`
 

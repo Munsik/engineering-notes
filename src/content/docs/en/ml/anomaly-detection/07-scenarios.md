@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Check what each detector measures and which entities it compares. These 12 examples show why the splits and noise controls vary by scenario."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -12,6 +12,8 @@ Overall traffic is steady, yet one host has stopped receiving requests. Which bu
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the main branch of [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) on GitHub in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The `low_count` detector was checked in the Kibana module definitions on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 - Follow-up on Elasticsearch 9.6.0 (local) covered twelve detection and forecasting scenarios with synthetic data.
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. The prebuilt anomaly detection jobs used as references below appear in both tiers too. (December 19, 2026)
 :::
 
 | # | Scenario | Setup |
@@ -147,7 +149,7 @@ For metrics whose values are naturally very small, such as CPU iowait, a statist
 | Bucket span and more | 10m, memory 25mb, influencer `host.name` |
 | Why this setup | Load levels differ per host, so it uses `partition`. The rule removes only results below a meaningful level and still feeds them into model training (because only `skip_result` is set). |
 | Noise and caveats | Reset the 0.25 threshold to match your own operating criteria. |
-| Prebuilt job used as reference | `high_mean_cpu_iowait_ecs` (metricbeat_system_ecs) |
+| Prebuilt job used as reference | [`high_mean_cpu_iowait_ecs` · 9.6.0](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json) (metricbeat_system_ecs) |
 
 ```json
 {
@@ -210,7 +212,7 @@ When data is smuggled out inside DNS query names, the information content (rando
 | Influencers | `destination.ip`, `host.name`, `host.id`, `dns_question_etld`, `dns.question.type`, `dns.question.name`, `source.ip` |
 | Bucket span and more | 15m, memory 256mb |
 | Why this setup | Population analysis compares domains with each other, and a rule removes results below a certain level of information content. The Elastic Security documentation also gives an `actual` condition rule on the DNS tunneling job as a way to reduce results (the documentation's example uses the job's older name, `packetbeat_dns_tunneling`). |
-| Prebuilt job used as reference | `dns_tunneling_ea` (security_network) |
+| Prebuilt job used as reference | [`dns_tunneling_ea` · 9.6.0](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/security_network/ml/dns_tunneling_ea.json) (security_network) |
 
 ## Spikes in log message patterns
 

@@ -1,13 +1,17 @@
 ---
 title: "Tracing data access with Elasticsearch and Kibana audit logs"
 description: "Run a test search and a permission change, then compare both audit logs. Check what sensitive data a request body could expose before logging it."
-translatedFrom: 21af9001e9edb7d1e09bf01aa72a7b11b0d615c0
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 03. Audit logs
   order: 3
 ---
 
 An auditor wants to know who saw a particular document. You have a sign-in event and a search request. Can you establish that the response included the document? That distinction determines what to log and how long to keep it.
+
+:::note[Correction · December 19, 2026]
+The previous example could hide reads as well as writes. The revision tests a write action filter and identifies the event needed to capture an authenticated request body.
+:::
 
 :::note[Correction · December 19, 2026]
 The earlier query labeled expanded rows as events. It now reports matching rows and rows without a request ID separately. I also excluded missing request IDs from actor attribution and removed historical account shares and failure counts that could not be checked against raw events.
@@ -61,7 +65,7 @@ Before excluding the Kibana service account `elastic/kibana`, compare volumes by
 
 The default events are `access_denied`, `access_granted`, `anonymous_access_denied`, `authentication_failed`, `connection_denied`, `tampered_request`, `run_as_denied`, `run_as_granted` and `security_config_change` ([Auditing settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/auding-settings)).
 
-`access_granted` is most of the volume, because one request produces several events across several nodes. There are two ways to reduce it.
+A single request can produce multiple `access_granted` events. Count requests and events separately over the same interval before choosing exclusions.
 
 | Method | Setting | Use when |
 | --- | --- | --- |
@@ -73,19 +77,22 @@ PUT _cluster/settings
 {
   "persistent": {
     "xpack.security.audit.logfile.events.ignore_filters.ingest.users": ["svc-fleet-output", "svc-logstash"],
-    "xpack.security.audit.logfile.events.ignore_filters.ingest.indices": ["logs-*", "metrics-*"]
+    "xpack.security.audit.logfile.events.ignore_filters.ingest.indices": ["logs-*", "metrics-*"],
+    "xpack.security.audit.logfile.events.ignore_filters.ingest.actions": ["indices:data/write/*"]
   }
 }
 ```
 
-An ignore policy drops only events that match all of its conditions. The setting above drops only "ingest accounts writing to logs and metrics", and still records those accounts touching any other index. `security_config_change` (changes to users, roles and API keys) cannot be dropped by an ignore policy. It can still disappear if the whole event type is removed with `events.exclude` ([Logfile audit events ignore policies](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/logfile-audit-events-ignore-policies)), so add "this event is not in the exclude list" to your checks.
+An event must match every condition in a policy. Omitting `actions` here could hide reads by the same accounts on the same indices. An ignore policy cannot suppress `security_config_change`.
+
+In [two single-node 9.6.0 trial runs](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/audit), a synthetic user wrote a document to each of two indices and read each document back. Every search returned one hit. Filtering by user and index alone removed the matching `access_granted` events for the target read. The control read still had them. Adding the write action filter restored the grants for both reads. Each target write still produced one `indices:data/write/bulk` grant without an index attribute. Check individual requests before rolling out an exclusion. These observations cover local Elasticsearch Docker output only.
 
 ### Request bodies
 
-With `xpack.security.audit.logfile.events.emit_request_body: true`, REST request bodies are added to events. That lets you record what was searched, but keep two things in mind.
+To capture the body of an authenticated REST request, follow the [HTTP request body audit procedure](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/auditing-http-request-bodies). Add `authentication_success` to the existing include list and set `xpack.security.audit.logfile.events.emit_request_body: true`. The event is absent from the default list. The body does not show which documents came back.
 
 - The search terms themselves may be personal data. The official documentation warns that sensitive data can be recorded in plain text in request bodies (passwords in security APIs are filtered). Restrict access to the audit log as tightly as to the data itself.
-- Volume goes up a lot. Bulk indexing request bodies are recorded too, so drop ingest accounts with an ignore policy first.
+- Test exposure and added storage with synthetic requests. An index and action filter cannot protect a sensitive payload if those fields are absent from the authentication event.
 
 ## Where to keep it and for how long
 

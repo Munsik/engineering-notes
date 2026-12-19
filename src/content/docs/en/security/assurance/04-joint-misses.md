@@ -1,7 +1,7 @@
 ---
 title: "Do two security systems detecting the same threat make you safer?"
 description: "Separate duplicate hits, cases added by the second detector and joint misses."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 head:
   - tag: script
     attrs:
@@ -107,6 +107,8 @@ This separate set has 9 cases. IDs restart at A.
 Across nine combinations, requiring both yields one alert, five non-hits and three unresolved decisions. Accepting either yields five, one and three. Each rule leaves three combinations unresolved, but the sets differ. One alert settles E under the second rule. F still needs the missing record.
 
 In the first exercise, weigh the added detection D against the extra false alarm H. These nine combinations test missing evidence. Assign recovery of missing telemetry separately from alert review.
+
+**Can these inputs distinguish the cases?** C and G have identical values in all three columns. So do D and H. Each pair has one violation. Any deterministic binary rule using only those columns must get at least two of the eight cases wrong. In [a replay of both runs](https://github.com/Munsik/engineering-notes/blob/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/labels.py), changing only G to a violation raises true positives for either signal from four to five. Both systems still miss E and F. This bound applies only to the synthetic cases. Count deferred decisions separately.
 
 ## Applying the decision
 

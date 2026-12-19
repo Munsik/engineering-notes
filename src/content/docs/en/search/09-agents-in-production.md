@@ -1,7 +1,7 @@
 ---
 title: "Elastic Agent Builder and Workflows permissions and missed runs"
 description: "Test agents and workflows with production user permissions. For scheduled workflows, monitor missing runs as well as runs that report an error."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
 sidebar:
   label: 09. Agents and Workflows in production
   order: 9
@@ -125,7 +125,7 @@ When each alert calls a workflow, a burst of alerts means a burst of workflow ru
 
 | strategy | When a new run exceeds the limit | Use when |
 | --- | --- | --- |
-| `queue` (Stack GA 9.5) | Waits in line and runs in turn. Skipped beyond `queue-size` (default 100) or `queue-ttl` (default 24h) | Every trigger must eventually be handled |
+| `queue` (Stack GA 9.5) | Waits in line and runs in turn. Skipped beyond `queue-size` (default 100) or `queue-ttl` (default 24h) | Process in order within the queue limits. Reconcile and replay skipped runs if every trigger matters |
 | `drop` | Skipped immediately | The running execution is already doing the same work |
 | `cancel-in-progress` | Cancels the running execution and starts the new one | The new trigger carries fresher information |
 
@@ -146,12 +146,12 @@ Two runs fit in the queue and the fourth was skipped immediately. About 3 second
 
 ## When agent usage grows
 
-One agent conversation is several LLM calls and several tool calls. In [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool) the same question took 12.8 seconds with one tool call and 23.4 seconds with three. As users grow, these hit their limits first.
+In [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool), the same question took 12.8 seconds with one tool call for the admin and 23.4 seconds with three for the restricted API key. [The two recorded responses](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json) differ in access and search results too. Their latency difference cannot price two extra calls. For sizing, count actual calls and tokens per conversation by permission level.
 
 | Bottleneck | Where to look |
 | --- | --- |
 | Requests and tokens of the LLM connector | EIS rate limits or the external LLM provider's limits |
-| Embeddings and rerankers called by search tools | EIS rate limits. Rerankers allow 600 requests per minute ([06](../06-retrieval-layer/#what-else-to-settle-with-eis)) |
+| Embeddings and reranking in search tools | [EIS limits](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits) for Jina Reranker v3 apply at 600 requests or six million tokens per minute per organization, whichever comes first. [Worked example](../06-retrieval-layer/#what-else-to-settle-with-eis) |
 | Tool retries | Agent instructions. How many times it searches again when nothing is found |
 | Kibana | Agents run in Kibana, and one conversation takes tens of seconds. Kibana instance count and memory |
 
