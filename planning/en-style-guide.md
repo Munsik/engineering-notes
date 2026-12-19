@@ -25,6 +25,15 @@ Review is by glossary and samples (2026-11-29 decision): the owner reviews `plan
 - Headings in sentence case. Keep technical terms and product names exactly as in the Korean page (`refresh_interval`, data stream, frozen tier).
 - US spelling. Numbers with commas (300,000), units with a space (8 GB is fine as `8GB` when it was written that way in a table copied from output; follow the Korean page).
 
+## Security articles
+
+Use the [security vocabulary](en-glossary.md#security-vocabulary) and [editorial examples](SECURITY.md#보안-실무자가-읽는-한국어와-영어). Keep the page structure and evidence aligned. Write the English passage from the facts, then compare it with the Korean version. Readers should reach the same decision even when the sentence order differs.
+
+- Give the reader a concrete choice under **Key takeaway**. This fixed label is intentional. Keep the explicit `#key-takeaway` anchor in both languages. Link to it from the introduction and exercise results.
+- Name the actor or address the reader directly. Replace “Ensure the effectiveness of the control” with a check the reader can perform. For example, “Match each order to the limit in effect when it was approved.” Explain the observation that supports the choice and the condition that would change it.
+- Preserve the strength of the advice and the limits of the evidence. “No alert fired” requires different evidence from “We couldn't verify whether an alert fired.” Check the time boundary, denominator and exceptions on both pages, including the exercise feedback.
+- Read adjacent introductions and takeaways together. Cut repeated lead-ins, unsupported claims of impact and summaries that merely echo a table. Keep shared UI labels consistent. Check each article during editing even when the owner reviews only a sample.
+
 ## Korea-specific context
 
 Translate the meaning, not the local term. Add half a sentence of context when a reader outside Korea would not know the practice. Examples are in the glossary (air-gapped networks, data export review).

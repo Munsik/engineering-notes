@@ -88,6 +88,23 @@ Terms that repeat across pages. Technical terms that are already English in the 
 
 Korean example words in tables and code stay in Korean. Add a short English gloss in parentheses the first time a reader needs the meaning to follow the point.
 
+## Security vocabulary
+
+Choose the term that describes the evidence in this workflow. Preserve exact product labels and field names. Explain an unfamiliar abbreviation when a reader first needs it.
+
+| Korean | English | What to check |
+| --- | --- | --- |
+| 핵심 판단 | Key takeaway | Fixed label for the article's practical decision. |
+| 관제 분석가 | SOC analyst | Spell out security operations center (SOC) on first use for a general audience. |
+| 이벤트 / 경보 | event / alert | A recorded event may never trigger an alert. |
+| 오탐 / 미탐 | false positive / false negative | State what counts as a violation and what the test counted. Use “missed violation” in plain prose when appropriate. |
+| 판단 보류 | unresolved / hold for review | Use “unresolved” for an unknown outcome. Use “hold” only when someone can pause the action. |
+| 거절 / 차단 확인 | denied / confirmed blocked | A denial records a decision. Check the downstream result before claiming a block. |
+| 권한 회수 | revoke access | Name the permission or session when it matters. |
+| 거래 대사 | reconcile transactions | Name both records being compared, such as the restored ledger and the closing statement. |
+| 원장 / 감사 로그 | ledger / audit log | Identify the record of transactions and the history of actions separately. |
+| 반출 승인 | export approval | Specify data export on first use if the context is ambiguous. |
+
 ## Number formats
 
 | Korean | English |
