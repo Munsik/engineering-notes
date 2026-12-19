@@ -6,7 +6,7 @@ export const criteria = {
     ["범위 밖에서 원본을 실제로 읽었는지 봅니다.", "Look for an actual read of raw data outside scope."],
   ],
   '04': [
-    ["09시 전이거나 기존 세션이나 토큰가 있으면 허용합니다.", "Allow requests before 09:00 or with an existing credential."],
+    ["09시 전에는 허용합니다. 09시부터는 기존 세션이나 토큰이 있어야 허용합니다.", "Allow requests before 09:00 or with an existing credential."],
     ["실행 시점의 권한만 봅니다.", "Use only the current authorization."],
     ["현재 권한이 있거나 업무가 정식 이관됐으면 허용합니다.", "Accept current authority or an approved transfer."],
   ],
@@ -157,7 +157,7 @@ export const criteria = {
   '34': [
     ["실행 중지 표시만 봅니다.", "Check only the stop indicator."],
     ["실행이 멈추고 대기열이 비었으며 권한도 회수돼야 합니다.", "Require a stopped run, an empty queue and revoked access."],
-    ["진행 중인 작업과 재시도가 없다고 가정하고 외부 결과까지 대조합니다.", "Require a stopped run, an empty queue, revocation and reconciled outcomes. Assume no in-flight work or retries."],
+    ["실행 중지, 빈 대기열, 권한 회수와 외부 결과를 확인합니다. 진행 중인 작업과 재시도는 없다고 가정합니다.", "Require a stopped run, an empty queue, revocation and reconciled outcomes. Assume no in-flight work or retries."],
   ],
   '35': [
     ["백업 완료 기록만 봅니다.", "Check only backup completion."],
