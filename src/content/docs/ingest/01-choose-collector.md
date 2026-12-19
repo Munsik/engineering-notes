@@ -111,7 +111,9 @@ flowchart TD
 
 정상·중단 16회 모두 완료 관측 3초 뒤 다시 읽었을 때 빠진 순번과 중복이 각각 0건이었습니다. 누락은 기대 순번 중 없는 수, 중복은 전체 문서 수에서 고유 순번 수를 뺀 값입니다. 원본 파일을 유지했고 프로세스를 종료하지 않았습니다. 이 결과로 메모리 큐가 강제 종료를 견딘다고 판단할 수 없습니다.
 
-직접 전송이 두 번 모두 가장 빨랐습니다. 반면 Kafka를 거친 경로는 두 번 모두 Logstash 메모리 큐만 거칠 때보다 빨랐습니다. 두 번째 차이는 0.35초로 마지막 조회 간격보다 작았습니다. 입력 플러그인과 배치 방식도 달라 Kafka 덕분이라고 단정하기 어렵습니다. 브로커 한 대, 파티션 하나, 복제 계수 1입니다. 재처리나 소비자 분리가 필요한지부터 판단하고, 장기 장애를 견뎌야 한다면 실제 보존 용량과 복구 속도를 따로 재세요.
+전량을 처음 확인한 시각은 직접 전송이 두 번 모두 가장 빨랐습니다. Kafka를 거친 경로도 메모리 큐만 쓴 경로보다 먼저 확인됐습니다. 그런데 2회차에서 Kafka 경로의 마지막 두 조회는 파일 공개 후 2.8861초와 3.3520초, 메모리 큐 경로는 3.2600초와 3.7025초였습니다. 두 구간이 겹칩니다. 실제로 어느 쪽에서 먼저 전량을 검색할 수 있었는지는 알 수 없습니다.
+
+이 실험에서 Kafka는 브로커 한 대, 파티션 하나, 복제 계수 1이었습니다. 입력 플러그인과 배치 방식도 달랐습니다. 재처리나 소비자 분리가 필요한지부터 판단하고, 장기 장애를 견뎌야 한다면 보존 용량과 복구 속도를 따로 재세요.
 
 [환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [경로별 설정](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/collect.py) · [원본](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Logstash 영속 큐](https://www.elastic.co/docs/reference/logstash/persistent-queues)
 

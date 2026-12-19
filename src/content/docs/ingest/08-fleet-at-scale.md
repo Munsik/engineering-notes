@@ -101,7 +101,9 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 
 기존 등록 상태만 재사용한 본 실험에서는 약 0.1초마다 256바이트짜리 한 줄을 썼습니다. 교체 시작부터 목표 버전이 `online`이고 검색 건수가 교체 직전까지 보낸 수를 처음 넘어설 때까지 **9.5.4 → 9.5.5는 20.13 / 20.03초**, **9.5.4 복귀는 19.97 / 19.62초**였습니다. 이 시간에는 종료, 기동, 배치 전송과 검색 갱신이 포함됩니다. 네 번 모두 Agent ID가 유지됐고, 한 파일에 연속으로 쓴 1,044건의 순번을 대조하니 누락과 중복은 각각 0건이었습니다.
 
-파일에 남은 이벤트는 나중에 따라갈 수 있습니다. 같은 결과를 UDP 수신기에 기대할 수 없습니다. 교체 뒤에는 버전과 ID, 최신 순번을 같이 확인하고, 누락이 있으면 다음 배포 전에 원본 보존과 읽기 위치 복구부터 점검하세요.
+첫 교체에서 조건을 만족한 시점은 20.13초 뒤였습니다. 그때 파일에 쓴 줄은 308개, 검색된 문서는 289건이었습니다. 같은 방식으로 네 번의 교체에서 관측한 차이는 순서대로 19, 20, 16, 15건입니다. 검색 건수와 작성 건수는 순차적으로 읽었으므로 이 차이를 정확한 큐 길이나 손실 건수로 해석할 수 없습니다.
+
+배포를 확대하기 전에 버전과 Agent ID를 확인하고 입력을 마감한 구간의 순번을 대조하세요. 파일에 남은 이벤트는 뒤늦게 읽을 수 있습니다. 원본을 재생할 수 없는 UDP 입력에는 이 결과를 적용하지 마세요.
 
 [재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [정책 조회 원본](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/policy.json) · [교체와 전수 대조](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/rollout.json) · [재등록 1회](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/pilot.json) · [2회](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/reenroll.json)
 

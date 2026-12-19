@@ -48,7 +48,7 @@ Elasticsearch output은 `preset`으로 관련 설정을 한 번에 바꿉니다.
 
 - 위 값은 Stack 9.5.2 이후 기준입니다. 8.12에서 9.5.1까지는 `queue.mem.events`가 balanced와 scale 3200, throughput 12800이었습니다(같은 문서).
 - 공식 문서는 balanced 대비 throughput이 EPS를 약 4배, scale은 비슷한 수준, latency는 약 20% 낮다고 설명합니다.
-- `queue.mem.events`를 키우면 출력이 잠시 막혔을 때 버틸 이벤트가 늘어나지만, 그만큼 메모리를 씁니다. Agent는 disk queue를 설정할 수 없으므로 이 값이 Agent 쪽 버퍼의 전부입니다([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)).
+- `queue.mem.events`는 메모리 큐의 이벤트 수를 정합니다. 같은 건수라도 이벤트 크기에 따라 메모리 사용량이 달라집니다. [Fleet 관리형과 독립 실행형](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison) 모두 사용자가 내부 디스크 큐를 설정할 수 없습니다. 원본 파일이 남아 있어 다시 읽을 수 있는지는 따로 확인하세요.
 
 고르는 기준입니다.
 
@@ -84,13 +84,13 @@ PQ를 쓰면 queue 데이터는 디스크와 OS page cache에 있으므로, JVM 
 
 ### persistent queue 디스크
 
-공식 문서의 산정 예시입니다. 초당 1,000건, 이벤트당 1KB를 받는 Logstash가 뒤쪽이 12시간 멈춰도 소스에 압력을 주지 않으려면 `queue.max_bytes`를 약 50GB로 잡습니다(시간당 약 3.6GB x 12시간 x 여유 10%)([Persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)).
+[Logstash 영속 큐 문서](https://www.elastic.co/docs/reference/logstash/persistent-queues)는 직렬화로 늘어나는 크기를 반영하기 위해 1.10을 시작값으로 제시합니다. 아래 계산에서는 1KB를 1,000바이트로 두었습니다. 초당 1,000건을 12시간 받으면 원본은 43.2GB이고 1.10을 곱하면 47.52GB입니다. 운영 여유 공간은 따로 잡으세요.
 
 ```text
-queue.max_bytes ≈ 초당 이벤트 x 이벤트 크기 x 버틸 초 x 1.1
+queue.max_bytes ≈ 초당 이벤트 수 × 이벤트당 원본 바이트 × 중단 시간(초) × 직렬화 배수
 ```
 
-- 값은 pipeline마다 적용됩니다. 모든 pipeline의 `queue.max_bytes` 합이 디스크보다 작아야 합니다(같은 문서).
+- 같은 문서의 평문 예시에서는 1,212바이트가 큐에서 1,416바이트가 됩니다. 배수는 약 1.17입니다. 실제 표본의 직렬화 전후 바이트를 비교해 배수를 정하고, 같은 디스크를 쓰는 모든 pipeline의 `queue.max_bytes` 합이 가용 용량보다 작은지 확인하세요.
 - 디스크는 이중화합니다(온프레미스 RAID)([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
 - "버틸 시간"은 Elasticsearch 장애 대응 목표 시간으로 정합니다. 주말 동안 버텨야 하면 수십 시간이 됩니다.
 
@@ -102,7 +102,7 @@ queue.max_bytes ≈ 초당 이벤트 x 이벤트 크기 x 버틸 초 x 1.1
 필요 대수 = ceil(피크 EPS / 한 대가 안정적으로 처리하는 EPS) + 1
 ```
 
-- "한 대가 안정적으로 처리하는 EPS"는 아래 절차로 운영 데이터와 운영 pipeline으로 직접 측정합니다. 다른 환경의 숫자를 쓰지 않습니다.
+- "한 대가 안정적으로 처리하는 EPS"는 아래 절차로 운영 입력을 재현한 표본과 같은 pipeline으로 직접 측정합니다. 다른 환경의 숫자를 쓰지 않습니다.
 - `+1`은 한 대를 업그레이드하거나 잃어도 나머지가 피크를 받기 위한 여유입니다. 최소 2대는 공식 권장이기도 합니다.
 - PQ는 디스크 쓰기와 체크포인트 비용이 있으므로 실제 운영할 설정으로 측정합니다.
 
@@ -143,11 +143,11 @@ Elastic Cloud Hosted 기준 공식 scalability 표입니다([Fleet Server scalab
 | scale | 6,844 / 6,838 | 16.6 / 16.1 | 480 / 460 |
 | latency | 5,734 / 4,285 | 25.2 / 21.1 | 451 / 457 |
 
-- EPS는 16,000을 파일 공개부터 전량이 검색될 때까지의 초로 나눴습니다. 두 번의 차이가 `balanced`에서 2,686 EPS였습니다. 검색 갱신과 약 0.45초 간격의 조회까지 포함해 짧은 배치일수록 오차가 큽니다. `latency`의 개별 이벤트 지연을 비교하려면 일정한 저속 입력으로 문서별 도착 시간을 재세요.
-- CPU는 Agent 컨테이너의 CPU 사용 시간 증가량을 경과 시간으로 나눈 백분율입니다. 한 코어가 100%입니다. RSS는 매번 컨테이너 안 프로세스의 `VmRSS`를 합산한 뒤 가장 큰 값을 골랐습니다. 공유 페이지가 중복될 수 있고 조회 사이의 순간 피크는 빠집니다.
-- `throughput`은 두 번 모두 가장 빨랐지만 CPU와 RSS도 가장 높았습니다. 업무 서버 여유가 적으면 `scale`로 시작하고 적체가 늘면 출력 지연과 CPU를 함께 보세요. CPU가 낮아도 출력 응답을 기다리는 중일 수 있습니다.
+- EPS는 16,000을 파일 공개부터 전량 검색을 처음 확인할 때까지의 초로 나눴습니다. 두 번의 차이가 `balanced`에서 2,686 EPS였습니다. 검색 갱신과 약 0.45초 간격의 조회까지 포함해 짧은 배치일수록 오차가 큽니다. `latency`의 개별 이벤트 지연을 비교하려면 일정한 저속 입력으로 문서별 도착 시간을 재세요.
+- CPU는 Agent 컨테이너의 CPU 사용 시간 증가량을 경과 시간으로 나눈 백분율입니다. 한 코어가 100%입니다. 건수를 조회한 뒤 CPU 카운터를 읽어 두 측정의 종료 시점은 조금 다릅니다. RSS는 매번 컨테이너 안 프로세스의 `VmRSS`를 합산한 뒤 가장 큰 값을 골랐습니다. 공유 페이지가 중복될 수 있고 조회 사이의 순간 피크는 빠집니다.
+- `throughput`은 두 회차 모두 평균 CPU 사용률과 관측 최대 RSS가 가장 높았습니다. 하지만 같은 16,000건에 쓴 [컨테이너 CPU 시간](https://docs.kernel.org/admin-guide/cgroup-v2.html) 증가량은 `throughput`이 399.024 / 363.814ms, `balanced`가 420.825 / 380.311ms였습니다. 처리 시간이 짧아지면 같은 일을 하는 동안 평균 사용률이 더 높아질 수 있습니다. 업무 서버의 순간적인 부하가 문제라면 같은 시간대의 업무 응답 지연을, 처리 비용이 문제라면 같은 건수에 쓴 CPU 시간을 비교하세요. 이 두 회차로 장기 비용을 추정할 수는 없습니다.
 
-같은 파일을 Logstash 9.5.5(512 MiB heap, worker 2개)에 보내면 메모리 큐는 **6.59 / 3.70초**, [영속 큐](https://www.elastic.co/docs/reference/logstash/persistent-queues)는 **4.78 / 3.79초**가 걸렸습니다. 첫 회는 영속 큐가 빨랐고 두 번째는 0.09초 느렸습니다. 두 번째 차이는 조회 간격보다 작습니다. 각 큐의 첫 실행에는 새 JVM의 영향도 들어가므로 이 결과로 디스크 쓰기 비용을 단정할 수 없습니다. 운영 크기와 같은 큐를 채우며 장시간 안정적으로 처리하는 속도를 따로 재세요.
+같은 파일을 Logstash 9.5.5(512 MiB heap, worker 2개)에 보내면 메모리 큐는 **6.59 / 3.70초**, [영속 큐](https://www.elastic.co/docs/reference/logstash/persistent-queues)는 **4.78 / 3.79초**가 걸렸습니다. 영속 큐에서 전량을 확인한 시각은 첫 회에 더 일렀고 두 번째에는 0.09초 늦었습니다. 두 번째 차이는 조회 간격보다 작습니다. 각 큐의 첫 실행에는 새 JVM의 영향도 들어가므로 이 결과로 디스크 쓰기 비용을 단정할 수 없습니다. 운영 크기와 같은 큐를 채우며 장시간 안정적으로 처리하는 속도를 따로 재세요.
 
 [환경과 설정](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [시계열 원본](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [계산 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/report.py)
 
@@ -156,12 +156,12 @@ Elastic Cloud Hosted 기준 공식 scalability 표입니다([Fleet Server scalab
 아래 순서는 제가 쓰는 방법입니다.
 
 1. 운영과 같은 사양의 Logstash 1대를 준비합니다. pipeline, PQ 설정, JVM heap도 운영과 같게 둡니다.
-2. 운영 데이터의 표본(최소 몇 시간 분량)을 파일로 준비해 입력으로 씁니다. 데이터 특성이 결과를 크게 바꾸므로 synthetic 데이터를 쓰지 않습니다.
-3. 출력은 운영 Elasticsearch(또는 같은 사양)로 둡니다. 출력이 병목이면 Logstash가 아니라 Elasticsearch 성능을 측정하게 되므로, 비교용으로 출력을 버리는 구성도 한 번 돌립니다.
+2. 민감정보를 제거한 표본이나 크기와 필드 분포를 재현한 합성 입력을 준비합니다. 평상시와 피크 구간을 나눠 원본 바이트와 건수를 기록하세요.
+3. 운영과 비슷한 사양의 격리된 Elasticsearch로 보냅니다. 같은 입력을 테스트용 폐기 출력으로도 보내 차이가 크면 실제 출력의 응답 지연과 재시도를 조사하세요.
 4. `pipeline.workers`, `pipeline.batch.size`를 하나씩 바꾸며 flow metrics(`input_throughput`, `worker_utilization`, `queue_backpressure`)와 CPU, heap을 기록합니다.
-5. `worker_utilization`이 100 근처에 붙고 CPU가 포화되는 지점의 EPS를 한계로 보고, 그 70% 정도를 "안정적으로 처리하는 EPS"로 씁니다.
+5. 입력을 단계적으로 늘려 큐가 계속 자라지 않고 목표 지연을 지키는 처리량을 찾으세요. worker가 출력 응답을 기다릴 때도 사용률은 높을 수 있습니다. 예상 대수로 시험 환경을 확장한 뒤 한 대를 제외하고 피크 입력을 다시 보내고, 복구 후 목표 시간 안에 적체가 해소되는지 확인하세요.
 
-Agent도 같은 방식으로, 운영 서버에 integration을 켠 상태로 며칠간 CPU와 메모리를 관찰해 정합니다.
+Agent는 대표 시험 서버에서 integration을 켜기 전후의 CPU, 메모리와 업무 응답 시간을 같은 부하로 며칠간 비교하세요.
 
 ## 판단 기준
 
@@ -170,15 +170,15 @@ Agent도 같은 방식으로, 운영 서버에 integration을 켠 상태로 며�
 
 **수집기 자원은 평상시 처리량과 장애 중 쌓일 양을 따로 계산하세요.**
 
-같은 초당 건수라도 이벤트 크기에 따라 저장할 바이트가 다릅니다. 목표 중단 시간을 재현해 버퍼가 차거나 복구 후 적체가 남으면 용량을 조정하세요.
+같은 16,000건을 보냈을 때 `throughput`은 `balanced`보다 평균 CPU 사용률이 높았지만 총 CPU 시간은 적게 썼습니다. 업무 지연과 큐 증가량을 함께 보고, 장애 시험에서 큐가 예상보다 빨리 차면 직렬화한 바이트 수로 저장 용량을 다시 계산하세요.
 
 </aside>
 
 | 구성 요소 | 출발점 | 맞추는 방법 |
 | --- | --- | --- |
-| Agent | 공식 측정값, preset은 balanced 또는 scale | 운영 서버에서 며칠 관찰 |
-| Logstash | heap 4GB에서 8GB, workers는 core 수, 최소 2대 | 운영 데이터로 직접 측정해 대수 결정 |
-| Logstash PQ | 버틸 시간 x 유입량 x 1.1 | Elasticsearch 장애 대응 목표 시간으로 |
+| Agent | 공식 측정값, preset은 balanced 또는 scale | 시험 서버에서 같은 부하로 전후 비교 |
+| Logstash | heap 4GB에서 8GB, workers는 core 수, 최소 2대 | 대표 표본으로 장애 시 처리량 확인 |
+| Logstash PQ | 중단 시간(초) × 초당 원본 바이트 × 직렬화 배수 | 실제 표본으로 배수 검증 |
 | Fleet Server | 공식 scalability 표, 2대 이상 | Agent 수 증가에 맞춰 |
 
 ## 참고 문서

@@ -108,7 +108,9 @@ Normal completion runs from file publication to the first `_count` of 16,000. In
 
 Three seconds after observing completion, we reread every document. All 16 runs had zero missing sequence numbers and zero duplicates. Missing counts expected numbers absent from the result. Duplicates equal total hits minus distinct sequence numbers. The source file remained available and no process was killed. These runs cannot establish memory queue durability after a crash.
 
-Direct delivery finished first both times. Surprisingly, the Kafka path also beat Logstash with a memory queue alone both times. The second difference was 0.35 seconds, less than the last polling interval. Input plugins and batching differed, so we cannot attribute that gap to Kafka. We used one broker, one partition and a replication factor of one. Decide whether you need replay or independent consumers, then test retention capacity and drain rate for the longest expected outage.
+Direct delivery was the first path where we observed the full count in both runs. We also observed it earlier with Kafka than with the memory queue alone. In run two, the last two polls came at 2.8861 and 3.3520 seconds for Kafka and at 3.2600 and 3.7025 seconds for the memory queue. The intervals overlap. Either path could have made the full batch searchable first.
+
+The Kafka test used one broker, one partition and a replication factor of one. Input plugins and batching also differed. Decide whether you need replay or independent consumers, then test retention capacity and drain rate for the longest expected outage.
 
 [Environment and procedure](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [Routing settings](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/collect.py) · [Samples](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Logstash persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)
 

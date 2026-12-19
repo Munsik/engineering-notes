@@ -98,7 +98,9 @@ Both [containerized Agents](https://www.elastic.co/docs/reference/fleet/elastic-
 
 In the main test we reused the existing enrollment and appended one 256-byte line roughly every 0.1 seconds. Starting at shutdown, we waited for the target version to be `online` and for the searchable count to exceed the number sent before replacement. The **9.5.4 → 9.5.5** changes took **20.13 / 20.03 seconds**. Returning to **9.5.4** took **19.97 / 19.62 seconds**. These times include shutdown, startup, batching and refresh. The Agent ID survived all four changes. Across the continuous file, all 1,044 sequence numbers arrived with zero omissions and zero duplicates.
 
-A retained file allows catch-up. UDP receivers lack that safeguard. Check the version, Agent ID and latest sequence number together. If gaps remain, verify source retention and recovery of the read position before proceeding.
+The first replacement met the test condition after 20.13 seconds. The file had 308 lines and the search count was 289. Across the four replacements the observed differences were 19, 20, 16 and 15. We read the search and writer counts sequentially. The difference measures neither exact queue depth nor permanent loss.
+
+Before expanding the rollout, check the version and Agent ID, then reconcile sequence numbers for a closed input interval. A retained file allows catch-up. These results do not cover UDP inputs without replay.
 
 [Procedure](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [Policy polls](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/policy.json) · [Image changes and reconciliation](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/rollout.json) · [Re-enrollment trial 1](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/pilot.json) · [Trial 2](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/reenroll.json)
 

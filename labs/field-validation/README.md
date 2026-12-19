@@ -17,7 +17,7 @@ python3 report.py
 node mes.mjs
 ```
 
-The Python report checks counts, scopes and outcomes and prints both runs and absolute differences before display rounding. The Node script checks SHA-256 over JSON.stringify of the Console inputs and response projections. Neither command needs a cluster. Two runs show repeatability only. They cannot estimate tail latency or establish a causal speedup.
+The Python report checks counts, scopes and outcomes and prints both runs and absolute differences before display rounding. It verifies the overlap between the final polling intervals in the second Kafka and memory runs, computes CPU time from the container counters, and checks the sent and searchable counts at each qualifying rollout poll separately from the final ID reconciliation. The Node script checks SHA-256 over JSON.stringify of the Console inputs and response projections. Neither command needs a cluster. Two runs show repeatability only. They cannot estimate tail latency or establish a causal speedup.
 
 ## Local replay in a disposable copy
 

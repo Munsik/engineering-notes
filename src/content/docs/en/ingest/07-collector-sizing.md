@@ -45,7 +45,7 @@ The Elasticsearch output changes related settings all at once with `preset`. The
 
 - These values apply from Stack 9.5.2. From 8.12 to 9.5.1, `queue.mem.events` was 3200 for balanced and scale and 12800 for throughput (same page).
 - The documentation says that compared with balanced, throughput gives about 4 times the EPS, scale about the same, and latency about 20% less.
-- A larger `queue.mem.events` lets Agent hold more events while the output is briefly blocked, but uses that much more memory. Agent cannot use a disk queue, so this value is all the buffering there is on the Agent side ([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)).
+- `queue.mem.events` sets the event capacity of the memory queue. Memory use depends on event size too. Neither [Fleet-managed nor standalone Agent](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison) lets users configure an internal disk queue. Check separately whether the source file remains available for replay.
 
 How to choose:
 
@@ -81,13 +81,13 @@ These come from [Tuning and profiling Logstash performance](https://www.elastic.
 
 ### Persistent queue disk
 
-The sizing example from the official documentation: for a Logstash node receiving 1,000 events per second at 1KB each to avoid pushing back on sources while the back end is down for 12 hours, set `queue.max_bytes` to about 50GB (about 3.6GB per hour x 12 hours x 10% headroom) ([Persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)).
+The [Logstash persistent queue guide](https://www.elastic.co/docs/reference/logstash/persistent-queues) suggests 1.10 as a starting factor for serialization overhead. Taking 1 KB as 1,000 bytes, 1,000 events per second for 12 hours produce 43.2 GB of input. A factor of 1.10 gives 47.52 GB. Budget operating headroom separately.
 
 ```text
-queue.max_bytes ≈ events per second x event size x seconds to hold out x 1.1
+queue.max_bytes ≈ events per second × raw bytes per event × outage seconds × serialization factor
 ```
 
-- The value applies per pipeline. The sum of `queue.max_bytes` across all pipelines must be smaller than the disk (same page).
+- In the guide’s plaintext example, 1,212 bytes become 1,416 bytes in the queue, a factor of about 1.17. Compare raw and serialized bytes for your own sample. Check that the sum of `queue.max_bytes` across pipelines sharing a disk fits in its available space.
 - Make the disk redundant (RAID on premises) ([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
 - Set "time to hold out" from your target response time for Elasticsearch outages. If it has to last through a weekend, that is tens of hours.
 
@@ -99,7 +99,7 @@ This is the calculation I use.
 nodes needed = ceil(peak EPS / EPS one node handles reliably) + 1
 ```
 
-- Measure "EPS one node handles reliably" yourself, with production data and production pipelines, using the procedure below. Do not use numbers from other environments.
+- Measure "EPS one node handles reliably" yourself, with representative samples and the same pipelines as production, using the procedure below. Do not use numbers from other environments.
 - The `+1` is headroom so the rest can handle the peak while one node is being upgraded or is lost. A minimum of two nodes is also the official recommendation.
 - A persistent queue adds disk writes and checkpoints. Include the production queue settings in your test.
 
@@ -140,11 +140,11 @@ On December 18, 2026, Agent 9.5.5 and Elasticsearch 9.6.0 shared a Rancher Deskt
 | scale | 6,844 / 6,838 | 16.6 / 16.1 | 480 / 460 |
 | latency | 5,734 / 4,285 | 25.2 / 21.1 | 451 / 457 |
 
-- Divide 16,000 by the seconds from making the file visible until every document was searchable. The `balanced` runs differed by 2,686 EPS. Refresh timing and polling roughly every 0.45 seconds affect short batches disproportionately. To test per-event delay with `latency`, feed a steady trickle and time each document separately.
-- CPU is the increase in Agent container CPU time divided by elapsed time, expressed as a percentage of one core. For RSS we summed `VmRSS` across container processes at each poll and kept the maximum. Shared pages can count twice and peaks between samples can escape detection.
-- `throughput` finished first in both runs and used the most CPU and RSS. On a busy host, start with `scale`. If backlog grows, check output latency alongside CPU. Low CPU can mean the Agent is waiting for the output.
+- Divide 16,000 by the seconds from making the file visible until the first poll that found all documents. The `balanced` runs differed by 2,686 EPS. Refresh timing and polling roughly every 0.45 seconds affect short batches disproportionately. To test per-event delay with `latency`, feed a steady trickle and time each document separately.
+- CPU is the increase in Agent container CPU time divided by elapsed time, expressed as a percentage of one core. We read the CPU counter after each count, so the measurement intervals differ slightly. For RSS we summed `VmRSS` across container processes at each poll and kept the maximum. Shared pages can count twice and peaks between samples can escape detection.
+- `throughput` had the highest mean CPU utilization and peak sampled RSS in both runs. Yet the [container CPU time](https://docs.kernel.org/admin-guide/cgroup-v2.html) consumed for 16,000 events was 399.024 / 363.814 ms for `throughput` versus 420.825 / 380.311 ms for `balanced`. Completing a batch sooner can raise average utilization even as total CPU time falls. For contention, check application latency during the batch. For processing cost, compare CPU time for equal event counts. Two runs cannot establish long-term cost.
 
-With Logstash 9.5.5 (512 MiB heap, two workers), completion took **6.59 / 3.70 seconds** with a memory queue and **4.78 / 3.79 seconds** with a [persistent queue](https://www.elastic.co/docs/reference/logstash/persistent-queues). The persistent queue finished first in run one and trailed by 0.09 seconds in run two, less than one poll. Each queue started with a fresh JVM, so these runs cannot isolate the cost of disk writes. Measure sustained capacity with a production-sized queue under load.
+With Logstash 9.5.5 (512 MiB heap, two workers), completion took **6.59 / 3.70 seconds** with a memory queue and **4.78 / 3.79 seconds** with a [persistent queue](https://www.elastic.co/docs/reference/logstash/persistent-queues). The first full count for the persistent queue came earlier in run one and 0.09 seconds later in run two, less than one poll. Each queue started with a fresh JVM, so these runs cannot isolate the cost of disk writes. Measure sustained capacity with a production-sized queue under load.
 
 [Environment and settings](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [Raw samples](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Calculations](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/report.py)
 
@@ -153,12 +153,12 @@ With Logstash 9.5.5 (512 MiB heap, two workers), completion took **6.59 / 3.70 s
 These are the steps I use.
 
 1. Prepare one Logstash node with the same specs as production. Keep the pipelines, PQ settings and JVM heap the same as production too.
-2. Prepare a sample of production data (at least several hours' worth) as files and use it as input. Data characteristics change the results a lot, so do not use synthetic data.
-3. Point the output at production Elasticsearch (or the same specs). If the output is the bottleneck, you end up measuring Elasticsearch rather than Logstash, so also run once with an output that discards events, for comparison.
+2. Use sanitized samples or synthetic events that reproduce the size and field distributions. Record input bytes and event counts separately for normal and peak periods.
+3. Use an isolated Elasticsearch target comparable to production. Repeat with a discard output in the test environment. If the rates differ materially, inspect output latency and retries.
 4. Change `pipeline.workers` and `pipeline.batch.size` one at a time, and record flow metrics (`input_throughput`, `worker_utilization`, `queue_backpressure`), CPU and heap.
-5. Treat the EPS where `worker_utilization` sticks near 100 and CPU saturates as the limit, and use about 70% of it as "EPS one node handles reliably".
+5. Raise the input rate in steps. Find the rate that meets the latency target without sustained queue growth. Workers may be busy waiting for output even with spare CPU. Scale the test setup to the proposed node count. Repeat the peak load with one node unavailable and verify that the backlog drains within the recovery target.
 
-Size Agent the same way: turn on the integrations on a production server and watch CPU and memory for a few days.
+On a representative test host, compare CPU, memory and application latency under the same load for several days with and without the Agent integrations.
 
 ## Decision guide
 
@@ -167,15 +167,15 @@ Size Agent the same way: turn on the integrations on a production server and wat
 
 **Size sustained processing and outage storage separately.**
 
-The same event rate can represent very different byte volumes. Simulate the target outage and resize if the buffer fills or the backlog persists after recovery.
+For the same 16,000 events, `throughput` showed higher mean CPU utilization but used less total CPU time than `balanced`. Check application latency and queue growth together. If the queue fills early during an outage test, recalculate storage using serialized bytes.
 
 </aside>
 
 | Component | Starting point | How to adjust |
 | --- | --- | --- |
-| Agent | Official measurements, preset balanced or scale | Watch production servers for a few days |
-| Logstash | 4GB to 8GB heap, workers equal to core count, at least two nodes | Decide the node count by measuring with production data |
-| Logstash PQ | Time to hold out x incoming volume x 1.1 | From the target response time for Elasticsearch outages |
+| Agent | Official measurements, preset balanced or scale | Compare both configurations under the same load |
+| Logstash | 4GB to 8GB heap, workers equal to core count, at least two nodes | Test failover capacity with representative samples |
+| Logstash PQ | Outage seconds × raw bytes per second × serialization factor | Verify the factor with representative events |
 | Fleet Server | Official scalability table, two or more | Grow with the number of Agents |
 
 ## References
