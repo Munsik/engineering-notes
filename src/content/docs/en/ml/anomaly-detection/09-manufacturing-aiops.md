@@ -221,7 +221,7 @@ flowchart TD
 
 Know how the trace.id influencer behaves, too.
 
-- An influencer score is set by checking whether the bucket is still unusual after removing data with a given value, and only statistically meaningful values remain in the results ([View the results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results), [article 04](../04-reading-results/)). When one request caused most of the anomaly, its trace.id appears. In an outage spread evenly across many requests, it may be empty. That is why the custom URLs always include a link that works regardless, alongside the trace.id link.
+- An influencer score is set by checking whether the bucket is still unusual after removing data with a given value, and only statistically meaningful values remain in the results ([View the results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results), [article 04](../04-reading-results/)). A `trace.id` in the results gives you a request to investigate. Check its spans and logs before attributing the incident to it. If no trace stands out, start with the service and time range.
 - The more distinct influencer values in a bucket, the more memory it takes ([anomaly detection at scale](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)). [Estimate memory](#memory-estimates) before creating the job.
 - The guidance says three influencers are usually enough ([Run a job](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)), but L1 and A3 have four. These two jobs are the exception.
 
@@ -1021,7 +1021,7 @@ POST _ml/anomaly_detectors/mes-all/results/overall_buckets
 
 ### From an anomaly to raw logs and transactions
 
-You can attach custom URLs to each entry in the anomaly list. A URL can include the anomaly time range (`$earliest$`, `$latest$`), the analyzed values, influencer values and the log category (`$mlcategoryterms$`). For anomalies without a meaningful influencer, URLs that use influencer values do not work ([custom URLs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)), so each job gets a link that always works (①) alongside a trace.id link (②). Replace `<LOG_DATA_VIEW_ID>` and `<APM_ERROR_DATA_VIEW_ID>` with real data view IDs, and check them with the Test button in the job edit screen in Kibana.
+You can attach custom URLs to each entry in the anomaly list. A URL can include the anomaly time range (`$earliest$`, `$latest$`), the analyzed values, influencer values and the log category (`$mlcategoryterms$`). For anomalies without a meaningful influencer, URLs that use influencer values do not work ([custom URLs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)), so link ① uses the log category or the service and error group. It does not require `trace.id`. Use link ② only when the record includes that influencer. Replace `<LOG_DATA_VIEW_ID>` and `<APM_ERROR_DATA_VIEW_ID>` with the correct data view IDs. In Kibana, test both links as the investigating user. Check the time range, substituted values and access to the target data before treating an empty result as evidence.
 
 ```json
 POST _ml/anomaly_detectors/mes-log-we-patterns/_update
@@ -1029,12 +1029,12 @@ POST _ml/anomaly_detectors/mes-log-we-patterns/_update
   "custom_settings": {
     "custom_urls": [
       {
-        "url_name": "① Raw logs for this pattern (always works)",
+        "url_name": "① Raw logs for this pattern (no trace ID required)",
         "time_range": "auto",
         "url_value": "discover#/?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(index:'<LOG_DATA_VIEW_ID>',query:(language:lucene,query:'$mlcategoryterms$'))"
       },
       {
-        "url_name": "② All logs for the causing trace (when there is a trace.id influencer)",
+        "url_name": "② Logs for the selected trace (when there is a trace.id influencer)",
         "time_range": "auto",
         "url_value": "discover#/?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(index:'<LOG_DATA_VIEW_ID>',query:(language:kuery,query:'trace.id:\"$trace.id$\"'))"
       }
@@ -1049,12 +1049,12 @@ POST _ml/anomaly_detectors/mes-apm-error-groups/_update
   "custom_settings": {
     "custom_urls": [
       {
-        "url_name": "① APM error group details (always works)",
+        "url_name": "① APM error group details (no trace ID required)",
         "time_range": "auto",
         "url_value": "apm/services/$service.name$/errors/$error.grouping_key$?rangeFrom=$earliest$&rangeTo=$latest$"
       },
       {
-        "url_name": "② Error documents for the causing trace (when there is a trace.id influencer)",
+        "url_name": "② Error documents for the selected trace (when there is a trace.id influencer)",
         "time_range": "auto",
         "url_value": "discover#/?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(index:'<APM_ERROR_DATA_VIEW_ID>',query:(language:kuery,query:'trace.id:\"$trace.id$\"'))"
       }

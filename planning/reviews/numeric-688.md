@@ -10,7 +10,8 @@
 
 - [저장량과 처리량](../../labs/editorial-103/recompute.py)에서 원본 80행과 35행을 대조했다. 5,000건씩 전송한 9.5.5 시험에서 20개 primary는 1개보다 1회차에 12.0% 느리고 2회차에는 2.0% 빨랐다. [9.6.0 Basic 재실측](../../labs/editorial-103/bulk/)도 회차별 방향이 달랐다. 전송 순서가 결과에 영향을 줬을 수 있지만 원인이 순서라고 증명한 것은 아니다.
 - [알림·수집·검색 검산](../../labs/editorial-103/outcomes.py)은 통지 정책별 합계, 고유 ID와 문서 수, 평가 대상과 토큰 평균을 나눠 확인한다. 출처 없는 과거 속도와 경보 미일치 건수는 삭제했다.
-- [ECH 분석 시험](../../labs/editorial-103/nori/)은 9.6.0에서 버전 확인 1회와 분석 11회다. 실험 C·G의 9.5.7 문서 수와 섞지 않았다. [토큰 그래프](https://www.elastic.co/docs/manage-data/data-store/text-analysis/token-graphs)와 [회로 차단기 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings)도 재대조했다.
+- [ECH 분석 시험](../../labs/editorial-103/nori/)은 9.6.0에서 버전 확인 1회와 분석 14회다. 네 분석기의 토큰과 세 모드의 위치를 각각 정순·역순으로 대조했다. 실험 C·G의 9.5.7 문서 수와 섞지 않았다. [토큰 그래프](https://www.elastic.co/docs/manage-data/data-store/text-analysis/token-graphs)와 [회로 차단기 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings)도 재대조했다.
+- ML 09에서 두 조사 링크가 항상 열리고 특정 trace가 장애 원인이라는 표현을 뺐다. [공식 안내](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)에 맞춰 치환에 필요한 필드가 없을 때와 조사 권한이 다를 때의 확인 절차를 분리했다.
 - [ML 10의 두 조회](../../labs/anomaly-detection/operating-loop/results/agent-recheck.json)는 지정 ID 조회 404와 접두어 조회 200, 0건이다. 과거 시험의 부재나 성공을 증명할 수 없다. [공식 절차](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder)에 따라 개별 ID를 검토하도록 바꿨다.
 - 한영 Markdown의 외부 링크 집합을 편별로 비교했다. GitHub 외 기본 주소 470개 중 464개는 보관한 원문 또는 추가 요청의 응답이 200이었다. [직접 요청 403인 여섯 출처](sources-103.md#직접-요청에서-열리지-않은-여섯-출처)는 공개 본문·초록·미리보기 범위에서만 확인했다. 저장소 링크는 main 대상 237개를 PR 트리에, 커밋 지정 191개를 해당 Git 객체에 대조했다. 이 숫자는 경로와 리비전 조합이며 Actions 링크는 제외했다.
 

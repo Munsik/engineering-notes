@@ -224,7 +224,7 @@ flowchart TD
 
 trace.id influencer의 동작도 알아 두세요.
 
-- influencer score는 특정 값을 가진 데이터를 빼고도 bucket이 여전히 이상한지를 따져서 정해지고, 통계적으로 의미 있는 값만 결과에 남습니다([View the results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results), [04장](../04-reading-results/)). 요청 하나가 이상의 대부분을 만든 경우에는 그 trace.id가 나타나고, 여러 요청에 고르게 퍼진 장애에서는 비어 있을 수 있습니다. 그래서 custom URL은 항상 동작하는 링크와 trace.id 링크를 함께 둡니다.
+- influencer score는 특정 값을 가진 데이터를 빼고도 bucket이 여전히 이상한지를 따져서 정해지고, 통계적으로 의미 있는 값만 결과에 남습니다([View the results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results), [04장](../04-reading-results/)). 결과에 `trace.id`가 있으면 해당 요청부터 살펴봅니다. 장애 원인을 판단하려면 그 요청의 span과 로그를 확인해야 합니다. 두드러진 trace가 없다면 서비스와 시간대로 범위를 좁힙니다.
 - bucket 안의 influencer 값 종류가 많을수록 메모리가 늘어납니다([anomaly detection at scale](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)). 만들기 전에 [메모리를 추정](#메모리-추정)하세요.
 - influencer는 보통 3개면 충분하다고 안내되어 있는데([Run a job](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)), L1과 A3는 4개가 됩니다. 이 두 job에만 예외로 둡니다.
 
@@ -1024,7 +1024,7 @@ POST _ml/anomaly_detectors/mes-all/results/overall_buckets
 
 ### 이상에서 원본 로그와 트랜잭션으로 이동
 
-이상 목록 항목마다 custom URL을 붙일 수 있습니다. URL에는 이상 시간대(`$earliest$`, `$latest$`), 분석 대상 값, influencer 값, 로그 category(`$mlcategoryterms$`)를 넣을 수 있습니다. 유의미한 influencer가 없는 이상에서는 influencer 값을 쓴 URL이 동작하지 않으므로([custom URLs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)), 항상 동작하는 링크(①)와 trace.id 링크(②)를 함께 둡니다. `<LOG_DATA_VIEW_ID>`, `<APM_ERROR_DATA_VIEW_ID>`는 실제 data view ID로 바꾸고, Kibana의 job 편집 화면에서 Test 버튼으로 확인하세요.
+이상 목록 항목마다 custom URL을 붙일 수 있습니다. URL에는 이상 시간대(`$earliest$`, `$latest$`), 분석 대상 값, influencer 값, 로그 category(`$mlcategoryterms$`)를 넣을 수 있습니다. 유의미한 influencer가 없는 이상에서는 influencer 값을 쓴 URL이 동작하지 않으므로([custom URLs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)), ①은 로그 카테고리 또는 서비스와 오류 그룹으로 연결합니다. 이 링크에는 `trace.id`가 필요 없습니다. ②는 해당 값이 influencer로 남은 경우에만 사용합니다. `<LOG_DATA_VIEW_ID>`와 `<APM_ERROR_DATA_VIEW_ID>`를 실제 data view ID로 바꾸고 조사 담당자의 권한으로 Kibana에서 두 링크를 시험하세요. 결과가 비었을 때는 먼저 시간 범위, 치환된 값과 대상 데이터의 조회 권한을 확인합니다.
 
 ```json
 POST _ml/anomaly_detectors/mes-log-we-patterns/_update
@@ -1032,12 +1032,12 @@ POST _ml/anomaly_detectors/mes-log-we-patterns/_update
   "custom_settings": {
     "custom_urls": [
       {
-        "url_name": "① 해당 패턴 원본 로그 (항상 동작)",
+        "url_name": "① 해당 패턴 원본 로그 (trace ID 불필요)",
         "time_range": "auto",
         "url_value": "discover#/?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(index:'<LOG_DATA_VIEW_ID>',query:(language:lucene,query:'$mlcategoryterms$'))"
       },
       {
-        "url_name": "② 원인 trace의 전체 로그 (trace.id influencer가 있을 때)",
+        "url_name": "② 선택한 trace의 로그 (trace.id influencer가 있을 때)",
         "time_range": "auto",
         "url_value": "discover#/?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(index:'<LOG_DATA_VIEW_ID>',query:(language:kuery,query:'trace.id:\"$trace.id$\"'))"
       }
@@ -1052,12 +1052,12 @@ POST _ml/anomaly_detectors/mes-apm-error-groups/_update
   "custom_settings": {
     "custom_urls": [
       {
-        "url_name": "① APM 에러 그룹 상세 (항상 동작)",
+        "url_name": "① APM 에러 그룹 상세 (trace ID 불필요)",
         "time_range": "auto",
         "url_value": "apm/services/$service.name$/errors/$error.grouping_key$?rangeFrom=$earliest$&rangeTo=$latest$"
       },
       {
-        "url_name": "② 원인 trace의 에러 문서 (trace.id influencer가 있을 때)",
+        "url_name": "② 선택한 trace의 오류 문서 (trace.id influencer가 있을 때)",
         "time_range": "auto",
         "url_value": "discover#/?_g=(time:(from:'$earliest$',mode:absolute,to:'$latest$'))&_a=(index:'<APM_ERROR_DATA_VIEW_ID>',query:(language:kuery,query:'trace.id:\"$trace.id$\"'))"
       }

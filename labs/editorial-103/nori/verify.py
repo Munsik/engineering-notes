@@ -31,18 +31,33 @@ if sys.argv[1:] == ['console']:
     print('GET /?filter_path=version.number\n')
     for mode in modes + modes[::-1]:
         print(request(mode), end='\n\n')
-    for mode in ('mixed','none','discard'):
+    for mode in ('mixed','none','discard','discard','none','mixed'):
         print(request(mode, True), end='\n\n')
     sys.exit()
 
-assert obs['orders'] == [modes, modes[::-1]] and obs['same_tokens_after_reversal']
-assert obs['status'] == [200]*12 and obs['version']=='9.6.0'
-assert obs['tokens']['standard'].split() == terms
+def transcription_check(s):
+    # Console's parsed JSON was compacted with JSON.stringify. These responses
+    # contain BMP characters only. The rolling sum catches copying errors.
+    n = 0
+    for c in s:
+        n = (31*n + ord(c)) % 2**32
+    return [len(s), n]
+
+
+lines = (here / 'responses.ndjson').read_text().splitlines()
+assert len(lines)==15 and [transcription_check(s) for s in lines]==obs['checks']
+rows = [json.loads(s) for s in lines]
+assert obs['orders'] == [modes,modes[::-1]]
+assert obs['position_orders']==[['mixed','none','discard'],['discard','none','mixed']]
+assert obs['status'] == [200]*15 and rows[0]['version']['number']=='9.6.0'
+assert rows[1:5]==rows[5:9][::-1] and rows[9:12]==rows[12:15][::-1]
+assert [t['token'] for t in rows[1]['tokens']]==terms
+positions = dict(zip(obs['position_orders'][0], [r['tokens'] for r in rows[9:12]]))
 for m in modes[1:]:
     expected = {'mixed':[0,0,1,2], 'none':[0,1], 'discard':[0,1,2]}[m]
-    assert [t['position'] for t in obs['positions'][m]] == expected
-    assert obs['positions'][m][-1]['token'] == '케이스'
-assert obs['positions']['mixed'][0] == {'token':'휴대폰','position':0,'positionLength':2}
+    assert [t['position'] for t in positions[m]] == expected
+    assert positions[m][-1]['token'] == '케이스'
+assert positions['mixed'][0] == {'token':'휴대폰','position':0,'positionLength':2}
 
 base = labs / 'search/korean-analysis/results'
 c,g = [json.loads((base / f'exp_{letter}.json').read_text()) for letter in 'cg']
