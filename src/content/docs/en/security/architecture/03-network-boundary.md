@@ -1,7 +1,7 @@
 ---
 title: "What does network segmentation protect?"
 description: "Separate denied direct connections from requests handled by an approved intermediary."
-translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
+translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
 head:
   - tag: script
     attrs:
@@ -68,10 +68,12 @@ The reader check rejects the revoked service (D). With a missing mandate (F), al
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is a service acting for the requester?"}
-  A -->|Yes| B["Check both identities"]
-  A -->|No| C["Check route and reader"]
+  A{"Are the route and reader authorized?"} -->|Yes| D
+  A -->|No| A2["Deny the read"]
+  A -->|Unknown| A3["Check the route and reader identity"]
+  D{"Is a service acting for someone else?"} -->|Yes| D1["Allow only within scope and deny out-of-scope reads"]
+  D -->|No| D2["Allow direct access"]
+  D -->|Unknown| D3["Verify the requester and scope"]
 ```
 
 Have network operations supply the route decision and the application owner supply request ID and branch read. Retest an assigned and an unassigned branch after joining both records.

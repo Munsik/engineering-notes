@@ -1,7 +1,7 @@
 ---
 title: "Does temporary admin access actually expire?"
 description: "Test an open session, an approved extension and an emergency task at expiry."
-translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
+translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
 head:
   - tag: script
     attrs:
@@ -69,10 +69,12 @@ An extension alone also passes the other server (E) and missing emergency approv
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Has the approved deadline arrived?"}
-  A -->|Yes| B["Reject new changes and end access"]
-  A -->|No| C["Confirm target and emergency approval"]
+  A{"Is it before expiry, including approved extensions?"} -->|Yes| D
+  A -->|No| A2["Reject new commands from expiry onward"]
+  A -->|Unknown| A3["Hold new work and check extensions"]
+  D{"Do the server and required emergency approval match?"} -->|Yes| D1["Allow this change"]
+  D -->|No| D2["Reject the change"]
+  D -->|Unknown| D3["Hold and verify approval"]
 ```
 
 Record the extended task and target host. Test the same change just before, at and after the deadline. Inspect existing sessions and scheduled commands separately.

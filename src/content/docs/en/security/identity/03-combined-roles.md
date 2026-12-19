@@ -1,7 +1,7 @@
 ---
 title: "Can two legitimate roles create a conflict?"
 description: "Join initiation and approval rights across accounts belonging to one person."
-translatedFrom: e8bcc5c65f4621ccca7978b9e00855f9d254c2ec
+translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
 head:
   - tag: script
     attrs:
@@ -68,10 +68,12 @@ Joining by person also flags different sites (D) and grants with disjoint dates 
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Can one person exercise both rights at once?"}
-  A -->|Yes| B["Check purchase overlap"]
-  A -->|No| C["Recheck delegation dates and identity links"]
+  A{"Can the same person initiate and approve?"} -->|Yes| D
+  A -->|No| A2["No conflict for this pair"]
+  A -->|Unknown| A3["Resolve ownership and delegated approvals"]
+  D{"Do purchase scope and dates overlap?"} -->|Yes| D1["Resolve the conflict and audit actual approvals"]
+  D -->|No| D2["No conflict for this pair"]
+  D -->|Unknown| D3["Verify scope and dates"]
 ```
 
 Route overlapping requests to a different approver. At the end of the substitution period revoke the grant and verify that the old work queue also rejects approvals.
