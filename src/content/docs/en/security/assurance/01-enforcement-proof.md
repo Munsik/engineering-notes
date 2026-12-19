@@ -1,7 +1,7 @@
 ---
 title: "Does a configured policy prove that a control worked?"
 description: "Compare approval, decision and storage for each order and recompute its limit."
-translatedFrom: b5de001feddbe55e553fbcc57810e9264b119530
+translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
 head:
   - tag: script
     attrs:
@@ -107,10 +107,12 @@ Check whether an unrelated failure also prevented fulfillment. Agreement for an 
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Can you find the decision for this attempt?"}
-  A -->|Yes| B["Recalculate the limit and compare decision and storage"]
-  A -->|No| C["Recover missing evidence first"]
+  A{"Do the attempt and policy version match?"} -->|Yes| D
+  A -->|No| A2["Separate unrelated attempts and check again"]
+  A -->|Unknown| A3["Recover the decision and closing ledger"]
+  D{"Was the rule on, with the decision and storage matching the limit check?"} -->|Yes| D1["Record evidence for this order"]
+  D -->|No| D2["Investigate the discrepancy"]
+  D -->|Unknown| D3["Withhold judgment until reconciled"]
 ```
 
 Operations should join approvals, decisions and writes by order and attempt. Pause fulfillment for a write after denial and confirm correction with the person authorized to cancel.

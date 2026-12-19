@@ -1,7 +1,7 @@
 ---
 title: "Does permission to read include permission to send?"
 description: "Separate permission to view, save internally and send outside the organization."
-translatedFrom: b5de001feddbe55e553fbcc57810e9264b119530
+translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
 head:
   - tag: script
     attrs:
@@ -69,10 +69,9 @@ An operation check still permits the revised retry (E). The file changed after a
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Where will the data go?"}
-  A -->|Internal| B["For a save, check the storage location"]
-  A -->|External| C["For a send, match recipient and version"]
+  A{"What did the user request?"} -->|Read| A1["Check read access"]
+  A -->|Save internally| A2["Check read access, storage approval and version"]
+  A -->|Send externally| A3["Check read access, recipient approval and version"]
 ```
 
 Match the view log, storage location and file identifier on the send grant. Hold an unknown recipient until the grant is recovered, then check the same version again.
