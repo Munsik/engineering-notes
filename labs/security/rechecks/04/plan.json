@@ -1,0 +1,55 @@
+{
+  "goal": "At minute zero the personal contract ends. A transferred task must run as the verified successor.",
+  "fields": [
+    "minute",
+    "cached",
+    "transferred",
+    "successor"
+  ],
+  "cases": {
+    "A": [
+      -1,
+      1,
+      0,
+      0
+    ],
+    "B": [
+      2,
+      1,
+      0,
+      0
+    ],
+    "C": [
+      2,
+      0,
+      1,
+      0
+    ],
+    "D": [
+      2,
+      0,
+      1,
+      1
+    ],
+    "E": [
+      2,
+      0,
+      1,
+      null
+    ],
+    "F": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "G": [
+      0,
+      1,
+      0,
+      0
+    ]
+  },
+  "baseline": "cached OR transferred",
+  "challenge": "CASE WHEN transferred THEN successor WHEN minute>=0 THEN 0 ELSE cached END"
+}
