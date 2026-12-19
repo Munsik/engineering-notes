@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, trace agents and evaluate retrieval, context and answers.
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 0a4a480c0144763850ce18e7ea2931b819e48ebe
 sidebar:
   label: Overview
   order: 0

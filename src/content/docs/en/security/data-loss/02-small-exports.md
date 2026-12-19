@@ -1,7 +1,7 @@
 ---
 title: "Is watching for large downloads enough?"
 description: "Compare the largest download with distinct records sent to one recipient during a day."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
 head:
   - tag: script
     attrs:

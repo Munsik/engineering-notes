@@ -1,7 +1,7 @@
 ---
 title: "What can a successful sign-in tell you about account takeover?"
 description: "Which records matter when someone uses a new privilege to read settlement files after a successful sign-in?"
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
 head:
   - tag: script
     attrs:

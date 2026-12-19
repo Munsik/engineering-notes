@@ -1,7 +1,7 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Check whether the source retries and where you need transformation or buffering. Use those constraints to compare direct delivery with Logstash and Kafka paths."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 618ed682fe6ad17e6d4b86b30d09a2e465df379e
 sidebar:
   label: 01. Choosing a collector
   order: 1

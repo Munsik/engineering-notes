@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: f198f7313a005110bdfe7144e1af9e9e8dd950df
+translatedFrom: d051af358df5cab208a20df180f13063b5a7aaa6
 sidebar:
   label: 07. Metrics and TSDS
   order: 7

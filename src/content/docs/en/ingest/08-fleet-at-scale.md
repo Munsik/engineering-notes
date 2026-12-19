@@ -1,7 +1,7 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "Start with a small group. Verify agent health and event flow before expanding a rollout, and test connectivity during a Fleet Server outage."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 618ed682fe6ad17e6d4b86b30d09a2e465df379e
 sidebar:
   label: 08. Fleet at scale
   order: 8

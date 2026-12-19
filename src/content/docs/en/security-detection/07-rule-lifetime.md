@@ -1,7 +1,7 @@
 ---
 title: "When does a detection rule need a new test?"
 description: "Check how a workflow change, a missing field and stale exceptions affect the same detection."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
 head:
   - tag: script
     attrs:

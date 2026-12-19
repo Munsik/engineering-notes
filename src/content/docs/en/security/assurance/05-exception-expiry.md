@@ -1,7 +1,7 @@
 ---
 title: "When does a security exception become a risk?"
 description: "Identify when an exception must stop before expiry and what a renewal requires."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
 head:
   - tag: script
     attrs:

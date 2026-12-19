@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
-translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
+translatedFrom: 4eb5edbd7d235dc3ff88307f2da38f2eef952e9e
 sidebar:
   label: 10. Operating loop
   order: 10

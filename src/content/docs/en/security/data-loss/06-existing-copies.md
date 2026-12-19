@@ -1,7 +1,7 @@
 ---
 title: "Is revoking access enough after a file has been shared?"
 description: "Trace existing copies and onward sharing after closing a link."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
 head:
   - tag: script
     attrs:

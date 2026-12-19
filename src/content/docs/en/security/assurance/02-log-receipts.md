@@ -1,7 +1,7 @@
 ---
 title: "How do you know security logs are arriving?"
 description: "Find a missing event even when collector and storage totals match."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
 head:
   - tag: script
     attrs:

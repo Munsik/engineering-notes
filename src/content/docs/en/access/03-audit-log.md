@@ -1,7 +1,7 @@
 ---
 title: "Tracing data access with Elasticsearch and Kibana audit logs"
 description: "Run a test search and a permission change, then compare both audit logs. Check what sensitive data a request body could expose before logging it."
-translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
+translatedFrom: 713c579f49a51d5c860642f64f2ac768b1d07770
 sidebar:
   label: 03. Audit logs
   order: 3

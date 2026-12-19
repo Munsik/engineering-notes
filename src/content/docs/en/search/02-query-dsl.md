@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch bool queries and minimum_should_match defaults"
 description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 7dc514fb4d7c543a772e9b0c420a7970c70c4b09
 sidebar:
   label: 02. Query DSL
   order: 2
