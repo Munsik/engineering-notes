@@ -32,6 +32,25 @@ labels.forEach((label,i) => {
   b.onclick = () => {order = [...presets[i]]; $('mode').value = i<2 ? 'binary' : 'graded'; $('cut').value = $('limit').value = '3'; draw();};
   $('examples').append(b);
 });
+let prediction = null;
+put('question',t('이대로 보내면 필수 사실 두 가지 중 몇 가지가 모델 입력에 남을까요? 예상한 개수를 선택해 결과를 확인하세요.',
+  'How many of the two required facts will reach the model? Choose a count to check your prediction.'));
+put('reset',t('처음부터 다시 하기','Reset exercise'));
+for (let count = 0; count <= 2; count++) {
+  const choice = document.createElement('button');
+  choice.textContent = count + ' / 2';
+  choice.onclick = () => {
+    prediction = count;
+    draw();
+    $('verdict').focus();
+  };
+  $('choices').append(choice);
+}
+$('reset').onclick = () => {
+  prediction = null;
+  $('examples').firstElementChild.click();
+  $('examples').firstElementChild.focus();
+};
 function draw() {
   const k = Number($('cut').value);
   const n = Math.min(k,Number($('limit').value));
@@ -44,13 +63,18 @@ function draw() {
   const recorded = presets.slice(0,2).includes(order.join(''));
   put('origin',recorded && binary ? t('저장된 순위와 원래 라벨로 계산합니다.','Using recorded ranks and original labels.') :
     t('순서 또는 평점을 바꿔 본 연습입니다.','Practice with a different order or grades.'));
+  const reveal = prediction !== null;
+  $('predict').hidden = reveal;
+  $('result').hidden = !reveal;
+  $('takeaway').parentElement.hidden = !reveal;
+  $('verdict').textContent = '';
   const result = score(order, rubric, k, binary ? 1 : 2);
   $('cards').replaceChildren();
   order.forEach((id,i) => {
     const row = document.createElement('li');
     row.className = i<n ? 'sent' : i>=k ? 'out' : '';
     const status = i<n ? t('전달','Sent') : i>=k ? t('평가 밖','Outside K') : t('검색만','Retrieved only');
-    const part = i<k ? ' · DCG + '+result.contributions[i].value.toFixed(3) : '';
+    const part = prediction!==null && i<k ? ' · DCG + '+result.contributions[i].value.toFixed(3) : '';
     row.innerHTML = '<b>'+(i+1)+'</b><div>#'+id+' '+names[id]+'<small>'+status+' · '+t('평점 ','Grade ')+rubric[id]+part+'</small></div>';
     const controls = document.createElement('div');
     for (const delta of [-1,1]) {
@@ -72,6 +96,11 @@ function draw() {
     $('cards').append(row);
   });
   $('metrics').replaceChildren();
+  if (!reveal) {
+    put('calc','');
+    put('feedback','');
+    return;
+  }
   for(const name of ['Hit','RR','Precision','Recall','AP','nDCG']) {
     const v = result[name.toLowerCase()];
     const item = document.createElement('div');
@@ -80,9 +109,15 @@ function draw() {
   }
   put('calc','nDCG = DCG / IDCG = '+result.dcg.toFixed(3)+' / '+result.ideal.toFixed(3)+' = '+result.ndcg.toFixed(3));
   const missing = ['1','2'].filter(id => !order.slice(0,n).includes(id));
+  if (prediction !== 'explore') {
+    put('verdict',t('예상 '+prediction+'/2 · 입력에서 확인한 사실 '+(2-missing.length)+'/2',
+      'Predicted '+prediction+'/2 · Observed in the input '+(2-missing.length)+'/2'));
+    prediction = 'explore';
+  }
   const reason = missing.map(id => '#'+id+(order.indexOf(id)<k ? t(' 절은 채점 범위에 있지만 입력에서 빠졌습니다.',' was scored but left out of the input.') : t(' 절은 상위 K개 밖입니다.',' is outside K.'))).join(' ');
   put('feedback',t('입력에 포함된 필수 사실 ','Required facts in the input ')+(2-missing.length)+'/2. '+
-    (reason || t('접속 경로와 기본 승인 시간이 모두 들어 있습니다. 답변의 정확성은 별도로 확인하세요.',
+    (reason ? reason + t(' 빠진 절을 포함하도록 순위나 입력 범위를 조정한 뒤 다시 확인하세요.',
+      ' Adjust the ranking or input limit to include the missing evidence, then check again.') : t('접속 경로와 기본 승인 시간이 모두 들어 있습니다. 답변의 정확성은 별도로 확인하세요.',
       'Both facts are in the input. Check the answer separately.')));
 }
 $('mode').onchange = $('cut').onchange = $('limit').onchange = draw;

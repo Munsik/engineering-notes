@@ -24,6 +24,11 @@ meter{display:block;width:100%;height:12px}meter::-webkit-meter-optimum-value{ba
 footer{margin:16px 0;font-size:.9rem;color:#405365}
 @media(max-width:650px){section{padding:12px}#metrics{grid-template-columns:repeat(3,1fr)}li{padding:10px 4px 10px 8px;grid-template-columns:23px 1fr auto}#examples button{font-size:.9rem}li small{font-size:.77rem}}
 summary{cursor:pointer;color:#125b79}dt{font-weight:650;margin-top:1em}dd{margin:4px 0 0}
+#predict{margin-top:18px;padding:12px 0;border-top:1px solid #cad5db}
+#choices{justify-content:flex-start}#choices button{min-width:56px;min-height:44px}
+#verdict{margin:12px 0;color:#155645;font-weight:600}
+#reset{margin-top:14px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -37,11 +42,17 @@ summary{cursor:pointer;color:#125b79}dt{font-weight:650;margin-top:1em}dd{margin
 <header><label>K <select id="cut"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
 <label><span id="budget"></span> <select id="limit"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label></header>
 <ol id="cards"></ol>
-<div aria-live="polite" aria-atomic="true">
+<div id="predict">
+<p id="question"></p>
+<div id="choices" role="group" aria-labelledby="question" class="flex"></div>
+</div>
+<div id="result" hidden aria-live="polite" aria-atomic="true">
+<p tabindex="-1" id="verdict"></p>
 <div id="metrics"></div><small id="calc"></small><p id="feedback"></p>
 </div>
+<button id="reset" type="button"></button>
 </section>
-<p><a id="takeaway" href="../../search/12-context-metrics/#key-takeaway">핵심 판단 보기</a></p>
+<p hidden><a id="takeaway" href="../../search/12-context-metrics/#key-takeaway">핵심 판단 보기</a></p>
 <footer id="foot"></footer>
 <details><summary id="rules"></summary><dl id="glossary"></dl></details>
 <noscript>JavaScript가 필요합니다. Enable JavaScript to try the exercise.</noscript>
