@@ -1,8 +1,12 @@
 ---
 title: "What can a successful sign-in tell you about account takeover?"
 description: "Which records matter when someone uses a new privilege to read settlement files after a successful sign-in?"
-translatedFrom: ba283f435be4bda5b73937e2bc78d77bf3ba94f3
+translatedFrom: e50f4134067a1c7103395328afed97d96fd95e58
 head:
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
   - tag: script
     attrs:
       type: module
@@ -21,15 +25,15 @@ related:
 
 A familiar device signs in to a settlement account. Its branch list expands and it reads another branch’s transactions. A traveler also signs in from a new device. Whose activity would you verify first?
 
-[Try the cases](#decision-09) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json)
+[Try the cases](#decision-09) · [Follow-up exercise](#recheck-09) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json)
 
 ## Conditions for the exercise
 
 <section id="decision-09" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;E&quot;: [&quot;?&quot;, &quot;0&quot;, &quot;1&quot;, &quot;?&quot;], &quot;F&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;], &quot;G&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;New device&quot;, &quot;Grant used&quot;, &quot;Unapproved grant used&quot;]" data-outcomes="[&quot;Verify first&quot;, &quot;Routine review&quot;, &quot;Unresolved&quot;]" data-start="0">
 
-**Was the new right exercised??**
+**Was the new right exercised?**
 
-All sign-ins succeeded. Prioritize use of a newly granted privilege to read data without an approved change. Device novelty is context. Distinguish a missing approval log from confirmed absence of approval.
+All sign-ins succeeded. The first exercise assumes the read and change have already been linked. Prioritize use of a newly granted privilege to read data without an approved change. Device novelty is context. Distinguish a missing approval log from confirmed absence of approval.
 
 Pick a case from the synthetic records, then change the rule below. For yes/no fields, 1 means yes and 0 means no. Unknown means the record is unavailable.
 
@@ -61,12 +65,46 @@ The familiar read (A) never enters a new-device queue. Travel (B) and approved c
 
 Requiring use of a new right still catches approved cover (C). The missing ticket (E) is ambiguous. Compare it with the recovered approval (F) to see how a legitimate shift can become suspicious.
 
+## Follow-up exercise · Did the two events come from the same sign-in?
+
+<section id="recheck-09" data-recheck="{&quot;methods&quot;:[&quot;Use flag&quot;,&quot;Session and time&quot;],&quot;outcomes&quot;:[&quot;Prioritize&quot;,&quot;Review separately&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;Same session&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session 11 · Changed 1 · Approved 0 · Use flag 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Gap in minutes 2 · Same session 1&quot;,&quot;reference&quot;:&quot;Prioritize&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Other session&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session 12 · Changed 1 · Approved 0 · Use flag 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Gap in minutes 2 · Same session 0&quot;,&quot;reference&quot;:&quot;Review separately&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Reversed order&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute -1 · Grant session 11 · Read session 11 · Changed 1 · Approved 0 · Use flag 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Gap in minutes -1 · Same session 1&quot;,&quot;reference&quot;:&quot;Review separately&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;10-minute boundary&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 10 · Grant session 11 · Read session 11 · Changed 1 · Approved 0 · Use flag 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Gap in minutes 10 · Same session 1&quot;,&quot;reference&quot;:&quot;Prioritize&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;After 11 minutes&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 11 · Grant session 11 · Read session 11 · Changed 1 · Approved 0 · Use flag 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Gap in minutes 11 · Same session 1&quot;,&quot;reference&quot;:&quot;Review separately&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Missing session&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session ? · Changed 1 · Approved 0 · Use flag 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Gap in minutes 2 · Same session ?&quot;,&quot;reference&quot;:&quot;Unresolved&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;Approved change&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session 11 · Changed 1 · Approved 1 · Use flag 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Gap in minutes 2 · Same session 1&quot;,&quot;reference&quot;:&quot;Review separately&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;Existing right&quot;,&quot;inputs&quot;:&quot;Grant minute 0 · Read minute 2 · Grant session 11 · Read session 11 · Changed 0 · Approved 0 · Use flag 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Gap in minutes 2 · Same session 1&quot;,&quot;reference&quot;:&quot;Review separately&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+Start with a flag for use of an unapproved privilege change. Then require a read in the same session within 0–10 minutes after the grant, inclusive. Both timestamps use the same clock.
+
+This separate set has 8 cases. IDs restart at A. For flags, 1 means yes, 0 means no and ? means unknown.
+
+**Use flag → Session and time**
+
+<div class="not-content" data-replay data-pagefind-ignore>Expand the table below to see the inputs and results.</div>
+
+<details>
+<summary>All additional inputs and both results</summary>
+
+| Case | Inputs | Results in order |
+| --- | --- | --- |
+| A · Same session | Grant minute 0 · Read minute 2 · Grant session 11 · Read session 11 · Changed 1 · Approved 0 · Use flag 1 | Prioritize → Prioritize |
+| B · Other session | Grant minute 0 · Read minute 2 · Grant session 11 · Read session 12 · Changed 1 · Approved 0 · Use flag 1 | Prioritize → Review separately |
+| C · Reversed order | Grant minute 0 · Read minute -1 · Grant session 11 · Read session 11 · Changed 1 · Approved 0 · Use flag 1 | Prioritize → Review separately |
+| D · 10-minute boundary | Grant minute 0 · Read minute 10 · Grant session 11 · Read session 11 · Changed 1 · Approved 0 · Use flag 1 | Prioritize → Prioritize |
+| E · After 11 minutes | Grant minute 0 · Read minute 11 · Grant session 11 · Read session 11 · Changed 1 · Approved 0 · Use flag 1 | Prioritize → Review separately |
+| F · Missing session | Grant minute 0 · Read minute 2 · Grant session 11 · Read session ? · Changed 1 · Approved 0 · Use flag 1 | Prioritize → Unresolved |
+| G · Approved change | Grant minute 0 · Read minute 2 · Grant session 11 · Read session 11 · Changed 1 · Approved 1 · Use flag 1 | Review separately → Review separately |
+| H · Existing right | Grant minute 0 · Read minute 2 · Grant session 11 · Read session 11 · Changed 0 · Approved 0 · Use flag 0 | Review separately → Review separately |
+
+</details>
+
+</section>
+
+Both A and B show a read two minutes later. B crosses sessions 11 and 12. C reverses the order. D qualifies at exactly ten minutes. F lacks a session ID, so the link remains unresolved.
+
+A person may continue work across sessions. Trace unmatched reads separately and calibrate the window against actual delays. The check cannot establish account takeover.
+
 ## Applying the decision
 
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Was the new right exercised??"}
+  Z -->|Yes| A{"Was the new right exercised?"}
   A -->|Yes| B["Match the change ticket to the read"]
   A -->|No| C["Review unused grants separately"]
 ```
@@ -84,3 +122,7 @@ Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. Th
 Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-2.12, AU-6.3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+
+Two fresh processes produced identical additional records. The controls replay those observations.
+
+[Protocol](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/README.md) · [Runner](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/replay.py) · [Inputs](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/09/plan.json) · [Reference](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/09/expected.json) · [Run 1](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/09/run1.json) · [Run 2](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/09/run2.json)
