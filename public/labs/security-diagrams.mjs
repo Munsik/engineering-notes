@@ -47,6 +47,20 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
   document.querySelectorAll('main pre.mermaid').forEach(addTreeViewer);
 }
 
+// Add orientation only at a direct exercise link. The answer stays in the result.
+export function addLabContext(lab) {
+  const trail = document.querySelector('.en-trail a:last-child');
+  if (!lab || !trail) return;
+  const line = document.createElement('div');
+  line.className = 'lab-context not-content';
+  line.setAttribute('data-pagefind-ignore', '');
+  const start = document.createElement('a');
+  start.href = '#_top';
+  start.textContent = t('글 처음부터 읽기', 'Read from the start');
+  line.append(trail.cloneNode(true), document.createTextNode(' · '), start);
+  lab.prepend(line);
+}
+
 // A result links to the article's static guidance, never to a predicted answer.
 export function linkTakeaway(parent) {
   const takeaway = document.getElementById('key-takeaway');

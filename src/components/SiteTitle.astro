@@ -1,4 +1,5 @@
 ---
+import { getEntry, render } from 'astro:content';
 import DefaultTitle from '@astrojs/starlight/components/SiteTitle.astro';
 import { baseIdOf, toLocale } from '../lib/i18n.mjs';
 
@@ -8,8 +9,32 @@ const suffix = page ? page + '/' : '';
 const splash = route.entry.data.template === 'splash';
 const locale = toLocale(route.locale);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Build a per-page lookup from the two rendered outlines. Do not guess across
+// different heading structures or overwrite an existing local bookmark.
+const aliases = new Map<string, string>();
+if (!page) {
+  for (const [ko, us] of [['최근-소식','latest-updates'], ['주제별-시리즈','browse-by-topic'],
+    ['최근-글','recent-articles'], ['다루는-기술','technologies']]) {
+    aliases.set(locale === 'en' ? ko : us, locale === 'en' ? us : ko);
+  }
+} else if (!route.isFallback && route.entry.filePath?.endsWith('.md')) {
+  const peer = await getEntry('docs', locale === 'en' ? page : 'en/' + page);
+  if (peer && !peer.data.draft) {
+    const local = route.headings;
+    const other = (await render(peer)).headings;
+    if (local.length === other.length && local.every((h, i) => h.depth === other[i].depth)) {
+      local.forEach((h, i) => {
+        if (other[i].slug !== h.slug) aliases.set(other[i].slug, h.slug);
+      });
+    }
+  }
+  if (page === 'search/06-retrieval-layer') {
+    aliases.set('chunking-comparison', locale === 'en'
+      ? 'measured-the-same-documents-split-six-ways' : '실측-같은-문서를-여섯-가지로-자르기');
+  }
+}
 ---
-
+{aliases.size > 0 && <template data-section-aliases={JSON.stringify([...aliases])} />}
 <DefaultTitle />
 {splash && (
 	<nav class="home-language print:hidden" aria-label={locale === 'ko' ? '언어 선택' : 'Language'}>
@@ -19,14 +44,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 )}
 
 <script>
-	// The directory uses the same stable resource IDs in both languages.
-	function preserveTarget() {
-		const hash = location.hash;
-		const target = hash && document.getElementById(hash.slice(1))?.hasAttribute('data-asset') ? hash : '';
-		for (const a of document.querySelectorAll<HTMLAnchorElement>('.home-language a')) a.hash = target;
-	}
-	preserveTarget();
-	window.addEventListener('hashchange', preserveTarget);
+  import '../scripts/section-links';
 </script>
 
 <style>
