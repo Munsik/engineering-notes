@@ -24,7 +24,7 @@ related:
 
 이번 달 경보가 한 건도 없습니다. 위반이 줄었을까요? 전송 프로그램이 바뀌면서 예전 수신처 필드가 비기 시작했습니다. 이 상태로 다음 분기에도 같은 룰을 쓸 수 있을까요?
 
-[사례별로 직접 판단하기](#decision-31) · [추가 실습](#recheck-31) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/plan.json)
+[사례별로 직접 판단하기](#decision-31) · [추가 실습](#recheck-31) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -97,6 +97,17 @@ A에서는 V 한 건을 찾았습니다. B에서 입력에 없는 recipient를 �
 이 결과는 로컬 SQL 조건에서 매핑 하나를 바꾼 효과입니다. 기존 예외가 어떤 영향을 주는지는 별도 시험이 필요합니다. 관제 담당자는 배포 전에 정상 ID와 위반 ID를 모두 비교하고 실제 경보 전달도 확인합니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**경보가 갑자기 사라지면 이미 결과를 아는 위반 한 건과 정상 한 건을 다시 넣어 보세요.**
+
+추가 실습에서 수신처를 읽는 필드 이름을 잘못 바꾸자 두 건 모두 경보가 없었습니다. 원래 필드로 되돌리자 위반만 다시 잡혔습니다.
+
+탐지 담당자는 원본과 변환 후의 수신처 값을 대조하세요. 값이 맞는데도 위반이 빠지면 예외 조건을 확인하고, 업무가 사라졌다면 대체 경로를 확인한 뒤 룰 폐기를 검토하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

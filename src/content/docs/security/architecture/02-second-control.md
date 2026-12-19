@@ -24,7 +24,7 @@ related:
 
 첫 번째 장비가 반출 시도 세 건을 차단했습니다. 두 번째 장비도 세 건을 막았다고 보고했습니다. 여섯 건이 막혔다고 예산 검토서에 써도 될까요?
 
-[사례별로 직접 판단하기](#decision-21) · [추가 실습](#recheck-21) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/plan.json)
+[사례별로 직접 판단하기](#decision-21) · [추가 실습](#recheck-21) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -103,6 +103,17 @@ A~E와 H는 막아야 하고 F·G는 허용해야 합니다. 첫 장치만 쓰�
 추가 실습 C에서 줄일 수 있는 손실과 F의 업무 중단 비용, 장치 운영비를 비교합니다. 둘째 장치의 기록이 없는 H를 확인한 뒤 판단을 다시 합니다. 장치 일치 여부는 가정한 값입니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**두 번째 장비를 평가할 때는 새로 차단되는 정상 업무도 비용에 넣으세요.**
+
+추가 실습에서 위반 한 건을 더 막는 대신 정상 전송 한 건도 새로 막았습니다. 결과를 확인하지 못한 위반도 한 건 남았습니다.
+
+업무 책임자와 함께 막을 수 있는 피해와 정상 업무가 멈출 때의 비용을 비교하세요. 피해가 큰 한 건이면 도입 근거가 될 수 있습니다. 해당 경로를 곧 없앤다면 남는 경로만 다시 시험하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

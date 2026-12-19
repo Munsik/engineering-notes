@@ -1,7 +1,7 @@
 ---
 title: "What does a second security control actually add?"
 description: "Count the routes a second control adds and the ones both controls miss."
-translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -25,7 +25,7 @@ related:
 
 One control reports blocking three transfers. A second also reports three. Can the budget review claim six blocked transfers?
 
-[Try the cases](#decision-21) · [Follow-up exercise](#recheck-21) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/plan.json)
+[Try the cases](#decision-21) · [Follow-up exercise](#recheck-21) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/21-second-control/plan.json)
 
 ## Conditions for the exercise
 
@@ -104,6 +104,17 @@ Adding the second device blocks violation C and also interrupts legitimate trans
 In the follow-up, weigh the loss avoided in C against disruption in F and operating costs. Reassess when the missing record in H is recovered. Device matches are assumed inputs.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**When evaluating a second control, count the cost of newly blocked legitimate work.**
+
+In the follow-up test it blocked one additional violation and one legitimate transfer. One violation still had an unknown outcome.
+
+Compare the harm avoided with the cost of interrupting legitimate work. One severe loss may justify deployment. If the route is being retired, rerun the comparison on the remaining routes.
+
+</aside>
 
 ```mermaid
 flowchart TD

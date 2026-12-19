@@ -20,7 +20,7 @@ related:
 
 구매팀 직원이 구매 요청을 올립니다. 결재자가 휴가를 가면서 이 직원은 결재자를 대신해 승인할 수 있는 계정도 맡았습니다. 이를 대결 계정이라고 합니다. 계정 두 개에 역할을 하나씩만 부여했다면 직무 분리 검사를 통과할까요?
 
-[사례별로 직접 판단하기](#decision-23) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/plan.json)
+[사례별로 직접 판단하기](#decision-23) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -64,6 +64,17 @@ related:
 사람 기준으로 합치면 다른 사업장(D)과 인사 이동 뒤 기간이 겹치지 않는 경우(E)도 표시됩니다. 이번 규칙이 금지한 조합은 같은 구매 건에 동시에 행사할 수 있는 권한입니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**대리 결재를 맡기기 전에 기안자와 대리 승인자가 같은 사람인지 확인하세요.**
+
+실습에서는 직원 한 명이 서로 다른 두 계정을 써서 계정별 점검을 통과했습니다.
+
+구매 담당자는 위임 기간과 대상 업무가 겹치면 다른 승인자에게 배정하세요. 실제로 본인이 결재했는지는 해당 요청의 결재 이력을 확인한 뒤 판단하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

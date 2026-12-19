@@ -20,7 +20,7 @@ related:
 
 업무망에서 원장으로 직접 연결하는 시험은 실패했습니다. 그런데 보고서 서비스는 업무망에서 요청을 받아 원장을 조회합니다. 담당자가 다른 지점의 내역을 요청하면 어느 쪽이 그 범위를 확인할까요?
 
-[사례별로 직접 판단하기](#decision-22) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/plan.json)
+[사례별로 직접 판단하기](#decision-22) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -64,6 +64,17 @@ related:
 서비스 권한 회수(D)는 실행자 검사로 거절됩니다. 위임서가 없는 경우(F)에는 실행자가 읽을 수 있다는 사실만 남습니다. 원래 요청자의 범위를 복원하고 재시도한 경우(G)에야 거절 근거가 생깁니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**망 분리 후에는 허용된 보고서 서비스로 다른 지점의 자료까지 읽을 수 있는지 시험하세요.**
+
+실습에서 직접 연결은 막혔습니다. 담당 지점과 다른 지점의 보고서 요청은 같은 서비스 계정과 같은 경로를 썼습니다.
+
+애플리케이션 담당자는 요청 번호로 최초 요청자와 조회 지점을 연결하세요. 직접 연결 금지만 확인한다면 통신 거절로 충분하지만, 지점 간 열람 제한까지 확인하려면 두 요청의 조회 결과가 달라야 합니다.
+
+</aside>
 
 ```mermaid
 flowchart TD

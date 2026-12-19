@@ -31,7 +31,7 @@ related:
 
 두 번째 조건이라면 저는 먼저 **전송 직전에 이 작업을 멈출 수 있는 곳**을 찾겠습니다. 그런데 같은 시각에 자료를 보내더라도 예약 전송과 직접 연동은 서로 다른 곳을 거칩니다.
 
-[9건으로 직접 비교하기](#placement-lab) · [실행 코드와 입력](https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement)
+[9건으로 직접 비교하기](#placement-lab) · [핵심 판단](#key-takeaway) · [실행 코드와 입력](https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement)
 
 ## 원장을 떠난 자료는 어디를 거칠까?
 
@@ -149,6 +149,17 @@ flowchart TD
 **공통 서비스가 멈췄다면** 정상 작업도 확인해야 합니다. 별도 시험에서는 정상 3건 중 직접 연동(P1)만 도착했습니다. 화면 전송(D1)과 예약 전송(B1)은 보류됐다가 09:11에 복구하자 모두 만료로 거절됐습니다.
 
 ## 우리 조직에서는 무엇부터 확인할까?
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**발송할 때까지 승인이 유효해야 한다면 각 경로에서 발송 직전에 다시 확인하세요.**
+
+실습에서 공통 전송 서비스를 고쳐도 09:11에 직접 연동으로 보낸 만료 건은 수신처에 도착했습니다.
+
+전송 담당자와 함께 같은 신청을 예약 전송과 직접 연동으로 각각 시험하세요. 직접 연동에서 만료된 전송을 한 건도 허용할 수 없다면 그 경로부터 중지하고 승인 검사를 추가하세요.
+
+</aside>
 
 최근 반출 신청 한 건을 골라 다음 세 가지를 확인해 보세요.
 

@@ -20,7 +20,7 @@ related:
 
 감사팀은 한 번에 500건을 받았습니다. 같은 날 개인 보관함에는 30건씩 네 번 전달됐습니다. 네 번 모두 같은 30건이었다면 조사 순서를 바꾸시겠습니까?
 
-[사례별로 직접 판단하기](#decision-11) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/plan.json)
+[사례별로 직접 판단하기](#decision-11) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -64,6 +64,17 @@ related:
 자료 번호가 없는 묶음(E)은 합계가 120건이어도 몇 건이 겹쳤는지 알 수 없습니다. 번호를 되찾은 상황(F)에서는 고유 80건입니다. 경계에 있는 100건(D)은 이번 기준에 포함했습니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**소량 반출이 반복되면 수신처별로 서로 다른 자료가 몇 건 나갔는지 세어 보세요.**
+
+같은 30건을 네 번 보내도 전송 합계는 120건입니다. 매번 다른 30건을 보낸 경우와 노출 범위가 다릅니다.
+
+분석가는 같은 날 같은 사용자가 보낸 자료 번호와 버전을 대조해 중복을 빼세요. 한 건만으로도 피해가 큰 자료라면 건수 기준에 못 미쳐도 조사하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

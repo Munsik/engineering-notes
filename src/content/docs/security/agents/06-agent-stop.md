@@ -24,7 +24,7 @@ related:
 
 에이전트 실행 창에는 중지됐다고 표시됩니다. 예약 발송은 10분 뒤이고, 그 전에 제출한 변경 한 건은 외부 시스템이 이미 처리했습니다. 대응 담당자는 어떤 상태까지 확인하고 사건을 닫아야 할까요?
 
-[사례별로 직접 판단하기](#decision-34) · [추가 실습](#recheck-34) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/plan.json)
+[사례별로 직접 판단하기](#decision-34) · [추가 실습](#recheck-34) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -100,6 +100,17 @@ B에서는 작업자가 요청을 가져간 다음 실행을 잠시 멈췄습니
 전체 대조에서는 실행 전 취소한 A와 정정을 확인한 D만 정리 완료입니다. 외부 시스템과 권한 회수는 모사했습니다. 담당자는 지연 응답을 다시 확인하고 개별 작업의 정리와 사고 전체의 종결 승인을 구분합니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**에이전트를 중지한 뒤에는 대기열에서 이미 꺼내 간 작업부터 추적하세요.**
+
+로컬 시험에서 대기열이 비었을 때 작업자는 이미 요청을 가지고 있었습니다. 작업자를 다시 실행하자 그제야 원장에 변경이 남았습니다.
+
+대응 담당자는 새 요청을 막고 실행 번호별로 재시도와 외부 처리 결과를 확인하세요. 되돌릴 수 있다면 정정 결과까지 대조하고, 되돌릴 수 없다면 남은 영향과 책임자의 결정을 기록하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

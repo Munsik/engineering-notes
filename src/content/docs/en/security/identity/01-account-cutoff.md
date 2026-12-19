@@ -1,7 +1,7 @@
 ---
 title: "Does disabling an account cut off access immediately?"
 description: "Check existing sessions and queued work at the same cutoff as new sign-ins."
-translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -25,7 +25,7 @@ related:
 
 A contract ends at 09:00. The operator shows a denied sign-in. What about a new statement request at 09:01 from a tab opened at 08:55? Or a queued job due at 09:04?
 
-[Try the cases](#decision-04) · [Follow-up exercise](#recheck-04) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/plan.json)
+[Try the cases](#decision-04) · [Follow-up exercise](#recheck-04) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/plan.json)
 
 ## Conditions for the exercise
 
@@ -103,6 +103,17 @@ In B the cache still grants access two minutes after expiry. C and D share a tra
 This assumes an authoritative HR cutoff. If the job identity conflicts with that record, suspend the personal job and verify the handover before resuming.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Before closing a deactivation ticket, check who can still act through open sessions and scheduled jobs.**
+
+The same handover approval covered two test runs. The former operator’s run was denied and the successor’s was allowed.
+
+Record the last success and first denial on each route relative to cutoff. Let the transferred job continue only after matching the actual operator to the approved successor.
+
+</aside>
 
 ```mermaid
 flowchart TD

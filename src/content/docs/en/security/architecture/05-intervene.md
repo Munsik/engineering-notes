@@ -1,7 +1,7 @@
 ---
 title: "When should you block an action and when should you investigate?"
 description: "Compare the options available before and after a payment settles."
-translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 Two suspicious payments are flagged. One is awaiting release and the other has settled. What gets missed if both tickets are closed as blocked?
 
-[Try the cases](#decision-20) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/20-intervene/plan.json)
+[Try the cases](#decision-20) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/20-intervene/plan.json)
 
 ## Conditions for the exercise
 
@@ -65,6 +65,17 @@ Pending payment A and settled payment B have the same alert. Only A can still be
 Checking stage alone rejects the emergency (C) and misses the independently confirmed report (E). Keep the missing evidence case (D) pending until restored records (G) justify release.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**When a payment alert arrives, check the ledger for funds you can still stop.**
+
+A pending payment and a settled transfer triggered identical alerts. Only the pending one could still be denied.
+
+Ask the authorized operator to stop a confirmed violation while it is pending and verify the result. For settled funds, investigate recovery and further payments. Exclude the transfer from the blocked count.
+
+</aside>
 
 ```mermaid
 flowchart TD

@@ -20,7 +20,7 @@ related:
 
 업무 인수인계를 앞둔 직원이 자료 300건을 전달했습니다. 다른 팀원은 같은 문서를 개인 주소로 한 건 보냈습니다. 두 사람의 퇴직 일정을 가리고 봐도 조사 순서가 같을까요?
 
-[사례별로 직접 판단하기](#decision-27) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/plan.json)
+[사례별로 직접 판단하기](#decision-27) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -64,6 +64,17 @@ related:
 다른 업무 자료(E)는 수신자가 맞아도 조사 대상입니다. 인수 목록 누락(F)은 원래 승인 자료와 비교할 수 없으므로 판단을 보류합니다. 목록이 복원된 경우(G)에는 승인 범위에 들어옵니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**개인 주소로 보낸 자료라면 퇴직 일정과 관계없이 같은 기준으로 조사하세요.**
+
+실습에서 퇴직 예정자만 선별하자 똑같이 개인 주소로 보낸 두 건 중 한 건이 빠졌습니다. 대량 이관 중에는 승인된 업무도 있었습니다.
+
+사건 담당자는 자료 번호와 승인된 수신처를 먼저 대조하세요. 승인 범위 안의 인수인계라면 물량만으로 조사를 확대하지 말고, 퇴직에 따른 권한 회수는 예정대로 진행하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

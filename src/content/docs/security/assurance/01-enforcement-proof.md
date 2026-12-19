@@ -24,7 +24,7 @@ related:
 
 감사인이 승인 한도를 넘은 주문 한 건을 골랐습니다. 관리 화면에서는 차단 규칙이 켜져 있고 정책 서버도 거절을 기록했습니다. 주문 번호가 발급됐다면 어느 기록까지 확인해야 할까요?
 
-[사례별로 직접 판단하기](#decision-06) · [추가 실습](#recheck-06) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/06-enforcement-proof/plan.json)
+[사례별로 직접 판단하기](#decision-06) · [추가 실습](#recheck-06) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/06-enforcement-proof/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -103,6 +103,17 @@ related:
 주문 담당자는 거절한 주문이 다른 이유로 실패하지 않았는지도 확인합니다. 이 비교로 주문별 일치 여부를 확인할 수 있지만 특정 장치가 손실을 막았다는 인과관계까지 알 수는 없습니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**차단 실적을 보고하기 전에 거절된 주문이 실제로 저장됐는지 확인하세요.**
+
+실습에는 거절한 뒤 저장된 주문도, 한도 100을 넘긴 110을 허용해 그대로 저장한 주문도 있었습니다.
+
+주문 담당자는 같은 시도 번호로 당시 한도, 허용 판정, 저장 결과를 대조하세요. 잘못 저장된 주문은 후속 처리를 멈추고, 원장을 열 수 없는 건은 차단 실적에서 빼고 재확인하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

@@ -1,7 +1,7 @@
 ---
 title: "When does a detection rule need a new test?"
 description: "Check how a workflow change, a missing field and stale exceptions affect the same detection."
-translatedFrom: f3076d4f86344e00fa924e6708976832ee58a6f6
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -25,7 +25,7 @@ related:
 
 No alerts arrived this month. Did violations stop? A transfer application changed and its old destination field went blank. Can the rule stay in service next quarter?
 
-[Try the cases](#decision-31) · [Follow-up exercise](#recheck-31) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/plan.json)
+[Try the cases](#decision-31) · [Follow-up exercise](#recheck-31) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/plan.json)
 
 ## Conditions for the exercise
 
@@ -98,6 +98,17 @@ A returned V. Reading the absent recipient field in B produced two missing desti
 This isolates one mapping change in a local SQL rule. Stale exclusions require a separate test. Before rollout, compare both event IDs and verify delivery through the real alerting path.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**When alerts disappear, replay one known violation and one legitimate event.**
+
+Reading the wrong recipient field silenced both cases. Restoring the original field brought back only the violation alert.
+
+Compare the raw and mapped recipient values. If they match, inspect exceptions. If the workflow has ended, identify any replacement route before retiring the rule.
+
+</aside>
 
 ```mermaid
 flowchart TD

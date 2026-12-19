@@ -1,7 +1,7 @@
 ---
 title: "Does stopping an agent stop work already in progress?"
 description: "Check queued tasks, delegated rights and external changes after stopping a run."
-translatedFrom: f3076d4f86344e00fa924e6708976832ee58a6f6
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -25,7 +25,7 @@ related:
 
 The agent run shows stopped. A scheduled send is due in ten minutes and an external system has already applied a change. Which states must the responder check before closing the incident?
 
-[Try the cases](#decision-34) · [Follow-up exercise](#recheck-34) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/plan.json)
+[Try the cases](#decision-34) · [Follow-up exercise](#recheck-34) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/plan.json)
 
 ## Conditions for the exercise
 
@@ -101,6 +101,17 @@ In B the worker paused after taking the job. Queue depth was already zero. The f
 Only cancellation A and verified correction D pass full reconciliation. External effects and revocation are simulated. Recheck delayed responses and keep request resolution separate from approval to close the incident.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**After stopping an agent, trace jobs that workers already took from the queue.**
+
+In the local test the queue was empty because a worker had claimed the job. The ledger changed only when the worker resumed.
+
+Stop new requests and check retries and external outcomes by run ID. Verify any correction against the destination. For irreversible effects, record the remaining impact and the owner’s decision.
+
+</aside>
 
 ```mermaid
 flowchart TD

@@ -1,7 +1,7 @@
 ---
 title: "When does a security exception become a risk?"
 description: "Identify when an exception must stop before expiry and what a renewal requires."
-translatedFrom: f3076d4f86344e00fa924e6708976832ee58a6f6
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 A temporary overnight export requires reconciliation the next morning. Three days remain on the approval, but two days of review records are missing. Does tonight’s export still qualify?
 
-[Try the cases](#decision-32) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/32-exception-expiry/plan.json)
+[Try the cases](#decision-32) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/32-exception-expiry/plan.json)
 
 ## Conditions for the exercise
 
@@ -66,6 +66,17 @@ A, B and C all have three days left. A has a completed reconciliation. B lacks t
 E and F are both on their third renewal with five days left. Only F has a fresh justification. These cases cannot quantify how risk changes with the number of renewals.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Return today’s exports to standard approval if the promised reconciliation was skipped, even while the exception is current.**
+
+Three exceptions had three days left. Only one had evidence of the previous day’s reconciliation.
+
+Match the transaction list to the review record. If only the record is missing, recover it and reassess. If the review was skipped, assess the affected period as well.
+
+</aside>
 
 ```mermaid
 flowchart TD

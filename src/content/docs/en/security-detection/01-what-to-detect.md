@@ -1,7 +1,7 @@
 ---
 title: "What should we detect? Designing SIEM use cases"
 description: "How many downloaded records should trigger an alert? Use normal business activity to design rules for account compromise, insider data loss and AI agents that exceed their delegated authority."
-translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -36,7 +36,7 @@ I'd start with uploads of files containing customer data to personal accounts. T
 
 :::note[Scope and exercises]
 These are synthetic examples. The checks run in your browser. The KQL examples target Elastic Security 9.x on self-managed clusters and Elastic Cloud Hosted. Documentation reviewed December 18, 2026.
-[Classify an event](#triage-lab) · [Compare rules](#rule-lab) · [Reproduce the tests](https://github.com/Munsik/engineering-notes/tree/main/labs/security-detection)
+[Classify an event](#triage-lab) · [Compare rules](#rule-lab) · [Key takeaway](#key-takeaway) · [Reproduce the tests](https://github.com/Munsik/engineering-notes/tree/main/labs/security-detection)
 :::
 
 ## Three questions for a detection workshop
@@ -203,6 +203,17 @@ From [the lab directory](https://github.com/Munsik/engineering-notes/tree/main/l
 :::
 
 ## Before deployment
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Investigate out-of-scope transfers even when there is no recent file read.**
+
+In the exercise, requiring a read in the previous 15 minutes cut detected losses from 7 to 3. Both rules produced 1 false positive.
+
+Test the rule by changing only the recipient account. If an approved transfer and an unauthorized one look identical, first capture the evidence that ties the destination account to the approval.
+
+</aside>
 
 Before paging, run in parallel without notifications over a period that includes month-end. Have the business owner sample both alerts and unalerted transfers. Record missed violations, unresolved cases and minutes spent per case. A team with 90 minutes available per day and six minutes per review can handle about 15 reviews. If the rule sends 40, investigate recurring misclassifications and missing data before raising thresholds. These are planning examples.
 

@@ -1,7 +1,7 @@
 ---
 title: "What can a successful sign-in tell you about account takeover?"
 description: "Which records matter when someone uses a new privilege to read settlement files after a successful sign-in?"
-translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -25,7 +25,7 @@ related:
 
 A familiar device signs in to a settlement account. Its branch list expands and it reads another branch’s transactions. A traveler also signs in from a new device. Whose activity would you verify first?
 
-[Try the cases](#decision-09) · [Follow-up exercise](#recheck-09) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json)
+[Try the cases](#decision-09) · [Follow-up exercise](#recheck-09) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json)
 
 ## Conditions for the exercise
 
@@ -103,6 +103,17 @@ Both A and B show a read two minutes later. B crosses sessions 11 and 12. C reve
 A person may continue work across sessions. Trace unmatched reads separately and calibrate the window against actual delays. The check cannot establish account takeover.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Prioritize the use of an unapproved grant over a new-device flag.**
+
+A familiar device was used to read another branch’s records. In a separate test, a read just 2 minutes after a grant belonged to a different session.
+
+Match the grant approval to the read session and confirm the change with the owner through a separate channel. A session change weakens the link, but a reported loss still warrants checking what was read.
+
+</aside>
 
 ```mermaid
 flowchart TD

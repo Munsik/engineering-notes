@@ -35,7 +35,7 @@ related:
 
 :::note[기준과 실습]
 아래 사례는 가상입니다. 실습은 브라우저에서 실행합니다. KQL 예시는 자체 구축 환경과 Elastic Cloud Hosted의 Elastic Security 9.x 기준입니다. 공식 문서는 2026년 12월 18일에 확인했습니다.
-[경보 분류 실습](#triage-lab) · [룰 비교 실습](#rule-lab) · [재현 코드와 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/security-detection)
+[경보 분류 실습](#triage-lab) · [룰 비교 실습](#rule-lab) · [핵심 판단](#key-takeaway) · [재현 코드와 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/security-detection)
 :::
 
 ## 탐지 시나리오를 정하는 세 가지 질문
@@ -202,6 +202,17 @@ flowchart TD
 :::
 
 ## 운영에 적용하기 전에
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**반출 승인을 벗어난 전송이라면 최근 열람 기록이 없어도 조사하세요.**
+
+승인 범위를 벗어난 전송을 찾던 룰에 ‘15분 이내 열람’을 요구하자, 실습에서 찾아낸 피해는 7건에서 3건으로 줄고 오탐은 1건 그대로였습니다.
+
+관제팀은 같은 파일의 수신 계정만 바꿔서 경보를 시험하세요. 승인된 전송과 위반을 구별할 수 없다면 수신 계정과 승인 내역을 연결할 기록부터 확보하세요.
+
+</aside>
 
 실제 경보를 발송하기 전에는 월말을 포함해 기존 룰과 병행해 봅니다. 경보가 없었던 전송도 표본을 뽑아 업무 담당자와 대조합니다. 놓친 위반 건수, 미확인 건수, 건당 조사 시간을 함께 기록합니다. 예를 들어 하루에 이 룰에 쓸 수 있는 시간이 90분이고 한 건에 6분이 걸린다면 약 15건을 처리할 수 있습니다. 하루 40건이 들어온다고 임계치부터 올리면 소량 반출을 다시 놓칩니다. 반복되는 오탐과 증거가 부족한 건부터 따로 살펴봅니다.
 

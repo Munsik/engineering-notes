@@ -1,7 +1,7 @@
 ---
 title: "Does cutting false alarms make a rule better?"
 description: "Count work saved and violations lost when exempting night jobs."
-translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 Exempting the overnight settlement account cuts alerts from eight to four. It also cuts the number of violations detected from four out of five to two out of five. Would you keep that exception?
 
-[Try the cases](#decision-10) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json)
+[Try the cases](#decision-10) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json)
 
 ## Conditions for the exercise
 
@@ -68,6 +68,17 @@ Four of eight original alerts are violations. Exempting the night account leaves
 A scoped exception removes the scheduled close (A) and approved retry (C). Four of the remaining six alerts are violations. It retains the destination change (B) and unscheduled job (D). All three rules miss the original gap (I).
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Suppress a night-shift alert only when both the job ID and destination match the approval.**
+
+Exempting the whole account cut alerts from 8 to 4 and detections from 4 of 5 violations to 2 of 5. The narrower exception left 6 alerts and retained all 4 detections.
+
+Review every alert the exception removes. Roll it back if it hides a violation, and sample transfers that never triggered an alert separately.
+
+</aside>
 
 ```mermaid
 flowchart TD

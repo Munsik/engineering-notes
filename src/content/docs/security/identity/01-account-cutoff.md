@@ -24,7 +24,7 @@ related:
 
 09:00에 계약이 끝났습니다. 담당자가 새 로그인을 거절한 화면을 보여 줍니다. 그런데 08:55에 열어 둔 화면에서 09:01에 명세서를 다시 요청하면 어떻게 될까요? 09:04에 실행할 예약 작업은요?
 
-[사례별로 직접 판단하기](#decision-04) · [추가 실습](#recheck-04) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/plan.json)
+[사례별로 직접 판단하기](#decision-04) · [추가 실습](#recheck-04) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -102,6 +102,17 @@ related:
 인사 원장의 종료 시각이 정확하다고 가정했습니다. 계정 담당자는 인사 기록과 실제 실행 계정이 다르면 개인 작업을 멈추고 새 주체로 인계한 뒤 다시 확인합니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**계정 중지 작업을 마치기 전에 기존 세션과 예약 작업으로 여전히 접근할 수 있는지 확인하세요.**
+
+실습에서는 같은 이관 결재가 있어도 이전 담당자로 실행한 결산은 거절하고 후임자로 실행한 결산은 허용했습니다.
+
+계정 담당자는 중지 시각을 기준으로 경로별 마지막 허용과 첫 거절을 기록하세요. 결산을 계속하려면 이관 승인과 실제 실행자가 일치해야 합니다.
+
+</aside>
 
 ```mermaid
 flowchart TD

@@ -20,7 +20,7 @@ related:
 
 정산 담당자가 화면에서 거래를 확인한 뒤 같은 내역을 감사인에게 보내려 합니다. 사내에 파일을 저장해도 된다는 승인이 있습니다. 감사인 주소를 알고 있다면 바로 첨부해도 될까요?
 
-[사례별로 직접 판단하기](#decision-05) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/plan.json)
+[사례별로 직접 판단하기](#decision-05) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -65,6 +65,17 @@ related:
 작업에 맞는 권한을 확인해도 수정본 재전송(E)이 남습니다. 수신처를 승인한 뒤 파일이 바뀌었기 때문입니다. 반면 임시 사본(H)은 외부 전송에 문제가 없어도 사내에 남겨 둘 권한이 없습니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**반출 승인서에 파일이 거치는 저장 위치를 표시하세요.**
+
+실습에서는 감사인에게 직접 보낼 수 있는 파일도 사내에 임시 사본을 남길 권한은 없었습니다.
+
+정산 담당자는 발송 경로에 임시 저장이 있는지 확인하세요. 사본을 만들면 저장 권한까지 확인하고, 직접 보내는 경우에는 조회 권한과 승인된 수신처·버전을 대조하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

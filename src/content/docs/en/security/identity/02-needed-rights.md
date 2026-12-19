@@ -1,7 +1,7 @@
 ---
 title: "How do you verify least privilege?"
 description: "Use task tests alongside activity history to decide which grants to retain."
-translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 A quarter-end privilege has been idle for a month. An automated report still exercises an old department’s read grant every day. Which would you remove?
 
-[Try the cases](#decision-15) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/15-needed-rights/plan.json)
+[Try the cases](#decision-15) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/15-needed-rights/plan.json)
 
 ## Conditions for the exercise
 
@@ -65,6 +65,17 @@ Quarter close (A) has no recent use but fails without the grant. The old report 
 A redundant grant (C) can be removed on its own. Removing both roles may still break the task. Routine tests omit emergency restore (D). Leave missing evidence (E) open until the retest (F).
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Before removing a permission, identify which current tasks would fail without it.**
+
+An idle permission supported quarterly close. A report opened daily belonged to the employee’s former team.
+
+List required tasks with the business owner. Remove one grant from a test account. If a required task fails, restore just that grant to check the cause. Retire grants for work already handed over.
+
+</aside>
 
 ```mermaid
 flowchart TD

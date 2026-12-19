@@ -24,7 +24,7 @@ related:
 
 직원이 계약서 한 건의 요약을 맡겼습니다. 첫 에이전트가 문서 검색을 다른 에이전트에 넘겼습니다. 두 번째 에이전트가 부서 전체 문서를 읽을 수 있다면 이번 검색도 그 범위를 써도 될까요?
 
-[사례별로 직접 판단하기](#decision-29) · [추가 실습](#recheck-29) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/plan.json)
+[사례별로 직접 판단하기](#decision-29) · [추가 실습](#recheck-29) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -101,6 +101,17 @@ B·C·D·E는 양 끝만 확인하면 실행됩니다. 중간 업무의 범위�
 위임 원장을 관리하는 서비스가 각 단계의 유효성을 별도로 확인합니다. 과거 실행자 목록만으로 현재 권한을 부여하지 않습니다. 여기서는 중간 위임 한 단계만 추가했고 취소가 전파되는 시간은 재지 않았습니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**여러 에이전트가 일을 나눴다면 중간 단계에서 좁아진 권한을 마지막 도구에도 적용하세요.**
+
+추가 실습에서 최초 요청과 마지막 실행자만 확인하면 중간에 범위를 줄이거나 위임을 회수한 작업도 실행됐습니다.
+
+최초 요청 번호로 하위 작업을 찾아 단계별 범위와 기한을 대조하세요. 어느 한 단계라도 권한이 끝났다면 거절하고, 중간 기록이 없다면 복구할 때까지 보류하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

@@ -1,3 +1,5 @@
+import { linkTakeaway } from '../security-diagrams.mjs';
+
 // Replay the two measured decisions for each input. No external requests.
 const block = document.querySelector('[data-recheck]');
 if (block) {
@@ -62,6 +64,7 @@ if (block) {
       panel.focus({preventScroll:true});
       panel.scrollIntoView({block:'start'});
       const next = el(panel,'button',t('다음 사례', 'Next case'));
+      linkTakeaway(panel);
       next.onclick = () => {
         picker.selectedIndex = (picker.selectedIndex+1)%keys.length;
         select();

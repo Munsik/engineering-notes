@@ -1,7 +1,7 @@
 ---
 title: "How should agents pass authority to one another?"
 description: "Check both the original grant and the delegated subtask when handing off work."
-translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -25,7 +25,7 @@ related:
 
 An employee requests a summary of one contract. The first agent hands retrieval to another agent that can read the whole department’s archive. How much may it retrieve for this assignment?
 
-[Try the cases](#decision-29) · [Follow-up exercise](#recheck-29) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/plan.json)
+[Try the cases](#decision-29) · [Follow-up exercise](#recheck-29) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/plan.json)
 
 ## Conditions for the exercise
 
@@ -102,6 +102,17 @@ Endpoint checks admit B through E. The narrower scope in B, revocation in D and 
 Validate each current grant against the mandate ledger. Actor history alone cannot confer rights. The test adds one intermediate grant and does not measure cancellation propagation.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Carry restrictions imposed by intermediate agents through to the final tool call.**
+
+Checking only the initial request and final actor let work proceed despite an intermediate restriction or revocation.
+
+Trace child tasks from the original request ID. Check scope and expiry at every step. Deny the action if a grant has ended and hold it if a link cannot be verified.
+
+</aside>
 
 ```mermaid
 flowchart TD

@@ -24,7 +24,7 @@ related:
 
 테스트 이벤트 두 건을 발생시켰고 저장소에서도 두 줄이 검색됩니다. 그런데 두 줄의 이벤트 번호가 같습니다. 누락이 발생한 곳은 수집기 앞일까요, 뒤일까요?
 
-[사례별로 직접 판단하기](#decision-12) · [추가 실습](#recheck-12) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/plan.json)
+[사례별로 직접 판단하기](#decision-12) · [추가 실습](#recheck-12) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -104,6 +104,17 @@ B의 검색 시각은 발행 1분 전이고 C는 접수보다 1분 빠릅니다.
 수집 담당자는 시계 오차와 이벤트 번호 재사용부터 확인합니다. 접수 이력이 없는 F를 복원하기 전에 재전송하면 중복이 생길 수 있습니다. 시간은 합성 입력이며 실제 파이프라인의 지연을 재지 않았습니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**로그가 빠짐없이 들어왔는지 확인할 때는 원본 이벤트 번호와 검색 결과를 하나씩 맞춰 보세요.**
+
+검색 결과가 두 줄이어도 같은 번호가 두 번 나오면 다른 이벤트의 누락을 가립니다. 실습에서는 접수보다 검색 시각이 빠른 기록도 있었습니다.
+
+수집 담당자는 시험 이벤트별로 접수 시각과 첫 검색 시각을 적으세요. 번호가 빠지면 해당 구간을 추적하고, 순서가 뒤집히면 시계와 기록부터 확인한 뒤 지연을 계산하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

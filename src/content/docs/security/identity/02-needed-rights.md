@@ -20,7 +20,7 @@ related:
 
 분기마다 한 번 쓰는 결산 권한은 한 달 동안 사용 기록이 없습니다. 예전 부서의 자료 조회 권한은 자동 보고서 때문에 매일 쓰입니다. 어느 권한부터 회수하시겠습니까?
 
-[사례별로 직접 판단하기](#decision-15) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/15-needed-rights/plan.json)
+[사례별로 직접 판단하기](#decision-15) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/15-needed-rights/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -64,6 +64,17 @@ related:
 중복 역할(C)은 하나를 제거해도 조회가 됩니다. 두 역할을 한꺼번에 지워도 된다는 뜻은 아닙니다. 비상 복구(D)는 정기 시험만 보면 빠집니다. 시험 결과가 없는 권한(E)은 재시험(F)까지 판단을 미룹니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**권한을 회수할 때는 사용 빈도보다 그 권한이 없으면 중단될 업무를 먼저 확인하세요.**
+
+실습에서 한동안 쓰지 않은 권한은 분기 결산에 필요했습니다. 매일 쓰는 권한은 이전 부서의 보고서를 여는 데 쓰였습니다.
+
+부서 책임자와 필수 업무 목록을 만들고 시험 계정에서 권한 하나만 빼 보세요. 승인된 업무가 실패하면 그 권한만 복원해 원인을 확인하고, 인수인계가 끝난 업무의 권한은 회수하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

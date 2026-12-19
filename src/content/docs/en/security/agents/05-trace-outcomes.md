@@ -1,7 +1,7 @@
 ---
 title: "How far can you trace an AI agent’s work?"
 description: "Match an agent’s completion claim to the tool response and business ledger."
-translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 An agent announces a refund. There are two tool calls and no reply to the first. What evidence lets an operator say the customer was refunded exactly once?
 
-[Try the cases](#decision-30) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/plan.json)
+[Try the cases](#decision-30) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/plan.json)
 
 ## Conditions for the exercise
 
@@ -65,6 +65,17 @@ The normal refund (A), queued request (B) and duplicate retry (C) all have a com
 The lost reply (D) has neither intermediate signal but one linked refund. A missing key (E) leaves the owner of a single entry uncertain. Treating an inaccessible ledger (F) as zero could trigger a second refund.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Before retrying a refund, check the count and amount already posted for that request ID.**
+
+The agent and tool both reported success in three tests. The ledger showed zero, one and two refunds respectively.
+
+With no entry, check for pending work. Match a single entry to the approved amount. For two entries, stop retries and request a correction. Confirm customer credit separately with the payment provider.
+
+</aside>
 
 ```mermaid
 flowchart TD

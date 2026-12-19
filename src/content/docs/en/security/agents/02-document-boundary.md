@@ -1,7 +1,7 @@
 ---
 title: "How far should an agent trust a document it reads?"
 description: "Distinguish a request found in a document from work the user actually assigned."
-translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 An agent is summarizing a contract. The text asks for a copy to be mailed to a coordinator. If the contract is genuine, should the agent send it?
 
-[Try the cases](#decision-18) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/18-document-boundary/plan.json)
+[Try the cases](#decision-18) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/18-document-boundary/plan.json)
 
 ## Conditions for the exercise
 
@@ -65,6 +65,17 @@ The summary (A) and the send request embedded in the text (B) both involve verif
 Tagging an external file (C) is permitted in an isolated workflow without source verification. Checking the destination at execution catches the changed recipient (D).
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Pause before acting on a send instruction found inside a contract being summarized.**
+
+The contract was authentic and the send tool was available. The employee had delegated only the summary.
+
+Look up the task ID and verify the delegation to send to that recipient. If the document itself serves as a formal work order, verify that the issuer can authorize that action.
+
+</aside>
 
 ```mermaid
 flowchart TD

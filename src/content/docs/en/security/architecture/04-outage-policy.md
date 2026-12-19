@@ -1,7 +1,7 @@
 ---
 title: "Should a security outage stop the business?"
 description: "Decide which reads may continue and which payments must wait during an approval outage."
-translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 During an approval outage a customer wants a balance and treasury requests a payment. What breaks if both are stopped? Who should authorize the queued payment when service returns?
 
-[Try the cases](#decision-13) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/13-outage-policy/plan.json)
+[Try the cases](#decision-13) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/13-outage-policy/plan.json)
 
 ## Conditions for the exercise
 
@@ -65,6 +65,17 @@ Allowing everything during the outage releases the queued payment (C). Denying e
 An expired fallback (D) cannot authorize a read. Deny the expired payment at recovery (E) and release the reapproved payment (F). Recording a hold as a final denial can hide pending work.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Decide in advance which operations can continue during an approval outage.**
+
+In the exercise, valid fallback evidence covered a balance check. It could not authorize a payment.
+
+List the permitted fields and expiry in the outage procedure. Suspend reads when the evidence expires. After recovery, check for duplicate payments and confirm approval before releasing funds.
+
+</aside>
 
 ```mermaid
 flowchart TD

@@ -1,7 +1,7 @@
 ---
 title: "Can you trust a 95% detection rate?"
 description: "Remove duplicate alerts and see how five tests with missing results change the range of possible detection rates."
-translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 A drill report claims 95% detection. Alerts arrived for 19 of 20 reviewed violations. Five more violation tests ran, but their alert delivery records are unavailable. What would you report?
 
-[Try the cases](#decision-17) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/plan.json)
+[Try the cases](#decision-17) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/plan.json)
 
 ## Conditions for the exercise
 
@@ -64,6 +64,17 @@ The 18 routine cases (A) and one retry case (B) generated 21 alerts. Deduplicati
 Including the five pending violation tests (D) brings the denominator to 25. Five misses give 19/25 or 76%. Five hits give 24/25 or 96%. These are missing-outcome bounds. They do not quantify sampling uncertainty.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Report unresolved tests alongside the detection rate.**
+
+The 95% figure covers 19 detections among 20 known outcomes. Across the 25 violation tests, the breakdown is 19 detected, 1 missed and 5 unresolved.
+
+Show all three counts. Match execution records to alerts for the 5 outstanding cases. If execution itself is uncertain, verify the denominator first.
+
+</aside>
 
 ```mermaid
 flowchart TD

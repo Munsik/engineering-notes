@@ -24,7 +24,7 @@ related:
 
 정산팀 계정이 평소 쓰던 기기에서 인증을 마쳤습니다. 곧바로 담당 지점이 늘었고 다른 지점의 거래 내역을 열었습니다. 출장 중 새 기기로 로그인한 직원도 있습니다. 누구에게 먼저 사실을 확인할까요? 우선 확인 대상으로 골랐다고 해서 계정 탈취가 확정되는 것은 아닙니다.
 
-[사례별로 직접 판단하기](#decision-09) · [추가 실습](#recheck-09) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json)
+[사례별로 직접 판단하기](#decision-09) · [추가 실습](#recheck-09) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -102,6 +102,17 @@ A와 B는 모두 2분 뒤의 조회입니다. B의 세션은 11에서 12로 달�
 세션이 바뀌어도 같은 사람이 작업을 이어 갈 수 있습니다. 관제 분석가는 이번 조건에서 빠진 요청을 별도로 추적하고 업무 지연을 확인한 뒤 시간 범위를 조정합니다. 탈취 여부를 확정하는 시험은 아닙니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**새 기기보다 먼저 볼 단서는 승인받지 않은 권한을 실제로 쓴 기록입니다.**
+
+실습에서는 평소 기기로도 다른 지점의 자료를 읽었습니다. 반대로 변경 2분 뒤의 조회라도 세션이 다르면 같은 작업으로 연결할 근거가 부족했습니다.
+
+관제 분석가는 변경 결재와 조회 세션을 맞추고 담당자에게 별도 채널로 확인하세요. 세션이 다르면 연속 동작이라는 판단은 미루되, 피해 신고가 있다면 조회 범위는 계속 조사하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

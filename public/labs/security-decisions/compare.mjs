@@ -1,4 +1,4 @@
-import '../security-diagrams.mjs';
+import { linkTakeaway } from '../security-diagrams.mjs';
 import { criteria } from './criteria.mjs';
 
 // The static tables work without JavaScript. Compare settled observations only.
@@ -118,6 +118,7 @@ if (lab) {
       ' · '+changed.length+' / '+keys.length,panel);
     if(changed.length) make('p',changed.join(' · '),panel);
     const next=make('button',t('같은 사례에 다음 기준 적용','Try the next rule on this case'),panel);
+    linkTakeaway(panel);
     next.onclick=()=>{
       mode.selectedIndex=(j+1)%methods.length;
       change();

@@ -20,7 +20,7 @@ related:
 
 관제 화면에 경보가 두 건 떴습니다. 보고서가 네 곳을 거쳐 회계팀에 도착했습니다. 다른 한 건은 지원 계정이 급여 원장을 바로 읽은 기록입니다. 지금 원장 담당자에게 확인할 건 어느 쪽일까요?
 
-[사례별로 직접 판단하기](#decision-03) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json)
+[사례별로 직접 판단하기](#decision-03) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -65,6 +65,17 @@ related:
 추가 권한 부여(C)와 사용(D)은 경유 횟수도 권한 변화도 같습니다. 둘을 가르는 기록은 급여 원장의 조회 결과입니다. 조회 기록 누락(E)을 미조회로 처리하면 원장을 복원한 뒤에야 확인한 조회(H)를 놓칩니다. 두 행은 증거가 달라진 두 상황으로 셌습니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**급여 정보 노출을 조사한다면, 원장을 직접 읽은 지원 계정부터 확인하세요.**
+
+네 곳을 거친 정기 보고는 승인 범위 안에 있었습니다. 지원 계정은 기존 권한으로 담당 범위 밖의 급여 원장을 읽었습니다.
+
+분석가는 작업 번호를 원장 조회 기록과 맞춰 누가 어떤 항목을 읽었는지 확인하세요. 첫 열람을 막는 게 목적이라면 아직 쓰지 않은 추가 권한도 회수 검토 대상입니다.
+
+</aside>
 
 ```mermaid
 flowchart TD

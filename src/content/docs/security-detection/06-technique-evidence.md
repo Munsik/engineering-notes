@@ -20,7 +20,7 @@ related:
 
 두 탐지 룰이 같은 행위에 서로 다른 기법 이름을 붙였습니다. 세 번째 룰은 아무 기법도 표시하지 않았지만 관제 화면에 정확한 경보를 보냈습니다. 다음 시험에서 빠진 행위는 무엇일까요?
 
-[사례별로 직접 판단하기](#decision-16) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/plan.json)
+[사례별로 직접 판단하기](#decision-16) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -63,6 +63,17 @@ ATT&CK 매핑은 탐지 규칙에 관련 공격 기법을 연결해 두는 일�
 승인 누락 전송(B)은 룰에서 놓쳤고 전달 실패(E)는 룰이 판정한 뒤에 끊겼습니다. 복구 시험(D)은 미실시, 재시도(F)는 접수증 누락입니다. 확인하지 못한 두 건을 모두 미탐으로 합치지 않았습니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**탐지 현황판에 관제팀이 실제로 경보를 받은 행위 수를 따로 표시하세요.**
+
+실습에서 ATT&CK 매핑은 8개였지만 여섯 행위 중 관제 도착을 확인한 것은 두 개였습니다. 그중 하나에는 매핑이 없었습니다.
+
+시험한 행위마다 경보 번호를 붙이세요. 경보가 생성되지 않았으면 탐지 조건을, 생성됐는데 도착하지 않았으면 전달 경로를 먼저 점검하세요. 매핑만 비었다면 문서를 보완하면 됩니다.
+
+</aside>
 
 ```mermaid
 flowchart TD

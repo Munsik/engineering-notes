@@ -20,7 +20,7 @@ related:
 
 승인받지 않은 전송이 확인됐습니다. 그런데 앞선 조회 기록이 없다는 이유로 경보가 사라졌습니다. 반대로 승인 여부가 불분명한 전송 직전에 권한이 바뀌었다면 두 사건을 어떻게 연결할까요?
 
-[사례별로 직접 판단하기](#decision-08) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/plan.json)
+[사례별로 직접 판단하기](#decision-08) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -66,6 +66,17 @@ related:
 연결 규칙만 쓰면 직접 확인한 전송(A)이 빠지고 수집이 늦은 위반(H)이 보류됩니다. 연결 키 누락(F)은 반대입니다. 위반 표시가 없으므로 키가 복구된 뒤(G)에야 두 기록을 연결할 수 있습니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**한 건의 기록으로 위반이 확인되면 다른 로그를 기다리지 말고 조사하세요.**
+
+실습에서는 앞선 변경 기록이 없어도 위반을 확인한 전송이 있었습니다. 반면 2분 차이로 일어난 변경과 전송은 작업 번호가 달랐습니다.
+
+탐지 담당자는 직접 확인한 위반과 두 기록을 연결해야 드러나는 징후를 따로 시험하세요. 후자는 작업 번호와 순서가 확인될 때만 묶고, 시간 범위는 실제 업무 지연에 맞춰 정하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

@@ -1,7 +1,7 @@
 ---
 title: "When should you correlate events instead of using one alert?"
 description: "Separate a confirmed violation from a sequence that needs two records."
-translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 An unapproved send disappears from the alert queue because a preceding read is missing. In another case a role changed just before a transfer. When should one record suffice, and when should two be linked?
 
-[Try the cases](#decision-08) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/plan.json)
+[Try the cases](#decision-08) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/plan.json)
 
 ## Conditions for the exercise
 
@@ -67,6 +67,17 @@ The retry (B) lands at exactly ten minutes. The late transfer (C) takes eleven. 
 A sequence alone drops the confirmed transfer (A) and defers the violation with delayed logs (H). The missing key (F) is different. Without a direct signal, the match depends on recovering the key (G).
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Open an investigation when one record establishes a violation.**
+
+One transfer was a confirmed violation without an earlier change record. A different transfer occurred just 2 minutes after a change, but the job IDs differed.
+
+Test direct evidence and correlated signals separately. For a sequence, verify the job ID and event order, then choose a time window using delays observed in that workflow.
+
+</aside>
 
 ```mermaid
 flowchart TD

@@ -1,7 +1,7 @@
 ---
 title: "Is watching for large downloads enough?"
 description: "Compare the largest download with distinct records sent to one recipient during a day."
-translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 An auditor gets 500 records in one download. A personal folder gets four deliveries of 30. Would your priority change if they were four copies of the same 30?
 
-[Try the cases](#decision-11) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/plan.json)
+[Try the cases](#decision-11) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/plan.json)
 
 ## Conditions for the exercise
 
@@ -65,6 +65,17 @@ Four batches (B) and repeated copies (C) have the same peak and total. A total-o
 A total of 120 without record IDs (E) leaves overlap unknown. Recovery (F) yields 80 distinct records. The exact boundary of 100 (D) qualifies under this rule.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**For repeated small transfers, count distinct records delivered to each recipient.**
+
+Four batches of 30 can expose 120 distinct records or just 30 if each batch repeats the first.
+
+Deduplicate by record ID and version for each sender, recipient and day. If a single sensitive record could cause serious harm, investigate even below the volume threshold.
+
+</aside>
 
 ```mermaid
 flowchart TD

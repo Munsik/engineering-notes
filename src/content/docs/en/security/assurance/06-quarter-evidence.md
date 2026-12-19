@@ -1,7 +1,7 @@
 ---
 title: "How can you demonstrate that a control worked last quarter?"
 description: "Reconcile the quarter-end screen with changes, exceptions and missing transaction records."
-translatedFrom: f3076d4f86344e00fa924e6708976832ee58a6f6
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -25,7 +25,7 @@ related:
 
 All approval rules are enabled at quarter end. A deployment failed in May and an exception was extended in June. What can you show an auditor asking about the whole April–June period?
 
-[Try the cases](#decision-36) · [Follow-up exercise](#recheck-36) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/36-quarter-evidence/plan.json)
+[Try the cases](#decision-36) · [Follow-up exercise](#recheck-36) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/36-quarter-evidence/plan.json)
 
 ## Conditions for the exercise
 
@@ -102,6 +102,17 @@ B and G both approve and save 120. B violates the standard limit of 100. G meets
 This synthetic test has one transaction per interval. The order list is assumed complete and was created by the same author. In an audit, reconcile the population with another business record and verify effective limits and exception IDs.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Separate verified periods from gaps in the quarterly control report.**
+
+Two orders for 120 were approved and stored. Only one was valid. The default limit was 100, while an approved exception raised the other order’s limit to 150.
+
+Split the quarter at deployment and exception changes. Compare each stored order with the limit in force at the time. Reassess gaps once the missing decision records are recovered.
+
+</aside>
 
 ```mermaid
 flowchart TD

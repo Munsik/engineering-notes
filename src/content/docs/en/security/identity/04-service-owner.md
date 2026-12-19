@@ -1,7 +1,7 @@
 ---
 title: "Who is accountable for a service account?"
 description: "Check whether a successor actually took over the workload and its credentials."
-translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 Settlement ran last night. The person on call moved departments two months ago. With no incident reports, should the account be renewed?
 
-[Try the cases](#decision-24) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/24-service-owner/plan.json)
+[Try the cases](#decision-24) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/24-service-owner/plan.json)
 
 ## Conditions for the exercise
 
@@ -65,6 +65,17 @@ Recent activity renews the account with a departed owner (A) and misses the quar
 A successful new job leaves the old credential untested (C). Rejecting the old one does little for continuity if its replacement fails (E). Distinguish unavailable rejection evidence (F) from a verified recovery test (G).
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Have the incoming service owner verify that the old credential no longer works.**
+
+A regularly used account lacked a handover record. A quarterly job had a rotation test despite no recent production run.
+
+Record when the job succeeded with the new credential and when the old one was rejected. If both are valid during a transition, repeat the test at the cutoff before closing the change.
+
+</aside>
 
 ```mermaid
 flowchart TD

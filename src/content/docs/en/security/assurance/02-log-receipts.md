@@ -1,7 +1,7 @@
 ---
 title: "How do you know security logs are arriving?"
 description: "Find a missing event even when collector and storage totals match."
-translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -25,7 +25,7 @@ related:
 
 Two test events produced two searchable rows. Both rows have the same event ID. Did a record disappear before or after collection?
 
-[Try the cases](#decision-12) · [Follow-up exercise](#recheck-12) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/plan.json)
+[Try the cases](#decision-12) · [Follow-up exercise](#recheck-12) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/plan.json)
 
 ## Conditions for the exercise
 
@@ -105,6 +105,17 @@ B is searchable one minute before emission. C appears one minute before receipt.
 Check clock skew and ID reuse first. Replaying F before recovering its receipt could introduce a duplicate. Times are synthetic inputs, so the test cannot measure pipeline latency.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Start a log delivery check with the IDs the source emitted.**
+
+Two search hits for the same ID can hide a missing event. One test even showed a search hit before the collector received the event.
+
+Record receipt and first search time for each test ID. Trace gaps along the route. If timestamps run backward, check the clocks and records before calculating latency.
+
+</aside>
 
 ```mermaid
 flowchart TD

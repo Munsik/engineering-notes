@@ -1,7 +1,7 @@
 ---
 title: "Can two legitimate roles create a conflict?"
 description: "Join initiation and approval rights across accounts belonging to one person."
-translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 A buyer creates a purchase request. While the manager is away, the buyer gets a second account to approve purchases on the manager’s behalf. Each login has only one role. Does that satisfy separation of duties?
 
-[Try the cases](#decision-23) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/plan.json)
+[Try the cases](#decision-23) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/plan.json)
 
 ## Conditions for the exercise
 
@@ -65,6 +65,17 @@ A login-level check finds both roles on one account (A). The substitute case (B)
 Joining by person also flags different sites (D) and grants with disjoint dates (E). This policy prohibits powers that could apply to the same purchase at the same time.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Check whether a requester could approve their own purchase as a delegate.**
+
+In the exercise one employee held two accounts, so a check by account alone missed the conflict.
+
+Assign a different approver when the delegation overlaps in time and scope. Check the purchase history before concluding that anyone actually approved their own request.
+
+</aside>
 
 ```mermaid
 flowchart TD
