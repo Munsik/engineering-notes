@@ -12,6 +12,10 @@ sidebar:
 
 송신 측과 저장 측이 각각 10건을 기록했습니다. 이 숫자로 수집률 100%를 보고해도 될까요? 송신 순번을 기준으로 도착한 횟수와 서로 다른 이벤트 수를 따로 세면 답이 달라집니다.
 
+:::note[정정 · 2026년 12월 19일]
+과거 UDP 시험의 송수신 원본을 확인할 수 없어 해당 손실률과 손실 지점에 대한 추정을 뺐습니다. 순번을 대조할 수 있는 실험으로 계산 근거를 바꿨습니다.
+:::
+
 :::note[기준]
 - Elastic Agent, Fleet, Logstash, Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - failure store는 Stack 9.1 GA, Data Set Quality는 beta입니다.
@@ -113,11 +117,13 @@ FROM logs-lab.syslog-*
 
 ### 수집 경로에서 확인한 예
 
-실제 수집 경로(송신기 → UDP → Agent 2대 → Logstash 2대 → Elasticsearch)에서는 위의 첫 번째 식으로 셌습니다. 초당 2,000건을 25분 보낸 `cap-11`은 `expected` 3,000,000, `received` 2,608,967, `duplicated` 0이었습니다. 송신기가 기록한 송신 건수와 `expected`가 같아서, 빠진 391,033건이 모두 송신 이후 구간에서 생겼다는 것을 알 수 있습니다. 분 단위로 나누어 보면 Agent 출력을 Logstash로 바꾼 시점부터 유실률이 올라갑니다. 자세한 결과는 [04](../04-syslog-udp/#lab에서-본-것)에 있습니다.
+[Logstash 두 대 중 한 대를 멈춘 두 번째 시험](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/path-2-stop-256.json)에서는 64,000건을 보냈고 53,306건이 저장됐습니다. 단순히 빼면 10,694건이 부족합니다. 하지만 고유 ID는 51,706개여서 실제 누락은 12,294건입니다. 중복으로 들어온 1,600건이 그만큼의 누락을 가렸습니다. 다른 경로와 두 회차의 차이는 [04](../04-syslog-udp/#lab에서-본-것)에서 비교합니다.
+
+아래는 순번과 시각이 있는 별도 예시입니다. 분별로 조사할 구간을 좁힌 뒤 송신한 순번 목록과 다시 대조합니다.
 
 ```sql
 FROM logs-lab.syslog-*
-| WHERE labels.run == "cap-11"
+| WHERE labels.run == "run-01"
 | STATS got = COUNT(*), lo = MIN(labels.seq), hi = MAX(labels.seq) BY m = BUCKET(@timestamp, 1 minute)
 | EVAL span = hi - lo + 1, miss = span - got, pct = ROUND(100.0 * miss / span, 1)
 | KEEP m, got, miss, pct
