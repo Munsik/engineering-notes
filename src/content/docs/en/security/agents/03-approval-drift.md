@@ -1,7 +1,7 @@
 ---
 title: "Can you trust an agent action after human approval?"
 description: "Match the reviewed content, destination and tool to the action about to run."
-translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -25,7 +25,7 @@ related:
 
 A reviewer approves a message for one customer. The agent switches to a bulk sender. The approval number and wording still match. Should the action go back for review?
 
-[Try the cases](#decision-19) · [Follow-up exercise](#recheck-19) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/plan.json)
+[Try the cases](#decision-19) · [Follow-up exercise](#recheck-19) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/plan.json)
 
 ## Conditions for the exercise
 
@@ -101,6 +101,17 @@ A and B share all approval details. Relying on approval alone still permits B af
 Look up approval and authority separately. Approving the text again cannot restore revoked rights. If a separate service takes over, check that identity under its own grant.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Recheck the sender’s authority immediately before dispatch, even after human approval.**
+
+In two tests the approval stayed the same. Revoking the sender’s permission changed the correct decision from allow to deny.
+
+Compare the actual text, recipients and tool behavior with the approved request. Deny a revoked grant. If the permission lookup fails, hold the send until it can be verified.
+
+</aside>
 
 ```mermaid
 flowchart TD

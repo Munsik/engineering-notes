@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
 description: "An export was approved when the ledger released the records. Approval expired in the queue. Follow two jobs scheduled for 09:11 to decide where to check again."
-translatedFrom: b5de001feddbe55e553fbcc57810e9264b119530
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -32,7 +32,7 @@ Follow one scheduled export through the queue. Compare the approval at two point
 
 Under the second policy, I would look for **the last point where someone can stop the transfer**. Two jobs scheduled for the same time can go through different senders.
 
-[Try the nine jobs](#placement-lab) · [Code and inputs](https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement)
+[Try the nine jobs](#placement-lab) · [Key takeaway](#key-takeaway) · [Code and inputs](https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement)
 
 ## Where do the records go after extraction?
 
@@ -150,6 +150,17 @@ In the second configuration the receiver returned the original number. A single 
 **If the shared service went down**, check the valid jobs too. In a separate outage test only direct job P1 arrived out of three valid jobs. The service held screen job D1 and batch job B1. When it came back at 09:11, both had expired and were denied.
 
 ## What should you check in your own organization?
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**If approval must last until dispatch, recheck it at the last point where each route can stop the transfer.**
+
+The shared service rechecked approval, yet an expired job still reached the receiver through the direct integration at 09:11.
+
+Have the operator test the same request on both scheduled and direct routes. If even one expired direct delivery is unacceptable, pause that route first and add the check there.
+
+</aside>
 
 Pick a recent export request and trace it with three people.
 

@@ -1,7 +1,7 @@
 ---
 title: "Does a longer attack path mean greater risk?"
 description: "Choose between a scheduled report with four handoffs and a payroll read with just one."
-translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 Two alerts arrive. A report passed through four systems on its way to accounting. A support account read payroll directly. Which one warrants a call to the payroll owner now?
 
-[Try the cases](#decision-03) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json)
+[Try the cases](#decision-03) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json)
 
 ## Conditions for the exercise
 
@@ -66,6 +66,17 @@ The support read (B) and the scheduled report (A) switch places. Counting handof
 The grant (C) and its use (D) have identical paths and privilege changes. The ledger read separates them. Treating missing evidence (E) as no read hides the access confirmed after recovery (H). Those two snapshots count as separate cases.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**For a payroll exposure investigation, start with the support account that read the source records directly.**
+
+The report crossed four systems within its approval. The support account used existing access to read payroll data outside its remit.
+
+Match the job ID to the ledger audit log to establish who read which fields. If the goal is to prevent the first read, review unused new grants for revocation too.
+
+</aside>
 
 ```mermaid
 flowchart TD

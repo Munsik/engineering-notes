@@ -1,7 +1,7 @@
 ---
 title: "What does network segmentation protect?"
 description: "Separate denied direct connections from requests handled by an approved intermediary."
-translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 A direct connection from the office network to the ledger fails. A reporting service still accepts office requests and reads the ledger. Who checks the branch requested by the employee?
 
-[Try the cases](#decision-22) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/plan.json)
+[Try the cases](#decision-22) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/plan.json)
 
 ## Conditions for the exercise
 
@@ -65,6 +65,17 @@ The office read (A) stops at the network. Reports B and C share an allowed route
 The reader check rejects the revoked service (D). With a missing mandate (F), all we know is that the service can read. Recovery and retry (G) expose the requester’s scope violation.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**After segmentation, test whether the permitted reporting service can read another branch’s data.**
+
+The direct connection was denied in the exercise. Both branch reports used the same service account and network route.
+
+Link each request ID to the original caller and the branch queried. A network denial establishes the direct connection restriction. For branch isolation, verify that only the authorized report returns data.
+
+</aside>
 
 ```mermaid
 flowchart TD

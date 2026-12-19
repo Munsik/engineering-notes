@@ -1,7 +1,7 @@
 ---
 title: "Should an AI agent be allowed to do everything its user can?"
 description: "Check a tool request against both the employee’s access and the task they delegated."
-translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 A support specialist can email customers. Today the agent was asked to summarize a complaint. After drafting a reply it requests a send. Is the specialist’s mail permission enough?
 
-[Try the cases](#decision-07) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/07-agent-scope/plan.json)
+[Try the cases](#decision-07) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/07-agent-scope/plan.json)
 
 ## Conditions for the exercise
 
@@ -66,6 +66,17 @@ The reply (B) and separately authorized send (C) use the same employee rights. A
 Checking only the action passes the wrong customer (D) and late retry (E). Pause the send while the mandate is unavailable (F). The recovered grant (G) excludes sending.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**If an agent asked to summarize a case tries to send a reply, stop at the send step.**
+
+The employee had the same permissions in both tests. Only one request delegated the right to send.
+
+Record the allowed action, customer and expiry against the task ID. Send only to that customer while both the explicit delegation and the employee’s own permission remain valid.
+
+</aside>
 
 ```mermaid
 flowchart TD

@@ -1,7 +1,7 @@
 ---
 title: "How should you investigate a transfer during an employee’s notice period?"
 description: "Check the files and recipients against the handover scope regardless of departure dates."
-translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 An employee hands over 300 records. A colleague sends one of the same documents to a personal address. Would you rank them the same way with departure dates hidden?
 
-[Try the cases](#decision-27) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/plan.json)
+[Try the cases](#decision-27) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/plan.json)
 
 ## Conditions for the exercise
 
@@ -65,6 +65,17 @@ The personal deliveries (B and C) differ only in departure status. A departure f
 An unrelated file (E) needs investigation even at the right destination. A missing inventory (F) prevents comparison. Recovered evidence (G) confirms the files were approved.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Apply the same test to personal-address transfers regardless of departure plans.**
+
+Screening only departing employees missed one of two otherwise identical transfers. Some large handovers were authorized.
+
+Match the data ID to the approved recipient. If the handover is in scope, volume alone does not warrant expanding the investigation. Follow the scheduled offboarding process separately.
+
+</aside>
 
 ```mermaid
 flowchart TD

@@ -1,7 +1,7 @@
 ---
 title: "Is revoking access enough after a file has been shared?"
 description: "Trace existing copies and onward sharing after closing a link."
-translatedFrom: f3076d4f86344e00fa924e6708976832ee58a6f6
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 A shared link sent to the wrong recipient has been disabled. The recipient downloaded the file yesterday and forwarded it. Can the team close recovery after a failed link test?
 
-[Try the cases](#decision-33) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/plan.json)
+[Try the cases](#decision-33) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/plan.json)
 
 ## Conditions for the exercise
 
@@ -65,6 +65,17 @@ Of six disabled links, only A and E qualify for closure within the known scope. 
 B leaves a copy with the first recipient. In C the first copy was addressed, but the next recipient still needs follow-up. D lacks a recipient list. G lacks download history. Each gap calls for a different record.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**After closing a shared link, trace copies that recipients already downloaded.**
+
+Only 2 of 6 closed links supported closure within the known scope. One had no downloads. In the other, forwarded copies had also been addressed.
+
+Record recipients and the disposition of each copy by file version. Reopen the relevant path if a new recipient emerges and document any unverified copies as residual risk.
+
+</aside>
 
 ```mermaid
 flowchart TD

@@ -1,7 +1,7 @@
 ---
 title: "Why block a file that was already approved?"
 description: "Compare file contents, recipient and expiry at approval and dispatch."
-translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 A spelling correction is saved under the original audit filename. The operator retries with the old approval number. Does the unchanged name preserve approval?
 
-[Try the cases](#decision-14) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/plan.json)
+[Try the cases](#decision-14) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/plan.json)
 
 ## Conditions for the exercise
 
@@ -65,6 +65,17 @@ The edited file (B) passes a filename check. The renamed original (C) fails it. 
 Content and destination checks still pass the expired retry (E). Recover the evidence for a missing comparison (F). For a confirmed edit (B), submit the change for approval.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Record the reviewed file version on the export approval.**
+
+A name check accepted an edited file under its old name and rejected an unchanged file under a new name.
+
+Check the outgoing copy against the approved version, recipient and expiry. If approval covers content alone, a rename is fine. Send substantive changes back for review.
+
+</aside>
 
 ```mermaid
 flowchart TD

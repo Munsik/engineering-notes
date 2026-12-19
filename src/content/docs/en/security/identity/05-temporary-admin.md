@@ -1,7 +1,7 @@
 ---
 title: "Does temporary admin access actually expire?"
 description: "Test an open session, an approved extension and an emergency task at expiry."
-translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 Administrator access expires at 22:00. An operator signed in at 21:59 and can still save changes at 22:01. Ending the session could interrupt recovery. Which grant covers the next change?
 
-[Try the cases](#decision-25) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/plan.json)
+[Try the cases](#decision-25) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/plan.json)
 
 ## Conditions for the exercise
 
@@ -66,6 +66,17 @@ An open session passes both the save at 22:00 (B) and the retry at 22:01 (C). It
 An extension alone also passes the other server (E) and missing emergency approval (F). Ordinary tasks satisfy the extra check when no extra approval is required. An inaccessible decision record differs from confirmed absence.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Enforce temporary access expiry on new commands, including those in open sessions.**
+
+A session check alone let a change through at the 22:00 cutoff and a retry one minute later. It also missed an approved extension.
+
+Check the server and latest approved deadline on each command. For recovery already in progress, agree on a safe stopping point or handover with the operator.
+
+</aside>
 
 ```mermaid
 flowchart TD

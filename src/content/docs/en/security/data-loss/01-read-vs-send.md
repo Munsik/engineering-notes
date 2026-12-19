@@ -1,7 +1,7 @@
 ---
 title: "Does permission to read include permission to send?"
 description: "Separate permission to view, save internally and send outside the organization."
-translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 A reconciliation analyst can view transactions and save an internal copy. The auditor has supplied an address. Can the analyst attach the file now?
 
-[Try the cases](#decision-05) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/plan.json)
+[Try the cases](#decision-05) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/05-read-vs-send/plan.json)
 
 ## Conditions for the exercise
 
@@ -66,6 +66,17 @@ The internal copy (B) and auditor attachment (C) differ only in the operation. A
 An operation check still permits the revised retry (E). The file changed after approval. The staging copy (H) has the reverse problem. Permission to send does not cover keeping it locally.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Mark every place the file is stored on the export request.**
+
+One test file could go directly to the auditor, but the sender lacked permission to keep a temporary copy internally.
+
+Trace the actual delivery route. Check read access, the approved recipient and the file version. If the route creates a staging copy, verify permission to store it there as well.
+
+</aside>
 
 ```mermaid
 flowchart TD

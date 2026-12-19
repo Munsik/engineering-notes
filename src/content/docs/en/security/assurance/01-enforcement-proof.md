@@ -1,7 +1,7 @@
 ---
 title: "Does a configured policy prove that a control worked?"
 description: "Compare approval, decision and storage for each order and recompute its limit."
-translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -25,7 +25,7 @@ related:
 
 An auditor picks an order above the approval limit. The rule is enabled and the policy server logged a denial. An order number still appeared. What evidence would settle the question?
 
-[Try the cases](#decision-06) · [Follow-up exercise](#recheck-06) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/06-enforcement-proof/plan.json)
+[Try the cases](#decision-06) · [Follow-up exercise](#recheck-06) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/06-enforcement-proof/plan.json)
 
 ## Conditions for the exercise
 
@@ -104,6 +104,17 @@ B approves and saves 110 against a limit of 100. The two logs agree. Recomputing
 Check whether an unrelated failure also prevented fulfillment. Agreement for an order cannot establish how much loss a particular control prevented.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Before counting a block, check whether the denied order was saved.**
+
+One denied order was saved. In another test, the system approved and saved 110 against a limit of 100. The records agreed on the wrong outcome.
+
+Match the limit, decision and stored order by attempt ID. Pause downstream processing for improper orders. Keep unverified cases out of the count until the ledger is available.
+
+</aside>
 
 ```mermaid
 flowchart TD

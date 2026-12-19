@@ -1,7 +1,7 @@
 ---
 title: "Do more ATT&CK mappings mean broader detection coverage?"
 description: "Separate technique labels from tested behaviors that produced delivered alerts."
-translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -21,7 +21,7 @@ related:
 
 Two rules label the same behavior with different techniques. A third has no label but sends the right alert to the analyst. Which behavior still needs a test?
 
-[Try the cases](#decision-16) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/plan.json)
+[Try the cases](#decision-16) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/plan.json)
 
 ## Conditions for the exercise
 
@@ -64,6 +64,17 @@ There are eight labels across six behaviors. Five behaviors have at least one la
 The rule missed transfer B. Delivery failed after a hit in E. Restore D was never tested and retry F lacks a receipt. Neither unknown should be silently counted as a miss.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Give confirmed alert delivery its own place on the coverage dashboard.**
+
+The exercise had 8 ATT&CK mappings. Only 2 of 6 tested behaviors produced a confirmed alert at the SOC, including one unmapped behavior.
+
+Attach an alert ID to each successful test. Check detection logic if no alert was generated and the delivery path if it never arrived. If only the mapping is missing, update the documentation.
+
+</aside>
 
 ```mermaid
 flowchart TD

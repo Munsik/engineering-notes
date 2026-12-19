@@ -1,7 +1,7 @@
 ---
 title: "Do two security systems detecting the same threat make you safer?"
 description: "Separate duplicate hits, cases added by the second detector and joint misses."
-translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -25,7 +25,7 @@ related:
 
 Two systems each flag four test incidents. Analysts propose acting only when both agree. What happens to cases visible to just one detector?
 
-[Try the cases](#decision-28) · [Follow-up exercise](#recheck-28) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/plan.json)
+[Try the cases](#decision-28) · [Follow-up exercise](#recheck-28) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/plan.json)
 
 ## Conditions for the exercise
 
@@ -105,6 +105,17 @@ Across nine combinations, requiring both yields one alert, five non-hits and thr
 In the first exercise, weigh the added detection D against the extra false alarm H. These nine combinations test missing evidence. Assign recovery of missing telemetry separately from alert review.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Keep single-system alerts in the investigation queue even if automatic blocking requires both systems.**
+
+Either signal caught 4 of 6 violations and produced 2 false positives in the first exercise. Requiring both eliminated false positives but caught only 2 violations.
+
+Review what would be lost by discarding each single-system alert. If the systems share a source and both fall silent, verify delivery of the source records first.
+
+</aside>
 
 ```mermaid
 flowchart TD

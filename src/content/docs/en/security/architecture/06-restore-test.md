@@ -1,7 +1,7 @@
 ---
 title: "Does a successful backup mean you can recover?"
 description: "Restore a backup and test for missing transactions, incorrect balances and failed new writes."
-translatedFrom: f3076d4f86344e00fa924e6708976832ee58a6f6
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -25,7 +25,7 @@ related:
 
 Last night’s backup succeeded. The restored database opens. Can the business reopen if the last transaction is missing or a new order cannot be recorded?
 
-[Try the cases](#decision-35) · [Follow-up exercise](#recheck-35) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json)
+[Try the cases](#decision-35) · [Follow-up exercise](#recheck-35) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json)
 
 ## Conditions for the exercise
 
@@ -97,6 +97,17 @@ The +90 and −10 in B still total 80. The test entry persisted and the reopened
 These trials are separate from the six earlier attempts. C repeats the correct input as a control. Compare the restore with a separately held closing statement, then check the actual time and data loss objectives.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Reconcile each restored transaction ID and amount with the closing statement before reopening writes.**
+
+The original entries (+100, −20) and the altered entries (+90, −10) both yielded 80. After a test debit of 5, both ledgers reopened at 75. The balance check missed the error.
+
+If any amount differs, keep writes on hold and restore again from a preserved backup. If the entries match and only writes are unavailable, assess read-only access separately.
+
+</aside>
 
 ```mermaid
 flowchart TD

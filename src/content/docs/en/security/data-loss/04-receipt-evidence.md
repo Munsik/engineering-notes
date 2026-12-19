@@ -1,7 +1,7 @@
 ---
 title: "Does a successful transfer prove a data leak?"
 description: "Separate sender success from receipt, access and onward sharing."
-translatedFrom: 6699064c9543b6d032d0d1f3ed0d967faf581725
+translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
 head:
   - tag: script
     attrs:
@@ -25,7 +25,7 @@ related:
 
 A sender reports success. The recipient has no recollection of the file. Can the first incident report claim delivery, viewing or onward sharing?
 
-[Try the cases](#decision-26) · [Follow-up exercise](#recheck-26) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/plan.json)
+[Try the cases](#decision-26) · [Follow-up exercise](#recheck-26) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/plan.json)
 
 ## Conditions for the exercise
 
@@ -102,6 +102,17 @@ A, B and G establish out-of-scope storage with matching receiver and version. B 
 These seven cases are separate from the first set. Join request IDs to receipts and investigate D for a possible separate delivery. Report viewing and sharing independently of storage.
 
 ## Applying the decision
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">Key takeaway</p>
+
+**Use receiver records to establish which files were stored outside the approved boundary.**
+
+One file was stored without a success signal from the sender. A receipt for a different version could not establish delivery of this copy.
+
+Restrict further sharing of copies matched by recipient account, version and receipt ID. If policy requires reporting attempts, report promptly and update the storage status as evidence arrives.
+
+</aside>
 
 ```mermaid
 flowchart TD
