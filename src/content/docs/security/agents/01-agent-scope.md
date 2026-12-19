@@ -20,7 +20,7 @@ related:
 
 상담 직원은 고객에게 메일을 보낼 수 있습니다. 오늘 에이전트에 맡긴 일은 민원 요약입니다. 에이전트가 답장 초안을 만든 뒤 발송을 요청했습니다. 직원 계정으로 보낼 수 있다는 이유로 실행해도 될까요?
 
-[사례별로 직접 판단하기](#decision-07) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/07-agent-scope/plan.json)
+[사례별로 직접 판단하기](#decision-07) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/07-agent-scope/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -65,6 +65,17 @@ related:
 위임한 동작만 대조하면 다른 고객 요약(D)과 기한 뒤 재시도(E)가 통과합니다. 위임서가 보이지 않는 동안(F)에는 발송을 멈춥니다. 복구한 위임서(G)에는 발송 권한이 없습니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**요약을 맡긴 에이전트가 답장까지 보내려 하면 발송 단계에서 멈추세요.**
+
+실습에서 직원의 권한은 같았습니다. 두 발송 요청의 결과를 가른 것은 직원이 이번 업무에 발송까지 맡겼는지였습니다.
+
+도구 담당자는 요청 번호에 허용한 동작과 고객, 기한을 기록하세요. 발송을 별도로 위임했고 실행 직전에도 직원의 권한이 유효할 때만 해당 고객에게 보내세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

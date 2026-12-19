@@ -20,7 +20,7 @@ related:
 
 한시적으로 야간 반출을 허용하면서 다음 날 원장을 대조하기로 했습니다. 승인 기한은 아직 사흘 남았는데 이틀째 담당자의 대조 기록이 없습니다. 오늘 밤도 예외를 유지하시겠습니까?
 
-[사례별로 직접 판단하기](#decision-32) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/32-exception-expiry/plan.json)
+[사례별로 직접 판단하기](#decision-32) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/32-exception-expiry/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -65,6 +65,17 @@ related:
 E와 F는 모두 세 번째 연장이고 기한이 닷새 남았습니다. 연장 사유를 다시 살핀 F만 통과합니다. 횟수가 많아질수록 위험이 몇 배로 커지는지 추정한 실험은 아닙니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**예외 기한이 남아 있어도 약속한 대조 작업을 건너뛰었다면 오늘 반출은 기본 승인 절차로 돌리세요.**
+
+실습에서 만료까지 사흘이 남은 세 건 중 전날 거래 대조를 확인한 건은 하나뿐이었습니다.
+
+업무 책임자는 전날 거래 목록과 대조 기록을 맞춰 보세요. 기록만 빠졌다면 찾아서 예외를 다시 판단하고, 대조를 생략했다면 누락 기간의 영향까지 확인하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

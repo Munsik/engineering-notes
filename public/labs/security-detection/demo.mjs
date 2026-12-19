@@ -1,4 +1,4 @@
-import '../security-diagrams.mjs';
+import { linkTakeaway } from '../security-diagrams.mjs';
 import { cases } from './cases.mjs';
 import { classify, score } from './rules.mjs';
 
@@ -65,6 +65,7 @@ function mount(root, body, render) {
   form.addEventListener('reset', () => requestAnimationFrame(() => render(form)));
   render(form);
   root.replaceChildren(form);
+  linkTakeaway(root);
 }
 
 function triage(form) {

@@ -24,7 +24,7 @@ related:
 
 분기 마지막 날에는 모든 승인 규칙이 켜져 있습니다. 그런데 5월에 한 번 배포가 실패했고 6월에는 예외를 연장했습니다. 감사인이 4월부터 6월까지 계속 작동했는지 묻는다면 어떤 자료를 내시겠습니까?
 
-[사례별로 직접 판단하기](#decision-36) · [추가 실습](#recheck-36) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/36-quarter-evidence/plan.json)
+[사례별로 직접 판단하기](#decision-36) · [추가 실습](#recheck-36) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/36-quarter-evidence/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -101,6 +101,17 @@ B와 G는 모두 120을 승인하고 저장했습니다. 기본 한도 100을 �
 구간당 한 건인 합성 시험입니다. 주문 원장은 완전하다고 가정했고 별도 기관이 작성한 자료는 아닙니다. 감사 대응 담당자는 실제 대상 목록이 빠짐없는지 다른 업무 기록과 맞춘 뒤 당시 한도와 예외 번호까지 확인합니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**분기 보고서에는 당시 규칙대로 처리됐음을 입증한 기간과 확인하지 못한 기간을 구분하세요.**
+
+추가 실습에서 120을 승인하고 저장한 두 주문 중 하나만 적절했습니다. 기본 한도 100을 적용한 주문은 거절해야 했고, 예외 한도 150을 승인받은 주문은 허용할 수 있었습니다.
+
+감사 담당자는 배포와 예외가 적용된 시각을 기준으로 기간을 나누고 주문별로 당시 한도와 저장 결과를 대조하세요. 판정 기록이 비어 있다면 그 구간은 증거를 복구한 뒤 다시 평가하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

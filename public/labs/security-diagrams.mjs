@@ -4,7 +4,7 @@ const t = (ko, en) => document.documentElement.lang.startsWith('en') ? en : ko;
 // replace their source text. Correct the initial jump once, after layout.
 function alignInitialExercise() {
   const hash = location.hash;
-  if (!['#triage-lab', '#rule-lab', '#placement-lab'].includes(hash)) return;
+  if (!['#triage-lab', '#rule-lab', '#placement-lab', '#key-takeaway'].includes(hash)) return;
   if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
   const target = document.getElementById(hash.slice(1));
   if (!target) return;
@@ -83,3 +83,13 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
 }
 
 alignInitialExercise();
+
+// A result links to the article's static guidance, never to a predicted answer.
+export function linkTakeaway(parent) {
+  if (!document.getElementById('key-takeaway')) return;
+  const link = document.createElement('a');
+  link.className = 'sd-takeaway-link';
+  link.href = '#key-takeaway';
+  link.textContent = t('실무에 적용할 핵심 판단 보기', 'See the key takeaway');
+  parent.append(link);
+}

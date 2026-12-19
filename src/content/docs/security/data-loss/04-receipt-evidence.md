@@ -24,7 +24,7 @@ related:
 
 송신 프로그램이 성공을 기록했습니다. 수신자는 파일을 받은 기억이 없다고 합니다. 사고 보고서 첫 줄에 외부 전달, 열람, 재공유 중 어디까지 쓸 수 있을까요?
 
-[사례별로 직접 판단하기](#decision-26) · [추가 실습](#recheck-26) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/plan.json)
+[사례별로 직접 판단하기](#decision-26) · [추가 실습](#recheck-26) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -101,6 +101,17 @@ related:
 이 추가 시험은 앞의 일곱 사례와 별개입니다. 대응 담당자는 요청 번호와 수신증을 연결하고, 수신처가 다른 D는 별도 전달 가능성도 조사합니다. 열람과 재공유는 수신 건수와 따로 보고합니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**외부에 어떤 자료가 남았는지 보고하려면 수신처의 저장 기록을 확보하세요.**
+
+추가 실습에서 송신 성공 표시가 없는 파일도 승인 범위 밖에 저장됐습니다. 다른 버전의 저장 기록은 이번 전송의 증거로 쓸 수 없었습니다.
+
+대응 담당자는 수신 계정과 버전, 접수 번호가 맞는 사본부터 추가 공유를 제한하세요. 시도만으로도 보고해야 한다면 먼저 알리고 저장 여부는 확인되는 대로 갱신하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

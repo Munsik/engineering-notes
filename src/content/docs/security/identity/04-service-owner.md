@@ -20,7 +20,7 @@ related:
 
 야간 정산은 어젯밤에도 성공했습니다. 그런데 장애 연락망에 있는 담당자는 두 달 전 다른 부서로 옮겼습니다. 아무도 오류를 신고하지 않았다면 이 계정을 그대로 연장해도 될까요?
 
-[사례별로 직접 판단하기](#decision-24) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/24-service-owner/plan.json)
+[사례별로 직접 판단하기](#decision-24) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/24-service-owner/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -64,6 +64,17 @@ related:
 두 증명이 모두 유효한 경우(C)에는 새 증명으로 실행하는 시험만으로 부족합니다. 반대로 교체 실패(E)는 이전 증명을 거절해도 업무가 멈춥니다. 이전 인증 정보로 접근 거절 기록이 누락된 경우(F)는 복구 후 재시험(G)과 구분합니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**서비스 계정의 새 담당자는 이전 인증 정보로 더 이상 접근할 수 없는지 확인하세요.**
+
+실습에서 최근 사용한 계정도 담당자가 바뀐 뒤 인수 기록이 없었습니다. 분기 작업은 최근 운영 이력이 없어도 교체 시험 결과가 있었습니다.
+
+인수 기록에 새 인증 정보로 작업에 성공한 시각과 이전 인증 정보로 접근이 거절된 시각을 적으세요. 둘 다 허용하는 전환 기간이라면 종료 시각에 다시 시험한 뒤 교체를 마치세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

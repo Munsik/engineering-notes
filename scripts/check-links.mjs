@@ -3,6 +3,7 @@
 // 사용법: npm run build && npm run check:links
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { securityReadingOrder } from '../src/security-reading-order.mjs';
 
 const dist = 'dist';
 const base = '/engineering-notes/';
@@ -34,6 +35,20 @@ for (const { path, html } of pages) {
     }
     const anchor = decodeURIComponent(url.hash.slice(1));
     if (anchor && !ids.get(target).has(anchor)) broken.push(`anchor 없음  ${path} -> ${href}`);
+  }
+}
+
+// A removed jump and a removed target together would pass the generic link check.
+const byPath = new Map(pages.map(({ path, html }) => [path, html]));
+for (const slug of securityReadingOrder) {
+  for (const prefix of ['', 'en/']) {
+    const path = `${base}${prefix}${slug}/`;
+    const html = byPath.get(path) ?? '';
+    const jump = html.indexOf('href="#key-takeaway"');
+    if (jump < 0 || jump >= html.indexOf('id="key-takeaway"') ||
+        html.match(/\sid="key-takeaway"/g)?.length !== 1) {
+      broken.push(`핵심 판단 링크 또는 단락 확인  ${path}`);
+    }
   }
 }
 

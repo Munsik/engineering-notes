@@ -20,7 +20,7 @@ related:
 
 모의훈련 보고서에 탐지율 95%라고 적혀 있습니다. 확인한 위반 20건 중 19건에서 경보가 왔습니다. 위반 시험을 5건 더 실행했지만 경보 수신 기록을 열 수 없습니다. 어떤 숫자를 보고하시겠습니까?
 
-[사례별로 직접 판단하기](#decision-17) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/plan.json)
+[사례별로 직접 판단하기](#decision-17) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -63,6 +63,17 @@ C는 위반을 놓친 한 건입니다. E는 탐지율 계산에서 제외한 �
 복구 대기(D) 5건까지 포함하면 실제 실행한 위반 시험은 25건입니다. 다섯 건을 전부 놓쳤다면 19/25로 76%, 모두 탐지했다면 24/25로 96%입니다. 이 범위는 누락된 결과의 양끝입니다. 표본 오차를 나타내는 신뢰구간과 구별해야 합니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**탐지율을 보고할 때는 결과를 모르는 시험도 함께 보여 주세요.**
+
+실습의 95%는 결과가 확인된 20건 중 19건을 찾았다는 뜻입니다. 위반 시험 25건 전체로 보면 탐지 확인 19건, 미탐 1건, 미확인 5건입니다.
+
+보고서에 세 건수를 나란히 적고 미확인 5건의 실행 기록과 경보를 대조하세요. 실행 여부조차 불분명하다면 전체 건수부터 다시 확인하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

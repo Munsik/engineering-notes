@@ -20,7 +20,7 @@ related:
 
 이상 지급 경보가 두 건 왔습니다. 첫 건은 결재 대기 중이고 두 번째는 이미 송금이 끝났습니다. 두 건 모두 차단으로 종결하면 무엇을 놓치게 될까요?
 
-[사례별로 직접 판단하기](#decision-20) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/20-intervene/plan.json)
+[사례별로 직접 판단하기](#decision-20) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/20-intervene/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -64,6 +64,17 @@ related:
 단계만 확인하면 긴급 지급(C)을 잘못 거절하고 별도 신고로 확인한 위반(E)을 놓칩니다. 증빙 누락(D)은 보류한 뒤 증빙 복원(G)에서 정상으로 확인되면 풀어야 합니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**지급 경보를 받으면 원장에서 송금 전인지부터 확인하세요.**
+
+실습에서 결재 대기 건과 송금 완료 건은 같은 경보를 남겼습니다. 거절할 수 있는 건은 하나뿐이었습니다.
+
+위반이 확인된 대기 건은 지급 권한자에게 즉시 중단을 요청하고 적용 결과를 확인하세요. 이미 송금됐다면 회수 가능성과 후속 지급을 확인하고 차단 실적에서는 빼세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

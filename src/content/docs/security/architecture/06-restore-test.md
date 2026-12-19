@@ -24,7 +24,7 @@ related:
 
 어젯밤 백업 작업이 성공했습니다. 복구한 데이터베이스도 열립니다. 그런데 마감 직전 거래가 빠졌거나 새 주문을 받을 수 없다면 영업을 재개해도 될까요?
 
-[사례별로 직접 판단하기](#decision-35) · [추가 실습](#recheck-35) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json)
+[사례별로 직접 판단하기](#decision-35) · [추가 실습](#recheck-35) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -96,6 +96,17 @@ B의 +90과 −10은 합계가 80입니다. 시험 거래도 저장됐고 다시
 앞의 복원 시도 여섯 건과 구분한 추가 시험입니다. C는 정상 입력을 반복한 대조군입니다. 복구 담당자는 별도로 보관한 마감 명세와 비교한 뒤 실제 업무의 복구 시간과 허용 손실도 확인해야 합니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**거래 업무를 재개하기 전에 복원한 원장을 거래 번호별로 마감 명세와 대조하세요.**
+
+추가 실습에서 +100과 −20을 +90과 −10으로 바꿔도 잔액은 80이었습니다. 두 원장 모두 5를 차감하고 다시 열어 보니 잔액이 75로 같았습니다.
+
+금액이 하나라도 다르면 쓰기 재개를 보류하고 보존한 백업에서 다시 복원하세요. 거래 내역이 일치하고 쓰기만 제한된 경우에는 조회부터 열 수 있는지 별도로 판단하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

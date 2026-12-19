@@ -20,7 +20,7 @@ related:
 
 승인 서비스가 멈춘 사이 고객은 잔액을 확인하려 하고 자금팀은 지급을 요청합니다. 두 업무를 모두 막으면 어떤 일이 생길까요? 복구 뒤 대기 중인 지급을 누가 다시 승인해야 할까요?
 
-[사례별로 직접 판단하기](#decision-13) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/13-outage-policy/plan.json)
+[사례별로 직접 판단하기](#decision-13) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/13-outage-policy/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -64,6 +64,17 @@ related:
 만료된 증명(D)은 대체 수단으로 쓸 수 없습니다. 복구 뒤 기한이 지났다고 확인한 지급(E)은 거절하고 다시 승인한 지급(F)만 진행합니다. 보류를 최종 거절로 기록하면 재처리 목록에 남기기 어렵습니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**승인 서비스가 멈췄을 때 계속할 업무를 미리 정해 두세요.**
+
+실습에서는 기한이 남은 대체 증명으로 잔액을 확인할 수 있었습니다. 같은 종류의 증명으로 지급까지 승인할 수는 없었습니다.
+
+장애 대응 절차에 조회할 수 있는 항목과 증명의 만료 시각을 적으세요. 증명이 만료되면 조회도 보류하고, 지급은 복구 뒤 중복 여부와 승인을 확인한 다음 처리하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

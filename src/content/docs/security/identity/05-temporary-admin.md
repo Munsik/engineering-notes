@@ -20,7 +20,7 @@ related:
 
 장애 복구용 관리자 권한은 22시 정각에 만료됩니다. 21:59에 접속한 담당자가 22:01에도 설정을 저장할 수 있습니다. 세션을 끊으면 복구가 중단되고 그대로 두면 기한을 넘깁니다. 어느 승인을 확인해야 할까요?
 
-[사례별로 직접 판단하기](#decision-25) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/plan.json)
+[사례별로 직접 판단하기](#decision-25) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -65,6 +65,17 @@ related:
 연장 시각만 보면 다른 서버 변경(E)과 비상 결재가 없는 작업(F)도 허용됩니다. 일반 업무에서는 추가 결재가 필요 없으면 충족으로 기록했습니다. 비상 결재 기록이 사라진 경우라면 거절이 확정된 사례와 달리 판단을 보류합니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**임시 관리자 권한이 끝나는 시각부터는 열린 세션에서도 새 명령을 막으세요.**
+
+실습에서 세션만 확인하면 22시 정각의 변경과 1분 뒤 재시도까지 허용됐습니다. 반대로 승인받은 연장은 반영되지 않았습니다.
+
+변경 명령마다 대상 서버와 최신 승인 기한을 확인하세요. 이미 진행 중인 복구는 담당자와 안전하게 중단하거나 인계할 시점을 정하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

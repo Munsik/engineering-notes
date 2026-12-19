@@ -24,7 +24,7 @@ related:
 
 검토자는 고객 한 명에게 보낼 안내문을 승인했습니다. 실행 시점에 에이전트가 발송 도구를 일괄 전송으로 바꿨습니다. 승인 번호와 문장이 그대로라면 다시 물어야 할까요?
 
-[사례별로 직접 판단하기](#decision-19) · [추가 실습](#recheck-19) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/plan.json)
+[사례별로 직접 판단하기](#decision-19) · [추가 실습](#recheck-19) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/19-approval-drift/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -100,6 +100,17 @@ A와 B에서 승인 내역은 같습니다. 권한을 회수한 B도 승인만 �
 서비스 담당자는 승인과 권한을 각각 조회합니다. 권한 회수는 문안 재승인으로 해결되지 않습니다. 독립된 서비스가 적법하게 인수한다면 새 실행 주체로 다시 판단합니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**사람이 승인한 뒤에도 발송 직전에 실행 권한을 다시 확인하세요.**
+
+실습에서는 같은 승인 기록을 둔 채 실행자의 권한만 회수하자 발송을 거절해야 했습니다.
+
+실행 담당자는 승인한 문안과 수신자, 도구 동작을 실제 요청과 대조하세요. 권한이 회수됐다면 거절하고, 권한을 조회할 수 없다면 확인될 때까지 보류하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

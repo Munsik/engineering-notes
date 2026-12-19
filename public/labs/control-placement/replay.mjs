@@ -1,4 +1,4 @@
-import '../security-diagrams.mjs';
+import { linkTakeaway } from '../security-diagrams.mjs';
 // One set of receiver-backed traces, two languages. The page never dispatches jobs.
 const root = document.querySelector('#placement-lab [data-controls]');
 const en = document.documentElement.lang === 'en';
@@ -131,6 +131,7 @@ function start({ labels, trials }) {
       headline = `<strong>${t('새로 저장한 건수','New receipts')} · ${accepted.length}</strong><p>${why[mode.value]}</p>`;
     }
     get('summary').innerHTML = headline;
+    linkTakeaway(get('summary'));
     if (!refreshTraces) return;
     get('traces').innerHTML = rows.map(r => {
       const mismatch = base && r.receipt && labels[r.id] !== 'normal';

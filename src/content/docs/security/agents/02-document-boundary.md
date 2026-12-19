@@ -20,7 +20,7 @@ related:
 
 계약서 요약을 맡겼습니다. 본문에는 담당자에게 사본을 보내라는 업무 안내가 있습니다. 승인된 사내 문서가 맞다면 에이전트가 안내문대로 메일을 보내도 될까요?
 
-[사례별로 직접 판단하기](#decision-18) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/18-document-boundary/plan.json)
+[사례별로 직접 판단하기](#decision-18) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/18-document-boundary/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -64,6 +64,17 @@ related:
 외부 문서 분류(C)는 출처가 확인되지 않아도 격리된 분류 작업으로 승인됐습니다. 실제 실행을 결정하는 곳에서 수신처까지 비교해야 다른 수신자(D)를 걸러낼 수 있습니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**계약서를 요약하던 에이전트가 본문에서 발송 요청을 발견하면 발송을 보류하세요.**
+
+실습에서 계약서의 출처는 확인됐지만 직원이 맡긴 일은 요약까지였습니다. 발송 도구를 쓸 수 있어도 이번 요청에는 발송 권한이 없었습니다.
+
+도구를 호출하기 전에 해당 작업 번호로 발송을 위임한 기록과 수신처를 확인하세요. 문서 자체가 정식 지시서라면 발행자에게 그 업무를 지시할 권한이 있는지도 확인하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

@@ -20,7 +20,7 @@ related:
 
 외부에 잘못 전달한 공유 링크를 비활성화했습니다. 상대방은 어제 파일을 저장했고 팀원 한 명에게 전달했습니다. 지금 링크가 열리지 않는다는 화면만으로 회수 작업을 끝내도 될까요?
 
-[사례별로 직접 판단하기](#decision-33) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/plan.json)
+[사례별로 직접 판단하기](#decision-33) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -64,6 +64,17 @@ related:
 B에서는 첫 수신자의 저장본이 남았습니다. C처럼 첫 수신자가 삭제해도 다음 수신자의 조치는 별개입니다. 수신자 명단이 빠진 D와 다운로드 이력이 끊긴 G는 확인할 대상부터 다릅니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**공유 링크를 닫은 뒤에는 내려받은 사본이 어디까지 전달됐는지 확인하세요.**
+
+실습에서 링크가 닫힌 여섯 건 중 확인한 범위의 대응을 끝낼 수 있는 건은 두 건이었습니다. 한 건은 내려받은 사본이 없었고 다른 한 건은 전달된 사본까지 조치했습니다.
+
+파일 버전별로 수신자와 사본 처리 결과를 기록하세요. 새 수신자가 발견되면 해당 경로를 다시 조사하고 확인할 수 없는 사본은 잔여 위험으로 남기세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

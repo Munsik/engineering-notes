@@ -62,3 +62,29 @@ body:has(.sd-viewer[open]) { overflow: hidden; }
 .sd-pan { overflow: auto; overscroll-behavior: contain; }
 .sd-pan pre.mermaid { margin: 0 auto; width: 50rem; max-width: none; padding-bottom: env(safe-area-inset-bottom); }
 .sd-pan pre.mermaid svg { display: block; margin: 0 auto; }
+
+.sl-markdown-content #key-takeaway {
+  scroll-margin-top: 4rem;
+  border-inline-start: .25rem solid var(--sl-color-text-accent);
+  background: var(--sl-color-bg-sidebar);
+  padding: 1rem clamp(.85rem, 3vw, 1.4rem);
+  margin-block: 1.25rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+#key-takeaway #takeaway-label {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--sl-color-text-accent);
+}
+#key-takeaway p + p { margin-block: .65rem 0; }
+.sl-markdown-content a.sd-takeaway-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: fit-content;
+  margin-top: .5rem;
+  font-weight: 600;
+  text-underline-offset: .2em;
+}

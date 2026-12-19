@@ -20,7 +20,7 @@ related:
 
 에이전트가 환불을 마쳤다고 답했습니다. 도구 호출은 두 번이고 첫 응답이 없습니다. 담당자가 고객에게 환불은 한 번만 처리됐다고 답하려면 어떤 기록이 필요할까요?
 
-[사례별로 직접 판단하기](#decision-30) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/plan.json)
+[사례별로 직접 판단하기](#decision-30) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -64,6 +64,17 @@ related:
 응답이 유실된 환불(D)은 두 중간 신호가 없어도 원장에서 한 건을 확인했습니다. 연결 키가 빠진 경우(E)는 원장에 한 건이 있어도 어떤 요청의 결과인지 모릅니다. 원장 장애(F)를 처리 건수 0으로 바꾸면 재시도 판단이 달라집니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**환불을 다시 요청하기 전에 같은 요청 번호로 이미 처리된 금액과 건수를 확인하세요.**
+
+실습에서 에이전트도 도구도 성공을 알렸지만 환불 원장에는 각각 0건, 1건, 2건이 남았습니다.
+
+원장에 아직 없다면 처리 대기 여부부터 확인하세요. 한 건이면 승인 금액과 맞춰 보고, 두 건이면 재시도를 멈추고 정정을 요청하세요. 고객 입금 여부는 결제 기관에서 별도로 확인하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD

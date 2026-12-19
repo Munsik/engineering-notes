@@ -20,7 +20,7 @@ related:
 
 외부 감사용 파일에서 오탈자를 고친 뒤 같은 이름으로 저장했습니다. 담당자는 원래 승인 번호로 전송을 다시 요청합니다. 파일 이름이 같으면 승인도 그대로 유효할까요?
 
-[사례별로 직접 판단하기](#decision-14) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/plan.json)
+[사례별로 직접 판단하기](#decision-14) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -64,6 +64,17 @@ related:
 내용과 수신처를 함께 봐도 기한이 막 끝난 재시도(E)는 통과합니다. 비교값이 누락된 경우(F)와 다른 내용임이 확인된 경우(B)는 조치가 다릅니다. 전자는 비교 근거를 복구하고 후자는 바뀐 내용을 다시 승인받습니다.
 
 ## 업무에 적용할 때
+
+<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<p id="takeaway-label">핵심 판단</p>
+
+**반출 승인서에 검토한 파일의 버전을 남기세요.**
+
+실습에서 이름을 그대로 둔 수정본은 이름 검사를 통과했고, 이름만 바꾼 원본은 거절됐습니다.
+
+전송 직전에 실제 사본의 버전, 수신처, 승인 기한을 대조하세요. 승인 범위가 내용에만 적용된다면 이름만 바뀐 원본은 보낼 수 있지만 내용이 달라졌다면 다시 검토하세요.
+
+</aside>
 
 ```mermaid
 flowchart TD
