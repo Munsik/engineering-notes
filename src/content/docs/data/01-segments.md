@@ -86,14 +86,14 @@ POST segments-lab-refresh-off/_disk_usage?run_expensive_tasks=true
 
 | 구성 요소 | 크기 | 비율 | 주로 차지한 필드 |
 | --- | --- | --- | --- |
-| stored fields | 105.2MB | 69% | `_source` 98.3MB, `_id` 6.9MB |
-| inverted index | 31.9MB | 21% | `message` 23.6MB, `_id` 6.5MB |
-| doc values | 8.1MB | 5% | `event.duration`, `@timestamp`, `_seq_no` |
-| points | 6.7MB | 4% | `event.duration` 3.5MB, `@timestamp` 1.9MB |
-| norms | 1.0MB | 1% | `message` |
+| stored fields | 105.3 MiB | 69% | `_source` 98.3 MiB, `_id` 6.9 MiB |
+| inverted index | 32.0 MiB | 21% | `message` 23.6 MiB, `_id` 6.5 MiB |
+| doc values | 8.1 MiB | 5% | `event.duration`, `@timestamp`, `_seq_no` |
+| points | 6.7 MiB | 4% | `event.duration` 3.5 MiB, `@timestamp` 1.9 MiB |
+| norms | 1.0 MiB | 1% | `message` |
 
-이 데이터에서는 원본 JSON인 `_source`가 전체의 3분의 2를 차지했습니다(실측).
-logsdb나 synthetic `_source`가 저장 공간을 크게 줄이는 이유가 여기 있습니다. 비교 결과는 [03. 저장 용량 비교](../03-storage-footprint/)에 있습니다.
+[실험 A의 원본](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw.json)에서 `disk_usage.total_in_bytes`는 160,450,378입니다. 구성 요소별 바이트를 1,048,576으로 나눠 소수 첫째 자리까지 반올림했습니다. 비율의 분모는 이 합계입니다. 필드별 수치는 함께 압축한 데이터에 대한 API의 추정치입니다. `_source`의 98.3 MiB를 제거 가능한 정확한 용량으로 쓰지 마세요.
+같은 문서를 다른 설정으로 색인한 결과는 [저장 용량 비교](../03-storage-footprint/)에서 확인할 수 있습니다.
 
 ## 문서 하나가 검색되기까지
 

@@ -40,14 +40,14 @@ index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_
 
 | 필드 수 | mapping JSON 크기 | heap 추정치 증가 | 첫 문서(mapping 갱신 포함) | 같은 문서 두 번째 |
 | --- | --- | --- | --- | --- |
-| 100 | 2.9KB | 117KB | 50ms | 23ms |
-| 1,000 | 27KB | 0.99MB | 130ms | 51ms |
-| 5,000 | 137KB | 4.9MB | 363ms | 171ms |
-| 20,000 | 547KB | 19.5MB | 1,202ms | 640ms |
-| 50,000 | 1.3MB | 48.8MB | 2,764ms | 1,932ms |
+| 100 | 2.8 KiB | 117 KiB | 50ms | 23ms |
+| 1,000 | 27.4 KiB | 1,017 KiB | 130ms | 51ms |
+| 5,000 | 136.8 KiB | 5,017 KiB | 363ms | 171ms |
+| 20,000 | 547.0 KiB | 20,017 KiB | 1,202ms | 640ms |
+| 50,000 | 1,367.3 KiB | 50,017 KiB | 2,764ms | 1,932ms |
 
-- heap 추정치는 필드(mapper) 하나에 1,024 byte씩 늘었습니다. 측정값이 아니라 계산식입니다. Elasticsearch는 index마다 mapper 수에 1KiB를 곱해 `total_estimated_overhead`를 냅니다(소스 `IndexService.getNodeMappingStats`). 그래서 이 열은 실제 heap 사용량이 아니라 Elasticsearch가 쓰는 추정 기준으로 읽습니다.
-- 이 추정은 **index 하나마다** 붙습니다. 같은 기준으로 계산하면 필드 5만 개짜리 backing index가 data node에 300개 있을 때 추정치만 약 14GB입니다. 실제 heap이 정확히 이만큼인지는 이 실험으로 확인하지 않았습니다.
+- [9.5.5 계산식](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/index/IndexService.java#L368-L374)은 전체 매퍼 수에 1,024바이트를 곱합니다. [다섯 입력의 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/results/exp_a_field_count.json)는 모두 숫자 필드 수에 17을 더한 값과 같은 KiB 증가량을 보였습니다. 예를 들어 숫자 필드 100개에서 증가량은 117 KiB입니다. 원본만으로 추가 17개의 구성을 확정할 수 없습니다. 이 값은 실제 힙 사용량을 측정한 결과가 아닙니다.
+- 이 추정은 **index 하나마다** 붙습니다. 같은 기준으로 계산하면 필드 5만 개짜리 backing index가 data node에 300개 있을 때 추정치만 약 14 GiB입니다. 실제 heap이 정확히 이만큼인지는 이 실험으로 확인하지 않았습니다.
 - 첫 쓰기에 mapping 갱신이 포함됩니다. 두 요청의 시간 차이에는 초기화와 refresh 비용도 섞이고 단일 노드라 노드 간 전파는 빠집니다.
 
 <span id="한도를-올린-결과-현장-사례"></span>

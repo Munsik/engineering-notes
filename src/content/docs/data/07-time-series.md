@@ -80,7 +80,7 @@ TSDS의 backing index는 각자 받을 수 있는 `@timestamp` 범위(`index.tim
 
 ## 저장 크기
 
-호스트 200대가 10초마다 보내는 metrics 100분치(12만 건, 문서마다 dimension 2개, gauge 1개, counter 1개)를 세 가지 index mode로 저장하고 force merge 뒤 크기를 측정했습니다.
+호스트 200대가 10초마다 보내는 metrics 100분치(12만 건, 문서마다 dimension 2개, gauge 1개, counter 1개)를 세 가지 index mode로 저장하고 force merge 뒤 크기를 측정했습니다. 아래 MB는 1,000,000바이트입니다. [Basic](https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_d_size_basic.json)과 [trial](https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_d_size_trial.json)에서 각각 저장 바이트를 문서 수로 나눈 뒤 반올림했습니다.
 
 | index mode | basic: 크기 | basic: 문서당 | trial: 크기 | trial: 문서당 |
 | --- | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ TSDS의 backing index는 각자 받을 수 있는 `@timestamp` 범위(`index.tim
 | logsdb | 4.9MB | 41.2B | 3.1MB | 25.8B |
 | time_series | 4.2MB | 35.2B | 2.0MB | 16.7B |
 
-- trial(Enterprise 기능 포함)에서 time_series는 standard의 약 28%였습니다. basic에서는 58%였습니다. 차이는 synthetic `_source`에서 옵니다. 라이선스가 없으면 synthetic `_source`가 오류 없이 stored `_source`로 바뀌는 것은 로그와 같습니다([03](../03-storage-footprint/#라이선스가-없으면-synthetic-_source가-경고-없이-stored로-바뀐다)).
+- `time_series`의 크기는 같은 구독의 standard 대비 Basic에서 58%, trial에서 28%였습니다. 두 결과 파일은 사용한 바이트를 기록했지만 각 절감 원인의 기여도를 따로 측정하지 않았습니다. [03의 라이선스별 확인 절차](../03-storage-footprint/#라이선스가-없으면-synthetic-_source가-경고-없이-stored로-바뀐다)로 실제 `_source` 모드를 대조하세요.
 - 적재 시간은 세 가지 모두 12만 건에 4초에서 7초로 큰 차이가 없었습니다.
 - 문서가 작고 단순한 synthetic 데이터라 실제 integration의 metrics와는 비율이 다를 수 있습니다. 비율만 참고합니다.
 

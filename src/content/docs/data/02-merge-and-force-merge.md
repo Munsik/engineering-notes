@@ -97,7 +97,7 @@ primary는 Tiered, replica는 LogByteSize처럼 움직였습니다. copy는 merg
 
 `policy-dynamic-ts`는 dynamic mapping이 `message`에 `keyword` 하위 필드까지 만들어서 크기를 다른 index와 바로 비교할 수 없습니다. merge 횟수와 segment 수만 비교합니다. 결과 원본은 [`results/D_policy.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/D_policy.csv)에 있습니다.
 
-- Tiered는 segment를 적게 유지하는 대신 많이 다시 씁니다. 100만 건을 넣는 동안 문서를 182만 번에서 246만 번 다시 썼습니다. LogByteSize는 두 번 모두 78만 번 안팎이었습니다. 다시 쓴 양이 2.3배에서 3.1배, merge IO 제한에 걸린 시간도 2.3배에서 3배였습니다. Tiered는 merge가 언제 일어나느냐에 따라 회차 사이 편차가 컸고, LogByteSize는 거의 같았습니다.
+- `policy-ts-field`와 `refresh-1s`만 비교하면 문서 100만 건을 색인하는 동안 병합에 포함된 누적 문서 수가 1회차 2,458,193 대 796,000, 2회차 1,822,110 대 775,188이었습니다. 같은 문서가 여러 병합에 들어갈 수 있습니다. 이 두 회차에서 Tiered 쪽의 병합 문서 수는 각각 3.09배와 2.35배였습니다.
 - LogByteSize는 작은 segment를 32개 가까이 모았다가 한 번에 합칩니다. 적재 중 segment 수가 40개까지 올라갔다가 13개로 떨어지는 패턴이 나왔습니다. 검색할 segment가 많아지는 대신 쓰기 비용이 적습니다.
 - dynamic `@timestamp` index는 Tiered처럼 움직였습니다. merge 11회에서 12회로 `ts` index와 같은 양상입니다. close/open으로 shard를 다시 연 뒤에는 60만 건을 더 넣는 동안 merge가 한 번만 일어나고 segment가 51개에서 52개까지 쌓였습니다. 두 회차 모두 LogByteSize로 바뀌었습니다.
 
@@ -178,7 +178,7 @@ ILM `forcemerge` action은 hot과 warm phase에서 쓸 수 있고, hot phase에�
 
 비용도 큽니다.
 
-- `max_num_segments=1`이면 shard 크기의 최대 세 배까지 디스크를 씁니다.
+- `max_num_segments=1`이면 [강제 병합 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-forcemerge)는 shard 크기의 최대 세 배에 해당하는 **여유 공간**이 필요할 수 있다고 설명합니다.
 - force merge task는 취소할 수 없습니다. 연결이 끊겨도 백그라운드에서 계속 돕니다.
 - shard마다 노드의 `force_merge` thread pool에서 실행합니다. 기본 크기는 `max(1, 할당된 processor 수 / 8)`이고, vCPU 2개인 이번 실험 노드는 1이었습니다. `thread_pool.force_merge.size`로 늘릴 수 있지만, 공식 문서는 고급 설정이니 상태를 보면서 조금씩 늘리라고 안내합니다([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge)).
 
@@ -200,7 +200,7 @@ segment 22개, 478MB인 index를 `max_num_segments=1`로 force merge하면서 15
 
 replica 1개인 다른 index(copy당 segment 3개, primary 161.6MB)에서도 측정했습니다. primary는 최대 397.9MB로 2.46배까지 올랐습니다. primary와 replica를 합친 크기는 최대 720.9MB였고, 끝난 뒤에는 322.9MB였습니다. primary와 replica가 각자 노드에서 같은 시간에 force merge를 하기 때문에 copy가 있는 노드 모두 디스크를 더 씁니다(실측).
 
-두 index에서 2.46배와 2.96배가 나왔으니 공식 문서의 "최대 세 배"와 맞습니다. 짧게 지나가서 모니터링 주기가 길면 안 보일 수도 있습니다. 여유 공간은 최대치로 잡아야 합니다.
+2.46배와 2.96배는 [기존 primary 크기 대비 관찰한 최대 크기](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_forcemerge.csv)입니다. 예를 들어 시작 시점 478.3MB에서 1,416.5MB까지 늘었다면 관측된 증가분은 938.2MB입니다. 표본 사이의 더 높은 값은 놓칠 수 있으므로 이 차이를 작업에 필요한 최소 여유 공간으로 쓰지 마세요.
 
 #### snapshot 증분
 
