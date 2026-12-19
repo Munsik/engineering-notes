@@ -81,7 +81,7 @@ integration이 설치한 managed dashboard는 코드로 관리하지 않습니�
 
 공식 문서는 Terraform 리소스가 처음부터 코드로 작성하는 dashboard에 적합하고, 이미 있는 dashboard를 가져오는 데는 적합하지 않다고 설명합니다([Automate with Terraform](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code#dashboards-as-code-terraform)). 분석가가 UI에서 만들고 운영팀이 배포하는 흐름이라면 API 직접 호출이 맞습니다. 아래 내용은 API 직접 호출을 기준으로 합니다.
 
-현장에서는 Terraform으로 dashboard를 많이 관리할 때 plan과 refresh가 몇 분씩 걸린다는 이야기가 나옵니다. dashboard마다 전체 정의를 읽어 와 비교하기 때문입니다. dashboard 수가 많다면 검증 환경에서 소요 시간을 미리 측정합니다.
+배포 가능 시간을 정할 때는 대상 대시보드 수를 맞춘 환경에서 Terraform의 `plan` 소요 시간을 재세요. 상태를 새로 읽는 단계가 오래 걸린다면 그 시간도 작업 창에 포함합니다.
 
 ## 저장소 구조
 
@@ -266,7 +266,7 @@ drift를 발견했을 때의 정책은 미리 정합니다([01의 UI 변경 정�
 | UI 변경 금지 | 다음 배포로 덮어씀. 변경한 사람에게 PR로 다시 올리도록 안내 | 운영 space의 Dashboard 권한을 읽기로, dashboard에 `write_restricted` 접근 모드 |
 | UI 변경 되가져오기 | export해서 PR을 자동으로 만들고 리뷰 | drift 검사를 배포 직전에도 실행해서, 되가져오지 않은 변경이 있으면 배포를 멈춤 |
 
-현장에서 들은 가장 흔한 사고는 정책 없이 시작해서, 관계없는 dashboard의 배포가 누군가의 UI 변경을 지우는 경우입니다. 배포 직전 drift 검사는 어느 정책이든 넣어 두는 편이 안전합니다.
+예를 들어 두 대시보드를 함께 배포하면 한쪽의 UI 수정이 다른 쪽의 변경과 함께 덮일 수 있습니다. 배포 직전에 대상 전체와 승인된 정의의 차이를 확인하세요.
 
 ## 운영 중 주의할 점
 

@@ -149,7 +149,7 @@ FROM logs-*::failures
 | 시각이 9시간 어긋남 | 장비가 timezone 없이 현지 시각을 보냄 | integration의 timezone 설정이나 `date` processor의 `timezone` |
 | 다중 행 stack trace가 여러 문서로 쪼개짐 | 수집 단계에서 다중 행을 묶지 않음 | Agent filestream의 multiline 설정. 파싱 단계에서는 되돌릴 수 없음 |
 | 숫자 필드가 비어 있음 | 일부 값이 숫자가 아니라 `ignore_malformed`로 버려짐 | `_ignored`로 찾고 소스 형식 확인 |
-| 긴 값이 검색되지 않음 | `ignore_above`(logsdb 기본 8191자)를 넘은 keyword | 필드 길이를 보고 mapping 조정 |
+| 긴 값이 검색되지 않음 | logsdb의 [명시적 keyword 기본 한도](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)는 8,191자입니다. [9.6.0 trial 두 회차](https://github.com/Munsik/engineering-notes/tree/acd6b036fee784d923cd377ab7210b1ece3028dd/labs/editorial-103/defaults)에서 ASCII 8,191자는 검색됐고 8,192자는 문서만 저장됐습니다. | 실제 필드 설정과 `_ignored`를 확인하세요. |
 
 Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸라고 안내합니다([Filebeat syslog input](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-syslog)).
 

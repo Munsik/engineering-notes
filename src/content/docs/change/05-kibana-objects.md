@@ -109,7 +109,7 @@ POST kbn:/api/data_views/data_view
 
 Kibana의 alerting rule과 detection rule은 실행할 때 API key를 씁니다. rule을 만들거나 수정한 사용자의 권한으로 key가 만들어지고 rule에 붙습니다. detection rule API 문서는 이 동작을 경고로 안내합니다. API key로 rule을 수정하면 그 key가 rule에 붙고, key가 삭제되거나 사용자가 비활성화되면 rule이 멈추고, 권한이 다른 key로 수정하면 rule 동작이 달라질 수 있습니다([Patch a detection rule](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)).
 
-현장에서 자주 생기는 일은 두 가지입니다.
+가져오기에 성공한 뒤에도 두 가지를 확인하세요.
 
 - 담당자 계정으로 만든 rule이 퇴사나 계정 비활성화 뒤에 일제히 멈춥니다. 오류가 rule 실행 상태에만 나오기 때문에 알림이 오지 않으니 문제가 없다고 오해합니다.
 - 자동화가 만든 rule을 누군가 운영 화면에서 한 번 수정하면, key가 그 사람의 것으로 바뀝니다. 다음 배포 때 다시 자동화의 key로 돌아가고, 그사이 권한 차이 때문에 결과가 달라집니다.
@@ -183,7 +183,7 @@ Kibana는 업그레이드할 때 saved object를 새 버전 형식으로 바꿉�
 
 ## Fleet을 코드로 관리할 때
 
-Fleet 객체를 Terraform으로 관리하는 조직에서 반복해서 들은 문제입니다.
+Terraform으로 Fleet 객체를 관리한다면 변경 계획에서 다음 항목을 확인하세요.
 
 - UI에서 integration을 먼저 업그레이드하면 코드의 integration policy 정의와 어긋납니다. 업그레이드는 코드에서 버전을 바꾸는 것으로만 합니다. UI의 integration policy 화면에서 요청 내용을 보면(Preview API request) 코드에 옮길 정의를 얻을 수 있습니다.
 - agent가 등록된 agent policy는 지울 수 없습니다. 코드에서 policy를 교체(삭제 후 생성)하게 만들면 `apply`가 실패합니다. policy는 교체하지 않고 수정하도록 코드를 짜고, 정말 바꿔야 하면 agent를 새 policy로 먼저 옮깁니다.

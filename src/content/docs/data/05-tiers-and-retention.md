@@ -12,6 +12,10 @@ sidebar:
 
 사람이 지난달 로그를 여는 일은 드물지만 탐지 룰은 매시간 그 구간을 읽습니다. 오래된 데이터를 저렴한 계층으로 옮겨도 다음 실행 전까지 조회가 끝날까요?
 
+:::note[정정 · 2026년 12월 19일]
+로컬 클라이언트의 왕복 시간과 ECH 서버의 처리 시간을 직접 비교했던 해석을 철회합니다. 같은 환경의 첫 조회와 반복 조회를 비교하고 캐시 쓰기 횟수와 바이트를 구분했습니다.
+:::
+
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - searchable snapshot은 Enterprise 라이선스가 필요합니다([Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)). data stream lifecycle의 frozen 전환(`frozen_after`)은 Stack 9.5부터 GA이고 Serverless에서는 쓸 수 없습니다. Serverless에는 data tier가 없습니다.
@@ -102,7 +106,7 @@ partially mounted index는 `store.size`가 0으로 나왔습니다. 데이터는
 
 ### 첫 조회와 반복 조회
 
-세 index에 같은 요청을 보내고, 첫 실행과 이후 10번 반복의 median(ms)을 측정했습니다. 2회차는 노드를 재시작해서 shared cache를 비운 뒤 다시 측정했습니다. 재시작 직후라 JVM warm-up이 안 된 상태여서 regular index의 첫 실행도 함께 느려졌습니다. 칸마다 "1회차 / 2회차"입니다.
+표는 [로컬 클라이언트](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/run.py)가 잰 왕복 시간(ms)입니다. 각 요청 유형의 첫 실행과 이어진 열 번의 중앙값을 반올림했습니다. 셀 안은 1회차 / 2회차 순서입니다. 2회차 전에는 노드를 재시작했습니다. 같은 회차에서 세 요청을 순서대로 보냈으므로 각 행이 완전히 빈 캐시에서 시작했다고 볼 수 없습니다.
 
 | 요청 | regular 첫 실행 | regular 반복 | fully mounted 첫 실행 | fully mounted 반복 | partially mounted 첫 실행 | partially mounted 반복 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -112,14 +116,14 @@ partially mounted index는 `store.size`가 0으로 나왔습니다. 데이터는
 
 결과 원본은 [`results/latency.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency.jsonl)에 있습니다.
 
-- **fully mounted는 regular index와 같은 수준이었습니다.** 노드를 재시작한 뒤에도 다시 받아 오지 않고 로컬 데이터를 그대로 썼습니다. 공식 문서도 fully mounted index의 로컬 데이터는 재시작 뒤에도 유지된다고 설명합니다.
-- **partially mounted는 첫 조회만 느렸습니다.** 같은 디스크의 `fs` repository인데도 `_source`를 읽는 fetch는 첫 실행이 1.9초였습니다. 반복 조회는 regular index와 비슷했습니다.
-- shared cache 통계(`GET _searchable_snapshots/cache/stats`)를 보면, 위 요청들이 16MB region 7개, 약 116MB를 cache에 썼습니다. 110MB짜리 index를 거의 통째로 올린 셈입니다. 이 실험의 index가 작아서 생긴 결과입니다. 실제 frozen 데이터는 cache보다 훨씬 크므로, 검색 범위가 넓으면 cache에서 밀려나고 다시 받아 오는 일이 반복됩니다.
-- S3에서도 첫 조회 지연은 이 실험과 비슷했습니다. 아래 "S3 repository에서 첫 조회" 절에 적었습니다. 오래 걸리는 frozen 검색은 async search로 보내라고 공식 문서가 권합니다.
+- 재시작 후 일반 인덱스의 첫 범위 집계도 157ms에서 408ms로 늘었습니다. 이 비교만으로는 재시작 영향에서 캐시 효과만 분리할 수 없습니다.
+- 부분 마운트에서 100건을 처음 가져오는 데 1,885 / 1,869ms, 반복 중앙값은 104 / 100ms였습니다.
+- [로컬 캐시 통계](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/cache_stats.jsonl)의 회차별 증가량은 쓰기 7회, 115,769,344바이트였습니다. 영역 크기는 16 MiB입니다. 쓰기 횟수만으로 서로 다른 영역 수를 알 수 없습니다.
+- 아래 S3 표는 서버 처리 시간을 사용합니다. 두 표를 빼서 저장소 지연을 추정하지 마세요.
 
 ### S3 repository에서 첫 조회
 
-같은 실험을 Elastic Cloud Hosted 9.5.5(서울 리전)에서 한 번 더 했습니다. frozen node 1대(RAM 4GB)와 hot node 2대이고, snapshot repository는 기본 `found-snapshots`(S3)입니다. 로컬 실험과 같은 필드와 분포로 만든 100만 건(111MB)을 같은 순서로 snapshot하고 mount했습니다. 값은 Elasticsearch가 응답에 적는 `took`(ms)입니다. 2회차는 partially mounted index를 지우고 같은 snapshot을 다시 mount해 shared cache를 비운 뒤 쟀습니다. 칸마다 "1회차 / 2회차"입니다.
+서울 리전 ECH 9.5.5의 frozen 노드 한 대(RAM 4GB), hot 노드 두 대와 기본 S3 저장소 `found-snapshots`를 사용했습니다. 표는 Elasticsearch의 `took`(ms)이며 각 칸은 1회차 / 2회차입니다. 2회차 전에 같은 스냅샷을 부분 마운트했습니다. 노드의 캐시 전체가 비었는지는 기록만으로 확인할 수 없습니다.
 
 | 요청 | regular 첫 실행 | regular 반복 | fully mounted 첫 실행 | fully mounted 반복 | partially mounted 첫 실행 | partially mounted 반복 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -129,10 +133,10 @@ partially mounted index는 `store.size`가 0으로 나왔습니다. 데이터는
 
 결과 원본은 [`results/latency_ech_s3.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl)에 있습니다.
 
-- partially mounted의 첫 조회는 로컬 `fs` repository와 같은 수준이었습니다. fetch는 두 환경 모두 1.8초에서 1.9초였습니다. 같은 리전의 S3에서 16MB region을 받아 오는 시간이 이 크기에서는 지연을 크게 바꾸지 않았습니다.
-- 두 회차 모두 shared cache에 16MB region 7개(약 117MB)를 썼습니다. 다시 mount하면 index UUID가 바뀌어 cache를 새로 채우는 것도 이 수치로 확인됩니다.
+- 부분 마운트의 첫 100건 조회에서 서버의 `took`은 1,832 / 1,789ms였습니다. 같은 요청을 Kibana 콘솔에서 잰 왕복 시간은 1,886 / 1,854ms였습니다. 로컬 클라이언트와 경로가 달라 저장소만 바꾼 대조 실험은 아닙니다.
+- ECH에서 두 회차 종료 시 누적 쓰기는 7회와 14회, 바이트는 116,895,744와 233,791,488입니다. 차이를 구하면 2회차에 7회, 116,895,744바이트가 늘었습니다. 첫 회차 직전의 카운터는 기록에 없습니다.
 - snapshot은 3.5초, mount는 두 방식 모두 1.3초 안에 끝났습니다.
-- 이 수치는 110MB짜리 index 하나를 처음 읽을 때입니다. 실제 frozen 검색은 여러 index를 넓은 시간 범위로 읽으므로, 첫 조회 지연은 읽어야 하는 region 수만큼 커진다고 봐야 합니다. cache보다 넓은 범위를 반복해서 보면 region을 내보내고 다시 받는 일이 생깁니다.
+- 단일 인덱스 실험입니다. 실제 룰이 여러 인덱스를 훑는다면 평소 조회 기간과 최대 조회 기간에서 각각 처음과 반복 실행을 재세요.
 
 ### ILM이 frozen으로 보내는 과정
 
@@ -273,9 +277,9 @@ Elasticsearch에 내장된 기능이 아니라 별도로 돌리는 Python 도구
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**오래된 데이터를 옮기기 전에 캐시가 비어 있을 때의 조회 시간을 재세요.**
+**오래된 데이터를 옮기기 전에 실제 탐지 룰의 첫 실행이 기한 안에 끝나는지 확인하세요.**
 
-평소 조회가 드물어도 탐지 룰은 매번 과거 구간을 읽을 수 있습니다. 룰 실행 기한을 넘기면 조회 범위와 tier 배치를 다시 정하세요.
+ECH의 부분 마운트에서 처음 100건을 가져오는 데 서버 기준 1,832 / 1,789ms가 걸렸습니다. 반복 중앙값은 64.5 / 53ms였습니다. 운영 담당자는 실제 룰의 조회 기간을 유지한 채 첫 실행과 반복 실행의 종료 시각을 기록하세요. 첫 실행만 기한을 넘겨도 이동을 보류하고 캐시와 티어 배치를 다시 시험하세요.
 
 </aside>
 

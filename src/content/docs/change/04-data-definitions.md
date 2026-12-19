@@ -301,7 +301,7 @@ Kibana의 saved objects 화면에서 객체마다 Relationships를 보면 data v
 
 integration을 업그레이드하면 그 integration의 template, pipeline, mapping이 바뀝니다. Agent를 업그레이드하면 같은 integration이라도 보내는 필드 구조가 바뀔 수 있습니다. 둘 다 데이터 정의 변경으로 다룹니다.
 
-현장에서 겪은 사례입니다. 일부 Windows Agent를 업그레이드했더니 업그레이드한 Agent에서 온 이벤트만 그 시점부터 failure store로 들어가기 시작했습니다. Agent 상태는 정상으로 표시됐습니다. 새 Agent가 보낸 필드의 type이 기존 data stream의 mapping, 또는 설치된 integration pipeline의 기대와 맞지 않았던 경우입니다. Agent는 정상인데 데이터가 실패한다면 이 방향부터 봅니다.
+예를 들어 Windows Agent 일부를 먼저 업그레이드했다고 가정합니다. 상태는 정상인데 새 버전에서만 실패 저장소에 문서가 쌓인다면, 같은 유형의 이벤트를 버전별로 한 건씩 고르세요. 원본 필드 타입, 파이프라인 출력, 대상 매핑을 차례로 비교하면 처음 어긋난 단계를 찾을 수 있습니다.
 
 - integration 업그레이드는 검증 환경에서 먼저 하고, 업그레이드한 Agent 몇 대의 데이터로 failure store와 mapping 충돌을 확인한 뒤 넓힙니다.
 - 운영에서는 Agent policy 단위로 단계적으로 배포합니다. Fleet의 자동 업그레이드는 비율을 정해 단계적으로 올릴 수 있습니다(9.1부터, 구독 조건 있음)([Auto-upgrade agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent#auto-upgrade-agents)).

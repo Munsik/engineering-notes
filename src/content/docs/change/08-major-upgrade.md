@@ -47,11 +47,11 @@ sidebar:
 
 Logstash 방식은 8.19의 Logstash가 9.x Elasticsearch와 호환된다는 점에 기댑니다. 공식 문서는 8.19의 Agent, Beats, Logstash가 모든 9.x Elasticsearch와 호환된다고 설명합니다([Prepare to upgrade](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade#prepare-upgrade-from-8.x)). 그래서 8.19 Logstash 하나로 9.x에서 읽고 8.19에 쓸 수 있습니다. 다만 이것은 롤백 전용 공식 절차가 아니라 호환 범위를 이용한 방법이므로, 리허설에서 반드시 시험합니다. 이전 클러스터의 template과 mapping이 새 데이터를 받을 수 있어야 하고, 9.x에서 새로 생긴 필드나 type은 8.19에서 받지 못할 수 있습니다.
 
-현장에서 롤백 계획을 승인받은 조합은 대개 "업그레이드 전 snapshot 복원 + 소스 재처리"였습니다. 수집 계층에 Kafka가 있으면 업그레이드 시점의 offset을 기록해 두는 것만으로 롤백 비용이 크게 줄어듭니다([수집 03](../../ingest/03-no-gap-ingest/)). 큐가 없고 업그레이드 뒤 데이터도 잃으면 안 된다면 병행 클러스터나 Logstash 방식을 검토합니다.
+업그레이드 직전 스냅샷을 복원한 뒤 누락된 구간을 원본에서 재처리할 수 있는지 확인하세요. Kafka를 쓴다면 파티션별 오프셋과 보관 만료 시각을 함께 기록합니다([수집 03](../../ingest/03-no-gap-ingest/)). 재생할 원본이 없다면 병행 수집으로 전환 전후의 공백을 막을 수 있는지 먼저 시험하세요.
 
 ## 업그레이드 전용 snapshot
 
-롤백의 바탕은 업그레이드 직전 snapshot입니다. 현장에서 실제로 있었던 일입니다. Kibana 업그레이드가 실패해서 공식 롤백 절차를 따르려 했는데, 업그레이드 전 snapshot이 SLM의 보관 정책으로 이미 지워져 있었습니다. 결국 공식 롤백을 하지 못하고 Kibana 시스템 index의 write block을 직접 푸는 방식으로 수습해야 했습니다.
+업그레이드 직전 스냅샷이 롤백 기한보다 먼저 만료된다면 장애 시점에 복원할 사본이 없을 수 있습니다. 변경 담당자는 스냅샷 이름과 완료 상태, 필요한 기능 상태의 포함 여부, 보관 만료 시각을 작업 계획과 대조하세요.
 
 그래서 업그레이드용 snapshot은 SLM과 따로 만듭니다.
 

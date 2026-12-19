@@ -65,7 +65,7 @@ index template은 Git에서, dashboard는 운영 Kibana에서 직접 수정했�
 | UI 변경을 막는다 | 운영 space에서 해당 객체에 읽기 권한만 줍니다. 변경은 개발 space에서 하고 export해서 PR로 올립니다 | 운영 dashboard, rule처럼 정해진 사람만 바꾸는 객체 |
 | UI 변경을 Git에 반영한다 | 정기적으로 export해서 Git과 비교하고, 차이를 PR로 만듭니다 | 분석가가 자주 고치는 dashboard |
 
-현장에서는 두 번째로 시작했다가 drift가 쌓여 첫 번째로 옮기는 경우가 많았습니다. 처음부터 운영 space는 읽기 전용으로 두는 쪽을 권합니다.
+운영 Space에서 누가 수정할 수 있는지 먼저 정하세요. 코드로만 배포한다면 일반 사용자에게는 읽기 권한만 주고, 긴급 변경을 코드에 다시 반영할 담당자를 정합니다.
 
 ## 코드로 관리하는 도구
 
@@ -83,7 +83,7 @@ index template은 Git에서, dashboard는 운영 Kibana에서 직접 수정했�
 
 Terraform 리소스 목록은 [provider 저장소의 docs/resources](https://github.com/elastic/terraform-provider-elasticstack/tree/main/docs/resources)에서 확인했습니다. detections as code는 [detection-rules 저장소](https://github.com/elastic/detection-rules#detections-as-code-dac)가 `kibana export-rules`, `kibana import-rules` 명령을 지원 범위로 밝히고 있습니다.
 
-Terraform을 쓸 때 현장에서 자주 만난 문제가 두 가지 있습니다. UI에서 integration을 먼저 업그레이드하면 코드의 정의와 어긋나서 다음 `apply`가 실패하거나 되돌립니다. agent가 붙어 있는 agent policy는 지울 수 없어서, 코드에서 policy를 교체하려 하면 `apply`가 멈춥니다. 둘 다 UI 작업이 "코드가 source of truth"라는 원칙을 깨서 생깁니다.
+Terraform으로 관리한다면 두 가지를 확인합니다. UI에서 통합 패키지를 변경한 뒤에는 다음 `plan`이 어떤 버전을 제안하는지 확인하세요. 에이전트 정책을 교체할 때는 기존 정책에 남아 있는 에이전트가 없는지 확인한 뒤 삭제 단계를 진행하세요.
 
 ## drift 확인
 
@@ -150,7 +150,7 @@ audit logging은 구독 조건이 있습니다. 적용 등급은 [subscription �
 자동화가 쓰는 계정은 사람 계정과 분리합니다. 이유는 다음과 같습니다.
 
 - detection rule을 API key로 수정하면 그 key가 rule에 붙습니다. key가 삭제되거나 사용자가 비활성화되면 rule이 멈춥니다. key의 권한이 이전과 다르면 rule 동작도 달라질 수 있습니다([Patch a detection rule](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)). alerting rule도 같은 방식으로 API key를 씁니다.
-- 사람이 운영 Kibana에서 자동화가 만든 객체를 한 번 수정하면, 그 객체의 key나 소유자가 사람 쪽으로 바뀝니다. 그 사람이 퇴사하면 같은 문제가 생깁니다. 현장에서 반복해서 만난 문제입니다.
+- 관리자가 자동화로 만든 룰을 UI에서 수정했다면 다음 실행에 쓰이는 키의 소유자와 권한을 확인합니다. 저장된 객체의 마지막 편집자만 보고 실행 주체를 판단하지 마세요.
 
 그래서 다음을 지킵니다.
 

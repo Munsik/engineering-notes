@@ -286,7 +286,7 @@ POST logs-nginx.access-default/_rollover
 전환 전에 확인할 항목입니다.
 
 - `host.name`이 keyword가 아닌 다른 타입으로 이미 매핑돼 있으면 mapping 오류가 날 수 있습니다. 이때는 정렬 필드를 바꾸거나 `@timestamp`만으로 정렬합니다.
-- logsdb는 `ignore_malformed: true`, `ignore_above: 8191`, `ignore_dynamic_beyond_limit: true`를 기본으로 켭니다. 잘못된 값이 거부되지 않고 저장되는 쪽으로 동작이 바뀝니다.
+- [9.6.0 trial 두 회차](https://github.com/Munsik/engineering-notes/tree/acd6b036fee784d923cd377ab7210b1ece3028dd/labs/editorial-103/defaults)에서 logsdb의 기본값은 `ignore_malformed: true`, `ignore_above: 8191`, `ignore_dynamic_beyond_limit: true`였습니다. 정수 필드에 문자열 `unknown`을 넣으면 standard는 400, logsdb는 201이었고 후자는 해당 필드를 `_ignored`에 남겼습니다. 모든 매핑 오류가 허용된다는 뜻은 아닙니다.
 - `_source`를 그대로 읽는 소비자가 있는지 위의 표로 점검합니다.
 
 ## 판단 기준
@@ -319,7 +319,7 @@ flowchart TD
 | 이미 `best_compression`을 쓰는 로그 | logsdb 전환 효과는 이 실험 기준 45% 안팎. host cardinality가 높으면 더 작다 |
 | 필드가 많은 보안 이벤트, 감사 로그 | `_source` 비중이 커서 logsdb 효과가 크다. 이 실험에서 73% |
 | 긴 stack trace가 많은 애플리케이션 로그 | standard에 synthetic `_source`만 켜는 조합은 피한다. 원문 보관 필드가 LZ4로 저장돼 `best_compression`보다 덜 줄었다 |
-| 운영 중인 data stream을 logsdb로 전환 | 전환 전에 노드 CPU 여유와 write thread pool `rejected`를 확인한다. 공식 문서는 indexing 비용이 10%에서 20% 늘 수 있다고 안내하고, 현장 사례에서도 이미 CPU 여유가 없던 클러스터는 전환 뒤 write rejection이 늘었다. 일부 data stream부터 전환하고 rejection을 지켜본다 |
+| 운영 중인 데이터 스트림을 logsdb로 전환 | 일부 스트림에서 같은 유입량을 유지하며 CPU 여유와 write 스레드 풀의 `rejected` 증가량을 비교합니다. 같은 시간 동안 처리한 문서 수도 기록합니다. |
 | 크기가 기대만큼 줄지 않을 때 | `_disk_usage`로 필드별 크기를 보고, 고 cardinality ID 필드가 색인과 doc values를 모두 갖고 있는지 확인한다 |
 | 우리 데이터의 절감률을 미리 보고 싶을 때 | 하루치 정도를 template 기반 data stream 두 개에 넣고 force merge 뒤 `store.size`와 `_disk_usage`를 비교한다. 측정 스크립트는 `labs/data/storage-footprint/run.py` |
 
