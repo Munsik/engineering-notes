@@ -169,6 +169,9 @@ async function exercise(browser, lang, width) {
   const lab = page.locator('#triage-lab');
   const status = lab.locator('.outcome');
   const check = (root, value) => root.locator('input[value="' + value + '"]').check();
+  assert(await status.isHidden());
+  await lab.locator('.sd-reveal').click();
+  assert(await status.isVisible());
   assert.equal(await status.getAttribute('data-status'), 'high');
   await check(lab, 'blocked');
   assert.equal(await status.getAttribute('data-status'), 'blocked');
@@ -182,20 +185,27 @@ async function exercise(browser, lang, width) {
   await check(lab, 'grant');
   await check(lab, 'agent');
   assert.match(await lab.locator('.subject').textContent(), lang === 'ko' ? /에이전트/ : /Agent/);
-  await lab.locator('button').click();
+  await lab.locator('button[type=reset]').click();
+  await status.waitFor({state:'hidden'});
   await page.waitForFunction(() => document.querySelector('.sd-lab .outcome').dataset.status === 'high');
   const rule = page.locator('#rule-lab');
+  assert(await rule.locator('.scores').isHidden());
+  await rule.locator('.inputs summary').click();
+  assert.equal(await rule.locator('.inputs li').count(),20);
+  await rule.locator('.inputs summary').click();
+  await rule.locator('.sd-reveal').click();
   const counts = async () => (await rule.locator('.scores strong').allTextContents()).map(Number);
   assert.deepEqual(await counts(), [7,1,3,9]);
   await check(rule, 'read');
   assert.deepEqual(await counts(), [3,1,7,9]);
   assert.match(await rule.locator('.delta').textContent(), /E1, I1, A4, A5/);
-  await rule.locator('button').click();
+  await rule.locator('button[type=reset]').click();
+  await rule.locator('.sd-reveal').click();
   await page.waitForFunction(() => document.querySelector('.scores strong').textContent === '7');
   await check(rule, 'personal');
   assert.deepEqual(await counts(), [8,1,2,9]);
-  await rule.locator('summary').click();
-  assert.equal(await rule.locator('li').count(), 20);
+  await rule.locator('details:not(.inputs) summary').click();
+  assert.equal(await rule.locator('ol li').count(), 20);
   for (const box of [rule,lab]) {
     assert.ok(await box.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
   }

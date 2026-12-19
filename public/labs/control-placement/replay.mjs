@@ -97,6 +97,7 @@ function start({ labels, trials }) {
     get('summary').replaceChildren();
     get('traces').replaceChildren();
     get('show').hidden = false;
+    get('show').disabled = scene.value === 'base';
   }
   function setup() {
     mode.innerHTML = options(variants[scene.value]);
@@ -161,6 +162,7 @@ function start({ labels, trials }) {
   for (const b of guesses) b.onclick = () => {
     clear();
     b.setAttribute('aria-pressed', 'true');
+    get('show').disabled = false;
   };
   get('reset').onclick = () => { scene.value = 'base'; critical.checked = false; setup(); };
   get('show').onclick = () => {

@@ -23,7 +23,7 @@ if (block) {
   const picker = el(label, 'select', '');
   keys.forEach(key => picker.add(new Option(key+' · '+data.rows[key].name, key)));
   const facts = el(host, 'p', '', 'rc-input');
-  const prompt = el(host, 'p', t('두 번째 기준의 결과를 예상해 보세요.', 'Predict the second result.'));
+  const prompt = el(host, 'p', t('두 번째 기준의 결과를 예상해 보세요. 선택하면 저장된 두 결과가 나옵니다.', 'Predict the second result to see both recorded outcomes.'));
   const options = el(host, 'div', '', 'rc-choices');
   options.setAttribute('role','group');
   options.setAttribute('aria-label', prompt.textContent);

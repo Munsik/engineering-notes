@@ -84,6 +84,8 @@ async function exercise(browser, lang, width) {
     if (process.env.CP_SHOTS) await lab.screenshot({path:process.env.CP_SHOTS + '/' + lang + width + '.png'});
     for (const [mode, expired, missing] of [['intake',3,2],['source',3,2],['desk',2,2],['direct',2,1],['all',0,0]]) {
       await field('mode').selectOption(mode);
+      assert(await field('show').isDisabled());
+      await lab.locator('[data-guess="0"]').click();
       await show();
       await compare(mode);
       assert.deepEqual(await stats(), ['3/3',expired+'/4',missing+'/2']);
