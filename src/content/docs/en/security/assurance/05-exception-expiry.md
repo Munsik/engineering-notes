@@ -1,7 +1,7 @@
 ---
 title: "When does a security exception become a risk?"
 description: "Identify when an exception must stop before expiry and what a renewal requires."
-translatedFrom: 1f83d4454757d55744ec49504dc7b09c4c0ccb20
+translatedFrom: f3076d4f86344e00fa924e6708976832ee58a6f6
 head:
   - tag: script
     attrs:
@@ -69,10 +69,12 @@ E and F are both on their third renewal with five days left. Only F has a fresh 
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Are the scope, deadline, safeguards and any required renewal review verified?"}
-  A -->|Yes| B["Apply within scope"]
-  A -->|No| C["Restore the standard process and reassess"]
+  A{"Is the exception in scope and unexpired?"} -->|Yes| D
+  A -->|No| A2["Apply the default control"]
+  A -->|Unknown| A3["Check scope and expiry"]
+  D{"Was the ledger checked the next day and any renewal reviewed?"} -->|Yes| D1["Apply the exception within scope"]
+  D -->|No| D2["Apply the default control"]
+  D -->|Unknown| D3["Recover reconciliation and renewal records"]
 ```
 
 Route tonight’s transfer through standard approval while the owner compares yesterday’s transactions with the review log. Recovered evidence allows another decision as in H. For C, complete the missed review and check its impact.

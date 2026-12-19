@@ -1,7 +1,7 @@
 ---
 title: "When does a detection rule need a new test?"
 description: "Check how a workflow change, a missing field and stale exceptions affect the same detection."
-translatedFrom: 1f83d4454757d55744ec49504dc7b09c4c0ccb20
+translatedFrom: f3076d4f86344e00fa924e6708976832ee58a6f6
 head:
   - tag: script
     attrs:
@@ -101,10 +101,12 @@ This isolates one mapping change in a local SQL rule. Stale exclusions require a
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Can the rule distinguish violations from legitimate work today, with every exemption justified?"}
-  A -->|Yes| B["Keep and retest on change"]
-  A -->|No| C["Repair the failing condition and retest"]
+  A{"Are required fields and exception approvals valid?"} -->|Yes| D
+  A -->|No| A2["Correct the mapping or exception and retest"]
+  A -->|Unknown| A3["Recover raw fields and approvals"]
+  D{"Did only the violation trigger an alert?"} -->|Yes| D1["Keep and retest at the next change"]
+  D -->|No| D2["Correct and retest both cases"]
+  D -->|Unknown| D3["Verify test evidence"]
 ```
 
 Compare the original destination with its parsed value before and after the change. Restore missing fields, retire expired exemptions and replay the same pair. Record the rule version with the test inputs once the rule distinguishes both cases again, as in the first exercise (F).

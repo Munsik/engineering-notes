@@ -1,7 +1,7 @@
 ---
 title: "Does a successful backup mean you can recover?"
 description: "Restore a backup and test for missing transactions, incorrect balances and failed new writes."
-translatedFrom: 1f83d4454757d55744ec49504dc7b09c4c0ccb20
+translatedFrom: f3076d4f86344e00fa924e6708976832ee58a6f6
 head:
   - tag: script
     attrs:
@@ -100,10 +100,15 @@ These trials are separate from the six earlier attempts. C repeats the correct i
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Do closing entries and the balance match, and does a new transaction persist?"}
-  A -->|Yes| B["Reopening criteria met"]
-  A -->|No| C["Investigate in isolation and restore again"]
+  A{"Does the restored ledger open?"} -->|Yes| D
+  A -->|No| A2["Restore again in isolation"]
+  A -->|Unknown| A3["Verify restore records"]
+  D{"Do individual closing entries and the balance match?"} -->|Yes| G
+  D -->|No| D2["Hold reopening and reconcile entries"]
+  D -->|Unknown| D3["Recover closing records"]
+  G{"Do the test entry and balance of 75 persist after reopening?"} -->|Yes| G1["Exclude test data and review reopening"]
+  G -->|No| G2["Hold and retest writes"]
+  G -->|Unknown| G3["Reopen to verify the entry and balance"]
 ```
 
 Preserve the archive and restore a working copy in isolation. Reconcile against the closing statement, post a test entry and reopen the database. In the first exercise, we discarded the damaged working copy (E) and restored from the intact archive again (F). Keep test entries out of production.

@@ -1,7 +1,7 @@
 ---
 title: "How can you demonstrate that a control worked last quarter?"
 description: "Reconcile the quarter-end screen with changes, exceptions and missing transaction records."
-translatedFrom: 1f83d4454757d55744ec49504dc7b09c4c0ccb20
+translatedFrom: f3076d4f86344e00fa924e6708976832ee58a6f6
 head:
   - tag: script
     attrs:
@@ -105,12 +105,15 @@ This synthetic test has one transaction per interval. The order list is assumed 
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Do decisions and outcomes agree for the interval?"}
-  A -->|Yes| D{"Does the decision match the policy in force at the time?"}
-  D -->|Yes| B["Accept the evidence for this interval"]
-  D -->|No| C
-  A -->|No| C["Locate the first divergence and assess impact"]
+  A{"Was a policy or approved alternative in force?"} -->|Yes| D
+  A -->|No| A2["Interval unproven"]
+  A -->|Unknown| A3["Recover policy and exception history"]
+  D{"Is the ledger complete and did processing match the decision?"} -->|Yes| G
+  D -->|No| D2["Investigate gaps or discrepancies"]
+  D -->|Unknown| D3["Recover transaction and processing records"]
+  G{"Does the decision match the policy recalculated for that time?"} -->|Yes| G1["Accept evidence for this interval"]
+  G -->|No| G2["Trace incorrect decisions and their impact"]
+  G -->|Unknown| G3["Recover policy and inputs for that time"]
 ```
 
 Split the period at releases, exceptions and recoveries. Record the rule version and approval reference for each interval. Match the eligible population from an independent ledger to execution records. Return to the six intervals in the first exercise. Correct the transactions affected by the May release failure (B) and the late June retry error (F). Restore the missing records from early June (D), then reconcile the same intervals again.

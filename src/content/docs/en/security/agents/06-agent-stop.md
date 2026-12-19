@@ -1,7 +1,7 @@
 ---
 title: "Does stopping an agent stop work already in progress?"
 description: "Check queued tasks, delegated rights and external changes after stopping a run."
-translatedFrom: 1f83d4454757d55744ec49504dc7b09c4c0ccb20
+translatedFrom: f3076d4f86344e00fa924e6708976832ee58a6f6
 head:
   - tag: script
     attrs:
@@ -104,12 +104,15 @@ Only cancellation A and verified correction D pass full reconciliation. External
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is intake closed, access revoked and all work accounted for with no pending jobs or retries?"}
-  A -->|Yes| D{"Have all external outcomes and required corrections been verified?"}
-  D -->|Yes| B["Owner reviews residual impact and decides whether to close"]
-  D -->|No| C
-  A -->|No| C["Trace outstanding work and effects"]
+  A{"Are intake and execution stopped and grants revoked?"} -->|Yes| D
+  A -->|No| A2["Keep responding"]
+  A -->|Unknown| A3["Verify stop and revocation records"]
+  D{"No running, queued or scheduled retry work left?"} -->|Yes| G
+  D -->|No| D2["Stop remaining work and recheck"]
+  D -->|Unknown| D3["Recover processing history"]
+  G{"Are all outcomes and any corrections or risk acceptances verified?"} -->|Yes| G1["Owner reviews the task for closure"]
+  G -->|No| G2["Continue follow-up"]
+  G -->|Unknown| G3["Check outstanding results again"]
 ```
 
 Block new requests and find schedules and retries tied to the run ID. Revoke delegated access and query the external system by transaction ID. Verify any authorized correction and check for an automatic restart.

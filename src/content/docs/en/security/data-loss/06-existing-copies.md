@@ -1,7 +1,7 @@
 ---
 title: "Is revoking access enough after a file has been shared?"
 description: "Trace existing copies and onward sharing after closing a link."
-translatedFrom: 1f83d4454757d55744ec49504dc7b09c4c0ccb20
+translatedFrom: f3076d4f86344e00fa924e6708976832ee58a6f6
 head:
   - tag: script
     attrs:
@@ -68,10 +68,12 @@ B leaves a copy with the first recipient. In C the first copy was addressed, but
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is the link closed with all known copies and recipients accounted for?"}
-  A -->|Yes| B["Close the known distribution chain"]
-  A -->|No| C["Follow outstanding paths"]
+  A{"Is the link closed and every known copy addressed?"} -->|Yes| D
+  A -->|No| A2["Continue addressing access and copies"]
+  A -->|Unknown| A3["Recover download records and locate copies"]
+  D{"No further recipients or all follow-ups complete?"} -->|Yes| D1["Close only the verified scope"]
+  D -->|No| D2["Follow up with remaining recipients"]
+  D -->|Unknown| D3["Recover sharing records"]
 ```
 
 Record file versions and delivery times per recipient and preserve necessary evidence. Confirm isolation, deletion or authorized retention with the owner and recipients. Retest the old link to catch a reopening like F.
