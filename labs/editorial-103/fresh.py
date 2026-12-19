@@ -7,7 +7,7 @@ import sys
 
 here = Path(__file__).resolve().parent
 study, directory = sys.argv[1:]
-if study not in {"boundaries", "contracts", "lazy", "counting", "deletes", "snapshots", "grouping"} or not __debug__:
+if study not in {"boundaries", "contracts", "lazy", "counting", "deletes", "snapshots", "grouping", "reconciliation", "audit"} or not __debug__:
     raise ValueError(study)
 work = Path(directory).resolve()
 plugin = Path("analysis-nori-9.6.0.zip")
@@ -16,6 +16,8 @@ if hashlib.sha512(plugin.read_bytes()).hexdigest() != "42da7d07eff67f4e0d7c76baf
 work.mkdir(exist_ok=False)
 shutil.copyfile(plugin, work / plugin.name)
 code = (here / "cluster.py").read_text()
+if study == "audit":
+    shutil.copyfile(here / study / "capture.py", work / "capture.py")
 if study == "lazy":
     key = '"-e", "node.name=review",'
     assert code.count(key) == 1

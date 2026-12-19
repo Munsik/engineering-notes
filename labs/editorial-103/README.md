@@ -115,3 +115,20 @@ python3 -B ranking.py "$work/trec_eval/trec_eval"
 [Audit grouping](grouping/) uses 24 requests on each of two further isolated nodes. Check the captures with `python3 -B grouping/verify.py`. Together, the seven additional studies use 392 requests across 14 fresh single-node runs. The earlier pair of 70-request captures is separate.
 
 [UDP loopback](udp/) uses Linux sockets and records two pairs of 64-datagram bursts separately from the Elasticsearch HTTP captures. Verify with `python3 -B udp/check.py`.
+
+## Audit exclusions and reconciliation · 2026-12-19 KST
+
+For each study, two isolated Elasticsearch 9.6.0 trial nodes ran on Rancher Desktop (Darwin arm64, Python 3.14.2, Docker image ID `sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17`). Each node started empty, with a 1 GiB heap and a two-CPU limit. The studies use synthetic inputs, no network or host mounts. Run from this directory with the pinned image and Nori archive described above. Pick unused output directories.
+
+```sh
+python3 -B fresh.py audit audit-new
+python3 -B fresh.py reconciliation reconciliation-new
+```
+
+| Check against saved responses | Source of the expected result | What can change the decision |
+| --- | --- | --- |
+| `python3 -B audit/verify.py` | Each of 12 tagged operations per run must succeed, including a read of each new value. Match the request number in X-Opaque-Id to the synthetic user's access_granted events captured from Docker output. | Rows 9–12 have no exclusion. After excluding by user and index, read 15 leaves no matching grant while control 17 does. With a write action filter, both reads 20 and 22 have grants. Each of writes 14 and 19 still has a bulk grant with no indices attribute. Do not use event count as request count. |
+| `python3 -B reconciliation/verify.py` | A sender manifest defines the range independently of the index. Bulk records contain line count and SHA-256 of the exact generated NDJSON, including the final newline. The verifier regenerates each payload. | Rows 14–17 cover a missing block and a duplicate. Rows 23–26 distinguish zero matches in nonempty input from an empty input. Rows 54–55 reconstruct the separate 20,000-ID example. Index names differ from the article to avoid the built-in logs data stream template. |
+| `python3 -B labels.py` | Compare both stored runs with the supplied labels for Security 10 and 28. Count conflicts within each group of identical input tuples. | Change only A in 10 or G in 28 in memory. The script reports both confusion matrices in TP, FP, FN, TN order. These alternate labels illustrate sensitivity and are not new incident observations. |
+
+The two HTTP studies add 44 and 110 responses including setup. The 68 selected audit events are separate from these counts. The audit capture retains six allowlisted fields at most. It tests local Elasticsearch, not Kibana or ECH delivery. An absent grant means none was seen in this capture. The raw output of the old ECH run cannot be reconstructed from it.

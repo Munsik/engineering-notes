@@ -1,4 +1,5 @@
 """Two disposable, offline Docker nodes. No host ports, volumes or shared data."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -44,10 +45,20 @@ def once(out):
             raise TimeoutError("startup")
         time.sleep(8)  # Allow local license initialization after HTTP starts.
         with out.open("x") as dest:
+            audit = Path(__file__).with_name("capture.py").is_file()
+            seq = 0
+
             def call(method, route, data=None, *, user=None, status=200, private=False):
                 headers = ["-H", "es-security-runas-user:" + user] if user else []
+                nonlocal seq
+                seq += 1
+                if audit:
+                    headers.extend(["-H", f"X-Opaque-Id:review-{seq}"])
                 secret = 'user = "elastic:' + password + '"\n'
-                if data is not None:
+                if route.startswith("_bulk?"):
+                    payload = "".join(json.dumps(item) + "\n" for item in data)
+                    secret += "data-binary = " + json.dumps(payload) + "\n"
+                elif data is not None:
                     secret += "data = " + json.dumps(json.dumps(data, ensure_ascii=False),
                                                      ensure_ascii=False) + "\n"
                 raw, code = docker("exec", "-i", cid, "curl", "-sS", "-K", "-", "--max-time", "90",
@@ -57,6 +68,9 @@ def once(out):
                 value = json.loads(raw)
                 if private:
                     data = {"roles": data["roles"]}
+                if route.startswith("_bulk?"):
+                    payload = "".join(json.dumps(item) + "\n" for item in data)
+                    data = {"lines": len(data), "sha256": hashlib.sha256(payload.encode()).hexdigest()}
                 row = [method, route, data, user, int(code), value]
                 line = json.dumps(row, ensure_ascii=False, separators=(",", ":"))
                 if password in line:
@@ -72,6 +86,9 @@ def once(out):
             assert call("GET", "_license?filter_path=license.type")["license"]["type"] == "trial"
             assert not call("GET", "_cluster/health?wait_for_status=yellow&timeout=30s")["timed_out"]
             exercise(call)
+            if audit:
+                from capture import collect
+                collect(docker, cid, out)
     finally:
         docker("rm", "-fv", cid)
 
