@@ -283,27 +283,17 @@ The last row matters most. Add the incidents that actually happened last quarter
 
 From Elastic Stack 9.6, Agent Builder can create anomaly detection jobs from a conversation. The feature is experimental in 9.6.0, and the anomaly-detection skill only appears after you turn on the `agentBuilder:experimentalFeatures` Kibana advanced setting ([Create anomaly detection jobs with AI in chat](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder)). It is not available in 9.5. It is useful for trying out candidate jobs quickly when the quarterly review calls for a redesign.
 
-I ran it in the Kibana AI Agent panel on ECH 9.6.0 on December 14, 2026. The setting was already on in that lab. I made the request in one message: build a job on `metrics-system.cpu-*` that finds unusual CPU spikes per host, give it an ID starting with `notes-96-`, test it on historical data first, create the real job only after I confirm, and leave existing indices and jobs alone. The data was 72,631 documents from one host, collected from September 11 to 23, 2026.
+For a host CPU investigation, try asking the agent a question like this.
 
-The agent worked in this order:
+> Find periods of unusually high CPU usage per host in `metrics-system.cpu-*`. Show me the proposed historical test first. Leave existing indices and jobs unchanged. Ask separately before starting real-time monitoring and before deleting the test jobs.
 
-1. It loaded the anomaly-detection skill and checked permissions.
-2. It noted that a matching module (`metricbeat_system_ecs`) exists, then said it would build a custom job because the request was for one CPU metric per host.
-3. It queried the fields, the host count, the time range and the distribution of `system.cpu.total.norm.pct`.
-4. It validated the job configuration. It skipped the memory estimate, saying it needed cardinality input, and set `model_memory_limit` to 32MB.
-5. It showed the full `PUT` requests for the job and datafeed and asked whether to run the historical test. This took about 55 seconds.
-6. After I approved, it created `notes-96-cpu-by-host` in the `ml-agent-scratch` group and ran the datafeed over the historical range. It used job stats to confirm that all 72,631 documents were processed, memory status was `ok`, and no data was missing or out of order. It then attached one anomaly (score about 21) to the conversation as swim lane and Single Metric Viewer charts.
-7. It asked whether to create the real-time job. After I approved, it created a new job, `notes-96-cpu-by-host-realtime`, with no group, and started its datafeed from the start of the data with no end time. The model is trained again on historical data and then moves to real time.
+A useful historical result can hide a silent feed. I make three decisions before closing the review.
 
-The proposed job used a 15-minute bucket span, `high_mean` on `system.cpu.total.norm.pct`, and `host.name` as the partition field and influencer. It created nothing before I approved, and it kept the ID prefix and the condition not to touch existing jobs.
+1. **Before testing**, check the host count and the timestamp of the newest event. One candidate uses `high_mean` on `system.cpu.total.norm.pct` in 15-minute buckets partitioned by `host.name`. Compare a shorter span if brief spikes matter. If the proposal lacks a memory estimate, [check job sizing](../03-memory-and-scale/#reading-memory-status) first.
+2. **Before going live**, compare source counts for the test interval with input and processed counts in the [job statistics](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-job-stats). Zero missing fields and zero out-of-order timestamps cannot tell you whether events were lost upstream. Defer the switch if fresh data has stopped arriving.
+3. **Before cleanup**, compare the test job and datafeed IDs from this run with the real-time IDs. Other tests can share the `ml-agent-scratch` group. Remove only the IDs approved for this run.
 
-Three things still needed a person:
-
-- The test job stays after the real-time job is created. The agent offers to clean it up, but if you don't answer, jobs pile up in the `ml-agent-scratch` group. Delete the jobs and datafeeds in that group at the end of the quarterly review.
-- The memory limit was set without an estimate. The agent reported that the real-time job used about 27MB of its 32MB limit. Check memory status on the new job as described in [03](../03-memory-and-scale/#reading-memory-status).
-- No data had arrived after September 23, but the agent did not mention it when creating the real-time job. It only said the job would detect anomalies as new data arrives. Check that recent data keeps arriving in the source indices with the "Data changes" row in the table above.
-
-I told it not to create an alert rule, so it did not. After the test I deleted both jobs, their datafeeds and the conversation.
+I deleted the jobs and conversation after the December 14, 2026 test on ECH 9.6.0. [Checking the same test prefix on December 20](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/operating-loop/results/agent-recheck.json) returned zero jobs. Current statistics cannot confirm the original counts or scores. Before cleaning up the next test, save the time range, approved IDs, job statistics and corresponding source counts together.
 
 <span id="which-denominator-handles-unresolved-alerts"></span>
 

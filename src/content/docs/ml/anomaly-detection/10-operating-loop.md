@@ -290,27 +290,17 @@ alert 문서는 Kibana가 관리하는 `.alerts-ilm-policy`를 따릅니다. lab
 
 Elastic Stack 9.6부터 Agent Builder에서 대화로 anomaly detection job을 만들 수 있습니다. 9.6.0에서는 experimental이고, Kibana Advanced Settings의 `agentBuilder:experimentalFeatures`를 켜야 anomaly-detection skill이 보입니다([Create anomaly detection jobs with AI in chat](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-jobs-from-agent-builder)). 9.5에서는 쓸 수 없습니다. 분기 점검에서 job을 다시 설계해야 할 때 후보 job을 빠르게 만들어 보는 데 쓸 만합니다.
 
-2026년 12월 14일 ECH 9.6.0의 Kibana AI Agent 패널에서 직접 돌려 봤습니다. lab에는 이 설정이 이미 켜져 있었습니다. 요청은 한 번에 했습니다. `metrics-system.cpu-*`에서 host별 CPU 사용률이 평소와 다르게 튀는 것을 찾는 job을 `notes-96-`로 시작하는 ID로 만들고, 과거 데이터로 먼저 테스트하고, 실제 job은 확인 뒤에 만들고, 기존 index와 job은 건드리지 말라는 내용입니다. 데이터는 host 1대에서 2026년 9월 11일부터 23일까지 들어온 72,631건입니다.
+예를 들어 호스트별 CPU 급증을 찾고 싶다면 이렇게 요청할 수 있습니다.
 
-agent는 아래 순서로 진행했습니다.
+> `metrics-system.cpu-*`에서 호스트별로 CPU 사용률이 평소보다 높았던 구간을 찾고 싶습니다. 먼저 과거 데이터로 시험할 설정을 보여 주세요. 기존 인덱스와 작업은 변경하지 말고, 실시간 전환과 시험 작업 삭제는 각각 확인을 받아 주세요.
 
-1. anomaly-detection skill을 불러오고 권한을 확인했습니다.
-2. 맞는 module(`metricbeat_system_ecs`)이 있다고 알린 뒤, 요청이 host별 CPU 하나라서 custom job으로 만들겠다고 했습니다.
-3. 필드, host 수, 기간, `system.cpu.total.norm.pct`의 분포를 조회했습니다.
-4. job 설정을 validate했습니다. 메모리 추정은 cardinality 입력이 필요하다며 쓰지 않고 `model_memory_limit`을 32MB로 정했습니다.
-5. job과 datafeed의 `PUT` 요청 전체를 보여 주고 과거 데이터 테스트를 할지 물었습니다. 여기까지 약 55초 걸렸습니다.
-6. 승인하자 `ml-agent-scratch` group에 `notes-96-cpu-by-host`를 만들고 datafeed를 과거 구간으로 돌렸습니다. job stats로 72,631건을 다 처리했고 memory status가 `ok`이며 빠지거나 순서가 어긋난 데이터가 없음을 확인한 뒤, 이상 1건(score 약 21)을 swim lane과 Single Metric Viewer 차트로 대화에 붙였습니다.
-7. 실시간 job을 만들지 물었고, 승인하자 `notes-96-cpu-by-host-realtime`을 group 없이 새로 만들었습니다. datafeed는 데이터 시작 시점부터 끝 시간 없이 시작했습니다. 과거 데이터로 모델을 다시 학습한 뒤 실시간으로 넘어가는 방식입니다.
+과거 구간에 이상이 잘 보이더라도 지금 데이터가 들어오지 않으면 실시간 감시를 시작할 이유가 없습니다. 저는 세 번에 나눠 판단합니다.
 
-제안한 설정은 bucket span 15분, `system.cpu.total.norm.pct`의 `high_mean`, `host.name`을 partition field와 influencer로 쓰는 job이었습니다. 승인 전에 아무것도 만들지 않았고, 요청한 ID 접두어와 "기존 job을 건드리지 말라"는 조건도 지켰습니다.
+1. **시험 전**에는 대상 호스트 수와 최신 이벤트 시각을 확인합니다. `system.cpu.total.norm.pct`의 15분 평균 급증을 보는 `high_mean`과 `host.name`별 분리는 설정 예입니다. 짧은 급증이 중요하면 더 짧은 버킷과 비교합니다. 제안에 메모리 추정 근거가 없으면 [작업 크기](../03-memory-and-scale/#메모리-상태-읽기)를 먼저 확인합니다.
+2. **실시간 전환 전**에는 시험 구간의 원본 건수와 [작업 통계](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-job-stats)의 입력·처리 건수를 대조합니다. 필드 누락과 순서 오류가 0이어도 수집 전에 빠진 이벤트는 알 수 없습니다. 최근 데이터가 계속 들어오는지 확인하고, 입력이 끊겼다면 전환을 보류합니다.
+3. **정리 전**에는 이번에 만든 시험 작업과 datafeed ID를 실시간 작업 ID와 대조합니다. `ml-agent-scratch`는 시험 작업을 모으는 그룹입니다. 같은 그룹의 다른 시험을 지우지 않도록 이번에 승인한 ID만 정리합니다.
 
-써 보니 사람이 챙길 것이 세 가지 있었습니다.
-
-- 시험용 job은 실시간 job을 만든 뒤에도 남습니다. agent가 정리를 제안하지만, 답하지 않으면 `ml-agent-scratch` group에 그대로 쌓입니다. 분기 점검 끝에 이 group의 job과 datafeed를 지웁니다.
-- 메모리 한도는 추정 없이 정해졌습니다. agent는 실시간 job이 32MB 한도 중 약 27MB를 쓴다고 보고했습니다. 만든 job은 [03](../03-memory-and-scale/#메모리-상태-읽기)처럼 memory status를 다시 봅니다.
-- 데이터가 9월 23일 이후 들어오지 않았는데, 실시간 job을 만들 때 이 점을 짚지 않고 새 데이터가 들어오는 대로 탐지한다고만 했습니다. 대상 index에 최근 데이터가 계속 들어오는지는 위 표의 "데이터 변화" 항목으로 사람이 확인합니다.
-
-alert rule은 요청에서 만들지 말라고 했기 때문에 만들지 않았습니다. 시험이 끝난 뒤 두 job과 datafeed, 대화는 지웠습니다.
+2026년 12월 14일 ECH 9.6.0 시험 뒤 작업과 대화를 삭제했습니다. [12월 20일 같은 실험 접두어로 조회한 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/operating-loop/results/agent-recheck.json)는 0건이었습니다. 당시 처리 건수와 점수는 현재 통계로 재확인할 수 없습니다. 다음 시험에서는 정리 전에 대상 기간, 승인한 ID, 작업 통계와 비교할 원본 건수를 함께 저장하세요.
 
 <span id="미판정이-섞이면-어떤-비율을-봐야-할까"></span>
 
