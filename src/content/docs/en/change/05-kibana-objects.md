@@ -1,7 +1,7 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check version compatibility and referenced IDs before import. Run each rule with its target credentials and connector to verify delivery."
-translatedFrom: ca64e3d2726d4c3e375aa3f2a62d30a41824aa26
+translatedFrom: 5eb59abd024aa092f4477eaa51777e409f836da2
 sidebar:
   label: 05. Kibana objects
   order: 5
