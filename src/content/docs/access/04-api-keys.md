@@ -13,7 +13,7 @@ sidebar:
 담당자가 팀을 옮깁니다. 오늘 그 사람의 API 키를 폐기하면 어떤 수집 작업과 예약 룰이 멈출까요? 키마다 실행 주체와 마지막 사용처를 확인하고, 대체 키로 같은 일을 수행할 수 있는지 시험해야 합니다.
 
 :::note[정정 · 2026년 12월 19일]
-앞서 만료와 무효화가 즉시 반영된다고 썼습니다. 실험에서 확인한 것은 각각 3초 뒤와 27ms 뒤 요청이 거절된 시점입니다. 기본 보존 기간인 7일이 지나면 삭제 대상이 되지만 정확한 삭제 시각은 다릅니다.
+앞서 만료와 무효화가 즉시 반영된다고 썼습니다. 실험에서 확인한 것은 만료 후 요청과 무효화 27ms 뒤 첫 요청이 거절됐다는 점입니다. 만료 후 요청 시각은 초 단위까지만 남았습니다. 기본 보존 기간인 7일이 지나면 삭제 대상이 되지만 정확한 삭제 시각은 다릅니다.
 :::
 
 :::note[기준]
@@ -59,7 +59,7 @@ workflow의 수동 실행과 wait step 재개용 key(`workflow:run`, `workflow:r
 
 | 경우 | 결과 |
 | --- | --- |
-| 만료 시각 3초 뒤 요청 | 401 `unable to authenticate with provided credentials` |
+| [만료 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/access/results/ech-9.5.5.json) 11:38:00.634 UTC, 요청 기록 11:38:03 UTC | 401 `unable to authenticate with provided credentials` |
 | 무효화 직후 첫 요청(27ms 뒤) | 401, 같은 메시지 |
 | 만료된 key의 조회 결과 | `invalidated: false`, 만료 시각만 지남 |
 
