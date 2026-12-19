@@ -1,7 +1,7 @@
 ---
 title: "Does cutting false alarms make a rule better?"
 description: "Count work saved and violations lost when exempting night jobs."
-translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
+translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
 head:
   - tag: script
     attrs:
@@ -71,10 +71,12 @@ A scoped exception removes the scheduled close (A) and approved retry (C). Four 
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Do both job and destination match the exception?"}
-  A -->|Yes| B["Sample suppressed work again"]
-  A -->|No| C["Keep the original alert"]
+  A{"Was there an alert to begin with?"} -->|Yes| D
+  A -->|No| A2["Sample unalerted transfers for misses"]
+  A -->|Unknown| A3["Recover the original alert record"]
+  D{"Do the night account, approved job and destination all match?"} -->|Yes| D1["Suppress and sample for misses"]
+  D -->|No| D2["Keep the original alert"]
+  D -->|Unknown| D3["Verify approval before suppression"]
 ```
 
 Compare alert IDs before and after the change. Review lost violations first, then sample silent transfers against receipts. Roll back an exception that creates a new miss.

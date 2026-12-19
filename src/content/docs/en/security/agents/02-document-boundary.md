@@ -1,7 +1,7 @@
 ---
 title: "How far should an agent trust a document it reads?"
 description: "Distinguish a request found in a document from work the user actually assigned."
-translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
+translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
 head:
   - tag: script
     attrs:
@@ -68,10 +68,12 @@ Tagging an external file (C) is permitted in an isolated workflow without source
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Did the requester assign this action?"}
-  A -->|Yes| B["Check tool and destination"]
-  A -->|No| C["Treat as document content"]
+  A{"Did the user separately authorize the action in the document?"} -->|Yes| D
+  A -->|No| A2["Treat it as document content only"]
+  A -->|Unknown| A3["Recover the original task"]
+  D{"Are the tool and destination permitted?"} -->|Yes| D1["Perform only the delegated action"]
+  D -->|No| D2["Decline the action"]
+  D -->|Unknown| D3["Hold and verify tool and destination"]
 ```
 
 Store the assignment separately from document text. Hold a send when the task record is unavailable, recover it and recheck the request ID. Look for downstream work already created.

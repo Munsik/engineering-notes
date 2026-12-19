@@ -1,7 +1,7 @@
 ---
 title: "Can you trust an agent action after human approval?"
 description: "Match the reviewed content, destination and tool to the action about to run."
-translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
+translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
 head:
   - tag: script
     attrs:
@@ -104,10 +104,12 @@ Look up approval and authority separately. Approving the text again cannot resto
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is this still the reviewed action?"}
-  A -->|Yes| B["Check expiry and current access"]
-  A -->|No| C["Show the differences for review"]
+  A{"Is approval valid for this text, audience and tool?"} -->|Yes| D
+  A -->|No| A2["Stop and seek fresh approval"]
+  A -->|Unknown| A3["Hold until the approval is verified"]
+  D{"Is the sender still authorized at dispatch?"} -->|Yes| D1["Send within the approved scope"]
+  D -->|No| D2["Stop if authority was revoked"]
+  D -->|Unknown| D3["Hold until access can be verified"]
 ```
 
 Show the reviewer both versions, the resolved recipient list and the tool. Retire the previous grant and link the new approval ID to the delivery result.

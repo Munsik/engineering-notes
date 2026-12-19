@@ -1,7 +1,7 @@
 ---
 title: "When should you block an action and when should you investigate?"
 description: "Compare the options available before and after a payment settles."
-translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
+translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
 head:
   - tag: script
     attrs:
@@ -68,10 +68,12 @@ Checking stage alone rejects the emergency (C) and misses the independently conf
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Can this request still be stopped?"}
-  A -->|Yes| B["Deny a violation or hold an uncertain case"]
-  A -->|No| C["Check settlement and recovery"]
+  A{"Can payment still be stopped?"} -->|Yes| D
+  A -->|No| A2["Check settlement and recovery options"]
+  A -->|Unknown| A3["Verify payment status in the ledger"]
+  D{"Is a violation confirmed?"} -->|Yes| D1["Reject now"]
+  D -->|No| D2["Proceed with valid payment"]
+  D -->|Unknown| D3["Hold until evidence is available"]
 ```
 
 Reconcile the current state against settlement records. Ask payments operations about recovery of settled funds and link retries to the original payment ID.

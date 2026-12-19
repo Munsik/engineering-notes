@@ -1,7 +1,7 @@
 ---
 title: "How do you verify least privilege?"
 description: "Use task tests alongside activity history to decide which grants to retain."
-translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
+translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
 head:
   - tag: script
     attrs:
@@ -68,10 +68,12 @@ A redundant grant (C) can be removed on its own. Removing both roles may still b
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Does removal break an approved task?"}
-  A -->|Yes| B["Keep the required scope"]
-  A -->|No| C["Check drills and overlapping roles"]
+  A{"Has the owner approved this access?"} -->|Yes| D
+  A -->|No| A2["Review for removal"]
+  A -->|Unknown| A3["Recover the approval record"]
+  D{"Does removal break a required task or did a drill show a need?"} -->|Yes| D1["Keep only necessary privileges"]
+  D -->|No| D2["Review for removal"]
+  D -->|Unknown| D3["Check test and drill evidence"]
 ```
 
 Remove one grant at a time on a test identity. Exercise both required and prohibited actions. Record the prior role and restore approved access if a required task fails.

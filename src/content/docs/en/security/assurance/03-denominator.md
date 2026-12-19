@@ -1,7 +1,7 @@
 ---
 title: "Can you trust a 95% detection rate?"
-description: "Keep 19 detected cases fixed while accounting for unresolved tests and duplicate alerts."
-translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
+description: "Remove duplicate alerts and see how five tests with missing results change the range of possible detection rates."
+translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
 head:
   - tag: script
     attrs:
@@ -19,7 +19,7 @@ related:
   - security-detection/06-technique-evidence
 ---
 
-A drill report claims 95% detection. Alerts arrived for 19 of 20 reviewed violations. Five further tests were designed as violations but their receipt records are unavailable. What would you report?
+A drill report claims 95% detection. Alerts arrived for 19 of 20 reviewed violations. Five more violation tests ran, but their alert delivery records are unavailable. What would you report?
 
 [Try the cases](#decision-17) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/plan.json)
 
@@ -67,10 +67,11 @@ Including the five pending violation tests (D) brings the denominator to 25. Fiv
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is every violation outcome known?"}
-  A -->|Yes| B["Report distinct test outcomes"]
-  A -->|No| C["Show unknowns and bounds"]
+  A{"Did all 25 violation tests run?"} -->|Yes| D
+  A -->|No| A2["Recount only executed violation tests"]
+  A -->|Unknown| A3["Recover test execution records first"]
+  D{"Are all 25 alert outcomes known?"} -->|Yes| D1["Divide distinct detections by 25"]
+  D -->|No| D2["Report bounds including unknowns, here 76–96%"]
 ```
 
 Join execution and alert IDs by trial. Report the single alert among normal controls (E) separately as a false positive. Resolve each unknown and recompute both counts.

@@ -1,7 +1,7 @@
 ---
 title: "Should a security outage stop the business?"
 description: "Decide which reads may continue and which payments must wait during an approval outage."
-translatedFrom: 52d69c2b6cd99a05beebfeaedd5a1f44676f8e74
+translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
 head:
   - tag: script
     attrs:
@@ -68,10 +68,12 @@ An expired fallback (D) cannot authorize a read. Deny the expired payment at rec
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Is the online decision available?"}
-  A -->|Yes| B["Use the current decision"]
-  A -->|No| C["Permit documented limited reads only"]
+  A{"Did the approval service respond?"} -->|Yes| A1["Apply its allow or deny decision"]
+  A -->|No| D
+  A -->|Unknown| A3["Hold until service status is known"]
+  D{"Is this a balance check with valid fallback proof?"} -->|Yes| D1["Show only the balance"]
+  D -->|No| D2["Hold until approval is available"]
+  D -->|Unknown| D3["Hold and verify fallback proof"]
 ```
 
 Treasury should compare queued and settled IDs before replay. Check the fallback lifetime and fields exposed by reads. Return to the normal path and remove the exception on recovery.

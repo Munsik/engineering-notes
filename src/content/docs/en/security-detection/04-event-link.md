@@ -1,7 +1,7 @@
 ---
 title: "When should you correlate events instead of using one alert?"
 description: "Separate a confirmed violation from a sequence that needs two records."
-translatedFrom: b5de001feddbe55e553fbcc57810e9264b119530
+translatedFrom: 5f05aa5a1e7ddce9e75060b96273d28d5ed008e6
 head:
   - tag: script
     attrs:
@@ -70,10 +70,11 @@ A sequence alone drops the confirmed transfer (A) and defers the violation with 
 
 ```mermaid
 flowchart TD
-  Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Does a single event establish a violation?"}
-  A -->|Yes| B["Investigate direct evidence"]
-  A -->|No| C["Otherwise match job and order"]
+  A{"Does one event establish a violation?"} -->|Yes| A1["Investigate without waiting for more events"]
+  A -->|Not established| D
+  D{"Was the same job sent 0–10 min after the access change?"} -->|Yes| D1["Investigate the sequence"]
+  D -->|No| D2["Exclude from this queue"]
+  D -->|Unknown| D3["Recover job ID and timestamps"]
 ```
 
 Record confirmed violations separately from suspicious sequences. If both fire on a job, combine the investigation and keep both source events.
