@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
+translatedFrom: f198f7313a005110bdfe7144e1af9e9e8dd950df
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -37,14 +37,14 @@ I indexed documents with n numeric fields into one index and recorded how much t
 
 | Fields | Mapping JSON size | Heap estimate increase | First document (with mapping update) | Same document again |
 | --- | --- | --- | --- | --- |
-| 100 | 2.9KB | 117KB | 50ms | 23ms |
-| 1,000 | 27KB | 0.99MB | 130ms | 51ms |
-| 5,000 | 137KB | 4.9MB | 363ms | 171ms |
-| 20,000 | 547KB | 19.5MB | 1,202ms | 640ms |
-| 50,000 | 1.3MB | 48.8MB | 2,764ms | 1,932ms |
+| 100 | 2.8 KiB | 117 KiB | 50ms | 23ms |
+| 1,000 | 27.4 KiB | 1,017 KiB | 130ms | 51ms |
+| 5,000 | 136.8 KiB | 5,017 KiB | 363ms | 171ms |
+| 20,000 | 547.0 KiB | 20,017 KiB | 1,202ms | 640ms |
+| 50,000 | 1,367.3 KiB | 50,017 KiB | 2,764ms | 1,932ms |
 
-- The heap estimate grew by 1,024 bytes per field (mapper). That is a formula, not a measurement. Elasticsearch computes `total_estimated_overhead` per index as the mapper count times 1KiB (source: `IndexService.getNodeMappingStats`). Read this column as the estimate Elasticsearch uses, not as actual heap usage.
-- The estimate applies **per index**. By the same formula, 300 backing indices of 50,000 fields each on a data node come to about 14GB of estimate alone. This test did not check whether actual heap matches that number.
+- The [9.5.5 calculation](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/index/IndexService.java#L368-L374) multiplies the total mapper count by 1,024 bytes. Across [all five inputs](https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/results/exp_a_field_count.json), the increase in KiB equaled the number of numeric fields plus 17. For 100 numeric fields it was 117 KiB. These records do not identify every additional mapper. The estimate does not measure actual heap consumption.
+- The estimate applies **per index**. By the same formula, 300 backing indices of 50,000 fields each on a data node come to about 14 GiB of estimate alone. This test did not check whether actual heap matches that number.
 - The first write includes mapping updates. The gap also includes initialization and refresh effects and excludes propagation across nodes.
 
 <span id="what-happened-when-the-limit-was-raised-cases-from-the-field"></span>

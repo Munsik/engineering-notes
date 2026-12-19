@@ -1,7 +1,7 @@
 ---
 title: "When to force merge an Elasticsearch index"
 description: "Consider force merge only after writes stop. Merging to one segment can temporarily require up to three times the shard size in free space."
-translatedFrom: 9857fec3d51bc083f51f4826c445550f7de40817
+translatedFrom: f198f7313a005110bdfe7144e1af9e9e8dd950df
 sidebar:
   label: 02. Merge and force merge
   order: 2
@@ -94,7 +94,7 @@ Same conditions as the [refresh experiment in 01](../01-segments/#measured-how-r
 
 On `policy-dynamic-ts`, dynamic mapping also created a `keyword` subfield for `message`, so its size is not directly comparable. Compare only merge counts and segment counts. Raw results are in [`results/D_policy.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/D_policy.csv).
 
-- Tiered keeps few segments but rewrites a lot. Indexing 1 million documents rewrote documents 1.82 to 2.46 million times. LogByteSize was around 780,000 in both runs. That is 2.3 to 3.1 times more rewriting and 2.3 to 3 times more time throttled on merge IO. Tiered varied a lot between runs depending on when merges happened; LogByteSize was nearly identical.
+- Compare only `policy-ts-field` with `refresh-1s`. For one million indexed documents, cumulative documents processed by merges were 2,458,193 versus 796,000 in run 1 and 1,822,110 versus 775,188 in run 2. One document can participate in multiple merges. The Tiered counts were 3.09 and 2.35 times the respective LogByteSize counts.
 - LogByteSize collects close to 32 small segments and merges them at once. During indexing the segment count climbed to 40 and dropped to 13. More segments to search, but lower write cost.
 - The dynamic `@timestamp` index behaved like Tiered. 11 to 12 merges, the same pattern as the `ts` index. After a close/open reopened the shard, indexing 600,000 more documents triggered only one merge and segments built up to 51 to 52. Both runs switched to LogByteSize.
 
@@ -175,7 +175,7 @@ The default cap is 5GB for TieredMergePolicy and 100GB for the time-based LogByt
 
 It is also expensive:
 
-- With `max_num_segments=1`, it uses up to three times the shard size on disk.
+- For `max_num_segments=1`, the [force merge API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-forcemerge) warns that the operation can require **free space** up to three times the shard size.
 - A force merge task cannot be cancelled. It keeps running in the background even if the connection drops.
 - Each shard runs in the node's `force_merge` thread pool. The default size is `max(1, allocated processors / 8)`, which was 1 on the 2-vCPU test nodes. `thread_pool.force_merge.size` can raise it, but the documentation calls it an advanced setting to increase gradually while watching the cluster ([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge)).
 
@@ -197,7 +197,7 @@ My reading is that, because the new segment was under 1GB, Lucene repacked the f
 
 The same was measured on another index with one replica (3 segments per copy, 161.6MB primary). The primary peaked at 397.9MB, 2.46 times. Primary plus replica peaked at 720.9MB and ended at 322.9MB. Primary and replica force merge at the same time on their own nodes, so every node holding a copy needs the extra disk (measured).
 
-The 2.46x and 2.96x peaks on the two indices match the documented "up to three times". The peak is brief, so a long monitoring interval can miss it. Plan free space for the peak, not the average.
+The [observed peaks of 2.46 and 2.96 times the starting primary size](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_forcemerge.csv) include the original data. For example, growth from 478.3 MB to 1,416.5 MB adds 938.2 MB. Sampling can miss higher peaks. Do not use this difference as the minimum free space needed to run the operation.
 
 #### Snapshot increments
 

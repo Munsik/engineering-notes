@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: f198f7313a005110bdfe7144e1af9e9e8dd950df
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
@@ -75,7 +75,7 @@ From 9.5, with the cluster setting `data_stream.past_tsdb_index_creation_enabled
 
 ## Storage size
 
-100 minutes of metrics from 200 hosts reporting every 10 seconds (120,000 documents, each with 2 dimensions, 1 gauge and 1 counter) were stored with three index modes and measured after a force merge.
+100 minutes of metrics from 200 hosts reporting every 10 seconds (120,000 documents, each with 2 dimensions, 1 gauge and 1 counter) were stored with three index modes and measured after a force merge. Here MB means 1,000,000 bytes. For [Basic](https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_d_size_basic.json) and [trial](https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_d_size_trial.json), divide the recorded bytes by the document count before rounding.
 
 | Index mode | basic: size | basic: per doc | trial: size | trial: per doc |
 | --- | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ From 9.5, with the cluster setting `data_stream.past_tsdb_index_creation_enabled
 | logsdb | 4.9MB | 41.2B | 3.1MB | 25.8B |
 | time_series | 4.2MB | 35.2B | 2.0MB | 16.7B |
 
-- With trial (Enterprise features included), time_series was about 28% of standard. With basic it was 58%. The difference comes from synthetic `_source`. As with logs, synthetic `_source` silently becomes stored `_source` without a license ([03](../03-storage-footprint/#without-a-license-synthetic-_source-silently-becomes-stored)).
+- Relative to standard under the same license, `time_series` used 58% on Basic and 28% on trial. These records show bytes used without isolating how much each feature saved. Check the actual `_source` mode using the [license comparison in 03](../03-storage-footprint/#without-a-license-synthetic-_source-silently-becomes-stored).
 - Indexing time was similar for all three, 4 to 7 seconds for 120,000 documents.
 - The synthetic data has small, simple documents, so ratios for real integration metrics may differ. Use the ratios only as a reference.
 

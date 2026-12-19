@@ -1,7 +1,7 @@
 ---
 title: "How Lucene segments change inside an Elasticsearch shard"
 description: "A refresh makes new documents searchable. Reclaiming deleted space takes a merge that rewrites the segment and release of references to the old files."
-translatedFrom: 9857fec3d51bc083f51f4826c445550f7de40817
+translatedFrom: f198f7313a005110bdfe7144e1af9e9e8dd950df
 sidebar:
   label: 01. Segment lifecycle
   order: 1
@@ -81,14 +81,14 @@ POST segments-lab-refresh-off/_disk_usage?run_expensive_tasks=true
 
 | Structure | Size | Share | Largest fields |
 | --- | --- | --- | --- |
-| stored fields | 105.2MB | 69% | `_source` 98.3MB, `_id` 6.9MB |
-| inverted index | 31.9MB | 21% | `message` 23.6MB, `_id` 6.5MB |
-| doc values | 8.1MB | 5% | `event.duration`, `@timestamp`, `_seq_no` |
-| points | 6.7MB | 4% | `event.duration` 3.5MB, `@timestamp` 1.9MB |
-| norms | 1.0MB | 1% | `message` |
+| stored fields | 105.3 MiB | 69% | `_source` 98.3 MiB, `_id` 6.9 MiB |
+| inverted index | 32.0 MiB | 21% | `message` 23.6 MiB, `_id` 6.5 MiB |
+| doc values | 8.1 MiB | 5% | `event.duration`, `@timestamp`, `_seq_no` |
+| points | 6.7 MiB | 4% | `event.duration` 3.5 MiB, `@timestamp` 1.9 MiB |
+| norms | 1.0 MiB | 1% | `message` |
 
-In this data the original JSON, `_source`, took two thirds of the total (measured).
-That is why logsdb and synthetic `_source` save so much space. The comparison is in [03. Storage footprint](../03-storage-footprint/).
+The [experiment A record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw.json) reports 160,450,378 bytes in `disk_usage.total_in_bytes`. The shares use that total. The size column divides bytes by 1,048,576 and rounds to one decimal place. Stored fields share compression, so the API estimates each field’s contribution. The 98.3 MiB for `_source` cannot predict the exact space a change will free.
+See [Storage footprint](../03-storage-footprint/) for the same documents indexed under different settings.
 
 ## From one document to search
 
