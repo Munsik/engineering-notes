@@ -1,7 +1,7 @@
 ---
 title: "Should a security outage stop the business?"
 description: "Decide which reads may continue and which payments must wait during an approval outage."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -50,9 +50,11 @@ Follow the approval service when it responds. During an outage, allow only a bal
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Balance checks and payments during an outage
+
+The seven requests cover three outage policies. Compare the balance check and the payment with the same valid fallback evidence.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -66,12 +68,12 @@ An expired fallback (D) cannot authorize a read. Deny the expired payment at rec
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Check the fallback scope and expiry. After recovery, verify approval and check for duplicates before releasing payments." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Decide in advance which operations can continue during an approval outage.**
+**During an approval outage, allow balance checks only within the scope of valid fallback evidence and hold payments.**
 
-In the exercise, valid fallback evidence covered a balance check. It could not authorize a payment.
+Denying all requests blocked the balance check (B). Allowing all requests released the pending payment (C).
 
 List the permitted fields and expiry in the outage procedure. Suspend reads when the evidence expires. After recovery, check for duplicate payments and confirm approval before releasing funds.
 

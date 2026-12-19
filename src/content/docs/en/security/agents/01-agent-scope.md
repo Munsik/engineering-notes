@@ -1,7 +1,7 @@
 ---
 title: "Should an AI agent be allowed to do everything its user can?"
 description: "Check a tool request against both the employee’s access and the task they delegated."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -19,7 +19,7 @@ related:
   - security/data-loss/01-read-vs-send
 ---
 
-A support specialist can email customers. Today the agent was asked to summarize a complaint. After drafting a reply it requests a send. Is the specialist’s mail permission enough?
+A support specialist asks an agent to summarize a complaint. The agent drafts a reply and tries to email the customer. Does the specialist’s permission to send mail cover this task?
 
 [Try the cases](#decision-07) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/07-agent-scope/plan.json)
 
@@ -51,9 +51,11 @@ Before the agent uses a tool, check the employee’s current permissions, the as
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 8 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Permission to summarize or send a reply
+
+Of the eight requests, B and C differ only in whether the assignment authorizes sending a reply.
 
 | Rule | Decisions (8 cases) | Differs from policy |
 | --- | --- | --- |
@@ -67,7 +69,7 @@ Checking only the action passes the wrong customer (D) and late retry (E). Pause
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Check the proposed send against the action, customer and deadline in the assignment." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **If an agent asked to summarize a case tries to send a reply, stop at the send step.**

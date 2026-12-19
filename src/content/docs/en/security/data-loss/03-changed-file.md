@@ -1,7 +1,7 @@
 ---
 title: "Why block a file that was already approved?"
 description: "Compare file contents, recipient and expiry at approval and dispatch."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -50,9 +50,11 @@ Every case once had approval. Require matching content, recipient and unexpired 
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Edited contents and renamed originals
+
+All seven transfers are evaluated just before dispatch. Approval can expire between retries even when the filename, contents and recipient stay the same.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -66,14 +68,14 @@ Content and destination checks still pass the expired retry (E). Recover the evi
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Compare the outgoing contents, recipient and dispatch time with the approval." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Record the reviewed file version on the export approval.**
 
 A name check accepted an edited file under its old name and rejected an unchanged file under a new name.
 
-Check the outgoing copy against the approved version, recipient and expiry. If approval covers content alone, a rename is fine. Send substantive changes back for review.
+Check the outgoing copy against the approved version, recipient and expiry. If the recipient and timing still match and the filename is unrestricted, a rename is fine. Get fresh approval for any change to the contents.
 
 </aside>
 

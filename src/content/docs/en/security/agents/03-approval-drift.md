@@ -1,7 +1,7 @@
 ---
 title: "Can you trust an agent action after human approval?"
 description: "Match the reviewed content, destination and tool to the action about to run."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -54,9 +54,11 @@ This table assumes the executor still has access. Approval binds content, target
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Changes to the approved text and sending tool
+
+All seven requests have an approval on file. The first exercise varies what changed after approval. The follow-up also tests a missing approval.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -102,14 +104,14 @@ Look up approval and authority separately. Approving the text again cannot resto
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Compare the send request with the approval and check the sender’s current permission separately." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Recheck the sender’s authority immediately before dispatch, even after human approval.**
 
-In two tests the approval stayed the same. Revoking the sender’s permission changed the correct decision from allow to deny.
+Two follow-up cases used the same approval. Revoking the sender’s permission changed the correct decision from allow to deny.
 
-Compare the actual text, recipients and tool behavior with the approved request. Deny a revoked grant. If the permission lookup fails, hold the send until it can be verified.
+Get a new approval if the text, recipients or tool behavior changed. Deny the send if the sender lost permission. If the permission lookup fails, hold the send until it can be verified.
 
 </aside>
 

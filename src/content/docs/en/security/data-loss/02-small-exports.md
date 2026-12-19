@@ -1,7 +1,7 @@
 ---
 title: "Is watching for large downloads enough?"
 description: "Compare the largest download with distinct records sent to one recipient during a day."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -50,9 +50,11 @@ Group deliveries by day, user and recipient. Sending the same 30 records four ti
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Records transferred and distinct records exposed
+
+Each of the seven groups covers one sender, recipient and day. We supplied counts deduplicated by record ID. This exercise does not run deduplication on the original records.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -66,12 +68,12 @@ A total of 120 without record IDs (E) leaves overlap unknown. Recovery (F) yield
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="For each sender, recipient and day, count each record ID and version once." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **For repeated small transfers, count distinct records delivered to each recipient.**
 
-Four batches of 30 can expose 120 distinct records or just 30 if each batch repeats the first.
+Four batches of 30 exposed 120 distinct records in one case and just 30 in another. If record IDs are missing, recover them before estimating overlap.
 
 Deduplicate by record ID and version for each sender, recipient and day. If a single sensitive record could cause serious harm, investigate even below the volume threshold.
 

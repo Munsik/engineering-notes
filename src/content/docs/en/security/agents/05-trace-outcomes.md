@@ -1,7 +1,7 @@
 ---
 title: "How far can you trace an AI agent’s work?"
 description: "Match an agent’s completion claim to the tool response and business ledger."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -50,9 +50,11 @@ Link the request, actor and tool call to the same business operation. Require ex
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 7 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Different refund counts after identical success messages
+
+For these seven requests, proof of a single posting requires exactly one linked ledger entry. The exercise does not verify amounts or credit to the customer.
 
 | Rule | Decisions (7 cases) | Differs from policy |
 | --- | --- | --- |
@@ -66,14 +68,14 @@ The lost reply (D) has neither intermediate signal but one linked refund. A miss
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Before retrying, look up posted amounts, refund counts and pending work by request ID." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Before retrying a refund, check the count and amount already posted for that request ID.**
 
-The agent and tool both reported success in three tests. The ledger showed zero, one and two refunds respectively.
+The agent and tool both reported success. The ledger showed 1 refund for the normal request (A), 0 for the pending request (B) and 2 after a duplicate retry (C).
 
-With no entry, check for pending work. Match a single entry to the approved amount. For two entries, stop retries and request a correction. Confirm customer credit separately with the payment provider.
+If the ledger is unavailable, hold the retry. If it shows zero entries, check for pending work. Match a single entry to the approved amount. For two entries, stop retries and request a correction. Confirm customer credit separately with the payment provider.
 
 </aside>
 

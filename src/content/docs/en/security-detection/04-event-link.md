@@ -1,7 +1,7 @@
 ---
 title: "When should you correlate events instead of using one alert?"
 description: "Separate a confirmed violation from a sequence that needs two records."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -19,7 +19,7 @@ related:
   - security-detection/02-path-length
 ---
 
-An unapproved send disappears from the alert queue because a preceding read is missing. In another case a role changed just before a transfer. When should one record suffice, and when should two be linked?
+One transfer was clearly unauthorized, but there is no record of a prior permission change. Another followed a change and its approval is unclear. Which investigation depends on linking the two events?
 
 [Try the cases](#decision-08) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/plan.json)
 
@@ -29,7 +29,7 @@ An unapproved send disappears from the alert queue because a preceding read is m
 
 **Does a single event establish a violation?**
 
-Investigate a confirmed violation immediately. Otherwise check whether the same job sent data 0 to 10 minutes after a permission change. Both endpoints count. A negative gap means the send came first.
+Investigate a confirmed violation immediately. Otherwise check whether the same job sent data 0 to 10 minutes after a permission change. Both endpoints count. A negative gap means the send came first. In the same-minute case (I), the change came first by assumption. Minute timestamps alone cannot establish that order.
 
 <div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
 
@@ -52,9 +52,11 @@ Investigate a confirmed violation immediately. Otherwise check whether the same 
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 9 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Timing and order of the grant and transfer
+
+Of the nine transfers, B and C differ only by one minute in the gap between the permission change and the send.
 
 | Rule | Decisions (9 cases) | Differs from policy |
 | --- | --- | --- |
@@ -68,7 +70,7 @@ A sequence alone drops the confirmed transfer (A) and defers the violation with 
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Check the transfer for direct evidence first. To link a change, verify the job ID and event order." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Open an investigation when one record establishes a violation.**

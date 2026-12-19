@@ -1,7 +1,7 @@
 ---
 title: "What does a second security control actually add?"
 description: "Count the routes a second control adds and the ones both controls miss."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -55,9 +55,11 @@ All eight transfers in this first exercise must be blocked. Count each request I
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 8 synthetic cases. Read each row separately. The last column compares each rule with expected combined behavior. Every pass is a missed block.
+## Shared and additional blocks
+
+All eight transfers should be blocked. The last column shows differences from expected combined behavior. A shared miss can therefore be absent from that column.
 
 | Rule | Decisions (8 cases) | Differs from combined behavior |
 | --- | --- | --- |
@@ -65,7 +67,7 @@ Each rule ran on the same 8 synthetic cases. Read each row separately. The last 
 | Second only | Blocked 3 · Passed through 4 · Unresolved 1 | C |
 | Either control | Blocked 4 · Passed through 3 · Unresolved 1 | None |
 
-Both controls stop the web request (A) and scheduled send (B). The legacy route (C) is unique to the first control and the new route (D) to the second. That gives four distinct confirmed blocks. Adding the second control contributes one.
+Both controls stop the web request (A) and scheduled send (B). The legacy route (C) is unique to the first control and the new route (D) to the second. The model predicts four distinct blocks. Adding the second control contributes one.
 
 During the outage (E), both match conditions hold but the retry passes. Withhold credit for a missing second record (G). In the recovered example (H) neither control stopped the request.
 
@@ -105,14 +107,14 @@ In the follow-up, weigh the loss avoided in C against disruption in F and operat
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="Deduplicate by request ID and separate additional violations blocked from legitimate transfers interrupted." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**When evaluating a second control, count the cost of newly blocked legitimate work.**
+**Include interrupted business in the cost of adding a second control.**
 
-In the follow-up test it blocked one additional violation and one legitimate transfer. One violation still had an unknown outcome.
+In the follow-up it blocked 1 additional violation out of 6 and 1 of 2 legitimate transfers. A missing record left the outcome of 1 violation unresolved.
 
-Compare the harm avoided with the cost of interrupting legitimate work. One severe loss may justify deployment. If the route is being retired, rerun the comparison on the remaining routes.
+Match both logs by request ID and recover the missing entry. Ask the business owner whether the additional loss avoided would outweigh disruption and operating costs. Retest if the routes change.
 
 </aside>
 

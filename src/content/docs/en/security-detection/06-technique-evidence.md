@@ -1,7 +1,7 @@
 ---
 title: "Do more ATT&CK mappings mean broader detection coverage?"
-description: "Separate technique labels from tested behaviors that produced delivered alerts."
-translatedFrom: 037f4b9b70915cce7d22a78a54418672bd409b20
+description: "Report technique mappings, test runs, rule matches and confirmed alert delivery separately."
+translatedFrom: 8fb71d5b2314791b4e0e1039026b6b33414fe7df
 head:
   - tag: script
     attrs:
@@ -19,17 +19,17 @@ related:
   - security-detection/05-alert-exceptions
 ---
 
-Two rules label the same behavior with different techniques. A third has no label but sends the right alert to the analyst. Which behavior still needs a test?
+Your team is preparing a detection report. One behavior has several technique labels and another has none. What evidence tells you whether an alert actually reached an analyst?
 
 [Try the cases](#decision-16) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/plan.json)
 
 ## Conditions for the exercise
 
-<section id="decision-16" data-reasons="{&quot;A&quot;:&quot;The rule matched and the team received the alert.&quot;,&quot;B&quot;:&quot;Three technique labels did not produce a rule match in the test.&quot;,&quot;C&quot;:&quot;The test alert arrived even without a technique label.&quot;,&quot;D&quot;:&quot;Run the test before drawing a conclusion.&quot;,&quot;E&quot;:&quot;The rule matched but the alert never arrived.&quot;,&quot;F&quot;:&quot;Recover the receipt for the retry.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;]}" data-methods="[&quot;Any label&quot;, &quot;Rule hit&quot;, &quot;Console receipt&quot;]" data-outcomes="[&quot;Verified&quot;, &quot;Failed&quot;, &quot;Unresolved&quot;]" data-start="1">
+<section id="decision-16" data-reasons="{&quot;A&quot;:&quot;The rule matched and the team received the alert.&quot;,&quot;B&quot;:&quot;The test had three technique labels, but the rule did not match.&quot;,&quot;C&quot;:&quot;The test alert arrived even without a technique label.&quot;,&quot;D&quot;:&quot;Run the test before drawing a conclusion.&quot;,&quot;E&quot;:&quot;The rule matched but the alert never arrived.&quot;,&quot;F&quot;:&quot;Recover the receipt for the retry.&quot;}" data-decisions="{&quot;A&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;], &quot;D&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;1&quot;, &quot;?&quot;]}" data-methods="[&quot;Any label&quot;, &quot;Rule hit&quot;, &quot;Console receipt&quot;]" data-outcomes="[&quot;Verified&quot;, &quot;Failed&quot;, &quot;Unresolved&quot;]" data-start="1">
 
 **Was the behavior tested?**
 
-An ATT&CK mapping links a rule to a technique. For each of six defensive tests, check that the test ran, the rule responded correctly and the alert reached the team. No attack technique was executed or product performance measured.
+An ATT&CK mapping links a rule to a technique. For each of six planned tests, check that the test ran, the rule responded correctly and the alert reached the team. No attack technique was executed or product performance measured.
 
 <div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
 
@@ -49,9 +49,11 @@ An ATT&CK mapping links a rule to a technique. For each of six defensive tests, 
 
 </section>
 
-## What changed
+<span id="what-changed"></span>
 
-Each rule ran on the same 6 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+## Technique labels and alerts received by analysts
+
+Of the six planned behaviors, the restore test (D) never ran and the retry (F) lacks a receipt. Neither establishes a delivery failure.
 
 | Rule | Decisions (6 cases) | Differs from policy |
 | --- | --- | --- |
@@ -65,14 +67,14 @@ The rule missed transfer B. Delivery failed after a hit in E. Restore D was neve
 
 ## Applying the decision
 
-<aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
+<aside id="key-takeaway" data-next="For each test ID, identify the last verified step from execution through rule evaluation to alert delivery." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Give confirmed alert delivery its own place on the coverage dashboard.**
+**Report how many planned behaviors produced an alert that reached an analyst.**
 
-The exercise had 8 ATT&CK mappings. Only 2 of 6 tested behaviors produced a confirmed alert at the SOC, including one unmapped behavior.
+The exercise lists 8 mappings across 6 behaviors. It marks 5 tests as run and confirms alert delivery for 2 of those 5. One had no mapping.
 
-Attach an alert ID to each successful test. Check detection logic if no alert was generated and the delivery path if it never arrived. If only the mapping is missing, update the documentation.
+Match rule results to delivery records by test ID. Fix and retest the missed rule match and the delivery failure separately. Schedule the test that never ran. Recover the missing receipt before classifying the retry.
 
 </aside>
 
@@ -86,7 +88,7 @@ flowchart TD
   D -->|Unknown| D3["Recover alert delivery records"]
 ```
 
-Detection engineers record inputs and expected hits per behavior. Analysts supply console IDs. Retest working routes after repairing delivery.
+Include the previously successful grant change (A) in the retest to check that the delivery fix preserved existing alerts.
 
 For documentation, begin with the unlabeled behavior (C). For alert delivery, repair missed hits and failed delivery first. These six cases do not represent the ATT&CK universe.
 
