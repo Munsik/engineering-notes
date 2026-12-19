@@ -39,6 +39,8 @@ sidebar:
 
 두 회차의 상태와 건수가 같았습니다. **미할당 수가 둘 다 1**이어도 결과가 다릅니다. [index별 health](https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status)에서 활성 primary부터 확인하세요. 503은 0건으로 집계하면 안 됩니다. 재합류와 할당 복원 뒤에는 모두 800건이었습니다. 같은 디스크로 돌아온 경우라 영구 유실을 검증하지는 못했습니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
+검색이 200을 반환해도 전체 건수인지 확인해야 합니다. [검색 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)는 샤드 실패 시 부분 결과를 돌려줄 수 있습니다. 전수 대조에서는 `allow_partial_search_results=false`와 `track_total_hits: true`를 사용하고, `timed_out`, `_shards.failed`, `hits.total.relation`을 확인하세요. 실패한 조회는 누락 건수 계산에서 제외하고 복구 후 같은 조건으로 다시 실행하세요.
+
 ## 읽는 순서
 
 ```mermaid

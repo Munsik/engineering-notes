@@ -57,7 +57,9 @@ For 40 minutes I wrote `latency_ms` for three hosts every 15 seconds and injecte
 | T+34 to 40 | host-a stays at 400 ms |
 | After T+40 | The collector stops, so no host sends data |
 
-Every rule runs every minute with the same condition: "average `latency_ms` over the last minute above 200, per `host.name`". Only the settings differ.
+I scheduled four custom threshold rules to check every minute whether the previous minute’s average `latency_ms` exceeded 200 for each host. The two ES query rules below test missing data and execution failure separately.
+
+Compare scheduled and actual run times. [Classic Alerting](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-alerting-production-considerations) schedules recurring checks and separate tasks for actions. If ingestion is prompt but checks start late, inspect the [Task Manager](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-task-manager-scaling-considerations) backlog and scheduling delays. Production deployments require at least one replica of the `.kibana_task_manager` index.
 
 | Rule | Type | Difference |
 | --- | --- | --- |

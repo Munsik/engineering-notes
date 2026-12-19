@@ -170,7 +170,9 @@ In GenAI Settings, under Agent Builder Traces, you can install the `[Elastic] Ag
 
 ![Top of the Agent Builder Overview dashboard. It shows 3,255,634 input tokens, 66,821 output tokens, 487 LLM requests, and token trends by model.](../../../../assets/search/agent-traces-dashboard-tokens.jpg)
 
-The dashboard recorded 487 model requests, 25 more than the 462 chat spans in the three-day query. The windows differ, so the gap cannot be attributed to the error tests alone. The 20 remaining log records across four trace IDs cannot reconstruct the 25 calls. Save the query bounds and a call ID for each request before removing the trace stream. For the dashboard’s 150 conversations, latency averaged 6.40 seconds, with a p95 of 8.05 seconds and a maximum of 49.40 seconds.
+The dashboard counted 487 model requests. Latency across 150 conversations averaged 6.40 seconds, with p95 at 8.05 seconds and a maximum of 49.40 seconds. The 462 chat spans above cover a different window. Only 20 log records across four trace IDs remain. Subtracting the totals cannot measure missing calls.
+
+A [separate ES\|QL test](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/correlation) checked the counting method on seven synthetic records. Over the first three minutes both streams counted three events, yet A contained x, y, z and B contained x, x, z. Extending the window by one minute included B’s y at the earlier boundary, bringing B to four. Reversing the order gave the same result. These are synthetic events. For actual calls, align the start-inclusive, end-exclusive interval and compare the frequency of each corresponding call ID.
 
 ![The Agent Execution and Tool areas of the same dashboard. Agents appear as hashes starting with custom-, and the tool panel shows 2 errors out of 186 tool spans, a 98.9% success rate.](../../../../assets/search/agent-traces-dashboard-agent-tool.jpg)
 

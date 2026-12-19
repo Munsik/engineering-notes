@@ -155,6 +155,8 @@ GET logs-app-*/_search
 
 [Composite](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-composite-aggregation) returned 3, 3, 2 and then 0 buckets on each pass. Coverage was 8/8 both times. Use terms for the leaders. For an inventory, page with the returned `after_key`. This small test measures completeness only. It cannot establish heap or latency savings at high cardinality. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-aggregation.json)
 
+Start with the [general recommendations](https://www.elastic.co/docs/deploy-manage/production-guidance/general-recommendations) and decide how many results a reader needs. If a page displays 20 hits and discards thousands, reduce `size` first. For very large documents, consider splitting content into units users can search and read independently.
+
 **For deep pagination**, use a point in time (PIT) with `search_after`. The official documentation no longer recommends scroll for deep pagination ([Paginate search results](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results)).
 
 ```console

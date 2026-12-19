@@ -42,6 +42,8 @@ sidebar:
 
 Elasticsearch의 `access_granted`는 해당 작업을 수행할 권한이 있었다는 뜻입니다. Kibana에서 대시보드 같은 저장 객체를 읽은 기록과 대조해도 어떤 문서가 검색 응답에 포함됐는지는 알 수 없습니다. 특정 문서가 반환됐는지 확인하려면 같은 요청의 응답에서 문서 ID를 대조하세요. 응답에 포함됐더라도 사용자가 화면에서 읽었다는 증거는 별도로 필요합니다.
 
+[별도 시험](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/correlation)에서는 Elasticsearch 9.6.0 trial 단일 노드에 문서 7건을 넣었습니다. ID 0을 찾으면 한 건, 없는 ID 9를 찾으면 0건이었습니다. 두 검색 모두 허용 이벤트가 두 건씩 남았습니다. 요청 순서를 뒤집어도 같았습니다. 이 숫자는 샤드가 하나인 이번 구성에서 관측한 값입니다.
+
 ## 켜는 방법
 
 | 버전 | Elasticsearch | Kibana |
@@ -152,7 +154,9 @@ FROM logs-elasticsearch.audit-*
 | SORT @timestamp DESC
 ```
 
-아래 쿼리는 변경한 사람을 감사 이벤트에 직접 기록하는 옵션이 꺼져 있고, 사용자 변경 이벤트에서 대상 이름이 `user.name`으로 옮겨진 경우를 가정합니다. 역할 이름처럼 처리 과정에서 사라지는 값은 `message`에 원문이 남았는지 확인하세요. 9.6부터 `xpack.security.audit.logfile.events.emit_security_config_change_actor`를 켜면 들어가고, 기본값은 `false`입니다([Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events)). 이 옵션을 켜면 원본의 행위자와 변경 대상을 구분하고, 수집 후 어느 필드에 각각 남았는지 확인한 뒤 쿼리를 조정하세요. 변경한 사람은 같은 `request.id`를 가진 `access_granted` event에서 찾습니다. 요청 ID가 빠진 기록은 위 쿼리로 따로 확인하세요. 같은 요청에 행위자 후보가 여럿이면 이 집계만으로 한 사람을 지목할 수 없습니다.
+[9.6부터](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events) `xpack.security.audit.logfile.events.emit_security_config_change_actor`로 변경 주체를 기록할 수 있습니다. 9.6.0 시험 두 번 모두 기본 설정과 명시적인 `false`에서는 원본 `put_role`에 `user.name`이 없었습니다. `true`일 때만 변경한 계정이 들어갔습니다. 대상은 세 조건 모두 `put.role.name`으로 구분됐습니다.
+
+아래 쿼리는 이 옵션을 끄고 사용자 변경 대상이 수집 뒤 `user.name`에 남는 경우를 가정합니다. 원본과 수집한 한 건을 비교해 변경한 사람과 대상이 어느 필드에 남았는지 확인하세요. 같은 `request.id`의 `access_granted`에서 변경한 계정을 찾되, ID가 없거나 후보가 여럿이면 이 집계만으로 한 사람을 지목하지 마세요.
 
 ```sql
 // 권한 변경과 변경한 사람(request.id로 묶기)
@@ -207,7 +211,7 @@ FROM logs-elasticsearch.audit-*
 
 **감사 기록에서 검색 허용과 문서 반환을 구분하세요.**
 
-두 회차 모두 20번째 요청에 허용 이벤트가 두 건 남았지만, 검색 응답은 문서 한 건이었습니다. 같은 요청의 응답에서 문서 ID를 확인할 수 없다면 반환 여부를 미확인으로 남기세요. 권한 변경은 별도로 시험하세요. 요청 ID가 비어 있는 기록끼리 연결하면 무관한 사용자가 변경자로 보일 수 있습니다.
+검색 결과가 0건일 때도 한 건일 때도 허용 이벤트가 두 건씩 남았습니다. 같은 요청의 응답에서 문서 ID를 대조할 수 없다면 반환 여부를 미확인으로 남기세요. 권한 변경은 요청 ID로 연결하되, ID가 비어 있는 두 기록을 같은 작업으로 묶지 마세요.
 
 </aside>
 

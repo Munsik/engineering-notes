@@ -39,7 +39,13 @@ for r in (1,2):
     packet = read(f'replay/results/udp-{r}-stop-500.json')
     assert packet['sent']['n'] == packet['distinct'] == 4000
     assert not packet['sent']['errors'] and packet['stored']-packet['distinct'] == (0 if r==1 else 130)
-    in_both('ingest/03', f"{packet['stored']:,}")
+    # The original shutdown remains in the historical archive. The published
+    # comparison uses the separate, controlled response-delay experiments.
+    for arm in ('normal', 'delay', 'stable'):
+        delivery = read(f'editorial-103/delivery/ack/{arm}-{r}.json')
+        assert delivery['count'] == (4130 if arm == 'delay' else 4000)
+        assert delivery['unique_messages'] == 4000
+        in_both('ingest/03', f"{delivery['count']:,} / {delivery['unique_messages']:,}")
     for mode in ('pair','stop'):
         record=read(f'replay/results/udp-{r}-{mode}-8000.json')
         assert record['sent']['n']==64000

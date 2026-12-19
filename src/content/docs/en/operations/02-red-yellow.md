@@ -36,6 +36,8 @@ A local 9.6.0 cluster had one master and data nodes A and B. Both indices had on
 
 Both runs agreed. **Each index had one unassigned shard.** Check active primaries in [per-index health](https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status) first. A 503 must never be counted as zero documents. Both returned 800 after recovery. B retained its disk, so permanent loss was outside this test. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
+Even a 200 response can contain partial results after a shard failure. For reconciliation, use the [search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) with `allow_partial_search_results=false` and `track_total_hits: true`. Check `timed_out`, `_shards.failed` and `hits.total.relation`. Exclude failed searches from loss calculations and rerun them with the same bounds after recovery.
+
 ## Reading order
 
 ```mermaid

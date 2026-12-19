@@ -60,7 +60,9 @@ flowchart LR
 | T+34에서 40 | host-a가 400ms로 계속 높음 |
 | T+40 이후 | 수집기가 멈춰 모든 host의 데이터가 끊김 |
 
-rule은 1분마다 실행되고, 조건은 모두 "최근 1분 평균 `latency_ms`가 200 초과, `host.name`별"입니다. 설정만 다르게 했습니다.
+네 개의 custom threshold 규칙은 1분마다 호스트별 최근 1분의 평균 `latency_ms`가 200을 넘는지 확인하도록 설정했습니다. 아래 두 ES query 규칙은 데이터 누락과 실행 실패를 확인하는 별도 조건입니다.
+
+설정한 주기와 실제 실행 시각을 대조하세요. [Classic Alerting](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-alerting-production-considerations)은 반복되는 규칙 확인과 알림을 보낼 때 생기는 작업이 다릅니다. 수집 지연이 작아도 실행이 늦다면 [Task Manager](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-task-manager-scaling-considerations)의 작업 적체와 실행 지연을 확인하세요. 운영에서는 `.kibana_task_manager` 인덱스의 복제본이 최소 한 개 필요합니다.
 
 | rule | 종류 | 다른 설정 |
 | --- | --- | --- |

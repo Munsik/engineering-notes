@@ -124,8 +124,8 @@ Kibana는 connector의 비밀번호와 token, rule의 API key 같은 민감한 �
 
 변경 관리에서 이 key가 중요한 이유는 이렇습니다.
 
-- 여러 Kibana 인스턴스가 같은 Elasticsearch를 쓰면 모든 인스턴스의 key가 같아야 합니다. 다르면 한 인스턴스가 암호화한 값을 다른 인스턴스가 읽지 못합니다.
-- Kibana를 새 서버로 옮기거나 다시 설치할 때 key를 잃으면, 그 key로 암호화한 connector와 rule의 secret을 복구할 방법이 없습니다. 모든 connector를 다시 만들어야 합니다.
+- 같은 배포의 자체 관리 Kibana 인스턴스는 저장 객체 암호화 키와 이전 키 목록, 세션·인증 설정, 보고서 암호화 키가 일치해야 합니다. 다르면 다른 인스턴스로 넘어갈 때 세션이 끊기거나 저장된 값을 읽지 못할 수 있습니다. 파일 로그를 쓰면 인스턴스마다 파일을 구분하세요. ECH·ECE·ECK에서는 같은 배포 안의 설정을 오케스트레이터가 적용합니다([Kibana 고가용성](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-load-balance-traffic)).
+- 이전 키를 잃으면 그 키로 암호화한 값을 해독할 수 없습니다. 사용할 수 있는 키와 백업을 먼저 확인하고 복구할 수 없는 secret은 다시 입력한 뒤 연결을 시험하세요.
 - key를 바꿀 때는 새 key를 `encryptionKey`에 넣고, 이전 key를 `xpack.encryptedSavedObjects.keyRotation.decryptionOnlyKeys`에 남깁니다. Kibana는 이전 key를 암호화에는 쓰지 않고 기존 객체를 읽을 때만 씁니다.
 
 key는 비밀 관리 도구에 두고, `kibana.yml`을 Git에 둘 때는 값 대신 환경 변수나 keystore를 참조하게 합니다. ECH에서는 이 설정을 사용자가 정하지 않습니다.

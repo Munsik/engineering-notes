@@ -22,6 +22,8 @@ dashboard는 느린데 클러스터 평균 CPU는 낮습니다. 같은 시간에
 
 ## 범위부터 구분한다
 
+느린 패널의 **Inspect**에서 Elasticsearch에 보낸 요청과 시간을 확인하세요. 같은 요청을 직접 실행해도 느리면 [Elasticsearch 성능 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance)에 따라 해당 검색과 노드의 부하를 추적합니다. 검색은 빠른데 화면만 느리다면 [Kibana 트래픽 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-traffic-scaling-considerations)을 참고해 동시 사용자와 백그라운드 작업이 겹친 시간부터 확인합니다.
+
 아래 순서는 제가 쓰는 방법입니다. 앞 단계에서 범위가 좁혀지면 그 범위의 절로 바로 갑니다.
 
 ```mermaid

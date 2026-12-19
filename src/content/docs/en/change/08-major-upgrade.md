@@ -106,13 +106,15 @@ The `GET _migration/deprecations` response is split into `cluster_settings`, `no
 | Item | What to check |
 | --- | --- |
 | Plugins | Whether plugins exist for the target version ([07](../07-cluster-config/#plugins)) |
-| Kibana memory | For Platinum and Enterprise, give Kibana instances at least 2GB before 9.x. Without it, features such as detection rules, reporting, workflows and Agent Builder can stop |
+| Kibana memory | [Memory guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-configure-memory) recommends at least 2 GB per instance for Platinum and Enterprise. In ECH and ECE, resize the deployment and leave the Node.js heap override unset |
 | Monitoring cluster | Upgrade it before the production cluster. It must be on the same or a newer version than the clusters it monitors |
 | Remote clusters | Cross-cluster search: 9.x can only search the previous minor, the same version, or a newer minor of the same major. 8.19 can search any 9.x remote, but 9.x cannot search an 8.19 remote, so upgrade the remote clusters first and the cluster that runs the search last ([CCS supported configurations](https://www.elastic.co/docs/explore-analyze/cross-cluster-search#ccs-supported-configurations)). CCR: the follower must be on the same or a newer version |
 | ML jobs | To reduce load during the upgrade, close them and reopen afterward (optional) |
 | Managed assets | No modified managed templates, pipelines or ILM policies, and whether you are affected by the policy name change in 9.3 ([03](../03-managed-assets/#checks-before-upgrading)). If you are going to 9.6 or later, whether the lifecycle switch for metrics data streams applies ([03](../03-managed-assets/#when-upgrades-change-definitions)) |
 | Integrations | Integrations that upgrade automatically, and index mode changes |
 | Kibana disk | Free space of at least twice the size of `.kibana` and `.kibana_task_manager` |
+
+Follow the [Kibana production guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-in-production-environments) and avoid running mixed Kibana versions during a self-managed upgrade. Test report generation even if dashboards load. [PDF and PNG reporting](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-reporting-production-considerations) runs Chromium on the server, so check OS dependencies and sandbox support.
 
 ### Known issues in 9.x
 

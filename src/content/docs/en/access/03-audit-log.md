@@ -39,6 +39,8 @@ The two are enabled separately and recorded separately.
 
 Elasticsearch records `access_granted` when the user has permission to attempt the action. A Kibana saved object read can identify a dashboard, but neither event lists the documents returned by a search. To establish that a particular document was returned, match its ID to the response for that request. Even that does not establish that a person read it.
 
+In a [separate trial](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/correlation), I indexed seven documents on one Elasticsearch 9.6.0 trial node. ID 0 returned one hit and ID 9 returned none. Both searches produced two grant events each, even with the order reversed. This event count applies to the single-shard setup tested here.
+
 ## How to enable it
 
 | Version | Elasticsearch | Kibana |
@@ -149,7 +151,9 @@ FROM logs-elasticsearch.audit-*
 | SORT @timestamp DESC
 ```
 
-The query below assumes actor attribution is off and the pipeline maps the target of a user change to `user.name`. For fields dropped by the pipeline, such as role details, check whether `message` retains the original event. From 9.6, `xpack.security.audit.logfile.events.emit_security_config_change_actor` adds it, and it defaults to `false` ([Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events)). If you enable it, identify the actor and target in the original record, check how the pipeline stores each one and adjust the query before using it. Find the person in the `access_granted` event with the same `request.id`. Review missing IDs separately with the preceding query. If several actors appear under a request, this aggregation cannot establish which one made the change.
+[Starting in 9.6](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events), `xpack.security.audit.logfile.events.emit_security_config_change_actor` controls actor attribution. In both 9.6.0 trials the raw `put_role` event omitted `user.name` under the default and explicit `false`. Only `true` recorded the acting account. All three conditions identified the target in `put.role.name`.
+
+The query below assumes attribution is off and the pipeline maps a user change target to `user.name`. Compare a raw record with its ingested copy to locate the actor and target. Look for the acting account in `access_granted` with the same `request.id`. A missing ID or several candidates leaves attribution unresolved.
 
 ```sql
 // Permission changes and who made them (grouped by request.id)
@@ -204,7 +208,7 @@ Turn this query into a rule. How to keep alerting rules from failing quietly is 
 
 **Distinguish permission to search from evidence that a document was returned.**
 
-In both runs, request 20 produced two grant events and returned one document. If you cannot check the document ID in the response for that request, leave the result unconfirmed. Test permission changes separately. Joining records with missing request IDs can attribute a change to the wrong person.
+A search returning no hits and one returning a single document each generated two grants. Leave delivery unconfirmed unless the document ID appears in that request’s response. For permission changes, join by request ID and keep records with missing IDs separate.
 
 </aside>
 

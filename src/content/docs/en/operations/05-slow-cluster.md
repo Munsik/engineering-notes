@@ -19,6 +19,8 @@ A dashboard slows down while average cluster CPU stays low. Is one node queuing 
 
 ## Start with the scope
 
+Open **Inspect** on the slow panel and check the Elasticsearch request and timing. If the same request is slow on its own, follow the [Elasticsearch performance guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance) to trace the search and node load. If the search is fast but the page lags, use the [Kibana traffic guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-traffic-scaling-considerations) to check when interactive use overlaps with background work.
+
 This is the order I use. Once an earlier step narrows the scope, go straight to the section for it.
 
 ```mermaid

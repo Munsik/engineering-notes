@@ -45,3 +45,16 @@ for r in (0,2):
     assert len(items)==384 and items[ceil(.95*len(items))-1] == 4
     assert median(elapsed) == (37 if r==0 else 34)
     print('replicas',r,'batch ms',elapsed,'p95',items[ceil(.95*len(items))-1])
+
+# Check the two translations against the observed timings and placement.
+replica_queries = sum(sum(y-x for x,y in zip(start[2:],end[2:])) for start,end in q['counters'])
+assert replica_queries == 258
+docs = p.parents[2]/'src/content/docs'
+for lang in ('', 'en'):
+    article = (docs/lang/'data/04-shards-and-bulk.md').read_text()
+    for count, series in times.items():
+        durations = ' / '.join(map(str,series))
+        rate = median(20000000/ms for ms in series)
+        assert f'| {durations} | {rate:,.0f} |' in article
+    assert all(str(n) in article for n in (replica_queries,384-replica_queries))
+    assert all(f'{ms}ms' in article.replace(' ms','ms') for ms in (37,34,4))

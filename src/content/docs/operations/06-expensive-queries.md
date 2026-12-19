@@ -158,6 +158,8 @@ GET logs-app-*/_search
 
 [composite](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-composite-aggregation)는 매번 3 → 3 → 2 → 0개로 끝났습니다. 중복을 뺀 키가 8/8로 두 번 모두 100%였습니다. 상위 항목만 보면 terms로 충분합니다. 전수 대조라면 응답의 `after_key`를 그대로 써서 다음 페이지를 받습니다. 이 작은 실험으로 대규모 집계의 속도나 heap 절감량까지 판단할 수는 없습니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-aggregation.json)
 
+[일반 운영 권고](https://www.elastic.co/docs/deploy-manage/production-guidance/general-recommendations)에 따라 먼저 사용자가 실제로 읽을 결과 수를 정하세요. 한 화면에 20건을 보여 주려는데 수천 건을 가져온 뒤 버린다면 요청의 `size`부터 줄이세요. 문서 하나가 지나치게 크면 검색하고 보여 줄 단위로 분리할 수 있는지 검토하세요.
+
 **깊은 페이지**는 point in time(PIT)과 `search_after`를 씁니다. 공식 문서는 깊은 페이지에 scroll을 더 이상 권하지 않습니다([Paginate search results](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results)).
 
 ```console

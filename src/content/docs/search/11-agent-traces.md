@@ -177,7 +177,9 @@ GenAI Settings의 Agent Builder Traces에서 space마다 `[Elastic] Agent Builde
 
 ![Agent Builder Overview dashboard 위쪽. 입력 토큰 3,255,634, 출력 66,821, LLM 요청 487건과 모델별 토큰 추이가 보입니다.](../../../assets/search/agent-traces-dashboard-tokens.jpg)
 
-dashboard의 모델 요청 수는 487건이었습니다. 앞의 3일 조회 조건에서 센 chat span 462건과 25건 차이가 납니다. 두 집계의 조회 구간이 달라 차이 전체를 오류 시험에 귀속할 수 없습니다. 남은 로그는 trace ID 4개에 걸친 20건입니다. 이 로그로는 차이 25건을 복원할 수 없습니다. trace 스트림을 정리하기 전에 조회 구간과 요청별 호출 ID를 남겨 두세요. dashboard에서 대화 150건의 처리 시간은 평균 6.40초, p95 8.05초, 최대 49.40초였습니다.
+대시보드의 모델 요청은 487건이었습니다. 대화 150건의 처리 시간은 평균 6.40초, p95 8.05초, 최대 49.40초였습니다. 앞의 chat span 462건과는 조회 기간이 다릅니다. 남은 로그 20건의 trace ID는 4개뿐이라 두 수를 빼서 누락 건수를 구할 수 없습니다.
+
+[별도의 ES\|QL 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/correlation)에서 합성 기록 7건으로 집계 방법을 확인했습니다. 처음 3분간 양쪽 기록은 모두 3건이었지만 A에는 x·y·z, B에는 x·x·z가 있었습니다. 끝 시각을 1분 늘리면 경계에 있던 B의 y가 포함돼 4건이 됩니다. 순서를 바꿔도 같았습니다. 실제 대화의 호출 누락을 측정한 값은 아닙니다. 조사할 때는 시작 시각은 포함하고 끝 시각은 제외한 같은 구간을 정하고, 호출마다 대응하는 ID와 발생 횟수를 비교하세요.
 
 ![같은 dashboard의 Agent Execution과 Tool 영역. agent는 custom-로 시작하는 hash로 나오고, tool span 186건 중 오류 2건, 성공률 98.9%가 보입니다.](../../../assets/search/agent-traces-dashboard-agent-tool.jpg)
 

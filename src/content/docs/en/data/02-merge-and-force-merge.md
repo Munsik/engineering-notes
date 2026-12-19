@@ -159,8 +159,8 @@ The documentation recommends it for indices that no longer receive writes ([Forc
 - **Before moving to a searchable snapshot**: the ILM `searchable_snapshot` action force merges first by default (`force_merge_index`, default `true`), because searchable snapshot performance depends on it. Since 9.2 it force merges on a clone with zero replicas (`force_merge_on_clone`, default `true`), so the same merge is not repeated on every replica ([Searchable snapshot action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot)). This force merge runs on the tier before the phase that holds the searchable snapshot action (hot or warm), so the "up to three times" free space discussed below is needed on those nodes ([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge)).
 - **kNN indices after a bulk load**: segment count directly drives kNN search speed. Besides force merge, the documentation suggests building large segments from the start with `refresh_interval: -1` during the load, and raising `index.merge.policy.max_merged_segment` to 10 to 20GB ([Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)). The `vectordb_document` index mode, GA since 9.5, enables settings that run merges with internal parallelism and no IO throttling (same page).
 
-I also tried this in a small lab setup. With 30,000 384-dimension vectors, 40 segments were created on purpose (`index.merge.policy.segments_per_tier: 64`), and the `took` of the same 200 kNN queries (`k: 10`, `num_candidates: 100`) was compared before and after a force merge. Averaged over two runs, it was 3.4ms and 4.2ms with 40 segments, and 3.0ms to 3.1ms with one segment (measured). At this scale the difference was under 1ms.
-I think that is because the whole data set, 50MB, fit in memory and each search took only a few milliseconds. The several-fold difference in the documentation applies to indices with many vectors and large segments. In 9.5.5, a 384-dimension `dense_vector` created without options got `bbq_hnsw` by default (per the mapping response). Raw results are in [`results/E_knn.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/E_knn.csv).
+I loaded 30,000 vectors of 384 dimensions and used `index.merge.policy.segments_per_tier: 64` to produce 40 segments. After warming up, I ran the same 200 queries with `k: 10` and `num_candidates: 100`. The [run summaries](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw_run3.json) show mean `took` before and just after merging to one segment of 3.4→3.1 ms and 4.2→3.1 ms. The reported means differ by 0.3 ms and 1.1 ms. An extra pass after each merge averaged 3.1 ms and 3.0 ms.
+In the [table](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/E_knn.csv), p99 rose from 7 to 8 ms in the first run and fell from 8 to 6 ms in the second. The index was about 50 MB and the unmerged condition always ran first. We did not measure cache residency, so the results cannot establish a memory effect. Check retrieval quality and tail latency at the same candidate count before adopting the change.
 
 The ILM `forcemerge` action can be used in the hot and warm phases, and in the hot phase it requires a `rollover` action. With `index_codec: best_compression`, ILM closes and reopens the index before the force merge, so neither reads nor writes work in the meantime ([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge)).
 
@@ -225,7 +225,7 @@ With no deleted documents, `store.size` fell from 163.2MB to 161.7MB (about 0.9%
 Checked on a local single-node 9.5.5 with 4 segments, each with 2% of its documents deleted. The `ts` index kept all 4 segments and their deleted documents; the `@timestamp` index merged into one segment and all deleted documents disappeared (measured). The requests to reproduce it are in [`labs/data/segments-and-merge/expunge-by-policy.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console).
 
 The segment with 8% deletes left behind in [the update measurement in 01](../01-segments/#measured-updating-the-same-documents-repeatedly) was also there because that index was Tiered. Lowering the threshold to 0 cleaned everything up.
-On an update-heavy Tiered index, this is a lighter way than `max_num_segments=1` to get space back without stopping writes. On a `@timestamp` index it rewrites every segment with deletes, so check those segments' sizes and the free disk first.
+The `only_expunge_deletes` option still triggers a force merge. Following the [disk usage guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/disk-usage), consider it only once writes have ended. While writes continue, check normal merge progress and disk headroom first.
 
 ## Decision guide
 
@@ -234,28 +234,28 @@ On an update-heavy Tiered index, this is a lighter way than `max_num_segments=1`
 
 **Evaluate a force merge only once writes have stopped.**
 
-Merging down to one segment can require substantial temporary space. Check free space per shard and defer the operation if writes resume or capacity is tight.
+In the first kNN trial the mean fell from 3.4 to 3.1 ms, but p99 rose from 7 to 8 ms. Check that writes have ended and that the node has room for the merge. Defer it if writes resume or space runs low. Even on read-only data, verify the latency target you actually care about.
 
 </aside>
 
 ```mermaid
 flowchart TD
     S["force merge<br/>or not?"] --> W{"still receiving<br/>writes or updates?"}
-    W -- yes --> N1["don't<br/>(if deletes are the problem,<br/>only_expunge_deletes)"]
+    W -- yes --> N1["Defer force merge<br/>Check background merges and disk"]
     W -- no --> SS{"moving to a<br/>searchable snapshot?"}
     SS -- yes --> I1["leave it to the default force merge<br/>in ILM searchable_snapshot"]
     SS -- no --> G{"kept long and searched often?<br/>(warm retention, kNN index)"}
     G -- no --> N2["not needed"]
     G -- yes --> D{"free disk on the node ≥<br/>shard size x 3 x<br/>force_merge pool size?"}
-    D -- yes --> F["ILM forcemerge (warm)<br/>or run during low write traffic"]
+    D -- yes --> F["Compare cost and benefit on read-only data<br/>Run only if warranted"]
     D -- no --> N3["free up disk first"]
 ```
 
 | Situation | Recommendation |
 | --- | --- |
 | Log and metrics data streams | ILM warm phase `forcemerge` after rollover, or the default force merge of the searchable snapshot action. Do not run it by hand in the hot phase |
-| Update-heavy catalog or entity indices | Do not schedule force merges. First check whether the mapping has `@timestamp`. Watch the `docs.deleted` ratio and use `only_expunge_deletes` when needed |
-| Indices loaded once and then only searched (including kNN) | Build large segments during the load with `refresh_interval: -1` and zero replicas, then force merge once after the load |
+| Frequently updated indices | Track background merges and deleted documents. Consider a force merge only after writes end |
+| Initial loads followed by reads only, including kNN | Disable refresh only if searches can wait. Temporarily use zero replicas only if the source can be replayed. [Restore settings after loading](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed) and check replica allocation before considering a merge |
 | Nodes whose disk is already highly used | Calculate free space before a force merge. Merges are not started near flood stage, so once merges fall behind, indexing slows down too |
 | Suspecting merges are slowing indexing | Look at `indexing.throttle_time_in_millis`, `merges.current` and `merges.total_throttled_time_in_millis` together. Start by lengthening the refresh interval and adjusting bulk size |
 

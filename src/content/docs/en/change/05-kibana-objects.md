@@ -121,8 +121,8 @@ Kibana encrypts sensitive values such as connector passwords and tokens and rule
 
 Why this key matters for change management:
 
-- If several Kibana instances use the same Elasticsearch, every instance needs the same key. Otherwise one instance cannot read values encrypted by another.
-- If the key is lost when moving Kibana to a new server or reinstalling it, there is no way to recover the connector and rule secrets encrypted with it. Every connector has to be created again.
+- Across self-managed Kibana instances in the same deployment, match the saved object key and decryption keys, session and authentication settings, and reporting key. Mismatches can invalidate sessions or prevent decryption when requests change instances. Give each file appender a distinct target. In ECH, ECE and ECK the orchestrator handles these settings within a deployment ([Kibana high availability](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-load-balance-traffic)).
+- Losing the old key prevents decryption of values it protected. Check available keys and backups before re-entering unrecoverable secrets and testing each connection.
 - To change the key, put the new key in `encryptionKey` and keep the old key in `xpack.encryptedSavedObjects.keyRotation.decryptionOnlyKeys`. Kibana does not use the old key for encryption, only for reading existing objects.
 
 Keep the key in a secrets management tool, and when `kibana.yml` is in Git, make it reference an environment variable or the keystore instead of the value. On ECH, users do not set this.

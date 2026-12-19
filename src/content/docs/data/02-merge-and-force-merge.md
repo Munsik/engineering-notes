@@ -162,8 +162,8 @@ POST my-index-000001/_forcemerge?max_num_segments=1
 - **searchable snapshot으로 넘기기 전**: ILM `searchable_snapshot` action은 기본으로 force merge를 먼저 합니다(`force_merge_index` 기본값 `true`). searchable snapshot 성능이 force merge 여부에 달려 있기 때문입니다. 9.2부터는 replica 0개짜리 clone을 만들어 그 위에서 force merge합니다(`force_merge_on_clone` 기본값 `true`). replica마다 같은 merge를 반복하지 않기 위해서입니다([Searchable snapshot action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot)). 이 force merge는 searchable snapshot action이 있는 phase의 직전 tier(hot이나 warm)에서 실행됩니다. 아래에서 다루는 "최대 세 배" 여유 공간도 그 tier 노드에 필요합니다([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge)).
 - **대량 적재가 끝난 kNN index**: segment 수가 kNN 검색 속도를 직접 좌우합니다. 공식 문서는 force merge 말고도 적재 중 `refresh_interval: -1`로 처음부터 큰 segment를 만드는 방법, `index.merge.policy.max_merged_segment`를 10GB에서 20GB로 올리는 방법을 같이 제시합니다([Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)). 9.5부터 GA인 `vectordb_document` index mode는 merge를 내부 병렬로, IO 제한 없이 돌리는 설정을 기본으로 넣어 줍니다(같은 문서).
 
-작은 lab에서도 확인해 봤습니다. 384차원 vector 3만 건으로 segment 40개를 일부러 만든 뒤(`index.merge.policy.segments_per_tier: 64`), force merge 전후로 같은 kNN query 200개(`k: 10`, `num_candidates: 100`)의 `took`을 비교했습니다. 두 번 돌린 평균은 segment 40개일 때 3.4ms와 4.2ms, 1개일 때 3.0ms에서 3.1ms였습니다(실측). 이 규모에서는 차이가 1ms 안쪽이었습니다.
-데이터 전체가 50MB로 메모리에 다 들어가고 검색 자체가 몇 ms로 짧았기 때문으로 봅니다. 공식 문서가 말하는 몇 배 차이는 vector가 많고 segment가 큰 index에서 나오는 값으로 읽어야 합니다. 9.5.5에서 384차원 `dense_vector`를 옵션 없이 만들면 `bbq_hnsw`가 기본으로 적용됐습니다(mapping 응답 기준). 결과 원본은 [`results/E_knn.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/E_knn.csv)에 있습니다.
+384차원 벡터 30,000건을 넣고 `index.merge.policy.segments_per_tier: 64`로 세그먼트 40개를 만들었습니다. 예열 후 같은 질의 200개(`k: 10`, `num_candidates: 100`)를 실행했습니다. [회차별 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw_run3.json)에서 병합 전과 한 세그먼트로 병합한 직후의 평균 `took`은 각각 3.4→3.1ms, 4.2→3.1ms였습니다. 표시된 평균의 차이는 0.3ms와 1.1ms입니다. 병합 후 같은 질의를 한 번 더 실행한 평균은 각각 3.1ms와 3.0ms였습니다.
+[표](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/E_knn.csv)에서 첫 회차 p99는 7ms에서 8ms로 늘었고 두 번째에는 8ms에서 6ms로 줄었습니다. 약 50MB 규모에서 병합 전을 항상 먼저 측정했습니다. 캐시 상주 여부를 측정하지 않아 차이를 메모리 효과로 단정할 수 없습니다. 운영에서는 같은 후보 수로 검색 품질과 꼬리 지연 시간을 함께 확인하세요.
 
 ILM `forcemerge` action은 hot과 warm phase에서 쓸 수 있고, hot phase에서는 `rollover` action이 같이 있어야 합니다. `index_codec: best_compression`을 주면 ILM이 index를 닫았다가 다시 연 뒤 force merge하므로 그동안 읽기와 쓰기가 모두 안 됩니다([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge)).
 
@@ -228,7 +228,7 @@ segment 19개, 163MB인 index를 force merge 전후로 snapshot했습니다. rep
 로컬 9.5.5 단일 노드에서 segment 4개(각각 문서 2%를 삭제)로 확인했습니다. `ts` index는 segment 4개와 삭제 문서가 그대로 남았고, `@timestamp` index는 segment 1개로 합쳐지면서 삭제 문서가 모두 사라졌습니다(실측). 재현 요청은 [`labs/data/segments-and-merge/expunge-by-policy.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console)에 있습니다.
 
 [01의 update 실측](../01-segments/#실측-같은-문서를-반복-update)에서 삭제 비율 8%인 segment가 남은 것도 그 index가 Tiered였기 때문입니다. 기준을 0으로 낮추면 모두 정리됐습니다.
-update가 많은 Tiered index에서 쓰기를 멈추지 않고 공간만 돌려받고 싶을 때 `max_num_segments=1`보다 부담이 적은 선택지입니다. `@timestamp` index에서는 삭제가 있는 segment 전체를 다시 쓰는 작업이 되므로, 해당 segment 크기와 디스크 여유를 먼저 확인합니다.
+`only_expunge_deletes`도 강제 병합입니다. [디스크 사용량 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/disk-usage)에 따라 쓰기가 끝난 인덱스에서만 검토하세요. 쓰기가 계속되면 먼저 자연 병합 진행 상황과 디스크 여유를 확인하세요.
 
 ## 판단 기준
 
@@ -237,28 +237,28 @@ update가 많은 Tiered index에서 쓰기를 멈추지 않고 공간만 돌려�
 
 **쓰기가 끝난 index에서만 force merge의 이득을 따져 보세요.**
 
-Segment 하나로 합칠 때는 임시 공간이 크게 늘 수 있습니다. 작업 전에 shard별 여유 공간을 확인하고 쓰기가 재개되거나 공간이 부족하면 미루세요.
+첫 kNN 시험에서 평균은 3.4ms에서 3.1ms로 줄었지만 p99는 7ms에서 8ms로 늘었습니다. 쓰기가 끝났는지와 병합할 노드의 여유 공간부터 확인하세요. 쓰기가 재개되거나 디스크가 부족하면 미루고, 읽기 전용이라도 목표 지연 시간이 개선되는지 검증하세요.
 
 </aside>
 
 ```mermaid
 flowchart TD
     S["force merge를<br/>할까?"] --> W{"아직 쓰기나<br/>update가 들어오나?"}
-    W -- 예 --> N1["하지 않는다<br/>(삭제 문서가 문제면<br/>only_expunge_deletes)"]
+    W -- 예 --> N1["강제 병합 보류<br/>자연 병합과 디스크 확인"]
     W -- 아니오 --> SS{"searchable snapshot으로<br/>넘길 예정인가?"}
     SS -- 예 --> I1["ILM searchable_snapshot의<br/>기본 force merge에 맡긴다"]
     SS -- 아니오 --> G{"오래 두고 자주 검색하나?<br/>(warm 보관, kNN index)"}
     G -- 아니오 --> N2["하지 않아도 된다"]
     G -- 예 --> D{"노드 여유 디스크 ≥<br/>shard 크기 x 3 x<br/>force_merge pool 크기?"}
-    D -- 예 --> F["ILM forcemerge(warm)<br/>또는 쓰기가 적은 시간에 실행"]
+    D -- 예 --> F["읽기 전용에서 비용과 효과를 비교<br/>필요할 때만 실행"]
     D -- 아니오 --> N3["디스크부터 확보"]
 ```
 
 | 상황 | 권장 |
 | --- | --- |
 | 로그, 메트릭 data stream | ILM에서 rollover 뒤 warm phase `forcemerge`, 또는 searchable snapshot action의 기본 force merge. hot phase에서 수동으로 하지 않는다 |
-| update가 많은 카탈로그, entity index | force merge를 일정으로 돌리지 않는다. mapping에 `@timestamp`가 있는지 먼저 확인한다. `docs.deleted` 비율을 보고 필요할 때 `only_expunge_deletes` |
-| 처음 한 번 대량 적재 후 검색만 하는 index(kNN 포함) | 적재 중 `refresh_interval: -1`, replica 0으로 큰 segment를 먼저 만들고, 적재가 끝난 뒤 한 번 force merge |
+| 업데이트가 잦은 인덱스 | 쓰기 중에는 자연 병합과 삭제 문서 추이를 확인하고, 쓰기가 끝난 뒤에만 강제 병합을 검토 |
+| 처음 대량 적재 후 검색만 하는 인덱스(kNN 포함) | 검색이 없어도 될 때만 새로 고침을 끄고 원본을 다시 적재할 수 있을 때만 일시적으로 복제본을 0으로 설정. [적재 후 설정 복구](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)와 사본 할당을 확인한 뒤 필요할 때만 병합 |
 | 디스크 사용률이 이미 높은 노드 | force merge 전에 여유 공간부터 계산. merge는 flood stage 근처에서 새로 시작하지 않으므로 merge가 밀리기 시작하면 indexing도 같이 느려진다 |
 | merge 때문에 indexing이 느린지 의심될 때 | `indexing.throttle_time_in_millis`, `merges.current`, `merges.total_throttled_time_in_millis`를 같이 본다. refresh 주기를 늘리고 bulk 크기를 조정하는 것부터 해 본다 |
 
