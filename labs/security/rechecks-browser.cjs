@@ -36,7 +36,7 @@ async function exercise(browser,width,lang) {
       for(const [k,r] of Object.entries(raw)){
         await picker.selectOption(k);
         const data=conf.rows[k];
-        assert.equal(await box.locator('.rc-input').innerText(), data.inputs);
+        assert.equal((await box.locator('.rc-input span').allInnerTexts()).join(' · '), data.display);
         assert.equal(data.before,fmt(r.before));
         assert.equal(data.after,fmt(r.after));
         if(!['21','28'].includes(n)) assert.equal(data.after,expected[k]);
@@ -46,7 +46,9 @@ async function exercise(browser,width,lang) {
         }
         const buttons=box.locator('.rc-choices button');
         await buttons.nth(['1','0','?'].indexOf(data.after)).click();
-        assert.equal(await out.locator('strong').innerText(),lang==='ko'?'예상과 같습니다.':'Prediction matched.');
+        assert.equal(data.target,expected[k]);
+        assert.equal(await out.locator('.rc-feedback').innerText(),lang==='ko'?'두 번째 규칙의 동작을 맞혔습니다.':'You predicted the second rule correctly.');
+        assert((await out.locator('strong').innerText()).includes(data.reference));
         assert.deepEqual(await out.locator('.rc-line b').allInnerTexts(),
           [data.before,data.after].map(x=>conf.outcomes[['1','0','?'].indexOf(x)]));
         assert((await out.locator('.rc-ref').innerText()).includes(data.reference));

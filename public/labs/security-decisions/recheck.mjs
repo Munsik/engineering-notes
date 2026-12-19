@@ -27,10 +27,12 @@ if (block) {
   options.setAttribute('aria-label', prompt.textContent);
   const panel = el(host, 'div', '', 'rc-result');
   panel.setAttribute('aria-live', 'polite');
+  const id = block.id.slice(-2);
   const values = ['1','0','?'];
   const wording = v => data.outcomes[values.indexOf(v)];
   function select() {
-    facts.textContent = data.rows[picker.value].inputs;
+    facts.replaceChildren();
+    for (const fact of data.rows[picker.value].display.split(' · ')) el(facts,'span',fact);
     panel.replaceChildren();
     for (const b of options.children) b.setAttribute('aria-pressed','false');
   }
@@ -40,15 +42,25 @@ if (block) {
       select();
       b.setAttribute('aria-pressed','true');
       const r = data.rows[picker.value];
-      el(panel,'strong', v===r.after ? t('예상과 같습니다.', 'Prediction matched.') :
-        t('예상과 달랐습니다.', 'The result differs from your prediction.'));
+      let verdict=data.reference+' · '+r.reference;
+      if(id==='28') verdict+=' · '+(r.after==='?' ? t('경보 여부 미확인','Alert status unknown') :
+        r.target==='1' ? (r.after==='1'?t('정탐','True positive'):t('미탐','False negative')) :
+        (r.after==='1'?t('오탐','False positive'):t('정상 무경보','True negative')));
+      if(id==='21') verdict+=' · '+(r.after==='?' ? t('차단 여부 미확인','Outcome unknown') :
+        r.target==='0' ? (r.after==='1'?t('오차단','False block'):t('정상 통과','Correctly allowed')) :
+        (r.after==='1'?t('차단 성공','Blocked'):t('차단 실패','Missed block')));
+      el(panel,'strong',verdict,'rc-ref');
+      el(panel,'p',r.trace,'rc-trace');
       [r.before,r.after].forEach((value,i)=>{
         const line = el(panel, 'div', '', 'rc-line');
         el(line,'span',data.methods[i]);
         el(line,'b',wording(value));
       });
-      el(panel,'p',data.reference+' · '+r.reference,'rc-ref');
-      el(panel,'p',r.trace,'rc-trace');
+      el(panel,'p',v===r.after ? t('두 번째 규칙의 동작을 맞혔습니다.','You predicted the second rule correctly.') :
+        t('내 예상','Your prediction')+' · '+wording(v)+' → '+t('두 번째 결과','Second output')+' · '+wording(r.after),'rc-feedback');
+      panel.tabIndex=-1;
+      panel.focus({preventScroll:true});
+      panel.scrollIntoView({block:'start'});
       const next = el(panel,'button',t('다음 사례', 'Next case'));
       next.onclick = () => {
         picker.selectedIndex = (picker.selectedIndex+1)%keys.length;
