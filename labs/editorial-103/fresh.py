@@ -7,7 +7,7 @@ import sys
 
 here = Path(__file__).resolve().parent
 study, directory = sys.argv[1:]
-if study not in {"boundaries", "contracts", "lazy", "counting", "deletes", "snapshots", "grouping", "reconciliation", "audit"} or not __debug__:
+if study not in {"boundaries", "contracts", "lazy", "counting", "deletes", "snapshots", "grouping", "reconciliation", "audit", "defaults"} or not __debug__:
     raise ValueError(study)
 work = Path(directory).resolve()
 plugin = Path("analysis-nori-9.6.0.zip")

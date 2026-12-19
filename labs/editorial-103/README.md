@@ -132,3 +132,9 @@ python3 -B fresh.py reconciliation reconciliation-new
 | `python3 -B labels.py` | Compare both stored runs with the supplied labels for Security 10 and 28. Count conflicts within each group of identical input tuples. | Change only A in 10 or G in 28 in memory. The script reports both confusion matrices in TP, FP, FN, TN order. These alternate labels illustrate sensitivity and are not new incident observations. |
 
 The two HTTP studies add 44 and 110 responses including setup. The 68 selected audit events are separate from these counts. The audit capture retains six allowlisted fields at most. It tests local Elasticsearch, not Kibana or ECH delivery. An absent grant means none was seen in this capture. The raw output of the old ECH run cannot be reconstructed from it.
+
+## Index defaults and archived timings
+
+Run `python3 -B fresh.py defaults defaults-new` to reproduce the 9.6.0 trial comparison with the same image and limits. Use `python3 -B defaults/verify.py` on the captures. Each run has 17 requests including setup. The two indices have explicit keyword and integer mappings. Only the mode changes. Both receive timestamped synthetic documents. The 8,192-character ASCII keyword remains searchable in standard mode and is ignored in logsdb. The invalid integer produces HTTP 400 in standard mode and a stored document with an ignored field in logsdb. A template, explicit field override, or different character encoding changes the scope of this comparison.
+
+Run `python3 -B timings.py` to compare the published tables with the saved latency rows. Data 05 uses the local client timer for one table and the ECH server clock for the other. Their difference cannot measure repository overhead. Search 03 uses medians per run and Search 09 compares two different permission contexts.
