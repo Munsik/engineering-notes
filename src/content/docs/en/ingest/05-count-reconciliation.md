@@ -1,13 +1,17 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 0d1ed05460ad09c3765a2ffe49b615dc9310c153
+translatedFrom: 014c8ebe232fcd4e252c65831b708f561f13fe5f
 sidebar:
   label: 05. Count reconciliation
   order: 5
 ---
 
 The sender recorded 10 events and the destination stored 10 documents. Can you report 100% coverage? Count deliveries and distinct source sequence numbers separately.
+
+:::note[Correction · December 19, 2026]
+I removed loss rates and an explanation of where packets went missing because the original send and receive records were unavailable. The revised comparison uses recorded sequence numbers.
+:::
 
 :::note[Scope]
 - Elastic Agent, Fleet, Logstash and Elasticsearch 9.x. The official documentation was rechecked in November 2026.
@@ -110,11 +114,13 @@ Counts agreed in both runs. `received` counts distinct in-range IDs. `duplicated
 
 ### On the ingest path
 
-I used the first, observed-span query on a real ingest path (sender → UDP → two Agents → two Logstash nodes → Elasticsearch). For `cap-11`, which sent 2,000 messages per second for 25 minutes, `expected` was 3,000,000, `received` 2,608,967 and `duplicated` 0. The count the sender recorded matched `expected`, which shows that all 391,033 missing messages were lost after sending. Split by minute, the loss rate rises from the moment Agent's output was switched to Logstash. The detailed results are in [04](../04-syslog-udp/#what-the-lab-showed).
+In the [second run with one of two Logstash nodes stopped](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/path-2-stop-256.json), the sender recorded 64,000 sends and the index held 53,306 rows. Subtraction alone suggests 10,694 missing. Only 51,706 IDs were distinct, so 12,294 were missing. The 1,600 extra copies concealed that many gaps. Compare both runs and the other paths in [04](../04-syslog-udp/#what-the-lab-showed).
+
+The following example assumes sequence numbers and timestamps. Narrow the investigation to individual minutes and then reconcile against the sender’s ID list.
 
 ```sql
 FROM logs-lab.syslog-*
-| WHERE labels.run == "cap-11"
+| WHERE labels.run == "run-01"
 | STATS got = COUNT(*), lo = MIN(labels.seq), hi = MAX(labels.seq) BY m = BUCKET(@timestamp, 1 minute)
 | EVAL span = hi - lo + 1, miss = span - got, pct = ROUND(100.0 * miss / span, 1)
 | KEEP m, got, miss, pct
