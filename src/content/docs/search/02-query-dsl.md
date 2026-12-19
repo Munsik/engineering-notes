@@ -12,6 +12,10 @@ sidebar:
 
 검색 대상 팀을 좁히는 필터를 추가했더니 오히려 결과가 늘었습니다. 기존 `should` 절이 여전히 필수 조건인지, 순위에만 영향을 주는지 어떻게 구분할까요?
 
+:::note[정정 · 2026년 12월 19일]
+현재 캐시 항목 수는 `cache_size`입니다. 이전 글은 누적 추가 횟수인 `cache_count`와 혼동했습니다. 숫자 ID 실험에서도 일반 조회 300건과 별도 프로파일링 101건을 구분하고 두 회차의 중앙값을 각각 적었습니다.
+:::
+
 :::note[기준]
 - Elasticsearch 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 데이터는 synthetic 로그 100만 건(`lab-logs`, primary 1개, force merge 후 segment 1개)과 같은 생성기의 30만 건입니다. 단일 노드라 절대 시간보다 cache 통계와 결과 건수에 의미가 있습니다. 실험 코드와 결과는 [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-dsl)에 있습니다.
@@ -38,7 +42,7 @@ sidebar:
 
 filter context라고 해서 모두 cache에 들어가지는 않습니다([Node query cache settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/node-query-cache-settings)).
 
-- `term` query는 cache 대상이 아닙니다. 이미 충분히 빨라서입니다.
+- `term` query는 cache 대상이 아닙니다. 반복 조회의 적중 여부는 다른 절과 구분해서 보세요.
 - 여러 번 쓰인 query만 cache합니다. Elasticsearch가 사용 이력을 보고 정합니다.
 - segment 단위로 cache합니다. 문서가 1만 건 이상이고 shard 문서의 3% 이상인 segment만 대상입니다. merge가 일어나면 cache가 무효가 될 수 있습니다.
 - 기본 크기는 heap의 10%, 최대 10,000개 query입니다.
@@ -51,16 +55,16 @@ filter context라고 해서 모두 cache에 들어가지는 않습니다([Node q
 | `filter` | 0.0 | 3 | 84 |
 | `filter`에 `term` 하나만 | 0.0 | 0 | 0 |
 
-`filter`에 둔 쪽이 `terms`, `range`와 둘을 묶은 조건까지 cache에 올렸습니다. `term` 하나만 둔 경우는 문서 설명대로 한 번도 cache되지 않았습니다. `must`에서도 항목 하나가 cache에 들어갔습니다. 100만 건 단일 segment에서는 두 방식 모두 수 ms 안이라 시간 차이는 의미 있게 재지 못했습니다. 점수 계산과 cache의 차이는 문서 수와 동시 요청이 늘수록 커집니다.
+두 회차 모두 세 조건을 함께 둔 `filter`에서 캐시 추가 3회, 적중 84회였습니다. 하나의 요청에서도 여러 항목이 적중할 수 있어 84를 요청 수 40으로 나눠 적중률을 구하면 안 됩니다. `must`와 `filter`의 `took` 중앙값은 1회차에 7ms와 1ms, 2회차에 각각 1ms였습니다. 이 결과로 동시 요청을 늘렸을 때의 차이는 알 수 없습니다.
 
-`must`에서 cache에 들어간 것은 `terms`였습니다. ECH 9.5.5에서 20만 건, segment 1개인 index로 `must`에 조건을 하나씩, 둘씩 넣어 40번씩 보냈습니다.
+어떤 조건과 함께 캐시 통계가 바뀌었을까요? [ECH 9.5.5 실험](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_i_ech-9.5.5.json)에서는 문서 200,001건을 segment 하나에 넣고 `must`의 조합마다 40회 조회했습니다.
 
 | `must`에 둔 조건 | query cache에 새로 들어간 항목 |
 | --- | --- |
 | `term`, `range`, `term` + `range` | 0 |
 | `terms`, `term` + `terms`, `terms` + `range`, 셋 모두 | 1 |
 
-`must`의 `terms`는 점수가 1로 고정됩니다. Lucene은 term이 16개 이하인 `terms`를 segment마다 `ConstantScoreQuery`로 바꿔 실행하고, `ConstantScoreQuery`는 안쪽 query를 점수 없이 실행하므로 query cache를 거칩니다(Lucene 소스 `AbstractMultiTermQueryConstantScoreWrapper.java`, `ConstantScoreQuery.java`). 점수를 계산하는 절은 cache 대상이 아니라는 설명과 어긋나지 않습니다. `terms`가 안에서 점수 없는 query로 바뀌었을 뿐입니다.
+이 조합에서는 `terms`가 있을 때만 추가 횟수가 늘었습니다. 통계에는 저장된 항목의 이름이 없습니다. 다른 필드나 목록 길이에서도 같은 결과가 나오는지 확인하려면 조건을 하나씩 바꾸고 추가 횟수와 적중 횟수를 따로 비교하세요.
 
 ![Search Profiler. `must`에 둔 조건은 Lucene query에 `+`로, `filter`에 둔 조건은 `#`으로 표시됩니다. `#`은 점수를 계산하지 않는 절입니다.](../../../assets/search/search-profiler-must-filter.jpg)
 
@@ -91,7 +95,7 @@ filter context라고 해서 모두 cache에 들어가지는 않습니다([Node q
 | 위와 같고 `"minimum_should_match": 1` | 8,652 |
 | `filter: [service=payment, {bool: {should: [level=ERROR, status=503]}}]` | 8,652 |
 
-두 번째 query는 `should`가 아무 일도 하지 않아 payment 전체가 나왔습니다. OR 조건으로 쓰려면 `minimum_should_match: 1`을 명시하거나, 마지막 줄처럼 `should`만 든 `bool`을 `filter` 안에 넣습니다. 뒤쪽 방식은 OR 조건까지 filter context에 들어가 점수 계산을 하지 않습니다.
+두 번째 query에서 `should`는 점수에 영향을 줄 수 있지만 일치 문서 수를 줄이지 않아 payment 전체가 나왔습니다. OR 조건으로 쓰려면 `minimum_should_match: 1`을 명시하거나, 마지막 줄처럼 `should`만 든 `bool`을 `filter` 안에 넣습니다. 뒤쪽 방식은 OR 조건까지 filter context에 들어가 점수 계산을 하지 않습니다.
 
 ```console
 GET lab-logs/_search
@@ -192,18 +196,18 @@ GET lab-map-dynamic/_mapping/field/host.*
 | 저장 크기(force merge 후) | 128MB | 103MB | 60MB |
 | `term host.name: host-00007` | 0건 | 1,499건 | 1,499건 |
 | `term host.ip: 10.0.0.0/24` | 0건 | 300,000건 | 300,000건 |
-| `match_phrase message` 10건 반환 | 6ms | 358ms | 322ms |
+| `match_phrase message` 10건 반환 | 6ms | 357.5ms | 322.5ms |
 
 ![mapping 없이 넣은 index의 Mappings 화면. `host.name`은 Text와 keyword multi-field 두 개로, `host.ip`도 ip가 아니라 Text로 잡혔습니다.](../../../assets/search/index-mapping-dynamic-host.jpg)
 
 표에서 볼 것은 세 가지입니다.
 
-1. dynamic 기본은 문자열을 모두 두 필드로 만듭니다. `text`와 `.keyword`(`ignore_above` 256)입니다([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). 같은 값을 두 번 색인하므로 명시 mapping보다 24% 컸습니다.
+1. 기본 동적 매핑에서 날짜나 숫자로 감지되지 않은 문자열은 두 필드로 들어갑니다. `text`와 `.keyword`(`ignore_above` 256)입니다([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). 동적 매핑의 저장 크기는 명시 매핑보다 약 24% 컸습니다. 여러 필드의 타입도 함께 바뀌어 이 차이를 다중 필드 하나로 설명할 수 없습니다.
    - `host.name`에 `term`을 쓰면 0건입니다. standard analyzer가 `host`, `00007`로 나눠 저장했기 때문입니다. `host.name.keyword`를 써야 맞습니다.
    - IP는 `ip`로 잡히지 않아 CIDR 조회를 할 수 없습니다.
    - 256자를 넘는 값은 `.keyword`에 들어가지 않아 정확히 일치하는 검색에서 빠집니다.
-2. logs data stream은 dynamic 기본과 다릅니다. 내장 `ecs@mappings`는 `message`를 `match_only_text`로, 알 수 없는 문자열을 `keyword`(`ignore_above` 1024)로 mapping합니다. `logs@mappings`는 `date_detection`을 끕니다(Elasticsearch 소스 `x-pack/plugin/core/template-resources/src/main/resources/`의 `ecs@mappings.json`, `logs@mappings.json`, main 브랜치에서 확인). 9.0부터 새로 만드는 logs data stream은 logsdb index mode가 기본이라([Logs data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream)) 크기도 가장 작았습니다.
-3. `match_only_text`는 구 검색이 느립니다. 위치 정보를 저장하지 않아 `match_phrase`가 `_source`를 읽어 확인합니다. 점수도 모두 1.0입니다([match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)). 실측에서는 `text`보다 50배 이상 느렸습니다. 로그를 주로 단어로 찾는다면 문제가 되지 않습니다. 사람이 `"..."`로 구 검색을 자주 한다면 그 필드만 `text`로 바꾸는 것을 검토합니다.
+2. 실험의 [로그 데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream)은 `logsdb`였고 `host.ip`가 `ip`로 잡혔습니다. 운영 환경에서는 스트림 이름만으로 판단하지 말고 실제 인덱스 모드와 매핑을 확인하세요.
+3. [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)는 구 검색에서 원문을 읽어 위치를 확인합니다. [같은 구 검색](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_f.json)에서 문서 10건을 받으면 위 표처럼 차이가 컸지만, 문서 없이 정확한 건수만 구하니 순서대로 0.5ms, 1ms, 1.5ms였습니다. 문서 반환은 20회, 건수 조회는 10회의 중앙값입니다. 자주 쓰는 화면의 반환 건수와 정렬 조건으로 다시 비교하세요.
 
 ### 검색을 위해 mapping에서 정할 것
 
@@ -262,7 +266,9 @@ GET lab-app-logs-2026.11/_search
 }
 ```
 
-숫자 ID는 같은 값 100만 건을 `long`과 `keyword`로 넣고 300개를 `term`으로 조회해 봤습니다. profile 기준 query 단계 중앙값이 `long` 43µs, `keyword` 43~52µs로 이 크기에서는 차이가 없었습니다. 디스크는 `keyword`가 16.5MB, `long`이 10.2MB였습니다. 차이는 ID 여러 개를 한 번에 찾을 때 드러났습니다. ECH 9.5.5에서 고유 ID 200만 건(segment 1개)에 `terms`로 ID 여러 개를 넣고, profile의 query 시간 중앙값(20회)을 쟀습니다.
+숫자 ID 100만 건을 `long`과 `keyword`로 함께 색인했습니다. [실험 E](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_e.json)에서 필드별 300회 필터 조회의 `took` 중앙값은 두 회차 모두 0ms였습니다. 밀리초 단위로 두 방법을 구분할 수 없었습니다. 앞의 101건은 `term`으로 별도 프로파일링했습니다. query 노드 시간의 중앙값은 `long`이 43.8µs와 42.2µs, `keyword`가 51.7µs와 43.2µs였습니다. 필드별 디스크 사용량 추정치는 각각 10.2MB와 16.5MB였습니다.
+
+별도의 ECH 9.5.5 실험에서는 고유 ID 200만 건을 segment 하나에 넣고 ID 목록 길이별로 profile의 query 시간 중앙값을 구했습니다(각 20회).
 
 | `terms`에 넣은 ID 수 | `long` | `keyword` |
 | --- | --- | --- |
@@ -354,13 +360,13 @@ GET lab-logs/_search?request_cache=true
 GET lab-logs/_stats/query_cache,request_cache?filter_path=_all.primaries.query_cache,_all.primaries.request_cache
 ```
 
-`request_cache.hit_count`가 요청 횟수만큼 오르면 cache를 쓰는 것입니다. `query_cache.cache_count`는 지금 cache에 들어 있는 filter 수입니다.
+다른 요청이 없는 상태에서 조회 전후의 `request_cache.hit_count` 차이를 확인하세요. [QueryCacheStats](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/cache/query/QueryCacheStats.java#L94-L112)에서 `query_cache.cache_count`는 문서 ID 집합을 추가한 누적 횟수이고 `cache_size`는 현재 남은 집합 수입니다. 예를 들어 3개를 넣은 뒤 1개를 내보내면 두 값은 각각 3과 2입니다.
 
 ### 전체 건수를 세지 않는다
 
 `track_total_hits` 기본값은 10,000입니다. 10,000건까지만 정확히 세고, 넘으면 `"relation": "gte"`로 돌려줍니다([The search API](https://www.elastic.co/docs/solutions/search/the-search-api)).
 
-`@timestamp` 내림차순으로 정렬해 90%가 맞는 조건을 조회했을 때, 기본값 14ms, `true` 14ms, `false` 8ms였습니다. 이 조건에서는 기본값과 `true`의 차이가 측정 오차 안이었고, 건수를 아예 세지 않는 `false`가 가장 빨랐습니다. 화면에 "10,000건 이상"이면 충분하다면 기본값을, 건수가 필요 없는 API라면 `false`를 씁니다.
+[실험 C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_c.json)에서 900,108건이 일치하는 조건으로 `@timestamp` 내림차순 조회를 회차마다 30번씩 실행했습니다. 두 회차의 중앙값은 기본값이 14ms와 14.5ms, `true`가 13ms와 15.5ms, `false`가 두 번 모두 8ms였습니다. 기본값과 `true`의 순서는 바뀌었습니다. 화면에 하한만 표시하면 기본값을, 정확한 건수가 필요하면 `true`를, 건수를 쓰지 않으면 `false`를 선택하세요.
 
 ```console
 GET lab-logs/_search
@@ -411,9 +417,9 @@ A팀만 고르는 `should`는 ID `a` 한 건을 찾았습니다. 두 문서 모�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**반드시 일치해야 하는 should 조건에는 최소 일치 수를 명시하세요.**
+**`should` 중 하나 이상이 꼭 맞아야 한다면 `minimum_should_match: 1`을 지정하세요.**
 
-Must나 filter를 추가하면 기본값이 0이 될 수 있습니다. Should가 하나도 맞지 않는 문서를 넣고 결과에서 제외되는지 확인하세요.
+같은 `bool`에 `filter`를 넣자 최소 일치 수가 0이 돼 B팀 문서까지 나왔습니다. A팀만 허용한다면 B팀 문서가 빠지는지 확인하세요. 순위만 높이는 조건이라면 필수로 지정하지 마세요.
 
 </aside>
 

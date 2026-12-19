@@ -9,6 +9,10 @@ sidebar:
 
 You add a team filter to narrow a search and get more hits. Does the existing `should` clause still have to match, or does it only affect ranking?
 
+:::note[Correction · December 19, 2026]
+The current entry count is `cache_size`. We previously confused it with cumulative insertions, `cache_count`. We also separated the 300 ordinary ID lookups from the 101 profiled lookups and reported each round’s median.
+:::
+
 :::note[Scope]
 - Elasticsearch 9.5.x. The official documentation was rechecked in November 2026.
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). The data is 1 million synthetic log documents (`lab-logs`, one primary, one segment after force merge) and 300,000 documents from the same generator. On a single node, cache statistics and result counts mean more than absolute times. Test code and results are in [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-dsl).
@@ -35,7 +39,7 @@ The official documentation recommends putting only conditions that should affect
 
 Being in filter context does not mean a query gets cached ([Node query cache settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/node-query-cache-settings)).
 
-- `term` queries are not cached. They are already fast enough.
+- `term` queries are not cached. Check hits from other clauses separately.
 - Only queries used several times are cached. Elasticsearch decides from usage history.
 - Caching is per segment. Only segments with at least 10,000 documents and at least 3% of the shard's documents qualify. A merge can invalidate the cache.
 - The default size is 10% of heap, up to 10,000 queries.
@@ -48,16 +52,16 @@ I put the same three conditions (one `term`, one `terms`, one `range`) in `must`
 | `filter` | 0.0 | 3 | 84 |
 | A single `term` in `filter` | 0.0 | 0 | 0 |
 
-The `filter` version cached `terms`, `range` and the conjunction of the two. The single `term` was never cached, as documented. One entry also went into the cache in the `must` version. On 1 million documents in one segment, both versions ran within a few milliseconds, so the time difference was not meaningful. The difference from scoring and caching grows with document count and concurrent requests.
+Both rounds recorded three cache insertions and 84 hits for `filter`. A request can hit several entries, so dividing 84 by the 40 requests would give a misleading hit rate. Median `took` for `must` and `filter` was 7 ms and 1 ms in round one, then 1 ms each in round two. We did not vary concurrency.
 
-The entry cached in the `must` version was `terms`. On ECH 9.5.5, with a 200,000-document index in one segment, I put the conditions in `must` one and two at a time and sent each version 40 times.
+Which clause tracked the change? In the [ECH 9.5.5 test](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_i_ech-9.5.5.json), we ran 40 searches per `must` combination over 200,001 documents in one segment.
 
 | Conditions in `must` | New query cache entries |
 | --- | --- |
 | `term`, `range`, `term` + `range` | 0 |
 | `terms`, `term` + `terms`, `terms` + `range`, all three | 1 |
 
-`terms` in `must` gets a fixed score of 1. For 16 terms or fewer, Lucene rewrites `terms` into a `ConstantScoreQuery` per segment, and `ConstantScoreQuery` runs its inner query without scores, so that inner query goes through the query cache (Lucene source `AbstractMultiTermQueryConstantScoreWrapper.java`, `ConstantScoreQuery.java`). This does not contradict the rule that scoring clauses are not cached. `terms` just becomes a non-scoring query inside.
+Only combinations containing `terms` increased the insertion count. These counters do not identify the cached entry. When changing the field or list length, vary one condition at a time and compare insertions and hits separately.
 
 ![Search Profiler. Conditions in `must` show up in the Lucene query with `+`, conditions in `filter` with `#`. A `#` clause is not scored.](../../../../assets/search/search-profiler-must-filter.jpg)
 
@@ -88,7 +92,7 @@ These are the counts for queries meant to return "payment service, and either ER
 | Same as above with `"minimum_should_match": 1` | 8,652 |
 | `filter: [service=payment, {bool: {should: [level=ERROR, status=503]}}]` | 8,652 |
 
-In the second query, `should` did nothing and every payment document came back. To make it an OR condition, set `minimum_should_match: 1`, or put a `bool` holding only `should` inside `filter`, as in the last row. The second approach keeps the OR condition in filter context too, so nothing is scored.
+In the second query, `should` could affect scores but left every payment document in the result set. To make it an OR condition, set `minimum_should_match: 1`, or put a `bool` holding only `should` inside `filter`, as in the last row. The second approach keeps the OR condition in filter context too, so nothing is scored.
 
 ```console
 GET lab-logs/_search
@@ -189,18 +193,18 @@ The first request returns 0 hits and the second returns the matching count. The 
 | Store size (after force merge) | 128MB | 103MB | 60MB |
 | `term host.name: host-00007` | 0 | 1,499 | 1,499 |
 | `term host.ip: 10.0.0.0/24` | 0 | 300,000 | 300,000 |
-| `match_phrase message`, 10 hits returned | 6ms | 358ms | 322ms |
+| `match_phrase message`, 10 hits returned | 6ms | 357.5ms | 322.5ms |
 
 ![The Mappings tab of an index loaded without a mapping. `host.name` became Text plus a keyword multi-field, and `host.ip` became Text instead of ip.](../../../../assets/search/index-mapping-dynamic-host.jpg)
 
 The table shows three things.
 
-1. Default dynamic mapping turns every string into two fields. `text` and `.keyword` (`ignore_above` 256) ([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). The same value is indexed twice, so the index was 24% larger than with the explicit mapping.
+1. With default dynamic mapping, strings that pass neither date nor numeric detection get two fields. `text` and `.keyword` (`ignore_above` 256) ([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). The dynamic index used about 24% more storage than the explicit one. Several field types also changed, so the comparison cannot isolate the cost of multi-fields.
    - A `term` on `host.name` returns nothing. The standard analyzer stored it as `host` and `00007`. You have to use `host.name.keyword`.
    - IPs are not mapped as `ip`, so CIDR lookups do not work.
    - Values longer than 256 characters do not go into `.keyword`, so exact-match searches miss them.
-2. The logs data stream differs from default dynamic mapping. The built-in `ecs@mappings` maps `message` to `match_only_text` and unknown strings to `keyword` (`ignore_above` 1024). `logs@mappings` turns off `date_detection` (Elasticsearch source, `ecs@mappings.json` and `logs@mappings.json` under `x-pack/plugin/core/template-resources/src/main/resources/`, checked on the main branch). Since 9.0, new logs data streams use the logsdb index mode by default ([Logs data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream)), so it was also the smallest.
-3. Phrase search on `match_only_text` is slow. It stores no positions, so `match_phrase` reads `_source` to verify. Every score is 1.0 ([match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)). In the test it was more than 50 times slower than `text`. If logs are mostly searched by word, this is not a problem. If people often run phrase searches with `"..."`, consider switching just that field to `text`.
+2. Our [logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream) used `logsdb` and mapped `host.ip` as `ip`. Check the backing index mode and mapping before assuming the same from a stream name.
+3. [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text) checks the source for phrase positions. Returning ten hits gave the large gap above. [Counting the same phrase](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_f.json) with no hits returned took 0.5 ms, 1 ms and 1.5 ms in table order. The ten-hit medians cover 20 runs each and the exact counts cover 10 each. Retest with the result size and sort used by your application.
 
 ### Mapping choices for search
 
@@ -259,7 +263,9 @@ GET lab-app-logs-2026.11/_search
 }
 ```
 
-For numeric IDs, I loaded the same 1 million values as `long` and as `keyword` and ran 300 `term` lookups. The median query phase in profile was 43µs for `long` and 43 to 52µs for `keyword`, so there was no difference at this size. On disk, `keyword` took 16.5MB and `long` 10.2MB. The difference showed up when looking up many IDs at once. On ECH 9.5.5, with 2 million unique IDs in one segment, I put several IDs in a `terms` query and measured the median query time in profile (20 requests).
+We indexed one million numeric IDs as both `long` and `keyword`. In [experiment E](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_e.json), the median `took` across 300 filtered lookups per field was 0 ms in both rounds. Millisecond resolution could not distinguish them. We separately profiled a `term` query for the first 101 IDs. The median query node times were 43.8 µs and 42.2 µs for `long`, then 51.7 µs and 43.2 µs for `keyword`. Estimated disk use was 10.2 MB and 16.5 MB respectively.
+
+A separate ECH 9.5.5 test used two million unique IDs in one segment. The table gives median profiled query time over 20 requests per list length.
 
 | IDs in `terms` | `long` | `keyword` |
 | --- | --- | --- |
@@ -351,13 +357,13 @@ GET lab-logs/_search?request_cache=true
 GET lab-logs/_stats/query_cache,request_cache?filter_path=_all.primaries.query_cache,_all.primaries.request_cache
 ```
 
-If `request_cache.hit_count` rises with each request, the cache is in use. `query_cache.cache_count` is the number of filters currently in the cache.
+Compare `request_cache.hit_count` before and after the test with no competing requests. In [QueryCacheStats](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/cache/query/QueryCacheStats.java#L94-L112), `query_cache.cache_count` counts document ID sets added over time and `cache_size` counts those still held. After three insertions and one eviction from an initially empty cache, the values are 3 and 2 respectively.
 
 ### Don't count every hit
 
 `track_total_hits` defaults to 10,000. It counts exactly up to 10,000 hits and returns `"relation": "gte"` beyond that ([The search API](https://www.elastic.co/docs/solutions/search/the-search-api)).
 
-Sorting by `@timestamp` descending with a condition that matches 90% of documents, the default took 14ms, `true` 14ms and `false` 8ms. Under this condition the difference between the default and `true` was within measurement noise, and `false`, which counts nothing, was fastest. If "10,000 or more" is enough on screen, keep the default. For APIs that need no count, use `false`.
+[Experiment C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_c.json) matched 900,108 documents sorted by descending `@timestamp`. Each round used 30 requests per setting. The two medians were 14 ms and 14.5 ms with the default, 13 ms and 15.5 ms with `true`, and 8 ms both times with `false`. The default and `true` traded places. Use the default for a lower bound, `true` for an exact count and `false` if you do not display a count.
 
 ```console
 GET lab-logs/_search
@@ -408,9 +414,9 @@ A `should` clause for team A returned ID `a`. Adding an `exists` filter that bot
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Set `minimum_should_match` explicitly when a should clause is required.**
+**Set `minimum_should_match: 1` when at least one `should` clause must match.**
 
-Adding must or filter can bring the default to 0. Test a document matching none of the should clauses and verify that it is excluded.
+Adding a `filter` to the same `bool` dropped the minimum to 0 and admitted team B. If only team A qualifies, verify that B disappears. Leave the clause optional when it should only affect ranking.
 
 </aside>
 
