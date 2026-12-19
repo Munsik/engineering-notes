@@ -67,7 +67,7 @@ def docker(*args, data=None):
     return subprocess.check_output(["docker", *args], input=data, text=True).strip()
 
 
-def run():
+def run(batch=requests):
     image = docker("image", "inspect", "-f", "{{.Id}}", IMAGE)
     cid = docker("run", "--pull=never", "-d", "--network", "none", "--cpus", "1",
                  "--memory", "1800m", "-e", "ES_JAVA_OPTS=-Xms640m -Xmx640m",
@@ -85,7 +85,7 @@ def run():
             raise TimeoutError("node startup")
         t = int(docker("exec", cid, "date", "+%s")) * 1000
         rows = []
-        for method, path, payload in requests(t):
+        for method, path, payload in batch(t):
             args = ["exec", "-i", cid, "curl", "-sS", "--max-time", "40", "-X", method,
                     "-w", "\\n%{http_code}", url + path]
             data = None
