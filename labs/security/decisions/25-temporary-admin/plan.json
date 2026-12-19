@@ -1,0 +1,182 @@
+{
+  "title": [
+    "임시로 부여한 관리자 권한은 정말 임시일까?",
+    "Does temporary admin access actually expire?"
+  ],
+  "focus": [
+    "만료 시각에 열려 있던 세션과 승인받은 연장, 비상 작업을 따로 확인합니다.",
+    "Test an open session, an approved extension and an emergency task at expiry."
+  ],
+  "opening": [
+    "장애 복구용 관리자 권한은 22:00까지입니다. 21:59에 접속한 담당자가 22:01에도 설정을 저장할 수 있습니다. 세션을 끊으면 복구가 중단되고 그대로 두면 기한을 넘깁니다. 어느 승인을 확인해야 할까요?",
+    "Administrator access expires at 22:00. An operator signed in at 21:59 and can still save changes at 22:01. Ending the session could interrupt recovery. Which grant covers the next change?"
+  ],
+  "policy": [
+    "22:00을 0분으로 둡니다. 남은 분은 해당 작업에 승인된 최신 종료 시각에서 실행 시각을 뺀 값입니다. 일반 작업은 기한과 대상이 맞아야 하고 비상 작업은 비상 결재도 필요합니다. 기존 세션은 연장 사유가 아닙니다.",
+    "Count minutes from 22:00. Remaining time is the latest approved end for this task minus the action time. Require scope and positive remaining time. Emergency work also needs emergency approval. An open session grants no extension."
+  ],
+  "labels": [
+    [
+      "실행",
+      "거절"
+    ],
+    [
+      "Execute",
+      "Deny"
+    ]
+  ],
+  "controls": [
+    "AC-2.2",
+    "AC-2.7",
+    "AC-12"
+  ],
+  "more": [],
+  "collection": 10,
+  "order": 5,
+  "sequence": "25",
+  "slug": "temporary-admin",
+  "fields": [
+    "minute",
+    "session",
+    "remaining",
+    "scope_ok",
+    "emergency_ok"
+  ],
+  "columns": [
+    [
+      "상대 시각",
+      "기존 세션",
+      "남은 분",
+      "대상 일치",
+      "추가 결재 충족"
+    ],
+    [
+      "Minute",
+      "Open session",
+      "Minutes left",
+      "Scope match",
+      "Extra approval met"
+    ]
+  ],
+  "rules": {
+    "1": "minute<0 OR session",
+    "2": "remaining>0",
+    "3": "remaining>0 AND scope_ok AND emergency_ok"
+  },
+  "methods": {
+    "1": [
+      "세션을 계속 인정",
+      "Honor open sessions"
+    ],
+    "2": [
+      "최신 기한만",
+      "Latest deadline"
+    ],
+    "3": [
+      "작업과 비상 결재 포함",
+      "Scope and emergency approval"
+    ]
+  },
+  "cases": {
+    "A": [
+      "기한 내 저장",
+      "Save before expiry"
+    ],
+    "B": [
+      "만료 시각 저장",
+      "Save at expiry"
+    ],
+    "C": [
+      "기존 세션 재시도",
+      "Retry in open session"
+    ],
+    "D": [
+      "연장 승인 후 접속",
+      "Approved extension"
+    ],
+    "E": [
+      "다른 서버 변경",
+      "Other server"
+    ],
+    "F": [
+      "비상 결재 누락 확인",
+      "Emergency approval absent"
+    ],
+    "G": [
+      "연장 이력 조회 장애",
+      "Extension log unavailable"
+    ],
+    "H": [
+      "승인 이력 복구",
+      "Approval recovered"
+    ]
+  },
+  "inputs": {
+    "A": [
+      -1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "B": [
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "C": [
+      1,
+      1,
+      -1,
+      1,
+      1
+    ],
+    "D": [
+      1,
+      0,
+      9,
+      1,
+      1
+    ],
+    "E": [
+      1,
+      1,
+      9,
+      0,
+      1
+    ],
+    "F": [
+      2,
+      1,
+      8,
+      1,
+      0
+    ],
+    "G": [
+      2,
+      1,
+      null,
+      1,
+      1
+    ],
+    "H": [
+      3,
+      1,
+      7,
+      1,
+      1
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "0",
+    "D": "1",
+    "E": "0",
+    "F": "0",
+    "G": "?",
+    "H": "1"
+  }
+}

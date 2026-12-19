@@ -1,0 +1,170 @@
+{
+  "title": [
+    "서비스 계정은 누가 책임져야 할까?",
+    "Who is accountable for a service account?"
+  ],
+  "focus": [
+    "담당자 이름이 남아 있어도 새 책임자가 업무와 자격 증명을 인수했는지 확인합니다.",
+    "Check whether a successor actually took over the workload and its credentials."
+  ],
+  "opening": [
+    "야간 정산은 어젯밤에도 성공했습니다. 그런데 장애 연락망에 있는 담당자는 두 달 전 다른 부서로 옮겼습니다. 아무도 오류를 신고하지 않았다면 이 계정을 그대로 연장해도 될까요?",
+    "Settlement ran last night. The person on call moved departments two months ago. With no incident reports, should the account be renewed?"
+  ],
+  "policy": [
+    "이번 갱신에는 현 담당자의 인수 확인, 업무별 권한 검토, 교체한 자격 증명으로 작업 성공, 이전 증명 거절이 모두 필요합니다. 최근 사용은 참고 기록입니다. 미사용 권한은 정기 작업과 비상 작업까지 확인한 뒤 정리합니다.",
+    "Renewal here requires an accepting owner, reviewed grants, a successful job with replacement credentials and rejection of the former credentials. Recent use is context. Review scheduled and emergency tasks before removing unused rights."
+  ],
+  "labels": [
+    [
+      "갱신",
+      "시정 필요"
+    ],
+    [
+      "Renew",
+      "Remediate"
+    ]
+  ],
+  "controls": [
+    "AC-2",
+    "IA-5",
+    "PS-5"
+  ],
+  "more": [],
+  "collection": 10,
+  "order": 4,
+  "sequence": "24",
+  "slug": "service-owner",
+  "fields": [
+    "used",
+    "owner",
+    "rights",
+    "new_ok",
+    "old_denied"
+  ],
+  "columns": [
+    [
+      "최근 사용",
+      "인수 확인",
+      "권한 정리",
+      "새 증명 성공",
+      "이전 증명 거절"
+    ],
+    [
+      "Recent use",
+      "Owner accepts",
+      "Grants reviewed",
+      "New works",
+      "Old denied"
+    ]
+  ],
+  "rules": {
+    "1": "used",
+    "2": "owner AND rights",
+    "3": "owner AND rights AND new_ok AND old_denied"
+  },
+  "methods": {
+    "1": [
+      "최근 사용",
+      "Recent use"
+    ],
+    "2": [
+      "인수와 권한 검토",
+      "Owner and rights"
+    ],
+    "3": [
+      "교체 양쪽 검증",
+      "Both credential checks"
+    ]
+  },
+  "cases": {
+    "A": [
+      "담당자 이동",
+      "Transferred owner"
+    ],
+    "B": [
+      "불필요한 쓰기 권한",
+      "Unused write access"
+    ],
+    "C": [
+      "두 증명 모두 유효",
+      "Both credentials work"
+    ],
+    "D": [
+      "분기 시험 완료",
+      "Quarterly drill"
+    ],
+    "E": [
+      "교체 후 작업 실패",
+      "Replacement failed"
+    ],
+    "F": [
+      "이전 거절 기록 누락",
+      "Missing rejection log"
+    ],
+    "G": [
+      "복구 후 재시험",
+      "Recovery test"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "B": [
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "C": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "D": [
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "E": [
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "F": [
+      1,
+      1,
+      1,
+      1,
+      null
+    ],
+    "G": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "answers": {
+    "A": "0",
+    "B": "0",
+    "C": "0",
+    "D": "1",
+    "E": "0",
+    "F": "?",
+    "G": "1"
+  }
+}

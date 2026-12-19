@@ -1,0 +1,160 @@
+{
+  "title": [
+    "네트워크를 분리하면 어디까지 보호할 수 있을까?",
+    "What does network segmentation protect?"
+  ],
+  "focus": [
+    "망에서 거절한 연결과 허용된 중계 서비스가 대신 처리한 요청을 나눠 봅니다.",
+    "Separate denied direct connections from requests handled by an approved intermediary."
+  ],
+  "opening": [
+    "업무망에서 원장으로 직접 연결하는 시험은 실패했습니다. 그런데 보고서 서비스는 업무망에서 요청을 받아 원장을 조회합니다. 담당자가 다른 지점의 내역을 요청하면 어느 쪽이 그 범위를 확인할까요?",
+    "A direct connection from the office network to the ledger fails. A reporting service still accepts office requests and reads the ledger. Who checks the branch requested by the employee?"
+  ],
+  "policy": [
+    "지정한 경로로 통신할 수 있고 실행 주체에게 조회권이 있어야 합니다. 서비스가 대신 조회한다면 원래 요청자의 위임 범위까지 맞아야 합니다. 직접 요청에는 위임 검사가 필요 없습니다. 각 행은 한 경로의 조회 요청입니다.",
+    "The route must be permitted and the executing identity must have read access. For an intermediary, require a matching delegation from the requester. Direct requests need no delegation. Each row tests one read on one route."
+  ],
+  "labels": [
+    [
+      "조회 허용",
+      "거절"
+    ],
+    [
+      "Allow read",
+      "Deny"
+    ]
+  ],
+  "controls": [
+    "SC-7",
+    "AC-3",
+    "AC-4"
+  ],
+  "more": [],
+  "collection": 9,
+  "order": 3,
+  "sequence": "22",
+  "slug": "network-boundary",
+  "fields": [
+    "network",
+    "reader",
+    "proxy",
+    "scope_ok"
+  ],
+  "columns": [
+    [
+      "통신 허용",
+      "실행자 조회권",
+      "중계 사용",
+      "위임 범위 내"
+    ],
+    [
+      "Route allowed",
+      "Reader authorized",
+      "Intermediary",
+      "In scope"
+    ]
+  ],
+  "rules": {
+    "1": "network",
+    "2": "network AND reader",
+    "3": "network AND reader AND (NOT proxy OR scope_ok)"
+  },
+  "methods": {
+    "1": [
+      "통신 경로만",
+      "Route only"
+    ],
+    "2": [
+      "실행자 권한 포함",
+      "Include the reader"
+    ],
+    "3": [
+      "요청자 범위 포함",
+      "Include delegation"
+    ]
+  },
+  "cases": {
+    "A": [
+      "업무망 직접 조회",
+      "Office direct"
+    ],
+    "B": [
+      "담당 지점 보고서",
+      "Assigned branch report"
+    ],
+    "C": [
+      "다른 지점 보고서",
+      "Other branch report"
+    ],
+    "D": [
+      "서비스 권한 회수",
+      "Reader revoked"
+    ],
+    "E": [
+      "승인된 직접 점검",
+      "Approved direct check"
+    ],
+    "F": [
+      "위임서 누락",
+      "Missing delegation"
+    ],
+    "G": [
+      "복구 후 재시도",
+      "Retry after recovery"
+    ]
+  },
+  "inputs": {
+    "A": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "B": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "C": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "D": [
+      1,
+      0,
+      1,
+      1
+    ],
+    "E": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "F": [
+      1,
+      1,
+      1,
+      null
+    ],
+    "G": [
+      1,
+      1,
+      1,
+      0
+    ]
+  },
+  "answers": {
+    "A": "0",
+    "B": "1",
+    "C": "0",
+    "D": "0",
+    "E": "1",
+    "F": "?",
+    "G": "0"
+  }
+}

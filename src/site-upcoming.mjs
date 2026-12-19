@@ -13,15 +13,15 @@
 export const upcomingTopics = [
   {
     "area": "security",
-    "collection": "security/architecture",
-    "axis": "통제 위치와 업무 연속성",
+    "collection": "security-detection",
+    "axis": "SIEM · 보안 관제",
     "topics": [
-      "보안 장비를 하나 더 추가하면 얼마나 안전해질까?"
+      "탐지 룰에도 수명이 있을까?"
     ],
     "en": {
-      "axis": "Controls and continuity",
+      "axis": "SIEM · Security operations",
       "topics": [
-        "How much protection does another security device add?"
+        "Do detection rules expire?"
       ]
     }
   }

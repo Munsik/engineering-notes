@@ -18,5 +18,15 @@ export const securityReadingOrder = [
   "security/assurance/03-denominator",
   "security/agents/02-document-boundary",
   "security/agents/03-approval-drift",
-  "security/architecture/05-intervene"
+  "security/architecture/05-intervene",
+  "security/architecture/02-second-control",
+  "security/architecture/03-network-boundary",
+  "security/identity/03-combined-roles",
+  "security/identity/04-service-owner",
+  "security/identity/05-temporary-admin",
+  "security/data-loss/04-receipt-evidence",
+  "security/data-loss/05-handover",
+  "security/assurance/04-joint-misses",
+  "security/agents/04-delegation-chain",
+  "security/agents/05-trace-outcomes"
 ];

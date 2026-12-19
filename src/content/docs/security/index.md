@@ -37,6 +37,8 @@ description: 어떤 반출을 먼저 조사하고 어디서 승인을 다시 확
 
 ### [보안 아키텍처](./architecture/)
 
+- [보안 장비를 하나 더 추가하면 얼마나 안전해질까?](./architecture/02-second-control/#decision-21)
+- [네트워크를 분리하면 어디까지 보호할 수 있을까?](./architecture/03-network-boundary/#decision-22)
 - [보안 시스템이 장애를 일으키면 업무를 멈춰야 할까?](./architecture/04-outage-policy/#decision-13)
 - [차단해야 할까, 탐지하고 조사해야 할까?](./architecture/05-intervene/#decision-20)
 
@@ -44,24 +46,32 @@ description: 어떤 반출을 먼저 조사하고 어디서 승인을 다시 확
 
 - [계정을 비활성화하면 접근도 즉시 차단될까?](./identity/01-account-cutoff/#decision-04)
 - [최소 권한은 어떻게 검증할 수 있을까?](./identity/02-needed-rights/#decision-15)
+- [권한이 각각 적절해도 합쳐지면 문제가 될까?](./identity/03-combined-roles/#decision-23)
+- [서비스 계정은 누가 책임져야 할까?](./identity/04-service-owner/#decision-24)
+- [임시로 부여한 관리자 권한은 정말 임시일까?](./identity/05-temporary-admin/#decision-25)
 
 ### [내부 정보 유출](./data-loss/)
 
 - [조회할 수 있는 정보는 외부로 보내도 될까?](./data-loss/01-read-vs-send/#decision-05)
 - [대량 다운로드만 감시하면 충분할까?](./data-loss/02-small-exports/#decision-11)
 - [승인받은 파일인데 왜 반출을 차단해야 할까?](./data-loss/03-changed-file/#decision-14)
+- [파일 전송에 성공했다면 정보 유출이 발생한 것일까?](./data-loss/04-receipt-evidence/#decision-26)
+- [퇴직 예정자의 정보 반출은 어떻게 조사해야 할까?](./data-loss/05-handover/#decision-27)
 
 ### [보안 통제 효과 검증](./assurance/)
 
 - [보안 정책이 설정되어 있으면 통제도 작동하고 있을까?](./assurance/01-enforcement-proof/#decision-06)
 - [보안 로그가 수집되고 있다는 것을 어떻게 검증할까?](./assurance/02-log-receipts/#decision-12)
 - [탐지율 95%라는 수치를 믿어도 될까?](./assurance/03-denominator/#decision-17)
+- [보안 시스템 두 개가 같은 위협을 탐지하면 더 안전할까?](./assurance/04-joint-misses/#decision-28)
 
 ### [AI 에이전트 보안](./agents/)
 
 - [사용자가 할 수 있는 일은 AI 에이전트도 해도 될까?](./agents/01-agent-scope/#decision-07)
 - [AI 에이전트가 읽은 문서를 어디까지 신뢰해야 할까?](./agents/02-document-boundary/#decision-18)
 - [사람이 승인하면 AI 에이전트의 실행을 신뢰할 수 있을까?](./agents/03-approval-drift/#decision-19)
+- [여러 AI 에이전트가 협업하면 권한은 어떻게 전달해야 할까?](./agents/04-delegation-chain/#decision-29)
+- [AI 에이전트가 실행한 작업은 어디까지 추적할 수 있을까?](./agents/05-trace-outcomes/#decision-30)
 
 ## Elastic Stack에서 구현할 때
 
