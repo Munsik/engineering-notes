@@ -92,11 +92,11 @@ I indexed three distinct values on one shard and lowered `search.max_buckets` to
 
 ## Limits on the Kibana side
 
-Queries from Kibana can also be reduced with Kibana settings. They are changed per space in Advanced Settings ([Kibana advanced settings](https://www.elastic.co/docs/reference/kibana/advanced-settings)).
+Check the current space in [Advanced Settings](https://www.elastic.co/docs/reference/kibana/advanced-settings). On December 19, 2026, [Search Timeout](https://www.elastic.co/docs/reference/kibana/advanced-settings#search-timeout) displayed 1,200,000 ms in the default space on ECH 9.6.0. We read the setting without running a 20-minute query.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `search:timeout` | 600,000ms (10 minutes) on 9.0 to 9.5 | Maximum timeout of search requests Kibana sends. 0 means no limit |
+| `search:timeout` | 600,000 ms (10 minutes) in Stack 9.0–9.5 and 1,200,000 ms (20 minutes) in 9.6 | Maximum timeout for Kibana searches. Zero disables this limit only. |
 | `histogram:maxBars` | 1,000 | Maximum bars in date and number histograms. The interval widens beyond that |
 | `discover:sampleSize` | 500 | Maximum documents loaded into the Discover document table |
 | `data_views:fields_excluded_data_tiers` | None | Tiers to skip when reading the field list (for example `data_cold,data_frozen`) |

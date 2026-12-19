@@ -30,7 +30,19 @@ Elasticsearch 실험과 별도로 [Linux 루프백 수신 시험](../../labs/edi
 - [데이터 02의 ECH 기록](../../labs/data/segments-and-merge/results/C_snapshot.csv)에서 세 번째 스냅샷의 추가 용량은 전체 161.7MB와 같았다. 매일 같은 양이 추가된다는 결론은 위의 별도 재실험과 맞지 않아 삭제했다.
 - [검색 10·11](../../labs/editorial-103/verify.py)에서 정답 수의 변동과 알림 기록, 입력 토큰을 다시 계산했다. [저장된 집계](../../labs/search/agent-traces/results/ech-9.6.0.json)의 3일 조회 결과와 13시간 대시보드 수치는 개별 요청 ID로 연결할 수 없다. 두 값의 차이를 특정 모델이나 과금으로 설명하는 문장을 삭제했다. 통지 전송과 실제 청구액은 확인하지 않았다.
 - [검색 12](../../labs/editorial-103/ranking.py)는 원래 정답 목록과 두 회차 순위를 NIST 구현으로 채점했다. 36개 질의의 평균을 방식 4개, K 4개, 지표 4개, 회차 2개로 비교한 128개 값이 허용 오차 0.000051 이내였다. 검색·재정렬·모델 추론을 새로 수행하거나 정답 목록을 재판정한 결과는 아니다.
-- 한국어와 영어의 글별 외부 Markdown 링크 집합을 대조했다. GitHub 외 464개 주소 중 458개가 직접 요청에서 HTTP 200이었다. Red Hat과 보안 01의 Google, ASD, MITRE, ScienceDirect, No Starch 주소는 직접 요청에서 403이었다. 접근 경로와 해당 주장의 근거는 구분한다. 이 저장소의 문서·실험 경로 393개는 참조 리비전에서 확인했다. 링크가 열린다는 사실만으로 그 문장을 승인하지 않는다.
+- 각 글의 한영 외부 Markdown 링크 집합은 일치했다. GitHub 외 465개 기본 URL 중 459개는 직접 요청에서 HTTP 200이었다. 나머지 여섯 주소는 403을 반환해 별도 경로로 원문 공개 범위를 확인했다. 접근 제한을 우회하거나 구독자용 본문을 확인했다고 가정하지 않았다.
+- 이 저장소의 파일과 디렉터리 링크 411개를 Git 객체와 대조했다. 커밋이 지정된 189개는 지정한 리비전에서 확인했다. main을 가리키는 222개는 이번 변경이 들어간 뒤의 경로를 검사했으므로 병합 전 공개 여부와 구분한다. Actions 링크 1개는 파일 경로 집계에서 제외했다.
+
+### 직접 요청에서 열리지 않은 여섯 출처
+
+| 글 | 공개 원문에서 확인한 부분 | 판단 한계 |
+| --- | --- | --- |
+| 운영 03 | [Red Hat 3726391](https://access.redhat.com/solutions/3726391)의 공개 Issue가 RHEL 7의 링크 유실과 TuneD 미사용 조건을 다룬다. | 해결 본문은 구독자용이다. RHEL의 실제 재부팅 결과에 대한 근거로 쓰지 않는다. |
+| 보안 01 | [Mandiant](https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion)는 탈취한 고객 인증 정보로 고객 인스턴스에 접근한 사례를 보고했다. | 최초 시도 성공은 글에서 가정한 반례다. 보고서가 모든 인증 시도 순서를 공개한 것은 아니다. |
+| 보안 01 | [ASD 로그 수집 지침](https://www.cyber.gov.au/publication/priority-logs-for-siem-ingestion-practitioner-guidance)의 소개가 우선 수집할 로그 소스를 다룬다. | 실습의 우선순위 점수와 가중치는 이 지침에서 도출하지 않았다. |
+| 보안 01 | [MITRE 2쪽](https://insiderthreat.mitre.org/wp-content/uploads/2024/06/MITREInTResearchSolutions-CyberUAM2023Analyses-24-1647_2024-05-24.pdf)의 후보 5,957,005개와 잠재적 단서 13개를 대조했다. | 행동 순서를 센 값이다. 사람별 탐지율은 계산할 수 없다. |
+| 보안 01 | [Doodson 외](https://www.sciencedirect.com/science/article/abs/pii/S0167404826003561)의 초록에 참여 직원 154명, Highlights에 일상 도구 사용이 명시돼 있다. | 2027년 1월호의 공개 초록과 요약에 한정했다. 독립 재현으로 세지 않는다. |
+| 보안 01 | [Practical Purple Teaming 3장](https://nostarch.com/download/PracticalPurpleTeaming_chapter3.pdf)의 첫 두 쪽에서 단일 행동 중심 시험의 목적을 확인했다. | 배경 자료다. 원고의 합성 사례를 검증한 결과는 아니다. |
 
 ## Elastic 67편
 

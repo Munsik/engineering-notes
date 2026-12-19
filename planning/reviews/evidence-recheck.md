@@ -2,7 +2,7 @@
 
 **병합 보류** · [한영 기준 원고](https://github.com/Munsik/engineering-notes/tree/31b7b03aebe837b8834b4aa5eafa4af153bcd9db/src/content/docs) · [편별 원전 대조표](sources-103.md) · [편별 반론과 다음 행동](review-103.md) · [54개 조건](../ARTICLE-CHECKLIST.md)
 
-기존 검토 이후 한영 30편을 수정하고 ECH 검산 후 검색 11까지 총 31편을 추가 수정했다. 9.6.0 trial에서 감사, 순번과 집계, 인덱스 기본값을 각각 두 번 실행했다. 44 + 110 + 34 = 188개 응답에는 준비 요청이 포함된다. 감사 이벤트 68건은 같은 요청의 로그이므로 독립 표본으로 더하지 않는다. 이후 ECH 9.6.0에서 검색 11의 [당시 경보 기록](../../labs/search/agent-traces/results/recheck-9.6.0.json)을 [읽기 전용으로 재집계](../../labs/search/agent-traces/recheck.console)했다. 두 규칙의 최초 5회, 활성 53회와 54회, 시작·종료 시각을 확인했다. 원본 trace 스트림은 조회되지 않았다. 나머지 ECH 수치는 보관 자료의 검산이다.
+기존 검토 이후 검색 11과 운영 03·05·06을 포함해 한영 34편을 추가 수정했다. 9.6.0 trial에서 감사, 순번과 집계, 인덱스 기본값을 각각 두 번 실행했다. 44 + 110 + 34 = 188개 응답에는 준비 요청이 포함된다. 감사 이벤트 68건은 같은 요청의 로그이므로 독립 표본으로 더하지 않는다. 이후 ECH 9.6.0에서 검색 11의 [당시 경보 기록](../../labs/search/agent-traces/results/recheck-9.6.0.json)을 [읽기 전용으로 재집계](../../labs/search/agent-traces/recheck.console)했다. 두 규칙의 최초 5회, 활성 53회와 54회, 시작·종료 시각을 확인했다. 원본 trace 스트림은 조회되지 않았다. 운영 06은 ECH 기본 Space의 고급 설정을 확인했다. 나머지 ECH 수치는 보관 자료의 검산이다.
 
 ## 원고에서 바뀐 판단
 
@@ -15,6 +15,7 @@
 | 데이터 01·02·06·07 | 바이트 단위 혼용, 최대 크기와 필요한 여유 공간 혼동 | [원본 대조 코드](../../labs/editorial-103/storage.py)가 두 언어의 데이터 크기, 매퍼 추정치, 병합 횟수와 문서 수, 스냅샷 증가분을 검사한다. 110,387,507바이트를 소수 첫째 자리까지 반올림하면 105.3 MiB다. 숫자 필드 100개에서 노드의 매핑 추정치 증가량은 117 KiB였다. | 저장 필드별 추정치와 실제 절감량, 노드의 추정치와 프로세스의 실제 메모리 사용량을 구분한다. |
 | 데이터 05 | 클라이언트 왕복 시간과 서버 처리 시간을 섞어 저장소를 비교 | [대조 코드](../../labs/editorial-103/timings.py)가 언어별 72개 값을 검산한다. 첫 100건을 가져온 같은 요청의 서버 시간은 1,832 / 1,789ms, 콘솔 경유는 1,886 / 1,854ms였다. | 클라이언트 경로, 노드 사양, 캐시 초기 상태를 맞춘 대조가 없으므로 저장소의 인과 효과는 보류한다. |
 | ML 02·04~07·09~11 | 구독과 작업별 예외 조건이 불분명 | [자체 구축](https://www.elastic.co/subscriptions)과 [ECH](https://www.elastic.co/subscriptions/cloud)의 Machine learning anomaly detection 항목을 확인했다. 05·07·09는 Kibana v9.6.0의 해당 JSON과 대조했다. | 0.25, 350, 0.75는 각각 iowait, DNS 정보량, 파일 시스템 사용률 작업의 특정 조건이다. 현장 공통 임계값으로 쓰지 않는다. |
+| 운영 03·05·06 | 종료 코드만으로 원인 단정, TCP 연결 유지 보장, 9.6 기본값 누락 | Linux Bash 5.2.37에서 [명시적 종료와 신호](../../labs/operations/exit-status.sh)를 두 차례 비교했다. 네 경우 모두 143이었다. [Linux 커널](https://docs.kernel.org/networking/ip-sysctl.html)의 tcp_keepalive_time과 [HTTP 소켓 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings)을 구별했다. [search:timeout](https://www.elastic.co/docs/reference/kibana/advanced-settings#search-timeout)의 Stack 9.0~9.5 주석과 9.6 값을 대조했다. | 서비스 종료 원인, 장비의 유휴 시간 초기화, 실제 검색 종료 시각은 각각 별도 증거가 필요하다. |
 | 검색 06·09 | 요청 수 한도를 처리량 보장으로 읽을 수 있고 권한이 다른 실행을 도구 비용으로 오해 | [EIS 할당량](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)에서 Jina Reranker v3의 분당 요청 수와 토큰 수를 모두 적용했다. [두 호출 기록](../../labs/search/context-assembly/results/ech-9.5.5.json)의 권한과 결과가 다르다. | 실제 모델과 조직의 동시 사용량, 재시도가 달라지면 다시 계산한다. |
 | 보안 10·28 | 합성 판정표를 독립적으로 관측한 사고로 읽을 위험 | [두 회차 혼동행렬과 대체 판정](../../labs/editorial-103/labels.py)을 확인했다. 10에서 A를 재분류하면 좁은 예외의 누락이 1건에서 2건으로 증가한다. 28에서 C와 G, D와 H는 입력이 같아도 판정이 다르다. | 새 조사 자료가 나오면 예외로 제거한 전송과 단독 경보를 다시 본다. 원래 제공된 18개 라벨의 진위를 확인한 결과는 아니다. |
 | 변경 01·02·04·05·06·08, 수집 04·06, ML 02·09, 데이터 03·06 | 출처 없는 현장 빈도와 숫자를 판단 기준으로 인용 | 특정 배포의 장애 건수, 중복률과 소요 시간 등을 삭제했다. 사전 확인 절차나 가정한 예로 바꿨다. | 실제 환경을 인용하려면 공개 가능한 원본과 사용 범위를 다시 확인한다. |

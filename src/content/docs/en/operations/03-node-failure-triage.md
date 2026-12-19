@@ -35,14 +35,14 @@ Source: [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-s
 
 | Evidence | Meaning | Where to check |
 | --- | --- | --- |
-| Normal shutdown message in the Elasticsearch log, exit code 143 | Received SIGTERM and shut down normally. Someone (a person, systemd, a deployment tool, the container runtime) stopped it | `journalctl -u elasticsearch`, deployment history |
+| Exit code 143 and a shutdown message | A SIGTERM is possible. Verify who requested the stop and whether it finished | Service or container termination reason, shutdown completion log and deployment history |
 | `OutOfMemoryError` in the log, an `.hprof` file was created | JVM heap OOM | Heap dump location (the logs directory by default from 9.1, the data directory on 9.0) |
 | Log stops abruptly, `Out of memory: Killed process` in the kernel log | OS OOM killer | `dmesg -T`, `journalctl -k` |
 | Long GC pauses and no response at the end of the log, then a restart | GC could not reclaim heap and the node stalled | GC log, heap graph in monitoring |
 
-Exit code 143 is 128 + 15 (SIGTERM). The default heap dump location is in [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings).
+In [two runs on Linux with Bash 5.2.37](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/exit-status.sh), one child shell exited explicitly with `exit 143` and another sent itself SIGTERM. The parent saw 143 in both cases on both runs. The exit code alone cannot establish what signal Elasticsearch received. The default heap dump location is in [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings).
 
-With the OS OOM killer, the cause is total process memory, not the heap. Common reasons are a heap set above 50% of physical memory, other processes on the same host using memory, or a container memory limit that is small compared with the heap.
+If the kernel killed the process, check host memory pressure and the container limit at that time. Include memory outside the heap and other processes sharing the limit. The process selected for termination may have been a bystander.
 
 ## Circuit breaker 429
 
@@ -116,7 +116,7 @@ These come from the important system configuration section of the official docum
 | `sysctl --system` (procps) | When someone runs it by hand | 1048576. It reads `/etc/sysctl.conf` last |
 | 1048576 in `/etc/sysctl.d/elasticsearch.conf` | Both | 1048576. The same name replaces the package file |
 
-- Ubuntu 24.04 ships its own default of 1048576 in `/etc/sysctl.d/10-map-count.conf`. The `elasticsearch.conf` that Elasticsearch packages up to 9.5 install sorts later and lowers it to 262144.
+- Check the file names and the effective value together. For example, 1048576 in `10-map-count.conf` can be overridden by 262144 in a later `elasticsearch.conf`.
 - The test above ran on Ubuntu 24.04. On other systems, check where `/etc/sysctl.d/99-sysctl.conf` actually points. The [Debian 13 release notes](https://www.debian.org/releases/trixie/release-notes/issues.html#etc-sysctl-conf-is-no-longer-honored) explain the effect of removing this link.
 - On RHEL, check the [link state](https://access.redhat.com/solutions/3726391) and [TuneD’s `reapply_sysctl` setting](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf). The result can depend on whether system settings are reapplied after the profile. This experiment did not reproduce the RHEL boot sequence.
 - For the tested package, `/etc/sysctl.d/elasticsearch.conf` overrode the vendor file of the same name. Check the effective value with `sysctl vm.max_map_count` after upgrades and reboots. If it differs, identify which setting was applied last.

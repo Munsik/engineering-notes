@@ -95,11 +95,11 @@ bucket이 많은 집계는 `search.max_buckets`에 걸리기 전에 request circ
 
 ## Kibana 쪽 제한
 
-Kibana에서 오는 query는 Kibana 설정으로도 줄일 수 있습니다. Advanced Settings에서 space마다 바꿉니다([Kibana advanced settings](https://www.elastic.co/docs/reference/kibana/advanced-settings)).
+Kibana의 [고급 설정](https://www.elastic.co/docs/reference/kibana/advanced-settings)에서 현재 Space의 값을 확인합니다. 2026년 12월 19일 ECH 9.6.0의 기본 Space에서 [Search Timeout](https://www.elastic.co/docs/reference/kibana/advanced-settings#search-timeout)을 조회하니 1,200,000ms였습니다. 설정 화면에서 확인한 값입니다. 20분 동안 요청을 실행한 결과는 아닙니다.
 
 | 설정 | 기본값 | 내용 |
 | --- | --- | --- |
-| `search:timeout` | 9.0에서 9.5는 600,000ms(10분) | Kibana가 보내는 검색 요청의 최대 timeout. 0이면 제한 없음 |
+| `search:timeout` | Stack 9.0~9.5는 600,000ms(10분), 9.6은 1,200,000ms(20분) | Kibana 검색 요청에 적용할 최대 시간입니다. 0은 이 제한만 해제합니다. |
 | `histogram:maxBars` | 1,000 | 날짜, 숫자 histogram의 최대 막대 수. 넘으면 간격을 넓힘 |
 | `discover:sampleSize` | 500 | Discover 문서 표에 가져오는 최대 문서 수 |
 | `data_views:fields_excluded_data_tiers` | 없음 | 필드 목록을 읽을 때 뺄 tier(예: `data_cold,data_frozen`) |

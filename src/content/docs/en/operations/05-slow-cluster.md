@@ -179,7 +179,7 @@ PUT _cluster/settings
 
 If cluster metrics look normal but the application gets timeouts or connection errors, look at the client and the network in between.
 
-**Searches keep running after a timeout.** A client timeout only means the client stops waiting. Elasticsearch cancels a search automatically only when the HTTP connection closes. The official documentation recommends configuring clients to close the HTTP connection when a request is aborted or times out ([Search cancellation](https://www.elastic.co/docs/solutions/search/the-search-api#global-search-cancellation)). Retrying the same request without closing the connection stacks the same search on the cluster.
+**A search can outlive the client timeout.** Elasticsearch automatically cancels the search when the HTTP connection closes. The official documentation recommends configuring clients to close the HTTP connection when a request is aborted or times out ([Search cancellation](https://www.elastic.co/docs/solutions/search/the-search-api#global-search-cancellation)). Before retrying, check the task list to see if the first search is still running.
 
 **The search API `timeout` is per shard.** `timeout` in the request body applies to the query phase on each shard. When it is exceeded, you get the partial results gathered so far and `"timed_out": true`. It does not cap the total request time ([Search timeout](https://www.elastic.co/docs/solutions/search/the-search-api#search-timeout)).
 
@@ -188,11 +188,11 @@ If cluster metrics look normal but the application gets timeouts or connection e
 | Check | What to look at |
 | --- | --- |
 | Idle timeout of devices in between | Ask the team that runs them for the value |
-| When OS keepalive starts | `sysctl net.ipv4.tcp_keepalive_time`. The Linux default is 7200 seconds, longer than most devices' idle timeout |
-| Elasticsearch HTTP keepalive | `http.tcp.keep_idle`, `http.tcp.keep_interval`. They follow the OS values by default and cannot exceed 300 seconds. Static settings, so a restart is needed |
+| Linux keepalive delay | Check `sysctl net.ipv4.tcp_keepalive_time`. The [kernel default](https://docs.kernel.org/networking/ip-sysctl.html) is two hours (7,200 seconds). This applies when the socket enables keepalive and inherits the idle time. |
+| Elasticsearch HTTP keepalive | On Linux and macOS, `http.tcp.keep_idle` sets the first probe delay and `http.tcp.keep_interval` sets the probe interval. Each inherits its `network.tcp.*` counterpart. Explicit values are capped at 300 seconds. Changes require a restart. |
 | Client connection pool | An option to close idle connections before the device timeout, and retrying on another node on failure |
 
-Source: [Networking settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings). With keepalive shorter than the device idle timeout, the device does not cut a connection while it is alive. Transport connections between nodes cut for the same reason make the cluster unstable. That case is covered in [07](../07-unstable-cluster/#when-connections-are-cut-from-outside).
+Before changing the [network settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings), check whether probes reset the device’s idle timer. If they do not, test retiring pooled connections before that deadline. Transport connections between nodes cut for the same reason make the cluster unstable. That case is covered in [07](../07-unstable-cluster/#when-connections-are-cut-from-outside).
 
 <span id="which-signals-changed-as-search-load-rose"></span>
 

@@ -38,14 +38,14 @@ sidebar:
 
 | 흔적 | 의미 | 확인 |
 | --- | --- | --- |
-| Elasticsearch 로그에 정상 종료 메시지, 종료 코드 143 | SIGTERM을 받아 정상 종료. 누군가(사람, systemd, 배포 도구, 컨테이너 런타임)가 내렸음 | `journalctl -u elasticsearch`, 배포 이력 |
+| 종료 코드 143과 Elasticsearch 종료 메시지 | SIGTERM을 받았을 가능성. 종료 요청자와 정상 종료 여부는 따로 확인 | 서비스와 컨테이너의 종료 사유, 종료 완료 로그, 배포 이력 |
 | 로그에 `OutOfMemoryError`, `.hprof` 파일 생성 | JVM heap OOM | heap dump 위치(9.1부터 기본 logs 디렉터리, 9.0은 data 디렉터리) |
 | 로그가 갑자기 끊김, 커널 로그에 `Out of memory: Killed process` | OS OOM killer | `dmesg -T`, `journalctl -k` |
 | 로그 끝부분에 긴 GC, 응답 없음 뒤 재시작 | GC가 heap을 회수하지 못해 멈춤 | GC 로그, 모니터링의 heap 그래프 |
 
-종료 코드 143은 128 + 15(SIGTERM)입니다. heap dump 기본 위치는 [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings)에 있습니다.
+Linux Bash 5.2.37에서 [별도의 셸 두 개](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/exit-status.sh)를 띄워 하나는 직접 `exit 143`으로 종료하고 다른 하나는 자신에게 SIGTERM을 보냈습니다. 두 번 반복해도 부모 셸에서 읽은 값은 모두 143이었습니다. 코드만 보고 Elasticsearch가 어떤 신호를 받았다고 단정할 수 없습니다. heap dump 기본 위치는 [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings)에 있습니다.
 
-OS OOM killer라면 heap이 아니라 프로세스 전체 메모리가 원인입니다. heap을 물리 메모리의 50% 넘게 잡았거나, 같은 호스트의 다른 프로세스가 메모리를 쓰거나, 컨테이너 메모리 한도가 heap에 비해 작은 경우가 흔합니다.
+커널이 프로세스를 종료했다면 종료 시점의 호스트 여유 메모리와 컨테이너 한도를 확인합니다. heap 이외에 쓰인 메모리와 같은 한도를 공유한 다른 프로세스도 함께 보세요. 종료된 프로세스가 메모리 압박을 일으켰다고 단정할 수 없습니다.
 
 ## circuit breaker 429
 
@@ -119,7 +119,7 @@ GC가 계속 돌아도 heap이 줄지 않는 상태는 저절로 회복되지 �
 | `sysctl --system`(procps) | 사람이 직접 실행할 때 | 1048576. `/etc/sysctl.conf`를 맨 마지막에 읽음 |
 | `/etc/sysctl.d/elasticsearch.conf`에 1048576 | 둘 다 | 1048576. 같은 이름이 패키지 파일을 대체 |
 
-- Ubuntu 24.04는 자체 기본값으로 `/etc/sysctl.d/10-map-count.conf`에 1048576을 둡니다. 9.5까지의 Elasticsearch 패키지가 넣는 `elasticsearch.conf`는 이름 순서상 뒤라 이 값을 262144로 낮춥니다.
+- 같은 설정이 여러 파일에 있으면 파일명과 실제 값을 함께 확인하세요. 예를 들어 `10-map-count.conf`에 1048576을 두어도 뒤에 읽는 `elasticsearch.conf`에 262144가 있으면 앞의 값이 바뀝니다.
 - 위 시험은 Ubuntu 24.04에서 했습니다. 다른 배포판에서는 `/etc/sysctl.d/99-sysctl.conf`가 실제로 어디를 가리키는지 확인하세요. [Debian 13 릴리스 노트](https://www.debian.org/releases/trixie/release-notes/issues.html#etc-sysctl-conf-is-no-longer-honored)는 이 링크를 제거한 영향을 설명합니다.
 - RHEL에서는 [링크 상태](https://access.redhat.com/solutions/3726391)와 [TuneD의 `reapply_sysctl` 설정](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf)을 함께 확인하세요. 프로필 적용 뒤 시스템 설정을 다시 읽는지에 따라 결과가 달라질 수 있습니다. 이 실험에서는 RHEL의 부팅 순서를 재현하지 않았습니다.
 - 시험한 패키지에서는 `/etc/sysctl.d/elasticsearch.conf`로 같은 이름의 배포 파일을 대체했습니다. 업그레이드와 재부팅 뒤에는 `sysctl vm.max_map_count`로 실제 값을 확인하고 기대값과 다르면 마지막으로 적용한 설정을 추적하세요.

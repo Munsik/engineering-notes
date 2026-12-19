@@ -182,7 +182,7 @@ PUT _cluster/settings
 
 클러스터 지표가 정상인데 애플리케이션에서만 timeout이나 연결 오류가 나면 클라이언트와 그 사이 네트워크를 봅니다.
 
-**timeout 뒤에도 검색은 계속 돈다.** 클라이언트 timeout은 클라이언트가 기다리기를 멈출 뿐입니다. Elasticsearch는 HTTP 연결이 닫혀야 검색을 자동으로 취소합니다. 공식 문서는 요청을 중단하거나 timeout이 나면 HTTP 연결을 닫도록 클라이언트를 설정하라고 권합니다([Search cancellation](https://www.elastic.co/docs/solutions/search/the-search-api#global-search-cancellation)). 연결을 닫지 않고 같은 요청을 다시 보내는 재시도는 클러스터에 같은 검색을 쌓습니다.
+**클라이언트가 기다리기를 멈춰도 검색이 계속될 수 있습니다.** HTTP 연결이 닫히면 Elasticsearch는 해당 검색을 자동으로 취소합니다. 공식 문서는 요청을 중단하거나 timeout이 나면 HTTP 연결을 닫도록 클라이언트를 설정하라고 권합니다([Search cancellation](https://www.elastic.co/docs/solutions/search/the-search-api#global-search-cancellation)). 재시도 전에 첫 요청이 아직 실행 중인지 task 목록에서 확인하세요.
 
 **search API의 `timeout`은 shard 단위다.** 요청 본문의 `timeout`은 shard마다 query 단계에 적용되고, 넘으면 그 shard까지의 부분 결과와 `"timed_out": true`를 돌려줍니다. 전체 요청 시간을 막는 장치가 아닙니다([Search timeout](https://www.elastic.co/docs/solutions/search/the-search-api#search-timeout)).
 
@@ -191,11 +191,11 @@ PUT _cluster/settings
 | 확인 | 내용 |
 | --- | --- |
 | 중간 장비 idle timeout | 장비 담당자에게 값을 확인 |
-| OS keepalive 시작 시간 | `sysctl net.ipv4.tcp_keepalive_time`. Linux 기본값은 7200초라 대부분의 장비 idle timeout보다 깁니다 |
-| Elasticsearch HTTP keepalive | `http.tcp.keep_idle`, `http.tcp.keep_interval`. 기본은 OS 값을 따르고, 300초를 넘게 줄 수 없음. 정적 설정이라 재시작 필요 |
+| Linux keepalive 시작 시간 | `sysctl net.ipv4.tcp_keepalive_time`으로 확인합니다. [커널 기본값](https://docs.kernel.org/networking/ip-sysctl.html)은 2시간(7,200초)입니다. 소켓에서 keepalive를 켜고 대기 시간을 따로 지정하지 않았을 때 적용됩니다. |
+| Elasticsearch HTTP keepalive | Linux와 macOS에서 `http.tcp.keep_idle`은 첫 탐사까지의 시간, `http.tcp.keep_interval`은 다음 탐사 간격입니다. 각각 `network.tcp.*` 값을 상속합니다. 명시할 때는 최대 300초이며 변경하려면 재시작해야 합니다. |
 | 클라이언트 연결 pool | idle 연결을 장비 timeout보다 먼저 닫는 옵션, 실패 시 다른 노드로 재시도 |
 
-근거: [Networking settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings). keepalive 값을 장비 idle timeout보다 짧게 두면 연결이 살아 있는 동안 장비가 끊지 않습니다. 노드 사이 transport 연결도 같은 이유로 끊기면 클러스터가 불안정해집니다. 그 경우는 [07](../07-unstable-cluster/#연결이-밖에서-끊길-때)에서 다룹니다.
+[네트워크 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings)을 조정하기 전에 장비가 TCP keepalive 패킷을 받아 유휴 시간을 초기화하는지 확인하세요. 초기화하지 않는다면 연결 풀에서 그 시간 전에 연결을 닫고 다시 여는 방법을 시험하세요. 노드 사이 transport 연결도 같은 이유로 끊기면 클러스터가 불안정해집니다. 그 경우는 [07](../07-unstable-cluster/#연결이-밖에서-끊길-때)에서 다룹니다.
 
 ## 검색 요청을 늘리자 GC보다 먼저 달라진 지표
 
