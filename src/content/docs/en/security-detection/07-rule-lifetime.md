@@ -1,7 +1,7 @@
 ---
 title: "When does a detection rule need a new test?"
 description: "Check how a workflow change, a missing field and stale exceptions affect the same detection."
-translatedFrom: bf0ff273a6375be4d68f609b622d4c239c2fcb44
+translatedFrom: fb81a67ed42dfd1ff3f04e849c8e192460bb9e45
 head:
   - tag: script
     attrs:
@@ -104,9 +104,9 @@ flowchart TD
   A -->|No| C["Repair the failing condition and retest"]
 ```
 
-Compare the original destination with its parsed value before and after the change. Restore missing fields, retire expired exemptions and replay the same pair. Record the rule version with the test inputs when the suite passes as in F.
+Compare the original destination with its parsed value before and after the change. Restore missing fields, retire expired exemptions and replay the same pair. Record the rule version with the test inputs once the rule distinguishes both cases again, as in the first exercise (F).
 
-Check the missing approval in E before declaring an exemption expired. If the workflow has ended, confirm the last use and any replacement route before retiring the rule. The exercise establishes no universal shelf life.
+Check the missing approval in the first exercise (E) before declaring an exemption expired. If the workflow has ended, confirm the last use and any replacement route before retiring the rule. The exercise establishes no universal shelf life.
 
 ## Experiment and sources
 

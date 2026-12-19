@@ -1,7 +1,7 @@
 ---
 title: "How can you demonstrate that a control worked last quarter?"
 description: "Reconcile the quarter-end screen with changes, exceptions and missing transaction records."
-translatedFrom: bf0ff273a6375be4d68f609b622d4c239c2fcb44
+translatedFrom: fb81a67ed42dfd1ff3f04e849c8e192460bb9e45
 head:
   - tag: script
     attrs:
@@ -104,13 +104,15 @@ This synthetic test has one transaction per interval. The order list is assumed 
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
   Z -->|Yes| A{"Do decisions and outcomes agree for the interval?"}
-  A -->|Yes| B["Require agreement with the expected decision too"]
+  A -->|Yes| D{"Does the decision match the policy in force at the time?"}
+  D -->|Yes| B["Accept the evidence for this interval"]
+  D -->|No| C
   A -->|No| C["Locate the first divergence and assess impact"]
 ```
 
-Split the period at releases, exceptions and recoveries. Record the rule version and approval reference for each interval. Match the eligible population from an independent ledger to execution records. Correct affected transactions in B and F and repeat the reconciliation once D’s records return.
+Split the period at releases, exceptions and recoveries. Record the rule version and approval reference for each interval. Match the eligible population from an independent ledger to execution records. Return to the six intervals in the first exercise. Correct the transactions affected by the May release failure (B) and the late June retry error (F). Restore the missing records from early June (D), then reconcile the same intervals again.
 
-E passes because the objective allows an approved fallback. An audit of uninterrupted automation would require separate disclosure of that fallback. Successful recovery in C cannot supply the missing assurance for B.
+The June exception (E) passes because the objective allows an approved fallback. An audit of uninterrupted automation would require separate disclosure of that fallback. Successful recovery in C cannot supply the missing assurance for B.
 
 ## Experiment and sources
 

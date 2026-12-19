@@ -1,7 +1,7 @@
 ---
 title: "Does a successful backup mean you can recover?"
 description: "Restore a backup and test for missing transactions, incorrect balances and failed new writes."
-translatedFrom: bf0ff273a6375be4d68f609b622d4c239c2fcb44
+translatedFrom: fb81a67ed42dfd1ff3f04e849c8e192460bb9e45
 head:
   - tag: script
     attrs:
@@ -103,9 +103,9 @@ flowchart TD
   A -->|No| C["Investigate in isolation and restore again"]
 ```
 
-Preserve the archive and restore a working copy in isolation. Reconcile against the closing statement, post a test entry and reopen the database. F discards the damaged working file from E and restores from the same intact archive. Keep test entries out of production.
+Preserve the archive and restore a working copy in isolation. Reconcile against the closing statement, post a test entry and reopen the database. In the first exercise, we discarded the damaged working copy (E) and restored from the intact archive again (F). Keep test entries out of production.
 
-If read access can resume separately, D may qualify for a read-only review. This test requires reads and writes on one ledger. It does not test payment integrations, recovery time or tolerable data loss.
+If read access can resume separately, consider the write-restricted case in the first exercise (D) for read-only access. This test requires reads and writes on one ledger. It does not test payment integrations, recovery time or tolerable data loss.
 
 ## Experiment and sources
 

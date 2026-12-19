@@ -1,7 +1,7 @@
 ---
 title: "Does a configured policy prove that a control worked?"
 description: "Compare approval, decision and storage for each order and recompute its limit."
-translatedFrom: 4bfb43385025fea55d8def2e5e8966858595f11a
+translatedFrom: fb81a67ed42dfd1ff3f04e849c8e192460bb9e45
 head:
   - tag: script
     attrs:
@@ -112,7 +112,7 @@ flowchart TD
 
 Operations should join approvals, decisions and writes by order and attempt. Pause fulfillment for a write after denial and confirm correction with the person authorized to cancel.
 
-Another control stopped order H. That outcome cannot demonstrate this rule worked. After reversal, retest a legitimate order too.
+In the first exercise, another control stopped order H. That outcome cannot demonstrate this rule worked. After reversal, retest a legitimate order too.
 
 ## Experiment and sources
 

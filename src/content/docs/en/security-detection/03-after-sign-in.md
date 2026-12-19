@@ -1,7 +1,7 @@
 ---
 title: "What can a successful sign-in tell you about account takeover?"
 description: "Which records matter when someone uses a new privilege to read settlement files after a successful sign-in?"
-translatedFrom: e50f4134067a1c7103395328afed97d96fd95e58
+translatedFrom: fb81a67ed42dfd1ff3f04e849c8e192460bb9e45
 head:
   - tag: script
     attrs:
@@ -111,7 +111,7 @@ flowchart TD
 
 Join the session, grant issuer and permission used for the read. Confirm shift changes through a separate channel. Revoke an unauthorized grant and retest the existing session.
 
-The old-rights retry (G) says nothing conclusive about takeover. A report of harm warrants checking what the original rights exposed. The reference here sets investigation order.
+In the first exercise, the user reads again with existing permissions (G). That alone cannot establish a takeover. A report of harm warrants checking what the original rights exposed. The reference here sets investigation order.
 
 ## Experiment and sources
 

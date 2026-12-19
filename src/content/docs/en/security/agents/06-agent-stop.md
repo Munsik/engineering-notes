@@ -1,7 +1,7 @@
 ---
 title: "Does stopping an agent stop work already in progress?"
 description: "Check queued tasks, delegated rights and external changes after stopping a run."
-translatedFrom: bf0ff273a6375be4d68f609b622d4c239c2fcb44
+translatedFrom: fb81a67ed42dfd1ff3f04e849c8e192460bb9e45
 head:
   - tag: script
     attrs:
@@ -102,8 +102,10 @@ Only cancellation A and verified correction D pass full reconciliation. External
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Have execution and queued work stopped, grants been revoked and external effects been reconciled?"}
-  A -->|Yes| B["Check in-flight work and retries"]
+  Z -->|Yes| A{"Is intake closed, access revoked and all work accounted for with no pending jobs or retries?"}
+  A -->|Yes| D{"Have all external outcomes and required corrections been verified?"}
+  D -->|Yes| B["Owner reviews residual impact and decides whether to close"]
+  D -->|No| C
   A -->|No| C["Trace outstanding work and effects"]
 ```
 
