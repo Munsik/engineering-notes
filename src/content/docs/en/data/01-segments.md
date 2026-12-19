@@ -124,11 +124,9 @@ Keep three states apart: "visible to search", "segment file exists on disk" and 
 
 A refresh writes the buffered documents into a new segment and opens it so they become searchable. It does not fsync, so it is much cheaper than a commit. The new segment goes to the filesystem cache first ([Near real-time search](https://www.elastic.co/docs/manage-data/data-store/near-real-time-search)).
 
-The default interval is 1 second, but only indices that received at least one search request in the last 30 seconds are refreshed every second.
-If you set `refresh_interval` explicitly, the index opts out of this behavior and refreshes on that schedule ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
-The 30 seconds come from `index.search.idle.after` (default `30s`, source `IndexSettings.java`).
+The default refresh interval on Elastic Stack is one second. When you leave `index.refresh_interval` unset, [each shard tracks how long it has gone without a search or GET](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules). After 30 seconds by default (`index.search.idle.after`), that shard skips background refreshes. A search that hits it triggers a pending refresh for that shard.
 
-Elastic Cloud Serverless uses a different default. There, `refresh_interval` must be `-1` or at least `5s` (same page).
+Setting `1s` explicitly keeps the same interval but opts out of the idle optimization. The [indexing guide](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed) gives a five-second default on Elastic Cloud Serverless, where the setting accepts `-1` or at least `5s`.
 
 ### Indexing buffer
 

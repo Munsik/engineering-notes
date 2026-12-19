@@ -141,4 +141,10 @@ Run `python3 -B fresh.py defaults defaults-new` to reproduce the 9.6.0 trial com
 
 Run `python3 -B timings.py` to compare the published tables with the saved latency rows. Data 05 uses the local client timer for one table and the ECH server clock for the other. Their difference cannot measure repository overhead. Search 03 uses medians per run and Search 09 compares two different permission contexts.
 
-Run `python3 -B storage.py` for the byte conversions and merge denominators in Data 01, 02, 06 and 07. This also checks the two language-specific number formats against the same refresh, update, per-copy, merge policy and snapshot CSV files. A matching calculation only verifies the displayed values and the stated denominator.
+Run `python3 -B storage.py` for the byte conversions and merge denominators in Data 01, 02, 04, 06 and 07. This also checks the two language-specific number formats against the same refresh, update, per-copy, merge policy and snapshot CSV files. A matching calculation only verifies the displayed values and the stated denominator.
+
+## Collection and time series checks
+
+Run `python3 -B check_collections.py` here to compare the article sets, direct entries, internal destination counts and overview structure in both languages. Page anchors are checked separately by the site build. Navigation coverage does not establish the meaning of a translated answer.
+
+For Data 04, `storage.py` checks both the CSV and JSONL for the per-tenant and shared layouts. It calculates the throughput, storage and aggregation ratios separately for each run. For Data 07, first run `python3 -B tsds/check.py` to validate the [six bulk actions and search results](tsds/). Then `storage.py` checks both language tables against each capture.

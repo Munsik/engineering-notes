@@ -17,7 +17,8 @@ Elastic을 도입하고 운영하는 사람이 실제로 마주치는 순서대�
 | 예정 | 없음 |
 | 보류 | 없음 (agent 운영 글은 2026-11-30에 해제하고 6-9로 번호 변경) |
 | 영어판 | 이 브랜치에 글 103편과 개요 등 125개 페이지를 한국어·영어로 수록 |
-| 남은 재검증 | 없음. 3-1에서 3-10, 4-1에서 4-10의 API와 스크립트는 2026-11-30 9.5.5 lab에서 실행 확인(`labs/operations/README.md`, `labs/change/README.md`) |
+| 남은 재검증 | [편별 근거와 미결 항목](reviews/evidence-recheck.md)에 따라 한영 사실 문장과 실측 범위, 독자 관점, 지침별 판정을 재검토 중 |
+| 과거 스크립트 검증 | 3-1에서 3-10, 4-1에서 4-10의 API와 스크립트는 2026-11-30 9.5.5 lab에서 실행 확인(`labs/operations/README.md`, `labs/change/README.md`) |
 
 사이트 구조는 영역 > 컬렉션 > 글입니다. Elastic Stack과 보안을 제품 운영과 보안 실무 관점으로 구분합니다([0-6](collections/00-site-structure.md#0-6-영역-단계-도입)).
 

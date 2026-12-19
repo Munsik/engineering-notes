@@ -1,5 +1,6 @@
 """Check units and denominators in both languages against the archived records."""
 import csv
+import re
 import json
 from pathlib import Path
 
@@ -135,3 +136,58 @@ for locale in ("", "en"):
         tail = f'{row["incremental_files"]} | {float(row["incremental_mb"]):g}MB | {row["total_mb"]}MB |'
         assert tail in second, row
     print(locale or "ko", "refresh, update, merge policy, per-copy and snapshot rows checked")
+
+
+# Reconcile the two archive formats before using the rounded throughput figures.
+tenant_dir = data / "shards-and-bulk/results"
+with (tenant_dir / "B_multitenant.csv").open() as stream:
+    summary = list(csv.DictReader(stream))
+raw = [json.loads(s) for s in (tenant_dir / "B_multitenant.jsonl").read_text().splitlines()]
+assert len(summary) == len(raw) == 4
+for row, sample in zip(summary, raw):
+    delta = sample.pop("delta")
+    assert {k: str(v) for k, v in {**sample, **delta}.items()} == row
+    assert sample["docs"] == 300000 and delta["dedup_mapping_bytes"] == 357
+    assert delta["indices"] == delta["shards"] == sample["shard_ops_per_request"]
+
+separate, shared = raw[::2], raw[1::2]
+rates = []
+evidence = []
+for run, (a, b) in enumerate(zip(separate, shared), 1):
+    assert a["run"] == b["run"] == run
+    assert (a["layout"], b["layout"]) == ("per-tenant", "shared")
+    assert (a["shard_ops_per_request"], b["shard_ops_per_request"]) == (300, 3)
+    rates.append(f'{b["docs_per_sec"]/a["docs_per_sec"]:.2f}')
+    evidence.extend([rates[-1], f'{a["store_bytes"]/b["store_bytes"]:.2f}',
+                     f'{a["all_tenants_agg_p50_ms"]/b["all_tenants_agg_p50_ms"]:.1f}',
+                     f'{abs(a["one_tenant_query_p50_ms"] - b["one_tenant_query_p50_ms"]):.1f}'])
+    assert int(summary[2*run-2]["field_mapper_overhead_bytes"]) == (
+        100 * int(summary[2*run-1]["field_mapper_overhead_bytes"]))
+for key, fmt, divisor, unit in (("store_bytes", ".2f", 1e6, " MB"),
+                               ("es_cpu_ms_per_1k_docs", ".1f", 1, " ms"),
+                               ("all_tenants_agg_p50_ms", ".1f", 1, " ms"),
+                               ("docs_per_sec", ",d", None, "")):
+    cells = [" / ".join(format(x[key] / divisor if divisor else x[key], fmt)
+                        for x in group) + unit for group in (separate, shared)]
+    evidence.append("| " + " | ".join(cells) + " |")
+verify(4, evidence)
+for locale in ("", "en"):
+    folder = root / "src/content/docs" / locale / "data"
+    overview = (folder / "index.md").read_text()
+    for slug, values in (("04-shards-and-bulk/", rates),
+                         ("02-merge-and-force-merge/", [p["peak_ratio"] for p in peaks])):
+        assert any(f"]({slug}#" in line and all(v in line for v in values)
+                   for line in overview.splitlines()), slug
+    article, = folder.glob("07-*.md")
+    lines = [line for line in article.read_text().splitlines() if re.match(r"^\| [ab] \|", line)]
+    for n in (1, 2):
+        record = load(root / f"labs/editorial-103/tsds/run{n}.json")
+        items = record["http"][4][4]["items"]
+        inputs = record["http"][4][2][1::2]
+        assert len(lines) == len(items) == len(inputs) == 6
+        for line, point, item in zip(lines, inputs, items):
+            device, time, value, change, status = map(str.strip, line.strip("|").split("|"))
+            assert (device, int(value)) == (point["device"], point["used"])
+            assert int(re.fullmatch(r"(\d+)(?:초| s)", time)[1]) * 1000 == point["@timestamp"] - record["start_ms"]
+            assert int(status.split("/")[n-1]) == item["create"]["status"]
+    print(locale or "ko", "data FAQ ratios and six bulk item outcomes checked in both runs")

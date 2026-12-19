@@ -12,7 +12,7 @@ After a collector recovers, two measurements arrive with the same timestamp. Are
 :::note[Scope]
 - Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). The time range, duplicate and past index experiments used a basic license, storage size was measured on both basic and trial, and downsampling used trial. Experiment code and results are in [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/time-series).
-- Follow-up on Elasticsearch 9.6.0 (local) covered storage by index mode and five-minute downsampling.
+- Local 9.6.0 tests covered storage by index mode and five-minute downsampling. For duplicates, we compared [item responses and stored points](https://github.com/Munsik/engineering-notes/tree/493efcdbad77984b37b2ceab10c8e56382122731/labs/editorial-103/tsds) on two successive fresh single-node 9.6.0 Basic clusters in Rancher Desktop.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -31,7 +31,7 @@ Documents with the same dimension values form one time series. Elasticsearch rou
 
 ## Duplicates and document IDs
 
-A TSDS builds the document ID itself from dimension values and `@timestamp`. This is what happened when documents for the same series and time were indexed:
+A TSDS builds the document ID itself from dimension values and `@timestamp`. The [9.5.5 capture](https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_b_duplicates.json) shows the following item outcomes.
 
 | Document | Response |
 | --- | --- |
@@ -40,8 +40,20 @@ A TSDS builds the document ID itself from dimension values and `@timestamp`. Thi
 | Same dimensions, one second later | 201 |
 | User-supplied `_id` (`my-fingerprint`) | 400. Error saying `_id` must be empty or match the one Elasticsearch generates |
 
-- **Fingerprint-based deduplication cannot be used on a TSDS.** Instead, the same series at the same time automatically returns 409. When a collector resends the same metrics, no duplicates are created, and Agent counts them as `duplicates` ([Ingest 05](../../ingest/05-count-reconciliation/#finding-and-preventing-duplicates)).
-- **It is 409 even when the value differs.** The first value stays and later ones are dropped. If a missing dimension merges different series into one, only one measurement per timestamp survives and the rest disappear as 409s. For example, if per-disk usage does not include the device name as a dimension, only one disk's value per host is kept. Define dimensions completely. The test is simple: if this value differs, is it a different series?
+**Can a 409 distinguish a retry from a different measurement?** On 9.6.0 we used `host` and `device` as dimensions and `used` as the gauge. Each run sent six `create` actions for one host in a single [Bulk request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk). Times are relative to the first point of each run.
+
+| Device | Time | Value | Change | Item status, runs 1 / 2 |
+| --- | ---: | ---: | --- | --- |
+| a | 0 s | 10 | First point | 201 / 201 |
+| a | 0 s | 10 | Exact retry | 409 / 409 |
+| a | 0 s | 25 | Change only the value | 409 / 409 |
+| b | 0 s | 25 | Change only the device from item 3 | 201 / 201 |
+| a | 1 s | 25 | Change only the time from item 3 | 201 / 201 |
+| a | 2 s | 25 | Separate test with `my-fingerprint` as the ID | 400 / 400 |
+
+Both batches returned HTTP 200 with `errors: true`. Three of six points were stored in each run. Device a still held 10 at zero seconds. Items 2 and 3 conflicted on the same ID, but discarding item 3 loses a distinct source value of 25.
+
+Compare `items[].create.status` with the device identifiers at the source. If two disks share a series by mistake, correct the dimensions. We wrote directly to Elasticsearch. See [Ingest 05](../../ingest/05-count-reconciliation/#finding-and-preventing-duplicates) for separate checks of collector counts and duplicates.
 
 ## The time range a TSDS accepts for writes
 
@@ -152,17 +164,17 @@ Lower values use less space for the same documents. Match timestamps and dimensi
 
 **Trace a missing TSDS point by timestamp and dimensions.**
 
-Two series can have different points at the same instant. If the pair is absent, compare arrival time with the timestamp range accepted by the relevant backing index.
+Both the retry of 10 and the change to 25 returned 409. Changing only the device gave 201 at the same time. Compare the original device ID and stored value before discarding a point. If there is no conflict, check whether the timestamp falls inside the writable range.
 
 </aside>
 
 | Situation | Recommendation |
 | --- | --- |
 | Designing metrics yourself | Use a TSDS. Define dimensions completely: if a value differs, is it a different series? |
-| Some measurements at the same time go missing | Check Agent's `duplicates` count for 409s caused by a missing dimension |
+| Some measurements at the same time go missing | Compare item-level 409s with device IDs and check for missing dimensions |
 | Collectors can stop for hours | On 9.5 and later, consider `data_stream.past_tsdb_index_creation_enabled`. On earlier versions, expect to lose part of the backlog |
 | Rejected metrics need tracking | Enable failure store on metrics data streams too |
-| Deduplicating metrics | Rely on the TSDS automatic 409 instead of fingerprints |
+| Deduplicating metrics | Check series and time, then distinguish retries from changes to the value |
 | Long-term retention | Downsample. Keep the period that needs short intervals in the phase before downsampling |
 | Estimating storage | Check the license first. Size differs by close to a factor of two depending on synthetic `_source` |
 

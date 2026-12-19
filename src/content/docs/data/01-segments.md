@@ -129,11 +129,9 @@ sequenceDiagram
 
 refresh는 buffer의 문서를 새 segment로 쓰고 열어서 검색에 보이게 하는 작업입니다. fsync를 하지 않기 때문에 commit보다 훨씬 가볍습니다. 새 segment는 먼저 filesystem cache에 쓰입니다([Near real-time search](https://www.elastic.co/docs/manage-data/data-store/near-real-time-search)).
 
-기본 주기는 1초입니다. 다만 최근 30초 안에 검색 요청을 한 번이라도 받은 index만 1초마다 refresh합니다.
-`refresh_interval`을 명시적으로 설정하면 이 동작에서 빠지고 설정한 주기대로 refresh합니다([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
-30초라는 기준은 `index.search.idle.after` 설정입니다(기본값 `30s`, 소스 `IndexSettings.java`).
+일반 Elastic Stack의 기본 refresh 주기는 1초입니다. `index.refresh_interval`을 명시하지 않으면 [샤드별로 검색과 GET 요청이 없던 시간](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules)을 확인합니다. 기본 30초(`index.search.idle.after`)가 지나면 해당 샤드는 백그라운드 refresh를 쉽니다. 다시 검색할 때 반영할 변경이 남았다면 그 샤드에서 refresh가 일어납니다.
 
-Elastic Cloud Serverless는 기본 주기가 다릅니다. `refresh_interval`은 `-1`이거나 `5s` 이상이어야 합니다(같은 문서).
+`1s`를 직접 설정하면 주기는 기본값과 같아도 유휴 시 최적화는 적용되지 않습니다. [색인 속도 조정 문서](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)에 따르면 Elastic Cloud Serverless에서는 기본 5초이며 `-1`이나 `5s` 이상을 지정할 수 있습니다.
 
 ### indexing buffer
 

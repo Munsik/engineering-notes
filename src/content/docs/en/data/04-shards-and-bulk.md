@@ -139,27 +139,22 @@ The scenario is 100 tenants x 3 datasets (app, access, audit). The same 300,000 
 | Added segments | 653 / 657 | 4 / 4 |
 | Cluster state size (metadata, routing table JSON) | About 800KB more | About 8KB more |
 | Estimated field mapping heap on the data node | 17.2MB | 0.17MB |
-| Storage (primary) | 64.1MB | 38.5MB |
+| Storage (primary) | 64.06 / 64.03 MB | 38.53 / 38.54 MB |
 | Documents indexed per second | 4,285 / 4,853 | 14,285 / 16,961 |
-| CPU per 1,000 documents | 191 / 153ms | 48 / 38ms |
+| CPU per 1,000 documents | 191.0 / 152.5 ms | 47.6 / 38.0 ms |
 | Pieces per bulk | 300 | 3 |
 | Query for one tenant (log level aggregation) | 14.5 / 8.4ms | 14.3 / 7.3ms |
-| Aggregation across all tenants (`mt-*`, time range + tenant terms) | 245 / 187ms | 15.6 / 9.8ms |
+| Aggregation across all tenants (`mt-*`, time range + tenant terms) | 245.4 / 187.0 ms | 15.6 / 9.8 ms |
 
 The field mapping heap estimate is `indices.mappings.total_estimated_overhead_in_bytes` from `GET _nodes/stats`. Raw results are in [`results/B_multitenant.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/B_multitenant.csv).
 
-- **Indexing was 3.3 to 3.5 times slower.** A bulk of 5,000 documents spread across 300 data streams averaged 17 documents per shard. This is the same "more shards, smaller bulks" effect as in the bulk experiment above.
-- **Storage was 1.7 times larger.** Small shards give logsdb sorting and compression fewer documents to work with, and each shard carries some fixed file overhead.
-- **Queries for a single tenant were about the same.** The shared data stream was fast enough with a `tenant.id` term condition. Aggregations across many tenants had to visit 300 shards and were 16 to 19 times slower.
-- Cluster state and field mapping heap grew a hundredfold. At 300 that is not a problem, but 1,000 tenants with 10 datasets means 10,000 data streams, and every rollover adds more indices. At that point you hit the master heap guideline (3,000 per 1GB) and the shard limit right away.
+The [test driver](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/run.py) reused the same input for both layouts within each run. It changed the seed between runs and always tested the per-tenant layout first. Indexing time includes request construction and the final refresh. Query times are client medians over 20 searches for one tenant and 10 aggregations across tenants.
 
-The raw mapping size (`total_deduplicated_mapping_size`) grew by the same 357 bytes in both layouts, because identical mappings are deduplicated in the cluster state. What does not shrink is the per-field heap on the data nodes.
+- Shared streams indexed **3.33 and 3.49 times** as many documents per second as separate streams. Spreading 5,000 documents across 300 shards left about 17 per shard. The test did not isolate the effects of index creation or execution order.
+- Separate streams used **1.66 and 1.66 times** the primary storage of shared streams. Single-tenant medians differed by 0.2 ms and 1.1 ms. The all-tenant aggregation took 15.7 and 19.1 times as long. For one tenant the test compared selecting dedicated indices with filtering on `tenant.id` in shared indices.
+- Deduplicated mapping size increased by 357 bytes in each layout. The **estimated increase** in data-node mapping heap was 100 times as large with separate streams. This measures neither actual JVM usage nor a safe tenant count.
 
-Based on these results, these are the rules I follow:
-
-- Default to shared data streams with `tenant.id`.
-- Move out only the few large tenants whose retention or regulatory requirements differ.
-- If you do split per tenant, base rollover on `max_primary_shard_size` so small shards do not pile up.
+Before sharing streams, test whether cross-tenant reads are denied and each retention and deletion deadline can be met. A `tenant.id` field alone does not enforce access. Separate even a small tenant if sharing would violate its isolation or retention requirements. Recheck shard counts and sizes after rollover.
 
 ## When writes pile onto one shard or node
 
@@ -229,8 +224,8 @@ Larger requests cannot fix a single hot shard. If per-shard write rates are skew
 | Primary shard count | For write-heavy data streams, match the number of hot nodes and do not go higher. Start low-write data streams with one |
 | Shard size | Base rollover on `max_primary_shard_size: 50gb`. Do not use `max_age` alone |
 | Bulk size | Find the size where throughput flattens with production data. About 750KB, 1,000 documents in this measurement. Usually a few MB or less |
-| Bulk and shard count | Size bulks so each shard gets at least a few hundred documents. If you add shards, grow bulks too |
-| Multi-tenant | Default to shared data streams with `tenant.id`. Split out only large tenants with different retention or regulation |
+| Bulk and shard count | Check per-shard counts and rejections. Vary request size and concurrency separately |
+| Multi-tenant | Test shared streams where isolation and retention requirements permit. Separate tenants when needed to meet those requirements |
 | Writes going to one shard only | Check whether routing is used first. Adding shards does not spread a single routing value |
 
 ## References

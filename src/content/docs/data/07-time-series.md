@@ -15,7 +15,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB)에서 했습니다. 시간 범위, 중복, 과거 index 실험은 basic 라이선스로, 저장 크기는 basic과 trial 양쪽으로, downsample은 trial로 했습니다. 실험 코드와 결과는 [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/time-series)에 있습니다.
-- 로컬 Elasticsearch 9.6.0 환경에서 저장 모드별 크기와 5분 다운샘플링도 두 차례 확인했습니다.
+- 로컬 9.6.0에서 저장 모드별 크기와 5분 다운샘플링을 확인했습니다. 중복 쓰기는 Rancher Desktop에서 9.6.0 Basic 단일 노드를 두 번 새로 띄워 [항목별 응답과 저장 결과](https://github.com/Munsik/engineering-notes/tree/493efcdbad77984b37b2ceab10c8e56382122731/labs/editorial-103/tsds)를 대조했습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -34,7 +34,7 @@ TSDS는 `index.mode: time_series`로 만든 data stream입니다. mapping에서 
 
 ## 중복과 문서 ID
 
-TSDS는 문서 ID를 dimension 값과 `@timestamp`로 직접 만듭니다. 같은 시계열, 같은 시각의 문서를 넣었습니다.
+TSDS는 문서 ID를 dimension 값과 `@timestamp`로 직접 만듭니다. 먼저 [9.5.5에서 보낸 요청의 항목별 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_b_duplicates.json)를 보겠습니다.
 
 | 넣은 문서 | 응답 |
 | --- | --- |
@@ -43,10 +43,20 @@ TSDS는 문서 ID를 dimension 값과 `@timestamp`로 직접 만듭니다. 같�
 | 같은 dimension, 1초 뒤 | 201 |
 | 사용자가 정한 `_id`(`my-fingerprint`) | 400. `_id`는 비워 두거나 Elasticsearch가 만든 값과 같아야 한다는 오류 |
 
-여기서 볼 것이 두 가지입니다.
+**재전송과 서로 다른 측정값을 409만 보고 구분할 수 있을까요?** 9.6.0에서는 `host`와 `device`를 dimension으로, `used`를 측정값으로 정했습니다. 매번 같은 호스트에서 나온 여섯 건을 하나의 [Bulk 요청](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)에 `create`로 보냈습니다. 아래는 각 회차의 첫 시각을 0초로 맞춘 결과입니다.
 
-- **fingerprint로 중복을 막는 방법은 TSDS에 쓸 수 없습니다.** 대신 같은 시계열, 같은 시각이면 자동으로 409가 됩니다. 수집기가 같은 metrics를 다시 보내도 중복이 생기지 않고, Agent에서는 `duplicates`로 셉니다([수집 05](../../ingest/05-count-reconciliation/#중복-찾기와-막기)).
-- **값이 달라도 409입니다.** 먼저 들어온 값이 남고 뒤의 값은 버려집니다. dimension을 빠뜨려 서로 다른 시계열이 같은 시계열로 묶이면, 같은 시각의 측정값 중 하나만 남고 나머지는 409로 사라집니다. 예를 들어 디스크별 사용률에서 장치 이름을 dimension으로 지정하지 않으면 호스트당 디스크 하나의 값만 남습니다. dimension은 "이 값이 다르면 다른 시계열인가"를 기준으로 빠짐없이 지정합니다.
+| 기기 | 시각 | 측정값 | 바꾼 조건 | 항목 상태 1회 / 2회 |
+| --- | ---: | ---: | --- | --- |
+| a | 0초 | 10 | 최초 입력 | 201 / 201 |
+| a | 0초 | 10 | 그대로 재전송 | 409 / 409 |
+| a | 0초 | 25 | 측정값만 변경 | 409 / 409 |
+| b | 0초 | 25 | 세 번째 입력에서 기기만 변경 | 201 / 201 |
+| a | 1초 | 25 | 세 번째 입력에서 시각만 변경 | 201 / 201 |
+| a | 2초 | 25 | 별도 시험으로 `_id`에 `my-fingerprint` 지정 | 400 / 400 |
+
+두 회차 모두 HTTP 200에 `errors: true`가 반환됐습니다. 여섯 건 중 세 건이 저장됐고 기기 a의 0초 값은 처음 보낸 10이었습니다. 두 번째와 세 번째 요청은 같은 문서 ID에서 충돌했지만, 세 번째 값을 버리면 원본의 25가 사라집니다.
+
+먼저 `items[].create.status`와 원본의 기기 식별자를 대조하세요. 두 디스크가 같은 시계열로 묶였다면 dimension을 바로잡아야 합니다. 이 실험은 Elasticsearch에 직접 썼습니다. 수집기의 중복 집계와 전송 건수는 [수집 05](../../ingest/05-count-reconciliation/#중복-찾기와-막기)에서 따로 확인하세요.
 
 ## 쓰기 허용 시간 범위
 
@@ -157,17 +167,17 @@ Basic 2회차에는 TSDS가 standard보다 컸습니다. Trial 예비 실험에�
 
 **TSDS에 빠진 측정값은 시각과 dimension 조합으로 추적하세요.**
 
-같은 시각이라도 시계열이 다르면 다른 측정값입니다. 동일한 조합이 없다면 수집 시각과 해당 구간을 받는 backing index의 시간 범위를 확인하세요.
+10을 그대로 보낸 경우와 25로 바꾼 경우가 모두 409였습니다. 기기만 바꾸자 같은 시각에도 201이었습니다. 중복으로 버리기 전에 원본의 장치 번호와 저장된 값을 비교하세요. 충돌이 없다면 문서 시각이 쓰기 허용 범위에 들어가는지 확인하세요.
 
 </aside>
 
 | 상황 | 권장 |
 | --- | --- |
 | metrics를 직접 설계 | TSDS로. dimension은 "값이 다르면 다른 시계열인가" 기준으로 빠짐없이 |
-| 같은 시각 측정값 일부가 사라짐 | dimension 누락으로 409가 나는지 Agent의 `duplicates`로 확인 |
+| 같은 시각 측정값 일부가 사라짐 | 항목별 409와 원본의 기기 번호를 대조하고 dimension 누락 확인 |
 | 수집기가 몇 시간 멈출 수 있음 | 9.5 이후 `data_stream.past_tsdb_index_creation_enabled` 검토. 이전 버전은 밀린 metrics 일부를 잃는 것으로 봄 |
 | metrics 거부를 추적해야 함 | metrics data stream에도 failure store를 켬 |
-| metrics 중복 제거 | fingerprint 대신 TSDS의 자동 409에 맡김 |
+| metrics 중복 제거 | 임의의 문서 ID 대신 시계열과 시각을 확인하고 재전송과 값 변경을 구분 |
 | 장기 보관 | downsample. 짧은 간격이 필요한 분석 기간은 downsample 전 단계에 둠 |
 | 저장 크기 추정 | 라이선스를 먼저 확인. synthetic `_source` 유무에 따라 두 배 가까이 달라짐 |
 

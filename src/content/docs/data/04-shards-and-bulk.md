@@ -142,27 +142,22 @@ tenant 100개 x dataset 3종(app, access, audit)을 가정했습니다. 같은 3
 | 늘어난 segment | 653 / 657 | 4 / 4 |
 | cluster state 크기 (metadata, routing table JSON) | 약 800KB 증가 | 약 8KB 증가 |
 | data node의 필드 mapping heap 추정치 | 17.2MB | 0.17MB |
-| 저장 크기 (primary) | 64.1MB | 38.5MB |
+| 저장 크기 (primary) | 64.06 / 64.03 MB | 38.53 / 38.54 MB |
 | 초당 적재 문서 수 | 4,285 / 4,853 | 14,285 / 16,961 |
-| 문서 1천 건당 CPU | 191 / 153ms | 48 / 38ms |
+| 문서 1천 건당 CPU | 191.0 / 152.5 ms | 47.6 / 38.0 ms |
 | bulk 하나가 나뉜 shard 요청 수 | 300 | 3 |
 | tenant 하나 조회 (log level 집계) | 14.5 / 8.4ms | 14.3 / 7.3ms |
-| 전체 tenant 집계 (`mt-*`, 시간 범위 + tenant terms) | 245 / 187ms | 15.6 / 9.8ms |
+| 전체 tenant 집계 (`mt-*`, 시간 범위 + tenant terms) | 245.4 / 187.0 ms | 15.6 / 9.8 ms |
 
 필드 mapping heap 추정치는 `GET _nodes/stats`의 `indices.mappings.total_estimated_overhead_in_bytes`입니다. 결과 원본은 [`results/B_multitenant.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/B_multitenant.csv)에 있습니다.
 
-- **적재가 3.3배에서 3.5배 느렸습니다.** bulk 5,000건이 data stream 300개로 흩어져 shard마다 평균 17건이 됐습니다. 위 실험 A에서 본 "shard가 많으면 bulk가 작아진다"가 그대로 나타났습니다.
-- **저장 크기가 1.7배였습니다.** shard가 작으면 logsdb 정렬과 압축이 묶을 수 있는 문서가 적고, shard마다 고정으로 드는 파일도 있습니다.
-- **tenant 하나만 조회할 때는 차이가 거의 없었습니다.** 공용 data stream도 `tenant.id` term 조건이면 충분히 빨랐습니다. 반면 여러 tenant를 한꺼번에 보는 집계는 shard 300개를 돌아야 해서 16배에서 19배 느렸습니다.
-- cluster state와 필드 mapping heap이 100배 늘었습니다. 300개로는 문제가 되지 않지만, tenant 1,000개에 dataset 10종이면 data stream 1만 개가 되고, rollover가 돌 때마다 index 수는 더 늘어납니다. 그때는 master heap 기준(1GB당 3,000개)과 shard 한도에 바로 걸립니다.
+[측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/run.py)에서 한 회차 안의 두 구성은 같은 입력을 사용했습니다. 회차마다 생성 시드를 바꿨고 tenant별 구성을 항상 먼저 실행했습니다. 적재 시간에는 요청 생성과 마지막 refresh가 포함됩니다. 한 tenant 조회는 20회, 전체 집계는 10회 측정한 클라이언트 경과 시간의 중앙값입니다.
 
-mapping 원본 크기(`total_deduplicated_mapping_size`)는 두 구조 모두 357바이트 증가로 같았습니다. 같은 mapping은 cluster state에서 중복 제거되기 때문입니다. 줄지 않는 것은 data node의 필드별 heap입니다.
+- 공용 구성의 초당 적재 건수는 tenant별 구성의 **3.33배와 3.49배**였습니다. 5,000건을 보낼 때 tenant별 구성은 shard 300개에 평균 약 17건씩 보냈습니다. 인덱스 생성과 실행 순서의 영향까지 분리한 결과는 아닙니다.
+- tenant별 구성의 primary 저장량은 공용의 **1.66배와 1.66배**였습니다. 한 tenant 조회의 중앙값 차이는 0.2ms와 1.1ms였지만, 전체 집계 시간은 각각 15.7배와 19.1배였습니다. 한 tenant 조회는 전용 인덱스를 선택한 방식과 공용 인덱스에서 `tenant.id`를 필터링한 방식을 비교했습니다.
+- 두 구성에서 중복을 제거한 mapping 크기는 각각 357바이트 늘었습니다. 반면 data node의 필드별 heap **추정 증가량**은 tenant별 구성이 공용의 100배였습니다. 실제 JVM 사용량이나 안전한 tenant 수를 측정한 값이 아닙니다.
 
-이 실측을 바탕으로 한 제 기준은 이렇습니다.
-
-- 기본은 공용 data stream + `tenant.id`로 둡니다.
-- 보관 기간이나 규제 요구가 다른 소수의 큰 tenant만 별도 data stream으로 뺍니다.
-- tenant별로 나눴다면 rollover를 `max_primary_shard_size` 기준으로 잡아 작은 shard가 쌓이지 않게 합니다.
+공용 구성을 채택하기 전에 다른 tenant의 문서에 접근할 수 없는지, 보관과 삭제 기한을 각각 지킬 수 있는지 시험하세요. `tenant.id` 값만으로 권한이 분리되지는 않습니다. 격리나 보관 요건을 충족할 수 없다면 규모가 작은 tenant도 분리합니다. 분리 후에는 rollover 전후의 shard 수와 크기를 다시 측정하세요.
 
 ## 한 shard나 노드에 쓰기가 몰릴 때
 
@@ -232,8 +227,8 @@ GET _stats/indexing?level=shards&filter_path=indices.*.shards.*.routing.node,ind
 | primary shard 수 | 쓰기가 많은 data stream은 hot node 수에 맞춘다. 그보다 많이 잡지 않는다. 쓰기가 적은 data stream은 1개로 시작한다 |
 | shard 크기 | rollover를 `max_primary_shard_size: 50gb` 기준으로. `max_age`만 쓰지 않는다 |
 | bulk 크기 | 운영 데이터로 처리량이 평평해지는 크기를 찾는다. 이 실측에서는 약 750KB, 1,000건. 보통 수 MB 안쪽 |
-| bulk와 shard 수 | bulk 하나가 shard마다 수백 건 이상 가도록 잡는다. shard를 늘렸다면 bulk도 같이 키운다 |
-| multi-tenant | 공용 data stream + `tenant.id`를 기본으로. 보관 기간이나 규제가 다른 큰 tenant만 분리 |
+| bulk와 shard 수 | shard별 건수와 쓰기 거절을 확인하고 bulk 크기와 동시 요청 수를 따로 조정 |
+| multi-tenant | 조회 권한과 보관 기한을 지킬 수 있으면 공용 구성을 시험하고, 요건이 다르면 분리 |
 | 한 shard로만 쓰기가 몰릴 때 | routing을 쓰는지부터 본다. shard 수를 늘려도 같은 routing 값은 풀리지 않는다 |
 
 ## 참고 문서

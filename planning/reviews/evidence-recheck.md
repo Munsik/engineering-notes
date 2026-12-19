@@ -2,12 +2,17 @@
 
 **병합 보류** · [한영 기준 원고](https://github.com/Munsik/engineering-notes/tree/31b7b03aebe837b8834b4aa5eafa4af153bcd9db/src/content/docs) · [편별 원전 대조표](sources-103.md) · [편별 반론과 다음 행동](review-103.md) · [54개 조건](../ARTICLE-CHECKLIST.md)
 
-기존 검토 이후 검색 02·11, 운영 03·05·06, 수집 01·07·08을 포함해 한영 38편을 추가 수정했다. 9.6.0 trial에서 감사, 순번과 집계, 인덱스 기본값을 각각 두 번 실행했다. 44 + 110 + 34 = 188개 응답에는 준비 요청이 포함된다. 감사 이벤트 68건은 같은 요청의 로그이므로 독립 표본으로 더하지 않는다. 이후 ECH 9.6.0에서 검색 11의 [당시 경보 기록](../../labs/search/agent-traces/results/recheck-9.6.0.json)을 [읽기 전용으로 재집계](../../labs/search/agent-traces/recheck.console)했다. 두 규칙의 최초 5회, 활성 53회와 54회, 시작·종료 시각을 확인했다. 원본 trace 스트림은 조회되지 않았다. 운영 06은 ECH 기본 Space의 고급 설정을 확인했다. 나머지 ECH 수치는 보관 자료의 검산이다.
+455292c 이후 보안 34편을 포함한 한영 71쌍을 추가 수정했다. 수정 편수와 심사 완료 편수는 구분한다. [보안 36편의 재실행과 원전 범위](security-editorial-01-36.md#618ed68-이후의-재심), [데이터 설계 07의 두 회차](../../labs/editorial-103/tsds/)와 [목차 검사](../../labs/editorial-103/check_collections.py)를 추가했다.
+
+기존 검토에서 9.6.0 trial에서 감사, 순번과 집계, 인덱스 기본값을 각각 두 번 실행했다. 44 + 110 + 34 = 188개 응답에는 준비 요청이 포함된다. 감사 이벤트 68건은 같은 요청의 로그이므로 독립 표본으로 더하지 않는다. 이후 ECH 9.6.0에서 검색 11의 [당시 경보 기록](../../labs/search/agent-traces/results/recheck-9.6.0.json)을 [읽기 전용으로 재집계](../../labs/search/agent-traces/recheck.console)했다. 두 규칙의 최초 5회, 활성 53회와 54회, 시작·종료 시각을 확인했다. 원본 trace 스트림은 조회되지 않았다. 운영 06은 ECH 기본 Space의 고급 설정을 확인했다. 나머지 ECH 수치는 보관 자료의 검산이다.
 
 ## 원고에서 바뀐 판단
 
 | 글 | 수정 전의 위험 | 확인한 근거와 적용 범위 | 다시 판단할 조건 |
 | --- | --- | --- | --- |
+| 데이터 01 | refresh 유휴 상태를 인덱스 전체의 검색 요청 기준으로 설명 | [인덱스 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules)상 shard별 검색·GET 이력과 명시적 주기 설정 여부를 확인했다. | 같은 1초라도 기본 상태와 직접 지정은 구분한다. |
+| 데이터 04 | 소규모 tenant를 일괄 공유하고 추정치로 한도 도달을 예측 | [원본 CSV와 JSONL](../../labs/data/shards-and-bulk/results/)을 [회차별로 검산](../../labs/editorial-103/storage.py)했다. 공용의 초당 처리량은 분리 구성의 3.33배와 3.49배다. 실행 순서와 생성 시간은 분리하지 않았다. | 조회 권한과 보존 조건을 충족할 수 없다면 작은 tenant도 분리한다. |
+| 데이터 07 | 409를 동일 값 재시도로 간주 | [9.6.0 Basic 두 회차](../../labs/editorial-103/tsds/check.py)에서 각각 여섯 건을 보냈다. 같은 값과 바꾼 값 모두 409였고 장치가 다르면 같은 시각에도 201이었다. | 오류 항목과 원본 장치를 대조한다. 수집기 동작은 측정하지 않았다. |
 | 수집 01 | 먼저 관측한 쪽이 실제로도 빨랐다고 판단 | [보관 자료 검산](../../labs/field-validation/report.py)에서 2회차 Kafka와 메모리 큐의 마지막 조회 구간이 겹쳤다. | 차이가 조회 간격에 가까우면 관측 시각만 보고하고 순위는 보류한다. |
 | 수집 07 | 평균 CPU 사용률로 총 CPU 비용 추정 | [두 회차](../../labs/field-validation/samples/) 모두 throughput의 CPU 시간 증가량이 balanced보다 작았다. 직렬화 배수 1.10은 [초깃값](https://www.elastic.co/docs/reference/logstash/persistent-queues)이다. | 동일 건수의 CPU 시간과 업무 지연을 분리한다. 큐 용량은 표본의 직렬화 크기로 다시 계산한다. |
 | 수집 08 | 버전 전환 시점의 건수 차이를 손실로 해석 | [네 번의 교체](../../labs/field-validation/rollout.json)에서 관측 시점의 차이는 19·20·16·15건이었고 최종 순번 대조에서 누락과 중복은 없었다. | 입력을 마감한 뒤 발신 순번과 대조한다. 재생할 수 없는 입력에는 결론을 옮기지 않는다. |
@@ -44,6 +49,10 @@
 | [search 09](../../src/content/docs/search/09-agents-in-production.md) | [queue-size, queue-ttl](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings) | 9.5 GA. 대기 건수나 시간 한도 초과 시 건너뛸 수 있음 |
 | [search 09](../../src/content/docs/search/09-agents-in-production.md) | [에이전트와 사용자 정의 도구의 생성·편집 권한](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/permissions) | 9.4 GA |
 | [search 11](../../src/content/docs/search/11-agent-traces.md) | [Agent Builder 추적](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces) | 9.5 GA. Space별 설정은 9.5.5부터, 사용자 정보 포함 옵션은 9.6 GA |
+
+## 컬렉션 대조
+
+한영 14개 컬렉션의 목차에서 각 언어의 103편으로 직접 갈 수 있다. 내부 목적지별 링크 수, 표 행 수와 하위 제목 수도 대조했다. 운영은 증상별 표, 나머지는 질문과 답변으로 연결한다. [데이터 설계 한국어](../../src/content/docs/data/index.md)와 [영어](../../src/content/docs/en/data/index.md)의 13개 답변을 수정했다. 예를 들어 02의 2.46배와 2.96배는 필요한 추가 여유 공간이 아니라 작업 전 대비 관측한 최대 총크기다. 05의 지연은 ECH에서 100건을 조회한 두 회차로 한정했다. 다른 컬렉션의 링크 구조가 일치한다는 사실만으로 FAQ의 문장별 근거를 승인하지 않는다.
 
 ## 병합 조건별 미결 범위
 
