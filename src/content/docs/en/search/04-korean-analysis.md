@@ -83,7 +83,9 @@ POST _analyze
 
 ## How decompound_mode changes search
 
-I indexed the 100,000-document catalog with the same part-of-speech filter and each of the three `decompound_mode` settings, and sent the same search terms. The expected count is based on the product category.
+[Experiment C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_c.json) compared three Nori modes and the standard analyzer on 100,000 synthetic products. The expected counts come from category labels. For the query 폰 (phone), I counted smartphones (7,173) and phone cases (7,131). A substring test would also include wireless earphones (무선이어폰, 7,204). Matching the expected count alone does not prove that the same products matched.
+
+The 폰 row uses the three same-mode controls in [experiment G](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_g.json). The standard analyzer was not recorded for this query.
 
 | Search term | Expected | standard | `discard` | `mixed` | `none` |
 | --- | --- | --- | --- | --- | --- |
@@ -92,7 +94,7 @@ I indexed the 100,000-document catalog with the same part-of-speech filter and e
 | 청소기 (vacuum) | 7,015 | 0 | 7,015 | 7,015 | 7,015 |
 | 휴대폰 (mobile phone, `match`) | 7,131 | 0 | **14,304** | 7,131 | 7,131 |
 | 휴대폰 (`match_phrase`) | 7,131 | 0 | 7,131 | 7,131 | 7,131 |
-| 폰 (phone) | 14,304 | 0 | 14,304 | 14,304 | **0** |
+| 폰 (phone) | 14,304 | No record | 14,304 | 14,304 | **0** |
 
 | Index size (inverted index) | standard | `discard` | `mixed` | `none` |
 | --- | --- | --- | --- | --- |
@@ -100,8 +102,8 @@ I indexed the 100,000-document catalog with the same part-of-speech filter and e
 | `description` | 1.64MB | 2.12MB | 2.64MB | 1.80MB |
 
 - `discard` splits "휴대폰" into `휴대` and `폰` and searches them with OR, so it also matched "스마트폰" (smartphone) for 14,304 hits. With `operator: "and"` or `minimum_should_match: "100%"`, only documents that contain both `휴대` and `폰` remain. In a small index with 50 phone case and 50 smartphone products, the default `match` returned 100 and both options returned 50 (experiment H, ECH 9.5.5). `match_phrase` returned the expected 7,131 on the 100,000-document catalog as well.
-- `none` is precise, but it cannot find a compound noun by one of its parts, such as "폰".
-- `mixed` got both right, but its index was the largest (24% larger than `discard` for `description`). And as shown in [05](../05-synonyms/#when-rules-drop-out-with-nori), using `mixed` in the search analyzer makes synonym rules drop out silently.
+- With `none`, 휴대폰 matched 7,131 documents. The shorter query 폰 returned none.
+- With `mixed`, both counts matched expectations. Its `description` inverted index used 2,635,837 bytes, about 24% more than the 2,118,536 bytes for `discard` (1 MB = 1,000,000 bytes). [Experiment 05](../05-synonyms/#when-rules-drop-out-with-nori) shows how a compound can make a rule disappear when the search analyzer uses `mixed` with `lenient: true`.
 
 ### Different modes for indexing and search
 
@@ -113,7 +115,9 @@ I also tested indexing with `mixed` and searching with `discard` or `none`.
 | 폰 | 14,304 | 14,304 |
 | 휴대폰케이스 (phone case, `match_phrase`) | 7,131 | **0** |
 
-Indexing with `mixed` and searching with `none` got both "휴대폰" and "폰" right, but broke phrase search. `mixed` stores the original compound noun as a token spanning two positions, while a search term analyzed with `none` puts the next word at the very next position. When index and search use different `decompound_mode` settings, every case like this has to be checked one by one. So I keep both sides on the same mode.
+With `mixed` at index time, switching the search analyzer from `discard` to `none` kept the 폰 count at 14,304 but took the phrase 휴대폰케이스 from 7,131 hits to zero. The tokenizer can emit the original word across multiple positions. [Indexing ignores its positionLength](https://www.elastic.co/docs/manage-data/data-store/text-analysis/token-graphs). Examine the positions of 휴대폰 and 케이스 on both sides. With `mixed` on both sides, the same phrase returned 7,131 hits. Test a partial word and a phrase before changing the search analyzer.
+
+[ECH 9.6.0 token check](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/nori). I analyzed 14 categories and two queries twice, reversing the analyzer order. All four token sequences repeated. For 휴대폰케이스, a separate check put 케이스 at position 2 with `mixed` and 1 with `none`. The standard analyzer kept 스마트폰 and 휴대폰케이스 whole. This check measured tokens. The 9.5.7 document count remains unknown.
 
 ## The part-of-speech filter and default stoptags
 

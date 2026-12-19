@@ -178,7 +178,7 @@ POST catalog/_cache/clear?request=true
 
 A synonym map cannot take stacked positions (two tokens in the same position). If a word in a rule creates a gap or a stacked position, the rule cannot be built ([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#analysis-synonym-graph-token-order)). With Nori I found three cases.
 
-| Cause | Example | `lenient: true` (default) | `lenient: false` |
+| Cause | Example | `lenient: true` (tested configuration) | `lenient: false` |
 | --- | --- | --- | --- |
 | `decompound_mode: mixed` in the search analyzer | `노트북, 랩탑` (노트북 is a compound noun split into 노트 and 북) | Rule drops out silently | `term: 노트북 analyzed to a token (노트) with position increment != 1 (got: 0)` |
 | The part-of-speech filter removes the whole word | `그리고, 그러나` (conjunctive adverbs), `의, 에서` (particles) | Rule drops out silently | `term: 그리고 was completely eliminated by analyzer` |
@@ -193,9 +193,9 @@ These are the results with the same set on each `decompound_mode`.
 | 갤럭시 (Galaxy) | galaxy, 갤럭시 | galaxy, 갤럭시 | galaxy, 갤럭시 |
 
 With `mixed`, only rules containing compound nouns dropped out, and rules for words that do not split, such as "갤럭시", still worked. Because some rules work and some do not, the cause is harder to find.
-The default of `lenient` follows `updateable`, so in a Synonyms API setup it defaults to `true`. Rules that could not be processed dropped out without an error and did not show up as failures in the response.
+`lenient` inherits `updateable`. I set `updateable: true` here. Rules the analyzer could not parse were missing even though the response showed no failure.
 
-From 9.4, building a synonym map checks the heap circuit breaker (default parent limit 95%). With `lenient: true`, hitting the limit leaves an empty synonym map with only a log entry. With `false`, the index goes RED ([circuit breaker](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker)). The more rules you have, the more you need to watch heap.
+The [synonym map breaker](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker) checks heap usage while building the map. The [parent limit](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings) defaults to 95% of heap with `indices.breaker.total.use_real_memory: true` and 70% with `false`. If the breaker trips, `lenient: true` leaves an empty map and logs the error. With `false`, the affected index turns red.
 
 ## The time bomb in lenient: false
 
@@ -213,10 +213,10 @@ With `lenient: false`, failures at least become visible. In the test, though, a 
 The bad rule stays saved in the set. Nothing happens at first, and then the index fails to open on the next node restart or shard relocation. The official documentation also says that with `lenient: false`, an invalid rule prevents the index from reopening. The API documentation's statement that invalid rules return an error seems to refer to rule format errors. A rule the analyzer could not handle was saved with a 200 (measured).
 
 Both settings carry risk.
-- `lenient: true`: safe for production, but you will not know when a rule drops out.
-- `lenient: false`: failures show, but the failed rule stays in the set and later turns the index RED.
+- With `lenient: true`, the index can stay available with a missing synonym. Check a query that needs that rule.
+- With `lenient: false`, the invalid rule remained in the set in this test. The index failed to reopen.
 
-So keep production indices on `lenient: true`, and validate rules separately before they go into the production set.
+If availability comes first, validate with `lenient: false` in isolation, then deploy with `true`. If losing a required synonym is unacceptable, hold the change until every required query passes against the candidate set. Restore the last working set if those queries fail after rollout.
 
 ## A safe change procedure
 
@@ -332,9 +332,9 @@ Unexpected Nori tokens can prevent the rule from matching. If analysis looks rig
 | A few frequent typos | One-way rule (`typo => correct`) |
 | Unpredictable typos, words with similar meaning | fuzziness, semantic search. Measure in the search quality stage |
 | `decompound_mode` in the search analyzer | `discard` or `none`. With `mixed`, compound-noun rules drop out |
-| `lenient` | Default (`true`) on production indices. Filter rules first through a validation index (`lenient: false`) |
+| `lenient` | Validate with `false`. If serving with `true`, check required queries after reload |
 | Right after applying rules | `_cache/clear?request=true`, then check with `_validate/query?explain` |
-| Thousands of rules or more | Watch heap and the 9.4 circuit breaker. Split sets by domain, and on 9.5 or later use several sets in one filter |
+| Thousands of rules or more | Check heap use and the parent breaker limit. Split sets by domain, and on 9.5 or later use several sets in one filter |
 | Bulk changes | Add with `refresh=false` and reload once |
 | 9.4 or earlier | Keep rules in one set. Do not chain filters |
 

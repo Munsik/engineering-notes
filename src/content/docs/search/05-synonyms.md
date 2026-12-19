@@ -181,7 +181,7 @@ POST catalog/_cache/clear?request=true
 
 synonym map은 겹친 position(같은 자리에 token 두 개)을 받지 못합니다. rule의 단어가 빈자리나 겹친 자리를 만들면 rule을 만들 수 없습니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#analysis-synonym-graph-token-order)). Nori에서는 세 가지 경우를 확인했습니다.
 
-| 원인 | 예 | `lenient: true`(기본) | `lenient: false` |
+| 원인 | 예 | `lenient: true`(실험 설정) | `lenient: false` |
 | --- | --- | --- | --- |
 | search analyzer가 `decompound_mode: mixed` | `노트북, 랩탑`(노트북은 노트, 북으로 나뉘는 복합명사) | rule이 조용히 빠짐 | `term: 노트북 analyzed to a token (노트) with position increment != 1 (got: 0)` |
 | 품사 필터가 단어를 모두 지움 | `그리고, 그러나`(접속부사), `의, 에서`(조사) | rule이 조용히 빠짐 | `term: 그리고 was completely eliminated by analyzer` |
@@ -196,9 +196,9 @@ synonym map은 겹친 position(같은 자리에 token 두 개)을 받지 못합�
 | 갤럭시 | galaxy, 갤럭시 | galaxy, 갤럭시 | galaxy, 갤럭시 |
 
 `mixed`에서는 복합명사가 든 rule만 빠졌고, "갤럭시"처럼 나뉘지 않는 단어의 rule은 동작했습니다. 그래서 일부만 동작해 원인을 찾기가 더 어렵습니다.
-`lenient`의 기본값은 `updateable`을 따르므로, Synonyms API 구성에서는 기본이 `true`입니다. 처리하지 못하는 rule은 오류 없이 빠지고 응답에도 실패로 나오지 않았습니다.
+`lenient`의 기본값은 `updateable`을 따릅니다. 여기서는 `updateable: true`로 설정했습니다. 분석기가 처리하지 못한 규칙은 응답에 실패로 표시되지 않은 채 빠졌습니다.
 
-9.4부터는 synonym map을 만들 때 heap circuit breaker(기본 parent 한도 95%)를 확인합니다. `lenient: true`면 한도에 걸렸을 때 빈 synonym map을 쓰고 로그만 남깁니다. `false`면 index가 RED가 됩니다([circuit breaker](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker)). rule이 많을수록 heap을 확인해야 하는 이유입니다.
+[동의어 맵을 만들 때](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker)는 힙 사용량을 확인합니다. [상위 회로 차단기 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings)의 기본값은 `indices.breaker.total.use_real_memory: true`이면 힙의 95%, `false`이면 70%입니다. 한도에 걸리면 `lenient: true`에서는 빈 동의어 맵을 쓰고 오류를 로그에 남깁니다. `false`에서는 해당 인덱스가 red 상태가 됩니다.
 
 ## lenient: false에서 생기는 시한폭탄
 
@@ -216,10 +216,10 @@ synonym map은 겹친 position(같은 자리에 token 두 개)을 받지 못합�
 잘못된 rule이 set에 저장된 채로 남고, 당장은 아무 일도 없다가 노드 재시작이나 shard 재배치 때 index가 열리지 않습니다. 공식 문서도 `lenient: false`에서 잘못된 rule이 있으면 index를 다시 열 수 없다고 적고 있습니다. 반면 API 문서의 "rule이 잘못되면 오류를 돌려준다"는 문구는 rule 형식 오류를 말하는 것으로 보입니다. analyzer가 처리하지 못하는 rule은 200으로 저장됐습니다(실측).
 
 정리하면 두 설정 모두 위험이 있습니다.
-- `lenient: true`: 운영은 안전하지만 rule이 빠져도 모릅니다.
-- `lenient: false`: 실패가 보이지만 실패한 rule이 set에 남아 나중에 index를 RED로 만듭니다.
+- `lenient: true`에서는 동의어가 빠져도 인덱스가 열립니다. 그 규칙이 있어야 찾을 수 있는 검색어로 확인하세요.
+- `lenient: false`로 시험했을 때는 잘못된 규칙이 세트에 남아 인덱스를 다시 열 수 없었습니다.
 
-그래서 운영 index는 `lenient: true`로 두고, rule을 운영 set에 넣기 전에 따로 검증합니다.
+가용성이 우선이면 격리한 환경에서 `lenient: false`로 검증한 뒤 운영에는 `true`로 반영합니다. 필수 동의어가 하나라도 빠지면 안 되는 서비스라면 새 세트로 필수 검색어가 모두 통과할 때까지 변경을 보류하세요. 반영 후에 깨지면 직전 세트로 복구합니다.
 
 ## 안전한 변경 절차
 
@@ -335,9 +335,9 @@ Nori가 만든 토큰이 예상과 다르면 등록한 규칙이 적용되지 �
 | 자주 나오는 오타 몇 개 | 단방향 rule(`오타 => 정답`) |
 | 불특정 오타, 뜻이 비슷한 말 | fuzziness, 의미 검색. 검색 품질 단계에서 측정 |
 | search analyzer의 `decompound_mode` | `discard` 또는 `none`. `mixed`는 복합명사 rule이 빠짐 |
-| `lenient` | 운영 index는 기본값(`true`). rule은 검증 index(`lenient: false`)에서 먼저 거름 |
+| `lenient` | 검증은 `false`로 진행. 운영에 `true`를 쓰면 reload 뒤에 필수 검색어 확인 |
 | rule 반영 직후 | `_cache/clear?request=true`, `_validate/query?explain`으로 확인 |
-| rule이 수천 개 이상 | heap과 9.4 circuit breaker 확인. set을 도메인별로 나누고 9.5 이상이면 filter 하나에 여러 set |
+| rule이 수천 개 이상 | 힙 사용량과 상위 회로 차단기 한도 확인. set을 도메인별로 나누고 9.5 이상이면 filter 하나에 여러 set |
 | 대량 변경 | `refresh=false`로 넣고 reload 한 번 |
 | 9.4 이하 | set 하나에 rule을 모음. filter를 이어 붙이지 않음 |
 

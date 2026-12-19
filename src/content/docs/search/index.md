@@ -49,7 +49,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | "정상 종료"를 찾았는데 "비정상 종료"가 나온다 | Nori 기본 품사 필터가 접두사 "비"를 지웁니다. 사용자 사전에 넣거나 stoptags를 조정합니다. | [04](04-korean-analysis/#품사-필터와-기본-stoptags) |
 | 사용자 사전에 단어를 추가하면 바로 적용되나 | index를 닫았다 열어야 하고, 기존 문서는 다시 색인해야 합니다. 그 전에는 오히려 검색이 안 될 수 있습니다. | [04](04-korean-analysis/#사용자-사전을-바꾸면-생기는-일) |
 | synonym을 바꿀 때마다 재색인해야 하나 | search-time synonym을 Synonyms API로 관리하면 재색인 없이 바로 적용됩니다. | [05](05-synonyms/#재색인-없이-바뀌는지) |
-| synonym을 넣었는데 적용되지 않는다 | Nori `decompound_mode: mixed`를 search analyzer에 쓰면 복합어가 든 rule이 조용히 빠집니다. | [05](05-synonyms/#nori와-같이-쓸-때-rule이-빠지는-조건) |
+| synonym을 넣었는데 적용되지 않는다 | Nori `mixed`와 `lenient: true`를 함께 쓰면 복합어가 든 규칙이 빠질 수 있습니다. 분석 결과의 토큰을 확인하세요. | [05](05-synonyms/#nori와-같이-쓸-때-rule이-빠지는-조건) |
 | synonym rule을 넣은 뒤 재시작했더니 index가 RED다 | `lenient: false`에서 처리할 수 없는 rule이 set에 저장된 채로 남은 경우입니다. 운영 set에 넣기 전에 검증 index로 거릅니다. | [05](05-synonyms/#lenient-false에서-생기는-시한폭탄) |
 | 한국어 문서를 semantic_text에 넣으면 chunk가 어떻게 되나 | 기본값(250 word)이면 짧은 문서는 통째로 한 chunk가 됩니다. 제목 구조가 있으면 `recursive` markdown이나 절 단위로 미리 잘라 넣습니다. | [06](06-retrieval-layer/#chunking) |
 | hybrid는 rrf와 linear 중 무엇으로 | 질의 세트가 없으면 rrf, 있으면 linear로 가중치를 비교합니다. reranker를 넣으면 둘의 차이가 거의 사라졌습니다. | [06](06-retrieval-layer/#hybrid-lexical과-semantic을-합치는-방법) |

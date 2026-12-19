@@ -1,0 +1,17 @@
+{
+  "version": "9.6.0",
+  "status": [200,200,200,200,200,200,200,200,200,200,200,200],
+  "orders": [["standard","discard","mixed","none"],["none","mixed","discard","standard"]],
+  "same_tokens_after_reversal": true,
+  "tokens": {
+    "standard": "노트북 무선이어폰 스마트폰 휴대폰케이스 공기청정기 전기밥솥 로봇청소기 블루투스스피커 기계식키보드 게이밍마우스 캠핑의자 등산화 운동화 보조배터리 폰 휴대폰",
+    "discard": "노트 북 무선 이어폰 스마트 폰 휴대 폰 케이스 공기 청정기 전기 밥솥 로봇 청소 기 블루투스 스피커 기계 식 키보드 게이밍 마우스 캠핑 의자 등산 화 운동 화 보조 배터리 폰 휴대 폰",
+    "mixed": "노트북 노트 북 무선 이어폰 스마트폰 스마트 폰 휴대폰 휴대 폰 케이스 공기 청정기 전기밥솥 전기 밥솥 로봇 청소기 청소 기 블루투스 스피커 기계식 기계 식 키보드 게이밍 마우스 캠핑 의자 등산화 등산 화 운동화 운동 화 보조 배터리 폰 휴대폰 휴대 폰",
+    "none": "노트북 무선 이어폰 스마트폰 휴대폰 케이스 공기 청정기 전기밥솥 로봇 청소기 블루투스 스피커 기계식 키보드 게이밍 마우스 캠핑 의자 등산화 운동화 보조 배터리 폰 휴대폰"
+  },
+  "positions": {
+    "mixed": [{"token":"휴대폰","position":0,"positionLength":2},{"token":"휴대","position":0},{"token":"폰","position":1},{"token":"케이스","position":2}],
+    "none": [{"token":"휴대폰","position":0},{"token":"케이스","position":1}],
+    "discard": [{"token":"휴대","position":0},{"token":"폰","position":1},{"token":"케이스","position":2}]
+  }
+}

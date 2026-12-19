@@ -84,7 +84,9 @@ POST _analyze
 
 ## decompound_mode가 검색을 바꾸는 방식
 
-10만 건 카탈로그를 같은 품사 필터와 세 가지 `decompound_mode`로 색인하고 같은 검색어를 보냈습니다. 정답은 상품 카테고리 기준 건수입니다.
+[실험 C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_c.json)에서는 합성 상품 10만 건을 Nori 세 모드와 standard로 색인했습니다. 표의 정답은 카테고리로 정했습니다. ‘폰’을 찾는 사람에게 스마트폰 7,173건과 휴대폰케이스 7,131건을 보여 주기로 했습니다. 이름에 ‘폰’이 들어간 카테고리를 전부 세면 무선이어폰 7,204건까지 들어옵니다. 검색 건수가 정답 수와 같아도 같은 상품이 나왔는지는 별도로 확인해야 합니다.
+
+‘폰’ 행은 [실험 G](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_g.json)에서 색인과 검색에 같은 모드를 쓴 세 조건입니다. 이 검색어의 standard 결과는 기록에 없습니다.
 
 | 검색어 | 정답 | standard | `discard` | `mixed` | `none` |
 | --- | --- | --- | --- | --- | --- |
@@ -93,7 +95,7 @@ POST _analyze
 | 청소기 | 7,015 | 0 | 7,015 | 7,015 | 7,015 |
 | 휴대폰(`match`) | 7,131 | 0 | **14,304** | 7,131 | 7,131 |
 | 휴대폰(`match_phrase`) | 7,131 | 0 | 7,131 | 7,131 | 7,131 |
-| 폰 | 14,304 | 0 | 14,304 | 14,304 | **0** |
+| 폰 | 14,304 | 기록 없음 | 14,304 | 14,304 | **0** |
 
 | index 크기(inverted index) | standard | `discard` | `mixed` | `none` |
 | --- | --- | --- | --- | --- |
@@ -101,8 +103,8 @@ POST _analyze
 | `description` | 1.64MB | 2.12MB | 2.64MB | 1.80MB |
 
 - `discard`는 "휴대폰"을 `휴대`, `폰`으로 나눠 OR로 찾기 때문에 "스마트폰"까지 걸렸습니다(14,304건). `operator: "and"`나 `minimum_should_match: "100%"`를 주면 `휴대`와 `폰`이 모두 있는 문서만 남습니다. 휴대폰케이스와 스마트폰 상품을 50건씩 넣은 작은 index에서 기본 `match`는 100건, 두 옵션은 모두 50건이었습니다(실험 H, ECH 9.5.5). `match_phrase`는 10만 건 카탈로그에서도 정답과 같은 7,131건이었습니다.
-- `none`은 정확하지만 "폰"처럼 복합명사의 일부로는 찾지 못했습니다.
-- `mixed`는 두 가지를 모두 맞혔지만 index가 가장 컸습니다(`description` 기준 `discard`보다 24% 큼). 그리고 [05](../05-synonyms/#nori와-같이-쓸-때-rule이-빠지는-조건)에서 볼 것처럼 search analyzer에 `mixed`를 쓰면 synonym rule이 조용히 빠집니다.
+- `none`에서 ‘휴대폰’은 7,131건이 나왔지만 ‘폰’으로 줄이면 0건이었습니다.
+- `mixed`에서는 두 건수가 모두 예상과 같았습니다. 다만 `description` 역색인은 2,635,837바이트로 `discard`의 2,118,536바이트보다 약 24% 컸습니다(1 MB = 1,000,000바이트). 검색 분석기에 `mixed`를 쓰고 `lenient: true`로 두면 복합어가 든 동의어 규칙이 빠질 수 있습니다. [05편의 실험](../05-synonyms/#nori와-같이-쓸-때-rule이-빠지는-조건)에서 확인할 수 있습니다.
 
 ### 색인과 검색의 mode를 다르게 두면
 
@@ -114,7 +116,9 @@ POST _analyze
 | 폰 | 14,304 | 14,304 |
 | 휴대폰케이스(`match_phrase`) | 7,131 | **0** |
 
-색인 `mixed`와 검색 `none`의 조합은 "휴대폰"과 "폰"을 모두 맞혔지만 구 검색이 깨졌습니다. `mixed`는 복합명사 원형을 두 position에 걸친 token으로 저장하는데, `none`으로 분석한 검색어는 그 다음 단어를 바로 다음 position에 두기 때문입니다. 색인과 검색에서 `decompound_mode`를 다르게 두면 이런 차이를 하나하나 확인해야 합니다. 그래서 저는 두 쪽을 같은 mode로 둡니다.
+색인은 `mixed`로 두고 검색을 `discard`에서 `none`으로 바꿨습니다. ‘폰’은 여전히 14,304건인데 ‘휴대폰케이스’ 구문 검색은 7,131건에서 0건으로 줄었습니다. 토크나이저가 복합어 원형을 여러 위치에 걸친 토큰으로 내더라도 [색인할 때는 positionLength를 무시합니다](https://www.elastic.co/docs/manage-data/data-store/text-analysis/token-graphs). 두 분석기에서 ‘휴대폰’과 ‘케이스’의 위치가 어떻게 다른지 확인하세요. 양쪽을 모두 `mixed`로 두면 같은 구문이 7,131건 나왔습니다. 검색 분석기를 바꾸기 전에 부분어와 구문을 함께 시험하는 이유입니다.
+
+[ECH 9.6.0에서 토큰을 다시 확인했습니다](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/nori). 상품군 14개와 검색어 2개를 두 번 분석했습니다. 분석기 순서를 뒤집어도 네 가지 토큰 배열은 같았습니다. ‘휴대폰케이스’를 따로 분석하자 ‘케이스’가 `mixed`에서는 위치 2, `none`에서는 위치 1에 나왔습니다. standard는 ‘스마트폰’과 ‘휴대폰케이스’를 각각 한 토큰으로 남겼습니다. 이 결과는 분석 단계의 관측이라 9.5.7의 검색 건수 칸은 미확인으로 남겼습니다.
 
 ## 품사 필터와 기본 stoptags
 
