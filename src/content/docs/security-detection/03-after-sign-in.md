@@ -5,6 +5,10 @@ head:
   - tag: script
     attrs:
       type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
+  - tag: script
+    attrs:
+      type: module
       src: /engineering-notes/labs/security-decisions/compare.mjs
   - tag: link
     attrs:
@@ -20,7 +24,7 @@ related:
 
 정산팀 계정이 평소 쓰던 기기에서 인증을 마쳤습니다. 곧바로 담당 지점이 늘었고 다른 지점의 거래 내역을 열었습니다. 출장 중 새 기기로 로그인한 직원도 있습니다. 누구에게 먼저 사실을 확인할까요?
 
-[사례별로 직접 판단하기](#decision-09) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json)
+[사례별로 직접 판단하기](#decision-09) · [추가 실습](#recheck-09) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -28,7 +32,7 @@ related:
 
 **새 권한으로 실제 조회했나?**
 
-모두 인증에 성공했습니다. 이번에는 승인 근거가 없는 권한 변경 직후 그 권한으로 자료를 읽은 건을 우선 확인합니다. 새 기기는 참고 정보입니다. 변경 승인 기록이 없어진 경우와 승인받지 않았다고 확인한 경우를 구분합니다.
+모두 인증에 성공했습니다. 이 표에서는 변경과 조회를 연결했다고 가정합니다. 이번에는 승인받지 않은 권한 변경 직후 그 권한으로 자료를 읽은 건을 우선 확인합니다. 새 기기는 참고 정보입니다. 변경 승인 기록이 없어진 경우와 승인받지 않았다고 확인한 경우를 구분합니다.
 
 표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
 
@@ -60,6 +64,40 @@ related:
 
 변경 후 사용 조건으로 좁혀도 승인된 지원 근무(C)가 남습니다. 결재 이력이 누락된 건(E)도 단정하기 어렵습니다. 결재를 복원한 상황(F)과 비교하면 언제 정상 근무를 의심하게 되는지 알 수 있습니다.
 
+## 추가 실습 · 두 기록이 같은 로그인에서 나왔을까
+
+<section id="recheck-09" data-recheck="{&quot;methods&quot;:[&quot;사용 표시&quot;,&quot;세션과 시각 대조&quot;],&quot;outcomes&quot;:[&quot;우선 확인&quot;,&quot;별도 검토&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;동일 세션&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;시각 차이(분) 2 · 같은 세션 1&quot;,&quot;reference&quot;:&quot;우선 확인&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;다른 세션&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 12 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;시각 차이(분) 2 · 같은 세션 0&quot;,&quot;reference&quot;:&quot;별도 검토&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;순서 반대&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 -1 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;시각 차이(분) -1 · 같은 세션 1&quot;,&quot;reference&quot;:&quot;별도 검토&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;10분 경계&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 10 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;시각 차이(분) 10 · 같은 세션 1&quot;,&quot;reference&quot;:&quot;우선 확인&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;11분 경과&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 11 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;시각 차이(분) 11 · 같은 세션 1&quot;,&quot;reference&quot;:&quot;별도 검토&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;세션 누락&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 ? · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;시각 차이(분) 2 · 같은 세션 ?&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;승인된 변경&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 1 · 새 권한 사용 표시 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;시각 차이(분) 2 · 같은 세션 1&quot;,&quot;reference&quot;:&quot;별도 검토&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;기존 권한&quot;,&quot;inputs&quot;:&quot;변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 0 · 변경 승인 0 · 새 권한 사용 표시 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;시각 차이(분) 2 · 같은 세션 1&quot;,&quot;reference&quot;:&quot;별도 검토&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+처음에는 승인 없이 바꾼 권한의 사용 표시만 봅니다. 추가로 같은 세션에서 변경한 뒤 0~10분 이내에 조회했는지 확인합니다. 시간은 같은 기준점부터 지난 분이며 양 끝을 포함합니다.
+
+추가 시험 8건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+
+**사용 표시 → 세션과 시각 대조**
+
+<div class="not-content" data-replay data-pagefind-ignore>아래 표를 열어 입력과 결과를 비교하세요.</div>
+
+<details>
+<summary>모든 추가 입력과 두 결과 보기</summary>
+
+| 사례 | 입력 | 두 기준의 결과 |
+| --- | --- | --- |
+| A · 동일 세션 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1 | 우선 확인 → 우선 확인 |
+| B · 다른 세션 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 12 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1 | 우선 확인 → 별도 검토 |
+| C · 순서 반대 | 변경 분 0 · 조회 분 -1 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1 | 우선 확인 → 별도 검토 |
+| D · 10분 경계 | 변경 분 0 · 조회 분 10 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1 | 우선 확인 → 우선 확인 |
+| E · 11분 경과 | 변경 분 0 · 조회 분 11 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1 | 우선 확인 → 별도 검토 |
+| F · 세션 누락 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 ? · 권한 변경 1 · 변경 승인 0 · 새 권한 사용 표시 1 | 우선 확인 → 판단 보류 |
+| G · 승인된 변경 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 1 · 변경 승인 1 · 새 권한 사용 표시 1 | 별도 검토 → 별도 검토 |
+| H · 기존 권한 | 변경 분 0 · 조회 분 2 · 변경 세션 11 · 조회 세션 11 · 권한 변경 0 · 변경 승인 0 · 새 권한 사용 표시 0 | 별도 검토 → 별도 검토 |
+
+</details>
+
+</section>
+
+A와 B는 모두 2분 뒤의 조회입니다. B의 세션은 11에서 12로 달라집니다. C는 조회가 먼저였고 D는 정확히 10분이라 포함됐습니다. 세션을 찾을 수 없는 F는 연결 여부를 보류했습니다.
+
+세션이 바뀌어도 같은 사람이 작업을 이어 갈 수 있습니다. 관제 분석가는 이번 조건에서 빠진 요청을 별도로 추적하고 업무 지연을 확인한 뒤 시간 범위를 조정합니다. 탈취 여부를 확정하는 시험은 아닙니다.
+
 ## 업무에 적용할 때
 
 ```mermaid
@@ -83,3 +121,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-2.12, AU-6.3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+
+추가 시험은 별도 프로세스에서 두 번 실행했습니다. 두 결과 파일이 일치했습니다. 화면에서 선택하면 저장된 관측값을 보여 줍니다.
+
+[실행 방법](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/README.md) · [실행기](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/replay.py) · [입력](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/09/plan.json) · [기대값](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/09/expected.json) · [첫 실행](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/09/run1.json) · [반복 실행](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/09/run2.json)

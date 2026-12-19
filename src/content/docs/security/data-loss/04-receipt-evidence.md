@@ -5,6 +5,10 @@ head:
   - tag: script
     attrs:
       type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
+  - tag: script
+    attrs:
+      type: module
       src: /engineering-notes/labs/security-decisions/compare.mjs
   - tag: link
     attrs:
@@ -20,7 +24,7 @@ related:
 
 송신 프로그램이 성공을 기록했습니다. 수신자는 파일을 받은 기억이 없다고 합니다. 사고 보고서 첫 줄에 외부 전달, 열람, 재공유 중 어디까지 쓸 수 있을까요?
 
-[사례별로 직접 판단하기](#decision-26) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/plan.json)
+[사례별로 직접 판단하기](#decision-26) · [추가 실습](#recheck-26) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -58,7 +62,40 @@ related:
 
 중계 접수 뒤 거절(B)은 송신 성공과 외부 주소만 보면 범위 밖 저장으로 보입니다. 반대 경우가 응답 유실(G)입니다. 성공 응답이 없어도 수신처가 이미 저장했다는 기록을 찾았습니다.
 
-수신만 확인한 건(C), 열람한 건(D), 재공유한 건(E)은 같은 저장 판정을 받습니다. 보고서에는 세 건의 저장 사실과 그중 두 건의 열람, 한 건의 재공유 근거를 따로 적습니다. 수신만 확인한 건의 열람 여부는 미확인입니다.
+수신만 확인한 건(C), 열람한 건(D), 재공유한 건(E)은 같은 저장 판정을 받습니다. 응답이 유실된 G까지 포함하면 범위 밖 저장은 총 네 건입니다. C·D·E만 따로 보면 세 건의 저장 사실과 그중 두 건의 열람, 한 건의 재공유 근거를 따로 적습니다. 수신만 확인한 건의 열람 여부는 미확인입니다.
+
+## 추가 실습 · 수신 기록이 이번 파일의 것일까
+
+<section id="recheck-26" data-recheck="{&quot;methods&quot;:[&quot;송신 측 추정&quot;,&quot;수신 기록 대조&quot;],&quot;outcomes&quot;:[&quot;범위 밖 저장&quot;,&quot;해당 없음&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;일치한 수신증&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;범위 밖 저장&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;응답 유실&quot;,&quot;inputs&quot;:&quot;송신 성공 0 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 ? · 재공유 ?&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;범위 밖 저장&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;이전 버전&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 6 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 6&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;다른 수신처&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 3 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 3 · 7&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;원장 누락&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 ? · 수신 버전 ? · 예정 수신처 번호 2 · 예정 버전 7 · 열람 ? · 재공유 ?&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 ? · ?&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;승인 범위 안&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 0 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;해당 없음&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;열람 전 저장&quot;,&quot;inputs&quot;:&quot;송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 0 · 재공유 0&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;기대 수신처·버전 2 · 7 / 관측 2 · 7&quot;,&quot;reference&quot;:&quot;범위 밖 저장&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+송신 성공과 범위 이탈만 볼 때와 수신처 번호와 자료 버전까지 맞출 때를 비교합니다. 다른 수신 기록은 이번 파일이 저장되지 않았다는 증거가 될 수 없습니다.
+
+추가 시험 7건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+
+**송신 측 추정 → 수신 기록 대조**
+
+<div class="not-content" data-replay data-pagefind-ignore>아래 표를 열어 입력과 결과를 비교하세요.</div>
+
+<details>
+<summary>모든 추가 입력과 두 결과 보기</summary>
+
+| 사례 | 입력 | 두 기준의 결과 |
+| --- | --- | --- |
+| A · 일치한 수신증 | 송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 1 | 범위 밖 저장 → 범위 밖 저장 |
+| B · 응답 유실 | 송신 성공 0 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 ? · 재공유 ? | 해당 없음 → 범위 밖 저장 |
+| C · 이전 버전 | 송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 6 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0 | 범위 밖 저장 → 판단 보류 |
+| D · 다른 수신처 | 송신 성공 1 · 범위 밖 1 · 수신 기록 번호 3 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0 | 범위 밖 저장 → 판단 보류 |
+| E · 원장 누락 | 송신 성공 1 · 범위 밖 1 · 수신 기록 번호 ? · 수신 버전 ? · 예정 수신처 번호 2 · 예정 버전 7 · 열람 ? · 재공유 ? | 범위 밖 저장 → 판단 보류 |
+| F · 승인 범위 안 | 송신 성공 1 · 범위 밖 0 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 1 · 재공유 0 | 해당 없음 → 해당 없음 |
+| G · 열람 전 저장 | 송신 성공 1 · 범위 밖 1 · 수신 기록 번호 2 · 수신 버전 7 · 예정 수신처 번호 2 · 예정 버전 7 · 열람 0 · 재공유 0 | 범위 밖 저장 → 범위 밖 저장 |
+
+</details>
+
+</section>
+
+수신처와 버전이 맞는 A·B·G 세 건에서 범위 밖 저장을 확인했습니다. B는 송신 성공 표시가 없습니다. C와 D는 기록이 있어도 이번 전달을 입증할 수 없어 E와 함께 판단을 보류했습니다.
+
+이 추가 시험은 앞의 일곱 사례와 별개입니다. 대응 담당자는 요청 번호와 수신증을 연결하고, 수신처가 다른 D는 별도 전달 가능성도 조사합니다. 열람과 재공유는 수신 건수와 따로 보고합니다.
 
 ## 업무에 적용할 때
 
@@ -83,3 +120,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AU-3, IR-4, AC-21](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+
+추가 시험은 별도 프로세스에서 두 번 실행했습니다. 두 결과 파일이 일치했습니다. 화면에서 선택하면 저장된 관측값을 보여 줍니다.
+
+[실행 방법](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/README.md) · [실행기](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/replay.py) · [입력](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/26/plan.json) · [기대값](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/26/expected.json) · [첫 실행](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/26/run1.json) · [반복 실행](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/26/run2.json)

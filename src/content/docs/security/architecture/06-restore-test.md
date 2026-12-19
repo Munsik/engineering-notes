@@ -5,6 +5,10 @@ head:
   - tag: script
     attrs:
       type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
+  - tag: script
+    attrs:
+      type: module
       src: /engineering-notes/labs/security-decisions/compare.mjs
   - tag: link
     attrs:
@@ -20,7 +24,7 @@ related:
 
 어젯밤 백업 작업이 성공했습니다. 복구한 데이터베이스도 열립니다. 그런데 마감 직전 거래가 빠졌거나 새 주문을 받을 수 없다면 영업을 재개해도 될까요?
 
-[사례별로 직접 판단하기](#decision-35) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json)
+[사례별로 직접 판단하기](#decision-35) · [추가 실습](#recheck-35) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -59,6 +63,35 @@ related:
 
 거래 두 건이 모두 있는 C는 잔액이 이미 81이어서 새 거래를 저장한 뒤에도 76으로 차이가 남았습니다. 반대로 D는 마감 내역이 맞았지만 쓰기가 거부돼 잔액이 80 그대로였습니다. E는 복원용 사본이 손상돼 거래 대조 자체를 할 수 없었습니다.
 
+## 추가 실습 · 잔액도 건수도 같은데 거래가 다르다면
+
+<section id="recheck-35" data-recheck="{&quot;methods&quot;:[&quot;건수·잔액·쓰기&quot;,&quot;거래별 대조 포함&quot;],&quot;outcomes&quot;:[&quot;재개 조건 충족&quot;,&quot;재개 보류&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;마감 명세대로 복원&quot;,&quot;inputs&quot;:&quot;첫 거래 100 · 둘째 거래 -20&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;복원 내역 100, -20 · 잔액 변화 80 → 75&quot;,&quot;reference&quot;:&quot;재개 조건 충족&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;같은 잔액의 다른 거래&quot;,&quot;inputs&quot;:&quot;첫 거래 90 · 둘째 거래 -10&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;복원 내역 90, -10 · 잔액 변화 80 → 75&quot;,&quot;reference&quot;:&quot;재개 보류&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;정상 입력으로 재시험&quot;,&quot;inputs&quot;:&quot;첫 거래 100 · 둘째 거래 -20&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;복원 내역 100, -20 · 잔액 변화 80 → 75&quot;,&quot;reference&quot;:&quot;재개 조건 충족&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+새 임시 파일에 두 거래를 저장하고 각각 백업한 뒤 별도 파일에 복원했습니다. 마감 명세는 +100과 −20입니다. 먼저 두 건, 잔액 80, 시험 거래 −5와 잔액 75가 다시 열어도 남는지 봅니다. 다음은 마감 거래별 금액까지 확인합니다.
+
+추가 시험 3건입니다. 사례 번호는 A부터 다시 시작합니다.
+
+**건수·잔액·쓰기 → 거래별 대조 포함**
+
+<div class="not-content" data-replay data-pagefind-ignore>아래 표를 열어 입력과 결과를 비교하세요.</div>
+
+<details>
+<summary>모든 추가 입력과 두 결과 보기</summary>
+
+| 사례 | 입력 | 두 기준의 결과 |
+| --- | --- | --- |
+| A · 마감 명세대로 복원 | 첫 거래 100 · 둘째 거래 -20 | 재개 조건 충족 → 재개 조건 충족 |
+| B · 같은 잔액의 다른 거래 | 첫 거래 90 · 둘째 거래 -10 | 재개 조건 충족 → 재개 보류 |
+| C · 정상 입력으로 재시험 | 첫 거래 100 · 둘째 거래 -20 | 재개 조건 충족 → 재개 조건 충족 |
+
+</details>
+
+</section>
+
+B의 +90과 −10은 합계가 80입니다. 시험 거래도 저장됐고 다시 열어 본 잔액도 75였습니다. 세 경우 모두 첫 기준을 통과했지만 거래별 금액을 비교하면 B만 보류됩니다.
+
+앞의 복원 시도 여섯 건과 구분한 추가 시험입니다. C는 정상 입력을 반복한 대조군입니다. 복구 담당자는 별도로 보관한 마감 명세와 비교한 뒤 실제 업무의 복구 시간과 허용 손실도 확인해야 합니다.
+
 ## 업무에 적용할 때
 
 ```mermaid
@@ -88,3 +121,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 [restore.py](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/restore.py) · [README](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/README.md) · [CSV 1](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/restore1.csv) · [CSV 2](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/restore2.csv)
 
 [SQLite Online Backup API](https://www.sqlite.org/backup.html) · [Python 3.12 Connection.backup](https://docs.python.org/3.12/library/sqlite3.html#sqlite3.Connection.backup)
+
+추가 시험은 별도 프로세스에서 두 번 실행했습니다. 두 결과 파일이 일치했습니다. 화면에서 선택하면 저장된 관측값을 보여 줍니다.
+
+[실행 방법](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/README.md) · [실행기](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/replay.py) · [입력](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/35/plan.json) · [기대값](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/35/expected.json) · [첫 실행](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/35/run1.json) · [반복 실행](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/35/run2.json) · [시험 코드](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/35/trial.py)

@@ -5,6 +5,10 @@ head:
   - tag: script
     attrs:
       type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
+  - tag: script
+    attrs:
+      type: module
       src: /engineering-notes/labs/security-decisions/compare.mjs
   - tag: link
     attrs:
@@ -20,7 +24,7 @@ related:
 
 이번 달 경보가 한 건도 없습니다. 위반이 줄었을까요? 전송 프로그램이 바뀌면서 예전 수신처 필드가 비기 시작했습니다. 이 상태로 다음 분기에도 같은 룰을 쓸 수 있을까요?
 
-[사례별로 직접 판단하기](#decision-31) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/plan.json)
+[사례별로 직접 판단하기](#decision-31) · [추가 실습](#recheck-31) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -28,7 +32,7 @@ related:
 
 **현재 업무에서 위반과 정상을 구분하고 예외의 근거도 확인했는가?**
 
-한 행은 룰을 다시 배포하기 전에 재생한 시험 묶음입니다. 필요한 필드가 채워지고 위반 시험이 경보를 내며 정상 시험은 조용해야 합니다. 사용 중인 예외의 근거도 모두 유효해야 유지합니다. 경보 수는 최근 운영 상황을 가정한 값입니다.
+첫 표는 배포 전 시험 결과를 가정한 사례입니다. 실제 필드 변환과 로컬 룰 실행은 뒤의 추가 시험에서 확인합니다. 필요한 필드가 채워지고 위반 시험이 경보를 내며 정상 시험은 조용해야 합니다. 사용 중인 예외의 근거도 모두 유효해야 유지합니다. 경보 수는 최근 운영 상황을 가정한 값입니다.
 
 표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
 
@@ -56,9 +60,38 @@ related:
 | 위반 시험 통과 | 유지 5 · 수정 후 재시험 2 · 판단 보류 0 | D, E, G |
 | 필드와 정상 및 예외 확인 | 유지 2 · 수정 후 재시험 4 · 판단 보류 1 | 없음 |
 
-경보가 없던 두 기간(A와 B)에 같은 위반을 재생했습니다. A에서는 경보가 울렸고, B에서는 수신처를 읽지 못해 조용했습니다. 운영 경보가 0건이라는 사실만 보면 두 기간은 똑같아 보입니다.
+경보가 없던 두 기간(A와 B)에 같은 위반을 넣었다고 가정했습니다. A는 탐지 성공, B는 수신처 누락과 미탐으로 설정했습니다. 이 두 행만으로 미탐 원인을 알 수 없습니다. 운영 경보가 0건이라는 사실만 보면 두 기간은 똑같아 보입니다.
 
 최근 경보가 8건인 D는 위반 시험에도 합격했습니다. 새로 허용된 업무까지 경보를 낸다는 사실은 정상 거래를 넣었을 때 드러났습니다. G처럼 두 시험을 통과해도 오래된 예외가 남을 수 있습니다.
+
+## 추가 실습 · 같은 이벤트로 수신처 필드만 바꿔 보기
+
+<section id="recheck-31" data-recheck="{&quot;methods&quot;:[&quot;정상 무경보&quot;,&quot;필드와 두 사건 대조&quot;],&quot;outcomes&quot;:[&quot;통과&quot;,&quot;재시험&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;기존 매핑&quot;,&quot;inputs&quot;:&quot;읽을 필드 dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;누락 필드 0 · 경보 ID V&quot;,&quot;reference&quot;:&quot;통과&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;잘못된 매핑&quot;,&quot;inputs&quot;:&quot;읽을 필드 recipient&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;누락 필드 2 · 경보 ID 없음&quot;,&quot;reference&quot;:&quot;재시험&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;매핑 복원&quot;,&quot;inputs&quot;:&quot;읽을 필드 dest&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;누락 필드 0 · 경보 ID V&quot;,&quot;reference&quot;:&quot;통과&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+같은 JSON 두 줄을 매번 다시 읽었습니다. 정상 N은 dest 값이 internal이고 위반 V는 external입니다. 읽을 필드만 바꾸고 SQLite에서 목적지가 external인 이벤트의 ID를 조회했습니다. 첫 기준은 정상 경보가 없는지만 봅니다. 다음 기준은 필드가 모두 채워지고 V만 경보에 있어야 통과합니다.
+
+추가 시험 3건입니다. 사례 번호는 A부터 다시 시작합니다.
+
+**정상 무경보 → 필드와 두 사건 대조**
+
+<div class="not-content" data-replay data-pagefind-ignore>아래 표를 열어 입력과 결과를 비교하세요.</div>
+
+<details>
+<summary>모든 추가 입력과 두 결과 보기</summary>
+
+| 사례 | 입력 | 두 기준의 결과 |
+| --- | --- | --- |
+| A · 기존 매핑 | 읽을 필드 dest | 통과 → 통과 |
+| B · 잘못된 매핑 | 읽을 필드 recipient | 통과 → 재시험 |
+| C · 매핑 복원 | 읽을 필드 dest | 통과 → 통과 |
+
+</details>
+
+</section>
+
+A에서는 V 한 건을 찾았습니다. B에서 입력에 없는 recipient를 읽자 두 사건의 수신처가 모두 비었고 경보는 0건이 됐습니다. C에서 dest로 되돌리니 V가 다시 잡혔습니다. N은 세 번 모두 조용했습니다.
+
+이 결과는 로컬 SQL 조건에서 매핑 하나를 바꾼 효과입니다. 기존 예외가 어떤 영향을 주는지는 별도 시험이 필요합니다. 관제 담당자는 배포 전에 정상 ID와 위반 ID를 모두 비교하고 실제 경보 전달도 확인합니다.
 
 ## 업무에 적용할 때
 
@@ -83,3 +116,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · CA-7, SI-4, CM-3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+
+추가 시험은 별도 프로세스에서 두 번 실행했습니다. 두 결과 파일이 일치했습니다. 화면에서 선택하면 저장된 관측값을 보여 줍니다.
+
+[실행 방법](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/README.md) · [실행기](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/replay.py) · [입력](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/plan.json) · [기대값](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/expected.json) · [첫 실행](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/run1.json) · [반복 실행](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/run2.json) · [시험 코드](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/trial.py) · [입력 이벤트](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/31/events.jsonl)

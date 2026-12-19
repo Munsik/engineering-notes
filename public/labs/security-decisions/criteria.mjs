@@ -157,7 +157,7 @@ export const criteria = {
   '34': [
     ["실행 중지 표시만 봅니다.", "Check only the stop indicator."],
     ["실행이 멈추고 대기열이 비었으며 권한도 회수돼야 합니다.", "Require a stopped run, an empty queue and revoked access."],
-    ["중지, 대기열 정리와 권한 회수 후 외부 결과까지 대조해야 합니다.", "Require a stopped run, an empty queue, revocation and reconciled external outcomes."],
+    ["진행 중인 작업과 재시도가 없다고 가정하고 외부 결과까지 대조합니다.", "Require a stopped run, an empty queue, revocation and reconciled outcomes. Assume no in-flight work or retries."],
   ],
   '35': [
     ["백업 완료 기록만 봅니다.", "Check only backup completion."],
@@ -167,6 +167,6 @@ export const criteria = {
   '36': [
     ["분기 말 설정을 전 기간에 적용합니다.", "Apply the closing snapshot to every interval."],
     ["해당 시점에 유효한 통제가 있었는지 봅니다.", "Check the control in force at the time."],
-    ["당시 통제가 유효하고 거래 목록이 완전하며 실제 처리 결과도 일치해야 합니다.", "Require a valid control then, a complete list and matching outcomes."],
+    ["당시 통제와 목록을 확인하고 판정과 처리 결과를 비교합니다. 기대 판정은 다음 시험에서 확인합니다.", "Require a valid control then, a complete list and matching outcomes. The next test checks policy correctness."],
   ],
 };

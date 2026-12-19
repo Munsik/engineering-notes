@@ -1,7 +1,7 @@
 ---
 title: "Does cutting false alarms make a rule better?"
 description: "Count work saved and violations lost when exempting night jobs."
-translatedFrom: ba283f435be4bda5b73937e2bc78d77bf3ba94f3
+translatedFrom: e50f4134067a1c7103395328afed97d96fd95e58
 head:
   - tag: script
     attrs:
@@ -27,7 +27,7 @@ Settlement alerts fill the night shift. Someone proposes exempting the entire ni
 
 <section id="decision-10" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;F&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;I&quot;: [&quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;J&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;]}" data-methods="[&quot;Original alerts&quot;, &quot;Exclude night account&quot;, &quot;Exempt scoped jobs&quot;]" data-outcomes="[&quot;Alert&quot;, &quot;Suppress&quot;, &quot;Unresolved&quot;]" data-start="0">
 
-**Do both job and destination match the exception??**
+**Do both job and destination match the exception?**
 
 Each row is a reviewed transfer. Destination evidence supplied a separate violation label. Decide which transfers to flag. An exception requires both the approved night job and the approved destination. The rules never see the labels.
 
@@ -52,9 +52,9 @@ Pick a case from the synthetic records, then change the rule below. For yes/no f
 
 ## What changed
 
-Each rule ran on the same 10 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+Each rule ran on the same 10 synthetic cases. Read each row separately. The last column lists false alarms and misses against the separate case labels.
 
-| Rule | Decisions (10 cases) | Differs from policy |
+| Rule | Decisions (10 cases) | False positives and misses |
 | --- | --- | --- |
 | Original alerts | Alert 8 · Suppress 2 · Unresolved 0 | A, C, E, H, I |
 | Exclude night account | Alert 4 · Suppress 6 · Unresolved 0 | B, D, E, H, I |
@@ -69,7 +69,7 @@ A scoped exception removes the scheduled close (A) and approved retry (C). Four 
 ```mermaid
 flowchart TD
   Z{"Enough evidence to decide?"} -->|No| W["Defer and recover evidence"]
-  Z -->|Yes| A{"Do both job and destination match the exception??"}
+  Z -->|Yes| A{"Do both job and destination match the exception?"}
   A -->|Yes| B["Sample suppressed work again"]
   A -->|No| C["Keep the original alert"]
 ```

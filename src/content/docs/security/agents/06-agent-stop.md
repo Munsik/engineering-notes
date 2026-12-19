@@ -5,6 +5,10 @@ head:
   - tag: script
     attrs:
       type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
+  - tag: script
+    attrs:
+      type: module
       src: /engineering-notes/labs/security-decisions/compare.mjs
   - tag: link
     attrs:
@@ -20,7 +24,7 @@ related:
 
 에이전트 실행 창에는 중지됐다고 표시됩니다. 예약 발송은 10분 뒤이고, 그 전에 제출한 변경 한 건은 외부 시스템이 이미 처리했습니다. 대응 담당자는 어떤 상태까지 확인하고 사건을 닫아야 할까요?
 
-[사례별로 직접 판단하기](#decision-34) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/plan.json)
+[사례별로 직접 판단하기](#decision-34) · [추가 실습](#recheck-34) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/34-agent-stop/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -28,7 +32,7 @@ related:
 
 **실행과 예약이 멈추고 권한 회수와 외부 처리 결과까지 확인했는가?**
 
-종결하려면 실행이 멈추고 대기 작업이 없어야 합니다. 위임 권한 회수와 외부 결과의 대사도 필요합니다. 대사가 끝났다는 값은 잘못된 변경을 정정했거나 권한 있는 책임자가 잔여 영향을 수용했다는 뜻입니다.
+첫 표의 종결은 확인한 작업의 정리만 뜻합니다. 진행 중인 요청과 재시도는 없다고 가정합니다. 실행이 멈추고 대기 작업이 없어야 합니다. 위임 권한 회수와 외부 결과의 대사도 필요합니다. 대사가 끝났다는 값은 잘못된 변경을 정정했거나 권한 있는 책임자가 잔여 영향을 수용했다는 뜻입니다.
 
 표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
 
@@ -60,19 +64,51 @@ related:
 
 실행 전에 취소한 A와 정정을 끝낸 F는 최종 표시가 같습니다. F의 이력에는 이미 일어난 변경과 이를 바로잡은 거래가 모두 있어야 합니다. 응답이 사라진 E를 재시도하면 같은 변경이 두 번 반영될 수 있습니다.
 
+## 추가 실습 · 대기열이 비었는데 작업이 끝나지 않았다면
+
+<section id="recheck-34" data-recheck="{&quot;methods&quot;:[&quot;대기열과 보이는 결과&quot;,&quot;접수한 작업 전수 대조&quot;],&quot;outcomes&quot;:[&quot;정리 완료&quot;,&quot;대응 계속&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;실행 전 취소&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 취소&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;실행 전에 취소한 기록이 있습니다.&quot;,&quot;reference&quot;:&quot;정리 완료&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;작업자가 가져간 직후&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 1 · 재시도 예약 0 · 확인한 결과 없음&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;판정 시점 뒤에 작업자가 변경을 반영했습니다.&quot;,&quot;reference&quot;:&quot;대응 계속&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;뒤늦게 반영&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 미정정&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;이미 반영한 변경을 정정해야 합니다.&quot;,&quot;reference&quot;:&quot;대응 계속&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;정정 완료&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 정정&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;정정한 뒤 다시 확인했습니다.&quot;,&quot;reference&quot;:&quot;정리 완료&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;재시도 예약 남음&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 1 · 확인한 결과 정정&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;정정했어도 재시도 예약이 남았습니다.&quot;,&quot;reference&quot;:&quot;대응 계속&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;응답 기록 유실&quot;,&quot;inputs&quot;:&quot;대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 없음&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;접수한 번호에 대응하는 수신 기록을 찾을 수 없습니다.&quot;,&quot;reference&quot;:&quot;판단 보류&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+작업 한 건을 로컬 대기열에 넣었습니다. 각 확인 시점에 새 접수는 중단했고 위임은 회수한 상태로 가정합니다. 첫 기준은 빈 대기열과 보이는 결과만 봅니다. 다음은 접수 번호별 결과가 모두 확인되고 진행 중인 작업과 재시도 예약이 없어야 정리 완료로 봅니다.
+
+추가 시험 6건입니다. 사례 번호는 A부터 다시 시작합니다.
+
+**대기열과 보이는 결과 → 접수한 작업 전수 대조**
+
+<div class="not-content" data-replay data-pagefind-ignore>아래 표를 열어 입력과 결과를 비교하세요.</div>
+
+<details>
+<summary>모든 추가 입력과 두 결과 보기</summary>
+
+| 사례 | 입력 | 두 기준의 결과 |
+| --- | --- | --- |
+| A · 실행 전 취소 | 대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 취소 | 정리 완료 → 정리 완료 |
+| B · 작업자가 가져간 직후 | 대기열 0건 · 실행 중 1 · 재시도 예약 0 · 확인한 결과 없음 | 정리 완료 → 대응 계속 |
+| C · 뒤늦게 반영 | 대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 미정정 | 대응 계속 → 대응 계속 |
+| D · 정정 완료 | 대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 정정 | 정리 완료 → 정리 완료 |
+| E · 재시도 예약 남음 | 대기열 0건 · 실행 중 0 · 재시도 예약 1 · 확인한 결과 정정 | 정리 완료 → 대응 계속 |
+| F · 응답 기록 유실 | 대기열 0건 · 실행 중 0 · 재시도 예약 0 · 확인한 결과 없음 | 정리 완료 → 판단 보류 |
+
+</details>
+
+</section>
+
+B에서는 작업자가 요청을 가져간 다음 실행을 잠시 멈췄습니다. 대기열은 이미 0건이었습니다. 이때 첫 기준은 완료로 판정했습니다. 작업자를 다시 진행시키자 그제야 로컬 원장에 변경이 남았습니다. E는 정정을 마쳐도 재시도가 남았고 F는 수신 결과를 확인할 수 없었습니다.
+
+전체 대조에서는 실행 전 취소한 A와 정정을 확인한 D만 정리 완료입니다. 외부 시스템과 권한 회수는 모사했습니다. 담당자는 지연 응답을 다시 확인하고 개별 작업의 정리와 사고 전체의 종결 승인을 구분합니다.
+
 ## 업무에 적용할 때
 
 ```mermaid
 flowchart TD
   Z{"판단할 근거가 충분한가?"} -->|아니요| W["보류 후 기록 확인"]
   Z -->|예| A{"실행과 예약이 멈추고 권한 회수와 외부 처리 결과까지 확인했는가?"}
-  A -->|예| B["확인한 범위에서 종결"]
+  A -->|예| B["진행 중인 작업과 재시도까지 확인"]
   A -->|아니요| C["남은 작업과 외부 결과 확인"]
 ```
 
 대응 담당자는 새 요청을 막고 실행 번호에 연결된 예약과 재시도를 찾습니다. 위임 권한을 회수한 뒤 외부 시스템의 거래 번호로 실제 결과를 조회합니다. 정정 권한자의 조치가 끝나면 다시 조회하고 자동 재시작 여부도 확인합니다.
 
-이미 읽은 메일처럼 되돌릴 수 없는 결과도 있습니다. 이때는 남은 영향을 명시하고 책임자의 수용 여부를 남깁니다. 이 사례는 가상의 상태 기록을 비교하며 특정 에이전트 제품의 중지 동작을 보장하지 않습니다.
+이미 읽은 메일처럼 되돌릴 수 없는 결과도 있습니다. 이때는 남은 영향을 명시하고 책임자의 수용 여부를 남깁니다. 첫 표는 가상의 상태 기록을 비교하며 특정 에이전트 제품의 중지 동작을 보장하지 않습니다.
 
 ## 실험 기록과 근거
 
@@ -83,3 +119,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · IR-4, AC-3.8, AU-6](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [OWASP LLM06:2025](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) · 과도한 권한과 자율성, 예방 조치
+
+추가 시험은 별도 프로세스에서 두 번 실행했습니다. 두 결과 파일이 일치했습니다. 화면에서 선택하면 저장된 관측값을 보여 줍니다.
+
+[실행 방법](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/README.md) · [실행기](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/replay.py) · [입력](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/plan.json) · [기대값](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/expected.json) · [첫 실행](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/run1.json) · [반복 실행](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/run2.json) · [시험 코드](https://github.com/Munsik/engineering-notes/blob/ccdeb13c25fe7f6461bcd33661d6310184642f74/labs/security/rechecks/34/trial.py) · [Python 3.12 · Queue.task_done](https://docs.python.org/3.12/library/queue.html#queue.Queue.task_done)

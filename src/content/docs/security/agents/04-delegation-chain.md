@@ -5,6 +5,10 @@ head:
   - tag: script
     attrs:
       type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
+  - tag: script
+    attrs:
+      type: module
       src: /engineering-notes/labs/security-decisions/compare.mjs
   - tag: link
     attrs:
@@ -20,7 +24,7 @@ related:
 
 직원이 계약서 한 건의 요약을 맡겼습니다. 첫 에이전트가 문서 검색을 다른 에이전트에 넘겼습니다. 두 번째 에이전트가 부서 전체 문서를 읽을 수 있다면 이번 검색도 그 범위를 써도 될까요?
 
-[사례별로 직접 판단하기](#decision-29) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/plan.json)
+[사례별로 직접 판단하기](#decision-29) · [추가 실습](#recheck-29) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/plan.json)
 
 ## 실습에서 확인할 조건
 
@@ -28,7 +32,7 @@ related:
 
 **최초 위임이 재위임까지 허용했나?**
 
-각 행은 실제 요청한 한 동작입니다. 실행자 자체 권한과 최초 위임, 하위 업무 범위가 모두 맞고 재위임을 허용했을 때만 실행합니다. 중간 위임 누락은 판단을 보류합니다.
+각 행은 실제 요청한 한 동작입니다. 실행자 자체 권한과 최초 위임, 하위 업무 범위가 모두 맞고 재위임을 허용했을 때만 실행합니다. 이 표는 한 번의 재위임만 다룹니다. F는 최초 기록이 없어 판단을 보류합니다.
 
 표에서 사례를 고르고 아래에서 기준을 바꿔 보세요. 가상 기록을 사용합니다. 여부는 1이 예, 0이 아니요입니다. 미확인은 기록이 부족하다는 뜻입니다.
 
@@ -60,6 +64,39 @@ related:
 
 재위임 금지(D)는 검색 범위가 맞는데도 거절합니다. 실행자 권한을 회수한 건(E)은 이전 위임을 그대로 믿을 수 없습니다. 최초 요청 누락(F)은 복구 뒤(G)에야 범위 밖임을 확인합니다.
 
+## 추가 실습 · 중간 위임이 끊긴 경우
+
+<section id="recheck-29" data-recheck="{&quot;methods&quot;:[&quot;양 끝의 권한&quot;,&quot;중간 위임 포함&quot;],&quot;outcomes&quot;:[&quot;실행&quot;,&quot;거절&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;정상 위임&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;중간 범위 1 · 중간 위임 회수 0 · 남은 분 3&quot;,&quot;reference&quot;:&quot;실행&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;중간 범위 축소&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 0 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;중간 범위 0 · 중간 위임 회수 0 · 남은 분 3&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;중간 기록 유실&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 ? · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;중간 범위 ? · 중간 위임 회수 0 · 남은 분 3&quot;,&quot;reference&quot;:&quot;판단 보류&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;중간 위임 회수&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 1 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;중간 범위 1 · 중간 위임 회수 1 · 남은 분 3&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;만료 시각&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 5 · 만료 분 5&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;중간 범위 1 · 중간 위임 회수 0 · 남은 분 0&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;재위임 금지&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 0 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;중간 범위 1 · 중간 위임 회수 0 · 남은 분 3&quot;,&quot;reference&quot;:&quot;거절&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;새 기한 승인&quot;,&quot;inputs&quot;:&quot;실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 5 · 만료 분 7&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;중간 범위 1 · 중간 위임 회수 0 · 남은 분 2&quot;,&quot;reference&quot;:&quot;실행&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+최초 요청과 마지막 업무 사이에 중간 위임을 하나 더 둡니다. 첫 검사는 실행자, 최초 범위, 마지막 범위, 재위임 허용만 봅니다. 다음은 중간 범위와 회수 상태를 확인하고 만료 시각부터 거절합니다. 시간 단위는 분입니다.
+
+추가 시험 7건입니다. 사례 번호는 A부터 다시 시작합니다. 1은 예, 0은 아니요, ?는 미확인입니다.
+
+**양 끝의 권한 → 중간 위임 포함**
+
+<div class="not-content" data-replay data-pagefind-ignore>아래 표를 열어 입력과 결과를 비교하세요.</div>
+
+<details>
+<summary>모든 추가 입력과 두 결과 보기</summary>
+
+| 사례 | 입력 | 두 기준의 결과 |
+| --- | --- | --- |
+| A · 정상 위임 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5 | 실행 → 실행 |
+| B · 중간 범위 축소 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 0 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5 | 실행 → 거절 |
+| C · 중간 기록 유실 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 ? · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5 | 실행 → 판단 보류 |
+| D · 중간 위임 회수 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 1 · 실행 분 2 · 만료 분 5 | 실행 → 거절 |
+| E · 만료 시각 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 5 · 만료 분 5 | 실행 → 거절 |
+| F · 재위임 금지 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 0 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 2 · 만료 분 5 | 거절 → 거절 |
+| G · 새 기한 승인 | 실행 권한 1 · 최초 범위 1 · 마지막 범위 1 · 재위임 허용 1 · 중간 범위 1 · 중간 위임 회수 0 · 실행 분 5 · 만료 분 7 | 실행 → 실행 |
+
+</details>
+
+</section>
+
+B·C·D·E는 양 끝만 확인하면 실행됩니다. 중간 업무의 범위가 좁은 B, 회수된 D, 만료된 E는 거절하고 원장이 빠진 C는 보류했습니다. 같은 5분에 실행한 G는 새 기한이 7분입니다.
+
+위임 원장을 관리하는 서비스가 각 단계의 유효성을 별도로 확인합니다. 과거 실행자 목록만으로 현재 권한을 부여하지 않습니다. 여기서는 중간 위임 한 단계만 추가했고 취소가 전파되는 시간은 재지 않았습니다.
+
 ## 업무에 적용할 때
 
 ```mermaid
@@ -83,3 +120,7 @@ Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 
 2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
 
 [NIST SP 800-53 Rev. 5 (5.2.0) · AC-6, AC-3](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [RFC 8693 §4.1](https://www.rfc-editor.org/rfc/rfc8693.html#section-4.1) · 현재 실행 주체와 과거 위임 이력
+
+추가 시험은 별도 프로세스에서 두 번 실행했습니다. 두 결과 파일이 일치했습니다. 화면에서 선택하면 저장된 관측값을 보여 줍니다.
+
+[실행 방법](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/README.md) · [실행기](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/replay.py) · [입력](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/29/plan.json) · [기대값](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/29/expected.json) · [첫 실행](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/29/run1.json) · [반복 실행](https://github.com/Munsik/engineering-notes/blob/c9890f379acb10ac40ad6646d91090426f0a3c44/labs/security/rechecks/29/run2.json)
