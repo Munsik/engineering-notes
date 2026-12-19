@@ -23,6 +23,8 @@ sidebar:
 - 소스 코드로 확인한 내용은 Elasticsearch main 브랜치 기준이고, 본문에 파일 이름을 적었습니다.
 - 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. Agent Builder로 job을 만드는 기능은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 직접 실행했고, 만든 job과 datafeed는 확인 뒤 지웠습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 미판정 경보가 포함된 정탐 비율 계산도 두 차례 확인했습니다.
+
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 조사 결과를 집계하는 쿼리만 실행해서는 탐지 작업의 실행 가능 여부를 확인할 수 없습니다. (2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)

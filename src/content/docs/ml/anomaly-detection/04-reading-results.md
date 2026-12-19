@@ -16,6 +16,8 @@ sidebar:
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. [ES|QL로 결과 조회하기](#esql로-결과-조회하기)의 query는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 실행해 확인했습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 점수가 저장된 결과를 읽는 실습과 새 점수를 생성하는 작업을 구분하세요. (2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)

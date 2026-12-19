@@ -16,6 +16,8 @@ sidebar:
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 필터를 적용할 작업의 구성을 내보내고 아래 예제와 비교하세요. (2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)
@@ -76,8 +78,8 @@ ECH 9.6.0에서 [15분 급증](../02-bucket-span-and-data/)에 `actual > 120`이
 
 | 상황 | rule |
 | --- | --- |
-| CPU iowait가 아주 낮은 수준에서 오르내림 | condition `actual lt 0.25`, `skip_result` (Elastic 제공 job의 기본값) |
-| DNS 질의의 정보량이 낮은 결과 | condition `actual lt 350`, `skip_result` (Elastic 제공 job의 기본값) |
+| CPU iowait가 아주 낮은 수준에서 오르내림 | condition `actual lt 0.25`, `skip_result` ([Kibana 9.6.0 · `high_mean_cpu_iowait_ecs`](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json)) |
+| DNS 질의의 정보량이 낮은 결과 | condition `actual lt 350`, `skip_result` ([Kibana 9.6.0 · `dns_tunneling_ea`](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/security_network/ml/dns_tunneling_ea.json)) |
 | 하우스키핑 process가 가끔 실행됨 | process 이름 filter list를 scope에 연결, `skip_result` (Elastic Security 문서의 예) |
 | 건수가 적은 응답코드가 조금 흔들림 | condition `actual lt N`, `skip_result` |
 | 부하 테스트 서버가 늘 이상하게 보여 다른 결과까지 흐려짐 | 해당 host filter list를 scope에 연결, `skip_result`와 `skip_model_update` |

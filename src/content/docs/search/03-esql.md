@@ -12,6 +12,10 @@ sidebar:
 
 같은 사건을 찾는 ES|QL query 두 개 중 하나가 더 빨리 끝납니다. 계산한 열의 조건을 앞쪽으로 옮기면서 빠진 문서는 없을까요? 먼저 문서 ID와 누락된 값을 대조한 뒤 실행 비용을 비교합니다.
 
+:::note[정정 · 2026년 12월 19일]
+조건부 집계 두 식이 빈 입력에서도 같다는 전제를 바로잡았습니다. 파싱 시간 차이의 원인도 단정하지 않습니다.
+:::
+
 :::note[기준]
 - Elasticsearch, Kibana 9.5.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. command마다 GA 버전이 달라 표에 따로 적었습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 단일 노드이고 데이터가 작아 절대값보다 비교에 의미가 있습니다. 측정은 두 번씩 반복했고 표에는 두 번의 중앙값을 적었습니다. 실험 코드와 결과는 [`labs/search/esql/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
@@ -229,11 +233,13 @@ FROM lab-logs
   BY service.name
 ```
 
-같은 결과를 `EVAL ... CASE()`와 `SUM`으로 만들었을 때 157ms, 집계별 `WHERE`로 만들었을 때 98ms였습니다. `CASE`는 모든 행에 열을 새로 계산하지만, 집계별 `WHERE`는 조건에 맞는 행만 그 집계에 넣습니다.
+[9.5.7의 회차별 중앙값](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_d.json)은 `CASE`와 `SUM` 조합이 193 / 121ms, 집계별 `WHERE`가 111.5 / 84ms였습니다. 두 회차 모두 후자가 빨랐습니다.
+
+속도를 비교하기 전에 입력이 비어 있을 때의 값을 정하세요. [9.6.0 trial 단일 노드 두 회차](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation)에서 상태 코드 500, 503, 200과 코드가 없는 문서 한 건을 넣었습니다. 500 이상은 두 식 모두 2건이었습니다. 200만 남기면 둘 다 0이지만 404만 남겨 입력이 없어지면 그룹 없는 집계에서 `SUM(CASE(...))`은 `null`, 조건부 `COUNT(*)`는 0이었습니다. 경보에는 전체 행 수와 코드가 있는 행 수도 남겨야 수집 중단과 오류 0건을 구분할 수 있습니다.
 
 ### DISSECT 대 GROK
 
-`DISSECT` 1,739ms, `GROK` 2,016ms로 `DISSECT`가 조금 빨랐습니다. 차이가 작은 것은 두 경우 모두 `match_only_text`인 `message`를 `_source`에서 읽는 시간이 대부분이었기 때문입니다. 파싱 비용보다 읽는 행 수가 더 중요하므로, 파싱 전에 `WHERE`로 행을 먼저 줄입니다. 매일 같은 파싱을 한다면 ingest 시점에 필드로 만드는 편이 낫습니다([수집 02](../../ingest/02-where-to-parse/)).
+[두 회차의 중앙값](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_g.json)은 `DISSECT`가 1,764 / 1,714.5ms, `GROK`이 1,891.5 / 2,141ms였습니다. 이 실험은 필드 읽기와 파싱 시간을 분리하지 않았습니다. 형식이 다른 행을 섞어 누락된 필드를 먼저 비교하세요.
 
 ### 같은 집계를 Query DSL로
 
@@ -382,7 +388,7 @@ lookup index에 없는 서비스는 행이 빠지지 않고 `team`, `oncall`이 
 | 관련도 순서가 필요함 | `FROM ... METADATA _score`와 `SORT _score DESC` |
 | `text` 필드를 `==`로 비교함 | `MATCH`나 `KQL()`로 바꾸거나 `.keyword`를 명시 |
 | 조건이 계산한 열에 걸림 | 원 필드로 조건을 바꿀 수 있으면 `EVAL` 앞에서 거름. 아니면 색인 시점에 필드로 |
-| 조건부 집계 | `CASE` 대신 집계별 `WHERE` |
+| 조건부 집계 | 빈 입력을 0으로 셀 때는 조건부 `COUNT(*)`를 검토하고 전체 행 수도 표시 |
 | 결과를 Kibana나 API로 돌려받음 | `KEEP`으로 필요한 열만, `LIMIT`은 필요한 만큼만 |
 | 같은 상위 N개 집계를 자주 호출하는 앱 | Query DSL `terms` 집계와 request cache를 먼저 검토 |
 | 느린지 아닌지 판단이 안 됨 | `profile: true`로 `FilterOperator`, `ValuesSourceReaderOperator`가 어디에 있는지 봄 |

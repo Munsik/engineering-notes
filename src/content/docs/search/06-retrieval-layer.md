@@ -221,7 +221,7 @@ PUT _inference/text_embedding/lab-jina-v5-small-d256
 | rate limit | 조직 단위, 모델별입니다. v5 small과 nano는 검색 분당 60,000 요청과 6,000,000 token, 색인 분당 30,000 요청과 30,000,000 token입니다. reranker는 분당 600 요청입니다. 넘으면 429를 받습니다([Rate limits](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)) |
 | 과금 | token 단위입니다. 처음 전체 색인과 재색인의 token 수를 미리 계산해 둡니다 |
 
-reranker의 분당 600 요청은 검색 한 번에 rerank를 한 번 거는 구성에서 검색 처리량의 상한이 됩니다. 초당 10건입니다. 검색량이 이보다 많으면 rerank를 거는 질의를 고르거나 다른 방법을 같이 설계해야 합니다. 보안성 심의에서 물어보는 처리 위치와 보관 항목은 [보안과 접근 통제 05](../../access/05-security-review/)에서 다룹니다.
+**초당 10건을 보장하는 한도는 아닙니다.** [Jina Reranker v3의 조직별 한도](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)는 분당 600회와 600만 토큰입니다. 둘 중 먼저 도달하는 쪽을 적용합니다. 검색마다 한 번 호출하고 다른 트래픽이 없다면 요청 수 기준으로는 분당 600건입니다. 호출마다 20,000토큰을 쓰는 예에서는 600만 ÷ 20,000 = 300건, 분당 평균을 초로 환산하면 5건입니다. 이동 시간 창에 사용량이 몰리면 평균이 낮아도 429가 발생할 수 있습니다. 재시도와 다른 서비스의 사용량까지 더해 예산을 잡으세요. [외부 처리 위치와 보관 조건](../../access/05-security-review/)도 확인해야 합니다.
 
 ## hybrid: lexical과 semantic을 합치는 방법
 

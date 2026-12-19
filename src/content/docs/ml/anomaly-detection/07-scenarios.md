@@ -15,6 +15,8 @@ sidebar:
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 제공 job 설정은 GitHub [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) main 브랜치를 2026년 11월에 봤습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었고, `low_count` detector는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0의 Kibana module 정의로 확인했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 합성 데이터로 구성한 12개 탐지·예측 시나리오도 두 차례 확인했습니다.
+
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 아래에서 참조하는 사전 구성 작업도 두 등급에 포함됩니다. (2026-12-19)
 :::
 
 | # | 시나리오 | 구성 |
@@ -150,7 +152,7 @@ CPU iowait처럼 값이 원래 아주 작은 지표는, 통계적으로는 크�
 | bucket span 등 | 10m, memory 25mb, influencer `host.name` |
 | 왜 이렇게 | 호스트마다 부하 수준이 달라서 `partition`을 씁니다. rule은 의미 있는 수준 아래의 결과만 지우고, 모델 학습에는 그대로 반영합니다(`skip_result`만 줬기 때문). |
 | noise와 주의 | 0.25라는 기준은 각자 환경의 운영 기준에 맞게 다시 정하세요. |
-| 참고한 제공 job | `high_mean_cpu_iowait_ecs`(metricbeat_system_ecs) |
+| 참고한 제공 job | [`high_mean_cpu_iowait_ecs` · 9.6.0](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json)(metricbeat_system_ecs) |
 
 ```json
 {
@@ -213,7 +215,7 @@ DNS 질의 이름에 데이터를 실어서 빼돌리면, 질의 문자열의 �
 | influencer | `destination.ip`, `host.name`, `host.id`, `dns_question_etld`, `dns.question.type`, `dns.question.name`, `source.ip` |
 | bucket span 등 | 15m, memory 256mb |
 | 왜 이렇게 | population 분석으로 도메인끼리 비교하고, 정보량이 일정 수준이 안 되는 결과는 rule로 지웁니다. Elastic Security 문서도 결과를 줄이는 방법으로 DNS tunneling job에 `actual` 조건 rule을 거는 예를 듭니다(문서의 예는 이전 이름인 `packetbeat_dns_tunneling` job 기준). |
-| 참고한 제공 job | `dns_tunneling_ea`(security_network) |
+| 참고한 제공 job | [`dns_tunneling_ea` · 9.6.0](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/security_network/ml/dns_tunneling_ea.json)(security_network) |
 
 ## 로그 메시지 패턴 급증
 

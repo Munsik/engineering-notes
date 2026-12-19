@@ -19,6 +19,8 @@ sidebar:
 - 측정 범위는 node 1대, job 600개까지입니다. 그보다 큰 규모는 확인하지 못했습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 이 등급만으로 동시에 열 수 있는 작업 수가 정해지지 않습니다. (2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)

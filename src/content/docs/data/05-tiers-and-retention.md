@@ -97,7 +97,7 @@ ILM `searchable_snapshot` action에서 알아 둘 동작입니다([Searchable sn
 | fully mounted | 110MB | `data_cold,data_warm,data_hot` | 0.5초 |
 | partially mounted | 0MB | `data_frozen` | 0.3초 |
 
-snapshot은 3.2초 걸렸습니다. 로컬 `fs` repository라서 mount와 snapshot이 모두 빨랐습니다.
+[생성 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/setup.jsonl)에서 스냅샷 생성은 3.2초였습니다. 로컬 `fs` 저장소에서 측정한 한 번의 결과입니다. 표의 마운트 시간에는 이후 첫 조회 시간이 들어 있지 않습니다.
 partially mounted index는 `store.size`가 0으로 나왔습니다. 데이터는 노드의 shared cache에 올라가고, index 자체의 저장 크기로 잡히지 않습니다. frozen node의 디스크 사용량은 index 크기가 아니라 shared cache 크기로 봐야 합니다.
 
 ### 첫 조회와 반복 조회
@@ -174,7 +174,7 @@ POST _snapshot/lab-repo/snap-1/_restore?wait_for_completion=true
 ```
 
 `indices`에는 mount된 index 이름이 아니라 `index.store.snapshot.index_name` 값을 넣습니다. ILM이 clone 위에서 force merge했다면 `fm-clone-*` 같은 중간 이름이 들어 있습니다.
-로컬 실측에서 110MB 복원은 3.2초 걸렸고, 복원하는 동안과 그 뒤에는 mount된 index와 regular index가 같은 데이터를 따로 갖습니다. 복원할 tier에 전체 크기만큼 디스크가 있어야 합니다. 원래 snapshot은 regular index를 확인하고 mount된 index를 지운 뒤에 정리합니다.
+[일반 인덱스로 복원한 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/restore.jsonl)에도 100만 건, 110MB를 복원하는 데 3.2초가 걸렸습니다. 생성과 복원은 별도로 잰 값이며 한 번씩 같았다고 해서 두 작업의 소요 시간이 같다고 볼 수는 없습니다. 복원 중에는 두 인덱스가 공존하므로 대상 티어에 전체 크기만큼 여유 공간을 확보하세요. 일반 인덱스의 문서 수와 조회를 확인하고 마운트한 인덱스를 제거한 뒤에 원본 스냅샷의 다른 사용처와 보관 정책을 확인하세요.
 
 ## Frozen 데이터를 조회하는 query와 rule
 

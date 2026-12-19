@@ -15,6 +15,8 @@ sidebar:
 :::note[기준]
 Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 따로 적었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. 9.6에서 바뀐 rule의 결과 평가 방식과 Alert delay는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 직접 재 봤습니다. 요청은 [`labs/anomaly-detection/alert-ingested/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/alert-ingested)에 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 동일한 급증 입력에 대한 예약 룰의 반응도 두 차례 확인했습니다.
+
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. ML 경보 유형에도 같은 두 등급이 표시됩니다. 실제 통지에 쓸 커넥터는 별도로 확인하세요. (2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)

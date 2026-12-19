@@ -13,6 +13,10 @@ sidebar:
 감사 담당자가 특정 문서를 누가 읽었는지 묻습니다. 로그인 기록은 있고 검색 요청도 남아 있습니다. 그 문서가 실제 응답에 들어갔는지까지 답할 수 있을까요? 필요한 증거부터 정해야 감사 로그의 수집 범위와 보관 기간을 고를 수 있습니다.
 
 :::note[정정 · 2026년 12월 19일]
+감사 제외 예제를 쓰기 전용으로 잘못 설명했습니다. 계정과 인덱스 조건만으로는 같은 계정의 조회 기록도 사라집니다. 본문을 기록하려면 어떤 이벤트가 필요한지도 바로잡았습니다.
+:::
+
+:::note[정정 · 2026년 12월 19일]
 인덱스 이름을 펼친 뒤의 행 수를 이벤트 수로 잘못 표시했습니다. 일치하는 행과 요청 ID가 없는 행을 따로 세도록 고쳤습니다. 요청 ID가 없는 변경 기록을 다른 사람의 작업과 연결할 위험을 확인해 집계 조건을 수정했습니다. 원본이 없는 과거 계정별 비중과 실패 횟수도 삭제했습니다.
 :::
 
@@ -64,7 +68,7 @@ Kibana 서비스 계정 `elastic/kibana`의 이벤트가 많아도 바로 제외
 
 기본으로 남는 event는 `access_denied`, `access_granted`, `anonymous_access_denied`, `authentication_failed`, `connection_denied`, `tampered_request`, `run_as_denied`, `run_as_granted`, `security_config_change`입니다([Auditing settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/auding-settings)).
 
-`access_granted`가 양의 대부분을 차지합니다. 요청 하나가 여러 노드에서 여러 event를 만들기 때문입니다. 줄이는 방법은 두 가지입니다.
+요청 하나가 여러 `access_granted` 이벤트를 남길 수 있습니다. 제외할 항목을 고르기 전에 같은 시간 구간의 요청 수와 이벤트 수를 따로 세세요.
 
 | 방법 | 설정 | 쓰는 경우 |
 | --- | --- | --- |
@@ -76,19 +80,22 @@ PUT _cluster/settings
 {
   "persistent": {
     "xpack.security.audit.logfile.events.ignore_filters.ingest.users": ["svc-fleet-output", "svc-logstash"],
-    "xpack.security.audit.logfile.events.ignore_filters.ingest.indices": ["logs-*", "metrics-*"]
+    "xpack.security.audit.logfile.events.ignore_filters.ingest.indices": ["logs-*", "metrics-*"],
+    "xpack.security.audit.logfile.events.ignore_filters.ingest.actions": ["indices:data/write/*"]
   }
 }
 ```
 
-ignore policy는 조건을 모두 만족하는 event만 뺍니다. 위 설정은 "수집 계정이 logs, metrics에 쓰는 event"만 빼고, 같은 계정이 다른 index에 접근하면 남깁니다. `security_config_change`(사용자, role, API key 변경)는 ignore policy로 뺄 수 없습니다. 다만 `events.exclude`로 종류 전체를 빼면 남지 않습니다([Logfile audit events ignore policies](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/logfile-audit-events-ignore-policies)). 이 event가 exclude 목록에 들어가지 않았는지 점검 항목에 넣습니다.
+한 정책 안에서는 조건을 모두 만족해야 이벤트가 빠집니다. 위 설정에서 `actions`를 빼면 수집 계정이 같은 인덱스를 읽은 기록까지 놓칠 수 있습니다. `security_config_change`는 이 방식으로 제외할 수 없습니다.
+
+[9.6.0 trial 단일 노드에서 두 번](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/audit) 합성 계정으로 두 인덱스에 문서를 쓰고 각각 다시 읽었습니다. 매번 조회 결과는 한 건이었습니다. 계정과 대상 인덱스만 지정하자 대상 조회의 `access_granted`가 사라졌고 비교 인덱스에는 남았습니다. 쓰기 조건을 추가하자 두 조회 기록이 모두 돌아왔습니다. 대상 쓰기에는 인덱스 정보가 없는 `indices:data/write/bulk` 이벤트가 여전히 한 건씩 남았습니다. 운영에 적용하기 전에는 요청별로 기대한 기록이 남는지 확인하세요. 이 실험은 로컬 Elasticsearch의 Docker 출력만 확인했습니다.
 
 ### 요청 본문
 
-`xpack.security.audit.logfile.events.emit_request_body: true`면 REST 요청 본문이 event에 들어갑니다. "무엇을 검색했는가"까지 남길 수 있지만 두 가지를 감안합니다.
+인증에 성공한 REST 요청의 본문이 필요하다면 [HTTP 본문 감사 절차](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/auditing-http-request-bodies)를 따르세요. `authentication_success`는 기본 목록에 없습니다. 기존 포함 목록에 이 이벤트를 추가하고 `xpack.security.audit.logfile.events.emit_request_body: true`를 설정해야 합니다. 이 기록에는 응답 문서가 들어 있지 않습니다.
 
 - 검색어 자체가 개인정보일 수 있습니다. 공식 문서도 요청 본문에 민감한 데이터가 평문으로 남을 수 있다고 경고합니다(보안 API의 비밀번호는 걸러짐). audit log의 접근 권한을 데이터 자체만큼 좁혀야 합니다.
-- 양이 크게 늘어납니다. bulk 색인 요청까지 본문이 남으므로, 수집 계정을 ignore policy로 먼저 뺍니다.
+- 합성 요청으로 본문 노출과 추가 저장량을 먼저 확인하세요. 인증 단계의 이벤트에 인덱스와 동작 필드가 있다고 가정하면 제외 정책이 민감한 본문을 놓칠 수 있습니다.
 
 ## 어디에 두고 얼마나 보관할지
 

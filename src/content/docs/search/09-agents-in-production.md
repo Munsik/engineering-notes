@@ -128,7 +128,7 @@ workflow의 `settings.concurrency`로 같은 key를 가진 실행의 동시 개�
 
 | strategy | 새 실행이 한도를 넘으면 | 쓰는 경우 |
 | --- | --- | --- |
-| `queue`(Stack GA 9.5) | 줄을 세웠다가 차례로 실행. `queue-size`(기본 100), `queue-ttl`(기본 24h)을 넘으면 건너뜀 | 모든 trigger가 결국 처리돼야 할 때 |
+| `queue`(Stack GA 9.5) | 줄을 세웠다가 차례로 실행. `queue-size`(기본 100), `queue-ttl`(기본 24h)을 넘으면 건너뜀 | 대기 한도 안에서 순서대로 처리할 때. 누락을 허용하지 않으면 건너뛴 실행을 별도로 대조하고 재처리 |
 | `drop` | 바로 건너뜀 | 진행 중인 실행이 같은 일을 하고 있을 때 |
 | `cancel-in-progress` | 진행 중인 실행을 취소하고 새 실행 | 새 trigger가 더 최신 정보를 가질 때 |
 
@@ -149,12 +149,12 @@ queue에 두 개까지 들어가고 네 번째는 바로 skipped가 됐습니다
 
 ## agent 사용량이 늘 때
 
-agent 한 번의 대화는 LLM 호출 여러 번과 tool 호출 여러 번으로 이뤄집니다. [07](../07-context-assembly/#agent가-검색을-tool로-쓸-때) 실측에서 같은 질문이 tool 호출 1번에 12.8초, 3번에 23.4초가 걸렸습니다. 사용자가 늘면 아래가 먼저 한도에 닿습니다.
+[07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)의 같은 질문에서 관리자는 도구를 한 번 호출해 12.8초, 열람 범위를 제한한 API 키는 세 번 호출해 23.4초가 걸렸습니다. [저장된 두 응답](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json)은 접근 권한과 검색 결과까지 다릅니다. 이 차이를 도구 두 번의 추가 비용으로 쓰면 안 됩니다. 용량을 정할 때는 권한별로 대화당 실제 호출 수와 토큰 수를 집계하세요.
 
 | 병목 | 보는 곳 |
 | --- | --- |
 | LLM connector의 요청, token 한도 | EIS rate limit 또는 외부 LLM 제공자의 한도 |
-| 검색 tool이 부르는 embedding, reranker | EIS rate limit. reranker는 분당 600 요청([06](../06-retrieval-layer/#eis를-쓸-때-같이-정할-것)) |
+| 검색 도구의 임베딩과 재정렬 | [EIS 한도](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)에서 Jina Reranker v3는 조직별 분당 600회와 600만 토큰 중 먼저 닿는 한도를 적용합니다. [계산 예](../06-retrieval-layer/#eis를-쓸-때-같이-정할-것) |
 | tool 재시도 | agent instructions. 결과가 없을 때 다시 검색하는 횟수 |
 | Kibana | agent 실행은 Kibana에서 돌고, 대화 하나가 수십 초 걸립니다. Kibana 인스턴스 수와 메모리 |
 
