@@ -91,3 +91,17 @@ python3 -B fresh.py boundaries "$work/boundaries"
 python3 -B fresh.py contracts "$work/contracts"
 python3 -B fresh.py lazy "$work/lazy"
 ```
+
+## Counting and independent scoring
+
+[Counting](counting/) adds two clean 9.6.0 clusters with the same settings as the boundaries study. The queries test expansion, duplicate lookup keys and missing sequence blocks. For an offline check run `python3 -B counting/verify.py`. To capture again with the archive above, use `python3 -B fresh.py counting "$work/counting"` with a new destination.
+
+For Search 12 the input is the two stored ranking lists and the original 36 sets of binary relevance judgments. Use [NIST trec_eval](https://github.com/usnistgov/trec_eval/tree/5a3423cf19024371c2ca8c666ac70d83b4a36b71) to check the four methods at ranks 1, 3, 5 and 10. The 128 macro averages cover precision, recall, truncated average precision and normalized discounted cumulative gain. All agreed within 0.000051 at four displayed decimals. MAP@3 was 0.8333, 0.8356, 0.9167 and 0.9097 for BM25, dense, RRF and reranking respectively in both lists. Equal rankings do not establish that another live retrieval run would give the same result. This check does not assess the judgments themselves.
+
+```sh
+work=$(mktemp -d)
+git clone https://github.com/usnistgov/trec_eval.git "$work/trec_eval"
+git -C "$work/trec_eval" checkout --detach 5a3423cf19024371c2ca8c666ac70d83b4a36b71
+make -C "$work/trec_eval" trec_eval
+python3 -B ranking.py "$work/trec_eval/trec_eval"
+```

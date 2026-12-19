@@ -58,3 +58,14 @@ a = checks["rejudge reference, sonnet5 (n=216)"][0]
 b = checks["grounded, sonnet5 (n=291)"][0]
 assert agent["n"] == 146 and round(100 * (a+b) / agent["avg_input"], 1) == 12.1
 print("Input-token ratio checked independently of billing.")
+trace = json.loads((search / "agent-traces/results/ech-9.6.0.json").read_text())
+normal = trace["normal_runs_3_days"]
+assert normal["chat haiku 4.5"] + normal["chat gemini 3.1 flash-lite"] == normal["tokens"]["chat_spans"] == 462
+assert normal["tokens"]["input"] + normal["tokens"]["output"] == normal["tokens"]["total"] == 3116482
+assert normal["of which AGENT"] == 146
+assert normal["per_conversation"]["conversations"] == 150
+assert normal["per_conversation"]["p50_total"] == 20217.5
+assert normal["per_conversation"]["max_total"] == trace["error_tests"]["string for integer #2"]["tokens"] == 117721
+assert trace["dashboard"]["range"] == "2026-12-14 12:00 to 2026-12-15 01:00 UTC"
+assert trace["dashboard"]["llm_requests"] == 487
+print("Trace totals checked separately. No per-call IDs to reconcile the two windows.")

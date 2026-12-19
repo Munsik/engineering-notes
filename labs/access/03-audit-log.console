@@ -32,7 +32,7 @@ FROM elastic-cloud-logs-*
 | WHERE event.dataset == "elasticsearch.audit" AND @timestamp > NOW() - 7 days AND event.action == "access_granted"
 | MV_EXPAND elasticsearch.audit.indices
 | WHERE elasticsearch.audit.indices LIKE "logs-hr-*"
-| STATS requests = COUNT_DISTINCT(elasticsearch.audit.request.id), events = COUNT(*) BY user.name
+| STATS requests = COUNT_DISTINCT(elasticsearch.audit.request.id), matched_rows = COUNT(*), missing_rows = COUNT(*) WHERE elasticsearch.audit.request.id IS NULL BY user.name
 | SORT requests DESC
 """
 }
