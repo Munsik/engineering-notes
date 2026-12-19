@@ -79,35 +79,35 @@ Each setting shrinks a different structure.
 
 ### Size
 
-Bytes per document after force merge, measured on 9.6.0. Both runs agreed within 1%, so only the second run is shown. The figure in parentheses is the reduction against `std` for the same dataset.
+After force merge, I divided primary storage bytes by document count on 9.6.0. The two runs differed by less than 1% for each configuration. The table shows run 2 in bytes per document and the reduction against `std` on the same dataset. I rounded once, after calculating from byte counts.
 
 | Dataset | `std` | `std-bc` | `std-syn` | `logsdb` | `columnar` |
 | --- | --- | --- | --- | --- | --- |
-| `base` (50 hosts) | 335 | 213 (36%) | 153 (54%) | 118 (65%) | 65 (81%) |
-| `hicard` (50,000 hosts) | 361 | 245 (32%) | 167 (54%) | 148 (59%) | 79 (78%) |
-| `fields200` (200 fields) | 1,951 | 1,118 (43%) | 612 (69%) | 532 (73%) | 206 (89%) |
-| `longmsg` (2KB message) | 642 | 375 (42%) | 403 (37%) | 247 (61%) | 191 (70%) |
+| `base` (50 hosts) | 334.79 | 213.43 (36.2%) | 153.43 (54.2%) | 117.90 (64.8%) | 64.90 (80.6%) |
+| `hicard` (50,000 hosts) | 361.16 | 244.49 (32.3%) | 166.88 (53.8%) | 147.74 (59.1%) | 79.43 (78.0%) |
+| `fields200` (200 fields) | 1,950.86 | 1,117.92 (42.7%) | 612.15 (68.6%) | 531.79 (72.7%) | 205.69 (89.5%) |
+| `longmsg` (2KB message) | 641.55 | 375.27 (41.5%) | 402.84 (37.2%) | 247.09 (61.5%) | 190.49 (70.3%) |
 
-Full results are in [`results/9.6.0/summary.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/summary.csv).
+Rounding the columns in the [summary CSV](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/summary.csv) a second time changes some values. I used `store_after_fm` and `docs` from the [raw JSONL records](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint/results) for both versions.
 
-- **The 65% for logsdb and 81% for columnar on `base` are against the `default` codec.** With `best_compression` as the baseline, logsdb saved 45% and columnar 70% (213 bytes down to 118 and 65 bytes).
-- **High host cardinality reduces the logsdb saving.** With 50,000 hosts in 300,000 documents, only a few documents from the same host end up next to each other, so sorting helps less. logsdb dropped from 65% to 59%, while `std-syn`, which only enables synthetic `_source`, stayed at 54%. Only the sorting gain was lost.
-- **The more fields, the more removing `_source` helps.** In 200-field documents `_source` takes most of the space, so `std-syn` alone saved 69%.
-- **With long messages, synthetic `_source` alone is not enough.** `std-syn` (37%) saved less than `std-bc` (42%). `match_only_text` stores the original text separately for synthetic `_source`, and because `std-syn` uses the `default` codec, that text is stored with LZ4. The `_disk_usage` breakdown below shows this.
+- **Start with the codec you use.** On `base`, switching from `std-bc` to logsdb saved 44.8% and switching to columnar saved 69.6%. The baseline in both comparisons was about 213.43 bytes per document, compared with 334.79 for `std`.
+- With 50 hosts in `base` and 50,000 in `hicard`, logsdb saved 64.8% and 59.1%, respectively. The corresponding savings for `std-syn` were 54.2% and 53.8%. More distinct hosts could reduce the benefit of sorting, but this comparison cannot isolate that effect.
+- On `fields200`, `std-syn` saved 68.6%. Check how much space the original source takes before applying this figure to another dataset with the same field count.
+- On `longmsg`, `std-syn` saved 37.2%, compared with 41.5% for `std-bc`. The field estimates below show the cost of storing the original `message` separately on this dataset.
 - Size before and after force merge differed by less than 5%. The largest difference was logsdb on `hicard` (46.4MB to 44.3MB). At this scale, sizing from the size right after indexing would not have been far off.
 
 ### Changes from 9.5.5
 
-I ran the same scripts and data on 9.5.5 first. Four of the settings came out within 1 byte per document of each other across the two versions. Only `columnar` got smaller on 9.6.0.
+I compared run 2 on each version. Parentheses use `std` on that version as the baseline. The final column uses `columnar` on 9.5.5. For the other four configurations, the versions differed by less than one byte per document.
 
 | Dataset | `columnar` 9.5.5 | `columnar` 9.6.0 | Change |
 | --- | --- | --- | --- |
-| `base` | 76 (77%) | 65 (81%) | 14% smaller |
-| `hicard` | 87 (76%) | 79 (78%) | 9% smaller |
-| `fields200` | 259 (87%) | 206 (89%) | 20% smaller |
-| `longmsg` | 199 (69%) | 191 (70%) | 4% smaller |
+| `base` | 75.67 (77.4%) | 64.90 (80.6%) | 14.24% smaller |
+| `hicard` | 86.79 (76.0%) | 79.43 (78.0%) | 8.47% smaller |
+| `fields200` | 258.45 (86.8%) | 205.69 (89.5%) | 20.41% smaller |
+| `longmsg` | 199.17 (69.0%) | 190.49 (70.3%) | 4.36% smaller |
 
-`_disk_usage` shows that the drop is in doc values (16.9MB to 13.4MB on `base`). The inverted index and `message` stayed the same. The fields that shrank most were keywords with few distinct values. `user_agent.original`, with 6 values, went from 0.86MB to 0.12MB, `url.path` from 0.68MB to 0.15MB, and `user.name`, with 2,000 values, from 0.86MB to 0.44MB. `trace.id`, where almost every value is unique, only went from 5.03MB to 4.80MB.
+For `columnar` on `base`, `_disk_usage` estimated 16.89 MB of doc values on 9.5.5 and 13.35 MB on 9.6.0. Estimated field totals fell from 0.86 to 0.44 MB for `user.name` and from 5.03 to 4.80 MB for `trace.id`. One MB is 1,000,000 bytes. I compared only fields retained in both top-field lists.
 
 The 9.6.0 release notes include "Use the columnar doc values format by default in columnar index modes" ([#161944](https://github.com/elastic/elasticsearch/pull/161944)). In 9.5.0, columnar could not yet choose between dictionary and block compression based on cardinality, so it stored keywords with block compression only ([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)).
 
@@ -293,7 +293,7 @@ Check these before switching:
 
 **Measure storage savings against your current configuration.**
 
-The same logs yield different percentages with different baselines. If a service reads the original document, compare reconstructed values as well as bytes and reconsider the setting if required values change.
+On `base`, logsdb saved 64.8% against `std` and 44.8% against `std-bc`. Check the current codec and bytes per document first. Defer the change if reconstructed array order or values break a consumer, even when storage falls.
 
 </aside>
 

@@ -69,40 +69,53 @@ The more shards, the finer the same bulk is split. Each piece has its own shard-
 
 ### Measured: bulk size x primary shard count
 
-The same data (about 760 bytes per document) was indexed into indices with 1, 5 and 20 primaries, in bulks of 1, 10, 100, 1,000 and 5,000 documents. One client sent requests sequentially, with zero replicas, `refresh_interval: 30s` and auto-generated IDs.
-Each condition ran twice, shown as "run 1 / run 2". The second run of the one-primary row ran right after a node restart and was heavily affected by JVM warm-up, so it was replaced by a third run measured after the JVM had warmed up.
+One client sent synthetic documents sequentially to indices with 1, 5 and 20 primaries, zero replicas, `refresh_interval: 30s` and auto-generated IDs. The input seed changed between runs and was shared within each run. The single-document case indexed 5,000 documents in total, batches of ten indexed 30,000 and the rest indexed 100,000.
+Every column shows run 1 / run 2, including the second run after the node restart. The [measurement script](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/run.py) divides the length of the last request body in each case by 1,024. The ASCII payload includes action lines and newlines.
 
 Documents indexed per second:
 
-| Bulk size (request size) | 1 primary | 5 primaries | 20 primaries |
-| --- | --- | --- | --- |
-| 1 doc (0.8KB) | 328 / 292 | 468 / 389 | 502 / 539 |
-| 10 docs (7.7KB) | 3,343 / 2,714 | 2,220 / 2,297 | 1,529 / 1,682 |
-| 100 docs (76KB) | 18,446 / 16,135 | 10,831 / 12,748 | 4,650 / 5,723 |
-| 1,000 docs (758KB) | 29,600 / 29,902 | 26,225 / 25,314 | 18,430 / 20,733 |
-| 5,000 docs (3.7MB) | 30,731 / 31,572 | 30,301 / 28,912 | 27,032 / 27,907 |
+| Documents per request | Last request (KiB) | 1 primary | 5 primaries | 20 primaries |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.8 / 0.8 | 328 / 235 | 468 / 389 | 502 / 539 |
+| 10 | 7.7 / 7.7 | 3,343 / 2,244 | 2,220 / 2,297 | 1,529 / 1,682 |
+| 100 | 76.4 / 75.5 | 18,446 / 11,618 | 10,831 / 12,748 | 4,650 / 5,723 |
+| 1,000 | 758.1 / 756.5 | 29,600 / 24,778 | 26,225 / 25,314 | 18,430 / 20,733 |
+| 5,000 | 3,787.5 / 3,784.0 | 30,731 / 27,355 | 30,301 / 28,912 | 27,032 / 27,907 |
 
-Elasticsearch CPU time per 1,000 documents (ms), and the number of shard pieces each request was split into:
+Elasticsearch CPU milliseconds per 1,000 documents. Parentheses show the increase in node bulk operations divided by client requests.
 
 | Bulk size | 1 primary | 5 primaries | 20 primaries |
 | --- | --- | --- | --- |
-| 1 doc | 1,904 / 2,466 (1 piece) | 1,028 / 1,594 (1 piece) | 968 / 940 (1 piece) |
-| 10 docs | 165 / 258 (1 piece) | 207 / 240 (4.5 pieces) | 301 / 296 (8 pieces) |
-| 100 docs | 36 / 45 (1 piece) | 55 / 50 (5 pieces) | 106 / 95 (19.9 pieces) |
-| 1,000 docs | 25 / 28 (1 piece) | 31 / 33 (5 pieces) | 40 / 41 (20 pieces) |
-| 5,000 docs | 27 / 26 (1 piece) | 29 / 30 (5 pieces) | 32 / 33 (20 pieces) |
+| 1 | 1,904.0 (1.00) / 3,210.0 (1.00) | 1,028.0 (1.00) / 1,594.0 (1.00) | 968.0 (1.00) / 940.0 (1.00) |
+| 10 | 165.3 (1.00) / 337.3 (1.00) | 207.0 (4.46) / 239.7 (4.47) | 301.3 (8.05) / 295.7 (8.03) |
+| 100 | 35.7 (1.00) / 69.3 (1.00) | 55.1 (5.00) / 50.4 (5.00) | 105.7 (19.87) / 94.7 (19.88) |
+| 1,000 | 25.4 (1.00) / 33.7 (1.00) | 31.3 (5.00) / 32.5 (5.00) | 40.2 (20.00) / 41.0 (20.00) |
+| 5,000 | 26.6 (1.00) / 30.7 (1.00) | 29.4 (5.00) / 29.9 (5.00) | 32.4 (20.00) / 33.1 (20.00) |
 
 Write thread pool rejections were zero in every condition. Raw results are in [`results/A_bulk_shards.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/A_bulk_shards.csv).
 
-- **Sending one document at a time is 40 to 100 times slower than bulks of 1,000.** Indexing 1,000 documents took 0.9 to 2.5 seconds of CPU. With bulks of 1,000 it took 25ms to 40ms. The fixed cost of receiving, processing and answering a request is much larger than the cost of processing a document.
-- **More shards make the same bulk smaller.** Sending 100 documents to 20 primaries gives 20 pieces of 5 documents each. Throughput fell to between a quarter and a third of the one-primary case, and CPU per document was two to three times higher. From the shard's point of view, a bulk of 100 became a bulk of 5.
-- **With large enough bulks, the shard count matters less.** At 5,000 documents (3.7MB), the throughput gap between 1 and 20 primaries was around 12%. With one primary, throughput was already almost flat around 1,000 documents.
-- Only with single-document bulks were more shards slightly faster. The one-primary case ran first in every round, which may explain it, so I would not read anything into that difference.
+- **Batches of 1,000 delivered 36.7 to 105.4 times the throughput of single writes.** The ratios pair the same run and primary count. Different input totals and durations prevent isolating the fixed cost per request.
+- With 100 documents and 20 primaries, the two runs averaged 19.87 and 19.88 shard operations per request. That gives about five documents per operation on average. Individual shards can receive different counts.
+- **The ranking reversed at 5,000 documents per request.** With one primary as the baseline, 20 primaries delivered 12.0% less throughput in run 1 and 2.0% more in run 2. One primary always ran first, so these observations cannot separate restart and order effects.
+- A third run repeated only the one-primary condition to investigate warm-up. In table order it produced 292 / 2,714 / 16,135 / 29,902 / 31,572 documents per second. No other primary count ran in that round, so it stays outside the paired comparison.
+
+### Reversing the order on 9.6.0
+
+On December 20, 2026, I used a fresh Elasticsearch 9.6.0 Basic node on Rancher Desktop for each run. After warming up with 3,000 documents in a separate index, I indexed the same 20,000 synthetic documents per configuration. A batch size of 1,000 means 20 requests. If each hit all 20 primaries, I expected 400 shard operations. Run 2 reversed the table order.
+
+| Primaries | Documents per request | Shard operations in each run | Docs/s, run 1 | Docs/s, run 2 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 1,000 | 20 | 29,174 | 45,389 |
+| 20 | 1,000 | 400 | 18,958 | 20,442 |
+| 20 | 5,000 | 80 | 38,551 | 24,059 |
+| 1 | 5,000 | 4 | 55,197 | 23,007 |
+
+Each configuration stored all 20,000 documents without errors and matched the expected primary bulk count. The ranking at 5,000 documents reversed again. One run per order cannot establish the cause. The rate divides 20,000 by the sum of curl request times in seconds, excluding gaps and the final refresh. The input and timer differ from the 9.5.5 study, so the two studies cannot measure a version speedup. [Code and observations](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/bulk)
 
 ### Comparing with the official recommendation
 
 The official documentation does not set bulk size by document count. It recommends starting at 100 documents on a single node with one shard and doubling until throughput flattens. If results are similar, pick the smaller size, and keep each request under a few tens of MB because many concurrent requests put pressure on memory ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
-In this measurement, throughput flattened around 1,000 documents, about 750KB. The right document count depends on document size, so request size in MB is easier to carry over to other data.
+These observations leave the plateau unresolved. Try additional sizes between 1,000 and 5,000 documents and compare request latency and rejections as well as throughput.
 
 Related defaults:
 
@@ -215,15 +228,15 @@ Node stats are cumulative since the node started. To see where load is concentra
 
 **Compare bulk sizes with real documents until throughput plateaus.**
 
-Larger requests cannot fix a single hot shard. If per-shard write rates are skewed, inspect routing before increasing batch size.
+With 5,000 documents per request, one and 20 primaries switched places between runs. Compare shard operations and rejections on the same input first. If one shard takes most writes, inspect routing before changing batch size.
 
 </aside>
 
 | Decision | Guideline |
 | --- | --- |
-| Primary shard count | For write-heavy data streams, match the number of hot nodes and do not go higher. Start low-write data streams with one |
+| Primary shard count | Start with one for light writes or the hot node count for heavy writes. Compare throughput and recovery time. |
 | Shard size | Base rollover on `max_primary_shard_size: 50gb`. Do not use `max_age` alone |
-| Bulk size | Find the size where throughput flattens with production data. About 750KB, 1,000 documents in this measurement. Usually a few MB or less |
+| Bulk size | Vary size on identical input. Choose the smaller request if throughput is similar. |
 | Bulk and shard count | Check per-shard counts and rejections. Vary request size and concurrency separately |
 | Multi-tenant | Test shared streams where isolation and retention requirements permit. Separate tenants when needed to meet those requirements |
 | Writes going to one shard only | Check whether routing is used first. Adding shards does not spread a single routing value |

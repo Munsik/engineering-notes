@@ -42,7 +42,7 @@ sizing을 하거나 비용 압박이 왔을 때 가장 먼저 부딪히는 질�
 | 로그 index와 카탈로그 index의 merge가 다른가 | 9.5.5에서는 shard를 열 때 date 타입의 `@timestamp`가 있는지 확인하세요. 나중에 동적 매핑으로 생겨도 이미 열린 shard의 정책이 곧바로 바뀌지는 않았습니다. | [02](02-merge-and-force-merge/#merge-policy는-두-가지다) |
 | logsdb를 켜면 디스크가 얼마나 줄어드나 | 9.6.0의 host 50개 표본에서 문서당 바이트가 `default` 대비 약 65%, `best_compression` 대비 약 45% 줄었습니다. host 수와 라이선스를 맞춰 비교하세요. | [03](03-storage-footprint/#크기) |
 | basic 라이선스에서 logsdb를 켜면 | 9.5.5와 9.6.0의 Basic 시험에서는 logsdb가 켜져도 `_source`가 원본으로 저장됐습니다. 응답 코드와 함께 실제 source 모드를 확인하세요. | [03](03-storage-footprint/#라이선스가-없으면-synthetic-_source가-경고-없이-stored로-바뀐다) |
-| bulk는 몇 건씩 보내야 하나 | 같은 입력으로 크기를 늘리며 처리량과 거절 건수를 보세요. 이 표본의 1,000건은 약 750KB였습니다. shard별로 나뉜 건수도 확인하세요. | [04](04-shards-and-bulk/#실측-bulk-크기-x-primary-shard-수) |
+| bulk는 몇 건씩 보내야 하나 | 같은 입력으로 크기를 늘리며 처리량과 거절 건수를 보세요. 1,000건을 보낸 마지막 요청은 758.1 KiB와 756.5 KiB였습니다. shard별로 나뉜 건수도 확인하세요. | [04](04-shards-and-bulk/#실측-bulk-크기-x-primary-shard-수) |
 | 고객사마다 data stream을 나눠도 되나 | 30만 건을 공용 3개에 넣을 때 처리량은 분리한 300개의 3.33배와 3.49배였습니다. 보관 기한과 조회 권한을 지킬 수 있을 때만 공유하세요. | [04](04-shards-and-bulk/#실측-tenant별-data-stream-300개-대-공용-data-stream) |
 | frozen 데이터는 얼마나 느린가 | ECH 부분 마운트에서 100건을 처음 가져온 서버 시간은 1,832 / 1,789ms, 반복 중앙값은 64.5 / 53ms였습니다. 필요한 데이터가 캐시에 없을 때도 기한을 지키는지 확인하세요. | [05](05-tiers-and-retention/#첫-조회와-반복-조회) |
 | 필드 한도 초과 오류가 나면 한도를 올려도 되나 | 9.5.5가 mapper당 1,024바이트로 계산한 값은 추정치입니다. 필드 이름에 값이 들어가는지 먼저 확인하고 구조 변경이나 `flattened`를 검토하세요. | [06](06-mappings-and-fields/#이름에-값이-들어가는-필드) |

@@ -82,35 +82,35 @@ sidebar:
 
 ### 크기
 
-9.6.0에서 잰 force merge 뒤 문서당 바이트입니다. 두 번 모두 1% 안쪽으로 같아서 2회차 값만 적었습니다. 괄호 안은 같은 데이터셋의 `std` 대비 감소율입니다.
+9.6.0에서 force merge 뒤 primary 저장 바이트를 문서 수로 나눴습니다. 같은 설정에서 두 회차의 차이는 1% 미만이었습니다. 표는 2회차의 문서당 바이트와 같은 데이터셋의 `std` 대비 감소율입니다. 원본 바이트로 계산한 뒤 마지막에 한 번만 반올림했습니다.
 
 | 데이터셋 | `std` | `std-bc` | `std-syn` | `logsdb` | `columnar` |
 | --- | --- | --- | --- | --- | --- |
-| `base` (host 50) | 335 | 213 (36%) | 153 (54%) | 118 (65%) | 65 (81%) |
-| `hicard` (host 5만) | 361 | 245 (32%) | 167 (54%) | 148 (59%) | 79 (78%) |
-| `fields200` (필드 200개) | 1,951 | 1,118 (43%) | 612 (69%) | 532 (73%) | 206 (89%) |
-| `longmsg` (message 2KB) | 642 | 375 (42%) | 403 (37%) | 247 (61%) | 191 (70%) |
+| `base` (host 50) | 334.79 | 213.43 (36.2%) | 153.43 (54.2%) | 117.90 (64.8%) | 64.90 (80.6%) |
+| `hicard` (host 5만) | 361.16 | 244.49 (32.3%) | 166.88 (53.8%) | 147.74 (59.1%) | 79.43 (78.0%) |
+| `fields200` (필드 200개) | 1,950.86 | 1,117.92 (42.7%) | 612.15 (68.6%) | 531.79 (72.7%) | 205.69 (89.5%) |
+| `longmsg` (message 2KB) | 641.55 | 375.27 (41.5%) | 402.84 (37.2%) | 247.09 (61.5%) | 190.49 (70.3%) |
 
-전체 결과는 [`results/9.6.0/summary.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/summary.csv)에 있습니다.
+[요약 CSV](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/summary.csv)의 반올림된 열을 다시 반올림하면 일부 값이 달라집니다. 두 버전의 [원본 JSONL](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint/results)에서 `store_after_fm`과 `docs`를 사용했습니다.
 
-- **`base`의 logsdb 65%, columnar 81%는 `default` codec 대비입니다.** `best_compression`을 baseline으로 잡으면 logsdb는 45%, columnar는 70% 줄었습니다(213바이트에서 118바이트, 65바이트).
-- **host cardinality가 높으면 logsdb 절감 폭이 줄어듭니다.** host가 5만 개면 30만 건 안에서 같은 host의 문서가 몇 건밖에 이어지지 않아 정렬 효과가 약해집니다. logsdb는 65%에서 59%로 내려갔고, synthetic `_source`만 켠 `std-syn`은 54% 그대로였습니다. 정렬 이득만 빠졌다는 뜻입니다.
-- **필드가 많을수록 `_source` 제거 효과가 커집니다.** 필드 200개짜리 문서는 `_source`가 대부분을 차지해서 `std-syn`만으로 69%가 줄었습니다.
-- **message가 길면 synthetic `_source`만으로는 부족합니다.** `std-syn`(37%)이 `std-bc`(42%)보다 덜 줄었습니다. `match_only_text`는 synthetic `_source`를 위해 원문을 따로 저장하는데, `std-syn`은 codec이 `default`라서 그 원문을 LZ4로 저장하기 때문입니다. 아래 `_disk_usage`에서 확인할 수 있습니다.
+- **기준 설정에 따라 같은 결과의 의미가 달라집니다.** `base`에서 `std-bc`를 쓰고 있다면 logsdb의 감소율은 44.8%, columnar는 69.6%입니다. 계산의 분모는 334.79가 아니라 213.43바이트에 해당하는 원래 크기입니다.
+- host가 50개인 `base`와 5만 개인 `hicard`에서 logsdb의 절감률은 각각 64.8%와 59.1%였습니다. `std-syn`은 54.2%와 53.8%였습니다. host의 종류가 늘면서 정렬 효과가 줄었을 수 있지만 이 비교만으로 정렬의 기여분을 분리할 수 없습니다.
+- `fields200`의 `std-syn`은 68.6% 작았습니다. 필드 수가 같은 다른 데이터도 이만큼 줄어드는지는 원문이 차지하는 비중을 봐야 합니다.
+- `longmsg`에서 `std-syn`의 절감률은 37.2%, `std-bc`는 41.5%였습니다. 이 데이터에서는 `message` 원문을 따로 저장하는 비용이 큽니다. 아래의 필드별 추정치를 함께 봅니다.
 - force merge 전후 크기 차이는 5% 안쪽이었습니다. 가장 큰 차이는 `hicard`의 logsdb(46.4MB에서 44.3MB)였습니다. 이 규모에서는 적재 직후 크기로 sizing해도 크게 틀리지 않았습니다.
 
 ### 9.5.5와 달라진 것
 
-같은 스크립트와 데이터를 9.5.5에서 먼저 돌렸습니다. 네 설정은 문서당 바이트가 1바이트 안쪽으로 같았고, `columnar`만 9.6.0에서 작아졌습니다.
+두 버전의 2회차를 비교했습니다. 각 행의 괄호는 해당 버전의 `std` 대비 감소율이고, 마지막 열의 분모는 9.5.5의 `columnar`입니다. 나머지 네 설정에서는 버전 간 차이가 문서당 1바이트 미만이었습니다.
 
 | 데이터셋 | `columnar` 9.5.5 | `columnar` 9.6.0 | 차이 |
 | --- | --- | --- | --- |
-| `base` | 76 (77%) | 65 (81%) | 14% 감소 |
-| `hicard` | 87 (76%) | 79 (78%) | 9% 감소 |
-| `fields200` | 259 (87%) | 206 (89%) | 20% 감소 |
-| `longmsg` | 199 (69%) | 191 (70%) | 4% 감소 |
+| `base` | 75.67 (77.4%) | 64.90 (80.6%) | 14.24% 감소 |
+| `hicard` | 86.79 (76.0%) | 79.43 (78.0%) | 8.47% 감소 |
+| `fields200` | 258.45 (86.8%) | 205.69 (89.5%) | 20.41% 감소 |
+| `longmsg` | 199.17 (69.0%) | 190.49 (70.3%) | 4.36% 감소 |
 
-`_disk_usage`로 보면 줄어든 곳은 doc values입니다(`base` 16.9MB에서 13.4MB). inverted index와 `message`는 그대로였습니다. 많이 줄어든 필드는 값 종류가 적은 keyword였습니다. 값이 6개인 `user_agent.original`은 0.86MB에서 0.12MB, `url.path`는 0.68MB에서 0.15MB, 값이 2,000개인 `user.name`은 0.86MB에서 0.44MB가 됐습니다. 값이 거의 모두 다른 `trace.id`는 5.03MB에서 4.80MB로 조금만 줄었습니다.
+`base`의 `columnar`에서 `_disk_usage`가 추정한 doc values 크기는 16.89 MB에서 13.35 MB로 줄었습니다. 필드별 전체 추정치는 `user.name`이 0.86 MB에서 0.44 MB로, `trace.id`가 5.03 MB에서 4.80 MB로 줄었습니다. 수치는 1 MB를 1,000,000바이트로 계산했습니다. 두 버전에 모두 남아 있는 상위 필드만 비교했습니다.
 
 9.6.0 release notes에는 "Use the columnar doc values format by default in columnar index modes"([#161944](https://github.com/elastic/elasticsearch/pull/161944))가 있습니다. 9.5.0의 columnar는 cardinality에 따라 dictionary와 블록 압축을 고르는 기능이 아직 없어 keyword를 블록 압축으로만 저장했습니다([One field, one copy](https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes)).
 
@@ -296,7 +296,7 @@ POST logs-nginx.access-default/_rollover
 
 **저장 비용을 추산할 때는 현재 설정을 기준선으로 다시 재세요.**
 
-같은 로그라도 비교 대상에 따라 절감률이 달라집니다. 원문을 읽는 서비스가 있다면 크기와 함께 복원한 문서를 대조하고 필요한 값이 달라지면 설정을 재검토하세요.
+`base`에서 logsdb로 바꿨을 때 `std` 대비 64.8%, `std-bc` 대비 44.8% 줄었습니다. 먼저 지금 쓰는 인덱스의 codec과 문서당 바이트를 확인하세요. 복원한 배열의 순서나 값이 달라져 소비자가 오작동하면 크기가 줄어도 전환을 보류하세요.
 
 </aside>
 
