@@ -12,6 +12,10 @@ sidebar:
 
 방금 쓴 문서를 ID로 읽을 수 있는데 검색하면 나오지 않습니다. 나중에 검색되기 시작해도 지운 문서가 차지하던 공간은 그대로입니다. shard 안에서 검색이 읽는 파일 묶음인 segment가 언제 보이고 언제 교체되는지 나눠 보겠습니다. 쓰기가 끝난 뒤 [강제로 병합할 조건](../02-merge-and-force-merge/)은 별도로 판단합니다.
 
+:::note[정정 · 2026년 12월 19일]
+삭제 표시 수를 살아 있는 문서 수로 나눈 비율을 병합 정책의 20% 기준과 비교한 설명을 고쳤습니다. 두 비율은 분모가 다릅니다.
+:::
+
 :::note[기준]
 - Elasticsearch 9.5.5(Lucene 10.5.1) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 공식 문서에 없는 기본값과 동작은 Elasticsearch 9.5.5 빌드 commit(`48acba6`)과 Lucene 10.5.1 소스로 확인했고, 해당 문장에 근거 파일을 적었습니다.
@@ -277,13 +281,17 @@ stateDiagram-v2
 | 확인할 것 | 요청 | 이상 징후 |
 | --- | --- | --- |
 | segment 수와 상태 | `GET _cat/segments/<index>?v&h=shard,prirep,segment,docs.count,docs.deleted,size,committed,searchable` | 같은 shard에 작은 segment가 수십 개 이상 계속 남아 있음 |
-| 삭제 문서 비율 | `GET _cat/indices/<index>?v&h=index,docs.count,docs.deleted,store.size` | Tiered index에서 `docs.deleted`가 `docs.count`의 20%를 넘는 상태가 오래 감. `@timestamp` index는 추세가 계속 오르는지 봄 |
+| 삭제 표시 추이 | `GET <index>/_stats/docs?level=shards` | 같은 샤드 사본에서 삭제 표시가 늘어나는 동안 병합이 진행되는지 확인 |
 | refresh 부담 | `GET <index>/_stats/refresh` | 쓰기가 많은 index에서 `external_total`이 초 단위로 늘어남 |
 | flush와 translog | `GET <index>/_stats/flush,translog` | `translog.uncommitted_size_in_bytes`가 계속 큼. 재시작 시 복구가 길어짐 |
 | retention lease | `GET <index>/_stats?level=shards&filter_path=**.retention_leases` | `retaining_seq_no`가 오래 앞으로 가지 않음 |
 
 `_cat/segments`는 primary와 replica의 segment를 모두 나열합니다. replica가 있는 index는 `prirep` 열로 나눠서 봅니다.
-20%는 TieredMergePolicy가 삭제 문서를 많다고 보는 기본 기준(`index.merge.policy.deletes_pct_allowed`, 소스 `MergePolicyConfig.java`)에서 가져온 값입니다.
+
+[9.6.0 단일 노드 실험](https://github.com/Munsik/engineering-notes/tree/c15166ef9f0bc83664a6a079ad2b47c5bf6ca530/labs/editorial-103/deletes/)에서 문서 10건을 넣고 2건을 삭제한 뒤 refresh했습니다. 두 회차 모두 검색 결과는 8건이었지만 primary의 `docs.deleted`는 4였습니다. [삭제 처리 코드](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/engine/InternalEngine.java#L2554-L2574)는 기존 문서를 지울 때 삭제 이력을 나타내는 문서(tombstone)에도 삭제 표시를 붙입니다. [통계 코드](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/engine/Engine.java#L260-L278)는 Lucene이 보고한 삭제 문서를 합산합니다. 삭제 요청 건수는 요청 기록에서 확인하세요. 병합 시점이 달라지면 통계도 달라질 수 있습니다.
+
+삭제 표시가 4개이고 살아 있는 문서가 8개라면, 이 사본에서 삭제 표시가 차지하는 비중은 4/(8+4)로 약 33.3%입니다. 4/8로 구한 50%와 다릅니다. 이 비중으로 병합 시점을 예측할 수도 없습니다. [Lucene 10.5.1의 TieredMergePolicy](https://github.com/apache/lucene/blob/releases/lucene/10.5.1/lucene/core/src/java/org/apache/lucene/index/TieredMergePolicy.java#L386-L426)는 이미 병합 중인 세그먼트를 별도로 처리하고 큰 세그먼트를 제외할 때 전체와 개별 세그먼트의 삭제 비율을 함께 봅니다. 기본 20%는 이 선택 과정에 쓰는 값입니다.
+
 `@timestamp`가 있어 LogByteSizeMergePolicy를 쓰는 index에는 이 기준이 없습니다. 삭제 비율로 merge 대상을 고르지 않기 때문에 update나 delete가 많으면 삭제 문서가 더 오래 남을 수 있습니다(같은 소스, [lucene#16701](https://github.com/apache/lucene/issues/16701)). 두 policy의 차이는 [다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다)에서 다룹니다.
 
 ## 판단 기준 요약
@@ -305,7 +313,7 @@ Refresh 뒤 새 문서가 보여도 이전 segment 파일은 남을 수 있습�
 | 검색에 바로 보여야 할 때 | 기본 1초 refresh를 유지하고 segment와 merge 부담을 감안 |
 | `translog.durability` | 기본 `request`. `async`는 장애 때 마지막 fsync 이후 작업을 잃을 수 있음 |
 | 용량 측정 | merge 직후가 아니라 flush 뒤에. `store.size` 캐시(10초)도 기다림 |
-| update가 많은 index | 삭제 문서는 merge가 그 segment를 다시 쓸 때 돌아옴. Tiered index에서 `docs.deleted`가 20%를 오래 넘는지 봄 |
+| update가 많은 index | 같은 샤드 사본의 삭제 표시 수와 병합 전후의 파일 크기를 함께 비교합니다. |
 | 공간이 돌아오지 않을 때 | replica가 내려가 있거나 CCR follower가 밀려 retention lease가 잡고 있는지 확인 |
 | 점검 순서 | `_cat/segments`, 삭제 문서 비율, refresh 횟수, translog 크기, retention lease |
 
