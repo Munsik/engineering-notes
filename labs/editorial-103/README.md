@@ -113,3 +113,5 @@ python3 -B ranking.py "$work/trec_eval/trec_eval"
 ## Missing correlation IDs
 
 [Audit grouping](grouping/) uses 24 requests on each of two further isolated nodes. Check the captures with `python3 -B grouping/verify.py`. Together, the seven additional studies use 392 requests across 14 fresh single-node runs. The earlier pair of 70-request captures is separate.
+
+[UDP loopback](udp/) uses Linux sockets and records two pairs of 64-datagram bursts separately from the Elasticsearch HTTP captures. Verify with `python3 -B udp/check.py`.
