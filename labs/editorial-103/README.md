@@ -63,3 +63,31 @@ The runner creates temporary state for every comparison. The [original archives]
 ## Offline checks
 
 `verify.py` replays assertions on the two response logs and checks archived RAG scores, token counts and alert state. It sends no requests. From the repository root, run `node labs/search/context-metrics/test.mjs` to validate recorded rankings. With the built site served at `http://127.0.0.1:4719/engineering-notes/`, make playwright-core available and run `node labs/editorial-103/browser.cjs`. Set CHROME_PATH if Chrome is outside the default channel. The checks cover predictions, changed input scope, reset and language-specific navigation.
+
+<a id="repeat"></a>
+
+## 2026-12-19 · 추가 검증 / Additional checks
+
+[입력과 검색 경계](boundaries/) · [페이지 이동과 모의 실행](contracts/) · [ML 할당](lazy/) · [보안 실습 정책 대조](policy.py)
+
+Rancher Desktop의 같은 9.6.0 이미지와 위의 CPU·메모리·네트워크 조건을 사용했습니다. 이번 실행은 Darwin arm64, Python 3.14.2입니다. 매 회차 고유한 새 컨테이너를 생성해 trial, 노드 수와 버전을 확인했습니다. 크기가 작은 합성 입력을 사용했습니다. 이전 70개 요청과는 별도로 매 회차 각각 49개, 26개, 20개 요청을 보냈습니다. 총 190개 응답은 독립 표본 190개가 아닙니다. 기록한 두 회차 사이에 표의 판정 차이는 없었습니다. 생성 ID, 시각 및 소요 시간은 달라집니다.
+
+The first two suites use the parent cluster runner. The last sets node roles to master, data, ingest and remote_cluster_client, omitting ml. Each suite ran twice on fresh storage. Success means the specified outputs were reproduced. The verifiers check both captures, including per-document errors, partial results and assignment status. Timing and throughput are outside the comparisons.
+
+Run these offline from this directory. The policy script independently implements the stated decisions for 230 cases across 32 primary exercises. It checks the 18 provided labels in exercises 10 and 28 for transcription only. It compares both language pages with both captured rule outputs. It does not validate external control effectiveness.
+
+```sh
+python3 -B policy.py
+python3 -B boundaries/verify.py
+python3 -B contracts/verify.py
+python3 -B lazy/verify.py
+```
+
+For fresh runs, use the image and verified Nori archive specified above on a trusted local Docker context. Put the ZIP in the current directory. Each output directory must be new. The wrapper stages the same scripts in a temporary working copy, verifies the archive and checks the new captures.
+
+```sh
+work=$(mktemp -d)
+python3 -B fresh.py boundaries "$work/boundaries"
+python3 -B fresh.py contracts "$work/contracts"
+python3 -B fresh.py lazy "$work/lazy"
+```

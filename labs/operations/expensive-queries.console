@@ -32,4 +32,26 @@ GET logs-app-*/_search
 }
 
 # 대안: PIT + search_after
+# 첫 요청은 search_after 없이 실행합니다. 이후 마지막 hit의 sort 전체와 최신 pit_id를 복사합니다.
+# The sort values below are illustrative. Use the full last sort array and latest PIT ID.
 POST logs-app-*/_pit?keep_alive=1m
+
+GET _search
+{
+  "size": 1000,
+  "pit": { "id": "<pit_id>", "keep_alive": "1m" },
+  "sort": [ { "@timestamp": "asc" } ]
+}
+
+GET _search
+{
+  "size": 1000,
+  "pit": { "id": "<latest_pit_id>", "keep_alive": "1m" },
+  "sort": [ { "@timestamp": "asc" } ],
+  "search_after": [ 1764000000000, 0 ]
+}
+
+DELETE _pit
+{
+  "id": "<latest_pit_id>"
+}
