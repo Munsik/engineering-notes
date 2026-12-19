@@ -14,3 +14,8 @@
 8-1은 조사 조건, 8-2는 권한 변화와 조사 순서다. 여기서는 전송 전 개입 위치를 바꾼다. 실제 침입 확률, DB 강화 효과, 상용 제품 성능은 범위 밖이다.
 
 [한국어](../../src/content/docs/security/architecture/01-control-placement.md) · [English](../../src/content/docs/en/security/architecture/01-control-placement.md) · [실험](../../labs/security/architecture/01-control-placement/) · [검토 기록](../reviews/09-01.md)
+
+## 후속 원고와 실습
+
+- [x] 9-4. [보안 시스템이 장애를 일으키면 업무를 멈춰야 할까?](../../src/content/docs/security/architecture/04-outage-policy.md) · [English](../../src/content/docs/en/security/architecture/04-outage-policy.md) · [실험](../../labs/security/decisions/13-outage-policy/)
+- [x] 9-5. [차단해야 할까, 탐지하고 조사해야 할까?](../../src/content/docs/security/architecture/05-intervene.md) · [English](../../src/content/docs/en/security/architecture/05-intervene.md) · [실험](../../labs/security/decisions/20-intervene/)

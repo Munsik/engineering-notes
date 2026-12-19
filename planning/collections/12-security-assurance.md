@@ -3,3 +3,5 @@
 ## 후속 원고와 실습
 
 - [x] 12-1. [보안 정책이 설정되어 있으면 통제도 작동하고 있을까?](../../src/content/docs/security/assurance/01-enforcement-proof.md) · [English](../../src/content/docs/en/security/assurance/01-enforcement-proof.md) · [실험](../../labs/security/decisions/06-enforcement-proof/)
+- [x] 12-2. [보안 로그가 수집되고 있다는 것을 어떻게 검증할까?](../../src/content/docs/security/assurance/02-log-receipts.md) · [English](../../src/content/docs/en/security/assurance/02-log-receipts.md) · [실험](../../labs/security/decisions/12-log-receipts/)
+- [x] 12-3. [탐지율 95%라는 수치를 믿어도 될까?](../../src/content/docs/security/assurance/03-denominator.md) · [English](../../src/content/docs/en/security/assurance/03-denominator.md) · [실험](../../labs/security/decisions/17-denominator/)

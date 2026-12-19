@@ -1,0 +1,159 @@
+{
+  "title": [
+    "최소 권한은 어떻게 검증할 수 있을까?",
+    "How do you verify least privilege?"
+  ],
+  "focus": [
+    "최근 사용 이력과 필수 업무 시험을 비교해 회수할 권한을 결정합니다.",
+    "Use task tests alongside activity history to decide which grants to retain."
+  ],
+  "opening": [
+    "분기마다 한 번 쓰는 결산 권한은 한 달 동안 사용 기록이 없습니다. 예전 부서의 자료 조회 권한은 자동 보고서 때문에 매일 쓰입니다. 어느 권한부터 회수하시겠습니까?",
+    "A quarter-end privilege has been idle for a month. An automated report still exercises an old department’s read grant every day. Which would you remove?"
+  ],
+  "policy": [
+    "한 행은 현재 부여한 권한 하나입니다. 업무 책임자가 승인했고 권한을 뺐을 때 필수 업무 시험이 실패하는 경우에 유지합니다. 비상 전용은 별도의 훈련으로 필요성을 확인합니다. 미실시는 실패로 세지 않습니다.",
+    "Each row is a current grant. Retain an approved right when removing it breaks a required task. A dedicated drill can justify emergency access. An untested task is not a failed test."
+  ],
+  "labels": [
+    [
+      "유지",
+      "회수 검토"
+    ],
+    [
+      "Retain",
+      "Review removal"
+    ]
+  ],
+  "controls": [
+    "AC-6",
+    "AC-6.7"
+  ],
+  "more": [],
+  "collection": 10,
+  "order": 2,
+  "sequence": "15",
+  "slug": "needed-rights",
+  "fields": [
+    "recent",
+    "approved",
+    "breaks",
+    "drill"
+  ],
+  "columns": [
+    [
+      "최근 사용",
+      "현 업무 승인",
+      "제거 시 실패",
+      "비상 훈련 필요 확인"
+    ],
+    [
+      "Recent use",
+      "Approved",
+      "Removal breaks task",
+      "Drill justified"
+    ]
+  ],
+  "rules": {
+    "1": "recent",
+    "2": "approved AND breaks",
+    "3": "approved AND (breaks OR drill)"
+  },
+  "methods": {
+    "1": [
+      "최근 사용",
+      "Recent use"
+    ],
+    "2": [
+      "필수 업무 시험",
+      "Required task test"
+    ],
+    "3": [
+      "비상 훈련 포함",
+      "Include drills"
+    ]
+  },
+  "cases": {
+    "A": [
+      "분기 결산",
+      "Quarter close"
+    ],
+    "B": [
+      "이전 부서 보고서",
+      "Old report"
+    ],
+    "C": [
+      "중복 역할로 조회",
+      "Redundant read"
+    ],
+    "D": [
+      "비상 복구",
+      "Emergency restore"
+    ],
+    "E": [
+      "시험 결과 누락",
+      "Missing test"
+    ],
+    "F": [
+      "재시험 성공",
+      "Retest succeeds"
+    ],
+    "G": [
+      "일상 결제",
+      "Daily payment"
+    ]
+  },
+  "inputs": {
+    "A": [
+      0,
+      1,
+      1,
+      0
+    ],
+    "B": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "C": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "D": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "E": [
+      0,
+      1,
+      null,
+      0
+    ],
+    "F": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "G": [
+      1,
+      1,
+      1,
+      0
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "0",
+    "D": "1",
+    "E": "?",
+    "F": "0",
+    "G": "1"
+  }
+}

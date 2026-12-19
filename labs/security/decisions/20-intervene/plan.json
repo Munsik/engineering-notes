@@ -1,0 +1,149 @@
+{
+  "title": [
+    "차단해야 할까, 탐지하고 조사해야 할까?",
+    "When should you block an action and when should you investigate?"
+  ],
+  "focus": [
+    "지급 전과 지급 후에 같은 경보가 왔을 때 대응 담당자가 할 수 있는 일을 비교합니다.",
+    "Compare the options available before and after a payment settles."
+  ],
+  "opening": [
+    "이상 지급 경보가 두 건 왔습니다. 첫 건은 결재 대기 중이고 두 번째는 이미 송금이 끝났습니다. 두 건 모두 차단으로 종결하면 무엇을 놓치게 될까요?",
+    "Two suspicious payments are flagged. One is awaiting release and the other has settled. What gets missed if both tickets are closed as blocked?"
+  ],
+  "policy": [
+    "이번 결정은 현재 지급 요청을 즉시 거절할지입니다. 취소 가능한 단계이고 위반이 확인돼야 거절합니다. 증거가 부족하면 보류합니다. 이미 끝난 지급은 별도 사고 대응으로 넘깁니다. 진행 중인 정상 지급은 계속합니다.",
+    "Decide whether to reject the current payment. Require a confirmed violation and a stage where rejection is still possible. Defer uncertain requests. Settled cases go to incident review. Valid pending payments may proceed."
+  ],
+  "labels": [
+    [
+      "즉시 거절",
+      "현재 요청 차단 안 함"
+    ],
+    [
+      "Reject now",
+      "No current block"
+    ]
+  ],
+  "controls": [
+    "IR-4",
+    "RA-3"
+  ],
+  "more": [],
+  "collection": 9,
+  "order": 5,
+  "sequence": "20",
+  "slug": "intervene",
+  "fields": [
+    "signal",
+    "open_step",
+    "violation"
+  ],
+  "columns": [
+    [
+      "경보",
+      "차단 가능",
+      "위반 확인"
+    ],
+    [
+      "Alert",
+      "Can still block",
+      "Violation"
+    ]
+  ],
+  "rules": {
+    "1": "signal",
+    "2": "signal AND open_step",
+    "3": "open_step AND violation"
+  },
+  "methods": {
+    "1": [
+      "경보 즉시 차단",
+      "Block on alert"
+    ],
+    "2": [
+      "진행 단계 확인",
+      "Check stage"
+    ],
+    "3": [
+      "위반 근거까지 확인",
+      "Check evidence"
+    ]
+  },
+  "cases": {
+    "A": [
+      "결재 대기 위반",
+      "Violation pending"
+    ],
+    "B": [
+      "송금 완료 위반",
+      "Violation settled"
+    ],
+    "C": [
+      "승인된 긴급 지급",
+      "Approved emergency"
+    ],
+    "D": [
+      "증빙 누락",
+      "Missing evidence"
+    ],
+    "E": [
+      "별도 신고 확인",
+      "Confirmed by report"
+    ],
+    "F": [
+      "차단 뒤 재시도",
+      "Retry after denial"
+    ],
+    "G": [
+      "증빙 복원",
+      "Evidence restored"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      1,
+      1
+    ],
+    "B": [
+      1,
+      0,
+      1
+    ],
+    "C": [
+      1,
+      1,
+      0
+    ],
+    "D": [
+      1,
+      1,
+      null
+    ],
+    "E": [
+      0,
+      1,
+      1
+    ],
+    "F": [
+      1,
+      1,
+      1
+    ],
+    "G": [
+      1,
+      1,
+      0
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "0",
+    "D": "?",
+    "E": "1",
+    "F": "1",
+    "G": "0"
+  }
+}

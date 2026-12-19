@@ -1,0 +1,150 @@
+{
+  "title": [
+    "MITRE ATT&CK 매핑이 많으면 탐지 범위도 넓을까?",
+    "Do more ATT&CK mappings mean broader detection coverage?"
+  ],
+  "focus": [
+    "기법 이름을 붙인 수와 실제 시험에서 경보가 도착한 행위를 따로 셉니다.",
+    "Separate technique labels from tested behaviors that produced delivered alerts."
+  ],
+  "opening": [
+    "두 탐지 룰이 같은 행위에 서로 다른 기법 이름을 붙였습니다. 세 번째 룰은 아무 기법도 표시하지 않았지만 관제 화면에 정확한 경보를 보냈습니다. 다음 시험에서 빠진 행위는 무엇일까요?",
+    "Two rules label the same behavior with different techniques. A third has no label but sends the right alert to the analyst. Which behavior still needs a test?"
+  ],
+  "policy": [
+    "분모는 서로 다른 방어 시험 여섯 건입니다. 각 행위에 시험 기록, 올바른 룰 판정, 관제 도착이 모두 있어야 검증으로 셉니다. 매핑은 연결한 기법 수입니다. 실제 ATT&CK 기법을 실행하거나 제품별 탐지율을 비교하지 않습니다.",
+    "The denominator is six distinct defensive tests. Require execution evidence, a correct rule decision and receipt at the console. Mappings count technique labels. No adversary technique was executed and no product was scored."
+  ],
+  "labels": [
+    [
+      "검증됨",
+      "검증 실패"
+    ],
+    [
+      "Verified",
+      "Failed"
+    ]
+  ],
+  "controls": [
+    "CA-2",
+    "SI-4"
+  ],
+  "more": [
+    "mitre"
+  ],
+  "collection": 8,
+  "order": 6,
+  "sequence": "16",
+  "slug": "technique-evidence",
+  "fields": [
+    "tags",
+    "ran",
+    "hit",
+    "arrived"
+  ],
+  "columns": [
+    [
+      "매핑 수",
+      "시험 실행",
+      "룰 일치",
+      "관제 도착"
+    ],
+    [
+      "Mappings",
+      "Test run",
+      "Rule hit",
+      "Delivered"
+    ]
+  ],
+  "rules": {
+    "1": "tags>0",
+    "2": "CASE WHEN ran THEN hit END",
+    "3": "CASE WHEN ran THEN hit AND arrived END"
+  },
+  "methods": {
+    "1": [
+      "매핑 존재",
+      "Any label"
+    ],
+    "2": [
+      "룰 판정까지",
+      "Rule hit"
+    ],
+    "3": [
+      "관제 도착까지",
+      "Console receipt"
+    ]
+  },
+  "cases": {
+    "A": [
+      "권한 변경",
+      "Grant change"
+    ],
+    "B": [
+      "승인 누락 전송",
+      "Unapproved transfer"
+    ],
+    "C": [
+      "계정 회수 뒤 사용",
+      "Use after revocation"
+    ],
+    "D": [
+      "미실시 복구 시험",
+      "Restore test pending"
+    ],
+    "E": [
+      "전달 실패",
+      "Delivery failure"
+    ],
+    "F": [
+      "재시도 접수증 누락",
+      "Retry receipt missing"
+    ]
+  },
+  "inputs": {
+    "A": [
+      2,
+      1,
+      1,
+      1
+    ],
+    "B": [
+      3,
+      1,
+      0,
+      0
+    ],
+    "C": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "D": [
+      1,
+      0,
+      null,
+      null
+    ],
+    "E": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "F": [
+      1,
+      1,
+      1,
+      null
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "1",
+    "D": "?",
+    "E": "0",
+    "F": "?"
+  }
+}

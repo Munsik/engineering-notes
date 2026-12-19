@@ -1,0 +1,161 @@
+{
+  "title": [
+    "승인받은 파일인데 왜 반출을 차단해야 할까?",
+    "Why block a file that was already approved?"
+  ],
+  "focus": [
+    "승인 시점과 전송 직전의 파일 내용, 수신처, 승인 기한을 비교합니다.",
+    "Compare file contents, recipient and expiry at approval and dispatch."
+  ],
+  "opening": [
+    "외부 감사용 파일에서 오탈자를 고친 뒤 같은 이름으로 저장했습니다. 담당자는 원래 승인 번호로 전송을 다시 요청합니다. 파일 이름이 같으면 승인도 그대로 유효할까요?",
+    "A spelling correction is saved under the original audit filename. The operator retries with the old approval number. Does the unchanged name preserve approval?"
+  ],
+  "policy": [
+    "모든 행에 승인이 한 번씩 있었습니다. 승인 당시 내용과 수신처가 같고 기한이 남아야 전송합니다. 이름 변경만으로는 거절하지 않습니다. 내용 일치는 별도 대조 결과를 입력한 값입니다. 시간은 만료까지 남은 분이며 0분부터 거절합니다.",
+    "Every case once had approval. Require matching content, recipient and unexpired approval. A rename alone is harmless under this policy. Content equality is an input from a separate comparison. Zero minutes remaining means expired."
+  ],
+  "labels": [
+    [
+      "전송",
+      "거절"
+    ],
+    [
+      "Send",
+      "Deny"
+    ]
+  ],
+  "controls": [
+    "AC-4",
+    "SI-10"
+  ],
+  "more": [
+    "owasp"
+  ],
+  "collection": 11,
+  "order": 3,
+  "sequence": "14",
+  "slug": "changed-file",
+  "fields": [
+    "same_name",
+    "content",
+    "recipient",
+    "remaining"
+  ],
+  "columns": [
+    [
+      "이름 일치",
+      "내용 일치",
+      "수신처 일치",
+      "남은 분"
+    ],
+    [
+      "Name match",
+      "Content match",
+      "Recipient match",
+      "Minutes left"
+    ]
+  ],
+  "rules": {
+    "1": "same_name",
+    "2": "content AND recipient",
+    "3": "content AND recipient AND remaining>0"
+  },
+  "methods": {
+    "1": [
+      "파일 이름",
+      "Filename"
+    ],
+    "2": [
+      "내용과 수신처",
+      "Content and recipient"
+    ],
+    "3": [
+      "기한까지 확인",
+      "Include expiry"
+    ]
+  },
+  "cases": {
+    "A": [
+      "승인 원본",
+      "Original"
+    ],
+    "B": [
+      "같은 이름의 수정본",
+      "Edited in place"
+    ],
+    "C": [
+      "이름만 변경",
+      "Rename only"
+    ],
+    "D": [
+      "외부 주소 변경",
+      "Different address"
+    ],
+    "E": [
+      "만료 시각 재시도",
+      "Retry at expiry"
+    ],
+    "F": [
+      "비교값 누락",
+      "Missing comparison"
+    ],
+    "G": [
+      "수정본 재승인",
+      "Revision reapproved"
+    ]
+  },
+  "inputs": {
+    "A": [
+      1,
+      1,
+      1,
+      2
+    ],
+    "B": [
+      1,
+      0,
+      1,
+      2
+    ],
+    "C": [
+      0,
+      1,
+      1,
+      2
+    ],
+    "D": [
+      1,
+      1,
+      0,
+      2
+    ],
+    "E": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "F": [
+      1,
+      null,
+      1,
+      1
+    ],
+    "G": [
+      1,
+      1,
+      1,
+      5
+    ]
+  },
+  "answers": {
+    "A": "1",
+    "B": "0",
+    "C": "1",
+    "D": "0",
+    "E": "0",
+    "F": "?",
+    "G": "1"
+  }
+}

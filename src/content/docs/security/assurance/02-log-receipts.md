@@ -1,0 +1,134 @@
+---
+title: "보안 로그가 수집되고 있다는 것을 어떻게 검증할까?"
+description: "수집기와 저장소의 건수가 같아도 빠진 이벤트를 찾는 방법을 살펴봅니다."
+head:
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/compare.mjs
+  - tag: link
+    attrs:
+      rel: stylesheet
+      href: /engineering-notes/labs/security-decisions/compare.css
+sidebar:
+  label: "02. 보안 로그가 수집되고 있다는 것을 어떻게 검증할까?"
+  order: 2
+related:
+  - security/assurance/01-enforcement-proof
+  - security-detection/04-event-link
+---
+
+테스트 이벤트 두 건을 발생시켰고 저장소에서도 두 줄이 검색됩니다. 그런데 두 줄의 이벤트 번호가 같습니다. 누락이 발생한 곳은 수집기 앞일까요, 뒤일까요?
+
+[사례별로 직접 판단하기](#decision-12) · [추가 실습](#recheck-12) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/plan.json)
+
+## 실습에서 확인할 조건
+
+<section id="decision-12" data-reasons="{&quot;A&quot;:&quot;같은 번호로 두 건이 검색됐습니다. 재시도 기록을 확인하세요.&quot;,&quot;B&quot;:&quot;접수한 번호가 저장소에 없습니다.&quot;,&quot;C&quot;:&quot;발행부터 수집기 접수까지의 경로를 확인하세요.&quot;,&quot;D&quot;:&quot;정확히 5분에 한 건이 검색돼 기한을 지켰습니다.&quot;,&quot;E&quot;:&quot;6분 뒤 검색돼 기한을 넘겼습니다.&quot;,&quot;F&quot;:&quot;저장소 조회를 복구한 뒤 같은 번호를 다시 찾으세요.&quot;,&quot;G&quot;:&quot;복구한 기록에서 3분 안에 한 건이 검색됐습니다.&quot;,&quot;H&quot;:&quot;접수 뒤 한 건만 검색됐고 기한도 지켰습니다.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;수집기 접수&quot;, &quot;검색 결과 존재&quot;, &quot;번호별 대사&quot;]" data-outcomes="[&quot;통과&quot;, &quot;조치 필요&quot;, &quot;판단 보류&quot;]" data-start="0">
+
+**발행 번호가 수집기에도 있나?**
+
+한 행은 발행 원장에 남긴 이벤트 번호 하나의 점검 결과입니다. 첫 표는 수집기 접수 여부와 검색 시각만 사용합니다. 접수 기록이 있고 발생 후 5분 이내에 같은 번호가 정확히 한 번 검색돼야 합니다. 시간은 발생부터 첫 검색까지의 분입니다. 0건은 마감 후 확인한 값입니다.
+
+<div class="not-content" data-console data-pagefind-ignore>전체 사례를 펼쳐 본 뒤 아래 결과표와 비교하세요.</div>
+
+<details class="sd-all">
+<summary>전체 사례와 입력 기록 보기</summary>
+
+| 사례 | 판단에 쓸 기록 |
+| --- | --- |
+| 중복 재시도 (A) | 수집 확인 예 · 저장 건수 2 · 검색까지 걸린 시간(분) 1 |
+| 저장 전 누락 (B) | 수집 확인 예 · 저장 건수 0 · 검색까지 걸린 시간(분) 미확인 |
+| 수집 전 누락 (C) | 수집 확인 아니요 · 저장 건수 0 · 검색까지 걸린 시간(분) 미확인 |
+| 기한 내 도착 (D) | 수집 확인 예 · 저장 건수 1 · 검색까지 걸린 시간(분) 5 |
+| 늦은 도착 (E) | 수집 확인 예 · 저장 건수 1 · 검색까지 걸린 시간(분) 6 |
+| 저장소 조회 장애 (F) | 수집 확인 예 · 저장 건수 미확인 · 검색까지 걸린 시간(분) 미확인 |
+| 장애 후 기록 복원 (G) | 수집 확인 예 · 저장 건수 1 · 검색까지 걸린 시간(분) 3 |
+| 승인된 시험 로그 (H) | 수집 확인 예 · 저장 건수 1 · 검색까지 걸린 시간(분) 2 |
+
+</details>
+
+</section>
+
+## 기준을 바꾼 결과
+
+가상 사례 8건에 각 조건을 적용했습니다. 같은 사례를 다른 조건으로 다시 평가하므로 행별 건수를 합치지 않습니다. 마지막 열에는 업무 기준과 결과가 다른 사례를 표시했습니다. 한쪽만 판단을 보류해도 차이로 셉니다.
+
+| 비교 기준 | 판정 결과 (8건) | 업무 기준과 다른 사례 |
+| --- | --- | --- |
+| 수집기 접수 | 통과 7 · 조치 필요 1 · 판단 보류 0 | A, B, E, F |
+| 검색 결과 존재 | 통과 5 · 조치 필요 2 · 판단 보류 1 | A, E |
+| 번호별 대사 | 통과 3 · 조치 필요 4 · 판단 보류 1 | 없음 |
+
+중복 재시도(A)와 저장 전 누락(B)만 합치면 원장은 두 번호, 검색 결과도 두 줄입니다. 실제로 찾을 수 있는 번호는 하나입니다. 수집기에는 두 번호가 모두 있으므로 저장 응답과 재시도 처리를 먼저 확인할 수 있습니다.
+
+늦은 도착(E)은 검색되더라도 5분 안에 대응하는 업무에서는 늦습니다. 조회 장애(F)는 0건이라고 적을 수 없습니다. 복구 뒤의 기록(G)은 장애 전 첫 검색 시각까지 확인한 별도 상황입니다.
+
+## 추가 실습 · 검색이 수집보다 빨랐다면
+
+<section id="recheck-12" data-recheck="{&quot;methods&quot;:[&quot;건수와 상한&quot;,&quot;순서와 단계별 기한&quot;],&quot;outcomes&quot;:[&quot;통과&quot;,&quot;조치 필요&quot;,&quot;판단 보류&quot;],&quot;reference&quot;:&quot;업무 기준&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;정상 순서&quot;,&quot;inputs&quot;:&quot;수집기 접수 분 1 · 최초 검색 분 3 · 저장 건수 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;발행 → 접수 → 검색 순서(분) · 0 → 1 → 3 · 저장 건수 1&quot;,&quot;reference&quot;:&quot;통과&quot;,&quot;display&quot;:&quot;수집기 접수 분 1 · 최초 검색 분 3 · 저장 건수 1&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;음수 지연&quot;,&quot;inputs&quot;:&quot;수집기 접수 분 1 · 최초 검색 분 -1 · 저장 건수 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;발행 → 접수 → 검색 순서(분) · 0 → 1 → -1 · 저장 건수 1&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;수집기 접수 분 1 · 최초 검색 분 -1 · 저장 건수 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;시각 역전&quot;,&quot;inputs&quot;:&quot;수집기 접수 분 4 · 최초 검색 분 3 · 저장 건수 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;발행 → 접수 → 검색 순서(분) · 0 → 4 → 3 · 저장 건수 1&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;수집기 접수 분 4 · 최초 검색 분 3 · 저장 건수 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;기한 경계&quot;,&quot;inputs&quot;:&quot;수집기 접수 분 1 · 최초 검색 분 5 · 저장 건수 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;발행 → 접수 → 검색 순서(분) · 0 → 1 → 5 · 저장 건수 1&quot;,&quot;reference&quot;:&quot;통과&quot;,&quot;display&quot;:&quot;수집기 접수 분 1 · 최초 검색 분 5 · 저장 건수 1&quot;,&quot;target&quot;:&quot;1&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;검색 지연&quot;,&quot;inputs&quot;:&quot;수집기 접수 분 1 · 최초 검색 분 6 · 저장 건수 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;발행 → 접수 → 검색 순서(분) · 0 → 1 → 6 · 저장 건수 1&quot;,&quot;reference&quot;:&quot;조치 필요&quot;,&quot;display&quot;:&quot;수집기 접수 분 1 · 최초 검색 분 6 · 저장 건수 1&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;접수 기록 유실&quot;,&quot;inputs&quot;:&quot;수집기 접수 분 ? · 최초 검색 분 3 · 저장 건수 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;발행 → 접수 → 검색 순서(분) · 0 → ? → 3 · 저장 건수 1&quot;,&quot;reference&quot;:&quot;판단 보류&quot;,&quot;display&quot;:&quot;수집기 접수 분 미확인 · 최초 검색 분 3 · 저장 건수 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;중복&quot;,&quot;inputs&quot;:&quot;수집기 접수 분 1 · 최초 검색 분 3 · 저장 건수 2&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;발행 → 접수 → 검색 순서(분) · 0 → 1 → 3 · 저장 건수 2&quot;,&quot;reference&quot;:&quot;조치 필요&quot;,&quot;display&quot;:&quot;수집기 접수 분 1 · 최초 검색 분 3 · 저장 건수 2&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;마감 후 미저장&quot;,&quot;inputs&quot;:&quot;수집기 접수 분 1 · 최초 검색 분 ? · 저장 건수 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;발행 → 접수 → 검색 순서(분) · 0 → 1 → ? · 저장 건수 0&quot;,&quot;reference&quot;:&quot;조치 필요&quot;,&quot;display&quot;:&quot;수집기 접수 분 1 · 최초 검색 분 미확인 · 저장 건수 0&quot;,&quot;target&quot;:&quot;0&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;두 단계 지연&quot;,&quot;inputs&quot;:&quot;수집기 접수 분 6 · 최초 검색 분 7 · 저장 건수 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;발행 → 접수 → 검색 순서(분) · 0 → 6 → 7 · 저장 건수 1&quot;,&quot;reference&quot;:&quot;조치 필요&quot;,&quot;display&quot;:&quot;수집기 접수 분 6 · 최초 검색 분 7 · 저장 건수 1&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+발행 시각을 0분으로 둡니다. 첫 기준은 검색된 사본이 한 건이고 검색 시각이 5분 이내인지만 봅니다. 두 번째 기준에서는 발행, 수집기 접수, 검색 순서도 확인합니다. 두 단계 모두 발행 후 5분 안에 끝나야 합니다.
+
+추가 시험 9건입니다. 사례 번호는 A부터 다시 시작합니다.
+
+**건수와 상한 → 순서와 단계별 기한**
+
+<div class="not-content" data-replay data-pagefind-ignore>아래 표를 열어 입력과 결과를 비교하세요.</div>
+
+<details>
+<summary>모든 추가 입력과 두 결과 보기</summary>
+
+| 사례 | 입력 | 두 기준의 결과 |
+| --- | --- | --- |
+| A · 정상 순서 | 수집기 접수 분 1 · 최초 검색 분 3 · 저장 건수 1 | 통과 → 통과 |
+| B · 음수 지연 | 수집기 접수 분 1 · 최초 검색 분 -1 · 저장 건수 1 | 통과 → 판단 보류 |
+| C · 시각 역전 | 수집기 접수 분 4 · 최초 검색 분 3 · 저장 건수 1 | 통과 → 판단 보류 |
+| D · 기한 경계 | 수집기 접수 분 1 · 최초 검색 분 5 · 저장 건수 1 | 통과 → 통과 |
+| E · 검색 지연 | 수집기 접수 분 1 · 최초 검색 분 6 · 저장 건수 1 | 조치 필요 → 조치 필요 |
+| F · 접수 기록 유실 | 수집기 접수 분 미확인 · 최초 검색 분 3 · 저장 건수 1 | 통과 → 판단 보류 |
+| G · 중복 | 수집기 접수 분 1 · 최초 검색 분 3 · 저장 건수 2 | 조치 필요 → 조치 필요 |
+| H · 마감 후 미저장 | 수집기 접수 분 1 · 최초 검색 분 미확인 · 저장 건수 0 | 조치 필요 → 조치 필요 |
+| I · 두 단계 지연 | 수집기 접수 분 6 · 최초 검색 분 7 · 저장 건수 1 | 조치 필요 → 조치 필요 |
+
+</details>
+
+</section>
+
+B의 검색 시각은 발행 1분 전이고 C는 접수보다 1분 빠릅니다. 두 건 모두 첫 검사에서 통과했지만 시각 순서를 넣으면 보류됩니다. D는 5분에 검색됐고 E는 6분이 걸렸습니다.
+
+수집 담당자는 시계 오차와 이벤트 번호 재사용부터 확인합니다. 접수 이력이 없는 F를 복원하기 전에 재전송하면 중복이 생길 수 있습니다. 시간은 합성 입력이며 실제 파이프라인의 지연을 재지 않았습니다.
+
+## 업무에 적용할 때
+
+```mermaid
+flowchart TD
+  A{"마감 후 같은 번호가 한 번만 검색됐나?"} -->|예| D
+  A -->|아니요| A2["누락이나 중복 원인 확인"]
+  A -->|미확인| A3["검색 복구 후 재조회"]
+  D{"발행부터 접수와 검색까지 순서가 맞나?"} -->|예| D1["발행 후 5분 이내면 통과하고 초과하면 지연 조사"]
+  D -->|아니요| D2["판단 보류 후 시계와 기록 대조"]
+  D -->|미확인| D3["누락된 시각 복구"]
+```
+
+수집 담당자는 발행 목록에서 시작해 단계마다 사라진 번호와 두 번 이상 나타난 번호를 따로 뽑습니다. 재처리할 때는 누락된 번호부터 좁혀 보내고 중복과 지연을 다시 셉니다.
+
+발행 프로그램 자체가 기록을 남기지 못했다면 이 대사에는 들어오지 않습니다. 중요한 업무는 주문 원장 같은 별도 기록에서 역으로 확인하세요. 입력한 시간은 실제 수집 지연 측정값이 아닙니다.
+
+## 실험 기록과 근거
+
+Python 3.12.16과 SQLite 3.55.0으로 두 번 실행했습니다. 두 회차의 CSV는 바이트 단위로 일치했습니다. 작성자가 사례와 기준을 함께 설계해 운영 환경에서의 정확도는 알 수 없습니다.
+
+[재현 방법](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [1회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/run1/observations.csv) · [2회 원본](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/run2/observations.csv)
+
+2026년 12월 19일 확인. 아래 자료는 설계 근거입니다. 이 글의 사례와 판정 조건은 실습을 위해 정했습니다.
+
+[NIST SP 800-53 Rev. 5 (5.2.0) · AU-5, AU-12, AU-8](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+
+추가 시험은 별도 프로세스에서 두 번 실행했습니다. 두 결과 파일이 일치했습니다. 화면에서 선택하면 저장된 관측값을 보여 줍니다.
+
+[실행 방법](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/README.md) · [실행기](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/replay.py) · [입력](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/12/plan.json) · [기대값](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/12/expected.json) · [첫 실행](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/12/run1.json) · [반복 실행](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/12/run2.json)

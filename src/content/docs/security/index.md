@@ -30,23 +30,38 @@ description: 어떤 반출을 먼저 조사하고 어디서 승인을 다시 확
 ### [보안 탐지 설계](../security-detection/)
 
 - [공격 경로가 길수록 더 위험할까?](../security-detection/02-path-length/#decision-03)
+- [정상 로그인인데 어떻게 계정 탈취를 의심할 수 있을까?](../security-detection/03-after-sign-in/#decision-09)
 - [단일 이벤트와 상관분석, 언제 어떤 것을 써야 할까?](../security-detection/04-event-link/#decision-08)
+- [오탐을 줄이면 좋은 탐지 룰이 될까?](../security-detection/05-alert-exceptions/#decision-10)
+- [MITRE ATT&CK 매핑이 많으면 탐지 범위도 넓을까?](../security-detection/06-technique-evidence/#decision-16)
+
+### [보안 아키텍처](./architecture/)
+
+- [보안 시스템이 장애를 일으키면 업무를 멈춰야 할까?](./architecture/04-outage-policy/#decision-13)
+- [차단해야 할까, 탐지하고 조사해야 할까?](./architecture/05-intervene/#decision-20)
 
 ### [계정과 권한](./identity/)
 
 - [계정을 비활성화하면 접근도 즉시 차단될까?](./identity/01-account-cutoff/#decision-04)
+- [최소 권한은 어떻게 검증할 수 있을까?](./identity/02-needed-rights/#decision-15)
 
 ### [내부 정보 유출](./data-loss/)
 
 - [조회할 수 있는 정보는 외부로 보내도 될까?](./data-loss/01-read-vs-send/#decision-05)
+- [대량 다운로드만 감시하면 충분할까?](./data-loss/02-small-exports/#decision-11)
+- [승인받은 파일인데 왜 반출을 차단해야 할까?](./data-loss/03-changed-file/#decision-14)
 
 ### [보안 통제 효과 검증](./assurance/)
 
 - [보안 정책이 설정되어 있으면 통제도 작동하고 있을까?](./assurance/01-enforcement-proof/#decision-06)
+- [보안 로그가 수집되고 있다는 것을 어떻게 검증할까?](./assurance/02-log-receipts/#decision-12)
+- [탐지율 95%라는 수치를 믿어도 될까?](./assurance/03-denominator/#decision-17)
 
 ### [AI 에이전트 보안](./agents/)
 
 - [사용자가 할 수 있는 일은 AI 에이전트도 해도 될까?](./agents/01-agent-scope/#decision-07)
+- [AI 에이전트가 읽은 문서를 어디까지 신뢰해야 할까?](./agents/02-document-boundary/#decision-18)
+- [사람이 승인하면 AI 에이전트의 실행을 신뢰할 수 있을까?](./agents/03-approval-drift/#decision-19)
 
 ## Elastic Stack에서 구현할 때
 

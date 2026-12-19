@@ -1,0 +1,135 @@
+---
+title: "How do you know security logs are arriving?"
+description: "Find a missing event even when collector and storage totals match."
+translatedFrom: 0ec1bba7a29fa0c04d96725232b287317c1b4689
+head:
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/recheck.mjs
+  - tag: script
+    attrs:
+      type: module
+      src: /engineering-notes/labs/security-decisions/compare.mjs
+  - tag: link
+    attrs:
+      rel: stylesheet
+      href: /engineering-notes/labs/security-decisions/compare.css
+sidebar:
+  label: "02. How do you know security logs are arriving?"
+  order: 2
+related:
+  - security/assurance/01-enforcement-proof
+  - security-detection/04-event-link
+---
+
+Two test events produced two searchable rows. Both rows have the same event ID. Did a record disappear before or after collection?
+
+[Try the cases](#decision-12) · [Follow-up exercise](#recheck-12) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/plan.json)
+
+## Conditions for the exercise
+
+<section id="decision-12" data-reasons="{&quot;A&quot;:&quot;Two copies share one ID. Check the retry history.&quot;,&quot;B&quot;:&quot;The collector received the event but storage has no copy.&quot;,&quot;C&quot;:&quot;Check the path from emission to collection.&quot;,&quot;D&quot;:&quot;One copy appeared at exactly five minutes, within the limit.&quot;,&quot;E&quot;:&quot;The event appeared after six minutes, past the deadline.&quot;,&quot;F&quot;:&quot;Restore access and search for the same ID.&quot;,&quot;G&quot;:&quot;Recovered records show one copy within three minutes.&quot;,&quot;H&quot;:&quot;The receipt and one timely copy are present.&quot;}" data-decisions="{&quot;A&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;B&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;], &quot;C&quot;: [&quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;], &quot;D&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;E&quot;: [&quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;], &quot;F&quot;: [&quot;?&quot;, &quot;1&quot;, &quot;?&quot;, &quot;?&quot;], &quot;G&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;], &quot;H&quot;: [&quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;]}" data-methods="[&quot;Collector receipt&quot;, &quot;Any search hit&quot;, &quot;Reconcile each ID&quot;]" data-outcomes="[&quot;Pass&quot;, &quot;Investigate&quot;, &quot;Unresolved&quot;]" data-start="0">
+
+**Does the collector have the source ID?**
+
+One row follows one source event ID. This first table uses a receipt flag and the time of the first hit. Require a receipt and exactly one searchable copy within five minutes of emission. Time runs from emission to first search hit. Zero copies means a confirmed absence at close.
+
+<div class="not-content" data-console data-pagefind-ignore>Open the case list and compare it with the results below.</div>
+
+<details class="sd-all">
+<summary>View all cases and inputs</summary>
+
+| Case | Available evidence |
+| --- | --- |
+| Duplicate retry (A) | Collector receipt yes · Stored copies 2 · Minutes to search 1 |
+| Missing after collection (B) | Collector receipt yes · Stored copies 0 · Minutes to search unknown |
+| Missing before collection (C) | Collector receipt no · Stored copies 0 · Minutes to search unknown |
+| At deadline (D) | Collector receipt yes · Stored copies 1 · Minutes to search 5 |
+| Late arrival (E) | Collector receipt yes · Stored copies 1 · Minutes to search 6 |
+| Search unavailable (F) | Collector receipt yes · Stored copies unknown · Minutes to search unknown |
+| Recovered receipt (G) | Collector receipt yes · Stored copies 1 · Minutes to search 3 |
+| Routine test (H) | Collector receipt yes · Stored copies 1 · Minutes to search 2 |
+
+</details>
+
+</section>
+
+## What changed
+
+Each rule ran on the same 8 synthetic cases. Read each row separately. The last column includes any disagreement with the predefined policy, including unresolved cases.
+
+| Rule | Decisions (8 cases) | Differs from policy |
+| --- | --- | --- |
+| Collector receipt | Pass 7 · Investigate 1 · Unresolved 0 | A, B, E, F |
+| Any search hit | Pass 5 · Investigate 2 · Unresolved 1 | A, E |
+| Reconcile each ID | Pass 3 · Investigate 4 · Unresolved 1 | None |
+
+Combine duplicate retry A and missing write B. The source has two IDs and search returns two rows, but only one distinct ID. Both reached the collector, so start with write acknowledgments and retry handling.
+
+The late arrival (E) is searchable but misses the five-minute response window. An unavailable search (F) cannot support a count of zero. Recovery (G) assumes the original first-hit time can be established.
+
+## Follow-up exercise · What if search precedes collection?
+
+<section id="recheck-12" data-recheck="{&quot;methods&quot;:[&quot;Count and upper bound&quot;,&quot;Order and deadlines&quot;],&quot;outcomes&quot;:[&quot;Pass&quot;,&quot;Investigate&quot;,&quot;Unresolved&quot;],&quot;reference&quot;:&quot;Policy target&quot;,&quot;rows&quot;:{&quot;A&quot;:{&quot;name&quot;:&quot;In order&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute 3 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → 3 · Copies 1&quot;,&quot;reference&quot;:&quot;Pass&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute 3 · Copies 1&quot;,&quot;target&quot;:&quot;1&quot;},&quot;B&quot;:{&quot;name&quot;:&quot;Negative delay&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute -1 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → -1 · Copies 1&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute -1 · Copies 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;C&quot;:{&quot;name&quot;:&quot;Reversed times&quot;,&quot;inputs&quot;:&quot;Receipt minute 4 · First hit minute 3 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 4 → 3 · Copies 1&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Receipt minute 4 · First hit minute 3 · Copies 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;D&quot;:{&quot;name&quot;:&quot;At deadline&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute 5 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;1&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → 5 · Copies 1&quot;,&quot;reference&quot;:&quot;Pass&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute 5 · Copies 1&quot;,&quot;target&quot;:&quot;1&quot;},&quot;E&quot;:{&quot;name&quot;:&quot;Late search&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute 6 · Copies 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → 6 · Copies 1&quot;,&quot;reference&quot;:&quot;Investigate&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute 6 · Copies 1&quot;,&quot;target&quot;:&quot;0&quot;},&quot;F&quot;:{&quot;name&quot;:&quot;Missing receipt&quot;,&quot;inputs&quot;:&quot;Receipt minute ? · First hit minute 3 · Copies 1&quot;,&quot;before&quot;:&quot;1&quot;,&quot;after&quot;:&quot;?&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → ? → 3 · Copies 1&quot;,&quot;reference&quot;:&quot;Unresolved&quot;,&quot;display&quot;:&quot;Receipt minute unknown · First hit minute 3 · Copies 1&quot;,&quot;target&quot;:&quot;?&quot;},&quot;G&quot;:{&quot;name&quot;:&quot;Duplicate&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute 3 · Copies 2&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → 3 · Copies 2&quot;,&quot;reference&quot;:&quot;Investigate&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute 3 · Copies 2&quot;,&quot;target&quot;:&quot;0&quot;},&quot;H&quot;:{&quot;name&quot;:&quot;Confirmed absence&quot;,&quot;inputs&quot;:&quot;Receipt minute 1 · First hit minute ? · Copies 0&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 1 → ? · Copies 0&quot;,&quot;reference&quot;:&quot;Investigate&quot;,&quot;display&quot;:&quot;Receipt minute 1 · First hit minute unknown · Copies 0&quot;,&quot;target&quot;:&quot;0&quot;},&quot;I&quot;:{&quot;name&quot;:&quot;Both stages late&quot;,&quot;inputs&quot;:&quot;Receipt minute 6 · First hit minute 7 · Copies 1&quot;,&quot;before&quot;:&quot;0&quot;,&quot;after&quot;:&quot;0&quot;,&quot;trace&quot;:&quot;Emission → receipt → search (minutes) · 0 → 6 → 7 · Copies 1&quot;,&quot;reference&quot;:&quot;Investigate&quot;,&quot;display&quot;:&quot;Receipt minute 6 · First hit minute 7 · Copies 1&quot;,&quot;target&quot;:&quot;0&quot;}},&quot;start&quot;:&quot;B&quot;}">
+
+Start the clock at emission. The first check requires one copy and a search time no greater than five minutes. The second also checks that emission, receipt and search occurred in order, all within five minutes of emission.
+
+This separate set has 9 cases. IDs restart at A.
+
+**Count and upper bound → Order and deadlines**
+
+<div class="not-content" data-replay data-pagefind-ignore>Expand the table below to see the inputs and results.</div>
+
+<details>
+<summary>All additional inputs and both results</summary>
+
+| Case | Inputs | Results in order |
+| --- | --- | --- |
+| A · In order | Receipt minute 1 · First hit minute 3 · Copies 1 | Pass → Pass |
+| B · Negative delay | Receipt minute 1 · First hit minute -1 · Copies 1 | Pass → Unresolved |
+| C · Reversed times | Receipt minute 4 · First hit minute 3 · Copies 1 | Pass → Unresolved |
+| D · At deadline | Receipt minute 1 · First hit minute 5 · Copies 1 | Pass → Pass |
+| E · Late search | Receipt minute 1 · First hit minute 6 · Copies 1 | Investigate → Investigate |
+| F · Missing receipt | Receipt minute unknown · First hit minute 3 · Copies 1 | Pass → Unresolved |
+| G · Duplicate | Receipt minute 1 · First hit minute 3 · Copies 2 | Investigate → Investigate |
+| H · Confirmed absence | Receipt minute 1 · First hit minute unknown · Copies 0 | Investigate → Investigate |
+| I · Both stages late | Receipt minute 6 · First hit minute 7 · Copies 1 | Investigate → Investigate |
+
+</details>
+
+</section>
+
+B is searchable one minute before emission. C appears one minute before receipt. Both pass the initial check and become unresolved when order matters. D arrives at five minutes and E at six.
+
+Check clock skew and ID reuse first. Replaying F before recovering its receipt could introduce a duplicate. Times are synthetic inputs, so the test cannot measure pipeline latency.
+
+## Applying the decision
+
+```mermaid
+flowchart TD
+  A{"Exactly one searchable copy at cutoff?"} -->|Yes| D
+  A -->|No| A2["Investigate loss or duplication"]
+  A -->|Unknown| A3["Restore search and retry"]
+  D{"Did collection and search follow emission in order?"} -->|Yes| D1["Pass within 5 min of emission, otherwise investigate delay"]
+  D -->|No| D2["Defer and check clocks and logs"]
+  D -->|Unknown| D3["Recover missing timestamps"]
+```
+
+Start with the source list. At each stage separate missing IDs from repeated ones. Replay only the missing set first and recount both duplicates and late arrivals.
+
+If the source fails to log an event, this reconciliation cannot find it. Trace back from an independent business ledger. Timing inputs here are synthetic.
+
+## Experiment and sources
+
+Two runs using Python 3.12.16 and SQLite 3.55.0 produced identical CSV files. The same author designed the cases and reference decisions. This comparison cannot estimate production accuracy.
+
+[Reproduce the runs](https://github.com/Munsik/engineering-notes/tree/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions) · [Run 1](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/run1/observations.csv) · [Run 2](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/12-log-receipts/run2/observations.csv)
+
+Checked December 19, 2026. These sources inform the design. The cases and decision rules are specific to this exercise.
+
+[NIST SP 800-53 Rev. 5 (5.2.0) · AU-5, AU-12, AU-8](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+
+Two fresh processes produced identical additional records. The controls replay those observations.
+
+[Protocol](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/README.md) · [Runner](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/replay.py) · [Inputs](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/12/plan.json) · [Reference](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/12/expected.json) · [Run 1](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/12/run1.json) · [Run 2](https://github.com/Munsik/engineering-notes/blob/34badee6a6ef4c60014de94b0b2ca95ea996edb2/labs/security/rechecks/12/run2.json)

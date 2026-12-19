@@ -19,7 +19,10 @@ const toDate = (text) => (text ? new Date(text) : undefined);
 export function gitDates(filePath) {
   if (cache.has(filePath)) return cache.get(filePath);
   // 파일을 처음 추가한 commit. 이름을 바꾼 경우도 따라갑니다.
-  const created = git(['log', '--follow', '--diff-filter=A', '--format=%cI', '--', filePath]).split('\n').pop();
+  const additions = ['--follow', '--diff-filter=A', '--format=%cI', '--', filePath];
+  // A file first added by a merge has no ordinary A entry. Compare its parents
+  // separately only in that case so existing publication dates stay unchanged.
+  const created = (git(['log', ...additions]) || git(['log', '-m', ...additions])).split('\n').pop();
   const modified = git(['log', '-1', '--format=%cI', '--', filePath]);
   const dates = { published: toDate(created), modified: toDate(modified) };
   cache.set(filePath, dates);

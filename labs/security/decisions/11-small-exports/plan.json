@@ -1,0 +1,159 @@
+{
+  "title": [
+    "대량 다운로드만 감시하면 충분할까?",
+    "Is watching for large downloads enough?"
+  ],
+  "focus": [
+    "한 번에 내려받은 양과 하루 동안 같은 수신처로 나간 고유 자료 수를 비교합니다.",
+    "Compare the largest download with distinct records sent to one recipient during a day."
+  ],
+  "opening": [
+    "감사팀은 한 번에 500건을 받았습니다. 같은 날 개인 보관함에는 30건씩 네 번 전달됐습니다. 네 번 모두 같은 30건이었다면 조사 순서를 바꾸시겠습니까?",
+    "An auditor gets 500 records in one download. A personal folder gets four deliveries of 30. Would your priority change if they were four copies of the same 30?"
+  ],
+  "policy": [
+    "같은 날, 같은 사용자와 수신처를 한 묶음으로 봅니다. 이 업무에서는 승인 범위 밖의 고유 자료가 100건 이상이면 우선 조사합니다. 합계에는 중복이 포함됩니다. 고유 건수는 자료 번호로 중복을 제거한 입력값입니다. 100건 미만도 별도 위반 검토 대상입니다.",
+    "Group by day, user and recipient. Prioritize at least 100 distinct records outside approval. Totals include duplicates. Distinct counts are supplied after deduplication by record ID. Smaller violations still require separate review."
+  ],
+  "labels": [
+    [
+      "우선 조사",
+      "일반 검토"
+    ],
+    [
+      "Priority",
+      "Routine review"
+    ]
+  ],
+  "controls": [
+    "SI-4",
+    "AU-6.3"
+  ],
+  "more": [],
+  "collection": 11,
+  "order": 2,
+  "sequence": "11",
+  "slug": "small-exports",
+  "fields": [
+    "peak",
+    "total",
+    "unique_rows",
+    "approved"
+  ],
+  "columns": [
+    [
+      "최대 한 번",
+      "합계",
+      "고유 건수",
+      "승인 범위 내"
+    ],
+    [
+      "Peak",
+      "Total",
+      "Distinct",
+      "In scope"
+    ]
+  ],
+  "rules": {
+    "1": "peak>=100",
+    "2": "total>=100",
+    "3": "NOT approved AND unique_rows>=100"
+  },
+  "methods": {
+    "1": [
+      "한 번에 100건",
+      "Single transfer ≥100"
+    ],
+    "2": [
+      "하루 합계 100건",
+      "Daily total ≥100"
+    ],
+    "3": [
+      "범위 밖 고유 100건",
+      "Out of scope and distinct ≥100"
+    ]
+  },
+  "cases": {
+    "A": [
+      "승인 감사 자료",
+      "Approved audit"
+    ],
+    "B": [
+      "서로 다른 네 묶음",
+      "Four different batches"
+    ],
+    "C": [
+      "같은 묶음 재시도",
+      "Same batch retried"
+    ],
+    "D": [
+      "경계 건수",
+      "Exact threshold"
+    ],
+    "E": [
+      "자료 번호 누락",
+      "Missing identifiers"
+    ],
+    "F": [
+      "번호 복원 후 집계",
+      "Recount after recovery"
+    ],
+    "G": [
+      "단일 반출",
+      "Single export"
+    ]
+  },
+  "inputs": {
+    "A": [
+      500,
+      500,
+      500,
+      1
+    ],
+    "B": [
+      30,
+      120,
+      120,
+      0
+    ],
+    "C": [
+      30,
+      120,
+      30,
+      0
+    ],
+    "D": [
+      60,
+      100,
+      100,
+      0
+    ],
+    "E": [
+      20,
+      120,
+      null,
+      0
+    ],
+    "F": [
+      20,
+      120,
+      80,
+      0
+    ],
+    "G": [
+      120,
+      120,
+      120,
+      0
+    ]
+  },
+  "answers": {
+    "A": "0",
+    "B": "1",
+    "C": "0",
+    "D": "1",
+    "E": "?",
+    "F": "0",
+    "G": "1"
+  }
+}

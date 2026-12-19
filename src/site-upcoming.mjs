@@ -13,15 +13,15 @@
 export const upcomingTopics = [
   {
     "area": "security",
-    "collection": "security-detection",
-    "axis": "SIEM · 보안 관제",
+    "collection": "security/architecture",
+    "axis": "통제 위치와 업무 연속성",
     "topics": [
-      "정상 로그인인데 어떻게 계정 탈취를 의심할 수 있을까?"
+      "보안 장비를 하나 더 추가하면 얼마나 안전해질까?"
     ],
     "en": {
-      "axis": "SIEM · Security operations",
+      "axis": "Controls and continuity",
       "topics": [
-        "What can a successful sign-in tell you about account takeover?"
+        "How much protection does another security device add?"
       ]
     }
   }
