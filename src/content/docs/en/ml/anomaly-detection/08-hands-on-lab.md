@@ -1,7 +1,7 @@
 ---
 title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
 description: "Run three supplied jobs and one advanced job on the same web logs. Compare results and check how rules and calendars affect scores and alerts."
-translatedFrom: 98feee9becf1f386070bc4ea509048e68c0bcbaf
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 08. Hands-on lab
   order: 8
@@ -12,6 +12,8 @@ You want to exclude an anomaly in Kibana’s sample web logs. Which results disa
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Results and screenshots come from running these steps in order on Elastic Cloud Hosted 9.5.5. Sample data timestamps are based on the date the data was added, so your dates will differ. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The [ES|QL `.ml-anomalies` view](../04-reading-results/#querying-results-with-esql) was checked with this lab's job results on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 - Follow-up on Elasticsearch 9.6.0 (local) covered Web logs forecasts and snapshot restore.
+
+Viewing sample data alone does not establish that a job can run. The matrices list machine learning anomaly detection under Platinum and Enterprise. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
 
 [Key takeaway](#key-takeaway)

@@ -1,7 +1,7 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -59,6 +59,8 @@ These are the functions used inside commands that come up most in search and agg
 | Strings | `CONCAT`, `SUBSTRING`, `TO_LOWER`, `STARTS_WITH` | Shape values. In conditions, check pushdown with profile |
 | Type conversion | `TO_STRING`, `TO_LONG`, `TO_DATETIME`, `TO_IP` | Align fields whose type differs across indices |
 | IP and multi-value | `CIDR_MATCH`, `MV_COUNT`, `MV_FIRST` | Network range conditions, array fields |
+
+**Choose the unit before counting.** Three documents in 9.6.0 had tags `["a","b","c"]`, `["a"]` or no `tag`. In [both runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries), `COUNT(*)` returned 3 and `COUNT(tag)` returned 4. An `exists` query matched two documents. [COUNT](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count) with a field argument can count multiple values from one document. For ingestion checks, first decide which ID represents one event.
 
 ## Filtering is not searching
 

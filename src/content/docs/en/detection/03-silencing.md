@@ -1,7 +1,7 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose the scope first, from one alert to an entire policy. Test whether an alert that starts during maintenance and stays active triggers a later notification."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 03. Pausing notifications
   order: 3
@@ -14,6 +14,8 @@ You want to silence one service for an hour during deployment. Will a failure in
 - Universal Alerting, and maintenance windows applied to Universal Alerting, are GA from Elastic Stack 9.6 ([Maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)).
 - The Classic rule had no connector. On the Classic side I could not see whether a notification went out, only what was recorded.
 - Test code and results are in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
+
+Both matrices list Maintenance Windows under Platinum and Enterprise. Check the separate notification requirements for Universal Alerting. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
 
 [Key takeaway](#key-takeaway)

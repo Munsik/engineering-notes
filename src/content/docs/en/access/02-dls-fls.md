@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch DLS and FLS with multiple roles"
 description: "DLS limits which documents a user can read. FLS limits the fields. Check whether another role grants unrestricted access to the same index."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 02. DLS and FLS
   order: 2
@@ -13,6 +13,8 @@ Two departments share an index. Staff should see their own department’s record
 - Elasticsearch 9.x. Official documentation rechecked in November 2026 ([Controlling access at the document and field level](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)).
 - Measured on Elastic Cloud Hosted 9.5.5. I reindexed 2 million syslog documents from the lab and added `dept` (20 teams), `grade` (5% `secret`), `owner`, `salary` and `ssn_masked` fields (`lab-acl`, 1 shard, 1 segment). I sent the same requests with API keys carrying different DLS and FLS settings.
 - Test code and results are in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
+
+Both matrices list field- and document-level security under Platinum and Enterprise. Granting ordinary role-based access does not apply these restrictions. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
 
 [Key takeaway](#key-takeaway)

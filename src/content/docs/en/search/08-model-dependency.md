@@ -1,7 +1,7 @@
 ---
 title: "Switching embedding models in Elasticsearch without losing relevance"
 description: "Vectors of equal length from different models can silently change rankings. Test compatible query and document embeddings in a new index before switching the alias."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 08. Model dependency
   order: 8
@@ -15,6 +15,8 @@ An embedding model changes. Vector dimensions match and no error appears, yet th
 - Measured on Elastic Cloud Hosted 9.5.5 through the Kibana console proxy, with the documents and 36 queries from 06.
 - Test code and results are in [`labs/search/model-dependency/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency).
 - Follow-up on Elasticsearch 9.6.0 (local) covered model switching, rollback and search quality.
+
+Both matrices list Elastic Inference Service under Enterprise. Confirm model and region availability on the deployment itself. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
 
 [Key takeaway](#key-takeaway)

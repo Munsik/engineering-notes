@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch roles and Kibana spaces for multi-team access"
 description: "Use spaces to separate Kibana objects and roles to restrict index access. Test with all the roles a user holds because their grants add up."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 01. Roles and spaces
   order: 1
@@ -13,6 +13,8 @@ An employee changes teams. The old dashboard disappears from Kibana. Can the emp
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026.
 - How combined roles behave and the Discover privilege names were checked on Elastic Cloud Hosted 9.5.5 with API key role descriptors. Test code is in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
 - Follow-up on Elasticsearch 9.6.0 (local) covered document and field visibility with combined roles.
+
+Basic includes role-based access control and Kibana Spaces. For SAML group mapping, also check the single sign-on entry under Platinum or Enterprise. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
 
 [Key takeaway](#key-takeaway)

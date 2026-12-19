@@ -1,7 +1,7 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 02. Where to parse
   order: 2
@@ -37,6 +37,8 @@ There is also the `elastic_integration` filter, which runs an integration's inge
 - Put it as the first filter. The more you change the event before it, the more the result differs from what Elasticsearch would have produced.
 
 ## Filling gaps with a `@custom` pipeline
+
+Distinguish the request pipeline from the index’s [default and final pipelines](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules). In [two 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries), each stage appended its name to an empty document. Omitting the parameter gave `base → last`. Setting `pipeline=override` gave `override → last`, and `pipeline=_none` left only `last`. Check the final stage even when the default was bypassed.
 
 Since 8.4, the default ingest pipelines that Fleet installs call a `@custom` pipeline that does not exist yet. If you never create it, nothing happens. If you create it, its processors run. Since 8.12 there are several levels by scope ([Elastic Agent data streams](https://www.elastic.co/docs/reference/fleet/data-streams)).
 

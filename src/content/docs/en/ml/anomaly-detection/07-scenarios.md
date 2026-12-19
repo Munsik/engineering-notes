@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Check what each detector measures and which entities it compares. These 12 examples show why the splits and noise controls vary by scenario."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -172,7 +172,7 @@ Every server has its own list of processes that usually run. A process that is c
 | Influencers | `host.name`, `host.id`, `process.name`, `user.name`, `event.module`, `process.executable`, `process.args` (7) |
 | Bucket span and more | 45m, memory 256mb |
 | Why this setup | `partition` runs a separate analysis per host, and within it `by` tracks each process's history. The executable path and arguments needed for investigation are kept as influencers. |
-| Rare function constraints | Do not combine with `exclude_frequent`. Use scope rules instead of condition rules. No forecasts. Training needs at least 20 buckets, and a short bucket span works best. |
+| [Rare function constraints](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) | Avoid `exclude_frequent`. Conditions in rules and forecasts are unsupported. Typical data requires at least 20 training buckets. Compare shorter spans first because longer buckets can make rare events appear routine. |
 | Noise and caveats | Register deployment and patch windows in a calendar. For approved admin tools, attach a filter list to the scope of the `by` field (`process.name`). |
 | Prebuilt jobs used as reference | `v3_rare_process_by_host_linux_ea`, `v3_rare_process_by_host_windows_ea` |
 

@@ -1,7 +1,7 @@
 ---
 title: "Estimating model_memory_limit and node capacity in Elasticsearch ML"
 description: "Estimate memory from the number of distinct split values as well as job count. Check actual usage and model pruning when sizing ML nodes."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 03. Memory and scale
   order: 3
@@ -9,10 +9,16 @@ sidebar:
 
 The job count hasn’t changed, but model memory has grown since a service came online. How many more entities would the model track if you split by user instead of host?
 
+:::note[Correction · December 19, 2026]
+The previous explanation covered only the job’s waiting option. With no ML node, an accepted open request can leave the job unassigned.
+:::
+
 :::note[Scope]
 Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+
+Both matrices list machine learning anomaly detection under Platinum and Enterprise. Check node assignment separately from entitlement. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
 
 [Key takeaway](#key-takeaway)
@@ -78,13 +84,17 @@ The estimate is only a starting point. Actual usage changes as training goes on,
 
 From Elastic Stack 9.5 (GA), when you edit a closed job in the Anomaly Detection Jobs screen in Kibana and the current `model_memory_limit` differs from the estimate, Kibana shows the estimate and lets you apply it directly. You do not have to recreate the job, but you must stop the datafeed and close the job first ([order for changing settings](../06-operations/#order-for-changing-settings)).
 
+I held the per-bucket maximum at 500 hosts and changed only total hosts from 500 to 5,000. The estimate rose from `26mb` to `167mb` in [both 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts). This API does not measure memory after training.
+
 ## ML node layout
 
 On self-managed clusters, I recommend dedicated ML nodes. If nothing else runs on an ML node, you can raise `xpack.ml.max_machine_memory_percent` above the default of 30%. The documentation gives the example of raising it to 90% on a dedicated node with 24GB or more of memory and no other software.
 
 On Elastic Cloud, turning on ML node autoscaling adds and removes nodes as needed.
 
-A job opens only once it is assigned to an ML node. If you want it to wait instead of failing when there is no room, turn on the job's `allow_lazy_open`.
+**Check assignment after a successful open request.** Inspect the [job option](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job) `allow_lazy_open` and the [cluster setting](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings) `xpack.ml.max_lazy_ml_nodes` together.
+
+I tested four combinations [twice on 9.6.0 without an ML node](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/lazy). With `false` and 0, the open request returned HTTP 429 and the job was `closed`. Enabling the job option, setting the cluster value to 1, or doing both returned HTTP 200 and `opened: true` with an empty `node`. All three jobs were still `opening` on the immediate stats check. Inspect `state` and `assignment_explanation` in `GET _ml/anomaly_detectors/<job_id>/_stats`. This test did not measure time to provision a node or an existing ML node running out of memory.
 
 ## Decision guide
 
@@ -104,7 +114,7 @@ Equal job counts can hide different numbers of modeled entities. Compare estimat
 | Large jobs | A dedicated results index. Turn model plot off or limit it with `terms` |
 | Result retention | Set with `results_retention_days`. System annotations are deleted with it |
 | `background_persist_interval` | Do not set it too short for large models |
-| ML nodes | Dedicated ML nodes when self-managed. Autoscaling on Elastic Cloud. `allow_lazy_open` to wait for capacity |
+| ML nodes | Check both waiting options, then verify assignment and state in job stats |
 
 ## References
 

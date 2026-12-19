@@ -1,7 +1,7 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and results from the same searches and aggregations."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 10. Data migration
   order: 10
@@ -132,6 +132,8 @@ When comparing by day, use the same `time_zone` on both sides. Without the time 
 **Changed destination.** On a regular ECH 9.6.0 index I copied 41 documents and changed one sequence from 1 to 99. In both trials [`create` with `conflicts: proceed`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) reported 41 conflicts and an empty failure list. The count stayed at 41 but the sum remained 317 instead of 219. Default overwrite updated all 41 documents and restored the sum to 219 both times.
 
 Conflict rate is `version_conflicts / total`. At 100% this request added nothing. Decide which side owns changes before overwriting, then compare values by ID. Equal sums can hide offsetting errors. A data stream destination requires `create`. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-migration.json)
+
+A partial conflict still needs a decision. In [two 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries), only the first of three IDs already existed at the destination. Its source value was 1 and its destination value was 99. With `create` and `conflicts: proceed`, two inserts succeeded and one conflict preserved 99. From the same initial state, default writes inserted two and changed 99 to 1. Both destinations ended with three documents.
 
 ## Cutover order
 

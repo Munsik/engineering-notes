@@ -1,7 +1,7 @@
 ---
 title: "When Elasticsearch template, mapping and pipeline changes apply"
 description: "Templates apply when an index is created. A pipeline change affects the next document that uses it. Test index creation and ingestion separately."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 04. Data definitions
   order: 4
@@ -137,7 +137,7 @@ When the value is `-`, as in the second document, the `verbose` output shows `co
 
 An example with the simulate ingest API. Send documents with the real index name, and pass a pipeline and component template that are not saved yet as substitutes.
 
-`pipeline_substitutions` only applies to pipelines that run as the target index's default or final pipeline. A pipeline called by a `pipeline` processor inside another pipeline, such as `logs@custom`, did not change even when its name was included (9.5.5 lab run). So to test processors you plan to add to `logs@custom`, put a definition that combines the existing processors with the new ones in place of the default pipeline, `logs@default-pipeline`.
+In the 9.5.5 test, substituting only the nested `logs@custom` pipeline left the output unchanged. In [two 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts), replacing the default pipeline `parent` set `marker` to `new`. Replacing just the child `leaf` left it at `original`. Both responses listed only `parent` in `executed_pipelines`. A missing child name does not establish that its processors never ran. Compare the output fields.
 
 ```console
 POST _ingest/_simulate
@@ -178,7 +178,7 @@ POST _ingest/_simulate
 
 ![The `_ingest/_simulate` result from the 9.5.5 lab with no `_id` in the document. The substitute default pipeline ran and `time` changed to 35, but the document carried an `_id` error, so no mapping validation result came back.](../../../../assets/change/ingest-simulate-result.jpg)
 
-The response shows the processed documents, the list of pipelines run and the index they would be written to, and any mismatch with the mapping is attached to each document as an error. Give every document an `_id`. Without one, every document gets the error `_id should have been set on the coordinating node` at the mapping validation step and no mapping validation result comes back. In real indexing the coordinating node generates the `_id`; simulate skips that step (Elasticsearch source `TransportSimulateBulkAction.java`, `ProvidedIdFieldMapper.java`). This is what I saw in the 9.5.5 lab:
+Inspect each document’s `error` even on HTTP 200. In 9.6.0, omitting `_id` produced an ID error after transformation. Including it and sending `35ms` to a `long` field exposed the parsing error. The four simulations left the index empty. The table below describes the earlier 9.5.5 test.
 
 | Request | Result |
 | --- | --- |

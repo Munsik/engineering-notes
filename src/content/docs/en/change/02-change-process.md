@@ -1,7 +1,7 @@
 ---
 title: "Elastic Stack change checks and rollback criteria"
 description: "Record a baseline and rollback criteria before rollout. For template changes, verify ingestion into the next backing index after rollover."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 02. Change procedure
   order: 2
@@ -13,6 +13,8 @@ A template update finishes with no indexing errors. The next index won’t be cr
 - Elasticsearch and Kibana 9.5.x. The official documentation was rechecked in November 2026.
 - The check commands are in [`labs/change/change-process.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-process.console).
 - All check commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. For the restore, I backed up a lab data stream to the lab repository (`found-snapshots`) and restored it with the same request.
+
+Both matrices list Maintenance Windows under Platinum and Enterprise. Agree on a contact procedure for deployments without that option. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
 
 [Key takeaway](#key-takeaway)

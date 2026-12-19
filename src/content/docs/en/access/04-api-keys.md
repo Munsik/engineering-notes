@@ -1,13 +1,17 @@
 ---
 title: "Elasticsearch API key expiry and rotation when owners change"
 description: "Track the owner, expiry and consumers of each key. When ownership changes, verify that services and rules run with the replacement before invalidating the old key."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 04. API key lifecycle
   order: 4
 ---
 
 An engineer transfers teams. Which ingestion jobs and scheduled rules would stop if you invalidated that engineer’s API keys today? Trace each key to its workload and test the replacement with the same task.
+
+:::note[Correction · December 19, 2026]
+I previously described expiry and invalidation as instantaneous. The probes established rejection after three seconds and 27 ms respectively. The default seven-day retention period determines eligibility for deletion, not the exact time a record disappears.
+:::
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026.
@@ -56,13 +60,13 @@ I checked with a key that expires in one minute and a key I invalidated right aw
 | First request after invalidation (27 ms later) | 401, same message |
 | Key info for the expired key | `invalidated: false`, just past its expiration |
 
-Both took effect immediately, and the client saw the same error. From client logs alone you cannot tell whether a key expired or was invalidated by someone. Make services that use keys alert on 401, and look up the cause with the get API key API.
+Both probes returned the same error. There were no intervening requests to establish when rejection began. From client logs alone you cannot tell whether a key expired or was invalidated by someone. Make services that use keys alert on 401, and look up the cause with the get API key API.
 
 ```json
 GET _security/api_key?name=svc-report-batch*&active_only=false
 ```
 
-Invalidated and expired keys stay visible for a retention period (7 days by default) and are then deleted.
+Expired or invalidated keys become eligible for deletion after the [retention period](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/security-settings#api-key-service-settings-delete-retention-period), seven days by default. By default, deletion jobs on a given node run at least 24 hours apart. The time a key disappears from the list does not establish when authentication stopped working.
 
 ## Creating a key with a key
 

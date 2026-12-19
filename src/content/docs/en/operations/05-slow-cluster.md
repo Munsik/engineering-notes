@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting slow searches and indexing in Elasticsearch"
 description: "Isolate the slowdown to a cluster, node or request. Compare hot threads, thread pool queues and running tasks from the same time window."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
 sidebar:
   label: 05. Slow cluster
   order: 5
@@ -77,12 +77,14 @@ Default sizes in 9.x. `P` is the number of processors allocated to the node.
 
 | Pool | Size | Queue | Notes |
 | --- | --- | --- | --- |
-| `search` | `P × 3 / 2 + 1` | size × 1000 | Up to 8.x the queue was fixed at 1000 |
+| `search` | `floor(P × 3 / 2) + 1` | size × 1000 | Up to 8.x the queue was fixed at 1000 |
 | `write` | `P` | `max(10000, P × 750)` | Fixed at 10000 up to 9.1. Up to 9.0, bulk also ran in this pool |
 | `write_coordination` | `P` | 10000 | From 9.1. Coordinates bulk requests |
 | `management` | Up to 5 (scaling) | - | Management work such as collecting stats and status queries |
 
 Source: [Thread pool settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings). The same values were also checked in the 9.0 and 9.5 source (`DefaultBuiltInExecutorBuilders.java`).
+
+With two allocated processors on 9.6.0, `search` had four threads and a queue of 4,000. Both write pools had two threads and a queue of 10,000 each. [Both fresh nodes](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts) reported these capacities. Measure throughput separately.
 
 A bigger queue does not make rejections go away. It only means more requests wait, so responses get slower and heap use goes up. The official documentation also says to change thread pool sizes only after load testing ([Task queue backlog](https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog)).
 
