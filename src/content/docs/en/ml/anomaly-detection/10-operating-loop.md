@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -297,7 +297,9 @@ Three things still needed a person:
 
 I told it not to create an alert rule, so it did not. After the test I deleted both jobs, their datafeeds and the conversation.
 
-## Which denominator handles unresolved alerts?
+<span id="which-denominator-handles-unresolved-alerts"></span>
+
+## Denominators for unresolved alerts
 
 We rebuilt synthetic alerts and a verdict lookup twice on 9.6.0 and ran the LOOKUP JOIN above. Two true positives, one false positive, one unknown and one missing verdict gave identical completion of 3/5 (60%), true positives among completed verdicts of 2/3 (66.7%) and unresolved share of 2/5 (40%). Median time to decision was two minutes.
 

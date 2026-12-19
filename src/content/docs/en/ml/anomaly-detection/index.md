@@ -1,7 +1,7 @@
 ---
 title: Anomaly Detection in Production
 description: The decisions needed to run Elasticsearch ML anomaly detection in production, in order from job design to reading results, handling noise and day-to-day operations.
-translatedFrom: e3bc078863cd6c1ba06d56cf7f070bab665cb13d
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: Overview
   order: 0

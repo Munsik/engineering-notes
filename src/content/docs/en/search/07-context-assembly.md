@@ -1,7 +1,7 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 07. LLM context assembly
   order: 7
@@ -198,7 +198,7 @@ The question was "운영 DB에서 데이터 좀 조회해야 합니다. 신청�
 - With nothing found, the agent rewrote the query and searched twice more, almost doubling the response time. If many questions fall outside users' permissions, add "if one search finds nothing, say so right away" to the instructions to cut retries.
 - The key had `feature_agentBuilder.read`, `feature_actions.read`, cluster `monitor_inference`, and index `read` and `view_index_metadata`. The index search tool reads the mapping internally, so it needs `view_index_metadata`.
 
-Operational topics for Agent Builder, such as user permissions, schedules and switching the connected LLM, continue in [09](../09-agents-in-production/). The same permission principle applies when you expose the tool to other agents through the MCP server. Context Engine, coming in 9.6, is Stack experimental and not covered here.
+Operational topics for Agent Builder, such as user permissions, schedules and switching the connected LLM, continue in [09](../09-agents-in-production/). The same permission principle applies when you expose the tool to other agents through the MCP server. This test did not cover Context Engine in 9.6.
 
 ## Logging and failure analysis
 
@@ -215,7 +215,9 @@ Applied to the "production DB" question above: the right document was in the top
 
 From 9.5, Agent Builder can collect agent traces in the `traces-agent_builder.otel-*` data stream (Stack GA 9.5). Anyone who can read that data stream can see every trace, so grant index access to it separately, keeping in mind how sensitive the questions and search results in the traces are.
 
-## What changed with ten passages?
+<span id="what-changed-with-ten-passages"></span>
+
+## Results with ten passages
 
 For eight separate questions we used BGE-M3 fused rankings and made 64 calls to local Gemma 4. We supplied one, three or ten sections or the whole document containing the first section, then reversed the order in run two. Median input tokens were 147.5 / 309 / 925 / 353 respectively in both runs. Six of eight replies contained the expected phrase after removing spaces in every condition.
 

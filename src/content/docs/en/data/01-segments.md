@@ -1,7 +1,7 @@
 ---
 title: "How Lucene segments change inside an Elasticsearch shard"
 description: "A refresh makes new documents searchable. Reclaiming deleted space takes a merge that rewrites the segment and release of references to the old files."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 01. Segment lifecycle
   order: 1

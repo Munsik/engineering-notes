@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 03. Storage footprint
   order: 3

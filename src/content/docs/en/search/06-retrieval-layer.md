@@ -1,13 +1,17 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
 ---
 
 Search returns the right manual but leaves the relevant section out of the candidate list. Before switching rerankers, check the section boundaries and the first retrieval stage at which the passage disappeared.
+
+:::note[Correction · December 19, 2026]
+The earlier wording assigned a fixed 0.028 change to any metric. That is the change in Hit@3 when one miss becomes a hit among 36 queries. Rank-weighted scores can move by a different amount.
+:::
 
 :::note[Scope]
 - Elasticsearch 9.x. Official documentation rechecked in November 2026. GA versions differ by feature, so they are noted in the text.
@@ -376,7 +380,9 @@ flowchart TD
 
 I compared with a script. Elasticsearch's [`_rank_eval`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) API can do it too, but to change retriever setups and track latency at the same time, a script that sends the queries directly was easier.
 
-## Does fusion always find more answers?
+<span id="does-fusion-always-find-more-answers"></span>
+
+## Hit rate before and after fusion
 
 We built two fresh local 9.6.0 indices per model from 65 sections in 18 documents and evaluated the same 36 questions. Hit@3 is the fraction with at least one gold section in the first three. In both runs standard-analyzer BM25 hit 30/36, exact BGE-M3 cosine search hit 36/36 and RRF over each top ten with constant 60 dropped to **35/36**.
 

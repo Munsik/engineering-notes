@@ -1,7 +1,7 @@
 ---
 title: "Deploying Kibana dashboards from Git with CI/CD"
 description: "Deploy the reviewed definition to a test space and then to production. Check data view references in each environment and compare the deployed dashboard with Git."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6

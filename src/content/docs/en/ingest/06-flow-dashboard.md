@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -199,7 +199,9 @@ curl -X PUT "$KIBANA_URL/api/dashboards/lab-ingest-flow" \
 
 When creating through the API, the `type` of an ES|QL table panel is `data_table`, and a line chart is `xy`. In environments without Logstash, panels P1-b and P4 show an `Unknown column` error, because ES|QL cannot find the fields when the data stream does not exist.
 
-## What appears when acked is zero?
+<span id="what-appears-when-acked-is-zero"></span>
+
+## Panel output when acked is zero
 
 On December 18, 2026 we ran the [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) query on local Elasticsearch 9.6.0. Each run used two new time series data streams, five series and three samples per series a minute apart. Every cumulative counter started at 10.
 

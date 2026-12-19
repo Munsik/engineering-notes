@@ -1,7 +1,7 @@
 ---
 title: "Monitoring Elasticsearch anomaly detection jobs and datafeeds"
 description: "Monitor job health separately from anomaly alerts. When results stop, check datafeed status, missed data and model memory limits."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -268,7 +268,9 @@ Recheck detection quality in production the same way as in [validate before turn
 Elastic Agent Builder can create anomaly detection jobs through conversation. It is experimental on both Elastic Cloud Serverless and Elastic Stack 9.6. According to the documentation, the agent explores the data, tests a configuration against historical data, and creates a real-time job once the user approves the results.
 :::
 
-## Does one spike satisfy a consecutive check?
+<span id="does-one-spike-satisfy-a-consecutive-check"></span>
+
+## A single spike under a consecutive check
 
 We ran two new local 9.6.0 jobs on the same 1,440 samples spanning 24 hours. Each used high_mean over five-minute buckets with a 15-minute spike to 900 ms. Before starting, we registered one-minute rules with a six-hour lookback and a final bucket threshold of 25. Only the consecutive evaluation count varied between one and two.
 

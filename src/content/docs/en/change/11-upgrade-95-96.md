@@ -1,7 +1,7 @@
 ---
 title: "Five Elasticsearch upgrade checks from 9.5.7 to 9.6.0"
 description: "The 9.5.7 lab returned no deprecation warnings. Check TSDS lifecycle settings, lookup indices, pipeline size and dense_vector retrieval before moving to 9.6.0."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 11. 9.6 upgrade
   order: 11

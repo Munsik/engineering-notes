@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch API key expiry and rotation when owners change"
 description: "Track the owner, expiry and consumers of each key. When ownership changes, verify that services and rules run with the replacement before invalidating the old key."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 04. API key lifecycle
   order: 4
@@ -44,7 +44,9 @@ I counted every key in the lab.
 96% of the keys belonged to alerting rules. Every time a rule is saved, Kibana creates a key with the saver's privileges and runs the rule with it. Enabling the demo Security rules in bulk produced one key per rule.
 Keys for manual workflow runs and for resuming wait steps (`workflow:run`, `workflow:resume`) had been invalidated within a few hours of the run. The scheduled workflow key (`workflow:scheduled`) stays as long as the workflow is enabled.
 
-## When do expiration and invalidation take effect?
+<span id="when-do-expiration-and-invalidation-take-effect"></span>
+
+## Expiration and invalidation timing
 
 I checked with a key that expires in one minute and a key I invalidated right away.
 
@@ -146,7 +148,9 @@ POST _security/_query/api_key
 - Keys whose owner has left or been deactivated
 - Keys unused for more than 90 days. The key info in 9.5.5 has no last-used time (only fields such as `id`, `name`, `creation`, `expiration`, `invalidated`, `username` and `metadata`), so find them through `authentication.api_key.id` in the audit log ([03](../03-audit-log/))
 
-## Can the key still search after account deletion?
+<span id="can-the-key-still-search-after-account-deletion"></span>
+
+## Search access after account deletion
 
 On 9.6.0 Trial a user-managed service account with read and `manage_own_api_key` issued a five-minute key. In both runs deletion failed with 400 while a token existed. After deleting the token and then the account, the key still returned 200 on search, just as before deletion. Only explicit key invalidation produced 401. Verify that no retired key still succeeds.
 

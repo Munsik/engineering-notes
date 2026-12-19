@@ -1,13 +1,17 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
 description: "In the 9.6.0 tests, tool execution errors appeared on tool spans and malformed arguments only on chat spans. Check caller logs for rejected requests with no trace."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 11. Agent traces and alerts
   order: 11
 ---
 
 An agent says it found nothing and returns HTTP 200. Was the result empty, or did argument validation fail before the tool ran? Complement the [fixed evaluation set](../10-rag-evaluation/) by tracing one live request.
+
+:::note[Correction · December 19, 2026]
+The earlier text described 60 deliveries per hour. No notification action was attached. The [run records](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) establish when an alert opened, remained active and recovered. They cannot establish a delivery count.
+:::
 
 :::note[Scope]
 - According to the official documentation, trace settings apply per space from 9.5.5, and the privacy settings that record conversation titles and user details were added in 9.6. Official documentation rechecked in December 2026 ([Collect traces](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces), [Create alerts](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts), [Traces overview dashboard](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/agent-traces-dashboard)).
@@ -114,7 +118,7 @@ The official documentation gives four example ES\|QL rules for traces and says t
 
 The documentation states some limits itself. The agent error rate does not count errors the agent handled and returned as a normal response, and 256,000 is an example value. Agent Builder compacts long conversations, so going past it is not a failure.
 
-The documentation's description of the tool failure example did not match what I measured on 9.6.0. It says, as of 9.5, that "Error on an `execute_tool` span is set only for argument and schema validation errors, not for errors the tool catches and returns as its result". On 9.6.0 I saw the opposite. A runtime error (the missing index) was recorded as Error, and an argument error produced no tool span at all. Whether the behavior changed in 9.6, or whether the documentation's validation errors refer to a different case, is unverified. Either way, an alert that only looks at tool spans misses argument errors.
+The documentation's description of the tool failure example did not match what I measured on 9.6.0. It says, as of 9.5, that "Error on an `execute_tool` span is set only for argument and schema validation errors, not for errors the tool catches and returns as its result". On 9.6.0 I saw the opposite. A runtime error (the missing index) was recorded as Error, and an argument error produced no tool span at all. I could not tell whether 9.6 changed the behavior or the documentation described a different validation error. An alert based only on tool spans missed both argument errors in these tests.
 
 So I add an alert on chat spans to the tool span alert. The tool span alert catches runtime errors, and chat spans catch argument errors. Both argument-error conversations left chat span Errors (4 and 12), and the abnormally high token counts came from the same conversations.
 

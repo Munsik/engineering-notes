@@ -1,7 +1,7 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check version compatibility and referenced IDs before import. Run each rule with its target credentials and connector to verify delivery."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 05. Kibana objects
   order: 5
@@ -186,7 +186,9 @@ Problems I heard again and again from organizations managing Fleet objects with 
 - An agent policy with agents enrolled cannot be deleted. If the code replaces a policy (delete, then create), `apply` fails. Write the code to modify policies rather than replace them, and if a policy really has to change, move the agents to the new policy first.
 - If agents are left enrolled in a policy created in the UI as a trial, the same problem comes up when you later clean it up in code. Run trials in the test environment.
 
-## What survives a second import?
+<span id="what-survives-a-second-import"></span>
+
+## Objects retained after a second import
 
 In two fresh pairs of Kibana 9.6.0 spaces we exported a single Data View and imported the same NDJSON twice per pair. Initial imports took 932.08 / 929.18 ms. All four calls returned `successCount=1` and each destination still listed one `replay-events-*`. The count describes a request. If the destination count grows, inspect IDs and overwrite options.
 

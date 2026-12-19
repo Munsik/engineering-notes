@@ -1,7 +1,7 @@
 ---
 title: "When to force merge an Elasticsearch index"
 description: "Consider force merge only after writes stop. Merging to one segment can temporarily require up to three times the shard size in free space."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 02. Merge and force merge
   order: 2
@@ -10,6 +10,10 @@ sidebar:
 A nightly job would force each shard down to one segment. Late logs still arrive in the target index. Can you count on the space savings measured on an index that no longer accepts writes?
 
 What segments are and why they pile up is covered in [01. Segment lifecycle](../01-segments/).
+
+:::note[Correction · December 19, 2026]
+The earlier version said experiment F lowered the disk threshold. The [example settings](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console) raise permitted disk usage from 95% to 99% and change the headroom cap. These values are for the experiment only.
+:::
 
 :::note[Scope]
 - Elasticsearch 9.5.5 (Lucene 10.5.1). The official documentation was rechecked in November 2026.

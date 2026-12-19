@@ -1,7 +1,7 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Consider rules and filter lists for recurring exceptions and calendars for scheduled maintenance. Check the effects on results and model updates separately."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 05. Noise and exceptions
   order: 5

@@ -1,13 +1,17 @@
 ---
 title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
 description: "Align Elasticsearch, JVM and OS logs at the time of exit. A circuit breaker can return HTTP 429 while the node is still running."
-translatedFrom: 98feee9becf1f386070bc4ea509048e68c0bcbaf
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 03. Node failures
   order: 3
 ---
 
 A node restarts with no final error in the Elasticsearch log. Which timestamps can distinguish a JVM exit from an operating system termination?
+
+:::note[Correction · December 19, 2026]
+The previous version generalized the precedence of one file to all distributions. The test covered Ubuntu 24.04. Elsewhere, inspect the symlink and TuneD settings and check the effective value after reboot.
+:::
 
 :::note[Scope]
 - Elasticsearch 9.x on Linux. The official documentation was rechecked in November 2026.

@@ -1,7 +1,7 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 05. Synonyms API
   order: 5
@@ -302,7 +302,9 @@ Sending `match: model3` to `_validate/query?explain` before and after the reload
 - Write rules in the form the analyzer leaves behind. Avoid forms with particles or suffixes attached and use the base noun. For words in the dictionary, use the dictionary form.
 - Revalidate the whole set after a dictionary change. Rules are analyzed by the same chain, so existing rules can drop out after a dictionary change.
 
-## Did batching still win after reload?
+<span id="did-batching-still-win-after-reload"></span>
+
+## Batch timing including reload
 
 On local 9.6.0 each condition started with a fresh index and the same initial dictionary. We added the same twenty rules, reversing condition order in run two. Summed PUT round trips with `refresh=false` took 486.400 / 448.752 ms and final reload took 14.171 / 6.057 ms. Totals of 500.571 / 454.809 ms beat per-update refresh at 582.975 / 536.212 ms in both runs.
 

@@ -1,7 +1,7 @@
 ---
 title: "Preserving custom settings across Elastic integration upgrades"
 description: "Integration upgrades can replace managed templates and pipelines. Keep overrides in supported @custom components or pipelines and test them after the upgrade."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 03. Managed assets
   order: 3
@@ -300,7 +300,9 @@ For both [08. Major upgrades](../08-major-upgrade/) and minor upgrades, check th
 - Do your own pipeline names overlap with the `@custom` convention?
 - If you modified prebuilt rules, what survives an update at your subscription tier?
 
-## Which mappings survive a rollback?
+<span id="which-mappings-survive-a-rollback"></span>
+
+## Mappings retained after rollback
 
 We started with the built-in logs template and no `logs@custom` on isolated 9.6.0. We added `proof_marker`, rolled over, removed the component and rolled over again. In two distinct streams the three generations showed the same sequence of **absent → present → absent**. Earlier generations kept their mappings.
 

@@ -1,7 +1,7 @@
 ---
 title: "Elastic Agent Builder and Workflows permissions and missed runs"
 description: "Test agents and workflows with production user permissions. For scheduled workflows, monitor missing runs as well as runs that report an error."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 09. Agents and Workflows in production
   order: 9
@@ -17,7 +17,9 @@ An agent completes a request under an administrator’s account. Can tomorrow’
 
 [Key takeaway](#key-takeaway)
 
-## Whose privileges does it run with?
+<span id="whose-privileges-does-it-run-with"></span>
+
+## Execution identity and privileges
 
 The first thing to settle for production is who the run executes as. Agent Builder and Workflows differ here.
 

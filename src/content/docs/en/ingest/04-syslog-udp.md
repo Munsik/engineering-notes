@@ -1,7 +1,7 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 04. UDP syslog
   order: 4
@@ -210,7 +210,9 @@ What I take from this:
 - So do not conclude "no loss" from the drop metric alone. For acceptance tests, send sequence numbers and count at the end. In production, also watch kernel counters on the receiving host, such as `RcvbufErrors` and NIC drops.
 - The loss rate changed a lot when the output path changed. Measure UDP receiving performance over the whole path including the output, not the receiver alone. When the processing layer changes, run the procedure above again.
 
-## How many IDs went missing on each path?
+<span id="how-many-ids-went-missing-on-each-path"></span>
+
+## Missing IDs by delivery path
 
 We paced 256-byte UDP datagrams in groups of ten over a local bridge for eight seconds. Standalone Filebeat 9.5.5 used a 256 KiB read buffer and a 3,200-event memory queue with Logstash 9.5.5 and Elasticsearch 9.6.0. Missing fraction equals sends minus distinct indexed IDs, divided by sends. All six 500 EPS runs lost 0%. Sends divided by elapsed sender seconds rounded to 501 and 8,001 EPS respectively.
 

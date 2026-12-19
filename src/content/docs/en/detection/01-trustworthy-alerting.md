@@ -247,7 +247,9 @@ Before a rule goes to production, actually cause each of the five failures.
 
 As a monthly review, look at rules that never sent a notification (the condition may not match reality, or there may be no data), alerts that have been flapping for a long time, and disabled or snoozed rules that were forgotten.
 
-## How long did a second breach take?
+<span id="how-long-did-a-second-breach-take"></span>
+
+## Time to a second breach
 
 Two local Kibana 9.6.0 rules checked whether the two-minute p95 exceeded 2,000 ms per service every minute. We targeted 153 seconds at 5,000 ms followed by 160 seconds at 100 ms per group, sampling roughly every ten seconds. Scheduling delays left 16 and 14 high samples respectively and 16 normal samples each. From the first high sample to the event log’s `new-instance`, one required breach took 58.69 / 37.38 s and two consecutive breaches took 115.83 / 119.65 s. All four alerts recovered.
 

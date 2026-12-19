@@ -1,7 +1,7 @@
 ---
 title: "Switching embedding models in Elasticsearch without losing relevance"
 description: "Vectors of equal length from different models can silently change rankings. Test compatible query and document embeddings in a new index before switching the alias."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 08. Model dependency
   order: 8

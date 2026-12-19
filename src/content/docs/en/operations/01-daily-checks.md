@@ -1,7 +1,7 @@
 ---
 title: "Daily Elasticsearch cluster health checks and alert thresholds"
 description: "Start with impacts in the health report. Compare current heap, GC, disk usage and shard count with their recent trends to spot changes early."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 01. Daily checks
   order: 1

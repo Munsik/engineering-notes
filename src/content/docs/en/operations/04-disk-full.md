@@ -1,7 +1,7 @@
 ---
 title: "Recovering from Elasticsearch flood-stage write blocks"
 description: "Free disk space and check shard relocation. Elasticsearch automatically removes the write block once disk usage drops below the high watermark."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 04. Disk full
   order: 4
@@ -105,7 +105,9 @@ If you run 9.5.0 to 9.5.2, check the known issue first. When a node holding a pr
 
 When sizing, do not assume disks can be used up to 85%. If one node is lost, the remaining nodes have to take its shards, so normal usage has to stay lower by that amount.
 
-## How long did writes take to resume?
+<span id="how-long-did-writes-take-to-resume"></span>
+
+## Time to resume writes
 
 On December 18, 2026, we pinned an index with no replica to one of three Elasticsearch 9.6.0 nodes on Rancher Desktop. We wrote a 247 MiB file to a 256 MiB tmpfs data path, leaving the host disk alone. [Flood stage](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) was 95%, high was 90%, and the disk update interval was 10 seconds.
 

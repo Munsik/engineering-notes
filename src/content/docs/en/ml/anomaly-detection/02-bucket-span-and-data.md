@@ -1,7 +1,7 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 02. Bucket span and data
   order: 2
@@ -41,7 +41,9 @@ Shorter spans and higher cardinality both use more resources, though.
 
 With an aggregation datafeed, the bucket span must be evenly divisible by the date histogram interval.
 
-### Does a 15-minute spike disappear in an hourly bucket?
+<span id="does-a-15-minute-spike-disappear-in-an-hourly-bucket"></span>
+
+### A 15-minute spike in a one-hour bucket
 
 On ECH 9.6.0, latency was 50–60 ms every five minutes for 14 days except for the first three samples of one hour at 200, 207 and 203 ms. I created fresh `high_mean` jobs twice per condition.
 

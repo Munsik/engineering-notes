@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
 description: "An export was approved when the ledger released the records. Approval expired in the queue. Follow two jobs scheduled for 09:11 to decide where to check again."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 head:
   - tag: script
     attrs:
@@ -34,7 +34,9 @@ Under the second policy, I would look for **the last point where someone can sto
 
 [Try the nine jobs](#placement-lab) · [Key takeaway](#key-takeaway) · [Code and inputs](https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement)
 
-## Where do the records go after extraction?
+<span id="where-do-the-records-go-after-extraction"></span>
+
+## Delivery paths after extraction
 
 Staff can send records from the export screen or schedule a batch job. Both use a shared transfer service. A direct integration with another system has its own sender.
 
@@ -51,7 +53,9 @@ flowchart TD
 
 Each arrow shows a possible route. To find out whether a particular job arrived, match the sender's log to a receipt number at the destination. Finding out who opened the records after delivery takes separate evidence.
 
-## Where would you add one more check?
+<span id="where-would-you-add-one-more-check"></span>
+
+## Placement of a second check
 
 <section id="placement-lab">
 
@@ -79,13 +83,17 @@ Start with a second check at the shared service. Of the two jobs due at 09:11, *
 
 </section>
 
-### Why did the two jobs due at 09:11 have different outcomes?
+<span id="why-did-the-two-jobs-due-at-0911-have-different-outcomes"></span>
+
+### Two different outcomes at 09:11
 
 The shared service **denied batch job B2** at 09:11. The receiver **saved direct job P2 as receipt 27**. Both approvals expired at the same time. The direct sender relied on the check at intake.
 
 The receiver also saved **direct job P3** as receipt 28. At 09:09 there was still time left, but the approval lookup was unavailable. We know the sender sent a job it should have held. We cannot tell whether anyone had revoked approval. The security analyst should check the approval history first.
 
-### How many jobs arrived under each configuration?
+<span id="how-many-jobs-arrived-under-each-configuration"></span>
+
+### Deliveries by configuration
 
 Every configuration checks approval at intake. The table counts new records at the receiver. The target is **all three valid jobs, none of the four expired jobs and neither of the two jobs with an unavailable lookup**.
 
@@ -104,7 +112,9 @@ Every configuration checks approval at intake. The table counts new records at t
 
 With intake alone, five jobs arrived that should have been denied or held. The shared check prevented **three** of those deliveries. The direct check prevented **two**. Counting only expired jobs gives two versus one. The mix of cases determines that difference. These counts cannot tell us the likelihood or cost of a real incident.
 
-## What if even one delivery is unacceptable?
+<span id="what-if-even-one-delivery-is-unacceptable"></span>
+
+## Routes with no tolerance for unauthorized delivery
 
 For these nine jobs, I would start with the shared service if the cost of a change, harm per delivery and disruption to legitimate work were comparable. Now suppose **only direct job P2 carries records that identify individuals**. The other routes carry aggregates, and the organization cannot accept even one such disclosure.
 
@@ -122,7 +132,9 @@ flowchart TD
 
 If the goal is to prevent extraction itself, dispatch is already too late. The experiment also changed both the location and the time of the check. A ledger that can stop all three routes just before dispatch would be another candidate. We did not test that design.
 
-## What if the approval expires or the file changes after the check?
+<span id="what-if-the-approval-expires-or-the-file-changes-after-the-check"></span>
+
+## Expiry and file changes between check and dispatch
 
 We ran three jobs separately from the original nine. Approval covers only version v1. Each number identifies a new record at the receiver.
 
@@ -134,7 +146,9 @@ We ran three jobs separately from the original nine. Approval covers only versio
 
 A blanket cutoff at 09:10 would block the legitimate extension (X). Check the expiry and approved file for each job. The file change test (V) compared only version labels. If someone can overwrite a file under the same version, compare the contents too. This test also leaves open the possibility of a change between the final check and the send.
 
-## Can you retry as soon as service returns?
+<span id="can-you-retry-as-soon-as-service-returns"></span>
+
+## Retry conditions after recovery
 
 **If a lookup failed before sending**, check the recovery time. The sender held batch job H at 09:08. When the lookup recovered at 09:09, the job arrived whether the sender reused the original approval or checked again. At 09:10 only reuse produced a receipt, number 44. A fresh check denied the expired job.
 
@@ -149,7 +163,9 @@ In the second configuration the receiver returned the original number. A single 
 
 **If the shared service went down**, check the valid jobs too. In a separate outage test only direct job P1 arrived out of three valid jobs. The service held screen job D1 and batch job B1. When it came back at 09:11, both had expired and were denied.
 
-## What should you check in your own organization?
+<span id="what-should-you-check-in-your-own-organization"></span>
+
+## Checks for your own environment
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

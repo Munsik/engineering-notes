@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting slow searches and indexing in Elasticsearch"
 description: "Isolate the slowdown to a cluster, node or request. Compare hot threads, thread pool queues and running tasks from the same time window."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
 sidebar:
   label: 05. Slow cluster
   order: 5
@@ -192,7 +192,9 @@ If cluster metrics look normal but the application gets timeouts or connection e
 
 Source: [Networking settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings). With keepalive shorter than the device idle timeout, the device does not cut a connection while it is alive. Transport connections between nodes cut for the same reason make the cluster unstable. That case is covered in [07](../07-unstable-cluster/#when-connections-are-cut-from-outside).
 
-## Which signals changed as search load rose?
+<span id="which-signals-changed-as-search-load-rose"></span>
+
+## Signals under increasing search load
 
 On December 18, 2026, three Elasticsearch 9.6.0 nodes shared two vCPUs on Rancher Desktop. Each request ran the same scripted aggregation over 30,000 documents on one shard. We disabled the request cache and warmed up five times. We deliberately limited search to one thread and four queue slots, alternating one and ten clients for two six-second runs each. Each client waited 40 ms after a response.
 
