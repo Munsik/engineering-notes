@@ -1,7 +1,7 @@
 ---
 title: "What should we detect? Designing SIEM use cases"
 description: "How many downloaded records should trigger an alert? Use normal business activity to design rules for account compromise, insider data loss and AI agents that exceed their delegated authority."
-translatedFrom: 59c22de073acfeadf6dd2f831fd0c4313fad75a0
+translatedFrom: b5de001feddbe55e553fbcc57810e9264b119530
 head:
   - tag: script
     attrs:
@@ -20,7 +20,7 @@ related:
   - search/11-agent-traces
 ---
 
-One question comes up more than any other when a SIEM project reaches the detection workshop.
+A security information and event management (SIEM) system brings security records together for analysis. One question comes up repeatedly when teams decide what to detect.
 
 > “What should we detect first?”
 
