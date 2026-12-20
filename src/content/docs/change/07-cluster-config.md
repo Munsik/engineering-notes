@@ -62,7 +62,7 @@ GET _nodes/settings?filter_path=nodes.*.name,nodes.*.settings.cluster.routing.al
 | `persistent`에 `null` 전송 | 1 | 1 | yellow |
 | 원래 값 `all` 복원 | 0 | 0 | green |
 
-`null` 요청은 두 번 다 성공했지만 노드의 `primaries`가 다시 적용됐습니다. [할당 설명](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain)에서 두 데이터 노드 모두 `enable` 항목이 `NO`였습니다. **이때는 다음 노드를 내리지 않습니다.** 원래 값 `all`을 복원한 뒤에야 사본이 두 개로 돌아왔습니다. [단계별 검산](https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/check.py)에서 미할당 수와 문서 수의 회차 간 절대 차이는 각각 0이었습니다. 복구 속도와 두 노드의 동시 중단은 비교하지 않았습니다.
+`null` 요청은 두 번 다 성공했지만 노드의 `primaries`가 다시 적용됐습니다. [할당 설명](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain)에서 두 데이터 노드 모두 `enable` 항목이 `NO`였습니다. **이때는 다음 노드를 내리지 않습니다.** 원래 값 `all`을 복원한 뒤에야 사본이 두 개로 돌아왔습니다. [단계별 검산](https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/check.py)에서 미할당 수와 문서 수의 회차 간 절대 차이는 각각 0이었습니다. 복구에 걸린 시간은 측정하지 않아 어느 회차가 더 빨랐는지 알 수 없습니다. 두 노드를 동시에 중단한 경우도 시험하지 않았습니다.
 
 [핵심 판단으로 이동](#key-takeaway)
 
