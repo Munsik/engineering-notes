@@ -1,7 +1,7 @@
 ---
 title: "Finding and limiting expensive Elasticsearch queries"
 description: "Inspect long-running search tasks. Choose limits and alternatives according to the cause, such as large aggregations, deep pagination or leading wildcards."
-translatedFrom: f1e159c74ece665e2c1ec35e21f2dde314b8ad74
+translatedFrom: c5ae342dacff45395fbe31947e2fb04525b041cc
 sidebar:
   label: 06. Heavy queries
   order: 6
@@ -15,6 +15,8 @@ The old example passed only a timestamp to the next page. This can skip document
 
 :::note[Scope]
 We [ran two trials](https://github.com/Munsik/engineering-notes/tree/1d2b9244e6ca22235fe61aa27c79d137972f3bf8/labs/operations/query-guard) on self-managed Elasticsearch 9.6.0 Basic on December 20, 2026. The [subscription matrix](https://www.elastic.co/subscriptions) includes Query DSL and the wildcard field type in Basic. You cannot configure `search.allow_expensive_queries` on [Serverless](https://www.elastic.co/docs/reference/query-languages/querydsl).
+
+Kibana Query activity is in preview. The API references mark [task listing](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list) and [cancellation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-cancel) as experimental. We tested search behavior on isolated nodes with security disabled. The Kibana UI and role-specific cancellation permissions were outside the test.
 :::
 
 [Key takeaway](#key-takeaway)
