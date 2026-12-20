@@ -21,14 +21,18 @@
 
 [쓰기 전 활성 사본 수 비교](yellow-write/README.ko.md)는 로컬 9.6.0 Basic에서 두 차례 실행했다. 현재 `red-yellow.console`은 조회만 수행한다. 실행 전에 예시의 인덱스와 샤드 번호, 기본 샤드 여부를 실제 미할당 행에 맞춘다. 아래 11월 기록은 당시 명령 모음의 요약이며 현재 파일의 검증 결과로 사용할 수 없다.
 
+## 2026년 12월 20일 · 운영 09와 10
+
+[두 회차의 원본과 검산 방법](incident-evidence/README.ko.md)을 참고하세요. 수집기는 새 출력 디렉터리만 사용합니다. 콘솔 요청은 설정 확인을 두 번 포함해 12건입니다. 11월 Hosted 실행의 요청별 원본은 확인할 수 없어 이번 판정에 사용하지 않았습니다.
+
 ## 과거 실행 요약
 
-2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모든 요청을 실행했습니다(`.console` 84건, `offline-collect.sh`의 요청 37개). 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했습니다. 존재하지 않는 설정 이름은 `null`이어도 400(`not recognized`)이 돌아오므로 이름 확인에는 충분합니다.
+2026년 11월 30일 Elastic Cloud Hosted 9.5.5 실험에 남아 있는 요약입니다(`.console` 84건, `offline-collect.sh`의 요청 37개). 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했습니다. 존재하지 않는 설정 이름은 `null`이어도 400(`not recognized`)이 돌아오므로 이름 확인에는 충분합니다.
 
 | 결과 | 요청 | 이유 |
 | --- | --- | --- |
-| 400 | `GET _cluster/allocation/explain`(body 없이) | 할당되지 않은 shard가 없을 때의 정상 응답 |
-| 403 | `GET _nodes/shutdown`(`offline-collect.sh`) | Elastic Cloud Hosted에서는 operator 권한이 필요. self-managed에서는 200 |
+| 400 | `GET _cluster/allocation/explain`(body 없이) | 당시 요약에 기록된 사유는 미할당 shard 없음 |
+| 403 | `GET _nodes/shutdown`(`offline-collect.sh`) | 당시 응답 요약만 남아 있어 거부 원인은 미확인 |
 | 그 밖 | 모두 200 | 저장소 이름은 `found-snapshots`, 노드 제외는 존재하지 않는 이름으로 넣었다가 바로 지움 |
 
 OS 명령(`dmesg`, `sysctl`, `journalctl` 등)은 lab에서 실행할 수 없어 확인하지 않았습니다.
