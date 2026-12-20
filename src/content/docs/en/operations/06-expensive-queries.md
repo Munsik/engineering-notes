@@ -1,7 +1,7 @@
 ---
 title: "Finding and limiting expensive Elasticsearch queries"
 description: "Inspect long-running search tasks. Choose limits and alternatives according to the cause, such as large aggregations, deep pagination or leading wildcards."
-translatedFrom: c5ae342dacff45395fbe31947e2fb04525b041cc
+translatedFrom: 90ac096c5e4fb3a54eccb6b81c5282cb6eab6911
 sidebar:
   label: 06. Heavy queries
   order: 6
@@ -62,7 +62,7 @@ In the [new trials](https://github.com/Munsik/engineering-notes/tree/1d2b9244e6c
 | `wildcard: *-1` on indexed keyword | 2 | HTTP 400 | 2 |
 | `wildcard: *-1` on a wildcard field | 2 | 2 | 2 |
 
-We set `search.allow_expensive_queries` to `true`, then `false`, then `null` to clear the override. Hit counts and status codes were identical across both runs for all 12 cases. We did not compare latency or heap savings.
+We set `search.allow_expensive_queries` to `true`, then `false`, then `null` to clear the override. Hit counts and status codes were identical across both runs for all 12 cases. There is insufficient information to tell which query was faster. Heap usage was not measured, so whether it rose, fell or stayed the same under the restriction is unknown.
 
 The wildcard field still matched both documents under the restriction. Switching to the exact name kept only one. [Choose the field type](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword) based on cardinality, value length and common patterns. Another exception is a [prefix query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-prefix-query) on a text field when the prefix length is supported by `index_prefixes`.
 
