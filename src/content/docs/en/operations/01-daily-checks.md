@@ -56,7 +56,7 @@ We counted documents by team using the same four documents, two each for A and B
 | [Trial 1](https://github.com/Munsik/engineering-notes/blob/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/breaker-check/raw/run1.jsonl) | 200 → 429 → 200 | 0 → 1 → 1 | 0 → 0 → 0 |
 | [Trial 2](https://github.com/Munsik/engineering-notes/blob/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/breaker-check/raw/run2.jsonl) | 200 → 429 → 200 | 0 → 1 → 1 | 0 → 0 → 0 |
 
-In both trials the error’s `root_cause` included `circuit_breaking_exception`. The request breaker estimated 6,144 bytes against a one-byte limit. Clearing the override restored both counts to two. The final counter still read one, with zero new trips. Search pool rejections stayed at zero. These results give no reason to expand the search queue. The experiment cannot establish heap exhaustion or user latency in production. [Key takeaway](#key-takeaway)
+In both trials the error’s `root_cause` included `circuit_breaking_exception`. The request breaker estimated 6,144 bytes against a one-byte limit. After we cleared the override, the request breaker’s cumulative trip count stayed at one. It recorded zero new trips. The aggregation succeeded again, returning two documents each for team A and team B. Search pool rejections stayed at zero. These results give no reason to expand the search queue. The experiment cannot establish heap exhaustion or user latency in production. [Key takeaway](#key-takeaway)
 
 ## Checklists
 
