@@ -1,7 +1,7 @@
 ---
 title: "Preserving custom settings across Elastic integration upgrades"
 description: "Integration upgrades can replace managed templates and pipelines. Keep overrides in supported @custom components or pipelines and test them after the upgrade."
-translatedFrom: d0f7a8f5ad27194cbc9ec8e8c3f3eb0651f87fe6
+translatedFrom: 7d54bb3f0b97d0444c1059d79f5f8e28bc720ce6
 sidebar:
   label: 03. Managed assets
   order: 3
@@ -9,7 +9,7 @@ sidebar:
 
 After a logging integration upgrade, a test event exposes a value that should have been masked. The masking pipeline is still there. Should you recreate it or wait for a new write index?
 
-:::note[Scope and prerequisites]
+:::note[Scope]
 Reviewed on December 21, 2026 for Elastic Stack 9.6.0. The [isolated lab](https://github.com/Munsik/engineering-notes/tree/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary) uses the generally available [component template API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-put-component-template) and [pipeline simulation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ingest-simulate) on self-managed Elasticsearch Basic. The Fleet and Kibana guidance draws on documentation and earlier screenshots. The lab did not upgrade a package or exercise paid features.
 :::
 
@@ -59,7 +59,9 @@ Stack supports [package-level components](https://www.elastic.co/docs/reference/
 
 ## Mappings retained after rollback
 
-In the [earlier 9.6.0 lab](https://github.com/Munsik/engineering-notes/tree/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay), the built-in `logs` template was the starting point. The test added `proof_marker` through `logs@custom` and [rolled over](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-rollover), then removed the component and rolled over again. The [procedure](https://github.com/Munsik/engineering-notes/blob/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay/controls.py) and final records for [stream A](https://github.com/Munsik/engineering-notes/blob/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay/results/custom1.json) and [stream B](https://github.com/Munsik/engineering-notes/blob/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay/results/custom2.json) show the mapping on only the middle index out of three in each stream. The counts differed by zero. Check older indices if the field must be absent everywhere.
+An earlier 9.6.0 test added `proof_marker` via `logs@custom` in the built-in `logs` template and [rolled over](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-rollover). After removing that component and rolling over again, only the middle index retained the mapping in each stream. The fraction of indices with the mapping was **1/3** in both final records. Check older indices if the field must be absent everywhere.
+
+[Environment](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [Procedure](https://github.com/Munsik/engineering-notes/blob/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay/controls.py) · [custom1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom1.json) · [custom2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom2.json)
 
 ## When upgrades change definitions
 
