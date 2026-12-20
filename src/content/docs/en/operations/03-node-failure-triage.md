@@ -1,172 +1,94 @@
 ---
 title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
 description: "Align Elasticsearch, JVM and OS logs at the time of exit. A circuit breaker can return HTTP 429 while the node is still running."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: 95e7b29669b717cdd753be17f3e4173979019c8f
 sidebar:
   label: 03. Node failures
   order: 3
 ---
 
-A node restarts with no final error in the Elasticsearch log. Which timestamps can distinguish a JVM exit from an operating system termination?
-
-:::note[Correction · December 19, 2026]
-The previous version generalized the precedence of one file to all distributions. The test covered Ubuntu 24.04. Elsewhere, inspect the symlink and TuneD settings and check the effective value after reboot.
-:::
+The node is back, but its last log entry says nothing about a failure. A dashboard shows HTTP 429 at about the same time. Did that request bring the node down?
 
 :::note[Scope]
-- Elasticsearch 9.x on Linux. The official documentation was rechecked in November 2026.
-- The commands are in [`labs/operations/node-triage.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/node-triage.console).
-- All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200. The OS commands could not be run on the lab and were not checked.
+Checked on December 20, 2026 for self-managed Elasticsearch 9.x on Linux. We ran the [diagnostic requests](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-triage.console) in an [isolated 9.6.0 Basic lab](https://github.com/Munsik/engineering-notes/tree/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit). With security enabled, check the cluster `monitor` privilege for the APIs below. The host configuration steps do not apply to Hosted. We could not verify the earlier Hosted 9.5.5 test because individual responses were unavailable.
 :::
 
 [Key takeaway](#key-takeaway)
 
-## Memory layout
+## Match the time and the process
 
-| Area | Size | When it runs out |
-| --- | --- | --- |
-| JVM heap | Set automatically from node roles and memory by default. If you set it yourself, keep it at or below 50% of physical memory and below the compressed oops threshold (26GB is safe on most systems, 30GB on some) | Circuit breaker 429s, more GC, JVM OOM |
-| off-heap (network buffers, direct memory) | Outside the heap | Process memory grows, OS OOM killer |
-| OS page cache | All remaining memory | Search and indexing slow down when it shrinks (the node does not die) |
+Record the previous process ID and its start and stop times from the service manager or container runtime. Align Elasticsearch, Java Virtual Machine (JVM) and host logs in one time zone. If the process stayed up but left the cluster, investigate [cluster membership](../07-unstable-cluster/) first.
 
-Source: [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings). The same page recommends automatic heap sizing and says that if several nodes share a host, their combined heap should not exceed 50% of memory.
-
-## First, find out how the node stopped
-
-| Evidence | Meaning | Where to check |
-| --- | --- | --- |
-| Exit code 143 and a shutdown message | A SIGTERM is possible. Verify who requested the stop and whether it finished | Service or container termination reason, shutdown completion log and deployment history |
-| `OutOfMemoryError` in the log, an `.hprof` file was created | JVM heap OOM | Heap dump location (the logs directory by default from 9.1, the data directory on 9.0) |
-| Log stops abruptly, `Out of memory: Killed process` in the kernel log | OS OOM killer | `dmesg -T`, `journalctl -k` |
-| Long GC pauses and no response at the end of the log, then a restart | GC could not reclaim heap and the node stalled | GC log, heap graph in monitoring |
-
-In [two runs on Linux with Bash 5.2.37](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/operations/exit-status.sh), one child shell exited explicitly with `exit 143` and another sent itself SIGTERM. The parent saw 143 in both cases on both runs. The exit code alone cannot establish what signal Elasticsearch received. The default heap dump location is in [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings).
-
-If the kernel killed the process, check host memory pressure and the container limit at that time. Include memory outside the heap and other processes sharing the limit. The process selected for termination may have been a bystander.
-
-## Circuit breaker 429
-
-A circuit breaker protects the node by rejecting a request when it expects the request to push past a heap limit. Rejected requests get HTTP 429 and `circuit_breaking_exception` ([Circuit breaker errors](https://www.elastic.co/docs/troubleshoot/elasticsearch/circuit-breaker-errors)).
-
-| Breaker | Default limit |
+| Evidence | What to check next |
 | --- | --- |
-| parent | 95% of heap with `indices.breaker.total.use_real_memory: true` (the default), otherwise 70% |
-| request (per-request structures such as aggregations) | 60% of heap |
-| fielddata | 40% of heap |
-| inflight_requests (size of requests in transit) | 100% of heap (bounded by parent) |
-
-Source: [Circuit breaker settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings).
-
-```console
-GET _cat/circuit_breaker?v
-GET _nodes/stats?filter_path=nodes.*.name,nodes.*.breakers.*.tripped,nodes.*.breakers.*.estimated_size,nodes.*.breakers.*.limit_size
-```
-
-Node stats on 9.5.5 also show `model_inference` and `eql_sequence` breakers (checked locally). `[parent]`, `[request]` or `[fielddata]` in the error message tells you which breaker tripped. `[parent]` means the whole heap is high, so look at heap pressure itself rather than one request. `[request]` is usually a large aggregation.
-Circuit breakers are not the only source of 429s. A full thread pool queue or going over the indexing pressure limit (10% of heap by default) also returns 429, with `es_rejected_execution_exception`. Tell them apart by the error name ([Rejected requests](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests)).
-
-Raising a breaker limit does not fix anything. It switches off a safeguard that protects the node, and it can lead to an OOM.
-
-## Narrowing down heap pressure
-
-The official documentation recommends reducing pressure if heap usage stays above 85% ([High JVM memory pressure](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-jvm-memory-pressure)).
-
-| Step | What to check | Command |
-| --- | --- | --- |
-| 1 | Which node, and since when | `GET _cat/nodes?v&h=name,node.role,heap.percent,ram.percent,cpu&s=heap.percent:desc` |
-| 2 | Whether GC is outside the targets (young under 50ms, old under 1 second and no more than once every 10 minutes) | GC log, `GET _nodes/stats/jvm` |
-| 3 | What is running right now | `GET _tasks?detailed=true&actions=*search*`, `GET _nodes/hot_threads` |
-| 4 | Structural load | Shard, field and segment counts (`GET _cluster/stats`) |
-| 5 | The exact cause | A heap dump while heap usage is high |
-
-Common causes:
-
-| Cause | Signal | Fix |
-| --- | --- | --- |
-| Large aggregations (high-cardinality terms, a large `size`) | request breaker, dashboards at particular times of day | Protection settings in [06](../06-expensive-queries/), composite aggregations |
-| Large bulks, too many concurrent bulks | Indexing pressure rejections, coordinating node heap | Smaller bulks ([Data 04](../../data/04-shards-and-bulk/)) |
-| Too many shards, indices or fields | Heap stays high even at quiet times and does not come down | Clean up shards, size-based rollover, prevent mapping explosion |
-| fielddata (aggregating on text fields) | fielddata breaker | Aggregate on keyword instead of text |
-
-When GC keeps running but heap does not come down, the node often does not recover on its own. If you cannot cancel the request causing it, restarting that node shortens the outage. Save hot threads and tasks before the restart.
-
-## Checking OS settings
-
-These come from the important system configuration section of the official documentation ([Important system configuration](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/important-system-configuration)).
-
-| Item | Official recommendation | How to check |
-| --- | --- | --- |
-| swap | Turning it off completely comes first. If you cannot, lower swappiness or use `bootstrap.memory_lock` | `GET _nodes?filter_path=**.mlockall`, `free -m` |
-| `vm.max_map_count` | If lower than 1048576, set it to 1048576 | `sysctl vm.max_map_count` |
-| File descriptors | At least 65,535. Applied by default in the RPM and Debian packages | `GET _nodes/stats/process?filter_path=**.max_file_descriptors` |
-| Threads | At least 4,096 | `ulimit -u` |
-| TCP retransmission | Lower `net.ipv4.tcp_retries2` (for example to 5) to detect failures sooner | `sysctl net.ipv4.tcp_retries2` |
-| Antivirus | Exclude the data directory from scanning | [Important settings configuration](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/important-settings-configuration) |
-
-`vm.max_map_count` can change after a package upgrade.
-
-- The 9.5.5 RPM and Debian packages put `vm.max_map_count=262144` in `/usr/lib/sysctl.d/elasticsearch.conf` and restart `systemd-sysctl` on install and upgrade (Elasticsearch 9.5.5 source, `distribution/packages`). The packaged value is 262144 from 9.0 to 9.5 and 1048576 from 9.6 ([vm.max_map_count](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count)).
-- systemd applies sysctl.d files in lexical order of file name, regardless of directory. If the same setting is in several files, the file whose name sorts last wins. A value in `/etc/sysctl.d/99-custom.conf` is overridden by `elasticsearch.conf`, which sorts later (`e` comes after `9`). A file with the same name, such as `/etc/sysctl.d/elasticsearch.conf`, replaces the package file in `/usr/lib/sysctl.d` ([systemd sysctl.d(5)](https://www.freedesktop.org/software/systemd/man/latest/sysctl.d.html)).
-- For package installs, the official documentation also says to put the value in `/etc/sysctl.d/elasticsearch.conf`, the same name as the package file, and to remove any old entry in `/etc/sysctl.conf` or another sysctl.d file ([vm.max_map_count](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count)). Some distributions, such as Debian 13, no longer read `/etc/sysctl.conf` at boot. `systemd-sysctl` does not read `/etc/sysctl.conf` directly. It reads it only when the distribution links it under the name `99-sysctl.conf`, and that name sorts before `elasticsearch.conf`, so the package value wins.
-- Reproduced on Ubuntu 24.04 (systemd 255, procps-ng 4.0.4), with 1048576 in `/etc/sysctl.conf` and 262144 in `/usr/lib/sysctl.d/elasticsearch.conf`. Instead of installing the package, a file with the same content as the 9.5.5 package file was placed in the same location.
-
-| How it is applied | When it runs | Result |
-| --- | --- | --- |
-| `systemd-sysctl` | Boot, package install and upgrade (postinst) | 262144. The package value wins |
-| `sysctl --system` (procps) | When someone runs it by hand | 1048576. It reads `/etc/sysctl.conf` last |
-| 1048576 in `/etc/sysctl.d/elasticsearch.conf` | Both | 1048576. The same name replaces the package file |
-
-- Check the file names and the effective value together. For example, 1048576 in `10-map-count.conf` can be overridden by 262144 in a later `elasticsearch.conf`.
-- The test above ran on Ubuntu 24.04. On other systems, check where `/etc/sysctl.d/99-sysctl.conf` actually points. The [Debian 13 release notes](https://www.debian.org/releases/trixie/release-notes/issues.html#etc-sysctl-conf-is-no-longer-honored) explain the effect of removing this link.
-- [Red Hat’s public question](https://access.redhat.com/solutions/3726391) concerns RHEL 7 without TuneD and a missing or broken `/etc/sysctl.d/99-sysctl.conf` link. Check the link on your host. If TuneD is running, also check whether [`reapply_sysctl`](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf) reloads system settings after the profile takes effect. We did not reproduce the RHEL boot sequence.
-- For the tested package, `/etc/sysctl.d/elasticsearch.conf` overrode the vendor file of the same name. Check the effective value with `sysctl vm.max_map_count` after upgrades and reboots. If it differs, identify which setting was applied last.
-
-Tuning such as THP (transparent huge pages) or glibc malloc arenas is not in the official important system configuration. Do not change these without evidence.
+| Exit code 143 | Find the stop request, deployment history and shutdown completion message. In both rounds, the parent of [two child shells](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/exit-status.sh) saw 143 for both an explicit `exit 143` and a self-directed SIGTERM. |
+| `OutOfMemoryError: Java heap space` | [Object allocation on the Java heap failed](https://docs.oracle.com/en/java/javase/21/troubleshoot/troubleshooting-memory-leaks.html). The error alone proves neither a leak nor an exit. The [heap dump](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings) defaults to the data directory in 9.0 and the logs directory from 9.1. Check the effective `-XX:HeapDumpPath`. |
+| Log ends abruptly | Match the victim PID in kernel logs. In [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html), the increase in `oom_kill` in `memory.events.local` counts processes in that group killed by an out-of-memory (OOM) killer. It cannot tell you who created the pressure. |
+| Long garbage collection (GC) pause and delayed response | Compare [GC logs](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-jvm-memory-pressure) with heap usage after collection. A long pause alone does not establish a restart. |
 
 ## What a search for exit code 137 misses
 
-On December 18, 2026, we started fresh Elasticsearch 9.6.0 containers on Rancher Desktop with networking disabled, a fixed 512 MiB heap and `AlwaysPreTouch`. We varied the memory limit and compared Docker's recorded exit states.
+On December 18 we started four isolated Elasticsearch 9.6.0 containers in sequence with networking off, a fixed 512 MiB heap and `AlwaysPreTouch`. We checked the [original code](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) against the [exit records](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/exit.json).
 
 | Condition | Exit code, runs 1 / 2 | `State.OOMKilled`, runs 1 / 2 |
 | --- | --- | --- |
-| 1,400 MiB limit, SIGKILL after the startup log | 137 / 137 | false / false |
-| 384 MiB limit, memory exhaustion during startup | 70 / 70 | true / true |
+| 1,400 MiB, SIGKILL after startup message | 137 / 137 | false / false |
+| 384 MiB, exit during startup | 70 / 70 | true / true |
 
-Both outcomes repeated exactly. Classifying only 137 as OOM would misclassify both forced stops and miss both events the runtime recorded as OOM. Code 70 alone cannot identify an OOM either. Capture `docker inspect` state, memory limits and kernel logs for the same interval before replacing the container.
+Using 137 alone to identify OOM would misclassify both forced stops and miss both OOM events recorded by Docker. Code 70 alone cannot establish the cause either. The [original test](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) varied both the limit and whether we forced a stop.
 
-This test constrained memory during startup. We did not exhaust the heap of a running JVM or the memory of the entire host. Host kernel logs were unavailable inside the container, so we could not establish which process the kernel killed.
+On December 20 we started fresh containers without forcing a stop. Within this test we kept the heap and startup options fixed and varied only the [memory budget](https://docs.docker.com/engine/containers/resource_constraints/). In [round one](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit/raw/run1.json) and [round two](https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit/raw/run2.json), all seven diagnostic requests returned HTTP 200 at 1,400 MiB and the node was running at inspection. At 384 MiB both containers exited before diagnostics with code 70 and `OOMKilled=true`. The exit and OOM outcomes for each budget were identical across rounds.
 
-[Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [diagnostics.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py) · [exit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/exit.json)
+Neither experiment captured host kernel logs, so the exact process killed by the kernel remains unknown. We did not exhaust the heap of a running JVM. Before replacing the container, save its state and limits with [docker inspect](https://docs.docker.com/reference/cli/docker/inspect/) and collect kernel logs.
+
+## If the process stayed up, read the 429 response
+
+When a [circuit breaker](https://www.elastic.co/docs/troubleshoot/elasticsearch/circuit-breaker-errors) rejects a request, look for HTTP 429 with `circuit_breaking_exception`. The [default limits](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings) below are percentages of the heap. Breakers cannot track every allocation. Raising a limit reduces the safety margin.
+
+| Breaker in the error | Default and scope |
+| --- | --- |
+| parent | 95% with real memory accounting by default. With `indices.breaker.total.use_real_memory=false`, 70% for reservations by child breakers |
+| request | 60% for per-request structures such as large aggregations |
+| fielddata | 40% for loading field data into heap |
+| inflight_requests | 100% for incoming requests, still subject to the parent limit |
+
+Use [node stats](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-stats) to check how much each cumulative `breakers.*.tripped` count increased within the same process during the incident. [Full queues](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests) and [indexing pressure](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/indexing-pressure-settings) can also produce 429s. For `es_rejected_execution_exception`, use the reason to decide whether to reduce [search concurrency](../05-slow-cluster/) or [bulk size](../../data/04-shards-and-bulk/) and retest.
+
+## Check whether the heap recovers
+
+The [node list](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes) shows `heap.percent` for the whole heap at an instant. For [JVM memory pressure](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-jvm-memory-pressure), repeat this request on the same node.
+
+```console
+GET _nodes/stats/jvm?filter_path=nodes.*.name,nodes.*.jvm.mem.pools.old
+```
+
+For the old generation, calculate `100 × used_in_bytes / max_in_bytes`. In the first JVM stats samples from the two nodes that started, total heap usage was 21% on both. Old generation usage was 13.18% and 13.79%, a difference of 0.61 percentage points. A low startup value says little about behavior under load.
+
+If pressure stays above 85%, reduce the load. If it spikes only when a dashboard opens, compare [running search tasks](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list) with [hot threads](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads). The task list API is experimental. If pressure stays high during quiet periods, review shard and field counts. [Diagnostic output](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnostic) captures a point in time. Keep it with incident logs and out of public forums because it may identify hosts.
+
+## Check host limits alongside heap size
+
+The [JVM guide](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings) recommends automatic sizing based on roles and available memory. If setting heap manually, keep `Xms` and `Xmx` equal. In a container use 50% of the memory available inside it as an upper bound. Combined heaps on a shared host should also stay within 50% of available memory. Off-heap network buffers and the filesystem cache need room too.
+
+| [Linux check](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/important-system-configuration) | What to verify |
+| --- | --- |
+| [Swap](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/setup-configuration-memory) | Disable where possible. If using memory locking, check `process.mlockall` in [node info](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-info). Do not assume it covers off-heap memory. |
+| [File descriptors](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/file-descriptors) and [threads](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/bootstrap-checks) | Verify that the service account can open at least 65,535 files and create at least 4,096 threads. Check the service limits even if the login shell looks fine. |
+| [TCP retransmission](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/system-config-tcpretries) | Lowering `net.ipv4.tcp_retries2` can speed up failure detection but affects other TCP connections too. Avoid applying the example value of 5 indiscriminately on unreliable networks. |
+
+Distinguish the [bootstrap check](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/bootstrap-checks) from the [recommendation](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count). For memory-mapped storage on Linux the check requires 262144 mappings, while Elastic recommends at least 1048576. On systemd distributions the RPM and Debian packages set 262144 in 9.0 through 9.5 and 1048576 from 9.6.
+
+:::note[Correction]
+We withdrew the claim that one file always takes precedence across distributions. We removed the earlier Ubuntu results because the original execution records were unavailable. To override the packaged value, consolidate the setting in `/etc/sysctl.d/elasticsearch.conf` and check for duplicate entries. Read the effective value with `sysctl vm.max_map_count` after upgrades or reboots.
+:::
 
 ## Decision guide
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Anchor a node investigation to the process exit time.**
+**When a node disappears, first establish whether and when the old process exited.**
 
-A 429 response alone does not establish a JVM exit. Compare Elasticsearch, JVM and operating system logs for that interval. If the process stayed up, investigate request rejection.
+In the lab a forced stop produced 137 and a memory limit failure produced 70. Before replacing the container, save its state and limits and match the process ID to JVM errors and kernel events at that time. If the process stayed up, start with the 429 response body and changes in rejection counters.
 
 </aside>
-
-| Situation | First step |
-| --- | --- |
-| A node restarted | Use the shutdown evidence to tell SIGTERM, JVM OOM, OS OOM and a GC stall apart |
-| Occasional 429s | Check the breaker type. `request` points to aggregations, `parent` to the whole heap |
-| Heap above 85% even at quiet times | Reduce shard and field counts first. Add heap after that |
-| OS OOM killer | Heap ratio, other processes, container limits |
-
-## References
-
-- [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings)
-- [Circuit breaker errors](https://www.elastic.co/docs/troubleshoot/elasticsearch/circuit-breaker-errors)
-- [Circuit breaker settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings)
-- [Rejected requests](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests)
-- [High JVM memory pressure](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-jvm-memory-pressure)
-- [Important system configuration](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/important-system-configuration)
-- [Important settings configuration](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/important-settings-configuration)
-- [systemd sysctl.d(5)](https://www.freedesktop.org/software/systemd/man/latest/sysctl.d.html)
-- [vm.max_map_count](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count)
-- [Red Hat solution 3726391](https://access.redhat.com/solutions/3726391)
-- [Debian 13 release notes 5.1.15](https://www.debian.org/releases/trixie/release-notes/issues.html)
-- [TuneD · reapply_sysctl](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf)
