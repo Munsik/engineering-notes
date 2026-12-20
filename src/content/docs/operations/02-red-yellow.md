@@ -104,6 +104,8 @@ GET _cluster/allocation/explain
 
 [순차 재시작](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures) 후에도 복제본이 돌아오지 않으면 [현재 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings)에서 `cluster.routing.allocation.enable`을 확인합니다. `primaries`는 새 할당을 기본 샤드로 제한하며 `none`은 새 할당을 막습니다. 재시작한 노드에서 로컬 기본 샤드를 복구할 때는 예외가 있습니다. 작업 전 값을 복원하세요. [설정에 `null`을 넣으면](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings) 해당 단계의 재정의를 지웁니다. 기존에 별도 값이 있었다면 그 값을 복원해야 합니다.
 
+<span id="남은-복사본이-없을-때"></span>
+
 ## 유효한 사본을 찾을 수 없을 때
 
 `no_valid_shard_copy`가 보이면 먼저 정상 사본을 보유한 노드가 돌아올 수 있는지 확인합니다. 데이터 디렉터리가 남아 있어도 재합류 뒤 실제 할당과 문서 조회를 확인할 때까지 복구가 끝났다고 판단하지 마세요.
