@@ -62,7 +62,7 @@ terms 집계와 깊은 페이지는 이 목록에 없습니다. 이 둘은 아�
 | `index.max_terms_count` | 65,536 | terms query의 term 수 | index 설정 |
 | `index.max_regex_length` | 1,000 | regexp, prefix query의 값 길이 | index 설정 |
 | `search.max_open_scroll_context` | 500 | 동시에 열린 scroll 수 | 가능 |
-| [`esql.query.result_truncation_max_size`](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit) | 10,000 | 일반 ES\|QL `FROM` 질의의 상한. [이 값만 높여도](https://github.com/Munsik/engineering-notes/blob/main/labs/editorial-103/esql-limits/README.ko.md) `LIMIT` 생략 시 기본값은 그대로 유지됨 | 가능 |
+| [`esql.query.result_truncation_max_size`](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit) | 10,000 | 일반 ES\|QL `FROM` 질의의 상한. [이 값만 높여도](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.ko.md) `LIMIT` 생략 시 기본값은 그대로 유지됨 | 가능 |
 
 근거: [Search settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings), [Index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules), [The search API](https://www.elastic.co/docs/solutions/search/the-search-api#search-timeout), [ES|QL limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations).
 
@@ -196,7 +196,7 @@ DELETE _pit
 
 ## 판단 기준
 
-결과 창 상한을 1로 줄인 index에서 1건 요청은 성공하고 2건 요청은 HTTP 400으로 거절됐습니다. 한도가 적용되는 조건만 확인한 시험입니다. 적절한 운영 상한이나 집계 비용은 이 결과로 정할 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+결과 창 상한을 1로 줄인 index에서 1건 요청은 성공하고 2건 요청은 HTTP 400으로 거절됐습니다. 한도가 적용되는 조건만 확인한 시험입니다. 적절한 운영 상한이나 집계 비용은 이 결과로 정할 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

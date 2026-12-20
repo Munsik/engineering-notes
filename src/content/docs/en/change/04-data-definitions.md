@@ -318,7 +318,7 @@ Running Agent at scale is covered in [Ingest 08](../../ingest/08-fleet-at-scale/
 
 ## Decision guide
 
-After updating the template and pipeline, writing `pending` to the numeric `code` field returned HTTP 400. The same input returned HTTP 201 after rolling over the write alias. Queries spanning both mappings still need a separate check. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+After updating the template and pipeline, writing `pending` to the numeric `code` field returned HTTP 400. The same input returned HTTP 201 after rolling over the write alias. Queries spanning both mappings still need a separate check. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

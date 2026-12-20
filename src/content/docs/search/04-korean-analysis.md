@@ -118,7 +118,7 @@ POST _analyze
 
 색인은 `mixed`로 두고 검색을 `discard`에서 `none`으로 바꿨습니다. ‘폰’은 여전히 14,304건인데 ‘휴대폰케이스’ 구문 검색은 7,131건에서 0건으로 줄었습니다. 토크나이저가 복합어 원형을 여러 위치에 걸친 토큰으로 내더라도 [색인할 때는 positionLength를 무시합니다](https://www.elastic.co/docs/manage-data/data-store/text-analysis/token-graphs). 두 분석기에서 ‘휴대폰’과 ‘케이스’의 위치가 어떻게 다른지 확인하세요. 양쪽을 모두 `mixed`로 두면 같은 구문이 7,131건 나왔습니다. 검색 분석기를 바꾸기 전에 부분어와 구문을 함께 시험하는 이유입니다.
 
-[ECH 9.6.0에서 토큰을 다시 확인했습니다](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/nori). 상품군 14개와 검색어 2개를 두 번 분석했습니다. 분석기 순서를 뒤집어도 네 가지 토큰 배열은 같았습니다. ‘휴대폰케이스’를 따로 분석하자 ‘케이스’가 `mixed`에서는 위치 2, `none`에서는 위치 1에 나왔습니다. standard는 ‘스마트폰’과 ‘휴대폰케이스’를 각각 한 토큰으로 남겼습니다. 이 결과는 분석 단계의 관측이라 9.5.7의 검색 건수 칸은 미확인으로 남겼습니다.
+[ECH 9.6.0에서 토큰을 다시 확인했습니다](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/nori). 상품군 14개와 검색어 2개를 두 번 분석했습니다. 분석기 순서를 뒤집어도 네 가지 토큰 배열은 같았습니다. ‘휴대폰케이스’를 따로 분석하자 ‘케이스’가 `mixed`에서는 위치 2, `none`에서는 위치 1에 나왔습니다. standard는 ‘스마트폰’과 ‘휴대폰케이스’를 각각 한 토큰으로 남겼습니다. 이 결과는 분석 단계의 관측이라 9.5.7의 검색 건수 칸은 미확인으로 남겼습니다.
 
 ## 품사 필터와 기본 stoptags
 
@@ -383,7 +383,7 @@ PUT catalog-v1
 
 ## 판단 기준
 
-Nori 토크나이저만으로 ‘가곡역’을 분석하면 `none`은 ‘가곡역’, `discard`는 ‘가곡’과 ‘역’, `mixed`는 세 토큰을 모두 냈습니다. 품사 필터를 거친 최종 검색 결과와 구분해야 합니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+Nori 토크나이저만으로 ‘가곡역’을 분석하면 `none`은 ‘가곡역’, `discard`는 ‘가곡’과 ‘역’, `mixed`는 세 토큰을 모두 냈습니다. 품사 필터를 거친 최종 검색 결과와 구분해야 합니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

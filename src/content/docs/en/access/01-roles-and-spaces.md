@@ -157,7 +157,7 @@ Visible document-field pairs rose from two to eight. If that exceeds your intend
 
 ## Decision guide
 
-With the limited role, the account read one of two documents. Adding unrestricted read access to the same index exposed both. This test varied index privileges only. It did not change Kibana spaces. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+With the limited role, the account read one of two documents. Adding unrestricted read access to the same index exposed both. This test varied index privileges only. It did not change Kibana spaces. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

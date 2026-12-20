@@ -300,7 +300,7 @@ Elastic Stack 9.6부터 Agent Builder에서 대화로 anomaly detection job을 �
 2. **실시간 전환 전**에는 시험 구간의 원본 건수와 [작업 통계](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-job-stats)의 입력·처리 건수를 대조합니다. 필드 누락과 순서 오류가 0이어도 수집 전에 빠진 이벤트는 알 수 없습니다. 최근 데이터가 계속 들어오는지 확인하고, 입력이 끊겼다면 전환을 보류합니다.
 3. **정리 전**에는 이번에 만든 시험 작업과 datafeed ID를 실시간 작업 ID와 대조합니다. `ml-agent-scratch`는 시험 작업을 모으는 그룹입니다. 같은 그룹의 다른 시험을 지우지 않도록 이번에 승인한 ID만 정리합니다.
 
-2026년 12월 14일 ECH 9.6.0 시험 뒤 작업과 대화를 삭제했습니다. [12월 20일 같은 실험 접두어로 조회한 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/operating-loop/results/agent-recheck.json)는 0건이었습니다. 당시 처리 건수와 점수는 현재 통계로 재확인할 수 없습니다. 다음 시험에서는 정리 전에 대상 기간, 승인한 ID, 작업 통계와 비교할 원본 건수를 함께 저장하세요.
+2026년 12월 14일 ECH 9.6.0 시험 뒤 작업과 대화를 삭제했습니다. [12월 20일 같은 실험 접두어로 조회한 결과](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/anomaly-detection/operating-loop/results/agent-recheck.json)는 0건이었습니다. 당시 처리 건수와 점수는 현재 통계로 재확인할 수 없습니다. 다음 시험에서는 정리 전에 대상 기간, 승인한 ID, 작업 통계와 비교할 원본 건수를 함께 저장하세요.
 
 <span id="미판정이-섞이면-어떤-비율을-봐야-할까"></span>
 

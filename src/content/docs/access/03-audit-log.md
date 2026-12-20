@@ -42,7 +42,7 @@ sidebar:
 
 Elasticsearch의 `access_granted`는 해당 작업을 수행할 권한이 있었다는 뜻입니다. Kibana에서 대시보드 같은 저장 객체를 읽은 기록과 대조해도 어떤 문서가 검색 응답에 포함됐는지는 알 수 없습니다. 특정 문서가 반환됐는지 확인하려면 같은 요청의 응답에서 문서 ID를 대조하세요. 응답에 포함됐더라도 사용자가 화면에서 읽었다는 증거는 별도로 필요합니다.
 
-[별도 시험](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/correlation)에서는 Elasticsearch 9.6.0 trial 단일 노드에 문서 7건을 넣었습니다. ID 0을 찾으면 한 건, 없는 ID 9를 찾으면 0건이었습니다. 두 검색 모두 허용 이벤트가 두 건씩 남았습니다. 요청 순서를 뒤집어도 같았습니다. 이 숫자는 샤드가 하나인 이번 구성에서 관측한 값입니다.
+[별도 시험](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/correlation)에서는 Elasticsearch 9.6.0 trial 단일 노드에 문서 7건을 넣었습니다. ID 0을 찾으면 한 건, 없는 ID 9를 찾으면 0건이었습니다. 두 검색 모두 허용 이벤트가 두 건씩 남았습니다. 요청 순서를 뒤집어도 같았습니다. 이 숫자는 샤드가 하나인 이번 구성에서 관측한 값입니다.
 
 ## 켜는 방법
 

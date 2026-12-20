@@ -10,7 +10,7 @@ sidebar:
 A Classic rule and a Universal Alerting rule both open an alert for the same event. Only one sends a message. In the 9.6.0 test, we checked alert state separately from the action policy governing delivery.
 
 :::note[Scope]
-- Measured twice on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The first test compares Classic and Universal Alerting side by side. The [second experiment](#second-experiment), from 08:29, covers frequency, severity conditions, `resolve` and watchdog rules. Times in the text and screenshots are UTC. The official documentation was rechecked the same day.
+- We ran two different experiments on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The first test compares Classic and Universal Alerting side by side. The [second experiment](#second-experiment), from 08:29, covers frequency, severity conditions, `resolve` and watchdog rules. Times in the text and screenshots are UTC. We rechecked the setup requirements and policy execution history against the documentation on December 20, 2026.
 - Universal Alerting is GA from Elastic Stack 9.6. It was experimental in 9.5 and changed a lot in 9.6. Recheck any settings you built on 9.5 against the 9.6 documentation.
 - On Elastic Stack, sending notifications with Universal Alerting requires an Enterprise license ([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)). Using rules and rule events alone is a separate matter.
 - The Classic Alerting design is in [01. Silence you can trust](../01-trustworthy-alerting/). Code and results for the first test are in [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting), and for the second experiment in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
@@ -216,19 +216,21 @@ These are the minutes at which the workflow received notifications. `i` marks an
 | `rep1` Every evaluation | Every minute from 31 to 39, 40i | Every minute from 31 to 37, 39 to 46 and 51 to 56, 57i |
 | `pst3` repeat 3 min | 31, 35, 39, 40i | 31, 35, 39, 43, 46, 50, 54, 57i |
 
-- The 3-minute repeat came at 4-minute intervals most of the time. The only 3-minute gap was 43 to 46 on `beta`, and the other services looked the same. The dispatcher runs every minute and checks whether 3 minutes have passed since the last notification. I read this as runs that fell a few seconds short of 3 minutes being skipped. When you choose a repeat interval, assume it can stretch by one dispatcher cycle.
-- A status change was sent right away, regardless of the interval. `delta` got an active notification at 39 and an inactive one a minute later at 40.
-- Every evaluation sends on every rule run. `delta` was open for 9 minutes and got 10 notifications.
-- At 08:54 the dispatcher ran twice, 6 seconds apart, at 08:54:38 and 08:54:44 (event log). All three policies that had something to send in that minute sent the same notifications again. `rep1` sent 4 at 08:54:41 and 4 more at 08:54:46, `int3` 4 at 08:54:43 and 08:54:49, and `pst3` 3 at 08:54:44 and 08:54:51. I changed no settings at that time, and I could not find out why it ran twice (unverified). The table above is per minute, so it hides the duplicates. I think it is safer to build the receiving workflow on the assumption that the same notification can arrive twice.
-- Notify per Alert did not allow At most once every…. The API returned 400 (`Strategy "time_interval" is not valid for grouping mode "per_alert"`), and the UI offered three choices for Alert: On status change, On status change + repeat at interval, and Every evaluation. At most once every… appeared only for Group and Digest. The [Action policy reference](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference) says At most once every… is available for Alert too (checked December 14, 2026). On 9.6.0, use repeat at interval to notify again per alert.
+- We set `pst3` to repeat every 3 minutes. For `beta` the active notifications at 08:43, 08:46, 08:50 and 08:54 were 3, 4 and 4 minutes apart on the minute clock. Without the original timestamps we cannot tell why the gaps varied.
+- For `delta`, `pst3` recorded active at 08:39 and inactive at 08:40. A status change triggered a notification before 3 minutes had elapsed. Under `rep1`, 9 minutes had active entries and 1 had an inactive entry.
+- The [reference](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference) lists `At most once every…` for Alert. In this ECH 9.6.0 test, combining `per_alert` and `time_interval` returned HTTP 400. We used Group for a per-service limit. For periodic reminders about an individual alert, test `On status change + repeat at interval`.
+
+**Did the same notification arrive twice in one minute?** In the [receipt summary](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json), counting minutes with a `rep1` receipt separately for each service gives 19 + 22 + 19 + 10 + 20 = 90. There are 97 `notified` records. The [collection query](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/08-results.console) uses [`VALUES`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/values) to collect distinct values. The saved table retains only minutes, and the dispatch totals have no recorded end time. We cannot classify the difference of 7 as duplicates.
+
+[Two synthetic receipt logs](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/notifications.py) give these same totals with either 4 or 8 receipts at 08:54, even assuming one receipt per call and identical time windows. To check for duplicates, align the start and end times and match the policy, execution ID, alert ID and status to individual receipts. Recovery of the same alert is a new state transition.
 
 ### Recovery notifications in a group
 
-`int3` grouped by `data.service.name` and sent at most once every 3 minutes. Active notifications went to `alpha`, `beta` and `gamma` at 46, 50 and 54, and to `eps`, whose alert I had snoozed until 08:50, at 50 and 54. Each service got its own group, with one alert in it each time. Here too the 3-minute setting turned into 4-minute gaps. At 54 all four services got two notifications because of the duplicate run above.
+We configured `int3` to group by `data.service.name` and send at most once every 3 minutes. The active entries for `alpha`, `beta` and `gamma` fall in minutes 46, 50 and 54. For `eps`, snoozed until 08:50, they fall in minutes 50 and 54.
 
-When the four services recovered together at 08:57, this policy sent a single notification. `.alert-actions` has 19 `fire` records (one per alert) and 16 `notified` records (one per workflow call) for this policy. Both count 15 for active notifications, including the 4 duplicates, and the difference of 3 comes from this recovery notification. The four recovered alerts went out in one workflow call. The `groupKey` in the payload was `{"data.service.name": null}`, and `data` was empty for all four alerts. I take this to mean that recovery events carry no `data`, so they all fell into one group whose value is null.
+At 08:57 the rule recorded recovery for four services. The `int3` minute table has one inactive marker. A [group policy](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference) can bundle alerts with the same field value into one workflow call. The summary lacks the individual payloads needed to identify the members of a particular group.
 
-A grouped policy sends recovery notifications for several alerts at once, without the service name. If you need recoveries per service, split them per alert in the workflow, or receive recoveries through a separate per-alert policy.
+If each service has a recovery ticket, test whether the payload preserves a key linking each alert to its incident. Leave unmatched tickets open and try reconciling them with individual recovery notifications.
 
 ### A policy that selects by severity
 
@@ -279,7 +281,7 @@ I summed the policy counts in `alert_actions_counts_since_0829` from the [second
 | `notified` | 1 + 16 + 36 + 97 | 150 workflow calls |
 | Throttled `suppress` | 23 + 32 + 74 | 129 suppressions, excluding other reasons such as acknowledgement |
 
-The difference of three came from `int3` grouping four recovery alerts into one call. Subtracting the two counts cannot establish delivery failures. Check receipts in the target system.
+The entire difference comes from `int3`, with 19 `fire` and 16 `notified` records. One group of four alerts would explain a difference of 3. So would three groups of two. You need individual receipts to identify delivery failures or attribute the difference to a particular recovery.
 
 [Execution history](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/review-action-policy-execution-history) counts dispatcher runs per policy. The summary lacks the individual dispatcher records and the unmatched total for that window. I did not derive a ratio between the two logs. In a [separate local test](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json), all ten unmatched records came from `notes-96-ua-ignore`. See [how to investigate suppressions](../03-silencing/).
 
@@ -288,10 +290,10 @@ The difference of three came from `int3` grouping four recovery alerts into one 
 This is the order I use, based on this test.
 
 1. Sort your Classic rules by rule type. Split them into rules you can move to ES|QL, rules that only record and never notify (signal candidates), and rules to keep in Classic (those that depend on a rule type's own features, such as the Anomaly Detection rule).
-2. Create the workflow and connector first, and run the workflow manually to confirm that the receiving side gets it. Then create the action policy, and the rule last. In the other order, the first notification goes missing as it did in the test.
+2. Create the workflow and connector first, and run the workflow manually to confirm that the receiving side gets it. Then create the action policy, and the rule last. Starting the rule before its delivery path is ready can cost you the first notification.
 3. Run the new rule next to the Classic rule. Put `.rule-events` and the Classic `.alerts-*` on the same time range and compare when alerts open and close. The alert delay numbers differ by one, as in the table above.
 4. Check Policy history or the event log for Failed and `unmatched`. Create the problem state on purpose at least once and confirm that the open notification arrives. If you pass the test on recovery notifications alone, you miss the problem this test found.
-5. If a long-running alert needs to be notified again, use `On status change + repeat at interval` with Notify per Alert. On 9.6.0, `At most once every…` was available only for Group and Digest. The interval can run about a minute longer than the setting. If you send critical alerts through their own policy, recovery notifications do not come through that path, so add a policy that receives recoveries ([Notifying again](#notifying-again), [A policy that selects by severity](#a-policy-that-selects-by-severity)).
+5. For reminders about a long-running alert, test `On status change + repeat at interval` with Notify per Alert. Compare the configured interval with receipt times. If you send critical alerts through their own policy, add a policy that receives recoveries ([Notifying again](#notifying-again), [A policy that selects by severity](#a-policy-that-selects-by-severity)).
 6. Once checked, disable the Classic rule.
 
 Rules, action policies and workflows run with API keys ([overview](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)). If the creator's privileges change or the key becomes invalid, it shows up as Failed with `missing_api_key`. API key management for Classic rules is in [Change management 05](../../change/05-kibana-objects/#rules-and-api-keys). In these tests too, Kibana created internal API keys when I created the rules and the policies.
@@ -328,7 +330,7 @@ If volume is high, separate [state changes](https://www.elastic.co/docs/explore-
 
 **Run both rules against the same incident before switching.**
 
-Matching states can yield different notification counts under different action policies. Retire the old rule only after checking what recipients received through an outage and recovery.
+Two rules with different transition settings produced four and two receipts per group on the same input. Match each transition to a receipt in the same time window, including the point when reporting stops and resumes. Keep the old rule active if you cannot verify the required notifications.
 
 </aside>
 
@@ -340,7 +342,7 @@ Matching states can yield different notification counts under different action p
 | Data where a gap can close the alert | `resolve`. For example a queue length, where empty is normal. The close leaves a `no_data` record, so you can tell it from a recovery |
 | A condition that needs no notification | `kind: signal` |
 | Why didn't the notification arrive? | Check Failed and Throttled in the alert's Policy history. If no policy picked it up, check `unmatched` in the event log |
-| How do I notify again for a long-running alert? | `on_status_change` does not notify again. Use repeat at interval per Alert, and `At most once every…` for Group and Digest |
+| How do I notify again for a long-running alert? | Set `On status change + repeat at interval` per Alert and check reminders and recovery notifications separately |
 | What if I send only critical alerts separately? | Recovery events carry no severity, so that policy never sends the close. Add a policy that receives recoveries |
 | How do I get told about an ingest gap? | A rule that reads `no_data` from `.rule-events`. It notifies once and closes after the lookback |
 | What do I check after moving? | That the open notification actually arrives. Recovery notifications alone are not enough |

@@ -412,7 +412,7 @@ GET lab-logs/_search
 
 ## 판단 기준
 
-A팀만 고르는 `should`는 ID `a` 한 건을 찾았습니다. 두 문서 모두 통과하는 `exists` 필터를 더하자 `a`와 `b`가 나왔습니다. `minimum_should_match: 1`을 지정하면 다시 `a`만 남았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+A팀만 고르는 `should`는 ID `a` 한 건을 찾았습니다. 두 문서 모두 통과하는 `exists` 필터를 더하자 `a`와 `b`가 나왔습니다. `minimum_should_match: 1`을 지정하면 다시 `a`만 남았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

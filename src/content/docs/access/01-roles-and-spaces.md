@@ -162,7 +162,7 @@ Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에
 
 ## 판단 기준 요약
 
-제한된 역할만 쓴 계정은 두 문서 중 하나만 읽었습니다. 같은 index에 제한 없는 읽기 역할을 더하자 두 문서가 모두 보였습니다. 이 비교는 index 권한만 시험했습니다. Kibana 공간은 바꾸지 않았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+제한된 역할만 쓴 계정은 두 문서 중 하나만 읽었습니다. 같은 index에 제한 없는 읽기 역할을 더하자 두 문서가 모두 보였습니다. 이 비교는 index 권한만 시험했습니다. Kibana 공간은 바꾸지 않았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

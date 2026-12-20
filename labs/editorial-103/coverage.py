@@ -105,7 +105,7 @@ def inspect():
                            for u in re.findall(r'!\[[^\]]*\]\(([^)]+)\)',text)])
         if refs[0]!=refs[1]:
             # These language-specific notes point to the exact same primary observations.
-            link='https://github.com/Munsik/engineering-notes/blob/main/labs/editorial-103/esql-limits/'
+            link='https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/'
             require(refs[0]-refs[1]=={link+'README.ko.md'} and refs[1]-refs[0]=={link+'README.md'},
                     ('source set',slug,refs[0]^refs[1]))
             for name in ('README.ko.md','README.md'):

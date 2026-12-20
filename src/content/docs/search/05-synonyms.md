@@ -17,7 +17,7 @@ sidebar:
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/synonyms)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - 본문의 Dev Tools 요청은 [`labs/search/console/05-synonyms.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
 - analyzer 구성은 [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고, search analyzer에만 synonym을 붙였습니다.
-- 로컬 Elasticsearch 9.6.0 환경에서 동의어 20개를 반영하고 다시 불러오는 시간도 두 차례 확인했습니다.
+- 로컬 Elasticsearch 9.6.0에서 동의어 20개의 일괄 반영을 두 차례 확인했습니다. 2026년 12월 20일에는 별도로 요청 캐시를 우회하는 조건을 추가해 두 번 시험했습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -159,19 +159,27 @@ PUT _synonyms/lab-syn-b/r2
 { "synonyms": "갤럭시, galaxy" }
 ```
 
-응답은 78ms 만에 돌아왔고, `reload_analyzers_details`에 이 set을 쓰는 index의 `ko_search`가 reload됐다고 나왔습니다. 재색인 없이 `match: galaxy`가 갤럭시 문서를 찾았습니다.
+[실험 B](https://github.com/Munsik/engineering-notes/blob/main/labs/search/synonyms/results/exp_b.json)의 응답에서 `ko_search`가 규칙을 다시 읽은 것을 확인했습니다. 그런데 `galaxy`로 조회한 `_count`는 변경 전후 모두 0건이었습니다. 분석기가 바뀌었는데도 같은 건수가 나온 이유를 확인하기 위해 조회 방법을 바꿨습니다.
 
-### 바꾼 직후 같은 요청이 옛 결과를 돌려준다
+<span id="바꾼-직후-같은-요청이-옛-결과를-돌려준다"></span>
 
-이 실험에서 한 가지 함정을 발견했습니다. rule을 넣기 전에 보냈던 것과 똑같은 `_count` 요청을 다시 보내면 계속 0건이 나왔습니다. `size: 10`인 `_search`는 1건을 찾았습니다.
+### 동의어를 바꿨는데 건수가 그대로라면
 
-| 요청 | rule 추가 직후 | request cache 삭제 후 |
-| --- | --- | --- |
-| `_count`(rule 추가 전과 같은 본문) | 0건 | 1건 |
+[별도 실험 H](https://github.com/Munsik/engineering-notes/blob/main/labs/search/synonyms/results/exp_h.json)에서는 ECH 9.5.5에서 규칙을 추가한 직후 이전과 같은 `_count` 요청은 0건, `size: 10` 검색은 1건을 반환했습니다. 이때 캐시 적중 횟수는 1에서 2로 늘었고 실패 횟수는 1로 유지됐습니다. 요청 캐시를 비운 뒤 `_count`도 1건이 됐습니다.
+
+캐시만 우회하면 어떻게 될까요? [9.6.0에서 두 번 더 확인했습니다](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/synonym-cache). 매번 새 컨테이너에서 primary 하나에 `laptop` 문서 한 건을 넣고 `notebook`을 검색했습니다. 자동 새로 고침은 끄고 문서를 넣을 때 한 번만 새로 고쳤습니다. Nori의 영향을 분리하려고 standard 토크나이저를 썼습니다. 아래는 `laptop, notebook`을 추가한 직후 같은 순서로 실행한 결과입니다.
+
+| 요청 | 1회차 | 2회차 |
+| --- | ---: | ---: |
+| 앞서 실행한 `_count` | 0건 | 0건 |
+| 앞서 실행한 `_search`, `size: 0` | 0건 | 0건 |
+| 같은 `size: 0` 검색에 `request_cache=false` 지정 | 1건 | 1건 |
 | `_search`, `size: 10` | 1건 | 1건 |
+| 요청 캐시를 비운 뒤 `_count`와 `size: 0` 재실행 | 각각 1건 | 각각 1건 |
 
-`_count`와 `size: 0` 요청은 shard request cache에 들어갑니다. cache 키는 요청 본문이고, 무효화는 refresh로 내용이 바뀔 때 일어납니다([Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)). rule을 추가한 직후 같은 `_count`를 보내면 index의 request cache `hit_count`가 1 올라갔습니다(ECH 9.5.5에서 재현). search analyzer가 reload돼도 요청 본문과 index 내용은 그대로라 cache에 남은 옛 결과를 돌려줬습니다. 소스에도 같은 내용이 있습니다. search analyzer를 다시 읽는 `MapperService.reloadSearchAnalyzers`에 "cache를 비워야 한다"는 TODO 주석과 함께 [elasticsearch#66722](https://github.com/elastic/elasticsearch/issues/66722)가 걸려 있습니다(9.5.5 기준).
-결과 건수나 facet 집계를 `size: 0` 요청으로 따로 받는 검색 화면이라면, synonym을 바꾼 뒤 그 index의 request cache를 지웁니다.
+두 회차 모두 첫 두 요청에서 캐시 적중 횟수가 2에서 3, 4로 늘었습니다. 우회한 검색은 적중 횟수가 4인 채로 기존 문서를 찾았습니다. 이 조건에서는 이전 결과가 캐시에 남아 있었습니다. 얼마나 오래 남는지는 측정하지 않았습니다.
+
+[기본 설정](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)에서 `size: 0` 검색은 캐시 대상이 될 수 있습니다. `now`를 쓰는 질의는 대부분 캐시되지 않습니다. 같은 질의를 캐시 없이 보내 결과를 비교하세요. [분석기 재로딩 안내](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers)에 따라 해당 인덱스의 요청 캐시를 비운 뒤 원래 요청으로 다시 확인하세요.
 
 ```console
 POST catalog/_cache/clear?request=true
@@ -317,14 +325,14 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 
 ## 판단 기준
 
-영문 한 건으로 규칙 교체만 분리해 봤습니다. `laptop`의 동의어를 `notebook`에서 `portable`로 바꾸자 재색인 없이 새 표현은 검색됐고 기존 표현은 빠졌습니다. 원래 단어는 계속 검색됐습니다. 한국어 형태소 처리는 별도로 시험해야 합니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+영문 한 건으로 규칙 교체만 분리해 봤습니다. `laptop`의 동의어를 `notebook`에서 `portable`로 바꾸자 재색인 없이 새 표현은 검색됐고 기존 표현은 빠졌습니다. 원래 단어는 계속 검색됐습니다. 한국어 형태소 처리는 별도로 시험해야 합니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
 **동의어를 추가할 때는 새로 찾을 표현과 그대로 유지할 질의를 함께 시험하세요.**
 
-Nori가 만든 토큰이 예상과 다르면 등록한 규칙이 적용되지 않을 수 있습니다. 분석 결과가 맞는데 검색이 그대로라면 캐시 영향도 확인하세요.
+규칙을 교체하니 새 표현으로는 문서를 찾았지만 이전 표현으로는 찾지 못했습니다. Nori가 만든 토큰을 확인한 뒤 `size: 0` 검색을 캐시 사용 여부만 바꿔 비교하세요. 캐시를 우회할 때만 결과가 맞으면 해당 인덱스의 요청 캐시를 비우고 다시 조회하세요. 기존 필수 질의가 계속 실패하면 배포를 멈추세요.
 
 </aside>
 

@@ -112,11 +112,11 @@ On December 20, 2026, I used a fresh Elasticsearch 9.6.0 Basic node on Rancher D
 | 20 | 5,000 | 80 | 38,551 | 24,059 |
 | 1 | 5,000 | 4 | 55,197 | 23,007 |
 
-Each configuration stored all 20,000 documents without errors and matched the expected primary bulk count. The ranking at 5,000 documents reversed again. One run per order cannot establish the cause. The rate divides 20,000 by the sum of curl request times in seconds, excluding gaps and the final refresh. The input and timer differ from the 9.5.5 study, so the two studies cannot measure a version speedup. [Code and observations](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/bulk)
+Each configuration stored all 20,000 documents without errors and matched the expected primary bulk count. The ranking at 5,000 documents reversed again. One run per order cannot establish the cause. The rate divides 20,000 by the sum of curl request times in seconds, excluding gaps and the final refresh. The input and timer differ from the 9.5.5 study, so the two studies cannot measure a version speedup. [Code and observations](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/bulk)
 
 ### Distributing writes across three ECH nodes
 
-Containers in a single VM share CPU and storage. I used the [two-container trial](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/distribution) to verify placement. For performance I used [three hot nodes on ECH 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/ech). I discarded a warm-up that lost access to a shard during a deployment and started over on fresh indices after the cluster returned to green.
+Containers in a single VM share CPU and storage. I used the [two-container trial](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/distribution) to verify placement. For performance I used [three hot nodes on ECH 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/ech). I discarded a warm-up that lost access to a shard during a deployment and started over on fresh indices after the cluster returned to green.
 
 Each target allowed one shard per node and had zero replicas. I reindexed the same 20,000 synthetic documents into one or three primaries. I fixed `_reindex` at three slices and a source batch size of 500. After one warm-up per condition, the order was 1→3, 3→1, 3→1, 1→3.
 
@@ -131,7 +131,7 @@ A separate direct `_bulk` request added 5,000 documents per index. Each request 
 
 ### Does the result hold when the same node goes second?
 
-In the [follow-up](https://github.com/Munsik/engineering-notes/blob/main/labs/editorial-103/ech/crossover.json), I increased the input to 100,000 documents. Each node hosted the single primary twice, once going first and once going second. Each run used a fresh index. With three primaries, each node held one.
+In the [follow-up](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/ech/crossover.json), I increased the input to 100,000 documents. Each node hosted the single primary twice, once going first and once going second. Each run used a fresh index. With three primaries, each node held one.
 
 | Single primary on | Order | One primary (ms) | Three primaries (ms) |
 | --- | --- | ---: | ---: |

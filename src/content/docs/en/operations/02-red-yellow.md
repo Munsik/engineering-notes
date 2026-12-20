@@ -99,7 +99,7 @@ If you lose the node that held a primary and there is no replica, the options ar
 
 ## Decision guide
 
-A single node served the document while health was yellow with one replica requested. Setting replicas to zero turned health green without adding a copy. Color alone cannot establish availability during maintenance. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+A single node served the document while health was yellow with one replica requested. Setting replicas to zero turned health green without adding a copy. Color alone cannot establish availability during maintenance. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

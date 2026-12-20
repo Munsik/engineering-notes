@@ -323,7 +323,7 @@ Agent 운영 전반은 [수집 08](../../ingest/08-fleet-at-scale/)에 있습니
 
 ## 판단 기준 요약
 
-`code`를 숫자에서 문자열로 바꾸는 시험에서 새 template과 pipeline을 저장한 뒤 `pending`을 쓰면 HTTP 400이 나왔습니다. 쓰기 별칭을 rollover한 뒤 같은 입력은 HTTP 201로 저장됐습니다. 이전 문서와 새 문서를 함께 읽는 query도 별도로 점검해야 합니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+`code`를 숫자에서 문자열로 바꾸는 시험에서 새 template과 pipeline을 저장한 뒤 `pending`을 쓰면 HTTP 400이 나왔습니다. 쓰기 별칭을 rollover한 뒤 같은 입력은 HTTP 201로 저장됐습니다. 이전 문서와 새 문서를 함께 읽는 query도 별도로 점검해야 합니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

@@ -134,7 +134,7 @@ Adding the create and first-write round trips narrows the gap to 1,131.46 / 1,03
 
 ## Decision guide
 
-With a field limit of 1 and only `x` mapped, adding `y` caused the write to fail. With `ignore_dynamic_beyond_limit` enabled, both values survived in the source, yet an `exists` query for `y` returned no hits. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+With a field limit of 1 and only `x` mapped, adding `y` caused the write to fail. With `ignore_dynamic_beyond_limit` enabled, both values survived in the source, yet an `exists` query for `y` returned no hits. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 In [two 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries), I set `ignore_above: 3` on a keyword and wrote four documents containing `abc`, `abcd`, `null` or no field. Only `abc` matched `exists`. Only the document with `abcd` recorded the field name in [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field). Monitoring that field alone misses nulls and absent fields.
 

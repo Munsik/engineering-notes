@@ -39,7 +39,7 @@ The two are enabled separately and recorded separately.
 
 Elasticsearch records `access_granted` when the user has permission to attempt the action. A Kibana saved object read can identify a dashboard, but neither event lists the documents returned by a search. To establish that a particular document was returned, match its ID to the response for that request. Even that does not establish that a person read it.
 
-In a [separate trial](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/correlation), I indexed seven documents on one Elasticsearch 9.6.0 trial node. ID 0 returned one hit and ID 9 returned none. Both searches produced two grant events each, even with the order reversed. This event count applies to the single-shard setup tested here.
+In a [separate trial](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/correlation), I indexed seven documents on one Elasticsearch 9.6.0 trial node. ID 0 returned one hit and ID 9 returned none. Both searches produced two grant events each, even with the order reversed. This event count applies to the single-shard setup tested here.
 
 ## How to enable it
 

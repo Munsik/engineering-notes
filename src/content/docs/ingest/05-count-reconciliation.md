@@ -321,7 +321,7 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 
 ## 판단 기준
 
-순번 1부터 10까지를 기대하고 문서 10건을 실제로 색인했습니다. ES|QL로 순번별 건수를 세니 고유 순번은 8개였고 4번은 3건이었습니다. 여기서는 누락과 중복을 입력에 넣었습니다. 전송 중에 실제로 잃은 양을 잰 값은 아닙니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+순번 1부터 10까지를 기대하고 문서 10건을 실제로 색인했습니다. ES|QL로 순번별 건수를 세니 고유 순번은 8개였고 4번은 3건이었습니다. 여기서는 누락과 중복을 입력에 넣었습니다. 전송 중에 실제로 잃은 양을 잰 값은 아닙니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

@@ -115,11 +115,11 @@ write thread pool rejection은 모든 조건에서 0이었습니다. 결과 원�
 | 20 | 5,000 | 80 | 38,551 | 24,059 |
 | 1 | 5,000 | 4 | 55,197 | 23,007 |
 
-모든 조건에서 오류 없이 20,000건이 저장됐고 primary의 bulk 작업 수는 예상과 일치했습니다. 5,000건 요청의 처리량 순위는 이번에도 바뀌었습니다. 순서별로 한 번씩만 실행해 원인을 특정할 수 없습니다. 초당 문서 수는 20,000을 각 요청의 curl 전송 시간 합계(초)로 나눈 값입니다. 요청 사이의 대기와 마지막 refresh는 제외했습니다. 9.5.5 실험과 입력과 타이머가 달라 버전 간 속도 비교에는 쓸 수 없습니다. [실험 코드와 회차별 관측값](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/bulk)
+모든 조건에서 오류 없이 20,000건이 저장됐고 primary의 bulk 작업 수는 예상과 일치했습니다. 5,000건 요청의 처리량 순위는 이번에도 바뀌었습니다. 순서별로 한 번씩만 실행해 원인을 특정할 수 없습니다. 초당 문서 수는 20,000을 각 요청의 curl 전송 시간 합계(초)로 나눈 값입니다. 요청 사이의 대기와 마지막 refresh는 제외했습니다. 9.5.5 실험과 입력과 타이머가 달라 버전 간 속도 비교에는 쓸 수 없습니다. [실험 코드와 회차별 관측값](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/bulk)
 
 ### ECH에서 세 노드로 쓰기를 나누면
 
-같은 VM에서 노드 수만 늘리면 CPU와 디스크를 공유합니다. [두 컨테이너 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/distribution)은 작업 위치만 확인하는 데 썼습니다. 성능 비교는 [ECH 9.6.0의 hot 노드 3대](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/ech)에서 진행했습니다. 배포 중 샤드가 빠진 예열은 폐기하고, 클러스터가 green으로 돌아온 뒤 새 인덱스로 다시 시작했습니다.
+같은 VM에서 노드 수만 늘리면 CPU와 디스크를 공유합니다. [두 컨테이너 실험](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/distribution)은 작업 위치만 확인하는 데 썼습니다. 성능 비교는 [ECH 9.6.0의 hot 노드 3대](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/ech)에서 진행했습니다. 배포 중 샤드가 빠진 예열은 폐기하고, 클러스터가 green으로 돌아온 뒤 새 인덱스로 다시 시작했습니다.
 
 primary 1개와 3개를 비교했습니다. 대상 인덱스는 노드당 샤드 한 개로 제한하고 복제본 없이 같은 합성 문서 20,000건을 재색인했습니다. `_reindex`에서 동시 슬라이스 3개, 읽기 단위 500건으로 고정하고 양쪽을 한 번씩 예열했습니다. 두 조건을 실행하는 순서는 1→3, 3→1, 3→1, 1→3입니다.
 
@@ -134,7 +134,7 @@ primary 1개와 3개를 비교했습니다. 대상 인덱스는 노드당 샤드
 
 ### 같은 노드에서 순서를 바꿔도 차이가 날까
 
-[후속 실험](https://github.com/Munsik/engineering-notes/blob/main/labs/editorial-103/ech/crossover.json)에서는 입력을 10만 건으로 늘렸습니다. 단일 primary를 노드 A, B, C에 차례로 배치하고 같은 노드에서 순서를 바꿔 한 번씩 더 비교했습니다. 매번 새 인덱스를 사용했습니다. primary 3개는 각 노드에 하나씩 배치했습니다.
+[후속 실험](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/ech/crossover.json)에서는 입력을 10만 건으로 늘렸습니다. 단일 primary를 노드 A, B, C에 차례로 배치하고 같은 노드에서 순서를 바꿔 한 번씩 더 비교했습니다. 매번 새 인덱스를 사용했습니다. primary 3개는 각 노드에 하나씩 배치했습니다.
 
 | 단일 primary 위치 | 실행 순서 | 1개 소요 시간(ms) | 3개 소요 시간(ms) |
 | --- | --- | ---: | ---: |

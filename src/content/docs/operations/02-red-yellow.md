@@ -102,7 +102,7 @@ primary를 가진 노드를 잃고 replica도 없으면 선택지는 아래 순�
 
 ## 판단 기준
 
-단일 노드에서 replica 1개를 요청하자 상태가 노란색이어도 문서를 읽었습니다. replica 설정을 0으로 줄이면 녹색이 됐지만 사본은 늘지 않았습니다. 색상만으로 정비 중 가용성을 보장할 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+단일 노드에서 replica 1개를 요청하자 상태가 노란색이어도 문서를 읽었습니다. replica 설정을 0으로 줄이면 녹색이 됐지만 사본은 늘지 않았습니다. 색상만으로 정비 중 가용성을 보장할 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

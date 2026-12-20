@@ -29,6 +29,10 @@ python3 -B labs/editorial-103/outcomes.py
 
 ### 검토 위치 찾기 / Locating the evidence
 
+전체 Git 이력이 있는 저장소에서 `python3 -B labs/editorial-103/references.py 8261b4abce6278db30227b168e53723195e7247f`를 실행하면 글의 `main` 경로는 이 PR의 기준 커밋에서, 고정 경로는 명시된 커밋에서 파일과 디렉터리 유형까지 확인한다. 기준 브랜치가 바뀌면 마지막 인자를 새 커밋 ID로 바꾼다. 링크 안의 절이나 주장의 타당성은 별도로 읽어야 한다.
+
+In a full clone, run the command above to check each `main` path at the supplied base commit and each pinned path at its own revision. Replace the argument when the base changes. It checks object types. Review section anchors and claims separately.
+
 `coverage.py --rows`는 글별로 한영 목차와 질문, 원전, 반론, 핵심 판단, 보안 검토표의 행 번호와 원고 해시를 CSV로 출력한다. 보안 검토 열은 보안 36편에만 적용한다. `--passages`는 표와 예제까지 포함해 비어 있지 않은 각 줄의 위치, 유형, 해시, 직접 링크를 JSONL로 출력한다. 코드 블록의 시작과 끝 표시는 제외한다. 출처와 문장이 함께 조회돼도 사실 확인이 끝났다는 뜻은 아니다.
 
 Use `coverage.py --rows` for CSV line references into the two collection indexes and the question, source, challenge, takeaway and security review sheets, plus the manuscript hashes. The security column applies to the 36 security articles. Use `--passages` for JSONL locations, types, hashes and direct links for each nonblank line including tables and examples, excluding fence delimiters. These are review locations. A matching link alone does not establish the claim.

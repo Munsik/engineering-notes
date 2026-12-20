@@ -295,7 +295,7 @@ stateDiagram-v2
 
 ## 판단 기준 요약
 
-자동 갱신을 끄고 문서 두 건을 썼습니다. ID로 첫 문서를 읽을 수 있을 때 검색은 0건이었고, 명시적으로 refresh한 뒤 2건이 나왔습니다. 이 시험으로 기본 설정의 지연 시간은 알 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+자동 갱신을 끄고 문서 두 건을 썼습니다. ID로 첫 문서를 읽을 수 있을 때 검색은 0건이었고, 명시적으로 refresh한 뒤 2건이 나왔습니다. 이 시험으로 기본 설정의 지연 시간은 알 수 없습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

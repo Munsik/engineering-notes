@@ -171,7 +171,7 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 
 ## 판단 기준
 
-숫자 필드에 pipeline이 `pending`을 넣자 문서 전체가 거절됐습니다. 반면 필드 한도를 넘긴 값을 무시하도록 한 별도 시험에서는 원문만 남고 그 필드로는 검색되지 않았습니다. 두 증상은 재처리 대상이 다릅니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+숫자 필드에 pipeline이 `pending`을 넣자 문서 전체가 거절됐습니다. 반면 필드 한도를 넘긴 값을 무시하도록 한 별도 시험에서는 원문만 남고 그 필드로는 검색되지 않았습니다. 두 증상은 재처리 대상이 다릅니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

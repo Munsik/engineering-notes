@@ -384,7 +384,7 @@ If Fleet Server stops, Agents keep sending data. Only management tasks such as p
 
 Does a graceful stop alone store the same log twice? I sent one message per sequence from 0 through 3,999 at a target of 500 events per second for eight seconds. Each trial used a fresh index. I counted **sequences in the messages** separately from **Elasticsearch document IDs**.
 
-Four controls with both receivers up and ten graceful stops all produced **4,000 documents from 4,000 messages**. The stop requests came 2.00 to 2.16 seconds after the start. In all ten stops Filebeat reported 4,130 output events and 130 failures. Despite retries, each sequence appeared once in storage.
+Four controls with both receivers up and ten graceful stops all produced **4,000 documents from 4,000 messages**. The stop requests came 2.00 to 2.16 seconds after the start. In all ten stops Filebeat reported 4,130 output events and 130 failures. Each sequence appeared once in storage. We rechecked the sender and storage ledgers for eight stops. Only the summaries recorded at the time remain for the other two.
 
 When can one sequence leave two documents? In a separate test, both receivers stayed up. I delayed only the acknowledgment of the first 130 events by five seconds. Filebeat waited three seconds. The first connection went to A and the next to B. Each condition ran twice, reversing order the second time.
 
@@ -394,9 +394,11 @@ When can one sequence leave two documents? In a separate test, both receivers st
 | Delayed reply, automatic IDs | 130 / 4,000 | 4,130 / 4,000 | 130 |
 | Delayed reply, stable IDs | 130 / 4,000 | 4,000 / 4,000 | 0 |
 
-In both rounds, sequences 0–129 processed by A also reached B. With automatic IDs, each pair had identical Filebeat timestamps and payloads but different paths and document IDs. **The delayed acknowledgment triggered a retry, and each write got a new document ID.** Reusing a stable ID with the `index` action in the same regular index left one document per event. Both receivers still processed the retries.
+In both delayed-acknowledgment runs, sequences 0–129 processed by A also reached B. With automatic IDs, each pair had identical Filebeat timestamps and payloads but different paths and document IDs. **The delayed acknowledgment triggered a retry, and each write got a new document ID.** Reusing a stable ID with the `index` action in the same regular index left one document per event. Both receivers still processed the retries.
 
-The stable key here was the entire 256-byte synthetic message, including its sequence. In production, include source and run boundaries so legitimate repetitions stay distinct. A data stream uses `create`, which can return a conflict for the same ID in the same target. After rollover the same ID can exist in different backing indices. [Delivery records and checks](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/delivery) · [Filebeat deduplication](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication) · [Index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)
+Gaps and repeats can coexist. Suppose you send 1, 2 and 3 once each, then find 1, 1 and 1 in storage. The totals match. Two sequences are missing (2 and 3), one sequence repeats (1), and it has two extra copies. Set aside any sequences outside the sender manifest for that run.
+
+The stable key here was the entire 256-byte synthetic message, including its sequence. In production, include source and run boundaries so legitimate repetitions stay distinct. A data stream uses `create`, which can return a conflict for the same ID in the same target. After rollover the same ID can exist in different backing indices. [Delivery records and checks](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/delivery) · [Filebeat deduplication](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication) · [Index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)
 
 The older 8,000 EPS trials were separate. Of 64,000 sequences, 48,298 / 53,475 arrived with both targets up and 38,520 / 50,063 during a stop. The 40,120 / 51,663 stored documents in the stop trials included 1,600 sequences seen twice in each run. These results cannot establish behavior during a crash or persistent queue durability.
 
@@ -409,7 +411,7 @@ The older 8,000 EPS trials were separate. Of 64,000 sequences, 48,298 / 53,475 a
 
 **Reconcile the sender manifest with stored sequences before stopping the next collector.**
 
-Ten graceful stops produced no repeated sequences. Delaying the first acknowledgment left two documents for each of 130 events with automatic IDs and one each with a stable key. Once the queue drains, count missing and repeated sequences separately. Pause the rollout and locate a replay source for gaps. For repeats alone, compare acknowledgment timing and document keys.
+Ten graceful stops produced no repeated sequences. Delaying the first acknowledgment left two documents for each of 130 events with automatic IDs and one each with a stable key. After the queue drains, count sent sequence numbers missing from storage separately from those stored more than once. Pause the rollout and locate a replay source for gaps. For repeats alone, compare acknowledgment timing and document keys.
 
 </aside>
 

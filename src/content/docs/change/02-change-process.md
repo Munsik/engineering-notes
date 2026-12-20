@@ -200,7 +200,7 @@ failure store는 9.1에서 GA가 됐고, 9.2부터 `logs-*-*` 패턴의 새 data
 
 ## 판단 기준 요약
 
-새 template을 저장해도 현재 index의 숫자 mapping은 남았습니다. pipeline이 문자열을 쓰기 시작하자 rollover 전에 적재가 거절됐고, rollover 뒤 같은 입력이 저장됐습니다. 관찰은 변환을 바꾼 직후부터 필요했습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+새 template을 저장해도 현재 index의 숫자 mapping은 남았습니다. pipeline이 문자열을 쓰기 시작하자 rollover 전에 적재가 거절됐고, rollover 뒤 같은 입력이 저장됐습니다. 관찰은 변환을 바꾼 직후부터 필요했습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

@@ -222,7 +222,7 @@ dynamic 기본 mapping(`text` + `.keyword`)으로 넣은 index에서 확인했�
 
 반환 행 수가 같아도 네 열만 남기자 응답이 428KB에서 124KB로 줄었습니다. 행 수를 늘리기 전에 호출하는 쪽에서 실제로 필요한 열부터 확인하세요.
 
-일반 `FROM` 질의에서 [Elasticsearch 9.5.7](https://github.com/elastic/elasticsearch/blob/v9.5.7/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/analysis/AnalyzerSettings.java#L21-L51)은 `LIMIT`을 생략할 때의 기본값(1,000행)과 상한(10,000행)을 따로 둡니다. [격리된 9.6.0 환경에서 두 번](https://github.com/Munsik/engineering-notes/blob/main/labs/editorial-103/esql-limits/README.ko.md) 정렬된 10,003행을 요청했습니다. 두 번 모두 10,000행만 받았고 상한만 높이자 10,003행을 모두 받았습니다. 그래도 `LIMIT`을 생략하면 1,000행이었습니다. 응답이 커지면 직렬화 비용도 커질 수 있습니다. 시계열 집계의 별도 설정은 [LIMIT 문서](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit)에서 확인하세요.
+일반 `FROM` 질의에서 [Elasticsearch 9.5.7](https://github.com/elastic/elasticsearch/blob/v9.5.7/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/analysis/AnalyzerSettings.java#L21-L51)은 `LIMIT`을 생략할 때의 기본값(1,000행)과 상한(10,000행)을 따로 둡니다. [격리된 9.6.0 환경에서 두 번](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.ko.md) 정렬된 10,003행을 요청했습니다. 두 번 모두 10,000행만 받았고 상한만 높이자 10,003행을 모두 받았습니다. 그래도 `LIMIT`을 생략하면 1,000행이었습니다. 응답이 커지면 직렬화 비용도 커질 수 있습니다. 시계열 집계의 별도 설정은 [LIMIT 문서](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit)에서 확인하세요.
 
 ### 조건부 집계: CASE 대 집계별 WHERE
 

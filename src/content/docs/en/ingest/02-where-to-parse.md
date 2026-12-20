@@ -166,7 +166,7 @@ Recovery reached 100% while all 60 historical failures remained both times. Chec
 
 ## Decision guide
 
-A pipeline writing `pending` into a numeric field caused the whole document to fail. In a separate test, ignoring fields beyond the mapping limit preserved the source but left the extra field unsearchable. The two failures call for different replay sets. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+A pipeline writing `pending` into a numeric field caused the whole document to fail. In a separate test, ignoring fields beyond the mapping limit preserved the source but left the extra field unsearchable. The two failures call for different replay sets. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

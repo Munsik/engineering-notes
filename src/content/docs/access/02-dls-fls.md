@@ -129,7 +129,7 @@ FROM logs-app-*
 
 ## 판단 기준 요약
 
-두 문서에 각각 `team`과 `private`을 넣었습니다. 제한된 역할로는 A팀 문서의 `team`만 보였고, 같은 index의 읽기 역할을 더하자 두 팀 모두 `private`까지 보였습니다. 이 비교에서는 응답 시간을 평가하지 않았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+두 문서에 각각 `team`과 `private`을 넣었습니다. 제한된 역할로는 A팀 문서의 `team`만 보였고, 같은 index의 읽기 역할을 더하자 두 팀 모두 `private`까지 보였습니다. 이 비교에서는 응답 시간을 평가하지 않았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

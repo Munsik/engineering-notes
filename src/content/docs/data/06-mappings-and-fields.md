@@ -139,7 +139,7 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 
 ## 판단 기준
 
-필드 한도를 1로 두고 `x`만 매핑한 뒤 `y`도 보냈습니다. 기본 처리에서는 문서가 거절됐습니다. `ignore_dynamic_beyond_limit`을 켜자 두 값이 원문에 남았지만 `exists`로 `y`를 찾은 결과는 0건이었습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+필드 한도를 1로 두고 `x`만 매핑한 뒤 `y`도 보냈습니다. 기본 처리에서는 문서가 거절됐습니다. `ignore_dynamic_beyond_limit`을 켜자 두 값이 원문에 남았지만 `exists`로 `y`를 찾은 결과는 0건이었습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 검색되지 않는 이유도 구별해야 합니다. [9.6.0에서 두 번](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries) `keyword`에 `ignore_above: 3`을 두고 `abc`, `abcd`, `null`, 필드가 없는 문서를 하나씩 넣었습니다. `exists`는 `abc`만 찾았습니다. [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)에는 `abcd`가 들어간 문서에서만 해당 필드명이 남았습니다. `_ignored`만 세면 값이 비거나 처음부터 빠진 경우를 놓칩니다.
 

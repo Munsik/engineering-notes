@@ -13,7 +13,7 @@ sidebar:
 Classic 룰과 Universal Alerting 룰이 같은 사건을 열었는데 한쪽에서만 메시지가 왔습니다. 9.6.0 시험 환경에서 룰이 만든 경보와 알림 동작을 정하는 정책(action policy)을 따로 대조했습니다.
 
 :::note[기준]
-- Elastic Cloud Hosted 9.6.0에서 2026년 12월 14일에 두 번 실측했습니다. 첫 실험은 Classic과 나란히 돌린 비교이고, [두 번째 실험](#두-번째-실험)은 08:29부터 frequency, severity 조건, `resolve`, 감시 rule을 본 것입니다. 본문과 캡처의 시각은 UTC입니다. 공식 문서는 같은 날 다시 확인했습니다.
+- Elastic Cloud Hosted 9.6.0에서 2026년 12월 14일에 서로 다른 두 실험을 했습니다. 첫 실험은 Classic과 나란히 돌린 비교이고, [두 번째 실험](#두-번째-실험)은 08:29부터 frequency, severity 조건, `resolve`, 감시 rule을 본 것입니다. 본문과 캡처의 시각은 UTC입니다. 2026년 12월 20일에 설정 조건과 정책별 실행 이력을 공식 문서와 다시 대조했습니다.
 - Universal Alerting은 Elastic Stack 9.6부터 GA입니다. 9.5에서는 experimental이었고 9.6에서 크게 바뀌었습니다. 9.5에서 만든 설정은 9.6 문서 기준으로 다시 확인해야 합니다.
 - Elastic Stack에서 Universal Alerting으로 알림을 보내려면 Enterprise license가 필요합니다([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)). rule과 rule event만 쓰는 것은 이 조건과 별개입니다.
 - Classic Alerting 쪽 설계는 [01. 조용한 실패 막기](../01-trustworthy-alerting/)에 있습니다. 첫 실험의 코드와 결과는 [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting)에, 두 번째 실험은 [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)에 있습니다.
@@ -221,19 +221,21 @@ workflow가 받은 알림의 시각(분)입니다. `i`가 붙은 것은 inactive
 | `rep1` Every evaluation | 31부터 39까지 매분, 40i | 31부터 37까지, 39부터 46까지, 51부터 56까지 매분, 57i |
 | `pst3` repeat 3분 | 31, 35, 39, 40i | 31, 35, 39, 43, 46, 50, 54, 57i |
 
-- repeat 3분은 대부분 4분 간격이었습니다. 3분 간격은 `beta`의 43에서 46 한 번뿐이었고, 다른 서비스도 같았습니다. dispatcher가 1분마다 돌면서 마지막 알림 뒤 3분이 지났는지 보는데, 몇 초 차이로 3분에 못 미친 실행을 넘긴 것으로 봅니다. 다시 알리는 간격은 설정 값보다 dispatcher 주기 하나만큼 길어질 수 있다고 보고 정합니다.
-- status가 바뀌면 간격과 상관없이 보냈습니다. `delta`는 39분에 active 알림을 받고 1분 뒤 40분에 inactive 알림을 받았습니다.
-- Every evaluation은 rule 실행마다 보냅니다. 9분 열린 `delta`에 알림이 10건 갔습니다.
-- 08:54에는 dispatcher가 08:54:38과 08:54:44, 6초 간격으로 두 번 돌았습니다(event log). 그 분에 보낼 알림이 있던 세 policy가 모두 같은 알림을 한 번 더 보냈습니다. `rep1`은 4건씩 08:54:41과 08:54:46에, `int3`는 4건씩 08:54:43과 08:54:49에, `pst3`는 3건씩 08:54:44와 08:54:51에 갔습니다. 이 시각에 바꾼 설정은 없었고, 왜 두 번 돌았는지는 확인하지 못했습니다(확인 필요). 위 표는 분 단위라 이 중복이 드러나지 않습니다. 받는 쪽 workflow는 같은 알림이 두 번 올 수 있다고 보고 만드는 것이 안전하다고 봅니다.
-- Notify per Alert에서는 At most once every…를 쓸 수 없었습니다. API는 400(`Strategy "time_interval" is not valid for grouping mode "per_alert"`)을 돌려줬고, UI의 Alert 선택지는 On status change, On status change + repeat at interval, Every evaluation 세 가지였습니다. At most once every…는 Group과 Digest에서만 나왔습니다. [Action policy reference](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference)는 Alert에서도 At most once every…를 고를 수 있다고 적고 있습니다(2026년 12월 14일 확인). 9.6.0에서 alert마다 다시 알리려면 repeat at interval을 씁니다.
+- `pst3`의 반복 간격은 3분으로 설정했습니다. `beta`의 active 알림은 08:43과 08:46에 이어 08:50과 08:54에 기록됐습니다. 분 단위로 보면 간격이 3분, 4분, 4분입니다. 초 단위 실행 시각이 없어 간격이 달라진 원인을 이 표에서 읽을 수는 없습니다.
+- `delta`는 `pst3`에서 08:39에 active, 08:40에 inactive로 기록됐습니다. 상태가 바뀌자 3분이 지나기 전에 알림이 왔습니다. `rep1`에서는 active가 기록된 분이 9개, inactive가 기록된 분이 1개였습니다.
+- [공식 문서](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference)는 Alert에도 `At most once every…`를 제시합니다. 이 실험의 ECH 9.6.0에서는 `per_alert`와 `time_interval`을 함께 지정하자 HTTP 400이 돌아왔습니다. 서비스별 제한은 Group으로 설정했습니다. 개별 alert를 주기적으로 다시 알릴 때는 `On status change + repeat at interval`로 시험하세요.
+
+**같은 분에 같은 알림이 두 번 왔을까요?** [수신 요약](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json)에서 `rep1`의 서비스별 수신 분을 세면 19 + 22 + 19 + 10 + 20 = 90입니다. `notified`는 97건입니다. [수집 쿼리](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/08-results.console)는 수신 시각을 [`VALUES`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/values)로 모아 같은 값을 하나로 합칩니다. 저장한 표에는 분까지만 남았고 발송 집계에는 종료 시각이 없습니다. 차이 7건을 중복으로 셀 수 없습니다.
+
+[가상 수신 기록 두 개](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/notifications.py)를 만들어 보니 같은 구간에 호출마다 한 번씩 받았다고 가정해도 08:54에 4건을 받은 경우와 8건을 받은 경우 모두 위 숫자가 나왔습니다. 중복을 판정하려면 시작과 종료 시각을 맞추고 정책, 실행 ID, alert ID와 상태를 수신처의 개별 기록에 연결하세요. 같은 alert의 회복 알림은 새 상태 전환입니다.
 
 ### Group으로 묶은 회복 알림
 
-`int3`는 `data.service.name`별로 묶어 3분에 한 번까지 보내게 했습니다. active 알림은 `alpha`, `beta`, `gamma`에 46, 50, 54분에 갔고, 08:50까지 alert를 snooze해 둔 `eps`에는 50, 54분에 갔습니다. 서비스마다 묶음 하나로, 한 번에 alert 하나씩 들어 있었습니다. 여기서도 3분 설정이 4분 간격이 됐습니다. 54분에는 앞 절의 중복 때문에 네 서비스 모두 두 번씩 받았습니다.
+`int3`는 `data.service.name`별로 묶어 3분에 한 번까지 보내도록 설정했습니다. `alpha`, `beta`, `gamma`는 46, 50, 54분에 active 알림이 기록됐습니다. 08:50까지 알림을 잠시 멈춘 `eps`는 50, 54분에 기록됐습니다.
 
-08:57에 네 서비스가 함께 회복됐을 때 이 policy가 보낸 알림은 한 건이었습니다. `.alert-actions`에는 이 policy로 `fire`(alert마다 남는 기록)가 19건, `notified`(workflow 호출마다 남는 기록)가 16건 남았습니다. active는 중복 4건을 포함해 둘 다 15건이고, 차이 3건이 이 회복 알림에서 나왔습니다. 회복 alert 네 개가 workflow 호출 한 번으로 묶였습니다. workflow가 받은 payload의 `groupKey`는 `{"data.service.name": null}`이었고, 네 alert 모두 `data`가 비어 있었습니다. 회복 event에는 `data`가 없어서 group 값이 null인 한 그룹으로 모인 것으로 봅니다.
+08:57에 네 서비스의 룰이 회복됐습니다. `int3`의 분 단위 표에는 inactive 표시가 하나 있습니다. [그룹 정책](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference)은 같은 필드 값을 가진 alert를 묶어 워크플로를 호출할 수 있습니다. 개별 수신 본문이 없어 여기서 어떤 alert가 한 묶음이었는지는 확인할 수 없습니다.
 
-Group으로 묶은 policy의 회복 알림은 서비스 이름 없이 여러 alert가 한 번에 옵니다. 회복을 서비스별로 받아야 하면 workflow에서 alert마다 나눠 처리하거나, 회복은 Alert 단위 policy로 따로 받습니다.
+서비스마다 복구 티켓을 닫아야 한다면 수신 본문에서 alert별로 원래 사건과 연결할 키가 남는지 시험하세요. 연결되지 않는 티켓은 자동으로 닫지 말고 개별 alert 단위로 회복 알림을 받아 다시 대조하세요.
 
 ### severity로 고른 policy
 
@@ -284,7 +286,7 @@ PUT kbn:/api/alerting/v2/rules/notes-96-ua2-meta-nodata
 | `notified` | 1 + 16 + 36 + 97 | 150건, workflow 호출 단위 |
 | `suppress` 중 throttled | 23 + 32 + 74 | 129건, ack 등 다른 억제 사유 제외 |
 
-세 건 차이는 `int3`에서 회복 alert 네 개를 한 번의 호출로 묶었을 때 생겼습니다. 이 차이로 전달 실패 건수를 계산할 수 없습니다. 실제 수신 여부는 대상 시스템의 기록과 대조합니다.
+차이는 모두 `int3`에서 나왔습니다. `fire` 19건과 `notified` 16건입니다. 네 alert를 한 번에 보냈다면 차이가 3건이 되지만, 두 개씩 세 번 묶어도 차이는 같습니다. 3건이 누락됐다고 판단하거나 특정 회복 알림에 차이를 귀속하려면 개별 수신 기록이 필요합니다.
 
 [실행 이력](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/review-action-policy-execution-history)은 정책별 dispatcher 실행 단위입니다. 같은 구간의 실행별 원본과 `unmatched` 합계는 요약에 없어 두 기록의 비율을 계산하지 않았습니다. [별도 로컬 시험](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)에서는 `unmatched` 10건이 모두 `notes-96-ua-ignore`에서 나왔습니다. [억제 사유 확인](../03-silencing/)으로 이어집니다.
 
@@ -293,10 +295,10 @@ PUT kbn:/api/alerting/v2/rules/notes-96-ua2-meta-nodata
 아래는 이번 실측을 바탕으로 제가 쓰는 순서입니다.
 
 1. Classic rule 목록을 rule type별로 나눕니다. ES|QL로 옮길 수 있는 rule, 알림 없이 기록만 하는 rule(signal 후보), Classic에 남길 rule(Anomaly Detection rule처럼 rule type 고유의 기능에 기대는 것)로 나눕니다.
-2. workflow와 connector를 먼저 만들고 수동 실행으로 받는 쪽까지 확인합니다. 그다음 action policy, 마지막에 rule을 만듭니다. 순서가 바뀌면 실측처럼 첫 알림이 빠집니다.
+2. workflow와 connector를 먼저 만들고 수동 실행으로 받는 쪽까지 확인합니다. 그다음 action policy, 마지막에 rule을 만듭니다. 수신 경로가 준비되기 전에 룰을 켜면 첫 알림을 놓칠 수 있습니다.
 3. 새 rule을 Classic rule과 나란히 돌립니다. `.rule-events`와 Classic의 `.alerts-*`를 같은 시간 범위로 놓고 alert가 열리고 닫히는 시각을 비교합니다. alert delay 숫자는 위 표처럼 하나 차이가 납니다.
 4. Policy history나 event log에서 Failed와 `unmatched`가 없는지 봅니다. 문제가 생긴 상태를 한 번은 일부러 만들어 open 알림까지 받아 봅니다. 회복 알림만 보고 통과시키면 이번 실측의 문제를 놓칩니다.
-5. 오래 열려 있는 alert를 다시 알려야 하면 Notify per Alert에서는 `On status change + repeat at interval`을 씁니다. 9.6.0에서 `At most once every…`는 Group과 Digest에만 있었습니다. 간격은 설정보다 1분쯤 길어질 수 있습니다. critical만 따로 보내는 policy를 두면 회복 알림은 그 경로로 오지 않으니 회복을 받는 policy를 함께 둡니다([다시 알리기](#다시-알리기), [severity로 고른 policy](#severity로-고른-policy)).
+5. 오래 열린 alert를 다시 알려야 하면 Notify per Alert에서 `On status change + repeat at interval`을 시험합니다. 설정한 간격과 실제 수신 간격을 비교합니다. critical만 따로 보내는 policy를 두면 회복 알림은 그 경로로 오지 않으니 회복을 받는 policy를 함께 둡니다([다시 알리기](#다시-알리기), [severity로 고른 policy](#severity로-고른-policy)).
 6. 확인이 끝난 Classic rule을 끕니다.
 
 rule, action policy, workflow는 API key로 실행됩니다([overview](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)). 만든 사람의 권한이 바뀌거나 key가 무효가 되면 Failed의 `missing_api_key`로 나타납니다. Classic rule의 API key 관리는 [변경 관리 05](../../change/05-kibana-objects/#rule과-api-key)에 있습니다. 이번 실험에서도 rule과 policy를 만들 때 Kibana가 내부 API key를 만들었습니다.
@@ -333,7 +335,7 @@ Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 
 
 **새 룰로 전환하기 전에 같은 사건으로 두 룰을 나란히 실행하세요.**
 
-상태가 맞아도 action policy에 따라 통지 횟수는 달라집니다. 수집이 끊겼다가 돌아온 구간의 수신 기록까지 맞아야 기존 룰을 끌 수 있습니다.
+같은 입력에 상태 전환 설정을 다르게 적용한 두 룰에서 그룹별 수신 기록이 각각 네 건과 두 건이었습니다. 수집이 끊겼다가 복구되는 구간까지 같은 시간 범위로 놓고, 룰의 상태 전환마다 수신처에 어떤 기록이 남았는지 대조하세요. 필요한 통지를 확인할 수 없다면 기존 룰을 유지하세요.
 
 </aside>
 
@@ -345,7 +347,7 @@ Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 
 | 끊기면 닫혀도 되는 데이터면 | `resolve`. 큐 길이처럼 비면 정상인 경우. 닫힐 때 `no_data`가 남아 회복과 구분됩니다 |
 | 알릴 필요가 없는 조건이면 | `kind: signal` |
 | 알림이 왜 안 왔나 | alert의 Policy history에서 Failed, Throttled를 보고, policy에 걸리지 않았으면 event log의 `unmatched`를 봅니다 |
-| 오래 열린 alert를 다시 알리려면 | `on_status_change`는 다시 알리지 않습니다. Alert 단위는 repeat at interval, Group과 Digest는 `At most once every…`를 씁니다 |
+| 오래 열린 alert를 다시 알리려면 | Alert 단위로 `On status change + repeat at interval`을 설정하고 반복 알림과 회복 알림을 각각 대조합니다 |
 | critical만 따로 보내면 | 회복 event에는 severity가 없어 그 policy로는 닫힘이 오지 않습니다. 회복을 받는 policy를 함께 둡니다 |
 | 수집 단절을 알리려면 | `.rule-events`의 `no_data`를 읽는 rule. 한 번 알리고 lookback이 지나면 닫힙니다 |
 | 옮긴 뒤 무엇을 확인하나 | open 알림까지 실제로 받는지. 회복 알림만으로는 부족합니다 |

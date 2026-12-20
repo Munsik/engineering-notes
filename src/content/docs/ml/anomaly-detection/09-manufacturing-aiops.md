@@ -179,7 +179,7 @@ emit(Math.round(v * 100.0));
 GET metrics-system.memory-*/_mapping/field/system.memory.actual.used.pct
 ```
 
-- **표시가 81에서 82로 바뀌어도 실제 사용률이 1%p 오른 것은 아닙니다.** [Elasticsearch 9.6.0에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/rounding). 같은 입력 `0.8144`와 `0.8145`를 `double`에서 정수 백분율로 바꾸면 둘 다 81입니다. 배율이 1,000인 `scaled_float`에서는 문서 값이 각각 0.814와 0.815가 돼 81과 82로 갈렸습니다. 실제 차이는 0.01%p입니다.
+- **표시가 81에서 82로 바뀌어도 실제 사용률이 1%p 오른 것은 아닙니다.** [Elasticsearch 9.6.0에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/rounding). 같은 입력 `0.8144`와 `0.8145`를 `double`에서 정수 백분율로 바꾸면 둘 다 81입니다. 배율이 1,000인 `scaled_float`에서는 문서 값이 각각 0.814와 0.815가 돼 81과 82로 갈렸습니다. 실제 차이는 0.01%p입니다.
 - 0.8123과 0.8132는 차이가 0.09%p로 더 크지만 둘 다 81로 보였습니다. 작은 변화가 중요한 설비라면 원래 정밀도를 유지해 분석하고 화면에서만 반올림하세요. 이 시험으로 [결과 필터](#결과-필터)의 오탐 감소 효과나 이상 점수 변화를 판단할 수는 없습니다.
 - metric function은 double로 바꿀 수 없는 값만 무시하므로, `long` runtime field도 그대로 분석됩니다([metric functions](https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions)).
 

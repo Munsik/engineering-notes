@@ -117,7 +117,7 @@ I also tested indexing with `mixed` and searching with `discard` or `none`.
 
 With `mixed` at index time, switching the search analyzer from `discard` to `none` kept the 폰 count at 14,304 but took the phrase 휴대폰케이스 from 7,131 hits to zero. The tokenizer can emit the original word across multiple positions. [Indexing ignores its positionLength](https://www.elastic.co/docs/manage-data/data-store/text-analysis/token-graphs). Examine the positions of 휴대폰 and 케이스 on both sides. With `mixed` on both sides, the same phrase returned 7,131 hits. Test a partial word and a phrase before changing the search analyzer.
 
-[ECH 9.6.0 token check](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/nori). I analyzed 14 categories and two queries twice, reversing the analyzer order. All four token sequences repeated. For 휴대폰케이스, a separate check put 케이스 at position 2 with `mixed` and 1 with `none`. The standard analyzer kept 스마트폰 and 휴대폰케이스 whole. This check measured tokens. The 9.5.7 document count remains unknown.
+[ECH 9.6.0 token check](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/nori). I analyzed 14 categories and two queries twice, reversing the analyzer order. All four token sequences repeated. For 휴대폰케이스, a separate check put 케이스 at position 2 with `mixed` and 1 with `none`. The standard analyzer kept 스마트폰 and 휴대폰케이스 whole. This check measured tokens. The 9.5.7 document count remains unknown.
 
 ## The part-of-speech filter and default stoptags
 
@@ -382,7 +382,7 @@ Title inverted-index bytes from `_disk_usage` were 961,063 / 960,742 for discard
 
 ## Decision guide
 
-For 가곡역, the Nori tokenizer alone emitted 가곡역 in `none` mode, 가곡 and 역 in `discard` mode, and all three tokens in `mixed` mode. A part-of-speech filter can change what reaches the query. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+For 가곡역, the Nori tokenizer alone emitted 가곡역 in `none` mode, 가곡 and 역 in `discard` mode, and all three tokens in `mixed` mode. A part-of-speech filter can change what reaches the query. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

@@ -176,7 +176,7 @@ emit(Math.round(v * 100.0));
 GET metrics-system.memory-*/_mapping/field/system.memory.actual.used.pct
 ```
 
-- **A change from 81 to 82 on screen can represent much less than a percentage point.** In [two Elasticsearch 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/rounding), `0.8144` and `0.8145` both rounded to 81 percent from a `double`. With a scaling factor of 1,000, the `scaled_float` doc values were 0.814 and 0.815. They rounded to 81 and 82 even though the inputs differed by only 0.01 percentage points.
+- **A change from 81 to 82 on screen can represent much less than a percentage point.** In [two Elasticsearch 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/rounding), `0.8144` and `0.8145` both rounded to 81 percent from a `double`. With a scaling factor of 1,000, the `scaled_float` doc values were 0.814 and 0.815. They rounded to 81 and 82 even though the inputs differed by only 0.01 percentage points.
 - A larger difference of 0.09 percentage points between 0.8123 and 0.8132 left both at 81. If small changes matter for a machine, retain the original precision for analysis and round only for display. This test did not measure anomaly scores or how many false positives the [result filters](#result-filters) prevent.
 - Metric functions only ignore values that cannot be converted to double, so a `long` runtime field is analyzed as is ([metric functions](https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions)).
 

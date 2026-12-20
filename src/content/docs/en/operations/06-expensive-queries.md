@@ -59,7 +59,7 @@ A search on a keyword field that is not indexed and only has doc values is also 
 | `index.max_terms_count` | 65,536 | Number of terms in a terms query | Index setting |
 | `index.max_regex_length` | 1,000 | Length of the value in regexp and prefix queries | Index setting |
 | `search.max_open_scroll_context` | 500 | Concurrently open scrolls | Yes |
-| [`esql.query.result_truncation_max_size`](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit) | 10,000 | Upper limit for ordinary ES\|QL `FROM` queries. [Raising it alone](https://github.com/Munsik/engineering-notes/blob/main/labs/editorial-103/esql-limits/README.md) leaves the implicit limit unchanged. | Yes |
+| [`esql.query.result_truncation_max_size`](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit) | 10,000 | Upper limit for ordinary ES\|QL `FROM` queries. [Raising it alone](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.md) leaves the implicit limit unchanged. | Yes |
 
 Sources: [Search settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings), [Index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules), [The search API](https://www.elastic.co/docs/solutions/search/the-search-api#search-timeout), [ES|QL limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations).
 
@@ -193,7 +193,7 @@ On a single 9.6.0 node I fetched three records with identical timestamps, one pe
 
 ## Decision guide
 
-With a result window of 1, requesting one hit succeeded and requesting two returned HTTP 400. This checks enforcement only. It cannot size a production limit or estimate aggregation cost. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+With a result window of 1, requesting one hit succeeded and requesting two returned HTTP 400. This checks enforcement only. It cannot size a production limit or estimate aggregation cost. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

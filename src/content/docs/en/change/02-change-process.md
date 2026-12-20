@@ -197,7 +197,7 @@ When the change is done, add the results to the plan: actual time taken, what di
 
 ## Decision guide
 
-The current index kept its numeric mapping after the template changed. As soon as the pipeline emitted text, indexing failed before rollover. The same input succeeded after rollover. Monitoring had to start with the pipeline change. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+The current index kept its numeric mapping after the template changed. As soon as the pipeline emitted text, indexing failed before rollover. The same input succeeded after rollover. Monitoring had to start with the pipeline change. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

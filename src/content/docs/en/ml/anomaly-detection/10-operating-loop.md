@@ -293,7 +293,7 @@ A useful historical result can hide a silent feed. I make three decisions before
 2. **Before going live**, compare source counts for the test interval with input and processed counts in the [job statistics](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-job-stats). Zero missing fields and zero out-of-order timestamps cannot tell you whether events were lost upstream. Defer the switch if fresh data has stopped arriving.
 3. **Before cleanup**, compare the test job and datafeed IDs from this run with the real-time IDs. Other tests can share the `ml-agent-scratch` group. Remove only the IDs approved for this run.
 
-I deleted the jobs and conversation after the December 14, 2026 test on ECH 9.6.0. [Checking the same test prefix on December 20](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/operating-loop/results/agent-recheck.json) returned zero jobs. Current statistics cannot confirm the original counts or scores. Before cleaning up the next test, save the time range, approved IDs, job statistics and corresponding source counts together.
+I deleted the jobs and conversation after the December 14, 2026 test on ECH 9.6.0. [Checking the same test prefix on December 20](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/anomaly-detection/operating-loop/results/agent-recheck.json) returned zero jobs. Current statistics cannot confirm the original counts or scores. Before cleaning up the next test, save the time range, approved IDs, job statistics and corresponding source counts together.
 
 <span id="which-denominator-handles-unresolved-alerts"></span>
 

@@ -43,7 +43,7 @@ sidebar:
 | 로그가 갑자기 끊김, 커널 로그에 `Out of memory: Killed process` | OS OOM killer | `dmesg -T`, `journalctl -k` |
 | 로그 끝부분에 긴 GC, 응답 없음 뒤 재시작 | GC가 heap을 회수하지 못해 멈춤 | GC 로그, 모니터링의 heap 그래프 |
 
-Linux Bash 5.2.37에서 [별도의 셸 두 개](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/exit-status.sh)를 띄워 하나는 직접 `exit 143`으로 종료하고 다른 하나는 자신에게 SIGTERM을 보냈습니다. 두 번 반복해도 부모 셸에서 읽은 값은 모두 143이었습니다. 코드만 보고 Elasticsearch가 어떤 신호를 받았다고 단정할 수 없습니다. heap dump 기본 위치는 [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings)에 있습니다.
+Linux Bash 5.2.37에서 [별도의 셸 두 개](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/operations/exit-status.sh)를 띄워 하나는 직접 `exit 143`으로 종료하고 다른 하나는 자신에게 SIGTERM을 보냈습니다. 두 번 반복해도 부모 셸에서 읽은 값은 모두 143이었습니다. 코드만 보고 Elasticsearch가 어떤 신호를 받았다고 단정할 수 없습니다. heap dump 기본 위치는 [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings)에 있습니다.
 
 커널이 프로세스를 종료했다면 종료 시점의 호스트 여유 메모리와 컨테이너 한도를 확인합니다. heap 이외에 쓰인 메모리와 같은 한도를 공유한 다른 프로세스도 함께 보세요. 종료된 프로세스가 메모리 압박을 일으켰다고 단정할 수 없습니다.
 

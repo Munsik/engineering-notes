@@ -40,7 +40,7 @@ Source: [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-s
 | Log stops abruptly, `Out of memory: Killed process` in the kernel log | OS OOM killer | `dmesg -T`, `journalctl -k` |
 | Long GC pauses and no response at the end of the log, then a restart | GC could not reclaim heap and the node stalled | GC log, heap graph in monitoring |
 
-In [two runs on Linux with Bash 5.2.37](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/exit-status.sh), one child shell exited explicitly with `exit 143` and another sent itself SIGTERM. The parent saw 143 in both cases on both runs. The exit code alone cannot establish what signal Elasticsearch received. The default heap dump location is in [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings).
+In [two runs on Linux with Bash 5.2.37](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/operations/exit-status.sh), one child shell exited explicitly with `exit 143` and another sent itself SIGTERM. The parent saw 143 in both cases on both runs. The exit code alone cannot establish what signal Elasticsearch received. The default heap dump location is in [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings).
 
 If the kernel killed the process, check host memory pressure and the container limit at that time. Include memory outside the heap and other processes sharing the limit. The process selected for termination may have been a bystander.
 

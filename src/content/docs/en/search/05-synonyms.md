@@ -14,7 +14,7 @@ A product indexed as 노트북 should also match 랩탑. Do you need to reindex?
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). Test code and results are in [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/synonyms). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
 - The Dev Tools requests in this article are collected in [`labs/search/console/05-synonyms.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console). I ran all of them on ECH 9.5.5.
 - The analyzer is the [recommended setup from 04](../04-korean-analysis/#recommended-setup), with synonyms added only to the search analyzer.
-- Follow-up on Elasticsearch 9.6.0 (local) covered time to update and reload 20 synonym rules.
+- Two local trials on Elasticsearch 9.6.0 covered batch updates of 20 rules. On December 20, 2026 we ran two separate trials with a cache bypass control.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -156,19 +156,27 @@ PUT _synonyms/lab-syn-b/r2
 { "synonyms": "갤럭시, galaxy" }
 ```
 
-The response came back in 78ms, and `reload_analyzers_details` showed that `ko_search` was reloaded on the index using this set. Without a reindex, `match: galaxy` found the Galaxy document.
+In [experiment B](https://github.com/Munsik/engineering-notes/blob/main/labs/search/synonyms/results/exp_b.json) the response confirmed that `ko_search` reloaded. Yet `_count` for `galaxy` returned 0 both before and after the update. To understand why the count stayed the same, we varied how we queried the index.
 
-### Right after a change, the same request returns old results
+<span id="right-after-a-change-the-same-request-returns-old-results"></span>
 
-This test turned up a trap. Sending exactly the same `_count` request as before the rule was added kept returning 0. A `_search` with `size: 10` found 1.
+### When adding a synonym leaves the count unchanged
 
-| Request | Right after adding the rule | After clearing the request cache |
-| --- | --- | --- |
-| `_count` (same body as before the rule) | 0 | 1 |
-| `_search`, `size: 10` | 1 | 1 |
+In [experiment H](https://github.com/Munsik/engineering-notes/blob/main/labs/search/synonyms/results/exp_h.json) on ECH 9.5.5, repeating the previous `_count` immediately after the update returned 0 while a `size: 10` search found 1 document. Cache hits rose from 1 to 2 and misses stayed at 1. After clearing the request cache, `_count` returned 1 too.
 
-`_count` and `size: 0` requests go into the shard request cache. The cache key is the request body, and invalidation happens when a refresh changes the content ([Shard request cache](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)). Sending the same `_count` right after adding the rule raised the index's request cache `hit_count` by one (reproduced on ECH 9.5.5). Reloading the search analyzer changes neither the request body nor the index content, so the old result in the cache came back. The source says the same thing. `MapperService.reloadSearchAnalyzers`, which reloads search analyzers, has a TODO comment saying it should bust the cache, linked to [elasticsearch#66722](https://github.com/elastic/elasticsearch/issues/66722) (as of 9.5.5).
-If your search page fetches result counts or facet aggregations in separate `size: 0` requests, clear that index's request cache after changing synonyms.
+What happens if we bypass the cache? We [ran two more trials on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/synonym-cache). Each fresh container held one primary and one document containing `laptop`. We searched for `notebook`. We disabled periodic refreshes and refreshed only on insert. The standard tokenizer kept Nori out of the test. We ran these requests in order immediately after adding `laptop, notebook`.
+
+| Request | Run 1 | Run 2 |
+| --- | ---: | ---: |
+| Repeat `_count` | 0 | 0 |
+| Repeat `_search` with `size: 0` | 0 | 0 |
+| Same `size: 0` search with `request_cache=false` | 1 | 1 |
+| `_search` with `size: 10` | 1 | 1 |
+| Repeat `_count` and `size: 0` after clearing the request cache | 1 each | 1 each |
+
+In both trials, the first two requests raised the hit counter from 2 to 3 and then 4. Bypassing the cache found the match while the counter stayed at 4. The cache retained the old result in this setup. We did not measure how long it would persist.
+
+By [default](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache), `size: 0` searches can be cached. Most queries that use `now` cannot. Compare the same query with caching disabled. Follow the [analyzer reload guidance](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers) to clear the affected index’s request cache, then retry the original request.
 
 ```console
 POST catalog/_cache/clear?request=true
@@ -314,14 +322,14 @@ For `모델3` the `model` token was absent before the batch reload. Favor indivi
 
 ## Decision guide
 
-One English document isolated the rule change. Replacing `notebook` with `portable` as a synonym of `laptop` added the new match and lost the old one without reindexing. The original term still matched. Korean tokenization needs a separate test. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103)
+One English document isolated the rule change. Replacing `notebook` with `portable` as a synonym of `laptop` added the new match and lost the old one without reindexing. The original term still matched. Korean tokenization needs a separate test. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
 **Test a new synonym alongside queries that should remain unchanged.**
 
-Unexpected Nori tokens can prevent the rule from matching. If analysis looks right but results stay the same, check for cached responses.
+After a rule replacement, the new expression matched but the previous one stopped matching. Check the Nori tokens, then repeat the same `size: 0` search with and without caching. If only the bypass gives the expected result, clear the index’s request cache and retest. Hold the release if a required query still fails.
 
 </aside>
 
