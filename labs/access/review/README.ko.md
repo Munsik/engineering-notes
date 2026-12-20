@@ -18,3 +18,15 @@ python3 -B labs/access/replay.py
 python3 -B labs/access/review/run.py new-review-runs
 python3 -B labs/access/review/check.py new-review-runs
 ```
+
+## 독해 점검
+
+[언어별로 다섯 문항](read.py)을 새로 만들었다. 한 번에 본문 한 절과 질문 하나만 주고 정답, 다른 언어와 이전 문답은 제외했다. 로컬 Ollama의 gemma4:31b가 각 판단과 이유를 답했다. [첫 시험](first-read.jsonl)에서 10건 중 9건이 기준과 일치했다. 영문에서는 예시 문서 번호를 요청을 특정하지 않은 다른 검색에 적용했다. 두 실험 요청과 조사 대상을 한영 양쪽에서 구분한 뒤 [같은 문항으로 재시험](reader.jsonl)했을 때는 10건이 일치했다. 사람의 초독 이해율은 측정하지 않았다. 원본에는 입력과 모델의 해시가 함께 있다.
+
+전체 이력을 받은 저장소에서 첫 명령은 두 시점의 원고와 응답을 대조한다. 두 번째는 현재 원고로 재시험 입력을 확인한다. 마지막 명령만 로컬 모델을 다시 호출하므로 새 파일을 지정한다.
+
+```sh
+python3 -B labs/access/review/read.py --history
+python3 -B labs/access/review/read.py
+python3 -B labs/access/review/read.py new-answers.jsonl
+```

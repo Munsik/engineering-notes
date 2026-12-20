@@ -65,3 +65,22 @@ for n in (1, 2):
     assert all(s==200 for _,s in prior["expiry"][:-1])
     assert prior["expiry"][-1] == [[3.079,401],[3.099,401]][n-1]
     print(n, "archived role, service account and polling results verified")
+
+# Earlier ticket fixtures had no salary. Check the original denominators separately.
+from collections import Counter
+archive = json.loads((HERE/"../../field-validation/access.json").read_text())
+assert len(archive["cases"]) == 8 and len(archive["audit"]) == 32
+assert {v["name"] for v in archive["cases"]} == {f"enfv-{r}-{a}{b}" for r in (1,2) for a in (0,1) for b in (0,1)}
+for case in archive["cases"]:
+    name = case["name"]
+    dls, fls = map(int, name[-2:])
+    assert (case["read"],case["write"],case["retry"]) == (200,403,401) and case["invalidated"]
+    assert sorted(h["ticket"] for h in case["hits"]) == (["0","2"] if dls else ["0","1","2","3"])
+    for hit in case["hits"]:
+        i = int(hit["ticket"])
+        assert hit == {k:v for k,v in DOCS[i].items() if k!="salary" and (not fls or k!="contact")}
+    events = [e for e in archive["audit"] if e["opaque_id"]==name]
+    assert Counter((e["event.action"],e["action"]) for e in events) == Counter([
+        ("access_granted","indices:data/read/search"),("access_granted","indices:data/read/search[phase/query]"),
+        ("access_denied","indices:data/write/index"),("anonymous_access_denied",None)])
+print("Archived fixture: 8 ticket checks and 32 audit events")

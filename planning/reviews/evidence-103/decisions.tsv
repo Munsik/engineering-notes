@@ -47,3 +47,8 @@ search/10-rag-evaluation.md	C14,C15,C16,C27	E	수동 정답과 인용 근거 라
 search/11-agent-traces.md	C06,C43	E	공식 추적·알림·대시보드 문서에서 버전, 수집 기본값, 설정별 필드와 적용 시점, 중복 일치, 임계값을 대조했다. 제품 제약과 9.6.0 Hosted에서 관측한 결과를 분리했다.
 ml/anomaly-detection/01-job-design.md	C15,C27	E	실험의 분모 4,032건, 단일·복수 탐지기의 시간별 및 구간별 확정 레코드 수와 사건 수의 차이, 두 언어의 설계 표와 행동 기준을 대조했다.
 ml/anomaly-detection/02-bucket-span-and-data.md	C15,C27	E	두 회차에서 5분 관측 12개의 구간별 평균, 확정 레코드 수와 최고 점수를 재계산했다. 해석과 반례, 지연 확인 순서, 권고와 두 플랫폼의 기본 작업을 분리했다.
+access/01-roles-and-spaces.md	C05,C06,C08,C13,C21,C42,C43,C44,C45,C47	E	access-review.md · 7-1 · 매핑 조건과 두 권한 이름, 지정 공간과 기본 공간, 부서별 필드 2→8개 및 별도 티켓 네 건. 예전 부서별 평균은 비교에서 제외.
+access/02-dls-fls.md	C05,C06,C08,C13,C21,C42,C43,C44,C45,C47	E	access-review.md · 7-2 · 요청 캐시와 쿼리 캐시 조건, 130개 응답의 중앙값·범위, 별도 티켓 전수 확인. 원본이 없는 ECH 값은 새 표와 분리.
+access/03-audit-log.md	C05,C06,C08,C21,C42,C43,C44,C47	E	access-review.md · 7-3 · 기본값과 변경 가능 버전, 수집 경로와 요청 ID를 대조. 쿼리 로깅의 상태와 감사 설정 구분. 영어판 오독 후 두 언어로 재검사.
+access/04-api-keys.md	C05,C06,C07,C08,C12,C13,C21,C42,C43,C44,C45,C47	E	access-review.md · 7-4 · API 키 관리와 Workflows 구독, 실행 경로별 신원, 만료값과 삭제 주기. 두 노드에서 교체 전후와 만료 후 상태 및 대조 키 확인.
+access/05-security-review.md	C05,C06,C07,C08,C12,C13,C14,C15,C16,C21,C27,C42,C43,C44,C45,C47	E	access-review.md · 7-5 · 구독표와 사용료 각주, 적용 배포와 외부 처리 위치, 네 가지 권한의 원본 8건과 감사 32건, 두 번째 역할 추가 대조. 실제 외부 전송은 미검증으로 명시.

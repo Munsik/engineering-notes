@@ -17,3 +17,6 @@ Elastic Inference Service	-	-	Y	-	-	-	-	Y
 Detection alerts suppression	-	Y	Y	-	-	-	Y	Y
 Entity Analytics (Risk Score, Entity Graph, Watchlist)	-	Y	Y	-	-	-	-	Y
 Dashboards	Y	Y	Y	Y	Y	Y	Y	Y
+API keys management	Y	Y	Y	Y	Y	Y	Y	Y
+Elasticsearch audit logging	-	Y	Y	Y	?	?	?	?
+Kibana audit logging	-	Y	Y	Y	?	?	?	?

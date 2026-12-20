@@ -18,3 +18,15 @@ python3 -B labs/access/replay.py
 python3 -B labs/access/review/run.py new-review-runs
 python3 -B labs/access/review/check.py new-review-runs
 ```
+
+## Reading check
+
+[Five new questions in each language](read.py) used isolated excerpts, with no answer key, other language or prior turns in the prompt. A local Ollama model, gemma4:31b, supplied a reason and a decision for each. [First pass](first-read.jsonl) matched 9 of 10 labels. In English, the reader applied one example document ID to an unidentified search. After separating the two lab requests and the investigation in both languages, the [same questions](reader.jsonl) matched all 10. Repetition does not measure first-time human comprehension. The raw responses include the input and model digests.
+
+Use a full checkout. Run the first command for the historical comparison, the second to check current prompts against the revised record and the last only to query a running local model into a new file.
+
+```sh
+python3 -B labs/access/review/read.py --history
+python3 -B labs/access/review/read.py
+python3 -B labs/access/review/read.py new-answers.jsonl
+```

@@ -1036,3 +1036,20 @@ id	url	resolved	response_sha256	extracted_characters
 1035	https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get			0
 1036	https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-post			0
 1037	https://github.com/Munsik/engineering-notes/blob/0746ab75ba92f75aa474564830df88f046c0ea04/labs/editorial-103/observations/README.md	0746ab75ba92f75aa474564830df88f046c0ea04:labs/editorial-103/observations/README.md	476156c00c4c2c81672d29410f0d6415da0f85006038cab7da9910ad3df0ca99	3744
+1038	https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/kibana-role-management		e10cf9518f5ee914948da893ebd582338e860ccaef3c3967b0904c308be5fad7	7079
+1039	https://www.elastic.co/docs/deploy-manage/manage-spaces		7ee7e1d2e576330db52b1e285d920fd018192d28395049b2076720cb988b1c02	6407
+1040	https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review	800018e1018931cd3819d1c726dcea5fa9b478e3:labs/access/review/README.md	078d743955296509c66f2f88de3be9bfeda1a6f70b8fdb4e823a765f9ffb5056	2494
+1041	https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-put-role-mapping		74b35f84140ed6d0f4235c92d5ba853fe9cc4235084b4b0a46809b0dc690f508	3715
+1042	https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-has-privileges		8e8cd559214ad410f3401d59398c60ab50732bd898a52986fb9563eeabebe17f	3509
+1043	https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access1.json	800018e1018931cd3819d1c726dcea5fa9b478e3:labs/replay/results/access1.json	80789665d1bba5275f803487d3269f5201ba4ca6c0e93ed101f41cbfb5b8fc51	4235
+1044	https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access2.json	800018e1018931cd3819d1c726dcea5fa9b478e3:labs/replay/results/access2.json	f5f3739fce298e77bdd67351d21cbd265cbd053e3dd0b5bf2fca979c0d238d3a	4237
+1045	https://www.elastic.co/docs/deploy-manage/security/limitations		3d6d36e17d44d89d5852ef1291250e5697a19c2f5df1d917718b725c4efdbb23	6529
+1046	https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/results/ech-9.5.5.json	800018e1018931cd3819d1c726dcea5fa9b478e3:labs/access/results/ech-9.5.5.json	27541828c4e3c33d8861bfbd1f48fd2fa8557d0f44e7d392787e00ebd389bbea	3553
+1047	https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/03-audit-log.console	800018e1018931cd3819d1c726dcea5fa9b478e3:labs/access/03-audit-log.console	c266f74be7be4e3c3c6be013c04384fa34f7ec5f63630c0e52b30a23f89eab85	3375
+1048	https://www.elastic.co/docs/explore-analyze/alerting/alerts/alerting-setup		aa3fbd75ac3823a7d2db6b8167b2f19b3c4fe543a31d7ca31678110daf86fef6	8319
+1049	https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-get-api-key		d7afe6e28179aa688fb107018e966f0010d56806f2ad2e18a562add795b16f2c	18418
+1050	https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/authentication-realms		c69433c01cb10497617fda31e39c0999f1f1162ab69c4b6693f4ecabb9cdef61	4069
+1051	https://www.elastic.co/docs/deploy-manage/security/data-security		20f46b75d7d979e6e5787bb588781ea4b9146b500f4db542aade2fd177131151	1127
+1052	https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation	800018e1018931cd3819d1c726dcea5fa9b478e3:labs/field-validation/README.md	517208ad92aefd4d477dec0145360018df43f48dd2d8eac5e8eb32ad46203c3b	10576
+1053	https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation/access.py	800018e1018931cd3819d1c726dcea5fa9b478e3:labs/field-validation/access.py	da8aca8ebbb581fb337da800af3f80d63b3bc40cf7aa2f09c48f7c5144b60dd8	2878
+1054	https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation/access.json	800018e1018931cd3819d1c726dcea5fa9b478e3:labs/field-validation/access.json	e717bd812b92c2f92428591b3c843d7507cc470329693646480fc722d7e5fe8d	10257
