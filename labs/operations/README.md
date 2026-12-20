@@ -37,6 +37,10 @@
 
 [요청 차단기와 검색 거부 비교](breaker-check/README.ko.md)에서 현재 daily-checks.console의 조회 12개를 새 노드 두 대에서 각각 확인했다. 아래 과거 Hosted 요약과 구분한다.
 
+## 2026년 12월 20일 · 운영 05
+
+[동시 요청과 설정 비교](search-burst/README.ko.md)에서 9.6.0 Basic으로 조회 여덟 건을 두 번씩 실행했다. 과거 Hosted 실행의 요청별 원본이 없어 별도로 기록한다. 현재 명령 모음은 조회 전용이다.
+
 ## 과거 실행 요약
 
 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 실험에 남아 있는 요약입니다(`.console` 84건, `offline-collect.sh`의 요청 37개). 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했습니다. 존재하지 않는 설정 이름은 `null`이어도 400(`not recognized`)이 돌아오므로 이름 확인에는 충분합니다.
