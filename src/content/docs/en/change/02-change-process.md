@@ -76,7 +76,7 @@ The 20 seconds in this example bound the wait. If `timed_out` is true, inspect t
 
 [Kibana maintenance windows](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows) are generally available from Stack 9.2. In Kibana 9.6 Classic Alerting, alerts continue to fire while notifications are suppressed. The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) subscription matrices list Platinum and Enterprise. Managing windows requires `All` access to Maintenance Windows in the relevant space. If unavailable, tell the on-call team which alerts to expect and how to escalate.
 
-![Example maintenance window set to repeat daily in the Seoul time zone with the end set to Never and alert filtering enabled.](../../../assets/change/maintenance-window-create.jpg)
+![Example maintenance window set to repeat daily in the Seoul time zone with the end set to Never and alert filtering enabled.](../../../../assets/change/maintenance-window-create.jpg)
 
 The screenshot repeats daily with no end date. Turn off repetition for a one-time job. The default scope covers all rules in the space. Starting in 9.2, new windows cannot select rule categories, and editing an older window removes its saved category restriction. Even with a KQL expression in `Filter alerts`, [filters do not affect some rules](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows), including Stack Monitoring.
 
