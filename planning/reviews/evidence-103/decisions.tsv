@@ -45,3 +45,5 @@ search/10-rag-evaluation.md	C06	E	공식 Agent Builder 시작 문서 및 Workflo
 search/10-rag-evaluation.md	C11	E	corpus.py의 가상 매뉴얼 18개와 65개 절, questions.json의 30+6개 문항과 참조 35건을 확인하고 build.py가 생성한 요청을 대조했다.
 search/10-rag-evaluation.md	C14,C15,C16,C27	E	수동 정답과 인용 근거 라벨의 일치 수, 분모, 불일치 문항, 수집 범위 및 다음 확인 행동을 양쪽 표에서 대조했다. 답변 전문과 일부 회차별 사유가 없음을 명시했다.
 search/11-agent-traces.md	C06,C43	E	공식 추적·알림·대시보드 문서에서 버전, 수집 기본값, 설정별 필드와 적용 시점, 중복 일치, 임계값을 대조했다. 제품 제약과 9.6.0 Hosted에서 관측한 결과를 분리했다.
+ml/anomaly-detection/01-job-design.md	C15,C27	E	실험의 분모 4,032건, 단일·복수 탐지기의 시간별 및 구간별 확정 레코드 수와 사건 수의 차이, 두 언어의 설계 표와 행동 기준을 대조했다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C15,C27	E	두 회차에서 5분 관측 12개의 구간별 평균, 확정 레코드 수와 최고 점수를 재계산했다. 해석과 반례, 지연 확인 순서, 권고와 두 플랫폼의 기본 작업을 분리했다.

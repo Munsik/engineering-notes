@@ -115,6 +115,20 @@ def trials(files):
             j["data_counts"]["processed_record_count"]==4032 for j in ml[0]["jobs"])
         assert [x["count"] for x in ml[1:]]==[12,4,1,3,5]
         assert all(x["count"]==len(x["records"]) for x in ml[1:])
+        five, quarter, hour, skipped, dual = (sorted(x["records"], key=lambda row: row["timestamp"]) for x in ml[1:])
+        for group in (five, quarter, hour, skipped, dual):
+            assert all(row["is_interim"] is False for row in group)
+        start = 1797444000000
+        assert [row["timestamp"] for row in five] == [start+300000*j for j in range(12)]
+        samples = [row["actual"][0] for row in five]
+        assert samples == [200,207,203,60,56,52,59,55,51,58,54,50]
+        for group, steps, peak in [(five,1,94.89),(quarter,3,94.89),(hour,12,92.49)]:
+            assert round(max(row["record_score"] for row in group),2) == peak
+            for i, row in enumerate(group):
+                assert row["timestamp"] == start+i*steps*300000
+                assert abs(row["actual"][0]-sum(samples[i*steps:(i+1)*steps])/steps) < 1e-8
+        assert [(r["detector_index"],round(r["actual"][0],2)) for r in sorted(
+            dual,key=lambda x:x["detector_index"]) if r["timestamp"]==start] == [(0,203.33),(1,26)]
         sample=one(f"replay/results/web{run}.json")["jobs"]["advanced"]["top"]
         assert sample["count"]==118 and len(sample["records"])==5
         top=sample["records"]

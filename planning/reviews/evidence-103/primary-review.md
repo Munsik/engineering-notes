@@ -1,6 +1,6 @@
 # 12월 20일 추가 원전 대조와 재현 기록
 
-[한국어와 영어 원고](https://github.com/Munsik/engineering-notes/tree/19553c9a031c420a6fbbd23872eac9c2022b6836/src/content/docs) · [검토표](matrix.tsv) · [기존 원전 대조](../sources-103.md) · [증거 원본 목록](records.tsv) · [검산 코드](../../../labs/editorial-103/provenance/records.py)
+[한국어와 영어 원고](https://github.com/Munsik/engineering-notes/tree/d3fef6d3103a4d7b13dc67c2ee2496d8df7d03fd/src/content/docs) · [검토표](matrix.tsv) · [기존 원전 대조](../sources-103.md) · [증거 원본 목록](records.tsv) · [검산 코드](../../../labs/editorial-103/provenance/records.py)
 
 ## 이번에 추가로 확인한 범위
 
@@ -80,3 +80,12 @@
 
 - 9.5.5부터 개별 스페이스의 다음 대화 차례에 적용되는 설정을 확인했다. 기본 제공 도구의 이름과 사용자 정의 도구의 이름, 대화 ID와 사용자 식별 정보, 메시지 본문을 구분했다. ID 하나를 확인하려고 대화 내용 수집을 켤 필요는 없다. 변경 전 기록은 바뀌지 않는다.
 - 대시보드의 성공률은 도구 호출 기록 186개에서 오류 2개를 뺀 184/186이다. 실행 전 인자 오류 두 건이 빠진 이유를 본문에 적었다. 1시간 범위와 1분 간격을 적용한 두 규칙은 각각 첫 다섯 번에 신규 1회와 활성 5회를 남겼다. [당시 집계](../../../labs/search/agent-traces/results/ech-9.6.0.json)와 [재조회](../../../labs/search/agent-traces/results/recheck-9.6.0.json)의 시작과 종료를 비교했다. 수신 횟수를 추론하지 않는다.
+
+## 이상 탐지 01·02 · 분석 단위와 데이터 지연
+
+- [작업 생성](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)에서 정한 분석 구간과 탐지 함수, 분할 필드는 고정된다. [수정 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job)에서는 기존 탐지기 번호로 설명과 규칙을 변경할 수 있다. [일반적인 인플루언서 수](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)와 Linux·Windows의 서로 다른 기본 작업을 구분했다.
+- [최소 데이터와 권장 이력](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting)을 구분했다. 주기성이 있는 시계열에 대한 ‘3주 초과’는 모형 학습의 경험칙이다. 경보를 켜기 전 정상 구간과 알려진 장애 구간의 결과를 따로 확인한다. [드문 이벤트](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)의 권장 예시와 다른 Windows 작업의 2시간 설정을 함께 실었다.
+- [데이터 피드 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)와 [지연 검사](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-delayed-data-detection)에서 분석 구간, 조회 지연, 뒤를 돌아보는 범위, 그 검사를 실행하는 주기를 분리했다. [집계 조건](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)의 시간 간격과 조회 주기, 필터를 쓰거나 건수 필드가 맞지 않을 때의 지연 검사 한계를 대조했다.
+- [9.6.0 두 회차](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)의 반환 순서를 시각순으로 바꿨다. 각 회차의 지연은 200, 207, 203, 60, 56, 52, 59, 55, 51, 58, 54, 50ms 순이다. 첫 세 값의 평균은 203.33ms, 전체 평균은 92.08ms다. 5분·15분·1시간 구간의 최고 점수는 각각 94.89, 94.89, 92.49다. 두 번째 탐지기를 추가하면 같은 시각에 26건이라는 평균 오류 값도 별도 레코드로 남았다. [검산 코드](../../../labs/editorial-103/provenance/records.py)는 각 회차의 모든 확정값과 시간 경계, 두 탐지기 번호를 확인한다.
+
+[화면 검사](../../../labs/editorial-103/provenance/viewport.cjs)는 빌드된 원고 206개를 Chrome의 320px·1280px 화면에서 연다. 언어와 문서 폭, 핵심 판단 링크를 눌렀을 때 대상이 화면 안에 들어오는지 확인한다. 외부 주소를 호출하지 않는다. 이 검사 결과로 독자의 이해도를 판단할 수는 없다.
