@@ -1,7 +1,7 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
 description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 6b4de670777ef9eb4168638a847b4b5bd3b0f64e
 sidebar:
   label: 01. Job design
   order: 1
@@ -10,7 +10,7 @@ sidebar:
 A user’s download count jumps. Are you looking for someone who downloads more than their peers or more than they usually do? Those questions use the same logs but require different baselines in an anomaly detection job.
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026.
+For Elasticsearch and Kibana 9.x. I rechecked job creation, update options and influencer selection on December 20, 2026.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
@@ -34,7 +34,7 @@ The table below is not from the documentation. It is the guide I use in the fiel
 | Normal values change by hour and weekday, so no fixed value works | Anomaly detection | It learns periodicity on its own. |
 | There are too many entities for people to set a threshold for each (hundreds of hosts, equipment, users) | Anomaly detection | `partition` models each entity, `over` compares each entity with the population. |
 | You cannot define in advance what counts as abnormal (log patterns never seen before, rare processes) | Anomaly detection | This is what `rare` and categorization are for. |
-| There is almost no history to learn from (a new service, collection just started) | Threshold rule for now | Data with periodicity needs at least three weeks of training before the results can be trusted ([02](../02-bucket-span-and-data/#how-much-data-training-needs)). |
+| A new service has little history | Start with a threshold rule | For periodic data, try [more than three weeks of history](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting) and [validate against past events](../02-bucket-span-and-data/#how-much-data-training-needs). |
 | A single occurrence of a specific event must be caught right away (a particular error code, a login from a particular account) | Condition rule | If one occurrence is the incident, you do not need a probabilistic model. |
 
 In practice you rarely pick just one. Threshold rules handle the parts with a clear threshold, and anomaly detection handles the parts where a threshold is hard to define.
@@ -51,14 +51,14 @@ You decide what to look at and at what granularity. Finding periodicity and adap
 | --- | --- | --- |
 | datafeed | Reads data from Elasticsearch and passes it to the job. Settings such as `query`, `frequency`, `query_delay` and `aggregations` live here. | A job has exactly one datafeed. It is also where you filter out data you do not want analyzed. |
 | bucket span | The time interval used to summarize and model the data. The default is `5m`, and values between 5 minutes and 1 hour are typical. | Values that divide an hour or a day cleanly work best. It cannot change after the job is created. |
-| detector | Defines which function to apply to which field, and how to split the data (`by`, `over`, `partition`). | A job can have several, but after creation you cannot add, remove or change any of them. |
+| Detector | Selects the function, input field and split fields (`by`, `over`, `partition`). | A job can have several detectors. A new function or input field requires a new job. |
 | influencer | A field that may explain an anomaly. Usually the `by`, `over` and `partition` fields, but fields not used in any detector work too. | With several detectors, influencers are a good idea because they roll results up by entity. |
 | model | The baseline that holds past patterns. It stays in memory and keeps updating while the job is open. | There is one `model_memory_limit` per job. |
 
-:::caution[What cannot change after creation]
-Once the job exists, `analysis_config` (`bucket_span`, `detectors`, `influencers`, categorization settings and so on) is fixed.
-While the job runs you can only change secondary settings such as a detector's `custom_rules` and description, retention periods, model plot and groups.
-To change the design itself, clone the job and train it again from scratch.
+:::caution[When to create a new job]
+The `bucket_span`, analysis function and split fields are fixed at [job creation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job). To change them, clone the job or create a new one and train it on the same history.
+The [update API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job) lets you change a detector’s description and `custom_rules`. Identify the detector by its zero-based `detector_index`.
+Switching from latency to error counts changes what the model analyzes. Excluding maintenance windows while keeping the latency metric calls for checking the current rules or calendar first.
 :::
 
 ## Job types and wizards
@@ -115,7 +115,7 @@ So the question is whether those things can be shared.
 | Finding the cause | Influencers are aggregated only within each job. | Top influencers are aggregated across all detectors as a maximum and a sum. |
 | Scale and management | Every job is one more thing to manage. | The documentation says a multi-metric job scales better than several single metric jobs. |
 | Flexibility | Each job can have its own bucket span, datafeed, aggregation, calendars and alert policy. | All of those must be shared. |
-| Changes | Recreate only the job that changes. | Changing even one detector means cloning the whole job and training it again. |
+| Changes | Retrain only the job whose function changes. | Changing one detector’s function requires retraining the entire job. |
 | Failure impact | If one job stops, the rest keep running. | If the job stops or hits its memory limit, every detector is affected. |
 
 :::note[Forecast and population detectors: what I saw]
@@ -179,10 +179,10 @@ Fields named `by`, `count` or `over` cannot be used as `by_field_name` or `over_
 
 ## Influencers
 
-The documentation recommends keeping influencers to three or fewer. More make the results harder to read and add some analysis overhead.
+[Elastic recommends](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) starting with three or fewer influencers in most cases. Adding fields produces more results to interpret and adds some processing overhead.
 
-That said, Elastic Security's prebuilt jobs use seven or eight influencers each, to keep the host, user, source IP and process information needed for investigation.
-For uses like security, where context matters during investigation, I think more influencers are fine. Just check memory usage and result volume in a PoC.
+For example, the [Kibana 9.6.0 rare-process jobs](../07-scenarios/) share several fields. The Linux job also uses `process.executable` and `process.args`, while the Windows job uses `user.id`.
+Add one field at a time and compare memory use and result counts on the same input.
 
 An influencer does not have to be a field used in a detector. If the datafeed reads with a query, though, the influencer must be in the same documents as the detector fields. If it reads with aggregations, the influencer must be included in the aggregation.
 If needed, you can create influencer fields with the datafeed's `runtime_mappings`.
@@ -206,10 +206,10 @@ The total can stay flat. Replay the same incident against both baselines. If the
 | --- | --- |
 | Choosing the tool | Threshold rules when the normal range is a number or set by regulation, SLOs for user-facing targets, anomaly detection when normal differs by time and entity |
 | Starting point | A single metric job on one key metric |
-| What cannot change after creation | `bucket_span`, detectors, influencers. To change them, clone and retrain |
+| When to retrain | Retrain for a new bucket span, function, split field or influencer. Update descriptions and custom rules on the existing detector |
 | Grouping detectors | One job for symptom metrics of the same service at the same bucket span. Separate jobs when bucket span, datafeed, aggregation, forecasting or alert policy differ |
 | How to split | `partition` when values differ in scale, `by` to compare with its own past, `over` to compare with the population |
-| Influencers | Usually three or fewer. More for security investigations, but check memory and result volume in the PoC |
+| Influencers | Start with up to three. Measure memory and result counts as you add fields needed for investigations |
 | Detector descriptions | Always set `detector_description` |
 
 ## References
