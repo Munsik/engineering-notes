@@ -15,7 +15,7 @@ sidebar:
 segment가 무엇이고 왜 쌓이는지는 [01. Segment 생명주기](../01-segments/)에서 다뤘습니다.
 
 :::note[정정 · 2026년 12월 19일]
-이전 글에서 실험 F의 디스크 기준을 낮췄다고 설명했습니다. [실험 설정](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console)은 허용 사용률을 95%에서 99%로 높이고 여유 공간 상한도 바꿉니다. 운영 노드에 적용할 권장값이 아닙니다. 삭제 비율만으로 병합 대상이 정해진다는 설명과 다음 스냅샷에 항상 전체 용량이 추가된다는 설명도 고쳤습니다.
+이전 글에서 실험 F의 디스크 기준을 낮췄다고 설명했습니다. [실험 설정](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/data/segments-and-merge/expunge-by-policy.console)은 허용 사용률을 95%에서 99%로 높이고 여유 공간 상한도 바꿉니다. 운영 노드에 적용할 권장값이 아닙니다. 삭제 비율만으로 병합 대상이 정해진다는 설명과 다음 스냅샷에 항상 전체 용량이 추가된다는 설명도 고쳤습니다.
 :::
 
 :::note[기준]
@@ -188,7 +188,7 @@ ILM `forcemerge` action은 hot과 warm phase에서 쓸 수 있고, hot phase에�
 
 #### 진행 중 디스크 사용량
 
-primary 1개, segment 22개인 index에 replica는 없었습니다. `index.store.stats_refresh_interval: 0s`로 설정하고 index를 다시 연 뒤 `max_num_segments=1`로 강제 병합했습니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/lab.js)는 작업 상태를 조회한 뒤 150ms를 기다립니다. [표본 51개](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_peak_samples.csv)의 **실제 간격은 278~315ms**였습니다. 표의 시각은 클라이언트에서 잰 경과 시간이고, 1MB는 100만 바이트입니다.
+primary 1개, segment 22개인 index에 replica는 없었습니다. `index.store.stats_refresh_interval: 0s`로 설정하고 index를 다시 연 뒤 `max_num_segments=1`로 강제 병합했습니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/data/segments-and-merge/lab.js)는 작업 상태를 조회한 뒤 150ms를 기다립니다. [표본 51개](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_peak_samples.csv)의 **실제 간격은 278~315ms**였습니다. 표의 시각은 클라이언트에서 잰 경과 시간이고, 1MB는 100만 바이트입니다.
 
 | 시점 | `store.size` | 원래 크기 대비 |
 | --- | --- | --- |
@@ -228,7 +228,7 @@ segment 19개, 163MB인 index를 force merge 전후로 snapshot했습니다. rep
 - **TieredMergePolicy**: 삭제 비율이 `index.merge.policy.expunge_deletes_allowed`(기본 10%) 이하인 segment는 건너뜁니다. segment를 1개로 합치지 않습니다.
 - **LogByteSizeMergePolicy**(`@timestamp` index): 이 기준이 없습니다. 삭제 문서가 한 건이라도 있는 segment를 모두 다시 쓰고, 그런 segment가 나란히 있으면 한 번에 최대 `merge_factor`(32)개까지 하나로 합칩니다. merge 크기 상한도 보지 않습니다.
 
-로컬 9.5.5 단일 노드에서 segment 4개(각각 문서 2%를 삭제)로 확인했습니다. `ts` index는 segment 4개와 삭제 문서가 그대로 남았고, `@timestamp` index는 segment 1개로 합쳐지면서 삭제 문서가 모두 사라졌습니다(실측). 재현 요청은 [`labs/data/segments-and-merge/expunge-by-policy.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console)에 있습니다.
+로컬 9.5.5 단일 노드에서 segment 4개(각각 문서 2%를 삭제)로 확인했습니다. `ts` index는 segment 4개와 삭제 문서가 그대로 남았고, `@timestamp` index는 segment 1개로 합쳐지면서 삭제 문서가 모두 사라졌습니다(실측). 재현 요청은 [`labs/data/segments-and-merge/expunge-by-policy.console`](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/data/segments-and-merge/expunge-by-policy.console)에 있습니다.
 
 [01의 update 실측](../01-segments/#실측-같은-문서를-반복-update)에서 삭제 비율 8%인 segment가 남은 것도 그 index가 Tiered였기 때문입니다. 기준을 0으로 낮추면 모두 정리됐습니다.
 `only_expunge_deletes`도 강제 병합입니다. [디스크 사용량 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/disk-usage)에 따라 쓰기가 끝난 index에서만 검토하세요. 쓰기가 계속되면 먼저 자연 병합 진행 상황과 디스크 여유를 확인하세요.
@@ -265,7 +265,7 @@ flowchart TD
 | 디스크 사용률이 이미 높은 노드 | force merge 전에 여유 공간부터 계산. merge는 flood stage 근처에서 새로 시작하지 않으므로 merge가 밀리기 시작하면 indexing도 같이 느려진다 |
 | merge 때문에 indexing이 느린지 의심될 때 | `indexing.throttle_time_in_millis`, `merges.current`, `merges.total_throttled_time_in_millis`를 같이 본다. refresh 주기를 늘리고 bulk 크기를 조정하는 것부터 해 본다 |
 
-디스크 사용률과 여유 공간의 방향을 구분하세요. 로컬 9.5.5에서 새 병합에 필요한 여유 공간이 부족해지자 `_forcemerge` 요청이 대기했고 5초마다 경고가 남았습니다. [실험 F의 설정 예시](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console)는 허용하는 **사용률**을 95%에서 99%로 올리고 여유 공간 상한도 바꿉니다. 두 설정을 함께 완화했으므로 어느 하나의 효과를 분리할 수 없습니다. 운영 노드에서 이 값을 따라 하면 디스크가 가득 찰 위험이 커집니다. 쓰기를 마치고 여유 공간을 확보한 뒤 병합하세요.
+디스크 사용률과 여유 공간의 방향을 구분하세요. 로컬 9.5.5에서 새 병합에 필요한 여유 공간이 부족해지자 `_forcemerge` 요청이 대기했고 5초마다 경고가 남았습니다. [실험 F의 설정 예시](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/data/segments-and-merge/expunge-by-policy.console)는 허용하는 **사용률**을 95%에서 99%로 올리고 여유 공간 상한도 바꿉니다. 두 설정을 함께 완화했으므로 어느 하나의 효과를 분리할 수 없습니다. 운영 노드에서 이 값을 따라 하면 디스크가 가득 찰 위험이 커집니다. 쓰기를 마치고 여유 공간을 확보한 뒤 병합하세요.
 
 한 노드의 `force_merge` 스레드 풀 크기는 동시 작업 수의 상한입니다. 가장 큰 shard 크기의 3배에 풀 크기를 곱하면 모든 작업이 가장 큰 shard를 처리한다고 가정한 보수적인 공간 예산을 얻습니다. 예를 들어 풀 크기 2, shard 50GB라면 300GB입니다. 실제 추가 사용량은 동시 작업 수와 segment 구성에 따라 달라집니다. 다른 쓰기에 필요한 공간은 따로 남겨 두세요.
 

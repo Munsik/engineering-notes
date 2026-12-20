@@ -19,7 +19,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 기능마다 GA 버전이 다른 경우는 본문에 적었습니다.
 - Serverless에서는 아래 클러스터 설정 대부분을 바꿀 수 없습니다. self-managed와 Elastic Cloud Hosted 기준으로 씁니다.
-- 명령 모음은 [`labs/operations/expensive-queries.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/expensive-queries.console)에 있습니다.
+- 명령 모음은 [`labs/operations/expensive-queries.console`](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/operations/expensive-queries.console)에 있습니다.
 - 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 보호 설정은 공용 lab이라 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)

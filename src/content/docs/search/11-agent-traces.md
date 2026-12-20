@@ -77,7 +77,7 @@ FROM traces-agent_builder.otel-notes-96
 | STATS convs = COUNT(*), max_total = MAX(total_tokens), p50 = PERCENTILE(total_tokens, 50), max_chats = MAX(chats)
 ```
 
-위 query는 대화별 분포를 구합니다. [별도 합계 query](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/queries.console)로 chat span 462건의 입력 3,051,226토큰과 출력 65,256토큰을 더하면 3,116,482토큰입니다. 실행 기록의 `ai.agent` 사용량 합계와 일치했습니다. 실제 청구액은 확인하지 않았습니다.
+위 query는 대화별 분포를 구합니다. [별도 합계 query](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/queries.console)로 chat span 462건의 입력 3,051,226토큰과 출력 65,256토큰을 더하면 3,116,482토큰입니다. 실행 기록의 `ai.agent` 사용량 합계와 일치했습니다. 실제 청구액은 확인하지 않았습니다.
 
 [저장된 요약](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json)에는 agent 실행이 146건인데 대화는 150건입니다. 최댓값 117,721토큰은 인자 오류 시험에도 등장합니다. 12월 19일에는 원래 trace 스트림을 조회할 수 없어 대화 ID를 맞춰 볼 수 없었습니다. 중앙값 20,217.5토큰이 정상 대화를 대표하는지 확인할 수 없으므로 임계값을 정할 때는 제외하세요. 같은 시간대의 대화를 성공과 실패로 나눠 다시 집계해야 합니다.
 
@@ -113,7 +113,7 @@ POST kbn:/s/notes-96/api/agent_builder/tools
 
 ## 공식 예제 알림을 이 trace에 걸면
 
-공식 예제 세 개의 조건을 [당시 집계 query](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/queries.console)의 결과에 적용해 보겠습니다. 앞서 공식 예제를 그대로 실행해 오류 두 건을 잡았다고 썼습니다. 당시 조회는 임계값 적용 전의 건수를 보여 줬습니다. 실제로 등록한 두 규칙은 아래와 같이 임계값을 바꿨습니다.
+공식 예제 세 개의 조건을 [당시 집계 query](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/queries.console)의 결과에 적용해 보겠습니다. 앞서 공식 예제를 그대로 실행해 오류 두 건을 잡았다고 썼습니다. 당시 조회는 임계값 적용 전의 건수를 보여 줬습니다. 실제로 등록한 두 규칙은 아래와 같이 임계값을 바꿨습니다.
 
 | 예제 | 조건 | 이 trace에서 |
 | --- | --- | --- |
@@ -142,7 +142,7 @@ FROM traces-agent_builder.otel-notes-96
 
 ## Rule 실행과 경보 기록
 
-ECH에 [실제로 등록한 규칙](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/rules.console)은 도구별 `failures > 0`과 대화별 `total_tokens > 100000`입니다. 두 규칙 모두 최근 1시간을 1분마다 조회했고 행별로 경보를 묶었습니다(`groupBy: row`). 통지 동작은 연결하지 않았습니다.
+ECH에 [실제로 등록한 규칙](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/rules.console)은 도구별 `failures > 0`과 대화별 `total_tokens > 100000`입니다. 두 규칙 모두 최근 1시간을 1분마다 조회했고 행별로 경보를 묶었습니다(`groupBy: row`). 통지 동작은 연결하지 않았습니다.
 
 [로컬 9.6.0 Basic 노드 두 대에서 순차적으로](https://github.com/Munsik/engineering-notes/tree/8a13c5dca4f4746a3d72ebc6ebce3940782968dc/labs/editorial-103/trace-thresholds) 합성 입력으로 조건을 확인했습니다. 각 회차에 같은 도구 이름으로 오류를 0·2·5·6건씩 넣자 `> 5`는 6건일 때만 한 행을 돌려줬고 `> 0`은 2·5·6건일 때 한 행씩 돌려줬습니다. 20회 중 오류가 2회면 정확히 10%여서 조건에 맞지 않았고 3회면 맞았습니다. 이 시험은 ES|QL 필터만 실행했습니다. 과거 대화나 Kibana 경보를 재현한 결과로 볼 수 없습니다.
 
