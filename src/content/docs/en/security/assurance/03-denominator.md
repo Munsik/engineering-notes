@@ -1,7 +1,7 @@
 ---
 title: "Can you trust a 95% detection rate?"
-description: "Remove duplicate alerts and see how five tests with missing results change the range of possible detection rates."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+description: "The reported 95% covers 19 detections in 20 resolved tests. Include five unresolved tests to bound the detection rate across all 25."
+translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
 head:
   - tag: script
     attrs:

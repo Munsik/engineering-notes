@@ -1,7 +1,7 @@
 ---
 title: "How do you know security logs are arriving?"
-description: "Find a missing event even when collector and storage totals match."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+description: "Equal counts can hide missing events. Reconcile individual IDs and check whether each event was searchable when the rule ran."
+translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
 head:
   - tag: script
     attrs:

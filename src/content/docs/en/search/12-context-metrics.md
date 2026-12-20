@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
-description: "The right manual ranked first. Why did the answer omit the default access period? Calculate six metrics from Elasticsearch results and check which facts reach the model."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+description: "The top manual may contain an access limit that the prompt omits. Use six metrics to distinguish Elasticsearch retrieval from the passages sent to the model."
+translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12

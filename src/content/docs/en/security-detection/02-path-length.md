@@ -1,7 +1,7 @@
 ---
 title: "Does a longer attack path mean greater risk?"
-description: "Choose between a scheduled report with four handoffs and a payroll read with just one."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+description: "For payroll exposure, check which account read the ledger and whether its duties allowed that read before prioritizing by path length."
+translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
 head:
   - tag: script
     attrs:

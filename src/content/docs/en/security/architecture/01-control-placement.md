@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
-description: "An export was approved when the ledger released the records. Approval expired in the queue. Follow two jobs scheduled for 09:11 to decide where to check again."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+description: "When approval can expire after export, recheck it at dispatch. Test direct transfers separately because they bypass the shared service."
+translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
 head:
   - tag: script
     attrs:

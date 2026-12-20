@@ -1,7 +1,7 @@
 ---
 title: "When should you block an action and when should you investigate?"
-description: "Compare the options available before and after a payment settles."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+description: "Check the ledger when a payment alert fires. Separate payments that can still be stopped from settled transfers that require investigation and recovery."
+translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
 head:
   - tag: script
     attrs:

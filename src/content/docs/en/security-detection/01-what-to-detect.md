@@ -1,7 +1,7 @@
 ---
 title: "What should we detect? Designing SIEM use cases"
-description: "How many downloaded records should trigger an alert? Use normal business activity to design rules for account compromise, insider data loss and AI agents that exceed their delegated authority."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+description: "For suspected data loss, compare approved recipients with actual deliveries. Count false alarms and missed losses in the same simulated transfers."
+translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
 head:
   - tag: script
     attrs:

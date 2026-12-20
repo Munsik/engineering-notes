@@ -1,7 +1,7 @@
 ---
 title: "What can a successful sign-in tell you about account takeover?"
-description: "Which records matter when someone uses a new privilege to read settlement files after a successful sign-in?"
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+description: "If a familiar device reads another branch’s records, match the session to the privilege change and the approved scope of work."
+translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
 head:
   - tag: script
     attrs:

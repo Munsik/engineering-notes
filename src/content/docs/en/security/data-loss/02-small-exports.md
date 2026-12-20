@@ -1,7 +1,7 @@
 ---
 title: "Is watching for large downloads enough?"
-description: "Compare the largest download with distinct records sent to one recipient during a day."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+description: "When small transfers recur, count distinct record IDs per recipient over the day. Repeated copies can inflate the apparent volume."
+translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
 head:
   - tag: script
     attrs:

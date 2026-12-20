@@ -1,7 +1,7 @@
 ---
 title: "Does cutting false alarms make a rule better?"
-description: "Compare alert counts and missed violations under account-wide and job-specific exceptions."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+description: "Exempting an entire account can hide violations. Narrow the exception to an approved job and recipient, then recount the missed cases."
+translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
 head:
   - tag: script
     attrs:
