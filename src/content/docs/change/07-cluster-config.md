@@ -10,181 +10,107 @@ sidebar:
   order: 7
 ---
 
-인증서 교체를 마친 첫 노드가 다시 보입니다. 두 번째 노드를 내려도 될까요? 교체 순서를 정하려면 남는 노드가 마스터를 선출할 수 있는지, 필요한 shard 사본이 어디에 있는지 알아야 합니다.
+인증서를 교체한 노드가 목록에 돌아왔고 주문 검색도 됩니다. 다음 노드를 내려도 될까요? 지금 응답하는 노드 가운데 누가 투표에 참여하는지, 주문을 담은 샤드의 사본이 어디에 있는지부터 확인해야 합니다.
 
 :::note[기준]
-- Elasticsearch 9.5.x, self-managed 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- ECH와 ECE에서는 노드 교체, 재시작, 인증서, JDK를 플랫폼이 관리합니다. ECK에서는 operator가 manifest 변경을 rolling 방식으로 적용합니다.
-- 명령 모음은 [`labs/change/cluster-config.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/cluster-config.console)에 있습니다.
-- 명령 모음은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했고, voting configuration exclusion은 실행하지 않았습니다.
+- 2026-12-21에 자체 관리형 Elasticsearch 9.6.0 Basic에서 [노드 재시작과 할당 설정 복원](https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/README.md)을 두 번 시험했습니다. 관리형 서비스의 노드 교체 절차와 버전 업그레이드는 다루지 않습니다.
+- [점검 명령](https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/cluster-config.console)은 조회부터 시작합니다. 실험에서는 외부 연결을 차단하고 인증을 껐습니다. 인증서와 API 키 교체는 공식 절차를 확인했으며 이 환경에서 실행하지 않았습니다.
 :::
 
 [핵심 판단](#key-takeaway)
 
-## 변경별 영향 요약
-
-| 변경 | 재시작 필요 | 위험 | 먼저 볼 절 |
-| --- | --- | --- | --- |
-| `elasticsearch.yml` 정적 설정 | 노드마다 | 낮음에서 중간 | [rolling restart](#rolling-restart) |
-| 노드 추가 | 새 노드만 | 낮음. shard 이동 부하 | [노드 추가와 제거](#노드-추가와-제거) |
-| data 노드 제거 | 없음 | 중간. 남은 노드의 디스크 | [노드 추가와 제거](#노드-추가와-제거) |
-| master 후보 노드 교체 | 교체 노드 | 높음. 과반 유지 | [master 후보 노드 교체](#master-후보-노드-교체) |
-| node role 변경 | 그 노드 | 중간 | [node role 변경](#node-role-변경) |
-| TLS 인증서 교체 | 권장 | 높음. 새 TLS 연결이 실패할 수 있음 | [TLS 인증서 교체](#tls-인증서-교체) |
-| 라이선스 갱신 | 없음 | 만료 시 기능 제한 | [라이선스](#라이선스) |
-| JDK, OS, kernel | 노드마다 | 중간 | [JDK와 OS](#jdk와-os) |
-| plugin | 노드마다 | 버전 불일치 시 노드 시작 실패 | [plugin](#plugin) |
-| 동적 cluster settings | 없음 | 즉시 반영 | [동적 cluster settings](#동적-cluster-settings) |
-| role, role mapping, API key | 없음 | 즉시 반영. 권한 상실 | [보안 구성](#보안-구성) |
-| snapshot repository 교체 | 설정에 따라 | 백업 공백 | [snapshot repository 교체](#snapshot-repository-교체) |
-
 ## rolling restart
 
-설정 변경, JDK와 OS 패치처럼 노드를 재시작해야 하는 작업은 공식 rolling restart 절차를 따릅니다. 절차와 recovery 속도 설정은 [안정성 운영 08의 rolling restart](../../operations/08-recoverability/#rolling-restart)에 정리했습니다. 요지는 재시작하는 동안 replica 할당을 막아 불필요한 shard 이동을 피하고, 노드가 돌아오면 할당을 되돌린 뒤 GREEN을 확인하고 다음 노드로 넘어가는 것입니다.
+노드를 한 대씩 재시작할 때도 남은 노드가 맡을 일을 두 가지로 나눠 봅니다. 마스터는 클러스터 상태 변경을 조율합니다. 데이터 노드는 실제 샤드를 보관합니다. 한 노드가 [두 역할](https://www.elastic.co/docs/deploy-manage/distributed-architecture/clusters-nodes-shards/node-roles)을 맡으면 그 노드를 내리는 순간 투표와 데이터 양쪽에 영향을 줍니다.
+
+| 작업 전 질문 | 다음 단계로 넘어가지 않는 경우 |
+| --- | --- |
+| [남은 노드로 선출이 가능한가?](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/modules-discovery-quorums) | 현재 투표 구성의 과반이 서로 통신할 수 없거나 마스터가 될 후보가 남지 않습니다. |
+| [필요한 사본이 남는가?](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards) | 업무에 필요한 샤드의 활성 사본이 중단할 노드에만 있습니다. |
+| [복구할 곳이 있는가?](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain) | 할당 필터, 디스크 여유 공간 또는 같은 샤드 사본의 배치 제약 때문에 복구할 노드가 없습니다. |
+
+[상태가 green](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health)이어도 복제본을 요청하지 않은 인덱스는 원본만으로 정상입니다. 예를 들어 기본 샤드 하나에 복제본이 0개라면 그 샤드가 있는 노드를 내리는 동안 해당 데이터가 필요할 때 어떻게 처리할지 먼저 정해야 합니다.
 
 ```console
-# 재시작 전: primary만 할당
-PUT _cluster/settings
-{ "persistent": { "cluster.routing.allocation.enable": "primaries" } }
-
-# 노드 재시작 후: 기본값으로 되돌림
-PUT _cluster/settings
-{ "persistent": { "cluster.routing.allocation.enable": null } }
-
-GET _cluster/health?wait_for_status=green&timeout=30m
+GET _cluster/health
+GET _cat/shards/orders?v&h=index,shard,prirep,state,node
+GET _cluster/settings?flat_settings=true
+GET _nodes/settings?filter_path=nodes.*.name,nodes.*.settings.cluster.routing.allocation.enable
 ```
 
-`cluster.routing.allocation.enable`을 되돌리는 것을 잊는 일이 흔합니다. 작업이 끝나면 `GET _cluster/settings?flat_settings=true`로 남은 임시 설정이 없는지 확인합니다.
+1. [클러스터 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings)과 [노드별 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-info)을 저장합니다. `include_defaults=true`는 한 노드의 설정과 기본값을 사용합니다. 노드마다 구성이 다르면 이 응답 하나로 전부 판단할 수 없습니다.
+2. [공식 재시작 절차](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures)에 따라 데이터 노드가 잠시 빠지는 동안 불필요한 복제본 할당을 줄이려면 `cluster.routing.allocation.enable`을 `primaries`로 제한합니다. 이 설정은 [이후의 할당](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings)에 적용됩니다. 이미 배치된 복제본을 제거하지 않습니다. 쓰기를 잠시 줄이고 플러시할 수 있는지도 검토합니다.
+3. 한 대를 재시작한 뒤 합류를 확인하고 작업 전 설정을 복원합니다. [클러스터 상태](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health)에서 시간 초과, 미할당, 초기화와 이동 중인 샤드를 확인합니다. 복구가 끝났을 때 업무 조회와 다음 노드의 투표·사본 조건을 다시 확인합니다.
 
-node shutdown API(`PUT _nodes/<id>/shutdown`)는 ECE, ECH, ECK 같은 오케스트레이터가 쓰는 API입니다. Elasticsearch REST API spec에서 visibility가 private이고, self-managed에서 사용자가 직접 호출하는 API가 아닙니다. self-managed에서는 위 절차와 아래의 allocation filtering을 씁니다.
+## 설정을 지우면 이전 값으로 돌아갈까
 
-**원복 확인.** ECH에서는 이름만 확인했던 설정을 로컬 9.6.0에서 실제로 바꿨습니다. data 노드 2대 중 하나가 재합류해도 `primaries`를 유지하면 replica가 1개 미할당이었습니다. 이전에 명시한 값이 없던 이 환경은 `null`로 해제한 뒤 2회 모두 미할당 0개와 green을 확인했습니다. 변경 전 명시한 값이 있으면 그 값을 복원합니다. 설정 API의 성공 응답과 [복구 완료](../../operations/08-recoverability/)를 따로 기록합니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+[동적 설정의 우선순위](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings)는 `transient`, `persistent`, `elasticsearch.yml`, 제품 기본값 순입니다. 새 변경에는 `persistent`를 권장합니다. `null`은 지정한 계층의 값을 지웁니다. 그 자리에 과거 값이 자동으로 다시 들어오지는 않습니다.
+
+[이전 9.6.0 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)은 마스터 전용 한 대와 데이터 노드 두 대를 사용했습니다. [두 차례의 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json)에서 데이터 노드가 돌아왔을 때 `protected`의 문서 800건을 셀 수 있었지만 미할당 복제본이 1개였습니다. 이전에 명시한 할당 값이 없어 `null`로 해제하자 두 번 모두 미할당이 0개가 됐습니다. 마스터 한 대만 둔 구성으로 선출 장애까지 검증할 수는 없습니다.
+
+### 재합류한 노드와 미할당 복제본
+
+이번에는 [새 클러스터 두 곳](https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/run.py)에 각각 투표 노드 3대를 두고 그중 2대에만 데이터를 저장했습니다. `orders`에는 합성 주문 1건, 기본 샤드 1개와 복제본 1개가 있습니다. 모든 노드의 시작 설정은 `primaries`이고 작업 전에는 `persistent`에 `all`을 명시했습니다. 원인을 구별하려고 실험 인덱스에서만 [노드 이탈 후 할당 지연](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/delaying-allocation-when-node-leaves)을 0으로 뒀습니다.
+
+아래 숫자는 `orders`의 미할당 샤드 수입니다. 두 번 모두 기본 샤드가 계속 활성 상태여서 1은 복제본 하나가 빠졌다는 뜻입니다. [문서 수](https://www.elastic.co/docs/api/elasticsearch/operation/operation-count)는 매 단계에서 1건이었습니다.
+
+| 단계 | [1회차](https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/raw/run1.jsonl) 미할당 | [2회차](https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/raw/run2.jsonl) 미할당 | 인덱스 상태 |
+| --- | --- | --- | --- |
+| 작업 전 | 0 | 0 | green |
+| `primaries`로 제한하고 한 대 중단 | 1 | 1 | yellow |
+| 노드 재합류 | 1 | 1 | yellow |
+| `persistent`에 `null` 전송 | 1 | 1 | yellow |
+| 원래 값 `all` 복원 | 0 | 0 | green |
+
+`null` 요청은 두 번 다 성공했지만 노드의 `primaries`가 다시 적용됐습니다. [할당 설명](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain)에서 두 데이터 노드 모두 `enable` 항목이 `NO`였습니다. **이때는 다음 노드를 내리지 않습니다.** 원래 값 `all`을 복원한 뒤에야 사본이 두 개로 돌아왔습니다. [단계별 검산](https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/check.py)에서 미할당 수와 문서 수의 회차 간 절대 차이는 각각 0이었습니다. 복구 속도와 두 노드의 동시 중단은 비교하지 않았습니다.
+
+[핵심 판단으로 이동](#key-takeaway)
 
 ## 노드 추가와 제거
 
-노드를 추가하면 Elasticsearch가 shard를 새 노드로 옮겨 균형을 맞춥니다. 옮기는 양이 많으면 네트워크와 디스크 부하가 커지므로, 업무 시간에는 recovery 속도 설정을 낮게 둡니다.
+잠시 재시작할 노드와 영구히 뺄 노드는 다르게 처리합니다. [데이터 노드를 제거](https://www.elastic.co/docs/deploy-manage/maintenance/add-and-remove-elasticsearch-nodes)할 때는 기존 제외 목록을 보관한 뒤 `cluster.routing.allocation.exclude._name`에 대상 이름을 반영합니다. 다른 작업의 제외 항목을 덮어쓰지 마세요. 샤드가 실제로 빠져나갔는지 확인한 뒤 노드를 내리고 이번에 추가한 제외만 해제합니다.
 
-data 노드를 뺄 때는 먼저 shard를 비웁니다.
+[디스크 할당 기준](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings)의 기본 사용률은 low 85%, high 90%입니다. low를 넘은 노드는 일반적으로 새 사본을 받지 않습니다. 새 인덱스의 기본 샤드는 예외지만 복제본에는 이 제한이 적용됩니다. high를 넘으면 Elasticsearch가 샤드를 다른 곳으로 옮기려고 합니다. 비율 기준에는 필요한 여유 공간의 상한도 있으므로 실제 설정을 확인하세요. 티어와 영역 조건까지 만족하는 후보가 모두 막히면 클러스터 전체에 빈 공간이 있어도 이동할 수 없습니다.
 
-```console
-# 1. 대상 노드에서 shard를 빼도록 지정
-PUT _cluster/settings
-{ "persistent": { "cluster.routing.allocation.exclude._name": "data-hot-05" } }
-
-# 2. 대상 노드의 shard가 0이 될 때까지 확인
-GET _cat/allocation/data-hot-05?v
-GET _cat/shards?v&h=index,shard,prirep,state,node&s=node | grep data-hot-05
-
-# 3. 노드 중지 후 exclude 해제
-PUT _cluster/settings
-{ "persistent": { "cluster.routing.allocation.exclude._name": null } }
-```
-
-노드를 빼기 전에 각 샤드를 받을 수 있는 노드를 티어와 영역별로 추립니다. [디스크 할당 기준](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings)에서 low watermark는 기본 사용률 85%이고 기본 설정에는 필요한 여유 공간의 상한도 있습니다. 후보 한 대가 기준을 넘으면 다른 후보로 옮길 수 있지만 모두 넘으면 이동이 막힙니다. 샤드를 받은 뒤 high watermark를 넘을 후보도 제외하고, 복제본까지 둘 자리가 남는지 [점검합니다](../../operations/04-disk-full/).
+[데이터 역할을 제거](https://www.elastic.co/docs/deploy-manage/distributed-architecture/clusters-nodes-shards/node-roles)할 때도 먼저 샤드를 비웁니다. 샤드 데이터가 남으면 데이터 역할이 없는 노드는 시작을 거부합니다. 데이터와 마스터 역할을 모두 뺀다면 빈 데이터 경로로 새 노드를 구성하는 방법을 먼저 검토하세요.
 
 ## master 후보 노드 교체
 
-master 후보 노드는 과반으로 master를 뽑습니다. 세 대 중 두 대를 동시에 잃으면 master를 뽑을 수 없습니다.
-
-- 한 번에 한 대씩 교체합니다. 새 노드를 먼저 추가해 클러스터에 들어온 것을 확인하고, 그다음 이전 노드를 뺍니다.
-- master 후보의 절반 이상을 한 번에 빼야 하는 경우에는 voting configuration exclusions API로 먼저 투표 구성에서 제외합니다. 제외한 노드를 실제로 뺀 뒤에는 exclusion을 지웁니다.
+[현재 투표 구성](https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/modules-discovery-voting)은 마스터 후보 목록과 다를 수 있습니다. 다음 요청에서 `last_committed_config`의 ID를 `nodes`의 이름과 대조하세요. [클러스터 상태 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-state)는 내부 구조를 반환하고 반복 호출하면 부담이 크므로 교체 시점에만 필요한 항목을 조회합니다.
 
 ```console
-POST _cluster/voting_config_exclusions?node_names=master-01,master-02
-# 노드 제거 후
-DELETE _cluster/voting_config_exclusions
+GET _cluster/state?filter_path=metadata.cluster_coordination.last_committed_config,nodes.*.name
 ```
 
-voting configuration exclusions는 데이터센터를 옮기면서 master 후보 세 대 중 두 대를 같은 날 새 장비로 바꿔야 할 때, 장애로 master 후보 두 대가 영구히 사라질 예정이라 미리 투표에서 빼야 할 때 씁니다. 한 대씩 빼는 일반 교체에는 필요 없습니다. Elasticsearch가 투표 구성을 자동으로 조정합니다.
+투표 구성원이 3대라면 과반은 2대입니다. 2대만 남은 상태에서 그중 한 대를 더 내리면 현재 구성으로는 선출할 수 없습니다. 새 노드가 목록에 보이더라도 투표 구성이 갱신됐는지 확인하세요. [투표 전용 노드](https://www.elastic.co/docs/deploy-manage/distributed-architecture/clusters-nodes-shards/node-roles)는 표를 행사해도 마스터가 될 수 없습니다.
 
-현재 투표 구성은 `GET _cluster/state?filter_path=metadata.cluster_coordination`으로 봅니다. 교체 중에는 master 교체가 일어나므로 [안정성 운영 07](../../operations/07-unstable-cluster/#master가-자주-바뀔-때)의 신호를 같이 봅니다.
-
-## node role 변경
-
-`node.roles`는 `elasticsearch.yml`에 있어 재시작해야 바뀝니다. 주의할 경우는 data role을 빼는 것입니다. data role이 없는 노드는 shard 데이터가 남아 있으면 시작하지 않습니다. role을 빼기 전에 [노드 제거](#노드-추가와-제거)와 같은 방법으로 shard를 비우고, 남은 데이터를 정리해야 하면 `elasticsearch-node repurpose` 도구를 씁니다.
-
-tier를 새로 만들 때(예: warm 추가)는 노드를 먼저 추가하고, ILM policy에서 그 tier로 옮기는 phase를 나중에 켭니다. 순서가 반대면 ILM이 옮길 곳이 없어 index가 phase 안에서 멈춥니다.
+영구 축소로 투표 구성이 3대 미만이 되거나 마스터 후보의 절반 이상을 한꺼번에 제거하려면 [투표 제외 절차](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-post-voting-config-exclusions)를 먼저 따릅니다. 성공 응답을 확인하고 대상 노드를 중단한 뒤 [제외 목록을 정리](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-delete-voting-config-exclusions)합니다. 일시적인 재시작에는 이 절차를 적용하지 않습니다.
 
 ## TLS 인증서 교체
 
-상대 노드가 만료된 transport 인증서를 거부하면 재시작한 노드가 클러스터에 다시 합류하지 못할 수 있습니다. HTTP 인증서가 만료되면 Kibana, Elastic Agent, 애플리케이션에서 새로 연결할 때 실패할 수 있습니다. [파일을 제자리에서 교체](https://www.elastic.co/docs/deploy-manage/security/updating-certificates)해도 기존 연결은 유지됩니다. 교체가 끝나면 영향을 받는 경로마다 새 연결을 맺어 확인하세요.
+[인증서 목록](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates)에서 `expiry`와 사용 경로를 확인합니다. 응답에는 신뢰용 인증서도 포함되며 자바 런타임의 기본 SSL 컨텍스트에서 가져온 인증서는 빠질 수 있습니다. 기존 연결이 유지돼도 교체한 인증서로 새 연결이 된다는 보장은 없습니다. 노드 간 통신과 애플리케이션의 HTTPS 요청을 각각 새로 연결해 확인하세요.
 
-만료일은 API로 미리 봅니다. 결과의 `expiry`를 정기 점검이나 alert에 넣어 두면 만료 전에 알 수 있습니다. 응답이 배열이라 `filter_path`에는 `*.` 없이 필드 이름만 씁니다. `*.path`처럼 쓰면 빈 응답이 옵니다(9.5.5 lab 실행 결과).
+![인증서 목록에서 경로와 주체, 만료 시각을 조회한 화면입니다.](../../../assets/change/ssl-certificates-expiry.jpg)
 
-```console
-GET _ssl/certificates?filter_path=path,subject_dn,expiry
-```
-
-![`GET _ssl/certificates` 결과의 일부. 인증서마다 `expiry`가 나오므로 이 값을 정기 점검에 넣어 만료 전에 알 수 있습니다.](../../../assets/change/ssl-certificates-expiry.jpg)
-
-교체 절차는 같은 CA로 새로 서명하느냐, CA 자체를 바꾸느냐에 따라 다릅니다([Updating certificates](https://www.elastic.co/docs/deploy-manage/security/updating-certificates)).
-
-| 경우 | 절차 요지 |
-| --- | --- |
-| 같은 CA | 노드마다 인증서와 key 파일을 같은 파일 이름으로 바꾸면 Elasticsearch가 파일을 다시 읽어 새 인증서를 씁니다. 재시작이 필수는 아니지만 새 TLS 연결을 강제하기 위해 노드마다 재시작하는 것을 권장합니다 |
-| keystore 비밀번호도 바뀜 | 비밀번호가 secure settings에 있으므로 rolling restart가 필요합니다. 재시작 전에 파일을 다시 읽지 않도록 새 keystore는 다른 파일 이름으로 둡니다 |
-| CA 변경 | 새 CA를 먼저 모든 노드와 client의 신뢰 목록에 추가하고, 그다음 인증서를 바꾸고, 마지막에 이전 CA를 신뢰 목록에서 뺍니다. 단계마다 rolling restart가 필요합니다 |
-
-실험에서 [`GET _ssl/certificates`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates)를 두 번 호출하자 서로 다른 노드의 인증서가 나왔습니다. 노드에 직접 접근할 수 있다면 각 노드에서 쓰기로 한 인증서와 대조하세요. 키 저장소에 있지만 사용하지 않는 인증서가 포함되기도 하고 Java의 기본 SSL 환경에서 읽은 인증서는 빠질 수 있습니다. 클라이언트가 새로 연결할 때 받는 인증서도 확인하세요. 교체 절차는 [기존 CA 유지](https://www.elastic.co/docs/deploy-manage/security/same-ca)와 [CA 변경](https://www.elastic.co/docs/deploy-manage/security/different-ca)에 따라 다릅니다.
-
-Elasticsearch 인증서만 보면 안 됩니다. Kibana의 Elasticsearch 연결 설정, Fleet Server와 Agent, Logstash output, Beats, 애플리케이션의 신뢰 설정이 모두 같은 CA 변경의 영향을 받습니다. CA를 바꾸는 작업은 client 목록부터 만듭니다.
-
-## 라이선스
-
-직접 운영하는 클러스터에서는 [`GET _license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get) 결과에 `expiry_date`가 있으면 만료일을 확인합니다. 여기서는 약 30일 전에 알림을 받도록 합니다. [`PUT _license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-post)로 갱신하기 전에 [등급별 기능](https://www.elastic.co/subscriptions)을 대조하세요. 응답에서 더 이상 사용할 수 없는 기능을 안내하면 영향과 승인 여부를 검토한 후에만 `acknowledge=true`로 다시 요청합니다. 적용 뒤에는 `GET _license`의 `status`와 `type`을 확인하세요.
-
-## JDK와 OS
-
-Elasticsearch는 OpenJDK를 함께 배포하고, 공식 문서는 모든 설치에서 이 번들 JVM을 쓰라고 강하게 권합니다. 번들 JVM은 Elasticsearch의 다른 의존성과 같이 취급돼서, Elastic이 업데이트와 보안 대응을 맡습니다([Installing Elasticsearch](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/installing-elasticsearch)). 번들 JVM을 쓰면 JDK 패치는 Elasticsearch patch 업그레이드와 같은 일이 됩니다. `ES_JAVA_HOME`으로 별도 JDK를 쓰고 있다면 그 JDK의 패치와 호환 확인은 직접 해야 합니다.
-
-OS나 kernel을 바꾼 뒤에는 Elasticsearch가 요구하는 OS 설정(`vm.max_map_count`, 파일 핸들, 메모리 잠금, swap)이 유지됐는지 확인합니다. 운영 모드에서는 bootstrap check가 맞지 않는 설정을 잡아 노드를 띄우지 않습니다([안정성 운영 03](../../operations/03-node-failure-triage/)).
+- [같은 인증 기관(CA)](https://www.elastic.co/docs/deploy-manage/security/same-ca)에서 갱신하고 설정과 비밀번호가 같으면 같은 파일 이름으로 교체해 [자동으로 다시 읽게](https://www.elastic.co/docs/deploy-manage/security/updating-certificates) 할 수 있습니다. 인증서와 개인 키를 별도 PEM 파일로 관리한다면 동시에 바꿉니다. Elastic은 순차 재시작을 권장합니다.
+- 키 저장소 비밀번호도 바꾸면 [새 파일 이름](https://www.elastic.co/docs/deploy-manage/security/same-ca)을 사용해 조기 로드를 피하고 설정과 비밀번호를 갱신한 뒤 순차 재시작합니다.
+- [CA를 변경](https://www.elastic.co/docs/deploy-manage/security/different-ca)한다면 먼저 새 CA를 신뢰하도록 설정합니다. 노드와 관련 클라이언트가 새 체인을 검증하는지 확인하고 이전 CA에 의존하는 연결이 없어진 뒤에만 이전 신뢰 항목을 제거합니다.
 
 ## plugin
 
-plugin은 Elasticsearch 버전과 정확히 맞아야 합니다. patch 업그레이드에서도 plugin을 같은 버전으로 다시 설치해야 노드가 뜹니다. plugin을 쓰는 환경은 plugin 파일을 버전별로 보관하고, 업그레이드 절차에 plugin 교체를 넣습니다. 맞는 버전의 plugin이 아직 나오지 않았다면 그 plugin이 업그레이드를 막는 셈이므로, 업그레이드 계획 단계에서 먼저 확인합니다([Prepare to upgrade](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)).
+패치 버전만 달라져도 대부분의 [플러그인](https://www.elastic.co/docs/reference/elasticsearch/plugins/listing-removing-updating)은 실행할 Elasticsearch 버전과 정확히 맞는 빌드가 필요합니다. 예외는 안정화된 플러그인 API로 만든 텍스트 분석 플러그인입니다. 같은 메이저 안에서 쓸 수 있지만 빌드 기준보다 낮은 버전으로 내리면 호환을 전제할 수 없습니다.
 
-## 동적 cluster settings
+[번들 JVM](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/installing-elasticsearch)을 기본으로 검토하세요. `ES_JAVA_HOME`으로 별도 JDK를 지정했다면 대상 버전과의 호환성을 따로 확인합니다. 운영체제 변경 후 시작이 거부되면 [시작 전 검사](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/bootstrap-checks)에서 실패한 항목부터 확인하세요.
 
-API로 바꾸는 cluster settings는 바로 반영됩니다. 변경 관리에서 지킬 것은 이렇습니다.
+## 재시작과 별도로 확인할 변경
 
-- 동적 설정을 [클러스터 설정 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings)로 바꿀 때는 `persistent`를 권장합니다. `transient`는 클러스터 재시작 때 초기화되고 클러스터가 불안정한 동안에도 예기치 않게 풀릴 수 있습니다.
-- 값을 지울 때는 `null`을 넣습니다. 기본값으로 돌아갑니다.
-- 설정의 우선순위는 transient, persistent, `elasticsearch.yml`, 기본값 순입니다. `elasticsearch.yml`을 고쳤는데 반영되지 않으면 같은 설정이 persistent로 들어가 있지 않은지 봅니다.
-- 직접 바꾼 값 전체는 `GET _cluster/settings?flat_settings=true`로 보고, 기본값까지 보려면 `include_defaults=true`를 붙입니다. `include_defaults`는 설정의 현재 값을 확인할 때 씁니다. 예를 들어 recovery 속도를 바꿀지 판단하기 전에 현재 `indices.recovery.max_bytes_per_sec`가 기본값인지, `elasticsearch.yml`에서 바꾼 값인지 볼 때입니다. 응답이 길므로 `filter_path`로 필요한 설정만 고릅니다.
-- 장애 중에 바꾼 설정(recovery 속도, allocation 제한 등)은 장애가 끝난 뒤 되돌리는 작업을 [장애 대응](../../operations/10-incident-runbook/) 기록에 남깁니다.
+| 변경 | 확인할 기록과 조치 |
+| --- | --- |
+| [라이선스](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get) | 자체 관리형의 기본 Basic은 [만료되지 않습니다](https://www.elastic.co/docs/deploy-manage/license/manage-your-license-in-self-managed-cluster). 유료 라이선스를 바꾸면 재시작 없이 적용됩니다. [변경 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-post)에 사라질 기능이 나오면 [구독표](https://www.elastic.co/subscriptions)와 사용 현황을 대조한 뒤 진행하세요. |
+| [REST API 키](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key) | 생성 당시 권한을 기준으로 하므로 사용자 역할만 줄인 뒤 기존 키까지 바뀌었다고 판단하지 마세요. [유효한 키](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-get-api-key)는 소유자 자격으로 [갱신](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-update-api-key)할 수 있습니다. 갱신할 때마다 소유자의 현재 권한을 반영하므로 기존 권한 명세와 함께 확인합니다. |
+| [스냅샷 저장소](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/self-managed) | 한 저장소에는 한 클러스터만 쓰도록 하고 다른 클러스터는 읽기 전용으로 등록합니다. [저장소 분석](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-repository-analyze)은 실제로 읽고 씁니다. 성공해도 모든 오류를 배제할 수 없으므로 전환 전에 별도 복원 시험을 하세요. |
 
-이 설정들도 Git에 요청 파일로 두고 PR로 바꿉니다. 그러면 [01의 drift 확인](../01-change-map/#drift-확인)으로 원본과 실제를 비교할 수 있습니다.
-
-## 보안 구성
-
-role, role mapping, API key, service account token은 바꾸는 즉시 반영됩니다. 잘못 바꾸면 사용자와 수집기가 바로 권한을 잃습니다.
-
-- role을 바꾸기 전에 그 role을 쓰는 사용자, role mapping, API key를 찾습니다. REST API key는 만든 사람의 그 시점 권한을 기준으로 동작합니다([Create an API key](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key)). 만든 사람의 role을 바꿔도 이미 만든 key의 권한은 그대로이므로, 권한을 줄이려면 key를 다시 만들어야 합니다. Kibana가 rule과 workflow용으로 만든 key도 같습니다([보안과 접근 통제 04](../../access/04-api-keys/#담당자가-바뀔-때)).
-- API 키의 만료일을 확인하세요. 교체 후에는 수집기와 배포 작업의 로그에서 인증 실패가 발생했는지 확인하세요.
-
-```console
-GET _security/api_key?active_only=true&filter_path=api_keys.name,api_keys.expiration,api_keys.username
-```
-
-- 외부 인증(SAML, OIDC, LDAP)의 설정이나 인증서를 바꿀 때는 내장 `elastic` 사용자나 다른 realm으로 들어갈 길을 남겨 둡니다. 로그인이 안 될 때의 대응은 [안정성 운영 10](../../operations/10-incident-runbook/#로그인이-안-될-때)에 있습니다.
-
-## snapshot repository 교체
-
-저장소를 새 스토리지로 옮길 때 순서는 이렇습니다.
-
-1. 새 저장소를 등록하고 repository analysis API로 검증합니다. 이 API는 저장소가 Elasticsearch가 요구하는 동작(읽기 일관성, 동시 쓰기 등)을 지키는지 부하를 주며 확인합니다.
-2. SLM policy가 새 저장소에 쓰도록 바꾸고, 첫 snapshot이 성공하는지 봅니다.
-3. 이전 저장소는 `readonly: true`로 다시 등록해서 복원용으로 남깁니다. 보관 기간이 지나면 해제합니다.
-
-```console
-POST _snapshot/new-repo/_analyze?blob_count=100&max_blob_size=10mb&timeout=300s
-```
-
-repository analysis는 S3 호환 스토리지나 NAS를 처음 snapshot 저장소로 쓸 때, 스토리지 펌웨어나 게이트웨이를 바꾼 뒤, snapshot이 가끔 알 수 없는 이유로 실패할 때 씁니다. 공식 문서는 S3 호환이라고 해도 Elasticsearch가 요구하는 동작을 모두 지키지 않는 스토리지가 있다고 안내합니다. 분석은 저장소에 실제로 읽고 쓰는 부하를 주므로 업무 시간을 피하고, 운영 저장소라면 snapshot이 돌지 않는 시간에 합니다. `blob_count`, `max_blob_size`를 작게 시작해서 늘립니다.
-
-같은 저장소를 두 클러스터에서 동시에 쓰기 가능하게 등록하면 저장소가 손상될 수 있습니다. 다른 클러스터에서 읽어야 하면 `readonly: true`로 등록합니다. searchable snapshot이 쓰는 저장소는 이전 저장소를 지우면 frozen 데이터를 잃습니다([데이터 설계 05](../../data/05-tiers-and-retention/)). 교체 전에 searchable snapshot index가 어느 저장소를 쓰는지 확인합니다.
-
-## 판단 기준 요약
+[이전 Hosted 9.5.5 점검](https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/README.md)은 요약만 남았습니다. 투표 제외는 실행하지 않았고 설정에는 `null`을 보냈습니다. 기존 값을 지울 수 있는 요청이므로 운영에서 설정 이름만 확인하려고 이 방법을 쓰지 마세요.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
@@ -194,23 +120,3 @@ repository analysis는 S3 호환 스토리지나 NAS를 처음 snapshot 저장�
 첫 교체가 끝나도 shard 이동은 진행 중일 수 있습니다. 선출에 필요한 노드나 수용 공간이 부족하면 교체를 멈추고 복구를 확인하세요.
 
 </aside>
-
-| 결정 | 기준 |
-| --- | --- |
-| 정적 설정 변경, 패치 | rolling restart. 끝나면 남은 임시 설정(`allocation.enable` 등)이 없는지 확인 |
-| data 노드 제거 | allocation exclude로 shard를 먼저 비움. 남은 노드가 low watermark 아래에 머무는지 계산 |
-| master 후보 교체 | 새 노드를 먼저 넣고 한 대씩. 절반 이상을 한 번에 뺄 때만 voting configuration exclusions |
-| node role 변경 | data role을 빼기 전에 shard를 비움. 새 tier는 노드를 먼저, ILM phase는 나중에 |
-| TLS 인증서 | 노드마다 `_ssl/certificates`로 만료일을 정기 점검. CA 변경은 client 목록부터 |
-| 동적 cluster settings | `persistent`만. 지울 때는 `null`. 요청 파일을 Git에 두고 PR로 바꿈 |
-| 보안 구성 | 바로 반영되므로 쓰는 사용자, role mapping, key를 먼저 찾음. key 권한을 줄이려면 다시 만듦 |
-| snapshot 저장소 교체 | 새 저장소를 repository analysis로 검증. 이전 저장소는 `readonly`로 남김 |
-
-## 참고 문서
-
-- [Rolling restart](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures)
-- [Updating certificates](https://www.elastic.co/docs/deploy-manage/security/updating-certificates)
-- [Installing Elasticsearch (bundled JVM)](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/installing-elasticsearch)
-- [Voting configuration exclusions API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-post-voting-config-exclusions)
-- [Repository analysis API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-repository-analyze)
-- [Get SSL certificates API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates)
