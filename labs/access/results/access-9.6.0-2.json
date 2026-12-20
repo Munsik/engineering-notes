@@ -1,0 +1,2331 @@
+{
+  "version": "9.6.0",
+  "license": "trial",
+  "count": 20000,
+  "cases": {
+    "both_plus_read": [
+      {
+        "took": 38,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 4,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 4,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 5,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      }
+    ],
+    "both": [
+      {
+        "took": 13,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3"
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3"
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3"
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3"
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3"
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3"
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3"
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3"
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3"
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3"
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3"
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3"
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3"
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      }
+    ],
+    "masked": [
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0"
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0"
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 9,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0"
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0"
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0"
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0"
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0"
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0"
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0"
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0"
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0"
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0"
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0"
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": null
+          }
+        }
+      }
+    ],
+    "department": [
+      {
+        "took": 9,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3",
+                "salary": 3003
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6343.0
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3",
+                "salary": 3003
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6343.0
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3",
+                "salary": 3003
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6343.0
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3",
+                "salary": 3003
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6343.0
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3",
+                "salary": 3003
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6343.0
+          }
+        }
+      },
+      {
+        "took": 7,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3",
+                "salary": 3003
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6343.0
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3",
+                "salary": 3003
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6343.0
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3",
+                "salary": 3003
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6343.0
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3",
+                "salary": 3003
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6343.0
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3",
+                "salary": 3003
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6343.0
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3",
+                "salary": 3003
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6343.0
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3",
+                "salary": 3003
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6343.0
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "VmVfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d3",
+                "salary": 3003
+              },
+              "sort": [
+                3
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6343.0
+          }
+        }
+      }
+    ],
+    "all": [
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      },
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 20000,
+            "relation": "eq"
+          },
+          "max_score": null,
+          "hits": [
+            {
+              "_index": "sample",
+              "_id": "U2VfkaIBfSMKqzeN49ne",
+              "_score": null,
+              "_source": {
+                "dept": "d0",
+                "salary": 3000
+              },
+              "sort": [
+                0
+              ]
+            }
+          ]
+        },
+        "aggregations": {
+          "mean": {
+            "value": 6349.5
+          }
+        }
+      }
+    ]
+  }
+}
