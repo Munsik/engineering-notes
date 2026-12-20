@@ -253,7 +253,7 @@ Use [rule preview](https://www.elastic.co/docs/solutions/security/detect-and-ale
 
 We ran the test on a self-managed Elastic Security 9.6.0 cluster with a [trial license](https://github.com/Munsik/engineering-notes/blob/1385ae12791d482b78b8d7897335cc45baf6816e/labs/field-validation/lab.py). We did not repeat it on Elastic Cloud Hosted or with another subscription tier.
 
-In each of two runs we loaded the same 20 synthetic cases into separate indices for the KQL searches and the scheduled rules. The rules searched the preceding 15 minutes once a minute. That window governs which documents the rule searches. Neither query requires a file read within 15 minutes before a transfer.
+In each of two runs we loaded the same 20 synthetic cases into separate indices for the KQL searches and the scheduled rules. The rules searched the preceding 15 minutes once a minute. The 15-minute window limits the search by document timestamp. Neither query requires a file read within 15 minutes before a transfer.
 
 The proposed response plan rates an immediate investigation as High. In the test, all four rules used `low` severity and a risk score of 21. We configured neither notifications nor suppression. Comparing source IDs tells us nothing about notification latency or how the system would group retries.
 
