@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: f2bc2f118e6424d46fcb7e84dc95345973c52f3e
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
@@ -57,7 +57,7 @@ Compare `items[].create.status` with the device identifiers at the source. If tw
 
 ## The time range a TSDS accepts for writes
 
-Each TSDS backing index accepts a specific `@timestamp` range (`index.time_series.start_time`, `end_time`). The range is set when the data stream is created or rolled over. By default, the first backing index accepts from 2 hours before creation (`index.look_back_time`) to 30 minutes ahead (`index.look_ahead_time`) ([Time-bound TSDS](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds), [Time series index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series)).
+Each TSDS backing index accepts a specific `@timestamp` range (`index.time_series.start_time`, `end_time`). The end time of the current write index advances periodically. After rollover an older index can still accept late documents if it remains writable and their timestamps fall within its range. By default, the first backing index accepts from 2 hours before creation (`index.look_back_time`) to 30 minutes ahead (`index.look_ahead_time`) ([Time-bound TSDS](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds), [Time series index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series)).
 
 Documents with different timestamps were sent to a newly created TSDS:
 
@@ -68,9 +68,9 @@ Documents with different timestamps were sent to a newly created TSDS:
 | 3 hours ago | 400. Outside the range of any writable index | 201, sent to the failure store |
 | 1 hour ahead | 400. Same error | 201, sent to the failure store |
 
-- This range is designed for the normal case, where only recent data arrives. **When a collector stops for a few hours and then sends its backlog all at once, the part outside the range is rejected.** This kind of loss does not happen with log data streams.
-- Metrics from hosts whose clocks run more than 30 minutes fast are also rejected, which can help you spot hosts with broken NTP.
-- Agent drops rejected documents by default ([Ingest 02](../../ingest/02-where-to-parse/#where-failed-documents-go)). With failure store enabled, they are kept. A newly created `logs-*-*` data stream from the built-in template had failure store enabled, but `metrics-*-*` did not (measured, `failure_store.enabled` in `GET _data_stream/<name>`). To track rejected metrics too, enable it separately.
+- A long collector outage need not cause data loss. **Compare each timestamp with the start (inclusive) and end (exclusive) of each writable index.** The one-hour-old document was indexed normally. With automatic past index creation off, the three-hour-old one fit no range.
+- The document dated one hour ahead exceeded the end time observed in this run. Check the source clock and NTP synchronization. Thirty minutes is the default look-ahead setting. The actual end time determines whether a timestamp fits.
+- With the [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store) enabled, the two out-of-range items in this test returned 201 and went to a separate index. Check the `failure_store` marker and destination before counting a point in the time series. Backpressure, security errors and version conflicts bypass that store ([Ingest 02](../../ingest/02-where-to-parse/#where-failed-documents-go)). With our built-in templates the store was enabled on the new `logs-*-*` stream and disabled on `metrics-*-*`. Check `failure_store.enabled` in `GET _data_stream/<name>` for each stream.
 
 ### Late data: automatic past backing index creation (9.5)
 

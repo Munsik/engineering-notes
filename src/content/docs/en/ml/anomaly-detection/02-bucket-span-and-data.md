@@ -1,7 +1,7 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: f2bc2f118e6424d46fcb7e84dc95345973c52f3e
 sidebar:
   label: 02. Bucket span and data
   order: 2
@@ -121,7 +121,7 @@ An aggregation datafeed lets the data nodes summarize data before passing it on,
 - Aggregation names must match field names, and the job must set `summary_count_field_name`.
 - The recommended interval is one tenth of the bucket span for metric and sum functions, and equal to the bucket span for count and rare.
 - Use a `composite` aggregation when field cardinality is over 1,000.
-- `chunking_config.mode` defaults to `auto`. To tune search speed for an aggregation datafeed, the official documentation suggests setting it to `manual` and trying different `time_span` values. The Elastic APM supplied job uses `off`.
+- The [datafeed API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) recommends `auto` for `chunking_config.mode` without aggregations. With aggregations use `manual` and test different `time_span` values to control the time covered by each search. With `off`, searches are not split into time chunks. Check the stored configuration for existing jobs.
 
 A real example of reading an APM metrics index with a `composite` aggregation is in [A2 in article 09](../09-manufacturing-aiops/#a2-key-mes-transactions-mes-apm-key-tx).
 

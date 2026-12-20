@@ -1,7 +1,7 @@
 ---
 title: "Recovering from Elasticsearch flood-stage write blocks"
 description: "Free disk space and check shard relocation. Elasticsearch automatically removes the write block once disk usage drops below the high watermark."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: f2bc2f118e6424d46fcb7e84dc95345973c52f3e
 sidebar:
   label: 04. Disk full
   order: 4
@@ -85,7 +85,7 @@ If `disk.used` (total disk usage) in `_cat/allocation` is much larger than `disk
 
 | Cause | How to check |
 | --- | --- |
-| Logs, heap dumps or other programs on the same disk | `du -sh` outside the data directory. Heap dumps go to the logs directory by default from 9.1 |
+| Logs, heap dumps or other programs on the same disk | Run `du -sh` outside the data directory too. The [default heap dump location](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings) is the logs or data directory depending on the version. Check the active JVM’s `-XX:HeapDumpPath`. |
 | translog not being cleaned up | `uncommitted_size_in_bytes` in `GET _stats/translog?level=shards` |
 | Temporary files from ongoing or failed recoveries | `GET _cat/recovery?active_only=true` |
 | Temporary growth during force merge | [Data 02](../../data/02-merge-and-force-merge/) |

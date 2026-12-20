@@ -1,7 +1,7 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: f2bc2f118e6424d46fcb7e84dc95345973c52f3e
 sidebar:
   label: 02. Where to parse
   order: 2
@@ -82,7 +82,7 @@ The basis for this table:
 
 - With the failure store on, documents that would fail because of a pipeline exception or a mapping conflict are stored in a separate index, and the client gets a success response with a redirect marker ([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)). Query failed documents with `FROM <data stream>::failures`.
 - The failure store does not hold documents that failed because of backpressure (429 and so on), security errors or version conflicts (409). The client has to deal with those, so they are returned in the response as is (same page).
-- When the per-document response is a 4xx other than 429, the Agent (Beats) Elasticsearch output applies `non_indexable_policy`, which defaults to dropping (`drop`). `dead_letter_index`, which used to keep rejected documents in another index, was beta from 9.0 to 9.4 and deprecated in 9.5. The official documentation says to use the failure store instead. 429s are not dropped; they are resent and counted in `events.toomany` ([Elasticsearch output](https://www.elastic.co/docs/reference/beats/filebeat/elasticsearch-output)). This means that on a data stream without a failure store, a mapping conflict makes Agent drop the document. Dropped documents are counted in the output metric `output.events.dropped`, and documents sent to the failure store in `output.events.failure_store` (per the beats source, `libbeat/outputs/metrics.go`).
+- For bulk items the Agent (Beats) Elasticsearch output counts 409 as a duplicate (`events.duplicates`) and retries 429. For other 4xx item responses it applies `non_indexable_policy`, which defaults to dropping (`drop`). `dead_letter_index`, which used to keep rejected documents in another index, was beta from 9.0 to 9.4 and deprecated in 9.5. The official documentation says to use the failure store instead. The output counts 429 responses in `events.toomany` ([Elasticsearch output](https://www.elastic.co/docs/reference/beats/filebeat/elasticsearch-output)). This means that on a data stream without a failure store, a mapping conflict makes Agent drop the document. Dropped documents are counted in the output metric `output.events.dropped`, and documents sent to the failure store in `output.events.failure_store` (per the beats source, `libbeat/outputs/metrics.go`).
 - The Logstash Elasticsearch output sends 400s and 404s to the DLQ, and without a DLQ only logs and drops them. 409s are logged as warnings and dropped. A non-200 response to the bulk request itself is retried indefinitely (Retry policy in the logstash-output-elasticsearch documentation).
 - The Data Set Quality page counts documents with `_ignored` as degraded documents and shows quality per data set. It is beta on both Stack and Serverless ([Data set quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)).
 

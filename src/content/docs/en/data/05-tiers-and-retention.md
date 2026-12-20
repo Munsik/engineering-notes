@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: f2bc2f118e6424d46fcb7e84dc95345973c52f3e
 sidebar:
   label: 05. Old data
   order: 5
@@ -231,7 +231,7 @@ Elastic Security documents two ways to keep cold and frozen data out of rule exe
 Recommendations from the same page:
 
 - Keep source data in hot or warm for at least 24 hours before moving it to cold or frozen. Moving it sooner can cause rule execution errors.
-- Frozen indices have zero replicas by default, so losing one shard can make a rule partly fail. This also happens during upgrades. Once the shard is back, rerun that time range manually.
+- [Searchable snapshot indices](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) have no replicas by default. Searches can fail or return partial results during shard reassignment, including during upgrades. Check the rule execution history and failed shards. After recovery, identify the gap and check for duplicate alerts before replaying that interval.
 - Indicator match and event correlation rules can fail if cold or frozen shards matched by the index pattern are unavailable, even with the filter. In that case, point the index pattern at hot data only.
 
 How a wide-pattern search and a tier-excluding search differ when frozen shards are unavailable is covered above in ["When frozen shards are unavailable"](#when-frozen-shards-are-unavailable).

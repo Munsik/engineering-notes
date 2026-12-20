@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch node changes and rolling restart checks"
 description: "Before removing a node, check that the remaining nodes can elect a master and take the shards. Verify cluster health between steps."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: f2bc2f118e6424d46fcb7e84dc95345973c52f3e
 sidebar:
   label: 07. Cluster configuration
   order: 7
@@ -144,7 +144,7 @@ Plugins must match the Elasticsearch version exactly. Even for a patch upgrade, 
 
 Cluster settings changed through the API take effect immediately. For change management:
 
-- Use only `persistent`. `transient` is deprecated, and it disappears on restart, which makes it harder to trace causes.
+- Prefer `persistent` when changing dynamic settings through the [cluster settings API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings). A `transient` setting resets after a cluster restart and can also disappear unexpectedly during instability.
 - To remove a value, set it to `null`. It goes back to the default.
 - Settings take precedence in the order transient, persistent, `elasticsearch.yml`, default. If an edit to `elasticsearch.yml` does not take effect, check whether the same setting is set as persistent.
 - See every value you changed with `GET _cluster/settings?flat_settings=true`, and add `include_defaults=true` to include defaults. `include_defaults` is for checking a setting's current value. For example, before deciding whether to change recovery speed, check whether the current `indices.recovery.max_bytes_per_sec` is the default or a value changed in `elasticsearch.yml`. The response is long, so pick the settings you need with `filter_path`.
