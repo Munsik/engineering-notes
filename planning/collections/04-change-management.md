@@ -5,7 +5,7 @@
 
 - 폴더: `src/content/docs/change/`
 - labs: `labs/change/`
-- 기준: Elasticsearch, Kibana 9.5.x(발행 시점 최신 9.5.7). 9.6은 미출시라 공식 문서에 9.6+로 표시된 기능은 넣지 않았음
+- 초판은 Elasticsearch, Kibana 9.5.x 기준이다. 4-1은 2026년 12월 21일에 자체 관리형 9.6.0으로 [재심](../reviews/evidence-103/definition-drift-review.md)했다. 다른 글은 각 본문의 버전과 검토표를 따른다.
 
 ## 구조
 
@@ -34,10 +34,10 @@
 ## 남은 작업
 
 - [x] 화면 캡처 17장 반영
-- [x] labs의 `.console`과 스크립트를 9.5.5 lab에서 실행해 200 확인(2026-11-30). 결과는 `labs/change/README.md`의 실행 확인 표
+- [x] [9.5.5 실행 요약](../../labs/change/README.md)에 완료한 요청과 생략한 작업을 구분했다. 4-1의 6건은 요약만 남았다. [9.6.0 두 회차](../../labs/change/definition-drift/README.ko.md)는 별개로 진행했다.
 - [ ] 확인 필요로 남긴 항목 재확인
-  - [ ] integration을 이전 버전으로 되돌릴 때의 동작(4-1)
+  - [x] 4-1 통합 롤백의 지원 범위와 제약을 [공식 문서](https://www.elastic.co/docs/reference/fleet/roll-back-integration)와 [9.6.0 버튼 조건](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/fleet/public/applications/integrations/sections/epm/screens/detail/settings/rollback_button.tsx)에서 확인했다. 자체 관리형 Enterprise, 기본 7일, 전체 관련 공간 접근과 수동 재업그레이드 조건을 반영했다. 유료 환경에서의 실행 결과는 주장하지 않는다.
   - [ ] built-in 자산을 업그레이드 전에 기준 정의로 되돌리는 방법(4-3)
   - [ ] 시간 범위를 저장하지 않는 dashboard를 API로 정의하는 방법(4-6)
   - [x] role 변경이 기존 API key 권한에 미치는 영향(4-7). API key 문서의 "point in time snapshot" 설명과 access/04로 해소
-- [ ] 9.6 출시 후 갱신: Data views v2 API, Discover sessions API, dashboard 가져오기 UI, Export JSON GA
+- [ ] 9.6 항목별 갱신: Data views v2 API, Discover sessions API, dashboard 가져오기 UI, Export JSON GA
