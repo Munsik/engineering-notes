@@ -1,7 +1,7 @@
 ---
 title: "Tracing data access with Elasticsearch and Kibana audit logs"
 description: "Run a test search and a permission change, then compare both audit logs. Check what sensitive data a request body could expose before logging it."
-translatedFrom: fa5aec8d7001df2b65042791a13e2ce9a97e44bd
+translatedFrom: a8d791ca56cbc45c51bd972a6ba6811e18ed8270
 sidebar:
   label: 03. Audit logs
   order: 3
@@ -208,7 +208,7 @@ Turn this query into a rule. How to keep alerting rules from failing quietly is 
 
 **Two search grants cannot tell you how many documents were returned. Check the response to that search.**
 
-A search returning no hits and one returning a single document each generated two grants. Leave delivery unconfirmed unless the document ID appears in that request’s response. For permission changes, join by request ID and keep records with missing IDs separate.
+A search returning no hits and one returning a single document each generated two grants. Finding the document ID among the hits in that same response adds evidence beyond the grant. It establishes that the result included the document. It cannot show whether the user read it. If the response is unavailable, leave the return unconfirmed. For permission changes, join by request ID and keep records with missing IDs separate.
 
 </aside>
 
