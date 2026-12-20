@@ -1,57 +1,41 @@
-# 06. 비싼 query
-# 현재 값 확인
-GET _cluster/settings?include_defaults=true&filter_path=*.search.max_buckets,*.search.allow_expensive_queries,*.search.default_search_timeout,*.search.max_open_scroll_context,*.esql.query.result_truncation_max_size
-
-# 보호 설정(공식 high JVM memory pressure 문서의 예)
-PUT _cluster/settings
-{
-  "persistent": {
-    "search.max_buckets": 20000,
-    "search.allow_expensive_queries": false,
-    "search.default_search_timeout": "1m"
-  }
-}
-
-# 실행 중인 query 찾기와 취소
-GET _tasks?detailed=true&human=true&group_by=parents&actions=indices:data/read/search*,indices:data/read/esql*,indices:data/read/eql*,indices:data/read/sql*,indices:data/read/msearch*,indices:data/read/async_search*
-# POST _tasks/<node_id>:<task_id>/_cancel
-
-# 대안: composite 집계
-GET logs-app-*/_search
+# Inspect first. Substitute your index and field names.
+# 먼저 조회하고 인덱스와 필드 이름을 실제 값으로 바꾸세요.
+GET _cluster/settings?include_defaults=true&filter_path=*.search.max_buckets,*.search.allow_expensive_queries,*.search.default_search_timeout
+GET _tasks?detailed=true&human=true&group_by=parents&actions=indices:data/read/search*,indices:data/read/msearch*
+GET guard/_mapping
+GET guard/_search
+{ "query": { "term": { "name": "service-1" } } }
+GET guard/_search
+{ "query": { "term": { "name.dv": "service-1" } } }
+GET guard/_search
+{ "query": { "wildcard": { "name": "*-1" } } }
+GET guard/_search
+{ "query": { "wildcard": { "name.pattern": "*-1" } } }
+# Copy the returned after_key into composite.after for the next page.
+# 다음 페이지에서는 응답의 after_key를 composite.after에 넣으세요.
+GET guard/_search
 {
   "size": 0,
-  "query": { "range": { "@timestamp": { "gte": "now-1d" } } },
-  "aggs": {
-    "by_user": {
-      "composite": {
-        "size": 1000,
-        "sources": [ { "user": { "terms": { "field": "user.name" } } } ]
-      }
-    }
-  }
+  "aggs": { "names": { "composite": {
+    "size": 2, "sources": [ { "name": { "terms": { "field": "name" } } } ]
+  } } }
 }
 
-# 대안: PIT + search_after
-# 첫 요청은 search_after 없이 실행합니다. 이후 마지막 hit의 sort 전체와 최신 pit_id를 복사합니다.
-# The sort values below are illustrative. Use the full last sort array and latest PIT ID.
-POST logs-app-*/_pit?keep_alive=1m
-
+POST guard/_pit?keep_alive=1m
 GET _search
 {
-  "size": 1000,
-  "pit": { "id": "<pit_id>", "keep_alive": "1m" },
-  "sort": [ { "@timestamp": "asc" } ]
+  "size": 1, "pit": { "id": "<pit_id>", "keep_alive": "1m" },
+  "sort": [ { "stamp": "asc" } ]
 }
 
+# Replace both example numbers with the last hit's entire sort array.
+# 마지막 문서의 sort 배열 전체로 예시 숫자 두 개를 바꾸세요.
 GET _search
 {
-  "size": 1000,
-  "pit": { "id": "<latest_pit_id>", "keep_alive": "1m" },
-  "sort": [ { "@timestamp": "asc" } ],
+  "size": 1, "pit": { "id": "<latest_pit_id>", "keep_alive": "1m" },
+  "sort": [ { "stamp": "asc" } ],
   "search_after": [ 1764000000000, 0 ]
 }
 
 DELETE _pit
-{
-  "id": "<latest_pit_id>"
-}
+{ "id": "<latest_pit_id>" }
