@@ -1,5 +1,31 @@
 # 103편 병합 전 재검토
 
+## 12월 20일 · 저자와 한영 원고 재검토
+
+[검토 대상 원고](https://github.com/Munsik/engineering-notes/tree/e1a08ea1624967bb6920a9ebd172666de0c48cea/src/content/docs) · [103편의 독자 질문과 판단 기준](reader-decisions-103.md) · [저자와 그림 출처](asset-sources.md)
+
+두 작성자 표기가 같은 계정을 가리킨다는 저자의 확인을 받았다. [프로필 README](https://github.com/Munsik/Munsik)에 맞춰 이름은 Munsik Kim, 계정은 [@Munsik](https://github.com/Munsik)으로 쓴다. 글과 코드의 기존 이용 조건은 유지한다. 저자 확인으로 회사나 외부 자료의 공개 허락까지 확인한 것은 아니다.
+
+| 원고 | 근거와 수정한 판단 |
+|---|---|
+| 접근 통제 01 | 부서 이동 후 권한 조합을 재현한 테스트 계정으로 허용 문서와 제외 문서를 각각 조회한다. |
+| 운영 03 | [Red Hat 공개 질문](https://access.redhat.com/solutions/3726391)의 조건은 RHEL 7과 TuneD 미사용이다. TuneD가 실행되는 환경의 별도 점검 항목을 분리했다. 구독자용 답변을 인용하지 않았다. |
+| 보안 01 | [MITRE 보고서와 Doodson 외 초록](../../src/content/docs/security-detection/01-what-to-detect.md)의 관련 분석을 한 번만 센다. 분모 5,957,005는 순서 후보의 수다. |
+| 이상 탐지 01·04·08 | [영향 요인 결과](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results)는 원인 조사의 단서다. 점수만으로 원인을 확정하지 않는다. |
+| 이상 탐지 09 | [두 번의 실행 결과](../../labs/editorial-103/rounding/README.ko.md)에서 0.01%p 차이로도 정수 표기가 바뀌었다. 저장 정밀도와 변환 순서에 한정한 시험이다. |
+| 데이터 02 | [샤드별 병합 한도](../../src/content/docs/data/02-merge-and-force-merge.md)의 기본값 계산에 쓰는 프로세서 수를 9.4.0~9.4.5, 9.5.0~9.5.5, 9.6.0 소스에서 확인했다. 9.4.4와 9.4.5 사이, 9.5.0과 9.5.1 사이에 계산 기준이 달라졌다. |
+| 데이터 04 | [9.5.5](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/cluster/metadata/DataStreamLifecycle.java#L94-L97)와 [9.6.0](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/cluster/metadata/DataStreamLifecycle.java#L94-L97)에서 데이터 스트림 수명 주기의 기본 롤오버 조건을 대조했다. ILM의 내장 정책과 따로 표기했다. |
+
+### 대조 범위와 남은 판단
+
+- 한영 본문에서 추출한 이 저장소의 파일·폴더 참조 435개를 Git 객체와 대조했다. 191개는 고정된 리비전에서, main을 가리키는 244개는 병합 뒤의 경로를 확인하기 위해 PR 원고 트리에서 검사했다.
+- GitHub 외부 링크는 절 표시를 포함하면 531개, 절 표시를 빼면 484개다. 476개는 두 번 추출한 본문이 일치했다. [접근 제한이 있던 여섯 출처](sources-103.md)와 [RFC 7009 §2.1](https://www.rfc-editor.org/rfc/rfc7009.html#section-2.1), [MITRE의 기법 매핑 주의 사항](https://attack.mitre.org/resources/pre-introduction/)은 공개된 범위에서 별도로 대조했다. 후자는 검색 결과에 노출된 해당 절을 확인했다.
+- 표와 본문을 나눠 추출한 한영 29,273개 구절에서 출처와 실험 기록을 검색했다. 이 중 780개에는 자동으로 대응시키지 못한 수치나 버전 표기가 있었고 1,262개에는 출처와 겹치는 검색어가 없었다. 두 집합은 겹칠 수 있다. 예시, 질문과 표 제목도 포함되므로 사실 문장 수나 오류 건수로 해석하지 않는다. [버전별 적용 범위](evidence-recheck.md)와 위 사례를 직접 대조했지만 모든 사실 문장의 입증이 끝나지는 않았다.
+- 원고의 코드 블록은 언어별 392개다. 217쌍은 동일하고 48쌍은 공백·주석 정리 후 같았다. 도식 85쌍은 별도로 구분했다. 나머지 42쌍에서 템플릿 변수, URL과 두 자리 이상 숫자 등을 비교했을 때 차이가 난 두 쌍은 제조 예제의 사유와 메모에 표시할 기본 문구다. 실행 동등성을 증명하는 검사는 아니다.
+- 보안 36편을 포함해 글마다 후속 질문과 예상 답변을 추가했다. 독자 이해도, 편별 기준의 최종 충족 여부, 공개 권한 확인이 남아 있어 병합을 보류한다.
+
+## 앞선 검토 기록
+
 > [12월 20일 운영 지침 대조 및 ECH 추가 시험](production-guidance-103.md)에서 단일 노드 비교의 범위를 좁혔다. 기존 500 EPS 중지 2회차는 전환 판단 근거에서 제외하고 확인 응답 지연 실험으로 대체했다.
 
 > 12월 20일 후속 검토는 [수치 표기와 재실측](numeric-688.md) 및 [그림별 이력](asset-sources.md)에 기록했다. 아래 원고와 링크 수는 각 검토 시점 기준이다. 병합 보류를 유지한다.
