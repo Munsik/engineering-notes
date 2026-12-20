@@ -8,10 +8,14 @@
 
 [ES|QL 행 수와 집계 검산](esql-limits/README.ko.md) / [ES|QL result limits](esql-limits/README.md) · [저장 정밀도](rounding/README.ko.md) / [Rounding](rounding/README.md)
 
+[동의어 변경 후 캐시 대조](synonym-cache/README.ko.md) / [Synonym cache controls](synonym-cache/) · [알림 분 단위 집계와 반례 / Notification summary and counterexamples](notifications.py)
+
 아래 명령은 저장소 최상위에서 실행하며 운영 환경에 접속하지 않는다. Run these offline checks from the repository root.
 
 ```sh
 python3 -B labs/editorial-103/coverage.py
+python3 -B labs/editorial-103/notifications.py
+python3 -B labs/editorial-103/synonym-cache/trial.py
 python3 -B labs/editorial-103/quantities.py
 python3 -B labs/editorial-103/segments.py
 python3 -B labs/editorial-103/esql-limits/trial.py
