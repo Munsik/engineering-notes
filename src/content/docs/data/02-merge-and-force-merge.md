@@ -101,7 +101,7 @@ GET target-2/_segments
 GET target-2/_stats/docs,store,merge
 ```
 
-[1회차](https://github.com/Munsik/engineering-notes/blob/f3d493ffbde5358d9c443a9f93c416701268f93c/labs/data/merge-targets/raw/run1.jsonl)와 [2회차](https://github.com/Munsik/engineering-notes/blob/f3d493ffbde5358d9c443a9f93c416701268f93c/labs/data/merge-targets/raw/run2.jsonl) 모두 검색 가능한 세그먼트가 6개에서 각각 2개와 1개로 줄었습니다. `.si` 파일 이름도 [세그먼트 목록](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-segments)과 일치했습니다. 두 조건 모두 원래 정수 여섯 개가 그대로 검색됐습니다. 각 개수의 회차 간 차이는 0입니다.
+[1회차](https://github.com/Munsik/engineering-notes/blob/f3d493ffbde5358d9c443a9f93c416701268f93c/labs/data/merge-targets/raw/run1.jsonl)와 [2회차](https://github.com/Munsik/engineering-notes/blob/f3d493ffbde5358d9c443a9f93c416701268f93c/labs/data/merge-targets/raw/run2.jsonl)에서 같은 결과가 나왔습니다. **목표가 2인 인덱스는 두 회차 모두 검색 가능한 세그먼트가 6개에서 2개로 줄었습니다.** 목표가 1인 별도 인덱스는 두 회차 모두 6개에서 1개로 줄었습니다. `.si` 파일 이름도 [세그먼트 목록](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-segments)과 일치했습니다. 두 조건 모두 원래 정수 여섯 개가 그대로 검색됐습니다. 각 개수의 회차 간 차이는 0입니다.
 
 그런데 기본 샤드의 `store.size_in_bytes`는 병합 전과 직후에 모두 24,964바이트였습니다. 이 값만으로 실패라고 판단해 다시 실행하지 마세요. 먼저 샤드별 세그먼트와 검색 결과를 확인하고, 용량은 통계를 나중에 다시 읽어 비교하세요. 이 실험에서는 나중의 크기와 검색 속도를 측정하지 않았습니다.
 
