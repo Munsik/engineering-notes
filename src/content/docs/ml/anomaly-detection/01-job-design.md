@@ -13,7 +13,7 @@ sidebar:
 한 사용자의 다운로드 건수가 늘었습니다. 팀 안에서 유난히 많이 받는 사람을 찾을까요, 평소보다 많이 받은 사람을 찾을까요? 두 질문은 같은 로그를 쓰면서도 이상 탐지 작업(job)의 비교 대상을 다르게 정합니다.
 
 :::note[기준]
-Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
+Elasticsearch와 Kibana 9.x 기준입니다. 2026년 12월 20일에 작업 생성·수정 API와 인플루언서 선택 기준을 다시 확인했습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
@@ -37,7 +37,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다
 | 시간대와 요일에 따라 정상 값이 달라 고정값을 정할 수 없다 | anomaly detection | 주기성을 알아서 배웁니다. |
 | entity가 많아서 사람이 entity마다 기준을 정할 수 없다(호스트 수백 대, 설비, 사용자) | anomaly detection | `partition`으로 entity마다, `over`로 집단 대비로 봅니다. |
 | 무엇이 이상인지 미리 정의할 수 없다(처음 보는 로그 패턴, 드문 process) | anomaly detection | `rare`와 categorization이 이 용도입니다. |
-| 학습할 과거 데이터가 거의 없다(새 서비스, 수집을 막 시작함) | 당분간 임계값 rule | 주기성이 있는 데이터는 3주 이상 학습해야 결과를 믿을 만합니다([02](../02-bucket-span-and-data/#학습에-필요한-데이터-양)). |
+| 이제 막 수집을 시작해 과거 데이터가 부족하다 | 우선 임계값 규칙으로 감시 | 주기가 있다면 [3주를 넘는 데이터](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting)로 시작해 [과거 사례를 검증](../02-bucket-span-and-data/#학습에-필요한-데이터-양)합니다. |
 | 특정 사건이 한 번이라도 나오면 바로 알아야 한다(특정 에러 코드, 특정 계정 로그인) | 조건 rule | 한 건 발생 자체가 사건이라면 확률 모델이 필요 없습니다. |
 
 실제로는 하나만 고르는 경우가 드뭅니다. 기준이 분명한 부분은 임계값 rule로, 기준을 정하기 어려운 부분은 anomaly detection으로 나눠 맡깁니다.
@@ -54,14 +54,14 @@ Anomaly detection은 시계열을 일정한 시간 단위(bucket)로 잘라 요�
 | --- | --- | --- |
 | datafeed | Elasticsearch에서 데이터를 읽어 job에 넘깁니다. `query`, `frequency`, `query_delay`, `aggregations` 같은 설정이 여기 있습니다. | job 하나에 datafeed는 하나뿐입니다. 분석하지 않을 데이터를 query에서 걸러 내는 곳이기도 합니다. |
 | bucket span | 데이터를 요약하고 모델링하는 시간 단위입니다. 기본값은 `5m`이고 보통 5분에서 1시간 사이를 씁니다. | 한 시간이나 하루를 깔끔하게 나누는 값이 잘 맞습니다. job을 만든 뒤에는 바꿀 수 없습니다. |
-| detector | 어떤 function을 어떤 field에 적용할지, 데이터를 어떻게 나눌지(`by`, `over`, `partition`) 정합니다. | 한 job에 여러 개를 둘 수 있지만, 만든 뒤에는 추가도 삭제도 변경도 안 됩니다. |
+| detector | 분석 함수와 대상 필드, 데이터를 나눌 기준(`by`, `over`, `partition`)을 정합니다. | 한 작업에 여러 개를 둘 수 있습니다. 함수나 분석 필드를 바꾸려면 새 작업이 필요합니다. |
 | influencer | 이상의 원인으로 의심할 만한 field입니다. 보통 `by`, `over`, `partition` field를 넣고, detector에 없는 field를 넣어도 됩니다. | detector가 여러 개라면 influencer를 두는 게 좋습니다. 결과를 entity별로 모아 주기 때문입니다. |
 | model | 과거 패턴을 담은 baseline입니다. job이 열려 있는 동안 메모리에 올라가 계속 갱신됩니다. | `model_memory_limit`은 job마다 하나입니다. |
 
-:::caution[만든 뒤에는 못 바꾸는 것들]
-job을 만들고 나면 `analysis_config`(`bucket_span`, `detectors`, `influencers`, categorization 설정 등)는 바꿀 수 없습니다.
-운영 중에 손댈 수 있는 건 detector의 `custom_rules`와 설명, retention 기간, model plot, group 같은 부가 설정 정도입니다.
-설계 자체를 바꾸려면 job을 clone해서 처음부터 다시 학습시켜야 합니다.
+:::caution[작업을 새로 만들어야 하는 경우]
+[작업을 생성](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)할 때 정한 `bucket_span`과 분석 함수, 분할 필드는 나중에 바꿀 수 없습니다. 이 중 하나를 바꾸려면 작업을 복제하거나 새로 만들고 같은 과거 데이터로 다시 학습하세요.
+[수정 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job)로 기존 탐지기의 설명과 `custom_rules`를 바꿀 수 있습니다. 이때는 0부터 시작하는 `detector_index`로 대상을 지정합니다.
+예를 들어 지연 시간 대신 오류 수를 분석하려면 작업을 새로 만듭니다. 지연 시간을 계속 분석하면서 점검 시간만 예외로 처리하려면 기존 규칙이나 캘린더부터 확인하세요.
 :::
 
 ## Job 유형과 wizard
@@ -120,7 +120,7 @@ detector가 여러 개인 job은 독립된 single metric job 여러 개를 한 �
 | 원인 찾기 | influencer가 job 안에서만 집계됩니다. | top influencer가 모든 detector를 가로질러 최댓값과 합계로 집계됩니다. |
 | 규모와 관리 | job 수만큼 관리할 대상이 늘어납니다. | 공식 문서는 multi-metric job이 single metric job 여러 개보다 규모 면에서 낫다고 설명합니다. |
 | 유연성 | job마다 bucket span, datafeed, aggregation, calendar, alert 정책을 다르게 줄 수 있습니다. | 위 설정을 전부 같이 써야 합니다. |
-| 변경 | 바꿀 job 하나만 다시 만들면 됩니다. | detector 하나만 바꾸려 해도 job 전체를 clone해서 다시 학습시켜야 합니다. |
+| 변경 | 분석 함수를 바꿀 작업만 새로 학습합니다. | 탐지기 하나의 함수를 바꿔도 작업 전체를 새로 학습합니다. |
 | 장애 영향 | 한 job이 멈춰도 나머지는 그대로 돕니다. | job이 멈추거나 메모리 한도에 걸리면 모든 detector가 같이 영향을 받습니다. |
 
 :::note[forecast와 population detector, 직접 해 본 결과]
@@ -184,10 +184,10 @@ Elastic이 제공하는 로그 job은 이 옵션으로 dataset 정보가 빠진 
 
 ## Influencer
 
-공식 문서는 influencer를 보통 3개 이하로 두라고 권합니다. 많아지면 결과가 복잡해지고 분석에 약간의 부담이 생깁니다.
+[Elastic의 권장 사항](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)은 보통 세 개 이내에서 시작하는 것입니다. 필드가 늘면 해석할 결과가 많아지고 분석 부하도 조금 늘어납니다.
 
-다만 Elastic Security가 제공하는 job은 조사에 필요한 host, user, source IP, process 정보를 같이 남기려고 influencer를 7~8개씩 둡니다.
-보안처럼 조사할 때 맥락이 중요한 용도라면 늘려도 괜찮다고 봅니다. 대신 PoC에서 메모리와 결과 양을 꼭 확인하세요.
+예를 들어 [Kibana 9.6.0의 드문 프로세스 탐지 작업](../07-scenarios/)에서 Linux는 `process.executable`과 `process.args`를, Windows는 `user.id`를 공통 필드 외에 사용합니다.
+조사할 때 꼭 필요한 필드를 하나씩 추가한 뒤 같은 입력으로 메모리 사용량과 결과 건수를 비교하세요.
 
 influencer는 detector에서 쓰지 않은 field여도 됩니다. 다만 datafeed가 query로 읽는다면 detector field와 같은 문서에 있어야 하고, aggregation으로 읽는다면 aggregation 안에 포함돼 있어야 반영됩니다.
 필요하면 datafeed의 `runtime_mappings`로 influencer용 field를 만들 수도 있습니다.
@@ -211,10 +211,10 @@ influencer는 detector에서 쓰지 않은 field여도 됩니다. 다만 datafee
 | --- | --- |
 | 도구 고르기 | 정상 범위를 숫자로 정할 수 있거나 규정이 있으면 임계값 rule, 사용자 영향 목표는 SLO, 시간대와 entity마다 정상이 다르면 anomaly detection |
 | 시작 | 핵심 지표 하나로 single metric job부터 |
-| 만든 뒤 못 바꾸는 것 | `bucket_span`, detector, influencer. 바꾸려면 clone해서 다시 학습 |
+| 작업을 다시 만드는 기준 | 분석 구간, 함수, 분할 필드나 influencer를 바꾸면 다시 학습. 설명과 예외 규칙은 기존 탐지기에서 수정 |
 | detector 묶기 | 같은 서비스의 증상 지표를 같은 bucket span으로 보면 한 job. bucket span, datafeed, aggregation, forecast, alert 정책이 다르면 나눔 |
 | 나누는 방식 | 값마다 규모가 다르면 `partition`, 자기 과거와 비교는 `by`, 집단과 비교는 `over` |
-| influencer | 보통 3개 이하. 보안 조사용이면 늘리되 PoC에서 메모리와 결과 양 확인 |
+| influencer | 보통 세 개 이내에서 시작해 조사에 필요한 필드를 추가하고 메모리와 결과 건수를 비교 |
 | detector 설명 | `detector_description`을 꼭 적음 |
 
 ## 참고 문서
