@@ -10,196 +10,94 @@ sidebar:
   order: 5
 ---
 
-가져온 dashboard는 열리는데 같은 배포에 포함한 룰에서 알림이 오지 않습니다. 파일을 다시 가져오기 전에 대상 공간의 참조 ID, 실행 권한, 알림을 전달할 커넥터 중 무엇이 옮겨졌는지 확인해야 합니다. dashboard 정의를 버전별로 보관하는 절차는 [배포본 대조](../06-dashboards-as-code/)에서 이어집니다.
+운영 공간에서 대시보드는 열리는데 시험 주문을 넣어도 당직자에게 알림이 오지 않습니다. 배포 기록에는 ‘가져오기 성공’이라고만 적혀 있습니다. 같은 파일을 다시 넣으면 기존 객체가 바뀔까요? 룰이 데이터를 읽고 알림을 보냈는지는 어디서 확인할까요?
 
 :::note[기준]
-- Kibana 9.5.x 기준입니다. 공식 문서와 Kibana API reference는 2026년 11월에 다시 확인했습니다.
-- [Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards)와 [Visualizations API](https://www.elastic.co/docs/api/kibana/group/endpoint-visualizations)는 9.4에서 실험 단계였습니다. 9.5에서 정식 출시되면서 호환성이 깨지는 변경이 있었습니다. 9.4에서 쓰던 요청 본문은 배포 전에 대상 버전에서 검증합니다.
-- 명령 모음과 export 스크립트는 [`labs/change/kibana-objects/`](https://github.com/Munsik/engineering-notes/tree/main/labs/change/kibana-objects)에 있습니다.
-- data view 생성, space 사이 복사, export와 import 요청은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 셸 스크립트는 같은 API를 브라우저에서 호출해 확인하고, 당시에는 셸 문법만 확인했습니다. 아래는 9.6.0에서 스크립트를 직접 실행한 결과입니다.
-- 로컬 Kibana 9.6.0 환경에서 Data View 내보내기와 반복 가져오기도 두 차례 확인했습니다.
+- 2026-12-21에 자체 관리형 Elasticsearch와 Kibana 9.6.0 Basic에서 [저장된 객체](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects)를 가져오는 동작을 [격리된 환경](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/README.md)에서 확인했습니다. 공간(space)은 한 Kibana 배포 안에서 객체를 구분하는 단위입니다.
+- [대시보드 코드 관리](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)는 Stack 9.5부터 정식 지원합니다. 여기서는 기존 데이터 뷰 API와 저장된 객체의 내보내기·가져오기를 사용합니다. [데이터 뷰 전체 정의를 코드로 관리](https://www.elastic.co/docs/api/kibana/group/endpoint-data-views)할 때는 v2 API가 권장됩니다. 룰 실행과 외부 발송은 운영 전 확인 절차로만 다룹니다.
 :::
 
 [핵심 판단](#key-takeaway)
 
-## 객체 종류별 관리 경로
+## 이름이 같아도 참조가 끊기는 이유
 
-| 객체 | 코드로 두는 방법 | 환경 간 이동 | 메모 |
-| --- | --- | --- | --- |
-| dashboard | Dashboards API JSON(9.5 GA), Terraform(tech preview) | Dashboards API `PUT` | [06](../06-dashboards-as-code/) |
-| library visualization | Visualizations API JSON(9.5 GA) | Visualizations API `PUT` | dashboard 안에 by value로 두면 따로 관리할 필요가 없음 |
-| data view | Data views API, Terraform | `id`를 지정해 생성 | UI에서도 custom data view ID를 정할 수 있음 |
-| Discover session, tag, map 등 | saved objects export(NDJSON) | saved objects import | 버전 규칙 주의 |
-| alerting rule | Alerting API, Terraform | API로 재생성 | API key가 rule에 붙음 |
-| connector | Connectors API, Terraform, `kibana.yml`의 preconfigured connector | API 또는 설정 파일 | secret은 encryption key로 암호화 |
-| detection rule, exception | Detection engine API(`rule_id`), detection-rules 저장소, Terraform | `rule_id` 기준 import | prebuilt rule은 [03](../03-managed-assets/#prebuilt-detection-rule) |
-| SLO | SLO API, Terraform | API로 재생성 | |
-| synthetic monitor | Synthetics project(`push`), Terraform | project를 환경마다 `push` | |
-| ML anomaly detection job | Elasticsearch ML API, Kibana의 job export와 import | API | datafeed와 함께 |
-| space | Spaces API, Terraform | API | |
-| Kibana role | Elasticsearch role API(Kibana 권한 포함), Terraform | API | |
-| Fleet agent policy, integration policy, output | Fleet API, Terraform, `kibana.yml`의 Fleet preconfiguration | API 또는 설정 파일 | |
+데이터 뷰는 어떤 인덱스를 조회할지 지정합니다. 예를 들어 아래 화면에서 `Web logs`는 이름이고 `logs-web-prod`는 ID입니다. 대시보드가 저장된 데이터 뷰를 참조하면 대상에서 **참조한 ID**를 찾아보세요. 반면 인덱스를 직접 지정한 [인라인 ES|QL 패널](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)은 해당 데이터 뷰 없이도 쿼리할 수 있습니다. 대시보드 정의 자체를 배포하는 방법은 [다음 글](../06-dashboards-as-code/)에서 다룹니다.
 
-한 객체에는 도구를 하나만 정합니다. 같은 rule을 Terraform과 API 스크립트가 함께 관리하면 서로의 변경을 덮어씁니다.
+![데이터 뷰를 만들 때 고급 설정에 입력한 ID는 logs-web-prod입니다.](../../../assets/change/data-view-custom-id.jpg)
 
-## saved objects NDJSON의 규칙
-
-전용 as-code API가 없는 객체는 saved objects export와 import로 옮깁니다. 지켜야 할 규칙이 있습니다([Import saved objects](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import), [Export saved objects](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export)).
-
-- import는 같은 버전, 같은 메이저의 더 새로운 마이너, 바로 다음 메이저로만 됩니다. 더 오래된 Kibana로는 import할 수 없습니다. 개발 환경이 운영보다 새 버전이면 개발에서 만든 객체를 운영에 넣을 수 없습니다.
-- 공식 문서는 export 결과를 opaque 데이터로 다루라고 안내합니다. 손으로 고치면 알 수 없는 오류나 데이터 손실이 날 수 있습니다.
-- export에 들어 있는 `coreMigrationVersion`, `typeMigrationVersion`을 지우면 안 됩니다. Git에 저장할 때 diff를 줄이려고 이 필드를 빼면 다음 버전에서 import가 깨질 수 있습니다.
-- 한 번에 export할 수 있는 개수는 `savedObjects.maxImportExportSize`로 제한됩니다.
-
-import 옵션은 셋이고, 서로 함께 쓸 수 없는 조합이 있습니다.
-
-| 옵션 | 동작 | 쓰는 상황 |
-| --- | --- | --- |
-| `overwrite=true` | 같은 ID가 있으면 덮어씀 | 개발 space에서 고친 Discover session을 운영에 반영할 때. ID가 같아서 운영의 dashboard 참조가 그대로 유지됨 |
-| `createNewCopies=true` | ID를 새로 만들고 origin을 초기화 | 팀마다 공용 template dashboard를 받아 각자 고쳐 쓰게 할 때. 원본과 연결이 끊긴 독립 복사본이 필요할 때. `overwrite`, `compatibilityMode`와 함께 쓸 수 없음 |
-| `compatibilityMode=true` | 버전 간 호환을 위한 보정 | 이전 마이너에서 export한 파일을 import했더니 객체가 열리지 않는 등 문제가 있을 때만 |
-| 아무 옵션 없음 | 같은 ID가 있으면 충돌 오류 | 대상 환경에 같은 객체가 이미 있는지 먼저 확인하고 싶을 때. 충돌 목록을 보고 `_resolve_import_errors`로 객체별로 처리 |
-
-![saved objects Import 옵션. ID를 유지하려면 Check for existing objects와 덮어쓰기를, 새 ID가 필요하면 Create new objects with random IDs를 고릅니다.](../../../assets/change/saved-objects-import-options.jpg)
-
-space 사이로 복사하는 `POST /api/spaces/_copy_saved_objects`는 `createNewCopies`의 기본값이 `true`입니다([Copy saved objects between spaces](https://www.elastic.co/docs/api/kibana/operation/operation-post-spaces-copy-saved-objects)). 기본값 그대로 복사하면 ID가 새로 생겨서, 같은 ID로 관리하려던 계획이 깨집니다. ID를 유지하려면 `createNewCopies: false`와 `overwrite: true`를 명시합니다. 다만 이것은 서로 다른 Kibana 사이에서만 통합니다. 2026년 11월 lab(Kibana 9.5.5)에서 같은 Kibana의 다른 space로 위 옵션을 주고 복사하자, 대상 space에는 새 ID(`destinationId`)로 들어가고 원래 ID는 `originId`로 남았습니다. import도 같았고, 같은 ID로 다른 space에 `PUT /api/dashboards/{id}`를 보내면 409 conflict가 났습니다. 같은 Kibana 안에서 개발, 검증, 운영 space를 나눠 쓴다면 ID 대신 `originId`로 추적하거나, 환경별로 다른 ID를 씁니다. 같은 옵션으로 다시 복사하면 새 객체가 늘지 않고 처음 만든 `destinationId`를 덮어씁니다.
-
-```bash
-# 특정 타입을 space 단위로 export. 관련 객체까지 포함
-curl -s -X POST "$KIBANA_URL/s/$SPACE/api/saved_objects/_export" \
-  -H "Authorization: ApiKey $KIBANA_API_KEY" -H 'kbn-xsrf: true' -H 'Content-Type: application/json' \
-  -d '{"type": ["search", "tag", "map"], "includeReferencesDeep": true, "excludeExportDetails": true}' \
-  > export.ndjson
-
-# ID를 유지하며 import
-curl -s -X POST "$KIBANA_URL/s/$SPACE/api/saved_objects/_import?overwrite=true" \
-  -H "Authorization: ApiKey $KIBANA_API_KEY" -H 'kbn-xsrf: true' \
-  -F file=@export.ndjson
-```
-
-import 응답의 `success`가 `false`이거나 `errors`가 있으면 배포를 실패로 처리합니다. 참조한 객체가 대상 환경에 없으면 `missing_references` 오류가 나옵니다.
-
-## ID 전략
-
-대시보드는 데이터 뷰와 라이브러리 시각화를 ID로 참조합니다. 대상 공간에 같은 이름의 데이터 뷰가 있어도 ID가 다르면 패널이 비어 보일 수 있습니다. [대시보드 정의만 옮길 때](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code#dashboards-as-code-portability)는 대상 ID에 맞춰 참조를 확인하고, [저장된 객체](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects)를 함께 옮겼다면 가져오기 결과에서 참조가 해결됐는지 확인합니다.
-
-| 방법 | 내용 |
+| 옮길 대상 | 준비할 파일과 확인할 항목 |
 | --- | --- |
-| 참조를 없앤다 | ES\|QL 패널은 query에 index를 직접 쓰므로 data view 참조가 없음. ES\|QL이 맞지 않는 패널은 by value로 두고 ad hoc data view를 씀 |
-| ID를 정해서 만든다 | dashboard와 visualization은 `PUT /api/dashboards/{id}`, `PUT /api/visualizations/{id}`로 만들고, data view는 Data views API의 `POST`에 `id`를 넣거나 UI에서 custom data view ID를 지정 |
-| Terraform에 맡긴다 | provider가 환경별 ID 대응을 추적 |
+| 저장된 객체 | [내보내기](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export)에서 `objects`로 개별 객체를 고르거나 `type`으로 유형을 고릅니다. 참조를 따라가려면 기본값이 `false`인 `includeReferencesDeep`을 `true`로 바꿉니다. |
+| Elastic Security의 사용자 정의 탐지 룰 | [룰 내보내기](https://www.elastic.co/docs/api/kibana/operation/operation-exportrules) 파일에는 데이터 뷰의 ID만 들어갑니다. [같은 배포에서는 해당 뷰를 공유](https://www.elastic.co/docs/solutions/security/detect-and-alert/manage-detection-rules)하거나, 다른 배포에서는 같은 ID로 준비하세요. 가져온 뒤 룰에서 대상 뷰를 다시 선택할 수도 있습니다. |
 
-ID는 사람이 읽을 수 있는 이름으로 짓습니다. `logs-web-prod` 같은 data view ID, `web-logs-overview` 같은 dashboard ID는 로그와 diff에서 바로 알아볼 수 있습니다. 요청 URL에 `/s/<space_id>`를 붙여 대상 space를 정합니다. 앞에서 본 것처럼 한 Kibana 안에서는 다른 space에 같은 ID를 다시 쓸 수 없으므로, 환경을 space로 나눴다면 ID에 환경 이름을 넣습니다.
+두 파일은 모두 한 줄에 JSON 객체 하나를 담는 NDJSON 형식입니다. 각각의 가져오기 API에 넣으세요. 저장된 객체 파일은 `coreMigrationVersion`과 `typeMigrationVersion`을 포함해 그대로 보관합니다. [가져올 수 있는 버전](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import)은 동일 버전, 같은 메이저의 상위 마이너, 바로 다음 메이저입니다. 이전 버전으로 되돌리는 용도로는 쓸 수 없습니다.
 
-```console
-POST kbn:/api/data_views/data_view
-{
-  "data_view": {
-    "id": "logs-web-prod",
-    "name": "Web logs",
-    "title": "logs-nginx.access-*",
-    "timeFieldName": "@timestamp"
-  }
-}
-```
+## 덮어쓸 객체는 어떻게 정해질까
 
-![data view 생성 화면에서 advanced settings를 펼친 모습. Custom data view ID에 환경마다 같은 ID를 넣습니다.](../../../assets/change/data-view-custom-id.jpg)
+[기존 객체를 확인](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects)하면 대상 공간에서 같은 ID를 먼저 찾고, 없으면 출처(`origin`)가 같은 객체를 찾습니다. 둘 다 없는데 다른 공간이 이미 같은 ID를 쓰고 있으면 새 ID를 부여하고 출처를 유지합니다. 그런 충돌도 없으면 원본 ID를 씁니다. 대시보드 설명에 직접 붙여 넣은 링크는 ID가 바뀌면 끊어질 수 있으니 열어 보세요.
 
-## rule과 API key
+![기존 객체를 확인하고 충돌 시 자동으로 덮어쓰는 옵션이 선택된 화면입니다.](../../../assets/change/saved-objects-import-options.jpg)
 
-Kibana의 alerting rule과 detection rule은 실행할 때 API key를 씁니다. rule을 만들거나 수정한 사용자의 권한으로 key가 만들어지고 rule에 붙습니다. detection rule API 문서는 이 동작을 경고로 안내합니다. API key로 rule을 수정하면 그 key가 rule에 붙고, key가 삭제되거나 사용자가 비활성화되면 rule이 멈추고, 권한이 다른 key로 수정하면 rule 동작이 달라질 수 있습니다([Patch a detection rule](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)).
+- [파일 가져오기](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import)에서 `overwrite`와 `createNewCopies`의 기본값은 모두 `false`입니다. 기존 대상을 갱신하려면 `overwrite=true`, 별도 사본을 만들려면 `createNewCopies=true`를 고릅니다. 새 사본은 ID를 다시 만들고 출처를 초기화합니다. 이 옵션은 `overwrite`나 `compatibilityMode`와 함께 쓸 수 없습니다.
+- [공간 간 복사](https://www.elastic.co/docs/api/kibana/operation/operation-post-spaces-copy-saved-objects)에는 `copySavedObjectsToSpaces` 권한이 필요하고 `createNewCopies`의 기본값이 `true`입니다. [기존 대상 갱신 예제](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/kibana-objects/kibana-objects.console)는 이 값을 `false`로 바꾸고 `overwrite`를 켭니다. 원본 ID가 유지된다고 가정하지 마세요.
 
-가져오기에 성공한 뒤에도 두 가지를 확인하세요.
-
-- 담당자 계정으로 만든 rule이 퇴사나 계정 비활성화 뒤에 일제히 멈춥니다. 오류가 rule 실행 상태에만 나오기 때문에 알림이 오지 않으니 문제가 없다고 오해합니다.
-- 자동화가 만든 rule을 누군가 운영 화면에서 한 번 수정하면, key가 그 사람의 것으로 바뀝니다. 다음 배포 때 다시 자동화의 key로 돌아가고, 그사이 권한 차이 때문에 결과가 달라집니다.
-
-![API key를 무효화한 뒤의 rule. 상태가 Error로 바뀌고, History의 실패 기록에 인증 오류가 남습니다. 연결된 알림이 없으면 이 화면을 열기 전까지 알 수 없습니다.](../../../assets/change/rule-execution-error.jpg)
-
-대응은 [01의 CI/CD 계정 설계](../01-change-map/#cicd-계정-설계)와 같습니다. rule은 전용 계정으로만 만들고 수정합니다. 이미 사람 계정에 붙은 rule이 있다면 전용 계정으로 다시 저장해서 key를 교체합니다. 그리고 rule 실행 실패를 보는 alert를 따로 둡니다. alert가 없는 이유가 rule이 멈췄기 때문일 수도 있습니다.
-
-## encryption key
-
-Kibana는 connector의 비밀번호와 token, rule의 API key 같은 민감한 값을 `xpack.encryptedSavedObjects.encryptionKey`로 암호화해서 저장합니다. 설정하지 않으면 시작할 때 임의의 key를 만들고, 일부 기능은 key를 명시할 때까지 쓸 수 없습니다([Security settings](https://www.elastic.co/docs/reference/kibana/configuration-reference/security-settings)).
-
-변경 관리에서 이 key가 중요한 이유는 이렇습니다.
-
-- 같은 배포의 자체 관리 Kibana 인스턴스는 저장 객체 암호화 키와 이전 키 목록, 세션·인증 설정, 보고서 암호화 키가 일치해야 합니다. 다르면 다른 인스턴스로 넘어갈 때 세션이 끊기거나 저장된 값을 읽지 못할 수 있습니다. 파일 로그를 쓰면 인스턴스마다 파일을 구분하세요. ECH·ECE·ECK에서는 같은 배포 안의 설정을 오케스트레이터가 적용합니다([Kibana 고가용성](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-load-balance-traffic)).
-- 이전 키를 잃으면 그 키로 암호화한 값을 해독할 수 없습니다. 사용할 수 있는 키와 백업을 먼저 확인하고 복구할 수 없는 secret은 다시 입력한 뒤 연결을 시험하세요.
-- key를 바꿀 때는 새 key를 `encryptionKey`에 넣고, 이전 key를 `xpack.encryptedSavedObjects.keyRotation.decryptionOnlyKeys`에 남깁니다. Kibana는 이전 key를 암호화에는 쓰지 않고 기존 객체를 읽을 때만 씁니다.
-
-key는 비밀 관리 도구에 두고, `kibana.yml`을 Git에 둘 때는 값 대신 환경 변수나 keystore를 참조하게 합니다. ECH에서는 이 설정을 사용자가 정하지 않습니다.
-
-## kibana.yml로 고정할 수 있는 것
-
-UI에서 바꿀 수 없게 파일로 고정하는 방법도 있습니다. 운영에서 바뀌면 안 되는 설정에 적합합니다.
-
-| 설정 | 고정하는 대상 |
-| --- | --- |
-| `xpack.actions.preconfigured` | connector. 파일로 정의한 connector는 UI에서 편집, 삭제할 수 없음 |
-| `xpack.fleet.packages` | 설치할 integration과 버전 |
-| `xpack.fleet.agentPolicies` | agent policy와 그 안의 integration policy |
-| `xpack.encryptedSavedObjects.*` | 앞 절의 encryption key |
-
-```yaml
-# kibana.yml
-xpack.actions.preconfigured:
-  ops-webhook:
-    name: "Ops webhook"
-    actionTypeId: .webhook
-    config:
-      url: "https://hooks.example.internal/elastic"
-      method: post
-    secrets:
-      user: "${OPS_WEBHOOK_USER}"
-      password: "${OPS_WEBHOOK_PASSWORD}"
-```
-
-preconfigured connector는 ID가 고정되므로 rule이 환경과 상관없이 같은 connector ID를 참조할 수 있습니다. 환경마다 URL만 다르게 두면 rule 정의를 바꾸지 않고 환경 간에 옮길 수 있습니다. 설정 항목은 [Alerting and action settings](https://www.elastic.co/docs/reference/kibana/configuration-reference/alerting-settings)와 [Fleet settings](https://www.elastic.co/docs/reference/kibana/configuration-reference/fleet-settings)에 있습니다.
-
-## Kibana 업그레이드와 saved object migration
-
-Kibana는 업그레이드할 때 saved object를 새 버전 형식으로 바꿉니다. 공식 문서가 요구하는 조건은 아래와 같습니다([Upgrade Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana)).
-
-- Kibana는 항상 Elasticsearch 다음에, 같은 버전으로 올립니다.
-- rolling upgrade를 지원하지 않습니다. 이전 버전 인스턴스를 모두 내린 뒤 새 버전을 띄웁니다. 이전 버전이 살아 있는 상태로 업그레이드하면 데이터 손실이나 실패가 생길 수 있습니다.
-- 같은 배포 안에서는 Kibana 버전과 플러그인을 맞추세요. 인증·세션 설정과 암호화 키는 공유하되, 파일에 로그를 쓰면 각 인스턴스의 대상 파일은 달라야 합니다.
-- `.kibana`와 `.kibana_task_manager` index 크기의 두 배 이상 디스크 여유, 충분한 heap, GREEN 상태가 필요합니다.
-- 실패하면 이전 버전으로 돌아가기 위해 업그레이드 전 snapshot의 `kibana` feature state가 필요합니다.
-
-인스턴스가 10대를 넘고 saved object가 1만 개를 넘는 대규모 환경에서는 한 대를 먼저 띄워 migration을 끝낸 뒤 나머지를 띄우면 중단 시간을 줄일 수 있다고 공식 문서는 안내합니다. 쓰지 않는 saved object를 업그레이드 전에 정리하면 migration 시간과 실패 가능성이 같이 줄어듭니다.
-
-롤백 절차는 [08](../08-major-upgrade/#kibana-롤백)에 있습니다.
-
-## 운영 space 권한과 변경 추적
-
-- 운영 space에서 dashboard, rule, data view에 쓰기 권한을 가진 사람을 최소로 둡니다. Kibana role의 feature 권한으로 나눕니다.
-- 9.x의 dashboard에는 소유자가 다른 사용자의 편집을 막는 설정이 있습니다(`access_control.access_mode`의 `write_restricted`). 자동화가 관리하는 dashboard에 쓰면 실수로 고치는 일을 줄일 수 있습니다([Export and share dashboards](https://www.elastic.co/docs/explore-analyze/dashboards/sharing#manage-dashboard-access)).
-
-![dashboard Share 화면의 Permissions. space 사용자의 권한을 Can view로 바꾸면 소유자 외에는 편집할 수 없습니다.](../../../assets/change/dashboard-access-mode.jpg)
-
-- Saved Objects Management 권한은 다른 앱의 객체까지 모두 관리할 수 있게 합니다. 이 권한은 관리자에게만 줍니다([Saved objects](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects)).
-- Kibana audit log의 `saved_object_update`, `saved_object_delete` 이벤트로 Git 밖에서 일어난 변경을 찾습니다([01](../01-change-map/#누가-바꿨는지-남긴다)).
-
-## Fleet을 코드로 관리할 때
-
-Terraform으로 Fleet 객체를 관리한다면 변경 계획에서 다음 항목을 확인하세요.
-
-- UI에서 integration을 먼저 업그레이드하면 코드의 integration policy 정의와 어긋납니다. 업그레이드는 코드에서 버전을 바꾸는 것으로만 합니다. UI의 integration policy 화면에서 요청 내용을 보면(Preview API request) 코드에 옮길 정의를 얻을 수 있습니다.
-- agent가 등록된 agent policy는 지울 수 없습니다. 코드에서 policy를 교체(삭제 후 생성)하게 만들면 `apply`가 실패합니다. policy는 교체하지 않고 수정하도록 코드를 짜고, 정말 바꿔야 하면 agent를 새 policy로 먼저 옮깁니다.
-- UI에서 시험 삼아 만든 policy에 agent를 붙여 두면 나중에 코드로 정리할 때 같은 문제가 생깁니다. 시험은 검증 환경에서 합니다.
+[가져오기 응답](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import)에 `success: false`나 오류가 있으면 배포를 멈춥니다. `missing_references`가 보이면 빠진 객체를 확인하세요. 성공했다면 `successResults`에 `destinationId`가 있으면 그 값을, 없으면 해당 객체의 ID를 [대상 공간의 데이터 뷰 목록](https://www.elastic.co/docs/api/kibana/operation/operation-getalldataviewsdefault)과 대조합니다. `/s/{space_id}`를 생략하면 기본 공간을 조회합니다.
 
 <span id="가져오기를-다시-하면-몇-개가-남을까"></span>
 
 ## 두 번째 가져오기 후 남은 객체
 
-Kibana 9.6.0에서 새 space 두 쌍에 각각 Data View 하나를 내보내고 같은 NDJSON을 두 번씩 가져왔습니다. 첫 import는 932.08 / 929.18ms였습니다. 네 번 모두 `successCount=1`이고 대상에서 조회한 `replay-events-*`도 매번 하나였습니다. 성공 건수는 요청 단위입니다. 대상의 개수가 늘어나면 ID와 overwrite 옵션을 확인하세요.
+[Hosted 9.5.5 기록](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/README.md)은 공간 간 복사에서 새 ID가 나왔다는 요약만 남아 있습니다. 별도의 9.6.0 셸 실험에서는 새 공간 두 쌍에 `replay-events-*`를 각각 두 번씩 가져왔습니다. 첫 가져오기는 932.08 / 929.18 ms(절대 차이 2.90 ms), 두 번째는 923.04 / 969.59 ms(46.55 ms)였습니다. 네 번 모두 같은 제목이 하나씩 보였지만 대상 ID는 기록하지 않았습니다. 이 시간은 스크립트 전체를 잰 값이라 서버 처리 속도를 비교하는 데 쓰지 않았습니다.
 
-예비 실행에서는 export가 0건이라고 표시했는데 import는 1건이었습니다. 마지막 줄에 개행이 없는 파일에서 `wc -l`은 0이 됩니다. JSON 객체 수를 세도록 스크립트를 수정했습니다. 이 실험은 참조가 얽힌 dashboard나 connector 비밀값의 복구를 보장하지 않습니다.
+예비 실행에서는 내보내기 0건, 가져오기 1건으로 표시됐습니다. 마지막 줄에 개행이 없으면 `wc -l`로 한 줄짜리 파일을 셀 때도 0이 나옵니다. [수정한 스크립트](https://github.com/Munsik/engineering-notes/tree/main/labs/change/kibana-objects)는 JSON 객체를 셉니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [objects1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects1.json) · [objects2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects2.json) · [objects-pilot.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/objects-pilot.json)
 
-## 판단 기준 요약
+### 같은 파일을 다시 넣으면 ID도 같을까
+
+이번에는 [서로 격리한 두 회차](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/run.py)에서 원본 공간에 데이터 뷰 `order-view`를 만들었습니다. 각 회차마다 빈 대상 공간 두 곳에 [첫 회차의 같은 파일](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/sample.ndjson)을 각각 두 번 넣고, 매번 대상의 ID를 전부 조회했습니다. 여덟 요청 모두 `successCount=1`이었습니다. 이 값은 **해당 요청에서 성공한 건수**입니다.
+
+| 가져오기 옵션 | [1회차](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run1.jsonl) 첫째 → 둘째 | [2회차](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run2.jsonl) 첫째 → 둘째 | 두 번째 대상 ID |
+| --- | --- | --- | --- |
+| `overwrite=true` | 1 → 1 | 1 → 1 | 첫 번째 대상 ID 재사용 |
+| `createNewCopies=true` | 1 → 2 | 1 → 2 | 새 ID 추가 |
+
+두 옵션 모두 첫 대상 ID가 원본 `order-view`와 달랐습니다. 덮어쓰기가 유지한 것은 첫 번째 **대상** ID였습니다. 최종 개수의 회차 간 차이는 두 옵션 모두 0개였습니다. [ID 검산](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/check.py)은 같은 제목의 사본을 구별하지만, 이 실험에서는 룰을 실행하거나 알림을 보내지 않았습니다.
+
+[핵심 판단으로 이동](#key-takeaway)
+
+## rule과 API key
+
+대상에 데이터 뷰가 있어도 룰을 실행할 권한까지 확인된 것은 아닙니다. [Kibana 알림 룰](https://www.elastic.co/docs/explore-analyze/alerts-cases/alerts/alerting-setup)을 만들거나 수정하면 그 시점의 사용자 권한이 API 키에 반영됩니다. 운영 화면에서 룰을 고친 뒤 결과가 달라졌다면 마지막 수정 주체와 대상 인덱스의 읽기 권한부터 확인하세요.
+
+Elastic Security에서 [탐지 룰](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)을 배포할 때는 생성 시 지정할 수 있는 `rule_id`와 자동 생성되는 `id`를 구분하세요. API 키로 [룰을 가져와 생성하거나 갱신](https://www.elastic.co/docs/api/kibana/operation/operation-importrules)하면 요청에 쓴 키가 연결됩니다. 이 키를 삭제하거나 사용자가 비활성화되면 해당 룰이 멈출 수 있습니다.
+
+**같은 파일을 다시 가져오면 실행 키도 바뀔까요?** [같은 `rule_id`의 탐지 룰을 덮어쓸 때](https://www.elastic.co/docs/solutions/security/detect-and-alert/manage-detection-rules) Stack 9.5.0~9.5.5에서는 일치하는 룰을 매번 갱신했습니다. 9.5.6부터는 활성화 상태까지 같고 변경점이 없으면 성공으로 집계하고도 기존 키와 소유자를 유지합니다. 9.6.0에서 키를 바꾸려면 권한을 확인한 계정으로 룰의 API 키 갱신 작업을 수행한 뒤 실행 이력을 확인하세요.
+
+![룰 실행 이력에 인증 실패가 기록됐고 실행된 액션은 없습니다.](../../../assets/change/rule-execution-error.jpg)
+
+## 커넥터와 암호화 키
+
+커넥터는 알림을 어느 서비스로 보낼지 정합니다. [탐지 룰 파일](https://www.elastic.co/docs/api/kibana/operation/operation-importrules)에 액션과 커넥터가 들어 있어도 인증 정보는 빠집니다. 대상에서 누락된 값을 다시 입력하세요. 예외 조건에 쓰는 값 목록도 별도로 옮깁니다.
+
+| 대상에서 확인할 사항 | 판단 기준 |
+| --- | --- |
+| [권한](https://www.elastic.co/docs/api/kibana/operation/operation-importrules) | 액션이 포함된 탐지 룰을 가져오려면 Actions and Connectors 권한이 최소 Read여야 합니다. 커넥터를 추가하거나 덮어쓰려면 All이 필요합니다. |
+| [자체 관리형 Basic](https://www.elastic.co/subscriptions)과 [Hosted Standard](https://www.elastic.co/subscriptions/cloud) | 두 구독 모두 Spaces와 Server Log·Index 커넥터를 포함합니다. Connectors (Actions) 항목의 [웹훅](https://www.elastic.co/docs/reference/kibana/connectors-kibana/webhook-action-type)은 두 기본 등급에서 제공하지 않습니다. 계약한 등급을 확인하세요. |
+| [시험 대상](https://www.elastic.co/docs/reference/kibana/connectors-kibana/index-action-type) | Index 커넥터로 시험 인덱스에 문서가 들어왔는지 확인할 수 있습니다. 당직자에게 전달됐는지는 실제 수신처에서 따로 확인하세요. |
+
+자체 관리형에서 커넥터를 파일로 관리한다면 [`kibana.yml`의 `xpack.actions.preconfigured`](https://www.elastic.co/docs/reference/kibana/configuration-reference/alerting-settings)에 커넥터 ID와 유형별 설정을 정의하고 인증 정보는 Kibana 키스토어에 보관하세요. 같은 ID가 다른 수신처를 가리키지 않는지 배포 전에 대조합니다.
+
+자체 관리형에서는 [저장된 객체의 암호화 키](https://www.elastic.co/docs/deploy-manage/security/secure-saved-objects)와 룰 실행용 API 키를 구분하세요. 같은 배포의 [Kibana 인스턴스](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-load-balance-traffic)마다 `xpack.encryptedSavedObjects.encryptionKey`와 이전 키 목록을 맞춥니다. 새 키로 바꿀 때 기존 키를 `xpack.encryptedSavedObjects.keyRotation.decryptionOnlyKeys`에 남기고, 기존 객체를 다시 암호화한 뒤 이전 키가 더 필요한지 확인하세요. 키 값은 Git에 넣지 않습니다.
+
+## 당직자가 받지 못한 경보를 확인하는 순서
+
+1. 시험 주문의 시각과 ID를 기록하고 룰이 조회한 공간, 데이터 뷰, 검색 시간 범위에 그 주문이 들어가는지 확인합니다. [실행에 실패했다면](https://www.elastic.co/docs/troubleshoot/kibana/alerts) Kibana 로그에서 `alerting`과 인증 오류를 먼저 찾습니다.
+2. 경보가 생겼는데 액션이 실행되지 않았다면 [액션 조건과 실행 주기](https://www.elastic.co/docs/explore-analyze/alerts-cases/alerts/create-manage-rules)를 확인합니다. 액션이 실패했다면 `actions` 로그에서 커넥터 ID와 오류를 찾습니다. 이 실험은 외부망에 연결하지 않아 수신처까지 시험하지 않았습니다.
+
+[대시보드의 Can view](https://www.elastic.co/docs/explore-analyze/dashboards/sharing)는 공간 사용자의 편집과 삭제를 제한합니다. 사용자는 사본을 만들 수 있고 소유자나 Kibana 관리자는 설정을 바꿀 수 있습니다. 이 설정만 보고 룰 실행 권한을 판단할 수 없습니다.
+
+![대시보드 공유 화면에서 기본 공간 사용자에게 Can view를 지정한 예입니다.](../../../assets/change/dashboard-access-mode.jpg)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
@@ -209,26 +107,3 @@ Kibana 9.6.0에서 새 space 두 쌍에 각각 Data View 하나를 내보내고 
 실행 이력에서 action의 결과와 connector ID를 찾아 실제 수신처와 대조하고, 수정한 뒤 같은 경보를 다시 보내세요.
 
 </aside>
-
-| 결정 | 기준 |
-| --- | --- |
-| 관리 도구 | 객체마다 하나. 같은 객체를 두 도구가 관리하지 않음 |
-| saved objects NDJSON | opaque 데이터로 다룸. `coreMigrationVersion`, `typeMigrationVersion`을 지우지 않음. import는 같거나 더 새 버전으로만 |
-| import 옵션 | ID를 유지해 반영할 때는 `overwrite=true`, 독립 복사본이 필요할 때는 `createNewCopies=true` |
-| ID | 참조를 없애거나(ES\|QL, by value) ID를 정해서 만듦. 같은 Kibana의 다른 space에는 같은 ID를 쓸 수 없음 |
-| rule의 API key | 전용 계정으로 만들고 수정. rule 실행 실패를 보는 alert를 따로 둠 |
-| encryption key | 모든 Kibana 인스턴스에 같은 값, 비밀 관리 도구에 보관. 교체할 때 이전 key는 `decryptionOnlyKeys`에 |
-| 바뀌면 안 되는 설정 | `kibana.yml`의 preconfigured connector, Fleet preconfiguration |
-| Kibana 업그레이드 | Elasticsearch 다음, 모든 인스턴스를 내린 뒤. `kibana` feature state snapshot을 먼저 만듦 |
-
-## 참고 문서
-
-- [Import saved objects](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import)
-- [Export saved objects](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export)
-- [Copy saved objects between spaces](https://www.elastic.co/docs/api/kibana/operation/operation-post-spaces-copy-saved-objects)
-- [Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)
-- [Patch a detection rule](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)
-- [Kibana security settings](https://www.elastic.co/docs/reference/kibana/configuration-reference/security-settings)
-- [Alerting and action settings](https://www.elastic.co/docs/reference/kibana/configuration-reference/alerting-settings)
-- [Fleet settings](https://www.elastic.co/docs/reference/kibana/configuration-reference/fleet-settings)
-- [Upgrade Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana)
