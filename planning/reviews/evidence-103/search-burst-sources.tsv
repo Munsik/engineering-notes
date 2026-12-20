@@ -1,0 +1,43 @@
+source_id	method	digest	detail	url
+1141	github-blob	807cbbea981d378a78c5cb13bba6e35b17aa6e4b	b61a7d50afcbacfea20f8c6bff770f8f6ca28870	https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/slow-cluster.console
+1142	github-tree	5bbcbf2505651159dfede1ff9b3df5dd086db6c1	b61a7d50afcbacfea20f8c6bff770f8f6ca28870	https://github.com/Munsik/engineering-notes/tree/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst
+1143	sha256	f81f4e4b587547163db8689abee4907f47e81e690f25e98a62a1b5c5e368660d	19277 characters	https://www.elastic.co/docs/explore-analyze/dashboards/using
+206	sha256	dfd3f91f66c762b7385a7a8b20a8763373b5b741a161525f8880bdc6dffaf05c	1039 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance
+205	sha256	ba16f56635dc8db7ea51573f007e64468edc0f3c2c2d585a7095475bde8377e6	8494 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-traffic-scaling-considerations
+154	sha256	17d92f7fac9fd4ab17c443b8170ede4ed70019730bc0254e019c887503c973f6	67092 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-search
+1081	sha256	e65805ca0bad206c7dc1355c5ae1c5a04f8bdf919d79567552a620077926e298	20315 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes
+545	sha256	dcbbd001d7056b80bcd74eb3820d827add314aca900611b4204468154da4d623	9738 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/high-cpu-usage
+1078	sha256	2037f3dc8cafe5167757fdc23b4858e2bf24f72b40f04c250d656aabbd832d9d	1762 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads
+1079	sha256	a2bfd35a94b82986645b783e8df595a40340dda118039b72b82aefcd64e783c5	5873 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-thread-pool
+554	sha256	05eb4ecf77f4ca0964ee42d1485247938c26355a3c61232f958de31b49f93e1f	8683 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/task-queue-backlog
+552	sha256	0516cb04114ff5892cb2c6142ec5b127309322f2c0673da6f7361fecedcf77a4	6242 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests
+378	sha256	5c458918d8e8cca232e7a700bfb1e50cbd17023f8d737006f4636f1c2a70092e	8087 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings
+1076	sha256	f6f5d7c4820a511b796e7c3512a6516fa184f4610c5719014dc68761f274147e	13489 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-info
+971	github-tree	9a5c4efe9df814630bb29f1e4b02df7facdf05d6	467ce033e1b897274413319211a114fd6ede762d	https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts
+1144	github-blob	f1acc696ae7ca095f7a7e2bb48881ad52ffc2c7c	b61a7d50afcbacfea20f8c6bff770f8f6ca28870	https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run1.jsonl
+1145	github-blob	f0385bedc3dfabda0a823b8ce447fd916bf6cbf8	b61a7d50afcbacfea20f8c6bff770f8f6ca28870	https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/raw/run2.jsonl
+1075	sha256	87e0de1bad72cd5b20763e9708a3b81d43a3e8b7be90d9dfcbb125ddd2988d9c	13371 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list
+494	sha256	bab4c117871b9d81204a499a60d56eb09387b974c2e9cfc70c3c6a9989f8c263	4477 characters	https://www.elastic.co/docs/reference/query-languages/query-task-management
+1077	sha256	c31bd9bae76f47e7e40c8e572bd0888fd9e0f414747448b8ea703ce25b8ea139	1917 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-pending-tasks
+1146	sha256	cb3347dd20237e178381b580c8c1c82009d0e0355c6d2422fb78e98f5c0b076e	4005 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-lifecycle-management-settings
+547	sha256	87179aed15f000b5dce0dfa2032311d926cb7d800f3a5e62e08277770f121a65	10486 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting
+1093	sha256	0398e1c40d61d666e4a322137049a4bac96aa3b0946a0aff93becdcb6139d4b6	5999 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-allocation
+1070	sha256	1851f3cd34b1e52773e6081f7d47f4b3fd02caa3d04e64cd15f32d5ee23d621c	1181 characters	https://www.elastic.co/docs/reference/elasticsearch/index-settings/total-shards-per-node
+386	sha256	583494970ccb85fefac2832583c96836b0924405f6ca8b73038b17b65ba5ed91	6927 characters	https://www.elastic.co/docs/reference/elasticsearch/index-settings/slow-log
+189	sha256	99507714809a4a114cba75dda49c349063a3336383bcd66125f3ddf46392867e	20534 characters	https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs
+376	sha256	7f98ddad27262c38447957b2f38edab3bdf686d4201f04bbf1bb24980117deaf	6028 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings
+190	sha256	0918a0b360a5946d24eaf7d4bb9fe74e9e958bb6a8dded7f0e7f304b40ddf8e7	5106 characters	https://www.elastic.co/docs/deploy-manage/monitor/query-activity
+1147	github-blob	99b61245d9f0c13d86b00f5c37e4793486db0fdb	b61a7d50afcbacfea20f8c6bff770f8f6ca28870	https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/settings/run1.jsonl
+1148	github-blob	ff0a49dd74062a766ac8b76a56c1a9550857f3d8	b61a7d50afcbacfea20f8c6bff770f8f6ca28870	https://github.com/Munsik/engineering-notes/blob/b61a7d50afcbacfea20f8c6bff770f8f6ca28870/labs/operations/search-burst/settings/run2.jsonl
+1149	sha256	49e7579d9e77ba5fc98d54b7500c04b1ea5948bfb6cdcae6d1c5f1a4226faccc	4415 characters	https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/common/logging/activity/QueryLogger.java
+1150	sha256	dab07dd39663b00dccf61138e5ae98c27450aa6138d7477abfa1893368b31c95	5586 characters	https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/common/logging/activity/ActivityLogger.java
+417	sha256	e4cc968003d67fa4334b108761c3cb595fd7c3528bbcca548c8c190b12c12be9	46379 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-profile
+1151	sha256	da324cdaa3649e13c4d0ce7d16c536e8f705ba045b3af0c6288e7c5365acfdd1	10854 characters	https://www.elastic.co/docs/explore-analyze/query-filter/tools/search-profiler
+566	sha256	14518387c4f3c187121d0e7320047625e05af79058e2878c65233fcab1c801dc	34525 characters	https://www.elastic.co/subscriptions
+517	sha256	e3aeaffaa7c04d069f27bed2a18e8aa8dd10061f383a1df8bd6050d76a3805aa	14301 characters	https://www.elastic.co/docs/solutions/search/the-search-api
+21	sha256	f1c65c1ecae09c12c5f1091e146e70dcda119b166e58d10307afb396915b0bf2	120139 characters	https://docs.kernel.org/networking/ip-sysctl.html
+374	sha256	f64ead42f32f0300d860bc87ce3c9f001c2a7060f4fe8277ea12452ed15e350e	50951 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings
+1099	github-tree	d9ef08f2bb4ba114c609f997a0ab9a11705a3ae0	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks
+1152	github-blob	235dee5ca7ddabeda4342a6fbfd65e1a14e10415	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/load.py
+1153	github-blob	0b226233aa3e6d383ea3669e5e8f90afa78ad651	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/cluster.py
+1154	github-blob	2d73916f95e5ba44f991193b24098199074a7821	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/load.json
