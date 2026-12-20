@@ -1,7 +1,7 @@
 ---
 title: "When to force merge an Elasticsearch index"
 description: "Consider force merge only after writes stop. Merging to one segment can temporarily require up to three times the shard size in free space."
-translatedFrom: 62b60de10ee5ed1d8078839bbea592cba687e8e4
+translatedFrom: 65d3e6ba80c3122a24d28c96c57c3ab337f7760d
 sidebar:
   label: 02. Merge and force merge
   order: 2
@@ -227,7 +227,7 @@ With no deleted documents, `store.size` fell from 163.2MB to 161.7MB (about 0.9%
 
 Checked on a local single-node 9.5.5 with 4 segments, each with 2% of its documents deleted. The `ts` index kept all 4 segments and their deleted documents; the `@timestamp` index merged into one segment and all deleted documents disappeared (measured). The requests to reproduce it are in [`labs/data/segments-and-merge/expunge-by-policy.console`](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/data/segments-and-merge/expunge-by-policy.console).
 
-The segment with 8% deletes left behind in [the update measurement in 01](../01-segments/#measured-updating-the-same-documents-repeatedly) was also there because that index was Tiered. Lowering the threshold to 0 cleaned everything up.
+In [the update measurement in 01](../01-segments/#measured-updating-the-same-documents-repeatedly), the 8% figure divides 16,000 deletion markers by 200,000 live documents across the shard. We lack the per-segment fractions. The markers disappeared after lowering the threshold to zero, but we cannot separate that change from the preceding merge.
 The `only_expunge_deletes` option still triggers a force merge. Following the [disk usage guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/disk-usage), consider it only once writes have ended. While writes continue, check normal merge progress and disk headroom first.
 
 ## Decision guide
