@@ -16,11 +16,11 @@ source_id	method	digest	detail	url
 1238	github-blob	dd37d63556b358152aed69b2f3d09d7402381142	7fd48caf68204b02ed412174462770015f235cb3	https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary/check.py
 337	sha256	9932c15ef812a15c9cacc654ef6788df58ba78f4e131df5bfa0475507d36baae	12281 characters	https://www.elastic.co/docs/manage-data/data-store/templates
 427	sha256	77b03179413929601d739314f8f74c8cb165688abbb1a8e39730d93f141d7a9b	8542 characters	https://www.elastic.co/docs/reference/fleet/data-streams-namespace-custom
-1239	github-tree	acb8c842fa932704d848e01e625b8ccd6207aba9	a3a757a845a4ef35a20b71ac80127d0ccc59be05	https://github.com/Munsik/engineering-notes/tree/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay
 1240	sha256	f110475640b9c54755cb5c7917bd4696b2bcc903ee303ddd0b560efafb36fe11	123721 characters	https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-rollover
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
 1241	github-blob	fdb0ac9f2f48db0059e326b2929c65d789d36efa	a3a757a845a4ef35a20b71ac80127d0ccc59be05	https://github.com/Munsik/engineering-notes/blob/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay/controls.py
-1242	github-blob	cd9166b138df7789bb4d8cbeb31663418d37f773	a3a757a845a4ef35a20b71ac80127d0ccc59be05	https://github.com/Munsik/engineering-notes/blob/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay/results/custom1.json
-1243	github-blob	4ba2de8a2de3d9247f53d18e2f5ce0d5a6a7cb70	a3a757a845a4ef35a20b71ac80127d0ccc59be05	https://github.com/Munsik/engineering-notes/blob/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay/results/custom2.json
+895	github-blob	cd9166b138df7789bb4d8cbeb31663418d37f773	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom1.json
+896	github-blob	4ba2de8a2de3d9247f53d18e2f5ce0d5a6a7cb70	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom2.json
 498	sha256	eefc355fe5bd638f393642804a7a126daece604914c554285a56d14a2bb16049	18402 characters	https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes
 550	sha256	35b4be85c770b4cb27df1d04bfaa9bd65329f2f613f633ff5b46896b2d8d6642	3328 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/metrics-policy-not-managed-by-ilm
 268	sha256	b63ba67ffea2550e9f603726b7a6b0759a2b600bd664d1edaa5a703e56f08cde	865 characters	https://www.elastic.co/docs/explore-analyze/dashboards/duplicate-dashboards
