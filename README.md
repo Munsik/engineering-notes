@@ -2,6 +2,8 @@
 
 # Engineering Notes
 
+[Munsik Kim (@Munsik)](https://github.com/Munsik)
+
 [Read the notes](https://munsik.github.io/engineering-notes/en/) · [Experiments](https://munsik.github.io/engineering-notes/en/experiments/) · [Tools](https://munsik.github.io/engineering-notes/en/tools/) · [Workshops](https://munsik.github.io/engineering-notes/en/workshops/)
 
 A search result looks right, but the answer leaves out a key fact. Where did it disappear? These notes start with questions like this, explain the design decisions and show what I checked in the lab or in production. They reflect my experience. Consult the official documentation for product behavior.

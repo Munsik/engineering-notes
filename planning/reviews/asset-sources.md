@@ -4,8 +4,12 @@
 
 - 첫 기록은 현재 경로에서 Git이 찾은 최초 추가다. 파일을 만든 사람, 촬영일, 사외 공개 허락을 증명하지 않는다. 이후 변경 여부는 최초본과 검토본의 Git 객체로 비교했다.
 - JPG 65개는 화면 캡처로 따로 검토한다. 제품 화면, 로고, 표시 데이터의 이용 조건과 공개 권한이 서로 다를 수 있다. [Elastic 상표 안내](https://www.elastic.co/legal/trademarks)는 화면 전체의 사용 허가서가 아니다.
-- PNG 3개와 SVG 2개도 원본과 작성 경위 확인 대상이다. [저장소 고지](../../LICENSE)의 본문 범위는 `src/content/`다. `src/assets/`의 그림을 본문과 동일하게 재허락한다는 표시는 추가하지 않았다. 기존 저작권자 표기도 그대로 두었다.
+- PNG 3개와 SVG 2개도 원본과 작성 경위 확인 대상이다. [저장소 고지](../../LICENSE)의 본문 범위는 `src/content/`다. `src/assets/`의 그림을 본문과 동일하게 재허락한다는 표시는 추가하지 않았다. 본문 저자와 코드 저작권자 표기는 아래와 같이 통일했다.
 - 아래는 출처 추적 기록이다. 직무저작물 여부와 회사·제삼자의 개별 허락은 확인할 자료가 없어 미결이다. [검토 기준](../ARTICLE-CHECKLIST.md)과 [글별 대조](sources-103.md)를 함께 본다.
+
+## 저자 표기
+
+[GitHub 프로필의 자기소개](https://github.com/Munsik/Munsik)와 [계정](https://github.com/Munsik)을 대조해 이름은 Munsik Kim, 계정은 @Munsik으로 통일했다. [최초 LICENSE](https://github.com/Munsik/engineering-notes/commit/6fe0459a8a2bc5878799c11b1d58d314051a4391), [이전 검토](https://github.com/Munsik/engineering-notes/commit/57b1b6cf18b3cff862252bc010ab9a36c274eecb), [최근 검토](https://github.com/Munsik/engineering-notes/commit/117de4222144bb2a40a43e7ab7f815f2cd7ee821)의 두 작성자 표기를 같은 GitHub 계정에서 사용했음을 저자도 확인했다. 과거 커밋은 보존했다. 저자 확인과 외부 자료의 사용 권한은 별개다.
 
 ## 삭제 전 캡처 기록에서 확인한 범위
 

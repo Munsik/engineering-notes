@@ -20,7 +20,7 @@ const next = firstPath[index + 1];
     : <p>{en ? 'Finish the review with a list of verified intervals, gaps, owners and dates for retesting.' : '기간별로 확인한 범위와 미확인 구간, 담당자와 재검증 일정을 남기면 점검이 끝납니다.'}</p>}
 </nav>}
 <aside data-article-rights data-pagefind-ignore aria-label={en ? 'Attribution and reuse' : '출처와 재사용'}>
-  <p>{author.name} · <a href={pageUrl(route.id)}>{en ? 'Original article' : '원문'}</a> · <a rel="license" href={contentLicense}>CC BY 4.0</a></p>
+  <p>{author.name} (<a href={author.githubUrl}>@{author.githubLogin}</a>) · <a href={pageUrl(route.id)}>{en ? 'Original article' : '원문'}</a> · <a rel="license" href={contentLicense}>CC BY 4.0</a></p>
   <p>{en
     ? 'When sharing this text, credit the author, link to the article and license, retain notices and indicate changes. Check third-party terms separately.'
     : '본문을 공유할 때는 저자와 원문, 라이선스 링크를 밝히고 기존 고지와 변경 사항을 표시해 주세요. 외부 자료에는 해당 출처의 조건이 적용됩니다.'}

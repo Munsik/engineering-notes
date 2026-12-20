@@ -28,7 +28,7 @@ I start by understanding the business problem and the goal a customer is working
 
 Certifications: CISSP, CISA, CKA, CKAD, Elastic Certified Engineer
 
-- GitHub: [Munsik](https://github.com/Munsik)
+- GitHub: [@Munsik](https://github.com/Munsik)
 - LinkedIn: [Munsik Kim](https://www.linkedin.com/in/munsik-kim-69a9ab144)
 
 ## About these articles

@@ -7,13 +7,17 @@ export const siteUrl = 'https://munsik.github.io/engineering-notes/';
 
 // 글쓴이. JSON-LD의 author와 About 페이지(ProfilePage)에 들어갑니다.
 // About 페이지에 보이는 내용과 같아야 합니다. 바꿀 때는 about/index.md도 같이 봅니다.
+const githubLogin = 'Munsik';
+const githubUrl = `https://github.com/${githubLogin}`;
 export const author = {
+  githubLogin,
+  githubUrl,
   name: 'Munsik Kim',
   alternateName: '김문식',
   jobTitle: 'Principal Solutions Architect',
   worksFor: 'Elastic',
   url: `${siteUrl}about/`,
-  sameAs: ['https://github.com/Munsik', 'https://www.linkedin.com/in/munsik-kim-69a9ab144'],
+  sameAs: [githubUrl, 'https://www.linkedin.com/in/munsik-kim-69a9ab144'],
 };
 
 // 링크를 공유할 때 미리보기에 쓰는 기본 이미지(1200x630)입니다. public/ 아래에 있습니다.

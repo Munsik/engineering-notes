@@ -132,6 +132,7 @@ export function entryToMarkdown(entry, section) {
     section?.kind === 'collection' ? `- ${label.collection}: ${section.title} (${section.topic})` : undefined,
     published ? `- ${label.published}: ${publicationDay(published)}` : undefined,
     modified ? `- ${label.modified}: ${publicationDay(modified)}` : undefined,
+    `- GitHub: [@${author.githubLogin}](${author.githubUrl})`,
     en
       ? `- ${label.author}: ${author.name}, ${author.jobTitle} at ${author.worksFor}`
       : `- ${label.author}: ${author.name}(${author.alternateName}), ${author.jobTitle} at ${author.worksFor}`,

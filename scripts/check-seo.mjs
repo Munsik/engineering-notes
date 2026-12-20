@@ -8,6 +8,12 @@ import { baseIdOf, localeOfId, localizedId } from '../src/lib/i18n.mjs';
 import { publicationDay } from '../src/lib/git-dates.mjs';
 import { findCollection } from '../src/site-areas.mjs';
 
+const credit = `${author.name} (@${author.githubLogin})`;
+assert.ok(readFileSync('LICENSE', 'utf8').includes(`Copyright (c) 2026 ${credit}`), 'License author');
+for (const file of ['README.md', 'README.ko.md']) {
+  assert.ok(readFileSync(file, 'utf8').includes(`[${credit}](${author.githubUrl})`), file);
+}
+
 const read = (name) => readFileSync(`dist/${name}`, 'utf8');
 const absolute = (path) => new URL(path, siteUrl).href;
 const xml = new XMLParser({ ignoreAttributes: false, isArray: (tag) => ['url', 'sitemap'].includes(tag) });
@@ -122,9 +128,11 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/
   takeaways.set(decision, file);
   assert.equal(article.license, contentLicense, file);
   assert.equal(article.author.name, author.name, file);
+  assert.ok(article.author.sameAs.includes(author.githubUrl), file);
+  assert.ok(plain(marked('data-article-rights')).includes(credit), file);
   assert.ok(nodes.some(el => el.tagName === 'a' && attributes(el).rel === 'author'), file);
   const citation = attributes(marked('data-citation'))['data-citation'];
-  for (const detail of [url, article.headline, author.name, contentLicense, publicationDay(new Date(article.datePublished))]) {
+  for (const detail of [url, article.headline, credit, contentLicense, publicationDay(new Date(article.datePublished))]) {
     assert.ok(citation.includes(detail), `Citation missing ${detail} in ${file}`);
   }
   const [published, modified, byline] = locale === 'ko'
@@ -141,7 +149,7 @@ for (const file of readdirSync('dist', { recursive: true }).filter((f) => /(^|\/
       `Missing image attribution notice in ${file}`);
   }
   const rights = targets('data-article-rights');
-  for (const href of [url, contentLicense, repositoryLicense]) {
+  for (const href of [url, contentLicense, repositoryLicense, author.githubUrl]) {
     assert.ok(rights.includes(href) && markdown.includes(href), `Missing ${href} in ${file}`);
   }
   assert.ok(markdown.includes(url + '#key-takeaway'), file);

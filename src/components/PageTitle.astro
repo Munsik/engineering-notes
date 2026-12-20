@@ -46,7 +46,7 @@ const crumbs = trail.filter((c) => c.label);
 const entry = route.entry;
 const created = gitDates(entry.filePath).published;
 const published = created && publicationDay(created);
-const citation = [author.name, entry.data.title, 'Engineering Notes', published, pageUrl(pageId), 'CC BY 4.0 ' + contentLicense].filter(Boolean).join(' · ');
+const citation = [`${author.name} (@${author.githubLogin})`, entry.data.title, 'Engineering Notes', published, pageUrl(pageId), 'CC BY 4.0 ' + contentLicense].filter(Boolean).join(' · ');
 const markdownHref =
 	id && (area || findExtra(id)) && entry.filePath.endsWith('.md') && !route.isFallback ? `${base}/${pageId}.md` : undefined;
 
