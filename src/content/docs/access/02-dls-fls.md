@@ -63,7 +63,7 @@ POST _security/role/data-payment-logs-read
 
 [기존 9.5.5 수집기](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/access/run_in_kibana.js#L55-L59)는 [요약 파일](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/results/ech-9.5.5.json)의 `median`에 일곱 번째 값만 남겼습니다. 여섯 번째 값과 개별 응답을 복원할 수 없어 비교에서 제외했습니다.
 
-## 문서를 숨겨도 드러날 수 있는 정보
+## 새는 정보
 
 [보안 제약](https://www.elastic.co/docs/deploy-manage/security/limitations)에 따르면 DLS 조건은 점수 계산에 쓰이는 인덱스 전체의 통계에 반영되지 않습니다. 집계에서 접근할 수 없는 문서에 관한 정보가 드러날 수도 있습니다. 문서 내용뿐 아니라 다른 팀의 데이터 규모도 민감하다면 인덱스를 분리하고 각 인덱스의 접근 권한을 따로 검증하세요.
 
