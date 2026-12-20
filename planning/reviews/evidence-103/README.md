@@ -1,5 +1,16 @@
 # 103편 한영 원고 심사 기록
 
+2026년 12월 20일 · [한영 원고](https://github.com/Munsik/engineering-notes/tree/ff5ef21439ac210a47afb8aab168106ed2a6cf14/src/content/docs) · [보안 탐지 01 재심](detection-review.md) · [판정표](matrix.tsv) · [변경 사유](decisions.tsv)
+
+**병합 보류.** 총 5,562건 중 근거 확인 3,706건, 비해당 1,158건, 미결 698건이다. 103편 중 보안 36편, 접근 제어 5편, 수집 07에 남은 미결은 없다. 나머지 61편을 계속 검토한다. 이번 세 회차에서 72건을 확인했다. 비해당 건수는 바뀌지 않았다.
+
+- 보안 탐지 01에서 [원전과 실험 자료 43건](detection-sources.tsv)을 대조했다. 실제 검색 시간과 파일 열람 조건, 운영 예시의 심각도와 실험 설정을 분리했다. [검산 코드](../../../labs/editorial-103/provenance/verify.py)는 기존 두 회차의 입력에서 직접 조사 대상을 계산해 한영 KQL과 저장된 결과를 확인한다.
+- [추가 독해 시험](section-questions.tsv)은 문단별 모델 응답이다. 실제 독자의 평가와 구분한다.
+- [위치표](locations.tsv)의 한영 33,010구간 중 6,467구간에 같은 줄 링크가 있다. 링크 위치만으로 사실 확인을 판정하지 않는다. 출처 목록은 기존 1,063개를 유지했다.
+- 전체 이력이 있는 저장소에서 `python3 -B labs/editorial-103/check_matrix.py --require-complete`를 실행한다. 미결이 한 건이라도 남으면 실패한다.
+
+## 8158c02 당시 검토
+
 2026년 12월 20일 · [이번 원고](https://github.com/Munsik/engineering-notes/tree/4342cac2f0166be014c505e53072281521b15a28/src/content/docs) · [수집기 산정과 재현 링크](collector-review.md) · [접근 제어 5편](access-review.md) · [편별 판정](matrix.tsv)
 
 **병합 보류.** 103편 × 54개 기준 중 근거 확인 3,700건, 비해당 1,158건, 미결 704건이다. 62편에 미결이 있다. 이번 두 회차에서 66건을 확인했다. 비해당 건수는 그대로다.

@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import json
 from pathlib import Path
+import re
 from urllib.request import urlopen
 
 
@@ -36,12 +37,7 @@ def read(path):
     return json.loads((LABS / path).read_bytes())
 
 
-def local():
-    panels = read("change/dashboards-as-code/dashboards/web-logs-overview.json")["panels"]
-    assert len(panels) == 2
-    for panel in panels:
-        src = panel["config"]["data_source"]
-        assert src["index_pattern"] == "kibana_sample_data_logs" and src["time_field"] == "timestamp"
+def check_detection():
     with (LABS / "security-detection/results.csv").open() as f:
         cases = list(csv.DictReader(f))
     assert len(cases) == 20 and sum(int(c["loss"]) for c in cases) == 10
@@ -51,24 +47,65 @@ def local():
         for c in cases:
             counts[(1-int(c[key]))*2 + 1-int(c["loss"])] += 1
         assert counts == expected
+    # Derive both queues from the archived decision documents. Only then
+    # compare against the original approval-only exercise, by source ID.
     scheduled = read("replay/results/siem.json")
-    assert len(scheduled) == 4
+    assert len(scheduled) == 4 and len({r["id"] for r in scheduled}) == 4
+    baseline = {c["id"]: c for c in cases}
+    assert len(baseline) == 20
+    docs = LABS.parent / "src/content/docs"
+    reference = read("replay/results/kql1.json")["input"]
+    assert set(reference) == set(baseline)
+    queues = {"high": set(), "review": set()}
+    for key, item in reference.items():
+        row = baseline[key]
+        assert item["classification"] == "restricted"
+        assert item["scope"] == row["approval_state"] and item["result"] == row["result"]
+        if item["result"] == "unknown":
+            queues["review"].add(key)
+        elif item["result"] == "delivered":
+            if item["destination_policy"] == "forbidden" or item["scope"] == "mismatch":
+                queues["high"].add(key)
+            elif item["scope"] == "unknown":
+                queues["review"].add(key)
+    assert queues["high"] == {c["id"] for c in cases if c["scope+hard_policy"] == "1"}
+    assert queues["review"] == {"A6", "E6"}
+    original_high = {c["id"] for c in cases if c["route"] == "high"}
+    original_review = {c["id"] for c in cases if c["route"] == "review"}
+    assert original_high < queues["high"] and queues["high"] - original_high == {"I5"}
+    assert queues["review"] < original_review and original_review - queues["review"] == {"I5"}
+    assert {key for key in queues["high"] if baseline[key]["loss"] == "0"} == {"I4"}
+    assert reference["E5"] == reference["E7"]
     for i in (1, 2):
-        queries = read(f"replay/results/kql{i}.json")["rows"]
+        capture = read(f"replay/results/kql{i}.json")
+        assert capture["input"] == reference
+        queries = capture["rows"]
+        assert len(queries) == 2
+        for lang in ("", "en"):
+            article = (docs / lang / "security-detection/01-what-to-detect.md").read_text()
+            blocks = re.findall(r"```text\n(transfer[.]classification:.*?)\n```", article, re.S)
+            assert blocks == [q["query"] for q in queries], (i, lang)
         for j, queue in enumerate(("high", "review")):
             record = scheduled[2*(i-1)+j]
-            # The scheduled rule adds an unconditional prohibition. The CSV
-            # routes I5 to review under the original approval-only policy.
-            ids = {c["id"] for c in cases if c["route"] == queue}
-            if queue == "high":
-                assert "I5" not in ids
-                ids.add("I5")
-            else:
-                ids.remove("I5")
-            ids = sorted(ids)
-            assert record["rule"]["interval"] == "1m" and not record["rule"]["actions"]
-            assert record["rule"]["query"] == queries[j]["query"]
+            rule = record["rule"]
+            assert rule["index"] == [f"audit-transfer-{i}"]
+            assert rule["interval"] == "1m" and rule["from"] == "now-15m"
+            assert rule["severity"] == "low" and rule["risk_score"] == 21
+            assert not rule["actions"] and not rule.get("alert_suppression")
+            assert rule["query"] == queries[j]["query"]
+            ids = sorted(queues[queue])
+            assert sorted(record["expected"]) == ids
             assert sorted(queries[j]["ids"]) == ids == sorted(h["id"] for h in record["hits"])
+
+
+def local():
+    panels = read("change/dashboards-as-code/dashboards/web-logs-overview.json")["panels"]
+    assert len(panels) == 2
+    for panel in panels:
+        src = panel["config"]["data_source"]
+        assert src["index_pattern"] == "kibana_sample_data_logs" and src["time_field"] == "timestamp"
+    check_detection()
+    for i in (1, 2):
         sample = read(f"replay/results/web{i}.json")
         profiles = read(f"controlled/results/anomaly{i}.json")["profiles"]
         if i == 1:
