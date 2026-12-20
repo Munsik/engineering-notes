@@ -1,5 +1,13 @@
 # 103편 병합 전 재검토
 
+## 12월 20일 · 강제 병합의 실제 측정 간격
+
+[데이터 02 한글](../../src/content/docs/data/02-merge-and-force-merge.md)과 [영어](../../src/content/docs/en/data/02-merge-and-force-merge.md)에서 150ms 간격으로 읽었다는 설명을 수정했다. [기존 수집기](https://github.com/Munsik/engineering-notes/blob/88e61fba2ab331342af56882fe9bbdbbaedb00ec/labs/data/segments-and-merge/lab.js)는 통계 조회와 작업 상태 확인 후 150ms를 기다렸다. [원본과 CSV 63개 표본 대조](../../labs/data/segments-and-merge/check-samples.py) 결과 replica가 없는 인덱스의 간격은 278~315ms, 하나인 인덱스는 237~293ms였다. [인덱스 통계의 집계 범위](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-stats)를 확인했다. 720.9MB는 두 복사본의 합계다. 각 복사본의 시작 시각, 병합 중 파일별 용량과 단계별 소요 시간은 이 자료에서 확인할 수 없다.
+
+두 보관 기록에서 마지막 표본 시각과 종료 시간의 차이는 각각 200ms, 5,046ms다. 기존 코드가 마지막 대기 5초를 포함하는 것과 첫 기록이 일치하지 않아 두 실행의 병합 소요 시간을 근거에서 뺐다. [수정한 함수의 모의 시계 시험](../../labs/data/segments-and-merge/check-peak.mjs)에서 완료 확인과 대기를 분리하고 오류 일곱 종류를 확인했다. ECH에서 다시 성능을 측정한 결과는 아니다. 두 표본 사이의 더 높은 순간값은 여전히 놓칠 수 있다. 양쪽 원고 모두 [공식 여유 공간 안내](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-forcemerge)와 관측한 총량을 구분하고, 쓰기 종료와 각 노드의 공간을 먼저 확인하도록 했다.
+
+이하 주소·문구 수는 해당 시점 기준이다. 이 추가 대조로 전체 문장 확인이나 모든 편의 편집 판정을 마쳤다고 보지 않는다. 저자가 확인한 공개 범위에는 변화가 없다.
+
 ## 12월 20일 · 공개 권한 확인과 103편 재심
 
 [심사한 한영 원고](https://github.com/Munsik/engineering-notes/tree/7e9a29075414e28c0fd91f8718e784a58fef59ac/src/content/docs) · [54개 기준](../ARTICLE-CHECKLIST.md) · [저자 확인](asset-sources.md) · [독자 질문](reader-decisions-103.md) · [한영 핵심 판단](site-editorial-103.md)
