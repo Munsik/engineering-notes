@@ -16,6 +16,8 @@ sidebar:
 2026년 12월 20일에 확인한 자체 구축 Stack 9.6과 Elastic Cloud Hosted(ECH) 기준입니다. 아래 표는 심의 자료를 준비하는 예시입니다. [인증과 보증 자료](https://www.elastic.co/trust)는 적용 서비스와 기간을 확인하세요. 계약상 처리 위치나 규정 준수 여부는 기술 시험만으로 판단할 수 없습니다.
 
 [자체 구축](https://www.elastic.co/subscriptions)은 Basic, [ECH](https://www.elastic.co/subscriptions/cloud)는 Standard부터 역할 기반 접근 제어와 Kibana 공간을 제공합니다. 두 표에서 SAML 기반 통합 인증과 문서·필드 수준 보안은 Platinum과 Enterprise, Elastic Inference Service(EIS)는 Enterprise에 표시됩니다. [9.6.0 Trial의 재현 기록](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)은 로컬 접근 제어만 다룹니다.
+
+자체 구축 Platinum은 기존 고객의 갱신과 확장만 가능하고 신규 판매는 종료됐습니다. 두 구독표 모두 EIS 사용량에 따른 추가 요금을 명시합니다.
 :::
 
 [핵심 판단](#key-takeaway)

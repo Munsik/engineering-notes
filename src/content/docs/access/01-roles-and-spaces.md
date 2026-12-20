@@ -16,6 +16,8 @@ sidebar:
 2026년 12월 20일에 확인했습니다. 자체 구축과 Elastic Cloud Hosted(ECH)의 Stack 9.6 기준입니다. [역할 관리](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/kibana-role-management)와 [Kibana 공간](https://www.elastic.co/docs/deploy-manage/manage-spaces)은 정식 기능입니다. [자체 구축](https://www.elastic.co/subscriptions)은 Basic부터, [ECH](https://www.elastic.co/subscriptions/cloud)는 Standard부터 두 기능을 쓸 수 있습니다. 아래 SAML 연동과 문서·필드 수준 보안은 두 구독표 모두 Platinum과 Enterprise에 표시됩니다.
 
 [로컬 9.6.0 Trial 재현 기록](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)을 사용했습니다. 외부 인증과 브라우저 화면은 시험하지 않았습니다.
+
+자체 구축 Platinum은 기존 고객의 갱신과 확장만 가능하고 신규 판매는 종료됐습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -66,7 +68,7 @@ PUT _security/role_mapping/payment-analysts
 
 ## 여러 role이 합쳐질 때
 
-[같은 인덱스의 읽기 권한](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)에서 문서 수준 보안(DLS)의 조건은 OR로 합쳐지고 필드 수준 보안(FLS)은 허용 필드의 합집합을 취합니다. 그래서 두 역할이 서로 다른 부서를 가리켜도 한 쪽에서 허용한 필드가 다른 쪽 문서까지 보일 수 있습니다. 부서마다 달리 가려야 한다면 인덱스를 분리하는 방법도 검토하세요.
+[같은 인덱스의 읽기 권한](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)에서 문서 수준 보안(DLS)의 조건은 OR로 합쳐지고 필드 수준 보안(FLS)은 허용 필드의 합집합을 취합니다. 그래서 두 역할이 서로 다른 부서를 가리켜도 한쪽에서 허용한 필드가 다른 쪽 문서까지 보일 수 있습니다. 부서마다 달리 가려야 한다면 인덱스를 분리하는 방법도 검토하세요.
 
 ## 권한 확인
 
