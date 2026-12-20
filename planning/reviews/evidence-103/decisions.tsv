@@ -123,3 +123,14 @@ change/02-change-process.md	C42	E	restore-gate-review.md · 두 언어에서 기
 change/02-change-process.md	C43	E	restore-gate-review.md · 기존 유지보수 기간 편집 시 범주 변화, logs 템플릿의 기본값과 기능 상태 복원의 기본 동작을 확인했다.
 change/02-change-process.md	C44	E	restore-gate-review.md · 공통 외부 출처 25개, 이전 실험의 고정 객체와 내부 절 링크를 확인하고 영문 그림 경로를 수정했다.
 change/02-change-process.md	C47	E	restore-gate-review.md · 한영 본문에서 변경 보류, 복구 시한, 전후 관계를 구분했다. 두 절의 모델 설명과 선택을 별도 검토했다.
+change/03-managed-assets.md	C05	E	custom-boundary-review.md · 기획 4-3의 소유자별 복구와 변경 지점을 Fleet, Elasticsearch, Kibana, 규칙 문서와 대조했다.
+change/03-managed-assets.md	C06	E	custom-boundary-review.md · Stack의 패키지와 네임스페이스 구성 도입 시점, Basic 실측 범위, 규칙 직접 편집과 복제 조건을 구분했다.
+change/03-managed-assets.md	C08	E	custom-boundary-review.md · 관리형 자산 재설치와 내장 구성 복구를 분리하고 버전 생략으로 자동 복구된다는 과거 안내를 철회했다.
+change/03-managed-assets.md	C12	E	custom-boundary-review.md · 새 노드 두 대에서 호출만 제거하고 복구했다. 설정도 한 값만 바꾼 뒤 명시적으로 복구했다. 회차별 결과는 같았다.
+change/03-managed-assets.md	C13	E	custom-boundary-review.md · 각 17쌍의 요청과 응답, 합성 입력과 검산 코드를 남기고 이전 매핑 기록과 Hosted 요약을 분리했다.
+change/03-managed-assets.md	C21	E	custom-boundary-review.md · 관리 주체, 적용 시점, 시뮬레이션 권한, 설정 우선순위와 규칙 업데이트 예외에 원전을 연결했다.
+change/03-managed-assets.md	C42	E	custom-boundary-review.md · 한영 두 원고의 호출, 내장 정의 복원, 매핑 세대, ILM 전환 조건과 예외를 실험 및 문서와 대조했다.
+change/03-managed-assets.md	C43	E	custom-boundary-review.md · 9.6의 시계열 인덱스가 기존 metrics 정책을 유지해도 관리 주체가 달라지는 조건과 명시 설정의 효과를 확인했다.
+change/03-managed-assets.md	C44	E	custom-boundary-review.md · 두 언어의 외부 자료 33개를 원문 또는 고정 Git 객체와 대조하고 기존 절 링크와 그림 여섯 장을 확인했다.
+change/03-managed-assets.md	C45	E	custom-boundary-review.md · 37초는 식별용 설정이고 24는 관찰한 버전이다. 호출과 매핑 결과는 각각 회차와 세대로 분모를 구별했다.
+change/03-managed-assets.md	C47	E	custom-boundary-review.md · 실제 저장 결과가 미확인임을 두 언어에 다시 쓰고 같은 문항으로 재검토했다. 초기 영문 응답 오류도 보존했다.
