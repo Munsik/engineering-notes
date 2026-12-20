@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
-description: "Three judges accepted 33, 29 and 20 of the same 36 answers. With the cited passages supplied, each judge agreed with human labels on 34 or 35 answers in this test."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+description: "Three judges accepted 33, 29 and 20 of the same 36 answers. We compare their passage-based judgments against separate human labels for correctness and citation support."
+translatedFrom: b96e42f12af180cacc93ea5fda1fa1029b27d176
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
@@ -11,17 +11,17 @@ The retrieval configuration is unchanged, but answer scores fall. Should you rol
 
 Did the model ever see the missing fact? [Note 12](../12-context-metrics/) compares the retrieved sections with the ones selected for the model to pinpoint where evidence drops out.
 
-:::note[Correction · December 19, 2026]
-The four scores for identical answers spanned two items. The previous summary described a one-item change. The [recorded alert test](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json) ran manually. The input-token comparison cannot establish the relative cost on a bill.
+:::note[Correction · December 20, 2026]
+I [rechecked the recorded judgments](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json). The instructions and the human labels changed when we supplied the cited text. The difference in agreement cannot isolate the effect of adding that text. The four reference-only scores spanned two items. The alert test ran manually.
 :::
 
 :::note[Scope]
 - [Agent Builder setup](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/get-started) and [AI steps in Workflows](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) describe execution. The numbers below come from the recorded runs on synthetic questions.
-- Agent Builder is Stack GA 9.3+. Workflows and the `ai.prompt` and `ai.agent` steps are Stack GA 9.4+. Official documentation rechecked in December 2026.
+- As of December 2026, Agent Builder is generally available on Elastic Stack from 9.3 and AI steps in Workflows from 9.4. This test used Hosted. Check connector availability separately on self-managed deployments and Serverless.
 - Measured on Elastic Cloud Hosted 9.6.0 with Kibana Dev Tools. Every model was a preconfigured Elastic Inference Service (EIS) endpoint or connector on the deployment. I created no connectors or API keys.
 - Agent answers used Claude Haiku 4.5, and the model swap comparison used Gemini 3.1 Flash-Lite. The judges were the deployment's default AI connector, Claude Sonnet 5, plus GPT-5.2 and Gemini 3.0 Flash.
 - The manual is the same fictional internal IT operations manual as in [06](../06-retrieval-layer/): 18 documents, 65 sections, written in Korean.
-- Test definitions and results are in [`labs/search/rag-eval/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval).
+- The [experiment files](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval) retain the 36 synthetic questions, settings, totals and some item-level decisions. The full original answers and complete judge rationales are unavailable. We cannot independently rescore those answers or reconstruct every change between runs.
 
 The matrices list Elastic Workflows and Elastic Inference Service under Enterprise. Verify token consumption and actual charges separately. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
 :::
@@ -32,13 +32,13 @@ The matrices list Elastic Workflows and Elastic Inference Service under Enterpri
 
 ## How the judge and its inputs affected scores
 
-1. **Do not treat judge scores as a quality number until you have validated the judge.** I scored the same 36 answers with three judge models and got 33, 29 and 20 marked correct. I labeled 72 answers by hand and checked how well each judge agreed before trusting any of them. When you change the judge model, set a new baseline and do not compare with scores from before the change. ([Agreement with human judgments](#agreement-with-human-judgments))
-2. **Give the judge the source text the answer cited, not only the reference answer.** A judge that saw only the reference answer marked answers wrong for adding content that is in the manual, and its agreement with the hand labels ranged from 21 to 33 depending on the model. With the cited sections included, all three judges agreed on 34 or 35. In this experiment, what the judge could see mattered more than which model did the judging. ([Judging with the cited passages](#judging-with-the-cited-passages))
-3. **Keep a correctness score and an attribution score separately.** The configuration that passed whole documents got most key facts right, but added content from other sections and cited only one section. The correctness rubric showed a clear drop with only one judge. The grounded rubric had all three judges scoring it 3 to 8 lower. When you change chunking or the search unit, source accuracy degrades before correctness does. If users see the sources on screen, the attribution score is the number that catches the regression.
+1. **Check the judge against a set of answers you have scored yourself.** Three judges accepted 33, 29 and 20 of the same 36 answers. I labeled 72 answers across two configurations to check agreement. Set a new baseline when you change judges. ([Agreement with human judgments](#agreement-with-human-judgments))
+2. **Check what the judges agreed on.** I held their passage-based verdicts fixed and changed the comparison labels. For the 36 baseline answers, the three judges matched manual assessments of citation support on 34 or 35 answers and correctness on 29 or 30. ([Judging with the cited passages](#judging-with-the-cited-passages))
+3. **Evaluate correctness and citation support separately.** Some answers generated from whole documents drew on several sections but cited only one. Compared with the baseline, the three judges accepted 8, 4 and 3 fewer answers on the grounding check. When changing retrieval granularity, check whether a reader following each citation can verify the answer.
 4. **Deterministic checks are a pass gate, not a quality score.** Rule-based checks on cited IDs and required phrases did not catch the regression I built at all. They require no extra model calls and their results do not move, so use them to block large failures such as answers with no citations or answers to questions the manual does not cover. ([Deterministic checks saturate quickly](#deterministic-checks-saturate-quickly))
 5. **Check the spread when rescoring identical answers.** The reference-only judge accepted 33, 34, 33 and 32 of 36 answers. Each item is about 2.8 percentage points. The observed range spans two items, about 5.6 points. Four runs cannot predict the future false alarm rate. ([Storing scores and alerting on drops](#storing-scores-and-alerting-on-drops))
 6. **Budget from billable usage.** The sum of the two judges’ mean input counts was about 12% of the agent’s mean input count. That ratio cannot tell you the price once output, caching and model-specific rates enter the calculation. ([Cost](#cost))
-7. **Record the model that actually ran next to each result.** In 9.6.0, `ai.prompt` ignored `inference-id` without an error. If I had trusted the setting, every cross-judge comparison would have been the same model compared with itself. Set the model with `connector-id` and store `metadata.usage.connectorId` from the step execution with the score.
+7. **Compare the requested connector with the one reported at execution.** In this deployment, changing only `inference-id` on `ai.prompt` kept selecting the default connector. Save the connector ID from the step output with each verdict.
 
 ## Evaluation set
 
@@ -134,8 +134,8 @@ The prompts in this article are translated. The runs used the Korean prompts in 
 Structured output from `ai.agent` lands in `steps.<name>.output.structured_output.*`, and the schema result from `ai.prompt` lands in `steps.<name>.output.content.*`. One pass over the 36 questions took 6 to 12 minutes.
 
 :::caution[When you change the judge model]
-In 9.6.0, `ai.prompt` accepted `inference-id` without any error on save or validation, ignored it, and ran with the deployment's default AI connector. Every run where I thought I had switched the judge with `inference-id` had actually used the default model, Claude Sonnet 5.
-Set the `ai.prompt` model with `connector-id`. Preconfigured EIS connectors such as `OpenAI-GPT-5-2` and `Google-Gemini-3-0-Flash` work as IDs directly. The model actually used is recorded in the step execution as `output.metadata.usage.connectorId`, so store it in the result document and check it. `ai.agent` accepts `inference-id` and ran with the model you set.
+The [AI steps reference](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) specifies a top-level `connector-id` for `ai.prompt`. The `ai.agent` step can also use an inference endpoint via `inference-id`. In this 9.6.0 deployment, setting only `inference-id` on `ai.prompt` selected the default Claude Sonnet 5 connector throughout. Other deployments may select a different default.
+Earlier [rescoring workflows](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval) saved the requested connector in `judge_model`. The updated templates store the request in `requested_connector_id` and the step’s `output.metadata.usage.connectorId` in `judge_model`. Check older results against their step records. A connector ID alone cannot establish the exact model revision.
 :::
 
 ## Deterministic checks saturate quickly
@@ -172,7 +172,7 @@ Orbit is the deployment pipeline, not the change management system. Every requir
 
 ### Repeating the same judge
 
-I scored the same base answers four times with Sonnet 5 and got 33, 34, 33 and 32. Even with `temperature: 0`, the verdict on one or two questions changes. With 36 questions, one question is 2.8 percentage points. You need to know the size of this repeat noise to read the differences below.
+[Four passes over the same answers](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json) gave 33, 34, 33 and 32 accepted answers out of 36 at `temperature: 0`. The range was 2/36, about 5.6 percentage points. Opposite changes on different items can cancel out. Subtracting totals cannot tell us how many individual decisions changed.
 
 ### Changing the judge model
 
@@ -185,7 +185,7 @@ I had GPT-5.2 and Gemini 3.0 Flash score the same answers with the same rubric.
 | doc | 29, 28 | 28 | 18 |
 | norerank | 33, 32 | 26 | 19 |
 
-The numbers are how many of the 36 the judge marked correct. Agreement with the hand labels on base was 31 to 33 for Sonnet 5, 30 for GPT-5.2 and 21 for Gemini 3.0 Flash. On flash it was 35, 35 and 30.
+The table counts accepted answers out of 36. The [archived comparison with human correctness labels](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json) reports 31–33 matches for Sonnet 5, 30 for GPT-5.2 and 21 for Gemini 3.0 Flash on base. The counts for flash were 35, 35 and 30. The reference-only runs lack complete item-level decisions, so these counts come from the summary.
 
 What I saw:
 
@@ -193,7 +193,7 @@ What I saw:
 2. **With this rubric, only Sonnet 5 showed the doc regression clearly.** From base to doc, Sonnet 5 went from 33 to 28 and 29, but GPT-5.2 went from 29 to 28 and Gemini from 20 to 18. With GPT-5.2, norerank (no rerank) scored worse than doc.
 3. **A rubric that only sees the reference answer cannot tell a grounded addition from a made-up one.** Gemini's reasons show it applied the sentence "adding a procedure not in the reference answer is incorrect" literally. On q09 (new password rules), it marked the answer wrong for adding how to reset through CorpPass authentication, which is stated in the correct section. The judge cannot see the manual, so it has no way to know.
 
-On q17, only GPT-5.2 marked the answer wrong because of Orbit. Sonnet 5 missed it, and Gemini marked it wrong for a different reason: "Orbit is not in the reference answer".
+The [record for q17](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json) conflicts with itself. The `notable_answers` note says every judge accepted it, while `judge_vs_hand_labels` says GPT-5.2 caught the error. The original reasons for the reference-only verdicts remain unverified.
 
 ## Judging with the cited passages
 
@@ -233,7 +233,7 @@ The scoring criteria are four lines.
 4. If the reference answer says the answer should be "not found", the answer is correct when it says it could not find one. Pointing to a contact is not penalized.
 ```
 
-What this rubric measures is less "is the answer correct" and more "is every sentence of the answer in the sections it cites". So I made a separate set of hand labels for it. Any content outside the cited sections counted as ungrounded. base got 30/36 (ungrounded sentences in q07, q16, q17, q19, q21 and q22) and flash 34/36.
+This rubric checks both whether the answer contains the key facts and whether the cited sections support all its claims. So I made a separate set of hand labels for it. Any content outside the cited sections counted as ungrounded. base got 30/36 (ungrounded sentences in q07, q16, q17, q19, q21 and q22) and flash 34/36.
 
 | Configuration | Sonnet 5 | GPT-5.2 | Gemini 3.0 Flash |
 | --- | --- | --- | --- |
@@ -242,28 +242,38 @@ What this rubric measures is less "is the answer correct" and more "is every sen
 | doc | 23 | 26 | 26 |
 | norerank | 30 | 33 | 29 |
 
-All three judges agreed with the grounding hand labels on 34 or 35 answers (out of 36, for base and for flash). The gap between judges, which ran from 21 to 33 with the reference-only rubric, almost disappeared.
+The first table counts **answers accepted**. The next one counts **decisions matching a human label**. I compared the same passage-based verdicts in [`grounded_incorrect_sets` with both sets of `hand_labels`](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json). Subtract from 36 the questions that only one side rejected. For example, Sonnet 5 and the human citation check differed only on q17 for base, giving 35 matches.
+
+| Configuration and human label | Sonnet 5 | GPT-5.2 | Gemini 3.0 Flash |
+| --- | --- | --- | --- |
+| base · correctness | 30 | 29 | 30 |
+| base · citation support | 35 | 34 | 35 |
+| flash · correctness | 34 | 35 | 34 |
+| flash · citation support | 35 | 34 | 35 |
+
+On flash, GPT-5.2 matched 35 correctness labels and 34 citation labels. Agreement can move either way. To isolate the effect of showing passages, hold answers, scoring instructions and human labels fixed and vary only access to the passages.
+
 All three judges also caught the doc regression. Scores of 29 to 31 on base fell to 23 to 26 on doc.
 
 The judges' reasons show why the doc answers failed. Most key facts were right. The agent, given whole documents, added content from other sections and cited only one section. For example, q06 (when an account gets locked) cited only `account-lock#1` and added how to reset it yourself (`account-lock#2`). The content is in the manual, but the source is wrong. If users click the source to check, that is a defect too. The cited sections reached the judge at the same rate for doc as for flash (0.94 per answer on average, zero only for the 6 unanswerable questions), so the lower score is not from missing passages.
 
 Some limits remain.
 
-- norerank moved in different directions depending on the judge. Sonnet 5 and Gemini scored it 1 below base, GPT-5.2 scored it 3 above. With 36 questions, the reranker's effect sits inside the noise. Seeing small differences takes more questions.
+- Removing the reranker changed the grounded count from 31 to 30 for Sonnet 5 and from 30 to 33 for GPT-5.2. Gemini stayed at 29. The three judges gave no consistent direction on this sample.
 - Only Gemini 3.0 Flash caught q17 (Orbit). Sonnet 5 and GPT-5.2 let it through even with the cited section in front of them. Gemini, in turn, marked the grounded q27 as wrong.
-- Compared with the correctness labels, the grounded judge agreed on only 30/36 for base. The grounded score is not an accuracy rate. That is why I keep the two scores apart: the reference rubric measures correctness and the grounded rubric measures attribution.
+- An answer can fail both rubrics for different reasons. Inspect each disputed answer for factual errors and unsupported claims separately.
 
 <span id="does-a-judge-favor-models-from-its-own-family"></span>
 
 ## Scoring bias within a model family
 
-Judges are said to score answers from their own model family more generously. Here too, all three judges ranked flash (Gemini 3.1 Flash-Lite) above base (Claude Haiku 4.5) with the reference rubric. The gap was 1 for Sonnet 5, 5 for GPT-5.2 and 9 for Gemini 3.0 Flash.
+In the first reference-only run, all three judges ranked flash (Gemini 3.1 Flash-Lite) above base (Claude Haiku 4.5). The gap was 1 for Sonnet 5, 5 for GPT-5.2 and 9 for Gemini 3.0 Flash.
 
-The hand correctness labels are the same for both, 35/36. The difference is that flash adds less (grounding labels 34 to 30). A rubric that penalizes additions favors flash, so this experiment cannot separate same-family preference from a preference for short answers. Pick a judge from a different family than the answer model, and when you evaluate a model swap, check that two judges move in the same direction.
+The human labels marked 35/36 correct for both configurations. Citations supported 34 flash answers and 30 base answers. These counts cannot separate a preference for shorter answers from a preference for a model family. Inspect the questions where judges disagree before switching models.
 
 ## Cost
 
-I counted tokens from the step execution records in `.workflows-step-executions*`. `ai.prompt` calls do not appear in the Agent Builder traces (`traces-agent_builder.otel-*`; see [11](../11-agent-traces/)). The model ID is an unmapped field and ES\|QL cannot see it, so I pulled it out with an SQL runtime field.
+In this test I could not find `ai.prompt` calls in the [Agent Builder traces](../11-agent-traces/). I counted tokens in `.workflows-step-executions*` and used a SQL runtime field to read the connector ID, which had no mapping in that index.
 
 ```json
 POST _sql?format=txt
