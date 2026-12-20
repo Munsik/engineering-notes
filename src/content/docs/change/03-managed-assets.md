@@ -12,7 +12,7 @@ sidebar:
 
 로그 수집 패키지를 업데이트했습니다. 마스킹 파이프라인은 그대로 있는데 시험 로그에는 가려야 할 값이 보입니다. 같은 이름의 파이프라인을 다시 만들면 될까요? 새 쓰기 인덱스가 생길 때까지 기다려야 할까요?
 
-:::note[기준과 전제]
+:::note[기준]
 2026년 12월 21일에 Elastic Stack 9.6.0 기준으로 검토했습니다. [격리 실습](https://github.com/Munsik/engineering-notes/tree/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary)은 자체 관리형 Elasticsearch Basic에서 정식 지원되는 [컴포넌트 템플릿 API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-put-component-template)와 [파이프라인 시뮬레이션](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ingest-simulate)을 사용했습니다. Fleet과 Kibana는 문서와 이전 화면으로 확인했습니다. 이번 실습에서는 패키지를 교체하거나 유료 기능을 실행하지 않았습니다.
 :::
 
@@ -64,7 +64,9 @@ Kibana에서 **Managed** 표시를 보면 누가 그 자산을 설치했는지 �
 
 ## 설정을 되돌린 뒤 남는 mapping
 
-[기존 9.6.0 실습](https://github.com/Munsik/engineering-notes/tree/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay)에서는 기본 `logs` 템플릿으로 시작해 `logs@custom`에 `proof_marker`를 추가하고 [롤오버](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-rollover)했습니다. 이어서 해당 컴포넌트를 지우고 다시 롤오버했습니다. [실행 순서](https://github.com/Munsik/engineering-notes/blob/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay/controls.py)와 [스트림 A](https://github.com/Munsik/engineering-notes/blob/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay/results/custom1.json), [스트림 B](https://github.com/Munsik/engineering-notes/blob/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay/results/custom2.json)의 마지막 기록을 보면 두 스트림 모두 세 인덱스 중 가운데 하나에만 필드 매핑이 남았습니다. 두 결과의 차이는 0개입니다. 전 세대에서 없어야 한다면 이전 인덱스도 확인하세요.
+기존 9.6.0 실습에서 기본 `logs` 템플릿의 `logs@custom`에 `proof_marker`를 추가하고 [롤오버](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-rollover)했습니다. 해당 컴포넌트를 지우고 다시 롤오버하자 두 스트림 모두 가운데 인덱스에만 매핑이 남았습니다. 각 스트림의 마지막 기록에서 매핑이 남은 인덱스의 비율은 **1/3**으로 같았습니다. 모든 세대에서 없어야 한다면 이전 인덱스도 확인하세요.
+
+[실험 환경](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [실행 순서](https://github.com/Munsik/engineering-notes/blob/a3a757a845a4ef35a20b71ac80127d0ccc59be05/labs/replay/controls.py) · [custom1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom1.json) · [custom2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/custom2.json)
 
 ## 업그레이드로 정의가 바뀌는 경우
 
