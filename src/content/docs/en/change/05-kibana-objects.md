@@ -1,7 +1,7 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check version compatibility and referenced IDs before import. Run each rule with its target credentials and connector to verify delivery."
-translatedFrom: 7d3df50edd9da3c5b88aec25e695a48fc2ac8221
+translatedFrom: 629662bd0b586f6068ad899627f2aff9e7dc7238
 sidebar:
   label: 05. Kibana objects
   order: 5
@@ -52,14 +52,14 @@ The pilot reported 0 objects exported and 1 imported. With no final newline, `wc
 
 ### Does importing the same file twice preserve the ID?
 
-In [two new isolated trials](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/run.py) we created the `order-view` data view in the source space. In each trial we imported [the same file from the first trial](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/sample.ndjson) twice into each of two empty destination spaces and listed all destination IDs after each import. All eight requests returned `successCount=1`. This counts **successes in that request**.
+In [two new isolated trials](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/run.py) we created the `order-view` data view in the source space. In each trial we imported [the same file from the first trial](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/sample.ndjson) twice into each of two empty destination spaces and listed all destination IDs after each import. All eight requests returned `successCount=1`. This counts **successes in that request**. The table shows how many data views remained in each space after the first and second imports.
 
-| Import option | [Trial 1](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run1.jsonl) first → second | [Trial 2](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run2.jsonl) first → second | Second destination ID |
+| Import option | [Trial 1](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run1.jsonl) object count | [Trial 2](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run2.jsonl) object count | Second destination ID |
 | --- | --- | --- | --- |
-| `overwrite=true` | 1 → 1 | 1 → 1 | Reused the first destination ID |
-| `createNewCopies=true` | 1 → 2 | 1 → 2 | Added a new ID |
+| `overwrite=true` | 1 view → 1 view | 1 view → 1 view | Reused the first destination ID |
+| `createNewCopies=true` | 1 view → 2 views | 1 view → 2 views | Kept both copies under distinct IDs |
 
-With both options, the first destination ID differed from the source ID `order-view`. Overwrite preserved the first **destination** ID. The final count differed by zero between trials for each option. The [ID check](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/check.py) distinguishes copies with identical titles. We ran no rules and sent no notifications in this experiment.
+The second independent copy added one more data view, bringing the total to two. With both options, the first destination ID differed from the source ID `order-view`. Overwrite preserved the first **destination** ID. The final count differed by zero between trials for each option. The [ID check](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/check.py) distinguishes copies with identical titles. We ran no rules and sent no notifications in this experiment.
 
 [Go to the key takeaway](#key-takeaway)
 
