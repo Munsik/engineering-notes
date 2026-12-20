@@ -33,6 +33,10 @@
 
 [주문 복원 실험](restore-gap/README.ko.md)은 SLM을 수동 실행한 두 회차의 원본을 남겼다. 현재 명령 모음은 조회용이며 아래 Hosted 요약에서 요청별 응답을 확인할 수 없어 새 실험과 분리했다.
 
+## 2026년 12월 20일 · 운영 01
+
+[요청 차단기와 검색 거부 비교](breaker-check/README.ko.md)에서 현재 daily-checks.console의 조회 12개를 새 노드 두 대에서 각각 확인했다. 아래 과거 Hosted 요약과 구분한다.
+
 ## 과거 실행 요약
 
 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 실험에 남아 있는 요약입니다(`.console` 84건, `offline-collect.sh`의 요청 37개). 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했습니다. 존재하지 않는 설정 이름은 `null`이어도 400(`not recognized`)이 돌아오므로 이름 확인에는 충분합니다.
