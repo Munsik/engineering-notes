@@ -1,62 +1,55 @@
-# Segment, merge, force merge 실측
+# Segment and force merge experiments
 
-데이터 설계 컬렉션의 [01. Segment의 생애](https://munsik.github.io/engineering-notes/data/01-segments/)와 [02. Merge와 force merge](https://munsik.github.io/engineering-notes/data/02-merge-and-force-merge/)에 나온 수치를 만든 실험 자료입니다.
+[한국어](README.ko.md)
 
-| 경로 | 내용 |
-| --- | --- |
-| [`lab.js`](lab.js) | 실험 스크립트. Kibana에 로그인한 브라우저 탭의 개발자 도구 콘솔에 붙여 넣어 실행합니다 |
-| [`segments-and-merge.console`](segments-and-merge.console) | 본문에 나온 점검 요청 모음. Kibana Dev Tools Console용 |
-| [`expunge-by-policy.console`](expunge-by-policy.console) | `only_expunge_deletes`가 Tiered와 time-based policy에서 다르게 동작하는지 재현. 로컬 Elasticsearch 9.5.5 단일 노드에서 실행 |
-| [`results/`](results/) | 실측 결과. `raw.json`(1회차), `raw_run2.json`(2회차, replica 1 조건, kNN 기본 조건), `raw_run3.json`(replica 1 조건 force merge, kNN segment 40개 조건)이 원본이고 CSV는 원본에서 뽑은 표입니다 |
+These experiments support [01. Segment lifecycle](https://munsik.github.io/engineering-notes/en/data/01-segments/) and [02. Merge and force merge](https://munsik.github.io/engineering-notes/en/data/02-merge-and-force-merge/).
 
-## 실행 환경
+## Environment and inputs
 
-| 항목 | 값 |
-| --- | --- |
-| 배포 | Elastic Cloud Hosted 9.5.5 (Lucene 10.5.1) |
-| 데이터 노드 | hot node 2대. 노드당 RAM 8GB, JVM heap 4GB, vCPU 2 |
-| index | primary 1개, replica 0개 |
-| 데이터 | `lab.js`의 `genDocs()`로 만든 synthetic 로그. 문서당 약 350바이트, host 50개, service 5개, 단어 32개로 만든 message |
-| 적재 방식 | 브라우저 client 하나가 2,000건씩 `_bulk` |
-| 실행일 | 2026-11-25 |
+The original run on November 25, 2026 used Elastic Cloud Hosted 9.5.5 (Lucene 10.5.1) with two hot nodes. Each had 8 GB RAM, 4 GB JVM heap and two vCPUs. The default was one primary and no replicas. B', one C2 series and D2 used one replica. A single browser client sent batches of 2,000 synthetic documents, about 350 bytes each. The generator in [lab.js](lab.js) uses 50 hosts, five services and a 32-word vocabulary. Compare conditions within a run. Absolute values depend on the environment.
 
-절대값은 환경마다 다릅니다. 조건 사이의 차이를 보는 용도로 쓰세요.
+Use [segments-and-merge.console](segments-and-merge.console) in Kibana Dev Tools for individual inspection requests. The [results](results/) directory contains the original JSON and derived CSVs. The first run is in [raw.json](results/raw.json). [raw_run2.json](results/raw_run2.json) includes a second run, an update experiment with one replica and baseline kNN results. [raw_run3.json](results/raw_run3.json) includes force merge with one replica and kNN with 40 segments.
 
-## 실험과 결과 파일
-
-| 실험 | 함수 | 결과 파일 | 본문 |
+| Experiment | Function or input | Result files | Article |
 | --- | --- | --- | --- |
-| A. `refresh_interval` 미설정, `1s`, `30s`, `-1`로 100만 건 적재. 2회 | `expRefresh()`, `expRefresh({ suffix: '-r2' })` | `A_refresh.csv`, `A_timeline.csv` | 01 |
-| B. 20만 건을 같은 `_id`로 다섯 번 update, `only_expunge_deletes` | `expUpdate()` | `B_update.csv` | 01 |
-| B'. B를 replica 1개로 | `expUpdate({ suffix: '-rep1', replicas: 1 })` | `B_update_replica1.csv` | 01 |
-| C1. force merge 전후 snapshot 증분 | `expForceMergeSnapshot()` | `C_snapshot.csv` | 02 |
-| C2. force merge 진행 중 `store.size`. replica 0개, 1개 | `expForceMergePeak(index)` | `C_forcemerge.csv`, `C_peak_samples.csv` | 02 |
-| D. `@timestamp` mapping / `ts` 필드 / dynamic `@timestamp` 비교, close/open 후 추가 적재. 2회 | `expPolicy()`, `expPolicy({ suffix: '-r2' })` | `D_policy.csv`, `D_timeline.csv` | 02 |
-| D2. dynamic `@timestamp` index에서 primary는 mapping 전, replica는 mapping 뒤에 열렸을 때 copy별 merge. replica 1개, 2회(2026-12-04) | `expPolicyPerCopy()` | `D2_policy_per_copy.csv` | 02 |
-| E. kNN 검색 지연, segment 여러 개와 1개. segment 40개 조건 2회 | `expKnn()`, `expKnnSegments()`, `expKnnSegments({ suffix: '-seg40-r2' })` | `E_knn.csv` | 02 |
-| `_disk_usage` | 콘솔 요청 | `raw.json`의 `disk_usage` | 01 |
-| F. `only_expunge_deletes`, Tiered와 time-based 비교(로컬 9.5.5) | `expunge-by-policy.console` | 파일 안 주석 | 02 |
+| A. Load a million documents with refresh unset, 1s, 30s and -1, twice | `expRefresh()`, `expRefresh({ suffix: '-r2' })` | A_refresh.csv, A_timeline.csv | 01 |
+| B. Update 200,000 documents five times with the same IDs, then expunge deletes | `expUpdate()` | B_update.csv | 01 |
+| B'. Repeat B with one replica | `expUpdate({ suffix: '-rep1', replicas: 1 })` | B_update_replica1.csv | 01 |
+| C1. Snapshot increments before and after force merge | `expForceMergeSnapshot()` | C_snapshot.csv | 02 |
+| C2. Store size during force merge, with zero or one replica | `expForceMergePeak(index)` | C_forcemerge.csv, C_peak_samples.csv | 02 |
+| D. Mapped @timestamp, ts and dynamic @timestamp, including loading after reopen, twice | `expPolicy()`, `expPolicy({ suffix: '-r2' })` | D_policy.csv, D_timeline.csv | 02 |
+| D2. Open the primary before dynamic mapping and the replica afterwards, twice on December 4, 2026 | `expPolicyPerCopy()` | D2_policy_per_copy.csv | 02 |
+| E. kNN with multiple segments and with one, two runs starting at 40 segments | `expKnn()`, `expKnnSegments()`, `expKnnSegments({ suffix: '-seg40-r2' })` | E_knn.csv | 02 |
+| Disk usage | Console request | disk_usage in raw.json | 01 |
+| F. Compare only_expunge_deletes for tiered and time-based policies | [expunge-by-policy.console](expunge-by-policy.console) | Inline observations | 02 |
 
-`raw.json`의 `timeline` 배열은 `[보낸 문서 수, 경과 초, segment 수, commit된 segment 수]`입니다. 실험 D와 close/open 뒤 timeline은 `[보낸 문서 수, 경과 초, 검색 가능 segment 수]`입니다.
+A timeline row in A records documents sent, elapsed seconds, segments and committed segments. In D, including the reopen phase, the row contains documents sent, elapsed seconds and searchable segments.
 
-## 실행 순서
+## Verify the archive offline
 
-1. Kibana에 로그인한 탭에서 개발자 도구 콘솔을 열고 `lab.js` 전체를 붙여 넣습니다.
-2. `await expRefresh()`를 실행합니다. 약 9분 걸립니다. 반복하려면 `await expRefresh({ suffix: '-r2' })`처럼 이름을 바꿔 돌립니다.
-3. `await expPolicy()`, `await expUpdate()`를 실행합니다.
-4. `await expForceMergeSnapshot()`, `await expForceMergePeak('segments-lab-policy-dynamic-ts')`를 실행합니다. 각각 A와 D가 만든 index를 씁니다.
-5. `await expKnnSegments()`로 kNN 실험을 합니다.
-6. 끝나면 `await cleanup()`으로 `segments-lab-*` index를 지웁니다.
+Run `python3 check-samples.py` and `node check-peak.mjs` from this directory.
 
-## 실행하면서 알게 된 것
+- The 51 samples without a replica were 278 to 315 ms apart. The third column in that JSON series is free filesystem space. The 12 samples with one replica were 237 to 293 ms apart. The third column there is total store size across both copies. The script reconciles all 63 samples with [the CSV](results/C_peak_samples.csv) and checks units and key figures in both articles. The configurations each ran once and started at different sizes and segment counts. They cannot isolate the effect of replication.
+- The 150 ms pause in C2 follows the statistics and task requests. The gaps between the last sample and the archived `forcemerge_ms` values are 200 ms and 5,046 ms. The previous collector included a five-second wait after observing completion. That code cannot explain the first gap. Both durations are excluded from performance claims. The original JSON and CSVs are unchanged.
+- The revised function measures `ms` from receipt of the task ID to the response confirming completion. It reports the subsequent wait as `settleMs`. A simulated clock verifies that 250 ms to observe completion stays separate from a 5,000 ms wait. Seven failure cases cover the setting, health, submission, statistics, task lookup, shard failure and task error. This test runs offline.
 
-- `store.size`는 기본 10초 동안 캐시됩니다(`index.store.stats_refresh_interval`). 측정 전에 15초를 기다립니다. force merge 중간값을 보려면 그 index의 이 설정을 `0s`로 바꿔야 하고, 정적 설정이라 `?reopen=true`가 필요합니다.
-- 기본값(미설정) index는 만든 뒤 30초 안에 적재를 시작하면 아직 search idle이 아니라서 1초마다 refresh합니다. 그래서 40초를 기다린 뒤 적재합니다.
-- console proxy로 보내는 `_bulk`는 2,000건(약 0.7MB)에서 성공하고 5,000건(약 1.8MB)에서 실패했습니다.
-- 실험 C1의 첫 snapshot이 증분 0바이트인 이유는 Elastic Cloud Hosted의 기본 snapshot 정책이 이미 그 index를 올려 두었기 때문입니다. 직접 구축 환경에서는 첫 snapshot이 전체 크기로 나옵니다.
-- `_cat/segments`는 primary와 replica의 segment를 모두 나열합니다. `idxStats()`의 segment 수도 replica가 있으면 모든 copy를 합친 값입니다. replica 조건 CSV의 열 이름에 `all_copies`를 붙인 이유입니다.
-- 실험 C2의 replica 1 조건은 2회차 D의 `segments-lab-policy-ts-field-r2`를 `number_of_replicas: 1`로 바꾼 뒤 `expForceMergePeak('segments-lab-policy-ts-field-r2')`로 쟀습니다.
-- 실험 E를 기본 merge policy로 돌리면(`expKnn()`) 3만 건을 넣는 동안 segment가 2개로 합쳐져 비교가 되지 않았습니다. 그래서 `expKnnSegments()`는 `index.merge.policy.segments_per_tier: 64`, `refresh_interval: -1`로 만들고 750건마다 `_refresh`해서 segment 40개를 만든 뒤 비교합니다. `segments_per_tier`는 현재 공식 문서에 없는 설정이라 실험용으로만 썼습니다.
-- 실험 D의 close/open 단계는 원래 실행에서 seed를 `7 + 절대 위치`로 줬습니다. `lab.js`는 `offset` 옵션을 써서 seed 계산이 조금 다릅니다. 문서 내용만 달라지고 크기와 분포는 같습니다.
-- 실험 F는 Elastic Cloud Hosted가 아니라 로컬 Elasticsearch 9.5.5 단일 노드(tarball, JVM heap 1GB)에서 돌렸습니다. 처음에는 여유 공간이 부족해 병합이 대기했습니다. 실험용 설정 예시는 허용 사용률을 95%에서 99%로 올리고 max headroom을 1gb로 바꿉니다. 두 설정의 개별 효과는 분리하지 않았습니다. 운영 환경에 적용할 권장값이 아닙니다.
-- `refresh.external_total`은 index를 만들 때 shard가 열리면서 2가 됩니다. 실험 A의 미설정, `-1` index에 찍힌 2회는 이 값입니다.
+## Run the experiments
+
+Use an isolated lab. These functions create and delete indices and snapshots. Check for existing `segments-lab-*` names first. C1 deletes the three named snapshots it uses. Stop if any name is already in use.
+
+1. Paste [lab.js](lab.js) into the browser developer console on a signed-in Kibana tab.
+2. Run `await expRefresh()` (about nine minutes in this environment). Use another suffix for a second run.
+3. Run `await expPolicy()` and `await expUpdate()`.
+4. Run `await expForceMergeSnapshot()` and `await expForceMergePeak('segments-lab-policy-dynamic-ts')` on the indices from A and D, respectively.
+5. Run `await expKnnSegments()` for kNN.
+6. Once you have verified the scope, `await cleanup()` deletes indices matching `segments-lab-*`.
+
+## Interpreting a run
+
+- The lab allowed 15 seconds for the 10-second store statistics cache. For C2, the collector sets `index.store.stats_refresh_interval` to `0s` using `?reopen=true`. For the unset refresh interval in A, it waited 40 seconds before loading to allow for search inactivity. A count of two in `refresh.external_total` with unset and -1 intervals does not establish two periodic refreshes.
+- The console proxy accepted batches of 2,000 documents (about 0.7 MB) and failed at 5,000 (about 1.8 MB) in this lab.
+- C1 added zero files in each of the first two snapshots. Snapshots can [reuse existing segments](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore). The archive does not identify which earlier operation stored them.
+- The `_cat/segments` counts in `idxStats()` cover all copies. Look for `all_copies` in the replica CSVs. For the second C2 series, set `number_of_replicas` to 1 for the second D run, then call `expForceMergePeak('segments-lab-policy-ts-field-r2')`.
+- In E, the default policy merged 30,000 documents into two segments during loading. To start with 40, the lab set `index.merge.policy.segments_per_tier: 64` and `refresh_interval: -1`, then refreshed every 750 documents. Treat this as an experimental setup.
+- The original D reopen phase used a seed of 7 plus the absolute position. The current generator uses an offset. Do not assume byte-identical input.
+- F ran on a local single-node Elasticsearch 9.5.5 tarball with 1 GB heap. A merge initially waited for disk space. The lab changed the allowed utilization from 95% to 99% and maximum headroom to 1 GB together. The individual effects are unknown. Do not transfer those settings to production.

@@ -16,9 +16,9 @@ The earlier version said experiment F lowered the disk threshold. The [example s
 :::
 
 :::note[Scope]
-- Elasticsearch 9.5.5 (Lucene 10.5.1). The official documentation was rechecked in November 2026.
+- Elasticsearch 9.5.5 (Lucene 10.5.1). The original documentation review was in November 2026. On December 20, 2026, I rechecked the force merge and index statistics APIs against the archived samples.
 - Merge policy settings and defaults are not documented in detail today, so I checked them against the Elasticsearch 9.5.5 build commit (`48acba6`) and the Lucene 10.5.1 source. The source file is named next to each statement.
-- Measurements use the same environment as [01](../01-segments/): Elastic Cloud Hosted 9.5.5, two hot nodes (8GB RAM, 4GB JVM heap, 2 vCPU each), indices with one primary and zero replicas. Only the per-copy merge policy test uses one replica. Experiment code and results are in [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge).
+- Measurements use the same environment as [01](../01-segments/): Elastic Cloud Hosted 9.5.5, two hot nodes (8GB RAM, 4GB JVM heap, 2 vCPU each), indices with one primary and zero replicas. The per-copy policy test and one force merge sample series used one replica. Experiment code and results are in [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge).
 - The per-policy behavior of `only_expunge_deletes` and the merge disk watermark were also checked on a local single-node Elasticsearch 9.5.5.
 - Force merge is not available on Elastic Cloud Serverless ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 :::
@@ -185,19 +185,20 @@ It is also expensive:
 
 #### Disk usage during the merge
 
-An index with 22 segments and 478MB was force merged with `max_num_segments=1`, reading `store.size` every 150ms. The store stats cache was disabled with `index.store.stats_refresh_interval: 0s` (requires reopening the index).
+I set `index.store.stats_refresh_interval: 0s`, reopened the index and requested `max_num_segments=1`. The index had one primary, 22 segments and no replicas. The [collector](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/lab.js) waits 150 ms after checking the task before polling again. The [51 samples](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_peak_samples.csv) were **278 to 315 ms apart**. Each time below is the elapsed time at the client. Sizes are in decimal MB.
 
 | Point in time | `store.size` | Relative to original |
 | --- | --- | --- |
 | Before (22 segments) | 478.3MB | 1.00x |
 | 13.7s | 948.0MB | 1.98x |
-| 14.3s (peak) | 1,416.5MB | 2.96x |
+| 14.3s (highest sample) | 1,416.5MB | 2.96x |
 | After (1 segment) | 471.5MB | 0.99x |
 
-Most of the 14.8 seconds went into writing the new segment, and usage climbed slowly to about twice the original size. In the last second it jumped to nearly three times and then dropped right away.
-My reading is that, because the new segment was under 1GB, Lucene repacked the finished files into a compound file (`.cfs`), and during that step the old segments, the new segment files and the `.cfs` all existed at once (compound threshold: see [01](../01-segments/#files-that-make-up-a-segment)). Raw samples are in [`results/C_peak_samples.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_peak_samples.csv).
+The [first series](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw.json) reached 1,416.5 MB at 14,298 ms and fell to 506.6 MB by the next sample at 14,588 ms. The final segment was a compound segment. We did not record individual file sizes during the merge, so we cannot attribute the spike to a particular file or infer how long each phase lasted.
 
-The same was measured on another index with one replica (3 segments per copy, 161.6MB primary). The primary peaked at 397.9MB, 2.46 times. Primary plus replica peaked at 720.9MB and ended at 322.9MB. Primary and replica force merge at the same time on their own nodes, so every node holding a copy needs the extra disk (measured).
+A [different index with one replica](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw_run3.json) had six segments across both copies. Its 12 samples were 237 to 293 ms apart. At 2,659 ms, the primary occupied 397.9 MB, up from 161.6 MB. The [total for both copies](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-stats) was 720.9 MB in that sample and 322.9 MB in the last one. The samples do not establish when each copy started merging. Check free space on each node holding a copy.
+
+We sampled each configuration once. The starting size and segment count also differed. These runs cannot isolate the cost of a replica. The archives do not show whether both timers excluded the final wait. I removed the claim about the duration of the merge. The revised collector now records the time to observe completion separately from the five-second wait for the final size.
 
 The [observed peaks of 2.46 and 2.96 times the starting primary size](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_forcemerge.csv) include the original data. For example, growth from 478.3 MB to 1,416.5 MB adds 938.2 MB. Sampling can miss higher peaks. Do not use this difference as the minimum free space needed to run the operation.
 

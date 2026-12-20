@@ -19,9 +19,9 @@ segment가 무엇이고 왜 쌓이는지는 [01. Segment 생명주기](../01-seg
 :::
 
 :::note[기준]
-- Elasticsearch 9.5.5(Lucene 10.5.1) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
+- Elasticsearch 9.5.5(Lucene 10.5.1) 기준입니다. 2026년 11월에 공식 문서를 확인했고, 12월 20일에 강제 병합과 인덱스 통계 API를 실험 원본과 다시 대조했습니다.
 - merge policy 세부 설정과 기본값은 현재 공식 문서에 따로 정리돼 있지 않아 Elasticsearch 9.5.5 빌드 commit(`48acba6`)과 Lucene 10.5.1 소스로 확인했습니다. 해당 문장마다 근거 파일을 적었습니다.
-- 실측은 [01](../01-segments/)과 같은 환경입니다. Elastic Cloud Hosted 9.5.5, hot node 2대(노드당 RAM 8GB, JVM heap 4GB, vCPU 2), primary 1개, replica 0개 index입니다. copy별 merge policy 실험만 replica 1개입니다. 실험 코드와 결과는 [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge)에 있습니다.
+- 실측은 [01](../01-segments/)과 같은 환경입니다. Elastic Cloud Hosted 9.5.5, hot node 2대(노드당 RAM 8GB, JVM heap 4GB, vCPU 2), primary 1개, replica 0개 index입니다. 복사본별 병합 정책 실험과 강제 병합 중 용량을 측정한 두 번째 인덱스에는 replica가 1개 있습니다. 실험 코드와 결과는 [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge)에 있습니다.
 - `only_expunge_deletes`의 policy별 차이와 merge disk watermark 동작은 로컬 Elasticsearch 9.5.5 단일 노드에서 추가로 확인했습니다.
 - force merge는 Elastic Cloud Serverless에서는 쓸 수 없습니다([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 :::
@@ -188,19 +188,20 @@ ILM `forcemerge` action은 hot과 warm phase에서 쓸 수 있고, hot phase에�
 
 #### 진행 중 디스크 사용량
 
-segment 22개, 478MB인 index를 `max_num_segments=1`로 force merge하면서 150ms마다 `store.size`를 읽었습니다. store 통계 캐시를 끄기 위해 `index.store.stats_refresh_interval: 0s`로 바꿨습니다(index reopen 필요).
+primary 1개, 세그먼트 22개인 인덱스에 replica는 없었습니다. `index.store.stats_refresh_interval: 0s`로 설정하고 인덱스를 다시 연 뒤 `max_num_segments=1`로 강제 병합했습니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/lab.js)는 작업 상태를 조회한 뒤 150ms를 기다립니다. [표본 51개](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_peak_samples.csv)의 **실제 간격은 278~315ms**였습니다. 표의 시각은 클라이언트에서 잰 경과 시간이고, 1MB는 100만 바이트입니다.
 
 | 시점 | `store.size` | 원래 크기 대비 |
 | --- | --- | --- |
 | 시작 전 (segment 22개) | 478.3MB | 1.00배 |
 | 13.7초 | 948.0MB | 1.98배 |
-| 14.3초 (최대) | 1,416.5MB | 2.96배 |
+| 14.3초 (관측 최댓값) | 1,416.5MB | 2.96배 |
 | 끝난 뒤 (segment 1개) | 471.5MB | 0.99배 |
 
-전체 14.8초 중 대부분은 새 segment를 쓰는 시간이었고, 사용량은 원래 크기의 두 배 근처까지 천천히 올랐습니다. 마지막 1초 동안 세 배 가까이 뛰었다가 바로 내려왔습니다.
-새 segment가 1GB 이하라서 Lucene이 다 쓴 파일을 다시 compound file(`.cfs`)로 묶는 단계가 있고, 그동안 옛 segment, 새 segment 파일, `.cfs`가 함께 있었던 것으로 봅니다(compound 기준은 [01](../01-segments/#segment를-이루는-파일) 참고). 측정 원본은 [`results/C_peak_samples.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_peak_samples.csv)에 있습니다.
+[첫 번째 인덱스](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw.json)의 저장 크기는 14,298ms에 1,416.5MB까지 올랐다가 바로 다음 표본인 14,588ms에 506.6MB로 줄었습니다. 마지막 세그먼트가 compound 형식인 것은 확인했습니다. 병합 중 파일별 크기는 기록하지 않아 어떤 파일 때문에 사용량이 늘었는지, 단계마다 얼마나 걸렸는지는 알 수 없습니다.
 
-replica 1개인 다른 index(copy당 segment 3개, primary 161.6MB)에서도 측정했습니다. primary는 최대 397.9MB로 2.46배까지 올랐습니다. primary와 replica를 합친 크기는 최대 720.9MB였고, 끝난 뒤에는 322.9MB였습니다. primary와 replica가 각자 노드에서 같은 시간에 force merge를 하기 때문에 copy가 있는 노드 모두 디스크를 더 씁니다(실측).
+[replica가 1개인 다른 인덱스](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw_run3.json)에는 두 복사본을 합쳐 세그먼트가 6개 있었습니다. 표본 12개의 간격은 237~293ms였습니다. 2,659ms에 primary는 161.6MB에서 397.9MB까지 늘었습니다. 이때 [두 복사본의 합계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-stats)는 720.9MB였고 마지막 표본에서는 322.9MB였습니다. 이 기록으로 각 복사본이 병합을 시작한 시각까지 알 수는 없습니다. 복사본이 있는 노드마다 여유 공간을 확인하세요.
+
+두 조건은 한 번씩 측정했고 시작 크기와 세그먼트 수도 다릅니다. replica를 추가한 효과만 따로 비교할 수 없습니다. 두 기록에서 모두 마지막 대기 시간을 뺐는지 확인할 수 없어 병합 소요 시간에 관한 설명을 삭제했습니다. 수정한 측정 코드는 완료를 확인한 시각과 마지막 크기를 읽기 전 5초의 대기를 구분합니다.
 
 2.46배와 2.96배는 [기존 primary 크기 대비 관찰한 최대 크기](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_forcemerge.csv)입니다. 예를 들어 시작 시점 478.3MB에서 1,416.5MB까지 늘었다면 관측된 증가분은 938.2MB입니다. 표본 사이의 더 높은 값은 놓칠 수 있으므로 이 차이를 작업에 필요한 최소 여유 공간으로 쓰지 마세요.
 
