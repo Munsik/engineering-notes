@@ -1,7 +1,7 @@
 ---
 title: "Collecting Elasticsearch diagnostics in an air-gapped network"
 description: "Identify what can leave the network. When diagnostics must stay on site, collect the relevant API responses locally and compare them with the incident timeline."
-translatedFrom: 66a3f654ff3fd984d37697a1f905481420c44561
+translatedFrom: d715fd5148e4d64c4ddf8991040154e611c9ee75
 sidebar:
   label: 09. Offline diagnostics
   order: 9
@@ -49,7 +49,9 @@ Open the output archive whose name starts with `scrubbed-`. Identifying details 
 | Business data and request contents | Logs, pipeline definitions and running task descriptions |
 | Evidence needed to reconstruct the incident | Timestamps, time zones, consistent node aliases and error types |
 
-## If you cannot send them out, collect the same information yourself
+<span id="if-you-cannot-send-them-out-collect-the-same-information-yourself"></span>
+
+## Collect only what you need on site
 
 If you can bring in the tool, you can analyze its output on site. Otherwise, select the requests you need below. The full script collects additional information, including potentially sensitive mappings and pipelines. Check the account’s [privileges](https://www.elastic.co/docs/reference/elasticsearch/security-privileges) and the storage location first.
 
@@ -108,7 +110,9 @@ On December 20, I ran [two single-node trials](https://github.com/Munsik/enginee
 | Green, no unassigned shards | 36/37 (97.3%) | 36/37 (97.3%) | 400, no unassigned shard to explain |
 | Yellow, one unassigned replica | 37/37 (100%) | 37/37 (100%) | 200, `same_shard` denied placement on the same node |
 
-The run-to-run difference was zero percentage points in both states. Success rose because there was now a problem to explain. The 200 means the explanation was available. Check `_cluster/health` and the target shard’s placement to see whether the replica is active. Read the body of any other 400 before assuming the same cause. This test did not measure the application’s search success rate.
+The run-to-run difference was zero percentage points in both states. The explanation request returned 200 because there was now a problem to explain. Check `_cluster/health` and the target shard’s placement to see whether the replica is active. Read the body of any other 400 before assuming the same cause.
+
+All 37 collection requests succeeded while one replica was still unassigned. The 37 requests excluded user searches. Whether all user searches succeeded or some failed remains unknown. Check application responses from the same period.
 
 [Return to the key takeaway](#key-takeaway)
 
