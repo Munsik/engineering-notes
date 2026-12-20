@@ -157,6 +157,12 @@ def scoring_and_alerts(files):
         assert 'connector-id: "{{ inputs.judge_connector_id }}"' in template
         assert "temperature: 0" in template
     corpus, questions = setup["CORPUS"], setup["QUESTIONS"]
+    original = runpy.run_path(str(folder.parent / "retrieval-layer/corpus.py"))
+    assert original["DOCS"] == corpus["docs"] and json.loads(json.dumps(original["QUERIES"])) == corpus["queries"]
+    regenerated = [dict(doc_id=d["id"], section=n, title=d["title"], heading=t,
+                        category=d["category"], audience=d["audience"], updated=d["updated"], text=b)
+                   for d in original["DOCS"] for n,t,b in original["sections"](d)]
+    assert regenerated == corpus["sections"]
     docs = {d["id"] for d in corpus["docs"]}
     sections = {f'{s["doc_id"]}#{s["section"]}' for s in corpus["sections"]}
     assert len(docs) == len(corpus["docs"]) == 18
@@ -195,6 +201,17 @@ def scoring_and_alerts(files):
             assert reported == ([accepted] * (3 if run=="base-1" else 2) if prefix=="sonnet5" else accepted)
             actual.append(tuple(len(ids) - len(flags ^ label) for label in (wrong, unsupported)))
         assert actual == expected
+        # Hold the same human labels fixed across scoring methods, where both sets survive.
+        group = "base" if run == "base-1" else "flash"
+        baseline = []
+        for tag, model in [("gpt","gpt-5.2"), ("gemini","gemini-3.0-flash")]:
+            flags = rejected(result["rejudge_incorrect_sets"][f"reference {tag} {group}"])
+            assert len(ids)-len(flags) == result["rejudge_reference_rubric_correct_of_36"][run][model]
+            if group == "base":
+                assert "q17" in flags
+            baseline.append((len(ids)-len(flags ^ wrong), len(ids)-len(flags ^ unsupported)))
+        assert baseline == ([(30,29),(21,26)] if group=="base" else [(35,34),(30,29)])
+        print(run, "reference-only: GPT and Gemini", baseline)
         print(run, "agreement out of 36 (correctness, attribution)", actual)
     assert [scores["norerank-1"][model] - initial for model, initial in
             [("sonnet5",31),("gpt-5.2",30),("gemini-3.0-flash",29)]] == [-1,3,0]
@@ -205,6 +222,9 @@ def scoring_and_alerts(files):
     tokens = normal["tokens"]
     assert tokens["input"] + tokens["output"] == tokens["total"] == 3116482
     assert tokens["total"] == result["tokens_from_workflows_step_executions"]["ai.agent (answer, haiku 4.5 + flash-lite)"]["sum_total"]
+    calls = result["step_counts_by_connector"]
+    assert calls["rag-eval ai.agent haiku"] + calls["rag-eval ai.agent flash-lite"] == 184
+    assert result["tokens_from_workflows_step_executions"]["ai.agent (answer, haiku 4.5 + flash-lite)"]["n"] == 146
     assert normal["chat haiku 4.5"] + normal["chat gemini 3.1 flash-lite"] == tokens["chat_spans"] == 462
     dashboard = traces["dashboard"]
     assert (dashboard["tool_spans"], dashboard["tool_errors"]) == (186,2)
