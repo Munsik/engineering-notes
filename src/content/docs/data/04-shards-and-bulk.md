@@ -52,9 +52,9 @@ shard 하나는 Lucene index 하나입니다([01](../01-segments/#shard는-lucen
 | 관리 방식 | 기본 rollover 조건 | 확인한 곳 |
 | --- | --- | --- |
 | ILM 내장 `logs` 정책 | `max_age: 30d`, `max_primary_shard_size: 50gb` | `GET _ilm/policy/logs` |
-| data stream lifecycle | `max_age=auto`, `max_primary_shard_size=50gb`, `min_docs=1`, `max_primary_shard_docs=200000000` | `cluster.lifecycle.default.rollover` 기본값 |
+| data stream lifecycle | `max_age=auto`, `max_primary_shard_size=50gb`, `min_docs=1`, `max_primary_shard_docs=200000000` | [`cluster.lifecycle.default.rollover`](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/cluster/metadata/DataStreamLifecycle.java#L94-L97) 기본값 |
 
-ILM의 `max_age`만 쓰면 데이터가 적은 data stream도 기간마다 새 index가 생겨 작은 shard가 쌓입니다. 공식 가이드도 보관 정책이 허락하면 `max_age` 대신 `max_primary_shard_size`를 쓰라고 권합니다.
+ILM의 `max_age`만 쓰면 문서가 몇 건뿐인 data stream도 기간마다 새 index가 생겨 작은 shard가 쌓입니다. 공식 가이드도 보관 정책이 허락하면 `max_age` 대신 `max_primary_shard_size`를 쓰라고 권합니다.
 
 ## Bulk와 shard의 관계
 

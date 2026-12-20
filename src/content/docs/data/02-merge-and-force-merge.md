@@ -119,9 +119,11 @@ flowchart TD
 | 제한 | 범위 | 설정과 기본값 |
 | --- | --- | --- |
 | 노드 전체에서 동시에 도는 merge 수 | 노드 | merge thread pool. 기본 최대 크기는 할당된 processor 수 |
-| shard 하나가 동시에 돌리는 merge 수 | shard | `index.merge.scheduler.max_thread_count`. 9.4부터 JVM이 보는 processor 수의 절반, 최소 1 |
+| shard 하나가 동시에 돌리는 merge 수 | shard | `index.merge.scheduler.max_thread_count`. 9.5.5와 9.6.0에서는 JVM이 인식하는 프로세서 수를 2로 나눈 뒤 소수점을 버립니다. 최솟값은 1입니다 |
 | shard 하나의 실행 중 + 대기 merge 한도 | shard | `index.merge.scheduler.max_merge_count`. `max_thread_count + 5` |
 | merge를 시작하지 않는 디스크 기준 | 노드 | `indices.merge.disk.watermark.high`. 기본값은 flood stage watermark(95%)와 같고 max headroom 100GB. 5초마다 확인 |
+
+**샤드별 기본값을 계산할 때는 패치 버전까지 확인하세요.** [9.4.4](https://github.com/elastic/elasticsearch/blob/v9.4.4/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51)와 [9.5.0](https://github.com/elastic/elasticsearch/blob/v9.5.0/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51)은 Elasticsearch에 할당된 프로세서 수를, [9.4.5](https://github.com/elastic/elasticsearch/blob/v9.4.5/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51), [9.5.1](https://github.com/elastic/elasticsearch/blob/v9.5.1/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51), [9.5.5](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51), [9.6.0](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51)은 JVM이 인식하는 수를 씁니다. 예를 들어 JVM이 8개를 인식하고 Elasticsearch에 4개를 할당했다면 샤드 하나의 동시 병합 한도는 각각 2개와 4개입니다. 노드 전체에서 동시에 실행할 수 있는 수는 별도로 스레드 풀의 제한을 받습니다.
 
 - 노드의 모든 shard가 merge thread pool 하나를 나눠 씁니다. 작은 merge가 큰 merge보다 먼저 실행됩니다.
 - 이미 시작한 merge는 디스크 기준을 넘어도 중단되지 않습니다. 새 merge만 시작을 미룹니다.

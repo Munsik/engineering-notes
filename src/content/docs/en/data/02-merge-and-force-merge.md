@@ -116,9 +116,11 @@ flowchart TD
 | Limit | Scope | Setting and default |
 | --- | --- | --- |
 | Merges running at once across the node | Node | Merge thread pool. Default maximum is the number of allocated processors |
-| Merges one shard runs at once | Shard | `index.merge.scheduler.max_thread_count`. Since 9.4, half the processors visible to the JVM, minimum 1 |
+| Merges one shard runs at once | Shard | `index.merge.scheduler.max_thread_count`. In 9.5.5 and 9.6.0, half the processors visible to the JVM, rounded down with a minimum of 1 |
 | Running plus queued merges per shard | Shard | `index.merge.scheduler.max_merge_count`. `max_thread_count + 5` |
 | Disk level at which merges are not started | Node | `indices.merge.disk.watermark.high`. Defaults to the flood stage watermark (95%) with a max headroom of 100GB. Checked every 5 seconds |
+
+**Check the patch version before calculating the per-shard default.** [9.4.4](https://github.com/elastic/elasticsearch/blob/v9.4.4/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51) and [9.5.0](https://github.com/elastic/elasticsearch/blob/v9.5.0/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51) use the processor count allocated to Elasticsearch. [9.4.5](https://github.com/elastic/elasticsearch/blob/v9.4.5/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51), [9.5.1](https://github.com/elastic/elasticsearch/blob/v9.5.1/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51), [9.5.5](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51) and [9.6.0](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51) use the count visible to the JVM. The two counts can differ. For example, with eight processors visible to the JVM and four allocated to Elasticsearch, the two formulas give limits of two and four concurrent merges per shard. The node-wide pool still limits total concurrency.
 
 - All shards on a node share one merge thread pool. Smaller merges run before larger ones.
 - A merge that has already started keeps running when the disk crosses the threshold. Only new merges are held back.

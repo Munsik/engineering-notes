@@ -49,9 +49,9 @@ Default rollover conditions depend on how the data is managed. Values checked di
 | Management | Default rollover conditions | Where checked |
 | --- | --- | --- |
 | Built-in ILM `logs` policy | `max_age: 30d`, `max_primary_shard_size: 50gb` | `GET _ilm/policy/logs` |
-| Data stream lifecycle | `max_age=auto`, `max_primary_shard_size=50gb`, `min_docs=1`, `max_primary_shard_docs=200000000` | Default of `cluster.lifecycle.default.rollover` |
+| Data stream lifecycle | `max_age=auto`, `max_primary_shard_size=50gb`, `min_docs=1`, `max_primary_shard_docs=200000000` | Default of [`cluster.lifecycle.default.rollover`](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/cluster/metadata/DataStreamLifecycle.java#L94-L97) |
 
-With `max_age` alone, even a data stream with very little data gets a new index every period, and small shards pile up. The official guide also recommends `max_primary_shard_size` over `max_age` when the retention policy allows it.
+With `max_age` alone, even a non-empty data stream with very little data gets a new index every period, and small shards pile up. The official guide also recommends `max_primary_shard_size` over `max_age` when the retention policy allows it.
 
 ## How bulk and shards interact
 
