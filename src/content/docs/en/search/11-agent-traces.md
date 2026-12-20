@@ -1,7 +1,7 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
 description: "In the 9.6.0 tests, tool execution errors appeared on tool spans and malformed arguments only on chat spans. Check caller logs for rejected requests with no trace."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: dc1315a60b6ccb554ac97d5e5a2aeec546ab94f7
 sidebar:
   label: 11. Agent traces and alerts
   order: 11
@@ -170,7 +170,7 @@ In GenAI Settings, under Agent Builder Traces, you can install the `[Elastic] Ag
 
 ![Top of the Agent Builder Overview dashboard. It shows 3,255,634 input tokens, 66,821 output tokens, 487 LLM requests, and token trends by model.](../../../../assets/search/agent-traces-dashboard-tokens.jpg)
 
-The [dashboard summary](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) counted 487 model requests. For 150 conversations it showed a mean latency of 6.40 seconds, p95 of 8.05 seconds and a maximum of 49.40 seconds. The individual durations needed to recompute p95 are missing. Collect durations for the same window before using that value to set a production threshold.
+The [dashboard summary](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) counted 487 model requests. For 150 conversations it showed a mean latency of 6.40 seconds, p95 of 8.05 seconds and a maximum of 49.40 seconds. The individual durations needed to recompute p95 are missing. Collect durations for the same window before using that value to set a production threshold. In a [synthetic counterexample](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/trials.md), counting each conversation once gave a p95 of 9.5 seconds. Counting all 119 rows, including 20 copies of the slowest conversation’s duration, gave 10 seconds. Confirm the unit before interpreting a change in p95.
 
 The 462 chat spans above cover a different window. Only 20 log records across four trace IDs remain. Subtracting the totals cannot measure missing calls.
 

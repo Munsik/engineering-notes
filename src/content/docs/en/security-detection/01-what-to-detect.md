@@ -1,7 +1,7 @@
 ---
 title: "What should we detect? Designing SIEM use cases"
 description: "For suspected data loss, compare approved recipients with actual deliveries. Count false alarms and missed losses in the same simulated transfers."
-translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
+translatedFrom: dc1315a60b6ccb554ac97d5e5a2aeec546ab94f7
 head:
   - tag: script
     attrs:
@@ -26,7 +26,7 @@ Both teams at this fictional bank may read the records. The bank approved the au
 A security information and event management (SIEM) system brings records from multiple sources together. For your first rule, would you trigger an alert on the download count or on the receiving account?
 
 :::note[Scope and exercises]
-These are synthetic examples. The checks run in your browser. The KQL examples target Elastic Security 9.x on self-managed clusters and Elastic Cloud Hosted. Documentation reviewed December 18, 2026.
+These are synthetic examples. The checks run in your browser. The Kibana Query Language (KQL) examples target Elastic Security 9.x on self-managed clusters and Elastic Cloud Hosted. We checked the rule documentation and subscriptions on December 20, 2026.
 [Classify an event](#triage-lab) · [Compare rules](#rule-lab) · [Key takeaway](#key-takeaway) · [Reproduce the tests](https://github.com/Munsik/engineering-notes/tree/main/labs/security-detection)
 :::
 
@@ -151,7 +151,7 @@ Start with a completed upload to a prohibited destination. Change only the outco
 
 ### One transfer, two attempts
 
-Suppose the first attempt was blocked. A second attempt to the same destination succeeded. If [alert suppression](https://www.elastic.co/docs/solutions/security/detect-and-alert/alert-suppression) groups by user and filename alone, the success may never produce a separate alert. Separate denials and successes into different rules or include outcome in the grouping fields. Check the subscription requirements for Elastic Security alert suppression.
+Suppose the first attempt was blocked. Three minutes later the same file reached the same account. If [alert suppression](https://www.elastic.co/docs/solutions/security/detect-and-alert/alert-suppression) groups by user and filename alone, the success may never produce a separate alert. Separate denials and successes into different rules or include outcome in the grouping fields. The [self-managed](https://www.elastic.co/subscriptions) and [Hosted](https://www.elastic.co/subscriptions/cloud) tables list detection alert suppression under Platinum and Enterprise. For entity risk scoring, the tables list Platinum and Enterprise on self-managed deployments and Enterprise on Hosted. Check your subscription and user privileges separately.
 
 | Event time | Attempt | Treatment |
 | --- | --- | --- |
@@ -243,7 +243,7 @@ A reliable negative lookup showing no valid approval counts as a mismatch. A fai
 
 Set `result` to `unknown` after the receipt deadline or when delivery and denial logs conflict. Neither query detects a missing document. Reconcile the export ledger with indexed transfer and attempt IDs.
 
-Consider an [EQL correlation rule](https://www.elastic.co/docs/solutions/security/detect-and-alert/eql) when order matters, such as an export starting after a grant in the same session. [Asset criticality](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/asset-criticality) and [entity risk scoring](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/entity-risk-scoring) inform triage. Set [rule severity](https://www.elastic.co/docs/solutions/security/detect-and-alert/common-rule-settings) and document response and escalation criteria in the [investigation guide](https://www.elastic.co/docs/solutions/security/detect-and-alert/write-investigation-guides).
+Consider an [correlation rule in Event Query Language (EQL)](https://www.elastic.co/docs/solutions/security/detect-and-alert/eql) when order matters, such as an export starting after a grant in the same session. [Asset criticality](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/asset-criticality) and [entity risk scoring](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/entity-risk-scoring) inform triage. Set [rule severity](https://www.elastic.co/docs/solutions/security/detect-and-alert/common-rule-settings) and document response and escalation criteria in the [investigation guide](https://www.elastic.co/docs/solutions/security/detect-and-alert/write-investigation-guides).
 
 Use [rule preview](https://www.elastic.co/docs/solutions/security/detect-and-alert/validate-and-test-rules) across month-end and audit periods to estimate alert volume. Preview creates no alerts. The scheduled rules in the test below did create alerts. Review [execution history and gaps](https://www.elastic.co/docs/solutions/security/detect-and-alert/monitor-rule-executions) and measure time from alert to intervention separately.
 
@@ -251,7 +251,7 @@ Use [rule preview](https://www.elastic.co/docs/solutions/security/detect-and-ale
 
 We ran the test on a self-managed Elastic Security 9.6.0 cluster with a [trial license](https://github.com/Munsik/engineering-notes/blob/1385ae12791d482b78b8d7897335cc45baf6816e/labs/field-validation/lab.py). We did not repeat it on Elastic Cloud Hosted or with another subscription tier.
 
-We loaded the same 20 synthetic cases into two fresh indices. Both KQL searches matched the source IDs of alerts from one-minute Custom query rules in both runs. Nine cases needed immediate investigation and two needed review (E6 and A6). The ban on personal destinations put I5 in the immediate queue even though the approval lookup failed.
+We loaded the same 20 synthetic cases into two fresh indices. Both KQL searches matched the source IDs of alerts from one-minute Custom query rules in both runs. Nine cases needed immediate investigation and two needed review (E6 and A6). The ban on personal destinations put I5 in the immediate queue even though the approval lookup failed. [Compare the two policies](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/trials.md). Without the unconditional ban, I5 stays in the review queue.
 
 Against ten labeled losses, immediate investigation had precision 8/9 (88.9%) and recall 8/10 (80%). For low precision inspect authorized cases. For low recall check missing receipts and the unresolved queue. Repeating the same 20 cases cannot estimate production detection rates. We precomputed approval matching and performed no external transfers or blocking.
 
@@ -272,7 +272,7 @@ Use ATT&CK to identify overlooked actions during design and record what tests ac
 
 - **Assets and paths.** [NIST CSF 2.0 ID.AM-05](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), [SP 800-61 Rev. 3 DE.AE-03 and 04](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf) and [ASD's joint SIEM logging guidance](https://www.cyber.gov.au/publication/priority-logs-for-siem-ingestion-practitioner-guidance). [Zhang et al., IEEE CSF 2025](https://hxnguyen.github.io/files/Rethinking_Attack_Path_Management_A_New_Metric_for_Choke_Points_in_Attack_Graphs_CSF_2025.pdf) studied shortcomings of shortest-path choke points in AD graphs. The paper does not derive a live alert score.
 - **Alert interpretation.** [Yang et al., USENIX Security 2024, Table 4](https://www.usenix.org/system/files/usenixsecurity24-yang-limin.pdf) left 23.72% of roughly 14.43 million alerts at one SOC unresolved. They kept unknowns distinct from false positives. [Virkud et al., at the same conference](https://www.usenix.org/conference/usenixsecurity24/presentation/virkud) showed that rules sharing ATT&CK labels may cover different threats.
-- **Insider data loss.** [MITRE](https://insiderthreat.mitre.org/wp-content/uploads/2024/06/MITREInTResearchSolutions-CyberUAM2023Analyses-24-1647_2024-05-24.pdf) identified 13 potentially useful sequences among 5,957,005 candidates. The denominator counts sequences. It cannot establish the fraction of people or incidents a detector would find. [A 154-employee experiment by Doodson et al.](https://www.sciencedirect.com/science/article/abs/pii/S0167404826003561) assigned participants tasks with benign or malicious intent. Most techniques left traces in logs, but those traces were hard to distinguish from routine work. This is a related analysis, so count the sequence result only once. We used the public abstract ahead of the January 2027 issue.
+- **Insider data loss.** [MITRE](https://insiderthreat.mitre.org/wp-content/uploads/2024/06/MITREInTResearchSolutions-CyberUAM2023Analyses-24-1647_2024-05-24.pdf) identified 13 potentially useful sequences among 5,957,005 candidates. The denominator counts sequences. It cannot establish the fraction of people or incidents a detector would find. [A 154-employee experiment by Doodson et al.](https://www.sciencedirect.com/science/article/abs/pii/S0167404826003561) assigned participants tasks with benign or malicious intent. Most exfiltration and evasion techniques were weak indicators of intent on their own. Keep the 154 participants separate from the sequence count above. We used the public abstract ahead of the January 2027 issue.
 - **AI agents.** [OpenAI's Atlas test](https://openai.com/index/hardening-atlas-against-prompt-injection/), [AgentDojo](https://papers.neurips.cc/paper_files/paper/2024/file/97091a5177d8dc64b1da8bf3e1f6fb54-Paper-Datasets_and_Benchmarks_Track.pdf) and [SecFid](https://proceedings.mlr.press/v306/hermon26a.html) inform tests of safe task completion. An agent translating a forwarding instruction should translate the text faithfully without sending the message.
 - **Further reading.** [Practical Purple Teaming, chapter 3](https://nostarch.com/download/PracticalPurpleTeaming_chapter3.pdf) provides background on testing individual actions. Check the synthetic inputs and run records for the results of this exercise.
 

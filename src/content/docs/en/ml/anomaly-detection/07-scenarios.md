@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Check what each detector measures and which entities it compares. These 12 examples show why the splits and noise controls vary by scenario."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: dc1315a60b6ccb554ac97d5e5a2aeec546ab94f7
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -10,7 +10,7 @@ sidebar:
 Overall traffic is steady, yet one host has stopped receiving requests. Which built-in Kibana jobs could see the change? Start with what each detector counts and how it groups the observations. The [manufacturing example](../09-manufacturing-aiops/) covers signals that need custom jobs.
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the main branch of [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) on GitHub in November 2026. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The `low_count` detector was checked in the Kibana module definitions on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
+Elasticsearch and Kibana 9.x. We compared [18 job definitions and 18 datafeeds per release](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) in Kibana 9.5.5 and 9.6.0 on December 20, 2026. The synthetic tests below use separate inputs. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The `low_count` detector was checked in the Kibana module definitions on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
 - Follow-up on Elasticsearch 9.6.0 (local) covered twelve detection and forecasting scenarios with synthetic data.
 
 The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. The prebuilt anomaly detection jobs used as references below appear in both tiers too. (December 19, 2026)
@@ -173,9 +173,9 @@ Every server has its own list of processes that usually run. A process that is c
 | --- | --- |
 | What it watches | Processes that rarely run on each host |
 | Detector | `rare` by `process.name`, partitioned by `host.name` |
-| Influencers | `host.name`, `host.id`, `process.name`, `user.name`, `event.module`, `process.executable`, `process.args` (7) |
-| Bucket span and more | 45m, memory 256mb |
-| Why this setup | `partition` runs a separate analysis per host, and within it `by` tracks each process's history. The executable path and arguments needed for investigation are kept as influencers. |
+| Influencers | Both jobs use `host.name`, `host.id`, `process.name`, `user.name` and `event.module`. Windows also uses `user.id`. Linux used `user.id` in 9.5.5 and replaced it with `process.executable` and `process.args` in 9.6.0. |
+| Bucket span and memory limit | Linux uses 45 minutes and Windows uses two hours. Each job has a `256mb` limit. |
+| Why this setup | `partition` runs a separate analysis per host, and within it `by` tracks each process's history. Check the Linux job revision before relying on executable paths or arguments. |
 | [Rare function constraints](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) | Avoid `exclude_frequent`. Conditions in rules and forecasts are unsupported. Typical data requires at least 20 training buckets. Compare shorter spans first because longer buckets can make rare events appear routine. |
 | Noise and caveats | Register deployment and patch windows in a calendar. For approved admin tools, attach a filter list to the scope of the `by` field (`process.name`). |
 | Prebuilt jobs used as reference | `v3_rare_process_by_host_linux_ea`, `v3_rare_process_by_host_windows_ea` |
@@ -186,7 +186,7 @@ Every server has its own list of processes that usually run. A process that is c
 
 ## Logins at unusual times
 
-A compromised account is often used at different times of day than its real owner uses it. This job looks for logins at times that differ from each user's usual pattern.
+An employee who rarely signs in at night signs in at 3 a.m. Check for a new shift or a business trip before treating the timing as evidence of an account takeover.
 
 | Item | Details |
 | --- | --- |

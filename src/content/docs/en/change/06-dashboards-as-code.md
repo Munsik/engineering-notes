@@ -1,7 +1,7 @@
 ---
 title: "Deploying Kibana dashboards from Git with CI/CD"
 description: "Deploy the reviewed definition to a test space and then to production. Check data view references in each environment and compare the deployed dashboard with Git."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: dc1315a60b6ccb554ac97d5e5a2aeec546ab94f7
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
@@ -18,6 +18,8 @@ Two dashboards have the same name, but production shows a different count. Did t
 :::
 
 [Key takeaway](#key-takeaway)
+
+If the panels are empty, check whether you can read `kibana_sample_data_logs` in the target space. The dashboard references an index. [Install Web logs in Kibana](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) to supply the data.
 
 ## What changed
 
