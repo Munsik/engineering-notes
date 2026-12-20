@@ -1,0 +1,30 @@
+source_id	method	digest	detail	url
+555	sha256	7b0fae92a9d8134b48668caf084ec9006dcd2998ca35132da3efc0d849cae8ca	19866 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-unstable-cluster
+1111	github-tree	20fb89b503d84fa592fb0b1ee3a5d64ea268869c	c58909bd8c8d9ba64595cd1b365f65033a1a0111	https://github.com/Munsik/engineering-notes/tree/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/node-left
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+1112	sha256	4a8bc1fd3ef55fe2fcedcaeb73fffeed18609109ee0d157464c16cce7cf60be8	2882 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-master
+1081	sha256	e65805ca0bad206c7dc1355c5ae1c5a04f8bdf919d79567552a620077926e298	20315 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes
+127	sha256	22e79a1c04531ba79b2295a9cba2356e3ea98feec9342767bd70762bc2dde503	11607 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report
+1066	sha256	8ef3eae59b8ccc8580e3332b4475d35c4ddd028d8517fab42a914bac693aac91	12120 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health
+1113	github-blob	c41266857a57cf192de89b677d57bf246feff7bb	c58909bd8c8d9ba64595cd1b365f65033a1a0111	https://github.com/Munsik/engineering-notes/blob/c58909bd8c8d9ba64595cd1b365f65033a1a0111/labs/operations/unstable-cluster.console
+539	sha256	04bffa0ced84697244f3413fdd98def0144b7f4ab5ff8f8a12b3882ae0c3405a	8628 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/discovery-troubleshooting
+1114	sha256	2d58092892b5a51e68009b3dc99c5e3b530fbaa6640abefc0eb2fa71131f45d8	1733 characters	https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/cluster-fault-detection
+366	sha256	5975d2d0fdd19c4e7e2109adaad664de6f7dbc9f0cfdbd65c288d76d5bb43c14	10934 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/discovery-cluster-formation-settings
+1115	sha256	519a404b7fc94b7ddd7071c1b98d714bc2f514237c4089f4ed0d7239731c440e	4773 characters	https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/cluster-state-overview
+374	sha256	7260e45fecfe039f5d7e450b7d29a9b2dc97c7fa1254855e6d6c5ed18bc4f87f	50951 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings
+177	sha256	8ff190017d52e45400221bb97d3897242de8bafe69327b7bca7410cc414eba29	3312 characters	https://www.elastic.co/docs/deploy-manage/deploy/self-managed/system-config-tcpretries
+1116	sha256	d83c5f0b625f5fa9c7641710945e2d3c90cba6bd801be7807ccc0d437b3d9a10	4122 characters	https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/modules-discovery-quorums
+197	sha256	5f833ec9560829f66e78ed0c8f39f86ade637f7b6a86485c0931bf6adb4055e5	9529 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-small-clusters
+179	sha256	a311cfc6f6d5404af7247388181beabbae2332a3f839a6744f5dcb86d6905eb2	19920 characters	https://www.elastic.co/docs/deploy-manage/distributed-architecture/clusters-nodes-shards/node-roles
+1117	sha256	e6a5c6cc66e5a6dc4b7084ec5a940966c90055286d4992b4d456b89d9706a20b	3074 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-pending-tasks
+1118	sha256	925eaa45bc3447e1715659966bbeffb8523bb4d791c0b77f68d1a8641dab50e3	38901 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-stats
+1119	sha256	4d0221e42abb9d860c5ba2f13c012b2c4a3a1c219366ab9665bb14ba935a30db	4199 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps
+1072	sha256	81fd46224106d3245c51726aa3f193212a34b403282f327795bb1bd20adc53c5	1692 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings
+549	sha256	56de3c747dd4b4a8b418554a139984b8524dab8f75737372e85e029a2d9a1ce1	7507 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion
+384	sha256	bc70a5d777c303a408a7d655f5e2161781db5def49f5aab9e4c4cd3d6208de49	9179 characters	https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit
+391	sha256	ff90efe7dd534734cc131429e7ef348a4fbd39d5904c526828dfc8f2e596aeb9	16223 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened
+395	sha256	ed4400f940057cd372c139261c113539a58feaade585349b3448caff69c20e9d	11951 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field
+393	sha256	640787933ba16ba6b1d6b11f883e9f5fb8357c1901a37dc1dc8c44236f3a02c7	1603 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field
+1099	github-tree	d9ef08f2bb4ba114c609f997a0ab9a11705a3ae0	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks
+1120	github-blob	5479e9ccc5b228074372bb16f8b2f11b39e2e0ab	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/partition.py
+1121	github-blob	10532b2903ea5f1596b6992fb60e6d5b89942124	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/partition.json

@@ -11,7 +11,6 @@ change/11-upgrade-95-96.md	C07	N	자문 확인, 로컬 버전 점검 또는 노�
 operations/02-red-yellow.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
 operations/03-node-failure-triage.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
 operations/05-slow-cluster.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
-operations/07-unstable-cluster.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
 operations/09-offline-diagnostics.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
 operations/10-incident-runbook.md	C07	E	incident-review.md · 자체 관리형 Basic의 File and native authentication을 명시해 기존 비해당 판정을 재검토했다. 구독표와 file realm 문서에 대조했다.
 access/03-audit-log.md	C13	E	감사 요청 및 허용 목록 이벤트 2세트, 시험 계정·입력과 감사 기준은 editorial-103/audit
@@ -61,3 +60,5 @@ operations/10-incident-runbook.md	C05,C06,C08,C21,C42,C43,C44,C47	E	incident-rev
 operations/10-incident-runbook.md	C12,C13	E	incident-review.md · 기존 size 0 두 회차와 새 size 2 두 회차의 입력과 응답을 대조했다. 콘솔 12건도 두 상태에서 각각 두 번 확인했다. Hosted 과거 실행 주장은 삭제했다.
 operations/04-disk-full.md	C05,C06,C07,C08,C21,C42,C43,C44,C45,C47	E	flood-review.md · 기획 3-4, 직접 운영 시 구독표와 공식 문서, 기존 세 노드 관측값 재계산, 새 단일 노드 두 회차, 차단과 해제 시각 및 문서 삭제 예외의 한영 대조
 operations/06-expensive-queries.md	C05,C06,C07,C08,C13,C21,C42,C43,C44,C45,C47	E	query-guard-review.md · 기획 3-6, 공식 자료 22개, 과거 로컬과 Hosted 원본 재계산, 새 Basic 두 회차의 필드별 상태와 ID, 권한 차이와 한영 절차 확인
+operations/07-unstable-cluster.md	C05,C06,C08,C15,C21,C27,C42,C43,C44,C45,C47	E	node-left-review.md · 기획 3-7, 마스터 로그와 복귀 사유, 원본의 조회 시도와 순서, 필드 누락 및 새 두 회차의 시간과 예외를 한영 대조
+operations/07-unstable-cluster.md	C07	E	node-left-review.md · 직접 운영 구독표의 클러스터와 flattened 항목, 9.6.0 Basic 라이선스 응답 두 건을 확인해 적용 대상으로 재심

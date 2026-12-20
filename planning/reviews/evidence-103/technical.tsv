@@ -50,7 +50,7 @@ operations/03-node-failure-triage.md	labs/ops-checks/README.md	labs/ops-checks/r
 operations/04-disk-full.md	labs/ops-checks/README.md	labs/ops-checks/results/water.json	임시 설정을 되돌릴 때 이전 값을 보존한다. 디스크 여유 공간과 자동 해제 조건을 먼저 확인한다. 임계값 상한과 미할당 복제본 예외를 확인했다. 격리한 Basic 두 회차 모두 문서 삭제와 공간 확보 직후 쓰기는 429, 자동 해제 뒤 갱신은 200이었다.
 operations/05-slow-cluster.md	labs/ops-checks/README.md	labs/ops-checks/results/load.json	누적값과 문제 구간의 증가량은 다르다. 클라이언트 지연과 노드의 실행 대기 및 거절 증가를 대조한다.
 operations/06-expensive-queries.md	labs/operations/query-guard/README.ko.md	labs/operations/query-guard/raw	같은 접미사를 가진 두 서비스에서 정확한 값으로 바꾸면 한 건을 놓쳤다. 매핑별 검색 거절과 버킷 한도, 동률 시각의 페이지 누락을 각각 두 회차에서 확인했다.
-operations/07-unstable-cluster.md	labs/ops-checks/README.md	labs/ops-checks/results/partition.json	투표 과반을 잃은 동안 읽기가 성공해도 최신성을 보장할 수 없다. 양쪽의 선출 기록과 쓰기 결과를 나눠 확인한다.
+operations/07-unstable-cluster.md	labs/operations/node-left/README.ko.md	labs/ops-checks/results/partition.json	과거 세 노드 실험은 green 직후에도 단일 사본 조회가 실패했다. 새 두 노드 실험은 일시 정지와 강제 종료 시 이탈과 재합류 기록을 짝지어 확인했다. 두 실험 모두 마스터 과반 상실을 시험하지 않았다.
 operations/08-recoverability.md	labs/repeat-96/README.md	labs/repeat-96/local-restart.json	스냅샷 성공을 복구 성공으로 세지 않는다. 시험 복원한 인덱스와 업무 조회를 확인한다.
 operations/09-offline-diagnostics.md	labs/operations/incident-evidence/README.md	labs/operations/incident-evidence/raw	이전 세 노드의 상태·파일 크기만 재집계했다. 새 두 회차에서 HTTP 200 비율은 녹색 36/37, 노란색 37/37이었다. 할당 설명은 가능해져도 replica가 미할당이므로 대상과 거부 사유를 대조한다.
 operations/10-incident-runbook.md	labs/operations/incident-evidence/README.md	labs/operations/incident-evidence/hits	동일한 GET 12건을 상태별로 두 번씩 확인했다. 별도 두 회차는 size 2로 ID까지 확인했다. 녹색 직후에도 ID 1만 반환됐다. 이전 size 0의 건수와 구분했다.
