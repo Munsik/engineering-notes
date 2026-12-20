@@ -62,3 +62,4 @@ operations/04-disk-full.md	C05,C06,C07,C08,C21,C42,C43,C44,C45,C47	E	flood-revie
 operations/06-expensive-queries.md	C05,C06,C07,C08,C13,C21,C42,C43,C44,C45,C47	E	query-guard-review.md · 기획 3-6, 공식 자료 22개, 과거 로컬과 Hosted 원본 재계산, 새 Basic 두 회차의 필드별 상태와 ID, 권한 차이와 한영 절차 확인
 operations/07-unstable-cluster.md	C05,C06,C08,C15,C21,C27,C42,C43,C44,C45,C47	E	node-left-review.md · 기획 3-7, 마스터 로그와 복귀 사유, 원본의 조회 시도와 순서, 필드 누락 및 새 두 회차의 시간과 예외를 한영 대조
 operations/07-unstable-cluster.md	C07	E	node-left-review.md · 직접 운영 구독표의 클러스터와 flattened 항목, 9.6.0 Basic 라이선스 응답 두 건을 확인해 적용 대상으로 재심
+operations/08-recoverability.md	C05,C06,C07,C08,C13,C15,C21,C27,C42,C43,C44,C45,C47	E	restore-gap-review.md · 기획 3-8의 역할과 장애 영역, SLM과 구독 제약, 복구 시도와 성공, 주문 ID 차이와 과거 재합류 사본 수를 양 언어에서 대조했다. Hosted의 당시 응답을 확인할 수 없어 검증 주장을 삭제했다.

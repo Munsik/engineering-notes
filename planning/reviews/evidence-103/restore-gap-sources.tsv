@@ -1,0 +1,31 @@
+source_id	method	digest	detail	url
+181	sha256	58f6c17505b89dde09bda45690e965338b1043cea899367fd41d5968291de104	5856 characters	https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness
+219	sha256	7cf8ac91b5bc71c09b41465b3747313dd6be3e8959110ec342539160ac23f2ee	16868 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+1122	github-blob	1c3d8551bd464c4aca49b8f9136749304a50be8a	7debc6e7c662795ccb481e39fb4da55acdb81d9f	https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/recoverability.console
+1123	github-tree	aa8d63c41d87f1f40c183a8c95b77aad75c3f75d	7debc6e7c662795ccb481e39fb4da55acdb81d9f	https://github.com/Munsik/engineering-notes/tree/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap
+180	sha256	df3403365880ae30420ec1d833983f7086453f98a22fe3f57cd80c308500d861	10957 characters	https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents
+196	sha256	b2d8a7d4375a8da00c128cd6c31e1eb61f02667c743e0e0fa2da2a413837e445	9223 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-larger-clusters
+218	sha256	a5fdb2d0011721d26b8482650c898cf48e1fab96d79fd5891cf64eed1210265d	16672 characters	https://www.elastic.co/docs/deploy-manage/tools/cross-cluster-replication
+195	sha256	9c0a8b614a3c41c38ded9f8389d7ca88e9c068a69346a4605bbce2e19ccbf057	5819 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience
+197	sha256	5f833ec9560829f66e78ed0c8f39f86ade637f7b6a86485c0931bf6adb4055e5	9529 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/availability-and-resilience/resilience-in-small-clusters
+1124	sha256	8ef3eae59b8ccc8580e3332b4475d35c4ddd028d8517fab42a914bac693aac91	12120 characters	https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-health
+1125	sha256	28291f55c7969536b22ecaf8c7d696e13d693934e9b588173e0317ec77aff1ec	7429 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/shared-file-system-repository
+220	sha256	fb3309c6a6ab2d3b40fc7abc00d7febbb7b936d26df5b9558f58bfa0adc870d8	16492 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/create-snapshots
+1126	sha256	cbfda2c42495d6383cd12c58622ea43f941b5f347033341e2c9699dc377972e3	4086 characters	https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-slm-put-lifecycle
+1127	sha256	2ab99aae388cbb98993179bf9964166b02ecc7ca1b383912efbda464694e7fbc	1444 characters	https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-verify-repository
+1128	sha256	92fc160028b6658fa7c4606c84f8afe847917604378f91e21990fd84a0e9906e	7835 characters	https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-get
+222	sha256	68b9513005b322bf527e190ad1afa7e78dd8be9d5f5e557940d1224bfc106e9e	20369 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot
+1129	sha256	4e05ffeeefc00cfe0592cba23c3264777bd2aaa802427e227b242da496c8d8cb	99130 characters	https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-snapshot-restore
+1130	sha256	84c91f8b57ce4526d4324b58fdc3cba9a343ffac8a6f84c5313c2197eb41e302	1002 characters	https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-slm-execute-lifecycle
+1131	github-blob	7831685eef4bbcc8580c0aa4140ea259643da55f	7debc6e7c662795ccb481e39fb4da55acdb81d9f	https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap/raw/run1.jsonl
+1132	github-blob	0ac788965b94007accc535165c0e14671f118f07	7debc6e7c662795ccb481e39fb4da55acdb81d9f	https://github.com/Munsik/engineering-notes/blob/7debc6e7c662795ccb481e39fb4da55acdb81d9f/labs/operations/restore-gap/raw/run2.jsonl
+184	sha256	105f06eabf0c4862b2a1c2ae5b75b1940e881a02aa3a0957743ee38ff45914c1	8635 characters	https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures
+365	sha256	8124be62cb4708b970995f78d087dd635a8d92e461d895e4e52663a4081e43dd	26171 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings
+1133	sha256	328b29567cd00dbf184e89a12cf84919dd59283679d6aeccc03344e9439d9a73	2327 characters	https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-put-settings
+367	sha256	6dd90e5b176e2f2b94175a5e5c9eaa97e7f0460d6f0baae1ee0f62c5db56feee	10128 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-recovery-settings
+1107	github-blob	5b4c067c978c88b4de3754170da48868fd16f1d4	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/local-restart.json
+1134	github-blob	4c87991f237d6be64c59151b8dc16b248c4cba8b	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96/restart.py
+1108	github-tree	7b2bc245f1745d5dadaff9d871fdc0db81e59fc9	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/8261b4abce6278db30227b168e53723195e7247f/labs/repeat-96
+183	sha256	1809d64c1b17bf41ba3873eee906cec44eef5ca09249d6a2070c7292f11cf0a3	13541 characters	https://www.elastic.co/docs/deploy-manage/maintenance/add-and-remove-elasticsearch-nodes
+1135	sha256	0398e1c40d61d666e4a322137049a4bac96aa3b0946a0aff93becdcb6139d4b6	5999 characters	https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cat-allocation
