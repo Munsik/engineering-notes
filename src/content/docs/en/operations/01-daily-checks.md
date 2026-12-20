@@ -1,27 +1,23 @@
 ---
 title: "Daily Elasticsearch cluster health checks and alert thresholds"
 description: "Start with impacts in the health report. Compare current heap, GC, disk usage and shard count with their recent trends to spot changes early."
-translatedFrom: 1222f4e2c3bd55ba314660cd3523a21c44de091f
+translatedFrom: 7e53674c9a1c4f1bb02a01f4910fdda84a54904e
 sidebar:
   label: 01. Daily checks
   order: 1
 ---
 
-Heap usage is high during the morning check. Does the baseline rise after garbage collection, and do client requests queue at the same time? The answers determine what to investigate.
+A search returned HTTP 429 this morning. JVM heap usage was high, yet the search thread pool reported zero rejected tasks. Which records would help you decide whether to page the on-call engineer?
 
-:::note[Scope]
-- Elasticsearch 9.x. The official documentation was rechecked in November 2026.
-- The commands are in [`labs/operations/daily-checks.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/daily-checks.console).
-- All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200.
+:::note[Scope and prerequisites]
+Checked on December 20, 2026 for self-managed Elasticsearch 9.x. The [health report API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report) is generally available and requires the cluster `monitor` privilege. We ran [12 inspection requests](https://github.com/Munsik/engineering-notes/blob/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/daily-checks.console) in the [9.6.0 Basic lab](https://github.com/Munsik/engineering-notes/tree/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/breaker-check). Security was disabled on the isolated nodes. Check permissions separately for the account you use.
 :::
 
 [Key takeaway](#key-takeaway)
 
-## One view: the health report
+## Reading the health report
 
-What if health returns to green but the hit count stays flat? In [both runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness), we held back the primary of an empty index and then lifted the constraint. A search across two indices with partial results allowed returned one hit both times. The failed shard count changed. Only a new write brought the count to two. Check `_shards.failed` for search coverage and look up the business key from the source to confirm delivery.
-
-`GET _health_report` splits cluster state by indicator and returns green, yellow or red together with the cause, the impact and how to fix it. `_cluster/health` only tells you about shard allocation. The health report also covers disk, shard capacity, master stability, ILM, SLM and repositories ([Health report API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)).
+The [cluster health](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-health) color reflects shard allocation. The [health report](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report) breaks down status and symptoms by indicator, including disk space and capacity for new shards. Use `verbose=false` for polling to skip expensive root cause analysis. Request details for affected indicators and read `impacts` and `diagnosis` when present. Neither a missing diagnosis nor an `unknown` status proves the system is healthy.
 
 ```console
 GET _health_report?verbose=false
@@ -29,79 +25,84 @@ GET _health_report/disk
 GET _health_report/shards_capacity
 ```
 
-Put one indicator name in the path at a time. Joining several with commas, as in `disk,shards_capacity`, returns 404 (checked on 9.5.5 locally).
+In both trials the first request returned a disk symptom alongside its status. Each individual lookup returned 200. Putting `disk,shards_capacity` in the path returned 404 both times. We query one indicator at a time here.
 
-- `verbose=false` returns only the status, quickly, without root cause analysis. Use it in monitoring scripts that call it often.
-- Query only the indicators that are not green in detail, and read the fix in `diagnosis`.
+When health turns green, repeat the search. In [two earlier 9.6.0 trials](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness), we prevented primary allocation on an empty index and searched it alongside another index. With [partial results](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) allowed, the count stayed at one as `_shards.failed` fell from one to zero after recovery. Only a second write brought the count to two. Check failed shards and expected document IDs from the source separately.
 
-## Metrics and thresholds
+## Heap usage and memory pressure
 
-This table includes only metrics with a number in the official documentation.
+In [node stats](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-stats), distinguish the instantaneous percentage of total heap in use from occupancy of the old pool, where longer-lived objects accumulate. To investigate [JVM memory pressure](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-jvm-memory-pressure), calculate `old.used_in_bytes ÷ old.max_in_bytes × 100` per node. Skip the calculation if the maximum is missing or nonpositive. Use garbage collection (GC) logs to see whether the baseline immediately after collection rises over successive cycles.
 
-| Metric | Threshold | Source |
-| --- | --- | --- |
-| JVM heap usage | If it stays above 85%, act to reduce memory pressure | [High JVM memory pressure](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-jvm-memory-pressure) |
-| Parent circuit breaker | With real memory accounting, requests are rejected (429) at 95% of heap | [Circuit breaker settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings) |
-| Young GC | Completes in under 50ms, about once every 10 seconds | High JVM memory pressure |
-| Old GC | Completes in under 1 second, no more than once every 10 minutes | Same page |
-| Disk | 85% low, 90% high, 95% flood-stage. On large disks, the free-space caps (200GB, 150GB, 100GB) apply first ([04](../04-disk-full/#on-large-disks-free-space-is-the-threshold)) | [Watermark errors](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) |
-| Shard size | 10GB to 50GB, under 200 million documents | [Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards) |
-| Shards per node | `cluster.max_shards_per_node` defaults to 1,000 (3,000 for frozen) | [Miscellaneous cluster settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings) |
-| Master heap | Fewer than 3,000 indices per 1GB of heap | Size your shards |
+```console
+GET _nodes/stats/jvm?filter_path=nodes.*.name,nodes.*.jvm.mem.heap_used_percent,nodes.*.jvm.mem.pools.old,nodes.*.jvm.gc.collectors
+```
 
-For metrics without an official number, these are my thresholds.
+[One sample from each of two fresh nodes](https://github.com/Munsik/engineering-notes/tree/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/breaker-check) showed total heap usage of 54% and 50%, while old pool occupancy was 5.63% and 8.10%. The second node used a smaller share of total heap but a larger share of the old pool. Two snapshots from different nodes cannot establish a trend on one node.
 
-| Metric | Threshold |
+| Metric | Official guidance and scope |
 | --- | --- |
-| Thread pool rejections (`write`, `search`) | Find the cause if not 0. Alert if the trend is rising |
-| Pending cluster tasks | If they keep piling up, suspect an overloaded master |
-| Node count | Alert immediately if it differs from the expected count |
-| Node uptime | Alert on unintended restarts (uptime suddenly drops to 0) |
-| Snapshots | The last successful snapshot is older than twice the policy interval |
+| [JVM memory pressure](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-jvm-memory-pressure) | Act to reduce pressure if it consistently exceeds 85%. Compare a spike with readings after GC. |
+| [GC duration and frequency](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-jvm-memory-pressure) | Aim for young GC under 50 ms roughly once per 10 seconds and old GC under one second at most once per 10 minutes. Check individual durations in the logs. |
+| [Parent breaker](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings) | The limit defaults to 95% of heap with real memory accounting on (the default) and 70% with it off. Current usage alone cannot identify a rejected request. |
+
+### A 429 with zero search pool rejections
+
+The [request breaker](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings) limits estimated memory for work such as aggregations. The [search pool rejected counter](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-thread-pool) counts tasks its executor rejected. When you see HTTP 429, inspect the [error body](https://www.elastic.co/docs/troubleshoot/elasticsearch/circuit-breaker-errors) to identify the limit involved.
+
+We counted documents by team using the same four documents, two each for A and B, with the request cache and partial results disabled. Each trial started on a fresh node. We changed only the request breaker limit from its default of 60% to one byte and then cleared the override. The one-byte setting was strictly for this isolated test.
+
+| Measurement | HTTP responses in order | Cumulative request breaker trips | Cumulative search pool rejections |
+| --- | --- | --- | --- |
+| [Trial 1](https://github.com/Munsik/engineering-notes/blob/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/breaker-check/raw/run1.jsonl) | 200 → 429 → 200 | 0 → 1 → 1 | 0 → 0 → 0 |
+| [Trial 2](https://github.com/Munsik/engineering-notes/blob/a2da21094b0cb4f5aaeb6ee903213b47c854cd11/labs/operations/breaker-check/raw/run2.jsonl) | 200 → 429 → 200 | 0 → 1 → 1 | 0 → 0 → 0 |
+
+In both trials the error’s `root_cause` included `circuit_breaking_exception`. The request breaker estimated 6,144 bytes against a one-byte limit. Clearing the override restored both counts to two. The final counter still read one, with zero new trips. Search pool rejections stayed at zero. These results give no reason to expand the search queue. The experiment cannot establish heap exhaustion or user latency in production. [Key takeaway](#key-takeaway)
 
 ## Checklists
+
+The intervals below are examples. If users are seeing failed requests, start the [incident procedure](../10-incident-runbook/) immediately.
 
 ### Daily
 
 ```console
-GET _health_report?verbose=false
-GET _cat/nodes?v&h=name,node.role,heap.percent,ram.percent,cpu,load_1m,disk.used_percent,uptime&s=name
-GET _cat/thread_pool/write,search?v&h=node_name,name,active,queue,rejected&s=node_name
-GET _cat/allocation?v&s=disk.percent:desc
+GET _cat/nodes?format=json&h=name,node.role,heap.percent,cpu,uptime&s=name
+GET _cat/thread_pool/search,write?v&format=json&h=node_name,name,active,queue,rejected,completed&s=node_name
+GET _cat/allocation?format=json&h=node,shards,disk.percent,disk.avail&bytes=b
+GET _nodes/stats/jvm,breaker,thread_pool?filter_path=nodes.*.name,nodes.*.jvm.uptime_in_millis,nodes.*.jvm.mem.heap_used_percent,nodes.*.jvm.mem.pools.old,nodes.*.jvm.gc.collectors,nodes.*.breakers.*.tripped,nodes.*.thread_pool.*.rejected
 ```
 
-- Check the node count, heap, disk and rejections.
-- If a node has a short `uptime`, find out why it restarted ([03](../03-node-failure-triage/)).
+- Compare the [node list](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes) with planned membership. Check whether queues and latency rose alongside CPU. If uptime fell, investigate [restarts](../03-node-failure-triage/) first.
+- To investigate [rejections](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests), subtract the previous counter on the same node and pool. Compare with the increase in completed tasks. Split intervals at restarts. For bulk coordination, check [write through 9.0 and write_coordination in later releases](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings). Use CAT for manual inspection and [node stats](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-stats) for automation.
+- Check both usage and free bytes [per node](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-allocation). The [default watermarks](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) restrict allocation at 85% (low), trigger attempts to move shards away at 90% (high) and block writes to indices with shards on the affected node at 95% (flood stage). A new index’s primary is exempt from the low watermark.
+- On ordinary nodes the [caps on required free space](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings) default to 200GB, 150GB and 100GB respectively. They apply only to percentages or ratios. Setting a watermark explicitly removes the corresponding default cap. Dedicated frozen nodes default to a 20GB flood-stage cap. Verify the effective settings before [responding to disk pressure](../04-disk-full/).
 
 ### Weekly
 
 ```console
-GET _cluster/stats?filter_path=indices.count,indices.shards.total,indices.mappings.total_field_count,nodes.count
-GET _cat/shards?v&h=index,shard,prirep,store,docs&s=store:desc&bytes=gb
+GET _cluster/stats?filter_path=indices.count,indices.shards.total,nodes.count
+GET _cat/shards?format=json&h=index,shard,prirep,store,docs&s=store:desc&bytes=b
 GET _slm/stats
 GET */_ilm/explain?only_errors=true
 ```
 
-- Check how close the total shard count is to the per-node limit, and whether any shard is larger than 50GB.
-- Find indices with ILM errors. When ILM stops, rollover stops, shards grow and disks fill.
-- Check the number of snapshot failures.
+| Check | Decision |
+| --- | --- |
+| [Cluster stats](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-stats) and [individual shards](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards) | [Sizing guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards) suggests 10–50GB and fewer than 200 million documents per shard. Fewer than 3,000 indices per GB of heap on each master-eligible node is also a planning guideline. Test search and recovery times on representative data. |
+| [Shard creation limits](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings) | Defaults are 1,000 times the number of non-frozen data nodes and separately 3,000 times the number of frozen data nodes. Count unassigned copies of open indices too. These limits do not cap placement on an individual node. |
+| [Index lifecycle management (ILM)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ilm-explain-lifecycle) | This request lists only managed indices in error. If the result is empty, check that the intended indices have policies. |
+| [Snapshot lifecycle management (SLM)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-slm-get-stats) | Separate snapshot failures by policy from retention failures. Check whether the last recoverable data meets your [loss budget](../08-recoverability/). |
 
 ### Monthly
 
-- Use the disk growth trend to work out when you will reach 85%.
-- Check known issues and security announcements for the version you run ([Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)). For example, 9.5.0 to 9.5.2 have a known issue that affects disk and recovery, and the recommendation is to move to 9.5.3 or later ([04](../04-disk-full/#when-disk-grows-for-no-clear-reason)).
-- Compare the expiry dates in the [certificate inventory](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates) with the certificates in use. After a [certificate change](https://www.elastic.co/docs/deploy-manage/security/updating-certificates), test fresh connections between nodes and from clients. An established connection can mask a problem. Check [`GET _license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get) separately. If it returns 404 just after startup, wait briefly and retry. We plan renewals one to two months ahead.
-- Practice a restore. Having snapshots does not help much during an outage if you have never restored one.
+- Estimate when disk growth will reach the next watermark. Review [known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues) for the installed version. Compare restored documents with the source during a restore drill.
+- The [certificate inventory](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates) can include unused entries from a store. Compare expiry dates with the certificates in use. Open fresh connections between nodes and from clients [after rotation](https://www.elastic.co/docs/deploy-manage/security/updating-certificates). Established connections can mask errors.
+- Check [license status](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get) and the expiry date if present. Retry an unexpected 404 shortly after startup. The master may still be generating a new cluster state.
 
 ## Monitoring tools
 
-| Tool | What it does |
-| --- | --- |
-| AutoOps | [Hosted and Serverless](https://www.elastic.co/docs/deploy-manage/monitor/autoops/ec-autoops-regions) enable it automatically in supported regions. Hosted lists Seoul on AWS and GCP. For self-managed, ECE and ECK, [Cloud Connect](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-as-cloud-connected) includes AutoOps at no extra charge across self-managed license types. Choose the [storage region for metrics](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-metrics-storage-locations) separately. AWS lists Tokyo and Singapore. Seoul is absent from this storage list. Check your data transfer policy before connecting. |
-| Stack Monitoring | Collects metrics in a separate monitoring cluster and shows them in Kibana. Comes with built-in alert rules |
-| Health report plus your own scripts | Minimum health checks in environments with no outside connection |
+AutoOps is enabled automatically in [supported Hosted and Serverless regions](https://www.elastic.co/docs/deploy-manage/monitor/autoops/ec-autoops-regions). Hosted availability in Seoul on AWS and GCP is separate from [Cloud Connect metrics storage](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-metrics-storage-locations). On the review date, both providers supported Seoul for Hosted. The AWS storage list for Cloud Connect included Tokyo and Singapore but omitted Seoul.
 
-Collect a production cluster's metrics somewhere other than that cluster. If the production cluster goes down, you cannot see the monitoring data stored in it either. The official Stack Monitoring documentation also presents separate production and monitoring clusters as the typical setup ([Stack Monitoring](https://www.elastic.co/docs/deploy-manage/monitor/stack-monitoring)).
+[AutoOps for self-managed clusters, ECE and ECK](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-as-cloud-connected) is free across self-managed license types. Review the transfer and storage location before connecting. If outbound transfers are restricted, consider collecting metrics in a separate cluster using [Stack Monitoring](https://www.elastic.co/docs/deploy-manage/monitor/stack-monitoring). The [self-managed subscription matrix](https://www.elastic.co/subscriptions) includes single-stack monitoring in Basic and lists multi-stack monitoring under Platinum and Enterprise.
 
 ## Decision guide
 
@@ -114,21 +115,8 @@ Compare heap after several recent GC cycles with the impact listed in the health
 
 </aside>
 
-| Situation | Recommendation |
+| Observation | What to do next |
 | --- | --- |
-| Outside connection available | Turn on AutoOps and route its alerts to the operations channel |
-| Air-gapped | A separate monitoring cluster plus health report scripts, and the manual checks in 09 |
-| Too many alerts | Start with node count, health red, disk 90%, heap above 85% for a sustained period, and rising rejections |
-
-## References
-
-- [Health report API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)
-- [High JVM memory pressure](https://www.elastic.co/docs/troubleshoot/elasticsearch/high-jvm-memory-pressure)
-- [Circuit breaker settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings)
-- [Watermark errors](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors)
-- [Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)
-- [Miscellaneous cluster settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings)
-- [Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)
-- [SSL certificate API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates)
-- [AutoOps for self-managed clusters](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-as-cloud-connected)
-- [Stack Monitoring](https://www.elastic.co/docs/deploy-manage/monitor/stack-monitoring)
+| A brief peak followed by recovery | Save the baseline and compare the next cycle |
+| More 429s with no search pool rejections | Inspect the error type and breaker counters on the affected node |
+| Users still see missing records after health turns green | Repeat the query and reconcile IDs with the source |
