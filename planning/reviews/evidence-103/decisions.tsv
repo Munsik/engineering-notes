@@ -134,3 +134,14 @@ change/03-managed-assets.md	C43	E	custom-boundary-review.md · 9.6의 시계열 
 change/03-managed-assets.md	C44	E	custom-boundary-review.md · 두 언어의 외부 자료 33개를 원문 또는 고정 Git 객체와 대조하고 기존 절 링크와 그림 여섯 장을 확인했다.
 change/03-managed-assets.md	C45	E	custom-boundary-review.md · 37초는 식별용 설정이고 24는 관찰한 버전이다. 호출과 매핑 결과는 각각 회차와 세대로 분모를 구별했다.
 change/03-managed-assets.md	C47	E	custom-boundary-review.md · 실제 저장 결과가 미확인임을 두 언어에 다시 쓰고 같은 문항으로 재검토했다. 초기 영문 응답 오류도 보존했다.
+change/04-data-definitions.md	C05	E	write-generation-review.md · 기획 4-4의 적용 시점과 실패 조건을 인덱스 생성, 수집, 기존 매핑 변경과 정책 문서에서 구분했다.
+change/04-data-definitions.md	C06	E	write-generation-review.md · 두 수집 시뮬레이션의 GA와 experimental 표시, 스트림별 설정과 매핑의 도입 버전, ILM 배포 범위를 대조했다.
+change/04-data-definitions.md	C08	E	write-generation-review.md · ID 오류를 모든 요청의 공통 제약으로 설명하지 않고 기존 화면과 두 회차 원본에서 확인한 사례로 한정했다.
+change/04-data-definitions.md	C12	E	write-generation-review.md · 일반 스트림에서 같은 주문과 같은 ID로 롤오버 전후를 대조했다. 별도 노드 두 회차의 쓰기 상태와 검색 건수가 일치했다.
+change/04-data-definitions.md	C13	E	write-generation-review.md · 회차당 21개 요청과 응답 및 검산 코드를 보존했다. 이전 별칭 시험과 Hosted 매핑 원본은 따로 계산했다.
+change/04-data-definitions.md	C21	E	write-generation-review.md · 각 시뮬레이션의 권한, 숫자 변환과 잘못된 필드 처리, 기존 인덱스 적용 범위에 해당 원전을 연결했다.
+change/04-data-definitions.md	C42	E	write-generation-review.md · 두 언어의 매핑 시점, 문서 오류, 재전송과 ILM 단계 적용 조건을 문서와 원본으로 다시 확인했다.
+change/04-data-definitions.md	C43	E	write-generation-review.md · 9.6.0의 제한 세 가지와 동적 변경, Serverless 예외, 매핑 전용 재정의와 설정 재정의의 차이를 점검했다.
+change/04-data-definitions.md	C44	E	write-generation-review.md · 언어별 출처 43개와 기존 절 링크, 두 그림을 대조하고 기존 기록의 고정 커밋과 새 자료를 구분했다.
+change/04-data-definitions.md	C45	E	write-generation-review.md · HTTP 상태와 변환값, 세대별 건수, Hosted 41건의 분모와 took 30ms 및 16ms를 각각 확인했다.
+change/04-data-definitions.md	C47	E	write-generation-review.md · 한영 모두 새 주문이 저장되는지 묻고 변환 성공과 실제 쓰기 거부를 나눠 설명했다. 모델의 설명과 선택을 대조했다.

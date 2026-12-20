@@ -209,3 +209,5 @@ change/02-change-process.md	review	labs/change/restore-gate/raw/run1.jsonl	078bb
 change/02-change-process.md	review	labs/change/restore-gate/raw/run2.jsonl	078bb55e71a75a417b28eb4641aa7a134bdb3b22	2a26a2e4289e69aac9af8398ebbc9d778a553128	json-lines	21	body,method,result,route,status,step
 change/03-managed-assets.md	review	labs/change/custom-boundary/raw/run1.jsonl	7fd48caf68204b02ed412174462770015f235cb3	a039a65bfe9d8de579e4107d1fede80b14e2659f	json-lines	17	body,method,result,route,status,step
 change/03-managed-assets.md	review	labs/change/custom-boundary/raw/run2.jsonl	7fd48caf68204b02ed412174462770015f235cb3	9d076690a839d287fbca0617f27fe395ddbc586c	json-lines	17	body,method,result,route,status,step
+change/04-data-definitions.md	review	labs/change/write-generation/raw/run1.jsonl	0629984fd48e77c9dc16a32a9ef5a4037803969a	26ca06126927ef505f05d124533934f383979264	json-lines	21	body,method,result,route,status,step
+change/04-data-definitions.md	review	labs/change/write-generation/raw/run2.jsonl	0629984fd48e77c9dc16a32a9ef5a4037803969a	b7597b3c89ae139e473c3730a633dcf17bed99df	json-lines	21	body,method,result,route,status,step
