@@ -11,6 +11,8 @@
 아래 명령은 저장소 최상위에서 실행하며 운영 환경에 접속하지 않는다. Run these offline checks from the repository root.
 
 ```sh
+python3 -B labs/editorial-103/coverage.py
+python3 -B labs/editorial-103/quantities.py
 python3 -B labs/editorial-103/segments.py
 python3 -B labs/editorial-103/esql-limits/trial.py
 python3 -B labs/editorial-103/rounding/trial.py
@@ -20,6 +22,12 @@ python3 -B labs/editorial-103/distribution/check.py
 python3 -B labs/editorial-103/correlation/trial.py
 python3 -B labs/editorial-103/outcomes.py
 ```
+
+### 검토 위치 찾기 / Locating the evidence
+
+`coverage.py --rows`는 글별로 한영 목차와 질문, 원전, 반론, 핵심 판단, 보안 검토표의 행 번호와 원고 해시를 CSV로 출력한다. 보안 검토 열은 보안 36편에만 적용한다. `--passages`는 표와 예제까지 포함해 비어 있지 않은 각 줄의 위치, 유형, 해시, 직접 링크를 JSONL로 출력한다. 코드 블록의 시작과 끝 표시는 제외한다. 출처와 문장이 함께 조회돼도 사실 확인이 끝났다는 뜻은 아니다.
+
+Use `coverage.py --rows` for CSV line references into the two collection indexes and the question, source, challenge, takeaway and security review sheets, plus the manuscript hashes. The security column applies to the 36 security articles. Use `--passages` for JSONL locations, types, hashes and direct links for each nonblank line including tables and examples, excluding fence delimiters. These are review locations. A matching link alone does not establish the claim.
 
 ## Elasticsearch 9.6.0
 

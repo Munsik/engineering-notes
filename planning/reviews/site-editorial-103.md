@@ -36,13 +36,15 @@
 
 ## 원고별 기준 문장
 
+2026년 12월 20일 [한영 원고](https://github.com/Munsik/engineering-notes/tree/7e9a29075414e28c0fd91f8718e784a58fef59ac/src/content/docs)에서 각 핵심 판단의 첫 문장을 다시 대조했다. 위의 유사도 수치는 앞선 검토 시점의 값이다. [후속 질문과 판단 기준](reader-decisions-103.md)에서 같은 결정을 반대로 내려야 하는 경우를 검토할 수 있다.
+
 ### access · 5편
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/access/01-roles-and-spaces.md) · [영](../../src/content/docs/en/access/01-roles-and-spaces.md) | 부서별 접근 범위는 실제 사용자의 계정으로 확인하세요. | Test department boundaries with the user’s effective roles. |
+| [한](../../src/content/docs/access/01-roles-and-spaces.md) · [영](../../src/content/docs/en/access/01-roles-and-spaces.md) | 사용자와 같은 권한을 부여한 테스트 계정으로 부서별 접근 범위를 확인하세요. | Use a test account with the same effective permissions as the user. |
 | [한](../../src/content/docs/access/02-dls-fls.md) · [영](../../src/content/docs/en/access/02-dls-fls.md) | 문서와 필드의 노출을 따로 검사하세요. | Check document and field visibility separately. |
-| [한](../../src/content/docs/access/03-audit-log.md) · [영](../../src/content/docs/en/access/03-audit-log.md) | 감사 질문에 답할 수 있는지부터 시험하세요. | Test whether the audit trail answers the question. |
+| [한](../../src/content/docs/access/03-audit-log.md) · [영](../../src/content/docs/en/access/03-audit-log.md) | 감사 기록에서 검색 허용과 문서 반환을 구분하세요. | Distinguish permission to search from evidence that a document was returned. |
 | [한](../../src/content/docs/access/04-api-keys.md) · [영](../../src/content/docs/en/access/04-api-keys.md) | 담당자가 바뀔 때는 키를 사용하는 작업까지 인계하세요. | Include scheduled work in a routine key handover. |
 | [한](../../src/content/docs/access/05-security-review.md) · [영](../../src/content/docs/en/access/05-security-review.md) | 심의 답변에는 설정마다 운영 환경에서 확인한 기록을 붙이세요. | Pair each review answer with evidence from the running system. |
 
@@ -55,7 +57,7 @@
 | [한](../../src/content/docs/change/03-managed-assets.md) · [영](../../src/content/docs/en/change/03-managed-assets.md) | 패키지 업데이트 뒤에도 남아야 하는 변환은 지원되는 사용자 정의 지점에 두세요. | Put persistent transformations in a supported customization hook. |
 | [한](../../src/content/docs/change/04-data-definitions.md) · [영](../../src/content/docs/en/change/04-data-definitions.md) | Pipeline과 template을 함께 바꿨다면 현재 세대와 다음 세대에 각각 시험 문서를 넣으세요. | Test a write in both the current and next index generations when changing a pipeline and a template together. |
 | [한](../../src/content/docs/change/05-kibana-objects.md) · [영](../../src/content/docs/en/change/05-kibana-objects.md) | Rule 이관은 대상 환경에서 알림을 받아야 완료로 처리하세요. | Finish a rule migration with a test notification in the destination. |
-| [한](../../src/content/docs/change/06-dashboards-as-code.md) · [영](../../src/content/docs/en/change/06-dashboards-as-code.md) | 운영 대시보드가 검토한 버전과 같은지 배포 후 다시 확인하세요. | Verify the deployed dashboard against the reviewed revision. |
+| [한](../../src/content/docs/change/06-dashboards-as-code.md) · [영](../../src/content/docs/en/change/06-dashboards-as-code.md) | 운영 dashboard가 검토한 버전과 같은지 배포 후 다시 확인하세요. | Verify the deployed dashboard against the reviewed revision. |
 | [한](../../src/content/docs/change/07-cluster-config.md) · [영](../../src/content/docs/en/change/07-cluster-config.md) | 다음 노드를 내리기 전에 남은 노드로 선출과 할당이 가능한지 다시 판단하세요. | Recheck election capacity and shard placement before taking the next node out of service. |
 | [한](../../src/content/docs/change/08-major-upgrade.md) · [영](../../src/content/docs/en/change/08-major-upgrade.md) | 업그레이드 전 버전으로 돌아갈 수 있는지 별도 환경에서 시험하세요. | Rehearse the return path before upgrading. |
 | [한](../../src/content/docs/change/09-security-advisory.md) · [영](../../src/content/docs/en/change/09-security-advisory.md) | 공지의 적용 여부는 실제 실행 중인 구성 요소별로 판단하세요. | Scope an advisory against each running component. |
@@ -67,10 +69,10 @@
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
 | [한](../../src/content/docs/data/01-segments.md) · [영](../../src/content/docs/en/data/01-segments.md) | 검색 지연과 디스크 회수를 분리해서 진단하세요. | Diagnose search visibility and disk reclamation separately. |
-| [한](../../src/content/docs/data/02-merge-and-force-merge.md) · [영](../../src/content/docs/en/data/02-merge-and-force-merge.md) | 쓰기가 끝난 인덱스에서만 force merge의 이득을 따져 보세요. | Evaluate a force merge only once writes have stopped. |
+| [한](../../src/content/docs/data/02-merge-and-force-merge.md) · [영](../../src/content/docs/en/data/02-merge-and-force-merge.md) | 쓰기가 끝난 index에서만 force merge의 이득을 따져 보세요. | Evaluate a force merge only once writes have stopped. |
 | [한](../../src/content/docs/data/03-storage-footprint.md) · [영](../../src/content/docs/en/data/03-storage-footprint.md) | 저장 비용을 추산할 때는 현재 설정을 기준선으로 다시 재세요. | Measure storage savings against your current configuration. |
-| [한](../../src/content/docs/data/04-shards-and-bulk.md) · [영](../../src/content/docs/en/data/04-shards-and-bulk.md) | Bulk 크기는 실제 문서로 처리량이 더 늘지 않는 지점까지 비교하세요. | Compare bulk sizes with real documents until throughput plateaus. |
-| [한](../../src/content/docs/data/05-tiers-and-retention.md) · [영](../../src/content/docs/en/data/05-tiers-and-retention.md) | 오래된 데이터를 옮기기 전에 캐시가 비어 있을 때의 조회 시간을 재세요. | Time a cold-cache query before moving older data. |
+| [한](../../src/content/docs/data/04-shards-and-bulk.md) · [영](../../src/content/docs/en/data/04-shards-and-bulk.md) | 벌크 크기를 바꾸기 전에 쓰기를 나눠 받을 노드가 있는지 확인하세요. | Check which nodes can take more writes before changing batch size. |
+| [한](../../src/content/docs/data/05-tiers-and-retention.md) · [영](../../src/content/docs/en/data/05-tiers-and-retention.md) | 오래된 데이터를 옮기기 전에 실제 탐지 룰의 첫 실행이 기한 안에 끝나는지 확인하세요. | Check whether the first run of the detection rule meets its deadline before moving older data. |
 | [한](../../src/content/docs/data/06-mappings-and-fields.md) · [영](../../src/content/docs/en/data/06-mappings-and-fields.md) | 필드 한도를 높이기 전에 새 필드 이름이 생기는 입력을 찾으세요. | Find the input creating new field names before raising the limit. |
 | [한](../../src/content/docs/data/07-time-series.md) · [영](../../src/content/docs/en/data/07-time-series.md) | TSDS에 빠진 측정값은 시각과 dimension 조합으로 추적하세요. | Trace a missing TSDS point by timestamp and dimensions. |
 
@@ -88,7 +90,7 @@
 |---|---|---|
 | [한](../../src/content/docs/ingest/01-choose-collector.md) · [영](../../src/content/docs/en/ingest/01-choose-collector.md) | 수집 경로는 송신자가 다시 보낼 수 있는 지점부터 설계하세요. | Design the intake path around the sender’s replay capability. |
 | [한](../../src/content/docs/ingest/02-where-to-parse.md) · [영](../../src/content/docs/en/ingest/02-where-to-parse.md) | 파싱 오류가 나면 문서가 처음 달라진 단계부터 찾으세요. | Find the first processing stage where the document changed. |
-| [한](../../src/content/docs/ingest/03-no-gap-ingest.md) · [영](../../src/content/docs/en/ingest/03-no-gap-ingest.md) | 수집기 이중화는 한 대를 정지하고 다시 올려서 검증하세요. | Take one collector offline and bring it back to test failover. |
+| [한](../../src/content/docs/ingest/03-no-gap-ingest.md) · [영](../../src/content/docs/en/ingest/03-no-gap-ingest.md) | 다음 수집기를 멈추기 전에 송신 목록과 저장된 순번을 대조하세요. | Reconcile the sender manifest with stored sequences before stopping the next collector. |
 | [한](../../src/content/docs/ingest/04-syslog-udp.md) · [영](../../src/content/docs/en/ingest/04-syslog-udp.md) | UDP 수집량이 줄면 송신 기록부터 같은 시간대로 맞추세요. | Align sender records to the same window when UDP volume falls. |
 | [한](../../src/content/docs/ingest/05-count-reconciliation.md) · [영](../../src/content/docs/en/ingest/05-count-reconciliation.md) | 송신과 저장 건수가 같아도 순번을 대조하세요. | Reconcile sequence numbers even when sent and stored counts match. |
 | [한](../../src/content/docs/ingest/06-flow-dashboard.md) · [영](../../src/content/docs/en/ingest/06-flow-dashboard.md) | 처리량이 떨어지면 흐름이 처음 어긋난 구간을 찾으세요. | Find the first point where rates diverge. |
@@ -131,7 +133,7 @@
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
 | [한](../../src/content/docs/search/01-query-languages.md) · [영](../../src/content/docs/en/search/01-query-languages.md) | 질의 언어를 바꿀 때는 같은 입력에서 일치한 문서 ID를 비교하세요. | Compare matching document IDs on the same input when switching query languages. |
-| [한](../../src/content/docs/search/02-query-dsl.md) · [영](../../src/content/docs/en/search/02-query-dsl.md) | 반드시 일치해야 하는 should 조건에는 최소 일치 수를 명시하세요. | Set `minimum_should_match` explicitly when a should clause is required. |
+| [한](../../src/content/docs/search/02-query-dsl.md) · [영](../../src/content/docs/en/search/02-query-dsl.md) | `should` 중 하나 이상이 꼭 맞아야 한다면 `minimum_should_match: 1`을 지정하세요. | Set `minimum_should_match: 1` when at least one `should` clause must match. |
 | [한](../../src/content/docs/search/03-esql.md) · [영](../../src/content/docs/en/search/03-esql.md) | ES\|QL 최적화는 같은 결과가 유지되는지 확인한 뒤 시간을 비교하세요. | Check result equivalence before timing ES\|QL alternatives. |
 | [한](../../src/content/docs/search/04-korean-analysis.md) · [영](../../src/content/docs/en/search/04-korean-analysis.md) | 한국어 검색 누락은 같은 복합명사로 색인과 검색 양쪽의 토큰을 확인하세요. | Inspect index and query tokens for the same Korean compound. |
 | [한](../../src/content/docs/search/05-synonyms.md) · [영](../../src/content/docs/en/search/05-synonyms.md) | 동의어를 추가할 때는 새로 찾을 표현과 그대로 유지할 질의를 함께 시험하세요. | Test a new synonym alongside queries that should remain unchanged. |
