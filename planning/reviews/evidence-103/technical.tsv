@@ -16,7 +16,7 @@ change/09-security-advisory.md	labs/ops-checks/README.md	labs/ops-checks/results
 change/10-data-migration.md	labs/repeat-96/README.md	labs/repeat-96/ech-migration.json	원본과 대상 건수가 일치해도 합계나 삭제 반영이 다르면 전환하지 않는다. 원격 전송과 업무 검산을 구분한다.
 change/11-upgrade-95-96.md	labs/change/upgrade-95-96/README.md	labs/change/upgrade-95-96/results	폐기 경고와 새 버전의 호환성을 구분한다. 9.5.7과 9.6.0의 생성 결과와 기존 상태를 따로 확인한다.
 data/01-segments.md	labs/data/segment-order/README.ko.md	labs/data/segments-and-merge/results/raw.json	두 번 모두 flush만 하면 커밋된 세그먼트 1개에 검색 0건이었다. 과거 샤드 합계로 세그먼트별 삭제 비율을 추정할 수 없어 02의 교차 인용도 정정했다.
-data/02-merge-and-force-merge.md	labs/data/segments-and-merge/README.md	labs/data/segments-and-merge/results/D_policy.csv	쓰기가 끝난 데이터에서만 강제 병합을 검토한다. 삭제 비율과 스냅샷 추가 파일을 함께 대조한다.
+data/02-merge-and-force-merge.md	labs/data/merge-targets/README.ko.md	labs/data/segments-and-merge/results/raw.json	두 번 모두 목표별 세그먼트와 파일 목록이 달라졌지만 직후 기본 샤드 크기는 같았다. 기존 2.96배와 2.46배는 다른 인덱스 표본이다. kNN 응답은 집계까지만 남았다.
 data/03-storage-footprint.md	labs/data/storage-footprint/README.md	labs/data/storage-footprint/results/9.6.0/summary.csv	구성별 저장 바이트를 같은 원본 분모로 다시 계산했다. 필드 수와 긴 메시지에 따라 절감 폭이 달라진다.
 data/04-shards-and-bulk.md	labs/data/shards-and-bulk/README.md	labs/editorial-103/ech/crossover.json	기본 샤드를 늘린 것만으로 균등 배치를 입증할 수 없다. 노드별 증가량과 교차 실행 순서를 대조했다.
 data/05-tiers-and-retention.md	labs/data/tiers-and-retention/README.md	labs/data/tiers-and-retention/results/latency_ech_s3.jsonl	최초 조회와 반복 조회를 분리한다. 보존 기간은 삭제 가능 시점이며 실제 삭제 시각의 약속이 아니다.

@@ -201,3 +201,5 @@ operations/03-node-failure-triage.md	review	labs/operations/node-exit/raw/run1.j
 operations/03-node-failure-triage.md	review	labs/operations/node-exit/raw/run2.json	53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5	9e16c953ebe310ae8dc3cedf082c09b9f22e0bb5	object	4	image,engine,shell,cases
 data/01-segments.md	review	labs/data/segment-order/raw/run1.jsonl	4c052db7eb35930106c3eadc37d4f2e334127492	86f49476c965d5e6c50f4623136be99aff82b914	json-lines	50	body,method,result,route,status,step
 data/01-segments.md	review	labs/data/segment-order/raw/run2.jsonl	4c052db7eb35930106c3eadc37d4f2e334127492	fef0a8891978f18279ab03c5b59ea79eb5949d83	json-lines	50	body,method,result,route,status,step
+data/02-merge-and-force-merge.md	review	labs/data/merge-targets/raw/run1.jsonl	f3d493ffbde5358d9c443a9f93c416701268f93c	ffb3342f542136363efb4d9d4978df8362af9dbc	json-lines	40	body,method,result,route,status,step
+data/02-merge-and-force-merge.md	review	labs/data/merge-targets/raw/run2.jsonl	f3d493ffbde5358d9c443a9f93c416701268f93c	c5b542797546f376bc9d4bb3c54644388204bc92	json-lines	40	body,method,result,route,status,step

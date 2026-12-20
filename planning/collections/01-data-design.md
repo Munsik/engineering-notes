@@ -25,10 +25,11 @@
 파일: `data/02-merge-and-force-merge.md`, `labs/data/segments-and-merge/`
 
 - 답하는 질문: merge policy는 무엇이 다른가, merge가 indexing을 늦추는 조건, force merge를 해도 되는 때와 하면 안 되는 때, 디스크와 snapshot 영향
-- 실측(ECH 9.5.5): `@timestamp` 유무와 dynamic `@timestamp`에 따른 policy 차이(2회), close/open 후 변화, force merge 중 `store.size` 최대 2.46배에서 2.96배(replica 0개, 1개), force merge 후 snapshot 전체 재업로드, segment 40개 대 1개 kNN 지연(384차원 3만 건에서는 차이 1ms 안쪽)
-- 남은 확인: 디스크의 실제 segment 파일 목록(로컬 Elasticsearch 필요), 큰 vector 인덱스에서 segment 수에 따른 kNN 지연
-- 소스로 확인한 것: policy 판정 조건과 시점, Tiered와 LogByteSize 기본값(9.5에서 `segments_per_tier` 10에서 8, `floor_segment` 2MB에서 16MB), merge IO throttle 범위, indexing throttle 방식
-- 발행 전 사실검증: 공식 문서, 9.5.5 소스, 로컬 9.5.5 재현으로 다시 확인하고 반영(2026-11-25)
+- 기존 실험(ECH 9.5.5) 재검토: 생성 시 매핑 두 조건에서 병합된 누적 문서 수의 비율은 3.09배와 2.35배였다. 정책은 코드와 매핑에서 추론했다. 서로 다른 두 인덱스에서 기본 샤드의 관측 최대 크기는 시작 크기의 2.96배와 2.46배였다. 복제본 효과를 분리한 반복이 아니다. 한 스냅샷 계열에서만 병합 직후 전체가 새 파일이었다. 384차원 3만 건 kNN 요약에서 40개와 1개의 평균 차이는 0.3ms와 1.1ms였고 p99의 방향은 달랐다.
+- 새 실험(자체 관리형 9.6.0 Basic): [두 노드에서 각각 같은 입력으로 확인](../../labs/data/merge-targets/README.ko.md)했다. 병합 목표가 2와 1일 때 실제 파일과 세그먼트를 대조했다. 직후 저장 통계만으로 절감량을 판정하지 않는다.
+- 남은 연구 범위: 대형 벡터 인덱스에서의 응답 시간과 검색 품질. 기존 질의별 응답은 없어 요약값의 범위만 본문에 남겼다.
+- 소스와 배포 조건: 9.5.5와 9.6.0에서 샤드 시작 시 매핑 판정과 자동 병합의 크기 설정을 확인했다. Serverless의 수동 강제 병합 제한과 Enterprise의 검색 가능한 스냅샷을 구분한다.
+- 2026-12-21 [한영 재심 기록](../reviews/evidence-103/merge-targets-review.md)
 
 ---
 
