@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
 description: "Align Elasticsearch, JVM and OS logs at the time of exit. A circuit breaker can return HTTP 429 while the node is still running."
-translatedFrom: 155f70d8c1dc6e4da879b0b0659e842247d4a402
+translatedFrom: a56d576f0d416f23792911537e3c2103e2fe1a0b
 sidebar:
   label: 03. Node failures
   order: 3
@@ -89,6 +89,6 @@ We withdrew the claim that one file always takes precedence across distributions
 
 **When a node disappears, first establish whether and when the old process exited.**
 
-In the lab a forced stop produced 137 and a memory limit failure produced 70. Before replacing the container, save its state and limits and match the process ID to JVM errors and kernel events at that time. If the process stayed up, start with the 429 response body and changes in rejection counters.
+HTTP 429 alone cannot tell you whether the JVM crashed. Align JVM errors and operating system logs to the process exit time and match the process ID. In the lab a forced stop produced 137 and a memory limit failure produced 70, so save the state and limits before replacing the container. If the process stayed up, start with the 429 response body and changes in rejection counters.
 
 </aside>
