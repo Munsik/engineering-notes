@@ -21,17 +21,18 @@ index 이름을 펼친 뒤의 행 수를 이벤트 수로 잘못 표시했습니
 :::
 
 :::note[기준]
-- Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 9.5에서 활성화 방법이 바뀌어 버전별로 적었습니다.
-- Elastic Cloud Hosted 9.5.5에서 Elasticsearch 감사 로그를 켰습니다. Kibana 감사 로그는 켜지 않았습니다. 당시 원시 이벤트는 남아 있지 않아 아래 기록 예시로 건수나 비율을 추정할 수 없습니다. 수정한 집계는 9.6.0에서 합성 이벤트로 확인했습니다. [현재 query](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console)는 ECH의 수집 경로를 기준으로 작성했습니다.
+- 2026년 12월 20일 확인. 자체 구축과 Elastic Cloud Hosted(ECH)의 Elasticsearch와 Kibana 9.6에서 감사 로깅은 정식 기능입니다. [Elasticsearch 감사 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/auding-settings)과 [Kibana 감사 설정](https://www.elastic.co/docs/reference/kibana/configuration-reference/security-settings)은 모두 기본값이 `false`입니다. 두 제품에서 따로 켜야 합니다.
+- 성능 분석에 쓰는 [쿼리 로깅](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs)은 Stack 9.4부터 미리 보기 기능이며 Serverless에서는 사용할 수 없습니다. 이 글에서 시험한 감사 이벤트와 구분하세요.
+- Elastic Cloud Hosted 9.5.5에서 Elasticsearch 감사 로그를 켰습니다. Kibana 감사 로그는 켜지 않았습니다. 당시 원시 이벤트는 남아 있지 않아 아래 기록 예시로 건수나 비율을 추정할 수 없습니다. 수정한 집계는 9.6.0에서 합성 이벤트로 확인했습니다. [현재 query](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/03-audit-log.console)는 ECH의 수집 경로를 기준으로 작성했습니다.
 
-자체 구축용 [구독표](https://www.elastic.co/subscriptions)에서 Elasticsearch와 Kibana의 audit logging은 Basic에 포함되지 않습니다. ECH에서는 [배포별 활성화 절차](https://www.elastic.co/docs/deploy-manage/security/logging-configuration/enabling-audit-logs)와 실제 구독을 확인하세요.
+자체 구축용 [구독표](https://www.elastic.co/subscriptions)에서 Elasticsearch와 Kibana의 audit logging은 Basic에 포함되지 않습니다. [ECH 구독표](https://www.elastic.co/subscriptions/cloud)에는 두 기능의 최소 등급이 명시돼 있지 않습니다. [배포별 활성화 절차](https://www.elastic.co/docs/deploy-manage/security/logging-configuration/enabling-audit-logs)와 실제 구독을 확인하세요.
 :::
 
 [핵심 판단](#key-takeaway)
 
 ## Elasticsearch audit과 Kibana audit
 
-두 audit은 따로 켜고 따로 남습니다.
+수집할 작업을 아래 이벤트 목록에서 고르세요. 일부 이벤트는 명시적으로 추가해야 합니다.
 
 | | Elasticsearch audit | Kibana audit |
 | --- | --- | --- |
@@ -68,7 +69,7 @@ Kibana 서비스 계정 `elastic/kibana`의 이벤트가 많아도 바로 제외
 
 ## 무엇을 남길지
 
-기본으로 남는 event는 `access_denied`, `access_granted`, `anonymous_access_denied`, `authentication_failed`, `connection_denied`, `tampered_request`, `run_as_denied`, `run_as_granted`, `security_config_change`입니다([Auditing settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/auding-settings)).
+기본으로 기록되는 이벤트는 `access_denied`, `access_granted`, `anonymous_access_denied`, `authentication_failed`, `connection_denied`, `tampered_request`, `run_as_denied`, `run_as_granted`, `security_config_change`입니다([Auditing settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/auding-settings)).
 
 요청 하나가 여러 `access_granted` 이벤트를 남길 수 있습니다. 제외할 항목을 고르기 전에 같은 시간 구간의 요청 수와 이벤트 수를 따로 세세요.
 
@@ -94,9 +95,11 @@ PUT _cluster/settings
 
 ### 요청 본문
 
+Elasticsearch의 `xpack.security.audit.logfile.events.emit_request_body` 기본값은 `false`입니다.
+
 인증에 성공한 REST 요청의 본문이 필요하다면 [HTTP 본문 감사 절차](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/auditing-http-request-bodies)를 따르세요. `authentication_success`는 기본 목록에 없습니다. 기존 포함 목록에 이 이벤트를 추가하고 `xpack.security.audit.logfile.events.emit_request_body: true`를 설정해야 합니다. 이 기록에는 응답 문서가 들어 있지 않습니다.
 
-- 검색어 자체가 개인정보일 수 있습니다. 공식 문서도 요청 본문에 민감한 데이터가 평문으로 남을 수 있다고 경고합니다(보안 API의 비밀번호는 걸러짐). audit log의 접근 권한을 데이터 자체만큼 좁혀야 합니다.
+- 검색어 자체가 개인정보일 수 있습니다. 공식 문서도 요청 본문에 민감한 데이터가 평문으로 남을 수 있다고 경고합니다. audit log의 접근 권한을 데이터 자체만큼 좁혀야 합니다.
 - 합성 요청으로 본문 노출과 추가 저장량을 먼저 확인하세요. 인증 단계의 이벤트에 index와 동작 필드가 있다고 가정하면 제외 정책이 민감한 본문을 놓칠 수 있습니다.
 
 ## 어디에 두고 얼마나 보관할지
@@ -104,8 +107,8 @@ PUT _cluster/settings
 | 항목 | 권하는 구성 |
 | --- | --- |
 | 저장 위치 | 운영 cluster가 아닌 별도 monitoring cluster나 SIEM. 운영 cluster 관리자가 자기 기록을 지울 수 없게 |
-| 수집 | self-managed는 Elastic Agent의 Elasticsearch integration으로 audit log 파일을 수집. ECH는 logging 대상 deployment로 자동 전송 |
-| 보관 | 내부 규정과 법적 요구(예: 접속 기록 보관 기간)에 맞춘 ILM. 오래된 기록은 frozen tier와 searchable snapshot으로 비용을 줄이면서도 검색 가능하게 유지 |
+| 수집 | 자체 구축은 Elastic Agent의 Elasticsearch 통합으로 수집. ECH는 로그 전송을 설정한 뒤 목적지에서 수신 확인 |
+| 보관 | 감사 담당자와 보관 기간을 정하고 표본을 조회해 만료 전후의 동작을 확인 |
 | 접근 권한 | 감사 담당 role만 read. 운영자 role에는 주지 않음 |
 | 무결성 | snapshot을 별도 저장소에 두고, audit index에 대한 delete 권한을 감사 담당에게도 주지 않음 |
 
@@ -128,7 +131,7 @@ integration을 거치면 원본 audit event의 필드가 이렇게 바뀝니다.
 | `action`(transport action 이름) | `elasticsearch.audit.action` | 예: `cluster:admin/xpack/security/role/put` |
 | `request.id` | `elasticsearch.audit.request.id` | 같은 요청의 event끼리 묶는 키 |
 | 변경 대상 사용자(`put.user.name`, `change.disable.user.name` 등) | `user.name` | 변경한 사람이 아님 |
-| `put` 아래의 변경 내용 | 지워짐 | 원문은 `message`에 남음 |
+| `put` 아래의 변경 내용 | 해당 객체 제거 | 원문이 필요하면 수집 후 `message`나 원본 보관 위치를 확인 |
 
 ```sql
 // 지난 7일 해당 인덱스의 허용 이벤트에 나타난 요청 ID 추정 수. 쓰기 포함
@@ -154,7 +157,7 @@ FROM logs-elasticsearch.audit-*
 | SORT @timestamp DESC
 ```
 
-[9.6부터](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events) `xpack.security.audit.logfile.events.emit_security_config_change_actor`로 변경 주체를 기록할 수 있습니다. 9.6.0 시험 두 번 모두 기본 설정과 명시적인 `false`에서는 원본 `put_role`에 `user.name`이 없었습니다. `true`일 때만 변경한 계정이 들어갔습니다. 대상은 세 조건 모두 `put.role.name`으로 구분됐습니다.
+[9.6부터](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events) `xpack.security.audit.logfile.events.emit_security_config_change_actor`로 변경 주체를 기록할 수 있습니다. [9.6.0 시험 두 번 모두](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/correlation) 기본 설정과 명시적인 `false`에서는 원본 `put_role`에 `user.name`이 없었습니다. `true`일 때만 변경한 계정이 들어갔습니다. 대상은 세 조건 모두 `put.role.name`으로 구분됐습니다.
 
 아래 query는 이 옵션을 끄고 사용자 변경 대상이 수집 뒤 `user.name`에 남는 경우를 가정합니다. 원본과 수집한 한 건을 비교해 변경한 사람과 대상이 어느 필드에 남았는지 확인하세요. 같은 `request.id`의 `access_granted`에서 변경한 계정을 찾되, ID가 없거나 후보가 여럿이면 이 집계만으로 한 사람을 지목하지 마세요.
 
@@ -221,5 +224,5 @@ FROM logs-elasticsearch.audit-*
 | 기본 이벤트 | 계정별 양을 먼저 확인하고 조사에 필요한 기록을 잃지 않는 범위에서만 제외 |
 | 요청 본문 | 검색어까지 감사해야 할 때만. 켜면 audit log 접근 권한을 데이터만큼 좁힘 |
 | 저장 위치 | 운영 cluster와 분리 |
-| 보관 | 규정 기간만큼 ILM, 오래된 것은 frozen tier |
+| 보관 | 합의한 기간까지 원문을 복원할 수 있는지 확인 |
 | 감사 질문 | 접근자, 권한 변경, 인증 실패를 query와 rule로 미리 |
