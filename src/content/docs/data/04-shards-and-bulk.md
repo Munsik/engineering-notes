@@ -271,9 +271,9 @@ GET _stats/indexing?level=shards&filter_path=indices.*.shards.*.routing.node,ind
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**쓰기 분산은 primary 개수보다 실제로 각 노드가 처리한 건수로 확인하세요.**
+**기본 샤드 수를 늘려도 쓰기가 고르게 나뉜다는 보장은 없습니다. 노드별로 실제 처리한 건수를 비교하세요.**
 
-ECH에서 primary가 1개면 노드 한 대가, 3개면 세 대가 2만 건을 나눠 썼습니다. 같은 구간에 shard별 색인 건수가 얼마나 늘었는지 확인하고 각 primary가 어느 노드에 있었는지 대조하세요. 특정 노드에 몰리면 배치와 라우팅을, 고르게 분산되면 노드별 CPU와 디스크 대기를 확인하세요.
+Elastic Cloud Hosted 실험에서 기본 샤드가 1개일 때는 한 노드가 2만 건을 모두 썼습니다. 3개일 때는 세 노드가 나눠 썼습니다. 같은 시간 구간에 샤드별 색인 건수가 얼마나 늘었는지 확인하고 각 기본 샤드가 어느 노드에 있었는지 대조하세요. 특정 노드에 몰리면 배치와 라우팅을, 고르게 분산되면 노드별 CPU와 디스크 대기를 확인하세요.
 
 </aside>
 
