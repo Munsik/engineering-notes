@@ -113,3 +113,13 @@ change/01-change-map.md	C43	E	definition-drift-review.md · API 참조 포함 �
 change/01-change-map.md	C44	E	definition-drift-review.md · 공통 외부 출처 28개와 내부 링크, 유지한 타 문서 참조 절을 대조했다.
 change/01-change-map.md	C45	E	definition-drift-review.md · 세 단계의 타입, 회차별 개수와 편차, HTTP 상태와 실패 사유를 원본에서 검산했다.
 change/01-change-map.md	C47	E	definition-drift-review.md · 영문 단독으로 중단 조건을 확인하고 두 절의 선택과 근거 16건을 검토했다. 실제 독자와 구분했다.
+change/02-change-process.md	C05	E	restore-gate-review.md · 기획 4-2의 실행 순서와 중단 조건을 복원, 첫 쓰기, 알림과 ILM 문서에 대조했다.
+change/02-change-process.md	C06	E	restore-gate-review.md · 유지보수 기간과 실패 저장소의 정식 적용 버전, Classic Alerting 범위 및 두 구독표를 확인했다.
+change/02-change-process.md	C08	E	restore-gate-review.md · 이름을 바꾼 복원 대상의 템플릿 조건, 실패 샤드와 실제 새 쓰기 대상을 각각 확인했다.
+change/02-change-process.md	C12	E	restore-gate-review.md · 새 노드 두 대를 순차 실행해 대상 템플릿을 추가하기 전후로 동일한 롤오버 요청을 비교했다.
+change/02-change-process.md	C13	E	restore-gate-review.md · 각 21행에 요청과 응답을 보존했다. 과거 Hosted 13건 요약, 기존 별칭과 파이프라인 원본을 분리했다.
+change/02-change-process.md	C21	E	restore-gate-review.md · 복원 완료 대기와 상태, 데이터 스트림 배열 순서, ILM 캐시와 실패 저장소 예외에 출처를 달았다.
+change/02-change-process.md	C42	E	restore-gate-review.md · 두 언어에서 기존 문서가 보이는 경우, 파이프라인이 먼저 바뀌는 경우와 무입력의 예외를 대조했다.
+change/02-change-process.md	C43	E	restore-gate-review.md · 기존 유지보수 기간 편집 시 범주 변화, logs 템플릿의 기본값과 기능 상태 복원의 기본 동작을 확인했다.
+change/02-change-process.md	C44	E	restore-gate-review.md · 공통 외부 출처 25개, 이전 실험의 고정 객체와 내부 절 링크를 확인하고 영문 그림 경로를 수정했다.
+change/02-change-process.md	C47	E	restore-gate-review.md · 한영 본문에서 변경 보류, 복구 시한, 전후 관계를 구분했다. 두 절의 모델 설명과 선택을 별도 검토했다.

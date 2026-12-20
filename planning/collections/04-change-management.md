@@ -35,6 +35,7 @@
 
 - [x] 화면 캡처 17장 반영
 - [x] [9.5.5 실행 요약](../../labs/change/README.md)에 완료한 요청과 생략한 작업을 구분했다. 4-1의 6건은 요약만 남았다. [9.6.0 두 회차](../../labs/change/definition-drift/README.ko.md)는 별개로 진행했다.
+- [x] 4-2는 2026년 12월 21일 [변경 절차 재심](../reviews/evidence-103/restore-gate-review.md)에서 과거 Hosted 9.5.5 점검 13건의 요약과 [새 9.6.0 격리 시험](../../labs/change/restore-gate/README.ko.md)을 구분했다. 이름을 바꿔 복원한 뒤에는 기존 주문 검색, 새 세대 생성과 첫 쓰기를 모두 확인한다. ILM 단계와 파이프라인 변경은 각기 다른 시점에 검사한다.
 - [ ] 확인 필요로 남긴 항목 재확인
   - [x] 4-1 통합 롤백의 지원 범위와 제약을 [공식 문서](https://www.elastic.co/docs/reference/fleet/roll-back-integration)와 [9.6.0 버튼 조건](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/fleet/public/applications/integrations/sections/epm/screens/detail/settings/rollback_button.tsx)에서 확인했다. 자체 관리형 Enterprise, 기본 7일, 전체 관련 공간 접근과 수동 재업그레이드 조건을 반영했다. 유료 환경에서의 실행 결과는 주장하지 않는다.
   - [ ] built-in 자산을 업그레이드 전에 기준 정의로 되돌리는 방법(4-3)
