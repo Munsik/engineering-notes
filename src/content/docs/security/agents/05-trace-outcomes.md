@@ -20,7 +20,9 @@ related:
 
 에이전트가 환불을 마쳤다고 답했습니다. 도구 호출은 두 번이고 첫 응답이 없습니다. 담당자가 고객에게 환불은 한 번만 처리됐다고 답하려면 어떤 기록이 필요할까요?
 
-[사례별로 직접 판단하기](#decision-30) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/plan.json)
+[사례별로 직접 판단하기](#decision-30) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/30-trace-outcomes/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

@@ -20,7 +20,9 @@ related:
 
 승인 서비스가 멈춘 사이 고객은 잔액을 확인하려 하고 자금팀은 지급을 요청합니다. 두 업무를 모두 막으면 어떤 일이 생길까요? 복구 뒤 대기 중인 지급을 누가 다시 승인해야 할까요?
 
-[사례별로 직접 판단하기](#decision-13) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/13-outage-policy/plan.json)
+[사례별로 직접 판단하기](#decision-13) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/13-outage-policy/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

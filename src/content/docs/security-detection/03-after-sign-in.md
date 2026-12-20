@@ -24,7 +24,9 @@ related:
 
 정산팀 계정이 평소 쓰던 기기에서 인증을 마쳤습니다. 곧바로 담당 지점이 늘었고 다른 지점의 거래 내역을 열었습니다. 출장 중 새 기기로 로그인한 직원도 있습니다. 누구에게 먼저 사실을 확인할까요? 우선 확인 대상으로 골랐다고 해서 계정 탈취가 확정되는 것은 아닙니다.
 
-[사례별로 직접 판단하기](#decision-09) · [추가 실습](#recheck-09) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json)
+[사례별로 직접 판단하기](#decision-09) · [추가 실습](#recheck-09) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

@@ -17,6 +17,8 @@ Elasticsearch, Kibana 9.x 기준입니다. 제공 job 설정은 GitHub [elastic/
 - 로컬 Elasticsearch 9.6.0 환경에서 합성 데이터로 구성한 12개 탐지·예측 시나리오도 두 차례 확인했습니다.
 
 이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 아래에서 참조하는 사전 구성 작업도 두 등급에 포함됩니다. (2026-12-19)
+
+[비교 실험 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/replay)
 :::
 
 | # | 시나리오 | 구성 |

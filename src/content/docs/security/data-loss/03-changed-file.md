@@ -20,7 +20,9 @@ related:
 
 외부 감사용 파일에서 오탈자를 고친 뒤 같은 이름으로 저장했습니다. 담당자는 원래 승인 번호로 전송을 다시 요청합니다. 파일 이름이 같으면 승인도 그대로 유효할까요?
 
-[사례별로 직접 판단하기](#decision-14) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/plan.json)
+[사례별로 직접 판단하기](#decision-14) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

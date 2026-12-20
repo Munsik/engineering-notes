@@ -20,7 +20,9 @@ related:
 
 모의훈련 보고서에 탐지율 95%라고 적혀 있습니다. 확인한 위반 20건 중 19건에서 경보가 왔습니다. 위반 시험을 5건 더 실행했지만 경보 수신 기록을 열 수 없습니다. 어떤 숫자를 보고하시겠습니까?
 
-[사례별로 직접 판단하기](#decision-17) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/plan.json)
+[사례별로 직접 판단하기](#decision-17) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 5건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/17-denominator/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

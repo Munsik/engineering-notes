@@ -17,6 +17,8 @@ sidebar:
 - Streams는 Stack 9.2 GA입니다. Streams Map은 Serverless preview이고 Stack에서는 쓸 수 없습니다. Data Set Quality는 beta, Dashboards API(dashboard를 코드로 관리)는 Stack 9.5 GA입니다. 근거는 본문에 적었습니다.
 - 화면과 query 결과는 lab(Stack 9.5.5)에서 확인했습니다.
 - 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 송신 ID 대비 도착률과 수신 대비 ACK 비율도 두 차례 확인했습니다.
+
+[수집 환경 구성 파일](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose)
 :::
 
 [핵심 판단](#key-takeaway)

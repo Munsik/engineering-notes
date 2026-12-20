@@ -18,6 +18,8 @@ sidebar:
 - Streams는 Stack 9.1 preview, 9.2부터 GA입니다.
 - 처리량 비교는 하지 않았습니다. 같은 패턴이라도 하드웨어와 데이터에 따라 결과가 크게 달라 공개 수치로서 의미가 약하기 때문입니다. 직접 측정하는 방법은 [07](../07-collector-sizing/)에 정리했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 실패 문서 60건의 재처리도 두 차례 확인했습니다.
+
+[파이프라인 경계 시험 2회](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries)
 :::
 
 [핵심 판단](#key-takeaway)

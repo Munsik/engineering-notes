@@ -20,7 +20,9 @@ related:
 
 승인받지 않은 전송 한 건은 확인됐지만 앞선 권한 변경 기록은 없습니다. 다른 전송은 승인 여부가 불분명하고 직전에 권한이 바뀌었습니다. 어느 쪽에서 두 기록을 연결해야 할까요?
 
-[사례별로 직접 판단하기](#decision-08) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/plan.json)
+[사례별로 직접 판단하기](#decision-08) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 9건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

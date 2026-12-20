@@ -24,7 +24,9 @@ related:
 
 한 시스템은 시험 사건 네 건을 잡았고 다른 시스템도 네 건을 잡았습니다. 관제팀은 두 곳에서 모두 경보가 온 사건만 조사하자고 합니다. 한쪽에만 기록이 남는 사건은 어떻게 될까요?
 
-[사례별로 직접 판단하기](#decision-28) · [추가 실습](#recheck-28) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/plan.json)
+[사례별로 직접 판단하기](#decision-28) · [추가 실습](#recheck-28) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 8건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/28-joint-misses/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

@@ -20,7 +20,9 @@ related:
 
 구매팀 직원이 구매 요청을 올립니다. 결재자가 휴가를 가면서 이 직원은 결재자를 대신해 승인할 수 있는 계정도 맡았습니다. 이를 대결 계정이라고 합니다. 계정 두 개에 역할을 하나씩만 부여했다면 직무 분리 검사를 통과할까요?
 
-[사례별로 직접 판단하기](#decision-23) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/plan.json)
+[사례별로 직접 판단하기](#decision-23) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/23-combined-roles/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

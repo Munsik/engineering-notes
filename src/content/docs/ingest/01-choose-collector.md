@@ -16,6 +16,8 @@ sidebar:
 - Elastic Agent, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - Agent에 내장된 OpenTelemetry Collector는 Stack 9.5부터 Agent의 일부로 GA입니다. 그 전에는 EDOT Collector라는 별도 제품이었습니다([Elastic Agent: OpenTelemetry](https://www.elastic.co/docs/reference/edot-collector)).
 - 직접 전송과 중간 큐를 비교한 로컬 실험을 아래에 실었습니다. 장애 유형별 검증은 03부터 07까지 이어집니다.
+
+[수집 경로 비교 환경](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
 :::
 
 [핵심 판단](#key-takeaway)

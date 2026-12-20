@@ -20,7 +20,9 @@ related:
 
 야간 정산은 어젯밤에도 성공했습니다. 그런데 장애 연락망에 있는 담당자는 두 달 전 다른 부서로 옮겼습니다. 아무도 오류를 신고하지 않았다면 이 계정을 그대로 연장해도 될까요?
 
-[사례별로 직접 판단하기](#decision-24) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/24-service-owner/plan.json)
+[사례별로 직접 판단하기](#decision-24) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/24-service-owner/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

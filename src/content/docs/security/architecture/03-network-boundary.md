@@ -20,7 +20,9 @@ related:
 
 업무망에서 원장으로 직접 연결하는 시험은 실패했습니다. 그런데 보고서 서비스는 업무망에서 요청을 받아 원장을 조회합니다. 담당자가 다른 지점의 내역을 요청하면 어느 쪽이 그 범위를 확인할까요?
 
-[사례별로 직접 판단하기](#decision-22) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/plan.json)
+[사례별로 직접 판단하기](#decision-22) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/22-network-boundary/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

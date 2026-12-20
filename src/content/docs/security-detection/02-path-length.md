@@ -20,7 +20,9 @@ related:
 
 회계팀의 정기 보고서는 네 곳을 거쳤고 지원 계정은 급여 원장을 곧바로 읽었습니다. 두 경보 중 어느 건부터 원장 담당자에게 확인하시겠습니까?
 
-[사례별로 직접 판단하기](#decision-03) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json)
+[사례별로 직접 판단하기](#decision-03) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 8건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

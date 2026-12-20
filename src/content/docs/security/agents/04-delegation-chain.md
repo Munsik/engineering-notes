@@ -24,7 +24,9 @@ related:
 
 직원이 계약서 한 건의 요약을 맡겼습니다. 첫 에이전트가 문서 검색을 다른 에이전트에 넘겼습니다. 두 번째 에이전트가 부서 전체 문서를 읽을 수 있다면 이번 검색도 그 범위를 써도 될까요?
 
-[사례별로 직접 판단하기](#decision-29) · [추가 실습](#recheck-29) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/plan.json)
+[사례별로 직접 판단하기](#decision-29) · [추가 실습](#recheck-29) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

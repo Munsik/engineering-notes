@@ -20,7 +20,9 @@ related:
 
 상담 직원이 민원 요약을 맡겼는데 에이전트가 고객에게 답장까지 보내려 합니다. 직원에게 발송 권한이 있으면 이번 요청도 허용해도 될까요?
 
-[사례별로 직접 판단하기](#decision-07) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/07-agent-scope/plan.json)
+[사례별로 직접 판단하기](#decision-07) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 8건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/07-agent-scope/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -71,13 +73,13 @@ related:
 <aside id="key-takeaway" data-next="위임서에서 이번 고객에게 허용한 동작과 기한을 찾아 발송 요청과 비교하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**요약만 위임했다면 요약은 검토자에게 돌려주고 외부 발송은 거절하세요.**
+**요약과 발송은 따로 결정합니다. 요약만 맡긴 요청에서는 완성한 요약을 검토자에게 돌려주고 발송만 거절하세요.**
 
 실습에서는 직원의 권한이 같아도 이번 업무에 발송까지 위임했는지에 따라 결과가 달랐습니다.
 
 도구 담당자는 요청 번호에 허용한 동작과 고객, 기한을 기록하세요. 발송을 별도로 위임했고 실행 직전에도 직원의 권한이 유효할 때만 해당 고객에게 보내세요.
 
-요약 결과는 검토자에게 돌려줄 수 있습니다. 발송을 보류한 이유를 따로 남기면 담당자가 요약까지 다시 요청할 필요가 없습니다.
+발송을 거절한 이유도 같은 요청 번호에 남기세요. 담당자가 요약까지 다시 요청할 필요가 없습니다.
 
 </aside>
 

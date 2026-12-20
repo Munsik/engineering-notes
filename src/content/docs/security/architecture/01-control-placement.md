@@ -31,7 +31,9 @@ related:
 
 두 번째 조건이라면 저는 먼저 **전송 직전에 이 작업을 멈출 수 있는 곳**을 찾겠습니다. 그런데 같은 시각에 자료를 보내더라도 예약 전송과 직접 연동은 서로 다른 곳을 거칩니다.
 
-[9건으로 직접 비교하기](#placement-lab) · [핵심 판단](#key-takeaway) · [실행 코드와 입력](https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement)
+[9건으로 직접 비교하기](#placement-lab) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 모의 작업 9건 · 한 호스트의 두 프로세스가 HTTP로 작업 정보를 주고받았습니다. 시각과 장애는 미리 정한 입력값입니다. [실행 코드와 입력](https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement)
 
 <span id="원장을-떠난-자료는-어디를-거칠까"></span>
 

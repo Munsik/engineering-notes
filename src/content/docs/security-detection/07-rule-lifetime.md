@@ -24,7 +24,9 @@ related:
 
 이번 달 경보가 한 건도 없습니다. 위반이 줄었을까요? 전송 프로그램이 바뀌면서 예전 수신처 필드가 비기 시작했습니다. 이 상태로 다음 분기에도 같은 룰을 쓸 수 있을까요?
 
-[사례별로 직접 판단하기](#decision-31) · [추가 실습](#recheck-31) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/plan.json)
+[사례별로 직접 판단하기](#decision-31) · [추가 실습](#recheck-31) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/31-rule-lifetime/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

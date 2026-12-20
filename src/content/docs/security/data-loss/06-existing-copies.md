@@ -20,7 +20,9 @@ related:
 
 외부에 잘못 전달한 공유 링크를 비활성화했습니다. 상대방은 어제 파일을 저장했고 팀원 한 명에게 전달했습니다. 지금 링크가 열리지 않는다는 화면만으로 회수 작업을 끝내도 될까요?
 
-[사례별로 직접 판단하기](#decision-33) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/plan.json)
+[사례별로 직접 판단하기](#decision-33) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/33-existing-copies/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

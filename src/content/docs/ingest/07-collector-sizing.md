@@ -15,6 +15,8 @@ sidebar:
 :::note[기준]
 - Elastic Agent, Fleet Server, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 공식 문서의 시험과 아래 로컬 파일 수집 실험은 하드웨어와 모니터링 조건이 다릅니다.
+
+[수집기 표본과 설정](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
 :::
 
 [핵심 판단](#key-takeaway)

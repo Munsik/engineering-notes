@@ -24,7 +24,9 @@ related:
 
 어젯밤 백업 작업이 성공했습니다. 복구한 데이터베이스도 열립니다. 그런데 마감 직전 거래가 빠졌거나 새 주문을 받을 수 없다면 영업을 재개해도 될까요?
 
-[사례별로 직접 판단하기](#decision-35) · [추가 실습](#recheck-35) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json)
+[사례별로 직접 판단하기](#decision-35) · [추가 실습](#recheck-35) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 6건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/35-restore-test/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

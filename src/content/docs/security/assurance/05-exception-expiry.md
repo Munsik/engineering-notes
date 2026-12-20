@@ -20,7 +20,9 @@ related:
 
 한시적으로 야간 반출을 허용하면서 다음 날 원장을 대조하기로 했습니다. 승인 기한은 아직 사흘 남았는데 이틀째 담당자의 대조 기록이 없습니다. 오늘 밤도 예외를 유지하시겠습니까?
 
-[사례별로 직접 판단하기](#decision-32) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/32-exception-expiry/plan.json)
+[사례별로 직접 판단하기](#decision-32) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 8건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e307738ba9d984893c8ac35053dd69aeaede5812/labs/security/decisions/32-exception-expiry/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

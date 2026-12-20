@@ -16,6 +16,8 @@ sidebar:
 - Elasticsearch, Kibana 9.x, self-managed와 Elastic Cloud Hosted(ECH) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 인증서, 규정 준수 인증(ISO 27001, SOC 2 등)의 최신 목록은 Elastic의 [Trust Center](https://www.elastic.co/trust)에서 확인합니다. 여기서는 기술 설정만 다룹니다.
 - 표의 "근거"는 고객이 직접 확인할 수 있는 설정과 화면을 뜻합니다. 계약, 법무 검토가 필요한 항목은 따로 표시했습니다.
+
+[접근 권한과 요청 검증 환경](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
 :::
 
 [핵심 판단](#key-takeaway)

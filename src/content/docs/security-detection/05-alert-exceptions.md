@@ -20,7 +20,9 @@ related:
 
 야간 정산 경보가 쌓이자 당직팀에서 정산 계정을 예외로 두자는 제안이 나왔습니다. 같은 계정으로 평소와 다른 수신처에 보낸 파일까지 조사 목록에서 빼도 될까요?
 
-[사례별로 직접 판단하기](#decision-10) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json)
+[사례별로 직접 판단하기](#decision-10) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 10건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

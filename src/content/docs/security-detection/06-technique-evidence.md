@@ -20,7 +20,9 @@ related:
 
 관제팀이 탐지 현황을 보고하려고 합니다. 한 행위에 기법 이름이 여러 개 붙어 있고, 다른 행위에는 이름이 하나도 없습니다. 어느 행위에서 경보가 실제로 도착했는지는 무엇으로 확인할까요?
 
-[사례별로 직접 판단하기](#decision-16) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/plan.json)
+[사례별로 직접 판단하기](#decision-16) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 6건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/16-technique-evidence/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

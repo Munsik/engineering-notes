@@ -20,7 +20,9 @@ related:
 
 이상 지급 경보가 두 건 왔습니다. 첫 건은 결재 대기 중이고 두 번째는 이미 송금이 끝났습니다. 두 건 모두 차단으로 종결하면 무엇을 놓치게 될까요?
 
-[사례별로 직접 판단하기](#decision-20) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/20-intervene/plan.json)
+[사례별로 직접 판단하기](#decision-20) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 7건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/20-intervene/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 

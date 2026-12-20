@@ -20,7 +20,9 @@ related:
 
 장애 복구용 관리자 권한은 22시 정각에 만료됩니다. 21:59에 접속한 담당자가 22:01에도 설정을 저장할 수 있습니다. 세션을 끊으면 복구가 중단되고 그대로 두면 기한을 넘깁니다. 어느 승인을 확인해야 할까요?
 
-[사례별로 직접 판단하기](#decision-25) · [핵심 판단](#key-takeaway) · [입력과 판정식](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/plan.json)
+[사례별로 직접 판단하기](#decision-25) · [핵심 판단](#key-takeaway)
+
+**실습 조건** · 2026년 12월 19일 · 합성 사례 8건 · 첫 실습은 [판정 기준과 입력](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/plan.json)을 고정하고 규칙별 결과를 비교합니다.
 
 ## 실습에서 확인할 조건
 
@@ -71,7 +73,7 @@ related:
 <aside id="key-takeaway" data-next="명령 시각과 대상 서버를 최신 승인서에 대조하고 비상 작업의 추가 결재도 확인하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**승인이 22시에 끝나면 21시 59분에 연 세션도 연장 승인 없이 22시 정각에 새 변경을 시작할 수 없습니다.**
+**22시 정각부터 새 변경은 거부하세요. 21시 59분에 접속했어도 승인 기한이 22시라면 새 명령에는 연장 승인이 필요합니다.**
 
 실습에서 세션만 확인하면 22시 정각의 변경과 1분 뒤 재시도까지 허용됐습니다. 반대로 승인받은 연장은 반영되지 않았습니다.
 

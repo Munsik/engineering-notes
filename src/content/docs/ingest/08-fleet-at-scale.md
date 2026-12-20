@@ -15,6 +15,8 @@ sidebar:
 :::note[기준]
 - Fleet, Fleet Server, Elastic Agent 9.x 기준입니다. self-managed Fleet Server를 중심으로 썼습니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
 - 정책 단위 자동 업그레이드는 Stack 9.1 GA, Fleet 관리 Agent의 업그레이드 rollback은 9.3 GA입니다. 두 기능 모두 구독 등급 조건이 있습니다.
+
+[정책 조회 시험 환경](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
 :::
 
 [핵심 판단](#key-takeaway)
