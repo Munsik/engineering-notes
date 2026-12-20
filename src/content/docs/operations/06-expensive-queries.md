@@ -18,6 +18,8 @@ sidebar:
 
 :::note[적용 범위]
 2026년 12월 20일 직접 운영하는 Elasticsearch 9.6.0 Basic에서 [두 번 실험했습니다](https://github.com/Munsik/engineering-notes/tree/1d2b9244e6ca22235fe61aa27c79d137972f3bf8/labs/operations/query-guard). [구독표](https://www.elastic.co/subscriptions)에서 Query DSL과 wildcard 필드는 Basic에 포함됩니다. [Serverless](https://www.elastic.co/docs/reference/query-languages/querydsl)에서는 `search.allow_expensive_queries`를 설정할 수 없습니다.
+
+Kibana Query activity는 미리 보기 기능이며 [작업 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list)와 [취소](https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-cancel)는 API 참조에서 실험 단계로 표시됩니다. 이번 비교는 보안을 끈 격리 노드에서 검색 동작을 확인했습니다. Kibana 화면과 역할별 취소 권한은 시험하지 않았습니다.
 :::
 
 [핵심 판단](#key-takeaway)
