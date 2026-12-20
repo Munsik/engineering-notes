@@ -1,7 +1,7 @@
 ---
 title: "Preserving custom settings across Elastic integration upgrades"
 description: "Integration upgrades can replace managed templates and pipelines. Keep overrides in supported @custom components or pipelines and test them after the upgrade."
-translatedFrom: 7d6d78b44ab3b551aa95b271282598d90c7e5e8a
+translatedFrom: d0f7a8f5ad27194cbc9ec8e8c3f3eb0651f87fe6
 sidebar:
   label: 03. Managed assets
   order: 3
@@ -43,7 +43,7 @@ In the [runner](https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b0
 | Call removed | 2/2 | 2/2 | 0/2 |
 | Reconnected | 2/2 | 2/2 | 2/2 |
 
-Each cell counts how many of two independent runs met the condition. [Run one](https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary/raw/run1.jsonl) and [run two](https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary/raw/run2.jsonl) agreed at every stage. The [checker](https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary/check.py) compares request order, inputs and output fields. These markers test the call path only. The experiment did not verify masking or storage.
+Each cell counts how many of two independent runs met the condition. [Run one](https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary/raw/run1.jsonl) and [run two](https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary/raw/run2.jsonl) agreed at every stage. The [checker](https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary/check.py) compares request order, inputs and output fields. These markers test the call path only. We collected simulation responses only. Whether sensitive values were masked in stored documents remains unknown because we never inspected those documents.
 
 [What the result means](#key-takeaway)
 
