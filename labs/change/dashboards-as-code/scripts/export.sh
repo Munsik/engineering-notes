@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
-# 사용: export.sh <dashboard-id> [space]
+# Run from the lab root. Supply KIBANA_URL and KIBANA_API_KEY.
 set -euo pipefail
-ID="$1"; SPACE="${2:-${SPACE:-default}}"
-curl -sf "$KIBANA_URL/s/$SPACE/api/dashboards/$ID" -H "Authorization: ApiKey $KIBANA_API_KEY" \
-  | jq -S '.data' > "dashboards/$ID.json"
-echo "saved dashboards/$ID.json"
+source scripts/read-dashboard.sh
+id="${1:?dashboard ID required}"
+SPACE="${2:-${SPACE:-default}}"
+[[ "$id" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 2
+raw="$(read_dashboard "$id")"
+tmp="$(mktemp dashboards/.export.XXXXXX)"
+trap 'rm -f "$tmp"' EXIT
+jq -eS '.data' <<<"$raw" > "$tmp"
+mv "$tmp" "dashboards/$id.json"
+echo "saved dashboards/$id.json"

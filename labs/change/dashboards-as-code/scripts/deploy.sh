@@ -14,7 +14,7 @@ for f in dashboards/*.json; do
     echo "FAIL $id HTTP $code: $body"; fail=1; continue
   fi
   if [[ "$(jq '.warnings // [] | length' <<<"$body")" != 0 ]]; then
-    echo "WARN $id (검증에 실패해 빠진 패널이나 속성)"; jq '.warnings' <<<"$body"; fail=1
+    echo "WARN $id (경고 항목을 확인하세요)"; jq '.warnings' <<<"$body"; fail=1; continue
   fi
   echo "OK   $id ($code)"
 done
