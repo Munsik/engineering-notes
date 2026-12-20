@@ -1,7 +1,7 @@
 ---
 title: "When to force merge an Elasticsearch index"
 description: "Consider force merge only after writes stop. Merging to one segment can temporarily require up to three times the shard size in free space."
-translatedFrom: ca64e3d2726d4c3e375aa3f2a62d30a41824aa26
+translatedFrom: 00b67189f688b33efb6404eff4ef5093a7568d0d
 sidebar:
   label: 02. Merge and force merge
   order: 2
