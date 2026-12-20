@@ -76,3 +76,13 @@ operations/03-node-failure-triage.md	C44	E	node-exit-review.md · 공식 페이�
 operations/03-node-failure-triage.md	C45	E	node-exit-review.md · 과거 종료 네 건, 새 실험 네 건, 셸 두 회차와 Old 영역 두 표본을 각각 검산했다.
 operations/03-node-failure-triage.md	C47	E	node-exit-review.md · 종료 여부부터 묻도록 두 언어를 고치고 오류의 의미와 미확인을 분리해 다시 읽었다.
 operations/03-node-failure-triage.md	C07	E	node-exit-review.md · Basic 실험의 라이선스 응답과 GET 일곱 건을 두 회차에서 확인했다. 권한은 보안이 활성화된 경우의 API 문서를 대조했다.
+data/01-segments.md	C05	E	segment-order-review.md · 기획 1-1의 네 질문과 기술 범위를 대조했다. 강제 병합 조건은 02에서 다룬다.
+data/01-segments.md	C06	E	segment-order-review.md · 디스크 분석의 실험 단계와 Serverless 주기 제약을 명시했다.
+data/01-segments.md	C07	E	segment-order-review.md · Basic 라이선스 조회와 실행 범위를 확인하고 평가판, Hosted, 유료 복제 기능을 구분했다.
+data/01-segments.md	C08	E	segment-order-review.md · 버퍼 압박, 시간 기준, compound 설정과 삭제 이력을 9.5.5 릴리스 소스에 대조했다.
+data/01-segments.md	C21	E	segment-order-review.md · GET과 검색, 내부 갱신, flush와 독자 참조를 직접 근거에 연결했다.
+data/01-segments.md	C42	E	segment-order-review.md · 한영 표와 결론을 재심해 기존 8% 인과 추정과 정확히 두 배라는 설명을 철회했다.
+data/01-segments.md	C43	E	segment-order-review.md · 9.6.0의 네 설정 응답, 미설정과 명시적 1s의 차이와 대기 예외를 확인했다.
+data/01-segments.md	C44	E	segment-order-review.md · 37개 외부 참조의 본문과 객체를 대조하고 한국어와 영어 양방향의 내부 절 링크를 검사했다.
+data/01-segments.md	C45	E	segment-order-review.md · A 두 회차와 B 두 조건의 요약 및 새 노드 두 회차 각 50건의 결과를 나누어 검산했다.
+data/01-segments.md	C47	E	segment-order-review.md · 실험 순서와 단위, 부정, 시간 조건을 양쪽 언어에서 대조했다. 모델 독해는 실제 독자와 구분했다.

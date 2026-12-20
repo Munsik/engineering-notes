@@ -199,3 +199,5 @@ operations/05-slow-cluster.md	review	labs/operations/search-burst/settings/run1.
 operations/05-slow-cluster.md	review	labs/operations/search-burst/settings/run2.jsonl	b61a7d50afcbacfea20f8c6bff770f8f6ca28870	ff0a49dd74062a766ac8b76a56c1a9550857f3d8	json-lines	19	body,method,result,route,status,step
 operations/03-node-failure-triage.md	review	labs/operations/node-exit/raw/run1.json	53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5	b2656283bf03ae2ef5b191a21a1dde0f91e64389	object	4	image,engine,shell,cases
 operations/03-node-failure-triage.md	review	labs/operations/node-exit/raw/run2.json	53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5	9e16c953ebe310ae8dc3cedf082c09b9f22e0bb5	object	4	image,engine,shell,cases
+data/01-segments.md	review	labs/data/segment-order/raw/run1.jsonl	4c052db7eb35930106c3eadc37d4f2e334127492	86f49476c965d5e6c50f4623136be99aff82b914	json-lines	50	body,method,result,route,status,step
+data/01-segments.md	review	labs/data/segment-order/raw/run2.jsonl	4c052db7eb35930106c3eadc37d4f2e334127492	fef0a8891978f18279ab03c5b59ea79eb5949d83	json-lines	50	body,method,result,route,status,step
