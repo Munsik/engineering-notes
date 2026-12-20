@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
 description: "Align Elasticsearch, JVM and OS logs at the time of exit. A circuit breaker can return HTTP 429 while the node is still running."
-translatedFrom: 95e7b29669b717cdd753be17f3e4173979019c8f
+translatedFrom: 155f70d8c1dc6e4da879b0b0659e842247d4a402
 sidebar:
   label: 03. Node failures
   order: 3
@@ -15,7 +15,7 @@ Checked on December 20, 2026 for self-managed Elasticsearch 9.x on Linux. We ran
 
 [Key takeaway](#key-takeaway)
 
-## Match the time and the process
+## First, find out how the node stopped
 
 Record the previous process ID and its start and stop times from the service manager or container runtime. Align Elasticsearch, Java Virtual Machine (JVM) and host logs in one time zone. If the process stayed up but left the cluster, investigate [cluster membership](../07-unstable-cluster/) first.
 
@@ -41,7 +41,7 @@ On December 20 we started fresh containers without forcing a stop. Within this t
 
 Neither experiment captured host kernel logs, so the exact process killed by the kernel remains unknown. We did not exhaust the heap of a running JVM. Before replacing the container, save its state and limits with [docker inspect](https://docs.docker.com/reference/cli/docker/inspect/) and collect kernel logs.
 
-## If the process stayed up, read the 429 response
+## Circuit breaker 429
 
 When a [circuit breaker](https://www.elastic.co/docs/troubleshoot/elasticsearch/circuit-breaker-errors) rejects a request, look for HTTP 429 with `circuit_breaking_exception`. The [default limits](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings) below are percentages of the heap. Breakers cannot track every allocation. Raising a limit reduces the safety margin.
 
