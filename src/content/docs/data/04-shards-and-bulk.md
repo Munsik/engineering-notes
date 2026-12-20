@@ -15,14 +15,14 @@ sidebar:
 :::note[기준]
 - Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. self-managed와 Elastic Cloud Hosted를 기준으로 썼습니다.
 - Elastic Cloud Serverless는 Elastic이 sharding을 직접 관리하고 자동으로 조정합니다. custom routing도 쓸 수 없습니다([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). 이 글의 shard 수 결정은 Serverless에는 해당하지 않습니다.
-- [기존 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk)은 단일 노드 9.5.5(vCPU 1개, JVM 힙 1GB)에서 진행했습니다. 분산 성능은 2026년 12월 20일 Elastic Cloud Hosted 9.6.0의 hot 노드 3대에서 별도로 측정했습니다.
+- [기존 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk)은 단일 노드 9.5.5(vCPU 1개, JVM heap 1GB)에서 진행했습니다. 분산 성능은 2026년 12월 20일 Elastic Cloud Hosted 9.6.0의 hot 노드 3대에서 별도로 측정했습니다.
 :::
 
 [핵심 판단](#key-takeaway)
 
 ## Shard가 비용이 되는 지점
 
-쓰기 요청이 한 노드에 몰려 다른 노드가 놀고 있다면 primary를 늘려 그 노드의 CPU와 디스크도 쓸 수 있습니다. 새 primary가 실제로 다른 노드에 배치되고, 문서가 여러 primary로 나뉘며, 동시에 충분한 요청이 들어와야 이 여력이 처리량 증가로 이어집니다. 한 노드 안에서 primary 수만 바꾸는 실험으로는 이 효과를 알 수 없습니다([샤드 배치](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards), [병렬 색인](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
+쓰기 요청이 한 노드에 몰려 다른 노드가 놀고 있다면 primary를 늘려 그 노드의 CPU와 디스크도 쓸 수 있습니다. 새 primary가 실제로 다른 노드에 배치되고, 문서가 여러 primary로 나뉘며, 동시에 충분한 요청이 들어와야 이 여력이 처리량 증가로 이어집니다. 한 노드 안에서 primary 수만 바꾸는 실험으로는 이 효과를 알 수 없습니다([shard 배치](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards), [병렬 색인](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 
 shard 하나는 Lucene index 하나입니다([01](../01-segments/#shard는-lucene-index다)). shard마다 segment, mapping, 통계가 따로 있어서, 같은 데이터라도 shard가 많으면 관리 비용이 늘어납니다.
 
@@ -106,7 +106,7 @@ write thread pool rejection은 모든 조건에서 0이었습니다. 결과 원�
 
 ### 9.6.0에서 실행 순서를 뒤집으면
 
-2026년 12월 20일 Rancher Desktop에서 Elasticsearch 9.6.0 Basic 노드를 한 회차에 한 대씩 새로 띄웠습니다. 매번 별도 인덱스에 예열용 3,000건을 적재한 뒤, 설정마다 같은 합성 문서 20,000건을 넣었습니다. 한 번에 1,000건을 보내면 요청은 20회입니다. 각 요청이 primary 20개에 모두 도달하면 shard 작업은 400회가 될 것으로 예상했습니다. 2회차는 아래 표의 역순입니다.
+2026년 12월 20일 Rancher Desktop에서 Elasticsearch 9.6.0 Basic 노드를 한 회차에 한 대씩 새로 띄웠습니다. 매번 별도 index에 예열용 3,000건을 적재한 뒤, 설정마다 같은 합성 문서 20,000건을 넣었습니다. 한 번에 1,000건을 보내면 요청은 20회입니다. 각 요청이 primary 20개에 모두 도달하면 shard 작업은 400회가 될 것으로 예상했습니다. 2회차는 아래 표의 역순입니다.
 
 | primary 수 | 요청당 문서 | shard 작업 수(두 회차 동일) | 초당 문서 1회 | 초당 문서 2회 |
 | ---: | ---: | ---: | ---: | ---: |
@@ -119,22 +119,22 @@ write thread pool rejection은 모든 조건에서 0이었습니다. 결과 원�
 
 ### ECH에서 세 노드로 쓰기를 나누면
 
-같은 VM에서 노드 수만 늘리면 CPU와 디스크를 공유합니다. [두 컨테이너 실험](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/distribution)은 작업 위치만 확인하는 데 썼습니다. 성능 비교는 [ECH 9.6.0의 hot 노드 3대](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/ech)에서 진행했습니다. 배포 중 샤드가 빠진 예열은 폐기하고, 클러스터가 green으로 돌아온 뒤 새 인덱스로 다시 시작했습니다.
+같은 VM에서 노드 수만 늘리면 CPU와 디스크를 공유합니다. [두 컨테이너 실험](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/distribution)은 작업 위치만 확인하는 데 썼습니다. 성능 비교는 [ECH 9.6.0의 hot 노드 3대](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/ech)에서 진행했습니다. 배포 중 shard가 빠진 예열은 폐기하고, 클러스터가 green으로 돌아온 뒤 새 index로 다시 시작했습니다.
 
-primary 1개와 3개를 비교했습니다. 대상 인덱스는 노드당 샤드 한 개로 제한하고 복제본 없이 같은 합성 문서 20,000건을 재색인했습니다. `_reindex`에서 동시 슬라이스 3개, 읽기 단위 500건으로 고정하고 양쪽을 한 번씩 예열했습니다. 두 조건을 실행하는 순서는 1→3, 3→1, 3→1, 1→3입니다.
+primary 1개와 3개를 비교했습니다. 대상 index는 노드당 shard 한 개로 제한하고 복제본 없이 같은 합성 문서 20,000건을 재색인했습니다. `_reindex`에서 동시 슬라이스 3개, 읽기 단위 500건으로 고정하고 양쪽을 한 번씩 예열했습니다. 두 조건을 실행하는 순서는 1→3, 3→1, 3→1, 1→3입니다.
 
-| primary | 샤드별 저장 건수 | 4회 소요 시간(ms) | 회차별 초당 문서 수의 중앙값 |
+| primary | shard별 저장 건수 | 4회 소요 시간(ms) | 회차별 초당 문서 수의 중앙값 |
 | ---: | --- | --- | ---: |
 | 1 | 한 대에 20,000 | 198 / 219 / 211 / 170 | 97,898 |
 | 3 | 세 대에 6,685 / 6,628 / 6,687 | 202 / 183 / 185 / 197 | 104,815 |
 
 처리량은 문서 수를 재색인 API의 `took`(초)으로 나눠 회차마다 구했습니다. 중앙값만 보면 primary 3개가 7.1% 높습니다. 그런데 네 쌍 모두 먼저 실행한 쪽이 빨랐습니다. primary 1개가 먼저였던 두 번은 모두 같은 노드에서 실행됐습니다. 각 실행이 0.22초도 안 걸려 이 수치만으로 증설 효과를 예측하기 어렵습니다.
 
-별도로 `_bulk` 한 번에 5,000건을 더 보냈습니다. primary의 작업 수는 매번 1개와 3개로 나뉘었습니다. 요청 8개 중 7개가 `took: 0`으로 표시돼 이 값으로 속도를 계산하지 않았습니다. 8개 인덱스 모두 최종 25,000건과 순번 합계 312,487,500을 확인했습니다.
+별도로 `_bulk` 한 번에 5,000건을 더 보냈습니다. primary의 작업 수는 매번 1개와 3개로 나뉘었습니다. 요청 8개 중 7개가 `took: 0`으로 표시돼 이 값으로 속도를 계산하지 않았습니다. 8개 index 모두 최종 25,000건과 순번 합계 312,487,500을 확인했습니다.
 
 ### 같은 노드에서 순서를 바꿔도 차이가 날까
 
-[후속 실험](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/ech/crossover.json)에서는 입력을 10만 건으로 늘렸습니다. 단일 primary를 노드 A, B, C에 차례로 배치하고 같은 노드에서 순서를 바꿔 한 번씩 더 비교했습니다. 매번 새 인덱스를 사용했습니다. primary 3개는 각 노드에 하나씩 배치했습니다.
+[후속 실험](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/ech/crossover.json)에서는 입력을 10만 건으로 늘렸습니다. 단일 primary를 노드 A, B, C에 차례로 배치하고 같은 노드에서 순서를 바꿔 한 번씩 더 비교했습니다. 매번 새 index를 사용했습니다. primary 3개는 각 노드에 하나씩 배치했습니다.
 
 | 단일 primary 위치 | 실행 순서 | 1개 소요 시간(ms) | 3개 소요 시간(ms) |
 | --- | --- | ---: | ---: |
@@ -151,11 +151,11 @@ primary 1개와 3개를 비교했습니다. 대상 인덱스는 노드당 샤드
 
 ### 복제본이 있으면 검색 한 건도 빨라질까
 
-같은 노드에 각각 primary가 하나씩 있는 인덱스 두 개를 골라 한쪽에 복제본 두 개를 뒀습니다. 각 인덱스에서 범위 검색과 그룹 집계 48건을 `_msearch`로 묶고 동시 실행을 4개로 제한했습니다. 요청 캐시를 끄고 예열한 뒤 네 쌍을 비교하고, 두 인덱스의 복제본 수를 맞바꿔 같은 시험을 반복했습니다.
+같은 노드에 각각 primary가 하나씩 있는 index 두 개를 골라 한쪽에 복제본 두 개를 뒀습니다. 각 index에서 범위 검색과 그룹 집계 48건을 `_msearch`로 묶고 동시 실행을 4개로 제한했습니다. 요청 캐시를 끄고 예열한 뒤 네 쌍을 비교하고, 두 index의 복제본 수를 맞바꿔 같은 시험을 반복했습니다.
 
-복제본이 없으면 한 노드가 384건을 모두 처리했습니다. 두 개를 두면 primary가 126건, 복제본 두 개가 합쳐서 258건을 처리했습니다. 48건 묶음 8회의 소요 시간 중앙값은 37ms에서 34ms로 줄었지만 **개별 검색 384건의 p95는 양쪽 모두 4ms**였습니다. 인덱스별 복제본 수를 맞바꾸기 전에는 묶음 중앙값이 0개와 2개에서 각각 40ms와 34ms였고, 바꾼 뒤에는 33.5ms와 34ms였습니다. 어느 인덱스에 사본을 두어도 3ms가 줄어든다고 볼 수는 없습니다.
+복제본이 없으면 한 노드가 384건을 모두 처리했습니다. 두 개를 두면 primary가 126건, 복제본 두 개가 합쳐서 258건을 처리했습니다. 48건 묶음 8회의 소요 시간 중앙값은 37ms에서 34ms로 줄었지만 **개별 검색 384건의 p95는 양쪽 모두 4ms**였습니다. index별 복제본 수를 맞바꾸기 전에는 묶음 중앙값이 0개와 2개에서 각각 40ms와 34ms였고, 바꾼 뒤에는 33.5ms와 34ms였습니다. 어느 index에 사본을 두어도 3ms가 줄어든다고 볼 수는 없습니다.
 
-[샤드마다 사본 하나를 선택](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents)하므로 동시 요청을 나눠 받을 수 있습니다. 이미 모든 노드를 쓰고 있다면 사본당 파일시스템 캐시가 줄어들 수 있습니다. [검색 성능 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)에 따라 같은 부하에서 묶음 처리 시간과 개별 지연 시간을 구분하세요.
+[shard마다 사본 하나를 선택](https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents)하므로 동시 요청을 나눠 받을 수 있습니다. 이미 모든 노드를 쓰고 있다면 사본당 파일시스템 캐시가 줄어들 수 있습니다. [검색 성능 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)에 따라 같은 부하에서 묶음 처리 시간과 개별 지연 시간을 구분하세요.
 
 ### 공식 권장과 맞춰 보기
 
@@ -208,8 +208,8 @@ tenant 100개 x dataset 3종(app, access, audit)을 가정했습니다. 같은 3
 
 [측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/run.py)에서 한 회차 안의 두 구성은 같은 입력을 사용했습니다. 회차마다 생성 시드를 바꿨고 tenant별 구성을 항상 먼저 실행했습니다. 적재 시간에는 요청 생성과 마지막 refresh가 포함됩니다. 한 tenant 조회는 20회, 전체 집계는 10회 측정한 클라이언트 경과 시간의 중앙값입니다.
 
-- 공용 구성의 초당 적재 건수는 tenant별 구성의 **3.33배와 3.49배**였습니다. 5,000건을 보낼 때 tenant별 구성은 shard 300개에 평균 약 17건씩 보냈습니다. 인덱스 생성과 실행 순서의 영향까지 분리한 결과는 아닙니다.
-- tenant별 구성의 primary 저장량은 공용의 **1.66배와 1.66배**였습니다. 한 tenant 조회의 중앙값 차이는 0.2ms와 1.1ms였지만, 전체 집계 시간은 각각 15.7배와 19.1배였습니다. 한 tenant 조회는 전용 인덱스를 선택한 방식과 공용 인덱스에서 `tenant.id`를 필터링한 방식을 비교했습니다.
+- 공용 구성의 초당 적재 건수는 tenant별 구성의 **3.33배와 3.49배**였습니다. 5,000건을 보낼 때 tenant별 구성은 shard 300개에 평균 약 17건씩 보냈습니다. index 생성과 실행 순서의 영향까지 분리한 결과는 아닙니다.
+- tenant별 구성의 primary 저장량은 공용의 **1.66배와 1.66배**였습니다. 한 tenant 조회의 중앙값 차이는 0.2ms와 1.1ms였지만, 전체 집계 시간은 각각 15.7배와 19.1배였습니다. 한 tenant 조회는 전용 index를 선택한 방식과 공용 index에서 `tenant.id`를 필터링한 방식을 비교했습니다.
 - 두 구성에서 중복을 제거한 mapping 크기는 각각 357바이트 늘었습니다. 반면 data node의 필드별 heap **추정 증가량**은 tenant별 구성이 공용의 100배였습니다. 실제 JVM 사용량이나 안전한 tenant 수를 측정한 값이 아닙니다.
 
 공용 구성을 채택하기 전에 다른 tenant의 문서에 접근할 수 없는지, 보관과 삭제 기한을 각각 지킬 수 있는지 시험하세요. `tenant.id` 값만으로 권한이 분리되지는 않습니다. 격리나 보관 요건을 충족할 수 없다면 규모가 작은 tenant도 분리합니다. 분리 후에는 rollover 전후의 shard 수와 크기를 다시 측정하세요.
@@ -271,9 +271,9 @@ GET _stats/indexing?level=shards&filter_path=indices.*.shards.*.routing.node,ind
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**벌크 크기를 바꾸기 전에 쓰기를 나눠 받을 노드가 있는지 확인하세요.**
+**쓰기 분산은 primary 개수보다 실제로 각 노드가 처리한 건수로 확인하세요.**
 
-ECH에서 primary가 1개면 노드 한 대가, 3개면 세 대가 2만 건의 색인을 맡았습니다. 샤드별 색인 건수와 노드별 CPU·디스크 대기를 보세요. 여유 노드가 있는데 쓰기가 몰리면 배치와 라우팅을 확인하고, 이미 고르게 쓰고 있다면 벌크 크기와 동시 요청 수를 하나씩 바꾸세요. 검색용 복제본은 동시 처리량과 개별 지연 시간을 따로 보고 결정하세요.
+ECH에서 primary가 1개면 노드 한 대가, 3개면 세 대가 2만 건을 나눠 썼습니다. 같은 구간에 shard별 색인 건수가 얼마나 늘었는지 확인하고 각 primary가 어느 노드에 있었는지 대조하세요. 특정 노드에 몰리면 배치와 라우팅을, 고르게 분산되면 노드별 CPU와 디스크 대기를 확인하세요.
 
 </aside>
 

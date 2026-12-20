@@ -161,9 +161,9 @@ Elastic Cloud Hosted 9.6.0에서 [실습](../08-hands-on-lab/)의 `response_code
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**조사 당시의 점수와 관측값을 함께 기록하세요.**
+**나중에 낮아진 점수만으로 당시 대응을 오판으로 분류하지 마세요.**
 
-더 큰 이상이 나타나면 과거 점수가 달라질 수 있습니다. 나중에 알림을 재검토할 때는 해당 bucket의 record에서 실제 값과 평소 값을 대조하세요.
+더 큰 이상이 나타나면 과거 점수가 조정될 수 있습니다. 경보를 조사할 때 점수를 저장해 두고, 재검토할 때 해당 bucket의 실제 값과 평소 값을 함께 대조하세요.
 
 </aside>
 

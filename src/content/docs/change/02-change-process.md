@@ -205,9 +205,9 @@ failure store는 9.1에서 GA가 됐고, 9.2부터 `logs-*-*` 패턴의 새 data
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**변경이 처음 영향을 주는 시점까지 지켜보세요.**
+**Template을 저장한 직후 오류가 없더라도 배포 확대는 보류하세요.**
 
-Template 저장 직후에 보이던 정상 수치는 이전 세대의 결과일 수 있습니다. 다음 rollover 뒤 새 index의 적재 오류를 평소 범위와 비교해 후속 배포를 결정하세요.
+아직 이전 설정으로 쓰고 있을 수 있습니다. [Index template](https://www.elastic.co/docs/manage-data/data-store/templates)이 적용된 새 index에서 첫 쓰기와 적재 오류율을 확인하세요. Rollover 전후에 같은 문서를 보내고 새 세대의 오류율이 평소 범위 안에 있을 때만 다음 단계로 넘어가세요.
 
 </aside>
 

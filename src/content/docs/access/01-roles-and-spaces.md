@@ -14,7 +14,7 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- 여러 role이 합쳐질 때의 동작과 Discover 권한 이름은 Elastic Cloud Hosted 9.5.5에서 API key의 role descriptor로 확인했습니다. 실측 코드는 [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access)에 있습니다.
+- Elastic Cloud Hosted 9.5.5에서 API key의 권한을 조합해 [부서별 건수와 평균 급여](https://github.com/Munsik/engineering-notes/blob/main/labs/access/results/ech-9.5.5.json)를 확인했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 여러 역할을 합쳤을 때 문서와 필드가 보이는 범위도 두 차례 확인했습니다.
 
 기본 역할 관리와 Kibana Spaces는 Basic에서도 쓸 수 있습니다. SAML로 그룹을 연결하는 구성이라면 Platinum 또는 Enterprise의 SSO 항목도 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
@@ -36,7 +36,7 @@ flowchart TB
 
 | 층 | 막는 것 | 예 |
 | --- | --- | --- |
-| cluster 권한 | cluster 단위 API | `monitor`(상태 조회), `manage_ilm`, `monitor_inference`(semantic 검색) |
+| cluster 권한 | cluster 단위 API | [cluster 권한 목록](https://www.elastic.co/docs/reference/elasticsearch/security-privileges)의 `monitor`(상태 조회), `manage_ilm`, `monitor_inference`(추론 관련 읽기 작업) |
 | index 권한 | 어느 index의 문서를 읽고 쓰는지, 그 안에서 어느 문서와 field인지 | `logs-payment-*`에 `read`, DLS로 `org.id`가 자기 부서인 문서만 |
 | Kibana 권한 | 어느 space에서 어느 기능을 쓰는지 | `payment` space에서 Discover와 Dashboards는 read, Alerting은 none |
 
@@ -45,7 +45,7 @@ Kibana 권한은 Elasticsearch role 안에 application 권한(`kibana-.kibana`)�
 ## space는 데이터 경계가 아니다
 
 Kibana space는 dashboard, data view, rule 같은 saved object를 나눕니다. 데이터를 나누지는 않습니다.
-`payment` space에만 권한이 있는 사용자라도, 그 사용자의 role에 `logs-*` index `read`가 있으면 data view를 직접 만들거나 Dev Tools, API로 모든 로그를 읽을 수 있습니다. space에 data view를 하나만 두는 것은 화면을 정리하는 일이지 접근 통제가 아닙니다.
+`payment` space만 보이는 직원도 `logs-*`에 제한 없는 `read` 권한이 있고 Elasticsearch API에 접근할 수 있으면 다른 부서의 로그까지 읽을 수 있습니다. [Data view 만들기](https://www.elastic.co/docs/explore-analyze/find-and-organize/data-views/create-data-view)에는 Kibana의 Data View Management와 Elasticsearch의 `view_index_metadata` 권한이 따로 필요합니다.
 
 | 막고 싶은 것 | 쓰는 것 |
 | --- | --- |
@@ -58,7 +58,7 @@ Kibana space는 dashboard, data view, rule 같은 saved object를 나눕니다. 
 
 ### 업무 role과 데이터 role을 분리한다
 
-role 하나에 업무와 데이터 경계를 함께 넣으면 "부서 수 × 업무 수"만큼 role이 생깁니다. 둘을 나누고 사용자에게 둘을 함께 주면 "부서 수 + 업무 수"로 줄어듭니다.
+모든 부서에 같은 업무가 있다면, 조합마다 role을 만들 때 필요한 수는 부서 수 × 업무 수입니다. 예를 들어 4개 부서가 각각 같은 업무 3가지를 맡는다면 12개입니다. 업무와 데이터 권한을 독립적으로 조합할 수 있으면 4 + 3 = 7개로 줄어듭니다.
 
 | 종류 | 담는 것 | 예 |
 | --- | --- | --- |
@@ -77,11 +77,11 @@ data-<데이터>-<범위>       data-payment-logs-read, data-hr-restricted-read
 svc-<서비스>               svc-fleet-output, svc-report-batch
 ```
 
-`superuser`, `kibana_admin` 같은 기본 role은 운영자 몇 명에게만 주고, 일반 사용자에게는 `viewer`, `editor` 같은 기본 role 대신 직접 만든 role을 줍니다. 기본 role은 모든 index를 대상으로 하는 경우가 많아 데이터 경계를 지키지 못합니다.
+[기본 role](https://www.elastic.co/docs/reference/elasticsearch/roles)마다 범위가 다릅니다. `kibana_admin`은 모든 space의 Kibana 기능을 허용합니다. `viewer`와 `editor`는 이름이 점으로 시작하지 않는 index에 읽기 권한도 줍니다. 부서별로 접근을 분리한다면 필요한 space와 index만 허용하는 role을 만드세요.
 
 ### SSO group을 role로 연결한다
 
-SAML, OIDC, LDAP를 쓰면 사람에게 role을 직접 주지 않고 group을 role mapping으로 연결합니다. 입사, 퇴사, 부서 이동이 인사 시스템의 group 변경만으로 반영됩니다.
+SAML, OIDC, LDAP를 쓴다면 [그룹을 role에 연결](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/mapping-users-groups-to-roles)할 수 있습니다. 인사 이동 후에는 새로 인증한 사용자의 그룹 정보와 실제로 부여된 role을 대조하세요.
 
 ```json
 PUT _security/role_mapping/payment-analysts
@@ -103,12 +103,11 @@ ECH에서는 SAML, OIDC realm을 deployment 설정에서 추가하고, role mapp
 
 사용자에게 role이 여러 개면 권한은 합집합입니다. 같은 index에 대해 DLS는 OR로, FLS는 field 합집합으로 합쳐집니다([Multiple roles with DLS and FLS](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)). 한 role이라도 제한이 없으면 제한이 사라집니다.
 
-lab에서 200만 건 index(`lab-acl`)에 대해 role descriptor 두 개를 가진 API key로 확인했습니다.
+[ECH 9.5.5의 200만 건](https://github.com/Munsik/engineering-notes/blob/main/labs/access/results/ech-9.5.5.json)에 role descriptor 두 개를 조합한 API key로 요청했습니다. d3의 100,101건은 별도 DLS 단독 측정값입니다. 급여까지 가린 단독 조합의 원본은 없어 아래 표에서 제외했습니다.
 
 | 조합 | 보인 문서 | 보인 field |
 | --- | --- | --- |
-| DLS(`dept: d3`) + FLS(`salary`, `ssn_masked` 제외) 하나만 | 100,101 | 두 field 없음 |
-| 위 role + `lab-*` `read`(제한 없음) | 2,000,000 | 두 field 모두 보임 |
+| d3만 허용하고 급여를 가린 role + `lab-*` `read`(제한 없음) | 2,000,000 | 두 field 모두 보임 |
 | `dept: d3`(FLS 없음) + `dept: d4`(FLS `salary` 제외) | 200,390 | d4 문서의 `salary`도 보임 |
 
 세 번째가 놓치기 쉽습니다. FLS는 문서마다가 아니라 index마다 합쳐지므로, d3 role의 "모든 field"가 d4 문서에도 적용됐습니다. d3, d4 평균 `salary`가 각각 6,496, 6,497로 나왔습니다.
@@ -132,16 +131,9 @@ POST _security/user/_has_privileges
 }
 ```
 
-Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에서 만든 role에는 `feature_discover_v2.*` 권한이 저장되므로, 점검할 때도 같은 이름을 씁니다. ECH 9.5.5에서 확인한 결과는 이렇습니다.
+위 예제의 `feature_discover_v2.read`는 시험에 쓴 이름입니다. 점검할 환경의 role에 저장된 application, resource와 권한 이름을 확인하세요. 기존 ECH 9.5.5 기록에는 이름별 응답 원본과 메뉴 화면이 없습니다. 아래 9.6.0 시험은 두 이름을 함께 부여했으므로 한 이름이 다른 이름까지 허용하는지는 알 수 없습니다.
 
-| role에 저장된 권한 | `feature_discover_v2.read` 확인 | `feature_discover.read` 확인 | Discover 메뉴 |
-| --- | --- | --- | --- |
-| `feature_discover_v2.read`(9.5 Kibana role API로 생성) | `true` | `false` | 보임 |
-| `feature_discover.read`(옛 이름으로 직접 생성) | `true` | `true` | 보임 |
-
-새 role을 옛 이름으로 확인하면 `false`가 나옵니다. Discover를 쓸 수 있는데도 권한이 없다고 잘못 판단하게 됩니다. 새 이름으로 확인하면 옛 role과 새 role 모두 `true`이므로, 점검 스크립트는 새 이름으로 씁니다. 다른 feature도 `GET _security/privilege/kibana-.kibana`로 지금 쓰는 이름을 먼저 확인합니다. 9.5.5에서는 `feature_discover.*`와 `feature_discover_v2.*`가 둘 다 등록돼 있었습니다.
-
-`_has_privileges`는 호출한 사람의 권한을 답합니다. 다른 사용자로 확인하려면 그 사용자로 로그인하거나, 같은 role descriptor로 짧은 만료의 API key를 만들어 호출합니다. 이 글과 [02](../02-dls-fls/)의 실측도 그렇게 했습니다.
+`_has_privileges`는 호출한 계정의 권한을 확인합니다. 부서 이동을 검증할 때는 실제 사용자와 권한 구성이 같은 시험 계정을 쓰세요. 이 글과 [02](../02-dls-fls/)의 실험에서는 API key로 조회했습니다. [API key 생성 시](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key) role descriptor를 지정하면 발급자의 권한과 지정한 권한이 겹치는 범위만 유효합니다. 발급자가 읽을 수 없는 문서는 시험에서도 빠질 수 있습니다.
 
 정기 점검으로는 분기에 한 번 아래를 봅니다.
 
@@ -167,9 +159,9 @@ Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**사용자와 같은 권한을 부여한 테스트 계정으로 부서별 접근 범위를 확인하세요.**
+**부서를 옮긴 직원이 예전 팀의 로그를 여전히 읽을 수 있는지 시험 계정으로 확인하세요.**
 
-Space에서 dashboard를 숨겨도 다른 role로 같은 index를 읽을 수 있습니다. 권한 담당자는 허용한 문서와 제외한 문서를 각각 조회하고, 둘 다 보이면 role mapping을 다시 검토하세요.
+이전 부서의 dashboard가 사라져도 다른 role이 같은 index에 읽기 권한을 줄 수 있습니다. 이동 후의 모든 role을 적용하고 새 부서 문서와 이전 부서 문서를 한 건씩 조회하세요. 이전 부서 문서까지 보이면 접근 종료 처리를 보류하고 role mapping을 확인하세요.
 
 </aside>
 
@@ -179,5 +171,5 @@ Space에서 dashboard를 숨겨도 다른 role로 같은 index를 읽을 수 있
 | 부서 데이터 분리 | index를 나눌 수 있으면 index 권한, 섞여 있으면 DLS |
 | space | dashboard, rule을 나누는 용도. 데이터 접근 통제로 쓰지 않음 |
 | 사용자 연결 | SSO group을 role mapping으로 |
-| 기본 role | 운영자에게만. 일반 사용자는 직접 만든 role |
+| 기본 role | 필요한 space와 index보다 범위가 넓으면 직접 정의 |
 | DLS, FLS가 있는 index | 그 index에 제한 없는 role이 함께 붙지 않게 점검 |

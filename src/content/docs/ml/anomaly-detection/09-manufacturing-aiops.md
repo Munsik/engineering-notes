@@ -15,7 +15,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. Workflow 예시는 9.5 이상을 기준으로 썼고, 9.4와 다른 부분은 [기능별 상태](#기능별-상태)에 정리했습니다.
 - 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다. Kibana 제공 job과 alert 문서 구조는 [elastic/kibana](https://github.com/elastic/kibana) main 브랜치를, workflow 작성 관례는 [elastic/workflows](https://github.com/elastic/workflows) 예제를 참고했습니다.
-- 가상의 생산망을 대상으로 만든 설계 예시입니다. 인덱스와 필드 이름, 임계값은 예시이며 실제 시험한 범위는 아래에 표시했습니다.
+- 가상의 생산망을 대상으로 만든 설계 예시입니다. index와 필드 이름, 임계값은 예시이며 실제 시험한 범위는 아래에 표시했습니다.
 - Workflow 전체 YAML은 저장소 [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing)에 있습니다.
 - ECH 9.6.0에서 A2 detector 네 개와 축약한 승인 흐름을 두 차례씩 실행했습니다. 실측 범위와 결과는 아래 검증 절차 앞에 정리했습니다.
 

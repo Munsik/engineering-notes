@@ -131,7 +131,7 @@ logger.org.elasticsearch.cluster.coordination.LagDetector: DEBUG
 
 master가 선출되면 그 노드에 `elected-as-master`, 모든 노드에 `master node changed`가 남습니다. `elected-as-master`가 반복되면 master가 불안정합니다([Troubleshoot discovery](https://www.elastic.co/docs/troubleshoot/elasticsearch/discovery-troubleshooting)).
 
-- master가 없는 동안 요청은 503 `master_not_discovered_exception`을 받습니다. master 후보 노드는 `ClusterFormationFailureHelper` logger로 10초마다 이유를 남깁니다.
+- Master가 없을 때 [`cluster.no_master_block`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/discovery-cluster-formation-settings)의 기본값 `write`는 쓰기를 차단합니다. 읽기는 마지막으로 알려진 클러스터 상태를 기준으로 처리될 수 있어 결과가 오래됐거나 일부만 포함할 수 있습니다. 조회 성공만으로 master 선출이 끝났다고 판단하지 마세요.
 - 공식 문서는 모든 노드에서 최소 5분 분량의 로그를 모아 보라고 권합니다.
 - 원인은 대개 위와 같습니다. 네트워크, GC, VM 정지입니다. master 후보 노드에 다른 역할이 있으면 data나 ML 작업의 부하가 그대로 master에 옮겨 옵니다.
 

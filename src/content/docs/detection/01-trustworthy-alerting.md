@@ -62,7 +62,7 @@ flowchart LR
 
 네 개의 custom threshold 규칙은 1분마다 호스트별 최근 1분의 평균 `latency_ms`가 200을 넘는지 확인하도록 설정했습니다. 아래 두 ES query 규칙은 데이터 누락과 실행 실패를 확인하는 별도 조건입니다.
 
-설정한 주기와 실제 실행 시각을 대조하세요. [Classic Alerting](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-alerting-production-considerations)은 반복되는 규칙 확인과 알림을 보낼 때 생기는 작업이 다릅니다. 수집 지연이 작아도 실행이 늦다면 [Task Manager](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-task-manager-scaling-considerations)의 작업 적체와 실행 지연을 확인하세요. 운영에서는 `.kibana_task_manager` 인덱스의 복제본이 최소 한 개 필요합니다.
+설정한 주기와 실제 실행 시각을 대조하세요. [Classic Alerting](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-alerting-production-considerations)은 반복되는 규칙 확인과 알림을 보낼 때 생기는 작업이 다릅니다. 수집 지연이 작아도 실행이 늦다면 [Task Manager](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-task-manager-scaling-considerations)의 작업 적체와 실행 지연을 확인하세요. 운영에서는 `.kibana_task_manager` index의 복제본이 최소 한 개 필요합니다.
 
 | rule | 종류 | 다른 설정 |
 | --- | --- | --- |
@@ -280,9 +280,9 @@ rule을 운영에 올리기 전에 위 다섯 가지를 실제로 일으켜 봅�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**경보가 조용할 때는 최근 이벤트 한 건을 끝까지 추적하세요.**
+**통지가 빠지면 마지막으로 확인한 기록을 기준으로 다음 조사 담당자를 정하세요.**
 
-데이터가 들어와도 룰 실행이나 통지에서 끊길 수 있습니다. 관제 담당자는 마지막 수집 시각, 실행 이력, 전송 결과 중 확인하지 못한 구간을 인계 기록에 남기세요.
+최근 이벤트가 보이면 같은 시각의 룰 실행 기록을 찾으세요. 실행 기록이 없으면 룰 담당자에게, 경보는 열렸지만 수신 기록이 없으면 통지 담당자에게 넘기세요. 마지막으로 확인한 시각과 확인하지 못한 구간을 함께 적으세요.
 
 </aside>
 

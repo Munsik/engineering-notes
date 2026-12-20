@@ -204,9 +204,9 @@ Kibana 9.6.0에서 새 space 두 쌍에 각각 Data View 하나를 내보내고 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**Rule 이관은 대상 환경에서 알림을 받아야 완료로 처리하세요.**
+**시험 경보를 당직자가 받기 전까지 룰 이관은 미완료입니다.**
 
-가져오기에 성공해도 참조 ID와 실행 권한, connector는 달라질 수 있습니다. 시험 이벤트가 탐지됐는데 통지가 없다면 실행 이력과 전송 대상을 대조하세요.
+실행 이력에서 action의 결과와 connector ID를 찾아 실제 수신처와 대조하고, 수정한 뒤 같은 경보를 다시 보내세요.
 
 </aside>
 

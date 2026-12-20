@@ -201,9 +201,9 @@ influencer는 detector에서 쓰지 않은 field여도 됩니다. 다만 datafee
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**Job을 열기 전에 누구의 평소 값과 비교할지 정하세요.**
+**한 고객의 급증을 찾으려면 그 고객의 평소 값과 비교하세요.**
 
-같은 수치도 집단 기준과 개별 기준에서 의미가 달라집니다. 분석가는 알려진 사례를 두 설계로 재생하고 비교 대상이 틀렸다면 별도 job으로 다시 검증하세요.
+전체 합계는 평소 수준일 수 있습니다. 같은 사건을 전체 기준과 고객별 기준으로 재생하고, 고객별 변화가 전체에 묻히면 고객별 job 설계를 검증하세요.
 
 </aside>
 

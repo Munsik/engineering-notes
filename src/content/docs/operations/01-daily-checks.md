@@ -109,9 +109,9 @@ GET */_ilm/explain?only_errors=true
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**일상 점검에서는 서비스에 영향을 주는 변화부터 추적하세요.**
+**heap 사용률 한 번으로 당직자를 호출하기 전에 GC 뒤 회복 여부와 서비스 영향을 확인하세요.**
 
-현재 heap 수치 하나로는 사용량이 회복되는지 알기 어렵습니다. Health report의 영향 항목과 최근 GC 전후 추이를 맞춰 보고 회복되지 않는 노드를 조사하세요.
+최근 여러 차례 GC 직후의 사용량과 health report의 영향 항목을 대조하세요. 사용량이 계속 높고 업무 지연도 커지면 해당 노드를 우선 조사하세요.
 
 </aside>
 

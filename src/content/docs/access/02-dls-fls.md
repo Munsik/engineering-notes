@@ -50,9 +50,9 @@ POST _security/role/data-payment-logs-read
 
 ## 성능
 
-같은 세 가지 요청을 권한만 바꿔 보냈습니다. 요청마다 query cache와 request cache를 비우고 첫 요청의 took을 잰 뒤, 이어서 12번 보내 중앙값을 냈습니다(request cache 끔).
+권한별로 검색, 집계, 전체 건수 조회를 실행했습니다. 각 조합에서 query cache와 request cache를 비운 뒤 첫 요청을 따로 기록하고 같은 요청을 12회 더 보냈습니다. 모든 요청에서 request cache는 껐습니다. [기존 수집기](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/access/run_in_kibana.js#L55-L59)는 12개를 정렬한 뒤 7번째 값만 [요약 파일](https://github.com/Munsik/engineering-notes/blob/main/labs/access/results/ech-9.5.5.json)의 `median`에 저장했습니다. 6번째 값이 없어 중앙값인 두 값의 평균을 구할 수 없습니다. 표의 반복 값은 모두 7번째 값이며 단위는 서버가 기록한 `took`(ms)입니다.
 
-| 권한 | 보이는 문서 | 검색(match, 10건) 첫 요청 / 중앙값 | 집계(owner top 10 + 평균 salary) 중앙값 | count 중앙값 |
+| 권한 | 보이는 문서 | 검색(match, 10건) 첫 요청 / 7번째 | 집계(owner top 10 + 평균 salary) 7번째 | count 7번째 |
 | --- | --- | --- | --- | --- |
 | 제한 없음 | 2,000,000 | 0 / 0ms | 128ms | 1ms |
 | DLS 1개 부서(5%) | 100,101 | 4 / 1ms | 60ms | 0ms |
@@ -60,11 +60,11 @@ POST _security/role/data-payment-logs-read
 | DLS bool(3개 부서, `secret` 제외) | 260,324 | 13 / 2ms | 69ms | 1ms |
 | FLS(`salary`, `ssn_masked` 제외) | 2,000,000 | 8 / 2ms | 78ms | 1ms |
 
-- DLS를 걸어도 검색 시간은 거의 같았습니다. 첫 요청만 4에서 13ms 더 걸렸습니다. DLS query의 결과를 segment마다 bitset으로 만들어 cache에 두고, 다음 요청부터는 그것을 쓰기 때문입니다.
-- 집계는 오히려 빨라졌습니다. 보이는 문서만 집계하기 때문입니다. FLS의 집계가 빠른 것은 가려진 `salary`의 평균을 계산하지 않았기 때문입니다(결과가 null).
-- 이 측정은 shard 하나, segment 하나의 가장 좋은 조건입니다. segment가 많고 자주 바뀌는(색인이 계속 들어오는) index에서는 새 segment마다 bitset을 다시 만들므로 첫 요청 비용이 더 자주 생깁니다. 운영 index로 같은 비교를 다시 해 보는 것을 권합니다.
+DLS를 적용한 세 조건에서 첫 검색은 4~13ms, 반복 검색의 7번째 값은 1~2ms였습니다. FLS로 급여를 가리면 평균은 null입니다. 반환하는 정보가 달라진 집계 시간을 같은 작업의 성능 향상으로 계산할 수 없습니다. 이 기록으로는 캐시 효과도 분리할 수 없습니다.
 
-DLS 성능에서 실제로 문제가 되는 것은 query의 종류입니다. `term`, `terms`처럼 keyword field를 보는 query는 bitset을 빨리 만듭니다. `wildcard`, `regexp`, script query나 많은 값을 넣은 `terms`는 첫 요청이 눈에 띄게 느려질 수 있습니다. DLS query는 단순하게 두고, 복잡한 조건은 수집 단계에서 권한 field로 미리 계산해 넣습니다.
+[로컬 9.6.0 trial 대조 실험](https://github.com/Munsik/engineering-notes/tree/3d8a83328dbc1b5ed922994ec6f7f03a99588762/labs/access)에서는 새 노드 두 대에 각각 합성 문서 20,000건을 넣고 다섯 가지 권한 조합의 실행 순서를 뒤집었습니다. 부서 3만 허용하고 급여를 가리면 두 회차 모두 1,000건과 평균 null이었습니다. 같은 index에 제한 없는 읽기 권한을 더하자 두 번 모두 20,000건과 평균 6,349.5가 나왔습니다.
+
+제한 없는 계정의 첫 요청은 맨 먼저 실행했을 때 43ms, 맨 뒤에서는 2ms였습니다. 두 role을 합친 계정은 반대 순서에서 1ms와 38ms였습니다. 두 회차 모두 가장 먼저 실행한 조합의 첫 요청이 가장 느렸습니다. 이후 12회 중앙값은 다섯 조합 모두 1~2ms 범위였습니다. 운영 환경에서는 같은 업무 결과를 돌려주는 조건끼리 실행 순서를 바꿔 비교하세요.
 
 ## 새는 정보
 
@@ -107,15 +107,14 @@ DLS는 문서를 가리지만 index 단위 정보는 남습니다. 공식 문서
 
 | 조합 | 보인 문서 | `salary` |
 | --- | --- | --- |
-| DLS(d3) + FLS 제외 role만 | 100,101 | 안 보임 |
-| 위 role + `lab-*` `read` role | 2,000,000 | 보임 |
+| d3만 허용하고 급여를 가린 role + `lab-*` `read` role | 2,000,000 | 보임 |
 | d3(FLS 없음) + d4(FLS로 `salary` 제외) | 200,390 | d3, d4 모두 보임 |
 
 마지막 조합에서 d4 role은 `salary`를 가리려 했지만, d3 role에 FLS가 없어 index 전체에 "모든 field"가 적용됐습니다. 부서마다 다른 field를 가려야 한다면 DLS, FLS 조합으로 풀지 말고 index를 나눕니다. role 설계는 [01](../01-roles-and-spaces/#여러-role이-합쳐질-때)에서 다뤘습니다.
 
 ## 운영에서 같이 볼 것
 
-- 권한 field의 누락: 수집 단계에서 `org.id` 같은 권한 field가 빠진 문서는 DLS query에 걸리지 않아 아무에게도 보이지 않습니다(또는 `must_not` 방식이면 모두에게 보입니다). 권한 field가 없는 문서 수를 매일 세는 rule을 둡니다.
+- 위 `term` 조건은 `org.id`가 빠진 문서와 일치하지 않습니다. 특정 부서를 `must_not`으로 제외하기만 하면 부서가 없는 문서가 남을 수 있습니다. 실제 role 전체를 적용한 계정으로 양쪽을 시험하고, 누락 건수는 전체 문서를 볼 수 있는 점검 계정으로 세세요.
 
 ```sql
 FROM logs-app-*
@@ -134,9 +133,9 @@ FROM logs-app-*
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**문서와 필드의 노출을 따로 검사하세요.**
+**자기 부서의 급여까지 숨겨야 하는데 금액이 보이면 접근 승인을 보류하세요.**
 
-같은 index에 제한 없는 읽기 권한이 더해지면 단독 role 시험을 통과했던 제한이 사라질 수 있습니다. 역할을 합친 계정에서 다른 부서의 행과 가려야 할 열을 각각 확인한 뒤 권한을 승인하세요.
+다른 부서 문서가 보이지 않아도 필드 제한은 따로 확인해야 합니다. 사용자의 모든 role을 함께 적용하세요. 같은 index에 제한 없는 읽기 권한을 더하자 실험에서는 두 부서의 급여가 모두 보였습니다.
 
 </aside>
 

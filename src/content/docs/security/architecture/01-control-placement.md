@@ -167,7 +167,7 @@ flowchart TD
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**발송 시점까지 승인이 필요하고 한 곳만 바꿀 수 있다면 먼저 만료된 전송을 한 건도 허용할 수 없는 경로를 찾으세요.**
+**공통 서비스에서 승인을 다시 확인해도 그곳을 거치지 않는 직접 전송은 남습니다.**
 
 09:11에 공통 서비스는 예약 전송(B2)을 거절했지만, 그곳을 거치지 않은 직접 연동(P2)은 수신처에 저장됐습니다.
 

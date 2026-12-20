@@ -129,7 +129,7 @@ sequenceDiagram
 
 refresh는 buffer의 문서를 새 segment로 쓰고 열어서 검색에 보이게 하는 작업입니다. fsync를 하지 않기 때문에 commit보다 훨씬 가볍습니다. 새 segment는 먼저 filesystem cache에 쓰입니다([Near real-time search](https://www.elastic.co/docs/manage-data/data-store/near-real-time-search)).
 
-일반 Elastic Stack의 기본 refresh 주기는 1초입니다. `index.refresh_interval`을 명시하지 않으면 [샤드별로 검색과 GET 요청이 없던 시간](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules)을 확인합니다. 기본 30초(`index.search.idle.after`)가 지나면 해당 샤드는 백그라운드 refresh를 쉽니다. 다시 검색할 때 반영할 변경이 남았다면 그 샤드에서 refresh가 일어납니다.
+일반 Elastic Stack의 기본 refresh 주기는 1초입니다. `index.refresh_interval`을 명시하지 않으면 [shard별로 검색과 GET 요청이 없던 시간](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules)을 확인합니다. 기본 30초(`index.search.idle.after`)가 지나면 해당 shard는 백그라운드 refresh를 쉽니다. 다시 검색할 때 반영할 변경이 남았다면 그 shard에서 refresh가 일어납니다.
 
 `1s`를 직접 설정하면 주기는 기본값과 같아도 유휴 시 최적화는 적용되지 않습니다. [색인 속도 조정 문서](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)에 따르면 Elastic Cloud Serverless에서는 기본 5초이며 `-1`이나 `5s` 이상을 지정할 수 있습니다.
 
@@ -280,7 +280,7 @@ stateDiagram-v2
 | 확인할 것 | 요청 | 이상 징후 |
 | --- | --- | --- |
 | segment 수와 상태 | `GET _cat/segments/<index>?v&h=shard,prirep,segment,docs.count,docs.deleted,size,committed,searchable` | 같은 shard에 작은 segment가 수십 개 이상 계속 남아 있음 |
-| 삭제 표시 추이 | `GET <index>/_stats/docs?level=shards` | 같은 샤드 사본에서 삭제 표시가 늘어나는 동안 병합이 진행되는지 확인 |
+| 삭제 표시 추이 | `GET <index>/_stats/docs?level=shards` | 같은 shard 사본에서 삭제 표시가 늘어나는 동안 병합이 진행되는지 확인 |
 | refresh 부담 | `GET <index>/_stats/refresh` | 쓰기가 많은 index에서 `external_total`이 초 단위로 늘어남 |
 | flush와 translog | `GET <index>/_stats/flush,translog` | `translog.uncommitted_size_in_bytes`가 계속 큼. 재시작 시 복구가 길어짐 |
 | retention lease | `GET <index>/_stats?level=shards&filter_path=**.retention_leases` | `retaining_seq_no`가 오래 앞으로 가지 않음 |
@@ -289,7 +289,7 @@ stateDiagram-v2
 
 [9.6.0 단일 노드 실험](https://github.com/Munsik/engineering-notes/tree/c15166ef9f0bc83664a6a079ad2b47c5bf6ca530/labs/editorial-103/deletes/)에서 문서 10건을 넣고 2건을 삭제한 뒤 refresh했습니다. 두 회차 모두 검색 결과는 8건이었지만 primary의 `docs.deleted`는 4였습니다. [삭제 처리 코드](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/engine/InternalEngine.java#L2554-L2574)는 기존 문서를 지울 때 삭제 이력을 나타내는 문서(tombstone)에도 삭제 표시를 붙입니다. [통계 코드](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/engine/Engine.java#L260-L278)는 Lucene이 보고한 삭제 문서를 합산합니다. 삭제 요청 건수는 요청 기록에서 확인하세요. 병합 시점이 달라지면 통계도 달라질 수 있습니다.
 
-삭제 표시가 4개이고 살아 있는 문서가 8개라면, 이 사본에서 삭제 표시가 차지하는 비중은 4/(8+4)로 약 33.3%입니다. 4/8로 구한 50%와 다릅니다. 이 비중으로 병합 시점을 예측할 수도 없습니다. [Lucene 10.5.1의 TieredMergePolicy](https://github.com/apache/lucene/blob/releases/lucene/10.5.1/lucene/core/src/java/org/apache/lucene/index/TieredMergePolicy.java#L386-L426)는 이미 병합 중인 세그먼트를 별도로 처리하고 큰 세그먼트를 제외할 때 전체와 개별 세그먼트의 삭제 비율을 함께 봅니다. 기본 20%는 이 선택 과정에 쓰는 값입니다.
+삭제 표시가 4개이고 살아 있는 문서가 8개라면, 이 사본에서 삭제 표시가 차지하는 비중은 4/(8+4)로 약 33.3%입니다. 4/8로 구한 50%와 다릅니다. 이 비중으로 병합 시점을 예측할 수도 없습니다. [Lucene 10.5.1의 TieredMergePolicy](https://github.com/apache/lucene/blob/releases/lucene/10.5.1/lucene/core/src/java/org/apache/lucene/index/TieredMergePolicy.java#L386-L426)는 이미 병합 중인 segment를 별도로 처리하고 큰 segment를 제외할 때 전체와 개별 segment의 삭제 비율을 함께 봅니다. 기본 20%는 이 선택 과정에 쓰는 값입니다.
 
 `@timestamp`가 있어 LogByteSizeMergePolicy를 쓰는 index에는 이 기준이 없습니다. 삭제 비율로 merge 대상을 고르지 않기 때문에 update나 delete가 많으면 삭제 문서가 더 오래 남을 수 있습니다(같은 소스, [lucene#16701](https://github.com/apache/lucene/issues/16701)). 두 policy의 차이는 [다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다)에서 다룹니다.
 
@@ -312,7 +312,7 @@ Refresh 뒤 새 문서가 보여도 이전 segment 파일은 남을 수 있습�
 | 검색에 바로 보여야 할 때 | 기본 1초 refresh를 유지하고 segment와 merge 부담을 감안 |
 | `translog.durability` | 기본 `request`. `async`는 장애 때 마지막 fsync 이후 작업을 잃을 수 있음 |
 | 용량 측정 | merge 직후가 아니라 flush 뒤에. `store.size` 캐시(10초)도 기다림 |
-| update가 많은 index | 같은 샤드 사본의 삭제 표시 수와 병합 전후의 파일 크기를 함께 비교합니다. |
+| update가 많은 index | 같은 shard 사본의 삭제 표시 수와 병합 전후의 파일 크기를 함께 비교합니다. |
 | 공간이 돌아오지 않을 때 | replica가 내려가 있거나 CCR follower가 밀려 retention lease가 잡고 있는지 확인 |
 | 점검 순서 | `_cat/segments`, 삭제 문서 비율, refresh 횟수, translog 크기, retention lease |
 

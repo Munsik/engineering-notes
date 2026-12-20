@@ -19,9 +19,9 @@ segment가 무엇이고 왜 쌓이는지는 [01. Segment 생명주기](../01-seg
 :::
 
 :::note[기준]
-- Elasticsearch 9.5.5(Lucene 10.5.1) 기준입니다. 2026년 11월에 공식 문서를 확인했고, 12월 20일에 강제 병합과 인덱스 통계 API를 실험 원본과 다시 대조했습니다.
+- Elasticsearch 9.5.5(Lucene 10.5.1) 기준입니다. 2026년 11월에 공식 문서를 확인했고, 12월 20일에 강제 병합과 index 통계 API를 실험 원본과 다시 대조했습니다.
 - merge policy 세부 설정과 기본값은 현재 공식 문서에 따로 정리돼 있지 않아 Elasticsearch 9.5.5 빌드 commit(`48acba6`)과 Lucene 10.5.1 소스로 확인했습니다. 해당 문장마다 근거 파일을 적었습니다.
-- 실측은 [01](../01-segments/)과 같은 환경입니다. Elastic Cloud Hosted 9.5.5, hot node 2대(노드당 RAM 8GB, JVM heap 4GB, vCPU 2), primary 1개, replica 0개 index입니다. 복사본별 병합 정책 실험과 강제 병합 중 용량을 측정한 두 번째 인덱스에는 replica가 1개 있습니다. 실험 코드와 결과는 [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge)에 있습니다.
+- 실측은 [01](../01-segments/)과 같은 환경입니다. Elastic Cloud Hosted 9.5.5, hot node 2대(노드당 RAM 8GB, JVM heap 4GB, vCPU 2), primary 1개, replica 0개 index입니다. 복사본별 병합 정책 실험과 강제 병합 중 용량을 측정한 두 번째 index에는 replica가 1개 있습니다. 실험 코드와 결과는 [`labs/data/segments-and-merge/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/segments-and-merge)에 있습니다.
 - `only_expunge_deletes`의 policy별 차이와 merge disk watermark 동작은 로컬 Elasticsearch 9.5.5 단일 노드에서 추가로 확인했습니다.
 - force merge는 Elastic Cloud Serverless에서는 쓸 수 없습니다([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 :::
@@ -51,7 +51,7 @@ Elasticsearch는 index mapping에 따라 merge policy를 둘 중 하나로 고�
 | merge 결과 상한 | 5GB | 100GB |
 | 한 단계에 허용하는 segment 수 | 8개(`segments_per_tier`) | 32개가 모이면 합침(`merge_factor`) |
 | 작은 segment 기준 | 16MB 미만은 16MB로 취급(`floor_segment`) | 같음 |
-| 삭제 문서 회수 | 전체와 개별 세그먼트의 삭제 비율, 크기와 개수를 함께 고려. `deletes_pct_allowed` 기본값은 20% | 삭제 비율로 대상을 고르지는 않지만 크기 계산에 삭제가 반영됨 |
+| 삭제 문서 회수 | 전체와 개별 segment의 삭제 비율, 크기와 개수를 함께 고려. `deletes_pct_allowed` 기본값은 20% | 삭제 비율로 대상을 고르지는 않지만 크기 계산에 삭제가 반영됨 |
 
 - 상한은 노드 설정 `indices.merge.policy.max_merged_segment`(기본 5GB)와 `indices.merge.policy.max_time_based_merged_segment`(기본 100GB)입니다. 시간 기반 데이터는 보통 rollover되니 상한이 크게 의미 없고, 상한 때문에 merge가 잘게 쪼개지면 다시 쓰는 양이 늘어난다는 이유로 일부러 높게 잡았다고 소스 주석에 적혀 있습니다. 공식 문서([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge), [Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search))는 자동 merge 상한을 5GB로만 설명합니다. 100GB는 소스 기준입니다.
 - 시간 기반 데이터에 LogByteSizeMergePolicy를 쓰는 동작은 8.8.0부터 기본입니다([PR #92684](https://github.com/elastic/elasticsearch/pull/92684), merge factor 32는 [PR #94134](https://github.com/elastic/elasticsearch/pull/94134)).
@@ -61,7 +61,7 @@ Elasticsearch는 index mapping에 따라 merge policy를 둘 중 하나로 고�
 - index 설정 `index.merge.policy.type`(`unset`, `tiered`, `time_based`)으로 policy를 직접 고를 수도 있습니다(소스). 공식 문서에 없는 설정이라 운영에서는 기본 판정에 맡기는 쪽을 권합니다. dynamic 설정이라 운영 중에도 바로 바뀝니다. 삭제 문서가 많이 쌓인 큰 index를 `tiered`로 바꾸면 그동안 미뤄진 삭제 회수 merge가 한꺼번에 몰릴 수 있습니다.
 
 Lucene 수준에서 보면 두 policy 모두 큰 segment를 merge 대상에서 뺍니다.
-[TieredMergePolicy](https://github.com/apache/lucene/blob/releases/lucene/10.5.1/lucene/core/src/java/org/apache/lucene/index/TieredMergePolicy.java#L386-L426)가 상한의 절반(기본 2.5GB)을 넘는 세그먼트를 검토할 때는 전체 삭제 비율과 그 세그먼트의 삭제 비율 중 하나라도 기준 이하이면 후보에서 뺍니다. 두 값이 모두 기준을 넘어도 병합이 보장되지는 않습니다. LogByteSizeMergePolicy는 상한 이상인 세그먼트를 건너뜁니다.
+[TieredMergePolicy](https://github.com/apache/lucene/blob/releases/lucene/10.5.1/lucene/core/src/java/org/apache/lucene/index/TieredMergePolicy.java#L386-L426)가 상한의 절반(기본 2.5GB)을 넘는 segment를 검토할 때는 전체 삭제 비율과 그 segment의 삭제 비율 중 하나라도 기준 이하이면 후보에서 뺍니다. 두 값이 모두 기준을 넘어도 병합이 보장되지는 않습니다. LogByteSizeMergePolicy는 상한 이상인 segment를 건너뜁니다.
 
 ### 판정은 shard가 열릴 때 한 번 한다
 
@@ -123,7 +123,7 @@ flowchart TD
 | shard 하나의 실행 중 + 대기 merge 한도 | shard | `index.merge.scheduler.max_merge_count`. `max_thread_count + 5` |
 | merge를 시작하지 않는 디스크 기준 | 노드 | `indices.merge.disk.watermark.high`. 기본값은 flood stage watermark(95%)와 같고 max headroom 100GB. 5초마다 확인 |
 
-**샤드별 기본값을 계산할 때는 패치 버전까지 확인하세요.** [9.4.4](https://github.com/elastic/elasticsearch/blob/v9.4.4/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51)와 [9.5.0](https://github.com/elastic/elasticsearch/blob/v9.5.0/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51)은 Elasticsearch에 할당된 프로세서 수를, [9.4.5](https://github.com/elastic/elasticsearch/blob/v9.4.5/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51), [9.5.1](https://github.com/elastic/elasticsearch/blob/v9.5.1/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51), [9.5.5](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51), [9.6.0](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51)은 JVM이 인식하는 수를 씁니다. 예를 들어 JVM이 8개를 인식하고 Elasticsearch에 4개를 할당했다면 샤드 하나의 동시 병합 한도는 각각 2개와 4개입니다. 노드 전체에서 동시에 실행할 수 있는 수는 별도로 스레드 풀의 제한을 받습니다.
+**shard별 기본값을 계산할 때는 패치 버전까지 확인하세요.** [9.4.4](https://github.com/elastic/elasticsearch/blob/v9.4.4/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51)와 [9.5.0](https://github.com/elastic/elasticsearch/blob/v9.5.0/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51)은 Elasticsearch에 할당된 프로세서 수를, [9.4.5](https://github.com/elastic/elasticsearch/blob/v9.4.5/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51), [9.5.1](https://github.com/elastic/elasticsearch/blob/v9.5.1/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51), [9.5.5](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51), [9.6.0](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/MergeSchedulerConfig.java#L46-L51)은 JVM이 인식하는 수를 씁니다. 예를 들어 JVM이 8개를 인식하고 Elasticsearch에 4개를 할당했다면 shard 하나의 동시 병합 한도는 각각 2개와 4개입니다. 노드 전체에서 동시에 실행할 수 있는 수는 별도로 스레드 풀의 제한을 받습니다.
 
 - 노드의 모든 shard가 merge thread pool 하나를 나눠 씁니다. 작은 merge가 큰 merge보다 먼저 실행됩니다.
 - 이미 시작한 merge는 디스크 기준을 넘어도 중단되지 않습니다. 새 merge만 시작을 미룹니다.
@@ -164,7 +164,7 @@ POST my-index-000001/_forcemerge?max_num_segments=1
 - **searchable snapshot으로 넘기기 전**: ILM `searchable_snapshot` action은 기본으로 force merge를 먼저 합니다(`force_merge_index` 기본값 `true`). searchable snapshot 성능이 force merge 여부에 달려 있기 때문입니다. 9.2부터는 replica 0개짜리 clone을 만들어 그 위에서 force merge합니다(`force_merge_on_clone` 기본값 `true`). replica마다 같은 merge를 반복하지 않기 위해서입니다([Searchable snapshot action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot)). 이 force merge는 searchable snapshot action이 있는 phase의 직전 tier(hot이나 warm)에서 실행됩니다. 아래에서 다루는 "최대 세 배" 여유 공간도 그 tier 노드에 필요합니다([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge)).
 - **대량 적재가 끝난 kNN index**: segment 수가 kNN 검색 속도를 직접 좌우합니다. 공식 문서는 force merge 말고도 적재 중 `refresh_interval: -1`로 처음부터 큰 segment를 만드는 방법, `index.merge.policy.max_merged_segment`를 10GB에서 20GB로 올리는 방법을 같이 제시합니다([Tune approximate kNN search](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/approximate-knn-search)). 9.5부터 GA인 `vectordb_document` index mode는 merge를 내부 병렬로, IO 제한 없이 돌리는 설정을 기본으로 넣어 줍니다(같은 문서).
 
-384차원 벡터 30,000건을 넣고 `index.merge.policy.segments_per_tier: 64`로 세그먼트 40개를 만들었습니다. 예열 후 같은 질의 200개(`k: 10`, `num_candidates: 100`)를 실행했습니다. [회차별 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw_run3.json)에서 병합 전과 한 세그먼트로 병합한 직후의 평균 `took`은 각각 3.4→3.1ms, 4.2→3.1ms였습니다. 표시된 평균의 차이는 0.3ms와 1.1ms입니다. 병합 후 같은 질의를 한 번 더 실행한 평균은 각각 3.1ms와 3.0ms였습니다.
+384차원 벡터 30,000건을 넣고 `index.merge.policy.segments_per_tier: 64`로 segment 40개를 만들었습니다. 예열 후 같은 질의 200개(`k: 10`, `num_candidates: 100`)를 실행했습니다. [회차별 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw_run3.json)에서 병합 전과 한 segment로 병합한 직후의 평균 `took`은 각각 3.4→3.1ms, 4.2→3.1ms였습니다. 표시된 평균의 차이는 0.3ms와 1.1ms입니다. 병합 후 같은 질의를 한 번 더 실행한 평균은 각각 3.1ms와 3.0ms였습니다.
 [표](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/E_knn.csv)에서 첫 회차 p99는 7ms에서 8ms로 늘었고 두 번째에는 8ms에서 6ms로 줄었습니다. 약 50MB 규모에서 병합 전을 항상 먼저 측정했습니다. 캐시 상주 여부를 측정하지 않아 차이를 메모리 효과로 단정할 수 없습니다. 운영에서는 같은 후보 수로 검색 품질과 꼬리 지연 시간을 함께 확인하세요.
 
 ILM `forcemerge` action은 hot과 warm phase에서 쓸 수 있고, hot phase에서는 `rollover` action이 같이 있어야 합니다. `index_codec: best_compression`을 주면 ILM이 index를 닫았다가 다시 연 뒤 force merge하므로 그동안 읽기와 쓰기가 모두 안 됩니다([ILM force merge action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-forcemerge)).
@@ -173,10 +173,10 @@ ILM `forcemerge` action은 hot과 warm phase에서 쓸 수 있고, hot phase에�
 
 쓰기가 계속 들어오는 index에는 하지 않습니다. 공식 문서가 드는 이유는 두 가지입니다(Force merge API).
 
-- 강제 병합으로 5GB가 넘는 세그먼트가 만들어질 수 있습니다. 일반 병합에서 큰 세그먼트가 제외되면 이후 갱신과 삭제로 생긴 이전 버전이 남아 디스크 사용량과 검색 부담이 커질 수 있습니다.
-- [스냅샷](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)은 저장소에 이미 있는 세그먼트를 재사용합니다. 병합으로 새로 쓴 파일이 많으면 다음 스냅샷에서 전송할 양도 커질 수 있습니다.
+- 강제 병합으로 5GB가 넘는 segment가 만들어질 수 있습니다. 일반 병합에서 큰 segment가 제외되면 이후 갱신과 삭제로 생긴 이전 버전이 남아 디스크 사용량과 검색 부담이 커질 수 있습니다.
+- [스냅샷](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)은 저장소에 이미 있는 segment를 재사용합니다. 병합으로 새로 쓴 파일이 많으면 다음 스냅샷에서 전송할 양도 커질 수 있습니다.
 
-기본 상한은 TieredMergePolicy에서 5GB, 시간 기반 LogByteSizeMergePolicy에서 100GB입니다. rollover가 끝났더라도 이전 인덱스에 늦은 쓰기가 들어오는지, 수명 주기 정책에 강제 병합 단계가 있는지 따로 확인하세요.
+기본 상한은 TieredMergePolicy에서 5GB, 시간 기반 LogByteSizeMergePolicy에서 100GB입니다. rollover가 끝났더라도 이전 index에 늦은 쓰기가 들어오는지, 수명 주기 정책에 강제 병합 단계가 있는지 따로 확인하세요.
 
 비용도 큽니다.
 
@@ -188,7 +188,7 @@ ILM `forcemerge` action은 hot과 warm phase에서 쓸 수 있고, hot phase에�
 
 #### 진행 중 디스크 사용량
 
-primary 1개, 세그먼트 22개인 인덱스에 replica는 없었습니다. `index.store.stats_refresh_interval: 0s`로 설정하고 인덱스를 다시 연 뒤 `max_num_segments=1`로 강제 병합했습니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/lab.js)는 작업 상태를 조회한 뒤 150ms를 기다립니다. [표본 51개](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_peak_samples.csv)의 **실제 간격은 278~315ms**였습니다. 표의 시각은 클라이언트에서 잰 경과 시간이고, 1MB는 100만 바이트입니다.
+primary 1개, segment 22개인 index에 replica는 없었습니다. `index.store.stats_refresh_interval: 0s`로 설정하고 index를 다시 연 뒤 `max_num_segments=1`로 강제 병합했습니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/lab.js)는 작업 상태를 조회한 뒤 150ms를 기다립니다. [표본 51개](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_peak_samples.csv)의 **실제 간격은 278~315ms**였습니다. 표의 시각은 클라이언트에서 잰 경과 시간이고, 1MB는 100만 바이트입니다.
 
 | 시점 | `store.size` | 원래 크기 대비 |
 | --- | --- | --- |
@@ -197,11 +197,11 @@ primary 1개, 세그먼트 22개인 인덱스에 replica는 없었습니다. `in
 | 14.3초 (관측 최댓값) | 1,416.5MB | 2.96배 |
 | 끝난 뒤 (segment 1개) | 471.5MB | 0.99배 |
 
-[첫 번째 인덱스](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw.json)의 저장 크기는 14,298ms에 1,416.5MB까지 올랐다가 바로 다음 표본인 14,588ms에 506.6MB로 줄었습니다. 마지막 세그먼트가 compound 형식인 것은 확인했습니다. 병합 중 파일별 크기는 기록하지 않아 어떤 파일 때문에 사용량이 늘었는지, 단계마다 얼마나 걸렸는지는 알 수 없습니다.
+[첫 번째 index](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw.json)의 저장 크기는 14,298ms에 1,416.5MB까지 올랐다가 바로 다음 표본인 14,588ms에 506.6MB로 줄었습니다. 마지막 segment가 compound 형식인 것은 확인했습니다. 병합 중 파일별 크기는 기록하지 않아 어떤 파일 때문에 사용량이 늘었는지, 단계마다 얼마나 걸렸는지는 알 수 없습니다.
 
-[replica가 1개인 다른 인덱스](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw_run3.json)에는 두 복사본을 합쳐 세그먼트가 6개 있었습니다. 표본 12개의 간격은 237~293ms였습니다. 2,659ms에 primary는 161.6MB에서 397.9MB까지 늘었습니다. 이때 [두 복사본의 합계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-stats)는 720.9MB였고 마지막 표본에서는 322.9MB였습니다. 이 기록으로 각 복사본이 병합을 시작한 시각까지 알 수는 없습니다. 복사본이 있는 노드마다 여유 공간을 확인하세요.
+[replica가 1개인 다른 index](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw_run3.json)에는 두 복사본을 합쳐 segment가 6개 있었습니다. 표본 12개의 간격은 237~293ms였습니다. 2,659ms에 primary는 161.6MB에서 397.9MB까지 늘었습니다. 이때 [두 복사본의 합계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-stats)는 720.9MB였고 마지막 표본에서는 322.9MB였습니다. 이 기록으로 각 복사본이 병합을 시작한 시각까지 알 수는 없습니다. 복사본이 있는 노드마다 여유 공간을 확인하세요.
 
-두 조건은 한 번씩 측정했고 시작 크기와 세그먼트 수도 다릅니다. replica를 추가한 효과만 따로 비교할 수 없습니다. 두 기록에서 모두 마지막 대기 시간을 뺐는지 확인할 수 없어 병합 소요 시간에 관한 설명을 삭제했습니다. 수정한 측정 코드는 완료를 확인한 시각과 마지막 크기를 읽기 전 5초의 대기를 구분합니다.
+두 조건은 한 번씩 측정했고 시작 크기와 segment 수도 다릅니다. replica를 추가한 효과만 따로 비교할 수 없습니다. 두 기록에서 모두 마지막 대기 시간을 뺐는지 확인할 수 없어 병합 소요 시간에 관한 설명을 삭제했습니다. 수정한 측정 코드는 완료를 확인한 시각과 마지막 크기를 읽기 전 5초의 대기를 구분합니다.
 
 2.46배와 2.96배는 [기존 primary 크기 대비 관찰한 최대 크기](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_forcemerge.csv)입니다. 예를 들어 시작 시점 478.3MB에서 1,416.5MB까지 늘었다면 관측된 증가분은 938.2MB입니다. 표본 사이의 더 높은 값은 놓칠 수 있으므로 이 차이를 작업에 필요한 최소 여유 공간으로 쓰지 마세요.
 
@@ -215,11 +215,11 @@ segment 19개, 163MB인 index를 force merge 전후로 snapshot했습니다. rep
 | 2. 변경 없이 한 번 더 | 0개 | 0MB | 163.2MB |
 | 3. force merge 후 | 4개 | 161.7MB | 161.7MB |
 
-기존 ECH 실험의 세 번째 스냅샷에서는 161.7MB 전체가 새 파일이었습니다. 이 결과만으로 매일 그만큼 저장소가 늘어난다고 계산할 수는 없습니다. [9.6.0 로컬 저장소에서 두 번 시험](https://github.com/Munsik/engineering-notes/tree/c15166ef9f0bc83664a6a079ad2b47c5bf6ca530/labs/editorial-103/snapshots/)했습니다. 쓰기를 차단하고 세그먼트 4개를 1개로 합치자 다음 스냅샷에 새 파일이 생겼습니다. 그대로 다시 한 개까지 병합을 요청하자 두 회차 모두 추가 전송량은 0바이트였습니다. 저장 비용을 추정할 때는 스냅샷 상태의 `stats.incremental.size_in_bytes`와 보존 기간을 확인하세요.
+기존 ECH 실험의 세 번째 스냅샷에서는 161.7MB 전체가 새 파일이었습니다. 이 결과만으로 매일 그만큼 저장소가 늘어난다고 계산할 수는 없습니다. [9.6.0 로컬 저장소에서 두 번 시험](https://github.com/Munsik/engineering-notes/tree/c15166ef9f0bc83664a6a079ad2b47c5bf6ca530/labs/editorial-103/snapshots/)했습니다. 쓰기를 차단하고 segment 4개를 1개로 합치자 다음 스냅샷에 새 파일이 생겼습니다. 그대로 다시 한 개까지 병합을 요청하자 두 회차 모두 추가 전송량은 0바이트였습니다. 저장 비용을 추정할 때는 스냅샷 상태의 `stats.incremental.size_in_bytes`와 보존 기간을 확인하세요.
 
 #### 줄어든 용량
 
-삭제 문서가 없는 두 인덱스에서 `store.size`는 각각 163.2MB에서 161.7MB로 약 0.9%, 478.3MB에서 471.5MB로 약 1.4% 줄었습니다. 두 사례의 절감 폭은 작았습니다. 이 글에서 용량을 비교하기 전에 강제 병합한 이유는 세그먼트 수를 맞추기 위해서입니다.
+삭제 문서가 없는 두 index에서 `store.size`는 각각 163.2MB에서 161.7MB로 약 0.9%, 478.3MB에서 471.5MB로 약 1.4% 줄었습니다. 두 사례의 절감 폭은 작았습니다. 이 글에서 용량을 비교하기 전에 강제 병합한 이유는 segment 수를 맞추기 위해서입니다.
 
 ### 지운 문서만 정리하기: only_expunge_deletes
 
@@ -231,7 +231,7 @@ segment 19개, 163MB인 index를 force merge 전후로 snapshot했습니다. rep
 로컬 9.5.5 단일 노드에서 segment 4개(각각 문서 2%를 삭제)로 확인했습니다. `ts` index는 segment 4개와 삭제 문서가 그대로 남았고, `@timestamp` index는 segment 1개로 합쳐지면서 삭제 문서가 모두 사라졌습니다(실측). 재현 요청은 [`labs/data/segments-and-merge/expunge-by-policy.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console)에 있습니다.
 
 [01의 update 실측](../01-segments/#실측-같은-문서를-반복-update)에서 삭제 비율 8%인 segment가 남은 것도 그 index가 Tiered였기 때문입니다. 기준을 0으로 낮추면 모두 정리됐습니다.
-`only_expunge_deletes`도 강제 병합입니다. [디스크 사용량 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/disk-usage)에 따라 쓰기가 끝난 인덱스에서만 검토하세요. 쓰기가 계속되면 먼저 자연 병합 진행 상황과 디스크 여유를 확인하세요.
+`only_expunge_deletes`도 강제 병합입니다. [디스크 사용량 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/disk-usage)에 따라 쓰기가 끝난 index에서만 검토하세요. 쓰기가 계속되면 먼저 자연 병합 진행 상황과 디스크 여유를 확인하세요.
 
 ## 판단 기준
 
@@ -260,8 +260,8 @@ flowchart TD
 | 상황 | 권장 |
 | --- | --- |
 | 로그, 메트릭 data stream | ILM에서 rollover 뒤 warm phase `forcemerge`, 또는 searchable snapshot action의 기본 force merge. hot phase에서 수동으로 하지 않는다 |
-| 업데이트가 잦은 인덱스 | 쓰기 중에는 자연 병합과 삭제 문서 추이를 확인하고, 쓰기가 끝난 뒤에만 강제 병합을 검토 |
-| 처음 대량 적재 후 검색만 하는 인덱스(kNN 포함) | 검색이 없어도 될 때만 새로 고침을 끄고 원본을 다시 적재할 수 있을 때만 일시적으로 복제본을 0으로 설정. [적재 후 설정 복구](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)와 사본 할당을 확인한 뒤 필요할 때만 병합 |
+| 업데이트가 잦은 index | 쓰기 중에는 자연 병합과 삭제 문서 추이를 확인하고, 쓰기가 끝난 뒤에만 강제 병합을 검토 |
+| 처음 대량 적재 후 검색만 하는 index(kNN 포함) | 검색이 없어도 될 때만 새로 고침을 끄고 원본을 다시 적재할 수 있을 때만 일시적으로 복제본을 0으로 설정. [적재 후 설정 복구](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)와 사본 할당을 확인한 뒤 필요할 때만 병합 |
 | 디스크 사용률이 이미 높은 노드 | force merge 전에 여유 공간부터 계산. merge는 flood stage 근처에서 새로 시작하지 않으므로 merge가 밀리기 시작하면 indexing도 같이 느려진다 |
 | merge 때문에 indexing이 느린지 의심될 때 | `indexing.throttle_time_in_millis`, `merges.current`, `merges.total_throttled_time_in_millis`를 같이 본다. refresh 주기를 늘리고 bulk 크기를 조정하는 것부터 해 본다 |
 

@@ -70,7 +70,7 @@ related:
 <aside id="key-takeaway" data-next="기안자와 대리 결재자의 직원 번호를 대조하고 권한의 적용 기간과 사업장이 겹치는지 확인하세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**대리 결재를 맡기기 전에 기안자와 대리 승인자가 같은 사람인지 확인하세요.**
+**두 계정으로 결재했어도 실제 사용자가 두 명인지 별도로 확인하세요.**
 
 실습에서는 한 사람이 두 계정에 나눠 가진 권한을 계정별 검사에서 찾지 못했습니다.
 

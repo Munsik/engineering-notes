@@ -151,7 +151,7 @@ scope는 Classic(`alerting`)과 Universal Alerting(`alerting_v2`)에 따로 줍�
 | `zeta` | 09:26에서 09:29, 09:30에 닫힘. 모두 window 안 | active 알림 없음. 09:30에 inactive 알림을 세 policy가 모두 보냄 |
 | `theta` | 09:27에서 09:35, 09:36에 닫힘. window가 끝난 뒤에도 열려 있음 | window가 끝난 09:33에 active 알림을 세 policy가 모두 보냄. 09:36에 inactive 알림 |
 
-`theta`처럼 window가 끝날 때까지 열려 있는 alert는 window가 끝난 뒤 첫 실행에서 알렸습니다. 문제가 점검 뒤에도 남아 있으면 바로 알 수 있습니다.
+이번 실험에서 `theta`는 점검 종료 뒤 첫 실행 때 통지됐습니다. 실제 수신 시각은 실행 주기와 전송 지연을 포함해 별도로 확인하세요.
 
 `zeta`는 window 안에서 열리고 닫혔습니다. active 알림은 4번 모두 건너뛰었는데, inactive 알림은 window가 아직 남아 있던 09:30에 나갔습니다. 받은 payload에는 서비스 이름이 없었습니다. Group 단위 policy의 `groupKey`는 `{"data.service.name": null}`이었고, Alert 단위 policy에는 `groupHash`만 있었습니다. 회복 event에는 `data`가 비어 있어서, `data.service.name`으로 쓴 scope KQL에 걸리지 않은 것으로 봅니다. 회복 event에도 `group_hash`는 남아 있으므로, scope KQL에 `group_hash`를 넣어 다시 돌려 봤습니다.
 
@@ -283,9 +283,9 @@ V2를 명시한 두 구간에서 시작 약 5초 뒤 발송된 건은 직전 규
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**점검 중 멈출 통지의 범위와 종료 시각을 먼저 정하세요.**
+**점검이 끝난 뒤에도 열려 있는 경보가 언제 통지되는지 직접 시험하세요.**
 
-점검이 끝나도 계속 열려 있는 경보는 새로 발생한 경보와 통지 조건이 다를 수 있습니다. 수신자가 다시 알림을 받는지 시험하고 공백이 남으면 별도 인계를 잡으세요.
+Universal Alerting 실험에서는 점검 중 열린 `theta`가 종료 후 첫 실행인 09:33에도 활성 상태여서 통지가 왔습니다. Classic Alerting은 점검 중 발생한 경보의 회복을 종료 뒤에도 알리지 않습니다. 기존 경보와 새 경보를 따로 시험해 수신 기록이 없는 구간은 직접 인계하세요.
 
 </aside>
 
@@ -293,7 +293,7 @@ V2를 명시한 두 구간에서 시작 약 5초 뒤 발송된 건은 직전 규
 
 | 상황 | 고르는 방법 | 이유 |
 | --- | --- | --- |
-| 배포나 점검처럼 시작과 끝이 정해져 있다 | maintenance window. scope KQL로 대상만 | 끝나면 풀리고, 끝날 때 열려 있는 alert는 바로 알립니다. window 안에서 닫힌 alert의 회복 알림은 `data` 필드만 쓴 scope로는 멈추지 않으니 `group_hash`도 넣습니다 |
+| 배포나 점검처럼 시작과 끝이 정해져 있다 | maintenance window. scope KQL로 대상만 | 종료 후 첫 실행에 `theta` 통지를 확인했습니다. 점검 중 회복한 경보는 `data` 필드만 쓴 경우와 `group_hash`를 포함한 경우를 나눠 시험하세요. |
 | 누군가 이미 보고 있다는 것을 알리고 반복 알림만 끄고 싶다 | acknowledge | alert 하나에만 걸립니다. 만료가 없으니 잊은 ack를 찾는 query를 함께 둡니다 |
 | 알고 있는 문제라 몇 시간만 조용히 하고 싶다 | alert snooze, 시간을 정해서 | `expiry`가 기록되고 저절로 풀립니다. Indefinitely는 쓰지 않고, 썼다면 위 query로 찾습니다 |
 | 받는 쪽(메신저, 티켓 시스템)이 점검 중이다 | action policy snooze | 그 경로만 멈춥니다. 기록이 남지 않으니 언제 왜 멈췄는지 따로 적어 둡니다 |

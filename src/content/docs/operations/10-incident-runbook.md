@@ -150,9 +150,9 @@ curl -k -u recovery-admin https://<그 노드>:9200/_cluster/health
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**첫 대응에서는 서비스 영향을 확인하고 재시작으로 사라질 증거를 확보하세요.**
+**재시작 전에 실패한 요청의 시각과 응답, 실행 중인 task와 hot threads를 남기세요.**
 
-진행 중인 task와 hot threads는 나중에 같은 상태로 보기 어렵습니다. 긴급 완화가 필요하면 확보한 범위를 적고 조치 뒤 같은 요청의 성공 여부를 확인하세요.
+재시작 뒤에는 같은 상태를 재구성하기 어렵습니다. 복구가 급하면 수집하지 못한 항목을 적고 조치 뒤 같은 요청을 다시 보내세요.
 
 </aside>
 

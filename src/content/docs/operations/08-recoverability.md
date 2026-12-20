@@ -202,9 +202,9 @@ PUT _cluster/settings
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**복구 가능성은 실제 복원한 시점과 걸린 시간으로 판정하세요.**
+**삭제가 replica까지 반영됐다면 삭제 전 snapshot에서 복구를 시험하세요.**
 
-Replica가 있어도 과거 데이터를 되돌려야 하는 사고는 남습니다. 복원 시험에서 손실 허용치를 넘으면 snapshot 주기를, 업무 재개가 늦으면 복구 절차를 다시 검토하세요.
+별도 환경에 복원해 지운 문서가 실제로 돌아왔는지 확인하세요. 복원 시점이 너무 오래됐다면 snapshot 주기를, 업무 재개가 늦으면 복구 절차를 다시 검토하세요.
 
 </aside>
 

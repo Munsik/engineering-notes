@@ -215,9 +215,9 @@ Elasticsearch 9.6.0에 BGE-M3 1,024차원과 EmbeddingGemma-2 270M 768차원을 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**임베딩 모델은 문서와 질의를 한 쌍으로 교체하세요.**
+**벡터 차원이 같아도 질의 모델만 교체하지 마세요.**
 
-차원이 같아도 서로 다른 모델을 섞으면 오류 없이 순위가 바뀔 수 있습니다. 별도 index에서 고정 질문의 순위를 비교하고 핵심 결과가 밀리면 alias 전환을 미루세요.
+서로 다른 모델의 벡터를 섞으면 오류 없이 순위가 달라질 수 있습니다. 별도 index에 새 모델로 문서를 다시 임베딩하고 같은 질문으로 순위를 비교하세요. 필수 결과가 밀리면 alias 전환을 미루세요.
 
 </aside>
 

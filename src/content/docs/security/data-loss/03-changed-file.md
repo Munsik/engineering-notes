@@ -70,7 +70,7 @@ related:
 <aside id="key-takeaway" data-next="발송할 사본의 내용과 수신처, 전송 시각을 승인서와 맞춰 보세요." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**반출 승인서에 검토한 파일의 버전을 남기세요.**
+**파일 이름만 같다면 발송을 보류하고 대기 중인 사본과 승인한 버전을 대조하세요.**
 
 실습에서 이름을 그대로 둔 수정본은 이름 검사를 통과했고, 이름만 바꾼 원본은 거절됐습니다.
 

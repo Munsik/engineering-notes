@@ -116,7 +116,7 @@ sidebar:
 
 9.6.0의 [기본 설정](https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/StringColumnOptions.java#L112)에서 사전에 담을 문자열 바이트의 상한은 512 KiB입니다. [채택 조건](https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/DictionaryPolicy.java#L61-L87)은 두 가지입니다. 사전이 값의 90% 이상을 설명해야 하고, 사전의 문자열 바이트가 열의 값 바이트 합계의 20% 이하여야 합니다. 값의 종류가 적은 필드에서 절감 폭이 컸다는 관측과 일치하지만, 필드별로 어떤 인코딩을 골랐는지 직접 추적하지는 않았습니다.
 
-[코덱 선택 코드](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/codec/columnar/ColumnarDocValuesFormatSelector.java#L58-L61)는 columnar 모드와 **인덱스를 만든 버전**을 확인합니다. 9.5 때 만든 인덱스를 9.6에서 강제 병합하는 것만으로는 생성 버전 조건을 충족하지 않습니다. 데이터 스트림이라면 롤오버 뒤 새 인덱스를 따로 측정하세요. 업그레이드 전후를 같은 인덱스에서 비교한 실측은 없습니다. 9.6의 columnar는 기술 미리 보기 단계입니다.
+[코덱 선택 코드](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/codec/columnar/ColumnarDocValuesFormatSelector.java#L58-L61)는 columnar 모드와 **index를 만든 버전**을 확인합니다. 9.5 때 만든 index를 9.6에서 강제 병합하는 것만으로는 생성 버전 조건을 충족하지 않습니다. 데이터 스트림이라면 rollover 뒤 새 index를 따로 측정하세요. 업그레이드 전후를 같은 index에서 비교한 실측은 없습니다. 9.6의 columnar는 기술 미리 보기 단계입니다.
 
 ### 어디가 줄었나: `_disk_usage`
 
@@ -296,7 +296,7 @@ POST logs-nginx.access-default/_rollover
 
 **저장 비용을 추산할 때는 현재 설정을 기준선으로 다시 재세요.**
 
-`base`에서 logsdb로 바꿨을 때 `std` 대비 64.8%, `std-bc` 대비 44.8% 줄었습니다. 먼저 지금 쓰는 인덱스의 codec과 문서당 바이트를 확인하세요. 복원한 배열의 순서나 값이 달라져 소비자가 오작동하면 크기가 줄어도 전환을 보류하세요.
+`base`에서 logsdb로 바꿨을 때 `std` 대비 64.8%, `std-bc` 대비 44.8% 줄었습니다. 먼저 지금 쓰는 index의 codec과 문서당 바이트를 확인하세요. 복원한 배열의 순서나 값이 달라져 소비자가 오작동하면 크기가 줄어도 전환을 보류하세요.
 
 </aside>
 

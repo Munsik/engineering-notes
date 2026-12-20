@@ -39,7 +39,7 @@ sidebar:
 
 두 회차의 상태와 건수가 같았습니다. **미할당 수가 둘 다 1**이어도 결과가 다릅니다. [index별 health](https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status)에서 활성 primary부터 확인하세요. 503은 0건으로 집계하면 안 됩니다. 재합류와 할당 복원 뒤에는 모두 800건이었습니다. 같은 디스크로 돌아온 경우라 영구 유실을 검증하지는 못했습니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-restart.json) · [환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
-검색이 200을 반환해도 전체 건수인지 확인해야 합니다. [검색 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)는 샤드 실패 시 부분 결과를 돌려줄 수 있습니다. 전수 대조에서는 `allow_partial_search_results=false`와 `track_total_hits: true`를 사용하고, `timed_out`, `_shards.failed`, `hits.total.relation`을 확인하세요. 실패한 조회는 누락 건수 계산에서 제외하고 복구 후 같은 조건으로 다시 실행하세요.
+검색이 200을 반환해도 전체 건수인지 확인해야 합니다. [검색 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)는 shard 실패 시 부분 결과를 돌려줄 수 있습니다. 전수 대조에서는 `allow_partial_search_results=false`와 `track_total_hits: true`를 사용하고, `timed_out`, `_shards.failed`, `hits.total.relation`을 확인하세요. 실패한 조회는 누락 건수 계산에서 제외하고 복구 후 같은 조건으로 다시 실행하세요.
 
 ## 읽는 순서
 
@@ -67,7 +67,9 @@ GET _cluster/allocation/explain
 }
 ```
 
-allocation explain을 index 없이 부르면 할당되지 않은 shard 하나를 골라 설명합니다. 할당되지 않은 shard가 없으면 `There are no unassigned shards in this cluster`와 함께 400이 돌아옵니다. 이때는 클러스터에 문제가 없는 것이니, 할당된 shard의 위치가 궁금하면 위처럼 body에 shard를 지정합니다. 출력이 길면 노드별 결정만 봅니다([Diagnose unassigned shards](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards)).
+[샤드 목록](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards)에서 미할당 행의 `index`, `shard`, `prirep`을 먼저 읽으세요. 위 예시처럼 primary를 조사할 때는 `primary: true`, replica를 조사할 때는 `false`를 씁니다.
+
+allocation explain을 index 없이 부르면 할당되지 않은 shard 하나를 골라 설명합니다. 할당되지 않은 shard가 없으면 `There are no unassigned shards in this cluster`와 함께 400이 돌아옵니다. 이 응답은 미할당 shard가 없다는 뜻입니다. 클러스터의 다른 문제까지 배제할 수는 없습니다. 할당된 shard의 위치가 궁금하면 위처럼 body에 shard를 지정합니다. 출력이 길면 노드별 결정만 봅니다([Diagnose unassigned shards](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards)).
 
 ```console
 GET _cluster/allocation/explain?filter_path=index,shard,primary,current_state,unassigned_info,can_allocate,allocate_explanation,node_allocation_decisions.node_name,node_allocation_decisions.deciders.*
@@ -107,9 +109,9 @@ primary를 가진 노드를 잃고 replica도 없으면 선택지는 아래 순�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**할당되지 않은 shard가 primary인지 replica인지 먼저 구분하세요.**
+**미할당 건수만으로는 조회 영향을 알 수 없습니다. 먼저 shard의 종류를 확인하세요.**
 
-전자는 일부 데이터를 읽지 못할 수 있고 후자는 추가 장애에 취약합니다. 운영자는 allocation explain에 나온 제약을 해소한 뒤 해당 사본이 실제로 할당됐는지 확인하세요.
+`_cat/shards`의 `prirep` 값이 `p`인 미할당 행은 해당 데이터의 조회 실패로 이어질 수 있습니다. `r`만 미할당이면 primary로 조회할 수 있지만 다음 장애에 취약합니다. 추가 정비는 allocation explain에 표시된 제약이 해소되고 shard가 다시 할당될 때까지 미루세요.
 
 </aside>
 

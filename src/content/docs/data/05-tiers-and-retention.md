@@ -116,7 +116,7 @@ partially mounted index는 `store.size`가 0으로 나왔습니다. 데이터는
 
 결과 원본은 [`results/latency.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency.jsonl)에 있습니다.
 
-- 재시작 후 일반 인덱스의 첫 범위 집계도 157ms에서 408ms로 늘었습니다. 이 비교만으로는 재시작 영향에서 캐시 효과만 분리할 수 없습니다.
+- 재시작 후 일반 index의 첫 범위 집계도 157ms에서 408ms로 늘었습니다. 이 비교만으로는 재시작 영향에서 캐시 효과만 분리할 수 없습니다.
 - 부분 마운트에서 100건을 처음 가져오는 데 1,885 / 1,869ms, 반복 중앙값은 104 / 100ms였습니다.
 - [로컬 캐시 통계](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/cache_stats.jsonl)의 회차별 증가량은 쓰기 7회, 115,769,344바이트였습니다. 영역 크기는 16 MiB입니다. 쓰기 횟수만으로 서로 다른 영역 수를 알 수 없습니다.
 - 아래 S3 표는 서버 처리 시간을 사용합니다. 두 표를 빼서 저장소 지연을 추정하지 마세요.
@@ -136,7 +136,7 @@ partially mounted index는 `store.size`가 0으로 나왔습니다. 데이터는
 - 부분 마운트의 첫 100건 조회에서 서버의 `took`은 1,832 / 1,789ms였습니다. 같은 요청을 Kibana 콘솔에서 잰 왕복 시간은 1,886 / 1,854ms였습니다. 로컬 클라이언트와 경로가 달라 저장소만 바꾼 대조 실험은 아닙니다.
 - ECH에서 두 회차 종료 시 누적 쓰기는 7회와 14회, 바이트는 116,895,744와 233,791,488입니다. 차이를 구하면 2회차에 7회, 116,895,744바이트가 늘었습니다. 첫 회차 직전의 카운터는 기록에 없습니다.
 - snapshot은 3.5초, mount는 두 방식 모두 1.3초 안에 끝났습니다.
-- 단일 인덱스 실험입니다. 실제 룰이 여러 인덱스를 훑는다면 평소 조회 기간과 최대 조회 기간에서 각각 처음과 반복 실행을 재세요.
+- 단일 index 실험입니다. 실제 룰이 여러 index를 훑는다면 평소 조회 기간과 최대 조회 기간에서 각각 처음과 반복 실행을 재세요.
 
 ### ILM이 frozen으로 보내는 과정
 
@@ -178,7 +178,7 @@ POST _snapshot/lab-repo/snap-1/_restore?wait_for_completion=true
 ```
 
 `indices`에는 mount된 index 이름이 아니라 `index.store.snapshot.index_name` 값을 넣습니다. ILM이 clone 위에서 force merge했다면 `fm-clone-*` 같은 중간 이름이 들어 있습니다.
-[일반 인덱스로 복원한 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/restore.jsonl)에도 100만 건, 110MB를 복원하는 데 3.2초가 걸렸습니다. 생성과 복원은 별도로 잰 값이며 한 번씩 같았다고 해서 두 작업의 소요 시간이 같다고 볼 수는 없습니다. 복원 중에는 두 인덱스가 공존하므로 대상 티어에 전체 크기만큼 여유 공간을 확보하세요. 일반 인덱스의 문서 수와 조회를 확인하고 마운트한 인덱스를 제거한 뒤에 원본 스냅샷의 다른 사용처와 보관 정책을 확인하세요.
+[일반 index로 복원한 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/restore.jsonl)에도 100만 건, 110MB를 복원하는 데 3.2초가 걸렸습니다. 생성과 복원은 별도로 잰 값이며 한 번씩 같았다고 해서 두 작업의 소요 시간이 같다고 볼 수는 없습니다. 복원 중에는 두 index가 공존하므로 대상 티어에 전체 크기만큼 여유 공간을 확보하세요. 일반 index의 문서 수와 조회를 확인하고 마운트한 index를 제거한 뒤에 원본 스냅샷의 다른 사용처와 보관 정책을 확인하세요.
 
 ## Frozen 데이터를 조회하는 query와 rule
 

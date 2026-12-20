@@ -206,7 +206,7 @@ GET lab-map-dynamic/_mapping/field/host.*
    - `host.name`에 `term`을 쓰면 0건입니다. standard analyzer가 `host`, `00007`로 나눠 저장했기 때문입니다. `host.name.keyword`를 써야 맞습니다.
    - IP는 `ip`로 잡히지 않아 CIDR 조회를 할 수 없습니다.
    - 256자를 넘는 값은 `.keyword`에 들어가지 않아 정확히 일치하는 검색에서 빠집니다.
-2. 실험의 [로그 데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream)은 `logsdb`였고 `host.ip`가 `ip`로 잡혔습니다. 운영 환경에서는 스트림 이름만으로 판단하지 말고 실제 인덱스 모드와 매핑을 확인하세요.
+2. 실험의 [로그 데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream)은 `logsdb`였고 `host.ip`가 `ip`로 잡혔습니다. 운영 환경에서는 스트림 이름만으로 판단하지 말고 실제 index 모드와 매핑을 확인하세요.
 3. [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)는 구 검색에서 원문을 읽어 위치를 확인합니다. [같은 구 검색](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_f.json)에서 문서 10건을 받으면 위 표처럼 차이가 컸지만, 문서 없이 정확한 건수만 구하니 순서대로 0.5ms, 1ms, 1.5ms였습니다. 문서 반환은 20회, 건수 조회는 10회의 중앙값입니다. 자주 쓰는 화면의 반환 건수와 정렬 조건으로 다시 비교하세요.
 
 ### 검색을 위해 mapping에서 정할 것
@@ -417,9 +417,9 @@ A팀만 고르는 `should`는 ID `a` 한 건을 찾았습니다. 두 문서 모�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**`should` 중 하나 이상이 꼭 맞아야 한다면 `minimum_should_match: 1`을 지정하세요.**
+**선택어가 하나도 없는 문서가 섞이면 같은 `bool`의 `filter`와 `minimum_should_match`를 확인하세요.**
 
-같은 `bool`에 `filter`를 넣자 최소 일치 수가 0이 돼 B팀 문서까지 나왔습니다. A팀만 허용한다면 B팀 문서가 빠지는지 확인하세요. 순위만 높이는 조건이라면 필수로 지정하지 마세요.
+시험에서는 `filter`를 추가하자 `should`의 기본 최소 일치 수가 0이 돼 B팀 문서까지 나왔습니다. A팀 조건이 필수라면 `minimum_should_match: 1`을 명시하고 B팀이 빠지는지 확인하세요. 순위만 높이려는 조건은 선택 사항으로 두세요.
 
 </aside>
 

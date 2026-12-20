@@ -179,7 +179,7 @@ PUT _synonyms/lab-syn-b/r2
 
 두 회차 모두 첫 두 요청에서 캐시 적중 횟수가 2에서 3, 4로 늘었습니다. 우회한 검색은 적중 횟수가 4인 채로 기존 문서를 찾았습니다. 이 조건에서는 이전 결과가 캐시에 남아 있었습니다. 얼마나 오래 남는지는 측정하지 않았습니다.
 
-[기본 설정](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)에서 `size: 0` 검색은 캐시 대상이 될 수 있습니다. `now`를 쓰는 질의는 대부분 캐시되지 않습니다. 같은 질의를 캐시 없이 보내 결과를 비교하세요. [분석기 재로딩 안내](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers)에 따라 해당 인덱스의 요청 캐시를 비운 뒤 원래 요청으로 다시 확인하세요.
+[기본 설정](https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache)에서 `size: 0` 검색은 캐시 대상이 될 수 있습니다. `now`를 쓰는 질의는 대부분 캐시되지 않습니다. 같은 질의를 캐시 없이 보내 결과를 비교하세요. [분석기 재로딩 안내](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers)에 따라 해당 index의 요청 캐시를 비운 뒤 원래 요청으로 다시 확인하세요.
 
 ```console
 POST catalog/_cache/clear?request=true
@@ -206,7 +206,7 @@ synonym map은 겹친 position(같은 자리에 token 두 개)을 받지 못합�
 `mixed`에서는 복합명사가 든 rule만 빠졌고, "갤럭시"처럼 나뉘지 않는 단어의 rule은 동작했습니다. 그래서 일부만 동작해 원인을 찾기가 더 어렵습니다.
 `lenient`의 기본값은 `updateable`을 따릅니다. 여기서는 `updateable: true`로 설정했습니다. 분석기가 처리하지 못한 규칙은 응답에 실패로 표시되지 않은 채 빠졌습니다.
 
-[동의어 맵을 만들 때](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker)는 힙 사용량을 확인합니다. [상위 회로 차단기 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings)의 기본값은 `indices.breaker.total.use_real_memory: true`이면 힙의 95%, `false`이면 70%입니다. 한도에 걸리면 `lenient: true`에서는 빈 동의어 맵을 쓰고 오류를 로그에 남깁니다. `false`에서는 해당 인덱스가 red 상태가 됩니다.
+[동의어 맵을 만들 때](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter#synonym-graph-tokenizer-circuit-breaker)는 heap 사용량을 확인합니다. [상위 circuit breaker 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings)의 기본값은 `indices.breaker.total.use_real_memory: true`이면 heap의 95%, `false`이면 70%입니다. 한도에 걸리면 `lenient: true`에서는 빈 동의어 맵을 쓰고 오류를 로그에 남깁니다. `false`에서는 해당 index가 red 상태가 됩니다.
 
 ## lenient: false에서 생기는 시한폭탄
 
@@ -224,8 +224,8 @@ synonym map은 겹친 position(같은 자리에 token 두 개)을 받지 못합�
 잘못된 rule이 set에 저장된 채로 남고, 당장은 아무 일도 없다가 노드 재시작이나 shard 재배치 때 index가 열리지 않습니다. 공식 문서도 `lenient: false`에서 잘못된 rule이 있으면 index를 다시 열 수 없다고 적고 있습니다. 반면 API 문서의 "rule이 잘못되면 오류를 돌려준다"는 문구는 rule 형식 오류를 말하는 것으로 보입니다. analyzer가 처리하지 못하는 rule은 200으로 저장됐습니다(실측).
 
 정리하면 두 설정 모두 위험이 있습니다.
-- `lenient: true`에서는 동의어가 빠져도 인덱스가 열립니다. 그 규칙이 있어야 찾을 수 있는 검색어로 확인하세요.
-- `lenient: false`로 시험했을 때는 잘못된 규칙이 세트에 남아 인덱스를 다시 열 수 없었습니다.
+- `lenient: true`에서는 동의어가 빠져도 index가 열립니다. 그 규칙이 있어야 찾을 수 있는 검색어로 확인하세요.
+- `lenient: false`로 시험했을 때는 잘못된 규칙이 세트에 남아 index를 다시 열 수 없었습니다.
 
 가용성이 우선이면 격리한 환경에서 `lenient: false`로 검증한 뒤 운영에는 `true`로 반영합니다. 필수 동의어가 하나라도 빠지면 안 되는 서비스라면 새 세트로 필수 검색어가 모두 통과할 때까지 변경을 보류하세요. 반영 후에 깨지면 직전 세트로 복구합니다.
 
@@ -332,7 +332,7 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 
 **동의어를 추가할 때는 새로 찾을 표현과 그대로 유지할 질의를 함께 시험하세요.**
 
-규칙을 교체하니 새 표현으로는 문서를 찾았지만 이전 표현으로는 찾지 못했습니다. Nori가 만든 토큰을 확인한 뒤 `size: 0` 검색을 캐시 사용 여부만 바꿔 비교하세요. 캐시를 우회할 때만 결과가 맞으면 해당 인덱스의 요청 캐시를 비우고 다시 조회하세요. 기존 필수 질의가 계속 실패하면 배포를 멈추세요.
+규칙을 교체하니 새 표현으로는 문서를 찾았지만 이전 표현으로는 찾지 못했습니다. Nori가 만든 토큰을 확인한 뒤 `size: 0` 검색을 캐시 사용 여부만 바꿔 비교하세요. 캐시를 우회할 때만 결과가 맞으면 해당 index의 요청 캐시를 비우고 다시 조회하세요. 기존 필수 질의가 계속 실패하면 배포를 멈추세요.
 
 </aside>
 
@@ -345,7 +345,7 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 | search analyzer의 `decompound_mode` | `discard` 또는 `none`. `mixed`는 복합명사 rule이 빠짐 |
 | `lenient` | 검증은 `false`로 진행. 운영에 `true`를 쓰면 reload 뒤에 필수 검색어 확인 |
 | rule 반영 직후 | `_cache/clear?request=true`, `_validate/query?explain`으로 확인 |
-| rule이 수천 개 이상 | 힙 사용량과 상위 회로 차단기 한도 확인. set을 도메인별로 나누고 9.5 이상이면 filter 하나에 여러 set |
+| rule이 수천 개 이상 | heap 사용량과 상위 circuit breaker 한도 확인. set을 도메인별로 나누고 9.5 이상이면 filter 하나에 여러 set |
 | 대량 변경 | `refresh=false`로 넣고 reload 한 번 |
 | 9.4 이하 | set 하나에 rule을 모음. filter를 이어 붙이지 않음 |
 

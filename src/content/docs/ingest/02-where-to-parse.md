@@ -176,9 +176,9 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**파싱 오류가 나면 문서가 처음 달라진 단계부터 찾으세요.**
+**문서가 보이더라도 필수 필드로 검색되지 않으면 적재 검사를 통과시키지 마세요.**
 
-문서 전체가 거부된 경우와 필드만 빠진 경우에는 확인할 기록이 다릅니다. 실패한 입력을 다시 처리한 뒤 대상 필드로 실제 검색이 되는지 확인하세요.
+같은 이벤트의 원문과 변환 결과, 저장된 문서를 차례로 대조하세요. 처음 달라진 단계를 고친 뒤 같은 입력을 다시 넣고 필드 값으로 조회하세요.
 
 </aside>
 

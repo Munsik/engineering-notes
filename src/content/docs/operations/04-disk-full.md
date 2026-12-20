@@ -130,7 +130,7 @@ sizing 단계에서 디스크를 85%까지 쓸 수 있다고 보지 않습니다
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**디스크 부족으로 쓰기가 막히면 공간 확보를 우선하세요.**
+**디스크 부족으로 쓰기가 막혔다면 차단을 해제하기 전에 여유 공간부터 확보하세요.**
 
 다른 노드에도 여유가 없으면 shard를 옮기기 어렵습니다. 이동과 high watermark 아래로의 회복을 확인한 뒤에도 쓰기가 실패할 때 남은 차단 설정을 조사하세요.
 

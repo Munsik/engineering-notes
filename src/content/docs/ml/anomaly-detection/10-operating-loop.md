@@ -24,7 +24,7 @@ sidebar:
 - 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. Agent Builder로 job을 만드는 기능은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 직접 실행했고, 만든 job과 datafeed는 확인 뒤 지웠습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 미판정 경보가 포함된 정탐 비율 계산도 두 차례 확인했습니다.
 
-이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 조사 결과를 집계하는 쿼리만 실행해서는 탐지 작업의 실행 가능 여부를 확인할 수 없습니다. (2026-12-19)
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 조사 결과를 집계하는 query만 실행해서는 탐지 작업의 실행 가능 여부를 확인할 수 없습니다. (2026-12-19)
 :::
 
 [핵심 판단](#key-takeaway)
@@ -292,7 +292,7 @@ Elastic Stack 9.6부터 Agent Builder에서 대화로 anomaly detection job을 �
 
 예를 들어 호스트별 CPU 급증을 찾고 싶다면 이렇게 요청할 수 있습니다.
 
-> `metrics-system.cpu-*`에서 호스트별로 CPU 사용률이 평소보다 높았던 구간을 찾고 싶습니다. 먼저 과거 데이터로 시험할 설정을 보여 주세요. 기존 인덱스와 작업은 변경하지 말고, 실시간 전환과 시험 작업 삭제는 각각 확인을 받아 주세요.
+> `metrics-system.cpu-*`에서 호스트별로 CPU 사용률이 평소보다 높았던 구간을 찾고 싶습니다. 먼저 과거 데이터로 시험할 설정을 보여 주세요. 기존 index와 작업은 변경하지 말고, 실시간 전환과 시험 작업 삭제는 각각 확인을 받아 주세요.
 
 과거 구간에 이상이 잘 보이더라도 지금 데이터가 들어오지 않으면 실시간 감시를 시작할 이유가 없습니다. 저는 세 번에 나눠 판단합니다.
 

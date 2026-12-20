@@ -168,9 +168,9 @@ Agent는 대표 시험 서버에서 integration을 켜기 전후의 CPU, 메모�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**수집기 자원은 평상시 처리량과 장애 중 쌓일 양을 따로 계산하세요.**
+**수집 비용을 비교할 때는 같은 건수를 처리하는 데 쓴 CPU 시간을 재세요.**
 
-같은 16,000건을 보냈을 때 `throughput`은 `balanced`보다 평균 CPU 사용률이 높았지만 총 CPU 시간은 적게 썼습니다. 업무 지연과 큐 증가량을 함께 보고, 장애 시험에서 큐가 예상보다 빨리 차면 직렬화한 바이트 수로 저장 용량을 다시 계산하세요.
+평균 CPU 사용률이 높아도 같은 건수를 더 빨리 처리하면 총 CPU 시간은 줄 수 있습니다. 16,000건을 처리한 두 회차 모두 `throughput`이 `balanced`보다 CPU 시간을 적게 썼습니다. 같은 건수에 쓴 CPU 시간과 업무 지연을 비교하고, 중단에 대비한 디스크 용량은 큐에 실제 쌓인 바이트로 계산하세요.
 
 </aside>
 

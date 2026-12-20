@@ -46,7 +46,7 @@ index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_
 | 20,000 | 547.0 KiB | 20,017 KiB | 1,202ms | 640ms |
 | 50,000 | 1,367.3 KiB | 50,017 KiB | 2,764ms | 1,932ms |
 
-- [9.5.5 계산식](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/index/IndexService.java#L368-L374)은 전체 매퍼 수에 1,024바이트를 곱합니다. [다섯 입력의 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/results/exp_a_field_count.json)는 모두 숫자 필드 수에 17을 더한 값과 같은 KiB 증가량을 보였습니다. 예를 들어 숫자 필드 100개에서 증가량은 117 KiB입니다. 원본만으로 추가 17개의 구성을 확정할 수 없습니다. 이 값은 실제 힙 사용량을 측정한 결과가 아닙니다.
+- [9.5.5 계산식](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/index/IndexService.java#L368-L374)은 전체 매퍼 수에 1,024바이트를 곱합니다. [다섯 입력의 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/results/exp_a_field_count.json)는 모두 숫자 필드 수에 17을 더한 값과 같은 KiB 증가량을 보였습니다. 예를 들어 숫자 필드 100개에서 증가량은 117 KiB입니다. 원본만으로 추가 17개의 구성을 확정할 수 없습니다. 이 값은 실제 heap 사용량을 측정한 결과가 아닙니다.
 - 이 추정은 **index 하나마다** 붙습니다. 같은 기준으로 계산하면 필드 5만 개짜리 backing index가 data node에 300개 있을 때 추정치만 약 14 GiB입니다. 실제 heap이 정확히 이만큼인지는 이 실험으로 확인하지 않았습니다.
 - 첫 쓰기에 mapping 갱신이 포함됩니다. 두 요청의 시간 차이에는 초기화와 refresh 비용도 섞이고 단일 노드라 노드 간 전파는 빠집니다.
 
@@ -54,9 +54,9 @@ index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_
 
 ### 한도를 올리기 전에 확인할 것
 
-필드 수가 많은 인덱스에서 메모리 부족과 병합이 같은 시각에 발생하더라도 시각만으로 원인을 단정할 수 없습니다. 노드별로 필드 수와 세그먼트 수, 힙 사용량을 같은 구간에 기록하고 입력 구조를 바꾼 뒤 다시 비교하세요.
+필드 수가 많은 index에서 메모리 부족과 병합이 같은 시각에 발생하더라도 시각만으로 원인을 단정할 수 없습니다. 노드별로 필드 수와 segment 수, heap 사용량을 같은 구간에 기록하고 입력 구조를 바꾼 뒤 다시 비교하세요.
 
-[UUID를 키로 사용한 합성 실험](https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/results/exp_c_uuid_keys.json)에서 logsdb는 2,000건을 모두 받았지만 마지막 문서의 키를 찾는 쿼리는 0건이었습니다. 한도 변경을 검토할 때는 첫 문서와 마지막 문서에 모두 검색 가능한 키가 남았는지 확인하세요.
+[UUID를 키로 사용한 합성 실험](https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/results/exp_c_uuid_keys.json)에서 logsdb는 2,000건을 모두 받았지만 마지막 문서의 키를 찾는 query는 0건이었습니다. 한도 변경을 검토할 때는 첫 문서와 마지막 문서에 모두 검색 가능한 키가 남았는지 확인하세요.
 
 ## 한도를 넘으면 생기는 일
 
@@ -121,7 +121,7 @@ index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_
 
 integration을 업그레이드하면 template이 바뀌고, 다음 backing index부터 새 mapping이 적용됩니다. 어떤 필드의 타입이 바뀌면 같은 data stream 안에서 backing index끼리 타입이 달라집니다.
 
-- 같은 필드가 기존 인덱스에서는 `keyword`, 새 인덱스에서는 `long`이라면 두 인덱스를 함께 조회하는 집계와 정렬을 각각 시험하세요.
+- 같은 필드가 기존 index에서는 `keyword`, 새 index에서는 `long`이라면 두 index를 함께 조회하는 집계와 정렬을 각각 시험하세요.
 - 새 타입에 맞지 않는 값을 넣어 응답을 확인하세요. 실패 저장소가 켜져 있다면 그쪽도 조회하고, `ignore_malformed`가 적용됐다면 저장된 문서의 `_ignored`를 확인합니다.
 - 필드가 한도에 가까운 data stream은 새 template의 필드가 더해지면서 업그레이드가 실패할 수 있습니다.
 

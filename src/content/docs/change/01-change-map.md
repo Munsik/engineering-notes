@@ -164,9 +164,9 @@ audit logging은 구독 조건이 있습니다. 적용 등급은 [subscription �
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**변경 대상을 정할 때 복구에 쓸 원본도 지정하세요.**
+**클러스터 설정만으로는 Kibana dashboard를 복구할 수 없습니다.**
 
-클러스터 설정과 Kibana 객체는 되돌리는 절차가 다릅니다. 운영자가 원본으로 시험 복구를 마치지 못했다면 되돌리기 어려운 변경은 미루세요.
+Kibana에서 [저장된 객체](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects)를 관련 data view와 함께 내보내세요. 시험 환경에서 다시 가져온 뒤 같은 데이터가 보일 때까지 변경을 미루세요.
 
 </aside>
 

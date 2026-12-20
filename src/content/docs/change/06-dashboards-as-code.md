@@ -81,7 +81,7 @@ integration이 설치한 managed dashboard는 코드로 관리하지 않습니�
 
 공식 문서는 Terraform 리소스가 처음부터 코드로 작성하는 dashboard에 적합하고, 이미 있는 dashboard를 가져오는 데는 적합하지 않다고 설명합니다([Automate with Terraform](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code#dashboards-as-code-terraform)). 분석가가 UI에서 만들고 운영팀이 배포하는 흐름이라면 API 직접 호출이 맞습니다. 아래 내용은 API 직접 호출을 기준으로 합니다.
 
-배포 가능 시간을 정할 때는 대상 대시보드 수를 맞춘 환경에서 Terraform의 `plan` 소요 시간을 재세요. 상태를 새로 읽는 단계가 오래 걸린다면 그 시간도 작업 창에 포함합니다.
+배포 가능 시간을 정할 때는 대상 dashboard 수를 맞춘 환경에서 Terraform의 `plan` 소요 시간을 재세요. 상태를 새로 읽는 단계가 오래 걸린다면 그 시간도 작업 창에 포함합니다.
 
 ## 저장소 구조
 
@@ -266,7 +266,7 @@ drift를 발견했을 때의 정책은 미리 정합니다([01의 UI 변경 정�
 | UI 변경 금지 | 다음 배포로 덮어씀. 변경한 사람에게 PR로 다시 올리도록 안내 | 운영 space의 Dashboard 권한을 읽기로, dashboard에 `write_restricted` 접근 모드 |
 | UI 변경 되가져오기 | export해서 PR을 자동으로 만들고 리뷰 | drift 검사를 배포 직전에도 실행해서, 되가져오지 않은 변경이 있으면 배포를 멈춤 |
 
-예를 들어 두 대시보드를 함께 배포하면 한쪽의 UI 수정이 다른 쪽의 변경과 함께 덮일 수 있습니다. 배포 직전에 대상 전체와 승인된 정의의 차이를 확인하세요.
+예를 들어 두 dashboard를 함께 배포하면 한쪽의 UI 수정이 다른 쪽의 변경과 함께 덮일 수 있습니다. 배포 직전에 대상 전체와 승인된 정의의 차이를 확인하세요.
 
 ## 운영 중 주의할 점
 
@@ -290,9 +290,9 @@ Kibana 9.6.0에서 API 키로 배포했을 때 기본 `access_control`을 명시
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**운영 dashboard가 검토한 버전과 같은지 배포 후 다시 확인하세요.**
+**운영 환경에만 있는 문서가 배포한 dashboard에 나타나는지 확인하세요.**
 
-화면이 열려도 data view가 다른 환경을 가리킬 수 있습니다. 배포 담당자는 기준 문서가 보이는지 확인하고 차이가 나면 참조 ID와 Git 변경분을 대조하세요.
+문서 ID와 시각으로 조회하세요. 화면이 열려도 문서가 보이지 않으면 dashboard가 참조하는 data view ID와 Git에 기록한 변경분을 대조하세요.
 
 </aside>
 
