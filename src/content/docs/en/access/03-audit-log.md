@@ -1,7 +1,7 @@
 ---
 title: "Tracing data access with Elasticsearch and Kibana audit logs"
 description: "Run a test search and a permission change, then compare both audit logs. Check what sensitive data a request body could expose before logging it."
-translatedFrom: a8d791ca56cbc45c51bd972a6ba6811e18ed8270
+translatedFrom: f74745bf711cb6a45badfd7096e38c4917b37d46
 sidebar:
   label: 03. Audit logs
   order: 3
@@ -18,17 +18,18 @@ The earlier query labeled expanded rows as events. It now reports matching rows 
 :::
 
 :::note[Scope]
-- Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026. How to enable it changed in 9.5, so both are described.
-- On Elastic Cloud Hosted 9.5.5 I enabled Elasticsearch auditing only. The original raw events are unavailable, so the examples below cannot establish volumes or proportions. I tested the revised aggregations with synthetic events on 9.6.0. The [current queries](https://github.com/Munsik/engineering-notes/blob/main/labs/access/03-audit-log.console) use the ECH collection path.
+- Checked December 20, 2026. Audit logging is generally available for Elasticsearch and Kibana 9.6 on self-managed deployments and Elastic Cloud Hosted (ECH). The default is `false` in both [Elasticsearch](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/auding-settings) and [Kibana](https://www.elastic.co/docs/reference/kibana/configuration-reference/security-settings). Enable each separately.
+- [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs) for performance analysis is in preview from Stack 9.4 and unavailable on Serverless. The experiments here use audit events.
+- The 9.5.5 ECH lab used Elasticsearch auditing only. The original raw events are unavailable, so the examples below cannot establish volumes or proportions. I tested the revised aggregations with synthetic events on 9.6.0. The [current queries](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/03-audit-log.console) use the ECH collection path.
 
-The [self-managed matrix](https://www.elastic.co/subscriptions) excludes both Elasticsearch and Kibana audit logging from Basic. For ECH, check the [deployment steps](https://www.elastic.co/docs/deploy-manage/security/logging-configuration/enabling-audit-logs) and your subscription.
+The [self-managed matrix](https://www.elastic.co/subscriptions) excludes both Elasticsearch and Kibana audit logging from Basic. The [ECH matrix](https://www.elastic.co/subscriptions/cloud) does not name a minimum tier for these two features. Verify eligibility for your deployment using the [deployment steps](https://www.elastic.co/docs/deploy-manage/security/logging-configuration/enabling-audit-logs) and your subscription.
 :::
 
 [Key takeaway](#key-takeaway)
 
 ## Elasticsearch audit and Kibana audit
 
-The two are enabled separately and recorded separately.
+Use the event lists below to choose which actions to collect. Some events require explicit configuration.
 
 | | Elasticsearch audit | Kibana audit |
 | --- | --- | --- |
@@ -57,7 +58,7 @@ PUT _cluster/settings
 }
 ```
 
-On ECH, add `xpack.security.audit.enabled: true` to the Elasticsearch and Kibana user settings on the deployment edit page of the Cloud console. A plan change runs, and audit logs go to the monitoring deployment you set as the deployment's logging destination ([Enable audit logging](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/enabling-audit-logs)). The order is: prepare the monitoring deployment, configure logs and metrics shipping, then turn on audit.
+On ECH, add `xpack.security.audit.enabled: true` to the Elasticsearch and Kibana user settings on the deployment edit page of the Cloud console. A plan change runs, and audit logs go to the monitoring deployment you set as the deployment's logging destination ([Enable audit logging](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/enabling-audit-logs)). Prepare the monitoring deployment and configure log shipping before enabling auditing.
 
 In the ECH 9.5.5 lab I used the same deployment as the logging destination. In production, consider a separate monitoring deployment with independent deletion privileges. If no events arrive, check auditing and log shipping separately, then look for `event.dataset: elasticsearch.audit` at the destination.
 
@@ -91,9 +92,11 @@ In [two single-node 9.6.0 trial runs](https://github.com/Munsik/engineering-note
 
 ### Request bodies
 
+The Elasticsearch setting `xpack.security.audit.logfile.events.emit_request_body` defaults to `false`.
+
 To capture the body of an authenticated REST request, follow the [HTTP request body audit procedure](https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/auditing-http-request-bodies). Add `authentication_success` to the existing include list and set `xpack.security.audit.logfile.events.emit_request_body: true`. The event is absent from the default list. The body does not show which documents came back.
 
-- The search terms themselves may be personal data. The official documentation warns that sensitive data can be recorded in plain text in request bodies (passwords in security APIs are filtered). Restrict access to the audit log as tightly as to the data itself.
+- The search terms themselves may be personal data. The official documentation warns that sensitive data can be recorded in plain text in request bodies. Restrict access to the audit log as tightly as to the data itself.
 - Test exposure and added storage with synthetic requests. An index and action filter cannot protect a sensitive payload if those fields are absent from the authentication event.
 
 ## Where to keep it and for how long
@@ -101,8 +104,8 @@ To capture the body of an authenticated REST request, follow the [HTTP request b
 | Item | Recommended setup |
 | --- | --- |
 | Location | A separate monitoring cluster or SIEM, not the production cluster, so production admins cannot delete their own trail |
-| Collection | Self-managed: collect the audit log files with the Elasticsearch integration in Elastic Agent. ECH: sent automatically to the logging destination deployment |
-| Retention | ILM matching internal rules and legal requirements (for example, how long access records must be kept). Older records move to the frozen tier with searchable snapshots, cheaper and still searchable |
+| Collection | Use the Elasticsearch integration in Elastic Agent on self-managed nodes. For ECH, enable shipping and verify delivery at the destination. |
+| Retention | Set a retention period with the audit team. Test retrieval and expiry on a sample before relying on the policy. |
 | Access | Read only for the auditor role. Not for operator roles |
 | Integrity | Snapshots in a separate repository, and no delete privilege on the audit indices even for auditors |
 
@@ -125,7 +128,7 @@ The integration changes the fields of the original audit event like this:
 | `action` (transport action name) | `elasticsearch.audit.action` | For example `cluster:admin/xpack/security/role/put` |
 | `request.id` | `elasticsearch.audit.request.id` | Ties events from the same request together |
 | The user being changed (`put.user.name`, `change.disable.user.name`, and so on) | `user.name` | Not the person who made the change |
-| The change details under `put` | Removed | The raw event stays in `message` |
+| Details under `put` | Object removed | Check the ingested `message` or the retained source for the original record. |
 
 ```sql
 // Estimate distinct IDs in grant events for matching indices over seven days, including writes
@@ -151,7 +154,7 @@ FROM logs-elasticsearch.audit-*
 | SORT @timestamp DESC
 ```
 
-[Starting in 9.6](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events), `xpack.security.audit.logfile.events.emit_security_config_change_actor` controls actor attribution. In both 9.6.0 trials the raw `put_role` event omitted `user.name` under the default and explicit `false`. Only `true` recorded the acting account. All three conditions identified the target in `put.role.name`.
+[Starting in 9.6](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events), `xpack.security.audit.logfile.events.emit_security_config_change_actor` controls actor attribution. In [both 9.6.0 trials](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/correlation) the raw `put_role` event omitted `user.name` under the default and explicit `false`. Only `true` recorded the acting account. All three conditions identified the target in `put.role.name`.
 
 The query below assumes attribution is off and the pipeline maps a user change target to `user.name`. Compare a raw record with its ingested copy to locate the actor and target. Look for the acting account in `access_granted` with the same `request.id`. A missing ID or several candidates leaves attribution unresolved.
 
@@ -218,5 +221,5 @@ A search returning no hits and one returning a single document each generated tw
 | Default events | Check volume by account. Test that exclusions preserve the records needed for investigations. |
 | Request bodies | Only when you must audit search terms. If on, restrict access to the audit log as tightly as to the data |
 | Location | Separate from the production cluster |
-| Retention | ILM for the required period, frozen tier for older data |
+| Retention | Set a retention period with the audit team. Test retrieval and expiry on a sample before relying on the policy. |
 | Audit questions | Accessors, permission changes and authentication failures prepared as queries and rules |

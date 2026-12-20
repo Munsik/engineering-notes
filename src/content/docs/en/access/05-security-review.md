@@ -1,7 +1,7 @@
 ---
 title: "Evidence for an Elastic Stack security review"
 description: "Pair each review question with a configuration and a record showing how it works. For external AI services, document what data leaves and where it is processed."
-translatedFrom: f2bc2f118e6424d46fcb7e84dc95345973c52f3e
+translatedFrom: f74745bf711cb6a45badfd7096e38c4917b37d46
 sidebar:
   label: 05. Security review
   order: 5
@@ -10,11 +10,9 @@ sidebar:
 A reviewer asks which fields reach an external AI service. You brought a screenshot of the authentication settings. Which questions can it answer, and which require a record of the outgoing request?
 
 :::note[Scope]
-- Elasticsearch and Kibana 9.x, self-managed and Elastic Cloud Hosted (ECH). Official documentation rechecked in November 2026.
-- For the current list of certifications and compliance attestations (ISO 27001, SOC 2 and others), check Elastic's [Trust Center](https://www.elastic.co/trust). This article covers technical settings only.
-- "Evidence" in the tables means settings and screens the customer can check directly. Items that need contract or legal review are marked as such.
+Checked December 20, 2026 for self-managed Stack 9.6 and Elastic Cloud Hosted (ECH). The tables illustrate a review process. Check the service and period covered by [assurance reports](https://www.elastic.co/trust). Technical tests alone cannot establish compliance or contractual commitments on processing locations.
 
-[Test environment for privilege and request checks](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
+Role-based access control and Kibana spaces start at [Basic for self-managed deployments](https://www.elastic.co/subscriptions) and [Standard for ECH](https://www.elastic.co/subscriptions/cloud). Both matrices list SAML single sign-on and document- and field-level security under Platinum and Enterprise, and Elastic Inference Service (EIS) under Enterprise. The [9.6.0 trial replay](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review) covers local access controls only.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -28,74 +26,47 @@ flowchart LR
   C --> D["Remediation and schedule<br/>what is not in place yet"]
 ```
 
-The first thing to submit is the architecture and data flow: data sources, ingest path (Agent, Kafka, Logstash), storage location, user access path, and every outbound connection (EIS, external LLMs, alert webhooks) on one page. Half the review questions come from that diagram.
+Trace data from ingestion to storage, user access and outbound transfers. For each step, pair the action under review with its setting and a record of the same action being tested. Assign an owner and a date to revisit any gap.
 
 ## Authentication and accounts
 
-| Question | Answer | Evidence |
+| Question | Setting | Supporting record |
 | --- | --- | --- |
-| Does it integrate with corporate SSO? | SAML, OIDC, LDAP, Active Directory and Kerberos realms are supported | Realm settings, login page |
-| Are accounts personal, or are there shared accounts? | Users log in with personal SSO accounts. The built-in `elastic` admin account is for emergencies only, with its password kept in a vault | Role mapping list, records of built-in account use (audit) |
-| Password policy | With SSO, the corporate policy applies as is. For native realm users only some settings, such as minimum length, are available | Realm settings |
-| Handling dormant accounts | Follows account cleanup on the SSO side. API keys have expiration and periodic review | [04](../04-api-keys/) |
-| Session timeout | Kibana `xpack.security.session.idleTimeout` and `lifespan` | kibana.yml or ECH user settings |
+| Can you identify individuals? | [Authentication realms](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/authentication-realms) and [group mappings](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/mapping-users-groups-to-roles) | Compare personal sign-ins and assigned roles after a transfer |
+| Who manages shared accounts and dormant keys? | Account inventory and expiry policy | Emergency account history and [rejection of a retired key](../04-api-keys/) |
+| When does a session end? | `idleTimeout` and `lifespan` in [Kibana session settings](https://www.elastic.co/docs/reference/kibana/configuration-reference/security-settings) | Separate reauthentication tests for idle time and total lifetime |
 
 ## Authorization
 
-| Question | Answer | Evidence |
-| --- | --- | --- |
-| Is access scoped by duty? | Duty roles and data roles, mapped to SSO groups | Role list, role mappings ([01](../01-roles-and-spaces/)) |
-| Is data hidden by team within one store? | Split indices or DLS, and FLS for sensitive fields | Role definitions, search results compared by role ([02](../02-dls-fls/)) |
-| Who has admin privileges? | The list of accounts with `superuser` | `GET _security/user`, role mappings |
-| History of permission changes | `security_config_change` in the audit log. Cannot be dropped by ignore policies. Up to 9.5 the event does not name who made the change, so show it together with the `access_granted` event of the same request | [03](../03-audit-log/#audit-questions-as-queries) |
-| Control at the menu level | Kibana feature privileges per space | Kibana privileges in the role |
+Review administrators, group grants and exceptions when checking [roles and spaces](../01-roles-and-spaces/). A user who loses access to a dashboard may retain read access through another role. Attach separate [document and field checks](../02-dls-fls/) for the same identity.
 
 ## Encryption
 
-| Question | Answer | Evidence |
-| --- | --- | --- |
-| Encryption in transit | HTTPS between clients and Elasticsearch and Kibana. Transport TLS between nodes. [Elastic manages TLS certificates on ECH](https://www.elastic.co/docs/deploy-manage/security/secure-cluster-communications) | Check the endpoint and certificate chain on ECH. For self-managed deployments also check `xpack.security.http.ssl` and `xpack.security.transport.ssl` |
-| Encryption at rest | ECH: the cloud provider's disk encryption. Self-managed: at the OS or storage layer (LUKS, storage encryption) | ECH security documentation, server configuration |
-| Encryption key management | On ECH with an Enterprise subscription, a customer-managed key (AWS KMS, Azure Key Vault, Google Cloud KMS) can encrypt deployment data and Elastic-managed snapshots. It works for new and existing deployments, and once set it cannot be changed or removed ([Use a customer-managed encryption key](https://www.elastic.co/docs/deploy-manage/security/encrypt-deployment-with-customer-managed-encryption-key)). Self-managed: storage-layer key management | Security page of the ECH deployment, KMS key policy |
-| Snapshot encryption | Server-side encryption of the snapshot repository (S3, GCS and others) | Repository settings |
+| Path | Settings and evidence |
+| --- | --- |
+| In transit | Check [who manages TLS](https://www.elastic.co/docs/deploy-manage/security/secure-cluster-communications). Compare certificates and settings separately for client and inter-node connections. Elastic manages communication security on ECH. |
+| Storage and backups | [ECH data and snapshots](https://www.elastic.co/docs/deploy-manage/security/data-security) are encrypted by default. On self-managed deployments, verify storage and backup repository settings separately. |
+| Customer-managed keys | [ECH Enterprise](https://www.elastic.co/docs/deploy-manage/security/encrypt-deployment-with-customer-managed-encryption-key) supports adding a key to a new or existing deployment. Review key policy and recovery first. Once set, the key cannot be changed or removed from the deployment. |
 
 ## Auditing
 
-| Question | Answer | Evidence |
-| --- | --- | --- |
-| Is user access recorded? | Turn on Elasticsearch and Kibana audit logs. Off by default | Settings, sample audit index ([03](../03-audit-log/)) |
-| Audit retention and tamper protection | ILM for the required period in a separate cluster, no delete privilege for operators | ILM policy, role definitions |
-| Are search terms recorded? | Possible with `emit_request_body`. If on, the audit log itself becomes sensitive | Settings, access privileges |
-| Detecting unusual access | Rules that alert on authentication failures and bulk queries | Rule list ([Detection and alerting 01](../../detection/01-trustworthy-alerting/)) |
+[Audit logging](../03-audit-log/) defaults to off in both products. Self-managed Basic excludes it. Check the actual ECH subscription. For one change, compare the original and ingested records to identify the actor and target. Document retention, deletion privileges and a restore test before expiry. A search grant alone cannot identify returned documents.
 
 ## Data location
 
-| Question | Answer | Evidence |
-| --- | --- | --- |
-| Where is data stored? | Self-managed: the customer's data center. ECH: the region the customer chose (for example, AWS Seoul) | Deployment settings |
-| Access by the operator (Elastic staff) | On ECH, according to defined procedures such as support requests (contract and legal review) | Contract, Trust Center |
-| Where are backups? | The region of the snapshot repository | Repository settings |
-| Air-gapped operation | Self-managed runs without internet access. Updates and integration packages come in through the customer's file import procedure | Configuration documents |
+List locations for primary data, backups and each external integration. Collect deployment settings, repository settings and support access terms separately. For disconnected networks, include update import records and evidence of outbound restrictions.
 
 ## External AI services
 
-Using semantic search, RAG or Agent Builder adds these items. They take the longest in a review.
+The [routing documentation](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-region-and-hosting) describes how ECH requests normally go to the nearest EIS region, with EU deployments routed within the EU. Self-managed deployments using Cloud Connect default to Northern Virginia in the US. Region preferences constrain EIS routing to allowed locations. A third-party provider may participate in processing depending on the model.
 
-| Question | Answer | Evidence |
-| --- | --- | --- |
-| Do documents and questions leave the environment? | With EIS, embedding, rerank and LLM requests go to GPUs operated by Elastic. With ML nodes or an internal LLM, nothing leaves | Architecture diagram, inference endpoint list |
-| In which region are they processed? | ECH uses the nearest EIS region. The Seoul deployment went to Tokyo. Region preference sets allowed regions, and requests are not sent outside them (Stack GA 9.5) | Endpoint metadata, region settings ([Search 06](../../search/06-retrieval-layer/#what-else-to-settle-with-eis)) |
-| Is request data retained or used for training? | The Jina models are marked zero-day retention and not used for training. This differs by model, so check each model you use | EIS model documentation |
-| Can unauthorized documents end up in answers? | Search runs as the user with DLS. Agent tools also run as the user | Measured in [Search 07](../../search/07-context-assembly/#permissions) |
-| Can AI features be turned off? | Do not create inference endpoints and connectors, or set AI features to none in Kibana feature privileges | Role definitions |
+- Use approved synthetic input. Compare the allowed fields with the actual outbound payload at the point of transmission. Redact personal data and credentials from the evidence.
+- Pair the model, endpoint and regional policy with processing location evidence for that same request. Leave the item open if only the policy is available.
+- Check [model-specific information](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-supported-models) and contract terms for retention and training use. Test [retrieval privileges](../../search/07-context-assembly/) as the actual caller. We did not send requests to external models for this article.
 
 ## Patching and support
 
-| Question | Answer | Evidence |
-| --- | --- | --- |
-| Vulnerability notices and patch cycle | Announced as Elastic Security Advisories. On ECH the operator patches the platform, and the customer schedules version upgrades | Security announcements, upgrade plan |
-| Supported versions | End-of-life (EOL) schedule per version | Elastic Product EOL page |
-| Vulnerabilities in open source components | Check SBOM and vulnerability notices per version | Announcements |
+Match installed versions to the [security advisory review](../../change/09-security-advisory/). Include affected configurations, interim measures, deployment dates and verification after the change.
 
 ## One search under four sets of permissions
 
@@ -112,18 +83,9 @@ Every count repeated exactly. DLS alone returned the expected two tickets, yet b
 
 All eight keys returned 200 for search, 403 for a create attempt and 401 when retrying the search immediately after [invalidation](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-invalidate-api-key). Grouping audit records by `X-Opaque-Id` yielded 32 events. Each allowed search left two entries, one for the search and one for the shard query. Counting the 16 grants as searches would double the total. We reused an identifier per key and checked the action as well.
 
-This isolated HTTP lab covered access controls and auditing. TLS, SSO, long-term audit retention and compliance require separate evidence. [Environment](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [Privileges and requests](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/access.py) · [Search results and audit fields](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/access.json)
+This isolated HTTP lab covered access controls and auditing. TLS, SSO, long-term audit retention and compliance require separate evidence. [Environment](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation) · [Privileges and requests](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation/access.py) · [Search results and audit fields](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/field-validation/access.json)
 
-## What to prepare in advance
-
-These get missed when prepared in a rush just before the review.
-
-- One page of architecture and data flow, with every outbound connection (EIS, LLMs, webhooks, email)
-- Exports of the role list and role mappings (`GET _security/role`, `GET _security/role_mapping`)
-- A few sample audit log records, with personal data masked
-- Screenshots comparing search results by privilege: the same search with two roles giving different results
-- The API key list and expiration policy
-- What is not in place yet, with a remediation schedule. Showing a schedule gets you approved faster than hiding the gap
+In a [separate test](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review) we added a salary field and applied both restrictions. Granting unrestricted read access through a second role increased the proportion of B tickets exposed from 0/2 to 2/2 and contact exposure from 0/2 to 4/4 in each run. The fixtures differ, so we kept the results separate.
 
 ## Decision guide
 
