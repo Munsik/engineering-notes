@@ -1,6 +1,6 @@
 ---
 title: "RAG·AI Agent 답변 평가와 LLM Judge 3종 실측 비교"
-description: "같은 답 36개 중 세 모델이 정답으로 판정한 건수는 각각 33건, 29건, 20건이었습니다. 이 실험에서는 인용한 원문을 함께 주자 수동 판정과 일치한 답이 모델별로 34개 또는 35개였습니다."
+description: "세 채점 모델은 같은 답 36개 중 33개, 29개, 20개를 정답으로 봤습니다. 인용 원문을 본 채점 결과가 수동 판정과 얼마나 일치하는지 정답과 인용 근거로 나눠 확인합니다."
 related:
   - search/11-agent-traces
   - search/07-context-assembly
@@ -14,17 +14,17 @@ sidebar:
 
 답변에서 빠진 내용이 애초에 모델 입력에 있었을까요? [12편](../12-context-metrics/)에서는 검색한 절과 모델에 보낼 절을 비교해 어느 단계에서 근거가 빠지는지 확인합니다.
 
-:::note[정정 · 2026년 12월 19일]
-같은 답을 네 번 채점한 점수의 전체 변동 폭은 한 문항이 아니라 두 문항입니다. [실행 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json)에서 경보가 울린 시험은 수동 실행이었습니다. 입력 토큰 비율로 청구 비용을 단정했던 설명도 수정했습니다.
+:::note[정정 · 2026년 12월 20일]
+[실행 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json)을 다시 계산했습니다. 원문을 제공할 때 채점 지시와 비교 대상인 수동 라벨도 바뀌었습니다. 일치 건수의 차이를 원문 제공의 효과로 해석한 부분을 고쳤습니다. 기준 답으로 네 번 채점한 점수의 범위는 두 문항이었고 경보 시험은 수동 실행이었습니다.
 :::
 
 :::note[기준]
 - [Agent Builder 시작하기](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/get-started)와 [Workflows의 AI 단계](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps)는 실행 방법을 설명합니다. 아래 수치는 합성 질문에 대한 실행 기록에서 계산했습니다.
-- Agent Builder는 Stack GA 9.3+, Workflows와 `ai.prompt`, `ai.agent` step은 Stack GA 9.4+입니다. 공식 문서는 2026년 12월에 다시 확인했습니다.
+- Elastic Stack에서 Agent Builder는 9.3부터, Workflows의 AI 단계는 9.4부터 정식 지원합니다. 2026년 12월 기준입니다. 아래는 Hosted에서 실행한 결과입니다. 자체 구축이나 Serverless에서 같은 커넥터를 쓸 수 있는지는 별도로 확인하세요.
 - 실측은 Elastic Cloud Hosted 9.6.0에서 Kibana Dev Tools로 했습니다. 모델은 모두 배포에 미리 설정된 Elastic Inference Service(EIS) endpoint와 connector를 썼고, connector나 API key는 새로 만들지 않았습니다.
 - agent 답은 Claude Haiku 4.5, 모델 교체 비교는 Gemini 3.1 Flash-Lite입니다. judge는 배포의 기본 AI connector인 Claude Sonnet 5, 그리고 GPT-5.2와 Gemini 3.0 Flash입니다.
 - 매뉴얼은 [06](../06-retrieval-layer/)과 같은 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)입니다.
-- 실험 정의와 결과는 [`labs/search/rag-eval/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval)에 있습니다.
+- [실험 자료](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval)에는 합성 질문 36개, 실행 설정, 집계와 일부 문항별 판정이 남아 있습니다. 과거 답변 전문과 모든 채점 사유는 남아 있지 않아, 당시 답을 독립적으로 다시 채점하거나 모든 회차의 문항별 변화를 복원할 수는 없습니다.
 
 실험에서 사용한 Elastic Workflows와 Elastic Inference Service는 Enterprise 항목입니다. 토큰 사용량과 실제 청구 내역은 별도로 확인해야 합니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 :::
@@ -35,13 +35,13 @@ sidebar:
 
 ## 채점 모델과 입력에 따라 달라진 결과
 
-1. **judge를 검증하기 전에는 judge 점수를 품질 숫자로 쓰지 않습니다.** 같은 답 36개를 judge 모델만 바꿔 채점했더니 맞았다는 수가 33, 29, 20으로 갈렸습니다. 저는 답 72개에 직접 라벨을 붙여 judge와 얼마나 일치하는지부터 봤습니다. judge 모델을 바꾸면 점수를 다시 기준 잡고, 바꾸기 전 점수와 비교하지 않습니다. ([자동 채점과 수동 판정의 일치도](#자동-채점과-수동-판정의-일치도))
-2. **judge에게는 기준 답과 함께 답이 인용한 원문을 넘깁니다.** 기준 답만 본 judge는 매뉴얼에 있는 내용을 덧붙여도 틀렸다고 했고, 직접 붙인 라벨과의 일치가 judge에 따라 21에서 33까지 벌어졌습니다. 인용한 절을 같이 넘기자 세 judge 모두 34나 35로 일치했습니다. 이 실험에서 판정을 가른 것은 어느 모델이 채점하느냐보다 judge가 무엇을 보고 채점하느냐였습니다. ([근거 절을 같이 넘겨 채점하기](#근거-절을-같이-넘겨-채점하기))
-3. **정답 점수와 근거 점수를 따로 둡니다.** 문서 전체를 넘긴 구성은 핵심 사실은 대부분 맞히고, 다른 절 내용을 덧붙이면서 출처는 한 절만 적었습니다. 정답 기준으로는 judge 하나에서만 뚜렷하게 내려갔지만, 근거 기준으로는 세 judge 모두 3에서 8점 낮게 봤습니다. chunking이나 검색 단위를 바꿀 때 먼저 나빠지는 것은 정답률보다 출처의 정확성입니다. 출처를 사용자에게 보여 주는 화면이라면 근거 점수가 회귀를 잡는 숫자입니다.
+1. **자동 채점 결과를 쓰기 전에 직접 판정한 답과 대조하세요.** 같은 답 36개에서 채점 모델(judge)에 따라 정답으로 본 수가 33개, 29개, 20개로 갈렸습니다. 두 구성에서 나온 답 72개에 수동으로 라벨을 붙여 비교했습니다. 채점 모델을 교체하면 새 기준선을 잡으세요. ([자동 채점과 수동 판정의 일치도](#자동-채점과-수동-판정의-일치도))
+2. **먼저 어떤 판단에 동의했는지 확인하세요.** 인용 원문을 본 세 모델의 판정을 그대로 두고 비교 기준만 바꿨습니다. 기본 구성의 답 36개에서 인용 근거에 대한 수동 판정과는 34~35건, 정답 여부에 대한 수동 판정과는 29~30건이 일치했습니다. ([근거 절을 같이 넘겨 채점하기](#근거-절을-같이-넘겨-채점하기))
+3. **정답과 인용 근거를 따로 평가하세요.** 문서 전체를 넘긴 구성에서는 답변에 다른 절의 설명을 덧붙이면서 출처로 한 절만 적은 사례가 있었습니다. 기본 구성보다 근거 기준을 통과한 답이 모델별로 8개, 4개, 3개 줄었습니다. 검색 단위를 바꿀 때는 사용자가 인용한 절에서 실제로 답을 확인할 수 있는지도 살펴보세요.
 4. **결정론적 검사는 품질 점수가 아니라 통과 기준입니다.** 근거 ID와 필수 표현을 규칙으로 보는 검사는 일부러 만든 회귀를 전혀 잡지 못했습니다. 대신 추가 모델 호출이 없고 결과가 흔들리지 않아서, 근거를 안 적거나 없는 내용을 답하는 큰 고장을 막는 데 씁니다. ([결정론적 검사는 금방 포화된다](#결정론적-검사는-금방-포화된다))
 5. **같은 답을 다시 채점한 범위부터 확인하세요.** 기준 답만 제공한 네 회차의 정답 판정은 36건 중 33·34·33·32건이었습니다. 한 문항은 약 2.8%p이고 최고와 최저의 차이는 약 5.6%p입니다. 이 네 번의 관측으로 향후 오탐률을 예측할 수는 없습니다. ([점수를 쌓고 하락에 알림 걸기](#점수를-쌓고-하락에-알림-걸기))
 6. **입력 토큰 비율과 청구액을 구분하세요.** 두 채점 단계의 평균 입력을 합하면 답변 생성 단계 평균 입력의 약 12%였습니다. 출력과 캐시 사용량, 모델별 단가를 적용한 비용은 이 비율로 알 수 없습니다. ([비용](#비용))
-7. **실제로 쓴 모델을 결과에 같이 기록합니다.** 9.6.0의 `ai.prompt`는 `inference-id`를 오류 없이 무시했습니다. 설정만 믿었다면 다른 judge와 비교한 결과가 모두 같은 모델의 결과였을 것입니다. `connector-id`로 지정하고, step 실행 기록의 `metadata.usage.connectorId`를 점수와 함께 저장합니다.
+7. **요청한 커넥터와 실제 실행 기록을 대조하세요.** 이 실험에서는 `ai.prompt`에 `inference-id`만 바꿔 넣은 실행이 모두 같은 기본 커넥터를 사용했습니다. 재채점 결과에 실행 단계가 반환한 커넥터 ID를 남기세요.
 
 ## 평가 세트
 
@@ -133,8 +133,8 @@ flowchart LR
 `ai.agent`의 structured output은 `steps.<name>.output.structured_output.*`에, `ai.prompt`의 schema 결과는 `steps.<name>.output.content.*`에 들어옵니다. 질문 36개를 한 번 돌리는 데 6분에서 12분 걸렸습니다.
 
 :::caution[judge 모델을 바꿀 때]
-9.6.0의 `ai.prompt`는 `inference-id`를 넣어도 저장과 검증에서 오류 없이 무시하고, 배포의 기본 AI connector로 실행했습니다. 처음에 `inference-id`로 judge 모델을 바꿨다고 생각한 실행이 모두 기본 모델(Claude Sonnet 5)이었습니다.
-`ai.prompt`의 모델은 `connector-id`로 지정합니다. 미리 설정된 EIS connector(`OpenAI-GPT-5-2`, `Google-Gemini-3-0-Flash` 등)를 id로 그대로 쓸 수 있습니다. 실제로 쓴 모델은 step 실행 기록의 `output.metadata.usage.connectorId`에 남으므로, 결과 문서에 함께 저장해 두고 확인합니다. `ai.agent`는 `inference-id`를 받고 지정한 모델로 실행됐습니다.
+[AI 단계의 모델 설정](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps)에서 `ai.prompt`는 단계 최상위에 `connector-id`를 받습니다. `ai.agent`에는 `inference-id`로 추론 엔드포인트를 지정할 수도 있습니다. 9.6.0 실험에서 `ai.prompt`에 `inference-id`만 지정한 실행은 모두 기본 커넥터인 Claude Sonnet 5로 채점됐습니다. 이 커넥터가 다른 환경에서도 선택된다고 가정하지 마세요.
+기존 [재채점 워크플로](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval)는 요청한 커넥터를 `judge_model`에 저장했습니다. 이번 수정부터는 요청값을 `requested_connector_id`에, 실행 단계의 `output.metadata.usage.connectorId`를 `judge_model`에 저장합니다. 이전 결과는 별도로 보관한 단계 기록과 대조해야 합니다. 커넥터 ID만으로 모델의 세부 버전까지 확인할 수는 없습니다.
 :::
 
 ## 결정론적 검사는 금방 포화된다
@@ -171,7 +171,7 @@ Orbit은 배포 pipeline이지 변경 관리 시스템이 아닙니다. 핵심 �
 
 ### 같은 judge로 반복
 
-base의 같은 답을 Sonnet 5로 네 번 채점했더니 33, 34, 33, 32였습니다. `temperature: 0`이어도 질문 한두 개의 판정이 바뀝니다. 질문 36개에서 한 문제는 2.8%p입니다. 반복 채점의 흔들림이 이 정도라는 것을 알아야 아래의 차이를 읽을 수 있습니다.
+[같은 답을 네 번 채점한 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json)는 36개 중 33, 34, 33, 32개였습니다. `temperature: 0`에서도 최댓값과 최솟값의 차이는 2/36, 약 5.6%p였습니다. 서로 다른 문항에서 판정이 반대 방향으로 바뀌면 합계가 같을 수도 있습니다. 합계의 차이만으로 판정이 바뀐 문항 수를 알 수 없습니다.
 
 ### judge 모델을 바꾸면
 
@@ -184,7 +184,7 @@ base의 같은 답을 Sonnet 5로 네 번 채점했더니 33, 34, 33, 32였습�
 | doc | 29, 28 | 28 | 18 |
 | norerank | 33, 32 | 26 | 19 |
 
-숫자는 36개 중 correct로 판정한 수입니다. 직접 붙인 라벨과 일치한 수는 base에서 Sonnet 5가 31에서 33, GPT-5.2가 30, Gemini 3.0 Flash가 21이었습니다. flash에서는 35, 35, 30이었습니다.
+표는 36개 중 정답으로 판정한 수입니다. [당시 수동 판정과의 일치 건수](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json)는 base에서 Sonnet 5가 31~33건, GPT-5.2가 30건, Gemini 3.0 Flash가 21건이었습니다. flash에서는 각각 35건, 35건, 30건이었습니다. 기준 답만 준 회차의 전체 문항별 결과가 없어 이 일치 건수는 보관된 요약을 인용했습니다.
 
 세 가지가 보였습니다.
 
@@ -192,7 +192,7 @@ base의 같은 답을 Sonnet 5로 네 번 채점했더니 33, 34, 33, 32였습�
 2. **이 rubric으로는 doc 회귀가 Sonnet 5에서만 뚜렷했습니다.** base에서 doc으로 Sonnet 5는 33에서 28, 29로 내려갔지만 GPT-5.2는 29에서 28, Gemini는 20에서 18이었습니다. GPT-5.2로는 rerank를 뺀 norerank가 doc보다 나빴습니다.
 3. **기준 답만 보는 rubric은 근거 있는 덧붙임과 지어낸 덧붙임을 구별하지 못합니다.** Gemini의 판정 이유를 보면 "기준 답에 없는 절차를 덧붙이면 incorrect" 문장을 그대로 적용했습니다. q09(새 비밀번호 조건)에서는 답이 CorpPass 인증으로 초기화하는 방법을 덧붙였다고 틀렸다고 했는데, 이 내용은 정답 절에 그대로 있습니다. judge는 매뉴얼을 보지 못하므로 알 수 없습니다.
 
-q17은 GPT-5.2만 Orbit을 이유로 틀렸다고 했습니다. Sonnet 5는 놓쳤고, Gemini도 틀렸다고 했지만 이유는 "기준 답에 Orbit이 없다"였습니다.
+q17의 경우 [기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json)에 서로 다른 설명이 있습니다. `notable_answers`는 모두 통과시켰다고 적었지만 `judge_vs_hand_labels`에는 GPT-5.2가 오류를 짚었다고 돼 있습니다. 기준 답만 제공했을 때 개별 채점 모델이 어떤 이유로 판정했는지는 확인이 필요합니다.
 
 ## 근거 절을 같이 넘겨 채점하기
 
@@ -232,7 +232,7 @@ judge가 매뉴얼을 볼 수 없으면 덧붙인 문장이 맞는지 판단할 
 4. 기준 답이 "찾지 못했다고 답해야 함"이면, 채점할 답이 찾지 못했다고 할 때 correct입니다. 문의처를 안내하는 것은 감점하지 않습니다.
 ```
 
-이 rubric이 재는 것은 정답 여부보다 "답의 모든 문장이 인용한 절에 있는가"입니다. 그래서 직접 붙인 라벨도 따로 만들었습니다. 인용한 절 밖의 내용이 하나라도 있으면 근거 없음으로 봤고, base는 30/36(q07, q16, q17, q19, q21, q22에 근거 없는 문장), flash는 34/36이었습니다.
+이 채점 기준은 정답에 필요한 사실이 있는지와 모든 주장을 인용한 절이 뒷받침하는지 함께 봅니다. 그래서 직접 붙인 라벨도 따로 만들었습니다. 인용한 절 밖의 내용이 하나라도 있으면 근거 없음으로 봤고, base는 30/36(q07, q16, q17, q19, q21, q22에 근거 없는 문장), flash는 34/36이었습니다.
 
 | 구성 | Sonnet 5 | GPT-5.2 | Gemini 3.0 Flash |
 | --- | --- | --- | --- |
@@ -241,28 +241,38 @@ judge가 매뉴얼을 볼 수 없으면 덧붙인 문장이 맞는지 판단할 
 | doc | 23 | 26 | 26 |
 | norerank | 30 | 33 | 29 |
 
-직접 붙인 근거 라벨과 일치한 수는 세 judge 모두 34에서 35였습니다(base, flash 각각 36개 중). 기준 답만 볼 때 21에서 33으로 벌어졌던 judge 간 차이가 거의 사라졌습니다.
+위 표는 **통과한 답의 수**입니다. 아래 표는 같은 판정을 두 종류의 수동 라벨과 대조해 **판정이 일치한 수**를 셉니다. [문항별 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json)의 `grounded_incorrect_sets`와 `hand_labels`를 비교했습니다. 양쪽 중 한쪽만 틀렸다고 본 문항을 36개에서 뺍니다. 예를 들어 base에서 Sonnet 5와 수동 근거 판정은 q17 하나만 달라 35건이 일치했습니다.
+
+| 구성과 수동 비교 기준 | Sonnet 5 | GPT-5.2 | Gemini 3.0 Flash |
+| --- | --- | --- | --- |
+| base · 정답 | 30 | 29 | 30 |
+| base · 인용 근거 | 35 | 34 | 35 |
+| flash · 정답 | 34 | 35 | 34 |
+| flash · 인용 근거 | 35 | 34 | 35 |
+
+flash에서는 GPT-5.2의 판정이 정답 라벨과 35건, 근거 라벨과 34건 일치했습니다. 어떤 라벨과 비교하느냐에 따라 일치 건수가 오르기도, 내리기도 합니다. 원문 제공 자체의 효과를 재려면 같은 답과 채점 지시, 수동 라벨을 고정하고 원문 제공 여부만 바꿔야 합니다.
+
 doc 회귀도 세 judge 모두 잡았습니다. base 29에서 31이 doc에서 23에서 26으로 내려갔습니다.
 
 doc 답이 틀린 이유는 judge 판정 이유에 나와 있습니다. 핵심 사실은 대부분 맞았습니다. 문서 전체를 받은 agent가 다른 절의 내용을 덧붙이고 근거로는 한 절만 적었습니다. 예를 들어 q06(계정이 잠기는 조건)은 `account-lock#1`만 인용하고 셀프 초기화 방법(`account-lock#2`)을 덧붙였습니다. 내용은 매뉴얼에 있지만 출처가 틀린 답입니다. 사용자가 출처를 눌러 확인하는 화면이라면 이것도 결함입니다. 인용한 절은 doc에서도 flash와 같은 비율로 찾아 judge에 넘어갔으므로(답 하나에 평균 0.94개, 답할 수 없는 6개만 0개), 절을 못 찾아서 생긴 감점은 아닙니다.
 
 남은 한계도 있습니다.
 
-- norerank는 judge마다 방향이 달랐습니다. Sonnet 5와 Gemini는 base보다 1점 낮게, GPT-5.2는 3점 높게 봤습니다. 질문 36개로는 reranker 효과가 흔들림 안에 있습니다. 작은 차이를 보려면 질문이 더 많아야 합니다.
+- reranker를 뺐을 때 근거 기준 통과 건수는 Sonnet 5가 31에서 30으로 줄고 GPT-5.2는 30에서 33으로 늘었습니다. Gemini는 두 구성 모두 29건이었습니다. 이 표본에서는 세 모델이 같은 방향으로 움직이지 않았습니다.
 - q17(Orbit)은 Gemini 3.0 Flash만 잡았습니다. Sonnet 5와 GPT-5.2는 인용한 절을 보고도 넘겼습니다. 대신 Gemini는 근거가 있는 q27을 틀렸다고 했습니다.
-- 근거 기준 judge를 정답 라벨과 비교하면 base에서 30/36만 일치합니다. 근거 기준 점수는 정답률이 아닙니다. 그래서 두 점수를 따로 둡니다. 기준 답 rubric은 correctness, 근거 rubric은 attribution입니다.
+- 두 채점 기준에서 같은 답이 탈락해도 이유는 다를 수 있습니다. 정답과 근거 중 어느 쪽이 문제인지 문항별로 확인하세요.
 
 <span id="같은-계열-모델을-더-좋게-보는가"></span>
 
 ## 같은 계열 모델에 대한 채점 편향
 
-judge가 자기와 같은 계열 모델의 답을 후하게 본다는 지적이 있습니다. 여기서도 세 judge 모두 기준 답 rubric에서 flash(Gemini 3.1 Flash-Lite)를 base(Claude Haiku 4.5)보다 높게 봤습니다. 차이는 Sonnet 5가 1점, GPT-5.2가 5점, Gemini 3.0 Flash가 9점이었습니다.
+기준 답만 제공한 첫 실행에서 세 채점 모델 모두 flash(Gemini 3.1 Flash-Lite)를 base(Claude Haiku 4.5)보다 높게 봤습니다. 차이는 Sonnet 5가 1점, GPT-5.2가 5점, Gemini 3.0 Flash가 9점이었습니다.
 
-직접 붙인 정답 라벨은 둘 다 35/36으로 같습니다. 다른 점은 flash가 덧붙이는 말이 적다는 것입니다(근거 라벨 34 대 30). 덧붙임을 감점하는 rubric에서 flash가 유리하므로, 이 실험으로는 같은 계열 선호와 짧은 답 선호를 나눌 수 없습니다. judge와 답 모델은 다른 계열로 고르고, 모델 교체를 평가할 때는 judge 두 개로 같은 방향이 나오는지 봅니다.
+직접 붙인 정답 라벨에서는 두 구성 모두 35/36이었고, 인용 근거가 충분한 답은 flash가 34개, base가 30개였습니다. 이 수치만으로는 답변 길이나 같은 계열 모델에 대한 선호가 점수에 미친 영향을 분리할 수 없습니다. 모델을 바꿀 때는 두 채점기의 판정이 갈린 문항을 따로 검토하세요.
 
 ## 비용
 
-토큰 사용량은 `.workflows-step-executions*`의 step 실행 기록에서 셌습니다. `ai.prompt` 호출은 Agent Builder trace(`traces-agent_builder.otel-*`)에 남지 않습니다([11](../11-agent-traces/)). 모델 id는 mapping되지 않은 필드라 ES\|QL로는 안 보여서, SQL runtime field로 꺼냈습니다.
+이 실험에서는 `ai.prompt` 호출을 [Agent Builder trace](../11-agent-traces/)에서 찾을 수 없어 `.workflows-step-executions*`의 단계 기록으로 토큰을 셌습니다. 당시 인덱스에서 매핑되지 않은 커넥터 ID는 SQL 런타임 필드로 읽었습니다.
 
 ```json
 POST _sql?format=txt
