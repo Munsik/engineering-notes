@@ -1,7 +1,7 @@
 ---
 title: "Sizing CPU and memory for Elastic Agent, Logstash and Fleet Server"
 description: "Measure throughput, event size, CPU and memory on representative input. Size disk buffers for the outage duration the pipeline must absorb."
-translatedFrom: 62b60de10ee5ed1d8078839bbea592cba687e8e4
+translatedFrom: d17da638302c3e791a1189a4ab8d785bc92a30e7
 sidebar:
   label: 07. Collector sizing
   order: 7
