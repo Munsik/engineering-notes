@@ -187,17 +187,18 @@ The refresh count is `refresh.external_total` from `_stats`. The 2 refreshes on 
 
 - **With no searches, even the default barely refreshes.** The unset index had no periodic refresh during the 84 seconds of indexing and behaved almost like `-1`. Right after indexing, `_cat/segments` showed zero searchable segments; only a manual `_refresh` made 5 of them searchable.
 - **Turning refresh off does not stop segments from being written.** The `-1` and unset indices also have committed segments. Indexing took more than a minute, so `flush_threshold_age` (1 minute) triggered a flush. Disk writes and commits continue with refresh off.
-- **A 1-second refresh creates many segments and triggers merges.** The `1s` index piled up as many as 40 segments during indexing, and two merges each combined about 400,000 documents at once. The merges were throttled for 22 seconds. This merge behavior is explained in the [next article](../02-merge-and-force-merge/#there-are-two-merge-policies).
+- **A 1-second refresh creates many segments and triggers merges.** At each 50,000-document checkpoint, we sampled the segment count. The highest samples were 45 and 46. The two merges in each run processed 796,000 and 775,188 documents in total, respectively. Cumulative throttling time was 22.3 and 21.7 seconds. See the [next article](../02-merge-and-force-merge/#there-are-two-merge-policies).
 
 This matches the official recommendation to set `refresh_interval` to `-1` during bulk loads (same page). If nobody searches during the load, the default behaves much the same because of search idle. But as soon as a dashboard or alert rule queries the index within a 30-second window, it goes back to refreshing every second.
 
 ### Files held by the commit point
 
-In the table above, only the `1s` index had a `store.size` of 218MB, 35% larger than the others.
-After the merges finished, 27 pre-merge segments were still there as `committed: true, searchable: false`. The last commit point still listed them, so their files could not be deleted.
-After one more flush, the index was down to 19 segments and `store.size` dropped to 163.2MB (measured).
+At the end of indexing, `store.size` for `1s` was 218.0 MB in [run 1](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw.json) and 216.4 MB in [run 2](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw_run2.json). Compared with `30s` in the same run (161.6 MB both times), this was 35.0% and 33.9% higher, calculated from the byte counts.
 
-Right after a merge, `store.size` includes files that will be deleted at the next commit. Measure sizes for comparison only after a flush.
+The first run listed 45 segments. Of these, 27 were committed and 19 were searchable. At least one was both, since 27 + 19 exceeds 45. A commit point can still reference files from before the merge. The separate totals cannot tell us exactly which segments were committed but no longer searchable.
+In the first run, the later sample after a flush showed 19 segments and 163.2 MB. There was no equivalent follow-up sample for run 2.
+
+When comparing disk usage, use the same point in the flush and merge cycle. Do not assume that a flush will release every old file.
 `store.size` can also be cached for 10 seconds by default (`index.store.stats_refresh_interval`, source `Store.java`). My first runs read the value right after indexing and got a stale number, so every measurement now waits 15 seconds first.
 
 ## Deletes and updates

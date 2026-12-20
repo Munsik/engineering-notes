@@ -196,17 +196,18 @@ refresh 횟수는 `_stats`의 `refresh.external_total`입니다. 미설정과 `-
 
 - **검색이 없으면 기본값도 refresh를 거의 안 합니다.** 미설정 index는 적재하는 84초 동안 주기 refresh가 한 번도 없었고, `-1`과 거의 같게 움직였습니다. 적재 직후 `_cat/segments`에서 검색 가능한 segment가 0개였고, 수동 `_refresh` 뒤에야 5개가 됐습니다.
 - **refresh를 꺼도 segment는 디스크에 쓰입니다.** `-1`과 미설정 index에도 commit된 segment가 있습니다. 적재가 1분을 넘기자 `flush_threshold_age`(1분) 때문에 flush가 일어났기 때문입니다. refresh를 꺼도 디스크 기록과 commit은 계속됩니다.
-- **1초 refresh는 segment를 많이 만들고 merge를 부릅니다.** `1s` index는 segment가 적재 중 최대 40개까지 쌓였고, 40만 건 정도를 한 번에 합치는 merge가 두 번 있었습니다. merge는 IO 제한(throttle)에 22초 동안 걸렸습니다. 이 merge 방식은 [다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다)에서 설명합니다.
+- **1초 refresh는 segment를 많이 만들고 merge를 부릅니다.** 5만 건을 적재할 때마다 기록한 segment 수의 최댓값은 1회차 45개, 2회차 46개였습니다. 회차마다 merge가 두 번 일어났고, 합쳐서 처리한 문서는 각각 796,000건과 775,188건이었습니다. 누적 IO 제한 시간은 22.3초와 21.7초였습니다. 이 merge 방식은 [다음 글](../02-merge-and-force-merge/#merge-policy는-두-가지다)에서 설명합니다.
 
 대량 적재 중에는 `refresh_interval`을 `-1`로 두라는 공식 권장(같은 문서)은 이 결과와 맞습니다. 적재 중 검색을 안 한다면 기본값으로 둬도 search idle 덕분에 비슷하게 움직입니다. 다만 dashboard나 alert rule이 그 index를 30초 안에 한 번이라도 검색하면 1초 refresh로 돌아갑니다.
 
 ### commit point가 잡고 있는 파일
 
-위 표에서 `1s` index만 `store.size`가 218MB로 다른 index보다 35% 컸습니다.
-merge가 끝났는데도 merge 전 segment 27개가 `committed: true, searchable: false`로 남아 있었습니다. 마지막 commit point가 merge 전 segment 목록을 가리키고 있어서 파일을 지울 수 없었습니다.
-flush가 한 번 더 일어난 뒤에는 segment가 19개로 정리되고 `store.size`가 163.2MB로 줄었습니다(실측).
+적재 직후 `1s`의 `store.size`는 [1회차](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw.json) 218.0MB, [2회차](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/raw_run2.json) 216.4MB였습니다. 같은 회차의 `30s`(두 번 모두 161.6MB)와 원본 바이트 수로 비교하면 각각 35.0%, 33.9% 컸습니다.
 
-merge 직후의 `store.size`에는 다음 commit 때 지워질 파일이 섞여 있습니다. 용량을 비교하는 측정은 flush 뒤에 해야 합니다.
+1회차 목록의 45개 중 27개가 커밋됐고 19개가 검색 가능했습니다. 27과 19를 더하면 45보다 크므로 적어도 하나는 양쪽에 속합니다. 마지막 커밋이 병합 전 파일을 계속 참조할 수 있지만, 두 합계만으로 커밋된 뒤 검색 대상에서 빠진 segment를 정확히 가려낼 수는 없습니다.
+1회차에만 남아 있는 후속 관측값을 보면 flush 이후에는 segment가 19개, 저장 크기가 163.2MB였습니다. 2회차에는 같은 시점의 기록이 없습니다.
+
+저장 공간을 비교할 때는 flush와 merge가 어느 단계까지 진행됐을 때 잰 값인지 맞추세요. flush 직후에도 이전 파일의 참조가 남을 수 있습니다.
 `store.size`는 기본 10초 동안 캐시되기도 합니다(`index.store.stats_refresh_interval`, 소스 `Store.java`). 이번 실측도 처음에는 적재 직후 값을 바로 읽었다가 이전 값이 나와서, 모든 측정 전에 15초를 기다리도록 바꿨습니다.
 
 ## 삭제와 update

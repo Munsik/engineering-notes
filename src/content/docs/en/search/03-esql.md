@@ -217,7 +217,9 @@ The official performance guide says time ranges, early `WHERE` and `KEEP` have t
 | `KEEP` 4 columns, `LIMIT 1000` | 4 | 1,000 | 124KB | 57ms |
 | `KEEP` 4 columns, `LIMIT 100` | 4 | 100 | 13KB | 23ms |
 
-The gap grows on integration data streams with hundreds of fields. Even without `LIMIT`, ES|QL adds `LIMIT 1000`, and the maximum is 10,000 rows. Raising the limit above the default slows response serialization and can cause deserialization errors in Kibana (same page).
+The response shrank from 428 KB to 124 KB when we kept four columns at the same row count. Check the columns the caller needs before increasing the row limit.
+
+For an ordinary `FROM` query, [Elasticsearch 9.5.7](https://github.com/elastic/elasticsearch/blob/v9.5.7/x-pack/plugin/esql/src/main/java/org/elasticsearch/xpack/esql/analysis/AnalyzerSettings.java#L21-L51) sets separate defaults for the number returned without `LIMIT` (1,000) and the upper limit (10,000). In [two isolated 9.6.0 runs](https://github.com/Munsik/engineering-notes/blob/main/labs/editorial-103/esql-limits/README.md) we requested 10,003 sorted rows. We got 10,000 in each run, then all 10,003 after raising only the upper limit. Omitting `LIMIT` still returned 1,000. Larger responses can add serialization cost. See [LIMIT](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit) for the separate time-series settings.
 
 ### Conditional aggregation: CASE versus per-aggregation WHERE
 

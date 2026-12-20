@@ -28,7 +28,7 @@ Discover에서 찾은 주문을 애플리케이션에서는 찾을 수 없습니
 | 언어 | 실행 위치 | 결과 형태 | 잘하는 일 | 하지 못하거나 불편한 일 |
 | --- | --- | --- | --- | --- |
 | Query DSL | `_search` API | 문서 목록(hits)과 집계 | 관련도 점수, 하이라이트, 페이지 넘김, 집계, retriever로 묶는 hybrid 검색 | JSON이 길어지고, 결과를 가공하거나 다른 index와 붙이기 어려움 |
-| ES\|QL | `_query` API, Kibana 여러 화면 | 표(열과 행) | 필터, 계산, 집계, `LOOKUP JOIN`, 파싱을 한 줄의 pipe로. 검색 함수와 `_score`도 씀 | 기본 1,000행, 최대 10,000행까지 반환([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations)) |
+| ES\|QL | `_query` API, Kibana 여러 화면 | 표(열과 행) | 필터, 계산, 집계, `LOOKUP JOIN`, 파싱을 한 줄의 pipe로. 검색 함수와 `_score`도 씀 | 일반 `FROM` 질의는 기본 설정에서 `LIMIT` 생략 시 1,000행, 상한 10,000행 ([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations)) |
 | PromQL | ES\|QL 안의 source command | 표 | Prometheus 문법으로 시계열 조회. 9.5 GA, 9.4 preview | 시계열 data stream 전용 |
 | EQL | `_eql` API | 이벤트와 sequence | "A 다음 B" 같은 순서, 빠진 이벤트 찾기. `@timestamp`가 있어야 함 | 집계와 변환 |
 | Elasticsearch SQL | `_sql` API, JDBC/ODBC | 표 | BI 도구 연결. `_sql/translate`로 Query DSL을 볼 수 있음 | 새 분석 기능은 ES\|QL 쪽에 먼저 들어옴 |
@@ -183,7 +183,7 @@ Query DSL은 Transform, datafeed, Watcher처럼 오래전부터 있던 기능이
 
 ## 옮겨 쓸 때 달라지는 점
 
-- **행 수 한도**: ES|QL은 `LIMIT`을 쓰지 않으면 1,000행만 돌려줍니다. 최대는 10,000행입니다. Discover도 10,000행까지만 보여 줍니다. 집계는 전체 데이터로 계산하고, 한도는 반환하는 행에만 걸립니다([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations)).
+- **행 수 한도.** 일반 `FROM` 질의는 [기본 설정](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit)에서 `LIMIT`을 생략하면 최대 1,000행을 반환하고, 직접 지정해도 10,000행을 넘지 않습니다. 두 설정은 따로 바꿀 수 있습니다. [Discover](https://www.elastic.co/docs/explore-analyze/discover/esql-results)에서 결과를 내보낼 때와 시계열 집계를 할 때는 별도 한도가 적용됩니다. [Elasticsearch 9.6.0 API에서 두 번](https://github.com/Munsik/engineering-notes/blob/main/labs/editorial-103/esql-limits/README.ko.md) 확인한 결과, `STATS total = COUNT(*) | LIMIT 5`는 입력 10,003건을 모두 셌습니다. `LIMIT 5`를 `STATS` 앞으로 옮기자 5건만 셌습니다. 둘 다 반환한 결과는 한 행입니다.
 - **점수**: ES|QL은 `METADATA _score`를 요청하지 않으면 `MATCH`도 필터로만 동작합니다. 관련도 순서가 필요하면 `METADATA _score`와 `SORT _score DESC`를 같이 씁니다([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).
 - **시간대**: 9.4부터 Discover, dashboard, Maps의 ES|QL은 Kibana의 `dateFormat:tz`를 따릅니다([Timezone handling](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone)). rule은 이 설정을 쓰지 않습니다. 9.5에서 ES|QL을 쓰는 Elasticsearch query rule은 query 앞에 `SET time_zone`(9.4 GA)이 없으면 UTC로 돕니다. 클러스터 단위 기본 시간대 설정(`esql.query.settings.time_zone`)은 9.6부터입니다. 업무 시간 조건을 rule로 옮길 때는 `SET time_zone="Asia/Seoul";`을 query 앞에 둡니다([Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)). rule에 넣기 전에 Dev Tools에서 같은 query로 시간이 서울 기준으로 잘리는지 봅니다.
 

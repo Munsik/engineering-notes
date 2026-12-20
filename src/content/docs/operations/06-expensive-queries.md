@@ -62,7 +62,7 @@ terms 집계와 깊은 페이지는 이 목록에 없습니다. 이 둘은 아�
 | `index.max_terms_count` | 65,536 | terms query의 term 수 | index 설정 |
 | `index.max_regex_length` | 1,000 | regexp, prefix query의 값 길이 | index 설정 |
 | `search.max_open_scroll_context` | 500 | 동시에 열린 scroll 수 | 가능 |
-| `esql.query.result_truncation_max_size` | 10,000 | ES\|QL 결과 행 수 상한 | 가능 |
+| [`esql.query.result_truncation_max_size`](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit) | 10,000 | 일반 ES\|QL `FROM` 질의의 상한. [이 값만 높여도](https://github.com/Munsik/engineering-notes/blob/main/labs/editorial-103/esql-limits/README.ko.md) `LIMIT` 생략 시 기본값은 그대로 유지됨 | 가능 |
 
 근거: [Search settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/search-settings), [Index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules), [The search API](https://www.elastic.co/docs/solutions/search/the-search-api#search-timeout), [ES|QL limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations).
 

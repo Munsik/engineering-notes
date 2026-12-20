@@ -6,9 +6,14 @@
 
 [운영 지침 14개 대조](../../planning/reviews/production-guidance-103.md) · [ECH 성능](ech/README.ko.md) / [ECH performance](ech/) · [수집 원장](delivery/README.ko.md) / [Delivery ledgers](delivery/) · [작업 배치](distribution/README.ko.md) / [Placement](distribution/) · [요청별 대조](correlation/README.ko.md) / [Request correlation](correlation/)
 
+[ES|QL 행 수와 집계 검산](esql-limits/README.ko.md) / [ES|QL result limits](esql-limits/README.md) · [저장 정밀도](rounding/README.ko.md) / [Rounding](rounding/README.md)
+
 아래 명령은 저장소 최상위에서 실행하며 운영 환경에 접속하지 않는다. Run these offline checks from the repository root.
 
 ```sh
+python3 -B labs/editorial-103/segments.py
+python3 -B labs/editorial-103/esql-limits/trial.py
+python3 -B labs/editorial-103/rounding/trial.py
 python3 -B labs/editorial-103/ech/check.py
 python3 -B labs/editorial-103/delivery/check.py
 python3 -B labs/editorial-103/distribution/check.py
