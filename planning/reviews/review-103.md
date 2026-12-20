@@ -1,5 +1,7 @@
 # 103편 병합 전 재검토
 
+[12월 20일 최신 검토 · 54개 항목, 실측 정정과 독자 시험](evidence-103/README.md)
+
 ## 12월 20일 · 알림, 송신 원장, 동의어와 대화 지연 시간
 
 [한영 본문 수정](https://github.com/Munsik/engineering-notes/commit/35c65ecd053df6a524206b8c715f2151166e19d8) · [편별 질문](reader-decisions-103.md) · [원전](sources-103.md) · [검산](../../labs/editorial-103/quantities.py)

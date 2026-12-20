@@ -1,0 +1,72 @@
+"""Fail on drift in the frozen editorial evidence. This cannot certify prose."""
+from collections import Counter
+from pathlib import Path
+import csv
+import json
+import re
+import sys
+import coverage
+
+HERE = Path(__file__).parent
+DIR = coverage.REVIEWS / "evidence-103"
+
+
+def table(name):
+    with (DIR / (name + ".tsv")).open() as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+def ensure(condition, detail):
+    if not condition:
+        raise ValueError(detail)
+
+
+def main():
+    rules = table("criteria")
+    ids = [f"C{i:02}" for i in range(1, 55)]
+    ensure([r["id"] for r in rules] == ids, "Unexpected checklist order")
+    ensure([r["checklist"] for r in rules] == re.findall(
+        r"^- \[ \] (.*)$", (coverage.PLANS / "ARTICLE-CHECKLIST.md").read_text(), re.M
+    ), "Review rubric changed")
+    sources = {r["id"]: r["url"] for r in table("sources")}
+    locations = table("locations")
+    counts = Counter()
+    records = {}
+    for name in ("after", "challenge"):
+        records[name] = [json.loads(line) for line in
+                         (HERE / "reader" / (name + ".jsonl")).read_text().splitlines()]
+    matrix = table("matrix")
+    ensure(len(matrix) == 103 and len(locations) == 206, "Incomplete review")
+    for i, ((row, pair), review) in enumerate(zip(coverage.inspect(), matrix, strict=True)):
+        slug = row[0]
+        ensure([review[k] for k in coverage.COLUMNS] == list(map(str, row)), (slug, "reopen review"))
+        values = [review[key] for key in ids]
+        ensure(set(values) <= {"E", "N", "P"}, (slug, "missing decision"))
+        ensure(values[17] == "N", (slug, "existing publication"))
+        if not review["security"]:
+            ensure(set(values[29:41]) == {"N"}, (slug, "security scope"))
+        counts.update(values)
+        for j, (lang, text) in enumerate(zip(("ko", "en"), pair)):
+            loc = locations[i*2+j]
+            ensure((loc["language"], loc["article"]) == (lang, slug), (lang, slug))
+            ensure(sum(int(loc[k]) for k in ("on_line", "lab_nearest", "external_nearest", "unmatched"))
+                   == int(loc["prose_or_table_spans"]), ("inventory", slug))
+            cited = set(url.partition("#")[0] for url in re.findall(r"\]\((https?://[^ )\n]+)", text))
+            ensure(cited == {sources[k] for k in loc["cited_ids"].split(",")}, ("links", lang, slug))
+            lead = text.split("## ", 1)[0]
+            ensure("2026" in lead and "/labs/" in lead, ("scope", lang, slug))
+            for key, target in (("after", int(review[lang+"_response_line"])),
+                                ("challenge", int(review["challenge_response_line"] or 0))):
+                if not target:
+                    ensure(not any(a["slug"] == slug for a in records[key]), ("challenge", slug))
+                    continue
+                rec = records[key][target-1+(j if key=="challenge" else 0)]
+                ensure((rec["lang"], rec["slug"]) == (lang, slug), ("response", lang, slug))
+    print("103 pairs × 54 criteria", dict(counts))
+    print("E = recorded evidence, N = outside scope, P = pending. No automatic editorial approval.")
+    if "--require-complete" in sys.argv and counts["P"]:
+        raise SystemExit("DRAFT: unresolved criteria remain")
+
+
+if __name__ == "__main__":
+    main()
