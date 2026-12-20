@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch node exits and JVM or OS memory errors"
 description: "Align Elasticsearch, JVM and OS logs at the time of exit. A circuit breaker can return HTTP 429 while the node is still running."
-translatedFrom: 024e9adb7006ccc85bf70634675b129d295e04f3
+translatedFrom: cd1784674ac185275bc8f7840d7675ceff5e34ad
 sidebar:
   label: 03. Node failures
   order: 3

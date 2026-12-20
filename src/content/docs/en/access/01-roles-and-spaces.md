@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch roles and Kibana spaces for multi-team access"
 description: "Use spaces to separate Kibana objects and roles to restrict index access. Test with all the roles a user holds because their grants add up."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: cd1784674ac185275bc8f7840d7675ceff5e34ad
 sidebar:
   label: 01. Roles and spaces
   order: 1

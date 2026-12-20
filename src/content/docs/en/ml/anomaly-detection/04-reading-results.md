@@ -1,7 +1,7 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
+translatedFrom: cd1784674ac185275bc8f7840d7675ceff5e34ad
 sidebar:
   label: 04. Reading the results
   order: 4

@@ -1,7 +1,7 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
 description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: cd1784674ac185275bc8f7840d7675ceff5e34ad
 sidebar:
   label: 01. Job design
   order: 1
