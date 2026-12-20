@@ -8,6 +8,6 @@
 | --- | --- |
 | [`export-saved-objects.sh`](export-saved-objects.sh) | 지정한 타입의 saved objects를 관련 객체까지 NDJSON으로 export |
 | [`import-saved-objects.sh`](import-saved-objects.sh) | `overwrite=true`로 import하고, 오류가 있으면 실패로 끝남 |
-| [`kibana-objects.console`](kibana-objects.console) | ID를 지정한 data view 생성, space 간 복사에서 ID 유지 |
+| [`kibana-objects.console`](kibana-objects.console) | ID를 지정한 data view 생성, space 간 복사에서 기존 대상 덮어쓰기. 응답의 destinationId 확인 |
 
 export 결과의 `coreMigrationVersion`, `typeMigrationVersion`은 지우지 않습니다. 더 오래된 Kibana로는 import할 수 없습니다.

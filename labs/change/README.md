@@ -32,7 +32,7 @@
 | `change-process.console` | 13건 200 | 저장소와 snapshot은 lab 것(`found-snapshots`)으로. data stream을 지운 뒤 같은 요청으로 복원 |
 | `managed-assets.console` | 12건 200, 1건 404(`logs@custom`이 아직 없음. 의도한 결과) | `logs@custom`과 nginx `@custom` pipeline은 다른 이름으로 만들고 pipeline은 `_simulate`로 동작 확인. rollover는 lab data stream으로 |
 | `data-definitions.console` | 13건 200 | 당시 ID를 생략한 예에서 문서 오류를 관찰했다. [9.6.0 격리 실험](write-generation/README.ko.md)은 별도 기록이다. |
-| `kibana-objects/` | data view, space 복사, export, import 200 | 대상 space는 `lab-recheck`. 같은 Kibana의 space 사이 복사는 새 ID가 붙음(글 05 참고) |
+| `kibana-objects/` | data view, space 복사, export, import 200 | 대상 space는 `lab-recheck`. 당시 복사에서 새 ID를 관찰한 요약만 남음. [9.6.0 가져오기 시험](import-identity/README.ko.md)은 별도 기록 |
 | `dashboards-as-code/` | `PUT` 200, 201. 되읽어 비교 | 손으로 쓴 정의는 기본값이 채워져 비교가 항상 실패해서, 예시 파일을 export된 형태로 바꿈 |
 | `cluster-config.console` | 12건 200 | 클러스터 설정 변경은 값 대신 `null`로 보내 설정 이름만 확인. voting configuration exclusion 2건은 실행하지 않음. repository analysis는 작은 값(`blob_count=10`)으로 |
 | `upgrade-precheck.console` | 15건 200 | snapshot은 lab data stream과 feature state로 범위를 줄임. Kibana feature state 복원은 공용 Kibana를 덮어써 실행하지 않음 |
