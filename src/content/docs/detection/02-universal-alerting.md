@@ -227,7 +227,7 @@ workflow가 받은 알림의 시각(분)입니다. `i`가 붙은 것은 inactive
 
 **같은 분에 같은 알림이 두 번 왔을까요?** [수신 요약](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json)에서 `rep1`의 서비스별 수신 분을 세면 19 + 22 + 19 + 10 + 20 = 90입니다. `notified`는 97건입니다. [수집 query](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/08-results.console)는 수신 시각을 [`VALUES`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/values)로 모아 같은 값을 하나로 합칩니다. 저장한 표에는 분까지만 남았고 발송 집계에는 종료 시각이 없습니다. 차이 7건을 중복으로 셀 수 없습니다.
 
-[가상 수신 기록 두 개](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/notifications.py)를 만들어 보니 같은 구간에 호출마다 한 번씩 받았다고 가정해도 08:54에 4건을 받은 경우와 8건을 받은 경우 모두 위 숫자가 나왔습니다. 중복을 판정하려면 시작과 종료 시각을 맞추고 정책, 실행 ID, alert ID와 상태를 수신처의 개별 기록에 연결하세요. 같은 alert의 회복 알림은 새 상태 전환입니다.
+[가상 수신 기록 두 개](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/notifications.py)를 만들어 보니 같은 구간에 호출마다 한 번씩 받았다고 가정해도 08:54에 4건을 받은 경우와 8건을 받은 경우 모두 위 숫자가 나왔습니다. 중복을 판정하려면 시작과 종료 시각을 맞추고 정책, 실행 ID, alert ID와 상태를 수신처의 개별 기록에 연결하세요. 같은 alert의 회복 알림은 새 상태 전환입니다. [두 차례의 추가 집계](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/trials.md)에서도 가상의 수신 기록 7건을 1분씩 옮기자 두 합계는 그대로였습니다. 메시지를 실제로 보내지는 않았습니다.
 
 ### Group으로 묶은 회복 알림
 

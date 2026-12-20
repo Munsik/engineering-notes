@@ -25,7 +25,7 @@ related:
 여러 시스템의 보안 기록을 모아 분석하는 도구를 SIEM이라고 합니다. 여기에 첫 탐지 룰을 만든다면 다운로드 건수와 수신 계정 중 무엇을 경보 조건으로 쓰시겠습니까?
 
 :::note[기준과 실습]
-아래 사례는 가상입니다. 실습은 브라우저에서 실행합니다. KQL 예시는 자체 구축 환경과 Elastic Cloud Hosted의 Elastic Security 9.x 기준입니다. 공식 문서는 2026년 12월 18일에 확인했습니다.
+아래 사례는 가상입니다. 실습은 브라우저에서 실행합니다. Kibana에서 조건에 맞는 문서를 찾는 언어인 KQL(Kibana Query Language)의 예시는 자체 구축 환경과 Elastic Cloud Hosted의 Elastic Security 9.x 기준입니다. 룰 문서와 구독 조건은 2026년 12월 20일에 확인했습니다.
 [경보 분류 실습](#triage-lab) · [룰 비교 실습](#rule-lab) · [핵심 판단](#key-takeaway) · [재현 코드와 결과](https://github.com/Munsik/engineering-notes/tree/main/labs/security-detection)
 :::
 
@@ -150,7 +150,7 @@ flowchart TD
 
 ### 첫 시도는 차단됐지만 재시도는 성공했다면
 
-첫 번째 업로드가 차단됐고 3분 뒤 같은 파일이 같은 계정에 올라갔습니다. 이때 사용자와 파일명만으로 [경보를 그룹화](https://www.elastic.co/docs/solutions/security/detect-and-alert/alert-suppression)하면 두 번째 시도에서 전송에 성공했다는 사실이 별도 경보로 드러나지 않을 수 있습니다. 차단과 성공은 서로 다른 룰로 분리하거나 그룹 기준에 결과를 포함합니다. Elastic Security에서 경보 억제 기능을 사용하려면 구독 조건을 확인하세요.
+첫 번째 업로드가 차단됐고 3분 뒤 같은 파일이 같은 계정에 올라갔습니다. 이때 사용자와 파일명만으로 [경보를 그룹화](https://www.elastic.co/docs/solutions/security/detect-and-alert/alert-suppression)하면 두 번째 시도에서 전송에 성공했다는 사실이 별도 경보로 드러나지 않을 수 있습니다. 차단과 성공은 서로 다른 룰로 분리하거나 그룹 기준에 결과를 포함합니다. [자체 구축](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 탐지 경보 억제는 모두 Platinum과 Enterprise에 표시됩니다. 아래 엔터티 위험 점수는 자체 구축의 경우 Platinum과 Enterprise, Hosted의 경우 Enterprise에 표시됩니다. 실제 구독과 사용자 권한을 각각 확인하세요.
 
 | 시각 | 전송 ID / 시도 번호 | 관제에서 확인할 내용 |
 | --- | --- | --- |
@@ -242,7 +242,7 @@ transfer.classification: "restricted" and
 
 결과 확인 기한을 넘겼거나 차단과 성공 로그가 충돌하면 `result`에 `unknown`을 기록합니다. 문서 자체가 누락되면 두 룰 모두 탐지하지 못합니다. 반출 시스템의 전송 목록과 SIEM의 수집 내역을 전송 ID·시도 ID로 대조해 누락을 점검합니다.
 
-권한 부여 후 같은 세션에서 추출이 시작되는 순서가 중요할 때는 [EQL 상관분석 룰](https://www.elastic.co/docs/solutions/security/detect-and-alert/eql)을 검토합니다. [자산 중요도](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/asset-criticality)와 [엔터티 위험 점수](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/entity-risk-scoring)는 조사 우선순위를 정할 때 참고합니다. [룰 심각도](https://www.elastic.co/docs/solutions/security/detect-and-alert/common-rule-settings)와 [조사 가이드](https://www.elastic.co/docs/solutions/security/detect-and-alert/write-investigation-guides)에 초동 조치와 이관 기준을 남깁니다.
+권한 부여 후 같은 세션에서 추출이 시작되는 순서가 중요할 때는 [이벤트 순서를 탐지하는 EQL(Event Query Language) 상관분석 룰](https://www.elastic.co/docs/solutions/security/detect-and-alert/eql)을 검토합니다. [자산 중요도](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/asset-criticality)와 [엔터티 위험 점수](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/entity-risk-scoring)는 조사 우선순위를 정할 때 참고합니다. [룰 심각도](https://www.elastic.co/docs/solutions/security/detect-and-alert/common-rule-settings)와 [조사 가이드](https://www.elastic.co/docs/solutions/security/detect-and-alert/write-investigation-guides)에 초동 조치와 이관 기준을 남깁니다.
 
 운영 전에는 월말이나 감사 기간을 포함해 [룰 미리 보기](https://www.elastic.co/docs/solutions/security/detect-and-alert/validate-and-test-rules)로 예상 경보량을 확인합니다. 미리 보기에서는 실제 경보가 생성되지 않습니다. 아래 실험에서는 예약 룰을 실행해 생성된 경보를 따로 확인했습니다. [룰 실행 이력과 누락 구간](https://www.elastic.co/docs/solutions/security/detect-and-alert/monitor-rule-executions), 경보 발생부터 실제 조치까지 걸린 시간도 따로 점검합니다.
 
@@ -250,7 +250,7 @@ transfer.classification: "restricted" and
 
 실행 환경은 로컬에서 구성한 Elastic Security 9.6.0이었습니다. [실험 설정](https://github.com/Munsik/engineering-notes/blob/1385ae12791d482b78b8d7897335cc45baf6816e/labs/field-validation/lab.py)에서 Trial 라이선스를 사용했습니다. Elastic Cloud Hosted나 다른 구독 등급에서는 같은 실험을 실행하지 않았습니다.
 
-합성 사례 20건을 새 인덱스 두 개에 각각 적재했습니다. 두 KQL 검색과 1분 주기 Custom query 룰의 경보 원본 ID가 두 번 모두 일치했습니다. 즉시 조사 9건, 추가 확인 2건(E6·A6)이었습니다. 개인 저장소를 금지한 조건 때문에 승인 조회가 실패한 I5도 즉시 조사에 포함됐습니다.
+합성 사례 20건을 새 인덱스 두 개에 각각 적재했습니다. 두 KQL 검색과 1분 주기 Custom query 룰의 경보 원본 ID가 두 번 모두 일치했습니다. 즉시 조사 9건, 추가 확인 2건(E6·A6)이었습니다. 개인 저장소를 금지한 조건 때문에 승인 조회가 실패한 I5도 즉시 조사에 포함됐습니다. [두 정책을 대조](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/trials.md)하면 예외 없는 금지 조건을 뺐을 때 I5가 추가 확인 대상으로 남는 이유를 알 수 있습니다.
 
 실제 유출로 표시한 10건을 기준으로 즉시 조사 조건의 정밀도는 8/9(88.9%), 재현율은 8/10(80%)였습니다. 정밀도가 낮으면 정상 승인 사례를, 재현율이 낮으면 누락된 결과 로그와 미확인 대기열을 검토하세요. 20건의 같은 정답을 반복한 결과라 운영 탐지율로 일반화할 수 없습니다. 승인 대조는 미리 계산했고 외부 반출이나 차단은 실행하지 않았습니다.
 
@@ -271,7 +271,7 @@ ATT&CK은 시나리오를 설계할 때 빠뜨린 행위를 찾고, 검증 후�
 
 - **자산과 경로.** [NIST CSF 2.0 ID.AM-05](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), [SP 800-61 Rev. 3 DE.AE-03·04](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf), [호주 ASD 등의 SIEM 로그 수집 지침](https://www.cyber.gov.au/publication/priority-logs-for-siem-ingestion-practitioner-guidance)을 참고했습니다. [Zhang 외, IEEE CSF 2025](https://hxnguyen.github.io/files/Rethinking_Attack_Path_Management_A_New_Metric_for_Choke_Points_in_Attack_Graphs_CSF_2025.pdf)는 AD 권한 그래프에서 최단 경로 위주로 통제 지점을 선정할 때 생기는 한계를 분석했습니다. 실시간 경보 점수를 산정한 연구는 아닙니다.
 - **관제 경보의 해석.** [Yang 외, USENIX Security 2024, 표 4](https://www.usenix.org/system/files/usenixsecurity24-yang-limin.pdf)는 한 관제센터의 경보 약 1,443만 건 중 23.72%를 원인 미상으로 분류했습니다. 확인되지 않은 건을 오탐으로 간주하지 않았습니다. [Virkud 외, 같은 학회](https://www.usenix.org/conference/usenixsecurity24/presentation/virkud)는 동일한 ATT&CK 기법을 표기한 룰이라도 탐지 범위가 다를 수 있음을 보였습니다.
-- **내부 정보 유출.** [MITRE의 행동 분석](https://insiderthreat.mitre.org/wp-content/uploads/2024/06/MITREInTResearchSolutions-CyberUAM2023Analyses-24-1647_2024-05-24.pdf)에서는 행동 순서 후보 5,957,005개 중 13개를 잠재적으로 유용한 단서로 분류했습니다. 분모는 검토한 순서의 수입니다. 이 비율로 사람이나 사건에 대한 탐지율을 계산할 수 없습니다. [Doodson 외의 직원 154명 대상 실험](https://www.sciencedirect.com/science/article/abs/pii/S0167404826003561)에서는 참가자에게 정상 업무와 악의적 유출 등 서로 다른 과제를 맡겼습니다. 대부분의 기법은 로그에 흔적을 남겼지만 정상 업무와 구별하기 어려웠습니다. 같은 연구진의 관련 분석이므로 행동 순서 결과는 한 번만 셉니다. 논문은 2027년 1월호에 앞서 공개된 초록을 참고했습니다.
+- **내부 정보 유출.** [MITRE의 행동 분석](https://insiderthreat.mitre.org/wp-content/uploads/2024/06/MITREInTResearchSolutions-CyberUAM2023Analyses-24-1647_2024-05-24.pdf)에서는 행동 순서 후보 5,957,005개 중 13개를 잠재적으로 유용한 단서로 분류했습니다. 분모는 검토한 순서의 수입니다. 이 비율로 사람이나 사건에 대한 탐지율을 계산할 수 없습니다. [Doodson 외의 직원 154명 대상 실험](https://www.sciencedirect.com/science/article/abs/pii/S0167404826003561)에서는 참가자에게 정상 업무와 악의적 유출 등 서로 다른 과제를 맡겼습니다. 자료를 옮기거나 흔적을 감춘 방식만으로는 악의가 있는지 구별하기 어려웠습니다. 154명은 참가자 수이므로 위 행동 순서의 수와 합산하지 않습니다. 논문은 2027년 1월호에 앞서 공개된 초록을 참고했습니다.
 - **AI 에이전트.** [OpenAI의 Atlas 모의시험](https://openai.com/index/hardening-atlas-against-prompt-injection/), [AgentDojo](https://papers.neurips.cc/paper_files/paper/2024/file/97091a5177d8dc64b1da8bf3e1f6fb54-Paper-Datasets_and_Benchmarks_Track.pdf), [SecFid](https://proceedings.mlr.press/v306/hermon26a.html)를 참고했습니다. 예를 들어 전달 지시가 포함된 메일을 번역할 때, 해당 문장까지 정확히 번역하면서 실제로 메일을 발송하지 않아야 정상입니다.
 - **추가 읽을거리.** [Practical Purple Teaming 3장](https://nostarch.com/download/PracticalPurpleTeaming_chapter3.pdf)은 개별 행위의 검증을 더 살펴볼 때 참고하세요. 위 수치와 판정은 이 글의 합성 입력과 실행 기록에서 확인할 수 있습니다.
 

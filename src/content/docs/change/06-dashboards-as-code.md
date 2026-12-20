@@ -24,6 +24,8 @@ sidebar:
 
 <span id="무엇이-달라졌나"></span>
 
+두 패널이 비어 있다면 먼저 대상 공간에서 `kibana_sample_data_logs`를 읽을 수 있는지 확인하세요. 예시 JSON에는 인덱스를 가리키는 설정만 들어 있습니다. [Kibana에서 Web logs를 설치](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)하면 샘플을 조회할 수 있습니다.
+
 ## Dashboards API로 달라진 배포 방식
 
 예전에도 dashboard를 saved objects NDJSON으로 export해서 Git에 둘 수 있었습니다. 문제는 그 파일이 사람이 읽고 리뷰하기 어렵다는 점이었습니다. 패널 설정이 문자열로 직렬화된 JSON 안에 들어 있어서, query 하나를 바꿔도 diff가 한 줄짜리 거대한 문자열로 나옵니다. 공식 문서도 export 결과를 opaque 데이터로 다루라고 안내합니다.

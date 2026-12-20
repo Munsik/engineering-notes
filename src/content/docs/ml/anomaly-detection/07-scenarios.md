@@ -13,7 +13,7 @@ sidebar:
 서비스 전체 요청량은 일정한데 특정 호스트에서만 요청이 끊겼습니다. Kibana의 기본 이상 탐지 설정 중 어느 것이 이 변화를 볼 수 있을까요? 탐지기(detector)가 세는 값과 대상을 먼저 읽어 봅니다. [제조 현장 설계 예시](../09-manufacturing-aiops/)에서는 기본 설정으로 부족한 신호를 따로 설계합니다.
 
 :::note[기준]
-Elasticsearch, Kibana 9.x 기준입니다. 제공 job 설정은 GitHub [elastic/kibana](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules) main 브랜치를 2026년 11월에 봤습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었고, `low_count` detector는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0의 Kibana module 정의로 확인했습니다.
+Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9.6.0의 [작업 18개와 데이터 피드 18개](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 버전별로 대조했습니다. 아래 점수 비교에는 별도로 생성한 입력을 썼습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었고, `low_count` detector는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0의 Kibana module 정의로 확인했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 합성 데이터로 구성한 12개 탐지·예측 시나리오도 두 차례 확인했습니다.
 
 이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 아래에서 참조하는 사전 구성 작업도 두 등급에 포함됩니다. (2026-12-19)
@@ -176,9 +176,9 @@ CPU iowait처럼 값이 원래 아주 작은 지표는, 통계적으로는 크�
 | --- | --- |
 | 보려는 것 | 호스트마다 드물게 실행된 process |
 | detector | `rare` by `process.name`, partition `host.name` |
-| influencer | `host.name`, `host.id`, `process.name`, `user.name`, `event.module`, `process.executable`, `process.args` (7개) |
-| bucket span 등 | 45m, memory 256mb |
-| 왜 이렇게 | `partition`으로 호스트마다 분석을 따로 하고, 그 안에서 `by`로 process별 출현 이력을 봅니다. 조사할 때 필요한 실행 경로와 인자는 influencer로 같이 남깁니다. |
+| 조사에 쓰는 필드(influencer) | 두 작업 모두 `host.name`, `host.id`, `process.name`, `user.name`, `event.module`을 사용합니다. Windows에는 `user.id`도 있습니다. Linux는 9.5.5에서 쓰던 `user.id`를 9.6.0에서 `process.executable`과 `process.args`로 바꿨습니다. |
+| 분석 구간과 메모리 한도 | Linux는 45분, Windows는 2시간입니다. 두 작업의 메모리 한도는 각각 `256mb`입니다. |
+| 왜 이렇게 | `partition`으로 호스트마다 분석을 따로 하고, 그 안에서 `by`로 process별 출현 이력을 봅니다. 실행 경로와 인자를 확인하려면 Linux 작업의 버전과 필드 목록부터 보세요. |
 | [rare 계열 제약](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) | `exclude_frequent`와 함께 쓰지 않습니다. condition rule과 forecast는 지원하지 않습니다. 일반적인 데이터는 학습에 최소 20개 bucket이 필요합니다. 긴 구간에서는 드문 사건도 매 구간에 나타날 수 있어 짧은 구간부터 비교합니다. |
 | noise와 주의 | 배포나 패치 시간은 calendar로 등록합니다. 승인된 관리 도구는 filter list를 `by` field(`process.name`) scope에 연결하세요. |
 | 참고한 제공 job | `v3_rare_process_by_host_linux_ea`, `v3_rare_process_by_host_windows_ea` |
@@ -189,7 +189,7 @@ CPU iowait처럼 값이 원래 아주 작은 지표는, 통계적으로는 크�
 
 ## 평소와 다른 시각의 로그인
 
-탈취된 계정은 실제 주인과 다른 시간대에 쓰이는 경우가 많습니다. 사용자마다 평소 로그인하는 시각과 다른 로그인을 찾습니다.
+야간 로그인이 드문 사용자에게 새벽 3시 접속 기록이 생겼습니다. 계정 탈취를 의심하기 전에 교대 근무나 출장으로 접속 시각이 바뀌었는지 확인하세요.
 
 | 항목 | 내용 |
 | --- | --- |
