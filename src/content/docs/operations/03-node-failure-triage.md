@@ -18,7 +18,7 @@ sidebar:
 
 [핵심 판단](#key-takeaway)
 
-## 종료 시각과 프로세스부터 맞추기
+## 종료 원인부터 구분한다
 
 서비스 관리자나 컨테이너에서 이전 프로세스의 시작·종료 시각과 ID를 확보하세요. 같은 시간대로 맞춘 뒤 Elasticsearch, 자바 가상 머신(JVM), 호스트 기록을 나란히 놓습니다. 같은 프로세스가 계속 실행 중인데 클러스터에서만 빠졌다면 [노드 이탈](../07-unstable-cluster/)부터 조사하세요.
 
@@ -44,9 +44,9 @@ sidebar:
 
 두 실험 모두 호스트 커널 기록이 없어 커널이 종료한 세부 프로세스는 확인하지 못했습니다. 운영 중인 JVM의 힙을 소진시킨 실험도 아닙니다. 컨테이너를 교체하기 전에 [docker inspect](https://docs.docker.com/reference/cli/docker/inspect/)로 상태와 한도를 보존하고 커널 기록을 확보하세요.
 
-## 프로세스가 살아 있다면 429의 본문 읽기
+## circuit breaker 429
 
-[서킷 브레이커](https://www.elastic.co/docs/troubleshoot/elasticsearch/circuit-breaker-errors)가 요청을 거부하면 HTTP 429와 `circuit_breaking_exception`이 나타납니다. [기본 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings)는 힙 대비 비율입니다. 차단기는 모든 메모리 할당을 추적하지 않으므로 한도를 올리면 보호 여유가 줄어듭니다.
+[회로 차단기(circuit breaker)](https://www.elastic.co/docs/troubleshoot/elasticsearch/circuit-breaker-errors)가 요청을 거부하면 HTTP 429와 `circuit_breaking_exception`이 나타납니다. [기본 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings)는 힙 대비 비율입니다. 차단기는 모든 메모리 할당을 추적하지 않으므로 한도를 올리면 보호 여유가 줄어듭니다.
 
 | 오류에 표시된 차단기 | 기본값과 조사 대상 |
 | --- | --- |
