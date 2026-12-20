@@ -80,7 +80,7 @@ PUT _cluster/settings
 { "persistent": { "cluster.routing.allocation.exclude._name": null } }
 ```
 
-빼기 전에 남은 노드의 디스크가 옮겨 올 데이터를 감당할 수 있는지 계산합니다. 남은 노드의 사용률이 low watermark(기본 85%)를 넘으면 shard가 옮겨지지 않고 멈춥니다([안정성 운영 04](../../operations/04-disk-full/)). 노드 하나를 뺀 상태에서도 replica가 다른 노드에 들어갈 자리가 있어야 합니다. zone awareness를 쓴다면 zone별 용량도 따로 봅니다.
+노드를 빼기 전에 각 샤드를 받을 수 있는 노드를 티어와 영역별로 추립니다. [디스크 할당 기준](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings)에서 low watermark는 기본 사용률 85%이고 기본 설정에는 필요한 여유 공간의 상한도 있습니다. 후보 한 대가 기준을 넘으면 다른 후보로 옮길 수 있지만 모두 넘으면 이동이 막힙니다. 샤드를 받은 뒤 high watermark를 넘을 후보도 제외하고, 복제본까지 둘 자리가 남는지 [점검합니다](../../operations/04-disk-full/).
 
 ## master 후보 노드 교체
 

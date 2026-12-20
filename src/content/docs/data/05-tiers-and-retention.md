@@ -86,7 +86,7 @@ ILM `searchable_snapshot` action에서 알아 둘 동작입니다([Searchable sn
 9.5부터는 ILM 없이 data stream lifecycle만으로도 frozen 전환을 할 수 있습니다([Searchable snapshots for data streams](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots)).
 
 - 클러스터에 default snapshot repository가 등록돼 있어야 합니다.
-- lifecycle에 `frozen_after`를 줍니다. 예를 들어 `frozen_after: 30d`, `data_retention: 365d`이면 30일이 지난 backing index를 frozen으로 바꾸고, 365일이 지나면 지웁니다.
+- `frozen_after: 30d`와 `data_retention: 365d`를 지정한 예를 보겠습니다. 롤오버한 인덱스가 전환 조건을 충족하면 30일 이후 frozen으로 옮길 수 있습니다. [실제 적용되는 보존 기간](https://www.elastic.co/docs/manage-data/lifecycle/data-stream)이 365일이면 `generation_time`이 그 기간을 넘어야 삭제 대상이 됩니다. 이 값은 보통 롤오버 후 경과 시간입니다. 문서마다 발생 시각에서 정확히 365일 뒤에 삭제되지는 않습니다.
 - 전환 순서는 write block, replica가 있으면 0개짜리 clone, 1 segment force merge, snapshot, partially mounted index로 mount, data stream 안에서 교체입니다. mount된 index 이름은 `dlm-frozen-<원래 이름>`입니다.
 
 ## 실측

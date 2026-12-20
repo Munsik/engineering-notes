@@ -276,6 +276,8 @@ ILM과 data stream lifecycle 중 무엇을 쓸지는 [데이터 설계 05](../..
 
 ## 영향 분석
 
+실패한 요청을 다시 보낼 때는 인덱스 경계도 확인합니다. [9.6.0 격리 실험 두 회차](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness)에서 같은 별칭에 같은 `_id`로 썼습니다. 두 번째 인덱스에서 형식 오류로 거절된 문서를 세 번째 인덱스에 다시 쓰자 첫 번째와 세 번째에 한 건씩 남았습니다. 재처리 전후에 별칭 전체에서 업무 키로 조회하고, 어느 사본을 남길지 정한 뒤 집계에 반영합니다.
+
 필드 이름이나 type, index 이름을 바꾸기 전에 그것을 쓰는 곳을 찾습니다.
 
 | 소비처 | 찾는 방법 |
@@ -304,7 +306,7 @@ integration을 업그레이드하면 그 integration의 template, pipeline, mapp
 예를 들어 Windows Agent 일부를 먼저 업그레이드했다고 가정합니다. 상태는 정상인데 새 버전에서만 실패 저장소에 문서가 쌓인다면, 같은 유형의 이벤트를 버전별로 한 건씩 고르세요. 원본 필드 타입, pipeline 출력, 대상 매핑을 차례로 비교하면 처음 어긋난 단계를 찾을 수 있습니다.
 
 - integration 업그레이드는 검증 환경에서 먼저 하고, 업그레이드한 Agent 몇 대의 데이터로 failure store와 mapping 충돌을 확인한 뒤 넓힙니다.
-- 운영에서는 Agent policy 단위로 단계적으로 배포합니다. Fleet의 자동 업그레이드는 비율을 정해 단계적으로 올릴 수 있습니다(9.1부터, 구독 조건 있음)([Auto-upgrade agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent#auto-upgrade-agents)).
+- 운영에서는 Agent 정책별로 배포 범위를 넓힙니다. Fleet의 [자동 업그레이드](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent#auto-upgrade-agents)는 9.1부터 정책에 대상 비율을 지정할 수 있습니다. [직접 설치형](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표 모두 `Automatic agent binary upgrades`를 Enterprise에 표시합니다.
 - 자동으로 업그레이드되는 integration이 무엇인지 알아 둡니다([03](../03-managed-assets/#managed-자산-갱신-주체와-시점)).
 - 업그레이드 뒤에는 rollover로 새 backing index를 만들어 새 mapping으로 데이터가 들어가는지 확인합니다.
 

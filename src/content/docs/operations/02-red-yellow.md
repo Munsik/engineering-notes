@@ -43,6 +43,8 @@ sidebar:
 
 ## 읽는 순서
 
+[9.6.0 단일 노드에서 두 차례](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness) 미할당 샤드를 하나씩 만들었습니다. 복제본일 때는 검색이 200으로 끝났고 실패한 샤드는 없었습니다. 새 빈 인덱스의 기본 샤드일 때는 부분 결과를 허용하면 200과 `_shards.failed: 1`이 함께 왔고, 금지하면 503이 왔습니다. 두 성공 응답 모두 한 건을 반환했습니다. 이 실험에서는 누락된 문서가 없었어도 조회하지 못한 샤드가 있었습니다.
+
 ```mermaid
 flowchart TD
     A["health RED 또는 YELLOW"] --> B["1. GET _health_report/shards_availability<br/>어떤 index가, 왜"]

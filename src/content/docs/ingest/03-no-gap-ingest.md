@@ -372,7 +372,7 @@ PQ 크기 산정은 [07](../07-collector-sizing/#persistent-queue-디스크)에�
 
 - Fleet 업그레이드는 대상이 10대 이상이면 rollout 기간이 자동으로 붙어 나눠서 진행됩니다. 기간은 10분과 `대수 x 0.03`초 중 큰 값입니다. 유지 보수 시간대을 직접 지정할 수도 있습니다([Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)).
 - 업그레이드하는 동안 Agent는 다시 시작합니다. 파일 입력은 이어서 읽지만, 그 Agent가 받던 TCP, UDP 수신은 그동안 멈춥니다. 수신 전용 Agent는 두 대 이상을 두고 한 대씩 업그레이드합니다.
-- 9.3부터는 Fleet 관리 Agent의 업그레이드를 되돌릴 수 있습니다(구독 등급 조건)(같은 문서).
+- 9.3부터 Fleet 관리 Agent를 [수동으로 되돌리려면](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) 구독에서 이 기능을 지원하고 이전 설치 파일이 디스크에 남아 있어야 합니다. 오류가 난 호스트에서 두 조건부터 확인하세요.
 
 ### Fleet Server
 

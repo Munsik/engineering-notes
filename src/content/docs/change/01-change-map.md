@@ -33,6 +33,8 @@ index template은 Git에서, dashboard는 운영 Kibana에서 직접 수정했�
 
 ## 롤백할 수 있는 변경과 없는 변경
 
+대시보드를 복원하려면 참조하는 데이터 뷰도 필요합니다. [Kibana 화면](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects)에서 내보낼 때는 기본적으로 관련 객체도 들어갑니다. [내보내기 API](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export)는 `includeReferencesDeep`의 기본값이 `false`입니다. 자동화할 때는 이 값을 `true`로 지정하고, 데이터 뷰가 없는 시험 공간에 가져와 패널이 기대한 인덱스를 조회하는지 확인합니다.
+
 변경을 얼마나 신중하게 계획할지는 롤백할 수 있는지에 달려 있습니다.
 
 | 변경 | 롤백 | 이유 |

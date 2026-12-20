@@ -81,7 +81,7 @@ import 응답의 `success`가 `false`이거나 `errors`가 있으면 배포를 �
 
 ## ID 전략
 
-dashboard는 data view와 library visualization을 ID로 참조합니다. 자동 생성된 ID는 환경마다 다르므로, 한 환경에서 export한 dashboard는 다른 환경에서 참조를 찾지 못해 빈 패널이 됩니다([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code#dashboards-as-code-portability)).
+대시보드는 데이터 뷰와 라이브러리 시각화를 ID로 참조합니다. 대상 공간에 같은 이름의 데이터 뷰가 있어도 ID가 다르면 패널이 비어 보일 수 있습니다. [대시보드 정의만 옮길 때](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code#dashboards-as-code-portability)는 대상 ID에 맞춰 참조를 확인하고, [저장된 객체](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects)를 함께 옮겼다면 가져오기 결과에서 참조가 해결됐는지 확인합니다.
 
 | 방법 | 내용 |
 | --- | --- |

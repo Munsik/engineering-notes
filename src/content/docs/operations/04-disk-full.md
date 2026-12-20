@@ -31,9 +31,9 @@ sidebar:
 
 ### 큰 디스크에서는 남은 공간이 기준이 된다
 
-퍼센트 watermark에는 남은 공간 상한(max headroom)이 함께 있습니다. 기본값은 low 200GB, high 150GB, flood-stage 100GB이고, dedicated frozen 노드의 flood-stage는 20GB입니다. 디스크가 크면 퍼센트보다 이 상한에 먼저 닿습니다. 예를 들어 10TB 디스크의 flood-stage는 95%(남은 공간 500GB)가 아니라 남은 공간 100GB(사용률 약 99%)에서 걸립니다([Cluster-level shard allocation and routing settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings#disk-based-shard-allocation)).
+퍼센트로 정한 watermark에는 필요한 여유 공간의 상한(max headroom)을 둘 수 있습니다. 기본값은 low 200GB, high 150GB, flood-stage 100GB이고, dedicated frozen 노드의 flood-stage는 20GB입니다. 디스크가 크면 퍼센트보다 이 상한에 먼저 닿습니다. 예를 들어 10TB 디스크의 flood-stage는 95%(남은 공간 500GB)가 아니라 남은 공간 100GB(사용률 약 99%)에서 걸립니다([Cluster-level shard allocation and routing settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings#disk-based-shard-allocation)).
 
-같은 문서에 따르면 max headroom 기본값은 해당 watermark를 직접 설정하지 않았을 때만 적용됩니다. watermark를 퍼센트로 직접 바꾸면 headroom 기본값이 사라져서, 큰 디스크에서는 오히려 더 일찍 걸립니다.
+각 watermark의 기본 여유 공간 상한은 해당 watermark를 직접 설정하지 않았을 때만 적용됩니다. 같은 10TB 디스크라도 flood-stage에 `95%`를 명시하고 상한을 따로 설정하지 않으면 필요한 여유 공간은 약 500GB가 됩니다. 작은 디스크에서 5%가 원래 상한보다 작았다면 같은 비율을 명시해도 기준은 달라지지 않습니다.
 
 flood-stage는 그 노드에 shard가 하나라도 있는 index 전체를 막습니다. 노드 하나의 디스크가 차면 여러 index의 쓰기가 한꺼번에 멈추는 이유입니다.
 
@@ -77,7 +77,7 @@ PUT _cluster/settings
 }
 ```
 
-watermark를 올린 뒤에는 공간을 확보하고 `null`로 되돌립니다. 잊고 두면 다음에는 디스크가 완전히 찰 때까지 아무 경고도 없습니다. 위 예시처럼 퍼센트를 직접 넣으면 max headroom 기본값도 꺼지므로, 디스크가 큰 노드에서는 오히려 차단이 더 빨리 걸릴 수 있습니다. 큰 디스크라면 `cluster.routing.allocation.disk.watermark.flood_stage.max_headroom` 같은 headroom 값을 조정하는 편이 맞습니다.
+임시 조치 전에는 기존 설정을 기록하세요. 공간을 확보한 뒤에는 원래 있던 값과 여유 공간 상한을 복원합니다. 원래 직접 설정한 값이 없던 항목만 `null`로 지웁니다. 임시 기준을 그대로 두면 다음 장애 때 대응할 시간이 줄어들 수 있습니다. [사용률이 high watermark 아래로 내려간 뒤](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors) 자동으로 차단이 풀렸는지 실제 쓰기로 확인합니다.
 
 `cluster.routing.allocation.disk.threshold_enabled: false`는 disk decider를 끄고 기존 read-only 차단까지 지웁니다(같은 문서). 디스크 보호 장치 전체를 끄는 것이라 긴급 조치로도 권하지 않습니다.
 master 전용 노드나 기타 노드의 디스크가 차는 경우는 [Fix master node out of disk](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-master-node-out-of-disk), [Fix other node out of disk](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-other-node-out-of-disk)를 따릅니다.
@@ -130,9 +130,9 @@ sizing 단계에서 디스크를 85%까지 쓸 수 있다고 보지 않습니다
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**디스크 부족으로 쓰기가 막혔다면 차단을 해제하기 전에 여유 공간부터 확보하세요.**
+**디스크가 가득 찼다면 쓰기 차단을 수동으로 풀지 말고 먼저 공간을 확보하세요.**
 
-다른 노드에도 여유가 없으면 shard를 옮기기 어렵습니다. 이동과 high watermark 아래로의 회복을 확인한 뒤에도 쓰기가 실패할 때 남은 차단 설정을 조사하세요.
+다른 노드에도 여유가 없으면 샤드를 옮기기 어렵습니다. 샤드 이동을 확인하고, 해당 노드의 사용률이 high watermark 아래로 내려가면 쓰기를 다시 시험하세요. 그때도 실패하면 남은 차단 설정을 조사하세요.
 
 </aside>
 

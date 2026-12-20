@@ -14,7 +14,7 @@ sidebar:
 
 :::note[기준]
 - Fleet, Fleet Server, Elastic Agent 9.x 기준입니다. self-managed Fleet Server를 중심으로 썼습니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- 정책 단위 자동 업그레이드는 Stack 9.1 GA, Fleet 관리 Agent의 업그레이드 rollback은 9.3 GA입니다. 두 기능 모두 구독 등급 조건이 있습니다.
+- 정책별 자동 업그레이드는 Stack 9.1에서 정식 출시됐습니다. [직접 설치형](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 `Automatic agent binary upgrades`는 Enterprise 항목입니다. Fleet 관리 Agent의 [수동 롤백](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)은 9.3에서 정식 출시됐으며, 구독과 이전 설치 파일 보존 여부를 따로 확인해야 합니다.
 
 [정책 조회 시험 환경](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
 :::
@@ -71,14 +71,14 @@ Fleet 하나에 정책은 1,000개까지 권장됩니다. 그보다 많으면 Fl
 
 ![Fleet의 Agent 업그레이드 대화 상자. 여러 Agent를 고른 뒤 대상 버전과 Rollout period(2 hours)를 지정합니다.](../../../assets/ingest/ingest-fleet-upgrade.jpg)
 
-여러 Agent를 고르고 Actions에서 업그레이드를 열면 위 화면이 나옵니다. lab(Kibana 9.5.5)의 Rollout period 선택지는 Immediately, 1, 2, 4, 8, 12, 24 hours였습니다. 화면 도움말은 이 기간 동안 offline인 Agent는 다시 online이 될 때 업그레이드된다고 설명합니다. 화면 상단 문구대로 업그레이드는 되돌릴 수 없는 작업으로 안내됩니다. 되돌릴 일이 생기면 rollback 기능(9.3 GA)을 씁니다.
+Kibana 9.5.5에서 여러 Agent를 선택한 뒤 Actions에서 업그레이드를 열었습니다. Rollout period에는 즉시 실행과 1, 2, 4, 8, 12, 24시간이 있었습니다. 화면 도움말에 따르면 이 기간에 오프라인인 Agent는 다시 연결될 때 업그레이드됩니다. 이미 시작한 업그레이드를 취소하는 것과 완료 후 이전 버전을 다시 설치하는 것은 별도 작업입니다.
 
 권장 순서입니다.
 
 1. Fleet Server와 Kibana, Elasticsearch가 대상 버전을 지원하는지 확인합니다. Fleet Server를 먼저 올립니다.
 2. canary 정책의 Agent를 업그레이드하고 하루 이상 지켜봅니다.
 3. 정책 단위 자동 업그레이드로 비율을 단계적으로 올립니다(예: 10%, 50%, 100%). 이 기능이 없으면 유지 보수 시간대를 지정해 정책별로 나눕니다.
-4. 문제가 생기면 진행을 멈추고, 9.3 이후라면 rollback합니다.
+4. 장애가 생기면 다음 단계 배포를 멈춥니다. 9.3 이상에서 수동 롤백을 지원하고 해당 호스트에 이전 설치 파일이 남아 있으면 시험 대상부터 되돌립니다. 파일은 보통 7일 동안 보관되므로 호스트에서 직접 확인하세요. 되돌린 뒤에는 입력과 출력 건수가 다시 늘어나는지 봅니다.
 
 1번에서 known issue를 꼭 봅니다. 예를 들어 Fleet 9.4.6과 9.5.3에는, Agent 모니터링 출력으로 원격 Elasticsearch 출력을 지정한 정책에서 Agent가 시작 직후나 정책 변경 뒤 crash-loop에 빠지는 문제가 있었습니다. 우회 방법은 모니터링 출력을 기본 Elasticsearch 출력으로 바꾸는 것이고, 9.4.7과 9.5.4에서 고쳐졌습니다([Fleet Server known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues)). 이런 문제는 특정 설정 조합에서만 나타나므로, canary 정책은 운영 정책과 출력, 모니터링 설정까지 같게 둡니다.
 

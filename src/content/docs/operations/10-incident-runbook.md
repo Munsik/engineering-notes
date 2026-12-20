@@ -53,6 +53,8 @@ GET _cat/nodes?v&h=name,node.role,master,heap.percent,cpu,disk.used_percent,upti
 
 ## 5에서 10분: 재시작 전에 남긴다
 
+검색 장애라면 대상 인덱스, 시각, 부분 결과 허용 여부와 `_shards`를 함께 남깁니다. [9.6.0 격리 실험 두 회차](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness)에서 같은 조회가 부분 결과를 허용하면 200, `allow_partial_search_results=false`이면 503을 반환했습니다. 운영 요청을 반복하기 부담스럽다면 원래 응답부터 보관합니다. 복구 뒤에는 같은 조건에서 실패한 샤드와 예상 문서의 존재를 각각 확인합니다.
+
 노드를 재시작하거나 설정을 바꾸기 전에 아래를 저장합니다. 클러스터가 응답하는 동안에만 모을 수 있는 정보입니다.
 
 ```console

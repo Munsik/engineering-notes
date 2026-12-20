@@ -22,6 +22,8 @@ sidebar:
 
 ## 한 번에 보기: health report
 
+상태가 green으로 돌아왔는데 검색 건수는 그대로라면 무엇을 확인할까요? [9.6.0에서 두 번](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness) 빈 인덱스의 기본 샤드를 할당하지 못하게 했다가 제약을 풀었습니다. 두 인덱스를 함께 조회하자 부분 결과를 허용한 검색은 복구 전후 모두 한 건을 반환했습니다. 달라진 것은 실패한 샤드 수였습니다. 새 문서를 쓴 뒤에야 두 건이 됐습니다. 샤드 복구는 `_shards.failed`로, 예상 문서의 도착은 원본의 업무 키로 따로 확인합니다.
+
 `GET _health_report`는 클러스터 상태를 indicator별로 나눠 green, yellow, red와 원인, 영향, 조치 방법을 함께 돌려줍니다. `_cluster/health`가 shard 할당 상태만 알려 주는 것과 달리, 디스크, shard 용량, master 안정성, ILM, SLM, repository 같은 항목을 함께 봅니다([Health report API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)).
 
 ```console
