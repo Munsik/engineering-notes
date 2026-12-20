@@ -41,6 +41,7 @@
 - [ ] 확인 필요로 남긴 항목 재확인
   - [x] 4-1 통합 롤백의 지원 범위와 제약을 [공식 문서](https://www.elastic.co/docs/reference/fleet/roll-back-integration)와 [9.6.0 버튼 조건](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/fleet/public/applications/integrations/sections/epm/screens/detail/settings/rollback_button.tsx)에서 확인했다. 자체 관리형 Enterprise, 기본 7일, 전체 관련 공간 접근과 수동 재업그레이드 조건을 반영했다. 유료 환경에서의 실행 결과는 주장하지 않는다.
   - [x] 4-3은 [관리형 자산 재심](../reviews/evidence-103/custom-boundary-review.md)에서 Fleet 자산 재설치와 내장 구성 요소의 복구를 구분했다. [격리한 9.6.0 두 회차](../../labs/change/custom-boundary/README.ko.md)에서 logs@settings의 기준값을 다시 적용해 대조했다. 기준본이 없으면 작업을 보류한다. 버전 생략을 자동 복구 절차로 제시하지 않는다.
-  - [ ] 시간 범위를 저장하지 않는 dashboard를 API로 정의하는 방법(4-6)
+  - [x] 4-6은 2026년 12월 21일 [대시보드 배포 재심](../reviews/evidence-103/dashboard-time-review.md)에서 전체 PUT에 time_range를 생략하면 저장된 시간이 사라짐을 [두 차례](../../labs/change/dashboard-time/README.ko.md) 확인했다. 브라우저가 선택할 시간과 별개다.
   - [x] role 변경이 기존 API key 권한에 미치는 영향(4-7). API key 문서의 "point in time snapshot" 설명과 access/04로 해소
-- [ ] 9.6 항목별 갱신: Data views v2 API, Discover sessions API, dashboard 가져오기 UI, Export JSON GA
+- [x] 4-6에서 Stack 9.6의 대시보드 JSON 가져오기 UI와 Export JSON 정식 지원 범위, 개별 패널 내보내기의 예외를 대조했다.
+- [ ] 9.6 항목별 갱신: Data views v2 API, Discover sessions API

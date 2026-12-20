@@ -156,3 +156,14 @@ change/05-kibana-objects.md	C42	E	import-identity-review.md · 한영 모두 배
 change/05-kibana-objects.md	C43	E	import-identity-review.md · 공간 복사와 파일 가져오기의 상반된 기본값, 지원 버전과 9.5.6 이후 같은 룰을 건너뛰는 조건을 대조했다.
 change/05-kibana-objects.md	C44	E	import-identity-review.md · 언어별 35개 고유 외부 주소와 본문 위치를 대조했다. 공식 원문, 기존 Git 객체와 새 고정 자료를 나눠 기록하고 그림 네 장의 표시를 확인했다.
 change/05-kibana-objects.md	C47	E	import-identity-review.md · 같은 파일을 다시 넣을 때를 양쪽 도입부에서 묻고 원본과 대상 ID를 구별했다. 재전송과 키 교체를 같은 동작으로 읽지 않도록 예외를 풀었다.
+change/06-dashboards-as-code.md	C05	E	dashboard-time-review.md · 기획 4-6의 코드 배포와 시간 미저장 질문을 API, UI 내보내기와 가져오기, 관리 절차에 대조했다. 객체 이동과 키 관리는 05로 연결했다.
+change/06-dashboards-as-code.md	C06	E	dashboard-time-review.md · Stack 9.5+ API와 9.6의 JSON 메뉴, Terraform 리소스의 기술 미리 보기를 나눴다. 구독표의 Dashboards 및 Spaces와 공간별 권한을 확인했다.
+change/06-dashboards-as-code.md	C08	E	dashboard-time-review.md · 근거 없는 브라우저 기본 시간 단정과 과거 500 원인 추정을 지웠다. 스키마 없는 패널 누락과 읽기 경고를 실제 중단 조건으로 바꿨다.
+change/06-dashboards-as-code.md	C12	E	dashboard-time-review.md · 격리 환경 두 쌍에서 같은 주문과 패널로 시간 지정, 생략, 복원 순서를 반복했다. 별도 검색 건수의 구간별 회차 차이는 모두 0이다.
+change/06-dashboards-as-code.md	C13	E	dashboard-time-review.md · 회차별 환경과 요청 12건의 원본, 비교 코드, 로컬 셸 모의 시험을 분리했다. 과거 셸 배포 기록 네 파일도 재검산했다.
+change/06-dashboards-as-code.md	C21	E	dashboard-time-review.md · PUT 전체 교체와 GET 경고, UI 크기·권한 제한, 참조와 패널 시간 예외를 각각의 공식 절과 연결했다.
+change/06-dashboards-as-code.md	C42	E	dashboard-time-review.md · 한영 문장과 두 화면을 대조하고 승인 후보와 직전 운영본의 용도를 바꿔 쓰던 설명과 워크플로를 수정했다.
+change/06-dashboards-as-code.md	C43	E	dashboard-time-review.md · 총 1,000개에 섹션과 고정 컨트롤을 포함해 세고 100개 고정 제한도 확인한다. 시간 생략 후 실제 저장 여부와 사용자 선택을 구분했다.
+change/06-dashboards-as-code.md	C44	E	dashboard-time-review.md · 양 언어 고유 출처 37개와 관련 글, 두 이미지를 대조했다. 과거 스크립트와 새 버전의 링크를 커밋별로 분리했다.
+change/06-dashboards-as-code.md	C45	E	dashboard-time-review.md · 1 MB, 항목 수 상한, 이전 500·409·201·200 및 비교 종료 코드와 새 시간 구간별 결과를 문서와 응답별로 검산했다.
+change/06-dashboards-as-code.md	C47	E	dashboard-time-review.md · 운영 주문이 빠졌을 때 비교해야 할 두 기준을 한영 각각 설명했다. 같은 화면에서 같은 데이터가 나온다고 전제하지 않았다.
