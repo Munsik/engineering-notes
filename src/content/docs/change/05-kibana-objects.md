@@ -55,14 +55,14 @@ sidebar:
 
 ### 같은 파일을 다시 넣으면 ID도 같을까
 
-이번에는 [서로 격리한 두 회차](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/run.py)에서 원본 공간에 데이터 뷰 `order-view`를 만들었습니다. 각 회차마다 빈 대상 공간 두 곳에 [첫 회차의 같은 파일](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/sample.ndjson)을 각각 두 번 넣고, 매번 대상의 ID를 전부 조회했습니다. 여덟 요청 모두 `successCount=1`이었습니다. 이 값은 **해당 요청에서 성공한 건수**입니다.
+이번에는 [서로 격리한 두 회차](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/run.py)에서 원본 공간에 데이터 뷰 `order-view`를 만들었습니다. 각 회차마다 빈 대상 공간 두 곳에 [첫 회차의 같은 파일](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/sample.ndjson)을 각각 두 번 넣고, 매번 대상의 ID를 전부 조회했습니다. 여덟 요청 모두 `successCount=1`이었습니다. 이 값은 **해당 요청에서 성공한 건수**입니다. 표의 숫자는 첫 번째와 두 번째 가져오기 후 대상 공간에 남은 데이터 뷰 개수입니다.
 
-| 가져오기 옵션 | [1회차](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run1.jsonl) 첫째 → 둘째 | [2회차](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run2.jsonl) 첫째 → 둘째 | 두 번째 대상 ID |
+| 가져오기 옵션 | [1회차](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run1.jsonl) 대상 객체 수 | [2회차](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/raw/run2.jsonl) 대상 객체 수 | 두 번째 대상 ID |
 | --- | --- | --- | --- |
-| `overwrite=true` | 1 → 1 | 1 → 1 | 첫 번째 대상 ID 재사용 |
-| `createNewCopies=true` | 1 → 2 | 1 → 2 | 새 ID 추가 |
+| `overwrite=true` | 1개 → 1개 | 1개 → 1개 | 첫 번째 대상 ID 재사용 |
+| `createNewCopies=true` | 1개 → 2개 | 1개 → 2개 | 기존 사본에 새 사본 추가 |
 
-두 옵션 모두 첫 대상 ID가 원본 `order-view`와 달랐습니다. 덮어쓰기가 유지한 것은 첫 번째 **대상** ID였습니다. 최종 개수의 회차 간 차이는 두 옵션 모두 0개였습니다. [ID 검산](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/check.py)은 같은 제목의 사본을 구별하지만, 이 실험에서는 룰을 실행하거나 알림을 보내지 않았습니다.
+독립 복사에서는 두 번째 요청으로 데이터 뷰가 하나 더 생겼습니다. 두 옵션 모두 첫 대상 ID가 원본 `order-view`와 달랐습니다. 덮어쓰기가 유지한 것은 첫 번째 **대상** ID였습니다. 최종 개수의 회차 간 차이는 두 옵션 모두 0개였습니다. [ID 검산](https://github.com/Munsik/engineering-notes/blob/63574a4edfe8f6c0699cd9761e4ad517510ca99c/labs/change/import-identity/check.py)은 같은 제목의 사본을 구별하지만, 이 실험에서는 룰을 실행하거나 알림을 보내지 않았습니다.
 
 [핵심 판단으로 이동](#key-takeaway)
 
