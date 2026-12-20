@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch node changes and rolling restart checks"
 description: "Before removing a node, check that the remaining nodes can elect a master and take the shards. Verify cluster health between steps."
-translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
+translatedFrom: 1222f4e2c3bd55ba314660cd3523a21c44de091f
 sidebar:
   label: 07. Cluster configuration
   order: 7
@@ -27,7 +27,7 @@ The first node rejoins after a certificate rotation. Can you stop the second one
 | Removing a data node | None | Medium. Disk on the remaining nodes | [Adding and removing nodes](#adding-and-removing-nodes) |
 | Replacing master-eligible nodes | The replaced nodes | High. Keeping a majority | [Replacing master-eligible nodes](#replacing-master-eligible-nodes) |
 | Changing node roles | That node | Medium | [Changing node roles](#changing-node-roles) |
-| Replacing TLS certificates | Recommended | High. Communication stops at expiry | [Replacing TLS certificates](#replacing-tls-certificates) |
+| Replacing TLS certificates | Recommended | High. New TLS connections can fail | [Replacing TLS certificates](#replacing-tls-certificates) |
 | Renewing the license | None | Features restricted at expiry | [Licenses](#licenses) |
 | JDK, OS, kernel | Each node | Medium | [JDK and OS](#jdk-and-os) |
 | Plugins | Each node | Nodes fail to start on a version mismatch | [Plugins](#plugins) |
@@ -104,7 +104,7 @@ When creating a new tier (for example, adding warm), add the nodes first and tur
 
 ## Replacing TLS certificates
 
-Certificates become a problem on the day they expire. When the transport certificates between nodes expire, nodes cannot connect to each other. When the HTTP certificate expires, Kibana, Agent and applications cannot connect.
+If a peer rejects an expired transport certificate, a node can fail to rejoin. An expired HTTP certificate can block new connections from Kibana, Elastic Agent or an application. [Replacing files in place](https://www.elastic.co/docs/deploy-manage/security/updating-certificates) leaves existing connections open. Test a fresh connection on each affected path before declaring success.
 
 Check expiry dates in advance through the API. Putting `expiry` from the result into regular checks or an alert lets you know before they expire. The response is an array, so use plain field names in `filter_path` without `*.`. Writing `*.path` returns an empty response (9.5.5 lab run).
 
@@ -122,13 +122,13 @@ The replacement procedure depends on whether you sign with the same CA or change
 | The keystore password changes too | The password is in secure settings, so a rolling restart is needed. Give the new keystore a different file name so it is not reloaded before the restart |
 | Changing the CA | First add the new CA to the trust list of every node and client, then replace the certificates, and finally remove the old CA from the trust list. Each step needs a rolling restart |
 
-`GET _ssl/certificates` returns the certificates loaded by the node that received the request. In the lab, sending the same request twice returned certificates from different nodes. So to see every node, send the request to each node directly. Use this API to collect per-node certificate expiry dates in quarterly checks, to see whether Elasticsearch actually loaded a new file after you replaced the certificate files, and to confirm that nodes do not have different certificates. After a replacement, use it to check that the new certificate was loaded ([Same CA](https://www.elastic.co/docs/deploy-manage/security/same-ca), [Different CA](https://www.elastic.co/docs/deploy-manage/security/different-ca)).
+In our lab, two calls to [`GET _ssl/certificates`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates) reached different nodes. Where direct access is available, check each node against the identity you expect for that node. A keystore can include unused certificates. Certificates from the default Java SSL context can be absent. Check the certificate actually presented to the client as well. Follow the procedure for the [same CA](https://www.elastic.co/docs/deploy-manage/security/same-ca) or a [different CA](https://www.elastic.co/docs/deploy-manage/security/different-ca).
 
 Looking only at Elasticsearch certificates is not enough. Kibana's Elasticsearch connection settings, Fleet Server and Agent, Logstash outputs, Beats and applications' trust settings are all affected by the same CA change. A CA change starts with a list of clients.
 
 ## Licenses
 
-On self-managed clusters you manage the license expiry date yourself. When it expires, features tied to the subscription tier are restricted. Check the expiry date with `expiry_date` in `GET _license`, and set a reminder about 30 days ahead. Apply a renewed license with `PUT _license`, and right after, check `status` and `type` in `GET _license`. For exactly which behavior is restricted per feature at expiry, check the [subscriptions page](https://www.elastic.co/subscriptions) and the license management documentation.
+On a self-managed cluster, check `expiry_date` when present in [`GET _license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get). We schedule a reminder about 30 days in advance. Before applying a renewal with [`PUT _license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-post), compare the [features covered by each subscription](https://www.elastic.co/subscriptions). If the response asks you to acknowledge lost features, review the impact before resubmitting with `acknowledge=true`. Then verify `status` and `type` in `GET _license`.
 
 ## JDK and OS
 
@@ -157,7 +157,7 @@ Keep these settings in Git as request files too, and change them through PRs. Th
 Roles, role mappings, API keys and service account tokens take effect as soon as they change. Get one wrong and users and collectors lose access right away.
 
 - Before changing a role, find the users, role mappings and API keys that use it. A REST API key works with a point-in-time snapshot of its creator's privileges ([Create an API key](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key)). Changing the creator's role does not change keys that already exist, so to narrow a key you have to create it again. The same applies to keys Kibana creates for rules and workflows ([Security and access control 04](../../access/04-api-keys/#when-the-owner-changes)).
-- Check API key expiry regularly. When keys used by collectors and automation expire, indexing or deployment stops without warning.
+- Check when API keys expire. Look for authentication failures in collector and deployment logs after rotation.
 
 ```console
 GET _security/api_key?active_only=true&filter_path=api_keys.name,api_keys.expiration,api_keys.username

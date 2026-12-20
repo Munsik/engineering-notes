@@ -1,7 +1,7 @@
 ---
 title: "Daily Elasticsearch cluster health checks and alert thresholds"
 description: "Start with impacts in the health report. Compare current heap, GC, disk usage and shard count with their recent trends to spot changes early."
-translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
+translatedFrom: 1222f4e2c3bd55ba314660cd3523a21c44de091f
 sidebar:
   label: 01. Daily checks
   order: 1
@@ -90,14 +90,14 @@ GET */_ilm/explain?only_errors=true
 
 - Use the disk growth trend to work out when you will reach 85%.
 - Check known issues and security announcements for the version you run ([Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)). For example, 9.5.0 to 9.5.2 have a known issue that affects disk and recovery, and the recommendation is to move to 9.5.3 or later ([04](../04-disk-full/#when-disk-grows-for-no-clear-reason)).
-- Check certificate and license expiry dates. When a TLS certificate expires, connections between nodes and from clients drop all at once. `GET _ssl/certificates` returns the expiry time (`expiry`) of every certificate a node has loaded ([SSL certificate API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates)), and `GET _license` returns the license expiry time. Schedule the replacement one or two months ahead.
+- Compare the expiry dates in the [certificate inventory](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates) with the certificates in use. After a [certificate change](https://www.elastic.co/docs/deploy-manage/security/updating-certificates), test fresh connections between nodes and from clients. An established connection can mask a problem. Check [`GET _license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get) separately. If it returns 404 just after startup, wait briefly and retry. We plan renewals one to two months ahead.
 - Practice a restore. Having snapshots does not help much during an outage if you have never restored one.
 
 ## Monitoring tools
 
 | Tool | What it does |
 | --- | --- |
-| AutoOps | Analyzes cluster metrics and shows problems and recommended actions. On ECH and Serverless it is turned on automatically in supported regions. ECH supports the Seoul regions too (AWS ap-northeast-2, GCP asia-northeast3) ([AutoOps regions](https://www.elastic.co/docs/deploy-manage/monitor/autoops/ec-autoops-regions)). Self-managed, ECE and ECK connect through Cloud Connect, free on every self-managed license ([AutoOps for self-managed clusters](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-as-cloud-connected)). The metrics storage regions for that setup do not include Seoul; the nearest are Tokyo and Singapore ([metrics storage locations](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-metrics-storage-locations)). Metrics are stored outside Korea, so check first whether that needs a data export review |
+| AutoOps | [Hosted and Serverless](https://www.elastic.co/docs/deploy-manage/monitor/autoops/ec-autoops-regions) enable it automatically in supported regions. Hosted lists Seoul on AWS and GCP. For self-managed, ECE and ECK, [Cloud Connect](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-as-cloud-connected) includes AutoOps at no extra charge across self-managed license types. Choose the [storage region for metrics](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-metrics-storage-locations) separately. AWS lists Tokyo and Singapore. Seoul is absent from this storage list. Check your data transfer policy before connecting. |
 | Stack Monitoring | Collects metrics in a separate monitoring cluster and shows them in Kibana. Comes with built-in alert rules |
 | Health report plus your own scripts | Minimum health checks in environments with no outside connection |
 
