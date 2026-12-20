@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing red or yellow Elasticsearch health and unassigned shards"
 description: "Identify the missing shard copy, check whether reads and writes can complete, and decide whether maintenance can proceed."
-translatedFrom: 89fa7053786a124b3d702878d218c7375c963793
+translatedFrom: 52e693c561d609c9bc5a34be9749829260229e3c
 sidebar:
   label: 02. Red and yellow
   order: 2
@@ -100,6 +100,8 @@ Read the [decision and explanation for each node](https://www.elastic.co/docs/tr
 | `throttling` | If concurrent recoveries are limited, sample [active recoveries](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-recovery) repeatedly to check for progress. |
 
 If replicas stay unassigned after a [rolling restart](https://www.elastic.co/docs/deploy-manage/maintenance/start-stop-services/full-cluster-restart-rolling-restart-procedures), check `cluster.routing.allocation.enable` in the [current settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings). The value `primaries` restricts new allocations to primaries and `none` prevents new allocations. Local primary recovery on a restarting node is an exception. Restore the pre-maintenance value. [Setting it to `null`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings) clears the override at that level. If an explicit value existed before maintenance, restore that value.
+
+<span id="when-no-copy-is-left"></span>
 
 ## When no valid copy is available
 
