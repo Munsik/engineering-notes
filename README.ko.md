@@ -60,3 +60,5 @@ npm run check:translations
 ## 라이선스
 
 `src/content/`의 글에는 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), 실험 코드와 사이트 설정에는 [MIT](LICENSE)를 적용합니다.
+
+직접 촬영한 화면에도 다른 권리자가 있는 제품 인터페이스와 로고가 포함될 수 있습니다. 그림을 재사용할 때는 해당 요소의 이용 조건을 따로 확인하세요. 제품명과 상표는 [Elastic 상표 지침](https://www.elastic.co/legal/trademarks)을 참고하세요.

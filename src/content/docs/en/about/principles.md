@@ -61,3 +61,5 @@ New experiments that inform an existing decision belong in the same article. A n
 ## Attribution and reuse
 
 Use “Copy citation” to copy the author, title, original URL and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) link. Retain existing notices and indicate any changes. Check the terms of third-party material separately. Code and labs outside `src/content/` in this repository follow the [MIT license](https://github.com/Munsik/engineering-notes/blob/main/LICENSE).
+
+A screenshot can include an interface or logo owned by someone else. Check the terms for those elements before reusing the image. See the [Elastic trademark guidelines](https://www.elastic.co/legal/trademarks) for names and marks.

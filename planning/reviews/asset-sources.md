@@ -5,11 +5,20 @@
 - 첫 기록은 현재 경로에서 Git이 찾은 최초 추가다. 파일을 만든 사람, 촬영일, 사외 공개 허락을 증명하지 않는다. 이후 변경 여부는 최초본과 검토본의 Git 객체로 비교했다.
 - JPG 65개는 화면 캡처로 따로 검토한다. 제품 화면, 로고, 표시 데이터의 이용 조건과 공개 권한이 서로 다를 수 있다. [Elastic 상표 안내](https://www.elastic.co/legal/trademarks)는 화면 전체의 사용 허가서가 아니다.
 - PNG 3개와 SVG 2개도 원본과 작성 경위 확인 대상이다. [저장소 고지](../../LICENSE)의 본문 범위는 `src/content/`다. `src/assets/`의 그림을 본문과 동일하게 재허락한다는 표시는 추가하지 않았다. 본문 저자와 코드 저작권자 표기는 아래와 같이 통일했다.
-- 아래는 출처 추적 기록이다. 직무저작물 여부와 회사·제삼자의 개별 허락은 확인할 자료가 없어 미결이다. [검토 기준](../ARTICLE-CHECKLIST.md)과 [글별 대조](sources-103.md)를 함께 본다.
+- 2026년 12월 20일 저자에게 기존 글과 코드의 공개 및 현행 라이선스 적용 권한을 확인했다. 그림 70개에 대해서도 직접 실험하고 기록한 자료를 이 사이트에 게시할 수 있다고 확인했다. [검토 기준](../ARTICLE-CHECKLIST.md)과 [글별 대조](sources-103.md)를 함께 본다.
 
 ## 저자 표기
 
 [GitHub 프로필의 자기소개](https://github.com/Munsik/Munsik)와 [계정](https://github.com/Munsik)을 대조해 이름은 Munsik Kim, 계정은 @Munsik으로 통일했다. [최초 LICENSE](https://github.com/Munsik/engineering-notes/commit/6fe0459a8a2bc5878799c11b1d58d314051a4391), [이전 검토](https://github.com/Munsik/engineering-notes/commit/57b1b6cf18b3cff862252bc010ab9a36c274eecb), [최근 검토](https://github.com/Munsik/engineering-notes/commit/117de4222144bb2a40a43e7ab7f815f2cd7ee821)의 두 작성자 표기를 같은 GitHub 계정에서 사용했음을 저자도 확인했다. 과거 커밋은 보존했다. 저자 확인과 외부 자료의 사용 권한은 별개다.
+
+## 공개 범위와 재사용
+
+[검토 대상](https://github.com/Munsik/engineering-notes/tree/0c097da1835ce837bf35d067e357338d645ffa7f/src/assets)은 한영 35쌍에 사용한 JPG 65개, PNG 3개, SVG 2개다. 저자의 확인에 따라 기존 원고·코드 및 이 그림의 게시 권한 항목을 닫았다. 회사나 제품 권리자가 별도로 발행한 허가서를 확인했다는 뜻은 아니다. 글의 CC BY 4.0 및 코드의 MIT 조건은 그대로 둔다. 제삼자의 제품 화면·로고·상표를 재사용할 때는 해당 권리자의 조건을 따로 확인한다. 향후 추가하거나 교체한 그림은 새로 검토한다.
+
+- **출처를 확인한 두 화면**. [검색 01](../../src/content/docs/search/01-query-languages.md)의 언어 전환 화면에는 실습용 `lab-logs`가 보이고, 표시된 호스트 주소는 [합성 로그 생성 규칙](../../labs/_datagen/loggen.py)과 일치한다. [이상 탐지 04](../../src/content/docs/ml/anomaly-detection/04-reading-results.md)의 Anomaly Explorer는 [실습 08의 Kibana 샘플 Web logs](../../src/content/docs/ml/anomaly-detection/08-hands-on-lab.md)를 사용했다. 화면에서 IP 형태의 값이 확인된 두 파일의 출처를 이 방식으로 대조했다.
+- **재생성한 그림**. [검색 지표 실험의 생성 코드](../../labs/search/context-metrics/charts.mjs)를 `node labs/search/context-metrics/charts.mjs`로 실행했다. 현재 결과에서 다시 만든 두 SVG가 저장소 파일과 바이트 단위로 일치했다.
+- **노출 검사**. JPG와 PNG 68개의 메타데이터 및 두 차례의 영문 문자 인식 결과, SVG 2개의 텍스트와 외부 참조를 확인했다. 검사한 이메일, 배포 호스트, 인증 헤더·키 형식은 발견하지 못했다. OCR은 작은 글자나 가려진 문자를 놓칠 수 있어 저자의 확인과 함께 기록했다.
+- **독자 고지**. HTML과 Markdown에서 그림이 있는 글은 재사용 고지를 함께 제공한다. [본문 이용 조건](https://creativecommons.org/licenses/by/4.0/legalcode.en)과 [상표 지침](https://www.elastic.co/legal/trademarks)을 구분했다.
 
 ## 삭제 전 캡처 기록에서 확인한 범위
 

@@ -58,3 +58,5 @@ sidebar:
 ## 출처 표시와 재사용
 
 글의 ‘인용 정보 복사’로 저자, 제목, 원문 주소와 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko) 링크를 복사할 수 있습니다. 재사용할 때는 기존 고지를 유지하고 변경 사항을 표시해 주세요. 외부 자료는 각 출처의 조건을 확인하세요. 저장소의 `src/content/` 밖에 있는 코드와 실험 자료에는 [MIT 라이선스](https://github.com/Munsik/engineering-notes/blob/main/LICENSE)가 적용됩니다.
+
+직접 촬영한 화면에도 다른 권리자가 있는 제품 인터페이스와 로고가 포함될 수 있습니다. 그림을 재사용할 때는 해당 요소의 이용 조건을 따로 확인하세요. 제품명과 상표는 [Elastic 상표 지침](https://www.elastic.co/legal/trademarks)을 참고하세요.
