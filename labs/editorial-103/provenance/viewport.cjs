@@ -1,4 +1,5 @@
 // Exercise the built notes in Chrome. Check access to the decision, not reader comprehension.
+const lateDiagrams = require('./late-diagrams.cjs');
 const { chromium } = require('playwright-core');
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
@@ -71,6 +72,10 @@ async function read(browser, lang, width) {
     for (const width of [320,1280]) {
       const results = await Promise.allSettled(['ko','en'].map(lang => read(browser,lang,width)));
       for (const r of results) if (r.status === 'rejected') throw r.reason;
+    }
+    // A visible anchor can still move off screen after the ordinary check returns.
+    for (const mode of ['click', 'direct', 'leave']) {
+      assert.ok(await lateDiagrams(browser, origin, 'en', 1280, mode), 'Late diagram navigation: ' + mode);
     }
   } finally {
     await browser.close();
