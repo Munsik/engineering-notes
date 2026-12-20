@@ -1,7 +1,7 @@
 ---
 title: "Checking notification gaps during Kibana Universal Alerting migration"
 description: "Run the old and new rules on the same input. Compare state transitions and action delivery when a service stops reporting and when it returns."
-translatedFrom: c071d86e07d9f58e544b05483f87f1fba2e6e558
+translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2

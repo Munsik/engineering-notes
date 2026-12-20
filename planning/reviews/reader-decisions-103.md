@@ -101,7 +101,7 @@
 | 원고 | 첫 질문 | 후속 질문 | 판단을 가르는 확인 사항 |
 |---|---|---|---|
 | 01 [한](../../src/content/docs/detection/01-trustworthy-alerting.md) · [영](../../src/content/docs/en/detection/01-trustworthy-alerting.md) | 통지 경로가 복구될 때까지 누가 감시하는가? | 마지막 이벤트는 보이는데 호출이 없었습니다. 누구에게 넘겨야 하죠? | 동일 이벤트를 수집, 규칙 실행, 통지 순으로 추적한다. 확인하지 못한 구간과 마지막 확인 시각을 인계한다. |
-| 02 [한](../../src/content/docs/detection/02-universal-alerting.md) · [영](../../src/content/docs/en/detection/02-universal-alerting.md) | 중복 통지 비용을 언제부터 감수하지 않을까? | 이전 규칙과 경보 상태가 같은데 통지가 두 배면 전환해도 되나요? | 중단과 복구 구간에 같은 사건을 재생해 동작 정책과 실제 수신 횟수가 맞을 때까지 이전 규칙을 유지한다. |
+| 02 [한](../../src/content/docs/detection/02-universal-alerting.md) · [영](../../src/content/docs/en/detection/02-universal-alerting.md) | 중복 통지 비용을 언제부터 감수하지 않을까? | 이전 규칙과 경보 상태가 같은데 통지가 두 배면 전환해도 되나요? | 중단부터 복구까지 상태 전환과 실제 수신 기록을 맞춘다. 합계만으로 중복을 판정할 수 없다. 필수 통지가 확인될 때까지 기존 규칙을 유지한다. |
 | 03 [한](../../src/content/docs/detection/03-silencing.md) · [영](../../src/content/docs/en/detection/03-silencing.md) | 점검과 무관한 서비스의 통지를 누가 보장할까? | 점검이 끝나면 이미 열린 경보도 다시 울리나요? | 계속 열린 경보와 새 경보를 따로 시험한다. 수신하지 못한 구간은 별도 인계를 정한다. |
 
 ## 수집
@@ -110,7 +110,7 @@
 |---|---|---|---|
 | 01 [한](../../src/content/docs/ingest/01-choose-collector.md) · [영](../../src/content/docs/en/ingest/01-choose-collector.md) | 버퍼를 한 단계 더 운영할 가치가 있는가? | 중간 버퍼를 추가하면 그 앞에서 사라진 이벤트도 살릴 수 있나요? | 출력 중단과 재개 후 빠진 순번을 찾는다. 송신자가 다시 보낼 수 없는 구간이면 버퍼 위치부터 재검토한다. |
 | 02 [한](../../src/content/docs/ingest/02-where-to-parse.md) · [영](../../src/content/docs/en/ingest/02-where-to-parse.md) | 불완전한 문서를 허용할까 격리할까? | 문서가 보이는데 특정 필드로 찾을 수 없다면 적재 성공인가요? | 문서 거부와 필드 누락을 구분한다. 처음 달라진 단계를 고친 뒤 같은 입력을 재처리하고 필드 검색까지 확인한다. |
-| 03 [한](../../src/content/docs/ingest/03-no-gap-ingest.md) · [영](../../src/content/docs/en/ingest/03-no-gap-ingest.md) | 다음 수집기 교체를 언제 시작할까? | 저장 건수가 송신보다 130건 많으면 평소에도 중복된다고 봐야 할까요? | 정상 종료 10회와 확인 응답을 늦춘 실험을 구분한다. 반복된 순번, 응답 시점, 재전송 때의 문서 키를 대조한다. |
+| 03 [한](../../src/content/docs/ingest/03-no-gap-ingest.md) · [영](../../src/content/docs/en/ingest/03-no-gap-ingest.md) | 다음 수집기 교체를 언제 시작할까? | 저장 건수가 송신보다 130건 많으면 평소에도 중복된다고 봐야 할까요? | 송신 목록에는 있지만 저장소에 없는 순번을 먼저 찾는다. 정상 종료 10회와 응답 지연 실험을 구분하고 반복된 순번, 응답 시점, 재전송 때의 문서 키를 대조한다. |
 | 04 [한](../../src/content/docs/ingest/04-syslog-udp.md) · [영](../../src/content/docs/en/ingest/04-syslog-udp.md) | 송신 원장이 없을 때 수집률을 보고할 수 있는가? | 수신기에서 누락이 없으면 UDP 손실률은 0%인가요? | 같은 시간대의 송신 기록과 커널 드롭, 수집기 입력을 비교한다. 송신 분모가 없으면 전체 손실률을 내지 않는다. |
 | 05 [한](../../src/content/docs/ingest/05-count-reconciliation.md) · [영](../../src/content/docs/en/ingest/05-count-reconciliation.md) | 대사 완료를 선언할 수 있는가? | 열 건을 보내고 열 건을 찾았는데 무엇을 더 맞춰야 하죠? | 4번이 세 번이면 1번과 10번이 없어도 합계가 맞는다. 재처리 후 송신 순번 열 개를 각각 확인한다. |
 | 06 [한](../../src/content/docs/ingest/06-flow-dashboard.md) · [영](../../src/content/docs/en/ingest/06-flow-dashboard.md) | 어느 구간에 먼저 증설 비용을 쓸까? | 처리량이 떨어지고 입력도 줄면 수집기를 늘려야 할까요? | 송신량부터 확인한다. 입력이 일정한데 대기열이 커질 때는 하위 단계의 지연을 먼저 조사한다. |
@@ -156,7 +156,7 @@
 | 02 [한](../../src/content/docs/search/02-query-dsl.md) · [영](../../src/content/docs/en/search/02-query-dsl.md) | 추가 결과를 허용할 수 있는가? | 필터를 추가했는데 선택어가 하나도 없는 결과가 왜 나오나요? | 선택어가 필수라면 최소 일치 수를 1로 명시한다. 순위에만 반영하려는 조건과 구별한다. |
 | 03 [한](../../src/content/docs/search/03-esql.md) · [영](../../src/content/docs/en/search/03-esql.md) | 빠른 쿼리로 바꿀 조건은 무엇인가? | 실행 시간이 짧아졌는데 반환 행도 줄었습니다. 최적화인가요? | 결과가 다르면 시간 비교를 중단한다. 필드 타입과 함수, 실행 계획을 대조하고 같은 행을 반환하게 한다. |
 | 04 [한](../../src/content/docs/search/04-korean-analysis.md) · [영](../../src/content/docs/en/search/04-korean-analysis.md) | 부분 일치가 구문 검색 손실을 감수할 만큼 중요한가? | 새 문서는 검색되는데 같은 복합명사가 든 옛 문서는 왜 안 나오죠? | 색인과 검색 분석 결과를 비교한다. 색인 사전 변경 전 문서만 빠지면 재색인을 검토한다. |
-| 05 [한](../../src/content/docs/search/05-synonyms.md) · [영](../../src/content/docs/en/search/05-synonyms.md) | 기존 표현의 누락을 감수할 수 있는가? | 새 동의어가 동작해도 기존 검색어를 다시 시험해야 하나요? | 추가하려는 표현과 유지할 표현을 같이 조회한다. 토큰과 규칙이 맞는데 결과가 그대로면 응답 캐시를 확인한다. |
+| 05 [한](../../src/content/docs/search/05-synonyms.md) · [영](../../src/content/docs/en/search/05-synonyms.md) | 기존 표현의 누락을 감수할 수 있는가? | 새 동의어가 동작해도 기존 검색어를 다시 시험해야 하나요? | 새 표현과 유지할 표현을 같이 조회한다. 분석 결과가 맞으면 같은 질의를 요청 캐시만 우회해 비교한다. 기존 필수 질의가 계속 실패하면 배포를 멈춘다. |
 | 06 [한](../../src/content/docs/search/06-retrieval-layer.md) · [영](../../src/content/docs/en/search/06-retrieval-layer.md) | 재정렬에 비용을 더 써야 하는가? | 정답이 첫 후보 목록에 없는데 재정렬 범위를 늘리면 될까요? | 키워드와 벡터 후보에서 정답 절을 찾는다. 양쪽 모두 빠졌다면 분할 방식과 필터를 먼저 검토한다. |
 | 07 [한](../../src/content/docs/search/07-context-assembly.md) · [영](../../src/content/docs/en/search/07-context-assembly.md) | 민감 정보 없이 어떤 근거를 남길까? | 출처 문서가 맞아도 답변에서 예외 조건이 빠지는 이유는 뭔가요? | 열람 가능한 원문과 실제 모델 입력을 대조한다. 예외 절이 도착했다면 생성과 인용 연결을 확인한다. |
 | 08 [한](../../src/content/docs/search/08-model-dependency.md) · [영](../../src/content/docs/en/search/08-model-dependency.md) | 재색인과 병행 운영 비용을 감수할까? | 새 모델의 벡터 차원이 같으면 질의 모델만 교체해도 될까요? | 별도 인덱스에서 문서와 질의 모델을 함께 바꿔 고정 질문을 채점한다. 핵심 결과가 밀리면 전환을 미룬다. |

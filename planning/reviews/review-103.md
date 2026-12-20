@@ -1,5 +1,23 @@
 # 103편 병합 전 재검토
 
+## 12월 20일 · 알림, 송신 원장, 동의어와 대화 지연 시간
+
+[한영 본문 수정](https://github.com/Munsik/engineering-notes/commit/35c65ecd053df6a524206b8c715f2151166e19d8) · [편별 질문](reader-decisions-103.md) · [원전](sources-103.md) · [검산](../../labs/editorial-103/quantities.py)
+
+| 원고 | 반론과 재검증 | 한영 원고에 적용한 판단 |
+| --- | --- | --- |
+| [탐지 02](../../src/content/docs/detection/02-universal-alerting.md) · [EN](../../src/content/docs/en/detection/02-universal-alerting.md) | 같은 분에 두 번 왔다면 실행별로 구분할 수 있어야 한다. [집계](../../labs/detection/silencing/08-results.console)는 `VALUES`로 같은 값을 한 번만 남긴다. [분 단위 요약](../../labs/detection/silencing/results/ech-9.6.0.json)은 `rep1`의 서비스별 수신 분 합계가 90이고 `notified`가 97이다. 발송 집계의 종료 시각도 비어 있다. [합성 반례](../../labs/editorial-103/notifications.py)에서 08:54에 4건과 8건을 받은 경우에 같은 합계가 나왔다. | 초 단위 실행 시각과 중복 건수, `int3`의 회복 묶음에 대한 단정을 양쪽에서 뺐다. 상태가 바뀐 통지와 재시도는 실행·상태·수신 기록으로 나눈다. 과거 실행의 원본을 복원한 결과로 쓰지 않는다. |
+| [수집 03](../../src/content/docs/ingest/03-no-gap-ingest.md) · [EN](../../src/content/docs/en/ingest/03-no-gap-ingest.md) | 수량이 같아도 누락과 반복은 함께 생길 수 있다. [원장 16쌍](../../labs/editorial-103/delivery/ledgers.py)에서 송신 64,000행과 저장 64,260행을 재대조했다. 정상 종료 10회 중 8회는 원장, 2회는 실행 요약이다. | 송신 집합에서 저장 집합을 빼 누락을 구한다. 반복된 키와 초과 사본을 별도로 센다. 자동 ID와 응답 지연을 함께 적용한 두 회차에서만 각 130건이 늘었다. 이 설명을 과거 중지 실험에 소급하지 않는다. |
+| [검색 05](../../src/content/docs/search/05-synonyms.md) · [EN](../../src/content/docs/en/search/05-synonyms.md) | [실험 B](../../labs/search/synonyms/results/exp_b.json)는 `galaxy`가 0→0이었다. [실험 H](../../labs/search/synonyms/results/exp_h.json)에 캐시 삭제 후 size 10 값은 없다. [새 9.6.0 실험](../../labs/editorial-103/synonym-cache/README.ko.md)에서는 두 번 모두 size 0의 쿼리를 유지하고 캐시만 우회하자 0→1이었다. | 서로 다른 실험을 분리하고 관측하지 않은 표의 칸을 제거했다. 각 회차에서 캐시 삭제 후 count와 size 0을 각각 두 번 확인했다. 이번 비교는 토크나이저가 다른 단일 문서 기능 시험이다. 성능이나 이전 결과의 지속 시간으로 확대하지 않는다. |
+| [검색 11](../../src/content/docs/search/11-agent-traces.md) · [EN](../../src/content/docs/en/search/11-agent-traces.md) | [대시보드 요약](../../labs/search/agent-traces/results/ech-9.6.0.json)의 대화 150건, 요청 487건과 다른 기간의 chat span 462건을 구분했다. | p95 8.05초는 대시보드에 표시된 값이다. 대화별 지연 시간이 없어 독립적으로 계산할 수 없다. 임계값을 정하려면 동일 구간의 개별 처리 시간을 확보해야 한다. |
+
+### 103편에서 다시 확인한 범위
+
+- 23편의 한영 원고를 변경했다. 본문을 고친 4편과 병합 전 열리지 않던 자료 경로를 바꾼 22편 중 3편은 겹친다. 기존 기준 브랜치에 없던 경로 14개를 [실험 보관 커밋](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs)에 고정했다. [경로 검사](../../labs/editorial-103/references.py)로 기준 커밋의 237개와 고정 커밋의 207개를 확인했다. 파일과 디렉터리를 구분했다.
+- GitHub 이외의 기본 주소 488개를 분류했다. 기존에 확보한 응답 481개에 [VALUES](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/values)를 추가하고, 직접 요청이 거부됐던 [여섯 출처](sources-103.md)도 공개된 구간을 다시 열었다. 구독자 전용 본문이나 원고와 연결한 모든 문장을 확인했다는 의미는 아니다.
+- [검토 위치](../../labs/editorial-103/coverage.py)는 103쌍의 목차, 질문, 출처, 반론, 핵심 판단과 보안 36편의 추가 검토 기록을 연결한다. 한영 표기에서 숫자가 달랐던 핵심 판단 10쌍을 비교했다. 숫자·수사 표기, 만 단위, 날짜 및 시각 표기가 달랐다. 수집 03의 누락 방향과 검색 11의 지연 시간 근거는 위와 같이 보강했다.
+- **병합 보류.** 검토표와 실행 결과만으로 모든 사실 문장과 원전의 대응, 편별 적용 기준의 최종 편집 판정, 독자가 원고를 읽고 실제로 내린 결정을 입증하지 않는다. 아래의 수치와 판단은 각 검토 당시의 기록이다.
+
 ## 12월 20일 · 강제 병합의 실제 측정 간격
 
 [데이터 02 한글](../../src/content/docs/data/02-merge-and-force-merge.md)과 [영어](../../src/content/docs/en/data/02-merge-and-force-merge.md)에서 150ms 간격으로 읽었다는 설명을 수정했다. [기존 수집기](https://github.com/Munsik/engineering-notes/blob/88e61fba2ab331342af56882fe9bbdbbaedb00ec/labs/data/segments-and-merge/lab.js)는 통계 조회와 작업 상태 확인 후 150ms를 기다렸다. [원본과 CSV 63개 표본 대조](../../labs/data/segments-and-merge/check-samples.py) 결과 replica가 없는 인덱스의 간격은 278~315ms, 하나인 인덱스는 237~293ms였다. [인덱스 통계의 집계 범위](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-stats)를 확인했다. 720.9MB는 두 복사본의 합계다. 각 복사본의 시작 시각, 병합 중 파일별 용량과 단계별 소요 시간은 이 자료에서 확인할 수 없다.

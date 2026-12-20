@@ -1,7 +1,7 @@
 ---
 title: "Korean search in Elasticsearch with Nori and user dictionaries"
 description: "Use _analyze to inspect compounds and prefixes. After an index-time dictionary change, reindex existing documents to replace their stored tokens."
-translatedFrom: 0a4a480c0144763850ce18e7ea2931b819e48ebe
+translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
 sidebar:
   label: 04. Korean analyzer
   order: 4
