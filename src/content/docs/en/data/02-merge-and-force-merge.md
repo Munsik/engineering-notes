@@ -1,7 +1,7 @@
 ---
 title: "When to force merge an Elasticsearch index"
 description: "Consider force merge only after writes stop. Merging to one segment can temporarily require up to three times the shard size in free space."
-translatedFrom: 99b51ec8e137a666d4a7a189023df57c1d2e07fe
+translatedFrom: aa01c4eacbf84c97fff88dbad794c34513188a03
 sidebar:
   label: 02. Merge and force merge
   order: 2
@@ -98,7 +98,7 @@ GET target-2/_segments
 GET target-2/_stats/docs,store,merge
 ```
 
-In [run one](https://github.com/Munsik/engineering-notes/blob/f3d493ffbde5358d9c443a9f93c416701268f93c/labs/data/merge-targets/raw/run1.jsonl) and [run two](https://github.com/Munsik/engineering-notes/blob/f3d493ffbde5358d9c443a9f93c416701268f93c/labs/data/merge-targets/raw/run2.jsonl), searchable segments fell from six to two and from six to one respectively. The `.si` filenames matched the [segment list](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-segments). Both targets returned all six original integers. The counts varied by zero across runs.
+[Run one](https://github.com/Munsik/engineering-notes/blob/f3d493ffbde5358d9c443a9f93c416701268f93c/labs/data/merge-targets/raw/run1.jsonl) and [run two](https://github.com/Munsik/engineering-notes/blob/f3d493ffbde5358d9c443a9f93c416701268f93c/labs/data/merge-targets/raw/run2.jsonl) agreed. **With a target of two, both runs ended with two searchable segments, down from six.** The separate index with a target of one went from six segments to one in both runs. The `.si` filenames matched the [segment list](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-segments). Both targets returned all six original integers. The counts varied by zero across runs.
 
 Yet primary `store.size_in_bytes` read 24,964 bytes both before and immediately after every merge. Do not retry on that reading alone. Check the segments on each shard and the search results first, then read size statistics again later to assess savings. This trial measured neither the later size nor search performance.
 
