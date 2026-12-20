@@ -1,162 +1,107 @@
 ---
 title: "Planning Elastic Stack changes and rollback options"
 description: "Identify the authoritative copy and recovery method for each layer, from the platform to Kibana objects. Test recovery before making irreversible changes."
-translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
+translatedFrom: 2538d28b5288e247e25ab2fecf13a8849f77b16e
 sidebar:
   label: 01. What changes
   order: 1
 ---
 
-Your index template lives in Git. Someone edited the dashboard directly in production Kibana. Which versions would you restore if the release failed? Pair each item in the change inventory with its authoritative copy and a recovery owner.
+The order team switches to numeric codes. An engineer edits the index template in Git and the dashboard in production Kibana. Some panels go blank after a new index appears. Will redeploying yesterday’s commit restore both today’s index and the dashboard?
 
-:::note[Scope]
-- Elasticsearch and Kibana 9.5.x. The official documentation and the Terraform provider repository were rechecked in November 2026.
-- The commands are in [`labs/change/change-map.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/change-map.console).
-- All commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026 and returned 200.
+:::note[Scope and prerequisites]
+Documentation checked December 21, 2026. The [new trials](https://github.com/Munsik/engineering-notes/tree/7e1aafe8c5001afbaaf66c930547f091596145d6/labs/change/definition-drift) ran on self-managed Elasticsearch and Kibana 9.6.0 with a Basic license. Only a [summary](https://github.com/Munsik/engineering-notes/blob/2ff7df14d84892cbf2714122cc04971ad44b6a99/labs/change/README.md) remains for the [earlier requests](https://github.com/Munsik/engineering-notes/blob/2ff7df14d84892cbf2714122cc04971ad44b6a99/labs/change/change-map.console) on Elastic Cloud Hosted 9.5.5. We cannot verify those response bodies or establish recovery from that record.
 :::
 
 [Key takeaway](#key-takeaway)
 
-## Split it into four layers
-
-| Layer | Examples | Source of truth | How to apply | How to roll back | How to verify |
-| --- | --- | --- | --- | --- | --- |
-| Platform | Elasticsearch, Kibana and Agent versions, JDK, OS, nodes, certificates, license | Configuration management (Ansible and similar), ECK manifests, ECH deployment definitions | Rolling upgrade, rolling restart | Versions cannot be rolled back. Restore from a snapshot into a new cluster | `_nodes`, `_health_report`, Kibana status |
-| Cluster configuration | `elasticsearch.yml`, dynamic cluster settings, roles, role mappings, snapshot repositories, SLM | Settings files and API requests in Git, Terraform | Deploy settings files, API | Apply the previous values again | `GET _cluster/settings`, `GET _security/role` |
-| Data definitions | Index templates, component templates, ingest pipelines, ILM policies, enrich policies, synonym sets, transforms, ML jobs | API requests in Git, or Terraform | API, Terraform | Apply the previous definition again. Does not apply retroactively to indices already created | Simulate APIs, the mapping of the new backing index |
-| Kibana objects and settings | Dashboards, data views, rules, connectors, SLOs, spaces, Kibana roles, `kibana.yml` | JSON and NDJSON in Git, Terraform | Kibana API, import | Apply the previous definition again | Read back through the API and compare |
-
-There is one more: managed assets, which Elastic installs and updates during upgrades. The built-in `logs` template, templates and pipelines installed by integrations, policies such as `logs@lifecycle`, integration dashboards and prebuilt detection rules belong here. Elastic manages the definitions of these assets. If you edit them, your changes disappear at the next update, so leave managed assets as they are and manage only the `@custom` assets that override their settings. Details are in [03. Managed assets](../03-managed-assets/).
-
-## Changes you can and cannot roll back
-
-A dashboard that relies on a data view needs that view when you restore it. The [Kibana UI](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects) includes related objects by default. The [export API](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export) defaults to `includeReferencesDeep: false`. Set it to `true` in your script, import into a test space without the data view and check which index the panels query.
-
-How carefully to plan a change depends on whether you can roll it back.
-
-| Change | Rollback | Why |
-| --- | --- | --- |
-| Elasticsearch version upgrade | No | Once even one node runs the new version, you cannot go back to the old one. You have to build a new cluster on the old version and restore from a snapshot taken before the upgrade ([Upgrade Elasticsearch](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch)) |
-| Kibana upgrade | Conditional | Saved object migrations run, so the old Kibana version does not simply start again. You have to restore the `kibana` feature state from a snapshot taken before the upgrade ([Roll back Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana-roll-back)) |
-| Mappings of documents already indexed | No | A field's type cannot be changed in an existing index. Reindex into a new index, or apply it to new data after a rollover |
-| Deleting indices or documents | Only with a snapshot | Deletes are applied to replicas as well |
-| Template, pipeline and ILM policy changes | Yes | Apply the previous definition again. Indices created and documents processed in the meantime are not changed retroactively |
-| Dashboard and rule changes | Yes | Only if the previous definition still exists. If you edit directly in production Kibana, it does not |
-| Integration upgrades | Limited | Fleet integration rollback (GA from Stack 9.3) returns the package, integration policies and assets to the previous version. It works only within 7 days of the upgrade (adjustable with `xpack.fleet.integrationRollbackTTL`), needs access to the integration policies in every space, and depends on the subscription. After a rollback, automatic upgrades stay off for that integration until you upgrade it manually ([Roll back an integration](https://www.elastic.co/docs/reference/fleet/roll-back-integration)). Documents already processed by the new version and backing indices created since stay as they are |
-| Losing the encryption key | No | If you lose `xpack.encryptedSavedObjects.encryptionKey`, the connector and rule secrets encrypted with it can no longer be read ([05](../05-kibana-objects/#encryption-key)) |
-
-Try changes you cannot roll back in a test environment first. For changes you can roll back, keeping the definition in Git is often enough.
-
 ## Deciding the source of truth
 
-There is one principle. Git is the source of truth, and the production cluster is the result of applying what is in Git.
+Record where each approved definition lives and who will restore it. The person deploying the order template may not be the last person to edit the dashboard. Here is an example checklist for the two owners to complete together.
 
-With that decided:
-
-- Every change comes in as a pull request, with a record of review and approval.
-- Rolling back is `git revert` and applying again.
-- Anything edited directly in the production UI disappears at the next deployment. The team needs to know this.
-
-Because of the last point, you need a policy for UI changes. There are two options.
-
-| Policy | How | When it fits |
+| Change | What to keep | What to verify after recovery |
 | --- | --- | --- |
-| Block UI changes | Give read-only access to those objects in the production space. Make changes in a development space, export them and open a PR | Objects that only certain people change, such as production dashboards and rules |
-| Bring UI changes into Git | Export regularly, compare with Git and turn the differences into a PR | Dashboards that analysts change often |
+| Platform | Deployment versions and a [pre-upgrade snapshot](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore) | Can a compatible environment read the required data and feature states? |
+| Cluster configuration | Node configuration files and [dynamic settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings) | Does the effective value match the intended setting? |
+| Data definitions | [Index template](https://www.elastic.co/docs/manage-data/data-store/templates) and its component templates | Are the [mappings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping) correct for indices created before and after the edit? |
+| Kibana objects | Space and [export of the dashboard and data view](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects) | Do the expected orders appear with the same time range and filters? |
 
-Decide who can edit the production space. If all releases go through code, grant ordinary users read access and name someone to bring emergency edits back into version control.
-
-## Tools for managing as code
-
-The same thing can be managed with several tools. Pick only one tool per target, so they do not overwrite each other.
-
-| Tool | Scope | Status | When it fits |
-| --- | --- | --- | --- |
-| API request files and scripts | Every Elasticsearch and Kibana API | Follows each API's status | When you do not want more tools, air-gapped networks |
-| Terraform `elastic/elasticstack` provider | Index templates, component templates, ILM, ingest pipelines, cluster settings, roles, role mappings, SLM, snapshot repositories, transforms, watches, ML jobs, enrich policies, alerting rules, connectors, data views, SLOs, spaces, Fleet agent policies and integration policies, detection rules, dashboards and more | The provider supports Elastic Stack 8.0 and later. Status varies by resource, and the dashboard resource is tech preview | Organizations that already use Terraform |
-| ECK manifests | Elasticsearch, Kibana, Agent and Fleet Server configuration on Kubernetes | GA | Running on Kubernetes |
-| Terraform `elastic/ec` provider | The ECH deployment itself (size, version, settings) | GA | ECH |
-| Elastic CLI | Calls Elasticsearch and Kibana APIs from the command line | Tech preview | Help with writing scripts |
-| Synthetics project monitors | Write synthetic monitors as code and `push` them | GA | Synthetic monitors |
-| Detections as code in the detection-rules repository | Import, export and version control of detection rules | Follows the support scope in the repository's documentation | Security teams running many detection rules |
-
-The Terraform resource list was checked in [docs/resources in the provider repository](https://github.com/elastic/terraform-provider-elasticstack/tree/main/docs/resources). For detections as code, the [detection-rules repository](https://github.com/elastic/detection-rules#detections-as-code-dac) states the `kibana export-rules` and `kibana import-rules` commands as its support scope.
-
-For Terraform, check the version proposed by the next `plan` after a UI upgrade. If the plan replaces an agent policy, account for the agents still enrolled in it before reaching the deletion step.
+If Git holds the approved copy, choose one deployment path per template, for example an [API request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template) or the [Terraform index template resource](https://github.com/elastic/terraform-provider-elasticstack/blob/1c522ba18c0324ed3ec78fa7dc41cde911c122dd/docs/resources/elasticsearch_index_template.md). Reconcile emergency UI edits with the approved copy before the next release. For assets installed by Fleet, first check [who updates them and which customizations are supported](../03-managed-assets/). A template override technique may not apply to a dashboard.
 
 ## Checking for drift
 
-A difference between the definition in Git and the actual cluster state is called drift. Read the actual state regularly and compare it with Git.
+Drift is a difference between the approved definition and the deployed one. Two comparisons can mislead you. Matching version labels can hide a changed definition, and a restored definition can still have a new modification time.
+
+### When the version matches but the field type differs
+
+The [template version](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template) is managed externally. Elasticsearch does not increment it for you. We kept `version` at 12 and `_meta.owner` at `lab`. We varied only the type of the order field `code` and [created one index](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-create) at each step. [Run one](https://github.com/Munsik/engineering-notes/blob/7e1aafe8c5001afbaaf66c930547f091596145d6/labs/change/definition-drift/raw/run1.jsonl) and [run two](https://github.com/Munsik/engineering-notes/blob/7e1aafe8c5001afbaaf66c930547f091596145d6/labs/change/definition-drift/raw/run2.jsonl) produced the same results.
+
+| Step | Index created | Type at creation | Type on that index after template restoration |
+| --- | --- | --- | --- |
+| Initial deployment | `review-start` | `keyword` | `keyword` |
+| Edit | `review-edit` | `long` | `long` |
+| Reapply original | `review-restore` | `keyword` | `keyword` |
+
+In both runs, checking only version and owner missed the edit. Comparing the full [template responses](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-index-template) before the edit and after restoration showed one difference, `modified_date_millis`. Keep that timestamp for investigation. Decide whether the deployment matches by comparing managed fields such as index patterns and mappings.
+
+The field on `review-edit` remained `long` both times. [Template updates do not affect existing indices](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template). If users need orders from that interval, include that index in your test query and plan a separate [migration of existing data](../04-data-definitions/) if necessary.
+
+### Requests to compare in production
+
+Replace the lab names below with your own. The [cluster settings API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings) omits defaults unless requested. `flat_settings=true` changes the presentation. [Transient settings take precedence over persistent settings, then elasticsearch.yml, then defaults](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings). A missing key does not mean the feature is off.
 
 ```console
-# Dynamically changed cluster settings. Defaults are left out, so only values you changed appear
 GET _cluster/settings?flat_settings=true
-
-# version and _meta of index templates and component templates
-GET _index_template?filter_path=index_templates.name,index_templates.index_template.version,index_templates.index_template._meta
-GET _component_template?filter_path=component_templates.name,component_templates.component_template.version,component_templates.component_template._meta
-
-# version and _meta of ingest pipelines
-GET _ingest/pipeline?filter_path=*.version,*._meta
-
-# version (goes up on every change) and last modified time of ILM policies
-GET _ilm/policy?filter_path=*.version,*.modified_date
+GET _index_template/review
+GET review-*/_mapping
 ```
 
-When each request is useful:
+The [template response](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-index-template) wraps the name and definition in an `index_templates` array. To restore an earlier version, reapply the reviewed [PUT request body](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-put-index-template). Do not send the entire GET response back.
 
-| Situation | Request |
+## How to check dashboard recovery
+
+The [Saved Objects UI](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects) includes associated data views by default when you export a dashboard. In the [export API](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export), `includeReferencesDeep` defaults to `false`. Set it to `true` in automation to move referenced objects too. Keep the exported NDJSON intact.
+
+### When an import returns 200 but fails
+
+In the [isolated test](https://github.com/Munsik/engineering-notes/tree/7e1aafe8c5001afbaaf66c930547f091596145d6/labs/change/definition-drift), one dashboard referenced one data view. We varied only the export option and imported each file into a separate empty space. Every import returned HTTP 200 in [run one](https://github.com/Munsik/engineering-notes/blob/7e1aafe8c5001afbaaf66c930547f091596145d6/labs/change/definition-drift/raw/run1.jsonl) and [run two](https://github.com/Munsik/engineering-notes/blob/7e1aafe8c5001afbaaf66c930547f091596145d6/labs/change/definition-drift/raw/run2.jsonl).
+
+| Export API option | Objects exported | Objects imported | Import result |
+| --- | ---: | ---: | --- |
+| Omit `includeReferencesDeep` | 1 | 0 | `success: false`, `missing_references` |
+| `includeReferencesDeep: true` | 2 | 2 | `success: true` |
+
+Omitting the option left out the data view and caused both imports to fail. Including references brought in both objects on both runs. The export count excludes the final summary line. The import count is `successCount` from the [import API](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import). For each option, the counts were identical across runs.
+
+Even the default exports reported `missingRefCount` of zero both times. That number cannot establish whether references will resolve in the destination. Read `success` and `errors` in the import response. The fixture had no panels, so it did not establish whether order amounts displayed correctly.
+
+### Before resuming the change
+
+Check [import compatibility](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-import) first. You cannot import an export from a newer Kibana into an older version. In a test space, check the indices and time field selected by the data view. With the intended user’s permissions, compare order counts and totals against the source using the same time range and filters.
+
+## Exceptions to check before rollback
+
+| Change | Conditions and actions |
 | --- | --- |
-| Right before the maintenance window, you want to keep the definitions as they were | GET the target templates, pipelines and policies and save them to files. To roll back, PUT them again as is |
-| In a monthly check, confirm that Git and production match | Run the requests above in a script and compare with the definitions in Git |
-| During an incident, find settings someone changed and left in place | `GET _cluster/settings?flat_settings=true`. Only non-default values appear, so it is short |
-| You suspect a previous owner edited templates in Dev Tools | Look for templates whose `version` and `_meta` are empty or differ from Git |
+| [Self-managed Elasticsearch upgrade](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch) | Once a node runs the target release, do not downgrade its binaries. Mixed versions are supported only during a rolling upgrade. Rehearse [snapshot recovery](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore) on a separate compatible cluster beforehand and plan how to replay later writes. |
+| [Failed self-managed Kibana migration](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana-roll-back) | Check compatibility between the earlier Kibana and the current Elasticsearch. Restore the `kibana` feature state from a pre-upgrade snapshot. Later changes may be lost. |
+| [Fleet integration upgrade](https://www.elastic.co/docs/reference/fleet/roll-back-integration) | Rollback covers the previous package, related policies, configuration and assets. Verify recovery of previously processed orders separately. |
 
-`version` is set by the user and does not go up on its own (ILM policy `version` is the exception: Elasticsearch increments it on every change). So when you manage templates and pipelines in Git, set a rule that every PR raises `version` and records the reason for the change (PR number, owning team) in `_meta`. Then the requests above alone tell you which point in Git the definitions in production come from.
+[Integration rollback](https://www.elastic.co/docs/reference/fleet/roll-back-integration) is generally available from Stack 9.3. In self-managed Kibana 9.6.0, the [rollback button](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/fleet/public/applications/integrations/sections/epm/screens/detail/settings/rollback_button.tsx) and [license check](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/fleet/common/services/license.ts) require an active Enterprise entitlement. Access to Fleet alone is insufficient. The default window is seven days after the upgrade. Self-managed and Elastic Cloud Hosted deployments can change it with `xpack.fleet.integrationRollbackTTL`. You need access to every policy for that integration across all spaces.
 
-```console
-PUT _component_template/app-logs-mappings
-{
-  "version": 12,
-  "_meta": {
-    "owner": "platform-team",
-    "source": "git:infra-elastic@a1b2c3d",
-    "change": "PR-482 add http.response.time"
-  },
-  "template": {
-    "mappings": {
-      "properties": {
-        "http.response.time": { "type": "long" }
-      }
-    }
-  }
-}
-```
-
-For Kibana objects, read them with saved objects export and compare with the files in Git. For dashboards, the GET response from the Dashboards API is easier to compare ([06](../06-dashboards-as-code/#drift-checks)).
+[A missing previous version or installation outside the Elastic Package Registry](https://www.elastic.co/docs/reference/fleet/roll-back-integration) can disable the button. After rollback, automatic upgrades remain disabled until the next manual upgrade. The Basic lab did not exercise paid integration rollback or recovery from a version upgrade.
 
 ## Recording who changed what
 
-To find changes made outside Git, you need audit logs.
+The [self-managed subscription matrix](https://www.elastic.co/subscriptions) lists Elasticsearch and Kibana audit logging under Enterprise, legacy Platinum and discontinued Gold, outside Basic. The [two products have separate audit settings](https://www.elastic.co/docs/deploy-manage/security/logging-configuration/enabling-audit-logs). Before changing anything, verify that the relevant nodes and products are sending events to your log destination.
 
-- Turn on Elasticsearch audit logging with `xpack.security.audit.enabled: true` in `elasticsearch.yml`. Find requests that changed templates or pipelines by action name (`indices:admin/index_template/put`, `cluster:admin/ingest/pipeline/put` and so on) ([Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events)).
-- Turn on Kibana audit logging with `xpack.security.audit.enabled: true` in `kibana.yml`. Saved object changes are recorded as `saved_object_create`, `saved_object_update` and `saved_object_delete` events, and moves between spaces as `saved_object_update_objects_spaces` ([Kibana audit events](https://www.elastic.co/docs/reference/kibana/kibana-audit-events)).
-
-Audit logging depends on your subscription. Check which tier applies on the [subscriptions page](https://www.elastic.co/subscriptions). The log volume is large, so also set include and exclude rules to keep only the events you need.
+Group [Elasticsearch](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events) events by `request.id`. In [Kibana](https://www.elastic.co/docs/reference/kibana/kibana-audit-events), `saved_object_update` can have an `unknown` outcome. Authorization or an attempted save alone cannot establish that a change persisted. Match the timestamp, identity and object ID to the approved change, then read the deployed definition again.
 
 ## Designing CI/CD accounts
 
-Keep the accounts automation uses separate from people's accounts, for these reasons.
+Give deployment automation a dedicated identity and separate privileges by task. For example, [`manage_index_templates`](https://www.elastic.co/docs/reference/elasticsearch/security-privileges) covers index template management across the cluster. It does not restrict the caller to one template. Limit deployment targets through the release manifest and approval process too.
 
-- When you change a detection rule with an API key, that key is attached to the rule. If the key is deleted or the user is deactivated, the rule stops. If the key has different privileges from before, the rule can behave differently ([Patch a detection rule](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)). Alerting rules use API keys the same way.
-- After a UI edit to an automated rule, check the owner and privileges of the key used at the next execution. The saved object’s last editor alone cannot establish which identity ran the rule.
-
-So:
-
-- Create a dedicated deployment user or service account, and put only API keys issued from it in CI.
-- Give keys only the privileges they need. For dashboard deployment, Dashboard privileges in the target space. For template deployment, split them into `manage_index_templates`, `manage_ilm`, `manage_pipeline` and so on.
-- Give keys an expiry, and write the rotation procedure down as a runbook. In a test environment, check whether rules have to be saved again after rotation for the new key to be used.
-- Separate privileges so people do not edit rules directly in the production space.
+When you authenticate to the [detection rule patch API](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule) with an API key, the rule takes that key. Deleting the key or deactivating its user stops execution. Different privileges can also change behavior. Before retiring the old key, update a test rule with the new one and check that its next run finds the expected event.
 
 ## Summary
 
@@ -169,23 +114,4 @@ Export the dashboard and its data view as [Kibana saved objects](https://www.ela
 
 </aside>
 
-| Decision | Recommended default |
-| --- | --- |
-| Source of truth | Git. The production cluster is the result of applying it |
-| Managed assets | Do not manage them directly. Manage only `@custom` |
-| UI change policy | Production space is read-only |
-| Tools | One per target. Terraform if you already have it, otherwise API request files |
-| Version tracking | Update `version` and `_meta` of templates and pipelines in every PR |
-| Tracking | Elasticsearch and Kibana audit logs |
-| Automation accounts | Dedicated accounts and least-privilege API keys, with expiry and a rotation procedure |
-
-The next article, [02. Change procedure](../02-change-process/), covers the order in which to carry out a single change.
-
-## References
-
-- [Upgrade Elasticsearch](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch)
-- [Roll back to a previous version of Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana-roll-back)
-- [Elasticsearch audit events](https://www.elastic.co/docs/reference/elasticsearch/elasticsearch-audit-events)
-- [Kibana audit events](https://www.elastic.co/docs/reference/kibana/kibana-audit-events)
-- [Terraform provider for Elastic Stack](https://registry.terraform.io/providers/elastic/elasticstack/latest/docs)
-- [Patch a detection rule](https://www.elastic.co/docs/api/kibana/operation/operation-patchrule)
+Next, define the [change sequence and stop conditions](../02-change-process/).
