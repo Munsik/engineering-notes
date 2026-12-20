@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
 description: "Three judges accepted 33, 29 and 20 of the same 36 answers. We compare their passage-based judgments against separate human labels for correctness and citation support."
-translatedFrom: b96e42f12af180cacc93ea5fda1fa1029b27d176
+translatedFrom: e12350add1b28b76001015ad5119482960ef2be6
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
@@ -185,7 +185,7 @@ I had GPT-5.2 and Gemini 3.0 Flash score the same answers with the same rubric.
 | doc | 29, 28 | 28 | 18 |
 | norerank | 33, 32 | 26 | 19 |
 
-The table counts accepted answers out of 36. The [archived comparison with human correctness labels](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json) reports 31–33 matches for Sonnet 5, 30 for GPT-5.2 and 21 for Gemini 3.0 Flash on base. The counts for flash were 35, 35 and 30. The reference-only runs lack complete item-level decisions, so these counts come from the summary.
+The table counts accepted answers out of 36. The [archived comparison with human correctness labels](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json) reports 31–33 matches for Sonnet 5, 30 for GPT-5.2 and 21 for Gemini 3.0 Flash on base. The counts for flash were 35, 35 and 30. I recalculated the GPT-5.2 and Gemini counts from the question IDs. The Sonnet 5 counts come from the summary because the full item-level results for all four reference-only runs are unavailable.
 
 What I saw:
 
@@ -193,7 +193,7 @@ What I saw:
 2. **With this rubric, only Sonnet 5 showed the doc regression clearly.** From base to doc, Sonnet 5 went from 33 to 28 and 29, but GPT-5.2 went from 29 to 28 and Gemini from 20 to 18. With GPT-5.2, norerank (no rerank) scored worse than doc.
 3. **A rubric that only sees the reference answer cannot tell a grounded addition from a made-up one.** Gemini's reasons show it applied the sentence "adding a procedure not in the reference answer is incorrect" literally. On q09 (new password rules), it marked the answer wrong for adding how to reset through CorpPass authentication, which is stated in the correct section. The judge cannot see the manual, so it has no way to know.
 
-The [record for q17](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json) conflicts with itself. The `notable_answers` note says every judge accepted it, while `judge_vs_hand_labels` says GPT-5.2 caught the error. The original reasons for the reference-only verdicts remain unverified.
+The [summary for q17](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json) says every judge accepted the answer in `notable_answers`. Yet the reference-only rejection lists under `rejudge_incorrect_sets` include q17 for both GPT-5.2 and Gemini. I used those item IDs. The full rationales would be needed to tell whether both judges rejected it for the same reason.
 
 ## Judging with the cited passages
 
@@ -251,7 +251,7 @@ The first table counts **answers accepted**. The next one counts **decisions mat
 | flash · correctness | 34 | 35 | 34 |
 | flash · citation support | 35 | 34 | 35 |
 
-On flash, GPT-5.2 matched 35 correctness labels and 34 citation labels. Agreement can move either way. To isolate the effect of showing passages, hold answers, scoring instructions and human labels fixed and vary only access to the passages.
+Now **hold the human correctness labels fixed** and pair the two scoring methods by question. On base, moving from the reference-only check to the passage-based check changed agreement from 30 to 29 for GPT-5.2 and from 21 to 30 for Gemini. On flash, GPT-5.2 stayed at 35 and Gemini went from 30 to 34. To isolate the effect of showing passages, hold answers, scoring instructions and human labels fixed and vary only access to the passages.
 
 All three judges also caught the doc regression. Scores of 29 to 31 on base fell to 23 to 26 on doc.
 
@@ -291,7 +291,9 @@ POST _sql?format=txt
 | Grounded judge, GPT-5.2 | 144 | 507.3 | 136.9 |
 | Grounded judge, Gemini 3.0 Flash | 144 | 488.3 | 822.4 |
 
-The reference rows exclude the 184 inline Sonnet 5 calls during answer generation. The Sonnet 5 reference rechecks (216 calls) and grounded checks (291 calls) averaged 1,038.3 and 1,496.8 input tokens, respectively. Relative to 20,899 mean input tokens for the 146 answer calls, that gives `(1,038.3 + 1,496.8) / 20,899 ≈ 12.1%`. This compares means across three groups with different call counts. It cannot establish a per-question billing ratio or total savings.
+The [token query](https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/results/ech-9.6.0.json) counts only steps with a recorded input-token count. It includes 146 answer calls. The separate connector summary lists 148 Haiku and 36 Flash-Lite calls, or 184 in total. The missing execution IDs prevent us from explaining the gap of 38. The rescoring table excludes 184 inline Sonnet 5 judgments made during answer generation.
+
+The Sonnet 5 reference rechecks (216 calls) and grounded checks (291 calls) averaged 1,038.3 and 1,496.8 input tokens, respectively. Relative to 20,899 mean input tokens for the 146 answer calls, that gives `(1,038.3 + 1,496.8) / 20,899 ≈ 12.1%`. This compares means across three groups with different call counts. It cannot establish a per-question billing ratio or total savings.
 
 For a budget, total cached input, uncached input and output by model and apply the corresponding rates. Providers may count tokens differently. We did not reconcile these records against a bill.
 
@@ -385,5 +387,5 @@ Three judges accepted 33, 29 and 20 of the same 36 answers. If scores fall, repe
 | Validating the judge | Compare with hand labels, rescore the same answers, compare with other judge models |
 | Judge model | A different family from the answer model. Re-baseline scores after a change. Set `ai.prompt` with `connector-id` and check `metadata.usage.connectorId` |
 | Comparing configurations | Meaningful only when the difference is larger than the noise from rescoring and regenerating. With 36 questions, one question is 2.8 percentage points |
-| Cost | Apply model-specific rates to input, output and cache usage. `ai.prompt` is not in traces, so count it from step execution records |
+| Cost | Apply model-specific rates to input, output and cache usage. Use the step records for `ai.prompt` in this test |
 | Regression alerts | Store score documents and alert with an ES\|QL rule. Measure the noise first, then set the threshold and judge on consecutive runs or an average |
