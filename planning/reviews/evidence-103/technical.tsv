@@ -10,7 +10,7 @@ change/03-managed-assets.md	labs/change/custom-boundary/README.ko.md	labs/change
 change/04-data-definitions.md	labs/change/write-generation/README.ko.md	labs/change/write-generation/raw/run1.jsonl	두 회차 모두 롤오버 전후에 파이프라인은 35ms를 출력했다. 실제 쓰기는 400에서 201로 바뀌었고 검색 범위에 long과 keyword가 함께 남았다.
 change/05-kibana-objects.md	labs/change/import-identity/README.ko.md	labs/change/import-identity/raw/run1.jsonl	두 회차 모두 같은 파일을 두 번 가져오자 덮어쓰기는 첫 대상 ID를 재사용했고 독립 복사는 다른 ID를 추가했다. 원본 ID나 룰 키 갱신, 알림 수신을 성공 건수로 판단하지 않는다.
 change/06-dashboards-as-code.md	labs/change/dashboard-time/README.ko.md	labs/change/dashboard-time/raw/run1.jsonl	두 회차 모두 time_range 생략 시 timeRestore가 false로 바뀌었다. 운영은 직전 배포본과 먼저 비교하고 시간 필터와 실제 문서를 별도로 확인한다.
-change/07-cluster-config.md	labs/repeat-96/README.md	labs/repeat-96/local-restart.json	한 노드의 디스크가 기준을 넘었다고 모든 이동이 멈추지는 않는다. 선출 정족수와 대상별 할당 조건을 함께 확인한다.
+change/07-cluster-config.md	labs/change/allocation-reset/README.ko.md	labs/change/allocation-reset/raw/run1.jsonl	두 회차 모두 persistent 설정을 지우면 노드 시작값 primaries로 돌아갔다. 원래 값 all을 복원해야 미할당 복제본 수가 1에서 0으로 줄었다.
 change/08-major-upgrade.md	labs/replay/README.md	labs/replay/results/major1.json	사전 점검 결과가 비어도 시험 복원과 업무 조회에서 실패하면 전환을 보류한다. 시간 초과 기록을 별도 보관했다.
 change/09-security-advisory.md	labs/ops-checks/README.md	labs/ops-checks/results/inventory.json	공지 적용 범위는 실행 중인 구성 요소별로 판정한다. JDK 버전을 모르는 노드는 영향 대상에서 빼지 않는다.
 change/10-data-migration.md	labs/repeat-96/README.md	labs/repeat-96/ech-migration.json	원본과 대상 건수가 일치해도 합계나 삭제 반영이 다르면 전환하지 않는다. 원격 전송과 업무 검산을 구분한다.

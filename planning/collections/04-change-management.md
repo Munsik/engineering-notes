@@ -42,6 +42,6 @@
   - [x] 4-1 통합 롤백의 지원 범위와 제약을 [공식 문서](https://www.elastic.co/docs/reference/fleet/roll-back-integration)와 [9.6.0 버튼 조건](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/fleet/public/applications/integrations/sections/epm/screens/detail/settings/rollback_button.tsx)에서 확인했다. 자체 관리형 Enterprise, 기본 7일, 전체 관련 공간 접근과 수동 재업그레이드 조건을 반영했다. 유료 환경에서의 실행 결과는 주장하지 않는다.
   - [x] 4-3은 [관리형 자산 재심](../reviews/evidence-103/custom-boundary-review.md)에서 Fleet 자산 재설치와 내장 구성 요소의 복구를 구분했다. [격리한 9.6.0 두 회차](../../labs/change/custom-boundary/README.ko.md)에서 logs@settings의 기준값을 다시 적용해 대조했다. 기준본이 없으면 작업을 보류한다. 버전 생략을 자동 복구 절차로 제시하지 않는다.
   - [x] 4-6은 2026년 12월 21일 [대시보드 배포 재심](../reviews/evidence-103/dashboard-time-review.md)에서 전체 PUT에 time_range를 생략하면 저장된 시간이 사라짐을 [두 차례](../../labs/change/dashboard-time/README.ko.md) 확인했다. 브라우저가 선택할 시간과 별개다.
-  - [x] role 변경이 기존 API key 권한에 미치는 영향(4-7). API key 문서의 "point in time snapshot" 설명과 access/04로 해소
+  - [x] 4-7은 2026년 12월 21일 [클러스터 구성 재심](../reviews/evidence-103/allocation-reset-review.md)에서 API 키의 생성 시점과 갱신 시점에 적용하는 소유자 권한을 구분했다. [자체 관리형 9.6.0 두 회차](../../labs/change/allocation-reset/README.ko.md)에서 노드 재합류와 설정 해제 뒤에도 미할당이 남아 작업 전 값을 복원해야 했다.
 - [x] 4-6에서 Stack 9.6의 대시보드 JSON 가져오기 UI와 Export JSON 정식 지원 범위, 개별 패널 내보내기의 예외를 대조했다.
 - [ ] 9.6 항목별 갱신: Data views v2 API, Discover sessions API
