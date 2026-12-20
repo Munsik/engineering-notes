@@ -1,5 +1,33 @@
 # 103편 한영 원고 심사 기록
 
+2026년 12월 20일 · [이번 원고](https://github.com/Munsik/engineering-notes/tree/4c18a36e39cab9df1ada740b3c363b6fc7c25d42/src/content/docs) · [이전 원고와 비교](https://github.com/Munsik/engineering-notes/compare/4c48bfe...4c18a36e39cab9df1ada740b3c363b6fc7c25d42) · [직전 판정](https://github.com/Munsik/engineering-notes/blob/4c48bfe47498a5c2ad25afca83e56d52322d1689/planning/reviews/evidence-103/README.md)
+
+**병합 보류.** 총 5,562칸 중 근거가 있는 항목은 3,622개, 해당하지 않는 항목은 1,158개, 미결은 782개다. 한 쪽이라도 미확인인 경우 P를 유지했다. [54개 기준](../../ARTICLE-CHECKLIST.md)과 심사 조건은 그대로다.
+
+| 이번 대조 | 결과와 남은 범위 |
+| --- | --- |
+| [편별 심사](matrix.tsv) · [판정이 달라진 근거](decisions.tsv) | 865개 중 75개는 근거를 추가해 확인했다. 8개는 유료 기능 사용을 전제하지 않는 절차라 C07의 대상에서 제외했다. 68편에 미결이 남아 있다. |
+| [원전과 한영 수정 내역](primary-review.md) · [근거 자료](records.tsv) | 9편 18개 원고를 수정했다. 직접 링크한 137개 파일과 추가 자료 38개를 고정 리비전에서 대조했다. 총 175개 경로를 175개 독립 실험으로 세지 않는다. |
+| [예제 이용 조건](../../../labs/editorial-103/provenance/README.ko.md) | 변경 06, 이상 탐지 07·08에서 실제 쓰는 범위로 한정했다. C17·28 미결은 0건이다. 샘플 원본의 별도 재배포 허락은 전제하지 않는다. |
+| [실험 원본이 없는 경우](../../../labs/editorial-103/provenance/trials.md) | 탐지 02와 검색 06·11의 이전 원본 중 일부는 집계만 남았다. 새 실험에서 확보한 회차별 응답은 아직 여기에 첨부하지 못했다. 이 세 편의 C12·13을 유지했다. |
+| [원전 목록](sources.tsv) · [위치](locations.tsv) | 1,032개 기존 식별자를 보존하고 두 실험 설명과 두 API 문서를 추가했다. API 문서는 웹에서 직접 확인했으며 응답 해시는 비워 두었다. 한영 33,150구간 중 같은 줄에 출처 링크가 있는 구간은 6,163개다. 문장 분할이 달라진 문서에서 재확인하지 못한 근접 후보를 미연결로 돌렸다. 이 수치로 사실 확인을 판정하지 않는다. |
+| [초독자 대리 시험](../../../labs/editorial-103/reader/transfer/README.ko.md) | 이번에 바꾼 아홉 쌍의 핵심 판단 문구는 이전과 같다. 기존 설명형 재검사 206건 및 추가 문항 42건의 기록을 유지했다. 새 독자를 모집하거나 사람의 이해율을 측정하지 않았다. |
+
+전체 이력이 있는 체크아웃에서 실행한다. 첫 두 검사는 보관 자료와 예제 사용 범위를 대조한다. 세 번째는 판정표와 원고·시험 기록의 일치 여부를 확인한다. 마지막 명령은 미결이 남으면 실패한다.
+
+```sh
+python3 -B labs/editorial-103/provenance/verify.py
+python3 -B labs/editorial-103/provenance/records.py
+python3 -B labs/editorial-103/check_matrix.py
+python3 -B labs/editorial-103/check_matrix.py --require-complete
+```
+
+---
+
+## 4c48bfe 당시 검토
+
+이하 출처 개수, 화면 검사 수와 미결 건수는 이전 심사 시점의 기록이다. 이번 수정본에 대한 CI 결론은 GitHub의 해당 커밋 검사에서 확인한다.
+
 2026년 12월 20일 · [이번 원고](https://github.com/Munsik/engineering-notes/tree/eaf1aacca23e0bc4294eac1d49c405b71c43960f/src/content/docs) · [직전 검토와 비교](https://github.com/Munsik/engineering-notes/compare/7add809...eaf1aac) · [이전 심사 기록](https://github.com/Munsik/engineering-notes/blob/7add8090f0c2a3c68840812962426c80c4937969/planning/reviews/evidence-103/README.md)
 
 **병합 보류.** 보안 36편을 포함한 103편을 한영 한 쌍씩 보았다. 이번에 본문을 바꾼 글은 24편, 파일은 48개다. [54개 기준](../../ARTICLE-CHECKLIST.md)과 이전의 병합 조건을 유지한다. [편별 검토표](matrix.tsv)에서 한 언어라도 근거가 부족하면 P로 둔다.

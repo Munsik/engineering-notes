@@ -1031,3 +1031,7 @@ id	url	resolved	response_sha256	extracted_characters
 1030	https://github.com/Munsik/engineering-notes/tree/main/labs/search/synonyms	8261b4abce6278db30227b168e53723195e7247f:labs/search/synonyms/README.md	7055f45157f8b1efa7539c67151f471f893a9c18493ebf6b80a58a25bf153405	854
 1031	https://github.com/Munsik/engineering-notes/tree/main/labs/security-detection	8261b4abce6278db30227b168e53723195e7247f:labs/security-detection/README.md	1c6f347677287e92a478438c4db0a92d2740c28b07018792e4dab3106544a4e0	3272
 1032	https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement	8261b4abce6278db30227b168e53723195e7247f:labs/security/architecture/01-control-placement/README.md	c3ff0d85b7bd1172bfbc3c156dec4adef444aeb1010a459c7285990481e981f6	3920
+1033	https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md	87edbea41ecb69450b1eea71859c01b004297e97:labs/editorial-103/provenance/README.md	b0cc66119f27894343488021772bc2be3b0fa54541f022ea7b12e1a342853f92	3228
+1034	https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/trials.md	87edbea41ecb69450b1eea71859c01b004297e97:labs/editorial-103/provenance/trials.md	e016f3a3f42b2b48f919d49ef03ba8f53247c4206baa926513a78af703e5407d	4270
+1035	https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get			0
+1036	https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-post			0

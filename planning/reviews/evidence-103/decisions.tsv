@@ -1,0 +1,43 @@
+article	criteria	status	reason
+change/06-dashboards-as-code.md	C11,C17,C28	E	provenance/README.ko.md · 두 버전 샘플의 해시, 저장소에 포함된 패널과 입력 생성기, 화면 사용 범위
+ml/anomaly-detection/07-scenarios.md	C11,C17,C28	E	provenance/README.ko.md · 두 버전 샘플의 해시, 저장소에 포함된 패널과 입력 생성기, 화면 사용 범위
+ml/anomaly-detection/08-hands-on-lab.md	C11,C17,C28	E	provenance/README.ko.md · 두 버전 샘플의 해시, 저장소에 포함된 패널과 입력 생성기, 화면 사용 범위
+change/06-dashboards-as-code.md	C07,C14,C15,C16,C27	E	Dashboards 및 공간 권한, 배포와 차이 검사 코드, 렌더링과 제한 ACL 제외, 파일럿 500과 두 번의 409 구분
+change/07-cluster-config.md	C07	E	GET/PUT _license · 기능 축소 동의, 구독별 적용 범위와 검색 가능한 스냅샷 조건
+ingest/02-where-to-parse.md	C07	E	Logstash Elastic integration filter · 활성 Enterprise 구독 명시
+operations/01-daily-checks.md	C07	E	AutoOps for self-managed clusters · 모든 자체 구축 라이선스, 지표 저장 위치 별도
+change/09-security-advisory.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
+change/11-upgrade-95-96.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
+operations/02-red-yellow.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
+operations/03-node-failure-triage.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
+operations/05-slow-cluster.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
+operations/07-unstable-cluster.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
+operations/09-offline-diagnostics.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
+operations/10-incident-runbook.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
+access/03-audit-log.md	C13	E	감사 요청 및 허용 목록 이벤트 2세트, 시험 계정·입력과 감사 기준은 editorial-103/audit
+access/04-api-keys.md	C14,C15,C16,C27	E	만료 전후 200과 401의 관측 구간 및 실제 키 폐기와 예약 실행의 구분
+change/03-managed-assets.md	C15,C16,C27	E	logs@custom의 proof_marker 발생 세대와 반례. 시험한 필드와 보호해야 하는 운영 변경을 구분
+change/04-data-definitions.md	C15,C27	E	실패 시점과 실제 쓰기 세대의 mapping 대조. 400으로 처리기 미실행 여부는 판정하지 않음
+change/08-major-upgrade.md	C15,C16,C27	E	반복과 파일럿 분리. 복원 범위는 실제 저장된 결과의 객체와 문서 ID까지로 한정
+change/10-data-migration.md	C15,C27	E	remote reindex의 created와 version_conflicts, 합계와 거래별 일치 구분
+detection/01-trustworthy-alerting.md	C11	E	replay/notify.py와 signal-input, controlled/alerts.py, ops-checks/alerts.py와 창별 합성 조건. 과거 실수신 이력과 분리
+detection/02-universal-alerting.md	C11	E	replay/notify.py와 signal-input, controlled/alerts.py, ops-checks/alerts.py와 창별 합성 조건. 과거 실수신 이력과 분리
+detection/03-silencing.md	C11	E	replay/notify.py와 signal-input, controlled/alerts.py, ops-checks/alerts.py와 창별 합성 조건. 과거 실수신 이력과 분리
+detection/02-universal-alerting.md	C14,C15,C16,C27	E	정책·분 조합과 호출의 분모 구분, 실제 수신으로 추정할 수 없는 반례와 실행 ID 확인 절차
+ingest/01-choose-collector.md	C13	E	field-validation의 7개 경로, 정지 조건, 환경과 개별 시계열 22개 및 재집계 절차
+ingest/07-collector-sizing.md	C13	E	field-validation의 7개 경로, 정지 조건, 환경과 개별 시계열 22개 및 재집계 절차
+ingest/01-choose-collector.md	C15,C27	E	16,000건에 대한 완료·재개 뒤 시간과 누락 구분. 장애 시 내구성 한계 명시
+ingest/02-where-to-parse.md	C15,C27	E	300건 중 복구한 60건과 필드별 검색 가능 건수. 원문과 조회 필드의 차이
+ingest/06-flow-dashboard.md	C15,C27	E	중복과 확인 응답의 분모를 확인하고 분모 0인 retry를 null로 구분
+ml/anomaly-detection/01-job-design.md	C13	E	repeat-96/ech-ml.json · 두 번의 작업 입력 수, 확정 레코드 수와 실제 배열, 생성 및 조회 코드
+ml/anomaly-detection/02-bucket-span-and-data.md	C13	E	repeat-96/ech-ml.json · 두 번의 작업 입력 수, 확정 레코드 수와 실제 배열, 생성 및 조회 코드
+ml/anomaly-detection/04-reading-results.md	C13	E	repeat-96/ech-ml.json · 두 번의 작업 입력 수, 확정 레코드 수와 실제 배열, 생성 및 조회 코드
+ml/anomaly-detection/05-noise-and-exceptions.md	C13	E	repeat-96/ech-ml.json · 두 번의 작업 입력 수, 확정 레코드 수와 실제 배열, 생성 및 조회 코드
+ml/anomaly-detection/07-scenarios.md	C12,C13,C15,C27	E	replay와 controlled의 16개 작업 두 회차, 입력별 14개 작업 두 회차, 임계값과 오탐 대용치의 한계. 제공 작업과 합성 실험 구분
+ml/anomaly-detection/08-hands-on-lab.md	C15,C27	E	반복에서 같은 118건의 최고값, 상위 5건의 편차와 80점 예시 분리. 9.5.5 UI와 calendar 미재현
+ml/anomaly-detection/10-operating-loop.md	C15,C16,C27	E	실행 결과에서 완료율과 판정 중 정탐 비율, 미판정만 있는 작업의 분모 확인
+operations/02-red-yellow.md	C13	E	readiness의 두 입력과 부분 응답, local-restart 복구 직후 샤드 및 건수 응답
+operations/06-expensive-queries.md	C15,C27	E	비용 높은 질의의 허용·금지·초기화 상태, 첫 기준 질의와 둘째 질의의 HTTP 상태 구분
+search/01-query-languages.md	C13	E	두 회차, 일곱 표현과 질의별 순번 677개 직접 비교. 생성 입력과 실행 코드 대조
+search/11-agent-traces.md	C11	E	합성 대화와 실패 유도 시나리오, trace-thresholds의 ES|QL 입력. 유실된 대화별 지연은 제외
+security-detection/01-what-to-detect.md	C06,C07,C15,C27,C31,C32,C33,C41,C45,C47	E	보안 탐지 원전·조건과 두 언어의 예외·단위 재검토. 승인 조건 및 별도 금지 비교, 20개 사례와 네 룰의 ID 대조, 연구 분모 분리

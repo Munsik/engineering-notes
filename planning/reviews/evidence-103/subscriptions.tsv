@@ -14,3 +14,6 @@ Prebuilt anomaly detection jobs	-	Y	Y	-	-	-	Y	Y
 Reciprocal Rank Fusion (RRF) for hybrid search	-	-	Y	-	-	-	-	Y
 Elastic Workflows	-	-	Y	-	-	-	-	Y
 Elastic Inference Service	-	-	Y	-	-	-	-	Y
+Detection alerts suppression	-	Y	Y	-	-	-	Y	Y
+Entity Analytics (Risk Score, Entity Graph, Watchlist)	-	Y	Y	-	-	-	-	Y
+Dashboards	Y	Y	Y	Y	Y	Y	Y	Y
