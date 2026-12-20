@@ -452,7 +452,7 @@
 - Agent output performance preset(`balanced` 기본, `throughput`, `scale`, `latency`)의 의미와 고르는 기준
 - Logstash: heap 4GB에서 8GB 권장, Xms와 Xmx 동일, 물리 메모리의 50%에서 75% 이내, `pipeline.workers` 기본(core 수), `pipeline.batch.size`, inflight count, `worker_utilization` 기반 조정
 - Logstash PQ 디스크: 버틸 장애 시간 x 초당 수신량 x 이벤트 크기에 여유를 더하는 계산(공식 문서 예시: 1,000 EPS, 1KB, 12시간)
-- Fleet Server: 공식 scalability 표(2,000대 2GB에서 100,000대 16GB, 16 vCPU)와 Elasticsearch hot tier 권장
+- Fleet Server: 공식 scalability 표(ECH에서 2,000대는 2 GiB와 8 vCPU, 100,000대는 32 GiB와 24 vCPU)와 Elasticsearch hot tier 권장
 - 실측: 같은 파싱 파이프라인에서 core당 처리량, worker 수와 batch 크기에 따른 변화, PQ 켬과 끔의 처리량 차이, `queue.checkpoint.writes: 1`의 비용
 - 산정 표와 예시: 하루 1TB, 5TB 로그에서 Logstash 대수(N+1 포함)
 
@@ -461,6 +461,8 @@
 - Elasticsearch 클러스터 sizing(설계 컬렉션과 별도 sizing 자료로 연결)
 
 ### labs 실험 설계
+
+2026년 12월 20일 재검토. 아래는 최초 계획이다. 실제로 확인한 범위는 [두 번의 프리셋과 큐 비교](../../labs/field-validation/)다. 코어별 한계와 체크포인트 쓰기 비용은 미측정이다. [공식 프리셋 표](https://www.elastic.co/docs/reference/fleet/es-output-settings#es-output-settings-performance-tuning-settings)와 로컬 조건을 구분했다.
 
 - Logstash 1대, 고정 파이프라인(dissect, date, mutate), 입력은 generator나 송신기, 출력은 Elasticsearch와 null 두 가지
 - 변수: `pipeline.workers`(1, 2, 4, core 수), `pipeline.batch.size`(125, 500, 1,000), queue(memory, PQ, PQ + `checkpoint.writes: 1`)
@@ -481,7 +483,7 @@
 - [x] Logstash heap 4GB에서 8GB, 50%에서 75% 이내 권장
 - [x] Fleet Server scalability 표의 값. 내부 sizing 기준(2,000대 4GB, 4 vCPU 등)과 다르므로 공식 표를 기준으로 쓰고 차이를 설명
 - [x] performance preset별 실제 설정값 표(`bulk_max_size`, `worker`, `queue.mem.events` 등)
-- [ ] Logstash `pipeline.batch.metrics.sampling_mode`(9.2 preview)를 실측에 쓸 수 있는지 (실측을 하지 않아 다루지 않음)
+- [x] [배치 크기 표본 설정](https://www.elastic.co/docs/reference/logstash/logstash-settings-file)의 기술 미리 보기 상태와 기본값 `minimal` 확인. 이번 실험은 외부 CPU 카운터와 전량 검색 시각을 사용했다. 이 옵션의 성능 영향은 측정하지 않았다.
 
 ---
 

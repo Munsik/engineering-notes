@@ -1,6 +1,16 @@
 # 103편 한영 원고 심사 기록
 
-2026년 12월 20일 · [현재 원고](https://github.com/Munsik/engineering-notes/tree/e9d7214620e0a0e9bfc8a3b528b3fe969bc8fc6a/src/content/docs) · [접근 제어 5편의 재심](access-review.md) · [편별 판정](matrix.tsv)
+2026년 12월 20일 · [이번 원고](https://github.com/Munsik/engineering-notes/tree/4342cac2f0166be014c505e53072281521b15a28/src/content/docs) · [수집기 산정과 재현 링크](collector-review.md) · [접근 제어 5편](access-review.md) · [편별 판정](matrix.tsv)
+
+**병합 보류.** 103편 × 54개 기준 중 근거 확인 3,700건, 비해당 1,158건, 미결 704건이다. 62편에 미결이 있다. 이번 두 회차에서 66건을 확인했다. 비해당 건수는 그대로다.
+
+- 수집 07은 양쪽 언어의 원전, 로컬 계산과 적용 범위를 검토해 10건을 확인했다. 데이터 02, 운영 06, 검색 11은 실험 자료 링크를 고쳤고 해당 편의 판정은 변경하지 않았다.
+- [위치표](locations.tsv)의 32,982구간 중 6,458구간에 같은 줄 링크가 있다. 바뀐 원고는 근접 후보를 미연결로 되돌렸다. [출처 목록](sources.tsv)은 기존 번호를 유지해 1,063개다.
+- 전체 이력이 있는 저장소에서 `python3 -B labs/editorial-103/check_matrix.py --require-complete`를 실행한다. 미결이 하나라도 남으면 실패한다.
+
+## 298c2df 당시 검토
+
+2026년 12월 20일 · [당시 원고](https://github.com/Munsik/engineering-notes/tree/e9d7214620e0a0e9bfc8a3b528b3fe969bc8fc6a/src/content/docs) · [접근 제어 5편의 재심](access-review.md) · [편별 판정](matrix.tsv)
 
 **병합 보류.** 103편 × 54개 기준 중 근거 확인 3,690건, 비해당 1,158건, 미결 714건이다. 미결이 있는 원고는 63편이다. 접근 제어 다섯 편에서 56건을 확인했고 비해당으로 옮긴 항목은 없다.
 

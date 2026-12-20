@@ -20,3 +20,6 @@ Dashboards	Y	Y	Y	Y	Y	Y	Y	Y
 API keys management	Y	Y	Y	Y	Y	Y	Y	Y
 Elasticsearch audit logging	-	Y	Y	Y	?	?	?	?
 Kibana audit logging	-	Y	Y	Y	?	?	?	?
+Elastic Agent	Y	Y	Y	Y	Y	Y	Y	Y
+Logstash	Y	Y	Y	Y	Y	Y	Y	Y
+Fleet Server	Y	Y	Y	Y	Y	Y	Y	Y

@@ -52,3 +52,4 @@ access/02-dls-fls.md	C05,C06,C08,C13,C21,C42,C43,C44,C45,C47	E	access-review.md 
 access/03-audit-log.md	C05,C06,C08,C21,C42,C43,C44,C47	E	access-review.md · 7-3 · 기본값과 변경 가능 버전, 수집 경로와 요청 ID를 대조. 쿼리 로깅의 상태와 감사 설정 구분. 영어판 오독 후 두 언어로 재검사.
 access/04-api-keys.md	C05,C06,C07,C08,C12,C13,C21,C42,C43,C44,C45,C47	E	access-review.md · 7-4 · API 키 관리와 Workflows 구독, 실행 경로별 신원, 만료값과 삭제 주기. 두 노드에서 교체 전후와 만료 후 상태 및 대조 키 확인.
 access/05-security-review.md	C05,C06,C07,C08,C12,C13,C14,C15,C16,C21,C27,C42,C43,C44,C45,C47	E	access-review.md · 7-5 · 구독표와 사용료 각주, 적용 배포와 외부 처리 위치, 네 가지 권한의 원본 8건과 감사 32건, 두 번째 역할 추가 대조. 실제 외부 전송은 미검증으로 명시.
+ingest/07-collector-sizing.md	C05,C06,C07,C08,C21,C42,C43,C44,C45,C47	E	collector-review.md · 제품별 공식 사양과 구독, JVM 프로세서 수 및 배치 표본의 상태, 두 번의 CPU 시간과 큐 표본 재계산, 외삽 범위 대조
