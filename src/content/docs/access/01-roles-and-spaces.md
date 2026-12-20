@@ -12,7 +12,7 @@ sidebar:
 
 인사팀에서 부서를 옮긴 직원이 이전 팀의 로그를 계속 읽을 수 있는지 묻습니다. Kibana에서 예전 dashboard가 사라졌습니다. 같은 계정으로 index를 직접 조회하면 어떻게 될까요?
 
-:::note[기준과 전제]
+:::note[기준]
 2026년 12월 20일에 확인했습니다. 자체 구축과 Elastic Cloud Hosted(ECH)의 Stack 9.6 기준입니다. [역할 관리](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/kibana-role-management)와 [Kibana 공간](https://www.elastic.co/docs/deploy-manage/manage-spaces)은 정식 기능입니다. [자체 구축](https://www.elastic.co/subscriptions)은 Basic부터, [ECH](https://www.elastic.co/subscriptions/cloud)는 Standard부터 두 기능을 쓸 수 있습니다. 아래 SAML 연동과 문서·필드 수준 보안은 두 구독표 모두 Platinum과 Enterprise에 표시됩니다.
 
 [로컬 9.6.0 Trial 재현 기록](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)을 사용했습니다. 외부 인증과 브라우저 화면은 시험하지 않았습니다.
@@ -103,7 +103,7 @@ POST _security/user/_has_privileges
 
 두 번째 조건에서 부서 0의 `extra`도 노출됐습니다. 문서 수와 필드 수 모두 회차 간 차이는 0이었습니다. 허용 범위를 초과하면 두 역할을 함께 주는 매핑부터 점검하세요. 두 Discover 권한 이름을 함께 부여한 상태에서 권한 검사는 지정한 공간에서만 참이었고 기본 공간에서는 거짓이었습니다. 한 이름으로 다른 이름까지 허용되는지, 메뉴가 실제로 보이는지는 확인하지 않았습니다.
 
-[환경과 실행 코드](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay) · [1회차](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access1.json) · [2회차](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access2.json)
+[환경과 실행 코드](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [1회차](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access1.json) · [2회차](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access2.json)
 
 [별도 티켓 실험](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)에서도 A 부서의 티켓 두 건만 보이던 키에 전체 읽기를 더하자 네 건의 연락처가 모두 보였습니다. 과거 9.5.5의 부서별 집계는 요청별 응답이 없어 이 비교에서 제외했습니다.
 

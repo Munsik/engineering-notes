@@ -12,7 +12,7 @@ sidebar:
 
 담당자가 팀을 옮깁니다. 오늘 그 사람의 API 키를 폐기하면 어떤 수집 작업과 예약 룰이 멈출까요? 키마다 실행 주체와 마지막 사용처를 확인하고, 대체 키로 같은 일을 수행할 수 있는지 시험해야 합니다.
 
-:::note[기준과 전제]
+:::note[기준]
 2026년 12월 20일 확인. 자체 구축 Stack 9.6과 Elastic Cloud Hosted(ECH)의 Elasticsearch API 키를 다룹니다. [자체 구축](https://www.elastic.co/subscriptions)은 Basic, [ECH](https://www.elastic.co/subscriptions/cloud)는 Standard부터 API 키 관리 기능을 제공합니다. 두 구독표에서 Elastic Workflows는 Enterprise 항목입니다. [9.6.0 Trial 원본](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review)은 Elasticsearch 클라이언트로 두 번 실행했습니다. 실제 스케줄러와 Cloud 관리용 키는 시험 범위 밖입니다.
 :::
 
@@ -85,7 +85,7 @@ POST _security/api_key
 
 별도로 4초 만료 키를 발급한 뒤 약 0.5초 간격으로 조회했습니다. 생성 응답 이후 첫 401은 3.079 / 3.099초였습니다. 서버 발급 시각과 측정 시작이 다르므로 이 값으로 만료 오차를 계산할 수 없습니다. Kibana의 자격 증명 자동 관리는 이 경로에 포함되지 않습니다.
 
-[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access2.json)
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access2.json)
 
 ## 판단 기준 요약
 
