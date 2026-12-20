@@ -1071,3 +1071,20 @@ id	url	resolved	response_sha256	extracted_characters
 1070	https://www.elastic.co/docs/reference/elasticsearch/index-settings/total-shards-per-node		fdca04c32b14c9608d6fa197a97085f0e7d8458de417d88d5afcd7dde3d84417	1181
 1071	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-recovery		9fada4f1777f76ae6fc8ebb05356320e7a2110c47fb1eee979a51f86c1c86a05	7839
 1072	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-settings		81fd46224106d3245c51726aa3f193212a34b403282f327795bb1bd20adc53c5	1692
+1073	https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence	e4fb20e661837915ab3fb14114cda35c74e481cc:labs/operations/incident-evidence/README.md	121dbeab8bb22d7a741074f8b6f5232ce58f4f5b8e58c783cda7a3605e722d05	3353
+1074	https://github.com/Munsik/engineering-notes/blob/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/offline-collect.sh	e4fb20e661837915ab3fb14114cda35c74e481cc:labs/operations/offline-collect.sh	76894896fa249e0d39151493d54c858cc18e63063568e013761c55f21c4493f5	3564
+1075	https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list		87e0de1bad72cd5b20763e9708a3b81d43a3e8b7be90d9dfcbb125ddd2988d9c	13371
+1076	https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-info		f6f5d7c4820a511b796e7c3512a6516fa184f4610c5719014dc68761f274147e	13489
+1077	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-pending-tasks		c31bd9bae76f47e7e40c8e572bd0888fd9e0f414747448b8ea703ce25b8ea139	1917
+1078	https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads		2037f3dc8cafe5167757fdc23b4858e2bf24f72b40f04c250d656aabbd832d9d	1762
+1079	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-thread-pool		a2bfd35a94b82986645b783e8df595a40340dda118039b72b82aefcd64e783c5	5873
+1080	https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-stats		ac42ec9aac70b26822b6e57a1130edc05fedb177174d6ea04132b3f1e53bfa94	58462
+1081	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes		e65805ca0bad206c7dc1355c5ae1c5a04f8bdf919d79567552a620077926e298	20315
+1082	https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/diagnostics.py	8261b4abce6278db30227b168e53723195e7247f:labs/ops-checks/diagnostics.py	b86dd8fe2db268f9f14f78103366cf2a6be51e417a33e072863aa5f744f2415a	3412
+1083	https://github.com/Munsik/engineering-notes/blob/8261b4abce6278db30227b168e53723195e7247f/labs/ops-checks/results/offline.json	8261b4abce6278db30227b168e53723195e7247f:labs/ops-checks/results/offline.json	4658d34b288144b5f6d84a938e0f2b0c8d622a08048db134034d96624571e632	4422
+1084	https://github.com/Munsik/engineering-notes/blob/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-first-30min.console	e4fb20e661837915ab3fb14114cda35c74e481cc:labs/operations/incident-first-30min.console	9ed7d6e1570c8e51b1476214514ffa5fa4f3b607f75e04cd6863c3ad93f69072	578
+1085	https://github.com/Munsik/engineering-notes/tree/e4fb20e661837915ab3fb14114cda35c74e481cc/labs/operations/incident-evidence/hits	e4fb20e661837915ab3fb14114cda35c74e481cc:labs/operations/incident-evidence/hits/run1.jsonl	38caa474091ee5945eb71550cd51ba692079360e3ab7a5bec2de84b9add06bfb	14551
+1086	https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-cancel		3adc4728b61ad34793defc45f0acd746ccf1194e8818ea359665e5ab73b0bf73	11571
+1087	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-delete		104c3dcfcbd6ec01a61af72cf45fb76bc7405fafd9197cb28c733dcf04fd317d	3746
+1088	https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-authenticate		c3e591328a8b7c3b2b21eb27edbf4d0ac23b27ab196c1470ac1679118a57fb0c	1172
+1089	https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/file-based		726976d5f69be8d03dae6d6c6c99148a0a0ea0a5676d9cb926895b1f6fb2e13d	8488

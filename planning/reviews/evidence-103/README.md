@@ -1,5 +1,16 @@
 # 103편 한영 원고 심사 기록
 
+2026년 12월 20일 · [원고](https://github.com/Munsik/engineering-notes/tree/4c4e708cc9e57ece22ba87996947eab07ae3c1ff/src/content/docs) · [운영 09·10 재심](incident-review.md) · [편별 판정](matrix.tsv) · [결정 사유](decisions.tsv)
+
+**병합 보류.** 5,562건 중 근거 확인 3,736건, 비해당 1,157건, 미결 669건이다. 보안 36편을 포함한 45편에 미결이 없고 58편은 추가 검토가 필요하다. 운영 09와 10의 미결 21건을 확인했다. 운영 10에서 파일 기반 인증의 구독 조건을 명시해 비해당 한 건도 다시 검토하고 근거를 기록했다.
+
+- [원전과 실험 자료 36개](incident-sources.tsv)를 대조했다. [새 실험](../../../labs/operations/incident-evidence/README.ko.md)은 수집과 검색을 각각 두 번 실행했다. 수집 요청이 모두 성공해도 미할당 replica가 남았다. 검색에서는 녹색으로 복구한 직후와 실제로 새 문서를 쓴 뒤의 ID가 달랐다.
+- [문단 독해](section-questions.tsv)는 로컬 모델의 첫 응답 11/12와 09의 동일 문항 재검사 6/6을 구분한다. 실제 독자 표본은 없다. [검산](../../../labs/editorial-103/reader/check_incident.py)은 각 문단을 제시한 당시의 원고로 입력 해시를 확인한다.
+- [위치표](locations.tsv)에는 한영 33,033구간이 있고 같은 줄 링크는 6,681구간에 있다. 변경한 구간의 근접 출처 후보는 미연결로 돌렸다. [출처](sources.tsv) 1,089개와 [실험 자료](records.tsv) 184개 경로를 독립된 실험 수로 해석하지 않는다.
+- 전체 이력이 있는 저장소에서 `python3 -B labs/editorial-103/check_matrix.py --require-complete`를 실행한다. 미결이 하나라도 남으면 실패한다.
+
+## 1d31cc4 당시 검토
+
 2026년 12월 20일 · [원고](https://github.com/Munsik/engineering-notes/tree/0a69e5ef070924ef9760e10a09c3c9293b18dd73/src/content/docs) · [운영 02 재심](yellow-review.md) · [편별 판정](matrix.tsv) · [결정 사유](decisions.tsv)
 
 **병합 보류.** 총 5,562건 중 근거 확인 3,714건, 비해당 1,158건, 미결 690건이다. 43편에 미결이 없고 60편은 추가 검토가 필요하다. 운영 02에서 8건을 확인했다. 비해당 판정은 변경하지 않았다.

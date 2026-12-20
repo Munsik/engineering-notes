@@ -10,8 +10,19 @@ import evaluate
 BASE = "7add8090f0c2a3c68840812962426c80c4937969"
 
 
+# Later revisions replace responses in place. Reconstruct the initial trial
+# against the first committed response set, including the unchanged prompts.
+SNAPSHOT = "4c48bfe47498a5c2ad25afca83e56d52322d1689"
+
+
+def historic(path):
+    return subprocess.check_output(["git", "show", SNAPSHOT + ":" + path.as_posix()],
+                                   cwd=evaluate.probe.ROOT)
+
+
 def load(name):
-    return [json.loads(line) for line in (evaluate.HERE/name).read_text().splitlines()]
+    path = (evaluate.HERE / name).relative_to(evaluate.probe.ROOT)
+    return [json.loads(line) for line in historic(path).splitlines()]
 
 
 def check():
@@ -28,7 +39,7 @@ def check():
             if (slug,lang) in revised:
                 content = subprocess.check_output(["git","show",BASE+":"+path.as_posix()],cwd=source)
             else:
-                content = (source/path).read_bytes()
+                content = historic(path)
             (dest/path).write_bytes(content)
         for mode in ("explain","responses"):
             before = load(mode+"-earlier.jsonl")
@@ -58,12 +69,11 @@ def first_holdout():
         for row, _ in evaluate.probe.tasks():
             slug,lang = row["slug"],row["lang"]
             path = Path("src/content/docs")/("en" if lang=="en" else "")/slug
-            full = evaluate.probe.ROOT/path
             (dest/path).parent.mkdir(parents=True, exist_ok=True)
             if slug == "access/03-audit-log.md":
                 data = subprocess.check_output(["git","show",rev+":"+path.as_posix()],cwd=evaluate.probe.ROOT)
             else:
-                data = full.read_bytes()
+                data = historic(path)
             (dest/path).write_bytes(data)
         for (slug,lang,_,h,t),entry in zip(evaluate.tasks(True, True, dest),load("holdout.jsonl"),strict=True):
             value = old.pop(h,entry)

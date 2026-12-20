@@ -52,8 +52,8 @@ operations/05-slow-cluster.md	labs/ops-checks/README.md	labs/ops-checks/results/
 operations/06-expensive-queries.md	labs/editorial-103/esql-limits/README.md	labs/repeat-96/ech-aggregation.json	반환 행 제한과 처리량을 구분한다. 제한을 바꾸기 전에 실행 범위와 집계 버킷 수를 확인한다.
 operations/07-unstable-cluster.md	labs/ops-checks/README.md	labs/ops-checks/results/partition.json	투표 과반을 잃은 동안 읽기가 성공해도 최신성을 보장할 수 없다. 양쪽의 선출 기록과 쓰기 결과를 나눠 확인한다.
 operations/08-recoverability.md	labs/repeat-96/README.md	labs/repeat-96/local-restart.json	스냅샷 성공을 복구 성공으로 세지 않는다. 시험 복원한 인덱스와 업무 조회를 확인한다.
-operations/09-offline-diagnostics.md	labs/ops-checks/README.md	labs/ops-checks/results/offline.json	수집 파일의 존재와 진단에 필요한 내용은 다르다. 실패한 수집과 외부 공유 전 비식별 범위를 나눠 점검한다.
-operations/10-incident-runbook.md	labs/editorial-103/readiness/README.md	labs/editorial-103/readiness	재시작 전에 원 요청의 대상과 시각 및 실패 샤드를 남긴다. 부분 결과 허용 여부만 달라도 상태 코드가 달라졌다.
+operations/09-offline-diagnostics.md	labs/operations/incident-evidence/README.md	labs/operations/incident-evidence/raw	이전 세 노드의 상태·파일 크기만 재집계했다. 새 두 회차에서 HTTP 200 비율은 녹색 36/37, 노란색 37/37이었다. 할당 설명은 가능해져도 replica가 미할당이므로 대상과 거부 사유를 대조한다.
+operations/10-incident-runbook.md	labs/operations/incident-evidence/README.md	labs/operations/incident-evidence/hits	동일한 GET 12건을 상태별로 두 번씩 확인했다. 별도 두 회차는 size 2로 ID까지 확인했다. 녹색 직후에도 ID 1만 반환됐다. 이전 size 0의 건수와 구분했다.
 search/01-query-languages.md	labs/replay/README.md	labs/replay/results/language1.json	반환 단위가 문서인지 집계 행인지부터 확인한다. 표시된 행 수를 일치 문서 총수로 해석하지 않는다.
 search/02-query-dsl.md	labs/search/query-dsl/README.md	labs/search/query-dsl/results	필터가 추가될 때 선택 절의 기본값이 바뀐다. 같은 입력에 필요한 일치 수를 명시해 대조했다.
 search/03-esql.md	labs/editorial-103/esql-limits/README.md	labs/editorial-103/esql-limits	반환 상한과 집계 입력 수를 분리했다. 앞에서 제한한 경우와 집계 뒤 제한한 경우의 의미가 다르다.

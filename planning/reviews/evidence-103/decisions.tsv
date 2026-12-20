@@ -13,7 +13,7 @@ operations/03-node-failure-triage.md	C07	N	자문 확인, 로컬 버전 점검 �
 operations/05-slow-cluster.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
 operations/07-unstable-cluster.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
 operations/09-offline-diagnostics.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
-operations/10-incident-runbook.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
+operations/10-incident-runbook.md	C07	E	incident-review.md · 자체 관리형 Basic의 File and native authentication을 명시해 기존 비해당 판정을 재검토했다. 구독표와 file realm 문서에 대조했다.
 access/03-audit-log.md	C13	E	감사 요청 및 허용 목록 이벤트 2세트, 시험 계정·입력과 감사 기준은 editorial-103/audit
 access/04-api-keys.md	C14,C15,C16,C27	E	만료 전후 200과 401의 관측 구간 및 실제 키 폐기와 예약 실행의 구분
 change/03-managed-assets.md	C15,C16,C27	E	logs@custom의 proof_marker 발생 세대와 반례. 시험한 필드와 보호해야 하는 운영 변경을 구분
@@ -55,3 +55,7 @@ access/05-security-review.md	C05,C06,C07,C08,C12,C13,C14,C15,C16,C21,C27,C42,C43
 ingest/07-collector-sizing.md	C05,C06,C07,C08,C21,C42,C43,C44,C45,C47	E	collector-review.md · 제품별 공식 사양과 구독, JVM 프로세서 수 및 배치 표본의 상태, 두 번의 CPU 시간과 큐 표본 재계산, 외삽 범위 대조
 security-detection/01-what-to-detect.md	C05,C08,C21,C42,C43,C44	E	detection-review.md · 원전 36개와 저장소 자료 7개, 구독 제약, 시간 조건과 실험 심각도, 같은 20건의 두 정책과 예약 룰 4개를 대조
 operations/02-red-yellow.md	C05,C06,C08,C21,C42,C43,C44,C47	E	yellow-review.md · 3-2 기획과 공식 문서 21개, 과거 재시작 및 부분 검색 결과, 새 Basic 두 회차의 사본 조건과 쓰기 상태, 복원 범위 및 한영 조치 검토
+operations/09-offline-diagnostics.md	C05,C06,C08,C21,C42,C43,C44	E	incident-review.md · 3-9 기획과 수집 모드, 마스킹 범위, task 베타, 노드 설정과 변경 이력의 차이, 권한과 링크를 대조했다.
+operations/09-offline-diagnostics.md	C15,C27,C45,C47	E	incident-review.md · 같은 요청 37건을 분모로 한 두 회차와 과거 파일 수를 구분했다. 200 증가와 미할당 replica를 한영에서 대조하고 사용자 검색에 관한 오독을 수정·재시험했다.
+operations/10-incident-runbook.md	C05,C06,C08,C21,C42,C43,C44,C47	E	incident-review.md · 3-10 기획과 task 취소의 권한·지연, 인증 실패의 한계, index 삭제와 복구 조건, 한영 절차와 링크를 확인했다.
+operations/10-incident-runbook.md	C12,C13	E	incident-review.md · 기존 size 0 두 회차와 새 size 2 두 회차의 입력과 응답을 대조했다. 콘솔 12건도 두 상태에서 각각 두 번 확인했다. Hosted 과거 실행 주장은 삭제했다.

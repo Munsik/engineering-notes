@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -278,4 +279,13 @@ if __name__=="__main__":
         raise RuntimeError("Run without -O")
     inputs = archived()
     trials(inputs)
+    incident = ROOT / "labs/operations/incident-evidence"
+    for check in ("check.py", "check_search.py"):
+        subprocess.run([sys.executable, "-B", str(incident / check)], check=True, cwd=ROOT)
+    old, = inputs["labs/ops-checks/results/offline.json"]
+    for capture in old:
+        assert len(capture["status"]) == 37
+        assert [r for r in capture["status"] if not r.endswith(" 200")] == ["allocation_explain 400"]
+        assert all(capture["bytes"][r.split()[0] + ".txt"] > 0 for r in capture["status"])
+        assert capture["os_lines"]["swap"] == capture["os_lines"]["dmesg"] == 0
     scoring_and_alerts(inputs)
