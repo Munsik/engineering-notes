@@ -44,7 +44,7 @@ ml/anomaly-detection/08-hands-on-lab.md	labs/replay/README.md	labs/replay/result
 ml/anomaly-detection/09-manufacturing-aiops.md	labs/editorial-103/README.md	labs/editorial-103/rounding	표시용 반올림과 실제 임계값 판정을 나눴다. 실습 신호만으로 설비 제어를 승인하지 않는다.
 ml/anomaly-detection/10-operating-loop.md	labs/editorial-103/README.md	labs/replay/results/verdict1.json	검토가 끝난 시각과 담당자의 판정으로 예외를 평가한다. 처리 중인 경보를 정상으로 세지 않는다.
 ml/anomaly-detection/11-many-jobs.md	labs/anomaly-detection/many-jobs/README.md	labs/repeat-96/ech-split.json	작업 수와 동시 시작 및 메모리 제한을 나눴다. 노드 하나에서 관찰한 분할 비용을 다중 노드에 일반화하지 않는다.
-operations/01-daily-checks.md	labs/editorial-103/readiness/README.md	labs/editorial-103/readiness	GC 후 회복과 사용자 지연을 함께 본다. 샤드가 복구돼도 문서가 도착했다는 보장이 없어 업무 키를 별도로 확인한다.
+operations/01-daily-checks.md	labs/operations/breaker-check/README.ko.md	labs/editorial-103/readiness	두 노드에서 요청 차단기 한도를 낮춰 429가 나와도 검색 풀 거부는 0이었다. 힙과 old pool의 분모를 구분하고 과거 부분 검색 결과와 샤드 실패를 따로 검산했다.
 operations/02-red-yellow.md	labs/editorial-103/readiness/README.md	labs/editorial-103/readiness	미할당 샤드 하나가 기본 샤드인지 복제본인지에 따라 조회 결과가 달랐다. 부분 성공의 실패 수를 확인한다. 기본 샤드 한 개만 활성인 같은 YELLOW에서도 쓰기 전 사본 요구 수에 따라 503과 201로 갈렸다. yellow-write의 두 회차와 복제본 추가 직후 가용성 지표를 분리해 해석했다.
 operations/03-node-failure-triage.md	labs/ops-checks/README.md	labs/ops-checks/results/exit.json	종료 상태와 원인 증거를 구분한다. 커널 기록과 JVM 기록을 같은 시각으로 맞춰 확인한다.
 operations/04-disk-full.md	labs/ops-checks/README.md	labs/ops-checks/results/water.json	임시 설정을 되돌릴 때 이전 값을 보존한다. 디스크 여유 공간과 자동 해제 조건을 먼저 확인한다. 임계값 상한과 미할당 복제본 예외를 확인했다. 격리한 Basic 두 회차 모두 문서 삭제와 공간 확보 직후 쓰기는 429, 자동 해제 뒤 갱신은 200이었다.

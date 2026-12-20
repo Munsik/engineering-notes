@@ -191,3 +191,5 @@ operations/07-unstable-cluster.md	review	labs/operations/node-left/raw/run1.json
 operations/07-unstable-cluster.md	review	labs/operations/node-left/raw/run2.jsonl	c58909bd8c8d9ba64595cd1b365f65033a1a0111	947b4ffc30d55c2fbc61f67745048e9c8566616c	json-lines	35	body,line,method,result,route,seconds,state,status,step
 operations/08-recoverability.md	review	labs/operations/restore-gap/raw/run1.jsonl	7debc6e7c662795ccb481e39fb4da55acdb81d9f	7831685eef4bbcc8580c0aa4140ea259643da55f	json-lines	18	body,method,result,route,status,step
 operations/08-recoverability.md	review	labs/operations/restore-gap/raw/run2.jsonl	7debc6e7c662795ccb481e39fb4da55acdb81d9f	0ac788965b94007accc535165c0e14671f118f07	json-lines	18	body,method,result,route,status,step
+operations/01-daily-checks.md	review	labs/operations/breaker-check/raw/run1.jsonl	a2da21094b0cb4f5aaeb6ee903213b47c854cd11	a8b66572489448f69137f440e04536370ba9a251	json-lines	31	body,method,result,route,status,step
+operations/01-daily-checks.md	review	labs/operations/breaker-check/raw/run2.jsonl	a2da21094b0cb4f5aaeb6ee903213b47c854cd11	da43af49d72d1cc4f78ca8dba20cc18ad886a78f	json-lines	31	body,method,result,route,status,step
