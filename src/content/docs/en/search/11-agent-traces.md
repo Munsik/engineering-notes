@@ -1,7 +1,7 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
 description: "In the 9.6.0 tests, tool execution errors appeared on tool spans and malformed arguments only on chat spans. Check caller logs for rejected requests with no trace."
-translatedFrom: 8ce0ed15c97490b7eac939d6b0a57317711e87f1
+translatedFrom: 62b60de10ee5ed1d8078839bbea592cba687e8e4
 sidebar:
   label: 11. Agent traces and alerts
   order: 11
@@ -74,7 +74,7 @@ FROM traces-agent_builder.otel-notes-96
 | STATS convs = COUNT(*), max_total = MAX(total_tokens), p50 = PERCENTILE(total_tokens, 50), max_chats = MAX(chats)
 ```
 
-The query above computes conversation statistics. A [separate total](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/queries.console) across 462 chat spans gave 3,051,226 input and 65,256 output tokens, or 3,116,482 in all. This matched the recorded `ai.agent` usage. We did not check a bill.
+The query above computes conversation statistics. A [separate total](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/queries.console) across 462 chat spans gave 3,051,226 input and 65,256 output tokens, or 3,116,482 in all. This matched the recorded `ai.agent` usage. We did not check a bill.
 
 The [archived summary](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) lists 146 agent executions but 150 conversations. Its maximum of 117,721 tokens also appears in an invalid-argument test. The original trace stream was unavailable on December 19. We could not match the conversation IDs or establish that the median of 20,217.5 tokens describes successful conversations. Exclude that figure when setting a threshold. Group new measurements by outcome over one fixed window.
 
@@ -110,7 +110,7 @@ The [run summary](https://github.com/Munsik/engineering-notes/blob/main/labs/sea
 
 ## Running the official example alerts on these traces
 
-The table compares three example filters with the [original diagnostic queries](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/queries.console). I previously wrote that I ran the examples unchanged and caught two tool errors. The diagnostic queries reported counts before filtering. The two rules I installed used different thresholds.
+The table compares three example filters with the [original diagnostic queries](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/queries.console). I previously wrote that I ran the examples unchanged and caught two tool errors. The diagnostic queries reported counts before filtering. The two rules I installed used different thresholds.
 
 | Example | Condition | On these traces |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ Changing the last line to `WHERE llm_errors > 0` would keep both conversations. 
 
 ## How the rules actually fire
 
-The [rules installed on ECH](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/rules.console) used `failures > 0` per tool name and `total_tokens > 100000` per conversation. Both checked the previous hour every minute and grouped alerts by row (`groupBy: row`). Neither had a notification action.
+The [rules installed on ECH](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/rules.console) used `failures > 0` per tool name and `total_tokens > 100000` per conversation. Both checked the previous hour every minute and grouped alerts by row (`groupBy: row`). Neither had a notification action.
 
 We [tested the filters twice on fresh local 9.6.0 Basic nodes](https://github.com/Munsik/engineering-notes/tree/8a13c5dca4f4746a3d72ebc6ebce3940782968dc/labs/editorial-103/trace-thresholds) using synthetic inputs. With 0, 2, 5 and 6 errors under one tool name, `> 5` returned one row only for 6. The `> 0` filter returned one row each for 2, 5 and 6. Two errors in 20 executions equaled 10% and failed the strict rate test. Three passed. This ran only the ES|QL filters. It did not reproduce historical conversations or Kibana alerts.
 

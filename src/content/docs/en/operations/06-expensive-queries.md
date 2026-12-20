@@ -1,7 +1,7 @@
 ---
 title: "Finding and limiting expensive Elasticsearch queries"
 description: "Inspect long-running search tasks. Choose limits and alternatives according to the cause, such as large aggregations, deep pagination or leading wildcards."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 62b60de10ee5ed1d8078839bbea592cba687e8e4
 sidebar:
   label: 06. Heavy queries
   order: 6
@@ -16,7 +16,7 @@ The old example passed only a timestamp to the next page. This can skip document
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. The official documentation was rechecked in November 2026. Where features went GA in different versions, the text says so.
 - Most of the cluster settings below cannot be changed on Serverless. This article is written for self-managed and Elastic Cloud Hosted.
-- The commands are in [`labs/operations/expensive-queries.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/operations/expensive-queries.console).
+- The commands are in [`labs/operations/expensive-queries.console`](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/operations/expensive-queries.console).
 - The commands were run on an Elastic Cloud Hosted 9.5.5 lab on November 30, 2026. Because the lab is shared, the protection settings were sent with `null` instead of a value, to check only that the setting names are accepted.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)

@@ -1,7 +1,7 @@
 ---
 title: "When to force merge an Elasticsearch index"
 description: "Consider force merge only after writes stop. Merging to one segment can temporarily require up to three times the shard size in free space."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 62b60de10ee5ed1d8078839bbea592cba687e8e4
 sidebar:
   label: 02. Merge and force merge
   order: 2
@@ -12,7 +12,7 @@ A nightly job would force each shard down to one segment. Late logs still arrive
 What segments are and why they pile up is covered in [01. Segment lifecycle](../01-segments/).
 
 :::note[Correction · December 19, 2026]
-The earlier version said experiment F lowered the disk threshold. The [example settings](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console) raise permitted disk usage from 95% to 99% and change the headroom cap. These values are for the experiment only. I also corrected the claims that a single deletion percentage selects a merge and that the next snapshot always adds the entire index.
+The earlier version said experiment F lowered the disk threshold. The [example settings](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/data/segments-and-merge/expunge-by-policy.console) raise permitted disk usage from 95% to 99% and change the headroom cap. These values are for the experiment only. I also corrected the claims that a single deletion percentage selects a merge and that the next snapshot always adds the entire index.
 :::
 
 :::note[Scope]
@@ -185,7 +185,7 @@ It is also expensive:
 
 #### Disk usage during the merge
 
-I set `index.store.stats_refresh_interval: 0s`, reopened the index and requested `max_num_segments=1`. The index had one primary, 22 segments and no replicas. The [collector](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/lab.js) waits 150 ms after checking the task before polling again. The [51 samples](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_peak_samples.csv) were **278 to 315 ms apart**. Each time below is the elapsed time at the client. Sizes are in decimal MB.
+I set `index.store.stats_refresh_interval: 0s`, reopened the index and requested `max_num_segments=1`. The index had one primary, 22 segments and no replicas. The [collector](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/data/segments-and-merge/lab.js) waits 150 ms after checking the task before polling again. The [51 samples](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/results/C_peak_samples.csv) were **278 to 315 ms apart**. Each time below is the elapsed time at the client. Sizes are in decimal MB.
 
 | Point in time | `store.size` | Relative to original |
 | --- | --- | --- |
@@ -225,7 +225,7 @@ With no deleted documents, `store.size` fell from 163.2MB to 161.7MB (about 0.9%
 - **TieredMergePolicy**: skips segments whose delete ratio is at or below `index.merge.policy.expunge_deletes_allowed` (default 10%). It does not merge down to one segment.
 - **LogByteSizeMergePolicy** (`@timestamp` indices): no such threshold. Every segment with even one deleted document is rewritten, and adjacent segments like that are combined, up to `merge_factor` (32) at a time. The merge size cap is not checked either.
 
-Checked on a local single-node 9.5.5 with 4 segments, each with 2% of its documents deleted. The `ts` index kept all 4 segments and their deleted documents; the `@timestamp` index merged into one segment and all deleted documents disappeared (measured). The requests to reproduce it are in [`labs/data/segments-and-merge/expunge-by-policy.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console).
+Checked on a local single-node 9.5.5 with 4 segments, each with 2% of its documents deleted. The `ts` index kept all 4 segments and their deleted documents; the `@timestamp` index merged into one segment and all deleted documents disappeared (measured). The requests to reproduce it are in [`labs/data/segments-and-merge/expunge-by-policy.console`](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/data/segments-and-merge/expunge-by-policy.console).
 
 The segment with 8% deletes left behind in [the update measurement in 01](../01-segments/#measured-updating-the-same-documents-repeatedly) was also there because that index was Tiered. Lowering the threshold to 0 cleaned everything up.
 The `only_expunge_deletes` option still triggers a force merge. Following the [disk usage guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/disk-usage), consider it only once writes have ended. While writes continue, check normal merge progress and disk headroom first.
@@ -262,7 +262,7 @@ flowchart TD
 | Nodes whose disk is already highly used | Calculate free space before a force merge. Merges are not started near flood stage, so once merges fall behind, indexing slows down too |
 | Suspecting merges are slowing indexing | Look at `indexing.throttle_time_in_millis`, `merges.current` and `merges.total_throttled_time_in_millis` together. Start by lengthening the refresh interval and adjusting bulk size |
 
-Watch the direction of the disk threshold. On the local 9.5.5 node, insufficient free space held up the `_forcemerge` request and produced warnings every 5 seconds. [Experiment F’s example](https://github.com/Munsik/engineering-notes/blob/main/labs/data/segments-and-merge/expunge-by-policy.console) raises the permitted **used** percentage from 95% to 99% and changes the headroom cap. The two changes prevent attributing the effect to either one alone. Copying these settings into production risks filling the disk. Finish writes and secure free space first.
+Watch the direction of the disk threshold. On the local 9.5.5 node, insufficient free space held up the `_forcemerge` request and produced warnings every 5 seconds. [Experiment F’s example](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/data/segments-and-merge/expunge-by-policy.console) raises the permitted **used** percentage from 95% to 99% and changes the headroom cap. The two changes prevent attributing the effect to either one alone. Copying these settings into production risks filling the disk. Finish writes and secure free space first.
 
 The `force_merge` thread pool size limits concurrency on a node. A conservative space budget assumes every worker handles a shard as large as the largest one and reserves three times that size per worker. With a pool of 2 and 50GB shards, that gives 300GB. Actual additional usage depends on concurrency and segment layout. Leave room for unrelated writes as well.
 
