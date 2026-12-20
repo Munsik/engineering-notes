@@ -1,7 +1,7 @@
 ---
 title: "Does a longer attack path mean greater risk?"
 description: "Choose between a scheduled report with four handoffs and a payroll read with just one."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 A routine accounting report passed through four systems. A support account read payroll directly. Which alert would you take to the payroll owner first?
 
-[Try the cases](#decision-03) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json)
+[Try the cases](#decision-03) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 8 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/03-path-length/plan.json).
 
 ## Conditions for the exercise
 

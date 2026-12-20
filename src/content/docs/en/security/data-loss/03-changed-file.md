@@ -1,7 +1,7 @@
 ---
 title: "Why block a file that was already approved?"
 description: "Compare file contents, recipient and expiry at approval and dispatch."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 A spelling correction is saved under the original audit filename. The operator retries with the old approval number. Does the unchanged name preserve approval?
 
-[Try the cases](#decision-14) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/plan.json)
+[Try the cases](#decision-14) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/14-changed-file/plan.json).
 
 ## Conditions for the exercise
 

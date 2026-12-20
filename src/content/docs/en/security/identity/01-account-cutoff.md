@@ -1,7 +1,7 @@
 ---
 title: "Does disabling an account cut off access immediately?"
 description: "Check existing sessions and queued work at the same cutoff as new sign-ins."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 A contract ends at 09:00. The operator shows a denied sign-in. What about a new statement request at 09:01 from a tab opened at 08:55? Or a queued job due at 09:04?
 
-[Try the cases](#decision-04) · [Follow-up exercise](#recheck-04) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/plan.json)
+[Try the cases](#decision-04) · [Follow-up exercise](#recheck-04) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 8 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/04-account-cutoff/plan.json).
 
 ## Conditions for the exercise
 

@@ -1,7 +1,7 @@
 ---
 title: "Does cutting false alarms make a rule better?"
 description: "Compare alert counts and missed violations under account-wide and job-specific exceptions."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 Overnight settlement alerts are piling up. The on-call team wants to exempt the account. Should the exception also cover a file sent to an unfamiliar destination?
 
-[Try the cases](#decision-10) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json)
+[Try the cases](#decision-10) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 10 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/10-alert-exceptions/plan.json).
 
 ## Conditions for the exercise
 

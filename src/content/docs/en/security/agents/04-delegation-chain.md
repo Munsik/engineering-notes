@@ -1,7 +1,7 @@
 ---
 title: "How should agents pass authority to one another?"
 description: "Check both the original grant and the delegated subtask when handing off work."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 An employee requests a summary of one contract. The first agent hands retrieval to another agent that can read the whole department’s archive. How much may it retrieve for this assignment?
 
-[Try the cases](#decision-29) · [Follow-up exercise](#recheck-29) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/plan.json)
+[Try the cases](#decision-29) · [Follow-up exercise](#recheck-29) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/29-delegation-chain/plan.json).
 
 ## Conditions for the exercise
 

@@ -1,7 +1,7 @@
 ---
 title: "Should a security outage stop the business?"
 description: "Decide which reads may continue and which payments must wait during an approval outage."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 During an approval outage a customer wants a balance and treasury requests a payment. What breaks if both are stopped? Who should authorize the queued payment when service returns?
 
-[Try the cases](#decision-13) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/13-outage-policy/plan.json)
+[Try the cases](#decision-13) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/13-outage-policy/plan.json).
 
 ## Conditions for the exercise
 

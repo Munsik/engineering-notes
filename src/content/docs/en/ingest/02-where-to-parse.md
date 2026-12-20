@@ -1,7 +1,7 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 sidebar:
   label: 02. Where to parse
   order: 2
@@ -15,6 +15,8 @@ One log is searchable with a missing field. Another with the same format is miss
 - Streams is preview in Stack 9.1 and GA from 9.2.
 - There is no throughput comparison here. Results for the same pattern vary so much with hardware and data that published numbers would mean little. How to measure it yourself is in [07](../07-collector-sizing/).
 - Follow-up on Elasticsearch 9.6.0 (local) covered reprocessing 60 failed documents.
+
+[Two pipeline boundary tests](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries)
 :::
 
 [Key takeaway](#key-takeaway)

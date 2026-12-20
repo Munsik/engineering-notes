@@ -1,7 +1,7 @@
 ---
 title: "Does a configured policy prove that a control worked?"
 description: "Apply the limit in force for each order and compare the expected decision with the actual decision and final write."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 An auditor picks an order above the approval limit. The rule is enabled and the policy server logged a denial. An order number still appeared. What evidence would settle the question?
 
-[Try the cases](#decision-06) · [Follow-up exercise](#recheck-06) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/06-enforcement-proof/plan.json)
+[Try the cases](#decision-06) · [Follow-up exercise](#recheck-06) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 8 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/06-enforcement-proof/plan.json).
 
 ## Conditions for the exercise
 

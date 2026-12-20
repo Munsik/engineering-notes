@@ -1,7 +1,7 @@
 ---
 title: "How should you investigate a transfer during an employee’s notice period?"
 description: "Check the files and recipients against the handover scope regardless of departure dates."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 An employee hands over 300 records. A colleague sends one of the same documents to a personal address. Would you rank them the same way with departure dates hidden?
 
-[Try the cases](#decision-27) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/plan.json)
+[Try the cases](#decision-27) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/27-handover/plan.json).
 
 ## Conditions for the exercise
 

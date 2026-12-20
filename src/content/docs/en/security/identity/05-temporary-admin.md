@@ -1,7 +1,7 @@
 ---
 title: "Does temporary admin access actually expire?"
 description: "Test an open session, an approved extension and an emergency task at expiry."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 Administrator access expires at 22:00. An operator signed in at 21:59 and can still save changes at 22:01. Ending the session could interrupt recovery. Which grant covers the next change?
 
-[Try the cases](#decision-25) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/plan.json)
+[Try the cases](#decision-25) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 8 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/25-temporary-admin/plan.json).
 
 ## Conditions for the exercise
 

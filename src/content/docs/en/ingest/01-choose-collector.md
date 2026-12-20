@@ -1,7 +1,7 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Check whether the source retries and where you need transformation or buffering. Use those constraints to compare direct delivery with Logstash and Kafka paths."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 sidebar:
   label: 01. Choosing a collector
   order: 1
@@ -13,6 +13,8 @@ Suppose the destination stops for an hour. A server can reread a file, while a n
 - Elastic Agent, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
 - The OpenTelemetry Collector built into Agent is GA as part of Agent from Stack 9.5. Before that, it was a separate product called the EDOT Collector ([Elastic Agent: OpenTelemetry](https://www.elastic.co/docs/reference/edot-collector)).
 - A local lab below compares direct delivery and intermediate queues. Articles 03 through 07 cover specific failure modes.
+
+[Collection test environment](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
 :::
 
 [Key takeaway](#key-takeaway)

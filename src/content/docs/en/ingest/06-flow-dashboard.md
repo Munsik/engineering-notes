@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -14,6 +14,8 @@ Indexing falls while the source rate holds steady. Is the Agent falling behind o
 - Streams is GA in Stack 9.2. Streams Map is preview on Serverless and not available on Stack. Data Set Quality is beta, and the Dashboards API (managing dashboards as code) is GA in Stack 9.5. The sources are in the text.
 - Screens and query results were checked in the lab (Stack 9.5.5).
 - Follow-up on Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 (local) covered delivery by sender ID and ACK coverage at the receiver.
+
+[Collector configuration files](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose)
 :::
 
 [Key takeaway](#key-takeaway)

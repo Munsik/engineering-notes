@@ -1,7 +1,7 @@
 ---
 title: "Evidence for an Elastic Stack security review"
 description: "Pair each review question with a configuration and a record showing how it works. For external AI services, document what data leaves and where it is processed."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 sidebar:
   label: 05. Security review
   order: 5
@@ -13,6 +13,8 @@ A reviewer asks which fields reach an external AI service. You brought a screens
 - Elasticsearch and Kibana 9.x, self-managed and Elastic Cloud Hosted (ECH). Official documentation rechecked in November 2026.
 - For the current list of certifications and compliance attestations (ISO 27001, SOC 2 and others), check Elastic's [Trust Center](https://www.elastic.co/trust). This article covers technical settings only.
 - "Evidence" in the tables means settings and screens the customer can check directly. Items that need contract or legal review are marked as such.
+
+[Test environment for privilege and request checks](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
 :::
 
 [Key takeaway](#key-takeaway)

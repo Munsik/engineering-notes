@@ -1,7 +1,7 @@
 ---
 title: "What can a successful sign-in tell you about account takeover?"
 description: "Which records matter when someone uses a new privilege to read settlement files after a successful sign-in?"
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 A familiar device signs in to a settlement account. Its branch list expands and it reads another branch’s transactions. A traveler also signs in from a new device. Whose activity would you verify first?
 
-[Try the cases](#decision-09) · [Follow-up exercise](#recheck-09) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json)
+[Try the cases](#decision-09) · [Follow-up exercise](#recheck-09) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/09-after-sign-in/plan.json).
 
 ## Conditions for the exercise
 

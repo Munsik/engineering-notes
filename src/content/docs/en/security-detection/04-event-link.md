@@ -1,7 +1,7 @@
 ---
 title: "When should you correlate events instead of using one alert?"
 description: "Separate a confirmed violation from a sequence that needs two records."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 One transfer was clearly unauthorized, but there is no record of a prior permission change. Another followed a change and its approval is unclear. Which investigation depends on linking the two events?
 
-[Try the cases](#decision-08) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/plan.json)
+[Try the cases](#decision-08) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 9 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/08-event-link/plan.json).
 
 ## Conditions for the exercise
 

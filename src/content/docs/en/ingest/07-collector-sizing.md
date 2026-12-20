@@ -1,7 +1,7 @@
 ---
 title: "Sizing CPU and memory for Elastic Agent, Logstash and Fleet Server"
 description: "Measure throughput, event size, CPU and memory on representative input. Size disk buffers for the outage duration the pipeline must absorb."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 sidebar:
   label: 07. Collector sizing
   order: 7
@@ -12,6 +12,8 @@ The event rate is steady, yet the queue fills sooner than forecast. Which sample
 :::note[Scope]
 - Elastic Agent, Fleet Server and Logstash 9.x. The official documentation was rechecked in November 2026.
 - The published reference test and the local file test below used different hardware and monitoring settings.
+
+[Collector samples and settings](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
 :::
 
 [Key takeaway](#key-takeaway)

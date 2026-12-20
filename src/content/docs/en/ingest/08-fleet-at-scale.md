@@ -1,7 +1,7 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "Start with a small group. Verify agent health and event flow before expanding a rollout, and test connectivity during a Fleet Server outage."
-translatedFrom: 618ed682fe6ad17e6d4b86b30d09a2e465df379e
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 sidebar:
   label: 08. Fleet at scale
   order: 8
@@ -12,6 +12,8 @@ Fleet reports a healthy Agent after a policy change, yet the latest log from its
 :::note[Scope]
 - Fleet, Fleet Server and Elastic Agent 9.x, written mainly for self-managed Fleet Server. The official documentation was rechecked in November 2026.
 - Automatic upgrades per policy are GA in Stack 9.1, and upgrade rollback for Fleet-managed Agents is GA in 9.3. Both depend on subscription level.
+
+[Policy polling test environment](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
 :::
 
 [Key takeaway](#key-takeaway)

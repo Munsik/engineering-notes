@@ -1,7 +1,7 @@
 ---
 title: "Does a successful transfer prove a data leak?"
 description: "Separate sender success from receipt, access and onward sharing."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -25,7 +25,9 @@ related:
 
 A sender reports success. The recipient has no recollection of the file. Can the first incident report claim delivery, viewing or onward sharing?
 
-[Try the cases](#decision-26) · [Follow-up exercise](#recheck-26) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/plan.json)
+[Try the cases](#decision-26) · [Follow-up exercise](#recheck-26) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/6adb35106c5ba908228c6a927ff18b9d29961cce/labs/security/decisions/26-receipt-evidence/plan.json).
 
 ## Conditions for the exercise
 

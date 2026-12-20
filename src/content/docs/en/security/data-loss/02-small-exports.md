@@ -1,7 +1,7 @@
 ---
 title: "Is watching for large downloads enough?"
 description: "Compare the largest download with distinct records sent to one recipient during a day."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 An auditor gets 500 records in one download. A personal folder gets four deliveries of 30. Would your priority change if they were four copies of the same 30?
 
-[Try the cases](#decision-11) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/plan.json)
+[Try the cases](#decision-11) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 7 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/e88c1b3ed22906ee0d73f44c30e02d6a5dbcdf8f/labs/security/decisions/11-small-exports/plan.json).
 
 ## Conditions for the exercise
 

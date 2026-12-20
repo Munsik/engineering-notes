@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
 description: "An export was approved when the ledger released the records. Approval expired in the queue. Follow two jobs scheduled for 09:11 to decide where to check again."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -32,7 +32,9 @@ Follow one scheduled export through the queue. Compare the approval at two point
 
 Under the second policy, I would look for **the last point where someone can stop the transfer**. Two jobs scheduled for the same time can go through different senders.
 
-[Try the nine jobs](#placement-lab) · [Key takeaway](#key-takeaway) · [Code and inputs](https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement)
+[Try the nine jobs](#placement-lab) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · Nine synthetic jobs. Two processes on one host exchanged job metadata over HTTP. Times and failures were inputs. [Code and inputs](https://github.com/Munsik/engineering-notes/tree/main/labs/security/architecture/01-control-placement)
 
 <span id="where-do-the-records-go-after-extraction"></span>
 

@@ -1,7 +1,7 @@
 ---
 title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
 description: "Run three supplied jobs and one advanced job on the same web logs. Compare results and check how rules and calendars affect scores and alerts."
-translatedFrom: cd1784674ac185275bc8f7840d7675ceff5e34ad
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 sidebar:
   label: 08. Hands-on lab
   order: 8
@@ -14,6 +14,8 @@ Elasticsearch and Kibana 9.x. The official documentation was rechecked in Novemb
 - Follow-up on Elasticsearch 9.6.0 (local) covered Web logs forecasts and snapshot restore.
 
 Viewing sample data alone does not establish that a job can run. The matrices list machine learning anomaly detection under Platinum and Enterprise. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
+
+[Console commands for the exercise](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/hands-on-lab.console)
 :::
 
 [Key takeaway](#key-takeaway)

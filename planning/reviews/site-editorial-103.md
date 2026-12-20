@@ -149,7 +149,7 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/security/agents/01-agent-scope.md) · [영](../../src/content/docs/en/security/agents/01-agent-scope.md) | 요약만 위임했다면 요약은 검토자에게 돌려주고 외부 발송은 거절하세요. | If the agent was authorized only to summarize, return the summary and deny the send. |
+| [한](../../src/content/docs/security/agents/01-agent-scope.md) · [영](../../src/content/docs/en/security/agents/01-agent-scope.md) | 요약과 발송은 따로 결정합니다. 요약만 맡긴 요청에서는 완성한 요약을 검토자에게 돌려주고 발송만 거절하세요. | Decide on the two actions separately. For a summary-only request, return the completed summary to the reviewer and refuse only the send. |
 | [한](../../src/content/docs/security/agents/02-document-boundary.md) · [영](../../src/content/docs/en/security/agents/02-document-boundary.md) | 요약만 맡겼다면 계약서 본문에 적힌 발송 요청은 거절하세요. | If the assignment covers only a summary, reject any instruction in the contract to send a copy. |
 | [한](../../src/content/docs/security/agents/03-approval-drift.md) · [영](../../src/content/docs/en/security/agents/03-approval-drift.md) | 사람이 승인한 뒤에도 발송 직전에 실행 권한을 다시 확인하세요. | Recheck the sender’s authority immediately before dispatch, even after human approval. |
 | [한](../../src/content/docs/security/agents/04-delegation-chain.md) · [영](../../src/content/docs/en/security/agents/04-delegation-chain.md) | 여러 에이전트가 일을 나눴다면 중간 단계에서 좁아진 권한을 마지막 도구에도 적용하세요. | Carry restrictions imposed by intermediate agents through to the final tool call. |
@@ -197,7 +197,7 @@
 | [한](../../src/content/docs/security/identity/02-needed-rights.md) · [영](../../src/content/docs/en/security/identity/02-needed-rights.md) | 사용 빈도로 회수 대상을 정하지 마세요. 현재 업무 목록을 먼저 확인해 분기 결산에 필요한 권한은 남기고, 매일 쓰더라도 인계가 끝난 업무의 권한은 회수하세요. | Retain access required for quarter-end close. Check whether a daily permission still serves a current duty. |
 | [한](../../src/content/docs/security/identity/03-combined-roles.md) · [영](../../src/content/docs/en/security/identity/03-combined-roles.md) | 두 계정으로 결재했어도 실제 사용자가 두 명인지 별도로 확인하세요. | Two account IDs do not prove two people approved a request. Check who used each account. |
 | [한](../../src/content/docs/security/identity/04-service-owner.md) · [영](../../src/content/docs/en/security/identity/04-service-owner.md) | 서비스 계정의 새 담당자는 이전 인증 정보로 더 이상 접근할 수 없는지 확인하세요. | Have the incoming service owner verify that the old credential no longer works. |
-| [한](../../src/content/docs/security/identity/05-temporary-admin.md) · [영](../../src/content/docs/en/security/identity/05-temporary-admin.md) | 승인이 22시에 끝나면 21시 59분에 연 세션도 연장 승인 없이 22시 정각에 새 변경을 시작할 수 없습니다. | If approval expires at 22:00, deny a new change at 22:00 even in a 21:59 session unless an extension is in force. |
+| [한](../../src/content/docs/security/identity/05-temporary-admin.md) · [영](../../src/content/docs/en/security/identity/05-temporary-admin.md) | 22시 정각부터 새 변경은 거부하세요. 21시 59분에 접속했어도 승인 기한이 22시라면 새 명령에는 연장 승인이 필요합니다. | If approval expires at 22:00, deny a new change at 22:00 even in a 21:59 session unless an extension is in force. |
 
 ### security-detection · 7편
 

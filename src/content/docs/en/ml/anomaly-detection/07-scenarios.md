@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Check what each detector measures and which entities it compares. These 12 examples show why the splits and noise controls vary by scenario."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -14,6 +14,8 @@ Elasticsearch and Kibana 9.x. The prebuilt job configurations were read from the
 - Follow-up on Elasticsearch 9.6.0 (local) covered twelve detection and forecasting scenarios with synthetic data.
 
 The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. The prebuilt anomaly detection jobs used as references below appear in both tiers too. (December 19, 2026)
+
+[Reproduction steps for the comparison](https://github.com/Munsik/engineering-notes/tree/main/labs/replay)
 :::
 
 | # | Scenario | Setup |

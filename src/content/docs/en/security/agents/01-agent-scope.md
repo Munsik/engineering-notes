@@ -1,7 +1,7 @@
 ---
 title: "Should an AI agent be allowed to do everything its user can?"
 description: "Check a tool request against both the employee’s access and the task they delegated."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
 head:
   - tag: script
     attrs:
@@ -21,7 +21,9 @@ related:
 
 A support specialist asks an agent to summarize a complaint. The agent drafts a reply and tries to email the customer. Does the specialist’s permission to send mail cover this task?
 
-[Try the cases](#decision-07) · [Key takeaway](#key-takeaway) · [Inputs and rules](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/07-agent-scope/plan.json)
+[Try the cases](#decision-07) · [Key takeaway](#key-takeaway)
+
+**Exercise setup** · December 19, 2026 · The first exercise compares rules on 8 synthetic cases with fixed [inputs and decision criteria](https://github.com/Munsik/engineering-notes/blob/079f5c3822c58e666967bac17aa87498c6be7e3c/labs/security/decisions/07-agent-scope/plan.json).
 
 ## Conditions for the exercise
 
@@ -72,13 +74,13 @@ Checking only the action passes the wrong customer (D) and late retry (E). Pause
 <aside id="key-takeaway" data-next="Check the proposed send against the action, customer and deadline in the assignment." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If the agent was authorized only to summarize, return the summary and deny the send.**
+**Decide on the two actions separately. For a summary-only request, return the completed summary to the reviewer and refuse only the send.**
 
 The same employee had identical permissions in both tests. Only one task included permission to send.
 
 Record the allowed action, customer and expiry against the task ID. Send only to that customer while both the explicit delegation and the employee’s own permission remain valid.
 
-Return the authorized summary to the reviewer. Record why delivery is on hold so the reviewer can resolve it without requesting another summary.
+Log the reason for refusing delivery under the same task ID so the reviewer can resolve it without requesting another summary.
 
 </aside>
 
