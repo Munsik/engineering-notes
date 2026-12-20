@@ -1,6 +1,6 @@
 # Kibana Web logs and prebuilt anomaly detection jobs
 
-[한국어](README.ko.md) · 2026-12-20 · [Release comparison](verify.py) · [Trial records and limits](trials.md)
+[한국어](README.ko.md) · 2026-12-20 · [Release comparison](verify.py) · [Trial records and limits](trials.md) · [78 SHA-256](upstream.tsv)
 
 ## Which files are included?
 

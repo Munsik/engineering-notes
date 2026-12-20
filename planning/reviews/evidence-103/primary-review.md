@@ -1,6 +1,6 @@
 # 12월 20일 추가 원전 대조와 재현 기록
 
-[한국어와 영어 원고](https://github.com/Munsik/engineering-notes/tree/d3fef6d3103a4d7b13dc67c2ee2496d8df7d03fd/src/content/docs) · [검토표](matrix.tsv) · [기존 원전 대조](../sources-103.md) · [증거 원본 목록](records.tsv) · [검산 코드](../../../labs/editorial-103/provenance/records.py)
+[한국어와 영어 원고](https://github.com/Munsik/engineering-notes/tree/684c34a703c01a09c56c06909e0269bf7fbfcec1/src/content/docs) · [검토표](matrix.tsv) · [기존 원전 대조](../sources-103.md) · [증거 원본 목록](records.tsv) · [검산 코드](../../../labs/editorial-103/provenance/records.py)
 
 ## 이번에 추가로 확인한 범위
 

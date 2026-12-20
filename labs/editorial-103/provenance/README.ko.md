@@ -1,6 +1,6 @@
 # Kibana 샘플 웹 로그와 기본 이상 탐지 작업의 이용 범위
 
-[English](README.md) · 2026년 12월 20일 · [버전별 파일 대조](verify.py) · [실험 기록과 한계](trials.md)
+[English](README.md) · 2026년 12월 20일 · [버전별 파일 대조](verify.py) · [실험 기록과 한계](trials.md) · [78 SHA-256](upstream.tsv)
 
 ## 실습을 재현하려면
 

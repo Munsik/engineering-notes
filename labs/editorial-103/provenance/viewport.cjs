@@ -5,7 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 
 const repo = path.resolve(__dirname, '../../..');
-const origin = 'http://127.0.0.1:4719';
+const origin = process.argv[2] || 'http://127.0.0.1:4719';
 const data = readFileSync(path.join(repo, 'planning/reviews/evidence-103/matrix.tsv'), 'utf8');
 const paths = data.trimEnd().split('\n').slice(1).map(line => line.split('\t')[0].replace(/\.md$/, '/'));
 assert.equal(new Set(paths).size, 103);
@@ -25,11 +25,13 @@ async function read(browser, lang, width) {
     });
     for (const slug of paths) {
       const url = origin + '/engineering-notes/' + (lang === 'en' ? 'en/' : '') + slug;
-      const res = await page.goto(url, { waitUntil: 'domcontentloaded' });
+      const res = await page.goto(url, { waitUntil: 'load' });
       assert.equal(res.status(), 200, url);
       const link = page.locator('a[href$="#key-takeaway"]').first();
       await link.waitFor({state:'visible'});
       await page.evaluate(() => document.fonts.ready);
+      // Let the browser commit the initial scroll position before following a fragment.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const result = await page.evaluate(() => {
         const root = document.documentElement;
         const box = document.querySelector('#key-takeaway');
@@ -56,7 +58,8 @@ async function read(browser, lang, width) {
     }
     console.log('Article navigation and viewport OK', lang, width, paths.length);
   } catch (e) {
-    console.error('Article check failed', width, page.url());
+    const bounds = await page.locator('#key-takeaway').first().boundingBox({ timeout: 2000 }).catch(() => null);
+    console.error('Article check failed', width, page.url(), bounds);
     throw e;
   } finally {
     await page.close();

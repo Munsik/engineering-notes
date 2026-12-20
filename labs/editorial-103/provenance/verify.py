@@ -91,6 +91,34 @@ def fetch(url):
         return resp.read()
 
 
+def manifest():
+    with Path(__file__).with_name("upstream.tsv").open(encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream,delimiter="\t"))
+    assert len(rows) == 78 and {row["tag"] for row in rows} == set(TAGS)
+    by_tag = {}
+    for tag in TAGS:
+        selected = [row for row in rows if row["tag"] == tag]
+        hashes = {r["path"]:r["sha256"] for r in selected}
+        assert len(hashes) == len(selected) == 39
+        assert all(len(h) == 64 and all(c in "0123456789abcdef" for c in h) for h in hashes.values())
+        assert hashes[SAMPLE+"/logs.json.gz"] == "dd68adcdd30ad37da097f62b45436bee1fa3de4557e8e1ea6839956b58d75f55"
+        assert len([r for r in selected if r["bucket_span"]]) == 18
+        assert sum(Path(p).name.startswith("datafeed_") for p in hashes) == 18
+        for system, span in (("linux","45m"),("windows","2h")):
+            job, = [r for r in selected if r["path"].endswith("/v3_rare_process_by_host_"+system+"_ea.json")]
+            assert (job["functions"],job["bucket_span"],job["memory"]) == ("rare",span,"256mb")
+            columns = set(job["influencers"].split(","))
+            extra = {"process.executable","process.args"} if (system,tag) == ("linux","v9.6.0") else {"user.id"}
+            assert columns == {"host.name","host.id","process.name","user.name","event.module"} | extra
+        by_tag[tag] = hashes
+    a,b = [by_tag[tag] for tag in TAGS]
+    assert a.keys() == b.keys()
+    assert sorted(Path(p).stem for p in a if a[p] != b[p]) == [
+        "apm_tx_metrics", "dns_tunneling_ea", "v3_rare_process_by_host_linux_ea"]
+    print("78 tagged file digests, job spans and influencer sets checked")
+    return by_tag
+
+
 def upstream(tag):
     api = "https://api.github.com/repos/elastic/kibana"
     index = json.loads(fetch(f"{api}/contents/{PREFIX.rsplit('/', 1)[0]}?ref={tag}"))
@@ -133,9 +161,10 @@ if __name__ == "__main__":
     args = argparse.ArgumentParser()
     args.add_argument("--upstream", action="store_true")
     local()
+    expected = manifest()
     if args.parse_args().upstream:
         a,b = map(upstream,TAGS)
-        assert a.keys() == b.keys() and len(a) == 39
+        assert (a, b) == tuple(expected[tag] for tag in TAGS)
         changed = sorted(Path(p).stem for p in a if a[p] != b[p])
         assert changed == ["apm_tx_metrics", "dns_tunneling_ea", "v3_rare_process_by_host_linux_ea"]
         print("Changed:", *changed)

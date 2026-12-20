@@ -35,11 +35,12 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --quiet "$BASE_SHA" HEAD -- planning/reviews/evidence-103/matrix.tsv labs/editorial-103/provenance; then
+          if git diff --quiet "$BASE_SHA" HEAD -- planning/reviews/evidence-103/matrix.tsv labs/editorial-103/provenance labs/editorial-103/observations; then
             exit 0
           fi
           python3 -B labs/editorial-103/provenance/verify.py
           python3 -B labs/editorial-103/provenance/records.py
+          python3 -B labs/editorial-103/observations/check.py
           python3 -B labs/editorial-103/check_matrix.py
           python3 -B labs/editorial-103/reader/verify.py
           python3 -B labs/editorial-103/reader/transfer/evaluate.py

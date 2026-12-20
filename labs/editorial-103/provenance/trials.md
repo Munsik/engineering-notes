@@ -24,9 +24,9 @@ With ten losses and ten other attempts, approval mismatch caught seven losses an
 
 ## 이번에 별도로 실행한 비교 / Separate local observations
 
-Rancher Desktop에서 Elasticsearch 9.6.0 Basic 노드를 한 대씩 새로 띄워 두 번 실행했다. 회차마다 CPU 2개, 메모리 2,160 MiB, 힙 768 MiB, 외부 연결과 공개 포트 없이 시작 확인 후 요청 83개를 기록했다. 아래는 결과 요약이다. 개별 응답 두 파일은 아직 이 커밋에 포함되지 않았다. 이전 실행 자료를 대신하거나 원본 확인 조건을 닫는 데 사용하지 않는다.
+Rancher Desktop에서 Elasticsearch 9.6.0 Basic 노드를 한 대씩 새로 띄워 두 번 실행했다. 회차마다 CPU 2개, 메모리 2,160 MiB, 힙 768 MiB, 외부 연결과 공개 포트 없이 시작 확인 후 요청 83개를 기록했다. 아래는 결과 요약이다. [1회차](../observations/run1.jsonl), [2회차](../observations/run2.jsonl), [입력과 재실행 방법](../observations/README.ko.md), [검산](../observations/check.py)을 함께 공개한다. 이전 실행 자료를 대신하거나 원본 확인 조건을 닫는 데 사용하지 않는다.
 
-Two clean Elasticsearch 9.6.0 Basic runs on Rancher Desktop used two CPUs, 2,160 MiB RAM, 768 MiB heap, no external network or published ports and 83 requests each after startup. These are summaries. The two response logs are not in this commit. They cannot replace the historical records or close the raw evidence requirement.
+Two clean Elasticsearch 9.6.0 Basic runs on Rancher Desktop used two CPUs, 2,160 MiB RAM, 768 MiB heap, no external network or published ports and 83 requests each after startup. These are summaries. See [run 1](../observations/run1.jsonl), [run 2](../observations/run2.jsonl), [inputs and instructions](../observations/README.md) and [recalculation](../observations/check.py). They cannot replace the historical records or close the raw evidence requirement.
 
 - [검색 입력 / Corpus](../../search/retrieval-layer/corpus.json) · Nori, 65 sections, 36 questions, one primary, no replica. Alternate heading boosts 1 and 2, reversing the order between runs. Top one increased from 30 to 31 and MRR@10 from 0.8912 to 0.9014 both times. Question 19 rose from 2 to 1, while 20 fell from 4 to 5 and 23 from 3 to 4. Both server medians were 3 ms. Client medians including Docker exec and curl were 53.405 vs 54.547 ms and 51.704 vs 51.458 ms. The faster setting changed. No EIS inference ran.
 - [알림 집계 / Notifications](../notifications.py) · Moving seven synthetic records by a minute leaves 97 rows and 90 service-minute combinations in both histories. Minute 54 held eight rows in one history and four in the other. Both runs agreed. No messages were sent.
