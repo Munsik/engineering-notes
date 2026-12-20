@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch roles and Kibana spaces for multi-team access"
 description: "Use spaces to separate Kibana objects and roles to restrict index access. Test with all the roles a user holds because their grants add up."
-translatedFrom: f74745bf711cb6a45badfd7096e38c4917b37d46
+translatedFrom: ebac77da799bb90fdce7ebb44f359500f8942c31
 sidebar:
   label: 01. Roles and spaces
   order: 1
@@ -13,6 +13,8 @@ An employee changes teams. The old dashboard disappears from Kibana. Can the emp
 Checked December 20, 2026 for self-managed Stack 9.6 and Elastic Cloud Hosted (ECH). [Role management](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/kibana-role-management) and [Kibana spaces](https://www.elastic.co/docs/deploy-manage/manage-spaces) are generally available, starting at [Basic for self-managed deployments](https://www.elastic.co/subscriptions) and [Standard for ECH](https://www.elastic.co/subscriptions/cloud). Both matrices list SAML single sign-on and document- and field-level security under Platinum and Enterprise.
 
 The [local 9.6.0 trial](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review) did not cover external authentication or the browser interface.
+
+For new self-managed customers, Platinum is no longer available. Existing subscribers can renew or expand their subscriptions.
 :::
 
 [Key takeaway](#key-takeaway)

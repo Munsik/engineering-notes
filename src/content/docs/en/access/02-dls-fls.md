@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch DLS and FLS with multiple roles"
 description: "DLS limits which documents a user can read. FLS limits the fields. Check whether another role grants unrestricted access to the same index."
-translatedFrom: f74745bf711cb6a45badfd7096e38c4917b37d46
+translatedFrom: ebac77da799bb90fdce7ebb44f359500f8942c31
 sidebar:
   label: 02. DLS and FLS
   order: 2
@@ -11,6 +11,8 @@ Two departments share an index. Staff should see their own department’s record
 
 :::note[Scope]
 Checked December 20, 2026. [DLS and FLS](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level) are generally available in Stack 9.6. Both [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) list them under Platinum and Enterprise. We recalculated the figures from [individual responses on a local 9.6.0 trial](https://github.com/Munsik/engineering-notes/tree/3d8a83328dbc1b5ed922994ec6f7f03a99588762/labs/access).
+
+For new self-managed customers, Platinum is no longer available. Existing subscribers can renew or expand their subscriptions.
 :::
 
 [Key takeaway](#key-takeaway)

@@ -1,7 +1,7 @@
 ---
 title: "Tracing data access with Elasticsearch and Kibana audit logs"
 description: "Run a test search and a permission change, then compare both audit logs. Check what sensitive data a request body could expose before logging it."
-translatedFrom: f74745bf711cb6a45badfd7096e38c4917b37d46
+translatedFrom: ebac77da799bb90fdce7ebb44f359500f8942c31
 sidebar:
   label: 03. Audit logs
   order: 3
@@ -40,7 +40,16 @@ Use the event lists below to choose which actions to collect. Some events requir
 
 Elasticsearch records `access_granted` when the user has permission to attempt the action. A Kibana saved object read can identify a dashboard, but neither event lists the documents returned by a search. To establish that a particular document was returned, match its ID to the response for that request. Even that does not establish that a person read it.
 
-In a [separate trial](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/correlation), I indexed seven documents on one Elasticsearch 9.6.0 trial node. ID 0 returned one hit and ID 9 returned none. Both searches produced two grant events each, even with the order reversed. This event count applies to the single-shard setup tested here.
+### Why the request ID matters
+
+In a [local 9.6.0 trial](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/correlation), we indexed seven documents on one shard on a single node. We sent two different searches and reversed their order for the second run.
+
+| Lab request | Grants, runs 1 / 2 | Response, runs 1 / 2 |
+| --- | --- | --- |
+| Search for an existing document | 2 / 2 | One hit with ID 0 in each run |
+| Search for an absent document | 2 / 2 | No hits in either run |
+
+Both requests produced the same number of grants. If two grants are all you have for a search under investigation, either result is possible. The document ID in the example belongs only to that lab response. Use the request ID to locate the response you are investigating. Without it, which documents came back remains unknown.
 
 ## How to enable it
 

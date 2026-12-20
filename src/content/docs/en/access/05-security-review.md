@@ -1,7 +1,7 @@
 ---
 title: "Evidence for an Elastic Stack security review"
 description: "Pair each review question with a configuration and a record showing how it works. For external AI services, document what data leaves and where it is processed."
-translatedFrom: f74745bf711cb6a45badfd7096e38c4917b37d46
+translatedFrom: ebac77da799bb90fdce7ebb44f359500f8942c31
 sidebar:
   label: 05. Security review
   order: 5
@@ -13,6 +13,8 @@ A reviewer asks which fields reach an external AI service. You brought a screens
 Checked December 20, 2026 for self-managed Stack 9.6 and Elastic Cloud Hosted (ECH). The tables illustrate a review process. Check the service and period covered by [assurance reports](https://www.elastic.co/trust). Technical tests alone cannot establish compliance or contractual commitments on processing locations.
 
 Role-based access control and Kibana spaces start at [Basic for self-managed deployments](https://www.elastic.co/subscriptions) and [Standard for ECH](https://www.elastic.co/subscriptions/cloud). Both matrices list SAML single sign-on and document- and field-level security under Platinum and Enterprise, and Elastic Inference Service (EIS) under Enterprise. The [9.6.0 trial replay](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review) covers local access controls only.
+
+For new self-managed customers, Platinum is no longer available. Existing subscribers can renew or expand their subscriptions. Both tables flag additional usage charges for EIS.
 :::
 
 [Key takeaway](#key-takeaway)
