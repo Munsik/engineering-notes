@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing red or yellow Elasticsearch health and unassigned shards"
 description: "Identify the missing shard copy, check whether reads and writes can complete, and decide whether maintenance can proceed."
-translatedFrom: 52e693c561d609c9bc5a34be9749829260229e3c
+translatedFrom: 836bbc5591b0e2d9f217e8658408207b10d1a819
 sidebar:
   label: 02. Red and yellow
   order: 2
@@ -52,7 +52,7 @@ Even a 200 response can contain partial results after a shard failure. For recon
 
 ## Reading order
 
-In [two single-node runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness), we left one shard unassigned at a time. A missing replica gave HTTP 200 with no failed shards. With the primary of a new empty index missing, the search gave HTTP 200 with `_shards.failed: 1` when partial results were allowed and 503 when they were disabled. Both 200 responses had one hit. No document was missing in this test, yet one search could not reach every shard.
+In [two single-node runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness), we left one shard unassigned at a time. A missing replica gave HTTP 200 with no failed shards. With the primary of a new empty index missing, the search gave HTTP 200 with `_shards.failed: 1` when partial results were allowed and 503 when they were disabled. We requested `size: 0`, so the document lists were empty. Both 200 responses reported `hits.total.value: 1` and `relation: eq`, but the failed shard counts were zero and one respectively. No document was missing in this test, yet one search could not reach every shard.
 
 ```mermaid
 flowchart TD
