@@ -124,7 +124,7 @@ aggregation datafeed를 쓰면 data node가 데이터를 먼저 요약해서 넘
 - aggregation 이름과 field 이름을 맞추고, job에 `summary_count_field_name`을 설정합니다.
 - interval은 metric과 sum 계열이면 bucket span의 1/10, count와 rare면 bucket span과 같게 두는 것이 권장값입니다.
 - field cardinality가 1,000을 넘으면 `composite` aggregation을 씁니다.
-- `chunking_config.mode`의 기본은 `auto`입니다. aggregation datafeed의 검색 속도를 조정할 때 `manual`로 두고 `time_span`을 시험해 보라고 공식 문서는 안내합니다. Elastic APM 제공 job은 `off`를 씁니다.
+- [Datafeed API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)에서 집계가 없으면 `chunking_config.mode`를 `auto`로 권장합니다. 집계가 있으면 `manual`로 두고 `time_span`을 바꿔 가며 한 번의 검색이 다루는 기간을 조정하세요. `off`는 기간을 나누지 않습니다. 기존 작업은 저장된 설정부터 확인하세요.
 
 APM metric index를 `composite` aggregation으로 읽는 실제 예는 [09장 A2 핵심 MES 트랜잭션](../09-manufacturing-aiops/#a2-핵심-mes-트랜잭션-mes-apm-key-tx)에 있습니다.
 

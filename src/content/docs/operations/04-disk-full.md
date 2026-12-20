@@ -88,7 +88,7 @@ master 전용 노드나 기타 노드의 디스크가 차는 경우는 [Fix mast
 
 | 원인 | 확인 |
 | --- | --- |
-| 같은 디스크의 로그, heap dump, 다른 프로그램 | `du -sh` 로 data 디렉터리 밖 확인. heap dump는 9.1부터 기본 logs 디렉터리 |
+| 같은 디스크의 로그, heap dump, 다른 프로그램 | data 디렉터리 밖의 사용량도 `du -sh`로 확인하세요. [Heap dump 기본 경로](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings)는 버전에 따라 logs 또는 data 디렉터리입니다. 실제 JVM의 `-XX:HeapDumpPath`도 확인하세요. |
 | translog가 정리되지 않음 | `GET _stats/translog?level=shards`의 `uncommitted_size_in_bytes` |
 | 진행 중이거나 실패한 recovery의 임시 파일 | `GET _cat/recovery?active_only=true` |
 | force merge 중 임시 증가 | [데이터 설계 02](../../data/02-merge-and-force-merge/) |

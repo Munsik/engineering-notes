@@ -60,7 +60,7 @@ TSDS는 문서 ID를 dimension 값과 `@timestamp`로 직접 만듭니다. 먼�
 
 ## 쓰기 허용 시간 범위
 
-TSDS의 backing index는 각자 받을 수 있는 `@timestamp` 범위(`index.time_series.start_time`, `end_time`)를 가집니다. 범위는 data stream을 만들거나 rollover할 때 정해집니다. 기본값으로 첫 backing index는 만든 시각 2시간 전(`index.look_back_time`)부터, 이후 30분 뒤(`index.look_ahead_time`)까지 받습니다([Time-bound TSDS](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds), [Time series index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series)).
+TSDS의 backing index는 각자 받을 수 있는 `@timestamp` 범위(`index.time_series.start_time`, `end_time`)를 가집니다. 현재 쓰기 대상의 종료 시각은 주기적으로 연장됩니다. Rollover 뒤에도 이전 index가 쓰기 가능하고 시각이 그 범위에 속하면 늦게 도착한 문서를 받을 수 있습니다. 기본값으로 첫 backing index는 만든 시각 2시간 전(`index.look_back_time`)부터, 이후 30분 뒤(`index.look_ahead_time`)까지 받습니다([Time-bound TSDS](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds), [Time series index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series)).
 
 방금 만든 TSDS에 시각을 바꿔 가며 넣었습니다.
 
@@ -71,9 +71,9 @@ TSDS의 backing index는 각자 받을 수 있는 `@timestamp` 범위(`index.tim
 | 3시간 전 | 400. 쓰기 가능한 index 범위 밖 | 201, failure store로 감 |
 | 1시간 뒤 | 400. 같은 오류 | 201, failure store로 감 |
 
-- 이 범위는 최근 데이터만 들어오는 정상 상황을 기준으로 잡혀 있습니다. **수집기가 몇 시간 멈췄다가 밀린 metrics를 한꺼번에 보내면, 범위를 벗어난 부분은 거부됩니다.** 로그 data stream에서는 생기지 않는 유실입니다.
-- 소스 시계가 30분 이상 빠른 호스트의 metrics도 거부됩니다. NTP가 어긋난 호스트를 찾는 단서가 되기도 합니다.
-- Agent는 거부된 문서를 기본으로 버립니다([수집 02](../../ingest/02-where-to-parse/#처리-실패-후-문서의-경로)). failure store가 켜져 있으면 남습니다. 내장 template으로 새로 만든 `logs-*-*` data stream은 failure store가 켜져 있었지만, `metrics-*-*`는 꺼져 있었습니다(실측, `GET _data_stream/<이름>`의 `failure_store.enabled`). metrics도 거부를 추적하려면 따로 켭니다.
+- 수집이 몇 시간 멈췄다고 밀린 자료가 모두 사라지지는 않습니다. **쓰기 가능한 각 index의 시작 시각 이상, 종료 시각 미만인지** 문서별로 확인하세요. 위 시험에서 1시간 전 자료는 정상적으로 들어갔습니다. 3시간 전 자료는 과거 index 자동 생성이 꺼진 상태에서 어느 범위에도 들지 않았습니다.
+- 한 시간 뒤로 찍힌 자료는 시험 당시의 종료 시각을 넘었습니다. 수집기 시계와 NTP 동기화 상태를 점검하세요. 30분은 기본 설정값으로, 거부 여부는 당시 index의 실제 종료 시각으로 판단합니다.
+- 이 시험의 범위 밖 문서는 [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)를 켜면 201과 함께 별도 저장소로 갔습니다. 정상 시계열에 들어간 것인지 응답의 `failure_store` 표시와 실제 저장 위치로 구분하세요. 과부하, 권한 오류와 버전 충돌은 여기에 보관되지 않습니다([수집 02](../../ingest/02-where-to-parse/#처리-실패-후-문서의-경로)). 내장 template으로 만든 시험용 `logs-*-*`에서는 켜져 있었고 `metrics-*-*`에서는 꺼져 있었습니다. 대상별로 `GET _data_stream/<이름>`의 `failure_store.enabled`를 확인하세요.
 
 ### 늦게 온 데이터: 과거 backing index 자동 생성(9.5)
 

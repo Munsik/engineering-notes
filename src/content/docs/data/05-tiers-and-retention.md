@@ -234,7 +234,7 @@ Elastic Security는 cold, frozen 데이터를 rule 실행에서 빼는 방법을
 같은 문서의 권고입니다.
 
 - 원본 데이터를 hot이나 warm에 최소 24시간 둔 뒤 cold, frozen으로 보냅니다. 더 빨리 보내면 rule 실행 오류가 날 수 있습니다.
-- frozen index는 기본 replica가 0개라 shard 하나가 빠지면 rule이 부분 실패할 수 있습니다. 업그레이드 중에도 생깁니다. shard가 돌아오면 그 시간대를 수동으로 다시 실행합니다.
+- [Searchable snapshot](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)은 기본적으로 replica가 없습니다. 업그레이드 도중에도 shard가 재할당되는 동안 일부 조회가 실패하거나 불완전할 수 있습니다. 탐지 규칙의 실행 기록과 실패한 shard를 확인하고, 복구 후에는 누락된 시간대와 중복 경보 가능성을 확인한 뒤 다시 실행하세요.
 - indicator match와 event correlation rule은 filter를 넣어도 index pattern에 걸리는 cold, frozen shard를 쓸 수 없는 상태면 실패할 수 있습니다. 이때는 index pattern을 hot 데이터만 가리키게 바꿉니다.
 
 frozen shard를 쓸 수 없을 때 넓은 pattern 검색과 tier 제외 검색이 어떻게 다른지는 위 ["frozen shard를 쓸 수 없을 때"](#frozen-shard를-쓸-수-없을-때)에 적었습니다.

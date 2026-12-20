@@ -147,7 +147,7 @@ plugin은 Elasticsearch 버전과 정확히 맞아야 합니다. patch 업그레
 
 API로 바꾸는 cluster settings는 바로 반영됩니다. 변경 관리에서 지킬 것은 이렇습니다.
 
-- `persistent`만 씁니다. `transient`는 deprecated이고, 재시작하면 사라져 원인 추적을 어렵게 합니다.
+- 동적 설정을 [클러스터 설정 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-put-settings)로 바꿀 때는 `persistent`를 권장합니다. `transient`는 클러스터 재시작 때 초기화되고 클러스터가 불안정한 동안에도 예기치 않게 풀릴 수 있습니다.
 - 값을 지울 때는 `null`을 넣습니다. 기본값으로 돌아갑니다.
 - 설정의 우선순위는 transient, persistent, `elasticsearch.yml`, 기본값 순입니다. `elasticsearch.yml`을 고쳤는데 반영되지 않으면 같은 설정이 persistent로 들어가 있지 않은지 봅니다.
 - 직접 바꾼 값 전체는 `GET _cluster/settings?flat_settings=true`로 보고, 기본값까지 보려면 `include_defaults=true`를 붙입니다. `include_defaults`는 설정의 현재 값을 확인할 때 씁니다. 예를 들어 recovery 속도를 바꿀지 판단하기 전에 현재 `indices.recovery.max_bytes_per_sec`가 기본값인지, `elasticsearch.yml`에서 바꾼 값인지 볼 때입니다. 응답이 길므로 `filter_path`로 필요한 설정만 고릅니다.
