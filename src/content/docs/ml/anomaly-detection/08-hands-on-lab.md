@@ -294,6 +294,8 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 
 Kibana 9.6.0에 샘플을 한 번 설치하고 같은 14,074건을 두 세트의 새 job에 넣었습니다. UTC 2026-12-06부터 2027-02-04까지의 샘플 시각입니다. 두 번 모두 1시간 버킷 세 detector를 묶은 job에서 record 118건, 최고 점수 99.62가 나왔습니다. 스냅샷은 한 개씩이었고 해당 스냅샷으로 revert한 뒤 reset하자 record가 0건이 됐습니다.
 
+[1회차](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json)와 [2회차](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json)의 통합 작업에서 상위 5건을 대조했습니다. 두 번 모두 최고 점수는 99.62였지만 같은 시각, 같은 탐지기에서 나온 5위 점수는 77.05와 84.74였습니다. 조사 기준을 80점 이상으로 가정하면 상위 5건 중 대상이 4건에서 5건으로 달라집니다. 저장한 응답은 상위 5건뿐이어서 전체 118건 중 몇 건이 기준을 넘었는지, 점수가 왜 달라졌는지는 확인할 수 없습니다. 운영 기준을 정하기 전에는 전체 결과와 임계값 근처의 사례를 함께 보세요.
+
 7일 예측 결과 문서는 매번 low_count 단독 168건, 통합 672건이었고 population 단독은 HTTP 400이었습니다. 결과 수는 시계열과 시점별 행의 합입니다. 많아도 예측이 정확하다는 뜻은 아닙니다. 예측이 필요하면 대상 시계열을 분리하고 실제값과 비교하세요. 샘플을 재설치하면 날짜가 달라집니다. UI와 calendar 설정은 반복 범위에서 제외했습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [web1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json) · [web2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json)
