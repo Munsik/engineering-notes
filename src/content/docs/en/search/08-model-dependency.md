@@ -1,7 +1,7 @@
 ---
 title: "Switching embedding models in Elasticsearch without losing relevance"
 description: "Vectors of equal length from different models can silently change rankings. Test compatible query and document embeddings in a new index before switching the alias."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 08. Model dependency
   order: 8
@@ -212,9 +212,9 @@ One remove-and-add request for the read alias took 35.09 / 25.76 ms to acknowled
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Switch document and query embeddings as a pair.**
+**Do not swap just the query model on the strength of matching vector dimensions.**
 
-Mixing models with matching dimensions can silently change ranking. Test a fixed query set in a separate index and postpone the alias switch if critical results fall.
+Mixing embeddings can change rankings without an error. Re-embed documents in a separate index with the new model and compare a fixed query set. Defer the alias switch if essential results fall.
 
 </aside>
 

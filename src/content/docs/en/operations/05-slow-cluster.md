@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting slow searches and indexing in Elasticsearch"
 description: "Isolate the slowdown to a cluster, node or request. Compare hot threads, thread pool queues and running tasks from the same time window."
-translatedFrom: ca64e3d2726d4c3e375aa3f2a62d30a41824aa26
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 05. Slow cluster
   order: 5
@@ -220,9 +220,9 @@ At ten clients the queue reached four in both runs. Increases in [search rejecti
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Localize latency by node and request.**
+**Start with the node whose search queue grew during the slowdown.**
 
-A cluster average can conceal one node’s queue. Compare hot threads and running tasks from the same window and follow the caller if the same request keeps appearing.
+A low cluster average can hide one busy node. Compare its hot threads and running tasks from the same interval. If a request recurs, trace it to the caller.
 
 </aside>
 

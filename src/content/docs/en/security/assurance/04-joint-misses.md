@@ -1,7 +1,7 @@
 ---
 title: "Do two security systems detecting the same threat make you safer?"
 description: "Separate duplicate hits, cases added by the second detector and joint misses."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -115,9 +115,9 @@ In the first exercise, weigh the added detection D against the extra false alarm
 <aside id="key-takeaway" data-next="Match alerts by incident ID. If collection failed, check the source records first." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Keep incidents flagged by only one system in the investigation queue.**
+**Requiring both alerts excluded two real violations caught by only one system in this exercise.**
 
-Either signal caught 4 of 6 violations and produced 2 false positives in the first exercise. Requiring both eliminated false positives but caught only 2 violations.
+Of six violations, four triggered at least one alert and two triggered both. False positives fell from two to zero.
 
 Review what would be lost by discarding each single-system alert. Distinguish a confirmed absence of alerts from an unavailable log. If collection may have failed, match source records to receipts.
 

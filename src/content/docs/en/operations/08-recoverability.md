@@ -1,7 +1,7 @@
 ---
 title: "Planning replicas and snapshots for Elasticsearch node failures"
 description: "Set recovery time and data loss targets. Spread replicas across failure domains and test snapshot frequency and restore time against those targets."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 08. Recoverability
   order: 8
@@ -199,9 +199,9 @@ PUT _cluster/settings
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Judge recovery by the restored data point and elapsed time.**
+**If a deletion reached the replica, test a restore from a snapshot taken before the deletion.**
 
-Replicas still leave cases that require older data. Revisit snapshot frequency if the restored point is too old and the recovery procedure if service resumes too late.
+Restore into a separate environment and look up the deleted document. Revisit snapshot frequency if the restored point is too old and the recovery procedure if service resumes too late.
 
 </aside>
 

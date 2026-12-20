@@ -1,7 +1,7 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -375,9 +375,9 @@ Services missing from the lookup index were not dropped; their `team` and `oncal
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Check result equivalence before timing ES|QL alternatives.**
+**Reject a faster ES|QL run as a benchmark if it returns fewer rows.**
 
-Field types and functions affect how much work can be filtered early. Compare the plan and returned rows and suspend the performance comparison if the rows differ.
+A LIMIT before an aggregation can reduce the number of records counted. On the same input, compare filter placement and field types. Compare execution plans and timings only once the returned rows and aggregate values match.
 
 </aside>
 

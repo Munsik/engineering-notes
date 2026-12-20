@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 06. Mappings and field count
   order: 6

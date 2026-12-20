@@ -1,7 +1,7 @@
 ---
 title: "Does stopping an agent stop work already in progress?"
 description: "Check queued tasks, delegated rights and external changes after stopping a run."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -107,7 +107,7 @@ Only cancellation A and verified correction D pass full reconciliation. External
 <aside id="key-takeaway" data-next="Trace in-flight jobs, scheduled work, retries, downstream changes and corrections by run ID." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**After stopping an agent, trace jobs that workers already took from the queue.**
+**An empty queue can still leave work running after the agent stops.**
 
 In the local test the queue was empty because a worker had claimed the job. The ledger changed only when the worker resumed.
 

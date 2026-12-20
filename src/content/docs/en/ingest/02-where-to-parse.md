@@ -1,7 +1,7 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 02. Where to parse
   order: 2
@@ -171,9 +171,9 @@ A pipeline writing `pending` into a numeric field caused the whole document to f
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Find the first processing stage where the document changed.**
+**If you cannot search a required field, the document fails the ingestion check.**
 
-A rejected document and a missing field leave different evidence. After fixing the transformation, replay the input and search for the intended field.
+Compare the source event, parsed output and stored document. Fix the first discrepancy, replay that event and query the field by value.
 
 </aside>
 

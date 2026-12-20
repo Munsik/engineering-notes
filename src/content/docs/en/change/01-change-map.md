@@ -1,7 +1,7 @@
 ---
 title: "Planning Elastic Stack changes and rollback options"
 description: "Identify the authoritative copy and recovery method for each layer, from the platform to Kibana objects. Test recovery before making irreversible changes."
-translatedFrom: 8acea2255ae9d44735c0691c0f5f485d41c0b4bb
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 01. What changes
   order: 1
@@ -161,9 +161,9 @@ So:
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Identify the recovery source for each change.**
+**Cluster settings alone cannot restore a Kibana dashboard.**
 
-Cluster settings and Kibana objects follow different recovery paths. Defer an irreversible change until an operator can restore the affected asset from its designated source in a test environment.
+Export the dashboard and its data view as [Kibana saved objects](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects). Defer the change until a test import displays the expected data.
 
 </aside>
 

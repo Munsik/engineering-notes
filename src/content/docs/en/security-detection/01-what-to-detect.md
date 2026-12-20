@@ -1,7 +1,7 @@
 ---
 title: "What should we detect? Designing SIEM use cases"
 description: "How many downloaded records should trigger an alert? Use normal business activity to design rules for account compromise, insider data loss and AI agents that exceed their delegated authority."
-translatedFrom: cd1784674ac185275bc8f7840d7675ceff5e34ad
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -198,13 +198,13 @@ From [the lab directory](https://github.com/Munsik/engineering-notes/tree/main/l
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Investigate out-of-scope transfers even when there is no recent file read.**
+**In this exercise, requiring a recent read missed four more losses without eliminating a single false positive.**
 
-Requiring a linked read within 15 minutes cut detections from 7 to 3 of the 10 simulated losses. Both rules flagged 1 of the 10 other attempts in error.
+Restricting investigations to transfers with a read in the preceding 15 minutes cut detections from 7 to 3 of the 10 simulated losses. Both rules flagged 1 of the 10 other attempts in error.
 
 Test the rule by changing only the recipient account. If an approved transfer and an unauthorized one look identical, first capture the evidence that ties the destination account to the approval.
 
-If the goal is to reduce workload, all 4 investigations saved by the read requirement in this sample would have been real losses.
+Investigate transfers outside the approved scope even when the read log is missing.
 
 </aside>
 

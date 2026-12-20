@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch roles and Kibana spaces for multi-team access"
 description: "Use spaces to separate Kibana objects and roles to restrict index access. Test with all the roles a user holds because their grants add up."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 01. Roles and spaces
   order: 1
@@ -11,7 +11,7 @@ An employee changes teams. The old dashboard disappears from Kibana. Can the emp
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. Official documentation rechecked in November 2026.
-- How combined roles behave and the Discover privilege names were checked on Elastic Cloud Hosted 9.5.5 with API key role descriptors. Test code is in [`labs/access/`](https://github.com/Munsik/engineering-notes/tree/main/labs/access).
+- The [department counts and mean salaries](https://github.com/Munsik/engineering-notes/blob/main/labs/access/results/ech-9.5.5.json) come from API keys with different role descriptors on Elastic Cloud Hosted 9.5.5.
 - Follow-up on Elasticsearch 9.6.0 (local) covered document and field visibility with combined roles.
 
 Basic includes role-based access control and Kibana Spaces. For SAML group mapping, also check the single sign-on entry under Platinum or Enterprise. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
@@ -33,7 +33,7 @@ flowchart TB
 
 | Layer | What it controls | Example |
 | --- | --- | --- |
-| Cluster privileges | Cluster-level APIs | `monitor` (read status), `manage_ilm`, `monitor_inference` (semantic search) |
+| Cluster privileges | Cluster-level APIs | [Elasticsearch privileges](https://www.elastic.co/docs/reference/elasticsearch/security-privileges) include `monitor` (cluster health), `manage_ilm` and `monitor_inference` (read-only inference operations) |
 | Index privileges | Which indices can be read or written, and which documents and fields within them | `read` on `logs-payment-*`, with DLS limited to documents whose `org.id` is the user's team |
 | Kibana privileges | Which features can be used in which space | In the `payment` space, read on Discover and Dashboards, none on Alerting |
 
@@ -42,7 +42,7 @@ Kibana privileges live inside the Elasticsearch role as application privileges (
 ## A space is not a data boundary
 
 Kibana spaces separate saved objects such as dashboards, data views and rules. They do not separate data.
-A user with privileges only in the `payment` space can still create their own data view, or use Dev Tools and the API, and read every log if their role has `read` on `logs-*`. Keeping a single data view in the space tidies the screen; it is not access control.
+An employee who sees only the `payment` space may still read other teams’ logs through the Elasticsearch API if they can reach it and have unrestricted `read` on `logs-*`. [Creating a data view](https://www.elastic.co/docs/explore-analyze/find-and-organize/data-views/create-data-view) also requires Data View Management in Kibana and `view_index_metadata` in Elasticsearch.
 
 | What you want to stop | Use |
 | --- | --- |
@@ -55,7 +55,7 @@ A user with privileges only in the `payment` space can still create their own da
 
 ### Separate duty roles from data roles
 
-Putting duty and data boundary in one role produces "teams × duties" roles. Split them and give users both, and you get "teams + duties".
+Suppose four teams each perform the same three duties. A role for every combination takes 4 × 3 = 12 roles. If duties and data access can vary independently, four data roles and three duty roles cover the same combinations with seven roles.
 
 | Kind | Contains | Example |
 | --- | --- | --- |
@@ -74,11 +74,11 @@ data-<data>-<scope>       data-payment-logs-read, data-hr-restricted-read
 svc-<service>             svc-fleet-output, svc-report-batch
 ```
 
-Give built-in roles such as `superuser` and `kibana_admin` to a few operators only, and give regular users roles you defined instead of built-in roles such as `viewer` and `editor`. Built-in roles often cover all indices and cannot hold a data boundary.
+Check the scope of each [built-in role](https://www.elastic.co/docs/reference/elasticsearch/roles). `kibana_admin` grants Kibana feature access in every space. Both `viewer` and `editor` grant read access to indices whose names do not start with a dot. Create a narrower role for a team that needs only specific spaces and indices.
 
 ### Map SSO groups to roles
 
-With SAML, OIDC or LDAP, do not assign roles to people directly; connect groups through role mappings. Joiners, leavers and team moves are then handled by group changes in the HR system.
+With SAML, OIDC or LDAP, [map groups to roles](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/mapping-users-groups-to-roles). After a transfer, compare the group information received at the next sign-in with the roles the employee actually received.
 
 ```json
 PUT _security/role_mapping/payment-analysts
@@ -100,12 +100,11 @@ On ECH, add the SAML or OIDC realm in the deployment settings, and create role m
 
 A user with several roles gets the union of their privileges. On the same index, DLS queries are combined with OR and FLS fields are combined as a union ([Controlling access at the document and field level](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)). If any one role has no restriction, the restriction is gone.
 
-I checked this in the lab on a 2-million-document index (`lab-acl`) with API keys that carry two role descriptors.
+I queried [two million records on ECH 9.5.5](https://github.com/Munsik/engineering-notes/blob/main/labs/access/results/ech-9.5.5.json) with two role descriptors per API key. The 100,101 hits for d3 came from a separate DLS-only run. The archive lacks a standalone run that also hid salaries.
 
 | Combination | Documents visible | Fields visible |
 | --- | --- | --- |
-| DLS (`dept: d3`) + FLS (excluding `salary`, `ssn_masked`) alone | 100,101 | Neither field |
-| The role above + `read` on `lab-*` (no restriction) | 2,000,000 | Both fields visible |
+| d3 only, salary hidden + `read` on `lab-*` (no restriction) | 2,000,000 | Both fields visible |
 | `dept: d3` (no FLS) + `dept: d4` (FLS excluding `salary`) | 200,390 | `salary` visible on d4 documents too |
 
 The third one is easy to miss. FLS combines per index, not per document, so the d3 role's "all fields" applied to the d4 documents as well. The average `salary` came back as 6,496 for d3 and 6,497 for d4.
@@ -129,16 +128,9 @@ POST _security/user/_has_privileges
 }
 ```
 
-In Kibana 9.x the Discover feature ID is `discover_v2`. Roles created in the 9.x UI store `feature_discover_v2.*` privileges, so check with the same name. This is what I saw on ECH 9.5.5:
+The example uses `feature_discover_v2.read`. Check the application, resource and privilege names stored in the role on your deployment. The 9.5.5 archive has no per-name responses or menu captures. The 9.6.0 test below granted both names together, so it cannot establish whether either one implies the other.
 
-| Privilege stored in the role | Check `feature_discover_v2.read` | Check `feature_discover.read` | Discover in the menu |
-| --- | --- | --- | --- |
-| `feature_discover_v2.read` (created with the 9.5 Kibana role API) | `true` | `false` | Shown |
-| `feature_discover.read` (created directly with the old name) | `true` | `true` | Shown |
-
-Checking a new role with the old name returns `false`. The user can use Discover, but the check says they cannot. Checking with the new name returns `true` for both old and new roles, so write check scripts with the new name. For other features, look up the current names with `GET _security/privilege/kibana-.kibana` first. On 9.5.5, both `feature_discover.*` and `feature_discover_v2.*` were registered.
-
-`_has_privileges` answers for the caller. To check as another user, log in as that user, or create a short-lived API key with the same role descriptors and call it with that key. That is how the measurements in this article and in [02](../02-dls-fls/) were made.
+`_has_privileges` reports the caller’s privileges. To check a transfer, use a test account with the employee’s effective roles. This experiment and [02](../02-dls-fls/) used API keys. When you [create an API key](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key) with role descriptors, the key gets the intersection of those grants and the creator’s permissions. A document may be absent simply because the creator cannot read it.
 
 As a quarterly review, look at:
 
@@ -162,9 +154,9 @@ With the limited role, the account read one of two documents. Adding unrestricte
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Use a test account with the same effective permissions as the user.**
+**Use a test account to check whether an employee who changed teams can still read the former team’s logs.**
 
-Another role can grant index access even when a dashboard is hidden in a space. Have the access administrator query an allowed document and an excluded one. If both appear, revisit the role mappings.
+A hidden dashboard does not revoke index access. Apply all the roles held after the move and query one record from each team. If the former team’s record is still visible, keep the transfer open and check the role mappings.
 
 </aside>
 
@@ -174,5 +166,5 @@ Another role can grant index access even when a dashboard is hidden in a space. 
 | Separating team data | Index privileges if you can split indices, DLS if the data is mixed |
 | Spaces | For separating dashboards and rules. Not for data access control |
 | Connecting users | SSO groups through role mappings |
-| Built-in roles | For operators only. Regular users get roles you defined |
+| Built-in roles | Create a custom role if the built-in grants cover extra spaces or indices |
 | Indices with DLS or FLS | Check that no unrestricted role on that index is attached as well |

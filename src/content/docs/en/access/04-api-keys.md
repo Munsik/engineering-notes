@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch API key expiry and rotation when owners change"
 description: "Track the owner, expiry and consumers of each key. When ownership changes, verify that services and rules run with the replacement before invalidating the old key."
-translatedFrom: 21af9001e9edb7d1e09bf01aa72a7b11b0d615c0
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 04. API key lifecycle
   order: 4
@@ -167,9 +167,9 @@ Separately we polled a four-second key about every 0.5 seconds. The first 401 ca
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Include scheduled work in a routine key handover.**
+**During routine rotation, verify the scheduled job with the new key before invalidating the old one.**
 
-An owner list cannot show whether a job will run. Have the service owner verify a cycle with the replacement key, invalidate the old one, and confirm that it can no longer access the service.
+A manual query can succeed while the scheduled job still relies on the old key. Verify a full cycle under the replacement, then confirm the retired key fails after invalidation.
 
 </aside>
 

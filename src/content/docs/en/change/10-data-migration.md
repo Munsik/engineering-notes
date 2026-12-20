@@ -1,7 +1,7 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and results from the same searches and aggregations."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 10. Data migration
   order: 10
@@ -158,9 +158,9 @@ flowchart LR
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Run the same business queries on both sides before cutover.**
+**Pause cutover if sales totals differ, even when document counts match.**
 
-Matching counts can hide aggregations that changed with the mapping. If results diverge, align the comparison window and check field types before repeating the test.
+Align the time window and amount field types, rerun the aggregation and reconcile any remaining differences against the transaction ledger.
 
 </aside>
 

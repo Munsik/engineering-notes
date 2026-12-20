@@ -1,7 +1,7 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose the scope first, from one alert to an entire policy. Test whether an alert that starts during maintenance and stays active triggers a later notification."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 03. Pausing notifications
   order: 3
@@ -146,7 +146,7 @@ In the first test, `gamma` was already open before the window started. To see wh
 | `zeta` | 09:26 to 09:29, closed at 09:30. All inside the window | No active notification. All three policies sent an inactive notification at 09:30 |
 | `theta` | 09:27 to 09:35, closed at 09:36. Still open after the window ended | All three policies sent an active notification at 09:33, when the window ended. Inactive notification at 09:36 |
 
-An alert that is still open when the window ends, like `theta`, is notified on the first run after the window. If the problem outlasts the maintenance work, you hear about it right away.
+In this run, the first evaluation after maintenance triggered a notification for `theta`. Measure receipt separately to account for scheduling and delivery delays.
 
 `zeta` opened and closed inside the window. All 4 active notifications were skipped, but the inactive notification went out at 09:30, while the window was still running. The payloads had no service name. A group-level policy had `groupKey` set to `{"data.service.name": null}`, and the alert-level policies had only `groupHash`. The recovery event has an empty `data`, so I believe it did not match the scope KQL written on `data.service.name`. The recovery event still carries `group_hash`, so I ran the test again with `group_hash` in the scope KQL.
 
@@ -278,9 +278,9 @@ In both V2 windows, dispatches about five seconds after the start followed evalu
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Define which notifications to silence and when to resume them.**
+**Test when recipients hear about alerts that remain open after maintenance.**
 
-An alert still active after maintenance may behave differently from a new one. Test delivery to the recipient and arrange a manual handoff for any gap.
+In the Universal Alerting test, `theta` stayed active and generated a notification on the first run after maintenance at 09:33. Classic Alerting suppresses recovery notifications for alerts that started during maintenance, even after the window ends. Test existing and new alerts separately and hand off any gaps.
 
 </aside>
 
@@ -288,7 +288,7 @@ This is the guide I use, based on these measurements.
 
 | Situation | Method | Why |
 | --- | --- | --- |
-| Deployment or maintenance with a known start and end | Maintenance window, scoped with KQL to the targets | It lifts when it ends, and alerts still open at the end are notified right away. A scope on `data` fields alone does not stop the recovery notification of an alert that closed inside the window, so add `group_hash` too |
+| Scheduled deployment or maintenance | Maintenance window with a KQL scope | The first run after maintenance triggered a notification for `theta`. For recoveries during maintenance, compare a scope using only `data` fields with one that includes `group_hash`. |
 | You want to show someone is already on it and stop repeat notifications | Acknowledge | Applies to one alert only. It has no expiry, so keep the query that finds forgotten acks |
 | A known problem, and you want a few quiet hours | Alert snooze with an end time | `expiry` is recorded and it lifts on its own. I do not use Indefinitely, and if someone did, the query above finds it |
 | The receiving side (chat, ticket system) is under maintenance | Action policy snooze | Stops that path only. Nothing is recorded, so write down when and why you paused it |

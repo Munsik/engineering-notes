@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: c071d86e07d9f58e544b05483f87f1fba2e6e558
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -229,9 +229,9 @@ Output `failed` reached 3,200 each time and 130 / 260 at 500 EPS, where no IDs w
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Find the first point where rates diverge.**
+**Check sender volume before adding collectors when input and throughput fall together.**
 
-A growing queue with steady input suggests a downstream slowdown. If input fell too, check sender volume before adding collectors.
+Flat sends and fewer arrivals point to the delivery path. Steady arrivals and a growing queue warrant a look downstream.
 
 </aside>
 

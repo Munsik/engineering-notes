@@ -1,7 +1,7 @@
 ---
 title: "How do you know security logs are arriving?"
 description: "Find a missing event even when collector and storage totals match."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -113,7 +113,7 @@ Check clock skew and ID reuse first. Replaying F before recovering its receipt c
 <aside id="key-takeaway" data-next="Look up collector receipt and first search time by source event ID. Check the clocks if timestamps run backward." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Start a log delivery check with the IDs the source emitted.**
+**A search today cannot establish what the rule could see when it ran. Check the earlier query records.**
 
 Two search hits for the same ID can hide a missing event. One test even showed a search hit before the collector received the event.
 

@@ -1,7 +1,7 @@
 ---
 title: "Why block a file that was already approved?"
 description: "Compare file contents, recipient and expiry at approval and dispatch."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -71,7 +71,7 @@ Content and destination checks still pass the expired retry (E). Recover the evi
 <aside id="key-takeaway" data-next="Compare the outgoing contents, recipient and dispatch time with the approval." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Record the reviewed file version on the export approval.**
+**A matching filename alone is insufficient. Hold the send until you verify the queued copy against the approved version.**
 
 A name check accepted an edited file under its old name and rejected an unchanged file under a new name.
 

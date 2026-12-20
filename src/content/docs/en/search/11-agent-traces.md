@@ -1,7 +1,7 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
 description: "In the 9.6.0 tests, tool execution errors appeared on tool spans and malformed arguments only on chat spans. Check caller logs for rejected requests with no trace."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 11. Agent traces and alerts
   order: 11

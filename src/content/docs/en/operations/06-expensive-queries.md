@@ -1,7 +1,7 @@
 ---
 title: "Finding and limiting expensive Elasticsearch queries"
 description: "Inspect long-running search tasks. Choose limits and alternatives according to the cause, such as large aggregations, deep pagination or leading wildcards."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 06. Heavy queries
   order: 6
@@ -198,9 +198,9 @@ With a result window of 1, requesting one hit succeeded and requesting two retur
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Inspect the running task and query shape before restricting expensive requests.**
+**Check deep pagination and large aggregations separately before imposing a common limit.**
 
-Deep pagination and large aggregations incur different costs. Check that the replacement returns equivalent results and look elsewhere if latency persists.
+Match running tasks to the original requests. Change pagination and aggregation one at a time. Verify equivalent results and look for another bottleneck if latency persists.
 
 </aside>
 

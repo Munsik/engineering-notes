@@ -1,7 +1,7 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9

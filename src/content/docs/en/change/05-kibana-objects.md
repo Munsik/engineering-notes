@@ -1,7 +1,7 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check version compatibility and referenced IDs before import. Run each rule with its target credentials and connector to verify delivery."
-translatedFrom: 5eb59abd024aa092f4477eaa51777e409f836da2
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 05. Kibana objects
   order: 5
@@ -201,9 +201,9 @@ In the pilot, export reported zero and import reported one. A file without a tra
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Finish a rule migration with a test notification in the destination.**
+**Keep the migration open until the on-call engineer receives the test notification.**
 
-A successful import does not validate references, execution privileges or connectors. If the rule detects the test event but nobody receives it, compare the action log with the intended destination.
+Match the action result and connector ID in the execution log to the intended on-call destination. After the fix, repeat the test and verify receipt.
 
 </aside>
 

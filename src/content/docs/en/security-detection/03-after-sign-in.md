@@ -1,7 +1,7 @@
 ---
 title: "What can a successful sign-in tell you about account takeover?"
 description: "Which records matter when someone uses a new privilege to read settlement files after a successful sign-in?"
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -111,7 +111,7 @@ A person may continue work across sessions. Trace unmatched reads separately and
 <aside id="key-takeaway" data-next="Match the branch approval to the read session and contact the owner through a separate channel." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Prioritize the use of an unapproved grant over a new-device flag.**
+**Check permission for a cross-branch read even when the device is familiar.**
 
 A familiar device was used to read another branch’s records. In a separate test, a read just 2 minutes after a grant belonged to a different session.
 

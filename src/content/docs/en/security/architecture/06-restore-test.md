@@ -1,7 +1,7 @@
 ---
 title: "Does a successful backup mean you can recover?"
 description: "Restore a backup and test for missing transactions, incorrect balances and failed new writes."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -103,7 +103,7 @@ These trials are separate from the six earlier attempts. C repeats the correct i
 <aside id="key-takeaway" data-next="Reconcile individual amounts with the closing statement, post a test transaction and reopen the ledger." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Reconcile each restored transaction ID and amount with the closing statement before reopening writes.**
+**Keep writes on hold if transaction amounts differ, even when the balances match.**
 
 The original entries (+100, −20) and the altered entries (+90, −10) both yielded 80. After a test debit of 5, both ledgers reopened at 75. The balance check missed the error.
 

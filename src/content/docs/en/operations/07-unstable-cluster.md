@@ -1,7 +1,7 @@
 ---
 title: "Investigating repeated node-left events in Elasticsearch"
 description: "Read the node-left reason on the elected master. A disconnection and a node lagging on cluster state updates call for different checks."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 07. Unstable cluster
   order: 7
@@ -128,7 +128,7 @@ The output is gzip-compressed, base64-encoded and split over several lines. Deco
 
 When a master is elected, that node logs `elected-as-master` and every node logs `master node changed`. Repeated `elected-as-master` lines mean the master is unstable ([Troubleshoot discovery](https://www.elastic.co/docs/troubleshoot/elasticsearch/discovery-troubleshooting)).
 
-- While there is no master, requests get 503 `master_not_discovered_exception`. Master-eligible nodes log the reason every 10 seconds through the `ClusterFormationFailureHelper` logger.
+- With no elected master, the default [`cluster.no_master_block`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/discovery-cluster-formation-settings) setting, `write`, blocks writes. Reads can still use the last known cluster state and return stale or partial results. A successful read alone cannot confirm that a master was elected.
 - The official documentation recommends collecting at least 5 minutes of logs from every node.
 - The causes are usually the same as above: the network, GC and VM pauses. If master-eligible nodes have other roles, data or ML load lands directly on the master.
 

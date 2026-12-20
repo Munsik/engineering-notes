@@ -1,7 +1,7 @@
 ---
 title: "Sizing CPU and memory for Elastic Agent, Logstash and Fleet Server"
 description: "Measure throughput, event size, CPU and memory on representative input. Size disk buffers for the outage duration the pipeline must absorb."
-translatedFrom: 618ed682fe6ad17e6d4b86b30d09a2e465df379e
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 07. Collector sizing
   order: 7
@@ -165,9 +165,9 @@ On a representative test host, compare CPU, memory and application latency under
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Size sustained processing and outage storage separately.**
+**Compare CPU time for equal event counts when sizing a collector.**
 
-For the same 16,000 events, `throughput` showed higher mean CPU utilization but used less total CPU time than `balanced`. Check application latency and queue growth together. If the queue fills early during an outage test, recalculate storage using serialized bytes.
+Higher average CPU need not mean more CPU time per event. In both 16,000-event runs, `throughput` used less total CPU time than `balanced`. Compare CPU time for equal event counts and check application latency. Size outage storage from the bytes that actually accumulate in the queue.
 
 </aside>
 

@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: d051af358df5cab208a20df180f13063b5a7aaa6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
@@ -162,9 +162,9 @@ Lower values use less space for the same documents. Match timestamps and dimensi
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Trace a missing TSDS point by timestamp and dimensions.**
+**Changing only a TSDS measurement can still produce a duplicate at the same timestamp and dimensions.**
 
-Both the retry of 10 and the change to 25 returned 409. Changing only the device gave 201 at the same time. Compare the original device ID and stored value before discarding a point. If there is no conflict, check whether the timestamp falls inside the writable range.
+Changing the reading from 10 to 25 left the timestamp and dimensions unchanged, so the second create still returned 409. Changing only the device returned 201. On conflict, compare the timestamp, all dimensions and the stored value with the source. Otherwise check the writable time range.
 
 </aside>
 

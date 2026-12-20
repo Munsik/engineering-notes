@@ -1,7 +1,7 @@
 ---
 title: "The first 30 minutes of an Elasticsearch incident"
 description: "Establish service impact and capture transient evidence such as hot threads and running tasks before restarting. Choose mitigation based on the symptoms."
-translatedFrom: b2a1033f92081b138624b6bef20723d892d67eb6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 10. First 30 minutes
   order: 10
@@ -147,9 +147,9 @@ Within a week of the incident ending, write it up with the template below. Write
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Assess service impact and capture transient evidence before a restart.**
+**Before restarting, save the failed request’s time and response, running tasks and hot threads.**
 
-Running tasks and hot threads are hard to reconstruct. If urgent mitigation is necessary, note what you captured and repeat the affected request afterward.
+A restart can erase this evidence. If mitigation cannot wait, note what you missed and repeat the request afterward.
 
 </aside>
 

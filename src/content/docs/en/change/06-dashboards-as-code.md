@@ -1,7 +1,7 @@
 ---
 title: "Deploying Kibana dashboards from Git with CI/CD"
 description: "Deploy the reviewed definition to a test space and then to production. Check data view references in each environment and compare the deployed dashboard with Git."
-translatedFrom: c071d86e07d9f58e544b05483f87f1fba2e6e558
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 06. Dashboard CI/CD
   order: 6
@@ -285,9 +285,9 @@ For both pairs the drift exit code was 0 after deployment, 1 after a manual titl
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Verify the deployed dashboard against the reviewed revision.**
+**Verify the deployed dashboard with a record unique to production.**
 
-A panel can load against the wrong data view. Check for a known record in production and compare reference IDs with the Git diff if it is missing.
+Look up the document by ID and timestamp. If the dashboard opens but the record is missing, compare the referenced data view ID with the change in Git.
 
 </aside>
 

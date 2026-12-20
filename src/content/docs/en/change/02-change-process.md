@@ -1,7 +1,7 @@
 ---
 title: "Elastic Stack change checks and rollback criteria"
 description: "Record a baseline and rollback criteria before rollout. For template changes, verify ingestion into the next backing index after rollover."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 02. Change procedure
   order: 2
@@ -202,9 +202,9 @@ The current index kept its numeric mapping after the template changed. As soon a
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Watch through the first affected write.**
+**Do not expand the rollout on the strength of an error-free template update.**
 
-Healthy metrics immediately after saving a template may still describe the previous generation. Compare ingestion errors on the new index after rollover with the agreed baseline before expanding the rollout.
+Writes may still use the old settings. Send the same test document before and after rollover. Verify that the intended [index template](https://www.elastic.co/docs/manage-data/data-store/templates) took effect. Proceed only after the new index accepts the write and its ingestion error rate is within the normal range.
 
 </aside>
 

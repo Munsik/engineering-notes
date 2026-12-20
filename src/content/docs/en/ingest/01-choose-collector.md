@@ -1,7 +1,7 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Check whether the source retries and where you need transformation or buffering. Use those constraints to compare direct delivery with Logstash and Kafka paths."
-translatedFrom: 618ed682fe6ad17e6d4b86b30d09a2e465df379e
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 01. Choosing a collector
   order: 1
@@ -119,9 +119,9 @@ The Kafka test used one broker, one partition and a replication factor of one. I
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Design the intake path around the sender’s replay capability.**
+**To recover events lost before the buffer, check whether the sender can replay them.**
 
-A buffer cannot recover an event lost upstream. Simulate an output outage and recovery. If sequence gaps remain, revisit buffer placement and replay coverage.
+Simulate an output outage and recovery. If sequence gaps remain, revisit buffer placement and replay coverage.
 
 </aside>
 

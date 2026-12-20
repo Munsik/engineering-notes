@@ -1,7 +1,7 @@
 ---
 title: "Can two legitimate roles create a conflict?"
 description: "Join initiation and approval rights across accounts belonging to one person."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -71,7 +71,7 @@ Joining by person also flags different sites (D) and grants with disjoint dates 
 <aside id="key-takeaway" data-next="Compare employee IDs for the requester and delegate. Check for overlapping dates and business units." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Check whether a requester could approve their own purchase as a delegate.**
+**Two account IDs do not prove two people approved a request. Check who used each account.**
 
 In the exercise one employee held two accounts, so a check by account alone missed the conflict.
 

@@ -1,7 +1,7 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
 description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
-translatedFrom: cd1784674ac185275bc8f7840d7675ceff5e34ad
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 01. Job design
   order: 1
@@ -196,9 +196,9 @@ A design that follows the cause across different jobs by joining their results o
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Choose the comparison population before opening a job.**
+**Use the customer’s own history to detect a spike in that customer’s activity.**
 
-A value can look ordinary for a group and unusual for one member. Replay known cases under both designs and validate a separate job if the baseline represents the wrong population.
+The total can stay flat. Replay the same incident against both baselines. If the total hides the spike, validate a job that models customers separately.
 
 </aside>
 

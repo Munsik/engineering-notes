@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch DLS and FLS with multiple roles"
 description: "DLS limits which documents a user can read. FLS limits the fields. Check whether another role grants unrestricted access to the same index."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 02. DLS and FLS
   order: 2
@@ -47,9 +47,9 @@ POST _security/role/data-payment-logs-read
 
 ## Performance
 
-I sent the same three requests with different privileges only. For each request I cleared the query cache and request cache, measured the took of the first request, then sent it 12 more times and took the median (request cache off).
+For each permission set and query, I cleared the query and request caches, recorded the first request separately and repeated it 12 times with the request cache off. The [original collector](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/access/run_in_kibana.js#L55-L59) saved the seventh sorted value as `median` in the [archive](https://github.com/Munsik/engineering-notes/blob/main/labs/access/results/ech-9.5.5.json). The sixth value is missing, so we cannot compute their average. Each repeat statistic below is the seventh value. Times are server-reported `took` in milliseconds.
 
-| Privileges | Visible documents | Search (match, 10 hits) first / median | Aggregation (owner top 10 + avg salary) median | Count median |
+| Privileges | Visible documents | Search (match, 10 hits) first / 7th | Aggregation (owner top 10 + avg salary) 7th | Count 7th |
 | --- | --- | --- | --- | --- |
 | No restriction | 2,000,000 | 0 / 0 ms | 128 ms | 1 ms |
 | DLS one team (5%) | 100,101 | 4 / 1 ms | 60 ms | 0 ms |
@@ -57,11 +57,11 @@ I sent the same three requests with different privileges only. For each request 
 | DLS bool (3 teams, excluding `secret`) | 260,324 | 13 / 2 ms | 69 ms | 1 ms |
 | FLS (excluding `salary`, `ssn_masked`) | 2,000,000 | 8 / 2 ms | 78 ms | 1 ms |
 
-- With DLS, search time was almost the same. Only the first request took 4 to 13 ms longer. The result of the DLS query is built into a bitset per segment and cached, and later requests reuse it.
-- Aggregations got faster, because only visible documents are aggregated. The FLS aggregation is faster because the average of the hidden `salary` was not computed (the result is null).
-- This is the best case: one shard and one segment. On an index with many segments that keep changing as data arrives, every new segment needs its bitset built again, so the first-request cost shows up more often. Repeat the same comparison on your production index.
+With DLS, the first search took 4 to 13 ms and the seventh value among repeats was 1 to 2 ms. With FLS, the average salary was null. A faster aggregation returning different information does not establish a speedup. These records cannot isolate the effect of caching either.
 
-What actually matters for DLS performance is the kind of query. `term` and `terms` on keyword fields build bitsets quickly. `wildcard`, `regexp`, script queries or `terms` with many values can make the first request noticeably slower. Keep DLS queries simple and compute complex conditions into a permission field at ingest time.
+In a [separate local 9.6.0 trial](https://github.com/Munsik/engineering-notes/tree/3d8a83328dbc1b5ed922994ec6f7f03a99588762/labs/access), I loaded 20,000 synthetic records on each of two fresh nodes and reversed the order of five permission sets. Limiting reads to department 3 and hiding salaries returned 1,000 hits and a null average in both runs. Adding unrestricted read access on the same index returned 20,000 hits and an average of 6,349.5 both times.
+
+The unrestricted account’s first request took 43 ms when tested first and 2 ms when tested last. The combined roles ran in the opposite order and took 1 ms and 38 ms. In both runs the first permission set tested had the slowest initial request. Across the five sets, medians of the next 12 requests ranged from 1 to 2 ms. For a production comparison, vary the order and compare queries that return equivalent business results.
 
 ## What still leaks
 
@@ -104,15 +104,14 @@ When several roles apply to the same index, DLS queries combine with OR and FLS 
 
 | Combination | Documents visible | `salary` |
 | --- | --- | --- |
-| DLS (d3) + FLS role alone | 100,101 | Hidden |
-| The role above + `read` on `lab-*` | 2,000,000 | Visible |
+| d3 only, salary hidden + `read` on `lab-*` | 2,000,000 | Visible |
 | d3 (no FLS) + d4 (FLS excluding `salary`) | 200,390 | Visible for d3 and d4 |
 
 In the last combination the d4 role tried to hide `salary`, but the d3 role had no FLS, so "all fields" applied to the whole index. If teams need different fields hidden, split the index instead of solving it with DLS and FLS combinations. Role design is in [01](../01-roles-and-spaces/#when-several-roles-combine).
 
 ## Operational checks
 
-- Missing permission fields: a document whose ingest missed the permission field (such as `org.id`) matches no DLS query and is visible to nobody (or, with a `must_not` style query, to everybody). Add a rule that counts documents without the permission field every day.
+- The example `term` query excludes documents without `org.id`. A query that only excludes one department with `must_not` can still match them. Test both cases with all the user’s roles. Count missing fields under an audit identity that can see the full set.
 
 ```sql
 FROM logs-app-*
@@ -131,9 +130,9 @@ Each document contained `team` and `private`. The limited role exposed only `tea
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Check document and field visibility separately.**
+**Withhold access if the policy hides salaries and an employee can still see them on their own team.**
 
-An unrestricted grant on the same index can undo a restriction that passed in isolation. Before granting access, test both a row from another department and a protected field with all roles assigned.
+Hiding another team’s records tests only the document restriction. Apply the user’s full set of roles. In the test, adding unrestricted read access to the same index exposed salary data across departments.
 
 </aside>
 

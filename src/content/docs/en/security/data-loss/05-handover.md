@@ -1,7 +1,7 @@
 ---
 title: "How should you investigate a transfer during an employee’s notice period?"
 description: "Check the files and recipients against the handover scope regardless of departure dates."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -71,9 +71,9 @@ An unrelated file (E) needs investigation even at the right destination. A missi
 <aside id="key-takeaway" data-next="Compare the record ID and recipient on the handover list with the transfer log." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Apply the same test to personal-address transfers regardless of departure plans.**
+**Reviewing only departing employees can miss the same transfer by someone who is staying.**
 
-Screening only departing employees missed one of two otherwise identical transfers. Some large handovers were authorized.
+That filter missed one of two otherwise identical transfers in the exercise. Some large handovers were authorized.
 
 Check both the record ID and the destination against the approved handover list. If the handover is in scope, volume alone does not warrant expanding the investigation. Follow the scheduled offboarding process separately.
 

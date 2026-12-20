@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing red or yellow Elasticsearch health and unassigned shards"
 description: "Red means at least one primary is unassigned. Yellow means only replicas are unassigned. Use allocation explain to identify the blocking decision."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 02. Red and yellow
   order: 2
@@ -64,7 +64,9 @@ GET _cluster/allocation/explain
 }
 ```
 
-Called without an index, allocation explain picks one unassigned shard and explains it. If there are no unassigned shards, it returns 400 with `There are no unassigned shards in this cluster`. That means there is nothing wrong; to see why an assigned shard sits where it is, name the shard in the body as above. If the output is long, look only at the per-node decisions ([Diagnose unassigned shards](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards)).
+Read `index`, `shard` and `prirep` from the unassigned row in the [shard listing](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-shards). Set `primary` to `true` for a primary as above or `false` for a replica.
+
+Called without an index, allocation explain picks one unassigned shard and explains it. If there are no unassigned shards, it returns 400 with `There are no unassigned shards in this cluster`. This rules out unassigned shards only. To see why an assigned shard sits where it is, name the shard in the body as above. If the output is long, look only at the per-node decisions ([Diagnose unassigned shards](https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards)).
 
 ```console
 GET _cluster/allocation/explain?filter_path=index,shard,primary,current_state,unassigned_info,can_allocate,allocate_explanation,node_allocation_decisions.node_name,node_allocation_decisions.deciders.*
@@ -104,9 +106,9 @@ A single node served the document while health was yellow with one replica reque
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Identify whether the unassigned shard is a primary or a replica.**
+**One unassigned shard is not enough information to predict read failures.**
 
-The former can make data unavailable and the latter reduces resilience. Resolve the constraint reported by allocation explain and verify that the affected copy is assigned.
+Check the unassigned row’s `prirep` in `_cat/shards`. A missing primary (`p`) puts reads at risk. If only a replica (`r`) is missing, the primary can still serve reads but another failure could interrupt service. Defer further maintenance until the constraint in allocation explain is resolved and the shard is assigned.
 
 </aside>
 

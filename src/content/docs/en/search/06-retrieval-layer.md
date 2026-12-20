@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
@@ -123,16 +123,18 @@ PUT lab-rl-a4b
 
 ### Measured: the same documents split six ways
 
-I indexed the same 18 Markdown documents with different chunking only and checked with 36 queries whether the correct section came first. The model is `jina-embeddings-v5-text-small` throughout. Indices that hold a whole document in one field return each document once, so I took the top chunk from semantic highlighting and mapped it to the section it belongs to.
+I compared six setups on 18 Markdown documents and 36 queries with `jina-embeddings-v5-text-small`. For a whole document, I assigned the first semantic highlight to the section with the most matching whitespace-separated words. Ties went to the earliest section, even with zero overlap. For pre-split sections I also added titles and scored section IDs directly. Both changes could contribute to the last row.
 
-| Setup | Chunks | Chunk length (words, median) | Chunks crossing sections | Correct section first | Correct document first |
+[The original script](https://github.com/Munsik/engineering-notes/blob/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/labs/search/retrieval-layer/run_in_kibana.js#L136-L140) saved only the upper middle observation for even counts. The chunk table uses that convention. Each timing column below gives the 19th of 36 observations, sorted separately from fastest to slowest. We cannot recover the midpoint without the 18th value. [The regression test](https://github.com/Munsik/engineering-notes/blob/7db0b6f1829deac822c34a46e5447f11bb010c4b/labs/search/retrieval-layer/check-summary.mjs) checks that the revised code reports 17.5 ms for 0 through 35 ms.
+
+| Setup | Chunks | Chunk length (words, upper middle) | Chunks crossing sections | Correct section first | Correct document first |
 | --- | --- | --- | --- | --- | --- |
 | Whole document, `sentence` default | 18 | 118 | 18 | 0.444 | 0.972 |
 | Whole document, `sentence` 60/1 | 52 | 48 | 37 | 0.667 | 0.917 |
 | Whole document, `word` 60/20 | 54 | 56 | 52 | 0.583 | 0.917 |
 | Whole document, `recursive` markdown 120 | 27 | 85 | 20 | 0.500 | 0.944 |
 | Whole document, `recursive` markdown 40 | 83 | 28 | 0 | 0.889 | 0.917 |
-| Pre-split by section, titles prepended, `none` | 65 | | 0 | 0.861 | 0.917 |
+| Pre-split by section, titles prepended, `none` | 65 | Unrecorded | 0 | 0.861 | 0.917 |
 
 What I read from it:
 
@@ -192,7 +194,7 @@ Storage is decided by Elasticsearch. From 9.1, new `semantic_text` dense fields 
 
 Same section-level layout with titles, only the model changed. Vector size was measured with `_disk_usage` after a force merge.
 
-| Model | Storage per vector (bytes) | Correct section first | Paraphrased queries first | Search took (median) |
+| Model | Storage per vector (bytes) | Correct section first | Paraphrased queries first | Search took (19th) |
 | --- | --- | --- | --- | --- |
 | v5 text small 1024 | about 2,190 | 0.861 | 0.917 | 60 ms |
 | v5 text small 256 | about 784 | 0.833 | 0.833 | 60 ms |
@@ -201,7 +203,7 @@ Same section-level layout with titles, only the model changed. Vector size was m
 
 - A 1024-dimension vector took about 2,190 bytes: the `bfloat16` original (1024 × 2 bytes) plus the BBQ quantized copy. At 256 dimensions it drops to about a third.
 - On this small set nano beat small. That is 3 queries out of 36, which is not evidence that nano is the better model. What I take from it is that nano is good enough for documents like these.
-- Most of the 60 ms search took is fetching the query embedding from EIS. Lexical search took 1 ms. The figure includes the round trip from the Seoul deployment to EIS in Tokyo.
+- Lexical search took 1 ms and this setup took 60 ms. The retrieval paths also differ. We did not time query embedding or the Seoul–Tokyo EIS round trip separately, so we cannot apportion the 59 ms gap.
 
 How I pick:
 
@@ -344,7 +346,7 @@ The reranker's `rank_window_size` cannot be larger than the sub-retriever's `ran
 
 ### Measured: three rerankers and window size
 
-| Setup | Correct section first | MRR | took (median) | Round trip (median) |
+| Setup | Correct section first | MRR | took (19th) | Round trip (19th) |
 | --- | --- | --- | --- | --- |
 | rrf only | 0.833 | 0.917 | 61 ms | 111 ms |
 | rrf + reranker v2 | 0.944 | 0.968 | 177 ms | 254 ms |
@@ -353,10 +355,10 @@ The reranker's `rank_window_size` cannot be larger than the sub-retriever's `ran
 | rrf (window 30) + reranker v3 (window 30) | 0.972 | 0.986 | 225 ms | 288 ms |
 | linear 0.3 / 0.7 + reranker v3 | 0.972 | 0.986 | 149 ms | 216 ms |
 
-- With rerank, most queries rrf missed moved to first place. In rrf the correct section was always in the top 3. A reranker can only work with what is in its window.
-- Widening the window from 10 to 30 changed nothing except about 75 ms more took. On this set the answer was already in the top 3. I start with the default of 10 and widen it only when I see queries whose answer is outside the window.
-- With rerank, the difference between rrf and linear almost disappeared. Adding rerank may be quicker than spending time on weights.
-- Latency went up by about 90 ms, which includes another round trip from Seoul to EIS in Tokyo.
+- RRF alone put the answer first for 30 of 36 queries. With v3 the count rose to 35. The archive lacks per-query rankings, so we cannot identify which queries improved or verify that every answer started in the top three.
+- Widening **both** the RRF and v3 windows from 10 to 30 left Hit@1 and MRR unchanged. `took` rose by 74 ms and round-trip time by 80 ms. Log candidate ranks for each query. If answers occur at ranks 11–30, vary one window at a time.
+- With v3, RRF and linear fusion had the same two quality scores at the one weight combination tested.
+- Adding v3 to RRF increased the reported `took` by 90 ms and round-trip time by 97 ms. These differences compare separately sorted 19th observations. They cannot tell us the overhead on any one request.
 
 ## How to proceed
 
@@ -397,9 +399,9 @@ With EmbeddingGemma-2 270M the direction reversed, from 32/36 vector hits to 34/
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Check candidate membership before tuning ranking.**
+**Do not widen the reranking window when retrieval missed the answer entirely.**
 
-A reranker cannot recover an absent passage. Compare lexical and vector candidates for the same query and inspect chunk boundaries and filters if both miss it.
+Suppose the answer is absent from all 100 candidates. Reranking 10 or 30 of them cannot recover it. Check chunk boundaries and filters if both lexical and vector retrieval missed it. If the answer was retrieved at rank 15, a window of 30 instead of 10 would include it.
 
 </aside>
 

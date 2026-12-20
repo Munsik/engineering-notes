@@ -1,7 +1,7 @@
 ---
 title: "Does temporary admin access actually expire?"
 description: "Test an open session, an approved extension and an emergency task at expiry."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -72,7 +72,7 @@ Checking only the extended deadline would allow both the change on a different s
 <aside id="key-takeaway" data-next="Match the command time and server to the latest grant and verify any required emergency approval." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Enforce temporary access expiry on new commands, including those in open sessions.**
+**If approval expires at 22:00, deny a new change at 22:00 even in a 21:59 session unless an extension is in force.**
 
 A session check alone let a change through at the 22:00 cutoff and a retry one minute later. It also missed an approved extension.
 

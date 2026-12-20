@@ -1,7 +1,7 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Consider rules and filter lists for recurring exceptions and calendars for scheduled maintenance. Check the effects on results and model updates separately."
-translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -165,9 +165,9 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Decide which results and model updates an exception should affect.**
+**When excluding a single value, check that other anomalies in the same interval still surface.**
 
-A recurring value and a scheduled maintenance window call for different scopes. Replay cases inside and outside the exception and narrow it if a required detection disappears.
+Excluding a whole maintenance interval can hide unrelated anomalies. To exclude one recurring value, replay it alongside a different anomaly from the same interval. Narrow the exception if both disappear.
 
 </aside>
 

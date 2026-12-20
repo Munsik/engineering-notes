@@ -1,7 +1,7 @@
 ---
 title: "When does a detection rule need a new test?"
 description: "Check how a workflow change, a missing field and stale exceptions affect the same detection."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -104,9 +104,9 @@ This isolates one mapping change in a local SQL rule. Stale exclusions require a
 <aside id="key-takeaway" data-next="Compare the raw and mapped destinations, then replay a known violation and a legitimate transfer." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**When alerts disappear, replay one known violation and one legitimate event.**
+**If a known violation no longer triggers an alert, investigate the monitoring gap before reporting a quiet month.**
 
-The rule missed the violation when it read the wrong destination field. Restoring the mapping brought it back. The legitimate event never raised an alert in any of the three runs.
+Replay a known violation alongside a legitimate transaction. The violation went undetected after the recipient field changed and triggered an alert again when the mapping was restored. The legitimate transaction stayed quiet in all three runs.
 
 Compare the raw and mapped recipient values. If they match, inspect exceptions. If the workflow has ended, identify any replacement route before retiring the rule.
 

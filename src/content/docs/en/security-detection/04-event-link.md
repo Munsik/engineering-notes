@@ -1,7 +1,7 @@
 ---
 title: "When should you correlate events instead of using one alert?"
 description: "Separate a confirmed violation from a sequence that needs two records."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -73,13 +73,13 @@ A sequence alone drops the confirmed transfer (A) and defers the violation with 
 <aside id="key-takeaway" data-next="Check the transfer for direct evidence first. To link a change, verify the job ID and event order." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Open an investigation when one record establishes a violation.**
+**Keep records separate until something beyond timing links them to the same operation.**
 
-One transfer was a confirmed violation without an earlier change record. A different transfer occurred just 2 minutes after a change, but the job IDs differed.
+A change and a transfer two minutes apart had different job IDs. Treat them separately. If the transfer record alone establishes a violation, start the investigation without waiting for the change log.
 
 Test direct evidence and correlated signals separately. For a sequence, verify the job ID and event order, then choose a time window using delays observed in that workflow.
 
-When earlier evidence arrives late, link it to the same operation and update the existing case. Opening another violation for the same transfer inflates the workload.
+When a record arrives late, update the existing case only if the job ID and event sequence match. Counting the transfer twice inflates the workload.
 
 </aside>
 

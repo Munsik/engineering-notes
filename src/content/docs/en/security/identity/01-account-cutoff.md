@@ -1,7 +1,7 @@
 ---
 title: "Does disabling an account cut off access immediately?"
 description: "Check existing sessions and queued work at the same cutoff as new sign-ins."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -109,7 +109,7 @@ This assumes an authoritative HR cutoff. If the job identity conflicts with that
 <aside id="key-takeaway" data-next="Check which account used each session, token or scheduled job around the cutoff." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before closing a deactivation ticket, check who can still act through open sessions and scheduled jobs.**
+**Deny the former operator’s session even after handover approval. Test that the successor can run the close.**
 
 The same handover approval covered two test runs. The former operator’s run was denied and the successor’s was allowed.
 

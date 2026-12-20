@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
 description: "The right manual ranked first. Why did the answer omit the default access period? Calculate six metrics from Elasticsearch results and check which facts reach the model."
-translatedFrom: aa3bfe669316daef5341ad1e95a45d42b10a5532
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
@@ -295,9 +295,9 @@ Read nDCG@5 from `details.commute.metric_score` and the actual and ideal scores 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Check that required facts reach the model before release.**
+**If the right document ranks first, check the model input for the missing fact before adjusting ranking.**
 
-The top-ranked manual still left the four-hour default access period out of the input. With rankings unchanged, inspect selected passages and token limits. If all facts arrived, review generation.
+The manual ranked first, but the passage giving the four-hour approval time never reached the model. Before changing ranks, inspect the exact passages sent to the model and the token budget. If the time was present in the prompt, investigate generation.
 
 </aside>
 

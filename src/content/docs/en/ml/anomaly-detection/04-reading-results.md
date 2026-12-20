@@ -1,7 +1,7 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: cd1784674ac185275bc8f7840d7675ceff5e34ad
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -158,9 +158,9 @@ Run as is against the `response_code_rates` job from the [lab](../08-hands-on-la
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Save the score and observed value at investigation time.**
+**Review the original evidence before questioning yesterday’s response to a score that fell today.**
 
-A larger anomaly can change historical scores. When revisiting an alert, compare actual and typical values in the record for that bucket.
+A larger anomaly can change earlier scores. Save the score at investigation time and compare it with the actual and typical values for that bucket during review.
 
 </aside>
 

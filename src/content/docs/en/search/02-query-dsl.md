@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch bool queries and minimum_should_match defaults"
 description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 02. Query DSL
   order: 2
@@ -414,9 +414,9 @@ A `should` clause for team A returned ID `a`. Adding an `exists` filter that bot
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Set `minimum_should_match: 1` when at least one `should` clause must match.**
+**If hits contain none of the optional terms, check `filter` and `minimum_should_match` in the same `bool`.**
 
-Adding a `filter` to the same `bool` dropped the minimum to 0 and admitted team B. If only team A qualifies, verify that B disappears. Leave the clause optional when it should only affect ranking.
+Adding a filter in this test lowered the default number of required `should` matches to zero and admitted team B. If the team A clause is required, set `minimum_should_match: 1` and verify that B disappears. Leave it optional if it only boosts rank.
 
 </aside>
 

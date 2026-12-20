@@ -1,7 +1,7 @@
 ---
 title: "Recovering from Elasticsearch flood-stage write blocks"
 description: "Free disk space and check shard relocation. Elasticsearch automatically removes the write block once disk usage drops below the high watermark."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 04. Disk full
   order: 4
@@ -127,7 +127,7 @@ Both 429 responses carried `cluster_block_exception`. Free space before increasi
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Restore disk headroom first when writes are blocked.**
+**Free disk space before trying to clear a write block caused by a full disk.**
 
 Relocation needs room on other nodes too. Check shard movement and recovery below the high watermark. If writes still fail, inspect the remaining blocks.
 

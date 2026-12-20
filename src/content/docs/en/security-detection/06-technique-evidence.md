@@ -1,7 +1,7 @@
 ---
 title: "Do more ATT&CK mappings mean broader detection coverage?"
 description: "Report technique mappings, test runs, rule matches and confirmed alert delivery separately."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -70,7 +70,7 @@ The rule missed transfer B. Delivery failed after a hit in E. Restore D was neve
 <aside id="key-takeaway" data-next="For each test ID, identify the last verified step from execution through rule evaluation to alert delivery." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Report how many planned behaviors produced an alert that reached an analyst.**
+**Report confirmed alert deliveries separately from the eight technique mappings.**
 
 The exercise lists 8 mappings across 6 behaviors. It marks 5 tests as run and confirms alert delivery for 2 of those 5. One had no mapping.
 

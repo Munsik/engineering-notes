@@ -1,7 +1,7 @@
 ---
 title: Security and access control
 description: Access control for when several teams share Elastic or sensitive data goes in. Role and space design, hiding documents and fields with DLS and FLS, audit logs, API key lifecycle, and how to answer security review questions, with lab measurements.
-translatedFrom: 5cb0bd40052b9b79fe36dbfbb5cdde8a64c91420
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: Overview
   order: 0
@@ -31,7 +31,7 @@ This series covers the settings and operating practices that answer those questi
 | Question | Short answer | Details |
 | --- | --- | --- |
 | How do I let each team see only its own data? | Use index privileges if you can split the data by index, and DLS if it is mixed in one index. | [01](01-roles-and-spaces/), [02](02-dls-fls/) |
-| Does DLS slow search down? | On a 2-million-document index the search time barely changed. The first request is slower while the bitset is built. | [02](02-dls-fls/#performance) |
+| Does DLS slow search down? | First-request times varied with test order. Compare equivalent results in both orders. | [02](02-dls-fls/#performance) |
 | Can hidden documents still leak information? | Documents and field values are hidden, but index-level information such as scoring statistics and the field list remains. | [02](02-dls-fls/#what-still-leaks) |
 | How do I record who queried what? | Turn on audit logging. It is off by default, and on ECH it has to be sent to a monitoring deployment before you can see it. | [03](03-audit-log/) |
 | What about a leaver's API keys? | Deactivating the account does not stop the keys behind the rules and workflows that person saved. Save the rules and workflows again with an operations account first, then find and invalidate that person's keys. In the reverse order, the rules and workflows start failing. | [04](04-api-keys/) |

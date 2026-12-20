@@ -1,7 +1,7 @@
 ---
 title: "When Elasticsearch template, mapping and pipeline changes apply"
 description: "Templates apply when an index is created. A pipeline change affects the next document that uses it. Test index creation and ingestion separately."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 04. Data definitions
   order: 4
@@ -323,9 +323,9 @@ After updating the template and pipeline, writing `pending` to the numeric `code
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Test a write in both the current and next index generations when changing a pipeline and a template together.**
+**If only pre-rollover writes fail, check the old mapping before rolling back the pipeline.**
 
-A transformed document can still hit an old mapping. If only one write fails, compare the transformed fields with that generation’s mapping.
+Replay the same input against both mappings in a test environment. If only the old generation rejects a field, compare its type there with the transformed value.
 
 </aside>
 

@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Check what each detector measures and which entities it compares. These 12 examples show why the splits and noise controls vary by scenario."
-translatedFrom: 1be6c3554f3c228876c27516e4b1619e0d2abd9c
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -311,9 +311,9 @@ A single off-hours login still went undetected in both runs after removing the r
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Explain what the detector counts with one known incident before adopting a prebuilt job.**
+**Before lowering a threshold, check whether the detector grouped a known incident into a larger total.**
 
-A global total can hide changes in one entity. If the incident disappears, retest with a different aggregation unit or split field.
+A service outage can disappear in a steady global error count. Keep the threshold fixed and replay a known outage. If the total hides it, compare the same interval grouped by service.
 
 </aside>
 

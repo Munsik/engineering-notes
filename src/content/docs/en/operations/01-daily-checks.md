@@ -1,7 +1,7 @@
 ---
 title: "Daily Elasticsearch cluster health checks and alert thresholds"
 description: "Start with impacts in the health report. Compare current heap, GC, disk usage and shard count with their recent trends to spot changes early."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 01. Daily checks
   order: 1
@@ -106,9 +106,9 @@ Collect a production cluster's metrics somewhere other than that cluster. If the
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Start routine checks with changes that affect the service.**
+**Before paging on a heap spike, check recovery after GC and the effect on users.**
 
-One heap reading cannot show recovery. Correlate health report impacts with trends across recent GC cycles and investigate nodes that fail to recover.
+Compare heap after several recent GC cycles with the impact listed in the health report. Prioritize nodes where heap stays high and service latency rises.
 
 </aside>
 

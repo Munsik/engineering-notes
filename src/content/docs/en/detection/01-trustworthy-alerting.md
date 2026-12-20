@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing missing Kibana alerts from data to delivery"
 description: "Check data arrival, rule execution and connector delivery separately. Monitor missing input and failed runs so silence has a clear meaning."
-translatedFrom: ca64e3d2726d4c3e375aa3f2a62d30a41824aa26
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 01. Silence you can trust
   order: 1
@@ -279,9 +279,9 @@ The added delays differed by 1.080 seconds across runs. The checks ran at slight
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Trace a recent event through the alerting path before giving the all-clear.**
+**Use the last confirmed step to route a missing notification.**
 
-A working feed can still lead to a missed evaluation or notification. Record any gap in arrival times, rule history or delivery evidence in the shift handover.
+If the event arrived, look up the corresponding rule execution. Route a missing run to the rule owner. If an alert opened but no receipt exists, involve the notification owner. Include the last confirmed timestamp and the gap in the handover.
 
 </aside>
 

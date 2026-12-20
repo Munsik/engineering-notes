@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
 description: "Three judges accepted 33, 29 and 20 of the same 36 answers. With the cited passages supplied, each judge agreed with human labels on 34 or 35 answers in this test."
-translatedFrom: c071d86e07d9f58e544b05483f87f1fba2e6e558
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10

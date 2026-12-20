@@ -1,7 +1,7 @@
 ---
 title: "Should a security outage stop the business?"
 description: "Decide which reads may continue and which payments must wait during an approval outage."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -71,7 +71,7 @@ An expired fallback (D) cannot authorize a read. Deny the expired payment at rec
 <aside id="key-takeaway" data-next="Check the fallback scope and expiry. After recovery, verify approval and check for duplicates before releasing payments." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**During an approval outage, allow balance checks only within the scope of valid fallback evidence and hold payments.**
+**During an approval outage, hold payments and allow only balance checks covered by valid fallback evidence.**
 
 Denying all requests blocked the balance check (B). Allowing all requests released the pending payment (C).
 

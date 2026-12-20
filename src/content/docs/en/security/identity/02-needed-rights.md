@@ -1,7 +1,7 @@
 ---
 title: "How do you verify least privilege?"
 description: "Use task tests alongside activity history to decide which grants to retain."
-translatedFrom: 717892ab0b71ba050a7fa34a475f67d24ccae5b6
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -71,7 +71,7 @@ A redundant grant (C) can be removed on its own. Removing both roles may still b
 <aside id="key-takeaway" data-next="Remove a single permission from a test account and run required tasks, including close and emergency recovery." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before removing a permission, identify which current tasks would fail without it.**
+**Retain access required for quarter-end close. Check whether a daily permission still serves a current duty.**
 
 The quarter-end test failed without the idle permission. The daily report belonged to the employee’s former team.
 

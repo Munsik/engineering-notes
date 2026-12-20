@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
 description: "An export was approved when the ledger released the records. Approval expired in the queue. Follow two jobs scheduled for 09:11 to decide where to check again."
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
 head:
   - tag: script
     attrs:
@@ -170,7 +170,7 @@ In the second configuration the receiver returned the original number. A single 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If approval must last until dispatch and you can change only one route, identify any route where even one expired delivery is unacceptable.**
+**Rechecking approval in the shared service still leaves direct transfers outside that check.**
 
 At 09:11 the shared service rejected batch B2. Direct job P2 bypassed that check and reached the receiver.
 
