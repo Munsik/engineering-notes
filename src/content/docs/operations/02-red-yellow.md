@@ -55,7 +55,7 @@ sidebar:
 
 ## 읽는 순서
 
-[9.6.0 단일 노드에서 두 차례](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness) 미할당 샤드를 하나씩 만들었습니다. 복제본일 때는 검색이 200으로 끝났고 실패한 샤드는 없었습니다. 새 빈 인덱스의 기본 샤드일 때는 부분 결과를 허용하면 200과 `_shards.failed: 1`이 함께 왔고, 금지하면 503이 왔습니다. 두 성공 응답 모두 한 건을 반환했습니다. 이 실험에서는 누락된 문서가 없었어도 조회하지 못한 샤드가 있었습니다.
+[9.6.0 단일 노드에서 두 차례](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness) 미할당 샤드를 하나씩 만들었습니다. 복제본일 때는 검색이 200으로 끝났고 실패한 샤드는 없었습니다. 새 빈 인덱스의 기본 샤드일 때는 부분 결과를 허용하면 200과 `_shards.failed: 1`이 함께 왔고, 금지하면 503이 왔습니다. 두 검색 모두 `size: 0`으로 실행해 문서 목록은 비어 있었습니다. 200 응답에서 `hits.total.value`는 둘 다 1이고 `relation`도 `eq`였지만, 실패한 샤드 수는 각각 0과 1이었습니다. 이 실험에서는 누락된 문서가 없었어도 조회하지 못한 샤드가 있었습니다.
 
 ```mermaid
 flowchart TD
