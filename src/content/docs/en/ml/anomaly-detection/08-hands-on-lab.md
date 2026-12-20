@@ -1,7 +1,7 @@
 ---
 title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
 description: "Run three supplied jobs and one advanced job on the same web logs. Compare results and check how rules and calendars affect scores and alerts."
-translatedFrom: dc1315a60b6ccb554ac97d5e5a2aeec546ab94f7
+translatedFrom: d3d2d9ebfc9fc03a9b9141893deea26d0cda743c
 sidebar:
   label: 08. Hands-on lab
   order: 8
@@ -290,6 +290,8 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 ## Repeating forecasts and restore with fixed Web logs
 
 We installed Kibana 9.6.0 sample logs once and ran two fresh sets of jobs over the same 14,074 documents. Sample timestamps spanned 2026-12-06 to 2027-02-04 UTC. In each run the combined hourly job with three detectors produced 118 records and peaked at 99.62. It had one snapshot. After reverting to it and then resetting, zero records remained.
+
+Compare the five highest scores from the combined job in [run one](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json) and [run two](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json). The maximum was 99.62 both times, but the fifth score for the same timestamp and detector was 77.05 in one run and 84.74 in the other. At a hypothetical cutoff of 80 or higher, four of the five qualify in the first run and all five in the second. We kept only the top five. They cannot tell us how many of the 118 records crossed the cutoff or why the scores differed. Inspect the full results and the cases near the cutoff before setting a production threshold.
 
 Seven-day forecasts returned 168 prediction documents for low_count alone and 672 for the combined job each time. Population alone returned HTTP 400. Counts sum rows across series and timestamps. More rows imply no accuracy gain. Separate forecastable series and check against actual values. Reinstalling samples shifts timestamps. UI steps and calendar setup were outside this replay.
 
