@@ -1,7 +1,7 @@
 ---
 title: "Tracing data access with Elasticsearch and Kibana audit logs"
 description: "Run a test search and a permission change, then compare both audit logs. Check what sensitive data a request body could expose before logging it."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: fa5aec8d7001df2b65042791a13e2ce9a97e44bd
 sidebar:
   label: 03. Audit logs
   order: 3
@@ -206,7 +206,7 @@ Turn this query into a rule. How to keep alerting rules from failing quietly is 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Distinguish permission to search from evidence that a document was returned.**
+**Two search grants cannot tell you how many documents were returned. Check the response to that search.**
 
 A search returning no hits and one returning a single document each generated two grants. Leave delivery unconfirmed unless the document ID appears in that request’s response. For permission changes, join by request ID and keep records with missing IDs separate.
 

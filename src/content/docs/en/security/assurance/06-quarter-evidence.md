@@ -1,7 +1,7 @@
 ---
 title: "How can you demonstrate that a control worked last quarter?"
 description: "Reconcile the quarter-end screen with changes, exceptions and missing transaction records."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: fa5aec8d7001df2b65042791a13e2ce9a97e44bd
 head:
   - tag: script
     attrs:
@@ -112,7 +112,7 @@ This synthetic test has one transaction per interval. The order list is assumed 
 <aside id="key-takeaway" data-next="Split the timeline at deployments and exceptions. Compare each order’s applicable limit, decision and final write." aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**For the quarterly audit, compare each order’s applicable limit with the actual decision and the final write.**
+**A quarter-end screenshot cannot establish that the control worked throughout the quarter. Compare each order’s applicable limit with the actual decision and the final write.**
 
 The system approved and stored two orders for 120 each. It should have denied order B under the standard limit of 100. An approved exception raised the limit for order G to 150.
 

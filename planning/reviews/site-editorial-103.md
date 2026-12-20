@@ -44,7 +44,7 @@
 |---|---|---|
 | [한](../../src/content/docs/access/01-roles-and-spaces.md) · [영](../../src/content/docs/en/access/01-roles-and-spaces.md) | 부서를 옮긴 직원이 예전 팀의 로그를 여전히 읽을 수 있는지 시험 계정으로 확인하세요. | Use a test account to check whether an employee who changed teams can still read the former team’s logs. |
 | [한](../../src/content/docs/access/02-dls-fls.md) · [영](../../src/content/docs/en/access/02-dls-fls.md) | 급여를 숨겨야 하는 팀원이 동료의 급여를 볼 수 있다면 접근 승인을 보류하세요. | Pause approval if an employee can read a teammate’s salary despite a policy that hides it. |
-| [한](../../src/content/docs/access/03-audit-log.md) · [영](../../src/content/docs/en/access/03-audit-log.md) | 감사 기록에서 검색 허용과 문서 반환을 구분하세요. | Distinguish permission to search from evidence that a document was returned. |
+| [한](../../src/content/docs/access/03-audit-log.md) · [영](../../src/content/docs/en/access/03-audit-log.md) | 검색 허용 이벤트 두 건만으로 반환된 문서 수를 알 수 없습니다. 같은 요청의 검색 응답을 확인하세요. | Two search grants cannot tell you how many documents were returned. Check the response to that search. |
 | [한](../../src/content/docs/access/04-api-keys.md) · [영](../../src/content/docs/en/access/04-api-keys.md) | 정기 교체 때는 새 키로 예약 작업을 확인한 뒤 이전 키를 무효화하세요. | During routine rotation, verify the scheduled job with the new key before invalidating the old one. |
 | [한](../../src/content/docs/access/05-security-review.md) · [영](../../src/content/docs/en/access/05-security-review.md) | 심의 답변에는 설정마다 운영 환경에서 확인한 기록을 붙이세요. | Pair each review answer with evidence from the running system. |
 
@@ -71,7 +71,7 @@
 | [한](../../src/content/docs/data/01-segments.md) · [영](../../src/content/docs/en/data/01-segments.md) | 검색 지연과 디스크 회수를 분리해서 진단하세요. | Diagnose search visibility and disk reclamation separately. |
 | [한](../../src/content/docs/data/02-merge-and-force-merge.md) · [영](../../src/content/docs/en/data/02-merge-and-force-merge.md) | 쓰기가 끝난 index에서만 force merge의 이득을 따져 보세요. | Evaluate a force merge only once writes have stopped. |
 | [한](../../src/content/docs/data/03-storage-footprint.md) · [영](../../src/content/docs/en/data/03-storage-footprint.md) | 저장 비용을 추산할 때는 현재 설정을 기준선으로 다시 재세요. | Measure storage savings against your current configuration. |
-| [한](../../src/content/docs/data/04-shards-and-bulk.md) · [영](../../src/content/docs/en/data/04-shards-and-bulk.md) | 쓰기 분산은 primary 개수보다 실제로 각 노드가 처리한 건수로 확인하세요. | Verify write distribution by counting writes on each node. |
+| [한](../../src/content/docs/data/04-shards-and-bulk.md) · [영](../../src/content/docs/en/data/04-shards-and-bulk.md) | 기본 샤드 수를 늘려도 쓰기가 고르게 나뉜다는 보장은 없습니다. 노드별로 실제 처리한 건수를 비교하세요. | More primary shards do not guarantee balanced writes. Compare the actual write counts on each node. |
 | [한](../../src/content/docs/data/05-tiers-and-retention.md) · [영](../../src/content/docs/en/data/05-tiers-and-retention.md) | 오래된 데이터를 옮기기 전에 실제 탐지 룰의 첫 실행이 기한 안에 끝나는지 확인하세요. | Check whether the first run of the detection rule meets its deadline before moving older data. |
 | [한](../../src/content/docs/data/06-mappings-and-fields.md) · [영](../../src/content/docs/en/data/06-mappings-and-fields.md) | 필드 한도를 높이기 전에 새 필드 이름이 생기는 입력을 찾으세요. | Find the input creating new field names before raising the limit. |
 | [한](../../src/content/docs/data/07-time-series.md) · [영](../../src/content/docs/en/data/07-time-series.md) | TSDS에서 측정값만 바꿔도 시각과 dimension이 같으면 중복으로 거절될 수 있습니다. | Changing only a TSDS measurement can still produce a duplicate at the same timestamp and dimensions. |
@@ -176,7 +176,7 @@
 | [한](../../src/content/docs/security/assurance/03-denominator.md) · [영](../../src/content/docs/en/security/assurance/03-denominator.md) | 탐지율을 보고할 때는 결과를 모르는 시험도 함께 보여 주세요. | Report unresolved tests alongside the detection rate. |
 | [한](../../src/content/docs/security/assurance/04-joint-misses.md) · [영](../../src/content/docs/en/security/assurance/04-joint-misses.md) | 양쪽 경보를 모두 요구했더니 한쪽에서만 잡은 실제 위반 두 건이 조사에서 빠졌습니다. | Requiring both alerts excluded two real violations caught by only one system in this exercise. |
 | [한](../../src/content/docs/security/assurance/05-exception-expiry.md) · [영](../../src/content/docs/en/security/assurance/05-exception-expiry.md) | 예외 기한이 남아 있어도 약속한 대조 작업을 건너뛰었다면 오늘 반출은 기본 승인 절차로 돌리세요. | Return today’s exports to standard approval if the promised reconciliation was skipped, even while the exception is current. |
-| [한](../../src/content/docs/security/assurance/06-quarter-evidence.md) · [영](../../src/content/docs/en/security/assurance/06-quarter-evidence.md) | 분기 감사에서는 주문마다 처리 당시의 한도와 실제 승인 판정, 저장 결과를 대조하세요. | For the quarterly audit, compare each order’s applicable limit with the actual decision and the final write. |
+| [한](../../src/content/docs/security/assurance/06-quarter-evidence.md) · [영](../../src/content/docs/en/security/assurance/06-quarter-evidence.md) | 분기 말 설정 화면만으로는 분기 내내 통제가 작동했음을 입증할 수 없습니다. 주문마다 당시 한도와 승인 판정, 저장 결과를 대조하세요. | A quarter-end screenshot cannot establish that the control worked throughout the quarter. Compare each order’s applicable limit with the actual decision and the final write. |
 
 ### security/data-loss · 6편
 

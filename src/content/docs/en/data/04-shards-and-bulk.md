@@ -1,7 +1,7 @@
 ---
 title: "Sizing Elasticsearch shards and bulk requests"
 description: "Estimate the primary count from volume and target shard size. Benchmark increasing bulk sizes with real documents and check for uneven writes across shards."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: fa5aec8d7001df2b65042791a13e2ce9a97e44bd
 sidebar:
   label: 04. Shards and bulk
   order: 4
@@ -268,7 +268,7 @@ Node stats are cumulative since the node started. To see where load is concentra
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Verify write distribution by counting writes on each node.**
+**More primary shards do not guarantee balanced writes. Compare the actual write counts on each node.**
 
 On ECH, one primary put all 20,000 writes on one node. With three primaries, three nodes shared the writes. Match the increase in each shard’s indexing count to the node hosting its primary during the test. If writes concentrate on one node, check placement and routing. If they are balanced, check CPU and disk waits per node.
 
