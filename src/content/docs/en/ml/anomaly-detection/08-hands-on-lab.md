@@ -1,7 +1,7 @@
 ---
 title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
 description: "Run three supplied jobs and one advanced job on the same web logs. Compare results and check how rules and calendars affect scores and alerts."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 08. Hands-on lab
   order: 8
@@ -300,9 +300,9 @@ Seven-day forecasts returned 168 prediction documents for low_count alone and 67
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Save results before introducing exceptions in the lab.**
+**Test one exception at a time against the original results.**
 
-Jobs can compare different populations in the same web logs. Apply the rule and calendar separately over the same window to identify which results and notifications changed.
+Jobs can compare different populations in the same web logs. Pick one job and time window and save its anomaly results and notifications. If you changed both the rule and the calendar, you cannot attribute a drop in notifications to either one. Restore the baseline before testing each change separately.
 
 </aside>
 

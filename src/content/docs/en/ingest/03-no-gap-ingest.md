@@ -1,7 +1,7 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -367,7 +367,7 @@ These are the steps I use.
 
 - When a Fleet upgrade targets 10 or more Agents, a rollout period is added automatically and the upgrade proceeds in batches. The period is the larger of 10 minutes or `number of Agents x 0.03` seconds. You can also set a maintenance window yourself ([Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)).
 - Agent restarts during the upgrade. File inputs continue where they left off, but TCP and UDP reception on that Agent stops in the meantime. Run two or more dedicated receiving Agents and upgrade them one at a time.
-- From 9.3, upgrades of Fleet-managed Agents can be rolled back (subject to subscription level) (same page).
+- From 9.3, [manual rollback](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) of a Fleet-managed Agent requires an eligible subscription and the previous installation artifacts on disk. Verify both on the affected host.
 
 ### Fleet Server
 

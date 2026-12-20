@@ -1,7 +1,7 @@
 ---
 title: "What can a successful sign-in tell you about account takeover?"
 description: "If a familiar device reads another branch’s records, match the session to the privilege change and the approved scope of work."
-translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 head:
   - tag: script
     attrs:
@@ -123,10 +123,12 @@ A traveler can confirm a sign-in without authorizing a change in branch access. 
 
 </aside>
 
+Use this sequence to link the two records in the follow-up exercise. If a cross-branch read independently violates policy, investigate that read even when the link fails.
+
 ```mermaid
 flowchart TD
   A{"Was the new grant used in the same session within 0–10 min?"} -->|Yes| D
-  A -->|No| A2["Route to routine review"]
+  A -->|No| A2["Review separately and investigate any independent violation"]
   A -->|Unknown| A3["Check session IDs and timestamps"]
   D{"Was the change approved?"} -->|Yes| D1["Routine review"]
   D -->|No| D2["Prioritize use of the unapproved grant"]

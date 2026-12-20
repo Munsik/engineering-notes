@@ -1,7 +1,7 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 07. LLM context assembly
   order: 7
@@ -245,9 +245,9 @@ Brackets around IDs such as `[vpn-win#3]` broke exact matching despite correct e
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**A correct source alone cannot explain the omission. First check the recorded model input for the missing exception.**
+**When an answer omits an exception, check the exact prompt sent to the model.**
 
-For example, a manual might place the deadline and extension rules in separate sections. Check whether the user can read both. If retrieval found the extension but it was cut from the prompt, check the token budget. If it reached the model, inspect generation and citation mapping.
+Suppose the deadline and extension appear in separate sections of a manual. Verify that the user can read both. If the extension appears in the prompt but the answer omits it, inspect generation and citation mapping. If retrieval found the extension but the prompt dropped it, check the token budget.
 
 </aside>
 

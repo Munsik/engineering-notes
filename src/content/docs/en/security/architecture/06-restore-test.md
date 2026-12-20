@@ -1,7 +1,7 @@
 ---
 title: "Does a successful backup mean you can recover?"
 description: "Restore a backup and test for missing transactions, incorrect balances and failed new writes."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 head:
   - tag: script
     attrs:
@@ -114,6 +114,8 @@ If an entry is missing or an amount differs, keep writes on hold. Verify that th
 The two amount errors cancel in the total. Give the person authorizing reopening the affected transaction IDs and both amounts for each entry.
 
 </aside>
+
+The ledger in case E of the first exercise would not open. That alone rules out reopening even though the entries are unknown. Now suppose the ledger opens but the closing statement is missing. Defer the decision until you recover it. This hypothetical loss is outside the measured cases.
 
 ```mermaid
 flowchart TD

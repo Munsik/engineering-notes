@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch DLS and FLS with multiple roles"
 description: "DLS limits which documents a user can read. FLS limits the fields. Check whether another role grants unrestricted access to the same index."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 02. DLS and FLS
   order: 2
@@ -130,9 +130,9 @@ Each document contained `team` and `private`. The limited role exposed only `tea
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Withhold access if the policy hides salaries and an employee can still see them on their own team.**
+**Pause approval if an employee can read a teammate’s salary despite a policy that hides it.**
 
-Hiding another team’s records tests only the document restriction. Apply the user’s full set of roles. In the test, adding unrestricted read access to the same index exposed salary data across departments.
+A test that excludes other teams’ records can miss this exposure. In our test, adding unrestricted read access to the same index revealed salaries in both departments. Apply all the employee’s roles together. Approve only after the user sees the permitted documents and the salary field stays hidden.
 
 </aside>
 

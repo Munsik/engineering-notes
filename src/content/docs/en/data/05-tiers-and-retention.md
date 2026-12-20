@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: f2bc2f118e6424d46fcb7e84dc95345973c52f3e
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 05. Old data
   order: 5
@@ -83,7 +83,7 @@ Things to know about the ILM `searchable_snapshot` action ([Searchable snapshot 
 From 9.5, data stream lifecycle alone can move data to frozen, without ILM ([Searchable snapshots for data streams](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots)).
 
 - The cluster needs a default snapshot repository.
-- Set `frozen_after` in the lifecycle. For example, `frozen_after: 30d` with `data_retention: 365d` moves backing indices older than 30 days to frozen and deletes them after 365 days.
+- Suppose you set `frozen_after: 30d` and `data_retention: 365d`. A rolled-over index can move to frozen after 30 days if it meets the transition requirements. If the [effective retention period](https://www.elastic.co/docs/manage-data/lifecycle/data-stream) is 365 days, the index becomes eligible for deletion once `generation_time` exceeds that period. This usually measures time since rollover. Individual events have no guaranteed deletion time on day 365.
 - The steps are: write block, a zero-replica clone if there are replicas, force merge to one segment, snapshot, mount as a partially mounted index, and swap it into the data stream. The mounted index is named `dlm-frozen-<original name>`.
 
 ## Measured

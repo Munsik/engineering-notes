@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch node changes and rolling restart checks"
 description: "Before removing a node, check that the remaining nodes can elect a master and take the shards. Verify cluster health between steps."
-translatedFrom: f2bc2f118e6424d46fcb7e84dc95345973c52f3e
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 07. Cluster configuration
   order: 7
@@ -77,7 +77,7 @@ PUT _cluster/settings
 { "persistent": { "cluster.routing.allocation.exclude._name": null } }
 ```
 
-Before removing it, work out whether the remaining nodes' disks can take the data moving to them. If usage on the remaining nodes goes above the low watermark (85% by default), shards stop moving ([Operations 04](../../operations/04-disk-full/)). Even with one node removed, replicas still need room on other nodes. If you use zone awareness, check capacity per zone as well.
+Before removing a node, list eligible destinations for each shard by tier and zone. The [disk allocator](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings) defaults to a low watermark of 85% used with a cap on required free space. If one candidate exceeds the threshold, another can take the shard. If all exceed it, relocation stalls. Exclude destinations that would cross the high watermark after the move and [check capacity](../../operations/04-disk-full/) for replicas too.
 
 ## Replacing master-eligible nodes
 

@@ -1,7 +1,7 @@
 ---
 title: "Elastic Stack change checks and rollback criteria"
 description: "Record a baseline and rollback criteria before rollout. For template changes, verify ingestion into the next backing index after rollover."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 02. Change procedure
   order: 2
@@ -162,6 +162,8 @@ When each request is useful:
 The failure store went GA in 9.1, and from 9.2 new data streams matching `logs-*-*` have the failure store turned on through the built-in `logs` template ([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)). On data streams without the failure store, failed documents end as errors on the collector side, so also watch collector logs and output error metrics ([Ingest 03](../../ingest/03-no-gap-ingest/)).
 
 ## Observation period and rollback decisions
+
+Restoring the template still left us with a 400 on the same document. In [both 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness), we wrote `pending` to `amount`, then changed the template from `keyword` to `long`. Writes succeeded until rollover. Restoring the template left the write index on `long`. Only a second rollover created a `keyword` field and returned 201 on the next write. Before declaring recovery, retest the rejected input against the current write index.
 
 Some changes show problems late even if everything looks fine right after.
 

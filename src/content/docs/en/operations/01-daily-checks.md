@@ -1,7 +1,7 @@
 ---
 title: "Daily Elasticsearch cluster health checks and alert thresholds"
 description: "Start with impacts in the health report. Compare current heap, GC, disk usage and shard count with their recent trends to spot changes early."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 01. Daily checks
   order: 1
@@ -18,6 +18,8 @@ Heap usage is high during the morning check. Does the baseline rise after garbag
 [Key takeaway](#key-takeaway)
 
 ## One view: the health report
+
+What if health returns to green but the hit count stays flat? In [both runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness), we held back the primary of an empty index and then lifted the constraint. A search across two indices with partial results allowed returned one hit both times. The failed shard count changed. Only a new write brought the count to two. Check `_shards.failed` for search coverage and look up the business key from the source to confirm delivery.
 
 `GET _health_report` splits cluster state by indicator and returns green, yellow or red together with the cause, the impact and how to fix it. `_cluster/health` only tells you about shard allocation. The health report also covers disk, shard capacity, master stability, ILM, SLM and repositories ([Health report API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-health-report)).
 

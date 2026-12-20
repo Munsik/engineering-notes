@@ -1,7 +1,7 @@
 ---
 title: "The first 30 minutes of an Elasticsearch incident"
 description: "Establish service impact and capture transient evidence such as hot threads and running tasks before restarting. Choose mitigation based on the symptoms."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 10. First 30 minutes
   order: 10
@@ -49,6 +49,8 @@ GET _cat/nodes?v&h=name,node.role,master,heap.percent,cpu,disk.used_percent,upti
 Start keeping a log at this point. Write one line each for the time (pick UTC or local time and stick to it), what you saw and what you did. This log is the first thing you need for the post-incident review and the support request.
 
 ## Minutes 5 to 10: save information before restarting
+
+For search incidents, capture the target indices, time, partial-results setting and `_shards` together. In [two isolated 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness) the same search returned 200 with partial results allowed and 503 with `allow_partial_search_results=false`. If replay would add too much load, save the original response first. After recovery, repeat under the original conditions and check both shard failures and the expected documents.
 
 Before restarting a node or changing settings, save the following. This information can only be collected while the cluster is responding.
 

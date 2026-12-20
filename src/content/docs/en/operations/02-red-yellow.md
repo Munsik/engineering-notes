@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing red or yellow Elasticsearch health and unassigned shards"
 description: "Red means at least one primary is unassigned. Yellow means only replicas are unassigned. Use allocation explain to identify the blocking decision."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 02. Red and yellow
   order: 2
@@ -39,6 +39,8 @@ Both runs agreed. **Each index had one unassigned shard.** Check active primarie
 Even a 200 response can contain partial results after a shard failure. For reconciliation, use the [search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) with `allow_partial_search_results=false` and `track_total_hits: true`. Check `timed_out`, `_shards.failed` and `hits.total.relation`. Exclude failed searches from loss calculations and rerun them with the same bounds after recovery.
 
 ## Reading order
+
+In [two single-node runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness), we left one shard unassigned at a time. A missing replica gave HTTP 200 with no failed shards. With the primary of a new empty index missing, the search gave HTTP 200 with `_shards.failed: 1` when partial results were allowed and 503 when they were disabled. Both 200 responses had one hit. No document was missing in this test, yet one search could not reach every shard.
 
 ```mermaid
 flowchart TD

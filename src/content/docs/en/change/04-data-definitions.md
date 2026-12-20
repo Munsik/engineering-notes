@@ -1,7 +1,7 @@
 ---
 title: "When Elasticsearch template, mapping and pipeline changes apply"
 description: "Templates apply when an index is created. A pipeline change affects the next document that uses it. Test index creation and ingestion separately."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 04. Data definitions
   order: 4
@@ -271,6 +271,8 @@ Choosing between ILM and data stream lifecycle is covered in [Data 05](../../dat
 
 ## Impact analysis
 
+Check index boundaries before replaying a failed request. In [two isolated runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/416d56e5286b02e3967a332feec99033248845e5/labs/editorial-103/readiness) we reused the same alias and `_id`. The second index rejected the field type. When the third accepted the replay, the first still held a copy. Search the entire alias by business key before and after replay and decide which copy to count.
+
 Before renaming a field, changing its type or renaming an index, find where it is used.
 
 | Consumer | How to find it |
@@ -299,7 +301,7 @@ Upgrading an integration changes its templates, pipelines and mappings. Upgradin
 Suppose you upgrade a few Windows Agents. They report healthy, yet only events from the new version reach the failure store. Pick one event of the same kind from each version. Compare source field types, pipeline output and the destination mapping to find the first divergence.
 
 - Upgrade integrations in the test environment first, check the failure store and mapping conflicts with data from a few upgraded Agents, then widen the rollout.
-- In production, roll out in stages by Agent policy. Fleet's automatic upgrades can raise the percentage in stages (from 9.1, depends on subscription) ([Auto-upgrade agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent#auto-upgrade-agents)).
+- Expand the rollout by Agent policy. From 9.1, Fleet lets you set a target percentage for [automatic upgrades](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent#auto-upgrade-agents). Both the [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list `Automatic agent binary upgrades` under Enterprise.
 - Know which integrations upgrade automatically ([03](../03-managed-assets/#who-overwrites-managed-assets-and-when)).
 - After the upgrade, roll over to create a new backing index and check that data comes in with the new mapping.
 

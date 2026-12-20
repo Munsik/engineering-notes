@@ -1,7 +1,7 @@
 ---
 title: "Recovering from Elasticsearch flood-stage write blocks"
 description: "Free disk space and check shard relocation. Elasticsearch automatically removes the write block once disk usage drops below the high watermark."
-translatedFrom: f2bc2f118e6424d46fcb7e84dc95345973c52f3e
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 04. Disk full
   order: 4
@@ -28,9 +28,9 @@ Source: [Watermark errors](https://www.elastic.co/docs/troubleshoot/elasticsearc
 
 ### On large disks, free space is the threshold
 
-Each percentage watermark comes with a max headroom. The defaults are 200GB for low, 150GB for high and 100GB for flood-stage, and 20GB for flood-stage on dedicated frozen nodes. On a large disk you reach the headroom before the percentage. For example, flood-stage on a 10TB disk triggers at 100GB free (about 99% used), not at 95% (500GB free) ([Cluster-level shard allocation and routing settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings#disk-based-shard-allocation)).
+A cap on required free space can accompany a percentage watermark. The defaults are 200GB for low, 150GB for high and 100GB for flood-stage, and 20GB for flood-stage on dedicated frozen nodes. On a large disk you reach the headroom before the percentage. For example, flood-stage on a 10TB disk triggers at 100GB free (about 99% used), not at 95% (500GB free) ([Cluster-level shard allocation and routing settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings#disk-based-shard-allocation)).
 
-According to the same page, the default max headroom applies only when you have not set that watermark yourself. If you change a watermark to a percentage, the default headroom goes away, and on large disks the block triggers earlier, not later.
+The default free-space cap applies only while the corresponding watermark is unset. On the same 10TB disk, explicitly setting flood-stage to `95%` without a cap requires roughly 500GB free. On a smaller disk where 5% was already below the cap, explicitly setting the same percentage leaves the threshold unchanged.
 
 flood-stage blocks every index that has even one shard on that node. That is why one full disk can stop writes to many indices at once.
 
@@ -74,7 +74,7 @@ PUT _cluster/settings
 }
 ```
 
-After raising watermarks, free up space and set them back to `null`. If you forget, there is no warning next time until the disk is completely full. Setting a percentage directly, as in the example above, also turns off the default max headroom, so on nodes with large disks the block can trigger even sooner. For large disks, adjust headroom values such as `cluster.routing.allocation.disk.watermark.flood_stage.max_headroom` instead.
+Record the original settings before temporary changes. After freeing space, restore the original thresholds and headroom caps. Use `null` only to remove an override that was previously absent. Keeping a raised threshold can leave less time to intervene. Once [usage drops below the high watermark](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-watermark-errors), verify automatic removal of the block with a write.
 
 `cluster.routing.allocation.disk.threshold_enabled: false` turns off the disk decider and also removes existing read-only blocks (same page). It switches off all disk protection, so I do not recommend it even as an emergency fix.
 If disks fill on dedicated master nodes or other nodes, follow [Fix master node out of disk](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-master-node-out-of-disk) and [Fix other node out of disk](https://www.elastic.co/docs/troubleshoot/elasticsearch/fix-other-node-out-of-disk).
@@ -127,9 +127,9 @@ Both 429 responses carried `cluster_block_exception`. Free space before increasi
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Free disk space before trying to clear a write block caused by a full disk.**
+**If the disk is full, leave the write block in place while you free space.**
 
-Relocation needs room on other nodes too. Check shard movement and recovery below the high watermark. If writes still fail, inspect the remaining blocks.
+Shards need room on other nodes to relocate. Check their movement and retest writes once the affected node falls below the high watermark. Investigate any remaining blocks if writes still fail.
 
 </aside>
 

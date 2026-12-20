@@ -1,7 +1,7 @@
 ---
 title: "Should you protect the most critical server first?"
 description: "When approval can expire after export, recheck it at dispatch. Test direct transfers separately because they bypass the shared service."
-translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 head:
   - tag: script
     attrs:
@@ -128,9 +128,12 @@ flowchart TD
   A -->|No| C{"Must approval hold at dispatch?"}
   C -->|No| D["Review intake terms and allowed changes"]
   C -->|Yes| E{"Is one delivery unacceptable on any route?"}
+  C -->|Unknown| H["Ask the owner when approval must be valid"]
   E -->|Yes| F["Control or suspend that route first"]
   E -->|No| G["Compare harm, cost and disruption"]
 ```
+
+An unclear policy and a failed approval lookup call for different checks. Here the policy requires valid approval at dispatch, so both B3 and P3 should wait when lookup fails. Only B3, routed through the shared service, actually stopped.
 
 If the goal is to prevent extraction itself, dispatch is already too late. The experiment also changed both the location and the time of the check. A ledger that can stop all three routes just before dispatch would be another candidate. We did not test that design.
 

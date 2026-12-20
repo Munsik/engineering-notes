@@ -1,7 +1,7 @@
 ---
 title: "Moving Kibana saved objects and rules between environments"
 description: "Check version compatibility and referenced IDs before import. Run each rule with its target credentials and connector to verify delivery."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 05. Kibana objects
   order: 5
@@ -78,7 +78,7 @@ If `success` in the import response is `false` or there are `errors`, treat the 
 
 ## ID strategy
 
-Dashboards reference data views and library visualizations by ID. Generated IDs differ per environment, so a dashboard exported from one environment cannot find its references in another and shows empty panels ([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code#dashboards-as-code-portability)).
+Dashboards reference data views and library visualizations by ID. A panel can be empty even when the destination has a data view with the same name but a different ID. If you [deploy just the dashboard definition](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code#dashboards-as-code-portability), check the IDs in the destination. If you migrate [saved objects](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects) together, check whether the import resolved those references.
 
 | Approach | What it means |
 | --- | --- |

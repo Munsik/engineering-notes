@@ -1,7 +1,7 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "Start with a small group. Verify agent health and event flow before expanding a rollout, and test connectivity during a Fleet Server outage."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 08. Fleet at scale
   order: 8
@@ -11,7 +11,7 @@ Fleet reports a healthy Agent after a policy change, yet the latest log from its
 
 :::note[Scope]
 - Fleet, Fleet Server and Elastic Agent 9.x, written mainly for self-managed Fleet Server. The official documentation was rechecked in November 2026.
-- Automatic upgrades per policy are GA in Stack 9.1, and upgrade rollback for Fleet-managed Agents is GA in 9.3. Both depend on subscription level.
+- Automatic upgrades by policy became generally available in Stack 9.1. The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list `Automatic agent binary upgrades` under Enterprise. [Manual rollback](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) for Fleet-managed Agents reached GA in 9.3. Check eligibility and the local copy of the previous installation separately.
 
 [Policy polling test environment](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
 :::
@@ -68,14 +68,14 @@ Be especially careful with output changes. Editing the settings of the output as
 
 ![The Agent upgrade dialog in Fleet. After selecting several Agents, you set the target version and a Rollout period (2 hours).](../../../../assets/ingest/ingest-fleet-upgrade.jpg)
 
-Select several Agents and open upgrade from Actions to get this screen. In the lab (Kibana 9.5.5), the Rollout period options were Immediately and 1, 2, 4, 8, 12 and 24 hours. The help text says that Agents offline during this period are upgraded when they come back online. As the text at the top of the screen says, the upgrade is presented as an action that cannot be undone. If you need to go back, use the rollback feature (GA in 9.3).
+In Kibana 9.5.5 we selected several Agents and opened the upgrade dialog under Actions. Rollout period offered Immediately and 1, 2, 4, 8, 12 or 24 hours. The dialog says offline Agents upgrade when they reconnect. Canceling an upgrade in progress and restoring the previous version after completion are separate operations.
 
 Recommended order:
 
 1. Check that Fleet Server, Kibana and Elasticsearch support the target version. Upgrade Fleet Server first.
 2. Upgrade the Agents in the canary policy and watch them for at least a day.
 3. Raise the percentage in stages with automatic upgrades per policy (for example 10%, 50%, 100%). Without that feature, split by policy with maintenance windows.
-4. If problems come up, stop the rollout, and roll back if you are on 9.3 or later.
+4. Pause further rollout if a problem appears. On 9.3 or later, try a rollback on a canary only if the subscription supports it and the host still has the previous installation files. They typically remain for seven days. Check the host, then verify that input and output counts rise again after rollback.
 
 Always check known issues in step 1. For example, Fleet 9.4.6 and 9.5.3 had a problem where Agents in policies that used a remote Elasticsearch output as the Agent monitoring output went into a crash loop right after starting or after a policy change. The workaround was to switch the monitoring output to the default Elasticsearch output, and it was fixed in 9.4.7 and 9.5.4 ([Fleet Server known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues)). Problems like this appear only with specific combinations of settings, so keep the canary policy identical to production down to the output and monitoring settings.
 

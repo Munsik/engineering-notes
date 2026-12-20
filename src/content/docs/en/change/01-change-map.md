@@ -1,7 +1,7 @@
 ---
 title: "Planning Elastic Stack changes and rollback options"
 description: "Identify the authoritative copy and recovery method for each layer, from the platform to Kibana objects. Test recovery before making irreversible changes."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 sidebar:
   label: 01. What changes
   order: 1
@@ -29,6 +29,8 @@ Your index template lives in Git. Someone edited the dashboard directly in produ
 There is one more: managed assets, which Elastic installs and updates during upgrades. The built-in `logs` template, templates and pipelines installed by integrations, policies such as `logs@lifecycle`, integration dashboards and prebuilt detection rules belong here. Elastic manages the definitions of these assets. If you edit them, your changes disappear at the next update, so leave managed assets as they are and manage only the `@custom` assets that override their settings. Details are in [03. Managed assets](../03-managed-assets/).
 
 ## Changes you can and cannot roll back
+
+A dashboard that relies on a data view needs that view when you restore it. The [Kibana UI](https://www.elastic.co/docs/explore-analyze/find-and-organize/saved-objects) includes related objects by default. The [export API](https://www.elastic.co/docs/api/kibana/operation/operation-post-saved-objects-export) defaults to `includeReferencesDeep: false`. Set it to `true` in your script, import into a test space without the data view and check which index the panels query.
 
 How carefully to plan a change depends on whether you can roll it back.
 

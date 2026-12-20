@@ -1,7 +1,7 @@
 ---
 title: "Does cutting false alarms make a rule better?"
 description: "Exempting an entire account can hide violations. Narrow the exception to an approved job and recipient, then recount the missed cases."
-translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
+translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
 head:
   - tag: script
     attrs:
@@ -87,6 +87,8 @@ Review every alert the exception removes. Roll it back if it hides a violation, 
 After withdrawing the exception, compare a routine settlement file with a test delivery to another recipient. Overnight alert volume alone cannot tell you which one returned.
 
 </aside>
+
+Transfer I never triggered an alert. That differs from a failed lookup of the alert history. Suppose the overnight job ID matches but the destination approval cannot be retrieved. Keep the alert while you check. This last example is outside the ten measured cases.
 
 ```mermaid
 flowchart TD
