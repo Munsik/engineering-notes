@@ -1,7 +1,7 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Check which languages the UI or API accepts. Compare counts on the same data after translating a query because field types and text analysis can change matches."
-translatedFrom: 35c65ecd053df6a524206b8c715f2151166e19d8
+translatedFrom: 6a308f7f67c7dd4c18da1da7c317f051a94b12c2
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -182,7 +182,7 @@ Query DSL is the common language of long-standing features such as Transform, da
 
 - **Row limits.** For an ordinary `FROM` query, the [defaults](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit) are 1,000 rows without `LIMIT` and a cap of 10,000 with an explicit limit. The two settings can change independently. [Discover](https://www.elastic.co/docs/explore-analyze/discover/esql-results) displays query results and has separate export limits. Time-series aggregations have their own limits. In [two Elasticsearch 9.6.0 API runs](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.md), `STATS total = COUNT(*) | LIMIT 5` counted all 10,003 input rows. Moving `LIMIT 5` before `STATS` reduced the count to 5. Both queries returned one row.
 - **Scores**: Unless you request `METADATA _score`, ES|QL runs even `MATCH` as a plain filter. When you need relevance order, use `METADATA _score` together with `SORT _score DESC` ([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).
-- **Time zone**: Since 9.4, ES|QL in Discover, dashboards and Maps follows the Kibana `dateFormat:tz` setting ([Timezone handling](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone)). Rules do not use this setting. In 9.5, an Elasticsearch query rule with ES|QL runs in UTC unless the query starts with `SET time_zone` (GA in 9.4). A cluster-wide default time zone (`esql.query.settings.time_zone`) arrives in 9.6. When you move a business-hours condition into a rule, put `SET time_zone="Asia/Seoul";` in front of the query ([Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)). Before putting it into a rule, run the same query in Dev Tools to check that hours are cut in Seoul time.
+- **Time zone**: Since 9.4, ES|QL in Discover, dashboards and Maps follows the Kibana `dateFormat:tz` setting ([Timezone handling](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone)). Rules do not use this setting. In 9.5, an Elasticsearch query rule with ES|QL runs in UTC unless the query starts with `SET time_zone` (GA in 9.4). From 9.6, a rule query with no explicit time zone uses the cluster’s `esql.query.settings.time_zone`. If neither sets a time zone, it uses UTC. When you move a business-hours condition into a rule, put `SET time_zone="Asia/Seoul";` in front of the query ([Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)). Before putting it into a rule, run the same query in Dev Tools to check that hours are cut in Seoul time.
 
   ```console
   POST _query?format=txt

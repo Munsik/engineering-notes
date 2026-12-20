@@ -1,7 +1,7 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 6a308f7f67c7dd4c18da1da7c317f051a94b12c2
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -115,7 +115,7 @@ The overall swim lane shows the job's bucket score, and the influencer swim lane
 
 The Top influencers list collects each influencer's highest score per bucket across all detectors and also shows the sum. Entities that appear in several symptoms at once rise to the top.
 
-By default, the Anomalies table shows only the highest anomaly per detector and entity. To see all of them, set Interval to Show all.
+For jobs with multiple detectors, the [Anomalies table](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started) shows the most severe anomaly for each detector and entity by default. Set `Interval` to `Show all` to inspect lower-scoring anomalies for the same entity.
 
 ![The Anomalies table for a job with three detectors. The Detector column shows each detector_description, so it is clear which detector caught each anomaly.](../../../../../assets/ml-ad/explorer-anomalies.jpg)
 
