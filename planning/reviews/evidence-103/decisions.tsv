@@ -59,3 +59,4 @@ operations/09-offline-diagnostics.md	C05,C06,C08,C21,C42,C43,C44	E	incident-revi
 operations/09-offline-diagnostics.md	C15,C27,C45,C47	E	incident-review.md · 같은 요청 37건을 분모로 한 두 회차와 과거 파일 수를 구분했다. 200 증가와 미할당 replica를 한영에서 대조하고 사용자 검색에 관한 오독을 수정·재시험했다.
 operations/10-incident-runbook.md	C05,C06,C08,C21,C42,C43,C44,C47	E	incident-review.md · 3-10 기획과 task 취소의 권한·지연, 인증 실패의 한계, index 삭제와 복구 조건, 한영 절차와 링크를 확인했다.
 operations/10-incident-runbook.md	C12,C13	E	incident-review.md · 기존 size 0 두 회차와 새 size 2 두 회차의 입력과 응답을 대조했다. 콘솔 12건도 두 상태에서 각각 두 번 확인했다. Hosted 과거 실행 주장은 삭제했다.
+operations/04-disk-full.md	C05,C06,C07,C08,C21,C42,C43,C44,C45,C47	E	flood-review.md · 기획 3-4, 직접 운영 시 구독표와 공식 문서, 기존 세 노드 관측값 재계산, 새 단일 노드 두 회차, 차단과 해제 시각 및 문서 삭제 예외의 한영 대조
