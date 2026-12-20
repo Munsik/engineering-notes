@@ -104,7 +104,7 @@ def trials(files):
         assert failures["sent"]==300 and failures["failure_store_used"]==60
         assert failures["reindex"]["created"]==60 and failures["after"]["data_stream_docs"]==300
         assert failures["after"]["docs_with_user.name"]==270
-        counter=one(f"replay/results/counter{run}.json")
+        counter=one(f"ops-checks/results/counter{run}.json")
         assert counter["original"]["values"]==counter["guarded"]["values"]
         assert [x[-1] for x in counter["guarded"]["values"]]==[3,None]
         expressions=one(f"replay/results/language{run}.json")
