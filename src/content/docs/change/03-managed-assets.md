@@ -48,7 +48,7 @@ Kibana에서 **Managed** 표시를 보면 누가 그 자산을 설치했는지 �
 | 호출 제거 | 2/2 | 2/2 | 0/2 |
 | 호출 복구 | 2/2 | 2/2 | 2/2 |
 
-각 칸은 독립된 두 실행 중 해당 조건을 만족한 횟수입니다. [첫 실행](https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary/raw/run1.jsonl)과 [둘째 실행](https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary/raw/run2.jsonl)의 단계별 결과는 같았습니다. [검사 코드](https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary/check.py)는 요청 순서와 입력, 출력 필드를 대조합니다. 시험용 필드는 호출 여부만 보여 줍니다. 실제 마스킹이나 저장 성공은 확인하지 않았습니다.
+각 칸은 독립된 두 실행 중 해당 조건을 만족한 횟수입니다. [첫 실행](https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary/raw/run1.jsonl)과 [둘째 실행](https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary/raw/run2.jsonl)의 단계별 결과는 같았습니다. [검사 코드](https://github.com/Munsik/engineering-notes/blob/7fd48caf68204b02ed412174462770015f235cb3/labs/change/custom-boundary/check.py)는 요청 순서와 입력, 출력 필드를 대조합니다. 시험용 필드는 호출 여부만 보여 줍니다. 시뮬레이션 응답만 수집했고 저장된 문서는 검사하지 않았습니다. 실제 문서에서 민감한 값이 가려졌는지는 이 결과로 알 수 없습니다.
 
 [실험에서 내릴 판단](#key-takeaway)
 
