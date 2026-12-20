@@ -37,6 +37,7 @@
 - [x] [9.5.5 실행 요약](../../labs/change/README.md)에 완료한 요청과 생략한 작업을 구분했다. 4-1의 6건은 요약만 남았다. [9.6.0 두 회차](../../labs/change/definition-drift/README.ko.md)는 별개로 진행했다.
 - [x] 4-2는 2026년 12월 21일 [변경 절차 재심](../reviews/evidence-103/restore-gate-review.md)에서 과거 Hosted 9.5.5 점검 13건의 요약과 [새 9.6.0 격리 시험](../../labs/change/restore-gate/README.ko.md)을 구분했다. 이름을 바꿔 복원한 뒤에는 기존 주문 검색, 새 세대 생성과 첫 쓰기를 모두 확인한다. ILM 단계와 파이프라인 변경은 각기 다른 시점에 검사한다.
 - [x] 4-4는 2026년 12월 21일 [데이터 정의 재심](../reviews/evidence-103/write-generation-review.md)에서 템플릿 미리 보기, 파이프라인 출력, 문서 오류와 실제 쓰기 결과를 [일반 데이터 스트림 두 회차](../../labs/change/write-generation/README.ko.md)에서 대조했다. 기존 Hosted 다중 필드 결과와 별칭 재시도는 따로 검산했다.
+- [x] 4-5는 2026년 12월 21일 [Kibana 이관 재심](../reviews/evidence-103/import-identity-review.md)에서 원본 ID, 덮어쓴 대상 ID, 룰 실행 키를 구분했다. [동일 파일로 진행한 두 회차](../../labs/change/import-identity/README.ko.md)는 데이터 뷰만 검증했다. 실제 당직자 수신은 이관 시 확인할 조건이다.
 - [ ] 확인 필요로 남긴 항목 재확인
   - [x] 4-1 통합 롤백의 지원 범위와 제약을 [공식 문서](https://www.elastic.co/docs/reference/fleet/roll-back-integration)와 [9.6.0 버튼 조건](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/fleet/public/applications/integrations/sections/epm/screens/detail/settings/rollback_button.tsx)에서 확인했다. 자체 관리형 Enterprise, 기본 7일, 전체 관련 공간 접근과 수동 재업그레이드 조건을 반영했다. 유료 환경에서의 실행 결과는 주장하지 않는다.
   - [x] 4-3은 [관리형 자산 재심](../reviews/evidence-103/custom-boundary-review.md)에서 Fleet 자산 재설치와 내장 구성 요소의 복구를 구분했다. [격리한 9.6.0 두 회차](../../labs/change/custom-boundary/README.ko.md)에서 logs@settings의 기준값을 다시 적용해 대조했다. 기준본이 없으면 작업을 보류한다. 버전 생략을 자동 복구 절차로 제시하지 않는다.

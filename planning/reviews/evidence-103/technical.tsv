@@ -8,7 +8,7 @@ change/01-change-map.md	labs/change/definition-drift/README.ko.md	labs/change/de
 change/02-change-process.md	labs/change/restore-gate/README.ko.md	labs/change/restore-gate/raw/run1.jsonl	두 번 모두 복원한 데이터 스트림이 green이고 주문이 검색돼도 이름에 맞는 템플릿 없이는 롤오버가 400이었다. 템플릿 추가 후 새 쓰기 대상과 두 주문을 확인했다.
 change/03-managed-assets.md	labs/change/custom-boundary/README.ko.md	labs/change/custom-boundary/raw/run1.jsonl	두 실행에서 사용자 파이프라인 조회는 계속 성공했지만 호출을 뺀 단계에서만 reviewed가 없었다. logs@settings의 버전은 설정 변경 전후 모두 24였다.
 change/04-data-definitions.md	labs/change/write-generation/README.ko.md	labs/change/write-generation/raw/run1.jsonl	두 회차 모두 롤오버 전후에 파이프라인은 35ms를 출력했다. 실제 쓰기는 400에서 201로 바뀌었고 검색 범위에 long과 keyword가 함께 남았다.
-change/05-kibana-objects.md	labs/replay/README.md	labs/replay/results/objects1.json	대상에 같은 이름의 데이터 뷰가 있어도 참조 ID를 확인한다. 충돌 시 가져오기 결과와 남은 객체를 대조한다.
+change/05-kibana-objects.md	labs/change/import-identity/README.ko.md	labs/change/import-identity/raw/run1.jsonl	두 회차 모두 같은 파일을 두 번 가져오자 덮어쓰기는 첫 대상 ID를 재사용했고 독립 복사는 다른 ID를 추가했다. 원본 ID나 룰 키 갱신, 알림 수신을 성공 건수로 판단하지 않는다.
 change/06-dashboards-as-code.md	labs/replay/README.md	labs/replay/results/objects-conflict.json	저장 요청의 성공과 동일한 화면 복원을 구분했다. 다시 읽은 정의와 참조 및 경고를 확인한다.
 change/07-cluster-config.md	labs/repeat-96/README.md	labs/repeat-96/local-restart.json	한 노드의 디스크가 기준을 넘었다고 모든 이동이 멈추지는 않는다. 선출 정족수와 대상별 할당 조건을 함께 확인한다.
 change/08-major-upgrade.md	labs/replay/README.md	labs/replay/results/major1.json	사전 점검 결과가 비어도 시험 복원과 업무 조회에서 실패하면 전환을 보류한다. 시간 초과 기록을 별도 보관했다.
