@@ -1,7 +1,7 @@
 ---
 title: "Checking notification gaps during Kibana Universal Alerting migration"
 description: "Run the old and new rules on the same input. Compare state transitions and action delivery when a service stops reporting and when it returns."
-translatedFrom: dc1315a60b6ccb554ac97d5e5a2aeec546ab94f7
+translatedFrom: 8ce0ed15c97490b7eac939d6b0a57317711e87f1
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2
@@ -222,7 +222,7 @@ These are the minutes at which the workflow received notifications. `i` marks an
 
 **Did the same notification arrive twice in one minute?** In the [receipt summary](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json), counting minutes with a `rep1` receipt separately for each service gives 19 + 22 + 19 + 10 + 20 = 90. There are 97 `notified` records. The [collection query](https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/08-results.console) uses [`VALUES`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/values) to collect distinct values. The saved table retains only minutes, and the dispatch totals have no recorded end time. We cannot classify the difference of 7 as duplicates.
 
-[Two synthetic receipt logs](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/notifications.py) give these same totals with either 4 or 8 receipts at 08:54, even assuming one receipt per call and identical time windows. To check for duplicates, align the start and end times and match the policy, execution ID, alert ID and status to individual receipts. Recovery of the same alert is a new state transition. In [two further aggregation runs](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/trials.md), shifting seven synthetic entries by one minute preserved both totals. We sent no messages.
+[Two synthetic receipt logs](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/notifications.py) give these same totals with either 4 or 8 receipts at 08:54, even assuming one receipt per call and identical time windows. To check for duplicates, align the start and end times and match the policy, execution ID, alert ID and status to individual receipts. Recovery of the same alert is a new state transition. In [two further aggregation runs](https://github.com/Munsik/engineering-notes/blob/0746ab75ba92f75aa474564830df88f046c0ea04/labs/editorial-103/observations/README.md), shifting seven synthetic entries by one minute preserved both totals. We sent no messages.
 
 ### Recovery notifications in a group
 
