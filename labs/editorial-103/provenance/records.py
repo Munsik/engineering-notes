@@ -141,7 +141,91 @@ def trials(files):
     print("Request sequences, drift, audit, delivery, ML and receive queue records checked")
 
 
+def scoring_and_alerts(files):
+    """Recreate requests in memory, then re-count the retained ID sets and alert events."""
+    import runpy
+
+    folder = ROOT / "labs/search/rag-eval"
+    setup = runpy.run_path(str(folder / "build.py"))
+    for name in ("setup", "workflows"):
+        expected = (folder / (name+".console")).read_text()
+        assert "\n".join(setup[name]()) == expected, name
+    for name in ("rejudge", "rejudge-grounded"):
+        template = (folder / "workflows" / (name + ".yaml")).read_text()
+        assert 'judge_model: "{{ steps.judge.output.metadata.usage.connectorId }}"' in template
+        assert 'requested_connector_id: "{{ inputs.judge_connector_id }}"' in template
+        assert 'connector-id: "{{ inputs.judge_connector_id }}"' in template
+        assert "temperature: 0" in template
+    corpus, questions = setup["CORPUS"], setup["QUESTIONS"]
+    docs = {d["id"] for d in corpus["docs"]}
+    sections = {f'{s["doc_id"]}#{s["section"]}' for s in corpus["sections"]}
+    assert len(docs) == len(corpus["docs"]) == 18
+    assert docs == {s["doc_id"] for s in corpus["sections"]}
+    assert len(sections) == len(corpus["sections"]) == 65
+    ids = {q["qid"] for q in questions}
+    assert len(questions) == len(ids) == 36
+    assert ids == {f"q{i:02}" for i in range(1,31)} | {f"u{i:02}" for i in range(1,7)}
+    refs = []
+    for q in questions:
+        assert q["reference"] and q["question"]
+        if q["qid"].startswith("q"):
+            assert q["kind"] == "answerable" and q["relevant"] and q["must"]
+            refs.extend(q["relevant"])
+        else:
+            assert q["kind"] == "unanswerable" and not (q["relevant"] or q["must"])
+    assert len(refs) == 35 and len(set(refs)) == 30 and set(refs) <= sections
+
+    result, = files["labs/search/rag-eval/results/ech-9.6.0.json"]
+    assert result["rejudge_reference_rubric_correct_of_36"]["base-1"]["sonnet5"] == [33,34,33,32]
+    scores = result["grounded_rubric_correct_of_36"]
+    def rejected(values):
+        assert len(set(values)) == len(values) and set(values) <= ids
+        return set(values)
+    for run, expected in [
+            ("base-1", [(30,35),(29,34),(30,35)]),
+            ("flashlite-1", [(34,35),(35,34),(34,35)])]:
+        wrong = rejected(result["hand_labels"]["correctness"][run]["incorrect"])
+        unsupported = rejected(result["hand_labels"]["attribution"][run]["unsupported"])
+        actual = []
+        for prefix, model in [("sonnet5","sonnet5"), ("gpt","gpt-5.2"), ("gemini","gemini-3.0-flash")]:
+            flags, = [rejected(v) for k,v in result["grounded_incorrect_sets"].items()
+                      if k.startswith(run+" "+prefix)]
+            reported = scores[run][model]
+            accepted = len(ids) - len(flags)
+            assert reported == ([accepted] * (3 if run=="base-1" else 2) if prefix=="sonnet5" else accepted)
+            actual.append(tuple(len(ids) - len(flags ^ label) for label in (wrong, unsupported)))
+        assert actual == expected
+        print(run, "agreement out of 36 (correctness, attribution)", actual)
+    assert [scores["norerank-1"][model] - initial for model, initial in
+            [("sonnet5",31),("gpt-5.2",30),("gemini-3.0-flash",29)]] == [-1,3,0]
+
+    traces, = files["labs/search/agent-traces/results/ech-9.6.0.json"]
+    recheck, = files["labs/search/agent-traces/results/recheck-9.6.0.json"]
+    normal = traces["normal_runs_3_days"]
+    tokens = normal["tokens"]
+    assert tokens["input"] + tokens["output"] == tokens["total"] == 3116482
+    assert tokens["total"] == result["tokens_from_workflows_step_executions"]["ai.agent (answer, haiku 4.5 + flash-lite)"]["sum_total"]
+    assert normal["chat haiku 4.5"] + normal["chat gemini 3.1 flash-lite"] == tokens["chat_spans"] == 462
+    dashboard = traces["dashboard"]
+    assert (dashboard["tool_spans"], dashboard["tool_errors"]) == (186,2)
+    assert f'{1-dashboard["tool_errors"]/dashboard["tool_spans"]:.1%}' == dashboard["tool_success_rate"]
+    assert [traces["error_tests"]["string for integer #"+str(i)]["tool_span"] for i in (1,2)] == ["none","none"]
+    assert len(recheck["rules"]) == 2
+    for rule in recheck["rules"]:
+        events = rule["events"]
+        initial = rule["first_window"]
+        assert (initial["runs"],initial["created"],initial["active"]) == (5,1,5)
+        assert events["created"] == events["recovered"] == 1
+        original = traces["rules"]["recovery"][rule["rule"]]
+        assert events["active"] == original["active-instance"]
+        assert rule["alert"]["start"] == original["start"]
+        assert rule["alert"]["end"] == original["recovered"]
+    print("RAG fixtures, generated requests, token totals and retained alert summaries verified")
+
+
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Run without -O")
-    trials(archived())
+    inputs = archived()
+    trials(inputs)
+    scoring_and_alerts(inputs)
