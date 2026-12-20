@@ -35,6 +35,8 @@ sidebar:
 - 디스크는 Linux 9.0 기준 1.5GB, Windows 705MB, macOS 775MB이고, 업그레이드하는 동안에는 새 binary를 받기 위해 두 배가 필요합니다(같은 문서).
 - 파일이 쌓이는 속도와 활성화한 통합이 다르면 이 수치를 그대로 적용할 수 없습니다. 실제 입력률에서 CPU와 메모리를 다시 측정하세요.
 
+<span id="output-performance-preset"></span>
+
 ### Elasticsearch 출력 프리셋
 
 Elasticsearch output은 `preset`으로 관련 설정을 한 번에 바꿉니다. 기본은 `balanced`입니다([Elasticsearch output settings](https://www.elastic.co/docs/reference/fleet/es-output-settings)).
@@ -74,6 +76,8 @@ Elasticsearch output은 `preset`으로 관련 설정을 한 번에 바꿉니다.
 
 영속 큐(PQ)를 쓸 때는 큐 파일을 메모리에 매핑하는 데 필요한 공간을 JVM 힙과 별도로 확보합니다.
 
+<span id="pipeline-설정"></span>
+
 ### 파이프라인 설정
 
 [Logstash 설정 문서](https://www.elastic.co/docs/reference/logstash/logstash-settings-file)에서 기본값을 확인했습니다. `pipeline.batch.metrics.sampling_mode`는 9.2부터 제공하는 기술 미리 보기 기능입니다. 기본값 `minimal`은 일부 배치만 표본으로 삼습니다. 이 글의 처리량과 CPU 시간은 외부 카운터에서 계산했고 이 기능의 오버헤드는 측정하지 않았습니다.
@@ -85,6 +89,8 @@ Elasticsearch output은 `preset`으로 관련 설정을 한 번에 바꿉니다.
 | inflight 이벤트 | `workers` x `batch.size` | heap 산정에 반영 |
 
 [Tuning and profiling Logstash performance](https://www.elastic.co/docs/reference/logstash/tuning-logstash) 문서의 기준입니다. 같은 문서는 flow metrics를 조정 근거로 쓰라고 권합니다. `worker_utilization`이 계속 100 근처면 worker가 모두 filter와 output 처리에 묶여 있다는 뜻입니다.
+
+<span id="persistent-queue-디스크"></span>
 
 ### 영속 큐(PQ)의 디스크 용량
 
