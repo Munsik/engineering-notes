@@ -1,4 +1,4 @@
-import { linkTakeaway } from '../security-diagrams.mjs';
+import { addLabContext, linkTakeaway } from '../security-diagrams.mjs';
 import { cases } from './cases.mjs';
 import { classify, score } from './rules.mjs';
 
@@ -90,6 +90,7 @@ function mount(root, body, render) {
   form.addEventListener('reset', () => requestAnimationFrame(resetView));
   resetView();
   root.replaceChildren(form);
+  addLabContext(root);
 }
 
 function triage(form) {

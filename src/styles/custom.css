@@ -335,3 +335,29 @@
   color: var(--sl-color-text-accent);
 }
 #key-takeaway p + p { margin-block: .65rem 0; }
+
+/* Identify the source article only on arrival at an exercise. */
+.lab-context { display: none; }
+:target > .lab-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  margin-bottom: .5rem;
+  color: var(--sl-color-gray-2);
+  font-size: .9rem;
+}
+.lab-context > span {
+  flex-basis: 100%;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.lab-context a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sl-color-text-accent);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}

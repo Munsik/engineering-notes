@@ -11,10 +11,24 @@ const myth = 'https://munsik.github.io/engineering-mythbusters/';
 const github = 'https://github.com/Munsik/';
 const recorded = koEn('실측 결과', 'Recorded results');
 const exercise = koEn('가상 사례', 'Simulated cases');
-const search = koEn('검색 품질', 'Search quality');
-const support = koEn('한국어 상담과 RAG', 'Korean support and RAG');
-const detection = koEn('보안 탐지', 'Security detection');
-const setup = koEn('Elasticsearch 구성', 'Elasticsearch configuration');
+// The old group numbers were public bookmarks. Keep them independent of display order.
+const topic = (id, legacy, ko, en) => ({ id: 'topic-' + id, legacy: 'group-' + legacy, ...koEn(ko, en) });
+const search = topic('quality', 0, '검색 품질', 'Search quality');
+const setup = topic('setup', 1, 'Elasticsearch 구성', 'Elasticsearch configuration');
+const support = topic('rag', 2, '한국어 상담과 RAG', 'Korean support and RAG');
+const detection = topic('triage', 9, '경보 분류와 룰 비교', 'Alert triage and rule comparison');
+const design = topic('design', 3, '탐지 설계', 'Detection engineering');
+const architecture = topic('architecture', 8, '보안 아키텍처', 'Security architecture');
+const identity = topic('identity', 4, '계정과 권한', 'Identity and access');
+const loss = topic('loss', 5, '내부 정보 유출', 'Insider data loss');
+const assurance = topic('assurance', 6, '통제 효과 검증', 'Control assessment');
+const agentSecurity = topic('agents', 7, 'AI 에이전트 보안', 'AI agent security');
+
+export const topicGroups = [
+  { title: koEn('검색과 AI', 'Search and AI'), topics: [search, setup, support] },
+  { title: koEn('보안 엔지니어링', 'Security engineering'),
+    topics: [detection, design, architecture, identity, loss, assurance, agentSecurity] },
+];
 
 export const sections = {
   experiments: koEn('실험실', 'Experiments'),
@@ -151,238 +165,238 @@ const items = [
     ),
   ),
   lab(
-    '03-path-length', koEn("보안 탐지 설계", "Security detection engineering"), '#decision-03',
+    '03-path-length', design, '#decision-03',
     ['security-detection/02-path-length'],
     koEn("공격 경로가 길수록 더 위험할까?", "Does a longer attack path mean greater risk?"),
     koEn("경유지 네 곳을 거친 정기 보고서와 한 번에 열린 급여 원장 중 무엇부터 조사할지 정합니다.", "Choose between a scheduled report with four handoffs and a payroll read with just one."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '04-account-cutoff', koEn("계정과 권한", "Identity and access"), '#decision-04',
+    '04-account-cutoff', identity, '#decision-04',
     ['security/identity/01-account-cutoff'],
     koEn("계정을 비활성화하면 접근도 즉시 차단될까?", "Does disabling an account cut off access immediately?"),
     koEn("계정 중지 뒤에도 남을 수 있는 세션과 예약 작업을 같은 시각에 점검합니다.", "Check existing sessions and queued work at the same cutoff as new sign-ins."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '05-read-vs-send', koEn("내부 정보 유출", "Data loss from inside the organization"), '#decision-05',
+    '05-read-vs-send', loss, '#decision-05',
     ['security/data-loss/01-read-vs-send'],
     koEn("조회할 수 있는 정보는 외부로 보내도 될까?", "Does permission to read include permission to send?"),
     koEn("화면 조회, 사내 파일 저장, 외부 전달에 필요한 승인을 따로 확인합니다.", "Separate permission to view, save internally and send outside the organization."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '06-enforcement-proof', koEn("보안 통제 효과 검증", "Control assessment"), '#decision-06',
+    '06-enforcement-proof', assurance, '#decision-06',
     ['security/assurance/01-enforcement-proof'],
     koEn("보안 정책이 설정되어 있으면 통제도 작동하고 있을까?", "Does a configured policy prove that a control worked?"),
     koEn("차단 규칙이 켜진 시간과 실제 주문이 저장된 시간을 대조합니다.", "Match a blocking rule to the orders the business system actually saved."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '07-agent-scope', koEn("AI 에이전트 보안", "AI agent security"), '#decision-07',
+    '07-agent-scope', agentSecurity, '#decision-07',
     ['security/agents/01-agent-scope'],
     koEn("사용자가 할 수 있는 일은 AI 에이전트도 해도 될까?", "Should an AI agent be allowed to do everything its user can?"),
     koEn("직원의 권한과 요약 작업에 맡긴 범위를 나눠 도구 호출을 판단합니다.", "Check a tool request against both the employee’s access and the task they delegated."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '08-event-link', koEn("보안 탐지 설계", "Security detection engineering"), '#decision-08',
+    '08-event-link', design, '#decision-08',
     ['security-detection/04-event-link'],
     koEn("단일 이벤트와 상관분석, 언제 어떤 것을 써야 할까?", "When should you correlate events instead of using one alert?"),
     koEn("직접 확인한 위반과 두 기록을 연결해야 보이는 이상 징후를 분리합니다.", "Separate a confirmed violation from a sequence that needs two records."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '09-after-sign-in', koEn("보안 탐지 설계", "Security detection engineering"), '#decision-09',
+    '09-after-sign-in', design, '#decision-09',
     ['security-detection/03-after-sign-in'],
     koEn("정상 로그인인데 어떻게 계정 탈취를 의심할 수 있을까?", "What can a successful sign-in tell you about account takeover?"),
     koEn("로그인에 성공한 뒤 새 권한으로 정산 자료를 읽었다면 어떤 기록을 더 확인해야 할까요?", "Which records matter when someone uses a new privilege to read settlement files after a successful sign-in?"),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '10-alert-exceptions', koEn("보안 탐지 설계", "Security detection engineering"), '#decision-10',
+    '10-alert-exceptions', design, '#decision-10',
     ['security-detection/05-alert-exceptions'],
     koEn("오탐을 줄이면 좋은 탐지 룰이 될까?", "Does cutting false alarms make a rule better?"),
     koEn("야간 작업을 예외로 둘 때 줄어드는 조사량과 함께 사라지는 위반 경보를 셉니다.", "Count work saved and violations lost when exempting night jobs."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '11-small-exports', koEn("내부 정보 유출", "Data loss from inside the organization"), '#decision-11',
+    '11-small-exports', loss, '#decision-11',
     ['security/data-loss/02-small-exports'],
     koEn("대량 다운로드만 감시하면 충분할까?", "Is watching for large downloads enough?"),
     koEn("한 번에 내려받은 양과 하루 동안 같은 수신처로 나간 고유 자료 수를 비교합니다.", "Compare the largest download with distinct records sent to one recipient during a day."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '12-log-receipts', koEn("보안 통제 효과 검증", "Control assessment"), '#decision-12',
+    '12-log-receipts', assurance, '#decision-12',
     ['security/assurance/02-log-receipts'],
     koEn("보안 로그가 수집되고 있다는 것을 어떻게 검증할까?", "How do you know security logs are arriving?"),
     koEn("수집기와 저장소의 건수가 같아도 빠진 이벤트를 찾는 방법을 살펴봅니다.", "Find a missing event even when collector and storage totals match."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '13-outage-policy', koEn("보안 아키텍처", "Security architecture"), '#decision-13',
+    '13-outage-policy', architecture, '#decision-13',
     ['security/architecture/04-outage-policy'],
     koEn("보안 시스템이 장애를 일으키면 업무를 멈춰야 할까?", "Should a security outage stop the business?"),
     koEn("승인 서비스 장애 중에도 계속할 수 있는 조회와 멈춰야 하는 지급을 구분합니다.", "Decide which reads may continue and which payments must wait during an approval outage."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '14-changed-file', koEn("내부 정보 유출", "Data loss from inside the organization"), '#decision-14',
+    '14-changed-file', loss, '#decision-14',
     ['security/data-loss/03-changed-file'],
     koEn("승인받은 파일인데 왜 반출을 차단해야 할까?", "Why block a file that was already approved?"),
     koEn("승인 시점과 전송 직전의 파일 내용, 수신처, 승인 기한을 비교합니다.", "Compare file contents, recipient and expiry at approval and dispatch."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '15-needed-rights', koEn("계정과 권한", "Identity and access"), '#decision-15',
+    '15-needed-rights', identity, '#decision-15',
     ['security/identity/02-needed-rights'],
     koEn("최소 권한은 어떻게 검증할 수 있을까?", "How do you verify least privilege?"),
     koEn("최근 사용 이력과 필수 업무 시험을 비교해 회수할 권한을 결정합니다.", "Use task tests alongside activity history to decide which grants to retain."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '16-technique-evidence', koEn("보안 탐지 설계", "Security detection engineering"), '#decision-16',
+    '16-technique-evidence', design, '#decision-16',
     ['security-detection/06-technique-evidence'],
     koEn("MITRE ATT&CK 매핑이 많으면 탐지 범위도 넓을까?", "Do more ATT&CK mappings mean broader detection coverage?"),
     koEn("기법 이름을 붙인 수와 실제 시험에서 경보가 도착한 행위를 따로 셉니다.", "Separate technique labels from tested behaviors that produced delivered alerts."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '17-denominator', koEn("보안 통제 효과 검증", "Control assessment"), '#decision-17',
+    '17-denominator', assurance, '#decision-17',
     ['security/assurance/03-denominator'],
     koEn("탐지율 95%라는 수치를 믿어도 될까?", "Can you trust a 95% detection rate?"),
     koEn("탐지한 19건을 같은 분자에 두고 미확인 사례와 중복 경보가 분모에 미치는 영향을 봅니다.", "Keep 19 detected cases fixed while accounting for unresolved tests and duplicate alerts."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '18-document-boundary', koEn("AI 에이전트 보안", "AI agent security"), '#decision-18',
+    '18-document-boundary', agentSecurity, '#decision-18',
     ['security/agents/02-document-boundary'],
     koEn("AI 에이전트가 읽은 문서를 어디까지 신뢰해야 할까?", "How far should an agent trust a document it reads?"),
     koEn("문서에서 읽은 요청과 사용자가 직접 맡긴 일을 구분합니다.", "Distinguish a request found in a document from work the user actually assigned."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '19-approval-drift', koEn("AI 에이전트 보안", "AI agent security"), '#decision-19',
+    '19-approval-drift', agentSecurity, '#decision-19',
     ['security/agents/03-approval-drift'],
     koEn("사람이 승인하면 AI 에이전트의 실행을 신뢰할 수 있을까?", "Can you trust an agent action after human approval?"),
     koEn("검토한 문안과 실행 직전의 내용, 대상, 도구를 같은 승인 번호로 대조합니다.", "Match the reviewed content, destination and tool to the action about to run."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '20-intervene', koEn("보안 아키텍처", "Security architecture"), '#decision-20',
+    '20-intervene', architecture, '#decision-20',
     ['security/architecture/05-intervene'],
     koEn("차단해야 할까, 탐지하고 조사해야 할까?", "When should you block an action and when should you investigate?"),
     koEn("지급 전과 지급 후에 같은 경보가 왔을 때 대응 담당자가 할 수 있는 일을 비교합니다.", "Compare the options available before and after a payment settles."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '21-second-control', koEn("보안 아키텍처", "Security architecture"), '#decision-21',
+    '21-second-control', architecture, '#decision-21',
     ['security/architecture/02-second-control'],
     koEn("보안 장비를 하나 더 추가하면 얼마나 안전해질까?", "What does a second security control actually add?"),
     koEn("두 번째 장치가 새로 막은 경로와 두 장치가 함께 놓친 경로를 구분합니다.", "Count the routes a second control adds and the ones both controls miss."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '22-network-boundary', koEn("보안 아키텍처", "Security architecture"), '#decision-22',
+    '22-network-boundary', architecture, '#decision-22',
     ['security/architecture/03-network-boundary'],
     koEn("네트워크를 분리하면 어디까지 보호할 수 있을까?", "What does network segmentation protect?"),
     koEn("망에서 거절한 연결과 허용된 중계 서비스가 대신 처리한 요청을 나눠 봅니다.", "Separate denied direct connections from requests handled by an approved intermediary."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '23-combined-roles', koEn("계정과 권한", "Identity and access"), '#decision-23',
+    '23-combined-roles', identity, '#decision-23',
     ['security/identity/03-combined-roles'],
     koEn("권한이 각각 적절해도 합쳐지면 문제가 될까?", "Can two legitimate roles create a conflict?"),
     koEn("서로 다른 계정에 나뉜 기안과 승인 권한을 실제 사용자 기준으로 합쳐 봅니다.", "Join initiation and approval rights across accounts belonging to one person."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '24-service-owner', koEn("계정과 권한", "Identity and access"), '#decision-24',
+    '24-service-owner', identity, '#decision-24',
     ['security/identity/04-service-owner'],
     koEn("서비스 계정은 누가 책임져야 할까?", "Who is accountable for a service account?"),
     koEn("담당자 이름이 남아 있어도 새 책임자가 업무와 자격 증명을 인수했는지 확인합니다.", "Check whether a successor actually took over the workload and its credentials."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '25-temporary-admin', koEn("계정과 권한", "Identity and access"), '#decision-25',
+    '25-temporary-admin', identity, '#decision-25',
     ['security/identity/05-temporary-admin'],
     koEn("임시로 부여한 관리자 권한은 정말 임시일까?", "Does temporary admin access actually expire?"),
     koEn("만료 시각에 열려 있던 세션과 승인받은 연장, 비상 작업을 따로 확인합니다.", "Test an open session, an approved extension and an emergency task at expiry."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '26-receipt-evidence', koEn("내부 정보 유출", "Data loss from inside the organization"), '#decision-26',
+    '26-receipt-evidence', loss, '#decision-26',
     ['security/data-loss/04-receipt-evidence'],
     koEn("파일 전송에 성공했다면 정보 유출이 발생한 것일까?", "Does a successful transfer prove a data leak?"),
     koEn("송신 성공부터 수신, 열람, 재공유까지 확인한 사실을 단계별로 나눕니다.", "Separate sender success from receipt, access and onward sharing."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '27-handover', koEn("내부 정보 유출", "Data loss from inside the organization"), '#decision-27',
+    '27-handover', loss, '#decision-27',
     ['security/data-loss/05-handover'],
     koEn("퇴직 예정자의 정보 반출은 어떻게 조사해야 할까?", "How should you investigate a transfer during an employee’s notice period?"),
     koEn("퇴직 일정과 무관하게 인수인계 범위를 벗어난 자료와 수신처를 확인합니다.", "Check the files and recipients against the handover scope regardless of departure dates."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '28-joint-misses', koEn("보안 통제 효과 검증", "Control assessment"), '#decision-28',
+    '28-joint-misses', assurance, '#decision-28',
     ['security/assurance/04-joint-misses'],
     koEn("보안 시스템 두 개가 같은 위협을 탐지하면 더 안전할까?", "Do two security systems detecting the same threat make you safer?"),
     koEn("겹치는 경보와 두 번째 시스템만 찾은 사건, 둘 다 놓친 사건을 구분합니다.", "Separate duplicate hits, cases added by the second detector and joint misses."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '29-delegation-chain', koEn("AI 에이전트 보안", "AI agent security"), '#decision-29',
+    '29-delegation-chain', agentSecurity, '#decision-29',
     ['security/agents/04-delegation-chain'],
     koEn("여러 AI 에이전트가 협업하면 권한은 어떻게 전달해야 할까?", "How should agents pass authority to one another?"),
     koEn("다음 에이전트에게 업무를 넘길 때 최초 위임과 재위임의 범위를 대조합니다.", "Check both the original grant and the delegated subtask when handing off work."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '30-trace-outcomes', koEn("AI 에이전트 보안", "AI agent security"), '#decision-30',
+    '30-trace-outcomes', agentSecurity, '#decision-30',
     ['security/agents/05-trace-outcomes'],
     koEn("AI 에이전트가 실행한 작업은 어디까지 추적할 수 있을까?", "How far can you trace an AI agent’s work?"),
     koEn("에이전트의 완료 메시지와 도구 응답, 최종 업무 기록을 대조합니다.", "Match an agent’s completion claim to the tool response and business ledger."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '31-rule-lifetime', koEn("보안 탐지 설계", "Security detection engineering"), '#decision-31',
+    '31-rule-lifetime', design, '#decision-31',
     ['security-detection/07-rule-lifetime'],
     koEn("탐지 룰에도 수명이 있을까?", "When does a detection rule need a new test?"),
     koEn("업무 변경과 필드 누락, 예외 누적이 탐지 결과에 남긴 흔적을 확인합니다.", "Check how a workflow change, a missing field and stale exceptions affect the same detection."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '32-exception-expiry', koEn("보안 통제 효과 검증", "Control assessment"), '#decision-32',
+    '32-exception-expiry', assurance, '#decision-32',
     ['security/assurance/05-exception-expiry'],
     koEn("보안 예외는 언제부터 위험해질까?", "When does a security exception become a risk?"),
     koEn("기한이 남아 있어도 예외 적용을 멈춰야 할 때와 재승인 조건을 구분합니다.", "Identify when an exception must stop before expiry and what a renewal requires."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '33-existing-copies', koEn("내부 정보 유출", "Data loss from inside the organization"), '#decision-33',
+    '33-existing-copies', loss, '#decision-33',
     ['security/data-loss/06-existing-copies'],
     koEn("유출된 파일의 접근 권한을 회수하면 대응이 끝날까?", "Is revoking access enough after a file has been shared?"),
     koEn("링크를 닫은 뒤에도 남은 사본과 재공유 기록을 따라갑니다.", "Trace existing copies and onward sharing after closing a link."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '34-agent-stop', koEn("AI 에이전트 보안", "AI agent security"), '#decision-34',
+    '34-agent-stop', agentSecurity, '#decision-34',
     ['security/agents/06-agent-stop'],
     koEn("AI 에이전트를 중지하면 이미 시작된 작업도 멈출까?", "Does stopping an agent stop work already in progress?"),
     koEn("실행을 중지한 뒤 대기열과 위임 권한, 외부에서 끝난 변경까지 확인합니다.", "Check queued tasks, delegated rights and external changes after stopping a run."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '35-restore-test', koEn("보안 아키텍처", "Security architecture"), '#decision-35',
+    '35-restore-test', architecture, '#decision-35',
     ['security/architecture/06-restore-test'],
     koEn("백업에 성공했다면 복구도 가능할까?", "Does a successful backup mean you can recover?"),
     koEn("백업 파일을 직접 복원한 뒤 누락된 거래와 잘못된 잔액, 새 거래 실패를 확인합니다.", "Restore a backup and test for missing transactions, incorrect balances and failed new writes."),
     koEn('합성 실험 재생', 'Synthetic replay'),
   ),
   lab(
-    '36-quarter-evidence', koEn("보안 통제 효과 검증", "Control assessment"), '#decision-36',
+    '36-quarter-evidence', assurance, '#decision-36',
     ['security/assurance/06-quarter-evidence'],
     koEn("지난 분기 동안 보안 통제가 정상적으로 작동했다고 어떻게 입증할까?", "How can you demonstrate that a control worked last quarter?"),
     koEn("분기 말 화면과 기간 중 변경, 예외, 누락된 거래 기록을 함께 대조합니다.", "Reconcile the quarter-end screen with changes, exceptions and missing transaction records."),
@@ -390,7 +404,7 @@ const items = [
   ),
   lab(
     'control-placement',
-    koEn('보안 아키텍처', 'Security architecture'),
+    architecture,
     '#placement-lab',
     ['security/architecture/01-control-placement'],
     koEn('반출 승인을 어디서 다시 확인할까요?', 'Where should you recheck export approval?'),
@@ -512,6 +526,7 @@ export function catalog(locale, base) {
       link,
       note,
       group: item.group?.[locale],
+      topic: item.group?.id,
       title: item.title[locale],
       description: item.description[locale],
       mode: item.mode[locale],

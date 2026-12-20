@@ -1,33 +1,43 @@
 ---
 import { getCollection } from 'astro:content';
 import { localizedId, toLocale } from '../lib/i18n.mjs';
-import { catalog } from '../site-assets.mjs';
+import { catalog, topicGroups } from '../site-assets.mjs';
 const { kind } = Astro.props;
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const en = locale === 'en';
 const { assets } = catalog(locale, import.meta.env.BASE_URL);
 const entries = assets.filter(a => a.kind === kind);
-const labels = [...new Set(entries.map(a => a.group))];
+const experiments = kind === 'experiments';
+const groups = experiments ? topicGroups.flatMap(group => group.topics) : [undefined];
 const docs = await getCollection('docs', ({data}) => !data.draft);
 const byId = new Map(docs.map(d=>[d.id,d.data.title]));
-const start = kind === 'experiments' ? (en?'Try it':'실험 시작') : kind === 'tools' ? (en?'Open guide':'사용법 보기') : (en?'View workshop':'워크숍 안내');
+const start = experiments ? (en ? 'Try it' : '실험 시작')
+  : kind === 'tools' ? (en ? 'View guide on GitHub' : 'GitHub에서 사용법 보기')
+  : (en ? 'View workshop on GitHub' : 'GitHub에서 워크숍 보기');
 ---
 <section class="directory not-content">
   {kind==='experiments' && <aside>
     <div><strong>Engineering Mythbusters</strong><p>{en?'Can you bring a guitar on a plane? Try moving the cabin policy from tenth place to first.':'기타를 기내에 가져가도 되는지 검색했더니 안내문이 10위에 나왔습니다. 이 문서를 1위로 올려 볼까요?'}</p></div>
     <a class="primary" href={'https://munsik.github.io/engineering-mythbusters/?lang='+locale}>{en?'Start with the example':'첫 예제 따라 하기'} →</a>
   </aside>}
-  {labels.length>1 && <nav aria-label={en?'Jump to a topic':'주제 바로가기'}>{labels.map((label,i)=><a href={'#group-'+i}>{label}</a>)}</nav>}
-  {labels.map((label,i)=><section>
-    {label && <h2 id={'group-'+i}>{label}</h2>}
-    {entries.filter(a=>a.group===label).map(a=><article id={a.id} data-asset={a.id}>
+  {experiments && <nav aria-label={en ? 'Jump to a topic' : '주제 바로가기'}>
+    {topicGroups.map(({ title, topics }) => <div class="topic-row">
+      <strong>{title[locale]}</strong>
+      <div>{topics.map(topic => <a href={'#' + topic.id}>{topic[locale]}</a>)}</div>
+    </div>)}
+  </nav>}
+  {groups.map(topic => <section>
+    {topic && <h2 id={topic.id} data-topic-id>
+      <span id={topic.legacy} class="legacy" aria-hidden="true"></span>{topic[locale]}
+    </h2>}
+    {entries.filter(a => a.topic === topic?.id).map(a => <article id={a.id} data-asset={a.id}>
       <div>
         <small>{a.mode}</small>
-        {label ? <h3>{a.title}</h3> : <h2>{a.title}</h2>}
+        {topic ? <h3>{a.title}</h3> : <h2>{a.title}</h2>}
         <p>{a.description}</p>
         <a class="note" href={a.note}>{en?'Read':'관련 글'} · {byId.get(localizedId(a.articles[0],locale))}</a>
       </div>
-      <a class="primary" href={a.link} aria-label={start+' · '+a.title}>{start} →</a>
+      <a class="primary" href={a.link} aria-label={start+' · '+a.title}>{start} <span aria-hidden="true">{experiments ? "→" : "↗"}</span></a>
     </article>)}
   </section>)}
 </section>
@@ -36,7 +46,16 @@ const start = kind === 'experiments' ? (en?'Try it':'실험 시작') : kind === 
   aside,article{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:1.15rem 0}
   aside{background:var(--sl-color-gray-6);padding:1.15rem;border-radius:.7rem;border-left:4px solid var(--sl-color-text-accent)}
   aside strong{font-size:1.18rem;color:var(--sl-color-white)}
-  nav{display:flex;gap:0 1.35rem;flex-wrap:wrap;font-weight:600;font-size:.93rem;margin-top:.55rem}
+  nav{margin-top:1rem;font-size:.95rem;font-weight:550}
+  .topic-row{display:grid;grid-template-columns:11rem minmax(0,1fr);align-items:baseline;border-bottom:1px solid var(--sl-color-gray-5);padding-block:.3rem}
+  .topic-row strong{font-size:.94rem;color:var(--sl-color-white)}
+  .topic-row div{display:flex;flex-wrap:wrap;gap:0 1.25rem}
+  .topic-row a{overflow-wrap:anywhere;max-width:100%}
+  .legacy{position:absolute;top:0;left:0}
+  h2[id],.legacy{scroll-margin-top:calc(var(--sl-nav-height) + 1rem)}
+  h2[id]{position:relative}
+  h2:target,h2:has(.legacy:target){color:var(--sl-color-text-accent)}
+  .primary span{margin-inline-start:.4rem}
   nav a,.note{display:inline-flex;align-items:center;min-height:44px;padding-block:.4rem;text-underline-offset:.22em}
   h2[id]{margin-top:1.7rem;font-size:1.42rem}
   article{border-bottom:1px solid var(--sl-color-gray-5);scroll-margin-top:calc(var(--sl-nav-height) + .6rem)}
@@ -45,8 +64,8 @@ const start = kind === 'experiments' ? (en?'Try it':'실험 시작') : kind === 
   p{font-size:1rem;line-height:1.65;color:var(--sl-color-gray-2);max-width:68ch;margin-top:.25rem}
   small{color:var(--sl-color-text-accent);font-weight:600}
   .note{font-size:.92rem;margin-top:.25rem}
-  .primary{display:inline-flex;align-items:center;min-height:44px;flex:none;border:1px solid var(--sl-color-text-accent);font-size:.92rem;font-weight:650;padding:.45rem .85rem;text-decoration:none;border-radius:.48rem}
+  .primary{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere;flex:none;border:1px solid var(--sl-color-text-accent);font-size:.92rem;font-weight:650;padding:.45rem .85rem;text-decoration:none;border-radius:.48rem}
   aside .primary,.primary:hover{background:var(--sl-color-accent-high);color:var(--sl-color-black);border-color:transparent}
   a:hover{text-decoration:underline}
-  @media(width < 49rem){aside,article{flex-direction:column;align-items:flex-start;gap:.65rem}article{padding-block:1rem}nav{gap:0 .85rem}aside{padding:1rem}}
+  @media(width < 49rem){aside,article{flex-direction:column;align-items:flex-start;gap:.65rem}article{padding-block:1rem}.topic-row{display:block;padding-block:.8rem .4rem}.topic-row div{gap:0 1rem}aside{padding:1rem}}
 </style>
