@@ -1,7 +1,7 @@
 ---
 title: "Evidence for an Elastic Stack security review"
 description: "Pair each review question with a configuration and a record showing how it works. For external AI services, document what data leaves and where it is processed."
-translatedFrom: ebac77da799bb90fdce7ebb44f359500f8942c31
+translatedFrom: 3c4b9f8f74f915c796355a2d3bd8fe81b0130b78
 sidebar:
   label: 05. Security review
   order: 5

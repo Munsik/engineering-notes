@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch roles and Kibana spaces for multi-team access"
 description: "Use spaces to separate Kibana objects and roles to restrict index access. Test with all the roles a user holds because their grants add up."
-translatedFrom: ebac77da799bb90fdce7ebb44f359500f8942c31
+translatedFrom: 3c4b9f8f74f915c796355a2d3bd8fe81b0130b78
 sidebar:
   label: 01. Roles and spaces
   order: 1
@@ -98,7 +98,7 @@ On a local 9.6.0 trial, we indexed two documents per department and repeated the
 
 The second grant exposed `extra` even on department 0's documents. Counts agreed across runs. If the result exceeds policy, inspect mappings that assign both roles. With both Discover privilege names granted together, the privilege checks returned true in the assigned space and false in the default space. We did not test whether either name implied the other or whether menus were visible.
 
-[Setup and code](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay) · [Run one](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access1.json) · [Run two](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access2.json)
+[Setup and code](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [Run one](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access1.json) · [Run two](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access2.json)
 
 In the [separate ticket test](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/access/review), adding unrestricted read access to a key that could see only two tickets from A exposed the contacts on all four tickets. The earlier 9.5.5 department totals lack individual responses and are excluded here.
 

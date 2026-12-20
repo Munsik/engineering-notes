@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch API key expiry and rotation when owners change"
 description: "Track the owner, expiry and consumers of each key. When ownership changes, verify that services and rules run with the replacement before invalidating the old key."
-translatedFrom: f74745bf711cb6a45badfd7096e38c4917b37d46
+translatedFrom: 3c4b9f8f74f915c796355a2d3bd8fe81b0130b78
 sidebar:
   label: 04. API key lifecycle
   order: 4
@@ -82,7 +82,7 @@ On 9.6.0 Trial a user-managed service account with read and `manage_own_api_key`
 
 Separately we polled a four-second key about every 0.5 seconds. The first 401 came 3.079 / 3.099 seconds after the creation response. The server issuance and client clock origins differ, so this cannot quantify expiry error. Kibana-managed credential rotation was outside this path.
 
-[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access2.json)
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [access1.json](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access1.json) · [access2.json](https://github.com/Munsik/engineering-notes/blob/800018e1018931cd3819d1c726dcea5fa9b478e3/labs/replay/results/access2.json)
 
 ## Decision guide
 
