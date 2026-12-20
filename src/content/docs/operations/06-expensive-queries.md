@@ -65,7 +65,7 @@ GET _tasks?detailed=true&human=true&group_by=parents&actions=indices:data/read/s
 | `wildcard: *-1` · 색인한 keyword | 2 | HTTP 400 | 2 |
 | `wildcard: *-1` · wildcard 필드 | 2 | 2 | 2 |
 
-`search.allow_expensive_queries`를 `true`, `false`, `null` 순서로 바꿨습니다. 마지막에는 직접 넣은 값을 지워 기본값으로 돌아갔습니다. 두 회차의 12개 조건에서 건수와 상태 코드 차이는 모두 0이었습니다. 지연 시간이나 힙 절감량은 비교하지 않았습니다.
+`search.allow_expensive_queries`를 `true`, `false`, `null` 순서로 바꿨습니다. 마지막에는 직접 넣은 값을 지워 기본값으로 돌아갔습니다. 두 회차의 12개 조건에서 건수와 상태 코드 차이는 모두 0이었습니다. 이 표로는 어느 검색이 더 빨랐는지 알 수 없습니다. 힙 사용량도 측정하지 않아 제한을 켠 뒤 늘었는지 줄었는지 판단할 수 없습니다.
 
 제한을 켜도 wildcard 필드에서는 두 문서를 모두 찾았습니다. 정확한 이름으로 바꾸면 한 문서만 남습니다. [필드 선택](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)은 고유값 수와 값의 길이, 자주 쓰는 패턴을 보고 결정하세요. [prefix 검색](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-prefix-query)도 text 필드에서 `index_prefixes`가 지원하는 길이라면 제한의 예외입니다.
 
