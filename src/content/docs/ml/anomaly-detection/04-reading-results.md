@@ -118,7 +118,7 @@ overall swim lane은 job 전체의 bucket score이고, influencer swim lane은 i
 
 Top influencers 목록은 influencer마다 bucket별 최고 score를 모든 detector에 걸쳐 모으고, 합계도 같이 보여 줍니다. 여러 증상에 한꺼번에 등장하는 entity가 위로 올라옵니다.
 
-Anomalies 표는 기본적으로 detector와 entity별로 가장 높은 이상만 보여 줍니다. 전부 보고 싶다면 Interval을 Show all로 바꾸세요.
+탐지기가 여러 개인 작업에서는 [Anomalies 표](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)가 기본적으로 탐지기와 대상별로 심각도가 가장 높은 이상을 보여 줍니다. 같은 대상에서 더 낮은 점수의 이상도 확인하려면 `Interval`을 `Show all`로 바꾸세요.
 
 ![detector 3개짜리 job의 Anomalies 표. Detector 열에 detector_description이 그대로 보여서 어느 detector가 잡았는지 바로 구분됩니다.](../../../../assets/ml-ad/explorer-anomalies.jpg)
 
