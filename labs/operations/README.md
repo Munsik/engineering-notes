@@ -17,6 +17,10 @@
 | [`offline-collect.sh`](offline-collect.sh) | 09. 폐쇄망 점검. 쉘에서 실행하는 GET 수집 스크립트 |
 | [`incident-first-30min.console`](incident-first-30min.console) | 10. 첫 30분 |
 
+## 2026년 12월 20일 · 운영 03
+
+[노드 기동과 메모리 한도](node-exit/README.ko.md)에서 9.6.0 Basic으로 최신 `node-triage.console`의 일곱 요청을 두 번 확인했다. 11월 Hosted 요약이나 12월 18일의 강제 종료 시험과 분리했다.
+
 ## 2026년 12월 20일 · 운영 02
 
 [쓰기 전 활성 사본 수 비교](yellow-write/README.ko.md)는 로컬 9.6.0 Basic에서 두 차례 실행했다. 현재 `red-yellow.console`은 조회만 수행한다. 실행 전에 예시의 인덱스와 샤드 번호, 기본 샤드 여부를 실제 미할당 행에 맞춘다. 아래 11월 기록은 당시 명령 모음의 요약이며 현재 파일의 검증 결과로 사용할 수 없다.

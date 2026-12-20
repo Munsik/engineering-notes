@@ -9,7 +9,6 @@ operations/01-daily-checks.md	C07	E	breaker-check-review.md · Cloud Connect의 
 change/09-security-advisory.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
 change/11-upgrade-95-96.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
 operations/02-red-yellow.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
-operations/03-node-failure-triage.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
 operations/09-offline-diagnostics.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
 operations/10-incident-runbook.md	C07	E	incident-review.md · 자체 관리형 Basic의 File and native authentication을 명시해 기존 비해당 판정을 재검토했다. 구독표와 file realm 문서에 대조했다.
 access/03-audit-log.md	C13	E	감사 요청 및 허용 목록 이벤트 2세트, 시험 계정·입력과 감사 기준은 editorial-103/audit
@@ -65,3 +64,15 @@ operations/08-recoverability.md	C05,C06,C07,C08,C13,C15,C21,C27,C42,C43,C44,C45,
 operations/01-daily-checks.md	C05,C06,C08,C12,C13,C21,C42,C43,C44,C45,C47	E	breaker-check-review.md · 기획 3-1, 두 번의 429 재현과 원본, 힙과 old pool, 샤드 생성 한도와 배치, 배포별 지표 저장·구독 조건을 한영 대조했다. Hosted 실행 요약과 새 증거를 분리했다.
 operations/05-slow-cluster.md	C05,C06,C08,C13,C15,C21,C27,C42,C43,C44,C45,C47	E	search-burst-review.md · 기획 3-5의 병목 분기와 로그 버전을 재검토하고 과거 부하 원본과 새 두 실험을 분리했다. 9.6.0 조회값과 문서가 다른 부분은 소스의 비교식까지 대조했다.
 operations/05-slow-cluster.md	C07	E	search-burst-review.md · 자체 운영 구독표의 Query profiler Basic 열, Basic 노드의 실제 profile 응답과 설정, 과거 평가판 노드의 기본값을 구분했다.
+operations/03-node-failure-triage.md	C05	E	node-exit-review.md · 기획 3-3의 지정 원전과 두 릴리스의 패키지 파일을 다시 읽었다.
+operations/03-node-failure-triage.md	C06	E	node-exit-review.md · 작업 목록의 실험 단계와 자체 운영 Linux 범위, Hosted 제약을 구분했다.
+operations/03-node-failure-triage.md	C08	E	node-exit-review.md · 종료, GC 지연, 프로세스 생존 중 거부의 증거를 구분했다. 원본 없는 Ubuntu 표는 제거했다.
+operations/03-node-failure-triage.md	C15	E	node-exit-review.md · Old 영역의 분모와 순간값, 누계의 비교 구간 및 예외를 명시했다.
+operations/03-node-failure-triage.md	C21	E	node-exit-review.md · 두 언어의 직접 인용 위치를 원전 22개와 저장소 자료 8개에 연결했다.
+operations/03-node-failure-triage.md	C27	E	node-exit-review.md · 동일 입력의 기동 실험과 과거 강제 종료를 다른 단락에 두고 표와 첫 대응을 분리했다.
+operations/03-node-failure-triage.md	C42	E	node-exit-review.md · 종료 단서부터 호스트 점검까지 한영 문장과 수치를 대조했다. GC 지연에서 재시작 효과를 단정하던 문구를 뺐다.
+operations/03-node-failure-triage.md	C43	E	node-exit-review.md · 권장값과 부팅 검사 하한 및 버전별 기본값을 분리하고 차단기 네 종류를 응답 바이트와 대조했다.
+operations/03-node-failure-triage.md	C44	E	node-exit-review.md · 공식 페이지 본문과 Git 객체를 확인했다. 본문 내부 경로는 빌드 결과에서 검사했다.
+operations/03-node-failure-triage.md	C45	E	node-exit-review.md · 과거 종료 네 건, 새 실험 네 건, 셸 두 회차와 Old 영역 두 표본을 각각 검산했다.
+operations/03-node-failure-triage.md	C47	E	node-exit-review.md · 종료 여부부터 묻도록 두 언어를 고치고 오류의 의미와 미확인을 분리해 다시 읽었다.
+operations/03-node-failure-triage.md	C07	E	node-exit-review.md · Basic 실험의 라이선스 응답과 GET 일곱 건을 두 회차에서 확인했다. 권한은 보안이 활성화된 경우의 API 문서를 대조했다.

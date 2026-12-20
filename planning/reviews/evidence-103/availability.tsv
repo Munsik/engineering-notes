@@ -409,3 +409,7 @@ source_id	page_sha256	badges	placement_in_article
 1143	f81f4e4b587547163db8689abee4907f47e81e690f25e98a62a1b5c5e368660d	35	Serverless ga @1,9,11,14,15,17,21,24,27,30,32,34 | Stack ga @2 | Serverless preview @3,5 | Stack preview 9.5+ @4 | Stack preview 9.6+ @6 | Serverless unavailable @7,28 | Stack preview 9.2+ @8 | Stack ga 9.4+ @10,13,16,25 | Stack ga 9.6+ @12,18,35 | Stack ga 9.2-9.5 @19 | Stack ga 9.0-9.1 @20,23 | Stack ga 9.2+ @22 | Stack ga 9.0-9.3 @26 | Self-managed ga @29 | Stack ga 9.1+ @31 | Stack unavailable @33
 1146	cb3347dd20237e178381b580c8c1c82009d0e0355c6d2422fb78e98f5c0b076e	3	Stack ga @1 | Stack ga 9.6+ @2 | Serverless ga @3
 1151	da324cdaa3649e13c4d0ce7d16c536e8f705ba045b3af0c6288e7c5365acfdd1	2	Serverless ga @1 | Stack ga @2
+1163	5287c5a26bc56ec9f7669a5edb4f48b0a8def69fdf9092ee0a019a9b9f480684	3	Stack ga @1 | Stack ga 9.6+ @2 | Stack ga 9.0-9.5 @3
+1164	1923c34653f94568d5d1e40e767e68f773a6cf1cde588100d70d95e7073fa9b6	1	Self-managed ga @1
+1165	526fd906fde4a0b7974cd665a8a35a594b4f6a9c258b9f4ed8aae23518178fc1	1	Self-managed ga @1
+1166	e16442ad25d5866e5f322c4c19d35b89f8fc16114c21c94a432e7e8be3becd29	1	Self-managed ga @1

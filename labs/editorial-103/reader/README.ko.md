@@ -6,7 +6,7 @@
 
 ## 기록과 재현
 
-- [수정 전](before.jsonl)은 [시작 시점의 원고](https://github.com/Munsik/engineering-notes/tree/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/src/content/docs)에 대한 206개 응답이다. [수정 후](after.jsonl)에는 현재 원고의 206개 응답을 모았다. 시작 시점과 비교해 59편에서 입력 116개가 바뀌었고 같은 입력 90개는 기존 답을 재사용했다. 운영 09·10은 직전 원고에서 바뀐 네 문단을 다시 시험했다. 중간 수정본의 답은 제외했다.
+- [수정 전](before.jsonl)은 [시작 시점의 원고](https://github.com/Munsik/engineering-notes/tree/96f74870e018d9a5658c70aa3fb4a738cc7e42ce/src/content/docs)에 대한 206개 응답이다. [수정 후](after.jsonl)에는 현재 원고의 206개 응답을 모았다. 시작 시점과 비교해 60편에서 입력 118개가 바뀌었고 같은 입력 88개는 기존 답을 재사용했다. 운영 03에서 바뀐 한영 핵심 판단을 다시 시험했다. [중간 응답](node-exit-first.jsonl)은 cec307b의 서술형, 단답, 근거 설명 순으로 각 한영 한 쌍씩 보존했다.
 - [재검사](challenge.jsonl)는 첫 검토 이후 선정한 15편에 같은 계열의 다른 가중치를 적용한 30개 응답이다. 전체 원고의 정답률을 추정할 수 없다. [편집 기록](../../../planning/reviews/evidence-103/README.md)에서 오독 사례를 볼 수 있다.
 - Git 이력이 있는 저장소에서 `python3 -B verify.py`를 실행하면 저장한 442개 항목의 입력 해시와 모델 식별자를 확인한다. 정상 종료한 답도 글자 수를 넘기거나 잘못된 조치를 택할 수 있다.
 - Ollama에 기록과 같은 가중치가 있다면 gemma4:latest로 `python3 -B probe.py /tmp/read-new.jsonl`, gemma4:31b로 `python3 -B probe.py /tmp/read-challenge.jsonl --challenge`를 실행한다. 입력 해시를 기준으로 이어서 실행하므로 새 파일 경로를 쓴다. 로컬 API 설정은 온도 0, 시드 37, 문맥 2048, 출력 최대 110토큰이다. 태그가 바뀌거나 같은 가중치에서도 실행 환경에 따라 답이 달라질 수 있다.

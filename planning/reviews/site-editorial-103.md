@@ -119,7 +119,7 @@
 |---|---|---|
 | [한](../../src/content/docs/operations/01-daily-checks.md) · [영](../../src/content/docs/en/operations/01-daily-checks.md) | heap 사용률 한 번으로 당직자를 호출하기 전에 GC 뒤 회복 여부와 서비스 영향을 확인하세요. | Before paging on a heap spike, check recovery after GC and the effect on users. |
 | [한](../../src/content/docs/operations/02-red-yellow.md) · [영](../../src/content/docs/en/operations/02-red-yellow.md) | 미할당 건수만으로는 조회 영향을 알 수 없습니다. 먼저 shard의 종류를 확인하세요. | One unassigned shard is not enough information to predict read failures. |
-| [한](../../src/content/docs/operations/03-node-failure-triage.md) · [영](../../src/content/docs/en/operations/03-node-failure-triage.md) | 노드 장애 조사는 프로세스가 종료된 시각부터 시작하세요. | Anchor a node investigation to the process exit time. |
+| [한](../../src/content/docs/operations/03-node-failure-triage.md) · [영](../../src/content/docs/en/operations/03-node-failure-triage.md) | 노드가 사라지면 먼저 이전 프로세스의 종료 여부와 시각을 확인하세요. | When a node disappears, first establish whether and when the old process exited. |
 | [한](../../src/content/docs/operations/04-disk-full.md) · [영](../../src/content/docs/en/operations/04-disk-full.md) | 디스크가 가득 찼다면 쓰기 차단을 수동으로 풀지 말고 먼저 공간을 확보하세요. | If the disk is full, leave the write block in place while you free space. |
 | [한](../../src/content/docs/operations/05-slow-cluster.md) · [영](../../src/content/docs/en/operations/05-slow-cluster.md) | 요청이 느려진 시간에 검색 대기열이 길어진 노드부터 확인하세요. | Start with the node whose search queue grew during the slowdown. |
 | [한](../../src/content/docs/operations/06-expensive-queries.md) · [영](../../src/content/docs/en/operations/06-expensive-queries.md) | 깊은 페이지 조회와 대규모 집계를 일괄 차단하기 전에 요청별로 병목을 확인하세요. | Check deep pagination and large aggregations separately before imposing a common limit. |

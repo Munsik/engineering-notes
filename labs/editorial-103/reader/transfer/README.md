@@ -6,6 +6,8 @@ These tests look for confusing wording in a single takeaway. No people took part
 
 The original reconstruction reads the [first committed response set](https://github.com/Munsik/engineering-notes/tree/4c48bfe47498a5c2ad25afca83e56d52322d1689/labs/editorial-103/reader/transfer). Four inputs changed in Operations 09 and 10. The new responses agreed with one of four labels in the single-letter test and all four with explanations. The aggregate counts stayed the same.
 
+After we clarified which timestamp to use in Operations 03, only the Korean single-letter answer matched. Current single-letter agreement is 53/103 in Korean and 54/103 in English. Both explanation sets match 103/103. The initial results below remain unchanged.
+
 ## Results on December 20, 2026
 
 | Prompt and evidence | Korean | English |

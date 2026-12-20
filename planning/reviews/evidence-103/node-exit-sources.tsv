@@ -1,0 +1,31 @@
+source_id	method	digest	detail	url
+1155	github-blob	107a3515d4ce209c1594338e4173a0a216bf1b3b	53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5	https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-triage.console
+1156	github-tree	665d920965135469f357077fa260b574ad21d2f7	53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5	https://github.com/Munsik/engineering-notes/tree/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit
+1157	github-blob	6f93af6e002d5b046e403a10baf6f17e8558f5ed	53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5	https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/exit-status.sh
+1158	sha256	8ee879164863498de1715c14d5aea781d9b0a3afd0c1eb02d54b65df7cfc1654	47329 characters	https://docs.oracle.com/en/java/javase/21/troubleshoot/troubleshooting-memory-leaks.html
+389	sha256	6550edd978131a5497e4ba10d98ee3887a67c1d95e31f94807b945f5618dd28c	11642 characters	https://www.elastic.co/docs/reference/elasticsearch/jvm-settings
+20	sha256	4f48a4926b669e650d59a02c59b7f659e484b28ac11484fbe67c1a448c09a6ad	130097 characters	https://docs.kernel.org/admin-guide/cgroup-v2.html
+546	sha256	79b9281981f1a5c46304b85afb6edd6ae60398114d7e63852b85fe2dc60a353e	11291 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/high-jvm-memory-pressure
+851	github-blob	b147b30c4d22e88959518d3e514d207d9719cb4e	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/diagnostics.py
+866	github-blob	53ce8a849efbc27b258b0464c1488c35485a9695	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/exit.json
+1014	github-tree	d9ef08f2bb4ba114c609f997a0ab9a11705a3ae0	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks
+1159	sha256	18fa928fc311126be1f314b3948e4f6b76010a15b9a8e0b9d20cf79cf1760aec	12164 characters	https://docs.docker.com/engine/containers/resource_constraints/
+1160	github-blob	b2656283bf03ae2ef5b191a21a1dde0f91e64389	53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5	https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit/raw/run1.json
+1161	github-blob	9e16c953ebe310ae8dc3cedf082c09b9f22e0bb5	53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5	https://github.com/Munsik/engineering-notes/blob/53e50eed434bb0cca4006ee1f8e9b4f48ce3ced5/labs/operations/node-exit/raw/run2.json
+1162	sha256	e388781fa7df4d147d0d86b53d20c97a28b723a35f01ccf6684a39ae49b55989	3961 characters	https://docs.docker.com/reference/cli/docker/inspect/
+534	sha256	dd79cb52654104482cf185789e667bbbf3f1e2c5c7352f1a5dbdf5e987ec9cae	5228 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/circuit-breaker-errors
+364	sha256	93882db445defa2c46d67e0999597dca45ccedc6b067cd5f342c3f78209a6ac6	10716 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings
+1080	sha256	ac42ec9aac70b26822b6e57a1130edc05fedb177174d6ea04132b3f1e53bfa94	58462 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-stats
+552	sha256	0516cb04114ff5892cb2c6142ec5b127309322f2c0673da6f7361fecedcf77a4	6242 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests
+1163	sha256	5287c5a26bc56ec9f7669a5edb4f48b0a8def69fdf9092ee0a019a9b9f480684	3277 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/indexing-pressure-settings
+1081	sha256	e65805ca0bad206c7dc1355c5ae1c5a04f8bdf919d79567552a620077926e298	20315 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-nodes
+1075	sha256	87e0de1bad72cd5b20763e9708a3b81d43a3e8b7be90d9dfcbb125ddd2988d9c	13371 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-tasks-list
+1078	sha256	2037f3dc8cafe5167757fdc23b4858e2bf24f72b40f04c250d656aabbd832d9d	1762 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-hot-threads
+538	sha256	475f38fbeed81ec7913341517151b31e1bd42adec997270f86cc35a9ef2772b7	7187 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnostic
+175	sha256	135101f554c80adabc95392df2a5db47c1f3105948115e637e4f67e72e39758c	2522 characters	https://www.elastic.co/docs/deploy-manage/deploy/self-managed/important-system-configuration
+1164	sha256	1923c34653f94568d5d1e40e767e68f773a6cf1cde588100d70d95e7073fa9b6	3863 characters	https://www.elastic.co/docs/deploy-manage/deploy/self-managed/setup-configuration-memory
+1076	sha256	f6f5d7c4820a511b796e7c3512a6516fa184f4610c5719014dc68761f274147e	13489 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-info
+1165	sha256	526fd906fde4a0b7974cd665a8a35a594b4f6a9c258b9f4ed8aae23518178fc1	1193 characters	https://www.elastic.co/docs/deploy-manage/deploy/self-managed/file-descriptors
+1166	sha256	e16442ad25d5866e5f322c4c19d35b89f8fc16114c21c94a432e7e8be3becd29	17483 characters	https://www.elastic.co/docs/deploy-manage/deploy/self-managed/bootstrap-checks
+177	sha256	8ff190017d52e45400221bb97d3897242de8bafe69327b7bca7410cc414eba29	3312 characters	https://www.elastic.co/docs/deploy-manage/deploy/self-managed/system-config-tcpretries
+178	sha256	6b9f4525bf51b69f0336a1f1cd966eb73574cb80431013ecc4f8947226fa7485	4371 characters	https://www.elastic.co/docs/deploy-manage/deploy/self-managed/vm-max-map-count
