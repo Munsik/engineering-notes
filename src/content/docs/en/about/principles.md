@@ -1,7 +1,7 @@
 ---
 title: How this site works
 description: Where Engineering Notes articles start, what they contain and how they are written.
-translatedFrom: 11e6224a991fde10736cfcce855fb9a8d7472e69
+translatedFrom: 1b0f1944af45641465083de36b9373b19c68f8e8
 sidebar:
   order: 2
 ---
