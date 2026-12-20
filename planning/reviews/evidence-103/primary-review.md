@@ -1,6 +1,6 @@
 # 12월 20일 추가 원전 대조와 재현 기록
 
-[한국어와 영어 원고](https://github.com/Munsik/engineering-notes/tree/4c18a36e39cab9df1ada740b3c363b6fc7c25d42/src/content/docs) · [검토표](matrix.tsv) · [기존 원전 대조](../sources-103.md) · [증거 원본 목록](records.tsv) · [검산 코드](../../../labs/editorial-103/provenance/records.py)
+[한국어와 영어 원고](https://github.com/Munsik/engineering-notes/tree/19553c9a031c420a6fbbd23872eac9c2022b6836/src/content/docs) · [검토표](matrix.tsv) · [기존 원전 대조](../sources-103.md) · [증거 원본 목록](records.tsv) · [검산 코드](../../../labs/editorial-103/provenance/records.py)
 
 ## 이번에 추가로 확인한 범위
 
@@ -52,3 +52,31 @@
 - [Mandiant 조사](https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion), [미 법무부 발표](https://www.justice.gov/usao-ndca/pr/former-google-engineer-found-guilty-economic-espionage-and-theft-confidential-ai), [OWASP ASI02](https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/)를 사건 사실, 재판에서 제시된 증거, 설계 권고로 각각 읽었다. 첫 시도 성공과 5회 실패는 가정이다. [미리 보기](https://www.elastic.co/docs/solutions/security/detect-and-alert/validate-and-test-rules)와 예약 실행, [경보 억제](https://www.elastic.co/docs/solutions/security/detect-and-alert/alert-suppression)와 전송 차단을 구분했다.
 - [Yang 외 표 4](https://www.usenix.org/system/files/usenixsecurity24-yang-limin.pdf)의 원인 미상 3,422,763건은 23.72%다. [MITRE 자료 2쪽](https://insiderthreat.mitre.org/wp-content/uploads/2024/06/MITREInTResearchSolutions-CyberUAM2023Analyses-24-1647_2024-05-24.pdf)의 5,957,005개와 13개는 행동 순서다. [Doodson 외](https://www.sciencedirect.com/science/article/abs/pii/S0167404826003561)는 공개된 초록과 요점의 154명 및 단독 단서의 한계만 인용했다. [호주 지침](https://www.cyber.gov.au/publication/priority-logs-for-siem-ingestion-practitioner-guidance)은 로그 수집 우선순위를 검토하는 자료다. 세 주소의 자동 수집 실패 이력은 지우지 않았다.
 - 세 사례의 기록과 [인접 원고 대조](../security-editorial-01-36.md), [판정 경로](paths.tsv)를 다시 검토했다. 기존 승인과 별도 금지의 순서를 혼동하면 I5를 놓치므로 양쪽 문단에서 조건을 명시했다. 업무 책임자는 예외 없는 금지 여부를, 분석가는 승인 이력과 수신 시각을 확인해야 한다. 승인 이력 장애만으로 정상이나 위반을 확정하지 않는다. 도구 실행 전 제한은 설계안이며 외부 발송을 시험하지 않았다.
+
+## 검색 10 · 기준을 고정한 재검산
+
+[Agent Builder](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/get-started) · [Workflows](https://www.elastic.co/docs/explore-analyze/workflows) · [모델 지정 방식](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) · [입력 생성기](../../../labs/search/retrieval-layer/corpus.py) · [배포 요청](../../../labs/search/rag-eval/build.py) · [보관 자료](../../../labs/search/rag-eval/results/ech-9.6.0.json)
+
+일반 Agent Builder와 Workflows의 Stack 정식 지원 표시는 각각 9.3과 9.4부터다. AI 단계의 개별 기능과 기본 모델 선택은 버전에 따라 다르다. 이 시험은 Hosted 9.6.0에서 수행했다. `ai.prompt`의 모델 선택에는 최상위 `connector-id`를 쓰며 `ai.agent`에는 `inference-id`도 쓸 수 있다. 기존 재채점 템플릿은 요청한 값을 실행 결과인 것처럼 저장했다. 수정한 두 템플릿과 생성한 요청은 입력값과 단계 출력의 커넥터 ID를 구분한다. 9.6.0에 새 템플릿을 등록하거나 유료 모델을 다시 호출한 결과가 아니다.
+
+[검산](../../../labs/editorial-103/provenance/records.py)은 18개 가상 문서와 65개 절을 재구성해 대조한다. 답이 있는 30문항의 참조는 35개이고 중복을 빼면 30개 절이다. 나머지 6문항은 정답 절이 없다. 시작 설정과 워크플로 요청은 생성기 출력과 대조한다. 배포 시각, 실행 ID 및 모델 응답까지 복원하지 않는다.
+
+아래 표의 단위는 36문항 중 수동 판정과 일치한 문항 수다. 자동·수동 중 한쪽만 부정으로 판정한 문항 수를 36에서 뺀다. 왼쪽에서 오른쪽으로 자동 채점 조건을 바꿨다. 각 행의 수동 라벨은 고정했다.
+
+| 구성 | 수동 라벨 | GPT-5.2 기준 답만 | GPT-5.2 인용문 포함 | Gemini 기준 답만 | Gemini 인용문 포함 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| base | 정답 여부 | 30 | 29 | 21 | 30 |
+| base | 근거 여부 | 29 | 34 | 26 | 35 |
+| flash | 정답 여부 | 35 | 35 | 30 | 34 |
+| flash | 근거 여부 | 34 | 34 | 29 | 35 |
+
+- 원문과 채점 지시가 동시에 달라졌다. 정답 기준에서 GPT-5.2의 base 일치 수는 오히려 한 건 감소했다. 단일 요인 효과나 보편적 개선으로 해석하지 않는다.
+- q17의 요약 한 줄과 문항 ID가 충돌한다. 기준 답만 준 GPT-5.2와 Gemini의 거절 목록에 모두 q17이 있다. 전체 사유는 복원할 수 없다. Sonnet 5는 기준 답만 준 회차의 문항별 판정 자료가 부족해 이 표에서 뺐다.
+- 커넥터별 답변 단계 수는 148+36=184건이고 입력 토큰이 있는 단계 집계는 146건이다. 개별 실행 ID로 두 집단을 대조하지 못해 차이 38건의 원인을 확정하지 않았다. 기존 요약은 수정하지 않았다.
+
+## 검색 11 · 설정과 관측값의 구분
+
+[추적 설정](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces) · [경보 예제](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts) · [대시보드](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/agent-traces-dashboard) · [제공 버전](availability.tsv)의 237~239번
+
+- 9.5.5부터 개별 스페이스의 다음 대화 차례에 적용되는 설정을 확인했다. 기본 제공 도구의 이름과 사용자 정의 도구의 이름, 대화 ID와 사용자 식별 정보, 메시지 본문을 구분했다. ID 하나를 확인하려고 대화 내용 수집을 켤 필요는 없다. 변경 전 기록은 바뀌지 않는다.
+- 대시보드의 성공률은 도구 호출 기록 186개에서 오류 2개를 뺀 184/186이다. 실행 전 인자 오류 두 건이 빠진 이유를 본문에 적었다. 1시간 범위와 1분 간격을 적용한 두 규칙은 각각 첫 다섯 번에 신규 1회와 활성 5회를 남겼다. [당시 집계](../../../labs/search/agent-traces/results/ech-9.6.0.json)와 [재조회](../../../labs/search/agent-traces/results/recheck-9.6.0.json)의 시작과 종료를 비교했다. 수신 횟수를 추론하지 않는다.

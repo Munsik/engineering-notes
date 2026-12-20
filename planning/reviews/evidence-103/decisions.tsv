@@ -41,3 +41,7 @@ operations/06-expensive-queries.md	C15,C27	E	비용 높은 질의의 허용·금
 search/01-query-languages.md	C13	E	두 회차, 일곱 표현과 질의별 순번 677개 직접 비교. 생성 입력과 실행 코드 대조
 search/11-agent-traces.md	C11	E	합성 대화와 실패 유도 시나리오, trace-thresholds의 ES|QL 입력. 유실된 대화별 지연은 제외
 security-detection/01-what-to-detect.md	C06,C07,C15,C27,C31,C32,C33,C41,C45,C47	E	보안 탐지 원전·조건과 두 언어의 예외·단위 재검토. 승인 조건 및 별도 금지 비교, 20개 사례와 네 룰의 ID 대조, 연구 분모 분리
+search/10-rag-evaluation.md	C06	E	공식 Agent Builder 시작 문서 및 Workflows AI 단계와 각 기능 표시, 9.6.0 Hosted 실험 범위를 대조했다. 커넥터 지원을 다른 환경에 확대하지 않는다.
+search/10-rag-evaluation.md	C11	E	corpus.py의 가상 매뉴얼 18개와 65개 절, questions.json의 30+6개 문항과 참조 35건을 확인하고 build.py가 생성한 요청을 대조했다.
+search/10-rag-evaluation.md	C14,C15,C16,C27	E	수동 정답과 인용 근거 라벨의 일치 수, 분모, 불일치 문항, 수집 범위 및 다음 확인 행동을 양쪽 표에서 대조했다. 답변 전문과 일부 회차별 사유가 없음을 명시했다.
+search/11-agent-traces.md	C06,C43	E	공식 추적·알림·대시보드 문서에서 버전, 수집 기본값, 설정별 필드와 적용 시점, 중복 일치, 임계값을 대조했다. 제품 제약과 9.6.0 Hosted에서 관측한 결과를 분리했다.
