@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch node changes and rolling restart checks"
 description: "Before removing a node, check that the remaining nodes can elect a master and take the shards. Verify cluster health between steps."
-translatedFrom: a65894541a539ff63ed92e23aa1bc5f8f1c38e43
+translatedFrom: cdd0a8dbe170c1e89986078de0adfe66ac2f64be
 sidebar:
   label: 07. Cluster configuration
   order: 7
@@ -59,7 +59,7 @@ The table counts unassigned shards in `orders`. The primary remained active in b
 | Send `null` for the `persistent` entry | 1 | 1 | yellow |
 | Restore the original value `all` | 0 | 0 | green |
 
-Both `null` requests succeeded, but the node setting `primaries` took effect again. [Allocation explain](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain) showed `NO` from the `enable` decider on both data nodes. **Keep the next node running at this point.** Only after restoring the original `all` setting did we have two active copies again. [At each step](https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/check.py) the absolute differences between runs were zero for both unassigned shards and document counts. We did not compare recovery speed or test stopping two nodes at once.
+Both `null` requests succeeded, but the node setting `primaries` took effect again. [Allocation explain](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-allocation-explain) showed `NO` from the `enable` decider on both data nodes. **Keep the next node running at this point.** Only after restoring the original `all` setting did we have two active copies again. [At each step](https://github.com/Munsik/engineering-notes/blob/f917294a2260b665ca21bc7ca0129013ee0f20cf/labs/change/allocation-reset/check.py) the absolute differences between runs were zero for both unassigned shards and document counts. Recovery times were not measured, so we cannot tell which run was faster. We did not test stopping two nodes at once.
 
 [Go to the key takeaway](#key-takeaway)
 
