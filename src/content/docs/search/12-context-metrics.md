@@ -1,6 +1,6 @@
 ---
 title: "Recall, MRR, nDCG로 RAG 검색과 모델 입력 평가하기"
-description: "운영 DB 매뉴얼이 1위였는데 왜 답변에는 승인 시간이 빠졌을까요? Elasticsearch 검색 결과로 여섯 가지 지표를 계산하고 모델이 읽을 수 있는 근거를 확인합니다."
+description: "운영 DB 매뉴얼이 1위여도 승인 기한이 적힌 절이 빠질 수 있습니다. Elasticsearch 검색 결과와 모델에 보낸 문단을 여섯 가지 지표로 따로 평가합니다."
 related:
   - search/07-context-assembly
   - search/10-rag-evaluation

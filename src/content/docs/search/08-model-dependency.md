@@ -1,6 +1,6 @@
 ---
 title: "Elasticsearch embedding 모델 교체와 검색 품질 검증"
-description: "차원이 같아도 서로 다른 모델의 벡터를 섞으면 오류 없이 순위가 바뀔 수 있습니다. 새 index에서 문서와 질문의 모델을 맞춘 뒤 검색 결과를 비교하고 alias를 전환합니다."
+description: "질의 모델만 교체하면 차원이 같아도 순위가 달라질 수 있습니다. 새 모델로 문서를 다시 색인하고 같은 질문에서 필수 결과가 밀리면 전환을 보류합니다."
 related:
   - search/06-retrieval-layer
   - search/10-rag-evaluation
