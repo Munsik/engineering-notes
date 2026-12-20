@@ -118,7 +118,7 @@ These come from the important system configuration section of the official docum
 
 - Check the file names and the effective value together. For example, 1048576 in `10-map-count.conf` can be overridden by 262144 in a later `elasticsearch.conf`.
 - The test above ran on Ubuntu 24.04. On other systems, check where `/etc/sysctl.d/99-sysctl.conf` actually points. The [Debian 13 release notes](https://www.debian.org/releases/trixie/release-notes/issues.html#etc-sysctl-conf-is-no-longer-honored) explain the effect of removing this link.
-- On RHEL, check the [link state](https://access.redhat.com/solutions/3726391) and [TuneD’s `reapply_sysctl` setting](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf). The result can depend on whether system settings are reapplied after the profile. This experiment did not reproduce the RHEL boot sequence.
+- [Red Hat’s public question](https://access.redhat.com/solutions/3726391) concerns RHEL 7 without TuneD and a missing or broken `/etc/sysctl.d/99-sysctl.conf` link. Check the link on your host. If TuneD is running, also check whether [`reapply_sysctl`](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf) reloads system settings after the profile takes effect. We did not reproduce the RHEL boot sequence.
 - For the tested package, `/etc/sysctl.d/elasticsearch.conf` overrode the vendor file of the same name. Check the effective value with `sysctl vm.max_map_count` after upgrades and reboots. If it differs, identify which setting was applied last.
 
 Tuning such as THP (transparent huge pages) or glibc malloc arenas is not in the official important system configuration. Do not change these without evidence.

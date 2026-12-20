@@ -162,7 +162,7 @@ With the limited role, the account read one of two documents. Adding unrestricte
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Test department boundaries with the user’s effective roles.**
+**Use a test account with the same effective permissions as the user.**
 
 Another role can grant index access even when a dashboard is hidden in a space. Have the access administrator query an allowed document and an excluded one. If both appear, revisit the role mappings.
 

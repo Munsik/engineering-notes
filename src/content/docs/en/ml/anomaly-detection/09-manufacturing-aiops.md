@@ -176,12 +176,13 @@ emit(Math.round(v * 100.0));
 GET metrics-system.memory-*/_mapping/field/system.memory.actual.used.pct
 ```
 
-- After conversion to integers, changes smaller than one percentage point do not show up in the value. That is enough resolution for utilization anomalies, and small wobbles in the low range are filtered out by [result filters](#result-filters).
+- **A change from 81 to 82 on screen can represent much less than a percentage point.** In [two Elasticsearch 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/rounding), `0.8144` and `0.8145` both rounded to 81 percent from a `double`. With a scaling factor of 1,000, the `scaled_float` doc values were 0.814 and 0.815. They rounded to 81 and 82 even though the inputs differed by only 0.01 percentage points.
+- A larger difference of 0.09 percentage points between 0.8123 and 0.8132 left both at 81. If small changes matter for a machine, retain the original precision for analysis and round only for display. This test did not measure anomaly scores or how many false positives the [result filters](#result-filters) prevent.
 - Metric functions only ignore values that cannot be converted to double, so a `long` runtime field is analyzed as is ([metric functions](https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions)).
 
 ### Influencers and correlation
 
-An influencer is a field that tells you which entity an anomaly is about ([article 01](../01-job-design/#influencers)). Influencer values that contributed to an anomaly are stored in the `influencers` array of the record result ([get records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)). So you can filter on those values in Anomaly Explorer, or put them in a custom URL that jumps straight to Discover or APM ([custom URLs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)).
+An influencer helps identify which entities contributed to an anomaly ([article 01](../01-job-design/#influencers)). Influencer values that contributed to an anomaly are stored in the `influencers` array of the record result ([get records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)). So you can filter on those values in Anomaly Explorer, or put them in a custom URL that jumps straight to Discover or APM ([custom URLs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)).
 
 With log correlation turned on in the APM agent, logs and traces both carry `trace.id` and `transaction.id`. The first decision is which of the two to use as an influencer.
 
@@ -1089,7 +1090,7 @@ FROM logs-mes-*
 
 ### Check whether the same trace.id shows up in several jobs
 
-Influencer results are stored in the results index as field names and values. That lets you check in one query whether a particular trace.id was flagged as a cause in several jobs at the same time. `.ml-anomalies-*` is a system index, so check your read privileges.
+Influencer results are stored in the results index as field names and values. Look for a `trace.id` that appears in several jobs at the same time. Compare the spans in that trace in time order to investigate where the delay began. `.ml-anomalies-*` is a system index, so check your read privileges.
 
 ```json
 GET .ml-anomalies-*/_search

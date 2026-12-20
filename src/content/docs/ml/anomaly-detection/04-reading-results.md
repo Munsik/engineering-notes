@@ -28,7 +28,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다
 | --- | --- | --- |
 | bucket `anomaly_score` | 그 bucket 안의 record들이 얼마나 이상한지를 통계적으로 모아 정규화한 값입니다. detector가 여러 개면 전부 합쳐 하나로 요약합니다. | 전체 요약과 alert. "16:05에 시스템이 평소와 달랐다"를 알려 줍니다. |
 | `record_score` | detector 하나, entity 하나가 얼마나 이상한지를 0~100으로 바꾼 값입니다. `detector_index`, `actual`, `typical`이 함께 남습니다. | 어떤 detector에서 무엇이 얼마나 벗어났는지 볼 때 |
-| `influencer_score` | 그 entity가 이상에 얼마나 기여했는지입니다. 특정 detector에 묶이지 않습니다. | 원인 entity 찾기. detector가 여러 개일 때 특히 쓸모가 많습니다. |
+| `influencer_score` | 그 entity가 이상에 얼마나 기여했는지입니다. 특정 detector에 묶이지 않습니다. | 여러 detector에서 공통으로 조사할 대상을 고를 때. 실제 장애 원인은 요청 기록과 대조합니다. |
 
 Kibana Anomaly Explorer에서 timeline은 bucket score를, influencer swim lane과 Top influencers는 influencer score를, Anomalies 표는 record score를 씁니다.
 그래서 같은 시점인데도 화면마다 숫자가 조금씩 다를 수 있습니다.

@@ -121,7 +121,7 @@ GC가 계속 돌아도 heap이 줄지 않는 상태는 저절로 회복되지 �
 
 - 같은 설정이 여러 파일에 있으면 파일명과 실제 값을 함께 확인하세요. 예를 들어 `10-map-count.conf`에 1048576을 두어도 뒤에 읽는 `elasticsearch.conf`에 262144가 있으면 앞의 값이 바뀝니다.
 - 위 시험은 Ubuntu 24.04에서 했습니다. 다른 배포판에서는 `/etc/sysctl.d/99-sysctl.conf`가 실제로 어디를 가리키는지 확인하세요. [Debian 13 릴리스 노트](https://www.debian.org/releases/trixie/release-notes/issues.html#etc-sysctl-conf-is-no-longer-honored)는 이 링크를 제거한 영향을 설명합니다.
-- RHEL에서는 [링크 상태](https://access.redhat.com/solutions/3726391)와 [TuneD의 `reapply_sysctl` 설정](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf)을 함께 확인하세요. 프로필 적용 뒤 시스템 설정을 다시 읽는지에 따라 결과가 달라질 수 있습니다. 이 실험에서는 RHEL의 부팅 순서를 재현하지 않았습니다.
+- [Red Hat에 공개된 질문](https://access.redhat.com/solutions/3726391)은 TuneD를 쓰지 않는 RHEL 7에서 `/etc/sysctl.d/99-sysctl.conf` 링크가 없거나 끊긴 경우를 다룹니다. 대상 서버에서 링크 상태를 확인하세요. TuneD가 실행 중이면 프로필 적용 후 시스템 설정을 다시 읽는지 [`reapply_sysctl` 설정](https://github.com/redhat-performance/tuned/blob/master/tuned-main.conf)도 확인하세요. 이 실험에서는 RHEL의 부팅 순서를 재현하지 않았습니다.
 - 시험한 패키지에서는 `/etc/sysctl.d/elasticsearch.conf`로 같은 이름의 배포 파일을 대체했습니다. 업그레이드와 재부팅 뒤에는 `sysctl vm.max_map_count`로 실제 값을 확인하고 기대값과 다르면 마지막으로 적용한 설정을 추적하세요.
 
 THP(transparent huge pages), glibc malloc arena 같은 튜닝은 공식 important system configuration에 없습니다. 근거 없이 바꾸지 않습니다.

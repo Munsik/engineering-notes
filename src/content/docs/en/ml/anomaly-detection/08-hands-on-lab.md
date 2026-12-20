@@ -148,7 +148,7 @@ GET _ml/anomaly_detectors/lab-weblogs-advanced/_stats
 GET _ml/anomaly_detectors/lab-weblogs-advanced/results/records
 { "record_score": 50, "exclude_interim": true, "sort": "record_score", "desc": true, "page": { "size": 10 } }
 
-# Influencers: cause entities collected across detectors
+# Use contributing values across detectors to decide where to investigate.
 GET _ml/anomaly_detectors/lab-weblogs-advanced/results/influencers
 { "influencer_score": 50, "sort": "influencer_score", "desc": true, "page": { "size": 10 } }
 

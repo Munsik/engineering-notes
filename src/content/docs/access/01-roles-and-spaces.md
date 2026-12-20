@@ -167,7 +167,7 @@ Kibana 9.x에서 Discover의 feature ID는 `discover_v2`입니다. 9.x 화면에
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**부서별 접근 범위는 실제 사용자의 계정으로 확인하세요.**
+**사용자와 같은 권한을 부여한 테스트 계정으로 부서별 접근 범위를 확인하세요.**
 
 Space에서 dashboard를 숨겨도 다른 role로 같은 index를 읽을 수 있습니다. 권한 담당자는 허용한 문서와 제외한 문서를 각각 조회하고, 둘 다 보이면 role mapping을 다시 검토하세요.
 

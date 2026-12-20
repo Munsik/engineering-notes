@@ -179,12 +179,13 @@ emit(Math.round(v * 100.0));
 GET metrics-system.memory-*/_mapping/field/system.memory.actual.used.pct
 ```
 
-- 정수로 바꾸면 1%p 미만의 변화는 값에 드러나지 않습니다. 사용률 이상 탐지에는 충분한 해상도이고, 낮은 구간의 작은 흔들림은 [결과 필터](#결과-필터)로 거릅니다.
+- **표시가 81에서 82로 바뀌어도 실제 사용률이 1%p 오른 것은 아닙니다.** [Elasticsearch 9.6.0에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/main/labs/editorial-103/rounding). 같은 입력 `0.8144`와 `0.8145`를 `double`에서 정수 백분율로 바꾸면 둘 다 81입니다. 배율이 1,000인 `scaled_float`에서는 문서 값이 각각 0.814와 0.815가 돼 81과 82로 갈렸습니다. 실제 차이는 0.01%p입니다.
+- 0.8123과 0.8132는 차이가 0.09%p로 더 크지만 둘 다 81로 보였습니다. 작은 변화가 중요한 설비라면 원래 정밀도를 유지해 분석하고 화면에서만 반올림하세요. 이 시험으로 [결과 필터](#결과-필터)의 오탐 감소 효과나 이상 점수 변화를 판단할 수는 없습니다.
 - metric function은 double로 바꿀 수 없는 값만 무시하므로, `long` runtime field도 그대로 분석됩니다([metric functions](https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions)).
 
 ### Influencer와 상관 분석
 
-influencer는 "이상이 어느 대상 때문인지"를 알려 주는 field입니다([01장](../01-job-design/#influencer)). 이상에 기여한 influencer 값은 record 결과의 `influencers` 배열에 함께 저장됩니다([get records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)). 그래서 그 값으로 Anomaly Explorer에서 필터를 걸고, custom URL에 넣어 Discover나 APM으로 바로 넘길 수 있습니다([custom URLs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)).
+influencer는 이상에 기여한 대상을 좁혀 보는 필드입니다([01장](../01-job-design/#influencer)). 이상에 기여한 influencer 값은 record 결과의 `influencers` 배열에 함께 저장됩니다([get records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)). 그래서 그 값으로 Anomaly Explorer에서 필터를 걸고, custom URL에 넣어 Discover나 APM으로 바로 넘길 수 있습니다([custom URLs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)).
 
 APM agent의 log correlation을 켜면 로그와 트레이스에 `trace.id`와 `transaction.id`가 같이 남습니다. 둘 중 무엇을 influencer로 쓸지가 첫 결정입니다.
 
@@ -1092,7 +1093,7 @@ FROM logs-mes-*
 
 ### 같은 trace.id가 여러 job에 나왔는지 확인
 
-influencer 결과는 결과 index에 field 이름과 값으로 저장됩니다. 특정 trace.id가 여러 job에서 동시에 원인으로 지목됐는지 한 번에 확인할 수 있습니다. `.ml-anomalies-*`는 시스템 index이므로 조회 권한을 확인하세요.
+influencer 결과는 결과 index에 field 이름과 값으로 저장됩니다. 여러 job에서 같은 시각에 나타난 `trace.id`를 찾아 관련 요청부터 확인하세요. 어느 서비스에서 지연이 시작됐는지는 해당 트레이스의 span을 시간순으로 대조해야 합니다. `.ml-anomalies-*`는 시스템 index이므로 조회 권한을 확인하세요.
 
 ```json
 GET .ml-anomalies-*/_search

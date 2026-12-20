@@ -194,7 +194,7 @@ influencer는 detector에서 쓰지 않은 field여도 됩니다. 다만 datafee
 
 서로 다른 job의 결과를 같은 influencer 값(`trace.id`)으로 이어서 원인을 좇는 설계는 [09장 Influencer와 상관 분석](../09-manufacturing-aiops/#influencer와-상관-분석)에 정리했습니다.
 
-influencer는 특정 값을 가진 데이터를 빼고 다시 평가했을 때 이상이 사라지는지를 보는 식으로 계산됩니다. 그래서 통계적으로 의미 있는 influencer만 결과에 남습니다.
+[Influencer 결과](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results)는 특정 값이 있는 데이터를 빼고 다시 평가해 그 값이 이상에 얼마나 기여했는지 보여 줍니다. 예를 들어 한 호스트의 요청을 빼니 지연이 줄었다면 그 호스트의 요청부터 조사하세요. 요청이 몰렸는지, 그 호스트가 호출한 서비스에서 응답이 늦었는지는 요청 기록을 봐야 구분할 수 있습니다.
 
 ## 판단 기준 요약
 

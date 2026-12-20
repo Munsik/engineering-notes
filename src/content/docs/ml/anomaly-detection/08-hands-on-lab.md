@@ -151,7 +151,7 @@ GET _ml/anomaly_detectors/lab-weblogs-advanced/_stats
 GET _ml/anomaly_detectors/lab-weblogs-advanced/results/records
 { "record_score": 50, "exclude_interim": true, "sort": "record_score", "desc": true, "page": { "size": 10 } }
 
-# influencer: detector를 가로질러 모은 원인 entity
+# 여러 detector에서 이상에 기여한 값을 찾아 조사 대상을 좁힙니다.
 GET _ml/anomaly_detectors/lab-weblogs-advanced/results/influencers
 { "influencer_score": 50, "sort": "influencer_score", "desc": true, "page": { "size": 10 } }
 

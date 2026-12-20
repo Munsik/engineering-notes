@@ -189,7 +189,7 @@ If needed, you can create influencer fields with the datafeed's `runtime_mapping
 
 A design that follows the cause across different jobs by joining their results on a shared influencer value (`trace.id`) is covered in [Influencers and correlation in article 09](../09-manufacturing-aiops/#influencers-and-correlation).
 
-Influencers are calculated by checking whether the anomaly goes away when the data with a given value is removed and the bucket is evaluated again. So only statistically meaningful influencers show up in the results.
+[Influencer results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results) indicate how much a value contributed to an anomaly by reassessing the bucket without the data associated with that value. If excluding one host’s requests reduces the apparent latency spike, start with its requests. Check the request logs to distinguish a surge in traffic from a slow downstream service.
 
 ## Decision guide
 

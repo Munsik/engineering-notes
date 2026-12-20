@@ -25,7 +25,7 @@ The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Host
 | --- | --- | --- |
 | Bucket `anomaly_score` | A statistical, normalized summary of how unusual the records in that bucket are. With several detectors, all of them are combined into one value. | Overall summary and alerting. It tells you "the system was unusual at 16:05". |
 | `record_score` | How unusual one detector and one entity are, on a scale of 0 to 100. Stored with `detector_index`, `actual` and `typical`. | Seeing which detector caught what, and by how much it deviated |
-| `influencer_score` | How much an entity contributed to the anomaly. Not tied to a particular detector. | Finding the entity behind the anomaly. Especially useful with several detectors. |
+| `influencer_score` | How much an entity contributed to the anomaly. Not tied to a particular detector. | Choose which entity to investigate across detectors. Check request logs to establish what caused the incident. |
 
 In Kibana Anomaly Explorer, the timeline uses bucket scores, the influencer swim lanes and Top influencers use influencer scores, and the Anomalies table uses record scores.
 That is why the numbers for the same moment can differ slightly from one panel to another.
