@@ -30,7 +30,7 @@ sidebar:
 | data 노드 제거 | 없음 | 중간. 남은 노드의 디스크 | [노드 추가와 제거](#노드-추가와-제거) |
 | master 후보 노드 교체 | 교체 노드 | 높음. 과반 유지 | [master 후보 노드 교체](#master-후보-노드-교체) |
 | node role 변경 | 그 노드 | 중간 | [node role 변경](#node-role-변경) |
-| TLS 인증서 교체 | 권장 | 높음. 만료 시 통신 단절 | [TLS 인증서 교체](#tls-인증서-교체) |
+| TLS 인증서 교체 | 권장 | 높음. 새 TLS 연결이 실패할 수 있음 | [TLS 인증서 교체](#tls-인증서-교체) |
 | 라이선스 갱신 | 없음 | 만료 시 기능 제한 | [라이선스](#라이선스) |
 | JDK, OS, kernel | 노드마다 | 중간 | [JDK와 OS](#jdk와-os) |
 | plugin | 노드마다 | 버전 불일치 시 노드 시작 실패 | [plugin](#plugin) |
@@ -107,7 +107,7 @@ tier를 새로 만들 때(예: warm 추가)는 노드를 먼저 추가하고, IL
 
 ## TLS 인증서 교체
 
-인증서는 만료일에 바로 문제가 됩니다. 노드 간 transport 인증서가 만료되면 노드가 서로 연결하지 못하고, HTTP 인증서가 만료되면 Kibana, Agent, 애플리케이션이 연결하지 못합니다.
+상대 노드가 만료된 transport 인증서를 거부하면 재시작한 노드가 클러스터에 다시 합류하지 못할 수 있습니다. HTTP 인증서가 만료되면 Kibana, Elastic Agent, 애플리케이션에서 새로 연결할 때 실패할 수 있습니다. [파일을 제자리에서 교체](https://www.elastic.co/docs/deploy-manage/security/updating-certificates)해도 기존 연결은 유지됩니다. 교체가 끝나면 영향을 받는 경로마다 새 연결을 맺어 확인하세요.
 
 만료일은 API로 미리 봅니다. 결과의 `expiry`를 정기 점검이나 alert에 넣어 두면 만료 전에 알 수 있습니다. 응답이 배열이라 `filter_path`에는 `*.` 없이 필드 이름만 씁니다. `*.path`처럼 쓰면 빈 응답이 옵니다(9.5.5 lab 실행 결과).
 
@@ -125,13 +125,13 @@ GET _ssl/certificates?filter_path=path,subject_dn,expiry
 | keystore 비밀번호도 바뀜 | 비밀번호가 secure settings에 있으므로 rolling restart가 필요합니다. 재시작 전에 파일을 다시 읽지 않도록 새 keystore는 다른 파일 이름으로 둡니다 |
 | CA 변경 | 새 CA를 먼저 모든 노드와 client의 신뢰 목록에 추가하고, 그다음 인증서를 바꾸고, 마지막에 이전 CA를 신뢰 목록에서 뺍니다. 단계마다 rolling restart가 필요합니다 |
 
-`GET _ssl/certificates`는 요청을 받은 노드가 읽은 인증서를 돌려줍니다. lab에서 같은 요청을 두 번 보내자 서로 다른 노드의 인증서가 나왔습니다. 그래서 모든 노드를 보려면 노드마다 직접 요청해야 합니다. 이 API는 분기 점검에서 노드별 인증서 만료일을 모을 때, 인증서 파일을 바꾼 뒤 Elasticsearch가 새 파일을 실제로 읽었는지 볼 때, 노드마다 다른 인증서가 들어가 있지 않은지 확인할 때 씁니다. 교체 뒤에는 이 API로 새 인증서가 읽혔는지 확인합니다([Same CA](https://www.elastic.co/docs/deploy-manage/security/same-ca), [Different CA](https://www.elastic.co/docs/deploy-manage/security/different-ca)).
+실험에서 [`GET _ssl/certificates`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates)를 두 번 호출하자 서로 다른 노드의 인증서가 나왔습니다. 노드에 직접 접근할 수 있다면 각 노드에서 쓰기로 한 인증서와 대조하세요. 키 저장소에 있지만 사용하지 않는 인증서가 포함되기도 하고 Java의 기본 SSL 환경에서 읽은 인증서는 빠질 수 있습니다. 클라이언트가 새로 연결할 때 받는 인증서도 확인하세요. 교체 절차는 [기존 CA 유지](https://www.elastic.co/docs/deploy-manage/security/same-ca)와 [CA 변경](https://www.elastic.co/docs/deploy-manage/security/different-ca)에 따라 다릅니다.
 
 Elasticsearch 인증서만 보면 안 됩니다. Kibana의 Elasticsearch 연결 설정, Fleet Server와 Agent, Logstash output, Beats, 애플리케이션의 신뢰 설정이 모두 같은 CA 변경의 영향을 받습니다. CA를 바꾸는 작업은 client 목록부터 만듭니다.
 
 ## 라이선스
 
-self-managed에서는 라이선스 만료일을 직접 관리합니다. 만료되면 구독 등급에 묶인 기능이 제한됩니다. 만료일은 `GET _license`의 `expiry_date`로 보고, 30일 전쯤 알림을 둡니다. 갱신한 라이선스는 `PUT _license`로 적용하고, 적용 직후 `GET _license`의 `status`와 `type`을 확인합니다. 만료 때 기능별로 정확히 어떤 동작이 제한되는지는 [subscription 페이지](https://www.elastic.co/subscriptions)와 라이선스 관리 문서에서 확인합니다.
+직접 운영하는 클러스터에서는 [`GET _license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get) 결과에 `expiry_date`가 있으면 만료일을 확인합니다. 여기서는 약 30일 전에 알림을 받도록 합니다. [`PUT _license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-post)로 갱신하기 전에 [등급별 기능](https://www.elastic.co/subscriptions)을 대조하세요. 응답에서 더 이상 사용할 수 없는 기능을 안내하면 영향과 승인 여부를 검토한 후에만 `acknowledge=true`로 다시 요청합니다. 적용 뒤에는 `GET _license`의 `status`와 `type`을 확인하세요.
 
 ## JDK와 OS
 
@@ -160,7 +160,7 @@ API로 바꾸는 cluster settings는 바로 반영됩니다. 변경 관리에서
 role, role mapping, API key, service account token은 바꾸는 즉시 반영됩니다. 잘못 바꾸면 사용자와 수집기가 바로 권한을 잃습니다.
 
 - role을 바꾸기 전에 그 role을 쓰는 사용자, role mapping, API key를 찾습니다. REST API key는 만든 사람의 그 시점 권한을 기준으로 동작합니다([Create an API key](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key)). 만든 사람의 role을 바꿔도 이미 만든 key의 권한은 그대로이므로, 권한을 줄이려면 key를 다시 만들어야 합니다. Kibana가 rule과 workflow용으로 만든 key도 같습니다([보안과 접근 통제 04](../../access/04-api-keys/#담당자가-바뀔-때)).
-- API key의 만료를 정기적으로 봅니다. 수집기와 자동화가 쓰는 key가 만료되면 적재나 배포가 경고 없이 멈춥니다.
+- API 키의 만료일을 확인하세요. 교체 후에는 수집기와 배포 작업의 로그에서 인증 실패가 발생했는지 확인하세요.
 
 ```console
 GET _security/api_key?active_only=true&filter_path=api_keys.name,api_keys.expiration,api_keys.username

@@ -93,14 +93,14 @@ GET */_ilm/explain?only_errors=true
 
 - 디스크 증가 추세로 언제 85%에 닿을지 계산합니다.
 - 사용 중인 버전의 known issue와 보안 공지를 확인합니다([Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)). 예를 들어 9.5.0에서 9.5.2에는 디스크와 recovery에 영향을 주는 known issue가 있어 9.5.3 이상으로 올리라고 권합니다([04](../04-disk-full/#디스크가-이유-없이-늘-때)).
-- 인증서와 라이선스 만료일을 확인합니다. TLS 인증서가 만료되면 노드 사이 연결과 클라이언트 연결이 한꺼번에 끊깁니다. `GET _ssl/certificates`는 노드가 읽은 인증서마다 만료 시각(`expiry`)을 돌려주고([SSL certificate API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates)), `GET _license`는 라이선스 만료 시각을 돌려줍니다. 만료 한두 달 전에 교체 일정을 잡습니다.
+- [인증서 목록](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ssl-certificates)의 만료일을 실제 사용하는 인증서와 대조하세요. [인증서 교체](https://www.elastic.co/docs/deploy-manage/security/updating-certificates) 뒤에는 노드 사이와 클라이언트에서 각각 새로 연결해 보세요. 기존 연결이 유지돼 문제를 놓칠 수 있습니다. 라이선스는 [`GET _license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get)로 따로 확인합니다. 시작 직후 404가 나오면 잠시 기다렸다가 다시 조회하세요. 여기서는 한두 달 전에 갱신 일정을 잡습니다.
 - 복원 연습을 합니다. snapshot이 있어도 복원해 본 적이 없으면 장애 때 시간을 잃습니다.
 
 ## 모니터링 도구
 
 | 도구 | 특징 |
 | --- | --- |
-| AutoOps | 클러스터 지표를 분석해 문제와 권장 조치를 보여 줌. ECH와 Serverless는 지원 region에서 자동으로 켜짐. ECH는 서울 region(AWS ap-northeast-2, GCP asia-northeast3)도 지원([AutoOps regions](https://www.elastic.co/docs/deploy-manage/monitor/autoops/ec-autoops-regions)). self-managed, ECE, ECK는 Cloud Connect로 연결하고 모든 self-managed license에서 무료([AutoOps for self-managed clusters](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-as-cloud-connected)). 이때 지표가 저장되는 region에 서울은 없고, 가까운 곳은 도쿄와 싱가포르([metrics storage locations](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-metrics-storage-locations)). 지표가 국외에 저장되므로 반출 심의 대상인지 먼저 확인 |
+| AutoOps | [Hosted와 Serverless](https://www.elastic.co/docs/deploy-manage/monitor/autoops/ec-autoops-regions)는 지원 리전에서 자동으로 활성화됩니다. Hosted는 AWS와 GCP 서울 리전을 지원합니다. 자체 구축, ECE, ECK에서는 [Cloud Connect](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-as-cloud-connected)로 연결하며 모든 자체 구축 라이선스에서 추가 요금 없이 AutoOps를 쓸 수 있습니다. 이때는 [지표 저장 리전](https://www.elastic.co/docs/deploy-manage/monitor/autoops/cc-autoops-metrics-storage-locations)을 별도로 선택합니다. AWS의 도쿄와 싱가포르는 목록에 있지만 서울은 없습니다. 연결 전에 국외 전송 관련 내부 기준을 확인하세요. |
 | Stack Monitoring | 별도 monitoring 클러스터로 지표를 모아 Kibana에서 봄. 알림 규칙 기본 제공 |
 | health report + 자체 스크립트 | 외부 연결이 없는 환경에서 최소한의 상태 점검 |
 
