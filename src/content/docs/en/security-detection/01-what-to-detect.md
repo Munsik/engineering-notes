@@ -1,7 +1,7 @@
 ---
 title: "What should we detect? Designing SIEM use cases"
 description: "For suspected data loss, compare approved recipients with actual deliveries. Count false alarms and missed losses in the same simulated transfers."
-translatedFrom: dc1315a60b6ccb554ac97d5e5a2aeec546ab94f7
+translatedFrom: 852d4feb99ebeda2b95811f5ec49ceb0ce316bfb
 head:
   - tag: script
     attrs:
@@ -40,7 +40,7 @@ These are synthetic examples. The checks run in your browser. The Kibana Query L
 
 The analyst needs the sending account, the type of data, the destination and the outcome. If the workflow allows exceptions, add the approval history.
 
-Write the hypothesis as a prediction you can test. If someone transfers a customer statement to a personal account, the classification and destination logs should identify that file even for a single record. Try the same file in the approved corporate account. If both transfers trigger, you may be matching the cloud domain instead of the account.
+In an isolated test, use a file with one fictional transaction. Change only the recipient, from an approved corporate account to a personal one. If both transfers trigger an alert, the rule may be matching the cloud domain alone.
 
 When several rules compete for the first slot, ask which one covers a serious gap that people can still act on. If both staff and agents send through a single export service, compare approvals there first. If a personal browser can bypass the service, verify endpoint coverage before claiming both paths are covered.
 
@@ -65,7 +65,7 @@ If an upload takes seconds, an analyst has little chance to prevent the first ex
 
 ## Consider both the asset and the access path
 
-Most teams rank the customer database above a contractor's workstation. What if that workstation reaches an administration server that can export customer records?
+Suppose you rank the customer database above a contractor's workstation. Where would you put the first alert if that workstation can reach an administration server with export rights?
 
 | Observation | Interpretation and response |
 | --- | --- |
@@ -96,7 +96,7 @@ Distinguish the administrator making a grant from the account receiving it. Link
 
 ### Read permission does not establish permission to transfer
 
-An employee may download a file while helping a customer and still lack permission to move it to a personal account. [Trial evidence published by the US Department of Justice](https://www.justice.gov/usao-ndca/pr/former-google-engineer-found-guilty-economic-espionage-and-theft-confidential-ai) describes confidential files uploaded to a personal cloud account during employment.
+An employee may download a file while helping a customer and still lack permission to move it to a personal account. [The US Department of Justice summary of trial evidence](https://www.justice.gov/usao-ndca/pr/former-google-engineer-found-guilty-economic-espionage-and-theft-confidential-ai) describes confidential files uploaded to a personal cloud account during employment.
 
 Name the alert “Customer data uploaded to personal cloud storage.” A compromised account or an honest mistake could explain the action. Check for other transfers of the same file and external sharing links before drawing conclusions about intent.
 
@@ -104,7 +104,7 @@ Name the alert “Customer data uploaded to personal cloud storage.” A comprom
 
 An agent asked to summarize last month's transactions writes a report and emails it. The user has permission to send mail and the API works as designed. Did the user delegate sending on this particular job?
 
-A summary-only task recorded by the workflow can be enforced before the send tool runs. [OWASP ASI02](https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/) recommends least privilege per tool and approval before consequential actions. Link the task and tool call IDs to the message ID in the mail system. Distinguish API acceptance from completed external delivery.
+If the workflow records the assignment as summary only, have it block the send request before the tool runs. [OWASP ASI02](https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/) recommends least privilege per tool and approval before consequential actions. Link the task and tool call IDs to the message ID in the mail system. Distinguish API acceptance from completed external delivery.
 
 Reading an external document immediately before sending is insufficient evidence of indirect prompt injection. Investigate what the document instructed and whether those instructions influenced the tool call.
 
@@ -151,7 +151,9 @@ Start with a completed upload to a prohibited destination. Change only the outco
 
 ### One transfer, two attempts
 
-Suppose the first attempt was blocked. Three minutes later the same file reached the same account. If [alert suppression](https://www.elastic.co/docs/solutions/security/detect-and-alert/alert-suppression) groups by user and filename alone, the success may never produce a separate alert. Separate denials and successes into different rules or include outcome in the grouping fields. The [self-managed](https://www.elastic.co/subscriptions) and [Hosted](https://www.elastic.co/subscriptions/cloud) tables list detection alert suppression under Platinum and Enterprise. For entity risk scoring, the tables list Platinum and Enterprise on self-managed deployments and Enterprise on Hosted. Check your subscription and user privileges separately.
+The first upload was blocked. Three minutes later the same user successfully uploaded the same file to the same account. Suppose both attempts match one rule within the same [alert suppression window](https://www.elastic.co/docs/solutions/security/detect-and-alert/alert-suppression). Grouping by user and filename alone can leave the success without a separate alert. The source event is still available. Use separate rules for denials and successes or include the outcome in the grouping fields. The immediate investigation rule in the appendix matches only completed transfers, so it skips the initial denial.
+
+The [self-managed](https://www.elastic.co/subscriptions) and [Hosted](https://www.elastic.co/subscriptions/cloud) tables list detection alert suppression under Platinum and Enterprise. For entity risk scoring, they list Platinum and Enterprise on self-managed deployments and Enterprise on Hosted. Only existing customers can renew or expand self-managed Platinum subscriptions. Check your subscription and user privileges separately.
 
 | Event time | Attempt | Treatment |
 | --- | --- | --- |
@@ -166,7 +168,7 @@ Use a stable transfer ID for the investigation and a separate attempt ID for eac
 
 We tested 20 synthetic cases. Ten placed data under unauthorized control, seven were authorized deliveries and three were blocked. The target was immediate investigation of a realized loss. A rule for blocked attempts would use a different ground truth.
 
-A true positive (TP) is a loss that triggered an alert. A false positive (FP) is an alert without a loss. A false negative (FN) is a missed loss. In the exercise, a true negative (TN) means there was neither a loss nor an alert.
+Only an immediate investigation counts as an alert for scoring. A loss with an alert is a true positive (TP). An alert without a loss is a false positive (FP). A loss without an immediate alert is a false negative (FN), even if it went to the review queue. A case with neither a loss nor an alert is a true negative (TN).
 
 ### Exercise 2. Inspect the cases that changed
 
@@ -185,7 +187,7 @@ Start with approval mismatch. Predict what happens to false positives and misses
 
 Compare rows four and five. Requiring a read before the transfer seemed likely to reduce false positives. The false positive remained and four detections disappeared. Two reads occurred 30 minutes earlier, one was missing and one belonged to a different transaction. Keep the prior read as context for investigators and leave it out of the trigger in this case.
 
-The last rule still missed two cases. A missing receipt sent one to review. In the other, an attacker already controlled the accounting firm's account. Sender logs looked identical to a legitimate delivery. The next evidence has to come from recipient-side sign-ins and file access.
+The last rule still missed two cases. A missing receipt sent one to review. In the other, an attacker already controlled the accounting firm's account. All sender-side fields used in the exercise were identical for this case (E5) and an authorized delivery (E7). The next evidence has to come from recipient-side sign-ins and file access.
 
 The false positive I4 is worth investigating too. The export was authorized, but the SIEM still had the old approval. Do not exempt the audit team to silence it. Check the approval version and replication lag. If the snapshot cannot be trusted, route it to review until the history is reconciled.
 
@@ -243,7 +245,7 @@ A reliable negative lookup showing no valid approval counts as a mismatch. A fai
 
 Set `result` to `unknown` after the receipt deadline or when delivery and denial logs conflict. Neither query detects a missing document. Reconcile the export ledger with indexed transfer and attempt IDs.
 
-Consider an [correlation rule in Event Query Language (EQL)](https://www.elastic.co/docs/solutions/security/detect-and-alert/eql) when order matters, such as an export starting after a grant in the same session. [Asset criticality](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/asset-criticality) and [entity risk scoring](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/entity-risk-scoring) inform triage. Set [rule severity](https://www.elastic.co/docs/solutions/security/detect-and-alert/common-rule-settings) and document response and escalation criteria in the [investigation guide](https://www.elastic.co/docs/solutions/security/detect-and-alert/write-investigation-guides).
+Consider a [correlation rule in Event Query Language (EQL)](https://www.elastic.co/docs/solutions/security/detect-and-alert/eql) when order matters, such as an export starting after a grant in the same session. [Asset criticality](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/asset-criticality) and [entity risk scoring](https://www.elastic.co/docs/solutions/security/advanced-entity-analytics/entity-risk-scoring) inform triage. Set [rule severity](https://www.elastic.co/docs/solutions/security/detect-and-alert/common-rule-settings) and document response and escalation criteria in the [investigation guide](https://www.elastic.co/docs/solutions/security/detect-and-alert/write-investigation-guides).
 
 Use [rule preview](https://www.elastic.co/docs/solutions/security/detect-and-alert/validate-and-test-rules) across month-end and audit periods to estimate alert volume. Preview creates no alerts. The scheduled rules in the test below did create alerts. Review [execution history and gaps](https://www.elastic.co/docs/solutions/security/detect-and-alert/monitor-rule-executions) and measure time from alert to intervention separately.
 
@@ -251,15 +253,19 @@ Use [rule preview](https://www.elastic.co/docs/solutions/security/detect-and-ale
 
 We ran the test on a self-managed Elastic Security 9.6.0 cluster with a [trial license](https://github.com/Munsik/engineering-notes/blob/1385ae12791d482b78b8d7897335cc45baf6816e/labs/field-validation/lab.py). We did not repeat it on Elastic Cloud Hosted or with another subscription tier.
 
-We loaded the same 20 synthetic cases into two fresh indices. Both KQL searches matched the source IDs of alerts from one-minute Custom query rules in both runs. Nine cases needed immediate investigation and two needed review (E6 and A6). The ban on personal destinations put I5 in the immediate queue even though the approval lookup failed. [Compare the two policies](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/trials.md). Without the unconditional ban, I5 stays in the review queue.
+In each of two runs we loaded the same 20 synthetic cases into separate indices for the KQL searches and the scheduled rules. The rules searched the preceding 15 minutes once a minute. That window governs which documents the rule searches. Neither query requires a file read within 15 minutes before a transfer.
 
-Against ten labeled losses, immediate investigation had precision 8/9 (88.9%) and recall 8/10 (80%). For low precision inspect authorized cases. For low recall check missing receipts and the unresolved queue. Repeating the same 20 cases cannot estimate production detection rates. We precomputed approval matching and performed no external transfers or blocking.
+The proposed response plan rates an immediate investigation as High. In the test, all four rules used `low` severity and a risk score of 21. We configured neither notifications nor suppression. Comparing source IDs tells us nothing about notification latency or how the system would group retries.
+
+In both runs the source IDs from the searches and the scheduled alerts matched. Nine cases needed immediate investigation and two went to review (E6 and A6). Under the [approval-only policy](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/trials.md), I5 went to review because the approval lookup failed. The scheduled rules also applied a blanket ban on personal storage. Confirmed delivery to a personal account moved I5 to immediate investigation.
+
+Eight of the nine immediate alerts corresponded to a labeled loss, giving precision of 8/9 (88.9%). Those alerts caught eight of the ten losses, giving recall of 8/10 (80%). For low precision inspect authorized cases. For low recall check missing receipts and the unresolved queue. Repeating the same 20 cases cannot estimate production detection rates. We precomputed approval matching and performed no external transfers or blocking.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [kql1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/kql1.json) · [kql2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/kql2.json) · [siem.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/siem.json)
 
 ## Appendix 2. ATT&CK mapping and research
 
-Use ATT&CK to identify overlooked actions during design and record what tests actually verified. These examples reflect the [v18 changes to Detection Strategies and Analytics](https://attack.mitre.org/resources/updates/updates-october-2025/) and use [v20.1](https://attack.mitre.org/resources/versions/).
+Use ATT&CK to identify overlooked actions during design and record what tests actually verified. These examples reflect the [v18 changes to Detection Strategies and Analytics](https://attack.mitre.org/resources/updates/updates-october-2025/) and use [v20.1](https://attack.mitre.org/resources/versions/). The questions are our own. We tested only the scenarios described above.
 
 | Technique and strategy | Validation question |
 | --- | --- |
@@ -270,8 +276,8 @@ Use ATT&CK to identify overlooked actions during design and record what tests ac
 
 ### Selected sources
 
-- **Assets and paths.** [NIST CSF 2.0 ID.AM-05](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), [SP 800-61 Rev. 3 DE.AE-03 and 04](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf) and [ASD's joint SIEM logging guidance](https://www.cyber.gov.au/publication/priority-logs-for-siem-ingestion-practitioner-guidance). [Zhang et al., IEEE CSF 2025](https://hxnguyen.github.io/files/Rethinking_Attack_Path_Management_A_New_Metric_for_Choke_Points_in_Attack_Graphs_CSF_2025.pdf) studied shortcomings of shortest-path choke points in AD graphs. The paper does not derive a live alert score.
-- **Alert interpretation.** [Yang et al., USENIX Security 2024, Table 4](https://www.usenix.org/system/files/usenixsecurity24-yang-limin.pdf) left 23.72% of roughly 14.43 million alerts at one SOC unresolved. They kept unknowns distinct from false positives. [Virkud et al., at the same conference](https://www.usenix.org/conference/usenixsecurity24/presentation/virkud) showed that rules sharing ATT&CK labels may cover different threats.
+- **Assets and paths.** [NIST CSF 2.0 ID.AM-05](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), [SP 800-61 Rev. 3 DE.AE-03 and 04](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf) and [ASD's joint SIEM logging guidance](https://www.cyber.gov.au/publication/priority-logs-for-siem-ingestion-practitioner-guidance). [Zhang et al., IEEE CSF 2025](https://hxnguyen.github.io/files/Rethinking_Attack_Path_Management_A_New_Metric_for_Choke_Points_in_Attack_Graphs_CSF_2025.pdf) studied shortcomings of shortest-path choke points in Active Directory graphs. The paper does not derive a live alert score.
+- **Alert interpretation.** [Yang et al., USENIX Security 2024, Table 4](https://www.usenix.org/system/files/usenixsecurity24-yang-limin.pdf) classified 3,422,763 of 14,429,534 alerts (23.72%) at one security operations center as unknown. They kept unknowns distinct from false positives. [Virkud et al., at the same conference](https://www.usenix.org/conference/usenixsecurity24/presentation/virkud) showed that rules sharing ATT&CK labels may cover different threats.
 - **Insider data loss.** [MITRE](https://insiderthreat.mitre.org/wp-content/uploads/2024/06/MITREInTResearchSolutions-CyberUAM2023Analyses-24-1647_2024-05-24.pdf) identified 13 potentially useful sequences among 5,957,005 candidates. The denominator counts sequences. It cannot establish the fraction of people or incidents a detector would find. [A 154-employee experiment by Doodson et al.](https://www.sciencedirect.com/science/article/abs/pii/S0167404826003561) assigned participants tasks with benign or malicious intent. Most exfiltration and evasion techniques were weak indicators of intent on their own. Keep the 154 participants separate from the sequence count above. We used the public abstract ahead of the January 2027 issue.
 - **AI agents.** [OpenAI's Atlas test](https://openai.com/index/hardening-atlas-against-prompt-injection/), [AgentDojo](https://papers.neurips.cc/paper_files/paper/2024/file/97091a5177d8dc64b1da8bf3e1f6fb54-Paper-Datasets_and_Benchmarks_Track.pdf) and [SecFid](https://proceedings.mlr.press/v306/hermon26a.html) inform tests of safe task completion. An agent translating a forwarding instruction should translate the text faithfully without sending the message.
 - **Further reading.** [Practical Purple Teaming, chapter 3](https://nostarch.com/download/PracticalPurpleTeaming_chapter3.pdf) provides background on testing individual actions. Check the synthetic inputs and run records for the results of this exercise.
