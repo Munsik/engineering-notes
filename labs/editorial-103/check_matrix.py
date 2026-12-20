@@ -37,6 +37,27 @@ def main():
                          (HERE / "reader" / (name + ".jsonl")).read_text().splitlines()]
     matrix = table("matrix")
     ensure(len(matrix) == 103 and len(locations) == 206, "Incomplete review")
+    technical = table("technical")
+    security = table("paths")
+    ensure([r["slug"] for r in technical+security] == [r["slug"] for r in matrix],
+           "Missing or reordered article findings")
+    for entry in technical:
+        for col in ("reproduction", "record_or_procedure"):
+            path = (coverage.BASE / entry[col]).resolve()
+            ensure(path.is_relative_to(coverage.BASE / "labs") and path.exists(), entry[col])
+        ensure(entry["editorial_finding"].strip(), entry["slug"])
+    markers = table("availability")
+    expected = {k for k, u in sources.items()
+                if u.startswith("https://www.elastic.co/docs/") and "/docs/api/" not in u}
+    ensure(len(expected) == len(markers) and {r["source_id"] for r in markers} == expected,
+           "Official documentation inventory")
+    for entry in markers:
+        ensure(re.fullmatch("[0-9a-f]{64}",entry["page_sha256"]),entry["source_id"])
+        positions = [int(v) for part in entry["placement_in_article"].split(" | ") if part
+                     for v in part.rsplit("@",1)[1].split(",")]
+        ensure(sorted(positions)==list(range(1, int(entry["badges"])+1)),entry["source_id"])
+    print(len(markers), "release pages,", sum(int(r["badges"]) for r in markers), "badges")
+
     for i, ((row, pair), review) in enumerate(zip(coverage.inspect(), matrix, strict=True)):
         slug = row[0]
         ensure([review[k] for k in coverage.COLUMNS] == list(map(str, row)), (slug, "reopen review"))

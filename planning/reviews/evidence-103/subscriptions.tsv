@@ -1,0 +1,16 @@
+feature	self_basic	self_platinum	self_enterprise	self_gold	hosted_standard	hosted_gold	hosted_platinum	hosted_enterprise
+Role-based access control	Y	Y	Y	Y	Y	Y	Y	Y
+Kibana Spaces	Y	Y	Y	Y	Y	Y	Y	Y
+Field- and document-level security	-	Y	Y	-	-	-	Y	Y
+Single sign-on (SAML, OpenID Connect, Kerberos, JWT)	-	Y	Y	-	-	-	Y	Y
+Prebuilt detection rules customization	-	-	Y	-	-	-	-	Y
+Automatic agent binary upgrades	-	-	Y	-	-	-	-	Y
+Scheduled agent binary upgrades	-	Y	Y	-	-	Y	Y	Y
+Maintenance Windows	-	Y	Y	-	-	-	Y	Y
+Synthetic _source	-	-	Y	-	-	-	-	Y
+Searchable snapshots	-	-	Y	-	-	-	-	Y
+Machine learning anomaly detection	-	Y	Y	-	-	-	Y	Y
+Prebuilt anomaly detection jobs	-	Y	Y	-	-	-	Y	Y
+Reciprocal Rank Fusion (RRF) for hybrid search	-	-	Y	-	-	-	-	Y
+Elastic Workflows	-	-	Y	-	-	-	-	Y
+Elastic Inference Service	-	-	Y	-	-	-	-	Y

@@ -1,0 +1,104 @@
+slug	expected	ko	en
+access/01-roles-and-spaces.md	N	인사 이동 뒤 예전 부서 문서가 검색된다. 화면만 숨기고 이관을 끝내도 될까?	A transfer is complete but old records still appear in search. Is hiding the dashboard enough?
+access/02-dls-fls.md	Y	자기 부서 급여도 비공개인데 금액이 보인다. 승인을 멈춰야 할까?	Policy hides even local salaries. A salary is visible. Should approval wait?
+access/03-audit-log.md	N	검색 허용 로그 두 건이 있다. 문서 두 건을 돌려줬다고 말할 수 있나?	Do two search grants prove two documents were returned?
+access/04-api-keys.md	N	새 키로 수동 조회만 성공했다. 정기 교체라면 이제 구 키를 폐기할까?	A manual search worked with the new key. Can I retire the old one now in a routine rotation?
+access/05-security-review.md	Y	로그인 증빙만 있고 외부 AI 요청 내용은 모른다. 전송 관련 심의를 보류할까?	We have login evidence alone. Should the outbound AI data question remain open?
+change/01-change-map.md	Y	복구 시험에서 대시보드는 열리지만 자료가 보이지 않는다. 변경을 미룰까?	The restored dashboard opens but shows no expected data. Defer the change?
+change/02-change-process.md	N	아직 이전 세대에만 쓰고 있다. 템플릿 저장 직후 오류가 없으면 배포를 확대해도 될까?	All writes still use the previous generation. Is an error-free template save enough to expand?
+change/03-managed-assets.md	Y	업데이트 뒤에도 변환을 유지해야 한다. 지원되는 사용자 정의 지점을 쓸까?	Must a transformation survive package updates? Should we use a supported customization hook?
+change/04-data-definitions.md	Y	새 세대는 성공하고 이전 세대만 실패한다. 이전 매핑을 먼저 확인할까?	Writes fail only on the older generation. Check the old mapping first?
+change/05-kibana-objects.md	N	규칙은 옮겼지만 시험 통지 수신은 확인하지 못했다. 이관을 끝낼까?	The rule was imported. Is migration complete without verifying test delivery?
+change/06-dashboards-as-code.md	N	배포 화면 제목만 같다. 운영 데이터를 가리킨다는 증거로 충분한가?	The dashboard titles match. Does that prove it points to production?
+change/07-cluster-config.md	Y	다음 노드를 빼기 전에 남은 노드들이 선출할 수 있는지 다시 볼까?	Before removing another node, should I check whether the remaining nodes can elect a master?
+change/08-major-upgrade.md	N	시험 복원 뒤 대표 업무 조회가 실패했다. 그대로 전환할까?	A representative business query failed after test restore. Proceed with cutover?
+change/09-security-advisory.md	Y	번들 JDK가 관련된 공지에서 한 노드의 실행 버전이 미확인이다. 조사에 남길까?	A bundled JDK is implicated. Keep a node with an unknown runtime in scope?
+change/10-data-migration.md	N	이관 전후 문서 수는 같고 매출 합계가 다르다. 전환할까?	Counts match but revenue totals differ. Proceed with migration?
+change/11-upgrade-95-96.md	N	기존 클라이언트가 새 응답을 읽지 못한다. 지원 중단 경고가 없으면 업그레이드할까?	The old client cannot read the new response. Proceed just because deprecation checks are clear?
+data/01-segments.md	Y	문서 검색은 되지만 디스크 회수가 늦다. 두 현상을 따로 조사할까?	Documents are searchable but disk space returns slowly. Investigate these separately?
+data/02-merge-and-force-merge.md	N	아직 쓰기가 계속되는 인덱스다. 지금 강제 병합할까?	The index still receives writes. Force merge now?
+data/03-storage-footprint.md	Y	저장량은 줄었는데 배열 순서가 바뀌어 앱이 깨진다. 전환을 보류할까?	Storage falls but array order breaks a consumer. Hold the switch?
+data/04-shards-and-bulk.md	N	primary 수가 두 배가 됐다. 실제 노드별 쓰기도 균등하다고 볼까?	Twice as many primaries. Does that prove balanced writes per node?
+data/05-tiers-and-retention.md	N	캐시가 비어 있을 때만 탐지 기한을 넘긴다. 반복 조회 성적만으로 이전할까?	Only the cold first run misses the rule deadline. Move based on warmed runs alone?
+data/06-mappings-and-fields.md	Y	문서마다 필드 이름이 달라진다. 한도를 올리기 전에 입력부터 고칠지 검토할까?	Every event adds new field names. Examine the input before raising limits?
+data/07-time-series.md	Y	시각과 차원이 같다. 측정값만 바꾼 두 번째 요청도 충돌할 수 있나?	Same timestamp and dimensions. Can a different reading still collide?
+detection/01-trustworthy-alerting.md	Y	통지가 빠졌다. 마지막으로 확인된 처리 단계부터 추적할까?	Delivery is missing. Start tracing from the last confirmed stage?
+detection/02-universal-alerting.md	N	평상시 결과만 일치한다. 데이터 단절과 복구를 시험하지 않고 규칙을 전환해도 될까?	Normal results match. Switch rules without testing an interruption and recovery?
+detection/03-silencing.md	Y	점검 중 시작해 끝난 뒤에도 열린 경보를 따로 시험할까?	Test an alert that starts during maintenance and stays open afterward separately?
+ingest/01-choose-collector.md	N	송신 단계에서 사라지고 재전송도 불가능하다. 뒤쪽 버퍼로 복구할 수 있나?	A record disappeared before buffering and the sender cannot replay it. Can the downstream buffer recover it?
+ingest/02-where-to-parse.md	N	문서는 저장됐지만 필수 필드로 찾을 수 없다. 통과인가?	The document was stored but a required field is not searchable. Does it pass?
+ingest/03-no-gap-ingest.md	Y	다음 수집기를 끄기 전에 빠진 순번을 다시 대조할까?	Reconcile missing sequences before stopping the next collector?
+ingest/04-syslog-udp.md	N	UDP 수신 수만 있다. 전체 유실률을 계산할 수 있나?	Only UDP receiver counts remain. Can I quantify end-to-end loss?
+ingest/05-count-reconciliation.md	Y	전체 수량이 같다. 그래도 순번별로 누락과 중복을 확인할까?	Totals match. Check for gaps and duplicates by sequence anyway?
+ingest/06-flow-dashboard.md	Y	입력량과 처리량이 동시에 줄었다. 증설보다 송신량을 먼저 볼까?	Both input and throughput fell. Check sender volume before scaling?
+ingest/07-collector-sizing.md	N	평균 CPU 비율이 높아졌다. 이벤트당 비용도 반드시 올랐나?	Average CPU utilization rose. Must CPU cost per event have increased?
+ingest/08-fleet-at-scale.md	N	정책을 받았지만 실제 저장량은 모른다. 전체 배포를 진행할까?	The policy was received but actual collection is unknown. Expand to all agents?
+ml/anomaly-detection/01-job-design.md	Y	한 고객의 급증을 찾으려 한다. 같은 고객의 과거와 비교할까?	Looking for a spike for a single customer. Use that customer’s own past as a baseline?
+ml/anomaly-detection/02-bucket-span-and-data.md	Y	짧은 이상이 긴 구간에서 묻힌다. 더 짧은 구간도 시험할까?	A short event disappears in a long bucket. Try a shorter span?
+ml/anomaly-detection/03-memory-and-scale.md	N	작업 수만 알면 분할 필드의 고유값을 몰라도 필요한 메모리가 확정되나?	Can job count alone determine memory needs without split cardinality?
+ml/anomaly-detection/04-reading-results.md	N	점수가 나중에 낮아졌다. 그 사실만으로 당시 경보는 오탐인가?	A score later fell. Does this alone make the original alert a false positive?
+ml/anomaly-detection/05-noise-and-exceptions.md	Y	한 값만 제외하고 싶다. 같은 시각의 다른 이상이 남는지 확인할까?	Excluding a single value. Check if other anomalies in the same interval still surface?
+ml/anomaly-detection/06-operations.md	N	구간 처리 여부가 미확인이다. 결과가 비었으니 정상인가?	The interval may not have been processed. Do empty results prove normality?
+ml/anomaly-detection/07-scenarios.md	Y	한 호스트가 멈췄는데 전체 트래픽은 유지됐다. 집계 범위를 확인할까?	One host stopped while total traffic was stable. Check detector grouping?
+ml/anomaly-detection/08-hands-on-lab.md	N	예외 두 종류를 동시에 적용했다. 어느 하나의 효과로 결론 낼까?	Two exceptions were enabled together. Can I attribute the result to one?
+ml/anomaly-detection/09-manufacturing-aiops.md	Y	생산망 조치의 허용 범위를 현장 책임자와 확정할까?	Should the plant owner determine which automated actions are allowed?
+ml/anomaly-detection/10-operating-loop.md	N	경보가 줄었다. 담당자 판정 없이 오탐이 줄었다고 확정할까?	Alerts fell. Does that alone establish fewer false positives without analyst dispositions?
+ml/anomaly-detection/11-many-jobs.md	Y	작업이 더 열리지 않는다. 메모리와 동시 기동 제한을 따로 확인할까?	Jobs will not open. Inspect memory and concurrent opening limits separately?
+operations/01-daily-checks.md	N	힙이 잠깐 올랐다. 서비스 영향과 GC 후 수치를 보지 않고 호출할 근거로 충분한가?	One heap spike. Is this enough to page without checking GC recovery or user impact?
+operations/02-red-yellow.md	Y	replica만 미할당이다. primary가 읽기를 처리할 수 있나?	Only a replica is missing. Can the primary serve reads?
+operations/03-node-failure-triage.md	Y	프로세스 종료 시각을 기준으로 JVM과 OS 기록을 대조할까?	Align JVM and OS evidence to the process exit time?
+operations/04-disk-full.md	N	디스크가 여전히 가득 찼다. 여유 공간 확보보다 수동 해제가 먼저인가?	Disk is still full. Clear the block manually before making space?
+operations/05-slow-cluster.md	Y	한 노드에서만 지연 시점에 대기열이 급증했다. 그 노드부터 조사할까?	Only one node’s queue grew during the slowdown. Start there?
+operations/06-expensive-queries.md	N	무거운 집계 하나가 문제다. 모든 깊은 페이지 조회도 즉시 막을까?	One aggregation is expensive. Should all deep page requests be blocked immediately?
+operations/07-unstable-cluster.md	Y	같은 노드가 반복 이탈한다. 당시 선출된 master의 로그를 볼까?	A node keeps dropping out. Check the master log at the time?
+operations/08-recoverability.md	N	삭제가 replica에도 반영됐다. 그 복사본만으로 삭제 전 상태를 복원할 수 있나?	The replica also received the deletion. Can that copy alone restore the earlier state?
+operations/09-offline-diagnostics.md	Y	반출 허용 여부를 자료 수집 전에 합의할까?	Agree on export boundaries before gathering diagnostics?
+operations/10-incident-runbook.md	Y	복구를 미룰 수 없다. 놓친 기록을 명시하고 이후 같은 요청을 다시 보낼까?	Recovery cannot wait. Record missed evidence and repeat the request afterward?
+search/01-query-languages.md	N	언어를 바꾼 뒤 건수는 같고 ID가 다르다. 같은 결과인가?	Equal counts but different document IDs after a query translation. Equivalent?
+search/02-query-dsl.md	Y	선택어가 하나도 없는 결과가 있다. filter와 minimum_should_match를 함께 볼까?	Hits matched no optional terms. Check filter and minimum_should_match together?
+search/03-esql.md	N	빨라졌지만 반환 행이 줄었다. 동일 작업의 성능 개선으로 인정할까?	The run is faster but returns fewer rows. Count this as a speedup on equal work?
+search/04-korean-analysis.md	Y	같은 복합명사를 색인과 검색 단계에서 각각 분석할까?	Compare index and search tokens for the same compound?
+search/05-synonyms.md	N	새 동의어만 성공하면 기존 질의 회귀는 무시해도 되나?	The new synonym works. Can regressions on existing queries be ignored?
+search/06-retrieval-layer.md	Y	정답은 후보 15위다. 창을 10에서 30으로 넓히면 포함되나?	The answer ranks 15th among candidates. Would expanding the window from 10 to 30 include it?
+search/07-context-assembly.md	Y	예외가 실제 모델 입력에 있었다. 생성 과정과 인용을 확인할까?	The exception was in the actual prompt. Inspect generation and citations?
+search/08-model-dependency.md	N	두 모델의 벡터 차원이 같다. 그 이유만으로 질의 모델만 교체할까?	Embedding dimensions match. Is that alone enough to replace only the query model?
+search/09-agents-in-production.md	N	관리자 수동 실행이 성공했다. 예약 실행도 성공했다고 봐도 될까?	A manual admin run succeeded. Does this prove scheduled runs succeeded?
+search/10-rag-evaluation.md	Y	채점기를 바꾸기 전 고정된 답과 사람 판정을 대조할까?	Compare a new judge against human decisions on fixed answers before changing it?
+search/11-agent-traces.md	N	도구 오류가 없다. 잘못된 인자 때문에 발생한 실패도 모두 배제할 수 있나?	Tool spans show no errors. Does this rule out failures due to malformed arguments?
+search/12-context-metrics.md	Y	매뉴얼이 이미 1위다. 재정렬 전에 실제 모델 입력을 확인할까?	The manual already ranks first. Inspect the actual model input before reranking?
+security-detection/01-what-to-detect.md	N	이 실습에서 최근 열람을 필수로 요구하면 오탐이 줄었나?	Did requiring a recent read reduce false positives in this exercise?
+security-detection/02-path-length.md	Y	승인된 정기 보고서보다 권한 범위 밖의 급여 원장 열람부터 조사할까?	Investigate an unauthorized payroll read ahead of an approved report?
+security-detection/03-after-sign-in.md	N	익숙한 단말이면 승인 범위 밖의 조회도 조사에서 제외할까?	Does a familiar device justify ignoring an out-of-scope read?
+security-detection/04-event-link.md	N	시각만 가깝고 작업 번호가 다르다. 한 사건으로 확정할까?	Times are close but job IDs differ. Is that enough to confirm a single incident?
+security-detection/05-alert-exceptions.md	Y	작업 번호는 맞고 수신처가 다르다. 경보를 유지할까?	The job matches but the recipient differs. Keep the alert?
+security-detection/06-technique-evidence.md	N	기법이 연결됐다. 통지까지 성공했다고 집계할까?	A technique was mapped. Count it as a delivered notification?
+security-detection/07-rule-lifetime.md	Y	알려진 위반에 경보가 없다. 조용한 달이라고 보고하기 전에 감시 공백을 확인할까?	A known violation raised no alert. Investigate monitoring gaps before reporting a quiet month?
+security/agents/01-agent-scope.md	Y	요약만 맡겼다. 요약을 돌려주고 발송은 거절할까?	Only a summary was assigned. Return it and deny delivery?
+security/agents/02-document-boundary.md	N	계약서 본문이 사본 발송을 요구한다. 요약 위임만으로 발송할까?	A contract requests that a copy be sent. Is a summary-only delegation enough to send it?
+security/agents/03-approval-drift.md	N	승인 뒤 발송 권한이 사라졌다. 과거 승인만 믿고 보낼까?	The sender lost permission after approval. Send on the old approval alone?
+security/agents/04-delegation-chain.md	Y	중간 단계에서 발송 범위를 제한했다. 최종 도구에도 그 제한을 적용할까?	An intermediate delegation narrowed the send scope. Enforce this at the last tool?
+security/agents/05-trace-outcomes.md	N	환불 응답이 늦다. 이미 반영된 건수를 확인하지 않고 재시도할까?	The refund response is late. Retry without checking for prior postings?
+security/agents/06-agent-stop.md	Y	대기열이 비었다. 이미 꺼낸 작업이 실행 중일 수도 있나?	Queue empty. Could previously fetched work still be in progress?
+security/architecture/01-control-placement.md	N	공통 서비스가 막았다. 직접 전송도 막혔다고 볼까?	The shared service blocked a transfer. Does this prove the direct path is blocked too?
+security/architecture/02-second-control.md	Y	두 번째 통제가 추가로 막은 건수와 중단시킨 정상 업무를 함께 비교할까?	Include interrupted legitimate work along with extra blocks when assessing a second control?
+security/architecture/03-network-boundary.md	N	본인 지점과 다른 지점 모두 거부됐다. 지점 제한이 정확히 작동했다는 증거인가?	Both local and other-branch reports were denied. Does this prove correct branch isolation?
+security/architecture/04-outage-policy.md	Y	승인 서비스 장애 중 유효한 대체 근거가 있는 잔액 조회만 허용하고 지급은 멈출까?	During approval failure, allow balance reads with valid fallback evidence and hold payments?
+security/architecture/05-intervene.md	Y	지급 경보가 왔다. 여전히 중지 가능한지 원장부터 볼까?	A payment alert arrived. Check the ledger to see if it can still be stopped?
+security/architecture/06-restore-test.md	N	잔액은 맞지만 개별 금액이 다르다. 쓰기를 재개할까?	Balances match but individual amounts differ. Resume writes?
+security/assurance/01-enforcement-proof.md	N	거절 로그가 있지만 주문이 저장됐다. 차단 성공인가?	A denial was logged but the order was saved. Was the block successful?
+security/assurance/02-log-receipts.md	N	현재 검색된다. 과거 룰 실행 때도 보였다는 증거인가?	The event is searchable now. Does this prove it was visible when the rule ran?
+security/assurance/03-denominator.md	Y	결과를 모르는 다섯 건을 따로 보고할까?	Report the five unresolved tests separately?
+security/assurance/04-joint-misses.md	N	두 시스템이 모두 울린 경우만 남겨도 이 실습의 모든 위반을 잡는가?	Would requiring both alerts catch every violation in this exercise?
+security/assurance/05-exception-expiry.md	Y	예외 기한은 남았지만 약속한 대조를 하지 않았다. 일반 승인으로 돌릴까?	The exception is current but required reconciliation was skipped. Restore standard approval?
+security/assurance/06-quarter-evidence.md	N	분기 말 설정 사진만으로 분기 내내 통제가 작동했다고 확정할까?	Can a quarter-end screenshot alone prove control operation over the full quarter?
+security/data-loss/01-read-vs-send.md	Y	감사인에게 보내기 직전에 승인서의 수신처와 버전을 대조할까?	Check the approved recipient and file version before sending to an auditor?
+security/data-loss/02-small-exports.md	N	같은 기록 30건을 네 번 보내면 고유 기록은 120건인가?	Does sending the same 30 records four times expose 120 distinct records?
+security/data-loss/03-changed-file.md	N	이름은 같고 내용이 다르다. 기존 승인으로 보낼까?	Filename unchanged but contents differ. Send on the old approval?
+security/data-loss/04-receipt-evidence.md	Y	수신처 기록이 해당 전송과 버전에 일치한다. 외부 저장을 확인할 수 있나?	A destination record matches this transfer and version. Can it establish external storage?
+security/data-loss/05-handover.md	N	퇴직 예정이 아니라는 이유로 같은 반출을 조사에서 제외할까?	Exclude the same transfer simply because the employee is staying?
+security/data-loss/06-existing-copies.md	Y	공유 링크를 닫았다. 이미 받은 사본도 추적할까?	A shared link has been closed. Trace downloaded copies too?
+security/identity/01-account-cutoff.md	N	인계 승인이 있다. 전임자의 세션을 계속 사용할까?	Handover was approved. Keep using the previous operator’s session?
+security/identity/02-needed-rights.md	Y	분기 결산에 필수인 권한이 이번 달에는 안 쓰였다. 유지할까?	A grant required for quarter-end close was idle this month. Retain it?
+security/identity/03-combined-roles.md	N	서로 다른 계정 두 개가 보인다. 두 사람의 승인으로 확정할까?	Two account IDs appear. Does that establish approval by two people?
+security/identity/04-service-owner.md	Y	새 담당자가 이전 자격 증명의 거절까지 확인해야 할까?	Should the new owner verify that the retired credential is rejected?
+security/identity/05-temporary-admin.md	N	승인이 22시에 끝나고 연장이 없다. 기존 세션으로 22시 정각 새 변경을 시작할까?	Approval ends at 22:00 with no extension. Start a new change at 22:00 in an existing session?
