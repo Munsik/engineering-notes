@@ -230,7 +230,7 @@ segment 19개, 163MB인 index를 force merge 전후로 snapshot했습니다. rep
 
 로컬 9.5.5 단일 노드에서 segment 4개(각각 문서 2%를 삭제)로 확인했습니다. `ts` index는 segment 4개와 삭제 문서가 그대로 남았고, `@timestamp` index는 segment 1개로 합쳐지면서 삭제 문서가 모두 사라졌습니다(실측). 재현 요청은 [`labs/data/segments-and-merge/expunge-by-policy.console`](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/data/segments-and-merge/expunge-by-policy.console)에 있습니다.
 
-[01의 update 실측](../01-segments/#실측-같은-문서를-반복-update)에서 삭제 비율 8%인 segment가 남은 것도 그 index가 Tiered였기 때문입니다. 기준을 0으로 낮추면 모두 정리됐습니다.
+[01의 update 실측](../01-segments/#실측-같은-문서를-반복-update)에서 8%는 샤드의 삭제 표시 16,000건을 살아 있는 문서 200,000건으로 나눈 값입니다. 개별 세그먼트의 비율은 알 수 없습니다. 기준을 0으로 낮춘 뒤 삭제 표시는 사라졌지만 앞선 병합과 설정 변경의 효과를 분리할 수 없습니다.
 `only_expunge_deletes`도 강제 병합입니다. [디스크 사용량 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/disk-usage)에 따라 쓰기가 끝난 index에서만 검토하세요. 쓰기가 계속되면 먼저 자연 병합 진행 상황과 디스크 여유를 확인하세요.
 
 ## 판단 기준
