@@ -63,7 +63,23 @@ def trials(files):
             requests = [(r["method"],r["route"],r["body"],r["status"]) for r in readiness]
         assert requests == [(r["method"],r["route"],r["body"],r["status"]) for r in readiness]
         assert [states[k]["status"] for k in ("new_write","same_generation","restored_write")] == [400,400,201]
-        assert states["primary-true"]["result"]["_shards"]["failed"] == 1
+        for key, failures in (("replica-true", 0), ("primary-true", 1)):
+            row = states[key]
+            assert row["status"] == 200 and row["body"]["size"] == 0
+            assert row["result"]["hits"]["total"] == {"value": 1, "relation": "eq"}
+            assert row["result"]["hits"]["hits"] == []
+            assert row["result"]["_shards"]["failed"] == failures
+        yellow = one(f"operations/yellow-write/raw/run{run}.jsonl")
+        assert len(yellow) == 19
+        by_step = {row["step"]: row for row in yellow}
+        assert len(by_step) == 19
+        writes = [by_step["write_" + count] for count in ("all", "1")]
+        assert [w["status"] for w in writes] == [503, 201]
+        assert writes[0]["body"] == writes[1]["body"] == {"n": 1}
+        assert writes[1]["result"]["_shards"] == {"total": 2, "successful": 1, "failed": 0}
+        assert [by_step[key]["result"]["count"] for key in ("count_all", "count_1", "final")] == [0, 1, 1]
+        assert by_step["yellow"]["result"]["status"] == by_step["after"]["result"]["status"] == "yellow"
+        assert by_step["report"]["result"]["indicators"]["shards_availability"]["status"] == "green"
         assert states["primary-false"]["status"]==503
         assert states["complete-true"]["result"]["hits"]["total"]["value"]==2
         changes = one(f"replay/results/objects{run}.json")

@@ -1,5 +1,15 @@
 # 103편 한영 원고 심사 기록
 
+2026년 12월 20일 · [원고](https://github.com/Munsik/engineering-notes/tree/0a69e5ef070924ef9760e10a09c3c9293b18dd73/src/content/docs) · [운영 02 재심](yellow-review.md) · [편별 판정](matrix.tsv) · [결정 사유](decisions.tsv)
+
+**병합 보류.** 총 5,562건 중 근거 확인 3,714건, 비해당 1,158건, 미결 690건이다. 43편에 미결이 없고 60편은 추가 검토가 필요하다. 운영 02에서 8건을 확인했다. 비해당 판정은 변경하지 않았다.
+
+- [공식 문서 21개와 저장소 자료 6개](yellow-sources.tsv)를 대조했다. [새 실험 2회](../../../labs/operations/yellow-write/README.ko.md)에서 활성 사본이 하나일 때 전체를 기다린 쓰기는 503, 하나를 요구한 쓰기는 201이었다. 과거 재시작과 부분 검색은 원본을 다시 읽었다.
+- [위치표](locations.tsv)는 한영 33,057구간, 같은 줄에 링크가 있는 구간은 6,534개다. [출처 목록](sources.tsv)은 1,072개다. 링크 수는 승인 기준이 아니다.
+- 전체 이력이 있는 저장소에서 `python3 -B labs/editorial-103/check_matrix.py --require-complete`를 실행한다. 미결이 한 건이라도 남으면 실패한다.
+
+## b9c9e02 당시 검토
+
 2026년 12월 20일 · [한영 원고](https://github.com/Munsik/engineering-notes/tree/ff5ef21439ac210a47afb8aab168106ed2a6cf14/src/content/docs) · [보안 탐지 01 재심](detection-review.md) · [판정표](matrix.tsv) · [변경 사유](decisions.tsv)
 
 **병합 보류.** 총 5,562건 중 근거 확인 3,706건, 비해당 1,158건, 미결 698건이다. 103편 중 보안 36편, 접근 제어 5편, 수집 07에 남은 미결은 없다. 나머지 61편을 계속 검토한다. 이번 세 회차에서 72건을 확인했다. 비해당 건수는 바뀌지 않았다.

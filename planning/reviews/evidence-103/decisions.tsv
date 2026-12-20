@@ -54,3 +54,4 @@ access/04-api-keys.md	C05,C06,C07,C08,C12,C13,C21,C42,C43,C44,C45,C47	E	access-r
 access/05-security-review.md	C05,C06,C07,C08,C12,C13,C14,C15,C16,C21,C27,C42,C43,C44,C45,C47	E	access-review.md · 7-5 · 구독표와 사용료 각주, 적용 배포와 외부 처리 위치, 네 가지 권한의 원본 8건과 감사 32건, 두 번째 역할 추가 대조. 실제 외부 전송은 미검증으로 명시.
 ingest/07-collector-sizing.md	C05,C06,C07,C08,C21,C42,C43,C44,C45,C47	E	collector-review.md · 제품별 공식 사양과 구독, JVM 프로세서 수 및 배치 표본의 상태, 두 번의 CPU 시간과 큐 표본 재계산, 외삽 범위 대조
 security-detection/01-what-to-detect.md	C05,C08,C21,C42,C43,C44	E	detection-review.md · 원전 36개와 저장소 자료 7개, 구독 제약, 시간 조건과 실험 심각도, 같은 20건의 두 정책과 예약 룰 4개를 대조
+operations/02-red-yellow.md	C05,C06,C08,C21,C42,C43,C44,C47	E	yellow-review.md · 3-2 기획과 공식 문서 21개, 과거 재시작 및 부분 검색 결과, 새 Basic 두 회차의 사본 조건과 쓰기 상태, 복원 범위 및 한영 조치 검토

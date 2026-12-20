@@ -17,7 +17,11 @@
 | [`offline-collect.sh`](offline-collect.sh) | 09. 폐쇄망 점검. 쉘에서 실행하는 GET 수집 스크립트 |
 | [`incident-first-30min.console`](incident-first-30min.console) | 10. 첫 30분 |
 
-## 실행 확인
+## 2026년 12월 20일 · 운영 02
+
+[쓰기 전 활성 사본 수 비교](yellow-write/README.ko.md)는 로컬 9.6.0 Basic에서 두 차례 실행했다. 현재 `red-yellow.console`은 조회만 수행한다. 실행 전에 예시의 인덱스와 샤드 번호, 기본 샤드 여부를 실제 미할당 행에 맞춘다. 아래 11월 기록은 당시 명령 모음의 요약이며 현재 파일의 검증 결과로 사용할 수 없다.
+
+## 과거 실행 요약
 
 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 모든 요청을 실행했습니다(`.console` 84건, `offline-collect.sh`의 요청 37개). 공용 lab이라 클러스터 설정을 바꾸는 요청은 값 대신 `null`로 보내 설정 이름이 받아지는지만 확인했습니다. 존재하지 않는 설정 이름은 `null`이어도 400(`not recognized`)이 돌아오므로 이름 확인에는 충분합니다.
 
