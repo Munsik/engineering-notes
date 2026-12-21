@@ -95,7 +95,7 @@
 | [한](../../src/content/docs/ingest/05-count-reconciliation.md) · [영](../../src/content/docs/en/ingest/05-count-reconciliation.md) | 총건수가 같아도 순번별로 누락과 중복을 확인하세요. 송신에 성공한 ID를 모르면 수집률 확정을 미루세요. | Even when totals match, check each sequence number for gaps and duplicates. Defer reporting coverage if you don’t know which send attempts succeeded. |
 | [한](../../src/content/docs/ingest/06-flow-dashboard.md) · [영](../../src/content/docs/en/ingest/06-flow-dashboard.md) | 수집기 입력과 처리량이 함께 줄었다면 증설을 결정하기 전에 송신량부터 확인하세요. | When collector input and throughput fall together, check sender volume first, before deciding whether to add collectors. |
 | [한](../../src/content/docs/ingest/07-collector-sizing.md) · [영](../../src/content/docs/en/ingest/07-collector-sizing.md) | 수집 비용을 비교할 때는 같은 건수를 처리하는 데 쓴 CPU 시간을 재세요. | Compare CPU time for equal event counts when sizing a collector. |
-| [한](../../src/content/docs/ingest/08-fleet-at-scale.md) · [영](../../src/content/docs/en/ingest/08-fleet-at-scale.md) | 카나리의 실제 수집량을 확인하기 전에는 다음 그룹에 배포하지 마세요. | Do not expand the rollout until you verify delivery from the canary. |
+| [한](../../src/content/docs/ingest/08-fleet-at-scale.md) · [영](../../src/content/docs/en/ingest/08-fleet-at-scale.md) | 정책을 받았어도 실제 저장량을 모르면 전체 배포를 보류하세요. | Pause the rollout if the canary received its policy but you still don’t know how many events reached storage. |
 
 ### ml/anomaly-detection · 11편
 
@@ -133,7 +133,7 @@
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
 | [한](../../src/content/docs/search/01-query-languages.md) · [영](../../src/content/docs/en/search/01-query-languages.md) | 건수만 같다면 두 검색 조건이 같은지는 아직 알 수 없습니다. | Equal counts alone leave it unclear whether two queries enforce the same conditions. |
-| [한](../../src/content/docs/search/02-query-dsl.md) · [영](../../src/content/docs/en/search/02-query-dsl.md) | 선택 조건이 하나도 맞지 않는 문서가 섞이면 같은 `bool`의 `filter`와 `minimum_should_match`를 함께 확인하세요. | Check `filter` and `minimum_should_match` together in the same `bool` when results match none of the optional terms. |
+| [한](../../src/content/docs/search/02-query-dsl.md) · [영](../../src/content/docs/en/search/02-query-dsl.md) | 선택어가 하나도 맞지 않는 문서가 보이면 검색 담당자는 같은 `bool`의 `filter`와 `minimum_should_match`를 함께 확인하세요. | If hits match none of the optional terms, check `filter` and `minimum_should_match` together in the same `bool`. |
 | [한](../../src/content/docs/search/03-esql.md) · [영](../../src/content/docs/en/search/03-esql.md) | 반환 행이 줄어든 ES\|QL 실행은 같은 작업의 성능 비교에서 제외하세요. | Reject a faster ES\|QL run as a benchmark if it returns fewer rows. |
 | [한](../../src/content/docs/search/04-korean-analysis.md) · [영](../../src/content/docs/en/search/04-korean-analysis.md) | 재색인을 결정하기 전에 같은 복합명사의 색인 토큰과 검색 토큰을 비교하세요. | Before deciding to reindex, compare the tokens for the same compound at index time and search time. |
 | [한](../../src/content/docs/search/05-synonyms.md) · [영](../../src/content/docs/en/search/05-synonyms.md) | 기존 검색어로 찾던 필수 문서가 사라지면 동의어 배포를 멈추세요. | Stop the synonym rollout if an existing query loses a required document. |

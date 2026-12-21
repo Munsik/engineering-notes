@@ -384,3 +384,6 @@ ml/anomaly-detection/10-operating-loop.md	C47	E	batch-loop-review.md · 예외�
 ml/anomaly-detection/10-operating-loop.md	C26	P	batch-loop-review.md · 첫 영어 설명에서 담당자 판정이 없다고 지적해 장애 원장과 함께 대조하도록 요점을 고쳤다. 짧은 응답과 서술의 불일치가 남아 실제 독자의 행동 선택을 재심한다.
 data/06-mappings-and-fields.md	C15	E	batch-mapper-review.md · 일반 인덱스의 같은 구간에 저장한 문서 중 한 이름이라도 무시된 문서의 비율로 한정했다. 702개 이름이 한 건인 예, 거부·우회·빈 분모와 누락, 표본 검색의 한계와 후속 점검을 양쪽에서 검토했다.
 data/06-mappings-and-fields.md	C47	E	batch-mapper-review.md · 한영 단위, 필드명과 값, 쓰기와 검색 성공, 항목 수와 검색 표본의 표현을 맞추고 첫 조치를 입력 변경으로 분명히 했다. 두 언어에서 긴 대시와 번역투를 검토했다.
+search/02-query-dsl.md	C15	E	batch-boolquery-review.md · 검색 점수, 캐시 조회와 시간 측정의 단위·분모, 조회 0건, 꼬리 지연과 점검 순서를 재검토했다. 두 회차 모두 84/132이며 40회 시간 측정과 분리했다.
+search/02-query-dsl.md	C47	E	batch-boolquery-review.md · 가점·포함·제외의 문장과 색인 질문을 한영으로 다시 읽었다. 순위와 속도 단정을 걷고 긴 대시 및 번역투를 정리했다.
+ingest/08-fleet-at-scale.md	C15	E	batch-rollout-review.md · 8회 정책 저장과 확인 시간, 교체 네 번의 기준선·종료 조건과 차이, 순차 조회 시차, 합계 차이가 0일 때의 반례와 재개 요건을 대조했다.
