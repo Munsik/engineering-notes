@@ -1,7 +1,7 @@
 ---
 title: "Korean search in Elasticsearch with Nori and user dictionaries"
 description: "Use _analyze to inspect compounds and prefixes. After an index-time dictionary change, reindex existing documents to replace their stored tokens."
-translatedFrom: ec3af3eb98f9574c0689f41ef5b6bbb62841d64a
+translatedFrom: a69b793de6fe31ccc7b8b37a601d0c5bd904597f
 sidebar:
   label: 04. Korean analyzer
   order: 4
@@ -214,7 +214,11 @@ The analyzer reads the dictionary when the index opens and does not read it agai
 | 3. Close, add "오픈서치" to the dictionary, open | 오픈서치, 에서 | **0** |
 | 4. After `_update_by_query` | Not measured | 1 |
 
-Once the word is in the dictionary, the search term is analyzed into the new token (`오픈서치`) right away, but existing documents keep the old tokens (`오픈`, `서치`), so the document was no longer found. Plan a dictionary change together with a reindex.
+After the index reopened, the tokens changed and the same phrase no longer found the document. Experiment D recorded analysis output and hit counts. It did not capture tokens after the document update or the IDs returned by the searches.
+
+Running `_analyze` today applies the current settings. Check whether the field [stored term vectors](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/term-vector) at index time. Without stored vectors, [`_termvectors`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-termvectors) may compute them on demand. In that case, reconstruct the analysis from the original text, dictionary and settings. If those are missing too, leave the cause unresolved.
+
+In a [separate 9.6.0 test](https://github.com/Munsik/engineering-notes/tree/b03f8da93f5791b30bde6c10e269db77bb8d0471/labs/editorial-103/stored-terms), we set `term_vector: yes` for one synthetic title, 도시교통. When the index stored `도시` and `교통` separately, only the phrase query that split the title returned ID `a`. After reindexing it as one term, only the query that kept `도시교통` intact returned that ID. Both runs agreed. The vectors stored no positions, so we checked phrase matches separately with `match_phrase`.
 
 ### Rolling out a change
 
@@ -391,9 +395,11 @@ For 가곡역, the Nori tokenizer alone emitted 가곡역 in `none` mode, 가곡
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Compare the tokens produced at index time and search time for the same Korean compound.**
+**If only new documents match after a dictionary change, start with a missing document ID. Compare the tokens indexed for that document with the tokens the query produces now.**
 
-A dictionary change leaves older documents indexed under their original tokens. For a missing ID, check whether those tokens still match the query. If the change broke the match, as it did for 오픈서치, reindex and verify that the same phrase finds that ID again. If the tokens already match, defer reindexing and inspect the query conditions.
+In experiment D, the old document stopped matching when the analyzer switched from `오픈` and `서치` to `오픈서치`. If the dictionary change leaves older documents without a token the query needs, reindex them with the new dictionary. If the original analysis is unknown, leave the cause open. If the tokens already match, hold off on reindexing and check the query filters.
+
+After reindexing, rerun the same `match_phrase` query. If the new index still fails to return that ID, keep the alias on the old index.
 
 </aside>
 
