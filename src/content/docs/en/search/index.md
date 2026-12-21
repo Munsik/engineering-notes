@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, trace agents and evaluate retrieval, context and answers.
-translatedFrom: 49fae0640c8e49cc44a0deca45b1dfe7140dcb19
+translatedFrom: 3a38ce3c8fd5a87c9f751d98fcd6a06b1d24bd18
 sidebar:
   label: Overview
   order: 0
@@ -45,8 +45,8 @@ Does the faster query still find the documents you need? Start with one question
 | --- | --- | --- |
 | I moved a KQL condition to ES\|QL and the count went down | ES\|QL `==` and `LIKE` treat a `text` field like `keyword`. For a word search, compare the IDs returned by `MATCH`. | [01](01-query-languages/#measured-the-same-condition-in-each-language), [03](03-esql/#how-text-fields-behave) |
 | I used `filter` and `should` together and `should` is ignored | With `must` or `filter` present, `minimum_should_match` defaults to 0. Set it to 1 to make `should` a condition. | [02](02-query-dsl/#should-and-minimum_should_match) |
-| Where do conditions that need no score go? | In `filter`. They are not scored, and conditions such as `range` and `terms` go into the query cache. A single `term` is not cached. | [02](02-query-dsl/#query-context-and-filter-context) |
-| What goes wrong if I index without a mapping? | Every string becomes two fields, `text` and `.keyword`. A `term` query returns nothing and the index grows. | [02](02-query-dsl/#where-the-mapping-changes-search) |
+| Where do conditions that need no score go? | Put them in `filter` to skip scoring. Caching depends on the query type, usage history and segment size. | [02](02-query-dsl/#query-context-and-filter-context) |
+| What goes wrong if I index without a mapping? | Default dynamic mapping can create `text` and `.keyword` for strings that do not match a detected type such as a date. Check the mapping and indexed value before an exact lookup. | [02](02-query-dsl/#where-the-mapping-changes-search) |
 | Can I use `LIKE "*word*"` in ES\|QL? | A substring can match only part of a word. Compare IDs with `MATCH` for words or `MATCH_PHRASE` for phrases. | [03](03-esql/#finding-text-like-versus-search-functions) |
 | Does the default analyzer work for Korean? | The standard analyzer follows Unicode word boundaries. It splits 도시,교통 at the comma but keeps the particle attached in 도시를. | [04](04-korean-analysis/#one-sentence-five-ways) |
 | A search for "정상 종료" (normal shutdown) returns "비정상 종료" (abnormal shutdown) | Nori's default part-of-speech filter removes the prefix "비" (non-). Add the word to the user dictionary or adjust stoptags. | [04](04-korean-analysis/#the-part-of-speech-filter-and-default-stoptags) |

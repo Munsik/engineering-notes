@@ -1,16 +1,16 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: f2bc2f118e6424d46fcb7e84dc95345973c52f3e
+translatedFrom: 3a38ce3c8fd5a87c9f751d98fcd6a06b1d24bd18
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
 ---
 
-After a collector recovers, two measurements arrive with the same timestamp. Are they from different devices or is one a retry? In a time series data stream (TSDS), check the dimensions, timestamp and accepted time range together.
+After a collector recovers, it sends two disk usage readings with the same timestamp. A search returns one point. Did the collector resend a reading, or did two disks end up in one series? Before replaying the backlog, match each source record to its write response in the time series data stream (TSDS).
 
 :::note[Scope]
-- Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.
+- We used synthetic metrics on self-managed Elasticsearch 9.5.5 and 9.6.0. We checked the documentation on December 21, 2026.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap). The time range, duplicate and past index experiments used a basic license, storage size was measured on both basic and trial, and downsampling used trial. Experiment code and results are in [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/time-series).
 - Local 9.6.0 tests covered storage by index mode and five-minute downsampling. For duplicates, we compared [item responses and stored points](https://github.com/Munsik/engineering-notes/tree/493efcdbad77984b37b2ceab10c8e56382122731/labs/editorial-103/tsds) on two successive fresh single-node 9.6.0 Basic clusters in Rancher Desktop.
 :::
@@ -24,10 +24,10 @@ A TSDS is a data stream created with `index.mode: time_series`. The mapping mark
 | Element | Meaning | Example |
 | --- | --- | --- |
 | dimension | Values that identify a time series. `time_series_dimension: true` | `host.name`, `metric.name` |
-| metric | Measurements. `time_series_metric` is `gauge` (goes up and down) or `counter` (only increases) | `cpu.pct` (gauge), `net.bytes` (counter) |
+| metric | A measurement. In this example, `time_series_metric` is either a `gauge` (current value) or a `counter` (cumulative value that can reset) | `cpu.pct` (gauge), `net.bytes` (counter) |
 | `@timestamp` | Measurement time | |
 
-Documents with the same dimension values form one time series. Elasticsearch routes and sorts by dimension values, and that affects both storage size and document IDs.
+Each distinct combination of dimension values identifies a series. If each host has two disks, check the [mapping](../06-mappings-and-fields/) for a disk identifier marked as a dimension. The host name alone cannot distinguish the two disks.
 
 ## Duplicates and document IDs
 
@@ -53,13 +53,13 @@ A TSDS builds the document ID itself from dimension values and `@timestamp`. The
 
 Both batches returned HTTP 200 with `errors: true`. Three of six points were stored in each run. Device a still held 10 at zero seconds. Items 2 and 3 conflicted on the same ID, but discarding item 3 loses a distinct source value of 25.
 
-Compare `items[].create.status` with the device identifiers at the source. If two disks share a series by mistake, correct the dimensions. We wrote directly to Elasticsearch. See [Ingest 05](../../ingest/05-count-reconciliation/#finding-and-preventing-duplicates) for separate checks of collector counts and duplicates.
+Match `items[].create.status` to the source records in request order. Even if the device, time and value match, remove an item from the replay queue only after confirming a retry at the source. When values differ, keep both records and check for a missing device dimension or timestamp rounding. These writes bypassed the collector. See [Ingest 05](../../ingest/05-count-reconciliation/#finding-and-preventing-duplicates) to reconcile collector counts.
 
 ## The time range a TSDS accepts for writes
 
-Each TSDS backing index accepts a specific `@timestamp` range (`index.time_series.start_time`, `end_time`). The end time of the current write index advances periodically. After rollover an older index can still accept late documents if it remains writable and their timestamps fall within its range. By default, the first backing index accepts from 2 hours before creation (`index.look_back_time`) to 30 minutes ahead (`index.look_ahead_time`) ([Time-bound TSDS](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds), [Time series index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series)).
+Use `GET _data_stream/<name>` to inspect the time ranges. Each backing index accepts an `@timestamp` **at or after its start and before its end**. After rollover, an older index can still accept late points while it exists and remains writable. The initial range starts `index.look_back_time` before creation and ends `index.look_ahead_time` after creation. Defaults vary by version. Check the [time ranges](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds) and [index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series).
 
-Documents with different timestamps were sent to a newly created TSDS:
+In the [9.5.5 test](https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_a_time_range.json), we sent four points to each of two new streams. The table shows the individual Bulk results.
 
 | Document time | Without failure store | With failure store |
 | --- | --- | --- |
@@ -68,22 +68,23 @@ Documents with different timestamps were sent to a newly created TSDS:
 | 3 hours ago | 400. Outside the range of any writable index | 201, sent to the failure store |
 | 1 hour ahead | 400. Same error | 201, sent to the failure store |
 
-- A long collector outage need not cause data loss. **Compare each timestamp with the start (inclusive) and end (exclusive) of each writable index.** The one-hour-old document was indexed normally. With automatic past index creation off, the three-hour-old one fit no range.
-- The document dated one hour ahead exceeded the end time observed in this run. Check the source clock and NTP synchronization. Thirty minutes is the default look-ahead setting. The actual end time determines whether a timestamp fits.
-- With the [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store) enabled, the two out-of-range items in this test returned 201 and went to a separate index. Check the `failure_store` marker and destination before counting a point in the time series. Backpressure, security errors and version conflicts bypass that store ([Ingest 02](../../ingest/02-where-to-parse/#where-failed-documents-go)). With our built-in templates the store was enabled on the new `logs-*-*` stream and disabled on `metrics-*-*`. Check `failure_store.enabled` in `GET _data_stream/<name>` for each stream.
+- With the failure store off, the reference time was 03:59:15 UTC on November 27, 2026. The range ran from 01:59:15 up to, but excluding, 04:08:15. The point from one hour earlier fit. The one from three hours earlier fell outside.
+- For future timestamps, check the collector clock. The point one hour ahead exceeded the observed end time.
+- With the [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store) enabled, both out-of-range items returned 201 with `failure_store: used`. Exclude them from the count of indexed points and investigate the failures. Track backpressure, security errors and version conflicts [separately](../../ingest/02-where-to-parse/#where-failed-documents-go).
 
 ### Late data: automatic past backing index creation (9.5)
 
-From 9.5, with the cluster setting `data_stream.past_tsdb_index_creation_enabled` turned on, a past document outside the range creates a new backing index that covers its time (same Time-bound TSDS page). How far back is accepted is bounded by whichever comes first: the first lifecycle action that makes backing indices read-only (downsample, searchable snapshot and so on) or the data stream's retention period. The period one past backing index covers is set by `data_streams.past_tsdb_index_interval`.
+[Starting with Stack 9.5](https://www.elastic.co/docs/manage-data/data-store/data-streams/set-up-tsds), enabling the cluster setting `data_stream.past_tsdb_index_creation_enabled` allows Elasticsearch to create missing past indices for an existing TSDS. Backfills stop at the retention limit or the first lifecycle action that makes an index read-only, whichever comes first. The setting leaves the future boundary unchanged. These are the results of [one 9.5.5 run](https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_c_past_index.json).
 
 | Setting | Document from 5 hours ago | Document from 30 days ago |
 | --- | --- | --- |
-| Off (default) | 400 | 400 |
+| Off (default) | 400 | Untested |
 | On | 201. A past backing index covering one day is created | 201. Another one-day past backing index is created |
 
 - In the lab, the past backing indices covered one day and had `index.lifecycle.indexing_complete: true`. The data stream had no retention set, so it accepted the 30-day-old document too.
 - A past backing index is newly created, but `index.lifecycle.origination_date` is set to its `end_time`, so retention and ILM phases are calculated from the data's time (same page).
-- Past documents scattered over many days create just as many small backing indices. If the backfill covers a long period, check whether the shard count grows ([04](../04-shards-and-bulk/)).
+- With the setting enabled, the next write in the same past interval used a timestamp 1 minute later. Its 201 tells us nothing about a retry at the original timestamp.
+- The cluster setting `data_streams.past_tsdb_index_interval` controls the interval for past indices. For long backfills, check how many indices and [shards](../04-shards-and-bulk/) were created.
 
 ## Storage size
 
@@ -96,30 +97,22 @@ From 9.5, with the cluster setting `data_stream.past_tsdb_index_creation_enabled
 | time_series | 4.2MB | 35.2B | 2.0MB | 16.7B |
 
 - Relative to standard under the same license, `time_series` used 58% on Basic and 28% on trial. These records show bytes used without isolating how much each feature saved. Check the actual `_source` mode using the [license comparison in 03](../03-storage-footprint/#without-a-license-synthetic-_source-silently-becomes-stored).
-- Indexing time was similar for all three, 4 to 7 seconds for 120,000 documents.
-- The synthetic data has small, simple documents, so ratios for real integration metrics may differ. Use the ratios only as a reference.
+The [Elastic Metrics subscription table and footnote 15](https://www.elastic.co/subscriptions) list [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field) as an Enterprise feature from 8.17 onward. We took one reading per mode immediately after merging. For sizing, start with the 9.6.0 results checked against file sizes below.
 
 ## Downsampling
 
-Downsampling stores older time series at a longer interval ([Downsampling concepts](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts)). One hour of 10-second data (200 hosts, 72,000 documents) was downsampled to 5-minute intervals.
+In the [9.5.5 Trial test](https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_e_downsample.json), 200 hosts reported every ten seconds for an hour. We blocked writes to the source index before calling the [downsample API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-downsample). We specified only `fixed_interval: 5m`, using the default `aggregate` method.
 
-| | Original | 5-minute downsample |
-| --- | --- | --- |
+| Measurement | Source | Five-minute summaries |
+| --- | ---: | ---: |
 | Documents | 72,000 | 2,600 |
-| Size (after force merge) | 967KB | 171KB |
-| Time taken | | 1.4s |
+| Primary bytes immediately after merging | 990,344 | 175,144 |
 
-A downsampled document looks like this:
+**You can see how high CPU usage peaked in five minutes, but you lose the exact ten-second interval of the peak.** One sample for `host-0001` covered 20 documents. Its maximum `cpu.pct` was 0.997. Dividing the sum of 9.632 by the value count of 20 gives a mean of 0.4816. Across buckets, divide the combined sums by the combined value counts.
 
-- A gauge (`cpu.pct`) becomes an `aggregate_metric_double` with four values: `min`, `max`, `sum` and `value_count`. The average is `sum / value_count`.
-- A counter (`net.bytes`) keeps only the last value of the interval.
-- Dimensions stay as they are, and the number of original documents grouped is kept as `_doc_count` (20).
+The [downsampling method](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts) determines what survives. For gauges, `aggregate` keeps the minimum, maximum, sum and value count. With `last_value`, each metric retains only its final reading. For counter aggregation, check the version and whether the readings are cumulative or deltas. This single sample cannot establish how resets were handled.
 
-Things to watch in production:
-
-- Downsampling only works on backing indices that are no longer written to (read-only). Actions such as downsample, force merge and searchable snapshot in ILM or data stream lifecycle start only after the backing index's `end_time` has passed (Time-bound TSDS page).
-- After downsampling, values at the original interval are gone. Keep the period you need for detecting short spikes or for capacity analysis in the phase before downsampling.
-- The document count dropped to about 1/28, but size only to about 1/6, because each gauge becomes four values.
+[ILM downsampling](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-downsample) replaces the original index with the summary index and deletes the original. Decide how long investigations require ten-second readings before setting your [retention policy](../05-tiers-and-retention/).
 
 ## Storage with free disk space
 
@@ -132,7 +125,7 @@ The earlier 9.5.5 run used a 99% merge high watermark at 96% disk usage. Local 9
 
 On Basic, TSDS exceeded standard in run two. In the Trial pilot, standard measured immediately after the merge ranged from 59.4 to 6.9. The cause remains unresolved. Treat these as historical readings. For sizing, use the file-verified measurements below and repeat with your dimension distribution.
 
-In a separate Trial test aligned to five-minute boundaries, 72,000 inputs produced 2,400 documents both times. Storage fell from 1,776,768 / 2,825,290 bytes to 158,376 each time in 0.4 / 0.2 seconds. Check boundary alignment when comparing with the earlier 2,600 documents.
+In a separate Trial test aligned to five-minute boundaries, 72,000 inputs produced 2,400 documents both times. Storage fell from 1,776,768 / 2,825,290 bytes to 158,376 each time in 0.4 / 0.2 seconds. Twelve buckets per host give 2,400 documents. The earlier 2,600 average 13 per host. The first source timestamp was not recorded, so alignment alone cannot explain the difference conclusively.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/storage.json) · [dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/dataenv.json) · [pilot-storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-storage.json)
 
@@ -157,26 +150,34 @@ Lower values use less space for the same documents. Match timestamps and dimensi
 
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [sizes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/sizes.json) · [settle.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/settle.json) · [modes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/modes.json)
 
+## Why one disk disappeared
+
+On host `x`, disk `a` reported 10 and disk `b` reported 25 at the same timestamp. Disk `b` sent the same reading again. We expected one reading per disk. On self-managed Elasticsearch 9.6.0 Basic, we wrote these synthetic readings in order to two streams. Both routed by `host`.
+
+With only the host as a dimension, the responses were 201, 409, 409. Only the 10 from `a` was stored. On a fresh stream with `device` as a second dimension, the responses were 201, 201, 409. We found 10 for `a` and 25 for `b`. In the first stream, both the first reading from another disk and the retry caused conflicts.
+
+Both environments returned the same item statuses and stored values. Missing readings in the original stream still need recovery.
+
+[Inputs and responses](https://github.com/Munsik/engineering-notes/tree/229c76ac9cc0e83ec75ea5fe7003db6050172921/labs/editorial-103/series-and-filters) · [Key takeaway](#key-takeaway)
+
 ## Decision guide
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Changing only a TSDS measurement can still produce a duplicate at the same timestamp and dimensions.**
+**A different reading can still cause a conflict at the same timestamp with the same dimensions. Keep the source record when you see a 409.**
 
-Changing the reading from 10 to 25 left the timestamp and dimensions unchanged, so the second create still returned 409. Changing only the device returned 201. On conflict, compare the timestamp, all dimensions and the stored value with the source. Otherwise check the writable time range.
+With only the host as a dimension, the first reading from the second disk returned 409. If you run the collector, compare the device, timestamp and reading with the write response and stored document. For distinct devices, verify both readings in a new stream with a device dimension. Skip replay only after confirming a retry of the same event and checking the stored value.
 
 </aside>
 
 | Situation | Recommendation |
 | --- | --- |
-| Designing metrics yourself | Use a TSDS. Define dimensions completely: if a value differs, is it a different series? |
-| Some measurements at the same time go missing | Compare item-level 409s with device IDs and check for missing dimensions |
-| Collectors can stop for hours | On 9.5 and later, consider `data_stream.past_tsdb_index_creation_enabled`. On earlier versions, expect to lose part of the backlog |
-| Rejected metrics need tracking | Enable failure store on metrics data streams too |
-| Deduplicating metrics | Check series and time, then distinguish retries from changes to the value |
-| Long-term retention | Downsample. Keep the period that needs short intervals in the phase before downsampling |
-| Estimating storage | Check the license first. Size differs by close to a factor of two depending on synthetic `_source` |
+| Collecting per-disk metrics | Verify that a dimension distinguishes disks on each host |
+| Replaying a backlog | Keep the source records and compare writable ranges with the lifecycle policy |
+| Missing readings after a 201 | Check for `failure_store: used` and verify the destination |
+| Shortening retention | Keep raw points as long as investigations need the exact time of a peak |
+| Estimating storage | Match the subscription and effective `_source` mode, then retest with representative dimensions |
 
 ## References
 
