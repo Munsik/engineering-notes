@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 182a1bac141011f3a3412ff0cd2eaecf8bf5bada
+translatedFrom: 647257142bb85c2705815601156afab034383b53
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -91,7 +91,7 @@ In [two recorded runs on a single 9.6.0 trial node](https://github.com/Munsik/en
 
 ### Ten sent and ten stored, yet two missing
 
-Send 1–10 and receive `2, 3, 4, 4, 4, 5, 6, 7, 8, 9`. Both endpoints are missing and 4 arrived twice extra. The observed span of 2–9 reports **zero missing**. Filter to the sender’s range, then [group by sequence](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by). Set both bounds and the expected count from the sender log.
+The sender recorded IDs 1 through 10. Storage shows `2, 3, 4, 4, 4, 5, 6, 7, 8, 9`. IDs 1 and 10 are missing, and ID 4 appears three times. The observed span of 2–9 reports **zero missing**. Filter to the sender’s range, then [group by sequence](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by). Set both bounds and the expected count from the sender log.
 
 ```sql
 FROM logs-lab.syslog-*
@@ -148,6 +148,23 @@ For a second test we omitted 2,001–3,000 and 5,001–5,300 from 1–7,000 and 
 An empty result can still hide a gap. In [two runs on 9.6.0 with blocks of three](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting), the expected range was 1–12. We repeated 2 and omitted 7–9. After deduplication, blocks 0, 1 and 3 each contained three entries. Filtering for `present < 3` would miss block 2 entirely. Build a list of expected block IDs and counts from the sender and fill absent IDs with zero before comparing.
 
 [`COUNT_DISTINCT`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct) is approximate. For exact counts, group by ID and count the groups as in the test. Exclude [partial results](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest) (`is_partial: true`) from sign-off. Check the [row limit](https://www.elastic.co/docs/reference/query-languages/esql/limitations) when exporting groups. If you partition the query, keep all copies of an ID in the same partition.
+
+## When one send fails
+
+A sender tries IDs 1 through 5 in order. Its summary shows four successful sends and one error. The stored IDs are `1, 3, 5, 5`. Which ID needs a replay?
+
+This synthetic example pairs the same stored IDs with two possible sender logs. A successful send means the call returned without an error. You still need to verify receipt.
+
+| Failed send | Successful sends | Successful send missing from storage |
+| --- | --- | --- |
+| 2 | 1, 3, 4, 5 | 4 |
+| 4 | 1, 2, 3, 5 | 2 |
+
+In both cases, storage accounts for three of the four successful sends. The records leave the cause of the extra copy of ID 5 unknown. Keep the failed send on the sender’s recovery list. At the deadline, check storage again for the missing successful send. If it’s still missing, consult the source and replay history before deciding what to replay. Without a list of successful sends, you can’t tell which ID belongs on which list. [Key takeaway](#key-takeaway)
+
+### Receipt and simulated storage
+
+In a [separate test](https://github.com/Munsik/engineering-notes/tree/3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b/labs/editorial-103/ids-and-source), we made either message 2 or message 4 too large to send over IPv4 loopback. In both runs, the receiver got all five messages in the control and all four successful sends in each error case. We simulated the stored list in the table and added the missing successful ID. That left five entries with four unique IDs. Replaying the missing event still left a duplicate of ID 5.
 
 ## Without sequence numbers: comparing counts
 
@@ -327,9 +344,9 @@ We expected IDs 1 through 10 and indexed 10 documents. Grouping by ID with ES|QL
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Reconcile sequence numbers even when sent and stored counts match.**
+**Hold off on reporting coverage until you know which IDs the sender successfully submitted.**
 
-Three copies of event 4 hid the loss of events 1 and 10 in a batch of 10. Obtain the sender’s range and check for all 10 distinct IDs after replay.
+In the example, three copies of ID 4 brought the count to 10 even though IDs 1 and 10 were missing. At the deadline, the ingest operator should compare the successful sends with the distinct IDs stored for that source and run. After replay, check for every ID from 1 through 10 and record how you handled the extra copies.
 
 </aside>
 
