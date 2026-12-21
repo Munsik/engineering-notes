@@ -28,7 +28,7 @@ sizing을 하거나 비용 압박이 왔을 때 가장 먼저 부딪히는 질�
 | 04 | [Shard와 bulk](04-shards-and-bulk/) | shard 크기 기준과 한도, bulk가 shard별로 쪼개지는 구조, bulk 크기, multi-tenant 설계, hot spotting 진단 순서 |
 | 05 | [오래된 데이터](05-tiers-and-retention/) | data tier, fully mounted와 partially mounted searchable snapshot, frozen 조회 지연, `_tier`와 탐지 rule, repository 운영 규칙 |
 | 06 | [매핑과 필드 수](06-mappings-and-fields/) | 매퍼 수와 힙 추정치, 한도를 넘은 필드의 검색과 재처리, 템플릿과 타입 충돌 |
-| 07 | [메트릭과 TSDS](07-time-series/) | dimension과 metric, 자동 문서 ID와 409, 쓰기 허용 시간 범위와 늦게 온 데이터, 9.5 과거 backing index 생성, 저장 크기, downsample |
+| 07 | [메트릭과 TSDS](07-time-series/) | 기기와 시각별로 409 응답과 저장값을 대조해 재처리할 항목 고르기, 지연 데이터와 저장 크기, 다운샘플링 |
 
 ## 자주 묻는 질문
 

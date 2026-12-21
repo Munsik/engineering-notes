@@ -44,7 +44,7 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | advanced job과 multi-metric job은 뭐가 다른가 | 둘 다 detector를 여러 개 둘 수 있습니다. 다만 multi-metric wizard는 split field 하나를 모든 detector에 똑같이 적용하고, advanced는 detector마다 `by`, `over`, `partition`을 따로 정합니다. | [01](01-job-design/#job-유형과-wizard) |
 | `partition`, `by`, `over`는 뭐가 다른가 | `partition`은 값마다 완전히 따로 만든 baseline, `by`는 값마다 자기 과거와 비교, `over`는 일정 기간 학습한 집단의 행동 패턴과 각 대상을 비교합니다. | [01](01-job-design/#partition-by-over) |
 | bucket, record, influencer score는 각각 뭔가 | bucket은 그 시간대 job 전체를 요약한 값, record는 detector와 entity 하나하나의 이상, influencer는 detector를 가로질러 entity별로 모은 기여도입니다. 셋 다 0~100입니다. | [04](04-reading-results/) |
-| 오늘 점수가 낮아지면 어제 대응이 잘못된 건가 | 같은 job, detector, 시각과 대상을 맞춘 뒤 당시 저장한 점수와 rule 설정을 확인하세요. 그 기록이 없다면 판단을 보류합니다. | [04](04-reading-results/) |
+| 오늘 점수가 낮아지면 어제 대응이 잘못된 건가 | 같은 작업과 구간에서 규칙 실행 당시의 점수와 임계값을 찾으세요. 최초 점수와 현재 점수만 있으면 재판정을 보류합니다. | [04](04-reading-results/) |
 | noise가 섞이면 어떻게 하나 | 원인부터 나눕니다. datafeed query에서 아예 빼는 것, custom rule로 결과만 지우는 것, 모델 학습에서 빼는 것은 서로 다른 방법입니다. | [05](05-noise-and-exceptions/) |
 | 운영 중에 예외를 둘 수 있나 | 진행 중인 작업의 custom rule을 바꿔도 기존 결과는 그대로입니다. 같은 구간을 비교하려면 작업을 복제해 다시 분석하세요. | [05](05-noise-and-exceptions/) |
 | alert를 언제 켜나 | 학습 기간이 지난 뒤, 과거 데이터로 돌려서 알려진 사건을 잡는지와 알림 양이 감당할 만한지 확인하고 켭니다. | [06](06-operations/#alert를-켜기-전에-검증하기) |

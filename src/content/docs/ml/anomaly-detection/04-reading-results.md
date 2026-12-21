@@ -10,14 +10,14 @@ sidebar:
   order: 4
 ---
 
-야간 당직 때 확인한 이상 점수가 다음 날 낮아졌습니다. 어제의 대응을 오탐으로 기록할까요? 먼저 어떤 기록이 있어야 당시 판단을 재현할 수 있을지 생각해 보세요.
+어젯밤 당직 때 확인한 anomaly score가 아침에 다시 보니 낮아졌습니다. 경보를 오탐으로 바꿔야 할까요? 당시 규칙이 어느 점수를 보고 경보를 냈는지부터 확인해야 합니다.
 
 :::note[기준]
-Elasticsearch와 Kibana 9.x를 대상으로 2026년 12월 21일 공식 문서를 확인했습니다. [실습](../08-hands-on-lab/) 화면은 Elastic Cloud Hosted(ECH) 9.5.5, [ES|QL 조회](#esql로-결과-조회하기) 화면은 ECH 9.6.0입니다.
+Elasticsearch와 Kibana 9.x를 대상으로 2026년 12월 22일 공식 문서를 확인했습니다. [실습](../08-hands-on-lab/) 화면은 Elastic Cloud Hosted(ECH) 9.5.5, [ES|QL 조회](#esql로-결과-조회하기) 화면은 ECH 9.6.0입니다.
 
-2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/repeat-96)
 
-이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 점수가 저장된 결과를 읽는 실습과 새 점수를 생성하는 작업을 구분하세요. (2026-12-21)
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 점수가 저장된 결과를 읽는 실습과 새 점수를 생성하는 작업을 구분하세요. (2026-12-22)
 :::
 
 [핵심 판단](#key-takeaway)
@@ -26,9 +26,9 @@ Elasticsearch와 Kibana 9.x를 대상으로 2026년 12월 21일 공식 문서를
 
 | 결과 | 뜻 | 주로 어디에 쓰나 |
 | --- | --- | --- |
-| bucket `anomaly_score` | 그 bucket 안의 record들이 얼마나 이상한지를 통계적으로 모아 정규화한 값입니다. detector가 여러 개면 전부 합쳐 하나로 요약합니다. | 전체 요약과 alert. "16:05에 시스템이 평소와 달랐다"를 알려 줍니다. |
-| `record_score` | detector 하나, entity 하나가 얼마나 이상한지를 0~100으로 바꾼 값입니다. `detector_index`, `actual`, `typical`이 함께 남습니다. | 어떤 detector에서 무엇이 얼마나 벗어났는지 볼 때 |
-| `influencer_score` | 그 entity가 이상에 얼마나 기여했는지입니다. 특정 detector에 묶이지 않습니다. | 여러 detector에서 공통으로 조사할 대상을 고를 때. 실제 장애 원인은 요청 기록과 대조합니다. |
+| bucket `anomaly_score` | 작업이 일정 시간 구간(bucket)의 결과를 종합해 매긴 점수입니다. 탐지기(detector)가 여러 개여도 작업당 구간 점수는 하나입니다. | 어느 시간대에 이상이 있었는지 찾을 때 |
+| `record_score` | 개별 이상에 매긴 0~100점입니다. `detector_index`로 탐지기를 구분합니다. | `actual`(관측값)과 `typical`(평소 값)이 얼마나 차이 나는지 확인할 때 |
+| `influencer_score` | IP나 응답 코드 같은 값이 이상에 얼마나 기여했는지 나타냅니다. | 여러 탐지기에서 공통으로 조사할 대상을 고를 때 |
 
 Kibana Anomaly Explorer에서 timeline은 bucket score를, influencer swim lane과 Top influencers는 influencer score를, Anomalies 표는 record score를 씁니다.
 그래서 같은 시점인데도 화면마다 숫자가 조금씩 다를 수 있습니다.
@@ -38,7 +38,7 @@ Kibana Anomaly Explorer에서 timeline은 bucket score를, influencer swim lane�
 ![Anomaly Explorer. 왼쪽에 clientip와 response.keyword별 Top influencers가, 오른쪽에 Overall과 client IP별 swim lane이 보입니다.](../../../../assets/ml-ad/explorer-overview.jpg)
 
 위 화면은 [실습](../08-hands-on-lab/)에서 만든 job입니다. 왼쪽 Top influencers에서 client IP 하나(99점)와 응답코드 404(98점)가 눈에 띄고, 오른쪽 swim lane에서는 그 IP가 딱 한 시간대에만 빨갛게 나옵니다.
-"언제"는 Overall 줄이, "누가"는 influencer가 알려 주는 셈입니다.
+Overall에서 시간대를 좁히고 influencer에서 조사할 IP나 응답 코드를 고릅니다.
 
 :::tip[조사 대상 고르기]
 bucket score는 그 시간대 전체를 요약한 값이라 "누가"에 대한 답은 주지 않습니다. 원인 후보를 고를 때는 그 bucket의 influencer 결과를 `influencer_score` 순으로 보세요.
@@ -48,32 +48,32 @@ bucket score는 그 시간대 전체를 요약한 값이라 "누가"에 대한 �
 
 ## Score가 정해지는 방식
 
-모델은 먼저 관측값이 나올 확률을 계산하고, 확률이 낮을수록 score를 높게 줍니다.
-score는 절대값이 아닙니다. 그 job이 지금까지 본 이상들 사이에서의 상대적인 위치이고, 100에 가까울수록 지금까지 본 것 중 가장 큰 이상이라는 뜻입니다.
+모델은 먼저 해당 구간의 관측값이 나올 확률을 추정합니다. 이 값은 [점수 계산](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-explain)에 쓰이는 요인 중 하나입니다.
+100에 가까운 점수는 이 작업에서 지금까지 관측한 이상 중에서도 두드러진다는 뜻입니다. 이 점수만으로 장애의 피해 규모를 판단할 수 없습니다.
 
-처음 매겨지는 score에는 세 가지가 영향을 줍니다.
+개별 이상의 최초 점수에는 세 가지 요인이 영향을 줄 수 있습니다.
 
 | 요인 | 내용 |
 | --- | --- |
 | single bucket impact | 해당 구간의 관측값이 나올 확률이 점수에 미친 영향입니다. 짧은 급등이나 급락에서 가장 큰 비중을 차지하는 경우가 많습니다. |
-| multi-bucket impact | 현재 bucket과 직전 11개, 모두 12개 bucket을 같이 봅니다. 지금 값이 정상 범위 안이어도 직전 구간이 이상했다면 높게 나옵니다. Kibana에서는 점 대신 `+` 모양으로 표시됩니다. |
-| anomaly characteristics impact | 이상이 얼마나 길고 큰지를 과거 평균과 비교합니다. 기본적으로 오래 이어지는 이상을 짧은 spike보다 높게 칩니다. 짧은 이상은 데이터 오류인 경우가 많기 때문입니다. |
+| multi-bucket impact | 현재와 직전 11개 구간을 함께 봅니다. 현재 값이 평소 범위 안이어도 앞선 흐름이 이례적이면 영향이 클 수 있습니다. 이 영향이 단일 구간의 영향보다 뚜렷하게 크면 Kibana가 점 대신 `+`를 표시합니다. |
+| anomaly characteristics impact | 이상이 이어진 시간과 크기를 과거 평균과 비교합니다. 기본적으로 오래 지속되는 이상에 짧은 급등보다 높은 점수를 주는 경향이 있습니다. |
 
 ![model bounds 안에서 움직이던 시계열에 한 bucket짜리 spike와 길게 이어지는 이상이 함께 나타난 개념도](../../../../assets/ml-ad/spike-vs-sustained.png)
 
-score를 깎는 요인도 두 가지 있습니다.
+같은 관측값이라도 다음 조건에서는 점수가 낮아질 수 있습니다.
 
-- **high variance**: 매일 자정에 배치가 실행되는 등 평소 변동이 큰 구간에서는 점수가 낮아질 수 있습니다.
-- **incomplete bucket**. 예상보다 표본이 적으면 감점될 수 있습니다. 수집 지연인지 실제 요청이 줄었는지는 수신 기록을 확인합니다.
+- **High variance**. 매일 자정 배치가 실행되는 시간처럼 평소 변동 폭이 큰 구간에서는 차이가 커도 덜 이례적일 수 있습니다.
+- **Incomplete bucket**. 예상보다 표본이 적으면 감점될 수 있습니다. 수집 지연인지 실제 요청이 줄었는지는 수신 기록을 확인합니다.
 
-이 요인들은 record 결과의 `anomaly_score_explanation` field와, Kibana Anomalies 표에서 행을 펼치면 나오는 Anomaly explanation에서 볼 수 있습니다.
+[개별 결과 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)의 `anomaly_score_explanation`과 Kibana의 Anomalies 표에서 해당 행을 펼쳤을 때 보이는 Anomaly explanation을 확인하세요.
 
 | field | 내용 |
 | --- | --- |
 | `anomaly_type` | `spike` 또는 `dip` |
 | `anomaly_length` | 이상이 이어진 bucket 수 |
 | `single_bucket_impact`, `multi_bucket_impact`, `anomaly_characteristics_impact` | 위 세 요인의 영향 |
-| `high_variance_penalty`, `incomplete_bucket_penalty` | score를 깎는 요인이 적용됐는지 여부 |
+| `high_variance_penalty`, `incomplete_bucket_penalty` | 감점 요인이 적용됐는지 여부 |
 | `typical_value`, `lower_confidence_bound`, `upper_confidence_bound` | typical 값과 95% 신뢰구간 |
 
 ![Anomalies 표에서 404 응답코드 행을 펼친 모습. actual 101, typical 1.17, record score 98.8이고, 오른쪽 Anomaly explanation에 Single bucket impact와 High variance interval: Yes가 표시됩니다.](../../../../assets/ml-ad/anomaly-explanation.jpg)
@@ -85,11 +85,13 @@ score를 깎는 요인도 두 가지 있습니다.
 새 데이터가 들어와 과거 점수를 조정하는 과정을 [재정규화](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-explain)라고 합니다. 더 큰 이상이 나타나면 과거 점수가 내려갈 수 있습니다. 조정 기간은 `renormalization_window_days`로 정합니다.
 [record 결과](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)의 `initial_record_score`는 최초 값이고 `record_score`는 조회 시점 값입니다. bucket에서는 `initial_anomaly_score`와 `anomaly_score`를 비교합니다.
 
-경보를 검토할 때는 작업 ID, 결과 종류, 구간 시작 시각, 탐지기 번호와 대상 값을 먼저 맞춥니다. [규칙 설정](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)에서 임시 결과를 포함했다면 구간 확정 뒤 결과가 사라질 수도 있습니다. 당시 임계값과 실행 시점의 점수를 남기지 않았다면 최초 점수만으로 규칙의 판단을 복원할 수 없습니다.
+[경보 규칙](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)이 bucket, record, influencer 중 무엇을 평가했는지 확인하세요. 작업 ID와 구간 시작 시각을 맞춘 뒤 개별 결과라면 탐지기 번호와 대상 값도 대조합니다. 임시 결과를 포함한 규칙이라면 구간이 확정될 때 해당 이상이 사라질 수도 있습니다.
+
+구간 시작 시각과 규칙 실행 시각은 다를 수 있습니다. 당시 임계값과 실행 시점의 점수가 없으면 최초 점수만으로 규칙의 판단을 복원할 수 없습니다.
 
 **같은 12건을 다시 센 결과**
 
-ECH 9.6.0에서 [15분 급증](../02-bucket-span-and-data/)을 포함한 합성 지연값 4,032개를 5분 단위로 분석한 두 회차의 [원본](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)을 다시 집계했습니다. [입력과 요청](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/console.py)에서 `high_mean`으로 `latency_ms`를 봤습니다. 2026년 12월 16일 18:00 이상 19:00 미만(UTC)의 확정 결과를 시간순으로 정렬했습니다.
+ECH 9.6.0에서 [15분 급증](../02-bucket-span-and-data/)을 포함한 합성 지연값 4,032개를 5분 단위로 분석한 두 회차의 [원본](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/repeat-96/ech-ml.json)을 다시 집계했습니다. [입력과 요청](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/repeat-96/console.py)에서 `high_mean`으로 `latency_ms`를 봤습니다. 2026년 12월 16일 18:00 이상 19:00 미만(UTC)의 확정 결과를 시간순으로 정렬했습니다.
 18:00, 18:05, 18:10의 실제 값은 각각 200, 207, 203ms였습니다. 두 회차 모두 최초 점수는 세 건 다 90.65였고 작업 종료 뒤에는 94.89, 94.89, 85.03이었습니다. 두 건은 오히려 올랐습니다. 점수는 소수 둘째 자리까지 표시했습니다.
 
 반올림 전 점수가 90 이상인 결과는 최초 3/12건에서 종료 뒤 2/12건으로 줄었습니다. 75 이상이면 두 시점 모두 3/12건입니다. 두 회차의 건수 차이는 0건입니다. 실제 통지 수와 전달 여부는 확인하지 않았습니다. [핵심 판단](#key-takeaway)
@@ -110,11 +112,11 @@ ECH 9.6.0에서 [15분 급증](../02-bucket-span-and-data/)을 포함한 합성 
 | 3 이상 25 미만 | warning | 관련 지표의 변화 확인 |
 | 0 이상 3 미만 | low | 같은 시간대에 장애 신고가 있으면 원본 대조 |
 
-score가 낮은 이상도 여러 job에서 같은 시각에 함께 나오면 의미가 있습니다. job 하나의 높은 score만 보지 말고, [overall buckets](../06-operations/#job을-나눴을-때-묶어-보기)로 동시에 나타나는 이상도 같이 보세요.
+여러 작업에서 같은 시각에 낮은 점수가 잇따르면 [overall buckets](../06-operations/#job을-나눴을-때-묶어-보기)로 동시에 나타나는 이상도 같이 보세요.
 
 ## Detector가 여러 개인 job 읽기
 
-overall swim lane은 job 전체의 bucket score이고, influencer swim lane은 influencer score입니다. 서로 다른 결과에서 나온 값이라 같은 시간대라도 색과 숫자가 다를 수 있습니다. influencer swim lane을 더한다고 overall 값이 되지는 않습니다.
+Overall은 작업 전체의 bucket score이고, influencer swim lane은 influencer score입니다. 서로 다른 결과에서 나온 값이라 같은 시간대라도 색과 숫자가 다를 수 있습니다. influencer swim lane을 더한다고 overall 값이 되지는 않습니다.
 
 Top influencers에서 최댓값과 합계를 구분하세요. 한 번의 큰 이상과 여러 구간에 반복해서 등장하는 대상을 구분하려면 시간대별 결과를 엽니다.
 
@@ -122,9 +124,9 @@ Top influencers에서 최댓값과 합계를 구분하세요. 한 번의 큰 이
 
 ![detector 3개짜리 job의 Anomalies 표. Detector 열에 detector_description이 그대로 보여서 어느 detector가 잡았는지 바로 구분됩니다.](../../../../assets/ml-ad/explorer-anomalies.jpg)
 
-Detector 열에는 detector마다 적어 둔 `detector_description`("client IP별 URL 다양성", "응답코드별 요청 수", "전체 요청 급감")이 그대로 나옵니다. description이 없으면 이 자리에 function과 field 이름만 나와서, detector가 많을수록 알아보기 어렵습니다.
+이 화면의 Detector 열에는 세 탐지기에 지정한 `detector_description`이 나옵니다. “client IP별 URL 다양성”, “응답코드별 요청 수”, “전체 요청 급감” 중 어떤 조건에서 이상이 잡혔는지 확인하세요.
 
-API로 볼 때는 record 결과의 `detector_index`로 detector를 구분합니다. `detector_index`는 `analysis_config`에 넣은 순서대로 0부터 매겨집니다.
+API에서는 `detector_index`를 작업 설정의 탐지기 목록과 대조하세요. 이 번호만으로 다른 작업의 탐지기까지 식별할 수는 없습니다.
 
 ## Kibana에서 보는 곳
 
@@ -163,13 +165,17 @@ FROM .ml-anomalies
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**나중에 낮아진 점수만으로 당시 대응을 오판으로 분류하지 마세요.**
+**나중에 점수가 낮아졌다는 이유만으로 당시 경보를 오탐으로 바꾸지 마세요.**
 
-더 큰 이상이 나타나면 과거 점수가 조정될 수 있습니다. 경보를 조사할 때 점수를 저장해 두고, 재검토할 때 해당 bucket의 실제 값과 평소 값을 함께 대조하세요.
+합성 실험에서 18:10 UTC의 기록은 최초 90.65점에서 종료 뒤 85.03점으로 바뀌었습니다. 90점 기준으로는 판정이 달라지지만 75점 기준으로는 두 점수 모두 기준을 넘습니다.
+
+당직자는 같은 작업과 구간의 결과를 찾아 규칙 실행 당시 점수와 임계값, 관측값과 평소 값을 대조하세요. 당시 기록이 없으면 재판정을 보류합니다. 요청 기록과 장애 내역에서 다른 원인이 확인되면 판정을 다시 검토하세요.
 
 </aside>
 
 임계값과 비교한 뒤에 표시용 점수를 반올림하세요. Elasticsearch 9.6.0에서 [합성 점수를 ES|QL로 두 번 조회했습니다](https://github.com/Munsik/engineering-notes/tree/aac508b961f4e1673109a7521703c801519f170a/labs/editorial-103/handoff). 잠정 결과 한 건과 현재 점수가 없는 한 건을 따로 두니 89.996과 90이 남았습니다. 원점수로는 한 건만 90 이상이지만 소수 둘째 자리로 먼저 반올림하면 둘 다 해당합니다. 이 시험은 보고서의 집계 조건만 확인했습니다.
+
+해당 건수가 그대로라면 같은 대상이 남았을까요? [별도 합성 기록 다섯 건](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/editorial-103/means-and-scores)에서 현재 점수가 없는 한 건과 임시 결과 한 건을 따로 뒀습니다. 나머지 세 건의 최초 점수와 현재 점수는 `a` 90→89, `b` 88→90, `c` 92→92였습니다. Elasticsearch 9.6.0 Basic에서 두 번 조회하니 90점 이상은 매번 두 건이었지만 `a·c`에서 `b·c`로 바뀌었습니다. 이 비교는 저장한 값으로 대상을 골랐습니다. 모델이나 경보 규칙은 실행하지 않았습니다.
 
 | 결정 | 기준 |
 | --- | --- |
