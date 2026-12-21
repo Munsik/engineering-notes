@@ -26,7 +26,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | # | 주제 | 다루는 내용 |
 | --- | --- | --- |
 | 01 | [Query language 고르기](01-query-languages/) | 일곱 가지 언어의 실행 위치와 잘하는 일, 고르는 순서, Kibana와 Elastic 기능마다 받는 언어, 같은 조건을 옮길 때 달라지는 점 |
-| 02 | [Query DSL](02-query-dsl/) | query context와 filter context, `must`, `should`, `filter`, `must_not`의 쓰임과 `minimum_should_match` 함정, query cache와 request cache, 기본 dynamic mapping과 명시 mapping의 검색 차이, 색인 시점에 미리 해 두는 방법 |
+| 02 | [Query DSL](02-query-dsl/) | 어떤 문서를 반드시 포함하거나 제외할지 ID로 확인하고, `should`의 최소 일치 수와 캐시 통계 해석하기 |
 | 03 | [ES\|QL](03-esql/) | 같은 문서를 찾는지 확인한 뒤 필터 위치, 실행 계획, 집계값과 처리 시간 비교 |
 | 04 | [한국어 분석기](04-korean-analysis/) | analyzer 구조, Nori의 `decompound_mode`와 품사 필터, 기본 stoptags의 함정, 사용자 사전을 바꿀 때 재색인이 필요한 이유와 절차, 권장 구성 |
 | 05 | [Synonyms API](05-synonyms/) | 사전과 synonym의 역할 분리, search-time `synonym_graph`, Nori와 같이 쓸 때 rule이 조용히 빠지거나 색인을 다시 열지 못하는 조건, 검증 index를 거치는 변경 절차 |
@@ -43,7 +43,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | 질문 | 짧은 답 | 자세히 |
 | --- | --- | --- |
 | KQL로 만든 조건을 ES\|QL로 옮겼더니 건수가 줄었다 | ES\|QL의 `==`와 `LIKE`는 `text` 필드를 `keyword`처럼 다룹니다. 단어 검색이면 `MATCH`로 찾은 ID와 대조하세요. 태그가 여러 개면 값을 펼치기 전후의 ID도 비교하세요. | [01](01-query-languages/#실측-같은-조건을-언어별로-쓰기), [03](03-esql/#text-필드에서-생기는-차이) |
-| `filter`와 `should`를 같이 썼는데 `should`가 무시된다 | `must`나 `filter`가 있으면 `minimum_should_match` 기본값이 0입니다. 조건으로 쓰려면 1을 명시합니다. | [02](02-query-dsl/#should와-minimum_should_match) |
+| `filter`를 넣었더니 `should`가 하나도 맞지 않는 문서가 보인다 | 같은 `bool`에 `must`나 `filter`가 있으면 최소 일치 수의 기본값은 0입니다. 하나 이상 필수라면 `minimum_should_match: 1`을 지정하세요. | [02](02-query-dsl/#should와-minimum_should_match) |
 | 점수가 필요 없는 조건은 어디에 두나 | `filter`에 두면 점수를 계산하지 않습니다. 캐시 사용 여부는 쿼리 종류와 사용 이력, 세그먼트 크기 등에 따라 달라집니다. | [02](02-query-dsl/#query-context와-filter-context) |
 | mapping을 정하지 않고 넣으면 무엇이 문제인가 | 기본 동적 매핑에서는 날짜 등으로 인식되지 않은 문자열에 `text`와 `.keyword`가 생길 수 있습니다. 정확한 값으로 찾을 필드의 매핑과 색인된 값을 확인하세요. | [02](02-query-dsl/#mapping이-검색을-바꾸는-지점) |
 | ES\|QL에서 `LIKE "*단어*"`를 써도 되나 | 부분 문자열과 단어는 결과가 다를 수 있습니다. 단어는 `MATCH`, 구는 `MATCH_PHRASE`로 찾고 ID를 대조하세요. | [03](03-esql/#문자열-찾기-like-대-검색-함수) |

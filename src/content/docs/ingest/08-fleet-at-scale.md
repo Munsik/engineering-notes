@@ -16,7 +16,7 @@ sidebar:
 - Fleet, Fleet Server, Elastic Agent 9.x 기준입니다. self-managed Fleet Server를 중심으로 썼습니다. 공식 문서는 2026년 12월 22일에 다시 확인했습니다.
 - 정책별 자동 업그레이드는 Stack 9.1에서 정식 출시됐습니다. [직접 설치형](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 `Automatic agent binary upgrades`는 Enterprise 항목입니다. Fleet 관리 Agent의 [수동 롤백](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)은 9.3에서 정식 출시됐으며, 구독과 이전 설치 파일 보존 여부를 따로 확인해야 합니다.
 
-[정책 조회 시험 환경](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
+[정책 조회 시험 환경](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation)
 :::
 
 [핵심 판단](#key-takeaway)
@@ -29,7 +29,7 @@ sidebar:
 
 ## 정책 설계
 
-아래 기준은 제가 쓰는 방법입니다.
+변경을 먼저 시험하는 소수의 Agent를 카나리라고 합니다. 운영 정책을 나눌 때는 아래 조건을 확인하세요.
 
 | 기준 | 나누는 이유 |
 | --- | --- |
@@ -77,7 +77,7 @@ Kibana 9.5.5에서 여러 Agent를 선택한 뒤 Actions에서 업그레이드�
 2. 카나리를 먼저 올리고 관찰합니다. 예를 들어 하루 동안 정상 수집을 확인한 뒤 정책별 자동 업그레이드 비율을 10%, 50%, 100%로 늘립니다. 이 기능이 없으면 정책별로 유지 보수 시간대를 나눕니다. 특정 시작 시각을 예약하려면 별도 구독 조건을 확인하세요.
 3. 문제가 생기면 확대를 중단합니다. Fleet 수동 롤백은 직전 버전과 현재 버전이 모두 9.3.0 이상이고 구독과 설치 방식이 지원되며 업그레이드 후 7일 이내에 직전 설치 파일이 남아 있어야 합니다. 카나리부터 롤백하고 재수집에 따른 중복도 확인하세요.
 
-[알려진 문제](https://www.elastic.co/docs/release-notes/fleet-server/known-issues)도 확인하세요. 실험에 쓴 Fleet Server 9.5.5와 9.4.8에서는 재시작 후 check-in에 성공해도 정책 전달이 멈출 수 있습니다. `Updating`이 계속되면 `Waiting for initial configuration and composable variables` 메시지와 실제 revision을 확인하세요. Fleet 9.4.6과 9.5.3에서는 원격 Elasticsearch를 모니터링 출력으로 쓸 때 Agent가 반복해서 재시작할 수 있어 카나리에도 같은 모니터링 조건이 필요합니다.
+[알려진 문제](https://www.elastic.co/docs/release-notes/fleet-server/known-issues)도 확인하세요. Fleet Server 9.5.5(실험 버전)와 9.4.8에서는 재시작 후 check-in에 성공해도 정책 전달이 멈출 수 있습니다. `Updating`이 계속되면 `Waiting for initial configuration and composable variables` 메시지와 실제 revision을 확인하세요. Fleet 9.4.6과 9.5.3에서는 원격 Elasticsearch를 모니터링 출력으로 쓸 때 Agent가 반복해서 재시작할 수 있어 카나리에도 같은 모니터링 조건이 필요합니다.
 
 integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레이드 설정과 mapping 변경 위험은 [02](../02-where-to-parse/#운영)에 정리했습니다.
 
@@ -90,7 +90,7 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 | 로그 수집 켜기 | 3.38 / 3.76 | 3.95 / 4.14 |
 | 로그 수집 끄기 | 4.41 / 3.72 | 3.67 / 3.94 |
 
-정책 저장 요청부터 Fleet 목록에서 대상 revision과 `online`을 함께 처음 확인할 때까지 쟀습니다. 저장 응답은 1.37–1.98초에 왔지만 반영 확인에는 3.38–4.41초가 걸렸습니다. 8회 모두 반대쪽 revision은 그대로였습니다. 확인이 늦으면 저장 요청 시간과 이후 check-in을 나눠 보고, 다른 정책까지 바뀌면 확대를 멈추고 할당 대상을 확인하세요. 두 대의 관측값으로 수천 대의 배포 시간을 예측할 수는 없습니다.
+정책 저장 요청부터 Fleet 목록에서 대상 revision과 `online`을 함께 처음 확인할 때까지 쟀습니다. 저장 응답은 1.37–1.98초에 왔지만 반영 확인에는 3.38–4.41초가 걸렸습니다. 8회 모두 반대쪽 revision은 그대로였습니다. 확인 시간이 짧아도 실제 로그 도착은 따로 확인해야 합니다. 길면 저장 응답 시간과 이후 check-in을 나눠 보고, 다른 정책까지 바뀌면 확대를 멈추고 할당 대상을 확인하세요. 두 대의 관측값으로 수천 대의 배포 시간을 예측할 수는 없습니다.
 
 <span id="교체할-때-등록-옵션을-다시-넣으면-어떻게-될까"></span>
 
@@ -100,15 +100,19 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 
 기존 등록 상태만 재사용한 본 실험에서는 합성 로그 파일에 약 0.1초마다 256바이트짜리 한 줄을 썼습니다. 교체 시작부터 목표 버전이 `online`이고 검색 건수가 교체 직전까지 보낸 수를 처음 넘어설 때까지 9.5.4 → 9.5.5는 20.13 / 20.03초, 9.5.4 복귀는 19.97 / 19.62초였습니다. 이 시간에는 종료, 기동, 배치 전송과 검색 갱신이 포함됩니다. 네 번 모두 Agent ID가 유지됐고, 한 파일에 연속으로 쓴 1,044건의 순번을 대조하니 000000부터 001043까지 누락과 중복은 각각 0건이었습니다.
 
-첫 교체에서 조건을 만족한 시점은 20.13초 뒤였습니다. 그때 파일에 쓴 줄은 308개, 검색된 문서는 289건이었습니다. 같은 방식으로 네 번의 교체에서 관측한 차이는 순서대로 19, 20, 16, 15건입니다. 검색 건수와 작성 건수는 순차적으로 읽었으므로 이 차이를 정확한 큐 길이나 손실 건수로 해석할 수 없습니다.
+첫 교체 직전에 파일에 쓴 줄은 113개였습니다. 20.13초 뒤에 검색된 289건은 이 기준을 넘었지만 그사이 작성한 줄은 누적 308개였습니다. 교체 때마다 두 조건을 처음 확인한 시점에 누적 작성 건수에서 검색 건수를 빼면 차이는 순서대로 19, 20, 16, 15건입니다.
+
+차이가 크면 파일 읽기, 출력 전송, 검색 갱신 중 어느 단계가 늦는지 확인하세요. 검색 건수와 작성 건수는 차례로 읽었으므로 차이를 큐 길이나 영구 손실로 단정할 수 없습니다. 차이가 0건이어도 한 순번이 빠지고 다른 순번이 두 번 들어오면 합계는 맞습니다. 쓰기를 마친 뒤 검색을 갱신하고 각 순번이 한 번씩 있는지 확인하세요.
 
 인계 기록에는 정책과 Agent ID, 버전, 비교 구간, 누락·중복, 재집계 시각과 담당자를 남기세요. 이 시험은 보존한 파일을 뒤늦게 읽을 수 있었습니다. 재생할 수 없는 UDP, Fleet 명령을 통한 업그레이드와 롤백, CA 교체, 네트워크 단절은 시험하지 않았습니다.
 
 [별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/9c2371efd8a4815b28734f917ca57d20c341f087/labs/editorial-103/receipt-windows)에서는 a와 b에서 한 건씩 와야 한다고 정했습니다. 두 번째 기록을 b의 첫 이벤트에서 a의 두 번째 이벤트로 바꿔도 검색 결과는 두 건입니다. 두 회차 모두 호스트별로 나눠야 b의 누락을 찾을 수 있었습니다. 수신 내역만 바꾼 시험이므로 b가 왜 빠졌는지는 알 수 없습니다.
 
+호스트가 모두 보여도 순번을 확인해야 합니다. [Elasticsearch 9.6.0 Basic 합성 시험](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/editorial-103/query-and-rollout)에서는 a와 b가 각각 1번과 2번을 한 번씩 보내기로 했습니다. 수신 시각이 0ms 이상 1,000ms 미만인 네 건을 조회하니 b의 1번은 두 번, 2번은 한 번도 없었습니다. 1,000ms에 도착한 2번까지 포함해도 중복은 남았습니다. 두 회차 모두 같은 결과여서 확대를 보류합니다. 수신 기록을 검색한 시험으로 실제 Agent를 교체하지는 않았습니다.
+
 [실험 결과로 배포 판단하기](#key-takeaway)
 
-[재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [정책 조회 원본](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/policy.json) · [교체와 전수 대조](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/rollout.json) · [재등록 1회](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/pilot.json) · [2회](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/reenroll.json)
+[재현 절차](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation) · [정책 조회 원본](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation/policy.json) · [교체와 전수 대조](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation/rollout.json) · [재등록 1회](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation/pilot.json) · [2회](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation/reenroll.json)
 
 ## CA와 인증서 교체
 
@@ -138,11 +142,11 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 - Fleet Server와의 연결만 끊겼다면 마지막 check-in과 목적지의 최신 이벤트를 따로 확인하세요.
 - Agent는 출력에 닿지 못하는 동안 memory queue에 이벤트를 쌓습니다. queue가 차면 파일 입력은 읽기를 멈추고 기다리고, 다시 연결되면 이어서 읽습니다.
 - Agent의 disk queue는 사용자가 설정할 수 없습니다([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)). TCP는 송신 측의 대기·재시도와 버퍼 한도를 확인하고 UDP는 수신 버퍼 초과 시 유실을 예상합니다([04](../04-syslog-udp/)).
-- 끊긴 동안 로그 회전으로 파일이 지워지면 그 부분도 잃습니다. 네트워크 단절이 잦은 구역은 로그 보존을 길게 둡니다.
+- 단절 중 로그가 회전해 Agent가 아직 읽지 않은 파일에 다시 접근할 수 없으면 그 구간을 잃을 수 있습니다. 네트워크 단절이 잦은 구역은 로그 보존을 길게 둡니다.
 
 ## 운영 점검
 
-9.2 이상에서는 구독과 [내장 경보 규칙](https://www.elastic.co/docs/reference/fleet/alert-templates)의 활성화 여부를 확인하세요.
+9.2 이상에서 내장 경보를 쓰려면 Agent 설치나 업그레이드 전에 지원 구독 또는 평가판 라이선스가 적용돼 있어야 합니다. [내장 경보 규칙](https://www.elastic.co/docs/reference/fleet/alert-templates)의 활성화 여부를 확인하세요.
 
 | 항목 | 볼 곳 |
 | --- | --- |
@@ -157,11 +161,11 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**카나리의 실제 수집량을 확인하기 전에는 다음 그룹에 배포하지 마세요.**
+**정책을 받았어도 실제 저장량을 모르면 전체 배포를 보류하세요.**
 
-수집 담당자는 같은 구간에 보낸 순번과 저장된 순번부터 대조하세요. 첫 이미지 교체 때 파일에 쓴 308건 중 289건만 검색됐지만 최종 대조에서는 1,044건이 각각 한 번씩 확인됐습니다.
+수집 담당자는 카나리의 Agent ID별로 같은 마감 구간의 송신 순번과 저장 순번을 대조하세요. 첫 이미지 교체 때 작성 308건과 검색 289건의 차이는 19건이었습니다. 파일을 보존한 이 시험에서는 마지막에 1,044개 순번이 각각 한 번씩 검색됐습니다.
 
-Fleet에서 정상으로 보여도 송신 기록이 없으면 누락 여부를 알 수 없습니다. 마감한 구간의 순번이 모두 한 번씩 일치하고 카나리의 정책과 버전이 목표와 맞으며 대조군의 정책이 그대로일 때 배포를 재개하세요.
+송신 목록이 없거나 새 이벤트가 보이지 않으면 다음 그룹도 보류합니다. 담당자와 재확인 시각을 남기세요. 카나리마다 새 이벤트가 도착하고 송신·저장 순번이 중복 없이 일치하며, 목표 정책과 버전이 적용되고 대조군 정책이 그대로일 때 다음 그룹으로 진행하세요.
 
 </aside>
 
@@ -170,7 +174,7 @@ Fleet에서 정상으로 보여도 송신 기록이 없으면 누락 여부를 �
 | 이기종 호스트 | OS, 역할, 네트워크 구역으로 정책 분리. 폴링은 전용 정책 |
 | 정책 변경 | lab → 카나리 정책 → 운영 정책 순서 |
 | 출력 변경 | 같은 클러스터면 기존 출력을 수정. 새 출력 할당은 재수집을 전제로 카나리와 정책 단위로 |
-| 카나리 정책 | 운영 정책과 출력, 모니터링 설정까지 같게 |
+| 카나리 정책 | 출력과 모니터링 조건은 운영과 맞추고 바꿀 설정은 별도로 관리 |
 | 업그레이드 | 새 마이너는 Fleet Server 먼저, 카나리 검증 후 확대 |
 | CA 교체 | 새 CA 추가와 재시작 → Fleet Server 교체 → 이전 CA 제거 |
 | Fleet Server | 2대 이상, 부하 분산기 timeout 조정, `/api/status` health check |

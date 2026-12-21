@@ -31,7 +31,7 @@ sidebar:
 | 05 | [건수 정합성](05-count-reconciliation/) | 구간별 카운터 대조, 유실과 중복 찾기, 저장되지 않은 문서 세기 |
 | 06 | [흐름 dashboard](06-flow-dashboard/) | 기본 제공 화면, ES\|QL로 만드는 흐름 dashboard(Dashboards API JSON 포함), 끊김 알림 |
 | 07 | [자원 산정](07-collector-sizing/) | Agent, Logstash, Fleet Server의 CPU, 메모리, 디스크 |
-| 08 | [Fleet 운영](08-fleet-at-scale/) | 정책을 받은 호스트별로 실제 수집을 확인하고 다음 그룹 배포 여부 결정, 인증서 교체 |
+| 08 | [Fleet 운영](08-fleet-at-scale/) | 카나리별 송신·저장 순번과 정책을 대조해 다음 그룹 배포 여부 결정, 인증서 교체 |
 
 ## 자주 묻는 질문
 
