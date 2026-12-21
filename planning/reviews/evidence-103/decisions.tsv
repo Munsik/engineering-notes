@@ -256,3 +256,17 @@ data/03-storage-footprint.md	C05	E	batch-footprint-review.md · 기획 1-3의 lo
 data/03-storage-footprint.md	C47	E	batch-footprint-review.md · 현재 설정을 분모로 쓰는 이유와 프로그램이 전환을 보류할 조건을 양쪽에서 다시 쓰고 문체와 em dash를 대조했다.
 data/03-storage-footprint.md	C06,C08,C13,C21,C42,C43,C44	P	batch-footprint-review.md · Basic과 개별 생성 요청 원본, Hosted 9.6, 지연 표본, 배포별 기본값과 인용 전수 재심이 남는다.
 data/03-storage-footprint.md	C26	P	batch-footprint-review.md · 배열 순서가 프로그램에 미친 영향을 첫 문장에 넣었으나 영어 단답과 근거 포함 응답이 달라 다시 연다.
+detection/01-trustworthy-alerting.md	C05	E	batch-trigger-review.md · 기획 5-2의 공식 문서 7개에서 Classic, 실행 간격, 유지보수 예외와 Universal 적용 범위를 대조했다.
+detection/01-trustworthy-alerting.md	C07	E	batch-trigger-review.md · Hosted의 Index와 Webhook 등급 차이, 자체 관리형의 Basic 범위, 실제 계약에서 확인할 API를 구분했다.
+detection/01-trustworthy-alerting.md	C14	E	batch-trigger-review.md · 재시도 여부, 개별 flapping 효과와 외부 수신 성공을 미확인으로 명시하고 대조할 기록을 제시했다.
+detection/01-trustworthy-alerting.md	C15	E	batch-trigger-review.md · 검색된 문서 중 두 시각이 있는 표본의 지연 p99와 누락된 분모, 평가 시각의 반례를 명시했다.
+detection/01-trustworthy-alerting.md	C16	E	batch-trigger-review.md · 과거 경보 생성 기록과 새 검색 실험의 가정, 운영 전 기대값을 구분했다.
+detection/01-trustworthy-alerting.md	C27	E	batch-trigger-review.md · 핵심 판단에서 마지막 확인 단계별 담당자를 정하고 표와 실험, 합성 문서와 운영 조치를 양쪽에서 구별했다.
+detection/01-trustworthy-alerting.md	C47	E	batch-trigger-review.md · 실행·발송·수신을 구분해 당직자에게 인계하는 문장으로 양쪽을 다시 쓰고 em dash를 확인했다.
+detection/01-trustworthy-alerting.md	C06,C08,C12,C13,C21,C42,C43,C44,C45	P	batch-trigger-review.md · 9.5.5의 독립 반복과 실행별 원본, 모든 유형별 설정·배포 조건, 수치와 인용의 전수 재심이 남았다.
+detection/01-trustworthy-alerting.md	C26	P	batch-trigger-review.md · 영문 단답과 근거 포함 판단이 달랐다. 수정 뒤에도 자유 응답이 확인하지 않은 경보 생성을 가정해 재심한다.
+search/11-agent-traces.md	C26	E	batch-trace-review.md · 도구 기록에 없는 인자 오류와 성공 보류, 확인할 기록과 조건 변경 뒤 재시험을 한영에서 다시 대조했다.
+search/11-agent-traces.md	C05	E	batch-trace-review.md · 기획 6-11의 네 질문을 추적 설정, 과금, 경보 예제와 대시보드 필드에 대조했다.
+search/11-agent-traces.md	C07	E	batch-trace-review.md · Kibana API와 Cloud 구독표 15쪽의 Enterprise 조건을 확인하고 과금 단위와 계약을 분리했다.
+search/11-agent-traces.md	C47	E	batch-trace-review.md · 도구를 호출하기 전 인자 오류, HTTP 상태 미확인과 차례별 집계를 한영 각각 다시 읽고 번역투와 em dash를 확인했다.
+search/11-agent-traces.md	C08,C12,C13,C21,C42,C44,C45	P	batch-trace-review.md · 유실된 개별 span과 응답, 기존 지연 분포, 당시 제품과 모델 실행의 반복, 전체 인용과 수치 재심이 남았다.

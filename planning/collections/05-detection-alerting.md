@@ -153,6 +153,8 @@
 
 ## 5-2. "alert가 없다 = 정상"을 보장하는 alerting 설계
 
+2026-12-21 [개정 검토](../reviews/evidence-103/batch-trigger-review.md). 조용한 구간에서 정상 여부를 판정하려면 같은 사건의 발생·검색 가능 시각, 실제 룰 실행과 경보 상태, 수신을 대조한다. 조회 폭이 지연보다 길어도 다음 실행 전에 범위를 벗어날 수 있다. 초기 기획의 버전과 새 확인 범위를 구분한다.
+
 상태: `발행` (2026-11-30)
 예정 파일: `detection/01-trustworthy-alerting.md`, `labs/detection/trustworthy-alerting/`
 새 컬렉션: `detection/`(sidebar "Alerting 설계"). 첫 글을 쓸 때 `index.md`를 만들고 `src/site-areas.mjs`에 넣습니다.

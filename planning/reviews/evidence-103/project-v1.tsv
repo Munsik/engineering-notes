@@ -13,3 +13,5 @@ change/08-major-upgrade.md	01b508d436161e53c25c15bc76aa1af6d229f29c217407a6d23d5
 ingest/04-syslog-udp.md	5e84f70e273a4f358cea4ebe4d9cdec2d9471344de94668c946a10b8c955d5c8	953e21c49d92d3c97ae78501691ae2cbae4e0d9ef19d798606a14df20ea9cb2b	batch-packet-review.md	P	E	E	P	P	E	P	P	P	E	P
 change/10-data-migration.md	0655390dff78a4a29c920f455008f7ed825d6327c4cefe0e8e8bd36b6774280f	13c24f190c9d957429b5d8f070b07e8557a3d6d93c421503c3d31dcb831ca607	batch-move-review.md	P	E	E	P	P	E	P	P	P	E	P
 data/03-storage-footprint.md	29c4575bde5106a7a9fb1cae14ed7abeaf53728ba19ff0429519383a5d2f646c	26fd366f9c7736755bda6ed7212788929117d0910b9b63637b957bdc1f8916f5	batch-footprint-review.md	P	E	E	P	P	E	P	P	P	E	P
+detection/01-trustworthy-alerting.md	d9813e09798585809572890e364c407c4c89c00d0c02849cd6819a2e0dc56c61	bfd2157b93f3b25bc08a9a1da31e9941e6542bd9590770f54f1b8e6245538912	batch-trigger-review.md	P	E	E	P	P	E	P	P	P	E	P
+search/11-agent-traces.md	7d19717f48e63875ad9dc28a6d24cf6744e1c7874622ea15f167a9832448bc9a	5e8ca1c168ced428edd4925270728aecebff056d8dd9c00f1c170680b0a03a3d	batch-trace-review.md	P	E	E	P	P	E	P	P	P	E	P

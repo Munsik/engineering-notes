@@ -335,6 +335,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ## 6-11. Agent 실행을 trace로 관측하고 알림 걸기
 
+2026-12-21 [개정 검토](../reviews/evidence-103/batch-trace-review.md). 에이전트 실행 상태와 호출자의 HTTP 응답을 분리한다. 도구를 호출하기 전 실패는 chat span과 대조한다. 사용량을 판단할 때 대화 차례와 대화 ID를 따로 기록하고 ID가 없으면 미확인으로 남긴다.
+
 상태: `발행` (2026-12-15)
 파일: `search/11-agent-traces.md`, labs: `labs/search/agent-traces/`
 

@@ -1405,3 +1405,9 @@ id	url	resolved	response_sha256	extracted_characters
 1404	https://github.com/Munsik/engineering-notes/tree/3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b/labs/editorial-103/ids-and-source	3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b:labs/editorial-103/ids-and-source/README.md	d2e1caf6a3fa8c6438499c6aab46cb87ffbcdac0cbfae17170807e8d316f282e	2142
 1405	https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.5.5/logsdb_hicard_ech-9.5.5.json	8261b4abce6278db30227b168e53723195e7247f:labs/data/storage-footprint/results/9.5.5/logsdb_hicard_ech-9.5.5.json	ac28a805b5e4a6fd30ba17fa57a4bc43a2ef42da983b53d2642c0db5db4c58df	795
 1406	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-component-template		9bce046045b78ff6390fa09b39ac0c047e1457ec36c2b6183f7d41cbad373a0d	215046
+1407	https://www.elastic.co/docs/api/kibana/operation/operation-getruletypes		b6188d1b6ec4b6765b8e6e2b7da2bbfbcf6213dce2501d19d17bec40582ec82e	6012
+1408	https://www.elastic.co/docs/api/kibana/operation/operation-get-actions-connector-types		c8f62244029d605b30418b9f17b44eb3161a52627fe46bf65990b0aa16e59d4b	2077
+1409	https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-index-threshold		099e4907c4fd80dc86c27b46cfdb53d685402e1d031debf497d037c3eedbf188	7211
+1410	https://github.com/Munsik/engineering-notes/tree/92c332d5ee3831033e163d797d6347004583e1fa/labs/editorial-103/windows-and-turns	92c332d5ee3831033e163d797d6347004583e1fa:labs/editorial-103/windows-and-turns/README.md	5d24306cebbfab6b42a58dd8b51975d80e118acd535199aed0074ef35c5a9e0a	2058
+1411	https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder		2810b155aea263ab71b7c365cdc34670e45c7312a922d8c64ecbc155ace4c0fb	3677
+1412	https://www.elastic.co/docs/deploy-manage/cloud-organization/billing/cloud-hosted-deployment-billing-dimensions		56248399f2a0e52b4ed14e6b677ee639e30bf76db17f38372601c1938440fad4	11424

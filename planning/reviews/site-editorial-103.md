@@ -80,7 +80,7 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/detection/01-trustworthy-alerting.md) · [영](../../src/content/docs/en/detection/01-trustworthy-alerting.md) | 통지가 빠지면 마지막으로 확인한 기록을 기준으로 다음 조사 담당자를 정하세요. | Use the last confirmed step to route a missing notification. |
+| [한](../../src/content/docs/detection/01-trustworthy-alerting.md) · [영](../../src/content/docs/en/detection/01-trustworthy-alerting.md) | 통지가 오지 않으면 해당 사건에서 마지막으로 확인한 단계부터 조사를 시작하세요. | If a notification is missing, start the investigation at the last step you can verify for that incident. |
 | [한](../../src/content/docs/detection/02-universal-alerting.md) · [영](../../src/content/docs/en/detection/02-universal-alerting.md) | 새 룰로 전환하기 전에 같은 사건으로 두 룰을 나란히 실행하세요. | Run both rules against the same incident before switching. |
 | [한](../../src/content/docs/detection/03-silencing.md) · [영](../../src/content/docs/en/detection/03-silencing.md) | 점검이 끝난 뒤에도 열려 있는 경보가 언제 통지되는지 직접 시험하세요. | Test when recipients hear about alerts that remain open after maintenance. |
 
@@ -142,7 +142,7 @@
 | [한](../../src/content/docs/search/08-model-dependency.md) · [영](../../src/content/docs/en/search/08-model-dependency.md) | 벡터 차원이 같아도 질의 모델만 교체하지 마세요. | Do not swap just the query model on the strength of matching vector dimensions. |
 | [한](../../src/content/docs/search/09-agents-in-production.md) · [영](../../src/content/docs/en/search/09-agents-in-production.md) | 예약 작업은 운영 계정으로 실행해 보고 예정 시각과 실행 이력을 대조하세요. | Test scheduled work under its production identity and match due times to run history. |
 | [한](../../src/content/docs/search/10-rag-evaluation.md) · [영](../../src/content/docs/en/search/10-rag-evaluation.md) | 자동 채점 모델을 바꾸기 전에 같은 답으로 수동 판정과 대조하세요. | Calibrate a new judge against human decisions on fixed answers. |
-| [한](../../src/content/docs/search/11-agent-traces.md) · [영](../../src/content/docs/en/search/11-agent-traces.md) | 도구 오류를 감시할 때는 chat span도 함께 보세요. | Monitor chat spans alongside tool failures. |
+| [한](../../src/content/docs/search/11-agent-traces.md) · [영](../../src/content/docs/en/search/11-agent-traces.md) | 도구 오류가 보이지 않아도 인자 오류가 없는지 확인한 뒤 조사를 끝내세요. | Before closing an investigation, check for argument errors even if the tool spans show no failures. |
 | [한](../../src/content/docs/search/12-context-metrics.md) · [영](../../src/content/docs/en/search/12-context-metrics.md) | 정답 문서가 1위라면 순위를 바꾸기 전에 필요한 사실이 모델 입력에 들어갔는지 확인하세요. | If the right document ranks first, check the model input for the missing fact before adjusting ranking. |
 
 ### security/agents · 6편
