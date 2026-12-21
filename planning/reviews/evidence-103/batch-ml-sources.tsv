@@ -1,0 +1,13 @@
+source_id	method	digest	detail	url
+1015	github-tree	7b2bc245f1745d5dadaff9d871fdc0db81e59fc9	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
+1363	sha256	334f9888cfd556d32efd1f65ca6cf5d69c71c588fc76acb273cf9df9d3445a6f	5631 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets
+284	sha256	e1d055d940082bd200b4389acd512bd0ec7530f9d3fb2d64c05bf6c1c5a0d582	4285 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-explain
+142	sha256	f4351e2ff365d2f4d8bd5f224567c3300c30a583b77935354568df6ee8314bb1	8959 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records
+290	sha256	03556f0682949d134d9032ca00a7b15e5560aa4f3536e585f4b5c40c62770e4f	17573 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts
+883	github-blob	9bedb0950579d5893c7ddd8f3094fcfb144d8214	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json
+1364	github-blob	bd70fffad8bde6a7e5b682f45df9d74c27f41eeb	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/console.py
+287	sha256	3c4d773bfbf9e387611799f77595a36ece9c03b664b40ca1b27c029e223736ba	9329 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results
+298	sha256	b472a6bb61bff89d990636d6e1f6f69b777869495ba0eae1369ee736b47a4048	23064 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started
+1362	github-tree	6165f4d813817b7f5207db9eba23a41c32baa7d6	aac508b961f4e1673109a7521703c801519f170a	https://github.com/Munsik/engineering-notes/tree/aac508b961f4e1673109a7521703c801519f170a/labs/editorial-103/handoff

@@ -1,0 +1,16 @@
+source_id	method	digest	detail	url
+264	sha256	a52497e5eeb46c24531017ada8ab8d312ba6cfa1f29124fd4ef08f9e703bfee9	2983 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview
+250	sha256	0c829196089493c66d5a0367ceeb062f17b2415a32f19b17db5f78ae5c623876	3483 characters	https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows
+1002	github-tree	973deef22b1f6f9ddc7ff029039084303b93120b	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing
+827	github-blob	895da8c6793a2f91ad5ab625d58e449d9f972a07	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
+1361	sha256	cd359b3f13c08be80539ff6c1d72d753a15562794bbfc8241caca5e9253cee7c	1572 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/notifications-actions
+257	sha256	ad385a9dbe384794e0e4534934d009d3ee1c7191600f71fddb1a95be999cf84c	2637 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/reduce-notification-noise
+1014	github-tree	d9ef08f2bb4ba114c609f997a0ab9a11705a3ae0	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks
+849	github-blob	f9fdde8bb4f79ad8bdc23b1d9828f33a3974b81a	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/alerts.py
+877	github-blob	62815acd61457fe06ce533090909ad8b11e377e5	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/windows.json
+867	github-blob	4dfa7fa0f77036d94c6226f22f91c3e6a072baa1	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/explicit.json
+876	github-blob	3b30bc8e8f1d0eec1c6426cd9e80abdaf3b00c2d	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/window-status.json
+859	github-blob	551b6f1fb91ce72bb1745782de975b9021e3be14	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/alerts.json
+1362	github-tree	6165f4d813817b7f5207db9eba23a41c32baa7d6	aac508b961f4e1673109a7521703c801519f170a	https://github.com/Munsik/engineering-notes/tree/aac508b961f4e1673109a7521703c801519f170a/labs/editorial-103/handoff

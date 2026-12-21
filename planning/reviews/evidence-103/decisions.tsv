@@ -207,3 +207,19 @@ search/03-esql.md	C45	E	batch-search-review.md · A·B·C·D·E·G의 22쌍, F·
 search/03-esql.md	C47	E	batch-search-review.md · 한영 전체를 별도로 읽고 서비스 필터의 범위, 시각 경계, 미확인 범위와 동률 예외가 같도록 다듬었다. 자연스럽지 않은 영어 서술과 근거 없는 절대 표현을 제거했고 em dash가 없다.
 search/03-esql.md	C08,C21	P	batch-search-review.md · 실행 원본이 없는 콘솔과 경계 차이는 명시했다. 확인이 필요한 항목을 기획·원고 전반에서 대조하기 전까지 보류한다.
 search/03-esql.md	C12,C13,C42,C44	P	batch-search-review.md · 과거 요약 수치와 단일 기록, 시간 경계가 다른 조건과 링크별 인용 내용의 최종 재검토가 남았다.
+detection/03-silencing.md	C07	E	batch-detection-review.md · 자체 운영과 ECH의 Maintenance Windows 행과 Elastic Workflows 행, 공식 workflow 역할 요건을 별도로 확인했다.
+detection/03-silencing.md	C05	E	batch-detection-review.md · 기획 5-4의 적용 범위를 두 공식 점검·억제 문서, 9.6 개요, workflow 조건, 구독표와 기존 실험으로 나눠 기록했다.
+detection/03-silencing.md	C06	E	batch-detection-review.md · 개요에서 9.5 실험 단계와 Stack 9.6 정식 지원을 대조했다. ECH 9.6.0 관측과 로컬 9.6.0을 분리하고 Serverless로 확대하지 않는다.
+detection/03-silencing.md	C14	E	batch-detection-review.md · ECH 요약만 있는 범위, Classic connector 미연결, 합성 입력과 외부 수신 미확인, 로컬 수신 키 소실과 구간·평가 차이를 명시했다.
+detection/03-silencing.md	C15	E	batch-detection-review.md · UTC 시작 포함·끝 제외, action 시각과 평가 시각, 두 조건의 억제율 분모와 중복 제외, 대조 서비스와 실제 수신 확인을 한영에서 대조했다.
+detection/03-silencing.md	C16	E	batch-detection-review.md · ECH 관측 기록과 로컬 별도 두 구간의 원본 수치, 예시로 구성한 MAX(expiry) 오판을 구별했다.
+detection/03-silencing.md	C27	E	batch-detection-review.md · 상황별 표는 정책과 목적을 비교하고 핵심 판단은 종료 뒤 활성 상태를 시험하고 미수신을 인계하도록 한다. 두 언어에서 예시와 관측 범위를 대조했다.
+detection/03-silencing.md	C47	E	batch-detection-review.md · 한영에서 도입의 과한 실험 순서 나열과 직역을 줄이고 미확인, 전달, 수신의 차이를 맞췄다. em dash가 없다.
+detection/03-silencing.md	C08,C12,C13,C45	P	batch-detection-review.md · ECH 개별 원본과 동등한 구간 반복, Classic 실제 전달과 일부 분기 미확인. 사후 재계산과 합성 입력은 이 한계를 해소하지 않는다.
+detection/03-silencing.md	C21,C42,C43,C44	P	batch-detection-review.md · 내부 로그와 API 필드를 모두 버전별로 확정할 수 없고 남은 링크별 인용 범위가 있다.
+ml/anomaly-detection/04-reading-results.md	C07	E	batch-ml-review.md · 공식 /subscriptions와 /subscriptions/cloud의 Machine learning anomaly detection 행에서 자체 운영과 Hosted의 Platinum·Enterprise를 확인했다. 개별 계약은 판단하지 않는다.
+ml/anomaly-detection/04-reading-results.md	C06	E	batch-ml-review.md · ml-ad-view-results의 View results with ES|QL 배지에서 Stack 9.6+ GA와 Serverless GA를 대조하고 대상 인덱스 권한과 원격 조회 제한을 분리했다.
+ml/anomaly-detection/04-reading-results.md	C15	E	batch-ml-review.md · record와 bucket의 최초·현재 점수 필드, 구간 시작, 여러 구간 영향, 심각도 하한과 9.0 예외를 구분했다. 당시 규칙 기록을 다음 확인 대상으로 명시했다.
+ml/anomaly-detection/04-reading-results.md	C27	E	batch-ml-review.md · 표는 심각도별 대응 예시로 한정하고 양 언어에서 동일 결과와 실행 당시 증거부터 맞추도록 했다. 합성 자료 재집계와 권고를 구분했다.
+ml/anomaly-detection/04-reading-results.md	C43	E	batch-ml-review.md · 규칙 설정 4~7단계에서 기본 75와 interim 조건을 확인했다. ES|QL 버전과 권한은 결과 조회 문서로 대조하고 버전 미고정 구현 단정을 삭제했다.
+ml/anomaly-detection/04-reading-results.md	C05,C08,C21,C42,C44,C45,C47	P	batch-ml-review.md · 기존 기획의 원 출처 목록과 각 그림 수치의 원본 대조, 모든 문장별 출처와 한영 표현 검토는 남아 있다.

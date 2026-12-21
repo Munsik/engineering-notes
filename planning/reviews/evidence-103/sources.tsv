@@ -1359,3 +1359,7 @@ id	url	resolved	response_sha256	extracted_characters
 1358	https://www.elastic.co/docs/reference/query-languages/esql/esql-query-approximation		c810ab3aec3324c5fcb4014791d3586599e834814b1e6aa272e9431fa44274d3	8997
 1359	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/percentile		24a57ce83b774c3d7681fd6df75ca234123d6c6fcc3332cde4ec29cf6816d78d	3734
 1360	https://www.elastic.co/docs/reference/query-languages/esql/esql-query-log		9daadf5675b807198d14d4e85edebc50135dce1c3bd51e2d0c5110eec3d5af78	5254
+1361	https://www.elastic.co/docs/explore-analyze/alerting/esql/notifications-actions		cd359b3f13c08be80539ff6c1d72d753a15562794bbfc8241caca5e9253cee7c	1572
+1362	https://github.com/Munsik/engineering-notes/tree/aac508b961f4e1673109a7521703c801519f170a/labs/editorial-103/handoff	aac508b961f4e1673109a7521703c801519f170a:labs/editorial-103/handoff/README.md	a9e852456ce6feb969fde692037cb8f813c06cc404aa3b6eed7e7389b943dca6	1522
+1363	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets		334f9888cfd556d32efd1f65ca6cf5d69c71c588fc76acb273cf9df9d3445a6f	5631
+1364	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/console.py	8261b4abce6278db30227b168e53723195e7247f:labs/repeat-96/console.py	65479524a12e5ebeb55dac7880c15e932ebbc4d5d4775cd9655ef84447a52781	11302
