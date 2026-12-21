@@ -190,3 +190,20 @@ change/09-security-advisory.md	C43	E	inventory-scope-review.md · 비활성 Agen
 change/09-security-advisory.md	C44	E	inventory-scope-review.md · 두 언어에서 같은 외부 대상 25곳을 인용했다. 공식 페이지와 RSS 원문, Git 파일과 디렉터리를 대조했고 08에서 들어오는 한영 소제목 링크를 보존했다.
 change/09-security-advisory.md	C45	E	inventory-scope-review.md · 한 페이지의 보관본 3건, 별도 필터 화면의 3건, 합성 원본 A·B·C를 구분했다. 이전 두 시간의 차이 0.010초와 새 두 실행의 ID별 일치 3/3에서 1/3을 검산했다.
 change/09-security-advisory.md	C47	E	inventory-scope-review.md · 한영 모두 질문, 실행 버전, 조건, 미확인 대상, 다음 조치 순으로 재독했다. 버전별 대수와 대상의 차이를 원본에서 확인하고 단정과 번역투를 줄였다.
+ingest/05-count-reconciliation.md	C05	E	batch-ingest-review.md · 컬렉션 354–361의 failure store, DLQ, Data Set Quality, _ignored, Agent 모니터링, Logstash node stats, ES|QL, Kibana rule을 직접 찾아 확인하고 34개 공식 URL의 절과 적용 범위를 기록했다.
+ingest/05-count-reconciliation.md	C07	E	batch-ingest-review.md · 구독표의 ES|QL·Logstash·Kibana alerting and actions와 Kibana connectors의 유료 조건을 대조했다. 특정 유료 기능이나 등급을 전제하지 않고 계약 확인을 명시했다.
+ingest/05-count-reconciliation.md	C45	E	batch-ingest-review.md · 순번·범위 및 두 회차의 UDP 압축 ID, ECH 4조건, DLQ 14개 JSON, 로컬 FROM sent를 재검산했다. DLQ 기본값은 설정 문서에 맞췄고 strict _ignored의 근거 없는 0은 뺐다.
+ingest/05-count-reconciliation.md	C47	E	batch-ingest-review.md · 두 언어의 em dash가 없음을 확인하고 원인 확정과 항상 부족하다는 번역투를 관측 조건에 따라 고쳤다. 용어는 수집기·소스·복사본으로 맞췄다.
+ingest/05-count-reconciliation.md	C12	P	batch-ingest-review.md · 송신 오류가 있는 실행, fingerprint 비용과 재시도 분기가 남았다. 기존 자료로 전부 확인한 것으로 볼 수 없어 다시 연다.
+ingest/05-count-reconciliation.md	C26	P	batch-ingest-review.md · 수집 담당자가 송신 성공 ID를 구할 수 없을 때 보류해야 한다는 조건이 본문과 달리 핵심 판단만으로는 불명확해 재심한다.
+ingest/05-count-reconciliation.md	C06,C08,C13,C21,C42,C43,C44	P	batch-ingest-review.md · 수집 05 재심의 배포별 지표·ID 재생성·원본·전체 인용 대조에 남은 제약을 참조한다.
+search/03-esql.md	C05	E	batch-search-review.md · 기획 6-3은 별도의 출처 목록 없이 핵심 명령·검색 함수·점수·pushdown·문자열·비효율 사례를 지정한다. 이를 한영 원고의 각 공식 명령 문서와 성능 가이드, 9.5.7 A–H 및 9.6.0 기록에 대응시켰다. 뒤의 RAG 기획은 범위 밖이다.
+search/03-esql.md	C06	E	batch-search-review.md · 각 명령의 적용 배지에서 Stack GA와 최초 지원을 구분했다. 9.5 근사 STATS 정식, 9.6 runtime search 및 Query logging 정식, Query activity와 SCORE의 미리 보기를 구분했다. 자체 운영 및 ECH 범위다.
+search/03-esql.md	C07	E	batch-search-review.md · 자체 운영·ECH 구독표의 ES|QL 행, CHANGE_POINT 및 CATEGORIZE의 Platinum 문구를 대조했다. 추론 서비스 선택과 과금은 별건이며 Basic 실험으로 상위 기능을 입증하지 않았다.
+search/03-esql.md	C15	E	batch-search-review.md · 시간 기준·예열·중앙값과 JSON 재직렬화 바이트, documents_found와 실제 건수, 오류율과 host 비중의 분모, p95와 파싱 실패 확인을 분리하고 반례와 후속 조치를 넣었다.
+search/03-esql.md	C27	E	batch-search-review.md · 원본의 회차별 중앙값을 한영 표에 병기하고 뜻이 다른 호출은 비교에서 제외했다. 판단 표는 조건과 후속 조치, 핵심 판단은 비교 중단 기준을 제시한다.
+search/03-esql.md	C43	E	batch-search-review.md · Stack 배지와 9.6.0 두 실행에서 일반 FROM의 기본 1,000과 상한 10,000을 확인했다. TS와 PROMQL 별도 설정, FUSE 뒤 검색 금지 및 MATCH_PHRASE 점수 예외를 반영했다.
+search/03-esql.md	C45	E	batch-search-review.md · A·B·C·D·E·G의 22쌍, F·H의 단일 기록, 런타임 7조건×4회와 9.6.0의 3개 경계 실험 두 회차를 나눠 대조했다. 12월 14일 수치는 콘솔 주석으로 한정했다.
+search/03-esql.md	C47	E	batch-search-review.md · 한영 전체를 별도로 읽고 서비스 필터의 범위, 시각 경계, 미확인 범위와 동률 예외가 같도록 다듬었다. 자연스럽지 않은 영어 서술과 근거 없는 절대 표현을 제거했고 em dash가 없다.
+search/03-esql.md	C08,C21	P	batch-search-review.md · 실행 원본이 없는 콘솔과 경계 차이는 명시했다. 확인이 필요한 항목을 기획·원고 전반에서 대조하기 전까지 보류한다.
+search/03-esql.md	C12,C13,C42,C44	P	batch-search-review.md · 과거 요약 수치와 단일 기록, 시간 경계가 다른 조건과 링크별 인용 내용의 최종 재검토가 남았다.

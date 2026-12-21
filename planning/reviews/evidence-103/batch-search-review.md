@@ -1,0 +1,44 @@
+# 검색 03 · 서비스 필터를 먼저 적용해도 되는 조건
+
+2026-12-21 KST 09:59:32 착수, 10:10:37 검토 기록 저장. PR 100의 7e5f1635499ebe14d3c241d40497e5e8c2a252d2에서 기존 두 원고를 개정했다. 행 번호는 한국어/영어 순이며 최종 번역 커밋 이동 전 기준이다. 실험과 원고가 이미 있는 상태에서 설계와 결과를 역추적한 사후 검토다. 결과를 보기 전에 평가안을 등록한 실험이 아니다.
+
+## 독자와 한 가지 선택
+
+서비스별 오류 검색을 담당하는 운영자와 검색 개발자가 계산 열의 MATCH 앞에 서비스 필터를 추가할지 결정한다. 검색 01은 화면에 맞는 언어와 번역 시 문서 ID, 가장 가까운 검색 02는 bool의 필수 조건과 점수, 운영 06은 무거운 요청의 제한을 다룬다. 이 글은 ES|QL 안에서 조건 위치가 바뀌어도 같은 사건을 세는지 다룬다. 6-3은 별도의 공식 출처 목록 없이 범위를 표로 지정했다. 뒤의 6-6 이후 RAG 설계와 Serverless는 제외했다.
+
+- payment가 메시지에만 있는 다른 서비스도 포함하는가?
+- 두 집계 모두 한 행이면 대상 문서도 같은가?
+- 처리 문서 수가 1인데 25,000건을 셀 수 있는가?
+- 원래 query를 교체하려면 무슨 기록을 남겨야 하는가?
+
+기대는 입력 생성 규칙에서 따로 계산했다. payment가 서비스명에만 있으면 두 식이 25,000건을 세야 한다. 실제 시스템 출력은 두 조건 모두 한 행, 집계값 25,000이다. 운영 문서의 일치와 배포 효과는 미확인이다. 서비스명만 찾으면 직접 비교한다. cart의 payment failed까지 찾아야 하면 사전 필터를 거절한다. 이는 새로 구성한 반례이며 실측에 포함하지 않았다. 산출물은 고정한 시간 범위, 두 query와 ID·중복·누락 차이, 집계값과 회차별 시간, 변경 또는 보류 근거다. 부분 응답·상한·집계 불일치 시 비교를 멈춘다. 모두 맞는데 지연이 남으면 운영 05에서 노드 부하를 확인한다.
+
+## 문서와 적용 범위
+
+공식 문서는 2026-12-21에 본문과 Stack 적용 배지를 대조했다. 출시 표와 첫 지원 버전을 구별했다. 자체 운영·ECH의 9.5.x와 표시한 9.6.0 관측만 다룬다.
+
+- 19–72/16–69. [명령 목록](https://www.elastic.co/docs/reference/query-languages/esql/esql-commands)과 [검색 기능표](https://www.elastic.co/docs/solutions/search/esql-for-search) 및 원고 38–53/35–50 각 링크의 Stack 배지. LOOKUP JOIN 9.1, CHANGE_POINT 9.2, INLINE STATS·COMPLETION 9.3, TS·FORK·RERANK 9.4, PROMQL·FUSE·SAMPLE 9.5 GA다. [자체 운영](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud) ES|QL 행은 각각 Basic·Standard를 포함한다. [CHANGE_POINT](https://www.elastic.co/docs/reference/query-languages/esql/commands/change-point)와 [CATEGORIZE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/grouping-functions/categorize)의 Note는 Platinum을 요구한다. Elastic Inference Service와 RRF 구독표 행은 Enterprise에 체크되며 개별 ES|QL 명령 전체에 이 등급을 전용하지 않았다. 외부 추론 호출·비용은 범위 밖이다.
+- 74–152/71–149. [위치](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-position), [Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)의 When a search runs, Where, Supported types, Analyzers, Scoring 절. 9.5 preview의 제약과 9.6 GA의 FUSE 예외, 그룹 키와 실제 계산 열, MATCH의 반복 단어와 구 검색의 행별 점수, FORK 이후 점수 예외를 나눴다. [REST](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest)의 documents_found와 [응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query)의 is_partial 및 profile 불안정성을 확인했다.
+- 154–223/151–220. [성능 가이드](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance)의 Check your version, Filter early, Prefer fields backed by doc values, Profile API responses 및 [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)의 ignore_above 표를 대조했다. 256자를 넘으면 직접 하위 필드 검색이 달라진다. [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text) 위치 정보와 구 확인을 설명하되 두 index의 크기도 달라 비율을 일반화하지 않았다.
+- 225–272/222–269. [LIMIT](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit)의 반환량과 별도 시계열 설정, [terms](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation)의 Document count error와 [캐시](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache)의 now 예외를 반영했다. [근사 집계](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-approximation)는 9.5 GA다.
+- 274–390/271–387. [LOOKUP JOIN](https://www.elastic.co/docs/reference/query-languages/esql/commands/lookup-join)의 Parameters·Description에서 다중 값 불일치와 여러 일치 행을 구분했다. [Query activity](https://www.elastic.co/docs/deploy-manage/monitor/query-activity) Prerequisites의 조회 monitor/read, 취소 manage/all을 분리했다. [Query logging](https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs)의 9.4 preview·9.6 GA와 전용 파일 9.1을 구분했다.
+
+## 원본 재검산과 반론
+
+- 109–127/106–124. labs/repeat-96/console.py setup과 search의 64×5⁵ 및 서비스 여덟 개, [원본](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-runtime.json) 첫 분포와 나머지 28개를 1234567, 7654321, 3456712, 2176543 순으로 복원했다. 7행 중앙값은 각각 9, 496.5, 397, 735, 531.5, 1,822, 153ms다. 4·7행 범위는 592–967, 136–371ms다. 네 번씩 부분 응답 없이 같은 건수였다. 데이터 노드 3→4, 종료 시 shard 2개 이동과 캐시 영향은 분리하지 못했다.
+- [측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/run.py) 31–180과 common.py 55–83, exp_a–h.json 대조. A 6쌍, B 7쌍, C 3쌍, D·E·G 각 2쌍 총 22개 회차별 중앙값 쌍을 양쪽 본문에서 찾았다. B의 직접 비교 7.5/12와 계산 열 156/69ms는 profile과 별개다. C는 UTF-8 재직렬화 크기다. D는 auth 표본만, E는 1위만, G는 st가 있는 12,536행만 맞았다. E는 gte와 >도 다르다. F는 검색어와 반환 열이 바뀌어 3.0을 모든 문서에 적용할 수 없다. H와 12월 14일 콘솔 주석은 반복 자료가 아니다. Pools를 붙이기 전부터 pool이 있어 어간 추출 효과를 단정하지 않았다.
+- [COUNT](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count) Parameters 및 labs/editorial-103/boundaries/cases.py 34–40의 3행·4값·2문서, reconciliation/cases.py 41–47의 전체/코드 있음/CASE/WHERE 순서로 [4,3,2,2], [1,1,0,0], [1,0,0,0], [0,0,null,0]을 대조했다. esql-limits/trial.py 20–44에서 반환량 1,000/10,000/10,003/1,000/17/20, LIMIT 전후 집계값 10,003과 5를 확인했다. 각 검산기로 두 회차씩 49·55·17개 요청을 오프라인에서 재검사했다. node labs/repeat-96/verify.mjs도 통과했다. 새 서버 실행은 없었다.
+- 담당자 관점에서 735→153ms이면 배포하자는 반론에는 메시지 범위와 누락 비용으로 답했다. 시니어 검토 관점에서 같은 행 수면 충분하다는 반론에는 단일 행의 5 대 10,003을 제시했다. 외부 승인이나 실제 독자 시험은 아니다. 한국어는 서비스 범위, 영어는 입력과 결과 단위가 분명한지 따로 읽고 교차 확인했다. 392–414/389–411 핵심 판단 원문과 업그레이드 글의 담당 팀 링크를 유지했다. 절 구분자를 포함하면 각 언어 60개 주소가 일치한다. 절을 합치면 55개다. coverage.py, timings.py와 git diff --check가 통과했다.
+- C12·13은 요약치만 있는 과거 측정과 단일 콘솔 기록, 시각 경계 불일치로 보류했다. C42·44는 모든 세부 문장과 최종 렌더링·외부 링크 전수 대조를 별도 검토한다. 모델 대리 시험과 빌드는 합본 단계다. 합격이나 자동 승인을 뜻하지 않는다.
+
+## 통합 재심
+
+[한국어 기준](https://github.com/Munsik/engineering-notes/commit/182a1bac141011f3a3412ff0cd2eaecf8bf5bada) · [영어 번역](https://github.com/Munsik/engineering-notes/commit/a37310f95d95c1e41547875acf5f415ed18a706f) · [대조 자료](batch-search-sources.tsv) · [판정과 보류 사유](decisions.tsv) · [질문](section-questions.tsv) · [원시 응답](batch-search-reader.jsonl)
+
+- V03 search/03-esql.md [검색 기획](../../collections/06-search.md)과 [한국어](../../../src/content/docs/search/index.md)·[영어](../../../src/content/docs/en/search/index.md)에서 더 빨라져도 같은 문서를 찾는지 묻는다. 02의 매핑, 03의 집계 대상, 04의 분석 차이와 12의 순위 평가를 구분한다. 직접 진입해도 입력과 서비스 범위가 주어진다. 기대 문서와 비용·철회 조건을 적은 변경 기록이 종료 과제다. FAQ와 표는 언어별 같은 대표 글로 연결한다.
+
+C05·06·07·15·27·43·45·47에 기재한 근거를 채택했다. 일반 FROM의 제한과 TS·PROMQL, 명령별 구독 조건을 분리했다. C08·21은 미확인 범위가 설명된 것과 전체 목록을 대조한 것을 구분해 보류했다. 사전 필터가 무조건 빠르다는 주장은 메시지에만 단어가 있는 다른 서비스 문서를 제외하는 반례로 기각했다. 결과 ID 자료가 없는 과거 비교는 등가성이나 운영 속도를 입증하지 못한다.
+
+[실행 순서에 따른 시간 검산](../../../labs/editorial-103/recheck_search.py)과 [출력](batch-search-recheck.txt)은 같은 기록을 다시 읽은 값이다. Lucene pushdown 절 발췌 시험에서 125,063건 일치 여부, profile을 켠 상태의 시간인지, 운영 서비스명의 대문자 존재에 한영 모두 Y·N·U로 답했다. 첫 한국어 설명의 동사에 바이트 토큰이 그대로 출력돼 응답을 보존했다. 답 기호가 맞아도 설명 품질까지 통과한 것으로 보지 않는다. 실제 독자는 참여하지 않았다. 320px와 1280px에서 한영 표의 끝열, 도입·결과의 두 링크와 언어 전환을 로컬 Chrome으로 검사했다. 초기 모바일 자동화는 메뉴 선택자를 찾지 못해 렌더링한 사이드바 버튼으로 고쳐 재검사했다. 이 글은 콘솔 예제와 저장소 실험을 제공한다. 대화형 실습 전체의 직접 진입·초기화 검증을 대신하지 않는다.
+
+보완표의 나머지 P는 미확인 상태다. 위의 질문과 반론은 기존 원고에 대한 사후 편집 기록이다. 기획 선행성, 효과를 뒷받침하는 문헌과 반대 근거, 자료별 권리와 메타데이터, 별도 반론 검토와 최종 독해 기록까지 일괄 승인하지 않는다.

@@ -6,6 +6,7 @@ import json
 import re
 import sys
 import coverage
+from project_review import outstanding
 
 HERE = Path(__file__).parent
 DIR = coverage.REVIEWS / "evidence-103"
@@ -85,7 +86,9 @@ def main():
                 ensure((rec["lang"], rec["slug"]) == (lang, slug), ("response", lang, slug))
     print("103 pairs × 54 criteria", dict(counts))
     print("E = recorded evidence, N = outside scope, P = pending. No automatic editorial approval.")
-    if "--require-complete" in sys.argv and counts["P"]:
+    pending = outstanding(matrix, table("project-v1"), DIR)
+    print(f"Project v1.0 evidence pending or stale for {len(pending)} pairs")
+    if "--require-complete" in sys.argv and (counts["P"] or pending):
         raise SystemExit("DRAFT: unresolved criteria remain")
 
 

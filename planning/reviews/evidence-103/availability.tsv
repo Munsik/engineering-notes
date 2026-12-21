@@ -435,3 +435,28 @@ source_id	page_sha256	badges	placement_in_article
 1309	f62ae55621bda152111b4fc6144b894098fc8582a9bcac8630759f92a531a988	1	Self-managed ga @1
 1310	9e0f049084bd835d0a27bd9c92c5ac6010c1b3004235c06605e4cd4e6efde51d	1	Self-managed ga @1
 1323	511cd5036750d9513639167e5de8a885a50a5749d8ed567d8c5b375d8b67e003	4	ECH ga @1 | ECK ga @2 | ECE ga @3 | Self-managed ga @4
+1324	136ebe6a804e8cf54e4643d7efab8dd6189573abebaf1b920f5241eb13dd63d2	2	Serverless ga @1 | Stack ga @2
+1326	899bebfa4623856f43d4d05ebdb7d6334c4fa03af24c8fd8a6fcd5e292be630c	2	Serverless ga @1 | Stack ga @2
+1328	ca9b2c8270922fd4bd24cc967242f6a48c423aad8c73bddc9b5cd5b5f2f43306	28	Serverless ga @1,4,5,7,10,14,16,22,26 | Stack ga @2,27 | Stack experimental 9.0-9.6 @3 | Stack ga 9.5+ @6,9,11,12,21 | Stack ga 9.4+ @8 | Stack ga 9.1+ @13,15,24,28 | Stack preview 9.5+ @17,19 | Serverless preview @18,20 | Stack preview 9.1+ @23,25
+1329	8475812ac09b4a591e68bb190cb61e51e4264f25479a75cf25800a1ea3cec258	2	Serverless ga @1 | Stack ga @2
+1330	9b74441312bec02e616a685baaf7eba583792a3d7bce4ddb6f227d84a18cbbb0	2	Serverless ga @1 | Stack ga @2
+1331	257d9ae5afeddcfb96f393a9f0193967f42b12e9858a6b14646bc5a9d6bf5525	1	Stack ga @1
+1332	f0a79daa830ff574781c0d04487861d0b2f0c76bd7e9b245ebe195227a7e4136	1	Stack ga @1
+1333	43ba468a770cc0d5821b04215ce877c51c3d1f51918ee066399267e1e2b358ba	1	Stack ga @1
+1334	b0b8138fd69065cb5405316e6822688326e8fe1a34157c50fce842c3a3722f4b	1	Stack ga @1
+1335	228a55b04f525a5824f9f3aa6934e93c4b6e33b6d3284127026c5a3990cad2e4	1	Stack ga @1
+1336	9943b050b63a80bbf5cc5cad7721bd5e6c740e4d208352a212900d67a41ac65f	20	Serverless ga @1,11,14,17 | Stack ga @2 | Serverless deprecated @3,5,7,9 | Stack deprecated 9.5+ @4,6,8,10 | Stack preview 9.3-9.6 @12 | Stack ga 9.6+ @13 | Stack ga 9.4+ @15,16 | Stack ga 9.5+ @18 | ECH ga @19 | Self-managed unavailable @20
+1341	993758293984cd8ad71aa9c380d151e626c24989aac9578067e4c4a9df17fe5f	101	Serverless ga @1,4,8,10,12,14,16,18,20,22,24,26,28,33,35,37,40,42,44,46,49,51,53,55,57,59,61,64,66,68,70,72,74,76,78,80,82,84,86,88,91,93,95,97,99 | Stack ga 9.5+ @2,3,13,15,19,39,41,45,54,58,60,83,85,98 | Stack preview @5,100 | Serverless preview @6,101 | Stack ga 9.6+ @7,9,11,17,43,47,48,52,63,71,79,81,87,92 | Stack ga @21,23,25,27,32,34,36,50,56,65,67,69,73,75,77,90,94,96 | Stack ga 9.6 @29,89 | Stack ga 9.5 @30,62 | Stack ga 9.5-9.6 @31,38
+1342	50dcb9722919bcae61dd096c2951a5db6f6d258d81e08d1d50971a281653be8c	50	Serverless ga @1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,39,41,43,45,47,49 | Stack ga 9.3+ @2 | Stack ga 9.2+ @4,30 | Stack ga @6,8,10,20,22,24,26,28,40,42,44,48,50 | Stack ga 9.4+ @12,14,16,18,46 | Stack ga 9.1+ @32 | Serverless preview @33,35,37 | Stack preview 9.5+ @34 | Stack preview @36,38
+1343	1fd85d7cbaa905ca614f2691d7d3058a7e799cf9e57048e1e5e583cd3f0ad95c	10	Serverless ga @1,3,6,10 | Stack ga 9.4+ @2,4 | Stack preview 9.1-9.3 @5 | Stack ga 9.6+ @7,9 | Stack ga 9.4-9.5 @8
+1344	82b5df657d8e5fd53fca112336ad1a5dd73e7e141cde0c043d10843c56dd7aa1	5	Serverless ga @1,3 | Stack ga 9.5+ @2 | Stack ga 9.4+ @4 | Stack preview 9.1-9.3 @5
+1345	ae1ca46e9eff3fdb2d73a0df9029f57b068cb4d794bd4c4556bd861238bc8aaf	12	Serverless ga @1,3,6,10,12 | Stack ga 9.4+ @2,4 | Stack preview 9.2 @5 | Stack ga 9.5+ @7,9,11 | Stack ga 9.4 @8
+1346	5b6c6f1cc27a36be8887c25eaa0d3f7d0328cd1a8cd20e4cbf0352d1ae0cffa5	14	Serverless ga @1,3,6,11,12 | Stack ga 9.3+ @2,4 | Stack preview 9.1-9.2 @5 | Stack ga 9.5+ @7,10,13 | Stack ga 9.3-9.4 @8,14 | Stack preview 9.1 @9
+1347	3a92383a7b612fc9320bd4af5bc745711cc45d4aa5649d7ac328d1422584fecc	2	Serverless ga @1 | Stack ga 9.5+ @2
+1348	f7d347d7a95b249851eb2cc8a89652e926c7d4b2466b4e3140a3c06ce02efad4	20	Serverless ga @1,3,5,8,10,12,14,16,18,20 | Stack ga 9.2+ @2,4 | Stack ga 9.5+ @6,7,9,11,17 | Stack ga 9.6+ @13,15,19
+1349	0647e528701a395e442d7af7ae0da263e03070b120f97fd0809ebd4d615313e5	3	Serverless ga @1 | Stack ga 9.1+ @2 | Stack ga 9.2+ @3
+1350	42c47cbf63cd20c54a7a40f09a2c1f32519718f31f7a0d5ecba27c301981c66c	2	Serverless ga @1 | Stack ga 9.3+ @2
+1357	22a1a1d66dce546a18b8596cfc95ffed066a4c9286b57d929b32c89fe7cb9222	6	Serverless ga @1 | Stack ga @2,4,6 | Serverless unavailable @3,5
+1358	c810ab3aec3324c5fcb4014791d3586599e834814b1e6aa272e9431fa44274d3	9	Serverless ga @1,7 | Stack ga 9.5+ @2,8 | ECH ga @3 | ECK ga @4 | ECE ga @5 | Self-managed ga @6 | Stack preview 9.4 @9
+1359	24a57ce83b774c3d7681fd6df75ca234123d6c6fcc3332cde4ec29cf6816d78d	8	Serverless ga @1 | Stack ga @2 | Stack ga 9.4+ @3,4,5,6,7,8
+1360	9daadf5675b807198d14d4e85edebc50135dce1c3bd51e2d0c5110eec3d5af78	4	Serverless ga @1 | Stack ga 9.1+ @2 | Serverless unavailable @3 | Stack preview 9.4+ @4

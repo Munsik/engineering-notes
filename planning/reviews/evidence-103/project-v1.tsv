@@ -1,0 +1,6 @@
+slug	ko_sha256	en_sha256	evidence	V01	V02	V03	V04	V05	V06	V07	V08	V09	V10	V11
+change/06-dashboards-as-code.md	fa8947978f57c0450f44a0cd9ed43e00dcbe9bc37168a08de59b16ae3dcd4151	faea742dd15cbfa3b84d65fab7370e60ff546166363d082e97529523161937cb	project-v1-sample.md	P	P	P	P	P	P	P	P	P	P	P
+change/07-cluster-config.md	e2986dc3fdb9aa64d455ad1ccc77c2752ae594849b18a8feac51036879fc7a35	ed7415c2af0f61520e74181df1e03921afd79e36c0ccc86570271c367bb81715	project-v1-sample.md	P	P	P	P	P	P	P	P	P	P	P
+change/09-security-advisory.md	a3e7e41e6f3ad872b7b716ece0410192d68b90fde740dd86f512311aff8afc84	61eded1f8dcd0c961f4edfeef176c3dd35b0f4049d8bf33a79b966be36de63d2	project-v1-sample.md	P	P	P	P	P	E	P	P	P	P	P
+ingest/05-count-reconciliation.md	50db7f29679e79ad9b36070cd87c5307ecf0a52a3f71c070a92044955a7685b0	12756316bbd01e4f9db0d0e1b606a7ad2546de91e79a49cc3f0cdd14c8b9d3c2	batch-ingest-review.md	P	P	E	P	P	E	P	P	P	P	P
+search/03-esql.md	d71f193cddbb29624d620aa801a9ac0e473a691717dbc123900f72004cb6821e	5c4d100a3cef60e6fe76ef89941e3e3c9243afac3de4e93ac63e065b3348087c	batch-search-review.md	P	P	E	P	P	P	P	P	P	P	P
