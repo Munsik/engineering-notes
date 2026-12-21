@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: 647257142bb85c2705815601156afab034383b53
+translatedFrom: 172e6e08ef64e2a2688d7366a346318adce64c4a
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -197,7 +197,9 @@ In a [separate 9.6.0 trial test](https://github.com/Munsik/engineering-notes/tre
 
 During the measurements I found two behaviors that are easy to miss from the documentation alone.
 
-### Without a license, synthetic `_source` silently becomes stored
+<span id="without-a-license-synthetic-_source-silently-becomes-stored"></span>
+
+### Source storage in the Basic tests
 
 These observations cover local 9.5.5 and 9.6.0 nodes with Basic active. The [lab notes](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint) report a different outcome for an index created during startup before the license took effect. Check [`GET _license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get) first. The status and warnings below come from the earlier notes. The original responses are unavailable for verification.
 
@@ -215,7 +217,9 @@ So check the license before counting on logsdb savings in a sizing estimate, and
 GET logs-*/_settings/index.mode,index.mapping.source.mode,index.sort.field?include_defaults=true&flat_settings=true
 ```
 
-### `host.name` sorting only applies through a data stream template
+<span id="hostname-sorting-only-applies-through-a-data-stream-template"></span>
+
+### Default `host.name` sorting by template
 
 The [sort settings](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-sort-settings) describe the defaults for logsdb. The table covers local 9.5.5 and 9.6.0 observations without explicit sort fields. The archive lacks a complete request and response history. Results for ordinary indices need verification.
 
@@ -297,9 +301,9 @@ Check these before switching:
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Even if bytes per document fall, defer the switch until you verify that applications reading the source produce the same results.**
+**Hold the switch if a change in array order breaks an application, even when storage falls.**
 
-In run 2 on 9.6.0, logsdb used 64.8% less space than `std` and 44.8% less than `std-bc` on `base`. The log operator should record the effective codec and source mode, then have each application process documents retrieved from both configurations for identical input. Keep stored source if a change in array order or key structure affects the output.
+In run 2 on 9.6.0, logsdb used 64.8% less space than `std` and 44.8% less than `std-bc` on `base`. The log operator should record the current codec and source mode. Retrieve the same input under both settings and compare each application’s output. Keep stored source until the results agree, including for applications that depend on array order or key structure. Then reconsider the switch.
 
 </aside>
 

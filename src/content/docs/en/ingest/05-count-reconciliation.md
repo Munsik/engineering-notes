@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 647257142bb85c2705815601156afab034383b53
+translatedFrom: 172e6e08ef64e2a2688d7366a346318adce64c4a
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -160,7 +160,7 @@ This synthetic example pairs the same stored IDs with two possible sender logs. 
 | 2 | 1, 3, 4, 5 | 4 |
 | 4 | 1, 2, 3, 5 | 2 |
 
-In both cases, storage accounts for three of the four successful sends. The records leave the cause of the extra copy of ID 5 unknown. Keep the failed send on the sender’s recovery list. At the deadline, check storage again for the missing successful send. If it’s still missing, consult the source and replay history before deciding what to replay. Without a list of successful sends, you can’t tell which ID belongs on which list. [Key takeaway](#key-takeaway)
+Both cases account for three of four successful sends. Check storage again for ID 4 in the first case and ID 2 in the second. The records leave the cause of the extra copy of ID 5 unknown. Keep the failed send on the sender’s recovery list. At the deadline, check storage again for the missing successful send. If it’s still missing, consult the source and replay history before deciding what to replay. Without a list of successful sends, you can’t tell which ID belongs on which list. [Key takeaway](#key-takeaway)
 
 ### Receipt and simulated storage
 
@@ -344,9 +344,9 @@ We expected IDs 1 through 10 and indexed 10 documents. Grouping by ID with ES|QL
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold off on reporting coverage until you know which IDs the sender successfully submitted.**
+**Even when totals match, check each sequence number for gaps and duplicates. Defer reporting coverage if you don’t know which send attempts succeeded.**
 
-In the example, three copies of ID 4 brought the count to 10 even though IDs 1 and 10 were missing. At the deadline, the ingest operator should compare the successful sends with the distinct IDs stored for that source and run. After replay, check for every ID from 1 through 10 and record how you handled the extra copies.
+Three copies of ID 4 brought the count to 10 even though IDs 1 and 10 were missing. At the deadline, the ingest operator should compare the list of successful sends with the distinct IDs stored for that source and run. After replay, check for every ID from 1 through 10 and record how you handled the extra copies.
 
 </aside>
 
