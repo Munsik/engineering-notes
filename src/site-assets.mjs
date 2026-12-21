@@ -39,6 +39,20 @@ const play = (id, parent, ...rest) => ({ ...lab(id, undefined, ...rest), kind: '
 
 const items = [
   lab(
+    'myths',
+    search,
+    'myths/',
+    [retrieval, metrics],
+    koEn(
+      '검색 통념 15가지, 먼저 판단하고 실측으로 확인하기',
+      'Fifteen search myths: call it, then check the data',
+    ),
+    koEn(
+      '재정렬 후보 수, 하이브리드 결합, int8 벡터, kNN 필터, 한국어 RAG에 대해 자주 듣는 말을 고르고 맞다·아니다·조건에 따라 다르다 중 하나를 먼저 고르세요. 판정마다 조건을 바꿔 볼 수 있는 실측 차트와 원래 실험 링크가 있습니다.',
+      'Pick a claim about reranking depth, hybrid fusion, int8 vectors, kNN filters or Korean RAG and call it true, false or it depends. Each verdict comes with a recorded chart you can switch and a link to the original lab.',
+    ),
+  ),
+  lab(
     'hybrid-search',
     search,
     'retrieval/?id=800',
@@ -532,6 +546,7 @@ export const paths = [
 const changes = [
   ['2026-12-25', 'oncall-3am', koEn('장애 대응 게임 ‘새벽 3시 장애 당직’ 공개', 'On Call at 3 A.M., an incident response game')],
   ['2026-12-22', 'signal-harbor', koEn('Elastic Stack 입문 게임 ‘Signal Harbor’ 공개', 'Signal Harbor, a game for learning the Elastic Stack')],
+  ['2026-12-21', 'myths', koEn('검색 통념 15가지를 고르며 확인하는 실험실', 'Check 15 search myths by making a call first')],
   ['2026-12-19', 'control-placement', koEn('반출 승인 재검사 위치 비교', 'Compare approval checks across export routes')],
   [
     '2026-12-18',
