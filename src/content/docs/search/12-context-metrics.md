@@ -1,6 +1,6 @@
 ---
 title: "Recall, MRR, nDCG로 RAG 검색과 모델 입력 평가하기"
-description: "운영 DB 매뉴얼이 1위여도 승인 기한이 적힌 절이 빠질 수 있습니다. Elasticsearch 검색 결과와 모델에 보낸 문단을 여섯 가지 지표로 따로 평가합니다."
+description: "운영 DB 매뉴얼이 1위여도 접속 허용 시간이 적힌 절이 빠질 수 있습니다. Elasticsearch 검색 순위를 여섯 가지 지표로 평가하고, 모델 입력에 필요한 사실이 남았는지 확인합니다."
 related:
   - search/07-context-assembly
   - search/10-rag-evaluation
@@ -12,20 +12,20 @@ sidebar:
 
 “운영 DB에서 데이터 좀 조회해야 합니다.” 이 질문에서 검색이 성공했다는 기준을 매뉴얼의 순위로 잡을까요, 모델이 받은 필수 사실로 잡을까요?
 
-[07편](../07-context-assembly/)에서 이 질문을 받았을 때 검색 결과 1위부터 3위까지가 모두 운영 DB 접근 매뉴얼이었습니다. 답변에 출처도 붙었습니다. 그런데 **기본 승인 시간은 4시간**이라는 안내가 빠졌습니다.
+[07편](../07-context-assembly/)에서 이 질문을 받았을 때 검색 결과 1위부터 3위까지가 모두 운영 DB 접근 매뉴얼이었습니다. 당시 기록을 보면 답변에 매뉴얼 ID는 있었지만 **‘4시간’**이라는 문구는 없었습니다.
 
-사람은 첫 결과를 열고 매뉴얼을 끝까지 읽을 수 있습니다. 이때 모델이 읽은 건 매뉴얼에서 뽑은 세 부분뿐이었습니다. 접속 오류, 접속 경로, 파일 반출에 관한 내용이었고, 승인 시간이 적힌 신청 방법은 빠져 있었습니다.
+사람은 첫 결과를 열고 매뉴얼을 끝까지 읽을 수 있습니다. 07편에서 검색 결과 상위 세 건만 넘기자 모델은 매뉴얼의 일부만 받았습니다. 접속 오류, 접속 경로, 파일 반출에 관한 내용이었고, 승인 시간이 적힌 신청 방법은 빠져 있었습니다.
 
 [10편](../10-rag-evaluation/)에서는 모델이 쓴 답을 채점했습니다. 답에서 사실 하나가 빠졌다면 저는 먼저 **모델이 받은 자료에 그 사실이 있었는지** 확인합니다.
 
 RAG(검색 증강 생성)는 검색한 자료를 참고해 답을 작성하는 방식입니다. 사용자가 읽을 수 있는 자료를 찾고, 순서를 정하고, 필요한 부분을 골라 모델 입력을 만드는 과정을 여기서는 **context layer**라고 부릅니다.
 
 :::note[기준과 실습]
-- Elasticsearch 9.x의 [Ranking evaluation](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval)을 2026년 12월 18일에 확인했습니다. 아래 계산은 self-managed와 Elastic Cloud Hosted 어디서든 검색 결과 ID와 평점으로 재현할 수 있습니다.
-- [07편의 답변 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json)은 Elastic Cloud Hosted 9.5.5에서 나온 결과입니다. 이번에는 가상의 사내 매뉴얼로 Elasticsearch 9.6.0에서 검색과 재정렬을 두 번 실행했습니다. 새 답변은 생성하지 않았습니다.
+- 2026년 12월 21일에 Elasticsearch의 [순위 평가 문서](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval)를 확인했습니다. 검색 순서와 평점이 있으면 아래 지표를 오프라인으로 계산할 수 있습니다.
+- [07편의 채점 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json)은 Elastic Cloud Hosted 9.5.5에서 나온 결과입니다. 이번에는 가상의 사내 매뉴얼로 자체 구축 Elasticsearch 9.6.0에서 검색하고 외부 모델로 재정렬하는 과정을 두 번 실행했습니다. 새 답변은 생성하지 않았습니다.
 - [브라우저에서 순서 바꾸기](../../labs/context-metrics/) · [계산 코드와 입력 파일](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics)
 
-이 실험은 trial에서 RRF를 실행했습니다. 두 구독표에서 RRF는 Enterprise 항목입니다. 정답표로 순위 지표를 다시 계산할 때는 클러스터가 필요 없습니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
+검색 순위를 합치는 [RRF는 Elastic Stack 8.16부터 정식 지원합니다](https://www.elastic.co/blog/whats-new-elastic-8-16-0). 이 실험에서는 평가판 라이선스를 썼습니다. 두 구독표에서 RRF는 Enterprise 항목입니다. 정답표로 순위 지표를 다시 계산할 때는 클러스터가 필요 없습니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-21)
 :::
 
 [핵심 판단](#key-takeaway)
@@ -87,7 +87,7 @@ nDCG는 실제 순위에서 얻은 점수를 같은 채점표의 최고점으로
 
 ### 실습으로 채점 범위와 모델 입력 구분하기
 
-[실습 화면](../../labs/context-metrics/)에서 **실측 · RRF**를 누르고 처음에 입력에 남을 필수 사실의 개수를 예상해 선택하세요. 예상과 관측을 비교한 뒤 아래 순서로 값을 바꿔 보세요. ‘처음부터 다시 하기’를 누르면 초기 순위로 돌아갑니다. 저장한 순위에서 앞의 몇 절을 그대로 보낼지 바꾸는 실습입니다. 새 검색이나 모델 호출은 없습니다.
+[실습 화면](../../labs/context-metrics/)에서 **실측 · RRF**를 누르고 모델 입력에 몇 가지 필수 사실이 남을지 예상해 선택하세요. 실습에서는 최대 K개까지 보낼 수 있습니다. 예상과 관측을 비교한 뒤 아래 순서로 값을 바꿔 보세요. ‘처음부터 다시 하기’를 누르면 초기 순위로 돌아갑니다. 저장한 순위에서 앞의 몇 절을 그대로 보낼지 바꾸는 실습입니다. 새 검색이나 모델 호출은 없습니다.
 
 | 바꿀 설정 | Recall | nDCG | 입력에 남는 근거 |
 | --- | --- | --- | --- |
@@ -95,7 +95,7 @@ nDCG는 실제 순위에서 얻은 점수를 같은 채점표의 최고점으로
 | K=4로 변경, 전달 3개 유지 | 1.000 | 0.571 | 여전히 DBGate만 있음 |
 | K=4 유지, 전달 4개로 변경 | 1.000 | 0.571 | DBGate와 기본 4시간 모두 있음 |
 
-두 번째 줄에서는 검색 점수가 올랐는데도 모델이 읽는 문장은 그대로입니다. 세 번째 줄에서야 ‘4시간’이 들어갑니다. **답에서 빠진 사실이 있다면 검색 결과와 모델에 보낸 본문을 나란히 확인합니다.**
+두 번째 줄에서는 Recall과 nDCG가 올랐지만 모의 입력은 그대로입니다. 세 번째 줄에서야 ‘4시간’이 들어갑니다. **답에서 빠진 사실이 있다면 검색 결과와 모델에 보낸 본문을 나란히 확인합니다.**
 
 ‘등급 연습’을 고르면 승인 시간에 3점, 접근 방식에 2점이 주어집니다. 두 절을 1위와 2위에 놓고 순서를 바꿔 보세요. 둘 다 찾았으니 Recall은 같지만 3점짜리 절이 먼저 나올 때 nDCG가 더 높습니다. 이 연습값은 실측 평균에서 제외했습니다.
 
@@ -137,8 +137,8 @@ Precision과 Recall이 함께 움직이지 않을 때가 많습니다. 이 실�
 ## 우리 서비스의 채점표를 만들 때 정할 세 가지
 
 1. **무엇을 한 건으로 셀지 정합니다.** 매뉴얼을 열어 줄 화면이면 문서 ID로 충분합니다. RAG가 절 세 개를 읽는다면 `db-access#2`까지 구분합니다. 같은 문서의 절 세 개를 문서 기준으로 셀 때는 문서 ID를 한 번만 셉니다.
-2. **어디까지 볼지 정합니다.** @ 뒤 숫자 K는 채점할 마지막 순위입니다. 후보 50개를 재정렬해 5개를 보여 주고 모델은 그중 3개를 읽는다면 후보는 @50, 화면은 @5, 모델 입력은 실제로 전달한 3개를 봅니다. [reranker의 rank_window_size](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever)는 재정렬할 후보 수입니다.
-3. **정답의 기준을 글로 적습니다.** 원래 질문은 접속 시간까지 명시하지 않았습니다. 07편에서는 4시간을 필수 사실로 정했습니다. 평가자마다 기대하는 답이 다르면 “접속 경로와 기본 승인 시간을 안내한다”라고 채점표에 적고, 사용자 질문은 원문 그대로 둡니다.
+2. **어디까지 볼지 정합니다.** @ 뒤 숫자 K는 채점할 마지막 순위입니다. 후보 50개를 재정렬해 5개를 보여 주고 모델은 그중 3개를 읽는다면 후보는 @50, 화면은 @5, 모델 입력은 실제로 전달한 3개를 봅니다. Elasticsearch의 [text_similarity_reranker](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever)에서는 `rank_window_size`로 재정렬할 상위 문서 수를 정합니다. 이 실험은 RRF 상위 10건을 외부 모델에 넘겼습니다.
+3. **정답의 기준을 글로 적습니다.** 원래 질문은 접속 시간까지 명시하지 않았습니다. 처음 접속하는 사람에게 경로와 승인 시간을 모두 알려야 한다면 두 사실을 채점표에 적으세요. 접속 경로만 묻는 질문이라면 DBGate를 안내한 답에 ‘4시간’이 빠져도 감점할 이유가 없습니다. 사용자 질문은 원문 그대로 둡니다.
 
 06편의 [질문 36개](https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/corpus.json) 중 28개는 정답 절이 하나, 8개는 두 개였습니다.
 모든 질문에서 정답을 1위에 올렸다고 가정해 봅니다. 1위에 정답이 있는 비율은 100%입니다. 반면 한 절만 가져오면 두 절이 표시된 질문에서 절반만 찾습니다. 질문별 Recall@1의 평균은 최대 `(28 × 1 + 8 × 0.5) / 36 = 88.9%`입니다.
@@ -228,7 +228,7 @@ Elasticsearch 9.6.0에서 BM25 결과를 `_rank_eval`의 `precision`으로 채�
 
 ### 기존 답변 일곱 건을 다시 세어 본 결과
 
-07편 질문 8개 중 매뉴얼에 없는 식당 메뉴 질문을 따로 뺐습니다. 나머지 7개에 대해 저장된 답변의 필수 표현 일치 여부와 context 글자 수를 다시 집계했습니다.
+07편 질문 8개 중 매뉴얼에 없는 식당 메뉴 질문을 따로 뺐습니다. 나머지 7개는 저장된 문구 일치 여부와 입력 자료의 글자 수를 다시 집계했습니다. 기록에는 답변 전문이 없어 문맥상 맞는 답이었는지 다시 채점할 수 없습니다.
 
 | 모델에 보낸 범위 | 필수 표현이 일치한 답 | context 글자 수 중앙값 |
 | --- | --- | --- |
@@ -239,7 +239,9 @@ Elasticsearch 9.6.0에서 BM25 결과를 `_rank_eval`의 `precision`으로 채�
 
 일곱 질문에서 1위 문서 전체를 보냈을 때의 글자 수 중앙값이 상위 열 절을 보냈을 때보다 작았습니다. 글자 수는 토큰 수와 다릅니다. 이 일곱 건만으로 어느 구성이 더 정확한지까지 판단하기는 어렵습니다.
 
-1위만 보낸 답 중 하나는 “부 당직”을 “부당직자”로 써서 내용은 맞아도 검사에서 빠졌습니다. 반대로 상위 10개를 보낸 SEV2 답변은 “찾지 못했다”고 시작하고 뒤에 정답을 덧붙여 검사를 통과했습니다. 운영 DB 사례에서 두 사실을 원문과 대조한 결과와 이 표의 답변 문자열 검사는 따로 봐야 합니다.
+당시 메모에는 1위만 보낸 답이 ‘부 당직’을 ‘부당직자’로 붙여 써서 검사에 실패했다고 적혀 있습니다. 반대로 SEV2 질문에 상위 10개를 보냈을 때는 답변이 ‘찾지 못했다’로 시작해도 뒤에 ‘5영업일’이 나와 검사를 통과했습니다. 이 표는 정해 둔 문구의 포함 여부만 보여 줍니다.
+
+[근거가 빠졌을 때의 판단](#key-takeaway)
 
 ## 실측 환경과 재현 방법
 
@@ -252,7 +254,7 @@ Elasticsearch 9.6.0에서 BM25 결과를 `_rank_eval`의 `precision`으로 채�
 
 ## Elasticsearch에서 시작하기
 
-앞의 실측에는 매뉴얼을 사용했습니다. 아래는 같은 채점법을 상품 검색에 적용하는 [Dev Tools 요청](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/12-context-metrics.console)입니다. 기존 `products`와 해당 상품 ID가 필요합니다. 이번 9.6.0 실험에는 상품 원본이 없어 상품 검색 수치는 비교표에서 제외했습니다. 검색어가 달라지면 같은 상품의 평점도 달라집니다. [평가 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-rank-eval)에 넣는 `ratings`는 채점표입니다. 검색 대상은 index 전체입니다.
+앞의 실측에는 매뉴얼을 사용했습니다. 아래는 같은 채점법을 상품 검색에 적용하는 [Dev Tools 요청](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/12-context-metrics.console)입니다. 예시 상품 ID가 들어 있는 `products` index와 이 index에 대한 `read` 권한이 필요합니다. 이번 9.6.0 실험에는 상품 원본이 없어 상품 검색 수치는 비교표에서 제외했습니다. 검색어가 달라지면 같은 상품의 평점도 달라집니다. [평가 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-rank-eval)에 넣는 `ratings`는 채점표입니다. 검색 대상은 index 전체입니다.
 
 ```json
 GET products/_rank_eval
@@ -280,19 +282,21 @@ GET products/_rank_eval
 }
 ```
 
-`name^3`은 상품명에 가중치 3을 주는 검색 설정입니다. `rating: 3`은 평가자가 이 검색어에 대해 해당 상품에 준 평점입니다. 두 숫자는 서로 독립적입니다.
+[`name^3`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-multi-match-query)은 상품명에 가중치 3을 주는 검색 설정입니다. `rating: 3`은 평가자가 이 검색어에 대해 해당 상품에 준 평점입니다. 두 숫자는 서로 독립적입니다.
 
-`details.commute.metric_score`가 nDCG@5입니다. `details.commute.metric_details.dcg`에서 실제 점수와 이상적인 점수를 확인합니다. 아래 세 지표는 `relevant_rating_threshold: 2`로 정해 2점과 3점만 정답으로 셉니다. 위의 nDCG는 1점짜리 상품에도 순위에 따라 점수를 줍니다. `metric` 값만 아래처럼 한 번에 하나씩 바꾸면 같은 검색을 다른 기준으로 볼 수 있습니다.
+`details.commute.metric_score`가 nDCG@5입니다. `metric_details`에 담기는 항목은 선택한 지표에 따라 달라집니다. 아래 세 지표는 `relevant_rating_threshold: 2`로 정해 2점과 3점만 정답으로 셉니다. 위의 nDCG는 1점짜리 상품에도 순위에 따라 점수를 줍니다. `metric` 값만 아래처럼 한 번에 하나씩 바꾸면 같은 검색을 다른 기준으로 볼 수 있습니다.
 
 | 목적 | metric 값 |
 | --- | --- |
-| 상위 5개 중 관련 상품 비율 | `{"precision":{"k":5,"relevant_rating_threshold":2,"ignore_unlabeled":false}}` |
+| 최대 5개까지 반환된 상품 중 관련 상품의 비율 | `{"precision":{"k":5,"relevant_rating_threshold":2,"ignore_unlabeled":false}}` |
 | 후보 20개에서 관련 상품을 얼마나 찾았는지 | `{"recall":{"k":20,"relevant_rating_threshold":2}}` |
 | 첫 관련 상품이 얼마나 앞에 있는지 | `{"mean_reciprocal_rank":{"k":5,"relevant_rating_threshold":2}}` |
 
 - `failures`가 비었는지 먼저 보고 `unrated_docs`를 확인합니다. `rating: null`은 미평가, 0은 평가자가 무관하다고 본 결과입니다. 기존 검색 결과만 채점해 두면 새 검색 방식이 처음 찾은 좋은 문서가 불리해집니다. 비교하는 방식의 후보를 합치고 출처와 순위를 가린 뒤 추가 채점합니다.
 - 검색 방식마다 요청을 따로 보내고 같은 질문 세트를 넣습니다. 여러 방식을 한 요청에 섞으면 최상위 평균에 방식이 섞입니다. 후보 20개를 채점할 때는 상위 5개보다 더 넓은 범위에 라벨이 필요합니다.
-- RRF와 reranker를 비교할 때는 실제 [검색 요청](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers)의 결과 ID를 순서대로 저장해 같은 채점기에 넣을 수 있습니다. [실습](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics)의 `sample.json`에서 `order`와 `grades`를 교체하면 됩니다. 서로 다른 chunk 경계를 비교할 때는 공통 원문 위치나 필수 사실로 다시 연결합니다.
+- RRF와 reranker를 비교할 때는 실제 [검색 요청](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers)의 결과 ID를 순서대로 저장해 같은 채점기에 넣을 수 있습니다. [실습](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics)의 `sample.json`을 복사해 각 질문에 고유한 `id`를 붙이세요. `order`에 중복 없는 결과 ID를 순위대로, `grades`에 놓친 정답까지 포함한 평점을 넣으세요. 06편처럼 평점이 0과 1이면 파일 맨 위의 `threshold`를 1로 바꾸세요. 예시의 2를 그대로 두면 채점기가 `No positive labels`를 표시하고 멈춥니다. 처음부터 정답이 없는 질문은 분리해 답변 보류 여부를 평가하세요. 서로 다른 chunk 경계를 비교할 때는 공통 원문 위치나 필수 사실로 다시 연결합니다.
+
+[저장된 s23 순위로 채점기를 두 번 실행했습니다](https://github.com/Munsik/engineering-notes/tree/f9c62329b732990173fb51b71840e2089eb98558/labs/editorial-103/labels-and-events). RRF의 3위와 4위가 정답이므로 상위 세 절에는 정답이 하나만 있습니다. 이진 평점에서 기준을 2로 두면 두 번 모두 `No positive labels`로 중단됐습니다. 기준만 1로 바꾸니 두 번 모두 Recall@3은 0.5, nDCG@3은 0.306574였습니다. 같은 순위를 다시 채점한 결과입니다.
 
 ## 배포 전에 보는 순서
 
@@ -301,7 +305,7 @@ GET products/_rank_eval
 
 **정답 문서가 1위라면 순위를 바꾸기 전에 필요한 사실이 모델 입력에 들어갔는지 확인하세요.**
 
-실습에서는 매뉴얼이 1위였지만 기본 승인 시간 4시간을 적은 절이 입력에서 빠졌습니다. 순위를 바꾸기 전에 모델에 실제로 전달된 절과 토큰 한도를 확인하세요. 시간이 입력에 있는데 답에서만 빠지면 생성 단계를 조사하세요.
+실습에서 기본 승인 시간 4시간이 적힌 절은 4위였습니다. 채점 범위만 4위까지 넓혀도 상위 세 절만 보내면 이 문장은 빠집니다. 실제 요청에서 전달한 절과 토큰 한도를 대조하고, 입력 범위를 바꾼 뒤에는 해당 문장이 남았는지 다시 확인하세요. 입력에 시간이 있는데 답에서만 빠지면 생성과 인용 단계를 조사하세요.
 
 </aside>
 
