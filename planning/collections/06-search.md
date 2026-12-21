@@ -14,6 +14,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ## 6-1에서 6-5. 검색 효율화 (발행)
 
+2026-12-21 [한국어 분석 재검토](../reviews/evidence-103/batch-nori-review.md). 03에서 정한 기대 문서와 실제 ID를 대조한다. 04에서는 색인과 검색에 남은 토큰으로 사전 변경 후 재색인 여부를 판단한다. 같은 대상을 다른 말로 찾는 문제는 05로 넘긴다.
+
 | 번호 | 파일 | labs | 요지 |
 | --- | --- | --- | --- |
 | 6-1 | `search/01-query-languages.md` | `labs/search/query-languages/` | 언어 일곱 가지, 고르는 순서, 기능별 언어, 옮길 때 차이 |

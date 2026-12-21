@@ -105,6 +105,8 @@
 
 ## 2-2. 파싱은 어디서 할 것인가
 
+2026-12-21 [개정 검토](../reviews/evidence-103/batch-parse-review.md). 수집 경로를 정한 뒤 기대 ID별로 필수 값까지 검색되는지 확인한다. 다음 글에서 경로 중단과 복구를 점검한다. 처리량 비교는 유보한다.
+
 상태: `발행` (2026-11-26, lab 9.5.5 확인) (기존 2-1 계획을 옮김)
 예정 파일: `ingest/02-where-to-parse.md`, `labs/ingest/where-to-parse/`
 
@@ -146,7 +148,7 @@
 - [x] failure store의 버전별 상태(GA 여부)와 기본 동작
 - [x] integration pipeline에서 `@custom` pipeline이 호출되는 위치와 이름 규칙
 - [x] Logstash `filter-elastic_integration`의 요구 조건
-- [ ] Streams의 Stack GA 범위(classic stream, wired stream) (Streams GA 버전만 반영. classic, wired 구분은 다루지 않음)
+- [x] 2026-12-21 기존 classic의 품질을 확인하는 Streams UI와 wired 신규 수집을 구분했다. [Get data into Streams](https://www.elastic.co/docs/solutions/observability/streams/get-data-in)에서 Stack 9.2+ 화면은 GA, Ingest new data with wired streams는 preview다.
 
 ---
 

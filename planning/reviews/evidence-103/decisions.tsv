@@ -288,3 +288,17 @@ ml/anomaly-detection/11-many-jobs.md	C05	E	batch-capacity-review.md · 5-1-11의
 ml/anomaly-detection/11-many-jobs.md	C47	E	batch-capacity-review.md · 첫 조치와 작업당 메모리, 배정과 처리 재개를 양 언어에서 구분했다. 코드, 문체와 em dash를 확인했다.
 ml/anomaly-detection/11-many-jobs.md	C06,C08,C12,C13,C21,C42,C43,C44	P	batch-capacity-review.md · 과거 9.5.5 요청별 원본과 중간 관측, 9.6.0 ECH 실제 적용 한도와 최고치, 설정 변경 주체 및 배포별 기능 상태·수치·인용 전수 확인이 남았다.
 ml/anomaly-detection/11-many-jobs.md	C26	P	batch-capacity-review.md · 수정 전후 한영 모두 동시 기동과 메모리 점검을 묻는 단답과 설명이 달랐다. 작업 수, 배정 사유와 기동 시점을 구별하는지 추가 재심한다.
+ingest/02-where-to-parse.md	C26	E	batch-parse-review.md · 검색할 값과 기대 ID를 연결하고 한영 단답과 설명에서 모두 필수 값의 누락을 불합격으로 판정했다.
+ingest/02-where-to-parse.md	C25	E	batch-parse-review.md · 최초 결과 링크 누락을 확인해 도입과 사례 결과에서 같은 판단 단락으로 연결했다. 두 언어에서 320px와 1280px 전환을 확인했다.
+ingest/02-where-to-parse.md	C05	E	batch-parse-review.md · 2-2의 파이프라인·실패 저장·Logstash 통합·Streams 품질 원문 네 곳을 다시 읽고 문서와 필드의 복구를 구분했다.
+ingest/02-where-to-parse.md	C06	E	batch-parse-review.md · 실패 저장 GA 9.1과 기본 템플릿 9.2, Streams UI GA와 wired preview, Data Set Quality beta, Fleet 롤백 Stack 9.3과 배포별 설정 경로를 확인했다.
+ingest/02-where-to-parse.md	C08	E	batch-parse-review.md · 기획의 실패 저장, @custom 호출과 8.12의 범위, 통합 필터 조건을 확인하고 미확인이었던 classic과 wired의 적용 범위를 나눴다.
+ingest/02-where-to-parse.md	C47	E	batch-parse-review.md · 회복을 판단할 ID와 필드가 드러나게 두 언어의 문장과 용어를 고쳤다. em dash 없음.
+ingest/02-where-to-parse.md	C07	P	batch-parse-review.md · 통합 필터 Enterprise 조건은 유지한다. 추가한 Fleet 롤백 조건에서 구독별 정확한 대상이 미확인이므로 범위를 다시 연다.
+ingest/02-where-to-parse.md	C13,C21,C42,C43,C44,C45	P	batch-parse-review.md · 과거 개별 입력과 실패 ID, 캡처 수치와 원본, 출력별 예외와 인용·버전의 전수 검토가 남았다.
+search/04-korean-analysis.md	C25	E	batch-nori-review.md · 최초 결과 링크 누락을 확인해 도입과 사례 결과에서 같은 판단 단락으로 연결했다. 두 언어에서 320px와 1280px 전환을 확인했다.
+search/04-korean-analysis.md	C05	E	batch-nori-review.md · 기획 6-4와 사전 실험 D의 입력, standard와 Nori 분석기·토큰·품사 문서, 별칭 API를 대조했다.
+search/04-korean-analysis.md	C07	E	batch-nori-review.md · 자체 관리 Basic 두 노드의 실제 Nori 9.6.0 사용과 Hosted 제공 목록 확인 절차, 별도 플러그인 업로드 등급, Standard 포함 번들 허용과 크기 한도를 구분했다.
+search/04-korean-analysis.md	C47	E	batch-nori-review.md · 구절과 분석 입력을 구분해 설명하고 사전 배포와 전환의 단정적 표현을 두 언어에서 지웠다. em dash 없음.
+search/04-korean-analysis.md	C06,C08,C13,C21,C42,C43,C44,C45	P	batch-nori-review.md · 전체 버전별 필터·ES|QL 제약, 기존 Console 예제별 원본과 구문별 수치·인용, 별칭 예시의 실행 확인이 남았다.
+search/04-korean-analysis.md	C26	P	batch-nori-review.md · 첫 단답은 한영 모두 N, 재심 후 영어 단답은 여전히 N이고 설명은 Y였다. 재색인 전에 토큰을 비교할지 재심한다.

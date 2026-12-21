@@ -1,0 +1,26 @@
+source_id	method	digest	detail	url
+327	sha256	00bf3c813ded26b844a3f7f57340fa7fba1b4e58bbb9537190888f2f41a519d4	36319 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store
+1428	sha256	eb447f5ffcb14576c939a02e3b8009be59cd04c0a6e3b262c28523f07dc55733	6968 characters	https://www.elastic.co/docs/solutions/observability/streams/get-data-in
+970	github-tree	6de60babdc392a47f63b9a9923aa3a70fc9a490b	467ce033e1b897274413319211a114fd6ede762d	https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries
+465	sha256	3f9fa5bf222313815fcc95cfec9af541eeae26a0379e94782db329daf19c4c8c	3421 characters	https://www.elastic.co/docs/reference/logstash/using-logstash-with-elastic-integrations
+462	sha256	259852d523fdbcb22a63f64bb62fe73a5d6b3c63642b9a384fcf54a70c32d28f	30575 characters	https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-elastic_integration
+383	sha256	2dab2729d996bc30370898b82832996a8d2a01fb64d089f289188b893be5cf81	19937 characters	https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules
+426	sha256	fab0520922ead43b494c9e375af7b567ad84936476bb7a15f2f7f57f5038180b	11128 characters	https://www.elastic.co/docs/reference/fleet/data-streams
+354	sha256	c45b6e4ae8d5ab654e17172a82ee6334712ceb56aed70a1893420d9aabbce752	18564 characters	https://www.elastic.co/docs/reference/beats/filebeat/elasticsearch-output
+1332	sha256	f0a79daa830ff574781c0d04487861d0b2f0c76bd7e9b245ebe195227a7e4136	43576 characters	https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch
+506	sha256	6e85253a8a34e2ab73af1cedf1f86f3af17d7c508c50595ab070fe649893776c	4817 characters	https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring
+328	sha256	f46a5caff8c4b8f694e8380e0bdee835f993d7c45c859e970aacc90304241351	37221 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store-recipes
+1009	github-tree	e6489d5639035614b36f180ee98b94ea5ac2dfa0	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/failure-remediation
+509	sha256	a38cb2964525dbeae0e901e952451464dbf99250b4d38520591d5cf9d56ed984	4804 characters	https://www.elastic.co/docs/solutions/observability/streams/manage-data-quality
+1429	github-tree	c827fabb6d098b538e5fccbc97cb1d11edcee090	8a613d0c803ce6225110dd9a980a1715031deb5e	https://github.com/Munsik/engineering-notes/tree/8a613d0c803ce6225110dd9a980a1715031deb5e/labs/editorial-103/field-visibility
+392	sha256	b91899f8461bea85e845885a5cf125ceed880bda40d754d8159b9ff9a4e422e1	14561 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword
+979	github-tree	57245904e292fd991c0817bccdb7d0144672c132	acd6b036fee784d923cd377ab7210b1ece3028dd	https://github.com/Munsik/engineering-notes/tree/acd6b036fee784d923cd377ab7210b1ece3028dd/labs/editorial-103/defaults
+357	sha256	d3070af6f6f53739a51807348c0c2e96adcdddab14ed81d37d351b713e934df7	6800 characters	https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-syslog
+446	sha256	605d8b010c8c8adeb4d76ea585b69a1a1385c996a1da657d3948068302160b8c	6854 characters	https://www.elastic.co/docs/reference/fleet/upgrade-integration
+444	sha256	ada09656cc4e7aebb1154be83c9f8c0f0b97d0e583936ee0eea92b1fd3049274	2881 characters	https://www.elastic.co/docs/reference/fleet/roll-back-integration
+457	sha256	40c186c57f3274090b767f6cae39e2783ef768c78b2238b954f38036bca33a01	13492 characters	https://www.elastic.co/docs/reference/logstash/dead-letter-queues
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+898	github-blob	8844ac603469c0e387f0ebdf852439154fffc434	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json
+899	github-blob	8844ac603469c0e387f0ebdf852439154fffc434	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json
+957	github-tree	1dc7cebcf5be4dbc0467f56b0dae68d3660894c4	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103
+345	sha256	de7c4203e449c1282441caa1a3c436274bf5fedce2fc5fcc4ac3ee8a58565257	30830 characters	https://www.elastic.co/docs/manage-data/ingest/transform-enrich/ingest-pipelines

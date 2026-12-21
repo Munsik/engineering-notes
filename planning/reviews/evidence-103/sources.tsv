@@ -1426,3 +1426,8 @@ id	url	resolved	response_sha256	extracted_characters
 1425	https://github.com/Munsik/engineering-notes/tree/7f87c7f4f926fbdfa737292faea6613674696ec4/labs/editorial-103/forecast-and-limits	7f87c7f4f926fbdfa737292faea6613674696ec4:labs/editorial-103/forecast-and-limits/README.md	d5b53aa74edf7ca3b4476c9aac275b01292cf11ba1337ab0a89eb11324630c96	2369
 1426	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-data-frame-analytics-stats		0f2f53b87be65eafcf38d7c11d2b280f406bf3d0311b480506a2bf5907f07e73	12217
 1427	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-info		dc46a609c27bec6057489f9c0aeb611082091b1fdf59409b5f3561875709bdc8	44816
+1428	https://www.elastic.co/docs/solutions/observability/streams/get-data-in		eb447f5ffcb14576c939a02e3b8009be59cd04c0a6e3b262c28523f07dc55733	6968
+1429	https://github.com/Munsik/engineering-notes/tree/8a613d0c803ce6225110dd9a980a1715031deb5e/labs/editorial-103/field-visibility	8a613d0c803ce6225110dd9a980a1715031deb5e:labs/editorial-103/field-visibility/README.md	576b20e24e1bdd8d8af474d88d772c97982ec757517c6772eeed7f3053637920	1786
+1430	https://www.elastic.co/docs/reference/text-analysis/analysis-standard-analyzer		89ca6804b545c0e5f4e273a94088bbdb13114ac52472e7668753e9cfcb5902dd	2370
+1431	https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/add-plugins-extensions		cf8e37553cd57c273992a8ad6a7cfc63664719275c695bb51479100c86420120	2292
+1432	https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_d.json	8261b4abce6278db30227b168e53723195e7247f:labs/search/korean-analysis/results/exp_d.json	16573a07e4ad7c00cbad62e4db0c4657aaa5b1e1717bc51a9418d07d537e6606	333

@@ -19,3 +19,5 @@ detection/02-universal-alerting.md	78aaed1b694d8fe7968c36b4482c6ce2bcac8305a8d9a
 search/12-context-metrics.md	a3db6d599433e570ed2dd5301852b2a1f0fce55c785b3e23bfd366ece1b9efd2	b9b10944e684a75743b946b60808158fbab72c7db8e3ce6fcf9d1c98e57c07c6	batch-metric-review.md	P	E	E	P	P	E	P	P	P	E	P
 ml/anomaly-detection/01-job-design.md	796299da670083aaa00343d7e603bbabb152ed17811ed9f68d0c82ca525a5870	b19d45590892b2a81705ba933144fff3a3b3ec2eb130d19c633332df3fc54b22	batch-forecast-review.md	P	E	E	P	P	E	P	P	P	E	P
 ml/anomaly-detection/11-many-jobs.md	a15cf146958c1cbc3299f90933a0f15a46eb9963651c3b655928fd579fcf8d83	5ec795ebb9640b362bd85e909d55e5b5b250c44cb3b6bd24865631e136619dd7	batch-capacity-review.md	P	E	E	P	P	E	P	P	P	E	P
+ingest/02-where-to-parse.md	eabd72e9c6e32b7ae3271b1557ce95f9766c385aaf0a053851a9da62b386264b	d5c7ebd7186d20f0798398dcfd2982714d8e20779f1cc8e71faf1905134d434b	batch-parse-review.md	P	E	E	P	P	E	P	P	P	E	P
+search/04-korean-analysis.md	a5bdab2c768b249046c53019190c53e5eea397aab63a10368c049320204e2129	aeb1b66f157edb305dfa750d4cbaf860deb2a3a35b8211b2ac61d4b0a9b7feed	batch-nori-review.md	P	E	E	P	P	E	P	P	P	E	P
