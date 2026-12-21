@@ -115,10 +115,12 @@ net.core.netdev_max_backlog = 50000
 ```
 
 ```yaml
-# Custom UDP Logs 고급 설정
+# Custom UDP Logs 2.5.1 패키지 변수 예시
 read_buffer_size: 32MiB
 max_message_size: 64KiB
 ```
+
+System 통합의 syslog 입력에서 같은 변수를 지정할 수 있는지는 확인이 필요합니다. 사용 중인 정책이 생성한 입력 설정에서 실제 값을 확인하세요.
 
 [Linux의 SO_RCVBUF](https://man7.org/linux/man-pages/man7/socket.7.html)는 관리에 필요한 공간까지 포함해 설정값을 두 배로 돌려줍니다. 그 값 전체를 메시지에 쓸 수는 없습니다. 버퍼를 늘려도 계속 쌓인다면 송신량을 처리 속도와 비교하세요.
 
@@ -206,7 +208,7 @@ stream {
 
 ## 같은 송신량에서 경로별로 빠진 순번
 
-로컬 브리지에서 256바이트 UDP 데이터그램을 10건씩 묶어 8초간 보냈습니다. 수신기는 독립형 Filebeat 9.5.5, 버퍼 256 KiB, 메모리 큐 3,200건입니다. Logstash 9.5.5와 Elasticsearch 9.6.0을 사용했습니다. 누락률은 (송신 수 − 저장된 고유 ID 수) ÷ 송신 수입니다. 초당 500건(500 EPS)에서는 여섯 번 모두 4,000개 순번이 도착했습니다. 한 대 중지 2회차에는 [4,130건](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/replay/results/udp-2-stop-500.json)이 저장돼 130건이 중복됐습니다. 송신 수를 실제 전송 시간으로 나누고 반올림한 속도는 두 부하에서 각각 501 EPS와 8,001 EPS였습니다.
+로컬 브리지에서 256바이트 UDP 데이터그램을 10건씩 묶어 8초간 보냈습니다. 수신기는 독립형 Filebeat 9.5.5, 버퍼 256 KiB, 메모리 큐 3,200건입니다. Logstash 9.5.5와 Elasticsearch 9.6.0을 사용했습니다. 누락률은 (송신 수 − 저장된 고유 ID 수) ÷ 송신 수입니다. 목표 500 EPS에서는 여섯 번 모두 4,000개 순번이 도착했습니다. 한 대 중지 2회차에는 [4,130건](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/replay/results/udp-2-stop-500.json)이 저장돼 130건이 중복됐습니다. 송신 수를 실제 전송 시간으로 나누고 반올림한 속도는 두 부하에서 각각 501 EPS와 8,001 EPS였습니다.
 
 | 8,000 EPS × 8 s | 1 | 2 |
 | --- | ---: | ---: |
@@ -214,7 +216,7 @@ stream {
 | Filebeat → LS × 2 → ES | 24.53% | 16.45% |
 | LS × 2 → 1 | 39.81% | 21.78% |
 
-목표 8,000 EPS에서 Logstash 한 대를 중지했을 때 64,000개 중 1회차에 25,480개, 2회차에 13,937개가 빠졌습니다. 누락률 차이는 (25,480 − 13,937) ÷ 64,000 × 100 = 18.0359375%p입니다. 소수 둘째 자리까지 반올림하면 18.04%p입니다. 송신 오류와 관측한 `system_packet_drops`는 모두 0이었습니다. 이 두 값만으로 유실 지점을 특정할 수 없습니다. 공유 VM에서 짧게 측정한 결과라 제품의 처리 한계도 알 수 없습니다.
+목표 8,000 EPS에서 Logstash 한 대를 중지했을 때 64,000개 중 1회차에 25,480개, 2회차에 13,937개가 빠졌습니다. 누락률 차이는 (25,480 − 13,937) ÷ 64,000 × 100 = 18.0359375%p입니다. 소수 둘째 자리까지 반올림하면 18.04%p입니다. 송신 오류와 관측한 `system_packet_drops`는 모두 0이었습니다. 이 시험에서는 수신 소켓별 드롭 수를 기록하지 않았습니다. 누락된 순번 가운데 몇 개가 소켓에서 사라졌는지는 알 수 없습니다. 공유 VM에서 짧게 측정한 결과라 제품의 처리 한계도 알 수 없습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
@@ -235,7 +237,7 @@ stream {
 
 64 KiB에서 회차 간 누락 수 차이가 27,128건이었습니다. 256 KiB로 늘리면 1회차에는 누락이 줄고 2회차에는 늘었습니다. 수신 소켓에서 버려진 사실은 확인했지만 하류 처리 지연과 공유 VM의 영향을 분리하지 못했습니다. 버퍼를 결정하기 전에 처리 대기열과 소켓을 함께 관찰하고 부하를 길게 유지해 보세요.
 
-[별도 소켓 시험](https://github.com/Munsik/engineering-notes/tree/7718abae8c1f2081a7f6dd7d3ae8150034641787/labs/editorial-103/udp-and-cutover)에서 수신 프로그램이 읽기 전에 512바이트짜리 UDP 데이터그램 64개를 연달아 보냈습니다. 두 번 모두 운영체제가 보고한 수신 버퍼가 8,192바이트일 때는 7개, 425,984바이트일 때는 64개를 읽었습니다. 수신을 늦춘 로컬 시험에서 얻은 값이므로 이 크기를 운영 환경에 그대로 적용할 근거는 없습니다.
+[별도 소켓 시험](https://github.com/Munsik/engineering-notes/tree/7718abae8c1f2081a7f6dd7d3ae8150034641787/labs/editorial-103/udp-and-cutover)에서 수신 프로그램이 읽기 전에 512바이트짜리 UDP 데이터그램 64개를 연달아 보냈습니다. 두 번 모두 운영체제가 보고한 수신 버퍼가 8,192바이트일 때는 7개, 425,984바이트일 때는 64개를 읽었습니다. 앞의 4바이트 순번 시험과 메시지 크기가 다릅니다. 두 시험의 결과를 합쳐 운영 버퍼를 정하지 마세요.
 
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [UDP × 8](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled/results) · [핵심 판단](#key-takeaway)
 
@@ -244,7 +246,7 @@ stream {
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**송신 기록이 없으면 UDP 경로 전체의 누락률을 확정하지 마세요.**
+**수신 건수만 있다면 UDP 경로 전체의 누락률은 미확인으로 남기세요.**
 
 수집 담당자는 같은 구간의 송신 순번과 저장된 고유 순번을 대조하고 누락과 중복을 따로 적으세요. 소켓까지 계측한 두 번째 중지 시험에서 입력의 드롭 지표는 0이었지만 소켓은 64,000건 중 12,294건을 버렸습니다. 누락 수와 소켓 drop이 다르면 수신 버퍼 조정을 보류하고 경로별 기록을 확인하세요. 두 수가 일치해도 같은 부하에서 버퍼만 바꿔 누락이 반복해서 줄어드는지 확인한 뒤 적용하세요.
 
