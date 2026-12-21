@@ -339,3 +339,14 @@ ingest/08-fleet-at-scale.md	C47	E	batch-fleet-review.md · 정책 한 개에 속
 ingest/08-fleet-at-scale.md	C26	P	batch-fleet-review.md · 송신 기록이 없을 때 확대를 보류해야 하나, 수정 후에도 한국어 단답은 확대를 택했다.
 ml/anomaly-detection/02-bucket-span-and-data.md	C47	E	batch-span-review.md · 조회 지연과 분석 구간의 선택을 한영에서 다시 쓰고 경보 시한을 지키지 못하면 확대하지 않는 조건을 추가했다.
 ml/anomaly-detection/02-bucket-span-and-data.md	C26	P	batch-span-review.md · 구간 단축을 시험하는 질문에 수정 후 영어 단답은 U였다. 지연 분포가 없는 질문에도 설명과 선택이 달랐다.
+ml/anomaly-detection/03-memory-and-scale.md	C15	E	batch-mem-review.md · 분할과 influencer의 고유값 단위, 현재·최고·적용 한도와 처리 건수, 상태별 후속 조치를 구분했다.
+ml/anomaly-detection/03-memory-and-scale.md	C27	E	batch-mem-review.md · 입력·상태·설정 표에서 한도 선택과 작업 배정을 분리했다. 첫 조치는 분할값 대조이며 기존 추정과 새 합성 집계의 한계를 밝혔다.
+ml/anomaly-detection/03-memory-and-scale.md	C47	E	batch-mem-review.md · 한 달에 교체되는 호스트부터 시작해 추정과 재생, 한도 변경을 한영별로 다시 서술했다.
+search/08-model-dependency.md	C23	N	batch-model-review.md · 기존의 무조건적인 실패 도식과 쓰기 동기화를 생략한 전환 도식을 표와 조건별 절차로 교체해 두 언어에 흐름도가 없다. 기존 미결 변경 없음.
+search/08-model-dependency.md	C05	E	batch-model-review.md · 검색 6-8의 dense_vector similarity, dense vector search의 kNN, inference API의 endpoint 경로를 대조했다.
+search/08-model-dependency.md	C14	E	batch-model-review.md · ECH 단일 요약, 캐시를 유지한 로컬 두 회차의 복귀 건수와 별도 합성 좌표의 순위 복원을 구분했다. 동시 요청·가용성과 품질 우열은 보류한다.
+search/08-model-dependency.md	C15	E	batch-model-review.md · 첫 결과의 절과 문서 적중, 로컬 Hit@3의 분자·분모와 허용 순위를 설명했다. 정답 없는 여덟 질문은 이 채점의 범위 밖이다.
+search/08-model-dependency.md	C16	E	batch-model-review.md · ECH 관측값과 로컬 두 회차 표를 분리하고 must_exist 운영 예시와 손으로 정한 좌표를 구별했다.
+search/08-model-dependency.md	C27	E	batch-model-review.md · 비교표의 세 모델 조합과 별도로 필수 절과 전환 전 재검증을 명시했다. 단일 요약과 두 회차 및 합성 입력을 분리했다.
+search/08-model-dependency.md	C47	E	batch-model-review.md · 긴급 패치 절의 노출 순위와 복귀 조건으로 양쪽 원고를 다시 썼다. 기존 절 주소를 보존했다.
+search/08-model-dependency.md	C26	P	batch-model-review.md · 차원만 같아도 되는지 묻자 개정 전후 모두 한국어 단답은 Y였다. 설명과 자유 응답은 호환성을 요구해 독해 재심을 남긴다.

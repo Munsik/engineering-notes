@@ -35,7 +35,7 @@ ingest/07-collector-sizing.md	labs/field-validation/README.md	labs/field-validat
 ingest/08-fleet-at-scale.md	labs/field-validation/README.md	labs/field-validation/rollout.json	첫 관측 308/289와 최종 1044개 순번을 대조했다. 별도 합성 대조에서 두 건을 받아도 호스트 b가 빠질 수 있었다.
 ml/anomaly-detection/01-job-design.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	과거 혼합 예측 672건에는 detector별 내역이 없다. 새 9.6.0 Trial 두 회차의 혼합 예측 24건은 모두 전체 평균에서 나왔다. 집단 분석 단독은 HTTP 400이었다.
 ml/anomaly-detection/02-bucket-span-and-data.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	기존 두 회차의 최고 레코드 점수와 신규 합성 집계의 평균을 구분했다. 검색 시점과 작업 입력을 대조한 뒤 설정 하나만 바꾼다.
-ml/anomaly-detection/03-memory-and-scale.md	labs/editorial-103/README.md	labs/editorial-103/lazy	메모리 추정과 실제 배치를 구분한다. 버킷당 개체 수가 같아도 전체 고유 개체와 노드 여유가 다를 수 있다.
+ml/anomaly-detection/03-memory-and-scale.md	labs/editorial-103/README.md	labs/editorial-103/lazy	구간당 두 대를 고정해도 전체는 두 대 또는 네 대다. 종료 통계만으로 실행 중 최고치와 적용 한도를 추정하지 않는다.
 ml/anomaly-detection/04-reading-results.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	같은 12건의 최초·종료 점수를 맞췄다. 90 이상은 3→2건이고 75 이상은 3→3건이다. 별도 합성 두 회차에서 반올림 전후 1→2건을 확인했다. 발송 여부는 미확인이다.
 ml/anomaly-detection/05-noise-and-exceptions.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	예외가 없앤 이상과 남겨야 할 이상을 나눈다. 과거 기록을 같은 규칙으로 다시 계산했다고 가정하지 않는다.
 ml/anomaly-detection/06-operations.md	labs/replay/README.md	labs/replay/results/timing.json	결과가 비었으면 처리한 범위부터 본다. 반복 점검 간격을 결과 생성 주기나 중복 통지 수로 해석하지 않는다.
@@ -61,7 +61,7 @@ search/04-korean-analysis.md	labs/editorial-103/nori/README.md	labs/editorial-10
 search/05-synonyms.md	labs/editorial-103/synonym-cache/README.md	labs/editorial-103/synonym-cache	잘못된 후보는 201로 저장됐지만 갱신은 실패했다. 기존 표현과 새 표현을 각각 확인하고 실패한 후보는 삭제해 원복 여부를 시험한다.
 search/06-retrieval-layer.md	labs/search/retrieval-layer/README.md	labs/replay/results/rank1.json	후보에 없는 문서는 재정렬로 복구할 수 없다. 창을 함께 넓힌 과거 집계로 개별 단계의 효과를 분리할 수 없다.
 search/07-context-assembly.md	labs/controlled/README.md	labs/controlled/results/context1.json	세 절이 검색 조건에 맞아도 두 절만 반환하면 예외가 빠졌다. 후보 ID와 실제 모델 입력, 생성 및 인용 검사를 분리했다.
-search/08-model-dependency.md	labs/replay/README.md	labs/replay/results/rank1.json	모델을 교체하면 기존 색인과 새 질의의 표현이 호환되는지 먼저 본다. 저장된 후보 재정렬과 모델 재실행을 구분했다.
+search/08-model-dependency.md	labs/replay/README.md	labs/replay/results/rank1.json	정답 절이 로컬 두 회차 모두 1위에서 5위로 밀렸다. 복귀 후 순위를 관측한 범위는 별도 합성 벡터 두 건이다.
 search/09-agents-in-production.md	labs/ops-checks/README.md	labs/ops-checks/results/token-on.json	수동 실행자 권한을 예약 실행 권한과 구분했다. 실행 신원과 도구 호출 결과를 함께 확인한다.
 search/10-rag-evaluation.md	labs/search/rag-eval/README.md	labs/search/rag-eval/questions.json	같은 답변과 원문을 고정하고 채점자 판정을 비교했다. 요청한 모델 이름과 실제 실행 모델을 구분한다.
 search/11-agent-traces.md	labs/search/agent-traces/README.md	labs/editorial-103/trace-thresholds	오류 시험 다섯 건에서 HTTP 500과 404만 확인했다. 대화 차례 세 건에서 고유 ID 수와 ID 미확인 건수를 구분했다.

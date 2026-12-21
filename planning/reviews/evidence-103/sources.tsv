@@ -1485,3 +1485,6 @@ id	url	resolved	response_sha256	extracted_characters
 1484	https://arxiv.org/abs/2505.15561		2b66b68e8566736d50135eb59f6a6c3062061b340d94e7149385229b3d051fad	4180
 1485	https://github.com/Munsik/engineering-notes/tree/9c2371efd8a4815b28734f917ca57d20c341f087/labs/editorial-103/receipt-windows	9c2371efd8a4815b28734f917ca57d20c341f087:labs/editorial-103/receipt-windows/README.md	5c2622b3443c9e867dc07a93974a0de19ee6873a38f2ad5a71720e39a0766dff	1071
 1486	https://www.elastic.co/docs/reference/machine-learning/ml-sum-functions		4415ebb572229b98b7b8da2ae28de30a138b383ffd3ae9150a9a037bc082ace8	2988
+1487	https://github.com/Munsik/engineering-notes/tree/f54bac790a988fcc17c0334b377f6047e3cd8370/labs/editorial-103/scope-and-ranking	f54bac790a988fcc17c0334b377f6047e3cd8370:labs/editorial-103/scope-and-ranking/README.md	839b8a02572460d639d0b13917650d4671b8910522ac28aeab02283c1e20f7f5	2088
+1488	https://github.com/Munsik/engineering-notes/blob/main/labs/search/model-dependency/results/ech-9.5.5.json	8261b4abce6278db30227b168e53723195e7247f:labs/search/model-dependency/results/ech-9.5.5.json	2674b4ce673478dd2089080ce5e33922b4fa47ad911f255fa059ea4d757ada03	2462
+1489	https://www.elastic.co/docs/deploy-manage/cloud-connect		864740cd5955ed8e0170db56e364c9b2895bc67aa55661e1c81f212d5a6dc60b	2957
