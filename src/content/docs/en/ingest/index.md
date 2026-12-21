@@ -1,7 +1,7 @@
 ---
 title: Ingest
 description: How to collect data reliably, in practical order from choosing a collector to gap-free architectures, UDP syslog, count reconciliation, flow dashboards, sizing and running Fleet at scale.
-translatedFrom: 2d138cfaae00924f2c1d3f24ed909c9fa9f64ba8
+translatedFrom: da22bbc7f203e52a4b9a6dc21c16995be9f679e9
 sidebar:
   label: Overview
   order: 0
@@ -32,7 +32,7 @@ After a collector restarts, when can you sign off on yesterday’s logs? Pick on
 | 05 | [Count reconciliation](05-count-reconciliation/) | Comparing counters by stage, finding loss and duplicates, counting documents that were not stored |
 | 06 | [Flow dashboard](06-flow-dashboard/) | Built-in screens, a flow dashboard built with ES\|QL (including Dashboards API JSON), alerting on gaps |
 | 07 | [Collector sizing](07-collector-sizing/) | CPU, memory and disk for Agent, Logstash and Fleet Server |
-| 08 | [Fleet at scale](08-fleet-at-scale/) | Check delivery by host before expanding a rollout and plan certificate rotation |
+| 08 | [Fleet at scale](08-fleet-at-scale/) | Compare sent and stored sequences and check each canary’s policy before expanding a rollout. Plan certificate rotation. |
 
 ## FAQ
 

@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch bool queries and minimum_should_match defaults"
 description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
-translatedFrom: c25ffb4e460b351dd6ab399830ce7bf90ac1f9d5
+translatedFrom: da22bbc7f203e52a4b9a6dc21c16995be9f679e9
 sidebar:
   label: 02. Query DSL
   order: 2
@@ -14,10 +14,10 @@ The current entry count is `cache_size`. We previously confused it with cumulati
 :::
 
 :::note[Scope]
-- We checked the Elasticsearch 9.x documentation for `bool` and caching on December 21, 2026. Local measurements used the [Basic license](https://www.elastic.co/subscriptions). We label Elastic Cloud Hosted (ECH) results separately. We did not test Serverless.
-- Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). The data is 1 million synthetic log documents (`lab-logs`, one primary, one segment after force merge) and 300,000 documents from the same generator. On a single node, cache statistics and result counts mean more than absolute times. Test code and results are in [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-dsl).
+- We checked the Elasticsearch 9.x documentation for `bool` and caching on December 22, 2026. Local measurements used the [Basic license](https://www.elastic.co/subscriptions). We label Elastic Cloud Hosted (ECH) results separately. We did not test Serverless.
+- We ran experiments A through G on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). The datasets contain 1 million synthetic log documents (`lab-logs`, one primary, one segment after force merge) and 300,000 documents from the same generator. On a single node, cache statistics and result counts mean more than absolute times. Test code and results are in [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl).
 - Expensive query types (large terms aggregations, deep pagination, leading wildcards, scripts) and protection settings are covered in [Operations 06](../../operations/06-expensive-queries/).
-- Run the [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/02-query-dsl.console) in a dedicated lab. The first search adds a time filter, so its count can differ from the all-time counts below.
+- Run the [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/console/02-query-dsl.console) in a dedicated lab. The first search adds a time filter, so its count can differ from the all-time counts below.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -33,18 +33,20 @@ The same condition runs in one of two ways depending on where it sits ([Query an
 | Node query cache | Scored results are ineligible | Eligible filters may be cached |
 | Use for | Conditions that should affect ranking, such as search terms | Yes-or-no conditions such as time range, status, category, permissions |
 
-Both views require the payment service. A failure determines which documents qualify in the first view and where they rank in the second. Write down each condition’s role before choosing a clause.
+Both views require the payment service. The first view includes only logs that match the failure criteria. The second gives those logs a score boost. Write down each condition’s role before choosing a clause.
 
 ### When the query cache actually applies
 
 Being in filter context does not mean a query gets cached ([Node query cache settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/node-query-cache-settings)).
 
 - `term` queries are not cached. Check hits from other clauses separately.
-- Only queries used several times are cached. Elasticsearch decides from usage history.
+- Elasticsearch uses query history to decide which results to cache.
 - Caching is per segment. Only segments with at least 10,000 documents and at least 3% of the shard's documents qualify. A merge can invalidate the cache.
-- The default size is 10% of heap, up to 10,000 queries.
+- By default, the cache uses up to 10% of the heap and holds up to 10,000 queries.
 
-[Experiment A](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_a.json) moved three conditions together. They selected the payment service (`term`), ERROR or WARN (`terms`), and status codes of at least 500 (`range`). Both placements matched 677 documents in each round. The last row tests the service alone.
+[Experiment A](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_a.json) moved three conditions together. They selected the payment service (`term`), ERROR or WARN (`terms`), and status codes of at least 500 (`range`). Both placements matched 677 documents in each round. The last row tests the service alone.
+
+Here `max_score` is the highest relevance score among matching documents. With filters alone, every match scores zero. Check the count and IDs to see what matched. The last two columns show increases in the cumulative counters for insertions and cache hits.
 
 | Placement | `max_score` | New query cache entries | Hits |
 | --- | --- | --- | --- |
@@ -54,9 +56,13 @@ Being in filter context does not mean a query gets cached ([Node query cache set
 
 Cache counters for each row include three warmup requests and 40 measured requests. In each round, the three filters recorded 84 hits and 48 misses. A request can trigger several lookups. The cache hit rate was 84/132 (63.6%) per lookup. These counters cannot tell us how many requests ran faster.
 
+A high hit rate means frequent reuse of cached results. If the rate is low, check how often the same conditions recur and whether the segments qualify. With zero lookups, the rate is undefined.
+
+[`took`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) measures the time from when the coordinating node receives a request until it’s ready to send the response. A lower median under the same conditions means a faster typical request, but a few slow requests can go unnoticed. Inspect individual timings to investigate those delays.
+
 Excluding warmup, median `took` over 40 requests was 7 ms for `must` and 1 ms for `filter` in round one, then 1 ms each in round two. We did not vary concurrency.
 
-Which clause tracked the change? In the [ECH 9.5.5 test](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_i_ech-9.5.5.json), we ran 40 searches per `must` combination over 200,001 documents in one segment.
+Which clause tracked the change? In the [ECH 9.5.5 test](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_i_ech-9.5.5.json), we ran 40 searches per `must` combination over 200,001 documents in one segment.
 
 | Conditions in `must` | New query cache entries |
 | --- | --- |
@@ -85,7 +91,7 @@ What `should` does depends on what else is in the same `bool`.
 - If there is at least one `should` and neither `must` nor `filter`, `minimum_should_match` defaults to 1. Adding only `must_not` leaves that default unchanged.
 - With a `must` or `filter`, the default is 0. A document can qualify without matching any `should` clause.
 
-[Experiment D](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_d.json) used `_count` across the full dataset. Searching for ERROR or 503 across all services matched 69,434 documents.
+[Experiment D](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_d.json) used `_count` across the full dataset. Searching for ERROR or 503 across all services matched 69,434 documents.
 
 | Query | Count |
 | --- | --- |
@@ -122,7 +128,7 @@ GET lab-logs/_search
 - Keep `bool` nesting shallow. The official documentation also notes that deep nesting can slow queries down.
 - To see which condition matched, add `_name`. The name appears in `matched_queries` in the response.
 
-With all four clauses it looks like this. Only the search terms go in `must`, the condition that raises the ranking goes in `should`, and the rest goes in `filter` and `must_not`.
+In this example, `must` requires a match on the search terms and `should` adds a score boost. Use `filter` to set the scope and `must_not` to exclude documents.
 
 ```console
 GET lab-logs/_search
@@ -159,7 +165,7 @@ If `boost_error` is absent from a hit’s `matched_queries`, the hit gets no boo
 | [`exists`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-exists-query) | Various types | Check for an indexed value | With default mapping, `null` and empty arrays do not match |
 | `match` | `text` | Word search. `operator`, `minimum_should_match`, `fuzziness` | On `keyword` it behaves like `term` |
 | `match_phrase` | `text` | Phrases in order | Slow on `match_only_text` because it reads `_source` |
-| `multi_match` | Several `text` fields | Search across fields | Slower with more fields. Reduce them with `copy_to` |
+| `multi_match` | Several `text` fields | Search across fields | Compare matches and timings before and after using `copy_to` |
 | `query_string` | Several fields | Lucene syntax | Consider `simple_query_string` to tolerate invalid syntax |
 | `prefix`, `wildcard`, `regexp`, `fuzzy` | `keyword`, `text` | Prefixes, patterns, edit distance | Check term expansion and execution cost |
 | [`kql`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query) | Several fields | KQL expression | Pass a string in `query` |
@@ -208,7 +214,7 @@ The field counts exclude names starting with an underscore. All three `_field_ca
    - IPs are not mapped as `ip`, so CIDR lookups do not work.
    - Values longer than 256 characters do not go into `.keyword`, so exact-match searches miss them.
 2. Our [logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream) used `logsdb` and mapped `host.ip` as `ip`. Check the backing index mode and mapping before assuming the same from a stream name.
-3. [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text) checks the source for phrase positions. Returning ten hits gave the large gap above. [Counting the same phrase](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_f.json) with no hits returned took 0.5 ms, 1 ms and 1.5 ms in table order. The ten-hit medians cover 20 runs each and the exact counts cover 10 each. Retest with the result size and sort used by your application.
+3. [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text) checks the source for phrase positions. Returning ten hits gave the large gap above. [Counting the same phrase](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_f.json) with no hits returned took 0.5 ms, 1 ms and 1.5 ms in table order. The ten-hit medians cover 20 runs each and the exact counts cover 10 each. Retest with the result size and sort used by your application.
 
    The requests differed in both result size and `track_total_hits`. The count test left request caching enabled after three warmup requests. Without cache counters, the timings cannot isolate the cost of checking the source.
 
@@ -269,9 +275,9 @@ GET lab-app-logs-2026.11/_search
 }
 ```
 
-We indexed one million numeric IDs as both `long` and `keyword`. In [experiment E](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_e.json), the median `took` across 300 filtered lookups per field was 0 ms in both rounds. Millisecond resolution could not distinguish them. We separately profiled a `term` query for the first 101 IDs. The median query node times were 43.8 µs and 42.2 µs for `long`, then 51.7 µs and 43.2 µs for `keyword`. Estimated disk use was 10.2 MB and 16.5 MB respectively.
+We indexed one million numeric IDs as both `long` and `keyword`. In [experiment E](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_e.json), the median `took` across 300 filtered lookups per field was 0 ms in both rounds. Millisecond resolution could not distinguish them. We separately profiled a `term` query for the first 101 IDs. The median query node times were 43.8 µs and 42.2 µs for `long`, then 51.7 µs and 43.2 µs for `keyword`. Estimated disk use was 10.2 MB and 16.5 MB respectively.
 
-[Experiment J on ECH 9.5.5](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_j_numeric_id_ech-9.5.5.json) used two million unique IDs in one segment. Each cell reports median profiled query time over 20 requests with `size: 0`, `track_total_hits: true` and the request cache disabled. Only the 1,000-ID case appears in both rounds.
+[Experiment J on ECH 9.5.5](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_j_numeric_id_ech-9.5.5.json) used two million unique IDs in one segment. Each cell reports median profiled query time over 20 requests with `size: 0`, `track_total_hits: true` and the request cache disabled. Only the 1,000-ID case appears in both rounds.
 
 | IDs in `terms` | `long` | `keyword` |
 | --- | --- | --- |
@@ -286,7 +292,7 @@ A list of 100 unique IDs matched 100 documents. A list of 100 account IDs matche
 
 These are the items in the official tuning guide that help Query DSL ([Tune for search speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)).
 
-- Search fewer fields. `multi_match` and `query_string` slow down as fields increase. Gather several fields into one with `copy_to` and search that field.
+- If `multi_match` or `query_string` runs slowly across multiple fields, try collecting the values in one field with `copy_to`. Repeat the search and compare the matching documents and timings.
 
   ```console
   PUT lab-copyto
@@ -305,7 +311,7 @@ These are the items in the official tuning guide that help Query DSL ([Tune for 
   { "query": { "match": { "all_text": { "query": "nuri earphones", "operator": "and" } } } }
   ```
 
-  `all_text` is not stored in `_source`; it exists only in the index. If you need per-field weights, keep using `^` in `multi_match`.
+  `all_text` is not stored in `_source`. It exists only in the index. If you need per-field weights, keep using `^` in `multi_match`.
 - Turn common ranges into values. Instead of running a price range aggregation every time, index a `keyword` field such as `price_range` and use a `terms` aggregation.
 - If conditions must match the same object, check for false matches across objects before removing `nested`.
 - For frequent phrase or prefix searches on `text`, compare storage and search time with `index_phrases` or `index_prefixes`, respectively.
@@ -328,7 +334,7 @@ Elasticsearch has two search caches.
 
 ([Shard request cache](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache))
 
-[Experiment B](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_b.json) ran each case 20 times per round. Each pair shows counter increases in rounds one and two. The ten-hit searches ran separately from the aggregation-only requests.
+[Experiment B](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_b.json) ran each case 20 times per round. Each pair shows counter increases in rounds one and two. The ten-hit searches ran separately from the aggregation-only requests.
 
 | Range (`gte`, `lte`) | Query cache hits (`size: 10`) | Misses (`size: 10`) | Request cache hits (`size: 0`) |
 | --- | --- | --- | --- |
@@ -338,7 +344,7 @@ Elasticsearch has two search caches.
 
 [Date rounding](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query) changes which documents qualify. At 10:15:30, the rounded interval runs from 09:15:00 through the last millisecond of 10:15. Keep the original bounds if the view needs the exact preceding hour.
 
-[Experiment G](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_g.json) used `size: 0` and compared a relative range covering the dataset (`now-4h/m` through `now/m`) with the absolute timestamps of the first and last documents. Both recorded 19 request cache hits in 20 requests in each round. Counters cannot identify which clauses Elasticsearch rewrote.
+[Experiment G](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_g.json) used `size: 0` and compared a relative range covering the dataset (`now-4h/m` through `now/m`) with the absolute timestamps of the first and last documents. Both recorded 19 request cache hits in 20 requests in each round. Counters cannot identify which clauses Elasticsearch rewrote.
 
 For repeated aggregations over a fixed interval, adjust the example dates to match your data and keep the request body identical. Clear caches only on the lab index.
 
@@ -371,7 +377,7 @@ Compare `request_cache.hit_count` before and after the test with no competing re
 
 `track_total_hits` defaults to 10,000. It counts exactly up to 10,000 hits and returns `"relation": "gte"` beyond that ([The search API](https://www.elastic.co/docs/solutions/search/the-search-api)).
 
-[Experiment C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-dsl/results/exp_c.json) matched 900,108 documents sorted by descending `@timestamp`. Each round used 30 requests per setting. The two medians were 14 ms and 14.5 ms with the default, 13 ms and 15.5 ms with `true`, and 8 ms both times with `false`. The default and `true` traded places. Use the default for a lower bound, `true` for an exact count and `false` if you do not display a count. The test filtered on `labels.env=prod`. The ERROR listing below is a separate example.
+[Experiment C](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_c.json) matched 900,108 documents sorted by descending `@timestamp`. Each round used 30 requests per setting. The two medians were 14 ms and 14.5 ms with the default, 13 ms and 15.5 ms with `true`, and 8 ms both times with `false`. The default and `true` traded places. Use the default for a lower bound, `true` for an exact count and `false` if you do not display a count. The test filtered on `labels.env=prod`. The ERROR listing below is a separate example.
 
 ```console
 GET lab-logs/_search
@@ -423,18 +429,22 @@ A lone `should` for team A returns `a` and `b`. Adding a prod filter to the same
 
 Both self-managed Elasticsearch 9.6.0 Basic environments returned the same IDs for all five requests. We did not compare ranking or latency.
 
+If at most one of five clauses can be missing, which value should you use? Under the [rounding rules](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-minimum-should-match), `75%` rounds 3.75 down to three required matches. With `-25%`, the number of allowed misses rounds down from 1.25 to one. In both [synthetic runs on 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/editorial-103/query-and-rollout), we kept the production filter and got `three` and `four` with `75%`. Only `four` qualified with `-25%`.
+
 [Queries and responses](https://github.com/Munsik/engineering-notes/tree/229c76ac9cc0e83ec75ea5fe7003db6050172921/labs/editorial-103/series-and-filters) · [Key takeaway](#key-takeaway)
 
 ## Decision guide
 
-A `should` clause for team A returned ID `a`. Adding an `exists` filter that both documents passed returned `a` and `b`. Setting `minimum_should_match: 1` restored the original match. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
+In a separate test with two synthetic documents, a `should` clause for team A returned ID `a`. Adding an `exists` filter that both documents passed returned `a` and `b`. Setting `minimum_should_match: 1` restored the original match. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Check `filter` and `minimum_should_match` together in the same `bool` when results match none of the optional terms.**
+**If hits match none of the optional terms, check `filter` and `minimum_should_match` together in the same `bool`.**
 
-Adding a production filter to a `bool` with only `should` clauses changed the default minimum from 1 to 0. That kept the count at two but brought in team B’s document `c`. If you maintain a team A view, set the minimum to 1 and verify that only ID `a` remains. Leave the clause optional if the view includes every team and team A should get a score boost.
+With only `should` clauses, at least one must match. Adding a `filter` to that `bool` changes the default minimum from 1 to 0. A document can now qualify even if it matches none of those terms.
+
+In our three-document test, filtering for production kept the count at two. Team B’s production document `c` replaced team A’s development document `b`. If you maintain a production view for team A alone, set `minimum_should_match: 1` and check that the response contains only ID `a`. If the view covers all teams and team A just gets a score boost, leave the minimum at 0 so `c` stays in the results.
 
 </aside>
 
@@ -443,11 +453,11 @@ Adding a production filter to a `bool` with only `should` clauses changed the de
 | Time range, status, permission conditions | `filter` |
 | Search terms | `match` in `must` |
 | `filter` plus an OR condition | Put a `bool` with only `should` inside `filter`, or set `minimum_should_match: 1` |
-| A `term` on a `text` field | For exact values use `keyword` (`.keyword`); for word search use `match` |
+| A `term` on a `text` field | For exact values use `keyword` (`.keyword`). For word search use `match` |
 | Loading without a mapping | Map explicitly by kind of string. For logs, use the default `logs-*-*` data stream template |
-| Frequent phrase search on logs | Switch only that field to `text`; keep the rest as `match_only_text` |
+| Frequent phrase search on logs | Switch only that field to `text`. Keep the rest as `match_only_text` |
 | Relative time (`now`) | Round only if the boundaries can shift. Test absolute dates for a fixed reporting interval |
-| No need for an exact total | Keep the `track_total_hits` default; use `false` if no count is needed at all |
+| No need for an exact total | Keep the `track_total_hits` default. Use `false` if no count is needed at all |
 | Search across many fields | Reduce the field count with `copy_to` |
 | Finding why a query is slow | Profile API, Search Profiler, cache statistics |
 

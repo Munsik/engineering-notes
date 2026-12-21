@@ -1,7 +1,7 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "Start with a small group. Verify agent health and event flow before expanding a rollout, and test connectivity during a Fleet Server outage."
-translatedFrom: e6d857f773dc6dcd63e1a106919fe9193594dcab
+translatedFrom: da22bbc7f203e52a4b9a6dc21c16995be9f679e9
 sidebar:
   label: 08. Fleet at scale
   order: 8
@@ -13,7 +13,7 @@ Fleet reports a healthy Agent after a policy change, yet the latest log from its
 - Fleet, Fleet Server and Elastic Agent 9.x, written mainly for self-managed Fleet Server. The official documentation was rechecked on December 22, 2026.
 - Automatic upgrades by policy became generally available in Stack 9.1. The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list `Automatic agent binary upgrades` under Enterprise. [Manual rollback](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) for Fleet-managed Agents reached GA in 9.3. Check eligibility and the local copy of the previous installation separately.
 
-[Policy polling test environment](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
+[Policy polling test environment](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation)
 :::
 
 [Key takeaway](#key-takeaway)
@@ -26,7 +26,7 @@ Fleet reports a healthy Agent after a policy change, yet the latest log from its
 
 ## Policy design
 
-This is the guide I use.
+A canary is a small group of agents that tests a change first. Consider these factors when splitting production policies.
 
 | Split by | Why |
 | --- | --- |
@@ -87,7 +87,7 @@ On December 18, 2026, we ran Elasticsearch and Kibana 9.6.0, Fleet Server 9.5.5 
 | Enable log monitoring | 3.38 / 3.76 | 3.95 / 4.14 |
 | Disable log monitoring | 4.41 / 3.72 | 3.67 / 3.94 |
 
-We timed from sending the update until the Fleet list first showed both the target revision and `online`. The update request returned in 1.37–1.98 seconds. Confirming the revision took 3.38–4.41 seconds. The other policy's revision stayed unchanged in all eight tests. If propagation is slow, separate the save time from the subsequent check-in. If another policy changes, stop expanding the rollout and check assignments. Two clients cannot predict rollout time for thousands of Agents.
+We timed from sending the update until the Fleet list first showed both the target revision and `online`. The update request returned in 1.37–1.98 seconds. Confirming the revision took 3.38–4.41 seconds. The other policy's revision stayed unchanged in all eight tests. Even a fast confirmation leaves log delivery unverified. If confirmation is slow, separate the save time from the subsequent check-in. If another policy changes, stop expanding the rollout and check assignments. Two clients cannot predict rollout time for thousands of Agents.
 
 <span id="what-happens-if-you-enroll-again-during-replacement"></span>
 
@@ -97,15 +97,19 @@ Both [containerized Agents](https://www.elastic.co/docs/reference/fleet/elastic-
 
 In the main test we reused the existing enrollment and appended one synthetic 256-byte line roughly every 0.1 seconds. Starting at shutdown, we waited for the target version to be `online` and for the searchable count to exceed the number sent before replacement. The 9.5.4 → 9.5.5 changes took 20.13 / 20.03 seconds. Returning to 9.5.4 took 19.97 / 19.62 seconds. These times include shutdown, startup, batching and refresh. The Agent ID survived all four changes. Across the continuous file, all 1,044 sequence numbers from 000000 through 001043 arrived with zero omissions and zero duplicates.
 
-The first replacement met the test condition after 20.13 seconds. The file had 308 lines and the search count was 289. Across the four replacements the observed differences were 19, 20, 16 and 15. We read the search and writer counts sequentially. The difference measures neither exact queue depth nor permanent loss.
+The file contained 113 lines just before the first replacement. After 20.13 seconds, the 289 searchable documents exceeded that threshold, but the writer had reached 308 lines. At the first poll that met both conditions for each replacement, subtracting the searchable count from the cumulative line count gave gaps of 19, 20, 16 and 15 events, in order.
+
+For a large gap, check for delays in file reads, output delivery and search refresh. We read the search and writer counts sequentially, so the gap cannot establish queue depth or permanent loss. Even a zero gap can hide one missing sequence number offset by a duplicate. After the writer stops, refresh the index and verify that each sequence number appears exactly once.
 
 Record the policy and agent IDs, version, interval, gaps, duplicates, next count time and owner in the handoff. The retained file allowed catch-up. We did not test UDP without replay, Fleet upgrade or rollback commands, CA rotation or network outages.
 
 In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/9c2371efd8a4815b28734f917ca57d20c341f087/labs/editorial-103/receipt-windows), we expected one event from each of two hosts. Replacing the first event from b with a second event from a left the total at two. Checking the host IDs exposed the missing host in both runs. We changed only the records selected for inspection, so the test cannot explain why a host stopped reporting.
 
+Even when every host appears, check the sequence numbers. In a [synthetic Elasticsearch 9.6.0 Basic test](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/editorial-103/query-and-rollout), we expected sequences 1 and 2 once each from a and b. The four receipts from 0 ms up to but excluding 1,000 ms included two copies of b’s first event and no second event from b. Including the second event at 1,000 ms left the duplicate in place. Both runs warrant a hold. We queried synthetic receipts without replacing any agents.
+
 [Use the results to decide whether to proceed](#key-takeaway)
 
-[Procedure](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [Policy polls](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/policy.json) · [Image changes and reconciliation](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/rollout.json) · [Re-enrollment trial 1](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/pilot.json) · [Trial 2](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/reenroll.json)
+[Procedure](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation) · [Policy polls](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation/policy.json) · [Image changes and reconciliation](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation/rollout.json) · [Re-enrollment trial 1](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation/pilot.json) · [Trial 2](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation/reenroll.json)
 
 ## Rotating CAs and certificates
 
@@ -135,11 +139,11 @@ If you do it in reverse, Agents that do not know the new CA cannot connect the m
 - If only Fleet Server is unreachable, check the last check-in and the latest event at the destination separately.
 - While Agent cannot reach its output, it queues events in its memory queue. When the queue is full, file inputs stop reading and wait, then continue once the connection is back.
 - Users cannot configure a disk queue on Agent ([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)). For TCP, check sender backpressure, retries and buffer limits. For UDP, expect loss when the receive buffer overflows ([04](../04-syslog-udp/)).
-- If log rotation deletes files while the network is down, that data is lost too. In zones where the network drops often, keep logs longer.
+- If rotation leaves unread files inaccessible during an outage, you may lose those events. In zones where the network drops often, keep logs longer.
 
 ## Operational checks
 
-On 9.2 and later, check your subscription and verify that [built-in alert rules](https://www.elastic.co/docs/reference/fleet/alert-templates) are enabled.
+For built-in alerts on 9.2 and later, have an eligible subscription or trial license in place before installing or upgrading Agent. Verify that [built-in alert rules](https://www.elastic.co/docs/reference/fleet/alert-templates) are enabled.
 
 | Item | Where to look |
 | --- | --- |
@@ -153,11 +157,11 @@ On 9.2 and later, check your subscription and verify that [built-in alert rules]
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Do not expand the rollout until you verify delivery from the canary.**
+**Pause the rollout if the canary received its policy but you still don’t know how many events reached storage.**
 
-Start by matching the sequence IDs sent and stored over the same interval. At the first image change, only 289 of 308 lines were searchable. By the final check, all 1,044 lines appeared exactly once.
+Have the collection team match sent and stored sequence numbers for each canary agent ID for the same completed reporting window. At the first image change, 308 lines had been written and 289 were searchable, a gap of 19. With the file retained, the final check found each of the 1,044 sequence numbers exactly once.
 
-A healthy status in Fleet cannot establish completeness without sender records. Resume only when every expected ID in the closed interval appears exactly once, the canary has the target policy and version, and the control policy is unchanged.
+If sender records are missing or no new events appear, keep the next group on hold. Record who will check again and when. Proceed to the next group once every canary delivers new events, the two lists match without duplicates, the target policy and version are in place, and the control policy remains unchanged.
 
 </aside>
 
@@ -166,7 +170,7 @@ A healthy status in Fleet cannot establish completeness without sender records. 
 | Mixed hosts | Split policies by OS, role and network zone. Dedicated policies for polling |
 | Policy changes | Lab → canary policy → production policies |
 | Output changes | For the same cluster, edit the existing output. Assigning a new output means planning for re-collection, with a canary and a policy-by-policy rollout |
-| Canary policy | Identical to production, down to the output and monitoring settings |
+| Canary policy | Match production output and monitoring conditions while isolating the setting under test |
 | Upgrades | For a new minor release, upgrade Fleet Server first and verify the canary before expanding |
 | CA rotation | Add the new CA and restart → replace Fleet Server's certificate → remove the old CA |
 | Fleet Server | Two or more, adjusted load balancer timeouts, `/api/status` health checks |
