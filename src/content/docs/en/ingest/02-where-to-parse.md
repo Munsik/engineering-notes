@@ -166,7 +166,7 @@ The Filebeat syslog input was deprecated in 8.14, and the documentation says to 
 
 On local 9.6.0 we induced 30 pipeline and 30 mapping failures among 300 events. In both runs, after remediation, reindex `created ÷ total` was 60/60 with zero conflicts or failures. The final stream held 300 documents, 30 with `labels.response_raw` and 270 with `user.name`.
 
-That puts coverage of the user field at 90%. For a report by user, hold off on sign-off until you inspect the other 30 source records. All 60 historical failures remained in each run. Check timestamps and error types to identify new failures. These counts cannot compare parser throughput or prove safe duplicate replay.
+That puts coverage of the user field at 270/300 (90%). For a report by user, hold off on sign-off until you inspect the other 30 source records. All 60 historical failures remained in each run. Check timestamps and error types to identify new failures. These counts cannot compare parser throughput or prove safe duplicate replay.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [failure1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json) · [failure2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json)
 
