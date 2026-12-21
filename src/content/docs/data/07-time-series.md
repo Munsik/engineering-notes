@@ -10,10 +10,10 @@ sidebar:
   order: 7
 ---
 
-수집기가 복구된 뒤 같은 시각의 메트릭이 두 건 도착했습니다. 서로 다른 장비의 측정값일까요, 한 장비가 다시 보낸 값일까요? 시계열 데이터 스트림(TSDS)에서는 차원 값과 시각, 쓰기를 받는 시간 범위를 함께 확인해야 합니다.
+수집기가 복구된 뒤 같은 시각에 측정한 디스크 사용량이 두 건 들어왔습니다. 검색하면 한 건만 보입니다. 같은 디스크가 보낸 값을 두 번 받았을까요? 디스크 두 개를 한 시계열로 묶었을까요? 밀린 메트릭을 다시 보내기 전에 원본과 시계열 데이터 스트림(TSDS)의 쓰기 응답을 나란히 놓고 어느 항목을 재처리할지 정해 봅시다.
 
 :::note[기준]
-- Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
+- 자체 관리형 Elasticsearch 9.5.5와 9.6.0의 합성 메트릭을 다룹니다. 2026년 12월 21일에 공식 문서를 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB)에서 했습니다. 시간 범위, 중복, 과거 index 실험은 basic 라이선스로, 저장 크기는 basic과 trial 양쪽으로, downsample은 trial로 했습니다. 실험 코드와 결과는 [`labs/data/time-series/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/time-series)에 있습니다.
 - 로컬 9.6.0에서 저장 모드별 크기와 5분 다운샘플링을 확인했습니다. 중복 쓰기는 Rancher Desktop에서 9.6.0 Basic 단일 노드를 두 번 새로 띄워 [항목별 응답과 저장 결과](https://github.com/Munsik/engineering-notes/tree/493efcdbad77984b37b2ceab10c8e56382122731/labs/editorial-103/tsds)를 대조했습니다.
 :::
@@ -27,10 +27,10 @@ TSDS는 `index.mode: time_series`로 만든 data stream입니다. mapping에서 
 | 요소 | 의미 | 예 |
 | --- | --- | --- |
 | dimension | 시계열을 구별하는 값. `time_series_dimension: true` | `host.name`, `metric.name` |
-| metric | 측정값. `time_series_metric`이 `gauge`(오르내림) 또는 `counter`(누적 증가) | `cpu.pct`(gauge), `net.bytes`(counter) |
+| metric | 측정값. 이 예에서는 `time_series_metric`을 `gauge`(현재 값) 또는 `counter`(재설정 가능한 누적값)로 지정 | `cpu.pct`(gauge), `net.bytes`(counter) |
 | `@timestamp` | 측정 시각 | |
 
-같은 dimension 값을 가진 문서들이 하나의 시계열이 됩니다. Elasticsearch는 dimension 값으로 routing과 정렬을 하고, 이것이 저장 크기와 문서 ID에 영향을 줍니다.
+같은 차원 값 조합이 한 시계열을 이룹니다. 예를 들어 호스트마다 디스크가 둘이라면 [매핑](../06-mappings-and-fields/)에서 디스크 식별자도 차원인지 확인하세요. 호스트 이름만 차원으로 쓰면 같은 호스트의 두 디스크를 구별할 수 없습니다.
 
 ## 중복과 문서 ID
 
@@ -56,13 +56,13 @@ TSDS는 문서 ID를 dimension 값과 `@timestamp`로 직접 만듭니다. 먼�
 
 두 회차 모두 HTTP 200에 `errors: true`가 반환됐습니다. 여섯 건 중 세 건이 저장됐고 기기 a의 0초 값은 처음 보낸 10이었습니다. 두 번째와 세 번째 요청은 같은 문서 ID에서 충돌했지만, 세 번째 값을 버리면 원본의 25가 사라집니다.
 
-먼저 `items[].create.status`와 원본의 기기 식별자를 대조하세요. 두 디스크가 같은 시계열로 묶였다면 dimension을 바로잡아야 합니다. 이 실험은 Elasticsearch에 직접 썼습니다. 수집기의 중복 집계와 전송 건수는 [수집 05](../../ingest/05-count-reconciliation/#중복-찾기와-막기)에서 따로 확인하세요.
+`items[].create.status`를 입력 순서대로 원본과 대조하세요. 기기와 시각, 측정값이 같아도 원본에서 같은 이벤트의 재전송임을 확인한 뒤에만 재처리 목록에서 빼세요. 값이 다르면 두 원본을 보관하고, 기기 식별자가 빠졌는지 또는 수집기가 시각을 반올림했는지 확인하세요. 수집기를 거치지 않은 실험이므로 전송 건수는 [수집 05](../../ingest/05-count-reconciliation/#중복-찾기와-막기)에서 별도로 대조합니다.
 
 ## 쓰기 허용 시간 범위
 
-TSDS의 backing index는 각자 받을 수 있는 `@timestamp` 범위(`index.time_series.start_time`, `end_time`)를 가집니다. 현재 쓰기 대상의 종료 시각은 주기적으로 연장됩니다. Rollover 뒤에도 이전 index가 쓰기 가능하고 시각이 그 범위에 속하면 늦게 도착한 문서를 받을 수 있습니다. 기본값으로 첫 backing index는 만든 시각 2시간 전(`index.look_back_time`)부터, 이후 30분 뒤(`index.look_ahead_time`)까지 받습니다([Time-bound TSDS](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds), [Time series index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series)).
+`GET _data_stream/<이름>`으로 시간 범위를 조회하세요. 각 backing index는 **시작 시각 이상, 종료 시각 미만**인 `@timestamp`를 받습니다. 이전 인덱스가 남아 있고 쓰기가 가능하면 rollover 뒤에도 지연 데이터를 받을 수 있습니다. 첫 인덱스의 범위는 생성 시각에서 `index.look_back_time`을 빼고 `index.look_ahead_time`을 더해 정합니다. 버전에 따라 기본값이 다르므로 [시간 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds)와 [인덱스 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series)을 함께 확인하세요.
 
-방금 만든 TSDS에 시각을 바꿔 가며 넣었습니다.
+[9.5.5 실험](https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_a_time_range.json)에서 새 TSDS 두 개에 각각 네 건을 보냈습니다. 아래는 Bulk 항목별 응답입니다.
 
 | 문서 시각 | failure store 없음 | failure store 있음 |
 | --- | --- | --- |
@@ -71,22 +71,23 @@ TSDS의 backing index는 각자 받을 수 있는 `@timestamp` 범위(`index.tim
 | 3시간 전 | 400. 쓰기 가능한 index 범위 밖 | 201, failure store로 감 |
 | 1시간 뒤 | 400. 같은 오류 | 201, failure store로 감 |
 
-- 수집이 몇 시간 멈췄다고 밀린 자료가 모두 사라지지는 않습니다. **쓰기 가능한 각 index의 시작 시각 이상, 종료 시각 미만인지** 문서별로 확인하세요. 위 시험에서 1시간 전 자료는 정상적으로 들어갔습니다. 3시간 전 자료는 과거 index 자동 생성이 꺼진 상태에서 어느 범위에도 들지 않았습니다.
-- 한 시간 뒤로 찍힌 자료는 시험 당시의 종료 시각을 넘었습니다. 수집기 시계와 NTP 동기화 상태를 점검하세요. 30분은 기본 설정값으로, 거부 여부는 당시 index의 실제 종료 시각으로 판단합니다.
-- 이 시험의 범위 밖 문서는 [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)를 켜면 201과 함께 별도 저장소로 갔습니다. 정상 시계열에 들어간 것인지 응답의 `failure_store` 표시와 실제 저장 위치로 구분하세요. 과부하, 권한 오류와 버전 충돌은 여기에 보관되지 않습니다([수집 02](../../ingest/02-where-to-parse/#처리-실패-후-문서의-경로)). 내장 template으로 만든 시험용 `logs-*-*`에서는 켜져 있었고 `metrics-*-*`에서는 꺼져 있었습니다. 대상별로 `GET _data_stream/<이름>`의 `failure_store.enabled`를 확인하세요.
+- 실패 저장소를 끈 스트림에서 기준 시각은 2026년 11월 27일 03:59:15 UTC였습니다. 범위는 01:59:15부터 04:08:15 직전까지였습니다. 1시간 전 자료는 들어갔고 3시간 전 자료는 범위를 벗어났습니다.
+- 미래 시각이면 수집기 시계도 확인하세요. 이 실험에서 한 시간 뒤는 종료 시각을 넘었습니다.
+- [실패 저장소](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)를 켜자 범위를 벗어난 두 항목에 201과 `failure_store: used`가 함께 표시됐습니다. 두 건은 정상 시계열 집계에서 빼고 실패 원인을 확인하세요. 과부하, 보안 오류와 버전 충돌은 [별도로 추적](../../ingest/02-where-to-parse/#처리-실패-후-문서의-경로)해야 합니다.
 
 ### 늦게 온 데이터: 과거 backing index 자동 생성(9.5)
 
-9.5부터 클러스터 설정 `data_stream.past_tsdb_index_creation_enabled`를 켜면, 범위 밖의 과거 문서가 오면 그 시각을 담는 backing index를 새로 만듭니다(같은 Time-bound TSDS 문서). 받을 수 있는 과거는 backing index를 read-only로 만드는 첫 lifecycle 동작(downsample, searchable snapshot 등)과 data stream 보존 기간 중 먼저 오는 것 이전까지입니다. 과거 backing index 하나가 담는 기간은 `data_streams.past_tsdb_index_interval`로 정합니다.
+[Stack 9.5부터](https://www.elastic.co/docs/manage-data/data-store/data-streams/set-up-tsds) 클러스터 설정 `data_stream.past_tsdb_index_creation_enabled`를 켜면 기존 TSDS에 빠진 과거 인덱스를 만들 수 있습니다. 보존 기한과 인덱스를 읽기 전용으로 바꾸는 첫 수명 주기 작업 중 먼저 도달하는 시점까지만 거슬러 올라갑니다. 미래 쪽 범위는 늘어나지 않습니다. 아래는 [9.5.5의 단일 실행 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_c_past_index.json)입니다.
 
 | 설정 | 5시간 전 문서 | 30일 전 문서 |
 | --- | --- | --- |
-| 끔(기본) | 400 | 400 |
+| 끔(기본) | 400 | 미측정 |
 | 켬 | 201. 하루 범위의 과거 backing index 생성 | 201. 하루 범위의 과거 backing index를 하나 더 생성 |
 
 - lab에서 만들어진 과거 backing index는 범위가 하루였고, `index.lifecycle.indexing_complete: true`가 붙었습니다. 보존 기간을 지정하지 않은 data stream이라 30일 전 문서도 받았습니다.
 - 과거 backing index는 새로 만든 index지만 `index.lifecycle.origination_date`가 `end_time`으로 잡혀, 보존 기간과 ILM 단계는 데이터 시각 기준으로 계산됩니다(같은 문서).
-- 과거 문서가 띄엄띄엄 오면 그만큼 작은 backing index가 생깁니다. 다시 보내는 기간이 길면 shard 수가 늘어나는지 같이 봅니다([04](../04-shards-and-bulk/)).
+- 설정을 켠 뒤 같은 과거 구간에 한 번 더 쓴 문서는 측정 시각이 1분 뒤였습니다. 이 201로 같은 시각의 재전송 결과를 판단할 수 없습니다.
+- `data_streams.past_tsdb_index_interval`로 과거 인덱스의 시간 간격을 조정할 수 있습니다. 재처리 기간이 길면 생성된 인덱스와 [샤드 수](../04-shards-and-bulk/)를 확인하세요.
 
 ## 저장 크기
 
@@ -99,30 +100,22 @@ TSDS의 backing index는 각자 받을 수 있는 `@timestamp` 범위(`index.tim
 | time_series | 4.2MB | 35.2B | 2.0MB | 16.7B |
 
 - `time_series`의 크기는 같은 구독의 standard 대비 Basic에서 58%, trial에서 28%였습니다. 두 결과 파일은 사용한 바이트를 기록했지만 각 절감 원인의 기여도를 따로 측정하지 않았습니다. [03의 라이선스별 확인 절차](../03-storage-footprint/#라이선스가-없으면-synthetic-_source가-경고-없이-stored로-바뀐다)로 실제 `_source` 모드를 대조하세요.
-- 적재 시간은 세 가지 모두 12만 건에 4초에서 7초로 큰 차이가 없었습니다.
-- 문서가 작고 단순한 synthetic 데이터라 실제 integration의 metrics와는 비율이 다를 수 있습니다. 비율만 참고합니다.
+[구독표의 Elastic Metrics와 각주 15](https://www.elastic.co/subscriptions)에 따르면 [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)는 8.17부터 Enterprise 기능입니다. 이 비교는 모드별로 한 번씩 병합 직후에 읽은 값입니다. 용량을 정할 때는 뒤에서 파일 크기와 대조한 9.6.0 결과를 먼저 보세요.
 
 ## Downsample
 
-downsample은 오래된 시계열을 더 긴 간격으로 묶어 저장합니다([Downsampling concepts](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts)). 10초 간격 1시간치(호스트 200대, 7만 2천 건)를 5분 간격으로 downsample했습니다.
+[9.5.5 Trial 실험](https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_e_downsample.json)에서는 호스트 200대가 10초마다 한 시간 동안 보낸 값을 5분 단위로 묶었습니다. [Downsample API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-downsample)를 호출하기 전에 원본 인덱스에 쓰기를 차단했습니다. 요청에는 `fixed_interval: 5m`만 지정해 기본 방식인 `aggregate`를 사용했습니다.
 
-| | 원본 | 5분 downsample |
-| --- | --- | --- |
-| 문서 | 72,000 | 2,600 |
-| 크기(force merge 후) | 967KB | 171KB |
-| 걸린 시간 | | 1.4초 |
+| 실측 항목 | 원본 | 5분 요약 |
+| --- | ---: | ---: |
+| 문서 수 | 72,000 | 2,600 |
+| 병합 직후 primary 바이트 | 990,344 | 175,144 |
 
-downsample된 문서 하나는 이런 형태입니다.
+**5분 동안 CPU 사용률이 얼마나 높았는지는 알 수 있지만, 어느 10초 구간에서 최고치를 찍었는지는 알 수 없습니다.** 예를 들어 `host-0001`의 요약 문서 한 건은 원본 20건을 담았습니다. `cpu.pct`의 최댓값은 0.997이고 평균은 합계 9.632를 값 개수 20으로 나눈 0.4816입니다. 여러 구간을 합치려면 각 구간의 합계를 모두 더한 뒤 전체 값 개수로 나누세요.
 
-- gauge(`cpu.pct`)는 `min`, `max`, `sum`, `value_count` 네 값을 가진 `aggregate_metric_double`이 됩니다. 평균은 `sum / value_count`로 구합니다.
-- counter(`net.bytes`)는 구간의 마지막 값 하나만 남습니다.
-- dimension은 그대로 남고, 묶인 원본 수가 `_doc_count`(20)로 남습니다.
+[다운샘플링 방식](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts)에 따라 남는 정보가 달라집니다. `aggregate`는 gauge의 최솟값, 최댓값, 합계와 값 개수를 보관합니다. `last_value`는 각 메트릭의 마지막 값만 남깁니다. counter를 집계할 때는 제품 버전과 누적값인지 구간 증분인지도 확인하세요. 이 실험의 표본 한 건으로는 counter 초기화 처리까지 판단할 수 없습니다.
 
-운영할 때 주의할 점입니다.
-
-- downsample은 쓰기가 끝난(read-only) backing index에만 할 수 있습니다. ILM이나 data stream lifecycle의 downsample, force merge, searchable snapshot 같은 동작은 backing index의 `end_time`이 지나야 시작됩니다(Time-bound TSDS 문서).
-- downsample한 뒤에는 원래 간격의 값이 사라집니다. 짧은 간격의 급등을 찾는 탐지나 용량 분석에 쓰는 기간은 downsample 전 단계에 둡니다.
-- 문서 수가 줄어든 비율(약 28분의 1)에 비해 크기는 약 6분의 1로 줄었습니다. gauge 하나가 값 네 개로 늘어나기 때문입니다.
+[ILM의 downsample 작업](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-downsample)은 원본을 요약 인덱스로 교체하고 원본을 삭제합니다. 10초 단위 조사에 필요한 기간을 정한 뒤 [보관 정책](../05-tiers-and-retention/)에 반영하세요.
 
 ## 디스크 여유를 두고 다시 잰 저장량
 
@@ -135,7 +128,7 @@ downsample된 문서 하나는 이런 형태입니다.
 
 Basic 2회차에는 TSDS가 standard보다 컸습니다. Trial 예비 실험에서 병합 직후 읽은 standard는 59.4 / 6.9까지 벌어졌습니다. 원인을 특정하지 못했습니다. 이 표는 당시 관측값으로만 남깁니다. 용량 계획에는 아래 파일 합계로 검증한 결과를 참고하고 실제 dimension 분포로 다시 측정하세요.
 
-별도 Trial에서 5분 경계에 맞춘 72,000건은 두 번 모두 2,400건으로 줄었습니다. 1,776,768 / 2,825,290바이트가 각각 158,376바이트가 됐고 요청은 0.4 / 0.2초였습니다. 기존 2,600건과 비교할 때 시작 시각이 경계에 걸리는지도 확인하세요.
+별도 Trial에서 5분 경계에 맞춘 72,000건은 두 번 모두 2,400건으로 줄었습니다. 1,776,768 / 2,825,290바이트가 각각 158,376바이트가 됐고 요청은 0.4 / 0.2초였습니다. 200대가 각각 12개 구간을 채우면 2,400건입니다. 앞선 2,600건은 호스트당 평균 13개 구간입니다. 원본의 첫 시각은 기록에 없어 경계 차이가 유일한 원인인지는 확인하지 못했습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/storage.json) · [dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/dataenv.json) · [pilot-storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-storage.json)
 
@@ -160,26 +153,34 @@ Basic 2회차에는 TSDS가 standard보다 컸습니다. Trial 예비 실험에�
 
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [sizes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/sizes.json) · [settle.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/settle.json) · [modes.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/modes.json)
 
+## 디스크 한 개가 사라진 이유
+
+같은 호스트 `x`에서 같은 시각에 디스크 `a`가 10, `b`가 25를 보냈고 `b`가 같은 값을 한 번 더 보냈습니다. 두 디스크의 값이 하나씩 남아야 합니다. 자체 관리형 Elasticsearch 9.6.0 Basic에서 합성 입력을 두 스트림에 같은 순서로 썼습니다. 두 스트림 모두 `host`로 라우팅했습니다.
+
+호스트만 차원으로 쓰면 응답은 순서대로 201, 409, 409였고 `a`의 10만 남았습니다. `device`도 차원으로 지정한 새 스트림에서는 201, 201, 409였고 `a`의 10과 `b`의 25가 남았습니다. 첫 비교에서는 다른 디스크의 첫 측정과 재전송이 모두 충돌했습니다.
+
+두 환경에서 항목별 상태와 저장된 값이 일치했습니다. 기존 스트림의 누락분은 별도로 복구해야 합니다.
+
+[입력과 원본 응답](https://github.com/Munsik/engineering-notes/tree/229c76ac9cc0e83ec75ea5fe7003db6050172921/labs/editorial-103/series-and-filters) · [핵심 판단](#key-takeaway)
+
 ## 판단 기준
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**TSDS에서 측정값만 바꿔도 시각과 dimension이 같으면 중복으로 거절될 수 있습니다.**
+**시각과 차원 값이 같으면 측정값을 바꿔도 충돌할 수 있으니 409만 보고 원본을 버리지 마세요.**
 
-같은 기기, 같은 시각에 10을 다시 보내도 25로 바꿔 보내도 409였습니다. 측정값은 이 실험에서 시계열을 구분하는 키에 들어가지 않습니다. 기기만 바꾸자 201이었습니다. 충돌하면 시각과 모든 dimension, 저장된 값을 원문과 대조하세요. 충돌이 없으면 쓰기 허용 시간부터 확인하세요.
+호스트만 차원으로 썼을 때 두 번째 디스크의 첫 측정도 409였습니다. 수집 담당자는 원본의 기기와 시각, 측정값을 쓰기 응답과 저장 문서에 대조하세요. 기기가 다르면 차원을 바로잡은 새 스트림에서 두 값이 모두 보이는지 확인하세요. 같은 이벤트를 다시 보낸 사실과 저장된 값이 확인되면 재처리 대상에서 빼세요.
 
 </aside>
 
 | 상황 | 권장 |
 | --- | --- |
-| metrics를 직접 설계 | TSDS로. dimension은 "값이 다르면 다른 시계열인가" 기준으로 빠짐없이 |
-| 같은 시각 측정값 일부가 사라짐 | 항목별 409와 원본의 기기 번호를 대조하고 dimension 누락 확인 |
-| 수집기가 몇 시간 멈출 수 있음 | 9.5 이후 `data_stream.past_tsdb_index_creation_enabled` 검토. 이전 버전은 밀린 metrics 일부를 잃는 것으로 봄 |
-| metrics 거부를 추적해야 함 | metrics data stream에도 failure store를 켬 |
-| metrics 중복 제거 | 임의의 문서 ID 대신 시계열과 시각을 확인하고 재전송과 값 변경을 구분 |
-| 장기 보관 | downsample. 짧은 간격이 필요한 분석 기간은 downsample 전 단계에 둠 |
-| 저장 크기 추정 | 라이선스를 먼저 확인. synthetic `_source` 유무에 따라 두 배 가까이 달라짐 |
+| 디스크별로 메트릭을 수집할 때 | 같은 호스트에서 디스크를 구별할 차원이 있는지 확인 |
+| 밀린 문서를 재처리할 때 | 원본을 보관하고 쓰기 가능한 시간 범위와 수명 주기 정책을 대조 |
+| 201인데 값이 보이지 않을 때 | `failure_store: used` 여부와 실제 저장 위치 확인 |
+| 원본 보관 기간을 줄일 때 | 최고치가 발생한 시각까지 필요한 조사 기간은 원본 유지 |
+| 용량을 산정할 때 | 구독과 실제 `_source` 모드를 맞추고 동일한 차원 분포로 다시 측정 |
 
 ## 참고 문서
 
