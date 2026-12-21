@@ -45,7 +45,7 @@ flowchart LR
 | 플랫폼 | [08. 메이저 업그레이드](08-major-upgrade/) | 롤백할 수 없다는 전제의 대안, 준비 절차, 구성 요소 순서, 업그레이드 뒤 관찰 |
 | 플랫폼 | [09. 보안 공지 대응](09-security-advisory/) | 공지 읽는 법, 버전 인벤토리, patch 버전 선택, 보고 양식 |
 | 플랫폼 | [10. 데이터 이관](10-data-migration/) | reindex from remote, snapshot, Logstash, 재수집 비교와 검증, 전환 순서 |
-| 플랫폼 | [11. 9.6 업그레이드](11-upgrade-95-96/) | 9.5에서 9.6으로 올릴 때 바뀌는 TSDS lifecycle, lookup index ILM, pipeline 제한, `dense_vector` 결과와 업그레이드 전 점검 스크립트 |
+| 플랫폼 | [11. 9.6 업그레이드](11-upgrade-95-96/) | 경고가 없어도 첫 rollover의 보관 정책, 기존 pipeline의 재배포와 벡터 응답을 확인하고 전환 결정 |
 
 ## 자주 묻는 질문
 

@@ -27,7 +27,7 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | 02 | [Bucket span과 데이터 준비](02-bucket-span-and-data/) | 짧은 급증이 묻혔을 때 분석 구간과 조회 지연 중 무엇부터 바꿀지 판단 |
 | 03 | [메모리와 규모](03-memory-and-scale/) | 전체 호스트 수와 구간별 최댓값으로 추정한 뒤 작업 통계와 배정 상태로 한도 변경 판단 |
 | 04 | 같은 record의 최초 점수와 현재 점수 대조, 잠정 결과 확인, detector가 여러 개인 job 읽기 | bucket / record / influencer score, score 계산 방식과 renormalization, detector가 여러 개인 job 읽기 |
-| 05 | [Noise와 예외 처리](05-noise-and-exceptions/) | noise 유형별 대응, custom rule, calendar, DST, 모델 복구 |
+| 05 | [Noise와 예외 처리](05-noise-and-exceptions/) | 배치 서버 예외와 점검 일정을 적용하기 전후에 주문 장애 기록과 확정 점수 대조 |
 | 06 | [운영 체크리스트](06-operations/) | alert를 켜기 전 과거 데이터로 검증하기, alert rule과 job health rule, 여러 job 묶어 보기, datafeed 운영, 장애 대응, 제약사항 |
 | 07 | [실무 시나리오 12가지](07-scenarios/) | Elastic 제공 job으로 보는 detector 구성과 noise 처리 |
 | 08 | [실습](08-hands-on-lab/) | Kibana 샘플 데이터로 job 3개와 advanced job 1개를 만들어 비교 |
@@ -46,7 +46,7 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | bucket, record, influencer score는 각각 뭔가 | bucket은 그 시간대 job 전체를 요약한 값, record는 detector와 entity 하나하나의 이상, influencer는 detector를 가로질러 entity별로 모은 기여도입니다. 셋 다 0~100입니다. | [04](04-reading-results/) |
 | 오늘 점수가 낮아지면 어제 대응이 잘못된 건가 | 같은 job, detector, 시각과 대상을 맞춘 뒤 당시 저장한 점수와 rule 설정을 확인하세요. 그 기록이 없다면 판단을 보류합니다. | [04](04-reading-results/) |
 | noise가 섞이면 어떻게 하나 | 원인부터 나눕니다. datafeed query에서 아예 빼는 것, custom rule로 결과만 지우는 것, 모델 학습에서 빼는 것은 서로 다른 방법입니다. | [05](05-noise-and-exceptions/) |
-| 운영 중에 예외를 둘 수 있나 | custom rule, filter list, calendar는 운영 중에도 바꿀 수 있습니다. detector 구성은 바꿀 수 없어서 clone으로 새 job을 만들어야 합니다. | [05](05-noise-and-exceptions/) |
+| 운영 중에 예외를 둘 수 있나 | 진행 중인 작업의 custom rule을 바꿔도 기존 결과는 그대로입니다. 같은 구간을 비교하려면 작업을 복제해 다시 분석하세요. | [05](05-noise-and-exceptions/) |
 | alert를 언제 켜나 | 학습 기간이 지난 뒤, 과거 데이터로 돌려서 알려진 사건을 잡는지와 알림 양이 감당할 만한지 확인하고 켭니다. | [06](06-operations/#alert를-켜기-전에-검증하기) |
 | alert 이후 조사와 판단까지 자동화할 수 있나 | alert rule에서 Workflow를 호출해 근거를 모으고, AI로 1차 분류한 뒤 담당자 판단을 받아 후속 조치까지 이을 수 있습니다. | [09](09-manufacturing-aiops/#alert에서-workflow로-ai-분석과-사람의-판단) |
 | alert가 쌓이는데 아무도 안 본다 | 판정이 job으로 돌아가지 않아서입니다. 등급과 담당을 정하고, 판정을 집계할 수 있는 곳에 남기고, 반복되는 오탐을 custom rule과 filter list로 되돌립니다. | [10](10-operating-loop/) |
