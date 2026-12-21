@@ -1,7 +1,7 @@
 ---
 title: Anomaly Detection in Production
 description: The decisions needed to run Elasticsearch ML anomaly detection in production, in order from job design to reading results, handling noise and day-to-day operations.
-translatedFrom: 9f881d21d3df9de6a2dc61b1cad4e414a6340392
+translatedFrom: 2d138cfaae00924f2c1d3f24ed909c9fa9f64ba8
 sidebar:
   label: Overview
   order: 0
@@ -25,7 +25,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | # | Topic | Covers |
 | --- | --- | --- |
 | 01 | [Job design](01-job-design/) | Problems that suit anomaly detection and ones that do not, job components, how the wizards differ, one detector or several, `partition` / `by` / `over`, influencers |
-| 02 | [Bucket span and data preparation](02-bucket-span-and-data/) | Choosing a bucket span, how much data training needs, datafeed filters, late-arriving data, aggregated input |
+| 02 | [Bucket span and data preparation](02-bucket-span-and-data/) | Decide whether to test a shorter span or a longer query delay when a spike goes missing |
 | 03 | [Memory and scale](03-memory-and-scale/) | `model_memory_limit`, results and snapshot retention, ML node layout |
 | 04 | Comparing initial and current scores for the same record, checking interim results and reading jobs with multiple detectors | Bucket / record / influencer scores, how scores are calculated and renormalized, reading jobs with several detectors |
 | 05 | [Noise and exceptions](05-noise-and-exceptions/) | Handling noise by type, custom rules, calendars, DST, restoring models |

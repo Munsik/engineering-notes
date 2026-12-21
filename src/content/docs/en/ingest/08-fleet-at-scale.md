@@ -1,7 +1,7 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "Start with a small group. Verify agent health and event flow before expanding a rollout, and test connectivity during a Fleet Server outage."
-translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
+translatedFrom: 2d138cfaae00924f2c1d3f24ed909c9fa9f64ba8
 sidebar:
   label: 08. Fleet at scale
   order: 8
@@ -10,7 +10,7 @@ sidebar:
 Fleet reports a healthy Agent after a policy change, yet the latest log from its host hasn’t advanced. Check the management connection and the data path separately before rolling out to the next group.
 
 :::note[Scope]
-- Fleet, Fleet Server and Elastic Agent 9.x, written mainly for self-managed Fleet Server. The official documentation was rechecked in November 2026.
+- Fleet, Fleet Server and Elastic Agent 9.x, written mainly for self-managed Fleet Server. The official documentation was rechecked on December 22, 2026.
 - Automatic upgrades by policy became generally available in Stack 9.1. The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list `Automatic agent binary upgrades` under Enterprise. [Manual rollback](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) for Fleet-managed Agents reached GA in 9.3. Check eligibility and the local copy of the previous installation separately.
 
 [Policy polling test environment](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
@@ -21,7 +21,7 @@ Fleet reports a healthy Agent after a policy change, yet the latest log from its
 ## Fleet structure: policies, revisions, check-in
 
 - Agents check in to Fleet Server with HTTP long-polling. The request stays open until a configuration change or action comes up, or until 5 minutes pass, and then Agent requests again ([Agent health status](https://www.elastic.co/docs/reference/fleet/agent-health-status)).
-- Changing a policy creates a new revision, and that policy's Agents receive it in their next check-in response. That is why a policy change spreads to all of the policy's Agents almost at once.
+- Changing a policy creates a new revision, and that policy's Agents receive it in their next check-in response. Disconnected agents can lag behind.
 - The time it takes for `Offline` to become `Inactive` is set by the inactivity timeout (same page).
 
 ## Policy design
@@ -31,24 +31,22 @@ This is the guide I use.
 | Split by | Why |
 | --- | --- |
 | OS | Integrations and paths differ. Mixing Windows and Linux in one policy lets errors from unused inputs cloud the status |
-| Role (web, DB, receive-only, polling-only) | Collection targets differ. Polling integrations on several Agents collect the same data more than once |
+| Role (web, DB, receive-only, polling-only) | Collection targets differ. Agents polling the same scope may collect duplicates |
 | Network zone | Outputs (Elasticsearch, Logstash) and proxies differ |
 | Change risk | Keep a separate canary policy and apply changes there first |
 
-An Agent belongs to only one policy, so splitting policies means splitting Agents. If you want to change different kinds of collection on the same host on different schedules (for example, high-volume syslog reception and the server's own logs), you need separate Agents ([04](../04-syslog-udp/#inputs-that-share-a-component-affect-each-other)).
+Each agent belongs to one policy. To deploy [inputs that share a component](../04-syslog-udp/#inputs-that-share-a-component-affect-each-other) independently, consider a dedicated receiver host. Elastic supports [one direct installation per host](https://www.elastic.co/docs/reference/fleet/install-elastic-agents). Containerized agents on the same host need separate state volumes.
 
-The recommended limit is 1,000 policies per Fleet. More than that can slow down the Fleet UI ([Fleet Server scalability](https://www.elastic.co/docs/reference/fleet/fleet-server-scalability)).
-
-Use the same values per integration for common settings, and limit what differs per policy to outputs, network and role-specific integrations. Once you have more than a few dozen policies, the same change has to be repeated across many of them, so manage them with the API or Terraform.
+[Fleet Server scalability](https://www.elastic.co/docs/reference/fleet/fleet-server-scalability) lists a supported maximum of 1,000 agent policies per Fleet instance across all Kibana spaces. Exceeding it may slow the UI.
 
 ## Order for rolling out changes
 
-1. Validate the change in a lab policy.
-2. Apply it to a canary policy (a few Agents) with the same integrations as production, and check Agent status and collection counts.
-3. Apply it to production policies. If a policy is large, split its Agents across several policies and apply the change one policy at a time.
-4. At each stage, watch the flow dashboard from [06](../06-flow-dashboard/) and Agent status.
+1. Test the change in a lab. Give a small canary group its own policy with production-equivalent inputs, outputs and monitoring.
+2. Check for [integration policies shared across agent policies](https://www.elastic.co/docs/reference/fleet/agent-policy) and shared outputs. Editing either can affect production. If you cannot isolate the setting, keep the test out of production. Check subscription coverage for per-policy outputs and reusable integration policies.
+3. Record the canary agent IDs, target revision and version. Confirm the change in Fleet. If the control revision changed too, pause and check assignments.
+4. Find a new event and [compare sent and stored sequence numbers](../05-count-reconciliation/) for a closed interval. Proceed to the next policy if there are no gaps or duplicates and the control is unchanged. If sender records are missing, pause and use the [flow dashboard](../06-flow-dashboard/) to locate when input and output diverged.
 
-There is no feature to apply a change to only some Agents within one policy first, so staged rollouts are built by splitting policies.
+A binary auto-upgrade percentage does not limit the scope of ordinary policy edits.
 
 Be especially careful with output changes. Editing the settings of the output assigned to a policy (hosts, load balancer address, TLS) does not trigger re-collection. Registering a new output and assigning it to a policy makes Agent recreate its integrations and a new registry, so logs still on the source are likely to be sent again ([Considerations when changing outputs](https://www.elastic.co/docs/reference/fleet/fleet-settings-changing-outputs)). If the destination cluster is the same, edit the existing output, and assign a new output only when the destination really changes. The procedure is in [03](../03-no-gap-ingest/#when-changing-outputs-editing-and-replacing-are-different).
 
@@ -58,8 +56,8 @@ Be especially careful with output changes. Editing the settings of the output as
 | --- | --- | --- |
 | Immediately | The selected Agents upgrade right away. The documentation advises against it for batches of more than 10 | [Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) |
 | Maintenance window | Spread evenly over a time window you set | Same page |
-| Automatic rollout | Applied automatically for 10 or more Agents. The larger of 10 minutes or `number of Agents x 0.03` seconds | Same page |
-| Automatic upgrades per policy (GA in 9.1) | Set a target version and percentage on the policy | Same page. Depends on subscription level |
+| Rollout period for policy auto-upgrades | Applies when at least 10 agents are due for upgrade. The larger of 10 minutes or `number of Agents x 0.03` seconds | Same page |
+| Automatic upgrades per policy (GA in 9.1) | Set a target version and percentage of active agents. New assignments change the target count | Same page. Depends on subscription level |
 | Rollback (GA in 9.3) | Rolls Fleet-managed Agents back to the previous version | Same page. Depends on subscription level |
 
 - Agents within the rollout period show as `Updating` even before their upgrade starts (same page).
@@ -72,12 +70,11 @@ In Kibana 9.5.5 we selected several Agents and opened the upgrade dialog under A
 
 Recommended order:
 
-1. Check that Fleet Server, Kibana and Elasticsearch support the target version. Upgrade Fleet Server first.
-2. Upgrade the Agents in the canary policy and watch them for at least a day.
-3. Raise the percentage in stages with automatic upgrades per policy (for example 10%, 50%, 100%). Without that feature, split by policy with maintenance windows.
-4. Pause further rollout if a problem appears. On 9.3 or later, try a rollback on a canary only if the subscription supports it and the host still has the previous installation files. They typically remain for seven days. Check the host, then verify that input and output counts rise again after rollback.
+1. Check [installation and version restrictions](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent). Replace DEB or RPM packages and container images separately. For a new minor release through Fleet, check compatibility and upgrade Fleet Server first. Within the same minor release, agents can run a newer patch.
+2. Upgrade the canary first. For example, observe normal delivery for a day before raising the policy auto-upgrade percentage to 10%, 50% and 100% in stages. Without that feature, use maintenance windows by policy. Scheduling a specific start time has separate subscription requirements.
+3. Pause if problems appear. Manual rollback in Fleet requires both the previous and current versions to be at least 9.3.0, a supported subscription and installation method, and the previous installation files on disk within seven days of upgrading. Roll back the canary first and check for duplicates from re-ingestion.
 
-Always check known issues in step 1. For example, Fleet 9.4.6 and 9.5.3 had a problem where Agents in policies that used a remote Elasticsearch output as the Agent monitoring output went into a crash loop right after starting or after a policy change. The workaround was to switch the monitoring output to the default Elasticsearch output, and it was fixed in 9.4.7 and 9.5.4 ([Fleet Server known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues)). Problems like this appear only with specific combinations of settings, so keep the canary policy identical to production down to the output and monitoring settings.
+Check [known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues). On Fleet Server 9.5.5, the version in the lab, and 9.4.8, policy delivery can stall after a restart even when check-ins succeed. If `Updating` persists, look for `Waiting for initial configuration and composable variables` and check the actual revision. Fleet 9.4.6 and 9.5.3 can trigger a crash loop with a remote Elasticsearch monitoring output. Reproduce production monitoring settings on the canary.
 
 Handle integration upgrades in the same order. Automatic upgrade settings and the risk of mapping changes are covered in [02](../02-where-to-parse/#operations).
 
@@ -96,13 +93,17 @@ We timed from sending the update until the Fleet list first showed both the targ
 
 ### Reenrollment during replacement
 
-Both [containerized Agents](https://www.elastic.co/docs/reference/fleet/elastic-agent-container) reported `upgradeable: false`. We changed image tags on the canary. This leaves Fleet's in-place upgrade and rollback commands untested. Even with the state volume preserved, passing a fresh enrollment token and `FLEET_ENROLL=1` again left two `online` entries with the same hostname and different versions in both trials. The hostname alone could not identify the active collector.
+Both [containerized Agents](https://www.elastic.co/docs/reference/fleet/elastic-agent-container) reported `upgradeable: false`. We changed image tags on the canary. This leaves Fleet's in-place upgrade and rollback commands untested. Even with the state volume preserved, passing a fresh enrollment token and `FLEET_ENROLL=1` again left two `online` entries with the same hostname and different versions in both trials. Only the first trial had live input during reenrollment. We compared the listings alone and did not time the expiry of the older entry. The hostname alone could not identify the active collector.
 
-In the main test we reused the existing enrollment and appended one 256-byte line roughly every 0.1 seconds. Starting at shutdown, we waited for the target version to be `online` and for the searchable count to exceed the number sent before replacement. The **9.5.4 → 9.5.5** changes took **20.13 / 20.03 seconds**. Returning to **9.5.4** took **19.97 / 19.62 seconds**. These times include shutdown, startup, batching and refresh. The Agent ID survived all four changes. Across the continuous file, all 1,044 sequence numbers arrived with zero omissions and zero duplicates.
+In the main test we reused the existing enrollment and appended one synthetic 256-byte line roughly every 0.1 seconds. Starting at shutdown, we waited for the target version to be `online` and for the searchable count to exceed the number sent before replacement. The 9.5.4 → 9.5.5 changes took 20.13 / 20.03 seconds. Returning to 9.5.4 took 19.97 / 19.62 seconds. These times include shutdown, startup, batching and refresh. The Agent ID survived all four changes. Across the continuous file, all 1,044 sequence numbers from 000000 through 001043 arrived with zero omissions and zero duplicates.
 
 The first replacement met the test condition after 20.13 seconds. The file had 308 lines and the search count was 289. Across the four replacements the observed differences were 19, 20, 16 and 15. We read the search and writer counts sequentially. The difference measures neither exact queue depth nor permanent loss.
 
-Before expanding the rollout, check the version and Agent ID, then reconcile sequence numbers for a closed input interval. A retained file allows catch-up. These results do not cover UDP inputs without replay.
+Record the policy and agent IDs, version, interval, gaps, duplicates, next count time and owner in the handoff. The retained file allowed catch-up. We did not test UDP without replay, Fleet upgrade or rollback commands, CA rotation or network outages.
+
+In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/9c2371efd8a4815b28734f917ca57d20c341f087/labs/editorial-103/receipt-windows), we expected one event from each of two hosts. Replacing the first event from b with a second event from a left the total at two. Checking the host IDs exposed the missing host in both runs. We changed only the records selected for inspection, so the test cannot explain why a host stopped reporting.
+
+[Use the results to decide whether to proceed](#key-takeaway)
 
 [Procedure](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [Policy polls](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/policy.json) · [Image changes and reconciliation](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/rollout.json) · [Re-enrollment trial 1](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/pilot.json) · [Trial 2](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/reenroll.json)
 
@@ -125,17 +126,20 @@ If you do it in reverse, Agents that do not know the new CA cannot connect the m
 ## Fleet Server availability
 
 - The recommendation is to run several Fleet Servers behind a load balancer. Put the load balancer name and each host name in the certificate ([Deploy on-premises and self-managed Fleet Server](https://www.elastic.co/docs/reference/fleet/add-fleet-server-on-prem)).
-- Increase the load balancer timeout to fit long-polling. Fleet Server's long-poll timeout defaults to 5 minutes, and the Fleet Server write timeout and Agent request timeout to 10 minutes (same page).
+- Increase the load balancer timeout to fit long-polling. Fleet Server's long-poll timeout defaults to 5 minutes, and the Fleet Server write timeout and Agent request timeout to 10 minutes. With these defaults, set the load balancer timeout to 10 minutes (same page).
 - TLS pass-through is recommended, and health checks use `GET /api/status` (same page).
 - Size it with the table in [07](../07-collector-sizing/#fleet-server).
 
 ## When the network goes down
 
+- If only Fleet Server is unreachable, check the last check-in and the latest event at the destination separately.
 - While Agent cannot reach its output, it queues events in its memory queue. When the queue is full, file inputs stop reading and wait, then continue once the connection is back.
-- Users cannot configure a disk queue on Agent ([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)). So I plan on the assumption that sources other than files (TCP and UDP reception) lose data that arrives after the queue fills ([04](../04-syslog-udp/)).
+- Users cannot configure a disk queue on Agent ([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)). For TCP, check sender backpressure, retries and buffer limits. For UDP, expect loss when the receive buffer overflows ([04](../04-syslog-udp/)).
 - If log rotation deletes files while the network is down, that data is lost too. In zones where the network drops often, keep logs longer.
 
 ## Operational checks
+
+On 9.2 and later, check your subscription and verify that [built-in alert rules](https://www.elastic.co/docs/reference/fleet/alert-templates) are enabled.
 
 | Item | Where to look |
 | --- | --- |
@@ -149,9 +153,9 @@ If you do it in reverse, Agents that do not know the new CA cannot connect the m
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Expand a Fleet rollout only after checking data volume from the pilot group.**
+**Hold the next group if the canary looks healthy but delivery remains unverified.**
 
-Management connectivity and delivery can change independently. If healthy agents stop sending events, pause the rollout and inspect the output path.
+At the first image change, 289 of 308 lines were searchable. First check the agent ID, target revision and version in Fleet. Reconcile sent and stored sequence numbers for the same interval again. All 1,044 records eventually appeared exactly once in the test. Resume when the canary records match in the same way and the control revision is unchanged.
 
 </aside>
 
@@ -161,7 +165,7 @@ Management connectivity and delivery can change independently. If healthy agents
 | Policy changes | Lab → canary policy → production policies |
 | Output changes | For the same cluster, edit the existing output. Assigning a new output means planning for re-collection, with a canary and a policy-by-policy rollout |
 | Canary policy | Identical to production, down to the output and monitoring settings |
-| Upgrades | Fleet Server first, then canary, then expand the percentage in stages |
+| Upgrades | For a new minor release, upgrade Fleet Server first and verify the canary before expanding |
 | CA rotation | Add the new CA and restart → replace Fleet Server's certificate → remove the old CA |
 | Fleet Server | Two or more, adjusted load balancer timeouts, `/api/status` health checks |
 
