@@ -1,103 +1,95 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Check whether the source retries and where you need transformation or buffering. Use those constraints to compare direct delivery with Logstash and Kafka paths."
-translatedFrom: 0484fa5a28e211443bfeef835eb7a6b6492b36a7
+translatedFrom: 106d340a09e0ff94c15c54ad15de5d4637c33612
 sidebar:
   label: 01. Choosing a collector
   order: 1
 ---
 
-Suppose the destination stops for an hour. A server can reread a file, while a network device sends an event once. Would you use the same collection path for both? Locate the first point where replay is possible before adding Logstash or a broker.
+Elasticsearch goes offline for an hour. A server rotates its logs during the outage. A firewall sends each event once over UDP. Where would you look for the old file and the first firewall event during recovery? Trace each path separately, even if both use the same collector.
 
 :::note[Scope]
-- Elastic Agent, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
-- The OpenTelemetry Collector built into Agent is GA as part of Agent from Stack 9.5. Before that, it was a separate product called the EDOT Collector ([Elastic Agent: OpenTelemetry](https://www.elastic.co/docs/reference/edot-collector)).
-- A local lab below compares direct delivery and intermediate queues. Articles 03 through 07 cover specific failure modes.
-
-[Collection test environment](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation)
+- We checked the Elastic Stack 9.x documentation on December 21, 2026. This guide covers self-managed deployments and Elastic Cloud Hosted with collectors you operate.
+- The [collection lab](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) used synthetic files. The hour-long outage and UDP traffic are design examples.
 :::
 
 [Key takeaway](#key-takeaway)
 
 ## What each component does and cannot do
 
-| Component | What it does | What it cannot do |
+| Component | Role | What to check |
 | --- | --- | --- |
-| Elastic Agent (Fleet-managed) | Collects host logs, metrics and security events. Integrations install parsing, mappings and dashboards together. Centrally managed through policies in Fleet | Users cannot configure a disk queue (memory queue only). No clustering between Agents |
-| Elastic Agent (standalone) | The same collection without Fleet, configured in YAML. Common in air-gapped networks and Kubernetes | No central management or remote upgrades. Otherwise the same constraints as above |
-| Logstash | Complex transformations, splitting to multiple outputs, enrichment through external lookups, disk buffering with the persistent queue (PQ) | No clustering. The PQ lives only on that node's disk, and no other node can take it over |
-| Kafka | Separates receiving from processing. Replays data within its retention period. Consumer groups make it easy to add or remove processing nodes | It is a cluster you have to run in its own right. It does no parsing |
-| syslog relay (rsyslog, syslog-ng) | Receives UDP close to network devices, holds it in a disk-assisted queue and forwards it over TCP | Parsing and mapping are the next layer's job. It cannot prevent loss on the UDP segment itself |
-| OpenTelemetry Collector built into Agent | Receives OTLP and collects with OpenTelemetry receivers. OpenTelemetry input packages can go into a Fleet policy alongside ECS integrations | Input packages work only with Agent 9.2 and later in the default mode. A standalone Agent started in otel mode cannot enroll in Fleet |
+| Fleet-managed Elastic Agent | Fleet manages collection policies and upgrades. | Check whether the integration supports your output. Elastic Defend and APM Server have separate support matrices. |
+| Standalone Elastic Agent | Your team deploys policies in YAML. | Your team also handles binary upgrades. |
+| Filebeat | Reads files and can queue pending events on disk. | A disk queue adds reads and writes. |
+| Logstash | Supports external lookups, conditional routing, copies to multiple destinations and a persistent queue (PQ). | Another node cannot automatically take over the local PQ. |
+| Kafka | Consumer groups read retained records independently. | Check that the records you want to replay still exist. |
+| Syslog relay | You can configure a relay near the device to receive, queue and forward UDP messages. | It cannot recover packets lost before arrival. |
+| OpenTelemetry Collector built into Agent | Collects on a host or acts as a gateway for other collectors. | The configuration determines whether you can enroll in Fleet and use input packages. |
 
-The constraints in the table come from the official documentation.
+The Internal queues row in the [Agent and Beats comparison](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison) lists only the internal memory queue as user-configurable in both Agent deployments. If you need to keep pending events on the host’s disk, consider the [Filebeat disk queue](https://www.elastic.co/docs/reference/beats/filebeat/configuring-internal-queue).
 
-- Whether Fleet-managed or standalone, Agent lets users configure only the memory queue, not a disk queue ([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)).
-- Logstash scales horizontally by running the same pipeline on several nodes, and recommends at least two nodes for high availability. The documentation notes that TCP and UDP inputs have no application-level acknowledgment, so connection problems can lose data ([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
-- The PQ is stored on the node's disk, so the documentation also recommends disk redundancy (RAID on premises) (same page).
-- From 9.2, Agent uses the OpenTelemetry Collector as its built-in runtime. Existing integrations move to Beat receivers step by step and produce the same ECS data. Agent self-monitoring uses them by default from 9.2, some metrics inputs from 9.3, and all metrics inputs from 9.4. The documentation does not yet say when log inputs such as filestream switch. Data received through OpenTelemetry receivers skips ingest pipelines and is stored in OpenTelemetry-specific data streams ([Elastic Agent as an OpenTelemetry Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)).
-- To manage OpenTelemetry receivers in Fleet, use OpenTelemetry input packages. They are preview from Stack 9.2 and work only when Agent 9.2 or later runs in the default mode, not with an Agent started in otel mode ([Collect OpenTelemetry data with Elastic Agent integrations](https://www.elastic.co/docs/reference/fleet/otel-integrations)). Central Fleet management for standalone Agents in otel mode and for the upstream Collector is still planned (same [comparison table](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison)).
+Logstash defaults to `queue.type: memory`. Set it to `persisted` to enable the [PQ](https://www.elastic.co/docs/reference/logstash/persistent-queues). A crash can lose writes since the last checkpoint. Lowering `queue.checkpoint.writes` from the default of 1024 to 1 forces a checkpoint per event and can reduce throughput. Elastic [recommends at least 2 nodes for high availability](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash). Stop one and check whether the others can handle incoming traffic.
+
+[Since 9.2](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector), Agent has used the embedded Collector for self-monitoring by default. [OpenTelemetry input packages](https://www.elastic.co/docs/reference/fleet/otel-integrations) work with Fleet-managed Agent or standalone Agent using `elastic-agent.yml`. An [Agent configured as an OTel Collector](https://www.elastic.co/docs/reference/edot-collector) cannot use these packages or [enroll in Fleet](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector#collector-comparison). Check GA status for each package you need.
 
 ## Official reference architectures
 
-These are the ingest architectures Elastic has published ([Ingest reference architectures](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures)).
+Use [Elastic’s ingest architectures](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures) to narrow the choices.
 
-| Architecture | When to choose it |
+| Path | When to choose it |
 | --- | --- |
-| Agent → Elasticsearch | The default. When there is an integration and ingest pipelines are enough for transformation |
-| Agent → Logstash → Elasticsearch | When you need transformations only Logstash can do, multiple outputs or a PQ buffer |
-| Agent → Logstash (PQ) → Elasticsearch | When you must ride out a short Elasticsearch outage without pushing back on the sources |
-| Agent → Kafka → Agent → Elasticsearch | When Kafka already exists, or you need to separate receiving from processing and replay data. Manage both sides with Fleet, and use Logstash on the consuming side only for transformations ingest pipelines cannot do ([03](../03-no-gap-ingest/#pattern-3-separating-receiving-and-processing-with-kafka)) |
-| Logstash receives directly → Elasticsearch | Sources without an Agent integration, special protocols |
-| Air-gapped architecture | When the package registry and artifacts must be served internally without internet access |
+| Agent → Elasticsearch | An integration covers your source and an ingest pipeline handles the processing. |
+| Agent → Logstash → Elasticsearch | You need external lookups, routing by event, copies of the same event or a local PQ. |
+| Agent → proxy → Elasticsearch | Network policy blocks direct connections. |
+| Agent → Kafka → processing layer → Elasticsearch | You need independent consumers or replay. Consider Logstash or a Kafka Elasticsearch sink connector. Compare the [Kafka setup in 03](../03-no-gap-ingest/#pattern-3-separating-receiving-and-processing-with-kafka). |
+| Logstash → Elasticsearch | A Logstash input can read a source that Agent cannot. |
+| Air-gapped environment | To keep using Fleet, plan how to serve packages and upgrade artifacts internally. |
+
+To send security logs and general logs to separate clusters, check [integration-level outputs in Fleet](https://www.elastic.co/docs/reference/fleet/integration-level-outputs). The [self-managed subscription table](https://www.elastic.co/subscriptions) lists this feature under Enterprise. Destination clusters must have the same subscription level. This setting selects one output per integration policy. To send a copy of each event to both destinations, consider multiple Logstash outputs.
+
+When using the [Agent Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), preserve the fields the integration’s ingest pipeline needs. Self-managed deployments need Platinum or Enterprise for [centralized Logstash pipeline management](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management) in Kibana.
 
 ## Recommended paths per data source
 
-The table below is my guide, based on the facts above.
-
-| Source | First choice | Change it when |
+| Source | Start with | Evidence to check |
 | --- | --- | --- |
-| Server file logs (Linux, Windows) | Agent on each host, with an integration | If transformation is heavy or there are several outputs, Agent → two or more Logstash nodes |
-| Windows event logs | Agent on each host | With thousands of hosts, apply the policy split rules from article 08 first |
-| syslog from network and security devices | A syslog relay or two or more dedicated receiving Agents close to the devices, TCP preferred | For devices that only send UDP, use the instrumentation and relay setup in article 04 |
-| Cloud service logs (S3, Pub/Sub, Event Hub) | Agent integrations pull from the queue or bucket | For high throughput, add collecting Agents, but check that they split the same queue between them |
-| API polling (SaaS audit logs and similar) | The relevant Agent integration or the CEL input | Put it in a dedicated policy so that several Agents do not poll the same API at once |
-| Application traces, OpenTelemetry instrumentation | The OpenTelemetry Collector built into Agent | If an upstream OpenTelemetry Collector already exists, use Agent as the gateway |
-| Kafka topics already running | The Agent Kafka Log Consumer integration | Several Agents with the same group_id. Use the Logstash Kafka input only when you need transformations ingest pipelines cannot do |
-
-If you apply the same policy to several Agents for a polling source, they fetch the same data several times, because Agents do not know about each other. Put polling inputs in a dedicated Agent policy and limit how many Agents are in it.
+| Server files | Agent on the host with [Custom Logs](https://www.elastic.co/docs/reference/integrations/filestream) | Deletion time of the rotated file and last read position |
+| Windows events | Agent on the host | Time left before Windows overwrites events |
+| Device syslog | Relay near the device | Sequence numbers at sender and relay, UDP drops |
+| Cloud queue | Integration for the source | Retention, acknowledgment timing and work distribution across collectors |
+| API polling | Dedicated integration or [CEL](https://www.elastic.co/docs/reference/integrations/cel) | Last cursor and available history |
+| HTTP POST | [Custom HTTP Endpoint](https://www.elastic.co/docs/reference/integrations/http_endpoint) | Whether the sender retries the same ID after a timeout |
+| OpenTelemetry traces | Existing Collector or the one built into Agent | Receiver and exporter configuration, failed sends |
+| Existing Kafka topic | [Kafka Log Consumer](https://www.elastic.co/docs/reference/integrations/kafka_log) | Offsets by consumer group and the oldest record in the topic |
 
 ## Decision tree
 
 ```mermaid
 flowchart TD
-    A["What is the source?"] --> B{"Is there an<br/>Agent integration?"}
-    B -- No --> L1["Logstash input or<br/>generic Agent input (CEL, HTTP, custom logs)"]
-    B -- Yes --> C{"Do you need transformations only Logstash<br/>can do, or multiple outputs?"}
-    C -- Yes --> L2["Agent → two or more Logstash nodes<br/>(see 03)"]
-    C -- No --> D{"Can the source resend?<br/>(files, queues, polling)"}
-    D -- Yes --> E["Agent → Elasticsearch"]
-    D -- "No<br/>(TCP, UDP, HTTP push)" --> F{"Do you need a buffer while<br/>the collection layer is down?"}
-    F -- Yes --> G["Relay or Kafka in front,<br/>or two or more Logstash nodes with PQ"]
-    F -- No --> H["Two or more receiving Agents +<br/>L4 load balancing"]
-    E --> I{"Is Kafka already there, or<br/>do you need replay?"}
-    I -- Yes --> K["Agent → Kafka → processing layer"]
-    I -- No --> E2["Leave it as is"]
+    A{"Can you reread the source through recovery?"} -->|No| B["Check sender storage or a nearby receiving queue"]
+    A -->|Yes| C{"Need independent consumers or repeated replay?"}
+    B --> D{"Can you accept loss before the first write?"}
+    D -->|No| E["Revisit sender retention and acknowledgments"]
+    D -->|Yes| C
+    C -->|Yes| F["Test Kafka retention and consumption"]
+    C -->|No| G{"Need external lookups, copies or a PQ?"}
+    G -->|Yes| H["Consider Logstash"]
+    G -->|No| I["Test direct delivery"]
 ```
 
-The most important branch in this tree is whether the source can resend. When the source keeps the data, as files, cloud queues and APIs do, a collector that stops for a while can simply read again. Sources that push data over TCP, UDP or HTTP give you no way to get back what arrived while the collector was down, so you need a buffer in front or redundant receivers. The detailed setups are in [03](../03-no-gap-ingest/) and [04](../04-syslog-udp/).
+Suppose the backlog takes 20 minutes to drain after an hour offline. A file created at the start of the outage and deleted after 70 minutes disappears 10 minutes before recovery ends. Check whether the collector read that file before deletion. See [outage recovery](../03-no-gap-ingest/) for files and queues and [UDP syslog](../04-syslog-udp/) for loss before receipt.
 
 ## Common bad combinations
 
-- **A single Logstash node with no transformation.** Without transformation, Logstash has nothing to do, and as a single node it only adds a point of failure. Switch to Agent → Elasticsearch, or add a second node.
-- **Assuming the PQ means no downtime.** Data in the PQ is processed only when that node comes back. While the node is down, other nodes must receive the new data.
-- **Copying a polling policy to several Agents.** The same data comes in several times.
-- **A single UDP receiver behind a load balancer.** Even with a redundant load balancer, one receiver means there is nowhere to send data while it restarts.
-- **Adding Kafka only as a buffer with short retention.** If the processing layer is down longer than the retention period, data is lost.
+- **Retiring the old queue once the second receiver takes traffic.** The first node’s PQ may still hold pending events. Check queue depth and stored IDs before replacing it.
+- **Copying an API polling policy.** Two Agents independently reading the same range can produce duplicates. Split the ranges or keep one poller active.
+- **Treating an HTTP response or TCP connection as proof of storage.** Find the stage that acknowledges receipt and [compare sent and stored IDs](../05-count-reconciliation/).
 
 ## Sending 16,000 events down four paths
 
-On December 18, 2026, Agent 9.5.5 read 16,000 synthetic 512-byte lines and sent them to Elasticsearch 9.6.0 on Rancher Desktop (arm64, 2 vCPUs, 5.79 GiB). We ran each condition twice without transformation filters. We varied the queue in Logstash 9.5.5 and then added Kafka 3.9.1 upstream.
+On December 18, 2026, Agent 9.5.5 read 16,000 synthetic 512-byte lines and sent them to a single Elasticsearch 9.6.0 node with a trial license on Rancher Desktop (arm64, 2 vCPUs, 5.79 GiB). We ran each condition twice without transformation filters. We varied the queue in Logstash 9.5.5 and then added Kafka 3.9.1 upstream.
 
 | Path from Agent | Normal completion in seconds, runs 1 / 2 | Absolute difference (s) | Seconds after Elasticsearch resumed, runs 1 / 2 |
 | --- | --- | --- | --- |
@@ -106,9 +98,9 @@ On December 18, 2026, Agent 9.5.5 read 16,000 synthetic 512-byte lines and sent 
 | Logstash persistent queue | 4.78 / 3.79 | 0.98 | 2.30 / 2.37 |
 | Kafka → Logstash memory queue | 5.34 / 3.35 | 1.99 | 3.36 / 2.44 |
 
-Normal completion runs from file publication to the first `_count` of 16,000. In separate outage runs we paused the local Elasticsearch container, published the file and resumed it 10.25–10.52 seconds later. The last column subtracts time to resume from total elapsed time. Reading and buffering can continue during the pause, so the remaining time can be shorter than normal completion. For slow recovery, check output retries and queue depth together.
+We calculated absolute differences before rounding. For the PQ, 4.7758 and 3.7918 seconds differ by 0.9840 seconds. Normal completion runs from file publication to the first `_count` of 16,000. In separate outage runs we paused the local Elasticsearch container, published the file and resumed it 10.25–10.52 seconds later. The last column subtracts time to resume from total elapsed time. Reading and buffering can continue during the pause, so the remaining time can be shorter than normal completion. We ran the paths in a fixed order.
 
-Three seconds after observing completion, we reread every document. All 16 runs had zero missing sequence numbers and zero duplicates. Missing counts expected numbers absent from the result. Duplicates equal total hits minus distinct sequence numbers. The source file remained available and no process was killed. These runs cannot establish memory queue durability after a crash.
+Three seconds after observing completion, we reread every document. All 16 runs had zero missing sequence numbers and zero duplicates. Missing counts expected numbers absent from the result. Duplicates equal total hits minus distinct sequence numbers. The check excludes later retries. The source file remained available and no process was killed. These runs cannot establish memory queue durability after a crash.
 
 Direct delivery was the first path where we observed the full count in both runs. We also observed it earlier with Kafka than with the memory queue alone. In run two, the last two polls came at 2.8861 and 3.3520 seconds for Kafka and at 3.2600 and 3.7025 seconds for the memory queue. The intervals overlap. Either path could have made the full batch searchable first.
 
@@ -116,23 +108,33 @@ The Kafka test used one broker, one partition and a replication factor of one. I
 
 [Environment and procedure](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [Routing settings](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/collect.py) · [Samples](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation/samples) · [Logstash persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)
 
+## Two receipts and a missing event
+
+The sender logged a and b once each. Is it safe to delete the originals when a search returns two documents?
+
+In a [separate test](https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets) on self-managed Elasticsearch 9.6.0 Basic, we stored two receipts in a regular index. Document IDs 1 and 2 identified the storage slots. The `event` field held the sender’s sequence ID. We used the [index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) to replace only the second document.
+
+Both environments returned a and b, then a and a, then a and b again. The count stayed at two. In the middle state, b was missing and a appeared twice. We restored b from a retained copy. We deliberately changed the receipts, so this test cannot locate a transport fault.
+
+[Key takeaway](#key-takeaway)
+
 ## Decision guide
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**To recover events lost before the buffer, check whether the sender can replay them.**
+**A downstream buffer cannot recover an event that never reached it.**
 
-Simulate an output outage and recovery. If sequence gaps remain, revisit buffer placement and replay coverage.
+Before deleting the source, the ingestion operator should compare sent and stored sequence IDs for the same interval. Two copies of a can hide a missing b. Replay b from the source and resolve both discrepancies before marking collection complete. If no copy survives, record the loss and reconsider where to buffer events.
 
 </aside>
 
 | Question | Guide |
 | --- | --- |
-| Add Logstash? | Only if you need at least one of: transformations only Logstash can do, multiple outputs, or a PQ buffer. If you add it, start with two or more nodes |
-| Add Kafka? | When it is already running, when you need to separate receiving from processing so the processing layer can restart freely, or when you need replay |
-| Add a syslog relay? | When many devices send only UDP and the collection layer changes often |
-| Fleet-managed or standalone? | Fleet by default. For air-gapped networks, or Kubernetes where configuration is managed with GitOps, consider standalone too |
+| Add Logstash? | Specify the job (lookups, copying events, proxying or a PQ) and how much downtime you can tolerate. |
+| Add Kafka? | Identify the consumers that need independent replay and the oldest record they need to retain. |
+| Where should the relay go? | Choose a location where you can measure loss between the device and the first receiver. |
+| Who manages configuration? | Decide whether Fleet manages policies and upgrades or your team deploys YAML and binaries. |
 
 ## References
 

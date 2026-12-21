@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, trace agents and evaluate retrieval, context and answers.
-translatedFrom: b8dd6fe9d40a4f99c9402625802de25cadc0a5f8
+translatedFrom: 106d340a09e0ff94c15c54ad15de5d4637c33612
 sidebar:
   label: Overview
   order: 0
@@ -57,7 +57,7 @@ Does the faster query still find the documents you need? Start with one question
 | What happens to chunks when I put Korean documents in semantic_text? | With the default (250 words), a short document becomes a single chunk. If there is heading structure, use `recursive` markdown or pre-split by section. | [06](06-retrieval-layer/#chunking) |
 | rrf or linear for hybrid? | rrf without a query set, linear to compare weights once you have one. With a reranker, the difference between them almost disappeared. | [06](06-retrieval-layer/#hybrid-how-to-combine-lexical-and-semantic) |
 | Raising the reranker window gives an error | The reranker's `rank_window_size` cannot exceed the sub-retriever's. Raise both. | [06](06-retrieval-layer/#rerank) |
-| Is passing only the top result to the LLM enough? | If the top result is another section of the same document, there is no answer. Pass the top few and the neighboring sections of the same document. | [07](07-context-assembly/#the-unit-to-pass) |
+| Is passing only the top result to the LLM enough? | Check for both the rule and its exceptions. Retrieve missing sections from the same version with the user’s permissions. | [07](07-context-assembly/#the-unit-to-pass) |
 | What if I change semantic_text's inference_id to another model? | With the same dimensions it changes without error, and search accuracy dropped to near zero. Switch with a new index and an alias. | [08](08-model-dependency/#a-different-model-with-the-same-dimensions-breaks-quietly) |
 | Will I notice if a scheduled workflow stops? | When its run key becomes invalid it fails, but the list still shows it as enabled. Watch the time of its last output with a rule. | [09](09-agents-in-production/#when-a-scheduled-workflow-silently-stops) |
 | Can I trust LLM judge scores as they are? | The same answers scored anywhere from 33 to 20 correct out of 36 depending on the judge model. Validate against hand labels first. Passing the cited sources to the judge narrowed the gap between judges. | [10](10-rag-evaluation/#agreement-with-human-judgments) |

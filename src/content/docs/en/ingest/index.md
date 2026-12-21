@@ -1,7 +1,7 @@
 ---
 title: Ingest
 description: How to collect data reliably, in practical order from choosing a collector to gap-free architectures, UDP syslog, count reconciliation, flow dashboards, sizing and running Fleet at scale.
-translatedFrom: ea73d3350584e8010d918499ae0b8fd7056bea82
+translatedFrom: 106d340a09e0ff94c15c54ad15de5d4637c33612
 sidebar:
   label: Overview
   order: 0
@@ -38,7 +38,7 @@ After a collector restarts, when can you sign off on yesterday’s logs? Pick on
 
 | Question | Short answer | Details |
 | --- | --- | --- |
-| Do we really need Logstash? | Only when you need transformation, multiple outputs or a disk buffer. If you add it, add two or more nodes. | [01](01-choose-collector/) |
+| Do we really need Logstash? | Consider it for a proxy, external lookups, multiple copies of an event or a persistent queue. For high availability, use at least two nodes. | [01](01-choose-collector/) |
 | Can Logstash or Agent be clustered? | No. Build it with sender-side load balancing, L4 load balancing or Kafka. | [03](03-no-gap-ingest/) |
 | If Agent's output is switched to Logstash, do logs come in again? | Check whether you edited the address of an existing output for the same cluster or assigned a new output. A new assignment can cause the agent to reread retained logs. | [03](03-no-gap-ingest/#when-changing-outputs-editing-and-replacing-are-different) |
 | Old logs came in again after Agent restarted | filestream identifies files by a hash of their first bytes. Changing fingerprint settings or the input `id` makes it read from the beginning. | [03](03-no-gap-ingest/#pattern-4-using-source-retention-as-a-buffer) |
