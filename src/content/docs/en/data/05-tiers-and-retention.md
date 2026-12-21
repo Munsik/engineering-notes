@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: b8dd6fe9d40a4f99c9402625802de25cadc0a5f8
+translatedFrom: 7761fadfe429a1e2a08eadd76176c7c566be970b
 sidebar:
   label: 05. Old data
   order: 5
@@ -14,7 +14,7 @@ The previous comparison mixed local client round trips with ECH server times. Co
 :::
 
 :::note[Scope]
-- We ran the tests on Elasticsearch 9.5.5 and checked the documentation on December 21, 2026.
+- We compared tiers on Elasticsearch 9.5.5 and tested closed indices on 9.6.0. We checked the documentation on December 21, 2026.
 - On self-managed clusters, [searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) require an [Enterprise license](https://www.elastic.co/subscriptions). Check the terms of your Elastic Cloud Hosted (ECH) deployment separately. These tier transitions do not apply to Serverless.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap, 1GB shared cache) with a trial license. The snapshot repository is an `fs` repository on the same disk. First-query latency on an S3 repository was measured separately on Elastic Cloud Hosted 9.5.5 (see "First query on an S3 repository" below). Experiment code and results are in [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention).
 :::
@@ -284,9 +284,9 @@ Both environments returned a and b at first. Closing the old ledger left only b,
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold the move if the first search misses the detection deadline, even when repeat searches are fast.**
+**Faster repeat searches alone do not justify moving the data.**
 
-On Hosted 9.5.5, the first fetch of 100 hits took 1,832 ms and 1,789 ms. The respective medians for repeats were 64.5 ms and 53 ms. Those search times alone cannot establish when a rule finishes. Operators should record the required indices and the completion time of the first rule run. Restore and recheck any missing interval. Reconsider the move when the rule covers the full scope on time.
+On Hosted 9.5.5, fetching 100 hits took 1,832 ms and 1,789 ms on first access. The respective medians for repeats were 64.5 ms and 53 ms. These are search times. Operators should check the required indices and record when the actual rule finishes with an empty cache. If the first run misses its deadline or skips a ledger, put the move on hold. Recover any gaps and reconsider once the first run covers every required record on time.
 
 </aside>
 

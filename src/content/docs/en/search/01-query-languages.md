@@ -1,7 +1,7 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Choose a language the target API or UI supports. Compare matching IDs over the same time window to catch differences between word searches and whole-value comparisons."
-translatedFrom: b8dd6fe9d40a4f99c9402625802de25cadc0a5f8
+translatedFrom: 7761fadfe429a1e2a08eadd76176c7c566be970b
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -234,9 +234,9 @@ On two documents with a `keyword` field, Query DSL with an explicit match requir
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Reject a translation that changes the document IDs, even if the counts match.**
+**Equal counts alone leave it unclear whether two queries enforce the same conditions.**
 
-Document b had two tags and appeared in the ES|QL results only after expansion. The search owner should hold the indices and time range fixed and record missing and extra IDs in both directions. If a result limit cuts the comparison short, wait for the full set. Switch queries once both differences are empty and the result meets the business requirement.
+Document b had a red tag but appeared in the ES|QL results only after expansion. The search owner should hold the indices and time range fixed and list missing and extra document IDs. Reject the change if even one ID differs. Switch only after comparing complete results without truncation and confirming that both sets match each other and the business requirement.
 
 </aside>
 
