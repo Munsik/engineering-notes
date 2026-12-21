@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
 description: "The top manual may contain an access limit that the prompt omits. Score Elasticsearch rankings with six metrics and check which facts reach the model."
-translatedFrom: 013a0ff5dbbc440cdc1a34d5d2bc43f2d3b57097
+translatedFrom: 9f4b10bbf3516ca92bcad95d4015e6fce344718f
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
@@ -299,9 +299,11 @@ Read nDCG@5 from `details.commute.metric_score`. The fields in `metric_details` 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If the right document ranks first, check the model input for the missing fact before adjusting ranking.**
+**Inspect the passages sent to the model for the actual request before changing the ranking.**
 
-In the exercise, the section stating the four-hour default ranked fourth. Scoring four results still leaves the duration out if you send only three. Check the passages and token budget for the actual request. After adjusting the input limit, verify that the sentence made it into the prompt. If only the answer omits it, investigate generation and citations.
+The production database manual can rank first even when the answer omits the four-hour approval window. In the exercise, the section with that limit ranked fourth. Scoring four sections and sending three leaves the model without that sentence.
+
+As the search engineer, compare the passages in the request log with the token budget. If the sentence was cut off, adjust the input budget and repeat the same question. If the section never made the candidate list, investigate retrieval. If the model received the sentence but left the duration out of its answer, check generation and citations.
 
 </aside>
 
