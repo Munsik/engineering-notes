@@ -1,7 +1,7 @@
 ---
 title: Anomaly Detection in Production
 description: The decisions needed to run Elasticsearch ML anomaly detection in production, in order from job design to reading results, handling noise and day-to-day operations.
-translatedFrom: fb7ede4fee33ada9ce94ebf9e859972d6665610e
+translatedFrom: 5dc44b229c328df4de915498c93b91fc1462c67c
 sidebar:
   label: Overview
   order: 0
@@ -27,7 +27,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | 01 | [Job design](01-job-design/) | Problems that suit anomaly detection and ones that do not, job components, how the wizards differ, one detector or several, `partition` / `by` / `over`, influencers |
 | 02 | [Bucket span and data preparation](02-bucket-span-and-data/) | Choosing a bucket span, how much data training needs, datafeed filters, late-arriving data, aggregated input |
 | 03 | [Memory and scale](03-memory-and-scale/) | `model_memory_limit`, results and snapshot retention, ML node layout |
-| 04 | [Reading the results](04-reading-results/) | Bucket / record / influencer scores, how scores are calculated and renormalized, reading jobs with several detectors |
+| 04 | Comparing initial and current scores for the same record, checking interim results and reading jobs with multiple detectors | Bucket / record / influencer scores, how scores are calculated and renormalized, reading jobs with several detectors |
 | 05 | [Noise and exceptions](05-noise-and-exceptions/) | Handling noise by type, custom rules, calendars, DST, restoring models |
 | 06 | [Operations checklist](06-operations/) | Validating with historical data before turning on alerts, alert rules and job health rules, viewing jobs together, datafeed operations, failure handling, limitations |
 | 07 | [12 practical scenarios](07-scenarios/) | Detector layouts and noise handling in Elastic's prebuilt jobs |
@@ -45,6 +45,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | How is an advanced job different from a multi-metric job? | Both can have several detectors. The multi-metric wizard applies one split field to every detector the same way, while the advanced wizard sets `by`, `over` and `partition` per detector. | [01](01-job-design/#job-types-and-wizards) |
 | How do `partition`, `by` and `over` differ? | `partition` gives each value a completely separate baseline, `by` compares each value with its own history, and `over` compares an entity with other entities at the same time (population). | [01](01-job-design/#partition-by-over) |
 | What are bucket, record and influencer scores? | A bucket score summarizes the whole job for that time period, a record score is the anomaly for one detector and entity, and an influencer score is an entity's contribution across detectors. All three range from 0 to 100. | [04](04-reading-results/) |
+| Was yesterday’s response a mistake if the score is lower today? | Match the job, detector, time and entity. Check the score and rule settings saved at the time. If those records are missing, leave the decision open. | [04](04-reading-results/) |
 | What if noise gets mixed in? | Sort out the cause first. Leaving data out in the datafeed query, removing only results with a custom rule, and keeping values out of model training are different fixes. | [05](05-noise-and-exceptions/) |
 | Can I add exceptions while a job is running? | Custom rules, filter lists and calendars can change while the job runs. Detectors cannot, so you have to clone the job into a new one. | [05](05-noise-and-exceptions/) |
 | When should I turn on alerts? | After the training period, once a run on historical data shows that the job catches known incidents and that the alert volume is manageable. | [06](06-operations/#validate-before-turning-on-alerts) |
@@ -61,3 +62,5 @@ If you are new to this, I recommend reading from 01 in order. Decisions made ear
 If you are here because of noise or failures in jobs already running, start with 05 and 06 and go back to earlier articles only as needed.
 If you want to see how it applies to a real environment first, read 09 and follow its links back to the earlier articles.
 If your jobs are already running in production, you can start with 10 and 11.
+
+Which anomalies warrant a response? For one job, record the observation, score at review time, rule threshold and action taken. Close the review by stating what would make you change the rule or keep it.
