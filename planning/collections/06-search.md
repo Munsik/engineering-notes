@@ -14,6 +14,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ## 6-1에서 6-5. 검색 효율화 (발행)
 
+2026-12-21 [01 재검토](../reviews/evidence-103/batch-lang-review.md). 결제 오류를 찾는 개발자가 화면 조건을 서비스로 옮긴다. 건수가 같으면 같은 오류인가? 한 필드에 값이 둘이면 어느 문서가 빠질까? [다중값 연산](https://www.elastic.co/docs/reference/query-languages/esql/esql-multivalued-fields)과 [행 확장](https://www.elastic.co/docs/reference/query-languages/esql/commands/mv_expand)을 [태그 네 건](../../labs/editorial-103/search-scope/)에 대조했다. 실행 위치와 매핑을 기록하고, 빠진 ID와 추가된 ID를 따로 남긴다. 필수 조건은 02, 집계 순서는 03과 연결한다. 이 시험으로 순위와 속도는 결정하지 않는다.
+
 2026-12-21 [05 개정 검토](../reviews/evidence-103/batch-syn-review.md). 검색 운영자는 04에서 토큰을 확인한 뒤 규칙을 바꾸고 기존 질의를 유지할 수 있을까? 세트 저장 성공과 분석기 갱신 성공을 어떻게 가를까? 캐시를 우회해도 결과가 빠지면 무엇을 복원할까? [세트 교체](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym)와 [한 규칙 갱신](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym-rule)을 대조하고 [갱신 응답과 요청 캐시](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers)를 확인한다. [기존·신규 표현](../../labs/editorial-103/keep-matches/)과 [한국어 후보 삭제](../../labs/editorial-103/rule-check/) 후 질의별 기대 ID, 제외할 ID와 복구 결과를 남긴다. 캐시가 남은 내부 원인과 06의 검색 방식 선택은 이 실험으로 정하지 않는다.
 
 2026-12-21 [04 재심](../reviews/evidence-103/batch-nori-review.md). 누락 ID의 색인 당시 기록을 무엇으로 확인할까? 단어를 저장하지 않은 필드라면 현재 분석만으로 원인을 확정하지 않는다.

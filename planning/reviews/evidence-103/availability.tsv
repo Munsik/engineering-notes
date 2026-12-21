@@ -492,3 +492,6 @@ source_id	page_sha256	badges	placement_in_article
 1456	3827b7ebaa7357d8b8adde0a2462877d5cebb08d0766edd13f1d4e17775dd9a8	13	Serverless Elasticsearch ga @1 | Serverless Observability ga @2 | Serverless Security ga @3 | Serverless Vector Database unavailable @4 | Stack ga @5,8 | Stack ga 9.6+ @6 | Serverless ga @7 | Stack ga 9.0-9.5 @9 | Stack ga 9.5+ @10,11,12,13
 1460	1c2a535028551d9e5fa66c32263b20b9c785ac843fa62f4868fd8724cb1e8023	2	Stack ga 9.3+ @1,2
 1465	2690e95d3aa6558faa92d8dd01a021a5af9634aace58b77df5548bf4796d9dc5	0	""
+1474	3f3426f11ea9d5919a72a614fcee2067ebf7345383cc239157535bd0ec1f0d34	3	Serverless ga @1 | Stack ga 9.1+ @2 | Stack ga 9.3+ @3
+1476	df56d65f284712c5bc67aab7429fe36d5b19c301cc2693e36b8060ddc6332975	4	Serverless ga @1,4 | Stack ga 9.1+ @2 | Stack ga 9.6+ @3
+1477	971e1e2fd4907ce33753f13be9449dd2e8aac50d66d9fd71b130532d0d2e8024	4	Serverless ga @1,4 | Stack ga 9.4+ @2 | Stack ga 9.6+ @3

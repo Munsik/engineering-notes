@@ -72,7 +72,7 @@
 | [한](../../src/content/docs/data/02-merge-and-force-merge.md) · [영](../../src/content/docs/en/data/02-merge-and-force-merge.md) | 쓰기가 끝난 index에서만 force merge의 이득을 따져 보세요. | Evaluate a force merge only once writes have stopped. |
 | [한](../../src/content/docs/data/03-storage-footprint.md) · [영](../../src/content/docs/en/data/03-storage-footprint.md) | 저장량이 줄어도 배열 순서가 바뀌어 프로그램이 잘못된 결과를 내면 전환을 보류하세요. | Hold the switch if a change in array order breaks an application, even when storage falls. |
 | [한](../../src/content/docs/data/04-shards-and-bulk.md) · [영](../../src/content/docs/en/data/04-shards-and-bulk.md) | 기본 샤드 수를 늘려도 쓰기가 고르게 나뉜다는 보장은 없습니다. 노드별로 실제 처리한 건수를 비교하세요. | More primary shards do not guarantee balanced writes. Compare the actual write counts on each node. |
-| [한](../../src/content/docs/data/05-tiers-and-retention.md) · [영](../../src/content/docs/en/data/05-tiers-and-retention.md) | 오래된 데이터를 옮기기 전에 실제 탐지 룰의 첫 실행이 기한 안에 끝나는지 확인하세요. | Check whether the first run of the detection rule meets its deadline before moving older data. |
+| [한](../../src/content/docs/data/05-tiers-and-retention.md) · [영](../../src/content/docs/en/data/05-tiers-and-retention.md) | 반복 조회가 빨라졌다는 이유만으로는 이전을 승인할 수 없습니다. | Faster repeat searches alone do not justify moving the data. |
 | [한](../../src/content/docs/data/06-mappings-and-fields.md) · [영](../../src/content/docs/en/data/06-mappings-and-fields.md) | 문서마다 필드 이름이 달라진다면 한도를 높이기 전에 입력 구조부터 점검하세요. | If each event creates new fields, inspect the input structure before raising the field limit. |
 | [한](../../src/content/docs/data/07-time-series.md) · [영](../../src/content/docs/en/data/07-time-series.md) | 시각과 차원 값이 같으면 측정값을 바꿔도 충돌할 수 있으니 409만 보고 원본을 버리지 마세요. | Changing the measured value can still give you a 409 if the timestamp and dimensions stay the same. Keep the source record. |
 
@@ -132,7 +132,7 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/search/01-query-languages.md) · [영](../../src/content/docs/en/search/01-query-languages.md) | 질의 언어를 바꿀 때는 같은 입력에서 일치한 문서 ID를 비교하세요. | Compare matching document IDs on the same input when switching query languages. |
+| [한](../../src/content/docs/search/01-query-languages.md) · [영](../../src/content/docs/en/search/01-query-languages.md) | 건수만 같다면 두 검색 조건이 같은지는 아직 알 수 없습니다. | Equal counts alone leave it unclear whether two queries enforce the same conditions. |
 | [한](../../src/content/docs/search/02-query-dsl.md) · [영](../../src/content/docs/en/search/02-query-dsl.md) | 선택 조건이 하나도 맞지 않는 문서가 섞이면 같은 `bool`의 `filter`와 `minimum_should_match`를 함께 확인하세요. | Check `filter` and `minimum_should_match` together in the same `bool` when results match none of the optional terms. |
 | [한](../../src/content/docs/search/03-esql.md) · [영](../../src/content/docs/en/search/03-esql.md) | 반환 행이 줄어든 ES\|QL 실행은 같은 작업의 성능 비교에서 제외하세요. | Reject a faster ES\|QL run as a benchmark if it returns fewer rows. |
 | [한](../../src/content/docs/search/04-korean-analysis.md) · [영](../../src/content/docs/en/search/04-korean-analysis.md) | 재색인을 결정하기 전에 같은 복합명사의 색인 토큰과 검색 토큰을 비교하세요. | Before deciding to reindex, compare the tokens for the same compound at index time and search time. |

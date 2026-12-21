@@ -215,11 +215,13 @@
 
 ## 1-5. 오래된 데이터는 어디에 보관하고 어떻게 조회할 것인가
 
+2026-12-21 [기존 글 재검토](../reviews/evidence-103/batch-tier-review.md). 용량과 샤드 배치를 결정한 운영자가 드물게 보는 로그를 언제 옮길지 정한다. 탐지 룰의 첫 실행이 늦어지는가? 실패한 샤드가 없어도 대상이 빠지는가? [Search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)의 allow_no_indices와 expand_wildcards, [이름 확인](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-resolve-index)의 all을 대조한다. [두 장부 실험](../../labs/editorial-103/search-scope/)에서 이전 장부를 닫자 새 장부만 남았다. 완전성은 필수 목록에, 기한은 첫 실행 기록에 대조하고 실제 복원 절차는 운영 08에서 확인한다.
+
 상태: `발행` (2026-11-26)
 파일: `data/05-tiers-and-retention.md`, `labs/data/tiers-and-retention/`
 
 - 실측(로컬 9.5.5 단일 노드, shared cache 1GB, `fs` repository): mount 방식별 크기와 조회 지연 2회, ILM 전환 단계, regular index 복원, `_tier` 제외(Query DSL, ES|QL filter)
-- 남은 확인: S3 또는 MinIO에서의 첫 조회 지연, 다중 노드에서 frozen node 재시작 중 검색 결과
+- ECH S3 첫 조회는 두 기록을 확인했다. MinIO와 다중 노드의 실제 frozen 재시작은 확인 필요
 
 ### 이 글이 답하는 질문
 
@@ -240,7 +242,7 @@
 
 - tier별 역할과 선택 기준, ILM 정책 설계
 - fully mounted와 partially mounted searchable snapshot의 차이
-- frozen 조회 지연(첫 조회와 캐시 이후), 노드 재시작 중 동작
+- frozen 조회 지연(첫 조회와 반복), 샤드 할당 제외와 실제 재시작의 차이
 - query와 탐지 rule에서 cold, frozen 데이터를 제외하는 방법
 - snapshot repository 운영 규칙: 여러 클러스터의 쓰기 금지, read-only 등록, 저장소 점검 시 SLM과 ILM 처리
 - frozen 이후 보관 대안(공개 Labs 글 범위)

@@ -318,3 +318,9 @@ search/02-query-dsl.md	C05	E	batch-dsl-review.md · 6-2에서 같은 bool의 최
 search/02-query-dsl.md	C07	E	batch-dsl-review.md · 자체 관리형 Query DSL 행과 로컬 Basic에서 쓴 연산을 대조했다. ECH 측정으로 계약 등급을 판단하지 않는다.
 search/02-query-dsl.md	C27	E	batch-dsl-review.md · 상황표는 조건별 대안을 남기고 핵심 판단은 같은 bool을 먼저 점검하게 했다. 기존 건수만 기록한 실험 D와 합성 ID 비교를 구분했다.
 search/02-query-dsl.md	C26	P	batch-dsl-review.md · 영어 단답은 필터와 최소 일치 수를 함께 확인할지에 두 번 모두 N이었다. 설명형과 일치하지 않았다.
+data/05-tiers-and-retention.md	C05	E	batch-tier-review.md · 1-5의 공식 자료에서 마운트와 복원, 저장소 운영 및 룰 범위를 대조하고 닫힌 대상의 확인 방법을 기록했다.
+data/05-tiers-and-retention.md	C47	E	batch-tier-review.md · 한영 도입을 지난달 로그를 읽는 룰의 기한 문제로 고쳤다. 복제본과 노드 수를 구별하고 캐시와 장부 사례를 운영자가 할 일로 다시 썼다.
+data/05-tiers-and-retention.md	C26	P	batch-tier-review.md · 한영 설명형은 보류와 일치하지만 한국어 단답은 수정 전후 모두 이전을 선택했다. 영어 절 시험도 미측정과 기한 초과를 구분하지 못했다.
+search/01-query-languages.md	C05	E	batch-lang-review.md · 6-1에서 쿼리 실행 위치와 KQL, MATCH 인수 및 다중값 처리 기준을 구분해 기록했다.
+search/01-query-languages.md	C47	E	batch-lang-review.md · 결제 오류를 찾는 상황과 언어를 바꿀 때 확인할 기록부터 쓰고 영어에서 함수별 입력과 누락 ID를 확인하는 동작을 풀어 썼다.
+search/01-query-languages.md	C26	P	batch-lang-review.md · ID 불일치 상황에서 설명형은 두 언어 모두 거부했지만 한국어 단답은 수정 후 동등하다고 답했다. 자유 응답도 건수만으로 보류하는 이유가 불명확하다.
