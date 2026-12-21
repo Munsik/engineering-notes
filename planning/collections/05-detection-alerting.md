@@ -34,6 +34,8 @@
 
 ## 5-1-10. 켜 놓은 AD를 운영 루프에 정착시키기
 
+2026-12-22 [운영 루프 개정](../reviews/evidence-103/batch-loop-review.md). 09에서 조치 승인을 확인한 뒤 당직 책임자는 예외 범위와 장애 원장을 대조한다. 같은 호스트의 낮 장애도 보이는가? 마감 뒤 판정이 섞였는가? 변경 기록에 기한과 승인 범위, 누락 사건을 남긴다. 규모와 배정은 11에서 다룬다. 아래 최초 기획과 이번 검산은 구분한다.
+
 상태: `발행` (2026-11-30)
 예정 파일: `ml/anomaly-detection/10-operating-loop.md`, `labs/anomaly-detection/operating-loop/`
 
@@ -81,7 +83,8 @@
 ### 확인할 사실
 
 - [x] annotation: Elasticsearch와 Kibana 공개 API reference에서 annotation 생성 API를 찾지 못함 (2026-11-30)
-- [x] 열린 job에서 custom rule(_update)과 filter list를 바꾸면 다음 bucket부터 반영, 기존 결과는 남음 (lab, 소스 `JobManager.notifyFilterChanged`, `UpdateJobProcessNotifier`)
+- [x] 열린 작업에서 규칙과 필터를 바꾼 뒤 이전 이틀의 결과가 남고 다음 배치 02시에는 결과가 없었다.
+- [ ] 처음 적용된 구간과 승인 시간 밖 같은 호스트의 장애를 확인한다. 기존의 다음 구간 보장은 저장한 표에서 확인할 수 없어 철회했다.
 - 다루지 않음: Anomaly Explorer와 Single Metric Viewer를 Case에 첨부하는 기능의 버전과 상태(공식 문서에서 찾지 못함)
 - [x] Alerts 페이지(9.5.5, technical preview): Acknowledge는 되지만 변경자 기록 없음, Edit tags는 ML alert에서 실패 (lab)
 - [x] `.ml-anomalies-*`에서 집계에 쓸 필드(`result_type`, `record_score`, `job_id`). interim 결과 처리는 다루지 않음

@@ -73,7 +73,7 @@
 | [한](../../src/content/docs/data/03-storage-footprint.md) · [영](../../src/content/docs/en/data/03-storage-footprint.md) | 저장량이 줄어도 배열 순서가 바뀌어 프로그램이 잘못된 결과를 내면 전환을 보류하세요. | Hold the switch if a change in array order breaks an application, even when storage falls. |
 | [한](../../src/content/docs/data/04-shards-and-bulk.md) · [영](../../src/content/docs/en/data/04-shards-and-bulk.md) | 기본 샤드 수를 늘려도 쓰기가 고르게 나뉜다는 보장은 없습니다. 노드별로 실제 처리한 건수를 비교하세요. | More primary shards do not guarantee balanced writes. Compare the actual write counts on each node. |
 | [한](../../src/content/docs/data/05-tiers-and-retention.md) · [영](../../src/content/docs/en/data/05-tiers-and-retention.md) | 반복 조회가 빨라졌다는 이유만으로는 이전을 승인할 수 없습니다. | Faster repeat searches alone do not justify moving the data. |
-| [한](../../src/content/docs/data/06-mappings-and-fields.md) · [영](../../src/content/docs/en/data/06-mappings-and-fields.md) | 문서마다 필드 이름이 달라진다면 한도를 높이기 전에 입력 구조부터 점검하세요. | If each event creates new fields, inspect the input structure before raising the field limit. |
+| [한](../../src/content/docs/data/06-mappings-and-fields.md) · [영](../../src/content/docs/en/data/06-mappings-and-fields.md) | 필드 한도가 계속 차면 먼저 입력을 확인하고, 필드 이름에 들어간 요청 ID를 고정 필드의 값으로 옮기세요. | If you keep hitting the field limit, check the input first and move any request IDs in field names into a fixed field. |
 | [한](../../src/content/docs/data/07-time-series.md) · [영](../../src/content/docs/en/data/07-time-series.md) | 시각과 차원 값이 같으면 측정값을 바꿔도 충돌할 수 있으니 409만 보고 원본을 버리지 마세요. | Changing the measured value can still give you a 409 if the timestamp and dimensions stay the same. Keep the source record. |
 
 ### detection · 3편
@@ -110,7 +110,7 @@
 | [한](../../src/content/docs/ml/anomaly-detection/07-scenarios.md) · [영](../../src/content/docs/en/ml/anomaly-detection/07-scenarios.md) | 기본 job이 알려진 사건을 놓쳤다면 임계값을 낮추기 전에 detector의 집계 범위를 확인하세요. | Before lowering a threshold, check whether the detector grouped a known incident into a larger total. |
 | [한](../../src/content/docs/ml/anomaly-detection/08-hands-on-lab.md) · [영](../../src/content/docs/en/ml/anomaly-detection/08-hands-on-lab.md) | 실습에서는 예외를 하나씩 적용하고 적용 전의 결과와 비교하세요. | Test one exception at a time against the original results. |
 | [한](../../src/content/docs/ml/anomaly-detection/09-manufacturing-aiops.md) · [영](../../src/content/docs/en/ml/anomaly-detection/09-manufacturing-aiops.md) | Track-out이 끊기면 증거를 자동으로 모으되, 설비 인터페이스 재시작은 현장 책임자가 승인할 때까지 보류하세요. | When Track-out reports stop, collect evidence automatically and hold the interface restart for the plant owner's approval. |
-| [한](../../src/content/docs/ml/anomaly-detection/10-operating-loop.md) · [영](../../src/content/docs/en/ml/anomaly-detection/10-operating-loop.md) | 예외 처리의 효과는 담당자의 판정 기록으로 확인하세요. | Evaluate exceptions against analyst dispositions. |
+| [한](../../src/content/docs/ml/anomaly-detection/10-operating-loop.md) · [영](../../src/content/docs/en/ml/anomaly-detection/10-operating-loop.md) | 당직자의 판정과 장애 원장을 대조하기 전에는 야간 배치 예외를 유지할지 결정하지 마세요. | Defer the decision to keep a nightly batch exception until you compare analyst verdicts with the incident ledger. |
 | [한](../../src/content/docs/ml/anomaly-detection/11-many-jobs.md) · [영](../../src/content/docs/en/ml/anomaly-detection/11-many-jobs.md) | 작업이 열리지 않으면 메모리 여유와 동시 기동 한도를 따로 확인하세요. | If jobs won’t open, check available memory and the concurrent startup limit separately. |
 
 ### operations · 10편

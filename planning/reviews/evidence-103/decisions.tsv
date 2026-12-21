@@ -378,3 +378,9 @@ ml/anomaly-detection/09-manufacturing-aiops.md	C27	E	batch-manufacturing-review.
 ml/anomaly-detection/09-manufacturing-aiops.md	C26	P	batch-manufacturing-review.md · 현장 책임자가 자동화 범위를 정하는지 묻자 설명은 양쪽 Y, 단답은 한국어 Y와 영어 N이었다. 자유 답변은 자동 정지를 거부했으나 실제 독자에게 첫 확인 기록과 책임자 구분을 재검토해야 한다.
 search/10-rag-evaluation.md	C47	E	batch-raggrade-review.md · 한영 도입과 수동 판정의 오류 방향, 채점 ID 교체 절차, 통지와 복구 문장을 각각 다시 썼다. 두 언어에서 용어와 기호, 긴 대시와 번역투를 점검했다.
 search/10-rag-evaluation.md	C26	P	batch-raggrade-review.md · 채점기 교체 전 고정 답과 수동 판정을 대조할지 묻자 설명은 양쪽 Y, 단답은 양쪽 N이었다. 영어 자유 답변도 원인 보류를 분명히 밝히지 않았다. 독해 재심.
+ml/anomaly-detection/10-operating-loop.md	C05	E	batch-loop-review.md · 5-1-10의 다섯 원전을 다시 열고 작업과 경보, 예외 범위, 시각 주석, 대화형 작업 생성 조건을 구별했다. 다음 구간부터 반영된다는 문장을 색인에서도 거뒀다.
+ml/anomaly-detection/10-operating-loop.md	C14	E	batch-loop-review.md · 기존 h07의 첫 반영 구간과 낮 장애, 삭제한 작업 통계는 확인할 수 없다고 명시했다. 합성 대기 시간과 현장 대응 시간을 분리했다.
+ml/anomaly-detection/10-operating-loop.md	C47	E	batch-loop-review.md · 예외가 낮 시간에 적용되는 문제부터 양쪽을 다시 쓰고 판정 시점, 상태와 담당자, 연속 구간과 분기 점검의 어색한 표현과 긴 대시를 검토했다.
+ml/anomaly-detection/10-operating-loop.md	C26	P	batch-loop-review.md · 첫 영어 설명에서 담당자 판정이 없다고 지적해 장애 원장과 함께 대조하도록 요점을 고쳤다. 짧은 응답과 서술의 불일치가 남아 실제 독자의 행동 선택을 재심한다.
+data/06-mappings-and-fields.md	C15	E	batch-mapper-review.md · 일반 인덱스의 같은 구간에 저장한 문서 중 한 이름이라도 무시된 문서의 비율로 한정했다. 702개 이름이 한 건인 예, 거부·우회·빈 분모와 누락, 표본 검색의 한계와 후속 점검을 양쪽에서 검토했다.
+data/06-mappings-and-fields.md	C47	E	batch-mapper-review.md · 한영 단위, 필드명과 값, 쓰기와 검색 성공, 항목 수와 검색 표본의 표현을 맞추고 첫 조치를 입력 변경으로 분명히 했다. 두 언어에서 긴 대시와 번역투를 검토했다.
