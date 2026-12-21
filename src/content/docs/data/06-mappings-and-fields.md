@@ -145,9 +145,9 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 
 ## 필드 5만 개의 정의 시점
 
-로컬 9.6.0에서 필드 100~50,000개를 새 index에 넣고 두 번째 회차에는 실행 순서를 뒤집었습니다. 5만 개에서 `refresh=true`인 첫 쓰기는 dynamic이 1,092.14 / 971.10 ms, 미리 정의하면 468.48 / 381.71ms였습니다. 두 번째 쓰기도 각각 463.49 / 400.96ms와 433.32 / 365.78ms가 걸렸습니다.
+로컬 9.6.0에서 필드 100~50,000개를 새 index에 넣고 두 번째 회차에는 실행 순서를 뒤집었습니다. 5만 개에서 `refresh=true`인 첫 쓰기는 dynamic이 1,092.14 / 971.10 ms, 미리 정의하면 468.48 / 381.71 ms였습니다. 두 번째 쓰기도 각각 463.49 / 400.96 ms와 433.32 / 365.78 ms가 걸렸습니다.
 
-생성 요청과 첫 쓰기의 왕복 시간을 더하면 1,131.46 / 1,037.86 ms 대 1,088.54 / 893.66ms로 차이가 줄어듭니다. 첫 요청 지연이 문제라면 미리 만들고, rollover 비용이 문제라면 생성 시간까지 보세요. 단일 노드라 다른 노드로 전파하는 비용은 빠집니다.
+생성 요청과 첫 쓰기의 왕복 시간을 더하면 1,131.46 / 1,037.86 ms 대 1,088.54 / 893.66 ms로 차이가 줄어듭니다. 첫 요청 지연이 문제라면 미리 만들고, rollover 비용이 문제라면 생성 시간까지 보세요. 단일 노드라 다른 노드로 전파하는 비용은 빠집니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/pilot-dataenv.json)
 
@@ -168,11 +168,11 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**문서마다 새 필드 이름이 생기면 한도를 올리기 전에 입력부터 확인하세요.**
+**필드 한도가 계속 차면 먼저 입력을 확인하고, 필드 이름에 들어간 요청 ID를 고정 필드의 값으로 옮기세요.**
 
-수집 담당자는 원문과 매핑을 대조해 요청 ID가 필드 이름에 들어가면 `request_id`처럼 고정된 필드의 값으로 옮기세요.
+수집 담당자는 원문과 매핑을 대조하세요. `stats.<요청 ID>.latency`처럼 이름이 계속 늘어난다면 `request_id`와 `latency`에 값을 따로 담습니다. 필드 목록이 고정돼 있을 때만 필요한 만큼 한도를 높여 시험하세요.
 
-한도를 올린 실험에서 `extra` 값 7로 찾은 문서는 `new`뿐이었습니다. `old`는 다시 쓴 뒤에야 일치했습니다. 필수 값으로 예상 ID가 모두 검색되면 재처리를 건너뛰세요. 빠진 ID는 `_ignored`와 failure store를 확인하고 원문과 최신 변경 내역을 대조할 때까지 재전송을 보류하세요.
+한도를 높인 실험에서는 `extra`가 7인 문서 중 `new`만 검색됐습니다. `old`는 다시 쓴 뒤에야 일치했습니다. 예상 ID가 모두 검색되면 재처리를 건너뛰고, 누락됐다면 원문과 최신 변경 내역을 대조할 때까지 재전송을 보류하세요.
 
 </aside>
 
