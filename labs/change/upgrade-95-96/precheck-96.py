@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Before upgrading 9.5.x to 9.6.x, list what the 9.6.0 breaking changes will touch.
 
-Read-only. Uses only GET requests and the Python standard library.
+Uses the Python standard library. In addition to GET, the metrics branch may
+send POST /_index_template/_simulate/{name} (manage_index_templates).
+Treat the output as a candidate list. A failed request can stop the scan.
 
   ES_URL=https://localhost:9200 python3 precheck-96.py
   ES_URL=... ES_AUTH="ApiKey <base64>" python3 precheck-96.py
