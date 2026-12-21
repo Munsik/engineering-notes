@@ -1,7 +1,7 @@
 ---
 title: Data design
 description: Guidelines for how much data to keep, where to keep it and in what structure, in order from shard internals to storage footprint, shards and bulk, data tiers, mappings and field count, and metrics (TSDS).
-translatedFrom: 3a38ce3c8fd5a87c9f751d98fcd6a06b1d24bd18
+translatedFrom: b8dd6fe9d40a4f99c9402625802de25cadc0a5f8
 sidebar:
   label: Overview
   order: 0
@@ -50,7 +50,7 @@ So this series starts with shard internals.
 | logsdb never shows field limit errors. Is that fine? | With `ignore_dynamic_beyond_limit` enabled, new fields beyond the limit can remain unmapped. Check `_ignored` and query the field itself. | [06](06-mappings-and-fields/#what-happens-when-the-limit-is-exceeded) |
 | Do metrics need fingerprint deduplication too? | On 9.6.0, both retries and changed values returned 409 for the same series and time. Check device IDs and stored values. An arbitrary `_id` returned 400. | [07](07-time-series/#duplicates-and-document-ids) |
 | What if a collector stops and then sends its backlog of metrics? | Check the writable time range and `failure_store`. A 201 can indicate storage in the failure store. From 9.5, automatic creation of past indices is an option subject to retention and other limits. | [07](07-time-series/#the-time-range-a-tsds-accepts-for-writes) |
-| How do I keep detection rules from querying frozen data? | Exclude frozen with a `_tier` condition or `securitySolution:excludedDataTiersForRuleExecution`. | [05](05-tiers-and-retention/#queries-and-rules-that-touch-frozen-data) |
+| How do I keep detection rules from querying frozen data? | Check the required lookback first. The space setting `securitySolution:excludedDataTiersForRuleExecution` does not apply to machine learning rules. | [05](05-tiers-and-retention/#queries-and-rules-that-touch-frozen-data) |
 
 ## Reading order
 

@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, trace agents and evaluate retrieval, context and answers.
-translatedFrom: 3a38ce3c8fd5a87c9f751d98fcd6a06b1d24bd18
+translatedFrom: b8dd6fe9d40a4f99c9402625802de25cadc0a5f8
 sidebar:
   label: Overview
   order: 0
@@ -43,7 +43,7 @@ Does the faster query still find the documents you need? Start with one question
 
 | Question | Short answer | Details |
 | --- | --- | --- |
-| I moved a KQL condition to ES\|QL and the count went down | ES\|QL `==` and `LIKE` treat a `text` field like `keyword`. For a word search, compare the IDs returned by `MATCH`. | [01](01-query-languages/#measured-the-same-condition-in-each-language), [03](03-esql/#how-text-fields-behave) |
+| I moved a KQL condition to ES\|QL and the count went down | ES\|QL `==` and `LIKE` treat a `text` field like `keyword`. For a word search, compare the IDs returned by `MATCH`. For multiple tags, also compare IDs before and after expansion. | [01](01-query-languages/#measured-the-same-condition-in-each-language), [03](03-esql/#how-text-fields-behave) |
 | I used `filter` and `should` together and `should` is ignored | With `must` or `filter` present, `minimum_should_match` defaults to 0. Set it to 1 to make `should` a condition. | [02](02-query-dsl/#should-and-minimum_should_match) |
 | Where do conditions that need no score go? | Put them in `filter` to skip scoring. Caching depends on the query type, usage history and segment size. | [02](02-query-dsl/#query-context-and-filter-context) |
 | What goes wrong if I index without a mapping? | Default dynamic mapping can create `text` and `.keyword` for strings that do not match a detected type such as a date. Check the mapping and indexed value before an exact lookup. | [02](02-query-dsl/#where-the-mapping-changes-search) |

@@ -1,21 +1,21 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: 6a308f7f67c7dd4c18da1da7c317f051a94b12c2
+translatedFrom: b8dd6fe9d40a4f99c9402625802de25cadc0a5f8
 sidebar:
   label: 05. Old data
   order: 5
 ---
 
-People rarely open last month’s logs, but a detection rule reads them every hour. If you move those logs to a cheaper tier, can the rule finish before its next run?
+People rarely open last month’s logs, but a detection rule reads them every hour. If you move the logs to a cheaper tier, can the rule still cover the full interval and finish before its next run?
 
 :::note[Correction · December 19, 2026]
 The previous comparison mixed local client round trips with ECH server times. Compare first and repeated requests within each environment. Cache write counts and byte totals are reported separately.
 :::
 
 :::note[Scope]
-- Elasticsearch 9.5.5. The official documentation was rechecked in November 2026.
-- Searchable snapshots require an Enterprise license ([Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)). Moving to frozen with data stream lifecycle (`frozen_after`) is GA from Stack 9.5 and not available on Serverless. Serverless has no data tiers.
+- We ran the tests on Elasticsearch 9.5.5 and checked the documentation on December 21, 2026.
+- On self-managed clusters, [searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) require an [Enterprise license](https://www.elastic.co/subscriptions). Check the terms of your Elastic Cloud Hosted (ECH) deployment separately. These tier transitions do not apply to Serverless.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap, 1GB shared cache) with a trial license. The snapshot repository is an `fs` repository on the same disk. First-query latency on an S3 repository was measured separately on Elastic Cloud Hosted 9.5.5 (see "First query on an S3 repository" below). Experiment code and results are in [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention).
 :::
 
@@ -27,15 +27,15 @@ The previous comparison mixed local client round trips with ECH server times. Co
 | --- | --- | --- | --- | --- |
 | hot | Recent data, written to and searched often | Regular index on local disk | Usually one or more | Yes |
 | warm | Searched occasionally, almost no writes | Regular index | Usually one or more | Yes |
-| cold | Searched rarely | Fully mounted searchable snapshot, or a regular index with replicas | Searchable snapshots default to zero; the snapshot is the recovery source | No for searchable snapshots |
+| cold | Searched rarely | Fully mounted snapshot or a regular index | Full mounts default to zero | Mounted indices are read-only |
 | frozen | Searched very rarely | Partially mounted searchable snapshot | Zero by default | No |
 
 Summarized from the [Data tiers](https://www.elastic.co/docs/manage-data/lifecycle/data-tiers) and [Searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) pages.
 
-- A fully mounted index in cold keeps the whole shard locally. Search performance is usually similar to a regular index. It has no replicas. If a node fails, the data is recovered from the snapshot, so it takes about half the nodes and disk of keeping the same data as a regular index with a replica.
+- A full mount in cold stores the entire shard locally. With no replica, it stores one local copy instead of the two needed by a regular index with one replica of the same size. Size the node pool for the search load and the recovery deadline after a failure.
 - A partially mounted index in frozen keeps only recently searched parts in the node's shared cache. Parts not in the cache are fetched from the repository at search time. The cache is cleared when the node restarts.
 - On a dedicated frozen node, the shared cache defaults to the larger of "90% of the disk" and "the disk minus 100GB". A 4,000GB disk gives 3,900GB, a 400GB disk gives 360GB. On nodes that are not dedicated frozen nodes the default is 0, so `xpack.searchable.snapshot.shared_cache.size` must be set explicitly (same page).
-- The repository must always hold a complete copy of cold and frozen data. Size object storage to hold the primary data for the entire retention period, frozen phase included. Ways to shrink the data itself are covered in [03. Storage footprint](../03-storage-footprint/).
+- Mounted indices depend on their source snapshots. [Snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore) can share segments in the repository. Check how much segment data changes over the retention period. See [03. Storage footprint](../03-storage-footprint/) for index sizing.
 
 ## Design decisions
 
@@ -72,17 +72,17 @@ Things to know about the ILM `searchable_snapshot` action ([Searchable snapshot 
 
 - It can be used in the hot, cold and frozen phases. In frozen it creates a partially mounted index (`partial-` prefix); elsewhere a fully mounted index (`restored-` prefix).
 - Do not put it in both hot and cold. The step that moves to cold can fail.
-- It does not run on a data stream's write index. The hot phase needs a rollover.
+- This action cannot run on the write index of a data stream. The example uses rollover to switch writes to a new index.
 - `force_merge_index` defaults to `true`. The force merge runs on the tier right before this action (hot or warm), so nodes in that tier need free disk (see [02](../02-merge-and-force-merge/#when-it-is-fine)).
-- `force_merge_on_clone` (GA from Stack 9.2, default `true`) runs the force merge on a clone with zero replicas.
-- The `delete` action in the delete phase also deletes the snapshot by default. To keep it, set `delete_searchable_snapshot: false`.
+- With `force_merge_index` enabled, `force_merge_on_clone` (default `true`) lets Elasticsearch merge on a clone with zero replicas.
+- By default the [delete action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-delete) also deletes the snapshot created by the same policy. Set `delete_searchable_snapshot: false` to keep it.
 - `replicate_for` mounts with one replica for the given period. It can only be used on the first searchable snapshot action.
 
 ### Moving to frozen with data stream lifecycle
 
 From 9.5, data stream lifecycle alone can move data to frozen, without ILM ([Searchable snapshots for data streams](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots)).
 
-- The cluster needs a default snapshot repository.
+- Check the default snapshot repository and license. Only the main data stream lifecycle accepts `frozen_after`. You cannot set it on the failure store lifecycle.
 - Suppose you set `frozen_after: 30d` and `data_retention: 365d`. For the [move to frozen](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots), count the 30 days from the creation of the backing index. It must be older than 30 days and meet the other transition requirements. If the [effective retention period](https://www.elastic.co/docs/manage-data/lifecycle/data-stream) is 365 days, the index becomes eligible for deletion once `generation_time` exceeds that period. This usually measures time since rollover. Individual events have no guaranteed deletion time on day 365.
 - The steps are: write block, a zero-replica clone if there are replicas, force merge to one segment, snapshot, mount as a partially mounted index, and swap it into the data stream. The mounted index is named `dlm-frozen-<original name>`.
 
@@ -99,7 +99,7 @@ One million log documents went into a logsdb data stream. After a rollover, the 
 | Partially mounted | 0MB | `data_frozen` | 0.3s |
 
 The [setup record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/setup.jsonl) shows 3.2 seconds to create the snapshot in one run with a local `fs` repository. The mount times exclude the subsequent first search.
-The partially mounted index showed a `store.size` of 0. Its data lives in the node's shared cache and is not counted as the index's own storage. On frozen nodes, judge disk usage by the shared cache size, not by index sizes.
+The partial mount reported 0 for `store.size` in MB. That column omits the shared cache on the node. Check the actual disk usage and the cache allocation separately.
 
 ### First query and repeated queries
 
@@ -132,8 +132,8 @@ Raw results are in [`results/latency_ech_s3.jsonl`](https://github.com/Munsik/en
 
 - The first 100-document fetch on the partial mount took 1,832 / 1,789 ms on the server. The same requests took 1,886 / 1,854 ms through Kibana Console. The client path differs from the local test, so we cannot isolate the storage backend.
 - Cumulative ECH writes ended at 7 and 14, with 116,895,744 and 233,791,488 bytes written. Subtracting gives seven additional writes and 116,895,744 bytes in run 2. The record lacks a pre-run 1 counter.
-- The snapshot took 3.5 seconds, and both mount types finished within 1.3 seconds.
-- This test covered a single index. If a rule spans several indices, time the first and repeated executions over both the usual and longest lookback periods.
+- Creating the snapshot took 3.5 seconds. The full mount took 1.3 seconds and the partial mount took 1.2 seconds.
+- We disabled the request cache and recorded the first request and the median of the next 10 for each query on each index. Neither environment retained individual repeat times. For a rule spanning multiple indices, test first and repeat runs over the usual and longest lookback periods.
 
 ### How ILM moves an index to frozen
 
@@ -150,7 +150,7 @@ With the ILM poll interval set to 5 seconds and the policy shortened to "roll ov
 | 72 | `.ds-ilm-lab-...-000001` | frozen / searchable_snapshot / wait-for-index-color |
 | 74 | `partial-.ds-ilm-lab-...-000001` | frozen / complete |
 
-Steps shorter than the 2-second polling interval do not appear in the table. This index had zero replicas, so no clone step showed up.
+The table rounds each step’s first observation to the nearest second. A step may finish between polls 2 seconds apart. The record shows no clone step.
 In the data stream's backing index list, the original was replaced by the `partial-` index, and the snapshot name had the form `<date>-<index name>-<policy name>-<random string>`. Raw results are in [`results/ilm.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/ilm.jsonl).
 
 ### Turning it back into a regular index
@@ -194,7 +194,7 @@ GET .ds-tier-lab-*,full-lab,partial-lab/_search
 }
 ```
 
-In the measurement, the response `_shards` showed total 3, skipped 1. The partially mounted index's shard was skipped before the search phase and did not read the cache.
+In the [local response](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/tier.jsonl), the filter left `_shards.total` at 3 with 1 skipped. The index aggregation no longer included `partial-lab`. Each remaining index contained the same million source documents. Adding the counts would double-count the events. This record does not establish whether the search read the cache.
 ES|QL also left frozen indices out of the results when the same Query DSL was put in the `filter` of the request body (measured on local 9.5.5).
 
 ```console
@@ -205,7 +205,7 @@ POST _query
 }
 ```
 
-`_tier` is determined by the first value of the index's `_tier_preference`. A fully mounted index counts as `data_cold`.
+`_tier` matches the first entry in `_tier_preference`. In this test the full mount listed `data_cold` first. Check actual shard placement separately.
 
 #### When frozen shards are unavailable
 
@@ -213,26 +213,26 @@ When a frozen node restarts or drops out, the partially mounted shards on it can
 
 | Request | Result |
 | --- | --- |
-| Query DSL, no condition | HTTP 200. `_shards` total 3, failed 1 (`no_shard_available_action_exception`). The aggregation is missing the 1 million frozen documents |
+| Query DSL, no condition | 1 of 3 shards failed (`no_shard_available_action_exception`) |
 | Same request with `allow_partial_search_results=false` | `search_phase_execution_exception` error |
 | Query DSL, `_tier` excluded | No failures. Total 3, skipped 1 |
-| ES\|QL, no `filter` | `is_partial: true`. Result without the frozen index |
+| ES\|QL, no `filter` | `is_partial: true` |
 | ES\|QL, `filter` excluding `_tier` | `is_partial: false` |
 
-A wide-pattern search returns partial results without an error. Unless you check `_shards.failed` or `is_partial`, you cannot tell that data is missing. Putting the `_tier` exclusion on dashboards and rules that do not need frozen data gives the same result whatever state the frozen node is in. For audit queries that must read frozen data, send them with `allow_partial_search_results=false` so missing results come back as an error.
+The last row of the [ECH record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl) omits the HTTP status and missing document count. A response can omit required shards when partial results are allowed. If an audit needs frozen data, keep it in scope. Use `allow_partial_search_results=false` for the [search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) and `allow_partial_results=false` for the [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query). Only the Query DSL test explicitly disallowed partial results. After recovery, rerun the same interval and compare the results with the list of required indices.
 
 ### Detection rules
 
 Elastic Security documents two ways to keep cold and frozen data out of rule execution ([Set rule data sources](https://www.elastic.co/docs/solutions/security/detect-and-alert/set-rule-data-sources)).
 
-- Per space: add `data_frozen` (and `data_cold` if needed) to the Kibana advanced setting `securitySolution:excludedDataTiersForRuleExecution`. There is a separate `data_views:fields_excluded_data_tiers` for data view field lists. It does not apply to machine learning rules.
+- Per space, set `securitySolution:excludedDataTiersForRuleExecution` to exclude `data_frozen`. This setting does not affect machine learning rules. `data_views:fields_excluded_data_tiers` controls field lists.
 - Per rule: add the `_tier` `must_not` condition above to the rule's Query DSL filter. It cannot be used with ES|QL rules or ML rules.
 
 Recommendations from the same page:
 
-- Keep source data in hot or warm for at least 24 hours before moving it to cold or frozen. Moving it sooner can cause rule execution errors.
+- Elastic recommends keeping data in hot for at least 24 hours. Allow at least 24 hours across hot and warm before moving to cold or frozen. Check the actual lookback and ingestion delay too.
 - [Searchable snapshot indices](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) have no replicas by default. Searches can fail or return partial results during shard reassignment, including during upgrades. Check the rule execution history and failed shards. After recovery, identify the gap and check for duplicate alerts before replaying that interval.
-- Indicator match and event correlation rules can fail if cold or frozen shards matched by the index pattern are unavailable, even with the filter. In that case, point the index pattern at hot data only.
+- Indicator match and event correlation rules can still fail when a targeted shard is unavailable despite the filter. Before narrowing the index pattern to hot data, check that it covers all required events.
 
 How a wide-pattern search and a tier-excluding search differ when frozen shards are unavailable is covered above in ["When frozen shards are unavailable"](#when-frozen-shards-are-unavailable).
 
@@ -247,17 +247,17 @@ The only complete copy of a searchable snapshot index is the snapshot in the rep
 | When several clusters share a repository, only one writes; register it as `readonly: true` on the rest | [Self-managed snapshot repositories](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/self-managed) |
 | If you mounted from a repository another cluster writes to, make sure that cluster does not delete the snapshot | Searchable snapshots |
 | Keep every cluster that uses a repository on the same version | Self-managed snapshot repositories |
-| When backing up repository contents at the storage level, block writes first: unregister it or re-register it as `readonly: true` | Same page |
+| Block writes for a storage-level backup. Keep repositories with active mounts registered and set them to read-only | Same document |
 | Keep the snapshot repository and the cluster in the same region | Searchable snapshots |
 | Verify S3-compatible storage (MinIO and others) with the repository analysis API | Searchable snapshots |
 
-When writes to the repository have to stop, for example during storage maintenance, this is the order I use:
+Before repository maintenance, check the following.
 
-1. Stop SLM with `POST _slm/stop`, and check with `GET _snapshot/_current` that running snapshots have finished.
-2. Check with `GET */_ilm/explain` whether any index will reach a searchable snapshot action or the delete phase during the maintenance window. If so, also stop ILM with `POST _ilm/stop`. Data stream lifecycle `frozen_after` transitions use the same repository.
-3. After maintenance, check the repository connection with `POST _snapshot/<repo>/_verify` and restart ILM and SLM.
+1. Identify every writer, including SLM, ILM, manual jobs and other clusters.
+2. Block writes and check that outstanding operations have finished. Preserve read access for mounted indices.
+3. After maintenance, check connectivity with `POST _snapshot/<repo>/_verify`. Test recovery separately by restoring a snapshot.
 
-During maintenance, mounted indices can still serve searches from data already in the cache. Searches that need anything else fail, and so do shard recoveries.
+If reads also stop, searches that miss the cache and shard recoveries can fail.
 
 ## Keeping data for less than the cost of frozen
 
@@ -269,14 +269,24 @@ Some data is almost never searched but has to be kept for years. With built-in f
 An Elastic Search Labs article on Deepfreeze goes one step further: create a new repository periodically, unregister old repositories, and move their S3 paths to Glacier ([Reducing Elasticsearch frozen tier costs with Deepfreeze](https://www.elastic.co/search-labs/blog/s3-glacier-archiving-elasticsearch-deepfreeze)).
 It is not built into Elasticsearch. It is a separate Python tool ([elastic/deepfreeze](https://github.com/elastic/deepfreeze), Elastic License 2.0). The blog post says it supports AWS only, but the README in December 2026 lists AWS (Glacier, Glacier Deep Archive), Azure (Archive tier) and GCP (Archive storage class). It works with self-managed and Elastic Cloud Hosted clusters on Elasticsearch 8.x and 9.x, and not with Serverless. To use data moved to archive storage, wait for the cloud provider's restore and then mount it. The README does not say the tool is covered by Elastic support, so confirm support with Elastic before using it in production.
 
+## A successful search missed a ledger
+
+An audit needs document a from `ledger-old` and b from `ledger-new`. Before approving a move, predict whether the search would report a failure if one ledger were closed.
+
+In the [isolated test](https://github.com/Munsik/engineering-notes/tree/fb3b79906c12560bd44ba22a1a14af49544f25f7/labs/editorial-103/search-scope), we created two regular indices on self-managed Elasticsearch 9.6.0 Basic. We searched `ledger-*` with the [Search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search), setting both `allow_no_indices=false` and `allow_partial_search_results=false`. By default, the wildcard expands to open indices. The new ledger alone still gives the search a target.
+
+Both environments returned a and b at first. Closing the old ledger left only b, with zero failed shards. Reopening it brought both IDs back. The [resolve index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-resolve-index) lists the closed ledger with `expand_wildcards=all`. Check that list against the audit inventory, then rerun the search for any gap. This test checked coverage only. It did not measure frozen tier latency.
+
+[Key takeaway](#key-takeaway)
+
 ## Decision guide
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Check whether the first run of the detection rule meets its deadline before moving older data.**
+**Hold the move if the first search misses the detection deadline, even when repeat searches are fast.**
 
-On the ECH partial mount, the first 100-document fetch took 1,832 / 1,789 ms of server time. Repeat medians were 64.5 / 53 ms. Have the operator record first and repeat completion times with the rule’s actual lookback. If even the first run alone misses its deadline, postpone the move and retest the cache and tier layout.
+On Hosted 9.5.5, the first fetch of 100 hits took 1,832 ms and 1,789 ms. The respective medians for repeats were 64.5 ms and 53 ms. Those search times alone cannot establish when a rule finishes. Operators should record the required indices and the completion time of the first rule run. Restore and recheck any missing interval. Reconsider the move when the rule covers the full scope on time.
 
 </aside>
 
@@ -295,10 +305,10 @@ flowchart TD
 
 | Situation | Recommendation |
 | --- | --- |
-| General logs, one-year retention | 7 to 14 days in hot, the rest in frozen. A hot-frozen layout is simple and enough if the cache is sized well |
-| Security logs | At least 24 hours in hot, and longer than the detection rules' lookback. Also configure rules to exclude frozen |
+| General logs retained for a year | Choose when to move from hot to frozen after testing query deadlines |
+| Security logs | Allow at least 24 hours across hot and warm and account for rule lookback and ingestion delay |
 | Frozen node sizing | Read disk as shared cache size. Check whether the frequently queried period fits in the cache |
-| Moving from hot to frozen | The force merge runs on hot nodes. Leave three times the largest shard free |
+| Moving from hot to frozen | Check disk headroom and concurrent work on the nodes running the force merge before the move |
 | Frozen data needs changes | Restore from the original snapshot into a new regular index. Make sure the target tier has disk for the full size |
 | Running the repository | One writing cluster per repository, read-only everywhere else. Never delete mounted snapshots |
 
