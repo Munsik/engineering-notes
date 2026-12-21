@@ -200,7 +200,9 @@ sidebar:
 
 실측 중에 문서만 보고는 놓치기 쉬운 동작 두 가지를 확인했습니다.
 
-### 라이선스가 없으면 synthetic `_source`가 경고 없이 stored로 바뀐다
+<span id="라이선스가-없으면-synthetic-_source가-경고-없이-stored로-바뀐다"></span>
+
+### Basic 시험에서 확인한 원문 저장 방식
 
 Basic 라이선스가 적용된 뒤의 로컬 9.5.5와 9.6.0 실험 기록입니다. [실험 노트](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint)에는 노드 시작 직후 라이선스가 적용되기 전에 만든 index의 결과가 달랐다는 기록도 있습니다. 먼저 [`GET _license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get)로 적용 상태를 확인하세요. 아래 표의 HTTP 응답과 경고는 당시 기록이며 원본 응답은 남아 있지 않아 재확인이 필요합니다.
 
@@ -218,7 +220,9 @@ Basic 라이선스가 적용된 뒤의 로컬 9.5.5와 9.6.0 실험 기록입니
 GET logs-*/_settings/index.mode,index.mapping.source.mode,index.sort.field?include_defaults=true&flat_settings=true
 ```
 
-### `host.name` 정렬은 data stream template으로 줄 때만 붙는다
+<span id="hostname-정렬은-data-stream-template으로-줄-때만-붙는다"></span>
+
+### 템플릿별 `host.name` 기본 정렬
 
 [공식 정렬 기준](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure#logsdb-sort-settings)은 logsdb의 기본 정렬을 설명합니다. 아래는 수동으로 정렬 필드를 지정하지 않은 로컬 9.5.5와 9.6.0의 기록입니다. 개별 생성 요청과 응답은 모두 보존되지 않아 data stream 이외의 결과는 재확인이 필요합니다.
 
@@ -300,9 +304,9 @@ POST logs-nginx.access-default/_rollover
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**현재 설정보다 문서당 바이트가 줄어도 원문을 읽는 프로그램이 같은 결과를 내는지 확인할 때까지 전환을 보류하세요.**
+**저장량이 줄어도 배열 순서가 바뀌어 프로그램이 잘못된 결과를 내면 전환을 보류하세요.**
 
-9.6.0의 `base` 2회차에서 logsdb는 `std`보다 64.8%, `std-bc`보다 44.8% 작았습니다. 로그 운영자는 실제 codec과 source 모드를 적고, 같은 입력으로 두 설정에서 복원한 문서를 각 프로그램에 넣어 보세요. 배열 순서나 키 구조가 바뀌어 결과가 달라지면 원문 저장을 유지하세요.
+9.6.0의 `base` 2회차에서 logsdb는 `std`보다 64.8%, `std-bc`보다 44.8% 작았습니다. 로그 운영자는 현재 codec과 source 모드를 기록하고 같은 입력을 두 설정에서 읽어 각 프로그램의 출력을 비교하세요. 원문 저장을 유지하다가 배열 순서와 키 구조에 의존하는 프로그램까지 같은 결과를 내면 전환을 다시 검토하세요.
 
 </aside>
 
