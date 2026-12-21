@@ -1,0 +1,15 @@
+source_id	method	digest	detail	url
+1519	github-blob	8b2031fa8497938bad91eea75c823c7d084efd07	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json
+240	sha256	b673cd4fd6166a6b5fa8557962704bdf95a80437a555ba6552946c9f4fbb0cac	5958 characters	https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/get-started
+315	sha256	448a50b794739082970146700cdafce9df9c9a38ecf6ba709775b0d2691afb4b	35948 characters	https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps
+1520	sha256	96bce2118872deaee55468d9d78b653513c5f40a3a2c98452580c94e685db97f	3676 characters	https://www.elastic.co/docs/explore-analyze/workflows/steps
+1521	github-tree	48f3aea2403487666a74fe75b5636662929ed4e9	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval
+274	sha256	6cc0331b95243263232e277904013028c5cd9fedafe7ea3e0628fb620de2cbcd	22605 characters	https://www.elastic.co/docs/explore-analyze/elastic-inference/eis
+566	sha256	b067667ca5bbe3ccca747ff9da6435fc8683872455a12082dd8a5fc47ccf0b9e	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
+1522	github-blob	9aa7f937cfa37ede30af9657500ab5f1648211b4	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/build.py
+1523	github-blob	bfd552ee1c48ce2646ad3963a060aaa9b75d9338	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/workflows/eval-score.yaml
+1524	github-blob	fd047b56387f91c86fa13e9a79d4f95f350311c0	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/run.console
+1525	github-blob	0b92806af4f8af93b5a1be6c51603c3e39cf8991	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/alert.console
+1526	github-blob	9e96f9db6ccd1a9d66a5b19a61c7ea52dfec5d24	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/workflows/rejudge-grounded.yaml
+1518	github-tree	454af5df7f611e0ed9a408e9fd3076b01f91e546	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/editorial-103/approval-and-grades

@@ -37,3 +37,5 @@ change/11-upgrade-95-96.md	f8fd5714d2553ebb44e3688e72530be41346c8f10a2c5256c9e78
 ml/anomaly-detection/05-noise-and-exceptions.md	95ed002c0a75446be1a6c722fe416cc247c0bb90291c1a875dc46033375c1b82	fffac37f6e52ac5970ea52a17133c0f3a9261219c2bfc1e3ea9579ebb17152ac	batch-noise-review.md	E	E	P	P	P	E	P	P	P	E	P
 ml/anomaly-detection/06-operations.md	e3974034a0f43d978a887bcf47acb796b830da95416409c04828822ceb42e55e	dcdfa1a401031bc9e0c94979898d872a38f1e200f7858ee78e0531d8fa7cbb37	batch-mlops-review.md	E	E	P	P	P	E	P	P	P	E	P
 search/09-agents-in-production.md	18f5fcd9bc48a794801481a0badbc79050a68d605089455270a808fc849dba3d	798329e36bc250ad11b9c80b50d265150cc2fbaafcb092fe1b3bfe941ab787cd	batch-agentops-review.md	E	E	P	P	P	E	P	P	P	E	P
+ml/anomaly-detection/09-manufacturing-aiops.md	a1d83ed1eefd2c796401378261a842c79dad8a29f05089076d8e0ea9e408d7c2	a8af25f0301b4dcdfcff168957d25e28cd03d3f2e9de7e2e94220b5de19f4c7f	batch-manufacturing-review.md	E	E	P	P	P	E	P	P	P	E	P
+search/10-rag-evaluation.md	f8fe7efc7a23cb2fbde97f61726498f35043ec1cb1b8c5ba62b904209a83b2c7	52e59247b068607bc0f7e4cf838be69a90cfe8a9b1b2fed577970908cf516d2e	batch-raggrade-review.md	E	E	P	P	P	E	P	P	P	E	P

@@ -330,6 +330,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ## 6-10. RAG와 agent 답 품질 평가
 
+[2026-12-22 개정](../reviews/evidence-103/batch-raggrade-review.md)은 07·12에서 확인한 인용 근거와 10의 문항별 판정을 연결한다. 답을 고정하고 오류 방향과 실제 실행 ID를 대조한 뒤 11에서 호출 이력을 확인한다.
+
 상태: `발행` (2026-12-15)
 파일: `search/10-rag-evaluation.md`, labs: `labs/search/rag-eval/`
 
@@ -344,7 +346,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 - [x] 9.6.0 ECH lab에서 네 구성(base, norerank, doc, flash) 실행, judge 세 모델로 재채점
 - [x] base, flash 답 72개 직접 라벨
-- [x] Workflows로 점수 index와 ES\|QL rule, 매일 도는 묶음 실측
+- [x] Workflows로 점수 index와 ES\|QL rule, 예약 트리거를 제거한 복사본의 수동 실행 확인. 일일 예약은 미확인
 - [x] 초안, 영어판
 
 ## 6-11. Agent 실행을 trace로 관측하고 알림 걸기
