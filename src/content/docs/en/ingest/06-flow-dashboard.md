@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: b45b9319c350f0bb8d731ef3d090502faba3564e
+translatedFrom: 7fe14ff1985685dc7e8178148f894a3f0efdb5b5
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -241,9 +241,9 @@ Output `failed` reached 3,200 each time and 130 / 260 at 500 EPS, where no IDs w
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Check sender volume before adding collectors when input and throughput fall together.**
+**When collector input and throughput fall together, check sender volume first, before deciding whether to add collectors.**
 
-Both runs had 100% ACK coverage, yet only 60.19% and 78.22% of sent IDs arrived. On call, match successful sends to stored IDs for the same interval. Record the last arrival, unresolved events and next check for each registered source. If sends hold steady and arrivals drop, inspect the delivery path. If arrivals hold steady and the queue grows, inspect the output first.
+Match the IDs sent successfully to the IDs stored in the same interval. Both runs acknowledged 100% of received events, but only 60.19% and 78.22% of sent IDs reached storage. Record the last arrival, unresolved events and next check for each registered source. Once you know the sender volume, choose where to look next. If sends held steady but arrivals fell, inspect the delivery path. If arrivals held steady but the queue grew, inspect the output.
 
 </aside>
 
