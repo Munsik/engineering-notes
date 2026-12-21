@@ -1,7 +1,7 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: ee204b3b4f8a97f22de86dc621e1d4f5abddc6a1
+translatedFrom: 17205c4929b0d09fabde969fdbccf9bfc224d0d2
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -10,9 +10,9 @@ sidebar:
 You stop one collector and new logs arrive through another. What happened to the events queued on the stopped collector? Reconcile the handoff and check again after the original collector recovers and drains its queue.
 
 :::note[Scope]
-- Elastic Agent, Fleet and Logstash 9.x. The official documentation was rechecked in November 2026.
+- On December 21, 2026, I checked the Elastic Stack 9.x guidance on output changes, persistent queues, and retries. The tests cover only the paths identified below.
 - The [Fleet configuration test](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap) used one Elastic Agent 9.5.5 enrolled in Elastic Cloud Hosted 9.5.5 to check when it rereads files.
-- On December 20, 2026, I tested failover and delayed acknowledgments separately with UDP, Filebeat 9.5.5, two Logstash 9.5.5 instances and Elasticsearch 9.6.0. The 500 EPS trials use synthetic input to trace delivery.
+- On December 20, 2026, I tested graceful stops and delayed acknowledgments separately with UDP, Filebeat 9.5.5, two Logstash 9.5.5 instances, and Elasticsearch 9.6.0. The sender targeted 500 synthetic events per second (EPS). These tests used no persistent queue and did not verify recovery after a restart.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -47,7 +47,7 @@ flowchart LR
     end
     ES["Elasticsearch"]
     F -- "can be read again" --> A
-    P -- "not resent" --> L
+    P -- "depends on sender retry policy" --> L
     A -- "ack-based resend" --> L
     L -- "bulk retries" --> ES
 ```
@@ -76,21 +76,19 @@ The official documentation explains it like this ([Considerations when changing 
 - Because the UUID changes, a new registry that tracks collection positions is created. So Agent resends the events and logs it is configured to collect.
 - If you need to change an output, editing the existing output is better than creating a new one. As an example, the documentation says that switching from a fixed IP to a global load balancer pointing to the same cluster causes re-collection if done with a new output, and does not if done by editing the existing output.
 
-How much is collected again equals how much is still on the source. If each host has 30 days of logs on disk, the Agents in the policy whose output changed resend those 30 days almost all at once, because a policy change spreads to that policy's Agents almost simultaneously ([08](../08-fleet-at-scale/#fleet-structure-policies-revisions-check-in)). Load piles onto the collection layer and Elasticsearch, and at the storage stage the data becomes duplicates.
+Even with 30 days of logs on disk, the input paths, modification times, and exclusion rules determine which files qualify for another read. Several Agents may start reading them around the same time as a [policy change](../08-fleet-at-scale/#fleet-structure-policies-revisions-check-in) reaches them. Compare source sequences with stored document IDs to identify duplicate writes.
 
 So the decision splits like this:
 
 - **If the destination cluster is the same**, do not create a new output. Adding hosts, switching the address to a load balancer, and adjusting TLS or presets are all edits to the existing output.
-- If the destination really changes (from direct Elasticsearch to going through Logstash or Kafka, or to a different cluster), you have no choice but to assign a new output. Reduce the impact with the steps below.
-
-These are the steps I use.
+- **If you need to assign a new output**, check how much data might be read again. One example is switching from direct Elasticsearch delivery to Logstash or Kafka.
 
 1. Change a canary policy with the same integration setup first, and count how much came in again with the method in [05](../05-count-reconciliation/).
-2. Before switching, set `ignore_older` on file inputs so old files are skipped. The Filestream integration documentation recommends `ignore_older` and a temporary `ignore_inactive: since_first_start` to reduce duplicates when a new input reads files that Custom Logs already read ([Custom Filestream logs](https://www.elastic.co/docs/reference/integrations/filestream)). Replacing an output also creates a new registry, so the same method applies. It reduces duplicates but does not eliminate them.
+2. Before using [filestream’s `ignore_older`](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-filestream), check for unread lines in older files. The filter uses file modification time, so it can skip unread data. Set `ignore_older` longer than `close.on_state_change.inactive`. The migration documented for [Custom Filestream logs](https://www.elastic.co/docs/reference/integrations/filestream) differs from the output change tested below.
 3. Split large policies into several and switch them one policy at a time.
 4. Block the remaining duplicates with fingerprint `_id` values ([05](../05-count-reconciliation/#finding-and-preventing-duplicates)). This only helps if the fingerprint was already on before the switch. If earlier documents were stored with auto-generated IDs, the same event comes back in with a different `_id`. The same `_id` in a different backing index is not blocked either.
 
-Switching to another output that was already registered behaves the same way. With one Agent reading a single 1,000-line file, I changed the policy and outputs one step at a time and counted the documents in the data stream. Every step sent the same 1,000 lines.
+The [recorded Fleet test](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/ingest/no-gap/results/fleet-output-change.csv) used one Agent and one 1,000-line file. The table shows cumulative document counts in one data stream. In the [test script](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/ingest/no-gap/fleet-output-change.js), [`COUNT_DISTINCT(message, 40000)`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct) returned 1,000 at every step. This estimate cannot confirm that every line matched. This was one sequence of changes. Repeatability under other conditions remains unverified.
 
 | Step | Change | Documents | Read again |
 | --- | --- | --- | --- |
@@ -104,7 +102,7 @@ Switching to another output that was already registered behaves the same way. Wi
 
 - Even when both outputs point to the same cluster, changing the output assigned to the policy made the Agent read from the beginning again. Switching back to an output it used before did not resume from the old position either.
 - Editing the output itself did not trigger a re-read. As the official documentation recommends, edit the existing output when the destination stays the same.
-- `ignore_older` worked. It is based on the file's last modification time, though, so a file that is still being written is read again from the beginning.
+- In the last step the file had been unchanged for over five minutes, and its document count stayed flat. This test did not cover a file that was still being written.
 
 ### Pattern 1: Agent to several Logstash nodes
 
@@ -160,7 +158,7 @@ output {
 ```
 
 - `enrich => none` keeps the input from adding fields to events. The same documentation recommends not changing the structure of documents sent by Agent in the pipeline. If the structure changes, the integration's ingest pipeline may not work as expected.
-- `ssl_client_authentication => "required"` accepts only Agents with a certificate. Without it, anyone who can reach port 5044 can send events.
+- With [client authentication](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-elastic_agent) set to `required`, the example requires a client certificate signed by a trusted authority. Check separately that the sender is authorized.
 - The `[@metadata][_id]` branch passes the document ID that Agent set with a fingerprint through to Elasticsearch. Without this branch, the deduplication done on the Agent side is lost on the way through Logstash ([05](../05-count-reconciliation/#finding-and-preventing-duplicates)).
 
 If the stored volume per minute stays flat after stopping a node, did failover work? The [earlier exercise](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose) preserves the stop sequence but lacks the original per-interval counters and sent IDs. Approximate throughput alone cannot establish where a loss occurred or rule out duplicates.
@@ -197,7 +195,7 @@ With Kafka between the receiving layer and Elasticsearch, Kafka holds the data w
 
 Both the front and back ends are Fleet-managed Elastic Agents. The front-end Agents write with the Kafka output ([Kafka output settings](https://www.elastic.co/docs/reference/fleet/kafka-output-settings)), and the back-end Agents read with the Kafka Log Consumer integration ([Kafka Log Consumer](https://www.elastic.co/docs/reference/integrations/kafka_log)). Configuration rollout, upgrades and health checks for both layers then go through the same Fleet policy workflow. With Logstash, you would have to manage pipeline files and deployment separately for each layer.
 
-The official reference architecture describes a setup with Logstash on both sides of Kafka ([Elastic Agent to Elasticsearch with Kafka as middleware message queue](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures/agent-kafka-es)). When Logstash is really needed is covered at the end of this section.
+[Elastic’s Kafka reference architectures](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures/agent-kafka-es) use Logstash before Kafka and either Logstash or a Kafka ES sink afterward. The design below uses Agents on both sides instead.
 
 ```mermaid
 flowchart LR
@@ -272,14 +270,14 @@ PUT _ingest/pipeline/kafka-agent-unwrap
 ```
 
 - `add_to_root` in `json` overwrites overlapping top-level fields with the original event's values (default `replace`). `message`, `@timestamp`, `agent` and `host` go back to the front-end Agent's values. `kafka.topic`, `kafka.partition` and `kafka.offset`, added by Kafka Log Consumer, are not in the original event, so they stay and help trace which offset a document came from ([JSON processor](https://www.elastic.co/docs/reference/ingest-processor/json-processor)).
-- When Agent's Kafka output writes an event as JSON, it includes `@metadata` (`beat`, `type`, `version`, plus values Agent set such as `_id` and `pipeline`) (per the beats source, `libbeat/outputs/codec/json/event.go`). When `json` unpacks it in Elasticsearch, these values are stored as a regular field called `@metadata`, not as the document ID. So if `_id` is present it is moved to the document ID, and `@metadata` is removed. On a local Elasticsearch 9.5.5, a pipeline without `remove` left an `@metadata` object in the document, and with the pipeline above, sending a message with the same `_id` twice made the second one fail with 409 (measured).
+- This example copies `@metadata._id` to the document ID when present, then removes `@metadata`. The [9.5.5 lab notes](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/ingest/no-gap/kafka-agent-unwrap.console) report status 409 for the second `create` with the same key. The original response is unavailable, so the result remains unverified. Check that the producer includes the key.
 - `@metadata.pipeline` is not executed; it is removed. If you were specifying an ingest pipeline directly in the integration's input settings, it does not apply on the Kafka path, so move that processing into a `@custom` pipeline ([02](../02-where-to-parse/#filling-gaps-with-a-custom-pipeline)).
 - Without `dataset` and `namespace`, `reroute` uses the document's `data_stream.dataset` and `data_stream.namespace`. Once moved, the ingest pipeline of that data stream runs, so the integration's parsing and `@custom` pipelines behave the same as when sending directly to Elasticsearch ([Reroute processor](https://www.elastic.co/docs/reference/ingest-processor/reroute-processor)).
 - `reroute` cannot change a data stream's type. Send only logs through this path; metrics are simpler to send directly with the Elasticsearch output.
 - The integration needs permission to write to the target data stream. From 1.3.0, Kafka Log Consumer has permission to reroute to `logs-*-*` (integration changelog).
-- Messages that are not JSON, or have no `data_stream` fields, stay in `logs-kafka_log.generic` with `error.message`. If the count in this data stream grows, look at the front-end setup.
+- A JSON parsing failure triggers [`on_failure`](https://www.elastic.co/docs/manage-data/ingest/transform-enrich/ingest-pipelines), which sets `error.message`. Valid JSON without a target dataset can simply skip `reroute` without raising an error. Check the documents left in `logs-kafka_log.generic`, including those with no error field.
 
-This pipeline combines processor behavior from the official documentation. It is not part of the official reference architecture. Before applying it, send one real Kafka message to `POST _ingest/pipeline/kafka-agent-unwrap/_simulate` and check that the original data stream name and fields come out.
+This example differs from the [reference architecture](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures/agent-kafka-es). Compare a valid event, an event missing the target dataset, and malformed JSON using synthetic inputs with `POST _ingest/pipeline/kafka-agent-unwrap/_simulate`. Check the actual destination and indexing errors in a separate test environment.
 
 #### When you need Logstash
 
@@ -325,7 +323,7 @@ RFC 3164 syslog files that are read again have no year, so the current year is a
 
 ## Logstash persistent queue
 
-The PQ puts a disk queue between Logstash's inputs and filters. Even after an abnormal shutdown, events in the queue are processed on restart ([Persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)).
+A [persistent queue (PQ)](https://www.elastic.co/docs/reference/logstash/persistent-queues) stores events on disk between Logstash inputs and filters. An input can acknowledge an event to the sender once it writes the event to the queue. The queue marks the event as processed after all filters and outputs finish. The sender’s acknowledgment (ACK) alone cannot confirm storage in Elasticsearch.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -343,29 +341,29 @@ queue.checkpoint.writes: 1
 
 Things to watch with the PQ:
 
-- The PQ exists only on that node. When the node stops, the events in it are not processed until the node comes back. No other node can take them over. So the PQ is not redundancy. It keeps that node from losing data when it stops briefly and comes back.
+- On restart the node resumes processing queued events. A crash before a checkpoint is committed can lose events. Work interrupted in progress can also run again. Other nodes have no replica of this queue.
 - For at-least-once, use `queue.checkpoint.writes: 1`. This is the value the official documentation recommends, and it increases disk writes ([Deploying and scaling Logstash](https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash)).
 - Make the disk redundant. RAID on premises, replicated volumes in the cloud (same page).
-- The PQ lowers throughput and uses more CPU. How much depends on the environment, so measure it yourself. An official Elastic blog post describes making up for PQ performance with parallel pipelines.
-- Splitting pipelines per output keeps other outputs flowing when one is blocked. The PQ example in the official documentation uses this setup ([Persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)).
+- Compare throughput, CPU use, and disk write latency under the same load before and after the change. The trial did not measure the cost of these settings.
+- Separate pipelines and queues let other outputs continue while the stalled output has space in its queue. In the [output isolator pattern](https://www.elastic.co/docs/reference/logstash/pipeline-to-pipeline), filling either downstream queue stalls both outputs.
 
 PQ sizing is covered in [07](../07-collector-sizing/#persistent-queue-disk).
 
 ## Rolling upgrade procedure
 
-These are the steps I use.
+Before taking a receiver offline, verify that another path can accept its traffic and that the remaining nodes have capacity.
 
 ### Logstash nodes
 
-1. Pick the node to upgrade. If there is a load balancer in front, put the node in drain state. If the setup only uses Agent's sender-side load balancing, skip this step.
-2. Check in that node's pipeline metrics that input has stopped (events `in` in `GET _node/stats/pipelines`).
-3. If you use the PQ, either set `queue.drain: true` and shut down cleanly, or shut down with the PQ intact and let the new version continue processing it. If you may need to downgrade, drain before shutting down. Once PQ compression is on, you cannot downgrade without draining ([Persistent queues](https://www.elastic.co/docs/reference/logstash/persistent-queues)).
-4. Upgrade and start it, then check that input and output events are rising again.
-5. Put it back in the load balancer and move on to the next node.
+1. Pick the node to upgrade. If there is a load balancer in front, put the node in drain state. If only the Agents balance the load, redirect new requests away from the node under maintenance.
+2. Run `GET _node/stats/pipelines` twice on that node. Check that `events.in` stopped rising for the same pipeline while the other path continued to receive events.
+3. If you might roll back to a version that cannot read [compressed PQ entries](https://www.elastic.co/docs/reference/logstash/persistent-queues), drain any compressed events with `queue.drain: true` on the current version before shutting down. Pause the rollout if a blocked output prevents the queue from draining.
+4. Upgrade and restart the node. Once the pipeline is ready, route traffic back to it.
+5. Once input and output counts start rising again and the backlog clears, reconcile sent sequences with stored records. Wait to upgrade the next node until you resolve gaps and unexplained duplicates.
 
 ### Agent
 
-- When a Fleet upgrade targets 10 or more Agents, a rollout period is added automatically and the upgrade proceeds in batches. The period is the larger of 10 minutes or `number of Agents x 0.03` seconds. You can also set a maintenance window yourself ([Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)).
+- When an automatic minor or patch upgrade in a Fleet policy targets 10 or more Agents, a rollout period is added automatically and the upgrade proceeds in batches. The period is the larger of 10 minutes or `number of Agents x 0.03` seconds. You can also set a maintenance window yourself ([Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)).
 - Agent restarts during the upgrade. File inputs continue where they left off, but TCP and UDP reception on that Agent stops in the meantime. Run two or more dedicated receiving Agents and upgrade them one at a time.
 - From 9.3, [manual rollback](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) of a Fleet-managed Agent requires an eligible subscription and the previous installation artifacts on disk. Verify both on the affected host.
 
@@ -377,14 +375,23 @@ If Fleet Server stops, Agents keep sending data. Only management tasks such as p
 ## Operations
 
 - Gaps in the collection layer usually show up first as falling counts. Watch the last received time per source and throughput per stage with the dashboard in [06](../06-flow-dashboard/).
-- Turn on Agent's built-in alert rules "High pipeline queue" (queue usage over 90%) and "Dropped events" (drop rate of 5% or more). They are GA from 9.2 and available depending on subscription level ([Elastic Agent built-in alerts](https://www.elastic.co/docs/reference/fleet/alert-templates)).
-- If PQ usage (`queue_backpressure`, queue size) keeps growing, the output side, usually Elasticsearch, is not accepting data fast enough.
+- [Elastic Agent built-in alerts](https://www.elastic.co/docs/reference/fleet/alert-templates) require an eligible subscription or trial before installation or upgrade. Enable the rules, which are off by default, and review each Agent ID and component ID. High pipeline queue fires when peak queue utilization exceeds 90%. Dropped events fires when dropped events reach at least 5% of acknowledged events. If no events were acknowledged, leave the ratio undefined.
+- [`queue_backpressure`](https://www.elastic.co/docs/reference/logstash/tuning-logstash) reflects the time inputs spend trying to push events into the queue. Compare the same pipeline over time. If the metric rises, check filters and outputs separately for delays.
 
 ## Gaps and duplicates during a stop
 
-Does a graceful stop alone store the same log twice? I sent one message per sequence from 0 through 3,999 at a target of 500 events per second for eight seconds. Each trial used a fresh index. I counted **sequences in the messages** separately from **Elasticsearch document IDs**.
+Does a graceful stop alone store the same log twice? I sent one message per sequence from 0 through 3,999 at a target of 500 events per second for eight seconds. Each trial used a fresh index. The **sequence in a message** identifies a send. The **Elasticsearch document ID** identifies a document within an index. Both earlier runs retained the stored sequences, so we could count occurrences of each one.
 
-Four controls with both receivers up and ten graceful stops all produced **4,000 documents from 4,000 messages**. The stop requests came 2.00 to 2.16 seconds after the start. In all ten stops Filebeat reported 4,130 output events and 130 failures. Each sequence appeared once in storage. We rechecked the sender and storage ledgers for eight stops. Only the summaries recorded at the time remain for the other two.
+In the [earlier stop trials](https://github.com/Munsik/engineering-notes/tree/7f1a678057224575c8d19ce1936b1246b50a519b/labs/replay/results), Filebeat recorded 4,000 acknowledgments in each run. Compare the [Filebeat output metrics](https://www.elastic.co/docs/reference/beats/filebeat/understand-filebeat-logs) with the stored documents.
+
+| Stop trial at 500 EPS | Output `total` / `failed` | Documents / distinct sequences | Sequences stored twice |
+| --- | ---: | ---: | ---: |
+| [Run 1](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/replay/results/udp-1-stop-500.json) | 4,130 / 130 | 4,000 / 4,000 | 0 |
+| [Run 2](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/replay/results/udp-2-stop-500.json) | 4,260 / 260 | 4,130 / 4,000 | 130 |
+
+Sequences 1,950–2,079 each appeared twice in the second run. The original document IDs and acknowledgment times by path are unavailable, so the timing of any retry remains unknown. The 260 failures measure neither missing IDs nor duplicates.
+
+A separate follow-up stored 4,000 documents from 4,000 messages in each of four controls and 10 graceful stops. Stop requests were scheduled 2.00 to 2.16 seconds after the start signal. All 10 stops recorded 4,130 for output `total` and 130 for `failed`, with no repeated sequences in storage. Eight stops have sender and storage ledgers. Only the original summaries remain for the other two.
 
 When can one sequence leave two documents? In a separate test, both receivers stayed up. I delayed only the acknowledgment of the first 130 events by five seconds. Filebeat waited three seconds. The first connection went to A and the next to B. Each condition ran twice, reversing order the second time.
 
@@ -394,7 +401,7 @@ When can one sequence leave two documents? In a separate test, both receivers st
 | Delayed reply, automatic IDs | 130 / 4,000 | 4,130 / 4,000 | 130 |
 | Delayed reply, stable IDs | 130 / 4,000 | 4,000 / 4,000 | 0 |
 
-In both delayed-acknowledgment runs, sequences 0–129 processed by A also reached B. With automatic IDs, each pair had identical Filebeat timestamps and payloads but different paths and document IDs. **The delayed acknowledgment triggered a retry, and each write got a new document ID.** Reusing a stable ID with the `index` action in the same regular index left one document per event. Both receivers still processed the retries.
+In both delayed trials with automatic IDs, sequences 0–129 appeared once on each path. The two documents for each sequence had identical Filebeat timestamps and payloads but different receivers and document IDs. With the same delay and stable IDs, the receivers still processed 4,130 events. Writing again with the `index` action in the same regular index left 4,000 documents. This comparison explains only the trials with an intentional delay.
 
 Gaps and repeats can coexist. Suppose you send 1, 2 and 3 once each, then find 1, 1 and 1 in storage. The totals match. Two sequences are missing (2 and 3), one sequence repeats (1), and it has two extra copies. Set aside any sequences outside the sender manifest for that run.
 
@@ -402,7 +409,9 @@ The stable key here was the entire 256-byte synthetic message, including its seq
 
 The older 8,000 EPS trials were separate. Of 64,000 sequences, 48,298 / 53,475 arrived with both targets up and 38,520 / 50,063 during a stop. The 40,120 / 51,663 stored documents in the stop trials included 1,600 sequences seen twice in each run. These results cannot establish behavior during a crash or persistent queue durability.
 
-[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
+In a [separate test](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis), we sent sequence 42 twice to the same ordinary index in Elasticsearch 9.6.0. Generated IDs left two documents. With a fixed ID, the second write updated the first document. The results matched on a fresh node. These writes bypassed the collectors, so they cannot explain the earlier duplicates.
+
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results) · [Key takeaway](#key-takeaway)
 
 ## Decision guide
 
@@ -411,14 +420,14 @@ The older 8,000 EPS trials were separate. Of 64,000 sequences, 48,298 / 53,475 a
 
 **Reconcile the sender manifest with stored sequences before stopping the next collector.**
 
-Ten graceful stops produced no repeated sequences. Delaying the first acknowledgment left two documents for each of 130 events with automatic IDs and one each with a stable key. After the queue drains, count sent sequence numbers missing from storage separately from those stored more than once. Pause the rollout and locate a replay source for gaps. For repeats alone, compare acknowledgment timing and document keys.
+One earlier trial delivered all 4,000 sequences but stored 130 twice. Ten subsequent graceful stops produced no duplicates. In a separate test, delaying a reply left two documents for each of 130 events with automatic IDs and one each with stable IDs. After the queue drains, count gaps and repeats separately. Find a replay source for gaps and compare acknowledgment timing and document keys for repeats. Pause the rollout if the sender manifest is missing or discrepancies remain unexplained.
 
 </aside>
 
 | Situation | Recommended setup |
 | --- | --- |
-| File logs, Agent → Elasticsearch | No extra redundancy needed. Keep logs longer than the collector's longest downtime |
-| Agent → Logstash | Two or more Logstash nodes + several hosts in the Agent output. Accept duplicates and remove them with 05 |
+| File logs, Agent → Elasticsearch | Verify that both the source logs and the read position survive until the backlog clears after restart |
+| Agent → Logstash | Two or more Logstash nodes + several hosts in the Agent output. [Reconcile duplicates](../05-count-reconciliation/) before choosing how to handle them |
 | Agent's output must change | For the same cluster, edit the existing output. If the destination changes and a new output must be assigned, plan for re-collection with a canary, `ignore_older` and a policy-by-policy rollout |
 | TCP syslog, HTTP push | L4 load balancing (VIP) + two or more receivers. Drain nodes before stopping them |
 | The processing layer must stop and change freely | Receiving Agents → Kafka → consuming Agents, all managed by Fleet. Logstash only for transformations ingest pipelines cannot do |

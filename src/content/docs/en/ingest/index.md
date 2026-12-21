@@ -1,7 +1,7 @@
 ---
 title: Ingest
 description: How to collect data reliably, in practical order from choosing a collector to gap-free architectures, UDP syslog, count reconciliation, flow dashboards, sizing and running Fleet at scale.
-translatedFrom: 182a1bac141011f3a3412ff0cd2eaecf8bf5bada
+translatedFrom: 17205c4929b0d09fabde969fdbccf9bfc224d0d2
 sidebar:
   label: Overview
   order: 0
@@ -40,7 +40,7 @@ After a collector restarts, when can you sign off on yesterday’s logs? Pick on
 | --- | --- | --- |
 | Do we really need Logstash? | Only when you need transformation, multiple outputs or a disk buffer. If you add it, add two or more nodes. | [01](01-choose-collector/) |
 | Can Logstash or Agent be clustered? | No. Build it with sender-side load balancing, L4 load balancing or Kafka. | [03](03-no-gap-ingest/) |
-| If Agent's output is switched to Logstash, do logs come in again? | Editing the existing output's settings does not re-collect. Registering a new output and assigning it to the policy creates a new registry and is likely to resend logs still on the source. | [03](03-no-gap-ingest/#when-changing-outputs-editing-and-replacing-are-different) |
+| If Agent's output is switched to Logstash, do logs come in again? | Check whether you edited the address of an existing output for the same cluster or assigned a new output. A new assignment can cause the agent to reread retained logs. | [03](03-no-gap-ingest/#when-changing-outputs-editing-and-replacing-are-different) |
 | Old logs came in again after Agent restarted | filestream identifies files by a hash of their first bytes. Changing fingerprint settings or the input `id` makes it read from the beginning. | [03](03-no-gap-ingest/#pattern-4-using-source-retention-as-a-buffer) |
 | Can documents in the failure store be reprocessed? | After fixing the cause, put them back with a pipeline that extracts the original and `_reindex`. In the lab, all 60 were restored. | [02](02-where-to-parse/#reprocessing-failed-documents) |
 | Can UDP syslog loss be brought to zero? | Not while any UDP segment remains. Switch to TCP close to the devices and measure drops on the remaining segment. | [04](04-syslog-udp/) |
