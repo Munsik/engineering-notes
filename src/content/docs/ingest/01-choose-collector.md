@@ -52,7 +52,7 @@ Agent는 [9.2부터 내장 Collector](https://www.elastic.co/docs/reference/flee
 
 보안 로그와 일반 로그를 서로 다른 클러스터로 보내려면 [Fleet의 integration별 출력](https://www.elastic.co/docs/reference/fleet/integration-level-outputs)을 먼저 확인하세요. [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 이 기능은 Enterprise에 포함되며 대상 클러스터의 구독 등급도 같아야 합니다. 이 설정은 정책마다 출력 하나를 선택합니다. 같은 이벤트를 양쪽에 복사하려면 Logstash의 다중 출력을 검토하세요.
 
-[Agent의 Logstash 출력](https://www.elastic.co/docs/reference/fleet/logstash-output)을 쓸 때는 integration의 ingest pipeline이 읽을 필드를 유지하세요. Kibana에서 [Logstash pipeline을 중앙 관리](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management)하려면 자체 관리형에서 Platinum 또는 Enterprise가 필요합니다.
+[Agent의 Logstash 출력](https://www.elastic.co/docs/reference/fleet/logstash-output)을 쓸 때는 integration의 ingest pipeline이 읽을 필드를 유지하세요. Kibana에서 [Logstash pipeline을 중앙 관리](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management)하는 기능은 자체 관리형 구독표의 Platinum과 Enterprise에 포함됩니다. 판매가 종료된 Gold도 표에 포함되므로 기존 계약을 확인하세요.
 
 ## 데이터 소스별 권장 경로
 
@@ -126,9 +126,9 @@ flowchart TD
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**버퍼에 도달하기 전에 사라진 이벤트는 뒤쪽 버퍼로 복구할 수 없습니다.**
+**송신 단계에서 잃은 이벤트를 복구하려면 원본이나 재전송할 사본이 필요합니다.**
 
-수집 담당자는 원본을 지우기 전에 같은 시간대의 송신 순번과 저장된 순번을 대조하세요. 두 건을 받았어도 a가 두 번이면 b가 빠진 셈입니다. 원본에서 b를 다시 보내고 누락과 중복을 모두 해소한 뒤 수집을 완료로 처리하세요. 다시 읽을 사본이 없으면 누락으로 기록하고 버퍼를 어디에 둘지 재검토하세요.
+중간 버퍼는 도착한 이벤트만 보관합니다. a를 두 번 받고 b를 받지 못했다면 버퍼를 늘려도 b는 돌아오지 않습니다. 수집 담당자는 같은 시간대의 송신 순번과 저장된 순번을 대조하세요. b를 다시 보내고 a의 중복을 해소한 뒤 완료로 처리하세요. 사본이 없으면 누락으로 기록하고 원본 보관 기간과 버퍼 위치를 조정하세요.
 
 </aside>
 
