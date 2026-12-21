@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, trace agents and evaluate retrieval, context and answers.
-translatedFrom: da22bbc7f203e52a4b9a6dc21c16995be9f679e9
+translatedFrom: d1f7bb19e59caeaf51978ed3d9bd9c6ec9fa372b
 sidebar:
   label: Overview
   order: 0
@@ -30,7 +30,7 @@ Does the faster query still find the documents you need? Start with one question
 | 02 | [Query DSL](02-query-dsl/) | Check required and excluded IDs, set the minimum number of `should` matches and interpret cache statistics |
 | 03 | [ES\|QL](03-esql/) | Checking document IDs before comparing filter placement, plans, aggregates and timing |
 | 04 | [Korean analyzer](04-korean-analysis/) | How an analyzer is built, Nori's `decompound_mode` and part-of-speech filter, the default stoptags trap, why a user dictionary change needs a reindex and how to roll it out, a recommended setup |
-| 05 | [Synonyms API](05-synonyms/) | Splitting work between the dictionary and synonyms, search-time `synonym_graph`, when rules silently drop out or an index goes RED with Nori, a change procedure that goes through a validation index |
+| 05 | [Synonyms API](05-synonyms/) | Check Nori tokens and required hits for each query, then look for missing rules after restoring a synonym set |
 | 06 | [RAG retrieval layer](06-retrieval-layer/) | Document prep, chunk boundaries and size, Jina models on EIS and dimensions, combining lexical and semantic with rrf and linear, rerankers, measurements on Korean documents and the order to proceed |
 | 07 | [LLM context assembly](07-context-assembly/) | How much to pass and in what unit, sources and dates, enforcing permissions at search time with DLS, permissions and retries of agent tools, logs that tell you which step failed |
 | 08 | [Model dependency](08-model-dependency/) | Decide when to switch models or roll back by checking the rank of required sections |

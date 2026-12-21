@@ -1,7 +1,7 @@
 ---
 title: Anomaly Detection in Production
 description: The decisions needed to run Elasticsearch ML anomaly detection in production, in order from job design to reading results, handling noise and day-to-day operations.
-translatedFrom: 17d564e877bbe10d46ad1cbc438155fe7d180c2a
+translatedFrom: d1f7bb19e59caeaf51978ed3d9bd9c6ec9fa372b
 sidebar:
   label: Overview
   order: 0
@@ -28,7 +28,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | 02 | [Bucket span and data preparation](02-bucket-span-and-data/) | Decide whether to test a shorter span or a longer query delay when a spike goes missing |
 | 03 | [Memory and scale](03-memory-and-scale/) | Use distinct host counts to estimate memory, then check job stats and assignment before changing limits |
 | 04 | Comparing initial and current scores for the same record, checking interim results and reading jobs with multiple detectors | Bucket / record / influencer scores, how scores are calculated and renormalized, reading jobs with several detectors |
-| 05 | [Noise and exceptions](05-noise-and-exceptions/) | Compare incident logs and final scores before and after a batch host rule or a calendar event |
+| 05 | [Noise and exceptions](05-noise-and-exceptions/) | Scope an exception to the batch server and check the order server’s final record during simultaneous spikes |
 | 06 | [Operations checklist](06-operations/) | Trace a missing alert from source records through finalized buckets and rule executions |
 | 07 | [12 practical scenarios](07-scenarios/) | Detector layouts and noise handling in Elastic's prebuilt jobs |
 | 08 | [Hands-on lab](08-hands-on-lab/) | Building three jobs and one advanced job on Kibana sample data and comparing them |
