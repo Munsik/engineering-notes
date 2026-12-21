@@ -1,7 +1,7 @@
 ---
 title: "Korean search in Elasticsearch with Nori and user dictionaries"
 description: "Use _analyze to inspect compounds and prefixes. After an index-time dictionary change, reindex existing documents to replace their stored tokens."
-translatedFrom: 216afbde3bc37351d1432b83e1af8e04d63a650b
+translatedFrom: ec3af3eb98f9574c0689f41ef5b6bbb62841d64a
 sidebar:
   label: 04. Korean analyzer
   order: 4
@@ -82,6 +82,8 @@ POST _analyze
 ```
 
 [In two local 9.6.0 Basic runs](https://github.com/Munsik/engineering-notes/tree/8a613d0c803ce6225110dd9a980a1715031deb5e/labs/editorial-103/field-visibility), we indexed three titles and ran a `match` query for 도시 (city). With `standard`, the query found 도시 and 도시,교통 but missed 도시를. The comma separated the words, while the particle 를 stayed attached. With `nori`, 도시를 yielded 도시, so all three titles matched. Decide which document IDs should match in your own catalog before choosing how to handle particles.
+
+If only new documents match, see the [Key takeaway](#key-takeaway) for when to reindex.
 
 ## How decompound_mode changes search
 
@@ -197,7 +199,7 @@ How the file is placed depends on the deployment type.
 - **ECH**: Dictionary files are uploaded as a bundle extension. The official documentation warns that if a bundle referenced by a mapping is removed during an upgrade, new nodes cannot recover the cluster state, even when the referencing index is empty and unused ([Upload custom plugins and bundles](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles)).
 - A word that appears twice in the dictionary causes an error by default. With `lenient: true`, duplicates are ignored.
 
-When moving rules to a file, check the archive size and the cost of updating settings. The Hosted guide above lists an extension file limit of 8 GB for Platinum and Enterprise and 20 MB for other subscriptions.
+On Hosted, first check whether Nori is listed for your version. We installed Nori on self-managed 9.6.0 Basic for the three-title test. Hosted has [different requirements for custom plugins and dictionary bundles](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/add-plugins-extensions). Uploading a custom plugin requires Gold, Platinum, or Enterprise. All tiers, including Standard, support dictionary bundles. The upload guide above limits archives to 8 GB on Platinum and Enterprise and 20 MB on other tiers.
 
 ## What happens when the user dictionary changes
 
@@ -389,9 +391,9 @@ For 가곡역, the Nori tokenizer alone emitted 가곡역 in `none` mode, 가곡
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Inspect index and query tokens for the same Korean compound.**
+**Compare the tokens produced at index time and search time for the same Korean compound.**
 
-Changing the indexing dictionary leaves stored tokens intact. If only new documents match, compare the old and new tokens alongside the missing IDs. Reindex if the old tokens explain the omission, then rerun the phrase query to verify recovery. If the tokens agree, check the query conditions first.
+A dictionary change leaves older documents indexed under their original tokens. For a missing ID, check whether those tokens still match the query. If the change broke the match, as it did for 오픈서치, reindex and verify that the same phrase finds that ID again. If the tokens already match, defer reindexing and inspect the query conditions.
 
 </aside>
 
