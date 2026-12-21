@@ -229,3 +229,7 @@ ingest/04-syslog-udp.md	review	labs/editorial-103/udp-and-cutover/udp1.json	7718
 ingest/04-syslog-udp.md	review	labs/editorial-103/udp-and-cutover/udp2.json	7718abae8c1f2081a7f6dd7d3ae8150034641787	f53b7a6aec588e4e69c37932dd3c492ce88d5409	object	3	kernel,python,conditions
 change/10-data-migration.md	review	labs/editorial-103/udp-and-cutover/run1.json	7718abae8c1f2081a7f6dd7d3ae8150034641787	c8b585f53c5aec16fc70c5d4c229e23449bd8939	object	6	input,run,image,platform,python,calls
 change/10-data-migration.md	review	labs/editorial-103/udp-and-cutover/run2.json	7718abae8c1f2081a7f6dd7d3ae8150034641787	bd30133f252de3956a643d7c5ebd41342f4fb673	object	6	input,run,image,platform,python,calls
+ingest/05-count-reconciliation.md	review	labs/editorial-103/ids-and-source/udp1.json	3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b	def23422b90e8d7678e24a63163b18cd07be77d0	object	3	python,machine,cases
+ingest/05-count-reconciliation.md	review	labs/editorial-103/ids-and-source/udp2.json	3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b	b3a7016a7e54c132d58b450a6e1902b7503d7d74	object	3	python,machine,cases
+data/03-storage-footprint.md	review	labs/editorial-103/ids-and-source/run1.json	3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b	5de4ab43a97ad7482d550faa6e8f268168d3b528	object	6	input,run,image,platform,python,calls
+data/03-storage-footprint.md	review	labs/editorial-103/ids-and-source/run2.json	3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b	52418f8af356ad576f77a07712b96d36f9070838	object	6	input,run,image,platform,python,calls

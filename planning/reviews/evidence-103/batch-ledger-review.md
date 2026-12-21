@@ -1,0 +1,35 @@
+# 수집 05 · 마감 전에 송신 성공 ID를 확인하는 이유
+
+2026-12-21 KST. 872c6d014c6a0d01fc6d95920f3ee5216548f26a에서 [한국어](../../../src/content/docs/ingest/05-count-reconciliation.md)와 [영어](../../../src/content/docs/en/ingest/05-count-reconciliation.md)의 기준 해시가 이전 [편별 근거](batch-ingest-review.md)와 맞았다. 기존 실험과 이번 검산을 구분했다.
+
+## 개정 범위
+
+- V02 ingest/05-count-reconciliation.md 일일 마감 담당자가 재처리할 ID를 정한다. 편집 전에 양끝 순번으로 성공 목록을 복원할 수 있는지, 같은 오류 건수에서 누락 ID가 달라지는지, 재처리 후 무엇을 확인해야 하는지를 물었다. 04의 수신 경로 기록만으로는 복구 대상을 고를 수 없다. 기존 05에 성공 목록이 빠진 반례를 넣고 처리량 비교와 알림 설정은 분리했다. 과거 실험의 사전 계획은 확인하지 못했다.
+- V03 ingest/05-count-reconciliation.md [수집 기획](../../collections/02-ingest.md) 2-5와 [한국어](../../../src/content/docs/ingest/index.md)·[영어](../../../src/content/docs/en/ingest/index.md) 첫 질문, 표, FAQ를 대조했다. 장애 뒤 마감 가능 여부에서 출발해 04 경로 기록과 05 누락·중복·복구 목록을 남기고 06에서 지연 관측과 재조회 시각을 정한다. 한영 모두 같은 주제의 기존 대표 글을 유지했다.
+- V06 ingest/05-count-reconciliation.md 마감 시점에 송신 성공 ID와 저장 ID의 교집합 크기를 성공 ID 수로 나눈다. 성공 0건이나 식별 불가 상태에서 비율을 확정하지 않는다. 두 오류 사례가 모두 3/4여도 누락 ID는 다르다. 실제 재처리 성공 여부와 5번 중복 원인은 미확인이다. 저장 뒤 검색 가능성도 별도다. 기존 엄격한 파싱 사례에서는 6건 중 4건만 복구했고 2건은 미복구다. 문서 수가 그대로여도 409 발생 횟수는 알 수 없다.
+- V10 ingest/05-count-reconciliation.md 편집 뒤 마감 책임자의 “4건씩 맞으니 종료하자”는 주장을 5번의 초과 사본으로 반박했다. 시니어 운영자가 양끝과 오류 수만으로 복구하자고 제안해 성공 ID를 가렸다. 두 경우가 같은 요약이라 실패와 누락을 바꿔 처리할 위험이 있다. 중복을 제거해도 어느 ID가 송신에 실패했는지는 남지 않는다. 성공 기록을 복원해도 마감 시각이나 저장 조회가 불완전하면 다시 보류한다. 늦게 들어온 ID는 재조회 뒤 복구 후보에서 뺀다. 두 반론은 편집상 검토다. 실제 독자 반응으로 세지 않는다.
+
+## 수치와 근거
+
+- [송신기](../../../labs/ingest/_sender/send.py)의 순번 증가와 요약 경로를 확인했다. Python 3.15.0에서 시계와 소켓을 대체한 두 독립 프로세스에 순번 1–5와 고정 목록 1, 3, 5, 5를 적용했다. 오류 없음은 3/5, 2번 오류는 3/4에 4번 누락, 4번 오류는 3/4에 2번 누락이다. 초과 1건은 모두 같았고 출력 편차는 0이었다. 송신 성공은 호출이 정상 반환했다는 뜻이다. 저장 목록은 합성이며 실제 수신·색인 기록으로 간주하지 않았다.
+- [재검산 코드](../../../labs/editorial-103/recheck_ingest.py)를 두 번 실행해 [기존 출력](batch-ingest-recheck.txt)을 대조했다. 이전 로컬 9.6.0 단일 노드의 각 회차 55개 및 32개 요청과 [ECH 9.6.0 원본](../../../labs/repeat-96/ech-sequence.json)의 두 회차를 재검산했다. 양끝 누락 사례는 저장 10건, 고유 8개, 4번 초과 2건, 송신 범위 누락 1·10번, 관측 범위 누락 0건이다. 기존 UDP 중지 시험은 각 64,000건에 [1회](../../../labs/controlled/results/path-1-stop-256.json) 294건, [2회](../../../labs/controlled/results/path-2-stop-256.json) 12,294건 누락이었다. 2회 저장 건수만 빼면 10,694건으로 초과 1,600건만큼 과소계상한다. 재검산 출력은 동일했고 원시험의 편차는 남는다.
+- 2026-12-21에 [ES|QL STATS](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by)의 BY 그룹 기준, [Filebeat](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication)의 How can I avoid duplicates?와 Logstash pipeline example에서 확인 응답 누락에 따른 재전송 가능성 및 ID 전달을 대조했다. 이 설명으로 합성 5번의 원인을 특정할 수 없다. [Logstash 출력](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch) Retry policy에서 문서별 400·404의 DLQ 조건과 409 경고 후 폐기를 구별했다.
+- 같은 날 [릴리스 노트](https://www.elastic.co/docs/release-notes/elasticsearch)의 9.1 실패 문서 전환과 [Failure redirection](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)의 활성화 조건, [ignore_malformed](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-malformed)의 정수 필드 예와 객체 제한을 재확인했다. [구독표](https://www.elastic.co/subscriptions)의 Kibana alerting and actions 항목과 기존 C07 근거를 대조했다. 실습의 trial 사용으로 계약별 알림 채널 권한을 판단하지 않는다.
+
+## 편집 검토
+
+C26은 기존 순번 대조에 송신 성공 목록이 없을 때의 보류 조건을 추가했다. 핵심 판단 단독으로도 두 언어 모두 4번 중복이 가린 양끝 누락, 수집 담당자의 마감 시각 대조, 재처리 뒤 1–10 전수 확인과 초과분 기록을 알 수 있다. 도입과 두 사례에서 같은 글의 단일 핵심 판단으로 연결한다. 아래 재심에서 독해 결과를 별도로 다뤘다.
+
+C06·08은 배포별 상태와 Agent 통합별 제공 조건, C12·13은 동일 장애에서 fingerprint 비용·재시도 비교와 잘못된 날짜 경로 및 과거 ECH 요청 원본, C21·42–44는 Kafka 뒤 ID 재생성과 전체 문장·렌더링 링크 확인을 남긴다. 새 반례는 이 공백을 채우지 않는다. 최종 승인 보류.
+
+## 통합 재심 · 2026-12-21
+
+[추가 시험](../../../labs/editorial-103/ids-and-source/README.ko.md) [3b2e86b](https://github.com/Munsik/engineering-notes/commit/3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b) · [출처별 버전과 해시](batch-ledger-sources.tsv) · 초안 [6472571](https://github.com/Munsik/engineering-notes/commit/647257142bb85c2705815601156afab034383b53) / [92a761c](https://github.com/Munsik/engineering-notes/commit/92a761c5d009381bead29c6b0faf1b40e09d2f33) · 재심 [172e6e0](https://github.com/Munsik/engineering-notes/commit/172e6e08ef64e2a2688d7366a346318adce64c4a) / [4029f3b](https://github.com/Munsik/engineering-notes/commit/4029f3bd65c98fc92103973f7b4128663fbe73a1)
+
+실제 UDP 루프백의 정상 대조에서는 5건을 모두 보냈고 받았다. 과대 메시지를 2번과 4번에 각각 적용하면 매번 4건을 받고 나머지 한 건은 송신 단계에서 실패했다. 두 회차 모두 오류 번호는 90이었다. 이 조건에서는 정상 대조에 누락·중복을 넣지 않았으므로 위의 고정 목록 모의 대조와 다르다. 오류 사례에서만 저장을 모의로 바꿨다. 3/4에서 빠진 성공 ID를 추가하면 5건 중 고유 4건으로 돌아오지만 초과 1건은 남는다. 송신 실패 한 건은 별도로 추적해야 한다.
+
+첫 발췌 문항 6개는 기호가 일치했으나 한국어 두 번째 설명은 저장 비율만 언급했다. 첫 단답은 총건수가 같을 때 순번을 대조할지에 대해 한국어 N, 영어 Y였고 근거를 요청하면 모두 Y였다. 총계가 같아도 순번으로 확인할 이유를 앞에 두고 실패 시점에 따라 재조회할 순번이 달라진다고 밝혔다. 재심에서도 근거 포함 응답은 양쪽 모두 Y였으나 단답은 두 언어가 모두 N이었다. 영문 자유 응답은 사례의 1·10번을 그대로 복구 대상으로 읽을 여지도 남겼다. C26을 계속 보류한다.
+
+[첫 응답](batch-ledger-first.jsonl)과 [재심 발췌 응답](batch-ledger-reader.jsonl)을 구분한다. [질문과 판단 근거](section-questions.tsv)의 재심 답 기호는 6/6건이 일치했다. [자유 응답](../../../labs/editorial-103/reader/after.jsonl), [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl), [이유 포함](../../../labs/editorial-103/reader/transfer/explain.jsonl)을 별도로 대조했다. 같은 모델로 같은 질문을 검토한 결과다. 실제 초독자 시험과 새로운 독립 표본은 미확인이다.
+
+2024~2026년 관련 연구를 검색했으나 이 예제와 설정·분모가 맞는 독립 연구로 효과를 확인하지 못했다. 공급사 자료와 실험의 한계를 유지한다. 로컬 빌드에서 양 언어의 320px와 1,280px 본문, 표, 핵심 판단 이동과 언어 전환을 확인했다. 해당 본문에 예측·초기화 위젯은 없다. 외부 실습과 실사이트는 미확인이다. V02·03·06·10만 위 근거 범위에서 대조했다. 최종 승인은 보류한다.

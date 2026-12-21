@@ -1402,3 +1402,6 @@ id	url	resolved	response_sha256	extracted_characters
 1401	https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-datehistogram-aggregation		fa981d4a50036662cad9a61e50fdba0332d0fbf3b8cc8f40f35e0ab8d6f298b2	21697
 1402	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/remote.py	8261b4abce6278db30227b168e53723195e7247f:labs/repeat-96/remote.py	68a2f2156ef04c2a822d2659038936631c080b79f4bfd4c3afd383ba71fe3ed2	3017
 1403	https://www.elastic.co/docs/manage-data/data-store/aliases		c39087ca40d272777bf66793b6250be493e5e736fa9302d0c7b18b8b078af783	8074
+1404	https://github.com/Munsik/engineering-notes/tree/3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b/labs/editorial-103/ids-and-source	3b2e86b36a6b2c281aa28abbcb77e6cdf39aa63b:labs/editorial-103/ids-and-source/README.md	d2e1caf6a3fa8c6438499c6aab46cb87ffbcdac0cbfae17170807e8d316f282e	2142
+1405	https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.5.5/logsdb_hicard_ech-9.5.5.json	8261b4abce6278db30227b168e53723195e7247f:labs/data/storage-footprint/results/9.5.5/logsdb_hicard_ech-9.5.5.json	ac28a805b5e4a6fd30ba17fa57a4bc43a2ef42da983b53d2642c0db5db4c58df	795
+1406	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-component-template		9bce046045b78ff6390fa09b39ac0c047e1457ec36c2b6183f7d41cbad373a0d	215046

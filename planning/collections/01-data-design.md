@@ -35,6 +35,8 @@
 
 ## 1-3. 로그 저장 용량은 무엇과 비교해 몇 % 줄어드는가
 
+2026-12-21 [개정 검토](../reviews/evidence-103/batch-footprint-review.md). 현재 codec을 기준으로 절감률을 다시 계산하고 원문을 읽는 프로그램의 결과를 비교한다. 단일 필드의 보존을 전체 문서로 확대하지 않는다. 고카디널리티 두 회차는 CPU 시간의 순서가 달라 운영 비용 판단을 보류했다.
+
 상태: `발행` (2026-11-26)
 파일: `data/03-storage-footprint.md`, `labs/data/storage-footprint/`
 

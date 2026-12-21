@@ -2,7 +2,9 @@
 
 [English](README.md) · [실행 전 판정 기준](plan.ko.md)
 
-저장소 루트에서 Python 3.10 이상과 미리 받아 둔 Docker 이미지 두 개를 사용한다. 첫 명령은 원본의 오프라인 검산이다. 나머지는 새 결과를 원본과 분리해 저장한다. 매 회차 외부 네트워크를 끈 새 컨테이너를 사용한다. 두 회차에서 합성 순번과 필드값을 같게 했다. 생성 시각, 포트와 클러스터 식별자는 달라질 수 있다.```sh
+저장소 루트에서 Python 3.10 이상과 미리 받아 둔 Docker 이미지 두 개를 사용한다. 첫 명령은 원본의 오프라인 검산이다. 나머지는 새 결과를 원본과 분리해 저장한다. 매 회차 외부 네트워크를 끈 새 컨테이너를 사용한다. 두 회차에서 합성 순번과 필드값을 같게 했다. 생성 시각, 포트와 클러스터 식별자는 달라질 수 있다.
+
+```sh
 python3 -B labs/editorial-103/ids-and-source/verify.py
 python3 -B labs/editorial-103/ids-and-source/trial.py --capture > es-new.jsonl
 for n in 1 2; do

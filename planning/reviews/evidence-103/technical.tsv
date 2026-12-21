@@ -17,7 +17,7 @@ change/10-data-migration.md	labs/repeat-96/README.md	labs/repeat-96/ech-migratio
 change/11-upgrade-95-96.md	labs/change/upgrade-95-96/README.md	labs/change/upgrade-95-96/results	폐기 경고와 새 버전의 호환성을 구분한다. 9.5.7과 9.6.0의 생성 결과와 기존 상태를 따로 확인한다.
 data/01-segments.md	labs/data/segment-order/README.ko.md	labs/data/segments-and-merge/results/raw.json	두 번 모두 flush만 하면 커밋된 세그먼트 1개에 검색 0건이었다. 과거 샤드 합계로 세그먼트별 삭제 비율을 추정할 수 없어 02의 교차 인용도 정정했다.
 data/02-merge-and-force-merge.md	labs/data/merge-targets/README.ko.md	labs/data/segments-and-merge/results/raw.json	두 번 모두 목표별 세그먼트와 파일 목록이 달라졌지만 직후 기본 샤드 크기는 같았다. 기존 2.96배와 2.46배는 다른 인덱스 표본이다. kNN 응답은 집계까지만 남았다.
-data/03-storage-footprint.md	labs/data/storage-footprint/README.md	labs/data/storage-footprint/results/9.6.0/summary.csv	구성별 저장 바이트를 같은 원본 분모로 다시 계산했다. 필드 수와 긴 메시지에 따라 절감 폭이 달라진다.
+data/03-storage-footprint.md	labs/data/storage-footprint/README.md	labs/data/storage-footprint/results/9.6.0/summary.csv	고카디널리티에서 CPU 시간 순위는 두 회차에 뒤집혔다. 현재 압축 조건을 분모로 삼고 복원한 배열에서 소비자 결과가 달라지면 전환을 미룬다.
 data/04-shards-and-bulk.md	labs/data/shards-and-bulk/README.md	labs/editorial-103/ech/crossover.json	단일 노드의 shard 3 문서 148,993/200,000과 누적 시간 5,299/7,119 ms를 확인했다. 같은 계정의 별칭 조회 2건으로 사용자 권한을 판정하지 않는다.
 data/05-tiers-and-retention.md	labs/data/tiers-and-retention/README.md	labs/data/tiers-and-retention/results/latency_ech_s3.jsonl	최초 조회와 반복 조회를 분리한다. 보존 기간은 삭제 가능 시점이며 실제 삭제 시각의 약속이 아니다.
 data/06-mappings-and-fields.md	labs/data/mappings-and-fields/README.md	labs/replay/results/mapping.json	필드 수와 고유값 수의 영향을 분리했다. 하나의 필드로 합칠 때 잃는 쿼리 동작을 확인한다.
@@ -29,7 +29,7 @@ ingest/01-choose-collector.md	labs/field-validation/README.md	labs/field-validat
 ingest/02-where-to-parse.md	labs/editorial-103/README.md	labs/editorial-103/boundaries	파이프라인 처리와 매핑 단계 실패를 분리한다. 응답 상태만 보지 않고 대상과 실패 저장소를 확인한다.
 ingest/03-no-gap-ingest.md	labs/editorial-103/delivery/README.md	labs/editorial-103/delivery	500 EPS 중지 두 회차 모두 고유 순번과 ACK가 4,000이지만 저장은 4,000건과 4,130건이다. 재시도 시점과 원인은 미확인이다.
 ingest/04-syslog-udp.md	labs/editorial-103/udp/README.md	labs/editorial-103/udp	저장 고유 순번과 송신 성공 수로 계산한 중지 두 회차 누락률 차이는 18.0359375%p다. 특정 소켓의 드롭을 계측한 별도 시험과 분리했다.
-ingest/05-count-reconciliation.md	labs/editorial-103/README.md	labs/editorial-103/reconciliation	UDP 두 기록의 순손실은 294와 10,694건이지만 누락 ID는 294와 12,294건이다. 후자의 초과 복사본 1,600건을 분리했다. 송신 오류가 있으면 성공한 ID 목록부터 확인한다.
+ingest/05-count-reconciliation.md	labs/editorial-103/README.md	labs/editorial-103/reconciliation	송신 오류로 순번이 비어도 다음 순번으로 진행한다. 같은 저장 목록과 송신 성공 4건에서 재처리할 성공 ID가 4 또는 2로 갈렸다. 성공 목록이 없으면 판단을 미룬다.
 ingest/06-flow-dashboard.md	labs/ops-checks/README.md	labs/ops-checks/results/counter1.json	중단 두 회차의 수신 대비 ACK는 같지만 송신 대비 고유 저장 비율 차이는 18.04%p다. 하루보다 오래된 소스와 무기록 대상은 P7만으로 확인할 수 없다.
 ingest/07-collector-sizing.md	labs/field-validation/README.md	labs/field-validation/report.py	같은 이벤트 수에서 CPU 시간을 비교한다. 한 호스트의 표본으로 목표 처리량이나 보장 용량을 정하지 않는다.
 ingest/08-fleet-at-scale.md	labs/field-validation/README.md	labs/field-validation/rollout.json	정책 반영과 실제 데이터 도착을 구분했다. 컨테이너 정책 시험을 바이너리 복구 실적으로 사용하지 않는다.

@@ -312,6 +312,8 @@
 
 ## 2-5. 수집 누락이 없다는 것을 어떻게 확인하는가
 
+2026-12-21 [개정 검토](../reviews/evidence-103/batch-ledger-review.md). 마감 때 송신에 실패한 ID와 성공했지만 저장되지 않은 ID를 분리한다. 저장 건수가 같아도 성공 목록이 없으면 재처리 대상과 수집률을 확정할 수 없다. 06에서 재조회 시각을 정한다.
+
 상태: `발행` (2026-11-26, lab 9.5.5 확인) (신규)
 예정 파일: `ingest/05-count-reconciliation.md`, `labs/ingest/reconciliation/`
 

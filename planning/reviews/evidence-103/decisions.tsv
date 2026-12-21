@@ -250,3 +250,9 @@ change/10-data-migration.md	C05	E	batch-move-review.md · 기획 4-10의 복원 
 change/10-data-migration.md	C07	E	batch-move-review.md · 자체 관리형 구독표 3쪽에서 archive 및 searchable snapshots의 Enterprise 조건을 확인했다.
 change/10-data-migration.md	C47	E	batch-move-review.md · 충돌 처리와 전환 순서를 두 언어에서 대조하고 번역투와 em dash를 점검했다.
 change/10-data-migration.md	C06,C08,C13,C21,C42,C43,C44,C45	P	batch-move-review.md · Hosted 9.5.5 응답 원본, OpenSearch 연동, 배포별 기능과 기본값, 모든 인용과 수치의 전수 재심이 남는다.
+ingest/05-count-reconciliation.md	C06,C08,C12,C13,C21,C42,C43,C44	P	batch-ledger-review.md · 배포별 지표, fingerprint 비용과 재시도, 과거 요청 원본과 ID 재생성, 인용 전체의 재심이 남는다.
+ingest/05-count-reconciliation.md	C26	P	batch-ledger-review.md · 성공 목록 미확인 시 보류를 명시했으나 총건수 일치 사례의 단답과 근거 포함 응답이 양쪽에서 달라 재심을 유지한다.
+data/03-storage-footprint.md	C05	E	batch-footprint-review.md · 기획 1-3의 logsdb 적용·설정·구독, columnar, 원문 구조와 디스크 추정 범위를 출처별로 대조했다.
+data/03-storage-footprint.md	C47	E	batch-footprint-review.md · 현재 설정을 분모로 쓰는 이유와 프로그램이 전환을 보류할 조건을 양쪽에서 다시 쓰고 문체와 em dash를 대조했다.
+data/03-storage-footprint.md	C06,C08,C13,C21,C42,C43,C44	P	batch-footprint-review.md · Basic과 개별 생성 요청 원본, Hosted 9.6, 지연 표본, 배포별 기본값과 인용 전수 재심이 남는다.
+data/03-storage-footprint.md	C26	P	batch-footprint-review.md · 배열 순서가 프로그램에 미친 영향을 첫 문장에 넣었으나 영어 단답과 근거 포함 응답이 달라 다시 연다.
