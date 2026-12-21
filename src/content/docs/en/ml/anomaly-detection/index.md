@@ -1,7 +1,7 @@
 ---
 title: Anomaly Detection in Production
 description: The decisions needed to run Elasticsearch ML anomaly detection in production, in order from job design to reading results, handling noise and day-to-day operations.
-translatedFrom: 5dc44b229c328df4de915498c93b91fc1462c67c
+translatedFrom: 9f881d21d3df9de6a2dc61b1cad4e414a6340392
 sidebar:
   label: Overview
   order: 0
@@ -43,7 +43,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | Should I use anomaly detection instead of threshold alerts? | If the normal range can be stated as a number, or a regulation requires a fixed threshold, a threshold rule is better. Anomaly detection fits when normal values change by time of day, when there are too many entities, or when you cannot define in advance what is abnormal. Many setups use both. | [01](01-job-design/#when-anomaly-detection-is-the-right-tool) |
 | One detector or several? | Metrics that look at the same data at the same bucket span and are investigated with the same entities and influencers can share one job. If any of bucket span, datafeed, aggregation, forecast or alert policy has to differ, split the jobs. | [01](01-job-design/#one-detector-or-several) |
 | How is an advanced job different from a multi-metric job? | Both can have several detectors. The multi-metric wizard applies one split field to every detector the same way, while the advanced wizard sets `by`, `over` and `partition` per detector. | [01](01-job-design/#job-types-and-wizards) |
-| How do `partition`, `by` and `over` differ? | `partition` gives each value a completely separate baseline, `by` compares each value with its own history, and `over` compares an entity with other entities at the same time (population). | [01](01-job-design/#partition-by-over) |
+| How do `partition`, `by` and `over` differ? | `partition` gives each value a completely separate baseline, `by` compares each value with its own history, and `over` compares each entity with the population’s typical behavior learned over time. | [01](01-job-design/#partition-by-over) |
 | What are bucket, record and influencer scores? | A bucket score summarizes the whole job for that time period, a record score is the anomaly for one detector and entity, and an influencer score is an entity's contribution across detectors. All three range from 0 to 100. | [04](04-reading-results/) |
 | Was yesterday’s response a mistake if the score is lower today? | Match the job, detector, time and entity. Check the score and rule settings saved at the time. If those records are missing, leave the decision open. | [04](04-reading-results/) |
 | What if noise gets mixed in? | Sort out the cause first. Leaving data out in the datafeed query, removing only results with a custom rule, and keeping values out of model training are different fixes. | [05](05-noise-and-exceptions/) |

@@ -1,7 +1,7 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
 description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
-translatedFrom: 6b4de670777ef9eb4168638a847b4b5bd3b0f64e
+translatedFrom: 9f881d21d3df9de6a2dc61b1cad4e414a6340392
 sidebar:
   label: 01. Job design
   order: 1
@@ -10,7 +10,7 @@ sidebar:
 A user’s download count jumps. Are you looking for someone who downloads more than their peers or more than they usually do? Those questions use the same logs but require different baselines in an anomaly detection job.
 
 :::note[Scope]
-For Elasticsearch and Kibana 9.x. I rechecked job creation, update options and influencer selection on December 20, 2026.
+This guide covers job design in Elasticsearch and Kibana 9.x. I checked the job settings and forecast restrictions on December 21, 2026. The tests used Elastic Cloud Hosted 9.6.0 for anomaly records and a local Elasticsearch 9.6.0 trial for forecasts.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
@@ -23,13 +23,12 @@ The matrices list machine learning anomaly detection under Platinum and Enterpri
 
 The official documentation lists three conditions for data that suits anomaly detection. It should be time series data, it should be a key indicator of how a system or business is doing, and ideally it lives in Elasticsearch so a datafeed can read it in real time ([Getting started](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)).
 
-One more question is worth asking: could a fixed threshold rule or an SLO solve the same problem more simply?
-The table below is not from the documentation. It is the guide I use in the field.
+Check whether a fixed threshold rule or an SLO would solve the same problem more simply.
 
 | Situation | Better fit | Why |
 | --- | --- | --- |
-| The normal range can be stated as a number (disk usage over 90%, certificate expiring in 7 days) | Threshold rule | With a clear threshold there is nothing to learn, and it is easy to explain why the alert fired. |
-| A regulation or contract defines the threshold | Threshold rule | Audits and reports ask "what rule did you detect this with?", and the answer has to be a fixed value. An anomaly score is relative to the anomalies the job has seen so far, so it does not fit this purpose ([04](../04-reading-results/#how-scores-are-set)). |
+| You can specify the alert threshold (e.g., disk usage at or above 90%, certificate expiring in 7 days) | Threshold rule | With a clear threshold there is nothing to learn, and it is easy to explain why the alert fired. |
+| A contract or regulation specifies a threshold | Threshold rule | Compare the observation directly with that threshold. The [anomaly score](../04-reading-results/#how-scores-are-set) depends on past anomalies and cannot tell you whether the threshold was crossed. |
 | You want to manage user-facing targets (availability, response time) | SLO | Judge by how fast the error budget is being used up against the target (burn rate). |
 | Normal values change by hour and weekday, so no fixed value works | Anomaly detection | It learns periodicity on its own. |
 | There are too many entities for people to set a threshold for each (hundreds of hosts, equipment, users) | Anomaly detection | `partition` models each entity, `over` compares each entity with the population. |
@@ -49,8 +48,8 @@ You decide what to look at and at what granularity. Finding periodicity and adap
 
 | Component | What it does | Worth knowing |
 | --- | --- | --- |
-| datafeed | Reads data from Elasticsearch and passes it to the job. Settings such as `query`, `frequency`, `query_delay` and `aggregations` live here. | A job has exactly one datafeed. It is also where you filter out data you do not want analyzed. |
-| bucket span | The time interval used to summarize and model the data. The default is `5m`, and values between 5 minutes and 1 hour are typical. | Values that divide an hour or a day cleanly work best. It cannot change after the job is created. |
+| Datafeed | Reads data from Elasticsearch for a job. Use `query` to select events and set `frequency`, `query_delay` and `aggregations` here. | A job can have [at most one datafeed](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed). |
+| Bucket span | The time interval used to summarize and model data. The [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) defaults to `5m`. | Choose a span that fits the input frequency and the alert deadline. If the datafeed uses a date histogram, `bucket_span` must be a multiple of its interval. |
 | Detector | Selects the function, input field and split fields (`by`, `over`, `partition`). | A job can have several detectors. A new function or input field requires a new job. |
 | influencer | A field that may explain an anomaly. Usually the `by`, `over` and `partition` fields, but fields not used in any detector work too. | With several detectors, influencers are a good idea because they roll results up by entity. |
 | model | The baseline that holds past patterns. It stays in memory and keeps updating while the job is open. | There is one `model_memory_limit` per job. |
@@ -63,28 +62,20 @@ Switching from latency to error counts changes what the model analyzes. Excludin
 
 ## Job types and wizards
 
-The Kibana wizards are only screens that make jobs easier to create. Every one of them produces the same kind of job configuration for the same analytics engine.
-Through the API, any job can have several detectors. The wizards differ in how many detectors they allow and how they handle split fields.
+Choose a Kibana [job type](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-anomaly-detection-job-types) based on the comparison you need. Check the resulting settings in `analysis_config.detectors`.
 
-| Wizard | Detectors | Split field handling | When to use |
-| --- | --- | --- | --- |
-| Single metric | 1 | No split | Watching one key KPI spike or drop. A good place to start |
-| Multi-metric | 1 or more | One split field, added to every detector as `partition_field_name` | Watching several metrics for the same entities together |
-| Population | 1 or more | One population field, added to every detector as `over_field_name`. A `by` field can be set per detector | Many entities that you want to compare with each other |
-| Advanced | 1 or more | `by`, `over` and `partition` set per detector. All options, including custom rules and `exclude_frequent`, are available | When detectors need different splits or detailed options |
-| Categorization | 1 | Groups a message field into categories and runs count or rare on `mlcategory` | Watching for changes in log message patterns |
-| Rare, Geo | 1 | Only rare functions or the `lat_long` function | Finding rare values or unusual locations |
-
-The multi-metric and population wizards fix one split method for the whole job.
-So when detectors need different splits, for example "count per response code as a partition, and URL variety per client IP as a population", you need the advanced wizard or the API.
-A job created with a wizard can still be opened with Clone in the Jobs list and edited in the advanced screen.
+| Job type | What to check | When to use it |
+| --- | --- | --- |
+| Single metric | One detector | Look for spikes or drops in one metric. |
+| Multi-metric | You can analyze multiple metrics. Splitting by a field gives each value an independent baseline. | Track latency and errors for the same service. |
+| Population | Set `over_field_name` to the ID of the entity you want to compare with its peers. | Find users who download far more than others doing similar work. |
+| Advanced | Set `by`, `over` and `partition` per detector and inspect the JSON. | Count requests per response code while checking whether one IP requests more distinct URLs than its peers. |
+| Categorization | Group messages into categories and analyze them with `count` or `rare`. | Look for changes in log volume or rare message patterns. |
+| Rare, Geo | Use `rare` or `freq_rare` for rare values and `lat_long` for locations. | Investigate rare values or unusual locations. |
 
 ![The job type selection screen shown after choosing a data view. Preconfigured jobs that match the data are at the top, and the seven wizards are below.](../../../../../assets/ml-ad/kibana-job-wizards.jpg)
 
-:::note[What comes from the documentation]
-The documentation says that splitting a multi-metric job by a field gives each value its own independent baseline, which is the definition of `partition_field_name`.
-Which split property each wizard uses is not documented, so that part comes from the Kibana source code ([job_creator](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/public/application/jobs/new_job/common/job_creator)).
-:::
+Check the fields generated by the wizard in your version of Kibana. Compare the function and split fields of each detector in the [job configuration](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job).
 
 ## One detector or several
 
@@ -101,9 +92,9 @@ So the question is whether those things can be shared.
 | Job | datafeed (indices, query, aggregations, runtime fields) | You cannot give detectors different indices or query conditions. |
 | Job | `bucket_span` | Detectors cannot have different time resolutions. |
 | Job | `summary_count_field_name` | Whether aggregated input is used applies to every detector. It cannot be combined with the `metric` function. |
-| Job | `influencers` | Every detector's results get the same influencers. |
+| Job | `influencers` | Detectors share a list of fields to investigate. The [results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results) report only values with a statistically significant impact on the anomaly in that bucket. |
 | Job | `model_memory_limit`, results index, model snapshots, calendars | Detectors share one memory limit. Calendar events apply to every detector in the job. |
-| Job | forecast | Forecasts are requested per job. Population (`over`) detectors and functions such as `rare` and `time_of_day` cannot be forecast. What actually happens in a job that mixes in a population detector is described below. |
+| Job | Forecast | [Forecast restrictions](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-limitations) apply to the job. Forecasting is unsupported for jobs with `over_field_name` or functions such as `rare` and `time_of_day`. |
 | Per detector | `function`, `field_name`, `by`, `over`, `partition` | Each detector can ask a different question. |
 | Per detector | `custom_rules`, `exclude_frequent`, `use_null` | Noise handling can differ per detector. |
 
@@ -111,37 +102,40 @@ So the question is whether those things can be shared.
 
 | Aspect | Several jobs with one detector each | One job with several detectors |
 | --- | --- | --- |
-| Viewing results | Each job is viewed separately. To combine them, merge their scores with the overall buckets API ([06](../06-operations/#viewing-split-jobs-together)). | A single overall bucket score tells you the system was unusual at that time, and Anomaly Explorer also shows which detector caught it. |
+| Viewing results | Combine scores across jobs with the [overall buckets API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets) ([06](../06-operations/#viewing-split-jobs-together)). | Use the [bucket score](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results) to find an unusual interval, then check which detectors responded in Anomaly Explorer. |
 | Finding the cause | Influencers are aggregated only within each job. | Top influencers are aggregated across all detectors as a maximum and a sum. |
-| Scale and management | Every job is one more thing to manage. | The documentation says a multi-metric job scales better than several single metric jobs. |
-| Flexibility | Each job can have its own bucket span, datafeed, aggregation, calendars and alert policy. | All of those must be shared. |
+| Scale and management | Every job is one more thing to manage. | Manage one datafeed and one set of calendars for all the metrics. |
+| Flexibility | Choose a bucket span, datafeed, aggregation and calendar for each job. | Detectors share these settings. |
 | Changes | Retrain only the job whose function changes. | Changing one detector’s function requires retraining the entire job. |
-| Failure impact | If one job stops, the rest keep running. | If the job stops or hits its memory limit, every detector is affected. |
+| Failure impact | You can stop individual jobs. Losing a shared ML node can affect several jobs. | Stopping the job stops every detector. At the [memory limit](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale), a status of `hard_limit` means the job no longer models new entities. |
 
-:::note[Forecast and population detectors: what I saw]
-The API documentation says requesting a forecast for a job with `over_field_name` returns an error.
-On 9.5.5 (Elastic Cloud Hosted), the behavior was slightly different.
+:::note[Checking forecast coverage]
+The [forecast API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast) does not support jobs that use `over_field_name`. The [lab](../08-hands-on-lab/) reports that a mixed job finished forecasting on Elastic Cloud Hosted 9.5.5. The original per-detector forecast results for that run remain unverified.
 
-- A job with only a population detector (`url_scanning`) failed with `Forecast is not supported for population analysis`.
-- A job mixing a population detector with regular detectors (`lab-weblogs-advanced` from the [lab](../08-hands-on-lab/)) finished without an error and produced forecasts only for detectors 0 and 2, the non-population ones.
+The [first capture](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json) and [second capture](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json) from a local 9.6.0 trial cover a seven-day forecast in one-hour buckets. Each job processed the same 14,074 Web logs samples. In both runs the population-only job returned HTTP 400. The `low_count` job produced 168 forecast documents and the job with three detectors produced 672.
 
-This may differ by version. If a metric really needs a forecast, check it yourself.
+The mixed job tracked requests by response code (detector 0), distinct URLs per IP compared with peers (1) and drops in total requests (2). The saved `detector_index` values identify the detectors behind the anomaly records. The total forecast count cannot tell you which detectors or series produced forecasts.
+
+For example, four series with 168 documents each give the same total of 672 as four series with 167, 169, 168 and 168 documents. Put metrics that need forecasts in a separate job. Check that each expected series has a forecast for every required interval.
+[We inspected individual forecast documents in a separate test](https://github.com/Munsik/engineering-notes/tree/7f87c7f4f926fbdfa737292faea6613674696ec4/labs/editorial-103/forecast-and-limits). On each of two fresh self-managed 9.6.0 nodes, we loaded 336 synthetic observations from two hosts over 168 hours and requested a 24-hour forecast. A job combining an overall mean and population analysis by host succeeded both times. All 24 documents in each run came from the overall mean (detector 0). The population detector (1) contributed none. A job with only the population detector returned HTTP 400 both times.
+
+The first forecast timestamp matched the final hour of input, January 7, 2026 at 23:00 UTC. If you need the full day beginning at midnight on January 8, the 23:00 bucket is missing. Check both endpoints even when the count matches the requested duration. This test cannot reconstruct the earlier 672 documents.
+
+For the choice between an individual and a group baseline, see the [key takeaway](#key-takeaway).
 :::
 
-**How many records for one incident?** I loaded 4,032 five-minute samples over 14 days on ECH 9.6.0, with latency and errors rising together for 15 minutes. Across two fresh runs of 15-minute `high_mean` jobs, latency alone yielded one record in the spike bucket. Adding an error detector yielded two. Detector 0 averaged 203.33 ms and detector 1 averaged 26 errors. The full hour contained four versus five final records in both runs.
+**Two metrics rose together.** The test used 4,032 five-minute samples over 14 days on ECH 9.6.0, with latency and errors rising together for 15 minutes. Across two fresh runs of 15-minute `high_mean` jobs, latency alone yielded one record in the spike bucket. Adding an error detector yielded two. Detector 0 averaged 203.33 ms and detector 1 averaged 26 errors. The full hour contained four versus five final records in both runs.
 
-When record volume rises, check which metrics moved together. This fixture has one incident. Group by entity and time for triage and retain detector-level evidence for diagnosis. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
+When record volume rises, check which metrics moved together. The synthetic data contains one incident. Group by entity and time for triage and retain detector-level evidence for diagnosis. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
 
 ### Decision guide
-
-This is the guide I use, based on the constraints above.
 
 | Situation | Recommendation |
 | --- | --- |
 | Watching symptom metrics (latency, throughput, error rate, counts) for the same service or host at the same bucket span | One job with several detectors. The [APM scenario](../07-scenarios/#four-core-apm-service-metrics) is a good example. |
 | Metrics need different bucket spans (for example, short for rare, long for trend metrics) | Split into separate jobs. |
 | Only one detector should read through an aggregation datafeed | Split into separate jobs. `summary_count_field_name` applies to the whole job. |
-| You want forecasts for some metrics and population analysis for others | Splitting is cleaner. In one job, the forecast silently leaves out the population detector, which makes it easy to misread what was forecast. |
+| You need both forecasts and population analysis | Use a separate job for the forecast. A completed request does not establish which series it covered. |
 | The data source (index) or filter conditions differ | Split into separate jobs. There is only one datafeed per job. |
 | Different teams receive the alerts, or severity thresholds differ | Split the jobs, or manage them together as a job group. |
 | The split field has very high cardinality | Consider population analysis, or split the range across jobs with datafeed queries. |
@@ -149,8 +143,8 @@ This is the guide I use, based on the constraints above.
 [The decision log in article 09](../09-manufacturing-aiops/#decision-log) shows jobs from several areas split by these rules and then grouped again.
 
 :::tip
-If two detectors in a job have exactly the same `function`, `field_name`, `by`, `over` and `partition`, the job cannot be created.
-Also, always fill in `detector_description` for every detector. It is the only way to tell detectors apart in the results screens and in alerts.
+[Duplicate detectors](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) cause job creation to fail. Compare the combination of `function`, `field_name`, `by_field_name`, `over_field_name` and `partition_field_name`.
+Name the metric in `detector_description`. To identify the detector behind an [anomaly record](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records), match its `detector_index` to the detector list for that job. Numbering starts at 0.
 :::
 
 ## partition, by, over
@@ -159,23 +153,23 @@ There are three ways to split data by field value, and they differ in what each 
 
 | Setting | Compared with (API definition) | Examples | Watch out for |
 | --- | --- | --- | --- |
-| `partition_field_name` | Splits the analysis itself. Each value gets a completely independent baseline. | Count per response code, CPU iowait per host. Useful when values differ a lot in scale | Memory grows with the number of values (cardinality). |
+| `partition_field_name` | Splits the analysis itself. Each value gets a completely independent baseline. | Count per response code, CPU iowait per host. Useful when values differ a lot in scale | [High cardinality](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) increases memory requirements. |
 | `by_field_name` | Each value is compared with its own history. Finds unusual values within a split. | Rare processes per host (`rare` by process, partition host), latency per APM transaction type | `rare` and `freq_rare` require a `by` field. Can be combined with `partition`. |
-| `over_field_name` | Compared with the history of all splits. Finds values that stand out from the population. | An IP that crawls far more URLs than other clients, a customer who spends far more than others | No forecasts. May not work well with a cardinality below 10. |
+| `over_field_name` | Compares each entity with a profile learned from the population over time. | An IP that crawls far more URLs than other clients, a customer who spends far more than others | No forecasts. May not work well with a cardinality below 10. |
 
-![Diagram comparing partition, where each host has its own baseline, with over, where clients are compared with each other within the same bucket](../../../../../assets/ml-ad/partition-vs-over.png)
+![Host baselines on the left and client observations for one bucket on the right. The population baseline is learned over time.](../../../../../assets/ml-ad/partition-vs-over.png)
+
+The bars on the right show one bucket. To assess client-17, `over` compares its behavior with the [group profile learned over time](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-anomaly-detection-job-types). Its rank in that bucket alone cannot establish an anomaly.
 
 `by` and `partition` both model each value separately, but they play different roles.
 `partition` splits the analysis from the outside, and `by` looks at each value's history inside that split.
 That is why Elastic's prebuilt jobs often combine the two: "per host (`partition`), processes that are rare on that host (`by`)", or "per service (`partition`), latency by transaction type (`by`)".
 
-Population analysis uses fewer resources than building a separate time series for every entity, even with hundreds of thousands or millions of entities.
-It works less well when entities behave very differently from each other. In that case, split the groups with datafeed queries or add a `partition`.
+In [population analysis](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations), combining users with different roles can make ordinary differences in workload look unusual. Narrow the group with a datafeed query or use `partition` to separate groups.
 
-By default, documents with no value in the `by` or `partition` field are left out of the analysis. With `use_null: true`, they are analyzed as their own time series.
-Elastic's prebuilt log jobs use this option to keep watching logs that are missing dataset information.
+[`use_null`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) defaults to `false`. Set it to `true` to model missing `by` or `partition` values as a separate series.
 
-Fields named `by`, `count` or `over` cannot be used as `by_field_name` or `over_field_name`. The Kibana wizard also shows a memory warning when the split field's cardinality is over 1,000.
+You cannot use fields named [`by`, `count` or `over`](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-limitations) for `by_field_name` or `over_field_name`. [Kibana wizards](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) warn about memory use when the split field has more than 1,000 distinct values. With fewer than 10 distinct `over` values, they suggest checking whether the field suits population analysis.
 
 ## Influencers
 
@@ -184,8 +178,8 @@ Fields named `by`, `count` or `over` cannot be used as `by_field_name` or `over_
 For example, the [Kibana 9.6.0 rare-process jobs](../07-scenarios/) share several fields. The Linux job also uses `process.executable` and `process.args`, while the Windows job uses `user.id`.
 Add one field at a time and compare memory use and result counts on the same input.
 
-An influencer does not have to be a field used in a detector. If the datafeed reads with a query, though, the influencer must be in the same documents as the detector fields. If it reads with aggregations, the influencer must be included in the aggregation.
-If needed, you can create influencer fields with the datafeed's `runtime_mappings`.
+An [influencer](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) can be a field outside the detector. A datafeed query must return that field in the same document as the detector fields. With aggregations, include the influencer in the aggregation results. If the fields come from different indices, both indices must use the same time field name.
+If necessary, define an influencer field in the datafeed’s [`runtime_mappings`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed).
 
 A design that follows the cause across different jobs by joining their results on a shared influencer value (`trace.id`) is covered in [Influencers and correlation in article 09](../09-manufacturing-aiops/#influencers-and-correlation).
 
@@ -198,7 +192,7 @@ A design that follows the cause across different jobs by joining their results o
 
 **Use the customer’s own history to detect a spike in that customer’s activity.**
 
-The total can stay flat. Replay the same incident against both baselines. If the total hides the spike, validate a job that models customers separately.
+A drop of the same size for another customer can hide the spike in the total. As the operator, compare per-customer usage records with the total for the same interval. Switch to a population baseline if the question is who used unusually much compared with peers doing similar work. For forecasting, put the required metric in a separate job and verify the first and last timestamps for each series.
 
 </aside>
 
