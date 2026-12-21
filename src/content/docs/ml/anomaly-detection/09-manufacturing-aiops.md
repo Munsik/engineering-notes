@@ -10,28 +10,28 @@ sidebar:
   order: 9
 ---
 
-생산 실적 보고가 늦어지면서 이상 점수가 올랐습니다. 제조 실행 시스템(MES)의 지연과 실제 생산 중단을 구별하기 전에 어디까지 자동화해도 될까요? 담당자에게 진단 자료를 모아 주는 단계와 설비에 영향을 주는 조치의 승인 경계를 정합니다.
+2라인의 생산 완료 기록(Track-out)이 끊겼습니다. 제조 실행 시스템(MES)에 보고가 늦은 걸까요, 실제로 라인이 멈춘 걸까요? 야간 당직자가 설비 인터페이스 재시작을 승인하기 전에 무엇을 확인할지 살펴봅니다.
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. Workflow 예시는 9.5 이상을 기준으로 썼고, 9.4와 다른 부분은 [기능별 상태](#기능별-상태)에 정리했습니다.
 - 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다. Kibana 제공 job과 alert 문서 구조는 [elastic/kibana](https://github.com/elastic/kibana) main 브랜치를, workflow 작성 관례는 [elastic/workflows](https://github.com/elastic/workflows) 예제를 참고했습니다.
 - 가상의 생산망을 대상으로 만든 설계 예시입니다. index와 필드 이름, 임계값은 예시이며 실제 시험한 범위는 아래에 표시했습니다.
-- Workflow 전체 YAML은 저장소 [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing)에 있습니다.
+- Workflow 전체 YAML은 저장소 [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/anomaly-detection/manufacturing)에 있습니다.
 - ECH 9.6.0에서 A2 detector 네 개와 축약한 승인 흐름을 두 차례씩 실행했습니다. 실측 범위와 결과는 아래 검증 절차 앞에 정리했습니다.
 
-이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 이 설계에서 승인 단계를 맡는 Elastic Workflows는 Enterprise 항목입니다. (2026-12-19)
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 승인에 쓰는 [Elastic Workflows](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting)는 두 배포 형태에서 Enterprise가 필요합니다. (2026-12-22)
 :::
 
 [핵심 판단](#key-takeaway)
 
 ## 이 글이 답하는 질문
 
-- 공장 생산망(MES, 설비 인터페이스, DB)에서 anomaly detection으로 무엇부터 잡아야 효과가 큰가
-- 로그, APM, 호스트 metrics에 각각 어떤 job을 어떤 기준으로 만드는가
-- 로그와 트레이스를 이어 주는 `trace.id`를 influencer로 넣어야 하는가, `transaction.id`와는 무엇이 다른가
-- 이상이 탐지된 뒤, 사람이 dashboard를 열기 전에 무엇을 자동으로 준비해 둘 수 있는가
-- AI 분석 결과를 그대로 실행하지 않고, 사람이 판단한 뒤 조치하려면 무엇을 정해야 하는가
-- 이 흐름을 운영에 올렸을 때 무엇이 잘못될 수 있고, 어떻게 알아채는가
+- Track-out 건수가 줄면 어느 기록부터 대조할까요?
+- 로그와 트레이스를 연결할 때 `trace.id`와 `transaction.id` 중 어느 값을 쓸까요?
+- 1라인 정비를 전체 작업에 예외로 등록해도 될까요?
+- 승인과 거절이 모두 완료로 표시되면 조치 여부를 어디서 확인할까요?
+
+[08장](../08-hands-on-lab/)에서 다룬 웹 로그는 탐지 결과를 읽는 연습에 쓰입니다. 여기서는 별도의 제조 예시로 조치 여부를 결정합니다.
 
 ## 문제 정의
 
@@ -75,7 +75,7 @@ flowchart LR
   SLACK --> HUMAN(["당직자"])
   HUMAN -- "waitForInput 응답" --> WF
   WF -- "계획 정지" --> CAL["ML calendar"]
-  CAL -. "그 기간은 학습과 결과에서 제외" .-> ML
+  CAL -. "기본 설정에서 해당 버킷 점수 0" .-> ML
   WF -- "waitForApproval 승인 후" --> OPS["조치 API"]
 ```
 
@@ -83,10 +83,10 @@ flowchart LR
 
 | # | 상황 | 기존 방식의 한계 | 잡는 job | 자동화 이후 |
 | --- | --- | --- | --- | --- |
-| 1 | 금요일 22시, 2라인 설비 I/F의 수신 스레드가 멈춤. 프로세스, CPU, 메모리 정상, ERROR 로그 없음. 다음 날 아침에야 Track-out 9시간 0건을 발견 | 에러와 임계값 알림은 "무언가 생긴 것"만 봅니다. "와야 할 것이 안 오는 것"은 못 봅니다. | L3, A2(건수 급감), H6 | AI가 "라인 정지 위험"으로 분류하고 당직자에게 판단을 요청합니다. |
-| 2 | 배포 직후 특정 Lot의 Track-in 요청 하나가 DB 락 재시도를 반복. 15분 동안 같은 WARN 수천 건, APM에 처음 보는 `LockTimeoutException` | 로그량 알림은 울리지만, 전체 장애인지 요청 하나의 문제인지 가리려면 로그를 직접 뒤져야 합니다. | L1, A3 | 두 job의 `trace.id` influencer에 같은 값이 나타나고, AI가 "단일 요청 문제"로 분류해 당직자를 깨우지 않습니다. |
-| 3 | 오전 10시 DB 스토리지 응답 저하. 10분 뒤 Track-in 평균 응답이 0.3초에서 2초로, DB 서버 iowait 상승 | 알림이 화면마다 따로 울려 원인 판단이 늦습니다. | A4, A2, H3 | overall score로 "여러 영역 동시 이상"을 확인하고, AI가 증상 순서(의존성 → 트랜잭션 → 호스트)를 정리합니다. |
-| 4 | AP 서버 12대 중 1대의 메모리가 매일 2%씩 상승, 2주 뒤 OOM | 고정 임계값에 닿기 전까지 신호가 없습니다. | H1, H5 | 개별 baseline과 동료 비교가 둘 다 잡습니다. |
+| 1 | 금요일 22시, 2라인 설비 I/F의 수신 스레드가 멈춤. 프로세스, CPU, 메모리 정상, ERROR 로그 없음. 다음 날 아침에야 Track-out 9시간 0건을 발견 | 오류 건수와 CPU 상한만으로는 수신 중단을 놓칠 수 있습니다. | L3, A2(건수 급감), H6 | AI가 "라인 정지 위험"으로 분류하고 당직자에게 판단을 요청합니다. |
+| 2 | 배포 직후 특정 Lot의 Track-in 요청 하나가 DB 락 재시도를 반복. 15분 동안 같은 WARN 수천 건, APM에 처음 보는 `LockTimeoutException` | 로그량 알림은 울리지만, 전체 장애인지 요청 하나의 문제인지 가리려면 로그를 직접 뒤져야 합니다. | L1, A3 | 같은 `trace.id`가 보이면 다른 요청의 실패율도 확인한 뒤 단일 요청 문제인지 판단합니다. |
+| 3 | 오전 10시 DB 스토리지 응답 저하. 10분 뒤 Track-in 평균 응답이 0.3초에서 2초로, DB 서버 iowait 상승 | 알림이 화면마다 따로 울려 원인 판단이 늦습니다. | A4, A2, H3 | overall score로 조사할 구간을 고르고 작업별 시각을 대조합니다. |
+| 4 | AP 서버 12대 중 1대의 메모리가 매일 2%씩 상승, 2주 뒤 OOM | 고정 임계값에 닿기 전까지 신호가 없습니다. | H1, H5 | 개별 추세와 동료 편차를 확인합니다. 완만한 상승을 모델이 학습할 수도 있습니다. |
 
 ## 결정 기록
 
@@ -94,14 +94,14 @@ flowchart LR
 
 | # | 결정할 것 | 선택지 | 이 글의 선택 | 이유 | 다시 볼 조건 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 무엇부터 탐지할까 | 리소스 급증 / 에러 급증 / 건수 급감 | 건수 급감(`low_count`)부터 | 공장에서는 "조용히 멈추는" 장애가 가장 비쌉니다. 다른 탐지는 데이터가 들어와야 동작합니다. | 수집이 이미 별도로 감시되고 있을 때 |
+| 1 | 무엇부터 탐지할까 | 리소스 급증 / 에러 급증 / 건수 급감 | 건수 급감(`low_count`)부터 | Track-out이 끊겨도 오류 로그가 없을 수 있습니다. | 수집이 이미 별도로 감시되고 있을 때 |
 | 2 | 사용률을 어떻게 넘길까 | 원본 비율 / runtime field로 % 정수 / ingest pipeline | runtime field로 % 정수 | 원본 index를 건드리지 않고 바로 적용됩니다. [사용률 변환](#사용률-변환) | 같은 % field를 dashboard와 알림에서도 쓸 때는 ingest pipeline |
 | 3 | job을 어떤 단위로 나눌까 | 하나로 크게 / 영역별 / 역할별 | 영역과 서버 역할별로 나누고 group으로 묶음 | job마다 bucket span, datafeed, 메모리 한도를 다르게 가져갈 수 있고, group으로 calendar와 rule을 한 번에 겁니다. [01장](../01-job-design/#판단-기준) | 한 job의 메모리가 한도에 닿을 때 더 나눔 |
 | 4 | bucket span | 5m / 15m / 1h | 15m | 탐지 지연과 noise의 균형. Elastic APM 제공 job도 15m입니다. [02장](../02-bucket-span-and-data/#bucket-span) | 라인 정지를 5분 안에 알아야 하는 job(L3 등)은 5m 검토 |
 | 5 | 로그와 트레이스를 잇는 키 | 없음 / `trace.id` / `transaction.id` | 개별 이벤트 job(L1, A3)에만 `trace.id` | 서비스 경계를 넘는 원인을 값 하나로 묶습니다. 집계 입력 job에는 field 자체가 없습니다. [Influencer와 상관 분석](#influencer와-상관-분석) | trace 하나가 몇 시간씩 이어지는 구조라면 `transaction.id` |
 | 6 | Alert의 result type | Bucket / Record / Influencer | Bucket | anomaly detection rule은 실행 한 번에 alert를 하나만 만들고 상위 record와 influencer를 담습니다. 원인 entity는 workflow가 결과 index에서 다시 찾습니다. [1단계](#1단계-anomaly-detection-rule) | entity별로 따로 alert를 받아야 할 때는 별도 방식 필요 |
 | 7 | Workflow에 넘길 alert 범위 | 묶어서 / alert마다 | alert마다, 상태는 new | 한 실행이 한 이상만 다루면 분석, Case, 승인이 1:1로 맞습니다. step 출력 크기 한도에도 덜 걸립니다. [실행 단위와 크기](#실행-단위와-크기) | 동시에 많은 job이 이상해져 실행 수가 부담될 때 |
-| 8 | AI를 어디까지 쓸까 | 안 씀 / 분류와 요약(`ai.prompt`) / agent 조사(`ai.agent`) / 자동 조치 | `ai.prompt`로 분류와 요약까지 | 근거를 workflow가 직접 모아서 넘기므로 결과가 재현 가능하고 비용과 시간이 예측됩니다. [4단계](#4단계-ai-1차-분석) | 분류가 안정된 뒤, 더 깊은 조사가 필요하면 `ai.agent` |
+| 8 | AI를 어디까지 쓸까 | 안 씀 / 분류와 요약(`ai.prompt`) / agent 조사(`ai.agent`) / 자동 조치 | `ai.prompt`로 분류와 요약까지 | workflow가 수집한 근거와 AI의 해석을 따로 확인할 수 있습니다. [4단계](#4단계-ai-1차-분석) | 분류가 안정된 뒤, 더 깊은 조사가 필요하면 `ai.agent` |
 | 9 | AI가 실패하면 | workflow 실패 / 계속 진행 | 계속 진행하고 `needs_review`로 사람에게 | AI 장애 때문에 탐지 자체가 묻히면 안 됩니다. [4단계](#4단계-ai-1차-분석) | 없음 |
 | 10 | 누구를 언제 부를까 | 항상 / AI 분류 기준 / 안 부름 | AI 분류가 `service_degradation`, `line_stop_risk`, `needs_review`일 때만 | 알림 피로를 줄이되 애매하면 사람에게 넘깁니다. [6~9단계](#69단계-분기-사람의-판단-후속-조치) | AI 분류와 사람 결정의 불일치가 많을 때는 항상 부름 |
 | 11 | 판단을 받는 방식 | `waitForInput` / `waitForApproval` | 판단은 `waitForInput`, 영향 큰 조치만 `waitForApproval` | 선택지가 넷이고 메모와 종료 시각이 필요합니다. 예/아니오만 필요한 조치에는 approval이 단순합니다. | 9.4에서는 approval도 `waitForInput`으로 |
@@ -109,7 +109,7 @@ flowchart LR
 | 13 | 응답이 없으면 | 무한 대기 / timeout 후 실패 | 판단 4h, 승인 1h, 전체 8h | 대기 중인 실행이 쌓이지 않게 합니다. 실패는 별도 workflow로 알립니다. [응답이 없을 때](#응답이-없을-때) | 교대 근무 주기에 맞춰 조정 |
 | 14 | 누구 권한으로 돌까 | 개인 계정 / 운영용 계정 | 운영용 계정으로 rule을 저장 | alert workflow는 rule을 마지막으로 저장한 사용자 권한으로 돕니다. [권한](#권한) | 담당자 교체, 권한 변경 시 rule을 다시 저장 |
 | 15 | 동시 실행 제한 | 없음 / per job / 전체 | 걸지 않음 | 사람 응답을 기다리는 workflow에 동시 실행 제한을 걸면, 대기 중인 실행이 어떻게 계산되는지에 따라 다음 alert가 밀리거나 버려질 수 있습니다. [동시 실행](#동시-실행) | 같은 job에서 alert가 짧은 간격으로 반복될 때 |
-| 16 | 사람의 결정을 ML에 반영할까 | 안 함 / calendar 자동 등록 / rule 자동 수정 | calendar만 자동, rule은 사람이 주간 리뷰로 | calendar는 기간이 정해진 예외라 되돌리기 쉽고, custom rule은 탐지 범위를 영구히 바꾸기 때문입니다. | 없음 |
+| 16 | 계획 정지 등록 | 공통 calendar / 전용 calendar | 모든 대상이 멈출 때만 공통 등록 | 이벤트 설명에 라인 이름을 적어도 적용 범위는 좁아지지 않습니다. | 일부 라인만 정비하면 공통 등록을 보류 |
 
 ## 전체 구성
 
@@ -738,9 +738,9 @@ PUT _ml/anomaly_detectors/mes-log-rate-by-level
 
 ### L3. 핵심 INFO 메시지 끊김 `mes-log-heartbeat-drop`
 
-필요한 이유(시나리오 1): "Track-out 완료", "Heartbeat 수신"처럼 정상일 때 꾸준히 찍히는 메시지가 끊기면 라인이나 설비 I/F가 멈춘 것입니다. 에러 없이 조용히 멈추는 장애를 잡는 가장 확실한 방법입니다.
+정상 가동 중에도 수집이 늦으면 Track-out 기록이 끊겨 보입니다. 같은 15분의 MES 원장과 설비별 수신 기록, 호스트 수집 상태(H6)를 대조하세요. 원장에 생산 실적이 계속 쌓이면 재시작을 보류하고 로그 전달 경로부터 확인합니다.
 
-구성: 대상 메시지만 골라 설비별 `low_count`를 겁니다. 교대 휴무와 PM은 calendar로 등록합니다.
+이 설정은 설비별로 두 메시지를 합쳐 `low_count`를 계산합니다. Heartbeat가 계속 오면 Track-out만 끊긴 사실을 놓칠 수 있습니다. 두 신호를 따로 확인하려면 메시지별로 작업을 나누세요.
 
 ```json
 PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
@@ -1171,7 +1171,7 @@ sequenceDiagram
 
 - AI는 판단을 돕고, 결정은 사람이 합니다. HITL(human-in-the-loop)을 쓸 상황으로 공식 문서가 꼽는 것도 영향이 있는 조치, AI 분류가 애매한 경우, 에스컬레이션 지점입니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
 - AI에는 workflow가 모은 근거만 넘깁니다. 근거가 없으면 "근거 없음"이라고 쓰게 합니다.
-- 사람의 결정이 ML로 다시 돌아가게 합니다. "계획 정지"라는 답은 calendar 이벤트가 되어, 그 기간을 모델이 학습하지도 결과로 만들지도 않게 합니다([calendar events API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)).
+- 담당자가 계획 정지로 판단하면 [이벤트를 등록합니다](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events). 예시의 기본 설정에서는 해당 구간의 모델 업데이트를 건너뛰고 [버킷 결과에 이상 점수 0을 남깁니다](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs). 이미 분석한 구간은 바뀌지 않습니다.
 
 ### 기능별 상태
 
@@ -1227,7 +1227,7 @@ workflow에서는 이 값을 `event.alerts[0].kibana.alert.job_id`처럼 점으�
 
 ### 2단계: Workflow 기본 설정
 
-전체 YAML은 [`labs/anomaly-detection/manufacturing/mfg-anomaly-triage.yaml`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing)에 있습니다.
+전체 YAML은 [`labs/anomaly-detection/manufacturing/mfg-anomaly-triage.yaml`](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/anomaly-detection/manufacturing)에 있습니다.
 
 ```yaml
 name: mfg-anomaly-triage
@@ -1902,7 +1902,7 @@ POST _ml/calendars/mes-planned-downtime/events
 
 ![Kibana의 calendar 편집 화면. Groups에 mes-all이 연결되어 있고, 정기 PM과 연말 셧다운 이벤트 두 건이 보입니다.](../../../../assets/ml-ad/mfg-calendar.jpg)
 
-Groups에 `mes-all` 하나만 걸어 두면 group에 속한 13개 job 모두에 이벤트가 적용됩니다. 화면의 시각은 브라우저 시간대(KST)로 표시됩니다.
+화면의 시각은 브라우저 시간대(KST)입니다. **위 요청의 함정은 설명에 1라인이라고 적어도 `mes-all`의 13개 작업에 모두 적용된다는 점입니다.** 2라인이 가동 중이면 첫 이벤트를 빼세요. 전체 YAML은 라인별 범위를 확인하지 않습니다. 1라인 전용 작업과 calendar를 분리하기 전에는 공통 calendar 자동 등록을 끄고 정비 기록만 Case에 남기세요.
 
 ### 운영 중 결과 필터 조정
 
@@ -1961,11 +1961,17 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 | 장애, 거절 | 1,615 / 1,549 | 2/2 | 0/2 |
 | 전날, 레코드 없음 | 1,551 / 1,615 | 0/2 | 0/2 |
 
-여섯 실행이 모두 `completed`였습니다. 그래서 완료 건수만 보면 거절 뒤 조치가 차단됐는지 알 수 없습니다. 거절 후 실행률은 거절 뒤 `marker`가 실행된 건수 ÷ 거절 건수입니다. 0%를 넘으면 자동 조치를 멈추고 `approved : true` 조건과 응답 경로를 점검하세요. AI 시간은 해당 단계의 `executionTimeMs`입니다. 사람의 대기 시간은 제외했습니다.
+거절 두 건 모두 `gate` 단계는 `completed`였지만 `response.approved`는 `false`였고 `marker`가 없었습니다. 승인 두 건에는 `marker.output.simulated`가 `true`로 남았습니다. 실습 README에는 여섯 실행이 모두 완료됐다고 적혀 있습니다. 공개한 JSON은 단계별 기록이므로 전체 실행 상태를 독립적으로 확인할 수는 없습니다.
+
+거절 뒤 모의 조치가 실행된 비율은 0/2입니다. 승인 대기 단계에 들어가지 않은 전날 두 건은 분모에서 뺐습니다. 거절이 한 건도 없으면 비율을 계산할 수 없습니다. 거절 뒤 한 번이라도 조치가 실행되면 자동 조치를 중지하고 응답 경로와 `approved : true` 조건을 확인하세요. AI 시간은 승인 대기를 제외한 해당 단계의 `executionTimeMs`입니다.
 
 미리 집계한 입력과 짧은 분류 지시를 썼습니다. 장애 한 종류를 반복한 결과로 분류 정확도를 추정할 수 없습니다. 실제 공장의 APM 원본, 당직자, 설비 API가 없어 1분 집계 변환, alert 연결, Case·Slack, 현장 대응 시간과 재시작은 검증 범위에서 뺐습니다. 승인 뒤에는 `data.set`으로 표시만 남겼습니다.
 
-[입력 생성과 실행 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [ML 응답](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/mes.json) · [실행한 YAML](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/mes.yaml) · [단계별 응답](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/steps.json)
+[입력 생성과 실행 절차](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation) · [ML 응답](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation/mes.json) · [실행한 YAML](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation/mes.yaml) · [단계별 응답](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation/steps.json)
+
+[핵심 판단](#key-takeaway)
+
+[승인 기록을 조회한 별도 시험](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/editorial-103/approval-and-grades)에서는 합성 문서 다섯 건 중 조치 표시가 있는 세 건을 확인했습니다. A는 승인, C는 거절, D는 응답 누락이었습니다. ES|QL에서 표시가 있는 문서에 `approved == false`를 적용하면 C만 나왔고, 괄호 안에 `OR approved IS NULL`을 더하면 C와 D가 나왔습니다. 자체 관리형 Elasticsearch 9.6.0 Basic에서 두 번 모두 같았습니다. D는 승인 여부가 미확인입니다. 워크플로를 다시 실행하기 전에 해당 요청과 응답 기록부터 찾으세요.
 
 ## 검증과 적용 순서
 
@@ -1993,18 +1999,13 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**생산망의 자동 조치 범위는 현장 책임자가 정하세요.**
+**Track-out이 끊기면 증거를 자동으로 모으되, 설비 인터페이스 재시작은 현장 책임자가 승인할 때까지 보류하세요.**
 
-예시의 13개 job은 설계안이며 점수만으로 생산 영향이 확정되지는 않습니다. MES 기록과 APM, 호스트 지표의 시각을 맞춘 뒤 증거가 엇갈리면 조치를 보류하고 조사로 넘기세요.
+현장 책임자가 자동화 범위를 정합니다. 점수가 높고 화면 수치가 한 칸 바뀌어도 라인을 자동으로 멈추지 마세요. 실습에서는 거절 두 건도 승인 단계가 완료됐습니다. 같은 시간의 MES 원장과 APM, 호스트 기록을 맞추고 실적이 계속 쌓이면 수집 경로부터 조사하세요. 현장에서 인터페이스 장애를 확인하고 대상과 복구 방법을 검토한 뒤 명시적으로 승인할 때만 재시작을 요청하세요. 거절 뒤에도 요청이 나가면 자동 조치를 중지합니다.
 
 </aside>
 
-- 공장 생산망에서 효과가 큰 이상은 "무언가 생긴 것"보다 "와야 할 것이 오지 않는 것"인 경우가 많습니다. `low_count` 계열 job(H6, L3, A2)을 먼저 두세요.
-- 로그와 트레이스를 잇는 influencer는 서비스 경계를 넘는 `trace.id`가 기본입니다. 개별 이벤트 job(L1, A3)에만 넣고, 집계 입력 job은 ES|QL 조회로 잇습니다.
-- 모든 job을 같은 group과 같은 field 이름으로 묶어 두면, overall score와 workflow가 영역을 가로질러 볼 수 있습니다.
-- Workflow는 사람이 할 상관 분석을 alert 직후에 대신 모으고, AI는 그 근거를 정리합니다. 결정은 `waitForInput`으로 사람이 하고, 영향이 큰 조치는 `waitForApproval`로 한 번 더 확인합니다.
-- 운영에 올리기 전에 권한(누구로 저장했는가), 실행 단위와 크기, 응답이 없을 때의 처리, Task Manager 여유를 먼저 정하세요.
-- 사람의 결정이 calendar 같은 ML 설정으로 돌아가야 시간이 갈수록 noise가 줄어듭니다.
+[10장](../10-operating-loop/)에서 운영 절차를 검토할 때는 실행별로 승인 응답, 조치 API의 요청 기록, 생산 실적이 다시 들어온 시각을 구분해 남기세요.
 
 ## 참고 문서
 
