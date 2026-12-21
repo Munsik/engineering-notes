@@ -1,7 +1,7 @@
 ---
 title: Anomaly Detection in Production
 description: The decisions needed to run Elasticsearch ML anomaly detection in production, in order from job design to reading results, handling noise and day-to-day operations.
-translatedFrom: 513e2cb39750bff622128ec08f054f11f7a5b3cd
+translatedFrom: 7e4397a09c4864b37702621ab2d2de63908e80b2
 sidebar:
   label: Overview
   order: 0
@@ -32,7 +32,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | 06 | [Operations checklist](06-operations/) | Trace a missing alert from source records through finalized buckets and rule executions |
 | 07 | [12 practical scenarios](07-scenarios/) | Detector layouts and noise handling in Elastic's prebuilt jobs |
 | 08 | [Hands-on lab](08-hands-on-lab/) | Building three jobs and one advanced job on Kibana sample data and comparing them |
-| 09 | [Use case: factory AIOps](09-manufacturing-aiops/) | Designing 13 jobs on MES logs, APM and host metrics, `trace.id` influencers, and calling a Workflow from the alert for AI analysis and human approval |
+| 09 | [Use case: factory AIOps](09-manufacturing-aiops/) | Check production and collection separately, then reconcile approvals with actions |
 | 10 | [Operating loop](10-operating-loop/) | A triage table, where to record verdicts so you can count them, when custom rule and filter list changes take effect, ES\|QL metrics for the effect, a quarterly review |
 | 11 | [Many jobs](11-many-jobs/) | Open jobs per node and memory limits, measurements from opening more and more jobs, the memory difference when combining with partitions, syncing API-created jobs into Kibana, upgrade mode |
 
@@ -49,7 +49,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | What if noise gets mixed in? | Sort out the cause first. Leaving data out in the datafeed query, removing only results with a custom rule, and keeping values out of model training are different fixes. | [05](05-noise-and-exceptions/) |
 | Can I add exceptions while a job is running? | Changing a custom rule on an open job leaves existing results in place. Clone the job and replay the same interval to compare. | [05](05-noise-and-exceptions/) |
 | When should I turn on alerts? | After the training period, once a run on historical data shows that the job catches known incidents and that the alert volume is manageable. | [06](06-operations/#validate-before-turning-on-alerts) |
-| Can investigation and decisions after an alert be automated? | The alert rule can call a Workflow that collects evidence, classifies it with AI, and then gets an operator's decision before follow-up actions. | [09](09-manufacturing-aiops/#from-alert-to-workflow-ai-analysis-and-human-judgment) |
+| Can investigation and decisions after an alert be automated? | Automate evidence collection. A completed approval step can mean rejection. Check the decision against the action log. | [09](09-manufacturing-aiops/#from-alert-to-workflow-ai-analysis-and-human-judgment) |
 | Alerts pile up and nobody looks at them | The verdicts never go back into the jobs. Set priorities and owners, record verdicts where you can count them, and turn repeated false positives into custom rules and filter lists. | [10](10-operating-loop/) |
 | When does a custom rule change take effect on a running job? | Even on an open job, it takes effect from the next bucket. Results already written stay as they are. | [10](10-operating-loop/#when-does-a-change-take-effect) |
 | How should ML nodes be sized for hundreds of jobs? | Compare job counts with the configured limit on each node and check memory. If job slots run out, test additional nodes or partitioning. Allow for a node failure. | [11](11-many-jobs/) |

@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, trace agents and evaluate retrieval, context and answers.
-translatedFrom: 513e2cb39750bff622128ec08f054f11f7a5b3cd
+translatedFrom: 7e4397a09c4864b37702621ab2d2de63908e80b2
 sidebar:
   label: Overview
   order: 0
@@ -35,7 +35,7 @@ Does the faster query still find the documents you need? Start with one question
 | 07 | [LLM context assembly](07-context-assembly/) | How much to pass and in what unit, sources and dates, enforcing permissions at search time with DLS, permissions and retries of agent tools, logs that tell you which step failed |
 | 08 | [Model dependency](08-model-dependency/) | Decide when to switch models or roll back by checking the rank of required sections |
 | 09 | [Agents and Workflows in production](09-agents-in-production/) | Check the execution identity and receipt for each scheduled run before retrying |
-| 10 | [Evaluating RAG and agents](10-rag-evaluation/) | Question sets, deterministic checks, validating an LLM judge against hand labels and other judge models, judging with the cited sources, cost, score drop alerts and false alarms |
+| 10 | [Evaluating RAG and agents](10-rag-evaluation/) | Compare judge decisions with manual labels on fixed answers and investigate score alerts |
 | 11 | [Agent traces and alerts](11-agent-traces/) | What default traces record, token cost, how failures made on purpose show up, failures the official alert examples miss, how rules repeat, gaps in the prebuilt dashboard |
 | 12 | [Retrieval and context metrics](12-context-metrics/) | Calculate Precision, Recall, MRR, MAP and nDCG on the same ranking and trace a missing fact to the stage that lost it |
 
@@ -60,8 +60,8 @@ Does the faster query still find the documents you need? Start with one question
 | Is passing only the top result to the LLM enough? | Check for both the rule and its exceptions. Retrieve missing sections from the same version with the user’s permissions. | [07](07-context-assembly/#the-unit-to-pass) |
 | What if I change semantic_text's inference_id to another model? | With Jina v3 documents and v5 small queries, the correct section ranked first for none of 36 questions. Re-embed and test before switching. | [08](08-model-dependency/#ranking-changes-at-the-same-dimensions) |
 | Will I notice if a scheduled workflow stops? | A recent heartbeat can hide a gap. Match each scheduled time to a run and a result at the destination. | [09](09-agents-in-production/#when-a-scheduled-workflow-silently-stops) |
-| Can I trust LLM judge scores as they are? | The same answers scored anywhere from 33 to 20 correct out of 36 depending on the judge model. Validate against hand labels first. Passing the cited sources to the judge narrowed the gap between judges. | [10](10-rag-evaluation/#agreement-with-human-judgments) |
-| The evaluation score alert fired when nothing changed | Regenerating answers changes the verdict on a few questions. Measure that noise first and decide on consecutive runs or an average. | [10](10-rag-evaluation/#storing-scores-and-alerting-on-drops) |
+| Can I trust LLM judge scores as they are? | Judges passed 20 to 33 of the same 36 answers in one comparison. Adding passages also changed the instructions. Compare errors by question under one rubric. | [10](10-rag-evaluation/#agreement-with-human-judgments) |
+| The evaluation score alert fired when nothing changed | Generation and grading can both vary. Rescore the same answers first and compare errors by run. | [10](10-rag-evaluation/#storing-scores-and-alerting-on-drops) |
 | Is the official tool failure alert enough? | Two tool errors fell below the example threshold of more than five. The two argument errors had no tool spans and appeared on chat spans. | [11](11-agent-traces/#running-the-official-example-alerts-on-these-traces) |
 | Why did the answer omit a number when the right manual ranked first? | Check whether the right section was retrieved, then whether the sentence survived in the final model input. | [12](12-context-metrics/) |
 

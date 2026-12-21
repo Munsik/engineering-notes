@@ -1,34 +1,34 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 7e4397a09c4864b37702621ab2d2de63908e80b2
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
 ---
 
-Production reports arrive late and the anomaly score rises. How far should automation go before anyone can distinguish a manufacturing execution system (MES) delay from a line stoppage? Draw the approval boundary between gathering evidence and acting on equipment.
+Track-out reports from line 2 have stopped. Is the manufacturing execution system (MES) behind on reporting, or has the line stopped? What should the on-call operator check before authorizing a restart of the equipment interface?
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. The Workflow examples target 9.5 and later. Differences in 9.4 are listed in [feature status](#feature-status).
 - The official documentation and API reference were rechecked in November 2026. The structure of Kibana's prebuilt jobs and alert documents comes from the main branch of [elastic/kibana](https://github.com/elastic/kibana), and workflow conventions follow the examples in [elastic/workflows](https://github.com/elastic/workflows).
 - The design uses a fictional production network. Index names, field names and thresholds are illustrative. The measured subset is identified below.
-- The full Workflow YAML is in [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing) in the repository.
+- The full Workflow YAML is in [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/anomaly-detection/manufacturing) in the repository.
 - The lab section before the rollout steps covers two runs of the four A2 detectors and a shortened approval flow on ECH 9.6.0.
 
-The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Elastic Workflows, used here for the approval step, is listed under Enterprise. (December 19, 2026)
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. [Elastic Workflows](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting) requires Enterprise on both deployments. (December 22, 2026)
 :::
 
 [Key takeaway](#key-takeaway)
 
 ## Questions this article answers
 
-- On a factory production network (MES, equipment interfaces, databases), what should anomaly detection catch first to have the most impact?
-- Which jobs should be built on logs, APM and host metrics, and by what criteria?
-- Should `trace.id`, which links logs and traces, be an influencer? How is it different from `transaction.id`?
-- After an anomaly is detected, what can be prepared automatically before anyone opens a dashboard?
-- What has to be decided so that AI analysis results are not executed as is, but acted on only after a person decides?
-- What can go wrong when this flow goes into production, and how do you notice?
+- Which records should you compare when the Track-out count falls?
+- Should you use `trace.id` or `transaction.id` to link logs and traces?
+- Should maintenance on line 1 affect every job?
+- If approval and rejection both show up as completed, how can you tell whether the action ran?
+
+[Article 08](../08-hands-on-lab/) uses web logs to practice reading anomaly results. This separate manufacturing example asks when to act on them.
 
 ## Problem
 
@@ -72,7 +72,7 @@ flowchart LR
   SLACK --> HUMAN(["On-call operator"])
   HUMAN -- "waitForInput response" --> WF
   WF -- "planned downtime" --> CAL["ML calendar"]
-  CAL -. "period excluded from training and results" .-> ML
+  CAL -. "bucket score 0 by default" .-> ML
   WF -- "after waitForApproval" --> OPS["Action API"]
 ```
 
@@ -80,10 +80,10 @@ flowchart LR
 
 | # | Situation | Why the old approach falls short | Jobs that catch it | After automation |
 | --- | --- | --- | --- | --- |
-| 1 | Friday 22:00, the receiving thread of the line 2 equipment interface stops. Process, CPU and memory are normal, no ERROR logs. Only the next morning does someone notice zero Track-outs for 9 hours | Error and threshold alerts only see "something happened". They cannot see "something that should arrive did not". | L3, A2 (count drop), H6 | AI classifies it as "line stop risk" and asks the on-call operator to decide. |
-| 2 | Right after a deployment, one Track-in request for a particular lot keeps retrying on a DB lock. Thousands of identical WARNs in 15 minutes, and a `LockTimeoutException` never seen before in APM | A log volume alert fires, but telling a full outage from a single bad request means digging through logs by hand. | L1, A3 | The same value shows up in the `trace.id` influencer of both jobs, and AI classifies it as a "single request problem", so nobody is woken up. |
-| 3 | 10:00, database storage slows down. Ten minutes later, average Track-in response goes from 0.3 to 2 seconds, and iowait rises on the DB server | Alerts fire separately on each screen, which slows down finding the cause. | A4, A2, H3 | The overall score confirms "simultaneous anomalies across areas", and AI lays out the order of symptoms (dependency → transaction → host). |
-| 4 | Memory on one of 12 AP servers rises 2% every day and hits OOM two weeks later | No signal until a fixed threshold is reached. | H1, H5 | Both the per-host baseline and the peer comparison catch it. |
+| 1 | Friday 22:00, the receiving thread of the line 2 equipment interface stops. Process, CPU and memory are normal, no ERROR logs. Only the next morning does someone notice zero Track-outs for 9 hours | Error counts and high CPU thresholds can miss a stalled receiver. | L3, A2 (count drop), H6 | AI classifies it as "line stop risk" and asks the on-call operator to decide. |
+| 2 | Right after a deployment, one Track-in request for a particular lot keeps retrying on a DB lock. Thousands of identical WARNs in 15 minutes, and a `LockTimeoutException` never seen before in APM | A log volume alert fires, but telling a full outage from a single bad request means digging through logs by hand. | L1, A3 | If both jobs identify the same `trace.id`, check failures on other requests before treating the issue as isolated. |
+| 3 | 10:00, database storage slows down. Ten minutes later, average Track-in response goes from 0.3 to 2 seconds, and iowait rises on the DB server | Alerts fire separately on each screen, which slows down finding the cause. | A4, A2, H3 | Use the overall score to select a window, then compare timestamps across jobs. |
+| 4 | Memory on one of 12 AP servers rises 2% every day and hits OOM two weeks later | No signal until a fixed threshold is reached. | H1, H5 | Check the host trend and compare it with peers. The model may learn a gradual rise as normal. |
 
 ## Decision log
 
@@ -91,14 +91,14 @@ The decisions in this article are collected here first. The reasoning for each i
 
 | # | Decision | Options | Choice in this article | Why | Revisit when |
 | --- | --- | --- | --- | --- | --- |
-| 1 | What to detect first | Resource spikes / error spikes / count drops | Count drops (`low_count`) first | In a factory, the outages that "stop quietly" are the most expensive. Other detection only works if data keeps arriving. | Collection is already monitored separately |
+| 1 | What to detect first | Resource spikes / error spikes / count drops | Count drops (`low_count`) first | Track-out reports can stop without any error logs. | Collection is already monitored separately |
 | 2 | How to pass utilization | Raw ratio / integer % with a runtime field / ingest pipeline | Integer % with a runtime field | Takes effect immediately without touching the source index. [Converting utilization](#converting-utilization) | Use an ingest pipeline if dashboards and alerts need the same % field too |
 | 3 | How to split jobs | One large job / by area / by role | Split by area and server role, then group them | Each job can have its own bucket span, datafeed and memory limit, and groups let calendars and rules apply all at once. [Article 01](../01-job-design/#decision-guide) | Split further when one job's memory reaches its limit |
 | 4 | Bucket span | 5m / 15m / 1h | 15m | Balances detection delay against noise. Elastic APM's prebuilt jobs also use 15m. [Article 02](../02-bucket-span-and-data/#bucket-span) | Consider 5m for jobs that must catch a line stop within 5 minutes (such as L3) |
 | 5 | Key linking logs and traces | None / `trace.id` / `transaction.id` | `trace.id`, only on per-event jobs (L1, A3) | One value ties together causes that cross service boundaries. Jobs with aggregated input do not have the field at all. [Influencers and correlation](#influencers-and-correlation) | Use `transaction.id` if a single trace can run for hours |
 | 6 | Alert result type | Bucket / Record / Influencer | Bucket | The anomaly detection rule creates only one alert per run and includes the top records and influencers. The workflow looks up the cause entity in the results index again. [Step 1](#step-1-anomaly-detection-rule) | A different approach is needed if separate alerts per entity are required |
 | 7 | Which alerts to pass to the workflow | Batched / one per alert | One per alert, status new | When one run handles one anomaly, analysis, Case and approval line up one to one. It is also less likely to hit step output size limits. [Execution unit and size](#execution-unit-and-size) | When many jobs become unusual at once and the number of runs becomes a burden |
-| 8 | How far to use AI | None / classification and summary (`ai.prompt`) / agent investigation (`ai.agent`) / automatic action | Classification and summary with `ai.prompt` | The workflow collects the evidence itself and passes it in, so results are reproducible and cost and time are predictable. [Step 4](#step-4-first-pass-ai-analysis) | Once classification is stable and deeper investigation is needed, `ai.agent` |
+| 8 | How far to use AI | None / classification and summary (`ai.prompt`) / agent investigation (`ai.agent`) / automatic action | Classification and summary with `ai.prompt` | Operators can check the evidence collected by the workflow separately from the AI interpretation. [Step 4](#step-4-first-pass-ai-analysis) | Once classification is stable and deeper investigation is needed, `ai.agent` |
 | 9 | If AI fails | Fail the workflow / continue | Continue and hand it to a person as `needs_review` | An AI outage must not bury the detection itself. [Step 4](#step-4-first-pass-ai-analysis) | None |
 | 10 | Whom to call, and when | Always / based on AI classification / never | Only when AI classifies it as `service_degradation`, `line_stop_risk` or `needs_review` | Reduces alert fatigue but still hands anything unclear to a person. [Steps 6 to 9](#steps-6-to-9-branching-human-judgment-follow-up) | Call every time if AI classifications and human decisions often disagree |
 | 11 | How to get a decision | `waitForInput` / `waitForApproval` | `waitForInput` for the decision, `waitForApproval` only for high-impact actions | The decision has four options and needs a note and an end time. For actions that only need yes or no, approval is simpler. | On 9.4, use `waitForInput` for approvals too |
@@ -106,7 +106,7 @@ The decisions in this article are collected here first. The reasoning for each i
 | 13 | If nobody responds | Wait forever / fail after a timeout | Decision 4h, approval 1h, whole run 8h | Keeps waiting runs from piling up. Failures are reported by a separate workflow. [When nobody responds](#when-nobody-responds) | Adjust to the shift schedule |
 | 14 | Whose privileges it runs with | A personal account / a service account | Save the rule with a service account | An alert workflow runs with the privileges of the user who last saved the rule. [Permissions](#permissions) | Save the rule again when the owner or privileges change |
 | 15 | Concurrency limit | None / per job / global | None | With a concurrency limit on a workflow that waits for human responses, the next alert can be delayed or dropped depending on how waiting runs are counted. [Concurrency](#concurrency) | When the same job alerts repeatedly at short intervals |
-| 16 | Feed human decisions back into ML? | No / add calendar events automatically / change rules automatically | Calendars automatically, rules by people in a weekly review | A calendar is a time-bound exception and easy to undo, while a custom rule permanently changes what is detected. | None |
+| 16 | Record downtime | Shared or dedicated calendar | Use the shared calendar only when all targets stop | A line name in the description does not narrow the scope. | Hold the shared update during partial maintenance |
 
 ## Overall design
 
@@ -735,9 +735,9 @@ PUT _ml/anomaly_detectors/mes-log-rate-by-level
 
 ### L3. Key INFO messages stopping `mes-log-heartbeat-drop`
 
-**Why** (scenario 1): When messages that appear steadily during normal operation, such as "Track-out completed" or "Heartbeat received", stop, the line or the equipment interface has stopped. This is the most reliable way to catch outages that stop quietly without errors.
+A collection delay can hide Track-out messages while the line keeps running. Compare the MES production ledger, equipment messages and host telemetry (H6) for the same 15 minutes. If the ledger still shows new completions, hold the restart and check log delivery first.
 
-**What**: Select only those messages and run `low_count` per piece of equipment. Register shift breaks and PM in a calendar.
+This `low_count` detector counts both message types together for each machine. Continued heartbeats can mask a loss of Track-out messages. Use separate jobs if each stream must be checked independently.
 
 ```json
 PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
@@ -1168,7 +1168,7 @@ The flow follows a few principles.
 
 - AI helps people decide. People make the decision. The situations the official documentation names for human-in-the-loop (HITL) are actions with real impact, unclear AI classifications and escalation points ([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
 - AI only gets the evidence the workflow collected. If there is no evidence, it is told to say "no evidence".
-- Human decisions flow back into ML. An answer of "planned downtime" becomes a calendar event, so the model neither learns from that period nor produces results for it ([calendar events API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)).
+- When the operator chooses planned downtime, the workflow [adds a calendar event](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events). With the defaults used here, the job skips model updates during the event and [writes bucket results with a score of zero](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs). Earlier results stay unchanged.
 
 ### Feature status
 
@@ -1224,7 +1224,7 @@ The source code shows that this rule reports only one alert per run and puts the
 
 ### Step 2: Workflow basics
 
-The full YAML is in [`labs/anomaly-detection/manufacturing/mfg-anomaly-triage.yaml`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/manufacturing).
+The full YAML is in [`labs/anomaly-detection/manufacturing/mfg-anomaly-triage.yaml`](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/anomaly-detection/manufacturing).
 
 ```yaml
 name: mfg-anomaly-triage
@@ -1900,7 +1900,7 @@ POST _ml/calendars/mes-planned-downtime/events
 
 ![The calendar edit screen in Kibana. mes-all is linked under Groups, and two events, scheduled PM and the year-end shutdown, are listed with Korean descriptions.](../../../../../assets/ml-ad/mfg-calendar.jpg)
 
-With just `mes-all` under Groups, the events apply to all 13 jobs in the group. Times on the screen are shown in the browser's time zone (KST).
+The browser displays the times in KST. **Even though the first description names line 1, the event covers all 13 jobs in `mes-all`.** Omit the first event if line 2 is running. The full YAML does not check the affected lines. Until line 1 has dedicated jobs and a separate calendar, disable automatic writes to the shared calendar and record maintenance in the Case only.
 
 ### Adjusting result filters in production
 
@@ -1957,11 +1957,17 @@ We passed each result to a manual workflow. The deployed connector was `.anthrop
 | Incident, reject | 1,615 / 1,549 | 2/2 | 0/2 |
 | Previous day, no records | 1,551 / 1,615 | 0/2 | 0/2 |
 
-All six runs ended as `completed`. Counting completed runs alone would hide whether rejection blocked the action. Divide the number of rejected runs that reached `marker` by the number rejected. If the result exceeds 0%, suspend automation and check the response path and `approved : true` condition. AI time is the step's `executionTimeMs` and excludes the approval wait.
+Both rejected runs had a `completed` gate with `response.approved` set to `false` and no `marker`. Both approved runs had `marker.output.simulated` set to `true`. The lab README reports that all six executions completed. The published JSON contains step records, so it cannot independently verify the overall execution statuses.
+
+The simulated action ran after 0 of 2 rejections. Exclude the two previous-day controls because neither reached the gate. With no rejections the rate is undefined. If even one rejection leads to action, suspend automated actions and inspect the response path and the `approved : true` condition. AI time is the step's `executionTimeMs` and excludes the approval wait.
 
 Repeating one incident with an explicit rule cannot establish classification accuracy. We used preaggregated input and a short prompt. Without factory telemetry, on-call staff or an equipment API, this test leaves the one-minute rollup, alert wiring, Cases, Slack, operator response time and restarts unverified. Approval only wrote a `data.set` marker.
 
-[Inputs and procedure](https://github.com/Munsik/engineering-notes/tree/main/labs/field-validation) · [ML responses](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/mes.json) · [Workflow YAML](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/mes.yaml) · [Step outputs](https://github.com/Munsik/engineering-notes/blob/main/labs/field-validation/steps.json)
+[Inputs and procedure](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation) · [ML responses](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation/mes.json) · [Workflow YAML](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation/mes.yaml) · [Step outputs](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation/steps.json)
+
+[Key takeaway](#key-takeaway)
+
+A [separate audit of approval records](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/editorial-103/approval-and-grades) used five synthetic documents. Three had action markers. A recorded approval, C recorded rejection and D had no response field. Among marked documents, the ES|QL condition `approved == false` returned C alone. Adding `OR approved IS NULL` inside the parentheses returned C and D. Both runs on self-managed Elasticsearch 9.6.0 Basic agreed. Approval for D is unknown. Check the original request and response before rerunning the workflow.
 
 ## Validation and rollout order
 
@@ -1989,18 +1995,13 @@ Repeating one incident with an explicit rule cannot establish classification acc
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Let the plant owner set the boundary for automated action.**
+**When Track-out reports stop, collect evidence automatically and hold the interface restart for the plant owner's approval.**
 
-The 13 jobs illustrate a design. Scores alone cannot establish production impact. Align MES, APM and host timestamps and escalate for investigation when the evidence conflicts.
+The plant owner sets the limits on automation. A high score and a one-point display change do not justify an automatic line stop. The approval step completed even in the two rejected trials. Align the MES ledger, APM and host data for the same interval. If production records keep arriving, investigate collection first. Request a restart only after plant staff confirm an interface fault, review the target and recovery procedure, and the owner explicitly approves. Suspend automated actions if a request follows a rejection.
 
 </aside>
 
-- On a factory production network, the anomalies that matter most are often "something that should arrive does not" rather than "something happened". Put the `low_count` jobs (H6, L3, A2) in place first.
-- The default influencer for linking logs and traces is `trace.id`, which crosses service boundaries. Put it only on per-event jobs (L1, A3), and link aggregated-input jobs through ES|QL queries.
-- When every job shares the same groups and field names, the overall score and the workflow can look across areas.
-- The workflow collects the correlation work a person would do right after the alert, and AI organizes that evidence. People make the decision with `waitForInput`, and high-impact actions get a second check with `waitForApproval`.
-- Before going to production, settle permissions (which account saved it), execution unit and size, what happens when nobody responds, and Task Manager headroom.
-- Noise decreases over time only if human decisions flow back into ML settings such as calendars.
+For the operations review in [article 10](../10-operating-loop/), record the approval response, the API request and the time production reports resumed separately for each execution.
 
 ## References
 
