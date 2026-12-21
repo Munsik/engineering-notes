@@ -387,3 +387,8 @@ data/06-mappings-and-fields.md	C47	E	batch-mapper-review.md · 한영 단위, �
 search/02-query-dsl.md	C15	E	batch-boolquery-review.md · 검색 점수, 캐시 조회와 시간 측정의 단위·분모, 조회 0건, 꼬리 지연과 점검 순서를 재검토했다. 두 회차 모두 84/132이며 40회 시간 측정과 분리했다.
 search/02-query-dsl.md	C47	E	batch-boolquery-review.md · 가점·포함·제외의 문장과 색인 질문을 한영으로 다시 읽었다. 순위와 속도 단정을 걷고 긴 대시 및 번역투를 정리했다.
 ingest/08-fleet-at-scale.md	C15	E	batch-rollout-review.md · 8회 정책 저장과 확인 시간, 교체 네 번의 기준선·종료 조건과 차이, 순차 조회 시차, 합계 차이가 0일 때의 반례와 재개 요건을 대조했다.
+data/07-time-series.md	C47	E	batch-gauges-review.md · 충돌한 두 항목과 실제 저장값을 구별해 설명했다. 양쪽 본문과 표에서 긴 대시와 번역투, 한영 용어의 반복을 점검했다.
+ml/anomaly-detection/04-reading-results.md	C05	E	batch-rescore-review.md · 컬렉션의 공식 목록 16개에서 적용 범위를 확인하고 04의 점수·결과 유형·임시 결과·실행 시각과 구독표를 원문 절별로 기록했다.
+ml/anomaly-detection/04-reading-results.md	C45	E	batch-rescore-review.md · 한영 여섯 그림의 표시값, 신뢰구간과 심각도 경계, 4,032개 입력과 반복별 12건, 반올림과 같은 건수 반례를 화면·문서·원본별로 대조했다.
+ml/anomaly-detection/04-reading-results.md	C47	E	batch-rescore-review.md · 당직자의 질문으로 시작하고 점수 계산 요인, 개별 결과와 규칙 실행의 차이를 두 언어로 풀어 썼다. 제목과 표를 포함해 긴 대시와 번역투를 검토했다.
+ml/anomaly-detection/04-reading-results.md	C26	P	batch-rescore-review.md · 점수 하락만으로 오탐 재판정을 하지 않는다는 설명형·단답은 일치했다. 한국어 자유 응답이 명시된 보류 근거를 놓치고 영문 절 질문에서 수신 미확인을 미수신으로 골라, 재판정과 전달 증거의 구분을 다시 확인한다.

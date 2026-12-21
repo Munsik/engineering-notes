@@ -506,3 +506,5 @@ source_id	page_sha256	badges	placement_in_article
 1520	96bce2118872deaee55468d9d78b653513c5f40a3a2c98452580c94e685db97f	8	Serverless ga @1,6 | Stack ga 9.4+ @2 | Stack preview 9.5+ @3 | Serverless preview @4,7 | Stack ga 9.6+ @5 | Stack preview 9.4+ @8
 1538	f9c46caa2752fcc7ebda00ce26d4f68288cf0b07fe2429466eff36a725e85dc3	2	Serverless ga @1 | Stack ga @2
 1552	bbab13a9e9bd8eb6dc23bdf7e665d320e1f97ac1103426157c00fcd26bbab972	0	""
+1567	c0852f170f104dd39494c4730ac867a945e3b56590d9f20f1eb549b30b0efe9b	2	Serverless ga @1 | Stack ga @2
+1568	502e7eca42ab4dde46099a0645895d303051987176e8d6c50f907f65692b85be	2	Serverless ga @1 | Stack ga @2
