@@ -10,10 +10,10 @@ sidebar:
   order: 4
 ---
 
-벌크 요청을 키웠는데 한 노드의 대기열만 길어집니다. 요청을 더 크게 보낼지, 쓰기가 몰리는 shard를 먼저 찾을지 결정하려면 요청 한 건이 어떻게 나뉘는지 알아야 합니다.
+bulk 요청을 키웠는데 한 노드의 대기열만 길어집니다. 요청을 더 크게 보낼지, 쓰기가 몰리는 shard를 먼저 찾을지 결정하려면 요청 한 건이 어떻게 나뉘는지 알아야 합니다.
 
 :::note[기준]
-- Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. self-managed와 Elastic Cloud Hosted를 기준으로 썼습니다.
+- 자체 관리형 Elasticsearch 9.5.5와 9.6.0, Elastic Cloud Hosted(ECH) 9.6.0에서 얻은 결과입니다. 2026년 12월 21일에 shard 배치, bulk 크기, tenant별 접근 제어 관련 문서를 다시 확인했습니다.
 - Elastic Cloud Serverless는 Elastic이 sharding을 직접 관리하고 자동으로 조정합니다. custom routing도 쓸 수 없습니다([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). 이 글의 shard 수 결정은 Serverless에는 해당하지 않습니다.
 - [기존 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk)은 단일 노드 9.5.5(vCPU 1개, JVM heap 1GB)에서 진행했습니다. 분산 성능은 2026년 12월 20일 Elastic Cloud Hosted 9.6.0의 hot 노드 3대에서 별도로 측정했습니다.
 :::
@@ -33,7 +33,7 @@ shard 하나는 Lucene index 하나입니다([01](../01-segments/#shard는-lucen
 | master | master-eligible 노드는 heap 1GB당 index 3,000개 미만으로 관리하라고 권합니다 | 같은 문서 |
 | 클러스터 한도 | `cluster.max_shards_per_node` 기본 1,000. 한도는 이 값에 frozen이 아닌 data node 수를 곱한 값입니다. frozen은 따로 `cluster.max_shards_per_node.frozen` 기본 3,000 | [Miscellaneous cluster settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings) |
 
-`cluster.max_shards_per_node`는 shard를 새로 만드는 요청만 막습니다. 노드 하나에 실제로 몇 개가 올라가는지는 제한하지 않습니다. 노드별 배치를 제한하려면 `cluster.routing.allocation.total_shards_per_node`나 index 설정 `index.routing.allocation.total_shards_per_node`를 씁니다(같은 문서).
+열린 index의 primary와 replica는 미할당 상태라도 클러스터 한도에 포함됩니다. 한도에 걸리면 새 index 생성, snapshot 복원, 닫힌 index 다시 열기가 실패할 수 있습니다. 노드별 [배치 한도](https://www.elastic.co/docs/reference/elasticsearch/index-settings/total-shards-per-node)는 전체 index에 `cluster.routing.allocation.total_shards_per_node`, 특정 index에 `index.routing.allocation.total_shards_per_node`를 씁니다. 배치할 노드가 부족하면 shard가 [미할당 상태](https://www.elastic.co/docs/troubleshoot/elasticsearch/increase-shard-limit)로 남습니다.
 
 ### 크기 기준
 
@@ -47,18 +47,18 @@ shard 하나는 Lucene index 하나입니다([01](../01-segments/#shard는-lucen
 
 ### 기본 rollover 조건
 
-관리 방식에 따라 기본 rollover 조건이 다릅니다. 9.5.5에서 직접 확인한 값입니다.
+먼저 어떤 정책이 적용되는지 확인하세요. 실험 당시의 ILM 정책 응답은 남아 있지 않습니다. 아래 data stream lifecycle 기본값은 버전에 따라 바뀔 수 있습니다.
 
-| 관리 방식 | 기본 rollover 조건 | 확인한 곳 |
+| 관리 방식 | 확인할 조건 | 확인 방법 |
 | --- | --- | --- |
-| ILM 내장 `logs` 정책 | `max_age: 30d`, `max_primary_shard_size: 50gb` | `GET _ilm/policy/logs` |
-| data stream lifecycle | `max_age=auto`, `max_primary_shard_size=50gb`, `min_docs=1`, `max_primary_shard_docs=200000000` | [`cluster.lifecycle.default.rollover`](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/cluster/metadata/DataStreamLifecycle.java#L94-L97) 기본값 |
+| ILM 내장 `logs` 정책 | `max_age`, `max_primary_shard_size` | `GET _ilm/policy/logs` |
+| data stream lifecycle | `max_age=auto`, `max_primary_shard_size=50gb`, `min_docs=1`, `max_primary_shard_docs=200000000` | [`cluster.lifecycle.default.rollover`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/data-stream-lifecycle-settings) 기본값 |
 
 ILM의 `max_age`만 쓰면 문서가 몇 건뿐인 data stream도 기간마다 새 index가 생겨 작은 shard가 쌓입니다. 공식 가이드도 보관 정책이 허락하면 `max_age` 대신 `max_primary_shard_size`를 쓰라고 권합니다.
 
 ## Bulk와 shard의 관계
 
-bulk 요청 하나는 coordinating 노드에서 대상 shard별로 쪼개져 각 shard의 primary로 갑니다(Elasticsearch 9.5.5 소스 `BulkOperation.java`의 `groupRequestsByShards`).
+bulk 요청 하나는 coordinating 노드에서 대상 shard별로 쪼개져 각 shard의 primary로 갑니다.
 
 ```mermaid
 flowchart LR
@@ -69,8 +69,9 @@ flowchart LR
     CO --> S19["shard 19<br/>약 50건"]
 ```
 
-그래서 shard가 많을수록 같은 bulk가 더 잘게 쪼개집니다. 쪼개진 요청마다 shard 수준의 처리 비용(쓰기 thread 배정, translog 기록과 fsync, 응답 취합)이 따로 듭니다.
-노드 통계의 `indices.bulk.total_operations`가 이 shard 단위 bulk 요청 수입니다. 클라이언트 요청 수로 나누면 요청 하나가 shard 요청 몇 개로 나뉘는지 볼 수 있습니다.
+요청이 실제로 도달한 shard마다 쓰기 작업이 생깁니다. 그림은 문서가 고르게 분산된 예입니다. 기본 [translog 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/translog)에서는 primary와 할당된 replica가 translog를 디스크에 동기화한 뒤 성공을 응답합니다.
+
+이 단일 노드 실험에서는 replica와 다른 쓰기가 없는 구간에 `indices.bulk.total_operations`의 증가분을 클라이언트 요청 수로 나눴습니다. 다른 쓰기가 섞이면 이 비율로 특정 요청의 분산 정도를 판정할 수 없습니다.
 
 ### 실측: bulk 크기 x primary shard 수
 
@@ -97,7 +98,7 @@ primary 1개, 5개, 20개 조건에 같은 회차의 합성 문서를 순서대�
 | 1,000 | 25.4 (1.00) / 33.7 (1.00) | 31.3 (5.00) / 32.5 (5.00) | 40.2 (20.00) / 41.0 (20.00) |
 | 5,000 | 26.6 (1.00) / 30.7 (1.00) | 29.4 (5.00) / 29.9 (5.00) | 32.4 (20.00) / 33.1 (20.00) |
 
-write thread pool rejection은 모든 조건에서 0이었습니다. 결과 원본은 [`results/A_bulk_shards.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/A_bulk_shards.csv)에 있습니다.
+모든 조건에서 `write` 풀의 거절 건수는 0이었습니다. `write_coordination`의 거절 건수는 기록하지 않았습니다. 결과 원본은 [`results/A_bulk_shards.csv`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/A_bulk_shards.csv)에 있습니다.
 
 - **1건씩 보낼 때와 1,000건씩 보낼 때의 처리량 차이는 36.7~105.4배였습니다.** 같은 회차와 primary 수로 비교했습니다. 총 문서 수와 실행 시간이 달라 요청당 고정 비용을 따로 계산할 수는 없습니다.
 - 100건을 primary 20개로 보냈을 때 요청당 shard 작업은 평균 19.87회와 19.88회였습니다. 작업 하나에 평균 약 5건이 돌아갔지만 각 shard가 정확히 5건씩 받았다는 뜻은 아닙니다.
@@ -115,11 +116,13 @@ write thread pool rejection은 모든 조건에서 0이었습니다. 결과 원�
 | 20 | 5,000 | 80 | 38,551 | 24,059 |
 | 1 | 5,000 | 4 | 55,197 | 23,007 |
 
-모든 조건에서 오류 없이 20,000건이 저장됐고 primary의 bulk 작업 수는 예상과 일치했습니다. 5,000건 요청의 처리량 순위는 이번에도 바뀌었습니다. 순서별로 한 번씩만 실행해 원인을 특정할 수 없습니다. 초당 문서 수는 20,000을 각 요청의 curl 전송 시간 합계(초)로 나눈 값입니다. 요청 사이의 대기와 마지막 refresh는 제외했습니다. 9.5.5 실험과 입력과 타이머가 달라 버전 간 속도 비교에는 쓸 수 없습니다. [실험 코드와 회차별 관측값](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/bulk)
+모든 조건에서 오류 없이 20,000건이 저장됐고 primary의 bulk 작업 수는 예상과 일치했습니다. 5,000건 요청의 처리량 순위는 이번에도 바뀌었습니다. 순서별로 한 번씩만 실행해 원인을 특정할 수 없습니다. 초당 문서 수는 20,000을 각 요청의 curl 전송 시간 합계(초)로 나눈 값입니다. 요청 사이의 대기와 마지막 refresh는 제외했습니다. 9.5.5 실험과는 입력과 시간 측정 방식이 달라 버전 간 속도 비교에는 쓸 수 없습니다. [실험 코드와 회차별 관측값](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/bulk)
 
 ### ECH에서 세 노드로 쓰기를 나누면
 
-같은 VM에서 노드 수만 늘리면 CPU와 디스크를 공유합니다. [두 컨테이너 실험](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/distribution)은 작업 위치만 확인하는 데 썼습니다. 성능 비교는 [ECH 9.6.0의 hot 노드 3대](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/ech)에서 진행했습니다. 배포 중 shard가 빠진 예열은 폐기하고, 클러스터가 green으로 돌아온 뒤 새 index로 다시 시작했습니다.
+[두 컨테이너 실험](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/distribution)에서는 노드 두 대가 VM의 vCPU 2개와 저장장치를 공유했습니다. primary를 1개에서 2개로 늘리자 두 노드가 쓰기를 나눠 받았지만 처리량 순위는 회차마다 바뀌었습니다. 독립 서버를 추가한 효과는 이 실험으로 알 수 없습니다.
+
+[별도 ECH 9.6.0 실험](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/ech)에서는 hot 노드 3대를 유지한 채 primary 수를 바꿨습니다. 배포 중 shard에 접근하지 못한 예열은 제외하고 클러스터가 green으로 돌아온 뒤 새 index로 다시 시작했습니다.
 
 primary 1개와 3개를 비교했습니다. 대상 index는 노드당 shard 한 개로 제한하고 복제본 없이 같은 합성 문서 20,000건을 재색인했습니다. `_reindex`에서 동시 슬라이스 3개, 읽기 단위 500건으로 고정하고 양쪽을 한 번씩 예열했습니다. 두 조건을 실행하는 순서는 1→3, 3→1, 3→1, 1→3입니다.
 
@@ -132,7 +135,7 @@ primary 1개와 3개를 비교했습니다. 대상 index는 노드당 shard 한 
 
 별도로 `_bulk` 한 번에 5,000건을 더 보냈습니다. primary의 작업 수는 매번 1개와 3개로 나뉘었습니다. 요청 8개 중 7개가 `took: 0`으로 표시돼 이 값으로 속도를 계산하지 않았습니다. 8개 index 모두 최종 25,000건과 순번 합계 312,487,500을 확인했습니다.
 
-### 같은 노드에서 순서를 바꿔도 차이가 날까
+### 같은 노드에서 실행 순서를 바꾼 결과
 
 [후속 실험](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/ech/crossover.json)에서는 입력을 10만 건으로 늘렸습니다. 단일 primary를 노드 A, B, C에 차례로 배치하고 같은 노드에서 순서를 바꿔 한 번씩 더 비교했습니다. 매번 새 index를 사용했습니다. primary 3개는 각 노드에 하나씩 배치했습니다.
 
@@ -145,11 +148,13 @@ primary 1개와 3개를 비교했습니다. 대상 index는 노드당 shard 한 
 | B | 1→3 | 812 | 947 |
 | C | 3→1 | 886 | 912 |
 
-세 노드가 33,436건, 33,183건, 33,381건씩 나눠 처리했습니다. primary 3개가 빨랐던 경우는 6쌍 중 3쌍입니다. 초당 문서 수 중앙값은 1개가 111,984건, 3개가 110,134건이었습니다. 첫 시험과 중앙값의 순서가 뒤집혔습니다.
+세 primary에는 각각 33,436건, 33,183건, 33,381건이 저장됐습니다. 회차마다 shard를 맡은 노드는 달랐습니다. primary 3개가 빨랐던 경우는 6쌍 중 3쌍입니다. 단일 primary를 A에 둔 두 번은 모두 3개가, C에 둔 두 번은 모두 1개가 빨랐습니다. B에서는 한 번씩 빨랐습니다. 회차별 초당 문서 수의 중앙값은 1개가 111,984건, 3개가 110,134건으로 첫 시험과 순서가 뒤집혔습니다.
 
-쓰기 분산은 확인했습니다. 다만 원본을 읽는 시간까지 포함한 1초 미만의 시험이고 노드 한 대가 처리할 수 있는 한계는 측정하지 않았습니다. 운영 용량을 정하려면 실제 문서로 동시 요청을 늘리면서 노드별 CPU와 디스크 대기, 병합, 쓰기 거절을 함께 보세요. 같은 부하를 유지했을 때 처리량과 지연 시간이 목표를 충족하는지 확인하세요.
+이 시험에서 확인한 것은 쓰기 분산입니다. 원본 읽기를 포함한 재색인이 매번 1초 안에 끝났고 노드별 CPU는 구간 전후의 순간값만 남았습니다. 노드 성능 차이나 병합이 원인이었는지, 한 노드가 지속적으로 몇 건까지 처리하는지는 알 수 없습니다.
 
-### 복제본이 있으면 검색 한 건도 빨라질까
+운영 용량을 정할 때는 대표 문서와 요청 크기를 고정하고 동시 요청 수를 단계별로 늘리세요. 각 단계에서 같은 시간 동안 성공한 문서 수, 지연, 거절 건수, 노드별 CPU와 디스크 대기, 병합을 비교하세요. 목표 부하에서 처리량이 늘어도 지연이나 오류가 허용치를 넘으면 증설 효과 판단을 보류하세요. [핵심 판단](#key-takeaway)
+
+### Replica와 개별 검색 지연
 
 같은 노드에 각각 primary가 하나씩 있는 index 두 개를 골라 한쪽에 복제본 두 개를 뒀습니다. 각 index에서 범위 검색과 그룹 집계 48건을 `_msearch`로 묶고 동시 실행을 4개로 제한했습니다. 요청 캐시를 끄고 예열한 뒤 네 쌍을 비교하고, 두 index의 복제본 수를 맞바꿔 같은 시험을 반복했습니다.
 
@@ -169,20 +174,22 @@ primary 1개와 3개를 비교했습니다. 대상 index는 노드당 shard 한 
 | `write` thread pool 크기 | 할당된 processor 수. shard 단위 쓰기와 ingest processor를 처리 | [Thread pool settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings) |
 | `write` queue 크기 | `max(10000, processor 수 x 750)`. 9.1까지는 10,000 | 같은 문서 |
 | `write_coordination` thread pool | 9.1부터. bulk 요청의 coordination을 처리. 크기는 processor 수, queue 10,000. 9.0까지는 이 일도 `write` pool이 했음 | 같은 문서 |
-| HTTP 요청 최대 크기 | `http.max_content_length` 100MB | 9.5.5 기본값 확인 |
-| indexing pressure 한도 | `indexing_pressure.memory.limit` heap의 10%. 넘으면 429 | 9.5.5 기본값 확인 |
+| HTTP 요청 최대 크기 | `http.max_content_length` 기본 100 MB | [Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) |
+| 색인 작업의 메모리 한도 | `indexing_pressure.memory.limit` 기본값은 heap의 10%입니다. 한도에 도달하면 새 coordination과 primary 작업을 거절합니다. replica 작업에는 이 한도의 1.5배를 적용합니다. | [Indexing pressure](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/indexing-pressure-settings) |
 
-429(TOO_MANY_REQUESTS)를 받으면 잠시 멈췄다가 지수 backoff로 다시 보냅니다. 클라이언트 하나로는 클러스터를 다 쓰지 못하므로 여러 worker로 보내되, 한 shard에 너무 많은 worker가 몰리지 않게 합니다(Tune for indexing speed).
+[Bulk 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)의 `errors`와 항목별 상태를 확인하세요. 일부만 429로 거절됐다면 성공한 항목은 제외하고 거절된 항목만 [무작위 지수 백오프](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)로 다시 보냅니다. 동시 요청을 늘릴 때는 쓰기가 몰린 shard를 맡은 노드의 대기열과 거절 건수도 확인하세요.
 
 ## Multi-tenant 설계
+
+**정정 · 2026-12-21** 공용 데이터의 문서 접근을 필터 별칭으로 제한하라는 권고를 철회합니다. [격리 실험](https://github.com/Munsik/engineering-notes/tree/4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e/labs/editorial-103/visibility)에서 같은 관리자가 같은 조건으로 검색했을 때 인덱스에는 A와 B가 각각 2건씩, 별칭에는 A만 2건 보였습니다. 두 번 모두 검색 범위만 확인했습니다. 테넌트별 접근 권한은 별도로 검증하세요.
 
 고객사나 사업부(tenant)마다 데이터를 나눠야 할 때 흔히 고르는 방법은 세 가지입니다.
 
 | 방법 | 구조 | 장점 | 비용과 제약 |
 | --- | --- | --- | --- |
 | tenant별 data stream | `logs-app-tenant042` 처럼 tenant마다 따로 | 보관 기간, 권한, 삭제를 tenant별로 다르게 하기 쉽다 | shard 수가 tenant 수에 비례한다. 작은 shard가 많아진다 |
-| 공용 data stream + tenant 필드 | 하나의 data stream에 `tenant.id` 필드 | shard 수가 tenant 수와 무관하다 | tenant별 보관 기간을 다르게 하기 어렵다. 권한은 document level security나 filtered alias로 건다 |
-| 공용 + custom routing | 공용 index에 `routing: tenant.id` | 한 tenant의 조회가 shard 하나만 본다 | 큰 tenant가 한 shard에 몰린다. data stream은 template에 `allow_custom_routing`을 켜야 쓸 수 있고, Serverless에서는 쓸 수 없다 |
+| 공용 data stream + tenant 필드 | 공용 data stream의 각 문서에 `tenant.id` 저장 | tenant가 늘어도 별도 shard를 만들 필요가 없다 | tenant별 보관 조건을 적용하기 어렵다. [필터를 건 alias](https://www.elastic.co/docs/deploy-manage/security/limitations)는 문서 접근을 안전하게 제한하지 못한다. |
+| 공용 + custom routing | 각 문서의 `tenant.id` 값을 routing에 전달 | 기본 분할 방식에서 같은 routing 값으로 검색하면 대상 index마다 shard 하나를 조회한다 | 큰 tenant의 쓰기가 몰릴 수 있다. data stream 생성 시 template에 [`allow_custom_routing`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)이 필요하다. Serverless에서는 지원하지 않는다. |
 
 ### 실측: tenant별 data stream 300개 대 공용 data stream
 
@@ -212,7 +219,7 @@ tenant 100개 x dataset 3종(app, access, audit)을 가정했습니다. 같은 3
 - tenant별 구성의 primary 저장량은 공용의 **1.66배와 1.66배**였습니다. 한 tenant 조회의 중앙값 차이는 0.2ms와 1.1ms였지만, 전체 집계 시간은 각각 15.7배와 19.1배였습니다. 한 tenant 조회는 전용 index를 선택한 방식과 공용 index에서 `tenant.id`를 필터링한 방식을 비교했습니다.
 - 두 구성에서 중복을 제거한 mapping 크기는 각각 357바이트 늘었습니다. 반면 data node의 필드별 heap **추정 증가량**은 tenant별 구성이 공용의 100배였습니다. 실제 JVM 사용량이나 안전한 tenant 수를 측정한 값이 아닙니다.
 
-공용 구성을 채택하기 전에 다른 tenant의 문서에 접근할 수 없는지, 보관과 삭제 기한을 각각 지킬 수 있는지 시험하세요. `tenant.id` 값만으로 권한이 분리되지는 않습니다. 격리나 보관 요건을 충족할 수 없다면 규모가 작은 tenant도 분리합니다. 분리 후에는 rollover 전후의 shard 수와 크기를 다시 측정하세요.
+[자체 관리형 구독](https://www.elastic.co/pricing/self-managed)에서는 Platinum과 Enterprise에 문서 수준 보안이 포함됩니다. ECH에서는 [배포에 적용되는 구독 조건](https://www.elastic.co/subscriptions)을 따로 확인하세요. 읽기 전용 계정에 [문서 수준 보안](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)을 적용해 다른 tenant의 문서가 보이지 않는지 시험하세요. 같은 index의 모든 문서를 허용하는 다른 역할을 함께 받으면 제한이 풀릴 수 있습니다. 쓰기 권한은 별도로 통제하세요. 이 실험에서는 접근 제어와 보관·삭제 기한을 검증하지 않았습니다. 격리나 보관 요건을 충족하지 못하면 tenant를 분리하고 rollover 전후의 shard 수와 크기를 다시 측정하세요.
 
 ## 한 shard나 노드에 쓰기가 몰릴 때
 
@@ -220,7 +227,7 @@ hot spotting은 노드 사이 자원 사용이 고르지 않은 상태입니다.
 
 ### 실측: routing 편중으로 shard 하나만 커지는 경우
 
-primary 4개 index에 `routing: tenant.id`로 20만 건을 넣었습니다. 문서의 70%를 tenant 하나에 몰았습니다. `_cat/shards`와 shard 단위 indexing 통계로 본 결과입니다.
+단일 노드에서 primary 4개에 합성 문서 20만 건을 넣었습니다. 생성기는 각 문서에 70% 확률로 `tenant-000`을 지정하고, 나머지는 원래의 tenant 값을 씁니다. 원래 값도 `tenant-000`일 수 있습니다. 이 값을 routing에 전달했습니다. 아래는 이 조건을 한 번 실행한 결과입니다.
 
 | shard | 문서 수 | 크기 | 누적 indexing 시간 |
 | --- | --- | --- | --- |
@@ -229,12 +236,12 @@ primary 4개 index에 `routing: tenant.id`로 20만 건을 넣었습니다. 문�
 | 2 | 12,087 | 5.2MB | 468ms |
 | 3 | 148,993 | 53.7MB | 5,299ms |
 
-shard 3 하나가 문서의 75%, indexing 시간의 74%를 차지했습니다. 노드가 여러 대라면 shard 3이 있는 노드만 write queue가 쌓이고 CPU가 높게 나옵니다. shard 수를 늘려도 같은 routing 값은 같은 shard로 가므로 풀리지 않습니다.
-`index.routing_partition_size`로 routing 값 하나를 여러 shard에 나눌 수 있지만, index를 만들 때만 정할 수 있고 join 필드와 같이 쓸 수 없으며, 요청마다 검색할 shard가 늘어납니다([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). 큰 tenant는 routing에서 빼거나 별도 index로 옮기는 편이 단순합니다. 결과 원본은 [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json)에 있습니다.
+shard 3에 문서의 74.5%(148,993/200,000)와 누적 색인 시간의 74.4%(5,299/7,119 ms)가 몰렸습니다. 한 노드에서 얻은 결과라 다중 노드의 CPU나 쓰기 대기열 편중은 확인할 수 없습니다. routing을 따로 분할하지 않으면 primary를 늘려도 같은 routing 값의 문서가 여러 shard로 나뉘지 않습니다.
+`index.routing_partition_size`로 routing 값 하나를 여러 shard에 나눌 수 있지만, index를 만들 때만 정할 수 있고 join 필드와 같이 쓸 수 없으며, 요청마다 검색할 shard가 늘어납니다([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). 이 설정을 쓰면 `_routing`이 필수입니다. 기존 문서의 routing 값을 임의로 생략하면 같은 ID가 다른 shard에도 저장될 수 있습니다. 큰 tenant의 쓰기가 계속 몰린다면 별도 index로 옮기는 방안도 시험하세요. 결과 원본은 [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json)에 있습니다.
 
 ### 진단 순서
 
-아래 순서는 제가 쓰는 방법입니다. 요청은 공식 Hot spotting 문서의 요청에서 열과 필드만 줄였고, 로컬 9.5.5에서 그대로 실행되는 것을 확인했습니다. 9.1 이후에는 bulk coordination 단계의 거부를 보려면 `write_coordination` pool도 같이 봅니다.
+[Hot spotting](https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting)의 점검 순서를 바탕으로 필요한 열과 필드를 추렸습니다. 9.1부터는 bulk 조정 단계의 거절도 확인하도록 `write_coordination`을 함께 봅니다. 아래 요청은 primary 구분을 추가한 예시이며 이 형태로 재실행하지 않았습니다.
 
 ```mermaid
 flowchart TD
@@ -255,15 +262,15 @@ GET _cat/nodes?v&s=name&h=name,node.role,heap.percent,cpu,disk.used_percent,avai
 GET _cat/thread_pool/write,write_coordination,search?v&s=n,nn&h=n,nn,q,a,r,c
 GET _cat/allocation?v&s=node&h=node,shards,disk.percent,disk.indices
 GET _cat/shards?v&h=index,shard,prirep,docs,store,node&s=store:desc
-GET _stats/indexing?level=shards&filter_path=indices.*.shards.*.routing.node,indices.*.shards.*.indexing.index_total
+GET _stats/indexing?level=shards&filter_path=indices.*.shards.*.routing.node,indices.*.shards.*.routing.primary,indices.*.shards.*.indexing.index_total
 ```
 
-노드 통계는 노드가 뜬 뒤 누적값입니다. 몇 분 간격으로 두 번 받아 차이를 봐야 지금 몰리는 곳이 보입니다(Hot spotting 문서).
+[`queue`와 `active`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-thread-pool)는 조회 시점의 값입니다. `rejected`와 `completed`는 같은 노드에서 일정 간격으로 두 번 읽고 증가분을 비교하세요. `routing.primary`가 `true`인 shard의 `index_total` 증가분을 노드별로 더하세요. 노드가 재시작하거나 [shard가 다른 노드로 이동](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-stats)했다면 새 기준값부터 다시 측정하세요.
 
-### 노드당 shard 한도에 가까워질 때의 징후
+### 클러스터의 shard 생성 한도
 
 - index나 data stream을 만들거나 rollover할 때 `this action would add [x] shards, but this cluster currently has [y]/[z] maximum normal shards open` 오류가 납니다. 한도를 올리는 것은 임시 조치이고, 노드를 늘리거나 shard 수를 줄이는 것이 근본 해결입니다([Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)).
-- `GET _cluster/stats?filter_path=indices.shards.total`로 전체 shard 수를 보고, 문서가 거의 없는 index는 `GET _cat/count/<index>`로 찾아 지웁니다.
+- `GET _cluster/stats?filter_path=indices.shards.total`로 전체 shard 수를 보고 `GET _cat/count/<index>`로 문서 수를 확인하세요. [빈 index](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)도 쓰기 대상인지, 보관 의무가 남았는지 확인한 뒤 정리하세요. 문서가 적다는 이유만으로 삭제하지 마세요.
 - 쓰기가 끝난 index는 shrink로 shard 수를 줄이거나, 짧은 기간의 index를 reindex로 합칩니다.
 
 ## 판단 기준
@@ -280,11 +287,11 @@ Elastic Cloud Hosted 실험에서 기본 샤드가 1개일 때는 한 노드가 
 | 결정 | 기준 |
 | --- | --- |
 | primary shard 수 | 목표 크기와 예상 데이터양으로 시작하고, 쓰기가 몰리면 여유 노드에 분산한 뒤 지속 처리량과 복구 시간을 비교 |
-| shard 크기 | rollover를 `max_primary_shard_size: 50gb` 기준으로. `max_age`만 쓰지 않는다 |
+| shard 크기 | 보관 요건이 허용하면 `max_primary_shard_size: 50gb`에서 시작하세요. 기간 기준만 적용하면 작은 shard가 늘어날 수 있습니다. |
 | bulk 크기 | 같은 입력에서 크기만 바꾸고 처리량이 비슷하면 더 작은 요청을 선택 |
 | bulk와 shard 수 | shard별 건수와 쓰기 거절을 확인하고 bulk 크기와 동시 요청 수를 따로 조정 |
 | multi-tenant | 조회 권한과 보관 기한을 지킬 수 있으면 공용 구성을 시험하고, 요건이 다르면 분리 |
-| 한 shard로만 쓰기가 몰릴 때 | routing을 쓰는지부터 본다. shard 수를 늘려도 같은 routing 값은 풀리지 않는다 |
+| 한 shard로만 쓰기가 몰릴 때 | routing 값의 분포부터 확인하세요. 기본 분할 방식은 같은 routing 값의 문서를 한 shard로 보냅니다. |
 
 ## 참고 문서
 

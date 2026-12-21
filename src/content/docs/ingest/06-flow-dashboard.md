@@ -12,10 +12,14 @@ sidebar:
 
 저장 건수가 떨어진 시각에도 입력량은 일정합니다. Agent가 파일을 읽지 못했을까요, Logstash가 출력을 기다리고 있을까요? 같은 시간축에 입력과 출력, 큐의 변화를 놓으면 먼저 확인할 지점을 고를 수 있습니다.
 
+:::note[정정 · 2026년 12월 21일]
+이전에 이 화면을 설명하며 인용한 UDP 손실률과 손실 구간에 대한 판단을 철회합니다. 당시 송수신 원본을 확인할 수 없었습니다. 아래 시험은 별도의 기록을 사용했습니다.
+:::
+
 :::note[기준]
-- Kibana, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- Streams는 Stack 9.2 GA입니다. Streams Map은 Serverless preview이고 Stack에서는 쓸 수 없습니다. Data Set Quality는 beta, Dashboards API(dashboard를 코드로 관리)는 Stack 9.5 GA입니다. 근거는 본문에 적었습니다.
-- 화면과 query 결과는 lab(Stack 9.5.5)에서 확인했습니다.
+- 2026년 12월 21일 무수신 조건, Agent 내장 알림과 Dashboards API를 다시 확인했습니다.
+- Dashboards API는 Stack 9.5에서 정식 출시됐습니다.
+- 화면과 패널 정의는 Stack 9.5.5 기준입니다.
 - 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 송신 ID 대비 도착률과 수신 대비 ACK 비율도 두 차례 확인했습니다.
 
 [수집 환경 구성 파일](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose)
@@ -28,7 +32,7 @@ sidebar:
 | 단계 | 처리량 | 적체, 실패 | 소스 |
 | --- | --- | --- | --- |
 | 소스 | 소스가 보낸 건수(가능한 경우) | | 소스 시스템 |
-| Agent 입력 | 입력별 받은 이벤트(`filebeat_input.events_processed_total`) | UDP `filebeat_input.system_packet_drops`, `filebeat_input.receive_queue_length` | `metrics-elastic_agent.filebeat_input-*` |
+| Agent 입력 | 입력별 처리 건수(`filebeat_input.events_processed_total`) | UDP `filebeat_input.system_packet_drops`, `filebeat_input.receive_queue_length` | `metrics-elastic_agent.filebeat_input-*` |
 | Agent 출력 | `beat.stats.libbeat.output.events.acked` | `pipeline.queue.filled.pct`(0에서 1 사이 비율), `pipeline.events.dropped`, `output.events.failed` | `metrics-elastic_agent.elastic_agent-*`(9.2 이후 Agent), `metrics-elastic_agent.filebeat-*`(이전 Agent) |
 | Logstash | `logstash.pipeline.total.events.in`(counter), `logstash.pipeline.total.flow.input_throughput` | `total.flow.queue_backpressure`, `total.flow.worker_utilization`, DLQ | Logstash integration(`metrics-logstash.pipeline-*`) |
 | Elasticsearch | data stream별 문서 증가, indexing rate | failure store 건수, `_ignored` 비율 | data stream 자체, Stack Monitoring |
@@ -49,7 +53,7 @@ Logstash integration의 pipeline data stream은 `logstash.pipeline.total.flow` �
 근거는 다음과 같습니다.
 
 - Logstash integration 문서는 Agent로 수집하는 방식을 권하면서, 이 방식은 Kibana Stack Monitoring UI와 호환되지 않는다고 설명합니다(elastic/integrations `logstash` 패키지 README).
-- Streams는 Stack 9.1 preview, 9.2 GA입니다([Streams](https://www.elastic.co/docs/solutions/observability/streams/streams)). Streams Map과 수집 전 처리, 라우팅 기능(sources, destinations)은 Serverless preview이고 Stack에서는 쓸 수 없습니다. 수집 전 처리는 private preview라 기본으로 켜져 있지 않습니다([Streams Map](https://www.elastic.co/docs/manage-data/ingest/streams/streams-map)).
+- [Streams](https://www.elastic.co/docs/solutions/observability/streams/streams)의 Data quality 탭에서 실패한 문서를 확인하세요. [Streams Map](https://www.elastic.co/docs/manage-data/ingest/streams/streams-map)은 이 예제에서 사용하지 않습니다. 배포 환경별 사용 가능 여부는 확인이 필요합니다.
 - Data Set Quality는 Stack, Serverless 모두 beta입니다([Data set quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)).
 
 ![Elastic Agent의 Agent metrics dashboard 일부. 메모리 사용량, 최대 queue 사용률, 초당 ack 이벤트(성공, 실패), 문제 이벤트 패널이 보입니다.](../../../assets/ingest/ingest-agent-dashboard.jpg)
@@ -57,15 +61,15 @@ Logstash integration의 pipeline data stream은 `logstash.pipeline.total.flow` �
 위 화면은 lab의 Agent 한 대(9.5.3)로 본 `[Elastic Agent] Agent metrics` dashboard입니다. Fleet의 Agent 상세에서 View more agent metrics로 열립니다. dashboard 안내 문구대로 Agent 한 대를 골라서 봐야 의미가 있습니다. 같은 패키지에는 `[Elastic Agent] UDP Input Metrics`, `TCP Input Metrics`처럼 입력 종류별 dashboard도 들어 있습니다(lab의 설치된 dashboard 목록으로 확인).
 ![Logstash integration의 Pipelines Overview dashboard. 고속 송신 구간에 Worker Utilization이 100% 가까이 오르고, Events received per second가 초당 4,500건 안팎까지 올라갑니다.](../../../assets/ingest/ingest-logstash-pipeline.jpg)
 
-위 화면은 `[Metrics Logstash] Pipelines Overview` dashboard입니다. 23:16 무렵 Worker Utilization이 한 단계 오른 구간은 Logstash 한 대를 멈춰 남은 한 대가 두 배를 받은 때이고, 23:25 무렵의 봉우리는 고속 송신 구간입니다([03](../03-no-gap-ingest/#패턴-1-agent에서-logstash-여러-대로)). `worker_utilization`은 0에서 100 사이 백분율로 기록됩니다(lab 확인).
+`[Metrics Logstash] Pipelines Overview` 화면에서 23:16 무렵 Worker Utilization이 오르고 23:25 무렵 다시 봉우리가 보입니다. [Logstash 한 대가 멈췄을 때](../03-no-gap-ingest/#패턴-1-agent에서-logstash-여러-대로) 남은 노드의 부하가 얼마나 늘었는지 알려면 같은 시간의 노드별 입력을 비교하세요.
 
 ## 직접 만드는 흐름 dashboard
 
 기본 화면으로는 "소스 → Agent → Logstash → Elasticsearch" 단계를 한 줄로 비교하기 어렵습니다. 그래서 단계별 지표를 같은 시간 축에 놓는 dashboard를 따로 만듭니다.
 
-Lens의 차트 종류에는 흐름(sankey) 차트가 없습니다(Kibana 문서의 chart 목록 기준). 단계 비교는 같은 시간 축의 선 차트와 표로 구성합니다. 꼭 흐름 그림이 필요하면 Vega로 그릴 수 있지만, 유지 보수 비용이 커서 권하지 않습니다.
+이 예제는 지연이 시작된 시각을 찾기 위해 시간 축이 같은 선 차트와 표를 씁니다.
 
-패널은 모두 ES|QL로 정의합니다. ES|QL 패널은 data view를 참조하지 않아서, dashboard를 환경 사이로 옮길 때 깨지지 않습니다([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code), Stack 9.5 GA).
+이 예제의 ES|QL 패널은 data view ID에 의존하지 않습니다. [다른 환경으로 옮긴 뒤](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)에는 대상 index 이름과 필드 타입, 읽기 권한이 query와 맞는지 확인하세요.
 
 ### 패널 구성
 
@@ -82,12 +86,12 @@ Lens의 차트 종류에는 흐름(sankey) 차트가 없습니다(Kibana 문서�
 
 ### ES|QL 예시
 
-아래 query는 패널 정의의 출발점입니다. 필드 이름은 integrations 패키지 정의로 확인했고, 모든 query를 lab(Stack 9.5.5, Agent 9.5.3과 9.5.4, Logstash 두 대의 compose 구성)에서 실행해 결과를 확인했습니다([`labs/ingest/compose/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose)).
+아래 쿼리는 [실습 환경](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose)의 패널을 응용한 예입니다. Stack 9.5.5에서 Agent 9.5.3과 9.5.4, Logstash 두 대를 사용했습니다. 설치한 패키지에서 필드 이름과 타입을 확인하세요.
 
 query를 쓰기 전에 알아 둘 점이 두 가지 있습니다(lab 확인).
 
 - Agent 9.5.3의 self-monitoring 지표(`beat.stats.*`)는 `metrics-elastic_agent.elastic_agent-*`에 `component.id`별로 들어왔고, `metrics-elastic_agent.filebeat-*`는 만들어지지 않았습니다. 9.2부터 self-monitoring이 Agent 내장 OpenTelemetry Collector의 Beat receiver로 돌기 때문으로 봅니다([Elastic Agent as an OpenTelemetry Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)). 9.2 이전 Agent가 섞여 있으면 두 data stream을 같이 지정합니다.
-- 이 data stream들은 time series(TSDS)이고 `acked` 같은 누적값은 `counter` 타입입니다. ES|QL은 counter 필드에 `MAX`, `MIN`을 허용하지 않습니다. 증가분은 `TS` 명령과 `INCREASE`로 셉니다(Stack 9.4부터 GA, [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)). `INCREASE`는 시계열마다 계산하므로 Agent 재시작으로 카운터가 0부터 다시 시작해도 증가분이 틀어지지 않습니다.
+- 시계열 데이터 스트림(TSDS)의 `acked`는 누적 카운터입니다. `TS`와 [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)로 구간별 증가량을 구합니다. 재시작 전후에 표본이 빠졌다면 개별 이벤트 수를 원장과 대조하세요.
 
 수집 지연 분포입니다.
 
@@ -99,7 +103,7 @@ FROM logs-*
 | SORT t
 ```
 
-소스별 마지막 수신입니다.
+아래 표에는 최근 하루 안에 수신 기록이 있고 마지막 수신 뒤 15분 이상 지난 소스가 나옵니다. [WHERE](https://www.elastic.co/docs/reference/query-languages/esql/commands/where)가 먼저 행을 거르고 [STATS](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by)가 남은 행을 묶습니다. 하루 넘게 조용하거나 `event.ingested`가 모두 빠진 소스는 표에 나타나지 않습니다. 빈 표로 정상 여부를 판단하지 마세요. 등록된 소스 목록과 별도로 대조하고, 수신 시각을 알 수 없는 경우는 따로 표시하세요.
 
 ```sql
 FROM logs-*
@@ -149,7 +153,7 @@ FROM metrics-logstash.pipeline-*
 
 ![직접 만든 수집 흐름 dashboard. Agent 출력 ack, Logstash 입력, Elasticsearch 저장 세 선이 거의 겹쳐 움직이고, 아래에 수집 지연과 Agent queue 사용률 표가 있습니다.](../../../assets/ingest/ingest-flow-dashboard.jpg)
 
-위 화면은 lab의 30분입니다. 세 선이 거의 겹칩니다. Logstash 한 대를 멈춘 5분에도 남은 한 대가 받아 선이 벌어지지 않았습니다. 그런데 같은 시간 순번으로 세어 보면 송신량의 13%가 UDP 구간에서 사라졌습니다([04](../04-syslog-udp/#lab에서-본-것)). 이 dashboard는 Agent가 받은 뒤의 구간만 보여 줍니다. 소스에서 Agent까지의 유실은 소스 쪽 건수와 대조해야 보입니다([05](../05-count-reconciliation/)).
+화면에서 Agent 출력, Logstash 입력, Elasticsearch 저장을 나타내는 세 선은 거의 겹칩니다. Agent에 도달하기 전의 누락은 이 화면만으로 확인할 수 없습니다. [UDP 수신 기록](../04-syslog-udp/#lab에서-본-것)을 확인한 뒤 [송신 성공 ID와 저장 ID](../05-count-reconciliation/)를 같은 구간에서 대조하세요.
 
 Agent 출력의 이상 징후입니다. 정상이면 세 값 모두 0에 가깝습니다.
 
@@ -170,22 +174,24 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 이 query는 아래 9.6.0 합성 데이터로 검증했습니다. 필드는 elastic_agent 패키지 2.9.6의 필드 정의에서 확인했습니다.
 
 - `duplicates`가 늘면 같은 문서 ID를 다시 보낸 경로를 확인하세요. 재시도와 원본 재생 모두 같은 ID를 다시 만들 수 있습니다. 같은 시간의 출력 응답 지연과 재시도 기록, 송신 원장을 맞춰 보기 전에는 원인을 확정하지 마세요.
-- `toomany`는 Elasticsearch가 429로 거절한 수입니다. 버리지 않고 다시 보내지만, 계속 생기면 클러스터 쓰기 용량이 모자란 것입니다.
-- `dropped`는 Elasticsearch가 거부해 Agent가 버린 수입니다. failure store가 없는 data stream의 mapping 충돌이 여기로 옵니다([02](../02-where-to-parse/#처리-실패-후-문서의-경로)). beats는 failure store로 간 수를 `output.events.failure_store`로도 세지만, 패키지 2.9.6에는 이 필드 정의가 없습니다. failure store 건수는 위의 `::failures` query로 셉니다.
+- `toomany`가 늘면 같은 시간대에 HTTP 429 응답이 있었는지 확인하세요. [거절 사유](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests)와 쓰기 대기열, 색인 부하를 대조한 뒤 처리 용량을 늘릴지 결정하세요.
+- `dropped`는 Elasticsearch가 거부해 Agent가 버린 수입니다. failure store가 없는 data stream의 mapping 충돌이 여기로 옵니다([02](../02-where-to-parse/#처리-실패-후-문서의-경로)). beats는 failure store로 간 수를 `output.events.failure_store`로도 세지만, 패키지 2.9.6에는 이 필드 정의가 없습니다. failure store 건수는 패널 정의 파일의 `::failures` 쿼리로 셉니다.
 
 ## 끊김 알림
 
+[같은 합성 입력으로 P7을 두 번 실행했습니다](https://github.com/Munsik/engineering-notes/tree/4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e/labs/editorial-103/visibility). 관측 시각을 고정하고 인덱스를 시험용으로 바꿨습니다. 최근 하루를 조회하면 마지막 수신이 15분 전이거나 정확히 하루 전인 두 대상이 표시됩니다. 하루보다 1초 더 오래된 대상은 이틀로 넓혀야 나타납니다. 한 번도 수신하지 않은 대상은 두 조회에서 모두 빠졌습니다. 등록 목록과 대조하세요.
+
 | 알림 | 조건 | 만드는 방법 |
 | --- | --- | --- |
-| 소스 무수신 | dataset, 호스트별로 기준 시간 이상 새 문서 없음 | 위의 "소스별 마지막 수신" query로 ES\|QL rule |
+| 소스 무수신 | 예시에서는 마지막 수신 후 15분 이상 | 최근 하루의 수신 기록을 조회하고, 기록이 전혀 없는 대상은 등록 목록과 대조 |
 | Agent queue 적체 | queue 사용률 90% 초과 | Agent 내장 규칙 "High pipeline queue" |
-| Agent drop | drop 비율 5% 이상 | Agent 내장 규칙 "Dropped events" |
+| Agent drop | 확인 응답 건수 대비 폐기 건수 5% 이상 | Agent 내장 규칙 "Dropped events" |
 | Agent 출력 오류 | 분당 오류 6건 이상 | Agent 내장 규칙 "Output errors" |
 | 실패 문서 | failure store 건수 증가 | `::failures` query로 ES\|QL rule |
 | Agent가 버린 문서 | `output.events.dropped` 증가 | 위의 출력 이상 징후 query로 ES\|QL rule |
 | UDP drop | `system_packet_drops` 증가 | ES\|QL rule |
 
-Agent 내장 규칙은 9.2부터 GA이고, Agent를 설치하거나 업그레이드할 때 자동으로 만들어집니다. 기본은 꺼져 있고, 구독 등급에 따라 제공됩니다. 라이선스가 먼저 있어야 규칙이 만들어집니다([Elastic Agent built-in alerts](https://www.elastic.co/docs/reference/fleet/alert-templates)).
+[Agent 내장 알림](https://www.elastic.co/docs/reference/fleet/alert-templates)은 일부 구독 등급에서 제공됩니다. 설치하거나 업그레이드하기 전에 적합한 라이선스 또는 평가판이 있어야 합니다. 위 세 규칙은 자동 생성되지만 기본값은 꺼짐입니다. Kibana에서 규칙이 보이는지 확인한 뒤 활성화하세요.
 
 소스 무수신 알림은 소스마다 정상 간격이 다릅니다. 몇 초마다 로그가 들어오는 방화벽과 하루에 몇 건 오는 배치 로그를 같은 기준으로 보면 알림이 너무 많아지거나 끊김을 놓칩니다. dataset별로 기준 시간을 따로 둡니다.
 
@@ -223,9 +229,13 @@ API로 만들 때 ES|QL 표 패널의 `type`은 `data_table`, 선 차트는 `xy`
 
 ## ACK가 전부 돌아와도 생기는 빈틈
 
-독립형 Filebeat 9.5.5를 매번 새로 띄워 마지막 output `acked`를 UDP `received_events_total`로 나눴습니다. 직접 전송, Logstash 두 대, 한 대 중지 × 두 부하 × 두 회차 모두 100%였습니다. 반면 한 대 중지 시 8,000 EPS에서 송신 64,000건 대비 Elasticsearch 9.6.0 고유 ID 비율은 60.19% / 78.22%였습니다.
+독립형 Filebeat 9.5.5를 매번 새로 띄워 마지막 출력 확인 건수(`acked`)를 UDP [수신 건수](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)(`received_events_total`)로 나눴습니다. 직접 전송, Logstash 두 대, 한 대 중지 각각 두 부하에서 두 차례씩 모두 100%였습니다.
+
+한 대를 멈추고 초당 8,000건(8,000 EPS)을 보낸 두 회차에서 수신과 ACK는 각각 38,520건과 50,063건으로 일치했습니다. 송신 64,000건을 분모로 잡으면 Elasticsearch 9.6.0에 저장된 고유 ID 비율은 60.19%와 78.22%입니다. 반올림 전 건수로 계산한 차이는 18.04%p입니다.
 
 같은 조건에서 output `failed`는 각각 3,200이었고 500 EPS에서는 130 / 260이었지만 저부하에서 누락된 ID는 없었습니다. 재시도도 카운터에 남으므로 누적 실패 수를 영구 손실로 더하지 마세요. ACK 비율이 낮으면 출력 대기를, 높지만 도착률이 낮으면 수신 전후의 누락과 중복을 따로 표시하세요. 수신이 0이면 비율은 미정입니다.
+
+[핵심 판단](#key-takeaway)
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
@@ -236,7 +246,7 @@ API로 만들 때 ES|QL 표 패널의 `type`은 `data_table`, 선 차트는 `xy`
 
 **입력과 처리량이 함께 떨어지면 증설 전에 송신량부터 확인하세요.**
 
-송신량은 그대로인데 수신량만 줄었다면 전송 경로를, 수신량은 그대로인데 대기열이 늘었다면 출력 경로를 점검하세요.
+두 시험에서 ACK 비율은 모두 100%였지만 고유 ID 도착률은 60.19%와 78.22%였습니다. 당직자는 같은 구간의 송신 성공 ID와 저장 ID를 맞추고, 등록한 소스별로 마지막 수신 시각과 미확인 건, 다시 대조할 시각을 남기세요. 송신량이 그대로인데 수신량이 줄면 전송 경로를, 수신량이 그대로인데 대기열이 늘면 출력 경로를 먼저 점검하세요.
 
 </aside>
 
