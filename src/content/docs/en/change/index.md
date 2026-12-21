@@ -1,7 +1,7 @@
 ---
 title: Change management
 description: Version upgrades, cluster configuration changes, data definition changes such as templates and pipelines, and Kibana object changes such as dashboards and rules, split into what can and cannot be rolled back, with safe procedures for changing them and ways to manage them as code.
-translatedFrom: 34b033ea549d3ab1cb106dfdf8b2d253ec306b79
+translatedFrom: 4dd4fd9f45f9c9f13b7f24724033ead92a26dabf
 sidebar:
   label: Overview
   order: 0
@@ -46,7 +46,7 @@ Changes in an upper layer affect the layers below. Upgrading the version updates
 | Platform | [08. Major upgrades](08-major-upgrade/) | Alternatives given that you cannot roll back, preparation, component order, watching after the upgrade |
 | Platform | [09. Security advisories](09-security-advisory/) | Reading advisories, version inventory, choosing a patch version, a report template |
 | Platform | [10. Data migration](10-data-migration/) | Reindex from remote, snapshots, Logstash, comparing with re-collection and validating, cutover order |
-| Platform | [11. 9.6 upgrade](11-upgrade-95-96/) | What changes from 9.5 to 9.6 for TSDS lifecycle, ILM on lookup indices, pipeline limits and `dense_vector` results, with a pre-upgrade check script |
+| Platform | [11. 9.6 upgrade](11-upgrade-95-96/) | Check retention at first rollover, pipeline redeployment and vector decoding before cutover, even with no warnings |
 
 ## FAQ
 

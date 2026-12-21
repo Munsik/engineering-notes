@@ -1,7 +1,7 @@
 ---
 title: Anomaly Detection in Production
 description: The decisions needed to run Elasticsearch ML anomaly detection in production, in order from job design to reading results, handling noise and day-to-day operations.
-translatedFrom: cbd23d84c46a4a6b521b77cc6dc379fa76cdf35a
+translatedFrom: 4dd4fd9f45f9c9f13b7f24724033ead92a26dabf
 sidebar:
   label: Overview
   order: 0
@@ -28,7 +28,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | 02 | [Bucket span and data preparation](02-bucket-span-and-data/) | Decide whether to test a shorter span or a longer query delay when a spike goes missing |
 | 03 | [Memory and scale](03-memory-and-scale/) | Use distinct host counts to estimate memory, then check job stats and assignment before changing limits |
 | 04 | Comparing initial and current scores for the same record, checking interim results and reading jobs with multiple detectors | Bucket / record / influencer scores, how scores are calculated and renormalized, reading jobs with several detectors |
-| 05 | [Noise and exceptions](05-noise-and-exceptions/) | Handling noise by type, custom rules, calendars, DST, restoring models |
+| 05 | [Noise and exceptions](05-noise-and-exceptions/) | Compare incident logs and final scores before and after a batch host rule or a calendar event |
 | 06 | [Operations checklist](06-operations/) | Validating with historical data before turning on alerts, alert rules and job health rules, viewing jobs together, datafeed operations, failure handling, limitations |
 | 07 | [12 practical scenarios](07-scenarios/) | Detector layouts and noise handling in Elastic's prebuilt jobs |
 | 08 | [Hands-on lab](08-hands-on-lab/) | Building three jobs and one advanced job on Kibana sample data and comparing them |
@@ -47,7 +47,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | What are bucket, record and influencer scores? | A bucket score summarizes the whole job for that time period, a record score is the anomaly for one detector and entity, and an influencer score is an entity's contribution across detectors. All three range from 0 to 100. | [04](04-reading-results/) |
 | Was yesterday’s response a mistake if the score is lower today? | Match the job, detector, time and entity. Check the score and rule settings saved at the time. If those records are missing, leave the decision open. | [04](04-reading-results/) |
 | What if noise gets mixed in? | Sort out the cause first. Leaving data out in the datafeed query, removing only results with a custom rule, and keeping values out of model training are different fixes. | [05](05-noise-and-exceptions/) |
-| Can I add exceptions while a job is running? | Custom rules, filter lists and calendars can change while the job runs. Detectors cannot, so you have to clone the job into a new one. | [05](05-noise-and-exceptions/) |
+| Can I add exceptions while a job is running? | Changing a custom rule on an open job leaves existing results in place. Clone the job and replay the same interval to compare. | [05](05-noise-and-exceptions/) |
 | When should I turn on alerts? | After the training period, once a run on historical data shows that the job catches known incidents and that the alert volume is manageable. | [06](06-operations/#validate-before-turning-on-alerts) |
 | Can investigation and decisions after an alert be automated? | The alert rule can call a Workflow that collects evidence, classifies it with AI, and then gets an operator's decision before follow-up actions. | [09](09-manufacturing-aiops/#from-alert-to-workflow-ai-analysis-and-human-judgment) |
 | Alerts pile up and nobody looks at them | The verdicts never go back into the jobs. Set priorities and owners, record verdicts where you can count them, and turn repeated false positives into custom rules and filter lists. | [10](10-operating-loop/) |
