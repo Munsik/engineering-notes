@@ -1,7 +1,7 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
 description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
-translatedFrom: 9f881d21d3df9de6a2dc61b1cad4e414a6340392
+translatedFrom: 4f94002876d2036dafed133e565baa35b91b50fe
 sidebar:
   label: 01. Job design
   order: 1
@@ -155,7 +155,7 @@ There are three ways to split data by field value, and they differ in what each 
 | --- | --- | --- | --- |
 | `partition_field_name` | Splits the analysis itself. Each value gets a completely independent baseline. | Count per response code, CPU iowait per host. Useful when values differ a lot in scale | [High cardinality](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) increases memory requirements. |
 | `by_field_name` | Each value is compared with its own history. Finds unusual values within a split. | Rare processes per host (`rare` by process, partition host), latency per APM transaction type | `rare` and `freq_rare` require a `by` field. Can be combined with `partition`. |
-| `over_field_name` | Compares each entity with a profile learned from the population over time. | An IP that crawls far more URLs than other clients, a customer who spends far more than others | No forecasts. May not work well with a cardinality below 10. |
+| `over_field_name` | Compares each entity with a profile learned from the population over time. | An IP that crawls far more URLs than other clients, a customer who spends far more than others | Forecasting is unsupported for population analysis. May not work well with a cardinality below 10. |
 
 ![Host baselines on the left and client observations for one bucket on the right. The population baseline is learned over time.](../../../../../assets/ml-ad/partition-vs-over.png)
 
@@ -190,9 +190,9 @@ A design that follows the cause across different jobs by joining their results o
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Use the customer’s own history to detect a spike in that customer’s activity.**
+**Use the customer’s own history as the baseline for a spike in that customer’s usage.**
 
-A drop of the same size for another customer can hide the spike in the total. As the operator, compare per-customer usage records with the total for the same interval. Switch to a population baseline if the question is who used unusually much compared with peers doing similar work. For forecasting, put the required metric in a separate job and verify the first and last timestamps for each series.
+In the customer’s time series, compare usage now with what’s typical for that customer at this time. A drop elsewhere can leave the total unchanged. If the question is who stands out among people doing similar work, switch to a peer baseline. For forecasts, put the metric in a separate job and verify the start and end of each series.
 
 </aside>
 

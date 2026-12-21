@@ -1,7 +1,7 @@
 ---
 title: "Capacity limits when running hundreds of Elasticsearch ML jobs"
 description: "Check job slots, available memory and concurrent openings separately. Compare memory usage for many jobs with one partitioned job on the same data."
-translatedFrom: 9f881d21d3df9de6a2dc61b1cad4e414a6340392
+translatedFrom: 4f94002876d2036dafed133e565baa35b91b50fe
 sidebar:
   label: 11. Many jobs
   order: 11
@@ -136,6 +136,12 @@ Test a partitioned job if the hosts share a metric, bucket span and recovery pla
 
 [In a separate test we changed only the memory limit](https://github.com/Munsik/engineering-notes/tree/7f87c7f4f926fbdfa737292faea6613674696ec4/labs/editorial-103/forecast-and-limits) for a mean job on self-managed 9.6.0. We used the same 336 synthetic observations and read the stats just after reopening each job. Both runs reported the configured limits of 16 and 32 MiB. For the 16 MiB job, `model_bytes` reached 24,510,464 and 24,641,536 bytes. Both exceeded the displayed limit, yet `model_bytes_exceeded` was zero and `memory_status` was `ok`. That difference alone cannot establish a `hard_limit` event or tell us which limit applied to the earlier Hosted jobs.
 
+After reopening a job, capture current and peak usage, the limit, the amount exceeded and the status in one response. Mark missing fields as unknown.
+
+```http
+GET _ml/anomaly_detectors/_stats?filter_path=jobs.job_id,jobs.model_size_stats.model_bytes,jobs.model_size_stats.model_bytes_memory_limit,jobs.model_size_stats.peak_model_bytes,jobs.model_size_stats.model_bytes_exceeded,jobs.model_size_stats.memory_status
+```
+
 ## Managing jobs as code
 
 If you deploy job definitions through the API, check that the same jobs are available in Kibana.
@@ -216,9 +222,9 @@ The [API timeout](https://www.elastic.co/docs/api/elasticsearch/operation/operat
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**When jobs fail to open, check job count, memory and concurrent startup limits separately.**
+**If jobs won’t open, check available memory and the concurrent startup limit separately.**
 
-Use the assignment explanation and node ID in job stats to count anomaly detection and data frame analytics jobs together on each node. A node with 13 jobs and a limit of 512 has room for at most 499 more. Staggering starts cannot create more slots. If both slots and memory are available, try a staggered start and verify that assigned jobs resume processing data.
+First check node IDs and assignment explanations in job stats. Count anomaly detection and data frame analytics jobs together on each node. A node with 13 jobs and a limit of 512 has room for at most 499 more. Staggering starts cannot create more slots. If both slots and memory are available, start fewer jobs at once. Verify assignment and then check that data processing resumes.
 
 </aside>
 
