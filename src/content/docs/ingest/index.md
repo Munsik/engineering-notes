@@ -11,6 +11,8 @@ sidebar:
 
 그래서 기능이 아니라 구성과 운영으로 푸는 방법을 정리했습니다.
 
+수집기가 멈췄다가 다시 뜨면 어제 로그를 모두 받았다고 언제 보고할 수 있을까요? 수집 경로 하나를 고르고 [같은 시간대의 송신·저장 ID](05-count-reconciliation/)를 대조해 보세요. 마지막에는 누락, 중복, 늦게 도착한 건과 확인할 수 없는 건을 구분하고, [다시 집계할 시각](06-flow-dashboard/)과 담당자를 인계 기록에 남기세요.
+
 :::note[기준]
 - Elastic Agent, Fleet, Logstash, Elasticsearch, Kibana 9.x 기준입니다. 글마다 맨 위에 기준 버전을 따로 적었습니다.
 - self-managed와 Elastic Cloud Hosted를 기준으로 썼고, Serverless와 다른 점은 본문에 따로 적었습니다.
@@ -41,8 +43,8 @@ sidebar:
 | Agent를 다시 시작했더니 오래된 로그가 다시 들어왔다 | filestream은 파일을 앞부분 hash로 식별합니다. fingerprint 설정이나 input `id`를 바꾸면 처음부터 다시 읽습니다. | [03](03-no-gap-ingest/#패턴-4-소스의-보존을-버퍼로-쓰기) |
 | failure store에 쌓인 문서를 재처리할 수 있나 | 원인을 고친 뒤 원본을 복원하는 pipeline과 `_reindex`로 재처리합니다. lab에서 60건을 모두 재처리했습니다. | [02](02-where-to-parse/#실패한-문서-재처리) |
 | UDP syslog 유실을 0으로 만들 수 있나 | UDP 구간이 남아 있는 한 보장할 수 없습니다. 장비 가까이에서 TCP로 바꾸고, 남은 구간의 drop을 계측합니다. | [04](04-syslog-udp/) |
-| 다 받았다는 것을 어떻게 확인하나 | 소스, 수집기 입력, 출력, Elasticsearch 저장 건수를 같은 시간 범위로 대조합니다. | [05](05-count-reconciliation/) |
-| 실패해 저장되지 않은 문서는 어디서 보나 | failure store에 쌓입니다. Streams의 Data quality 탭에서 건수와 오류 종류를 보고, ES\|QL은 `FROM logs-*::failures`를 `document.index`로 묶어 셉니다. | [02](02-where-to-parse/), [05](05-count-reconciliation/) |
+| 다 받았다는 것을 어떻게 확인하나 | 같은 구간의 송신 ID와 저장된 ID를 대조하고 누락과 중복을 따로 셉니다. 합계만 맞거나 송신 기록이 없으면 수집 완료 판단을 보류합니다. | [05](05-count-reconciliation/) |
+| 실패해 저장되지 않은 문서는 어디서 보나 | [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)를 켠 데이터 스트림에서 수집 파이프라인과 매핑 오류를 확인합니다. 버전 충돌이나 권한 오류는 쓰기 응답을 확인하세요. | [02](02-where-to-parse/), [05](05-count-reconciliation/) |
 | UDP 부하 분산에 오픈소스 nginx나 HAProxy를 써도 되나 | 쓸 수는 있지만 멈춘 수신기를 스스로 빼지 못합니다. syslog는 응답이 없어 health check 근거가 없기 때문입니다. keepalived 같은 외부 check를 같이 둡니다. | [04](04-syslog-udp/) |
 | Logstash 한 대에 자원은 얼마나 주나 | heap 4GB에서 8GB로 시작하고, 처리량은 운영 데이터로 직접 측정합니다. | [07](07-collector-sizing/) |
 

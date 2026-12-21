@@ -12,6 +12,8 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 
 한국어 검색을 기본 시나리오로 씁니다. 로그와 보안 이벤트 검색에도 같은 원리가 적용되므로 예제는 상품 카탈로그와 synthetic 로그를 섞어 씁니다.
 
+더 빨리 끝난 검색이 같은 문서를 찾았을까요? 한 가지 질문을 고르고, 바꾸기 전에 기대하는 문서와 빠져서는 안 되는 결과를 적어 두세요. [ES|QL 실행 결과](03-esql/)를 대조하고, 순위가 중요하다면 [상위 결과와 답변에 쓸 근거](12-context-metrics/)까지 확인하세요. 마지막으로 어떤 오류와 비용을 감수할 수 있는지, 언제 변경을 되돌릴지 기록하세요.
+
 :::note[기준]
 - Elasticsearch와 Kibana 9.5.x, 9.6.0을 사용했습니다. 실험별 버전과 환경은 각 글에서 확인할 수 있습니다.
 - 배포 형태는 self-managed와 Elastic Cloud Hosted(ECH)를 기준으로 합니다.
@@ -25,7 +27,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | --- | --- | --- |
 | 01 | [Query language 고르기](01-query-languages/) | 일곱 가지 언어의 실행 위치와 잘하는 일, 고르는 순서, Kibana와 Elastic 기능마다 받는 언어, 같은 조건을 옮길 때 달라지는 점 |
 | 02 | [Query DSL](02-query-dsl/) | query context와 filter context, `must`, `should`, `filter`, `must_not`의 쓰임과 `minimum_should_match` 함정, query cache와 request cache, 기본 dynamic mapping과 명시 mapping의 검색 차이, 색인 시점에 미리 해 두는 방법 |
-| 03 | [ES\|QL](03-esql/) | 주요 command와 버전별 GA, 필터와 검색 함수의 차이, Lucene pushdown, `text` 필드에서 생기는 차이, 공식 anti-pattern과 실측 |
+| 03 | [ES\|QL](03-esql/) | 같은 문서를 찾는지 확인한 뒤 필터 위치, 실행 계획, 집계값과 처리 시간 비교 |
 | 04 | [한국어 분석기](04-korean-analysis/) | analyzer 구조, Nori의 `decompound_mode`와 품사 필터, 기본 stoptags의 함정, 사용자 사전을 바꿀 때 재색인이 필요한 이유와 절차, 권장 구성 |
 | 05 | [Synonyms API](05-synonyms/) | 사전과 synonym의 역할 분리, search-time `synonym_graph`, Nori와 같이 쓸 때 rule이 조용히 빠지거나 index가 RED가 되는 조건, 검증 index를 거치는 변경 절차 |
 | 06 | [RAG 검색 계층 구성](06-retrieval-layer/) | 문서 준비, chunking 경계와 크기, EIS Jina 모델과 차원, lexical과 semantic을 합치는 rrf와 linear, reranker, 한국어 문서 실측과 진행 순서 |
@@ -40,11 +42,11 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 
 | 질문 | 짧은 답 | 자세히 |
 | --- | --- | --- |
-| KQL로 만든 조건을 ES\|QL로 옮겼더니 건수가 줄었다 | ES\|QL의 `==`와 `LIKE`는 `text` 필드를 `keyword`처럼 다룹니다. `KQL()`이나 `MATCH()`로 감싸면 analyzer를 탑니다. | [01](01-query-languages/#실측-같은-조건을-언어별로-쓰기), [03](03-esql/#text-필드에서-생기는-차이) |
+| KQL로 만든 조건을 ES\|QL로 옮겼더니 건수가 줄었다 | ES\|QL의 `==`와 `LIKE`는 `text` 필드를 `keyword`처럼 다룹니다. 단어 검색이면 `MATCH`로 찾은 ID와 대조하세요. | [01](01-query-languages/#실측-같은-조건을-언어별로-쓰기), [03](03-esql/#text-필드에서-생기는-차이) |
 | `filter`와 `should`를 같이 썼는데 `should`가 무시된다 | `must`나 `filter`가 있으면 `minimum_should_match` 기본값이 0입니다. 조건으로 쓰려면 1을 명시합니다. | [02](02-query-dsl/#should와-minimum_should_match) |
 | 점수가 필요 없는 조건은 어디에 두나 | `filter`에 둡니다. 점수를 계산하지 않고, `range`와 `terms` 같은 조건은 query cache에 들어갑니다. `term` 하나는 cache 대상이 아닙니다. | [02](02-query-dsl/#query-context와-filter-context) |
 | mapping을 정하지 않고 넣으면 무엇이 문제인가 | 문자열이 모두 `text`와 `.keyword` 두 필드가 됩니다. `term` query가 0건이 되고, 저장 크기가 커집니다. | [02](02-query-dsl/#mapping이-검색을-바꾸는-지점) |
-| ES\|QL에서 `LIKE "*단어*"`를 써도 되나 | 단어 검색이면 `MATCH`나 `MATCH_PHRASE`를 씁니다. inverted index를 씁니다. | [03](03-esql/#문자열-찾기-like-대-검색-함수) |
+| ES\|QL에서 `LIKE "*단어*"`를 써도 되나 | 부분 문자열과 단어는 결과가 다를 수 있습니다. 단어는 `MATCH`, 구는 `MATCH_PHRASE`로 찾고 ID를 대조하세요. | [03](03-esql/#문자열-찾기-like-대-검색-함수) |
 | 한국어는 기본 analyzer로 안 되나 | standard analyzer는 띄어쓰기로만 나눕니다. "엘라스틱서치를"이 한 token이라 "엘라스틱서치"로 찾지 못합니다. | [04](04-korean-analysis/#같은-문장을-다섯-가지로-나눠-보기) |
 | "정상 종료"를 찾았는데 "비정상 종료"가 나온다 | Nori 기본 품사 필터가 접두사 "비"를 지웁니다. 사용자 사전에 넣거나 stoptags를 조정합니다. | [04](04-korean-analysis/#품사-필터와-기본-stoptags) |
 | 사용자 사전에 단어를 추가하면 바로 적용되나 | index를 닫았다 열어야 하고, 기존 문서는 다시 색인해야 합니다. 그 전에는 오히려 검색이 안 될 수 있습니다. | [04](04-korean-analysis/#사용자-사전을-바꾸면-생기는-일) |
