@@ -1,7 +1,7 @@
 ---
 title: Anomaly Detection in Production
 description: The decisions needed to run Elasticsearch ML anomaly detection in production, in order from job design to reading results, handling noise and day-to-day operations.
-translatedFrom: 2d138cfaae00924f2c1d3f24ed909c9fa9f64ba8
+translatedFrom: cbd23d84c46a4a6b521b77cc6dc379fa76cdf35a
 sidebar:
   label: Overview
   order: 0
@@ -26,7 +26,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | --- | --- | --- |
 | 01 | [Job design](01-job-design/) | Problems that suit anomaly detection and ones that do not, job components, how the wizards differ, one detector or several, `partition` / `by` / `over`, influencers |
 | 02 | [Bucket span and data preparation](02-bucket-span-and-data/) | Decide whether to test a shorter span or a longer query delay when a spike goes missing |
-| 03 | [Memory and scale](03-memory-and-scale/) | `model_memory_limit`, results and snapshot retention, ML node layout |
+| 03 | [Memory and scale](03-memory-and-scale/) | Use distinct host counts to estimate memory, then check job stats and assignment before changing limits |
 | 04 | Comparing initial and current scores for the same record, checking interim results and reading jobs with multiple detectors | Bucket / record / influencer scores, how scores are calculated and renormalized, reading jobs with several detectors |
 | 05 | [Noise and exceptions](05-noise-and-exceptions/) | Handling noise by type, custom rules, calendars, DST, restoring models |
 | 06 | [Operations checklist](06-operations/) | Validating with historical data before turning on alerts, alert rules and job health rules, viewing jobs together, datafeed operations, failure handling, limitations |
