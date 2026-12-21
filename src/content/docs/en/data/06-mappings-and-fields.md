@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 4d36473e071bfdca72f12ca94a5871d829232fb4
+translatedFrom: 1d0abcf305341737e8d98937a607f429af4ab674
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -163,11 +163,11 @@ In [two 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**When every event adds new field names, examine the input before raising the field limit.**
+**If you keep hitting the field limit, check the input first and move any request IDs in field names into a fixed field.**
 
-Have the ingestion team compare the original log with the mapping. If request IDs appear in field names, store them as values in a fixed field such as `request_id`.
+Compare the original log with the mapping. If names like `stats.<request ID>.latency` keep multiplying, have the ingestion team write the values to `request_id` and `latency`. Test a higher limit only for a fixed set of fields and raise it only as much as needed.
 
-After the limit increased in the test, a search for 7 in `extra` found only `new`. The document `old` matched only after a rewrite. Skip replay if the required values match every expected ID. For missing IDs, check `_ignored` and the failure store. Hold off on replay until you can compare the original with the latest changes.
+After the limit increased in the test, a search for 7 in `extra` found only `new`. The document `old` matched only after a rewrite. Skip replay if all expected IDs match. If any are missing, hold off until you can compare the original input with the latest changes.
 
 </aside>
 

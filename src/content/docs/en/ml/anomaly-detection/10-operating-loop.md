@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
-translatedFrom: 4d36473e071bfdca72f12ca94a5871d829232fb4
+translatedFrom: 1d0abcf305341737e8d98937a607f429af4ab674
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -322,9 +322,11 @@ Across these five alerts, the confirmed-positive share would be 2/5 if both unre
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold the host-wide exception if approval covers only the nightly batch.**
+**Defer the decision to keep a nightly batch exception until you compare analyst verdicts with the incident ledger.**
 
-No new 2 a.m. record appeared for `h07`, but the injected incident was on `h12`. As the on-call lead, match the approved hosts and times to the incident ledger. Apply the exception only if testing on the same input removes batch alerts and preserves every required incident alert. If any required alert disappears, restore the prior settings and verify that the alert fires again.
+Fewer alerts alone cannot establish that false positives fell. After the change, the lab showed no 2 a.m. record for `h07`, but the injected incident was on `h12`.
+
+As the on-call lead, test the same input inside and outside the approved window. Only batch alerts should decline. If any required incident alert disappears, restore the prior settings and verify that the alert fires again.
 
 </aside>
 
