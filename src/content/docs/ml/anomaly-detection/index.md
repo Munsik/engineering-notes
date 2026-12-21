@@ -42,7 +42,7 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | 임계값 alert 대신 anomaly detection을 써야 하나 | 정상 범위를 숫자로 정할 수 있거나 규정상 고정 기준이 있다면 임계값 rule이 낫습니다. 시간대마다 정상 값이 다르거나, entity가 너무 많거나, 무엇이 이상인지 미리 정의할 수 없을 때 anomaly detection이 맞습니다. 둘을 같이 쓰는 경우가 많습니다. | [01](01-job-design/#이-문제에-맞는-도구인가) |
 | detector를 1개 둘까, 여러 개 둘까 | 같은 데이터를 같은 bucket span으로 보고, 같은 entity와 influencer로 조사하는 지표라면 한 job에 묶으면 됩니다. bucket span, datafeed, aggregation, forecast, alert 정책 중 하나라도 달라야 하면 job을 나눕니다. | [01](01-job-design/#detector-수를-정하는-기준) |
 | advanced job과 multi-metric job은 뭐가 다른가 | 둘 다 detector를 여러 개 둘 수 있습니다. 다만 multi-metric wizard는 split field 하나를 모든 detector에 똑같이 적용하고, advanced는 detector마다 `by`, `over`, `partition`을 따로 정합니다. | [01](01-job-design/#job-유형과-wizard) |
-| `partition`, `by`, `over`는 뭐가 다른가 | `partition`은 값마다 완전히 따로 만든 baseline, `by`는 값마다 자기 과거와 비교, `over`는 같은 시점의 다른 entity들과 비교(population)입니다. | [01](01-job-design/#partition-by-over) |
+| `partition`, `by`, `over`는 뭐가 다른가 | `partition`은 값마다 완전히 따로 만든 baseline, `by`는 값마다 자기 과거와 비교, `over`는 일정 기간 학습한 집단의 행동 패턴과 각 대상을 비교합니다. | [01](01-job-design/#partition-by-over) |
 | bucket, record, influencer score는 각각 뭔가 | bucket은 그 시간대 job 전체를 요약한 값, record는 detector와 entity 하나하나의 이상, influencer는 detector를 가로질러 entity별로 모은 기여도입니다. 셋 다 0~100입니다. | [04](04-reading-results/) |
 | 오늘 점수가 낮아지면 어제 대응이 잘못된 건가 | 같은 job, detector, 시각과 대상을 맞춘 뒤 당시 저장한 점수와 rule 설정을 확인하세요. 그 기록이 없다면 판단을 보류합니다. | [04](04-reading-results/) |
 | noise가 섞이면 어떻게 하나 | 원인부터 나눕니다. datafeed query에서 아예 빼는 것, custom rule로 결과만 지우는 것, 모델 학습에서 빼는 것은 서로 다른 방법입니다. | [05](05-noise-and-exceptions/) |

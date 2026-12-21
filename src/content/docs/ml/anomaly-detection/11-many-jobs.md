@@ -1,22 +1,22 @@
 ---
-title: "Elasticsearch ML job 수백 개를 운영할 때의 용량 한계"
-description: "노드당 job 수와 가용 메모리, 동시에 열 수 있는 job 수를 따로 확인합니다. 여러 job으로 나눈 경우와 한 job에 partition을 둔 경우의 사용량도 비교합니다."
+title: "Elasticsearch ML 작업 수백 개를 운영할 때의 용량 한계"
+description: "노드당 작업 수와 가용 메모리, 동시에 열 수 있는 작업 수를 따로 확인합니다. 여러 작업으로 나눈 경우와 한 작업에 partition을 둔 경우의 사용량도 비교합니다."
 related:
   - ml/anomaly-detection/03-memory-and-scale
   - ml/anomaly-detection/01-job-design
   - change/08-major-upgrade
 sidebar:
-  label: 11. job이 많을 때
+  label: 11. 작업이 많을 때
   order: 11
 ---
 
 재시작 직후 일부 이상 탐지 작업이 열리지 않습니다. 노드에 여유 메모리가 보여도 한 번에 여는 작업 수나 배치 조건이 걸림돌일 수 있습니다. 증설 전에 어느 제한이 먼저 작동했는지 확인해 봅니다. [모델 메모리 산정](../03-memory-and-scale/)은 배치 가능성을 확인하는 첫 단계입니다.
 
 :::note[기준]
-- Elasticsearch와 Kibana 9.x 기준입니다. 노드별 작업 수, 업그레이드 모드와 동기화 API의 조건은 2026년 12월 19일에 다시 확인했습니다.
-- 기존 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. ML 전용 node는 32GB 1대이고, ML autoscaling이 켜져 있습니다. 실험 전부터 다른 job 13개가 열려 있었습니다.
+- Elasticsearch와 Kibana 9.x 기준입니다. 노드별 할당 한도와 작업 통계, 업그레이드 모드와 동기화 API를 2026년 12월 21일에 대조했습니다.
+- 첫 실험은 Elastic Cloud Hosted 9.5.5에서 했습니다. ML 전용 노드는 32 GB 한 대였고, ML autoscaling이 켜져 있었습니다. 실험 전부터 다른 작업 13개가 열려 있었습니다.
 - 실험 스크립트는 [`labs/anomaly-detection/many-jobs/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/many-jobs)에, 데이터 생성기는 [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop)에 있습니다.
-- 측정 범위는 node 1대, job 600개까지입니다. 그보다 큰 규모는 확인하지 못했습니다.
+- 9.5.5의 할당 시험은 ML 노드 한 대에서 시험 작업 600개까지 진행했습니다. 당시 콘솔 요청별 응답은 남아 있지 않습니다. 아래 9.6.0 비교는 호스트별 작업과 통합 작업의 종료 시점 통계를 다룹니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
@@ -25,62 +25,64 @@ sidebar:
 
 [핵심 판단](#key-takeaway)
 
-## 한계가 오는 순서
+## 작업이 대기할 때 확인할 세 가지 한도
 
-job이 열리려면 ML node에 자리가 있어야 합니다. 자리는 세 가지 설정이 정합니다.
+작업이 대기하면 [ML 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)에서 노드별 작업 수, 메모리와 동시 시작 한도를 확인하세요. 메모리를 자동으로 계산하도록 설정했다면 아래 표의 고정 비율은 적용되지 않습니다.
 
 | 설정 | 기본값 | 뜻 |
 | --- | --- | --- |
-| `xpack.ml.max_open_jobs` | 512 (최대 512) | node 하나에서 동시에 열 수 있는 job 수. anomaly detection job과 data frame analytics job을 합쳐 셉니다 |
-| `xpack.ml.max_machine_memory_percent` | 30 | node 메모리 중 ML process가 쓸 수 있는 비율. JVM heap과 별개입니다 |
-| `xpack.ml.use_auto_machine_memory_percent` | `false` | `true`면 위 비율 대신 node 크기와 JVM heap을 보고 자동으로 계산합니다. ML 전용 node에서만 켭니다 |
-| `xpack.ml.node_concurrent_job_allocations` | 2 | node 하나에서 동시에 `opening` 상태일 수 있는 job 수 |
+| `xpack.ml.max_open_jobs` | 512 (최대 512) | 노드 하나에서 동시에 열 수 있는 작업 수. anomaly detection 작업과 data frame analytics 작업을 합쳐 셉니다 |
+| `xpack.ml.max_machine_memory_percent` | 30 | 노드 메모리 중 ML process가 쓸 수 있는 비율. JVM heap과 별개입니다 |
+| `xpack.ml.use_auto_machine_memory_percent` | `false` | `true`면 위 비율 대신 노드 크기와 JVM heap을 보고 자동으로 계산합니다. ML 전용 노드에서만 켭니다 |
+| `xpack.ml.node_concurrent_job_allocations` | 2 | 노드 하나에서 동시에 `opening` 상태일 수 있는 작업 수 |
 
-job 할당에 필요한 메모리와 학습 후 모델 통계를 구분합니다. lab에서 `model_memory_limit`을 16MB로 둔 job은 "Job requires at least [26mb] free memory"라는 메시지를 남겼습니다. 이 할당 예에서 차이는 약 10MB입니다. job이 수백 개면 이 고정비가 쌓입니다.
+[9.5.5 할당 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json)에서 `model_memory_limit`을 `16mb`로 요청한 작업에 최소 `26mb`가 필요하다는 메시지가 남았습니다. 두 값의 차이인 10 MiB를 모든 작업의 고정 비용으로 계산할 근거는 없습니다.
 
-Elastic Cloud Hosted에서는 이 중 일부를 바꿀 수 없습니다. lab에서 `node_concurrent_job_allocations`를 바꾸려 하자 "Operator privileges are required"로 거부됐고, `max_open_jobs`는 512보다 크게 줄 수 없었습니다. 배포에는 `use_auto_machine_memory_percent: true`, `max_lazy_ml_nodes: 1`, `max_ml_node_size: 65536Mb`가 persistent로 들어가 있었습니다.
+ECH 9.5.5의 이 배포에서 `node_concurrent_job_allocations` 변경은 운영자 권한이 필요해 거부됐습니다. `max_open_jobs`를 600으로 올리는 요청도 최대값 512를 넘어 거부됐습니다. 당시 설정은 `use_auto_machine_memory_percent: true`, `max_lazy_ml_nodes: 1`, `max_ml_node_size: 65536Mb`였습니다. [`max_lazy_ml_nodes`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)는 현재 ML 노드 수가 설정값 이상이면 추가로 대기 중인 노드가 없다고 가정합니다. 이 배포에는 이미 한 대가 있었습니다. 이 설정만으로 두 번째 노드가 생긴다고 기대할 수 없습니다.
 
-## 실측: job을 늘리며 열기
+## 한 노드에 작업 600개를 요청한 결과
 
-datafeed 없이 `count` detector 하나만 둔 job을 600개 만들고, 25개씩 동시에 열었습니다. ML node의 ML 메모리 한도는 23.8GB였고, 기존 job 13개가 9.6GB를 쓰고 있었습니다.
+datafeed 없이 `count` detector 하나만 둔 시험 작업 600개에 대해 네 단계로 나눠 열기를 요청했습니다. ML 메모리 한도는 23.8 GB였고 기존 작업 13개가 9.6 GB를 쓰고 있었습니다.
 
 | 단계 | 열기를 요청한 범위 | 관찰한 할당 결과 | ML 메모리 사용 |
 | --- | --- | --- | --- |
-| 1 | 1에서 100번 | 약 16초 | 9.9GB |
-| 2 | 101에서 300번 | 65초 시점에 모두 붙어 있음(중간 시각은 못 잼) | 17.3GB |
-| 3 | 301에서 500번 | 약 56초에 시험 작업 499개 할당, 1개 대기 | 22.4GB |
+| 1 | 1에서 100번 | 약 16초 | 9.9 GB |
+| 2 | 101에서 300번 | 65초에 전부 할당된 상태를 확인, 중간 기록 없음 | 17.3 GB |
+| 3 | 301에서 500번 | 약 56초에 시험 작업 499개 할당, 1개 대기 | 22.35 GB |
 | 4 | 501에서 600번 | 추가 할당 0개, 누적 대기 101개 | 기록 없음 |
 
-![Stack Management의 Machine Learning Overview. Nodes 영역에 ML node 1대(32GB)의 메모리 사용 막대가, 아래 Anomaly Detection Jobs 영역에 전체 562개, 열린 job 493개가 보입니다.](../../../../assets/ml-ad/many-jobs-ml-overview.jpg)
+![Stack Management의 Machine Learning Overview. Nodes 영역에 ML 노드 1대(32GB)의 메모리 사용 막대가, 아래 Anomaly Detection Jobs 영역에 전체 562개, 열린 작업 493개가 보입니다.](../../../../assets/ml-ad/many-jobs-ml-overview.jpg)
 
-Stack Management의 **Machine Learning Overview**에서 node별 메모리 사용과 열린 job 수를 한 화면에 볼 수 있습니다. 위 화면은 시험용 job 480개를 열어 둔 상태입니다(기존 job 13개 포함 493개).
+Stack Management의 **Machine Learning Overview**에서 노드별 메모리 사용과 열린 작업 수를 한 화면에 볼 수 있습니다. 위 화면은 시험용 작업 480개를 열어 둔 상태입니다(기존 작업 13개 포함 493개).
 
-3단계에서 기존 13개와 시험 작업 499개를 합해 512개가 찼습니다. 600개 중 101개가 기다린 이유를 설명할 수 있습니다. 병렬로 열었고 기록에는 개수만 남아 있어 어느 ID가 먼저 대기했는지는 모릅니다.
+3단계에서 기존 13개와 시험 작업 499개를 합해 512개가 찼습니다. 600개 중 101개가 기다린 이유를 설명할 수 있습니다. 기록에는 개수만 남아 있어 어느 ID가 먼저 대기했는지는 모릅니다.
 
 ### 자리가 없을 때 남는 메시지
 
-붙지 못한 job의 상태와 메시지는 이랬습니다.
+할당 대기 중 [당시 요약](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json)에 남은 메시지입니다.
 
 ```text
-assignment_explanation: persistent task is awaiting node assignment.
-
 Job requires at least [26mb] free memory on a machine learning node to run; [0b] are available.
 The current total capacity for ML [total: 23.7gb, largest node: 23.7gb].
 ```
 
-3단계 한도 23.8GB와 사용량 22.35GB의 차이는 약 1.45GB입니다. 표시값을 뺀 결과라 실제로 새 작업에 할당할 수 있는 양과는 다릅니다. 메시지의 `[0b]`만 보고 메모리가 소진됐다고 판단하면 노드당 작업 수 한도를 놓칠 수 있습니다. 먼저 노드별 할당 건수와 대기 사유를 확인합니다.
+3단계 한도 23.8 GB와 사용량 22.35 GB의 차이는 약 1.45 GB입니다. 표시값을 뺀 결과라 실제로 새 작업에 할당할 수 있는 양과는 다릅니다. 메시지의 `[0b]`만 보고 메모리가 소진됐다고 판단하면 노드당 작업 수 한도를 놓칠 수 있습니다. 먼저 노드별 할당 건수와 대기 사유를 확인합니다.
 
-```json
-GET _ml/anomaly_detectors/_stats?filter_path=jobs.job_id,jobs.state,jobs.node.name
+[`monitor_ml` 권한으로 이상 탐지 작업의 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)를 조회하세요. `opening`인 작업은 노드 배정 여부와 `assignment_explanation`을 함께 보세요. 사유가 없으면 동시 시작 한도 때문에 지연됐다고 단정하지 마세요.
+
+```http
+GET _ml/anomaly_detectors/_stats?filter_path=jobs.job_id,jobs.state,jobs.node.id,jobs.node.name,jobs.assignment_explanation
+
+GET _ml/data_frame/analytics/_stats?from=0&size=100&filter_path=count,data_frame_analytics.id,data_frame_analytics.state,data_frame_analytics.node.id,data_frame_analytics.assignment_explanation
 ```
 
-### autoscaling은 메모리로 계산한다
+[Data frame analytics 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-data-frame-analytics-stats)는 한 번에 100개씩 조회하는 예입니다. `count`가 100을 넘으면 `from`을 100씩 늘려 나머지도 확인하세요. 두 응답에서 같은 노드에 배정된 작업을 종류별로 세고, 배정 대기 중인 작업은 따로 기록하세요. 조회 중에 배정이 바뀌면 같은 시점의 합계로 볼 수 없습니다.
 
-이때 autoscaling 판단을 보면 이유가 메모리로 나옵니다.
+<span id="autoscaling은-메모리로-계산한다"></span>
 
-```json
-GET _autoscaling/capacity
-```
+### 자동 확장 요청과 노드 추가
+
+[ECH 9.5.5 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json)의 `autoscaling_capacity`에는 대기열이 한도를 넘었을 때 요청한 메모리가 나옵니다.
 
 ```text
 [memory_decider] requesting scale up as number of jobs in queues exceeded configured limit ...
@@ -95,43 +97,51 @@ required total memory: 35715448832 (current: 34355544064)
 
 ### 다시 열 때 요청 종료와 할당 완료
 
-480개를 다시 열 때 요청은 49.7초에 끝났고 480개가 모두 할당된 것을 확인한 시점은 132초였습니다. 최초 실행은 단계별로 작업 수가 달랐습니다. 이 결과로 재시작이 몇 배 더 느리다고 계산할 수 없습니다. 작업 계획에는 마지막 할당과 데이터 처리 재개를 따로 확인하는 절차를 둡니다.
+480개를 다시 열 때 요청은 49.7초에 끝났고 480개가 모두 할당된 것을 확인한 시점은 132초였습니다. 최초 실행은 단계별로 작업 수가 달랐습니다. 이 결과로 재시작이 몇 배 더 느리다고 계산할 수 없습니다. 작업 계획에는 마지막 할당과 데이터 처리 재개를 따로 확인하는 절차를 둡니다. [핵심 판단](#key-takeaway)
 
 <span id="묶을까-나눌까"></span>
 
-## Job 통합과 분리 기준
+## 호스트별로 나눌 때와 한 작업으로 묶을 때
 
-job 수를 가장 확실하게 줄이려면 같은 분석을 job 하나에 묶습니다. host 50대의 평균 지연을 보는 같은 분석을 두 가지로 만들어 비교했습니다. 데이터는 14일치, 5분 간격, 20만 건입니다.
+호스트 50대의 평균 지연을 호스트별 작업 50개와 통합 작업 1개로 비교했습니다. 9.5.5에서 사용한 데이터는 14일간 5분 간격으로 기록한 201,600건입니다.
 
-| 구성 | job 수 | model_bytes 합계 |
+| 구성 | 작업 수 | model_bytes 합계 |
 | --- | --- | --- |
-| host마다 job 하나 (`term` query로 host 하나씩) | 50 | 합계 기록 1,280.8 MB (예시 1개 25.6 MiB) |
-| `partition_field_name: host.name` job 하나 | 1 | 28.0 MiB |
+| host마다 작업 하나 (`term` query로 host 하나씩) | 50 | 합계 기록 1,280.8 MB (예시 1개 25.6 MiB) |
+| `partition_field_name: host.name` 작업 하나 | 1 | 28.0 MiB |
 
 9.5.5 요약에서 합계는 `_mb`로 끝나는 필드에 기록됐습니다. 개별 50개의 바이트 값과 환산식은 남아 있지 않습니다. 예시 한 개와 partition 작업만 바이트 단위로 검산할 수 있습니다. 배율은 아래 9.6.0 원본으로 계산합니다.
 
-위 ECH 9.5.5 표는 한 번 잰 기록입니다. 12월 18일에는 9.6.0에서 지연 값을 똑같이 맞춰 ECH와 로컬에서 두 번씩 비교했습니다. host 50대에 각 4,032건, 총 201,600건입니다. 15분 `high_mean` job을 매번 새로 만들고 두 번째에는 순서를 뒤집었습니다.
+위 ECH 9.5.5 표는 한 번 잰 기록입니다. 12월 18일에는 9.6.0에서 지연 값을 똑같이 맞춰 ECH와 로컬에서 두 번씩 비교했습니다. host 50대에 각 4,032건, 총 201,600건입니다. 15분 `high_mean` 작업을 매번 새로 만들고 두 번째에는 순서를 뒤집었습니다.
 
-| 환경 | job 50개 합계(MiB) | partition job 1개(MiB) | 배율 |
+[9.6.0 실험 설정](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)에서 호스트별 작업은 각각 [모델 메모리 한도](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)를 `16mb`로 두고 `service.name`을 influencer로 지정했습니다. 통합 작업은 `256mb`로 설정하고 `host.name`도 influencer에 넣었습니다. ECH에서는 일부 작업이 겹쳤고 로컬에서는 앞선 작업이 끝난 뒤 다음 작업을 시작했습니다.
+
+| 환경 | 작업 50개 합계(MiB) | partition 작업 1개(MiB) | 배율 |
 | --- | ---: | ---: | ---: |
 | ECH 1회 | 1,314.21 | 28.69 | 45.81배 |
 | ECH 2회 | 1,314.96 | 28.63 | 45.93배 |
 | 로컬 macOS arm64 1·2회 각각 | 2.20 | 2.02 | 1.09배 |
 
-종료한 job 50개의 [`model_bytes`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) 합을 partition job 값으로 나눴습니다. 반올림 전 배율의 회차 간 차이는 ECH 0.13배, 로컬 0입니다. 모두 입력 건수가 맞고 상태는 `ok`였습니다. **45배라는 결과는 ECH에서만 재현됐습니다.** 플랫폼과 job 실행 일정이 달라 원인을 하나로 특정할 수 없습니다. 이 값은 종료 시점의 통계입니다. 실제 노드 용량은 대상 환경에서 동시 실행 시의 최대 사용량과 프로세스 비용, 여유 메모리까지 재서 정합니다. [ECH](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-split.json) · [Local](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-ml.json)
+호스트별 작업 50개의 [`model_bytes`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)를 더해 통합 작업의 값으로 나눴습니다. 반올림 전 배율의 회차 간 차이는 ECH에서 0.13배, 로컬에서 0입니다. 두 환경의 모든 작업이 예상 건수를 처리했고 종료 시 `memory_status`는 `ok`였습니다.
 
-묶을 때 잃는 것도 있습니다.
+[ECH 원본](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-split.json)에서 두 회차의 호스트별 작업 100개 모두 `model_bytes`가 요청한 [`16mb`(16 MiB)](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/api-conventions)보다 컸습니다. [로컬 원본](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-ml.json)에서는 100개 중 하나도 없었습니다. 당시 응답에 `model_bytes_memory_limit`과 `peak_model_bytes`가 없어 실제 한도 초과 여부와 차이의 원인은 확인하지 못했습니다. 두 실험 모두 통계를 조회할 때 `filter_path`에 이 두 필드를 넣지 않았습니다.
+
+이 배율을 노드 증설이나 감축에 바로 쓰지 마세요. 작업 수와 설정이 함께 바뀌었고 종료 시점의 통계만 남아 있습니다. 대상 환경에서 같은 부하를 주고 실제 적용된 한도, 동시 실행 중 최대 사용량, 프로세스 비용과 여유 메모리를 확인하세요.
+
+통합하기 전에 호스트별 복구와 예외 처리가 가능한지 확인하세요.
 
 | 같이 묶으면 | 영향 |
 | --- | --- |
-| bucket span, datafeed, query가 모두 같아야 함 | host마다 수집 주기가 다르면 묶을 수 없음 |
-| job 단위로 하던 일(열기, 닫기, snapshot 되돌리기, reset)을 host 하나만 할 수 없음 | host 하나의 모델이 망가져도 job 전체를 되돌려야 함 |
-| 메모리 한도가 job 하나에 걸림 | entity가 늘면 한 job이 `hard_limit`에 닿을 수 있음. [03](../03-memory-and-scale/#메모리-상태-읽기) |
-| custom rule과 calendar가 job 전체에 걸림 | host별 예외는 filter list와 `scope`로 처리 |
+| 같은 bucket span과 datafeed를 공유 | 수집 주기가 다르면 같은 구간에서 각 호스트의 데이터가 충분한지 먼저 확인 |
+| 작업 단위로 하던 일(열기, 닫기, snapshot 되돌리기, reset)을 host 하나만 할 수 없음 | 한 호스트만 이전 snapshot으로 되돌릴 수 없음 |
+| 메모리 한도가 작업 하나에 걸림 | entity가 늘면 한 작업이 `hard_limit`에 닿을 수 있음. [03](../03-memory-and-scale/#메모리-상태-읽기) |
+| [예외 규칙](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-detector-custom-rules)은 detector별로, [캘린더](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-calendar-job)는 작업이나 그룹별로 설정 | 호스트별 예외에는 분할 필드의 `scope`와 필터 목록을 사용 |
 
-저는 이렇게 나눕니다. 같은 지표를 같은 주기로 보는 entity는 partition으로 묶습니다. bucket span이나 수집 경로가 다르거나, 따로 되돌려야 할 만큼 중요한 대상만 job을 나눕니다. 비교 대상이 "같은 시점의 다른 entity"라면 population 분석(`over_field_name`)이 맞습니다. 차이는 [01의 partition, by, over](../01-job-design/#partition-by-over)에 있습니다.
+같은 지표를 같은 시간 단위로 보고 복구도 함께 할 수 있다면 partition 통합을 시험하세요. 호스트별로 따로 복구해야 한다면 작업을 나누세요. 한 호스트의 행동을 [일정 기간 학습한 집단의 패턴](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations)과 비교하려면 [01의 집단 분석](../01-job-design/#partition-by-over)을 검토하세요.
 
-## job을 코드로 관리할 때
+[한도만 바꾼 별도 시험](https://github.com/Munsik/engineering-notes/tree/7f87c7f4f926fbdfa737292faea6613674696ec4/labs/editorial-103/forecast-and-limits)에서는 자체 관리형 9.6.0의 평균 작업에 같은 합성 입력 336건을 주고 다시 연 직후 통계를 읽었습니다. 두 회차에서 표시 한도는 각각 16 MiB와 32 MiB로 설정과 같았습니다. 16 MiB 작업의 `model_bytes`는 24,510,464바이트와 24,641,536바이트였습니다. 두 번 모두 표시 한도보다 컸지만 `model_bytes_exceeded`는 0이고 `memory_status`는 `ok`였습니다. 현재량과 한도의 차이만으로 `hard_limit`을 판정하지 마세요. 이 관측으로 과거 ECH 작업의 적용 한도를 알 수는 없습니다.
+
+## 작업을 코드로 관리할 때
 
 작업 수가 늘어 API로 정의를 배포한다면 Kibana에서 같은 작업을 사용할 수 있는지도 확인합니다.
 
@@ -156,37 +166,37 @@ curl -X GET "${KIBANA_URL}/api/ml/saved_objects/sync?simulate=true" \
 
 ### 이름과 group 규칙
 
-job ID와 group은 나중에 바꿀 수 없거나 바꾸기 번거롭습니다. 처음에 규칙을 정합니다.
+작업 ID는 생성 전에 정하고 담당 팀과 중요도는 [나중에 수정할 수 있는 그룹](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job)에 기록하세요.
 
 | 항목 | 규칙 예 | 이유 |
 | --- | --- | --- |
-| job ID | `<도메인>-<대상>-<지표>` (`mes-host-memory-pct`) | 목록과 결과 index에서 정렬과 검색이 쉬움 |
+| 작업 ID | `<도메인>-<대상>-<지표>` (`mes-host-memory-pct`) | 목록과 결과 index에서 정렬과 검색이 쉬움 |
 | group | 담당 팀, 도메인, 중요도를 각각 group으로 (`team-payments`, `domain-mes`, `tier-1`) | health rule, calendar, overall buckets를 group으로 걸 수 있음 |
-| `custom_settings` | 담당자, 정의 파일 경로, revision | job만 보고 출처를 알 수 있게 |
+| `custom_settings` | 담당자, 정의 파일 경로, revision | 작업만 보고 출처를 알 수 있게 |
 | `results_index_name` | 도메인별 전용 index | 결과 index 하나가 너무 커지지 않게. [03](../03-memory-and-scale/) |
 
-group은 job 하나에 여러 개 붙일 수 있습니다. 위처럼 축을 나눠 붙여 두면 "tier-1 job만 health rule로 감시", "domain-mes job에만 정기 점검 calendar"처럼 겹치는 범위를 각각 다룰 수 있습니다.
+group은 작업 하나에 여러 개 붙일 수 있습니다. 위처럼 축을 나눠 붙여 두면 "tier-1 작업만 health rule로 감시", "domain-mes 작업에만 정기 점검 calendar"처럼 겹치는 범위를 각각 다룰 수 있습니다.
 
-## 감시는 group으로 건다
+## 중요도에 따라 알림 나누기
 
-job health rule은 대상을 job ID, group, `*`로 지정하고, 제외할 job을 따로 줄 수 있습니다. group으로 지정하면 나중에 그 group에 들어온 job도 자동으로 포함됩니다([06의 health rule](../06-operations/#anomaly-detection-jobs-health-rule)).
+job health rule은 대상을 작업 ID, group, `*`로 지정하고, 제외할 작업을 따로 줄 수 있습니다. group으로 지정하면 나중에 그 group에 들어온 작업도 자동으로 포함됩니다([06의 health rule](../06-operations/#anomaly-detection-jobs-health-rule)).
 
-job이 수백 개면 rule 하나로 전부 걸지 말고 중요도 group마다 나눕니다. 알림을 받는 사람과 대응 시간이 다르기 때문입니다.
+작업이 수백 개면 rule 하나로 전부 걸지 말고 중요도 group마다 나눕니다. 알림을 받는 사람과 대응 시간이 다르기 때문입니다.
 
 | rule | 대상 | 점검 |
 | --- | --- | --- |
-| tier-1 job health | group `tier-1` | datafeed 미시작, memory limit, 데이터 지연, job 메시지 에러 모두 |
-| 나머지 job health | `*`, 제외 `tier-1` | memory limit, job 메시지 에러 |
+| tier-1 job health | group `tier-1` | datafeed 미시작, memory limit, 데이터 지연, 작업 메시지 에러 모두 |
+| 나머지 job health | `*`, 제외 `tier-1` | memory limit, 작업 메시지 에러 |
 
-저는 노드별로 설정된 작업 수 한도와 현재 할당 수를 비교합니다. 클러스터 전체의 평균만 보면 이미 가득 찬 노드가 가려집니다. 장애 때 옮겨야 할 작업 수와 가용 메모리도 함께 봅니다.
+노드별로 설정된 작업 수 한도와 현재 할당 수를 비교합니다. 클러스터 전체의 평균만 보면 이미 가득 찬 노드가 가려집니다. 장애 때 옮겨야 할 작업 수와 가용 메모리도 함께 봅니다.
 
 ## 업그레이드와 재시작
 
-롤링 업그레이드 중 작업을 계속 실행하면 부하가 생깁니다. 아래는 중지와 재개 시간을 따로 관리하기 위해 업그레이드 모드를 시험한 경우입니다.
+[rolling upgrade 중 ML 작업을 계속 실행](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)하면 클러스터 부하가 늘어납니다. 중지와 재개에 걸리는 시간을 구분하려고 업그레이드 모드를 시험했습니다.
 
-아래 요청은 클러스터 전체의 ML 작업에 영향을 줍니다. 격리된 실습 환경에서만 예제를 실행합니다. 모드를 켜고 상태를 확인한 뒤 마지막 요청으로 해제합니다.
+[`manage_ml` 권한이 필요한 이 요청](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-set-upgrade-mode)은 클러스터 전체의 작업과 datafeed를 일시 중단합니다. 격리된 실습 환경에서 먼저 [ML 정보 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-info)에서 `GET _ml/info?filter_path=upgrade_mode`로 상태를 확인하세요. 이미 활성화돼 있다면 실습을 중단하세요. 이 실습에서 켠 경우에만 마지막 요청으로 해제하고 작업과 datafeed의 재개를 확인하세요.
 
-```json
+```http
 POST _ml/set_upgrade_mode?enabled=true&timeout=10m
 
 GET _ml/info?filter_path=upgrade_mode
@@ -211,14 +221,14 @@ ECH 9.5.5의 [회차별 기록](https://github.com/Munsik/engineering-notes/blob
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**Job 추가가 막히면 개수와 메모리, 동시 기동 제한을 따로 확인하세요.**
+**작업이 열리지 않으면 노드별 작업 수, 메모리, 동시 기동 한도를 따로 확인하세요.**
 
-노드에 메모리가 남아도 여러 job을 한꺼번에 여는 단계에서 기다릴 수 있습니다. 순차 기동 결과를 비교한 뒤 분할이나 증설을 결정하세요.
+운영자는 작업 통계의 배정 사유와 노드 ID를 보고 이상 탐지와 데이터 프레임 분석 작업을 함께 세세요. 한도가 512개인 노드에 기존 작업이 13개라면 499개만 더 들어갑니다. 이때 순차 기동으로 자리가 늘지는 않습니다. 작업 수와 메모리에 여유가 있다면 기동 시점을 나눠 다시 열고, 배정 뒤 실제 데이터 처리까지 재개됐는지 확인하세요.
 
 </aside>
 
-- job이 늘면 node당 열린 job 수 512가 메모리보다 먼저 한계가 될 수 있습니다. 자리가 없다는 메시지가 메모리를 말해도 열린 job 수부터 셉니다.
-- job 수가 한계라면 ML node를 키우지 말고 대수를 늘립니다. node 1대가 빠져도 job이 다 들어가게 잡습니다.
+- 작업이 늘면 노드당 열린 작업 수 512가 메모리보다 먼저 한계가 될 수 있습니다. 자리가 없다는 메시지가 메모리를 말해도 열린 작업 수부터 셉니다.
+- 작업 수 한도가 찼다면 시작 순서를 바꿔도 빈자리는 생기지 않습니다. 통합 가능한 작업을 찾고, 그래도 자리가 부족하면 노드 한 대가 빠져도 남은 노드에 모두 배정될 만큼 노드를 늘립니다.
 - 주기와 복구 단위가 같으면 partition 통합을 시험하고, 대상 환경의 메모리와 처리량을 비교합니다.
 - API로 만든 작업이 보이지 않으면 권한과 Space, 동기화 예정 목록을 확인합니다.
 - group은 팀, 도메인, 중요도를 축으로 여러 개 붙이고, health rule은 중요도 group마다 나눕니다.
