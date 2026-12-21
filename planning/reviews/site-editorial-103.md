@@ -143,7 +143,7 @@
 | [한](../../src/content/docs/search/09-agents-in-production.md) · [영](../../src/content/docs/en/search/09-agents-in-production.md) | 예약 작업은 운영 계정으로 실행해 보고 예정 시각과 실행 이력을 대조하세요. | Test scheduled work under its production identity and match due times to run history. |
 | [한](../../src/content/docs/search/10-rag-evaluation.md) · [영](../../src/content/docs/en/search/10-rag-evaluation.md) | 자동 채점 모델을 바꾸기 전에 같은 답으로 수동 판정과 대조하세요. | Calibrate a new judge against human decisions on fixed answers. |
 | [한](../../src/content/docs/search/11-agent-traces.md) · [영](../../src/content/docs/en/search/11-agent-traces.md) | 도구 오류가 보이지 않아도 인자 오류가 없는지 확인한 뒤 조사를 끝내세요. | Before closing an investigation, check for argument errors even if the tool spans show no failures. |
-| [한](../../src/content/docs/search/12-context-metrics.md) · [영](../../src/content/docs/en/search/12-context-metrics.md) | 정답 문서가 1위라면 순위를 바꾸기 전에 필요한 사실이 모델 입력에 들어갔는지 확인하세요. | If the right document ranks first, check the model input for the missing fact before adjusting ranking. |
+| [한](../../src/content/docs/search/12-context-metrics.md) · [영](../../src/content/docs/en/search/12-context-metrics.md) | 검색 담당자는 순위를 조정하기 전에 실제 요청에서 모델에 보낸 문장부터 확인하세요. | Inspect the passages sent to the model for the actual request before changing the ranking. |
 
 ### security/agents · 6편
 

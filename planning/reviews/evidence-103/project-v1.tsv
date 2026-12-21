@@ -15,3 +15,5 @@ change/10-data-migration.md	0655390dff78a4a29c920f455008f7ed825d6327c4cefe0e8e8b
 data/03-storage-footprint.md	29c4575bde5106a7a9fb1cae14ed7abeaf53728ba19ff0429519383a5d2f646c	26fd366f9c7736755bda6ed7212788929117d0910b9b63637b957bdc1f8916f5	batch-footprint-review.md	P	E	E	P	P	E	P	P	P	E	P
 detection/01-trustworthy-alerting.md	d9813e09798585809572890e364c407c4c89c00d0c02849cd6819a2e0dc56c61	bfd2157b93f3b25bc08a9a1da31e9941e6542bd9590770f54f1b8e6245538912	batch-trigger-review.md	P	E	E	P	P	E	P	P	P	E	P
 search/11-agent-traces.md	7d19717f48e63875ad9dc28a6d24cf6744e1c7874622ea15f167a9832448bc9a	5e8ca1c168ced428edd4925270728aecebff056d8dd9c00f1c170680b0a03a3d	batch-trace-review.md	P	E	E	P	P	E	P	P	P	E	P
+detection/02-universal-alerting.md	78aaed1b694d8fe7968c36b4482c6ce2bcac8305a8d9a50f1570a99ab7a41d91	30f5b4318c0b815673001bd61e3df4d80fd41859051c62e128a1e0563e790d35	batch-universal-review.md	P	E	E	P	P	E	P	P	P	E	P
+search/12-context-metrics.md	a3db6d599433e570ed2dd5301852b2a1f0fce55c785b3e23bfd366ece1b9efd2	b9b10944e684a75743b946b60808158fbab72c7db8e3ce6fcf9d1c98e57c07c6	batch-metric-review.md	P	E	E	P	P	E	P	P	P	E	P

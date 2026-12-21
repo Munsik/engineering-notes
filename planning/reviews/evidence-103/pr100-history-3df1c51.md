@@ -1,0 +1,10 @@
+## 3df1c51 당시 검토
+
+2026년 12월 21일 · [검토표](https://github.com/Munsik/engineering-notes/blob/3df1c51b41d0d59a5f91da48c311d9e0e07dd0e0/planning/reviews/evidence-103/matrix.tsv) · [결정 사유](https://github.com/Munsik/engineering-notes/blob/3df1c51b41d0d59a5f91da48c311d9e0e07dd0e0/planning/reviews/evidence-103/decisions.tsv) · [공통 지침](https://github.com/Munsik/engineering-notes/blob/3df1c51b41d0d59a5f91da48c311d9e0e07dd0e0/planning/reviews/evidence-103/project-v1.tsv) · [14편 인계](https://github.com/Munsik/engineering-notes/blob/3df1c51b41d0d59a5f91da48c311d9e0e07dd0e0/planning/reviews/evidence-103/handoff-7f1a678.md) · [이전 본문 기록](https://github.com/Munsik/engineering-notes/blob/3df1c51b41d0d59a5f91da48c311d9e0e07dd0e0/planning/reviews/evidence-103/pr100-history-22078ff.md)
+
+- [탐지 01](https://github.com/Munsik/engineering-notes/blob/3df1c51b41d0d59a5f91da48c311d9e0e07dd0e0/planning/reviews/evidence-103/batch-trigger-review.md)과 한영 색인에 실제 평가 시각과 수신 확인 절차를 반영했다. 룰 실행 성공 34회와 Webhook 실패 6회만으로 재시도나 미수신 건수를 확정할 수 없다.
+- [검색 11](https://github.com/Munsik/engineering-notes/blob/3df1c51b41d0d59a5f91da48c311d9e0e07dd0e0/planning/reviews/evidence-103/batch-trace-review.md)에서 5건 중 상태 기록이 없는 3건의 HTTP 200 표기를 철회했다. 대시보드의 대화 150차례와 별도 집계의 대화 ID 150행도 구분했다.
+- [Elasticsearch 9.6.0 격리 시험](https://github.com/Munsik/engineering-notes/tree/3df1c51b41d0d59a5f91da48c311d9e0e07dd0e0/labs/editorial-103/windows-and-turns) 두 회차 모두 50초 지연과 60초 주기를 가정한 검색에서 조회 폭 55초는 고유 ID 5개, 111초는 60개를 찾았다. 후자는 한 ID가 두 번 잡혔다. 합성 대화 3차례는 ID에 따라 2개 또는 3개 그룹이었다. 실제 Kibana 통지나 모델 호출을 측정하지 않았다.
+- 인계 제안은 반영 10편, 부분 반영 0편, 보류 0편, 대기 4편이다. 인계 당시 미결 145건 중 125건이 남았다. 모델 발췌 문항 12개는 기댓값과 일치했으나 탐지 01 영어 단답과 설명이 달라 C26을 다시 열었다. 실제 초독자 시험은 미확인이다.
+- 103편 × 54개에서 근거 확인 3,974건, 비해당 1,153건, 미결 435건이다. 41편에 미결이 남았다. 보안 36편을 포함한 62편은 이 표에 미결이 없다. 추가 기준은 14편 일부 확인, 2편 전 항목 미확인, 87편 미기록이다. 최종 승인 0편이며 `--require-complete`는 미결로 종료 코드 1을 반환했다.
+- 한국 시각 15:35:47 착수, 병렬 검토 15:38:38~15:42:15, 15:48:28 원격 반영 확인. [GitHub 검사](https://github.com/Munsik/engineering-notes/actions/runs/50745919577) 통과. 15:48:33~15:53:03에 270초가 걸렸다. 빌드, 링크 251쪽, SEO 250쪽, 한영 번역과 103편 양 언어의 320px·1,280px 경로 및 화면을 확인했다. Draft를 유지하고 병합·배포하지 않았다.

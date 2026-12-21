@@ -270,3 +270,13 @@ search/11-agent-traces.md	C05	E	batch-trace-review.md · 기획 6-11의 네 질�
 search/11-agent-traces.md	C07	E	batch-trace-review.md · Kibana API와 Cloud 구독표 15쪽의 Enterprise 조건을 확인하고 과금 단위와 계약을 분리했다.
 search/11-agent-traces.md	C47	E	batch-trace-review.md · 도구를 호출하기 전 인자 오류, HTTP 상태 미확인과 차례별 집계를 한영 각각 다시 읽고 번역투와 em dash를 확인했다.
 search/11-agent-traces.md	C08,C12,C13,C21,C42,C44,C45	P	batch-trace-review.md · 유실된 개별 span과 응답, 기존 지연 분포, 당시 제품과 모델 실행의 반복, 전체 인용과 수치 재심이 남았다.
+detection/02-universal-alerting.md	C26	E	batch-universal-review.md · 첫 수신이 회복 상태였던 사례에서 기존 룰 중지를 보류하고 실제 목적지와 단절·재개를 확인하는 절차를 대조했다.
+detection/02-universal-alerting.md	C05	E	batch-universal-review.md · 기획 5-3의 전환 질문과 알림 원문 일곱 건을 대조하고 평가, 신호와 통지 경로를 구분했다.
+detection/02-universal-alerting.md	C06	E	batch-universal-review.md · 릴리스와 setup, 룰 API에서 9.5 실험과 9.6 GA, Serverless Observability 범위 및 Classic과의 차이를 확인했다.
+detection/02-universal-alerting.md	C47	E	batch-universal-review.md · 이전 룰 중지 시점을 먼저 설명했다. 수신과 열람, 같은 상태와 중복의 차이를 양쪽에서 다시 읽고 em dash를 확인했다.
+detection/02-universal-alerting.md	C08,C12,C13,C21,C42,C43,C44,C45	P	batch-universal-review.md · 당시 개별 입력과 ECH 집계가 일치하는지, 감시 룰별 전환 및 실제 전달, 기능별 인용·제약·수치 전수 재심이 남았다.
+search/12-context-metrics.md	C05	E	batch-metric-review.md · 6-12의 재현, 실습, 상품 예시를 순위 평가 API, RRF와 재정렬 구현, 원본 두 회차에 대조했다.
+search/12-context-metrics.md	C06	E	batch-metric-review.md · RRF의 8.16 정식 출시와 9.6 Stack API, 내장 retriever와 외부 ONNX 재정렬을 구분했다.
+search/12-context-metrics.md	C47	E	batch-metric-review.md · 실습의 전송 한도, 이진 평점과 정답 없는 질문의 조치를 양 언어로 구분했다. 문체와 em dash를 다시 확인했다.
+search/12-context-metrics.md	C08,C13,C21,C42,C43,C44	P	batch-metric-review.md · 상품 예시의 실제 응답, 과거 답변 전문, 모든 기능별 제약과 인용의 전수 대조가 남았다.
+search/12-context-metrics.md	C26	P	batch-metric-review.md · 두 차례 영어 단답과 설명이 달랐다. 수정 뒤 자유 응답도 모델에 해당 문장이 전달됐다고 가정했다. 실제 요청부터 대조하는지 별도 재심한다.

@@ -223,6 +223,8 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 
 ## 5-3. Universal Alerting으로 옮길 때
 
+2026-12-21 [개정 검토](../reviews/evidence-103/batch-universal-review.md). 01에서 찾은 마지막 실행 기록에 정책과 실제 목적지의 수신을 연결한다. 기존 룰의 알림 설정이 비어 있어 전달률 비교는 보류한다. 서비스 단절과 재개를 시험하고 필수 상태별 수신표를 남긴 뒤 03에서 점검 중 예외를 확인한다.
+
 상태: `발행` (2026-12-14, Elastic Cloud Hosted 9.6.0 실측)
 파일: `detection/02-universal-alerting.md`, labs `labs/detection/universal-alerting/`
 

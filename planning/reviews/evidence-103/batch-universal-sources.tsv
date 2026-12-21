@@ -1,0 +1,34 @@
+source_id	method	digest	detail	url
+1413	sha256	92a779bcac109a83472dbeb549e1c1198786dac7d53fd7defc564b961338551b	420648 characters	https://www.elastic.co/docs/release-notes/kibana
+263	sha256	e37aad5973b8171a50e28bfdf4237e76d522955aa5e0526c7d3292c7291bc3cf	4179 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/setup
+1004	github-tree	7c34bd1ba632e0f662a77b81d254a15aa99ae8fc	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting
+1002	github-tree	973deef22b1f6f9ddc7ff029039084303b93120b	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing
+264	sha256	a52497e5eeb46c24531017ada8ab8d312ba6cfa1f29124fd4ef08f9e703bfee9	2983 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview
+1414	sha256	97616b841b3ec13c5889bf1f5ddc903b4345ee34a1884b50a673cb1c60ecf038	3516 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/rule-event-field-reference
+262	sha256	f7c6106e4f0cc845172c3c4c893442cfe996c80d8850df01c7a8f240cf16f2df	716 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/create-a-rule
+1415	github-blob	02b1577ee3ab36e89001d2f69f5bf97a61ed94eb	7f1a678057224575c8d19ce1936b1246b50a519b	https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/detection/universal-alerting/gen.py
+1416	github-blob	a26d6d8c77ec5537e5a1fd7ec9c86cb90bf61ab0	7f1a678057224575c8d19ce1936b1246b50a519b	https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/detection/universal-alerting/results/ech-9.6.0.json
+259	sha256	7b523ecf2545278e13852a24055a9a6f20b5d97e759568bfb2c173e9a7b75027	1823 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-a-rule
+1417	sha256	b2533aac01692eb3e05226382eaa4ddc1091c999321be1caed82388cde9c8489	2649 characters	https://www.elastic.co/docs/api/kibana/group/endpoint-workflows
+251	sha256	d154c9edf2891c44acf38cd205a6f40d8061010d461160f545a04e8904535a85	12632 characters	https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query
+1418	sha256	ea5f9196f6750f5089017b98f713c07fc23ae3ddf1d3a9b7791b71f14b02819d	4038 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-rule-alert-delay
+261	sha256	42209db1486ded8e791d452b097da9ccecf624e90ab1e00efe2779acd8c914b7	7169 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-rule-recovery
+260	sha256	0d36dd0ac94a4e0a05985e7eeb5054f669a5a64fdf01b5b26a915b14a01921ca	4211 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-no-data-handling
+255	sha256	322a91b344057c937e8e379ecd9621c41dcef2b30aa6c6b543a68907164bc310	4412 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies
+258	sha256	3a4ee14c270388d46bebc180a347f06014f8d9f079f4b796ee935914429a641c	4277 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/review-action-policy-execution-history
+256	sha256	30b464ee0387c1a0eb6cbfde77e602ef8b4cef48a124fd533647941a1ef28632	7575 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/action-policy-reference
+827	github-blob	895da8c6793a2f91ad5ab625d58e449d9f972a07	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/results/ech-9.6.0.json
+826	github-blob	ebb3e0b4c3ee61870cb5c929d722e0f3a730ebac	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/detection/silencing/08-results.console
+484	sha256	c41ba365f5ca487773fc8578b544cda328f46d39f933ac0e51402bd9105aeae1	2062 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/values
+607	github-blob	658bcf85dc2e6f2900f1dae86ead00f7c74f0456	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/notifications.py
+1037	github-blob	4b106cf8be80b08138a44e08878bd80d216e14bf	0746ab75ba92f75aa474564830df88f046c0ea04	https://github.com/Munsik/engineering-notes/blob/0746ab75ba92f75aa474564830df88f046c0ea04/labs/editorial-103/observations/README.md
+1419	github-blob	ebb3e0b4c3ee61870cb5c929d722e0f3a730ebac	7f1a678057224575c8d19ce1936b1246b50a519b	https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/detection/silencing/08-results.console
+1420	sha256	b5c69e253ab14f54cb84545ee241c5a4cdfce6b8a11d483f82310ad9efe0a17b	20905 characters	https://www.elastic.co/docs/api/kibana/operation/operation-post-alerting-v2-rules
+788	github-blob	ce499c21a9cdc50d744003bbdb4e0a3871e4ba04	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json
+1421	sha256	06e1652ff42ac8f2354d536eae5b03eb585c61ae4bf8b470395547cd67c79a21	6562 characters	https://www.elastic.co/docs/explore-analyze/alerting/esql/manage/authorization
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+923	github-blob	57607f14e1735fdc63ca0adfdfddda9a42e18ebb	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/signal-input.json
+913	github-blob	45b2005257b07866126c4527f611d3056cdaed10	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/notifications.json
+993	github-tree	29bd05915ab53f31e29dd9529b5ead217b4a8a2e	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/controlled
+789	github-blob	dbbc8dec51d0420efcf72cf908e0bd684903bbcf	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json
+1422	github-tree	0ad2756e466869c15a13eb974f0f706b4e837cf0	f9c62329b732990173fb51b71840e2089eb98558	https://github.com/Munsik/engineering-notes/tree/f9c62329b732990173fb51b71840e2089eb98558/labs/editorial-103/labels-and-events

@@ -1411,3 +1411,15 @@ id	url	resolved	response_sha256	extracted_characters
 1410	https://github.com/Munsik/engineering-notes/tree/92c332d5ee3831033e163d797d6347004583e1fa/labs/editorial-103/windows-and-turns	92c332d5ee3831033e163d797d6347004583e1fa:labs/editorial-103/windows-and-turns/README.md	5d24306cebbfab6b42a58dd8b51975d80e118acd535199aed0074ef35c5a9e0a	2058
 1411	https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder		2810b155aea263ab71b7c365cdc34670e45c7312a922d8c64ecbc155ace4c0fb	3677
 1412	https://www.elastic.co/docs/deploy-manage/cloud-organization/billing/cloud-hosted-deployment-billing-dimensions		56248399f2a0e52b4ed14e6b677ee639e30bf76db17f38372601c1938440fad4	11424
+1413	https://www.elastic.co/docs/release-notes/kibana		92a779bcac109a83472dbeb549e1c1198786dac7d53fd7defc564b961338551b	420648
+1414	https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/rule-event-field-reference		97616b841b3ec13c5889bf1f5ddc903b4345ee34a1884b50a673cb1c60ecf038	3516
+1415	https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/detection/universal-alerting/gen.py	7f1a678057224575c8d19ce1936b1246b50a519b:labs/detection/universal-alerting/gen.py	cd624e04b6486708905966ac0b50a8fe9aa408a124b2490873c5a291b874c545	1481
+1416	https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/detection/universal-alerting/results/ech-9.6.0.json	7f1a678057224575c8d19ce1936b1246b50a519b:labs/detection/universal-alerting/results/ech-9.6.0.json	e46204bb1eb3b19f4e55d02cf7c79f5e2aec7b27fd4bfbb68f8c8df17fc3ec8d	3180
+1417	https://www.elastic.co/docs/api/kibana/group/endpoint-workflows		b2533aac01692eb3e05226382eaa4ddc1091c999321be1caed82388cde9c8489	2649
+1418	https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-rule-alert-delay		ea5f9196f6750f5089017b98f713c07fc23ae3ddf1d3a9b7791b71f14b02819d	4038
+1419	https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/detection/silencing/08-results.console	7f1a678057224575c8d19ce1936b1246b50a519b:labs/detection/silencing/08-results.console	a51e4eb9927b45ec22a7c6822be8d2f2d36497c63038fa1a91daa62e740a9d08	3239
+1420	https://www.elastic.co/docs/api/kibana/operation/operation-post-alerting-v2-rules		b5c69e253ab14f54cb84545ee241c5a4cdfce6b8a11d483f82310ad9efe0a17b	20905
+1421	https://www.elastic.co/docs/explore-analyze/alerting/esql/manage/authorization		06e1652ff42ac8f2354d536eae5b03eb585c61ae4bf8b470395547cd67c79a21	6562
+1422	https://github.com/Munsik/engineering-notes/tree/f9c62329b732990173fb51b71840e2089eb98558/labs/editorial-103/labels-and-events	f9c62329b732990173fb51b71840e2089eb98558:labs/editorial-103/labels-and-events/README.md	2b9dc915eef21241b3143806aaa2e90a2417d6b55300469116247ab8e4b525ea	1483
+1423	https://www.elastic.co/blog/whats-new-elastic-8-16-0		0e1df706c5e3d36807025ec9b694b893b7f786f46891491ac67aecc4d5f991f1	7537
+1424	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-multi-match-query		ac3c102d4a2dd1a91dc5618e548c5fee5a3f1808d4e20e7075fe0e3f6c56423f	13929

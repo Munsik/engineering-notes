@@ -476,3 +476,8 @@ source_id	page_sha256	badges	placement_in_article
 1403	c39087ca40d272777bf66793b6250be493e5e736fa9302d0c7b18b8b078af783	2	Serverless ga @1 | Stack ga @2
 1409	099e4907c4fd80dc86c27b46cfdb53d685402e1d031debf497d037c3eedbf188	2	Serverless ga @1 | Stack ga @2
 1412	56248399f2a0e52b4ed14e6b677ee639e30bf76db17f38372601c1938440fad4	1	ECH ga @1
+1413	92a779bcac109a83472dbeb549e1c1198786dac7d53fd7defc564b961338551b	0	""
+1414	97616b841b3ec13c5889bf1f5ddc903b4345ee34a1884b50a673cb1c60ecf038	2	Serverless Observability ga @1 | Stack ga 9.6+ @2
+1418	ea5f9196f6750f5089017b98f713c07fc23ae3ddf1d3a9b7791b71f14b02819d	2	Serverless Observability ga @1 | Stack ga 9.6+ @2
+1421	06e1652ff42ac8f2354d536eae5b03eb585c61ae4bf8b470395547cd67c79a21	4	Serverless Observability ga @1 | Stack ga 9.6+ @2,4 | Serverless ga @3
+1424	ac3c102d4a2dd1a91dc5618e548c5fee5a3f1808d4e20e7075fe0e3f6c56423f	0	""

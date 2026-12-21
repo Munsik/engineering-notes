@@ -355,6 +355,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ## 6-12. 검색 지표와 context 평가
 
+2026-12-21 [개정 검토](../reviews/evidence-103/batch-metric-review.md). 06의 정답과 07의 전달 범위를 질문별로 연결한다. 이진 평점은 기준을 1로 바꾼다. 채점한 절과 전달한 절이 다른 경우를 적고 근거가 있는데 답에서 빠지면 10에서 생성과 인용을 확인한다.
+
 상태: `발행` (2026-12-18)
 파일: `search/12-context-metrics.md`, labs: `labs/search/context-metrics/`
 
