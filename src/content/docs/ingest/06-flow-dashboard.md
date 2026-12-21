@@ -229,9 +229,9 @@ API로 만들 때 ES|QL 표 패널의 `type`은 `data_table`, 선 차트는 `xy`
 
 ## ACK가 전부 돌아와도 생기는 빈틈
 
-독립형 Filebeat 9.5.5를 매번 새로 띄워 마지막 출력 확인 건수(`acked`)를 UDP [수신 건수](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)(`received_events_total`)로 나눴습니다. 직접 전송, Logstash 두 대, 한 대 중지 각각 두 부하에서 두 차례씩 모두 100%였습니다.
+독립형 Filebeat 9.5.5를 매번 새로 띄워 마지막 출력 확인 건수(`acked`)를 UDP [수신 건수](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)(`received_events_total`)로 나눴습니다. 직접 전송, Logstash 두 대 경유, 그중 한 대 중지의 세 경로를 두 부하에서 각각 두 번 시험했습니다. 총 12회 모두 ACK 비율이 100%였습니다.
 
-한 대를 멈추고 초당 8,000건(8,000 EPS)을 보낸 두 회차에서 수신과 ACK는 각각 38,520건과 50,063건으로 일치했습니다. 송신 64,000건을 분모로 잡으면 Elasticsearch 9.6.0에 저장된 고유 ID 비율은 60.19%와 78.22%입니다. 반올림 전 건수로 계산한 차이는 18.04%p입니다.
+Logstash 한 대를 멈추고 초당 8,000건을 보낸 두 회차에서 수신과 ACK는 각각 38,520건과 50,063건으로 일치했습니다. 송신 64,000건을 분모로 잡으면 Elasticsearch 9.6.0에 저장된 고유 ID 비율은 60.19%와 78.22%입니다. 반올림 전 건수로 계산한 차이는 18.04%p입니다.
 
 같은 조건에서 output `failed`는 각각 3,200이었고 500 EPS에서는 130 / 260이었지만 저부하에서 누락된 ID는 없었습니다. 재시도도 카운터에 남으므로 누적 실패 수를 영구 손실로 더하지 마세요. ACK 비율이 낮으면 출력 대기를, 높지만 도착률이 낮으면 수신 전후의 누락과 중복을 따로 표시하세요. 수신이 0이면 비율은 미정입니다.
 
