@@ -47,7 +47,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | 점수가 필요 없는 조건은 어디에 두나 | `filter`에 둡니다. 점수를 계산하지 않고, `range`와 `terms` 같은 조건은 query cache에 들어갑니다. `term` 하나는 cache 대상이 아닙니다. | [02](02-query-dsl/#query-context와-filter-context) |
 | mapping을 정하지 않고 넣으면 무엇이 문제인가 | 문자열이 모두 `text`와 `.keyword` 두 필드가 됩니다. `term` query가 0건이 되고, 저장 크기가 커집니다. | [02](02-query-dsl/#mapping이-검색을-바꾸는-지점) |
 | ES\|QL에서 `LIKE "*단어*"`를 써도 되나 | 부분 문자열과 단어는 결과가 다를 수 있습니다. 단어는 `MATCH`, 구는 `MATCH_PHRASE`로 찾고 ID를 대조하세요. | [03](03-esql/#문자열-찾기-like-대-검색-함수) |
-| 한국어는 기본 analyzer로 안 되나 | standard analyzer는 띄어쓰기로만 나눕니다. "엘라스틱서치를"이 한 token이라 "엘라스틱서치"로 찾지 못합니다. | [04](04-korean-analysis/#같은-문장을-다섯-가지로-나눠-보기) |
+| 한국어는 기본 analyzer로 안 되나 | standard는 유니코드 단어 경계를 따릅니다. ‘도시,교통’에서 ‘도시’를 찾지만 ‘도시를’에서는 조사까지 한 토큰으로 남습니다. | [04](04-korean-analysis/#같은-문장을-다섯-가지로-나눠-보기) |
 | "정상 종료"를 찾았는데 "비정상 종료"가 나온다 | Nori 기본 품사 필터가 접두사 "비"를 지웁니다. 사용자 사전에 넣거나 stoptags를 조정합니다. | [04](04-korean-analysis/#품사-필터와-기본-stoptags) |
 | 사용자 사전에 단어를 추가하면 바로 적용되나 | index를 닫았다 열어야 하고, 기존 문서는 다시 색인해야 합니다. 그 전에는 오히려 검색이 안 될 수 있습니다. | [04](04-korean-analysis/#사용자-사전을-바꾸면-생기는-일) |
 | synonym을 바꿀 때마다 재색인해야 하나 | search-time synonym을 Synonyms API로 관리하면 재색인 없이 바로 적용됩니다. | [05](05-synonyms/#재색인-없이-바뀌는지) |

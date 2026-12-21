@@ -10,13 +10,13 @@ sidebar:
   order: 2
 ---
 
-같은 형식의 로그 두 건 중 하나는 검색되지만 필드가 비어 있고, 다른 하나는 문서 자체가 없습니다. 원문을 한 건씩 다시 보내면 어느 단계에서 변환이나 저장이 실패했는지 구분할 수 있습니다.
+같은 장비에서 보낸 로그 두 건 중 하나는 검색되지만 필드가 비어 있고, 다른 하나는 문서 자체가 없습니다. 운영 데이터와 분리한 시험용 스트림에서 원문을 한 건씩 다시 보내고, 변환 전후의 값과 색인 결과를 대조하세요.
 
 :::note[기준]
-- Elasticsearch, Fleet, Logstash 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- failure store는 Stack 9.1부터 GA입니다. 9.2부터는 새로 만드는 `logs-*-*` data stream에 기본으로 켜져 있습니다([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)).
+- Elasticsearch, Fleet, Logstash 9.x 기준입니다. 2026년 12월 21일에 Logstash의 재시도와 Fleet 업그레이드 조건을 다시 확인했습니다.
+- failure store는 Stack 9.1부터 GA입니다. 9.2부터는 기본 `logs` 템플릿으로 새로 만드는 `logs-*-*` data stream에 기본으로 켜져 있습니다([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)).
 - Streams는 Stack 9.1 preview, 9.2부터 GA입니다.
-- 처리량 비교는 하지 않았습니다. 같은 패턴이라도 하드웨어와 데이터에 따라 결과가 크게 달라 공개 수치로서 의미가 약하기 때문입니다. 직접 측정하는 방법은 [07](../07-collector-sizing/)에 정리했습니다.
+- 같은 입력과 자원으로 파서별 처리량을 비교하지 않았으므로 속도 순위는 판단할 수 없습니다. 직접 측정하는 방법은 [07](../07-collector-sizing/)에 정리했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 실패 문서 60건의 재처리도 두 차례 확인했습니다.
 
 [파이프라인 경계 시험 2회](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries)
@@ -78,8 +78,8 @@ integration의 pipeline 자체를 고치면 integration을 업그레이드할 �
 | 실패 지점 | 기본 동작 | 남기는 방법 |
 | --- | --- | --- |
 | ingest pipeline processor 오류 | failure store가 꺼져 있으면 문서 거부. Agent는 그 문서를 버리고, Logstash는 DLQ로 보내거나 버림 | processor의 `on_failure`, pipeline 수준 `on_failure`, failure store |
-| mapping 충돌(예: 숫자 필드에 문자열) | 위와 같음 | failure store, `ignore_malformed`(logsdb는 기본 `true`) |
-| 필드 일부를 버린 경우(`ignore_above`, `ignore_malformed`) | 문서는 저장, 해당 필드만 빠짐 | `_ignored` 필드에 기록. Data Set Quality(beta)의 degraded document |
+| 객체 필드에 문자열 입력 | 문서 거부. 이 구조 오류에는 `ignore_malformed`가 적용되지 않음 | failure store에서 원문과 필드 타입 확인 |
+| 색인에서 일부 값을 제외한 경우(`ignore_above`, `ignore_malformed`) | 문서는 저장되지만 제외한 값으로는 검색할 수 없음 | `_ignored` 필드에 기록. Data Set Quality(beta)의 degraded document |
 | Logstash Elasticsearch output에서 400, 404 | DLQ가 켜져 있으면 DLQ, 아니면 경고 로그만 남기고 버림 | Logstash DLQ |
 | Logstash Elasticsearch output에서 409 | 경고 로그를 남기고 버림 | 중복 제거 목적이면 의도한 동작([05](../05-count-reconciliation/)) |
 
@@ -88,7 +88,7 @@ integration의 pipeline 자체를 고치면 integration을 업그레이드할 �
 - failure store가 켜지면, pipeline 예외나 mapping 충돌로 실패할 문서를 별도 index에 저장하고 클라이언트에는 성공 응답과 함께 redirect 표시를 돌려줍니다([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)). 실패 문서는 `FROM <data stream>::failures`로 조회합니다.
 - failure store는 backpressure(429 등), 보안 오류, version conflict(409)로 실패한 문서는 담지 않습니다. 이런 실패는 클라이언트가 대응해야 하므로 그대로 응답에 돌려줍니다(같은 문서).
 - Agent(Beats)의 Elasticsearch output은 문서별 응답 중 409를 중복(`events.duplicates`)으로, 429를 재시도 대상으로 구분합니다. 나머지 4xx에는 `non_indexable_policy`를 적용하고, 기본값은 버리는 것(`drop`)입니다. 거부된 문서를 다른 index에 남기던 `dead_letter_index`는 9.0에서 9.4까지 beta였고 9.5에서 deprecated됐습니다. 공식 문서는 대신 failure store를 쓰라고 안내합니다. 429는 버리지 않고 다시 보내며 `events.toomany`로 셉니다([Elasticsearch output](https://www.elastic.co/docs/reference/beats/filebeat/elasticsearch-output)). failure store가 없는 data stream에서 mapping 충돌이 나면 문서가 Agent 쪽에서 버려진다는 뜻입니다. 버린 건수는 출력 지표 `output.events.dropped`에, failure store로 간 건수는 `output.events.failure_store`에 쌓입니다(beats 소스 `libbeat/outputs/metrics.go` 기준).
-- Logstash Elasticsearch output은 400, 404를 DLQ로 보내고, DLQ가 없으면 로그만 남기고 버립니다. 409는 경고 로그를 남기고 버립니다. bulk 요청 자체의 200이 아닌 응답은 무한히 다시 시도합니다(logstash-output-elasticsearch 문서의 Retry policy).
+- Logstash Elasticsearch output은 400, 404를 DLQ로 보내고, DLQ가 없으면 로그만 남기고 버립니다. 409는 경고 로그를 남기고 버립니다. 이 규칙은 문서별 상태에 적용됩니다. bulk 요청 자체가 HTTP 200 이외의 응답을 받으면 기본적으로 계속 재시도합니다. 요청이 너무 커서 413이 반복된다면 DLQ를 켜고 [출력 설정](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch)에 `dlq_custom_codes => [413]`을 지정해 별도로 처리할 수 있습니다.
 - Data Set Quality 페이지는 `_ignored`가 있는 문서를 degraded document로 세어 data set별 품질을 보여 줍니다. Stack과 Serverless 모두 beta입니다([Data set quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)).
 
 ### failure store를 켤 때 알아 둘 것
@@ -98,13 +98,13 @@ integration의 pipeline 자체를 고치면 integration을 업그레이드할 �
 | 항목 | 내용 | 대응 |
 | --- | --- | --- |
 | 원본이 그대로 남음 | ingest pipeline에서 실패한 문서는 pipeline을 거치기 전 원래 모습으로 저장됨. pipeline이 개인정보를 가리고 있었다면 failure store에는 가려지지 않은 값이 남음 | failure store 조회 권한을 따로 관리. `read_failure_store` index 권한이 있어야 조회됨 |
-| 보존 기간 | 기본 30일(`data_streams.lifecycle.retention.failures_default`). 클러스터에 최대 보존 기간이 30일보다 짧게 잡혀 있으면 그 값 | 30일 안에 원인을 찾고 재처리하는 절차를 운영에 넣음. data stream별로 `data_stream_options`에서 바꿀 수 있음 |
+| 보존 기간 | 기본 30일(`data_streams.lifecycle.retention.failures_default`). 클러스터에 최대 보존 기간이 30일보다 짧게 잡혀 있으면 그 값 | 실제 보존 기한 안에 원인을 찾고 재처리. data stream별로 `data_stream_options`에서 바꿀 수 있음 |
 | 기존 data stream | index template의 `data_stream_options`는 새로 만드는 data stream에만 적용. 8.x에서 올린 클러스터의 기존 `logs-*-*`는 꺼진 채로 남음 | `PUT _data_stream/<이름>/_options`로 직접 켬 |
 | 저장마저 실패 | failure store에도 쓰지 못하면(예: shard를 쓸 수 없음) 응답의 `failure_store`가 `failed`이고 원래 오류가 그대로 돌아옴 | 클라이언트 쪽 재시도와 오류 로그로 봄 |
 
 ### 실패한 문서 재처리
 
-failure store는 일반 index라서, 원인을 고친 뒤 실패 문서의 원본을 가져와 원래 data stream으로 다시 넣을 수 있습니다. 공식 문서의 절차를 따라 로컬 Elasticsearch 9.5.5에서 해 봤습니다([Using failure stores to address ingestion issues](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store-recipes)).
+원인을 고친 뒤 failure store에 남은 문서를 꺼내 원래 data stream으로 다시 넣을 수 있습니다. 공식 문서의 절차를 따라 로컬 Elasticsearch 9.5.5에서 해 봤습니다([Using failure stores to address ingestion issues](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store-recipes)).
 
 1. **failure store를 rollover합니다.** `POST <data stream>::failures/_rollover`. 재처리하는 동안 새로 생기는 실패가 다른 index에 쌓여 섞이지 않습니다.
 2. **실패 종류를 나눕니다.** `error.pipeline`이 있으면 ingest pipeline에서 실패한 문서이고, pipeline을 거치기 전 원본이 남아 있습니다. 없으면 색인(mapping) 단계에서 실패한 문서이고, pipeline을 거친 뒤의 모습이 남아 있습니다. 공식 문서는 앞의 것은 pipeline을 다시 돌리고 뒤의 것은 pipeline을 건너뛰라고 권합니다.
@@ -115,7 +115,7 @@ failure store는 일반 index라서, 원인을 고친 뒤 실패 문서의 원�
 | 단계 | 결과 |
 | --- | --- |
 | 보낸 문서 | 300건(정상 240, 객체 자리에 문자열이 온 mapping 실패 30, dissect 패턴이 맞지 않는 pipeline 실패 30) |
-| 적재 직후 | data stream 240건. failure store 60건(`document_parsing_exception` 30, `find_match` 30). 30건은 `error.pipeline` 없음 |
+| 적재 직후 | data stream 정상 예상 240건(직후 실측값 없음). failure store 60건(`document_parsing_exception` 30, `find_match` 30). 30건은 `error.pipeline` 없음 |
 | 원인 수정 | default pipeline의 dissect에 `ignore_failure`, 재처리 pipeline에서 문자열 `response`를 `labels.response_raw`로 이름 변경 |
 | reindex | 60건 모두 `created`, 실패 0 |
 | 재처리 뒤 | data stream 300건 |
@@ -132,9 +132,9 @@ Streams(9.2 GA)의 Data quality 탭은 failure store에 쌓인 실패 문서의 
 
 ![Streams의 Data quality 탭. 실패 문서 120건과 필드 일부가 버려진 문서 35건이 따로 세어지고, 아래 Issues 표에 "Documents indexing failed"와 "Field ignored"가 나뉘어 보입니다.](../../../assets/ingest/ingest-streams-data-quality.jpg)
 
-위 화면은 lab(9.5.5)에서 `@timestamp`를 `26/11/2026 22:00:00`처럼 날짜 형식이 아닌 값으로 120건, `labels.seq`(long)에 문자열을 35건 보내 만든 것입니다. 앞의 120건은 mapping 오류로 failure store에 들어갔고, bulk 응답은 성공(201)이었습니다. 뒤의 35건은 logsdb의 `ignore_malformed` 기본값 때문에 저장되고 해당 필드만 `_ignored`에 남았습니다.
+위 화면은 lab(9.5.5)에서 `@timestamp`를 `26/11/2026 22:00:00`처럼 날짜 형식이 아닌 값으로 120건, `labels.seq`(long)에 문자열을 35건 보내 만든 것입니다. 앞의 120건은 mapping 오류로 failure store에 들어갔고, bulk 응답의 문서별 상태는 201이었습니다. 뒤의 35건은 logsdb의 `ignore_malformed` 기본값 때문에 저장되고 해당 필드만 `_ignored`에 남았습니다.
 
-failure store 문서에는 원래 문서의 `data_stream.dataset`이 없습니다. 어느 data stream에서 실패했는지는 `document.index`로, 원인은 `error.type`과 `error.message`로 봅니다(lab 확인).
+이 시험에서 failure store 문서의 최상위에는 원래 문서의 `data_stream.dataset`이 없었습니다. 어느 data stream에서 실패했는지는 `document.index`로, 원인은 `error.type`과 `error.message`로 봅니다(lab 확인).
 
 ```sql
 FROM logs-*::failures
@@ -142,6 +142,8 @@ FROM logs-*::failures
 | STATS failed = COUNT(*) BY document.index, error.type
 | SORT failed DESC
 ```
+
+[배열을 넣어 확인한 두 회차](https://github.com/Munsik/engineering-notes/tree/8a613d0c803ce6225110dd9a980a1715031deb5e/labs/editorial-103/field-visibility)에서 `keyword` 필드의 `ignore_above`를 4로 정했습니다. 문서 a에는 `ABCD`, b에는 `ABCDE`, c에는 두 값을 모두 넣었고 d에는 필드를 생략했습니다. `exists`로 찾을 수 없는 문서는 b와 d였습니다. 반면 `_ignored`에 이 필드가 남은 문서는 b와 c였습니다. c에서는 짧은 값만 검색됐습니다. 한도를 5로 바꾼 새 인덱스에 같은 입력을 넣자 `ABCDE`로 b와 c가 모두 검색됐습니다. 두 목록의 건수만 보고 재처리 대상을 고르면 c를 놓칠 수 있습니다.
 
 ## 자주 깨지는 지점
 
@@ -159,7 +161,7 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 
 - integration을 업그레이드하기 전에, 바뀐 pipeline이 우리 데이터에서 같은 필드를 만드는지 `_simulate`로 확인합니다.
 - integration 업그레이드는 mapping을 바꿀 수 있습니다. 새 버전에서 필드 타입이 바뀌면 업그레이드 직후 만들어지는 backing index부터 새 타입이 적용되고, 같은 data stream 안에서 backing index끼리 타입이 달라집니다. 이전 데이터와 섞인 값은 failure store로 가거나 data view에서 field conflict로 보입니다. 업그레이드 직후 하루는 failure store 건수와 `_ignored` 비율을 data stream별로 봅니다. 필드 수가 한도(`index.mapping.total_fields.limit`)에 가까운 data stream은 업그레이드 자체가 실패할 수도 있습니다([데이터 설계 06](../../data/06-mappings-and-fields/)).
-- Fleet의 **Keep integration policies up to date automatically**가 켜져 있으면(기본값) 새 버전이 나올 때 integration 정책이 자동으로 올라갑니다. System, Elastic Agent, Fleet Server처럼 Fleet이 기본으로 설치하는 integration은 자동으로 업그레이드됩니다([Upgrade an integration](https://www.elastic.co/docs/reference/fleet/upgrade-integration)). 업그레이드를 canary로 먼저 보고 싶은 integration은 이 설정을 끄고 직접 올립니다. 구독 등급이 지원하면 9.3부터 업그레이드 후 7일 안에 이전 버전으로 되돌릴 수 있습니다([Roll back an integration](https://www.elastic.co/docs/reference/fleet/roll-back-integration)).
+- Fleet에서 **Keep integration policies up to date automatically**를 지원하면 기본으로 켜져 있습니다. 충돌 시 직접 업그레이드해야 합니다. Cloud Asset Inventory와 Cloud Security Posture Management는 자동 정책 갱신을 끌 수 없습니다([업그레이드 조건](https://www.elastic.co/docs/reference/fleet/upgrade-integration)). 구독이 지원하는 경우 [이전 버전으로 되돌릴 수 있는 기간](https://www.elastic.co/docs/reference/fleet/roll-back-integration)은 기본 7일입니다. Hosted와 자체 구축에서는 `xpack.fleet.integrationRollbackTTL`로 바꿀 수 있습니다. 모든 Space의 관련 정책에 접근할 권한도 필요합니다.
 - failure store 건수와 `_ignored` 비율을 data stream별로 매일 봅니다. [06](../06-flow-dashboard/)의 dashboard에 패널로 넣습니다.
 - Logstash를 쓰면 DLQ를 켜고, DLQ 크기와 증가 추세를 모니터링합니다. DLQ는 pipeline마다 기본 1024mb까지만 쌓이고, 차면 새로 거부된 이벤트를 버립니다(`dead_letter_queue.storage_policy: drop_newer`)([Dead letter queues](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)). 다시 넣는 절차는 [05](../05-count-reconciliation/#logstash-dlq를-다시-넣기)에 있습니다.
 
@@ -167,7 +169,7 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 
 로컬 9.6.0에서 300건 중 pipeline 실패 30건과 mapping 실패 30건을 만들었습니다. 두 차례 모두 수정 후 reindex의 `created ÷ total`은 60/60, 충돌과 실패는 0건, 데이터 스트림은 최종 300건이었습니다. 원문을 `labels.response_raw`에 둔 30건과 `user.name`이 있는 270건도 확인했습니다.
 
-복구율은 100%인데 과거 실패 60건은 두 번 다 남았습니다. 남은 총량만으로 실패가 계속된다고 판단하지 마세요. 복구율이 낮을 때는 새 실패 시각과 오류 유형을 나누고 mapping과 pipeline을 각각 고친 뒤 다시 처리하세요. 중복 재실행이나 파서 간 처리량은 이 수치로 비교할 수 없습니다.
+사용자 필드를 검색할 수 있는 문서의 비율은 270/300(90%)입니다. 사용자별로 집계해야 한다면 나머지 30건의 원문을 확인할 때까지 완료 판정을 보류하세요. 과거 실패 기록도 두 번 모두 60건씩 남았습니다. 새 실패는 발생 시각과 오류 유형으로 구분합니다. 중복 재실행이나 파서 간 처리량은 이 수치로 비교할 수 없습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [failure1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json) · [failure2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json)
 
@@ -180,7 +182,7 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 
 **문서가 보이더라도 필수 필드로 검색되지 않으면 적재 검사를 통과시키지 마세요.**
 
-같은 이벤트의 원문과 변환 결과, 저장된 문서를 차례로 대조하세요. 처음 달라진 단계를 고친 뒤 같은 입력을 다시 넣고 필드 값으로 조회하세요.
+배열에서는 짧은 값만 색인돼도 필드가 있는 것으로 보입니다. 수집 담당자는 같은 ID의 원문과 변환 결과, 저장된 문서를 차례로 대조하세요. 처음 달라진 단계를 고친 뒤 같은 입력을 다시 넣고 필드 값으로 조회하세요.
 
 </aside>
 
@@ -189,7 +191,7 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 | integration이 있는 소스 | integration 그대로, 보완은 `@custom` |
 | integration이 없고 변환이 단순 | ingest pipeline(dissect 우선, 필요할 때만 grok) |
 | 외부 조회 enrich, 여러 출력 | Logstash |
-| 실패 문서를 잃으면 안 됨 | failure store 켜기(9.2 이후 `logs-*-*`는 기본). Logstash는 DLQ |
+| 실패 문서를 보존해야 함 | 처리·매핑 오류는 failure store, Logstash의 문서별 400·404는 DLQ를 확인합니다. 409·429는 쓰기 응답을 따로 확인하세요. |
 
 ## 참고 문서
 

@@ -13,9 +13,9 @@ sidebar:
 ‘휴대폰’으로는 나오던 상품이 ‘폰’으로는 보이지 않습니다. 반대로 단어를 잘게 나누면 구문 검색이 달라질 수 있습니다. 한국어 형태소 분석기 Nori가 색인할 때와 검색할 때 각각 어떤 토큰을 만드는지 비교합니다.
 
 :::note[기준]
-- Elasticsearch 9.5.x와 analysis-nori 플러그인 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
+- 기본 실험은 Elasticsearch 9.5.x와 analysis-nori 기준입니다. 2026년 12월 21일에 분석기와 사전 배포 조건을 다시 확인했습니다. 자체 구축에서는 [플러그인](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)을 모든 노드에 설치하고 각 노드를 재시작합니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔, Lucene 10.5.2)에서 했습니다. 상품 카탈로그는 지어낸 브랜드로 만든 synthetic 데이터 10만 건입니다. 실험 코드와 결과는 [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
-- 본문의 Dev Tools 요청은 [`labs/search/console/04-korean-analysis.console`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)에 모아 두었고, ECH 9.5.5에서 모두 실행해 확인했습니다.
+- [Dev Tools 예시](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)의 `04-korean-analysis.console`에는 실습용 인덱스를 만들고 삭제하는 요청도 있습니다. 격리된 환경에서 이름이 겹치지 않는지 먼저 확인하세요.
 - 형태소 분석 결과는 Nori가 쓰는 mecab-ko-dic 사전에 따라 정해집니다. 아래 token은 이 버전의 결과이고, 버전이 바뀌면 일부 단어의 분석이 달라질 수 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 분석 토큰과 색인 크기, 검색 결과도 두 차례 확인했습니다.
 :::
@@ -62,11 +62,11 @@ GET _analyze
 | 로봇청소기와 공기청정기를 같이 샀어요 | 로봇청소기와, 공기청정기를, 같이, 샀어요 | 로봇, 청소, 기, 공기, 청정기, 사 | 로봇, 청소, 기, 와, 공기, 청정기, 를, 같이, 사, 았, 어요 | 로봇, 청소기, 청소, 기, 와, ... | 로봇, 청소기, 와, 공기, 청정기, 를, 같이, 샀어요 |
 | 가곡역 근처 맛집 | 가곡역, 근처, 맛집 | 가곡, 역, 근처, 맛, 집 | 가곡, 역, 근처, 맛, 집 | 가곡역, 가곡, 역, 근처, 맛집, 맛, 집 | 가곡역, 근처, 맛집 |
 
-- standard는 띄어쓰기로만 나눕니다. "엘라스틱서치를"이 한 token이라 "엘라스틱서치"로 찾으면 0건입니다(실측).
+- [standard](https://www.elastic.co/docs/reference/text-analysis/analysis-standard-analyzer)는 유니코드 단어 경계를 따릅니다. 이 예에서 ‘엘라스틱서치를’은 한 토큰입니다. 조사까지 붙어 있어 ‘엘라스틱서치’와 일치하지 않습니다.
 - `discard`는 사전에 복합명사로 등록된 단어(삼성전자, 휴대폰, 가곡역)를 나누고 원형을 버립니다. `none`은 나누지 않고, `mixed`는 원형과 나눈 것을 모두 냅니다.
-- 품사 필터 없이 tokenizer만 쓰면 "를", "와", "았" 같은 조사와 어미가 token으로 남습니다. 실제 analyzer에는 품사 필터를 꼭 넣습니다.
+- 품사 필터 없이 tokenizer만 쓰면 "를", "와", "았" 같은 조사와 어미가 token으로 남습니다. 품사 필터를 적용하기 전에 접두사가 뜻을 바꾸는 예를 확인하세요.
 
-표의 결과는 index를 만들지 않고 `_analyze`에 tokenizer 설정을 바로 넣어서 봅니다. 고객 데이터의 대표 문장 몇 개로 세 mode를 먼저 비교하면 index 설계가 빨라집니다.
+공개 가능한 합성 문장으로 세 모드를 비교하세요. 아래 요청은 색인을 만들지 않고 `_analyze`로 토큰을 확인합니다.
 
 ```console
 POST _analyze
@@ -81,6 +81,8 @@ POST _analyze
 POST _analyze
 { "tokenizer": { "type": "nori_tokenizer", "decompound_mode": "none" }, "text": "삼성전자 갤럭시 휴대폰케이스" }
 ```
+
+[로컬 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/8a613d0c803ce6225110dd9a980a1715031deb5e/labs/editorial-103/field-visibility) 제목 세 개를 색인하고 `도시`로 `match` 검색을 했습니다. `standard`는 ‘도시’와 ‘도시,교통’을 찾았지만 ‘도시를’은 찾지 못했습니다. 쉼표에서는 단어가 나뉘고 조사는 붙어 있었기 때문입니다. `nori`는 ‘도시를’에서도 ‘도시’를 남겨 세 건을 모두 찾았습니다. 실제 서비스에서도 조사를 떼야 하는지는 찾으려는 문서 ID를 먼저 정하고 비교하세요.
 
 ## decompound_mode가 검색을 바꾸는 방식
 
@@ -196,20 +198,20 @@ POST _analyze
 - **ECH**: 사전 파일은 bundle extension으로 올립니다. mapping이 참조하는 bundle을 업그레이드 때 빼면, 쓰지 않는 빈 index가 참조하고 있어도 새 노드가 cluster state를 복구하지 못한다고 공식 문서가 경고합니다([Upload custom plugins and bundles](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles)).
 - 사전에 같은 단어가 두 번 있으면 기본으로 오류가 납니다. `lenient: true`면 중복을 무시합니다.
 
-사전이 수백에서 수천 줄이고 index template으로 관리한다면 inline이 운영하기 쉽습니다. 수만 줄이 되면 cluster state가 커지므로 파일 방식을 씁니다. inline이 cluster state에 주는 부담을 몇 줄부터 고려해야 하는지에 대한 공식 수치는 찾지 못했습니다.
+파일로 옮길 때는 줄 수보다 배포할 파일 크기와 설정 변경 비용을 확인하세요. 위 Hosted 문서의 압축 파일 한도는 Platinum과 Enterprise가 8 GB, 그 외 구독은 20 MB입니다.
 
 ## 사용자 사전을 바꾸면 생기는 일
 
 analyzer는 index를 열 때 사전을 읽고, 그 뒤에는 다시 읽지 않습니다. 사전을 바꾸면 이미 색인한 문서의 token은 그대로입니다([Dictionary update behavior for CJK analyzers](https://www.elastic.co/blog/dictionary-update-behavior-for-elasticsearch-cjk-language-analyzers)).
 
-"오픈서치에서 이관한 사례"라는 문서 하나로 확인했습니다.
+[실험 D](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_d.json)는 ‘오픈서치에서 이관한 사례’ 한 건을 색인했습니다. 토큰은 ‘오픈서치에서’로 확인하고 구문 검색은 ‘오픈서치’로 했습니다.
 
-| 단계 | 검색어 "오픈서치"의 token | `match_phrase` 결과 |
+| 단계 | ‘오픈서치에서’ 분석 결과 | `match_phrase` 결과 |
 | --- | --- | --- |
-| 1. 사전 없음 | 오픈, 서치 | 1건 |
+| 1. 사전 없음 | 오픈, 서치, 에서 | 1건 |
 | 2. 열린 index에 사전 변경 시도 | | 400 오류(열린 index에서 바꿀 수 없는 설정) |
-| 3. close, 사전에 "오픈서치" 추가, open | 오픈서치 | **0건** |
-| 4. `_update_by_query` 후 | 오픈서치 | 1건 |
+| 3. close, 사전에 "오픈서치" 추가, open | 오픈서치, 에서 | **0건** |
+| 4. `_update_by_query` 후 | 미측정 | 1건 |
 
 사전에 단어를 넣으면 검색어는 바로 새 token(`오픈서치`)으로 분석되지만, 기존 문서는 옛 token(`오픈`, `서치`)으로 남아 있어 오히려 검색되지 않았습니다. 사전 변경은 재색인과 한 묶음으로 계획해야 합니다.
 
@@ -230,7 +232,7 @@ flowchart TD
   I -->|"예"| J["template 변경 후 rollover<br/>옛 backing index는 보존 기간 동안 옛 token"]
 ```
 
-- alias 전환 방식은 전환 전까지 옛 index가 검색을 받으므로 중단이 없습니다. 디스크가 두 배 필요합니다.
+- 새 인덱스를 준비하는 동안 기존 인덱스로 검색할 수 있습니다. 두 인덱스가 함께 차지할 공간을 확인하세요. 복사 중 바뀐 문서를 대조할 수 없다면 전환을 보류하세요. [별칭 변경](https://www.elastic.co/docs/manage-data/data-store/aliases)은 일부만 성공할 수 있습니다. 기존 별칭을 찾지 못하면 전체 요청이 실패하도록 아래 `remove`에 `must_exist`를 지정하고 전환 후 연결 대상을 확인하세요.
 - close, open 방식은 그 사이 index가 검색과 색인을 받지 못하고, `_update_by_query`가 끝날 때까지 결과가 섞입니다.
 - data stream은 rollover 뒤의 backing index부터 새 사전이 적용됩니다. 옛 backing index까지 맞추려면 그 index를 재색인해야 합니다.
 - 사전을 바꾸면 같은 analyzer를 쓰는 synonym rule의 분석 결과도 바뀝니다. synonym set도 같이 검증합니다([05](../05-synonyms/#안전한-변경-절차)).
@@ -259,7 +261,7 @@ GET lab-catalog-v2/_search
 POST _aliases
 {
   "actions": [
-    { "remove": { "index": "lab-catalog-v1", "alias": "lab-catalog" } },
+    { "remove": { "must_exist": true, "index": "lab-catalog-v1", "alias": "lab-catalog" } },
     { "add":    { "index": "lab-catalog-v2", "alias": "lab-catalog" } }
   ]
 }
@@ -286,10 +288,10 @@ POST lab-catalog-v1/_open
 POST lab-catalog-v1/_update_by_query?conflicts=proceed&wait_for_completion=false
 
 # 응답의 task id로 진행 확인
-GET _tasks?actions=*byquery&detailed
+GET _tasks/<task_id>
 ```
 
-lab에서도 open 직후 `match_phrase`가 0건이었고, `_update_by_query`가 끝난 뒤 1건이 됐습니다(ECH 9.5.5).
+`conflicts=proceed`는 충돌을 세고 작업을 계속합니다. 작업이 끝나면 실패와 충돌을 확인하고 새로고침 후 같은 구문으로 기존 문서를 다시 찾으세요. 위 ‘누리폰’ 예시와 실험 D의 ‘오픈서치’ 수치는 별개입니다.
 
 사전에 넣을지 synonym으로 풀지는 [05](../05-synonyms/#사전과-synonym의-역할)에서 나눕니다. 형태소가 잘못 잘리는 문제는 사전으로, 표기만 다른 같은 말은 synonym으로 다룹니다.
 
@@ -340,7 +342,7 @@ PUT catalog-v1
 }
 ```
 
-- `discard`를 색인과 검색 양쪽에 같게 둡니다. synonym과 같이 쓸 수 있고 구 검색도 맞습니다.
+- `discard`를 색인과 검색 양쪽에 같게 둡니다. 동의어 규칙과 구문 검색을 함께 시험하세요.
 - `discard`가 복합명사 검색에서 넓게 찾는 문제는 검색 query에서 `operator: "and"`나 `minimum_should_match`로 좁힙니다. 복합명사 원형 일치를 순위에 반영하고 싶으면 `none`으로 분석한 하위 필드를 두고 `should`로 점수를 더합니다. 이 순위 조정은 검색 품질 글에서 측정과 함께 다룰 예정입니다. 위 `catalog-v1` 설정에 tokenizer와 analyzer를 하나씩 더하고, `title`에 하위 필드를 둡니다. 아래는 더한 부분만 적었습니다.
 
   ```json
@@ -358,7 +360,7 @@ PUT catalog-v1
   ```
 
   ```console
-  GET catalog/_search
+  GET catalog-v1/_search
   {
     "query": {
       "bool": {
@@ -388,21 +390,21 @@ Nori 토크나이저만으로 ‘가곡역’을 분석하면 `none`은 ‘가�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**한국어 검색 누락은 같은 복합명사로 색인과 검색 양쪽의 토큰을 확인하세요.**
+**한국어 검색에서 문서가 빠지면 같은 복합명사를 색인할 때와 검색할 때 어떤 토큰이 남는지 비교하세요.**
 
-색인 사전을 바꿔도 기존 문서의 토큰은 그대로입니다. 새 문서만 검색된다면 기존 문서의 재색인 필요성을 검토하세요.
+색인 사전을 바꿔도 기존 문서의 토큰은 그대로입니다. 검색 운영자는 새 문서만 검색될 때 변경 전후의 토큰과 누락된 문서 ID를 대조하세요. 옛 토큰 때문에 빠진 문서가 있다면 재색인하고 같은 구문으로 복구를 확인합니다. 토큰이 같다면 먼저 질의 조건을 점검하세요.
 
 </aside>
 
 | 상황 | 권장 |
 | --- | --- |
-| 한국어 `text` 필드 | standard 대신 Nori. 품사 필터를 꼭 넣음 |
+| 한국어 `text` 필드 | Nori와 standard의 누락을 비교하고 접두사 보존 여부 점검 |
 | `decompound_mode` | 색인과 검색 모두 `discard`. 복합명사 정확도는 query 옵션과 하위 필드로 |
 | `mixed`를 쓰고 싶음 | search analyzer에 synonym이 없을 때만. index 크기 증가 확인 |
 | 색인과 검색의 mode가 다름 | 구 검색이 깨질 수 있어 피함 |
 | 접두사가 뜻을 바꾸는 단어 | `user_dictionary_rules`에 단어 추가. 전체적으로는 `XPN` 제외 검토 |
 | `stoptags`를 직접 씀 | Lucene 기본 목록을 기준으로. 공식 문서 목록에는 조사, 어미가 빠져 있음 |
-| 사전이 수천 줄 이하 | inline `user_dictionary_rules`, index template으로 관리 |
+| 사전 배포 | 설정을 함께 관리하면 inline, 파일로 두려면 배포 크기와 노드별 일치 여부 점검 |
 | ECH에서 사전 파일 | bundle을 업그레이드 때 빼지 않음 |
 | 사전 변경 | 재색인과 한 묶음. 서비스 index는 새 index와 alias 전환 |
 | ES\|QL로 한국어 검색 | `MATCH`, `MATCH_PHRASE`. `==`는 쓰지 않음 |
