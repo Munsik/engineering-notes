@@ -1,22 +1,22 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: cc3bac14c662cede84e016dff009013701ef5796
+translatedFrom: 182a1bac141011f3a3412ff0cd2eaecf8bf5bada
 sidebar:
   label: 05. Count reconciliation
   order: 5
 ---
 
-The sender recorded 10 events and the destination stored 10 documents. Can you report 100% coverage? Count deliveries and distinct source sequence numbers separately.
+The sender logged 10 events yesterday. Elasticsearch returns 10 documents. Would you sign off on 100% coverage in the daily report? Decide which records you would compare before reporting the figure.
 
 :::note[Correction · December 19, 2026]
 I removed loss rates and an explanation of where packets went missing because the original send and receive records were unavailable. The revised comparison uses recorded sequence numbers.
 :::
 
 :::note[Scope]
-- Elastic Agent, Fleet, Logstash and Elasticsearch 9.x. The official documentation was rechecked in November 2026.
-- The failure store is GA from Stack 9.1. Data Set Quality is beta.
-- ES|QL examples and the reconciliation script are in [`labs/ingest/reconciliation/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/reconciliation).
+- I checked the Elastic Stack 9.x documentation on December 21, 2026. The tests used local self-managed deployments and Elastic Cloud Hosted (ECH). Check the [subscription matrix](https://www.elastic.co/subscriptions) and your contract for available features and notification channels.
+- Stack 9.1 introduced the [failure store](https://www.elastic.co/docs/release-notes/elasticsearch). [Data Set Quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring) is in beta on both Stack and Serverless.
+- The [reconciliation lab](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/reconciliation) includes ES|QL examples and fingerprint configurations.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 :::
@@ -37,21 +37,21 @@ flowchart LR
 | --- | --- | --- |
 | ① Source | Device send statistics, file line counts, application sequence numbers, messages in a queue | The source system |
 | ② Collector input | Agent input metrics, Logstash pipeline events `in` | Agent monitoring data streams, Logstash node stats API |
-| ③ Collector output | Agent output events acked, dropped, failed, duplicates, toomany, failure_store. Logstash events `out`, `filtered`, DLQ | Same as above |
+| ③ Collector output | Agent acknowledgments, failures, duplicates and drops. Logstash `out`, `filtered` and dead letter queue (DLQ) | Agent monitoring, Logstash node stats and DLQ |
 | ④ Elasticsearch | Bulk failures, documents redirected to the failure store | Failure store, collector logs |
 | ⑤ Stored | Document count per data stream | `_count`, ES\|QL |
 
-When counts differ between two stages, the cause lies between them.
+For a one-to-one pipeline, start where counts first diverge. Check in-flight events, queue depth, filters and splits. The next hop may have acknowledged receipt, and a redirect to the failure store also returns success. A gap between counters alone cannot locate a loss.
 
 - Between ① and ②: the network, UDP drops ([04](../04-syslog-udp/)), periods when the collector was down ([03](../03-no-gap-ingest/))
 - Between ② and ③: drop processors in the collector, conditional discards, `drop` in Logstash filters, memory queue loss
-- Between ③ and ⑤: parsing failures, mapping conflicts, 400/404 sent to the DLQ or dropped ([02](../02-where-to-parse/#where-failed-documents-go))
-- ⑤ larger than ①: duplicates
+- Between ③ and ⑤, investigate parsing and mapping errors. Check [how Logstash handles per-document 400 and 404 responses](../02-where-to-parse/#where-failed-documents-go).
+- If ⑤ exceeds ①, rule out splits and unrelated sources, then look for repeated IDs.
 
-Where to find the collector counters:
+Take the difference between cumulative readings from the same process. Split the interval at restarts. If a boundary reading is missing, mark that interval unknown.
 
-- Agent sends its internal metrics to `metrics-elastic_agent.*` data streams. Pipeline events are in `beat.stats.libbeat.pipeline.events.*` (`published`, `filtered`, `dropped`, `failed`, `total`), and output events in `beat.stats.libbeat.output.events.*` (`acked` and others) (per the field definitions of the `elastic_agent` package in elastic/integrations). They are cumulative counters, so calculate the difference over a period.
-- For Logstash, `GET _node/stats/pipelines` returns events `in`, `filtered` and `out` per pipeline and plugin ([Logstash node stats API](https://www.elastic.co/docs/api/logstash/operation/operation-nodestats)).
+- With [Agent monitoring](https://www.elastic.co/docs/reference/fleet/monitor-elastic-agent) enabled, inspect the [Beat fields](https://www.elastic.co/docs/reference/beats/metricbeat/exported-fields-beat) you actually receive. Look for `published` and `filtered` under `beat.stats.libbeat.pipeline.events.*`, and `acked`, `failed`, `dropped`, `duplicates` and `failure_store` under `beat.stats.libbeat.output.events.*`. Missing telemetry does not establish a zero count.
+- In Logstash, use [`GET /_node/stats/pipelines`](https://www.elastic.co/docs/api/logstash/operation/operation-nodestatspipelines) to review `events.in`, `events.filtered` and `events.out` per pipeline and the input and output counts per plugin. `filtered` measures events processed by filters. Do not subtract it as a drop count.
 
 ## Time fields and comparison windows
 
@@ -60,7 +60,7 @@ Where to find the collector counters:
 | `@timestamp` | When the event happened (parsing result) | Comparing with counts at the source |
 | `event.ingested` | When Elasticsearch received it | Judging ingest delay and late-arriving data |
 
-On Fleet-managed data streams, the `.fleet_event_ingested_pipeline-1` final pipeline adds `event.ingested`. It drops sub-second precision to save storage (per the Kibana source, `fleet_es_assets.ts`). On paths that do not go through Fleet, add it yourself in an ingest pipeline.
+Check that `@timestamp` reflects source time as defined in [ECS event fields](https://www.elastic.co/docs/reference/ecs/ecs-event). Even with Fleet, inspect a document and the pipelines that processed it to see when `event.ingested` was set. If it is missing, attach an [ingest pipeline that records arrival time](https://www.elastic.co/docs/manage-data/ingest/transform-enrich/ingest-pipelines) to the ingest path. The request below only creates the definition.
 
 ```console
 PUT _ingest/pipeline/add-event-ingested
@@ -71,13 +71,13 @@ PUT _ingest/pipeline/add-event-ingested
 }
 ```
 
-Make the comparison window comfortably longer than the ingest delay. For example, if you count "yesterday from 00:00 to 24:00 by `@timestamp`" this morning, late-arriving data is included. If you count the last few minutes, the result always comes up short because some data has not arrived yet. Look at the delay distribution in the panel in [06](../06-flow-dashboard/) to choose the window.
+Fix the event interval in the source time zone, for example from yesterday at midnight up to but excluding midnight today. Use the 99th percentile (p99) of [ingest delay](../06-flow-dashboard/) to plan the first count. Some events can arrive later. Recount the same interval at the reporting deadline and check for clock skew or timestamps changed by replay.
 
 ## Finding loss with sequence numbers
 
-If the source adds a sequence number or unique ID, you can count most accurately. The test sender ([`labs/ingest/_sender/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/_sender)) puts a sequence number in `labels.seq` and the test name in `labels.run`.
+The [test sender](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/_sender) writes `run` and `seq` into the syslog message. Extract them as `labels.run` (keyword) and `labels.seq` (long) at the receiver. Check `sent`, `send_errors`, `first_seq` and `last_seq` in `sent-<run>.json`. The sender advances the sequence even on errors. If a send failed, wait for a list of successful IDs before reporting coverage.
 
-This first query counts all missing events only when both endpoints arrived.
+The first query assumes one source, one run, consecutive sequence numbers and one number per document. It counts all missing IDs only if both endpoints arrived and no out-of-range IDs slipped in. Separate runs when a restart reuses IDs.
 
 ```sql
 FROM logs-lab.syslog-*
@@ -87,7 +87,7 @@ FROM logs-lab.syslog-*
 | EVAL expected = max_seq - min_seq + 1, missing = expected - received
 ```
 
-In [two fresh runs on a single 9.6.0 trial node](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation), I omitted 5,001–5,300 from 1–20,000 and sent 12,001–12,050 twice. Both runs stored 19,750 documents with 19,700 distinct IDs, 50 repeated IDs and 300 missing IDs. `duplicated` counts IDs that repeat. Three copies of one ID add one to this count and two to the excess copy count.
+In [two recorded runs on a single 9.6.0 trial node](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation), the test omitted 5,001–5,300 from 1–20,000 and indexed 12,001–12,050 twice. Both runs stored 19,750 documents with 19,700 distinct IDs, 50 repeated IDs and 300 missing IDs. `duplicated` counts IDs that repeat. Three copies of one ID add one to this count and two to the excess copy count.
 
 ### Ten sent and ten stored, yet two missing
 
@@ -103,18 +103,20 @@ FROM logs-lab.syslog-*
 | KEEP received, stored, duplicated, missing, extra
 ```
 
-| Two fresh ECH 9.6.0 indices | Missing by observed span | Missing by sender range | Extra copies |
+| ECH 9.6.0 results, one new index per run | Missing by observed span | Missing by sender range | Extra copies |
 | --- | ---: | ---: | ---: |
 | Complete | 0 | 0 | 0 |
 | Both ends missing, 4 three times | 0 | 2 | 2 |
 | 5 and 9 missing, 4 three times | 2 | 2 | 2 |
 | Both ends missing, 4 three times, plus 11 | 1 | 2 | 2 |
 
-Counts agreed in both runs. `received` counts distinct in-range IDs. `duplicated` counts IDs repeated at least once (one here). `extra` subtracts distinct IDs from in-range rows. Coverage for the missing endpoints is 8/10, **80%**. For gaps, check counters by stage. For extra copies, check retries and ID generation. Investigate out-of-range values separately. This tests the calculation on indexed fixtures without injecting network loss. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-sequence.json)
+The counts agreed in [both recorded runs](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-sequence.json). `received` counts distinct in-range IDs. Three copies of ID 4 give one repeated ID (`duplicated`) and two extra copies (`extra`). With both endpoints missing, eight distinct IDs out of ten sent give **80%** coverage. Exclude out-of-range IDs such as 11 from the numerator and investigate them separately.
+
+The synthetic input already contained the gaps and duplicates. These results cannot tell you how many events the network lost or where. In production, check the send records for 1 and 10 and look for retries of 4. [Key takeaway](#key-takeaway)
 
 ### On the ingest path
 
-In the [second run with one of two Logstash nodes stopped](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/path-2-stop-256.json), the sender recorded 64,000 sends and the index held 53,306 rows. Subtraction alone suggests 10,694 missing. Only 51,706 IDs were distinct, so 12,294 were missing. The 1,600 extra copies concealed that many gaps. Compare both runs and the other paths in [04](../04-syslog-udp/#what-the-lab-showed).
+In the [UDP test](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled), we requested a shutdown of one of two Logstash nodes. Both runs sent IDs 0–63,999. In the [first run](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/path-1-stop-256.json), all 63,706 stored IDs were distinct, leaving 294 missing. In the [second](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/path-2-stop-256.json), 53,306 stored documents suggest a shortfall of 10,694. Only 51,706 IDs were distinct, leaving 12,294 missing. The 1,600 extra copies concealed that many gaps. The runs differed too much to infer a typical loss rate. Compare paths and receiver counters in [04](../04-syslog-udp/#what-the-lab-showed).
 
 The following example assumes sequence numbers and timestamps. Narrow the investigation to individual minutes and then reconcile against the sender’s ID list.
 
@@ -127,7 +129,7 @@ FROM logs-lab.syslog-*
 | SORT m
 ```
 
-The per-minute formula counts gaps between observed endpoints only when there are no duplicates. Compare with sender records for missing boundaries and entire minutes. A completely absent block of 1,000 below also produces no row.
+Use the minute query only for IDs assigned in event-time order without duplicates. `pct` measures the percentage of gaps within the observed span for that minute. Duplicates can drive it below zero. Check the sender for missing endpoints and entire minutes. A whole missing block of 1,000 below also produces no row.
 
 ```sql
 FROM logs-lab.syslog-*
@@ -145,11 +147,11 @@ For a second test we omitted 2,001–3,000 and 5,001–5,300 from 1–7,000 and 
 
 An empty result can still hide a gap. In [two runs on 9.6.0 with blocks of three](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting), the expected range was 1–12. We repeated 2 and omitted 7–9. After deduplication, blocks 0, 1 and 3 each contained three entries. Filtering for `present < 3` would miss block 2 entirely. Build a list of expected block IDs and counts from the sender and fill absent IDs with zero before comparing.
 
-`COUNT_DISTINCT` is approximate and loses accuracy with many values. That is why the queries above group by sequence number first and then count rows (`COUNT(*)`) and use `SUM(CASE(...))`. Use per-sequence grouping at test scale, and the count comparison below for production data.
+[`COUNT_DISTINCT`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct) is approximate. For exact counts, group by ID and count the groups as in the test. Exclude [partial results](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest) (`is_partial: true`) from sign-off. Check the [row limit](https://www.elastic.co/docs/reference/query-languages/esql/limitations) when exporting groups. If you partition the query, keep all copies of an ID in the same partition.
 
 ## Without sequence numbers: comparing counts
 
-Production data usually has no sequence numbers. In that case, group by a unit the source can also count, and compare.
+Without a sequence number or another unique ID, compare counts in units both sides can produce. Use the difference to narrow the investigation. Even matching totals leave delivery of individual events unverified.
 
 ```sql
 FROM logs-*
@@ -158,20 +160,20 @@ FROM logs-*
 | SORT data_stream.dataset, host.name, hour
 ```
 
-- Get the source-side counts in the same units from device statistics, file line counts (`wc -l`), row counts in the source database and so on.
-- Agree on a tolerance in advance. Device statistics are usually not exact send counts, so allow something like 0.1%.
+- This example covers one day in Korea. Restrict the query if the same `data_stream.dataset` and `host.name` occur in several namespaces. For multiline logs, `wc -l` and event counts differ.
+- Agree on a tolerance based on source precision and the contract. Mark a missing sender record as unknown. Skip the ratio if the sender recorded zero. If the sender recorded activity but an hour is absent, distinguish zero arrivals from a failed query.
 - Looking by hour reveals whether only certain times or only certain hosts come up short. If it is certain times, suspect collector restarts or peaks. If it is certain hosts, suspect that source's configuration.
 
 ## Finding and preventing duplicates
 
 At-least-once setups can produce duplicates. Typical cases are events Agent resent because it did not get an ack, batches resent to another node after a Logstash node stopped, and dual sending.
 
-The way to prevent them is to give each event a consistent `_id`. When the same `_id` comes in again, it is overwritten or rejected, and only one document remains.
+Use a stable `_id` from the first write. For a regular log data stream, this assumes the same write index and routing. A fingerprint introduced at replay time cannot match an earlier auto-generated ID.
 
-- Beats and Agent use the value as the document ID when the result of the `fingerprint` processor is put in `@metadata._id` ([Deduplicate data](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication)).
-- When the Beats and Agent Elasticsearch output gets a 409 while creating with the same ID, it does not resend and counts the event as `duplicates` (per the beats source, `libbeat/outputs/elasticsearch/client.go`). This value appears as `beat.stats.libbeat.output.events.duplicates` in Agent monitoring, and the default `[Elastic Agent]` dashboard has a panel for it (`elastic_agent` package in elastic/integrations). Use it to count how many duplicates were blocked.
+- Use the [Filebeat deduplication guidance](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication) and [Agent fingerprint options](https://www.elastic.co/docs/reference/fleet/fingerprint-processor) to write the hash to `@metadata._id`. [Agent processors](https://www.elastic.co/docs/reference/fleet/agent-processors) run before Logstash and ingest pipelines. Check that all three fields already exist and remain stable on retries.
+- If `beat.stats.libbeat.output.events.duplicates` rises, check the source IDs and output destination. Record duplicates reported by the collector separately from extra copies still in storage.
 - If Agent creates the fingerprint and sends through Logstash, put `document_id => "%{[@metadata][_id]}"` in the Logstash Elasticsearch output so that value becomes the document ID. The official Logstash output example also passes `document_id` only when `[@metadata][_id]` exists ([Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), [03](../03-no-gap-ingest/#pattern-1-agent-to-several-logstash-nodes)). On paths through Kafka, the `_id` is set again in an Elasticsearch ingest pipeline ([03](../03-no-gap-ingest/#back-end-consuming-agents)).
-- Logstash passes the value created by the `fingerprint` filter to `document_id` in the Elasticsearch output. Data streams only allow create, so the same ID coming in again returns 409, and the Logstash Elasticsearch output only logs a warning and drops it (Retry policy in the logstash-output-elasticsearch documentation). For deduplication, that is the behavior you want.
+- To generate the ID in Logstash, set `concatenate_sources => true` on the [fingerprint filter](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-fingerprint) to include all three fields. Choose one of the two configurations below. Do not assume they produce identical hashes. If a data stream [create operation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) conflicts, the [Logstash Elasticsearch output](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch) logs a warning and drops the item with status 409 without retrying.
 
 ```yaml
 # processors on an Agent integration (advanced settings)
@@ -202,22 +204,24 @@ Costs and caveats:
 
 - Setting `_id` yourself slows indexing, because Elasticsearch has to check whether the ID already exists. The official documentation also recommends auto-generated IDs where possible ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
 - If the fingerprint fields are identical, legitimately different events are merged into one. For logs where the same message appears several times in the same second, include a distinguishing value such as the source's sequence number or file offset.
-- Metrics (TSDS) data streams do not accept user-defined `_id` values. Instead, documents with the same dimensions and `@timestamp` are rejected with 409 ([Data design 07](../../data/07-time-series/#duplicates-and-document-ids)).
-- The duplicate check works only within the same backing index, because a data stream writes new documents only to its write index ([Data streams](https://www.elastic.co/docs/manage-data/data-store/data-streams)). In the lab, sending `_create` twice with the same `_id` returned 409 the second time, but with a rollover in between, the second one also succeeded and left one document with the same `_id` in each of two backing indices. If resends overlap with a rollover, duplicates can remain.
+- A [time series data stream (TSDS)](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds) rejects custom `_id` values. Matching dimensions and `@timestamp` produce a 409 conflict ([Data design 07](../../data/07-time-series/#duplicates-and-document-ids)).
+- A regular [data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams) sends new documents to the current write index. After rollover, a new backing index can accept the same `_id`. Search both generations if a retry crosses rollover. The replay test did not measure rollover behavior or throughput cost.
 
-If duplicates are costly to prevent, another option is to count them rather than block them. Store the fingerprint in a separate field and count with `STATS COUNT(*) BY fp | WHERE count > 1`, or use the sequence number queries above.
+If a fingerprint could collapse distinct events, store it in `fp` and count candidate duplicates first. Set aside documents without `fp` before using `STATS copies = COUNT(*) BY fp | WHERE copies > 1`.
 
 ## Counting documents that were not stored
+
+Documents with `_ignored` are already stored. Track failures, indexed documents and recovered IDs separately. A single event can leave both a failure record and a restored document.
 
 | Kind | How to count |
 | --- | --- |
 | Documents sent to the failure store | `FROM <data stream>::failures \| STATS COUNT(*) BY document.index, error.type` |
-| Documents with partly discarded fields | Count of documents with `_ignored`. Degraded documents on the Data Set Quality (beta) page |
-| Logstash DLQ | DLQ directory size and event count. Read it again with the DLQ input to count. Events dropped after it filled up leave no record |
-| Dropped in the collector | Agent `beat.stats.libbeat.pipeline.events.dropped`, the difference at the Logstash filter stage (`in` - `out`) |
-| Rejected by Elasticsearch and dropped by Agent | Agent `beat.stats.libbeat.output.events.dropped`. Mapping conflicts on data streams without a failure store end up here ([02](../02-where-to-parse/#where-failed-documents-go)) |
+| Documents with ignored fields | Count documents containing `_ignored`. Check degraded documents in Data Set Quality and [Data quality in Streams](https://www.elastic.co/docs/solutions/observability/streams/manage-data-quality) |
+| Logstash DLQ | Use a separate cursor to count retained events. Disk usage measures bytes. Evicted or discarded events are absent |
+| Collector drops | Compare Agent `beat.stats.libbeat.pipeline.events.dropped` with filtering rules. Check Logstash plugin counts against [drop conditions](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-drop) |
+| Output drops | Match Agent `beat.stats.libbeat.output.events.dropped` to output logs and [failure handling](../02-where-to-parse/#where-failed-documents-go) |
 
-From 9.2, the failure store is on by default for newly created `logs-*-*` data streams. For other data streams, turn it on with `data_stream_options` in the index template ([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)).
+Starting in Stack 9.2, new `logs-*-*` data streams using the built-in `logs` index template have the [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store) enabled. Check the actual setting on existing streams and custom templates. For new streams, set `data_stream_options.failure_store.enabled` in the template. Unhandled ingest pipeline exceptions and mapping conflicts qualify. Backpressure, authorization errors and version conflicts do not.
 
 ```sql
 FROM logs-*::failures
@@ -226,13 +230,13 @@ FROM logs-*::failures
 | SORT failed DESC
 ```
 
-Failure store documents have no `data_stream.dataset`, so group failed data streams by `document.index` (checked on lab 9.5.5). In an environment that has never had a failure, the `::failures` target is empty and this query returns an `Unknown column` error. Keep that in mind when using it in an alert rule.
+Here `@timestamp` records the time of failure and `document.index` identifies the intended write target. Do not add failures over the past day to yesterday’s event count. Verify access such as `read_failure_store` and check field availability. If the query fails on an empty target or returns `Unknown column`, report an unknown state.
 
 ## Replaying the Logstash DLQ
 
-The DLQ only holds failed events so they are not lost. Logstash does not resend them on its own. Once the cause is fixed, you have to read them with the `dead_letter_queue` input and send them again. Two problems come up here: the DLQ may already have filled and dropped some events, and replaying can create duplicates.
+With the [Logstash DLQ](https://www.elastic.co/docs/reference/logstash/dead-letter-queues) enabled, the default policy captures **per-document** 400 and 404 errors in Elasticsearch bulk responses and errors evaluating conditionals. If the HTTP request itself fails, the default behavior is to retry the request. To replay DLQ events, fix the cause and read them through a separate pipeline.
 
-DLQ defaults ([Dead letter queues](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)):
+The [Logstash settings](https://www.elastic.co/docs/reference/logstash/logstash-settings-file) and [DLQ input](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-dead_letter_queue) have the following defaults.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -240,11 +244,11 @@ DLQ defaults ([Dead letter queues](https://www.elastic.co/docs/reference/logstas
 | `dead_letter_queue.max_bytes` | 1024mb | Maximum size per pipeline |
 | `dead_letter_queue.storage_policy` | `drop_newer` | When full, newly rejected events are dropped. `drop_older` drops the oldest first |
 | `dead_letter_queue.retain.age` | None | Deletes events older than the given time |
-| `clean_consumed` on the input | `false` | With `true`, segments that have been fully read are deleted |
+| `clean_consumed` on the input | `false` | `true` deletes fully read segments and requires `commit_offsets => true` |
 
-If mapping errors continue for a few days, 1024mb fills quickly. Rejections after that are not kept in the DLQ either. Check the DLQ size every day, and if it is close to the limit, fix the cause first. If you raise the limit, plan the disk to match.
+The default policy drops new events that would exceed the limit. Divide remaining capacity by recent hourly growth to plan how often to check. If growth accelerates, investigate the rejection reasons first.
 
-Keep the replay pipeline separate from the original pipeline. The configuration below combines the input options from the official documentation with the method in [finding and preventing duplicates](#finding-and-preventing-duplicates). It repairs only `qty` values with units. See `dlq.py` below for the exact container paths, output target and authentication used.
+This example [converts](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-mutate) only `qty` values with units and applies the [deduplication approach](#finding-and-preventing-duplicates). See `dlq.py` below for the paths, destination, authentication and error logging used in the test. Here `drop` skips other events while the cursor advances. Preserve the source records for other errors and the list of IDs to repair before running it.
 
 ```ruby
 input {
@@ -280,39 +284,39 @@ output {
 }
 ```
 
-Rules to follow:
+Run these checks before and after replay.
 
 - **Use a separate `sincedb_path`.** That way the read position does not get mixed up with other DLQ-consuming pipelines.
-- **Keep `clean_consumed => false` until everything is replayed and checked.** If replaying fails, the DLQ must still be there so you can try again. Replayed events that fail again are not put back in the DLQ; they are only logged.
-- **Use a fingerprint as the document ID.** If Logstash restarts partway through, it may read from the beginning again. The same ID is blocked with 409.
-- **Do not roll over while replaying.** Blocking the same `_id` works only within the same backing index. As shown above, crossing a rollover leaves duplicates.
+- **Keep `clean_consumed => false` through verification.** A committed offset does not confirm indexing. Events from the DLQ input cannot reenter the DLQ on failure. Check retention and capacity before reading the same data with a fresh cursor.
+- **Keep the document ID stable across retries.** On a 409, compare the existing document to the source to confirm it represents the expected event.
+- **Record the write index before and after replay.** If it rolls over, search both backing indices for the same IDs and count duplicates.
 - **This method cannot be used for metrics (TSDS) data streams.** A TSDS builds the document ID from dimensions and `@timestamp` itself and rejects user-defined `_id` values. It also rejects documents whose time falls outside the range of a writable backing index ([Data design 07](../../data/07-time-series/)).
 
 How to reprocess documents in the failure store is covered in [02](../02-where-to-parse/#reprocessing-failed-documents).
 
 ## Automated reconciliation and alerts
 
-This is the setup I use.
+Here is one way to automate the daily comparison.
 
-1. Every morning, pull the previous day's counts per data stream and host with ES|QL and record them in a separate index (`recon-daily`). Use Workflows or an external scheduler.
+1. Schedule an external job to count the previous day’s events per data stream and host. Write results to `recon-daily` with separate run times for the initial and closing counts.
 2. Put the source-side counts in the same index. If the source has an API, do it in the same job; otherwise the source owner uploads a file.
-3. Send an alert when the difference exceeds the tolerance or the failure store count is not 0. Use an ES|QL-based alerting rule.
+3. Use ES|QL in an [Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query) to return only rows outside tolerance or with new failures. Monitor missed and failed jobs separately. Some [Kibana connectors](https://www.elastic.co/docs/reference/kibana/connectors-kibana) require a paid subscription.
 4. Watch for sources that stop sending in real time. The rule that finds datasets and hosts with no data for longer than a threshold is in [06](../06-flow-dashboard/#alerting-on-gaps).
 
 ## An empty DLQ can hide missing fields
 
-On December 18, 2026 we sent eight records through local Logstash 9.5.5 to Elasticsearch 9.6.0. Two were valid, four had units appended to integer `qty` and two had invalid `code` values. We repeated the matrix twice with a fresh stream and DLQ per configuration.
+On December 18, 2026, the local test used Elasticsearch 9.6.0 and Logstash 9.5.5. Two records were valid, four had units appended to integer `qty` and two had invalid `code` values. The test used a custom index template for `logs-ops.dlq-default` and enabled the Logstash DLQ. Both runs started each configuration with a fresh stream and empty DLQ, varying only [`ignore_malformed`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-malformed). This did not test failure handling under the built-in `logs` template.
 
-| After sending eight records | Default logsdb | `ignore_malformed: false` |
+| Observed after sending eight records | Lab logsdb default (`true`) | `ignore_malformed: false` |
 | --- | ---: | ---: |
 | Initially indexed | 8 | 2 |
-| Documents with a malformed field in `_ignored` | 6 | 0 |
+| Documents with a malformed field in `_ignored` | 6 | Not queried separately |
 | Read from DLQ | 0 | 6 |
 | Total after first replay → second replay | 8 → 8 | 6 → 6 |
 
 Every count matched across runs. By document count alone the default stream received 100%, yet 6/8 documents (75%) lacked a searchable integer field. When [ignored fields](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field) rise, compare input formats with mappings. The DLQ cannot repair documents it never received.
 
-With strict parsing, all six failures returned 400. The old `cannot be changed from type` condition matched zero. Checking the actual error and the value format before stripping units restored 4/4 eligible records, or 4/6 of all failures. Two `code` errors still need separate handling. Reading again with a new cursor preserved all four SHA-256 IDs and added zero documents. Both writes targeted the same backing index. This test does not cover rollover.
+With strict parsing, all six DLQ `TRACE` records showed status 400, but none matched the old `cannot be changed from type` condition. Checking the actual error and value format before stripping units restored all four eligible records, or 4/6 of all failures. Two `code` errors remain unresolved. Replaying with a new cursor preserved all four SHA-256 IDs and added zero documents. These counts cannot establish how many 409 responses occurred.
 
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [dlq.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/dlq.py) · [strict.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/strict.py) · [dlq-1/ignored.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/ignored.json) · [dlq-1/dlq-retry1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-1/dlq-retry1.json) · [dlq-2/dlq-retry2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/dlq-2/dlq-retry2.json)
 
@@ -331,11 +335,11 @@ Three copies of event 4 hid the loss of events 1 and 10 in a batch of 10. Obtain
 
 | Situation | Recommendation |
 | --- | --- |
-| You must prove the ingest rate | Compare counters at three points (source, collector, storage) over the same time range every day and keep the records |
-| The source can provide sequence numbers | Receive them as a field and count loss and duplicates exactly |
+| You must substantiate coverage | Record successful source IDs, the interval, query time, missing IDs and extra copies. Withhold sign-off if the expected IDs are unknown |
+| The source provides sequence numbers | Compare distinct IDs per source and run within the known range. Use the successful ID list for gaps in the sender’s sequence |
 | Duplicates are a business problem | Fingerprint `_id`, built from fields that distinguish events |
-| Failed documents must not be lost | Failure store, Logstash DLQ. Check the counts every day |
-| Ingest delay is large | Make the comparison window longer than the p99 delay |
+| You must retain failures | Check coverage and retention for the failure store and DLQ at each stage. Preserve source records |
+| Ingest delay is high | Use p99 to schedule the first count. Recount the same interval at the deadline |
 
 ## References
 

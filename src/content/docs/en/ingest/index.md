@@ -1,7 +1,7 @@
 ---
 title: Ingest
 description: How to collect data reliably, in practical order from choosing a collector to gap-free architectures, UDP syslog, count reconciliation, flow dashboards, sizing and running Fleet at scale.
-translatedFrom: a8cc0adc61414f28cb08e501093bd38cba9eb865
+translatedFrom: 182a1bac141011f3a3412ff0cd2eaecf8bf5bada
 sidebar:
   label: Overview
   order: 0
@@ -11,6 +11,8 @@ Every rollout project asks the same three questions. What do we collect with? Ho
 None of them can be answered with a single product feature. Logstash and Elastic Agent have no clustering, UDP never confirms receipt, and the stored count alone cannot tell you where data went missing.
 
 So this series covers how to solve them with architecture and operations rather than features.
+
+After a collector restarts, when can you sign off on yesterday’s logs? Pick one route and [compare sent and stored IDs](05-count-reconciliation/) over the same interval. Finish with a handoff that lists gaps, duplicates, late arrivals and unknowns, along with [when to count again](06-flow-dashboard/) and who will do it.
 
 :::note[Scope]
 - Elastic Agent, Fleet, Logstash, Elasticsearch and Kibana 9.x. Each article states its own version at the top.
@@ -42,8 +44,8 @@ So this series covers how to solve them with architecture and operations rather 
 | Old logs came in again after Agent restarted | filestream identifies files by a hash of their first bytes. Changing fingerprint settings or the input `id` makes it read from the beginning. | [03](03-no-gap-ingest/#pattern-4-using-source-retention-as-a-buffer) |
 | Can documents in the failure store be reprocessed? | After fixing the cause, put them back with a pipeline that extracts the original and `_reindex`. In the lab, all 60 were restored. | [02](02-where-to-parse/#reprocessing-failed-documents) |
 | Can UDP syslog loss be brought to zero? | Not while any UDP segment remains. Switch to TCP close to the devices and measure drops on the remaining segment. | [04](04-syslog-udp/) |
-| How do we prove we received everything? | Compare counts at the source, collector input, collector output and Elasticsearch over the same time range. | [05](05-count-reconciliation/) |
-| Where do documents that failed and were not stored go? | Into the failure store. See counts and error types in the Data quality tab in Streams, and count them in ES\|QL with `FROM logs-*::failures` grouped by `document.index`. | [02](02-where-to-parse/), [05](05-count-reconciliation/) |
+| How do we prove we received everything? | Compare sent and stored IDs for the same interval. Count gaps and duplicates separately. Leave completeness unverified if only the totals match or the sender’s records are unavailable. | [05](05-count-reconciliation/) |
+| Where do documents that failed and were not stored go? | Check the [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store) for ingest pipeline and mapping errors on data streams where it is enabled. Look for version conflicts and authorization errors in the write response. | [02](02-where-to-parse/), [05](05-count-reconciliation/) |
 | Can open source nginx or HAProxy be used for UDP load balancing? | Yes, but they cannot remove a stopped receiver on their own, because syslog sends no responses to base a health check on. Add an external check such as keepalived. | [04](04-syslog-udp/) |
 | How many resources does one Logstash node need? | Start with a 4GB to 8GB heap, and measure throughput yourself with production data. | [07](07-collector-sizing/) |
 
