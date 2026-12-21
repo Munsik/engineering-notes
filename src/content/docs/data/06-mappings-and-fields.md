@@ -29,7 +29,7 @@ sidebar:
 | --- | --- | --- |
 | cluster state | 모든 노드가 mapping을 cluster state로 들고 있음 | [Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards) |
 | data node heap | 데이터를 들고 있는 노드는 index의 매핑된 필드마다 heap을 더 씀. `_nodes/stats`의 `indices.mappings.total_estimated_overhead`로 봄 | 같은 문서 |
-| segment | segment마다 매핑된 필드의 이름 복사본을 들고 있음. segment가 많고 필드가 많을수록 커짐 | 같은 문서 |
+| segment | 각 segment에 있는 필드마다 이름 복사본을 들고 있음. segment가 많고 필드가 많을수록 커짐 | 같은 문서 |
 | master | 새 필드가 생길 때마다 mapping 갱신이 master를 거쳐 모든 노드에 퍼짐. 폭증하면 `put-mapping` 작업이 밀림 | [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion) |
 | Kibana | data view가 필드 목록을 읽음. 필드가 많으면 Discover가 느려지거나 rule payload가 한도를 넘음 | 같은 문서 |
 
@@ -71,7 +71,7 @@ sidebar:
 
 **201을 받으면 먼저 문서가 어디로 갔는지 확인하세요.** Bulk에서는 항목별로 `status`, `error`, `failure_store`를 봅니다. [실패 저장소](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)를 쓴 항목은 `::failures`에서 원인을 찾아 고친 뒤 재처리합니다. 일반 저장소에 들어간 항목은 refresh 뒤 필수 필드로 검색해 보세요.
 
-- [한도 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)에서 `index.mapping.total_fields.ignore_dynamic_beyond_limit`의 기본값은 `logsdb`와 `logsdb_columnar`에서 `true`, 나머지 모드에서 `false`입니다. 쓰기 index의 `_settings?include_defaults=true`에서 실제 설정을 확인하세요. `true`이면 한도 밖의 동적 필드는 매핑에서 빠지고 이름이 `_ignored`에 남습니다.
+- [한도 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)에서 `index.mapping.total_fields.ignore_dynamic_beyond_limit`의 기본값은 `logsdb`와 `logsdb_columnar`에서 `true`, 나머지 모드에서 `false`입니다. 쓰기 index의 `_settings?include_defaults=true`에서 실제 설정을 확인하세요. `true`이면 한도 밖의 동적 필드는 매핑에서 빠지고 이름이 `_ignored`에 남습니다. columnar 모드에서는 이렇게 한도를 넘어간 필드의 이름만 남고 값은 유실됩니다. 재처리하려면 색인 밖에 보관한 원문을 확인하세요.
 - [수집 06](../../ingest/06-flow-dashboard/)의 `_ignored` 비율이 오르면 필드명과 mapping을 대조하세요. `ignore_above`나 `ignore_malformed`도 원인일 수 있습니다. [logsdb](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)는 필요한 구독이 없으면 원본을 저장하고, 구독에 따라 [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)를 쓸 수 있습니다. 재처리 전에 배열과 키가 원문과 같은지 확인하세요.
 - 이 예에서 `@timestamp` 1개, `message`와 `.keyword` 2개, `attr` object 1개를 가정하면 996개가 남습니다. 문자열마다 `text`와 `.keyword`를 만들 때 498개가 들어가는 계산입니다. 실제 수용량은 template과 기존 매핑에 따라 달라집니다.
 
@@ -160,7 +160,7 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**필드 한도를 높이기 전에 어떤 입력이 새 필드 이름을 계속 만드는지 확인하세요.**
+**문서마다 필드 이름이 달라진다면 한도를 높이기 전에 입력 구조부터 점검하세요.**
 
 수집 담당자는 원문과 매핑을 대조해 ID가 키로 들어오면 값으로 옮기세요. 한도를 높인 뒤에도 새 문서만 검색되고 기존 문서 `old`는 다시 써야 검색됐습니다. 필수 키로 과거 ID를 찾을 수 없다면 `_ignored`와 실패 저장소를 확인하고 복구할 대상을 가리세요. 기존 ID까지 모두 검색된다면 그 키 때문에 다시 쓸 필요는 없습니다.
 

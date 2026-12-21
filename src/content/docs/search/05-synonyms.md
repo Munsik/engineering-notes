@@ -112,7 +112,7 @@ PUT catalog-v2
 ```
 
 - `synonym_graph`를 씁니다. 여러 단어로 된 synonym을 바르게 처리하고 search analyzer 전용입니다([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)).
-- `updateable: true`를 두면 그 filter는 search analyzer 전용이 되고, set의 rule이 바뀔 때 analyzer가 reload됩니다.
+- `updateable: true`인 필터는 검색 시점에만 쓸 수 있습니다. 기본적으로 규칙을 바꾸면 분석기를 다시 불러옵니다.
 - `synonyms_set` 배열(set 여러 개)은 9.5부터입니다. filter 하나에 최대 100개입니다. `synonym_graph` filter를 여러 개 이어 붙이지 말라고 공식 문서가 적고 있습니다. 9.4 이하에서는 set 하나에 rule을 모읍니다.
 - set당 rule은 기본 100,000개이고, 9.5부터 `synonyms.max_synonym_rules`로 바꿉니다.
 - set은 index보다 먼저 있어야 합니다. 없는 set을 참조해 index를 만들면 index가 반쯤 만들어진 채로 쓸 수 없게 됩니다.
@@ -277,6 +277,8 @@ DELETE _synonyms/syn-validate/cand-2
 
 `cand-1`은 품사 필터가 단어를 지워 탈락합니다. 두 표현 모두 ‘이어폰’을 포함하므로 `operator: "and"`로 비교합니다. `test-1`이 `cand-2` 추가 전에는 빠지고 추가 후에는 나와야 합니다. 삭제 후에도 갱신을 확인하세요. 요청이 중단됐다면 남은 후보를 먼저 조회하고 정리하세요. [`_validate/query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-validate-query)는 검색을 실행하지 않습니다. 배포 전에는 운영 세트 전체를 복제해 필수 질의와 오탐 사례도 확인하세요.
 
+[로컬 9.6.0 Basic과 Nori에서 두 번](https://github.com/Munsik/engineering-notes/tree/a54395b11aa69391d732864e7b221d9389ece86d/labs/editorial-103/rule-check) 검증 색인으로 위 후보를 시험했습니다. 두 회차 모두 `cand-1`은 HTTP 201로 저장됐지만 분석기 갱신은 한 건 실패했습니다. 이 규칙을 삭제하고 `cand-2`를 추가하기 전, 추가한 뒤, 삭제한 뒤에 검색한 결과는 각각 0건, 1건(`test-1`), 0건이었습니다. 아래 운영 반영 예시는 실행하지 않았습니다.
+
 통과한 규칙만 반영합니다. 갱신에 실패하면 배포를 멈추고 직전 버전을 복구하세요.
 
 ```console
@@ -356,7 +358,7 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**새 동의어로 검색돼도 기존 필수 질의가 기대한 문서를 놓치면 배포를 멈추세요.**
+**기존 검색어로 찾던 필수 문서가 사라지면 동의어 배포를 멈추세요.**
 
 새 규칙만 남기자 `portable`은 문서 `a`를 찾았지만 `notebook`은 놓쳤습니다. 검색 담당자는 세트 전체와 분석기 갱신 결과를 확인하고 요청 캐시를 우회해 같은 질의를 다시 보내세요. 기존 규칙이 빠졌다면 복원하세요. 캐시를 우회할 때만 맞으면 해당 색인의 요청 캐시를 비우세요. 일반 검색에서도 두 표현의 기대 ID와 제외할 ID가 모두 맞을 때만 배포를 재개하세요.
 
