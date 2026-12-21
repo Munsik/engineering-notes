@@ -95,14 +95,14 @@
 | [한](../../src/content/docs/ingest/05-count-reconciliation.md) · [영](../../src/content/docs/en/ingest/05-count-reconciliation.md) | 총건수가 같아도 순번별로 누락과 중복을 확인하세요. 송신에 성공한 ID를 모르면 수집률 확정을 미루세요. | Even when totals match, check each sequence number for gaps and duplicates. Defer reporting coverage if you don’t know which send attempts succeeded. |
 | [한](../../src/content/docs/ingest/06-flow-dashboard.md) · [영](../../src/content/docs/en/ingest/06-flow-dashboard.md) | 수집기 입력과 처리량이 함께 줄었다면 증설을 결정하기 전에 송신량부터 확인하세요. | When collector input and throughput fall together, check sender volume first, before deciding whether to add collectors. |
 | [한](../../src/content/docs/ingest/07-collector-sizing.md) · [영](../../src/content/docs/en/ingest/07-collector-sizing.md) | 수집 비용을 비교할 때는 같은 건수를 처리하는 데 쓴 CPU 시간을 재세요. | Compare CPU time for equal event counts when sizing a collector. |
-| [한](../../src/content/docs/ingest/08-fleet-at-scale.md) · [영](../../src/content/docs/en/ingest/08-fleet-at-scale.md) | Fleet 정책은 소규모 그룹의 실제 수집량을 확인한 뒤 확대하세요. | Expand a Fleet rollout only after checking data volume from the pilot group. |
+| [한](../../src/content/docs/ingest/08-fleet-at-scale.md) · [영](../../src/content/docs/en/ingest/08-fleet-at-scale.md) | 카나리의 실제 수집량을 확인하기 전에는 다음 그룹에 배포하지 마세요. | Do not expand the rollout until you verify delivery from the canary. |
 
 ### ml/anomaly-detection · 11편
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
 | [한](../../src/content/docs/ml/anomaly-detection/01-job-design.md) · [영](../../src/content/docs/en/ml/anomaly-detection/01-job-design.md) | 한 고객의 사용량이 급증했는지는 그 고객의 과거 사용량을 기준으로 판단하세요. | Use the customer’s own history as the baseline for a spike in that customer’s usage. |
-| [한](../../src/content/docs/ml/anomaly-detection/02-bucket-span-and-data.md) · [영](../../src/content/docs/en/ml/anomaly-detection/02-bucket-span-and-data.md) | 찾으려는 이상이 지속되는 시간에 맞춰 bucket span을 시험하세요. | Test bucket spans against the duration of the event you need to catch. |
+| [한](../../src/content/docs/ml/anomaly-detection/02-bucket-span-and-data.md) · [영](../../src/content/docs/en/ml/anomaly-detection/02-bucket-span-and-data.md) | 입력이 온전한데 긴 분석 구간에서 짧은 급증을 놓쳤다면 더 짧은 구간도 시험하세요. | If a long bucket hides a brief spike despite complete input, test a shorter bucket span. |
 | [한](../../src/content/docs/ml/anomaly-detection/03-memory-and-scale.md) · [영](../../src/content/docs/en/ml/anomaly-detection/03-memory-and-scale.md) | ML 노드를 산정할 때는 분할 필드의 고유값 수를 함께 재세요. | Measure split-field cardinality when sizing ML nodes. |
 | [한](../../src/content/docs/ml/anomaly-detection/04-reading-results.md) · [영](../../src/content/docs/en/ml/anomaly-detection/04-reading-results.md) | 나중에 낮아진 점수만으로 당시 대응을 오판으로 분류하지 마세요. | Review the original evidence before questioning yesterday’s response to a score that fell today. |
 | [한](../../src/content/docs/ml/anomaly-detection/05-noise-and-exceptions.md) · [영](../../src/content/docs/en/ml/anomaly-detection/05-noise-and-exceptions.md) | 특정 값만 제외하려면 같은 시간대의 다른 이상이 계속 잡히는지 시험하세요. | When excluding a single value, check that other anomalies in the same interval still surface. |

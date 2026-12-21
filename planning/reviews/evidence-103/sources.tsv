@@ -1483,3 +1483,5 @@ id	url	resolved	response_sha256	extracted_characters
 1482	https://www.elastic.co/docs/reference/integrations/http_endpoint		fcb535285e7e2f982a62f0e6564dcf8eee153e07bc8572fe6c431552c518dabb	4699
 1483	https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets	08533d5c0f0d2a8265ca08b7af59df57b747bae3:labs/editorial-103/record-sets/README.md	dff2f1853dfd754fd02c87cdb58315f0f24eed06cdf2e0ee43ecd9de038377a9	1260
 1484	https://arxiv.org/abs/2505.15561		2b66b68e8566736d50135eb59f6a6c3062061b340d94e7149385229b3d051fad	4180
+1485	https://github.com/Munsik/engineering-notes/tree/9c2371efd8a4815b28734f917ca57d20c341f087/labs/editorial-103/receipt-windows	9c2371efd8a4815b28734f917ca57d20c341f087:labs/editorial-103/receipt-windows/README.md	5c2622b3443c9e867dc07a93974a0de19ee6873a38f2ad5a71720e39a0766dff	1071
+1486	https://www.elastic.co/docs/reference/machine-learning/ml-sum-functions		4415ebb572229b98b7b8da2ae28de30a138b383ffd3ae9150a9a037bc082ace8	2988

@@ -29,3 +29,5 @@ data/05-tiers-and-retention.md	3c5540645f60db83cd15e0ae90cbe2cfcf15db9844ff41d2d
 search/01-query-languages.md	069eb9b99c995a889576bab4baccdeb083eaa09ab5b5e874d39519418cc7f5c7	881b172f7c259fecb886310178599ee991f9ef91bee484737fe511f261070669	batch-lang-review.md	E	E	P	P	P	E	P	P	P	E	P
 ingest/01-choose-collector.md	316bac45f5fb7f97d911ab15ab622d1211533ad019fa3775aa0c5097ac5cdb22	4b97ea7e67d49142c4ac45f45e0ec38bf72bc299650f61c05c012827ad97e9c1	batch-collect-review.md	E	E	P	P	P	E	P	P	P	E	P
 search/07-context-assembly.md	8925ba79b57c8ab957a1ec3b3a5f3658e346cbfd78c68a6d119a5150d1de740a	2785e5d79137641b391735ed46891ccc7ce1045117b008c3b351b19a0a53cf85	batch-context-review.md	E	E	P	P	P	E	P	P	P	E	P
+ingest/08-fleet-at-scale.md	01be42c67d3710a2b5686c47de668fe84112280509529ba1b6c8a474753d16d4	0bdb5aada1f13ade0374c360e7eab5a04d562b1365d47450e054bf700494ee76	batch-fleet-review.md	E	E	P	P	P	E	P	P	P	E	P
+ml/anomaly-detection/02-bucket-span-and-data.md	ab507a3760e96b384bcb80b3333effed38ebf98ed0c14fb9850725b014e045b4	558df74897bafd6d3edea32738eba87c4c902dc13a40e5f0d9a9a9d4ab883098	batch-span-review.md	E	E	P	P	P	E	P	P	P	E	P

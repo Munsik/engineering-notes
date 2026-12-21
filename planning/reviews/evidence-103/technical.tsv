@@ -32,9 +32,9 @@ ingest/04-syslog-udp.md	labs/editorial-103/udp/README.md	labs/editorial-103/udp	
 ingest/05-count-reconciliation.md	labs/editorial-103/README.md	labs/editorial-103/reconciliation	송신 오류로 순번이 비어도 다음 순번으로 진행한다. 같은 저장 목록과 송신 성공 4건에서 재처리할 성공 ID가 4 또는 2로 갈렸다. 성공 목록이 없으면 판단을 미룬다.
 ingest/06-flow-dashboard.md	labs/ops-checks/README.md	labs/ops-checks/results/counter1.json	중단 두 회차의 수신 대비 ACK는 같지만 송신 대비 고유 저장 비율 차이는 18.04%p다. 하루보다 오래된 소스와 무기록 대상은 P7만으로 확인할 수 없다.
 ingest/07-collector-sizing.md	labs/field-validation/README.md	labs/field-validation/report.py	같은 이벤트 수에서 CPU 시간을 비교한다. 한 호스트의 표본으로 목표 처리량이나 보장 용량을 정하지 않는다.
-ingest/08-fleet-at-scale.md	labs/field-validation/README.md	labs/field-validation/rollout.json	정책 반영과 실제 데이터 도착을 구분했다. 컨테이너 정책 시험을 바이너리 복구 실적으로 사용하지 않는다.
+ingest/08-fleet-at-scale.md	labs/field-validation/README.md	labs/field-validation/rollout.json	첫 관측 308/289와 최종 1044개 순번을 대조했다. 별도 합성 대조에서 두 건을 받아도 호스트 b가 빠질 수 있었다.
 ml/anomaly-detection/01-job-design.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	과거 혼합 예측 672건에는 detector별 내역이 없다. 새 9.6.0 Trial 두 회차의 혼합 예측 24건은 모두 전체 평균에서 나왔다. 집단 분석 단독은 HTTP 400이었다.
-ml/anomaly-detection/02-bucket-span-and-data.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	버킷 구간과 수집 지연은 별개다. 지연 도착 기록을 대조하고 완료된 구간끼리 비교한다.
+ml/anomaly-detection/02-bucket-span-and-data.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	기존 두 회차의 최고 레코드 점수와 신규 합성 집계의 평균을 구분했다. 검색 시점과 작업 입력을 대조한 뒤 설정 하나만 바꾼다.
 ml/anomaly-detection/03-memory-and-scale.md	labs/editorial-103/README.md	labs/editorial-103/lazy	메모리 추정과 실제 배치를 구분한다. 버킷당 개체 수가 같아도 전체 고유 개체와 노드 여유가 다를 수 있다.
 ml/anomaly-detection/04-reading-results.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	같은 12건의 최초·종료 점수를 맞췄다. 90 이상은 3→2건이고 75 이상은 3→3건이다. 별도 합성 두 회차에서 반올림 전후 1→2건을 확인했다. 발송 여부는 미확인이다.
 ml/anomaly-detection/05-noise-and-exceptions.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	예외가 없앤 이상과 남겨야 할 이상을 나눈다. 과거 기록을 같은 규칙으로 다시 계산했다고 가정하지 않는다.

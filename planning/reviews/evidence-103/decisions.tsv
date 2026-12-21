@@ -333,3 +333,9 @@ search/07-context-assembly.md	C16	E	batch-context-review.md · Hosted 측정표�
 search/07-context-assembly.md	C27	E	batch-context-review.md · 선택 표에는 필요한 사실과 버전, 접근 조건을 두고 핵심 판단에서는 입력에 예외가 있었는지를 먼저 확인하게 했다.
 search/07-context-assembly.md	C47	E	batch-context-review.md · 정확한 매뉴얼을 찾은 뒤 답에서 조건이 사라지는 장면과 권한별 확인 순서를 한영에서 각각 다시 썼다.
 search/07-context-assembly.md	C26	P	batch-context-review.md · 예외가 이미 입력에 있으면 생성과 인용을 점검해야 한다. 설명과 달리 첫 두 차례에는 영어 단답이, 세 번째에는 한국어 단답이 이를 부정했다.
+ingest/08-fleet-at-scale.md	C05	E	batch-fleet-review.md · 수집 2-8의 CA 교체, 업그레이드, 직접 설치, 확장, 알려진 문제 다섯 출처를 배포와 수신 판정에 대조했다.
+ingest/08-fleet-at-scale.md	C27	E	batch-fleet-review.md · 정책·교체 선택표와 별도로 실제 송신·저장 순번을 먼저 대조하고 대조군이 바뀌면 확대를 멈춘다. 호스트 예시는 합성 집계로 구분했다.
+ingest/08-fleet-at-scale.md	C47	E	batch-fleet-review.md · 정책 한 개에 속하는 Agent와 공유 통합 설정을 구별하고 두 언어에서 카나리 승인과 재개 조치를 직접 서술했다.
+ingest/08-fleet-at-scale.md	C26	P	batch-fleet-review.md · 송신 기록이 없을 때 확대를 보류해야 하나, 수정 후에도 한국어 단답은 확대를 택했다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C47	E	batch-span-review.md · 조회 지연과 분석 구간의 선택을 한영에서 다시 쓰고 경보 시한을 지키지 못하면 확대하지 않는 조건을 추가했다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C26	P	batch-span-review.md · 구간 단축을 시험하는 질문에 수정 후 영어 단답은 U였다. 지연 분포가 없는 질문에도 설명과 선택이 달랐다.
