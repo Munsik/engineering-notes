@@ -9,3 +9,7 @@
 ## 결과
 
 두 회차 모두 예상한 ID와 일치했다. [1회](run1.json)와 [2회](run2.json)에 요청 본문, 응답과 실행 환경을 남겼다. 네트워크를 차단하고 노드당 CPU 1개, 메모리 3400m, 힙 768m로 제한했다. `python3 -B historical.py`는 별도로 보관된 Hosted [단계 기록](../../field-validation/steps.json)과 [채점 내역](../../search/rag-eval/results/ech-9.6.0.json)을 다시 센다. 단계 기록에서 빠진 항목은 None으로 표시하며, 문항별 일치 수는 36에서 누락과 과잉 판정 수를 뺀 값이다.
+
+## 판정이 없는 실행
+
+`grades.py`를 check.py와 같은 방식으로 별도 노드 두 개에서 실행한다. 로컬 인덱스에 맞춘 [집계](../../search/rag-eval/workflows/eval-score.yaml)에서 실행 ID만 바꾼다. 5건 중 4건 통과는 0.8, 없는 ID는 null을 예상한다. 하락 필터에는 별도로 두 값을 넣고 정확도를 0.9로 고정한다. 어느 쪽이든 하락으로 나오거나 결측 조건으로도 미확인 건을 찾지 못하면 실패다. [첫째](grade1.json)와 [둘째](grade2.json) 모두 예상대로였다. 워크플로로 점수를 저장하지 않았다.
