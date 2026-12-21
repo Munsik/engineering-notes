@@ -23,3 +23,5 @@ ingest/02-where-to-parse.md	233f4d95976a2119399606a40d9b45c8e619998a5763b6d94501
 search/04-korean-analysis.md	90d58ab8764fa2e120a18c91e1360ce57f0594406a39882edf908080a9ca7e26	b02a2a789e4996beb69b8a538fe98e4b8acc67e4f2761e41e3b0eb7bfd016abd	batch-nori-review.md	E	E	E	P	P	E	P	P	P	E	P
 data/06-mappings-and-fields.md	52144925a413ba69080e3bc81d9eea7b9cffb25fd2ec3e739ba4b3ad6f4cfe87	c4267d02a678bc6541586fbf4ef45aaff9fbc8f34e8007224ab8487b5ea64368	batch-fields-review.md	E	E	P	P	P	E	P	P	P	E	P
 search/05-synonyms.md	5af89a99f088f5632a07119cf537f4601e3882a9ace82aac6cd823875381674f	d6d30911f6da21eb9167593dbc1b66c08c9fa5e5860e318c099c1aee999e9076	batch-syn-review.md	E	E	P	P	P	E	P	P	P	E	P
+data/07-time-series.md	5fedad8e46b113b5bf5a1c17b12bc43bb7da005a678bd37f432a02b74e44578f	816349bb58c0043215b955c3ebf6a3d8d0c513c20e62a08977791360f6f22719	batch-time-review.md	E	E	P	P	P	E	P	P	P	E	P
+search/02-query-dsl.md	95834676c4cb512ad22546826d68f815c2ed22f932ee796702f65163073ce808	51e207fff205bdf740bc8e708a71bc45f535f92b088313f38460324b2f6ed1ca	batch-dsl-review.md	E	E	P	P	P	E	P	P	P	E	P

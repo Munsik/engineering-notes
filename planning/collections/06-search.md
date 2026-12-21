@@ -369,3 +369,11 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - [x] ES 9.6.0 단일 노드에서 72개 질문을 두 번 검색하고 BM25, 벡터, RRF, 외부 재정렬 비교. 07편의 운영 DB 사례 및 10편의 답변 평가와 연결
 - [x] 한·영 실습과 오프라인 채점기로 같은 검색 순위를 채점하고 누락 근거 확인
 - [x] 상품 검색용 Dev Tools 예시, 한국어와 영어 본문
+
+## 6-2. 필터를 추가한 뒤의 검색 대상
+
+2026-12-21 [개정 검토](../reviews/evidence-103/batch-dsl-review.md). 01에서 쿼리 언어를 정한 뒤 결제 로그 검색 담당자가 고른다. 장애를 먼저 볼 것인가? 장애만 볼 것인가? 결과 수가 같아도 빠지거나 추가된 ID가 있는가? 필수 조건과 가점을 구분하고 포함·제외 ID 목록과 최종 요청을 남긴다. 비용 제한은 운영 06에서 다룬다.
+
+- [Boolean query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-bool-query)의 기본값을 같은 절에 적용한다. [쿼리 캐시](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/node-query-cache-settings)와 [요청 캐시](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache)의 단위를 구분하고 [날짜 경계](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query)의 포함 범위를 확인한다.
+- [x] [기존 실험](../../labs/search/query-dsl/results/)의 준비 요청과 시간 통계 분모를 분리했다. [새 실험](../../labs/editorial-103/series-and-filters/)에서 세 문서로 조건을 바꿨다가 되돌렸다.
+- [ ] 확인 필요. 기존 결과 D의 개별 ID, 캐시에 들어간 절과 숫자 ID 매핑별 성능이 뒤집히는 규모는 확인하지 못했다.

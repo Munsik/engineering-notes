@@ -1,0 +1,30 @@
+source_id	method	digest	detail	url
+1001	github-tree	a7e91602cc4da4a25ef346d7d59e96bc526b821b	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/data/time-series
+973	github-tree	bb11c2ded3e1b8c70d115b694b92762d97224803	493efcdbad77984b37b2ceab10c8e56382122731	https://github.com/Munsik/engineering-notes/tree/493efcdbad77984b37b2ceab10c8e56382122731/labs/editorial-103/tsds
+334	sha256	ad321bacfe044b91fb7a77510d2f0b364cb50effe88713e83019a10fc8fec424	7014 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds
+823	github-blob	443c30cd82047324cb8e3c8f6a2b6e15e3e22897	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_b_duplicates.json
+121	sha256	bc90ce1e3b74c41f1c19c629535a8064e8606fca368cd899b7902bb600838daf	21608 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk
+333	sha256	f129f98f6c0e09e2df4dfbaa2b0f0b012937f0b873a7e294054c1513a942a0af	5545 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds
+387	sha256	2d393d6774c85f09aa6608dd1a1f5530fd8d6986a8182be1334c9385fb9bd62c	5408 characters	https://www.elastic.co/docs/reference/elasticsearch/index-settings/time-series
+1455	github-blob	adf0d183dcfe0655d48d7f332cc5cace8077a680	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_a_time_range.json
+327	sha256	00bf3c813ded26b844a3f7f57340fa7fba1b4e58bbb9537190888f2f41a519d4	36319 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store
+1456	sha256	3827b7ebaa7357d8b8adde0a2462877d5cebb08d0766edd13f1d4e17775dd9a8	8088 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/set-up-tsds
+1457	github-blob	8a5fdebfe00cf5c5806a512c25ca852239a3e201	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_c_past_index.json
+824	github-blob	b1959ecabade950dde49238180fd91490f5cffe5	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_d_size_basic.json
+825	github-blob	1ec10b3125529cebe6814c251f130184e40b0222	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_d_size_trial.json
+566	sha256	821a2506aec1ed22f69f1e584d0491e7dcc291d87f2218371c0bdecbb2eb3678	34525 characters	https://www.elastic.co/subscriptions
+395	sha256	c574604e96bc3ddf2de67d77f72ff516e36f8cedd03514820e4de9eba29d54f3	11951 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field
+1458	github-blob	8e3e4775e791b9261da6fe92f40253372ea14266	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/time-series/results/exp_e_downsample.json
+1459	sha256	7e490cdc5cb0322a9e52824ac3ac87554e2a793f84e9679f1e0d48f4463f17f7	1527 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-downsample
+326	sha256	adc17c2e71052d9a65dcbb215934e87b29499ca437eaf67c8e9ae3c1dc17fe9a	4569 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts
+1460	sha256	1c2a535028551d9e5fa66c32263b20b9c785ac843fa62f4868fd8724cb1e8023	1656 characters	https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-downsample
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+925	github-blob	cdaa33f0c7b8612b199f49aebbcdcc06edb94c17	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/storage.json
+897	github-blob	349edee80ecea241ded2d8411dd096f8115a1277	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/dataenv.json
+919	github-blob	3bc4c8072870131eca88d92cbf0ab2066f43e9d1	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-storage.json
+114	sha256	a5a419d2d8c931ad55af8ac9519fe43eda4506521306b81d352d582d1c65b570	3132 characters	https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-disk-usage
+993	github-tree	29bd05915ab53f31e29dd9529b5ead217b4a8a2e	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/controlled
+793	github-blob	9d7a2bba73fe90da4bbd98c25804068a94c437a5	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/sizes.json
+792	github-blob	f5ec2400d367627e112d1924ede500420c5e9d30	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/settle.json
+790	github-blob	c5547bdb8a7ca150ecd23cf65de6caae8d4d0b03	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/modes.json
+1461	github-tree	efeab9e21a2585f76ba60f9e24d71f83853a150d	229c76ac9cc0e83ec75ea5fe7003db6050172921	https://github.com/Munsik/engineering-notes/tree/229c76ac9cc0e83ec75ea5fe7003db6050172921/labs/editorial-103/series-and-filters

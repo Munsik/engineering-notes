@@ -74,7 +74,7 @@
 | [한](../../src/content/docs/data/04-shards-and-bulk.md) · [영](../../src/content/docs/en/data/04-shards-and-bulk.md) | 기본 샤드 수를 늘려도 쓰기가 고르게 나뉜다는 보장은 없습니다. 노드별로 실제 처리한 건수를 비교하세요. | More primary shards do not guarantee balanced writes. Compare the actual write counts on each node. |
 | [한](../../src/content/docs/data/05-tiers-and-retention.md) · [영](../../src/content/docs/en/data/05-tiers-and-retention.md) | 오래된 데이터를 옮기기 전에 실제 탐지 룰의 첫 실행이 기한 안에 끝나는지 확인하세요. | Check whether the first run of the detection rule meets its deadline before moving older data. |
 | [한](../../src/content/docs/data/06-mappings-and-fields.md) · [영](../../src/content/docs/en/data/06-mappings-and-fields.md) | 문서마다 필드 이름이 달라진다면 한도를 높이기 전에 입력 구조부터 점검하세요. | If each event creates new fields, inspect the input structure before raising the field limit. |
-| [한](../../src/content/docs/data/07-time-series.md) · [영](../../src/content/docs/en/data/07-time-series.md) | TSDS에서 측정값만 바꿔도 시각과 dimension이 같으면 중복으로 거절될 수 있습니다. | Changing only a TSDS measurement can still produce a duplicate at the same timestamp and dimensions. |
+| [한](../../src/content/docs/data/07-time-series.md) · [영](../../src/content/docs/en/data/07-time-series.md) | 시각과 차원 값이 같으면 측정값을 바꿔도 충돌할 수 있으니 409만 보고 원본을 버리지 마세요. | Changing the measured value can still give you a 409 if the timestamp and dimensions stay the same. Keep the source record. |
 
 ### detection · 3편
 
@@ -133,7 +133,7 @@
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
 | [한](../../src/content/docs/search/01-query-languages.md) · [영](../../src/content/docs/en/search/01-query-languages.md) | 질의 언어를 바꿀 때는 같은 입력에서 일치한 문서 ID를 비교하세요. | Compare matching document IDs on the same input when switching query languages. |
-| [한](../../src/content/docs/search/02-query-dsl.md) · [영](../../src/content/docs/en/search/02-query-dsl.md) | 선택어가 하나도 없는 문서가 섞이면 같은 `bool`의 `filter`와 `minimum_should_match`를 확인하세요. | If hits contain none of the optional terms, check `filter` and `minimum_should_match` in the same `bool`. |
+| [한](../../src/content/docs/search/02-query-dsl.md) · [영](../../src/content/docs/en/search/02-query-dsl.md) | 선택 조건이 하나도 맞지 않는 문서가 섞이면 같은 `bool`의 `filter`와 `minimum_should_match`를 함께 확인하세요. | Check `filter` and `minimum_should_match` together in the same `bool` when results match none of the optional terms. |
 | [한](../../src/content/docs/search/03-esql.md) · [영](../../src/content/docs/en/search/03-esql.md) | 반환 행이 줄어든 ES\|QL 실행은 같은 작업의 성능 비교에서 제외하세요. | Reject a faster ES\|QL run as a benchmark if it returns fewer rows. |
 | [한](../../src/content/docs/search/04-korean-analysis.md) · [영](../../src/content/docs/en/search/04-korean-analysis.md) | 재색인을 결정하기 전에 같은 복합명사의 색인 토큰과 검색 토큰을 비교하세요. | Before deciding to reindex, compare the tokens for the same compound at index time and search time. |
 | [한](../../src/content/docs/search/05-synonyms.md) · [영](../../src/content/docs/en/search/05-synonyms.md) | 기존 검색어로 찾던 필수 문서가 사라지면 동의어 배포를 멈추세요. | Stop the synonym rollout if an existing query loses a required document. |

@@ -311,3 +311,10 @@ data/06-mappings-and-fields.md	C26	P	batch-fields-review.md · 두 차례의 단
 search/05-synonyms.md	C05	E	batch-syn-review.md · 6-5의 세트 교체, 단일 규칙, reload와 요청 캐시 안내를 대조했다. 캐시 내부 원인은 미확인이다.
 search/05-synonyms.md	C07	E	batch-syn-review.md · 자체 관리형 구독표의 동의어 관리와 동적 갱신을 Basic에서 확인하고 API 권한과 ECH 계약을 구분했다.
 search/05-synonyms.md	C26	P	batch-syn-review.md · 두 차례의 한국어 단답에서 기존 검색 실패를 무시해도 된다고 답했다. 설명형과 불일치해 재심한다.
+data/07-time-series.md	C05	E	batch-time-review.md · 1-7에서 시계열 ID, 쓰기 범위, 실패 저장소, 요약과 원본 삭제의 공식 절을 구분해 대조했다.
+data/07-time-series.md	C07	E	batch-time-review.md · 자체 관리형 구독표의 TSDB, Downsampling 및 각주 15를 대조했다. Trial은 실험 조건으로 구분했다.
+data/07-time-series.md	C26	P	batch-time-review.md · 단답형 영어 응답은 수정 전후 모두 N이다. 측정값 변경과 문서 ID의 관계를 설명형에서만 정확히 구별했다.
+search/02-query-dsl.md	C05	E	batch-dsl-review.md · 6-2에서 같은 bool의 최소 일치 수와 캐시 적격성, 날짜 반올림의 문서 범위를 분리했다.
+search/02-query-dsl.md	C07	E	batch-dsl-review.md · 자체 관리형 Query DSL 행과 로컬 Basic에서 쓴 연산을 대조했다. ECH 측정으로 계약 등급을 판단하지 않는다.
+search/02-query-dsl.md	C27	E	batch-dsl-review.md · 상황표는 조건별 대안을 남기고 핵심 판단은 같은 bool을 먼저 점검하게 했다. 기존 건수만 기록한 실험 D와 합성 ID 비교를 구분했다.
+search/02-query-dsl.md	C26	P	batch-dsl-review.md · 영어 단답은 필터와 최소 일치 수를 함께 확인할지에 두 번 모두 N이었다. 설명형과 일치하지 않았다.

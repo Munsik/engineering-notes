@@ -305,3 +305,11 @@
 - [한도 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)의 매퍼 수와 [실패 저장소](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)의 응답을 구별한다. [logsdb](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)의 원문 보존 방식과 [구독표](https://www.elastic.co/subscriptions)를 대조한다.
 - [x] [기존 결과](../../labs/data/mappings-and-fields/results/)의 키 표본, [새 실험](../../labs/editorial-103/keep-matches/)의 한도 변경과 같은 ID 재처리를 구별한다.
 - [ ] 대량 입력의 항목별 실패와 마지막 키의 누락 원인을 확인한다. 단일 노드의 시간을 운영 권고치로 쓰지 않는다.
+
+## 1-7. 디스크별 측정값과 재처리
+
+2026-12-21 [기존 원고 개정](../reviews/evidence-103/batch-time-review.md). 최초 기획은 미확인이다. 06에서 확인한 필드가 실제로 기기를 구분하는 차원인가? 같은 시각의 409를 재시도로 처리해도 되는가? 수집기 복구 담당자는 쓰기 응답과 원본을 항목별로 맞춰 다시 보낼 기기·시각 목록을 남긴다. 05의 보존 기한과 수집 05의 송신 기록은 따로 확인한다.
+
+- [시계열 식별](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds), [쓰기 시간 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds), [실패 저장소](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)의 201과 [요약 방식](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts), [ILM 원본 교체](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-downsample), [구독표](https://www.elastic.co/subscriptions)를 구분한다.
+- [x] [기존 실험](../../labs/data/time-series/results/)의 미측정 칸을 바로잡고 [새 비교](../../labs/editorial-103/series-and-filters/)에서 같은 입력의 차원만 바꿔 항목별 상태와 저장값을 확인했다.
+- [ ] 확인 필요. 과거 30일 입력의 설정 해제 대조군, counter 초기화 경계와 장기 용량 산정은 남았다.
