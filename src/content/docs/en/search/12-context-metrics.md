@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
-description: "The top manual may contain an access limit that the prompt omits. Use six metrics to distinguish Elasticsearch retrieval from the passages sent to the model."
-translatedFrom: 86c30abf1f3fbf16fd112accf0d1aa8cc1a8c395
+description: "The top manual may contain an access limit that the prompt omits. Score Elasticsearch rankings with six metrics and check which facts reach the model."
+translatedFrom: 013a0ff5dbbc440cdc1a34d5d2bc43f2d3b57097
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
@@ -9,20 +9,20 @@ sidebar:
 
 “I need to look up some data in the production database.” Would you judge this search by the manual’s rank or by the facts that actually reach the model?
 
-In [note 07](../07-context-assembly/), the top three results all came from the production database access manual. The answer cited the manual but left out **the four-hour default access period**.
+In [note 07](../07-context-assembly/), the top three results all came from the production database access manual. The archived checks show that the answer included the manual ID but lacked the exact phrase **“4시간” (four hours)**.
 
-A reader could open the first result and read the whole manual. The model saw only three sections, covering errors, connection instructions and file exports. The default duration was in a fourth section, on requesting access.
+A reader could open the first result and read the whole manual. In the top-three test, the model received sections on errors, connection instructions and file exports. The default duration was in a fourth section, on requesting access.
 
 [Note 10](../10-rag-evaluation/) looked at how to grade an answer. When an answer leaves out a fact, I first ask **whether the model ever saw it**.
 
 In retrieval-augmented generation (RAG), a model draws on retrieved material to answer a question. The **context layer** finds sources the user can access, ranks the results and selects the passages to include in the model input.
 
 :::note[Scope and exercise]
-- I checked the Elasticsearch 9.x [ranking evaluation guide](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) on December 18, 2026. The calculations use ranked IDs and grades from either self-managed Elasticsearch or Elastic Cloud Hosted.
-- The [answers from note 07](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json) came from an earlier experiment on Elastic Cloud Hosted 9.5.5. For this note I ran retrieval and reranking twice on Elasticsearch 9.6.0 using fictional IT manuals. I generated no new answers.
+- I checked the Elasticsearch [ranking evaluation guide](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) on December 21, 2026. You can calculate these metrics offline from ranked IDs and grades.
+- The [scoring records from note 07](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json) came from an earlier experiment on Elastic Cloud Hosted 9.5.5. For this note I ran two trials on fictional IT manuals, retrieving sections with self-managed Elasticsearch 9.6.0 and reranking them with an external model. I generated no new answers.
 - [Reorder the results in your browser](../../../labs/context-metrics/?lang=en) · [Scoring code and input files](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics)
 
-This test ran RRF under a trial. Both matrices list RRF under Enterprise. Recomputing ranking metrics from saved judgments needs no cluster. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
+[Reciprocal rank fusion (RRF) became generally available in Elastic Stack 8.16](https://www.elastic.co/blog/whats-new-elastic-8-16-0). This test used a trial license. Both matrices list RRF under Enterprise. Recomputing ranking metrics from saved judgments needs no cluster. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 21, 2026)
 :::
 
 [Key takeaway](#key-takeaway)
@@ -84,7 +84,7 @@ Each arrow in the bars reads “rank → points earned at that rank.” The top 
 
 ### Change the cutoff and the model input separately
 
-Select **Measured · RRF** in the [exercise](../../../labs/context-metrics/?lang=en). Predict how many required facts will reach the model and select that count. Compare your prediction with the observed input, then follow the rows in order. Reset exercise restores the initial ranking. The exercise takes whole sections from the recorded ranking and simulates sending them. It runs no live search or model call.
+Select **Measured · RRF** in the [exercise](../../../labs/context-metrics/?lang=en). Predict how many required facts will reach the model and select that count. Compare your prediction with the simulated input, then follow the rows in order. The exercise lets you send up to K sections. Reset exercise restores the initial ranking. The exercise takes whole sections from the recorded ranking and simulates sending them. It runs no live search or model call.
 
 | Change | Recall | nDCG | Evidence in the input |
 | --- | --- | --- | --- |
@@ -92,7 +92,7 @@ Select **Measured · RRF** in the [exercise](../../../labs/context-metrics/?lang
 | Set K=4, still send 3 | 1.000 | 0.571 | Still just DBGate |
 | Keep K=4, send 4 | 1.000 | 0.571 | DBGate and the four-hour default |
 
-The scores rise in the second row while the model sees exactly the same text. Only the third row adds the duration. **When an answer omits a fact, compare the search results with the text sent to the model.**
+In the second row, recall and nDCG rise while the simulated input stays the same. Only the third row adds the duration. **When an answer omits a fact, compare the search results with the text sent to the model.**
 
 Practice mode assigns grade 3 to the duration and grade 2 to the access method. Put them first and second, then swap them. Recall stays the same. nDCG is higher with the grade 3 section first. The published averages exclude practice scores.
 
@@ -134,8 +134,8 @@ For error code lookups, start with MRR and the number of misses. For evidence co
 ## Three decisions for your own rubric
 
 1. **Choose the unit.** A document ID works for a screen that opens a manual. If the model reads three sections, keep IDs such as `db-access#2`. When scoring documents, count the same manual only once even if three sections match.
-2. **Choose the cutoff.** K after the @ is the last rank you score. If you rerank 50 candidates, show five results and send three to the model, check the candidate pool at 50, the screen at five and the actual three passages in the prompt. The [reranker's rank_window_size](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever) sets the number of candidates considered for reranking.
-3. **Write down what counts as a good answer.** The original request never mentioned duration. Note 07 required the four-hour default. Keep the user's words intact and write “explain how to connect and how long default approval lasts” in the rubric so reviewers agree.
+2. **Choose the cutoff.** K after the @ is the last rank you score. If you rerank 50 candidates, show five results and send three to the model, check the candidate pool at 50, the screen at five and the actual three passages in the prompt. In the Elasticsearch [text_similarity_reranker](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever), `rank_window_size` sets the number of top documents to rerank. This experiment sent the top ten RRF results to an external model.
+3. **Write down what counts as a good answer.** The original request never mentioned duration. If first-time users need both the connection method and the default duration, list both in the rubric. Someone asking only which gateway to use can get a complete answer naming DBGate without mentioning four hours. Keep the original question intact.
 
 Of the [36 questions in note 06](https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/corpus.json), 28 had one relevant section and eight had two. Suppose every first result is relevant. Hit Rate@1 reaches 100%. Where two sections are labeled, a single result can recover only half of them. The highest possible mean Recall@1 is `(28 × 1 + 8 × 0.5) / 36 = 88.9%`.
 
@@ -209,7 +209,7 @@ List the required facts for each question, one per line. Identify a sentence tha
 | Access through DBGate | Connection instructions in #1 | Present | Present |
 | Four hours by default | Default duration in #2 | Missing | Present |
 
-Taking whole sections raises coverage from one of two facts to both. If retrieval returned four but only three made the prompt, trace the step that dropped #2. A section ID can survive even when the sentence at the end gets cut off.
+Sending four whole sections instead of three raises coverage from one of two facts to both. If retrieval returned four but only three made the prompt, trace the step that dropped #2. A section ID can survive even when the sentence at the end gets cut off.
 
 For a live system, I suggest tracking two measures together. The 28/30 above counts questions whose required phrases appeared in the source text. Both measures below require checking how well the text actually sent to the model supports each fact.
 
@@ -224,7 +224,7 @@ Check **facts in the input**, **facts in the answer** and **facts supported by t
 
 ### Recounting seven archived answers per configuration
 
-I set aside the cafeteria menu question, which had no answer in the manual. For the other seven questions in note 07, I counted the stored phrase-match flags and took the median context length.
+I set aside the cafeteria menu question, which had no answer in the manual. For the other seven questions in note 07, I counted the stored phrase matches and took the median context length. The archive lacks the full answers, so I could not reassess their meaning.
 
 | Input | Answers matching the required phrase | Median characters |
 | --- | --- | --- |
@@ -235,7 +235,9 @@ I set aside the cafeteria menu question, which had no answer in the manual. For 
 
 Across these seven questions, the median character count was lower for the full document than for the top ten sections. Character counts differ from token counts. Seven questions provide too little evidence to say which setup is more accurate.
 
-One top-section answer used “부당직자” for the backup on-call engineer and missed the expected string “부 당직” because of spacing. It was correct. In the top-ten run, the SEV2 answer opened with “not found” and then gave the right deadline, passing the check. These answer string checks measure something different from tracing the two facts to the original DB passages.
+The notes from that run describe a failed check. When given one section, the model wrote “부당직자” for the backup on-call engineer. The check looked for “부 당직” with a space. With ten sections, the SEV2 answer started with “not found” yet passed because it later included “5영업일” (five business days). The table counts phrase matches only.
+
+[What to check when evidence is missing](#key-takeaway)
 
 ## Reproducing the measurements
 
@@ -248,7 +250,7 @@ The [run log](https://github.com/Munsik/engineering-notes/actions/runs/502847542
 
 ## Getting started in Elasticsearch
 
-The measured runs used manuals. These [Dev Tools requests](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/12-context-metrics.console) apply the same idea to an existing `products` index with the listed IDs. The original catalog was unavailable in the 9.6.0 lab, so the table excludes product scores. The same product may deserve a different grade for another query. The [evaluation API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-rank-eval) uses `ratings` for scoring and searches the full index.
+The measured runs used manuals. These [Dev Tools requests](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/12-context-metrics.console) apply the same idea to an existing `products` index with the listed IDs. You need the `read` privilege on the index. The original catalog was unavailable in the 9.6.0 lab, so the table excludes product scores. The same product may deserve a different grade for another query. The [evaluation API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-rank-eval) uses `ratings` for scoring and searches the full index.
 
 ```json
 GET products/_rank_eval
@@ -276,19 +278,21 @@ GET products/_rank_eval
 }
 ```
 
-The 3 in `name^3` boosts matches in the product name. A `rating` of 3 records a reviewer’s judgment for this query. You set those numbers independently.
+The 3 in [`name^3`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-multi-match-query) boosts matches in the product name. A `rating` of 3 records a reviewer’s judgment for this query. You set those numbers independently.
 
-Read nDCG@5 from `details.commute.metric_score` and the actual and ideal scores from `details.commute.metric_details.dcg`. The three metrics below use `relevant_rating_threshold: 2`, so only grades 2 and 3 count as relevant. With nDCG, a grade 1 product also earns some credit. Replace the value of `metric` with one of the following objects at a time.
+Read nDCG@5 from `details.commute.metric_score`. The fields in `metric_details` vary by metric. The three metrics below use `relevant_rating_threshold: 2`, so only grades 2 and 3 count as relevant. With nDCG, a grade 1 product also earns some credit. Replace the value of `metric` with one of the following objects at a time.
 
 | Goal | Value of metric |
 | --- | --- |
-| Fraction of relevant products in the top five | `{"precision":{"k":5,"relevant_rating_threshold":2,"ignore_unlabeled":false}}` |
+| Fraction of returned products that are relevant, up to five hits | `{"precision":{"k":5,"relevant_rating_threshold":2,"ignore_unlabeled":false}}` |
 | Coverage of relevant products among 20 candidates | `{"recall":{"k":20,"relevant_rating_threshold":2}}` |
 | Position of the first relevant product | `{"mean_reciprocal_rank":{"k":5,"relevant_rating_threshold":2}}` |
 
 - Check that `failures` is empty, then inspect `unrated_docs`. A `rating` of `null` means unjudged. Zero means a reviewer judged it irrelevant. Labeling only the old method's hits can penalize useful new results. Pool candidates across methods and hide their rank and origin for review.
 - Run each method separately with the same questions. Mixing methods in one request blends them into a single overall mean. Evaluating 20 candidates needs deeper judgments than evaluating five.
-- For RRF and reranking, save the ordered IDs from each [search request](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers). Replace `order` and `grades` in the [lab's sample.json](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics). When chunk boundaries change, map both versions to source spans or required facts.
+- For RRF and reranking, save the ordered IDs from each [search request](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers). Copy the [lab’s sample.json](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics). Give each query a unique `id`. List distinct result IDs by rank in `order` and include missed relevant IDs in `grades`. For binary grades of 0 and 1, as in note 06, set the top-level `threshold` to 1. If you leave it at 2, the scorer stops with `No positive labels`. Set aside questions with no eligible answer and evaluate abstention separately. When chunk boundaries change, map both versions to source spans or required facts.
+
+[We ran the scorer twice on the saved s23 ranking](https://github.com/Munsik/engineering-notes/tree/f9c62329b732990173fb51b71840e2089eb98558/labs/editorial-103/labels-and-events). The relevant sections ranked third and fourth with RRF, so only one made the top three. Both runs stopped with `No positive labels` at a threshold of 2 on the binary grades. Changing only the threshold to 1 gave Recall@3 of 0.5 and nDCG@3 of 0.306574 both times. The ranking stayed fixed throughout.
 
 ## Checks before release
 
@@ -297,7 +301,7 @@ Read nDCG@5 from `details.commute.metric_score` and the actual and ideal scores 
 
 **If the right document ranks first, check the model input for the missing fact before adjusting ranking.**
 
-The manual ranked first, but the passage giving the four-hour approval time never reached the model. Before changing ranks, inspect the exact passages sent to the model and the token budget. If the time was present in the prompt, investigate generation.
+In the exercise, the section stating the four-hour default ranked fourth. Scoring four results still leaves the duration out if you send only three. Check the passages and token budget for the actual request. After adjusting the input limit, verify that the sentence made it into the prompt. If only the answer omits it, investigate generation and citations.
 
 </aside>
 
