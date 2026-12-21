@@ -1,7 +1,7 @@
 ---
 title: Anomaly Detection in Production
 description: The decisions needed to run Elasticsearch ML anomaly detection in production, in order from job design to reading results, handling noise and day-to-day operations.
-translatedFrom: 4d36473e071bfdca72f12ca94a5871d829232fb4
+translatedFrom: 17d564e877bbe10d46ad1cbc438155fe7d180c2a
 sidebar:
   label: Overview
   order: 0
@@ -45,7 +45,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | How is an advanced job different from a multi-metric job? | Both can have several detectors. The multi-metric wizard applies one split field to every detector the same way, while the advanced wizard sets `by`, `over` and `partition` per detector. | [01](01-job-design/#job-types-and-wizards) |
 | How do `partition`, `by` and `over` differ? | `partition` gives each value a completely separate baseline, `by` compares each value with its own history, and `over` compares each entity with the population’s typical behavior learned over time. | [01](01-job-design/#partition-by-over) |
 | What are bucket, record and influencer scores? | A bucket score summarizes the whole job for that time period, a record score is the anomaly for one detector and entity, and an influencer score is an entity's contribution across detectors. All three range from 0 to 100. | [04](04-reading-results/) |
-| Was yesterday’s response a mistake if the score is lower today? | Match the job, detector, time and entity. Check the score and rule settings saved at the time. If those records are missing, leave the decision open. | [04](04-reading-results/) |
+| Was yesterday’s response a mistake if the score is lower today? | Find the score and threshold at evaluation time for the same job and bucket. Defer reclassification if you have only the initial and current scores. | [04](04-reading-results/) |
 | What if noise gets mixed in? | Sort out the cause first. Leaving data out in the datafeed query, removing only results with a custom rule, and keeping values out of model training are different fixes. | [05](05-noise-and-exceptions/) |
 | Can I add exceptions while a job is running? | Changing a custom rule on an open job leaves existing results in place. Clone the job and replay the same interval to compare. | [05](05-noise-and-exceptions/) |
 | When should I turn on alerts? | After the training period, once a run on historical data shows that the job catches known incidents and that the alert volume is manageable. | [06](06-operations/#validate-before-turning-on-alerts) |

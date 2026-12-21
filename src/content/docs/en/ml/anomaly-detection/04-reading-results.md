@@ -1,20 +1,20 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: 55ace696f0151353da0f17aea6f47b8286cfbc03
+translatedFrom: 17d564e877bbe10d46ad1cbc438155fe7d180c2a
 sidebar:
   label: 04. Reading the results
   order: 4
 ---
 
-The anomaly score you saw on call last night is lower this morning. Should you mark yesterday’s alert as a false positive? Decide what evidence you would need to reconstruct the decision.
+The anomaly score you saw on call last night is lower this morning. Should you mark the alert as a false positive? Start by checking which score the rule evaluated.
 
 :::note[Scope]
-Scope covers Elasticsearch and Kibana 9.x as documented on December 21, 2026. The [lab](../08-hands-on-lab/) screenshots are from Elastic Cloud Hosted (ECH) 9.5.5. The [ES|QL query](#querying-results-with-esql) ran on ECH 9.6.0.
+We checked the Elasticsearch and Kibana 9.x documentation on December 22, 2026. The [lab](../08-hands-on-lab/) screenshots are from Elastic Cloud Hosted (ECH) 9.5.5. The [ES|QL query](#querying-results-with-esql) ran on ECH 9.6.0.
 
-December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/repeat-96)
 
-The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Replaying a saved score does not exercise the job that generates it. (December 21, 2026)
+The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Replaying a saved score does not exercise the job that generates it. (December 22, 2026)
 :::
 
 [Key takeaway](#key-takeaway)
@@ -23,9 +23,9 @@ The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Host
 
 | Result | Meaning | Mainly used for |
 | --- | --- | --- |
-| Bucket `anomaly_score` | A statistical, normalized summary of how unusual the records in that bucket are. With several detectors, all of them are combined into one value. | Overall summary and alerting. It tells you "the system was unusual at 16:05". |
-| `record_score` | How unusual one detector and one entity are, on a scale of 0 to 100. Stored with `detector_index`, `actual` and `typical`. | Seeing which detector caught what, and by how much it deviated |
-| `influencer_score` | How much an entity contributed to the anomaly. Not tied to a particular detector. | Choose which entity to investigate across detectors. Check request logs to establish what caused the incident. |
+| Bucket `anomaly_score` | A summary score for one time interval (bucket) in a job, even if the job has several detectors | Find the time of an anomaly |
+| `record_score` | A score from 0 to 100 for an individual anomaly. Use `detector_index` to identify the detector. | Compare `actual` (observed) with `typical` (expected) |
+| `influencer_score` | How much a value such as an IP address or response code contributed to the anomaly | Pick candidates to investigate across detectors |
 
 In Kibana Anomaly Explorer, the timeline uses bucket scores, the influencer swim lanes and Top influencers use influencer scores, and the Anomalies table uses record scores.
 That is why the numbers for the same moment can differ slightly from one panel to another.
@@ -35,7 +35,7 @@ The result’s `timestamp` marks the [start of the bucket](https://www.elastic.c
 ![Anomaly Explorer. Top influencers by clientip and response.keyword on the left, and the Overall and per-client-IP swim lanes on the right.](../../../../../assets/ml-ad/explorer-overview.jpg)
 
 The screenshot shows a job from the [lab](../08-hands-on-lab/). In Top influencers on the left, one client IP (99) and response code 404 (98) stand out, and in the swim lanes on the right, that IP turns red in only one time slot.
-The Overall lane tells you when, and the influencers tell you who.
+Use Overall to narrow down the time window and the influencers to pick an IP address or response code to investigate.
 
 :::tip[Choosing what to investigate]
 A bucket score summarizes the whole time slot, so it cannot tell you who. To pick candidate causes, look at the influencer results for that bucket, sorted by `influencer_score`.
@@ -45,25 +45,25 @@ An IP address that appears in several jobs might belong to a shared proxy. Check
 
 ## How scores are set
 
-The model first calculates the probability of the observed value, and the lower the probability, the higher the score.
-A score is not absolute. It is a relative position among the anomalies the job has seen so far, and a score near 100 means the largest anomaly seen so far.
+The model estimates the probability of the observed value in the bucket. That probability is one input to the [score calculation](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-explain).
+A score near 100 places the anomaly among the most unusual observations in this job so far. The score alone cannot tell you how much harm an incident caused.
 
-Three factors shape the initial score.
+Three factors can affect a record’s initial score.
 
 | Factor | What it does |
 | --- | --- |
 | Single bucket impact | How the probability of this bucket’s value affects the score. This factor often dominates a brief spike or dip. |
-| multi-bucket impact | Looks at the current bucket together with the previous 11, 12 buckets in all. The score can be high even when the current value is within the normal range, if the preceding stretch was unusual. Kibana shows these with a `+` instead of a dot. |
-| anomaly characteristics impact | Compares the length and size of the anomaly with past averages. By default, long-lasting anomalies score higher than short spikes, because short anomalies are often data errors. |
+| Multi-bucket impact | Combines the current bucket with the preceding 11. An unusual stretch can have a strong effect even if the current value falls within the expected range. Kibana shows a `+` in place of a dot when this effect clearly outweighs the single-bucket impact. |
+| Anomaly characteristics impact | Compares duration and magnitude with historical averages. By default, longer anomalies tend to score higher than brief spikes. |
 
 ![Diagram of a time series moving within its model bounds, with a one-bucket spike and a long-lasting anomaly](../../../../../assets/ml-ad/spike-vs-sustained.png)
 
-Two factors lower the score:
+Two other factors can reduce a score.
 
-- **High variance**: The score can drop during a period of high variability, for example when a batch job runs every night at midnight.
+- **High variance**. A large deviation may be less unusual during a period of high variability, such as a nightly batch run.
 - **Incomplete bucket**. Fewer samples than expected can lower the score. Check arrival times to distinguish a delay from a drop in traffic.
 
-These factors are shown in the `anomaly_score_explanation` field of record results, and in Anomaly explanation when you expand a row in the Kibana Anomalies table.
+Check `anomaly_score_explanation` in the [records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) or expand a row in Kibana’s Anomalies table and open Anomaly explanation.
 
 | Field | Contents |
 | --- | --- |
@@ -82,11 +82,13 @@ The screenshot shows 101 responses with status 404 against a typical value of 1.
 [Renormalization](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-explain) adjusts earlier scores as new data arrives. A larger anomaly can lower earlier scores. `renormalization_window_days` controls how far back the adjustment can reach.
 In a [record](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records), `initial_record_score` is the first score and `record_score` is the score at query time. For buckets, compare `initial_anomaly_score` with `anomaly_score`.
 
-Match the job ID, result type, bucket start, detector index and entity where applicable. If the [rule](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) included interim results, an anomaly can disappear once the bucket closes. The first score alone cannot reconstruct what the rule saw. Keep the threshold and score at evaluation time.
+Check whether the [rule](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) evaluated a bucket, record or influencer. Match the job ID and bucket start. For a record, also match the detector index and entity where applicable. If the rule included interim results, an anomaly can disappear once the bucket closes.
+
+The bucket start can differ from the time the rule ran. Without the threshold and score at evaluation time, the initial score alone cannot reconstruct the decision.
 
 **Recounting the same 12 records**
 
-The counts come from [two archived ECH 9.6.0 runs](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json) with 4,032 synthetic latency values including a [15-minute spike](../02-bucket-span-and-data/). The [job](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/console.py) used `high_mean` on `latency_ms` in five-minute buckets. The comparison uses finalized results in chronological order for December 16, 2026, from 18:00 UTC up to but excluding 19:00.
+The counts come from [two archived ECH 9.6.0 runs](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/repeat-96/ech-ml.json) with 4,032 synthetic latency values including a [15-minute spike](../02-bucket-span-and-data/). The [job](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/repeat-96/console.py) used `high_mean` on `latency_ms` in five-minute buckets. The comparison uses finalized results in chronological order for December 16, 2026, from 18:00 UTC up to but excluding 19:00.
 At 18:00, 18:05 and 18:10 the observed values were 200, 207 and 203 ms. In both runs all three scores started at 90.65 and ended at 94.89, 94.89 and 85.03. Two went up. Scores are shown to two decimal places.
 
 Using unrounded scores, 3 of 12 records initially scored at least 90 and 2 of 12 still did at the end. At a cutoff of 75 the count stayed at 3 of 12. Counts differed by zero between runs. The records do not show how many notifications were sent or delivered. [Key takeaway](#key-takeaway)
@@ -119,9 +121,9 @@ For jobs with multiple detectors, the [Anomalies table](https://www.elastic.co/d
 
 ![The Anomalies table for a job with three detectors. The Detector column shows each detector_description, so it is clear which detector caught each anomaly.](../../../../../assets/ml-ad/explorer-anomalies.jpg)
 
-The Detector column shows the `detector_description` written for each detector. The descriptions in the screenshot are in Korean: URL variety per client IP, requests per response code, and overall request drop. Without a description, only the function and field names appear there, which gets hard to read as the number of detectors grows.
+The Detector column in this screenshot shows the `detector_description` for each of the three detectors. The Korean labels refer to URL variety per client IP, requests per response code and a drop in total requests.
 
-In the API, tell detectors apart by `detector_index` in the record results. `detector_index` is numbered from 0 in the order the detectors appear in `analysis_config`.
+Match the record’s `detector_index` to the detectors in the job configuration. The index alone cannot identify a detector across jobs.
 
 ## Where to look in Kibana
 
@@ -160,13 +162,17 @@ In the [lab](../08-hands-on-lab/), this query groups current scores for finalize
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Review the original evidence before questioning yesterday’s response to a score that fell today.**
+**Keep the original alert classification if the only new evidence is a lower score.**
 
-A larger anomaly can change earlier scores. Save the score at investigation time and compare it with the actual and typical values for that bucket during review.
+In the synthetic test, the 18:10 UTC record went from 90.65 initially to 85.03 at the end. That changes the outcome at a cutoff of 90. Both scores still exceed 75.
+
+On call, match the result to the same job and bucket. Compare the score and threshold at evaluation time, then check the actual and typical values. Defer reclassification if those records are missing. Revisit the decision if request logs and incident records establish a different cause.
 
 </aside>
 
-Compare the original score with the threshold before rounding. In [two isolated ES|QL runs](https://github.com/Munsik/engineering-notes/tree/aac508b961f4e1673109a7521703c801519f170a/labs/editorial-103/handoff) on Elasticsearch 9.6.0, just one of two synthetic scores (89.996 and 90) met a cutoff of 90. Both qualified after rounding to two decimals. We set aside one interim result and one missing score. We tested only the reporting query.
+Compare unrounded scores with the threshold. Round only for display. In [two isolated ES|QL runs](https://github.com/Munsik/engineering-notes/tree/aac508b961f4e1673109a7521703c801519f170a/labs/editorial-103/handoff) on Elasticsearch 9.6.0, just one of two synthetic scores (89.996 and 90) met a cutoff of 90. Both qualified after rounding to two decimals. We set aside one interim result and one missing score. We tested only the reporting query.
+
+If the count stays the same, do the same records qualify? Of [five separate synthetic records](https://github.com/Munsik/engineering-notes/tree/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/editorial-103/means-and-scores), we set aside one without a current score and one interim result. The remaining scores changed from 90 to 89 for `a` and from 88 to 90 for `b`, while `c` stayed at 92. In both searches on Elasticsearch 9.6.0 Basic, two records scored at least 90, but the pair changed from `a` and `c` to `b` and `c`. We queried stored values without running a model or an alerting rule.
 
 | Decision | Guide |
 | --- | --- |
