@@ -43,8 +43,22 @@ const items = [
       'Can vector search find a paper that keyword search missed?',
     ),
     koEn(
-      'SciFact 800번 질문에서 벡터 검색 2위였던 논문이 두 결과를 합치자 20위로 밀렸습니다. 재정렬하면 몇 위가 될까요?',
+      'SciFact 800번 질문에서 벡터 검색 2위였던 논문이 두 결과를 합치자 20위로 밀렸습니다. Rerank하면 몇 위가 될까요?',
       'For SciFact query 800, a paper ranked second in vector search and twentieth in hybrid search. See where it lands after reranking.',
+    ),
+  ),
+  lab(
+    'myths',
+    search,
+    'myths/',
+    [retrieval, metrics],
+    koEn(
+      '검색의 흔한 오해 15가지, 먼저 판단하고 측정 결과로 확인하기',
+      'Fifteen search myths: call it, then check the data',
+    ),
+    koEn(
+      'Reranking 후보 수, 하이브리드 검색, int8 벡터, kNN 필터, 한국어 RAG에서 흔한 오해를 고르고 맞다·아니다·조건에 따라 다르다 중 하나를 먼저 고르세요. 판정마다 조건을 바꿔 볼 수 있는 측정 결과 차트와 원래 실험 링크가 있습니다.',
+      'Pick a claim about reranking depth, hybrid fusion, int8 vectors, kNN filters or Korean RAG and call it true, false or it depends. Each verdict comes with a recorded chart you can switch and a link to the original lab.',
     ),
   ),
   lab(
@@ -52,7 +66,7 @@ const items = [
     search,
     'reranking.html?id=800&window=30',
     [metrics, evaluation],
-    koEn('재정렬할 후보를 늘리면 항상 도움이 될까요?', 'Does reranking more papers always help?'),
+    koEn('Rerank할 후보를 늘리면 항상 도움이 될까요?', 'Does reranking more papers always help?'),
     koEn(
       'SciFact 질문 300개에서 상위 30편과 50편을 비교합니다. BM25가 놓친 36건은 검색 지표 글의 업무용 질문 36개와 다른 표본입니다.',
       'Compare 30 and 50 candidates across 300 SciFact queries. The 36 BM25 misses are unrelated to the 36 workplace questions in the metrics article.',
@@ -76,7 +90,7 @@ const items = [
     [retrieval],
     koEn('내 검색어로 네 가지 결과 비교하기', 'Compare four rankings for your own query'),
     koEn(
-      '영어로 검색한 뒤 재정렬을 실행하세요. 처음에는 모델을 내려받습니다. 검색은 브라우저에서 실행되며 Elasticsearch에 연결하지 않습니다.',
+      '영어로 검색한 뒤 reranking을 실행하세요. 처음에는 모델을 내려받습니다. 검색은 브라우저에서 실행되며 Elasticsearch에 연결하지 않습니다.',
       'Enter a query in English and run the reranker. The first search downloads models. Inference runs in your browser without an Elasticsearch connection.',
     ),
     koEn('브라우저에서 실행', 'Live in your browser'),
@@ -99,7 +113,7 @@ const items = [
     ['search/08-model-dependency'],
     koEn('벡터를 압축해도 같은 논문을 찾을까요?', 'Which papers survive vector compression?'),
     koEn(
-      '정확 검색과 int8 검색의 상위 10편을 비교합니다. 두 목록의 일치율과 질문에 대한 관련성을 구분해 보세요.',
+      'Exact kNN과 int8 검색의 상위 10편을 비교합니다. 두 목록의 일치율과 질문에 대한 관련성을 구분해 보세요.',
       'Compare the top ten results from exact and int8 search. Overlap tells you how similar the lists are, not how relevant the papers are.',
     ),
   ),
@@ -450,6 +464,25 @@ const items = [
   },
 ];
 
+
+// Myth board items (engineering-mythbusters docs/myths/content.js) linked from the article they come from.
+const myths = [
+  ['rerank-depth', 'search/12-context-metrics', koEn("Reranking 후보는 많을수록 결과가 좋아진다", "Reranking more candidates always gives better results")],
+  ['rerank-all', 'search/12-context-metrics', koEn("Reranking은 모든 질문에 적용해야 효과가 난다", "Reranking only pays off if you apply it to every query")],
+  ['rerank-rescue', 'search/06-retrieval-layer', koEn("Reranker를 붙이면 키워드 검색이 놓친 문서도 찾아 준다", "A reranker can find documents that keyword search missed")],
+  ['hybrid-best', 'search/06-retrieval-layer', koEn("하이브리드 검색은 키워드와 벡터 중 더 나은 쪽만큼은 해낸다", "Hybrid search is at least as good as the better of keyword and vector search")],
+  ['basic-hybrid', 'search/06-retrieval-layer', koEn("Basic 라이선스에서는 하이브리드 검색을 할 수 없다", "Hybrid search does not work on a Basic license")],
+  ['linear-vs-rrf', 'search/06-retrieval-layer', koEn("하이브리드 검색에서는 Linear가 RRF보다 낫다", "Linear fusion beats RRF")],
+  ['deadline', 'search/07-context-assembly', koEn("평균 점수가 가장 높은 검색 방식을 고르면 된다", "Just pick the search method with the best average score")],
+  ['int8-quality', 'search/08-model-dependency', koEn("벡터를 int8로 압축해도 검색 결과는 거의 같다", "Compressing vectors to int8 barely changes the results")],
+  ['int8-disk', 'search/08-model-dependency', koEn("int8로 압축하면 벡터 디스크 사용량이 4분의 1로 줄어든다", "int8 quantization cuts vector disk usage to a quarter")],
+  ['bigger-model', 'search/08-model-dependency', koEn("큰 임베딩 모델이 항상 맞는 안내문을 먼저 찾는다", "A larger embedding model always finds the right article first")],
+  ['post-filter', 'search/02-query-dsl', koEn("벡터 검색을 먼저 하고 나중에 필터를 걸어도 결과는 같다", "Filtering after a vector search gives the same results")],
+  ['nori-enough', 'search/04-korean-analysis', koEn("짧은 한국어 문의는 Nori 키워드 검색만으로 충분하다", "Short Korean questions only need Nori keyword search")],
+  ['no-space', 'search/04-korean-analysis', koEn("띄어쓰기를 빼고 입력하면 Nori 검색 결과가 무너진다", "Korean keyword search breaks when users skip spaces")],
+  ['retry', 'search/10-rag-evaluation', koEn("답을 못 찾았을 때 다시 검색하게 하면 더 많은 문의를 해결한다", "Letting the model search again when it finds nothing solves more tickets")],
+];
+
 export const paths = [
   [koEn('검색 결과가 기대와 달라요', 'My search results look wrong'), 'hybrid-search', 'search-lab'],
   [
@@ -465,6 +498,7 @@ export const paths = [
 ];
 
 const changes = [
+  ['2026-12-21', 'myths', koEn('검색에서 흔한 오해 15가지를 직접 판단하고 확인하는 실험실', 'Check 15 search myths by making a call first')],
   ['2026-12-19', 'control-placement', koEn('반출 승인 재검사 위치 비교', 'Compare approval checks across export routes')],
   [
     '2026-12-18',
@@ -536,5 +570,10 @@ export function catalog(locale, base) {
     }
     return { selected, moreLabs: matches.filter((a) => a.kind === 'experiments').length > 1 };
   }
-  return { root, assets, activity, routes, recommendations };
+  function mythLinks(id) {
+    return myths
+      .filter(([, article]) => article === id)
+      .map(([key, , title]) => ({ title: title[locale], link: `${myth}myths/?lang=${locale}&myth=${key}` }));
+  }
+  return { root, assets, activity, routes, recommendations, mythLinks };
 }

@@ -4,13 +4,19 @@ import { toLocale } from '../lib/i18n.mjs';
 const { id } = Astro.props;
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const en = locale==='en';
-const { root, recommendations } = catalog(locale, import.meta.env.BASE_URL);
+const { root, recommendations, mythLinks } = catalog(locale, import.meta.env.BASE_URL);
 const { selected, moreLabs } = recommendations(id);
+const claims = mythLinks(id);
 ---
 {selected.length>0 && <nav class="practice not-content" data-practice tabindex="-1" id="practice" aria-label={en?'Hands-on resources':'직접 해보기'} data-pagefind-ignore>
   <strong>{en?'Try it yourself':'직접 해보기'}</strong>
   {selected.map(a=><a href={a.link}><small>{sections[a.kind][locale]}</small><span>{a.title} →</span></a>)}
   {moreLabs && <a class="all" href={root+'experiments/'}>{en?'Browse all experiments':'전체 실험 보기'} →</a>}
+</nav>}
+{claims.length>0 && <nav class="practice myths not-content" data-myths aria-label={en?'Common myths on this topic':'이 글과 관련된 흔한 오해'} data-pagefind-ignore>
+  <strong>{en?'Common myths on this topic':'이 글과 관련된 흔한 오해'}</strong>
+  <p>{en?'Make a call on each claim, then check it against the recorded results.':'맞는지 먼저 판단한 뒤 측정 결과로 확인할 수 있습니다.'}</p>
+  {claims.map(c=><a href={c.link}><span>{c.title} →</span></a>)}
 </nav>}
 <style>
   .practice{scroll-margin-top:calc(var(--sl-nav-height) + 4rem);display:grid;background:var(--sl-color-gray-6);border-radius:.65rem;padding:.8rem 1rem;margin-top:2rem}
@@ -18,5 +24,7 @@ const { selected, moreLabs } = recommendations(id);
   a{display:flex;gap:.7rem;padding:.55rem 0;min-height:44px;align-items:center;text-underline-offset:.2em}
   small{color:var(--sl-color-gray-2);min-width:5rem;flex:none}
   .all{font-size:.9rem}
+  .myths{margin-top:1rem}
+  .myths p{margin:.1rem 0 .2rem;color:var(--sl-color-gray-2);font-size:.9rem}
   @media(width<35rem){a:not(.all){display:grid;gap:.15rem}}
 </style>
