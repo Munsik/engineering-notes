@@ -42,7 +42,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 
 | 질문 | 짧은 답 | 자세히 |
 | --- | --- | --- |
-| KQL로 만든 조건을 ES\|QL로 옮겼더니 건수가 줄었다 | ES\|QL의 `==`와 `LIKE`는 `text` 필드를 `keyword`처럼 다룹니다. 단어 검색이면 `MATCH`로 찾은 ID와 대조하세요. | [01](01-query-languages/#실측-같은-조건을-언어별로-쓰기), [03](03-esql/#text-필드에서-생기는-차이) |
+| KQL로 만든 조건을 ES\|QL로 옮겼더니 건수가 줄었다 | ES\|QL의 `==`와 `LIKE`는 `text` 필드를 `keyword`처럼 다룹니다. 단어 검색이면 `MATCH`로 찾은 ID와 대조하세요. 태그가 여러 개면 값을 펼치기 전후의 ID도 비교하세요. | [01](01-query-languages/#실측-같은-조건을-언어별로-쓰기), [03](03-esql/#text-필드에서-생기는-차이) |
 | `filter`와 `should`를 같이 썼는데 `should`가 무시된다 | `must`나 `filter`가 있으면 `minimum_should_match` 기본값이 0입니다. 조건으로 쓰려면 1을 명시합니다. | [02](02-query-dsl/#should와-minimum_should_match) |
 | 점수가 필요 없는 조건은 어디에 두나 | `filter`에 두면 점수를 계산하지 않습니다. 캐시 사용 여부는 쿼리 종류와 사용 이력, 세그먼트 크기 등에 따라 달라집니다. | [02](02-query-dsl/#query-context와-filter-context) |
 | mapping을 정하지 않고 넣으면 무엇이 문제인가 | 기본 동적 매핑에서는 날짜 등으로 인식되지 않은 문자열에 `text`와 `.keyword`가 생길 수 있습니다. 정확한 값으로 찾을 필드의 매핑과 색인된 값을 확인하세요. | [02](02-query-dsl/#mapping이-검색을-바꾸는-지점) |

@@ -49,7 +49,7 @@ sizing을 하거나 비용 압박이 왔을 때 가장 먼저 부딪히는 질�
 | logsdb에서는 필드 한도 오류가 안 나는데 괜찮은가 | `ignore_dynamic_beyond_limit`이 켜져 있으면 한도를 넘은 동적 필드가 매핑되지 않을 수 있습니다. `_ignored`와 실제 검색 결과를 함께 확인하세요. | [06](06-mappings-and-fields/#한도를-넘으면-생기는-일) |
 | metrics에도 fingerprint로 중복을 막아야 하나 | 9.6.0에서 같은 시계열과 시각에 재전송해도 값을 바꿔도 409였습니다. 원본 기기와 저장된 값을 대조하세요. 임의의 `_id`는 400이었습니다. | [07](07-time-series/#중복과-문서-id) |
 | 수집기가 멈췄다가 밀린 metrics를 보내면 | 쓰기 가능 시간과 `failure_store`를 확인하세요. 실패 저장소로 간 201도 있습니다. 9.5부터 과거 인덱스 자동 생성을 켜도 보존 정책 등의 제한이 있습니다. | [07](07-time-series/#쓰기-허용-시간-범위) |
-| 탐지 rule이 frozen 데이터를 조회하지 않게 하려면 | `_tier` 조건이나 `securitySolution:excludedDataTiersForRuleExecution`으로 frozen을 뺍니다. | [05](05-tiers-and-retention/#frozen-데이터를-조회하는-query와-rule) |
+| 탐지 rule이 frozen 데이터를 조회하지 않게 하려면 | 필수 조회 기간을 먼저 확인하세요. 공간별 설정 `securitySolution:excludedDataTiersForRuleExecution`은 머신 러닝 룰에 적용되지 않습니다. | [05](05-tiers-and-retention/#frozen-데이터를-조회하는-query와-rule) |
 
 ## 읽는 순서
 
