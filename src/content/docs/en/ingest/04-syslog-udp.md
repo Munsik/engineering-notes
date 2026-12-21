@@ -1,7 +1,7 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: ea73d3350584e8010d918499ae0b8fd7056bea82
+translatedFrom: 192702b2e0c41ec0ee50984d92bd747298cf2ef3
 sidebar:
   label: 04. UDP syslog
   order: 4
@@ -112,10 +112,12 @@ net.core.netdev_max_backlog = 50000
 ```
 
 ```yaml
-# Custom UDP Logs advanced settings
+# Example package variables for Custom UDP Logs 2.5.1
 read_buffer_size: 32MiB
 max_message_size: 64KiB
 ```
+
+The System integration’s syslog input may expose different options. Verify the generated input configuration for your policy before using these variables.
 
 [Linux doubles SO_RCVBUF](https://man7.org/linux/man-pages/man7/socket.7.html) to allow for bookkeeping. Only part of the reported size holds payload data. If the queue keeps growing after a buffer increase, compare the arrival rate with the drain rate.
 
@@ -211,7 +213,7 @@ We sent 256-byte UDP datagrams in groups of ten over a local bridge for eight se
 | Filebeat → LS × 2 → ES | 24.53% | 16.45% |
 | LS × 2 → 1 | 39.81% | 21.78% |
 
-At a target of 8,000 EPS with one Logstash instance stopped, 25,480 of 64,000 IDs were missing on the first run and 13,937 on the second. Using the original counts, the difference was (25,480 − 13,937) ÷ 64,000 × 100 = 18.0359375 percentage points, or 18.04 rounded to two decimal places. Sender errors and sampled `system_packet_drops` stayed at zero. These two readings cannot locate the loss. The short runs on a shared VM cannot establish product capacity.
+At a target of 8,000 EPS with one Logstash instance stopped, 25,480 of 64,000 IDs were missing on the first run and 13,937 on the second. Using the original counts, the difference was (25,480 − 13,937) ÷ 64,000 × 100 = 18.0359375 percentage points, or 18.04 rounded to two decimal places. Sender errors and sampled `system_packet_drops` stayed at zero. This trial did not record drops on the receiving socket. How many of the missing IDs were lost at that socket remains unknown. The short runs on a shared VM cannot establish product capacity.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
@@ -232,7 +234,7 @@ In all eight trials, socket drops and kernel receive buffer errors each matched 
 
 The spread at 64 KiB was 27,128 missing IDs. Raising the buffer to 256 KiB cut loss on the first run but increased it on the second. We located the drops at the receiving socket. We could not separate downstream delays from shared VM effects. Observe queue pressure and the socket together under a longer sustained load before choosing a buffer.
 
-In a [separate socket test](https://github.com/Munsik/engineering-notes/tree/7718abae8c1f2081a7f6dd7d3ae8150034641787/labs/editorial-103/udp-and-cutover), the sender sent 64 UDP datagrams of 512 bytes each before the receiver began reading. In both runs the receiver read 7 with an effective buffer of 8,192 bytes and all 64 with 425,984 bytes. The deliberate delay on loopback limits what this tells us about sizing production buffers.
+In a [separate socket test](https://github.com/Munsik/engineering-notes/tree/7718abae8c1f2081a7f6dd7d3ae8150034641787/labs/editorial-103/udp-and-cutover), the sender sent 64 UDP datagrams of 512 bytes each before the receiver began reading. In both runs the receiver read 7 with an effective buffer of 8,192 bytes and all 64 with 425,984 bytes. The earlier loopback test sent four-byte messages. Keep those results separate. Neither burst establishes a production buffer size.
 
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [UDP × 8](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled/results) · [Key takeaway](#key-takeaway)
 
@@ -241,7 +243,7 @@ In a [separate socket test](https://github.com/Munsik/engineering-notes/tree/771
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Without sender records, leave the end-to-end UDP loss rate unverified.**
+**If you have only receiver counts, report the end-to-end UDP loss rate as unknown.**
 
 Have the ingest operator compare sent IDs with distinct stored IDs for the same interval. Record missing IDs and extra copies separately. In the second stop trial with socket instrumentation, the socket dropped 12,294 of 64,000 datagrams even though the input drop metric read zero. If socket drops and missing IDs differ, defer buffer changes and check each stage of the path. Even if they match, change only the buffer and repeat the test at the same load. Look for a consistent reduction in missing IDs before rolling out the change.
 
