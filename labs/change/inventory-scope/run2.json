@@ -1,0 +1,94 @@
+[
+  {
+    "reference": {
+      "A": "9.5.4",
+      "B": "9.5.4",
+      "C": "9.5.5"
+    },
+    "response": {
+      "total": 3,
+      "items": [
+        {
+          "id": "A",
+          "local_metadata": {
+            "elastic": {
+              "agent": {
+                "version": "9.5.4"
+              }
+            }
+          }
+        },
+        {
+          "id": "B",
+          "local_metadata": {
+            "elastic": {
+              "agent": {
+                "version": "9.5.4"
+              }
+            }
+          }
+        },
+        {
+          "id": "C",
+          "local_metadata": {
+            "elastic": {
+              "agent": {
+                "version": "9.5.5"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "output": "- 9.5.4: 2대\n- 9.5.5: 1대\n",
+    "exit": 0,
+    "version_matches": 3,
+    "id_version_matches": 3
+  },
+  {
+    "reference": {
+      "A": "9.5.4",
+      "B": "9.5.4",
+      "C": "9.5.5"
+    },
+    "response": {
+      "total": 3,
+      "items": [
+        {
+          "id": "A",
+          "local_metadata": {
+            "elastic": {
+              "agent": {
+                "version": "9.5.5"
+              }
+            }
+          }
+        },
+        {
+          "id": "B",
+          "local_metadata": {
+            "elastic": {
+              "agent": {
+                "version": "9.5.4"
+              }
+            }
+          }
+        },
+        {
+          "id": "C",
+          "local_metadata": {
+            "elastic": {
+              "agent": {
+                "version": "9.5.4"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "output": "- 9.5.4: 2대\n- 9.5.5: 1대\n",
+    "exit": 0,
+    "version_matches": 3,
+    "id_version_matches": 1
+  }
+]
