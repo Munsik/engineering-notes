@@ -125,7 +125,7 @@ The earlier 9.5.5 run used a 99% merge high watermark at 96% disk usage. Local 9
 
 On Basic, TSDS exceeded standard in run two. In the Trial pilot, standard measured immediately after the merge ranged from 59.4 to 6.9. The cause remains unresolved. Treat these as historical readings. For sizing, use the file-verified measurements below and repeat with your dimension distribution.
 
-In a separate Trial test aligned to five-minute boundaries, 72,000 inputs produced 2,400 documents both times. Storage fell from 1,776,768 / 2,825,290 bytes to 158,376 each time in 0.4 / 0.2 seconds. Twelve buckets per host give 2,400 documents. The earlier 2,600 average 13 per host. The first source timestamp was not recorded, so alignment alone cannot explain the difference conclusively.
+In a separate Trial test aligned to five-minute boundaries, 72,000 inputs produced 2,400 documents both times. Storage fell from 1,776,768 / 2,825,290 bytes to 158,376 each time in 0.4 / 0.2 seconds. With 200 hosts and 12 buckets per host, we expected 2,400 documents. The earlier 2,600 documents averaged 13 buckets per host. The first source timestamp was not recorded, so alignment alone cannot explain the difference conclusively.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/storage.json) · [dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/dataenv.json) · [pilot-storage.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-storage.json)
 
