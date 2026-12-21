@@ -16,7 +16,7 @@ sidebar:
 - Kibana Classic Alerting 기준입니다. 2026년 12월 21일에 데이터 누락, 룰 실행, 커넥터 조건을 공식 문서와 대조했습니다. 9.6에서 정식 출시된 Universal Alerting으로 옮기는 절차는 [02](../02-universal-alerting/)에 있습니다.
 - Elastic Cloud Hosted 9.5.5에서 합성 입력으로 시험했습니다. 시작은 07:17:31 UTC입니다. T+는 시작 후 경과한 분을 나타내며, 캡처 화면은 KST입니다.
 - 실험 코드와 결과는 [`labs/detection/trustworthy-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/trustworthy-alerting)에 있습니다.
-- Elastic Security 탐지 룰은 검증 대상에서 제외했습니다. 운영 환경에서는 [룰 유형](https://www.elastic.co/docs/api/kibana/operation/operation-getruletypes)과 [커넥터 유형](https://www.elastic.co/docs/api/kibana/operation/operation-get-actions-connector-types)별로 `minimum_license_required`와 `enabled_in_license`를 확인하세요. Index와 Webhook은 [ECH 구독표](https://www.elastic.co/subscriptions/cloud)에서 별도 항목입니다.
+- Elastic Security 탐지 룰은 검증 대상에서 제외했습니다. 운영 환경에서는 [룰 유형](https://www.elastic.co/docs/api/kibana/operation/operation-getruletypes)과 [커넥터 유형](https://www.elastic.co/docs/api/kibana/operation/operation-get-actions-connector-types)별로 `minimum_license_required`와 `enabled_in_license`를 확인하세요. [ECH 구독표](https://www.elastic.co/subscriptions/cloud)에서 Index는 Standard부터, Webhook은 Gold부터 표시됩니다. 실제 계약에서 사용할 수 있는지는 위 API로 확인하세요.
 - 로컬 Kibana 9.6.0 환경에서 연속 조건에 따른 최초 경보 지연도 두 차례 확인했습니다.
 :::
 
@@ -286,9 +286,11 @@ FROM .kibana-event-log-*
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**통지가 빠지면 마지막으로 확인한 기록을 기준으로 다음 조사 담당자를 정하세요.**
+**통지가 오지 않으면 해당 사건에서 마지막으로 확인한 단계부터 조사를 시작하세요.**
 
-실험에서 룰 실행 성공 34건과 Webhook 실패 6건이 함께 기록됐습니다. 실패 6건이 서로 다른 알림 6건을 뜻하는지는 알 수 없습니다. 수집 담당자는 해당 이벤트가 룰 실행 전에 검색됐는지 확인하세요. 실행 이력이 없으면 룰 담당자가 확인하고, 경보가 열렸지만 수신 기록이 없으면 통지 담당자가 발송 이력을 대조하세요. 같은 사건의 수신을 확인하기 전까지 전달 성공 판정은 보류하세요.
+지금 검색되는 이벤트라도 룰이 실행될 때는 보이지 않았을 수 있습니다. 수집 담당자는 검색 가능 시각을 실행 시각과 대조하세요. 실행 이력이 없으면 룰 담당자가, 경보가 열렸지만 수신 기록이 없으면 통지 담당자가 다음 단계를 확인합니다.
+
+실험에서 룰 실행은 34번 성공했고 Webhook 호출은 6번 실패했습니다. 같은 통지를 여러 번 시도했는지 알 수 없어 누락된 통지 수는 미확인입니다. 해당 사건의 수신 기록이 있어야 전달 성공으로 판정할 수 있습니다.
 
 </aside>
 
