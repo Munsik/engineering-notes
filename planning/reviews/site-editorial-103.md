@@ -93,7 +93,7 @@
 | [한](../../src/content/docs/ingest/03-no-gap-ingest.md) · [영](../../src/content/docs/en/ingest/03-no-gap-ingest.md) | 다음 수집기를 멈추기 전에 송신 목록과 저장된 순번을 대조하세요. | Reconcile the sender manifest with stored sequences before stopping the next collector. |
 | [한](../../src/content/docs/ingest/04-syslog-udp.md) · [영](../../src/content/docs/en/ingest/04-syslog-udp.md) | UDP 수집량이 줄면 송신 기록부터 같은 시간대로 맞추세요. | Align sender records to the same window when UDP volume falls. |
 | [한](../../src/content/docs/ingest/05-count-reconciliation.md) · [영](../../src/content/docs/en/ingest/05-count-reconciliation.md) | 송신과 저장 건수가 같아도 순번을 대조하세요. | Reconcile sequence numbers even when sent and stored counts match. |
-| [한](../../src/content/docs/ingest/06-flow-dashboard.md) · [영](../../src/content/docs/en/ingest/06-flow-dashboard.md) | 입력과 처리량이 함께 떨어지면 증설 전에 송신량부터 확인하세요. | Check sender volume before adding collectors when input and throughput fall together. |
+| [한](../../src/content/docs/ingest/06-flow-dashboard.md) · [영](../../src/content/docs/en/ingest/06-flow-dashboard.md) | 수집기 입력과 처리량이 함께 줄었다면 증설을 결정하기 전에 송신량부터 확인하세요. | When collector input and throughput fall together, check sender volume first, before deciding whether to add collectors. |
 | [한](../../src/content/docs/ingest/07-collector-sizing.md) · [영](../../src/content/docs/en/ingest/07-collector-sizing.md) | 수집 비용을 비교할 때는 같은 건수를 처리하는 데 쓴 CPU 시간을 재세요. | Compare CPU time for equal event counts when sizing a collector. |
 | [한](../../src/content/docs/ingest/08-fleet-at-scale.md) · [영](../../src/content/docs/en/ingest/08-fleet-at-scale.md) | Fleet 정책은 소규모 그룹의 실제 수집량을 확인한 뒤 확대하세요. | Expand a Fleet rollout only after checking data volume from the pilot group. |
 

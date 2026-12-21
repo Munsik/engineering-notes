@@ -1,0 +1,26 @@
+source_id	method	digest	detail	url
+1008	github-tree	3630dbb056c8788adcd489761190acccc70a8190	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose
+464	sha256	16a8f1877391813a965b6e6eb1125429aeb174966609db95946fc57033d52e7b	13399 characters	https://www.elastic.co/docs/reference/logstash/tuning-logstash
+510	sha256	30fb678b146761edbc7f5f4a96031158b8d9bf6f48638e09d3913c28a6a24a1e	6342 characters	https://www.elastic.co/docs/solutions/observability/streams/streams
+344	sha256	6b25fa55d9da9153090eff92784b3fd0f9a89477d0972168a61ef2c4fd357b6a	9154 characters	https://www.elastic.co/docs/manage-data/ingest/streams/streams-map
+506	sha256	6e85253a8a34e2ab73af1cedf1f86f3af17d7c508c50595ab070fe649893776c	4817 characters	https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring
+270	sha256	6cc2de75dae00d475dee1bc297fac82831d2a5066db3d973ca2252aa8c188311	7995 characters	https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code
+430	sha256	58cdea6b2168979648298b75105fb136343b7c0d13191ff7fc2a55cb3e1aea9b	11342 characters	https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector
+486	sha256	08c3c6dd2686b1fb3bc5257630c10e847db215b9cc98c3290f8fd2d40025bf42	782 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase
+1368	sha256	dd2aa877ecb609c805fc4dfab7b751fe497591d928e61be94870078e494962b4	7153 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/where
+475	sha256	6a9aeb908d147ab5eb820c8149b0683a5f2055e715f57c03c705448732807883	9091 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by
+552	sha256	0516cb04114ff5892cb2c6142ec5b127309322f2c0673da6f7361fecedcf77a4	6242 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests
+1366	github-tree	8d7ec3cfccc6bc7de8f83f5c0b23eb6dea9de4bd	4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e	https://github.com/Munsik/engineering-notes/tree/4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e/labs/editorial-103/visibility
+423	sha256	11eefe07f216f77022d2932bd0f96b901fe17b36f3ffdadaca6bc2ced597a71e	3487 characters	https://www.elastic.co/docs/reference/fleet/alert-templates
+161	sha256	4f7193c35f43c44934c6eb980a24d980431fc19f4639cfd0965a924d5bf23dfa	9315 characters	https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards
+1010	github-tree	fd1814512b0272eb8e1ba2a3ebe4ef7ab0832c47	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/flow-dashboard
+476	sha256	75448ed0a8fa67566294b6664c0b9d726ca8ede7d970b8adabc6554e6d0db231	19053 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/ts
+1014	github-tree	d9ef08f2bb4ba114c609f997a0ab9a11705a3ae0	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks
+850	github-blob	08cbbe8405d0677f37a8dcbee46bf8ce417d1f72	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/counters.py
+860	github-blob	0eaa427e8ee180caf3dca27c5649f3b9f2aed6b2	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter1.json
+861	github-blob	25ce2911978fc75491521e4a990fedcb14811963	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/counter2.json
+358	sha256	68ff18350126741a60146b3cde846de60dd97dbd91f830e1a666d60936033c0b	4902 characters	https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+1017	github-tree	d708d689616a9f597851f6e0091022919e33b2de	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results
+442	sha256	adbcfbd48468e74d33c0c3f4dc6b7e38651132788d87b5c3d36288d8833b162f	18607 characters	https://www.elastic.co/docs/reference/fleet/monitor-elastic-agent
+460	sha256	b4eb7132026673116b9308c75ebeaeb87f9955921ad08ea385e730c65c91eb0c	3819 characters	https://www.elastic.co/docs/reference/logstash/monitoring-logstash

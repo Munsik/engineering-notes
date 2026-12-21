@@ -1,0 +1,34 @@
+source_id	method	digest	detail	url
+173	sha256	537ca9c5f17b59cbbad8c9d3b6be04bb04254b3b596ad33d1a5d4091fe867b33	20512 characters	https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings
+997	github-tree	bb593bc92734b329e09515640d5148f27e529e3d	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk
+211	sha256	59e5df6dcd8eea091a150fa265200187c9fc9f4e4043bd4d3ffee483c030874a	21055 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards
+209	sha256	ba296e032583970e2a5a277a1844a113a66ed81331c15330048750aa27a21ded	11068 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed
+373	sha256	5ec0cc6b773f4bf92846b97ca127e142416eae9ec0b34ec4ade3737cd2ee3a92	10004 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings
+1070	sha256	1851f3cd34b1e52773e6081f7d47f4b3fd02caa3d04e64cd15f32d5ee23d621c	1181 characters	https://www.elastic.co/docs/reference/elasticsearch/index-settings/total-shards-per-node
+548	sha256	938a882d58e30a9d7093b678eeb3c204168e26f552543b08e0397fcf617fba01	8564 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/increase-shard-limit
+1365	sha256	3355c897eb940c4163b2b40489c4dd708d0154e0667a5cb3b16a5eb2a71ea772	10598 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/data-stream-lifecycle-settings
+388	sha256	ef0be2ba037cc7f27c9186b1ffa35c7d24fe21767b6520ed84f7bc4418d5730d	3689 characters	https://www.elastic.co/docs/reference/elasticsearch/index-settings/translog
+811	github-blob	d5fbb25e81ea8e38226c50f238a7393e972612a7	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/run.py
+808	github-blob	7e30ab10ff4e666be7d3e16073fe6bda20886e88	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/A_bulk_shards.csv
+958	github-tree	f6385af1e7c894ac0639ad9981bf2e7a41a393a9	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/bulk
+961	github-tree	1d0afb399ad263c34a91bb807d5beb42b818c1bd	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/distribution
+962	github-tree	9749f787fedcd44b29be9fb516a78510ae2f1952	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/ech
+604	github-blob	6eecbd0950cae9ab307ab060f3c5c8111d175578	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/ech/crossover.json
+180	sha256	df3403365880ae30420ec1d833983f7086453f98a22fe3f57cd80c308500d861	10957 characters	https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents
+210	sha256	21b5defab666bac0ca7a8430e7ec0927494d84b690894853aecceb888f315f26	23527 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed
+378	sha256	5c458918d8e8cca232e7a700bfb1e50cbd17023f8d737006f4636f1c2a70092e	8087 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings
+121	sha256	bc90ce1e3b74c41f1c19c629535a8064e8606fca368cd899b7902bb600838daf	21608 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk
+1163	sha256	5287c5a26bc56ec9f7669a5edb4f48b0a8def69fdf9092ee0a019a9b9f480684	3277 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/indexing-pressure-settings
+1366	github-tree	8d7ec3cfccc6bc7de8f83f5c0b23eb6dea9de4bd	4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e	https://github.com/Munsik/engineering-notes/tree/4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e/labs/editorial-103/visibility
+1045	sha256	3d6d36e17d44d89d5852ef1291250e5697a19c2f5df1d917718b725c4efdbb23	6529 characters	https://www.elastic.co/docs/deploy-manage/security/limitations
+128	sha256	8fe9d221507627bd04990c4db904a4da7c661e0f9a43b68c8ac77b8afe515e49	15516 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-index
+809	github-blob	7ee778ac6c90e6c2bbf3b61acefea8f249575c70	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/B_multitenant.csv
+1367	sha256	ba5af374c7dff1c754284e3058999d4a89a707c094efc54d70c6928b74b51518	10584 characters	https://www.elastic.co/pricing/self-managed
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+234	sha256	d669f1145fae01a96aff06e4a9c71f637d2bba66752c66835538b19fce26b3bc	21936 characters	https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level
+547	sha256	87179aed15f000b5dce0dfa2032311d926cb7d800f3a5e62e08277770f121a65	10486 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/hotspotting
+394	sha256	ff199712819667537021d2e152055c43fb71b4270ed705314502ed417ed1fd70	4699 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field
+810	github-blob	3b7748ff99025559c236723e7834138d83a15f0c	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json
+1079	sha256	a2bfd35a94b82986645b783e8df595a40340dda118039b72b82aefcd64e783c5	5873 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cat-thread-pool
+135	sha256	3fec54fe3f8c76bbfd77a9bb4dcaff6d9a07e59da08bd8e58b779bbce33e98c5	28374 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-stats
+54	sha256	50efd33541f4e0571af3dfad177228d64f6f056064c8511ff3ec44a6cd1a8568	51908 characters	https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/action/bulk/BulkOperation.java

@@ -375,6 +375,8 @@
 
 ## 2-6. 수집 흐름을 대시보드로 어떻게 보는가
 
+2026-12-21 재심. 수신 대비 ACK와 송신 대비 고유 저장을 분리한다. 마지막 수신 시각이 없는 소스까지 등록 목록과 대조하고 미확인 대상과 재점검 시각을 기록한다. [대조 기록](../reviews/evidence-103/batch-flow-review.md)
+
 상태: `발행` (2026-11-26, lab 9.5.5 확인) (신규)
 예정 파일: `ingest/06-flow-dashboard.md`, `labs/ingest/flow-dashboard/`
 

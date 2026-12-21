@@ -1363,3 +1363,7 @@ id	url	resolved	response_sha256	extracted_characters
 1362	https://github.com/Munsik/engineering-notes/tree/aac508b961f4e1673109a7521703c801519f170a/labs/editorial-103/handoff	aac508b961f4e1673109a7521703c801519f170a:labs/editorial-103/handoff/README.md	a9e852456ce6feb969fde692037cb8f813c06cc404aa3b6eed7e7389b943dca6	1522
 1363	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets		334f9888cfd556d32efd1f65ca6cf5d69c71c588fc76acb273cf9df9d3445a6f	5631
 1364	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/console.py	8261b4abce6278db30227b168e53723195e7247f:labs/repeat-96/console.py	65479524a12e5ebeb55dac7880c15e932ebbc4d5d4775cd9655ef84447a52781	11302
+1365	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/data-stream-lifecycle-settings		3355c897eb940c4163b2b40489c4dd708d0154e0667a5cb3b16a5eb2a71ea772	10598
+1366	https://github.com/Munsik/engineering-notes/tree/4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e/labs/editorial-103/visibility	4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e:labs/editorial-103/visibility/README.md	0165fc98f1a860396c902c5ebe3a019f60e500bd8c34144b6c66bc1eb062d1b7	1369
+1367	https://www.elastic.co/pricing/self-managed		ba5af374c7dff1c754284e3058999d4a89a707c094efc54d70c6928b74b51518	10584
+1368	https://www.elastic.co/docs/reference/query-languages/esql/commands/where		dd2aa877ecb609c805fc4dfab7b751fe497591d928e61be94870078e494962b4	7153

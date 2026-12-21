@@ -223,3 +223,10 @@ ml/anomaly-detection/04-reading-results.md	C15	E	batch-ml-review.md · record와
 ml/anomaly-detection/04-reading-results.md	C27	E	batch-ml-review.md · 표는 심각도별 대응 예시로 한정하고 양 언어에서 동일 결과와 실행 당시 증거부터 맞추도록 했다. 합성 자료 재집계와 권고를 구분했다.
 ml/anomaly-detection/04-reading-results.md	C43	E	batch-ml-review.md · 규칙 설정 4~7단계에서 기본 75와 interim 조건을 확인했다. ES|QL 버전과 권한은 결과 조회 문서로 대조하고 버전 미고정 구현 단정을 삭제했다.
 ml/anomaly-detection/04-reading-results.md	C05,C08,C21,C42,C44,C45,C47	P	batch-ml-review.md · 기존 기획의 원 출처 목록과 각 그림 수치의 원본 대조, 모든 문장별 출처와 한영 표현 검토는 남아 있다.
+data/04-shards-and-bulk.md	C05	E	batch-bulk-review.md · 기획 1-4 네 출처에서 크기, 쓰기 부하, 대기열, 배치 한도를 구별했다.
+data/04-shards-and-bulk.md	C06,C07,C08,C13	P	batch-bulk-review.md · 당시 ILM 응답, 모든 배포 조건과 ECH 구독, 성능 비교의 원본 범위는 미확인이다.
+data/04-shards-and-bulk.md	C21,C42,C43,C44,C47	P	batch-bulk-review.md · 필터 별칭 권고와 다중 노드 추정은 철회했다. 모든 인용과 기본값, 문체의 전수 재심은 남았다.
+ingest/06-flow-dashboard.md	C05	E	batch-flow-review.md · 기획 2-6의 Agent·Logstash·Streams·Map·시각화 자료와 적용 한계를 기록했다.
+ingest/06-flow-dashboard.md	C47	E	batch-flow-review.md · 양쪽의 직역 표현과 과도한 단정을 고치고 흐름 설명과 조치 문장을 다시 읽었다. 두 언어에 em dash가 없다.
+ingest/06-flow-dashboard.md	C06,C08,C21,C42,C43,C44,C45	P	batch-flow-review.md · 단계별 계측과 등록 목록 대조만 확인했다. 모든 버전·필드, 그림의 원본과 링크별 의미 점검은 남았다.
+ingest/06-flow-dashboard.md	C26	P	batch-flow-review.md · 증설 전에 볼 기록을 설명형에서 찾았으나 영문 단답은 재시험도 불일치했다. 증설 보류와 금지를 구별하는지 재심한다.

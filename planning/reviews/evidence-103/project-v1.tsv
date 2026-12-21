@@ -6,3 +6,5 @@ ingest/05-count-reconciliation.md	50db7f29679e79ad9b36070cd87c5307ecf0a52a3f71c0
 search/03-esql.md	d71f193cddbb29624d620aa801a9ac0e473a691717dbc123900f72004cb6821e	5c4d100a3cef60e6fe76ef89941e3e3c9243afac3de4e93ac63e065b3348087c	batch-search-review.md	P	P	E	P	P	P	P	P	P	P	P
 detection/03-silencing.md	be2a2b2976bcd3e0086507fd15e648536bb6ba694f237685787b20adb52d50e2	a6a5916c1e35daefbee15f96931e7daa80176f0d459046eeda72f289c76cbfc5	batch-detection-review.md	P	E	E	P	P	E	P	P	P	E	P
 ml/anomaly-detection/04-reading-results.md	e884c95c89ffcd30f569749312d6f2ad078c1828c823c41877dc478497bcb8d7	5e3a5d7f9823629145d13cf01e509dfe9a3d45439a5cdfff14e7e77abea30bae	batch-ml-review.md	P	E	E	P	P	E	P	P	P	E	P
+data/04-shards-and-bulk.md	e5c96281c712f50a2c2e63ac9732206169e1fb5fc9b835c2aa1f0de5428bbb50	3bc9cccbdb0088307def9fb2f82ccb083d17936d5e0cb00ebbde3d7ccc31594a	batch-bulk-review.md	P	E	P	P	P	E	P	P	P	E	P
+ingest/06-flow-dashboard.md	a4e323c38850f950b32d379c8fb2420a6c700246aa029d66a656b57b26427937	59dcd07c8df39a6e77877731bc3660319cc2a76a3d80900bfb6bccbe63414a3f	batch-flow-review.md	P	E	E	P	P	E	P	P	P	E	P
