@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, trace agents and evaluate retrieval, context and answers.
-translatedFrom: 182a1bac141011f3a3412ff0cd2eaecf8bf5bada
+translatedFrom: 216afbde3bc37351d1432b83e1af8e04d63a650b
 sidebar:
   label: Overview
   order: 0
@@ -48,7 +48,7 @@ Does the faster query still find the documents you need? Start with one question
 | Where do conditions that need no score go? | In `filter`. They are not scored, and conditions such as `range` and `terms` go into the query cache. A single `term` is not cached. | [02](02-query-dsl/#query-context-and-filter-context) |
 | What goes wrong if I index without a mapping? | Every string becomes two fields, `text` and `.keyword`. A `term` query returns nothing and the index grows. | [02](02-query-dsl/#where-the-mapping-changes-search) |
 | Can I use `LIKE "*word*"` in ES\|QL? | A substring can match only part of a word. Compare IDs with `MATCH` for words or `MATCH_PHRASE` for phrases. | [03](03-esql/#finding-text-like-versus-search-functions) |
-| Does the default analyzer work for Korean? | The standard analyzer splits on spaces only. "엘라스틱서치를" (Elasticsearch plus an object particle) stays one token, so a search for "엘라스틱서치" finds nothing. | [04](04-korean-analysis/#one-sentence-five-ways) |
+| Does the default analyzer work for Korean? | The standard analyzer follows Unicode word boundaries. It splits 도시,교통 at the comma but keeps the particle attached in 도시를. | [04](04-korean-analysis/#one-sentence-five-ways) |
 | A search for "정상 종료" (normal shutdown) returns "비정상 종료" (abnormal shutdown) | Nori's default part-of-speech filter removes the prefix "비" (non-). Add the word to the user dictionary or adjust stoptags. | [04](04-korean-analysis/#the-part-of-speech-filter-and-default-stoptags) |
 | Does a new user dictionary word apply right away? | The index has to be closed and reopened, and existing documents have to be reindexed. Until then, searches can find less than before. | [04](04-korean-analysis/#what-happens-when-the-user-dictionary-changes) |
 | Do I have to reindex every time synonyms change? | Not if you manage search-time synonyms with the Synonyms API. Changes apply right away. | [05](05-synonyms/#changes-without-reindexing) |
