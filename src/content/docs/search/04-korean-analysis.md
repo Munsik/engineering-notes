@@ -84,6 +84,8 @@ POST _analyze
 
 [로컬 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/8a613d0c803ce6225110dd9a980a1715031deb5e/labs/editorial-103/field-visibility) 제목 세 개를 색인하고 `도시`로 `match` 검색을 했습니다. `standard`는 ‘도시’와 ‘도시,교통’을 찾았지만 ‘도시를’은 찾지 못했습니다. 쉼표에서는 단어가 나뉘고 조사는 붙어 있었기 때문입니다. `nori`는 ‘도시를’에서도 ‘도시’를 남겨 세 건을 모두 찾았습니다. 실제 서비스에서도 조사를 떼야 하는지는 찾으려는 문서 ID를 먼저 정하고 비교하세요.
 
+새 문서만 검색된다면 [핵심 판단](#key-takeaway)에서 재색인이 필요한 조건을 확인하세요.
+
 ## decompound_mode가 검색을 바꾸는 방식
 
 [실험 C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_c.json)에서는 합성 상품 10만 건을 Nori 세 모드와 standard로 색인했습니다. 표의 정답은 카테고리로 정했습니다. ‘폰’을 찾는 사람에게 스마트폰 7,173건과 휴대폰케이스 7,131건을 보여 주기로 했습니다. 이름에 ‘폰’이 들어간 카테고리를 전부 세면 무선이어폰 7,204건까지 들어옵니다. 검색 건수가 정답 수와 같아도 같은 상품이 나왔는지는 별도로 확인해야 합니다.
@@ -198,7 +200,7 @@ POST _analyze
 - **ECH**: 사전 파일은 bundle extension으로 올립니다. mapping이 참조하는 bundle을 업그레이드 때 빼면, 쓰지 않는 빈 index가 참조하고 있어도 새 노드가 cluster state를 복구하지 못한다고 공식 문서가 경고합니다([Upload custom plugins and bundles](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/upload-custom-plugins-bundles)).
 - 사전에 같은 단어가 두 번 있으면 기본으로 오류가 납니다. `lenient: true`면 중복을 무시합니다.
 
-파일로 옮길 때는 줄 수보다 배포할 파일 크기와 설정 변경 비용을 확인하세요. 위 Hosted 문서의 압축 파일 한도는 Platinum과 Enterprise가 8 GB, 그 외 구독은 20 MB입니다.
+Hosted에서는 먼저 해당 버전에 제공되는 플러그인 목록에서 Nori를 확인하세요. 자체 관리형 9.6.0 Basic에서는 제목 세 개를 비교할 때 Nori를 설치해 사용했습니다. Hosted의 [사용자 플러그인과 사전 파일](https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/add-plugins-extensions)은 조건이 다릅니다. 직접 플러그인을 올리려면 Gold, Platinum 또는 Enterprise가 필요합니다. 사전 파일을 담은 번들은 Standard를 포함한 모든 등급에서 올릴 수 있습니다. 위 업로드 안내에 따르면 압축 파일 한도는 Platinum과 Enterprise가 8 GB, 그 외 등급은 20 MB입니다.
 
 ## 사용자 사전을 바꾸면 생기는 일
 
@@ -390,9 +392,9 @@ Nori 토크나이저만으로 ‘가곡역’을 분석하면 `none`은 ‘가�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**한국어 검색에서 문서가 빠지면 같은 복합명사를 색인할 때와 검색할 때 어떤 토큰이 남는지 비교하세요.**
+**같은 복합명사를 색인할 때와 검색할 때 각각 분석해 토큰을 비교하세요.**
 
-색인 사전을 바꿔도 기존 문서의 토큰은 그대로입니다. 검색 운영자는 새 문서만 검색될 때 변경 전후의 토큰과 누락된 문서 ID를 대조하세요. 옛 토큰 때문에 빠진 문서가 있다면 재색인하고 같은 구문으로 복구를 확인합니다. 토큰이 같다면 먼저 질의 조건을 점검하세요.
+사전을 바꿔도 기존 문서의 토큰은 그대로입니다. 검색 운영자는 누락된 ID에서 예전 토큰과 새 검색어가 어긋나는지 확인하세요. ‘오픈서치’처럼 사전 변경으로 기존 문서가 빠졌다면 재색인 후 같은 구문으로 해당 ID를 다시 찾습니다. 토큰이 일치한다면 재색인을 보류하고 질의 조건을 살펴보세요.
 
 </aside>
 

@@ -15,7 +15,7 @@ sidebar:
 :::note[기준]
 - Elasticsearch, Fleet, Logstash 9.x 기준입니다. 2026년 12월 21일에 Logstash의 재시도와 Fleet 업그레이드 조건을 다시 확인했습니다.
 - failure store는 Stack 9.1부터 GA입니다. 9.2부터는 기본 `logs` 템플릿으로 새로 만드는 `logs-*-*` data stream에 기본으로 켜져 있습니다([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)).
-- Streams는 Stack 9.1 preview, 9.2부터 GA입니다.
+- Stack 9.2부터 Streams 화면은 정식 기능입니다. 여기서는 기존 데이터 스트림(classic)의 품질을 확인합니다. [wired streams로 새 로그를 받는 기능](https://www.elastic.co/docs/solutions/observability/streams/get-data-in)은 같은 버전에서 preview로 표시됩니다.
 - 같은 입력과 자원으로 파서별 처리량을 비교하지 않았으므로 속도 순위는 판단할 수 없습니다. 직접 측정하는 방법은 [07](../07-collector-sizing/)에 정리했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 실패 문서 60건의 재처리도 두 차례 확인했습니다.
 
@@ -99,7 +99,7 @@ integration의 pipeline 자체를 고치면 integration을 업그레이드할 �
 | --- | --- | --- |
 | 원본이 그대로 남음 | ingest pipeline에서 실패한 문서는 pipeline을 거치기 전 원래 모습으로 저장됨. pipeline이 개인정보를 가리고 있었다면 failure store에는 가려지지 않은 값이 남음 | failure store 조회 권한을 따로 관리. `read_failure_store` index 권한이 있어야 조회됨 |
 | 보존 기간 | 기본 30일(`data_streams.lifecycle.retention.failures_default`). 클러스터에 최대 보존 기간이 30일보다 짧게 잡혀 있으면 그 값 | 실제 보존 기한 안에 원인을 찾고 재처리. data stream별로 `data_stream_options`에서 바꿀 수 있음 |
-| 기존 data stream | index template의 `data_stream_options`는 새로 만드는 data stream에만 적용. 8.x에서 올린 클러스터의 기존 `logs-*-*`는 꺼진 채로 남음 | `PUT _data_stream/<이름>/_options`로 직접 켬 |
+| 기존 data stream | index template의 `data_stream_options`는 새로 만드는 data stream에만 적용. 기존 스트림은 업그레이드만으로 활성화를 가정할 수 없음 | `PUT _data_stream/<이름>/_options`로 직접 켬 |
 | 저장마저 실패 | failure store에도 쓰지 못하면(예: shard를 쓸 수 없음) 응답의 `failure_store`가 `failed`이고 원래 오류가 그대로 돌아옴 | 클라이언트 쪽 재시도와 오류 로그로 봄 |
 
 ### 실패한 문서 재처리
@@ -145,6 +145,8 @@ FROM logs-*::failures
 
 [배열을 넣어 확인한 두 회차](https://github.com/Munsik/engineering-notes/tree/8a613d0c803ce6225110dd9a980a1715031deb5e/labs/editorial-103/field-visibility)에서 `keyword` 필드의 `ignore_above`를 4로 정했습니다. 문서 a에는 `ABCD`, b에는 `ABCDE`, c에는 두 값을 모두 넣었고 d에는 필드를 생략했습니다. `exists`로 찾을 수 없는 문서는 b와 d였습니다. 반면 `_ignored`에 이 필드가 남은 문서는 b와 c였습니다. c에서는 짧은 값만 검색됐습니다. 한도를 5로 바꾼 새 인덱스에 같은 입력을 넣자 `ABCDE`로 b와 c가 모두 검색됐습니다. 두 목록의 건수만 보고 재처리 대상을 고르면 c를 놓칠 수 있습니다.
 
+재처리할 ID를 정했다면 [핵심 판단](#key-takeaway)에서 복구를 확인할 조건을 보세요.
+
 ## 자주 깨지는 지점
 
 | 증상 | 원인 | 대응 |
@@ -161,7 +163,7 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 
 - integration을 업그레이드하기 전에, 바뀐 pipeline이 우리 데이터에서 같은 필드를 만드는지 `_simulate`로 확인합니다.
 - integration 업그레이드는 mapping을 바꿀 수 있습니다. 새 버전에서 필드 타입이 바뀌면 업그레이드 직후 만들어지는 backing index부터 새 타입이 적용되고, 같은 data stream 안에서 backing index끼리 타입이 달라집니다. 이전 데이터와 섞인 값은 failure store로 가거나 data view에서 field conflict로 보입니다. 업그레이드 직후 하루는 failure store 건수와 `_ignored` 비율을 data stream별로 봅니다. 필드 수가 한도(`index.mapping.total_fields.limit`)에 가까운 data stream은 업그레이드 자체가 실패할 수도 있습니다([데이터 설계 06](../../data/06-mappings-and-fields/)).
-- Fleet에서 **Keep integration policies up to date automatically**를 지원하면 기본으로 켜져 있습니다. 충돌 시 직접 업그레이드해야 합니다. Cloud Asset Inventory와 Cloud Security Posture Management는 자동 정책 갱신을 끌 수 없습니다([업그레이드 조건](https://www.elastic.co/docs/reference/fleet/upgrade-integration)). 구독이 지원하는 경우 [이전 버전으로 되돌릴 수 있는 기간](https://www.elastic.co/docs/reference/fleet/roll-back-integration)은 기본 7일입니다. Hosted와 자체 구축에서는 `xpack.fleet.integrationRollbackTTL`로 바꿀 수 있습니다. 모든 Space의 관련 정책에 접근할 권한도 필요합니다.
+- Fleet에서 **Keep integration policies up to date automatically**를 지원하면 기본으로 켜져 있습니다. 충돌 시 직접 업그레이드해야 합니다. Cloud Asset Inventory, Cloud Security Posture Management, Elastic APM은 자동 정책 갱신을 끌 수 없습니다([업그레이드 조건](https://www.elastic.co/docs/reference/fleet/upgrade-integration)). 구독이 지원하는 경우 [이전 버전으로 되돌릴 수 있는 기간](https://www.elastic.co/docs/reference/fleet/roll-back-integration)은 기본 7일입니다. Hosted와 자체 구축에서는 `xpack.fleet.integrationRollbackTTL`로 바꿀 수 있습니다. 모든 Space의 관련 정책에 접근할 권한도 필요합니다.
 - failure store 건수와 `_ignored` 비율을 data stream별로 매일 봅니다. [06](../06-flow-dashboard/)의 dashboard에 패널로 넣습니다.
 - Logstash를 쓰면 DLQ를 켜고, DLQ 크기와 증가 추세를 모니터링합니다. DLQ는 pipeline마다 기본 1024mb까지만 쌓이고, 차면 새로 거부된 이벤트를 버립니다(`dead_letter_queue.storage_policy: drop_newer`)([Dead letter queues](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)). 다시 넣는 절차는 [05](../05-count-reconciliation/#logstash-dlq를-다시-넣기)에 있습니다.
 
@@ -180,9 +182,9 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**문서가 보이더라도 필수 필드로 검색되지 않으면 적재 검사를 통과시키지 마세요.**
+**필수 값으로 문서를 찾지 못하면 적재 완료 판정을 보류하세요.**
 
-배열에서는 짧은 값만 색인돼도 필드가 있는 것으로 보입니다. 수집 담당자는 같은 ID의 원문과 변환 결과, 저장된 문서를 차례로 대조하세요. 처음 달라진 단계를 고친 뒤 같은 입력을 다시 넣고 필드 값으로 조회하세요.
+수집 담당자는 같은 문서 ID로 원문, 변환 결과, 저장된 값을 대조하세요. 배열에서 짧은 값만 색인돼도 필드는 있는 것으로 보입니다. 처음 값이 빠진 단계를 고치고 같은 입력을 다시 보낸 뒤, 빠졌던 값으로 해당 ID를 찾을 수 있을 때 검사를 통과시킵니다.
 
 </aside>
 
