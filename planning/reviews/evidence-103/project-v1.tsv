@@ -35,3 +35,5 @@ ml/anomaly-detection/03-memory-and-scale.md	460ba76fad7cd186ff850e3781409313c281
 search/08-model-dependency.md	4259588bf5223e39878b568c21d42fd711c1bd435c9b954ce241572ec3a15ac9	dff169d19cdc31799faad6eaba1173598c2e080385525d635f3a23e0cae21ed7	batch-model-review.md	E	E	P	P	P	E	P	P	P	E	P
 change/11-upgrade-95-96.md	f8fd5714d2553ebb44e3688e72530be41346c8f10a2c5256c9e78e612a1c9322	1315bfcc87a5f5b56fcc086da6060ac344339f57aa5ca0c7cddd20fe56b13957	batch-upgrade96-review.md	E	E	P	P	P	E	P	P	P	E	P
 ml/anomaly-detection/05-noise-and-exceptions.md	95ed002c0a75446be1a6c722fe416cc247c0bb90291c1a875dc46033375c1b82	fffac37f6e52ac5970ea52a17133c0f3a9261219c2bfc1e3ea9579ebb17152ac	batch-noise-review.md	E	E	P	P	P	E	P	P	P	E	P
+ml/anomaly-detection/06-operations.md	e3974034a0f43d978a887bcf47acb796b830da95416409c04828822ceb42e55e	dcdfa1a401031bc9e0c94979898d872a38f1e200f7858ee78e0531d8fa7cbb37	batch-mlops-review.md	E	E	P	P	P	E	P	P	P	E	P
+search/09-agents-in-production.md	18f5fcd9bc48a794801481a0badbc79050a68d605089455270a808fc849dba3d	798329e36bc250ad11b9c80b50d265150cc2fbaafcb092fe1b3bfe941ab787cd	batch-agentops-review.md	E	E	P	P	P	E	P	P	P	E	P

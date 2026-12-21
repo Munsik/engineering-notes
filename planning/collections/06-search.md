@@ -293,7 +293,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 ## 6-9. Agent Builder, Workflows를 프로덕션에 올릴 때
 
 상태: `발행` (2026-11-30)
-예정 파일: `search/09-agents-in-production.md`. 검색 컬렉션에 둘지, 탐지와 알림 쪽에 둘지는 기획할 때 다시 정합니다.
+기존 글 `search/09-agents-in-production.md`를 검색에 유지한다. [2026-12-22 재심](../reviews/evidence-103/batch-agentops-review.md)에서 검색 도구의 권한과 예약 회차별 수신 확인을 연결했다. 경보 전달은 탐지와 알림 01을 참조한다.
 
 ### 착수 조건 확인 (2026-11-30)
 

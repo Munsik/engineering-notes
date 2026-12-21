@@ -360,3 +360,15 @@ ml/anomaly-detection/05-noise-and-exceptions.md	C15	E	batch-noise-review.md · �
 ml/anomaly-detection/05-noise-and-exceptions.md	C27	E	batch-noise-review.md · 기본·예외 표에서 관측한 레코드와 두 호스트의 장애 보존 시험을 구분했다. 기본 작업이 놓친 경우와 변경 뒤 놓친 경우의 조치가 다르다.
 ml/anomaly-detection/05-noise-and-exceptions.md	C47	E	batch-noise-review.md · 불명확한 잡음 설명을 배치와 주문 서버의 동시 점검 결정으로 바꿨다. 영어에서도 두 호스트 비교는 제안으로 고치고 발송과 결과를 구분했다.
 ml/anomaly-detection/05-noise-and-exceptions.md	C26	P	batch-noise-review.md · 같은 시간대의 다른 이상을 확인할지 묻자 영어 설명은 Y, 단답은 N이었다. 실제 독해를 재심한다.
+ml/anomaly-detection/06-operations.md	C14	E	batch-mlops-review.md · 과거 데이터를 일괄 처리한 두 작업의 결과 기록부터 신규 경보까지를 측정했다. 통지 작업이 없고 실제 수신 지연을 모른다는 한계를 양쪽에 명시했다.
+ml/anomaly-detection/06-operations.md	C15	E	batch-mlops-review.md · 최초 점수 기준 집계, 확정 버킷과 규칙 실행의 분모, 경보 생성과 수신을 나눠 설명했다. 첫 결과 기록부터 경보 생성까지의 차이를 다시 계산했다.
+ml/anomaly-detection/06-operations.md	C16	E	batch-mlops-review.md · UTC 실측과 알림 조건, 90점과 10점의 평균 예시, 합성 문서 검색을 구별했다. 실행별 기록이 없는 중간 횟수는 철회했다.
+ml/anomaly-detection/06-operations.md	C27	E	batch-mlops-review.md · 표는 설정 변경과 복구 절차로 남기고 요점은 원본과 확정 버킷 대조 뒤 규칙으로 넘어가는 조건과 실제 사례를 설명한다.
+ml/anomaly-detection/06-operations.md	C47	E	batch-mlops-review.md · 교대 시점의 질문과 확인 순서를 양쪽에서 다시 썼다. 버킷 수와 경보량을 구별하고 영어에 남은 한국어식 표현과 구두점을 점검했다.
+ml/anomaly-detection/06-operations.md	C26	P	batch-mlops-review.md · 처리 미확인인데 정상인지 묻자 단답이 두 언어 모두 Y였다. 영어 자유 답변도 원본 대조보다 규칙 이력을 먼저 봤다. 독해 재심.
+search/09-agents-in-production.md	C14	E	batch-agentops-review.md · 이력 공백과 실제 키 무효화 실패를 구별했다. 예약 보충과 외부 수신, 수동 실행의 한계와 대기 중 중복 위험을 명시했다.
+search/09-agents-in-production.md	C15	E	batch-agentops-review.md · 예정 회차별 수신 확인 비율과 문서 수, 3분 경계, 쓰기 성공 분모와 증가분을 나눴다. 호출별 비용을 두 관측치에서 추정하지 않았다.
+search/09-agents-in-production.md	C16	E	batch-agentops-review.md · 실습한 5회 실행과 예시 판단표, 로컬 수동 쓰기와 별도 검색 시험을 구분했다. 세 번째 대기열 실행의 종료 시각은 미확인이다.
+search/09-agents-in-production.md	C27	E	batch-agentops-review.md · 마지막 정상 신호만 보는 기준을 수정했다. 표는 실행 경로와 복구 방법, 요점은 재전송을 보류할 기록과 재개 조건을 설명한다.
+search/09-agents-in-production.md	C47	E	batch-agentops-review.md · 두 언어에서 같은 시간의 누락을 묻고 모호한 권한 주어와 재처리 표현을 정리했다. 영어와 한국어의 예약·수동 실행 조건을 대조했다.
+search/09-agents-in-production.md	C26	P	batch-agentops-review.md · 관리자 수동 시험이 예약 성공의 근거인지 묻자 한국어 단답은 Y, 영어는 N이었다. 첫 확인 대상과 실행 권한에 대한 독해 재심.
