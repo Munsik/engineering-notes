@@ -1,7 +1,7 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "Start with a small group. Verify agent health and event flow before expanding a rollout, and test connectivity during a Fleet Server outage."
-translatedFrom: 2d138cfaae00924f2c1d3f24ed909c9fa9f64ba8
+translatedFrom: e6d857f773dc6dcd63e1a106919fe9193594dcab
 sidebar:
   label: 08. Fleet at scale
   order: 8
@@ -153,9 +153,11 @@ On 9.2 and later, check your subscription and verify that [built-in alert rules]
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold the next group if the canary looks healthy but delivery remains unverified.**
+**Do not expand the rollout until you verify delivery from the canary.**
 
-At the first image change, 289 of 308 lines were searchable. First check the agent ID, target revision and version in Fleet. Reconcile sent and stored sequence numbers for the same interval again. All 1,044 records eventually appeared exactly once in the test. Resume when the canary records match in the same way and the control revision is unchanged.
+Start by matching the sequence IDs sent and stored over the same interval. At the first image change, only 289 of 308 lines were searchable. By the final check, all 1,044 lines appeared exactly once.
+
+A healthy status in Fleet cannot establish completeness without sender records. Resume only when every expected ID in the closed interval appears exactly once, the canary has the target policy and version, and the control policy is unchanged.
 
 </aside>
 

@@ -1,7 +1,7 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: 2d138cfaae00924f2c1d3f24ed909c9fa9f64ba8
+translatedFrom: e6d857f773dc6dcd63e1a106919fe9193594dcab
 sidebar:
   label: 02. Bucket span and data
   order: 2
@@ -135,11 +135,11 @@ A real example of reading an APM metrics index with a `composite` aggregation is
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If missing documents became searchable after the query, keep the span fixed and test `query_delay` first.**
+**If a long bucket hides a brief spike despite complete input, test a shorter bucket span.**
 
-Compare source counts with the finalized bucket’s `event_count` under matching conditions and check search times. Hold off on increasing the delay if alerts miss their deadline.
+More empty buckets do not tell you whether the anomaly disappeared. For jobs with one input per document, compare source counts with the finalized bucket’s `event_count` under matching conditions. If missing documents became searchable after the query, hold the span fixed and increase only `query_delay`. Reject the change if alerts miss their deadline.
 
-If the input is complete but a long bucket hides the spike, test shorter spans on the same data. The synthetic 15-minute spike still scored 92.49 in an hourly bucket. A review cutoff of 90 keeps the hourly span in contention. At 93, try the five- and 15-minute spans first. Both scored 94.89.
+The synthetic 15-minute spike reached a peak record score of 92.49 with hourly buckets and 94.89 with both five- and 15-minute buckets. Raising the review cutoff from 90 to 93 rules out only the hourly span.
 
 </aside>
 
