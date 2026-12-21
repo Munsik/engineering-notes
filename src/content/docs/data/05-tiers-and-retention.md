@@ -17,7 +17,7 @@ sidebar:
 :::
 
 :::note[기준]
-- Elasticsearch 9.5.5 실험입니다. 2026년 12월 21일에 공식 문서를 대조했습니다.
+- 티어 비교는 Elasticsearch 9.5.5에서, 닫힌 인덱스의 검색 범위는 9.6.0에서 확인했습니다. 2026년 12월 21일에 공식 문서를 대조했습니다.
 - 자체 관리형의 [검색 가능한 스냅샷](https://www.elastic.co/subscriptions)([searchable snapshot](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots))은 Enterprise 기능입니다. Elastic Cloud Hosted(ECH)의 계약 조건은 별도로 확인하세요. Serverless에서는 이 글의 티어 전환 절차를 적용할 수 없습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB, shared cache 1GB)에서 trial 라이선스로 했습니다. snapshot repository는 같은 디스크의 `fs` 타입입니다. S3 repository에서의 첫 조회는 Elastic Cloud Hosted 9.5.5에서 따로 쟀습니다(아래 "S3 repository에서 첫 조회"). 실험 코드와 결과는 [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention)에 있습니다.
 :::
@@ -287,9 +287,9 @@ Elasticsearch에 내장된 기능이 아니라 별도로 돌리는 Python 도구
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**첫 조회가 탐지 기한을 넘기면 반복 조회가 빨라도 이전을 보류하세요.**
+**반복 조회가 빨라졌다는 이유만으로는 이전을 승인할 수 없습니다.**
 
-Hosted 9.5.5에서 첫 100건 조회에 1,832ms와 1,789ms가 걸렸고 반복 조회 중앙값은 각각 64.5ms와 53ms였습니다. 이 수치만으로 룰이 제때 끝날지 알 수 없습니다. 운영자는 필수 인덱스와 실제 룰의 첫 실행 완료 시각을 기록하세요. 빠진 구간을 복구해 다시 조회하고, 전체 범위가 기한 안에 처리될 때 이전을 재검토하세요.
+Hosted 9.5.5에서 첫 100건 조회는 1,832ms와 1,789ms, 반복 조회 중앙값은 각각 64.5ms와 53ms였습니다. 이 값은 검색 시간입니다. 운영자는 필요한 인덱스 목록과 캐시가 비어 있을 때의 실제 룰 완료 시각을 확인하세요. 첫 실행이 기한을 넘기거나 장부가 하나라도 빠지면 이전을 보류하세요. 누락 구간을 복구한 뒤 첫 실행으로 모든 대상을 기한 안에 확인할 수 있을 때 이전을 재검토하세요.
 
 </aside>
 
