@@ -13,9 +13,10 @@ sidebar:
 필드 한도에 걸린 로그를 다시 받으려 합니다. 원문에서 요청 ID가 값이 아니라 필드 이름으로 들어갑니다. 한도를 올릴 때와 한도 밖의 필드를 색인하지 않을 때, 나중에 검색할 수 있는 정보는 어떻게 달라질까요?
 
 :::note[기준]
-- Elasticsearch 9.5.5 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
+- Elasticsearch 9.5.5와 9.6.0 실험을 기준으로 2026년 12월에 공식 문서를 대조했습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB)에서 basic 라이선스로 했습니다. 실험 코드와 결과는 [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/mappings-and-fields)에 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 동적 mapping과 사전 mapping의 첫 쓰기 비용도 두 차례 확인했습니다.
+- [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 로그용 logsdb는 Basic에 포함되고 logsdb의 synthetic `_source`는 Enterprise에 표시됩니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -36,7 +37,7 @@ sidebar:
 
 ### 실측: 필드 수에 따른 heap 추정치
 
-index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_estimated_overhead`가 얼마나 늘었는지 봤습니다.
+숫자 필드 n개와 `@timestamp`를 담은 문서를 새 index에 두 번씩 썼습니다. 한도는 n + 100, replica는 0개이고 두 요청 모두 `refresh=true`입니다. 노드 통계에서 생성 직후와 두 번째 쓰기 뒤의 `total_estimated_overhead_in_bytes` 차이를 구했습니다. JSON 크기는 클라이언트에서 `_mapping` 응답을 다시 직렬화한 값입니다.
 
 | 필드 수 | mapping JSON 크기 | heap 추정치 증가 | 첫 문서(mapping 갱신 포함) | 같은 문서 두 번째 |
 | --- | --- | --- | --- | --- |
@@ -60,44 +61,48 @@ index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_
 
 ## 한도를 넘으면 생기는 일
 
-한도가 1,000인 상태에서 키 1,200개를 가진 문서 하나를 세 가지 대상에 넣었습니다.
+[한도 1,000 실험](https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/results/exp_b_field_limit.json)에서는 `@timestamp`, `message`와 문자열 키 `attr.k0000`부터 `attr.k1199`까지 담은 문서를 세 대상에 한 번씩 썼습니다.
 
 | 대상 | 응답 | 결과 |
 | --- | --- | --- |
 | standard index | 400 | `Limit of total fields [1000] has been exceeded`. 문서 거부 |
-| logsdb index | 201 | 키 498개만 매핑하고 702개는 `_ignored`에 기록. 매핑되지 않은 키로는 검색되지 않음 |
-| standard data stream + failure store | 201 | 문서가 failure store로 감(`document_parsing_exception`) |
+| logsdb index | 201 | `attr` 키 498개 매핑, `_ignored`에 이름 702개. `attr.k1199`의 `exists`는 0건 |
+| standard data stream + failure store | 201 | 응답에 `"failure_store": "used"`. `lab-limit-fs::failures`에서 `document_parsing_exception` 확인 |
 
-- logsdb와 `logsdb_columnar`는 `index.mapping.total_fields.ignore_dynamic_beyond_limit`이 기본 `true`입니다. 한도를 넘는 동적 필드를 매핑하지 않고 `_ignored`에 남깁니다. 다른 index mode는 기본 `false`라 거부합니다([Mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)). 원본 값은 `_source`에 남지만 그 키로 검색, 집계는 안 됩니다.
-- 그래서 logsdb에서는 한도 초과가 오류가 아니라 **조용한 검색 누락**으로 나타납니다. data stream별 `_ignored` 비율을 지켜봅니다([수집 06](../../ingest/06-flow-dashboard/)).
-- 키 1,200개 중 498개만 매핑된 이유는 동적 문자열 mapping이 `text`와 `.keyword` 두 필드를 만들기 때문입니다. index template 없이 만든 index의 기본 동작입니다. 내장 `logs` template을 쓰는 `logs-*-*` data stream에서는 새 문자열 필드가 `keyword` 하나로 mapping됐습니다(실측). 같은 한도라도 mapping 규칙에 따라 담을 수 있는 키 수가 두 배 차이 납니다.
+**201을 받으면 먼저 문서가 어디로 갔는지 확인하세요.** Bulk에서는 항목별로 `status`, `error`, `failure_store`를 봅니다. [실패 저장소](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)를 쓴 항목은 `::failures`에서 원인을 찾아 고친 뒤 재처리합니다. 일반 저장소에 들어간 항목은 refresh 뒤 필수 필드로 검색해 보세요.
+
+- [한도 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)에서 `index.mapping.total_fields.ignore_dynamic_beyond_limit`의 기본값은 `logsdb`와 `logsdb_columnar`에서 `true`, 나머지 모드에서 `false`입니다. 쓰기 index의 `_settings?include_defaults=true`에서 실제 설정을 확인하세요. `true`이면 한도 밖의 동적 필드는 매핑에서 빠지고 이름이 `_ignored`에 남습니다.
+- [수집 06](../../ingest/06-flow-dashboard/)의 `_ignored` 비율이 오르면 필드명과 mapping을 대조하세요. `ignore_above`나 `ignore_malformed`도 원인일 수 있습니다. [logsdb](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)는 필요한 구독이 없으면 원본을 저장하고, 구독에 따라 [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)를 쓸 수 있습니다. 재처리 전에 배열과 키가 원문과 같은지 확인하세요.
+- 이 예에서 `@timestamp` 1개, `message`와 `.keyword` 2개, `attr` object 1개를 가정하면 996개가 남습니다. 문자열마다 `text`와 `.keyword`를 만들 때 498개가 들어가는 계산입니다. 실제 수용량은 template과 기존 매핑에 따라 달라집니다.
 
 ## 이름에 값이 들어가는 필드
 
 필드 폭증의 흔한 원인은 필드 이름에 값이 들어가는 구조입니다. `stats.<요청 ID>.latency`, `monitoring.dataset.<UUID>.events`처럼 키가 끝없이 새로 생깁니다. UUID 3,000개 중 문서마다 3개를 키로 쓰는 문서 2,000건을 넣었습니다.
 
-| mapping | 적재된 문서 | 매핑된 필드 | 첫 문서의 키로 검색 | 마지막 문서의 키로 검색 |
+| mapping | 적재된 문서 | `properties` 항목 수 | 첫 문서 표본 일치 건수 | 마지막 문서 표본 일치 건수 |
 | --- | --- | --- | --- | --- |
-| object(기본, standard) | 123 / 2,000 | 997 | 됨 | 안 됨(문서가 거부됨) |
-| object(logsdb) | 2,000 / 2,000 | 999 | 됨 | 안 됨(키가 `_ignored`로 감) |
-| `flattened` | 2,000 / 2,000 | 4 | 됨 | 됨 |
+| object (standard) | 123 / 2,000 | 997 | 1 | 0 |
+| object (logsdb) | 2,000 / 2,000 | 999 | 1 | 0 |
+| `flattened` | 2,000 / 2,000 | 4 | 1 | 1 |
 
-`flattened`는 object 전체를 필드 하나로 매핑하고, 안의 값을 모두 keyword로 색인합니다([Flattened](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened)). 대신 잃는 것이 있습니다.
+[실험 C](https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/run.py)는 `properties`를 재귀적으로 세고 multi-field는 제외했습니다. 따라서 999를 보고 한 자리가 남았다고 판단할 수 없습니다. 첫 문서와 마지막 문서에서 각각 UUID 하나의 `events` 값으로 `term` 검색을 했습니다. 마지막 항목의 개별 응답과 `_ignored`는 기록하지 않아 0건의 원인을 단정할 수 없습니다.
+
+[`flattened`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened)를 `monitoring.dataset`에 적용하면 기본적으로 UUID가 늘어도 그 경로의 매핑은 하나입니다.
 
 - 값이 모두 keyword입니다. 숫자 range query도 문자열로 비교하고, 정렬도 사전순입니다.
 - 키에 wildcard를 쓸 수 없고, highlight가 안 됩니다.
-- 9.4부터 `properties`로 특정 키만 타입을 지정해 따로 mapping할 수 있습니다(같은 문서). 자주 쓰는 키 몇 개는 이렇게 타입을 따로 지정합니다.
+- 고정된 키는 `properties`로 `long` 같은 타입을 지정할 수 있습니다. 해당 값은 이 하위 필드에만 색인됩니다. 상위 `flattened` 필드를 검색하던 쿼리도 점검하세요.
 
-가장 좋은 해법은 구조를 바꾸는 것입니다. 값을 키 이름에서 빼서 `{"dataset_id": "<UUID>", "events": 12}`처럼 배열이나 별도 문서로 두면 필드 수가 고정됩니다. 소스를 바꿀 수 없을 때 ingest pipeline에서 이렇게 바꾸거나, `flattened`로 받습니다.
+UUID별 건수를 숫자로 비교하려면 `{"dataset_id":"A","events":12}`처럼 별도 문서로 저장하세요. [일반 객체 배열](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/array)에 A의 12건과 B의 2건을 함께 두면 A와 2건을 조건으로 검색해도 일치할 수 있습니다. 한 문서 안에서 짝을 유지하려면 `nested` 매핑과 `nested` 쿼리를 검토하세요.
 
 ## Mapper 수를 줄이는 설정
 
 | 방법 | 효과 | 주의 |
 | --- | --- | --- |
 | 문자열을 `keyword` 하나로 매핑하는 dynamic template | 문자열 키당 mapper 2개가 1개로 | 전문 검색이 필요한 필드는 따로 `text`나 `match_only_text`로 지정 |
-| `subobjects: false` | 중간 object mapper를 만들지 않음. ECS식 문서에서 mapper 37개가 30개로 줄었음(실측). `host.os.name` 검색은 그대로 됨 | 그 아래에 object를 둘 수 없음. 이미 만든 mapping에서는 바꿀 수 없어 새 index부터 적용([subobjects](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/subobjects)) |
-| `dynamic: false` | mapping에 없는 필드는 `_source`에만 남고 매핑되지 않음 | 나중에 필요하면 runtime field나 ES\|QL로 읽음. 검색은 느림 |
-| `dynamic: strict` | mapping에 없는 필드가 오면 문서 거부 | failure store와 같이 써야 유실을 피함 |
+| `subobjects: false` | [실험 D](https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/results/exp_d_subobjects.json)에서 object 7개가 사라지고 leaf와 multi-field 30개가 남음. `host.os.name`은 양쪽 모두 1건 | [호환되는 객체는 자동으로 평탄화](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/subobjects). 하위 `nested` 불가. 기존 설정 변경 불가 |
+| `dynamic: false` | 원문을 저장하는 standard index에서 새 필드는 `_source`에만 남음 | [9.7 이전에 생성한 columnar index](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dynamic)에서는 이 설정으로 무시한 필드가 유실됨 |
+| `dynamic: strict` | 미정의 필드가 있으면 문서 거부 | 실패 저장소를 쓰는 data stream은 전송 결과 확인. 그 외에는 발신 측에서 거부 문서를 보관해 수정 후 재전송 |
 
 `subobjects: false`의 mapper 감소는 공식 문서에도 ECS식 mapping에서 효과가 크다고 나옵니다([Mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)).
 
@@ -106,13 +111,14 @@ index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_
 설정을 어디에 넣느냐에 따라 integration 업그레이드 뒤에도 유지되는지가 달라집니다.
 
 - Elasticsearch 내장 template(`logs-*-*`, `metrics-*-*` 등)의 priority는 100이고, Fleet integration이 만드는 template은 200까지 씁니다. Fleet을 쓰는 클러스터에서 이 패턴에 직접 index template을 만들면 integration template을 덮어쓸 수 있습니다([Templates](https://www.elastic.co/docs/manage-data/data-store/templates)).
-- 그래서 integration data stream의 설정과 mapping은 `@custom` component template에 넣습니다. 범위별로 세 가지가 있습니다([Data streams](https://www.elastic.co/docs/reference/fleet/data-streams)).
+- [Fleet](https://www.elastic.co/docs/reference/fleet/data-streams)의 `@custom` component template 중 대상에 맞는 범위를 선택하세요. 아래 표에서 뒤에 있는 범위일수록 우선합니다. 설치된 template의 `composed_of` 순서도 확인하세요.
 
 | 이름 | 범위 |
 | --- | --- |
 | `<type>@custom`(예: `logs@custom`) | 그 type의 모든 data stream |
-| `<package>@custom`(예: `system@custom`, 9.1 GA) | 그 integration의 모든 data stream |
-| `<type>-<dataset>@custom`(예: `logs-system.auth@custom`) | 그 data stream 하나 |
+| `<package>@custom` (예시 `system@custom`) | 해당 integration |
+| `<namespace>@custom` | namespace index template 기능을 켜고 구성한 경우 해당 namespace |
+| `<type>-<dataset>@custom` (예시 `logs-system.auth@custom`) | 해당 type과 dataset을 공유하는 여러 namespace에 적용 가능 |
 
 - template을 바꿔도 이미 있는 backing index는 그대로입니다. 다음 rollover부터 적용됩니다.
 - namespace는 환경, 팀, 사업 단위로 나누는 데 씁니다(최대 100 byte). 권한을 namespace 패턴으로 줄 수 있습니다(같은 문서). 다만 namespace를 고객사처럼 수가 많은 단위로 나누면 data stream과 shard가 그만큼 늘어납니다([04](../04-shards-and-bulk/#실측-tenant별-data-stream-300개-대-공용-data-stream)).
@@ -121,9 +127,9 @@ index 하나에 숫자 필드를 n개 가진 문서를 넣고, 노드의 `total_
 
 integration을 업그레이드하면 template이 바뀌고, 다음 backing index부터 새 mapping이 적용됩니다. 어떤 필드의 타입이 바뀌면 같은 data stream 안에서 backing index끼리 타입이 달라집니다.
 
-- 같은 필드가 기존 index에서는 `keyword`, 새 index에서는 `long`이라면 두 index를 함께 조회하는 집계와 정렬을 각각 시험하세요.
+- [`POST /_index_template/_simulate_index/logs-system.auth-prod`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-index-template)로 다음 index의 설정과 mapping을 확인합니다. 기존 세대는 [`GET /logs-system.auth-prod/_field_caps?fields=rating`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps)처럼 실제 대상과 필드명을 넣어 비교하세요. `keyword`와 `long`이 섞였으면 타입별 `indices`를 보고 두 세대에 걸친 집계와 정렬을 시험하세요.
 - 새 타입에 맞지 않는 값을 넣어 응답을 확인하세요. 실패 저장소가 켜져 있다면 그쪽도 조회하고, `ignore_malformed`가 적용됐다면 저장된 문서의 `_ignored`를 확인합니다.
-- 필드가 한도에 가까운 data stream은 새 template의 필드가 더해지면서 업그레이드가 실패할 수 있습니다.
+- 새 template 자체가 한도를 넘는 경우와 새 index에서 동적 필드가 다시 늘어나는 경우를 구분하세요. 기존 index의 동적 필드가 다음 세대에 자동으로 합산되지는 않습니다.
 
 업그레이드 전후의 확인 순서는 [수집 02](../../ingest/02-where-to-parse/#운영)에 정리했습니다. 이미 conflict가 생긴 필드는 ES|QL에서 타입을 변환해 읽거나, 옛 backing index가 보존 기간을 지나 지워지기를 기다립니다.
 
@@ -137,6 +143,14 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-dataenv.json)
 
+## 한도를 높인 뒤 기존 문서 찾기
+
+`fixed`만 매핑한 표준 색인에서 필드 한도를 1로 두고 초과 필드를 무시하도록 설정했습니다. 문서 `old`의 `_source`에 `extra` 값 7이 남았습니다. 한도를 2로 높인 뒤 같은 내용을 `new`로 쓰면 `extra`가 7인 문서를 몇 건 찾을까요?
+
+[로컬 Elasticsearch 9.6.0 Basic에서 같은 입력으로 두 번](https://github.com/Munsik/engineering-notes/tree/313d9851bc8b56ac38c3492eb34ae4cd3abbce5a/labs/editorial-103/keep-matches) 시험했습니다. 매번 refresh 뒤 요청 캐시를 끄고 `term`으로 확인했습니다. 한도만 높였을 때는 0건, `new`를 쓴 뒤에는 두 건 중 `new`만 검색됐습니다. 이때 `old`의 `_ignored`에 `extra`가 남았습니다. 같은 ID로 `old`를 다시 쓰자 두 건 모두 검색됐습니다. 두 회차의 ID가 일치했습니다.
+
+재처리할 때는 원문이 남아 있는지, 같은 ID에 더 최근 변경이 있는지 먼저 확인하세요. [재처리 판단](#key-takeaway)
+
 ## 판단 기준
 
 필드 한도를 1로 두고 `x`만 매핑한 뒤 `y`도 보냈습니다. 기본 처리에서는 문서가 거절됐습니다. `ignore_dynamic_beyond_limit`을 켜자 두 값이 원문에 남았지만 `exists`로 `y`를 찾은 결과는 0건이었습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
@@ -146,9 +160,9 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**필드 한도를 높이기 전에 새 필드 이름이 생기는 입력을 찾으세요.**
+**필드 한도를 높이기 전에 어떤 입력이 새 필드 이름을 계속 만드는지 확인하세요.**
 
-값이 키로 들어오면 한도를 올려도 다시 찹니다. 원문과 mapping을 대조하고 입력 구조를 고친 뒤 누락되거나 거부된 필드가 검색되는지 확인하세요.
+수집 담당자는 원문과 매핑을 대조해 ID가 키로 들어오면 값으로 옮기세요. 한도를 높인 뒤에도 새 문서만 검색되고 기존 문서 `old`는 다시 써야 검색됐습니다. 필수 키로 과거 ID를 찾을 수 없다면 `_ignored`와 실패 저장소를 확인하고 복구할 대상을 가리세요. 기존 ID까지 모두 검색된다면 그 키 때문에 다시 쓸 필요는 없습니다.
 
 </aside>
 
@@ -156,8 +170,8 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 | --- | --- |
 | 필드 한도 초과 오류 | 한도를 올리기 전에 어떤 키가 늘고 있는지부터 봄. 필드 이름에 값이 들어가면 구조를 바꾸거나 `flattened` |
 | 한도를 올려야 함 | 1,000에서 조금씩. 수만 단위로 올리지 않음. data node heap과 index 수를 같이 계산 |
-| logsdb data stream | `_ignored` 비율을 모니터링. 한도 초과가 오류로 드러나지 않음 |
-| 키를 예측할 수 없는 object(labels, tags, 외부 API 응답) | `flattened`. 자주 쓰는 키만 `properties`로 타입 지정(9.4 이후) |
+| logsdb data stream | 적용된 한도 설정과 `_ignored` 비율을 확인하고 필수 키를 검색 |
+| 임의 키가 많은 객체 | `flattened`로 받고 타입이 필요한 고정 키에만 `properties` 적용 |
 | mapping을 직접 정의한 index | 문자열 dynamic template을 `keyword` 하나로. ECS식 깊은 구조면 `subobjects: false` 검토 |
 | integration data stream mapping 변경 | 직접 index template을 만들지 않고 `@custom` component template |
 | integration 업그레이드 | 업그레이드 직후 failure store, `_ignored`, data view conflict 확인 |

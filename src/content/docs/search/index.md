@@ -29,7 +29,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | 02 | [Query DSL](02-query-dsl/) | query context와 filter context, `must`, `should`, `filter`, `must_not`의 쓰임과 `minimum_should_match` 함정, query cache와 request cache, 기본 dynamic mapping과 명시 mapping의 검색 차이, 색인 시점에 미리 해 두는 방법 |
 | 03 | [ES\|QL](03-esql/) | 같은 문서를 찾는지 확인한 뒤 필터 위치, 실행 계획, 집계값과 처리 시간 비교 |
 | 04 | [한국어 분석기](04-korean-analysis/) | analyzer 구조, Nori의 `decompound_mode`와 품사 필터, 기본 stoptags의 함정, 사용자 사전을 바꿀 때 재색인이 필요한 이유와 절차, 권장 구성 |
-| 05 | [Synonyms API](05-synonyms/) | 사전과 synonym의 역할 분리, search-time `synonym_graph`, Nori와 같이 쓸 때 rule이 조용히 빠지거나 index가 RED가 되는 조건, 검증 index를 거치는 변경 절차 |
+| 05 | [Synonyms API](05-synonyms/) | 사전과 synonym의 역할 분리, search-time `synonym_graph`, Nori와 같이 쓸 때 rule이 조용히 빠지거나 색인을 다시 열지 못하는 조건, 검증 index를 거치는 변경 절차 |
 | 06 | [RAG 검색 계층 구성](06-retrieval-layer/) | 문서 준비, chunking 경계와 크기, EIS Jina 모델과 차원, lexical과 semantic을 합치는 rrf와 linear, reranker, 한국어 문서 실측과 진행 순서 |
 | 07 | [LLM context 조립](07-context-assembly/) | 넘길 단위와 양, 출처와 날짜, DLS로 권한을 검색 단계에서 지키기, agent tool의 권한과 재시도, 실패 단계를 가르는 기록 |
 | 08 | [모델 의존성과 교체](08-model-dependency/) | 버전마다 다른 기본 endpoint, 같은 차원의 다른 모델로 바꿀 때 조용히 망가지는 검색, dot_product 정규화, 새 index와 alias로 교체 |
@@ -50,9 +50,9 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | 한국어는 기본 analyzer로 안 되나 | standard는 유니코드 단어 경계를 따릅니다. ‘도시,교통’에서 ‘도시’를 찾지만 ‘도시를’에서는 조사까지 한 토큰으로 남습니다. | [04](04-korean-analysis/#같은-문장을-다섯-가지로-나눠-보기) |
 | "정상 종료"를 찾았는데 "비정상 종료"가 나온다 | Nori 기본 품사 필터가 접두사 "비"를 지웁니다. 사용자 사전에 넣거나 stoptags를 조정합니다. | [04](04-korean-analysis/#품사-필터와-기본-stoptags) |
 | 사용자 사전에 단어를 추가하면 바로 적용되나 | index를 닫았다 열어야 하고, 기존 문서는 다시 색인해야 합니다. 그 전에는 오히려 검색이 안 될 수 있습니다. | [04](04-korean-analysis/#사용자-사전을-바꾸면-생기는-일) |
-| synonym을 바꿀 때마다 재색인해야 하나 | search-time synonym을 Synonyms API로 관리하면 재색인 없이 바로 적용됩니다. | [05](05-synonyms/#재색인-없이-바뀌는지) |
+| synonym을 바꿀 때마다 재색인해야 하나 | 검색 시점의 규칙만 바꾼다면 재색인은 필요 없습니다. 분석기 갱신과 요청 캐시를 확인하고 기존 표현과 새 표현으로 같은 문서를 찾아보세요. | [05](05-synonyms/#재색인-없이-바뀌는지) |
 | synonym을 넣었는데 적용되지 않는다 | Nori `mixed`와 `lenient: true`를 함께 쓰면 복합어가 든 규칙이 빠질 수 있습니다. 분석 결과의 토큰을 확인하세요. | [05](05-synonyms/#nori와-같이-쓸-때-rule이-빠지는-조건) |
-| synonym rule을 넣은 뒤 재시작했더니 index가 RED다 | `lenient: false`에서 처리할 수 없는 rule이 set에 저장된 채로 남은 경우입니다. 운영 set에 넣기 전에 검증 index로 거릅니다. | [05](05-synonyms/#lenient-false에서-생기는-시한폭탄) |
+| synonym rule을 넣은 뒤 색인을 다시 열었더니 RED다 | `lenient: false`에서 처리하지 못한 규칙이 세트에 남았는지, 샤드 할당이 왜 실패했는지 확인하세요. 운영 set에 넣기 전에 검증 index로 거릅니다. | [05](05-synonyms/#lenient-false에서-생기는-시한폭탄) |
 | 한국어 문서를 semantic_text에 넣으면 chunk가 어떻게 되나 | 기본값(250 word)이면 짧은 문서는 통째로 한 chunk가 됩니다. 제목 구조가 있으면 `recursive` markdown이나 절 단위로 미리 잘라 넣습니다. | [06](06-retrieval-layer/#chunking) |
 | hybrid는 rrf와 linear 중 무엇으로 | 질의 세트가 없으면 rrf, 있으면 linear로 가중치를 비교합니다. reranker를 넣으면 둘의 차이가 거의 사라졌습니다. | [06](06-retrieval-layer/#hybrid-lexical과-semantic을-합치는-방법) |
 | reranker 창을 늘리려는데 오류가 난다 | reranker의 `rank_window_size`는 하위 retriever의 값보다 클 수 없습니다. 둘을 같이 올립니다. | [06](06-retrieval-layer/#rerank) |
