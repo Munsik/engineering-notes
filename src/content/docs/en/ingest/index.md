@@ -1,7 +1,7 @@
 ---
 title: Ingest
 description: How to collect data reliably, in practical order from choosing a collector to gap-free architectures, UDP syslog, count reconciliation, flow dashboards, sizing and running Fleet at scale.
-translatedFrom: 17205c4929b0d09fabde969fdbccf9bfc224d0d2
+translatedFrom: ea73d3350584e8010d918499ae0b8fd7056bea82
 sidebar:
   label: Overview
   order: 0
@@ -46,7 +46,7 @@ After a collector restarts, when can you sign off on yesterday’s logs? Pick on
 | Can UDP syslog loss be brought to zero? | Not while any UDP segment remains. Switch to TCP close to the devices and measure drops on the remaining segment. | [04](04-syslog-udp/) |
 | How do we prove we received everything? | Compare sent and stored IDs for the same interval. Count gaps and duplicates separately. Leave completeness unverified if only the totals match or the sender’s records are unavailable. | [05](05-count-reconciliation/) |
 | Where do documents that failed and were not stored go? | Check the [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store) for ingest pipeline and mapping errors on data streams where it is enabled. Look for version conflicts and authorization errors in the write response. | [02](02-where-to-parse/), [05](05-count-reconciliation/) |
-| Can open source nginx or HAProxy be used for UDP load balancing? | Yes, but they cannot remove a stopped receiver on their own, because syslog sends no responses to base a health check on. Add an external check such as keepalived. | [04](04-syslog-udp/) |
+| Can open source nginx or HAProxy be used for UDP load balancing? | Both healthy and stopped UDP syslog receivers can be silent. Check where new IDs arrive when you stop one receiver. Forwarding errors in nginx and separate TCP or agent checks in HAProxy alone cannot confirm delivery. | [04](04-syslog-udp/) |
 | How many resources does one Logstash node need? | Start with a 4GB to 8GB heap, and measure throughput yourself with production data. | [07](07-collector-sizing/) |
 
 ## Reading order
