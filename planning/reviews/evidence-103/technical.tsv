@@ -14,7 +14,7 @@ change/07-cluster-config.md	labs/change/allocation-reset/README.ko.md	labs/chang
 change/08-major-upgrade.md	labs/replay/README.md	labs/replay/results/major1.json	8.19.10에서 복원 후 9.6.0에서 문서 12건을 대조한 기록과 새 인덱스의 두 분석기 시험은 전환 뒤 주문 복구나 기존 인덱스 재개를 입증하지 않는다.
 change/09-security-advisory.md	labs/change/inventory-scope/README.ko.md	labs/change/inventory-scope/run1.json	기존 보고서의 버전 분포를 검산했다. 합성 입력에서 A와 C의 버전을 바꾸면 분포는 3/3이지만 ID와 버전이 일치하는 수는 두 회차 모두 1/3이었다.
 change/10-data-migration.md	labs/repeat-96/README.md	labs/repeat-96/ech-migration.json	복사 4,500건 뒤 재시도 생성 0건과 충돌 4,500건을 구별했다. 같은 건수에서 서울 월 경계에 따라 합계가 달랐다. 읽기 전환은 원장 대사를 기다린다.
-change/11-upgrade-95-96.md	labs/change/upgrade-95-96/README.md	labs/change/upgrade-95-96/results	폐기 경고와 새 버전의 호환성을 구분한다. 9.5.7과 9.6.0의 생성 결과와 기존 상태를 따로 확인한다.
+change/11-upgrade-95-96.md	labs/change/upgrade-95-96/README.md	labs/change/upgrade-95-96/results	설명만 고르면 전체 pipeline 수를 알 수 없다. 두 회차의 msg 응답으로 tagged를 확인할 수 없다. 별도 Basic 두 회차에서 binary로 두 문서의 좌표를 복원했다.
 data/01-segments.md	labs/data/segment-order/README.ko.md	labs/data/segments-and-merge/results/raw.json	두 번 모두 flush만 하면 커밋된 세그먼트 1개에 검색 0건이었다. 과거 샤드 합계로 세그먼트별 삭제 비율을 추정할 수 없어 02의 교차 인용도 정정했다.
 data/02-merge-and-force-merge.md	labs/data/merge-targets/README.ko.md	labs/data/segments-and-merge/results/raw.json	두 번 모두 목표별 세그먼트와 파일 목록이 달라졌지만 직후 기본 샤드 크기는 같았다. 기존 2.96배와 2.46배는 다른 인덱스 표본이다. kNN 응답은 집계까지만 남았다.
 data/03-storage-footprint.md	labs/data/storage-footprint/README.md	labs/data/storage-footprint/results/9.6.0/summary.csv	고카디널리티에서 CPU 시간 순위는 두 회차에 뒤집혔다. 현재 압축 조건을 분모로 삼고 복원한 배열에서 소비자 결과가 달라지면 전환을 미룬다.
@@ -37,7 +37,7 @@ ml/anomaly-detection/01-job-design.md	labs/repeat-96/README.md	labs/repeat-96/ec
 ml/anomaly-detection/02-bucket-span-and-data.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	기존 두 회차의 최고 레코드 점수와 신규 합성 집계의 평균을 구분했다. 검색 시점과 작업 입력을 대조한 뒤 설정 하나만 바꾼다.
 ml/anomaly-detection/03-memory-and-scale.md	labs/editorial-103/README.md	labs/editorial-103/lazy	구간당 두 대를 고정해도 전체는 두 대 또는 네 대다. 종료 통계만으로 실행 중 최고치와 적용 한도를 추정하지 않는다.
 ml/anomaly-detection/04-reading-results.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	같은 12건의 최초·종료 점수를 맞췄다. 90 이상은 3→2건이고 75 이상은 3→3건이다. 별도 합성 두 회차에서 반올림 전후 1→2건을 확인했다. 발송 여부는 미확인이다.
-ml/anomaly-detection/05-noise-and-exceptions.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	예외가 없앤 이상과 남겨야 할 이상을 나눈다. 과거 기록을 같은 규칙으로 다시 계산했다고 가정하지 않는다.
+ml/anomaly-detection/05-noise-and-exceptions.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	75점 이상은 1→2건이고 90점 이상은 1→1건이나 시각이 달랐다. 경로만 제외하면 사용자 요청 B도 빠졌다. 별도 입력 시험에서 호스트별 장애 보존을 추정하지 않는다.
 ml/anomaly-detection/06-operations.md	labs/replay/README.md	labs/replay/results/timing.json	결과가 비었으면 처리한 범위부터 본다. 반복 점검 간격을 결과 생성 주기나 중복 통지 수로 해석하지 않는다.
 ml/anomaly-detection/07-scenarios.md	labs/controlled/README.md	labs/controlled/results/anomaly1.json	전체 합계에 가려진 사건을 개별 탐지기에서 비교했다. 합성 12개 상황과 제품 제공 작업 정의는 다른 자료다.
 ml/anomaly-detection/08-hands-on-lab.md	labs/replay/README.md	labs/replay/results/web1.json	동일 작업의 예외 적용 전 기록에서 시작한다. 규칙과 캘린더를 동시에 바꾸면 어느 쪽의 효과인지 정할 수 없다.

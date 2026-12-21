@@ -350,3 +350,13 @@ search/08-model-dependency.md	C16	E	batch-model-review.md · ECH 관측값과 �
 search/08-model-dependency.md	C27	E	batch-model-review.md · 비교표의 세 모델 조합과 별도로 필수 절과 전환 전 재검증을 명시했다. 단일 요약과 두 회차 및 합성 입력을 분리했다.
 search/08-model-dependency.md	C47	E	batch-model-review.md · 긴급 패치 절의 노출 순위와 복귀 조건으로 양쪽 원고를 다시 썼다. 기존 절 주소를 보존했다.
 search/08-model-dependency.md	C26	P	batch-model-review.md · 차원만 같아도 되는지 묻자 개정 전후 모두 한국어 단답은 Y였다. 설명과 자유 응답은 호환성을 요구해 독해 재심을 남긴다.
+change/11-upgrade-95-96.md	C14	E	batch-upgrade96-review.md · 두 버전의 단일 노드 자료와 새 9.6.0 노드의 문자열 해독을 구분했다. TTL 경과 후 삭제, 응답에서 빠진 tagged 값과 실제 클라이언트 결과의 한계를 기록했다.
+change/11-upgrade-95-96.md	C15	E	batch-upgrade96-review.md · pipeline 본문 바이트와 저장 크기, 설명이 있는 응답 개수와 생성 한도를 분리했다. 두 벡터의 좌표 복원 여부와 실패 시 조치를 제시했다.
+change/11-upgrade-95-96.md	C16	E	batch-upgrade96-review.md · 기존 실측 세대와 미조회 상태, 스크립트로 재계산한 크기와 응답, 별도 합성 입력 두 회차를 구분했다.
+change/11-upgrade-95-96.md	C27	E	batch-upgrade96-review.md · 세대별 표의 관리 주체와 별도로 배포 담당자가 보관·출력 조건을 확인한 뒤 전환을 재심하도록 명시했다.
+change/11-upgrade-95-96.md	C47	E	batch-upgrade96-review.md · 양쪽에서 경고가 없는 상황을 먼저 제시하고 전환 시점과 첫 등록 실패를 분리했다. 한국어의 GET 전용 설명과 영어 번역을 함께 고치고 긴 문장을 나눴다.
+change/11-upgrade-95-96.md	C26	P	batch-upgrade96-review.md · 클라이언트가 새 응답을 못 읽는 상황에서 전환할지 묻자 한국어 설명은 N, 단답은 Y였다. 실제 독해를 재심한다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C15	E	batch-noise-review.md · 확정 record_score의 의미, 15분 구간과 한 시간 분모, 75와 90 이상인 기록의 시각·건수, 없는 기록과 0점을 나눴다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C27	E	batch-noise-review.md · 기본·예외 표에서 관측한 레코드와 두 호스트의 장애 보존 시험을 구분했다. 기본 작업이 놓친 경우와 변경 뒤 놓친 경우의 조치가 다르다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C47	E	batch-noise-review.md · 불명확한 잡음 설명을 배치와 주문 서버의 동시 점검 결정으로 바꿨다. 영어에서도 두 호스트 비교는 제안으로 고치고 발송과 결과를 구분했다.
+ml/anomaly-detection/05-noise-and-exceptions.md	C26	P	batch-noise-review.md · 같은 시간대의 다른 이상을 확인할지 묻자 영어 설명은 Y, 단답은 N이었다. 실제 독해를 재심한다.

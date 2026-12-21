@@ -33,3 +33,5 @@ ingest/08-fleet-at-scale.md	01be42c67d3710a2b5686c47de668fe84112280509529ba1b6c8
 ml/anomaly-detection/02-bucket-span-and-data.md	ab507a3760e96b384bcb80b3333effed38ebf98ed0c14fb9850725b014e045b4	558df74897bafd6d3edea32738eba87c4c902dc13a40e5f0d9a9a9d4ab883098	batch-span-review.md	E	E	P	P	P	E	P	P	P	E	P
 ml/anomaly-detection/03-memory-and-scale.md	460ba76fad7cd186ff850e3781409313c28182ccc23580c1eefe4cb63be6409f	c4c603ad54df62a1962213fbf11d073807ff1553bf8fd7457c0b6d70df8663f3	batch-mem-review.md	E	E	P	P	P	E	P	P	P	E	P
 search/08-model-dependency.md	4259588bf5223e39878b568c21d42fd711c1bd435c9b954ce241572ec3a15ac9	dff169d19cdc31799faad6eaba1173598c2e080385525d635f3a23e0cae21ed7	batch-model-review.md	E	E	P	P	P	E	P	P	P	E	P
+change/11-upgrade-95-96.md	f8fd5714d2553ebb44e3688e72530be41346c8f10a2c5256c9e78e612a1c9322	1315bfcc87a5f5b56fcc086da6060ac344339f57aa5ca0c7cddd20fe56b13957	batch-upgrade96-review.md	E	E	P	P	P	E	P	P	P	E	P
+ml/anomaly-detection/05-noise-and-exceptions.md	95ed002c0a75446be1a6c722fe416cc247c0bb90291c1a875dc46033375c1b82	fffac37f6e52ac5970ea52a17133c0f3a9261219c2bfc1e3ea9579ebb17152ac	batch-noise-review.md	E	E	P	P	P	E	P	P	P	E	P
