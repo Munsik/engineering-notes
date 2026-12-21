@@ -12,7 +12,7 @@ change/05-kibana-objects.md	labs/change/import-identity/README.ko.md	labs/change
 change/06-dashboards-as-code.md	labs/change/dashboard-time/README.ko.md	labs/change/dashboard-time/raw/run1.jsonl	두 회차 모두 time_range 생략 시 timeRestore가 false로 바뀌었다. 운영은 직전 배포본과 먼저 비교하고 시간 필터와 실제 문서를 별도로 확인한다.
 change/07-cluster-config.md	labs/change/allocation-reset/README.ko.md	labs/change/allocation-reset/raw/run1.jsonl	두 회차 모두 persistent 설정을 지우면 노드 시작값 primaries로 돌아갔다. 원래 값 all을 복원해야 미할당 복제본 수가 1에서 0으로 줄었다.
 change/08-major-upgrade.md	labs/replay/README.md	labs/replay/results/major1.json	사전 점검 결과가 비어도 시험 복원과 업무 조회에서 실패하면 전환을 보류한다. 시간 초과 기록을 별도 보관했다.
-change/09-security-advisory.md	labs/ops-checks/README.md	labs/ops-checks/results/inventory.json	공지 적용 범위는 실행 중인 구성 요소별로 판정한다. JDK 버전을 모르는 노드는 영향 대상에서 빼지 않는다.
+change/09-security-advisory.md	labs/change/inventory-scope/README.ko.md	labs/change/inventory-scope/run1.json	기존 보고서의 버전 분포를 검산했다. 합성 입력에서 A와 C의 버전을 바꾸면 분포는 3/3이지만 ID와 버전이 일치하는 수는 두 회차 모두 1/3이었다.
 change/10-data-migration.md	labs/repeat-96/README.md	labs/repeat-96/ech-migration.json	원본과 대상 건수가 일치해도 합계나 삭제 반영이 다르면 전환하지 않는다. 원격 전송과 업무 검산을 구분한다.
 change/11-upgrade-95-96.md	labs/change/upgrade-95-96/README.md	labs/change/upgrade-95-96/results	폐기 경고와 새 버전의 호환성을 구분한다. 9.5.7과 9.6.0의 생성 결과와 기존 상태를 따로 확인한다.
 data/01-segments.md	labs/data/segment-order/README.ko.md	labs/data/segments-and-merge/results/raw.json	두 번 모두 flush만 하면 커밋된 세그먼트 1개에 검색 0건이었다. 과거 샤드 합계로 세그먼트별 삭제 비율을 추정할 수 없어 02의 교차 인용도 정정했다.

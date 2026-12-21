@@ -217,3 +217,5 @@ change/06-dashboards-as-code.md	review	labs/change/dashboard-time/raw/run1.jsonl
 change/06-dashboards-as-code.md	review	labs/change/dashboard-time/raw/run2.jsonl	67357004b23cacb64aa8f54edb4e20e4df378a77	ff9663716eee5294c82043dc7e88f5845d55e400	json-lines	13	body,elasticsearch,kibana,license,method,port,result,route,status,step
 change/07-cluster-config.md	review	labs/change/allocation-reset/raw/run1.jsonl	f917294a2260b665ca21bc7ca0129013ee0f20cf	1553474fb3f54cefc5a6d563fc222a41178b21ad	json-lines	26	body,method,path,response,status,step
 change/07-cluster-config.md	review	labs/change/allocation-reset/raw/run2.jsonl	f917294a2260b665ca21bc7ca0129013ee0f20cf	1bd6076e964e12b03e7f6d8190f50d389ea0db81	json-lines	26	body,method,path,response,status,step
+change/09-security-advisory.md	review	labs/change/inventory-scope/run1.json	74836db21030ccda8065bc4d183815a6beee2f2c	8811c83667b006330363b4a4a7498ac62d1f4e6b	array	2	-
+change/09-security-advisory.md	review	labs/change/inventory-scope/run2.json	74836db21030ccda8065bc4d183815a6beee2f2c	8811c83667b006330363b4a4a7498ac62d1f4e6b	array	2	-

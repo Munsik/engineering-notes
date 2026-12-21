@@ -6,7 +6,7 @@ change/06-dashboards-as-code.md	C07,C14,C15,C16,C27	E	Dashboards 및 공간 권�
 change/07-cluster-config.md	C07	E	GET/PUT _license · 기능 축소 동의, 구독별 적용 범위와 검색 가능한 스냅샷 조건
 ingest/02-where-to-parse.md	C07	E	Logstash Elastic integration filter · 활성 Enterprise 구독 명시
 operations/01-daily-checks.md	C07	E	breaker-check-review.md · Cloud Connect의 자체 운영 라이선스 범위와 지표 저장 위치, Basic과 Multi-stack monitoring의 차이, ILM과 SLM 구독표를 재확인했다.
-change/09-security-advisory.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
+change/09-security-advisory.md	C07	E	inventory-scope-review.md · 구독 조건을 명시해 비해당을 재검토했다. 자체 관리형 구독표의 Basic 열에서 Fleet app과 Elastic Agent를 확인했다. API 접근 권한과 구독을 구분한다.
 change/11-upgrade-95-96.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
 operations/02-red-yellow.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
 operations/09-offline-diagnostics.md	C07	N	자문 확인, 로컬 버전 점검 또는 노드·로그·상태 정보 확인 절차. 특정 유료 기능을 쓸 수 있다는 주장을 하지 않는다.
@@ -181,3 +181,12 @@ change/07-cluster-config.md	C43	E	allocation-reset-review.md · low 85%의 새 �
 change/07-cluster-config.md	C44	E	allocation-reset-review.md · 양쪽 42개 외부 대상의 문서 본문과 Git 객체를 확인했다. 내부 이동과 인증서 그림은 빌드 결과에서 확인했다.
 change/07-cluster-config.md	C45	E	allocation-reset-review.md · 이전의 800건과 새 실험 1건의 분모, 과반 2/3, 디스크 기본값과 각 회차의 미할당 수 0·1·1·1·0을 구분했다.
 change/07-cluster-config.md	C47	E	allocation-reset-review.md · 한영 도입을 주문 조회 직후의 판단으로 바꿨다. 두 판에서 할당 제한 해제와 이전 값 복원을 구분하고 의무와 권고, 부정 표현을 재독했다.
+change/09-security-advisory.md	C05	E	inventory-scope-review.md · 4-9의 공지 해당 여부, 버전 선택, 보고 순서에 맞춰 Product Security, 포럼, 릴리스 노트, 알려진 문제, 설치·업그레이드·지원 문서와 조회 API를 다시 읽었다.
+change/09-security-advisory.md	C06	E	inventory-scope-review.md · 자체 관리형 9.x 판단으로 한정했다. Hosted 9.5.5 요약과 로컬 9.6.0 보고서, 오프라인 셸 집계의 범위를 분리했다.
+change/09-security-advisory.md	C08	E	inventory-scope-review.md · ESA가 없으면 영향이 없다는 추론과 Kibana만 올리라는 권고를 삭제했다. 실행 JVM과 공지 조건, 대상 제품과 실제 변경 순서를 따로 대조했다.
+change/09-security-advisory.md	C21	E	inventory-scope-review.md · 공지의 필드, 번들 JVM, 노드 권한, Fleet의 기본 공간과 비활성 항목 처리, 버전 선택 문장에 원전과 관측 기록을 연결했다.
+change/09-security-advisory.md	C42	E	inventory-scope-review.md · 공식 원문에서 공지 구독과 외부 CVE, 별도 JDK와 지원 범위를 재확인했다. 한영의 가장 빠른 알림, 가장 안전한 패치 등 근거 없는 순위 표현을 삭제했다.
+change/09-security-advisory.md	C43	E	inventory-scope-review.md · 비활성 Agent 제외와 에이전트리스 포함이라는 기본값, 이를 바꾸는 예제의 방향, 단계별 유지보수와 지원 기간의 차이, Kibana의 변경 순서를 확인했다.
+change/09-security-advisory.md	C44	E	inventory-scope-review.md · 두 언어에서 같은 외부 대상 25곳을 인용했다. 공식 페이지와 RSS 원문, Git 파일과 디렉터리를 대조했고 08에서 들어오는 한영 소제목 링크를 보존했다.
+change/09-security-advisory.md	C45	E	inventory-scope-review.md · 한 페이지의 보관본 3건, 별도 필터 화면의 3건, 합성 원본 A·B·C를 구분했다. 이전 두 시간의 차이 0.010초와 새 두 실행의 ID별 일치 3/3에서 1/3을 검산했다.
+change/09-security-advisory.md	C47	E	inventory-scope-review.md · 한영 모두 질문, 실행 버전, 조건, 미확인 대상, 다음 조치 순으로 재독했다. 버전별 대수와 대상의 차이를 원본에서 확인하고 단정과 번역투를 줄였다.
