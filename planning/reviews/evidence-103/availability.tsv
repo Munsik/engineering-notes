@@ -484,3 +484,4 @@ source_id	page_sha256	badges	placement_in_article
 1428	eb447f5ffcb14576c939a02e3b8009be59cd04c0a6e3b262c28523f07dc55733	20	Serverless Observability ga @1,4 | Serverless Security ga @2,5 | Stack ga 9.2+ @3 | Stack ga @6 | Serverless Observability preview @7,10,14,18 | Serverless Security preview @8,11,15,19 | Stack preview 9.2+ @9 | Stack preview 9.4+ @12,16 | Stack preview 9.2-9.3 @13 | Stack preview 9.5+ @17 | Stack preview 9.1+ @20
 1430	89ca6804b545c0e5f4e273a94088bbdb13114ac52472e7668753e9cfcb5902dd	3	Serverless ga @1 | Stack ga @2 | Serverless unavailable @3
 1431	cf8e37553cd57c273992a8ad6a7cfc63664719275c695bb51479100c86420120	1	ECH ga @1
+1436	50ad72512be0d59a53e69caa139a0d09f36281af5685f2fd07eb327b18959507	2	Serverless ga @1 | Stack ga @2

@@ -302,3 +302,5 @@ search/04-korean-analysis.md	C07	E	batch-nori-review.md · 자체 관리 Basic �
 search/04-korean-analysis.md	C47	E	batch-nori-review.md · 구절과 분석 입력을 구분해 설명하고 사전 배포와 전환의 단정적 표현을 두 언어에서 지웠다. em dash 없음.
 search/04-korean-analysis.md	C06,C08,C13,C21,C42,C43,C44,C45	P	batch-nori-review.md · 전체 버전별 필터·ES|QL 제약, 기존 Console 예제별 원본과 구문별 수치·인용, 별칭 예시의 실행 확인이 남았다.
 search/04-korean-analysis.md	C26	P	batch-nori-review.md · 첫 단답은 한영 모두 N, 재심 후 영어 단답은 여전히 N이고 설명은 Y였다. 재색인 전에 토큰을 비교할지 재심한다.
+ingest/02-where-to-parse.md	C07	E	batch-parse-review.md · 9.6.0 통합 패키지 단건·일괄 실행의 활성 Enterprise 검사와 공식 구독 제한을 확인했다. 별도 Agent 실행 파일, 실제 계약·롤백 성공으로 확대하지 않는다.
+search/04-korean-analysis.md	C26	P	batch-nori-review.md · 첫 판단과 재심, 추가 대조에서도 모델별 단답과 설명이 달랐다. 예·아니요·미확인 질문에 단답이 모두 N이라 독해 성공으로 판정할 수 없다.

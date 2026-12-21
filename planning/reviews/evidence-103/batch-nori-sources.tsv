@@ -18,6 +18,9 @@ source_id	method	digest	detail	url
 1431	sha256	cf8e37553cd57c273992a8ad6a7cfc63664719275c695bb51479100c86420120	2292 characters	https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files/elastic-cloud/add-plugins-extensions
 113	sha256	9f1482ad84e93301f800d7c5ac18f415269796e0b04bb3b8fb8bba18dc8d97a7	5387 characters	https://www.elastic.co/blog/dictionary-update-behavior-for-elasticsearch-cjk-language-analyzers
 1432	github-blob	96ba48c514da5e734ea2c23953fd9c64e7fdaf1c	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_d.json
+1436	sha256	50ad72512be0d59a53e69caa139a0d09f36281af5685f2fd07eb327b18959507	1630 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/term-vector
+1437	sha256	bfe0891d93ef0c8e3bf6d93f6b6907b610e0120fa567e188e9bc2171c6b3fa78	8724 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-termvectors
+1438	github-tree	178894416f9a5553a2c3c9c4d979fc7b52afa497	b03f8da93f5791b30bde6c10e269db77bb8d0471	https://github.com/Munsik/engineering-notes/tree/b03f8da93f5791b30bde6c10e269db77bb8d0471/labs/editorial-103/stored-terms
 1403	sha256	c39087ca40d272777bf66793b6250be493e5e736fa9302d0c7b18b8b078af783	8074 characters	https://www.elastic.co/docs/manage-data/data-store/aliases
 1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
 911	github-blob	d87ac2d82ae0fead97ac70a23683eb7aedc2c47f	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/nori1.json

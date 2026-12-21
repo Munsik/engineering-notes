@@ -1,5 +1,22 @@
 # 검색 04 · 사전 변경 전후에 어느 문서가 빠졌을까
 
+## c957d6c 이후 재심 · 2026-12-21
+
+- V01 search/04-korean-analysis.md main 8261b4a와 PR c957d6c의 출처·문체·영문 용어 및 보안 기획 기준은 같다. main 체크리스트 49개에 PR의 독자·판단·실습 관련 다섯 항목을 더했다. 열린 #101·102의 변경 경로에 이 원고는 없다. 한영 목차의 사전 교체와 재색인 범위에서 개정했다. 영문 지침의 main 기준과 달리 미병합 원고라 한글 커밋을 먼저 고정하고 영문이 이를 가리키도록 했다. 콘텐츠 CC BY 4.0과 코드 MIT는 같으며 PR의 [권리 고지](../../../LICENSE)는 제3자 자료와 상표를 구분한다. 발행 시점 별도 확인이 남는다.
+- 기획과 결정은 아래 기록을 이어 쓴다. [출처 목록](batch-nori-sources.tsv)의 기존 응답 해시와 Git 객체를 대조했다. 두 원고의 외부 URL 중 저장소 밖 35개를 다시 읽어 응답을 받았다. 링크 응답만으로 본문 전수 대조와 C44를 승인하지 않았다. 변경하지 않은 절의 모델 질문 6개는 입력 해시를 다시 계산해 기존 응답과 대조했다.
+
+### C26 · 과거 토큰을 확인할 수 있는가
+
+운영자가 현재 분석 결과로 과거 상태를 단정할 수 있다는 반론을 검토했다. [기본값 no와 yes](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/term-vector), [벡터의 즉석 계산](https://www.elastic.co/docs/api/elasticsearch/operation/operation-termvectors)을 대조했다. 당시 사전과 원문도 없으면 판단을 보류한다. 실험 D의 1→0→1건은 ID를 입증하지 않는다.
+
+[별도 계획](../../../labs/editorial-103/stored-terms/plan.ko.md)과 [원본 두 건](../../../labs/editorial-103/stored-terms/README.ko.md)을 대조했다. 분리·단일 질의 순으로 기존 인덱스에서 a·없음, 복사 후 없음·a가 두 번 같았다. 매번 생성 1건, 실패 0건이다. 관리자가 복사 건수만으로 별칭을 전환하면 이전 질의의 누락을 놓친다. 테스트는 두 인덱스에서 분석기를 지정했다. 운영 사전 갱신과 전환을 실행한 결과로 쓰지 않는다.
+
+[첫 모델 시험](batch-nori-c957d6c-first.jsonl)에서 단답 한영 Y/N, 설명 N/Y였다. 당시 저장 기록이 없는 실험 D를 예로 든 요점을 새로 확인한 ID a 사례로 교체했다. [자유 응답](../../../labs/editorial-103/reader/after.jsonl)은 한영 모두 저장 단어와 검색 분석을 비교했다. [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl)은 양쪽 N, [설명](../../../labs/editorial-103/reader/transfer/explain.jsonl)은 양쪽 Y다.
+
+[추가 문항과 검산](../../../labs/editorial-103/stored-terms/reader_check.py)은 첫 확인, 전환 보류, 원인 미확인의 세 조건을 묻는다. [단답](../../../labs/editorial-103/stored-terms/additionalFalse.jsonl)은 6개 모두 N으로 2개 일치, [설명](../../../labs/editorial-103/stored-terms/additionalTrue.jsonl)은 6개 일치다. 모델과 응답 방식이 함께 달라 원인 분리는 어렵다. 문장을 특정 출력에 맞추지 않고 C26과 V09를 보류한다. 실제 독자 검증과 C06·08·13·21·42–45도 남는다.
+
+## c957d6c 당시 기록
+
 2026-12-21 · 012bf2b · [한국어](../../../src/content/docs/search/04-korean-analysis.md) · [영어](../../../src/content/docs/en/search/04-korean-analysis.md)
 
 - V02 search/04-korean-analysis.md 검색 운영자는 어느 복합명사에서 토큰이 갈리는지, 필터가 접두사를 없애는지, 기존 문서를 다시 색인할지 묻는다. 개정 전에 범위를 정했다. [03](../../../src/content/docs/search/03-esql.md)의 필드 비교를 거쳐 이 글에서는 색인과 검색에 쓴 단어가 달라지는 경우를 살핀다. 동의어 배포와 처리량 추정은 제외했다.

@@ -18,6 +18,9 @@ source_id	method	digest	detail	url
 357	sha256	d3070af6f6f53739a51807348c0c2e96adcdddab14ed81d37d351b713e934df7	6800 characters	https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-syslog
 446	sha256	605d8b010c8c8adeb4d76ea585b69a1a1385c996a1da657d3948068302160b8c	6854 characters	https://www.elastic.co/docs/reference/fleet/upgrade-integration
 444	sha256	ada09656cc4e7aebb1154be83c9f8c0f0b97d0e583936ee0eea92b1fd3049274	2881 characters	https://www.elastic.co/docs/reference/fleet/roll-back-integration
+1433	sha256	ca1f54e3a8770700eb5de146654825cb47e19d670c2a6054c2ba88bfaebc7703	32285 characters	https://github.com/elastic/kibana/blob/7cd2c77d4e30b20bab895da66b523614d1df4931/x-pack/platform/plugins/shared/fleet/server/routes/epm/handlers.ts
+1434	sha256	c4b6fc38efaed9ffee08230c5b8256871d18e87364b1f2acfe470f08f298aded	13815 characters	https://github.com/elastic/kibana/blob/7cd2c77d4e30b20bab895da66b523614d1df4931/x-pack/platform/plugins/shared/fleet/server/routes/epm/bulk_handler.ts
+1435	sha256	33bd6209e98f8103a488ffb9d8cee5d5b84dbcb4c4e42c09bb1689ec0d7b9eb7	1657 characters	https://github.com/elastic/kibana/blob/7cd2c77d4e30b20bab895da66b523614d1df4931/x-pack/platform/plugins/shared/fleet/common/services/license.ts
 457	sha256	40c186c57f3274090b767f6cae39e2783ef768c78b2238b954f38036bca33a01	13492 characters	https://www.elastic.co/docs/reference/logstash/dead-letter-queues
 1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
 898	github-blob	8844ac603469c0e387f0ebdf852439154fffc434	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json

@@ -1,5 +1,20 @@
 # 수집 02 · 저장과 필드 복원
 
+## c957d6c 이후 재심 · 2026-12-21
+
+- V01 ingest/02-where-to-parse.md main 8261b4a와 PR c957d6c의 출처·문체·영문 용어 및 보안 기획 기준은 같다. main 체크리스트 49개에 PR의 독자·판단·실습 관련 다섯 항목을 더했다. 열린 #101·102의 변경 경로에 이 원고는 없다. 한영 목차의 파싱 위치와 통합 업그레이드 범위에서 개정했다. 영문 지침의 main 기준과 달리 미병합 원고라 한글 커밋을 먼저 고정하고 영문이 이를 가리키도록 했다. 콘텐츠 CC BY 4.0과 코드 MIT는 같으며 PR의 [권리 고지](../../../LICENSE)는 제3자 자료와 상표를 구분한다. 발행 시점 별도 확인이 남는다.
+- 기획과 결정은 아래 기록을 이어 쓴다. [출처 목록](batch-parse-sources.tsv)의 기존 응답 해시와 Git 객체를 대조했다. 두 원고의 외부 URL 중 저장소 밖 35개를 다시 읽어 응답을 받았다. 링크 응답만으로 본문 전수 대조와 C44를 승인하지 않았다. 변경하지 않은 절의 모델 질문 6개는 입력 해시를 다시 계산해 기존 응답과 대조했다.
+
+- V09 ingest/02-where-to-parse.md 필수 값으로 찾지 못하면 적재 완료를 보류한다. 짧은 값만 남은 배열이 존재 검사를 통과하므로 같은 ID의 원문, 변환, 저장값을 대조하고 재처리 뒤 검색한다. 도입과 재처리 결과의 두 링크가 언어별 판단 한 곳에 도달했다. 내장 실습이 없어 예측과 초기화 동작은 적용하지 않는다. 기존 요점과 문항의 해시가 같아 한영 단답·설명의 N을 재사용했다. 실제 독자는 미확인이다.
+
+### C07 · 통합 패키지의 복구 조건
+
+기존에는 특정 구독이라는 설명만 있었다. [공식 절](https://www.elastic.co/docs/reference/fleet/roll-back-integration)은 Stack 9.3+에서 구독 제한과 모든 공간의 관련 정책 접근권, 기본 7일과 Hosted·자체 구축의 TTL 설정을 구분한다. [Logstash 통합 필터](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-elastic_integration)의 Enterprise 조건을 다른 기능의 증거로 쓰지 않았다.
+
+Kibana 9.6.0의 [단건 L936](https://github.com/elastic/kibana/blob/7cd2c77d4e30b20bab895da66b523614d1df4931/x-pack/platform/plugins/shared/fleet/server/routes/epm/handlers.ts#L936-L938)과 [일괄 L251](https://github.com/elastic/kibana/blob/7cd2c77d4e30b20bab895da66b523614d1df4931/x-pack/platform/plugins/shared/fleet/server/routes/epm/bulk_handler.ts#L251-L253)은 모두 [공통 검사](https://github.com/elastic/kibana/blob/7cd2c77d4e30b20bab895da66b523614d1df4931/x-pack/platform/plugins/shared/fleet/common/services/license.ts#L50-L58)를 호출한다. 출처 1433–1435에서 가용·활성 상태 및 Enterprise 이상 검사를 확인해 C07을 이 구현 범위에서 해소했다. 책임자가 구독만 보고 복구 가능하다고 결정하면 관련 정책 권한이 없는 경우 실패한다. 운영자가 Agent 바이너리도 복원된다고 보는 오해를 막기 위해 별도 작업임을 밝혔다. 실제 배포 계약, 서버리스 등급과 실제 복구 결과는 추론하지 않는다. [이전 두 원본](../../../labs/editorial-103/field-visibility/README.ko.md)의 판정식을 다시 실행했으며 새 수집 시험은 아니다. C13·21·42–45는 유지한다.
+
+## c957d6c 당시 기록
+
 2026-12-21 · 012bf2b · [한국어](../../../src/content/docs/ingest/02-where-to-parse.md) · [영어](../../../src/content/docs/en/ingest/02-where-to-parse.md)
 
 - V02 ingest/02-where-to-parse.md 수집 담당자는 [01에서 고른 경로](../../../src/content/docs/ingest/index.md)를 따라간다. 실패가 어디에 남을까? 재색인만 끝나면 사용자별 집계를 재개할까? 05의 송신·저장 ID 대조에 앞서 필드가 검색되는지 확인한다. 파서 간 처리량은 비교하지 않았다.
