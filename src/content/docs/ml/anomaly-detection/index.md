@@ -28,7 +28,7 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | 03 | [메모리와 규모](03-memory-and-scale/) | 전체 호스트 수와 구간별 최댓값으로 추정한 뒤 작업 통계와 배정 상태로 한도 변경 판단 |
 | 04 | 같은 record의 최초 점수와 현재 점수 대조, 잠정 결과 확인, detector가 여러 개인 job 읽기 | bucket / record / influencer score, score 계산 방식과 renormalization, detector가 여러 개인 job 읽기 |
 | 05 | [Noise와 예외 처리](05-noise-and-exceptions/) | 배치 서버 예외와 점검 일정을 적용하기 전후에 주문 장애 기록과 확정 점수 대조 |
-| 06 | [운영 체크리스트](06-operations/) | alert를 켜기 전 과거 데이터로 검증하기, alert rule과 job health rule, 여러 job 묶어 보기, datafeed 운영, 장애 대응, 제약사항 |
+| 06 | [운영 체크리스트](06-operations/) | 새 경보가 없을 때 원본 입력, 확정 버킷과 규칙 이력을 대조해 조사할 단계 선택 |
 | 07 | [실무 시나리오 12가지](07-scenarios/) | Elastic 제공 job으로 보는 detector 구성과 noise 처리 |
 | 08 | [실습](08-hands-on-lab/) | Kibana 샘플 데이터로 job 3개와 advanced job 1개를 만들어 비교 |
 | 09 | [Use case: 공장 생산망 AIOps](09-manufacturing-aiops/) | MES 로그, APM, 호스트 metrics에 job 13개 설계, trace.id influencer, alert에서 Workflow를 호출해 AI 분석과 사람의 승인까지 |
@@ -53,7 +53,7 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | 운영 중에 custom rule을 바꾸면 언제부터 적용되나 | 열린 job에서 바꿔도 다음 bucket부터 반영됩니다. 이미 만들어진 결과는 그대로 남습니다. | [10](10-operating-loop/#변경-반영-시점) |
 | job이 수백 개면 ML node를 어떻게 잡나 | 노드별 작업 수 한도와 가용 메모리를 대조합니다. 자리가 부족하면 노드 추가나 partition 통합을 시험합니다. 한 대가 빠진 상황도 확인합니다. | [11](11-many-jobs/) |
 | API로 만든 job이 Kibana에 안 보인다 | 사용할 Space와 권한을 확인합니다. `simulate=true`로 누락된 객체를 확인하고 즉시 동기화할지 결정합니다. | [11](11-many-jobs/#api로-만든-job은-kibana에-바로-보이지-않는다) |
-| 운영에서 꼭 챙길 것 | 학습 기간, model memory, 늦게 들어오는 데이터, alert rule과 job health rule 한 쌍, 이벤트와 DST calendar, 결과와 snapshot retention입니다. | [06](06-operations/) |
+| 운영에서 꼭 챙길 것 | 실시간 입력과 확정 버킷이 이어지는지 확인한 뒤 규칙 실행과 통지 수신을 따로 대조합니다. | [06](06-operations/) |
 
 ## 읽는 순서
 

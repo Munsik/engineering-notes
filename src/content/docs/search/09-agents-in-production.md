@@ -10,14 +10,14 @@ sidebar:
   order: 9
 ---
 
-관리자 계정으로는 에이전트가 요청을 처리했습니다. 내일 새벽 예약 실행에서도 같은 자료를 읽고 결과를 저장할 수 있을까요? 실행 주체와 권한, 작업 이력을 연결해 확인해야 합니다.
+09시 03분에 정상 신호가 도착했습니다. 09시 02분에 예약한 작업도 끝났을까요? 다시 실행하기 전에 예정 시각별로 실행 기록과 수신처의 결과를 맞춰 보세요. 관리자가 수동으로 시험할 때와 예약 작업이 돌 때 쓰는 권한도 다를 수 있습니다.
 
 :::note[기준]
-- Agent Builder는 Stack GA 9.3+(9.2 preview), Workflows는 Stack GA 9.4+(9.3 preview)입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- 기존 실험은 Elastic Cloud Hosted 9.5.5에서 Kibana API로 진행했습니다. 9.6에서 GA된 workflow `settings.run_as`는 로컬 9.6.0에서 별도로 검증했습니다.
-- 실험 정의와 결과는 [`labs/search/agents-in-production/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agents-in-production)에 있습니다. agent와 index search tool 실험은 [07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)과 같은 것을 씁니다.
+- Elastic Stack에서 [Agent Builder](https://www.elastic.co/docs/explore-analyze/ai-features/elastic-agent-builder)는 9.3부터, [Workflows](https://www.elastic.co/docs/explore-analyze/workflows)는 9.4부터 정식 지원합니다. 공식 문서 확인일은 2026년 12월 22일입니다.
+- 기존 실험은 Elastic Cloud Hosted 9.5.5에서 Kibana API로 진행했습니다. 9.6부터 지원하는 workflow `settings.run_as`는 로컬 9.6.0에서 별도로 검증했습니다.
+- 실험 정의와 결과는 [`labs/search/agents-in-production/`](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/search/agents-in-production)에 있습니다. agent와 index search tool 실험은 [07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)과 같은 것을 씁니다.
 
-이 글에서 예약과 실행 주체를 시험한 Elastic Workflows는 Enterprise 항목입니다. 구독을 확인한 뒤 실행 계정의 권한을 따로 검사하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
+이 글에서 예약과 실행 주체를 시험한 Elastic Workflows는 Enterprise 항목입니다. 구독을 확인한 뒤 실행 계정의 권한을 따로 검사하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-22)
 :::
 
 [핵심 판단](#key-takeaway)
@@ -26,7 +26,7 @@ sidebar:
 
 ## 실행 주체와 적용 권한
 
-운영에서 가장 먼저 정할 것은 실행 주체입니다. Agent Builder와 Workflows는 이 부분이 다르게 동작합니다.
+먼저 `settings.run_as` 지정 여부를 확인하세요. 아래 표에서 워크플로 행은 서비스 계정을 지정하지 않았을 때의 기본값입니다.
 
 | 실행 | 권한 주체 | 근거 |
 | --- | --- | --- |
@@ -36,15 +36,13 @@ sidebar:
 | alert, detection rule이 부르는 workflow | 마지막으로 rule을 저장한 사용자 | 같은 문서 |
 | event 기반 실행 | 그 event를 만든 사용자 | 같은 문서 |
 
-agent는 사용자 권한을 따릅니다. [07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)에서 같은 agent를 관리자와 DLS가 걸린 API key로 불렀을 때, API key 쪽은 권한 밖 문서를 검색하지 못하고 "찾지 못했다"고 답했습니다. agent를 여러 부서가 같이 써도 문서 권한은 Elasticsearch가 지킵니다.
+[07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)에서 같은 검색 도구를 관리자로 호출하면 근거 문서를 찾았지만 문서 수준 보안(DLS)을 적용한 API 키로는 찾지 못했습니다. 이 검색에는 대상 스페이스의 `feature_agentBuilder.read`와 대상 인덱스의 `read`, `view_index_metadata`를 부여합니다. Elasticsearch Inference API를 호출하면 `monitor_inference`, Kibana 커넥터를 쓰면 `feature_actions.read`도 필요합니다.
 
-workflow는 다릅니다. scheduled와 rule 기반 실행은 저장한 사람의 권한을 API key로 만들어 두고 그 key로 실행합니다. 공식 문서는 사용자를 비활성화하거나 role을 바꿔도 저장된 key가 자동으로 바뀌지 않는다고 적고 있습니다. 퇴사자의 권한으로 workflow가 계속 돌 수 있습니다.
+**서비스 계정이 없으면** 전용 운영 계정으로 예약 워크플로를 저장하세요. 사용자를 비활성화하거나 역할을 변경해도 저장된 API 키는 자동 갱신되지 않습니다. 인수할 계정으로 다시 저장해야 권한이 바뀝니다. 규칙이 호출하는 작업이라면 규칙 자체를 마지막으로 저장한 사람을 확인하세요.
 
-권한 설계는 이렇게 합니다.
+**[서비스 계정](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)을 쓰면** Stack 9.6 이상에서 `settings.run_as`에 `kibana/incident-response` 같은 계정 식별자를 지정합니다. Elasticsearch에 HTTPS를 적용하고 토큰 서비스를 켜 두세요. 지정하려면 Workflows의 Update와 클러스터의 `manage_security` 권한이 필요합니다. 저장한 워크플로 전체를 시험한 뒤 실행 상세에서 시작한 사람(**Triggered by**)과 실행 계정(**Run as**)을 대조하세요. 계정을 비활성화하면 호출자 권한으로 넘어가지 않고 실패합니다.
 
-1. 9.6 이상이면 운영 workflow에 `settings.run_as`로 Kibana service account(`kibana/<이름>`)를 지정합니다. 그러면 누가 저장하거나 실행하든 그 account의 권한으로 돕니다. account의 role은 workflow가 쓰는 index와 connector만 갖게 합니다. 지정과 변경에는 `manage_security` cluster 권한이 필요합니다. account를 비활성화하거나 지우면 다음 실행은 사용자 권한으로 넘어가지 않고 실패합니다([Run a workflow as a service account](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)).
-2. 9.5 이하이거나 `run_as`를 쓰지 않는 workflow는 개인 계정이 아니라 workflow 전용 운영 계정으로 저장합니다. 담당자가 바뀌면 새 담당 계정으로 다시 저장합니다. 저장하거나 Enabled를 껐다 켜면 key가 새로 만들어집니다.
-3. agent를 쓰는 사용자에게는 `feature_agentBuilder.read`와 필요한 index의 `read`, `view_index_metadata`, EIS 모델을 쓰면 cluster `monitor_inference`를 줍니다. agent와 tool을 만드는 사람에게만 `manage_agents`, `manage_tools`(9.4+)를 따로 줍니다.
+Elasticsearch와 Kibana 단계는 지정한 계정의 권한을 쓰며 `ai.agent`의 검색도 기본적으로 이 권한을 따릅니다. 외부 커넥터는 자체 자격 증명으로 인증합니다. 하위 워크플로는 상위 서비스 계정을 자동 상속하지 않습니다. 상위에만 계정을 지정했다면 하위는 상위 실행을 일으킨 주체의 권한을 씁니다.
 
 API key 수명 관리 전체는 [보안과 접근 통제 04](../../access/04-api-keys/)에서 다룹니다.
 
@@ -78,7 +76,7 @@ steps:
         execution_id: "{{ execution.id }}"
 ```
 
-Kibana는 이 workflow를 위해 `TaskManager: workflow:scheduled - elastic`이라는 API key를 만들었습니다. 만료가 없는 key입니다. 이 key를 무효화하고 지켜봤습니다. 퇴사자 계정 삭제나 role 삭제로 key가 쓸 수 없게 되는 경우와 같습니다.
+Kibana는 이 workflow를 위해 `TaskManager: workflow:scheduled - elastic`이라는 API key를 만들었습니다. 만료가 없는 key입니다. 실험에서는 이 키를 직접 무효화했습니다. 사용자 삭제나 역할 변경은 시험하지 않았습니다.
 
 | 시각 | 일 | 실행 결과 |
 | --- | --- | --- |
@@ -90,31 +88,39 @@ Kibana는 이 workflow를 위해 `TaskManager: workflow:scheduled - elastic`이�
 | 07:49:15 | Enabled 끄고 다시 켬 | |
 | 07:49:18 | | completed |
 
-실패하는 동안 workflow 목록에는 계속 활성 상태로 나왔습니다. 공식 문서도 이 상태를 보여 주는 목록 단위 표시가 없다고 적고 있습니다. 실행 기록을 열어 봐야 알 수 있습니다. Enabled를 껐다 켜자 새 key가 만들어지고 바로 다시 돌았습니다.
+목록은 계속 Enabled였습니다. 실행 기록 다섯 건 중 세 건은 완료됐고 두 건은 실패했습니다. 껐다 켠 뒤 다음 실행은 완료됐지만 앞선 두 회차의 결과까지 보충했는지는 알 수 없습니다. 두 실패 모두 기록이 남았습니다.
 
-### 누락을 알아채는 방법
+[핵심 판단](#key-takeaway)
 
-두 가지를 같이 씁니다.
+## 어느 회차를 다시 실행할까
 
-- 결과물을 감시합니다. workflow가 무언가를 쓰거나 보내는 일이라면, 그 결과가 마지막으로 생긴 시각을 봅니다. 위 heartbeat처럼 실행마다 문서를 하나 남기게 하면 가장 확실합니다.
+매분 결과 하나를 남겨야 하는 작업이라면 같은 시간대로 예정 시각을 나열하세요. 합의한 유예 시간이 지나면 회차별로 실행 주체, 실행 ID, 상태, 수신처의 처리 결과를 기록합니다. 재시도해도 같은 작업을 찾도록 작업명과 예정 시각을 묶어 업무 키로 씁니다. 위 예제는 작업명과 기록 시각, 실행 ID만 남겨 어느 회차에 해당하는지 단독으로 판별할 수 없습니다.
+
+| 유예 시간이 지난 뒤의 예시 | 판단 |
+| --- | --- |
+| 09시 02분 이력이 없고 09시 03분 정상 신호만 있음 | 예약 설정, 실행 주체, 이력 조회 범위를 확인합니다. 최근 신호만으로 앞선 회차의 누락을 배제할 수 없습니다. |
+| 이력은 없지만 수신처에서 09시 02분 결과를 확인함 | 다시 보내지 않고 이력이 빠진 이유를 조사합니다. |
+| 대기 중이거나 수신처의 처리 여부를 확인할 수 없음 | 재실행을 보류하고 늦게 기록되는 결과가 있는지 다시 확인합니다. |
+| 필수 결과가 없음을 확인했고 대기 중이거나 실행 중인 작업도 없음 | 원인을 고치고 중복 방지를 확인한 뒤 해당 회차만 다시 실행합니다. 수신처에 결과가 한 건인지 확인합니다. |
+
+위 표는 운영 점검 예시입니다. 실험에서 이력 자체가 사라지는 상황을 재현하거나 유예 시간을 측정하지는 않았습니다.
+
+### 결과와 이력 감시
+
+장시간 중단은 마지막 정상 신호로 감지합니다. 예를 들어 1분 주기라면 조회 대상 문서가 없거나 마지막 기록 후 3분 이상 지났을 때 알립니다.
 
 ```sql
 FROM lab-wf-heartbeat
 | WHERE workflow == "lab-wf-heartbeat"
 | STATS last_run = MAX(@timestamp), runs = COUNT(*)
-| EVAL minutes_since = DATE_DIFF("minute", last_run, NOW())
+| WHERE runs == 0 OR last_run IS NULL OR last_run <= NOW() - 3 minutes
 ```
 
-  이 query를 ES|QL rule로 만들어 `minutes_since`가 실행 주기의 두세 배를 넘으면 알리게 합니다. 이 rule 자체가 멈추는 경우는 [탐지와 알림의 Alerting 설계](../../detection/01-trustworthy-alerting/)에서 다룬 heartbeat rule로 막습니다.
-- 실행 기록을 감시합니다. 실행 기록은 workflow 실행 API(`GET /api/workflows/workflow/<id>/executions`)로 볼 수 있습니다. lab에서는 실행 기록이 `.workflows-executions` index에 `workflowId`, `status`, `startedAt` 필드로 들어 있었고, ES|QL로 상태별 건수를 볼 수 있었습니다. 다만 system index라 구조가 바뀔 수 있으므로, 운영 감시는 API나 [Elastic Workflows integration](https://www.elastic.co/docs/reference/integrations/elastic_workflows)을 쓰는 편이 안전합니다.
+인덱스가 없는 경우 등 조회 자체의 오류는 별도로 감시하세요. 규칙의 작동 여부는 [알림 설계의 heartbeat](../../detection/01-trustworthy-alerting/)로 점검합니다. `workflows.failed` 처리기는 기본적으로 실패한 실행의 권한을 쓰므로 같은 권한 문제를 겪을 수 있습니다.
 
-```sql
-FROM .workflows-executions
-| WHERE workflowId == "lab-wf-heartbeat"
-| STATS runs = COUNT(*) BY status
-```
+대상 스페이스에서 [실행 이력 API](https://www.elastic.co/docs/api/kibana/operation/operation-get-workflows-workflow-workflowid-executions)로 해당 기간의 모든 페이지를 확인하세요. [Elastic Workflows integration](https://www.elastic.co/docs/reference/integrations/elastic_workflows) 대시보드는 기술 미리 보기 단계이며 Kibana 9.6.0 이상과 Enterprise 구독이 필요합니다. 실험 버전인 9.5.5는 대상에서 제외됩니다.
 
-lab 결과는 completed 3건, failed 2건이었습니다. Workflows에는 실패한 workflow를 trigger로 받는 `workflows.failed` trigger도 있습니다. 실패를 받아 알림을 보내는 workflow를 하나 두면 실행 기록을 직접 보지 않아도 됩니다. 다만 key 문제처럼 모든 workflow가 같은 원인으로 실패할 때는 그 workflow도 같은 이유로 실패할 수 있으므로, 결과물 감시를 함께 둡니다.
+[수신 기록 대조 시험](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/editorial-103/arrival-and-delivery)에서 예약 A·B·C에 한 건씩 필요할 때 A·A·C 세 건을 넣었습니다. 합계는 맞아도 확인된 회차는 2/3입니다. B를 추가하면 3/3이 되지만 A의 여분 한 건은 남습니다. 자체 관리형 Elasticsearch 9.6.0 Basic에서 합성 문서로 두 번 확인했습니다. 워크플로와 외부 전송은 실행하지 않았습니다. 같은 환경에서 위 조회식의 기준 시각을 고정한 두 시험 모두 일치하는 문서가 없거나 마지막 신호가 정확히 3분 전이면 한 행이 나왔습니다. 1ms 더 최근이면 행이 없었습니다. 3분은 예시입니다.
 
 ## 동시 실행 제한
 
@@ -122,7 +128,7 @@ lab 결과는 completed 3건, failed 2건이었습니다. Workflows에는 실패
 
 alert 하나가 workflow 하나를 부르는 구성은 alert가 한꺼번에 쏟아지면 workflow도 한꺼번에 돕니다. 각 workflow가 LLM을 부르거나 case를 만들면 LLM 한도와 중복 case가 문제가 됩니다.
 
-### Elastic에서는: `settings.concurrency`
+### 동시 실행 전략 선택
 
 workflow의 `settings.concurrency`로 같은 key를 가진 실행의 동시 개수를 제한합니다([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)).
 
@@ -132,9 +138,9 @@ workflow의 `settings.concurrency`로 같은 key를 가진 실행의 동시 개�
 | `drop` | 바로 건너뜀 | 진행 중인 실행이 같은 일을 하고 있을 때 |
 | `cancel-in-progress` | 진행 중인 실행을 취소하고 새 실행 | 새 trigger가 더 최신 정보를 가질 때 |
 
-key는 space 안에서 workflow가 달라도 같은 값이면 같은 그룹입니다. `{{ event.alerts[0].host.name }}`처럼 host별로 묶으면 host마다 하나씩만 돕니다.
+key는 space 안에서 workflow가 달라도 같은 값이면 같은 그룹입니다. `{{ event.alerts[0].host.name }}`처럼 `max: 1`로 host별로 묶으면 host마다 하나씩만 돕니다.
 
-### 실측: queue, max 1, queue-size 2
+### 한 건 실행, 두 건 대기 조건에서 네 번 호출한 결과
 
 20초 기다리는 workflow를 1초 안에 네 번 실행했습니다.
 
@@ -145,24 +151,24 @@ key는 space 안에서 workflow가 달라도 같은 값이면 같은 그룹입�
 | 3 | queued | 07:46:50 | |
 | 4 | skipped | | |
 
-queue에 두 개까지 들어가고 네 번째는 바로 skipped가 됐습니다. 앞 실행이 끝나고 다음 실행이 시작되기까지 약 3초가 걸렸습니다. skipped는 failed가 아닌 별도의 종료 상태로 기록되므로, 건너뛴 실행이 문제가 되는 workflow라면 skipped 건수도 감시합니다.
+세 번째 실행의 종료 시각은 기록에 없습니다. queue에 두 개까지 들어가고 네 번째는 바로 skipped가 됐습니다. 앞 실행이 끝나고 다음 실행이 시작되기까지 약 3초가 걸렸습니다. skipped는 failed가 아닌 별도의 종료 상태로 기록되므로, 건너뛴 실행이 문제가 되는 workflow라면 skipped 건수도 감시합니다.
 
 ## agent 사용량이 늘 때
 
-[07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)의 같은 질문에서 관리자는 도구를 한 번 호출해 12.8초, 열람 범위를 제한한 API 키는 세 번 호출해 23.4초가 걸렸습니다. [저장된 두 응답](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json)은 접근 권한과 검색 결과까지 다릅니다. 이 차이를 도구 두 번의 추가 비용으로 쓰면 안 됩니다. 용량을 정할 때는 권한별로 대화당 실제 호출 수와 토큰 수를 집계하세요.
+[07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)의 같은 질문에서 관리자는 도구를 한 번 호출해 12.8초, 열람 범위를 제한한 API 키는 세 번 호출해 23.4초가 걸렸습니다. [저장된 두 응답](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/search/context-assembly/results/ech-9.5.5.json)은 접근 권한과 검색 결과까지 다릅니다. 이 차이를 도구 두 번의 추가 비용으로 쓰면 안 됩니다. 용량을 정할 때는 권한별로 대화당 실제 호출 수와 토큰 수를 집계하세요.
 
 | 병목 | 보는 곳 |
 | --- | --- |
 | LLM connector의 요청, token 한도 | EIS rate limit 또는 외부 LLM 제공자의 한도 |
-| 검색 도구의 임베딩과 재정렬 | [EIS 한도](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)에서 Jina Reranker v3는 조직별 분당 600회와 600만 토큰 중 먼저 닿는 한도를 적용합니다. [계산 예](../06-retrieval-layer/#eis를-쓸-때-같이-정할-것) |
+| 검색 도구의 임베딩과 재정렬 | [EIS 한도](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)에서 Jina Reranker v3는 분당 600회와 600만 토큰 중 먼저 닿는 한도를 적용합니다. [계산 예](../06-retrieval-layer/#eis를-쓸-때-같이-정할-것) |
 | tool 재시도 | agent instructions. 결과가 없을 때 다시 검색하는 횟수 |
-| Kibana | agent 실행은 Kibana에서 돌고, 대화 하나가 수십 초 걸립니다. Kibana 인스턴스 수와 메모리 |
+| Kibana | 요청이 겹치는 시간대의 Kibana 인스턴스 수와 메모리 |
 
 부하 시험은 실제 질문 분포로 합니다. 답을 찾는 질문과 권한 밖이라 못 찾는 질문은 tool 호출 횟수가 다르기 때문입니다.
 
 ## 정의 백업과 복구
 
-공식 문서에서 agent, tool, workflow 정의의 백업 절차는 찾지 못했습니다. 아래는 Kibana API로 정의를 내보내고 다시 넣는 제 방법입니다.
+아래는 9.5.5 실험에서 사용한 Kibana API입니다. 정의를 내보낸 것만으로 복구를 검증할 수는 없습니다.
 
 | 대상 | 내보내기 | 넣기 |
 | --- | --- | --- |
@@ -170,7 +176,7 @@ queue에 두 개까지 들어가고 네 번째는 바로 skipped가 됐습니다
 | agent | `GET /api/agent_builder/agents/<id>` | `POST /api/agent_builder/agents` |
 | tool | `GET /api/agent_builder/tools/<id>` | `POST /api/agent_builder/tools` |
 
-workflow는 YAML이 정의 전체라 Git에 그대로 넣기 좋습니다. agent 응답에는 `created_by`, `permissions`처럼 다시 넣을 때 필요 없는 필드가 섞여 있어, `id`, `name`, `description`, `labels`, `configuration`만 골라 저장합니다. tool은 `schema`, `readonly`를 빼고 `id`, `type`, `description`, `tags`, `configuration`을 저장합니다.
+정의를 Git에 넣기 전에 비밀 값을 제거하세요. 에이전트의 `access_control`, 도구의 `confirmation`, 커넥터 자격 증명과 서비스 계정 지정을 따로 확인하세요. 예약을 켜기 전에 격리된 스페이스에서 허용 작업과 금지 작업을 모두 시험합니다.
 
 복구할 때 하나 걸린 것이 있습니다. workflow를 지운 뒤 같은 id로 다시 만들면 거부됐습니다.
 
@@ -209,16 +215,16 @@ agent가 쓰는 LLM을 바꾸면 같은 instructions와 tool에서도 tool을 �
 
 이 표에 이르기 전 실패도 두 번씩 재현했습니다. Elasticsearch에서만 계정을 만들면 Kibana에 저장된 자격 증명이 없었습니다. Kibana에서 계정을 만들어도 이 HTTP 실험 환경의 [토큰 서비스](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/security-settings)가 꺼져 있으면 교환 단계에서 400이 발생했습니다. 격리된 노드에서 서비스를 켜고 재시작한 뒤 위 결과를 얻었습니다. 운영에서는 TLS와 [공식 계정 설정 절차](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)를 사용하세요. 예약 실행과 외부 커넥터는 이 비교에서 제외했습니다.
 
-[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/identity.py) · [managed.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/managed.py) · [retry_identity.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/retry_identity.py) · [es-only.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/es-only.json) · [roles.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/roles.json) · [token-off.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-off.json) · [token-on.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/token-on.json)
+[환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks) · [identity.py](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/identity.py) · [managed.py](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/managed.py) · [retry_identity.py](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/retry_identity.py) · [es-only.json](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/results/es-only.json) · [roles.json](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/results/roles.json) · [token-off.json](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/results/token-off.json) · [token-on.json](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/ops-checks/results/token-on.json)
 
 ## 판단 기준 요약
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**예약 작업은 운영 계정으로 실행해 보고 예정 시각과 실행 이력을 대조하세요.**
+**필수 결과가 빠졌다고 확인한 회차만 다시 실행하세요.**
 
-관리자 시험이 성공해도 실제 실행 권한은 다를 수 있습니다. 이력 자체가 없으면 실패 로그를 기다리지 말고 스케줄과 실행 주체부터 확인하세요.
+관리자의 수동 실행 성공만으로 예약 실행의 성공을 확인할 수 없습니다. 9.5.5 실험에서는 활성 상태에서도 예약 실행 다섯 건 중 두 건이 실패했습니다. 운영 담당자는 예정 시각별로 실행 주체와 이력, 수신처의 처리 결과를 대조하세요. 대기 중이거나 처리 여부가 불분명하면 보류하고, 결과가 이미 있으면 재전송을 중단합니다. 진행 중인 실행이 없고 중복 방지가 되면 원인을 고쳐 누락분을 처리한 뒤 결과가 한 건인지 확인하세요.
 
 </aside>
 
@@ -227,8 +233,8 @@ agent가 쓰는 LLM을 바꾸면 같은 instructions와 tool에서도 tool을 �
 | agent 사용자 권한 | 사용자 권한으로 실행. index 권한과 DLS로 문서를 가림 |
 | workflow 실행 계정 | 9.6+는 `settings.run_as`로 service account 지정, 그 전에는 workflow 전용 운영 계정으로 저장 |
 | 담당자 변경 | `run_as`가 없으면 새 계정으로 다시 저장하거나 Enabled를 껐다 켬 |
-| 실행 누락 감지 | 결과물의 마지막 시각을 ES\|QL rule로, 실행 기록의 failed와 skipped 건수 |
+| 실행 누락 감지 | 예정 시각별로 skipped를 포함한 실행 이력과 수신 결과 대조 |
 | 동시 실행 | 모두 처리해야 하면 `queue`, 같은 일이면 `drop`, 최신만 필요하면 `cancel-in-progress` |
 | 정의 백업 | workflow YAML, agent와 tool의 필요한 필드만 Git에 |
-| 운영 workflow 삭제 | 지우지 않고 Enabled를 끔. 지우면 같은 id를 다시 쓸 수 없었음 |
+| 운영 workflow 삭제 | 지우지 않고 Enabled를 끔. 9.5.5 실험에서 같은 ID로 재생성 시 409 |
 | LLM 교체 | agent용 질문 세트로 근거, 재시도, 권한 밖 질문을 비교 |
