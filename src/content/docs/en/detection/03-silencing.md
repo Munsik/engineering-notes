@@ -1,7 +1,7 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose the scope first, from one alert to an entire policy. Test whether an alert that starts during maintenance and stays active triggers a later notification."
-translatedFrom: 5dc44b229c328df4de915498c93b91fc1462c67c
+translatedFrom: 55ace696f0151353da0f17aea6f47b8286cfbc03
 sidebar:
   label: 03. Pausing notifications
   order: 3
@@ -27,7 +27,7 @@ The [dispatcher](https://www.elastic.co/docs/explore-analyze/alerting/esql/actio
 | Method | What it stops | How it ends | What `.alert-actions` records |
 | --- | --- | --- | --- |
 | acknowledge | One alert | When someone unacknowledges it. No expiry | One `ack` and one `unack`. A `suppress` (reason `ack`) for every skipped run |
-| resolve | Closes one alert | Closes at once. If the condition still matches, the next run opens a new alert | One `deactivate`, plus `suppress` (reason `deactivate`) |
+| resolve | Closes one alert | Closes at once. If the condition still matches, the next run opens a new alert. Notification depends on the policy | One `deactivate`, plus `suppress` (reason `deactivate`) |
 | alert snooze | Alerts in the same series (`rule_id` and `group_hash`), including alerts that open after the snooze | Lifts on its own at the time you set, or when you click Unsnooze. Indefinitely lifts only with Unsnooze | One `snooze` (`expiry` holds the end time, null for Indefinitely). A `suppress` (reason `snooze`) for every skipped run. Nothing when it lifts on its own, one `unsnooze` when you click Unsnooze |
 | action policy snooze | One policy, for every alert routed to it | Lifts on its own at the time you set | No `suppress` observed for the policy pause |
 | maintenance window | Check V2 enablement and scope KQL. See the omitted-scope test below | Lifts when the schedule ends | A `suppress` (reason `maintenance_window:<id>`) for every skipped run |
@@ -75,7 +75,7 @@ The ack did not change the alert's episode. In `.rule-events`, `alpha` stayed th
 
 I resolved `beta` (the `_deactivate` API) at 08:38:30. An inactive (recovered) event went into `.rule-events` at 08:38:33, outside the rule's normal schedule. No policy sent an inactive notification for it. The condition still matched, so the 08:39 run opened a new alert, and `pst3` treated it as new and sent at minute 39. The documentation also says that a new alert starts if the condition still matches after a resolve.
 
-If the condition persists after resolution, the next evaluation can open another alert. The rule ran once a minute here. If the new alert arrives without a closing notification for the first one, check both histories.
+If the next evaluation still meets the condition after resolution, a new alert opens. The policy determines whether to send a notification. The rule ran once a minute here. If the new alert arrives without a closing notification for the first one, check both histories.
 
 ### Alert snooze
 
@@ -288,4 +288,4 @@ In the handoff, record the rule, target group, policy, end time, receipts before
 | You want to show someone is already on it and stop repeat notifications | Acknowledge | Applies to one alert only. It has no expiry, so keep the query that finds forgotten acks |
 | A known problem, and you want a few quiet hours | Alert snooze with an end time | `expiry` is recorded and it lifts on its own. For indefinite snoozes, check the candidates from the query against the action history |
 | The receiving side (chat, ticket system) is under maintenance | Action policy snooze | Stops that path only. The pause may be hard to spot in logs, so write down when and why you paused it |
-| The problem is over but the alert is still open | Resolve | If the condition still matches, a new alert can open on the next evaluation. Do not use it to silence notifications |
+| The problem is over but the alert is still open | Resolve | If the condition still matches, the next evaluation opens a new alert and the policy may send a notification. Do not use it to silence notifications |

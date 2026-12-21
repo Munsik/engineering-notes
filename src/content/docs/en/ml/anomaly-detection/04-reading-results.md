@@ -1,7 +1,7 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: 5dc44b229c328df4de915498c93b91fc1462c67c
+translatedFrom: 55ace696f0151353da0f17aea6f47b8286cfbc03
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -60,7 +60,7 @@ Three factors shape the initial score.
 
 Two factors lower the score:
 
-- **High variance**: in periods that are naturally volatile (such as a batch job that runs every midnight), the model bounds are wide and the score is lower.
+- **High variance**: The score can drop during a period of high variability, for example when a batch job runs every night at midnight.
 - **Incomplete bucket**. Fewer samples than expected can lower the score. Check arrival times to distinguish a delay from a drop in traffic.
 
 These factors are shown in the `anomaly_score_explanation` field of record results, and in Anomaly explanation when you expand a row in the Kibana Anomalies table.
@@ -172,7 +172,7 @@ Compare the original score with the threshold before rounding. In [two isolated 
 | --- | --- |
 | When and who | "When" from the bucket score, "who" from that bucket's influencers ordered by `influencer_score` |
 | Possible causes | Check for shared proxies and compare request paths and error timestamps |
-| Scores | A relative position within the job. High-variance periods and incomplete buckets score lower |
+| Scores | A relative position within the job. High variance and incomplete buckets can reduce the score |
 | Reviewing a past decision | Keep the initial score, evaluation-time score and threshold, and current score separate. Defer judgment if the historical evidence is missing |
 | Low scores | When several jobs show them at the same time, look at overall buckets |
 | Multiple detectors | Tell them apart by `detector_description` and `detector_index` |
