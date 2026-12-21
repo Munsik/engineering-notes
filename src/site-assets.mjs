@@ -43,7 +43,7 @@ const items = [
       'Can vector search find a paper that keyword search missed?',
     ),
     koEn(
-      'SciFact 800번 질문에서 벡터 검색 2위였던 논문이 두 결과를 합치자 20위로 밀렸습니다. 재정렬하면 몇 위가 될까요?',
+      'SciFact 800번 질문에서 벡터 검색 2위였던 논문이 두 결과를 합치자 20위로 밀렸습니다. Rerank하면 몇 위가 될까요?',
       'For SciFact query 800, a paper ranked second in vector search and twentieth in hybrid search. See where it lands after reranking.',
     ),
   ),
@@ -53,11 +53,11 @@ const items = [
     'myths/',
     [retrieval, metrics],
     koEn(
-      '검색 통념 15가지, 먼저 판단하고 실측으로 확인하기',
+      '검색의 흔한 오해 15가지, 먼저 판단하고 측정 결과로 확인하기',
       'Fifteen search myths: call it, then check the data',
     ),
     koEn(
-      '재정렬 후보 수, 하이브리드 결합, int8 벡터, kNN 필터, 한국어 RAG에 대해 자주 듣는 말을 고르고 맞다·아니다·조건에 따라 다르다 중 하나를 먼저 고르세요. 판정마다 조건을 바꿔 볼 수 있는 실측 차트와 원래 실험 링크가 있습니다.',
+      'Reranking 후보 수, 하이브리드 검색, int8 벡터, kNN 필터, 한국어 RAG에서 흔한 오해를 고르고 맞다·아니다·조건에 따라 다르다 중 하나를 먼저 고르세요. 판정마다 조건을 바꿔 볼 수 있는 측정 결과 차트와 원래 실험 링크가 있습니다.',
       'Pick a claim about reranking depth, hybrid fusion, int8 vectors, kNN filters or Korean RAG and call it true, false or it depends. Each verdict comes with a recorded chart you can switch and a link to the original lab.',
     ),
   ),
@@ -66,7 +66,7 @@ const items = [
     search,
     'reranking.html?id=800&window=30',
     [metrics, evaluation],
-    koEn('재정렬할 후보를 늘리면 항상 도움이 될까요?', 'Does reranking more papers always help?'),
+    koEn('Rerank할 후보를 늘리면 항상 도움이 될까요?', 'Does reranking more papers always help?'),
     koEn(
       'SciFact 질문 300개에서 상위 30편과 50편을 비교합니다. BM25가 놓친 36건은 검색 지표 글의 업무용 질문 36개와 다른 표본입니다.',
       'Compare 30 and 50 candidates across 300 SciFact queries. The 36 BM25 misses are unrelated to the 36 workplace questions in the metrics article.',
@@ -90,7 +90,7 @@ const items = [
     [retrieval],
     koEn('내 검색어로 네 가지 결과 비교하기', 'Compare four rankings for your own query'),
     koEn(
-      '영어로 검색한 뒤 재정렬을 실행하세요. 처음에는 모델을 내려받습니다. 검색은 브라우저에서 실행되며 Elasticsearch에 연결하지 않습니다.',
+      '영어로 검색한 뒤 reranking을 실행하세요. 처음에는 모델을 내려받습니다. 검색은 브라우저에서 실행되며 Elasticsearch에 연결하지 않습니다.',
       'Enter a query in English and run the reranker. The first search downloads models. Inference runs in your browser without an Elasticsearch connection.',
     ),
     koEn('브라우저에서 실행', 'Live in your browser'),
@@ -113,7 +113,7 @@ const items = [
     ['search/08-model-dependency'],
     koEn('벡터를 압축해도 같은 논문을 찾을까요?', 'Which papers survive vector compression?'),
     koEn(
-      '정확 검색과 int8 검색의 상위 10편을 비교합니다. 두 목록의 일치율과 질문에 대한 관련성을 구분해 보세요.',
+      'Exact kNN과 int8 검색의 상위 10편을 비교합니다. 두 목록의 일치율과 질문에 대한 관련성을 구분해 보세요.',
       'Compare the top ten results from exact and int8 search. Overlap tells you how similar the lists are, not how relevant the papers are.',
     ),
   ),
@@ -479,7 +479,7 @@ export const paths = [
 ];
 
 const changes = [
-  ['2026-12-21', 'myths', koEn('검색 통념 15가지를 고르며 확인하는 실험실', 'Check 15 search myths by making a call first')],
+  ['2026-12-21', 'myths', koEn('검색에서 흔한 오해 15가지를 직접 판단하고 확인하는 실험실', 'Check 15 search myths by making a call first')],
   ['2026-12-19', 'control-placement', koEn('반출 승인 재검사 위치 비교', 'Compare approval checks across export routes')],
   [
     '2026-12-18',

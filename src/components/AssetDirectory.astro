@@ -17,7 +17,7 @@ const start = kind === 'experiments' ? (en?'Try it':'실험 시작') : kind === 
     <div><strong>Engineering Mythbusters</strong><p>{en?'Can you bring a guitar on a plane? Try moving the cabin policy from tenth place to first.':'기타를 기내에 가져가도 되는지 검색했더니 안내문이 10위에 나왔습니다. 이 문서를 1위로 올려 볼까요?'}</p></div>
     <div class="actions">
       <a class="primary" href={'https://munsik.github.io/engineering-mythbusters/?lang='+locale}>{en?'Start with the example':'첫 예제 따라 하기'} →</a>
-      <a class="secondary" href={'https://munsik.github.io/engineering-mythbusters/myths/?lang='+locale}>{en?'Check 15 myths':'통념 15가지 확인하기'} →</a>
+      <a class="secondary" href={'https://munsik.github.io/engineering-mythbusters/myths/?lang='+locale}>{en?'Check 15 myths':'흔한 오해 15가지 확인하기'} →</a>
     </div>
   </aside>}
   {labels.length>1 && <nav aria-label={en?'Jump to a topic':'주제 바로가기'}>{labels.map((label,i)=><a href={'#group-'+i}>{label}</a>)}</nav>}
