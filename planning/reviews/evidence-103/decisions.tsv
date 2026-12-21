@@ -280,3 +280,11 @@ search/12-context-metrics.md	C06	E	batch-metric-review.md · RRF의 8.16 정식 
 search/12-context-metrics.md	C47	E	batch-metric-review.md · 실습의 전송 한도, 이진 평점과 정답 없는 질문의 조치를 양 언어로 구분했다. 문체와 em dash를 다시 확인했다.
 search/12-context-metrics.md	C08,C13,C21,C42,C43,C44	P	batch-metric-review.md · 상품 예시의 실제 응답, 과거 답변 전문, 모든 기능별 제약과 인용의 전수 대조가 남았다.
 search/12-context-metrics.md	C26	P	batch-metric-review.md · 두 차례 영어 단답과 설명이 달랐다. 수정 뒤 자유 응답도 모델에 해당 문장이 전달됐다고 가정했다. 실제 요청부터 대조하는지 별도 재심한다.
+ml/anomaly-detection/01-job-design.md	C26	E	batch-forecast-review.md · 첫 영어 자유 응답의 합계 혼동을 수정하고 다시 물었다. 두 언어에서 고객 본인의 과거를 선택했고 동료 비교로 바꾸는 조건과 확인 기록을 대조했다.
+ml/anomaly-detection/01-job-design.md	C05	E	batch-forecast-review.md · 기획 5-1의 기존 01에는 별도 출처 목록이 없다. 예측 API, 작업 유형과 제약 원문을 대조하고 08의 혼합 작업 관찰과 지원 조건을 분리했다.
+ml/anomaly-detection/01-job-design.md	C47	E	batch-forecast-review.md · 평소 사용량과 집단의 학습 기준을 분리해 양 언어로 읽고 수치와 문체, em dash를 확인했다.
+ml/anomaly-detection/01-job-design.md	C06,C08,C21,C42,C43,C44,C45	P	batch-forecast-review.md · 마법사와 배포별 기능 범위, 과거 혼합 예측의 시계열별 분모, 전체 기본값·수치·인용 문맥의 검토가 남았다.
+ml/anomaly-detection/11-many-jobs.md	C05	E	batch-capacity-review.md · 5-1-11의 ML 설정, 규모 관리, 업그레이드 절차와 모드 API를 대조했다. 재할당과 처리 재개를 분리했다.
+ml/anomaly-detection/11-many-jobs.md	C47	E	batch-capacity-review.md · 첫 조치와 작업당 메모리, 배정과 처리 재개를 양 언어에서 구분했다. 코드, 문체와 em dash를 확인했다.
+ml/anomaly-detection/11-many-jobs.md	C06,C08,C12,C13,C21,C42,C43,C44	P	batch-capacity-review.md · 과거 9.5.5 요청별 원본과 중간 관측, 9.6.0 ECH 실제 적용 한도와 최고치, 설정 변경 주체 및 배포별 기능 상태·수치·인용 전수 확인이 남았다.
+ml/anomaly-detection/11-many-jobs.md	C26	P	batch-capacity-review.md · 수정 전후 한영 모두 동시 기동과 메모리 점검을 묻는 단답과 설명이 달랐다. 작업 수, 배정 사유와 기동 시점을 구별하는지 추가 재심한다.

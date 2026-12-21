@@ -101,7 +101,7 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/ml/anomaly-detection/01-job-design.md) · [영](../../src/content/docs/en/ml/anomaly-detection/01-job-design.md) | 한 고객의 급증을 찾으려면 그 고객의 평소 값과 비교하세요. | Use the customer’s own history to detect a spike in that customer’s activity. |
+| [한](../../src/content/docs/ml/anomaly-detection/01-job-design.md) · [영](../../src/content/docs/en/ml/anomaly-detection/01-job-design.md) | 한 고객의 사용량이 급증했는지는 그 고객의 과거 사용량을 기준으로 판단하세요. | Use the customer’s own history as the baseline for a spike in that customer’s usage. |
 | [한](../../src/content/docs/ml/anomaly-detection/02-bucket-span-and-data.md) · [영](../../src/content/docs/en/ml/anomaly-detection/02-bucket-span-and-data.md) | 찾으려는 이상이 지속되는 시간에 맞춰 bucket span을 시험하세요. | Test bucket spans against the duration of the event you need to catch. |
 | [한](../../src/content/docs/ml/anomaly-detection/03-memory-and-scale.md) · [영](../../src/content/docs/en/ml/anomaly-detection/03-memory-and-scale.md) | ML 노드를 산정할 때는 분할 필드의 고유값 수를 함께 재세요. | Measure split-field cardinality when sizing ML nodes. |
 | [한](../../src/content/docs/ml/anomaly-detection/04-reading-results.md) · [영](../../src/content/docs/en/ml/anomaly-detection/04-reading-results.md) | 나중에 낮아진 점수만으로 당시 대응을 오판으로 분류하지 마세요. | Review the original evidence before questioning yesterday’s response to a score that fell today. |
@@ -111,7 +111,7 @@
 | [한](../../src/content/docs/ml/anomaly-detection/08-hands-on-lab.md) · [영](../../src/content/docs/en/ml/anomaly-detection/08-hands-on-lab.md) | 실습에서는 예외를 하나씩 적용하고 적용 전의 결과와 비교하세요. | Test one exception at a time against the original results. |
 | [한](../../src/content/docs/ml/anomaly-detection/09-manufacturing-aiops.md) · [영](../../src/content/docs/en/ml/anomaly-detection/09-manufacturing-aiops.md) | 생산망의 자동 조치 범위는 현장 책임자가 정하세요. | Let the plant owner set the boundary for automated action. |
 | [한](../../src/content/docs/ml/anomaly-detection/10-operating-loop.md) · [영](../../src/content/docs/en/ml/anomaly-detection/10-operating-loop.md) | 예외 처리의 효과는 담당자의 판정 기록으로 확인하세요. | Evaluate exceptions against analyst dispositions. |
-| [한](../../src/content/docs/ml/anomaly-detection/11-many-jobs.md) · [영](../../src/content/docs/en/ml/anomaly-detection/11-many-jobs.md) | Job 추가가 막히면 개수와 메모리, 동시 기동 제한을 따로 확인하세요. | Check job count, memory and concurrent opening limits separately. |
+| [한](../../src/content/docs/ml/anomaly-detection/11-many-jobs.md) · [영](../../src/content/docs/en/ml/anomaly-detection/11-many-jobs.md) | 작업이 열리지 않으면 메모리 여유와 동시 기동 한도를 따로 확인하세요. | If jobs won’t open, check available memory and the concurrent startup limit separately. |
 
 ### operations · 10편
 

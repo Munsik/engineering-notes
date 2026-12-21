@@ -33,7 +33,7 @@ ingest/05-count-reconciliation.md	labs/editorial-103/README.md	labs/editorial-10
 ingest/06-flow-dashboard.md	labs/ops-checks/README.md	labs/ops-checks/results/counter1.json	중단 두 회차의 수신 대비 ACK는 같지만 송신 대비 고유 저장 비율 차이는 18.04%p다. 하루보다 오래된 소스와 무기록 대상은 P7만으로 확인할 수 없다.
 ingest/07-collector-sizing.md	labs/field-validation/README.md	labs/field-validation/report.py	같은 이벤트 수에서 CPU 시간을 비교한다. 한 호스트의 표본으로 목표 처리량이나 보장 용량을 정하지 않는다.
 ingest/08-fleet-at-scale.md	labs/field-validation/README.md	labs/field-validation/rollout.json	정책 반영과 실제 데이터 도착을 구분했다. 컨테이너 정책 시험을 바이너리 복구 실적으로 사용하지 않는다.
-ml/anomaly-detection/01-job-design.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	고객별 이전 이력과 집단 내 이상을 나눴다. 같은 상승도 비교 모집단이 다르면 의미가 달라진다.
+ml/anomaly-detection/01-job-design.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	과거 혼합 예측 672건에는 detector별 내역이 없다. 새 9.6.0 Trial 두 회차의 혼합 예측 24건은 모두 전체 평균에서 나왔다. 집단 분석 단독은 HTTP 400이었다.
 ml/anomaly-detection/02-bucket-span-and-data.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	버킷 구간과 수집 지연은 별개다. 지연 도착 기록을 대조하고 완료된 구간끼리 비교한다.
 ml/anomaly-detection/03-memory-and-scale.md	labs/editorial-103/README.md	labs/editorial-103/lazy	메모리 추정과 실제 배치를 구분한다. 버킷당 개체 수가 같아도 전체 고유 개체와 노드 여유가 다를 수 있다.
 ml/anomaly-detection/04-reading-results.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	같은 12건의 최초·종료 점수를 맞췄다. 90 이상은 3→2건이고 75 이상은 3→3건이다. 별도 합성 두 회차에서 반올림 전후 1→2건을 확인했다. 발송 여부는 미확인이다.
@@ -43,7 +43,7 @@ ml/anomaly-detection/07-scenarios.md	labs/controlled/README.md	labs/controlled/r
 ml/anomaly-detection/08-hands-on-lab.md	labs/replay/README.md	labs/replay/results/web1.json	동일 작업의 예외 적용 전 기록에서 시작한다. 규칙과 캘린더를 동시에 바꾸면 어느 쪽의 효과인지 정할 수 없다.
 ml/anomaly-detection/09-manufacturing-aiops.md	labs/editorial-103/README.md	labs/editorial-103/rounding	표시용 반올림과 실제 임계값 판정을 나눴다. 실습 신호만으로 설비 제어를 승인하지 않는다.
 ml/anomaly-detection/10-operating-loop.md	labs/editorial-103/README.md	labs/replay/results/verdict1.json	검토가 끝난 시각과 담당자의 판정으로 예외를 평가한다. 처리 중인 경보를 정상으로 세지 않는다.
-ml/anomaly-detection/11-many-jobs.md	labs/anomaly-detection/many-jobs/README.md	labs/repeat-96/ech-split.json	작업 수와 동시 시작 및 메모리 제한을 나눴다. 노드 하나에서 관찰한 분할 비용을 다중 노드에 일반화하지 않는다.
+ml/anomaly-detection/11-many-jobs.md	labs/anomaly-detection/many-jobs/README.md	labs/repeat-96/ech-split.json	과거 ECH에서 50개씩 2회 종료값이 요청한 16 MiB보다 컸다. 당시 적용 한도는 없다. 별도 노드 두 곳에서 16 MiB 표시 한도보다 큰 현재량과 ok, 초과량 0을 함께 관찰했다.
 operations/01-daily-checks.md	labs/operations/breaker-check/README.ko.md	labs/editorial-103/readiness	두 노드에서 요청 차단기 한도를 낮춰 429가 나와도 검색 풀 거부는 0이었다. 힙과 old pool의 분모를 구분하고 과거 부분 검색 결과와 샤드 실패를 따로 검산했다.
 operations/02-red-yellow.md	labs/editorial-103/readiness/README.md	labs/editorial-103/readiness	미할당 샤드 하나가 기본 샤드인지 복제본인지에 따라 조회 결과가 달랐다. 부분 성공의 실패 수를 확인한다. 기본 샤드 한 개만 활성인 같은 YELLOW에서도 쓰기 전 사본 요구 수에 따라 503과 201로 갈렸다. yellow-write의 두 회차와 복제본 추가 직후 가용성 지표를 분리해 해석했다.
 operations/03-node-failure-triage.md	labs/operations/node-exit/README.ko.md	labs/ops-checks/results/exit.json	과거 네 건과 새 기동 두 쌍을 분리했다. 384 MiB에서 두 번 모두 종료 코드 70과 OOMKilled=true를 확인했다. 종료 상태와 커널의 피해 프로세스 식별을 구분한다.

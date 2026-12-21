@@ -17,3 +17,5 @@ detection/01-trustworthy-alerting.md	d9813e09798585809572890e364c407c4c89c00d0c0
 search/11-agent-traces.md	7d19717f48e63875ad9dc28a6d24cf6744e1c7874622ea15f167a9832448bc9a	5e8ca1c168ced428edd4925270728aecebff056d8dd9c00f1c170680b0a03a3d	batch-trace-review.md	P	E	E	P	P	E	P	P	P	E	P
 detection/02-universal-alerting.md	78aaed1b694d8fe7968c36b4482c6ce2bcac8305a8d9a50f1570a99ab7a41d91	30f5b4318c0b815673001bd61e3df4d80fd41859051c62e128a1e0563e790d35	batch-universal-review.md	P	E	E	P	P	E	P	P	P	E	P
 search/12-context-metrics.md	a3db6d599433e570ed2dd5301852b2a1f0fce55c785b3e23bfd366ece1b9efd2	b9b10944e684a75743b946b60808158fbab72c7db8e3ce6fcf9d1c98e57c07c6	batch-metric-review.md	P	E	E	P	P	E	P	P	P	E	P
+ml/anomaly-detection/01-job-design.md	796299da670083aaa00343d7e603bbabb152ed17811ed9f68d0c82ca525a5870	b19d45590892b2a81705ba933144fff3a3b3ec2eb130d19c633332df3fc54b22	batch-forecast-review.md	P	E	E	P	P	E	P	P	P	E	P
+ml/anomaly-detection/11-many-jobs.md	a15cf146958c1cbc3299f90933a0f15a46eb9963651c3b655928fd579fcf8d83	5ec795ebb9640b362bd85e909d55e5b5b250c44cb3b6bd24865631e136619dd7	batch-capacity-review.md	P	E	E	P	P	E	P	P	P	E	P

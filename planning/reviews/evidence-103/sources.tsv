@@ -1423,3 +1423,6 @@ id	url	resolved	response_sha256	extracted_characters
 1422	https://github.com/Munsik/engineering-notes/tree/f9c62329b732990173fb51b71840e2089eb98558/labs/editorial-103/labels-and-events	f9c62329b732990173fb51b71840e2089eb98558:labs/editorial-103/labels-and-events/README.md	2b9dc915eef21241b3143806aaa2e90a2417d6b55300469116247ab8e4b525ea	1483
 1423	https://www.elastic.co/blog/whats-new-elastic-8-16-0		0e1df706c5e3d36807025ec9b694b893b7f786f46891491ac67aecc4d5f991f1	7537
 1424	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-multi-match-query		ac3c102d4a2dd1a91dc5618e548c5fee5a3f1808d4e20e7075fe0e3f6c56423f	13929
+1425	https://github.com/Munsik/engineering-notes/tree/7f87c7f4f926fbdfa737292faea6613674696ec4/labs/editorial-103/forecast-and-limits	7f87c7f4f926fbdfa737292faea6613674696ec4:labs/editorial-103/forecast-and-limits/README.md	d5b53aa74edf7ca3b4476c9aac275b01292cf11ba1337ab0a89eb11324630c96	2369
+1426	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-data-frame-analytics-stats		0f2f53b87be65eafcf38d7c11d2b280f406bf3d0311b480506a2bf5907f07e73	12217
+1427	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-info		dc46a609c27bec6057489f9c0aeb611082091b1fdf59409b5f3561875709bdc8	44816
