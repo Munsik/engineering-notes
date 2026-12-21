@@ -160,7 +160,7 @@ field 값으로 데이터를 나누는 방법은 세 가지이고, 무엇과 비
 | --- | --- | --- | --- |
 | `partition_field_name` | 분석 자체를 나눕니다. 값마다 완전히 독립된 baseline을 가집니다. | 응답코드별 건수, host별 CPU iowait. 값마다 규모가 크게 다를 때 | [고유 값이 많으면](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) 필요한 메모리가 늘어납니다. |
 | `by_field_name` | 값마다 자기 자신의 과거와 비교합니다. split 안에서 평소와 다른 값을 찾습니다. | host별 드문 process(`rare` by process, partition host), APM transaction type별 지연 | `rare`와 `freq_rare`는 `by` field가 꼭 있어야 합니다. `partition`과 같이 쓸 수 있습니다. |
-| `over_field_name` | 집단의 과거 행동에서 학습한 기준선과 각 대상을 비교합니다. | 다른 client보다 URL을 유독 많이 훑는 IP, 다른 고객보다 구매액이 큰 고객 | forecast가 안 됩니다. cardinality가 10보다 작으면 잘 맞지 않을 수 있습니다. |
+| `over_field_name` | 집단의 과거 행동에서 학습한 기준선과 각 대상을 비교합니다. | 다른 client보다 URL을 유독 많이 훑는 IP, 다른 고객보다 구매액이 큰 고객 | 집단 분석은 예측을 지원하지 않습니다. cardinality가 10보다 작으면 잘 맞지 않을 수 있습니다. |
 
 ![왼쪽은 호스트별 기준선, 오른쪽은 한 구간의 클라이언트별 관측값을 보여 줍니다. 집단의 기준선은 시간에 걸쳐 학습합니다.](../../../../assets/ml-ad/partition-vs-over.png)
 
@@ -195,9 +195,9 @@ field 값으로 데이터를 나누는 방법은 세 가지이고, 무엇과 비
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**한 고객의 급증을 찾으려면 그 고객의 평소 값과 비교하세요.**
+**한 고객의 사용량이 급증했는지는 그 고객의 과거 사용량을 기준으로 판단하세요.**
 
-다른 고객의 사용량이 그만큼 줄면 합계에서는 급증이 보이지 않습니다. 운영자는 같은 시간대의 고객별 사용 기록과 전체 합계를 대조하세요. 같은 업무를 하는 동료들보다 유독 많이 쓴 사람을 찾는다면 비교 기준을 집단으로 바꿉니다. 예측도 필요하면 대상 지표를 별도 작업으로 분리하고 시계열별 시작과 끝을 확인하세요.
+운영자는 고객별 시계열에서 이번 시간대의 값과 그 고객의 평소 값을 비교합니다. 다른 고객의 사용량이 그만큼 줄면 전체 합계는 그대로입니다. 비슷한 일을 하는 사람들 중 유독 많이 쓴 사람을 찾을 때는 집단을 기준으로 삼으세요. 예측도 필요하면 대상 지표를 별도 작업으로 분리하고 시계열별 시작과 끝을 확인하세요.
 
 </aside>
 

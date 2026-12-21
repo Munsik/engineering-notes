@@ -141,6 +141,12 @@ required total memory: 35715448832 (current: 34355544064)
 
 [한도만 바꾼 별도 시험](https://github.com/Munsik/engineering-notes/tree/7f87c7f4f926fbdfa737292faea6613674696ec4/labs/editorial-103/forecast-and-limits)에서는 자체 관리형 9.6.0의 평균 작업에 같은 합성 입력 336건을 주고 다시 연 직후 통계를 읽었습니다. 두 회차에서 표시 한도는 각각 16 MiB와 32 MiB로 설정과 같았습니다. 16 MiB 작업의 `model_bytes`는 24,510,464바이트와 24,641,536바이트였습니다. 두 번 모두 표시 한도보다 컸지만 `model_bytes_exceeded`는 0이고 `memory_status`는 `ok`였습니다. 현재량과 한도의 차이만으로 `hard_limit`을 판정하지 마세요. 이 관측으로 과거 ECH 작업의 적용 한도를 알 수는 없습니다.
 
+작업을 다시 연 뒤에는 같은 응답에서 현재량, 최고치, 한도, 초과량과 상태를 함께 기록하세요. 없는 필드는 미확인으로 남깁니다.
+
+```http
+GET _ml/anomaly_detectors/_stats?filter_path=jobs.job_id,jobs.model_size_stats.model_bytes,jobs.model_size_stats.model_bytes_memory_limit,jobs.model_size_stats.peak_model_bytes,jobs.model_size_stats.model_bytes_exceeded,jobs.model_size_stats.memory_status
+```
+
 ## 작업을 코드로 관리할 때
 
 작업 수가 늘어 API로 정의를 배포한다면 Kibana에서 같은 작업을 사용할 수 있는지도 확인합니다.
@@ -221,9 +227,9 @@ ECH 9.5.5의 [회차별 기록](https://github.com/Munsik/engineering-notes/blob
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**작업이 열리지 않으면 노드별 작업 수, 메모리, 동시 기동 한도를 따로 확인하세요.**
+**작업이 열리지 않으면 메모리 여유와 동시 기동 한도를 따로 확인하세요.**
 
-운영자는 작업 통계의 배정 사유와 노드 ID를 보고 이상 탐지와 데이터 프레임 분석 작업을 함께 세세요. 한도가 512개인 노드에 기존 작업이 13개라면 499개만 더 들어갑니다. 이때 순차 기동으로 자리가 늘지는 않습니다. 작업 수와 메모리에 여유가 있다면 기동 시점을 나눠 다시 열고, 배정 뒤 실제 데이터 처리까지 재개됐는지 확인하세요.
+먼저 작업 통계에서 노드 ID와 배정 사유를 보고 노드마다 이상 탐지와 데이터 프레임 분석 작업을 합쳐 세세요. 한도가 512개인 노드에 기존 작업이 13개라면 최대 499개만 더 들어갑니다. 기동 시점을 나눠도 자리가 늘지는 않습니다. 자리와 메모리가 충분하면 한꺼번에 여는 작업 수를 줄인 뒤 배정과 데이터 처리 재개를 각각 확인하세요.
 
 </aside>
 
