@@ -56,7 +56,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | 한국어 문서를 semantic_text에 넣으면 chunk가 어떻게 되나 | 기본값(250 word)이면 짧은 문서는 통째로 한 chunk가 됩니다. 제목 구조가 있으면 `recursive` markdown이나 절 단위로 미리 잘라 넣습니다. | [06](06-retrieval-layer/#chunking) |
 | hybrid는 rrf와 linear 중 무엇으로 | 질의 세트가 없으면 rrf, 있으면 linear로 가중치를 비교합니다. reranker를 넣으면 둘의 차이가 거의 사라졌습니다. | [06](06-retrieval-layer/#hybrid-lexical과-semantic을-합치는-방법) |
 | reranker 창을 늘리려는데 오류가 난다 | reranker의 `rank_window_size`는 하위 retriever의 값보다 클 수 없습니다. 둘을 같이 올립니다. | [06](06-retrieval-layer/#rerank) |
-| 검색 1등만 LLM에 넘기면 되나 | 1등이 같은 문서의 다른 절이면 답이 없습니다. 상위 몇 개와 같은 문서의 앞뒤 절을 함께 넘깁니다. | [07](07-context-assembly/#넘길-단위) |
+| 검색 1등만 LLM에 넘기면 되나 | 기본 조건과 예외를 모두 담았는지 확인하세요. 빠진 절은 같은 버전에서 사용자 권한으로 조회하세요. | [07](07-context-assembly/#넘길-단위) |
 | semantic_text의 inference_id를 다른 모델로 바꾸면 | 차원이 같으면 오류 없이 바뀌고 검색 정확도가 0에 가까워졌습니다. 새 index와 alias로 바꿉니다. | [08](08-model-dependency/#같은-차원의-다른-모델로-바꾸면-조용히-망가진다) |
 | scheduled workflow가 멈춰도 알 수 있나 | 실행 key가 무효가 되면 실패하지만 목록에는 활성으로 나옵니다. 결과물의 마지막 시각을 rule로 감시합니다. | [09](09-agents-in-production/#scheduled-workflow가-조용히-멈추는-경우) |
 | LLM judge 점수를 그대로 믿어도 되나 | 같은 답이 judge 모델에 따라 36개 중 33개에서 20개까지 맞았다고 나왔습니다. 직접 붙인 라벨로 먼저 검증하고, 인용한 근거를 같이 넘기면 judge 사이 차이가 줄었습니다. | [10](10-rag-evaluation/#자동-채점과-수동-판정의-일치도) |
