@@ -17,7 +17,7 @@ sidebar:
 :::note[기준]
 - 2026-12-22에 Elasticsearch 9.x 문서를 확인했습니다. Elastic Cloud Hosted(ECH) 9.5.5에서는 Elastic Inference Service(EIS)의 Jina 모델을, 로컬 9.6.0에서는 별도 모델 두 개를 썼습니다. [06](../06-retrieval-layer/)의 합성 문서 65개 절과 평가 질문 36개를 씁니다.
 - [실험 코드](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency)와 [ECH 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/search/model-dependency/results/ech-9.5.5.json)는 기존 기록입니다. Kibana console proxy는 오류도 HTTP 200으로 돌려줘 응답 본문을 확인했습니다. ECH 반복 편차는 알 수 없습니다.
-- ECH Enterprise에서는 EIS가 자동으로 활성화됩니다. 자체 구축에서 EIS를 쓰려면 Elasticsearch 9.3 이상과 [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect) 연결과 Enterprise 또는 체험 라이선스가 필요합니다. EIS 사용료와 모델별 제공 단계는 배포 전에 확인하세요. [자체 구축 구독표](https://www.elastic.co/subscriptions) · [ECH 구독표](https://www.elastic.co/subscriptions/cloud)
+- ECH Enterprise에서는 EIS가 자동으로 활성화됩니다. 자체 구축에서 EIS를 쓰려면 Elasticsearch 9.3 이상에서 [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect) 연결과 Enterprise 또는 체험 라이선스가 필요합니다. EIS 사용료와 모델별 제공 단계는 배포 전에 확인하세요. [자체 구축 구독표](https://www.elastic.co/subscriptions) · [ECH 구독표](https://www.elastic.co/subscriptions/cloud)
 :::
 
 ## 모델에 의존하는 지점
@@ -152,7 +152,7 @@ GET lab-md-search/_mapping/field/content
 
 준비 시간에는 임베딩, index 생성, 적재와 refresh가 포함됩니다. 두 회차 모두 전환 뒤 65건이었지만 Hit@3은 36/36에서 32/36으로 떨어졌습니다. “급한 보안 패치를 연말에 내보내야 해요”의 정답 `deploy-freeze#2`는 두 번 모두 1위에서 5위로 밀렸습니다.
 
-이 절이 상위 세 건 안에 있어야 한다면 전환을 보류하세요. 이미 전환했다면 기존 index가 최신인지 확인하고 alias와 외부 질의 모델을 함께 되돌린 뒤 같은 질문으로 순위를 확인하세요. 실험에서는 복귀 후 건수만 확인했습니다. 복귀 후 순위와 동시 요청 중 가용성은 측정하지 않았습니다.
+이 절이 상위 세 건 안에 있어야 한다면 전환을 보류하세요. 이미 전환했다면 기존 index가 최신인지 확인하고 alias와 외부 질의 모델을 함께 되돌린 뒤 같은 질문으로 순위를 확인하세요. 실험에서는 복귀 후 건수만 확인했습니다. 긴급 패치 절이 복귀 뒤 몇 위였는지는 알 수 없습니다. 동시 요청 중 가용성도 측정하지 않았습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
@@ -163,8 +163,10 @@ GET lab-md-search/_mapping/field/content
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**차원이 같아도 호환성을 확인할 때까지 기존 질의 모델을 유지하세요.**
+**벡터 차원이 같다는 이유로 질의 모델만 교체하지 마세요.**
 
-문서까지 새 모델로 바꾼 로컬 실험에서도 긴급 패치 절이 1위에서 5위로 밀렸습니다. 먼저 필수 질문마다 정답 절 ID와 허용 순위를 적고 별도 index에 다시 임베딩하세요. 기준을 모두 충족하면 alias를 옮기고, 전환 뒤 필수 절이 빠지면 최신 상태인 이전 index와 그에 맞는 질의 모델로 복귀하세요.
+먼저 색인과 질의에 쓰는 모델과 설정이 호환되는지 확인하세요. Jina v3로 색인한 문서에 v5 small로 질의하자 정답 절이 1위인 질문이 36개 중 하나도 없었습니다. 별도 로컬 시험에서는 문서까지 다시 임베딩해도 긴급 패치 절이 1위에서 5위로 밀렸습니다.
+
+검색 담당자는 필수 질문별로 정답 절 ID와 허용 순위를 정하세요. 새 index에서 모두 통과한 뒤 alias를 옮기고, 전환 뒤 필수 절이 기준을 벗어나면 최신 상태인 이전 index와 그에 맞는 질의 모델로 복귀하세요.
 
 </aside>
