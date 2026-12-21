@@ -28,7 +28,7 @@ alert는 오지 않을 때가 더 위험합니다. 아무 일도 없어서 조�
 | 질문 | 짧은 답 | 자세히 |
 | --- | --- | --- |
 | 수집이 끊기면 threshold rule이 알려 주나 | 기본으로는 알려 주지 않습니다. custom threshold rule은 9.4부터 no-data 동작을 고를 수 있고, ES query rule은 건수가 줄어드는 조건을 따로 만들어야 합니다. | [01](01-trustworthy-alerting/#데이터가-없을-때) |
-| 데이터가 몇 분 늦게 들어오면 | 짧은 시간 범위로 보는 rule은 늦게 들어온 값을 영영 보지 못합니다. 지연보다 넓은 시간 범위를 쓰거나 수집 시각 기준으로 봅니다. | [01](01-trustworthy-alerting/#늦게-들어오는-데이터) |
+| 데이터가 몇 분 늦게 들어오면 | 이벤트 시각, 검색 가능 시각, 그다음 룰 실행 시각을 대조하세요. 조회 범위가 수집 지연보다 길어도 다음 실행 전에 이벤트가 범위에서 빠질 수 있습니다. | [01](01-trustworthy-alerting/#늦게-들어오는-데이터) |
 | 순간적인 튐에 alert가 울리지 않게 하려면 | alert delay로 연속 몇 번 조건을 넘어야 alert를 만들게 합니다. | [01](01-trustworthy-alerting/#튐과-반복) |
 | rule이 실패해도 아무도 모른다 | rule 실행 결과는 event log에 남습니다. 실패한 실행을 찾는 rule을 따로 둡니다. | [01](01-trustworthy-alerting/#rule-실행-실패) |
 | 메신저 연결이 끊긴 것은 어떻게 아나 | 정해진 시각에 반드시 울리는 heartbeat rule을 두고, 받는 쪽에서 안 온 것을 확인합니다. | [01](01-trustworthy-alerting/#알림-경로) |

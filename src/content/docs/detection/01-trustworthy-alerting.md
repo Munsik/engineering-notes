@@ -13,10 +13,10 @@ sidebar:
 오류 로그가 발생했는데 당직자에게 연락이 오지 않았습니다. 해당 로그가 검색되는지, 룰이 그 시각에 실행됐는지, 통지 요청을 수신처가 받았는지 차례로 확인하면 다시 시험할 구간이 좁아집니다.
 
 :::note[기준]
-- Kibana 9.x의 Classic Alerting(지금의 rule, connector, action) 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 9.6에서 GA가 된 Universal Alerting으로 옮길 때 달라지는 점은 [02](../02-universal-alerting/)에 있습니다.
-- 실측은 Elastic Cloud Hosted 9.5.5에서 했습니다. 시간은 실험 시작 후 분(T+분)으로 적었습니다. 캡처 화면의 시각은 KST입니다.
+- Kibana Classic Alerting 기준입니다. 2026년 12월 21일에 데이터 누락, 룰 실행, 커넥터 조건을 공식 문서와 대조했습니다. 9.6에서 정식 출시된 Universal Alerting으로 옮기는 절차는 [02](../02-universal-alerting/)에 있습니다.
+- Elastic Cloud Hosted 9.5.5에서 합성 입력으로 시험했습니다. 시작은 07:17:31 UTC입니다. T+는 시작 후 경과한 분을 나타내며, 캡처 화면은 KST입니다.
 - 실험 코드와 결과는 [`labs/detection/trustworthy-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/trustworthy-alerting)에 있습니다.
-- Elastic Security의 detection rule은 같은 alerting framework 위에서 돌지만 설정 방법이 달라 다루지 않습니다. 실행 실패 감시는 detection rule에도 그대로 씁니다.
+- Elastic Security 탐지 룰은 검증 대상에서 제외했습니다. 운영 환경에서는 [룰 유형](https://www.elastic.co/docs/api/kibana/operation/operation-getruletypes)과 [커넥터 유형](https://www.elastic.co/docs/api/kibana/operation/operation-get-actions-connector-types)별로 `minimum_license_required`와 `enabled_in_license`를 확인하세요. Index와 Webhook은 [ECH 구독표](https://www.elastic.co/subscriptions/cloud)에서 별도 항목입니다.
 - 로컬 Kibana 9.6.0 환경에서 연속 조건에 따른 최초 경보 지연도 두 차례 확인했습니다.
 :::
 
@@ -40,22 +40,22 @@ flowchart LR
 
 | # | 원인 | 겉으로 보이는 것 | 막는 곳 |
 | --- | --- | --- | --- |
-| 1 | 데이터가 끊김 | threshold를 넘는 값이 없으니 alert가 없음 | rule의 no-data 설정, 건수 감시 rule |
+| 1 | 데이터가 끊김 | 설정에 따라 경보가 닫히거나 열린 채로 남고, 데이터 누락 경보가 생기기도 함 | no-data 설정과 대상별 건수 감시 |
 | 2 | 데이터가 늦게 들어옴 | rule이 실행될 때는 아직 값이 없음 | rule의 시간 범위, 수집 지연 감시 |
 | 3 | rule 실행 실패 | rule 목록에는 Failed로 나오지만 알림은 없음 | event log 감시 rule |
-| 4 | 설정이 알림을 누름 | alert는 있지만 새 알림이 나가지 않음 | alert delay, flapping 설정을 의도대로. rule snooze, alert 단위 snooze(Stack 9.5+), maintenance window, untracked 처리가 걸려 있지 않은지 확인 |
+| 4 | 경보 생성이 늦어지거나 알림이 억제됨 | 연속 조건을 기다리는 동안 경보가 없거나, 열려 있어도 알림이 오지 않음 | 연속 조건, flapping, snooze와 [점검 시간](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows) 확인 |
 | 5 | 알림 경로 실패 | alert와 action 실행은 있지만 받는 쪽에 없음 | event log 감시 rule, heartbeat rule |
 
 ## 실험 구성
 
-40분 동안 host 세 대의 응답 시간(`latency_ms`)을 15초마다 썼고, 그 사이에 장애 상황을 차례로 넣었습니다.
+세 호스트의 응답 시간(`latency_ms`)을 15초 간격으로 40분 동안 생성하도록 설정했습니다. 다음은 생성 계획입니다. 시간 구간은 시작을 포함하고 끝은 제외합니다. 당시 요약에 남은 마지막 쓰기는 T+39.6입니다.
 
 | 시간 | 상황 |
 | --- | --- |
 | T+0에서 6 | 세 host 모두 정상(50ms 안팎) |
 | T+6에서 8 | host-a가 400ms로 튐 |
 | T+9에서 15 | host-b 수집 끊김 |
-| T+12에서 18 | host-c 데이터가 4분씩 늦게 들어옴. 이때 값은 400ms |
+| T+12에서 18 | host-c 전송을 4분 지연. 400 ms는 T+12부터 T+16 직전까지이고 이후에는 50 ms 이상 60 ms 미만 |
 | T+20에서 32 | host-a가 1분마다 400ms와 정상을 오감 |
 | T+34에서 40 | host-a가 400ms로 계속 높음 |
 | T+40 이후 | 수집기가 멈춰 모든 host의 데이터가 끊김 |
@@ -73,7 +73,7 @@ flowchart LR
 | `lab-es-gap-host-b` | ES query | host-b 문서가 최근 2분에 1건 미만이면 alert. 일부러 깨진 webhook을 action으로 붙임 |
 | `lab-esql-missing-index` | ES query(ES\|QL) | 없는 index를 조회해 실행이 계속 실패 |
 
-알림은 index connector로 `lab-alert-notifications` index에 남겨 "받는 쪽에 무엇이 도착했는지"를 기록했습니다. 아래 캡처는 실험이 끝난 뒤의 Alerts 화면입니다.
+Index 커넥터가 `lab-alert-notifications`에 쓴 문서를 수신 기록으로 사용했습니다. Webhook 성공 여부와 담당자의 열람 여부는 여기서 알 수 없습니다. 아래는 실험 후 Alerts 화면입니다.
 
 ![Observability Alerts 화면. lab-5-2 태그의 custom threshold alert 15건이 보이고, 수집기가 멈춘 뒤 lab-ct-nodata의 host-a, host-b, host-c alert 3건이 Active로 남아 있습니다.](../../../assets/detection/alerts-table-lab.jpg)
 
@@ -87,22 +87,22 @@ host-b 수집이 끊긴 T+9에서 15, 그리고 수집기가 멈춘 T+40 이후�
 | --- | --- | --- |
 | `lab-ct-recover` | 알림 없음 | T+44.0에 host-a **recovered** |
 | `lab-ct-nodata` | T+10.1에 host-b no data, T+16.1에 recovered | T+41.1에 host-a, host-b, host-c 모두 no data |
-| `lab-es-gap-host-b` | T+11.5에 active, T+16.5에 recovered | T+42.4에 active |
+| `lab-es-gap-host-b` | 07:28:58 UTC에 active, 07:34:00 UTC에 recovered | 07:59:57 UTC에 active |
 | `lab-ct-delay3` | 알림 없음 | T+41.1에 host-a recovered |
 
-`recover`로 둔 rule은 수집이 끊기자 진행 중이던 host-a alert를 "회복"으로 닫았습니다. 받는 사람에게는 문제가 해결됐다는 알림이 갔습니다. 실제로는 볼 데이터가 사라졌을 뿐입니다.
+`lab-ct-recover`는 입력이 멈춘 뒤 host-a의 경보를 닫았습니다. Index 커넥터가 `recovered`를 기록했지만 host-a에서 새로 들어온 정상값은 없었습니다.
 
 ### 정해야 하는 것
 
-rule마다 "데이터가 없으면 어떻게 할지"를 따로 정합니다. 기본값을 그대로 두면 데이터가 끊겼을 때 대부분 조용하거나 회복으로 처리됩니다.
+대상별로 데이터가 없을 때 경보를 열지, 유지할지, 닫을지 정하세요. 처음부터 보고하지 않은 호스트를 찾으려면 예상 호스트 목록이 필요합니다.
 
 | 상황 | 권하는 설정 |
 | --- | --- |
 | host나 서비스가 고정돼 있고, 데이터가 끊기면 그 자체가 장애 | no data alert(custom threshold `alertOnNoData`) |
 | auto scaling처럼 대상이 자주 생기고 없어짐 | `recover`나 do nothing. 대신 전체 수집 건수를 감시하는 rule을 따로 둠 |
-| ES query, index threshold rule | no data 옵션이 없으므로 "건수가 N 미만" rule을 따로 만듦 |
+| ES query, index threshold 룰 | 대상별 필터를 걸고 건수가 기준 미만인지 따로 확인합니다. [상위 그룹만 검사](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-index-threshold)하면 누락된 대상이 결과에 없을 수 있습니다 |
 
-custom threshold rule의 no data 동작은 Stack 9.4부터 recover, 알림, do nothing 중에서 고릅니다([Create a custom threshold rule](https://www.elastic.co/docs/solutions/observability/incident-management/create-custom-threshold-rule#observability-create-custom-threshold-alert-rule-trigger-no-data-alerts-optional)). group by를 쓰면 한 번이라도 보였던 group이 사라질 때 그 group의 no data alert가 생깁니다. 문서도 대상이 자주 바뀌는 환경에는 권하지 않습니다. 없어진 host는 Alerts 화면에서 Mark as untracked로 정리합니다.
+[Custom threshold 룰의 데이터 누락 설정](https://www.elastic.co/docs/solutions/observability/incident-management/create-custom-threshold-rule)은 활성 경보 회복, 누락 알림, 기존 상태 유지 중에서 선택합니다. 그룹별 누락 알림을 켜면 이전에 관측한 그룹이 사라졌을 때 알립니다. 자동으로 증감하는 환경에서는 폐기된 호스트까지 경보로 잡힐 수 있습니다. 대상을 폐기한 사실을 확인한 뒤 Alerts에서 Mark as untracked로 정리하세요.
 
 `lab-ct-nodata`의 no data alert는 같은 rule의 threshold alert와 같은 alert로 이어집니다. T+40 이후 host-a는 400ms alert가 active인 채로 no data로 바뀌었고, 수집이 돌아오지 않는 한 계속 열려 있었습니다. 캡처에서 Active로 남은 세 건이 이 alert입니다.
 
@@ -110,7 +110,7 @@ custom threshold rule의 no data 동작은 Stack 9.4부터 recover, 알림, do n
 
 ### 실측
 
-host-c는 T+12에서 18 사이 데이터를 4분씩 늦게 썼습니다. 그동안 값은 400ms였습니다. 실험이 끝난 뒤 index를 보면 host-c의 1분 평균은 분명히 400ms였습니다.
+host-c는 6분 동안 전송을 4분씩 늦췄습니다. 400 ms를 넣은 구간은 앞의 4분입니다. 아래 값은 도착한 뒤 이벤트 시각별로 다시 구한 1분 평균입니다.
 
 | 분(UTC) | host-c 1분 평균(ms) |
 | --- | --- |
@@ -120,13 +120,13 @@ host-c는 T+12에서 18 사이 데이터를 4분씩 늦게 썼습니다. 그동�
 | 07:32 | 400 |
 | 07:33 | 313 |
 
-하지만 host-c의 400ms로 생긴 threshold alert는 어느 rule에서도 0건이었습니다. rule이 "최근 1분"을 볼 때는 데이터가 아직 없었고, 4분 뒤 데이터가 들어왔을 때는 그 1분이 이미 지나 있었습니다. `lab-ct-nodata`만 T+13.1에 host-c no data를 냈습니다. "값이 높다"가 아니라 "값이 없다"는 알림입니다.
+host-c의 400 ms 표본으로 열린 임계값 경보는 없었습니다. rule이 "최근 1분"을 볼 때는 데이터가 아직 없었고, 4분 뒤 데이터가 들어왔을 때는 그 1분이 이미 지나 있었습니다. `lab-ct-nodata`만 T+13.1에 host-c no data를 냈습니다. "값이 높다"가 아니라 "값이 없다"는 알림입니다.
 
 ### 정해야 하는 것
 
-rule이 보는 시간 범위는 수집 지연보다 길어야 합니다. 1분 범위에 4분 지연이면 그 값은 영영 평가되지 않습니다.
+이벤트 시각 기준으로 1분만 조회하면 4분 뒤에 도착한 값은 빠집니다. 조회 범위를 정할 때는 검색이 가능해진 뒤 다음 룰이 실행될 때까지 걸리는 시간도 포함하세요.
 
-- 수집 지연을 먼저 잽니다. 대부분의 Elastic integration은 `event.ingested`를 남깁니다. `@timestamp`와 `event.ingested`의 차이로 지연 분포를 봅니다.
+- [`event.ingested`](https://www.elastic.co/docs/reference/ecs/ecs-event)와 `@timestamp`가 모두 있으면 중앙 저장소 도착까지의 지연을 계산합니다. 아래 쿼리는 최근 한 시간에 발생해 이미 검색되는 문서만 셉니다. 미도착 문서와 `event.ingested` 누락은 분모에서 빠집니다.
 
 ```sql
 FROM logs-*
@@ -136,17 +136,23 @@ FROM logs-*
 | SORT p99 DESC
 ```
 
-- rule의 시간 범위를 지연의 p99보다 길게 잡습니다. 실행 주기는 그대로 두고 범위만 늘리면 같은 값을 여러 번 보게 되므로, 알림 빈도는 "상태가 바뀔 때만"으로 둡니다.
+- p99는 관측 지연의 99번째 백분위수입니다. 모든 입력이 발생 50초 뒤 검색된다고 가정해 봅시다. 발생 후 60초에 처음 확인하면서 최근 55초만 조회하면 p99보다 긴 범위여도 이 이벤트를 놓칩니다. [실행 간격](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query)과 지연을 함께 대조하고, 범위를 늘리면 평균과 반복 알림이 어떻게 달라지는지 시험하세요.
 - 지연이 길고 들쭉날쭉한 소스(배치 전송, 폐쇄망의 파일 반입)는 실시간 threshold rule로 보지 않습니다. 대신 수집 지연 자체를 감시하는 rule을 둡니다.
+
+### 같은 이벤트를 두 번 조회하는 경우
+
+[Elasticsearch 9.6.0에서 두 번](https://github.com/Munsik/engineering-notes/tree/92c332d5ee3831033e163d797d6347004583e1fa/labs/editorial-103/windows-and-turns) 합성 문서 60건을 조회했습니다. 0초부터 59초까지 매초 한 건씩 발생하고 50초 뒤부터 검색할 수 있다고 가정했습니다. 두 시각을 정수 필드에 넣고, 0·60·120·180초에 검색 가능한 문서 중 발생 시각이 조회 시작보다 늦고 종료 시각 이하인 문서만 골랐습니다.
+
+두 회차 모두 조회 폭이 55초일 때 6~10초에 발생한 5건만 잡혔습니다. 폭만 111초로 늘리면 60건을 모두 찾지만, 10초에 발생한 문서는 60초와 120초에 모두 잡혀 합계가 61건입니다. 실제로 실행한 것은 검색 쿼리입니다. 통지가 두 번 갔는지는 룰 실행과 수신 기록을 대조해야 합니다.
 
 ## 튐과 반복
 
 ### 실측: alert delay
 
-T+6에서 8의 짧은 튐(1분 평균으로는 2번)에서 `lab-ct-recover`, `lab-ct-nodata`, `lab-ct-flapping`은 T+7.0에 알렸고, `lab-ct-delay3`은 알리지 않았습니다.
+T+6부터 T+8 직전까지의 짧은 상승 구간에서 Index 커넥터의 active 기록은 `lab-ct-recover` 07:24:31, `lab-ct-nodata` 07:24:34, `lab-ct-flapping` 07:24:40 UTC입니다. `lab-ct-delay3`의 수신 기록은 없었습니다.
 T+34부터 계속 높아진 구간에서 `lab-ct-delay3`은 T+37.1에 알렸습니다. 문제가 시작되고 약 3분 뒤입니다.
 
-alert delay(`alert_delay.active`)는 조건이 연속 몇 번 맞아야 alert를 만들지 정합니다. 짧은 튐을 거르는 대신 진짜 장애도 그만큼 늦게 압니다. 1분 주기에 3번이면 최소 2분이 늦어집니다. 몇 번으로 할지는 "이 지표가 몇 분 높으면 사람이 봐야 하는가"로 정합니다.
+경보 지연(`alert_delay.active`)은 조건을 연속으로 몇 번 충족해야 경보를 만들지 정합니다. 세 번을 요구하면 첫 위반을 확인한 뒤 두 번 더 확인해야 합니다. 실제 경과 시간은 실행 이력으로 재세요.
 
 ### 실측: flapping
 
@@ -154,21 +160,21 @@ T+20에서 32 동안 host-a는 1분마다 400ms와 정상을 오갔습니다. 12
 
 | rule | 이 구간의 알림 수 | 그 뒤 |
 | --- | --- | --- |
-| `lab-ct-recover`, `lab-ct-nodata` | 각 3번(active, recovered, active) | 그 뒤 flapping으로 표시되고 active로 유지. T+34부터 진짜로 높아졌을 때 새 알림 없음 |
+| `lab-ct-recover`, `lab-ct-nodata` | 각 3번(active, recovered, active) | T+34부터 지속적으로 높아졌을 때 새 active 기록 없음 |
 | `lab-ct-flapping` | 3번 | T+34.2에 recovered, T+35.2에 다시 active |
-| `lab-ct-delay3` | 0번 | 연속 3번을 넘은 적이 없음 |
+| `lab-ct-delay3` | 0번 | 연속 3회 충족에 따른 active 기록 없음 |
 
-flapping 감지는 기본으로 켜져 있습니다. 이 lab space의 설정은 "최근 20번 실행 중 4번 이상 상태가 바뀌면 flapping"이었습니다. flapping 상태의 alert는 회복되지 않고 active로 남으므로 알림 폭주를 막습니다.
-대가가 있습니다. `lab-ct-recover`와 `lab-ct-nodata`는 T+34부터 시작된 진짜 장애에 새 알림을 보내지 않았습니다. alert가 이미 active였기 때문입니다. 받는 사람 입장에서는 몇 분 전에 온 알림 이후 조용했습니다.
+실험 공간의 flapping 감지 기준은 최근 20회 실행 중 상태 변경 4회였습니다. 경보가 짧은 간격으로 열리고 닫히기를 반복하면 회복 처리를 미뤄 통지량을 줄일 수 있습니다.
+T+34에 높은 값이 이어지기 시작했을 때 `lab-ct-recover`와 `lab-ct-nodata`의 새 active 기록은 없었습니다. 직전 active 뒤 recovered가 없었다는 사실은 수신 기록으로 확인할 수 있습니다. 실행별 flapping 판정 이력은 남아 있지 않습니다.
 
-rule별 flapping 설정은 Stack 9.3부터 쓸 수 있습니다(이전에는 space 전체 설정만). `lab-ct-flapping`처럼 최근 10번 중 3번으로 줄이자 flapping 판정이 일찍 풀려 T+35.2에 새 알림이 나갔습니다.
+[Flapping 설정](https://www.elastic.co/docs/explore-analyze/alerting/alerts/create-manage-rules)에서 `lab-ct-flapping`은 확인 범위를 20회에서 10회로, 상태 변경 기준을 4회에서 3회로 함께 바꿨습니다. T+35.2에 새 active 기록이 있지만 어느 설정이 차이를 만들었는지는 이 비교만으로 알 수 없습니다.
 
 ### 정해야 하는 것
 
 | 지표 성격 | 설정 |
 | --- | --- |
 | 짧은 튐이 흔하고 지속될 때만 의미 있음 | alert delay 2에서 3 |
-| 오르내림 자체가 문제의 신호(재시작 반복 등) | flapping을 rule에서 끄거나 기준을 낮춰, 오르내림이 보이게 함 |
+| 반복 재시작처럼 상태 변화 자체가 중요한 경우 | 같은 실행 범위에서 변경 기준을 낮추면 flapping으로 분류되기 쉽습니다. 전환 횟수를 별도로 세고 설정을 하나씩 바꿔 누락과 통지량을 대조하세요 |
 | 대부분의 rule | space 기본 flapping 유지, 대신 알림 빈도는 "상태가 바뀔 때"와 일정 주기 요약을 같이 씀 |
 
 flapping 상태가 계속되는 alert는 그 자체로 확인할 대상입니다. Alerts 화면에서 flapping 필터로 주기적으로 봅니다.
@@ -187,7 +193,7 @@ flapping 상태가 계속되는 alert는 그 자체로 확인할 대상입니다
 verification_exception: Unknown index [lab-missing-index]
 ```
 
-이 lab은 여러 사람이 데모용 rule을 켜 두는 공용 환경입니다. 지난 24시간 동안 실행된 rule 2,162개 중 186개가 한 번 이상 실패했고, 가장 흔한 이유는 rule이 조회하는 index나 field가 없는 ES|QL `verification_exception`이었습니다. 데이터가 들어오지 않는 환경에 rule을 일괄로 켜면 흔히 생기는 상태입니다.
+이 시험에서 `lab-esql-missing-index`는 07:19부터 08:10 UTC까지 실행 실패가 34건이었습니다. 조회 실패 구간에는 조건을 평가하지 못했으므로 서비스 상태 판단을 보류합니다.
 
 ### 감시 rule
 
@@ -200,23 +206,23 @@ FROM .kibana-event-log-*
 | KEEP rule.name, failures
 ```
 
-5분마다 실행하고, 시간 범위 15분, 행마다 alert(`groupBy: row`)를 만들도록 했습니다. lab에서 이 rule은 `lab-esql-missing-index`를 포함해 실패 중인 rule마다 alert를 만들었습니다.
+5분마다 최근 15분을 조회하고 행마다 경보를 만들었습니다(`groupBy: row`). 요약에서 `lab-esql-missing-index`의 실패 경보를 확인했습니다. 같은 이름의 룰은 한 행으로 합쳐질 수 있고 같은 실패가 여러 조회 범위에 들어갈 수도 있으므로, 원본의 룰 식별자와 실행 시각을 함께 확인하세요.
 
 - event log index는 Kibana 문서에서 technical preview로 표시돼 있습니다([Event log index](https://www.elastic.co/docs/explore-analyze/alerting/alerts/event-log-index)). field 구조가 바뀔 수 있으므로 업그레이드 뒤에는 이 감시 rule이 그대로 도는지 확인합니다.
-- 이 rule을 만든 사용자에게 `.kibana-event-log-*`를 읽을 권한이 있어야 합니다. rule은 저장한 사용자의 권한으로 만든 API key로 돕니다.
-- 실패한 rule이 수백 개면 alert도 수백 개가 됩니다. 처음 켤 때는 실패 중인 rule을 먼저 정리하거나, `rule.name` 대신 실패 이유로 묶습니다.
+- 이 rule을 만든 사용자에게 `.kibana-event-log-*`를 읽을 권한이 있어야 합니다. 룰은 저장한 사용자의 권한으로 만든 API key로 실행됩니다.
+- 실패한 룰이 많으면 감시 알림도 늘 수 있습니다. 먼저 원인이 같은 실패를 모아서 처리한 뒤 알림을 켜세요.
 
 ## 알림 경로
 
 ### 실측
 
-`lab-es-gap-host-b`에는 index connector와 함께, 존재하지 않는 주소로 보내는 webhook을 붙였습니다. alert가 생긴 T+11.5에 index connector는 성공했고 webhook은 실패했습니다.
+`lab-es-gap-host-b`에는 Index와 Webhook 커넥터를 모두 연결했습니다. 수신 index에는 07:28:58 UTC에 active가 기록됐습니다. Webhook은 존재하지 않는 테스트 주소로 보내도록 설정했습니다.
 
 ```text
 error calling webhook, request failed: [ENOTFOUND] getaddrinfo ENOTFOUND lab-unreachable.invalid
 ```
 
-rule 실행은 성공이라 rule 목록에는 Succeeded로 나왔습니다(위 캡처의 `lab-es-gap-host-b`). action 실패는 rule 상태에 드러나지 않고 event log에만 남았습니다. 실험 동안 webhook 실패가 6건 기록됐습니다. 재시도가 포함된 수입니다.
+07:19부터 08:10 UTC까지 `lab-es-gap-host-b`의 실행 성공은 34건, Webhook 실행 실패는 6건이었습니다. 저장된 집계에는 개별 실행을 연결할 키가 없습니다. 몇 건이 재시도였는지, 어느 알림이 도착하지 않았는지는 이 합계만으로 판정할 수 없습니다.
 
 ### 감시 rule과 heartbeat
 
@@ -229,28 +235,28 @@ FROM .kibana-event-log-*
 | KEEP kibana.action.name, failures
 ```
 
-webhook을 한 번 직접 실행해 실패를 만들자 이 rule이 `lab-broken-webhook`에 대한 alert를 만들었습니다.
+별도 수동 시험에서 Webhook 호출을 실패시키자 감시 룰이 `lab-broken-webhook`의 경보를 만들었습니다. 이 경보가 외부에 전달됐는지는 확인하지 못했습니다.
 
 여기에 빈틈이 하나 남습니다. 감시 rule의 알림도 같은 메신저 connector로 나간다면, 메신저 연결이 끊긴 사실도 그 메신저로는 알 수 없습니다. 그래서 받는 쪽에서 확인하는 heartbeat를 둡니다.
 
-- 매일 정해진 시각에 반드시 알림을 보내는 rule을 만듭니다. 예를 들어 "최근 1일 수집 건수가 0보다 크면"처럼 항상 참인 조건에, 알림 빈도를 하루 한 번으로 둡니다.
-- 운영 담당자가 그 알림이 왔는지 매일 확인합니다. 메신저 쪽에 정해진 시각까지 메시지가 없으면 알리는 기능이 있으면 그것을 씁니다.
+- 운영 로그와 별개로 매일 식별자가 다른 시험 이벤트를 보내세요. 최근 하루의 로그가 0건이면 전송 조건도 거짓이 될 수 있어, 운영 로그 건수에 의존하면 수집 중단과 통지 경로 장애가 구분되지 않습니다.
+- 운영 담당자는 수신처에서 기한 내 같은 ID가 도착했는지 확인하세요. 도착하지 않으면 시험 입력, 룰 실행, 커넥터 결과 순으로 추적하세요.
 - 감시 rule의 알림은 가능하면 운영 알림과 다른 경로(메일과 메신저처럼)로 보냅니다.
 
 ## 운영 전 검증
 
-rule을 운영에 올리기 전에 위 다섯 가지를 실제로 일으켜 봅니다.
+운영에 적용하기 전에 별도 테스트 환경에서 아래 조건을 하나씩 시험하세요. 표에는 기대 결과를 적었습니다.
 
 | 확인 | 방법 | 기대 결과 |
 | --- | --- | --- |
 | 조건이 맞으면 알림 | 테스트 index에 기준을 넘는 문서를 씀 | 정해진 경로로 알림 도착 |
 | 데이터가 끊기면 | 테스트 대상의 수집을 멈춤 | 정한 no data 동작대로. recover라면 그 사실을 운영자가 알고 있음 |
-| 데이터가 늦으면 | 수집 지연 p99를 잼 | rule의 시간 범위가 p99보다 김 |
+| 데이터가 늦으면 | 룰 실행 직전과 직후에 동일한 지연 입력을 보냄 | 두 경우 모두 어느 실행이 값을 평가했는지 확인하고 누락된 경우를 기록 |
 | rule이 실패하면 | 일부러 틀린 query의 rule을 하나 둠 | 실행 실패 감시 rule이 알림 |
-| 알림 경로가 끊기면 | connector 주소를 잠시 틀리게 함 | action 실패 감시 rule이 다른 경로로 알림 |
+| 알림 경로가 끊기면 | 격리된 테스트 커넥터에서만 발송 실패를 재현 | 다른 경로로 실패 알림을 수신 |
 | heartbeat | 다음 날 정해진 시각 | 받는 쪽에 도착 |
 
-정기 점검으로는 한 달에 한 번 다음을 봅니다. 한 번도 알림을 보내지 않은 rule(조건이 현실과 맞지 않거나 데이터가 없을 가능성), flapping 상태가 오래 이어진 alert, 꺼 둔 rule과 snooze 상태로 잊힌 rule입니다.
+정기 점검으로는 한 달에 한 번 다음을 봅니다. 한 번도 알림을 보내지 않은 룰(조건이 현실과 맞지 않거나 데이터가 없을 가능성), flapping 상태가 오래 이어진 alert, 꺼 둔 rule과 snooze 상태로 잊힌 rule입니다.
 
 ## 연속 두 번을 기다리는 실제 시간
 
@@ -262,7 +268,7 @@ rule을 운영에 올리기 전에 위 다섯 가지를 실제로 일으켜 봅�
 
 ## 연속 평가를 한 번 더 기다리는 비용
 
-9.6.0에서 두 Classic 룰을 동시에 실행했습니다. 1분마다 최근 2분의 서비스별 p95가 2,000ms를 넘는지 봅니다. 매회 새 서비스에 10초 간격으로 5,000ms 14건과 100ms 20건을 보냈습니다. 첫 이상 문서의 예정 시각부터 Kibana가 `new-instance`를 기록하기까지 걸린 시간입니다. 송신 시차는 실제 요청 시작과 예정 시각 간 차이의 최댓값입니다.
+9.6.0에서 두 Classic 룰을 동시에 실행했습니다. 1분마다 최근 2분의 서비스별 p95가 2,000ms를 넘는지 봅니다. 매회 새 서비스에 10초 간격으로 5,000ms 14건과 100ms 20건을 보냈습니다. 첫 이상 문서의 예정 시각부터 Kibana가 `new-instance`를 기록하기까지 걸린 시간입니다. 최대 송신 시차는 예정 시각과 실제 요청 시작 시각의 차이를 절댓값으로 비교한 결과입니다.
 
 | 측정값 | 1회 | 2회 |
 | --- | ---: | ---: |
@@ -271,7 +277,7 @@ rule을 운영에 올리기 전에 위 다섯 가지를 실제로 일으켜 봅�
 | 추가 지연 (초) | 57.336 | 56.256 |
 | 최대 송신 시차 (ms) | 5 | 5 |
 
-추가 지연은 두 회차 사이에 1.080초 달라졌습니다. 평가 시각이 정확히 정렬되지 않아 한 주기인 60초와도 다릅니다. 짧은 장애에 빨리 대응해야 한다면 연속 횟수를 낮춰 보고 일시적인 잡음에 경보가 늘어나는지도 확인하세요. 외부 통지 시간은 포함하지 않았습니다.
+연속 조건을 한 번 늘렸을 때 관측한 차이는 두 서비스에서 1.080초만큼 달랐습니다. 두 룰의 실행 시각이 달라 추가 지연을 60초로 고정할 수 없습니다. 외부 통지 시간은 포함하지 않았습니다. 수신이 늦었다면 [핵심 판단](#key-takeaway)에 따라 경보가 열린 뒤의 기록까지 대조하세요.
 
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
 
@@ -282,7 +288,7 @@ rule을 운영에 올리기 전에 위 다섯 가지를 실제로 일으켜 봅�
 
 **통지가 빠지면 마지막으로 확인한 기록을 기준으로 다음 조사 담당자를 정하세요.**
 
-최근 이벤트가 보이면 같은 시각의 룰 실행 기록을 찾으세요. 실행 기록이 없으면 룰 담당자에게, 경보는 열렸지만 수신 기록이 없으면 통지 담당자에게 넘기세요. 마지막으로 확인한 시각과 확인하지 못한 구간을 함께 적으세요.
+실험에서 룰 실행 성공 34건과 Webhook 실패 6건이 함께 기록됐습니다. 실패 6건이 서로 다른 알림 6건을 뜻하는지는 알 수 없습니다. 수집 담당자는 해당 이벤트가 룰 실행 전에 검색됐는지 확인하세요. 실행 이력이 없으면 룰 담당자가 확인하고, 경보가 열렸지만 수신 기록이 없으면 통지 담당자가 발송 이력을 대조하세요. 같은 사건의 수신을 확인하기 전까지 전달 성공 판정은 보류하세요.
 
 </aside>
 
@@ -290,9 +296,9 @@ rule을 운영에 올리기 전에 위 다섯 가지를 실제로 일으켜 봅�
 | --- | --- |
 | no data 동작 | 대상이 고정이면 알림, 자주 바뀌면 recover나 do nothing과 별도 건수 감시 |
 | ES query 계열 rule | 건수 미만 rule을 따로 둠 |
-| 시간 범위 | 수집 지연 p99보다 길게 |
+| 시간 범위 | 검색 가능 시각과 다음 실행 시각을 함께 보고 지연 입력이 실제로 평가되는지 확인 |
 | alert delay | 지속돼야 의미 있는 지표만. 늦어지는 시간을 감안 |
-| flapping | 기본 유지. 오르내림이 신호인 rule은 rule별로 끄거나 낮춤 |
+| flapping | 상태 전환 자체가 중요하면 전환 횟수를 따로 세고, 관측 범위와 기준 횟수를 한 번에 하나씩 조정 |
 | rule 실행 실패 | event log ES\|QL 감시 rule |
 | action 실패 | event log ES\|QL 감시 rule, 다른 경로로 알림 |
 | 알림 경로 전체 | 매일 heartbeat를 받는 쪽에서 확인 |
