@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: 3a38ce3c8fd5a87c9f751d98fcd6a06b1d24bd18
+translatedFrom: c25ffb4e460b351dd6ab399830ce7bf90ac1f9d5
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
@@ -165,9 +165,9 @@ Both environments returned the same item statuses and stored values. Missing rea
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**A different reading can still cause a conflict at the same timestamp with the same dimensions. Keep the source record when you see a 409.**
+**Changing the measured value can still give you a 409 if the timestamp and dimensions stay the same. Keep the source record.**
 
-With only the host as a dimension, the first reading from the second disk returned 409. If you run the collector, compare the device, timestamp and reading with the write response and stored document. For distinct devices, verify both readings in a new stream with a device dimension. Skip replay only after confirming a retry of the same event and checking the stored value.
+A TSDS leaves the measured value out of the document ID. With only the host as a dimension, the 10 from disk `a` was stored and the 25 from disk `b` at the same time returned 409. If you run the collector, compare the device, timestamp and reading with the write response and stored document. For distinct devices, verify both readings in a new stream with a device dimension. Skip replay only after confirming a retry of the same event and checking the stored value.
 
 </aside>
 

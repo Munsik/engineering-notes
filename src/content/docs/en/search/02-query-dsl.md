@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch bool queries and minimum_should_match defaults"
 description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
-translatedFrom: 3a38ce3c8fd5a87c9f751d98fcd6a06b1d24bd18
+translatedFrom: c25ffb4e460b351dd6ab399830ce7bf90ac1f9d5
 sidebar:
   label: 02. Query DSL
   order: 2
@@ -432,9 +432,9 @@ A `should` clause for team A returned ID `a`. Adding an `exists` filter that bot
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If hits match none of the optional clauses, check `filter` and `minimum_should_match` together in the same `bool`.**
+**Check `filter` and `minimum_should_match` together in the same `bool` when results match none of the optional terms.**
 
-The production filter kept the count at two but brought in team B’s document `c`. If you maintain a team A view, set the minimum to 1 and verify that only ID `a` remains. Leave the clause optional if the view includes every team and team A should get a score boost.
+Adding a production filter to a `bool` with only `should` clauses changed the default minimum from 1 to 0. That kept the count at two but brought in team B’s document `c`. If you maintain a team A view, set the minimum to 1 and verify that only ID `a` remains. Leave the clause optional if the view includes every team and team A should get a score boost.
 
 </aside>
 
