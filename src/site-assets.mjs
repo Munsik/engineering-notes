@@ -464,6 +464,25 @@ const items = [
   },
 ];
 
+
+// Myth board items (engineering-mythbusters docs/myths/content.js) linked from the article they come from.
+const myths = [
+  ['rerank-depth', 'search/12-context-metrics', koEn("Reranking 후보는 많을수록 결과가 좋아진다", "Reranking more candidates always gives better results")],
+  ['rerank-all', 'search/12-context-metrics', koEn("Reranking은 모든 질문에 적용해야 효과가 난다", "Reranking only pays off if you apply it to every query")],
+  ['rerank-rescue', 'search/06-retrieval-layer', koEn("Reranker를 붙이면 키워드 검색이 놓친 문서도 찾아 준다", "A reranker can find documents that keyword search missed")],
+  ['hybrid-best', 'search/06-retrieval-layer', koEn("하이브리드 검색은 키워드와 벡터 중 더 나은 쪽만큼은 해낸다", "Hybrid search is at least as good as the better of keyword and vector search")],
+  ['basic-hybrid', 'search/06-retrieval-layer', koEn("Basic 라이선스에서는 하이브리드 검색을 할 수 없다", "Hybrid search does not work on a Basic license")],
+  ['linear-vs-rrf', 'search/06-retrieval-layer', koEn("하이브리드 검색에서는 Linear가 RRF보다 낫다", "Linear fusion beats RRF")],
+  ['deadline', 'search/07-context-assembly', koEn("평균 점수가 가장 높은 검색 방식을 고르면 된다", "Just pick the search method with the best average score")],
+  ['int8-quality', 'search/08-model-dependency', koEn("벡터를 int8로 압축해도 검색 결과는 거의 같다", "Compressing vectors to int8 barely changes the results")],
+  ['int8-disk', 'search/08-model-dependency', koEn("int8로 압축하면 벡터 디스크 사용량이 4분의 1로 줄어든다", "int8 quantization cuts vector disk usage to a quarter")],
+  ['bigger-model', 'search/08-model-dependency', koEn("큰 임베딩 모델이 항상 맞는 안내문을 먼저 찾는다", "A larger embedding model always finds the right article first")],
+  ['post-filter', 'search/02-query-dsl', koEn("벡터 검색을 먼저 하고 나중에 필터를 걸어도 결과는 같다", "Filtering after a vector search gives the same results")],
+  ['nori-enough', 'search/04-korean-analysis', koEn("짧은 한국어 문의는 Nori 키워드 검색만으로 충분하다", "Short Korean questions only need Nori keyword search")],
+  ['no-space', 'search/04-korean-analysis', koEn("띄어쓰기를 빼고 입력하면 Nori 검색 결과가 무너진다", "Korean keyword search breaks when users skip spaces")],
+  ['retry', 'search/10-rag-evaluation', koEn("답을 못 찾았을 때 다시 검색하게 하면 더 많은 문의를 해결한다", "Letting the model search again when it finds nothing solves more tickets")],
+];
+
 export const paths = [
   [koEn('검색 결과가 기대와 달라요', 'My search results look wrong'), 'hybrid-search', 'search-lab'],
   [
@@ -551,5 +570,10 @@ export function catalog(locale, base) {
     }
     return { selected, moreLabs: matches.filter((a) => a.kind === 'experiments').length > 1 };
   }
-  return { root, assets, activity, routes, recommendations };
+  function mythLinks(id) {
+    return myths
+      .filter(([, article]) => article === id)
+      .map(([key, , title]) => ({ title: title[locale], link: `${myth}myths/?lang=${locale}&myth=${key}` }));
+  }
+  return { root, assets, activity, routes, recommendations, mythLinks };
 }

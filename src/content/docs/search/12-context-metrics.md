@@ -22,7 +22,7 @@ RAG(검색 증강 생성)는 검색한 자료를 참고해 답을 작성하는 �
 
 :::note[기준과 실습]
 - Elasticsearch 9.x의 [Ranking evaluation](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval)을 2026년 12월 18일에 확인했습니다. 아래 계산은 self-managed와 Elastic Cloud Hosted 어디서든 검색 결과 ID와 평점으로 재현할 수 있습니다.
-- [07편의 답변 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json)은 Elastic Cloud Hosted 9.5.5에서 나온 결과입니다. 이번에는 가상의 사내 매뉴얼로 Elasticsearch 9.6.0에서 검색과 재정렬을 두 번 실행했습니다. 새 답변은 생성하지 않았습니다.
+- [07편의 답변 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json)은 Elastic Cloud Hosted 9.5.5에서 나온 결과입니다. 이번에는 가상의 사내 매뉴얼로 Elasticsearch 9.6.0에서 검색과 reranking을 두 번 실행했습니다. 새 답변은 생성하지 않았습니다.
 - [브라우저에서 순서 바꾸기](../../labs/context-metrics/) · [계산 코드와 입력 파일](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics)
 :::
 
@@ -109,7 +109,7 @@ nDCG는 실제 순위에서 얻은 점수를 같은 채점표의 최고점으로
 
 세 질문 중 두 개에서 정답을 찾았으므로 Hit Rate@3는 2/3입니다. MRR@3는 `(1 + 1/2 + 0) / 3 = 0.5`입니다. MRR이 0.5라고 해서 첫 정답이 평균 2위에 나왔다고 해석하면 세 번째 질문의 실패를 놓칩니다.
 
-AP는 정답이 나올 때마다 그 순위까지의 정밀도를 적습니다. ‘PageRota 교대’(s12)의 RRF 결과에서 1위는 1/1, 3위는 2/3입니다. 둘을 더해 전체 정답 수로 나누면 `(1 + 2/3) / 2 = 0.833`입니다. 재정렬 후에는 두 번째 정답이 상위 세 개 밖으로 밀려 `(1 + 0) / 2 = 0.5`입니다. 질문별 AP를 평균하면 MAP입니다. 여기서 AP@K의 분모는 K 밖까지 포함한 전체 정답 수입니다. [정보 검색 교재 8장](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf#page=197)
+AP는 정답이 나올 때마다 그 순위까지의 정밀도를 적습니다. ‘PageRota 교대’(s12)의 RRF 결과에서 1위는 1/1, 3위는 2/3입니다. 둘을 더해 전체 정답 수로 나누면 `(1 + 2/3) / 2 = 0.833`입니다. Reranking 후에는 두 번째 정답이 상위 세 개 밖으로 밀려 `(1 + 0) / 2 = 0.5`입니다. 질문별 AP를 평균하면 MAP입니다. 여기서 AP@K의 분모는 K 밖까지 포함한 전체 정답 수입니다. [정보 검색 교재 8장](https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf#page=197)
 
 ## 업무별 지표 선택과 점수가 낮을 때 점검할 곳
 
@@ -128,12 +128,12 @@ AP는 정답이 나올 때마다 그 순위까지의 정밀도를 적습니다. 
 
 Precision과 Recall이 함께 움직이지 않을 때가 많습니다. 이 실습처럼 정답이 딱 두 절이면 둘 다 1, 2위로 찾아도 Precision@5는 최대 0.4입니다. Recall@5는 1입니다. 이때 “정밀도 0.8 이상”이라는 목표를 세우면 어떤 검색 설정으로도 통과할 수 없습니다.
 
-어떤 지표를 먼저 볼지는 사용자가 하려는 일에 달려 있습니다. 오류 코드 검색은 MRR과 정답을 하나도 찾지 못한 질문 수, 증빙 수집은 Recall과 MAP, 등급이 있는 상품 검색은 nDCG를 먼저 봅니다. RAG에서는 같은 질문 ID로 후보 검색의 Recall, 재정렬 후 nDCG, 모델 입력의 근거 충족률을 연결해 봅니다.
+어떤 지표를 먼저 볼지는 사용자가 하려는 일에 달려 있습니다. 오류 코드 검색은 MRR과 정답을 하나도 찾지 못한 질문 수, 증빙 수집은 Recall과 MAP, 등급이 있는 상품 검색은 nDCG를 먼저 봅니다. RAG에서는 같은 질문 ID로 후보 검색의 Recall, reranking 후 nDCG, 모델 입력의 근거 충족률을 연결해 봅니다.
 
 ## 우리 서비스의 채점표를 만들 때 정할 세 가지
 
 1. **무엇을 한 건으로 셀지 정합니다.** 매뉴얼을 열어 줄 화면이면 문서 ID로 충분합니다. RAG가 절 세 개를 읽는다면 `db-access#2`까지 구분합니다. 같은 문서의 절 세 개를 문서 기준으로 셀 때는 문서 ID를 한 번만 셉니다.
-2. **어디까지 볼지 정합니다.** @ 뒤 숫자 K는 채점할 마지막 순위입니다. 후보 50개를 재정렬해 5개를 보여 주고 모델은 그중 3개를 읽는다면 후보는 @50, 화면은 @5, 모델 입력은 실제로 전달한 3개를 봅니다. [reranker의 rank_window_size](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever)는 재정렬할 후보 수입니다.
+2. **어디까지 볼지 정합니다.** @ 뒤 숫자 K는 채점할 마지막 순위입니다. 후보 50개를 rerank해 5개를 보여 주고 모델은 그중 3개를 읽는다면 후보는 @50, 화면은 @5, 모델 입력은 실제로 전달한 3개를 봅니다. [reranker의 rank_window_size](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever)는 rerank할 후보 수입니다.
 3. **정답의 기준을 글로 적습니다.** 원래 질문은 접속 시간까지 명시하지 않았습니다. 07편에서는 4시간을 필수 사실로 정했습니다. 평가자마다 기대하는 답이 다르면 “접속 경로와 기본 승인 시간을 안내한다”라고 채점표에 적고, 사용자 질문은 원문 그대로 둡니다.
 
 06편의 [질문 36개](https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/corpus.json) 중 28개는 정답 절이 하나, 8개는 두 개였습니다.
@@ -141,9 +141,9 @@ Precision과 Recall이 함께 움직이지 않을 때가 많습니다. 이 실�
 
 정답 절 두 개가 같은 사실을 설명하는 대체 자료일 수도 있습니다. 그때 한 개만 찾고도 답은 충분합니다. 반대로 접속 경로와 승인 시간은 둘 다 필요합니다. 정답 ID 목록만으로는 이 차이를 알 수 없습니다.
 
-## 검색 질문 36개로 본 재정렬의 효과
+## 검색 질문 36개로 본 reranking의 효과
 
-BM25는 질문에 쓰인 단어를, 벡터 검색은 문장의 의미가 얼마나 가까운지를 이용합니다. RRF는 두 결과의 순위를 합칩니다. 재정렬 모델(reranker)은 RRF가 고른 후보를 질문과 하나씩 짝지어 다시 점수를 매깁니다.
+BM25는 질문에 쓰인 단어를, 벡터 검색은 문장의 의미가 얼마나 가까운지를 이용합니다. RRF는 두 결과의 순위를 합칩니다. Reranker는 RRF가 고른 후보를 질문과 하나씩 짝지어 다시 점수를 매깁니다.
 
 06편에서 지정한 정답 절만 1점, 나머지는 0점으로 계산했습니다. 0점 처리한 모든 절을 사람이 무관하다고 검수한 것은 아닙니다. 아래는 질문마다 상위 세 자리를 채점한 뒤 36개를 평균한 결과입니다. P@3는 Precision@3를 줄여 쓴 표기입니다.
 
@@ -152,13 +152,13 @@ BM25는 질문에 쓰인 단어를, 벡터 검색은 문장의 의미가 얼마�
 | BM25 | 0.944 | 0.343 | 0.889 | 0.870 | 0.833 | 0.858 |
 | 벡터 검색 | 0.944 | 0.352 | 0.903 | 0.866 | 0.836 | 0.861 |
 | RRF | 1.000 | 0.370 | 0.944 | 0.954 | 0.917 | 0.934 |
-| RRF 후 재정렬 | 1.000 | 0.361 | 0.931 | 0.968 | 0.910 | 0.929 |
+| RRF 후 reranking | 1.000 | 0.361 | 0.931 | 0.968 | 0.910 | 0.929 |
 
-RRF에서 36개 질문 모두 정답을 하나 이상 찾았지만, 정답 절을 전부 찾은 질문은 32개입니다. 재정렬을 거치면 31개입니다. **MRR은 올랐는데 nDCG는 내려갔습니다.** 질문별 nDCG@3가 오른 건 1개, 그대로인 건 33개, 내려간 건 2개입니다.
+RRF에서 36개 질문 모두 정답을 하나 이상 찾았지만, 정답 절을 전부 찾은 질문은 32개입니다. Reranking을 거치면 31개입니다. **MRR은 올랐는데 nDCG는 내려갔습니다.** 질문별 nDCG@3가 오른 건 1개, 그대로인 건 33개, 내려간 건 2개입니다.
 
-아래는 점수가 달라진 세 질문입니다. 각 묶음은 왼쪽부터 1, 2, 3위입니다. 숫자가 적힌 칸이 정답입니다. 재정렬 전후 첫 정답만 비교한 다음 두 번째 정답도 따라가 보세요.
+아래는 점수가 달라진 세 질문입니다. 각 묶음은 왼쪽부터 1, 2, 3위입니다. 숫자가 적힌 칸이 정답입니다. Reranking 전후 첫 정답만 비교한 다음 두 번째 정답도 따라가 보세요.
 
-![재정렬 후 s26의 첫 정답은 2위에서 1위로, s06의 두 번째 정답은 2위에서 3위로, s12의 두 번째 정답은 3위에서 상위 세 건 밖으로 이동했습니다.](../../../assets/search/context-ranks.svg)
+![Reranking 후 s26의 첫 정답은 2위에서 1위로, s06의 두 번째 정답은 2위에서 3위로, s12의 두 번째 정답은 3위에서 상위 세 건 밖으로 이동했습니다.](../../../assets/search/context-ranks.svg)
 
 - **s26 · CorpPass 숫자가 계속 틀리다고 나와요.** 첫 정답이 2위에서 1위로 올라 RR이 0.5에서 1이 됐습니다.
 - **s06 · orbit.yaml timeout_seconds.** 1위는 그대로이고 다음 정답이 2위에서 3위로 밀렸습니다. 두 정답을 다 찾았으니 Recall은 1이지만 nDCG는 내려갔습니다.
@@ -166,7 +166,7 @@ RRF에서 36개 질문 모두 정답을 하나 이상 찾았지만, 정답 절�
 
 s12의 1위에 나온 절에는 월요일 오전 10시에 교대한다고 적혀 있습니다. 10위로 밀린 절에는 교대할 때 넘겨야 할 장애와 변경 사항이 적혀 있습니다. 교대 시각을 확인하려면 첫 결과로 충분합니다. 인수인계를 준비하는 사람이라면 세 건을 다 읽어도 필요한 내용을 놓칩니다.
 
-첫 정답이 앞당겨진 질문은 s26 하나였고, 뒤로 밀린 질문은 없었습니다. 그래서 MRR@3가 올랐습니다. nDCG@3에서는 s26의 상승폭(+0.226)보다 s06과 s12의 하락폭(각각 −0.080, −0.307)을 합친 값이 더 컸습니다. 36개 중 세 질문에서 생긴 차이로 재정렬이 늘 유리하거나 불리하다고 판단하기는 어렵습니다.
+첫 정답이 앞당겨진 질문은 s26 하나였고, 뒤로 밀린 질문은 없었습니다. 그래서 MRR@3가 올랐습니다. nDCG@3에서는 s26의 상승폭(+0.226)보다 s06과 s12의 하락폭(각각 −0.080, −0.307)을 합친 값이 더 컸습니다. 36개 중 세 질문에서 생긴 차이로 reranking이 늘 유리하거나 불리하다고 판단하기는 어렵습니다.
 
 ### nDCG@5와 nDCG@10을 비교할 때
 
@@ -174,7 +174,7 @@ s12의 1위에 나온 절에는 월요일 오전 10시에 교대한다고 적혀
 
 차이를 만든 질문은 s26 하나였습니다. CorpPass 매뉴얼은 2위, VPN 매뉴얼은 8위였습니다. 두 절 모두 휴대폰 시간 설정을 확인하라고 안내합니다. @10에서는 두 번째 정답까지 점수를 받지만, 첫 다섯 건을 보는 사용자에게 새로 보이는 내용은 없습니다.
 
-운영 DB 질문에서 승인 시간이 적힌 절은 BM25에서 5위, 벡터 검색과 RRF, 재정렬 후에는 4위였습니다. 네 방식 모두 상위 다섯 건에서는 이 절을 찾았고, 세 건만 읽으면 놓쳤습니다.
+운영 DB 질문에서 승인 시간이 적힌 절은 BM25에서 5위, 벡터 검색과 RRF, reranking 후에는 4위였습니다. 네 방식 모두 상위 다섯 건에서는 이 절을 찾았고, 세 건만 읽으면 놓쳤습니다.
 
 ### 같은 Precision@3가 0.343과 0.440으로 나온 이유
 
@@ -191,9 +191,9 @@ Elasticsearch 9.6.0에서 BM25 결과를 `_rank_eval`의 `precision`으로 채�
 | BM25 | 25/30 | 24/30 | 30/30 |
 | 벡터 검색 | 28/30 | 26/30 | 30/30 |
 | RRF | 29/30 | 28/30 | 30/30 |
-| RRF 후 재정렬 | 30/30 | 28/30 | 30/30 |
+| RRF 후 reranking | 30/30 | 28/30 | 30/30 |
 
-재정렬 후 30개 질문 모두 1위가 정답 절이었습니다. 다음 두 질문에서는 2위까지 읽어야 필수 표현이 모두 나왔습니다.
+Reranking 후 30개 질문 모두 1위가 정답 절이었습니다. 다음 두 질문에서는 2위까지 읽어야 필수 표현이 모두 나왔습니다.
 
 - **q20. 공유 드라이브 파일을 언제까지, 어떻게 복원하나.** 1위에는 백업을 30일 보관한다는 문장이 있습니다. ‘이전 버전’을 여는 방법은 2위에 있습니다.
 - **q22. 고객 서비스가 완전히 멈추면 몇 분 안에 누구에게 보고하나.** 1위에는 SEV1 분류 기준이 있습니다. 인지 후 15분 안에 임원에게 보고하라는 지침은 2위에 있습니다.
@@ -243,7 +243,7 @@ Elasticsearch 9.6.0에서 BM25 결과를 `_rank_eval`의 `precision`으로 채�
 
 - [실험 환경](https://github.com/Munsik/engineering-notes/blob/d134db557220272dd6d457c3d67316b68e21cac7/.github/workflows/measure-context.yml)에서 [Trial 라이선스](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/license-settings)를 사용했습니다(`xpack.license.self_generated.type=trial`). Basic 라이선스에서는 이 RRF 구성을 시험하지 않았습니다.
 - GitHub의 Ubuntu runner에서 Elasticsearch 9.6.0 단일 노드(primary shard 1개, replica 0개, heap 768MB)를 사용했습니다. [Nori](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)로 분석한 BM25와 [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small)의 384차원 벡터를 비교했습니다. 절이 65개라 [script_score](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-script-score-query)로 전체 절의 코사인 유사도를 계산했습니다.
-- [RRF](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever)는 두 검색에서 각각 최대 10개를 받아 순위를 합쳤습니다. 순위 상수는 60입니다. 마지막 구성은 RRF 상위 10개만 [다국어 cross-encoder](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1)로 다시 정렬했습니다. 검색과 RRF는 Elasticsearch에서, 임베딩과 재정렬은 같은 runner의 ONNX Runtime에서 실행했습니다.
+- [RRF](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever)는 두 검색에서 각각 최대 10개를 받아 순위를 합쳤습니다. rank_constant는 60입니다. 마지막 구성은 RRF 상위 10개만 [다국어 cross-encoder](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1)로 다시 정렬했습니다. 검색과 RRF는 Elasticsearch에서, 임베딩과 reranking은 같은 runner의 ONNX Runtime에서 실행했습니다.
 - 매번 index를 새로 만들어 두 번 실행했습니다. 06편 질문 36개와 10편 질문 36개를 각 방식으로 검색했고, 두 번의 결과에서 72개 질문 모두 네 방식의 상위 10개까지 ID와 순서가 같았습니다. 같은 질문을 반복했으므로 표본 수를 두 배로 세지 않았습니다.
 
 ## Elasticsearch에서 시작하기
@@ -298,7 +298,7 @@ GET products/_rank_eval
 flowchart TD
   A{"후보에 #2가 있나?"} -->|"없음"| B["색인과 검색 조건 확인"]
   A -->|"있음"| C{"최종 상위 세 건에 있나?"}
-  C -->|"없음"| D["재정렬 전후 순위 비교"]
+  C -->|"없음"| D["Reranking 전후 순위 비교"]
   C -->|"있음"| E{"모델 입력에 4시간이 있나?"}
   E -->|"없음"| F["중복 제거와 길이 제한 확인"]
   E -->|"있음"| G["답변과 인용 대조"]
@@ -309,7 +309,7 @@ flowchart TD
 | 관찰한 변화 | 먼저 확인할 것 |
 | --- | --- |
 | 후보 Recall@K 하락 | 정답 절이 색인됐는지, 권한·날짜 조건이 맞는지, 키워드와 의미 검색 중 어디서 빠졌는지 |
-| 같은 후보인데 nDCG@5 하락 | 순위가 내려간 정답과 올라온 오답을 한 쌍씩 비교하고 재정렬에 쓴 본문을 확인 |
+| 같은 후보인데 nDCG@5 하락 | 순위가 내려간 정답과 올라온 오답을 한 쌍씩 비교하고 reranking에 쓴 본문을 확인 |
 | 순위는 같은데 전달한 필수 사실이 줄어듦 | 중복 제거, 앞뒤 절 추가, 토큰 제한을 적용하기 전후의 실제 문장 |
 | 근거가 다 있는데 답이나 인용이 틀림 | 생성 모델, 지시문, 인용 연결, 채점 기준 |
 | 점수는 올랐는데 사용자가 더 기다림 | 같은 부하에서 p95 응답 시간과 질문당 추론 비용, 시간 초과 건수 |
