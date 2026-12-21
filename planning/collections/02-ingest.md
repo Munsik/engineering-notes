@@ -238,6 +238,8 @@
 
 ## 2-4. UDP syslog를 유실 없이 받으려면
 
+2026-12-21 [개정 검토](../reviews/evidence-103/batch-packet-review.md). 전체 경로에서 누락을 셀 때는 송신 순번과 저장된 고유 순번을 대조한다. 소켓 드롭과 일치해도 두 번의 버퍼 조정 결과가 뒤집히면 일괄 확대를 보류한다. 재시작과 VIP 시험은 아래 초기 설계에 있던 과제다.
+
 상태: `발행` (2026-11-26, lab 9.5.5 확인) (신규)
 예정 파일: `ingest/04-syslog-udp.md`, `labs/ingest/syslog-udp/`
 
@@ -299,10 +301,12 @@
 
 - [x] UDP input 지표 `system_packet_drops`, `receive_queue_length`는 Linux 전용
 - [x] Filebeat syslog input deprecated 8.14.0
-- [x] Agent Custom UDP logs, System/syslog integration에서 `read_buffer`를 설정할 수 있는 위치
-- [x] Agent UDP input 지표가 Fleet 모니터링 데이터(`metrics-elastic_agent.*`)에 들어가는지
+- [x] Custom UDP Logs 2.5.1의 `read_buffer_size`가 입력의 `read_buffer`에 전달되는지 확인
+- [ ] System 통합의 syslog 입력에서 설정 위치 확인 필요
+- [ ] 과거 모니터링 인덱스에서 UDP 지표별 저장 여부와 필드 형식 확인 필요
 - [x] HAProxy의 UDP 지원 범위(버전, 에디션). 대안으로 nginx stream, LVS
-- [x] rsyslog disk-assisted queue 설정 항목과 재시작 시 보존 동작
+- [x] rsyslog disk-assisted queue 설정과 정상 종료 시 저장 조건을 문서로 확인
+- [ ] relay 재시작과 VIP 전환 뒤 순번 대조 필요
 
 ---
 

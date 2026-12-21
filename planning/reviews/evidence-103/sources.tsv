@@ -1380,3 +1380,25 @@ id	url	resolved	response_sha256	extracted_characters
 1379	https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create		7ee33ce75b3491a9fb93cb2a65e98c0835a220d3cc1fbf311d0194bb1e7a0e9c	6354
 1380	https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf		f7e240832b9b1522353fec3794effede5a8c740b3d43f73436203a979aea5f7e	28069
 1381	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/README.md	8261b4abce6278db30227b168e53723195e7247f:labs/replay/README.md	9c345eb32e139d48a5a1783810e8b745ef5861b33daf9e794dcdb7f6b28dbc43	12354
+1382	https://www.elastic.co/docs/reference/integrations/udp		90caa8f053eabef0bf8a7c2e36ea10fd12f188480d7e40bca1b23fc11f3d26c1	19489
+1383	https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/controlled/kernel.py	7f1a678057224575c8d19ce1936b1246b50a519b:labs/controlled/kernel.py	3d6d5d36bc84186179d82afb1f44cb9c6192438b4a90d86a2a47bd926a3087bf	3852
+1384	https://www.elastic.co/docs/reference/integrations/elastic_agent		4937f650e4cfb682ffcb5b04b537a82f9ea464940e8cc5570fec6d7e1a51fe28	23666
+1385	https://www.elastic.co/docs/reference/fleet/agent-policy		5bba62bf613314db098d8eeef1d9c20e6e10c33bfeb702b6a8f3a259dba1875d	27182
+1386	https://docs.kernel.org/admin-guide/sysctl/net.html		7e1fc4027fd899d6795f6ba3b7d06c4e519eebb832203d48836a64e883976ada	20129
+1387	https://man7.org/linux/man-pages/man7/socket.7.html		45a08136d02b1fcabb251f4fcdbd4f6b84916f14aa4e5922f69d9e40c1164838	37055
+1388	https://docs.rsyslog.com/doc/configuration/modules/omfwd.html		b74280d18a7ef63935dfe1b07fbe066c01c4f37448083928ff7a37b4c8329fbf	42045
+1389	https://docs.rsyslog.com/doc/configuration/modules/omrelp.html		9146158f98237f66b2f1aa685c26ad44258c948888630608ebf0bd435e5ae352	3839
+1390	https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html		7e434eab23eeb24f39b07210c6bb18c09b79f22b3283a115780c14182704cf93	15643
+1391	https://www.haproxy.com/documentation/haproxy-configuration-tutorials/protocol-support/syslog-forwarding/		ef7dc9f98a21e9ba8a7610a0be1aad3e750b4bff7bde71da9850ba5d03ba9472	6126
+1392	https://www.haproxy.com/documentation/haproxy-configuration-tutorials/protocol-support/syslog/		74b0c8fd6906b9727f25f76d0c5c43876d0886a659ba4dad9a68ba664a1e3856	6033
+1393	https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp-load-balancing/installation/		b8db2edd79c09620800e091a09543980becf4199d2f02f20b970dd1a2d2f40c1	18545
+1394	https://github.com/Munsik/engineering-notes/tree/7718abae8c1f2081a7f6dd7d3ae8150034641787/labs/editorial-103/udp-and-cutover	7718abae8c1f2081a7f6dd7d3ae8150034641787:labs/editorial-103/udp-and-cutover/README.md	6f7b05e02234b82c3b4a931868e68bb8334d4c15cfaca56d877d87046e9228bd	1983
+1395	https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-elasticsearch		f8d40cca70f085839ad5fb17854b330b15bdb710f3ecd4cf9deedc7d3f1a1d76	31713
+1396	https://docs.opensearch.org/latest/tools/logstash/read-from-opensearch/		b9b1e12da65b5584292fd4ba1b21d7ebf9e51f6cfb583af46988cbf0146442a4	35102
+1397	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-analyze		ee3553a9bb58af21349c0eece6c59dc554d721fefa3dc5bcaf4a264e71309bcc	44774
+1398	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-management-settings		ba37aefd287c468a16d02feb7d720d28db5054ee67e31ddb3a307f58ed2fb9ec	8821
+1399	https://www.elastic.co/docs/api/elasticsearch/operation/operation-get-reindex		9be783f00a3ae4357bd578265c188255937f284b8b580239f28a96b012f94085	7544
+1400	https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-cardinality-aggregation		7a3a31c9a8e404f01fc9169aac672754a76be13705d3dfd8b6462996578bd4cc	5182
+1401	https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-datehistogram-aggregation		fa981d4a50036662cad9a61e50fdba0332d0fbf3b8cc8f40f35e0ab8d6f298b2	21697
+1402	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/remote.py	8261b4abce6278db30227b168e53723195e7247f:labs/repeat-96/remote.py	68a2f2156ef04c2a822d2659038936631c080b79f4bfd4c3afd383ba71fe3ed2	3017
+1403	https://www.elastic.co/docs/manage-data/data-store/aliases		c39087ca40d272777bf66793b6250be493e5e736fa9302d0c7b18b8b078af783	8074

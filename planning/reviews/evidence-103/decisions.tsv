@@ -240,3 +240,13 @@ change/08-major-upgrade.md	C05	E	batch-upgrade-review.md · 기획 4-8의 업그
 change/08-major-upgrade.md	C47	E	batch-upgrade-review.md · 샤드 복사 시점부터 주문 원장 확인까지 두 언어에서 행동 주체와 시간을 명시하고 문체와 em dash를 검토했다.
 change/08-major-upgrade.md	C06,C07,C08,C12,C13	P	batch-upgrade-review.md · 과거 Hosted 응답과 구독, 플러그인, 복귀와 재생 결과가 불충분하다. 로컬 새 인덱스 결과만으로 이전 인덱스의 호환성을 인정하지 않는다.
 change/08-major-upgrade.md	C21,C42,C43,C44,C45	P	batch-upgrade-review.md · 모든 인용과 배포별 예외, 원본과 설명의 전수 재심이 남았다.
+ingest/04-syslog-udp.md	C05	E	batch-packet-review.md · 기획 2-4의 입력, 릴레이, 커널과 부하 분산 문서를 비교해 미계측 구간을 구분했다.
+ingest/04-syslog-udp.md	C07	E	batch-packet-review.md · UDP 2.5.1과 Elastic Agent 2.9.8 패키지의 Basic, NGINX Plus와 HAProxy Enterprise의 기능별 조건을 확인했다.
+ingest/04-syslog-udp.md	C47	E	batch-packet-review.md · 송신 기록이 없는 경우와 반복 결과가 뒤집힌 경우의 조치를 양쪽에서 다시 읽고 직역과 em dash를 점검했다.
+ingest/04-syslog-udp.md	C06,C08,C21,C42,C43,C44	P	batch-packet-review.md · 패키지별 설정과 저장된 필드의 형식, 과거 화면의 원본, 배포별 기본값과 인용 전체의 재심, 릴레이와 VIP 복구 확인이 남는다.
+ingest/04-syslog-udp.md	C26	P	batch-packet-review.md · 수신 건수만으로 전체 누락률을 계산할 수 있는지 묻는 한국어 단답이 재심에도 달라 미결로 되돌렸다.
+change/10-data-migration.md	C26	E	batch-move-review.md · 두 언어에서 원장 대사와 전환 보류, 재개 조건 및 모델 적용 질문을 다시 확인했다.
+change/10-data-migration.md	C05	E	batch-move-review.md · 기획 4-10의 복원 호환성과 원격 복사 절차, 신뢰 설정과 대안을 대조했다.
+change/10-data-migration.md	C07	E	batch-move-review.md · 자체 관리형 구독표 3쪽에서 archive 및 searchable snapshots의 Enterprise 조건을 확인했다.
+change/10-data-migration.md	C47	E	batch-move-review.md · 충돌 처리와 전환 순서를 두 언어에서 대조하고 번역투와 em dash를 점검했다.
+change/10-data-migration.md	C06,C08,C13,C21,C42,C43,C44,C45	P	batch-move-review.md · Hosted 9.5.5 응답 원본, OpenSearch 연동, 배포별 기능과 기본값, 모든 인용과 수치의 전수 재심이 남는다.
