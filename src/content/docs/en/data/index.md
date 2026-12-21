@@ -1,7 +1,7 @@
 ---
 title: Data design
 description: Guidelines for how much data to keep, where to keep it and in what structure, in order from shard internals to storage footprint, shards and bulk, data tiers, mappings and field count, and metrics (TSDS).
-translatedFrom: b8dd6fe9d40a4f99c9402625802de25cadc0a5f8
+translatedFrom: 4d36473e071bfdca72f12ca94a5871d829232fb4
 sidebar:
   label: Overview
   order: 0
@@ -28,7 +28,7 @@ So this series starts with shard internals.
 | 03 | [Storage footprint](03-storage-footprint/) | What `best_compression`, synthetic `_source`, logsdb and `logsdb_columnar` shrink and give up, the baseline behind savings figures, behavior that depends on license and template |
 | 04 | [Shards and bulk](04-shards-and-bulk/) | Shard size guidelines and limits, how bulk is split per shard, bulk size, multi-tenant design, diagnosing hot spots |
 | 05 | [Old data](05-tiers-and-retention/) | Data tiers, fully and partially mounted searchable snapshots, frozen query latency, `_tier` and detection rules, repository rules |
-| 06 | [Mappings and field count](06-mappings-and-fields/) | Heap cost per field, how standard, logsdb and failure store behave past the field limit, field names that contain values and `flattened`, `subobjects`, template layers and `@custom`, type conflicts from integration upgrades |
+| 06 | [Mappings and field count](06-mappings-and-fields/) | Mapper counts and heap estimates, finding and recovering missing values, templates and type conflicts |
 | 07 | [Metrics and TSDS](07-time-series/) | Dimensions and metrics, automatic document IDs and 409s, the writable time range and late data, past backing index creation in 9.5, storage size, downsampling |
 
 ## FAQ
@@ -47,7 +47,7 @@ So this series starts with shard internals.
 | Can I split data streams per customer? | With 300,000 documents, three shared streams sustained 3.33 and 3.49 times the throughput of 300 separate streams. Share only if access and retention requirements permit. | [04](04-shards-and-bulk/#measured-300-per-tenant-data-streams-versus-shared-data-streams) |
 | How slow is frozen data? | On the ECH partial mount, the first 100-document fetch took 1,832 / 1,789 ms of server time. Repeat medians were 64.5 / 53 ms. Test the deadline on cache misses too. | [05](05-tiers-and-retention/#first-query-and-repeated-queries) |
 | Should I raise the limit when I hit the field limit error? | The 9.5.5 calculation uses an estimate of 1,024 bytes per mapper. Check for values in field names and consider restructuring or `flattened`. | [06](06-mappings-and-fields/#field-names-that-contain-values) |
-| logsdb never shows field limit errors. Is that fine? | With `ignore_dynamic_beyond_limit` enabled, new fields beyond the limit can remain unmapped. Check `_ignored` and query the field itself. | [06](06-mappings-and-fields/#what-happens-when-the-limit-is-exceeded) |
+| logsdb never shows field limit errors. Is that fine? | With `ignore_dynamic_beyond_limit` enabled, new fields beyond the limit can remain unmapped. Check `_ignored` and compare the IDs found by a required value with the original input. | [06](06-mappings-and-fields/#what-happens-when-the-limit-is-exceeded) |
 | Do metrics need fingerprint deduplication too? | On 9.6.0, both retries and changed values returned 409 for the same series and time. Check device IDs and stored values. An arbitrary `_id` returned 400. | [07](07-time-series/#duplicates-and-document-ids) |
 | What if a collector stops and then sends its backlog of metrics? | Check the writable time range and `failure_store`. A 201 can indicate storage in the failure store. From 9.5, automatic creation of past indices is an option subject to retention and other limits. | [07](07-time-series/#the-time-range-a-tsds-accepts-for-writes) |
 | How do I keep detection rules from querying frozen data? | Check the required lookback first. The space setting `securitySolution:excludedDataTiersForRuleExecution` does not apply to machine learning rules. | [05](05-tiers-and-retention/#queries-and-rules-that-touch-frozen-data) |
