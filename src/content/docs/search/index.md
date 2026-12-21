@@ -32,7 +32,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | 05 | [Synonyms API](05-synonyms/) | 사전과 synonym의 역할 분리, search-time `synonym_graph`, Nori와 같이 쓸 때 rule이 조용히 빠지거나 색인을 다시 열지 못하는 조건, 검증 index를 거치는 변경 절차 |
 | 06 | [RAG 검색 계층 구성](06-retrieval-layer/) | 문서 준비, chunking 경계와 크기, EIS Jina 모델과 차원, lexical과 semantic을 합치는 rrf와 linear, reranker, 한국어 문서 실측과 진행 순서 |
 | 07 | [LLM context 조립](07-context-assembly/) | 넘길 단위와 양, 출처와 날짜, DLS로 권한을 검색 단계에서 지키기, agent tool의 권한과 재시도, 실패 단계를 가르는 기록 |
-| 08 | [모델 의존성과 교체](08-model-dependency/) | 버전마다 다른 기본 endpoint, 같은 차원의 다른 모델로 바꿀 때 조용히 망가지는 검색, dot_product 정규화, 새 index와 alias로 교체 |
+| 08 | [모델 의존성과 교체](08-model-dependency/) | 필수 절의 순위로 모델 전환과 복귀 여부 결정 |
 | 09 | [Agent와 Workflow 운영](09-agents-in-production/) | 실행 권한 주체, scheduled workflow가 조용히 멈추는 경우, 동시 실행 제한, 정의 백업과 복구, 연결 LLM 교체 |
 | 10 | [RAG와 agent 평가](10-rag-evaluation/) | 질문 세트, 결정론적 검사, LLM judge를 직접 붙인 라벨과 다른 judge 모델로 검증하기, 인용 근거를 넘기는 채점, 비용, 점수 하락 알림과 오탐 |
 | 11 | [Agent trace 관측과 알림](11-agent-traces/) | 기본 trace에 남는 것, 토큰 비용, 일부러 만든 실패가 찍히는 모습, 공식 알림 예제가 놓치는 실패, rule 반복 동작, 미리 만든 대시보드의 빈 곳 |
@@ -57,7 +57,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | hybrid는 rrf와 linear 중 무엇으로 | 질의 세트가 없으면 rrf, 있으면 linear로 가중치를 비교합니다. reranker를 넣으면 둘의 차이가 거의 사라졌습니다. | [06](06-retrieval-layer/#hybrid-lexical과-semantic을-합치는-방법) |
 | reranker 창을 늘리려는데 오류가 난다 | reranker의 `rank_window_size`는 하위 retriever의 값보다 클 수 없습니다. 둘을 같이 올립니다. | [06](06-retrieval-layer/#rerank) |
 | 검색 1등만 LLM에 넘기면 되나 | 기본 조건과 예외를 모두 담았는지 확인하세요. 빠진 절은 같은 버전에서 사용자 권한으로 조회하세요. | [07](07-context-assembly/#넘길-단위) |
-| semantic_text의 inference_id를 다른 모델로 바꾸면 | 차원이 같으면 오류 없이 바뀌고 검색 정확도가 0에 가까워졌습니다. 새 index와 alias로 바꿉니다. | [08](08-model-dependency/#같은-차원의-다른-모델로-바꾸면-조용히-망가진다) |
+| semantic_text의 inference_id를 다른 모델로 바꾸면 | Jina v3 문서에 v5 small 질의를 쓰자 36개 질문에서 정답 절이 한 번도 1위에 오르지 못했습니다. 문서를 다시 임베딩하고 검증하세요. | [08](08-model-dependency/#같은-차원에서-달라진-순위) |
 | scheduled workflow가 멈춰도 알 수 있나 | 실행 key가 무효가 되면 실패하지만 목록에는 활성으로 나옵니다. 결과물의 마지막 시각을 rule로 감시합니다. | [09](09-agents-in-production/#scheduled-workflow가-조용히-멈추는-경우) |
 | LLM judge 점수를 그대로 믿어도 되나 | 같은 답이 judge 모델에 따라 36개 중 33개에서 20개까지 맞았다고 나왔습니다. 직접 붙인 라벨로 먼저 검증하고, 인용한 근거를 같이 넘기면 judge 사이 차이가 줄었습니다. | [10](10-rag-evaluation/#자동-채점과-수동-판정의-일치도) |
 | 아무것도 안 바꿨는데 평가 점수 alert가 울렸다 | 답을 새로 만들면 질문 몇 개의 판정이 바뀝니다. 흔들림을 먼저 재고 연속 실행이나 평균으로 판단합니다. | [10](10-rag-evaluation/#점수를-쌓고-하락에-알림-걸기) |

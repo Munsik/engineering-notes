@@ -10,57 +10,33 @@ sidebar:
   order: 8
 ---
 
-임베딩 모델을 교체한 뒤에도 오류는 없고 벡터 차원도 같습니다. 그런데 같은 질문에서 상위 문서가 달라졌습니다. 새 질의 벡터를 기존 문서 벡터와 비교해도 되는지 무엇으로 확인할까요?
-
-:::note[기준]
-- Elasticsearch 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
-- 모델은 [06](../06-retrieval-layer/)과 같이 EIS의 Jina 모델 기준입니다. 같은 원리가 다른 embedding 제공자에도 적용됩니다.
-- 실측은 Elastic Cloud Hosted 9.5.5에서 Kibana console proxy로 했습니다. 06의 문서 묶음과 질의 36개를 그대로 씁니다.
-- 실험 코드와 결과는 [`labs/search/model-dependency/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency)에 있습니다.
-- 로컬 Elasticsearch 9.6.0 환경에서 모델 전환과 복귀 시간, 검색 품질도 두 차례 확인했습니다.
-
-Elastic Inference Service는 Enterprise 항목입니다. 실제 모델과 리전 가용성은 대상 배포에서 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
-:::
+연말에 긴급 패치를 배포할 수 있는지 묻는 직원에게 검색 결과 세 개만 보여 줍니다. 모델을 교체한 뒤에도 문서 수가 같고 검색 요청도 성공했습니다. 예외 승인 절차가 여전히 세 건 안에 있을까요?
 
 [핵심 판단](#key-takeaway)
 
+:::note[기준]
+- 2026-12-22에 Elasticsearch 9.x 문서를 확인했습니다. Elastic Cloud Hosted(ECH) 9.5.5에서는 Elastic Inference Service(EIS)의 Jina 모델을, 로컬 9.6.0에서는 별도 모델 두 개를 썼습니다. [06](../06-retrieval-layer/)의 합성 문서 65개 절과 평가 질문 36개를 씁니다.
+- [실험 코드](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency)와 [ECH 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/search/model-dependency/results/ech-9.5.5.json)는 기존 기록입니다. Kibana console proxy는 오류도 HTTP 200으로 돌려줘 응답 본문을 확인했습니다. ECH 반복 편차는 알 수 없습니다.
+- ECH Enterprise에서는 EIS가 자동으로 활성화됩니다. 자체 구축에서 EIS를 쓰려면 Elasticsearch 9.3 이상과 [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect) 연결과 Enterprise 또는 체험 라이선스가 필요합니다. EIS 사용료와 모델별 제공 단계는 배포 전에 확인하세요. [자체 구축 구독표](https://www.elastic.co/subscriptions) · [ECH 구독표](https://www.elastic.co/subscriptions/cloud)
+:::
+
 ## 모델에 의존하는 지점
 
-```mermaid
-flowchart LR
-  subgraph IDX["색인"]
-    D["문서"] --> M1["모델 A로 embedding"] --> V[("vector 저장")]
-  end
-  subgraph SRCH["검색"]
-    Q["질의"] --> M2["모델 ?로 embedding"] --> S["가까운 vector 찾기"]
-  end
-  V --> S
-  M2 -.->|"A가 아니면<br/>오류 없이 순위만 틀어짐"| S
-```
+문서와 질의를 각각 숫자 벡터로 바꿔 가까운 문서를 찾습니다. 두 벡터의 길이와 차원이 같아도 각 좌표의 의미가 다르면 가까운 문서가 달라집니다.
 
-어긋나는 경우는 네 가지입니다.
-
-| 경우 | 언제 생기나 | 오류가 나나 |
-| --- | --- | --- |
-| 기본 endpoint가 바뀜 | `inference_id` 없이 만든 index를 업그레이드 뒤에 새로 만들 때 | 나지 않음 |
-| 같은 차원의 다른 모델로 `inference_id`를 바꿈 | mapping만 고쳐 모델을 바꾸려 할 때 | 나지 않음 |
-| 차원이 다른 모델로 바꿈 | nano(768)나 `dimensions`를 줄인 endpoint로 갈 때 | 납니다 |
-| 여러 index를 한 번에 검색 | alias나 wildcard가 모델이 다른 index를 함께 가리킬 때 | 나지 않음 |
+[`semantic_text` 설정](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-reference)에서 `inference_id`는 문서를 임베딩할 endpoint입니다. `search_inference_id`가 있으면 검색할 때는 그쪽을 씁니다. 생략하면 `inference_id`가 양쪽에 쓰입니다. 따라서 endpoint 이름이 달라도 같은 모델과 호환되는 설정으로 색인과 검색을 분리할 수 있습니다.
 
 ## 기본 endpoint는 버전마다 다르다
 
-`semantic_text`에 `inference_id`를 적지 않으면 기본 endpoint를 씁니다. 기본값은 배포 형태와 버전에 따라 다릅니다([Default endpoints](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration#default-endpoints)).
+[ECH 기본값](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration#default-endpoints)은 `inference_id`를 생략하고 필드를 추가할 때 적용됩니다.
 
-| ECH 버전 | 기본 `inference_id` | 모델 |
-| --- | --- | --- |
-| 9.0에서 9.2 | `.elser-2-elasticsearch` | ELSER, ML node에서 실행 |
-| 9.3 | `.elser-2-elastic` | ELSER, EIS에서 실행 |
-| 9.4 이후 | `.jina-embeddings-v5-text-small` | Jina v5 text small, EIS에서 실행 |
+| 필드 추가 시점 | 기본 endpoint |
+| --- | --- |
+| ECH 9.3 | `.elser-2-elastic` |
+| ECH 9.4 이상, 9.4 전에 생성한 index | `.elser-2-elastic` |
+| ECH 9.4 이상, 9.4 이상에서 생성한 index | `.jina-embeddings-v5-text-small` |
 
-lab(ECH 9.5.5)에서 `inference_id` 없이 만든 필드의 mapping을 보면 `.jina-embeddings-v5-text-small`, 1024차원, `cosine`이 들어가 있었습니다.
-
-문제는 index를 날짜나 버전마다 새로 만드는 구성입니다. 9.3에서 만든 index는 ELSER로, 9.4로 올린 뒤 만든 index는 Jina로 embedding됩니다. 두 index를 한 alias로 검색하면 sparse와 dense 점수가 섞입니다. 공식 문서도 이 경우를 경고합니다.
-운영 index에는 `inference_id`를 항상 적습니다. index template에도 적습니다.
+ECH 9.5.5에서 새 index의 기본값은 Jina v5 small, 1,024차원, `cosine`이었습니다. 업그레이드 뒤 새 index를 기존 alias에 붙이면 ELSER와 Jina의 점수가 섞일 수 있습니다. 운영 index와 index template에 endpoint를 명시하세요.
 
 ```json
 PUT _index_template/it-manual
@@ -79,12 +55,11 @@ PUT _index_template/it-manual
 }
 ```
 
-## 같은 차원의 다른 모델로 바꾸면 조용히 망가진다
+<span id="같은-차원의-다른-모델로-바꾸면-조용히-망가진다"></span>
 
-`semantic_text`의 `inference_id`는 Stack 9.3부터 update mapping API로 바꿀 수 있습니다. 공식 문서는 "새 endpoint가 지금 것과 호환될 때" 바꿀 수 있고, 이미 색인된 embedding과 호환되는 모델, 보통은 같은 모델이어야 한다고 적고 있습니다.
-Elasticsearch가 확인하는 호환은 차원, similarity 같은 모델 설정입니다. 모델이 같은지는 확인하지 않습니다.
+## 같은 차원에서 달라진 순위
 
-`jina-embeddings-v3`로 색인한 index(65개 절)의 `inference_id`를 `jina-embeddings-v5-text-small`로 바꿨습니다. 둘 다 1024차원, `cosine`입니다.
+이미 값이 있는 필드의 endpoint를 바꾸려면 기존 임베딩과 호환돼야 합니다. 아직 값이 없는 필드는 이 제약을 받지 않습니다. 실험에서는 Jina v3로 만든 65개 절을 그대로 두고 다음 요청으로 검색에 쓰이는 모델을 v5 small로 바꿨습니다. 둘 다 1,024차원에 `cosine`을 씁니다. 기존 실험용 index를 변경하므로 운영 환경에서는 실행하지 마세요.
 
 ```json
 PUT lab-rl-c4/_mapping
@@ -99,133 +74,97 @@ PUT lab-rl-c4/_mapping
 }
 ```
 
-요청은 성공했습니다. 이후 검색 결과는 이렇습니다.
+질문 36개 중 첫 결과의 절 ID가 정답과 일치한 비율과 문서 ID만 일치해도 인정한 비율을 각각 계산했습니다. 예를 들어 `vpn-win#3`의 문서 ID는 `vpn-win`입니다. 정확한 절이 필요할 때는 첫 번째 비율을 보세요.
 
-| | 정답 절 1등 | 정답 문서 1등 |
+| 문서 / 질의 모델 | 정답 절 1위 | 정답 문서 1위 |
 | --- | --- | --- |
-| 바꾸기 전(v3로 색인, v3로 검색) | 0.889 | 0.944 |
-| 바꾼 뒤(v3로 색인, v5 small로 검색) | 0.000 | 0.056 |
+| v3 / v3 | 0.889 | 0.944 |
+| v3 / v5 small | 0.000 | 0.056 |
+| 새 index의 v5 small / v5 small | 0.861 | 0.917 |
 
-"SL-2040"의 상위 3개가 Kubernetes 자원 할당, 알림 규칙, 당직 문서였습니다. 오류도 경고도 없었습니다. 같은 차원이라도 모델이 다르면 vector 공간이 다르기 때문입니다.
+mapping 변경은 성공했지만 `SL-2040`으로 검색하자 자원 할당, 알림 규칙, 당직 절이 차례로 나왔습니다. 반면 768차원 nano에서 1,024차원 small로 바꾸는 요청은 거부됐습니다. 세 번째 행은 별도 재색인 결과입니다. 새 index를 직접 검색했을 때와 전환 후 alias로 검색했을 때 비율이 같았습니다. 이 집계만으로 어떤 질문이 정답을 놓쳤는지는 알 수 없습니다.
 
-차원이 다른 모델(nano 768차원 index를 v5 small 1024차원으로)로 바꾸려 하면 거부됩니다.
-
-```text
-Cannot update [semantic_text] field [content] because inference endpoint [.jina-embeddings-v5-text-nano] with model settings [service=elastic, task_type=text_embedding, dimensions=768, similarity=cosine, element_type=float, ...
-```
-
-`inference_id` 변경은 같은 모델을 가리키는 endpoint 이름을 바꿀 때만 씁니다. 예를 들어 같은 모델로 색인용과 검색용 endpoint를 나눠 `search_inference_id`를 따로 줄 때입니다. 모델을 바꿀 때는 아래의 새 index 절차를 따릅니다.
+[별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/f54bac790a988fcc17c0334b377f6047e3cd8370/labs/editorial-103/scope-and-ranking)에서는 정답을 a로 정하고 a와 b에 각각 (1, 0)과 (0, 1)을 넣었습니다. 질의는 (1, 0)입니다. 두 벡터를 맞바꾼 새 index로 읽기 alias만 옮기자 1위가 b로 바뀌었습니다. 질의도 (0, 1)로 맞추면 a가 다시 1위였습니다. 두 회차 모두 원래 index와 질의로 복귀한 뒤에도 a가 1위였습니다. 좌표를 직접 정했으므로 실제 모델의 품질을 비교할 수는 없습니다.
 
 ## similarity와 정규화
 
-`semantic_text`는 모델 설정에서 similarity를 가져오므로 직접 정하지 않습니다. 외부 모델의 vector를 `dense_vector`에 직접 넣을 때는 정해야 합니다.
+외부에서 만든 float 벡터를 [`dense_vector`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector)에 직접 넣는다면 모델이 권장하는 유사도부터 확인하세요. `cosine`은 색인 때 길이를 1로 맞추며 영벡터는 허용하지 않습니다. `dot_product`는 문서와 질의 모두 길이가 1이어야 합니다.
 
-| similarity | 조건 | 쓰는 경우 |
-| --- | --- | --- |
-| `cosine`(기본) | 없음. 색인할 때 unit length로 정규화합니다 | 모델 출력이 정규화돼 있는지 모를 때 |
-| `dot_product` | float vector는 문서와 질의 모두 unit length여야 합니다 | 모델 출력이 항상 정규화돼 있다고 보장될 때 |
+ECH에서 4차원 `[0.5, 0.5, 0.5, 0.5]`를 배수로 늘렸습니다. `dot_product`는 길이 1과 1.0001을 받아들였고 1.001, 1.01, 1.05를 거부했습니다. 이 경곗값을 허용 규격으로 쓰지 마세요. 실패한 항목의 벡터 길이와 모델 출력 정규화를 확인하세요.
 
-`dot_product`의 허용 오차는 문서에 없어 직접 넣어 봤습니다. 4차원 vector의 길이를 조금씩 늘렸습니다.
+## 교체 절차
 
-| vector 길이 | 결과 |
-| --- | --- |
-| 1.0 | 색인됨 |
-| 1.0001 | 색인됨 |
-| 1.001 | 거부: `The [dot_product] similarity can only be used with unit-length vectors.` |
-| 1.01, 1.05 | 거부 |
+기존 alias가 이전 index 하나만 가리키고 쓰기를 멈출 수 있는 경우입니다. 쓰기가 계속된다면 그동안의 추가·수정·삭제를 양쪽에 반영하고 검증할 방법부터 정하세요.
 
-외부 모델이 버전을 올리며 정규화를 빼거나, float를 다른 정밀도로 바꿔 길이가 1에서 조금 벗어나면 그날부터 색인이 거부됩니다. 이 경우는 오류가 나서 알 수 있지만, 수집 pipeline 전체가 멈춥니다. 출력 정규화를 제가 통제할 수 없는 모델이면 `cosine`을 씁니다.
-
-## 교체 절차: 새 index, 검증, alias 전환
-
-모델을 바꿀 때는 새 index를 만들고, 검증하고, alias를 한 번에 옮깁니다.
-
-```mermaid
-flowchart TD
-  A["서비스는 alias로만 검색<br/>it-manual → it-manual-v3-2026-11"] --> B["새 index 생성<br/>it-manual-v5s-2026-11, inference_id 명시"]
-  B --> C["reindex<br/>embedding을 새 모델로 다시 만듦"]
-  C --> D["같은 질의 세트로 새 index 직접 검증"]
-  D --> E{"기준 이상"}
-  E -->|"예"| F["_aliases 한 요청으로<br/>remove + add"]
-  E -->|"아니오"| G["새 index 삭제, alias 그대로"]
-  F --> H["옛 index는 보관 기간 뒤 삭제<br/>되돌릴 때는 alias만 다시 옮김"]
-```
+1. [재색인 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)는 원본 설정을 복사하지 않습니다. 대상 index에 분석 설정과 mapping을 미리 만들고 `content`에는 위의 v5 small과 `chunking_settings.strategy: none`을 지정합니다. 실험에서는 이미 절 단위로 잘랐습니다.
+2. 다음 요청으로 원문을 다시 임베딩합니다. 같은 `inference_id`로 옮길 때만 9.2 이상에서 [`_source.exclude_vectors: false`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval)로 기존 임베딩을 재사용할 수 있습니다.
 
 ```json
-POST _reindex?wait_for_completion=true
+POST _reindex?wait_for_completion=true&refresh=true
 {
   "source": { "index": "lab-md-v3-2026-11" },
   "dest": { "index": "lab-md-v5s-2026-11" }
 }
+```
 
+ECH 기록은 65건, 실패 0건, 540ms입니다. 실패 목록과 ID를 대조한 뒤 같은 질문으로 기존 alias와 새 index를 직접 비교하세요. 필수 절이 합의한 순위 밖이면 기존 alias를 유지합니다.
+
+통과하면 [alias API](https://www.elastic.co/docs/manage-data/data-store/aliases) 한 요청으로 옮깁니다. 아래는 실험 요청에 `must_exist`를 추가한 운영 예시입니다. 이전 alias가 없어 제거에 실패할 때 추가만 성공하는 상황을 막습니다.
+
+```json
 POST _aliases
 {
   "actions": [
-    { "remove": { "index": "lab-md-v3-2026-11", "alias": "lab-md-search" } },
+    { "remove": { "index": "lab-md-v3-2026-11", "alias": "lab-md-search", "must_exist": true } },
     { "add": { "index": "lab-md-v5s-2026-11", "alias": "lab-md-search", "is_write_index": true } }
   ]
 }
 ```
 
-lab에서 65개 절을 reindex하는 데 0.5초가 걸렸고 실패는 없었습니다. 대상 index의 `inference_id`가 원본과 달라서 embedding을 새로 만들었습니다. 원본과 같은 `inference_id`면 `_source.exclude_vectors: false`로 embedding을 그대로 옮겨 inference를 다시 하지 않을 수 있습니다(Stack 9.2+). 실제 운영 규모에서는 문서 수와 EIS 색인 rate limit(v5 small은 분당 30,000 요청, 30,000,000 token)으로 걸리는 시간을 먼저 계산합니다.
-
-전환 중에 하기 쉬운 실수가 alias가 두 index를 함께 가리키는 상태입니다. 두 index를 같이 검색하자 오류 없이 결과가 나왔습니다. `semantic` 질의는 index마다 그 index의 모델로 질의를 embedding하므로 각자 점수는 나옵니다. 하지만 같은 절이 두 번 나왔고, 서로 다른 모델의 점수가 한 순위에 섞였습니다.
-
-| 순위 | index | 절 | 점수 |
-| --- | --- | --- | --- |
-| 1 | v5 small | vpn-win#3 | 0.706 |
-| 2 | v3 | vpn-win#3 | 0.699 |
-| 3 | v3 | vpn-mac#3 | 0.680 |
-| 4 | v5 small | vpn-mac#3 | 0.651 |
-
-alias 전환은 remove와 add를 한 `_aliases` 요청에 넣어 원자적으로 합니다. 두 요청으로 나누면 그 사이에 위 상태가 생깁니다.
+`acknowledged`와 `errors`를 확인하고 alias 대상과 순위를 다시 조회합니다. 두 index를 함께 검색한 실험에서는 `SL-2040`의 1위와 2위가 모두 `vpn-win#3`이었습니다. 점수는 각각 0.706과 0.699였습니다.
 
 ## EIS를 쓸 때 대비할 것
 
-| 변화 | 영향 | 대비 |
-| --- | --- | --- |
-| 모델 EOL | 정해진 날짜 뒤 endpoint를 쓸 수 없음 | EIS 모델 목록의 EOL 날짜를 운영 일정에 넣고, 그 전에 위 절차로 교체 |
-| region preference 변경 | 허용 region에 모델이 없으면 요청이 실패하고 다른 region으로 넘기지 않음 | 바꾸기 전에 쓰는 모델이 그 region에 있는지 확인 |
-| rate limit | 넘으면 429. 재색인과 대량 색인에서 먼저 닿음 | bulk 크기와 동시성을 조절하고, 전체 재색인 시간을 미리 계산 |
-| 지연 | 검색마다 질의 embedding 왕복이 들어감. 서울 ECH에서 도쿄 EIS까지 약 60ms(06 실측) | 검색 응답 시간 목표에 포함 |
+- [모델 목록](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis)에서 기존 모델의 지원 종료일과 [허용 리전](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-region-and-hosting)을 확인합니다. 복귀할 모델도 허용 리전에서 쓸 수 있어야 합니다.
+- [조직별 모델 한도](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)에서 Jina v5 small의 색인 한도는 분당 30,000요청과 30,000,000토큰입니다. 먼저 닿는 한도가 적용됩니다. 429가 나오면 동시 요청을 줄이고 실제 처리량으로 남은 시간을 다시 계산하세요. 검색 한도는 별도입니다.
 
-외부 LLM 제공자가 바뀌는 경우(Agent Builder의 연결 LLM 교체)는 [09](../09-agents-in-production/)에서 다룹니다.
+Agent Builder의 연결 LLM 교체는 [09](../09-agents-in-production/)에서 다룹니다.
 
 ## 감시할 것
 
-모델 어긋남은 오류가 나지 않으므로 결과 품질로 감시합니다.
-
-- 질의 세트를 정기적으로 돌립니다. [06](../06-retrieval-layer/#진행-순서)에서 만든 질의 세트로 매일 정답 절 1등 비율을 기록하고, 크게 떨어지면 알립니다. 업그레이드, mapping 변경, alias 변경 직후에는 반드시 돌립니다.
-- mapping을 확인합니다. alias가 가리키는 index들의 `semantic_text` 필드가 같은 `inference_id`를 쓰는지 아래 요청으로 봅니다. 결과에 `inference_id`가 두 종류 이상 나오면 한 alias에 다른 모델이 섞인 상태입니다. 정기적으로 돌리려면 Workflow의 Elasticsearch 요청 step으로 만들 수 있습니다.
+업그레이드나 mapping 변경 직후와 전환 전후에 대상 index와 두 endpoint 설정을 기록하세요. [06의 질문 세트](../06-retrieval-layer/#진행-순서)를 다시 실행해 질문별 정답 절의 순위도 남기세요.
 
 ```json
+GET _alias/lab-md-search
 GET lab-md-search/_mapping/field/content
 ```
 
 ## 모델 교체와 복귀에 걸린 시간
 
-Elasticsearch 9.6.0에 BGE-M3 1,024차원과 EmbeddingGemma-2 270M 768차원을 별도 색인했습니다. 65개 절과 질문 44개 임베딩, 색인 생성, 적재와 refresh까지 각각 3.51 / 2.05초와 4.47 / 1.56초가 들었습니다. 모델 캐시를 비우지 않았습니다.
+로컬 9.6.0에서 모델별로 절 65개와 질문 44개를 임베딩했습니다. 정답 절이 있는 36개만 채점했습니다. Hit@3은 벡터 검색 상위 세 건에 정답 절이 하나라도 있는 질문의 비율입니다. 모든 절에 `cosineSimilarity`를 계산했습니다. 두 회차 사이에 모델 캐시를 비우지 않았습니다.
 
-읽기 alias의 remove와 add를 한 번에 요청해 승인 응답까지 재니 전환 35.09 / 25.76ms, 복귀 30.12 / 27.09ms였습니다. 전환 직후 건수는 매번 65였지만 36개 평가 질문의 벡터 Hit@3은 36개에서 32개로 떨어졌습니다. 건수와 함께 정답 적중률을 점검하고, 기준에 못 미치면 질의 모델과 alias를 함께 되돌리세요. 동시 요청 중 가용성이나 원격 서비스 장애는 시험하지 않았습니다.
+| 측정 항목 | 1회 | 2회 |
+| --- | --- | --- |
+| BGE-M3 1,024차원 준비 | 3.51초 | 2.05초 |
+| EmbeddingGemma-2 270M 768차원 준비 | 4.47초 | 1.56초 |
+| 읽기 alias 전환 승인 | 35.09ms | 25.76ms |
+| 복귀 승인 | 30.12ms | 27.09ms |
+
+준비 시간에는 임베딩, index 생성, 적재와 refresh가 포함됩니다. 두 회차 모두 전환 뒤 65건이었지만 Hit@3은 36/36에서 32/36으로 떨어졌습니다. “급한 보안 패치를 연말에 내보내야 해요”의 정답 `deploy-freeze#2`는 두 번 모두 1위에서 5위로 밀렸습니다.
+
+이 절이 상위 세 건 안에 있어야 한다면 전환을 보류하세요. 이미 전환했다면 기존 index가 최신인지 확인하고 alias와 외부 질의 모델을 함께 되돌린 뒤 같은 질문으로 순위를 확인하세요. 실험에서는 복귀 후 건수만 확인했습니다. 복귀 후 순위와 동시 요청 중 가용성은 측정하지 않았습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
+
+[핵심 판단](#key-takeaway)
 
 ## 판단 기준 요약
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**벡터 차원이 같아도 질의 모델만 교체하지 마세요.**
+**차원이 같아도 호환성을 확인할 때까지 기존 질의 모델을 유지하세요.**
 
-서로 다른 모델의 벡터를 섞으면 오류 없이 순위가 달라질 수 있습니다. 별도 index에 새 모델로 문서를 다시 임베딩하고 같은 질문으로 순위를 비교하세요. 필수 결과가 밀리면 alias 전환을 미루세요.
+문서까지 새 모델로 바꾼 로컬 실험에서도 긴급 패치 절이 1위에서 5위로 밀렸습니다. 먼저 필수 질문마다 정답 절 ID와 허용 순위를 적고 별도 index에 다시 임베딩하세요. 기준을 모두 충족하면 alias를 옮기고, 전환 뒤 필수 절이 빠지면 최신 상태인 이전 index와 그에 맞는 질의 모델로 복귀하세요.
 
 </aside>
-
-| 결정 | 기준 |
-| --- | --- |
-| `inference_id` | 운영 index와 template에 항상 명시 |
-| 모델 교체 | 새 index, reindex, 질의 세트 검증, `_aliases` 한 요청으로 전환 |
-| `inference_id` 변경 | 같은 모델을 가리키는 endpoint로 바꿀 때만 |
-| similarity | 출력 정규화를 통제할 수 없으면 `cosine` |
-| 여러 index 검색 | 같은 모델로 만든 index만 한 alias에 |
-| 감시 | 질의 세트 정기 실행, mapping의 `inference_id` 기록 |

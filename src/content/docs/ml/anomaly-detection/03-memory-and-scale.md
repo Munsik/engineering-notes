@@ -10,61 +10,32 @@ sidebar:
   order: 3
 ---
 
-이상 탐지 작업 수는 그대로인데 새 서비스가 들어온 뒤 모델 메모리 사용량이 늘었습니다. 호스트별로 나눠 학습하던 작업을 사용자별로 바꾸면 몇 개의 대상을 더 기억해야 할까요?
+서비스를 하나 더 연 뒤에도 15분마다 보이는 호스트는 최대 500대입니다. 그런데 호스트가 계속 교체돼 한 달 동안 서로 다른 호스트가 5,000대까지 늘었다면, 호스트별로 학습하는 이상 탐지 작업의 메모리 한도를 그대로 둬도 될까요?
 
 :::note[정정 · 2026년 12월 19일]
 이전 설명은 작업의 대기 옵션만 다뤘습니다. ML 노드가 없는 환경에서는 열기 요청의 성공과 실제 할당을 구분해야 합니다.
 :::
 
 :::note[기준]
-Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
+Elasticsearch와 Kibana 9.x의 자체 구축과 Elastic Cloud Hosted(ECH)를 다룹니다. 2026년 12월 22일에 공식 문서와 9.6.0 합성 실험 기록을 대조했습니다. 위 한 달은 설명을 위한 가정입니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
-Machine learning anomaly detection은 Platinum과 Enterprise에 표시됩니다. 구독 확인 후 실제 job을 할당할 노드가 있는지도 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
+[자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)의 구독표에서 Machine learning anomaly detection은 Platinum과 Enterprise에 표시됩니다. 자체 구축 Platinum은 기존 고객용입니다.
 :::
 
 [핵심 판단](#key-takeaway)
 
-## 규모를 키울 때 먼저 볼 설정
-
-| 설정 | 기본값과 권장 | 왜 중요한가 |
-| --- | --- | --- |
-| `model_memory_limit` | 기본 `1024mb`. estimate API나 Kibana가 보여 주는 추정값으로 확인 | 한도에 가까워지면 pruning이 공격적으로 바뀌고, 넘어서면 새로 들어온 entity는 모델링하지 않습니다. |
-| `model_prune_window` | 8.1 이후 만든 job은 `30d`와 bucket span 20배 중 큰 값 | 이 기간 동안 갱신이 없던 entity의 모델을 정리합니다. 너무 짧게 잡으면 필요한 정보까지 지워집니다. |
-| `results_index_name` | 큰 job은 전용 결과 index | 결과를 지우거나 renormalization할 때 훨씬 효율적입니다. Elastic APM의 제공 job은 `custom-apm`을 씁니다. |
-| `model_plot_config` | 큰 job은 끄고, 필요하면 `terms`로 일부 값만 저장 | entity가 많으면 부담이 큽니다. 그래도 Kibana에서 model bounds(음영)를 보려면 켜야 합니다. |
-| `results_retention_days` | 기본은 무기한. 예를 들어 Elastic 로그 job은 120일 | 시스템이 만든 annotation도 같이 지워집니다. 사용자가 직접 남긴 annotation은 그대로 남습니다. |
-| `renormalization_window_days` | 기본은 30일과 bucket span 100개 중 긴 쪽 | 더 큰 이상이 나오면 이 기간 안의 score를 다시 계산합니다. |
-| model snapshot retention | `model_snapshot_retention_days` 기본 10일, `daily_model_snapshot_retention_after_days` 기본 1일 | 하루가 지난 snapshot은 그날 첫 snapshot만 남깁니다. 큰 행사 전 상태로 되돌릴 계획이 있다면 snapshot에 retain을 걸거나 기간을 늘려 두세요. |
-| `background_persist_interval` | 기본 3~4시간 사이 임의 값, 최소 1시간 | 모델이 수 GB면 저장에만 10~20분이 걸릴 수 있어서 너무 짧게 두면 안 됩니다. |
-
-## 메모리 상태 읽기
-
-메모리 상태는 job stats의 `model_size_stats.memory_status`에서 봅니다.
-
-| 상태 | 뜻 |
-| --- | --- |
-| `ok` | 정상입니다. |
-| `soft_limit` | 설정한 한도의 60%를 넘었습니다. 한동안 쓰이지 않은 모델부터 정리(pruning)합니다. categorization job은 category 예시를 더 저장하지 않습니다. |
-| `hard_limit` | 한도를 넘었습니다. 들어온 데이터를 다 처리하지 못했다는 뜻입니다. |
-
-```json
-GET _ml/anomaly_detectors/<job_id>/_stats
-// jobs[0].model_size_stats.memory_status
-// jobs[0].model_size_stats.model_bytes / model_bytes_memory_limit / peak_model_bytes
-```
-
-`hard_limit` 상태에서 datafeed가 멈춘 것처럼 보이더라도 datafeed만 다시 켜서는 해결되지 않습니다.
-한도를 올리든, split field의 cardinality를 줄이든(job을 쪼개거나 datafeed query로 범위를 좁히는 식으로), 둘 다 하든 해야 합니다.
-한도를 바꾸는 순서는 [운영 체크리스트](../06-operations/#설정을-바꾸는-순서)에 적어 두었습니다.
-
-**실측에서 한도보다 큰 값이 나오면.** ECH 9.6.0에서 15분 단일 detector에 `model_memory_limit: 16mb`를 설정했습니다. 4,032건 처리 후 [job stats](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)의 `model_bytes`는 27,312,128과 27,570,176바이트(차이 258,048)였고 두 번 모두 `memory_status: ok`였습니다. 이 두 값의 비율만으로 한도 초과를 판정하면 여기서 잘못 판단합니다. 상태와 처리 건수를 확인하고 실제 부하에서 peak와 pruning을 봅니다. [50대 비교](../11-many-jobs/)에서는 환경별 차이도 컸습니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
-
 ## 메모리 추정
 
-job을 만들기 전에 estimate API로 메모리가 얼마나 필요할지 가늠해 봅니다.
-`overall_cardinality`에는 field의 전체 고유 값 개수를, `max_bucket_cardinality`에는 bucket 하나 안에서 나올 수 있는 최대 고유 값 개수를 넣습니다. 잘 모르겠으면 둘 다 전체 값으로 넣어 넉넉하게 보는 편이 안전합니다.
+[추정 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-estimate-model-memory)에 넣을 고유값 수는 필드의 역할에 따라 다릅니다. 호출에는 클러스터 권한 `manage_ml`이 필요합니다.
+
+| 입력 | 계산할 값 |
+| --- | --- |
+| `overall_cardinality` | detector가 `by_field_name`, `over_field_name`, `partition_field_name`으로 쓰는 각 필드의 분석 기간 전체 고유값 수 |
+| `max_bucket_cardinality` | 각 influencer 필드의 bucket별 고유값 수 중 최댓값. influencer에 없는 필드는 이 항목에 넣어도 추정에 영향을 주지 않습니다. |
+
+아래에서 `host.name`은 partition과 influencer를 겸합니다. 두 입력을 500으로 시작한 뒤 전체 값만 5,000으로 바꿔 보세요. 같은 호스트가 여러 번 등장하므로 bucket별 고유값 수를 더하면 중복될 수 있습니다.
 
 ```json
 POST _ml/anomaly_detectors/_estimate_model_memory
@@ -81,43 +52,76 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 }
 ```
 
-추정값은 어디까지나 출발점입니다. 실제 사용량은 학습이 진행되면서 달라지니, PoC에서 `peak_model_bytes`를 보고 여유를 두고 정하세요.
-
-추정값이 cardinality 가정에 얼마나 민감한지는 [09장 메모리 추정](../09-manufacturing-aiops/#메모리-추정)의 실측에서 볼 수 있습니다. 같은 로그 job이라도 bucket당 `trace.id` 개수를 얼마로 넣느냐에 따라 추정값이 job에 잡아 둔 한도를 넘기도 합니다.
-
-Elastic Stack 9.5부터(GA) Kibana의 Anomaly Detection Jobs 화면에서 닫힌 job을 편집하면, 현재 `model_memory_limit`이 추정값과 다를 때 추정값을 보여 주고 Apply로 바로 바꿀 수 있습니다. job을 다시 만들 필요는 없지만, 먼저 datafeed를 멈추고 job을 닫아야 합니다([설정을 바꾸는 순서](../06-operations/#설정을-바꾸는-순서)).
-
 위 요청에서 bucket당 최대 host 수는 500으로 고정하고 전체 host 수만 500에서 5,000으로 바꿨습니다. [9.6.0 두 회차](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts)에서 추정값은 모두 `26mb`에서 `167mb`로 바뀌었습니다. 학습 후 실제 사용량은 이 API로 확인할 수 없습니다.
+
+[09장의 로그 작업](../09-manufacturing-aiops/#메모리-추정)에서는 반대로 한 bucket의 `trace.id` 고유값 수가 중요합니다. 실제 최댓값을 모르면 가정한 값과 측정값을 구분해 적고, 서비스가 가장 바쁜 구간을 포함해 다시 세세요.
+
+[별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/f54bac790a988fcc17c0334b377f6047e3cd8370/labs/editorial-103/scope-and-ranking)에서 15분씩 두 구간에 호스트 두 대씩 기록했습니다. 두 구간에 모두 a와 b가 있으면 전체는 두 대입니다. 두 번째 구간만 c와 d로 바꾸면 전체는 네 대가 됩니다. 두 번 모두 원래대로 돌리면 다시 두 대였습니다. 이 시험에서는 집계에 쓸 호스트 목록만 확인했습니다.
+
+## 메모리 상태 읽기
+
+대표 구간을 재생하면서 [작업 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)를 여러 번 저장하세요. 조회에는 클러스터 권한 `monitor_ml`이 필요합니다.
+
+```http
+GET _ml/anomaly_detectors/<job_id>/_stats
+```
+
+같은 작업의 `jobs[0].data_counts.processed_record_count`를 예상 처리 건수와 대조합니다. `jobs[0].model_size_stats`에서는 현재 사용량(`model_bytes`), 한도(`model_bytes_memory_limit`), 최고치(`peak_model_bytes`)를 바이트 단위로 기록하고 [메모리 상태](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)를 함께 봅니다.
+
+| `memory_status` | 해석과 조치 |
+| --- | --- |
+| `ok` | 조회한 상태는 정상입니다. 처리 건수와 이전 상태도 확인합니다. |
+| `soft_limit` | 공식 경보 문서의 설명은 한도의 60% 초과입니다. 오래 쓰지 않은 모델을 더 적극적으로 정리합니다. 반복되면 분할 대상과 최고치를 점검합니다. |
+| `hard_limit` | 새 대상을 모델링하지 못합니다. 한도를 올릴 여력이 있는지 확인하거나 작업 범위를 나눕니다. 데이터 피드만 재시작해도 놓친 대상이 복구된다고 가정하지 마세요. |
+
+별도의 ECH 9.6.0 실험에서 15분 단위로 지연 시간의 평균 상승을 탐지하는 `high_mean` 단일 detector 작업에 `16mb`를 설정했습니다. [두 회차 원본](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)에서 ID가 `-15m`으로 끝나는 작업만 골랐습니다.
+
+| 회차 | 처리 건수 | 종료 시점 `model_bytes` | `memory_status` |
+| --- | ---: | ---: | --- |
+| 1 | 4,032 | 27,312,128 | `ok` |
+| 2 | 4,032 | 27,570,176 | `ok` |
+
+두 값의 차이는 258,048바이트입니다. 두 작업 모두 `closed`였고 요청한 16 MiB보다 큰 수치가 나왔습니다. 바이트 비율로 상태를 역산하면 이 기록과 어긋납니다. 저장한 응답에 실제 적용 한도와 최고치, 실행 중 상태 이력이 없어 도중에 한도에 도달했는지, 왜 차이가 났는지는 알 수 없습니다. [핵심 판단](#key-takeaway)
+
+## 규모를 키울 때 먼저 볼 설정
+
+[작업 생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)와 [규모별 운영 지침](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)에 따르면 `model_memory_limit`은 모델 분석에 필요한 메모리의 근사 한도입니다. 결과 보관 기간을 줄여도 이미 학습한 모델은 바뀌지 않습니다.
+
+| 설정 | 기본값과 변경 기준 |
+| --- | --- |
+| `model_memory_limit` | 기본 `1024mb`. 클러스터의 `xpack.ml.max_model_memory_limit`이 0보다 크고 `1024mb` 미만이면 그 값을 기본으로 씁니다. |
+| `model_prune_window` | 9.x 신규 작업은 `30d`와 bucket span 20배 중 긴 쪽입니다. 너무 짧게 두면 드물게 나타나는 대상의 모델이 정리될 수 있습니다. |
+| `results_index_name` | 큰 작업에는 전용 결과 index를 고려하세요. 공유에서 전용으로 옮기려면 복제하거나 새로 만듭니다. |
+| `model_plot_config` | 분할값마다 매 bucket에 결과가 쌓입니다. 끄면 Single Metric Viewer의 모델 범위 음영도 사라집니다. |
+| `results_retention_days` | 기본은 무기한이며 사전 정의된 로그 구성은 120일입니다. 최신 bucket 결과 시각을 기준으로 계산합니다. |
+| `renormalization_window_days` | 점수 재조정 기간은 기본 30일과 bucket span 100배 중 긴 쪽입니다. |
+| `model_snapshot_retention_days` | 신규 작업은 최신 스냅샷 기준 기본 10일입니다. `daily_model_snapshot_retention_after_days` 기본값은 1일로, 그보다 오래된 날에는 첫 스냅샷만 남깁니다. |
+| `background_persist_interval` | 기본은 3~4시간 사이 임의 값이고 최소 1시간입니다. 수 GB 모델은 저장에 10~20분이 걸릴 수 있습니다. |
+
+한도를 올릴 때는 [데이터 피드를 멈추고 작업을 닫은 뒤](../06-operations/#설정을-바꾸는-순서) 변경하세요. [Kibana 9.5.0](https://www.elastic.co/docs/release-notes/kibana)부터 작업 편집 화면에서 추정값이 현재 값과 다르면 Apply로 반영할 수 있습니다. 현재 모델 사용량보다 낮게 설정하려면 새 작업이 필요합니다. `hard_limit`으로 놓친 대상까지 분석해야 한다면 원본 보존과 가용 용량을 확인하고 한도를 높인 새 작업에서 해당 기간을 재생하세요.
 
 ## ML node 구성
 
-직접 구축한 환경이라면 ML 전용 node를 두는 걸 권합니다. ML node에서 다른 프로세스가 돌지 않는다면 `xpack.ml.max_machine_memory_percent`를 기본값 30%보다 올려도 됩니다. 공식 문서는 다른 소프트웨어가 없는 메모리 24GB 이상 전용 node라면 90%까지 올리는 예를 듭니다.
+가장 큰 작업은 ML 노드 한 대에 들어가야 합니다. 동시에 열 작업을 모두 수용할 총량도 따로 확인하세요. [50대 호스트 비교와 배치 한계](../11-many-jobs/)에서는 여러 작업을 함께 열 때의 제약을 다룹니다.
 
-Elastic Cloud에서는 ML node autoscaling을 켜 두면 필요한 만큼 node가 늘었다 줄었다 합니다.
+자체 구축에서 `xpack.ml.use_auto_machine_memory_percent`가 켜져 있으면 고정 비율을 무시합니다. 수동 설정에서 `xpack.ml.max_machine_memory_percent`의 기본값은 30%입니다. 공식 지침의 90% 예시는 RAM 24 GB 이상, JVM heap 2 GB, 다른 소프트웨어가 없는 전용 노드를 전제합니다. ECH에서는 자동 확장을 켜도 확장 가능한 최대 노드 크기를 확인하세요.
 
-**작업 열기 요청이 성공해도 할당을 확인하세요.** [job 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job)의 `allow_lazy_open`과 [클러스터 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)의 `xpack.ml.max_lazy_ml_nodes`를 함께 봅니다.
+[job 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job)의 `allow_lazy_open`과 [클러스터 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)의 `xpack.ml.max_lazy_ml_nodes`를 함께 봅니다.
 
 [ML 역할이 없는 9.6.0 노드에서 두 번](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/lazy) 네 가지 조합을 시험했습니다. 두 값이 각각 `false`와 0일 때는 HTTP 429였고 작업은 `closed`였습니다. 작업 옵션만 켜거나 클러스터 값을 1로 두거나 둘 다 바꾼 세 경우는 HTTP 200과 `opened: true`가 왔지만 `node`는 빈 문자열이었습니다. 직후 `GET _ml/anomaly_detectors/<job_id>/_stats`에서 세 작업 모두 `opening`이었습니다. `state`와 `assignment_explanation`을 확인하세요. 이 실험은 실제 노드가 추가되기까지의 시간이나 기존 ML 노드의 메모리가 부족한 경우를 다루지 않습니다.
+
+[열기 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-open-job)의 `node`가 비어 있으면 전환을 보류하세요. 통계에 노드가 배정되고 상태가 `opened`로 바뀐 뒤 데이터 피드를 시작해 처리 건수가 늘어나는지 확인합니다.
 
 ## 판단 기준 요약
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**ML 노드를 산정할 때는 분할 필드의 고유값 수를 함께 재세요.**
+**전체 호스트 수가 늘면 다시 추정하고, 기존 한도를 바꿀지는 대표 구간의 작업 통계로 정하세요.**
 
-Job 수가 같아도 학습할 대상 수에 따라 메모리가 달라집니다. 대표 구간의 추정치와 실제 사용량을 비교하고 pruning이 발생하면 분할 기준과 한도를 다시 검토하세요.
+15분당 최대 500대로 같아도 전체가 500대에서 5,000대로 늘자 추정값은 `26mb`에서 `167mb`로 바뀌었습니다. 같은 구간의 처리 건수, 최고치와 메모리 상태를 먼저 기록하세요. 예상 건수를 처리하고 `ok`가 유지되며 여유가 있으면 한도를 유지합니다. `hard_limit`이 나타나면 한도 상향이나 작업 분할을 검토하고, 노드가 배정될 때까지 전환을 보류하세요.
 
 </aside>
-
-| 결정 | 기준 |
-| --- | --- |
-| `model_memory_limit` | estimate API로 출발점을 잡고 PoC의 `peak_model_bytes`를 보고 여유를 둠 |
-| `hard_limit` | datafeed만 다시 켜지 않음. 한도를 올리거나 cardinality를 줄임 |
-| 큰 job | 전용 결과 index, model plot은 끄거나 `terms`로 일부만 |
-| 결과 보관 | `results_retention_days`로 정함. 시스템 annotation도 같이 지워짐 |
-| `background_persist_interval` | 모델이 크면 너무 짧게 두지 않음 |
-| ML node | 두 대기 설정을 확인하고 job stats에서 할당과 상태를 확인 |
 
 ## 참고 문서
 
