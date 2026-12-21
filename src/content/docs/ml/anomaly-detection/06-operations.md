@@ -12,7 +12,7 @@ sidebar:
 
 어제부터 새 경보가 없습니다. 야간 당직자는 교대 전에 원본 수집이 끊겼는지, 이상 점수가 나왔는데도 알림이 없었는지 가려야 합니다. 어느 기록을 먼저 볼까요?
 
-:::note[기준과 전제]
+:::note[기준]
 Elasticsearch와 Kibana 9.x의 실시간 job을 다룹니다. 2026년 12월 22일 공식 문서와 [자체 구축](https://www.elastic.co/subscriptions) 및 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표를 확인했습니다. ML 이상 탐지 기반 경보는 Platinum과 Enterprise 등급에서 제공합니다. 통지에 쓸 커넥터의 조건도 따로 확인하세요.
 
 규칙 실행 사례는 [Elastic Cloud Hosted 9.6.0 실습](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested)과 로컬 9.6.0 합성 데이터 재생 기록에서 가져왔습니다.
@@ -210,7 +210,7 @@ job을 여러 개로 나눴더라도 overall buckets API로 묶어 볼 수 있�
 job ID 목록이나 job group을 주면, 시간 구간마다 job별 최고 bucket score 중 상위 `top_n`개를 평균 내서 `overall_score`로 돌려줍니다.
 
 `top_n`이 1이면 최댓값입니다. job 수와 같으면 모든 job의 점수를 평균합니다. 예를 들어 90점과 10점의 평균은 50점입니다. 평균이 50점 이상이어도 각 job이 모두 50점 이상이라는 뜻은 아닙니다.
-[실습](../08-hands-on-lab/#lab-3-결과-조회와-비교)에서 샘플 job 3개로 해 보면, `overall_score` 50 이상인 구간이 `top_n` 1일 때 3개, 2일 때 2개, 3일 때 1개로 줄어듭니다.
+[실습](../08-hands-on-lab/#lab-3-결과-조회와-비교)의 같은 작업 세 개에 같은 시간 범위를 지정하고 `top_n`만 1, 2, 3으로 바꿔 보세요. 각 응답에서 `overall_score`가 50 이상인 구간의 시작 시각과 개별 점수를 기록하세요. 작업마다 기준을 넘었는지는 이 내역으로 판단하세요.
 
 ```json
 GET _ml/anomaly_detectors/web-jobs/results/overall_buckets
@@ -268,7 +268,7 @@ job이 failed 상태가 되면 datafeed를 force 옵션으로 멈추고, job도 
 | split field 이름 | `by`, `count`, `over`라는 이름의 field는 `by_field_name`이나 `over_field_name`에 쓸 수 없습니다. |
 | 배열 field | 분석할 때 쉼표로 이은 문자열 하나로 바뀝니다. 정렬과 중복 제거는 aggregatable field에만 적용되고, `_source`에서 읽는 non-aggregatable 배열은 그대로 이어 붙입니다. 큰 배열은 자원을 많이 쓰니 datafeed query로 걸러 내세요. |
 | 시간 field | runtime field면 성능이 크게 떨어집니다. 색인된 field를 쓰세요. |
-| forecast | job당 동시에 3개까지. population 전용 job은 에러가 납니다. `lat_long`, `rare`, `freq_rare`, `time_of_day`, `time_of_week`도 forecast를 만들 수 없습니다. population detector가 섞인 job은 [01장](../01-job-design/#판단-기준) 참고. |
+| forecast | job당 동시에 3개까지. 공식 API는 `over_field_name`을 쓰는 작업의 예측을 지원하지 않습니다. `lat_long`, `rare`, `freq_rare`, `time_of_day`, `time_of_week`도 forecast를 만들 수 없습니다. population detector가 섞인 job은 [01장](../01-job-design/#판단-기준) 참고. |
 | Kibana 차트 | `freq_rare`, `time_of_day`, `time_of_week`는 Single Metric Viewer와 Anomaly Explorer에 차트가 안 나와서 목록과 표로 봅니다. `lat_long`은 차트 대신 Anomaly Explorer에 지도가 나옵니다. `info_content` 계열과 `varp` 계열은 model plot을 켜야 차트가 나옵니다. |
 | frozen tier, rollup | frozen tier 데이터로는 Kibana wizard에서 job을 만들 수 없어 API를 써야 합니다. rollup index와 rollup index를 포함한 data view는 Kibana의 job과 datafeed에 쓸 수 없습니다. |
 | categorization | 기본 tokenizer(`ml_standard`)와 사전은 영어 로그를 기준으로 만들어졌습니다. 한국어 로그라면 `categorization_analyzer`를 따로 정의하고 결과를 확인해 보세요. |
@@ -297,7 +297,7 @@ job이 failed 상태가 되면 datafeed를 force 옵션으로 멈추고, job도 
 
 같은 실행에서 버킷을 여러 개 읽어도 연속 일치 횟수는 한 번입니다. 첫 이상부터 대응해야 한다면 1회 조건의 경보량을 먼저 시험하세요. 과거 입력을 한꺼번에 분석했고 규칙에 통지 작업을 설정하지 않았습니다. 실제 장애부터 수신까지 걸리는 시간은 알 수 없습니다.
 
-[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/replay/results/timing.json)
+[환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/timing.json)
 
 [핵심 판단](#key-takeaway)
 
@@ -306,11 +306,9 @@ job이 failed 상태가 되면 datafeed를 force 옵션으로 멈추고, job도 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**구간 처리 여부가 불분명하면 정상 판정을 보류하세요.**
+**해당 구간의 원본 입력과 확정 버킷을 대조하기 전에는 정상 판정을 보류하세요.**
 
-당직자는 임계값을 바꾸기 전에 원본 입력과 확정 버킷을 대조하세요.
-
-실시간 datafeed가 멈췄거나 입력이 빠졌다면 정상 판정을 보류하고 중단 사유를 찾으세요. 입력과 확정 결과가 이어지고 점수도 기준을 넘었다면 규칙 실행 이력으로 넘어갑니다. 로컬 실습에서는 job마다 버킷 3개가 기준을 넘었지만 연속 2회 조건으로 열린 새 경보는 없었습니다. 경보가 열렸다면 수신 기록도 따로 확인하세요.
+당직자는 먼저 datafeed가 멈췄거나 입력이 빠졌는지 확인하세요. 입력과 확정 버킷이 모두 있고 점수가 기준을 넘었다면 규칙 실행 이력을 봅니다. 로컬 실습에서는 job마다 버킷 3개가 기준을 넘었지만 연속 2회 조건으로 열린 새 경보는 없었습니다. 경보가 열렸어도 수신 기록은 따로 확인하세요.
 
 </aside>
 
