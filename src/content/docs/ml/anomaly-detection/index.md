@@ -24,7 +24,7 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | # | 주제 | 다루는 내용 |
 | --- | --- | --- |
 | 01 | [Job 설계](01-job-design/) | anomaly detection이 맞는 문제와 맞지 않는 문제, job 구성 요소, wizard별 차이, detector를 하나로 둘지 여러 개로 둘지, `partition` / `by` / `over`, influencer |
-| 02 | [Bucket span과 데이터 준비](02-bucket-span-and-data/) | bucket span 고르기, 학습에 필요한 데이터 양, datafeed 필터, 늦게 들어오는 데이터, aggregation 입력 |
+| 02 | [Bucket span과 데이터 준비](02-bucket-span-and-data/) | 짧은 급증이 묻혔을 때 분석 구간과 조회 지연 중 무엇부터 바꿀지 판단 |
 | 03 | [메모리와 규모](03-memory-and-scale/) | `model_memory_limit`, 결과와 snapshot retention, ML node 구성 |
 | 04 | 같은 record의 최초 점수와 현재 점수 대조, 잠정 결과 확인, detector가 여러 개인 job 읽기 | bucket / record / influencer score, score 계산 방식과 renormalization, detector가 여러 개인 job 읽기 |
 | 05 | [Noise와 예외 처리](05-noise-and-exceptions/) | noise 유형별 대응, custom rule, calendar, DST, 모델 복구 |
