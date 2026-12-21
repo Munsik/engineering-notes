@@ -1,7 +1,7 @@
 ---
 title: "Monitoring Elasticsearch anomaly detection jobs and datafeeds"
 description: "Monitor job health separately from anomaly alerts. When results stop, check datafeed status, missed data and model memory limits."
-translatedFrom: 513e2cb39750bff622128ec08f054f11f7a5b3cd
+translatedFrom: 6dfeb2e76deb4c02828b8b9a56c1fdf44dd258c5
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -207,7 +207,7 @@ Even if you split the work into several jobs, you can view them together with th
 Given a list of job IDs or a job group, it takes each job's highest bucket score per time interval, averages the top `top_n` of them, and returns the result as `overall_score`.
 
 With `top_n` set to 1, you get the maximum. With all jobs included, check the individual scores too. For example, 90 and 10 average to 50 even though only one job reached 50.
-In the [lab](../08-hands-on-lab/#lab-3-querying-and-comparing-results), with three sample jobs, the number of intervals with an `overall_score` of 50 or more drops from 3 with `top_n` 1, to 2 with `top_n` 2, to 1 with `top_n` 3.
+Use the same three jobs and time range in the [lab](../08-hands-on-lab/#lab-3-querying-and-comparing-results). Change only `top_n` from 1 to 2 to 3. For intervals with an `overall_score` of at least 50, record the start time and each job’s score. Check the individual scores to see which jobs met the threshold.
 
 ```json
 GET _ml/anomaly_detectors/web-jobs/results/overall_buckets
@@ -265,7 +265,7 @@ Recheck detection quality in production the same way as in [validate before turn
 | Split field names | Fields named `by`, `count` or `over` cannot be used as `by_field_name` or `over_field_name`. |
 | Array fields | Converted to a single comma-separated string for analysis. Sorting and deduplication apply only to aggregatable fields. Non-aggregatable arrays read from `_source` are joined as they are. Large arrays use a lot of resources, so filter them out in the datafeed query. |
 | Time field | A runtime time field slows things down a lot. Use an indexed field. |
-| Forecasts | Up to 3 at a time per job. Population-only jobs return an error. `lat_long`, `rare`, `freq_rare`, `time_of_day` and `time_of_week` cannot be forecast either. For jobs that mix in a population detector, see [article 01](../01-job-design/#decision-guide). |
+| Forecasts | Up to 3 at a time per job. The API does not support forecasts for jobs configured with `over_field_name`. `lat_long`, `rare`, `freq_rare`, `time_of_day` and `time_of_week` cannot be forecast either. For jobs that mix in a population detector, see [article 01](../01-job-design/#decision-guide). |
 | Kibana charts | `freq_rare`, `time_of_day` and `time_of_week` have no chart in Single Metric Viewer or Anomaly Explorer, so read them from lists and tables. `lat_long` shows a map in Anomaly Explorer instead of a chart. `info_content` and `varp` functions need model plot on to show a chart. |
 | Frozen tier, rollups | Jobs on frozen tier data cannot be created with the Kibana wizards and need the API. Rollup indices and data views that include them cannot be used for jobs and datafeeds in Kibana. |
 | Categorization | The default tokenizer (`ml_standard`) and dictionary are built for English logs. For logs in other languages, such as Korean, define a `categorization_analyzer` and check the results. |
@@ -294,7 +294,7 @@ Each job produced three qualifying buckets with a peak score of 53.99. Each rule
 
 Several buckets in one matching run count as one match. If the first anomaly warrants action, test alert volume with one match required. The replay processed historical input in a batch and the rules had no notification actions. The time from a live incident to receipt remains unknown.
 
-[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/replay/results/timing.json)
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [spike.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/spike.json) · [timing.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/timing.json)
 
 [Key takeaway](#key-takeaway)
 
@@ -303,11 +303,9 @@ Several buckets in one matching run count as one match. If the first anomaly war
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If you cannot confirm that the interval was processed, withhold the all-clear.**
+**Withhold the all-clear until you compare source records with finalized buckets for the interval.**
 
-As the on-call engineer, compare source input with finalized buckets before changing the threshold.
-
-If a real-time feed has stopped or expected input is missing, withhold the all-clear and investigate the gap. If input and results cover the interval and scores met the threshold, inspect rule execution history. In the local replay, each job had three qualifying buckets but neither opened an alert with two consecutive matches required. If an alert did open, verify receipt separately.
+First check for a stopped datafeed or missing input. If the interval is complete and scores met the threshold, check the rule execution history. In the local replay, each job had three qualifying buckets but neither produced a new alert with two consecutive matches required. If an alert opened, verify receipt separately.
 
 </aside>
 

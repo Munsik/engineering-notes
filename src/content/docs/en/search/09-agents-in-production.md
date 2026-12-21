@@ -1,7 +1,7 @@
 ---
 title: "Elastic Agent Builder and Workflows permissions and missed runs"
 description: "Test agents and workflows with production user permissions. For scheduled workflows, monitor missing runs as well as runs that report an error."
-translatedFrom: 513e2cb39750bff622128ec08f054f11f7a5b3cd
+translatedFrom: 6dfeb2e76deb4c02828b8b9a56c1fdf44dd258c5
 sidebar:
   label: 09. Agents and Workflows in production
   order: 9
@@ -219,9 +219,9 @@ We also repeated two setup failures twice. Creating the account only in Elastics
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Rerun a scheduled job only after confirming that its required output is missing.**
+**If a scheduled run has no history, hold off on retrying until you check the schedule, execution identity and destination records.**
 
-A successful manual run by an administrator does not establish that a scheduled run succeeded. In the 9.5.5 test, two of five scheduled runs failed while the workflow stayed enabled. Match each due time to its execution identity, run history and destination receipt. Hold while a run is pending or receipt is uncertain. If the result already exists, stop the replay. Otherwise, after ruling out active runs and checking duplicate protection, repair the cause and verify one result for the missing slot.
+A successful manual test by an administrator cannot establish that a scheduled run succeeded. In the 9.5.5 test, two of five scheduled runs failed while the workflow stayed enabled. If the destination already has the result, skip the retry. Wait if a run is pending or receipt is uncertain. Once you confirm the output is missing and no run is active, fix the cause, check duplicate protection, rerun only that slot and verify one result.
 
 </aside>
 
