@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 49fae0640c8e49cc44a0deca45b1dfe7140dcb19
+translatedFrom: 38e5d6a28996bb9f76e8169753fceeaaf5426fa4
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -26,7 +26,7 @@ Ingestion hits the field limit. Each request ID becomes a new field name. If you
 | --- | --- | --- |
 | Cluster state | Every node holds the mappings as part of the cluster state | [Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards) |
 | Data node heap | Nodes that hold data use extra heap for every mapped field of each index. See `indices.mappings.total_estimated_overhead` in `_nodes/stats` | Same page |
-| Segments | Each segment keeps a copy of the mapped field names. Grows with more segments and more fields | Same page |
+| Segments | Each segment keeps a copy of each field name it contains. Grows with more segments and more fields | Same page |
 | Master | Every new field sends a mapping update through the master to all nodes. In an explosion, `put-mapping` tasks back up | [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion) |
 | Kibana | Data views read the field list. With many fields, Discover gets slow or rule payloads exceed limits | Same page |
 
@@ -68,7 +68,7 @@ In the [synthetic UUID test](https://github.com/Munsik/engineering-notes/blob/ma
 
 **After a 201, check where the document went.** For bulk writes, inspect each item’s `status`, `error` and `failure_store`. For items sent to the [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store), inspect `::failures`, fix the cause and replay the affected records. For regular writes, query required fields after refresh.
 
-- The [mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit) default `index.mapping.total_fields.ignore_dynamic_beyond_limit` to `true` in `logsdb` and `logsdb_columnar` and `false` elsewhere. Check `_settings?include_defaults=true` on the write index. When enabled, excess dynamic fields remain unmapped and their names appear in `_ignored`.
+- The [mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit) default `index.mapping.total_fields.ignore_dynamic_beyond_limit` to `true` in `logsdb` and `logsdb_columnar` and `false` elsewhere. Check `_settings?include_defaults=true` on the write index. When enabled, excess dynamic fields remain unmapped and their names appear in `_ignored`. In columnar modes, only the name of a field ignored this way survives. The value is lost. Check for an independent copy of the input before attempting recovery.
 - If the `_ignored` rate in [Ingest 06](../../ingest/06-flow-dashboard/) rises, compare the field names with the mapping. Check `ignore_above` and `ignore_malformed` too. [Logsdb](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure) stores the original source without the qualifying subscription and can use [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field) with it. Compare arrays and keys with the input before replay.
 - Allow one mapper for `@timestamp`, two for `message` and its `.keyword`, and one for the `attr` object. That leaves 996 slots, enough for 498 strings if each adds `text` and `.keyword`. Capacity depends on the template and existing mappings.
 
@@ -155,7 +155,7 @@ In [two 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before raising the field limit, identify which inputs keep creating new field names.**
+**If each event creates new fields, inspect the input structure before raising the field limit.**
 
 The ingest owner should compare the source with the mapping and move IDs used as keys into values. After we raised the limit, only the new document matched until we rewrote `old`. If a required field misses older IDs, check `_ignored` and the failure store to identify records to recover. If all expected IDs already match, skip replay for that field.
 

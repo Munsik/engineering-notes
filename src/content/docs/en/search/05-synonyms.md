@@ -1,7 +1,7 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: 49fae0640c8e49cc44a0deca45b1dfe7140dcb19
+translatedFrom: 38e5d6a28996bb9f76e8169753fceeaaf5426fa4
 sidebar:
   label: 05. Synonyms API
   order: 5
@@ -109,7 +109,7 @@ PUT catalog-v2
 ```
 
 - Use `synonym_graph`. It handles multi-word synonyms correctly and is for search analyzers only ([Synonym graph token filter](https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter)).
-- With `updateable: true`, the filter becomes search-analyzer only, and the analyzer reloads when rules in the set change.
+- With `updateable: true`, the filter becomes search-analyzer only, and the analyzer reloads by default when rules in the set change.
 - A `synonyms_set` array (several sets) is available from 9.5, up to 100 per filter. The official documentation advises against chaining several `synonym_graph` filters. On 9.4 and earlier, keep the rules in one set.
 - Each set holds 100,000 rules by default. From 9.5, change it with `synonyms.max_synonym_rules`.
 - The set has to exist before the index. If you create an index that references a missing set, the index ends up half-created and unusable.
@@ -274,6 +274,8 @@ DELETE _synonyms/syn-validate/cand-2
 
 Reject `cand-1` because the part-of-speech filter removes the terms. Both phrases contain 이어폰, so use `operator: "and"`. Require `test-1` to be absent before adding `cand-2` and present afterward. Check reload after deletion too. If interrupted, inspect and clean up any remaining candidate. [`_validate/query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-validate-query) does not run the search. Before rollout, test required queries and false positives against a copy of the full production configuration.
 
+[Two local runs with 9.6.0 Basic and Nori](https://github.com/Munsik/engineering-notes/tree/a54395b11aa69391d732864e7b221d9389ece86d/labs/editorial-103/rule-check) tested the candidates on the validation index. Both saved `cand-1` with HTTP 201 and reported one failed analyzer reload. After removing that rule, we got zero hits before adding `cand-2`, one hit (`test-1`) with it and zero after deleting it. We did not run the rollout example below.
+
 Apply only a tested rule. Stop and restore the previous version if reload fails.
 
 ```console
@@ -353,7 +355,7 @@ One English document isolated the rule change. Replacing `notebook` with `portab
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold the rollout if a required query loses an expected document, even when the new synonym works.**
+**Stop the synonym rollout if an existing query loses a required document.**
 
 With just the new rule, `portable` found document `a` and `notebook` missed it. The search owner should inspect the full set and analyzer reload results, then repeat the queries with the request cache off. Restore any missing rule. If only uncached results are correct, clear that index’s request cache. Resume only after normal searches for both terms return the expected IDs and exclude unwanted ones.
 
