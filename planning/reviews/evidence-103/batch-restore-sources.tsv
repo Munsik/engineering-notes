@@ -1,0 +1,31 @@
+source_id	method	digest	detail	url
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+1578	github-tree	b8bdccf54c4efe732cf47c56dd0e9ef7a1a07b87	19588ce0ab68f0f2a7700c61dfce04e1e1add90d	https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms
+1579	github-blob	0e83132ed3815c0c3475dd72e3ae9f87c256e6fa	19588ce0ab68f0f2a7700c61dfce04e1e1add90d	https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/console/05-synonyms.console
+513	sha256	3241bdd430a1667562f4dca625b619fb00532c5a00a4140fa35f8b9d0fa235e3	10670 characters	https://www.elastic.co/docs/solutions/search/full-text/search-with-synonyms
+496	sha256	c985d786546b8e3ea031275f769d29357d1e3925860bf2637c7ce125e98a7826	10057 characters	https://www.elastic.co/docs/reference/text-analysis/analysis-synonym-graph-tokenfilter
+1446	sha256	27a6958d2d2a2674d754f66701237aed738ac12d8454dbde61b9a6a1d57864c3	3732 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-clear-cache
+159	sha256	5eedff3f989f4860bbf07e162d5a8b2e55152e0251a38b2ca6f80606c85e307d	3588 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym
+1447	sha256	b3482212d0f96e6554355a409509dd03487947a1d4bf91f9bcfcc06a3a37b850	1049 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-get-synonym
+1580	github-tree	a61ad4f0691d29a6df2f4dcb654dcb5759fd8fef	19588ce0ab68f0f2a7700c61dfce04e1e1add90d	https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/editorial-103/restore-and-scope
+1448	sha256	0e16b6ac20cb3c23676d65cab3e88a99bc13cc91fb65acb9b7b05770d6815c26	7262 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-match-query
+1449	sha256	c137c37e52535983912a8d14743ca8a561463d364aed95c40a9a99e9ac70e6c6	4133 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-term-query
+1581	github-blob	1430b0b3cd561bfdf48546e481646dc14956e446	19588ce0ab68f0f2a7700c61dfce04e1e1add90d	https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_b.json
+1582	github-blob	021a8691b3d7f35c0e8c7d55b1f45153ebc2b66d	19588ce0ab68f0f2a7700c61dfce04e1e1add90d	https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_h.json
+965	github-tree	a394d888e0dc214590f3ac98e699a5e509ff70b0	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/synonym-cache
+182	sha256	6c87577d33cce329d9c659984fbae74943866c1ebecc965af4621df50e73e0fd	3429 characters	https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-request-cache
+134	sha256	81f366cb2036a6c583de3d0bd669835a2b9b92b97bc44c83f2055527d0cc89aa	3955 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers
+364	sha256	b1cfbd4d34271beb064ba98f3c80453aee6b9640bf645255672f6ffa7b348b2e	10716 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/circuit-breaker-settings
+1583	github-blob	454231dd76e6f053e390eec93dd2998d31adb622	19588ce0ab68f0f2a7700c61dfce04e1e1add90d	https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_c.json
+1451	sha256	78f6f72f3e7d49ba06be63a3fc994d7b46ff60eeae1f6ed506339718159d268d	2377 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym-rule
+1452	sha256	4a68ee5c04925d9bfb1c173add28c137db235c096a811c0bf17c1620abf7262b	4432 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-validate-query
+1453	github-tree	3463d383b0f202359495be36018fb875e593421f	a54395b11aa69391d732864e7b221d9389ece86d	https://github.com/Munsik/engineering-notes/tree/a54395b11aa69391d732864e7b221d9389ece86d/labs/editorial-103/rule-check
+1584	github-blob	5715461aa4df6a6279565d5487e6c01bf8285ff6	19588ce0ab68f0f2a7700c61dfce04e1e1add90d	https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_e.json
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+1585	github-blob	a78e1df84f67b7f50d175e763efac0bad5d92c96	19588ce0ab68f0f2a7700c61dfce04e1e1add90d	https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn1.json
+1586	github-blob	d9e9759d90c6e39281b3216f003908214f8f4b93	19588ce0ab68f0f2a7700c61dfce04e1e1add90d	https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn2.json
+1444	github-tree	132616cce675069f089c3119de742cc743cc8c48	313d9851bc8b56ac38c3492eb34ae4cd3abbce5a	https://github.com/Munsik/engineering-notes/tree/313d9851bc8b56ac38c3492eb34ae4cd3abbce5a/labs/editorial-103/keep-matches
+957	github-tree	1dc7cebcf5be4dbc0467f56b0dae68d3660894c4	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103
+512	sha256	edc3c6433f3ebfec19fab8e1647a0ad146a144ebf130337f1bc556f90df0c53e	3135 characters	https://www.elastic.co/docs/solutions/search/full-text/create-update-synonyms-api-example
+565	sha256	c883f13c85e4620aef5ac500a891b06f6780685596bbf9591e9918d7dc9e856d	8650 characters	https://www.elastic.co/search-labs/blog/update-synonyms-elasticsearch-introducing-synonyms-api
+563	sha256	2cf297c5d567cce860892e1cd44ba58977a88ed1ad0cdf94d38bff74f6ba2f45	15480 characters	https://www.elastic.co/search-labs/blog/phrase-synonyms-api

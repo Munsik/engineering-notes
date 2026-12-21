@@ -37,7 +37,7 @@ ml/anomaly-detection/01-job-design.md	labs/repeat-96/README.md	labs/repeat-96/ec
 ml/anomaly-detection/02-bucket-span-and-data.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	기존 두 회차의 최고 레코드 점수와 신규 합성 집계의 평균을 구분했다. 검색 시점과 작업 입력을 대조한 뒤 설정 하나만 바꾼다.
 ml/anomaly-detection/03-memory-and-scale.md	labs/editorial-103/README.md	labs/editorial-103/lazy	구간당 두 대를 고정해도 전체는 두 대 또는 네 대다. 종료 통계만으로 실행 중 최고치와 적용 한도를 추정하지 않는다.
 ml/anomaly-detection/04-reading-results.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	18:10 UTC의 재정규화로 90점 기준에서 제외되지만 75점 기준에서는 유지된다. 별도 합성 시험은 두 건씩이지만 대상이 바뀐다. 당시 통지 수신은 알 수 없다.
-ml/anomaly-detection/05-noise-and-exceptions.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	75점 이상은 1→2건이고 90점 이상은 1→1건이나 시각이 달랐다. 경로만 제외하면 사용자 요청 B도 빠졌다. 별도 입력 시험에서 호스트별 장애 보존을 추정하지 않는다.
+ml/anomaly-detection/05-noise-and-exceptions.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	단일 시계열에서 90점 이상 총수는 같지만 시각이 다르다. 별도 두 호스트 비교에서는 지연 조건만 둔 경우만 주문 기록도 누락됐다. 통지 수신은 미확인이다.
 ml/anomaly-detection/06-operations.md	labs/replay/README.md	labs/replay/results/timing.json	같은 입력의 두 작업 모두 25점 이상 버킷이 3개였다. 연속 조건 1과 2에서 새 경보가 열린 작업은 2/2와 0/2였다. 통지 수신과 실시간 지연은 알 수 없다.
 ml/anomaly-detection/07-scenarios.md	labs/controlled/README.md	labs/controlled/results/anomaly1.json	전체 합계에 가려진 사건을 개별 탐지기에서 비교했다. 합성 12개 상황과 제품 제공 작업 정의는 다른 자료다.
 ml/anomaly-detection/08-hands-on-lab.md	labs/replay/README.md	labs/replay/results/web1.json	동일 작업의 예외 적용 전 기록에서 시작한다. 규칙과 캘린더를 동시에 바꾸면 어느 쪽의 효과인지 정할 수 없다.
@@ -58,7 +58,7 @@ search/01-query-languages.md	labs/replay/README.md	labs/replay/results/language1
 search/02-query-dsl.md	labs/search/query-dsl/README.md	labs/search/query-dsl/results	독립 운영 문서 세 건에서 다섯 절의 75%는 두 건, -25%는 한 건을 남겼다. 기존 두 건 대 두 건의 ID 변경과 구분한다. 과거 성능의 일반화는 보류한다.
 search/03-esql.md	labs/editorial-103/esql-limits/README.md	labs/editorial-103/esql-limits	서비스명과 메시지의 범위를 구분했다. 실험에서 한 행씩 반환해도 LIMIT의 위치에 따라 10,003과 5가 될 수 있다. 과거 A–G 시간과 ECH의 네 번씩 기록은 별도 검산이다.
 search/04-korean-analysis.md	labs/editorial-103/nori/README.md	labs/editorial-103/nori	같은 합성 제목을 한 단어로 재색인한 뒤 구문 검색의 일치가 반대로 바뀌었다. 저장하지 않은 벡터의 즉석 분석과 과거 기록을 구분한다.
-search/05-synonyms.md	labs/editorial-103/synonym-cache/README.md	labs/editorial-103/synonym-cache	잘못된 후보는 201로 저장됐지만 갱신은 실패했다. 기존 표현과 새 표현을 각각 확인하고 실패한 후보는 삭제해 원복 여부를 시험한다.
+search/05-synonyms.md	labs/editorial-103/synonym-cache/README.md	labs/editorial-103/synonym-cache	합계가 한 건으로 같아도 필수 상품이 사라진다. count가 11일 때 첫 페이지의 10개만 복원하면 r10이 빠졌다. 전체 규칙과 검색 결과를 따로 대조한다.
 search/06-retrieval-layer.md	labs/search/retrieval-layer/README.md	labs/replay/results/rank1.json	후보에 없는 문서는 재정렬로 복구할 수 없다. 창을 함께 넓힌 과거 집계로 개별 단계의 효과를 분리할 수 없다.
 search/07-context-assembly.md	labs/controlled/README.md	labs/controlled/results/context1.json	세 절이 검색 조건에 맞아도 두 절만 반환하면 예외가 빠졌다. 후보 ID와 실제 모델 입력, 생성 및 인용 검사를 분리했다.
 search/08-model-dependency.md	labs/replay/README.md	labs/replay/results/rank1.json	정답 절이 로컬 두 회차 모두 1위에서 5위로 밀렸다. 복귀 후 순위를 관측한 범위는 별도 합성 벡터 두 건이다.
