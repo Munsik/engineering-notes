@@ -27,7 +27,7 @@ sizing을 하거나 비용 압박이 왔을 때 가장 먼저 부딪히는 질�
 | 03 | [저장 용량 비교](03-storage-footprint/) | `best_compression`, synthetic `_source`, logsdb, `logsdb_columnar`가 무엇을 줄이고 무엇을 잃는지, 절감률을 읽는 baseline, 라이선스와 template에 따라 달라지는 동작 |
 | 04 | [Shard와 bulk](04-shards-and-bulk/) | shard 크기 기준과 한도, bulk가 shard별로 쪼개지는 구조, bulk 크기, multi-tenant 설계, hot spotting 진단 순서 |
 | 05 | [오래된 데이터](05-tiers-and-retention/) | data tier, fully mounted와 partially mounted searchable snapshot, frozen 조회 지연, `_tier`와 탐지 rule, repository 운영 규칙 |
-| 06 | [Mapping과 필드 수](06-mappings-and-fields/) | 필드 하나의 heap 비용, 필드 한도를 넘었을 때 standard, logsdb, failure store의 동작, 이름에 값이 들어가는 필드와 `flattened`, `subobjects`, template 계층과 `@custom`, integration 업그레이드의 타입 충돌 |
+| 06 | [매핑과 필드 수](06-mappings-and-fields/) | 매퍼 수와 힙 추정치, 한도를 넘은 필드의 검색과 재처리, 템플릿과 타입 충돌 |
 | 07 | [메트릭과 TSDS](07-time-series/) | dimension과 metric, 자동 문서 ID와 409, 쓰기 허용 시간 범위와 늦게 온 데이터, 9.5 과거 backing index 생성, 저장 크기, downsample |
 
 ## 자주 묻는 질문
@@ -46,7 +46,7 @@ sizing을 하거나 비용 압박이 왔을 때 가장 먼저 부딪히는 질�
 | 고객사마다 data stream을 나눠도 되나 | 30만 건을 공용 3개에 넣을 때 처리량은 분리한 300개의 3.33배와 3.49배였습니다. 보관 기한과 조회 권한을 지킬 수 있을 때만 공유하세요. | [04](04-shards-and-bulk/#실측-tenant별-data-stream-300개-대-공용-data-stream) |
 | frozen 데이터는 얼마나 느린가 | ECH 부분 마운트에서 100건을 처음 가져온 서버 시간은 1,832 / 1,789ms, 반복 중앙값은 64.5 / 53ms였습니다. 필요한 데이터가 캐시에 없을 때도 기한을 지키는지 확인하세요. | [05](05-tiers-and-retention/#첫-조회와-반복-조회) |
 | 필드 한도 초과 오류가 나면 한도를 올려도 되나 | 9.5.5가 mapper당 1,024바이트로 계산한 값은 추정치입니다. 필드 이름에 값이 들어가는지 먼저 확인하고 구조 변경이나 `flattened`를 검토하세요. | [06](06-mappings-and-fields/#이름에-값이-들어가는-필드) |
-| logsdb에서는 필드 한도 오류가 안 나는데 괜찮은가 | `ignore_dynamic_beyond_limit`이 켜져 있으면 한도를 넘은 동적 필드가 매핑되지 않을 수 있습니다. `_ignored`와 실제 검색 결과를 함께 확인하세요. | [06](06-mappings-and-fields/#한도를-넘으면-생기는-일) |
+| logsdb에서는 필드 한도 오류가 안 나는데 괜찮은가 | `ignore_dynamic_beyond_limit`이 켜져 있으면 한도를 넘은 동적 필드가 매핑되지 않을 수 있습니다. `_ignored`와 필수 값으로 검색한 문서 ID를 원문과 대조하세요. | [06](06-mappings-and-fields/#한도를-넘으면-생기는-일) |
 | metrics에도 fingerprint로 중복을 막아야 하나 | 9.6.0에서 같은 시계열과 시각에 재전송해도 값을 바꿔도 409였습니다. 원본 기기와 저장된 값을 대조하세요. 임의의 `_id`는 400이었습니다. | [07](07-time-series/#중복과-문서-id) |
 | 수집기가 멈췄다가 밀린 metrics를 보내면 | 쓰기 가능 시간과 `failure_store`를 확인하세요. 실패 저장소로 간 201도 있습니다. 9.5부터 과거 인덱스 자동 생성을 켜도 보존 정책 등의 제한이 있습니다. | [07](07-time-series/#쓰기-허용-시간-범위) |
 | 탐지 rule이 frozen 데이터를 조회하지 않게 하려면 | 필수 조회 기간을 먼저 확인하세요. 공간별 설정 `securitySolution:excludedDataTiersForRuleExecution`은 머신 러닝 룰에 적용되지 않습니다. | [05](05-tiers-and-retention/#frozen-데이터를-조회하는-query와-rule) |

@@ -32,7 +32,7 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | 07 | [실무 시나리오 12가지](07-scenarios/) | Elastic 제공 job으로 보는 detector 구성과 noise 처리 |
 | 08 | [실습](08-hands-on-lab/) | Kibana 샘플 데이터로 job 3개와 advanced job 1개를 만들어 비교 |
 | 09 | [Use case: 공장 생산망 AIOps](09-manufacturing-aiops/) | 생산 실적과 수집 지연을 구별하고 승인 응답과 실제 조치를 대조하는 방법 |
-| 10 | [운영 루프](10-operating-loop/) | triage 기준표, 판정을 집계할 수 있게 남기는 곳, custom rule과 filter list가 반영되는 시점, ES\|QL 효과 지표, 분기 점검 |
+| 10 | [운영 루프](10-operating-loop/) | 경보 우선순위, 마감 시각까지의 판정, 야간 예외를 유지하거나 철회할 조건 |
 | 11 | [job이 많을 때](11-many-jobs/) | node당 job 수와 메모리 한계, job을 늘리며 열어 본 실측, partition으로 묶을 때의 메모리 차이, API로 만든 job의 Kibana sync, upgrade mode |
 
 ## 자주 묻는 질문
@@ -49,8 +49,8 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | 운영 중에 예외를 둘 수 있나 | 진행 중인 작업의 custom rule을 바꿔도 기존 결과는 그대로입니다. 같은 구간을 비교하려면 작업을 복제해 다시 분석하세요. | [05](05-noise-and-exceptions/) |
 | alert를 언제 켜나 | 학습 기간이 지난 뒤, 과거 데이터로 돌려서 알려진 사건을 잡는지와 알림 양이 감당할 만한지 확인하고 켭니다. | [06](06-operations/#alert를-켜기-전에-검증하기) |
 | alert 이후 조사와 판단까지 자동화할 수 있나 | 증거 수집은 자동화해도 됩니다. 승인 단계가 완료돼도 거절일 수 있으므로 응답과 조치 기록을 대조하세요. | [09](09-manufacturing-aiops/#alert에서-workflow로-ai-분석과-사람의-판단) |
-| alert가 쌓이는데 아무도 안 본다 | 판정이 job으로 돌아가지 않아서입니다. 등급과 담당을 정하고, 판정을 집계할 수 있는 곳에 남기고, 반복되는 오탐을 custom rule과 filter list로 되돌립니다. | [10](10-operating-loop/) |
-| 운영 중에 custom rule을 바꾸면 언제부터 적용되나 | 열린 job에서 바꿔도 다음 bucket부터 반영됩니다. 이미 만들어진 결과는 그대로 남습니다. | [10](10-operating-loop/#변경-반영-시점) |
+| 경보가 쌓일 때 무엇부터 확인할까 | 담당자와 판정 기한을 정하고, 경보마다 마감까지 유효한 판정이 있는지 확인하세요. | [10](10-operating-loop/) |
+| 예외 적용 뒤 이전 결과도 사라지나 | 실습에서는 앞선 이틀의 결과가 남았습니다. 변경 직후 어느 구간부터 적용됐는지는 기록으로 확정할 수 없습니다. | [10](10-operating-loop/#변경-반영-시점) |
 | job이 수백 개면 ML node를 어떻게 잡나 | 노드별 작업 수 한도와 가용 메모리를 대조합니다. 자리가 부족하면 노드 추가나 partition 통합을 시험합니다. 한 대가 빠진 상황도 확인합니다. | [11](11-many-jobs/) |
 | API로 만든 job이 Kibana에 안 보인다 | 사용할 Space와 권한을 확인합니다. `simulate=true`로 누락된 객체를 확인하고 즉시 동기화할지 결정합니다. | [11](11-many-jobs/#api로-만든-job은-kibana에-바로-보이지-않는다) |
 | 운영에서 꼭 챙길 것 | 실시간 입력과 확정 버킷이 이어지는지 확인한 뒤 규칙 실행과 통지 수신을 따로 대조합니다. | [06](06-operations/) |
