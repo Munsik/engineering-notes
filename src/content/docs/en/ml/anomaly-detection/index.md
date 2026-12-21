@@ -1,7 +1,7 @@
 ---
 title: Anomaly Detection in Production
 description: The decisions needed to run Elasticsearch ML anomaly detection in production, in order from job design to reading results, handling noise and day-to-day operations.
-translatedFrom: 4dd4fd9f45f9c9f13b7f24724033ead92a26dabf
+translatedFrom: 513e2cb39750bff622128ec08f054f11f7a5b3cd
 sidebar:
   label: Overview
   order: 0
@@ -29,7 +29,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | 03 | [Memory and scale](03-memory-and-scale/) | Use distinct host counts to estimate memory, then check job stats and assignment before changing limits |
 | 04 | Comparing initial and current scores for the same record, checking interim results and reading jobs with multiple detectors | Bucket / record / influencer scores, how scores are calculated and renormalized, reading jobs with several detectors |
 | 05 | [Noise and exceptions](05-noise-and-exceptions/) | Compare incident logs and final scores before and after a batch host rule or a calendar event |
-| 06 | [Operations checklist](06-operations/) | Validating with historical data before turning on alerts, alert rules and job health rules, viewing jobs together, datafeed operations, failure handling, limitations |
+| 06 | [Operations checklist](06-operations/) | Trace a missing alert from source records through finalized buckets and rule executions |
 | 07 | [12 practical scenarios](07-scenarios/) | Detector layouts and noise handling in Elastic's prebuilt jobs |
 | 08 | [Hands-on lab](08-hands-on-lab/) | Building three jobs and one advanced job on Kibana sample data and comparing them |
 | 09 | [Use case: factory AIOps](09-manufacturing-aiops/) | Designing 13 jobs on MES logs, APM and host metrics, `trace.id` influencers, and calling a Workflow from the alert for AI analysis and human approval |
@@ -54,7 +54,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | When does a custom rule change take effect on a running job? | Even on an open job, it takes effect from the next bucket. Results already written stay as they are. | [10](10-operating-loop/#when-does-a-change-take-effect) |
 | How should ML nodes be sized for hundreds of jobs? | Compare job counts with the configured limit on each node and check memory. If job slots run out, test additional nodes or partitioning. Allow for a node failure. | [11](11-many-jobs/) |
 | Jobs created through the API do not show up in Kibana | Check permissions and job visibility in the intended space. Preview any missing saved objects with `simulate=true` before deciding whether to trigger sync. | [11](11-many-jobs/#jobs-created-through-the-api-do-not-show-up-in-kibana-right-away) |
-| What must not be skipped in production? | Training period, model memory, late-arriving data, a pair of alert rule and job health rule, event and DST calendars, and results and snapshot retention. | [06](06-operations/) |
+| What must not be skipped in production? | Check input and finalized buckets for gaps, then verify rule execution and notification receipt separately. | [06](06-operations/) |
 
 ## Reading order
 
