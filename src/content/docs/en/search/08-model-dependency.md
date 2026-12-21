@@ -1,7 +1,7 @@
 ---
 title: "Checking search quality when switching embedding models in Elasticsearch"
 description: "A new query model can change rankings even when dimensions match. Re-embed the documents and defer cutover if key results drop on the same queries."
-translatedFrom: cbd23d84c46a4a6b521b77cc6dc379fa76cdf35a
+translatedFrom: 6e35c4356da116c3ae0e953d5dd9cc331f420887
 sidebar:
   label: 08. Model dependency
   order: 8
@@ -149,7 +149,7 @@ Each local model on 9.6.0 embedded 65 sections and 44 questions. Only the 36 que
 
 Preparation included embedding, index creation, loading and refresh. Both runs still counted 65 documents after cutover, yet Hit@3 fell from 36/36 to 32/36. For the Korean query “급한 보안 패치를 연말에 내보내야 해요” (“I need to ship an emergency security patch at year-end”), `deploy-freeze#2` dropped from first to fifth in both runs.
 
-If this section must stay in the top three, defer cutover. If you have already switched, confirm that the old index is current, restore both the alias and the external query model, then rerun the question. The lab checked only the count after rollback. It did not measure rankings after rollback or availability under concurrent traffic.
+If this section must stay in the top three, defer cutover. If you have already switched, confirm that the old index is current, restore both the alias and the external query model, then rerun the question. The lab checked only the count after rollback. The emergency patch section’s rank after rollback is unknown. The test did not measure availability under concurrent traffic.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
@@ -160,8 +160,10 @@ If this section must stay in the top three, defer cutover. If you have already s
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Keep the current query model until you verify compatibility, even if the dimensions match.**
+**Matching dimensions alone do not justify switching only the query model.**
 
-Even after re-embedding documents locally, the emergency patch section dropped from first to fifth. Record each critical question’s expected section ID and lowest acceptable rank, then re-embed in a separate index. Move the alias once all requirements pass. If a required section falls out of range after cutover, restore the old index and its matching query model after checking that the index is current.
+Check the indexing and query models and their settings for compatibility first. With Jina v3 documents and v5 small queries, no correct section ranked first across 36 questions. In a separate local test, the emergency patch section dropped from first to fifth even after re-embedding the documents.
+
+Record the required section ID and acceptable rank for each critical question. Move the alias once the new index passes every test. If a required section falls out of range after cutover, restore the old index and matching query model after confirming that the index is current.
 
 </aside>

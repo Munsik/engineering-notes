@@ -1,7 +1,7 @@
 ---
 title: "Estimating model_memory_limit and node capacity in Elasticsearch ML"
 description: "Estimate memory from the number of distinct split values as well as job count. Check actual usage and model pruning when sizing ML nodes."
-translatedFrom: cbd23d84c46a4a6b521b77cc6dc379fa76cdf35a
+translatedFrom: 6e35c4356da116c3ae0e953d5dd9cc331f420887
 sidebar:
   label: 03. Memory and scale
   order: 3
@@ -30,7 +30,7 @@ The [estimate API](https://www.elastic.co/docs/api/elasticsearch/operation/opera
 | Input | What to count |
 | --- | --- |
 | `overall_cardinality` | Distinct values across the analysis period for each field a detector uses as `by_field_name`, `over_field_name` or `partition_field_name` |
-| `max_bucket_cardinality` | The highest distinct count in any one bucket for each influencer. Entries for fields outside the influencer list have no effect here. |
+| `max_bucket_cardinality` | The highest distinct count in any one bucket for each influencer. Adding a non-influencer to this input leaves the estimate unchanged. |
 
 Here, `host.name` serves as both partition and influencer. Start with 500 for both inputs, then change only the overall count to 5,000. Summing per-bucket counts can double-count hosts that appear in multiple buckets.
 
@@ -49,7 +49,7 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 }
 ```
 
-The test held the per-bucket maximum at 500 hosts and changed only total hosts from 500 to 5,000. The estimate rose from `26mb` to `167mb` in [both 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts). This API does not measure memory after training.
+The test held the per-bucket maximum at 500 hosts and changed only total hosts from 500 to 5,000. The estimate rose from `26mb` to `167mb` in [both 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts). The test did not train a model. Actual usage for 5,000 hosts remains unknown and could fall above or below the estimate.
 
 In the [log job in article 09](../09-manufacturing-aiops/#memory-estimates), the count to check is the number of distinct `trace.id` values per bucket. Label any assumed maximum and measure it again across a period that includes peak traffic.
 
@@ -114,9 +114,11 @@ If `node` is empty in the [open response](https://www.elastic.co/docs/api/elasti
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Re-estimate when the host population grows. Use job stats from a representative period to decide whether to change the limit.**
+**Check the number of distinct values in the split field before sizing memory. Job count alone cannot tell you how much you need.**
 
-With the maximum fixed at 500 hosts per 15 minutes, increasing the total from 500 to 5,000 moved the estimate from `26mb` to `167mb`. Record processed counts, peak usage and memory status for the same period. Keep the limit if counts match expectations, status stays `ok` and there is headroom. If `hard_limit` appears, consider raising the limit or splitting the job. Defer cutover until a node is assigned.
+A job that models each host separately can track more hosts as machines turn over. Holding the maximum at 500 hosts per 15 minutes and raising the total from 500 to 5,000 increased the estimate from `26mb` to `167mb`.
+
+Compare expected and processed counts, peak usage and memory status over a representative period. Keep the limit if counts match, status stays `ok` and there is headroom. If you see `hard_limit`, consider a higher limit or split the job. Defer cutover until the job has a node.
 
 </aside>
 
