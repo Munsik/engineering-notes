@@ -324,3 +324,12 @@ data/05-tiers-and-retention.md	C26	P	batch-tier-review.md · 한영 설명형은
 search/01-query-languages.md	C05	E	batch-lang-review.md · 6-1에서 쿼리 실행 위치와 KQL, MATCH 인수 및 다중값 처리 기준을 구분해 기록했다.
 search/01-query-languages.md	C47	E	batch-lang-review.md · 결제 오류를 찾는 상황과 언어를 바꿀 때 확인할 기록부터 쓰고 영어에서 함수별 입력과 누락 ID를 확인하는 동작을 풀어 썼다.
 search/01-query-languages.md	C26	P	batch-lang-review.md · ID 불일치 상황에서 설명형은 두 언어 모두 거부했지만 한국어 단답은 수정 후 동등하다고 답했다. 자유 응답도 건수만으로 보류하는 이유가 불명확하다.
+ingest/01-choose-collector.md	C05	E	batch-collect-review.md · 2-1의 구성도, Agent와 Beats의 내부 큐, Logstash 출력과 고가용성 권고를 대조하고 수집 경로와 책임을 구분했다.
+ingest/01-choose-collector.md	C07	E	batch-collect-review.md · 자체 관리형 구독표에서 통합별 출력, 중앙 관리와 판매 종료 등급을 대조했다. 일반 입력 패키지의 Basic 표기와 대상 클러스터 조건도 구분했다.
+ingest/01-choose-collector.md	C47	E	batch-collect-review.md · 원본 삭제 전에 읽은 위치를 확인하는 질문으로 시작하고 Logstash 두 대를 일괄 설치하라는 문구를 고가용성 권고로 바꿨다.
+ingest/01-choose-collector.md	C26	P	batch-collect-review.md · 한국어 자유 응답이 두 번 모두 중간 버퍼의 한계가 명시되지 않았다고 답했다. 영어 절 시험은 운영상 중복 원인을 주어진 자료로 단정했다.
+search/07-context-assembly.md	C05	E	batch-context-review.md · 6-7에서 절 반환과 권한, 도구 사용과 추적을 대조하고 확인하지 못한 벡터 기본값과 일률적인 절 수 권고를 걷었다.
+search/07-context-assembly.md	C16	E	batch-context-review.md · Hosted 측정표의 미기록 응답을 구별했다. 과거 생성 결과, 절 ID를 비교한 집계와 별도 합성 검색의 관측 범위를 한영에서 구분했다.
+search/07-context-assembly.md	C27	E	batch-context-review.md · 선택 표에는 필요한 사실과 버전, 접근 조건을 두고 핵심 판단에서는 입력에 예외가 있었는지를 먼저 확인하게 했다.
+search/07-context-assembly.md	C47	E	batch-context-review.md · 정확한 매뉴얼을 찾은 뒤 답에서 조건이 사라지는 장면과 권한별 확인 순서를 한영에서 각각 다시 썼다.
+search/07-context-assembly.md	C26	P	batch-context-review.md · 예외가 이미 입력에 있으면 생성과 인용을 점검해야 한다. 설명과 달리 첫 두 차례에는 영어 단답이, 세 번째에는 한국어 단답이 이를 부정했다.

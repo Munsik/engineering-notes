@@ -144,6 +144,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ## 6-7. 검색 결과를 LLM context로 조립하기: context engineering layer
 
+2026-12-21 [검색 07 재심](../reviews/evidence-103/batch-context-review.md). 06에서 찾은 매뉴얼에 예외가 있는데 답에서 왜 빠졌을까? 관련 절이 입력에 있었는가? 인증 주체가 바뀌었는가? [검색 크기](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search), [절 반환 순서](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval)와 [도구 권한](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/permissions)을 대조한다. [필수 절 비교](../../labs/editorial-103/record-sets/)는 순위를 고정한 후보 확인이다. 요청별 절 ID와 버전, 제외 이유를 남기고 전체 답의 평가는 10에서 다룬다.
+
 상태: `발행` (2026-11-30)
 예정 파일: `search/07-context-assembly.md`, `labs/search/context-assembly/`
 

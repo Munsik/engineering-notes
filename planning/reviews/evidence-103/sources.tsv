@@ -1476,3 +1476,10 @@ id	url	resolved	response_sha256	extracted_characters
 1475	https://github.com/Munsik/engineering-notes/blob/main/labs/search/query-languages/results/result.json	8261b4abce6278db30227b168e53723195e7247f:labs/search/query-languages/results/result.json	f8af155a4f68a200dd278bfc7feac73121df673c3dea07bc25f3d4d4db9f4566	341
 1476	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/match		df56d65f284712c5bc67aab7429fe36d5b19c301cc2693e36b8060ddc6332975	4856
 1477	https://www.elastic.co/docs/reference/query-languages/esql/commands/mv_expand		971e1e2fd4907ce33753f13be9449dd2e8aac50d66d9fd71b130532d0d2e8024	1243
+1478	https://www.elastic.co/docs/reference/beats/filebeat/configuring-internal-queue		72817a47ad1e12025279c374d3f47351003cf2826f8e9893bd6565edbf70282c	7430
+1479	https://www.elastic.co/docs/reference/fleet/integration-level-outputs		53830b7bb626f579ac196cbd2abc45b10c42cc835a500d84c61102717000ca58	2117
+1480	https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management		cb7dc76ce63af79944325f794eff5743938ee6ce4f52e506245e5b578da8c05e	4415
+1481	https://www.elastic.co/docs/reference/integrations/cel		bbcb0f0b88ce9dcbe5c1da0e7b0f87f71ab2e54bd57d360e5088d786532bd834	5909
+1482	https://www.elastic.co/docs/reference/integrations/http_endpoint		fcb535285e7e2f982a62f0e6564dcf8eee153e07bc8572fe6c431552c518dabb	4699
+1483	https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets	08533d5c0f0d2a8265ca08b7af59df57b747bae3:labs/editorial-103/record-sets/README.md	dff2f1853dfd754fd02c87cdb58315f0f24eed06cdf2e0ee43ecd9de038377a9	1260
+1484	https://arxiv.org/abs/2505.15561		2b66b68e8566736d50135eb59f6a6c3062061b340d94e7149385229b3d051fad	4180

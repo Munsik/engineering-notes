@@ -88,7 +88,7 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/ingest/01-choose-collector.md) · [영](../../src/content/docs/en/ingest/01-choose-collector.md) | 버퍼에 도달하기 전에 사라진 이벤트는 송신 측에서 다시 보낼 수 있어야 복구할 수 있습니다. | To recover events lost before the buffer, check whether the sender can replay them. |
+| [한](../../src/content/docs/ingest/01-choose-collector.md) · [영](../../src/content/docs/en/ingest/01-choose-collector.md) | 송신 단계에서 잃은 이벤트를 복구하려면 원본이나 재전송할 사본이 필요합니다. | Recovery of an event lost at the sender requires the original or a copy you can replay. |
 | [한](../../src/content/docs/ingest/02-where-to-parse.md) · [영](../../src/content/docs/en/ingest/02-where-to-parse.md) | 필수 값으로 문서를 찾지 못하면 적재 완료 판정을 보류하세요. | If a required value cannot be found, ingestion fails the check even when the document is stored. |
 | [한](../../src/content/docs/ingest/03-no-gap-ingest.md) · [영](../../src/content/docs/en/ingest/03-no-gap-ingest.md) | 다음 수집기를 멈추기 전에 송신 목록과 저장된 순번을 대조하세요. | Reconcile the sender manifest with stored sequences before stopping the next collector. |
 | [한](../../src/content/docs/ingest/04-syslog-udp.md) · [영](../../src/content/docs/en/ingest/04-syslog-udp.md) | 수신 건수만 있다면 UDP 경로 전체의 누락률은 미확인으로 남기세요. | If you have only receiver counts, report the end-to-end UDP loss rate as unknown. |
@@ -138,7 +138,7 @@
 | [한](../../src/content/docs/search/04-korean-analysis.md) · [영](../../src/content/docs/en/search/04-korean-analysis.md) | 재색인을 결정하기 전에 같은 복합명사의 색인 토큰과 검색 토큰을 비교하세요. | Before deciding to reindex, compare the tokens for the same compound at index time and search time. |
 | [한](../../src/content/docs/search/05-synonyms.md) · [영](../../src/content/docs/en/search/05-synonyms.md) | 기존 검색어로 찾던 필수 문서가 사라지면 동의어 배포를 멈추세요. | Stop the synonym rollout if an existing query loses a required document. |
 | [한](../../src/content/docs/search/06-retrieval-layer.md) · [영](../../src/content/docs/en/search/06-retrieval-layer.md) | 최초 후보에 정답이 없으면 재정렬 범위를 넓혀도 찾을 수 없습니다. | Do not widen the reranking window when retrieval missed the answer entirely. |
-| [한](../../src/content/docs/search/07-context-assembly.md) · [영](../../src/content/docs/en/search/07-context-assembly.md) | 답변에서 예외 조항이 빠졌다면 실제로 모델에 보낸 입력부터 확인하세요. | When an answer omits an exception, check the exact prompt sent to the model. |
+| [한](../../src/content/docs/search/07-context-assembly.md) · [영](../../src/content/docs/en/search/07-context-assembly.md) | 답에서 예외가 빠지면 실제 모델 입력에 그 조항이 있었는지부터 확인하세요. | When an answer omits an exception, first check whether the actual prompt included the clause. |
 | [한](../../src/content/docs/search/08-model-dependency.md) · [영](../../src/content/docs/en/search/08-model-dependency.md) | 벡터 차원이 같아도 질의 모델만 교체하지 마세요. | Do not swap just the query model on the strength of matching vector dimensions. |
 | [한](../../src/content/docs/search/09-agents-in-production.md) · [영](../../src/content/docs/en/search/09-agents-in-production.md) | 예약 작업은 운영 계정으로 실행해 보고 예정 시각과 실행 이력을 대조하세요. | Test scheduled work under its production identity and match due times to run history. |
 | [한](../../src/content/docs/search/10-rag-evaluation.md) · [영](../../src/content/docs/en/search/10-rag-evaluation.md) | 자동 채점 모델을 바꾸기 전에 같은 답으로 수동 판정과 대조하세요. | Calibrate a new judge against human decisions on fixed answers. |

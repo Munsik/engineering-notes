@@ -495,3 +495,8 @@ source_id	page_sha256	badges	placement_in_article
 1474	3f3426f11ea9d5919a72a614fcee2067ebf7345383cc239157535bd0ec1f0d34	3	Serverless ga @1 | Stack ga 9.1+ @2 | Stack ga 9.3+ @3
 1476	df56d65f284712c5bc67aab7429fe36d5b19c301cc2693e36b8060ddc6332975	4	Serverless ga @1,4 | Stack ga 9.1+ @2 | Stack ga 9.6+ @3
 1477	971e1e2fd4907ce33753f13be9449dd2e8aac50d66d9fd71b130532d0d2e8024	4	Serverless ga @1,4 | Stack ga 9.4+ @2 | Stack ga 9.6+ @3
+1478	72817a47ad1e12025279c374d3f47351003cf2826f8e9893bd6565edbf70282c	2	Serverless ga @1 | Stack ga @2
+1479	53830b7bb626f579ac196cbd2abc45b10c42cc835a500d84c61102717000ca58	2	Serverless ga @1 | Stack ga @2
+1480	cb7dc76ce63af79944325f794eff5743938ee6ce4f52e506245e5b578da8c05e	2	Serverless ga @1 | Stack ga @2
+1481	bbcb0f0b88ce9dcbe5c1da0e7b0f87f71ab2e54bd57d360e5088d786532bd834	3	Serverless Observability ga @1 | Serverless Security ga @2 | Stack ga 9.4+ @3
+1482	fcb535285e7e2f982a62f0e6564dcf8eee153e07bc8572fe6c431552c518dabb	3	Serverless Observability ga @1 | Serverless Security ga @2 | Stack ga 9.0+ @3

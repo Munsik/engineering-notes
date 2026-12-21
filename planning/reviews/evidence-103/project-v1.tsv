@@ -27,3 +27,5 @@ data/07-time-series.md	5fedad8e46b113b5bf5a1c17b12bc43bb7da005a678bd37f432a02b74
 search/02-query-dsl.md	95834676c4cb512ad22546826d68f815c2ed22f932ee796702f65163073ce808	51e207fff205bdf740bc8e708a71bc45f535f92b088313f38460324b2f6ed1ca	batch-dsl-review.md	E	E	P	P	P	E	P	P	P	E	P
 data/05-tiers-and-retention.md	3c5540645f60db83cd15e0ae90cbe2cfcf15db9844ff41d2da5de494f0926d44	95c9e41f77b14794e949dc82878dcad64f970625db5d87cd2e6da7b46f05ae08	batch-tier-review.md	E	E	P	P	P	E	P	P	P	E	P
 search/01-query-languages.md	069eb9b99c995a889576bab4baccdeb083eaa09ab5b5e874d39519418cc7f5c7	881b172f7c259fecb886310178599ee991f9ef91bee484737fe511f261070669	batch-lang-review.md	E	E	P	P	P	E	P	P	P	E	P
+ingest/01-choose-collector.md	316bac45f5fb7f97d911ab15ab622d1211533ad019fa3775aa0c5097ac5cdb22	4b97ea7e67d49142c4ac45f45e0ec38bf72bc299650f61c05c012827ad97e9c1	batch-collect-review.md	E	E	P	P	P	E	P	P	P	E	P
+search/07-context-assembly.md	8925ba79b57c8ab957a1ec3b3a5f3658e346cbfd78c68a6d119a5150d1de740a	2785e5d79137641b391735ed46891ccc7ce1045117b008c3b351b19a0a53cf85	batch-context-review.md	E	E	P	P	P	E	P	P	P	E	P

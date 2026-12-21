@@ -47,6 +47,8 @@
 
 ## 2-1. 수집기는 무엇으로 고를 것인가
 
+2026-12-21 [수집 01 재심](../reviews/evidence-103/batch-collect-review.md). 송신 측이 원본을 지우기 전에 어디까지 확인해야 할까? 기존 수신기를 교체할 때 어느 사본을 재생할 수 있을까? [메모리와 디스크 큐](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison), [PQ의 한계](https://www.elastic.co/docs/reference/logstash/persistent-queues), [통합별 출력](https://www.elastic.co/docs/reference/fleet/integration-level-outputs)을 대조했다. 버퍼 앞의 누락과 받은 뒤의 중복을 [동일 건수 비교](../../labs/editorial-103/record-sets/)로 구분한다. 수신 경로별 원본 보관과 재전송 주체를 남기고 상세 대조는 05에서 다룬다.
+
 상태: `발행` (2026-11-26, lab 9.5.5 확인)
 예정 파일: `ingest/01-choose-collector.md`
 
@@ -99,7 +101,7 @@
 - [x] EDOT Collector의 Stack 9.x GA 상태와 log 수집 범위, Fleet 관리 여부
 - [x] Elastic Agent의 OpenTelemetry 기반 실행 모드(hybrid, otel mode) 상태
 - [x] Logstash의 Fleet 중앙 관리(Logstash central pipeline management) 라이선스 조건
-- [ ] Agent integration이 없는 원천에서 쓸 수 있는 범용 input(custom logs, HTTP endpoint, CEL) 목록 (custom logs와 CEL은 글에 반영. HTTP endpoint input은 다루지 않음)
+- [x] 2026-12-21 전용 integration이 없을 때 쓰는 Filestream, HTTP Endpoint, CEL의 패키지 조건과 적용 예를 한영 본문에서 대조했다.
 
 ---
 
