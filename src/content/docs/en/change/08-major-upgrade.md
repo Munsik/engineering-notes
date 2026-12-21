@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: 17205c4929b0d09fabde969fdbccf9bfc224d0d2
+translatedFrom: d6b45417aa16473e80d58237b7b74af1ead38fab
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -217,9 +217,9 @@ We timed the 9.6.0 containers separately from startup. Elasticsearch passed its 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before upgrading, verify that the previous version can recover orders received after cutover.**
+**Postpone cutover until you can recover new orders on the previous version and run a representative business query successfully.**
 
-Both runs restored 12 documents on 8.19.10 and upgraded to 9.6.0. Neither replayed orders received after cutover. The change owner should restore the pre-upgrade snapshot in a separate environment and replay the gap. Postpone cutover if any order’s latest status differs from the ledger or a representative business query fails. Reconsider once the records reconcile and the rehearsal meets the recovery deadline.
+Both runs restored 12 documents on 8.19.10 and upgraded to 9.6.0. Neither included orders received after cutover. Have the change owner restore the pre-upgrade snapshot in a separate environment and replay the gap. The latest status of each order must match the ledger, and a representative business query must succeed. If either check fails or recovery takes too long, postpone cutover and repeat the rehearsal.
 
 </aside>
 

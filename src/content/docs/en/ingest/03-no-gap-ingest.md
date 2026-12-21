@@ -1,7 +1,7 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: 17205c4929b0d09fabde969fdbccf9bfc224d0d2
+translatedFrom: d6b45417aa16473e80d58237b7b74af1ead38fab
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -389,7 +389,7 @@ In the [earlier stop trials](https://github.com/Munsik/engineering-notes/tree/7f
 | [Run 1](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/replay/results/udp-1-stop-500.json) | 4,130 / 130 | 4,000 / 4,000 | 0 |
 | [Run 2](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/replay/results/udp-2-stop-500.json) | 4,260 / 260 | 4,130 / 4,000 | 130 |
 
-Sequences 1,950–2,079 each appeared twice in the second run. The original document IDs and acknowledgment times by path are unavailable, so the timing of any retry remains unknown. The 260 failures measure neither missing IDs nor duplicates.
+Sequences 1,950–2,079 each appeared twice in the second run. The records lack the original document IDs and per-path acknowledgment times. They leave two questions unanswered. Did a retry cause the duplicates? If so, when did it start? The 260 failures measure neither missing IDs nor duplicates.
 
 A separate follow-up stored 4,000 documents from 4,000 messages in each of four controls and 10 graceful stops. Stop requests were scheduled 2.00 to 2.16 seconds after the start signal. All 10 stops recorded 4,130 for output `total` and 130 for `failed`, with no repeated sequences in storage. Eight stops have sender and storage ledgers. Only the original summaries remain for the other two.
 
@@ -420,7 +420,7 @@ In a [separate test](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20
 
 **Reconcile the sender manifest with stored sequences before stopping the next collector.**
 
-One earlier trial delivered all 4,000 sequences but stored 130 twice. Ten subsequent graceful stops produced no duplicates. In a separate test, delaying a reply left two documents for each of 130 events with automatic IDs and one each with stable IDs. After the queue drains, count gaps and repeats separately. Find a replay source for gaps and compare acknowledgment timing and document keys for repeats. Pause the rollout if the sender manifest is missing or discrepancies remain unexplained.
+All 4,000 sequences arrived in the second stop test, but 130 appeared twice. Ten later graceful stops produced no duplicates. That one run cannot establish a normal duplicate rate. Once the queue drains, the operator should count missing sequences and extra copies separately. Find a replay source for missing events and check acknowledgment times and document IDs for repeats. Postpone the next stop if the sender manifest is unavailable or a discrepancy remains unexplained.
 
 </aside>
 
