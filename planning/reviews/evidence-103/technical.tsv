@@ -11,7 +11,7 @@ change/04-data-definitions.md	labs/change/write-generation/README.ko.md	labs/cha
 change/05-kibana-objects.md	labs/change/import-identity/README.ko.md	labs/change/import-identity/raw/run1.jsonl	두 회차 모두 같은 파일을 두 번 가져오자 덮어쓰기는 첫 대상 ID를 재사용했고 독립 복사는 다른 ID를 추가했다. 원본 ID나 룰 키 갱신, 알림 수신을 성공 건수로 판단하지 않는다.
 change/06-dashboards-as-code.md	labs/change/dashboard-time/README.ko.md	labs/change/dashboard-time/raw/run1.jsonl	두 회차 모두 time_range 생략 시 timeRestore가 false로 바뀌었다. 운영은 직전 배포본과 먼저 비교하고 시간 필터와 실제 문서를 별도로 확인한다.
 change/07-cluster-config.md	labs/change/allocation-reset/README.ko.md	labs/change/allocation-reset/raw/run1.jsonl	두 회차 모두 persistent 설정을 지우면 노드 시작값 primaries로 돌아갔다. 원래 값 all을 복원해야 미할당 복제본 수가 1에서 0으로 줄었다.
-change/08-major-upgrade.md	labs/replay/README.md	labs/replay/results/major1.json	사전 점검 결과가 비어도 시험 복원과 업무 조회에서 실패하면 전환을 보류한다. 시간 초과 기록을 별도 보관했다.
+change/08-major-upgrade.md	labs/replay/README.md	labs/replay/results/major1.json	8.19.10에서 복원 후 9.6.0에서 문서 12건을 대조한 기록과 새 인덱스의 두 분석기 시험은 전환 뒤 주문 복구나 기존 인덱스 재개를 입증하지 않는다.
 change/09-security-advisory.md	labs/change/inventory-scope/README.ko.md	labs/change/inventory-scope/run1.json	기존 보고서의 버전 분포를 검산했다. 합성 입력에서 A와 C의 버전을 바꾸면 분포는 3/3이지만 ID와 버전이 일치하는 수는 두 회차 모두 1/3이었다.
 change/10-data-migration.md	labs/repeat-96/README.md	labs/repeat-96/ech-migration.json	원본과 대상 건수가 일치해도 합계나 삭제 반영이 다르면 전환하지 않는다. 원격 전송과 업무 검산을 구분한다.
 change/11-upgrade-95-96.md	labs/change/upgrade-95-96/README.md	labs/change/upgrade-95-96/results	폐기 경고와 새 버전의 호환성을 구분한다. 9.5.7과 9.6.0의 생성 결과와 기존 상태를 따로 확인한다.
@@ -27,7 +27,7 @@ detection/02-universal-alerting.md	labs/controlled/README.md	labs/detection/sile
 detection/03-silencing.md	labs/ops-checks/README.md	labs/ops-checks/results/windows.json	로컬 두 구간씩에서 action 시각의 억제는 0/4와 2/4다. 길이와 평가 시점이 다르며 수신 그룹을 식별할 수 없다. 별도 합성 두 회차에서 A·A를 A·B와 구별했다.
 ingest/01-choose-collector.md	labs/field-validation/README.md	labs/field-validation/samples	버퍼에 들어오기 전에 누락됐다면 송신 측 재생이 필요하다. 수집 경로별 전달 지점과 부하를 나누어 본다.
 ingest/02-where-to-parse.md	labs/editorial-103/README.md	labs/editorial-103/boundaries	파이프라인 처리와 매핑 단계 실패를 분리한다. 응답 상태만 보지 않고 대상과 실패 저장소를 확인한다.
-ingest/03-no-gap-ingest.md	labs/editorial-103/delivery/README.md	labs/editorial-103/delivery	응답 지연과 자동 ID가 함께 있을 때 같은 키의 추가 사본을 셌다. 중지 시험에서 유실된 원본으로 확대하지 않는다.
+ingest/03-no-gap-ingest.md	labs/editorial-103/delivery/README.md	labs/editorial-103/delivery	500 EPS 중지 두 회차 모두 고유 순번과 ACK가 4,000이지만 저장은 4,000건과 4,130건이다. 재시도 시점과 원인은 미확인이다.
 ingest/04-syslog-udp.md	labs/editorial-103/udp/README.md	labs/editorial-103/udp	송신 번호와 수신 번호 차이로 누락을 확인한다. 재전송 없이 수신기 이후 큐만 늘려도 앞선 손실은 회복되지 않는다.
 ingest/05-count-reconciliation.md	labs/editorial-103/README.md	labs/editorial-103/reconciliation	UDP 두 기록의 순손실은 294와 10,694건이지만 누락 ID는 294와 12,294건이다. 후자의 초과 복사본 1,600건을 분리했다. 송신 오류가 있으면 성공한 ID 목록부터 확인한다.
 ingest/06-flow-dashboard.md	labs/ops-checks/README.md	labs/ops-checks/results/counter1.json	중단 두 회차의 수신 대비 ACK는 같지만 송신 대비 고유 저장 비율 차이는 18.04%p다. 하루보다 오래된 소스와 무기록 대상은 P7만으로 확인할 수 없다.
