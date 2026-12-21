@@ -13,18 +13,16 @@ sidebar:
 업그레이드 전 스냅샷을 확보했습니다. 전환 뒤 두 시간 동안 받은 주문까지 이전 버전 환경에서 복구하려면 무엇이 더 필요할까요? 별도 클러스터를 준비하는 시간과 그 사이의 쓰기를 되살릴 경로가 복구 계획에 들어가야 합니다.
 
 :::note[기준]
-- 8.19.x에서 9.5.x로 올리는 self-managed 업그레이드 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. ECH, ECE, ECK는 다른 점만 적었습니다.
-- 점검 명령은 [`labs/change/upgrade-precheck.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console)에 있습니다.
-- 점검 명령은 2026년 11월 30일 Elastic Cloud Hosted 9.5.5 lab에서 실행해 확인했습니다. 업그레이드 전 snapshot은 lab data stream과 feature state로 범위를 줄여 만들었고, Kibana feature state 복원은 공용 Kibana의 저장 객체를 덮어쓰므로 실행하지 않았습니다.
-- [9.x에서 알려진 문제](#9x에서-알려진-문제)는 2026년 12월에 known issues 문서와 release notes로 확인했습니다. 그중 `simple_pattern` tokenizer는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0 lab에서 확인했고([`labs/change/simple-pattern-96.console`](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)), 8.x에서 올리는 과정은 재현하지 않았습니다.
-- 로컬 Elasticsearch 9.6.0 환경에서 8.19.10 스냅샷 복원과 메이저 업그레이드도 두 차례 확인했습니다.
+- 자체 관리형 Elasticsearch 8.19.x에서 9.5.x 또는 9.6.0으로 올릴 때의 복구 계획입니다. 2026년 12월 21일에 지원 경로, snapshot 복원 조건과 알려진 문제를 확인했습니다.
+- [2026년 11월 30일 점검 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md)에 따르면 Elastic Cloud Hosted 9.5.5에서는 [점검 명령](https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console) 중 snapshot 범위를 실습용 data stream과 feature state로 제한했습니다. 공용 Kibana의 저장 객체를 덮어쓰는 복원 요청은 실행하지 않았습니다. 개별 응답 원본은 확인하지 못했습니다.
+- Hosted 9.6.0의 [tokenizer 점검](#9x에서-알려진-문제)과 별개로, 로컬 단일 노드에서는 8.19.10에서 복원한 뒤 9.6.0으로 올리는 과정을 두 차례 실행했습니다. 업그레이드 후 새로 받은 주문의 복구는 시험하지 않았습니다.
 :::
 
 [핵심 판단](#key-takeaway)
 
 ## 되돌릴 수 없는 이유
 
-공식 문서의 표현은 분명합니다([Upgrade Elasticsearch](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch), [Prepare to upgrade](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)).
+복구 계획을 세울 때는 버전과 복원 범위을 먼저 확인하세요([Upgrade Elasticsearch](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch), [Prepare to upgrade](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)).
 
 - Elasticsearch는 이전 버전으로 downgrade를 지원하지 않습니다.
 - 노드 하나라도 목표 버전으로 올라가면 클러스터가 되돌릴 수 없는 변경을 할 수 있으므로, 시작한 업그레이드는 마지막 노드까지 끝내야 합니다.
@@ -34,26 +32,28 @@ sidebar:
 
 ## 롤백 대안 비교
 
-규제나 내부 정책 때문에 롤백 계획이 필요하다면, 선택지와 각각의 비용을 표로 보여 주는 것이 승인에 도움이 됩니다.
+변경 승인 전에 이전 환경으로 돌아가는 방법과 그동안 들어온 주문을 복구하는 방법을 함께 정하세요.
 
 | 방법 | 절차 | 업그레이드 뒤 쌓인 데이터 | 비용 |
 | --- | --- | --- | --- |
-| 업그레이드 전 snapshot 복원 | 이전 버전으로 새 클러스터를 만들고 snapshot 복원 | 잃음. 소스에서 다시 넣어야 함 | 복원 시간 동안 서비스 중단. 클러스터 하나분 하드웨어(임시) |
-| 소스 재처리 | 위 복원 뒤 Kafka 같은 메시지 큐의 offset을 업그레이드 시점으로 되돌려 다시 적재 | 복구됨. 큐 보관 기간 안에서만 | 큐가 있어야 함. 재적재 시간 |
-| 병행 클러스터(blue/green) | 새 버전 클러스터를 따로 만들고 수집 계층에서 양쪽에 함께 씀. 검증 뒤 전환 | 양쪽에 있음 | 하드웨어 두 배, 이중 적재 구성 |
-| Logstash로 새 데이터를 이전 클러스터에 복사 | 업그레이드 뒤 9.x의 데이터를 Logstash `elasticsearch` input으로 읽어 8.19 클러스터에 output으로 씀 | 복구됨. `_source`가 있어야 함 | 복사 시간. 이전 클러스터를 계속 유지해야 함 |
-| CCR로 이전 버전 follower 유지 | 불가 | | follower 클러스터는 leader와 같거나 더 새 버전이어야 함([CCR version compatibility](https://www.elastic.co/docs/deploy-manage/tools/cross-cluster-replication)) |
+| 업그레이드 전 snapshot 복원 | 이전 버전의 빈 클러스터에 복원 | snapshot에 없는 변경은 따로 복구 | 임시 클러스터와 복원 시간 |
+| 소스 재처리 | 복원 후 미리 기록한 파티션별 위치부터 재생 | 원본과 재시도·수정·취소 처리 절차가 필요함 | 재생과 주문별 대조 시간 |
+| 병행 클러스터(blue/green) | 수집 계층에서 양쪽에 쓰고 전환 전에 대조 | 한쪽 쓰기만 실패할 수 있으므로 양쪽의 처리 내역 확인 | 두 환경의 운영 비용과 누락 복구 |
+| Logstash로 이전 클러스터에 복사 | 9.x에서 읽어 8.19에 쓸 수 있는지 미리 시험 | 현재 문서만 읽으면 삭제된 주문은 확인할 수 없음 | 복사 시간과 별도 변경 이력 검증 |
+| CCR로 이전 버전 follower 유지 | 불가 | | follower는 패치까지 비교해 leader와 같거나 더 새 버전이어야 함([CCR version compatibility](https://www.elastic.co/docs/deploy-manage/tools/cross-cluster-replication)) |
 | VM이나 디스크 snapshot으로 되돌리기 | 지원하지 않음 | | 공식 문서는 snapshot만이 신뢰할 수 있고 지원되는 백업 방법이며, 파일 시스템 수준의 복사본에서 복원하는 방법은 지원하지 않는다고 명시함. 노드를 멈추고 복사하거나 원자적인 파일 시스템 snapshot을 써도 마찬가지 |
 
-Logstash 방식은 8.19의 Logstash가 9.x Elasticsearch와 호환된다는 점에 기댑니다. 공식 문서는 8.19의 Agent, Beats, Logstash가 모든 9.x Elasticsearch와 호환된다고 설명합니다([Prepare to upgrade](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade#prepare-upgrade-from-8.x)). 그래서 8.19 Logstash 하나로 9.x에서 읽고 8.19에 쓸 수 있습니다. 다만 이것은 롤백 전용 공식 절차가 아니라 호환 범위를 이용한 방법이므로, 리허설에서 반드시 시험합니다. 이전 클러스터의 template과 mapping이 새 데이터를 받을 수 있어야 하고, 9.x에서 새로 생긴 필드나 type은 8.19에서 받지 못할 수 있습니다.
+[수집 구성 요소의 호환 범위](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)에 따르면 Logstash 8.19.x는 Elasticsearch 9.x와 호환됩니다. 9.x에서 변경분을 빠짐없이 읽어 8.19에 복원할 수 있는지는 따로 확인해야 합니다. 두 플러그인 버전을 고정하고 이전 mapping이 변경된 필드를 받을 수 있는지, 수정·취소·삭제가 원장과 일치하는지 확인하세요.
 
-업그레이드 직전 스냅샷을 복원한 뒤 누락된 구간을 원본에서 재처리할 수 있는지 확인하세요. Kafka를 쓴다면 파티션별 오프셋과 보관 만료 시각을 함께 기록합니다([수집 03](../../ingest/03-no-gap-ingest/)). 재생할 원본이 없다면 병행 수집으로 전환 전후의 공백을 막을 수 있는지 먼저 시험하세요.
+[snapshot에 담기는 시점](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)은 shard마다 다를 수 있습니다. 예를 들어 주문을 담는 shard의 복사가 끝난 뒤, 전체 snapshot이 완료되기 전에 주문 한 건이 들어왔습니다. 완료 시점의 offset부터 재생하면 이 주문이 빠질 수 있습니다.
+
+Kafka를 쓴다면 snapshot을 시작하기 전에 [파티션별 재생 위치와 보관 기한](../../ingest/03-no-gap-ingest/)을 기록하세요. 그 위치보다 앞선 변경이 모두 반영됐는지 확인하고, 복원 후 겹치는 구간은 주문 ID와 변경 순번으로 대조하세요. 복원한 주문보다 오래된 변경을 뒤늦게 재생해 취소된 주문이 되살아나는지도 확인하세요. 재생도 병행 수집도 검증할 수 없다면, 쓰기를 멈추고 대기 중인 변경을 모두 반영한 뒤 snapshot을 만드는 계획이 필요합니다. 복구가 필요한 기간에 재생할 수 없는 쓰기를 다시 받아야 한다면 전환을 보류하세요.
 
 ## 업그레이드 전용 snapshot
 
 업그레이드 직전 스냅샷이 롤백 기한보다 먼저 만료된다면 장애 시점에 복원할 사본이 없을 수 있습니다. 변경 담당자는 스냅샷 이름과 완료 상태, 필요한 기능 상태의 포함 여부, 보관 만료 시각을 작업 계획과 대조하세요.
 
-그래서 업그레이드용 snapshot은 SLM과 따로 만듭니다.
+[SLM 보관 규칙](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/create-snapshots)과 별도로 수동 snapshot을 만드는 예시입니다. 아래 세 기능만 지정했으므로 필요한 다른 기능이 있으면 목록에 추가하세요. 예시 이름의 버전 조합은 업그레이드 경로를 보증하지 않습니다.
 
 ```console
 # SLM policy에 속하지 않는 수동 snapshot. SLM retention이 지우지 않음
@@ -66,23 +66,23 @@ PUT _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?wait_for_completion=false
 }
 
 # 성공 확인
-GET _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?filter_path=snapshots.state,snapshots.feature_states,snapshots.failures
+GET _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?filter_path=snapshots.state,snapshots.indices,snapshots.data_streams,snapshots.feature_states,snapshots.shards,snapshots.failures
 ```
 
-SLM retention은 SLM이 만든 snapshot만 지웁니다. 수동으로 만든 snapshot은 남지만, 저장소를 정리하는 다른 스크립트가 있다면 예외로 등록합니다. 이 snapshot은 관찰 기간이 끝날 때까지 지우지 않습니다. `feature_states`를 지정하지 않아도 `include_global_state: true`면 모든 feature state가 들어가지만, 롤백에 필요한 것을 명시해 두면 확인이 쉽습니다.
+[`wait_for_completion=false`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create)로 받는 첫 응답은 요청을 접수했다는 뜻입니다. [snapshot 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-get)에서 `SUCCESS`를 확인하고 필요한 index, data stream, feature state가 모두 있는지 목록과 대조하세요. `PARTIAL`이거나 필요한 항목이 빠졌다면 작업을 시작하지 마세요. 정리 스크립트에서도 복구 기한까지 이 snapshot을 제외하세요.
 
 ## 준비 절차
 
 ### 업그레이드 경로
 
-- 9.x로 가려면 먼저 8.19.x로 올라가야 합니다. 9.1 이상으로 가는 경우 8.19가 필수이고, 이미 8.19라도 최신 8.19 patch로 올린 뒤 진행하라고 공식 문서는 권합니다. 최신 Upgrade Assistant와 업그레이드에 영향을 주는 수정이 들어 있기 때문입니다.
+- 8.x에서 9.1 이상으로 올리려면 8.19.x를 거쳐야 합니다. 8.18.x에서 9.0.x로 가는 경로는 예외입니다. [지원 경로](https://www.elastic.co/docs/deploy-manage/upgrade)를 확인해 현재 버전보다 먼저 출시된 대상은 제외하세요. [업그레이드 준비 지침](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)은 최신 8.19 패치에서 준비할 것을 권장합니다.
 - release candidate 빌드에서 올리는 것은 지원하지 않습니다.
 
 ### Upgrade Assistant와 deprecation
 
 - 8.19 Kibana의 Upgrade Assistant로 critical 문제를 모두 해결합니다. 호환되지 않는 index가 있으면 9.x 노드가 시작하지 않습니다. Upgrade Assistant는 Elasticsearch deprecation info API, Elasticsearch deprecation log, Kibana deprecations API 세 곳에서 문제를 모아 보여 주고, 외부 서비스에 의존하지 않아 폐쇄망에서도 씁니다([Upgrade Assistant](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade/upgrade-assistant)).
-- 7.x 이전에 만든 index는 업그레이드 전에 reindex, 삭제, archive(read-only 처리) 중 하나로 정리합니다. 9.x에서는 archive 기능으로 snapshot에 있는 7.x 이하 index를 읽을 수도 있습니다([Reading indices from older versions](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions)).
-- reindex하면 index 이름이 바뀌므로 그 index를 쓰는 alert, transform, 코드도 같이 고쳐야 합니다.
+- [7.x 이하에서 만든 index](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)를 찾아 용도별로 분류하세요. 쓰기가 필요하면 reindex하고, 과거 조회만 필요하면 읽기 전용 전환 가능 여부를 확인하세요. 삭제는 보관 의무와 복원 가능성을 확인한 뒤에만 검토합니다. transform 대상 index에는 별도 절차가 있습니다.
+- [과거 snapshot의 archive 조회](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions)는 지원하는 검색에 제한이 있습니다. 자체 관리형에서는 [구독표 3쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)의 Enterprise 조건을 확인하세요. reindex로 이름이 바뀌면 기존 이름을 참조하는 알림, transform과 코드를 점검하세요.
 - deprecation log에서 애플리케이션이 9.x에서 지원되지 않거나 다르게 동작하는 기능을 쓰는지 봅니다. 목표 버전까지의 모든 9.x release의 breaking changes를 확인합니다.
 - Kibana, ML, Security 같은 기능의 system index도 새 메이저에 맞게 옮겨야 합니다. Upgrade Assistant의 system index 단계가 `GET _migration/system_features`로 상태를 보고 `POST _migration/system_features`로 옮깁니다. Upgrade Assistant 화면이 멈춘 것처럼 보이면 이 API를 직접 호출해 어떤 기능이 `MIGRATION_NEEDED`, `IN_PROGRESS`, `ERROR`인지 확인합니다.
 - 7.x에서 만든 backing index가 있는 data stream은 Upgrade Assistant가 reindex data stream API(`POST _migration/reindex`)로 정리합니다. 이 API는 설정과 mapping을 그대로 복사해 새 버전 index로 바꾸는 용도라 mapping 변경에는 쓰지 않습니다([04](../04-data-definitions/#type을-바꿔야-할-때)).
@@ -98,7 +98,7 @@ GET _migration/deprecations
 GET kbn:/api/upgrade_assistant/status
 ```
 
-`GET _migration/deprecations`의 응답은 `cluster_settings`, `node_settings`, `index_settings`, `data_streams`, `templates`, `ilm_policies`, `ml_settings`로 나뉩니다. 공식 문서는 이 API를 Upgrade Assistant가 쓰는 것으로 두고, 문제를 고칠 때는 Upgrade Assistant 화면을 쓰라고 권합니다([Get deprecation information](https://www.elastic.co/docs/api/elasticsearch/operation/operation-migration-deprecations)). API는 업그레이드 전후 상태를 기록으로 남기는 용도로 씁니다. 두 요청 모두 9.5.5 lab에서 실행해 응답 구조를 확인했습니다. 8.19에서의 실제 항목은 확인하지 못했습니다.
+`GET _migration/deprecations`의 응답은 `cluster_settings`, `node_settings`, `index_settings`, `data_streams`, `templates`, `ilm_policies`, `ml_settings`로 나뉩니다. 공식 문서는 이 API를 Upgrade Assistant가 쓰는 것으로 두고, 문제를 고칠 때는 Upgrade Assistant 화면을 쓰라고 권합니다([Get deprecation information](https://www.elastic.co/docs/api/elasticsearch/operation/operation-migration-deprecations)). API는 업그레이드 전후 상태를 기록으로 남기는 용도로 씁니다. 9.5.5의 점검 요약에는 두 요청의 개별 응답이 없습니다. 8.19에서 어떤 항목이 나올지는 해당 클러스터에서 확인하세요.
 
 ### client
 
@@ -121,9 +121,12 @@ GET kbn:/api/upgrade_assistant/status
 
 ### 9.x에서 알려진 문제
 
-known issues 문서에는 9.0.0부터 9.6.0까지 여러 버전에 걸쳐 올라 있는 항목이 있습니다. 8.x에서 올라올 때 영향이 큰 것은 아래 세 가지입니다([Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)).
+목표 패치의 [알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)를 복구 리허설에 반영하세요.
 
-- **`simple_pattern` tokenizer**. [알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)의 9.6.0 절에는 일부 정규식에서 tokenizer 생성이 실패해 shard를 열지 못할 수 있다고 나옵니다. 앞서 ECH 9.6.0에서 `ab|ac`와 날짜 패턴으로 `_analyze`와 index 생성을 시험했을 때는 둘 다 성공했습니다. 이 두 패턴만으로 다른 index의 호환성을 판단할 수 없습니다. 기존 index의 패턴을 수집하고 목표 버전의 별도 환경에서 분석과 shard 열기를 모두 확인하세요.
+- **9.6.0의 snapshot 저장소.** Amazon S3와 완전히 호환되지 않는 외부 저장소를 `s3` 유형으로 쓰면 업그레이드 후 snapshot 생성이나 저장소 분석이 실패할 수 있습니다. 해당 환경에서는 대상 버전에서 새 snapshot 생성과 시험 복원까지 확인하세요.
+- **`simple_pattern` tokenizer.** 공식 문서는 9.6.0에서 `ab|ac`와 두 날짜 형식을 조합한 정규식이 실패할 수 있다고 설명합니다. [12월 14일 Hosted 실습 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console)의 주석에는 두 식의 `_analyze`가 모두 성공했다고 적혀 있습니다. 새 index를 만들고 열린 상태까지 확인한 기록은 `ab|ac`에만 있습니다. 이 차이의 원인은 확인하지 못했습니다. 기존 index의 패턴을 대상 빌드에서 다시 분석하고, 해당 index의 shard가 열리는지 확인하기 전까지 호환성 판단을 보류하세요.
+
+  [별도 로컬 시험](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis)에서는 Elasticsearch 9.6.0 노드를 매번 새로 띄워 두 차례 확인했습니다. 두 식 모두 단독 분석과 새 인덱스에서 같은 토큰을 반환했고 두 인덱스 모두 green이었습니다. 기존 인덱스를 업그레이드한 뒤 다시 열 수 있는지는 여전히 확인해야 합니다.
 - **`term` filter와 무거운 절의 조합**: bool query의 `term` filter 값이 segment에 없지만 있는 값들 사이에 정렬되는 경우, 9.x는 그 segment의 다른 필수 절을 건너뛰지 못합니다. 앞에 wildcard가 붙은 `wildcard`나 `query_string`처럼 비싼 절이 함께 있으면 8.19보다 크게 느려질 수 있습니다. 값 하나짜리 `terms` query로 바꾸면 8.19처럼 건너뜁니다. 이것도 Lucene 10 업그레이드로 생긴 결함입니다. 리허설에서 대표 query의 지연을 비교할 때 이 모양의 query를 꼭 넣습니다.
 - **cluster state 암호화 password**: 9.5.0 이후 버전에 올라 있습니다. 암호화 key가 만들어진 뒤에는 password(`cluster.state.encryption.active_password_id`와 짝이 맞는 `cluster.state.encryption.password.<id>`)가 없는 노드가 cluster state를 디스크에 쓰지 못합니다. 모든 노드의 keystore에 password를 넣기 전에 `POST _nodes/reload_secure_settings`를 실행하면 생길 수 있습니다. 오류 메시지에 `cannot wrap PEK for disk`가 나옵니다.
 
@@ -143,7 +146,7 @@ flowchart TB
   G --> C["애플리케이션 client"]
 ```
 
-Elasticsearch 노드는 node role 그룹 순서로 한 대씩 올립니다. data 노드를 tier 순서로 먼저(frozen, cold, warm, hot, 그 밖의 data), 그다음 data도 master도 아닌 노드(ml, ingest, coordinating, transform, remote_cluster_client), 마지막에 master 후보입니다. 새 버전 노드는 이전 버전 master가 있는 클러스터에 들어갈 수 있지만, 이전 버전 노드는 새 버전 master가 있는 클러스터에 들어가지 못할 수 있기 때문입니다. 순서를 어기면 `cannot allocate replica shard to a node with version [x] since this is older than the primary version [y]` 같은 오류가 업그레이드가 끝날 때까지 이어질 수 있습니다([Nodes upgrade order](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch#upgrade-order)).
+Elasticsearch 노드는 역할별로 한 대씩 올립니다. 역할이 여러 개인 노드는 아래 순서에서 처음 해당하는 그룹에 넣습니다. data 노드를 tier 순서로 먼저(frozen, cold, warm, hot, 그 밖의 data), 그다음 data도 master도 아닌 노드(ml, ingest, coordinating, transform, remote_cluster_client), 마지막에 master 후보입니다. 새 버전 노드는 이전 버전 master가 있는 클러스터에 들어갈 수 있지만, 이전 버전 노드는 새 버전 master가 있는 클러스터에 들어가지 못할 수 있기 때문입니다. 순서를 어기면 `cannot allocate replica shard to a node with version [x] since this is older than the primary version [y]` 같은 오류가 업그레이드가 끝날 때까지 이어질 수 있습니다([Nodes upgrade order](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch#upgrade-order)).
 
 Kibana는 Elasticsearch 다음에 같은 버전으로 올립니다. rolling upgrade를 지원하지 않으므로 이전 버전 인스턴스를 모두 내린 뒤 새 버전을 띄웁니다([Upgrade Kibana](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana)).
 
@@ -153,8 +156,8 @@ Kibana는 Elasticsearch 다음에 같은 버전으로 올립니다. rolling upgr
 
 1. 작업 시간 시작 전에 maintenance window를 켭니다([02](../02-change-process/#알림-억제)).
 2. 사전 점검(GREEN, 진행 중 recovery 없음, 디스크 여유)을 확인합니다.
-3. 업그레이드 전용 snapshot을 만들고 성공을 확인합니다.
-4. 수집 계층에 큐가 있으면 offset을 기록합니다.
+3. 큐를 쓴다면 파티션별 재생 위치를 기록하고 앞선 변경이 모두 반영됐는지 확인합니다. 재생할 수 없는 쓰기는 계획에 따라 중지합니다.
+4. 전용 snapshot의 성공과 포함 범위를 확인하고, 복구에 필요한 변경 기록이 만료되지 않도록 보관합니다.
 5. 노드마다 [rolling restart](../07-cluster-config/#rolling-restart) 절차로 올립니다. 노드가 돌아올 때마다 `GET _cat/nodes?v&h=name,version,node.role`로 버전을 확인하고 GREEN을 기다립니다.
 6. 모든 노드가 올라가면 Kibana를 올리고, Kibana 로그에서 saved object migration 완료를 확인합니다.
 7. [사후 점검](../02-change-process/#사후-점검)을 합니다.
@@ -178,13 +181,13 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 }
 ```
 
-업그레이드 뒤 Kibana에서 바꾼 내용은 롤백하면 모두 사라집니다. Fleet 화면까지 원래대로 돌리려면 `fleet`, `security` feature state도 함께 필요할 수 있습니다([Restore a feature state](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot#restore-feature-state)).
+복원하면 해당 기능의 기존 데이터가 덮어써집니다. Fleet에는 `fleet`, `kibana`, `security` 상태가 모두 필요할 수 있습니다. [`security` 복원](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot)은 인증용 system index도 덮어씁니다. 복원 전에 배포 형태에 맞는 별도의 관리자 접속 경로를 확인하세요.
 
 8.x snapshot을 9.x 클러스터에 직접 복원하는 것은 업그레이드 경로를 건너뛰는 지름길이 아닙니다. Kibana 시스템 index가 8.18.0보다 오래된 버전으로 마지막에 쓰였다면 9.x Kibana는 migration을 시작하지 않고 오류를 냅니다. 이 경우 8.19 클러스터에 먼저 복원해 Kibana를 띄워 migration을 끝낸 뒤 다시 snapshot을 만들어 옮깁니다([Kibana compatibility](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore#kib-compatibility)).
 
 ## 업그레이드 뒤 관찰
 
-- 관찰 기간은 주간 배치나 월말 집계처럼 드문 작업이 한 번 돌 때까지, 보통 1주에서 2주입니다.
+- 주간 배치나 월말 집계가 정상 완료되는지 확인하고, 결과가 나오기 전에 복구용 snapshot과 재생 원본이 만료되지 않도록 보관 기간을 정합니다.
 - 대표 query의 지연, 적재 처리량, merge 시간, heap 사용 패턴을 업그레이드 전 기준선과 비교합니다.
 - failure store와 수집기 오류에서 새 mapping 충돌을 봅니다.
 - 다음 메이저를 위해 deprecation log를 계속 모읍니다. 지금 고치면 다음 업그레이드가 가벼워집니다.
@@ -204,32 +207,34 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 
 ## 복원한 8.19.10을 9.6.0으로 올려 보니
 
-독립 볼륨 두 세트에서 문서 12건과 Kibana feature state를 스냅샷에 담았습니다. Data View를 지우고 Kibana를 내린 뒤 index까지 삭제했습니다. 8.19.10에서 복원은 0.50 / 0.61초, 성공 shard는 두 번 모두 11/11이었습니다. 같은 데이터 볼륨에서 9.6.0으로 올린 뒤 클러스터 UUID, 순번 0~11, `fixture*` Data View가 모두 일치했습니다.
+독립 볼륨 두 세트에서 문서 12건과 Kibana feature state를 스냅샷에 담았습니다. Data View를 지우고 Kibana를 내린 뒤 index까지 삭제했습니다. 8.19.10에서 복원 요청에 걸린 시간은 0.50 / 0.61초, 성공 shard는 두 번 모두 11/11이었습니다. 같은 데이터 볼륨에서 9.6.0으로 올린 뒤 클러스터 UUID, 순번 0~11, `fixture*` Data View가 모두 일치했습니다.
 
-9.6.0 컨테이너 실행부터 Elasticsearch 상태 확인까지 12.22 / 10.83초, 별도로 Kibana available까지 16.16 / 12.96초였습니다. 예비 실행에서 index 생성이 45초를 넘겼습니다. 다른 실험을 내리고 요청 제한을 120초로 늘려 재실행했으므로 원인은 분리할 수 없습니다. 복원 누락이나 시작 지연이 있으면 shard 복구와 saved object 마이그레이션 로그를 확인하세요. 보안이 꺼진 단일 노드의 리허설입니다. 운영 중단 시간, rolling upgrade, 업그레이드 후 이전 버전으로의 복귀는 측정하지 않았습니다.
+9.6.0 컨테이너를 각각 시작한 뒤 Elasticsearch 상태 확인까지 12.22 / 10.83초, Kibana가 사용 가능한 상태가 되기까지 16.16 / 12.96초였습니다. [실험 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/README.md)에 따르면 예비 실행의 index 생성 요청은 45초에 시간 초과됐습니다. 예비 실행 JSON에는 8.19.10 시작 정보만 남았습니다. 다른 실험을 내리고 요청 제한을 120초로 늘려 재실행했으므로 원인은 분리할 수 없습니다. 복원 누락이나 시작 지연이 있으면 shard 복구와 saved object 마이그레이션 로그를 확인하세요. 보안이 꺼진 단일 노드의 리허설입니다. 운영 중단 시간, rolling upgrade, 업그레이드 후 이전 버전으로의 복귀는 측정하지 않았습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [major1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major1.json) · [major2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major2.json) · [major-timeout.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major-timeout.json)
+
+[리허설 결과로 전환 결정하기](#key-takeaway)
 
 ## 판단 기준 요약
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**업그레이드 전 버전으로 돌아갈 수 있는지 별도 환경에서 시험하세요.**
+**이전 버전에서 전환 뒤 받은 주문까지 복구할 수 있는지 확인한 뒤 업그레이드하세요.**
 
-이전 바이너리를 다시 설치하는 방식은 지원되지 않습니다. 업그레이드 전 snapshot을 호환 클러스터에 복원하고 업무 조회가 실패하면 전환을 미루세요.
+두 번 모두 8.19.10에서 문서 12건을 복원하고 9.6.0으로 올렸지만, 전환 뒤 주문을 되살리는 시험은 하지 않았습니다. 변경 담당자는 별도 환경에서 업그레이드 전 snapshot을 복원하고 누락 구간을 재생하세요. 주문 ID별 최신 상태가 원장과 다르거나 대표 업무 조회가 실패하면 전환을 미룹니다. 차이를 해소하고 정해진 시간 안에 복구를 마쳤을 때 다시 검토하세요.
 
 </aside>
 
 | 결정 | 기준 |
 | --- | --- |
 | 롤백 계획 | downgrade는 없음. 업그레이드 전 snapshot 복원과 소스 재처리 조합이 기본. 큐가 없으면 병행 클러스터나 Logstash 복사를 검토 |
-| 업그레이드 snapshot | SLM과 따로 만들고 `kibana`, `security`, `fleet` feature state를 넣음. 관찰 기간이 끝날 때까지 보관 |
-| 경로 | 최신 8.19 patch를 거쳐 9.x. Upgrade Assistant의 critical 항목을 모두 해결 |
+| 업그레이드 snapshot | 복구에 필요한 데이터와 기능을 대조하고 복구 기한까지 보관 |
+| 경로 | 9.1 이상은 8.19.x에서 출발. 출시 순서 확인과 Upgrade Assistant의 critical 항목 해소 |
 | 리허설 | 검증 환경에서 끝까지. 롤백 대안도 한 번 실행 |
 | 순서 | data 노드(tier 순), 그 밖의 노드, master 후보, Kibana(모두 내린 뒤), 수집 구성 요소 |
 | 혼합 버전 | 업그레이드하는 동안만 |
-| 관찰 | 드문 작업이 한 번 돌 때까지 1에서 2주. 업그레이드 전 기준선과 비교 |
+| 관찰 | 드물게 실행하는 작업의 결과를 확인하고 업그레이드 전 기준선과 비교 |
 | patch 버전 | 목표 마이너의 최신 patch. 나온 직후라면 known issues를 먼저 봄 |
 
 ## 참고 문서
