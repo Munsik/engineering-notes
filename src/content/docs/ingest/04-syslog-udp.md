@@ -10,29 +10,31 @@ sidebar:
   order: 4
 ---
 
-UDP 514로만 로그를 보내는 장비가 있습니다. 수신 서버에는 드롭이 기록되지 않았는데 송신 건수보다 적게 저장됐습니다. 수신 서버에 도착하지 않은 데이터그램까지 계산하려면 어디에서 무엇을 세야 할까요?
+장비가 UDP 514로 보낸 로그가 피크 시간에만 줄어듭니다. 수신기의 드롭 지표는 0입니다. 수신 버퍼를 늘릴까요, 아니면 로그가 어느 구간에서 빠졌는지부터 확인할까요?
 
-:::note[정정 · 2026년 12월 19일]
-과거 UDP 시험의 송수신 원본을 확인할 수 없어 해당 손실률과 손실 지점에 대한 추정을 뺐습니다. 순번을 대조할 수 있는 실험으로 계산 근거를 바꿨습니다.
+:::note[정정 · 2026년 12월 19일과 21일]
+12월 19일에는 과거 UDP 시험의 송수신 원본을 확인할 수 없어 해당 손실률과 손실 지점에 대한 추정을 뺐습니다. 순번을 대조할 수 있는 실험으로 계산 근거를 바꿨습니다.
+
+2026년 12월 21일에는 한 대를 중지한 두 회차의 누락률 차이를 18.03%p에서 18.04%p로 고쳤습니다. 표에 반올림해 표시한 비율 대신 원본의 누락 수로 계산했습니다. 유실 지점에 관한 판단은 그대로입니다.
 :::
 
 :::note[기준]
-- Elastic Agent 9.x(Custom UDP Logs, syslog를 받는 integration), Linux 수신 서버 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다.
+- Linux에서 UDP syslog를 받는 경우를 다룹니다. 2026년 12월 21일 확인한 [Custom UDP Logs 2.5.1](https://www.elastic.co/docs/reference/integrations/udp)은 Basic 구독에서 사용할 수 있고 Kibana 9.4.0 이상이 필요합니다. 아래 실험은 이 패키지의 성능을 측정하지 않았습니다.
 - [수신 설정 예시](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp)와 아래 실측은 범위가 다릅니다. 로컬 소켓과 Filebeat 시험에서는 relay나 부하 분산기 설정을 검증하지 않았습니다.
 - 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 전송 경로와 부하에 따른 UDP 누락률도 두 차례 확인했습니다.
 :::
 
 [핵심 판단](#key-takeaway)
 
-## 먼저 받아들일 전제
+## UDP 구간에서 남는 위험
 
-UDP 구간이 남아 있는 한 유실 0을 보장할 수 없습니다. 할 수 있는 것은 세 가지입니다.
+UDP 송신 성공은 수신 확인이 아닙니다. 장비 가까이에서 로그를 받아 다음 구간부터 TCP로 전달하면 UDP 구간은 짧아집니다. 그래도 첫 수신기가 멈추거나 버퍼가 차면 로그가 빠질 수 있습니다. 송신 장비와 첫 수신기 양쪽에 기록을 남기세요.
 
-1. UDP 구간을 짧게 만든다. 장비 가장 가까운 곳에서 받아 그 뒤로는 TCP로 넘긴다.
-2. 남은 UDP 구간에서 drop이 생기면 바로 알 수 있게 계측한다.
-3. 수신기가 멈추는 시간을 줄인다.
+여기서는 전송과 파싱을 구분합니다. [Filebeat syslog 입력](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-syslog)은 8.14.0부터 사용 중단 예정입니다. UDP 입력에서 받은 메시지는 [syslog 프로세서](https://www.elastic.co/docs/reference/beats/filebeat/syslog)로 파싱할 수 있습니다.
 
-## UDP 유실이 생기는 네 지점
+<span id="udp-유실이-생기는-네-지점"></span>
+
+## UDP 수신 경로에서 확인할 네 지점
 
 ```mermaid
 flowchart LR
@@ -49,7 +51,7 @@ flowchart LR
 | ③ UDP input 읽기 | 입력이 버퍼를 비우는 속도가 들어오는 속도보다 느림 | Agent UDP input 지표 `receive_queue_length`, `system_packet_drops` |
 | ④ 출력 지연 | Elasticsearch나 Logstash가 느려 memory queue가 가득 참. 입력이 버퍼를 비우지 못해 ②가 넘침 | Agent의 pipeline queue 사용률, output 오류 |
 
-④가 가장 놓치기 쉽습니다. UDP에는 송신 측에 "천천히 보내라"고 알릴 방법이 없어서, 뒤쪽이 느려지면 그 압력이 결국 커널 수신 버퍼의 drop으로 나타납니다. ingest pipeline에 무거운 처리를 추가한 뒤 UDP drop이 늘었다면 이 경우입니다.
+처리가 느려진 뒤 drop이 늘었다면 ④부터 확인하세요. [Filebeat 9.2.0부터는 UDP 읽기와 발행을 분리합니다](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp). 같은 송신 속도에서 출력 대기열이 먼저 차고 수신 소켓의 drop이 뒤따르는지 보세요. 두 현상이 겹쳐도 원인은 아직 모릅니다. 다른 조건을 고정하고 추가한 처리만 뺀 뒤 다시 비교하세요.
 
 ## 계측
 
@@ -61,7 +63,7 @@ grep -A1 '^Udp:' /proc/net/snmp
 netstat -su | grep -i -E 'receive buffer errors|packet receive errors'
 ```
 
-`RcvbufErrors`가 늘면 ②에서 버려지고 있습니다.
+`RcvbufErrors`는 같은 네트워크 네임스페이스의 UDP 트래픽을 합산합니다. [포트별 소켓 기록](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/controlled/kernel.py)과 대조하기 전까지는 어느 수신기에서 버렸는지 판단을 보류하세요.
 
 ### Agent UDP input 지표
 
@@ -73,9 +75,9 @@ UDP input은 다음 지표를 냅니다([Filebeat UDP input](https://www.elastic
 | `receive_queue_length` | 시스템 수신 queue 크기 합(IPv4, IPv6). Linux 전용 |
 | `system_packet_drops` | 시스템 패킷 drop 수 합(IPv4, IPv6). Linux 전용 |
 
-Fleet 관리 Agent는 이 입력 지표를 `metrics-elastic_agent.filebeat_input-*` data stream으로 보냅니다. 필드 이름 앞에는 `filebeat_input.`이 붙습니다. 이 data stream은 time series(TSDS)이고, `filebeat_input.system_packet_drops`는 `counter`로 mapping됩니다(elastic/integrations의 `elastic_agent` 패키지 `filebeat_input_metrics` 정의와 lab 9.5.5의 field caps로 확인). 나머지 두 지표는 이름 규칙(`*_length`, `*_gauge`)에 따라 gauge로 mapping됩니다.
+Filebeat의 입력 지표와 Elasticsearch에 저장된 필드의 형식을 구분하세요. 위 [UDP 입력 문서](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)에서 `system_packet_drops`는 조회 시점의 값을 보여 주는 gauge입니다. Fleet에서 [Agent 모니터링](https://www.elastic.co/docs/reference/integrations/elastic_agent)을 켰다면 `GET metrics-elastic_agent.filebeat_input-*/_mapping`으로 [필드 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping)을 확인하세요.
 
-counter 필드에는 ES|QL의 `MAX`, `MIN`을 쓸 수 없습니다(lab에서 `verification_exception`). 증가분은 `TS` 명령과 `INCREASE`로 셉니다. 둘 다 Stack 9.4부터 GA입니다([TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts), [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)).
+아래 쿼리는 [시계열 데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)에서 `filebeat_input.system_packet_drops`의 `time_series_metric`이 `counter`일 때만 사용하세요. [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts)는 와일드카드에 일치해도 시계열이 아닌 인덱스를 건너뜁니다. [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)는 시계열별 증가량을 계산합니다. 필드가 없거나 유형이 다르면 이 쿼리로 유실 여부를 판단할 수 없습니다.
 
 ```sql
 TS metrics-elastic_agent.filebeat_input-*
@@ -84,24 +86,26 @@ TS metrics-elastic_agent.filebeat_input-*
 | SORT t
 ```
 
-Elastic Agent 패키지가 설치하는 `[Elastic Agent] UDP Input Metrics` dashboard에서도 이 지표를 볼 수 있습니다. 여러 단계를 한 화면에서 비교하려면 [06](../06-flow-dashboard/)의 흐름 dashboard에 이 query를 패널로 넣습니다.
+[수집 흐름 dashboard](../06-flow-dashboard/)에 패널을 추가한다면 수신기와 조회 구간을 송신 기록에 맞추세요.
 
-![Discover에서 본 UDP input 지표. 고속 송신 구간에 lab-recv-02의 received가 분당 40만 건 가까이 오르지만 drops는 내내 0입니다.](../../../assets/ingest/ingest-udp-input-metrics.jpg)
+![Discover에서 분 단위로 집계한 UDP 수신량과 drop 증가량. 11월 26일 23시 26분 무렵 수신량이 급증합니다.](../../../assets/ingest/ingest-udp-input-metrics.jpg)
 
-위 화면은 아래 "lab에서 본 것"의 고속 송신 구간입니다. 이 지표가 0이라고 유실이 없었던 것은 아니었습니다.
+이 화면은 2026년 11월 26일의 별도 관측입니다. 당시 송신 순번 원본이 없어 화면만으로 누락률을 계산할 수 없습니다.
 
-### 같은 component를 쓰는 입력은 서로 영향을 준다
+<span id="같은-component를-쓰는-입력은-서로-영향을-준다"></span>
 
-Agent 지표의 `component.id`는 입력 종류와 출력 이름으로 만들어집니다(`udp-default`, `tcp-default`처럼). 같은 정책에서 같은 종류의 입력을 여러 integration으로 받고 같은 출력으로 보내면, 지표상 하나의 component로 묶이고 queue 지표도 component 단위로 나옵니다([06](../06-flow-dashboard/)의 lab 관찰). 저는 이 입력들이 출력 쪽 queue를 함께 쓰는 것으로 봅니다.
+### 입력 간 영향 확인
+
+여러 입력이 같은 `component.id`로 집계되면 장비별 지연이 가려질 수 있습니다. [수집 흐름 지표](../06-flow-dashboard/)에서 같은 이름으로 보인다는 사실만으로 입력이 같은 대기열을 쓴다고 단정할 수 없습니다.
 
 한 장비의 파싱 비용이 다른 장비의 수집 지연에 영향을 주는지 보려면 같은 입력을 공유 구성과 분리 구성에 재생하세요. 장비별 송신량을 고정하고 수신 지연과 누락 순번을 비교합니다. 장비를 분리해도 차이가 없다면 공통 출력 경로를 확인하세요.
 
-대량이거나 형식이 불안정한 syslog 소스는 별도 정책의 Agent로 받습니다. 한 Agent는 정책 하나에만 속하므로, 분리는 Agent를 나누는 것으로 합니다([08](../08-fleet-at-scale/#정책-설계)).
+분리한 구성에서만 지연과 누락이 줄었다면 별도 정책의 Agent로 분리하는 방안을 검토하세요. [한 Agent에는 정책 하나만 적용됩니다](https://www.elastic.co/docs/reference/fleet/agent-policy). [정책 설계](../08-fleet-at-scale/#정책-설계)도 확인하세요.
 
 ## 수신 버퍼 조정
 
-Custom UDP Logs integration은 고급 설정에서 `read_buffer_size`와 `max_message_size`(기본 10KiB)를 바꿀 수 있습니다(elastic/integrations의 `udp` 패키지 manifest 기준).
-애플리케이션이 큰 버퍼를 요청해도 커널 한도를 넘을 수 없으므로 OS 설정도 같이 올립니다.
+[Custom UDP Logs](https://www.elastic.co/docs/reference/integrations/udp)의 `read_buffer_size`와 [독립형 Filebeat](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 `read_buffer`는 수신 버퍼 요청값입니다. `max_message_size`는 메시지 하나의 상한입니다. 기본값인 10 KiB보다 큰 메시지가 잘린다면 버퍼만 늘려도 잘린 내용은 복구되지 않습니다.
+[Linux 설정](https://docs.kernel.org/admin-guide/sysctl/net.html)에서 `rmem_max`는 일반 소켓의 수신 버퍼 요청 상한이고 `rmem_default`는 기본값입니다. `netdev_max_backlog`는 패킷 처리 대기열의 한도입니다. 아래 값은 예시입니다. 세 값을 한꺼번에 바꾸면 어떤 변경이 영향을 줬는지 알기 어렵습니다.
 
 ```bash
 # /etc/sysctl.d/90-udp-syslog.conf
@@ -116,19 +120,19 @@ read_buffer_size: 32MiB
 max_message_size: 64KiB
 ```
 
-버퍼를 키우면 순간적인 피크를 흡수할 시간이 늘어날 뿐, 평균 수신 속도가 처리 속도보다 빠른 상황은 해결하지 못합니다. 그 경우는 수신기를 늘리거나 뒤쪽 처리를 가볍게 해야 합니다. 값은 예시입니다. 피크 초당 건수와 메시지 크기로 몇 초를 버틸지 계산해 정합니다.
+[Linux의 SO_RCVBUF](https://man7.org/linux/man-pages/man7/socket.7.html)는 관리에 필요한 공간까지 포함해 설정값을 두 배로 돌려줍니다. 그 값 전체를 메시지에 쓸 수는 없습니다. 버퍼를 늘려도 계속 쌓인다면 송신량을 처리 속도와 비교하세요.
 
 ## 구성 패턴
 
 | 패턴 | 하는 일 | 남는 위험 |
 | --- | --- | --- |
 | A. syslog relay에서 TCP로 바꾸기 | 장비 가까이의 rsyslog가 UDP를 받아 disk-assisted queue에 두고 TCP로 Agent나 Logstash에 넘김 | relay 자체의 재시작, 장애 구간 |
-| B. UDP 부하 분산 | VIP 뒤에 수신기 여러 대. 한 대를 멈춰도 나머지가 받음 | VIP 전환 순간의 유실, 부하 분산기 성능 |
+| B. UDP 부하 분산 | VIP 뒤에 수신기 여러 대. 중단된 대상을 제외하고 나머지로 전달하도록 구성 | VIP 전환 순간의 유실, 부하 분산기 성능 |
 | C. 이중 송신 | 장비가 수신기 두 곳으로 같은 로그를 보냄 | 저장 단계 중복 제거 필요, 장비 부하 |
 
 ### A. rsyslog relay
 
-rsyslog 공식 tutorial의 신뢰성 있는 전달 구성은 action에 LinkedList queue와 `queue.filename`(disk assistance), `queue.saveOnShutdown`, `action.resumeRetryCount="-1"`을 주고 TCP로 보내는 것입니다([rsyslog: Reliable forwarding](https://docs.rsyslog.com/doc/tutorials/reliable_forwarding.html)).
+[rsyslog의 전달 예시](https://docs.rsyslog.com/doc/tutorials/reliable_forwarding.html)를 바탕으로 대기열을 설정합니다. 메모리 대기열이 밀리면 디스크도 쓰도록 파일 이름을 지정하고, 출력이 끊겨도 계속 재시도하도록 설정한 예입니다.
 
 ```text
 # /etc/rsyslog.d/10-relay.conf
@@ -144,11 +148,10 @@ action(type="omfwd" target="10.0.0.100" port="6514" protocol="tcp"
        queue.saveOnShutdown="on")
 ```
 
-- 뒤쪽(Agent, Logstash)이 멈추면 relay가 메모리와 디스크에 쌓아 두었다가 다시 보냅니다. 업그레이드가 잦은 수집 계층을 장비에서 떼어 놓는 효과가 있습니다.
-- 같은 tutorial은 disk-assisted queue가 프로세스 강제 종료, OOM, 시스템 장애, 전원 장애 뒤에는 순수 disk queue와 같은 보장을 하지 않고, `queue.saveOnShutdown`은 정상 종료에만 적용된다고 설명합니다.
-- 같은 tutorial은 plain TCP syslog도 완전히 신뢰할 수 있는 전송은 아니며, 완전한 신뢰성이 필요하면 RELP를 쓰라고 안내합니다. 받는 쪽이 RELP를 지원하지 않으면 TCP가 현실적인 선택입니다.
-- relay는 설정을 단순하게 두고 거의 바꾸지 않습니다. 파싱과 변환은 뒤 계층에서 합니다.
-- `target`은 03의 L4 부하 분산 VIP로 두면 뒤쪽도 이중화됩니다.
+- 위 예는 평문 TCP입니다. 6514번 포트를 지정해도 암호화되지 않습니다. TLS를 요구하는 수신기에는 [omfwd의 TLS 설정](https://docs.rsyslog.com/doc/configuration/modules/omfwd.html)을 적용하고 인증서 검증과 연결을 확인하세요. 출력이 끊기면 relay가 대기열 용량 안에서 재전송을 시도합니다.
+- `queue.saveOnShutdown`은 정상 종료 때 대기열을 저장합니다. 강제 종료나 정전 때 메모리에 남은 메시지까지 보존하지는 못합니다.
+- TCP 연결 상태만으로는 상대가 메시지를 처리했는지 알 수 없습니다. 양쪽에서 [RELP](https://docs.rsyslog.com/doc/configuration/modules/omrelp.html)를 지원한다면 메시지별 확인 응답을 검토하세요. 그 응답도 최종 저장 여부와는 별개입니다.
+- 파싱과 변환은 다음 계층에 두면 규칙을 바꿀 때마다 relay를 재시작할 필요가 줄어듭니다.
 
 ### B. UDP 부하 분산
 
@@ -168,22 +171,22 @@ stream {
 }
 ```
 
-- 오픈소스 nginx의 UDP health check는 passive 방식뿐입니다. upstream이 오류를 돌려주거나 응답 시간이 지나면 실패로 세고, `fail_timeout`(기본 10초) 동안 `max_fails`(기본 1)번 실패하면 그 시간만큼 뺍니다. 능동 health check는 NGINX Plus 기능입니다([UDP health checks](https://docs.nginx.com/nginx/admin-guide/load-balancer/udp-health-check/)).
-- syslog는 응답을 돌려주지 않으므로 위 예처럼 `proxy_responses 0`으로 둡니다. 이러면 nginx가 기다릴 응답이 없어, 수신 Agent가 멈춰도 실패로 판단할 근거가 거의 없습니다. 오픈소스 nginx만으로는 죽은 수신기를 빼지 못한다고 보고, keepalived의 health check 스크립트로 수신기 프로세스나 Agent 상태를 보고 upstream을 바꾸는 식으로 보완합니다.
-- LVS(keepalived)나 네트워크 장비의 부하 분산 기능도 선택지입니다. 커널에서 처리하므로 송신 IP를 보존하는 구성(DR 방식)을 고르기 쉽습니다.
-- HAProxy 오픈소스 판은 범용 UDP 부하 분산을 하지 않습니다. 대신 syslog 전용 기능이 있습니다. 2.3부터 `log-forward` 섹션에서 `dgram-bind`로 UDP syslog를 받아 넘길 수 있고([Syslog forwarding](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/syslog-forwarding/)), 2.9부터 `mode log` backend로 여러 수신기에 나눠 보낼 수 있습니다. 다만 UDP syslog 서버에는 health check를 걸 수 없습니다([Load balance syslog messages](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/load-balancing/syslog/)). 범용 UDP 부하 분산은 HAProxy Enterprise의 UDP module(2.8r1 이후)이나 ALOHA가 맡습니다([UDP load balancing](https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp/)).
+- [수동 상태 점검](https://docs.nginx.com/nginx/admin-guide/load-balancer/udp-health-check/)은 실제 전달 과정에서 관측한 오류에 의존합니다. 능동 점검은 NGINX Plus 기능입니다.
+- 이 예에서 [`proxy_responses 0`](https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html)은 응답을 기대하지 않는다는 뜻입니다. UDP syslog 수신기가 조용하다는 이유만으로 정상과 중단을 가려낼 수 없습니다. 수신기 중지 시험에서 새 순번이 다른 수신기에 도착하는지, 중단된 대상이 분산 목록에서 빠지는지 따로 확인하세요.
+
+- HAProxy는 [2.3부터 UDP syslog를 받아 전달](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/protocol-support/syslog-forwarding/)하고 [2.9부터 여러 수신기로 분산](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/protocol-support/syslog/)할 수 있습니다. UDP syslog 서비스 자체를 검사할 수 없어 별도 TCP 점검이나 agent 점검이 필요합니다. [범용 UDP 모듈](https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp-load-balancing/installation/)은 HAProxy Enterprise 2.8r1 이상에서 제공합니다.
 - 부하 분산기를 거치면 수신기가 보는 송신 IP가 바뀔 수 있습니다. `host.ip`나 `log.source.address`로 장비를 구분한다면 원래 주소를 보존하는 방식(DSR, transparent proxy)을 확인합니다.
 
 ### C. 이중 송신
 
-장비가 syslog 대상을 두 개 지원하면 두 수신기로 같은 로그를 보냅니다. 한쪽이 멈춰도 다른 쪽이 받습니다. 대신 평소에는 모든 로그가 두 번 들어오므로 저장 전에 중복을 제거해야 합니다. 메시지 내용과 장비, 시각으로 fingerprint를 만들어 `_id`로 쓰는 방법은 [05](../05-count-reconciliation/#중복-찾기와-막기)에서 다룹니다. 같은 내용의 로그가 같은 초에 정당하게 여러 번 찍히는 장비라면 이 방법은 쓸 수 없습니다.
+장비가 syslog 대상을 두 개 지원하면 두 수신기로 같은 로그를 보냅니다. 한쪽이 멈춰도 다른 쪽으로 보낼 수 있지만, 양쪽에 도착한 로그는 두 번 집계될 수 있습니다. 메시지 내용과 장비, 시각으로 fingerprint를 만들어 `_id`로 쓰는 방법은 [05](../05-count-reconciliation/#중복-찾기와-막기)에서 다룹니다. 같은 내용의 로그가 같은 초에 정당하게 여러 번 찍히는 장비라면 이 방법은 쓸 수 없습니다.
 
 ## 직접 측정하는 절차
 
 1. 송신기에서 순번을 붙인 syslog를 정해진 속도로 보냅니다. [`labs/ingest/_sender/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/_sender)의 스크립트를 쓸 수 있습니다.
 2. 보내기 전후의 `RcvbufErrors`, Agent의 `system_packet_drops`를 기록합니다.
 3. Elasticsearch에서 순번을 집계해 빠진 구간을 찾습니다([05](../05-count-reconciliation/#순번으로-유실-구간-찾기)).
-4. 속도를 단계적으로 올리며 drop이 시작되는 지점을 찾고, 버퍼와 수신기 수를 바꿔 다시 측정합니다.
+4. 속도를 단계적으로 올리며 drop이 시작되는 지점을 찾고, 버퍼와 수신기 수를 한 번에 하나씩 바꿔 같은 입력을 각각 두 번 이상 측정합니다.
 5. 같은 속도에서 수신 Agent를 재시작해 직접 수신과 relay 경유의 차이를 봅니다.
 
 [Linux 루프백 실험](https://github.com/Munsik/engineering-notes/tree/444a7dc04a41dfe78dd3145d1c6007d0b15bfefa/labs/editorial-103/udp)에서는 같은 컴퓨터 안에서 4바이트 순번 64개를 보낸 뒤에야 수신기가 읽기 시작했습니다. 매번 새 소켓을 열고 요청한 수신 버퍼 크기만 바꿨습니다. 두 회차 결과는 같았습니다.
@@ -203,7 +206,7 @@ stream {
 
 ## 같은 송신량에서 경로별로 빠진 순번
 
-로컬 브리지에서 256바이트 UDP를 10건씩 묶어 8초간 보냈습니다. 수신기는 독립형 Filebeat 9.5.5, 버퍼 256KiB, 메모리 큐 3,200건입니다. Logstash 9.5.5와 Elasticsearch 9.6.0을 사용했습니다. 누락률은 (송신 수 − 저장된 고유 ID 수) ÷ 송신 수입니다. 500 EPS는 여섯 번 모두 0%였습니다. 송신 수를 실제 전송 초로 나누면 반올림한 속도는 각각 501 / 8,001 EPS였습니다.
+로컬 브리지에서 256바이트 UDP 데이터그램을 10건씩 묶어 8초간 보냈습니다. 수신기는 독립형 Filebeat 9.5.5, 버퍼 256 KiB, 메모리 큐 3,200건입니다. Logstash 9.5.5와 Elasticsearch 9.6.0을 사용했습니다. 누락률은 (송신 수 − 저장된 고유 ID 수) ÷ 송신 수입니다. 초당 500건(500 EPS)에서는 여섯 번 모두 4,000개 순번이 도착했습니다. 한 대 중지 2회차에는 [4,130건](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/replay/results/udp-2-stop-500.json)이 저장돼 130건이 중복됐습니다. 송신 수를 실제 전송 시간으로 나누고 반올림한 속도는 두 부하에서 각각 501 EPS와 8,001 EPS였습니다.
 
 | 8,000 EPS × 8 s | 1 | 2 |
 | --- | ---: | ---: |
@@ -211,7 +214,7 @@ stream {
 | Filebeat → LS × 2 → ES | 24.53% | 16.45% |
 | LS × 2 → 1 | 39.81% | 21.78% |
 
-8,000 EPS에서 중지 조건의 편차는 18.03%p였습니다. 송신 오류와 관측한 `system_packet_drops`는 모두 0이었습니다. 이 수치만으로 손실 지점을 특정할 수 없습니다. 누락률이 올라가면 송신 ID와 수신 수부터 대조하고 버퍼·입력 분산·전송 방식을 하나씩 바꿔 보세요. 공유 VM의 짧은 부하라 제품별 처리 한계로 쓸 수 없습니다.
+목표 8,000 EPS에서 Logstash 한 대를 중지했을 때 64,000개 중 1회차에 25,480개, 2회차에 13,937개가 빠졌습니다. 누락률 차이는 (25,480 − 13,937) ÷ 64,000 × 100 = 18.0359375%p입니다. 소수 둘째 자리까지 반올림하면 18.04%p입니다. 송신 오류와 관측한 `system_packet_drops`는 모두 0이었습니다. 이 두 값만으로 유실 지점을 특정할 수 없습니다. 공유 VM에서 짧게 측정한 결과라 제품의 처리 한계도 알 수 없습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
@@ -228,20 +231,22 @@ stream {
 | 두 대 256 | 1,144 / 1,144 / 0 | 8,734 / 8,734 / 0 |
 | 한 대 중지 256 | 294 / 294 / 0 | 12,294 / 12,294 / 1,600 |
 
-8번 모두 소켓 드롭과 커널 수신 버퍼 오류가 누락 수와 일치했습니다. 반면 관측한 [Filebeat 입력 지표](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 `system_packet_drops`는 계속 0이었고 읽은 건은 모두 ACK를 받았습니다. 한 대를 중지한 경우에는 2회차에만 추가 사본도 생겼습니다.
+여덟 조건 모두에서 소켓 drop과 커널 수신 버퍼 오류가 각각 누락 수와 일치했습니다. [Filebeat 입력 지표](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 `system_packet_drops` 표본은 모두 0이었습니다. Filebeat가 읽은 건수와 출력에서 확인 응답을 받은 건수도 같았습니다. 한 대 중지 2회차에서는 51,706개 순번이 저장됐지만 추가 사본 1,600건 때문에 문서 수는 53,306건이었습니다.
 
-64KiB에서 회차 간 누락 수 차이가 27,128건이었습니다. 256KiB로 늘리면 1회차에는 누락이 줄고 2회차에는 늘었습니다. 수신 소켓에서 버려진 사실은 확인했지만 하류 처리 지연과 공유 VM의 영향을 분리하지 못했습니다. 버퍼를 결정하기 전에 처리 대기열과 소켓을 함께 관찰하고 부하를 길게 유지해 보세요.
+64 KiB에서 회차 간 누락 수 차이가 27,128건이었습니다. 256 KiB로 늘리면 1회차에는 누락이 줄고 2회차에는 늘었습니다. 수신 소켓에서 버려진 사실은 확인했지만 하류 처리 지연과 공유 VM의 영향을 분리하지 못했습니다. 버퍼를 결정하기 전에 처리 대기열과 소켓을 함께 관찰하고 부하를 길게 유지해 보세요.
 
-[실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [UDP × 8](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled/results)
+[별도 소켓 시험](https://github.com/Munsik/engineering-notes/tree/7718abae8c1f2081a7f6dd7d3ae8150034641787/labs/editorial-103/udp-and-cutover)에서 수신 프로그램이 읽기 전에 512바이트짜리 UDP 데이터그램 64개를 연달아 보냈습니다. 두 번 모두 운영체제가 보고한 수신 버퍼가 8,192바이트일 때는 7개, 425,984바이트일 때는 64개를 읽었습니다. 수신을 늦춘 로컬 시험에서 얻은 값이므로 이 크기를 운영 환경에 그대로 적용할 근거는 없습니다.
+
+[실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [UDP × 8](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled/results) · [핵심 판단](#key-takeaway)
 
 ## 판단 기준
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**UDP 수집량이 줄면 송신 기록부터 같은 시간대로 맞추세요.**
+**송신 기록이 없으면 UDP 경로 전체의 누락률을 확정하지 마세요.**
 
-수신기가 본 건수에는 도착 전 손실이 보이지 않습니다. 송신량과 커널 drop, Agent 입력을 대조하고 송신 기록이 없으면 전체 손실률 계산을 보류하세요.
+수집 담당자는 같은 구간의 송신 순번과 저장된 고유 순번을 대조하고 누락과 중복을 따로 적으세요. 소켓까지 계측한 두 번째 중지 시험에서 입력의 드롭 지표는 0이었지만 소켓은 64,000건 중 12,294건을 버렸습니다. 누락 수와 소켓 drop이 다르면 수신 버퍼 조정을 보류하고 경로별 기록을 확인하세요. 두 수가 일치해도 같은 부하에서 버퍼만 바꿔 누락이 반복해서 줄어드는지 확인한 뒤 적용하세요.
 
 </aside>
 
@@ -250,9 +255,9 @@ stream {
 | 장비가 TCP를 지원 | TCP로 바꾸고 03의 L4 부하 분산 |
 | UDP만 되고 수집 계층을 자주 바꿈 | 장비 가까이 rsyslog relay(disk-assisted queue) → TCP → 수집 계층 |
 | UDP만 되고 relay를 둘 수 없음 | UDP 부하 분산 + 수신 Agent 2대 이상 + 버퍼 조정 |
-| 감사 요구가 강함 | relay + 이중 송신 + 중복 제거, drop 지표 알림 |
-| 피크 때만 건수가 줄어듦 | 커널 카운터와 Agent 지표로 ②, ③, ④ 중 어디인지 먼저 확인한다 |
-| 한 장비 때문에 다른 장비 수집까지 늦어짐 | 그 장비를 별도 정책의 Agent로 분리 |
+| 감사 요구가 강함 | 송신 원장과 최종 저장 ID 대사, 미확인 구간 기록, 중복 제거로 서로 다른 이벤트가 합쳐지지 않는지 점검 |
+| 피크 때만 건수가 줄어듦 | 같은 구간의 송신 순번과 소켓 drop, 입력·출력 대기열을 대조한 뒤 한 조건씩 바꿔 다시 측정 |
+| 한 장비 때문에 다른 장비 수집까지 늦어짐 | 별도 Agent를 썼을 때 지연이 줄어드는지 확인한 뒤 분리 결정 |
 
 ## 참고 문서
 

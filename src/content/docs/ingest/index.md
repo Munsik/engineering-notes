@@ -45,7 +45,7 @@ sidebar:
 | UDP syslog 유실을 0으로 만들 수 있나 | UDP 구간이 남아 있는 한 보장할 수 없습니다. 장비 가까이에서 TCP로 바꾸고, 남은 구간의 drop을 계측합니다. | [04](04-syslog-udp/) |
 | 다 받았다는 것을 어떻게 확인하나 | 같은 구간의 송신 ID와 저장된 ID를 대조하고 누락과 중복을 따로 셉니다. 합계만 맞거나 송신 기록이 없으면 수집 완료 판단을 보류합니다. | [05](05-count-reconciliation/) |
 | 실패해 저장되지 않은 문서는 어디서 보나 | [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)를 켠 데이터 스트림에서 수집 파이프라인과 매핑 오류를 확인합니다. 버전 충돌이나 권한 오류는 쓰기 응답을 확인하세요. | [02](02-where-to-parse/), [05](05-count-reconciliation/) |
-| UDP 부하 분산에 오픈소스 nginx나 HAProxy를 써도 되나 | 쓸 수는 있지만 멈춘 수신기를 스스로 빼지 못합니다. syslog는 응답이 없어 health check 근거가 없기 때문입니다. keepalived 같은 외부 check를 같이 둡니다. | [04](04-syslog-udp/) |
+| UDP 부하 분산에 오픈소스 nginx나 HAProxy를 써도 되나 | UDP syslog는 정상 수신기와 멈춘 수신기가 모두 응답하지 않을 수 있습니다. nginx의 전달 오류나 HAProxy의 별도 TCP·에이전트 점검만으로 수신 성공을 단정하지 말고 한 대를 멈췄을 때 새 순번이 어디에 도착하는지 확인하세요. | [04](04-syslog-udp/) |
 | Logstash 한 대에 자원은 얼마나 주나 | heap 4GB에서 8GB로 시작하고, 처리량은 운영 데이터로 직접 측정합니다. | [07](07-collector-sizing/) |
 
 ## 읽는 순서
