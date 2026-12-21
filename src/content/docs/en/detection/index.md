@@ -1,7 +1,7 @@
 ---
 title: Alerting design
 description: How to design Kibana alerting rules so that silence can be trusted. Missing data, rule execution failures, broken notification paths, spikes and flapping are each handled with rule settings or a watchdog rule.
-translatedFrom: 5dc44b229c328df4de915498c93b91fc1462c67c
+translatedFrom: ad77a4487f17423a24bf67a4e52216ff3d61c7e0
 sidebar:
   label: Overview
   order: 0
@@ -29,7 +29,7 @@ This series covers how to tell those apart when you put Kibana alerting rules in
 | Question | Short answer | Details |
 | --- | --- | --- |
 | Will a threshold rule tell me when ingest stops? | Not by default. The custom threshold rule lets you choose the no-data behavior from 9.4. For an ES query rule you build a separate "count below N" rule. | [01](01-trustworthy-alerting/#when-there-is-no-data) |
-| What if data arrives a few minutes late? | A rule that looks at a short time window never sees the late values. Use a window longer than the delay, or watch ingest delay itself. | [01](01-trustworthy-alerting/#late-data) |
+| What if data arrives a few minutes late? | Compare the event time, when the event became searchable and when the rule next ran. The event can age out before that run even if the window exceeds the ingest delay. | [01](01-trustworthy-alerting/#late-data) |
 | How do I stop short spikes from alerting? | Use alert delay so the condition must hold for several runs in a row. | [01](01-trustworthy-alerting/#spikes-and-flapping) |
 | A rule fails and nobody notices | Rule runs are recorded in the event log. Add a rule that looks for failed runs. | [01](01-trustworthy-alerting/#rule-execution-failures) |
 | How do I find out the chat integration is broken? | Send a heartbeat alert at a fixed time every day and check on the receiving side that it arrived. | [01](01-trustworthy-alerting/#the-notification-path) |

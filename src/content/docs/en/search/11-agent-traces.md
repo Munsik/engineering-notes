@@ -1,21 +1,25 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
-description: "In the 9.6.0 tests, tool execution errors appeared on tool spans and malformed arguments only on chat spans. Check caller logs for rejected requests with no trace."
-translatedFrom: 62b60de10ee5ed1d8078839bbea592cba687e8e4
+description: "In the 9.6.0 tests, two argument errors left chat spans but no tool spans. Check both types of spans and consult the caller’s records when a trace is missing."
+translatedFrom: ad77a4487f17423a24bf67a4e52216ff3d61c7e0
 sidebar:
   label: 11. Agent traces and alerts
   order: 11
 ---
 
-An agent says it found nothing and returns HTTP 200. Was the result empty, or did argument validation fail before the tool ran? Complement the [fixed evaluation set](../10-rag-evaluation/) by tracing one live request.
+The agent run shows `Ok`, but you never received the information you needed. Did the search return no matches, or did a tool call fail? The [fixed evaluation set](../10-rag-evaluation/) tracks changes in answers. Follow one request to find where the error first appeared.
+
+:::note[Correction · December 21, 2026]
+The earlier table listed HTTP 200 for three requests. The archive shows `Ok` on the agent spans but contains no HTTP status for those requests. I marked the three statuses as unverified and corrected the dashboard count of 150 to refer to conversation rounds.
+:::
 
 :::note[Correction · December 19, 2026]
 The earlier text described 60 deliveries per hour. No notification action was attached. The [run records](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) establish when an alert opened, remained active and recovered. They cannot establish a delivery count. I also separated token counts from billed cost and removed the attribution of a difference between two time windows to particular models.
 :::
 
 :::note[Scope]
-- I checked the documentation for [trace settings](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces), [alert rules](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts) and the [overview dashboard](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/agent-traces-dashboard) in December 2026. These features are documented for Stack 9.5 and later. Some privacy controls require 9.6. I did not test Serverless.
-- Measured on Elastic Cloud Hosted 9.6.0. I left the trace settings of a new space at their defaults.
+- I checked the documentation for [trace settings](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/collect-traces), [alert rules](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts) and the [overview dashboard](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/agent-traces-dashboard) on December 21, 2026. These features are documented for Stack 9.5 and later. Some privacy controls require 9.6. I did not test Serverless.
+- Measured on Elastic Cloud Hosted 9.6.0. I left the trace settings of a new space at their defaults. The [Kibana API reference](https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder) lists an Enterprise subscription as a requirement for Agent Builder. [Hosted billing](https://www.elastic.co/docs/deploy-manage/cloud-organization/billing/cloud-hosted-deployment-billing-dimensions) distinguishes agent executions from model usage. The test records do not establish the contract terms or the amount billed.
 - Test definitions and results are in [`labs/search/agent-traces/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/agent-traces). The normal runs are the evaluation runs in [`labs/search/rag-eval/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/rag-eval).
 :::
 
@@ -25,11 +29,11 @@ The earlier text described 60 deliveries per hour. No notification action was at
 
 ## Which failures left traces and triggered alerts
 
-1. **A tool call can fail even when the API returns HTTP 200.** The agent reported that the index was missing. Both attempts showed Ok on the agent span and Error on the tool span. ([Failing on purpose](#failing-on-purpose))
+1. **A tool call can fail even when the agent span shows Ok.** Both attempts to read a missing index showed Ok on the agent span and Error on the tool span. ([Failing on purpose](#failing-on-purpose))
 2. **Distinguish a recorded error from a matching alert query.** Two failed lookups left tool spans. The example requires more than five errors under the same name. Neither argument error left a tool span, so lowering the threshold cannot recover them. ([Running the official example alerts on these traces](#running-the-official-example-alerts-on-these-traces))
-3. **When token usage spikes, check for repeated calls.** One conversation with invalid arguments made 13 model calls and used 117,721 tokens. Long successful conversations can cross a threshold too. Check the chat span errors. ([Reconcile token totals](#reconcile-token-totals))
+3. **When token usage spikes, check for repeated calls.** One conversation with invalid arguments made 13 model calls and used 117,721 tokens. Long successful conversations can cross a threshold too. Check the errors on chat spans. ([Reconcile token totals](#reconcile-token-totals))
 4. **Check successful and failed conversations before choosing a threshold.** The two argument errors used 48,859 and 117,721 tokens. A cutoff above 100,000 would miss one of them.
-5. **Check alert state and message delivery separately.** Repeated matches within the one-hour lookback kept one alert active. The test had no notification action. ([How the rules actually fire](#how-the-rules-actually-fire))
+5. **Check alert state and message delivery separately.** Repeated matches within the one-hour lookback kept one alert active per rule. The test had no notification action. ([How the rules actually fire](#how-the-rules-actually-fire))
 6. **Start with the default traces for tokens and latency.** The default hash lets you group spans by conversation. If you need the actual conversation ID, review access first. You can record that ID without also collecting names or message content. ([What the traces record](#what-the-traces-record), [The prebuilt dashboard](#the-prebuilt-dashboard))
 
 ## What the traces record
@@ -38,7 +42,7 @@ By default, [Agent Builder](https://www.elastic.co/docs/explore-analyze/ai-featu
 
 | Span | `span.name` | What to look at |
 | --- | --- | --- |
-| Conversation round, agent run | `invoke_agent ...` | `status.code`, duration, agent ID |
+| Conversation round, agent run | `invoke_agent ...` | Check `attributes.elastic.inference.span.kind`. A value of `CHAIN` marks a round and `AGENT` marks an agent execution |
 | Model call | `chat <model>` | `attributes.gen_ai.usage.input_tokens`, `output_tokens`, model, `status.code` |
 | Tool call | `execute_tool ...` | `status.code`, `status.message`, duration |
 
@@ -74,13 +78,13 @@ FROM traces-agent_builder.otel-notes-96
 | STATS convs = COUNT(*), max_total = MAX(total_tokens), p50 = PERCENTILE(total_tokens, 50), max_chats = MAX(chats)
 ```
 
-The query above computes conversation statistics. A [separate total](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/queries.console) across 462 chat spans gave 3,051,226 input and 65,256 output tokens, or 3,116,482 in all. This matched the recorded `ai.agent` usage. We did not check a bill.
+The query above computes conversation statistics. A [separate total](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/queries.console) across 462 chat spans gave 3,051,226 input and 65,256 output tokens, or 3,116,482 in all. The total matched the workflow records for 146 `ai.agent` runs. Without the individual call IDs, we cannot verify that both sources counted each call exactly once.
 
-The [archived summary](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) lists 146 agent executions but 150 conversations. Its maximum of 117,721 tokens also appears in an invalid-argument test. The original trace stream was unavailable on December 19. We could not match the conversation IDs or establish that the median of 20,217.5 tokens describes successful conversations. Exclude that figure when setting a threshold. Group new measurements by outcome over one fixed window.
+The [archived summary](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) lists 146 agent executions and 150 rows in the token totals grouped by conversation ID. Its maximum of 117,721 tokens also appears in an invalid-argument test. The original trace stream was unavailable on December 19. We could not match the conversation IDs or establish that the median of 20,217.5 tokens describes successful conversations. Exclude that figure when setting a threshold. Group new measurements by outcome over one fixed window.
 
 ## Failing on purpose
 
-The normal runs had no errors, so I made three kinds of failure. I created two ES\|QL tools and one agent that uses only those tools, and called it five times through the converse API.
+The earlier count showed no spans marked as errors, so I tested three failure cases separately. I created two ES\|QL tools and one agent that uses only those tools, and called it five times through the converse API.
 
 ```json
 POST kbn:/s/notes-96/api/agent_builder/tools
@@ -97,15 +101,15 @@ POST kbn:/s/notes-96/api/agent_builder/tools
 
 | Failure | API response | Agent span | Tool span | Chat spans | Tokens |
 | --- | --- | --- | --- | --- | --- |
-| Tool reads a missing index (twice) | 200 | Ok | Error, `status.message: tool_error` | All 3 Ok | About 19,700 each |
-| String `"다섯"` ("five") for an integer (first run) | 200 | Ok | None | 4 of 6 Error | 48,859 |
+| Tool reads a missing index (twice) | Unverified | Ok | Error, `status.message: tool_error` | All 3 Ok | About 19,700 each |
+| String `"다섯"` ("five") for an integer (first run) | Unverified | Ok | None | 4 of 6 Error | 48,859 |
 | String `"다섯"` ("five") for an integer (second run) | 500 | Error | None | 12 of 13 Error | 117,721 |
 | A connector that does not exist | 404 | No trace | | | |
 
 The [run summary](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) shows where to look for each failure.
 
 1. **Both missing-index lookups** produced a tool span with status Error and `status.message` set to `tool_error`. The agent span was Ok in both cases.
-2. **Both requests with a string in place of an integer** failed validation before the tool ran. The first recorded `Failed parsing arguments for notes96_err_typed` on a chat span and the agent still answered. The second ended with HTTP 500 after 13 model calls.
+2. **Both requests with a string in place of an integer** failed validation before the tool ran. The first recorded `Failed parsing arguments for notes96_err_typed` on a chat span while the agent span showed Ok. The second ended with HTTP 500 after 13 model calls.
 3. **The request for an unknown connector** returned HTTP 404. I found no trace for this request. Check the caller’s request and response logs in this case.
 
 ## Running the official example alerts on these traces
@@ -118,11 +122,11 @@ The table compares three example filters with the [original diagnostic queries](
 | Agent error rate | `executions >= 20 AND error_rate > 0.1` | One error in four runs gives 0.25 but fails the minimum of 20 runs |
 | Tool failures | `failures > 5` for the same `span.name` | Two failed lookups fall below the threshold. Argument errors never enter this count because there is no tool span |
 
-The documentation states some limits itself. The agent error rate does not count errors the agent handled and returned as a normal response, and 256,000 is an example value. Agent Builder compacts long conversations, so going past it is not a failure.
+The documentation also explains what these filters miss. The agent error rate does not count errors the agent handled and returned as a normal response, and 256,000 is an example value. Agent Builder compacts long conversations, so going past it is not a failure.
 
-The example distinguishes validation failures from errors handled by the tool itself. In our 9.6.0 test, the missing index produced an Error on `execute_tool`. Both argument errors occurred before the tool ran, leaving no tool span. The failures occurred at different stages, so this test cannot establish a change between versions.
+The [caveat in the official example](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/create-alerts) limits Error on `execute_tool` to parameter and schema validation failures. Yet the 9.6.0 summary records `tool_error` for the two missing-index lookups and no tool span for either malformed argument. The original spans are unavailable, so the reason for the discrepancy remains unverified. Check which stage records the error in your deployment.
 
-The two conversations had 4 and 12 chat span errors. The query below displays those counts but its final filter tests **only the token total**.
+The two conversations had 4 and 12 errors on chat spans. The query below displays those counts but its final filter tests **only the token total**.
 
 ```esql
 FROM traces-agent_builder.otel-notes-96
@@ -137,7 +141,7 @@ Changing the last line to `WHERE llm_errors > 0` would keep both conversations. 
 
 ## How the rules actually fire
 
-The [rules installed on ECH](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/rules.console) used `failures > 0` per tool name and `total_tokens > 100000` per conversation. Both checked the previous hour every minute and grouped alerts by row (`groupBy: row`). Neither had a notification action.
+The [rules installed on ECH](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/rules.console) used `failures > 0` per `span.name` and `total_tokens > 100000` per conversation. Custom tools share a name by default. Suppose each of two tools fails three times. Grouping them under one name yields six errors and crosses the example threshold of five. Counting each separately leaves both below it. This is a hypothetical example. Both checked the previous hour every minute and grouped alerts by row (`groupBy: row`). Neither had a notification action.
 
 We [tested the filters twice on fresh local 9.6.0 Basic nodes](https://github.com/Munsik/engineering-notes/tree/8a13c5dca4f4746a3d72ebc6ebce3940782968dc/labs/editorial-103/trace-thresholds) using synthetic inputs. With 0, 2, 5 and 6 errors under one tool name, `> 5` returned one row only for 6. The `> 0` filter returned one row each for 2, 5 and 6. Two errors in 20 executions equaled 10% and failed the strict rate test. Three passed. This ran only the ES|QL filters. It did not reproduce historical conversations or Kibana alerts.
 
@@ -156,9 +160,9 @@ POST kbn:/s/notes-96/api/alerting/rule/notes-96-tool-fail
 - In the first five runs, each rule logged `new-instance` once and `active-instance` five times.
 - There was one alert document per instance, and `kibana.alert.consecutive_matches` rose to 5. The tool failure rule's instance ID was `execute_tool custom`, and the tokens-per-conversation rule's was the conversation hash.
 - Each rule opened one alert. If it matched every minute and scheduled an action on every run, each rule would have 60 opportunities to act in an hour. Only delivery records could show how many messages arrived.
-- The alert reason text counts matching rows. The 2 tool failures were grouped into one row, so the reason said 1. To see the failure count, put the `failures` value from the query result into the action message.
+- The alert reason text counts matching rows. The 2 tool failures were grouped into one row, so the reason said 1. Read the failure count from `failures` in the query result. We did not test whether an action message would display that value.
 
-On December 19 we [recounted the retained events](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/search/agent-traces/results/recheck-9.6.0.json) by rule ID in ECH 9.6.0. Between 00:46 and 01:43 UTC on December 15, the tool rule recorded 53 active events and the token rule recorded 54. Each opened once and recovered once. The alert documents matched the [original record](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) to the millisecond.
+On December 19 we [recounted the retained events](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/search/agent-traces/results/recheck-9.6.0.json) by rule ID in ECH 9.6.0. From 00:46 up to but excluding 01:43 UTC on December 15, the tool rule recorded 53 active events and the token rule recorded 54. Each opened once and recovered once. The alert documents matched the [original record](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) to the millisecond.
 
 For the tool rule, the last error occurred at 00:39:57 UTC. The alert opened at 00:47 and ended at 01:40:05.921. The recovery event was logged at 01:40:06.908. Use the alert start and end fields to measure how long the alert stayed open. The 987 ms difference between the two timestamps cannot tell you how long a notification took to arrive. We configured no notification action.
 
@@ -170,7 +174,7 @@ Install the [overview dashboard](https://www.elastic.co/docs/explore-analyze/ai-
 
 ![Top of the Agent Builder Overview dashboard. It shows 3,255,634 input tokens, 66,821 output tokens, 487 LLM requests, and token trends by model.](../../../../assets/search/agent-traces-dashboard-tokens.jpg)
 
-The [dashboard summary](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) counted 487 model requests. For 150 conversations it showed a mean latency of 6.40 seconds, p95 of 8.05 seconds and a maximum of 49.40 seconds. The individual durations needed to recompute p95 are missing. Collect durations for the same window before using that value to set a production threshold. In a [synthetic counterexample](https://github.com/Munsik/engineering-notes/blob/0746ab75ba92f75aa474564830df88f046c0ea04/labs/editorial-103/observations/README.md), counting each conversation once gave a p95 of 9.5 seconds. Counting all 119 rows, including 20 copies of the slowest conversation’s duration, gave 10 seconds. Confirm the unit before interpreting a change in p95.
+The [dashboard summary](https://github.com/Munsik/engineering-notes/blob/main/labs/search/agent-traces/results/ech-9.6.0.json) counted 487 model requests. Across 150 conversation rounds, it showed a mean latency of 6.40 seconds, p95 of 8.05 seconds and a maximum of 49.40 seconds. A single conversation can contribute multiple rounds. We lack the individual durations needed to recompute p95. Collect per-round durations for the same window before setting a production threshold. In a [synthetic counterexample](https://github.com/Munsik/engineering-notes/blob/0746ab75ba92f75aa474564830df88f046c0ea04/labs/editorial-103/observations/README.md), counting each conversation once gave a p95 of 9.5 seconds. Counting all 119 rows, including 20 copies of the slowest conversation’s duration, gave 10 seconds. Confirm the unit before interpreting a change in p95.
 
 The 462 chat spans above cover a different window. Only 20 log records across four trace IDs remain. Subtracting the totals cannot measure missing calls.
 
@@ -182,24 +186,26 @@ Tokens, latency and tool errors are easy to see at a glance. Some things are not
 
 - **This view did not show model or agent error counts.** Neither the maximum agent duration of 48.57 seconds nor a spike in token usage would explain the two argument failures or the HTTP 500 response.
 - **`custom-<hash>` is an anonymized custom agent ID.** It lets you group runs by agent. Enabling name collection leaves existing IDs unchanged.
-- **The 98.9% tool success rate covers 186 tool spans.** Two recorded errors, leaving 184 successes out of 186. The two argument failures occurred before the tool ran and never entered the denominator.
+- **The 98.9% tool success rate covers 186 tool spans.** The dashboard counted 184 successes and two errors. The two argument failures occurred before the tool ran and never entered the denominator.
 
-Use the dashboard for usage and latency, and catch failures separately with the tool span and chat span rules above.
+In a [separate aggregation test](https://github.com/Munsik/engineering-notes/tree/92c332d5ee3831033e163d797d6347004583e1fa/labs/editorial-103/windows-and-turns), we indexed three synthetic turns in Elasticsearch 9.6.0. Grouping by conversation ID yielded two groups when the second turn continued the first conversation and three when every turn started a new one. Omitting the second ID left two groups and one unclassified turn. Both runs agreed. Record how many turns lack IDs alongside the total number of turns. This test cannot recover the number of distinct conversations in the earlier dashboard.
+
+If you see no tool errors on the dashboard, see the [key takeaway](#key-takeaway) for the next records to check.
 
 ## Decision guide
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Monitor chat spans alongside tool failures.**
+**Before closing an investigation, check for argument errors even if the tool spans show no failures.**
 
-Two tool errors fell below the example cutoff of more than five. Neither argument error had a tool span, so lowering that cutoff would miss both. Count errors before filtering. If the tool span is missing, inspect chat spans. If there is no trace, check the caller’s rejection logs.
+Two tool errors fell below the example cutoff of more than five. Both argument errors appeared on chat spans before the tool ran. Neither left a tool span, so a lower tool alert threshold would still miss both. If you’re on call, check the error messages on chat spans for the same window. If there is no trace, compare the caller’s requests and responses. Leave the outcome unknown if both sources lack records. After changing a rule, run successful and failing requests again to check for false alarms and missed failures.
 
 </aside>
 
 | Decision | Guide |
 | --- | --- |
-| What to record | Structure only by default (tokens, latency, model, status). Turn on content recording per space, and decide who can read the data stream first |
+| What to record | Start with tokens, latency, model and status. If you need content, check read access first and collect only the fields you need in that space |
 | Token usage | Sum `gen_ai.usage` on chat spans. `ai.agent` runs matched workflow usage. This test found `ai.prompt` calls only in workflow step records |
 | Failure alerts | Tool span Error alone misses argument errors. Look at chat span Error and tokens per conversation together |
 | Thresholds | Check false alarms and missed failures against labeled conversations. Do not use the official example values (256,000, 20 runs) as they are |
