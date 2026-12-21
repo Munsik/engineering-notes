@@ -63,7 +63,7 @@ score는 절대값이 아닙니다. 그 job이 지금까지 본 이상들 사이
 
 score를 깎는 요인도 두 가지 있습니다.
 
-- **high variance**: 원래 변동이 큰 시간대(매일 자정에 도는 배치 같은)는 model bounds가 넓어서 score가 낮아집니다.
+- **high variance**: 매일 자정에 배치가 실행되는 등 평소 변동이 큰 구간에서는 점수가 낮아질 수 있습니다.
 - **incomplete bucket**. 예상보다 표본이 적으면 감점될 수 있습니다. 수집 지연인지 실제 요청이 줄었는지는 수신 기록을 확인합니다.
 
 이 요인들은 record 결과의 `anomaly_score_explanation` field와, Kibana Anomalies 표에서 행을 펼치면 나오는 Anomaly explanation에서 볼 수 있습니다.
@@ -175,7 +175,7 @@ FROM .ml-anomalies
 | --- | --- |
 | 언제와 누가 | "언제"는 bucket score, "누가"는 그 bucket의 influencer를 `influencer_score` 순으로 |
 | 원인 후보 | 공통 IP가 프록시인지, 실제 요청 경로와 오류 시각이 맞는지 대조 |
-| score | job 안에서의 상대적 위치. 변동이 큰 시간대와 덜 들어온 bucket은 낮게 나옴 |
+| score | job 안에서의 상대적 위치. 변동이 크거나 데이터가 덜 들어온 구간에서는 점수가 낮아질 수 있음 |
 | 당시 판단 검토 | 최초 점수, 규칙 실행 당시 점수와 임계값, 현재 점수를 구분. 당시 기록이 없으면 보류 |
 | 낮은 score | 여러 job에서 같은 시각에 나오면 overall buckets로 같이 봄 |
 | detector가 여러 개 | `detector_description`과 `detector_index`로 구분 |

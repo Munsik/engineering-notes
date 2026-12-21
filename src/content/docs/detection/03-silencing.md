@@ -30,7 +30,7 @@ sidebar:
 | 방법 | 멈추는 대상 | 끝나는 방식 | `.alert-actions`에 남는 것 |
 | --- | --- | --- | --- |
 | acknowledge | alert 하나 | 사람이 unack할 때까지. 만료 없음 | `ack`, `unack` 각 1건. 건너뛴 실행마다 `suppress`(reason `ack`) |
-| resolve | alert 하나를 닫음 | 바로 닫힘. 조건이 계속 맞으면 다음 실행에 새 alert | `deactivate` 1건, `suppress`(reason `deactivate`) |
+| resolve | alert 하나를 닫음 | 바로 닫힘. 조건이 계속 맞으면 다음 실행에 새 alert가 열림. 통지는 정책에 따름 | `deactivate` 1건, `suppress`(reason `deactivate`) |
 | alert snooze | 같은 series(`rule_id`와 `group_hash`)의 alert. snooze 뒤 새로 열린 alert 포함 | 정한 시각에 저절로 풀리거나 Unsnooze로 풂. Indefinitely는 Unsnooze해야 풀림 | `snooze` 1건(`expiry`에 끝나는 시각, Indefinitely면 null). 건너뛴 실행마다 `suppress`(reason `snooze`). 저절로 풀릴 때는 기록 없음, Unsnooze하면 `unsnooze` 1건 |
 | action policy snooze | policy 하나. 그 policy로 가는 모든 alert | 정한 시각에 저절로 풀림 | 정책 중지 사유의 `suppress` 미관측 |
 | maintenance window | V2 적용 여부와 scope KQL을 확인. 생략 시 아래 결과 참고 | 일정이 끝나면 풀림 | 건너뛴 실행마다 `suppress`(reason `maintenance_window:<id>`) |
@@ -80,7 +80,7 @@ ack는 alert의 episode를 바꾸지 않았습니다. `.rule-events`에서 `alph
 
 `beta`는 08:38:30에 resolve(API의 `_deactivate`)했습니다. `.rule-events`에는 rule 실행 주기와 상관없이 08:38:33에 inactive(recovered) event가 바로 들어갔습니다. 이때 inactive 알림은 어느 policy로도 가지 않았습니다. 조건은 계속 맞았기 때문에 08:39 실행에서 새 alert가 열렸고, `pst3`도 새 alert로 보고 39분에 바로 보냈습니다. 문서도 resolve한 뒤 조건이 계속 맞으면 새 alert가 시작된다고 적고 있습니다.
 
-resolve 뒤에도 조건이 맞으면 다음 평가에서 새 경보가 생길 수 있습니다. 이 실험의 평가 주기는 1분입니다. 이전 경보의 종료 통지 없이 새 경보만 받으면 두 경보의 이력을 함께 확인하세요.
+resolve 후 다음 평가에서도 조건이 맞으면 새 경보가 열립니다. 통지 여부는 정책에 달려 있습니다. 이 실험의 평가 주기는 1분입니다. 이전 경보의 종료 통지 없이 새 경보만 받으면 두 경보의 이력을 함께 확인하세요.
 
 ### alert snooze
 
@@ -293,4 +293,4 @@ Universal Alerting 실험에서는 점검 중 열린 `theta`가 종료 후 첫 �
 | 누군가 이미 보고 있다는 것을 알리고 반복 알림만 끄고 싶다 | acknowledge | alert 하나에만 걸립니다. 만료가 없으니 잊은 ack를 찾는 query를 함께 둡니다 |
 | 알고 있는 문제라 몇 시간만 조용히 하고 싶다 | alert snooze, 시간을 정해서 | `expiry`가 기록되고 저절로 풀립니다. Indefinitely는 쓰지 않고, 썼다면 위 query로 후보를 찾아 이력을 확인합니다 |
 | 받는 쪽(메신저, 티켓 시스템)이 점검 중이다 | action policy snooze | 그 경로만 멈춥니다. 중지 사유를 로그에서 찾기 어려우니 언제 왜 멈췄는지 따로 적어 둡니다 |
-| 문제가 끝났는데 alert가 열려 있다 | resolve | 조건이 계속 맞으면 다음 평가 때 새 alert가 열립니다. 알림을 끄는 용도로 쓰지 않습니다 |
+| 문제가 끝났는데 alert가 열려 있다 | resolve | 조건이 계속 맞으면 다음 평가에서 새 alert가 열리고 정책에 따라 통지가 갈 수 있습니다. 알림을 끄는 용도로 쓰지 않습니다 |
