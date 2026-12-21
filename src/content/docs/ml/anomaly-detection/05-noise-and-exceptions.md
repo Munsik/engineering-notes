@@ -15,7 +15,7 @@ sidebar:
 :::note[기준]
 Elasticsearch와 Kibana 9.x의 자체 구축 및 Elastic Cloud Hosted 기준입니다. 2026년 12월 22일에 확인한 [자체 구축](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 단일·다중 지표 이상 탐지는 Platinum과 Enterprise에 표시됩니다. 자체 구축 Platinum은 신규 고객에게 판매하지 않습니다.
 
-[2026년 12월 18일 실측 환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
+[2026년 12월 18일 실측 환경과 재현 절차](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96)
 
 :::
 
@@ -46,21 +46,22 @@ Elasticsearch와 Kibana 9.x의 자체 구축 및 Elastic Cloud Hosted 기준입�
 
 ## Custom rule
 
-custom rule(Kibana에서는 job rule)은 조건이 맞으면 detector가 평소대로 하지 않고 지정한 action을 하게 만듭니다.
-rule은 detector마다 따로 붙습니다. 그리고 운영 중에 update API나 Kibana에서 바꿀 수 있는 몇 안 되는 detector 설정이기도 합니다.
+탐지기(detector)마다 예외 규칙(custom rule)을 따로 설정합니다. Kibana에서는 job rule이라고 부릅니다. 실행 중인 작업에서도 [작업 변경 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job)나 Kibana로 규칙을 바꿀 수 있습니다.
 
 | 구성 | 내용(9.x API 기준) |
 | --- | --- |
 | `actions` | `skip_result`(기본값)는 결과를 만들지 않습니다. `skip_model_update`를 같이 주지 않으면 모델은 평소처럼 그 값으로 갱신됩니다.<br/>`skip_model_update`는 그 값을 모델 갱신에 쓰지 않습니다. `skip_result`를 같이 주지 않으면 결과는 평소처럼 나옵니다. 늘 이상한 값이 모델을 흐트러뜨려 다른 결과까지 나빠질 때 씁니다.<br/>둘 다 주면 둘 다 적용됩니다. |
 | `scope` | rule을 적용할 시계열을 filter list로 고릅니다. `filter_type`은 `include`(기본) 또는 `exclude`입니다. scope에 쓸 수 있는 field는 그 detector의 `by`, `over`, `partition` field뿐입니다. |
 | `conditions` | `applies_to`(`actual`, `typical`, `diff_from_typical`, `time`)를 `gt`, `gte`, `lt`, `lte`로 비교합니다. condition이 여러 개면 AND로 묶입니다. rule에는 scope나 condition이 적어도 하나는 있어야 합니다. |
-| function별 제약 | API 문서는 `lat_long`, `metric`, `rare`, `freq_rare` detector에는 `time` condition만 쓸 수 있다고 하고, rare function 문서는 condition rule을 아예 넣을 수 없다고 합니다. 두 문서의 말이 달라서, rare 계열은 scope rule로만 다루는 게 안전합니다. |
+| 함수별 제약 | [작업 생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)는 `lat_long`, `metric`, `rare`, `freq_rare`에 `time` 조건만 허용한다고 설명합니다. [rare 함수 문서](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)는 `rare`와 `freq_rare`에 조건을 추가할 수 없다고 합니다. 두 함수의 `time` 지원은 확인이 필요합니다. 여기서는 대상 범위만 지정합니다. |
 
-Kibana에서는 Anomalies 표 행의 Actions → Configure job rules에서 rule을 만들거나 고칠 수 있습니다. 선택한 이상의 actual과 typical 값이 같이 보여서 임계값을 정하기 편합니다.
+Kibana의 Anomalies 표에서 해당 행의 Actions → Configure job rules를 엽니다. 화면에 보이는 이상까지 규칙에 걸릴지 먼저 예상해 보세요.
 
 ![Edit job rule 화면. Skip result와 Skip model update 체크박스, "WHEN actual IS LESS THAN 20" condition이 보입니다.](../../../../assets/ml-ad/job-rule.jpg)
 
-### 급증을 숨겨도 다음 구간에 점수가 남습니다
+이 화면에서 선택한 결과는 실제 값(`actual`)이 101이고 평소 값(`typical`)이 1.17입니다. 입력한 조건은 실제 값이 20 미만일 때만 맞습니다. 101은 물론 정확히 20인 값도 제외 대상이 아닙니다. 이 화면은 규칙을 편집하는 예입니다. 저장하거나 다시 분석한 결과는 보여 주지 않습니다.
+
+### 예외 전후의 15분 구간 비교
 
 [15분 급증](../02-bucket-span-and-data/) 하나를 숨기면 75점 이상인 레코드는 몇 건 남을지 먼저 예상해 보세요. Elastic Cloud Hosted 9.6.0에서 합성 지연 시간 표본 4,032개를 작업마다 똑같이 넣었습니다. 15분마다 평균 지연 시간의 상승을 찾는 `high_mean` 작업 두 개 중 하나에만 평균(`actual`)이 120ms를 초과하면 [`skip_result`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)를 적용했습니다. 정확히 120ms는 조건에 들지 않습니다.
 
@@ -73,9 +74,9 @@ Kibana에서는 Anomalies 표 행의 Actions → Configure job rules에서 rule�
 | 18:30 | 55ms | 13.12 | 76.02 |
 | 18:45 | 54ms | 5.38 | 32.00 |
 
-매회 새 작업으로 두 번 실행한 [기존 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)를 다시 세어 보니 두 회차가 같았습니다. 전체 레코드는 4건에서 3건으로 줄었지만 75점 이상은 1건에서 2건으로 늘었습니다. 90점 이상은 양쪽 다 1건인데 시각은 18:00에서 18:15로 바뀌었습니다. 두 기준은 비교용입니다.
+매회 새 작업으로 두 번 실행한 [기존 결과](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96/ech-ml.json)를 다시 세어 보니 두 회차가 같았습니다. 전체 레코드는 4건에서 3건으로 줄었지만 75점 이상은 1건에서 2건으로 늘었습니다. 90점 이상은 양쪽 다 1건인데 시각은 18:00에서 18:15로 바뀌었습니다. 두 기준은 비교용입니다.
 
-다른 입력인 [로컬 h12](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-ml.json)에서는 55분간 상승했고 두 회차 모두 예외 적용 뒤 그 한 시간의 확정 레코드가 0건이었습니다. 입력 자체가 달라 지속 시간의 영향만 분리할 수 없습니다.
+다른 입력인 [로컬 h12](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96/local-ml.json)에서는 55분 동안 지연 시간이 높았습니다. 두 회차 모두 그 한 시간의 확정 레코드는 기본 작업에서 4건, 예외를 적용한 작업에서 0건이었습니다. 입력 자체가 달라 급증이 이어진 시간의 영향만 분리할 수 없습니다.
 
 점수가 바뀐 원인은 분리하지 못했습니다. 이 입력에는 호스트 구분이 없어 다른 호스트의 장애를 계속 잡는지는 알 수 없습니다. 실제 경보와 발송 건수도 측정하지 않았습니다. [핵심 판단](#key-takeaway)
 
@@ -111,13 +112,19 @@ POST _ml/anomaly_detectors/<job_id>/_update
 
 `scope`를 빼면 주문 서버에서도 평균 120ms 초과 결과가 빠집니다. 반대로 조건을 빼면 배치 서버의 작은 값까지 포함됩니다. 호스트가 influencer에만 있으면 이 규칙을 쓸 수 없습니다.
 
+### 두 서버가 동시에 느려졌을 때
+
+[별도 실험](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/editorial-103/restore-and-scope)에서는 자체 관리형 Elasticsearch 9.6.0 Trial에서 `host`별로 15분 평균 지연 시간을 분석했습니다. `batch`와 `orders`가 각각 5분마다 보낸 합성 표본 4,032개를 작업마다 똑같이 넣었습니다. 2025년 12월 14일 18:00 이상 18:15 미만(UTC)에 두 서버의 평균은 각각 203.33ms였습니다.
+
+예외가 없을 때는 두 서버의 확정 레코드가 하나씩 남았습니다. 120ms를 초과하면 `skip_result`를 적용하자 둘 다 사라졌습니다. 같은 조건에 `batch`만 포함하는 범위를 지정하니 `orders`의 레코드 하나가 남았습니다. 두 회차 모두 결과가 같았고 주문 서버의 점수는 예외가 없을 때와 같은 97.34였습니다. 실제 통지 여부는 확인하지 않았습니다.
+
 [10장의 시험](../10-operating-loop/#변경-반영-시점)에서는 열린 작업에서 규칙이나 목록을 바꾼 뒤 처리한 구간부터 결과가 빠졌습니다. 이전 결과를 비교하려면 원본을 보존하고 작업을 복제해 다시 실행하세요.
 
 ## Calendar와 scheduled event
 
 연결한 작업의 모든 detector에 같은 예외를 적용해도 되는 일회성 점검이라면 분석 전에 calendar에 등록하세요. 이미 분석한 구간은 바뀌지 않습니다. 매주 반복되는 점검은 먼저 과거 결과에서 같은 패턴을 계속 이상으로 보는지 확인하세요. 길거나 잦은 예외는 학습을 늦추거나 다른 이상을 가릴 수 있습니다.
 
-기본 설정에서는 `skip_result`와 `skip_model_update`가 모두 true입니다. 해당 구간의 개별 이상 레코드는 만들지 않고 모델 갱신도 건너뛰지만, 구간을 요약하는 bucket 결과는 0점으로 남습니다. 0점만 보고 장애가 없었다고 판단하지 마세요. iCalendar(`.ics`)에서 반복 일정을 가져오면 첫 회만 등록됩니다.
+[일정 추가 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)에서 `skip_result`와 `skip_model_update`는 기본값이 모두 `true`입니다. 개별 이상 레코드를 만들지 않고 모델 갱신을 건너뜁니다. [구간 요약](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)은 0점으로 남습니다. 이때 0점은 장애가 없었다는 증거가 아닙니다. 반복 일정을 iCalendar(`.ics`) 파일로 가져오면 첫 회만 등록됩니다.
 
 아래 시각은 예시입니다. 시험용 작업 그룹과 아직 분석하지 않은 UTC 구간으로 바꾸세요.
 
@@ -162,9 +169,9 @@ DST calendar는 데이터가 생성된 지역의 일광 절약 시간 전환에 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**배치 서버의 특정 값만 제외하려면 같은 시간대에 다른 호스트의 이상이 계속 잡히는지 확인하세요.**
+**배치 서버에만 예외를 적용하려면 같은 시간대에 주문 서버의 장애가 여전히 탐지되는지 먼저 확인하세요.**
 
-배치 서버와 지연 조건을 함께 지정해 시험하세요. 점검 시간 전체를 제외하면 주문 서버의 장애도 가릴 수 있습니다. 합성 입력에서 급증 한 건을 숨겼더니 그 한 시간에 75점 이상인 레코드는 1건에서 2건으로 늘었습니다. 건수만으로 어느 장애가 남았는지 알 수 없습니다.
+두 서버의 15분 평균이 모두 120ms를 넘은 합성 실험에서 지연 조건만으로 결과를 숨기자 두 기록이 모두 사라졌습니다. 같은 조건을 배치 서버에만 적용하니 주문 서버 기록은 남았습니다.
 
 당직자는 주문 장애 기록을 기준으로 같은 입력을 예외 적용 전후에 비교하세요. 작업·detector·호스트별로 점검 전·중·후의 확정 점수와 누락을 기록하세요. 주문 장애를 놓치면 예외를 철회하고, 원래도 탐지하지 못했다면 채택을 보류하세요. 연결된 모든 작업에서 해당 시간의 결과와 학습을 모두 건너뛰기로 했다면 기본 설정의 점검 일정을 선택하세요.
 

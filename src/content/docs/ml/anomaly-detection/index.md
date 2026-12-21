@@ -27,7 +27,7 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | 02 | [Bucket span과 데이터 준비](02-bucket-span-and-data/) | 짧은 급증이 묻혔을 때 분석 구간과 조회 지연 중 무엇부터 바꿀지 판단 |
 | 03 | [메모리와 규모](03-memory-and-scale/) | 전체 호스트 수와 구간별 최댓값으로 추정한 뒤 작업 통계와 배정 상태로 한도 변경 판단 |
 | 04 | 같은 record의 최초 점수와 현재 점수 대조, 잠정 결과 확인, detector가 여러 개인 job 읽기 | bucket / record / influencer score, score 계산 방식과 renormalization, detector가 여러 개인 job 읽기 |
-| 05 | [Noise와 예외 처리](05-noise-and-exceptions/) | 배치 서버 예외와 점검 일정을 적용하기 전후에 주문 장애 기록과 확정 점수 대조 |
+| 05 | [Noise와 예외 처리](05-noise-and-exceptions/) | 동시 급증에서 배치 서버에만 예외를 적용하고 주문 서버의 확정 레코드가 남았는지 확인하기 |
 | 06 | [운영 체크리스트](06-operations/) | 새 경보가 없을 때 원본 입력, 확정 버킷과 규칙 이력을 대조해 조사할 단계 선택 |
 | 07 | [실무 시나리오 12가지](07-scenarios/) | Elastic 제공 job으로 보는 detector 구성과 noise 처리 |
 | 08 | [실습](08-hands-on-lab/) | Kibana 샘플 데이터로 job 3개와 advanced job 1개를 만들어 비교 |

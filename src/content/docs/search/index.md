@@ -29,7 +29,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | 02 | [Query DSL](02-query-dsl/) | 어떤 문서를 반드시 포함하거나 제외할지 ID로 확인하고, `should`의 최소 일치 수와 캐시 통계 해석하기 |
 | 03 | [ES\|QL](03-esql/) | 같은 문서를 찾는지 확인한 뒤 필터 위치, 실행 계획, 집계값과 처리 시간 비교 |
 | 04 | [한국어 분석기](04-korean-analysis/) | analyzer 구조, Nori의 `decompound_mode`와 품사 필터, 기본 stoptags의 함정, 사용자 사전을 바꿀 때 재색인이 필요한 이유와 절차, 권장 구성 |
-| 05 | [Synonyms API](05-synonyms/) | 사전과 synonym의 역할 분리, search-time `synonym_graph`, Nori와 같이 쓸 때 rule이 조용히 빠지거나 색인을 다시 열지 못하는 조건, 검증 index를 거치는 변경 절차 |
+| 05 | [Synonyms API](05-synonyms/) | Nori 분석 결과와 검색어별 필수 문서를 확인하고, 동의어 세트를 복원한 뒤 빠진 규칙 찾기 |
 | 06 | [RAG 검색 계층 구성](06-retrieval-layer/) | 문서 준비, chunking 경계와 크기, EIS Jina 모델과 차원, lexical과 semantic을 합치는 rrf와 linear, reranker, 한국어 문서 실측과 진행 순서 |
 | 07 | [LLM context 조립](07-context-assembly/) | 넘길 단위와 양, 출처와 날짜, DLS로 권한을 검색 단계에서 지키기, agent tool의 권한과 재시도, 실패 단계를 가르는 기록 |
 | 08 | [모델 의존성과 교체](08-model-dependency/) | 필수 절의 순위로 모델 전환과 복귀 여부 결정 |
