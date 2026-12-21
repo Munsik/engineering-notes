@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing missing Kibana alerts from data to delivery"
 description: "Check data arrival, rule execution and connector delivery separately. Monitor missing input and failed runs so silence has a clear meaning."
-translatedFrom: ad77a4487f17423a24bf67a4e52216ff3d61c7e0
+translatedFrom: bbf7abacf28bb057b87fed1ec7c916f1ac9821c0
 sidebar:
   label: 01. Silence you can trust
   order: 1
@@ -13,7 +13,7 @@ An application emits an error, but the on-call engineer hears nothing. Can you f
 - This covers Kibana Classic Alerting. We checked the documentation for missing data, rule execution and connectors on December 21, 2026. See [02](../02-universal-alerting/) for migration to Universal Alerting, generally available in 9.6.
 - We tested synthetic input on Elastic Cloud Hosted 9.5.5 starting at 07:17:31 UTC. T+ gives elapsed minutes. Screenshots use KST.
 - Test code and results are in [`labs/detection/trustworthy-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/trustworthy-alerting).
-- We did not test Elastic Security detection rules. Check `minimum_license_required` and `enabled_in_license` for each [rule type](https://www.elastic.co/docs/api/kibana/operation/operation-getruletypes) and [connector type](https://www.elastic.co/docs/api/kibana/operation/operation-get-actions-connector-types) in your deployment. The [ECH subscription matrix](https://www.elastic.co/subscriptions/cloud) lists Index and Webhook separately.
+- We did not test Elastic Security detection rules. Check `minimum_license_required` and `enabled_in_license` for each [rule type](https://www.elastic.co/docs/api/kibana/operation/operation-getruletypes) and [connector type](https://www.elastic.co/docs/api/kibana/operation/operation-get-actions-connector-types) in your deployment. The [ECH subscription matrix](https://www.elastic.co/subscriptions/cloud) lists Index starting at Standard and Webhook starting at Gold. Check availability under your contract with the APIs above.
 - Follow-up on Kibana 9.6.0 (local) covered time to first alert with consecutive checks.
 :::
 
@@ -285,9 +285,11 @@ The two services differed by 1.080 seconds in the added delay. The rules ran at 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Use the last confirmed step to route a missing notification.**
+**If a notification is missing, start the investigation at the last step you can verify for that incident.**
 
-The test recorded 34 successful rule runs and six failed webhook executions. We cannot tell whether the failures involved six distinct notifications. Ask the ingest owner whether the event was searchable before the rule ran. Ask the rule owner to investigate a missing run. If an alert opened without a receipt, ask the notification owner to trace the dispatch. Leave delivery unconfirmed until a receipt matches the incident.
+An event you can find now may have been invisible when the rule ran. Have the ingest owner compare the time it became searchable with the actual check time. If the run is missing, ask the rule owner to investigate. If the alert opened but there’s no receipt, ask the notification owner to trace the dispatch.
+
+The test recorded 34 successful rule runs and six failed webhook attempts. We don’t know whether any attempts were retries, so the number of missing notifications is unknown. Confirm delivery only when a receipt matches the incident.
 
 </aside>
 
