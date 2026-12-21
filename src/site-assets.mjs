@@ -34,20 +34,6 @@ const lab = (id, group, path, articles, title, description, mode = recorded) => 
 
 const items = [
   lab(
-    'myths',
-    search,
-    'myths/',
-    [retrieval, metrics],
-    koEn(
-      '검색 통념 15가지, 먼저 판단하고 실측으로 확인하기',
-      'Fifteen search myths: call it, then check the data',
-    ),
-    koEn(
-      '재정렬 후보 수, 하이브리드 결합, int8 벡터, kNN 필터, 한국어 RAG에 대해 자주 듣는 말을 고르고 맞다·아니다·조건에 따라 다르다 중 하나를 먼저 고르세요. 판정마다 조건을 바꿔 볼 수 있는 실측 차트와 원래 실험 링크가 있습니다.',
-      'Pick a claim about reranking depth, hybrid fusion, int8 vectors, kNN filters or Korean RAG and call it true, false or it depends. Each verdict comes with a recorded chart you can switch and a link to the original lab.',
-    ),
-  ),
-  lab(
     'hybrid-search',
     search,
     'retrieval/?id=800',
@@ -59,6 +45,20 @@ const items = [
     koEn(
       'SciFact 800번 질문에서 벡터 검색 2위였던 논문이 두 결과를 합치자 20위로 밀렸습니다. 재정렬하면 몇 위가 될까요?',
       'For SciFact query 800, a paper ranked second in vector search and twentieth in hybrid search. See where it lands after reranking.',
+    ),
+  ),
+  lab(
+    'myths',
+    search,
+    'myths/',
+    [retrieval, metrics],
+    koEn(
+      '검색 통념 15가지, 먼저 판단하고 실측으로 확인하기',
+      'Fifteen search myths: call it, then check the data',
+    ),
+    koEn(
+      '재정렬 후보 수, 하이브리드 결합, int8 벡터, kNN 필터, 한국어 RAG에 대해 자주 듣는 말을 고르고 맞다·아니다·조건에 따라 다르다 중 하나를 먼저 고르세요. 판정마다 조건을 바꿔 볼 수 있는 실측 차트와 원래 실험 링크가 있습니다.',
+      'Pick a claim about reranking depth, hybrid fusion, int8 vectors, kNN filters or Korean RAG and call it true, false or it depends. Each verdict comes with a recorded chart you can switch and a link to the original lab.',
     ),
   ),
   lab(
