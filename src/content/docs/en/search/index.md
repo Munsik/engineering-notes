@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, trace agents and evaluate retrieval, context and answers.
-translatedFrom: 216afbde3bc37351d1432b83e1af8e04d63a650b
+translatedFrom: 49fae0640c8e49cc44a0deca45b1dfe7140dcb19
 sidebar:
   label: Overview
   order: 0
@@ -51,9 +51,9 @@ Does the faster query still find the documents you need? Start with one question
 | Does the default analyzer work for Korean? | The standard analyzer follows Unicode word boundaries. It splits 도시,교통 at the comma but keeps the particle attached in 도시를. | [04](04-korean-analysis/#one-sentence-five-ways) |
 | A search for "정상 종료" (normal shutdown) returns "비정상 종료" (abnormal shutdown) | Nori's default part-of-speech filter removes the prefix "비" (non-). Add the word to the user dictionary or adjust stoptags. | [04](04-korean-analysis/#the-part-of-speech-filter-and-default-stoptags) |
 | Does a new user dictionary word apply right away? | The index has to be closed and reopened, and existing documents have to be reindexed. Until then, searches can find less than before. | [04](04-korean-analysis/#what-happens-when-the-user-dictionary-changes) |
-| Do I have to reindex every time synonyms change? | Not if you manage search-time synonyms with the Synonyms API. Changes apply right away. | [05](05-synonyms/#changes-without-reindexing) |
+| Do I have to reindex every time synonyms change? | Changing search-time rules alone requires no reindexing. Check analyzer reloads and the request cache, then test both old and new terms against the same document. | [05](05-synonyms/#changes-without-reindexing) |
 | I added a synonym and it does not apply | With Nori `mixed` and `lenient: true`, a compound can cause a synonym rule to be skipped. Check the generated tokens. | [05](05-synonyms/#when-rules-drop-out-with-nori) |
-| After adding a synonym rule and restarting, the index is RED | With `lenient: false`, a rule the analyzer cannot handle was saved in the set. Filter rules through a validation index before they go into the production set. | [05](05-synonyms/#the-time-bomb-in-lenient-false) |
+| The index is RED after adding a rule and reopening the index | With `lenient: false`, check for invalid rules in the stored set and inspect allocation failures. Filter rules through a validation index before they go into the production set. | [05](05-synonyms/#the-time-bomb-in-lenient-false) |
 | What happens to chunks when I put Korean documents in semantic_text? | With the default (250 words), a short document becomes a single chunk. If there is heading structure, use `recursive` markdown or pre-split by section. | [06](06-retrieval-layer/#chunking) |
 | rrf or linear for hybrid? | rrf without a query set, linear to compare weights once you have one. With a reranker, the difference between them almost disappeared. | [06](06-retrieval-layer/#hybrid-how-to-combine-lexical-and-semantic) |
 | Raising the reranker window gives an error | The reranker's `rank_window_size` cannot exceed the sub-retriever's. Raise both. | [06](06-retrieval-layer/#rerank) |
