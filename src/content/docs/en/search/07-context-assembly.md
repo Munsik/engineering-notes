@@ -1,7 +1,7 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: ba7175780552c61e0027f5f84ddb80940ef5c76e
+translatedFrom: 07e6cef7b27de19a3e7aad6aa5ab54160c45fce9
 sidebar:
   label: 07. LLM context assembly
   order: 7
@@ -246,7 +246,7 @@ In both environments, three sections matched throughout. The exception was missi
 
 **When an answer omits an exception, first check whether the actual prompt included the clause.**
 
-Retrieving the right manual can still leave the model with only the deadline and a general note. If the clause was missing, the search owner should retrieve it from the same version under the user’s permissions and include it in the next prompt. If the exception was in the actual prompt, inspect generation and citations. Withhold a decision on the extension if access or evidence is missing.
+Retrieving the right manual can still leave the model with only the deadline and a general note. The search owner should compare the retrieved passages with the actual prompt. If the search returned the clause but the prompt dropped it, check the token budget and passage order. If retrieval missed it, look it up in the same version using the user’s permissions. If the exception was in the actual prompt, inspect generation and citations. Withhold a decision on the extension if access or evidence is missing.
 
 </aside>
 
