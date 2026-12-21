@@ -1,7 +1,7 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Consider rules and filter lists for recurring exceptions and calendars for scheduled maintenance. Check the effects on results and model updates separately."
-translatedFrom: 4dd4fd9f45f9c9f13b7f24724033ead92a26dabf
+translatedFrom: 7fa796831548779cb8578cc118fee792ee69f0e6
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -159,11 +159,11 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If the order server must stay under observation, test a rule that matches both the batch host and the latency condition.**
+**To exclude one value on the batch host, check that anomalies on other hosts still surface during the same interval.**
 
-In the synthetic test, the spike disappeared but records scoring at least 75 rose from one to two. Check the incident log against the baseline job for the same interval. Replay identical inputs separately with the rule and with a default calendar event. Record final scores and misses by job, detector and host before, during and after maintenance.
+Test a rule matching both the batch host and the latency condition. Excluding the entire window could hide an incident on the order server. In the synthetic test, suppressing one spike left two records scoring at least 75 that hour, up from one. Counts alone cannot tell you which incident the job caught.
 
-Check that the order incident in the same interval still appears. Withdraw the exception if it disappears. If the baseline missed it too, defer the change. Choose the calendar if all linked jobs should skip both anomaly records and learning throughout the window.
+As the on-call engineer, replay the same input with and without the exception and compare both runs against the order incident log. Record final scores and misses by job, detector and host before, during and after maintenance. Withdraw the exception if it hides the incident. If the baseline missed it too, defer the change. Choose a default calendar event if all linked jobs should skip both anomaly records and learning throughout that window.
 
 </aside>
 

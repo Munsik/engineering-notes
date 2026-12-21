@@ -1,7 +1,7 @@
 ---
 title: "Five Elasticsearch upgrade checks from 9.5.7 to 9.6.0"
 description: "The six deprecation categories checked on 9.5.7 had no warnings. Check TSDS lifecycle settings, lookup indices, pipeline size and dense_vector retrieval before moving to 9.6.0."
-translatedFrom: 4dd4fd9f45f9c9f13b7f24724033ead92a26dabf
+translatedFrom: 7fa796831548779cb8578cc118fee792ee69f0e6
 sidebar:
   label: 11. 9.6 upgrade
   order: 11
@@ -172,9 +172,11 @@ In a [separate test](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold the 9.6.0 cutover if an existing pipeline responds but redeployment fails.**
+**Defer the 9.6.0 cutover if the client cannot read the new response or you cannot redeploy a pipeline, even when deprecation checks are clear.**
 
-The `notes-big` simulation returned `msg: ok`, yet PUT returned 400 in both runs. If the client cannot read the new response, defer cutover even with a clean deprecation report. Have the release engineer replay the deployment body in staging and record the PUT response and processed fields. Reconsider cutover once a smaller definition passes registration and output checks and the affected retention jobs and vector clients meet their requirements.
+The six categories checked on 9.5.7 were empty. On 9.6.0, simulating `notes-big` returned the input `msg: ok`, but putting the same definition back returned HTTP 400 in both runs.
+
+Have the release engineer replay the deployment body in staging and record the PUT response and processed fields. Reconsider cutover once registration and output checks pass and the affected retention jobs and vector clients meet their requirements.
 
 </aside>
 
