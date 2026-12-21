@@ -1,7 +1,7 @@
 ---
 title: "Korean search in Elasticsearch with Nori and user dictionaries"
 description: "Use _analyze to inspect compounds and prefixes. After an index-time dictionary change, reindex existing documents to replace their stored tokens."
-translatedFrom: a69b793de6fe31ccc7b8b37a601d0c5bd904597f
+translatedFrom: 47e2938e59015d538eb3eb817d1ace14767894e8
 sidebar:
   label: 04. Korean analyzer
   order: 4
@@ -395,11 +395,9 @@ For 가곡역, the Nori tokenizer alone emitted 가곡역 in `none` mode, 가곡
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If only new documents match after a dictionary change, start with a missing document ID. Compare the tokens indexed for that document with the tokens the query produces now.**
+**Before deciding to reindex, compare the tokens for the same compound at index time and search time.**
 
-In experiment D, the old document stopped matching when the analyzer switched from `오픈` and `서치` to `오픈서치`. If the dictionary change leaves older documents without a token the query needs, reindex them with the new dictionary. If the original analysis is unknown, leave the cause open. If the tokens already match, hold off on reindexing and check the query filters.
-
-After reindexing, rerun the same `match_phrase` query. If the new index still fails to return that ID, keep the alias on the old index.
+For a missing ID, check the stored terms against the current query analysis. In our test, a query for the single term `도시교통` missed a document indexed as `도시` and `교통`. Reindex with the new dictionary if that mismatch caused the miss. If the terms match, check the filters first. Without a record of the original terms, leave the cause open. Keep the old alias until the same phrase query returns the ID again.
 
 </aside>
 
