@@ -1,0 +1,30 @@
+source_id	method	digest	detail	url
+995	github-tree	4000d184c1b95308a9a4745b9ce2d5059cfaa3fe	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/data/mappings-and-fields
+566	sha256	639257f43017ce49b05ad96bf3b9495632e6898cffdf99fc002ef09defc58d65	34525 characters	https://www.elastic.co/subscriptions
+384	sha256	f2b466cff92f59d63dd1aa1f8e1af10eb7ab7b0d8a2e4cdf0be846dd869b0d52	9179 characters	https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit
+211	sha256	59e5df6dcd8eea091a150fa265200187c9fc9f4e4043bd4d3ffee483c030874a	21055 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards
+549	sha256	56de3c747dd4b4a8b418554a139984b8524dab8f75737372e85e029a2d9a1ce1	7507 characters	https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion
+57	sha256	2c00a5b6533fceba3f5c7a7669a7f8d8e150f97d812ff8f5b2da69741f4a7a23	60024 characters	https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/index/IndexService.java
+794	github-blob	7280ee3bed2703efc7633c50d19d907df153398a	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/results/exp_a_field_count.json
+795	github-blob	0eafd9e632604dedddb969045e36fb0ea91268bb	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/results/exp_c_uuid_keys.json
+1439	github-blob	27bd7a1eb6637e7b211121c9d1fca99f145f2bed	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/results/exp_b_field_limit.json
+327	sha256	00bf3c813ded26b844a3f7f57340fa7fba1b4e58bbb9537190888f2f41a519d4	36319 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store
+330	sha256	f4ec0e60504bd0d600b1cbcb95fb685f1d3960989ba044d80c3ed48ca17e9857	9270 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure
+395	sha256	c574604e96bc3ddf2de67d77f72ff516e36f8cedd03514820e4de9eba29d54f3	11951 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field
+1440	github-blob	53fe127fa75f5433ed71d543810b671581d14927	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/run.py
+391	sha256	4a091bbb005128fd561f25b9d7f634920797841fc623c0cf4aeecc20ad0fa2e0	16223 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/flattened
+1441	sha256	014368146c71bef1479d38f841e8d33767279b1959e867c74113a25b403a3b82	2354 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/array
+1442	github-blob	8cda1af21d1c38a5e7c44644350474cb09c9e51a	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/mappings-and-fields/results/exp_d_subobjects.json
+403	sha256	7d3da8884e5f0dc791c351c96711d6a7ae3df1a649b6266c267ec9404610611f	5285 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/subobjects
+1443	sha256	072859bf980f1a7114942181424d57bf9b70f15bb6ac43350eeeeb9e4029576a	2972 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dynamic
+337	sha256	9932c15ef812a15c9cacc654ef6788df58ba78f4e131df5bfa0475507d36baae	12281 characters	https://www.elastic.co/docs/manage-data/data-store/templates
+426	sha256	fab0520922ead43b494c9e375af7b567ad84936476bb7a15f2f7f57f5038180b	11128 characters	https://www.elastic.co/docs/reference/fleet/data-streams
+1220	sha256	95474ea1c7ae9fa3cea2eb52a9574436ab9a4db8e8990c0dadbf098afd7c034f	217345 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-index-template
+1119	sha256	4d0221e42abb9d860c5ba2f13c012b2c4a3a1c219366ab9665bb14ba935a30db	4199 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps
+1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
+907	github-blob	8ef1384606264f1deda17f7b9e3e78ae21f41c03	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/mapping.json
+918	github-blob	7e10a488f07c71db99ce42ff1992f5b990a7e014	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/pilot-dataenv.json
+1444	github-tree	132616cce675069f089c3119de742cc743cc8c48	313d9851bc8b56ac38c3492eb34ae4cd3abbce5a	https://github.com/Munsik/engineering-notes/tree/313d9851bc8b56ac38c3492eb34ae4cd3abbce5a/labs/editorial-103/keep-matches
+957	github-tree	1dc7cebcf5be4dbc0467f56b0dae68d3660894c4	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103
+970	github-tree	6de60babdc392a47f63b9a9923aa3a70fc9a490b	467ce033e1b897274413319211a114fd6ede762d	https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries
+393	sha256	c931703949d1e46da38ad980e1387491e46c6b77754575a025361ed49af65fdd	1603 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field

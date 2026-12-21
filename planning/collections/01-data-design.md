@@ -295,3 +295,13 @@
 - [x] 측정 스크립트와 재시작 시나리오 작성, 실행
 - [x] repository 운영 규칙을 공식 문구 기준으로 정리
 - [x] 초안 작성 → [공통 체크리스트](../ARTICLE-CHECKLIST.md)
+
+## 1-6. 한도를 넘은 로그를 다시 받을 것인가
+
+2026-12-21 [기존 글 개정 검토](../reviews/evidence-103/batch-fields-review.md). 기존 05까지의 계획에 빠진 범위를 소급해 적었다. 처음 작성할 때의 계획은 확인하지 못했다.
+
+수집 운영자는 보존 기한 안에 원문을 다시 얻을 수 있는지 05에서 확인한다. 201이 가리키는 저장소는 어디인가? 한도만 높이면 과거 ID도 필수 키로 찾을 수 있는가? 새 키가 계속 생기는 입력은 어떻게 바꿀까? 03의 원문 재구성이나 04의 샤드 수를 이 결과로 정하지 않는다. 필수 키와 과거·신규 ID별 일치 여부, 실패 원인, 재처리 범위를 남긴다. 07의 시계열 차원 선택은 별도로 검토한다.
+
+- [한도 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)의 매퍼 수와 [실패 저장소](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)의 응답을 구별한다. [logsdb](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)의 원문 보존 방식과 [구독표](https://www.elastic.co/subscriptions)를 대조한다.
+- [x] [기존 결과](../../labs/data/mappings-and-fields/results/)의 키 표본, [새 실험](../../labs/editorial-103/keep-matches/)의 한도 변경과 같은 ID 재처리를 구별한다.
+- [ ] 대량 입력의 항목별 실패와 마지막 키의 누락 원인을 확인한다. 단일 노드의 시간을 운영 권고치로 쓰지 않는다.

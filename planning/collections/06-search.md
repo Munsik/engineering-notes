@@ -14,6 +14,8 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ## 6-1에서 6-5. 검색 효율화 (발행)
 
+2026-12-21 [05 개정 검토](../reviews/evidence-103/batch-syn-review.md). 검색 운영자는 04에서 토큰을 확인한 뒤 규칙을 바꾸고 기존 질의를 유지할 수 있을까? 세트 저장 성공과 분석기 갱신 성공을 어떻게 가를까? 캐시를 우회해도 결과가 빠지면 무엇을 복원할까? [세트 교체](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym)와 [한 규칙 갱신](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym-rule)을 대조하고 [갱신 응답과 요청 캐시](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-reload-search-analyzers)를 확인한다. [기존·신규 표현](../../labs/editorial-103/keep-matches/)과 [한국어 후보 삭제](../../labs/editorial-103/rule-check/) 후 질의별 기대 ID, 제외할 ID와 복구 결과를 남긴다. 캐시가 남은 내부 원인과 06의 검색 방식 선택은 이 실험으로 정하지 않는다.
+
 2026-12-21 [04 재심](../reviews/evidence-103/batch-nori-review.md). 누락 ID의 색인 당시 기록을 무엇으로 확인할까? 단어를 저장하지 않은 필드라면 현재 분석만으로 원인을 확정하지 않는다.
 
 2026-12-21 [한국어 분석 재검토](../reviews/evidence-103/batch-nori-review.md). 03에서 정한 기대 문서와 실제 ID를 대조한다. 04에서는 색인과 검색에 남은 토큰으로 사전 변경 후 재색인 여부를 판단한다. 같은 대상을 다른 말로 찾는 문제는 05로 넘긴다.

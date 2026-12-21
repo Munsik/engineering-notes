@@ -304,3 +304,10 @@ search/04-korean-analysis.md	C06,C08,C13,C21,C42,C43,C44,C45	P	batch-nori-review
 search/04-korean-analysis.md	C26	P	batch-nori-review.md · 첫 단답은 한영 모두 N, 재심 후 영어 단답은 여전히 N이고 설명은 Y였다. 재색인 전에 토큰을 비교할지 재심한다.
 ingest/02-where-to-parse.md	C07	E	batch-parse-review.md · 9.6.0 통합 패키지 단건·일괄 실행의 활성 Enterprise 검사와 공식 구독 제한을 확인했다. 별도 Agent 실행 파일, 실제 계약·롤백 성공으로 확대하지 않는다.
 search/04-korean-analysis.md	C26	P	batch-nori-review.md · 첫 판단과 재심, 추가 대조에서도 모델별 단답과 설명이 달랐다. 예·아니요·미확인 질문에 단답이 모두 N이라 독해 성공으로 판정할 수 없다.
+data/06-mappings-and-fields.md	C05	E	batch-fields-review.md · 1-6의 한도 계산, 실패 저장소와 logsdb 원문 조건을 공식 문서와 대조했다. 201만으로 복구 대상을 정하지 않는다.
+data/06-mappings-and-fields.md	C07	E	batch-fields-review.md · 자체 관리형 구독표에서 로그용 logsdb와 synthetic _source를 분리했다. Basic과 Enterprise 표기를 실제 계약 판정에 쓰지 않는다.
+data/06-mappings-and-fields.md	C27	E	batch-fields-review.md · 합성 UUID의 첫 키와 마지막 키 조회, 한도만 올린 상태와 재처리를 구분했다. 표에서 선택지를 비교하고 첫 조치는 입력 점검으로 좁혔다.
+data/06-mappings-and-fields.md	C26	P	batch-fields-review.md · 두 차례의 단답에서 영어 입력 우선 질문에 N이 나왔다. 설명형과 자유 응답도 함께 기록하고 재심한다.
+search/05-synonyms.md	C05	E	batch-syn-review.md · 6-5의 세트 교체, 단일 규칙, reload와 요청 캐시 안내를 대조했다. 캐시 내부 원인은 미확인이다.
+search/05-synonyms.md	C07	E	batch-syn-review.md · 자체 관리형 구독표의 동의어 관리와 동적 갱신을 Basic에서 확인하고 API 권한과 ECH 계약을 구분했다.
+search/05-synonyms.md	C26	P	batch-syn-review.md · 두 차례의 한국어 단답에서 기존 검색 실패를 무시해도 된다고 답했다. 설명형과 불일치해 재심한다.

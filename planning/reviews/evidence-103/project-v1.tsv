@@ -21,3 +21,5 @@ ml/anomaly-detection/01-job-design.md	796299da670083aaa00343d7e603bbabb152ed1781
 ml/anomaly-detection/11-many-jobs.md	a15cf146958c1cbc3299f90933a0f15a46eb9963651c3b655928fd579fcf8d83	5ec795ebb9640b362bd85e909d55e5b5b250c44cb3b6bd24865631e136619dd7	batch-capacity-review.md	P	E	E	P	P	E	P	P	P	E	P
 ingest/02-where-to-parse.md	233f4d95976a2119399606a40d9b45c8e619998a5763b6d945011bcfd5c56438	a075192e45416a0229389f14340f249a35955b1c46822fe9e6ad0e6f23436c2e	batch-parse-review.md	E	E	E	P	P	E	P	P	E	E	P
 search/04-korean-analysis.md	90d58ab8764fa2e120a18c91e1360ce57f0594406a39882edf908080a9ca7e26	b02a2a789e4996beb69b8a538fe98e4b8acc67e4f2761e41e3b0eb7bfd016abd	batch-nori-review.md	E	E	E	P	P	E	P	P	P	E	P
+data/06-mappings-and-fields.md	52144925a413ba69080e3bc81d9eea7b9cffb25fd2ec3e739ba4b3ad6f4cfe87	c4267d02a678bc6541586fbf4ef45aaff9fbc8f34e8007224ab8487b5ea64368	batch-fields-review.md	E	E	P	P	P	E	P	P	P	E	P
+search/05-synonyms.md	5af89a99f088f5632a07119cf537f4601e3882a9ace82aac6cd823875381674f	d6d30911f6da21eb9167593dbc1b66c08c9fa5e5860e318c099c1aee999e9076	batch-syn-review.md	E	E	P	P	P	E	P	P	P	E	P
