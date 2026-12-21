@@ -1,7 +1,7 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: 106d340a09e0ff94c15c54ad15de5d4637c33612
+translatedFrom: ba7175780552c61e0027f5f84ddb80940ef5c76e
 sidebar:
   label: 07. LLM context assembly
   order: 7
@@ -244,9 +244,9 @@ In both environments, three sections matched throughout. The exception was missi
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If an answer omits an exception, the search owner should first check whether the model received the exception clause.**
+**When an answer omits an exception, first check whether the actual prompt included the clause.**
 
-If the input contained only the deadline and a general note, retrieve the exception from the same version and include it if the user has access. If the clause was already in the input, inspect generation and citations. Withhold a decision on the extension if access or evidence is missing.
+Retrieving the right manual can still leave the model with only the deadline and a general note. If the clause was missing, the search owner should retrieve it from the same version under the user’s permissions and include it in the next prompt. If the exception was in the actual prompt, inspect generation and citations. Withhold a decision on the extension if access or evidence is missing.
 
 </aside>
 

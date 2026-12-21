@@ -1,7 +1,7 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Check whether the source retries and where you need transformation or buffering. Use those constraints to compare direct delivery with Logstash and Kafka paths."
-translatedFrom: 106d340a09e0ff94c15c54ad15de5d4637c33612
+translatedFrom: ba7175780552c61e0027f5f84ddb80940ef5c76e
 sidebar:
   label: 01. Choosing a collector
   order: 1
@@ -49,7 +49,7 @@ Use [Elastic’s ingest architectures](https://www.elastic.co/docs/manage-data/i
 
 To send security logs and general logs to separate clusters, check [integration-level outputs in Fleet](https://www.elastic.co/docs/reference/fleet/integration-level-outputs). The [self-managed subscription table](https://www.elastic.co/subscriptions) lists this feature under Enterprise. Destination clusters must have the same subscription level. This setting selects one output per integration policy. To send a copy of each event to both destinations, consider multiple Logstash outputs.
 
-When using the [Agent Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), preserve the fields the integration’s ingest pipeline needs. Self-managed deployments need Platinum or Enterprise for [centralized Logstash pipeline management](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management) in Kibana.
+When using the [Agent Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), preserve the fields the integration’s ingest pipeline needs. The self-managed table lists Platinum and Enterprise for [centralized Logstash pipeline management](https://www.elastic.co/docs/reference/logstash/logstash-centralized-pipeline-management) in Kibana. It also lists the discontinued Gold tier, so check any existing agreement.
 
 ## Recommended paths per data source
 
@@ -123,9 +123,9 @@ Both environments returned a and b, then a and a, then a and b again. The count 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**A downstream buffer cannot recover an event that never reached it.**
+**Recovery of an event lost at the sender requires the original or a copy you can replay.**
 
-Before deleting the source, the ingestion operator should compare sent and stored sequence IDs for the same interval. Two copies of a can hide a missing b. Replay b from the source and resolve both discrepancies before marking collection complete. If no copy survives, record the loss and reconsider where to buffer events.
+An intermediate buffer can store only what reaches it. If it received a twice and never received b, more buffer space cannot bring b back. The ingestion operator should compare sent and stored sequence IDs for the same interval. Replay b and resolve the duplicate a before marking collection complete. If no copy survives, record the loss and revisit source retention and buffer placement.
 
 </aside>
 
