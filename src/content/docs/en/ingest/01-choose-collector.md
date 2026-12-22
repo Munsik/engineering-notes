@@ -1,7 +1,7 @@
 ---
 title: "Choosing Elastic Agent, Logstash and Kafka for log ingestion"
 description: "Which events can you recover if a log file disappears during an outage? Compare direct delivery from Elastic Agent, Logstash queues and Kafka using sender records and replay options."
-translatedFrom: ca61b19737dfafb659e95aac2a48ab8a8516450c
+translatedFrom: 0e32e4a77a433c569ee4620153a9a894bf657059
 sidebar:
   label: 01. Choosing a collector
   order: 1
@@ -135,6 +135,10 @@ In production, get the sender’s list for the same interval first. If no record
 At the end of the collection path, the [Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) reports item results in submission order. In [a synthetic test sent directly to Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/e7320d60df96327346a7ef111ca4080bf46b5932/labs/editorial-103/source-and-retry), the expected quantities for business keys a and b were 1 and 2. Elasticsearch generated the document IDs. We sent `bad` for b’s integer quantity. The request returned HTTP 200 with `errors` set to `true`. The item statuses were 201 for a and 400 for b. After correcting b’s quantity to 2, should you resend both?
 
 In both runs, resending the batch left two copies of a and one of b. Retrying b alone left one of each. Keep each item result with its input. If you lost the response, reconcile the stored business keys and values before deciding what to retry. This test did not exercise automatic retries by a collector.
+
+If you assign document IDs, can you discard the source after a conflict?
+
+[In two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions), we sent three single-item Bulk API `create` requests to the same regular index using default routing. Each used ID `b`, with quantities of 1, 1 and 2 in order. All three HTTP responses were 200. The item statuses were 201, 409 and 409. A GET after each write attempt returned a quantity of 1. Only the last conflict involved a different quantity. Keep the source after a 409. Compare the sender’s record with the stored value and verify which is correct before making a correction.
 
 [Key takeaway](#key-takeaway)
 

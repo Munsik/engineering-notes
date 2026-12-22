@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch bool queries and minimum_should_match defaults"
 description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
-translatedFrom: da0ebf465e44e909a7f3e260445e85519b78ce2f
+translatedFrom: 0e32e4a77a433c569ee4620153a9a894bf657059
 sidebar:
   label: 02. Query DSL
   order: 2
@@ -438,6 +438,10 @@ If at most one of five clauses can be missing, which value should you use? Under
 Each request has a payment attempt and a cart attempt in a `nested` array. Request a returned 503 for payment and 200 for the cart. Request b returned 200 for payment and 503 for the cart. Both attempts in c returned 200. Which requests pass if an outer `bool.filter` requires two separate [`nested` queries](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-nested-query), one for payment and one for 503?
 
 [Both runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/307b7ae28c110a10a0292dbf62b3c0e5ff2a3859/labs/editorial-103/pairs-and-values) returned a and b. Each query can match a different attempt and still return the same parent request. To find payments that returned 503, require both conditions inside one `nested` query. Only a remained. Splitting the queries again brought b back.
+
+Now exclude any request with a recorded 503, regardless of service. Add d with an empty array of attempts and e with one payment attempt but no status code. Where should `must_not` go?
+
+[In two separate runs](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions), excluding 503 inside `nested` kept a, b, c and e. Both a and b have an attempt with status 200, and the attempt in e doesn’t match 503 either. Putting the entire `nested` query for 503 in the outer `bool.must_not` kept c, d and e. Mark d and e as unknown because d has no attempts and e lacks a status. We required at least one attempt with an indexed status in the outer `bool.filter` and excluded requests with any 503 or any missing status. Only c remained. That still doesn’t tell us whether the payment succeeded.
 
 [Key takeaway](#key-takeaway)
 
