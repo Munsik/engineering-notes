@@ -1,7 +1,7 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and the results of identical searches and aggregations."
-translatedFrom: c57e616e19cb4e9f8629efc9a29a21fe3fcf3c37
+translatedFrom: f993d1c8b39e55a2308f36b020df2275c43a7d42
 sidebar:
   label: 10. Data migration
   order: 10
@@ -158,6 +158,8 @@ We also copied A alone into a regular data stream. Retrying with the same ID pro
 [Use these results to decide on cutover](#key-takeaway)
 
 ## Cutover order
+
+**Check the change log before deleting a transaction missing from a query.** In [two trials on self-managed Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/5887aeb18e2809af14e3e919a5596d9f726f864f/labs/editorial-103/bulk-and-deletes), we copied transactions A and C for January 1, 2026 (UTC) between regular indices in the same cluster. In one case we deleted C at the source. In the other we corrected its date to January 2. Rerunning `_reindex` for January 1 updated only A and deleted nothing in either case. Both destinations still held A and C. Only after confirming the source deletion did we remove C at that destination and verify that both sides held only A. If the date changed, reconcile C under its new date before switching reads.
 
 ```mermaid
 flowchart TB

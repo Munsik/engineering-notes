@@ -1,7 +1,7 @@
 ---
 title: "Sizing Elasticsearch shards and bulk requests"
 description: "Estimate the primary count from volume and target shard size. Benchmark increasing bulk sizes with real documents and check for uneven writes across shards."
-translatedFrom: a0630de0d24d3c713fb7eb4d32c6c3457c8fcafe
+translatedFrom: f993d1c8b39e55a2308f36b020df2275c43a7d42
 sidebar:
   label: 04. Shards and bulk
   order: 4
@@ -177,7 +177,11 @@ Related defaults:
 | Maximum HTTP request size | `http.max_content_length` defaults to 100 MB | [Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) |
 | Indexing pressure | `indexing_pressure.memory.limit` defaults to 10% of heap. At the limit, the node rejects new coordinating and primary operations. Replica operations have a threshold of 1.5 times that limit. | [Indexing pressure](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/indexing-pressure-settings) |
 
-Inspect `errors` and each item’s status in the [bulk response](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk). If only some items returned 429, retry just those items with [randomized exponential backoff](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed). As you increase concurrency, check for queues and rejections on the nodes handling the busiest shards.
+Even with HTTP 200, `errors: true` in the [bulk response](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) means at least one operation failed. The `items` array follows the order of the submitted operations. Suppose you send three `create` operations for A, B, and C to the same index and only the second returns [409](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create). A document with B’s ID already exists. The status tells you nothing about whether its contents match. Compare the stored document with the original event for B before treating it as a duplicate or an ID collision.
+
+In [two runs on self-managed Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/5887aeb18e2809af14e3e919a5596d9f726f864f/labs/editorial-103/bulk-and-deletes), we sent amounts of 10, 20, and 30 for A, B, and C to a regular index with default routing. Only B’s existing amount varied, either 20 or 90. Both cases returned HTTP 200 with item statuses of 201, 409, and 201 and left three documents in the index. B still held 20 in one case and 90 in the other. If the amounts differ, pause retries for B and check the original transaction ID.
+
+If only some items returned 429, retry just those items with [randomized exponential backoff](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed). As you increase concurrency, check for queues and rejections on the nodes handling the busiest shards.
 
 ## Multi-tenant design
 
