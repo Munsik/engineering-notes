@@ -429,3 +429,5 @@ data/04-shards-and-bulk.md	C07	E	batch-bulk-review.md · 자체 관리형과 Hos
 change/08-major-upgrade.md	C07	E	batch-upgrade-review.md · 자체 관리형의 복원·아카이브·원격 검색·복제·보고서·유지보수 구독과 권한을 대조했다. 과거 전역 상태 제외와 실제 라이선스 복원은 구분했다.
 ingest/04-syslog-udp.md	C26	E	batch-packet-review.md · 송신 기록 없이 전체 유실률 보고를 보류할 조건과 12,294건의 한계를 한영 요점에 명시했다. 기존 질문의 양쪽 단답과 설명이 모두 N이며 자유 응답도 송신 기록을 요구했다.
 detection/03-silencing.md	C45	E	batch-detection-review.md · 생성 시각 추정을 지우고 ECH 기록의 요청과 만료, 점검 시각과 기준 시각, 로컬 2/4의 동작 분모, 합성 이력의 3개 후보와 중지 1개를 구분했다. ECH 개별 원본과 동등 반복은 미확인이다.
+data/03-storage-footprint.md	C26	P	batch-footprint-review.md · 배열 복원과 최상위 키 접근을 나눴다. 앱이 깨질 때 전환 보류 질문의 영어 단답은 N, 설명형은 Y여서 C26을 유지한다.
+ingest/06-flow-dashboard.md	C26	P	batch-flow-review.md · 송신 성공을 먼저 볼 조건을 명시했다. 입력과 처리량 동반 하락 질문에서 영어 단답 N과 설명형 Y가 달라 C26을 유지한다.

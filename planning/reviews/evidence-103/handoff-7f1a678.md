@@ -52,3 +52,7 @@
 ### 2026-12-22 · 수집 04 요점 재시험
 
 [한국어 및 번역 기준](https://github.com/Munsik/engineering-notes/commit/42162f0f6ea9bfa4636bb4318099f18a69f0d527) · [영어](https://github.com/Munsik/engineering-notes/commit/be7439894c9a97ef3e2b03400671021708135425). [수집 04](batch-packet-review.md)의 C26을 다시 확인해 인계 14편의 공통 미결이 112→111건이다. 반영 14편, 부분 반영·보류·대기 각 0편이다. 탐지 03은 이 인계에 포함하지 않는다. [직전 기록](pr100-history-1ab09a9.md)
+
+### 2026-12-22 · e45fc9e 이후
+
+[한국어와 번역 기준](https://github.com/Munsik/engineering-notes/commit/0a45057f33556af1f1152f4cc6c9141194e8f1a6) · [영어](https://github.com/Munsik/engineering-notes/commit/6973b47ed8ef9858d9cfabf9d907c0c193a6541b). [데이터 설계 03](batch-footprint-review.md)의 키 조회와 [수집 06](batch-flow-review.md)의 송신량 사례를 보완했다. 두 C26은 미결이다. 기존 14편의 제안 반영과 공통 미결 111건은 변동이 없다.

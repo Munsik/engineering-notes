@@ -42,6 +42,8 @@
 상태: `발행` (2026-11-26)
 파일: `data/03-storage-footprint.md`, `labs/data/storage-footprint/`
 
+2026-12-22 개정. 배열 순서를 유지해도 최상위 키를 그대로 찾을 수 있는가? 기존 압축 설정과 앱의 실제 출력으로 [전환 여부를 다시 검토](../reviews/evidence-103/batch-footprint-review.md)한다.
+
 - 실측(로컬 9.5.5 단일 노드, trial): 5개 설정 x 4개 데이터셋(1천만 건 대신 10만에서 30만 건) x 2회, `_disk_usage`, `_source` 차이
 - 소스로 확인한 것: 라이선스 fallback(`LogsdbIndexModeSettingsProvider.java`, `LogsdbLicenseService.java`), template으로 줄 때만 `host.name` 정렬
 - 남은 확인: 운영 하드웨어에서의 적재 비용 차이, 객체 배열 비율 축(fidelity 예시로 대체)

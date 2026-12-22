@@ -53,3 +53,19 @@ C13 등 최종 재심에는 Basic과 일반 index 생성 응답, Hosted 9.6.0 �
 [예산 문구 수정 전 응답](coverage35-footprint-initial.jsonl)은 자유 응답, 단답, 근거 포함 순서로 각각 한영 두 건이다.
 
 Chrome 한영 320px·1280px에서 각각 표 11개의 마지막 열과 도식 한 개, 언어 전환, 도입과 결과의 이동, 핵심 판단 직접 진입을 확인했다. 문서 가로 넘침은 없었고 390px에서도 요점을 읽었다. 본문에 예측·초기화 위젯은 없다. 외부 실습과 실사이트의 확인은 별도다.
+
+## 2026-12-22 · 배열이 같아도 키를 찾지 못할 때
+
+[한국어와 번역 기준](https://github.com/Munsik/engineering-notes/commit/0a45057f33556af1f1152f4cc6c9141194e8f1a6) · [영어](https://github.com/Munsik/engineering-notes/commit/6973b47ed8ef9858d9cfabf9d907c0c193a6541b). 착수본 e45fc9e의 한영 해시와 색인, main 8261b4a의 49개 및 PR의 추가 5개 항목, 문체·용어·출처와 권리 기준을 대조했다. #101·102와 공유 트리의 다른 원고는 건드리지 않았다. 본문 CC BY 4.0, 별도 코드 MIT, 제3자 자료와 상표 예외는 발행 시 다시 확인한다. [새 비교와 원본](../../../labs/editorial-103/keys-and-senders/README.ko.md)은 출처 1624의 합성 입력으로 별도 노드에서 두 번 실행했다. 기존 결과의 재집계와 구분한다.
+
+- V08 data/03-storage-footprint.md [기획 1-3](../../collections/01-data-design.md)과 두 언어의 도입, 표, 판단 기준을 각각 다시 읽었다. 02에서 병합 조건을 맞춘 로그 운영자가 보관 기간을 늘리기 전에 현재 압축 대비 절감률과 앱 호환성을 함께 따지도록 고쳤다. 첫 원소로 경로를 고르는 앱은 가정이다. 제품에서 확인한 것은 GET 문서와 그 값을 읽는 코드의 결과다. 영어는 압축 기준과 전환 보류를 별도 문단으로 나눠 한국어와 같은 조건을 유지했다. 기존 05·47 근거는 유지한다.
+
+운영 책임자가 64.8%를 예산에 넣으려 한다면 [9.6.0 원본](../../../labs/data/storage-footprint/results/9.6.0)의 raw_run1·2에서 base의 store_after_fm을 docs로 나눈다. std, std-bc, logsdb 순으로 334.897·213.637·117.966과 334.791·213.433·117.899바이트다. 반올림 전 기준으로 기본 압축 대비 64.7753%와 64.7844%, 기존 압축 대비 44.7818%와 44.7608%다. 각각 회차 차이는 약 0.0091%p와 0.0210%p다. 다른 입력으로 절감액을 약속하지 않는다.
+
+실무자가 배열만 맞으면 된다고 가정해 [합성 원문 변경과 보존 옵션](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field), [keyword 중복과 정렬](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword), [LogsDB 설정](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)을 12월 22일 다시 확인했다. 자체 관리형 구독표 각주 15와 Trial 시험을 구분한다. standard의 원문 저장, 합성, 합성에 arrays 추가 순으로 첫 값과 최상위 키를 읽으면 (b, shop), (a, 없음), (b, 없음)이 두 번 같았다. 마지막 설정도 shop이 객체 안에 있어 기존 코드의 조회는 실패한다. 앱이 중첩 구조를 처리한다면 실제 출력을 대조해 재심한다. 모든 매핑이나 운영 앱에 일반화하지 않는다. [출처 대조](batch-footprint-sources.tsv)
+
+[기존 질문](../../../labs/editorial-103/reader/transfer/scenarios.tsv)에서 앱 동작이 깨진 경우의 보류 여부는 한국어 단답 Y, 영어 N이었다. 설명형은 둘 다 Y였다. 예산 자유 응답에서 영어는 64.8%를 거부했고 한국어는 재측정 절차만 답했다. [추가 문항](coverage39-footprint-reader.jsonl)은 전환 보류, 예산에 그대로 적용, 운영 앱 처리 시간에 관해 두 언어 모두 Y/N/U였다. C26은 유지한다. Basic과 Hosted의 과거 개별 원본, 배포별 기능 상태, 전체 인용과 반복 범위 C06·08·13·21·42·43·44도 미결이다.
+
+[직전 단답](https://github.com/Munsik/engineering-notes/blob/e45fc9eceb65e28d8b672633ba0ce1be66a8adf6/labs/editorial-103/reader/transfer/responses.jsonl)과 수정 후 결과를 분리했다. [출력 형식 대조](../../../labs/editorial-103/reader/transfer/format39.md) 두 회차 모두 같은 모델·질문의 영어 답은 열거형 지정 시 N, 생략 시 Y였다. 한국어는 모두 Y다. 실제 독자의 답은 없다.
+
+로컬 빌드에서 한영 320·1280px 일반 진입, 언어 전환과 #key-takeaway 직접 진입을 확인했다. 페이지 가로 넘침은 없었다. 390px에서도 요점 영역을 확인했다. 이 글에는 예측·초기화를 조작하는 실습이 없다. 표 11개와 Mermaid 도식 1개를 확인했다.

@@ -410,6 +410,8 @@
 상태: `발행` (2026-11-26, lab 9.5.5 확인) (신규)
 예정 파일: `ingest/06-flow-dashboard.md`, `labs/ingest/flow-dashboard/`
 
+2026-12-22 개정. 입력과 처리량이 함께 줄면 증설할 것인가? 같은 두 지표에서 송신 기록만 바꿔 [먼저 조사할 구간](../reviews/evidence-103/batch-flow-review.md)을 정한다.
+
 ### 이 글이 답하는 질문
 
 - 원천에서 Agent, Logstash, Elasticsearch까지 각 단계의 처리량과 지연, 적체를 한 화면에서 볼 수 있나

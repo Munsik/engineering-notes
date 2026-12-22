@@ -1,0 +1,15 @@
+# 직전 PR 검토 기록
+
+## 최신 검토 · [e45fc9e](https://github.com/Munsik/engineering-notes/commit/e45fc9eceb65e28d8b672633ba0ce1be66a8adf6) · Draft 유지
+
+2026년 12월 22일 · [54개 기준](https://github.com/Munsik/engineering-notes/blob/e45fc9eceb65e28d8b672633ba0ce1be66a8adf6/planning/reviews/evidence-103/matrix.tsv) · [추가 기준](https://github.com/Munsik/engineering-notes/blob/e45fc9eceb65e28d8b672633ba0ce1be66a8adf6/planning/reviews/evidence-103/project-v1.tsv) · [판정 사유](https://github.com/Munsik/engineering-notes/blob/e45fc9eceb65e28d8b672633ba0ce1be66a8adf6/planning/reviews/evidence-103/decisions.tsv) · [직전 기록](https://github.com/Munsik/engineering-notes/blob/e45fc9eceb65e28d8b672633ba0ce1be66a8adf6/planning/reviews/evidence-103/pr100-history-1ab09a9.md)
+
+- 103편 중 41편 미결 **344→342건**. 확인 4,066건, 비해당 1,154건이다. 추가 기준 V01 두 건을 확인해 41편의 확인 182→184건, 미확인 269→267건이다. 39편은 일부 확인, 2편은 전부 미확인이다. 보안 36편 포함 62편은 추가 표 미기록이다. 최종 승인 0편이며 `check_matrix.py --require-complete`는 미결로 종료 코드 1을 반환했다.
+- [수집 04](https://github.com/Munsik/engineering-notes/blob/e45fc9eceb65e28d8b672633ba0ce1be66a8adf6/planning/reviews/evidence-103/batch-packet-review.md) C26. 수신 4건에 중복 1건이 섞이면 송신 순번 범위에 따라 누락률은 0% 또는 25%다. 송신 기록이 없으면 보고를 보류한다. 요점 재시험에서 한영 단답과 근거가 일치했다.
+- [탐지 03](https://github.com/Munsik/engineering-notes/blob/e45fc9eceb65e28d8b672633ba0ce1be66a8adf6/planning/reviews/evidence-103/batch-detection-review.md) C45. 과거 기록의 요청과 만료 시각, 억제 2/4의 분모를 바로잡았다. 합성 이력에서 최대 만료 시각으로 조회한 후보 3개 중 마지막 요청 기준으로 1개만 유효했다.
+- [한국어 및 번역 기준](https://github.com/Munsik/engineering-notes/commit/42162f0f6ea9bfa4636bb4318099f18a69f0d527) · [영어](https://github.com/Munsik/engineering-notes/commit/be7439894c9a97ef3e2b03400671021708135425). [9.6.0 Trial 격리 비교](https://github.com/Munsik/engineering-notes/blob/e45fc9eceb65e28d8b672633ba0ce1be66a8adf6/labs/editorial-103/receipt-and-silence/README.ko.md) 두 회차의 결과 차이는 0건이다. UDP 전송과 Kibana의 실제 통지는 이 시험에서 측정하지 않았다. [발췌문 모델 시험](https://github.com/Munsik/engineering-notes/blob/e45fc9eceb65e28d8b672633ba0ce1be66a8adf6/planning/reviews/evidence-103/section-questions.tsv)의 기호 일치는 수집 6/6, 탐지 4/6이다. 탐지의 일치 답 하나도 근거가 불충분했다. 실제 독자 검증은 미확인이다.
+- [인계 14편과 편별 커밋](https://github.com/Munsik/engineering-notes/blob/e45fc9eceb65e28d8b672633ba0ce1be66a8adf6/planning/reviews/evidence-103/handoff-7f1a678.md)은 [012bf2b](https://github.com/Munsik/engineering-notes/commit/012bf2b1761afc34d4d40409b60f9861138fd448)까지 반영 14편, 부분 반영·보류·대기 각 0편이다. 기준 원고 28개와 교체 구간 및 해시를 대조했다. 이 14편의 공통 미결 112→111건을 전체에 포함했다.
+
+한국 시각 22:33:55 공유 트리 확인, 22:34:35 예약, 22:35:11.05~22:36:44.55 두 초안 작업이 겹쳤다. 격리 비교 22:36:32~22:37:32, 모델 시험 22:39:00~22:40:26, 빌드·화면 검사 22:40:26~22:43:43. 링크 251쪽, SEO 250쪽, 번역 125건, 원본 검산, 한영 320·1280px 일반 진입과 요점 직접 진입, 표·도식·언어 전환 및 390px 요점을 확인했다. 원고 해시 206개와 추가 표 해시 82개가 일치했다.
+
+22:46:02 정상 푸시 후 22:46:26 원격 원고 4개와 검토표·기록을, 22:46:29 실험 파일 6개를 대조했다. [GitHub 검사](https://github.com/Munsik/engineering-notes/actions/runs/51073253630)는 22:46:08~22:50:42에 성공했다. 빌드 작업은 22:46:15~22:50:41로 4분 26초였다. 22:51:18 최신 SHA의 검사 결과를 재확인했다. 병합과 배포는 하지 않았다.
