@@ -410,3 +410,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - [Boolean query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-bool-query)의 기본값을 같은 절에 적용한다. [쿼리 캐시](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/node-query-cache-settings)와 [요청 캐시](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache)의 단위를 구분하고 [날짜 경계](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query)의 포함 범위를 확인한다.
 - [x] [기존 실험](../../labs/search/query-dsl/results/)의 준비 요청과 시간 통계 분모를 분리했다. [새 실험](../../labs/editorial-103/series-and-filters/)에서 세 문서로 조건을 바꿨다가 되돌렸다.
 - [ ] 확인 필요. 기존 결과 D의 개별 ID, 캐시에 들어간 절과 숫자 ID 매핑별 성능이 뒤집히는 규모는 확인하지 못했다.
+
+### 6-1 보완 · 2026-12-22
+
+[일곱 표현](../../labs/search/query-languages/)의 건수와 필수 문서 목록을 분리한다. [MV_EXPAND](https://www.elastic.co/docs/reference/query-languages/esql/commands/mv_expand)로 값을 펼친 뒤 문서별 조치가 중복되는지 [네 문서](../../labs/editorial-103/scope-recheck/)로 대조한다. [기능별 검토](../reviews/evidence-103/batch-langcheck-review.md)에서 연계 기능 전체의 구독 조건과 실제 발송 결과는 확인 필요.

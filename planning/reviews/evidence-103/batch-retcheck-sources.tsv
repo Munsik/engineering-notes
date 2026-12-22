@@ -1,0 +1,29 @@
+source_id	method	digest	detail	url
+566	sha256	14518387c4f3c187121d0e7320047625e05af79058e2878c65233fcab1c801dc	34525 characters	https://www.elastic.co/subscriptions
+223	sha256	9da3b29ddd07d20f25b5dccbd34411c6e437d0c6c19b28a6d66debbf44a787bb	17513 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots
+1000	github-tree	68a41a4fcbab678e5988076d19799088ea9c2259	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention
+348	sha256	e2250275b077084758ff154ccaac7f05c7756c70f27047c7e6fbcaa108431cfe	11373 characters	https://www.elastic.co/docs/manage-data/lifecycle/data-tiers
+219	sha256	7cf8ac91b5bc71c09b41465b3747313dd6be3e8959110ec342539160ac23f2ee	16868 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore
+381	sha256	59111ca56595ffa8de334211a93afa44a32540888c73fd5ef1d7328e8cd92b84	6206 characters	https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot
+1097	sha256	70bd998c73eec28469e618d980e1bd84a186615a34cd1f6da0c74f739d357ef7	1373 characters	https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-delete
+347	sha256	534447254de59437b996cf0319dd356c92baa166bb8aa56c0064af8c2512e82a	4693 characters	https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots
+346	sha256	3be9e963d66839e8fc53a6e4748235e5af5d98e7f735e81ef21be4affe3581d8	6107 characters	https://www.elastic.co/docs/manage-data/lifecycle/data-stream
+821	github-blob	e289f3d35d48e567a1a92875363d9691368f41f1	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/setup.jsonl
+822	github-blob	18452d809a0a2e7e83326e0fce309e8f6d7bb6b5	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/run.py
+818	github-blob	02096a50adb0935bfa90eccc05401c6013ca6e62	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency.jsonl
+816	github-blob	185018985b7149e37d1a1536f7a8afd1b69eb7ec	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/cache_stats.jsonl
+819	github-blob	880083029c991eb200143014becb6cbfdbb46efc	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl
+817	github-blob	fedbe64a4426cdf9744a183eee2a2112a1fc47d3	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/ilm.jsonl
+221	sha256	ac6b7258852e25ce07078d2c712329eff0c1886ee112fec4b2f0df988df2f7b5	19260 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-searchable-snapshot-to-regular-index
+820	github-blob	bafff744af4b2d78e53ebc58b2760e535f1d3c26	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/restore.jsonl
+396	sha256	aab2c75a18af5698a8c6c52d9149ad2f96d0953a5239e244f2858836f9f8b348	1229 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-tier-field
+1469	github-blob	902dd86e4d2be9a940df90c041456d909b21397e	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/tier.jsonl
+154	sha256	17d92f7fac9fd4ab17c443b8170ede4ed70019730bc0254e019c887503c973f6	67092 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-search
+1352	sha256	184b5fe6477073e4982b9bc7c91e0c0e86cfcccd6b08e6a2f481ab357342cf1c	6620 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query
+529	sha256	7ec2ec6886cbb0cc827d52f9eb794c68b9314cbdae02b4b7ad12e71ef3850cdd	6260 characters	https://www.elastic.co/docs/solutions/security/detect-and-alert/set-rule-data-sources
+224	sha256	2c836188b0ddf7e17155abe747e558cf8c772930beb79dd24106fbd46f5bfceb	10975 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/self-managed
+564	sha256	852af9bdd13116901d894a38b1389ce4d661b0bb7ab9bcc6543c6fdbf1e35f97	18318 characters	https://www.elastic.co/search-labs/blog/s3-glacier-archiving-elasticsearch-deepfreeze
+35	sha256	d2ff9d107f774c5248f0e2daa41c39f3f367fb7e75f074332e75ec519bbd09e5	10633 characters	https://github.com/elastic/deepfreeze
+1470	github-tree	35534ef4e4e571b151024e333afec7eafc0a4d0d	fb3b79906c12560bd44ba22a1a14af49544f25f7	https://github.com/Munsik/engineering-notes/tree/fb3b79906c12560bd44ba22a1a14af49544f25f7/labs/editorial-103/search-scope
+1471	sha256	1476430542a6c3355e3ba693491ac6354628581c136a1fadd06f0e954a2247e7	2834 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-resolve-index
+1605	github-tree	e74ee6c11205dc1d9d3ac0c6cd1a76307ff40e9c	a495ad4ba0ed833170e3c48f9845d7dab68f02e5	https://github.com/Munsik/engineering-notes/tree/a495ad4ba0ed833170e3c48f9845d7dab68f02e5/labs/editorial-103/scope-recheck

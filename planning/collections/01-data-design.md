@@ -321,3 +321,7 @@
 - [시계열 식별](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds), [쓰기 시간 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-bound-tsds), [실패 저장소](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)의 201과 [요약 방식](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts), [ILM 원본 교체](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-downsample), [구독표](https://www.elastic.co/subscriptions)를 구분한다.
 - [x] [기존 실험](../../labs/data/time-series/results/)의 미측정 칸을 바로잡고 [새 비교](../../labs/editorial-103/series-and-filters/)에서 같은 입력의 차원만 바꿔 항목별 상태와 저장값을 확인했다.
 - [ ] 확인 필요. 과거 30일 입력의 설정 해제 대조군, counter 초기화 경계와 장기 용량 산정은 남았다.
+
+### 05 보완 · 2026-12-22
+
+감사 기한을 지키려면 첫 룰 실행의 완료 시각과 대상 장부를 함께 대조한다. [열린 인덱스 두 곳의 숨김 시험](../../labs/editorial-103/scope-recheck/)은 [Search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)의 expand_wildcards를 바꿨다. [보관 기록과 전환 제약](../reviews/evidence-103/batch-retcheck-review.md)에서 실제 노드 재시작과 각 반복 시간 원본은 확인 필요.

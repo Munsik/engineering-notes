@@ -408,3 +408,5 @@ search/10-rag-evaluation.md	C05	E	batch-gradepairs-review.md · 6-10 개정에�
 ml/anomaly-detection/06-operations.md	C05	E	batch-resumejob-review.md · 06 개정의 기획에 작업 통계, 경보 설정, 버킷과 기간 경계, 예외와 구독 출처를 대조해 기록했다.
 search/09-agents-in-production.md	C05	E	batch-toolscope-review.md · 6-9의 공식 출처 네 곳과 권한, 실행 필터, 구독과 미리 보기 범위를 다시 읽어 개정에 필요한 사실을 기획에 기록했다.
 search/09-agents-in-production.md	C45	E	batch-toolscope-review.md · 두 언어의 예약 5회와 대기열 4회 시각, 상태와 설정, 재생성 409, 수동 쓰기 분모, 응답 시간, 요청·토큰 한도와 합성 신호를 원본에서 대조했다.
+data/05-tiers-and-retention.md	C45	E	batch-retcheck-review.md · 두 언어의 지연 표시값 72개씩, ILM 관측 시각, 마운트·복원·캐시 수치, 정책 예시와 문서 기본값을 대조했다. 근거 없는 환경과 전체 건수 단정을 뺐다.
+search/01-query-languages.md	C45	E	batch-langcheck-review.md · 일곱 표현의 677건과 별도 순번 677개, SQL과 EQL의 요청 범위, 기본·최대 행 수, 시각 예시 및 태그별 중복도를 각각 대조했다.

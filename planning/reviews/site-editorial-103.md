@@ -72,7 +72,7 @@
 | [한](../../src/content/docs/data/02-merge-and-force-merge.md) · [영](../../src/content/docs/en/data/02-merge-and-force-merge.md) | 쓰기가 끝난 index에서만 force merge의 이득을 따져 보세요. | Evaluate a force merge only once writes have stopped. |
 | [한](../../src/content/docs/data/03-storage-footprint.md) · [영](../../src/content/docs/en/data/03-storage-footprint.md) | 저장량이 줄어도 배열 순서가 바뀌어 프로그램이 잘못된 결과를 내면 전환을 보류하세요. | Hold the switch if a change in array order breaks an application, even when storage falls. |
 | [한](../../src/content/docs/data/04-shards-and-bulk.md) · [영](../../src/content/docs/en/data/04-shards-and-bulk.md) | 기본 샤드 수를 늘려도 쓰기가 고르게 나뉜다는 보장은 없습니다. 노드별로 실제 처리한 건수를 비교하세요. | More primary shards do not guarantee balanced writes. Compare the actual write counts on each node. |
-| [한](../../src/content/docs/data/05-tiers-and-retention.md) · [영](../../src/content/docs/en/data/05-tiers-and-retention.md) | 반복 조회가 빨라졌다는 이유만으로는 이전을 승인할 수 없습니다. | Faster repeat searches alone do not justify moving the data. |
+| [한](../../src/content/docs/data/05-tiers-and-retention.md) · [영](../../src/content/docs/en/data/05-tiers-and-retention.md) | 실제 룰이 첫 실행부터 기한 안에 필요한 기록을 모두 읽는지 확인할 때까지 이전을 보류하세요. | Hold the move until you verify that the first rule run covers every required record by the deadline. |
 | [한](../../src/content/docs/data/06-mappings-and-fields.md) · [영](../../src/content/docs/en/data/06-mappings-and-fields.md) | 필드 한도를 높이기 전에 원문과 쓰기 index의 mapping을 대조하세요. 요청 ID마다 새 필드가 생기면 ID를 고정 필드의 값으로 옮기세요. | Before raising the field limit, compare the original log with the write index’s mapping. If each request ID creates a new field, store the ID as a value in a fixed field. |
 | [한](../../src/content/docs/data/07-time-series.md) · [영](../../src/content/docs/en/data/07-time-series.md) | 409가 난 항목은 같은 이벤트를 다시 보냈고 그 값이 이미 저장됐다고 확인할 때까지 재처리 목록에 남겨 두세요. | Keep an item that returned 409 on the replay list until you confirm it was a retry of the same event and the value is already stored. |
 
@@ -132,7 +132,7 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/search/01-query-languages.md) · [영](../../src/content/docs/en/search/01-query-languages.md) | 건수만 같다면 두 검색 조건이 같은지는 아직 알 수 없습니다. | Equal counts alone leave it unclear whether two queries enforce the same conditions. |
+| [한](../../src/content/docs/search/01-query-languages.md) · [영](../../src/content/docs/en/search/01-query-languages.md) | 건수만 같다면 검색 조건 교체를 보류하세요. | Hold off on replacing a query if all you know is that the counts match. |
 | [한](../../src/content/docs/search/02-query-dsl.md) · [영](../../src/content/docs/en/search/02-query-dsl.md) | 결제 장애 후보만 보여 주려면 결제 서비스 필터와 같은 `bool`에 ERROR와 503을 각각 `should`로 넣고 `minimum_should_match: 1`을 지정하세요. | To show only suspected payment failures, put ERROR and 503 in separate `should` clauses in the same `bool` as the payment filter and set `minimum_should_match: 1`. |
 | [한](../../src/content/docs/search/03-esql.md) · [영](../../src/content/docs/en/search/03-esql.md) | 반환 행이 줄어든 ES\|QL 실행은 같은 작업의 성능 비교에서 제외하세요. | Reject a faster ES\|QL run as a benchmark if it returns fewer rows. |
 | [한](../../src/content/docs/search/04-korean-analysis.md) · [영](../../src/content/docs/en/search/04-korean-analysis.md) | 재색인을 결정하기 전에 같은 복합명사의 색인 토큰과 검색 토큰을 비교하세요. | Before deciding to reindex, compare the tokens for the same compound at index time and search time. |
