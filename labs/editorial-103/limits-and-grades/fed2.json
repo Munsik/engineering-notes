@@ -1,0 +1,735 @@
+{
+  "run": 2,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "38f864e56756",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "RbRf1lIqTimTmN3Q-y1Hig",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_ml/anomaly_detectors/small",
+      {
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "function": "count"
+            }
+          ]
+        },
+        "analysis_limits": {
+          "model_memory_limit": "16mb"
+        },
+        "data_description": {
+          "time_field": "time"
+        }
+      },
+      null,
+      200,
+      {
+        "job_id": "small",
+        "job_type": "anomaly_detector",
+        "job_version": "12.0.0",
+        "create_time": 1797910752004,
+        "analysis_config": {
+          "bucket_span": "15m",
+          "detectors": [
+            {
+              "detector_description": "count",
+              "function": "count",
+              "detector_index": 0
+            }
+          ],
+          "influencers": [],
+          "model_prune_window": "30d"
+        },
+        "analysis_limits": {
+          "model_memory_limit": "16mb",
+          "categorization_examples_limit": 4
+        },
+        "data_description": {
+          "time_field": "time",
+          "time_format": "epoch_ms"
+        },
+        "model_snapshot_retention_days": 10,
+        "daily_model_snapshot_retention_after_days": 1,
+        "results_index_name": "shared",
+        "allow_lazy_open": false
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/small/_open",
+      null,
+      null,
+      200,
+      {
+        "opened": true,
+        "node": "irjqTHElTpG35SuIOxhk4A"
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/small/_stats",
+      null,
+      null,
+      200,
+      {
+        "count": 1,
+        "jobs": [
+          {
+            "job_id": "small",
+            "data_counts": {
+              "job_id": "small",
+              "processed_record_count": 0,
+              "processed_field_count": 0,
+              "input_bytes": 0,
+              "input_field_count": 0,
+              "invalid_date_count": 0,
+              "missing_field_count": 0,
+              "out_of_order_timestamp_count": 0,
+              "empty_bucket_count": 0,
+              "sparse_bucket_count": 0,
+              "bucket_count": 0,
+              "input_record_count": 0
+            },
+            "model_size_stats": {
+              "job_id": "small",
+              "result_type": "model_size_stats",
+              "model_bytes": 0,
+              "model_bytes_memory_limit": 16,
+              "total_by_field_count": 0,
+              "total_over_field_count": 0,
+              "total_partition_field_count": 0,
+              "bucket_allocation_failures_count": 0,
+              "memory_status": "ok",
+              "assignment_memory_basis": "model_memory_limit",
+              "categorized_doc_count": 0,
+              "total_category_count": 0,
+              "frequent_category_count": 0,
+              "rare_category_count": 0,
+              "dead_category_count": 0,
+              "failed_category_count": 0,
+              "categorization_status": "ok",
+              "log_time": 1797910753225
+            },
+            "forecasts_stats": {
+              "total": 0,
+              "forecasted_jobs": 0
+            },
+            "state": "opened",
+            "node": {
+              "id": "irjqTHElTpG35SuIOxhk4A",
+              "name": "38f864e56756",
+              "ephemeral_id": "47G5-YtzRgadUCZZBp_uuQ",
+              "transport_address": "127.0.0.1:9300",
+              "attributes": {
+                "ml.allocated_processors": "1",
+                "ml.allocated_processors_double": "1.0",
+                "ml.max_jvm_size": "805306368",
+                "ml.config_version": "12.0.0",
+                "xpack.installed": "true",
+                "transform.config_version": "10.0.0",
+                "ml.machine_memory": "3565158400"
+              }
+            },
+            "assignment_explanation": "",
+            "open_time": "0s",
+            "timing_stats": {
+              "job_id": "small",
+              "bucket_count": 0,
+              "total_bucket_processing_time_ms": 0.0,
+              "exponential_average_bucket_processing_time_per_hour_ms": 0.0
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/small/_stats?filter_path=jobs.job_id,jobs.state,jobs.data_counts.processed_record_count,jobs.model_size_stats.model_bytes,jobs.model_size_stats.memory_status",
+      null,
+      null,
+      200,
+      {
+        "jobs": [
+          {
+            "job_id": "small",
+            "data_counts": {
+              "processed_record_count": 0
+            },
+            "model_size_stats": {
+              "model_bytes": 0,
+              "memory_status": "ok"
+            },
+            "state": "opened"
+          }
+        ]
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/small/_stats",
+      null,
+      null,
+      200,
+      {
+        "count": 1,
+        "jobs": [
+          {
+            "job_id": "small",
+            "data_counts": {
+              "job_id": "small",
+              "processed_record_count": 0,
+              "processed_field_count": 0,
+              "input_bytes": 0,
+              "input_field_count": 0,
+              "invalid_date_count": 0,
+              "missing_field_count": 0,
+              "out_of_order_timestamp_count": 0,
+              "empty_bucket_count": 0,
+              "sparse_bucket_count": 0,
+              "bucket_count": 0,
+              "input_record_count": 0
+            },
+            "model_size_stats": {
+              "job_id": "small",
+              "result_type": "model_size_stats",
+              "model_bytes": 0,
+              "model_bytes_memory_limit": 16,
+              "total_by_field_count": 0,
+              "total_over_field_count": 0,
+              "total_partition_field_count": 0,
+              "bucket_allocation_failures_count": 0,
+              "memory_status": "ok",
+              "assignment_memory_basis": "model_memory_limit",
+              "categorized_doc_count": 0,
+              "total_category_count": 0,
+              "frequent_category_count": 0,
+              "rare_category_count": 0,
+              "dead_category_count": 0,
+              "failed_category_count": 0,
+              "categorization_status": "ok",
+              "log_time": 1797910753357
+            },
+            "forecasts_stats": {
+              "total": 0,
+              "forecasted_jobs": 0
+            },
+            "state": "opened",
+            "node": {
+              "id": "irjqTHElTpG35SuIOxhk4A",
+              "name": "38f864e56756",
+              "ephemeral_id": "47G5-YtzRgadUCZZBp_uuQ",
+              "transport_address": "127.0.0.1:9300",
+              "attributes": {
+                "ml.allocated_processors": "1",
+                "ml.allocated_processors_double": "1.0",
+                "ml.max_jvm_size": "805306368",
+                "ml.config_version": "12.0.0",
+                "xpack.installed": "true",
+                "transform.config_version": "10.0.0",
+                "ml.machine_memory": "3565158400"
+              }
+            },
+            "assignment_explanation": "",
+            "open_time": "0s",
+            "timing_stats": {
+              "job_id": "small",
+              "bucket_count": 0,
+              "total_bucket_processing_time_ms": 0.0,
+              "exponential_average_bucket_processing_time_per_hour_ms": 0.0
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/small/_data",
+      "{\"time\":1700000000000}\n{\"time\":1700001800000}\n",
+      null,
+      202,
+      {
+        "job_id": "small",
+        "processed_record_count": 2,
+        "processed_field_count": 0,
+        "input_bytes": 46,
+        "input_field_count": 0,
+        "invalid_date_count": 0,
+        "missing_field_count": 0,
+        "out_of_order_timestamp_count": 0,
+        "empty_bucket_count": 1,
+        "sparse_bucket_count": 0,
+        "bucket_count": 2,
+        "earliest_record_timestamp": 1700000000000,
+        "latest_record_timestamp": 1700001800000,
+        "last_data_time": 1797910753406,
+        "latest_empty_bucket_timestamp": 1700000100000,
+        "input_record_count": 2
+      }
+    ],
+    [
+      "POST",
+      "_ml/anomaly_detectors/small/_close",
+      null,
+      null,
+      200,
+      {
+        "closed": true
+      }
+    ],
+    [
+      "GET",
+      "_ml/anomaly_detectors/small/_stats",
+      null,
+      null,
+      200,
+      {
+        "count": 1,
+        "jobs": [
+          {
+            "job_id": "small",
+            "data_counts": {
+              "job_id": "small",
+              "processed_record_count": 2,
+              "processed_field_count": 0,
+              "input_bytes": 46,
+              "input_field_count": 0,
+              "invalid_date_count": 0,
+              "missing_field_count": 0,
+              "out_of_order_timestamp_count": 0,
+              "empty_bucket_count": 1,
+              "sparse_bucket_count": 0,
+              "bucket_count": 2,
+              "earliest_record_timestamp": 1700000000000,
+              "latest_record_timestamp": 1700001800000,
+              "last_data_time": 1797910753406,
+              "latest_empty_bucket_timestamp": 1700000100000,
+              "input_record_count": 2,
+              "log_time": 1797910753406
+            },
+            "model_size_stats": {
+              "job_id": "small",
+              "result_type": "model_size_stats",
+              "model_bytes": 23592960,
+              "peak_model_bytes": 23592960,
+              "model_bytes_exceeded": 0,
+              "model_bytes_memory_limit": 16777216,
+              "total_by_field_count": 3,
+              "total_over_field_count": 0,
+              "total_partition_field_count": 2,
+              "bucket_allocation_failures_count": 0,
+              "memory_status": "ok",
+              "assignment_memory_basis": "model_memory_limit",
+              "output_memory_allocator_bytes": 0,
+              "categorized_doc_count": 0,
+              "total_category_count": 0,
+              "frequent_category_count": 0,
+              "rare_category_count": 0,
+              "dead_category_count": 0,
+              "failed_category_count": 0,
+              "categorization_status": "ok",
+              "log_time": 1797910753477,
+              "timestamp": 1700000100000
+            },
+            "forecasts_stats": {
+              "total": 0,
+              "forecasted_jobs": 0
+            },
+            "state": "closed",
+            "timing_stats": {
+              "job_id": "small",
+              "bucket_count": 1,
+              "total_bucket_processing_time_ms": 0.0,
+              "minimum_bucket_processing_time_ms": 0.0,
+              "maximum_bucket_processing_time_ms": 0.0,
+              "average_bucket_processing_time_ms": 0.0,
+              "exponential_average_bucket_processing_time_ms": 0.0,
+              "exponential_average_bucket_processing_time_per_hour_ms": 0.0
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "grades",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "score": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "grades"
+      }
+    ],
+    [
+      "PUT",
+      "grades/_doc/a",
+      {
+        "score": 1
+      },
+      null,
+      201,
+      {
+        "_index": "grades",
+        "_id": "a",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "grades/_doc/b?refresh=true",
+      {
+        "score": 0
+      },
+      null,
+      201,
+      {
+        "_index": "grades",
+        "_id": "b",
+        "_version": 1,
+        "result": "created",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "grades/_search",
+      {
+        "aggs": {
+          "rate": {
+            "avg": {
+              "field": "score"
+            }
+          },
+          "graded": {
+            "value_count": {
+              "field": "score"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 3,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "grades",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "score": 1
+              }
+            },
+            {
+              "_index": "grades",
+              "_id": "b",
+              "_score": 1.0,
+              "_source": {
+                "score": 0
+              }
+            }
+          ]
+        },
+        "aggregations": {
+          "rate": {
+            "value": 0.5
+          },
+          "graded": {
+            "value": 2
+          }
+        }
+      }
+    ],
+    [
+      "PUT",
+      "grades/_doc/a",
+      {
+        "score": 1
+      },
+      null,
+      200,
+      {
+        "_index": "grades",
+        "_id": "a",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "grades/_doc/b?refresh=true",
+      {},
+      null,
+      200,
+      {
+        "_index": "grades",
+        "_id": "b",
+        "_version": 2,
+        "result": "updated",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "grades/_search",
+      {
+        "aggs": {
+          "rate": {
+            "avg": {
+              "field": "score"
+            }
+          },
+          "graded": {
+            "value_count": {
+              "field": "score"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "grades",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "score": 1
+              }
+            },
+            {
+              "_index": "grades",
+              "_id": "b",
+              "_score": 1.0,
+              "_source": {}
+            }
+          ]
+        },
+        "aggregations": {
+          "rate": {
+            "value": 1.0
+          },
+          "graded": {
+            "value": 1
+          }
+        }
+      }
+    ],
+    [
+      "PUT",
+      "grades/_doc/a",
+      {
+        "score": 1
+      },
+      null,
+      200,
+      {
+        "_index": "grades",
+        "_id": "a",
+        "_version": 3,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 4,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "grades/_doc/b?refresh=true",
+      {
+        "score": 0
+      },
+      null,
+      200,
+      {
+        "_index": "grades",
+        "_id": "b",
+        "_version": 3,
+        "result": "updated",
+        "forced_refresh": true,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 5,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "grades/_search",
+      {
+        "aggs": {
+          "rate": {
+            "avg": {
+              "field": "score"
+            }
+          },
+          "graded": {
+            "value_count": {
+              "field": "score"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "grades",
+              "_id": "a",
+              "_score": 1.0,
+              "_source": {
+                "score": 1
+              }
+            },
+            {
+              "_index": "grades",
+              "_id": "b",
+              "_score": 1.0,
+              "_source": {
+                "score": 0
+              }
+            }
+          ]
+        },
+        "aggregations": {
+          "rate": {
+            "value": 0.5
+          },
+          "graded": {
+            "value": 2
+          }
+        }
+      }
+    ]
+  ]
+}
