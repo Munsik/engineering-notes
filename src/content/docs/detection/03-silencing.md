@@ -72,7 +72,7 @@ workflow가 받은 알림의 시각(분)입니다. `i`는 inactive 알림입니�
 
 ### acknowledge
 
-`alpha`는 ack한 08:38부터 08:41까지 두 policy 모두 받지 못했습니다. `pst3`는 39분에 보낼 차례였는데 건너뛰었습니다. 08:42:02에 unack하자 그 분 실행에서 두 policy가 바로 보냈습니다. `pst3`는 3분 간격을 다시 세지 않고 밀린 알림을 바로 보냈습니다. `.alert-actions`에는 ack로 건너뛴 기록이 4건(38분에서 41분) 남았습니다.
+`alpha`를 확인 처리한 뒤 08:38~08:41에는 두 정책 모두 수신 기록이 없습니다. `.alert-actions`의 ack 사유 억제는 4건입니다. 억제 기록은 실행마다 경보별로 남으므로 이 수치만으로 정책별로 몇 건을 건너뛰었는지는 알 수 없습니다. 08:42:02에 해제한 뒤 두 정책의 수신 목록에 모두 42분이 있습니다. `pst3`는 마지막 수신이 35분이었고 39분에는 억제됐습니다. 분 단위 기록만으로 42분 알림이 이전 알림의 재전송인지 확인할 수 없습니다.
 
 ack는 alert의 episode를 바꾸지 않았습니다. `.rule-events`에서 `alpha`는 처음부터 끝까지 같은 alert였습니다. ack에는 끝나는 시각이 없어서, unack하지 않으면 그 alert가 닫힐 때까지 알림이 가지 않습니다.
 
@@ -88,7 +88,7 @@ resolve 후 다음 평가에서도 조건이 맞으면 새 경보가 열립니�
 
 ![Universal Alerting alert의 Snooze notifications 대화 상자. Indefinitely, 1h, 8h, 24h, Custom 중 Custom이 선택되어 있고, Duration 6 Minutes 아래에 Alert will unsnooze on Dec 14, 2026 at 8:50 AM이 보입니다.](../../../assets/detection/ua-alert-snooze.jpg)
 
-`eps`의 `expiry`는 08:50:11.334였습니다. 요약에는 snooze 사유의 `suppress`가 총 7건이고 `pst3` 수신 목록에는 43분 다음이 50분입니다. `rep1`은 51분에 재개됐습니다. 개별 action의 초 단위 원문이 없어 50분 실행 전체가 억제됐다거나 첫 통지가 만료 직후였다고 단정할 수 없습니다. 자동 만료 때 `unsnooze` 기록은 없었습니다.
+요약에 기록된 `eps` 조작 시각 08:44:22에 설정한 6분을 더하면 08:50:22입니다. 기록된 `expiry`는 그보다 이른 08:50:11.334입니다. 두 시각의 차이를 설명할 요청 원문은 없습니다. 요약에는 snooze 사유의 `suppress`가 총 7건이고 `pst3` 수신 목록에는 43분 다음이 50분입니다. `rep1`은 51분에 재개됐습니다. 개별 action의 초 단위 원문이 없어 50분 실행 전체가 억제됐다거나 첫 통지가 만료 직후였다고 단정할 수 없습니다. 자동 만료 때 `unsnooze` 기록은 없었습니다.
 
 중지 상태를 확인할 때는 설정 시각과 만료 시각, 실제 수신 내역을 함께 남기세요.
 
@@ -144,7 +144,7 @@ scope는 Classic(`alerting`)과 Universal Alerting(`alerting_v2`)에 따로 줍�
 
 ## maintenance window 안에서 열리고 닫힌 alert
 
-앞 실험의 `gamma`는 window가 시작되기 전부터 열려 있었습니다. window 안에서 새로 열리는 alert는 어떻게 되는지 보려고 09:22에 window를 하나 더 만들었습니다. 09:25부터 8분 동안 `zeta`와 `theta`를 scope에 넣었습니다.
+`gamma`는 점검 전부터 열려 있었습니다. 두 번째 점검에서는 09:25부터 09:33까지 8분 동안 `zeta`와 `theta`를 대상으로 정하고 구간 안에서 새로 열린 경보를 비교했습니다.
 
 | 서비스 | alert가 열려 있던 시간 | 받은 알림 |
 | --- | --- | --- |
@@ -157,7 +157,7 @@ scope는 Classic(`alerting`)과 Universal Alerting(`alerting_v2`)에 따로 줍�
 
 ### 회복 알림까지 멈추려면
 
-14:27에 rule 하나에 서비스 세 개를 두고 다시 돌렸습니다. 세 서비스 모두 14:31에 alert가 열렸고, window(14:29에서 14:43) 안인 14:36에 닫혔습니다. window의 scope는 아래처럼 줬습니다. `notes96-mw2`에만 `group_hash` 조건을 더했습니다.
+다음 시험에서는 14:27을 기준 시각으로 정하고 규칙 하나로 서비스 세 개를 평가했습니다. 세 서비스 모두 14:31에 alert가 열렸고, window(14:29에서 14:43) 안인 14:36에 닫혔습니다. window의 scope는 아래처럼 줬습니다. `notes96-mw2`에만 `group_hash` 조건을 더했습니다.
 
 ```json
 "alerting_v2": {"enabled": true, "query": {"kql": "data.service.name: \"notes96-mw1\" or data.service.name: \"notes96-mw2\" or group_hash: \"<notes96-mw2의 group_hash>\""}}
@@ -169,7 +169,7 @@ scope는 Classic(`alerting`)과 Universal Alerting(`alerting_v2`)에 따로 줍�
 | `notes96-mw2` | `data.service.name`, `group_hash` | 모두 건너뜀 | 건너뜀. window가 끝난 뒤에도 오지 않음 |
 | `notes96-out` | 없음 | 모두 나감 | 나감 |
 
-`.alert-actions`에서 `notes96-mw2`의 `suppress`는 6건, `notes96-mw1`은 5건이었습니다. 후자의 회복 통지만 14:36:25에 수신했습니다. `notes96-mw2`는 14:47까지 수신이 없었습니다. 서비스와 필터를 함께 바꾼 한 번의 관측입니다.
+`.alert-actions`에서 `notes96-mw2`의 `suppress`는 6건, `notes96-mw1`은 5건이었습니다. 14:36:25에는 서비스 이름만 조건에 넣은 `notes96-mw1`과 점검 대상 밖의 `notes96-out`에서 회복 통지가 들어왔습니다. `notes96-mw2`는 14:47까지 수신이 없었습니다. 서비스와 필터를 함께 바꾼 한 번의 관측입니다.
 
 점검할 경보의 `group_hash`는 해당 규칙의 `.rule-events`에서 확인합니다. 위 예시의 꺾쇠 부분은 실제 값으로 바꾸세요. 같은 값이 다른 규칙에도 있는지 확인하지 못했다면 해시만으로 범위를 넓히지 마세요.
 
@@ -243,7 +243,7 @@ POST _query
 | LIMIT 50"""}
 ```
 
-두 series를 모두 해제한 뒤 첫 query는 한 행을, 두 번째는 0행을 반환했습니다. 그래도 두 번째 식의 `MAX(expiry)`는 마지막 snooze의 만료 시각과 다를 수 있습니다. 예를 들어 13시까지 중지했다가 일찍 풀고 다시 12시까지만 중지하면 12시 30분에도 13시가 최댓값입니다. 이 예시는 식으로 따져 본 반례입니다. 50행 제한과 이력 누락도 있으니 후보별로 마지막 동작과 그때의 만료 시각을 다시 보세요. ack 건수 차이도 닫힌 경보를 제외해 주지 않습니다.
+두 series를 모두 해제한 뒤 첫 query는 한 행을, 두 번째는 0행을 반환했습니다. 그래도 두 번째 식의 `MAX(expiry)`는 마지막 snooze의 만료 시각과 다를 수 있습니다. 50행 제한과 이력 누락도 있으니 후보별로 마지막 동작과 그때의 만료 시각을 다시 보세요. ack 건수 차이도 닫힌 경보를 제외해 주지 않습니다.
 
 정책은 목록의 모든 페이지에서 확인합니다. 아래 요청은 첫 페이지입니다.
 
@@ -254,6 +254,14 @@ GET kbn:/api/alerting/v2/action_policies?per_page=50
 snooze한 적이 없는 policy는 `snoozed_until`이 null이었고, `rep1`에는 `2026-12-14T08:51:00.000Z`가 있었습니다. 이 값은 snooze가 풀린 뒤에도 그대로 남아 있었습니다. 값이 있다고 지금 멈춘 것이 아니라서, 현재 시각과 비교해야 합니다.
 
 maintenance window는 `GET kbn:/api/maintenance_window/_find`로 봅니다. 한 번만 도는 window는 끝난 뒤 `status`가 `archived`로 바뀌어 있었습니다. window가 도는 동안 Classic Alerts 화면에는 "One or more maintenance windows are running" 배너가 떴습니다.
+
+### 만료 시각을 앞당긴 경우
+
+한 규칙의 세 그룹에서 11시에 13시까지 알림을 중지하고 11시 10분에 해제했습니다. 11시 20분에 다시 중지하면서 그룹별로 만료를 12시, 12시 30분, 13시로 정했습니다. 12시 30분에 두 번째 식으로 조회하자 세 그룹 모두 후보로 남았습니다. 이전 설정의 13시가 여전히 최댓값이기 때문입니다.
+
+종료 시각을 제외하는 인계 기준에서는 13시까지로 다시 설정한 한 그룹만 중지 상태입니다. 규칙과 그룹별로 가장 최근 동작을 조회해 그 만료 시각과 대조하니 두 번 모두 이 기준과 일치했습니다. Elasticsearch 9.6.0에서 합성 이력과 고정 시각으로 ES|QL을 실행했습니다. Kibana에서 실제로 통지를 멈췄는지는 확인하지 않았습니다. 이력이 빠졌거나 동작 순서가 불분명하면 현재 상태를 확인할 때까지 인계를 보류하세요.
+
+[두 회차의 입력과 응답](https://github.com/Munsik/engineering-notes/tree/c35de1f71f6539e941513ad238ddea80c027bb9e/labs/editorial-103/receipt-and-silence)
 
 <span id="scope를-생략하면-알림이-모두-멈출까"></span>
 
@@ -268,7 +276,7 @@ maintenance window는 `GET kbn:/api/maintenance_window/_find`로 봅니다. 한 
 
 UTC 시작 포함·끝 제외로 action 시각을 골라 `suppress ÷ (fire + suppress)`를 계산했습니다. `notified`는 같은 발송을 다시 세지 않도록 뺍니다. scope 생략은 0/4, V2 명시는 2/4였고 각 조건의 회차 간 차이는 0%p였습니다. 수신 문서의 그룹 키가 `[object Object]`로 저장돼 수신은 합계만 비교했습니다.
 
-V2 두 구간의 직전 평가는 시작 5.12초와 5.05초 전이었고, `fire`는 시작 5.28초와 5.39초 뒤였습니다. 구간 안 첫 평가는 시작 54.90초와 54.94초 뒤, 두 그룹의 `suppress`는 63.97초와 63.94초 뒤였습니다. 50%는 action 시각 기준 비율입니다. 구간 길이와 평가 시점이 달라 설정만의 효과나 필요한 여유 시간은 알 수 없습니다. 첫 생략 구간의 상태 조회는 종료 후 시작됐습니다. 작업 전에는 대상 안팎의 평가와 수신을 대조한 뒤 [핵심 판단](#key-takeaway)을 확인하세요.
+V2 두 구간의 직전 평가는 시작 5.12초와 5.05초 전이었고, `fire`는 시작 5.28초와 5.39초 뒤였습니다. 구간 안 첫 평가는 시작 54.90초와 54.94초 뒤, 두 그룹의 `suppress`는 63.97초와 63.94초 뒤였습니다. 두 구간 모두 수신 문서 두 건의 `executed_at`은 시작 6초 뒤였습니다. 50%는 구간 안에 기록된 동작 네 건 중 억제 두 건의 비율입니다. 구간 안에서 평가한 두 그룹 중 하나만 억제됐다는 뜻은 아닙니다. 구간 길이와 평가 시점이 달라 설정만의 효과나 필요한 여유 시간은 알 수 없습니다. 첫 생략 구간의 상태 조회는 종료 후 시작됐습니다. 작업 전에는 대상 안팎의 평가와 수신을 대조한 뒤 [핵심 판단](#key-takeaway)을 확인하세요.
 
 [환경·재현 절차·계산식](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [alerts.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/alerts.py) · [windows.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/windows.json) · [explicit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/explicit.json) · [window-status.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/window-status.json) · [alerts.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/alerts.json)
 
