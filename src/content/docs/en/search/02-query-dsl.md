@@ -1,21 +1,21 @@
 ---
 title: "Elasticsearch bool queries and minimum_should_match defaults"
 description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
-translatedFrom: da22bbc7f203e52a4b9a6dc21c16995be9f679e9
+translatedFrom: da0ebf465e44e909a7f3e260445e85519b78ce2f
 sidebar:
   label: 02. Query DSL
   order: 2
 ---
 
-You search for ERROR or 503 and then narrow the search to the payment service. Suddenly an INFO log with status 200 appears. Should this view show only payment failures, or all payment logs with failures ranked first?
+You search for ERROR or 503, add a filter for the payment service and suddenly see an INFO log with status 200. Should the view show only suspected failures, or keep all payment logs and boost likely failures? Here a log qualifies as a suspected failure if its level is ERROR or its HTTP status is 503.
 
 :::note[Correction · December 19, 2026]
 The current entry count is `cache_size`. We previously confused it with cumulative insertions, `cache_count`. We also separated the 300 ordinary ID lookups from the 101 profiled lookups and reported each round’s median.
 :::
 
 :::note[Scope]
-- We checked the Elasticsearch 9.x documentation for `bool` and caching on December 22, 2026. Local measurements used the [Basic license](https://www.elastic.co/subscriptions). We label Elastic Cloud Hosted (ECH) results separately. We did not test Serverless.
-- We ran experiments A through G on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). The datasets contain 1 million synthetic log documents (`lab-logs`, one primary, one segment after force merge) and 300,000 documents from the same generator. On a single node, cache statistics and result counts mean more than absolute times. Test code and results are in [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl).
+- We checked the Elasticsearch 9.x documentation for `bool` and caching on December 22, 2026. Local measurements on 9.5.7 used the [Basic license](https://www.elastic.co/subscriptions). We label Elastic Cloud Hosted (ECH) results separately. We did not test Serverless.
+- We ran experiments A through G on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). A through D and G used 1 million synthetic logs (`lab-logs`, one primary, one segment after force merge). E used 1 million numeric IDs. F used 300,000 logs from the same generator. On a single node, cache statistics and result counts mean more than absolute times. Test code and results are in [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl).
 - Expensive query types (large terms aggregations, deep pagination, leading wildcards, scripts) and protection settings are covered in [Operations 06](../../operations/06-expensive-queries/).
 - Run the [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/console/02-query-dsl.console) in a dedicated lab. The first search adds a time filter, so its count can differ from the all-time counts below.
 :::
@@ -31,7 +31,7 @@ The same condition runs in one of two ways depending on where it sits ([Query an
 | Asks | How well does it match? (computes `_score`) | Does it match or not? |
 | Where | `query`, `bool.must`, `bool.should` | `bool.filter`, `bool.must_not`, `constant_score.filter`, `filter` aggregation |
 | Node query cache | Scored results are ineligible | Eligible filters may be cached |
-| Use for | Conditions that should affect ranking, such as search terms | Yes-or-no conditions such as time range, status, category, permissions |
+| Use for | Conditions that should affect ranking, such as search terms | Yes-or-no conditions such as time range, status and category |
 
 Both views require the payment service. The first view includes only logs that match the failure criteria. The second gives those logs a score boost. Write down each condition’s role before choosing a clause.
 
@@ -44,7 +44,7 @@ Being in filter context does not mean a query gets cached ([Node query cache set
 - Caching is per segment. Only segments with at least 10,000 documents and at least 3% of the shard's documents qualify. A merge can invalidate the cache.
 - By default, the cache uses up to 10% of the heap and holds up to 10,000 queries.
 
-[Experiment A](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_a.json) moved three conditions together. They selected the payment service (`term`), ERROR or WARN (`terms`), and status codes of at least 500 (`range`). Both placements matched 677 documents in each round. The last row tests the service alone.
+[Experiment A](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_a.json) moved three conditions together. They selected the payment service (`term`), ERROR or WARN (`terms`), and status codes of at least 500 (`range`). Both placements matched 677 documents in each round. The last row tests the service alone. Both rounds reported `value: 10000` with `relation: gte`. This gives a lower bound of 10,000 matches. The exact count is unknown from these responses.
 
 Here `max_score` is the highest relevance score among matching documents. With filters alone, every match scores zero. Check the count and IDs to see what matched. The last two columns show increases in the cumulative counters for insertions and cache hits.
 
@@ -78,7 +78,7 @@ Only combinations containing `terms` increased the insertion count. These counte
 | Clause | Meaning | Score | Use for |
 | --- | --- | --- | --- |
 | `must` | All must match (AND) | Adds | Search terms |
-| `filter` | All must match (AND) | 0 | Time range, status, permissions, category |
+| `filter` | All must match (AND) | 0 | Time range, status, category |
 | `should` | Meet the minimum number of matches | Adds when scored | Required alternatives or ranking |
 | `must_not` | Excludes matches (NOT) | 0 | Exclusions |
 
@@ -172,7 +172,7 @@ If `boost_error` is absent from a hit’s `matched_queries`, the hit gets no boo
 
 ## Where the mapping changes search
 
-I loaded the same 300,000 log documents three ways.
+Experiment F indexed the same 300,000 log documents three ways.
 
 - Into a regular index with no mapping (default dynamic mapping)
 - With an explicit mapping (`keyword`, `ip`, `long`, and `match_only_text` for `message`)
@@ -203,18 +203,18 @@ The first request returns zero matches and the second returns 1,499. Use the thi
 | Store size (after force merge) | 128MB | 103MB | 60MB |
 | `term host.name: host-00007` | 0 | 1,499 | 1,499 |
 | `term host.ip: 10.0.0.0/24` | 0 | 300,000 | 300,000 |
-| `match_phrase message`, 10 hits returned | 6ms | 357.5ms | 322.5ms |
+| `match_phrase message`, `size: 10` | 6ms | 357.5ms | 322.5ms |
 
 ![The Mappings tab of an index loaded without a mapping. `host.name` became Text plus a keyword multi-field, and `host.ip` became Text instead of ip.](../../../../assets/search/index-mapping-dynamic-host.jpg)
 
-The field counts exclude names starting with an underscore. All three `_field_caps` responses report `text` for `message`. Check the actual mapping with `GET <index>/_mapping/field/message`.
+We divided primary store bytes (`store_bytes`) by 1,000,000 and rounded to the nearest MB. The field counts exclude names starting with an underscore. All three `_field_caps` responses report `text` for `message`. Check the actual mapping with `GET <index>/_mapping/field/message`.
 
-1. With default dynamic mapping, strings that pass neither date nor numeric detection get two fields. `text` and `.keyword` (`ignore_above` 256) ([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). The dynamic index used about 24% more storage than the explicit one. Several field types also changed, so the comparison cannot isolate the cost of multi-fields.
+1. With default dynamic mapping, strings that pass neither date nor numeric detection get two fields. `text` and `.keyword` (`ignore_above` 256) ([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). The dynamic index used 24.4% more storage than the explicit one. The difference was 25,171,202 bytes against a baseline of 103,213,820 bytes. Several field types also changed, so the comparison cannot isolate the cost of multi-fields.
    - A `term` on `host.name` returns nothing. The standard analyzer stored it as `host` and `00007`. You have to use `host.name.keyword`.
    - IPs are not mapped as `ip`, so CIDR lookups do not work.
    - Values longer than 256 characters do not go into `.keyword`, so exact-match searches miss them.
 2. Our [logs data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream) used `logsdb` and mapped `host.ip` as `ip`. Check the backing index mode and mapping before assuming the same from a stream name.
-3. [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text) checks the source for phrase positions. Returning ten hits gave the large gap above. [Counting the same phrase](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_f.json) with no hits returned took 0.5 ms, 1 ms and 1.5 ms in table order. The ten-hit medians cover 20 runs each and the exact counts cover 10 each. Retest with the result size and sort used by your application.
+3. [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text) checks the source for phrase positions. Requesting up to ten hits gave the times above. [Counting the same phrase](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_f.json) with no hits returned took 0.5 ms, 1 ms and 1.5 ms in table order. After three warmup requests per condition, the medians cover 20 requests at `size: 10` and 10 for the exact count. We have one batch per condition, so we cannot compare variation across batches. Retest with the result size and sort used by your application.
 
    The requests differed in both result size and `track_total_hits`. The count test left request caching enabled after three warmup requests. Without cache counters, the timings cannot isolate the cost of checking the source.
 
@@ -286,11 +286,11 @@ We indexed one million numeric IDs as both `long` and `keyword`. In [experiment 
 | 100 | 1.0ms | 0.18ms |
 | 1,000 | 8.0ms, 8.6ms (2 runs) | 0.83ms, 0.83ms (2 runs) |
 
-A list of 100 unique IDs matched 100 documents. A list of 100 account IDs matched 99,457. For accounts, the order reversed at 10.9 ms for `long` and 12.0 ms for `keyword`. When [mapping numeric identifiers](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/number), first decide whether you need range searches. Then reproduce both the list length and the number of documents per ID.
+In round one, 100 account IDs matched 99,457 documents. The medians were 10.9 ms for `long` and 12.0 ms for `keyword`. The 100 unique IDs in the table were tested only in round two and matched 100 documents. The faster field changed, but both the round and the match count changed too. We cannot isolate the cause. When [mapping numeric identifiers](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/number), first decide whether you need range searches. Then reproduce both the list length and the number of documents per ID.
 
 ## Work to do at index time
 
-These are the items in the official tuning guide that help Query DSL ([Tune for search speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)).
+Test these options from the tuning guide with your own queries ([Tune for search speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)).
 
 - If `multi_match` or `query_string` runs slowly across multiple fields, try collecting the values in one field with `copy_to`. Repeat the search and compare the matching documents and timings.
 
@@ -334,7 +334,7 @@ Elasticsearch has two search caches.
 
 ([Shard request cache](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache))
 
-[Experiment B](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_b.json) ran each case 20 times per round. Each pair shows counter increases in rounds one and two. The ten-hit searches ran separately from the aggregation-only requests.
+[Experiment B](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_b.json) ran each case 20 times per round. Each pair shows counter increases in rounds one and two. Both searches aggregated by service. One also requested up to ten hits. The other requested no hits.
 
 | Range (`gte`, `lte`) | Query cache hits (`size: 10`) | Misses (`size: 10`) | Request cache hits (`size: 0`) |
 | --- | --- | --- | --- |
@@ -344,7 +344,7 @@ Elasticsearch has two search caches.
 
 [Date rounding](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query) changes which documents qualify. At 10:15:30, the rounded interval runs from 09:15:00 through the last millisecond of 10:15. Keep the original bounds if the view needs the exact preceding hour.
 
-[Experiment G](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_g.json) used `size: 0` and compared a relative range covering the dataset (`now-4h/m` through `now/m`) with the absolute timestamps of the first and last documents. Both recorded 19 request cache hits in 20 requests in each round. Counters cannot identify which clauses Elasticsearch rewrote.
+[Experiment G](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_g.json) used `size: 0` and compared a relative range intended to cover the dataset (`now-4h/m` through `now/m`) with the absolute timestamps of the first and last documents. Both recorded 19 request cache hits in 20 requests in each round. We lack the request timestamps and aggregation results, so we cannot tell whether both ranges covered the same documents or which clauses Elasticsearch rewrote.
 
 For repeated aggregations over a fixed interval, adjust the example dates to match your data and keep the request body identical. Clear caches only on the lab index.
 
@@ -419,7 +419,7 @@ GET lab-logs/_search
 }
 ```
 
-The `explanation` for the first request was `+(ConstantScore(message:pool) ConstantScore(message:exhausted)) #service.name:payment` (ECH 9.5.5). `+` marks a required clause that adds to the score, and `#` a filter with no score. Because the field is `match_only_text`, each word got a `ConstantScore`. For the second request, look at `profile.shards[].searches[].query` in the response for the time spent on each clause.
+Check the search terms and service condition in the first response’s `explanation`. A `+` marks a required clause and a `#` marks a filter that contributes no score. For the second request, look at `profile.shards[].searches[].query` in the response for the time spent on each clause.
 
 ## Which two documents matched?
 
@@ -431,26 +431,34 @@ Both self-managed Elasticsearch 9.6.0 Basic environments returned the same IDs f
 
 If at most one of five clauses can be missing, which value should you use? Under the [rounding rules](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-minimum-should-match), `75%` rounds 3.75 down to three required matches. With `-25%`, the number of allowed misses rounds down from 1.25 to one. In both [synthetic runs on 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/editorial-103/query-and-rollout), we kept the production filter and got `three` and `four` with `75%`. Only `four` qualified with `-25%`.
 
-[Queries and responses](https://github.com/Munsik/engineering-notes/tree/229c76ac9cc0e83ec75ea5fe7003db6050172921/labs/editorial-103/series-and-filters) · [Key takeaway](#key-takeaway)
+[Queries and responses](https://github.com/Munsik/engineering-notes/tree/229c76ac9cc0e83ec75ea5fe7003db6050172921/labs/editorial-103/series-and-filters)
+
+### Which attempt returned 503?
+
+Each request has a payment attempt and a cart attempt in a `nested` array. Request a returned 503 for payment and 200 for the cart. Request b returned 200 for payment and 503 for the cart. Both attempts in c returned 200. Which requests pass if an outer `bool.filter` requires two separate [`nested` queries](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-nested-query), one for payment and one for 503?
+
+[Both runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/307b7ae28c110a10a0292dbf62b3c0e5ff2a3859/labs/editorial-103/pairs-and-values) returned a and b. Each query can match a different attempt and still return the same parent request. To find payments that returned 503, require both conditions inside one `nested` query. Only a remained. Splitting the queries again brought b back.
+
+[Key takeaway](#key-takeaway)
 
 ## Decision guide
 
-In a separate test with two synthetic documents, a `should` clause for team A returned ID `a`. Adding an `exists` filter that both documents passed returned `a` and `b`. Setting `minimum_should_match: 1` restored the original match. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
+In a separate test with two synthetic documents, a `should` clause for team A returned ID `a`. Adding an `exists` filter that both documents passed returned `a` and `b`. Setting `minimum_should_match: 1` restored the original match. [Two local runs on 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If hits match none of the optional terms, check `filter` and `minimum_should_match` together in the same `bool`.**
+**To show only suspected payment failures, put ERROR and 503 in separate `should` clauses in the same `bool` as the payment filter and set `minimum_should_match: 1`.**
 
-With only `should` clauses, at least one must match. Adding a `filter` to that `bool` changes the default minimum from 1 to 0. A document can now qualify even if it matches none of those terms.
+With only `should` clauses, at least one must match. Adding a `filter` to that `bool` changes the default minimum from 1 to 0. A document can now qualify even if it matches neither term. Have the search engineer check IDs against a fixed set of payment logs. Keep ERROR 200 and INFO 503 and exclude INFO 200. Hold the change if any of these checks fail.
 
-In our three-document test, filtering for production kept the count at two. Team B’s production document `c` replaced team A’s development document `b`. If you maintain a production view for team A alone, set `minimum_should_match: 1` and check that the response contains only ID `a`. If the view covers all teams and team A just gets a score boost, leave the minimum at 0 so `c` stays in the results.
+In our three-document test, filtering for production kept the count at two. Team B’s production document `c` replaced team A’s development document `b`. If the view should include only team A’s production documents, set `minimum_should_match: 1` and check that the response contains only ID `a`. If the view covers all teams and team A just gets a score boost, leave the minimum at 0 so `c` stays in the results.
 
 </aside>
 
 | Situation | Recommendation |
 | --- | --- |
-| Time range, status, permission conditions | `filter` |
+| Time range, status and category | `filter` |
 | Search terms | `match` in `must` |
 | `filter` plus an OR condition | Put a `bool` with only `should` inside `filter`, or set `minimum_should_match: 1` |
 | A `term` on a `text` field | For exact values use `keyword` (`.keyword`). For word search use `match` |
@@ -458,7 +466,7 @@ In our three-document test, filtering for production kept the count at two. Team
 | Frequent phrase search on logs | Switch only that field to `text`. Keep the rest as `match_only_text` |
 | Relative time (`now`) | Round only if the boundaries can shift. Test absolute dates for a fixed reporting interval |
 | No need for an exact total | Keep the `track_total_hits` default. Use `false` if no count is needed at all |
-| Search across many fields | Reduce the field count with `copy_to` |
+| Search across many fields | Compare matching documents and timings with and without `copy_to` |
 | Finding why a query is slow | Profile API, Search Profiler, cache statistics |
 
 ## References

@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, trace agents and evaluate retrieval, context and answers.
-translatedFrom: d1f7bb19e59caeaf51978ed3d9bd9c6ec9fa372b
+translatedFrom: da0ebf465e44e909a7f3e260445e85519b78ce2f
 sidebar:
   label: Overview
   order: 0
@@ -27,7 +27,7 @@ Does the faster query still find the documents you need? Start with one question
 | # | Topic | What it covers |
 | --- | --- | --- |
 | 01 | [Choosing a query language](01-query-languages/) | Where each of the seven languages runs and what it is good at, how to choose, which language each Kibana and Elastic feature accepts, what changes when you move a condition between languages |
-| 02 | [Query DSL](02-query-dsl/) | Check required and excluded IDs, set the minimum number of `should` matches and interpret cache statistics |
+| 02 | [Query DSL](02-query-dsl/) | Check required matches, boosts and conditions on a single attempt by ID before interpreting cache statistics |
 | 03 | [ES\|QL](03-esql/) | Checking document IDs before comparing filter placement, plans, aggregates and timing |
 | 04 | [Korean analyzer](04-korean-analysis/) | How an analyzer is built, Nori's `decompound_mode` and part-of-speech filter, the default stoptags trap, why a user dictionary change needs a reindex and how to roll it out, a recommended setup |
 | 05 | [Synonyms API](05-synonyms/) | Check Nori tokens and required hits for each query, then look for missing rules after restoring a synonym set |

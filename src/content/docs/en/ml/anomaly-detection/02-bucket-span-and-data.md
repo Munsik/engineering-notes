@@ -1,13 +1,13 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: e6d857f773dc6dcd63e1a106919fe9193594dcab
+translatedFrom: da0ebf465e44e909a7f3e260445e85519b78ce2f
 sidebar:
   label: 02. Bucket span and data
   order: 2
 ---
 
-Response times spiked for 15 minutes, but no alert fired. Some logs arrived late. Did hourly averaging hide the spike? Or were the slow requests missing when the datafeed ran?
+Response times spiked for 15 minutes, but no alert fired. Some logs arrived late. Did hourly averaging hide the spike? Or were the slow requests missing when the datafeed ran? Check what the job actually read before choosing between a shorter bucket and a longer query delay.
 
 :::note[Scope]
 This article covers Elasticsearch and Kibana 9.x on self-managed deployments and Elastic Cloud Hosted (ECH). I checked the documentation and the saved measurements on December 22, 2026. I rechecked [Kibana 9.5.5 and 9.6.0 job definitions](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) and datafeed settings on December 20, 2026.
@@ -16,6 +16,12 @@ December 18, 2026 measurements · [Environment, inputs and replay](https://githu
 
 The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. Check the datafeed’s read privileges separately from the subscription for running detection. (December 22, 2026)
 :::
+
+### Do two documents contribute two values?
+
+Two requests took 10 and 90 ms in the window from 00:00 UTC up to but excluding 00:15. A 500 ms request at 00:15 belongs to the next window. What happens to the [average](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation) if the second request loses its latency field?
+
+[Both runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/307b7ae28c110a10a0292dbf62b3c0e5ff2a3859/labs/editorial-103/pairs-and-values) returned the same two documents, but the mean fell from 50 to 10 ms. By default the average excludes documents missing the field. Restoring the 90 ms measurement brought the mean back to 50 ms. If you expect one latency per request, check [`value_count`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation) too. If the field can hold multiple values, compare them by request ID. Two values on one request can hide a missing value on another. This test ran search aggregations only.
 
 [Key takeaway](#key-takeaway)
 
@@ -45,19 +51,19 @@ With an [aggregation datafeed](https://www.elastic.co/docs/explore-analyze/machi
 
 ### A 15-minute spike in a one-hour bucket
 
-On ECH 9.6.0 each job processed 4,032 synthetic latency samples taken five minutes apart over 14 days. Values ranged from 50 to 60 ms except for the first three samples of the hour starting at 18:00 UTC on December 16, 2026. Those rose to 200, 207 and 203 ms. Each span had two fresh `high_mean` jobs with a fixed five-minute query frequency. The table shows measurements for that hour.
+On ECH 9.6.0 each job processed 4,032 synthetic latency samples taken five minutes apart over 14 days. Values ranged from 50 to 60 ms except for the first three samples of the hour starting at 18:00 UTC on December 16, 2026. Those rose to 200, 207 and 203 ms. Each span had two fresh `high_mean` jobs with `frequency` set to five minutes. Would the same cutoff favor the same span at first scoring and at retrieval? Here are the records returned for that hour.
 
-| Bucket span | Mean latency in the bucket where the spike began | Final records in that hour | Peak `record_score` |
-| --- | ---: | ---: | ---: |
-| 5 minutes | 200 ms | 12 | 94.89 |
-| 15 minutes | 203.33 ms | 4 | 94.89 |
-| 1 hour | 92.08 ms | 1 | 92.49 |
+| Bucket span | Mean latency in the bucket where the spike began | Final records | Peak initial score | Peak score at retrieval |
+| --- | ---: | ---: | ---: | ---: |
+| 5 minutes | 200 ms | 12 | 90.65 | 94.89 |
+| 15 minutes | 203.33 ms | 4 | 90.65 | 94.89 |
+| 1 hour | 92.08 ms | 1 | 92.49 | 92.49 |
 
-All three measures matched across [both runs](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json). The hourly mean was 1,105 ms divided by 12, or 92.08 ms. [Final records](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) are anomaly results with `is_interim: false`. The 12 records and the single record cover the same hour with one spike. Neither count tells you how many incidents or alerts there were.
+All values in the table matched across [both runs](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json). The hourly mean was 1,105 ms divided by 12, or 92.08 ms. [Final records](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) are anomaly results with `is_interim: false`. The 12 records and the single record cover the same hour with one spike. Neither count tells you how many incidents or alerts there were.
 
-The peak is the largest `record_score` returned for that hour in each job. Higher values on this normalized 0–100 scale indicate more unusual observations for that model. The [bucket score](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results) combines record results.
+For each job, we took two maxima over that hour. The first uses `initial_record_score` from the time each bucket was processed. The second uses `record_score` at retrieval. Even a final record’s score can [change as more data arrives](../04-reading-results/#renormalization). Higher values on this normalized 0–100 scale indicate more unusual observations for that model. The [bucket score](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results) combines record results.
 
-Suppose you review peaks of 90 or higher. All three spans qualify. Raise that cutoff to 93 and only the hourly span drops out. Both cutoffs are examples. The baseline was stable and the spike began on a bucket boundary. Repeat the comparison with the spike straddling two buckets. Historical replay cannot measure live alert latency.
+With a cutoff of 90 or higher, all three spans qualify at both points. At 93 or higher, none qualify on initial scores. At retrieval, the five- and 15-minute spans qualify. We chose these examples after seeing the results. To decide whether an alert should have fired, check when the rule ran and which results it read. The baseline was stable and the spike began on a bucket boundary. Repeat the comparison with the spike straddling two buckets. Historical replay cannot measure live alert latency.
 
 [Key takeaway](#key-takeaway)
 
@@ -110,18 +116,19 @@ The check is unreliable if an aggregation filters data or if you set `summary_co
 ## Checking when missing documents became searchable
 
 1. For a job that takes one input per source document, use the same indices, filters and time field as the datafeed. Recount source documents from the start of the bucket up to but excluding its end. Compare this count with [`event_count` for the finalized bucket](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets). This field counts inputs the job processed. Anomaly records count results.
-2. For example, 120 source documents and 100 processed inputs leave a gap of 20. That gap alone cannot establish the cause. Check clock skew and filters, then see whether the missing documents became searchable after the query. [`event.ingested`](https://www.elastic.co/docs/reference/ecs/ecs-event) marks arrival at the central store. You need separate search logs to check visibility.
+2. For example, 120 source documents and 100 processed inputs leave a gap of 20. That gap alone cannot establish the cause. Even if both counts are 100, substituting another request for one slow request can change the mean. Compare request IDs and latencies captured at query time. Without that evidence, record only what you verified about the counts. Check clock skew and filters, then see whether the missing documents became searchable after the query. [`event.ingested`](https://www.elastic.co/docs/reference/ecs/ecs-event) marks arrival at the central store. You need separate search logs to check visibility.
 3. Once you confirm late arrival, hold the span and query frequency constant and test a longer `query_delay`. The 95th percentile (P95) of event-to-ingest time is one candidate. If the time from incident onset to alert exceeds the deadline, hold off on the change and investigate the ingest pipeline even if fewer events go missing. If search logs are missing, record query times and when each document first appears in a search during the next live test.
 
 ## Sparse data and aggregated input
 
 `count` and `sum` are strongly affected by empty buckets, because they learn periods with no data as a meaningful "zero". If data naturally arrives in bursts and empty periods do not matter, use [`non_zero_count`](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions) or [`non_null_sum`](https://www.elastic.co/docs/reference/machine-learning/ml-sum-functions). Neither supports population analysis.
 
-`count` and `mean` look in both directions, up and down. If you only care about one direction, use directional functions such as `high_count`, `low_count` or `high_mean`. Results in the other direction will not appear at all.
+`count` and `mean` look in both directions, up and down. If you only care about one direction, use directional functions such as `high_count`, `low_count` or `high_mean`. For instance, `high_count` alone will miss drops in volume.
 
 An [aggregation datafeed](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation) summarizes data on the data nodes. Check the following settings.
 
-- Use `date_histogram` or a top-level `composite` with a `max` aggregation on the time field. A `composite` must have exactly one `date_histogram` source, sorted in ascending order.
+- Use `date_histogram` or a top-level `composite` with a `max` aggregation on the time field. A `composite` must have exactly one `date_histogram` source, sorted in ascending order. Month intervals are unsupported because months vary in length.
+- Include the job’s influencers and partition fields in the aggregation. Without `composite`, make sure the `size` of your `terms` aggregation accommodates all distinct values.
 - `time_zone` must be UTC.
 - Match the aggregation name to its field. Set `summary_count_field_name` to the field holding the number of raw observations. The [function reference](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-functions) excludes the `metric` function from use with `summary_count_field_name`. Check the `doc_count` requirement above if you use delayed data checks.
 - The recommended interval is one tenth of the bucket span for metric and sum functions, and equal to the bucket span for count and rare.
@@ -135,11 +142,11 @@ A real example of reading an APM metrics index with a `composite` aggregation is
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If a long bucket hides a brief spike despite complete input, test a shorter bucket span.**
+**If you see more empty buckets, check for missing input before changing the bucket span.**
 
-More empty buckets do not tell you whether the anomaly disappeared. For jobs with one input per document, compare source counts with the finalized bucket’s `event_count` under matching conditions. If missing documents became searchable after the query, hold the span fixed and increase only `query_delay`. Reject the change if alerts miss their deadline.
+If you operate a job with one input per document, compare source counts with the finalized bucket’s `event_count` under matching conditions. Even if counts match, leave completeness unverified without request IDs and latencies from query time. If missing documents became searchable after the query, hold the span fixed and test a longer `query_delay` without changing the query frequency. Reject the change if alerts miss their deadline.
 
-The synthetic 15-minute spike reached a peak record score of 92.49 with hourly buckets and 94.89 with both five- and 15-minute buckets. Raising the review cutoff from 90 to 93 rules out only the hourly span.
+If the input was complete but averaging hid the spike, test a shorter span. For the synthetic 15-minute spike, all three initial peaks were below 93. Only the five- and 15-minute spans exceeded 93 at retrieval. Check what the rule saw when it ran before drawing conclusions about an alert.
 
 </aside>
 
@@ -147,10 +154,10 @@ The synthetic 15-minute spike reached a peak record score of 92.49 with hourly b
 | --- | --- |
 | Bucket span | Divide a day evenly or use whole days. Test whether a spike crossing a boundary still meets your review cutoff |
 | Training history | Try more than three weeks for periodic data. Replay incidents and normal periods to check misses and false alarms |
-| Data not worth analyzing | Exclude it in the datafeed query with `term` filters |
+| Data not worth analyzing | Use `filter` to include values and `must_not` to exclude them in the datafeed query |
 | Late data | Test `query_delay` against observed ingest delays, search visibility and alert latency |
 | Direction | `high_` or `low_` functions when only one side matters |
-| Aggregation datafeeds | Set `summary_count_field_name`, use UTC and the recommended interval. Use `composite` above 1,000 cardinality |
+| Aggregation datafeeds | Set `summary_count_field_name`, use UTC and the recommended interval. Consider `composite` for more than 1,000 distinct values |
 
 For each candidate, record the span, query delay, missing input count, peak score, actual alert time and reason for the decision. Next, check [memory per job and available node capacity](../03-memory-and-scale/).
 
