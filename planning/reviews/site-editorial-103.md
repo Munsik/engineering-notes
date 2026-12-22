@@ -212,3 +212,5 @@
 | [한](../../src/content/docs/security-detection/07-rule-lifetime.md) · [영](../../src/content/docs/en/security-detection/07-rule-lifetime.md) | 알려진 위반을 다시 넣어도 경보가 없으면 조용한 한 달을 정상으로 보고하지 마세요. | If a known violation no longer triggers an alert, investigate the monitoring gap before reporting a quiet month. |
 
 2026-12-23 · [수집 05](evidence-103/batch-ledger-review.md)는 순번이 없는 문서를, [검색 12](evidence-103/batch-metric-review.md)는 평점이 없는 문서를 따로 확인한다. 두 요점의 첫 문장과 대표 주소는 유지했다.
+
+2026-12-23 · [수집 04](evidence-103/batch-packet-review.md)는 수신 순번과 메시지 끝을, [이상 탐지 01](evidence-103/batch-forecast-review.md)은 예측 범위와 검토일을 구별한다. 두 글의 요점과 주소를 유지했다.

@@ -60,3 +60,7 @@
 ### 2026-12-23 · 순번과 평점 누락
 
 [한국어](https://github.com/Munsik/engineering-notes/commit/e54b3265b713d4d204f84c9d9ba6cc62713b1e06) · [영어](https://github.com/Munsik/engineering-notes/commit/5713b615fe9a306b62f6a5a199292a065497e50e) · 검색 12 재심 [한국어](https://github.com/Munsik/engineering-notes/commit/1af1f5fc717cd353f7df8630a28c8ad98a14e361) · [영어](https://github.com/Munsik/engineering-notes/commit/fc677ea6b1c7ccb849544a719fb6ff72a207a010). [수집 05](batch-ledger-review.md)와 [검색 12](batch-metric-review.md)의 C08 근거를 보완해 인계 14편의 공통 미결은 111→109건이다. 제안은 012bf2b까지 반영 14편, 부분 반영·보류·대기 각 0편이다. 두 편의 C26은 미결로 유지한다.
+
+### 2026-12-23 · 메시지 길이와 결과 검토일
+
+[한국어](https://github.com/Munsik/engineering-notes/commit/c6a2f870f670717728cf9b3b50e84f3d3493769c) · [영어](https://github.com/Munsik/engineering-notes/commit/a8e8634d4a0dd947fa2aae780886f0ece3167876) · [원본 1627](../../../labs/editorial-103/payload-and-expiry/README.ko.md). [수집 04](batch-packet-review.md)와 [이상 탐지 01](batch-forecast-review.md)에서 C08을 대조해 인계 14편의 공통 미결은 109→107건이다. 012bf2b까지 제안 반영 14편, 부분 반영·보류·대기 각 0편이다. 기준 28개 파일과 순차 교체 해시를 재확인했다. 이번 변경은 추가 검토다.

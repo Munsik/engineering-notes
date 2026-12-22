@@ -8,6 +8,8 @@
 
 ## 이상 탐지 01 개정 · 2026-12-22
 
+2026-12-23 [01편 대조](../reviews/evidence-103/batch-forecast-review.md). 예측해야 하는 마지막 시각과 결과를 다시 볼 날짜를 구분해 duration과 expires_in을 기록한다.
+
 01의 운영자는 누구의 평소 값과 비교할지 정하고 용량 담당자가 요구한 예측 시각을 별도로 적는다. [예측 API의 duration](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast)과 [시간별 응답](../../labs/editorial-103/window-and-forecast/)을 대조한다. 두 사용자의 총량이 같아도 개인의 급증은 남는다. 작업별 함수, 분할 필드와 필수 시간표를 남기고 02에서 관측 간격을 정한다. 08의 과거 혼합 예측 내역과 예측 정확도는 여기서 판정하지 않는다.
 
 ## 이상 탐지 06 개정의 공식 출처

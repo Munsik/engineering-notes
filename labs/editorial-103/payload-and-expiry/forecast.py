@@ -73,4 +73,3 @@ if __name__ == '__main__':
                 print(json.dumps(data, separators=(',', ':')), file=out)
     for i in (1, 2):
         check(json.loads((root / f'run{i}.json').read_text()), i)
-

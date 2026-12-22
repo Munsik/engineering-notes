@@ -58,3 +58,13 @@ C06·08·21·42·43·44는 미결이다. 입력 gauge와 저장 형식이 달라
 [종전 단답](https://github.com/Munsik/engineering-notes/blob/1ab09a9296d75fa223b7d2984361619a8e897a27/labs/editorial-103/reader/transfer/responses.jsonl)의 한국어 오답을 보존했다. 같은 질문에 [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl)과 [설명](../../../labs/editorial-103/reader/transfer/explain.jsonl)은 한영 모두 N, [자유 응답](../../../labs/editorial-103/reader/after.jsonl)은 모두 송신 기록 대조를 요구했다. [새 발췌 시험](coverage38-packet-reader.jsonl)도 25%, 중복 유지, 지연 초 미상에 양쪽 모두 Y/N/U로 답했다. 핵심 판단의 조치와 반례, 도입·결과 링크를 대조해 C26을 확인한다. 문구 수정 뒤의 모델 재시험이다.
 
 한영 Chrome 320·1280px에서 일반 진입, 표 7개씩, 도식과 이미지, 언어 전환, 요점 직접 진입을 확인했다. 페이지 넘침 0px, 390px 요점도 잘리지 않았다. C06·08·21·42·43·44는 설정·과거 원본·문장별 인용·복구 범위가 남아 보류한다.
+
+## 2026-12-23 · 메시지 길이
+
+[한국어](https://github.com/Munsik/engineering-notes/commit/c6a2f870f670717728cf9b3b50e84f3d3493769c) · [영어](https://github.com/Munsik/engineering-notes/commit/a8e8634d4a0dd947fa2aae780886f0ece3167876) · [원본 1627](../../../labs/editorial-103/payload-and-expiry/README.ko.md) · [출처](batch-packet-sources.tsv)
+
+- C08. [2-4의 확인 목록](../../collections/02-ingest.md)을 다시 열었다. 358 Metrics의 큐 길이와 시스템 드롭은 Linux 전용이며 357은 8.14.0부터 폐기 예정으로 360을 안내한다. 1382의 Custom UDP Logs 2.5.1은 Basic, 최소 Kibana 9.4.0이다. [공식 패키지](https://epr.elastic.co/epr/udp/udp-2.5.1.zip) SHA-256 `9b71fe29ee085ce91c66a7b42107b807c24b21f31721d9da6fdcc124073bb0fb`의 manifest.yml과 agent/input/udp.yml.hbs를 재대조했다. read_buffer_size는 read_buffer로 전달되고 max_message_size는 기본 10KiB다. 1391·1392·1393의 syslog 전달 2.3, 분산 2.9, 일반 UDP Enterprise 모듈 2.8r1과 26의 정상 종료 시 저장 조건을 확인했다. System 입력 설정, 과거 모니터링 필드 형식, relay 재시작과 VIP 전환 결과는 확인 필요다. [기존 검산](../../../labs/editorial-103/udp-and-cutover/verify.py)의 18.0359375%p는 기존 기록에서 구했다.
+- V08 ingest/04-syslog-udp.md 피크 시간대에 드롭이 0이면 어디부터 볼지 묻는 한영 도입과 커널·Agent 지표, 버퍼 조정, 판단 기준을 대조했다. 기존 한도 설명에 수신 담당자가 파싱 전 확인할 앞 순번과 끝 표시를 넣었다. 소켓 대기열과 한 번에 읽는 크기를 양쪽에서 구분했다. 제목과 요점은 유지했다.
+- 책임자가 세 건을 다 받았다고 해도 10,240바이트 한도에서 세 번째 끝은 END가 아닌 xEN이다. 실무자가 큐 확대를 제안해도 두 회차 모두 같은 소켓에서 읽기 한도만 1바이트 늘려 재송신하면 세 원문과 일치했다. 한도 이하에서도 잘리면 이 원인만으로 설명할 수 없다. Linux 루프백의 새 소켓으로 확인했다. 실제 패키지와 저장 결과는 미확인이다. [발췌 응답](section42-packet-reader.jsonl)은 한영 각 N·Y·U가 근거와 맞았다.
+
+최종 한영 원고에서 320·1280px 일반 진입, 언어 전환, 요점 직접 진입과 표 7개, 도식 하나와 이미지 한 장을 확인했다. 문서 가로 넘침은 0px다. 390px에서 요점 두 언어가 잘리지 않았다. 본문에 별도 조작형 실습은 없다. 실제 독자 시험과 연결된 다른 글의 실습은 미확인이다. C06·21·42·43·44는 모든 기능 상태와 문장별 인용을 재심할 때까지 보류한다.
