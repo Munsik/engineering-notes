@@ -319,3 +319,5 @@ ml/anomaly-detection/01-job-design.md	review	labs/editorial-103/payload-and-expi
 ml/anomaly-detection/01-job-design.md	review	labs/editorial-103/payload-and-expiry/run2.json	c230d7dda3e3ad494ca220bfab5011669dbc700b	0775c4e8b8ab6704ce316e663b5d9376202adb6b	object	6	input,run,image,platform,python,calls
 ingest/04-syslog-udp.md	review	labs/editorial-103/payload-and-expiry/udp1.json	c230d7dda3e3ad494ca220bfab5011669dbc700b	f45de234f75d97edcfff9045aeffcbe6cf34ef7d	object	3	system,python,rows
 ingest/04-syslog-udp.md	review	labs/editorial-103/payload-and-expiry/udp2.json	c230d7dda3e3ad494ca220bfab5011669dbc700b	f45de234f75d97edcfff9045aeffcbe6cf34ef7d	object	3	system,python,rows
+data/04-shards-and-bulk.md,change/10-data-migration.md	review	labs/editorial-103/bulk-and-deletes/run1.json	5887aeb18e2809af14e3e919a5596d9f726f864f	375924ee6ab776c74b9224f4ecdc3d4eaba18ee2	object	6	input,run,image,platform,python,calls
+data/04-shards-and-bulk.md,change/10-data-migration.md	review	labs/editorial-103/bulk-and-deletes/run2.json	5887aeb18e2809af14e3e919a5596d9f726f864f	99d94a636803c168d24530533078040fe0049c02	object	6	input,run,image,platform,python,calls
