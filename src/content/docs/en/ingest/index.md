@@ -1,7 +1,7 @@
 ---
 title: Ingest
 description: How to collect data reliably, in practical order from choosing a collector to gap-free architectures, UDP syslog, count reconciliation, flow dashboards, sizing and running Fleet at scale.
-translatedFrom: da22bbc7f203e52a4b9a6dc21c16995be9f679e9
+translatedFrom: ca61b19737dfafb659e95aac2a48ab8a8516450c
 sidebar:
   label: Overview
   order: 0
@@ -25,7 +25,7 @@ After a collector restarts, when can you sign off on yesterday’s logs? Pick on
 
 | # | Article | Covers |
 | --- | --- | --- |
-| 01 | [Choosing a collector](01-choose-collector/) | The roles of Agent, Logstash, Kafka, syslog relays and the OpenTelemetry Collector built into Agent, and a decision tree |
+| 01 | [Choosing a collector](01-choose-collector/) | Choose among Agent, Logstash, Kafka and relays, and identify the records needed to retry failed items |
 | 02 | [Where to parse](02-where-to-parse/) | Dividing work between integrations, `@custom` pipelines and Logstash, failure store and DLQ, reprocessing failed documents, integration upgrades |
 | 03 | [Gap-free ingest](03-no-gap-ingest/) | Patterns for making collectors without clustering redundant, replacing outputs and re-collection, filestream file identity, persistent queues, rolling upgrades |
 | 04 | [UDP syslog](04-syslog-udp/) | Where UDP loss happens and how to measure it, buffers, relays, load balancing |

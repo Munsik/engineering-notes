@@ -1,7 +1,7 @@
 ---
 title: Data design
 description: Guidelines for how much data to keep, where to keep it and in what structure, in order from shard internals to storage footprint, shards and bulk, data tiers, mappings and field count, and metrics (TSDS).
-translatedFrom: 17d564e877bbe10d46ad1cbc438155fe7d180c2a
+translatedFrom: ca61b19737dfafb659e95aac2a48ab8a8516450c
 sidebar:
   label: Overview
   order: 0
@@ -28,7 +28,7 @@ So this series starts with shard internals.
 | 03 | [Storage footprint](03-storage-footprint/) | What `best_compression`, synthetic `_source`, logsdb and `logsdb_columnar` shrink and give up, the baseline behind savings figures, behavior that depends on license and template |
 | 04 | [Shards and bulk](04-shards-and-bulk/) | Shard size guidelines and limits, how bulk is split per shard, bulk size, multi-tenant design, diagnosing hot spots |
 | 05 | [Old data](05-tiers-and-retention/) | Data tiers, fully and partially mounted searchable snapshots, frozen query latency, `_tier` and detection rules, repository rules |
-| 06 | [Mappings and field count](06-mappings-and-fields/) | Mapper counts and heap estimates, finding and recovering missing values, templates and type conflicts |
+| 06 | [Mappings and field count](06-mappings-and-fields/) | Estimate mapping overhead and verify that required values still find the right documents after reindexing |
 | 07 | [Metrics and TSDS](07-time-series/) | Match 409s to stored readings by device and time to decide what to replay. Check late data, storage and downsampling. |
 
 ## FAQ
