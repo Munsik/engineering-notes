@@ -292,7 +292,10 @@ GET products/_rank_eval
 | 후보 20개에서 관련 상품을 얼마나 찾았는지 | `{"recall":{"k":20,"relevant_rating_threshold":2}}` |
 | 첫 관련 상품이 얼마나 앞에 있는지 | `{"mean_reciprocal_rank":{"k":5,"relevant_rating_threshold":2}}` |
 
-- `failures`가 비었는지 먼저 보고 `unrated_docs`를 확인합니다. `rating: null`은 미평가, 0은 평가자가 무관하다고 본 결과입니다. 기존 검색 결과만 채점해 두면 새 검색 방식이 처음 찾은 좋은 문서가 불리해집니다. 비교하는 방식의 후보를 합치고 출처와 순위를 가린 뒤 추가 채점합니다.
+[별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/530cff0decb4badb746a2f68e50df0e0f8773959/labs/editorial-103/missing-keys-and-ratings)에서 문서 다섯 건의 순서를 고정하고 앞의 네 건에만 차례로 3, 2, 1, 0점을 줬습니다. Elasticsearch 9.6.0 Trial에서 두 번 모두 결과는 같았습니다. 표처럼 `ignore_unlabeled`가 `false`이면 미평가 문서도 분모에 넣어 Precision@5는 **2/5 = 0.40**입니다. `true`로 바꾸면 미평가 상품을 분모에서 빼므로 **2/4 = 0.50**입니다. 검색 순위는 그대로인데 채점 방식만 바꿔도 점수가 오릅니다.
+
+- 먼저 `failures`에 오류가 있는지 확인합니다. 위 상품 예제에서 `details.commute.unrated_docs`에는 평점이 없는 상품의 `_index`와 `_id`가 나옵니다. 응답에서 `rating: null`은 미평가를 뜻합니다. 0점은 평가자가 무관하다고 판단한 결과이므로 두 설정 모두 분모에 포함합니다.
+- 기존 검색 결과만 채점해 두면 새 방식이 처음 찾은 유용한 상품이 불리할 수 있습니다. 두 방식의 후보를 합치고 출처와 순위를 가린 채 미평가 상품을 채점하세요. 같은 채점표와 같은 `ignore_unlabeled` 설정으로 두 방식을 다시 비교합니다.
 - 검색 방식마다 요청을 따로 보내고 같은 질문 세트를 넣습니다. 여러 방식을 한 요청에 섞으면 최상위 평균에 방식이 섞입니다. 후보 20개를 채점할 때는 상위 5개보다 더 넓은 범위에 라벨이 필요합니다.
 - RRF와 reranker를 비교할 때는 실제 [검색 요청](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers)의 결과 ID를 순서대로 저장해 같은 채점기에 넣을 수 있습니다. [실습](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics)의 `sample.json`을 복사해 각 질문에 고유한 `id`를 붙이세요. `order`에 중복 없는 결과 ID를 순위대로, `grades`에 놓친 정답까지 포함한 평점을 넣으세요. 06편처럼 평점이 0과 1이면 파일 맨 위의 `threshold`를 1로 바꾸세요. 예시의 2를 그대로 두면 채점기가 `No positive labels`를 표시하고 멈춥니다. 처음부터 정답이 없는 질문은 분리해 답변 보류 여부를 평가하세요. 서로 다른 chunk 경계를 비교할 때는 공통 원문 위치나 필수 사실로 다시 연결합니다.
 

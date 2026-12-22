@@ -90,6 +90,10 @@ FROM logs-lab.syslog-*
 | EVAL expected = max_seq - min_seq + 1, missing = expected - received
 ```
 
+[별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/530cff0decb4badb746a2f68e50df0e0f8773959/labs/editorial-103/missing-keys-and-ratings)에서 순번 1~3을 기대하고 1번, 3번, 순번 없는 문서 한 건을 색인했습니다. 첫 번째 `STATS`는 순번이 없는 문서도 한 그룹으로 묶습니다. 두 번째 [`COUNT(*)`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count)는 이 그룹까지 세므로 2번을 확인하지 못했는데도 `missing = 0`이 됩니다.
+
+같은 실행에서 [`WHERE labels.seq IS NULL`](https://www.elastic.co/docs/reference/query-languages/esql/commands/where)로 순번이 없는 문서를 먼저 찾으세요. 집계할 때는 첫 번째 `STATS` 앞에 `WHERE labels.seq IS NOT NULL`을 넣습니다. Elasticsearch 9.6.0 Trial에서 두 번 모두 이 필터를 넣자 `missing`이 0에서 1로 바뀌었습니다. 원문에서 순번을 확인할 때까지 수집률 확정과 2번 재전송은 보류하세요.
+
 기존 예제를 [9.6.0 trial 단일 노드에서 두 번](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation) 실행한 기록입니다. 1~20,000 중 5,001~5,300을 빼고 12,001~12,050은 두 번 넣었습니다. 저장된 문서는 19,750건, 고유 순번은 19,700개, 중복된 순번은 50개, 누락은 300개였습니다. `duplicated`는 여러 번 온 순번의 수입니다. 같은 순번이 세 번 오면 이 값은 1이고 초과 복사본은 2개입니다.
 
 ### 10건을 보내고 10건을 받아도 2건이 빠지는 경우
