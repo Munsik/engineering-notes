@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: 9df8499399691e77e3a020be207bf622ab16084f
+translatedFrom: 44c7f5227a3edb6eceb7111955ee11050b29dc9b
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -305,7 +305,7 @@ In a [separate 9.6.0 trial test](https://github.com/Munsik/engineering-notes/tre
 
 **Put the switch on hold if a change in array order breaks an application, even if the new setting saves space.**
 
-As the log operator, check your current codec and `_source` mode first. In the second `base` run on a 9.6.0 trial license, `logsdb` used 64.8% less space than the default codec and 44.8% less than `best_compression` with stored `_source`. Base your budget on the bytes per document you store today.
+As the log operator, check your current codec and `_source` mode first. If you already store the original with `best_compression`, don’t budget for a 64.8% reduction. In the second `base` run on a 9.6.0 trial license, switching to `logsdb` reduced bytes per document by 64.8% from the default compression baseline and 44.8% from the `best_compression` baseline. Repeat the comparison with your current settings and identical input.
 
 Keep stored `_source` while you read the same logs under both settings. Reconsider the switch when application outputs match, including those that depend on array order or key structure.
 
