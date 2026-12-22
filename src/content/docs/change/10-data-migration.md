@@ -101,7 +101,8 @@ POST _reindex?wait_for_completion=false
 GET _reindex/<task_id>
 ```
 
-- [Reindex API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)는 data stream으로 쓸 때 `op_type: create`를 요구합니다. 위 요청은 버전 충돌이 나면 중단됩니다. 중단 후에는 먼저 대상에 어떤 ID가 남았는지 확인하세요. 뒤의 재시도 실험에서는 충돌을 세면서 계속하도록 `conflicts: proceed`를 명시했습니다.
+- [Reindex API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)는 data stream에 쓸 때 `op_type: create`를 요구합니다. 위 요청은 버전 충돌이 나면 중단됩니다. 뒤의 일반 index 실험에서는 `conflicts: proceed`로 충돌을 세면서 복사를 계속했습니다.
+- **재시도 전에 거래가 이미 복사됐는지 확인하세요.** 일반 [data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams)은 rollover 때 쓰기 대상이 새 index로 바뀝니다. 이전 index에만 있는 `_id`로 다시 쓰면 충돌 없이 같은 거래가 한 번 더 들어갈 수 있습니다. 첫 복사분이 [검색에 반영된 뒤](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-refresh) `logs-app-default` 전체에서 거래 ID별로 [`_index`와 `_id`](https://www.elastic.co/docs/manage-data/data-store/data-streams/use-data-stream)를 대조하세요. 누락을 확인한 건만 다시 보내세요.
 - [원격 복사](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices)는 slicing을 지원하지 않습니다. 병렬 처리가 필요하면 범위를 나누고 양쪽 부하를 관찰하세요. 문서가 크면 기본 최대 100 MB인 힙 버퍼에 맞게 배치당 문서 수(`size`)를 줄입니다.
 - 9.5부터 [작업 ID로 상태를 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-get-reindex)할 수 있습니다. 조회에는 `monitor`, `monitor_reindex`, `manage_reindex` 중 하나가 필요합니다. 완료 후 `error`와 `response`를 구분하고, 응답에서 시간 초과, `failures`, `version_conflicts`와 생성 건수를 확인하세요. 작업을 찾을 수 없어도 일부 문서는 이미 기록됐을 수 있습니다.
 
@@ -148,6 +149,14 @@ GET logs-app-default/_search
 여기서 충돌 비율은 버전 충돌 건수를 미리 확인한 이관 대상 건수로 나눈 값입니다. Hosted의 재시도에서는 41/41입니다. 이관할 원본 건수가 0이거나 확인되지 않으면 비율을 계산하지 않습니다. 덮어쓰기 전에 어떤 변경을 보존해야 하는지 원장과 대조하세요.
 
 **일부 ID만 겹칠 때.** [9.6.0 단일 노드 실험](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries)에서 원본 3건 중 ID `1`만 대상에 있었고, 값은 원본 1, 대상 99였습니다. 두 회차 모두 `create`와 `conflicts: proceed`는 2건을 추가하고 1건이 충돌해 99가 남았습니다. 같은 초기 상태에서 기본 쓰기는 2건을 추가하고 1건을 갱신해 값이 1로 바뀌었습니다. 이 실험에서 확인한 것은 생성·갱신·충돌 건수와 ID `1`을 다시 읽은 값입니다.
+
+### 취소된 거래를 다시 복사하면
+
+[자체 관리형 Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/5c5ffec1949a5d381d1f446d4ae4f1127a0808ad/labs/editorial-103/retries-and-revisions) A는 취소, B는 결제로 원장 기준을 정했습니다. 과거 자료에는 두 거래 모두 결제로 남아 있고, 대상에는 취소된 A만 있습니다. 같은 초기 상태에서 일반 인덱스 두 곳에 과거 자료를 복사했습니다.
+
+기본 쓰기는 A를 결제로 되돌렸습니다. `create`와 `conflicts: proceed`를 쓰면 A에서 한 번 충돌해 취소가 남았습니다. 두 방식 모두 B를 추가해 문서는 두 건이었습니다. 이 사례에서는 취소가 최신이라서 충돌한 값을 보존하는 쪽이 맞습니다. 어느 값이 최신인지 원장으로 확인할 수 없으면 전환을 미루세요.
+
+일반 데이터 스트림에는 A 한 건을 따로 복사했습니다. 같은 ID로 다시 복사하자 한 번 충돌했습니다. rollover 뒤 같은 요청은 충돌 없이 성공했고 전체 검색에서 서로 다른 인덱스에 A가 한 건씩 나왔습니다. 두 실험 모두 새 노드에서 한 번 더 실행해 같은 결과를 얻었습니다. 모두 한 노드 안에서 합성 자료를 복사했습니다.
 
 [검증 결과로 전환 결정하기](#key-takeaway)
 

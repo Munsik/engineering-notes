@@ -54,7 +54,7 @@ flowchart LR
     F -- "다시 읽기 가능" --> A
     P -- "송신 측 재시도 설정에 따라 다름" --> L
     A -- "ack 기반 재전송" --> L
-    L -- "bulk 재시도" --> ES
+    L -- "Bulk API" --> ES
 ```
 
 ## 구성 패턴
@@ -364,7 +364,9 @@ PQ 크기 산정은 [07](../07-collector-sizing/#persistent-queue-디스크)에�
 2. 해당 노드에서 `GET _node/stats/pipelines`를 두 시점에 실행하세요. 같은 파이프라인의 `events.in` 증가가 멎고 다른 경로에서 수신이 이어지는지 확인하세요.
 3. [PQ 압축](https://www.elastic.co/docs/reference/logstash/persistent-queues)을 지원하지 않는 버전으로 되돌릴 가능성이 있고 압축된 이벤트가 남아 있다면, 현재 버전에서 `queue.drain: true`로 큐를 비운 뒤 종료하세요. 출력 장애 때문에 큐가 줄지 않으면 전환을 보류합니다.
 4. 업그레이드 후 노드를 시작하고 파이프라인이 준비되면 입력 경로에 다시 넣으세요.
-5. 입출력 건수가 다시 늘고 적체가 해소된 뒤 송신 순번과 저장 기록을 대조합니다. 누락이나 설명되지 않은 중복이 남으면 다음 노드에서 작업을 시작하지 않습니다.
+5. 입출력 건수가 다시 늘고 적체가 해소되면 대조할 송신 구간을 고정하세요. 마지막 쓰기가 [새로 고침(refresh)](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-refresh)으로 검색에 반영된 뒤 같은 구간의 송신 순번과 저장 기록을 대조하세요. 누락이나 설명되지 않은 중복이 남으면 다음 노드에서 작업을 시작하지 않습니다.
+
+빠진 순번이 있다면 Logstash의 Elasticsearch 출력 로그를 확인하세요. [Bulk 요청이 HTTP 200으로 끝나도](https://www.elastic.co/docs/reference/logstash/dead-letter-queues) 개별 문서의 색인은 실패할 수 있습니다. [출력 플러그인](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch)은 문서별 400·404 오류가 나면 실패한 이벤트를 데드 레터 큐(DLQ)에 보냅니다. DLQ가 꺼져 있으면 로그를 남기고 이벤트를 버립니다. 재전송 전에 해당 순번의 원본이 어디에 남아 있는지 확인하세요.
 
 ### Agent
 
@@ -398,6 +400,10 @@ Fleet Server가 멈춰도 Agent의 데이터 전송은 계속됩니다. 정책 �
 
 별도 후속 시험은 두 대가 모두 동작한 4회와 한 대를 정상 종료한 10회 모두 4,000건을 보내 4,000건을 저장했습니다. 종료 요청은 시작 신호 뒤 2.00~2.16초에 보내도록 설정했습니다. 정상 종료 10회 모두 출력 `total`은 4,130, `failed`는 130이었고 같은 순번이 두 번 저장된 사례는 없었습니다. 8회는 송신·저장 원장으로 대조했고 2회는 실행 당시 요약만 남았습니다.
 
+**ACK가 4,000건인데 검색 결과가 3,900건이면 100건을 다시 보내야 할까요?** [후속 정상 종료 1회차](https://github.com/Munsik/engineering-notes/blob/3050eb70fd68a64714204843bab5cec3c2a54d2f/labs/editorial-103/delivery/stop-1.json)에서 9.069초 표본은 Filebeat 출력의 `acked`가 4,000, `active`가 0이었고 Elasticsearch의 `_count`는 3,900이었습니다. 다음 표본(10.086초)에서는 4,000건이 조회됐습니다. [두 대를 모두 가동한 대조군](https://github.com/Munsik/engineering-notes/blob/3050eb70fd68a64714204843bab5cec3c2a54d2f/labs/editorial-103/delivery/pair-1.json)에서도 같은 출력 조건에서 3,510건이던 조회 결과가 다음 표본에서 4,000건으로 늘었습니다.
+
+[측정 코드](https://github.com/Munsik/engineering-notes/blob/3050eb70fd68a64714204843bab5cec3c2a54d2f/labs/editorial-103/delivery/capture.py#L48-L52)는 Filebeat와 Elasticsearch를 차례로 조회합니다. 이 표본만으로는 당시 색인이 진행 중이었는지, 이미 쓴 문서가 검색에 보이기까지 시간이 걸렸는지 구분할 수 없습니다. [실험의 최종 대조](https://github.com/Munsik/engineering-notes/blob/3050eb70fd68a64714204843bab5cec3c2a54d2f/labs/editorial-103/delivery/capture.py#L97-L123)에서는 수치가 안정된 뒤 새로 고침을 요청했습니다. 운영에서는 주기적인 새로 고침을 기다릴 수 있으면 그 뒤에 다시 조회하세요. 첫 조회의 차이만큼 바로 재전송하면 이미 저장된 문서를 중복으로 쓸 수 있습니다.
+
 그렇다면 언제 같은 순번이 두 문서로 남을까요? 별도 실험에서는 Logstash를 멈추지 않고 첫 130건의 확인 응답만 5초간 지연시켰습니다. Filebeat의 대기 시간은 3초입니다. 첫 연결은 A로 보내고 재연결은 B로 보냈습니다. 매 조건을 두 번씩, 두 번째에는 반대 순서로 실행했습니다.
 
 | 조건 | A / B가 처리한 건수 | 저장 문서 / 고유 순번 | 두 번 저장된 순번 |
@@ -415,6 +421,12 @@ Fleet Server가 멈춰도 Agent의 데이터 전송은 계속됩니다. 정책 �
 기존 8,000 EPS 시험은 별도입니다. 64,000건 중 두 대 가동 시 48,298 / 53,475개, 중지 시 38,520 / 50,063개의 순번이 남았습니다. 중지 때 저장된 40,120 / 51,663건에서 회차마다 1,600개 순번이 두 번 나왔습니다. 이 결과로 강제 종료나 영속 큐(PQ)의 내구성을 판단할 수 없습니다.
 
 [같은 순번을 두 번 쓰는 실험](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis)도 따로 했습니다. 격리한 Elasticsearch 9.6.0에서 순번 42를 같은 일반 인덱스에 두 번 보냈습니다. 자동 ID를 쓰면 문서 두 건이 남았고 ID를 고정하면 두 번째 쓰기가 첫 문서를 갱신했습니다. 새 노드에서 반복해도 같았습니다. 수집기를 거치지 않았으므로 과거의 중복 원인은 이 결과로 알 수 없습니다.
+
+### 순번이 다시 시작될 때
+
+[자체 관리형 Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/5c5ffec1949a5d381d1f446d4ae4f1127a0808ad/labs/editorial-103/retries-and-revisions) 한 소스가 실행 a와 b에서 각각 42번을 보냈다고 가정했습니다. 두 로그는 서로 다른 사건입니다. 같은 일반 인덱스에 a, b 순으로 쓴 뒤 b만 다시 썼습니다. 문서 ID가 `42`이면 b만 남았습니다. `a-42`와 `b-42`로 구분하면 두 로그가 한 건씩 남았습니다. 새 노드에서 같은 합성 입력으로 반복해도 결과는 같았습니다.
+
+송신자가 순번을 다시 쓸 수 있다면 실행 구분값도 ID에 넣으세요. 재시도할 때는 원래 실행 구분값을 유지해야 합니다. 이 비교는 수집기를 거치지 않아 앞선 중지 시험의 중복 원인은 알 수 없습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results) · [핵심 판단](#key-takeaway)
 
