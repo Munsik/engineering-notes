@@ -297,7 +297,7 @@ POST logs-nginx.access-default/_rollover
 
 전환 전에 확인할 항목입니다.
 
-- `host.name`이 keyword가 아닌 다른 타입으로 이미 매핑돼 있으면 mapping 오류가 날 수 있습니다. 이때는 정렬 필드를 바꾸거나 `@timestamp`만으로 정렬합니다.
+- `host.name`이 keyword가 아닌 다른 타입으로 이미 매핑돼 있으면 mapping 오류가 날 수 있습니다. 이때는 `host.name`을 정렬 목록에서 빼고 `@timestamp`만으로 정렬할 수 있습니다. [`index.sort.field`](https://www.elastic.co/docs/reference/elasticsearch/index-settings/sorting)를 직접 지정하면 `@timestamp`가 매핑에 있어도 정렬 목록에 자동으로 추가되지 않습니다. 세그먼트 안에서 그룹별로 최신 로그부터 정렬하려면 마지막 필드에 `@timestamp`를 넣고 `index.sort.order`에서 해당 필드에 `desc`를 지정하세요.
 - [9.6.0 trial 두 회차](https://github.com/Munsik/engineering-notes/tree/acd6b036fee784d923cd377ab7210b1ece3028dd/labs/editorial-103/defaults)에서 logsdb의 기본값은 `ignore_malformed: true`, `ignore_above: 8191`, `ignore_dynamic_beyond_limit: true`였습니다. 정수 필드에 문자열 `unknown`을 넣으면 standard는 400, logsdb는 201이었고 후자는 해당 필드를 `_ignored`에 남겼습니다. 모든 매핑 오류가 허용된다는 뜻은 아닙니다.
 - `_source`를 그대로 읽는 소비자가 있는지 위의 표로 점검합니다.
 
@@ -306,6 +306,8 @@ POST logs-nginx.access-default/_rollover
 [9.6.0 Trial의 별도 시험](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts)에서 `route`와 `tags`에 각각 `b, a, b`를 넣었습니다. 두 필드의 첫 값을 읽는 앱이라면 원문에서 `b, b`를 기대합니다. standard 인덱스의 synthetic `_source`에서 읽은 첫 값은 `a, a`였고, `route`에만 `synthetic_source_keep: all`을 설정하면 `b, a`였습니다. 두 필드에 모두 설정해야 두 회차 모두 `b, b`로 돌아왔습니다. 값의 집합만 비교하면 네 설정 모두 같습니다.
 
 배열 순서가 같아도 앱이 찾는 키가 달라질 수 있습니다. [9.6.0 Trial에서 같은 문서를 두 번 비교](https://github.com/Munsik/engineering-notes/tree/6d8116d696bc628930bd8c7a2afa99cd7861e358/labs/editorial-103/keys-and-senders)했습니다. standard 인덱스의 synthetic `_source`에 `index.mapping.synthetic_source_keep: arrays`를 적용하면 GET으로 읽은 `route`는 원래의 `["b","a","b"]`였습니다. 하지만 최상위 키 `"service.name"`으로 저장한 `"shop"`은 `{"service":{"name":"shop"}}` 구조로 돌아왔습니다. 두 번 모두 최상위에서 그 키를 그대로 찾는 코드는 값을 읽지 못했습니다.
+
+첫 자리가 비어 있으면 담당자가 미정인 앱을 생각해 보세요. [자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/bae74f4be812fa78e124ebe0a38acf9731c6423d/labs/editorial-103/recovery-and-arrays) standard 인덱스의 [keyword 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)에 `[null,"b","c"]`를 넣었습니다. `null_value`는 지정하지 않았습니다. 원문 저장에서는 세 자리가 그대로였지만 기본 설정으로 합성한 `_source`를 GET으로 읽으면 `["b","c"]`가 돌아왔습니다. 이대로라면 앱은 b를 담당자로 읽습니다. 해당 필드에 `synthetic_source_keep: all`을 적용하자 첫 자리의 `null`까지 돌아왔습니다. 위치에 의미가 있다면 값뿐 아니라 빈자리와 배열 길이도 대조하세요.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>

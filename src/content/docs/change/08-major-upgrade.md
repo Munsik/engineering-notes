@@ -79,6 +79,8 @@ GET _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?filter_path=snapshots.state
 
 [`wait_for_completion=false`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create)로 받는 첫 응답은 요청을 접수했다는 뜻입니다. [snapshot 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-get)에서 `SUCCESS`를 확인하고 필요한 index, data stream, feature state가 모두 있는지 목록과 대조하세요. `PARTIAL`이거나 필요한 항목이 빠졌다면 작업을 시작하지 마세요. 정리 스크립트에서도 복구 기한까지 이 snapshot을 제외하세요.
 
+리허설에서 운영 클러스터가 스냅샷 저장소에 계속 쓸 수 있다면 복구 클러스터에는 그 저장소를 [읽기 전용으로 등록](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot)하세요. 두 클러스터가 동시에 쓰면 저장소가 손상될 수 있습니다. 등록 후 복구 클러스터에서 업그레이드 전 스냅샷이 보이는지 확인하세요.
+
 ## 준비 절차
 
 ### 업그레이드 경로
@@ -228,6 +230,8 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 [별도 시험](https://github.com/Munsik/engineering-notes/tree/368e4b1be414ebf05c3e0bf93bbe98cba033243e/labs/editorial-103/routing-and-restore)에서는 자체 관리형 9.6.0 Trial에서 주문 A와 B를 백업한 뒤 A를 삭제하고 C를 추가했습니다. 두 번 모두 같은 버전으로 복원한 직후에는 두 건이 보였습니다. 마감 원장에는 B와 C가 있는데 복원본에는 A와 B가 있었습니다.
 
 C만 추가한 복원본에는 A·B·C가 남았습니다. 빠진 삭제까지 반영하자 처음부터 두 변경을 모두 재생한 복원본과 같은 B·C가 보였습니다. 전환 담당자는 마감 시점의 원장과 대조해 삭제한 주문이 사라지고 새 주문이 조회될 때까지 읽기 전환을 보류하세요. 여기서는 취소를 문서 삭제로 표현했습니다. 취소 상태를 저장하는 시스템이라면 같은 ID의 상태까지 대조해야 합니다.
+
+[같은 버전에서 복원과 재생을 두 번 시험했습니다](https://github.com/Munsik/engineering-notes/tree/bae74f4be812fa78e124ebe0a38acf9731c6423d/labs/editorial-103/recovery-and-arrays). 자체 관리형 Elasticsearch 9.6.0 Trial에서 주문 A의 순번 1을 두 인덱스로 복원했습니다. 각 사본에 순번 2(결제)와 3(취소)을 [일반 PUT](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)으로 썼습니다. 순서대로 쓰면 취소가 남았지만, 3 다음에 2가 도착하면 결제로 돌아갔습니다. 문서에 넣은 업무 순번만으로는 오래된 쓰기를 막지 못했습니다. 다른 쓰기를 차단한 시험 사본에 원장의 최신 변경인 3을 다시 적용하니 취소가 보였습니다. 주문 ID가 같아도 순번과 상태가 원장과 다르면 전환을 보류하세요.
 
 [리허설 결과로 전환 결정하기](#key-takeaway)
 
