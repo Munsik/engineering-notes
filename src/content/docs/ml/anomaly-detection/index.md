@@ -31,7 +31,7 @@ Elastic이 Kibana에 기본으로 넣어 둔 job의 실제 설정을 분석한 �
 | 06 | [운영 체크리스트](06-operations/) | 새 경보가 없을 때 원본 입력, 확정 버킷과 규칙 이력을 대조해 조사할 단계 선택 |
 | 07 | [실무 시나리오 12가지](07-scenarios/) | Elastic 제공 job으로 보는 detector 구성과 noise 처리 |
 | 08 | [실습](08-hands-on-lab/) | Kibana 샘플 데이터로 job 3개와 advanced job 1개를 만들어 비교 |
-| 09 | [Use case: 공장 생산망 AIOps](09-manufacturing-aiops/) | 생산 실적과 수집 지연을 구별하고 승인 응답과 실제 조치를 대조하는 방법 |
+| 09 | [Use case: 공장 생산망 AIOps](09-manufacturing-aiops/) | 실패율의 분모와 생산 원장을 확인하고 승인 응답을 실행별 조치 기록과 대조하기 |
 | 10 | [운영 루프](10-operating-loop/) | 경보 우선순위, 마감 시각까지의 판정, 야간 예외를 유지하거나 철회할 조건 |
 | 11 | [job이 많을 때](11-many-jobs/) | node당 job 수와 메모리 한계, job을 늘리며 열어 본 실측, partition으로 묶을 때의 메모리 차이, API로 만든 job의 Kibana sync, upgrade mode |
 

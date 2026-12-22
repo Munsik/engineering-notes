@@ -10,7 +10,7 @@ sidebar:
   order: 9
 ---
 
-2라인의 생산 완료 기록(Track-out)이 끊겼습니다. 제조 실행 시스템(MES)에 보고가 늦은 걸까요, 실제로 라인이 멈춘 걸까요? 야간 당직자가 설비 인터페이스 재시작을 승인하기 전에 무엇을 확인할지 살펴봅니다.
+2라인의 생산 완료 기록(Track-out)이 끊겼습니다. 제조 실행 시스템(MES)에 보고가 늦은 걸까요, 실제로 라인이 멈춘 걸까요? 야간 당직자는 현장 책임자에게 설비 인터페이스 재시작을 요청하기 전에 어떤 기록부터 대조해야 할까요?
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. Workflow 예시는 9.5 이상을 기준으로 썼고, 9.4와 다른 부분은 [기능별 상태](#기능별-상태)에 정리했습니다.
@@ -789,6 +789,8 @@ PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
 필요한 이유(시나리오 1, 3): Track-in, Track-out, Lot Start처럼 생산과 직결된 트랜잭션은 서비스 평균에 묻히면 안 됩니다.
 
 구성: Elastic APM 제공 job의 detector 4종(Latency, Throughput, 실패율, 건수 급감)을 트랜잭션 이름 단위로 적용했습니다([apm_transaction](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/apm_transaction/ml), [07장](../07-scenarios/#apm-서비스-핵심-지표-4종)). 원본은 1분 단위로 미리 집계된 APM transaction metrics이고, Latency 단위는 마이크로초입니다. 트랜잭션 종류가 APM Server 한도를 넘으면 초과분이 `_other`로 묶이므로([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)), 핵심 트랜잭션 이름이 그대로 남아 있는지 먼저 확인하세요.
+
+실패율이 0%여도 성공한 요청이 한 건도 없을 수 있습니다. 아래 `bucket_script`는 `success`와 `failure`만 분모에 넣습니다. [계산식만 따로 시험할 때](https://github.com/Munsik/engineering-notes/tree/f95f59832597db5931dca9d899a0a9f044f76af4/labs/editorial-103/pipeline-and-outcomes) 2라인 문서 두 건의 ID를 고정했습니다. 둘 다 성공하면 0%였습니다. 둘 다 `unknown`으로 바꾸자 분모는 2에서 0으로 줄었는데도 표시는 그대로 0%였습니다. 성공과 실패를 한 건씩 넣으면 50%, 둘 다 성공으로 되돌리면 0%였습니다. Elasticsearch 9.6.0 노드 두 곳에서 결과가 같았습니다. 두 건 모두 결과가 없다면 실패율을 미확인으로 남기고 원본 기록부터 확인하세요.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-key-tx
@@ -1944,22 +1946,22 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 
 2026년 12월 18일 ECH 9.6.0(데이터 노드 4대)에서 `mes / TrackIn`의 15분 집계 1,352건을 두 개의 새 job에 각각 넣었습니다. 14일간 건수는 1,500–1,590건이었고, 15일째 첫 구간에 한 번만 장애를 넣었습니다. 뒤에 정상 구간 7개를 더 보냈습니다. 두 job 모두 1,352건을 처리하고 종료했습니다.
 
-| A2 detector | 장애 구간의 모델 예상값 → 관측값 | 최종 record score 1회 / 2회 |
+| A2 detector | 장애 구간의 모델 예상값 → 관측값 | 조회 시점 record score 1회 / 2회 |
 | --- | --- | --- |
 | 응답 시간 | 50.54 → 600 ms | 94.89 / 94.89 |
 | 분당 처리량 | 100.06 → 10건 | 94.89 / 94.89 |
 | 실패율 | 1.19 → 35% | 94.89 / 94.89 |
 | 15분 건수 | 1,497.98 → 150건 | 94.89 / 94.89 |
 
-두 번 모두 전날 같은 시각의 15분에는 확정 레코드가 0개, 장애 구간에는 4개였습니다. `typical`은 모델이 예상한 값입니다. [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records)는 모델이 계산한 확률을 0–100으로 정규화한 값입니다. 높을수록 이례적입니다. 네 점수가 같아도 원인이 네 개라는 뜻은 아닙니다. 이 입력에서 분당 처리량은 건수를 15로 나눈 값입니다. 같은 서비스와 시간대의 경보를 묶고, 장애인데도 점수가 낮다면 집계 간격과 누락된 구간부터 확인하세요.
+두 번 모두 전날 같은 시각의 15분 구간에서 조회한 확정 이상 레코드는 0개였습니다. 그 구간의 합성 입력에는 `TrackIn` 1,530건이 집계돼 있었습니다. 장애 구간에는 `TrackIn` 150건에 이상 레코드가 4개 나왔습니다. 입력 생성기에서 실패율 35%를 건수와 별도로 지정했으므로 실패 건수는 역산할 수 없습니다. `typical`은 모델이 예상한 값입니다. [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records)는 모델이 계산한 확률을 0–100으로 정규화한 값입니다. 높을수록 이례적입니다. 네 점수가 같아도 원인이 네 개라는 뜻은 아닙니다. 이 입력에서 분당 처리량은 건수를 15로 나눈 값입니다. 같은 서비스와 시간대의 경보를 묶고, 장애인데도 점수가 낮다면 집계 간격과 누락된 구간부터 확인하세요.
 
-두 job의 해당 구간 결과를 수동으로 Workflow에 넘겼습니다. 실제 사용한 커넥터는 `.anthropic-claude-4.8-opus-chat_completion`입니다. `ai.prompt`에 실패율이 20%를 초과하고 건수가 예상값의 절반 미만이면 `line_stop_risk`로 분류하라고 지정했습니다. [승인 단계](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)는 [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume)로 응답했습니다.
+Workflow에는 각 작업의 장애 구간 응답을 두 번씩, 전날 응답을 한 번씩 수동으로 전달했습니다. 실제 사용한 커넥터는 `.anthropic-claude-4.8-opus-chat_completion`입니다. `ai.prompt`에 실패율이 20%를 초과하고 건수가 예상값의 절반 미만이면 `line_stop_risk`로 분류하라고 지정했습니다. [승인 단계](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)는 [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume)로 응답했습니다.
 
 | 입력과 응답 | AI 단계 소요 시간(ms) 1회 / 2회 | 승인 대기 진입 | 모의 조치 실행 |
 | --- | --- | --- | --- |
 | 장애, 승인 | 1,817 / 1,619 | 2/2 | 2/2 |
 | 장애, 거절 | 1,615 / 1,549 | 2/2 | 0/2 |
-| 전날, 레코드 없음 | 1,551 / 1,615 | 0/2 | 0/2 |
+| 전날, 이상 레코드 없음 | 1,551 / 1,615 | 0/2 | 0/2 |
 
 거절 두 건 모두 `gate` 단계는 `completed`였지만 `response.approved`는 `false`였고 `marker`가 없었습니다. 승인 두 건에는 `marker.output.simulated`가 `true`로 남았습니다. 실습 README에는 여섯 실행이 모두 완료됐다고 적혀 있습니다. 공개한 JSON은 단계별 기록이므로 전체 실행 상태를 독립적으로 확인할 수는 없습니다.
 
@@ -1999,13 +2001,15 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**Track-out이 끊기면 증거를 자동으로 모으되, 설비 인터페이스 재시작은 현장 책임자가 승인할 때까지 보류하세요.**
+**Track-out이 끊겨도 현장 책임자의 명시적 승인 전까지 설비 인터페이스 재시작 요청을 보류하세요.**
 
-현장 책임자가 자동화 범위를 정합니다. 점수가 높고 화면 수치가 한 칸 바뀌어도 라인을 자동으로 멈추지 마세요. 실습에서는 거절 두 건도 승인 단계가 완료됐습니다. 같은 시간의 MES 원장과 APM, 호스트 기록을 맞추고 실적이 계속 쌓이면 수집 경로부터 조사하세요. 현장에서 인터페이스 장애를 확인하고 대상과 복구 방법을 검토한 뒤 명시적으로 승인할 때만 재시작을 요청하세요. 거절 뒤에도 요청이 나가면 자동 조치를 중지합니다.
+자동화 범위는 현장 책임자가 정합니다. 증거는 자동으로 모으고, 야간 당직자는 같은 시간대의 제조 실행 시스템(MES) 원장과 APM, 호스트 수집 기록을 대조하세요. 원장에 실적이 계속 쌓이면 수집 경로부터 조사합니다. 이상 점수가 높아도 라인을 자동으로 멈추지 마세요.
+
+현장에서 인터페이스 장애를 확인했다면 재시작 대상과 복구 절차를 검토하세요. 실습에서 승인 단계가 완료된 네 건 중 두 건은 거절이었습니다. 실행별 승인 응답과 조치 요청을 대조하고, 거절 뒤 요청이 한 건이라도 나갔다면 자동 조치를 중지하세요. 요청 뒤에는 실제 재시작 결과와 생산 실적이 다시 들어온 시각을 따로 확인하세요.
 
 </aside>
 
-[10장](../10-operating-loop/)에서 운영 절차를 검토할 때는 실행별로 승인 응답, 조치 API의 요청 기록, 생산 실적이 다시 들어온 시각을 구분해 남기세요.
+[10장](../10-operating-loop/)에서는 이 기록으로 당직자가 언제 개입해야 하는지 검토합니다.
 
 ## 참고 문서
 

@@ -25,9 +25,9 @@ sidebar:
 
 | 변경 | 언제 드러나나 | 이번 실측 | 대응 범위 |
 | --- | --- | --- | --- |
-| lifecycle 없는 TSDS에 minimum lifecycle 적용 | 업그레이드 직후 | 기존 backing index를 바로 data stream lifecycle이 관리 | cluster setting `data_streams.lifecycle.minimum.enabled: false` |
+| 별도 수명주기와 ILM 정책이 모두 없는 TSDS에 최소 수명주기 적용 | 업그레이드 직후 | 기존 backing index를 바로 data stream lifecycle이 관리 | cluster setting `data_streams.lifecycle.minimum.enabled: false` |
 | 수정하지 않은 `metrics` policy를 쓰는 TSDS가 data stream lifecycle로 | 첫 rollover | 새 backing index에 `prefer_ilm: false`가 붙고 data stream lifecycle이 관리 | `data_streams.lifecycle.prefer_by_default.metrics_enabled: false` 또는 template에 `index.lifecycle.prefer_ilm: true` |
-| ILM과 data stream lifecycle이 lookup index를 건너뜀 | 업그레이드 직후 | ILM이 멈추고 retry, move API가 400 | 없음 |
+| ILM과 data stream lifecycle이 lookup index를 건너뜀 | 업그레이드 직후 | ILM이 멈추고 retry, move API가 400 | 삭제가 필요하면 별도 절차 지정 |
 | ingest pipeline 개수와 크기 제한 | 다음 pipeline 생성, 수정 | 1mb를 넘는 기존 pipeline은 시뮬레이션에 응답했지만 같은 내용으로 다시 PUT하면 400 | 본문 축소 후 PUT 재시험 |
 | `dense_vector` fields API 기본 형식이 숫자 배열로 | 업그레이드 직후 검색 응답 | 문자열로 넣은 vector가 fields API에서 숫자 배열로 나옴 | 요청에 `format: binary` |
 
@@ -70,7 +70,7 @@ version 9.5.7
   notes-vec: exclude_source_vectors=false  -> fields API output may change for string-encoded vectors
 ```
 
-출력은 점검 후보입니다. 파이프라인별 크기는 상위 다섯 개만 표시합니다.
+출력은 점검 후보입니다. `metrics` 정책을 쓰는 스트림에서 스크립트가 `no change`라고 해도 실제 관리 주체를 확인하세요. 템플릿에 `prefer_ilm`이 명시되면 `true`와 `false` 어느 쪽이든 이 문구가 나올 수 있습니다. 파이프라인 크기는 상위 다섯 개만 표시합니다.
 
 | 항목 | 보는 API | 판단 |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ version 9.5.7
 | pipeline | `GET _ingest/pipeline` | 공백 없는 JSON 크기와 개수 |
 | `dense_vector` | `GET _field_caps?fields=*&types=dense_vector&include_unmapped=true&expand_wildcards=all`, index의 `index.mapping.exclude_source_vectors` | 값이 `false`인 index |
 
-pipeline 크기는 Elasticsearch가 저장하는 직렬화 크기와 정확히 같지 않습니다. 1mb 가까이 나오는 pipeline은 9.6.0을 띄운 검증 환경에서 실제로 PUT해 봅니다.
+스크립트는 조회한 정의를 공백 없이 다시 직렬화해 크기를 추정합니다. 배포 도구가 줄바꿈이나 들여쓰기를 넣으면 실제 요청이 더 클 수 있습니다. 한도에 가까우면 9.6.0 검증 환경에서 배포 도구가 보내는 그대로 PUT하세요.
 
 ## TSDS의 lifecycle
 
@@ -98,7 +98,7 @@ pipeline 크기는 Elasticsearch가 저장하는 직렬화 크기와 정확히 �
 
 `notes-tsds-preferfalse`에는 삭제 최소 연령이 `3650d`인 정책이 있습니다. 9.6.0에서 ILM 관리가 해제됐으므로 이 정책에 삭제를 맡길 수 없습니다. 실제로 3650일을 기다리거나 디스크 사용량을 측정하지는 않았습니다.
 
-`notes-tsds-metrics`는 [03](../03-managed-assets/#업그레이드로-정의가-바뀌는-경우)에 적은 조건 그대로였습니다. rollover로 만든 `000002`에는 index setting `index.lifecycle.prefer_ilm: "false"`가 명시적으로 들어갔고, `000001`의 `_lifecycle/explain`은 `unmanaged_reason`으로 "managed by Index Lifecycle Management (ILM) policy [metrics], you can switch to data stream lifecycle by setting prefer_ilm to false"를 보여 줬습니다.
+`notes-tsds-metrics`는 [03](../03-managed-assets/#업그레이드로-정의가-바뀌는-경우)에 적은 조건 그대로였습니다. rollover로 만든 `000002`에는 index setting `index.lifecycle.prefer_ilm: "false"`가 명시적으로 들어갔습니다. `000001`의 `_lifecycle/explain`은 기존 `metrics` ILM 정책이 해당 세대를 관리한다고 설명했습니다.
 
 ### 되돌리는 설정을 넣었을 때
 
@@ -110,7 +110,7 @@ pipeline 크기는 Elasticsearch가 저장하는 직렬화 크기와 정확히 �
 | 2 | `minimum.enabled: false` | `notes-tsds-unmanaged`는 다시 Unmanaged. `000003`은 ILM. `prefer_ilm: false`가 붙은 `000002`는 ILM으로 표시 |
 | 3 | 두 설정을 `null`로 | `notes-tsds-unmanaged`는 다시 data stream lifecycle |
 
-`notes-tsds-preferfalse`도 `minimum.enabled: false`를 넣자 ILM으로 돌아갔고, `null`로 되돌리자 다시 data stream lifecycle이 됐습니다. 1번만 넣었을 때 `000002`가 어떻게 되는지는 따로 보지 않았습니다. changelog는 이미 `prefer_ilm: false`로 만들어진 backing index는 `PUT _data_stream/<이름>/_settings`로 바꾸기 전까지 data stream lifecycle에 남는다고 적습니다. 그 방법은 ECH 9.6.0에서 확인한 결과가 [03](../03-managed-assets/#업그레이드로-정의가-바뀌는-경우)에 있습니다.
+`notes-tsds-preferfalse`도 `minimum.enabled: false`를 넣자 ILM으로 돌아갔고, `null`로 되돌리자 다시 data stream lifecycle이 됐습니다. 1번만 넣었을 때 `000002`가 어떻게 되는지는 따로 보지 않았습니다. `metrics_enabled`만 바꾸면 이미 만들어진 인덱스의 설정은 그대로입니다. 기존 세대에 `PUT _data_stream/<이름>/_settings`를 적용해 ECH 9.6.0에서 확인한 결과가 [03](../03-managed-assets/#업그레이드로-정의가-바뀌는-경우)에 있습니다.
 
 [템플릿 변경](https://www.elastic.co/docs/manage-data/data-store/data-streams/modify-data-stream)은 새 backing index에 반영됩니다. 기존 세대마다 `GET _data_stream/<name>`의 `indices[].managed_by`와 `_ilm/explain`을 확인하고 다음 세대 예상값인 `next_generation_managed_by`와 비교하세요. 스트림 설정이나 생성 요청의 명시값도 `metrics` 기본값보다 우선합니다.
 
@@ -118,17 +118,17 @@ pipeline 크기는 Elasticsearch가 저장하는 직렬화 크기와 정확히 �
 | --- | --- |
 | ILM에 남기기 | `@custom` component template이나 index template에 `index.lifecycle.prefer_ilm: true`. 9.5.7에서 만든 `notes-tsds-ilmpinned`는 업그레이드와 rollover 뒤에도 ILM이었습니다 |
 | data stream lifecycle로 옮기기 | 기존 스트림에도 `data_retention`이 있는 `lifecycle`을 적용하고 ILM 정책이 있으면 `prefer_ilm: false`를 확인합니다. minimum lifecycle에 맡기면 retention이 없습니다 |
-| `prefer_ilm: false`인데 lifecycle이 없는 TSDS | 위 둘 중 하나를 고름. 그대로 두면 삭제가 멈춥니다 |
+| `prefer_ilm: false`인데 lifecycle이 없는 TSDS | 삭제가 필요하면 위 두 방법 중 하나를 택합니다. 9.6.0 기본 설정에서는 최소 수명주기가 맡아 ILM 삭제 단계가 실행되지 않습니다 |
 
 ## lookup index와 ILM
 
-`index.mode: lookup` index는 ES\|QL `LOOKUP JOIN`의 오른쪽에 붙는 작은 index입니다([검색 03](../../search/03-esql/#담당-팀-붙이기)). 9.5.7에서는 여기에 ILM policy를 붙이면 ILM이 그대로 관리했습니다. delete phase가 있는 policy를 붙인 lookup index에 `POST _ilm/move/notes-lookup`으로 delete phase를 지정하자 `acknowledged: true`가 돌아왔고, `indices.lifecycle.poll_interval`을 `10s`로 줄이고 25초 뒤에 확인하자 index가 없었습니다. 설정 실수 하나로 `LOOKUP JOIN`이 쓰는 index가 사라질 수 있다는 뜻입니다.
+ES|QL `LOOKUP JOIN`에서 오른쪽에 두는 인덱스는 `index.mode: lookup`을 사용합니다([검색 03](../../search/03-esql/#담당-팀-붙이기)). 9.5.7에서 삭제 단계가 있는 ILM 정책을 붙인 뒤 `POST _ilm/move/notes-lookup`으로 삭제 단계를 지정하자 `acknowledged: true`가 돌아왔습니다. `indices.lifecycle.poll_interval`을 `10s`로 줄인 뒤 로그에는 07:18:21과 07:18:46이 찍혔습니다. 두 시각의 간격은 25초이고 마지막 조회 결과는 HTTP 404였습니다. 정확한 삭제 시각은 알 수 없습니다.
 
 9.6.0에서는 두 lifecycle 기능이 모두 lookup index를 건너뜁니다. 9.5.7에서 delete `min_age: 12m` policy를 붙여 만든 `notes-lookup2`와, 같은 policy를 붙인 일반 index `notes-plain-ttl`을 업그레이드한 뒤 지켜봤습니다.
 
 - `_ilm/explain`은 `managed: false`, `unmanaged_reason`은 "Index [notes-lookup2] is a lookup index, which is not compatible with lifecycle management."였습니다.
 - `POST notes-lookup2/_ilm/retry`와 `POST _ilm/move/notes-lookup2`는 모두 400 "index [notes-lookup2] is a lookup index and cannot be managed by ILM"을 돌려줬습니다.
-- 07:31:31(UTC)에 `notes-plain-ttl`은 지워졌고 `notes-lookup2`는 남아 있었습니다.
+- 실행 기록에서 07:31:31을 보면 `notes-plain-ttl`은 이미 사라졌고 `notes-lookup2`는 남아 있었습니다.
 - 재실행 때는 두 인덱스 모두 조회 시점에 남아 있었습니다. 삭제 완료를 다시 확인한 기록은 없습니다.
 
 삭제가 필요하면 별도 정리 절차와 담당자를 정하고, 참조하는 조인과 보관 요건을 확인하세요. 실험에서 `move`가 승인된 시점과 삭제 완료 시점도 달랐습니다.
@@ -146,6 +146,8 @@ pipeline request body of size [1mb] exceeds the maximum allowed size of [1mb]; t
 오류 메시지는 두 값 모두 `1mb`로 표시합니다. [수집 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/ingest-settings)에 따르면 Elasticsearch는 파싱 전에 공백을 포함한 요청 크기를 검사한 뒤 개별 정의의 직렬화 크기도 검사합니다. 합계가 늘지 않는 교체를 허용하는 규칙은 `max_total_metadata_size`에만 적용됩니다. 같은 이름에 작은 정의를 PUT하자 두 회차 모두 `acknowledged: true`였습니다.
 
 `max_pipelines`를 23으로 설정했을 때 두 회차 모두 새 `notes-new`는 거부됐고 기존 `notes-small` 수정은 승인됐습니다. 첫 기록에는 23개, 재실행에는 18개로 나옵니다. 재실행 스크립트는 `filter_path=*.description`으로 설명이 없는 정의를 빠뜨립니다. 이 차이를 설치 시점 탓으로 단정할 수 없습니다. 개수는 필터 없이 `GET _ingest/pipeline`으로 다시 세세요.
+
+[별도 시험](https://github.com/Munsik/engineering-notes/tree/f95f59832597db5931dca9d899a0a9f044f76af4/labs/editorial-103/pipeline-and-outcomes)에서 처리기가 같은 `line-a`와 `line-b`를 등록하고 `line-a`에만 설명을 넣었습니다. 9.6.0 노드 두 곳 모두 `GET _ingest/pipeline/line-*`으로 조회하면 두 이름이 나왔습니다. 위 [응답 필터](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/common-options)를 붙이면 `line-a`만 남았고 빼면 다시 둘 다 보였습니다. 삭제하지 않아도 개수가 줄어 보일 수 있습니다. 과거 기록에서 어떤 정의가 차이를 만들었는지는 알 수 없습니다.
 
 ```text
 could not create pipeline [notes-new] because the maximum number of pipelines [23] would be exceeded; this limit is controlled by the [ingest.pipeline.max_pipelines] setting
@@ -169,18 +171,18 @@ could not create pipeline [notes-new] because the maximum number of pipelines [2
 
 ## 함께 볼 known issues
 
-9.6.0에는 breaking change 말고도 known issues가 올라 있습니다. `simple_pattern` tokenizer를 실제로 확인한 결과는 [08](../08-major-upgrade/#9x에서-알려진-문제)에 있습니다. 그 밖의 항목은 [Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)에서 9.6.0을 찾아 봅니다. 이번 실측에서는 다루지 않았습니다.
+[Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)에는 `s3` 저장소를 쓸 때 확인할 예외가 있습니다. Amazon S3와 완전히 호환되지 않는 스토리지에서는 9.6.0으로 올린 뒤 업로드 오류로 스냅샷 생성이나 저장소 분석이 실패할 수 있습니다. Amazon S3와 완전히 호환되는 제품 및 Amazon S3 자체에는 이 문제가 없습니다. 복구를 이 저장소에 의존한다면 전환 전에 검증 환경에서 스냅샷 생성과 복원을 확인하세요. 이번 실험은 이 경로를 다루지 않았습니다. `simple_pattern` 토크나이저를 확인한 결과는 [08](../08-major-upgrade/#9x에서-알려진-문제)에 있습니다.
 
 ## 업그레이드 체크리스트
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**지원 중단 경고가 없어도 기존 클라이언트가 새 응답을 읽지 못하거나 같은 정의를 재배포할 수 없으면 9.6.0 전환을 미루세요.**
+**기존 클라이언트가 벡터를 읽지 못하면 9.6.0으로 전환하지 마세요. 같은 파이프라인을 다시 배포할 수 없어도 전환을 보류하세요.**
 
-9.5.7의 점검 항목 여섯 개는 비어 있었습니다. 9.6.0에서 `notes-big`의 시뮬레이션은 입력값 `msg: ok`를 돌려줬지만 같은 정의의 PUT은 두 회차 모두 400이었습니다.
+9.5.7에서 확인한 여섯 항목에는 지원 중단 경고가 없었습니다. 그런데 9.6.0에서 문자열만 읽는 클라이언트는 기본 응답 두 건 중 한 건도 읽지 못했습니다. `fields`에 `format: binary`를 지정하자 두 건 모두 원래 좌표를 복원했습니다. `notes-big`은 시뮬레이션에서 입력값 `msg: ok`가 보였지만 같은 정의를 다시 PUT하면 두 회차 모두 400이었습니다.
 
-배포 담당자는 검증 환경에서 실제 배포 본문으로 PUT한 응답과 처리 후 필드를 기록하세요. 재등록과 출력 검증을 통과하고, 대상별 보관 작업과 벡터 클라이언트 동작도 요구사항에 맞으면 전환을 다시 검토하세요.
+배포 담당자는 검증 환경에서 클라이언트가 복원한 좌표와 배포 요청의 PUT 응답, 처리 후 필드를 기록하세요. 세 결과가 기대값과 일치하고 세대별 보관·삭제 요건도 충족하면 전환을 다시 검토하세요.
 
 </aside>
 
