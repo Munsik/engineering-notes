@@ -1,7 +1,7 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Choose a language the target API or UI supports. Compare matching IDs over the same time window to catch differences between word searches and whole-value comparisons."
-translatedFrom: 7761fadfe429a1e2a08eadd76176c7c566be970b
+translatedFrom: a796ec80d73d7aabc4b6227ecb89ad65fc902aef
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -10,8 +10,8 @@ sidebar:
 A payment error appears in Discover but disappears in the application. Should you reuse the Kibana Query Language (KQL) filter or rebuild the search in Query DSL to control sorting and highlighting? Start by listing the log IDs that both searches must find.
 
 :::note[Scope]
-- The examples target Elasticsearch and Kibana 9.5.x. We label the 9.6.0 results separately. We checked the documentation on December 21, 2026.
-- Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). Test code and results are in [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages).
+- The examples target Elasticsearch and Kibana 9.5.x. We label the 9.6.0 results separately. We checked the documentation on December 21, 2026, and revisited row limits and multivalued fields on December 22.
+- Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1 GB JVM heap, Basic license, security off). Test code and results are in [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages).
 - Load the sample data into `lab-logs` before running the [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/01-query-languages.console).
 - On self-managed 9.6.0, we compared IDs for seven expressions in two runs. The [self-managed subscription table](https://www.elastic.co/subscriptions) includes the SQL API in Basic and lists JDBC and ODBC clients separately under paid tiers.
 :::
@@ -91,7 +91,9 @@ We searched 1 million synthetic logs on 9.5.7 for ERROR or WARN events from the 
 | ES\|QL `KQL()`, `QSTR()` | The KQL and Lucene strings above, unchanged | 677, 677 |
 | SQL | `WHERE "service.name" = 'payment' AND ...` | 677 |
 
-This record contains no document IDs. The `_sql/translate` example below converted the service name predicate alone to a `term` query. We did not verify the translation of all three conditions together. The separate EQL example requested up to 3 sequences and returned 3, leaving the total unknown.
+The table covers three Query DSL expressions, three ES|QL expressions and one SQL query. It does not test all seven languages. This record contains no document IDs. The `_sql/translate` example below converted the service name predicate alone to a `term` query. We did not verify the translation of all three conditions together.
+
+In the EQL example above, `service.name` is a field to return. A WARN from the cart service followed by an ERROR from the payment service can qualify if both events belong to the same user and fall within 30 seconds. To restrict the sequence to payments, add `service.name == "payment"` to both event conditions. The recorded run used no service filter and requested only the username and log level. It requested up to 3 sequences and returned 3, leaving the total unknown.
 
 In Dev Tools it looks like this. Note that the same KQL string goes into the `kql` query and into `KQL()` unchanged. Inside an ES|QL string, quotes are written as `\"`.
 
@@ -206,7 +208,7 @@ When changing a condition, inspect the queries saved in dashboard panels and rul
 
 We generated a million logs with seed 42 and added a source sequence field `seq` on local 9.6.0. We ran each of seven expressions twice on one index for payment WARN or ERROR events with status codes of at least 500. All three DSL queries, three ES|QL expressions and SQL returned 677 documents each time.
 
-Each result contained 677 distinct `seq` values. The number of IDs present on just one side was zero throughout. We used 5,000 for `_search` size and ES|QL `LIMIT`. For SQL, we set `fetch_size` to 5,000 and verified that no cursor remained. Defer comparison if either result is incomplete. Evaluate latency and ranking separately.
+Each result contained 677 distinct `seq` values. The number of IDs present on just one side was zero throughout. We used 5,000 for `_search` size and ES|QL `LIMIT`. The SQL request set `fetch_size` to 5,000, and the script checked that no cursor remained. The saved sequence lists omit the original response status. Defer comparison if either result is incomplete. Evaluate latency and ranking separately.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
 
@@ -225,6 +227,10 @@ FROM items METADATA _id
 
 The comparison returns null for b because its field has [multiple values](https://www.elastic.co/docs/reference/query-languages/esql/esql-multivalued-fields). Adding [`MV_EXPAND tag`](https://www.elastic.co/docs/reference/query-languages/esql/commands/mv_expand) just before `WHERE` produced one row per value and returned a and b in both runs. Removing that step left only a again. If several values match, one document can contribute several rows. Record row counts and distinct document counts separately.
 
+Now suppose both searches cover only documents with a single tag. If both return just a, the lists of IDs agree. Compare each list with the investigation targets, a and b, and you can see that both missed b. Using the old search as your answer key would hide that omission.
+
+What if two tags on one document match? In a [separate test](https://github.com/Munsik/engineering-notes/tree/a495ad4ba0ed833170e3c48f9845d7dab68f02e5/labs/editorial-103/scope-recheck), we replaced blue with rose on b and looked for tags starting with r. In both runs the Query DSL `prefix` query returned a and b once each. In ES|QL, `MV_EXPAND tag | WHERE tag LIKE "r*"` produced two rows for b. For one action per document in this single index, adding `STATS BY _id` after the filter left one row each for a and b. Keep both rows for b if each matching tag needs its own action.
+
 [Key takeaway](#key-takeaway)
 
 ## Decision guide
@@ -234,9 +240,9 @@ On two documents with a `keyword` field, Query DSL with an explicit match requir
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Equal counts alone leave it unclear whether two queries enforce the same conditions.**
+**Hold off on replacing a query if all you know is that the counts match.**
 
-Document b had a red tag but appeared in the ES|QL results only after expansion. The search owner should hold the indices and time range fixed and list missing and extra document IDs. Reject the change if even one ID differs. Switch only after comparing complete results without truncation and confirming that both sets match each other and the business requirement.
+As the search owner, identify the required IDs in the source logs first. Hold the indices and time range fixed and compare each full result with that list. Document b had a red tag but appeared in the ES|QL results only after expansion. Investigate any truncation, missing IDs or unexpected IDs. Switch to the new query for the same task only when both results match the expected list.
 
 </aside>
 

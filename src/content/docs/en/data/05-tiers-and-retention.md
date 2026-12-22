@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: 7761fadfe429a1e2a08eadd76176c7c566be970b
+translatedFrom: a796ec80d73d7aabc4b6227ecb89ad65fc902aef
 sidebar:
   label: 05. Old data
   order: 5
@@ -14,9 +14,9 @@ The previous comparison mixed local client round trips with ECH server times. Co
 :::
 
 :::note[Scope]
-- We compared tiers on Elasticsearch 9.5.5 and tested closed indices on 9.6.0. We checked the documentation on December 21, 2026.
+- We compared tiers on Elasticsearch 9.5.5 and tested closed indices on 9.6.0. We rechecked the retention and transition requirements on December 22, 2026.
 - On self-managed clusters, [searchable snapshots](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots) require an [Enterprise license](https://www.elastic.co/subscriptions). Check the terms of your Elastic Cloud Hosted (ECH) deployment separately. These tier transitions do not apply to Serverless.
-- Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1GB JVM heap, 1GB shared cache) with a trial license. The snapshot repository is an `fs` repository on the same disk. First-query latency on an S3 repository was measured separately on Elastic Cloud Hosted 9.5.5 (see "First query on an S3 repository" below). Experiment code and results are in [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention).
+- Measurements ran on a local single-node Elasticsearch 9.5.5 (1GB JVM heap, 1GB shared cache) with a trial license. The snapshot repository is an `fs` repository on the same disk. First-query latency on an S3 repository was measured separately on Elastic Cloud Hosted 9.5.5 (see "First query on an S3 repository" below). Experiment code and results are in [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention).
 :::
 
 [Key takeaway](#key-takeaway)
@@ -76,15 +76,15 @@ Things to know about the ILM `searchable_snapshot` action ([Searchable snapshot 
 - `force_merge_index` defaults to `true`. The force merge runs on the tier right before this action (hot or warm), so nodes in that tier need free disk (see [02](../02-merge-and-force-merge/#when-it-is-fine)).
 - With `force_merge_index` enabled, `force_merge_on_clone` (default `true`) lets Elasticsearch merge on a clone with zero replicas.
 - By default the [delete action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-delete) also deletes the snapshot created by the same policy. Set `delete_searchable_snapshot: false` to keep it.
-- `replicate_for` mounts with one replica for the given period. It can only be used on the first searchable snapshot action.
+- `replicate_for` mounts with one replica for the given period. Only the first searchable snapshot action in a policy accepts this option. If the next phase has a `min_age`, set a shorter replica period.
 
 ### Moving to frozen with data stream lifecycle
 
 From 9.5, data stream lifecycle alone can move data to frozen, without ILM ([Searchable snapshots for data streams](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots)).
 
-- Check the default snapshot repository and license. Only the main data stream lifecycle accepts `frozen_after`. You cannot set it on the failure store lifecycle.
-- Suppose you set `frozen_after: 30d` and `data_retention: 365d`. For the [move to frozen](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots), count the 30 days from the creation of the backing index. It must be older than 30 days and meet the other transition requirements. If the [effective retention period](https://www.elastic.co/docs/manage-data/lifecycle/data-stream) is 365 days, the index becomes eligible for deletion once `generation_time` exceeds that period. This usually measures time since rollover. Individual events have no guaranteed deletion time on day 365.
-- The steps are: write block, a zero-replica clone if there are replicas, force merge to one segment, snapshot, mount as a partially mounted index, and swap it into the data stream. The mounted index is named `dlm-frozen-<original name>`.
+- Check the default snapshot repository and Enterprise license. Only the main data stream lifecycle accepts `frozen_after`. You cannot set it on the failure store lifecycle.
+- Suppose you set `frozen_after: 30d` and `data_retention: 365d`. For the [move to frozen](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots), count the 30 days from the creation of the backing index. It must be older than 30 days and meet the other transition requirements. If the [effective retention period](https://www.elastic.co/docs/manage-data/lifecycle/data-stream) is 365 days, the index becomes eligible for deletion once `generation_time` exceeds that period. This usually measures time since rollover. Individual events have no guaranteed deletion time on day 365. Changing `frozen_after` will not stop a conversion once the index has been marked eligible.
+- Elasticsearch blocks writes. If the index has replicas, it creates a clone with no replicas. It then force merges to one segment per shard, takes a snapshot, mounts it partially and swaps the mounted index into the data stream. The mounted index is named `dlm-frozen-<original name>`.
 
 ## Measured
 
@@ -150,7 +150,7 @@ With the ILM poll interval set to 5 seconds and the policy shortened to "roll ov
 | 72 | `.ds-ilm-lab-...-000001` | frozen / searchable_snapshot / wait-for-index-color |
 | 74 | `partial-.ds-ilm-lab-...-000001` | frozen / complete |
 
-The table rounds each step’s first observation to the nearest second. A step may finish between polls 2 seconds apart. The record shows no clone step.
+The clock started just before ingestion of the 120,000 documents began. The table rounds each step’s first observation to the nearest second. A step may finish between polls 2 seconds apart. The record shows no clone step.
 In the data stream's backing index list, the original was replaced by the `partial-` index, and the snapshot name had the form `<date>-<index name>-<policy name>-<random string>`. Raw results are in [`results/ilm.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/ilm.jsonl).
 
 ### Turning it back into a regular index
@@ -209,7 +209,7 @@ POST _query
 
 #### When frozen shards are unavailable
 
-When a frozen node restarts or drops out, the partially mounted shards on it cannot be used. I reproduced this state in the ECH 9.5.5 lab (one frozen node) and compared requests. Instead of actually restarting the node, I added an allocation setting that excludes the frozen node to the partially mounted index, then closed and opened it so its shard stayed unassigned. The targets were the regular, fully mounted and partially mounted indices from the S3 experiment above (1 million documents each).
+When a frozen node restarts or drops out, the partially mounted shards on it cannot be used. I reproduced this state in the ECH 9.5.5 lab (one frozen node) and compared requests. Instead of actually restarting the node, I added an allocation setting that excludes the frozen node to the partially mounted index, then closed and opened it so its shard stayed unassigned. The targets were the regular, fully mounted and partially mounted indices from the S3 experiment. The loader defaults to one million documents. The saved results do not establish the full count for each index.
 
 | Request | Result |
 | --- | --- |
@@ -277,6 +277,8 @@ In the [isolated test](https://github.com/Munsik/engineering-notes/tree/fb3b7990
 
 Both environments returned a and b at first. Closing the old ledger left only b, with zero failed shards. Reopening it brought both IDs back. The [resolve index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-resolve-index) lists the closed ledger with `expand_wildcards=all`. Check that list against the audit inventory, then rerun the search for any gap. This test checked coverage only. It did not measure frozen tier latency.
 
+An open index can also be missing. In a [separate test](https://github.com/Munsik/engineering-notes/tree/a495ad4ba0ed833170e3c48f9845d7dab68f02e5/labs/editorial-103/scope-recheck), we kept both ledgers open and hid only the older one. In both runs, searching `ledger-*` with `expand_wildcards=open` returned only b. Using `open,hidden` returned a and b. Once we cleared the hidden setting, `open` returned both again. Identify the indices covered by the audit before choosing the search scope.
+
 [Key takeaway](#key-takeaway)
 
 ## Decision guide
@@ -284,9 +286,9 @@ Both environments returned a and b at first. Closing the old ledger left only b,
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Faster repeat searches alone do not justify moving the data.**
+**Hold the move until you verify that the first rule run covers every required record by the deadline.**
 
-On Hosted 9.5.5, fetching 100 hits took 1,832 ms and 1,789 ms on first access. The respective medians for repeats were 64.5 ms and 53 ms. These are search times. Operators should check the required indices and record when the actual rule finishes with an empty cache. If the first run misses its deadline or skips a ledger, put the move on hold. Recover any gaps and reconsider once the first run covers every required record on time.
+On Hosted 9.5.5, fetching 100 hits took 1,832 ms and 1,789 ms on first access. The respective medians for repeats were 64.5 ms and 53 ms. These timings cannot tell you when the rule finished. As the operator, check the completion time in the rule execution history for a run that started with an empty cache. Compare the ledgers searched with the audit inventory. If a ledger is missing, recover the affected interval and repeat both checks.
 
 </aside>
 
@@ -298,7 +300,7 @@ flowchart TD
     C -- Yes --> W["Keep longer in hot, or warm"]
     C -- No --> D{"Is a query taking seconds OK?<br/>(investigation, audit, hunting)"}
     D -- No --> COLD["cold (fully mounted)"]
-    D -- Yes --> E{"Only a few times<br/>a year?"}
+    D -- Yes --> E{"Rare searches that<br/>can wait for a restore?"}
     E -- No --> FROZEN["frozen (partially mounted)"]
     E -- Yes --> ARC["Keep only the snapshot<br/>(delete_searchable_snapshot: false)"]
 ```
@@ -307,7 +309,7 @@ flowchart TD
 | --- | --- |
 | General logs retained for a year | Choose when to move from hot to frozen after testing query deadlines |
 | Security logs | Allow at least 24 hours across hot and warm and account for rule lookback and ingestion delay |
-| Frozen node sizing | Read disk as shared cache size. Check whether the frequently queried period fits in the cache |
+| Frozen node sizing | Check whether frequently read data fits in the shared cache and whether searches meet the deadline on a cache miss |
 | Moving from hot to frozen | Check disk headroom and concurrent work on the nodes running the force merge before the move |
 | Frozen data needs changes | Restore from the original snapshot into a new regular index. Make sure the target tier has disk for the full size |
 | Running the repository | One writing cluster per repository, read-only everywhere else. Never delete mounted snapshots |
