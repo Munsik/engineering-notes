@@ -301,12 +301,16 @@ POST logs-nginx.access-default/_rollover
 
 ## 판단 기준
 
+[9.6.0 Trial의 별도 시험](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts)에서 `route`와 `tags`에 각각 `b, a, b`를 넣었습니다. 두 필드의 첫 값을 읽는 앱이라면 원문에서 `b, b`를 기대합니다. standard 인덱스의 synthetic `_source`에서 읽은 첫 값은 `a, a`였고, `route`에만 `synthetic_source_keep: all`을 설정하면 `b, a`였습니다. 두 필드에 모두 설정해야 두 회차 모두 `b, b`로 돌아왔습니다. 값의 집합만 비교하면 네 설정 모두 같습니다.
+
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**저장량이 줄어도 배열 순서가 바뀌어 프로그램이 잘못된 결과를 내면 전환을 보류하세요.**
+**배열 순서가 바뀌어 앱이 잘못된 결과를 내면 저장 공간이 줄어도 전환을 보류하세요.**
 
-9.6.0의 `base` 2회차에서 logsdb는 `std`보다 64.8%, `std-bc`보다 44.8% 작았습니다. 로그 운영자는 현재 codec과 source 모드를 기록하고 같은 입력을 두 설정에서 읽어 각 프로그램의 출력을 비교하세요. 원문 저장을 유지하다가 배열 순서와 키 구조에 의존하는 프로그램까지 같은 결과를 내면 전환을 다시 검토하세요.
+로그 운영자는 현재 압축 방식과 `_source` 모드를 확인하세요. 9.6.0 Trial의 `base` 2회차에서 `logsdb`는 기본 압축보다 64.8%, `best_compression`으로 원문을 저장한 설정보다 44.8% 작았습니다. 예산은 현재 설정의 문서당 바이트를 기준으로 계산하세요.
+
+원문 저장을 유지한 채 같은 로그를 두 설정에서 읽어 보세요. 배열 순서나 키 구조에 의존하는 앱까지 출력이 일치하면 전환을 다시 검토하세요.
 
 </aside>
 
