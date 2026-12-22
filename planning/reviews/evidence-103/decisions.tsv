@@ -427,3 +427,5 @@ ingest/03-no-gap-ingest.md	C26	P	batch-delivery-review.md · ACK 이후 조회 �
 data/04-shards-and-bulk.md	C47	E	batch-bulk-review.md · 한영 도입과 실행 순서, 계정별 확인 절차 및 판단표를 다시 쓰고 용어와 문장 부호를 확인했다.
 data/04-shards-and-bulk.md	C07	E	batch-bulk-review.md · 자체 관리형과 Hosted의 문서 수준 보안 등급을 나누고 두 계정의 허용 ID와 전체 읽기 역할 추가·제거 결과를 대조했다.
 change/08-major-upgrade.md	C07	E	batch-upgrade-review.md · 자체 관리형의 복원·아카이브·원격 검색·복제·보고서·유지보수 구독과 권한을 대조했다. 과거 전역 상태 제외와 실제 라이선스 복원은 구분했다.
+ingest/04-syslog-udp.md	C26	E	batch-packet-review.md · 송신 기록 없이 전체 유실률 보고를 보류할 조건과 12,294건의 한계를 한영 요점에 명시했다. 기존 질문의 양쪽 단답과 설명이 모두 N이며 자유 응답도 송신 기록을 요구했다.
+detection/03-silencing.md	C45	E	batch-detection-review.md · 생성 시각 추정을 지우고 ECH 기록의 요청과 만료, 점검 시각과 기준 시각, 로컬 2/4의 동작 분모, 합성 이력의 3개 후보와 중지 1개를 구분했다. ECH 개별 원본과 동등 반복은 미확인이다.

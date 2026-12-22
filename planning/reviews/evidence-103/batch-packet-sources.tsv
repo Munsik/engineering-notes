@@ -1,33 +1,34 @@
 source_id	method	digest	detail	url
-1382	sha256	90caa8f053eabef0bf8a7c2e36ea10fd12f188480d7e40bca1b23fc11f3d26c1	19489 characters	https://www.elastic.co/docs/reference/integrations/udp
+1382	sha256	eb5fa180b27386d6b110b548916c3524236ed65e1e075bb849b4bbe19e430e70	19489 characters	https://www.elastic.co/docs/reference/integrations/udp
 1013	github-tree	ec679848aec99faff14b9161fe570dab071ec5e7	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp
-357	sha256	d3070af6f6f53739a51807348c0c2e96adcdddab14ed81d37d351b713e934df7	6800 characters	https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-syslog
-360	sha256	276728e1e6fb454e0e19742d6ba58a8d63a3d171f6cb3a2b63ebaa26829bc189	4650 characters	https://www.elastic.co/docs/reference/beats/filebeat/syslog
-358	sha256	68ff18350126741a60146b3cde846de60dd97dbd91f830e1a666d60936033c0b	4902 characters	https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp
+357	sha256	bfe820e36b664b3a3765907f04ff15e2d4388b65508bdd63ddf590345eca8747	6800 characters	https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-syslog
+360	sha256	6eb38124b8f88d65b40abafec57ecf2564faba07ba583c641c6cd618cdf7b47e	4650 characters	https://www.elastic.co/docs/reference/beats/filebeat/syslog
+358	sha256	3f9e3e8589c513f3648157019bb184d2c5ea7d0d8d2994cac0316a12653cd837	4902 characters	https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp
 1383	github-blob	cd1831f9898ba0d2b58ba387fc043a1686623ee1	7f1a678057224575c8d19ce1936b1246b50a519b	https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/controlled/kernel.py
-1384	sha256	4937f650e4cfb682ffcb5b04b537a82f9ea464940e8cc5570fec6d7e1a51fe28	23666 characters	https://www.elastic.co/docs/reference/integrations/elastic_agent
+1384	sha256	0a0ffc9dec65ced9517f5bcb690168832a5480ec92667e5641e3f20530c95cc2	23666 characters	https://www.elastic.co/docs/reference/integrations/elastic_agent
 1209	sha256	16dfba2e39e54841ab7b57c7b3c442810bd340f52ddae87320666d7099cdc215	119570 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping
 334	sha256	ad321bacfe044b91fb7a77510d2f0b364cb50effe88713e83019a10fc8fec424	7014 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds
-476	sha256	75448ed0a8fa67566294b6664c0b9d726ca8ede7d970b8adabc6554e6d0db231	19053 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/ts
-486	sha256	08c3c6dd2686b1fb3bc5257630c10e847db215b9cc98c3290f8fd2d40025bf42	782 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase
-1385	sha256	5bba62bf613314db098d8eeef1d9c20e6e10c33bfeb702b6a8f3a259dba1875d	27182 characters	https://www.elastic.co/docs/reference/fleet/agent-policy
+476	sha256	60e19d57994a18b0a1d1fb3fe43a4b55d568f583b4743b602a7ab4d9104fcd89	19069 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/ts
+486	sha256	009ec79ca052c70dfee72bca5b19c00faa5b5613d7b42b94e10d62bac30e5b75	782 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase
+1385	sha256	e1f20254ba73d6641305b2e524c434226ada6107df2cd8bbf093a2d286d3c834	27182 characters	https://www.elastic.co/docs/reference/fleet/agent-policy
 1386	sha256	7e1fc4027fd899d6795f6ba3b7d06c4e519eebb832203d48836a64e883976ada	20129 characters	https://docs.kernel.org/admin-guide/sysctl/net.html
 1387	sha256	45a08136d02b1fcabb251f4fcdbd4f6b84916f14aa4e5922f69d9e40c1164838	37055 characters	https://man7.org/linux/man-pages/man7/socket.7.html
 26	sha256	b64d6ef01663f8d53a20aeae51c615f49ff4d693c946d62e524635d0ef9a86ff	8121 characters	https://docs.rsyslog.com/doc/tutorials/reliable_forwarding.html
 1388	sha256	b74280d18a7ef63935dfe1b07fbe066c01c4f37448083928ff7a37b4c8329fbf	42045 characters	https://docs.rsyslog.com/doc/configuration/modules/omfwd.html
 1389	sha256	9146158f98237f66b2f1aa685c26ad44258c948888630608ebf0bd435e5ae352	3839 characters	https://docs.rsyslog.com/doc/configuration/modules/omrelp.html
-22	sha256	80ade8d8434998c3bbcc5c2b332ff30bb6b633468f2601e6ea1efcd4e670091b	15705 characters	https://docs.nginx.com/nginx/admin-guide/load-balancer/tcp-udp-load-balancer/
-23	sha256	6def7f8641d0aaaf7cbb09501fdf6f1609277e4068ff54dcf09c3a7ee1a915d3	10414 characters	https://docs.nginx.com/nginx/admin-guide/load-balancer/udp-health-check/
+22	sha256	5cfb18cf15f6b29ba823b25e8945cc199edfd7be313313e664d9e9960d875125	15705 characters	https://docs.nginx.com/nginx/admin-guide/load-balancer/tcp-udp-load-balancer/
+23	sha256	e87a429e8fa0f5c25d063ceba772402fd960e46184737f708ceacae92d2821cb	10414 characters	https://docs.nginx.com/nginx/admin-guide/load-balancer/udp-health-check/
 1390	sha256	7e434eab23eeb24f39b07210c6bb18c09b79f22b3283a115780c14182704cf93	15643 characters	https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html
 1391	sha256	ef7dc9f98a21e9ba8a7610a0be1aad3e750b4bff7bde71da9850ba5d03ba9472	6126 characters	https://www.haproxy.com/documentation/haproxy-configuration-tutorials/protocol-support/syslog-forwarding/
 1392	sha256	74b0c8fd6906b9727f25f76d0c5c43876d0886a659ba4dad9a68ba664a1e3856	6033 characters	https://www.haproxy.com/documentation/haproxy-configuration-tutorials/protocol-support/syslog/
 1393	sha256	b8db2edd79c09620800e091a09543980becf4199d2f02f20b970dd1a2d2f40c1	18545 characters	https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp-load-balancing/installation/
 1007	github-tree	74576b1dc8684533f0e9767d548a75c6d37a9b74	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/_sender
 969	github-tree	934e33d2c5237cbed8c4b345f0f7129f599064f8	444a7dc04a41dfe78dd3145d1c6007d0b15bfefa	https://github.com/Munsik/engineering-notes/tree/444a7dc04a41dfe78dd3145d1c6007d0b15bfefa/labs/editorial-103/udp
+1623	github-tree	c9bf23ff5e2824bfe0c12069c5c37645ff427234	c35de1f71f6539e941513ad238ddea80c027bb9e	https://github.com/Munsik/engineering-notes/tree/c35de1f71f6539e941513ad238ddea80c027bb9e/labs/editorial-103/receipt-and-silence
 1377	github-blob	507ccc5952f0d8ae8d9bcd4df9a3d9c8cc7940df	7f1a678057224575c8d19ce1936b1246b50a519b	https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/replay/results/udp-2-stop-500.json
 1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
 1017	github-tree	d708d689616a9f597851f6e0091022919e33b2de	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results
 1394	github-tree	fc9a342328b12192e5212e5dc38a87006dba2a12	7718abae8c1f2081a7f6dd7d3ae8150034641787	https://github.com/Munsik/engineering-notes/tree/7718abae8c1f2081a7f6dd7d3ae8150034641787/labs/editorial-103/udp-and-cutover
 993	github-tree	29bd05915ab53f31e29dd9529b5ead217b4a8a2e	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/controlled
 994	github-tree	bf793502e73d173929e4c11ca025e8c9d54e9653	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/controlled/results
-458	sha256	f3d793a90c4bfd467cf9a803c219b327c9ffdaddfab7a248ed9678eeedf2d972	9362 characters	https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash
+458	sha256	2695493f1d013c053191b9254cf6adebbd9e8824a6da027888624fe5203d2d44	9362 characters	https://www.elastic.co/docs/reference/logstash/deploying-scaling-logstash

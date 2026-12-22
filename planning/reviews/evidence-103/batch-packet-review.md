@@ -40,3 +40,21 @@ C06·08·21·42·43·44는 미결이다. 입력 gauge와 저장 형식이 달라
 [발췌 질문](section-questions.tsv)의 [최종 응답](batch-packet-reader.jsonl)에서 기대 기호와 일치한 답은 5/6건이다. en Were all 25,480 missing IDs in the first stop trial at a target of 8,000 EPS dropped at the receiving socket? 기대 U, 관측 N.
 
 [자유 응답](../../../labs/editorial-103/reader/after.jsonl), [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl), [근거 포함](../../../labs/editorial-103/reader/transfer/explain.jsonl)을 분리했다. 질문과 본문 발췌의 해시가 같을 때 기존 응답을 재사용했다. 실제 초독자 시험은 미확인이다. 로컬 빌드에서 한영 본문 진입, 표 너비, 핵심 판단 링크와 언어 전환을 320px와 1,280px에서 확인했다. 본문에 별도 예측·초기화 위젯은 없다. 외부 실습과 실사이트는 미확인이다. 추가 기준 V02·03·06·10의 명시한 범위만 기록하고 최종 승인을 보류한다.
+
+## 2026-12-22 · 수신 건수가 같은 두 기록
+
+[한국어 및 번역 기준](https://github.com/Munsik/engineering-notes/commit/42162f0f6ea9bfa4636bb4318099f18a69f0d527) · [영어](https://github.com/Munsik/engineering-notes/commit/be7439894c9a97ef3e2b03400671021708135425). [출처 1623과 실행 기록](../../../labs/editorial-103/receipt-and-silence/README.ko.md)에서 사전 비교 조건, run1.json, run2.json을 확인할 수 있다. 9.6.0 자체 관리형 Trial 노드를 매회 새로 띄워 같은 합성 입력을 두 번 비교했다. 결론은 정해 둔 입력과 시각에 한정한다. 실제 독자 시험은 하지 않았다.
+
+- V01 ingest/04-syslog-udp.md main 8261b4a와 착수본 1ab09a9, 열린 PR 100·101·102, 공유 트리와 작업 경로를 확인했다. 양쪽 색인과 본문, 실험, [체크리스트 차이](project-v1.md) 49개와 추가 5개, 출처·문체·영문 용어와 권리 기준을 비교했다. 본문 CC BY 4.0, 코드 MIT, 상표와 제3자 자료는 별도다. 발행 시 LICENSE 재확인이 남는다. [기획 2-4](../../collections/02-ingest.md)의 수집 당직자는 03에서 배운 노드 중지 대응과 05의 재처리 사이에서 무엇을 누락으로 셀지 결정한다. 수신 건수로 분모를 아는가, 드롭 증가량이 같으면 원인을 특정할 수 있는가를 개정 전에 물었다. 같은 구간의 송신 성공 ID, 저장된 고유 ID, 추가 사본을 남긴다. 장비별 버퍼 용량은 정하지 않는다.
+
+### C26 재심
+
+송신 기록이 없을 때 추정치를 보고해도 된다는 오독을 줄이려고 한영 요점 첫 문장에 수신 건수만으로 유실률을 계산할 수 없다고 명시했다. 운영 책임자가 받은 네 건이면 충분하다고 가정해 보자. 1, 2, 2, 3을 ES|QL로 묶으면 추가 사본 한 건이다. 송신이 1~3이면 0/3, 1~4이면 1/4가 없다. 늦은 4를 넣으면 0/4로 돌아오지만 추가 사본은 한 건이다. 두 회차 차이는 0건이다. UDP 전송이나 처리량을 측정하지 않았다.
+
+수집 담당자가 드롭 증가량을 그대로 유실 원인으로 지목한다면 개별 ID가 연결되는지부터 본다. [보관한 전송 시험](../../../labs/replay/results) 12개와 [별도 계측](../../../labs/controlled/results) 8개에서 ids를 풀어 범위와 발송 오류, 고유 순번, 추가 사본을 다시 셌다. 중지 8,000 EPS에서 64,000개 중 38,520개와 50,063개가 고유하다. 누락 25,480개와 13,937개의 차이는 18.04%p, 추가 사본은 각각 1,600건이다. 별도 path-2-stop-256의 12,294건은 소켓 드롭 증가와 같은 수일 뿐이다. 개별 ID를 매칭할 수 없고 첫 시험의 원인은 모른다. 같은 부하에서 버퍼만 바꿔 개선이 반복되지 않으면 적용을 보류한다.
+
+[출처 대조](batch-packet-sources.tsv)에서 Custom UDP Logs 2.5.1의 Basic과 최소 Kibana 9.4.0, Filebeat UDP Metrics의 received_events_total과 Linux system_packet_drops, Logstash 배포 문서의 UDP 확인 응답 한계를 구분했다. Filebeat 결과를 패키지 성능으로 옮기지 않는다.
+
+[종전 단답](https://github.com/Munsik/engineering-notes/blob/1ab09a9296d75fa223b7d2984361619a8e897a27/labs/editorial-103/reader/transfer/responses.jsonl)의 한국어 오답을 보존했다. 같은 질문에 [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl)과 [설명](../../../labs/editorial-103/reader/transfer/explain.jsonl)은 한영 모두 N, [자유 응답](../../../labs/editorial-103/reader/after.jsonl)은 모두 송신 기록 대조를 요구했다. [새 발췌 시험](coverage38-packet-reader.jsonl)도 25%, 중복 유지, 지연 초 미상에 양쪽 모두 Y/N/U로 답했다. 핵심 판단의 조치와 반례, 도입·결과 링크를 대조해 C26을 확인한다. 문구 수정 뒤의 모델 재시험이다.
+
+한영 Chrome 320·1280px에서 일반 진입, 표 7개씩, 도식과 이미지, 언어 전환, 요점 직접 진입을 확인했다. 페이지 넘침 0px, 390px 요점도 잘리지 않았다. C06·08·21·42·43·44는 설정·과거 원본·문장별 인용·복구 범위가 남아 보류한다.

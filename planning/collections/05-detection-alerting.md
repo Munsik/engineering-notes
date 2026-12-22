@@ -303,6 +303,8 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 상태: `발행` (2026-12-14, Elastic Cloud Hosted 9.6.0 실측)
 파일: `detection/03-silencing.md`, labs `labs/detection/silencing/`
 
+2026-12-22 개정. 당직 교대 때 점검 종료 이후의 수신을 판단한다. 중지 이력의 최대 만료 시각과 마지막 요청을 대조하고 실제 전달 여부를 분리한 [03편 검토](../reviews/evidence-103/batch-detection-review.md)를 추가했다.
+
 ### 착수하면 답할 질문 (메모)
 
 - 배포나 점검 중 알림을 멈추는 방법별(snooze, maintenance window, acknowledge, rule 끄기) 차이. 무엇이 기록되고 무엇이 사라지나
