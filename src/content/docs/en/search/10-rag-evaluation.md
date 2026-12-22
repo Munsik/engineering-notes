@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
 description: "Three judges accepted 33, 29 and 20 of the same 36 answers. We compare their passage-based judgments against separate human labels for correctness and citation support."
-translatedFrom: 7e4397a09c4864b37702621ab2d2de63908e80b2
+translatedFrom: 6567cdf3ff4566ff14a311aebac2032c5bc03b0a
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
@@ -23,7 +23,7 @@ I [rechecked the recorded judgments](https://github.com/Munsik/engineering-notes
 - The manual is the same fictional internal IT operations manual as in [06](../06-retrieval-layer/): 18 documents, 65 sections, written in Korean.
 - The [experiment files](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval) retain the 36 synthetic questions, settings, totals and some item-level decisions. The full original answers and complete judge rationales are unavailable. We cannot independently rescore those answers or reconstruct every change between runs.
 
-The matrices list Elastic Workflows and Elastic Inference Service under Enterprise. Verify [EIS usage](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis) and actual charges separately. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 22, 2026)
+[Workflows](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting) requires Enterprise on self-managed and Hosted deployments. For self-managed clusters, [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect) supports EIS with Enterprise or a free trial. Hosted Enterprise configures EIS automatically. Verify [EIS usage](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis) and actual charges separately. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 22, 2026)
 :::
 
 [Key takeaway](#key-takeaway)
@@ -144,10 +144,10 @@ The prompts in this article are translated. The runs used the Korean prompts in 
             required: [verdict, reason]
 ```
 
-Structured output from `ai.agent` lands in `steps.<name>.output.structured_output.*`, and the schema result from `ai.prompt` lands in `steps.<name>.output.content.*`. One pass over the 36 questions took 6 to 12 minutes.
+Structured output from `ai.agent` lands in `steps.<name>.output.structured_output.*`, and the schema result from `ai.prompt` lands in `steps.<name>.output.content.*`. The notes in `run.console` report 6 to 12 minutes for a batch of 36 questions. The archive lacks the start and end times for each batch, so we cannot reconstruct that range.
 
 :::caution[When you change the judge model]
-The [AI steps reference](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) specifies a top-level `connector-id` for `ai.prompt`. The `ai.agent` step can also use an inference endpoint via `inference-id`. In this 9.6.0 deployment, setting only `inference-id` on `ai.prompt` selected the default Claude Sonnet 5 connector throughout. Other deployments may select a different default. For `ai.agent`, the two fields are mutually exclusive. Elastic recommends `inference-id` for new `ai.agent` steps.
+The [AI steps reference](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) specifies a top-level `connector-id` for `ai.prompt`. The `ai.agent` step can also use an inference endpoint via `inference-id`. In this 9.6.0 deployment, setting only `inference-id` on `ai.prompt` selected the default Claude Sonnet 5 connector throughout. Other deployments can have different model assignments for the AI Prompt step or a different default connector. Elastic lists Generative AI connectors as deprecated. For `ai.agent`, the two fields are mutually exclusive. Elastic recommends `inference-id` for new `ai.agent` steps.
 Earlier [rescoring workflows](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval) saved the requested connector in `judge_model`. The updated templates store the request in `requested_connector_id` and the step’s `output.metadata.usage.connectorId` in `judge_model`. Check older results against their step records. A connector ID alone cannot establish the exact model revision.
 :::
 
@@ -175,7 +175,7 @@ Before you make decisions on judge numbers, check that the judge is right. I loo
 
 I checked the 72 answers from base and flash against the manual text and labeled them by hand. The rule was "correct if it has the key facts of the reference answer and nothing that contradicts the manual". I did not count it against an answer when it added something the manual supports.
 
-base got 35/36 and flash 35/36. One of the wrong answers keeps coming up in the judge results.
+A human reviewer marked 35 of 36 answers correct in each configuration. Matching the verdicts by question ID showed that both got 34 questions right. Flash got the emergency change procedure (q17) right where base got it wrong. On account lockouts (q07), base got it right and flash got it wrong. If a release requires correct answers to both questions, neither configuration qualifies.
 
 - q17 question: We're in a deploy freeze but need to ship an urgent security patch.
 - Manual: Deployments that cannot wait, such as security patches or incident recovery, are registered in the change management system as an emergency change. Once the service owner and the operations team lead both approve, Orbit unlocks the approve button for that deployment only.
@@ -340,11 +340,11 @@ Every minute this ES\|QL rule checks only the latest score in a two-day window a
 ```json
 POST kbn:/s/notes-96/api/alerting/rule/notes-96-score-drop
 {"rule_type_id":".es-query","consumer":"stackAlerts","name":"notes-96 eval score drop","schedule":{"interval":"1m"},"actions":[],
- "params":{"searchType":"esqlQuery","esqlQuery":{"esql":"FROM notes-96-eval-scores | SORT @timestamp DESC | LIMIT 1 | WHERE correctness < 0.9 OR attribution < 0.8 | KEEP @timestamp, run_id, correctness, attribution"},
+ "params":{"searchType":"esqlQuery","esqlQuery":{"esql":"FROM notes-96-eval-scores | SORT @timestamp DESC | LIMIT 1 | WHERE correctness < 0.9 OR attribution < 0.8 | KEEP @timestamp, run_id, judge_run_id, correctness, attribution"},
    "timeField":"@timestamp","timeWindowSize":2,"timeWindowUnit":"d","size":0,"threshold":[0],"thresholdComparator":">"}}
 ```
 
-With only the base score (0.917, 1.0, 0.861) there was no alert. When I wrote the doc score (0.806, 1.0, 0.639), an alert appeared 12 seconds later, and when I wrote the base score again it recovered. The latest score changed. There is no record of a fix to the doc answers.
+The base scores (0.917, 1.0, 0.861) raised no alert. The doc scores (0.806, 1.0, 0.639) carried a timestamp of 00:31:28 UTC on December 15, 2026. The alert started at 00:31:40.516 UTC. The score timestamp marks the start of aggregation, so the gap cannot tell us how long the alert took after the write. Writing the base scores again moved the alert to recovered. The latest scores changed. There is no record of a fix to the doc answers.
 
 The example below shows the daily schedule. The test used one manual run of a copy without the scheduled trigger. It chains the answer, grounded judging and score workflows with `workflow.execute`. The parent workflow waited in `waiting_for_child` until each child finished, and the whole run took 8 minutes 13 seconds (6 minutes 9 seconds for answers, 1 minute 44 seconds for grounded judging).
 
@@ -393,14 +393,16 @@ A [test for missing scores](https://github.com/Munsik/engineering-notes/tree/897
 
 In two more runs, changing only the judge run ID in the aggregation gave an attribution score of 0.8 for four passes out of five synthetic judgments and a count of zero with `null` for an unmatched ID. With correctness fixed at 0.9 in a separate score document, neither case matched the original alert filter.
 
+A run can have a score even when some answers have no grade. In a [separate aggregation test on 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades), two documents had scores of 1 and 0. Removing only the second score left both documents in place. The [average](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation) rose from 0.5 to 1 while the [value count](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation) fell from two to one. Restoring the zero brought the average back to 0.5 in both runs. If each question should have one score, check each run for missing and duplicate grades before comparing averages.
+
 ## Decision guide
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Rescore the saved answers before rolling back a release on a score drop alone.**
+**Before switching judges, have the release owner compare both judges’ verdicts with human labels on the same answers, question by question.**
 
-Three judges accepted 33, 29 and 20 of the same 36 answers. Before switching judges, the release owner should compare verdicts on the same answers with human labels by question ID. Keep the cited text, instructions and actual connector fixed when repeating a run. Defer assigning a cause if records are missing. If a critical error like the wrong procedure in q17 recurs only in the new configuration, halt the rollout even if the score recovers.
+Three judges accepted 33, 29 and 20 of the same 36 answers. If the score drop is the only sign of trouble, rescore the saved answers before rolling back. For repeat runs of each judge, keep the cited text, instructions and actual connector fixed. Defer assigning a cause if records are missing. Halt the rollout if a critical procedural error recurs only in the new configuration, even if the score recovers.
 
 </aside>
 
