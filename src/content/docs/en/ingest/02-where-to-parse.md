@@ -1,7 +1,7 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: a69b793de6fe31ccc7b8b37a601d0c5bd904597f
+translatedFrom: 00349a25df7308186394bc3f0830aa053d78cc74
 sidebar:
   label: 02. Where to parse
   order: 2
@@ -10,11 +10,11 @@ sidebar:
 One log from a device is searchable with a missing field. Another from the same device is missing altogether. Replay each original record in an isolated test stream and follow it through parsing and indexing to locate the first difference.
 
 :::note[Scope]
-- Elasticsearch, Fleet and Logstash 9.x. We checked Logstash retries and Fleet upgrade conditions on December 21, 2026.
+- Elasticsearch, Fleet and Logstash 9.x. We checked Logstash retries and Fleet upgrade conditions on December 22, 2026.
 - The failure store is GA from Stack 9.1. From 9.2, it is on by default for new `logs-*-*` data streams using the built-in `logs` template ([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)).
 - The Streams UI is generally available from Stack 9.2. This example checks data quality on existing classic streams. [Ingesting new logs into wired streams](https://www.elastic.co/docs/solutions/observability/streams/get-data-in) is marked preview from 9.2.
 - We did not benchmark the parsers on identical inputs and hardware, so we cannot rank them by throughput. How to measure it yourself is in [07](../07-collector-sizing/).
-- Follow-up on Elasticsearch 9.6.0 (local) covered reprocessing 60 failed documents.
+- Two local runs on Elasticsearch 9.6.0 each reprocessed 60 failed documents.
 
 [Two pipeline boundary tests](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries)
 :::
@@ -31,10 +31,10 @@ One log from a device is searchable with a missing field. Another from the same 
 
 There is also the `elastic_integration` filter, which runs an integration's ingest pipeline inside Logstash ([Using Logstash with Elastic integrations](https://www.elastic.co/docs/reference/logstash/using-logstash-with-elastic-integrations)). It looks at the event's data stream, fetches the pipeline definition from Elasticsearch and runs it in Logstash. Events processed this way do not go through the same pipeline again in Elasticsearch. Check these conditions before using it ([Elastic Integration filter plugin](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-elastic_integration)).
 
-- It requires an Enterprise subscription.
-- Logstash 9.x requires Java 21 or later (Java 17 for 8.x).
+- It requires an active Enterprise subscription.
+- Logstash 9.x requires Java 21 or later.
 - The connecting account needs the `monitor`, `read_pipeline` and `manage_index_templates` privileges.
-- If the plugin version is lower than Elasticsearch's major.minor, it may fail to build pipelines. For example, a plugin below 9.2 cannot read pipeline definitions from Elasticsearch 9.2 or later. That is why the documentation says to upgrade Logstash (or this plugin) before Kibana when upgrading the Stack.
+- Elasticsearch 9.2 added `created_date_millis` and `modified_date_millis` to pipeline definitions. A plugin built for an earlier Elasticsearch version may fail to build a pipeline that includes these fields. Upgrade Logstash or the plugin before Kibana.
 - Only some processors are supported. Pipelines with processors not on the list, such as `inference`, cannot run. `geoip` needs a GeoIP database on the Logstash side.
 - Put it as the first filter. The more you change the event before it, the more the result differs from what Elasticsearch would have produced.
 
@@ -72,11 +72,11 @@ If you edit the integration's own pipeline, the next integration upgrade overwri
 
 | Where it fails | Default behavior | How to keep it |
 | --- | --- | --- |
-| Ingest pipeline processor error | With the failure store off, the document is rejected. Agent drops it, and Logstash sends it to the DLQ or drops it | The processor's `on_failure`, pipeline-level `on_failure`, failure store |
+| Unhandled ingest pipeline error | With the failure store off, Elasticsearch rejects the document. Check the item status to determine how the collector handles it. | Processor or pipeline `on_failure`, failure store |
 | String supplied for an object field | Document rejected. `ignore_malformed` cannot handle this structural error | Check the source and field type in the failure store |
 | Value skipped during indexing (`ignore_above`, `ignore_malformed`) | The document is stored but the skipped value is not searchable | Recorded in the `_ignored` field. Shows as a degraded document in Data Set Quality (beta) |
-| 400 or 404 in the Logstash Elasticsearch output | DLQ if enabled, otherwise dropped with only a warning log | Logstash DLQ |
-| 409 in the Logstash Elasticsearch output | Dropped with a warning log | Intended behavior when the goal is deduplication ([05](../05-count-reconciliation/)) |
+| Item status 400 or 404 in the Logstash Elasticsearch output | DLQ if enabled, otherwise dropped with only a warning log | Logstash DLQ |
+| Item status 409 in the Logstash Elasticsearch output | Dropped with a warning log | Intended behavior when the goal is deduplication ([05](../05-count-reconciliation/)) |
 
 The basis for this table:
 
@@ -103,7 +103,7 @@ Once you fix the cause, retrieve the stored version of each failed document and 
 
 1. **Roll over the failure store.** `POST <data stream>::failures/_rollover`. New failures during reprocessing then go to a different index and do not get mixed in.
 2. **Separate the kinds of failures.** If `error.pipeline` is present, the document failed in an ingest pipeline, and the original from before the pipeline is kept. If it is absent, the document failed at indexing (mapping), and what is kept is the document after the pipeline. The documentation recommends running the pipeline again for the first kind and skipping it for the second.
-3. **Create a reprocessing pipeline.** Move `document.source` to the top level of the document, remove `error` and `document`, fix the bad values, and `reroute` to the original data stream.
+3. **Create a reprocessing pipeline.** Move `document.source` to the root, remove `error` and `document`, and correct the values. Use `reroute` to send the document back through the original stream’s default pipeline only if it needs to run again. For documents already processed, skip the default pipeline and check whether the final pipeline could append a value twice.
 4. **Check with `_ingest/_simulate` first.** Look at the shape of the result, and make sure it does not fail again in the default pipeline that runs after it (`executed_pipelines`).
 5. **Put the documents back with `_reindex`.** The source is `<data stream>::failures` with a time range query, and the destination is the original data stream with `op_type: create` and `pipeline`.
 
@@ -117,8 +117,8 @@ Once you fix the cause, retrieve the stored version of each failed document and 
 
 What the test showed:
 
-- `logs-*-*` data streams use logsdb, so `ignore_malformed` is `true` by default. A string such as `"12kb"` in a numeric field was not rejected; it went to `_ignored`. Mapping failures that reached the failure store were structural mismatches, such as a string where an object belongs.
-- This time both kinds were reprocessed together, so the mapping failures also went through the default pipeline a second time. Running dissect again gave the same result, so it caused no problem, but if a processor changes the value when run twice, such as `append`, process the two kinds separately as the documentation says.
+- The test index used `logsdb`. With `ignore_malformed` enabled on a numeric field, a value such as `"12kb"` is skipped and the field name appears in `_ignored`. The mapping failures in this test came from strings supplied in place of objects.
+- This run processed both groups together. The saved simulation shows `lab-remedy-restore` followed by `lab-remedy-default` for one example. The results don’t show whether every previously processed value stayed the same. Test each group separately if a processor such as `append` could add the same value again.
 - After reprocessing, the 60 documents are still in the failure store. If you count loss by failure store volume, as in [05](../05-count-reconciliation/#counting-documents-that-were-not-stored), you will count them twice unless you subtract the documents you restored. The rollover in step 1 separates the restored range by index, which makes it easier to split when counting.
 
 The procedure is in [`labs/ingest/failure-remediation/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/failure-remediation).
@@ -127,9 +127,9 @@ The Data quality tab in Streams (GA in 9.2) shows the count, error types and exa
 
 ![The Data quality tab in Streams. 120 failed documents and 35 documents with partly discarded fields are counted separately, and the Issues table below lists "Documents indexing failed" and "Field ignored" separately.](../../../../assets/ingest/ingest-streams-data-quality.jpg)
 
-This screen was produced in the lab (9.5.5) by sending 120 documents with an `@timestamp` that is not a date format, such as `26/11/2026 22:00:00`, and 35 documents with a string in `labels.seq` (long). The 120 went to the failure store with mapping errors, and the bulk response was a success (201). The 35 were stored because of logsdb's default `ignore_malformed`, with only that field recorded in `_ignored`.
+Over the 24 hours shown for `logs-lab.syslog-default`, 120 documents failed to index and 35 had `labels.seq` ignored. The screenshot doesn’t show the write response for each document.
 
-In this test, the failure store documents did not have the original `data_stream.dataset` at the top level. Use `document.index` to see which data stream failed, and `error.type` and `error.message` for the cause (checked in the lab).
+In the bulk example in the Failure store documentation above, both a normal write and a write redirected to the failure store return `201` for the individual item. If `failure_store` is `used`, inspect `document.index`, `error.type` and `error.message` in the failure store. For a document with an ignored field, check `_ignored` in the original stream.
 
 ```sql
 FROM logs-*::failures
@@ -147,7 +147,7 @@ Once you have the IDs to replay, use the [Key takeaway](#key-takeaway) to check 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | syslog time is off by a year | RFC 3164 timestamps have no year. Adding the year from the receive time goes wrong around New Year | Compare with the receive time and subtract a year if the result is in the future. Move devices to RFC 5424 if possible |
-| Time is off by 9 hours | The device sends local time without a time zone | The integration's time zone setting or the `timezone` of the `date` processor |
+| Time is off by 9 hours | For example, Seoul local time was interpreted as UTC | Check the device clock and time zone, then check the integration’s time zone or the `date` processor’s `timezone` setting. |
 | A multiline stack trace is split into several documents | Lines were not joined at collection | The multiline setting in Agent filestream. It cannot be undone at the parsing stage |
 | A numeric field is empty | Some values are not numbers and were dropped by `ignore_malformed` | Find them with `_ignored` and check the source format |
 | A long value is missing from search | The [default for an explicit keyword in logsdb](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword) is 8,191 characters. In [two 9.6.0 trial runs](https://github.com/Munsik/engineering-notes/tree/acd6b036fee784d923cd377ab7210b1ece3028dd/labs/editorial-103/defaults), a keyword of 8,191 ASCII characters was searchable. At 8,192 the document was stored but the field was ignored. | Check the field mapping and `_ignored`. |
@@ -166,6 +166,8 @@ The Filebeat syslog input was deprecated in 8.14, and the documentation says to 
 ## Why 60 failure records remained after recovery
 
 On local 9.6.0 we induced 30 pipeline and 30 mapping failures among 300 events. In both runs, after remediation, reindex `created ÷ total` was 60/60 with zero conflicts or failures. The final stream held 300 documents, 30 with `labels.response_raw` and 270 with `user.name`.
+
+In a [separate test with four synthetic log entries in a regular index](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results), the [bulk request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) returned HTTP 200 in both runs on Elasticsearch 9.6.0 Trial. The item statuses were 201, 400, 201 and 201. Only ID 1 had `pending` in an integer field. We corrected that value, retried just that item and checked all four IDs and values. This test used no failure store.
 
 That puts coverage of the user field at 270/300 (90%). For a report by user, hold off on sign-off until you inspect the other 30 source records. All 60 historical failures remained in each run. Check timestamps and error types to identify new failures. These counts cannot compare parser throughput or prove safe duplicate replay.
 

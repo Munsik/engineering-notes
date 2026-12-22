@@ -1,7 +1,7 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: 182a1bac141011f3a3412ff0cd2eaecf8bf5bada
+translatedFrom: 00349a25df7308186394bc3f0830aa053d78cc74
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -274,6 +274,10 @@ These are shapes that come up again and again in log analysis. Each puts the tim
 
 ### Error rate per service
 
+If the 15-minute window closes at 10:15, include 10:00 and leave 10:15 for the next window. A lower bound alone would also count an error stamped 10:16 by a server whose clock runs fast. All six examples below exclude the end time. To compare two queries, replace every `NOW()` with the same fixed timestamp and check late arrivals separately.
+
+In [two runs with synthetic logs](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results) on Elasticsearch 9.6.0 Trial, we fixed the window at 00:00 UTC up to but excluding 00:15 and counted all rows together. The one INFO row failed to index, leaving one error in one row. After we restored the INFO row, a lower bound alone counted three errors in four rows, including errors at 00:15:00 and 00:15:01. The exclusive upper bound gave one error in two rows.
+
 This percentage divides ERROR rows by all log rows for each service over the last 15 minutes. One request can produce several rows. Check both counts for services with high percentages before inferring a request failure rate.
 
 ```console
@@ -281,7 +285,7 @@ POST _query?format=txt
 {
   "query": """
     FROM lab-logs
-    | WHERE @timestamp >= NOW() - 15 minutes
+    | WHERE @timestamp >= NOW() - 15 minutes AND @timestamp < NOW()
     | STATS total = COUNT(*), errors = COUNT(*) WHERE log.level == "ERROR" BY service.name
     | EVAL error_rate = ROUND(errors * 100.0 / total, 2)
     | SORT error_rate DESC
@@ -296,7 +300,7 @@ Give `BUCKET` an interval and it groups timestamps by that interval. Do not grou
 
 ```sql
 FROM lab-logs
-| WHERE @timestamp >= NOW() - 3 hours AND log.level == "ERROR"
+| WHERE @timestamp >= NOW() - 3 hours AND @timestamp < NOW() AND log.level == "ERROR"
 | STATS errors = COUNT(*) BY bucket = BUCKET(@timestamp, 5 minutes)
 | SORT bucket
 ```
@@ -307,7 +311,7 @@ FROM lab-logs
 
 ```sql
 FROM lab-logs
-| WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+| WHERE @timestamp >= NOW() - 1 hour AND @timestamp < NOW() AND log.level == "ERROR"
 | STATS c = COUNT(*) BY pattern = CATEGORIZE(message)
 | SORT c DESC
 | LIMIT 10
@@ -321,7 +325,7 @@ The percentage divides each host’s error rows by all error rows for its servic
 
 ```sql
 FROM lab-logs
-| WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+| WHERE @timestamp >= NOW() - 1 hour AND @timestamp < NOW() AND log.level == "ERROR"
 | STATS host_errors = COUNT(*) BY service.name, host.name
 | INLINE STATS service_errors = SUM(host_errors) BY service.name
 | EVAL share = ROUND(host_errors * 100.0 / service_errors, 1)
@@ -331,14 +335,14 @@ FROM lab-logs
 
 ### Extracting a value from the message and computing percentiles
 
-Filter with `MATCH` before parsing. [PERCENTILE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/percentile) gives the 50th and 95th percentiles of parsed durations in milliseconds by HTTP method. A rising p95 warrants a look at slow paths. `n` counts all rows in a group. Compare it with `COUNT(duration_ms)` to check for parsing or conversion failures.
+Filter with `MATCH` before parsing. [PERCENTILE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/percentile) gives the 50th and 95th percentiles of parsed durations in milliseconds by HTTP method. A rising p95 warrants a look at slow paths. These percentiles are estimates. Compare all rows in each group (`n`) with rows that yielded a numeric duration (`parsed`). If only slow requests switch to a format the parser misses, p95 can fall. When the counts differ, inspect the original messages for the missing durations first.
 
 ```sql
 FROM lab-logs
-| WHERE @timestamp >= NOW() - 1 hour AND service.name == "payment" AND MATCH(message, "completed")
+| WHERE @timestamp >= NOW() - 1 hour AND @timestamp < NOW() AND service.name == "payment" AND MATCH(message, "completed")
 | DISSECT message "%{verb} %{path} completed status=%{status} duration=%{duration}ms user=%{user}"
 | EVAL duration_ms = TO_LONG(duration)
-| STATS p50 = PERCENTILE(duration_ms, 50), p95 = PERCENTILE(duration_ms, 95), n = COUNT(*) BY verb
+| STATS p50 = PERCENTILE(duration_ms, 50), p95 = PERCENTILE(duration_ms, 95), n = COUNT(*), parsed = COUNT(duration_ms) BY verb
 ```
 
 ### Adding the owning team
@@ -362,7 +366,7 @@ POST _query?format=txt
 {
   "query": """
     FROM lab-logs
-    | WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+    | WHERE @timestamp >= NOW() - 1 hour AND @timestamp < NOW() AND log.level == "ERROR"
     | STATS errors = COUNT(*) BY service.name
     | LOOKUP JOIN lab-service-owners ON service.name
     | SORT errors DESC
