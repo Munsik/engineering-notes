@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 172e6e08ef64e2a2688d7366a346318adce64c4a
+translatedFrom: 9df8499399691e77e3a020be207bf622ab16084f
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -341,12 +341,16 @@ With strict parsing, all six DLQ `TRACE` records showed status 400, but none mat
 
 We expected IDs 1 through 10 and indexed 10 documents. Grouping by ID with ES|QL returned 8 distinct IDs and three copies of ID 4. The fixture deliberately contained gaps and duplicates. It cannot estimate transport loss. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
+In a [separate 9.6.0 trial test](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts), adding IDs 1 and 10 brought the distinct count to 10 but the document count to 12. Writing the two documents again with the same document IDs left the count at 12. In both runs, each sequence number had exactly one document only after we removed the two known extra copies of ID 4 from the synthetic input. In production, check the original records and replay history before choosing which copy to keep.
+
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Even when totals match, check each sequence number for gaps and duplicates. Defer reporting coverage if you don’t know which send attempts succeeded.**
+**Check each sequence number for gaps and duplicates even when the send and storage counts match.**
 
-Three copies of ID 4 brought the count to 10 even though IDs 1 and 10 were missing. At the deadline, the ingest operator should compare the list of successful sends with the distinct IDs stored for that source and run. After replay, check for every ID from 1 through 10 and record how you handled the extra copies.
+In the synthetic example, 10 stored documents had only 8 distinct sequence numbers. Three copies of ID 4 hid the gaps at IDs 1 and 10.
+
+At the cutoff, the ingest operator should count the stored copies of each ID on the sender’s list of successful sends for that source and run. Without that list, defer reporting coverage and choosing IDs to replay. After replay, verify that every listed ID is present and record how you handled duplicates.
 
 </aside>
 

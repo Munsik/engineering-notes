@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: 172e6e08ef64e2a2688d7366a346318adce64c4a
+translatedFrom: 9df8499399691e77e3a020be207bf622ab16084f
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -298,12 +298,16 @@ Check these before switching:
 
 ## Decision guide
 
+In a [separate 9.6.0 trial test](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts), we wrote `b, a, b` to both `route` and `tags`. An application that reads the first value of each field expects `b, b` from the original document. On a standard index, synthetic `_source` returned `a, a` as the first values. Setting `synthetic_source_keep: all` on `route` alone gave `b, a`. Applying it to both fields restored `b, b` in both runs. Comparing sets of values would have shown no difference across the four configurations.
+
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold the switch if a change in array order breaks an application, even when storage falls.**
+**Put the switch on hold if a change in array order breaks an application, even if the new setting saves space.**
 
-In run 2 on 9.6.0, logsdb used 64.8% less space than `std` and 44.8% less than `std-bc` on `base`. The log operator should record the current codec and source mode. Retrieve the same input under both settings and compare each application’s output. Keep stored source until the results agree, including for applications that depend on array order or key structure. Then reconsider the switch.
+As the log operator, check your current codec and `_source` mode first. In the second `base` run on a 9.6.0 trial license, `logsdb` used 64.8% less space than the default codec and 44.8% less than `best_compression` with stored `_source`. Base your budget on the bytes per document you store today.
+
+Keep stored `_source` while you read the same logs under both settings. Reconsider the switch when application outputs match, including those that depend on array order or key structure.
 
 </aside>
 
