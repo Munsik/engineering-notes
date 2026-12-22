@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
 description: "The top manual may contain an access limit that the prompt omits. Score Elasticsearch rankings with six metrics and check which facts reach the model."
-translatedFrom: e54b3265b713d4d204f84c9d9ba6cc62713b1e06
+translatedFrom: 1af1f5fc717cd353f7df8630a28c8ad98a14e361
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
@@ -288,7 +288,7 @@ Read nDCG@5 from `details.commute.metric_score`. The fields in `metric_details` 
 | Coverage of relevant products among 20 candidates | `{"recall":{"k":20,"relevant_rating_threshold":2}}` |
 | Position of the first relevant product | `{"mean_reciprocal_rank":{"k":5,"relevant_rating_threshold":2}}` |
 
-In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/530cff0decb4badb746a2f68e50df0e0f8773959/labs/editorial-103/missing-keys-and-ratings), we fixed the order of five hits and rated only the first four, giving them 3, 2, 1 and 0 points in that order. Both runs on Elasticsearch 9.6.0 Trial gave the same results. With `ignore_unlabeled` set to `false` as in the table, the unrated hit counts as irrelevant. Precision@5 is **2/5 = 0.40**. Setting it to `true` removes the unrated product from the denominator. Precision@5 rises to **2/4 = 0.50** even though the ranking is identical.
+In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/530cff0decb4badb746a2f68e50df0e0f8773959/labs/editorial-103/missing-keys-and-ratings), we fixed the order of five hits and rated only the first four, giving them 3, 2, 1 and 0 points in that order. Both runs on Elasticsearch 9.6.0 Trial gave the same results. With `ignore_unlabeled` set to `false` as in the table, the fifth hit stays in the denominator. Precision@5 is **2/5 = 0.40**. Setting it to `true` removes the unrated hit from the denominator. Precision@5 rises to **2/4 = 0.50** with no change in rank. Whether the fifth hit actually answers the query is still unknown. A reviewer needs to read and rate it.
 
 - Check `failures` for errors first. In the product example, `details.commute.unrated_docs` lists the `_index` and `_id` of each unrated product. In the response, `rating: null` means unjudged. A zero means a reviewer judged the product irrelevant, so it counts in the denominator under either setting.
 - Rating only the old method’s hits can penalize useful products the new method finds. Pool both sets of candidates and hide their rank and origin while reviewers grade the unrated products. Compare both methods again with the same ratings and the same `ignore_unlabeled` setting.
