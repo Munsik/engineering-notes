@@ -172,9 +172,9 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 
 로컬 9.6.0에서 300건 중 pipeline 실패 30건과 mapping 실패 30건을 만들었습니다. 두 차례 모두 수정 후 reindex의 `created ÷ total`은 60/60, 충돌과 실패는 0건, 데이터 스트림은 최종 300건이었습니다. 원문을 `labels.response_raw`에 둔 30건과 `user.name`이 있는 270건도 확인했습니다.
 
-[일반 인덱스에 합성 로그 네 건을 보낸 별도 시험](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results)에서도 요청 상태만 보면 실패를 놓칩니다. Elasticsearch 9.6.0 Trial에서 두 번 모두 [Bulk 요청](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)은 HTTP 200이었지만 항목별 상태는 201, 400, 201, 201이었습니다. 정수 필드에 `pending`을 보낸 ID 1만 정수로 고쳐 다시 넣고 네 ID와 값을 확인했습니다. 이 시험에서는 failure store를 쓰지 않았습니다.
-
 사용자 필드를 검색할 수 있는 문서의 비율은 270/300(90%)입니다. 사용자별로 집계해야 한다면 나머지 30건의 원문을 확인할 때까지 완료 판정을 보류하세요. 과거 실패 기록도 두 번 모두 60건씩 남았습니다. 새 실패는 발생 시각과 오류 유형으로 구분합니다. 중복 재실행이나 파서 간 처리량은 이 수치로 비교할 수 없습니다.
+
+[일반 인덱스에 합성 로그 네 건을 보낸 별도 시험](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results)에서도 요청 상태만 보면 실패를 놓칩니다. Elasticsearch 9.6.0 Trial에서 두 번 모두 [Bulk 요청](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)은 HTTP 200이었지만 항목별 상태는 201, 400, 201, 201이었습니다. 정수 필드에 `pending`을 보낸 ID가 1인 항목만 정수로 고쳐 다시 넣고 네 ID와 값을 확인했습니다. 이 시험에서는 failure store를 쓰지 않았습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [failure1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json) · [failure2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json)
 
