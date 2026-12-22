@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: d6b45417aa16473e80d58237b7b74af1ead38fab
+translatedFrom: a0630de0d24d3c713fb7eb4d32c6c3457c8fcafe
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -46,6 +46,14 @@ Before approving the change, decide how to restore the previous environment and 
 
 With Kafka, record the [replay position and retention deadline for each partition](../../ingest/03-no-gap-ingest/) before starting the snapshot. Verify that all earlier changes are reflected in the index. After restoring, reconcile the overlap by order ID and change sequence. Check whether replaying an older update could reopen a canceled order. If you cannot verify replay or parallel ingestion, plan to pause writes and drain pending changes before taking the snapshot. Postpone cutover if you must resume writes that you cannot recover during the rollback window.
 
+### Which features will the recovery cluster have?
+
+The [self-managed subscription matrix, pages 3 and 5](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf) includes the snapshot and restore APIs and SLM starting at Basic. Platinum and Enterprise include CCR, but a 9.x leader still cannot replicate orders to an 8.19 follower. Keep the source orders and replay positions available for recovery on the earlier version.
+
+Check the [subscription requirements for remote searches](https://www.elastic.co/subscriptions) on self-managed clusters. Basic covers `_search` with the legacy certificate model. The advanced API key model and cross-cluster ES|QL require Enterprise. Only existing customers can renew or expand Platinum subscriptions.
+
+[Self-managed licenses](https://www.elastic.co/docs/deploy-manage/license) apply per cluster. A [full restore including global cluster state](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot) also restores the license in effect when the snapshot was taken. After restoring, use an account with the `monitor` cluster privilege to check the recovery cluster’s license type and status with [`GET /_license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get). Compare any expiration date with the recovery deadline. Install a valid license if the restored one has expired. If a required feature is unavailable, postpone cutover until you have tested an alternative. For Hosted, check the subscription with your Elastic Cloud organization.
+
 ## A dedicated pre-upgrade snapshot
 
 If the pre-upgrade snapshot expires before the rollback deadline, the recovery copy may be gone when you need it. Check its name, completion status, required feature states and retention deadline against the change plan.
@@ -79,7 +87,7 @@ With [`wait_for_completion=false`](https://www.elastic.co/docs/api/elasticsearch
 
 - Resolve every critical issue with Upgrade Assistant in 8.19 Kibana. If there are incompatible indices, 9.x nodes will not start. Upgrade Assistant gathers issues from three places, the Elasticsearch deprecation info API, the Elasticsearch deprecation log and the Kibana deprecations API, and it does not depend on outside services, so it works on air-gapped networks too ([Upgrade Assistant](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade/upgrade-assistant)).
 - [Indices created in 7.x or earlier](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade) need attention. Reindex if writes must continue. For historical queries, check whether read-only access is sufficient. Consider deletion only after checking retention obligations and testing recovery. Transform destination indices have a separate procedure.
-- [Archive access to old snapshots](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions) limits the available queries. Check the Enterprise requirement for self-managed clusters in the [subscription matrix, page 3](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf). If reindexing changes an index name, check alerts, transforms and code that reference it.
+- [Archive access to old snapshots](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions) requires [Enterprise on self-managed clusters, page 3](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf). Even if a search succeeds, archive indices cannot serve a document lookup such as `GET /orders/_doc/42` or accept a cancellation update. If recovery depends on either operation, reindex before upgrading and test the same requests. If reindexing changes an index name, check alerts, transforms and code that reference it.
 - Check the deprecation log for features applications use that are unsupported or behave differently on 9.x. Check the breaking changes of every 9.x release up to the target version.
 - System indices for features such as Kibana, ML and Security also have to be migrated for the new major. Upgrade Assistant's system index step checks status with `GET _migration/system_features` and migrates with `POST _migration/system_features`. If the Upgrade Assistant screen seems stuck, call this API directly to see which features are `MIGRATION_NEEDED`, `IN_PROGRESS` or `ERROR`.
 - For data streams with backing indices created in 7.x, Upgrade Assistant uses the reindex data stream API (`POST _migration/reindex`). This API recreates indices on the new version with the same settings and mapping, so it is not for mapping changes ([04](../04-data-definitions/#when-you-need-to-change-a-type)).
@@ -114,7 +122,7 @@ The `GET _migration/deprecations` response is split into `cluster_settings`, `no
 | Integrations | Integrations that upgrade automatically, and index mode changes |
 | Kibana disk | Free space of at least twice the size of `.kibana` and `.kibana_task_manager` |
 
-Follow the [Kibana production guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-in-production-environments) and avoid running mixed Kibana versions during a self-managed upgrade. Test report generation even if dashboards load. [PDF and PNG reporting](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-reporting-production-considerations) runs Chromium on the server, so check OS dependencies and sandbox support.
+Follow the [Kibana production guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-in-production-environments) and avoid running mixed Kibana versions during a self-managed upgrade. The [self-managed subscription matrix, pages 25 and 38](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf) lists PDF and PNG reports for existing Gold contracts, Platinum and Enterprise. If your workflow requires reports, open a dashboard and generate a report after the upgrade. [PDF and PNG reporting](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-reporting-production-considerations) runs Chromium on the server, so check OS dependencies and sandbox support.
 
 ### Known issues in 9.x
 
@@ -151,7 +159,7 @@ Upgrade ingest components in the order Agent, Beats, Logstash, custom clients, a
 
 ## On the day
 
-1. Turn on a maintenance window before the work starts ([02](../02-change-process/#suppressing-alerts)).
+1. Decide [which notifications to suppress](../02-change-process/#suppressing-alerts) before starting. Creating a [maintenance window](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows) requires the `All` privilege for Maintenance Windows in Kibana. [Platinum and Enterprise](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf) include this feature. If you have an existing Gold subscription, check your contract. If the feature is unavailable, brief the on-call team on which alerts to expect and which incidents require immediate action.
 2. Run the pre-checks (green, no recoveries in progress, free disk).
 3. If you use a queue, record replay positions by partition and verify all earlier changes have landed. Pause unrecoverable writes as planned.
 4. Verify the dedicated snapshot succeeded and includes all required data. Retain the change history needed for recovery.
@@ -204,11 +212,19 @@ The default is the latest patch of the target minor. But if the latest patch has
 
 ## Upgrading a restored 8.19.10 node to 9.6.0
 
+The [test script](https://github.com/Munsik/engineering-notes/blob/1bcd54f87ec8da86243e94378eee06c1a1b1e7a8/labs/replay/major.py) set `include_global_state: false` when both taking and restoring the snapshot. Neither run tested restoration of global state or the license.
+
 On each of two fresh volume pairs we snapshotted 12 documents and Kibana feature state. We deleted the Data View, stopped Kibana and deleted the index. The restore request on 8.19.10 took 0.50 / 0.61 s with 11/11 successful shards each time. After upgrading on the same data volume, the cluster UUID, sequence 0–11 and `fixture*` Data View matched.
 
 We timed the 9.6.0 containers separately from startup. Elasticsearch passed its health check in 12.22 / 10.83 s. Kibana was available in 16.16 / 12.96 s. The [test notes](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/README.md) report a 45-second timeout while creating the index in a pilot. The pilot JSON contains only 8.19.10 startup data. We stopped competing experiments and raised the timeout to 120 seconds, so the cause remains uncertain. For gaps or delays inspect shard recovery and saved object migration logs. This single-node rehearsal with security disabled does not measure production downtime, rolling upgrades or a return to the old version after upgrading.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [major1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major1.json) · [major2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major2.json) · [major-timeout.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major-timeout.json)
+
+### The count matches but a canceled order still appears
+
+In a [separate test](https://github.com/Munsik/engineering-notes/tree/368e4b1be414ebf05c3e0bf93bbe98cba033243e/labs/editorial-103/routing-and-restore) on self-managed Elasticsearch 9.6.0 with a Trial license, we backed up orders A and B, deleted A and added C. Both same-version restores returned two orders in each run. The ledger at the cutoff contained B and C. The restored indices contained A and B.
+
+Replaying only the insertion left A, B and C. Once we applied the missing deletion, we saw B and C, just as we did on the copy where we replayed both changes from the start. Keep reads on the original system until you verify deletions and new orders against the ledger at the cutoff. We modeled a cancellation as a deletion. If your system keeps canceled orders, compare each order’s status as well as its ID.
 
 [Use the rehearsal results to decide on cutover](#key-takeaway)
 

@@ -1,13 +1,13 @@
 ---
 title: "Sizing Elasticsearch shards and bulk requests"
 description: "Estimate the primary count from volume and target shard size. Benchmark increasing bulk sizes with real documents and check for uneven writes across shards."
-translatedFrom: fe714baab075483a8387de36e853ba337050521c
+translatedFrom: a0630de0d24d3c713fb7eb4d32c6c3457c8fcafe
 sidebar:
   label: 04. Shards and bulk
   order: 4
 ---
 
-Larger bulk requests lengthen the queue on just one node. Should you increase the batch size again or investigate a hot shard? Trace how a single request splits across primary shards.
+After you increase the bulk size, the write queue grows on just one node. Before changing the batch size again, compare how many documents each primary shard indexed over the same interval and group the results by node. The next step depends on whether one shard took most of the writes or several busy shards shared a node.
 
 :::note[Scope]
 - The tests used self-managed Elasticsearch 9.5.5 and 9.6.0 and Elastic Cloud Hosted (ECH) 9.6.0. I checked the guidance on shard placement, bulk sizing, and tenant access on December 21, 2026.
@@ -34,13 +34,13 @@ The cluster limit counts all primary and replica shards of open indices, includi
 
 ### Size guidelines
 
-The starting point in the official guide ([Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)):
+[Elastic’s sizing guide](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards) recommends these starting values for your first test.
 
 - Keep each shard between 10GB and 50GB.
 - Keep each shard under 200 million documents. Lucene's hard limit is 2,147,483,519 documents per shard, and documents marked as deleted count toward it.
 - With ILM, set rollover `max_primary_shard_size` to 50GB and `min_primary_shard_size` to 10GB.
 
-The guide treats these ranges as a starting point, to be confirmed by benchmarking on your own hardware and data.
+Measure throughput and recovery time with your own data on hardware representative of production, then adjust the target size.
 
 ### Default rollover conditions
 
@@ -128,7 +128,7 @@ Each target allowed one shard per node and had zero replicas. I reindexed the sa
 | 1 | 20,000 on one node | 198 / 219 / 211 / 170 | 97,898 |
 | 3 | 6,685 / 6,628 / 6,687 on three nodes | 202 / 183 / 185 / 197 | 104,815 |
 
-For each run I divided the document count by the reindex response’s `took` in seconds. The median rate was 7.1% higher with three primaries. Yet the first run won all four pairs. Both times the single primary went first, it ran on the same node. Each run lasted less than 0.22 seconds. That leaves little evidence for predicting a capacity gain.
+For each reindex request, I divided the document count by `took` converted to seconds. **In all four pairs, the configuration that ran first was faster.** Median throughput was 7.1% higher with three primaries, but both times the single primary ran first, it was on the same node. Each run took less than 0.22 seconds. These results cannot predict how much throughput you would gain by adding a node.
 
 A separate direct `_bulk` request added 5,000 documents per index. Each request produced one or three primary operations, respectively. Seven of eight responses reported `took: 0`, so I excluded these values from speed calculations. All eight indices finished with 25,000 documents and a sequence sum of 312,487,500.
 
@@ -145,7 +145,9 @@ In the [follow-up](https://github.com/Munsik/engineering-notes/blob/13c63002f80f
 | B | 1→3 | 812 | 947 |
 | C | 3→1 | 886 | 912 |
 
-The three primary shards held 33,436, 33,183, and 33,381 documents. The node hosting each shard varied across runs. Three primaries finished faster in three of six pairs. They won both comparisons when the single primary was on A and neither when it was on C. The two configurations split the wins on B. Median per-run rates were 111,984 documents/s for one primary and 110,134 for three, reversing the earlier ranking.
+The three primaries indexed 33,436, 33,183, and 33,381 documents. The node hosting each shard varied across runs. With the single primary on A, three primaries were faster both times. With the single primary on C, one primary was faster both times. On B, each configuration was faster once.
+
+Three primaries were faster in just three of the six pairs. Median throughput was 111,984 documents per second with one primary and 110,134 with three, reversing the ranking from the first test.
 
 Writes spread across the nodes. Every reindex run included source reads and finished in under a second. CPU samples covered only the boundaries of each phase. These measurements cannot establish sustained single-node capacity or attribute the differences to node speed or merges.
 
@@ -161,8 +163,9 @@ Each search [selects one copy per shard](https://www.elastic.co/docs/deploy-mana
 
 ### Comparing with the official recommendation
 
-The official documentation does not set bulk size by document count. It recommends starting at 100 documents on a single node with one shard and doubling until throughput flattens. If results are similar, pick the smaller size, and keep each request under a few tens of MB because many concurrent requests put pressure on memory ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
-These observations leave the plateau unresolved. Try additional sizes between 1,000 and 5,000 documents and compare request latency and rejections as well as throughput.
+Following [Elastic’s indexing guidance](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed), start with 100 documents on one shard on a single node. Double the batch size until throughput levels off. When two sizes perform similarly, choose the smaller one. Keep each request within a few tens of MB to limit memory pressure under concurrency.
+
+The tests left a gap between 1,000 and 5,000 documents per request. Try several sizes in that range and compare throughput, request latency, and rejections to see where larger batches stop helping.
 
 Related defaults:
 
@@ -178,9 +181,9 @@ Inspect `errors` and each item’s status in the [bulk response](https://www.ela
 
 ## Multi-tenant design
 
-**Correction · December 21, 2026.** We withdraw the recommendation to enforce tenant access with a filtered alias. In [two isolated trials](https://github.com/Munsik/engineering-notes/tree/4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e/labs/editorial-103/visibility), the same administrator ran the same search against the index and the alias. The index returned two documents each for A and B. The alias returned only the two for A. Both trials tested search scope. Verify tenant permissions separately.
+**Correction · December 21, 2026.** I withdraw the recommendation to enforce tenant access with a filtered alias. In [two alias tests](https://github.com/Munsik/engineering-notes/tree/4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e/labs/editorial-103/visibility), the same administrator ran the same search against the index and the alias. The index returned two documents each for A and B. The alias returned only the two for A. Both trials tested search scope. Verify tenant permissions separately.
 
-When data has to be separated per customer or business unit (tenant), there are three common approaches.
+Before choosing a layout for multiple customers or business units (tenants), list the read permissions and retention deadlines for each tenant. Then compare these three options.
 
 | Approach | Structure | Benefit | Cost and limits |
 | --- | --- | --- | --- |
@@ -190,7 +193,7 @@ When data has to be separated per customer or business unit (tenant), there are 
 
 ### Measured: 300 per-tenant data streams versus shared data streams
 
-The scenario is 100 tenants x 3 datasets (app, access, audit). The same 300,000 documents were indexed in two layouts. All logsdb, one primary, zero replicas.
+The test simulated 100 tenants, each sending app, access, and audit logs. Both layouts received the same 300,000 documents. Each index used logsdb mode with one primary and no replicas.
 
 - Per tenant: 300 data streams such as `mt-tenant-042-app`
 - Shared: 3 data streams such as `mt-shared-app`, with `tenant.id` in each document
@@ -204,7 +207,7 @@ The scenario is 100 tenants x 3 datasets (app, access, audit). The same 300,000 
 | Storage (primary) | 64.06 / 64.03 MB | 38.53 / 38.54 MB |
 | Documents indexed per second | 4,285 / 4,853 | 14,285 / 16,961 |
 | CPU per 1,000 documents | 191.0 / 152.5 ms | 47.6 / 38.0 ms |
-| Pieces per bulk | 300 | 3 |
+| Shard operations per bulk request | 300 | 3 |
 | Query for one tenant (log level aggregation) | 14.5 / 8.4ms | 14.3 / 7.3ms |
 | Aggregation across all tenants (`mt-*`, time range + tenant terms) | 245.4 / 187.0 ms | 15.6 / 9.8 ms |
 
@@ -213,10 +216,23 @@ The field mapping heap estimate is `indices.mappings.total_estimated_overhead_in
 The [test driver](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/run.py) reused the same input for both layouts within each run. It changed the seed between runs and always tested the per-tenant layout first. Indexing time includes request construction and the final refresh. Query times are client medians over 20 searches for one tenant and 10 aggregations across tenants.
 
 - Shared streams indexed **3.33 and 3.49 times** as many documents per second as separate streams. Spreading 5,000 documents across 300 shards left about 17 per shard. The test did not isolate the effects of index creation or execution order.
-- Separate streams used **1.66 and 1.66 times** the primary storage of shared streams. Single-tenant medians differed by 0.2 ms and 1.1 ms. The all-tenant aggregation took 15.7 and 19.1 times as long. For one tenant the test compared selecting dedicated indices with filtering on `tenant.id` in shared indices.
+- In both runs, separate streams used **1.66 times** as much primary storage as shared streams. Single-tenant medians differed by 0.2 ms and 1.1 ms. The all-tenant aggregation took 15.7 and 19.1 times as long. For one tenant the test compared selecting dedicated indices with filtering on `tenant.id` in shared indices.
 - Deduplicated mapping size increased by 357 bytes in each layout. The **estimated increase** in data-node mapping heap was 100 times as large with separate streams. This measures neither actual JVM usage nor a safe tenant count.
 
-[Self-managed Platinum and Enterprise](https://www.elastic.co/pricing/self-managed) include document-level security. For ECH, verify the [subscription](https://www.elastic.co/subscriptions) on the deployment. Test [document-level security](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level) with read-only accounts. Verify that each account can read only its tenant’s documents. Another role granting unrestricted reads on the same index can remove the restriction. Control writes separately. This benchmark did not test access controls, retention, or deletion deadlines. If sharing cannot meet those requirements, separate the tenants and measure shard counts and sizes before and after rollover.
+### Before moving tenants to shared data streams
+
+The benchmark compared throughput and storage. You still need to verify each tenant’s access rules and retention and deletion deadlines.
+
+If you plan to use document-level security (DLS), check the [license or subscription](https://www.elastic.co/docs/deploy-manage/license) that applies to your environment.
+
+- **Self-managed Elasticsearch.** Check the license on the target cluster. [Platinum and Enterprise](https://www.elastic.co/pricing/self-managed) include DLS. Only existing customers can renew or expand a [self-managed Platinum subscription](https://www.elastic.co/subscriptions).
+- **Elastic Cloud Hosted.** [Platinum and Enterprise](https://www.elastic.co/subscriptions/cloud) include DLS. Check [Billing → Overview → Subscription level](https://www.elastic.co/docs/deploy-manage/cloud-organization/billing/manage-subscription) in the organization that owns the deployment.
+
+Use [DLS](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level) with read-only accounts and control writes separately. Elasticsearch combines the document queries from all roles on the same index with OR. If any role grants unrestricted reads, the account can read every document in that index.
+
+Before migrating, index two test documents for tenant A and two for B. Run the same search with a read-only account for each tenant, using the full set of roles that tenant would have in production. A should see only A’s two documents and B only B’s two. If either account sees the other tenant’s documents or the shared layout cannot meet retention and deletion deadlines, separate the tenants and measure shard counts and sizes before and after rollover.
+
+In [two runs on self-managed Elasticsearch 9.6.0 with a Trial license](https://github.com/Munsik/engineering-notes/tree/368e4b1be414ebf05c3e0bf93bbe98cba033243e/labs/editorial-103/routing-and-restore), we searched all documents in one shared, regular index. Account A saw only a1 and a2. Account B saw only b1 and b2. Adding a role with unrestricted read access let A see all four documents. Removing it left A with a1 and a2 again. Counts alone would miss a swap between tenants. Record the expected and observed IDs for each account before migrating.
 
 ## When writes pile onto one shard or node
 
@@ -235,6 +251,12 @@ On one node, the test routed 200,000 synthetic documents across four primaries. 
 
 Shard 3 accounted for 74.5% of documents (148,993/200,000) and 74.4% of cumulative indexing time (5,299/7,119 ms). A single node cannot show how CPU usage or write queues would differ across nodes. With default routing partitioning, adding primaries still sends all documents with the same routing value to one shard.
 `index.routing_partition_size` can spread one routing value over several shards, but it can only be set at index creation, cannot be combined with join fields, and increases the number of shards each request searches ([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). Partitioning requires `_routing`. Omitting an existing document’s routing value where the mapping permits it can put the same ID on a second shard. If one large tenant continues to dominate writes, test a separate index for that tenant. Raw results are in [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json).
+
+### Two documents share an ID after a retry
+
+On self-managed Elasticsearch 9.6.0 with a Trial license, we wrote ID 42 to a regular index with four primary shards using `routing=tenant-000`. In two independent runs the first write went to shard 3. With optional routing, writing the same content without a routing value created another copy on shard 2. Retrying with the original value left both copies in place.
+
+With `_routing.required` enabled, the request without routing returned HTTP 400. We saw one document after retrying with the correct value. The setting only checks that a value is present. Compare the routing values in the original request and the retry, then reconcile existing copies against the source records. If both values point to the same shard, this test won’t produce a duplicate.
 
 ### Diagnosis order
 
@@ -283,11 +305,11 @@ On ECH, one primary put all 20,000 writes on one node. With three primaries, thr
 
 | Decision | Guideline |
 | --- | --- |
-| Primary shard count | Start from target size and expected volume. If writes concentrate on a few nodes, test spreading them to spare nodes and compare sustained throughput and recovery time |
+| Primary shard count | Start from target size and expected volume. If writes concentrate on a few nodes, test spreading them to spare nodes and compare sustained throughput and recovery time. |
 | Shard size | Where retention rules permit, start with `max_primary_shard_size: 50gb`. Age alone can produce many small shards. |
 | Bulk size | Vary size on identical input. Choose the smaller request if throughput is similar. |
-| Bulk and shard count | Check per-shard counts and rejections. Vary request size and concurrency separately |
-| Multi-tenant | Test shared streams where isolation and retention requirements permit. Separate tenants when needed to meet those requirements |
+| Bulk and shard count | Check indexed document counts per shard and write rejections per node. Vary request size and concurrency separately. |
+| Multi-tenant | Test whether shared streams meet each tenant’s read access rules and retention and deletion deadlines. Separate tenants if the shared layout fails these checks. |
 | Writes concentrated on one shard | Check the routing value distribution. With default partitioning, a given routing value selects one shard per index. |
 
 ## References
