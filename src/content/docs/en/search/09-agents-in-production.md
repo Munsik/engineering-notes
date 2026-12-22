@@ -1,7 +1,7 @@
 ---
 title: "Elastic Agent Builder and Workflows permissions and missed runs"
 description: "Test agents and workflows with production user permissions. For scheduled workflows, monitor missing runs as well as runs that report an error."
-translatedFrom: 6dfeb2e76deb4c02828b8b9a56c1fdf44dd258c5
+translatedFrom: b27a35b1814d8b8dd069b4a04962e0918f427b5d
 sidebar:
   label: 09. Agents and Workflows in production
   order: 9
@@ -35,9 +35,9 @@ Check for `settings.run_as` first. The workflow rows below give the defaults whe
 
 In [07](../07-context-assembly/#when-an-agent-uses-search-as-a-tool), the same index search tool returned evidence for the administrator. With an API key restricted by document-level security (DLS), the agent could not find that document. For this search, grant `feature_agentBuilder.read` in the intended space and `read` and `view_index_metadata` on the target indices. Calls to the Elasticsearch Inference API need `monitor_inference`. Agents that use Kibana connectors need `feature_actions.read`.
 
-**Without a service account**, save a scheduled workflow under a dedicated operations account. Disabling the user or changing a role does not automatically refresh the stored API key. To transfer ownership, save the workflow again under the new account. For a rule trigger, check who last saved the rule itself.
+**Without a service account**, save a scheduled workflow under a dedicated operations account. Disabling the user or changing a role does not automatically refresh the stored API key. To refresh the key for future runs, use the new account to save the workflow again or turn Enabled off and back on. For a rule trigger, check who last saved the rule itself.
 
-**With a [service account](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)** on Stack 9.6+, assign `settings.run_as` to a principal such as `kibana/incident-response`. Use HTTPS for Elasticsearch and keep its token service enabled. Assignment requires Workflows Update and the `manage_security` cluster privilege. Test the entire saved workflow and compare **Triggered by** with **Run as** in the execution details. A disabled account causes failure without fallback to the caller.
+**With a [service account](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)** on Stack 9.6+, assign `settings.run_as` to a principal such as `kibana/incident-response`. Use HTTPS for Elasticsearch and keep its token service enabled. Assignment requires Workflows Update and the `manage_security` cluster privilege. With `run_as`, you can test only the complete saved workflow. After the test, compare **Triggered by** with **Run as** in the execution details. A disabled account causes failure without fallback to the caller.
 
 Elasticsearch and Kibana steps use the assigned identity, as do searches by `ai.agent` by default. External connectors authenticate with their own stored credentials. A child workflow does not automatically inherit the parent's service account. If only the parent has an assignment, the child uses the identity associated with the parent’s trigger.
 
@@ -73,7 +73,7 @@ steps:
         execution_id: "{{ execution.id }}"
 ```
 
-Kibana created an API key named `TaskManager: workflow:scheduled - elastic` for this workflow, with no expiration. The lab invalidated that key directly. It did not test deleting a user or changing a role.
+The run times below are start times. The record gives no time zone or finish times. Kibana created an API key named `TaskManager: workflow:scheduled - elastic` for this workflow, with no expiration. The lab invalidated that key directly. It did not test deleting a user or changing a role.
 
 | Time | Event | Run result |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ These examples are proposed checks. The lab did not reproduce an absent history 
 
 ### Monitoring output and history
 
-Use the latest heartbeat to detect long gaps. For example, check for an empty result set or a delay of at least three minutes for this one-minute schedule.
+Use the latest heartbeat to detect long gaps. For this one-minute schedule, configure the rule to alert when the query below returns a row. It returns one row if no documents match or if the last heartbeat is at least three minutes old.
 
 ```sql
 FROM lab-wf-heartbeat
@@ -113,9 +113,13 @@ FROM lab-wf-heartbeat
 | WHERE runs == 0 OR last_run IS NULL OR last_run <= NOW() - 3 minutes
 ```
 
+A timestamp in the future can hide a stalled workflow. We fixed the evaluation time at 00:03 UTC and changed only the timestamp on [one synthetic heartbeat](https://github.com/Munsik/engineering-notes/tree/9faa1b9253be9eaff6c6753a564e6001c6c63fe6/labs/editorial-103/restart-and-tools) from 00:00 to 00:05. The query went from one row to zero. Restoring 00:00 brought the row back. Both runs on self-managed Elasticsearch 9.6.0 Trial gave the same results. No workflow ran. If you see a future timestamp, check the clocks and timestamp conversions, then match each scheduled run to a receipt.
+
 Check query errors separately, including a missing index. Monitor the rule itself with the [alerting heartbeat](../../detection/01-trustworthy-alerting/). By default, a `workflows.failed` handler uses the failed run’s privileges. It may encounter the same authorization issue.
 
-Use [Get workflow executions](https://www.elastic.co/docs/api/kibana/operation/operation-get-workflows-workflow-workflowid-executions) in the correct space and check all pages for the period. The [Elastic Workflows integration](https://www.elastic.co/docs/reference/integrations/elastic_workflows) dashboard is in technical preview and requires Kibana 9.6.0 or later and Enterprise. It was unavailable on the 9.5.5 lab version.
+Use [Get workflow executions](https://www.elastic.co/docs/api/kibana/operation/operation-get-workflows-workflow-workflowid-executions) in the correct space. Review all statuses and pages. In the current v9 API, `startedAfter` and `startedBefore` filter by start time. `finishedAfter` and `finishedBefore` filter by finish time. A window limited to scheduled times can miss late starts. The `executedBy` filter identifies who triggered the run. Check **Run as** in the execution details for the assigned service account.
+
+The [Elastic Workflows integration](https://www.elastic.co/docs/reference/integrations/elastic_workflows) dashboard is in technical preview and requires Kibana 9.6.0 or later and Enterprise. It shows `production` runs by default. Select `test` as well to include test runs. The 9.5.5 lab did not use this dashboard.
 
 In a [receipt reconciliation test](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/editorial-103/arrival-and-delivery), slots A, B and C each required one result. With receipts A, A and C, the total matched but only 2/3 slots had receipts. Adding B brought coverage to 3/3 and left one extra A. Both runs used synthetic documents on self-managed Elasticsearch 9.6.0 Basic. We did not run a workflow or send anything externally. In both tests with the query clock fixed, the query returned one row when no document matched or the last heartbeat was exactly three minutes old. A heartbeat 1 ms more recent returned no rows. Three minutes is an example threshold.
 
@@ -135,7 +139,7 @@ When each alert calls a workflow, a burst of alerts means a burst of workflow ru
 | `drop` | Skipped immediately | The running execution is already doing the same work |
 | `cancel-in-progress` | Cancels the running execution and starts the new one | The new trigger carries fresher information |
 
-Within a space, runs whose key evaluates to the same value share a group even across workflows. Grouping by host, with `{{ event.alerts[0].host.name }}`, runs one at a time per host with `max: 1`.
+Within a space, runs whose key evaluates to the same value share a group even across workflows. The key `{{ event.alerts[0].host.name }}` uses only the first alert’s host name. For a batch covering several hosts, split the work into separate runs by host before applying `max: 1` to each group.
 
 ### Four runs with one active slot and two queue slots
 
@@ -148,7 +152,7 @@ I ran a workflow that waits 20 seconds four times within one second.
 | 3 | queued | 07:46:50 | |
 | 4 | skipped | | |
 
-The third run has no recorded finish time. Two runs fit in the queue and the fourth was skipped immediately. About 3 seconds passed between one run finishing and the next starting. Skipped is recorded as its own terminal state, not as failed, so if skipped runs matter for a workflow, watch the skipped count as well.
+The third run has no recorded finish time. Two runs fit in the queue and the fourth was skipped immediately. About 3 seconds passed between one run finishing and the next starting. Filtering the four initial statuses for `failed` gives zero matches. One run was `skipped`, and the third run’s outcome remains unknown. Track skipped runs and unresolved outcomes separately from queue depth.
 
 ## When agent usage grows
 
@@ -184,12 +188,12 @@ POST   /api/workflows/workflow { "id": "lab-wf-concurrency", ... }
        → 409 Workflow with id 'lab-wf-concurrency' already exists
 ```
 
-Created again without an id, it became `lab-wf-concurrency-1`. Any alert rule or workflow calling it by id would need every reference updated. This is the behavior on 9.5.5. The test did not establish when the deleted id becomes usable again.
+A retry with the same ID five seconds later also returned 409. Creating the workflow without an ID produced `lab-wf-concurrency-1`. Any alert rule or workflow calling it by id would need every reference updated. This is the behavior on 9.5.5. The test did not establish when the deleted id becomes usable again.
 To pause a production workflow, turn Enabled off. Definition changes overwrite the same id (`PUT`), and earlier versions are restored from Git. Change management for definitions in general follows the same approach as [Change management 05](../../change/05-kibana-objects/).
 
 ## Switching the connected LLM
 
-Changing the LLM behind an agent changes how it picks tools, how often it retries and the shape of its answers, even with the same instructions and tools. Keep a question set for the agent, like the query set in [06](../06-retrieval-layer/#how-to-proceed), and before switching run the same questions on the new LLM and compare:
+Changing the LLM behind an agent can change how it picks tools, how often it retries and the shape of its answers, even with the same instructions and tools. Keep a question set for the agent, like the query set in [06](../06-retrieval-layer/#how-to-proceed), and before switching run the same questions on the new LLM and compare:
 
 - Whether it cites evidence IDs, and says "not found" for questions that are not in the documents
 - Tool call counts and response time
@@ -219,9 +223,9 @@ We also repeated two setup failures twice. Creating the account only in Elastics
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If a scheduled run has no history, hold off on retrying until you check the schedule, execution identity and destination records.**
+**An administrator’s successful manual test cannot confirm that a scheduled run succeeded. If a history entry is missing, hold the retry until you check the due time, execution identity and destination records.**
 
-A successful manual test by an administrator cannot establish that a scheduled run succeeded. In the 9.5.5 test, two of five scheduled runs failed while the workflow stayed enabled. If the destination already has the result, skip the retry. Wait if a run is pending or receipt is uncertain. Once you confirm the output is missing and no run is active, fix the cause, check duplicate protection, rerun only that slot and verify one result.
+In the 9.5.5 test, two of five scheduled runs failed while the workflow stayed enabled. The operator should skip the retry if the destination already has the result. Wait if a run is pending or receipt is uncertain. Once you confirm the output is missing and no run is active, fix the cause, check duplicate protection, rerun only that slot and verify one result.
 
 </aside>
 

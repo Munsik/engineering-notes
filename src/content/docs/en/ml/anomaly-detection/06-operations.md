@@ -1,7 +1,7 @@
 ---
 title: "Monitoring Elasticsearch anomaly detection jobs and datafeeds"
 description: "Monitor job health separately from anomaly alerts. When results stop, check datafeed status, missed data and model memory limits."
-translatedFrom: 6dfeb2e76deb4c02828b8b9a56c1fdf44dd258c5
+translatedFrom: b27a35b1814d8b8dd069b4a04962e0918f427b5d
 sidebar:
   label: 06. Operations checklist
   order: 6
@@ -19,13 +19,15 @@ The rule execution examples come from the [Elastic Cloud Hosted 9.6.0 lab](https
 
 ## What to check when no new alert appears
 
-Record the interval and time zone for the handoff. Substitute the actual IDs below. For five-minute buckets, check whether the 12 latest finalized buckets cover an uninterrupted hour. For an older incident, query the affected interval.
+Record the interval and time zone for the handoff. Substitute the actual IDs below. Check the start times of the 12 latest finalized five-minute buckets. Suppose processing should cover 09:00 up to but excluding 10:00. Twelve consecutive buckets starting at 08:55 through 09:50 still leave the 09:55 bucket unaccounted for. For an older incident, query the affected interval.
 
 ```json
 GET _ml/anomaly_detectors/<job_id>/_stats
 GET _ml/datafeeds/<datafeed_id>/_stats
 GET _ml/anomaly_detectors/<job_id>/results/buckets?exclude_interim=true&sort=timestamp&desc=true&size=12
 ```
+
+In a [five-minute bucket test](https://github.com/Munsik/engineering-notes/tree/9faa1b9253be9eaff6c6753a564e6001c6c63fe6/labs/editorial-103/restart-and-tools), we expected one record per bucket from 00:00 UTC up to but excluding 01:00. The latest 12 finalized buckets started at 00:05 through 01:00. We appended `&start=1704067200000&end=1704070800000` to the request above to isolate that hour on January 1, 2024. Both jobs had 12 records in that hour. Moving one timestamp left one job with zero records at 00:15 and two at 00:20. Both runs on self-managed Elasticsearch 9.6.0 Trial gave the same counts. We sent synthetic input directly to the jobs. Check datafeed delivery separately.
 
 1. Check `state` in the [job stats](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats) and [datafeed stats](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-datafeed-stats). Investigate a `stopped` datafeed during scheduled real-time monitoring. A historical run that reached its specified `end` is expected to stop.
 2. Use the datafeed’s filter and time field to find the source count and latest timestamp for the interval. Compare them with `data_counts.latest_record_timestamp` and the start time and `event_count` of each [finalized bucket](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets). The latest timestamp alone cannot rule out earlier gaps. With aggregated input, check what each analyzed record represents before comparing counts.
@@ -36,9 +38,7 @@ In a [search test with five-minute windows](https://github.com/Munsik/engineerin
 
 ## Validate before turning on alerts
 
-If you add an alert as soon as the job is created, early training results and noise you have not dealt with yet go straight out as notifications. Once people start ignoring a few of them, real anomalies get buried later.
-So before turning on alerts, check whether the job is worth using.
-The steps below are the approach I use. Every feature used along the way is a standard, documented feature.
+Would the team have caught past incidents at an alert volume it could handle? Check the initial training period and the period that follows separately, using the same criteria.
 
 ### 1. Write down success criteria first
 
@@ -53,7 +53,7 @@ Before running the job, write down three things. If you set the criteria after s
 ### 2. Run it on historical data
 
 For a new job, the [start datafeed API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed) includes `start` and excludes `end`. At the end of the run the datafeed stops and the job closes.
-Set `start` well before the incident period. For data with periodicity, there should be at least three weeks of training before the incident ([02](../02-bucket-span-and-data/#how-much-data-training-needs)).
+Set `start` well before the incident period. For periodic data, start by testing with more than three weeks of history before the incident. The job may need longer to learn the pattern ([02](../02-bucket-span-and-data/#how-much-data-training-needs)).
 
 ```json
 POST _ml/anomaly_detectors/<job_id>/_open
@@ -112,7 +112,7 @@ GET .ml-anomalies-*/_search
         { "term": { "result_type": "bucket" } },
         { "term": { "is_interim": false } },
         { "range": { "initial_anomaly_score": { "gte": 75 } } },
-        { "range": { "timestamp": { "gte": "2026-08-22T00:00:00+09:00" } } }
+        { "range": { "timestamp": { "gte": "2026-08-23T00:00:00+09:00", "lt": "2026-11-01T00:00:00+09:00" } } }
       ]
     }
   },
@@ -122,7 +122,7 @@ GET .ml-anomalies-*/_search
 }
 ```
 
-This counts finalized buckets with an initial score of at least 75. The score at evaluation time and the rule schedule can change the number of new alerts. Do not use the count as an upper bound on alerts.
+The evaluation runs from midnight on August 23 up to but excluding midnight on November 1, Seoul time. The first and last weeks are partial. This counts finalized buckets with an initial score of at least 75. The score at evaluation time and the rule schedule can change the number of new alerts. Do not use the count as an upper bound on alerts.
 
 ### 5. Decide and adjust
 
@@ -130,8 +130,8 @@ This counts finalized buckets with an initial score of at least 75. The score at
 | --- | --- |
 | It missed the incident | Whether the function direction and split are right, and whether the incident was shorter than the bucket span ([01](../01-job-design/#decision-guide), [02](../02-bucket-span-and-data/#bucket-span)). Like `low_request_rate` in the [lab](../08-hands-on-lab/), a `low_count` detector only looks at drops and will not flag a period where requests spiked. |
 | It caught the incident but sends too many alerts | Sort out the cause of the noise first ([05](../05-noise-and-exceptions/#handling-noise-by-type)), then adjust severity and Alert delay |
-| It caught the incident but the score was low | Check with overall buckets whether other jobs were also unusual at the same time. If several jobs tend to rise together at low scores, looking at them together works better than a threshold on one job ([viewing jobs together](#viewing-split-jobs-together)). |
-| False positives cluster only early in training | That is normal. Move the evaluation period to after training. |
+| It caught the incident but the score was low | Check with overall buckets whether other jobs were also unusual at the same time. Compare grouped and individual thresholds to see which incidents each would miss ([viewing jobs together](#viewing-split-jobs-together)). |
+| False positives cluster only early in training | Check for early gaps and configuration changes, then see whether false positives persist after training. |
 
 If you need to change the detectors or bucket span, clone the job, run the clone over the same period, and compare it with the earlier results. To keep using the existing job, you can rerun it from scratch with reset, as described in [restoring and rerunning models](../05-noise-and-exceptions/#restoring-and-rerunning-models).
 
@@ -176,7 +176,7 @@ The [December 14, 2026 ECH 9.6.0 log](https://github.com/Munsik/engineering-note
 - Renormalization changed the old bucket's score from 53.1 to 35.7, but `event.ingested` kept the time it was first written. The changed score did not trigger another alert.
 - Rule 1 failed for several minutes, then opened an alert for the 08:00 bucket on its first successful run at 11:24:44.
 
-Because alerts recover so quickly, I tell the receiving team in advance not to read a recovered notification as "the problem is fixed".
+`recovered` describes the alert. To verify service recovery, check whether requests succeeded again on the affected path.
 
 Be careful with Alert delay under this behavior. Alert delay counts how many rule runs in a row found an anomaly.
 Two other rules on the same job used severity 25 and Alert delay 2. The 12:20 and 12:25 buckets scored 56.2 and 35.7. Their results were indexed at 12:25:30 and 12:30:30.
@@ -195,7 +195,7 @@ In the lab, a rule failed with `No known job with id` before Kibana synchronized
 | Check | Alerts you when |
 | --- | --- |
 | Datafeed is not started | The job is open but its datafeed has not started |
-| Model memory limit reached | Memory status becomes `soft_limit` (over 60% of the limit) or `hard_limit` (over the limit) |
+| Model memory limit reached | Memory status becomes `soft_limit` (over 60% of the limit) or `hard_limit` (over the limit). At `soft_limit`, categorization jobs stop storing new category examples. |
 | Data delay has occurred | The number of missed documents exceeds a threshold you set |
 | Errors in job messages | An error appears in the job messages. Only errors that occur after the rule is created are checked. |
 
@@ -204,7 +204,7 @@ The target can be a job group or `*`. With a group, jobs added to that group lat
 ## Viewing split jobs together
 
 Even if you split the work into several jobs, you can view them together with the overall buckets API.
-Given a list of job IDs or a job group, it takes each job's highest bucket score per time interval, averages the top `top_n` of them, and returns the result as `overall_score`.
+The default interval is the longest bucket span among the selected jobs. Within each interval, the API takes the maximum score per job and averages the highest `top_n` scores to produce `overall_score`. If you request a longer `bucket_span`, the API returns the maximum of those interval scores. Averaging per-job peaks across the longer span could combine spikes that happened at different times.
 
 With `top_n` set to 1, you get the maximum. With all jobs included, check the individual scores too. For example, 90 and 10 average to 50 even though only one job reached 50.
 Use the same three jobs and time range in the [lab](../08-hands-on-lab/#lab-3-querying-and-comparing-results). Change only `top_n` from 1 to 2 to 3. For intervals with an `overall_score` of at least 50, record the start time and each job’s score. Check the individual scores to see which jobs met the threshold.
@@ -252,7 +252,7 @@ POST _ml/datafeeds/datafeed-<job_id>/_start
 A `hard_limit` value for `memory_status` indicates incomplete processing. Review the limit and cardinality in [memory and scale](../03-memory-and-scale/#reading-memory-status). Investigate a stopped datafeed or delayed input separately.
 
 If a job goes into the failed state, stop the datafeed with the force option, force close the job, and start them again.
-If it fails again right after restarting, the problem is not temporary. Find the node the job was assigned to in the job stats, and look in that node's logs for exceptions that include the job ID. Job messages are also in the `.ml-notifications-*` index.
+If the failure recurs, pause retries and investigate. Find the node the job was assigned to in the job stats, and look in that node's logs for exceptions that include the job ID. Job messages are also in the `.ml-notifications-*` index.
 
 If the model is damaged, revert to a snapshot or reset the job. See [restoring and rerunning models](../05-noise-and-exceptions/#restoring-and-rerunning-models).
 
@@ -277,7 +277,7 @@ Recheck detection quality in production the same way as in [validate before turn
 | --- | --- |
 | 1. Data | Whether the time field is indexed, the ingest delay distribution, split field cardinality, the period available for training, data to exclude in the datafeed |
 | 2. Job design | Rules for splitting jobs and detectors ([01](../01-job-design/#decision-guide)), functions and splits, bucket span, influencers, memory estimate with the estimate API |
-| 3. Training | Minimum data, at least three weeks for data with periodicity, alerts off during training |
+| 3. Training | Minimum data, more than three weeks of history as a starting point for periodic data, alerts off during training |
 | 4. Reviewing results | [Validation with historical data](#validate-before-turning-on-alerts): compare with known incidents, count anomalies above the threshold, peak memory usage, classify noise types |
 | 5. Tuning | Apply datafeed queries, filter lists, custom rules, calendars, directional functions and `exclude_frequent`, then evaluate again. Clone if detectors must change |
 | 6. Alerting | Set severity, Alert delay, check interval and a job health rule together |
@@ -303,9 +303,9 @@ Several buckets in one matching run count as one match. If the first anomaly war
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Withhold the all-clear until you compare source records with finalized buckets for the interval.**
+**If you cannot verify that the job processed the expected input, do not give the all-clear.**
 
-First check for a stopped datafeed or missing input. If the interval is complete and scores met the threshold, check the rule execution history. In the local replay, each job had three qualifying buckets but neither produced a new alert with two consecutive matches required. If an alert opened, verify receipt separately.
+First, the on-call engineer should compare source records with finalized buckets for each expected interval. If input is missing, check the datafeed and ingestion path, then verify the same interval after recovery. If processing is complete and the score met the threshold, count consecutive matches in the rule execution history. In the local replay, each job had three qualifying buckets but neither produced a new alert with two consecutive matches required. If an alert opened, verify receipt separately.
 
 </aside>
 
