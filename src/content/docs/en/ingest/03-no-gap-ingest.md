@@ -1,7 +1,7 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: 1a30992a62a497fe62eb248480bd37bd0860000e
+translatedFrom: 6bfdccff6db29286f7a042000c52803c4e3a2a60
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -423,7 +423,7 @@ In a [self-managed Elasticsearch 9.6.0 Trial test](https://github.com/Munsik/eng
 
 If the sender can reuse sequence numbers, include the run ID in the document ID. Keep the original run ID on retries. These writes bypassed the collectors, so the test cannot explain the duplicates in the earlier stop tests.
 
-For a [data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams), check the write index as well. In [two tests on self-managed Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/07f4f57c2e2744aea50cc2f1294e35722654b701/labs/editorial-103/visibility-and-rollover), we stored one event as `a-42` and resent the same payload. The [bulk `create` item](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) returned 201 on the first write and 409 on retry. After rollover changed the write index, another retry returned 201 and left one copy in each of two indices. A 409 alone doesn’t tell you whether the payloads match. Have the ingest operator record the index name and ID from the response, search the entire stream and compare each copy with the original event.
+For a [data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams), check the write index as well. In [two tests on self-managed Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/07f4f57c2e2744aea50cc2f1294e35722654b701/labs/editorial-103/visibility-and-rollover), we stored one event as `a-42` and resent the same payload. The [bulk `create` item](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) returned 201 on the first write and 409 on retry. After rollover changed the write index, another retry returned 201 and left one copy in each of two indices. An item status of 409 alone doesn’t tell you whether the payloads match. Have the ingest operator record the index name and ID from the response, search the entire stream and compare each copy with the original event.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results) · [Key takeaway](#key-takeaway)
 
