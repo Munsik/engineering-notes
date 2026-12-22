@@ -22,7 +22,7 @@ sidebar:
 
 ## 되돌릴 수 없는 이유
 
-복구 계획을 세울 때는 버전과 복원 범위을 먼저 확인하세요([Upgrade Elasticsearch](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch), [Prepare to upgrade](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)).
+복구 계획을 세울 때는 버전과 복원 범위를 먼저 확인하세요([Upgrade Elasticsearch](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch), [Prepare to upgrade](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)).
 
 - Elasticsearch는 이전 버전으로 downgrade를 지원하지 않습니다.
 - 노드 하나라도 목표 버전으로 올라가면 클러스터가 되돌릴 수 없는 변경을 할 수 있으므로, 시작한 업그레이드는 마지막 노드까지 끝내야 합니다.
@@ -48,6 +48,14 @@ sidebar:
 [snapshot에 담기는 시점](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)은 shard마다 다를 수 있습니다. 예를 들어 주문을 담는 shard의 복사가 끝난 뒤, 전체 snapshot이 완료되기 전에 주문 한 건이 들어왔습니다. 완료 시점의 offset부터 재생하면 이 주문이 빠질 수 있습니다.
 
 Kafka를 쓴다면 snapshot을 시작하기 전에 [파티션별 재생 위치와 보관 기한](../../ingest/03-no-gap-ingest/)을 기록하세요. 그 위치보다 앞선 변경이 모두 반영됐는지 확인하고, 복원 후 겹치는 구간은 주문 ID와 변경 순번으로 대조하세요. 복원한 주문보다 오래된 변경을 뒤늦게 재생해 취소된 주문이 되살아나는지도 확인하세요. 재생도 병행 수집도 검증할 수 없다면, 쓰기를 멈추고 대기 중인 변경을 모두 반영한 뒤 snapshot을 만드는 계획이 필요합니다. 복구가 필요한 기간에 재생할 수 없는 쓰기를 다시 받아야 한다면 전환을 보류하세요.
+
+### 복구 클러스터에서 쓸 수 있는 기능
+
+[자체 관리형 구독표 3·5쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)에서 일반 스냅샷 생성·복원 API와 SLM은 Basic부터 사용할 수 있습니다. CCR은 Platinum과 Enterprise에서 제공하지만 9.x의 주문을 8.19로 복제할 수는 없습니다. 이전 버전으로 돌아갈 때 쓸 주문 원본과 재생 위치를 따로 확보하세요.
+
+원격 검색도 [연결 방식별 구독 조건](https://www.elastic.co/subscriptions)을 확인하세요. 자체 관리형에서 기존 인증서 방식의 `_search`는 Basic부터, API 키를 쓰는 고급 보안 방식과 클러스터 간 ES|QL은 Enterprise에서 지원합니다. Platinum은 기존 고객의 갱신과 확장에 한합니다.
+
+[자체 관리형 라이선스](https://www.elastic.co/docs/deploy-manage/license)는 클러스터별로 적용됩니다. 리허설에서 클러스터 전역 상태까지 [전체 복원](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot)하면 스냅샷을 만들 당시의 라이선스도 복원됩니다. 복원 뒤 `monitor` 클러스터 권한이 있는 계정으로 [`GET /_license`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get)를 호출해 복구 클러스터의 등급과 상태를 확인하고 만료일이 있으면 복구 기한과 대조하세요. 이미 만료됐다면 유효한 라이선스를 설치하세요. 필요한 기능을 쓸 수 없다면 대체 절차를 시험할 때까지 전환을 보류하세요. Hosted의 구독은 소속 조직에서 확인합니다.
 
 ## 업그레이드 전용 snapshot
 
@@ -82,7 +90,7 @@ GET _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?filter_path=snapshots.state
 
 - 8.19 Kibana의 Upgrade Assistant로 critical 문제를 모두 해결합니다. 호환되지 않는 index가 있으면 9.x 노드가 시작하지 않습니다. Upgrade Assistant는 Elasticsearch deprecation info API, Elasticsearch deprecation log, Kibana deprecations API 세 곳에서 문제를 모아 보여 주고, 외부 서비스에 의존하지 않아 폐쇄망에서도 씁니다([Upgrade Assistant](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade/upgrade-assistant)).
 - [7.x 이하에서 만든 index](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)를 찾아 용도별로 분류하세요. 쓰기가 필요하면 reindex하고, 과거 조회만 필요하면 읽기 전용 전환 가능 여부를 확인하세요. 삭제는 보관 의무와 복원 가능성을 확인한 뒤에만 검토합니다. transform 대상 index에는 별도 절차가 있습니다.
-- [과거 snapshot의 archive 조회](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions)는 지원하는 검색에 제한이 있습니다. 자체 관리형에서는 [구독표 3쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)의 Enterprise 조건을 확인하세요. reindex로 이름이 바뀌면 기존 이름을 참조하는 알림, transform과 코드를 점검하세요.
+- [과거 snapshot의 archive 조회](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions)에는 자체 관리형 [구독표 3쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)의 Enterprise가 필요합니다. 검색은 되더라도 `GET /orders/_doc/42`처럼 ID로 문서 한 건을 읽거나 취소 상태를 쓸 수 없습니다. 복구 후 이 작업이 필요하면 업그레이드 전에 reindex하고 같은 요청으로 검증하세요. reindex로 이름이 바뀌면 기존 이름을 참조하는 알림, transform과 코드를 점검하세요.
 - deprecation log에서 애플리케이션이 9.x에서 지원되지 않거나 다르게 동작하는 기능을 쓰는지 봅니다. 목표 버전까지의 모든 9.x release의 breaking changes를 확인합니다.
 - Kibana, ML, Security 같은 기능의 system index도 새 메이저에 맞게 옮겨야 합니다. Upgrade Assistant의 system index 단계가 `GET _migration/system_features`로 상태를 보고 `POST _migration/system_features`로 옮깁니다. Upgrade Assistant 화면이 멈춘 것처럼 보이면 이 API를 직접 호출해 어떤 기능이 `MIGRATION_NEEDED`, `IN_PROGRESS`, `ERROR`인지 확인합니다.
 - 7.x에서 만든 backing index가 있는 data stream은 Upgrade Assistant가 reindex data stream API(`POST _migration/reindex`)로 정리합니다. 이 API는 설정과 mapping을 그대로 복사해 새 버전 index로 바꾸는 용도라 mapping 변경에는 쓰지 않습니다([04](../04-data-definitions/#type을-바꿔야-할-때)).
@@ -117,7 +125,7 @@ GET kbn:/api/upgrade_assistant/status
 | integration | 자동 업그레이드되는 integration과 index mode 변경 여부 |
 | Kibana 디스크 | `.kibana`, `.kibana_task_manager` 크기의 두 배 이상 여유 |
 
-[Kibana 운영 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-in-production-environments)에 따라 자체 관리 환경에서는 Kibana의 서로 다른 버전을 동시에 실행하지 마세요. 업그레이드 후 dashboard가 열려도 보고서 생성은 별도로 시험하세요. [PDF·PNG 보고서](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-reporting-production-considerations)는 서버에서 Chromium을 실행하므로 운영체제 의존성과 샌드박스도 확인해야 합니다.
+[Kibana 운영 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-in-production-environments)에 따라 자체 관리 환경에서는 Kibana의 서로 다른 버전을 동시에 실행하지 마세요. [자체 관리형 구독표 25·38쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)에서 PDF·PNG 보고서는 기존 Gold 계약과 Platinum, Enterprise에 포함됩니다. 업무에 필요하면 업그레이드 후 대시보드를 열고 실제 보고서까지 생성해 보세요. [PDF·PNG 보고서](https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-reporting-production-considerations)는 서버에서 Chromium을 실행하므로 운영체제 의존성과 샌드박스도 확인해야 합니다.
 
 ### 9.x에서 알려진 문제
 
@@ -154,7 +162,7 @@ Kibana는 Elasticsearch 다음에 같은 버전으로 올립니다. rolling upgr
 
 ## 업그레이드 당일
 
-1. 작업 시간 시작 전에 maintenance window를 켭니다([02](../02-change-process/#알림-억제)).
+1. 작업 전에 [알림 억제 범위](../02-change-process/#알림-억제)를 정합니다. [유지보수 시간대](https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows)를 만들려면 Kibana의 Maintenance Windows 관리 권한(`All`)이 필요합니다. [Platinum과 Enterprise](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)에서 지원하며 기존 Gold 고객은 계약을 확인하세요. 사용할 수 없다면 당직자에게 예상 경보와 즉시 대응할 장애를 구분해 전달하세요.
 2. 사전 점검(GREEN, 진행 중 recovery 없음, 디스크 여유)을 확인합니다.
 3. 큐를 쓴다면 파티션별 재생 위치를 기록하고 앞선 변경이 모두 반영됐는지 확인합니다. 재생할 수 없는 쓰기는 계획에 따라 중지합니다.
 4. 전용 snapshot의 성공과 포함 범위를 확인하고, 복구에 필요한 변경 기록이 만료되지 않도록 보관합니다.
@@ -207,11 +215,19 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 
 ## 복원한 8.19.10을 9.6.0으로 올려 보니
 
+[실험 코드](https://github.com/Munsik/engineering-notes/blob/1bcd54f87ec8da86243e94378eee06c1a1b1e7a8/labs/replay/major.py)는 스냅샷 생성과 복원 모두 `include_global_state: false`로 실행했습니다. 전역 상태와 라이선스 복원은 시험하지 않았습니다.
+
 독립 볼륨 두 세트에서 문서 12건과 Kibana feature state를 스냅샷에 담았습니다. Data View를 지우고 Kibana를 내린 뒤 index까지 삭제했습니다. 8.19.10에서 복원 요청에 걸린 시간은 0.50 / 0.61초, 성공 shard는 두 번 모두 11/11이었습니다. 같은 데이터 볼륨에서 9.6.0으로 올린 뒤 클러스터 UUID, 순번 0~11, `fixture*` Data View가 모두 일치했습니다.
 
 9.6.0 컨테이너를 각각 시작한 뒤 Elasticsearch 상태 확인까지 12.22 / 10.83초, Kibana가 사용 가능한 상태가 되기까지 16.16 / 12.96초였습니다. [실험 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/README.md)에 따르면 예비 실행의 index 생성 요청은 45초에 시간 초과됐습니다. 예비 실행 JSON에는 8.19.10 시작 정보만 남았습니다. 다른 실험을 내리고 요청 제한을 120초로 늘려 재실행했으므로 원인은 분리할 수 없습니다. 복원 누락이나 시작 지연이 있으면 shard 복구와 saved object 마이그레이션 로그를 확인하세요. 보안이 꺼진 단일 노드의 리허설입니다. 운영 중단 시간, rolling upgrade, 업그레이드 후 이전 버전으로의 복귀는 측정하지 않았습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [major1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major1.json) · [major2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major2.json) · [major-timeout.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major-timeout.json)
+
+### 복원 건수는 맞는데 취소한 주문이 보이면
+
+[별도 시험](https://github.com/Munsik/engineering-notes/tree/368e4b1be414ebf05c3e0bf93bbe98cba033243e/labs/editorial-103/routing-and-restore)에서는 자체 관리형 9.6.0 Trial에서 주문 A와 B를 백업한 뒤 A를 삭제하고 C를 추가했습니다. 두 번 모두 같은 버전으로 복원한 직후에는 두 건이 보였습니다. 마감 원장에는 B와 C가 있는데 복원본에는 A와 B가 있었습니다.
+
+C만 추가한 복원본에는 A·B·C가 남았습니다. 빠진 삭제까지 반영하자 처음부터 두 변경을 모두 재생한 복원본과 같은 B·C가 보였습니다. 전환 담당자는 마감 시점의 원장과 대조해 삭제한 주문이 사라지고 새 주문이 조회될 때까지 읽기 전환을 보류하세요. 여기서는 취소를 문서 삭제로 표현했습니다. 취소 상태를 저장하는 시스템이라면 같은 ID의 상태까지 대조해야 합니다.
 
 [리허설 결과로 전환 결정하기](#key-takeaway)
 

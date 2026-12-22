@@ -10,7 +10,7 @@ sidebar:
   order: 4
 ---
 
-bulk 요청을 키웠는데 한 노드의 대기열만 길어집니다. 요청을 더 크게 보낼지, 쓰기가 몰리는 shard를 먼저 찾을지 결정하려면 요청 한 건이 어떻게 나뉘는지 알아야 합니다.
+bulk 요청을 키우자 한 노드에서만 쓰기 대기열이 길어졌습니다. 요청 크기를 다시 바꾸기 전에 같은 시간 동안 각 노드의 기본 샤드(primary shard)가 몇 건씩 처리했는지 비교하세요. 문서가 한 샤드에 몰렸는지, 쓰기가 많은 샤드 여러 개가 한 노드에 모였는지에 따라 다음 조치가 달라집니다.
 
 :::note[기준]
 - 자체 관리형 Elasticsearch 9.5.5와 9.6.0, Elastic Cloud Hosted(ECH) 9.6.0에서 얻은 결과입니다. 2026년 12월 21일에 shard 배치, bulk 크기, tenant별 접근 제어 관련 문서를 다시 확인했습니다.
@@ -37,13 +37,13 @@ shard 하나는 Lucene index 하나입니다([01](../01-segments/#shard는-lucen
 
 ### 크기 기준
 
-공식 가이드의 출발점은 다음과 같습니다([Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)).
+[Elastic의 샤드 크기 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)은 첫 시험에 다음 값을 권장합니다.
 
 - shard 하나를 10GB에서 50GB 사이로 둡니다.
 - shard 하나의 문서 수를 2억 건 아래로 둡니다. Lucene의 하드 한도는 shard당 2,147,483,519건이고, 삭제 표시된 문서도 이 수에 포함됩니다.
 - ILM을 쓰면 rollover의 `max_primary_shard_size`를 50GB, `min_primary_shard_size`를 10GB로 잡습니다.
 
-가이드는 이 범위를 출발점으로 안내합니다. 실제 하드웨어와 데이터로 벤치마크해서 정하라는 뜻입니다.
+실제 데이터와 운영 환경을 대표하는 장비로 처리량과 복구 시간을 측정한 뒤 목표 크기를 조정하세요.
 
 ### 기본 rollover 조건
 
@@ -131,7 +131,7 @@ primary 1개와 3개를 비교했습니다. 대상 index는 노드당 shard 한 
 | 1 | 한 대에 20,000 | 198 / 219 / 211 / 170 | 97,898 |
 | 3 | 세 대에 6,685 / 6,628 / 6,687 | 202 / 183 / 185 / 197 | 104,815 |
 
-처리량은 문서 수를 재색인 API의 `took`(초)으로 나눠 회차마다 구했습니다. 중앙값만 보면 primary 3개가 7.1% 높습니다. 그런데 네 쌍 모두 먼저 실행한 쪽이 빨랐습니다. primary 1개가 먼저였던 두 번은 모두 같은 노드에서 실행됐습니다. 각 실행이 0.22초도 안 걸려 이 수치만으로 증설 효과를 예측하기 어렵습니다.
+재색인한 문서 수를 각 요청의 `took` 값(초로 환산)으로 나눴습니다. **네 쌍 모두 먼저 실행한 구성이 더 빨랐습니다.** primary 3개의 처리량 중앙값이 7.1% 높았지만, primary 1개를 먼저 시험한 두 번은 모두 같은 노드를 썼습니다. 각 실행은 0.22초도 걸리지 않았습니다. 이 차이가 노드를 추가했을 때도 나타날지는 알 수 없습니다.
 
 별도로 `_bulk` 한 번에 5,000건을 더 보냈습니다. primary의 작업 수는 매번 1개와 3개로 나뉘었습니다. 요청 8개 중 7개가 `took: 0`으로 표시돼 이 값으로 속도를 계산하지 않았습니다. 8개 index 모두 최종 25,000건과 순번 합계 312,487,500을 확인했습니다.
 
@@ -148,7 +148,9 @@ primary 1개와 3개를 비교했습니다. 대상 index는 노드당 shard 한 
 | B | 1→3 | 812 | 947 |
 | C | 3→1 | 886 | 912 |
 
-세 primary에는 각각 33,436건, 33,183건, 33,381건이 저장됐습니다. 회차마다 shard를 맡은 노드는 달랐습니다. primary 3개가 빨랐던 경우는 6쌍 중 3쌍입니다. 단일 primary를 A에 둔 두 번은 모두 3개가, C에 둔 두 번은 모두 1개가 빨랐습니다. B에서는 한 번씩 빨랐습니다. 회차별 초당 문서 수의 중앙값은 1개가 111,984건, 3개가 110,134건으로 첫 시험과 순서가 뒤집혔습니다.
+primary 3개가 각각 33,436건, 33,183건, 33,381건을 처리했습니다. 각 샤드를 맡은 노드는 회차마다 달랐습니다. 단일 primary를 A에 두면 두 번 모두 3개가 빨랐고, C에 두면 두 번 모두 1개가 빨랐습니다. B에서는 한 번씩 빨랐습니다.
+
+여섯 쌍 중 세 쌍에서만 3개가 더 빨랐습니다. 초당 처리량 중앙값은 1개가 111,984건, 3개가 110,134건으로 첫 시험과 순위가 바뀌었습니다.
 
 이 시험에서 확인한 것은 쓰기 분산입니다. 원본 읽기를 포함한 재색인이 매번 1초 안에 끝났고 노드별 CPU는 구간 전후의 순간값만 남았습니다. 노드 성능 차이나 병합이 원인이었는지, 한 노드가 지속적으로 몇 건까지 처리하는지는 알 수 없습니다.
 
@@ -164,8 +166,9 @@ primary 1개와 3개를 비교했습니다. 대상 index는 노드당 shard 한 
 
 ### 공식 권장과 맞춰 보기
 
-공식 문서는 bulk 크기를 문서 수로 정하지 않고, shard 하나짜리 단일 노드에서 100건부터 두 배씩 늘리며 처리량이 평평해지는 지점을 찾으라고 권합니다. 비슷하면 작은 쪽을 고르고, 동시 요청이 많을 때 메모리 압박이 생기니 요청 하나가 수십 MB를 넘지 않게 하라고 합니다([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
-이번에는 크기를 더 촘촘히 바꿔야 처리량이 평평해지는 지점을 알 수 있습니다. 예를 들어 1,000건과 5,000건 사이에서 여러 크기를 시험하고 요청 대기 시간과 거절 건수도 비교합니다.
+[Elastic의 색인 성능 지침](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)에 따라 단일 노드의 샤드 하나에 먼저 100건을 보내세요. 요청당 문서 수를 두 배씩 늘리다가 처리량 차이가 작아지면 두 요청 중 작은 쪽을 고르세요. 동시 요청이 많으면 메모리 부담이 커지므로 요청 하나의 크기는 수십 MB 이내로 유지하세요.
+
+이번 시험만으로는 어느 크기부터 처리량 증가가 둔해지는지 알기 어렵습니다. 1,000건과 5,000건 사이의 여러 크기에서 처리량, 요청 지연 시간, 거절 건수를 함께 비교하세요.
 
 함께 볼 기본값입니다.
 
@@ -181,9 +184,9 @@ primary 1개와 3개를 비교했습니다. 대상 index는 노드당 shard 한 
 
 ## Multi-tenant 설계
 
-**정정 · 2026-12-21** 공용 데이터의 문서 접근을 필터 별칭으로 제한하라는 권고를 철회합니다. [격리 실험](https://github.com/Munsik/engineering-notes/tree/4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e/labs/editorial-103/visibility)에서 같은 관리자가 같은 조건으로 검색했을 때 인덱스에는 A와 B가 각각 2건씩, 별칭에는 A만 2건 보였습니다. 두 번 모두 검색 범위만 확인했습니다. 테넌트별 접근 권한은 별도로 검증하세요.
+**정정 · 2026-12-21** 공용 데이터의 문서 접근을 필터 별칭으로 제한하라는 권고를 철회합니다. [별칭 검색 실험](https://github.com/Munsik/engineering-notes/tree/4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e/labs/editorial-103/visibility)에서 같은 관리자가 같은 조건으로 검색했을 때 인덱스에는 A와 B가 각각 2건씩, 별칭에는 A만 2건 보였습니다. 두 번 모두 검색 범위만 확인했습니다. 테넌트별 접근 권한은 별도로 검증하세요.
 
-고객사나 사업부(tenant)마다 데이터를 나눠야 할 때 흔히 고르는 방법은 세 가지입니다.
+여러 고객사나 사업부(tenant)의 데이터를 저장할 때는 먼저 고객별로 읽기 권한과 보관 기한이 어떻게 다른지 확인하세요. 그다음 아래 세 가지 구조를 비교하세요.
 
 | 방법 | 구조 | 장점 | 비용과 제약 |
 | --- | --- | --- | --- |
@@ -193,7 +196,7 @@ primary 1개와 3개를 비교했습니다. 대상 index는 노드당 shard 한 
 
 ### 실측: tenant별 data stream 300개 대 공용 data stream
 
-tenant 100개 x dataset 3종(app, access, audit)을 가정했습니다. 같은 30만 건을 두 가지 구조로 넣었습니다. 모두 logsdb, primary 1개, replica 0개입니다.
+tenant 100곳에서 각각 app, access, audit 세 종류의 로그가 들어온다고 가정했습니다. 같은 30만 건을 두 구성에 각각 적재했습니다. 두 구성 모두 각 인덱스에 logsdb 모드를 적용하고 primary 1개, replica 0개로 설정했습니다.
 
 - tenant별: `mt-tenant-042-app` 같은 data stream 300개
 - 공용: `mt-shared-app` 같은 data stream 3개, 문서에 `tenant.id`
@@ -216,10 +219,23 @@ tenant 100개 x dataset 3종(app, access, audit)을 가정했습니다. 같은 3
 [측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/run.py)에서 한 회차 안의 두 구성은 같은 입력을 사용했습니다. 회차마다 생성 시드를 바꿨고 tenant별 구성을 항상 먼저 실행했습니다. 적재 시간에는 요청 생성과 마지막 refresh가 포함됩니다. 한 tenant 조회는 20회, 전체 집계는 10회 측정한 클라이언트 경과 시간의 중앙값입니다.
 
 - 공용 구성의 초당 적재 건수는 tenant별 구성의 **3.33배와 3.49배**였습니다. 5,000건을 보낼 때 tenant별 구성은 shard 300개에 평균 약 17건씩 보냈습니다. index 생성과 실행 순서의 영향까지 분리한 결과는 아닙니다.
-- tenant별 구성의 primary 저장량은 공용의 **1.66배와 1.66배**였습니다. 한 tenant 조회의 중앙값 차이는 0.2ms와 1.1ms였지만, 전체 집계 시간은 각각 15.7배와 19.1배였습니다. 한 tenant 조회는 전용 index를 선택한 방식과 공용 index에서 `tenant.id`를 필터링한 방식을 비교했습니다.
+- 두 회차 모두 tenant별 구성의 primary 저장량은 공용의 **1.66배**였습니다. 한 tenant 조회의 중앙값 차이는 0.2ms와 1.1ms였지만, 전체 집계 시간은 각각 15.7배와 19.1배였습니다. 한 tenant 조회는 전용 index를 선택한 방식과 공용 index에서 `tenant.id`를 필터링한 방식을 비교했습니다.
 - 두 구성에서 중복을 제거한 mapping 크기는 각각 357바이트 늘었습니다. 반면 data node의 필드별 heap **추정 증가량**은 tenant별 구성이 공용의 100배였습니다. 실제 JVM 사용량이나 안전한 tenant 수를 측정한 값이 아닙니다.
 
-[자체 관리형 구독](https://www.elastic.co/pricing/self-managed)에서는 Platinum과 Enterprise에 문서 수준 보안이 포함됩니다. ECH에서는 [배포에 적용되는 구독 조건](https://www.elastic.co/subscriptions)을 따로 확인하세요. 읽기 전용 계정에 [문서 수준 보안](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)을 적용해 다른 tenant의 문서가 보이지 않는지 시험하세요. 같은 index의 모든 문서를 허용하는 다른 역할을 함께 받으면 제한이 풀릴 수 있습니다. 쓰기 권한은 별도로 통제하세요. 이 실험에서는 접근 제어와 보관·삭제 기한을 검증하지 않았습니다. 격리나 보관 요건을 충족하지 못하면 tenant를 분리하고 rollover 전후의 shard 수와 크기를 다시 측정하세요.
+### 공용 데이터 스트림으로 전환하기 전에
+
+위 시험은 처리량과 저장 비용을 비교했습니다. 공용 구성이 각 고객의 접근 권한과 보관·삭제 기한을 지키는지는 별도로 확인해야 합니다.
+
+문서 수준 보안(DLS)을 사용할 계획이라면 [라이선스 적용 단위](https://www.elastic.co/docs/deploy-manage/license)에 맞춰 구독을 확인하세요.
+
+- **자체 관리형**은 대상 클러스터의 라이선스를 확인하세요. [Platinum과 Enterprise](https://www.elastic.co/pricing/self-managed)에 DLS가 포함됩니다. [자체 관리형 Platinum](https://www.elastic.co/subscriptions)은 기존 고객만 갱신하거나 확장할 수 있습니다.
+- **Elastic Cloud Hosted**에서는 [Platinum과 Enterprise](https://www.elastic.co/subscriptions/cloud)에 DLS가 포함됩니다. 배포가 속한 조직의 [Billing → Overview → Subscription level](https://www.elastic.co/docs/deploy-manage/cloud-organization/billing/manage-subscription)에서 현재 등급을 확인하세요.
+
+[DLS](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)는 읽기 전용 계정에 적용하고 쓰기 권한은 별도로 관리하세요. 같은 인덱스에 대한 여러 역할의 조회 조건은 OR로 결합됩니다. 한 역할이라도 모든 문서의 조회를 허용하면 그 계정은 전체 문서를 읽을 수 있습니다.
+
+전환 전에 A와 B의 시험 문서를 각각 두 건씩 넣고 각 고객의 실제 역할 조합을 부여한 읽기 전용 계정으로 같은 검색을 실행하세요. A 계정에서는 A 두 건만, B 계정에서는 B 두 건만 나와야 합니다. 다른 고객의 문서가 보이거나 보관·삭제 기한을 지킬 수 없다면 고객별로 분리하고 rollover 전후의 샤드 수와 크기를 다시 측정하세요.
+
+[자체 관리형 9.6.0 Trial에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/368e4b1be414ebf05c3e0bf93bbe98cba033243e/labs/editorial-103/routing-and-restore). 공용 일반 인덱스를 전체 검색하자 A 계정에는 a1·a2, B 계정에는 b1·b2만 보였습니다. A에 전체 읽기 역할을 추가하자 네 건이 모두 보였고 그 역할을 제거하자 다시 a1·a2만 남았습니다. 건수만 확인하면 두 계정에 허용한 문서가 서로 뒤바뀌어도 놓칩니다. 전환 기록에 계정별로 허용한 ID와 실제로 보인 ID를 함께 남기세요.
 
 ## 한 shard나 노드에 쓰기가 몰릴 때
 
@@ -237,7 +253,13 @@ hot spotting은 노드 사이 자원 사용이 고르지 않은 상태입니다.
 | 3 | 148,993 | 53.7MB | 5,299ms |
 
 shard 3에 문서의 74.5%(148,993/200,000)와 누적 색인 시간의 74.4%(5,299/7,119 ms)가 몰렸습니다. 한 노드에서 얻은 결과라 다중 노드의 CPU나 쓰기 대기열 편중은 확인할 수 없습니다. routing을 따로 분할하지 않으면 primary를 늘려도 같은 routing 값의 문서가 여러 shard로 나뉘지 않습니다.
-`index.routing_partition_size`로 routing 값 하나를 여러 shard에 나눌 수 있지만, index를 만들 때만 정할 수 있고 join 필드와 같이 쓸 수 없으며, 요청마다 검색할 shard가 늘어납니다([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). 이 설정을 쓰면 `_routing`이 필수입니다. 기존 문서의 routing 값을 임의로 생략하면 같은 ID가 다른 shard에도 저장될 수 있습니다. 큰 tenant의 쓰기가 계속 몰린다면 별도 index로 옮기는 방안도 시험하세요. 결과 원본은 [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json)에 있습니다.
+`index.routing_partition_size`로 routing 값 하나를 여러 shard에 나눌 수 있지만, index를 만들 때만 정할 수 있고 join 필드와 같이 쓸 수 없으며, 요청마다 검색할 shard가 늘어납니다([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). 이 설정을 쓰면 `_routing`이 필수입니다. 반면 routing이 선택 사항인 인덱스에서 기존 문서의 routing 값을 생략하면 같은 ID가 다른 shard에도 저장될 수 있습니다. 큰 tenant의 쓰기가 계속 몰린다면 별도 index로 옮기는 방안도 시험하세요. 결과 원본은 [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json)에 있습니다.
+
+### 재시도 뒤 같은 ID가 두 건이면
+
+자체 관리형 9.6.0 Trial에서 기본 샤드가 4개인 일반 인덱스에 ID 42를 `routing=tenant-000`으로 썼습니다. 두 번의 독립 시험에서 첫 쓰기는 샤드 3으로 갔습니다. routing이 선택 사항일 때 같은 내용을 routing 없이 쓰자 샤드 2에도 한 건이 생겼습니다. 처음 값으로 다시 써도 두 건이 남았습니다.
+
+`_routing.required`를 켜자 routing을 빠뜨린 요청은 HTTP 400으로 거절됐고 올바른 값으로 재시도한 뒤에도 한 건만 보였습니다. 이 설정은 값의 누락만 막습니다. 적재 담당자는 최초 요청과 재시도의 routing 값을 대조하고 이미 생긴 사본은 원장과 맞춰 정리하세요. 두 값이 같은 샤드로 향하면 이 중복은 재현되지 않습니다.
 
 ### 진단 순서
 
@@ -286,11 +308,11 @@ Elastic Cloud Hosted 실험에서 기본 샤드가 1개일 때는 한 노드가 
 
 | 결정 | 기준 |
 | --- | --- |
-| primary shard 수 | 목표 크기와 예상 데이터양으로 시작하고, 쓰기가 몰리면 여유 노드에 분산한 뒤 지속 처리량과 복구 시간을 비교 |
+| primary shard 수 | 예상 데이터양과 목표 크기로 시작하세요. 쓰기가 몰리면 여유가 있는 노드로 분산해 지속 처리량과 복구 시간을 비교하세요. |
 | shard 크기 | 보관 요건이 허용하면 `max_primary_shard_size: 50gb`에서 시작하세요. 기간 기준만 적용하면 작은 shard가 늘어날 수 있습니다. |
-| bulk 크기 | 같은 입력에서 크기만 바꾸고 처리량이 비슷하면 더 작은 요청을 선택 |
-| bulk와 shard 수 | shard별 건수와 쓰기 거절을 확인하고 bulk 크기와 동시 요청 수를 따로 조정 |
-| multi-tenant | 조회 권한과 보관 기한을 지킬 수 있으면 공용 구성을 시험하고, 요건이 다르면 분리 |
+| bulk 크기 | 같은 입력에서 요청 크기만 바꾸세요. 처리량이 비슷하면 더 작은 요청을 선택하세요. |
+| bulk와 shard 수 | 샤드별 색인 건수와 노드별 쓰기 거절 건수를 확인하세요. 요청 크기와 동시 요청 수는 따로 조정하세요. |
+| multi-tenant | 고객별 읽기 권한과 보관·삭제 기한을 지킬 수 있는지 시험하세요. 요건을 충족하지 못하면 고객별로 분리하세요. |
 | 한 shard로만 쓰기가 몰릴 때 | routing 값의 분포부터 확인하세요. 기본 분할 방식은 같은 routing 값의 문서를 한 shard로 보냅니다. |
 
 ## 참고 문서
