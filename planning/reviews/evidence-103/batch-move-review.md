@@ -40,3 +40,24 @@ C26 · 매출이 다를 때 문서 수를 믿고 전환해도 되는지 묻는 �
 [발췌 질문](section-questions.tsv)의 [최종 응답](batch-move-reader.jsonl)에서 기대 기호와 일치한 답은 6/6건이다.
 
 [자유 응답](../../../labs/editorial-103/reader/after.jsonl), [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl), [근거 포함](../../../labs/editorial-103/reader/transfer/explain.jsonl)을 분리했다. 질문과 본문 발췌의 해시가 같을 때 기존 응답을 재사용했다. 실제 초독자 시험은 미확인이다. 로컬 빌드에서 한영 본문 진입, 표 너비, 핵심 판단 링크와 언어 전환을 320px와 1,280px에서 확인했다. 본문에 별도 예측·초기화 위젯은 없다. 외부 실습과 실사이트는 미확인이다. 추가 기준 V02·03·06·10의 명시한 범위만 기록하고 최종 승인을 보류한다.
+
+## 2026-12-22 · 취소와 재시도
+
+- V01 change/10-data-migration.md main 8261b4a와 PR 3050eb7의 문체·용어·출처·보안 기준을 대조했다. 49개에서 54개로 늘어난 PR 기준으로 검토했다. 한영 변경 색인의 플랫폼 행과 구버전 질문은 모두 10으로 이어진다. 04의 새 쓰기 세대와 08의 복귀 가능 시점에 이번 글의 거래별 대사를 연결했다. 열린 #101·102에 대상 경로 변경이 없었다. 본문 CC BY 4.0, 코드 MIT와 PR의 제3자 예외를 구분했다. 실제 공개 시점의 고지는 재확인할 사항이다.
+
+[한국어](https://github.com/Munsik/engineering-notes/commit/c57e616e19cb4e9f8629efc9a29a21fe3fcf3c37) · [영어](https://github.com/Munsik/engineering-notes/commit/86ade02a37a1544aa8d2dec8767c9913c8612d4e) · [출처 32개](batch-move-sources.tsv) · [비교 계획](../../../labs/editorial-103/retries-and-revisions/plan.ko.md) · [실행과 재집계](../../../labs/editorial-103/retries-and-revisions/README.ko.md)
+
+기존의 충돌 목록만으로는 취소를 되돌려도 되는지, 재시도가 중복을 만들었는지 알 수 없었다. 원장이 A 취소와 B 결제를 요구할 때 두 일반 인덱스 모두 2건이다. 기본 쓰기는 한 건을 잘못 되돌렸고 create는 취소를 보존했다. 책임자가 건수 일치로 전환을 요구해도 전자는 보류한다. 원장이 정정돼 A가 결제라면 선택이 뒤집힌다. 실무자가 같은 ID라서 안전하다고 해도 일반 스트림의 쓰기 대상이 바뀌면 충돌 없이 두 건이 남았다. 검색 반영 뒤 전체에서 거래별 인덱스와 ID를 남긴다. 동시 쓰기를 막거나 시계열 모드에 적용하는 시험은 하지 않았다.
+
+### C45 수치별 재심
+
+- [원격 복사](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices)의 PIT 기준 7.10과 기본 버퍼 100mb, [작업 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-get-reindex)의 Stack 9.5+, [복원 표](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore)의 9.6 대상 5.x·6.x·7.x 각주를 한영 본문과 대조했다. [자체 관리 구독표](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf) 3쪽 archive와 searchable snapshots의 Enterprise 표시를 확인했다. Trial 시험으로 다른 구독을 추정하지 않았다.
+- 예시 호스트·포트 9200, size 2000, 검색 size 0, 서울 10월 1일 이상 11월 1일 미만, 10월 31일 거래의 다음 날 도착은 예시다. [경계 검산](../../../labs/editorial-103/udp-and-cutover/trial.py)의 주문 4개 중 두 건씩 선택해 UTC 12, 서울 6을 얻었다. 서울 범위에서 자정 주문이 UTC 기준 9월 30일로 묶였고 서울 집계는 1일 2, 31일 4였다.
+- [원격 생성기](../../../labs/repeat-96/remote.py)의 순번 1~5000 중 4500건, 2000건 단위 3배치다. [응답 대사](../../../labs/editorial-103/retries-and-revisions/recount.py)에서 최초 생성 4500·충돌 0·276/179 ms, 재시도 생성 0·충돌 4500·71/45 ms, 네 번 모두 4500건과 합 10127250을 확인했다. Hosted 두 회차에서 ID 0을 1에서 99로 바꾼 뒤 41/41 충돌, 합계 219→317→219를 확인했다. 분모 0이나 미상일 때 비율은 보류한다. [부분 중첩](../../../labs/editorial-103/boundaries/verify.py)은 ID 3개 중 1개가 겹쳐 두 건 생성과 한 건 충돌 또는 갱신을 대조했다. 앞선 9.5.5는 요약만 인용했다.
+- 새 일반 인덱스와 스트림 실험은 각각 별도 노드 두 회차로 대조했다. 양쪽 원고의 A와 B 상태, 충돌과 사본 수, 재시도 순서가 응답과 같았다. 회차 사이 건수와 상태 차이는 0이었다. 과거 응답을 복원했다는 주장이 없어 C45를 확인한다. C13은 과거 개별 응답이 없어 유지한다. C06·08·21·42~44는 OpenSearch 조합, 배포별 기능과 인용 전체를 확인할 때까지 보류한다.
+
+[모델 응답](coverage36-move-reader.jsonl)과 [질문](section-questions.tsv)의 coverage36-move는 새 소절만 제시했다. 기본 쓰기의 결제 복귀 Y, rollover 후 한 건만 남음 N, 운영 원격 복사 시간 U의 선택과 설명이 두 언어에서 맞았다. 요점과 전환 조건은 변경 전과 동일해 C26의 기존 근거를 유지한다. 실제 독자·최종 승인 미확인.
+
+### 로컬 화면 재심
+
+한영 각 320px와 1280px에서 일반 진입, 표 4개의 마지막 셀, 언어 전환, 도입과 실험 결과의 요점 링크, 요점 직접 진입을 확인했다. 페이지 가로 넘침 0px, 도식 2개 렌더링, 본문 이미지 0개다. 390px 한영 요점 화면에서 문장과 수치가 잘리지 않았다. 이 글에는 예측과 초기화를 조작하는 별도 웹 실습이 없다. 링크한 실험 원본과 발행 사이트는 별도다. 빌드·링크·SEO·번역 검사를 통과했다. 최종 승인은 보류한다.

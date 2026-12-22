@@ -28,3 +28,30 @@ C26 · 첫 영문 자유 응답은 송신 목록이 없다고 가정했다. 전�
 [첫 응답](batch-delivery-first.jsonl)은 한국어 [17205c4](https://github.com/Munsik/engineering-notes/commit/17205c4929b0d09fabde969fdbccf9bfc224d0d2), 영어 [9765056](https://github.com/Munsik/engineering-notes/commit/9765056c80e086b6269264da38776a5b5831620c) 기준이다. 재심은 한국어 [d6b4541](https://github.com/Munsik/engineering-notes/commit/d6b45417aa16473e80d58237b7b74af1ead38fab), 영어 [dbee304](https://github.com/Munsik/engineering-notes/commit/dbee3041df65ffc8371ace9cf3de0c7e5e0b1164)에서 [자유 응답](../../../labs/editorial-103/reader/after.jsonl), [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl), [이유](../../../labs/editorial-103/reader/transfer/explain.jsonl)를 대조했다. [발췌 질문](section-questions.tsv)과 [재시험 원본](batch-delivery-reader.jsonl)에서 판정 기호는 6/6 일치했다.
 
 두 언어의 일반 진입과 언어 전환, 표와 링크를 로컬 빌드에서 320px와 1,280px로 확인했다. 원고 내부의 대화형 실습은 없다. 외부 실습 환경, 실제 독자의 이해도와 실사이트 동작은 미확인이다. 위의 독해 검사는 모델 대리 시험이다. 추가 지침은 V02·03·06·10의 기재 범위만 확인했다. 다른 항목과 최종 승인은 보류한다.
+
+## 2026-12-22 · ACK와 첫 조회 사이
+
+- V01 ingest/03-no-gap-ingest.md main 8261b4a와 PR 3050eb7의 출처·문체·용어·보안 기준을 대조했다. PR의 추가 다섯 기준까지 적용했다. 열린 #101·102에 대상 파일 변경은 없었다. 한영 수집 색인의 03과 출력 교체·파일 재수집 질문의 도착점을 확인했다. 02에서 파싱을 확인한 뒤 이 글에서 중지 조건을 정하고 05에서 송신 대사를 이어 간다. 본문 CC BY 4.0, 코드 MIT와 제3자 예외를 구분했다. 기존 Fleet 그림의 권리와 실제 공개본 고지는 공개 시 다시 확인한다.
+
+[한국어](https://github.com/Munsik/engineering-notes/commit/c57e616e19cb4e9f8629efc9a29a21fe3fcf3c37) · [영어](https://github.com/Munsik/engineering-notes/commit/86ade02a37a1544aa8d2dec8767c9913c8612d4e) · [출처 46개](batch-delivery-sources.tsv) · [측정 순서](../../../labs/editorial-103/delivery/capture.py) · [검산 코드](../../../labs/editorial-103/retries-and-revisions/recount.py)
+
+Filebeat 출력의 acked 4000과 active 0이 처음 겹친 행 및 바로 다음 행을 읽었다. 측정 시작 후 초와 조회 건수를 표시했다. 아래는 과거 표본 재집계다.
+
+| 원본 | 경과 초 | 조회 건수 | 다음 표본 초 | 조회 건수 |
+| --- | ---: | ---: | ---: | ---: |
+| [pair-1](../../../labs/editorial-103/delivery/pair-1.json) | 8.179 | 3510 | 9.185 | 4000 |
+| [pair-2](../../../labs/editorial-103/delivery/pair-2.json) | 8.061 | 3900 | 9.074 | 4000 |
+| [stop-1](../../../labs/editorial-103/delivery/stop-1.json) | 9.069 | 3900 | 10.086 | 4000 |
+| [stop-2](../../../labs/editorial-103/delivery/stop-2.json) | 8.080 | 3900 | 9.091 | 4000 |
+
+Filebeat와 Elasticsearch는 순차로 읽었다. 수치가 안정된 뒤 별도로 refresh를 요청하기 전부터 차이가 사라졌다. 대조군에서도 일어났으므로 중지가 원인이었다거나 1초면 충분하다고 말할 수 없다. [기존 원장 검산](../../../labs/editorial-103/delivery/check.py)은 별도 16회 송신 64000건, 저장 64260건이다. 예비 표본 네 개를 더하지 않았다.
+
+책임자가 즉시 100건을 재전송하자고 해도 첫 차이만으로는 누락 대상을 고를 수 없다. [Refresh API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-refresh)의 검색 반영 시점과 비용을 확인해 송신 범위를 고정하고 재조회하도록 고쳤다. [Bulk 응답과 DLQ](https://www.elastic.co/docs/reference/logstash/dead-letter-queues), [출력 재시도 정책](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch)에 따라 그림과 절차에서 HTTP 200과 개별 400·404, 큐 비활성 때의 폐기를 구분했다. 이 오류를 실험에서 관측한 것은 아니다. [Fleet 설정](https://www.elastic.co/docs/reference/fleet/fleet-settings)의 통합별 출력은 구독 조건부이며 [내장 알림](https://www.elastic.co/docs/reference/fleet/alert-templates)은 설치 또는 업그레이드 전에 지원 구독이나 평가판이 필요하다. 새 단일 노드 Trial에서 Fleet 권한을 추정하지 않는다.
+
+실무자가 순번 하나로 충분하다고 해도 [새 비교](../../../labs/editorial-103/retries-and-revisions/README.ko.md)에서 두 실행의 순번 42를 같은 ID로 쓰면 a가 빠졌다. 실행 구분값을 포함하면 b를 재시도해도 a와 b가 각 한 건이다. 독립 노드 2회 사이 편차는 0건이다. 재시도 때 실행 구분값이 바뀌면 이 판단을 적용하지 않는다. 원래 장애의 ACK 시각과 재전송 원인, PQ 복구, 배포별 조건과 수치·인용 전수 검토는 남았다.
+
+[모델 응답](coverage36-delivery-reader.jsonl)의 선택과 근거는 [coverage36-delivery](section-questions.tsv) 한영 각 3개와 맞았다. 두 사건 보존 Y, 순번 단독으로 a 보존 N, 실제 복구 시간 U다. 새 소절만 물었으므로 기존 요점의 단답·설명 불일치 C26은 유지한다. 실제 독자와 최종 승인은 미확인이다.
+
+### 로컬 화면 재심
+
+한영 각 320px와 1280px에서 일반 진입, 표 9개의 마지막 셀, 언어 전환, 도입과 실험 결과의 요점 링크, 요점 직접 진입을 확인했다. 페이지 가로 넘침 0px, 도식 2개 렌더링, 본문 이미지 1개다. 390px 한영 요점 화면에서 문장과 수치가 잘리지 않았다. 이 글에는 예측과 초기화를 조작하는 별도 웹 실습이 없다. 링크한 실험 원본과 발행 사이트는 별도다. 빌드·링크·SEO·번역 검사를 통과했다. 최종 승인은 보류한다.

@@ -13,7 +13,7 @@ change/06-dashboards-as-code.md	labs/change/dashboard-time/README.ko.md	labs/cha
 change/07-cluster-config.md	labs/change/allocation-reset/README.ko.md	labs/change/allocation-reset/raw/run1.jsonl	두 회차 모두 persistent 설정을 지우면 노드 시작값 primaries로 돌아갔다. 원래 값 all을 복원해야 미할당 복제본 수가 1에서 0으로 줄었다.
 change/08-major-upgrade.md	labs/replay/README.md	labs/replay/results/major1.json	8.19.10에서 복원 후 9.6.0에서 문서 12건을 대조한 기록과 새 인덱스의 두 분석기 시험은 전환 뒤 주문 복구나 기존 인덱스 재개를 입증하지 않는다.
 change/09-security-advisory.md	labs/change/inventory-scope/README.ko.md	labs/change/inventory-scope/run1.json	기존 보고서의 버전 분포를 검산했다. 합성 입력에서 A와 C의 버전을 바꾸면 분포는 3/3이지만 ID와 버전이 일치하는 수는 두 회차 모두 1/3이었다.
-change/10-data-migration.md	labs/repeat-96/README.md	labs/repeat-96/ech-migration.json	복사 4,500건 뒤 재시도 생성 0건과 충돌 4,500건을 구별했다. 같은 건수에서 서울 월 경계에 따라 합계가 달랐다. 읽기 전환은 원장 대사를 기다린다.
+change/10-data-migration.md	labs/repeat-96/README.md	labs/repeat-96/ech-migration.json	복사 4,500건 뒤 재시도 생성 0건과 충돌 4,500건을 구별했다. 같은 건수에서 서울 월 경계에 따라 합계가 달랐다. 읽기 전환은 원장 대사를 기다린다. 일반 인덱스 두 건의 상태와 rollover 후 두 사본을 분리했다. 수치별 원본과 예시를 재대조했다.
 change/11-upgrade-95-96.md	labs/change/upgrade-95-96/README.md	labs/change/upgrade-95-96/results	설명이 없는 line-b가 필터 조회에서만 빠졌다. 두 회차 모두 응답 이름 수 2→1→2를 확인했다. 과거 23개와 18개의 차이는 복원하지 못했다.
 data/01-segments.md	labs/data/segment-order/README.ko.md	labs/data/segments-and-merge/results/raw.json	두 번 모두 flush만 하면 커밋된 세그먼트 1개에 검색 0건이었다. 과거 샤드 합계로 세그먼트별 삭제 비율을 추정할 수 없어 02의 교차 인용도 정정했다.
 data/02-merge-and-force-merge.md	labs/data/merge-targets/README.ko.md	labs/data/segments-and-merge/results/raw.json	두 번 모두 목표별 세그먼트와 파일 목록이 달라졌지만 직후 기본 샤드 크기는 같았다. 기존 2.96배와 2.46배는 다른 인덱스 표본이다. kNN 응답은 집계까지만 남았다.
@@ -27,7 +27,7 @@ detection/02-universal-alerting.md	labs/controlled/README.md	labs/detection/sile
 detection/03-silencing.md	labs/ops-checks/README.md	labs/ops-checks/results/windows.json	로컬 두 구간씩에서 action 시각의 억제는 0/4와 2/4다. 길이와 평가 시점이 다르며 수신 그룹을 식별할 수 없다. 별도 합성 두 회차에서 A·A를 A·B와 구별했다.
 ingest/01-choose-collector.md	labs/field-validation/README.md	labs/field-validation/samples	재개 후 시간은 중단 전 대기를 포함하지 않는다. 자동 ID로 성공 항목까지 재전송하면 a가 두 번 저장됐다. 실제 수집기 재시도 여부는 이 비교로 알 수 없다.
 ingest/02-where-to-parse.md	labs/editorial-103/README.md	labs/editorial-103/boundaries	300건 저장, user.name 270건, 과거 실패 60건. 새 시험에서 미색인 두 문서 중 한 건만 _ignored에 속했다. 배열의 일부 값 손실과 누락을 ID로 구분한다. 일반 인덱스 Bulk 200에서 ID 1만 400이었다. 과거 failure store 화면의 개별 응답은 미확인이다.
-ingest/03-no-gap-ingest.md	labs/editorial-103/delivery/README.md	labs/editorial-103/delivery	500 EPS 중지 두 회차 모두 고유 순번과 ACK가 4,000이지만 저장은 4,000건과 4,130건이다. 재시도 시점과 원인은 미확인이다.
+ingest/03-no-gap-ingest.md	labs/editorial-103/delivery/README.md	labs/editorial-103/delivery	500 EPS 중지 두 회차 모두 고유 순번과 ACK가 4,000이지만 저장은 4,000건과 4,130건이다. 재시도 시점과 원인은 미확인이다. ACK 이후 조회 표본과 실행별 ID를 대조했다. 새 발췌 시험은 기존 요점 독해의 불일치를 해소하지 않는다.
 ingest/04-syslog-udp.md	labs/editorial-103/udp/README.md	labs/editorial-103/udp	저장 고유 순번과 송신 성공 수로 계산한 중지 두 회차 누락률 차이는 18.0359375%p다. 특정 소켓의 드롭을 계측한 별도 시험과 분리했다.
 ingest/05-count-reconciliation.md	labs/editorial-103/README.md	labs/editorial-103/reconciliation	송신 오류로 순번이 비어도 다음 순번으로 진행한다. 같은 저장 목록과 송신 성공 4건에서 재처리할 성공 ID가 4 또는 2로 갈렸다. 성공 목록이 없으면 판단을 미룬다. 복구 전후 순번별 건수를 제시했다. 양 언어에서 단답과 근거 포함 응답이 달라 보류한다.
 ingest/06-flow-dashboard.md	labs/ops-checks/README.md	labs/ops-checks/results/counter1.json	중단 두 회차의 수신 대비 ACK는 같지만 송신 대비 고유 저장 비율 차이는 18.04%p다. 하루보다 오래된 소스와 무기록 대상은 P7만으로 확인할 수 없다. P7에서 호스트만 묶으면 다른 데이터셋의 수신이 a의 15분 공백을 가린다. 설치별 매핑은 미확인이다.
