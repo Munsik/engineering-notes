@@ -53,3 +53,11 @@
   - [x] 4-7은 2026년 12월 21일 [클러스터 구성 재심](../reviews/evidence-103/allocation-reset-review.md)에서 API 키의 생성 시점과 갱신 시점에 적용하는 소유자 권한을 구분했다. [자체 관리형 9.6.0 두 회차](../../labs/change/allocation-reset/README.ko.md)에서 노드 재합류와 설정 해제 뒤에도 미할당이 남아 작업 전 값을 복원해야 했다.
 - [x] 4-6에서 Stack 9.6의 대시보드 JSON 가져오기 UI와 Export JSON 정식 지원 범위, 개별 패널 내보내기의 예외를 대조했다.
 - [ ] 9.6 항목별 갱신: Data views v2 API, Discover sessions API
+
+## 4-11 개정의 공식 출처 · 2026-12-22
+
+9.5.7에서 9.6.0으로 전환할 담당자가 03에서 파악한 관리형 자산과 08의 복구 조건을 바탕으로 전환 여부를 결정한다. 경고 없이도 누락되는 대상은 무엇인가? 시뮬레이션이 성공하면 같은 정의를 배포할 수 있나? 실험은 기존 세대와 다음 세대의 관리자, 재등록 응답과 실제 처리 필드, 클라이언트가 읽은 좌표까지 대조한다. 미확인은 02의 변경 기록에 남긴다. [대조 기록](../reviews/evidence-103/batch-putcheck-review.md)은 이번 개정 범위다.
+
+- [9.6.0 호환성 변경](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes)에서 lookup 인덱스의 수명주기 제외, 수집 한도, 벡터 응답과 TSDS 변경 두 가지를 구분한다. [알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)에 따라 S3와 완전히 호환되지 않는 저장소는 스냅샷 생성 및 복원 경로를 별도로 검증한다.
+- [수명주기 기본값](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/data-stream-lifecycle-settings)은 최소 수명주기와 기본 metrics 정책의 적용 조건이 다르다. [스트림 변경](https://www.elastic.co/docs/manage-data/data-store/data-streams/modify-data-stream)에서 기존 세대와 템플릿을 구별한다. [템플릿 시뮬레이션](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-template)에는 manage_index_templates 권한이 필요하다.
+- [파이프라인 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/ingest-settings)는 생성 시 개수, 요청 및 정의 크기, 합계 증가 여부를 따로 본다. [응답 필터](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/common-options)를 설명에만 적용하면 설명 없는 항목이 빠질 수 있다. [벡터 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector)는 기본 배열과 binary 형식에서 클라이언트가 같은 좌표를 읽는지 확인한다.

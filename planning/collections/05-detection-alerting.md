@@ -294,3 +294,7 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 - 5-3 두 번째 실험의 rule과 action policy에 acknowledge, resolve, alert snooze, action policy snooze, scope KQL을 건 maintenance window를 서비스별로 하나씩 걸고, workflow가 받은 payload와 `.alert-actions`, event log로 멈춘 구간과 다시 알린 시점을 확인했습니다.
 - maintenance window 안에서 열리고 닫힌 alert는 별도 window(09:25부터 8분)로 실측했습니다. Classic rule은 connector 없이 event log와 alert 문서만 봤습니다.
 - rule 끄기는 다루지 않았습니다. scope가 없는 maintenance window, Classic 쪽 실제 알림 발송, Indefinitely snooze의 `expiry`, snooze 중 새로 열린 alert, recovery event에 남는 scope 필드는 실측하지 않았고 글에 "확인 필요"로 적었습니다.
+
+## 이상 탐지 09의 A2 개정 · 2026-12-22
+
+08에서 경보를 읽은 당직자가 2라인의 보고가 끊겼을 때 재시작을 요청할지 판단한다. 실패율 0%의 분모가 있는가? 이상 레코드가 없으면 실제 요청도 없었는가? [집계 입력](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)과 [조회한 이상 레코드](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)를 구분한다. [승인 단계](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)는 거절해도 완료될 수 있다. 현장 책임자의 응답과 실행별 조치 요청, 생산 원장에 실적이 돌아온 시각을 10의 운영 검토로 넘긴다. [A2와 모의 조치에 한정한 대조](../reviews/evidence-103/batch-runmatch-review.md)로 나머지 12개 작업을 판정하지 않는다.

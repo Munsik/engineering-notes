@@ -400,3 +400,5 @@ ingest/01-choose-collector.md	C45	E	batch-retryitem-review.md · 한영 수집 �
 search/02-query-dsl.md	C45	E	batch-pairing-review.md · A~G와 I·J에서 요청 횟수, 캐시 통계와 시간 단위를 대조했다. 서로 다른 회차와 상한을 구분하고 새 검색 비교에서 시도별 ID를 확인했다.
 ml/anomaly-detection/02-bucket-span-and-data.md	C05	E	batch-valuegap-review.md · 02 개정용 공식 출처 21개를 대조해 작업, 데이터 피드, 점수, 집계 분모와 구독 근거를 기획에 기록했다. 최초 기획은 확인하지 않았다.
 ml/anomaly-detection/02-bucket-span-and-data.md	C45	E	batch-valuegap-review.md · 확정 레코드의 최초 및 조회 시점 최고점, 구간별 표본 수와 평균, 지연 검사 주기와 새 시험의 값 수를 한영 원고와 대조했다.
+change/11-upgrade-95-96.md	C05	E	batch-putcheck-review.md · 기존 4-11을 개정하며 공식 문서 여덟 곳의 조건과 예외를 기획에 남겼다. 과거 기획의 증거로 쓰지 않는다.
+change/11-upgrade-95-96.md	C45	E	batch-putcheck-review.md · 두 실험 기록과 설정 기본값, 25초 관측 간격, 요청 크기, 선택 필드와 벡터 응답의 분모 및 신규 필터 비교를 한영 원고와 대조했다.

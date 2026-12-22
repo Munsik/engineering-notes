@@ -1,0 +1,68 @@
+source_id	method	digest	detail	url
+76	sha256	9de690620d147fc00d96b1ff1891f1dd0867b44e43bb1f78b307985990e4cc8a	2978 characters	https://github.com/elastic/kibana
+91	sha256	8aa1fdcc005fd7bf929f79f098aca129d22e700489e34173b700183a59cbac89	5909 characters	https://github.com/elastic/workflows
+1512	github-tree	9f41433aeaf3de0e1ab8a9a1fcfeaabf4242e501	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/anomaly-detection/manufacturing
+566	sha256	14518387c4f3c187121d0e7320047625e05af79058e2878c65233fcab1c801dc	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
+1513	sha256	6ca46efe419f04de5b0655b9e6ef60be5d01b30ee3ac1038fc8018c3cf4f3f77	12083 characters	https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting
+294	sha256	64a2aa4f56cbcd71faebf822b2cafd677db31158c448e648716ce84693cec2cc	9673 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-transform
+471	sha256	cdbb43f63d001fc5ede4d8d67ec300de147b936b9fdb7271a92d56337c540f22	16196 characters	https://www.elastic.co/docs/reference/observability/observability-host-metrics
+75	sha256	fde253682be6da48582827559a9831b72138c1c3c0f5f460c79cba99b4a1fb33	860 characters	https://github.com/elastic/integrations/tree/main/packages/system/data_stream
+78	sha256	32d8ad8edabb74f469072bbc168f10bd403246971bdee89a8910aa0b82bc1fc7	1856 characters	https://github.com/elastic/kibana/blob/main/x-pack/platform/plugins/shared/fleet/server/services/epm/elasticsearch/template/mappings.ts
+399	sha256	f7c2b9cae6a380d7ba78d7937ec6f0e9cced42434861da9dc25d49cf74c5c375	11861 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/number
+964	github-tree	c4a7fafbd8dd6761a9e2e1946e4ca599e136e77e	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/rounding
+467	sha256	10ab285365459bea6a85aaad3370b7e31ed63ebf2c483914e59ad4f411dbf4bc	7679 characters	https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions
+142	sha256	f4351e2ff365d2f4d8bd5f224567c3300c30a583b77935354568df6ee8314bb1	8959 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records
+295	sha256	3724582f5ddf862b070700acd81c4745c579f8ba2a8f5459ce3a9ce21b9cafbc	5577 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url
+504	sha256	8383fe0b21746d48da2b1bd0d7ac826a7497987bdbf8e41099573722012997c8	13375 characters	https://www.elastic.co/docs/solutions/observability/apm/traces
+505	sha256	2e15510a81afa7349be33a4a47a0c66200ccad375247304a6ebea5976f6691cd	13268 characters	https://www.elastic.co/docs/solutions/observability/apm/transactions
+503	sha256	256bfe3ef975e54f6e469b5a954232d14b0f4f5fe5b858807573c4fa53b4c697	31227 characters	https://www.elastic.co/docs/solutions/observability/apm/metrics
+289	sha256	22e0374a19423d634f8105924651fbf3a03f59280c99bd3f9f664b08cd5b13cf	13138 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation
+287	sha256	3c4d773bfbf9e387611799f77595a36ece9c03b664b40ca1b27c029e223736ba	9329 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results
+282	sha256	87257d6a140e1cc88afea140b89d093723628fefb6d21185be3f4bd9fe582528	15210 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale
+285	sha256	df0c680c1d398f5844d80ef50db7bd785293888bf5f2703f310c9b41b34fed70	27890 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs
+147	sha256	73a32375871c6fb4e66f98aa48e220eb03d800090ce339738f04832f7227ad79	88426 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job
+82	sha256	12a233bc7f02d44515f8c61c8271cf1d0328be8cbec9cadd67513c1d610b8dd0	1723 characters	https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json
+83	sha256	bb1c1d184a8033b21ed8114b81c22acda362ab9f5f339ed01d00aa729a9324a2	1717 characters	https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/max_disk_utilization_ecs.json
+502	sha256	ed3eaf5e378796c6d11fc2ab7be227e29687f2869b086573ee2561886243f902	6105 characters	https://www.elastic.co/docs/solutions/observability/apm/machine-learning
+469	sha256	0ea6412d393e5a94777f05455d14d54d1ad08da1761b28b366901c6afa5efe75	722 characters	https://www.elastic.co/docs/reference/machine-learning/ootb-ml-jobs-metricbeat
+466	sha256	92f841dbcdc365b271202e96ce8f71794ae448ce5998d3c0df87db1a7c942429	7008 characters	https://www.elastic.co/docs/reference/machine-learning/ml-count-functions
+291	sha256	9cfc8d496bb76ee77bfa6fb6ce39c9a5c900257f39f30f2ca343aa1ab09300e9	11548 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-categories
+88	sha256	4ac6ba3cb68574c3788291e2625639ef09fe3b692a4643f95302aa6304b974a2	861 characters	https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/logs_ui_categories/ml
+468	sha256	da26f773f2fc6ea17d2e1d90b58526f55963084604a286dc967243d8be6128cd	4548 characters	https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions
+87	sha256	10a0ed1a2adf5c80b8c09893314cd61467ccd87faf7c838e58f4d18ae129eb40	807 characters	https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/apm_transaction/ml
+1601	github-tree	0de8982b95040f3a5689bf4696f736e4e60c1153	f95f59832597db5931dca9d899a0a9f044f76af4	https://github.com/Munsik/engineering-notes/tree/f95f59832597db5931dca9d899a0a9f044f76af4/labs/editorial-103/pipeline-and-outcomes
+501	sha256	7f0b03a94c41d40540ef211b2b91876209d3b217b7c53e409432c893ff47df2a	19957 characters	https://www.elastic.co/docs/solutions/observability/apm/errors
+141	sha256	8a26ae46d3915f5c74d413e7111f22569937ebc6a2cd721276f2e8a9dcf59a86	4615 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets
+307	sha256	ec40e85a3bca28366af7ae94486bf324870a448b085db2e002eefbf7ee5576f6	4967 characters	https://www.elastic.co/docs/explore-analyze/workflows
+309	sha256	e7f51e41d61966bab060f575f30718c8f441e6704075271ad6691b9041a0ba22	8838 characters	https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop
+144	sha256	c27b4cc01c30585c030add49d33ebb2912c68637db17fdcbb954b8d2c9a041a2	2194 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events
+320	sha256	183a7816d62616ff337ad92ea0db77e0d480383eeeaf522f9e5835848dcde7f8	4792 characters	https://www.elastic.co/docs/explore-analyze/workflows/triggers/alert-triggers
+315	sha256	448a50b794739082970146700cdafce9df9c9a38ecf6ba709775b0d2691afb4b	35948 characters	https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps
+318	sha256	7704b55f6f287164d03e63c1c9e1cbf680b5803811a307bd13650be90cad75f3	5774 characters	https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input
+317	sha256	4f31a28b4b45c9236236ee0fecff4953394d9135ba80f14eb34b70239a19c7b8	4410 characters	https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval
+311	sha256	d19e19f7255865f0e74e8429415cb5255fdbf7ed7329b33fb72bd194ea60fc3e	7493 characters	https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings
+321	sha256	9d0e6bb65631b0cca091a9d3201f819cc4afdbdcf825d375e29b646612686653	59428 characters	https://www.elastic.co/docs/explore-analyze/workflows/triggers/event-driven-triggers
+81	sha256	d1131b825652a08044841d2727f8d6842e33e67970e829ce5d2ffdc20996f199	11459 characters	https://github.com/elastic/kibana/blob/main/x-pack/platform/plugins/shared/ml/server/lib/alerts/register_anomaly_detection_alert_type.ts
+79	sha256	460d18bf05e27a17b209ba0be9c8e53fcfbb4273d1dbb9aa734de94fa52b50f8	5257 characters	https://github.com/elastic/kibana/blob/main/x-pack/platform/plugins/shared/ml/common/constants/alerts.ts
+322	sha256	8571250ff148c1867948c1c528121a8b44693d588371a9195c7407c3efd379da	9507 characters	https://www.elastic.co/docs/explore-analyze/workflows/use-cases/observability/root-cause-analysis
+312	sha256	7f91623e90d0ef34e94072654dc15ed93e5aa7e1ae95281225e94182ea33b0c3	5673 characters	https://www.elastic.co/docs/explore-analyze/workflows/authorization
+188	sha256	d8e3c8a5917ecbde5b58e17817a0f412fbf119a0d06e38ec172724a3bd9f692d	7181 characters	https://www.elastic.co/docs/deploy-manage/monitor/kibana-task-manager-health-monitoring
+319	sha256	80c64034b917b5c6d24cd39db16b8ab82bcacf61760d706bd73e1dc4d87c0530	9794 characters	https://www.elastic.co/docs/explore-analyze/workflows/templating
+324	sha256	5a60b53c9ea289b716ce91be191d008c95da571f31498d86fbf7c38316337531	5245 characters	https://www.elastic.co/docs/explore-analyze/workflows/use-cases/security/manage-detection-rules/run-rules-on-demand
+323	sha256	1758a6b04048b81b6cdeb7da3c96034f18fa142a6325b0058287432e4a7154b9	12637 characters	https://www.elastic.co/docs/explore-analyze/workflows/use-cases/security/automate-security-operations/ai-driven-alert-triage
+313	sha256	923e14fa3371cade8a7df33cacaf699c3c09662b97f1f670a5e90a84e22a4c42	9807 characters	https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet
+308	sha256	c130ba1776fdde4f8b447c7784b1ab8e157e68f03fd13af94d8ad36041b0440e	11573 characters	https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/anatomy
+138	sha256	ea52515a052d5c237b508582f9cb8b4d3ac615e7e6852ff050aafdcce8eca91f	54424 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-estimate-model-memory
+143	sha256	8c0a2b451aeea69334de95250ca607851770cdd6753c473abbe0b1a9f93d1bfe	1186 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-open-job
+149	sha256	15c7098cb2ca004f52cc2a580991485701b2bf46488188bc3658838b0a305d94	3383 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed
+145	sha256	d3119173925d547d971c684a1872fbba41bdaf557a27e1b5ac0b0ee04b0a5366	757 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-calendar-job
+556	sha256	953712b65060b2ae98b0e1ad9395f9631bce7b29eb950c75f5d0f37c36b5e045	44522 characters	https://www.elastic.co/docs/troubleshoot/kibana/task-manager
+116	sha256	f4351e2ff365d2f4d8bd5f224567c3300c30a583b77935354568df6ee8314bb1	8959 characters	https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records
+169	sha256	3ed44528d826c9667e2b1acb9ed6f92f323c653e710a82c82ba12f823fa9d876	1040 characters	https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume
+1514	github-tree	448df934f226ec3eb516bd22238255ac839bd677	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation
+1515	github-blob	cc363ecf28c2153a43c079c2f14597a19910907b	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation/mes.json
+1516	github-blob	2c48f66d26397fb1e256f369e442a6fb89f8cc43	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation/mes.yaml
+1517	github-blob	1de09b1e50006e8715a09fa34f146c2cc139b18a	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/field-validation/steps.json
+1518	github-tree	454af5df7f611e0ed9a408e9fd3076b01f91e546	89735c400ca5f95de6626bb5f440d62c6199f261	https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/editorial-103/approval-and-grades
+316	sha256	489da2d2bc4e243e86c2b1fc6ee59d182c52f812392bded9a037e0521fad9492	6322 characters	https://www.elastic.co/docs/explore-analyze/workflows/steps/elasticsearch
