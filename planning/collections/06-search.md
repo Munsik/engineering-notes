@@ -1,5 +1,7 @@
 # 6. 원하는 데이터를 빠르고 정확하게 찾기
 
+2026-12-23 [03 재심](../reviews/evidence-103/batch-search-review.md). 02에서 필드 조건을 정한 뒤 메시지 검색에 필터를 더할 때와 조건을 바꿀 때를 구분한다. 같은 건수 안에서 빠진 ID와 새로 포함된 ID를 남긴다. 대상이 달라지면 시간 비교를 보류하고 04에서 분석한 토큰을 확인한다.
+
 2026-12-22 [검색 02 재심](../reviews/evidence-103/batch-pairing-review.md). 결제 시도가 실패한 요청과 결제 및 다른 서비스 오류가 함께 있는 요청을 나눈다. 두 [nested 쿼리](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-nested-query)가 각각 같은 부모를 돌려줘도 한 시도에서 일치했는지 확인한다. 03에서 집계하기 전에 제외해야 할 요청 ID를 확인한다.
 
 2026-12-22 개정 검토. 04에서 분석한 토큰으로도 같은 상품을 놓칠 때 [05](../reviews/evidence-103/batch-restore-review.md)에서 기존·신규 질의의 필수·제외 ID와 복원한 전체 규칙을 대조한다. 누락을 먼저 해결하고 06에서 후보를 만드는 방법을 고른다.
