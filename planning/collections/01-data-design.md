@@ -339,3 +339,10 @@
 ### 05 보완 · 2026-12-22
 
 감사 기한을 지키려면 첫 룰 실행의 완료 시각과 대상 장부를 함께 대조한다. [열린 인덱스 두 곳의 숨김 시험](../../labs/editorial-103/scope-recheck/)은 [Search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)의 expand_wildcards를 바꿨다. [보관 기록과 전환 제약](../reviews/evidence-103/batch-retcheck-review.md)에서 실제 노드 재시작과 각 반복 시간 원본은 확인 필요.
+
+### 1-7 보완 · 2026-12-23
+
+[최고치의 시각](../reviews/evidence-103/batch-gauges-review.md). 차원으로 기기를 구분한 뒤 조사에 필요한 시간 해상도를 정한다. 어느 기기가 먼저 급증했나? 5분 요약만 남겨도 그 순서를 알 수 있나? 원본과 요약의 분별 최고치를 나란히 남기고 원본 보관 기한을 05로 넘긴다.
+
+- [x] 시계열 차원·시각, 쓰기 종료 제외, 실패 저장소의 201, ILM 원본 교체, 재요약 간격의 배수 조건을 확인했다. API 직접 실행에서는 원본을 유지했다.
+- [ ] 확인 필요. 기존 30일 대조군과 counter 초기화, 장기 용량 외에 실제 ILM 전환과 12분 재요약 오류는 이번 비교로 확인하지 않았다.

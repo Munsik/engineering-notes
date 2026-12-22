@@ -234,3 +234,7 @@
 ### 2026-12-23 · 생성 충돌과 검색 제외
 
 [수집 01](evidence-103/batch-retryitem-review.md)은 충돌 뒤 저장값을 대조하고, [검색 02](evidence-103/batch-pairing-review.md)는 상태 누락을 미확인으로 남긴다. [공통 미결](evidence-103/matrix.tsv) 41편 327건과 [추가 표](evidence-103/project-v1.tsv) 41편 248건, 미등록 62편은 별도로 관리한다. 발행은 보류한다.
+
+### 2026-12-23 · 시계열 요약과 조회 경계
+
+[데이터 설계 07](evidence-103/batch-gauges-review.md)은 급증 순서를 확인할 원본 보관 조건을, [이상 탐지 02](evidence-103/batch-valuegap-review.md)는 인접 구간의 중복을 먼저 확인하는 절차를 보완했다. [공통 미결](evidence-103/matrix.tsv) 41편 325건과 [추가 표](evidence-103/project-v1.tsv) 41편 246건, 미등록 62편을 별도로 관리한다. 발행 보류.

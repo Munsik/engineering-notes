@@ -451,3 +451,5 @@ ingest/06-flow-dashboard.md	C08	E	batch-flow-review.md · 2-6의 Streams 상태�
 data/06-mappings-and-fields.md	C08	E	batch-fieldcopy-review.md · 1-6에서 필드 한도·원문 보존·실패 저장소와 값별 검색을 대조했다. 배열 일부 누락과 columnar 생성 버전 예외를 보완했다. 과거 대량 입력별 응답과 마지막 키의 원인은 확인 필요.
 ingest/01-choose-collector.md	C08	E	batch-retryitem-review.md · 2-1의 큐와 Collector 실행 방식, 패키지 및 중앙 관리 구독을 확인했다. 같은 ID 충돌 뒤 송신 값 대조를 추가했다. 배포별 도입 시점과 강제 종료 복구는 확인 필요.
 search/02-query-dsl.md	C08	E	batch-pairing-review.md · 6-2의 bool 기본값과 캐시 단위, 범위 경계를 확인하고 시도 단위와 요청 단위의 제외 결과를 구분했다. 실험 D 개별 ID와 캐시 내부 절, 규모별 역전은 확인 필요.
+data/07-time-series.md	C08	E	batch-gauges-review.md · 1-7의 시계열 식별, 쓰기 시간, 실패 저장소와 요약 후 원본 보관을 확인했다. 과거 대조군과 counter 초기화는 확인 필요.
+ml/anomaly-detection/02-bucket-span-and-data.md	C08	E	batch-valuegap-review.md · 이상 탐지 02의 분석 구간, 학습량, 조회 지연과 점수의 근거를 대조했다. 경계 중복을 분리했다. 실제 조회 당시의 검색 가능 시각과 경보 도달은 확인 필요.

@@ -1,27 +1,29 @@
 source_id	method	digest	detail	url
 1033	github-blob	833fdc93de35d6d6f9bcd514df3d368d0e98962f	87edbea41ecb69450b1eea71859c01b004297e97	https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md
 1015	github-tree	7b2bc245f1745d5dadaff9d871fdc0db81e59fc9	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96
-566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
-567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
-1599	sha256	647fa5c6277d4f864fe37140a1de68501136072b59e4c7db94372a2c2be0dfab	3051 characters	https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation
+566	sha256	14518387c4f3c187121d0e7320047625e05af79058e2878c65233fcab1c801dc	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	b276dbcd44bf1e42866c70266f968d4b2d6fc95587bbd108447af83514ea554e	34237 characters	https://www.elastic.co/subscriptions/cloud
+1599	sha256	c490361a544f941dbb55b95a5afa8a7cc0355883ee8177e119d69101c781684d	3051 characters	https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation
 1598	github-tree	aa3223474e803ef802a413806acbaffac73323fb	307b7ae28c110a10a0292dbf62b3c0e5ff2a3859	https://github.com/Munsik/engineering-notes/tree/307b7ae28c110a10a0292dbf62b3c0e5ff2a3859/labs/editorial-103/pairs-and-values
-1600	sha256	e5d05aee671740e9ea59ebdc9f776ad752eca1a3eaed6dfd281109970009b8cc	2433 characters	https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation
-146	sha256	fba3d68d9533f1413b540431cbbc8f61bdc24d8fd901f8e6f8cc8d44d73b8e88	13555 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed
-290	sha256	03556f0682949d134d9032ca00a7b15e5560aa4f3536e585f4b5c40c62770e4f	17573 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts
-147	sha256	73a32375871c6fb4e66f98aa48e220eb03d800090ce339738f04832f7227ad79	88426 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job
-468	sha256	da26f773f2fc6ea17d2e1d90b58526f55963084604a286dc967243d8be6128cd	4548 characters	https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions
-282	sha256	87257d6a140e1cc88afea140b89d093723628fefb6d21185be3f4bd9fe582528	15210 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale
-289	sha256	22e0374a19423d634f8105924651fbf3a03f59280c99bd3f9f664b08cd5b13cf	13138 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation
+1600	sha256	624da8c051f751c0a787fdea4a119c3cea95b82ebf18fa15907e832fd3856f11	2433 characters	https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation
+146	sha256	a3fd37643ac7b1bf96e41872d3f7cd08d66a477c9a8c6529a375d3313ad9af8e	13555 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed
+290	sha256	bad84e8e5027b5a5c57e44c674b7a7b9d51a88589b59b8b836efc3ef867e2405	17573 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts
+147	sha256	57c9bcddaa625705180335dd3fb042f1fbe92f9f8f18bf10a3946b5c61f3debb	88426 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job
+468	sha256	ec21250500976266b8abe0676e0c504162a4eb88ba5b84ef90988a9d955aac6d	4548 characters	https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions
+282	sha256	b7ab6fdfcfc07a389e5a4d7cca5dc91455c678e530c6f7b9b933e318e91d21d4	15210 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale
+289	sha256	d336ea0813211418b7ead045059e5e0663007d348a560c61962cdc70dd1a7b01	13138 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation
 883	github-blob	9bedb0950579d5893c7ddd8f3094fcfb144d8214	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json
-142	sha256	f4351e2ff365d2f4d8bd5f224567c3300c30a583b77935354568df6ee8314bb1	8959 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records
-287	sha256	3c4d773bfbf9e387611799f77595a36ece9c03b664b40ca1b27c029e223736ba	9329 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results
+142	sha256	43bd1222ea97d93e5b2b44ecd1ccdad39b03e748028a7bf7ba948fa10a0bd6b2	8959 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records
+287	sha256	dedf93fa1db4ab649dc7ddbf030b90d3527dcf0c967720d94d48268b2087a463	9329 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results
 1485	github-tree	de8a3ac83559064d3ce6918778b01eef4d2f6be9	9c2371efd8a4815b28734f917ca57d20c341f087	https://github.com/Munsik/engineering-notes/tree/9c2371efd8a4815b28734f917ca57d20c341f087/labs/editorial-103/receipt-windows
-286	sha256	015ab76aaa833ca02799cea3e5b6268e26ce05200bc9ccbb3bfd7b74c22db1d9	8191 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting
-1449	sha256	c137c37e52535983912a8d14743ca8a561463d364aed95c40a9a99e9ac70e6c6	4133 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-term-query
-296	sha256	75a08cd3aaa56c9794471d8337df85f066d52c48f87ae1ba4e59a9e8d139bdd1	3975 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-delayed-data-detection
-1363	sha256	334f9888cfd556d32efd1f65ca6cf5d69c71c588fc76acb273cf9df9d3445a6f	5631 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets
-1326	sha256	58bc9e1114bf40817cbf521baa56678cb36d5a4b2ff41b2022d07f61b9249fff	12169 characters	https://www.elastic.co/docs/reference/ecs/ecs-event
-466	sha256	92f841dbcdc365b271202e96ce8f71794ae448ce5998d3c0df87db1a7c942429	7008 characters	https://www.elastic.co/docs/reference/machine-learning/ml-count-functions
-1486	sha256	9b0ba15a7a920b9ed4dd9f81feeda2f9a61f34e4b7ff062f388d716a408a8821	2988 characters	https://www.elastic.co/docs/reference/machine-learning/ml-sum-functions
-297	sha256	c87ad0a51a3f5cf27a97850ddf5161162fca0559a24f692da6c1ac6740c97921	2118 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-functions
-285	sha256	df0c680c1d398f5844d80ef50db7bd785293888bf5f2703f310c9b41b34fed70	27890 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs
+286	sha256	6f91200378eb966c311621da73974640dade8f995dc5dc77bf16fb1638f860b9	8191 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting
+1449	sha256	e072d0fc6068b9826bfff0a297d35c5171a85b8aafd49f564d3224c29c55e70c	4133 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-term-query
+296	sha256	3b6e10dfc64bb051030fbd4be59de175f82e718251e77b3b01df2ee789914a1b	3975 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-delayed-data-detection
+1635	github-tree	a79510662b27f5e3e7949a82850dda378e0ab165	c3d8ba51e07101dec75a62efbb0d68c45b135a2c	https://github.com/Munsik/engineering-notes/tree/c3d8ba51e07101dec75a62efbb0d68c45b135a2c/labs/editorial-103/sample-boundaries
+1296	sha256	4dc180a5b97101c44571be1b8ad4069637191d4289c9045db8dc17cc33dd623c	5152 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query
+1363	sha256	c68586ae317bd582400419912ecb985096cb1fafddc0160922595d4c5db1f39a	5631 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets
+1326	sha256	b07f184d7bfc1b2b5983173270864db9f70675ba24020dfd3b3c866a2640a124	12169 characters	https://www.elastic.co/docs/reference/ecs/ecs-event
+466	sha256	12c37a5335fc6ed4e338fdb3a2554da2e101dd41b8d5f08560cab2a0c11965c1	7008 characters	https://www.elastic.co/docs/reference/machine-learning/ml-count-functions
+1486	sha256	5300e8750421309018d3fc9ef3d6566b2d10be30ae171a263cc473b0112f305f	2988 characters	https://www.elastic.co/docs/reference/machine-learning/ml-sum-functions
+297	sha256	d6e21206b7aa6e52a4528092c1347c003b7d5791f44c5a0dcc5b23942463966f	2118 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-functions
+285	sha256	7a111444273e8f45fe5fb903edca93654e8a8d07cb2938288d8dfcb65b8ab17a	27890 characters	https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs
