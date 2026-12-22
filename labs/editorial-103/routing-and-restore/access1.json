@@ -1,0 +1,491 @@
+{
+  "input": {
+    "a": [
+      "a1",
+      "a2"
+    ],
+    "b": [
+      "b1",
+      "b2"
+    ]
+  },
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "6b77d7f108be",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "-HZntbs4TCKLIU5tj0Pa-w",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "PUT",
+      "shared",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "tenant": {
+              "type": "keyword"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "shared"
+      }
+    ],
+    [
+      "PUT",
+      "shared/_doc/a1",
+      {
+        "tenant": "a"
+      },
+      null,
+      201,
+      {
+        "_index": "shared",
+        "_id": "a1",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "shared/_doc/a2",
+      {
+        "tenant": "a"
+      },
+      null,
+      201,
+      {
+        "_index": "shared",
+        "_id": "a2",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "shared/_doc/b1",
+      {
+        "tenant": "b"
+      },
+      null,
+      201,
+      {
+        "_index": "shared",
+        "_id": "b1",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "shared/_doc/b2",
+      {
+        "tenant": "b"
+      },
+      null,
+      201,
+      {
+        "_index": "shared",
+        "_id": "b2",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "shared/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_security/role/scope-a",
+      {
+        "indices": [
+          {
+            "names": [
+              "shared"
+            ],
+            "privileges": [
+              "read"
+            ],
+            "query": {
+              "term": {
+                "tenant": "a"
+              }
+            }
+          }
+        ]
+      },
+      null,
+      200,
+      {
+        "role": {
+          "created": true
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_security/role/scope-b",
+      {
+        "indices": [
+          {
+            "names": [
+              "shared"
+            ],
+            "privileges": [
+              "read"
+            ],
+            "query": {
+              "term": {
+                "tenant": "b"
+              }
+            }
+          }
+        ]
+      },
+      null,
+      200,
+      {
+        "role": {
+          "created": true
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_security/role/scope-all",
+      {
+        "indices": [
+          {
+            "names": [
+              "shared"
+            ],
+            "privileges": [
+              "read"
+            ]
+          }
+        ]
+      },
+      null,
+      200,
+      {
+        "role": {
+          "created": true
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_security/user/reader-a",
+      {
+        "password": "EPHEMERAL_VALUE",
+        "roles": [
+          "scope-a"
+        ]
+      },
+      null,
+      200,
+      {
+        "created": true
+      }
+    ],
+    [
+      "GET",
+      "shared/_search?preference=reader-a",
+      null,
+      "a",
+      200,
+      {
+        "took": 24,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "shared",
+              "_id": "a1",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "a"
+              }
+            },
+            {
+              "_index": "shared",
+              "_id": "a2",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "a"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_security/user/reader-b",
+      {
+        "password": "EPHEMERAL_VALUE",
+        "roles": [
+          "scope-b"
+        ]
+      },
+      null,
+      200,
+      {
+        "created": true
+      }
+    ],
+    [
+      "GET",
+      "shared/_search?preference=reader-b",
+      null,
+      "b",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "shared",
+              "_id": "b1",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "b"
+              }
+            },
+            {
+              "_index": "shared",
+              "_id": "b2",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "b"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_security/user/reader-a",
+      {
+        "password": "EPHEMERAL_VALUE",
+        "roles": [
+          "scope-a",
+          "scope-all"
+        ]
+      },
+      null,
+      200,
+      {
+        "created": false
+      }
+    ],
+    [
+      "GET",
+      "shared/_search?preference=reader-a",
+      null,
+      "extra",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 4,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "shared",
+              "_id": "a1",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "a"
+              }
+            },
+            {
+              "_index": "shared",
+              "_id": "a2",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "a"
+              }
+            },
+            {
+              "_index": "shared",
+              "_id": "b1",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "b"
+              }
+            },
+            {
+              "_index": "shared",
+              "_id": "b2",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "b"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_security/user/reader-a",
+      {
+        "password": "EPHEMERAL_VALUE",
+        "roles": [
+          "scope-a"
+        ]
+      },
+      null,
+      200,
+      {
+        "created": false
+      }
+    ],
+    [
+      "GET",
+      "shared/_search?preference=reader-a",
+      null,
+      "fixed",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "shared",
+              "_id": "a1",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "a"
+              }
+            },
+            {
+              "_index": "shared",
+              "_id": "a2",
+              "_score": 1.0,
+              "_source": {
+                "tenant": "a"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

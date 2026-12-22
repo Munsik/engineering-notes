@@ -1,0 +1,1359 @@
+{
+  "input": {
+    "event": {
+      "seq": 42
+    },
+    "orders": [
+      "A",
+      "B"
+    ],
+    "delete": "A",
+    "add": "C"
+  },
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.15.0",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "46cb45433330",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "rbtO5V8dQbaNjnREOJpdaA",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "PUT",
+      "optional",
+      {
+        "settings": {
+          "number_of_shards": 4,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "_routing": {
+            "required": false
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "optional"
+      }
+    ],
+    [
+      "GET",
+      "optional/_search_shards?routing=tenant-000",
+      null,
+      null,
+      200,
+      {
+        "nodes": {
+          "1JfoFPR6QLybYFOFdxQJCg": {
+            "name": "46cb45433330",
+            "ephemeral_id": "mg9_p1ZaSRWCX8bWQuFf4A",
+            "transport_address": "127.0.0.1:9300",
+            "external_id": "46cb45433330",
+            "attributes": {
+              "xpack.installed": "true",
+              "ml.config_version": "12.0.0",
+              "transform.config_version": "10.0.0"
+            },
+            "roles": [
+              "data",
+              "data_cold",
+              "data_content",
+              "data_frozen",
+              "data_hot",
+              "data_warm",
+              "ingest",
+              "master",
+              "ml",
+              "remote_cluster_client",
+              "transform"
+            ],
+            "version": "9.6.0",
+            "min_index_version": 8000099,
+            "max_index_version": 9127000
+          }
+        },
+        "indices": {
+          "optional": {}
+        },
+        "shards": [
+          [
+            {
+              "state": "STARTED",
+              "primary": true,
+              "node": "1JfoFPR6QLybYFOFdxQJCg",
+              "relocating_node": null,
+              "shard": 3,
+              "index": "optional",
+              "allocation_id": {
+                "id": "UthiEHdZTGeUZec1p4D7iw"
+              },
+              "relocation_failure_info": {
+                "failed_attempts": 0
+              }
+            }
+          ]
+        ]
+      }
+    ],
+    [
+      "GET",
+      "optional/_search_shards?routing=42",
+      null,
+      null,
+      200,
+      {
+        "nodes": {
+          "1JfoFPR6QLybYFOFdxQJCg": {
+            "name": "46cb45433330",
+            "ephemeral_id": "mg9_p1ZaSRWCX8bWQuFf4A",
+            "transport_address": "127.0.0.1:9300",
+            "external_id": "46cb45433330",
+            "attributes": {
+              "xpack.installed": "true",
+              "ml.config_version": "12.0.0",
+              "transform.config_version": "10.0.0"
+            },
+            "roles": [
+              "data",
+              "data_cold",
+              "data_content",
+              "data_frozen",
+              "data_hot",
+              "data_warm",
+              "ingest",
+              "master",
+              "ml",
+              "remote_cluster_client",
+              "transform"
+            ],
+            "version": "9.6.0",
+            "min_index_version": 8000099,
+            "max_index_version": 9127000
+          }
+        },
+        "indices": {
+          "optional": {}
+        },
+        "shards": [
+          [
+            {
+              "state": "STARTED",
+              "primary": true,
+              "node": "1JfoFPR6QLybYFOFdxQJCg",
+              "relocating_node": null,
+              "shard": 2,
+              "index": "optional",
+              "allocation_id": {
+                "id": "U_0SjJ2ISxOw3CmPCIcFcw"
+              },
+              "relocation_failure_info": {
+                "failed_attempts": 0
+              }
+            }
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "optional/_doc/42?routing=tenant-000",
+      {
+        "seq": 42
+      },
+      null,
+      201,
+      {
+        "_index": "optional",
+        "_id": "42",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "optional/_doc/42",
+      {
+        "seq": 42
+      },
+      null,
+      201,
+      {
+        "_index": "optional",
+        "_id": "42",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "optional/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 4,
+          "successful": 4,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "optional/_search?track_total_hits=true",
+      null,
+      "optional",
+      200,
+      {
+        "took": 31,
+        "timed_out": false,
+        "_shards": {
+          "total": 4,
+          "successful": 4,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "optional",
+              "_id": "42",
+              "_score": 1.0,
+              "_source": {
+                "seq": 42
+              }
+            },
+            {
+              "_index": "optional",
+              "_id": "42",
+              "_score": 1.0,
+              "_routing": "tenant-000",
+              "_source": {
+                "seq": 42
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "optional/_doc/42?routing=tenant-000",
+      {
+        "seq": 42
+      },
+      null,
+      200,
+      {
+        "_index": "optional",
+        "_id": "42",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "optional/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 4,
+          "successful": 4,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "optional/_search?track_total_hits=true",
+      null,
+      "optional-retry",
+      200,
+      {
+        "took": 7,
+        "timed_out": false,
+        "_shards": {
+          "total": 4,
+          "successful": 4,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "optional",
+              "_id": "42",
+              "_score": 1.0,
+              "_source": {
+                "seq": 42
+              }
+            },
+            {
+              "_index": "optional",
+              "_id": "42",
+              "_score": 1.0,
+              "_routing": "tenant-000",
+              "_source": {
+                "seq": 42
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "required",
+      {
+        "settings": {
+          "number_of_shards": 4,
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "_routing": {
+            "required": true
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "required"
+      }
+    ],
+    [
+      "GET",
+      "required/_search_shards?routing=tenant-000",
+      null,
+      null,
+      200,
+      {
+        "nodes": {
+          "1JfoFPR6QLybYFOFdxQJCg": {
+            "name": "46cb45433330",
+            "ephemeral_id": "mg9_p1ZaSRWCX8bWQuFf4A",
+            "transport_address": "127.0.0.1:9300",
+            "external_id": "46cb45433330",
+            "attributes": {
+              "xpack.installed": "true",
+              "ml.config_version": "12.0.0",
+              "transform.config_version": "10.0.0"
+            },
+            "roles": [
+              "data",
+              "data_cold",
+              "data_content",
+              "data_frozen",
+              "data_hot",
+              "data_warm",
+              "ingest",
+              "master",
+              "ml",
+              "remote_cluster_client",
+              "transform"
+            ],
+            "version": "9.6.0",
+            "min_index_version": 8000099,
+            "max_index_version": 9127000
+          }
+        },
+        "indices": {
+          "required": {}
+        },
+        "shards": [
+          [
+            {
+              "state": "STARTED",
+              "primary": true,
+              "node": "1JfoFPR6QLybYFOFdxQJCg",
+              "relocating_node": null,
+              "shard": 3,
+              "index": "required",
+              "allocation_id": {
+                "id": "hh6fIThaRISfNyDIhzCnFg"
+              },
+              "relocation_failure_info": {
+                "failed_attempts": 0
+              }
+            }
+          ]
+        ]
+      }
+    ],
+    [
+      "GET",
+      "required/_search_shards?routing=42",
+      null,
+      null,
+      200,
+      {
+        "nodes": {
+          "1JfoFPR6QLybYFOFdxQJCg": {
+            "name": "46cb45433330",
+            "ephemeral_id": "mg9_p1ZaSRWCX8bWQuFf4A",
+            "transport_address": "127.0.0.1:9300",
+            "external_id": "46cb45433330",
+            "attributes": {
+              "xpack.installed": "true",
+              "ml.config_version": "12.0.0",
+              "transform.config_version": "10.0.0"
+            },
+            "roles": [
+              "data",
+              "data_cold",
+              "data_content",
+              "data_frozen",
+              "data_hot",
+              "data_warm",
+              "ingest",
+              "master",
+              "ml",
+              "remote_cluster_client",
+              "transform"
+            ],
+            "version": "9.6.0",
+            "min_index_version": 8000099,
+            "max_index_version": 9127000
+          }
+        },
+        "indices": {
+          "required": {}
+        },
+        "shards": [
+          [
+            {
+              "state": "STARTED",
+              "primary": true,
+              "node": "1JfoFPR6QLybYFOFdxQJCg",
+              "relocating_node": null,
+              "shard": 2,
+              "index": "required",
+              "allocation_id": {
+                "id": "EIQPvdpKRoadE_0dfdcNuA"
+              },
+              "relocation_failure_info": {
+                "failed_attempts": 0
+              }
+            }
+          ]
+        ]
+      }
+    ],
+    [
+      "PUT",
+      "required/_doc/42?routing=tenant-000",
+      {
+        "seq": 42
+      },
+      null,
+      201,
+      {
+        "_index": "required",
+        "_id": "42",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "required/_doc/42",
+      {
+        "seq": 42
+      },
+      null,
+      400,
+      {
+        "error": {
+          "root_cause": [
+            {
+              "type": "routing_missing_exception",
+              "reason": "routing is required for [required]/[42]",
+              "index_uuid": "_na_",
+              "index": "required"
+            }
+          ],
+          "type": "routing_missing_exception",
+          "reason": "routing is required for [required]/[42]",
+          "index_uuid": "_na_",
+          "index": "required"
+        },
+        "status": 400
+      }
+    ],
+    [
+      "POST",
+      "required/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 4,
+          "successful": 4,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "required/_search?track_total_hits=true",
+      null,
+      "required",
+      200,
+      {
+        "took": 5,
+        "timed_out": false,
+        "_shards": {
+          "total": 4,
+          "successful": 4,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "required",
+              "_id": "42",
+              "_score": 1.0,
+              "_routing": "tenant-000",
+              "_source": {
+                "seq": 42
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "required/_doc/42?routing=tenant-000",
+      {
+        "seq": 42
+      },
+      null,
+      200,
+      {
+        "_index": "required",
+        "_id": "42",
+        "_version": 2,
+        "result": "updated",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "required/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 4,
+          "successful": 4,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "required/_search?track_total_hits=true",
+      null,
+      "required-retry",
+      200,
+      {
+        "took": 4,
+        "timed_out": false,
+        "_shards": {
+          "total": 4,
+          "successful": 4,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "required",
+              "_id": "42",
+              "_score": 1.0,
+              "_routing": "tenant-000",
+              "_source": {
+                "seq": 42
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_snapshot/local",
+      {
+        "type": "fs",
+        "settings": {
+          "location": "test"
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true
+      }
+    ],
+    [
+      "PUT",
+      "orders",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "orders"
+      }
+    ],
+    [
+      "PUT",
+      "orders/_doc/A",
+      {
+        "order": "A"
+      },
+      null,
+      201,
+      {
+        "_index": "orders",
+        "_id": "A",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 0,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "orders/_doc/B",
+      {
+        "order": "B"
+      },
+      null,
+      201,
+      {
+        "_index": "orders",
+        "_id": "B",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 1,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "orders/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "orders/_search?track_total_hits=true",
+      null,
+      "before",
+      200,
+      {
+        "took": 2,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "orders",
+              "_id": "A",
+              "_score": 1.0,
+              "_source": {
+                "order": "A"
+              }
+            },
+            {
+              "_index": "orders",
+              "_id": "B",
+              "_score": 1.0,
+              "_source": {
+                "order": "B"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "_snapshot/local/start?wait_for_completion=true",
+      {
+        "indices": "orders",
+        "include_global_state": false
+      },
+      null,
+      200,
+      {
+        "snapshot": {
+          "snapshot": "start",
+          "uuid": "1lKGg7BNS5yMxStGyhjXTg",
+          "repository": "local",
+          "version_id": 9127000,
+          "version": "9.6.0",
+          "indices": [
+            "orders"
+          ],
+          "data_streams": [],
+          "include_global_state": false,
+          "state": "SUCCESS",
+          "start_time": "2026-12-22T12:32:53.482Z",
+          "start_time_in_millis": 1797942773482,
+          "end_time": "2026-12-22T12:32:53.482Z",
+          "end_time_in_millis": 1797942773482,
+          "duration_in_millis": 0,
+          "failures": [],
+          "shards": {
+            "total": 1,
+            "failed": 0,
+            "successful": 1
+          },
+          "feature_states": []
+        }
+      }
+    ],
+    [
+      "DELETE",
+      "orders/_doc/A",
+      null,
+      null,
+      200,
+      {
+        "_index": "orders",
+        "_id": "A",
+        "_version": 2,
+        "result": "deleted",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "PUT",
+      "orders/_doc/C",
+      {
+        "order": "C"
+      },
+      null,
+      201,
+      {
+        "_index": "orders",
+        "_id": "C",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 1
+      }
+    ],
+    [
+      "POST",
+      "orders/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "orders/_search?track_total_hits=true",
+      null,
+      "orders",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "orders",
+              "_id": "B",
+              "_score": 1.0,
+              "_source": {
+                "order": "B"
+              }
+            },
+            {
+              "_index": "orders",
+              "_id": "C",
+              "_score": 1.0,
+              "_source": {
+                "order": "C"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "_snapshot/local/start/_restore?wait_for_completion=true",
+      {
+        "indices": "orders",
+        "include_global_state": false,
+        "rename_pattern": "orders",
+        "rename_replacement": "full"
+      },
+      null,
+      200,
+      {
+        "snapshot": {
+          "snapshot": "start",
+          "indices": [
+            "full"
+          ],
+          "shards": {
+            "total": 1,
+            "failed": 0,
+            "successful": 1
+          }
+        }
+      }
+    ],
+    [
+      "POST",
+      "full/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "full/_search?track_total_hits=true",
+      null,
+      "full-restored",
+      200,
+      {
+        "took": 4,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "full",
+              "_id": "A",
+              "_score": 1.0,
+              "_source": {
+                "order": "A"
+              }
+            },
+            {
+              "_index": "full",
+              "_id": "B",
+              "_score": 1.0,
+              "_source": {
+                "order": "B"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "DELETE",
+      "full/_doc/A",
+      null,
+      null,
+      200,
+      {
+        "_index": "full",
+        "_id": "A",
+        "_version": 2,
+        "result": "deleted",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 2
+      }
+    ],
+    [
+      "PUT",
+      "full/_doc/C",
+      {
+        "order": "C"
+      },
+      null,
+      201,
+      {
+        "_index": "full",
+        "_id": "C",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 2
+      }
+    ],
+    [
+      "POST",
+      "full/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "full/_search?track_total_hits=true",
+      null,
+      "full",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "full",
+              "_id": "B",
+              "_score": 1.0,
+              "_source": {
+                "order": "B"
+              }
+            },
+            {
+              "_index": "full",
+              "_id": "C",
+              "_score": 1.0,
+              "_source": {
+                "order": "C"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "POST",
+      "_snapshot/local/start/_restore?wait_for_completion=true",
+      {
+        "indices": "orders",
+        "include_global_state": false,
+        "rename_pattern": "orders",
+        "rename_replacement": "incomplete"
+      },
+      null,
+      200,
+      {
+        "snapshot": {
+          "snapshot": "start",
+          "indices": [
+            "incomplete"
+          ],
+          "shards": {
+            "total": 1,
+            "failed": 0,
+            "successful": 1
+          }
+        }
+      }
+    ],
+    [
+      "POST",
+      "incomplete/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "incomplete/_search?track_total_hits=true",
+      null,
+      "incomplete-restored",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "incomplete",
+              "_id": "A",
+              "_score": 1.0,
+              "_source": {
+                "order": "A"
+              }
+            },
+            {
+              "_index": "incomplete",
+              "_id": "B",
+              "_score": 1.0,
+              "_source": {
+                "order": "B"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "PUT",
+      "incomplete/_doc/C",
+      {
+        "order": "C"
+      },
+      null,
+      201,
+      {
+        "_index": "incomplete",
+        "_id": "C",
+        "_version": 1,
+        "result": "created",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 2,
+        "_primary_term": 2
+      }
+    ],
+    [
+      "POST",
+      "incomplete/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "incomplete/_search?track_total_hits=true",
+      null,
+      "incomplete",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 3,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "incomplete",
+              "_id": "A",
+              "_score": 1.0,
+              "_source": {
+                "order": "A"
+              }
+            },
+            {
+              "_index": "incomplete",
+              "_id": "B",
+              "_score": 1.0,
+              "_source": {
+                "order": "B"
+              }
+            },
+            {
+              "_index": "incomplete",
+              "_id": "C",
+              "_score": 1.0,
+              "_source": {
+                "order": "C"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "DELETE",
+      "incomplete/_doc/A",
+      null,
+      null,
+      200,
+      {
+        "_index": "incomplete",
+        "_id": "A",
+        "_version": 2,
+        "result": "deleted",
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        },
+        "_seq_no": 3,
+        "_primary_term": 2
+      }
+    ],
+    [
+      "POST",
+      "incomplete/_refresh",
+      null,
+      null,
+      200,
+      {
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "failed": 0
+        }
+      }
+    ],
+    [
+      "GET",
+      "incomplete/_search?track_total_hits=true",
+      null,
+      "repaired",
+      200,
+      {
+        "took": 1,
+        "timed_out": false,
+        "_shards": {
+          "total": 1,
+          "successful": 1,
+          "skipped": 0,
+          "failed": 0
+        },
+        "hits": {
+          "total": {
+            "value": 2,
+            "relation": "eq"
+          },
+          "max_score": 1.0,
+          "hits": [
+            {
+              "_index": "incomplete",
+              "_id": "B",
+              "_score": 1.0,
+              "_source": {
+                "order": "B"
+              }
+            },
+            {
+              "_index": "incomplete",
+              "_id": "C",
+              "_score": 1.0,
+              "_source": {
+                "order": "C"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}
