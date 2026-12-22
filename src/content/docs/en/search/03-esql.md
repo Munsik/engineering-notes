@@ -1,7 +1,7 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: 00349a25df7308186394bc3f0830aa053d78cc74
+translatedFrom: fa6ea8a949da84246240c3ec049fcd88f856c24c
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -117,13 +117,23 @@ On December 18, 2026, the ECH 9.6.0 test used 200,000 synthetic logs, with 25,00
 
 Row 2 counted zero in every run. Rows 4 and 7 each returned one row with a count of 25,000. Only the service name can contain `payment` in these inputs, so we expect both queries to count the same documents. With the prefilter, `documents_found` fell from 200,000 to 25,000 and median time fell from 735 to 153 ms. The archived results lack IDs for a direct comparison of the two sets.
 
-Suppose a `cart` message says `payment failed`. Only row 4 would find it. Keep row 4 when messages are in scope. For the service name alone, use row 1.
-
 `took` is the server-reported time, excluding the client round trip. The median averages the two middle values after sorting. Row 4 ranged from 592 to 967 ms. Row 6 varied from 1,368 to 3,079 ms. Results were complete and counts never changed. Data nodes numbered three before and four after the series, with two shards relocating at the end. Cache state and background load were uncontrolled. Repeat on a stable cluster before sizing. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-runtime.json)
 
-The [ES|QL REST API](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest) describes `documents_found` as a rough measure of effort. Row 1 reports 1 while counting 25,000. Pause the comparison if a [response is partial](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query) or the results hit the row limit. Freeze the input and time window. In batches smaller than the limit, compare `_index`, `_id`, duplicates and missing values before aggregation. Return to the [key takeaway](#key-takeaway).
+Suppose a `cart` message says `payment failed`. Row 4 finds it, but row 7 misses it. Row 7 adds a filter to row 4, so it can’t introduce new matches on the same input. For the service name alone, use row 1.
 
-A zero count can pass unnoticed because the request succeeds. In 9.5, runtime search supports only `MATCH` and `:`. Indexed field position restrictions apply. Runtime search accepts no options, uses the standard analyzer for text and contributes nothing to `_score`.
+**Replacing** a condition can swap one document for another and leave the count unchanged. In [two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/d0e4e16af9b91b70e506a4bf4f7f6635423d29db/labs/editorial-103/membership-and-score), we indexed these three synthetic documents in a single index. The `service.name` field is a `keyword`, and `message` is a `text` field with the standard analyzer.
+
+| `_id` | `service.name` | `message` |
+| --- | --- | --- |
+| A | payment | request handled |
+| B | cart | payment failed |
+| C | payment | payment failed |
+
+`WHERE MATCH(message, "payment")` finds B and C. Switching to `WHERE service.name == "payment"` gives you A and C. Both return two matches. If you’re investigating payment failures in the messages, the service filter drops B and picks up an unrelated request, A.
+
+The [ES|QL REST API](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest) describes `documents_found` as a rough measure of effort. Row 1 in the timing table reports 1 while counting 25,000. Pause the comparison if a [response is partial](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query) or the results hit the row limit. Freeze the input and time window. Work in batches smaller than the limit. Before aggregating, add `METADATA _index, _id` to `FROM` and compare how often each document appears in each result. Record documents that appear on only one side and any missing field values. Return to the [key takeaway](#key-takeaway).
+
+In row 2 of the timing table, the query succeeded but found no matches. In 9.5, runtime search supports only `MATCH` and `:`. Indexed field position restrictions apply. Runtime search accepts no options, uses the standard analyzer for text and contributes nothing to `_score`.
 
 In 9.6, `MATCH_PHRASE` and `MATCH` can search computed columns. `MATCH` accepts options such as `operator` and `fuzziness`. You can search an expression after `STATS`, `LIMIT` or `FORK`. Search after `FUSE` is unsupported. `TO_TEXT` defaults to the `standard` analyzer.
 
@@ -395,9 +405,11 @@ An unmatched service keeps its row with `null` in `team` and `oncall`. Check for
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Reject a faster ES|QL run as a benchmark if it returns fewer rows.**
+**Stop the ES|QL performance comparison if the new query returns fewer rows or matches different documents.**
 
-A LIMIT before an aggregation can reduce the number of records counted. On the same input, compare filter placement and field types. Compare execution plans and timings only once the returned rows and aggregate values match.
+Switching from a message search to a service filter can hide a payment failure logged by another service even when both queries find two documents. Moving `LIMIT` before an aggregation can shrink the input even when both queries return one row.
+
+Before deploying the change, run both queries on the same input. Compare document IDs, how often each appears, the rows returned and the aggregate values. Keep the original query if they differ. Compare execution plans and timings across runs only when the results are complete and agree.
 
 </aside>
 

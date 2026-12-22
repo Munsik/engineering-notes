@@ -1,13 +1,13 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: 17d564e877bbe10d46ad1cbc438155fe7d180c2a
+translatedFrom: fa6ea8a949da84246240c3ec049fcd88f856c24c
 sidebar:
   label: 04. Reading the results
   order: 4
 ---
 
-The anomaly score you saw on call last night is lower this morning. Should you mark the alert as a false positive? Start by checking which score the rule evaluated.
+You take over the morning shift and see that an anomaly score has dropped overnight. Should you mark the alert as a false positive? First, check whether the result on screen is the one the rule evaluated.
 
 :::note[Scope]
 We checked the Elasticsearch and Kibana 9.x documentation on December 22, 2026. The [lab](../08-hands-on-lab/) screenshots are from Elastic Cloud Hosted (ECH) 9.5.5. The [ES|QL query](#querying-results-with-esql) ran on ECH 9.6.0.
@@ -86,14 +86,20 @@ Check whether the [rule](https://www.elastic.co/docs/explore-analyze/machine-lea
 
 The bucket start can differ from the time the rule ran. Without the threshold and score at evaluation time, the initial score alone cannot reconstruct the decision.
 
+Even if the score cleared the threshold, check the filter that was in effect. Suppose a job partitions records by response code and the rule filters for `partition_field_value: "404"`. A 500 response falls outside that filter even if it scores higher. Kibana Classic Alerting supports these KQL filters for record and influencer rules.
+
+In a [separate synthetic example](https://github.com/Munsik/engineering-notes/tree/d0e4e16af9b91b70e506a4bf4f7f6635423d29db/labs/editorial-103/membership-and-score), every case started at 91 and ended at 85. An evaluation score of 90 met the cutoff of 90, while 89 fell short. A missing evaluation score left the decision unknown. Two ES|QL queries against the same inputs on separate Elasticsearch 9.6.0 nodes gave the same results. We queried stored values without running an alert rule.
+
 **Recounting the same 12 records**
 
 The counts come from [two archived ECH 9.6.0 runs](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/repeat-96/ech-ml.json) with 4,032 synthetic latency values including a [15-minute spike](../02-bucket-span-and-data/). The [job](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/repeat-96/console.py) used `high_mean` on `latency_ms` in five-minute buckets. The comparison uses finalized results in chronological order for December 16, 2026, from 18:00 UTC up to but excluding 19:00.
 At 18:00, 18:05 and 18:10 the observed values were 200, 207 and 203 ms. In both runs all three scores started at 90.65 and ended at 94.89, 94.89 and 85.03. Two went up. Scores are shown to two decimal places.
 
-Using unrounded scores, 3 of 12 records initially scored at least 90 and 2 of 12 still did at the end. At a cutoff of 75 the count stayed at 3 of 12. Counts differed by zero between runs. The records do not show how many notifications were sent or delivered. [Key takeaway](#key-takeaway)
+Using unrounded scores, 3 of 12 records initially scored at least 90 and 2 of 12 still did at the end. At a cutoff of 75 the count stayed at 3 of 12. Counts differed by zero between runs.
 
-Log the initial, alert-time and current scores alongside the actual and typical values. Defer the false-positive decision if the evidence is missing. If the same cause recurs and you can rule out an impact, [review possible exceptions](../05-noise-and-exceptions/).
+At 18:10 UTC, the observed latency was 203 ms against a typical value of about 56.29 ms. Whether the on-call engineer received a notification for that interval is unknown. At handoff, check the rule execution history, outbound notification logs and receiving system separately. Leave delivery unconfirmed if you lack evidence of receipt. [Key takeaway](#key-takeaway)
+
+If the same cause recurs and you can rule out an impact, [review possible exceptions](../05-noise-and-exceptions/).
 
 ## Severity bands
 
@@ -162,11 +168,11 @@ In the [lab](../08-hands-on-lab/), this query groups current scores for finalize
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Keep the original alert classification if the only new evidence is a lower score.**
+**Hold off on classifying the alert as a false positive if the record of the rule run is missing.** A lower score alone cannot tell you whether the alert was a false positive.
 
-In the synthetic test, the 18:10 UTC record went from 90.65 initially to 85.03 at the end. That changes the outcome at a cutoff of 90. Both scores still exceed 75.
+In the synthetic data, the 18:10 UTC record scored 90.65 initially and 85.03 when the job closed. Only the first score cleared the example cutoff of 90. Both exceeded the default of 75. The score at evaluation time and delivery to the on-call engineer are both unknown.
 
-On call, match the result to the same job and bucket. Compare the score and threshold at evaluation time, then check the actual and typical values. Defer reclassification if those records are missing. Revisit the decision if request logs and incident records establish a different cause.
+Match the job ID, bucket start and result type. Compare the score the rule saw with the threshold in effect at the time. Include the actual and typical values in your handoff. Revisit the classification when request logs and incident records for that interval establish the cause and impact.
 
 </aside>
 
