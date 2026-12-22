@@ -114,9 +114,15 @@ ingest 지연이 일정하게 반복되면 `low_count` 같은 function에서 오
 
 실시간 데이터 피드의 [지연 데이터 검사](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-delayed-data-detection)는 마지막 확정 구간을 끝으로 과거 문서 수를 다시 비교합니다. [기본 조회 범위](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)는 2시간과 분석 구간의 8배 중 긴 쪽입니다. 검사 주기는 15분과 조회 범위 중 짧은 쪽입니다. 분석 구간이 30분이면 기본 설정에서 15분마다 4시간을 확인합니다.
 
+Kibana에 지연 주석이 보이면 해당 구간을 기록하세요. 이 검사는 누락을 알려 주지만 빠진 문서를 확정된 분석에 자동으로 반영하지 않습니다. `query_delay`를 늘린 뒤에는 새로 조회한 구간에서 누락이 줄었는지 확인하세요. 이미 확정된 구간은 따로 대조하세요.
+
 집계에서 데이터를 걸러 내거나 집계 없이 `summary_count_field_name`을 지정하면 검사 결과를 신뢰하기 어렵습니다. 집계 입력에서 지연 검사를 쓰려면 이 필드를 `doc_count`로 지정하세요. 다른 필드명을 쓴다면 지연 검사를 꺼야 합니다. 경고가 없어도 원본과 집계 결과를 같은 단위로 환산해 대조하세요.
 
 ## 조회 뒤에 검색된 문서 확인하기
+
+두 구간을 따로 조회할 때 경계에 놓인 요청은 어느 쪽에 넣어야 할까요?
+
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/c3d8ba51e07101dec75a62efbb0d68c45b135a2c/labs/editorial-103/sample-boundaries) 연속된 1분 구간 두 개를 [범위 쿼리](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query)로 조회했습니다. 요청 x, y, z는 각각 경계 1밀리초 전, 경계 시각, 1밀리초 후에 발생했습니다. 시작을 포함하고 끝을 제외하면(`gte`, `lt`) 첫 구간에는 x, 다음 구간에는 y와 z가 들어갔습니다. 첫 구간의 끝만 포함하자(`lte`) y가 양쪽에 잡혀 합계가 3건에서 4건으로 늘었습니다. 지연을 의심하기 전에 조회 조건과 요청 ID를 확인하세요. 이 비교에서는 데이터 피드를 실행하지 않았습니다.
 
 1. 원본 문서 한 건이 입력 한 건인 작업에서 데이터 피드와 같은 인덱스, 필터와 시간 필드를 사용하세요. 같은 구간의 시작은 포함하고 끝은 제외해 원본을 다시 세고 [확정 구간의 `event_count`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets)와 비교합니다. 이 값은 작업이 처리한 입력 건수입니다. 이상 레코드 수와는 다릅니다.
 2. 예를 들어 원본이 120건인데 확정 입력이 100건이면 차이는 20건입니다. 이 차이만으로 지연이 원인이라고 단정할 수 없습니다. 반대로 양쪽이 모두 100건이어도 느린 요청 하나가 다른 요청으로 대체됐다면 평균은 달라질 수 있습니다. 조회 당시 요청 ID와 응답 시간 기록을 대조하세요. 이 기록이 없다면 건수만 확인한 것으로 남기세요. 시계 오차와 필터를 확인하고 누락된 문서가 해당 조회 뒤에 검색 가능해졌는지 확인하세요. [`event.ingested`](https://www.elastic.co/docs/reference/ecs/ecs-event)는 중앙 저장소 도착 시각입니다. 검색 가능 시각은 별도 검색 기록으로 확인해야 합니다.

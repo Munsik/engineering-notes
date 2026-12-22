@@ -119,6 +119,12 @@ Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다
 
 [ILM의 downsample 작업](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-downsample)은 원본을 요약 인덱스로 교체하고 원본을 삭제합니다. 10초 단위 조사에 필요한 기간을 정한 뒤 [보관 정책](../05-tiers-and-retention/)에 반영하세요.
 
+이미 5분 단위로 요약한 인덱스를 12분 단위로 다시 묶을 수 있을까요? [다시 요약할 때의 간격](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts)은 직전 간격의 배수여야 합니다. 15분은 이 조건을 충족하지만 12분은 충족하지 않습니다.
+
+그렇다면 요약을 1분 간격으로 조회하면 어느 호스트에서 먼저 값이 치솟았는지 알 수 있을까요?
+
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/c3d8ba51e07101dec75a62efbb0d68c45b135a2c/labs/editorial-103/sample-boundaries) UTC 자정과 1분 뒤에 해당하는 값을 호스트 a에 90, 10으로, b에 10, 90으로 기록했습니다. 5분 단위로 요약한 뒤 1분 간격으로 최댓값을 조회하니 두 호스트 모두 자정 구간에만 90이 표시됐습니다. 원본을 같은 간격으로 다시 조회하자 b의 최고치는 a보다 1분 늦었습니다. 요약의 시각은 구간의 시작을 가리킵니다. 급증 순서를 따져야 한다면 원본을 보관하세요.
+
 ## 디스크 여유를 두고 다시 잰 저장량
 
 기존 9.5.5 실험은 디스크 사용률 96%에서 merge high watermark를 99%로 바꿨습니다. 로컬 9.6.0은 시작 시 약 78%가 비어 있었고 설정 변경 없이 호스트 200대 × 10초 주기 × 100분을 모드별로 두 번 적재했습니다. 아래 값은 한 segment로 병합하고 flush한 뒤 크기가 세 번 같을 때의 primary 바이트 ÷ 120,000입니다.
