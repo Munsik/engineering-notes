@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: a0630de0d24d3c713fb7eb4d32c6c3457c8fcafe
+translatedFrom: 54b988ee81d68c9cc8fd12aea228c0331af9a709
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -75,6 +75,8 @@ GET _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?filter_path=snapshots.state
 ```
 
 With [`wait_for_completion=false`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create), the initial response acknowledges the request. [Check the snapshot](https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-get) for `SUCCESS` and compare its indices, data streams and feature states with your inventory. Stop if the state is `PARTIAL` or required items are missing. Exclude the snapshot from cleanup scripts until the recovery window closes.
+
+If the production cluster still has write access to the snapshot repository during the rehearsal, [register it as read-only](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot) on the recovery cluster. Concurrent writes from both clusters can corrupt the repository. After registration, verify that the recovery cluster can see the pre-upgrade snapshot.
 
 ## Preparation
 
@@ -225,6 +227,8 @@ We timed the 9.6.0 containers separately from startup. Elasticsearch passed its 
 In a [separate test](https://github.com/Munsik/engineering-notes/tree/368e4b1be414ebf05c3e0bf93bbe98cba033243e/labs/editorial-103/routing-and-restore) on self-managed Elasticsearch 9.6.0 with a Trial license, we backed up orders A and B, deleted A and added C. Both same-version restores returned two orders in each run. The ledger at the cutoff contained B and C. The restored indices contained A and B.
 
 Replaying only the insertion left A, B and C. Once we applied the missing deletion, we saw B and C, just as we did on the copy where we replayed both changes from the start. Keep reads on the original system until you verify deletions and new orders against the ledger at the cutoff. We modeled a cancellation as a deletion. If your system keeps canceled orders, compare each order’s status as well as its ID.
+
+In [two same-version recovery tests](https://github.com/Munsik/engineering-notes/tree/bae74f4be812fa78e124ebe0a38acf9731c6423d/labs/editorial-103/recovery-and-arrays) on self-managed Elasticsearch 9.6.0 with a trial license, we restored revision 1 of order A into two indices. We wrote revisions 2 (paid) and 3 (canceled) to each copy with [ordinary PUT requests](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index). In order, the writes left A canceled. When 2 arrived after 3, A went back to paid. Storing the business revision in the document didn’t prevent the stale write. With other writes stopped on the test copy, reapplying the ledger’s latest revision, 3, restored the cancellation. Even if the order ID matches, postpone cutover if the revision or status differs from the ledger.
 
 [Use the rehearsal results to decide on cutover](#key-takeaway)
 

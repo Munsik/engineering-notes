@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: 0a45057f33556af1f1152f4cc6c9141194e8f1a6
+translatedFrom: 54b988ee81d68c9cc8fd12aea228c0331af9a709
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -294,7 +294,7 @@ POST logs-nginx.access-default/_rollover
 
 Check these before switching:
 
-- If `host.name` is already mapped as something other than keyword, you can get a mapping error. In that case, change the sort field or sort on `@timestamp` only.
+- If `host.name` is already mapped as something other than keyword, you can get a mapping error. You can sort by `@timestamp` alone to avoid the conflict. When you set [`index.sort.field`](https://www.elastic.co/docs/reference/elasticsearch/index-settings/sorting) explicitly, Elasticsearch doesn’t add `@timestamp` to the sort automatically, even if it’s in the mapping. To keep the newest logs first within each group in a segment, list `@timestamp` last and set its entry in `index.sort.order` to `desc`.
 - In [two 9.6.0 trial runs](https://github.com/Munsik/engineering-notes/tree/acd6b036fee784d923cd377ab7210b1ece3028dd/labs/editorial-103/defaults), logsdb defaulted to `ignore_malformed: true`, `ignore_above: 8191` and `ignore_dynamic_beyond_limit: true`. With `unknown` in an integer field, standard returned 400. Logsdb returned 201 and listed the field in `_ignored`. Other mapping errors can still reject the document.
 - Use the table above to check whether anything reads `_source` verbatim.
 
@@ -303,6 +303,8 @@ Check these before switching:
 In a [separate 9.6.0 trial test](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts), we wrote `b, a, b` to both `route` and `tags`. An application that reads the first value of each field expects `b, b` from the original document. On a standard index, synthetic `_source` returned `a, a` as the first values. Setting `synthetic_source_keep: all` on `route` alone gave `b, a`. Applying it to both fields restored `b, b` in both runs. Comparing sets of values would have shown no difference across the four configurations.
 
 Even when the array matches, the application may look for the wrong key. In [two 9.6.0 trial runs](https://github.com/Munsik/engineering-notes/tree/6d8116d696bc628930bd8c7a2afa99cd7861e358/labs/editorial-103/keys-and-senders) on a standard index with synthetic `_source` and `index.mapping.synthetic_source_keep: arrays`, GET returned the original `route` array, `["b","a","b"]`. But the value `"shop"` from the literal top-level key `"service.name"` came back as `{"service":{"name":"shop"}}`. Code looking for the literal key at the top level missed it in both runs.
+
+Suppose a vacant first slot means no one is assigned. In [two tests on self-managed Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/bae74f4be812fa78e124ebe0a38acf9731c6423d/labs/editorial-103/recovery-and-arrays), we wrote `[null,"b","c"]` to a [keyword field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword) in standard indices without setting `null_value`. Stored source kept all three positions. With default synthetic reconstruction, GET returned `["b","c"]` in `_source`. The app would read b as the assignee. Setting `synthetic_source_keep: all` on that field brought back the leading `null`. If position matters, compare empty slots and array length along with the values.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
