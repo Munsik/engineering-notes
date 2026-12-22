@@ -10,11 +10,11 @@ sidebar:
   order: 4
 ---
 
-‘휴대폰’으로는 나오던 상품이 ‘폰’으로는 보이지 않습니다. 반대로 단어를 잘게 나누면 구문 검색이 달라질 수 있습니다. 한국어 형태소 분석기 Nori가 색인할 때와 검색할 때 각각 어떤 토큰을 만드는지 비교합니다.
+‘폰’으로 찾은 상품 수는 그대로인데 ‘휴대폰케이스’로 구문 검색을 하니 한 건도 나오지 않습니다. 이때 사전을 바꿔 다시 색인해야 할까요? 한국어 형태소 분석기 Nori가 상품명과 검색어를 어떻게 나누는지부터 살펴보세요.
 
 :::note[기준]
 - 기본 실험은 Elasticsearch 9.5.x와 analysis-nori 기준입니다. 2026년 12월 21일에 분석기와 사전 배포 조건을 다시 확인했습니다. 자체 구축에서는 [플러그인](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)을 모든 노드에 설치하고 각 노드를 재시작합니다.
-- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔, Lucene 10.5.2)에서 했습니다. 상품 카탈로그는 지어낸 브랜드로 만든 synthetic 데이터 10만 건입니다. 실험 코드와 결과는 [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
+- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔, Basic)에서 했습니다. 상품 카탈로그는 지어낸 브랜드로 만든 synthetic 데이터 10만 건입니다. 실험 코드와 결과는 [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - [Dev Tools 예시](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console)의 `04-korean-analysis.console`에는 실습용 인덱스를 만들고 삭제하는 요청도 있습니다. 격리된 환경에서 이름이 겹치지 않는지 먼저 확인하세요.
 - 형태소 분석 결과는 Nori가 쓰는 mecab-ko-dic 사전에 따라 정해집니다. 아래 token은 이 버전의 결과이고, 버전이 바뀌면 일부 단어의 분석이 달라질 수 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 분석 토큰과 색인 크기, 검색 결과도 두 차례 확인했습니다.
@@ -35,7 +35,7 @@ flowchart LR
 ```
 
 - 같은 analyzer가 색인할 때(문서)와 검색할 때(검색어) 모두 쓰입니다. 검색 쪽만 다르게 하려면 `search_analyzer`를 따로 지정합니다([Index and search analysis](https://www.elastic.co/docs/manage-data/data-store/text-analysis/index-search-analysis)).
-- 두 analyzer가 만드는 token이 맞아야 검색됩니다. 색인 쪽만 바꾸거나 검색 쪽만 바꾸면 결과가 달라집니다.
+- 기본 `match`에서는 검색어에서 나온 토큰 중 하나만 일치해도 문서가 검색될 수 있습니다. `match_phrase`에서는 토큰의 위치도 확인하세요.
 - `keyword` 필드에는 analyzer 대신 `normalizer`(소문자 변환 등)를 씁니다.
 - 결과는 `_analyze` API로 확인합니다. `"explain": true`와 `"attributes": ["posType", "leftPOS", "morphemes"]`를 주면 Nori가 붙인 품사까지 볼 수 있습니다([nori_tokenizer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-tokenizer)).
 
@@ -142,6 +142,8 @@ POST _analyze
 - 뜻이 중요한 단어만 `user_dictionary_rules`에 넣습니다. 단어가 하나의 명사 token으로 나옵니다.
 - `stoptags`에서 `XPN`을 뺍니다. 모든 접두사가 남아 "비", "재" 같은 token이 늘어납니다.
 
+상태명이 정확히 ‘정상’인 항목만 골라야 한다면 원문 전체를 비교하세요. [상태명 두 개를 색인한 시험](https://github.com/Munsik/engineering-notes/tree/d673d29a720619e2f18c82f976c717a6f15f03cb/labs/editorial-103/identity-check)에서 기본 Nori는 ‘정상’과 ‘비정상’을 모두 ‘정상’으로 분석했습니다. ‘정상’을 `match`로 찾으면 두 문서가, 같은 값으로 `keyword` 하위 필드에 `term`을 쓰면 ‘정상’ 한 건만 나왔습니다. 자체 구축 Elasticsearch 9.6.0 Basic에서 두 번 모두 같았습니다. 긴 문장에서 ‘정상’을 찾는 작업에는 전체 값 비교가 맞지 않습니다.
+
 ### 공식 문서의 기본 목록을 복사하면 안 된다
 
 `stoptags`를 바꾸려면 기본 목록을 복사해 일부만 빼게 됩니다. 그런데 공식 문서에 적힌 기본 목록(`IC`, `MAG`, `MAJ`, `MM`, `SP`, `SSC`, `SSO`, `SC`, `SE`, `XPN`, `XSA`, `XSN`, `XSV`, `UNA`, `NA`, `VSV`)에는 어미(`EP`, `EF`, `EC`, `ETN`, `ETM`)와 조사(`JKS`, `JKC`, `JKG`, `JKO`, `JKB`, `JKV`, `JKQ`, `JX`, `JC`)가 빠져 있습니다.
@@ -243,10 +245,10 @@ flowchart TD
 - data stream은 rollover 뒤의 backing index부터 새 사전이 적용됩니다. 옛 backing index까지 맞추려면 그 index를 재색인해야 합니다.
 - 사전을 바꾸면 같은 analyzer를 쓰는 synonym rule의 분석 결과도 바뀝니다. synonym set도 같이 검증합니다([05](../05-synonyms/#안전한-변경-절차)).
 
-서비스 index는 아래 순서로 옮깁니다. lab에서 사전에 "누리폰"을 더한 `lab-catalog-v2`를 만들어 옮겼습니다. 새 index의 analysis 설정은 사전 줄만 다르고 나머지는 같습니다.
+아래는 실습용 인덱스에 ‘누리폰’을 추가하는 예입니다. 먼저 Dev Tools 예시로 원본을 만들고, 복사하기 전에 새 사전을 넣은 대상 인덱스를 준비하세요. 원본과 대상에 같은 구문 질의를 실행해 예상 ID와 대조한 뒤 전환 여부를 결정하세요. 예시 파일의 별칭 제거 요청에는 아래의 `must_exist`가 빠져 있습니다.
 
 ```console
-# 1. 지금 index에서 새 단어가 어떻게 잘리는지 확인: 누리, 폰
+# 1. 원본에서 누리폰의 토큰 확인
 POST lab-catalog-v1/_analyze
 { "field": "title", "text": "누리폰" }
 
@@ -260,8 +262,8 @@ GET _cat/indices/lab-catalog-v*?v&h=index,docs.count
 POST lab-catalog-v2/_analyze
 { "field": "title", "text": "누리폰" }
 
-GET lab-catalog-v2/_search
-{ "query": { "match": { "title": "누리폰" } } }
+GET lab-catalog-v1,lab-catalog-v2/_search
+{ "query": { "match_phrase": { "title": "누리폰" } } }
 
 # 4. alias를 한 번에 전환
 POST _aliases
@@ -290,14 +292,17 @@ PUT lab-catalog-v1/_settings
 
 POST lab-catalog-v1/_open
 
-# 여기서 match_phrase "누리폰"은 0건. 재색인 전이라 문서는 누리, 폰으로 남아 있음
+# 갱신 전후에 같은 질의로 검색된 ID 비교
+GET lab-catalog-v1/_search
+{ "query": { "match_phrase": { "title": "누리폰" } } }
+
 POST lab-catalog-v1/_update_by_query?conflicts=proceed&wait_for_completion=false
 
 # 응답의 task id로 진행 확인
 GET _tasks/<task_id>
 ```
 
-`conflicts=proceed`는 충돌을 세고 작업을 계속합니다. 작업이 끝나면 실패와 충돌을 확인하고 새로고침 후 같은 구문으로 기존 문서를 다시 찾으세요. 위 ‘누리폰’ 예시와 실험 D의 ‘오픈서치’ 수치는 별개입니다.
+[`conflicts=proceed`](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-update-by-query)는 버전 충돌을 세고 작업을 계속합니다. 작업이 끝나도 충돌한 문서의 갱신 여부는 따로 확인해야 합니다. 응답의 `version_conflicts`와 `failures`를 확인하고 인덱스를 새로 고친 뒤 같은 구문으로 기존 문서를 다시 찾으세요. 실험 D의 ‘오픈서치’ 건수로 ‘누리폰’의 결과를 예측할 수는 없습니다.
 
 사전에 넣을지 synonym으로 풀지는 [05](../05-synonyms/#사전과-synonym의-역할)에서 나눕니다. 형태소가 잘못 잘리는 문제는 사전으로, 표기만 다른 같은 말은 synonym으로 다룹니다.
 
@@ -314,7 +319,7 @@ ES|QL은 검색 함수를 쓸 때만 필드의 analyzer를 씁니다([03](../03-
 
 ## 권장 구성
 
-아래는 제가 한국어 상품, 문서 검색에서 출발점으로 쓰는 구성입니다. synonym은 [05](../05-synonyms/)에서 search analyzer에만 붙입니다.
+한국어 상품명과 문서로 시험해 볼 구성입니다. 동의어는 [05](../05-synonyms/)에서 검색 분석기에만 추가합니다.
 
 ```console
 PUT catalog-v1
@@ -349,7 +354,7 @@ PUT catalog-v1
 ```
 
 - `discard`를 색인과 검색 양쪽에 같게 둡니다. 동의어 규칙과 구문 검색을 함께 시험하세요.
-- `discard`가 복합명사 검색에서 넓게 찾는 문제는 검색 query에서 `operator: "and"`나 `minimum_should_match`로 좁힙니다. 복합명사 원형 일치를 순위에 반영하고 싶으면 `none`으로 분석한 하위 필드를 두고 `should`로 점수를 더합니다. 이 순위 조정은 검색 품질 글에서 측정과 함께 다룰 예정입니다. 위 `catalog-v1` 설정에 tokenizer와 analyzer를 하나씩 더하고, `title`에 하위 필드를 둡니다. 아래는 더한 부분만 적었습니다.
+- `discard`가 복합명사 검색에서 넓게 찾는 문제는 검색 query에서 `operator: "and"`나 `minimum_should_match`로 좁힙니다. 복합명사 원형 일치를 순위에 반영하고 싶으면 `none`으로 분석한 하위 필드를 두고 `should`로 점수를 더합니다. 실제 순위 개선 여부는 별도로 평가하세요. 위 `catalog-v1` 설정에 tokenizer와 analyzer를 하나씩 더하고, `title`에 하위 필드를 둡니다. 아래는 더한 부분만 적었습니다.
 
   ```json
   "tokenizer": {
@@ -377,7 +382,7 @@ PUT catalog-v1
   }
   ```
 
-  "투명 휴대폰케이스", "5G 스마트폰 128GB", "휴대폰 거치대", "누리폰 전용 투명 케이스" 네 건으로 시험했습니다. 기본 `match`는 네 건을 모두 돌려줬고, 위 query는 휴대폰 거치대와 휴대폰케이스 두 건만 돌려줬습니다. `title.whole`에서 휴대폰케이스는 `휴대폰`, `케이스`로 나뉘므로 두 문서 모두 `should` 점수를 받았습니다(ECH 9.5.5).
+  Dev Tools 예시의 상품 네 건으로 기본 `match`와 위 질의를 비교하세요. ‘투명 휴대폰케이스’와 ‘휴대폰 거치대’를 찾고 ‘5G 스마트폰 128GB’와 ‘누리폰 전용 투명 케이스’를 제외하는 것이 목표입니다. `should`만 뺀 결과와 비교하면 어떤 문서가 `must`를 통과하고 점수만 바뀌는지도 알 수 있습니다.
 - `ko_index`와 `ko_search`는 지금은 같지만 처음부터 나눠 둡니다. 나중에 search analyzer에만 synonym을 붙일 때 mapping을 바꾸지 않아도 됩니다.
 - index 이름에 버전을 붙이고 alias로 검색합니다(`catalog` → `catalog-v1`). 사전을 바꿀 때 새 index로 옮기기 쉽습니다.
 
@@ -413,7 +418,7 @@ Nori 토크나이저만으로 ‘가곡역’을 분석하면 `none`은 ‘가�
 | 사전 배포 | 설정을 함께 관리하면 inline, 파일로 두려면 배포 크기와 노드별 일치 여부 점검 |
 | ECH에서 사전 파일 | bundle을 업그레이드 때 빼지 않음 |
 | 사전 변경 | 재색인과 한 묶음. 서비스 index는 새 index와 alias 전환 |
-| ES\|QL로 한국어 검색 | `MATCH`, `MATCH_PHRASE`. `==`는 쓰지 않음 |
+| ES\|QL로 분석한 단어나 구문 검색 | `MATCH`, `MATCH_PHRASE` 사용. `==`는 전체 값 비교에 사용 |
 
 ## 참고 문서
 
