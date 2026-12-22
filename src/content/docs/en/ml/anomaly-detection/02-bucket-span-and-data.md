@@ -1,7 +1,7 @@
 ---
 title: "Choosing a bucket span and datafeed delay for Elasticsearch ML"
 description: "Compare anomaly duration with the number of events per bucket. Measure arrival delays before setting the datafeed query delay."
-translatedFrom: da0ebf465e44e909a7f3e260445e85519b78ce2f
+translatedFrom: cb450f5c614e22cd20bd45c8fc540ecadb5f07c5
 sidebar:
   label: 02. Bucket span and data
   order: 2
@@ -111,9 +111,15 @@ If ingest delays recur on a regular basis, functions such as `low_count` can pro
 
 For real-time datafeeds, the [delayed data check](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-delayed-data-detection) compares document counts over a window ending at the latest finalized bucket. The [default window](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) is the larger of two hours and eight bucket spans. The check runs every 15 minutes or once per window, whichever is shorter. With a 30-minute span, the default check looks back four hours every 15 minutes.
 
+If Kibana shows a delayed data annotation, record the affected interval. The check flags missing documents but doesn’t automatically incorporate them into finalized results. After increasing `query_delay`, look for fewer missed documents in newly queried intervals. Reconcile previously finalized intervals separately.
+
 The check is unreliable if an aggregation filters data or if you set `summary_count_field_name` without aggregations. For aggregated input, set this field to `doc_count` to use the check. If you choose another field name, you must disable the check. Compare source and aggregated counts in the same units even when no warning appears.
 
 ## Checking when missing documents became searchable
+
+Which interval gets a request that falls exactly on the boundary?
+
+[In two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/c3d8ba51e07101dec75a62efbb0d68c45b135a2c/labs/editorial-103/sample-boundaries), we used [range queries](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query) for two consecutive 1-minute intervals. Request x occurred 1 millisecond before the boundary, y exactly on it and z 1 millisecond later. Including the start and excluding the end (`gte`, `lt`) put x in the first interval and y and z in the second. Including just the first interval’s end (`lte`) counted y twice, raising the total from 3 to 4. Check the range bounds and request IDs before attributing a discrepancy to a delay. We didn’t run a datafeed in this comparison.
 
 1. For a job that takes one input per source document, use the same indices, filters and time field as the datafeed. Recount source documents from the start of the bucket up to but excluding its end. Compare this count with [`event_count` for the finalized bucket](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets). This field counts inputs the job processed. Anomaly records count results.
 2. For example, 120 source documents and 100 processed inputs leave a gap of 20. That gap alone cannot establish the cause. Even if both counts are 100, substituting another request for one slow request can change the mean. Compare request IDs and latencies captured at query time. Without that evidence, record only what you verified about the counts. Check clock skew and filters, then see whether the missing documents became searchable after the query. [`event.ingested`](https://www.elastic.co/docs/reference/ecs/ecs-event) marks arrival at the central store. You need separate search logs to check visibility.

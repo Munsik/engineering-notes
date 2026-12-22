@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: 17d564e877bbe10d46ad1cbc438155fe7d180c2a
+translatedFrom: cb450f5c614e22cd20bd45c8fc540ecadb5f07c5
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
@@ -115,6 +115,12 @@ How should you combine windows with different sample counts? In [two runs on a r
 The [downsampling method](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts) determines what survives. For gauges, `aggregate` keeps the minimum, maximum, sum and value count. With `last_value`, each metric retains only its final reading. For counter aggregation, check the version and whether the readings are cumulative or deltas. This single sample cannot establish how resets were handled.
 
 [ILM downsampling](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-downsample) replaces the original index with the summary index and deletes the original. Decide how long investigations require ten-second readings before setting your [retention policy](../05-tiers-and-retention/).
+
+Can you downsample a 5-minute summary into 12-minute buckets? The [new interval](https://www.elastic.co/docs/manage-data/data-store/data-streams/downsampling-concepts) must be a multiple of the previous one. A 15-minute interval meets that requirement, but a 12-minute interval doesn’t.
+
+Can a 1-minute histogram of the summary tell you which host spiked first?
+
+[In two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/c3d8ba51e07101dec75a62efbb0d68c45b135a2c/labs/editorial-103/sample-boundaries), we recorded values at midnight UTC and 1 minute later. Host a had readings of 90 and 10, and host b had 10 and 90. We queried the 5-minute summary in 1-minute buckets. Both hosts showed a maximum of 90 only in the midnight bucket. Running the same query on the raw data showed that b peaked 1 minute after a. The summary timestamp marks the start of the interval. Keep the raw readings if you need to establish the order of the spikes.
 
 ## Storage with free disk space
 
