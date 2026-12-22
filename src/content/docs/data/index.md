@@ -27,7 +27,7 @@ sizing을 하거나 비용 압박이 왔을 때 가장 먼저 부딪히는 질�
 | 03 | [저장 용량 비교](03-storage-footprint/) | `best_compression`, synthetic `_source`, logsdb, `logsdb_columnar`가 무엇을 줄이고 무엇을 잃는지, 절감률을 읽는 baseline, 라이선스와 template에 따라 달라지는 동작 |
 | 04 | [Shard와 bulk](04-shards-and-bulk/) | shard 크기 기준과 한도, bulk가 shard별로 쪼개지는 구조, bulk 크기, multi-tenant 설계, hot spotting 진단 순서 |
 | 05 | [오래된 데이터](05-tiers-and-retention/) | data tier, fully mounted와 partially mounted searchable snapshot, frozen 조회 지연, `_tier`와 탐지 rule, repository 운영 규칙 |
-| 06 | [매핑과 필드 수](06-mappings-and-fields/) | 매퍼 수와 힙 추정치, 한도를 넘은 필드의 검색과 재처리, 템플릿과 타입 충돌 |
+| 06 | [매핑과 필드 수](06-mappings-and-fields/) | 필드 수와 힙 추정치를 읽고, 재색인 뒤에도 필수 값으로 원래 문서를 찾을 수 있는지 확인하기 |
 | 07 | [메트릭과 TSDS](07-time-series/) | 기기와 시각별로 409 응답과 저장값을 대조해 재처리할 항목 고르기, 지연 데이터와 저장 크기, 다운샘플링 |
 
 ## 자주 묻는 질문

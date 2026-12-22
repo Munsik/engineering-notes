@@ -24,7 +24,7 @@ sidebar:
 
 | 순서 | 글 | 다루는 내용 |
 | --- | --- | --- |
-| 01 | [수집기 선택](01-choose-collector/) | Agent, Logstash, Kafka, syslog relay, Agent 내장 OpenTelemetry Collector의 역할과 decision tree |
+| 01 | [수집기 선택](01-choose-collector/) | Agent·Logstash·Kafka와 릴레이의 역할을 고르고, 실패한 항목을 다시 보낼 때 필요한 기록 정하기 |
 | 02 | [파싱 위치](02-where-to-parse/) | integration, `@custom` pipeline, Logstash의 역할 구분, failure store와 DLQ, 실패 문서 재처리, integration 업그레이드 |
 | 03 | [무중단 수집](03-no-gap-ingest/) | clustering 없는 수집기를 구성으로 이중화하는 패턴, 출력 교체와 재수집, filestream file identity, persistent queue, 순차 업그레이드 |
 | 04 | [UDP syslog](04-syslog-udp/) | UDP 유실 지점과 계측, 버퍼, relay, 부하 분산 |
