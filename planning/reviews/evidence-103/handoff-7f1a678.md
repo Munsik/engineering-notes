@@ -36,3 +36,7 @@
 ## 후속 검토 · 2026-12-22
 
 반영 14편 판정은 그대로다. [수집 06](batch-flow-review.md)과 [이상 탐지 01](batch-forecast-review.md)의 [한국어](https://github.com/Munsik/engineering-notes/commit/84977ca99d0e50a32198b9804f9be921b836fad1)와 [영어](https://github.com/Munsik/engineering-notes/commit/07dfe5d0a0cd76f08415b228172e0864d14c7420)를 보완했다. 이상 탐지 01의 C45를 확인해 인계 14편의 54개 기준 미결은 117건에서 116건으로 줄었다. 수집 06의 과거 손실률 철회와 혼합 예측 내역의 판단 보류를 유지했다.
+
+### 2026-12-22 · 데이터 설계 03과 수집 05의 후속 재심
+
+[데이터 설계 03](batch-footprint-review.md)과 [수집 05](batch-ledger-review.md)의 [한국어](https://github.com/Munsik/engineering-notes/commit/9df8499399691e77e3a020be207bf622ab16084f)·[영어](https://github.com/Munsik/engineering-notes/commit/edcf395c0dfcebd7aec23c86b1c803ead04aa2f8)를 보완했다. 예산 조건은 [한](https://github.com/Munsik/engineering-notes/commit/44c7f5227a3edb6eceb7111955ee11050b29dc9b)·[영](https://github.com/Munsik/engineering-notes/commit/c1aadd372244970b24b90c395fb15300a75992a4)에서 한 번 더 고쳤다. 두 편의 V01을 기록했다. C26은 모델 시험이 엇갈려 유지했다. 인계 제안 반영 14편과 공통 기준 미결 116건은 그대로다.

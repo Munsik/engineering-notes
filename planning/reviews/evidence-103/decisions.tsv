@@ -420,3 +420,5 @@ ml/anomaly-detection/01-job-design.md	C45	E	batch-forecast-review.md · 설명�
 ingest/02-where-to-parse.md	C13	P	batch-parse-review.md · 과거 응답과 항목별 변환 전후 값은 미확인이다.
 ingest/02-where-to-parse.md	C45	E	batch-parse-review.md · 과거 화면 120·35와 문서의 201, 재처리 요약 60/60과 270/300, 새 네 항목과 상태 코드, 버전·설정값·예시를 분리하고 출처를 대조했다.
 search/03-esql.md	C08	P	batch-search-review.md · 추론 서비스별 조건과 과거 비교의 전체 확인 목록은 미결이다.
+data/03-storage-footprint.md	C26	P	batch-footprint-review.md · 예산 기준을 명시했다. 영어 단답과 근거 포함 응답이 달라 보류한다.
+ingest/05-count-reconciliation.md	C26	P	batch-ledger-review.md · 복구 전후 순번별 건수를 제시했다. 양 언어에서 단답과 근거 포함 응답이 달라 보류한다.

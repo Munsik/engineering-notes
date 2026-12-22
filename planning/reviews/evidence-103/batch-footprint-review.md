@@ -36,3 +36,20 @@ C13 등 최종 재심에는 Basic과 일반 index 생성 응답, Hosted 9.6.0 �
 [첫 응답](batch-footprint-first.jsonl)과 [재심 발췌 응답](batch-footprint-reader.jsonl)을 구분한다. [질문과 판단 근거](section-questions.tsv)의 재심 답 기호는 6/6건이 일치했다. [자유 응답](../../../labs/editorial-103/reader/after.jsonl), [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl), [이유 포함](../../../labs/editorial-103/reader/transfer/explain.jsonl)을 별도로 대조했다. 같은 모델로 같은 질문을 검토한 결과다. 실제 초독자 시험과 새로운 독립 표본은 미확인이다.
 
 2024~2026년 관련 연구를 검색했으나 이 예제와 설정·분모가 맞는 독립 연구로 효과를 확인하지 못했다. 공급사 자료와 실험의 한계를 유지한다. 로컬 빌드에서 양 언어의 320px와 1,280px 본문, 표, 핵심 판단 이동과 언어 전환을 확인했다. 해당 본문에 예측·초기화 위젯은 없다. 외부 실습과 실사이트는 미확인이다. V02·03·06·10만 위 근거 범위에서 대조했다. 최종 승인은 보류한다.
+
+## 2026-12-22 요점 재심
+
+- V01 data/03-storage-footprint.md main 8261b4a와 PR 7dcc2f1의 출처·문체·용어·보안 지침은 같았다. PR은 공통 49개에 독자 관련 5개를 더했다. 두 언어의 색인, 본문, 컬렉션과 열린 #101·102의 변경 경로를 대조했다. 본문 CC BY 4.0과 코드 MIT 및 제3자 예외를 유지하며 공개 시점에 다시 본다.
+- 기존 V02·03·06·10은 위 질문과 경로, 아래 반례 범위에서 유지한다. V04·05·07·08·09·11 전체와 C26은 미결이다. [출처 대조](batch-footprint-sources.tsv)는 문서 해시와 저장소 객체를 기록한다. [릴리스 노트](https://www.elastic.co/docs/release-notes/elasticsearch) 대조와 링크 확인만으로 모든 인용이나 배포별 기본값을 확정하지 않았다.
+
+기본 압축과 이미 best_compression인 경우의 분모를 풀었다. [원본 1](../../../labs/data/storage-footprint/results/9.6.0/raw_run1.jsonl)과 [원본 2](../../../labs/data/storage-footprint/results/9.6.0/raw_run2.jsonl)에서 base 설정당 30만 건의 병합 후 저장량을 읽고 100 × (1 − logsdb / 기준)을 재계산했다. std 대비 64.7753·64.7844%, std-bc 대비 44.7818·44.7608%다. 절대 편차는 각각 0.0091·0.0210%p다. 정렬과 원문 방식도 달라 압축 하나의 효과나 청구액에 적용하지 않는다.
+
+[압축 방식의 index.codec](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules)과 [합성 원문 변경과 보존](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field), [keyword의 Synthetic source](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)를 대조했다. [자체 구축](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud)에서 logsdb와 해당 합성 원문은 별도 행이다. Trial 결과를 Basic으로 확대하지 않는다. 과거 logsdb에서 DNS 순서가 보존됐다는 반론은 타당하다. 새 standard 시험의 keyword 두 필드에 한정하면 두 필드의 집합은 같았지만 첫 값은 bb → aa → ba → bb였다. 두 번째 필드의 첫 값을 사용하지 않는 앱은 첫 필드만 보존해도 이 기준을 만족한다. 실사용 앱 오류는 관측하지 않았다.
+
+첫 자유 응답은 현재 설정에 적용할 수 있는 절감률을 제시하지 못했다. [한국어](https://github.com/Munsik/engineering-notes/commit/44c7f5227a3edb6eceb7111955ee11050b29dc9b)와 [영어](https://github.com/Munsik/engineering-notes/commit/c1aadd372244970b24b90c395fb15300a75992a4)에 64.8%를 그대로 예산에 쓰지 말라는 조건을 추가했다. 재시험에서 한국어는 같은 입력의 재측정, 영어는 codec 확인을 제안했으나 영어가 예산 적용 여부를 명확히 답하지 않았다. 배열 순서로 앱이 깨질 때 보류할지 묻는 단답은 두 차례 모두 한국어 Y와 영어 N, 근거 포함은 모두 Y다.
+
+[이번 계획과 원본](../../../labs/editorial-103/first-value-and-counts/README.ko.md)에서 격리한 9.6.0 노드 두 개의 판정값 차이는 없었다. [한글](https://github.com/Munsik/engineering-notes/commit/9df8499399691e77e3a020be207bf622ab16084f) · [영어](https://github.com/Munsik/engineering-notes/commit/edcf395c0dfcebd7aec23c86b1c803ead04aa2f8) · [최종 요점 질문](section-questions.tsv) coverage35-footprint · [응답](coverage35-footprint-reader.jsonl). 핵심 판단에서 굵게 표시한 기호를 빼고 지시문, 본문, 질문을 빈 줄로 이어 [발췌 시험](../../../labs/access/review/read.py)의 capture로 실행했다. 추가 질문의 선택과 근거 6/6이 맞아도 기존 단답 불일치를 상쇄하지 않는다. 모델과 응답 형식이 함께 달라 원인을 특정할 수 없다. 실제 초독자는 미확인이다.
+
+[예산 문구 수정 전 응답](coverage35-footprint-initial.jsonl)은 자유 응답, 단답, 근거 포함 순서로 각각 한영 두 건이다.
+
+Chrome 한영 320px·1280px에서 각각 표 11개의 마지막 열과 도식 한 개, 언어 전환, 도입과 결과의 이동, 핵심 판단 직접 진입을 확인했다. 문서 가로 넘침은 없었고 390px에서도 요점을 읽었다. 본문에 예측·초기화 위젯은 없다. 외부 실습과 실사이트의 확인은 별도다.

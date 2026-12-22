@@ -33,3 +33,18 @@ C06·08은 배포별 상태와 Agent 통합별 제공 조건, C12·13은 동일 
 [첫 응답](batch-ledger-first.jsonl)과 [재심 발췌 응답](batch-ledger-reader.jsonl)을 구분한다. [질문과 판단 근거](section-questions.tsv)의 재심 답 기호는 6/6건이 일치했다. [자유 응답](../../../labs/editorial-103/reader/after.jsonl), [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl), [이유 포함](../../../labs/editorial-103/reader/transfer/explain.jsonl)을 별도로 대조했다. 같은 모델로 같은 질문을 검토한 결과다. 실제 초독자 시험과 새로운 독립 표본은 미확인이다.
 
 2024~2026년 관련 연구를 검색했으나 이 예제와 설정·분모가 맞는 독립 연구로 효과를 확인하지 못했다. 공급사 자료와 실험의 한계를 유지한다. 로컬 빌드에서 양 언어의 320px와 1,280px 본문, 표, 핵심 판단 이동과 언어 전환을 확인했다. 해당 본문에 예측·초기화 위젯은 없다. 외부 실습과 실사이트는 미확인이다. V02·03·06·10만 위 근거 범위에서 대조했다. 최종 승인은 보류한다.
+
+## 2026-12-22 요점 재심
+
+- V01 ingest/05-count-reconciliation.md main 8261b4a와 PR 7dcc2f1의 출처·문체·용어·보안 지침은 같았다. PR은 공통 49개에 독자 관련 5개를 더했다. 두 언어의 색인, 본문, 컬렉션과 열린 #101·102의 변경 경로를 대조했다. 본문 CC BY 4.0과 코드 MIT 및 제3자 예외를 유지하며 공개 시점에 다시 본다.
+- 기존 V02·03·06·10은 위 질문과 경로, 아래 반례 범위에서 유지한다. V04·05·07·08·09·11 전체와 C26은 미결이다. [출처 대조](batch-ledger-sources.tsv)는 문서 해시와 저장소 객체를 기록한다. [릴리스 노트](https://www.elastic.co/docs/release-notes/elasticsearch) 대조와 링크 확인만으로 모든 인용이나 배포별 기본값을 확정하지 않았다.
+
+예제의 1번과 10번을 곧바로 재처리할 위험이 있어 먼저 같은 소스와 실행의 송신 성공 목록을 확인하도록 고쳤다. [STATS의 Group by column](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by), [Beats 중복 방지와 문서 ID](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication), [색인 API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-index)를 대조했다. [자체 구축](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud)의 기본 ES|QL과 중앙 관리 조건을 구분한다. 새 시험은 Filebeat나 Logstash를 거치지 않았다.
+
+책임자가 총 10건을 근거로 마감하면 성공 목록의 양끝 누락을 놓친다. 고유 10개로 복구됐다는 실무자의 반론도 4번 사본 수를 설명하지 못한다. 같은 인덱스와 문서 ID로 보충분을 다시 쓴 뒤에도 초과분 두 개가 그대로였다. 원본과 재처리 이력이 없으면 사본을 임의로 지우지 않는다. 기존 UDP 시험을 다시 검산하면 송신 오류가 2번일 때 저장 쪽 누락은 4번이고 반대는 2번이다. 네트워크 손실 원인과 fingerprint 비용은 계속 미확인이다.
+
+자유 응답은 한영 모두 순번별 누락과 중복을 확인했고 한국어는 성공 목록 부재 시 보류까지 답했다. 영어는 같은 답을 반복했다. 총계가 같을 때도 대조할지 묻는 단답은 양쪽 N, 근거 포함은 양쪽 Y다.
+
+[이번 계획과 원본](../../../labs/editorial-103/first-value-and-counts/README.ko.md)에서 격리한 9.6.0 노드 두 개의 판정값 차이는 없었다. [한글](https://github.com/Munsik/engineering-notes/commit/9df8499399691e77e3a020be207bf622ab16084f) · [영어](https://github.com/Munsik/engineering-notes/commit/edcf395c0dfcebd7aec23c86b1c803ead04aa2f8) · [최종 요점 질문](section-questions.tsv) coverage35-ledger · [응답](coverage35-ledger-reader.jsonl). 핵심 판단에서 굵게 표시한 기호를 빼고 지시문, 본문, 질문을 빈 줄로 이어 [발췌 시험](../../../labs/access/review/read.py)의 capture로 실행했다. 추가 질문의 선택과 근거 6/6이 맞아도 기존 단답 불일치를 상쇄하지 않는다. 모델과 응답 형식이 함께 달라 원인을 특정할 수 없다. 실제 초독자는 미확인이다.
+
+Chrome 한영 320px·1280px에서 각각 표 8개의 마지막 열과 도식 한 개, 언어 전환, 도입과 결과의 이동, 핵심 판단 직접 진입을 확인했다. 문서 가로 넘침은 없었고 390px에서도 요점을 읽었다. 본문에 예측·초기화 위젯은 없다. 외부 실습과 실사이트의 확인은 별도다.

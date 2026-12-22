@@ -1,17 +1,17 @@
 source_id	method	digest	detail	url
-362	sha256	8eb478ca2e0b3b4f373fd04eae4a5943f69b070e42b07e1a2ff4cecb617705cd	20945 characters	https://www.elastic.co/docs/reference/elasticsearch/columnar
+362	sha256	ad3573ce3419d10ed31474957e1e0ea4ed9575f6fa63e74bba3be135ddcc4279	20945 characters	https://www.elastic.co/docs/reference/elasticsearch/columnar
 1380	sha256	f7e240832b9b1522353fec3794effede5a8c740b3d43f73436203a979aea5f7e	28069 characters	https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf
 998	github-tree	1921efa9b296d7d1147958d2feeb3e5a69937549	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint
 329	sha256	c94a6b2ac71697e13f08824be8cce7c0900359462cf9c30c096b82efc5c057c8	3868 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream
 561	sha256	24fe0544b99064bd0613e7a8b057c01e66f437d6306239816f1e8b91e2675e87	10106 characters	https://www.elastic.co/search-labs/blog/elasticsearch-logsdb-index-mode
 557	sha256	3250287162979afdbd076d78f9829d80227b896845c54711076d54022b72768d	21107 characters	https://www.elastic.co/observability-labs/blog/elasticsearch-logsdb-storage-evolution
-383	sha256	2dab2729d996bc30370898b82832996a8d2a01fb64d089f289188b893be5cf81	19937 characters	https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules
-395	sha256	c574604e96bc3ddf2de67d77f72ff516e36f8cedd03514820e4de9eba29d54f3	11951 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field
+383	sha256	feb6032c54a09e89e5dc0adfffcec60a9a493e9615d8692c74d9920f877a7664	19937 characters	https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules
+395	sha256	78c6edb6113b8d899cfa70ae0d30cab4862f4be08e7361aa876c094515c0d748	11951 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field
 330	sha256	f4ec0e60504bd0d600b1cbcb95fb685f1d3960989ba044d80c3ed48ca17e9857	9270 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure
 768	github-blob	dfd2a80b1bbd646f9dab12ff51bb22609506f100	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/_datagen/loggen.py
 815	github-blob	37783a2da5674c898248257b8fa4678f958c06b5	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/summary.csv
 999	github-tree	2b56f414dea3a528956c378acc736ad86d8f2c64	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint/results
-71	sha256	638af9df8acc1d381be57b537ea53c4d1085dd4f9021e5118d11813dd24af9f1	29501 characters	https://github.com/elastic/elasticsearch/pull/161944
+71	sha256	c0e3455dc0a87ef78c0fefba5bcc2735421129027d5a78ac7f4278e400d928f6	29501 characters	https://github.com/elastic/elasticsearch/pull/161944
 559	sha256	092e1678381c7ae52c8a9822b2ceb8ad862b3f022c4a3c9550d01bf6353376be	17840 characters	https://www.elastic.co/search-labs/blog/columnar-storage-elasticsearch-index-modes
 63	sha256	8fc5a2de4571d99cc3bc563f7df316a9c2263364d6bf1bfa80b457e98e25acda	13536 characters	https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/StringColumnOptions.java
 62	sha256	6999298663168bc1bb1cad007e8fabd56bee8607f5e41176e79eda588596fdae	6708 characters	https://github.com/elastic/elasticsearch/blob/v9.6.0/libs/columnar/src/main/java/org/elasticsearch/columnar/string/DictionaryPolicy.java
@@ -26,7 +26,8 @@ source_id	method	digest	detail	url
 331	sha256	69f925e374475c3f1646eac897273782a636f4ef849bfb897efe4bdbb3b0134d	6064 characters	https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-integrations
 1406	sha256	9bce046045b78ff6390fa09b39ac0c047e1457ec36c2b6183f7d41cbad373a0d	215046 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-get-component-template
 979	github-tree	57245904e292fd991c0817bccdb7d0144672c132	acd6b036fee784d923cd377ab7210b1ece3028dd	https://github.com/Munsik/engineering-notes/tree/acd6b036fee784d923cd377ab7210b1ece3028dd/labs/editorial-103/defaults
-378	sha256	5c458918d8e8cca232e7a700bfb1e50cbd17023f8d737006f4636f1c2a70092e	8087 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings
+1614	github-tree	aab2c6db65147bfd596b8b65505907c1d65b7946	e1df2540c1b63e2195ee8ce43b4b65078ccdc96b	https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts
+378	sha256	e668102e0bb31e9740645fa55d60b6a82799ab07018bb2a5a9eb94d75df2de4a	8087 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings
 130	sha256	c31dc68899b800fce5aeb521f8111cb3381c3eacea57e96530490e95887ccb3b	6462 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-forcemerge
 56	sha256	f25586707c7f084fa162faeea1aba6423d29bd40c559a64583ced52c02260c50	105462 characters	https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/cluster/metadata/ProjectMetadata.java
 59	sha256	4bddd4b00934286f79b3390e82e3e585cbcc3e7c0168513e45878888d2f87505	24972 characters	https://github.com/elastic/elasticsearch/blob/v9.5.5/x-pack/plugin/logsdb/src/main/java/org/elasticsearch/xpack/logsdb/LogsdbIndexModeSettingsProvider.java
