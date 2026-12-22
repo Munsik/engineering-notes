@@ -447,3 +447,5 @@ change/08-major-upgrade.md	C08	E	batch-upgrade-review.md · 4-8의 복구 위치
 data/03-storage-footprint.md	C08	E	batch-footprint-review.md · 1-3의 기본 적용 범위, 소스 모드, 정렬과 절감률 분모를 대조했다. 기본 합성에서 빈자리가 사라졌다. 과거 Basic과 Hosted 요청 내역과 codec 내부 버전 경계는 확인 필요.
 detection/01-trustworthy-alerting.md	C08	E	batch-trigger-review.md · 5-2의 무자료·연속 실행·이벤트 로그를 재검토했다. 시각 상한을 넣고 GET과 검색을 구분했다. 과거 버전의 flapping 경계와 배포별 조회 권한은 확인 필요.
 ingest/03-no-gap-ingest.md	C08	E	batch-delivery-review.md · 2-3의 PQ·ACK·출력 전환을 재검토했다. 같은 사건의 재시도라도 쓰기 인덱스가 바뀌면 사본이 늘었다. 입력별 중단 시간과 장애 시 복구 범위는 확인 필요.
+ingest/06-flow-dashboard.md	C08	E	batch-flow-review.md · 2-6의 Streams 상태와 ES|QL 집계 순서를 재확인했다. 기존 P7에는 시간 상한이 없어 미래 값이 무수신 행을 가린다. 배포별 필터와 패키지 버전, 최초 GA 시점은 확인 필요.
+data/06-mappings-and-fields.md	C08	E	batch-fieldcopy-review.md · 1-6에서 필드 한도·원문 보존·실패 저장소와 값별 검색을 대조했다. 배열 일부 누락과 columnar 생성 버전 예외를 보완했다. 과거 대량 입력별 응답과 마지막 키의 원인은 확인 필요.

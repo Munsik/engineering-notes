@@ -314,6 +314,8 @@
 
 ## 1-6. 한도를 넘은 로그를 다시 받을 것인가
 
+2026-12-23 · 필수 코드가 배열이면 존재 여부와 모든 값의 조회 가능 여부가 같은가? 생성 버전에 따라 제한이 달라지는가? 05에서 보관 대상을 정한 담당자는 [배열 시험](../../labs/editorial-103/clock-and-arrays/)처럼 ID별로 원문과 검색값의 차이를 남긴다. [버전 예외 및 확인 필요 항목](../reviews/evidence-103/batch-fieldcopy-review.md)을 확인하고 복구 원문이 없으면 재처리를 보류한다.
+
 2026-12-22 개정 검토. [06](../reviews/evidence-103/batch-fieldcopy-review.md)에서 매핑 생성과 첫 쓰기 시간을 더해 비교했다. 재색인한 문서 수가 같을 때도 필수 값별 검색 ID를 확인한다.
 
 2026-12-22 [필드 한도 재심](../reviews/evidence-103/batch-mapper-review.md). 보존 원문을 확보한 수집 운영자가 키를 고정할지 정한다. 한 문서에서 무시된 이름이 여럿이면 몇 건인가? 정확한 값만 찾으면 되는가? 첫 키와 마지막 키의 일치 ID, 분석 검색의 필요 여부와 재전송 보류 이유를 남긴다. 05의 보관 기간과 07의 시계열 식별은 바꾸지 않는다.
@@ -324,7 +326,7 @@
 
 - [한도 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)의 매퍼 수와 [실패 저장소](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)의 응답을 구별한다. [logsdb](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)의 원문 보존 방식과 [구독표](https://www.elastic.co/subscriptions)를 대조한다.
 - [x] [기존 결과](../../labs/data/mappings-and-fields/results/)의 키 표본, [새 실험](../../labs/editorial-103/keep-matches/)의 한도 변경과 같은 ID 재처리를 구별한다.
-- [ ] 대량 입력의 항목별 실패와 마지막 키의 누락 원인을 확인한다. 단일 노드의 시간을 운영 권고치로 쓰지 않는다.
+- [ ] 확인 필요. 대량 입력의 항목별 실패와 마지막 키의 누락 원인을 확인한다. 단일 노드의 시간을 운영 권고치로 쓰지 않는다.
 
 ## 1-7. 디스크별 측정값과 재처리
 

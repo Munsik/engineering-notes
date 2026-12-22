@@ -87,3 +87,13 @@ Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, �
 [직전 단답](https://github.com/Munsik/engineering-notes/blob/e45fc9eceb65e28d8b672633ba0ce1be66a8adf6/labs/editorial-103/reader/transfer/responses.jsonl)과 수정 후 결과를 분리했다. [출력 형식 대조](../../../labs/editorial-103/reader/transfer/format39.md) 두 회차 모두 같은 모델·질문의 영어 답은 열거형 지정 시 N, 생략 시 Y였다. 한국어는 모두 Y다. 실제 독자의 답은 없다.
 
 로컬 빌드에서 한영 320·1280px 일반 진입, 언어 전환과 #key-takeaway 직접 진입을 확인했다. 페이지 가로 넘침은 없었다. 390px에서도 요점 영역을 확인했다. 이 글에는 예측·초기화를 조작하는 실습이 없다. 표 7개와 그림 3개를 확인했다.
+
+## 2026-12-23 · 관측 시각 이후의 수신값
+
+[한국어·번역 기준](https://github.com/Munsik/engineering-notes/commit/ad293cb5814910c46694d56388f2b6a8cd858478) · [영어](https://github.com/Munsik/engineering-notes/commit/a8087cdd4700739830bdc86908165544cef201bf) · [실행 전 계획](../../../labs/editorial-103/clock-and-arrays/plan.ko.md) · [원본 1633](../../../labs/editorial-103/clock-and-arrays/README.ko.md)
+
+- C08 · [2-6](../../collections/02-ingest.md)의 목록을 [출처표](batch-flow-sources.tsv)와 대조했다. 510 Streams는 Stack 9.2부터 GA, 506 Data Set Quality는 Stack과 Serverless 베타, 344 Map은 Serverless preview이고 수집 전 처리는 private preview다. 270 Dashboards API의 9.5 GA를 차트·control이나 Terraform에 확대하지 않는다. 423 Agent 알림은 설치·업그레이드 전에 해당 등급이나 평가판이 필요하다. [Logstash integration](https://www.elastic.co/docs/reference/integrations/logstash)의 Metrics (Elastic Agent)와 Stack Monitoring UI는 호환되지 않는다. 171의 노드 통계와 설치된 패키지의 필드 목록은 별개다. 초기 출시 이력·Map 세부 제공 범위·Lens·viewer·패키지와 패널 시간 필터 중 남은 것은 기획 문서에 확인 필요로 명시했다.
+- 1611의 P7과 [패널 원문](../../../labs/ingest/flow-dashboard/panels.esql), 1368 WHERE와 475 STATS를 다시 열었다. 당직자는 미래 수신이 있으면 정상으로 볼 수 있는가? 하한만 둔 두 실행에서 15분 행이 사라졌다. 데이터셋과 호스트를 고정하고 종료 시각을 포함하자 두 번 모두 15분 행이 돌아왔다. 시계가 실제로 틀렸는지는 이 입력으로 모른다. 시니어 운영자가 지적할 수 있는 상위 시간 필터가 이미 미래 값을 제외하면 차이가 없을 수 있다. 기존 배포 파일은 당시 비교 기준으로 유지하고 한영 본문에서만 상한을 추가했다. 원본 1366과 1624는 저장 응답을 재검산했다. 860·861의 mixed는 3%, retry는 null이며 원래 식과 분모 보호식의 took은 715/96, 48/49 ms다. 순서 효과가 남는다.
+- [모델 응답](section46-flow-reader.jsonl)은 상한 전 표시 N, 적용 뒤 복귀 Y, 실제 운영 시계가 5초 빠른지 U로 한영 모두 근거가 맞았다. 실제 수집기·Kibana 화면이나 과거 UDP 손실의 새 실측은 없다. C06·21·26·42·43·44·45와 V04·05·07·09·11은 보류한다.
+
+06:36:59~06:40:21 합본 빌드, 링크 251쪽, SEO 250쪽, 번역과 저장 응답을 확인했다. 로컬 320·1280px에서 한영 일반 진입과 언어 전환, 표 마지막 셀, 판단 링크와 직접 진입을 확인했다. 페이지 가로 넘침은 0px였다. 390px 요점 화면도 읽었다. 두 글 모두 별도 조작형 웹 실습은 없다. 모델 발췌문 시험으로 기존 요점 독해 미결을 닫지 않았다. 표 7개와 이미지 3개를 확인했다. 송신 64,000건씩에서 고유 저장 38,520건과 50,063건을 확인했다. 실제 화면의 필터와 송신 원본이 없으면 정상 여부를 보류한다.

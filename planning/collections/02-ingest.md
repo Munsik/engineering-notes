@@ -409,6 +409,8 @@
 
 ## 2-6. 수집 흐름을 대시보드로 어떻게 보는가
 
+2026-12-23 · 수집 05에서 빠진 송신 ID를 구분한 당직자는 등록 목록에서 무수신 표와 시각 이상 목록을 나눠 남긴다. 같은 소스의 미래 시각이 정상 기록을 가리는가? 조회 종료 시각을 바꿔도 표가 비는가? [시간 상한 시험](../../labs/editorial-103/clock-and-arrays/)은 색인된 단일 시각만 다룬다. 07의 증설 판단은 보류한다. [공식 출처와 확인 필요 항목](../reviews/evidence-103/batch-flow-review.md)
+
 2026-12-21 재심. 수신 대비 ACK와 송신 대비 고유 저장을 분리한다. 마지막 수신 시각이 없는 소스까지 등록 목록과 대조하고 미확인 대상과 재점검 시각을 기록한다. [대조 기록](../reviews/evidence-103/batch-flow-review.md)
 
 상태: `발행` (2026-11-26, lab 9.5.5 확인) (신규)
@@ -462,14 +464,14 @@
 
 ### 확인할 사실
 
-- [x] Streams는 Stack 9.1 preview, 9.2부터 GA
-- [x] Streams Map, Streams sources, destinations는 Serverless preview, Stack unavailable. 수집 전 처리와 라우팅은 private preview
-- [x] Lens 차트 종류에 sankey 없음(Kibana 문서의 chart 목록 기준)
-- [x] Logstash Stack Monitoring pipeline viewer의 9.x 상태와 Agent 기반 모니터링에서 쓸 수 있는지
-- [ ] ES|QL control과 ES|QL 차트의 dashboard GA 버전 (다루지 않음. 대시보드는 ES|QL 패널 기준으로 씀)
-- [x] Logstash integration이 flow metrics를 수집하는지와 필드 이름
+- [x] Streams의 Stack GA는 9.2부터다. Data Set Quality는 별도 베타 기능이다.
+- [x] Streams Map은 Serverless preview로 표기되며 수집 전 처리는 private preview다.
+- [x] Logstash 패키지에서 Metrics (Elastic Agent)와 Metrics (Stack Monitoring)의 UI가 다르다.
+- [x] 배포용 P7의 하한만 적용한 경우와 종료 시각을 포함한 예제의 차이를 대조했다.
+- [ ] 확인 필요. Streams 최초 미리 보기 시점, Map의 Stack 제공 여부와 sources·destinations별 단계, Lens의 Sankey 지원 범위, pipeline viewer와 설치된 패키지별 flow 필드, ES|QL control·차트 최초 GA, 실제 대시보드 필터의 영향은 별도 확인한다.
 
 ---
+
 
 ## 2-7. 수집 계층에 자원은 얼마나 필요한가
 
