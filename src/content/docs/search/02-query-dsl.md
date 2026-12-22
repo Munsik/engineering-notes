@@ -440,7 +440,11 @@ A팀을 찾는 `should`만 두면 `a`, `b`가 나옵니다. 같은 `bool`에 pro
 
 한 요청 안에 결제와 장바구니 시도가 하나씩 있습니다. 두 시도를 `nested` 배열로 저장했습니다. 요청 a의 상태 코드는 결제 503, 장바구니 200입니다. b는 결제 200, 장바구니 503이고 c는 둘 다 200입니다. 결제와 503을 각각 별도 [`nested` 쿼리](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-nested-query)로 찾고 바깥 `bool.filter`에서 둘 다 요구하면 어떤 요청이 남을까요?
 
-[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/307b7ae28c110a10a0292dbf62b3c0e5ff2a3859/labs/editorial-103/pairs-and-values) 모두 a와 b가 나왔습니다. 각 쿼리가 서로 다른 시도에서 일치해도 같은 상위 요청을 반환하기 때문입니다. 결제 자체가 실패한 요청만 필요하다면 하나의 `nested` 안에서 두 조건을 모두 요구하세요. 그러자 a만 남았고 다시 두 쿼리로 나누면 b도 돌아왔습니다.
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/307b7ae28c110a10a0292dbf62b3c0e5ff2a3859/labs/editorial-103/pairs-and-values) 모두 a와 b가 나왔습니다. 각 쿼리가 서로 다른 시도에서 일치해도 같은 상위 요청을 반환하기 때문입니다. 결제 시도에서 503이 난 요청만 필요하다면 하나의 `nested` 안에서 두 조건을 모두 요구하세요. 그러자 a만 남았고 다시 두 쿼리로 나누면 b도 돌아왔습니다.
+
+이번에는 서비스에 관계없이 503이 한 번이라도 기록된 요청을 빼려 합니다. 시도 배열이 빈 d와 결제 시도에 상태 코드가 없는 e를 추가합니다. `must_not`을 어디에 두면 될까요?
+
+[별도 실험 두 번](https://github.com/Munsik/engineering-notes/tree/447e1fb856800d1734a1dd6a976f91a98b73efa0/labs/editorial-103/conflicts-and-exclusions) 모두 `nested` 안에서 503을 제외하자 a, b, c, e가 남았습니다. a와 b에는 200인 시도가 있고 e의 시도도 503과 일치하지 않습니다. 503을 찾는 `nested` 쿼리 전체를 바깥 `bool.must_not`에 넣자 c, d, e가 남았습니다. 시도가 없는 d와 상태가 빠진 e는 미확인으로 분리하세요. 바깥 `bool.filter`에서 상태가 색인된 시도를 하나 이상 요구하고, 503이 있거나 상태가 빠진 시도가 하나라도 있는 요청을 제외하니 c만 남았습니다. 이 결과로 결제 성공 여부까지 알 수는 없습니다.
 
 [핵심 판단](#key-takeaway)
 
