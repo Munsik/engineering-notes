@@ -1,15 +1,17 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: 44c7f5227a3edb6eceb7111955ee11050b29dc9b
+translatedFrom: 0a45057f33556af1f1152f4cc6c9141194e8f1a6
 sidebar:
   label: 03. Storage footprint
   order: 3
 ---
 
-Can you apply a published LogsDB savings figure to today’s disk usage when you double retention? A team already using `best_compression` starts from a different baseline than one using default compression.
+How much disk space could LogsDB save when you double log retention? If you already use `best_compression`, that’s your baseline.
 
-So I loaded the same logs with five different settings and compared size, indexing cost, query latency and the `_source` you get back.
+If reordering an array in `_source` breaks a downstream application, put the migration on hold even if disk usage drops. For example, an application that routes a request based on the first entry could send it to the wrong destination.
+
+We loaded the same logs under five configurations and compared storage size, indexing cost, query latency and the returned `_source`.
 Where storage goes inside segment files is covered in [01. Segment lifecycle](../01-segments/#measured-where-the-storage-goes), and why the comparison runs after a force merge is covered in [02. Merge and force merge](../02-merge-and-force-merge/#space-saved).
 
 :::note[Scope]
@@ -300,14 +302,16 @@ Check these before switching:
 
 In a [separate 9.6.0 trial test](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts), we wrote `b, a, b` to both `route` and `tags`. An application that reads the first value of each field expects `b, b` from the original document. On a standard index, synthetic `_source` returned `a, a` as the first values. Setting `synthetic_source_keep: all` on `route` alone gave `b, a`. Applying it to both fields restored `b, b` in both runs. Comparing sets of values would have shown no difference across the four configurations.
 
+Even when the array matches, the application may look for the wrong key. In [two 9.6.0 trial runs](https://github.com/Munsik/engineering-notes/tree/6d8116d696bc628930bd8c7a2afa99cd7861e358/labs/editorial-103/keys-and-senders) on a standard index with synthetic `_source` and `index.mapping.synthetic_source_keep: arrays`, GET returned the original `route` array, `["b","a","b"]`. But the value `"shop"` from the literal top-level key `"service.name"` came back as `{"service":{"name":"shop"}}`. Code looking for the literal key at the top level missed it in both runs.
+
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Put the switch on hold if a change in array order breaks an application, even if the new setting saves space.**
+**Hold the switch if a change in array order breaks a downstream application.** Keep stored `_source` even if the new configuration saves space.
 
-As the log operator, check your current codec and `_source` mode first. If you already store the original with `best_compression`, don’t budget for a 64.8% reduction. In the second `base` run on a 9.6.0 trial license, switching to `logsdb` reduced bytes per document by 64.8% from the default compression baseline and 44.8% from the `best_compression` baseline. Repeat the comparison with your current settings and identical input.
+Index the same logs under your current and proposed settings. For each, record the effective codec and `_source` mode, bytes per document and application output. Reconsider the migration only when outputs match, even for applications that rely on array order or key structure.
 
-Keep stored `_source` while you read the same logs under both settings. Reconsider the switch when application outputs match, including those that depend on array order or key structure.
+If you already store the original with `best_compression`, don’t budget for a 64.8% reduction. In the second `base` run on a 9.6.0 trial license, switching to `logsdb` reduced bytes per document by 64.8% from the default compression baseline and 44.8% from the `best_compression` baseline. For your budget, measure savings against your current settings.
 
 </aside>
 

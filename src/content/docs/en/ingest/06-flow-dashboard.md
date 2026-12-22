@@ -1,13 +1,13 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: 84977ca99d0e50a32198b9804f9be921b836fad1
+translatedFrom: 0a45057f33556af1f1152f4cc6c9141194e8f1a6
 sidebar:
   label: 06. Flow dashboard
   order: 6
 ---
 
-Collector input and Elasticsearch writes fall together. Should you add collectors? Check successful sends over the same interval first. If sends also fell, check the source schedule. If sends held steady, check receiver counts and queues. Even when the silence table is empty, account for every registered source.
+Collector input and Elasticsearch indexing throughput have both dropped. Before deciding whether to add collectors, check how many events the source successfully sent during the same interval. If the count also fell, check the source’s job schedule. If it held steady, inspect the collector’s receive counts and queue. Even if the silence table is empty, check the last arrival time for each registered source.
 
 :::note[Correction, December 21, 2026]
 We withdrew the UDP loss estimate and the claim about where events went missing in the screenshot. We could not verify the original send and receive records. The trials below used separate data.
@@ -246,6 +246,8 @@ Each run stored 1,600 extra copies. Calculating the gap from distinct counts giv
 
 The [Filebeat output](https://www.elastic.co/docs/reference/beats/filebeat/understand-filebeat-logs) counter `failed` reached 3,200 in both runs. On the same route at 500 events per second, it reached 130 and 260 even though every ID arrived in both runs. Failed sends can be retried, so keep them separate from missing IDs. Zero receives leave ACK coverage undefined. Check the output backlog when coverage is low. When coverage is high but delivery is low, compare sender, receiver and storage records.
 
+In [two synthetic scenarios](https://github.com/Munsik/engineering-notes/tree/6d8116d696bc628930bd8c7a2afa99cd7861e358/labs/editorial-103/keys-and-senders), the collector received four events in one minute and two in the next. Storage counts fell by the same amount. When the sender sent only two events in the second minute, both were accounted for. When it still sent four, IDs 3 and 4 from that minute were missing until the next check. Both runs on Elasticsearch 9.6.0 with a trial license gave the same result when we queried the records with ES|QL and compared IDs by sending interval. We did not measure network delay.
+
 [Key takeaway](#key-takeaway)
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
@@ -255,9 +257,11 @@ The [Filebeat output](https://www.elastic.co/docs/reference/beats/filebeat/under
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**When collector input and throughput fall together, check sender volume first, before deciding whether to add collectors.**
+**When collector input and throughput both fall, check sender volume first.** You need that count before deciding whether to add collectors.
 
-Match the IDs sent successfully to the IDs stored in the same interval. Both runs acknowledged 100% of received events, but only 60.19% and 78.22% of sent IDs reached storage. Record the last arrival, unresolved events and next check for each registered source. Once you know the sender volume, choose where to look next. If sends held steady but arrivals fell, inspect the delivery path. If arrivals held steady but the queue grew, inspect the output.
+If the source logged fewer successful sends during the same interval, check its job schedule. If sends held steady but the collector received fewer events, inspect the delivery path. If the receive count held steady but the collector’s queue grew, check its output.
+
+Both trials showed 100% ACK coverage for received events, yet only 60.19% and 78.22% of successfully sent IDs reached storage. Compare the IDs of events sent successfully during the interval with the IDs in storage. For each registered source, record the last arrival time, unresolved events and next check.
 
 </aside>
 
