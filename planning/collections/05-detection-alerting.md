@@ -315,3 +315,7 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 ## 이상 탐지 09의 A2 개정 · 2026-12-22
 
 08에서 경보를 읽은 당직자가 2라인의 보고가 끊겼을 때 재시작을 요청할지 판단한다. 실패율 0%의 분모가 있는가? 이상 레코드가 없으면 실제 요청도 없었는가? [집계 입력](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)과 [조회한 이상 레코드](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)를 구분한다. [승인 단계](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)는 거절해도 완료될 수 있다. 현장 책임자의 응답과 실행별 조치 요청, 생산 원장에 실적이 돌아온 시각을 10의 운영 검토로 넘긴다. [A2와 모의 조치에 한정한 대조](../reviews/evidence-103/batch-runmatch-review.md)로 나머지 12개 작업을 판정하지 않는다.
+
+### 이상 탐지 10 개정 검토 · 2026-12-22
+
+당직 책임자는 승인된 호스트와 시간대를 적고, 기한 내 판정을 경보별로 대조한다. 같은 경보의 두 판정이 다른 경보의 지연을 가릴 수 있다. 예외를 분리한다면 11에서 노드 배정 여력을 확인한다. [근거](../reviews/evidence-103/batch-loopwindow-review.md)
