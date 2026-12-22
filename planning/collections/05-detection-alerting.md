@@ -4,6 +4,14 @@
 
 2026-12-22 개정 검토. [이상 탐지 04](../reviews/evidence-103/batch-rescore-review.md)에서는 02의 관측 구간과 규칙 실행 시각을 따로 기록한다. 당직자는 당시 기준과 결과별 ID를 대조해 재판정을 보류할지 결정한다. 05에서 예외 적용을 검토하기 전에 전달 증거를 분리한다.
 
+## 이상 탐지 06 개정의 공식 출처
+
+2026-12-22 [이번 검토](../reviews/evidence-103/batch-resumejob-review.md)와 [두 회차 원본](../../labs/editorial-103/restart-and-tools/). 05에서 예외를 정한 당직자가 정상 인계 전에 해당 구간의 처리와 알림을 대조한다. [버킷 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets)의 start와 end를 지정해 시작은 포함하고 끝은 제외한다. 최신 12개가 필요한 시간과 어긋나거나 한 구간이 비어도 합계는 같을 수 있다. 기존 원고의 사전 계획 여부는 미확인이다.
+
+- [작업 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)의 failed와 [장애 대응](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting)의 강제 정지·종료 절차를 대조했다. 재발만으로 비일시적 장애라고 단정하던 표현을 지웠다. 재시도 전에 입력·로그를 점검한다. [규칙 설정](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)의 severity 기본 75, 결과 색인 시각과 과거 결과의 조회 범위, 실시간 점검 주기를 대조했다. Model memory limit reached에서 60% 초과 시 soft_limit과 분류 작업의 새 예시 저장 중지를 구별했다. [자체 구축](https://www.elastic.co/subscriptions) 주 5와 [Hosted](https://www.elastic.co/subscriptions/cloud) 주 4의 Platinum·Enterprise는 이상 탐지 기반 경보에 한정한다. 수신처별 권한과 실제 전달은 확인하지 않았다.
+- [시작 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed)의 시작 포함과 종료 제외를 [범위 조회](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query)의 gte·lt에 맞췄다. [02의 기간 권고](../../src/content/docs/ml/anomaly-detection/02-bucket-span-and-data.md)와 달리 3주 이상이 필수처럼 읽혔다. 서울 시각 자정 기준 8월 1일부터 23일 전까지 22일을 확보하는 예로 바꾸고 학습 완료를 보장하지 않았다. 8월 23일과 11월 1일은 모두 일요일이고 차이는 70일이다. [주별 집계](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-datehistogram-aggregation)의 달력 주 양 끝은 잘리므로 완전한 주와 단순 비교하지 않는다. 달력 계산은 원고 예시 검산이다. [생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)의 frequency와 지연 데이터 확인 범위도 재독했다.
+- [전체 버킷 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets) 설명과 bucket_span 절을 확인했다. 두 작업이 기본 구간별로 (90,10), (10,90)이라고 가정하면 top_n 2에서 각 구간 평균과 긴 구간의 최댓값은 모두 50이다. 시간 구분을 먼저 없애면 (90,90)의 평균은 90이다. 문서에서 도출한 반례이며 API 새 실행이 아니다. [제약 문서](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-limitations)에서 배열 정렬·중복 제거와 frozen tier 마법사 제약을 확인했다.
+
 ## 이상 탐지 03 개정의 공식 출처
 
 2026-12-22 [개정 검토](../reviews/evidence-103/batch-limitview-review.md). 02에서 정한 구간에 대해 03에서는 한도와 최고치를 비교할 시점을 정한다. 처리 이전의 통계와 종료 뒤 통계, 노드 배정과 처리 완료를 구분한다. 최초 기획 시점은 미확인이다.

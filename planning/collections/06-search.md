@@ -334,6 +334,14 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 
 ---
 
+### 6-9 개정의 공식 출처
+
+2026-12-22 [이번 검토](../reviews/evidence-103/batch-toolscope-review.md)와 [두 회차 원본](../../labs/editorial-103/restart-and-tools/). 08에서 검토한 모델 의존성에 실행 계정과 회차별 수신 여부를 더한다. [Agent Builder](https://www.elastic.co/docs/explore-analyze/ai-features/elastic-agent-builder)는 Stack 9.3부터, [Workflows](https://www.elastic.co/docs/explore-analyze/workflows)는 9.4부터 GA다. [EIS](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits)의 요청 및 토큰 한도와 실제 호출 비용을 구분한다. 정상 신호가 미래 시각이면 수신처 기록부터 확인한다. 기존 원고의 사전 계획 여부는 미확인이다.
+
+- [예약 권한](https://www.elastic.co/docs/explore-analyze/workflows/authorization) How to keep a user's privileges current에서 저장과 Enabled 전환이 모두 이후 실행의 키 갱신에 해당함을 확인했다. [서비스 계정 시험](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)은 전체 저장본에 한정한다. 서비스 계정을 쓴 부모에서 자식으로 넘어갈 때와 외부 커넥터는 자격 증명을 별도로 확인한다. [에이전트 권한](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/permissions)의 HTTP API tools도 실제 호출 작업 권한을 요구한다.
+- [실행 이력](https://www.elastic.co/docs/api/kibana/operation/operation-get-workflows-workflow-workflowid-executions) Query parameters에서 시작·종료 시각의 필터와 실행을 일으킨 주체를 확인했다. 예정 구간만 조회하면 뒤늦게 시작한 회차는 빠질 수 있다. 현행 v9의 조회 방식이며 과거 9.5.5에서 모든 매개변수를 시험한 기록은 없다. [대시보드](https://www.elastic.co/docs/reference/integrations/elastic_workflows) Execution Overview의 기본 production 필터와 Requirements의 Enterprise, Kibana 9.6.0 이상을 명시했다. 패키지 0.1.0의 기술 미리 보기와 Workflows 자체의 단계를 분리했다. [자체 구축](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud)의 Workflows 행은 직전 구독표 검토와 대조했다. 개인 계약과 과금은 미확인이다.
+- [동시 실행 설정](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings) Concurrency control은 스페이스 안에서 평가한 키를 공유한다. [경보 트리거](https://www.elastic.co/docs/explore-analyze/workflows/triggers/alert-triggers)의 첫 번째 호스트 표현식이 다른 호스트까지 각각 묶어 준다는 오해를 줄이도록 배치를 나누는 조건을 추가했다. [릴리스 노트](https://www.elastic.co/docs/release-notes/kibana) #303000의 활성 또는 일시 중지 실행이 있는 서비스 계정 워크플로 삭제 거부와 아래 ID 재생성 실패는 서로 다른 요청이다.
+
 ## 6-10. RAG와 agent 답 품질 평가
 
 [2026-12-22 개정](../reviews/evidence-103/batch-raggrade-review.md)은 07·12에서 확인한 인용 근거와 10의 문항별 판정을 연결한다. 답을 고정하고 오류 방향과 실제 실행 ID를 대조한 뒤 11에서 호출 이력을 확인한다.

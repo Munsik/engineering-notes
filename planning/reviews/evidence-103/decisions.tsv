@@ -405,3 +405,6 @@ change/11-upgrade-95-96.md	C45	E	batch-putcheck-review.md · 두 실험 기록�
 ml/anomaly-detection/03-memory-and-scale.md	C05	E	batch-limitview-review.md · 이상 탐지 03 개정에 쓴 생성·변경·통계·할당 문서와 예외를 기획에 기록했다.
 ml/anomaly-detection/03-memory-and-scale.md	C45	E	batch-limitview-review.md · 두 언어의 설정값과 단위, 추정값, ECH의 15분 작업과 별도 노드의 필터·입력 전후 값을 다시 대조했다. 시작 직후 한도 필드를 바이트로 해석하던 설명을 고쳤다.
 search/10-rag-evaluation.md	C05	E	batch-gradepairs-review.md · 6-10 개정에서 AI 단계와 구독·체험 조건, 채점 변동 연구, 평균과 값 수의 기준을 대조해 기획에 기록했다.
+ml/anomaly-detection/06-operations.md	C05	E	batch-resumejob-review.md · 06 개정의 기획에 작업 통계, 경보 설정, 버킷과 기간 경계, 예외와 구독 출처를 대조해 기록했다.
+search/09-agents-in-production.md	C05	E	batch-toolscope-review.md · 6-9의 공식 출처 네 곳과 권한, 실행 필터, 구독과 미리 보기 범위를 다시 읽어 개정에 필요한 사실을 기획에 기록했다.
+search/09-agents-in-production.md	C45	E	batch-toolscope-review.md · 두 언어의 예약 5회와 대기열 4회 시각, 상태와 설정, 재생성 409, 수동 쓰기 분모, 응답 시간, 요청·토큰 한도와 합성 신호를 원본에서 대조했다.
