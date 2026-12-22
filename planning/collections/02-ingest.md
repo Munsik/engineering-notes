@@ -108,7 +108,7 @@
 - [x] Agent는 memory queue만 사용자가 설정 가능, disk queue는 불가(Beats and Elastic Agent capabilities 표)
 - [x] EDOT Collector의 Stack 9.x GA 상태와 log 수집 범위, Fleet 관리 여부
 - [x] Elastic Agent의 OpenTelemetry 기반 실행 모드(hybrid, otel mode) 상태
-- [x] Logstash의 Fleet 중앙 관리(Logstash central pipeline management) 라이선스 조건
+- [x] Kibana의 Logstash 중앙 관리(Logstash central pipeline management) 라이선스 조건
 - [x] 2026-12-21 전용 integration이 없을 때 쓰는 Filestream, HTTP Endpoint, CEL의 패키지 조건과 적용 예를 한영 본문에서 대조했다.
 
 ---
@@ -590,3 +590,10 @@
 ### 수집 05 개정 검토 · 2026-12-23
 
 04에서 송신 성공 범위를 확보한 당직자는 순번 없는 문서가 있으면 원문과 추출 결과를 먼저 대조한다. 2번을 확인하지 못한 상태에서 재전송해도 되는가? 마감 후 무엇을 보고 수집률을 확정할까? 06의 지연 기록과 대조해 미확인 ID, 담당자와 다음 확인 시각을 남긴다. [근거](../reviews/evidence-103/batch-ledger-review.md)
+
+### 2-1 개정 검토 · 2026-12-23
+
+[경로별 재전송 판단](../reviews/evidence-103/batch-retryitem-review.md). 송신 기록을 지워도 될지 결정하는 운영자를 위해 수집 03의 롤오버와 구분해 일반 인덱스와 라우팅을 고정했다. ID가 있으면 원본도 같을까? 같은 409 중 어느 건이 다른가? 항목 응답과 저장 값, 정정할 원본을 함께 남겨 05의 누락 확인에 쓴다.
+
+- [x] 사용자 설정 가능 큐, 9.2 자체 모니터링과 Collector 전용 모드의 Fleet 등록 제한, 패키지별 최소 버전, integration별 출력과 Kibana의 중앙 관리 구독을 구분했다. 기존 목록의 Logstash 중앙 관리 주체를 Kibana로 정정한다.
+- [ ] 확인 필요. Collector 자체 GA 표시는 모든 로그 입력의 GA를 뜻하지 않는다. 과거 hybrid 명칭별 최초 도입판, 개별 배포의 패키지 지원, 강제 종료 뒤 재시도와 보관 기한은 별도 확인한다.
