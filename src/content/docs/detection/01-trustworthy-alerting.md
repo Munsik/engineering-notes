@@ -126,11 +126,13 @@ host-c의 400 ms 표본으로 열린 임계값 경보는 없었습니다. rule�
 
 이벤트 시각 기준으로 1분만 조회하면 4분 뒤에 도착한 값은 빠집니다. 조회 범위를 정할 때는 검색이 가능해진 뒤 다음 룰이 실행될 때까지 걸리는 시간도 포함하세요.
 
-- [`event.ingested`](https://www.elastic.co/docs/reference/ecs/ecs-event)와 `@timestamp`가 모두 있으면 중앙 저장소 도착까지의 지연을 계산합니다. 아래 쿼리는 최근 한 시간에 발생해 이미 검색되는 문서만 셉니다. 미도착 문서와 `event.ingested` 누락은 분모에서 빠집니다.
+[문서 ID로 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-get)한 결과만으로 룰이 그 문서를 검색할 수 있었다고 판단하지 마세요. [자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/07f4f57c2e2744aea50cc2f1294e35722654b701/labs/editorial-103/visibility-and-rollover) 자동 refresh를 끄고 같은 ID를 조회했습니다. GET으로는 문서가 보였지만 검색 결과는 0건이었습니다. refresh 뒤에는 검색으로도 1건을 찾았습니다. 룰의 실제 실행 시각과 같은 대상에서 해당 ID를 검색으로 처음 확인한 시각을 기록하세요. 실행 뒤에 처음 찾았다면 실행 당시에도 검색됐는지는 미확인으로 남기세요.
+
+- [`event.ingested`](https://www.elastic.co/docs/reference/ecs/ecs-event)와 `@timestamp`가 모두 있으면 중앙 저장소 도착까지의 지연을 계산합니다. 아래 쿼리는 최근 한 시간에 발생해 이미 검색되는 문서만 셉니다. 정확히 한 시간 전은 제외하고 현재 시각은 포함합니다. 미도착 문서와 `event.ingested` 누락은 분모에서 빠집니다. 종료 시각을 빼면 시계가 앞서서 미래로 기록된 이벤트까지 들어옵니다.
 
 ```sql
 FROM logs-*
-| WHERE @timestamp > NOW() - 1 hour AND event.ingested IS NOT NULL
+| WHERE @timestamp > NOW() - 1 hour AND @timestamp <= NOW() AND event.ingested IS NOT NULL
 | EVAL delay_s = DATE_DIFF("second", @timestamp, event.ingested)
 | STATS p50 = PERCENTILE(delay_s, 50), p99 = PERCENTILE(delay_s, 99), worst = MAX(delay_s) BY data_stream.dataset
 | SORT p99 DESC
