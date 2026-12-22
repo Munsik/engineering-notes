@@ -4,6 +4,10 @@
 
 2026-12-22 개정 검토. [이상 탐지 04](../reviews/evidence-103/batch-rescore-review.md)에서는 02의 관측 구간과 규칙 실행 시각을 따로 기록한다. 당직자는 당시 기준과 결과별 ID를 대조해 재판정을 보류할지 결정한다. 05에서 예외 적용을 검토하기 전에 전달 증거를 분리한다.
 
+## 이상 탐지 01 개정 · 2026-12-22
+
+01의 운영자는 누구의 평소 값과 비교할지 정하고 용량 담당자가 요구한 예측 시각을 별도로 적는다. [예측 API의 duration](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast)과 [시간별 응답](../../labs/editorial-103/window-and-forecast/)을 대조한다. 두 사용자의 총량이 같아도 개인의 급증은 남는다. 작업별 함수, 분할 필드와 필수 시간표를 남기고 02에서 관측 간격을 정한다. 08의 과거 혼합 예측 내역과 예측 정확도는 여기서 판정하지 않는다.
+
 ## 이상 탐지 06 개정의 공식 출처
 
 2026-12-22 [이번 검토](../reviews/evidence-103/batch-resumejob-review.md)와 [두 회차 원본](../../labs/editorial-103/restart-and-tools/). 05에서 예외를 정한 당직자가 정상 인계 전에 해당 구간의 처리와 알림을 대조한다. [버킷 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets)의 start와 end를 지정해 시작은 포함하고 끝은 제외한다. 최신 12개가 필요한 시간과 어긋나거나 한 구간이 비어도 합계는 같을 수 있다. 기존 원고의 사전 계획 여부는 미확인이다.

@@ -39,3 +39,33 @@ C08·21·42·45는 위 범위의 부분 근거다. 전체 패키지 필드와 �
 [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl)과 [설명형](../../../labs/editorial-103/reader/transfer/explain.jsonl) 63·64행을 같은 질문과 모델별 기존 설정으로 다시 실행했다. 설명형은 한국어 Y, 영어 Y로 첫 조치를 찾았다. 단답은 한국어 Y, 영어 N으로 불일치가 남았다. [자유 답변](../../../labs/editorial-103/reader/after.jsonl)에서 영문은 송신량 확인을 지목했으나 증설 금지로 강하게 해석했고 한국어는 증설 조건이 부족하다고 했다. 초독자 확인 시 증설을 결정할 근거가 충분한지도 묻는다. 처음 본 독자의 응답으로 집계하지 않는다.
 
 요점 첫 문장의 확인 순서와 예외는 명시적이며 화면 양쪽에서 이동할 수 있다. 별도 12문항은 다른 절의 시험으로 이 불일치를 상쇄하지 않는다. 단독으로 읽었을 때 판단 강도까지 전달되는지는 보류한다.
+
+## 2026-12-22 개정 · a68926e 이후
+
+[출처와 해시](batch-flow-sources.tsv) · [독립 시험](../../../labs/editorial-103/window-and-forecast/) · [절별 응답](coverage33-flow-reader.jsonl) · [문항](section-questions.tsv)
+
+- V01 ingest/06-flow-dashboard.md main 8261b4a와 개정 전 a68926e의 출처·문체·영어 용어·보안 기준은 같다. PR 추가 5개 기준과 저자·제3자 권리 고지 차이를 확인했다. 한영 색인과 인접 글을 확인하고 열린 PR 101·102 및 공유 트리 변경은 건드리지 않았다. 공개 때 권리를 다시 확인한다.
+- V02 ingest/06-flow-dashboard.md 소스 담당자는 송신량이 줄었는지와 무수신이 끝났는지를 따로 확인한다. 05의 ID 대조를 사용하고 증설 규모는 07로 남긴다.
+- V03 ingest/06-flow-dashboard.md 수집기 선택부터 배포 후 확인까지의 경로에서 06의 인계 기록에 소스와 미결 구간, 재점검 시각을 명시했다.
+
+### 원고 담당 검산 기록
+
+## C45 수치와 독자 판단
+
+- [UDP 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/udp.py)와 [회차별 원본](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)의 UDP 12개에서 송신 오류는 모두 0, 마지막 수신과 ACK는 매번 일치했다. 압축된 ids를 base64와 zlib로 풀어 송신 순번 집합과 비교했다. stop 8,000 EPS에서 송신 64,000건 중 저장 문서 40,120건과 51,663건, 고유 38,520개와 50,063개, 누락 25,480개와 13,937개, 추가 복사본 각 1,600건이다. 도착률 60.1875%와 78.2234375% 차이는 18.0359375%p다. stop 500 EPS에서는 failed 130과 260에도 두 번 모두 4,000개를 찾았다. [Filebeat 출력](https://www.elastic.co/docs/reference/beats/filebeat/understand-filebeat-logs)은 failed 재시도, ACK의 출력 대상 범위를 설명한다. 전량 수신과 증설 여부는 ACK만으로 결정할 수 없다.
+- [패널 파일](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/flow-dashboard)의 JSON과 예시를 구분했다. P1은 2분, 예시는 5분, P4는 worker_util만 표시하며 P5는 1분이다. 출력 이상 표는 추가 예시다. [Logstash 입력](https://www.elastic.co/docs/api/logstash/operation/operation-nodestats)은 큐 대기를 포함한다. [UDP 입력](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 Linux gauge와 [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)의 counter 전제가 다르므로 P5 대상 매핑 확인이 필요하다.
+- [내장 규칙](https://www.elastic.co/docs/reference/fleet/alert-templates)에서 최대 큐 사용률 90% 초과, ACK 대비 폐기 5% 이상, 분당 오류 6건 이상을 확인했다. [합성 카운터](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks/results)의 counter1·2 원문과 CASE는 모두 mixed 3%, retry null이며 took은 715/96과 48/49 ms다. 속도 우열은 판정하지 않았다.
+- [P7 합성 입력](https://github.com/Munsik/engineering-notes/tree/4082cfa8d1cd5db7f245c0f2c23eb53931a65f6e/labs/editorial-103/visibility)의 하루 경계와 15분 경계는 포함된다. 기간을 늘리면 하루보다 1초 오래된 대상이 살아나지만 무기록은 여전히 빠진다. 방금 수신한 대상도 알림 표에 없으므로 등록 목록을 최종 필터 전에 대조한다. [Kibana 시간 범위](https://www.elastic.co/docs/explore-analyze/dashboards/using)와 JSON 기본 6시간을 확인하고 소스와 미확인 구간, 담당자, 다음 확인 시각을 인계한다. 10시와 10시 15분은 설명용 예시다.
+
+## 보류
+
+04의 과거 화면 원인과 유실률 철회는 유지했다. 05에서 대조한 송신 구간을 고정해 늦은 도착을 재검한다. 소스 식별 키의 유일성, 운영 설치 매핑과 필터, 원화면 피크와 시각, 구독별 가용성, 실제 독자 반응과 증설 규모는 미확인이다. C45 전수 승인으로 해석하지 않는다. 한영의 제목, 기존 링크, 코드 블록, 핵심 판단을 보존했다.
+
+### 조정자 재심
+
+2026-12-22 [자체 관리형](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud), [Elasticsearch](https://www.elastic.co/docs/release-notes/elasticsearch)와 [Kibana](https://www.elastic.co/docs/release-notes/kibana) 9.6.0 릴리스 항목을 대조했다. 설치별 권한과 기능 상태 전수 확인은 보류한다. 글의 핵심 판단과 전이 시험 입력 해시는 두 언어 모두 같았다. 실제 독자와 편집 승인, 발행은 미확인이다.
+
+- V06 ingest/06-flow-dashboard.md 9.6.0 Trial에서 P7을 단순화해 시계를 고정했다. 두 번 모두 h 한 행으로 요약하면 경보 대상 0개, 데이터셋으로 나누면 a만 1개였다. a의 새 수신 후 두 결과 모두 0개다. 수신 재개로 누락 복구나 통지를 입증하지 않는다.
+- V10 ingest/06-flow-dashboard.md 당직 책임자가 호스트 상태만 보려는 경우 전체 중지 감시에는 충분하다. 엔지니어가 조회 기간을 늘려도 그룹 키에서 데이터셋을 지우면 최근 b가 a를 가린다. 에이전트 내장 규칙의 설치 조건과 일반 알림 기능의 구독 행을 구분한다. 현장 설정과 이전 버전의 전체 카운터 수치를 확인하지 못해 C45를 유지한다. 절별 대리 시험은 6/6 일치했다. 전이 시험은 단답 1/2, 설명형 2/2였다. 영문 단답의 보류 해석이 달라 C26을 유지한다.
+
+Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, 언어 전환과 핵심 판단 직접 진입을 확인했다. 이미지 세 장이 표시됐고 문서 가로 넘침이 없었다. 390px에서도 요점을 읽었다. 이 원고에는 예측·초기화 버튼을 누르는 실습이 없다. 별도 실습 및 실제 초독자 확인으로 확대하지 않는다.

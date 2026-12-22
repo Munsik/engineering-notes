@@ -36,3 +36,36 @@ C44·47 · 두 언어의 외부 링크 37곳은 순서가 같고 서로 다른 �
 모델 대리 시험의 [첫 응답](batch-forecast-first.jsonl)과 [재시험 발췌 응답](batch-forecast-reader.jsonl)을 구분한다. 재시험 기호 일치는 6/6이다. [문항과 기대값](section-questions.tsv), [자유 응답](../../../labs/editorial-103/reader/after.jsonl), [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl), [설명](../../../labs/editorial-103/reader/transfer/explain.jsonl)을 별도로 남겼다. 실독자 시험은 미확인이다.
 
 로컬 빌드의 320px와 1,280px에서 한영 본문, 표 끝 열, 판단으로 가는 첫 링크와 마지막 링크, 언어 전환을 확인했다. 이 글에는 자체 대화형 실습이 없다. 외부 링크별 전수 대조와 실사이트는 미확인이다. V02·03·06·10의 이번 개정 근거만 확인했다. [미결](decisions.tsv)이 남아 발행은 보류한다.
+
+## 2026-12-22 개정 · a68926e 이후
+
+[출처와 해시](batch-forecast-sources.tsv) · [독립 시험](../../../labs/editorial-103/window-and-forecast/) · [절별 응답](coverage33-forecast-reader.jsonl) · [문항](section-questions.tsv)
+
+- V01 ml/anomaly-detection/01-job-design.md main 8261b4a와 개정 전 a68926e의 출처·문체·영어 용어·보안 기준은 같다. PR 추가 5개 기준과 저자·제3자 권리 고지 차이를 확인했다. 한영 색인과 인접 글을 확인하고 열린 PR 101·102 및 공유 트리 변경은 건드리지 않았다. 공개 때 권리를 다시 확인한다.
+- V02 ml/anomaly-detection/01-job-design.md 운영자가 비교 집단과 예측 업무를 나눠 정한다. 사용자별 과거와 동료 중 어느 쪽이 필요한가? 예측 기간은 충분한가? 시간 구간 설계는 02로 넘긴다.
+- V03 ml/anomaly-detection/01-job-design.md 작업 설계에서 운영 판단까지의 첫 단계로 비교 기준과 필수 시간표를 정한다. 08의 절차를 반복하지 않는다.
+
+### 원고 담당 검산 기록
+
+## 독자의 선택
+
+한영 목차의 01·FAQ가 묻는 비교 기준과 작업 분리를 본문 첫 예시와 예측 검증에 연결했다. 평소 10건과 70건이 각각 40건이 되는 가정에서 총량은 80건이고 현재 순위는 동률이다. 한 사용자의 증가를 조사하려면 사용자별 과거가 필요하다. 한 문서가 한 다운로드일 때 [high_count](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions)와 [독립 기준선](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)을 예로 들었다. 규모 때문에 집단 분석으로 대체하자는 반론은 조사 질문을 바꾼다. [집단 분석](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations)은 비슷한 일을 하는 동료와 비교할 때 쓴다. 이 가정은 실제 점수나 탐지 성공을 예고하지 않는다.
+
+## C45 재검산
+
+- [Web logs 첫 회](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json)와 [둘째 회](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json)의 각 작업은 14,074건과 1,461개 구간을 처리했다. [요청](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/hands.py)은 7일, 분석 구간은 1시간이다. 두 번 모두 집단 단독 HTTP 400, low_count 168건, 혼합 672건이다. 성공한 작업은 finished 1건, 실패 shard 0개, 통계와 문서 수가 같았다. 08의 설명대로 응답 코드 셋과 전체 한 계열이면 4 × 168이지만 167 + 169 + 168 + 168도 같다. 예측 원문이 없어 이상 기록의 detector 번호로 내역을 확정할 수 없다.
+- [독립 실험](https://github.com/Munsik/engineering-notes/tree/7f87c7f4f926fbdfa737292faea6613674696ec4/labs/editorial-103/forecast-and-limits)의 run1과 run2에서 입력 336건의 마지막 시각과 예측 문서별 번호·시각을 비교했다. 혼합은 매회 HTTP 200, 전체 평균 24건, 집단 0건이다. 집단 단독은 HTTP 400이다. 혼합과 평균 단독 두 설정 모두 2026년 1월 7일 23시부터 8일 22시까지 UTC 24개 연속 시각이다. 8일에 속하는 시각은 23개다. 시간대 차이를 집단 분석 탓으로 단정할 수 없다. [예측 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast)와 [제약](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-limitations)은 over_field_name이 있는 작업을 지원하지 않는다. 완료 사례로 지원을 추정하지 말고 별도 작업에서도 시계열별로 필요한 시각을 대조한다.
+- [합성 입력](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/console.py) 표본 3960~3962의 지연은 200, 207, 203ms로 평균 203.33ms다. 오류 26건은 표본당 평균이다. [ECH 원본](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)의 두 회차 모두 각 4,032건을 처리했다. 2026년 12월 16일 18시 UTC부터 1시간 동안 15m와 dual의 확정 기록은 각각 4건과 5건, 첫 구간은 1건과 2건이다. 같은 급증에서 나온 두 기록을 별개 장애로 세지 않는다.
+
+## 남은 한계
+
+이전 Hosted 9.5.5의 원문과 로컬 672건의 세부 구성, 예측 정확도, 운영 환경별 시작 시각은 미확인이다. 보관 자료만 재집계했다. 새 실행, 사이트 빌드와 독자 시험은 하지 않았다. 한영 각각 기존 링크 52개 순서와 제목, 안내 상자, 핵심 판단 이하가 원본과 같고 count 함수 링크만 하나씩 추가했다. 번역 기준 커밋은 통합 시 갱신 대상이다.
+
+### 조정자 재심
+
+2026-12-22 [자체 관리형](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud), [Elasticsearch](https://www.elastic.co/docs/release-notes/elasticsearch)와 [Kibana](https://www.elastic.co/docs/release-notes/kibana) 9.6.0 릴리스 항목을 대조했다. 설치별 권한과 기능 상태 전수 확인은 보류한다. 글의 핵심 판단과 전이 시험 입력 해시는 두 언어 모두 같았다. 실제 독자와 편집 승인, 발행은 미확인이다.
+
+- V06 ml/anomaly-detection/01-job-design.md 평균만 학습한 두 작업의 24h·25h 결과를 다음 날 필수 시각 집합과 비교했다. 두 번 모두 24건 중 23건과 25건 중 24건이 대상이었다. 25h의 추가 한 건으로 마지막 시각이 채워졌다. 시각 일치로 예측 정확도나 실제 용량 확보를 판단하지 않는다.
+- V10 ml/anomaly-detection/01-job-design.md 책임자가 다음 날 전체를 요구하면 24건이라는 합계로 승인할 수 없다. 엔지니어가 항상 한 시간 늘리자는 경우에도 마지막 처리 시각과 필요 시각 차이가 다르면 재산정한다. API duration의 시작점, 생성 API의 기본 5m, 마법사 Cardinality의 1000 초과와 10 미만, 그림의 마법사 7개, Influencers의 일반적 권고 3개 이내를 확인했다. 양쪽 구독표의 Machine learning anomaly detection 행은 Platinum과 Enterprise다. 위 수치와 합성 예시를 구분해 C45를 확인했다. 기존 V06의 20건은 가정이며 이번 도입은 30건씩 증감한 별도 가정이다. 절별 대리 시험은 5/6 일치했다. 영문은 25시간 요청이 두 번 모두 23시를 포함했다고 설명하고 N을 골라 오답 처리했다. 전이 단답과 설명형은 각각 2/2다. C26의 기존 요점 판단은 유지하고 절 전체의 독해는 보류한다.
+
+Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, 언어 전환과 핵심 판단 직접 진입을 확인했다. 이미지 세 장이 표시됐고 문서 가로 넘침이 없었다. 390px에서도 요점을 읽었다. 이 원고에는 예측·초기화 버튼을 누르는 실습이 없다. 별도 실습 및 실제 초독자 확인으로 확대하지 않는다.

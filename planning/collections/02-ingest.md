@@ -13,6 +13,10 @@
 - 공통 기준: Elastic Agent(Fleet 관리와 standalone), Logstash, Elasticsearch, Kibana 9.x. self-managed와 Elastic Cloud Hosted 기준. Serverless와 다른 점은 글마다 따로 적는다
 - 공통 데이터: 순번(`seq`)과 송신 시각을 넣은 synthetic 로그. 송신 측에서 보낸 건수를 정확히 알 수 있어야 유실과 중복을 셀 수 있다. `labs/_datagen/loggen.py`를 확장하거나 `labs/ingest/_sender/`에 송신기를 둔다
 
+## 수집 06 개정 · 2026-12-22
+
+04의 수신 경계와 05의 송신 ID 대조를 거친 당직자는 어느 데이터셋이 조용한지, 증설 전에 어느 기록을 더 볼지 결정한다. [P7의 그룹 키](../../labs/ingest/flow-dashboard/panels.esql)와 [배포 패널](../../labs/ingest/flow-dashboard/dashboard.json)을 확인한다. 같은 호스트의 다른 데이터셋이 정상 수신되면 호스트 단위 표에서 누락이 가려진다. 소스별 마지막 수신 시각과 미결 ID, 담당자와 재점검 시각을 남긴다. 07에서 필요한 용량은 이 표만으로 결정하지 않는다.
+
 ## 진행 메모 (2026-11-26)
 
 - 8편 모두 `draft: true`로 작성. 근거는 공식 문서, elastic/integrations와 Kibana 소스, rsyslog, nginx 공식 문서.

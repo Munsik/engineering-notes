@@ -414,3 +414,6 @@ ingest/08-fleet-at-scale.md	C45	E	batch-fleetcheck-review.md · 정책 관측 8�
 search/04-korean-analysis.md	C45	E	batch-norirecheck-review.md · A~H와 9.6.0 두 회차의 수치, 사전 번들 한도와 실습 입력을 대조했다. 응답이 없는 누리폰 건수와 점수 주장을 뺐다.
 ml/anomaly-detection/10-operating-loop.md	C45	E	batch-loopwindow-review.md · 기존 9.5.5 구간별 점수와 단일 경보 값 개수, 삭제 뒤 재조회, 9.6.0 판정 분모, 합성 마감 조건을 구별해 수치의 출처를 확인했다.
 search/08-model-dependency.md	C45	E	batch-modelrank-review.md · ECH 요약의 비율·차원과 9.6.0 순위 두 원본의 36개 분모, 전환 시간 측정 구간, 합성 벡터 예시를 대조했다.
+ingest/06-flow-dashboard.md	C08	P	batch-flow-review.md · 버전별 전체 확인 목록은 미결이다.
+ml/anomaly-detection/01-job-design.md	C08	P	batch-forecast-review.md · 버전별 전체 확인 목록은 미결이다.
+ml/anomaly-detection/01-job-design.md	C45	E	batch-forecast-review.md · 설명용 다운로드 가정, 공식 기본값과 마법사 경계, ECH 급증 표본과 Web logs의 합계, 별도 Trial의 필요 시각을 재검산했다. 과거 합계의 내역은 미확인으로 한정했다.
