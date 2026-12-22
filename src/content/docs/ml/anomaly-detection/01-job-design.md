@@ -10,7 +10,9 @@ sidebar:
   order: 1
 ---
 
-한 사용자의 다운로드 건수가 늘었습니다. 팀 안에서 유난히 많이 받는 사람을 찾을까요, 평소보다 많이 받은 사람을 찾을까요? 두 질문은 같은 로그를 쓰면서도 이상 탐지 작업(job)의 비교 대상을 다르게 정합니다.
+한 시간 동안 민수의 다운로드가 평소 10건에서 40건으로 늘고, 수진의 다운로드는 70건에서 40건으로 줄었다고 가정해 보세요. 두 사람의 합계는 여전히 80건입니다. 이번 시간의 건수도 둘 다 40건입니다.
+
+민수의 급증을 찾으려면 사용자별로 과거 같은 시간대와 비교하세요. 다운로드 한 건이 문서 한 건이라면 [`high_count`](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions)에 `partition_field_name`을 `user.id`로 지정해 각자의 기준선을 만들 수 있습니다. 동료보다 유독 많이 받은 사람을 찾으려면 비슷한 일을 하는 사용자로 범위를 좁히고 `over_field_name`을 `user.id`로 지정하세요. 두 사람의 이번 건수만으로는 동료들의 평소 다운로드 수준을 알 수 없습니다.
 
 :::note[기준]
 Elasticsearch와 Kibana 9.x의 작업 설계를 다룹니다. 2026년 12월 21일에 작업 설정과 예측 제약을 확인했습니다. 이상 record는 Elastic Cloud Hosted 9.6.0, 예측 결과는 로컬 Elasticsearch 9.6.0 Trial에서 얻은 기록입니다.
@@ -84,9 +86,7 @@ Kibana에서 [작업 유형](https://www.elastic.co/docs/explore-analyze/machine
 
 ## Detector 수를 정하는 기준
 
-detector가 여러 개인 job은 독립된 single metric job 여러 개를 한 묶음으로 돌린다고 생각하면 됩니다.
-시계열 모델은 detector마다 따로 만들어지지만, 데이터를 읽는 datafeed와 bucket span, influencer, 메모리 한도, 결과 index, calendar는 job 단위로 같이 씁니다.
-결국 "이것들을 같이 써도 괜찮은가"를 따져 보면 답이 나옵니다.
+지연 시간과 오류 수를 같은 요청에서 읽고 둘 다 15분 단위로 분석한다면 한 작업에 detector 두 개를 둘 수 있습니다. 오류 수는 5분 단위로 분석해야 한다면 작업을 나누세요. 분석 함수는 detector마다 정하지만 datafeed와 분석 구간은 작업 전체가 공유합니다.
 
 ![job 안에 detector 3개가 있고, 결과가 bucket, record, influencer 세 층으로 나오는 구조를 그린 개념도](../../../../assets/ml-ad/job-detector-structure.png)
 
@@ -108,28 +108,31 @@ detector가 여러 개인 job은 독립된 single metric job 여러 개를 한 �
 | 관점 | detector 1개짜리 job 여러 개 | detector 여러 개를 가진 job 1개 |
 | --- | --- | --- |
 | 결과 보기 | 여러 작업을 함께 보려면 [overall buckets API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets)로 작업별 점수를 결합합니다([06](../06-operations/#job을-나눴을-때-묶어-보기)). | [bucket 점수](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results)로 이상 구간을 찾고 Anomaly Explorer에서 어떤 detector가 반응했는지 확인합니다. |
-| 원인 찾기 | influencer가 job 안에서만 집계됩니다. | top influencer가 모든 detector를 가로질러 최댓값과 합계로 집계됩니다. |
+| 원인 찾기 | influencer가 job 안에서만 집계됩니다. | 한 작업에서 여러 detector에 공통으로 영향을 준 값을 조사할 수 있습니다. |
 | 규모와 관리 | job 수만큼 관리할 대상이 늘어납니다. | 여러 지표의 datafeed와 캘린더를 한 번에 관리합니다. |
 | 유연성 | 작업마다 bucket span, datafeed, 집계 방식과 캘린더를 따로 정합니다. | detector들이 이 설정을 공유합니다. |
 | 변경 | 분석 함수를 바꿀 작업만 새로 학습합니다. | 탐지기 하나의 함수를 바꿔도 작업 전체를 새로 학습합니다. |
 | 장애 영향 | 작업 하나를 중지해도 다른 작업은 별도로 관리합니다. ML 노드 장애는 여러 작업에 영향을 줄 수 있습니다. | 작업을 중지하면 모든 detector가 멈춥니다. [메모리 한도를 넘어](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) `hard_limit`에 이르면 새 대상의 모델을 만들지 않습니다. |
 
 :::note[예측 결과에 어떤 지표가 들어갔는지 확인하려면]
-[예측 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast)는 `over_field_name`이 있는 작업에서 예측을 지원하지 않습니다. [실습](../08-hands-on-lab/)에 나온 Elastic Cloud Hosted 9.5.5의 혼합 작업은 예측이 끝났지만, 당시 detector별 결과 원본은 확인하지 못했습니다.
+용량 계획에 쓸 지표는 집단 분석과 별도 작업으로 분리하세요. [예측 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast)는 `over_field_name`이 있는 작업을 지원하지 않습니다. [실습](../08-hands-on-lab/)의 Elastic Cloud Hosted 9.5.5 혼합 작업은 예측이 끝났지만 당시 detector별 예측 문서 원본은 확인하지 못했습니다.
 
-로컬 9.6.0 Trial에서 같은 Web logs 샘플 14,074건을 작업마다 넣고 1시간 단위로 7일을 예측한 [첫 번째 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json)과 [두 번째 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json)을 대조했습니다. 두 번 모두 population만 둔 작업은 HTTP 400을 반환했습니다. `low_count`만 둔 작업은 예측 문서 168건, 세 detector를 묶은 작업은 672건을 남겼습니다.
+**672건으로 어느 시계열을 예측했는지 알 수 있을까요?** 로컬 9.6.0 Trial의 [첫 번째 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json)과 [두 번째 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json)에서 각 작업은 같은 Web logs 샘플 14,074건을 읽었습니다. 예측 요청은 한 시간 단위로 7일입니다. 두 번 모두 집단 분석 단독은 HTTP 400, `low_count` 단독은 예측 문서 168건, 혼합 작업은 672건이었습니다.
 
-혼합 작업은 응답 코드별 요청 수(detector 0), 집단과 비교한 IP별 URL 종류 수(1), 전체 요청 수의 급감(2)을 분석했습니다. 기록의 `detector_index`는 이상 탐지 결과에 붙은 번호입니다. 예측 문서의 합계만으로는 어느 detector가 어떤 시계열을 예측했는지 알 수 없습니다.
+혼합 작업은 응답 코드별 요청 수(0), 집단과 비교한 IP별 URL 종류 수(1), 전체 요청 수의 급감(2)을 분석했습니다. 이 기록의 `detector_index`는 이상 탐지 결과에 붙은 번호입니다. 예측 문서는 합계만 남았습니다. 네 시계열에 168건씩 있어도, 167건, 169건, 168건, 168건으로 나뉘어도 합계는 672건입니다. 둘 다 계산 예시입니다.
 
-예를 들어 네 시계열에 168건씩 있어도, 각각 167건, 169건, 168건, 168건이 있어도 합계는 672건입니다. 예측할 지표는 별도 작업으로 분리하고, 필요한 시계열과 시간 구간마다 예측값이 있는지 확인하세요.
-[다른 입력으로 예측 문서를 직접 확인했습니다](https://github.com/Munsik/engineering-notes/tree/7f87c7f4f926fbdfa737292faea6613674696ec4/labs/editorial-103/forecast-and-limits). 별도의 자체 관리형 9.6.0 노드 두 대에서 한 번씩, 가상 호스트 두 개의 168시간치 관측값 336건을 넣고 24시간 예측을 요청했습니다. 전체 평균과 호스트별 집단 분석을 함께 둔 작업은 두 번 모두 성공했습니다. 그런데 예측 문서 24건은 모두 전체 평균(detector 0)에서 나왔습니다. 집단 분석(detector 1)은 한 건도 없었고, 이 분석만 둔 작업은 두 번 모두 HTTP 400을 반환했습니다.
+**24건이면 다음 날 하루를 모두 예측했을까요?** [별도 실험](https://github.com/Munsik/engineering-notes/tree/7f87c7f4f926fbdfa737292faea6613674696ec4/labs/editorial-103/forecast-and-limits)에서는 자체 관리형 9.6.0 노드 두 대에서 한 번씩 가상 호스트 두 개의 168시간치 관측값 336건으로 24시간 예측을 요청했습니다. 두 번 모두 혼합 작업의 예측 문서 24건은 전체 평균(detector 0)에서만 나왔습니다. 집단 분석(detector 1)은 0건이었고 집단 분석 단독 작업은 HTTP 400을 반환했습니다.
 
-예측의 첫 시각은 마지막 입력이 있던 2026년 1월 7일 23시(UTC)였습니다. 8일 0시부터 하루가 필요하다면 마지막 23시가 빠집니다. 요청한 기간과 문서 수가 맞아도 시작과 끝을 대조하세요. 이 실험으로 앞선 672건의 구성을 복원할 수는 없습니다.
+혼합 작업과 평균 단독 작업 모두 마지막 입력 시각인 2026년 1월 7일 23시부터 8일 22시까지 예측했습니다(UTC). 8일에 필요한 24개 구간 중 23개만 있고 23시가 빠졌습니다. 이 실험으로 앞선 672건의 구성을 복원할 수는 없습니다.
+
+작업을 분리한 뒤에도 같은 `forecast_id`의 예측 문서를 detector와 시계열별로 나누세요. 필요한 시각 목록과 실제 `timestamp`를 대조하고, 빠지거나 중복된 구간이 있으면 용량 계획에 반영하기 전에 확인하세요.
+
+[예측 기간만 바꿔 다시 시험했습니다](https://github.com/Munsik/engineering-notes/tree/b7b9c79ae4aa55d10c129bb453689c947e81e0a3/labs/editorial-103/window-and-forecast). 자체 관리형 9.6.0 Trial에서 같은 336건으로 전체 평균만 학습한 작업을 둘로 나눠 각각 24시간과 25시간을 요청했습니다. 두 회차 모두 25시간을 요청했을 때만 8일 23시까지 채웠습니다. 예측은 [마지막으로 처리한 기록](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast)에서 시작합니다. 필요한 마지막 시각과 대조해 기간을 정하세요. 이 시험은 예측 오차를 측정하지 않았습니다.
 
 개인과 집단 중 어떤 기준으로 비교할지는 [핵심 판단](#key-takeaway)에서 확인하세요.
 :::
 
-**두 지표가 함께 급증한 사례** ECH 9.6.0에 14일치 5분 간격 데이터 4,032건을 넣었습니다. 15분 동안 지연과 오류가 함께 올랐습니다. 15분 `high_mean` job을 새로 만들어 두 번씩 돌리자 급증 bucket에 지연만 본 job은 record 1건, 오류 detector도 둔 job은 2건이었습니다. 둘째 job의 `detector_index` 0은 평균 지연 203.33ms, 1은 평균 오류 26건이었습니다. 해당 한 시간의 확정 record 수는 4건과 5건으로 두 회차가 같았습니다.
+**한 번의 급증에서 나온 이상 기록 두 건** ECH 9.6.0에서 14일치 합성 데이터 4,032건을 15분 단위로 분석했습니다. 급증 구간의 5분 간격 표본 세 개에서 지연 시간은 200, 207, 203ms였고 오류는 매번 26건이었습니다. `high_mean`으로 지연만 분석한 작업에는 평균 203.33ms인 기록 한 건이 남았습니다. 오류도 분석한 작업에는 지연(detector 0)과 표본당 평균 오류 26건(detector 1)이 각각 기록됐습니다. 해당 한 시간의 확정 기록은 두 차례 모두 각각 4건과 5건이었습니다.
 
 record 수가 많을 때는 같은 시각에 어떤 지표가 함께 반응했는지 먼저 보세요. 이 합성 데이터에서 두 지표가 함께 급증한 사건은 한 번입니다. 장애 건수를 셀 때는 같은 대상과 시간의 결과를 묶고, 원인 분석에는 detector별 값을 남깁니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)
 
