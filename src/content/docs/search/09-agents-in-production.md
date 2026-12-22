@@ -38,9 +38,9 @@ sidebar:
 
 [07](../07-context-assembly/#agent가-검색을-tool로-쓸-때)에서 같은 검색 도구를 관리자로 호출하면 근거 문서를 찾았지만 문서 수준 보안(DLS)을 적용한 API 키로는 찾지 못했습니다. 이 검색에는 대상 스페이스의 `feature_agentBuilder.read`와 대상 인덱스의 `read`, `view_index_metadata`를 부여합니다. Elasticsearch Inference API를 호출하면 `monitor_inference`, Kibana 커넥터를 쓰면 `feature_actions.read`도 필요합니다.
 
-**서비스 계정이 없으면** 전용 운영 계정으로 예약 워크플로를 저장하세요. 사용자를 비활성화하거나 역할을 변경해도 저장된 API 키는 자동 갱신되지 않습니다. 인수할 계정으로 다시 저장해야 권한이 바뀝니다. 규칙이 호출하는 작업이라면 규칙 자체를 마지막으로 저장한 사람을 확인하세요.
+**서비스 계정이 없으면** 전용 운영 계정으로 예약 워크플로를 저장하세요. 사용자를 비활성화하거나 역할을 변경해도 저장된 API 키는 자동 갱신되지 않습니다. 인수할 계정으로 다시 저장하거나 그 계정으로 Enabled를 껐다 켜면 이후 실행에 쓸 키를 갱신할 수 있습니다. 규칙이 호출하는 작업이라면 규칙 자체를 마지막으로 저장한 사람을 확인하세요.
 
-**[서비스 계정](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)을 쓰면** Stack 9.6 이상에서 `settings.run_as`에 `kibana/incident-response` 같은 계정 식별자를 지정합니다. Elasticsearch에 HTTPS를 적용하고 토큰 서비스를 켜 두세요. 지정하려면 Workflows의 Update와 클러스터의 `manage_security` 권한이 필요합니다. 저장한 워크플로 전체를 시험한 뒤 실행 상세에서 시작한 사람(**Triggered by**)과 실행 계정(**Run as**)을 대조하세요. 계정을 비활성화하면 호출자 권한으로 넘어가지 않고 실패합니다.
+**[서비스 계정](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/run-workflow-as-service-account)을 쓰면** Stack 9.6 이상에서 `settings.run_as`에 `kibana/incident-response` 같은 계정 식별자를 지정합니다. Elasticsearch에 HTTPS를 적용하고 토큰 서비스를 켜 두세요. 지정하려면 Workflows의 Update와 클러스터의 `manage_security` 권한이 필요합니다. `run_as`가 있으면 저장 전 정의나 개별 단계는 시험할 수 없습니다. 저장한 워크플로 전체를 시험한 뒤 실행 상세에서 시작한 사람(**Triggered by**)과 실행 계정(**Run as**)을 대조하세요. 계정을 비활성화하면 호출자 권한으로 넘어가지 않고 실패합니다.
 
 Elasticsearch와 Kibana 단계는 지정한 계정의 권한을 쓰며 `ai.agent`의 검색도 기본적으로 이 권한을 따릅니다. 외부 커넥터는 자체 자격 증명으로 인증합니다. 하위 워크플로는 상위 서비스 계정을 자동 상속하지 않습니다. 상위에만 계정을 지정했다면 하위는 상위 실행을 일으킨 주체의 권한을 씁니다.
 
@@ -76,7 +76,7 @@ steps:
         execution_id: "{{ execution.id }}"
 ```
 
-Kibana는 이 workflow를 위해 `TaskManager: workflow:scheduled - elastic`이라는 API key를 만들었습니다. 만료가 없는 key입니다. 실험에서는 이 키를 직접 무효화했습니다. 사용자 삭제나 역할 변경은 시험하지 않았습니다.
+아래 표의 실행 시각은 시작 시각입니다. 원본에는 시간대와 종료 시각이 없습니다. Kibana는 이 workflow를 위해 `TaskManager: workflow:scheduled - elastic`이라는 API key를 만들었습니다. 만료가 없는 key입니다. 실험에서는 이 키를 직접 무효화했습니다. 사용자 삭제나 역할 변경은 시험하지 않았습니다.
 
 | 시각 | 일 | 실행 결과 |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ Kibana는 이 workflow를 위해 `TaskManager: workflow:scheduled - elastic`이�
 
 ### 결과와 이력 감시
 
-장시간 중단은 마지막 정상 신호로 감지합니다. 예를 들어 1분 주기라면 조회 대상 문서가 없거나 마지막 기록 후 3분 이상 지났을 때 알립니다.
+장시간 중단은 마지막 정상 신호로 감지합니다. 아래 조회는 1분 주기의 예시입니다. 조건에 맞는 문서가 없거나 마지막 기록 후 3분 이상 지났을 때 한 행을 반환합니다. 이 행이 나오면 알리도록 규칙을 설정하세요.
 
 ```sql
 FROM lab-wf-heartbeat
@@ -116,9 +116,13 @@ FROM lab-wf-heartbeat
 | WHERE runs == 0 OR last_run IS NULL OR last_run <= NOW() - 3 minutes
 ```
 
+기록 시각이 현재보다 앞서 있으면 중단을 놓칠 수 있습니다. [합성 신호 한 건](https://github.com/Munsik/engineering-notes/tree/9faa1b9253be9eaff6c6753a564e6001c6c63fe6/labs/editorial-103/restart-and-tools)으로 판정 시각을 00:03 UTC에 고정했습니다. 같은 문서의 기록 시각만 00:00에서 00:05로 바꾸자 결과가 한 행에서 0행으로 줄었습니다. 00:00으로 되돌리자 한 행이 나왔습니다. 자체 구축 Elasticsearch 9.6.0 Trial에서 두 번 모두 같았습니다. 예약 작업은 실행하지 않았습니다. 미래 시각이 보이면 시계와 시각 변환을 확인하고 수신처 기록으로 회차별 결과를 대조하세요.
+
 인덱스가 없는 경우 등 조회 자체의 오류는 별도로 감시하세요. 규칙의 작동 여부는 [알림 설계의 heartbeat](../../detection/01-trustworthy-alerting/)로 점검합니다. `workflows.failed` 처리기는 기본적으로 실패한 실행의 권한을 쓰므로 같은 권한 문제를 겪을 수 있습니다.
 
-대상 스페이스에서 [실행 이력 API](https://www.elastic.co/docs/api/kibana/operation/operation-get-workflows-workflow-workflowid-executions)로 해당 기간의 모든 페이지를 확인하세요. [Elastic Workflows integration](https://www.elastic.co/docs/reference/integrations/elastic_workflows) 대시보드는 기술 미리 보기 단계이며 Kibana 9.6.0 이상과 Enterprise 구독이 필요합니다. 실험 버전인 9.5.5는 대상에서 제외됩니다.
+대상 스페이스에서 [실행 이력 API](https://www.elastic.co/docs/api/kibana/operation/operation-get-workflows-workflow-workflowid-executions)로 모든 상태와 페이지를 확인하세요. 현행 v9 API의 `startedAfter`와 `startedBefore`는 시작 시각, `finishedAfter`와 `finishedBefore`는 종료 시각을 기준으로 합니다. 예정 시각 구간만큼만 조회하면 늦게 시작한 실행을 놓칠 수 있습니다. `executedBy`는 실행을 시작한 주체를 가리킵니다. 서비스 계정은 실행 상세의 **Run as**에서 확인하세요.
+
+[Elastic Workflows integration](https://www.elastic.co/docs/reference/integrations/elastic_workflows) 대시보드는 기술 미리 보기 단계이며 Kibana 9.6.0 이상과 Enterprise 구독이 필요합니다. 기본 화면은 `production` 실행만 보여 줍니다. 시험 이력도 보려면 `test`를 추가하세요. 9.5.5 실험에서는 이 대시보드를 쓰지 않았습니다.
 
 [수신 기록 대조 시험](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/editorial-103/arrival-and-delivery)에서 예약 A·B·C에 한 건씩 필요할 때 A·A·C 세 건을 넣었습니다. 합계는 맞아도 확인된 회차는 2/3입니다. B를 추가하면 3/3이 되지만 A의 여분 한 건은 남습니다. 자체 관리형 Elasticsearch 9.6.0 Basic에서 합성 문서로 두 번 확인했습니다. 워크플로와 외부 전송은 실행하지 않았습니다. 같은 환경에서 위 조회식의 기준 시각을 고정한 두 시험 모두 일치하는 문서가 없거나 마지막 신호가 정확히 3분 전이면 한 행이 나왔습니다. 1ms 더 최근이면 행이 없었습니다. 3분은 예시입니다.
 
@@ -138,7 +142,7 @@ workflow의 `settings.concurrency`로 같은 key를 가진 실행의 동시 개�
 | `drop` | 바로 건너뜀 | 진행 중인 실행이 같은 일을 하고 있을 때 |
 | `cancel-in-progress` | 진행 중인 실행을 취소하고 새 실행 | 새 trigger가 더 최신 정보를 가질 때 |
 
-key는 space 안에서 workflow가 달라도 같은 값이면 같은 그룹입니다. `{{ event.alerts[0].host.name }}`처럼 `max: 1`로 host별로 묶으면 host마다 하나씩만 돕니다.
+key는 space 안에서 workflow가 달라도 같은 값이면 같은 그룹입니다. `{{ event.alerts[0].host.name }}`은 첫 번째 경보의 호스트 이름만 읽습니다. 여러 호스트의 경보가 섞여 있다면 호스트별로 나눠 실행한 뒤 각각에 `max: 1`을 적용하세요.
 
 ### 한 건 실행, 두 건 대기 조건에서 네 번 호출한 결과
 
@@ -151,7 +155,7 @@ key는 space 안에서 workflow가 달라도 같은 값이면 같은 그룹입�
 | 3 | queued | 07:46:50 | |
 | 4 | skipped | | |
 
-세 번째 실행의 종료 시각은 기록에 없습니다. queue에 두 개까지 들어가고 네 번째는 바로 skipped가 됐습니다. 앞 실행이 끝나고 다음 실행이 시작되기까지 약 3초가 걸렸습니다. skipped는 failed가 아닌 별도의 종료 상태로 기록되므로, 건너뛴 실행이 문제가 되는 workflow라면 skipped 건수도 감시합니다.
+세 번째 실행의 종료 시각은 기록에 없습니다. queue에 두 개까지 들어가고 네 번째는 바로 skipped가 됐습니다. 앞 실행이 끝나고 다음 실행이 시작되기까지 약 3초가 걸렸습니다. 처음 상태 네 건에서 `failed`만 세면 0건입니다. `skipped`가 한 건이고 세 번째 실행의 최종 결과도 모릅니다. 대기열 길이와 함께 건너뛴 실행과 결과 미확인 건을 따로 추적하세요.
 
 ## agent 사용량이 늘 때
 
@@ -187,12 +191,12 @@ POST   /api/workflows/workflow { "id": "lab-wf-concurrency", ... }
        → 409 Workflow with id 'lab-wf-concurrency' already exists
 ```
 
-id 없이 다시 만들자 `lab-wf-concurrency-1`이 됐습니다. alert rule이나 다른 workflow가 id로 이 workflow를 부르고 있었다면 그 참조를 모두 고쳐야 합니다. 9.5.5에서 확인한 동작이고, 지운 뒤 같은 id를 다시 쓸 수 있게 되는 시점은 확인하지 못했습니다.
+5초 뒤 같은 ID로 다시 요청해도 409였습니다. ID 없이 다시 만들자 `lab-wf-concurrency-1`이 됐습니다. alert rule이나 다른 workflow가 id로 이 workflow를 부르고 있었다면 그 참조를 모두 고쳐야 합니다. 9.5.5에서 확인한 동작이고, 지운 뒤 같은 id를 다시 쓸 수 있게 되는 시점은 확인하지 못했습니다.
 그래서 운영 workflow는 지우지 않고 Enabled를 끕니다. 정의 변경은 같은 id에 덮어쓰고(`PUT`), 이전 버전은 Git에서 되돌립니다. 정의 변경 관리 전반은 [변경 관리 05](../../change/05-kibana-objects/)의 방식과 같습니다.
 
 ## 연결 LLM을 바꿀 때
 
-agent가 쓰는 LLM을 바꾸면 같은 instructions와 tool에서도 tool을 고르는 방식, 재시도 횟수, 답의 형식이 달라집니다. [06](../06-retrieval-layer/#진행-순서)의 질의 세트처럼 agent용 질문 세트를 두고, LLM을 바꾸기 전에 새 LLM으로 같은 질문을 돌려 아래를 비교합니다.
+agent가 쓰는 LLM을 바꾸면 같은 instructions와 tool에서도 tool을 고르는 방식, 재시도 횟수, 답의 형식이 달라질 수 있습니다. [06](../06-retrieval-layer/#진행-순서)의 질의 세트처럼 agent용 질문 세트를 두고, LLM을 바꾸기 전에 새 LLM으로 같은 질문을 돌려 아래를 비교합니다.
 
 - 근거 ID를 적는지, 문서에 없는 질문에 "찾지 못했다"고 하는지
 - tool 호출 횟수와 응답 시간
@@ -222,9 +226,9 @@ agent가 쓰는 LLM을 바꾸면 같은 instructions와 tool에서도 tool을 �
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**예약 실행 이력이 없으면 예정 시각과 실행 계정, 수신처 기록을 확인할 때까지 재실행을 보류하세요.**
+**관리자의 수동 실행이 성공해도 예약 실행의 성공 여부는 알 수 없습니다. 이력이 빠진 회차는 예정 시각과 실행 계정, 수신처 기록을 확인할 때까지 다시 보내지 마세요.**
 
-관리자 수동 시험만으로 예약 실행의 성공을 판단할 수 없습니다. 9.5.5 실험에서는 활성 상태에서도 예약 실행 다섯 건 중 두 건이 실패했습니다. 운영 담당자는 수신처에 이미 결과가 있으면 다시 보내지 말고, 대기 중이거나 수신 여부가 불분명하면 기다리세요. 필수 결과가 없고 진행 중인 작업도 없다면 원인과 중복 방지 대책을 확인한 뒤 해당 회차만 다시 실행하고 결과가 한 건인지 대조하세요.
+9.5.5 실험에서는 활성 상태에서도 예약 실행 다섯 건 중 두 건이 실패했습니다. 운영 담당자는 수신처에 이미 결과가 있으면 다시 보내지 말고, 대기 중이거나 수신 여부가 불분명하면 기다리세요. 필수 결과가 없고 진행 중인 작업도 없다면 원인과 중복 방지 대책을 확인한 뒤 해당 회차만 다시 실행하고 결과가 한 건인지 대조하세요.
 
 </aside>
 

@@ -22,13 +22,15 @@ Elasticsearch와 Kibana 9.x의 실시간 job을 다룹니다. 2026년 12월 22�
 
 ## 새 경보가 없을 때 확인할 기록
 
-인계할 구간을 시간대와 함께 적고 아래 요청에 실제 ID를 넣으세요. 5분 단위라면 최근 확정 버킷 12개로 한 시간의 구간이 빠짐없이 이어지는지 확인할 수 있습니다. 오래된 사건은 해당 구간을 지정해 조회하세요.
+인계할 구간을 시간대와 함께 적고 아래 요청에 실제 ID를 넣으세요. 5분 단위라면 최근 확정 버킷 12개의 시작 시각을 확인하세요. 예를 들어 09:00부터 10:00 직전까지 분석을 마쳤어야 하는데 08:55부터 09:50까지 12개가 이어져 있다면, 09:55 버킷은 아직 확인하지 못한 상태입니다. 오래된 사건은 해당 구간을 지정해 조회하세요.
 
 ```json
 GET _ml/anomaly_detectors/<job_id>/_stats
 GET _ml/datafeeds/<datafeed_id>/_stats
 GET _ml/anomaly_detectors/<job_id>/results/buckets?exclude_interim=true&sort=timestamp&desc=true&size=12
 ```
+
+[5분 버킷을 직접 비교한 시험](https://github.com/Munsik/engineering-notes/tree/9faa1b9253be9eaff6c6753a564e6001c6c63fe6/labs/editorial-103/restart-and-tools)에서는 00:00부터 01:00 직전까지 매 구간 한 건씩을 기대했습니다(UTC). 최신 확정 12개의 시작 시각은 00:05부터 01:00까지였습니다. 위 요청에 `&start=1704067200000&end=1704070800000`을 붙여 2024년 1월 1일의 해당 시간만 조회했습니다. 두 작업 모두 합계는 12건이었지만, 한 건의 시각을 옮긴 작업은 00:15에 0건, 00:20에 2건이었습니다. 자체 구축 Elasticsearch 9.6.0 Trial에서 합성 입력을 작업에 직접 보낸 두 회차 모두 같았습니다. datafeed를 통한 수집 여부는 별도로 확인하세요.
 
 1. [job 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)의 `state`와 [datafeed 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-datafeed-stats)의 `state`를 봅니다. 실시간 분석이 예정된 시간에 datafeed가 `stopped`라면 중단 사유부터 확인합니다. 반면 과거 분석이 지정한 `end`에 도달했다면 정지는 예상한 결과입니다.
 2. 원본에서 datafeed와 같은 필터와 시간 필드로 해당 구간의 건수와 최신 시각을 구합니다. job의 `data_counts.latest_record_timestamp`와 [확정 버킷](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets)의 시작 시각, `event_count`를 대조하세요. 최신 시각 하나로 중간 공백까지 배제할 수 없습니다. 집계 입력이면 원본 문서와 분석 레코드의 단위부터 맞춥니다.
@@ -39,9 +41,7 @@ GET _ml/anomaly_detectors/<job_id>/results/buckets?exclude_interim=true&sort=tim
 
 ## Alert를 켜기 전에 검증하기
 
-job을 만들자마자 alert를 걸면, 학습 초반의 결과와 아직 정리하지 않은 noise가 그대로 알림이 됩니다. 알림을 몇 번 무시하기 시작하면 나중에 진짜 이상이 와도 묻힙니다.
-그래서 alert를 켜기 전에 "이 job이 쓸 만한가"를 먼저 확인합니다.
-아래 순서는 제가 쓰는 방법입니다. 각 단계에서 쓰는 기능은 모두 공식 기능입니다.
+과거 장애를 놓치지 않으면서 당직자가 감당할 수 있는 알림 양을 정하려면, 학습 초기와 그 이후를 나눠 같은 기준으로 비교하세요.
 
 ### 1. 성공 기준을 먼저 적기
 
@@ -56,7 +56,7 @@ job을 돌리기 전에 아래 세 가지를 적어 둡니다. 결과를 보고 
 ### 2. 과거 데이터로 돌려 보기
 
 [datafeed 시작 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed)에서 새 job에 과거 구간을 주면 `start`부터 `end` 직전까지 분석합니다. 종료 시 datafeed는 멈추고 job은 닫힙니다.
-`start`는 사건 구간보다 충분히 앞에 둡니다. 주기성이 있는 데이터라면 사건 전에 3주 이상 학습할 기간이 있어야 합니다([02](../02-bucket-span-and-data/#학습에-필요한-데이터-양)).
+`start`는 사건 구간보다 충분히 앞에 둡니다. 주기성이 있다면 사건 전 이력을 3주 넘게 확보해 시험하세요. 이 기간에 학습이 끝난다는 보장은 없습니다([02](../02-bucket-span-and-data/#학습에-필요한-데이터-양)).
 
 ```json
 POST _ml/anomaly_detectors/<job_id>/_open
@@ -115,7 +115,7 @@ GET .ml-anomalies-*/_search
         { "term": { "result_type": "bucket" } },
         { "term": { "is_interim": false } },
         { "range": { "initial_anomaly_score": { "gte": 75 } } },
-        { "range": { "timestamp": { "gte": "2026-08-22T00:00:00+09:00" } } }
+        { "range": { "timestamp": { "gte": "2026-08-23T00:00:00+09:00", "lt": "2026-11-01T00:00:00+09:00" } } }
       ]
     }
   },
@@ -125,7 +125,7 @@ GET .ml-anomalies-*/_search
 }
 ```
 
-이 집계는 최초 점수가 75 이상인 확정 버킷 수입니다. 규칙이 평가한 점수나 실행 간격에 따라 새 경보 수가 달라지므로 실제 경보 수의 상한으로 쓰지 마세요.
+예시의 평가 기간은 서울 시각 8월 23일 0시부터 11월 1일 0시 직전까지입니다. 첫 주와 마지막 주는 일부 날짜만 포함합니다. 이 집계는 최초 점수가 75 이상인 확정 버킷 수입니다. 규칙이 평가한 점수나 실행 간격에 따라 새 경보 수가 달라지므로 실제 경보 수의 상한으로 쓰지 마세요.
 
 ### 5. 판단하고 고치기
 
@@ -133,8 +133,8 @@ GET .ml-anomalies-*/_search
 | --- | --- |
 | 사건을 못 잡았다 | function 방향과 split이 맞는지, 사건이 bucket span보다 짧지 않았는지([01](../01-job-design/#판단-기준), [02](../02-bucket-span-and-data/#bucket-span)). [실습](../08-hands-on-lab/)의 `low_request_rate`처럼, 줄어드는 쪽만 보는 `low_count`는 요청이 크게 튄 구간을 표시하지 않습니다. |
 | 사건은 잡았지만 알림이 너무 많다 | noise 원인부터 나누고([05](../05-noise-and-exceptions/#noise-유형별-대응)), 그다음에 severity와 Alert delay를 조정 |
-| 사건은 잡았지만 score가 낮다 | 같은 시각 다른 job에도 이상이 있었는지 overall buckets로 확인. 여러 job이 함께 낮게 튀는 패턴이라면 job 하나의 임계값보다 묶어서 보는 쪽이 맞습니다([묶어 보기](#job을-나눴을-때-묶어-보기)). |
-| 학습 초반에만 오탐이 몰린다 | 정상입니다. 평가 기간을 학습 기간 이후로 옮깁니다. |
+| 사건은 잡았지만 score가 낮다 | 같은 시각의 다른 job 점수도 확인합니다. 여러 job을 묶어 볼 때는 개별 기준과 비교해 놓치는 사건이 있는지 확인하세요([묶어 보기](#job을-나눴을-때-묶어-보기)). |
+| 학습 초반에만 오탐이 몰린다 | 초기 입력의 공백과 구성 변경을 확인하고 학습 후에도 오탐이 이어지는지 봅니다. |
 
 detector 구성이나 bucket span을 바꿔야 한다면 job을 clone해서 새로 만들고, 같은 기간으로 다시 돌려 앞의 결과와 비교합니다. 기존 job을 계속 쓸 거라면 [모델 복구와 재실행](../05-noise-and-exceptions/#모델-복구와-재실행)의 reset으로 처음부터 다시 돌릴 수 있습니다.
 
@@ -179,7 +179,7 @@ rule을 저장하기 전에 Test 버튼을 누르면, 고른 기간 동안 alert
 - renormalization으로 지난 bucket score가 53.1에서 35.7로 바뀌었지만 `event.ingested`는 처음 기록된 시각 그대로였습니다. 바뀐 score로 alert가 다시 나지 않았습니다.
 - 처음 몇 분 동안 실패한 rule1도 첫 성공 시각인 11:24:44에 08:00 버킷으로 경보를 열었습니다.
 
-alert가 금방 recovered 되므로, recovered 알림을 "문제가 풀렸다"로 읽지 않게 받는 팀에 미리 알려 둡니다.
+`recovered`는 해당 경보의 상태입니다. 서비스가 복구됐는지는 장애가 발생한 경로에서 요청이 다시 성공했는지 확인하세요.
 
 Alert delay는 이 방식과 같이 볼 때 조심해야 합니다. Alert delay는 이상을 찾은 rule 실행이 몇 번 이어졌는지 셉니다.
 같은 job에서 severity 25와 Alert delay 2를 적용한 두 규칙을 비교했습니다. 12:20과 12:25 버킷은 각각 56.2점과 35.7점이었습니다. 두 결과가 기록된 시각은 12:25:30과 12:30:30입니다.
@@ -198,7 +198,7 @@ Alert delay는 이 방식과 같이 볼 때 조심해야 합니다. Alert delay�
 | 점검 | 알려 주는 상황 |
 | --- | --- |
 | Datafeed is not started | job은 열려 있는데 datafeed가 시작되지 않았을 때 |
-| Model memory limit reached | 메모리 상태가 `soft_limit`(한도의 60% 초과)나 `hard_limit`(한도 초과)이 됐을 때 |
+| Model memory limit reached | 메모리 상태가 `soft_limit`(한도의 60% 초과)나 `hard_limit`(한도 초과)이 됐을 때. 분류 작업은 `soft_limit`부터 새 범주 예시를 저장하지 않습니다. |
 | Data delay has occurred | 빠진 문서 수가 정해 둔 임계값을 넘었을 때 |
 | Errors in job messages | job 메시지에 에러가 찍혔을 때. rule을 만든 뒤에 생긴 에러만 봅니다. |
 
@@ -207,7 +207,7 @@ Alert delay는 이 방식과 같이 볼 때 조심해야 합니다. Alert delay�
 ## Job을 나눴을 때 묶어 보기
 
 job을 여러 개로 나눴더라도 overall buckets API로 묶어 볼 수 있습니다.
-job ID 목록이나 job group을 주면, 시간 구간마다 job별 최고 bucket score 중 상위 `top_n`개를 평균 내서 `overall_score`로 돌려줍니다.
+기본 집계 구간은 대상 job 중 가장 긴 버킷 길이입니다. 이 구간에서 job별 최고 점수 중 상위 `top_n`개를 평균한 값이 `overall_score`입니다. `bucket_span`을 더 길게 지정하면 그 안의 기본 구간별 `overall_score` 중 최댓값이 반환됩니다. 긴 구간 전체에서 job별 최고점을 다시 모아 평균하면 서로 다른 시각의 급증이 섞일 수 있습니다.
 
 `top_n`이 1이면 최댓값입니다. job 수와 같으면 모든 job의 점수를 평균합니다. 예를 들어 90점과 10점의 평균은 50점입니다. 평균이 50점 이상이어도 각 job이 모두 50점 이상이라는 뜻은 아닙니다.
 [실습](../08-hands-on-lab/#lab-3-결과-조회와-비교)의 같은 작업 세 개에 같은 시간 범위를 지정하고 `top_n`만 1, 2, 3으로 바꿔 보세요. 각 응답에서 `overall_score`가 50 이상인 구간의 시작 시각과 개별 점수를 기록하세요. 작업마다 기준을 넘었는지는 이 내역으로 판단하세요.
@@ -255,7 +255,7 @@ POST _ml/datafeeds/datafeed-<job_id>/_start
 `memory_status`가 `hard_limit`이면 일부 입력을 처리하지 못한 상태입니다. [메모리와 규모](../03-memory-and-scale/#메모리-상태-읽기)에서 한도와 cardinality를 점검하세요. datafeed가 멈춘 이유와 원본 지연은 별도로 확인합니다.
 
 job이 failed 상태가 되면 datafeed를 force 옵션으로 멈추고, job도 force close한 뒤 다시 시작합니다.
-다시 시작하자마자 또 실패한다면 일시적인 문제가 아닙니다. job stats에서 job이 올라간 node를 확인하고, 그 node 로그에서 job ID가 들어간 예외를 찾아보세요. job 메시지는 `.ml-notifications-*` index에서도 볼 수 있습니다.
+같은 실패가 반복되면 재시작을 멈추고 원인을 조사하세요. job stats에서 job이 올라간 node를 확인하고, 그 node 로그에서 job ID가 들어간 예외를 찾아보세요. job 메시지는 `.ml-notifications-*` index에서도 볼 수 있습니다.
 
 모델이 망가졌다면 snapshot을 되돌리거나(revert) job을 reset합니다. [모델 복구와 재실행](../05-noise-and-exceptions/#모델-복구와-재실행)을 참고하세요.
 
@@ -280,7 +280,7 @@ job이 failed 상태가 되면 datafeed를 force 옵션으로 멈추고, job도 
 | --- | --- |
 | 1. 데이터 | 시간 field가 색인돼 있는지, ingest 지연 분포, split field cardinality, 학습에 쓸 기간, datafeed에서 뺄 데이터 |
 | 2. Job 설계 | job과 detector를 나누는 기준([01](../01-job-design/#판단-기준)), function과 split, bucket span, influencer, estimate API로 메모리 가늠 |
-| 3. 학습 | 최소 데이터 양, 주기성이 있으면 3주 이상, 학습 중에는 alert 끄기 |
+| 3. 학습 | 최소 데이터 양, 주기성이 있으면 3주를 넘는 이력부터 시험, 학습 중에는 alert 끄기 |
 | 4. 결과 검토 | [과거 데이터로 검증](#alert를-켜기-전에-검증하기): 알려진 사건과 대조, 임계값을 넘는 이상 건수, 최대 메모리 사용량, noise 유형 분류 |
 | 5. 튜닝 | datafeed query, filter list, custom rule, calendar, 방향을 정한 function, `exclude_frequent` 적용 후 다시 평가. detector를 바꿔야 하면 clone |
 | 6. Alert | severity, Alert delay, check interval, job health rule을 함께 설정 |
@@ -306,9 +306,9 @@ job이 failed 상태가 되면 datafeed를 force 옵션으로 멈추고, job도 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**해당 구간의 원본 입력과 확정 버킷을 대조하기 전에는 정상 판정을 보류하세요.**
+**입력 처리 여부를 확인할 수 없으면 정상으로 인계하지 마세요.**
 
-당직자는 먼저 datafeed가 멈췄거나 입력이 빠졌는지 확인하세요. 입력과 확정 버킷이 모두 있고 점수가 기준을 넘었다면 규칙 실행 이력을 봅니다. 로컬 실습에서는 job마다 버킷 3개가 기준을 넘었지만 연속 2회 조건으로 열린 새 경보는 없었습니다. 경보가 열렸어도 수신 기록은 따로 확인하세요.
+당직자는 먼저 예정된 구간의 원본과 확정 버킷을 버킷별로 대조하세요. 입력이 빠졌다면 datafeed와 수집 경로를 점검하고 복구 후 같은 구간을 다시 확인하세요. 처리 내역이 맞고 점수가 기준 이상이면 규칙 실행 이력에서 연속 일치 횟수를 확인하세요. 로컬 실습에서는 job마다 버킷 3개가 기준을 넘었지만 연속 2회 조건으로 열린 새 경보는 없었습니다. 경보가 열렸어도 수신 기록은 따로 확인하세요.
 
 </aside>
 
