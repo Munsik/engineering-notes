@@ -1,7 +1,7 @@
 ---
 title: Anomaly Detection in Production
 description: The decisions needed to run Elasticsearch ML anomaly detection in production, in order from job design to reading results, handling noise and day-to-day operations.
-translatedFrom: da0ebf465e44e909a7f3e260445e85519b78ce2f
+translatedFrom: 4fdbe1518316c0cffd4ad20244a2a75ef64f3518
 sidebar:
   label: Overview
   order: 0
@@ -32,7 +32,7 @@ It also includes scenarios that analyze the actual configuration of the jobs Ela
 | 06 | [Operations checklist](06-operations/) | Trace a missing alert from source records through finalized buckets and rule executions |
 | 07 | [12 practical scenarios](07-scenarios/) | Detector layouts and noise handling in Elastic's prebuilt jobs |
 | 08 | [Hands-on lab](08-hands-on-lab/) | Building three jobs and one advanced job on Kibana sample data and comparing them |
-| 09 | [Use case: factory AIOps](09-manufacturing-aiops/) | Check production and collection separately, then reconcile approvals with actions |
+| 09 | [Use case: factory AIOps](09-manufacturing-aiops/) | Check the failure rate denominator and production ledger, then match approval decisions to actions by run |
 | 10 | [Operating loop](10-operating-loop/) | Alert priority, verdicts at the deadline and when to roll back a nightly exception |
 | 11 | [Many jobs](11-many-jobs/) | Open jobs per node and memory limits, measurements from opening more and more jobs, the memory difference when combining with partitions, syncing API-created jobs into Kibana, upgrade mode |
 

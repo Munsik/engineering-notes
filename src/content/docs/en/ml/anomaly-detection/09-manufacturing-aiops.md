@@ -1,13 +1,13 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: 7e4397a09c4864b37702621ab2d2de63908e80b2
+translatedFrom: 4fdbe1518316c0cffd4ad20244a2a75ef64f3518
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
 ---
 
-Track-out reports from line 2 have stopped. Is the manufacturing execution system (MES) behind on reporting, or has the line stopped? What should the on-call operator check before authorizing a restart of the equipment interface?
+Track-out reports from line 2 have stopped. Is the manufacturing execution system (MES) behind on reporting, or has the line stopped? What should the on-call operator check before asking the person in charge at the plant to approve an interface restart?
 
 :::note[Scope]
 - Elasticsearch and Kibana 9.x. The Workflow examples target 9.5 and later. Differences in 9.4 are listed in [feature status](#feature-status).
@@ -786,6 +786,8 @@ PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
 **Why** (scenarios 1 and 3): Transactions tied directly to production, such as Track-in, Track-out and Lot Start, must not get lost in the service average.
 
 **What**: Applies the four detectors of Elastic APM's prebuilt job (latency, throughput, failure rate, count drop) per transaction name ([apm_transaction](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/apm_transaction/ml), [article 07](../07-scenarios/#four-core-apm-service-metrics)). The source is APM transaction metrics pre-aggregated per minute, and latency is in microseconds. When the number of transaction names exceeds the APM Server limit, the excess is grouped as `_other` ([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)), so first check that the key transaction names are kept as they are.
+
+A displayed failure rate of 0% can also mean there were no known outcomes. The `bucket_script` below counts only `success` and `failure` in the denominator. In a [separate test of this formula on two Elasticsearch 9.6.0 nodes](https://github.com/Munsik/engineering-notes/tree/f95f59832597db5931dca9d899a0a9f044f76af4/labs/editorial-103/pipeline-and-outcomes), we kept the same two document IDs for line 2. Two successes gave 0%. Changing both outcomes to `unknown` still gave 0%, even though the denominator fell from two to zero. One success and one failure gave 50%. Restoring both successes gave 0% again. Both runs agreed. If neither outcome is known, report the rate as unknown and check the source records.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-key-tx
@@ -1940,22 +1942,22 @@ Custom rules, groups, custom URLs, model plot and results retention can be chang
 
 On December 18, 2026, two fresh jobs on ECH 9.6.0 (four data nodes) each processed 1,352 synthetic 15-minute summaries for `mes / TrackIn`. Counts ranged from 1,500 to 1,590 for 14 days. We injected one incident in the first interval of day 15 and appended seven normal intervals. Both jobs closed after processing all rows.
 
-| A2 detector | Model estimate → observed during the incident | Final record score, runs 1 / 2 |
+| A2 detector | Model estimate → observed during the incident | Record score at retrieval, runs 1 / 2 |
 | --- | --- | --- |
 | Latency | 50.54 → 600 ms | 94.89 / 94.89 |
 | Transactions per minute | 100.06 → 10 | 94.89 / 94.89 |
 | Failure rate | 1.19 → 35% | 94.89 / 94.89 |
 | Count per 15 minutes | 1,497.98 → 150 | 94.89 / 94.89 |
 
-Both jobs returned zero final records in the same interval a day earlier and four during the incident. `typical` is the model estimate. The [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records) normalizes the model probability on a 0–100 scale. Higher values indicate more unusual behavior. Four identical scores can reflect a single incident. Here, throughput equals count divided by 15. Group alerts by service and time. If a known incident scores low, check the aggregation interval and missing buckets first.
+For the same 15 minutes a day earlier, the input represented 1,530 `TrackIn` transactions. Neither job returned a finalized anomaly record for that interval. During the incident each job returned four anomaly records for 150 transactions. The generator set the failure rate to 35% independently of the count, so you cannot infer how many transactions failed. `typical` is the model estimate. The [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records) normalizes the model probability on a 0–100 scale. Higher values indicate more unusual behavior. Four identical scores can reflect a single incident. Here, throughput equals count divided by 15. Group alerts by service and time. If a known incident scores low, check the aggregation interval and missing buckets first.
 
-We passed each result to a manual workflow. The deployed connector was `.anthropic-claude-4.8-opus-chat_completion`. The `ai.prompt` instruction specified `line_stop_risk` when failures exceeded 20% and count fell below half of typical. We answered the [approval step](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval) through the [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume).
+For each job we manually ran the workflow twice with the incident response and once with the previous day’s response. The deployed connector was `.anthropic-claude-4.8-opus-chat_completion`. The `ai.prompt` instruction specified `line_stop_risk` when failures exceeded 20% and count fell below half of typical. We answered the [approval step](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval) through the [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume).
 
 | Input and decision | AI step time in ms, runs 1 / 2 | Reached approval | Ran simulated action |
 | --- | --- | --- | --- |
 | Incident, approve | 1,817 / 1,619 | 2/2 | 2/2 |
 | Incident, reject | 1,615 / 1,549 | 2/2 | 0/2 |
-| Previous day, no records | 1,551 / 1,615 | 0/2 | 0/2 |
+| Previous day, no anomaly records | 1,551 / 1,615 | 0/2 | 0/2 |
 
 Both rejected runs had a `completed` gate with `response.approved` set to `false` and no `marker`. Both approved runs had `marker.output.simulated` set to `true`. The lab README reports that all six executions completed. The published JSON contains step records, so it cannot independently verify the overall execution statuses.
 
@@ -1995,13 +1997,15 @@ A [separate audit of approval records](https://github.com/Munsik/engineering-not
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**When Track-out reports stop, collect evidence automatically and hold the interface restart for the plant owner's approval.**
+**If Track-out reports stop, wait for explicit approval from the person in charge at the plant before requesting an interface restart.**
 
-The plant owner sets the limits on automation. A high score and a one-point display change do not justify an automatic line stop. The approval step completed even in the two rejected trials. Align the MES ledger, APM and host data for the same interval. If production records keep arriving, investigate collection first. Request a restart only after plant staff confirm an interface fault, review the target and recovery procedure, and the owner explicitly approves. Suspend automated actions if a request follows a rejection.
+The person in charge at the plant sets the limits on automation. Collect evidence automatically. The on-call operator should compare the manufacturing execution system (MES) ledger with APM and host collection records for the same interval. If the ledger still shows completions, investigate collection first. A high anomaly score alone must never stop the line automatically.
+
+If plant staff confirm an interface fault, review the restart target and recovery procedure. In the lab, two of the four completed approval steps were rejections. Match each decision to the action request for that run. Suspend automated actions if any request follows a rejection. After a request, check the actual restart outcome and record separately when production reports resumed.
 
 </aside>
 
-For the operations review in [article 10](../10-operating-loop/), record the approval response, the API request and the time production reports resumed separately for each execution.
+Use these records in [article 10](../10-operating-loop/) to review when the on-call operator should intervene.
 
 ## References
 

@@ -1,7 +1,7 @@
 ---
 title: "Five Elasticsearch upgrade checks from 9.5.7 to 9.6.0"
 description: "The six deprecation categories checked on 9.5.7 had no warnings. Check TSDS lifecycle settings, lookup indices, pipeline size and dense_vector retrieval before moving to 9.6.0."
-translatedFrom: 7fa796831548779cb8578cc118fee792ee69f0e6
+translatedFrom: 4fdbe1518316c0cffd4ad20244a2a75ef64f3518
 sidebar:
   label: 11. 9.6 upgrade
   order: 11
@@ -22,9 +22,9 @@ The six categories we checked in `GET _migration/deprecations` on 9.5.7 had no w
 
 | Change | When it shows up | What I measured | Response |
 | --- | --- | --- | --- |
-| Minimum lifecycle for TSDS without a lifecycle | Right after the upgrade | Data stream lifecycle took over the existing backing index immediately | Cluster setting `data_streams.lifecycle.minimum.enabled: false` |
+| Minimum lifecycle for a TSDS with neither an explicit data stream lifecycle nor an ILM policy | Right after the upgrade | Data stream lifecycle took over the existing backing index immediately | Cluster setting `data_streams.lifecycle.minimum.enabled: false` |
 | TSDS on the unmodified `metrics` policy move to data stream lifecycle | First rollover | The new backing index got `prefer_ilm: false` and data stream lifecycle | `data_streams.lifecycle.prefer_by_default.metrics_enabled: false`, or `index.lifecycle.prefer_ilm: true` in the template |
-| ILM and data stream lifecycle skip lookup indices | Right after the upgrade | ILM stopped, and the retry and move APIs returned 400 | None |
+| ILM and data stream lifecycle skip lookup indices | Right after the upgrade | ILM stopped, and the retry and move APIs returned 400 | Arrange separate cleanup if required |
 | Count and size limits on ingest pipelines | Next pipeline create or update | An existing pipeline over 1mb returned a simulation result, but sending the same definition again returned 400 | Shrink the body and retest the PUT |
 | `dense_vector` fields API defaults to a number array | Search responses right after the upgrade | A vector indexed as a string came back as a number array | `format: binary` in the request |
 
@@ -67,7 +67,7 @@ version 9.5.7
   notes-vec: exclude_source_vectors=false  -> fields API output may change for string-encoded vectors
 ```
 
-Use the output to identify candidates. The script lists individual sizes for only the five largest pipelines.
+Treat the output as a list of candidates. For streams on the `metrics` policy, check who manages each generation even if the script prints `no change`. Its template check can print that message for either explicit value of `prefer_ilm`, `true` or `false`. The script shows individual sizes for only the five largest pipelines.
 
 | Item | API | Check |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ Use the output to identify candidates. The script lists individual sizes for onl
 | Pipelines | `GET _ingest/pipeline` | Compact JSON size and count |
 | `dense_vector` | `GET _field_caps?fields=*&types=dense_vector&include_unmapped=true&expand_wildcards=all` and the index setting `index.mapping.exclude_source_vectors` | Indices where the value is `false` |
 
-The pipeline size the script prints is not exactly the serialized size Elasticsearch stores. For pipelines close to 1mb, PUT them on a test environment running 9.6.0.
+The script estimates sizes by reserializing the retrieved definitions as compact JSON. Newlines and indentation can make the deployment request larger. Near the limit, test the exact PUT body your deployment tool sends on a 9.6.0 staging cluster.
 
 ## TSDS lifecycle
 
@@ -95,7 +95,7 @@ The [minimum lifecycle](https://www.elastic.co/docs/reference/elasticsearch/conf
 
 The delete phase for `notes-tsds-preferfalse` had a minimum age of `3650d`. With ILM no longer managing the index on 9.6.0, you cannot rely on that policy for deletion. I did not wait 3,650 days or measure disk growth.
 
-`notes-tsds-metrics` behaved exactly as described in [03](../03-managed-assets/#when-upgrades-change-definitions). The `000002` created by rollover had the index setting `index.lifecycle.prefer_ilm: "false"` written explicitly, and `_lifecycle/explain` for `000001` showed the `unmanaged_reason` "managed by Index Lifecycle Management (ILM) policy [metrics], you can switch to data stream lifecycle by setting prefer_ilm to false".
+`notes-tsds-metrics` behaved exactly as described in [03](../03-managed-assets/#when-upgrades-change-definitions). The `000002` created by rollover had the index setting `index.lifecycle.prefer_ilm: "false"` written explicitly. For `000001`, `_lifecycle/explain` identified the existing `metrics` ILM policy as the manager.
 
 ### Turning the changes back off
 
@@ -107,7 +107,7 @@ I changed two dynamic cluster settings in sequence. The first applies only to ne
 | 2 | `minimum.enabled: false` | `notes-tsds-unmanaged` is Unmanaged again. ILM manages `000003`. `000002`, which has `prefer_ilm: false`, shows ILM |
 | 3 | Both settings set to `null` | `notes-tsds-unmanaged` is back on data stream lifecycle |
 
-`notes-tsds-preferfalse` also went back to ILM with `minimum.enabled: false` and back to data stream lifecycle with `null`. I did not check what happens to `000002` with only step 1 applied. The changelog says backing indices already created with `prefer_ilm: false` stay on data stream lifecycle until you change them with `PUT _data_stream/<name>/_settings`. My ECH 9.6.0 results for that method are in [03](../03-managed-assets/#when-upgrades-change-definitions).
+`notes-tsds-preferfalse` also went back to ILM with `minimum.enabled: false` and back to data stream lifecycle with `null`. I did not check what happens to `000002` with only step 1 applied. Changing `metrics_enabled` alone leaves existing index settings untouched. Results from applying `PUT _data_stream/<name>/_settings` to existing generations on ECH 9.6.0 are in [03](../03-managed-assets/#when-upgrades-change-definitions).
 
 [Template changes](https://www.elastic.co/docs/manage-data/data-store/data-streams/modify-data-stream) apply to new backing indices. Check `indices[].managed_by` in `GET _data_stream/<name>` and `_ilm/explain` for each existing generation. Compare them with the prediction in `next_generation_managed_by`. Explicit values in stream settings or the create request also override the `metrics` default.
 
@@ -115,17 +115,17 @@ I changed two dynamic cluster settings in sequence. The first applies only to ne
 | --- | --- |
 | Stay on ILM | `index.lifecycle.prefer_ilm: true` in a `@custom` component template or the index template. `notes-tsds-ilmpinned`, created on 9.5.7, stayed on ILM after the upgrade and a rollover |
 | Move to data stream lifecycle | Apply a `lifecycle` with `data_retention` to the existing stream too. Check `prefer_ilm: false` if an ILM policy is attached. The minimum lifecycle has no retention |
-| TSDS with `prefer_ilm: false` and no lifecycle | Pick one of the two above. Left as is, deletion stops |
+| TSDS with `prefer_ilm: false` and no lifecycle | If deletion is required, choose one of the options above. With 9.6.0 defaults, the minimum lifecycle takes over and the ILM delete phase does not run |
 
 ## Lookup indices and ILM
 
-An `index.mode: lookup` index is the small index on the right side of an ES\|QL `LOOKUP JOIN` ([Search 03](../../search/03-esql/#adding-the-owning-team)). On 9.5.7, ILM manages a lookup index like any other index if you attach a policy. I attached a policy with a delete phase to a lookup index and sent `POST _ilm/move/notes-lookup` to the delete phase. It returned `acknowledged: true`. After I lowered `indices.lifecycle.poll_interval` to `10s` and checked 25 seconds later, the index was gone. One configuration mistake can delete an index that `LOOKUP JOIN` depends on.
+The index on the right side of an ES|QL `LOOKUP JOIN` uses `index.mode: lookup` ([Search 03](../../search/03-esql/#adding-the-owning-team)). On 9.5.7, I attached an ILM policy with a delete phase and sent `POST _ilm/move/notes-lookup` to move the index to that phase. It returned `acknowledged: true`. After the change to `indices.lifecycle.poll_interval: 10s`, the log shows 07:18:21 and 07:18:46, 25 seconds apart. The final lookup returned HTTP 404. The exact deletion time is unknown.
 
 In 9.6.0, both lifecycle features skip lookup indices. In 9.5.7 I attached the same policy with a delete phase at `min_age: 12m` to the lookup index `notes-lookup2` and a regular index, `notes-plain-ttl`, then upgraded.
 
 - `_ilm/explain` showed `managed: false` and identified lookup mode as the reason.
 - Both `POST notes-lookup2/_ilm/retry` and `POST _ilm/move/notes-lookup2` returned HTTP 400 because ILM cannot manage the lookup index.
-- At 07:31:31 UTC the regular index was gone and the lookup index remained. In the rerun both were still present when checked. There was no later confirmation of deletion in that run.
+- At 07:31:31 in the log, the regular index was gone and the lookup index remained. In the rerun both were still present when checked. There was no later confirmation of deletion in that run.
 
 If deletion is required, assign an owner and test a separate cleanup procedure against retention requirements and dependent joins. Even in the lab an acknowledged `move` and a completed deletion were separate events.
 
@@ -142,6 +142,8 @@ pipeline request body of size [1mb] exceeds the maximum allowed size of [1mb]; t
 Both sizes appear as `1mb` in the error. Under the [ingest settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/ingest-settings), Elasticsearch checks the raw request including whitespace before parsing, then the serialized size of the individual definition. The exception for replacements that do not increase the total applies only to `max_total_metadata_size`. A smaller definition under the same name returned `acknowledged: true` in both runs.
 
 With `max_pipelines` set to 23, both runs rejected a new `notes-new` and accepted an update to `notes-small`. The first count was 23 and the rerun reported 18. The rerun script uses `filter_path=*.description`, omitting definitions without descriptions. The difference cannot be attributed to installation timing alone. Count the entries in an unfiltered `GET _ingest/pipeline` response.
+
+In a [separate test on two 9.6.0 nodes](https://github.com/Munsik/engineering-notes/tree/f95f59832597db5931dca9d899a0a9f044f76af4/labs/editorial-103/pipeline-and-outcomes), we registered `line-a` and `line-b` with identical processors. Only `line-a` had a description. Both runs returned both names for `GET _ingest/pipeline/line-*`, only `line-a` with the [response filter](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/common-options), and both names again without it. That explains how a count can fall without a deletion. We cannot reconstruct which definitions accounted for the earlier difference.
 
 ```text
 could not create pipeline [notes-new] because the maximum number of pipelines [23] would be exceeded; this limit is controlled by the [ingest.pipeline.max_pipelines] setting
@@ -165,18 +167,18 @@ In a [separate test](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f
 
 ## Known issues to check as well
 
-9.6.0 also has known issues apart from the breaking changes. My test of the `simple_pattern` tokenizer is in [08](../08-major-upgrade/#known-issues-in-9x). For the rest, look up 9.6.0 in [Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues). I did not test them here.
+[Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues) flags an exception for `s3` repositories. With storage that is not fully compatible with Amazon S3, upload errors after upgrading to 9.6.0 can prevent snapshot creation or repository analysis. Amazon S3 and fully compatible products are unaffected. If recovery depends on that repository, test snapshot creation and restore in staging before cutover. This lab did not exercise that path. See [08](../08-major-upgrade/#known-issues-in-9x) for the `simple_pattern` tokenizer test.
 
 ## Upgrade checklist
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Defer the 9.6.0 cutover if the client cannot read the new response or you cannot redeploy a pipeline, even when deprecation checks are clear.**
+**Do not cut over to 9.6.0 if the existing client cannot read the vectors. A failed pipeline redeployment also blocks cutover.**
 
-The six categories checked on 9.5.7 were empty. On 9.6.0, simulating `notes-big` returned the input `msg: ok`, but putting the same definition back returned HTTP 400 in both runs.
+The six checks on 9.5.7 gave no deprecation warnings. On 9.6.0, a client expecting strings decoded neither document in the default response. With `format: binary` in `fields`, it recovered the original coordinates from both. Simulating `notes-big` returned the input `msg: ok`, yet a PUT with the same definition returned HTTP 400 in both runs.
 
-Have the release engineer replay the deployment body in staging and record the PUT response and processed fields. Reconsider cutover once registration and output checks pass and the affected retention jobs and vector clients meet their requirements.
+Have the release engineer record the decoded coordinates, the deployment PUT response and the processed fields in staging. Reconsider cutover once all three match expectations and each generation meets its retention and deletion requirements.
 
 </aside>
 

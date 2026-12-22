@@ -1,7 +1,7 @@
 ---
 title: Change management
 description: Version upgrades, cluster configuration changes, data definition changes such as templates and pipelines, and Kibana object changes such as dashboards and rules, split into what can and cannot be rolled back, with safe procedures for changing them and ways to manage them as code.
-translatedFrom: 4dd4fd9f45f9c9f13b7f24724033ead92a26dabf
+translatedFrom: 4fdbe1518316c0cffd4ad20244a2a75ef64f3518
 sidebar:
   label: Overview
   order: 0
@@ -68,4 +68,4 @@ Changes in an upper layer affect the layers below. Upgrading the version updates
 
 ## Reading order
 
-If this is your first time, get the overall picture from 01 and 02, then move to the article for the problem you have now. If an upgrade is coming up, I recommend reading 03, 08 and 09 in a row. If you are going from 9.5 to 9.6, start with 11. Managed assets are where upgrades most often go wrong.
+If this is your first time, get the overall picture from 01 and 02, then move to the article for the problem you have now. If an upgrade is coming up, I recommend reading 03, 08 and 09 in a row. If you are going from 9.5 to 9.6, start with 11. Record the pipeline inventory and the vector coordinates the client decoded before deciding whether to switch.
