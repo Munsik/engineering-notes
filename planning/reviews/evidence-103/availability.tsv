@@ -517,3 +517,5 @@ source_id	page_sha256	badges	placement_in_article
 1599	647fa5c6277d4f864fe37140a1de68501136072b59e4c7db94372a2c2be0dfab	2	Serverless ga @1 | Stack ga @2
 1600	e5d05aee671740e9ea59ebdc9f776ad752eca1a3eaed6dfd281109970009b8cc	2	Serverless ga @1 | Stack ga @2
 1602	5b9ca43157be8ce2d30d10b5481becd3947d0442705331760eccd915d4af5f7b	1	Stack ga @1
+1619	a300d20b160b35cc18a51733888c5d63a809e82203a660a6066f6e89b7b3c86f	5	Serverless ga @1 | ECH ga @2 | ECK ga @3 | ECE ga @4 | Self-managed ga @5
+1620	ef9197cae2f6397bb05c3bb0d2902fbb88996877efd3efcf6759089dc76b944d	3	Serverless ga @1 | ECH ga @2,3

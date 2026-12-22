@@ -35,6 +35,8 @@
 
 4-8의 [개정 검토](../reviews/evidence-103/batch-upgrade-review.md)에서는 복원 이후에도 빠질 수 있는 쓰기를 다룬다. 변경 책임자가 샤드 복사 전부터 재생 가능한 범위, 주문별 최신 상태와 업무 조회 결과를 남긴다. 호환성 확인과 실제 업무 복구는 따로 검증한다.
 
+2026-12-22 개정. 변경 관리 08에서는 같은 버전으로 복원해도 주문 수만으로 누락을 가릴 수 없음을 확인한다. 전환 담당자는 복구 환경의 기능별 구독과 권한을 먼저 확인하고 마감 원장의 삭제와 추가가 모두 반영된 근거를 남긴다.
+
 - 공식 문서와 API reference: 각 글의 참고 문서
 - 소스 코드: built-in template 구성과 덮어쓰기 조건(`x-pack/plugin/core/template-resources`, `IndexTemplateRegistry.java`), REST API spec의 stability와 visibility(`_ingest/_simulate` experimental, node shutdown API private)
 - Terraform provider 리소스 목록: `elastic/terraform-provider-elasticstack`의 `docs/resources`

@@ -424,3 +424,6 @@ data/03-storage-footprint.md	C26	P	batch-footprint-review.md · 예산 기준을
 ingest/05-count-reconciliation.md	C26	P	batch-ledger-review.md · 복구 전후 순번별 건수를 제시했다. 양 언어에서 단답과 근거 포함 응답이 달라 보류한다.
 change/10-data-migration.md	C45	E	batch-move-review.md · 일반 인덱스 두 건의 상태와 rollover 후 두 사본을 분리했다. 수치별 원본과 예시를 재대조했다.
 ingest/03-no-gap-ingest.md	C26	P	batch-delivery-review.md · ACK 이후 조회 표본과 실행별 ID를 대조했다. 새 발췌 시험은 기존 요점 독해의 불일치를 해소하지 않는다.
+data/04-shards-and-bulk.md	C47	E	batch-bulk-review.md · 한영 도입과 실행 순서, 계정별 확인 절차 및 판단표를 다시 쓰고 용어와 문장 부호를 확인했다.
+data/04-shards-and-bulk.md	C07	E	batch-bulk-review.md · 자체 관리형과 Hosted의 문서 수준 보안 등급을 나누고 두 계정의 허용 ID와 전체 읽기 역할 추가·제거 결과를 대조했다.
+change/08-major-upgrade.md	C07	E	batch-upgrade-review.md · 자체 관리형의 복원·아카이브·원격 검색·복제·보고서·유지보수 구독과 권한을 대조했다. 과거 전역 상태 제외와 실제 라이선스 복원은 구분했다.

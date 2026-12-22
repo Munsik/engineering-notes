@@ -35,3 +35,27 @@ C26 · 대표 조회가 실패한 뒤 전환할지 묻자 첫 단답에서 한�
 [첫 응답](batch-upgrade-first.jsonl)은 한국어 [17205c4](https://github.com/Munsik/engineering-notes/commit/17205c4929b0d09fabde969fdbccf9bfc224d0d2), 영어 [9765056](https://github.com/Munsik/engineering-notes/commit/9765056c80e086b6269264da38776a5b5831620c) 기준이다. 재심은 한국어 [d6b4541](https://github.com/Munsik/engineering-notes/commit/d6b45417aa16473e80d58237b7b74af1ead38fab), 영어 [dbee304](https://github.com/Munsik/engineering-notes/commit/dbee3041df65ffc8371ace9cf3de0c7e5e0b1164)에서 [자유 응답](../../../labs/editorial-103/reader/after.jsonl), [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl), [이유](../../../labs/editorial-103/reader/transfer/explain.jsonl)를 대조했다. [발췌 질문](section-questions.tsv)과 [재시험 원본](batch-upgrade-reader.jsonl)에서 판정 기호는 6/6 일치했다.
 
 두 언어의 일반 진입과 언어 전환, 표와 링크를 로컬 빌드에서 320px와 1,280px로 확인했다. 원고 내부의 대화형 실습은 없다. 외부 실습 환경, 실제 독자의 이해도와 실사이트 동작은 미확인이다. 위의 독해 검사는 모델 대리 시험이다. 추가 지침은 V02·03·06·10의 기재 범위만 확인했다. 다른 항목과 최종 승인은 보류한다.
+
+## 2026-12-22 · 변경 관리 08 재검토
+
+[한국어 및 번역 기준](https://github.com/Munsik/engineering-notes/commit/a0630de0d24d3c713fb7eb4d32c6c3457c8fcafe) · [영어](https://github.com/Munsik/engineering-notes/commit/c4ef265d7449dacf0437edb778891cfc9735e48a) · [출처 ID와 해시](batch-upgrade-sources.tsv) · [비교 전 계획](../../../labs/editorial-103/routing-and-restore/plan.ko.md) · [새 실행과 원본](../../../labs/editorial-103/routing-and-restore/README.ko.md)
+
+- V01 change/08-major-upgrade.md main 8261b4a와 착수본 1bcd54f의 기준, 열린 PR 100·101·102와 작업 경로, 한영 색인과 본문, 관련 실험을 확인했다. 08의 복원과 10의 재색인의 결정을 구분했다. [차이 기록](project-v1.md)대로 주 브랜치 49개와 PR의 추가 5개, 출처·문체·용어집과 권리 고지를 대조했다. 본문 CC BY 4.0, 코드 MIT와 상표·제3자 예외를 구분하며 공개 시점에 다시 본다. 보안 전용 시리즈의 경로는 변경하지 않았다.
+
+새 실험은 368e4b1의 자체 관리형 Elasticsearch 9.6.0 Trial, 독립된 단일 노드 두 회차다. 데이터는 합성했고 각 단계에서 refresh 후 ID와 값을 확인했다. 시간과 노드 식별자는 일치 대상이 아니다. 인계 원안과 이후 개정은 7f1a678과 1bcd54f를 대조해 이미 고친 부분을 유지했다. 아래 검토는 기존 실험의 사전 설계가 아니다.
+
+### 복구에 쓸 수 있는 기능과 마감 원장
+
+C07 · 2026-12-22 기준 1380의 3·5·6·25·38쪽과 566의 개별 행에서 자체 관리형의 일반 snapshot/restore와 SLM, Upgrade Assistant는 Basic부터, 아카이브는 Enterprise임을 대조했다. 229의 지원 API에서 검색이 돼도 단건 조회와 쓰기는 제한된다. 218·266과 구독표에서 CCR은 Platinum·Enterprise, 기존 인증서의 원격 _search는 Basic부터, API 키 방식과 원격 ES|QL은 Enterprise다. Platinum은 기존 계약에 한한다. 9.x에서 8.19로 복제하는 경로는 follower 버전 조건에 맞지 않는다.
+
+200·201·203·250을 대조했다. Kibana의 2GB 권고와 보고서 권한을 분리했다. PDF·PNG는 기존 Gold·Platinum·Enterprise다. 유지보수 시간대는 PDF와 현재 웹 표의 기존 Gold 표시가 달라 계약 확인을 남겼다. Platinum·Enterprise의 제공과 Kibana All 권한을 함께 확인한다. 1619·222·1035에서 클러스터 전역 상태까지 복원할 때 과거 라이선스가 돌아오는 조건과 monitor 권한을 대조했다. Hosted는 조직에서 확인한다. 기존 배포의 실구독과 만료 복원은 미측정이다.
+
+변경 책임자는 스냅샷 성공이면 충분한지, 실무자는 주문 수가 같으면 읽기를 열 수 있는지 반문할 수 있다. 1622에서 생성·복원 모두 전역 상태를 제외했다. 905·906은 8.19.10의 복원에 각각 0.50·0.61초, 샤드 11/11, 9.6.0에서 순번 0~11과 Data View를 확인한 기록이다. 이 시간을 다운타임이나 새 시험의 복원 시간으로 쓰지 않았다.
+
+1621의 run1·2는 모두 백업 완료 후 A를 삭제하고 C를 추가했다. 원장 B·C와 복원본 A·B는 모두 두 건이지만 각각 하나가 빠지거나 남았다. C만 재생하면 A·B·C, 삭제를 보완하면 정상 재생과 같은 B·C였다. 회차 간 ID 편차는 0이다. 취소가 상태 변경이면 ID만 대조해서는 부족하다. 전환 뒤 쓰기, 백업 중 동시 갱신, 버전 간 복귀와 실제 업무 요청은 시험하지 않았다.
+
+[문항](section-questions.tsv)과 [모델 응답](coverage37-upgrade-reader.jsonl)은 복원 직후 ID 불일치, 삭제 보완, 복원 시간 정보 부족을 한영 6/6 정확히 설명했다. 실제 독자 미확인. C06·08·12·13·21·42·43·44·45는 배포별 상태와 기본값, 과거 요청 원본, 전체 경로의 실행과 수치·문장별 인용 대조가 남았다. V02·03·06·10의 기존 범위 외 추가 항목과 승인은 보류한다.
+
+### 이번 개정의 화면과 재검산
+
+한국 시각 21:40:19~21:43:31에 두 편의 최종 원고를 함께 빌드하고 내부 링크 251쪽, SEO 250쪽, 한영 번역과 저장된 원본 검사를 마쳤다. 이 글은 한영 각 320px와 1280px에서 일반 진입, 표 4개의 마지막 셀, 언어 전환, 요점 링크 두 곳과 직접 진입, 도식 1개 표시를 확인했다. 페이지 가로 넘침은 0px다. 390px로도 요점 문장과 수치를 확인했다. 별도 대화형 웹 실습이 없는 글이다. 코드 재현과 모델 시험을 실제 독자나 발행 사이트 확인으로 세지 않았다.
