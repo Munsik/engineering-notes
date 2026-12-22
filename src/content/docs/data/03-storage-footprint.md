@@ -10,9 +10,11 @@ sidebar:
   order: 3
 ---
 
-보관 기간을 두 배로 늘릴 때 LogsDB의 절감률을 현재 디스크 사용량에 바로 곱해도 될까요? 이미 `best_compression`을 쓰는 팀이라면 기본 압축과 비교한 수치부터 다시 살펴야 합니다.
+로그 보관 기간을 두 배로 늘릴 때 LogsDB로 저장 공간을 얼마나 아낄 수 있을까요? 이미 `best_compression`을 쓴다면 현재 설정을 기준으로 절감률을 다시 계산해야 합니다.
 
-그래서 같은 로그를 다섯 가지 설정으로 넣고 크기, 적재 비용, 조회 지연, 돌아오는 `_source`를 함께 비교했습니다.
+저장 공간이 줄어도 `_source`의 배열 순서가 바뀌어 앱이 잘못된 결과를 내면 전환을 보류하세요. 예를 들어 앱이 배열의 첫 값으로 경로를 정한다면 순서만 바뀌어도 다른 경로를 선택할 수 있습니다.
+
+같은 로그를 다섯 가지 설정으로 넣고 저장 크기, 적재 비용, 조회 지연과 검색 결과의 `_source`를 비교했습니다.
 저장 공간이 segment 파일 어디에 쓰이는지는 [01. Segment 생명주기](../01-segments/#저장-공간의-용도별-실측)에서, 비교 전에 force merge를 하는 이유는 [02. Merge와 force merge](../02-merge-and-force-merge/#줄어든-용량)에서 다뤘습니다.
 
 :::note[기준]
@@ -303,14 +305,16 @@ POST logs-nginx.access-default/_rollover
 
 [9.6.0 Trial의 별도 시험](https://github.com/Munsik/engineering-notes/tree/e1df2540c1b63e2195ee8ce43b4b65078ccdc96b/labs/editorial-103/first-value-and-counts)에서 `route`와 `tags`에 각각 `b, a, b`를 넣었습니다. 두 필드의 첫 값을 읽는 앱이라면 원문에서 `b, b`를 기대합니다. standard 인덱스의 synthetic `_source`에서 읽은 첫 값은 `a, a`였고, `route`에만 `synthetic_source_keep: all`을 설정하면 `b, a`였습니다. 두 필드에 모두 설정해야 두 회차 모두 `b, b`로 돌아왔습니다. 값의 집합만 비교하면 네 설정 모두 같습니다.
 
+배열 순서가 같아도 앱이 찾는 키가 달라질 수 있습니다. [9.6.0 Trial에서 같은 문서를 두 번 비교](https://github.com/Munsik/engineering-notes/tree/6d8116d696bc628930bd8c7a2afa99cd7861e358/labs/editorial-103/keys-and-senders)했습니다. standard 인덱스의 synthetic `_source`에 `index.mapping.synthetic_source_keep: arrays`를 적용하면 GET으로 읽은 `route`는 원래의 `["b","a","b"]`였습니다. 하지만 최상위 키 `"service.name"`으로 저장한 `"shop"`은 `{"service":{"name":"shop"}}` 구조로 돌아왔습니다. 두 번 모두 최상위에서 그 키를 그대로 찾는 코드는 값을 읽지 못했습니다.
+
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**배열 순서가 바뀌어 앱이 잘못된 결과를 내면 저장 공간이 줄어도 전환을 보류하세요.**
+**배열 순서가 바뀌어 앱이 잘못된 결과를 내면 전환을 보류하세요.** 저장 공간이 줄어도 원문 저장을 유지하세요.
 
-로그 운영자는 현재 압축 방식과 `_source` 모드를 확인하세요. 이미 `best_compression`으로 원문을 저장한다면 예산에 64.8% 절감을 적용하지 마세요. 9.6.0 Trial의 `base` 2회차에서 `logsdb`로 바꿀 때 문서당 저장량은 기본 압축 기준으로 64.8%, `best_compression` 기준으로 44.8% 줄었습니다. 현재 설정과 전환할 설정에 같은 입력을 넣고 다시 측정하세요.
+현재 설정과 후보 설정으로 같은 로그를 넣어 보세요. 설정별로 실제 압축 방식과 `_source` 모드, 문서당 바이트, 앱의 출력을 기록하세요. 배열 순서나 키 구조에 의존하는 앱까지 출력이 일치할 때만 전환을 다시 검토하세요.
 
-원문 저장을 유지한 채 같은 로그를 두 설정에서 읽어 보세요. 배열 순서나 키 구조에 의존하는 앱까지 출력이 일치하면 전환을 다시 검토하세요.
+이미 `best_compression`으로 원문을 저장한다면 예산에 64.8% 절감을 적용하지 마세요. 9.6.0 Trial의 `base` 2회차에서 `logsdb`의 문서당 저장량은 기본 압축보다 64.8%, `best_compression`보다 44.8% 작았습니다. 예산을 잡을 때는 현재 설정 대비 절감률을 직접 측정하세요.
 
 </aside>
 
