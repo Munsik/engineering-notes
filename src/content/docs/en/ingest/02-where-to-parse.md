@@ -1,7 +1,7 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: 00349a25df7308186394bc3f0830aa053d78cc74
+translatedFrom: 76268af97ac86147dd5d0c76a58b2b54641b2599
 sidebar:
   label: 02. Where to parse
   order: 2
@@ -167,9 +167,9 @@ The Filebeat syslog input was deprecated in 8.14, and the documentation says to 
 
 On local 9.6.0 we induced 30 pipeline and 30 mapping failures among 300 events. In both runs, after remediation, reindex `created ÷ total` was 60/60 with zero conflicts or failures. The final stream held 300 documents, 30 with `labels.response_raw` and 270 with `user.name`.
 
-In a [separate test with four synthetic log entries in a regular index](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results), the [bulk request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) returned HTTP 200 in both runs on Elasticsearch 9.6.0 Trial. The item statuses were 201, 400, 201 and 201. Only ID 1 had `pending` in an integer field. We corrected that value, retried just that item and checked all four IDs and values. This test used no failure store.
-
 That puts coverage of the user field at 270/300 (90%). For a report by user, hold off on sign-off until you inspect the other 30 source records. All 60 historical failures remained in each run. Check timestamps and error types to identify new failures. These counts cannot compare parser throughput or prove safe duplicate replay.
+
+In a [separate test with four synthetic log entries in a regular index](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results), the [bulk request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) returned HTTP 200 in both runs on Elasticsearch 9.6.0 Trial. The item statuses were 201, 400, 201 and 201. Only ID 1 had `pending` in an integer field. We corrected that value, retried just that item and checked all four IDs and values. This test used no failure store.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [failure1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure1.json) · [failure2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/failure2.json)
 
