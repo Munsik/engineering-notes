@@ -129,6 +129,10 @@ Kibana에서 [작업 유형](https://www.elastic.co/docs/explore-analyze/machine
 
 [예측 기간만 바꿔 다시 시험했습니다](https://github.com/Munsik/engineering-notes/tree/b7b9c79ae4aa55d10c129bb453689c947e81e0a3/labs/editorial-103/window-and-forecast). 자체 관리형 9.6.0 Trial에서 같은 336건으로 전체 평균만 학습한 작업을 둘로 나눠 각각 24시간과 25시간을 요청했습니다. 두 회차 모두 25시간을 요청했을 때만 8일 23시까지 채웠습니다. 예측은 [마지막으로 처리한 기록](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast)에서 시작합니다. 필요한 마지막 시각과 대조해 기간을 정하세요. 이 시험은 예측 오차를 측정하지 않았습니다.
 
+3주 뒤에 예측값과 실측값을 대조하려면 예측 기간(`duration`)과 결과 보관 기간(`expires_in`)을 따로 정하세요. 작업을 연 상태에서 예측을 요청하고 요청 조건과 `forecast_id`를 기록하세요.
+
+[보관 기간만 바꾼 시험](https://github.com/Munsik/engineering-notes/tree/c230d7dda3e3ad494ca220bfab5011669dbc700b/labs/editorial-103/payload-and-expiry)에서는 같은 336건으로 평균을 학습한 두 작업에 모두 24시간 예측을 요청했습니다. 자체 관리형 9.6.0 Trial에서 두 번 모두 작업마다 시간별 예측값이 24개 나왔습니다. 결과의 만료 예정 시각은 기본 설정에서 생성 14일 뒤, `expires_in`을 `30d`로 지정했을 때는 30일 뒤였습니다. 3주 뒤 검토 일정에 맞는 쪽은 후자입니다. 실제 삭제 시각은 확인하지 않았습니다.
+
 개인과 집단 중 어떤 기준으로 비교할지는 [핵심 판단](#key-takeaway)에서 확인하세요.
 :::
 

@@ -104,7 +104,12 @@ TS metrics-elastic_agent.filebeat_input-*
 
 ## 수신 버퍼 조정
 
-[Custom UDP Logs](https://www.elastic.co/docs/reference/integrations/udp)의 `read_buffer_size`와 [독립형 Filebeat](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 `read_buffer`는 수신 버퍼 요청값입니다. `max_message_size`는 메시지 하나의 상한입니다. 기본값인 10 KiB보다 큰 메시지가 잘린다면 버퍼만 늘려도 잘린 내용은 복구되지 않습니다.
+[Custom UDP Logs](https://www.elastic.co/docs/reference/integrations/udp)의 `read_buffer_size`와 [독립형 Filebeat](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 `read_buffer`는 수신 버퍼 요청값입니다.
+
+순번은 모두 있는데 로그 끝이 잘렸다면 메시지 한 건의 크기부터 확인하세요. Custom UDP Logs의 **Max Message Size**와 독립형 Filebeat의 `max_message_size`는 기본값이 10 KiB입니다. Custom UDP Logs는 이 한도를 넘는 내용을 잘라냅니다. 수신 버퍼는 그대로 두고 한도 바로 아래와 위의 시험 메시지를 한 건씩 보내세요. 순번은 앞에, 확인용 표시는 끝에 넣고 파싱 전 원문을 대조하세요. 짧은 메시지에서도 끝 표시가 빠졌다면 이 한도만으로는 설명할 수 없습니다.
+
+[Linux 루프백에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/c230d7dda3e3ad494ca220bfab5011669dbc700b/labs/editorial-103/payload-and-expiry). 10,239·10,240·10,241바이트를 한 건씩 보냈습니다. `recvmsg`로 한 번에 10,240바이트까지 읽으면 순번 세 개는 모두 남았지만 마지막 메시지의 끝 한 바이트가 빠졌습니다. 읽기 한도를 10,241바이트로 늘려 다시 보내자 세 건 모두 원문과 일치했습니다. 이 시험은 소켓을 직접 사용했습니다. Agent나 Filebeat가 저장한 결과는 아닙니다.
+
 [Linux 설정](https://docs.kernel.org/admin-guide/sysctl/net.html)에서 `rmem_max`는 일반 소켓의 수신 버퍼 요청 상한이고 `rmem_default`는 기본값입니다. `netdev_max_backlog`는 패킷 처리 대기열의 한도입니다. 아래 값은 예시입니다. 세 값을 한꺼번에 바꾸면 어떤 변경이 영향을 줬는지 알기 어렵습니다.
 
 ```bash
