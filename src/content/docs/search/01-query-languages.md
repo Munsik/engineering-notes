@@ -13,8 +13,8 @@ sidebar:
 Discover에서 찾은 결제 오류가 서비스의 검색 화면에서는 보이지 않습니다. 기존 KQL(Kibana Query Language) 필터를 그대로 쓸까요? 검색 결과를 정렬하고 강조 표시할 수 있도록 Query DSL로 다시 쓸까요? 먼저 양쪽에서 꼭 찾아야 할 로그의 ID를 적어 두세요.
 
 :::note[기준]
-- Elasticsearch와 Kibana 9.5.x를 기준으로 삼고, 9.6.0 결과를 구분했습니다. 2026년 12월 21일에 공식 문서를 대조했습니다.
-- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages)에 있습니다.
+- Elasticsearch와 Kibana 9.5.x를 기준으로 삼고, 9.6.0 결과를 구분했습니다. 2026년 12월 21일에 공식 문서를 대조하고 22일에 행 수 한도와 다중값 처리 방식을 다시 확인했습니다.
+- 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, Basic, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages)에 있습니다.
 - [Dev Tools 예제](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/01-query-languages.console)는 `lab-logs`에 실습 데이터를 넣은 뒤 실행하세요.
 - 자체 관리형 9.6.0에서는 일곱 가지 표현이 반환하는 문서 ID를 두 차례 대조했습니다. [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 SQL API는 Basic에 포함되지만 JDBC와 ODBC 클라이언트는 Basic에 포함되지 않습니다.
 :::
@@ -94,7 +94,9 @@ GET lab-logs/_eql/search
 | ES\|QL `KQL()`, `QSTR()` | 위의 KQL, Lucene 문자열 그대로 | 677, 677 |
 | SQL | `WHERE "service.name" = 'payment' AND ...` | 677 |
 
-이 기록에는 개별 문서 ID가 없습니다. `_sql/translate`에서 `term`으로 바뀐 조건은 아래의 서비스 이름 하나입니다. 위 세 조건을 모두 번역한 결과는 확인하지 않았습니다. 앞의 EQL 예시도 별도입니다. 최대 3개를 요청해 3개를 받았으므로 전체 시퀀스 수는 알 수 없습니다.
+이 표는 언어 일곱 가지를 모두 시험한 결과가 아닙니다. Query DSL과 ES|QL이 각각 세 가지 표현, SQL이 한 가지입니다. 이 기록에는 개별 문서 ID가 없습니다. `_sql/translate`에서 `term`으로 바뀐 조건은 아래의 서비스 이름 하나입니다. 위 세 조건을 모두 번역한 결과는 확인하지 않았습니다.
+
+앞의 EQL 예시에서 `service.name`은 결과에 표시할 필드입니다. 같은 사용자가 장바구니에서 WARN, 결제에서 ERROR를 남겨도 30초 안에 순서가 맞으면 조건을 충족할 수 있습니다. 결제 서비스 안에서 일어난 순서만 찾으려면 두 이벤트에 모두 `service.name == "payment"` 조건을 추가하세요. 기록된 실행은 서비스 조건 없이 사용자 이름과 로그 수준만 요청했습니다. 시퀀스를 최대 3개 요청해 3개를 받았으므로 전체 수는 알 수 없습니다.
 
 Dev Tools에서는 아래처럼 씁니다. 같은 KQL 문자열을 `kql` query와 `KQL()`에 그대로 넣는 점을 보면 됩니다. ES|QL 안의 문자열에서 따옴표는 `\"`로 씁니다.
 
@@ -209,7 +211,7 @@ POST _sql/translate
 
 로컬 9.6.0에 seed 42로 로그 100만 건을 만들고 원본 순번 `seq`를 붙였습니다. 같은 index에 결제 서비스의 WARN·ERROR 중 상태 코드 500 이상을 찾는 7개 표현을 각각 두 번 실행했습니다. 세 DSL query, 세 ES|QL 표현과 SQL이 모두 매회 677건을 반환했습니다.
 
-각 결과의 `seq`는 677개 모두 고유했고 한쪽에만 있는 순번은 매번 0개였습니다. `_search`의 `size`와 ES|QL의 `LIMIT`은 각각 5,000입니다. SQL은 `fetch_size`를 5,000으로 두고 다음 페이지를 가리키는 커서가 없음을 확인했습니다. 일부만 가져오면 비교를 보류하세요. 같은 문서가 나와도 속도와 순위는 별도로 평가합니다.
+각 결과의 `seq`는 677개 모두 고유했고 한쪽에만 있는 순번은 매번 0개였습니다. `_search`의 `size`와 ES|QL의 `LIMIT`은 각각 5,000입니다. SQL은 `fetch_size`를 5,000으로 두고 실행 코드에서 다음 페이지를 가리키는 커서가 없음을 검사했습니다. 저장한 순번 목록에는 원래의 응답 상태가 남아 있지 않습니다. 일부만 가져오면 비교를 보류하세요. 같은 문서가 나와도 속도와 순위는 별도로 평가합니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
 
@@ -228,6 +230,10 @@ FROM items METADATA _id
 
 [다중값 필드](https://www.elastic.co/docs/reference/query-languages/esql/esql-multivalued-fields)에서 이 비교는 b에 대해 null을 돌려줍니다. `WHERE` 바로 앞에 [`MV_EXPAND tag`](https://www.elastic.co/docs/reference/query-languages/esql/commands/mv_expand)를 넣어 값마다 행을 만들자 두 번 모두 a와 b가 나왔고, 그 단계를 빼면 다시 a만 남았습니다. 여러 값이 조건에 맞으면 같은 문서가 여러 행에 나타날 수 있습니다. 행 수와 고유 문서 수를 따로 기록하세요.
 
+이번에는 두 검색 모두 단일값 문서만 대상으로 삼았다고 가정해 보세요. 양쪽이 a만 반환하면 서로 다른 ID는 없습니다. 하지만 조사 대상 a와 b에 비춰 보면 두 검색 모두 b를 놓쳤습니다. 기존 검색 결과를 그대로 정답으로 쓰면 이 누락을 찾지 못합니다.
+
+한 문서에 일치하는 태그가 두 개라면 어떻게 될까요? [별도 시험](https://github.com/Munsik/engineering-notes/tree/a495ad4ba0ed833170e3c48f9845d7dab68f02e5/labs/editorial-103/scope-recheck)에서 b의 blue를 rose로 바꾸고 r로 시작하는 태그를 찾았습니다. 두 회차 모두 Query DSL의 `prefix`는 a와 b를 한 번씩 반환했습니다. ES|QL에서 `MV_EXPAND tag | WHERE tag LIKE "r*"`를 쓰면 b가 두 행에 나옵니다. 이 단일 인덱스에서 문서마다 한 번만 조치한다면 필터 뒤에 `STATS BY _id`를 넣어 a와 b를 한 행씩 남깁니다. 태그별로 조치할 때는 두 행을 유지하세요.
+
 [핵심 판단](#key-takeaway)
 
 ## 판단 기준
@@ -237,9 +243,9 @@ FROM items METADATA _id
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**건수만 같다면 두 검색 조건이 같은지는 아직 알 수 없습니다.**
+**건수만 같다면 검색 조건 교체를 보류하세요.**
 
-빨간 태그가 있는 b는 값을 펼친 뒤에야 ES|QL 결과에 들어왔습니다. 검색 담당자는 인덱스와 시간 범위를 고정하고 두 결과에서 빠지거나 추가된 문서 ID를 기록하세요. ID가 하나라도 다르면 교체를 중단하세요. 반환 한도에 걸리지 않은 전체 결과에서 차이가 없고 업무 조건도 충족할 때 교체하세요.
+검색 담당자는 원본 로그에서 조사해야 할 ID를 먼저 정하세요. 인덱스와 시간 범위를 고정한 뒤 각 검색의 전체 결과를 그 목록과 대조하세요. 빨간 태그가 있는 b는 값을 펼쳐야 ES|QL 결과에 들어왔습니다. 결과가 잘렸거나 필수 ID가 빠졌거나 대상 밖의 ID가 섞였다면 원인을 확인하세요. 두 결과가 모두 예상 목록과 일치해야 같은 조건으로 교체할 수 있습니다.
 
 </aside>
 

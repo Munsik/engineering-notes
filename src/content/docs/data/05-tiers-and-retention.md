@@ -17,9 +17,9 @@ sidebar:
 :::
 
 :::note[기준]
-- 티어 비교는 Elasticsearch 9.5.5에서, 닫힌 인덱스의 검색 범위는 9.6.0에서 확인했습니다. 2026년 12월 21일에 공식 문서를 대조했습니다.
+- 티어 비교는 Elasticsearch 9.5.5에서, 닫힌 인덱스의 검색 범위는 9.6.0에서 확인했습니다. 2026년 12월 22일에 보존 기간과 전환 조건을 공식 문서에서 다시 확인했습니다.
 - 자체 관리형의 [검색 가능한 스냅샷](https://www.elastic.co/subscriptions)([searchable snapshot](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots))은 Enterprise 기능입니다. Elastic Cloud Hosted(ECH)의 계약 조건은 별도로 확인하세요. Serverless에서는 이 글의 티어 전환 절차를 적용할 수 없습니다.
-- 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1GB, shared cache 1GB)에서 trial 라이선스로 했습니다. snapshot repository는 같은 디스크의 `fs` 타입입니다. S3 repository에서의 첫 조회는 Elastic Cloud Hosted 9.5.5에서 따로 쟀습니다(아래 "S3 repository에서 첫 조회"). 실험 코드와 결과는 [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention)에 있습니다.
+- 실측은 로컬 Elasticsearch 9.5.5 단일 노드(JVM heap 1GB, shared cache 1GB)에서 trial 라이선스로 했습니다. snapshot repository는 같은 디스크의 `fs` 타입입니다. S3 repository에서의 첫 조회는 Elastic Cloud Hosted 9.5.5에서 따로 쟀습니다(아래 "S3 repository에서 첫 조회"). 실험 코드와 결과는 [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention)에 있습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -79,15 +79,15 @@ ILM `searchable_snapshot` action에서 알아 둘 동작입니다([Searchable sn
 - `force_merge_index` 기본값이 `true`입니다. force merge는 이 action 바로 앞 tier(hot이나 warm)에서 실행되므로, 그 tier 노드에 여유 디스크가 필요합니다([02](../02-merge-and-force-merge/#해도-되는-때) 참고).
 - `force_merge_index`가 켜져 있으면 `force_merge_on_clone`(기본 `true`)으로 복제본 없는 복제 인덱스에서 병합할 수 있습니다.
 - [삭제 작업](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-delete)은 기본적으로 같은 정책에서 만든 스냅샷도 삭제합니다. 남기려면 `delete_searchable_snapshot: false`로 설정합니다.
-- `replicate_for`를 주면 지정한 기간만 replica 하나를 붙여 mount합니다. 첫 searchable snapshot action에만 쓸 수 있습니다.
+- `replicate_for`를 주면 지정한 기간만 replica 하나를 붙여 mount합니다. 정책에서 처음 실행하는 searchable snapshot 작업에만 쓸 수 있습니다. 다음 단계에 `min_age`가 있으면 그보다 짧게 지정하세요.
 
 ### data stream lifecycle로 frozen 보내기
 
 9.5부터는 ILM 없이 data stream lifecycle만으로도 frozen 전환을 할 수 있습니다([Searchable snapshots for data streams](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots)).
 
-- 기본 스냅샷 저장소와 필요한 라이선스를 확인하세요. `frozen_after`는 기본 데이터 스트림의 수명 주기에만 지정할 수 있습니다. 실패 저장소에는 적용할 수 없습니다.
-- `frozen_after: 30d`와 `data_retention: 365d`를 지정한 예를 보겠습니다. [frozen 전환](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots)의 30일은 인덱스를 만든 시각부터 셉니다. 생성 후 30일을 넘기고 전환 조건을 충족한 인덱스가 대상입니다. [실제 적용되는 보존 기간](https://www.elastic.co/docs/manage-data/lifecycle/data-stream)이 365일이면 `generation_time`이 그 기간을 넘어야 삭제 대상이 됩니다. 이 값은 보통 롤오버 후 경과 시간입니다. 문서마다 발생 시각에서 정확히 365일 뒤에 삭제되지는 않습니다.
-- 전환 순서는 write block, replica가 있으면 0개짜리 clone, 1 segment force merge, snapshot, partially mounted index로 mount, data stream 안에서 교체입니다. mount된 index 이름은 `dlm-frozen-<원래 이름>`입니다.
+- 기본 스냅샷 저장소와 Enterprise 라이선스를 확인하세요. `frozen_after`는 기본 데이터 스트림의 수명 주기에만 지정할 수 있습니다. 실패 저장소에는 적용할 수 없습니다.
+- `frozen_after: 30d`와 `data_retention: 365d`를 지정한 예를 보겠습니다. [frozen 전환](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots)의 30일은 인덱스를 만든 시각부터 셉니다. 생성 후 30일을 넘기고 전환 조건을 충족한 인덱스가 대상입니다. [실제 적용되는 보존 기간](https://www.elastic.co/docs/manage-data/lifecycle/data-stream)이 365일이면 `generation_time`이 그 기간을 넘어야 삭제 대상이 됩니다. 이 값은 보통 롤오버 후 경과 시간입니다. 전환 기한을 넘겨 이미 대상으로 표시된 인덱스는 `frozen_after`를 바꿔도 전환이 계속됩니다. 문서마다 발생 시각에서 정확히 365일 뒤에 삭제되지는 않습니다.
+- 전환 중에는 쓰기를 막습니다. 복제본이 있다면 복제본 수를 0으로 설정한 복제 인덱스를 만듭니다. 샤드당 세그먼트 하나로 병합한 뒤 스냅샷을 만들고 부분 마운트해 데이터 스트림 안에서 기존 인덱스를 교체합니다. mount된 index 이름은 `dlm-frozen-<원래 이름>`입니다.
 
 ## 실측
 
@@ -153,7 +153,7 @@ ILM poll 주기를 5초로, 정책을 "10만 건에서 rollover, 20초 뒤 froze
 | 72 | `.ds-ilm-lab-...-000001` | frozen / searchable_snapshot / wait-for-index-color |
 | 74 | `partial-.ds-ilm-lab-...-000001` | frozen / complete |
 
-표의 시각은 단계를 처음 확인한 시각을 초 단위로 반올림한 값입니다. 2초 간격의 조회 사이에 단계가 끝날 수도 있습니다. 이 기록에는 복제 단계가 보이지 않습니다.
+경과 시간은 12만 건의 입력을 시작하기 직전부터 잰 값입니다. 각 단계를 처음 확인한 시각을 초 단위로 반올림했습니다. 2초 간격의 조회 사이에 단계가 끝날 수도 있습니다. 이 기록에는 복제 단계가 보이지 않습니다.
 data stream의 backing index 목록에서 원본이 `partial-` 접두사 index로 바뀌었고, snapshot 이름은 `<날짜>-<index 이름>-<정책 이름>-<임의 문자열>` 형식이었습니다. 결과 원본은 [`results/ilm.jsonl`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/ilm.jsonl)에 있습니다.
 
 ### regular index로 되돌리기
@@ -212,7 +212,7 @@ POST _query
 
 #### frozen shard를 쓸 수 없을 때
 
-frozen node가 재시작하거나 빠지면 그 node의 partially mounted shard를 쓸 수 없습니다. ECH 9.5.5 lab(frozen node 1대)에서 이 상태를 만들어 비교했습니다. node를 실제로 재시작하는 대신, partially mounted index에 frozen node를 제외하는 allocation 설정을 넣고 close, open해서 shard를 할당되지 않은 상태로 두었습니다. 대상은 위 S3 실험의 regular, fully mounted, partially mounted index 세 개(각 100만 건)입니다.
+frozen node가 재시작하거나 빠지면 그 node의 partially mounted shard를 쓸 수 없습니다. ECH 9.5.5 lab(frozen node 1대)에서 이 상태를 만들어 비교했습니다. node를 실제로 재시작하는 대신, partially mounted index에 frozen node를 제외하는 allocation 설정을 넣고 close, open해서 shard를 할당되지 않은 상태로 두었습니다. 대상은 위 S3 실험의 일반 인덱스와 전체·부분 마운트 인덱스입니다. 입력 코드의 기본값은 100만 건입니다. 당시 세 인덱스의 전체 문서 수를 확인할 기록은 없습니다.
 
 | 요청 | 결과 |
 | --- | --- |
@@ -280,6 +280,8 @@ Elasticsearch에 내장된 기능이 아니라 별도로 돌리는 Python 도구
 
 두 환경 모두 처음에는 a와 b가 나왔습니다. 이전 장부를 닫자 실패한 샤드가 0개인데도 b만 나왔습니다. 다시 열자 두 ID가 돌아왔습니다. [Resolve index API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-resolve-index)에서 `expand_wildcards=all`로 확인하면 닫힌 장부도 목록에 보입니다. 감사 대상 목록과 먼저 대조하고 누락 구간을 다시 조회하세요. 이 실험은 검색 범위만 확인했습니다. frozen의 응답 시간은 측정하지 않았습니다.
 
+이전 장부가 열려 있어도 검색에서 빠질 수 있습니다. [추가 시험](https://github.com/Munsik/engineering-notes/tree/a495ad4ba0ed833170e3c48f9845d7dab68f02e5/labs/editorial-103/scope-recheck)에서는 두 장부를 열어 두고 이전 장부만 숨겼습니다. 두 회차 모두 `ledger-*`에 `expand_wildcards=open`을 쓰면 b만, `open,hidden`을 쓰면 a와 b가 나왔습니다. 숨김을 해제하면 `open`으로도 둘 다 나왔습니다. 감사 범위에 속하는 인덱스를 먼저 확인한 뒤 조회 범위를 정하세요.
+
 [핵심 판단](#key-takeaway)
 
 ## 판단 기준
@@ -287,9 +289,9 @@ Elasticsearch에 내장된 기능이 아니라 별도로 돌리는 Python 도구
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**반복 조회가 빨라졌다는 이유만으로는 이전을 승인할 수 없습니다.**
+**실제 룰이 첫 실행부터 기한 안에 필요한 기록을 모두 읽는지 확인할 때까지 이전을 보류하세요.**
 
-Hosted 9.5.5에서 첫 100건 조회는 1,832ms와 1,789ms, 반복 조회 중앙값은 각각 64.5ms와 53ms였습니다. 이 값은 검색 시간입니다. 운영자는 필요한 인덱스 목록과 캐시가 비어 있을 때의 실제 룰 완료 시각을 확인하세요. 첫 실행이 기한을 넘기거나 장부가 하나라도 빠지면 이전을 보류하세요. 누락 구간을 복구한 뒤 첫 실행으로 모든 대상을 기한 안에 확인할 수 있을 때 이전을 재검토하세요.
+Hosted 9.5.5에서 첫 100건 조회는 1,832ms와 1,789ms, 반복 조회 중앙값은 각각 64.5ms와 53ms였습니다. 이 수치로는 룰이 언제 끝났는지 알 수 없습니다. 운영자는 캐시가 비어 있을 때 룰 실행 이력에서 완료 시각을 확인하고, 감사 목록과 실제 조회한 장부를 대조하세요. 장부가 빠졌다면 해당 구간을 복구하고 두 조건을 다시 확인하세요.
 
 </aside>
 
@@ -301,7 +303,7 @@ flowchart TD
     C -- 예 --> W["hot에 더 두거나 warm"]
     C -- 아니오 --> D{"조회가 몇 초 걸려도 되나?<br/>(조사, 감사, 헌팅)"}
     D -- 아니오 --> COLD["cold (fully mounted)"]
-    D -- 예 --> E{"1년에 몇 번<br/>보는 수준인가?"}
+    D -- 예 --> E{"드물게 조회하고<br/>복원까지 기다릴 수 있나?"}
     E -- 아니오 --> FROZEN["frozen (partially mounted)"]
     E -- 예 --> ARC["snapshot만 보관<br/>(delete_searchable_snapshot: false)"]
 ```
@@ -310,7 +312,7 @@ flowchart TD
 | --- | --- |
 | 일반 로그, 1년 보관 | 조회 기한을 충족하는지 확인한 뒤 hot에서 frozen으로 넘길 시점을 정한다 |
 | 보안 로그 | hot과 warm을 합쳐 최소 24시간을 확보하고 룰 조회 범위와 지연을 반영한다 |
-| frozen node sizing | 디스크는 shared cache 크기로 본다. 자주 조회하는 기간의 데이터가 cache에 들어가는지 계산한다 |
+| frozen node sizing | 자주 읽는 데이터가 공유 캐시에 들어가는지 계산하고, 캐시 밖의 데이터를 읽을 때도 조회 기한을 지키는지 확인한다 |
 | hot에서 frozen으로 넘길 때 | 전환 전 force merge를 실행하는 노드의 여유 공간과 동시 작업 수를 확인한다 |
 | frozen 데이터를 고쳐야 할 때 | 원래 snapshot에서 새 regular index로 복원한다. 복원할 tier에 전체 크기만큼 디스크를 확보한다 |
 | repository 운영 | repository마다 쓰기 클러스터는 한 곳. 다른 클러스터는 read-only. mount된 snapshot은 지우지 않는다 |
