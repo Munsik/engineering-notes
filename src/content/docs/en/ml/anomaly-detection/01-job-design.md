@@ -1,7 +1,7 @@
 ---
 title: "Designing detectors and partitions for Elasticsearch ML jobs"
 description: "Decide which entities share a baseline and which need separate models. Changing the detectors or bucket span later requires a new job."
-translatedFrom: 84977ca99d0e50a32198b9804f9be921b836fad1
+translatedFrom: c6a2f870f670717728cf9b3b50e84f3d3493769c
 sidebar:
   label: 01. Job design
   order: 1
@@ -123,6 +123,10 @@ Both the mixed and mean-only jobs forecast from the last input hour, January 7, 
 Even after splitting the jobs, group the forecast documents for one `forecast_id` by detector and series. Compare each `timestamp` with the list of required hours. Resolve gaps or duplicates before using the forecast for capacity planning.
 
 In a [follow-up test](https://github.com/Munsik/engineering-notes/tree/b7b9c79ae4aa55d10c129bb453689c947e81e0a3/labs/editorial-103/window-and-forecast) on self-managed 9.6.0 with a trial license, two mean-only jobs used the same 336 observations. We requested 24 hours from one and 25 from the other. In both runs, only the 25-hour request covered 23:00 UTC on January 8. The forecast starts at the [last processed record](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast). Size the request to reach the last hour you need. This test did not measure forecast accuracy.
+
+If you plan to compare predictions with actual values three weeks later, set the forecast horizon (`duration`) and result retention period (`expires_in`) separately. Request the forecast while the job is open and record the request settings and `forecast_id`.
+
+In a [retention test](https://github.com/Munsik/engineering-notes/tree/c230d7dda3e3ad494ca220bfab5011669dbc700b/labs/editorial-103/payload-and-expiry), we requested a 24-hour forecast from each of two mean-only jobs trained on the same 336 observations. In both runs on self-managed 9.6.0 with a trial license, each job produced 24 hourly predictions. Results were scheduled to expire 14 days after creation by default and 30 days after creation with `expires_in` set to `30d`. Only the latter covered the three-week review interval. We did not observe when the results were actually deleted.
 
 For the choice between an individual and a group baseline, see the [key takeaway](#key-takeaway).
 :::

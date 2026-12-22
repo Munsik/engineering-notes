@@ -1,7 +1,7 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 42162f0f6ea9bfa4636bb4318099f18a69f0d527
+translatedFrom: c6a2f870f670717728cf9b3b50e84f3d3493769c
 sidebar:
   label: 04. UDP syslog
   order: 4
@@ -101,7 +101,12 @@ Consider a separate Agent and policy if only the isolated setup reduces delays a
 
 ## Tuning receive buffers
 
-Set the requested socket buffer with `read_buffer_size` in [Custom UDP Logs](https://www.elastic.co/docs/reference/integrations/udp) or `read_buffer` in [standalone Filebeat](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp). The per-message limit, `max_message_size`, defaults to 10 KiB. A larger socket buffer cannot recover content truncated at that limit.
+Set the requested socket buffer with `read_buffer_size` in [Custom UDP Logs](https://www.elastic.co/docs/reference/integrations/udp) or `read_buffer` in [standalone Filebeat](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp).
+
+If every sequence ID arrives but the ends of log messages are missing, check the size of each message. **Max Message Size** in Custom UDP Logs and `max_message_size` in standalone Filebeat both default to 10 KiB. Custom UDP Logs truncates messages above that limit. Keep the socket buffer fixed and send two test messages, one just below the limit and one just above it. Put the sequence ID first and a marker at the end. Compare the raw messages before parsing. If even the shorter message loses its marker, the size limit alone cannot explain the loss.
+
+In [two Linux loopback tests](https://github.com/Munsik/engineering-notes/tree/c230d7dda3e3ad494ca220bfab5011669dbc700b/labs/editorial-103/payload-and-expiry), we sent one datagram each of 10,239, 10,240, and 10,241 bytes. With a 10,240-byte limit per `recvmsg` call, we received all three IDs but lost the last byte of the longest message. When we raised the read limit to 10,241 bytes and resent the same messages, all three matched the originals. We used sockets directly, without Elastic Agent or Filebeat.
+
 In the [Linux network settings](https://docs.kernel.org/admin-guide/sysctl/net.html), `rmem_max` caps ordinary socket buffer requests and `rmem_default` sets the default. The packet backlog has a separate limit, `netdev_max_backlog`. The values below are examples. Change one at a time to isolate its effect.
 
 ```bash
