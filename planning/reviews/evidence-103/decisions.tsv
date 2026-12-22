@@ -410,3 +410,5 @@ search/09-agents-in-production.md	C05	E	batch-toolscope-review.md · 6-9의 공�
 search/09-agents-in-production.md	C45	E	batch-toolscope-review.md · 두 언어의 예약 5회와 대기열 4회 시각, 상태와 설정, 재생성 409, 수동 쓰기 분모, 응답 시간, 요청·토큰 한도와 합성 신호를 원본에서 대조했다.
 data/05-tiers-and-retention.md	C45	E	batch-retcheck-review.md · 두 언어의 지연 표시값 72개씩, ILM 관측 시각, 마운트·복원·캐시 수치, 정책 예시와 문서 기본값을 대조했다. 근거 없는 환경과 전체 건수 단정을 뺐다.
 search/01-query-languages.md	C45	E	batch-langcheck-review.md · 일곱 표현의 677건과 별도 순번 677개, SQL과 EQL의 요청 범위, 기본·최대 행 수, 시각 예시 및 태그별 중복도를 각각 대조했다.
+ingest/08-fleet-at-scale.md	C45	E	batch-fleetcheck-review.md · 정책 관측 8회와 교체 4회의 시각·분모·순번 및 화면 수치를 대조하고 응답 시각의 한계, 설정 예와 제품 상한을 구분했다.
+search/04-korean-analysis.md	C45	E	batch-norirecheck-review.md · A~H와 9.6.0 두 회차의 수치, 사전 번들 한도와 실습 입력을 대조했다. 응답이 없는 누리폰 건수와 점수 주장을 뺐다.

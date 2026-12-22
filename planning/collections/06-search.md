@@ -414,3 +414,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 ### 6-1 보완 · 2026-12-22
 
 [일곱 표현](../../labs/search/query-languages/)의 건수와 필수 문서 목록을 분리한다. [MV_EXPAND](https://www.elastic.co/docs/reference/query-languages/esql/commands/mv_expand)로 값을 펼친 뒤 문서별 조치가 중복되는지 [네 문서](../../labs/editorial-103/scope-recheck/)로 대조한다. [기능별 검토](../reviews/evidence-103/batch-langcheck-review.md)에서 연계 기능 전체의 구독 조건과 실제 발송 결과는 확인 필요.
+
+### 04 개정 검토 · 2026-12-22
+
+상품 검색 운영자가 사전 변경 전후의 예상 ID와 구문 결과를 남긴다. 정확한 상태명으로 대상을 고를 때는 정상과 비정상이 한 토큰으로 합쳐지는지도 본다. 동의어 처리는 05에서 잇는다. [근거](../reviews/evidence-103/batch-norirecheck-review.md)

@@ -32,7 +32,7 @@ ingest/04-syslog-udp.md	labs/editorial-103/udp/README.md	labs/editorial-103/udp	
 ingest/05-count-reconciliation.md	labs/editorial-103/README.md	labs/editorial-103/reconciliation	송신 오류로 순번이 비어도 다음 순번으로 진행한다. 같은 저장 목록과 송신 성공 4건에서 재처리할 성공 ID가 4 또는 2로 갈렸다. 성공 목록이 없으면 판단을 미룬다.
 ingest/06-flow-dashboard.md	labs/ops-checks/README.md	labs/ops-checks/results/counter1.json	중단 두 회차의 수신 대비 ACK는 같지만 송신 대비 고유 저장 비율 차이는 18.04%p다. 하루보다 오래된 소스와 무기록 대상은 P7만으로 확인할 수 없다.
 ingest/07-collector-sizing.md	labs/field-validation/README.md	labs/field-validation/report.py	같은 이벤트 수에서 CPU 시간을 비교한다. 한 호스트의 표본으로 목표 처리량이나 보장 용량을 정하지 않는다.
-ingest/08-fleet-at-scale.md	labs/field-validation/README.md	labs/field-validation/rollout.json	교체 직전 113건을 넘긴 289건은 당시 작성량 308건에 못 미쳤다. 마지막 1,044건은 순번별 일치였다. 별도 합성 기록에서는 같은 총량에 중복과 누락이 있었다.
+ingest/08-fleet-at-scale.md	labs/field-validation/README.md	labs/field-validation/rollout.json	교체 직전 113건을 넘긴 289건은 당시 작성량 308건에 못 미쳤다. 마지막 1,044건은 순번별 일치였다. 별도 합성 기록에서는 같은 총량에 중복과 누락이 있었다. 20.13초는 검색 건수 조회 뒤 Fleet 상태를 요청하기 전의 경과 시간이다.
 ml/anomaly-detection/01-job-design.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	과거 혼합 예측 672건에는 detector별 내역이 없다. 새 9.6.0 Trial 두 회차의 혼합 예측 24건은 모두 전체 평균에서 나왔다. 집단 분석 단독은 HTTP 400이었다.
 ml/anomaly-detection/02-bucket-span-and-data.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	93점 이상 후보가 최초에는 없었지만 조회 시점에는 둘이었다. 같은 문서 수에서 지연 시간 값 하나가 빠지면 평균도 달라졌다. 실제 알림 수신은 미확인이다.
 ml/anomaly-detection/03-memory-and-scale.md	labs/editorial-103/README.md	labs/editorial-103/lazy	구간당 두 대를 고정해도 전체는 두 대 또는 네 대다. 종료 통계만으로 실행 중 최고치와 적용 한도를 추정하지 않는다. 열린 직후와 두 건 처리 후 닫았을 때 한도 필드가 16과 16777216이었다. 최고치 차이는 524288바이트다. 상태만으로 사용률을 역산하지 않는다.
@@ -57,7 +57,7 @@ operations/10-incident-runbook.md	labs/operations/incident-evidence/README.md	la
 search/01-query-languages.md	labs/replay/README.md	labs/replay/results/language1.json	다중값 문서 b가 등식에서 빠졌다. 값을 펼치면 a와 b 모두 반환됐다. 행 수와 고유 ID를 분리했다. r로 시작하는 두 태그가 있는 b는 펼친 결과에서 두 행이고 단일 인덱스의 ID별 집계에서 한 행이었다.
 search/02-query-dsl.md	labs/search/query-dsl/README.md	labs/search/query-dsl/results	조건을 별도 nested 절에 두면 장바구니에서만 실패한 b도 일치했다. 같은 시도의 결제 오류만 보려면 두 조건을 한 nested 쿼리에 둔다.
 search/03-esql.md	labs/editorial-103/esql-limits/README.md	labs/editorial-103/esql-limits	서비스명과 메시지의 범위를 구분했다. 실험에서 한 행씩 반환해도 LIMIT의 위치에 따라 10,003과 5가 될 수 있다. 과거 A–G 시간과 ECH의 네 번씩 기록은 별도 검산이다.
-search/04-korean-analysis.md	labs/editorial-103/nori/README.md	labs/editorial-103/nori	같은 합성 제목을 한 단어로 재색인한 뒤 구문 검색의 일치가 반대로 바뀌었다. 저장하지 않은 벡터의 즉석 분석과 과거 기록을 구분한다.
+search/04-korean-analysis.md	labs/editorial-103/nori/README.md	labs/editorial-103/nori	같은 합성 제목을 한 단어로 재색인한 뒤 구문 검색의 일치가 반대로 바뀌었다. 저장하지 않은 벡터의 즉석 분석과 과거 기록을 구분한다. 누리폰 실습과 오픈서치 실험 D를 구별했다. 상태명 전체 일치에는 별도 하위 필드를 비교했다.
 search/05-synonyms.md	labs/editorial-103/synonym-cache/README.md	labs/editorial-103/synonym-cache	합계가 한 건으로 같아도 필수 상품이 사라진다. count가 11일 때 첫 페이지의 10개만 복원하면 r10이 빠졌다. 전체 규칙과 검색 결과를 따로 대조한다.
 search/06-retrieval-layer.md	labs/search/retrieval-layer/README.md	labs/replay/results/rank1.json	후보에 없는 문서는 재정렬로 복구할 수 없다. 창을 함께 넓힌 과거 집계로 개별 단계의 효과를 분리할 수 없다.
 search/07-context-assembly.md	labs/controlled/README.md	labs/controlled/results/context1.json	세 절이 검색 조건에 맞아도 두 절만 반환하면 예외가 빠졌다. 후보 ID와 실제 모델 입력, 생성 및 인용 검사를 분리했다.

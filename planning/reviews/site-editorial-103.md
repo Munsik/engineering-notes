@@ -95,7 +95,7 @@
 | [한](../../src/content/docs/ingest/05-count-reconciliation.md) · [영](../../src/content/docs/en/ingest/05-count-reconciliation.md) | 총건수가 같아도 순번별로 누락과 중복을 확인하세요. 송신에 성공한 ID를 모르면 수집률 확정을 미루세요. | Even when totals match, check each sequence number for gaps and duplicates. Defer reporting coverage if you don’t know which send attempts succeeded. |
 | [한](../../src/content/docs/ingest/06-flow-dashboard.md) · [영](../../src/content/docs/en/ingest/06-flow-dashboard.md) | 수집기 입력과 처리량이 함께 줄었다면 증설을 결정하기 전에 송신량부터 확인하세요. | When collector input and throughput fall together, check sender volume first, before deciding whether to add collectors. |
 | [한](../../src/content/docs/ingest/07-collector-sizing.md) · [영](../../src/content/docs/en/ingest/07-collector-sizing.md) | 수집 비용을 비교할 때는 같은 건수를 처리하는 데 쓴 CPU 시간을 재세요. | Compare CPU time for equal event counts when sizing a collector. |
-| [한](../../src/content/docs/ingest/08-fleet-at-scale.md) · [영](../../src/content/docs/en/ingest/08-fleet-at-scale.md) | 정책을 받았어도 실제 저장량을 모르면 전체 배포를 보류하세요. | Pause the rollout if the canary received its policy but you still don’t know how many events reached storage. |
+| [한](../../src/content/docs/ingest/08-fleet-at-scale.md) · [영](../../src/content/docs/en/ingest/08-fleet-at-scale.md) | 카나리가 정책을 받았어도 송신·저장 순번을 대조하기 전에는 다음 그룹 배포를 보류하세요. | Keep the next group on hold until you reconcile sent and stored sequence numbers, even if the canary received its policy. |
 
 ### ml/anomaly-detection · 11편
 
