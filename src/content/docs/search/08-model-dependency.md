@@ -59,7 +59,7 @@ PUT _index_template/it-manual
 
 ## 같은 차원에서 달라진 순위
 
-이미 값이 있는 필드의 endpoint를 바꾸려면 기존 임베딩과 호환돼야 합니다. 아직 값이 없는 필드는 이 제약을 받지 않습니다. 실험에서는 Jina v3로 만든 65개 절을 그대로 두고 다음 요청으로 검색에 쓰이는 모델을 v5 small로 바꿨습니다. 둘 다 1,024차원에 `cosine`을 씁니다. 기존 실험용 index를 변경하므로 운영 환경에서는 실행하지 마세요.
+이미 값이 있는 필드의 endpoint를 바꾸려면 기존 임베딩과 호환돼야 합니다. 아직 값이 없는 필드는 이 제약을 받지 않습니다. 실험에서는 Jina v3로 임베딩한 65개 절을 그대로 두고 `inference_id`를 v5 small로 바꿨습니다. [06의 실험 C](https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/results/ech-9.5.5.json)에서 두 모델의 차원은 모두 1,024였습니다. 이 필드에는 별도 `search_inference_id`가 없어 검색도 새 모델을 씁니다. 변경 후 새로 색인하는 문서에도 새 모델이 적용되므로 실험 중에는 문서를 추가하지 않았습니다. 기존 실험용 index를 변경하므로 운영 환경에서는 실행하지 마세요.
 
 ```json
 PUT lab-rl-c4/_mapping
@@ -82,9 +82,15 @@ PUT lab-rl-c4/_mapping
 | v3 / v5 small | 0.000 | 0.056 |
 | 새 index의 v5 small / v5 small | 0.861 | 0.917 |
 
+36개 질문과 표의 반올림한 비율로 계산하면 정답 절이 1위인 질문은 각각 32개, 0개, 31개입니다. 두 번째 행에서도 문서 ID만 보면 2개가 맞습니다.
+
 mapping 변경은 성공했지만 `SL-2040`으로 검색하자 자원 할당, 알림 규칙, 당직 절이 차례로 나왔습니다. 반면 768차원 nano에서 1,024차원 small로 바꾸는 요청은 거부됐습니다. 세 번째 행은 별도 재색인 결과입니다. 새 index를 직접 검색했을 때와 전환 후 alias로 검색했을 때 비율이 같았습니다. 이 집계만으로 어떤 질문이 정답을 놓쳤는지는 알 수 없습니다.
 
 [별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/f54bac790a988fcc17c0334b377f6047e3cd8370/labs/editorial-103/scope-and-ranking)에서는 정답을 a로 정하고 a와 b에 각각 (1, 0)과 (0, 1)을 넣었습니다. 질의는 (1, 0)입니다. 두 벡터를 맞바꾼 새 index로 읽기 alias만 옮기자 1위가 b로 바뀌었습니다. 질의도 (0, 1)로 맞추면 a가 다시 1위였습니다. 두 회차 모두 원래 index와 질의로 복귀한 뒤에도 a가 1위였습니다. 좌표를 직접 정했으므로 실제 모델의 품질을 비교할 수는 없습니다.
+
+### 후보가 같아도 첫 절이 바뀐다
+
+첫 번째 절만 답변에 넣는다고 가정해 보세요. [두 절을 고정한 시험](https://github.com/Munsik/engineering-notes/tree/2a406dcb2b5a21a7234d29dc59284c7180a54fdc/labs/editorial-103/verdict-and-rank)에서 필수 절 a의 벡터는 (1, 0), 다른 절 b는 (0, 1)입니다. 코사인 유사도로 정렬하면 질의 벡터가 (1, 0)일 때 a가 먼저 나왔습니다. (0, 1)로 바꾸면 b가 앞섰고 원래 벡터로 복원하면 다시 a가 1위였습니다. 두 절을 모두 넘기면 이 단계에서 a는 빠지지 않습니다. 자체 구축 Elasticsearch 9.6.0 Basic에서 두 번 모두 순서가 같았습니다. 좌표는 직접 정했고 모델은 호출하지 않았습니다.
 
 ## similarity와 정규화
 
@@ -107,7 +113,7 @@ POST _reindex?wait_for_completion=true&refresh=true
 }
 ```
 
-ECH 기록은 65건, 실패 0건, 540ms입니다. 실패 목록과 ID를 대조한 뒤 같은 질문으로 기존 alias와 새 index를 직접 비교하세요. 필수 절이 합의한 순위 밖이면 기존 alias를 유지합니다.
+ECH의 재색인 요약에는 65건, 실패 0건, 540ms가 남아 있습니다. 한 번의 기록이므로 전환에 필요한 시간을 이 값으로 잡지 마세요. 실패 목록과 ID를 대조한 뒤 같은 질문으로 기존 alias와 새 index를 직접 비교하세요. 필수 절이 합의한 순위 밖이면 기존 alias를 유지합니다.
 
 통과하면 [alias API](https://www.elastic.co/docs/manage-data/data-store/aliases) 한 요청으로 옮깁니다. 아래는 실험 요청에 `must_exist`를 추가한 운영 예시입니다. 이전 alias가 없어 제거에 실패할 때 추가만 성공하는 상황을 막습니다.
 
@@ -141,7 +147,7 @@ GET lab-md-search/_mapping/field/content
 
 ## 모델 교체와 복귀에 걸린 시간
 
-로컬 9.6.0에서 모델별로 절 65개와 질문 44개를 임베딩했습니다. 정답 절이 있는 36개만 채점했습니다. Hit@3은 벡터 검색 상위 세 건에 정답 절이 하나라도 있는 질문의 비율입니다. 모든 절에 `cosineSimilarity`를 계산했습니다. 두 회차 사이에 모델 캐시를 비우지 않았습니다.
+로컬 9.6.0에서 모델별로 절 65개와 질문 44개를 임베딩했습니다. [실행 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/retrieval.py)는 06의 질문 36개에 07의 질문 8개를 더했습니다. 뒤의 8개에는 정답 절 ID를 지정하지 않아 앞의 36개만 채점했습니다. Hit@3은 벡터 검색 상위 세 건에 정답 절이 하나라도 있는 질문의 비율입니다. 모든 절에 `cosineSimilarity`를 계산했습니다. 실행 코드에는 회차 사이에 모델 캐시를 비우는 단계가 없습니다.
 
 | 측정 항목 | 1회 | 2회 |
 | --- | --- | --- |
@@ -150,9 +156,11 @@ GET lab-md-search/_mapping/field/content
 | 읽기 alias 전환 승인 | 35.09ms | 25.76ms |
 | 복귀 승인 | 30.12ms | 27.09ms |
 
-준비 시간에는 임베딩, index 생성, 적재와 refresh가 포함됩니다. 두 회차 모두 전환 뒤 65건이었지만 Hit@3은 36/36에서 32/36으로 떨어졌습니다. “급한 보안 패치를 연말에 내보내야 해요”의 정답 `deploy-freeze#2`는 두 번 모두 1위에서 5위로 밀렸습니다.
+준비 시간에는 문서와 질문 임베딩, index 생성, 적재와 refresh가 포함됩니다. 전환과 복귀는 각각 alias 변경 요청부터 응답까지 쟀습니다. 이후 건수 조회와 순위 확인은 이 시간에 들어가지 않습니다.
 
-이 절이 상위 세 건 안에 있어야 한다면 전환을 보류하세요. 이미 전환했다면 기존 index가 최신인지 확인하고 alias와 외부 질의 모델을 함께 되돌린 뒤 같은 질문으로 순위를 확인하세요. 실험에서는 복귀 후 건수만 확인했습니다. 긴급 패치 절이 복귀 뒤 몇 위였는지는 알 수 없습니다. 동시 요청 중 가용성도 측정하지 않았습니다.
+두 회차 모두 전환 뒤 65건이었지만 Hit@3은 36/36에서 32/36으로 떨어졌습니다. “급한 보안 패치를 연말에 내보내야 해요”의 정답 `deploy-freeze#2`는 두 번 모두 1위에서 5위로 밀렸습니다. 노출을 다섯 건으로 늘리면 이 질문은 통과합니다. 하지만 “새벽에 호출 왔는데 못 받으면 어떻게 되나요”에서는 당직 문서의 다른 절인 `oncall#3`이 1위이고 정답 `oncall#2`는 두 번 모두 6위였습니다.
+
+긴급 패치 절이 상위 세 건 안에 있어야 한다면 전환을 보류하세요. 이미 전환했다면 기존 index가 최신인지 확인하고 alias와 외부 질의 모델을 함께 되돌린 뒤 같은 질문으로 순위를 확인하세요. 실험에서는 복귀 후 건수만 확인했습니다. 긴급 패치 절이 복귀 뒤 몇 위였는지는 알 수 없습니다. 동시 요청 중 가용성도 측정하지 않았습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
