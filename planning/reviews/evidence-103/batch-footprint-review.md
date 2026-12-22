@@ -69,3 +69,15 @@ Chrome 한영 320px·1280px에서 각각 표 11개의 마지막 열과 도식 �
 [직전 단답](https://github.com/Munsik/engineering-notes/blob/e45fc9eceb65e28d8b672633ba0ce1be66a8adf6/labs/editorial-103/reader/transfer/responses.jsonl)과 수정 후 결과를 분리했다. [출력 형식 대조](../../../labs/editorial-103/reader/transfer/format39.md) 두 회차 모두 같은 모델·질문의 영어 답은 열거형 지정 시 N, 생략 시 Y였다. 한국어는 모두 Y다. 실제 독자의 답은 없다.
 
 로컬 빌드에서 한영 320·1280px 일반 진입, 언어 전환과 #key-takeaway 직접 진입을 확인했다. 페이지 가로 넘침은 없었다. 390px에서도 요점 영역을 확인했다. 이 글에는 예측·초기화를 조작하는 실습이 없다. 표 11개와 Mermaid 도식 1개를 확인했다.
+
+### 2026-12-23 · 비어 있는 첫 자리
+
+[한국어와 번역 기준](https://github.com/Munsik/engineering-notes/commit/54b988ee81d68c9cc8fd12aea228c0331af9a709) · [영어](https://github.com/Munsik/engineering-notes/commit/87e0387ba7b929e5b748546ac3db80f48b539186) · [실행 전 계획](../../../labs/editorial-103/recovery-and-arrays/plan.ko.md) · [원본 1630](../../../labs/editorial-103/recovery-and-arrays/README.ko.md)
+
+- C08 · [1-3](../../collections/01-data-design.md)의 확인 목록을 [출처표](batch-footprint-sources.tsv)와 대조했다. 329의 Availability에서 새 logs-*-* 기본 적용과 8.x 업그레이드 당시 기존 스트림 유무를 구분한다. 330은 logsdb의 arrays 기본값과 host.name·@timestamp 정렬을 설명한다. 정렬 목록을 직접 쓰면 시각 매핑이 있어도 정렬에 자동 추가되지 않는다. 1631의 필드별 방향에 맞춰 그룹 안의 최신순이 필요할 때 마지막에 @timestamp desc를 두도록 보완했다. 검색 결과의 순서를 보장하지 않는다. 362의 columnar와 logsdb_columnar는 preview다. 1380 각주 15의 8.17 이후 Enterprise 조건과 Basic의 원문 저장 사례를 구분한다. 이전 Basic·Hosted 요청 원본과 codec의 내부 알고리즘 적용 버전은 확인 필요다.
+- 999의 9.6.0 raw_run2에서 base 300,000건의 병합 후 바이트는 std 100,437,396, std-bc 64,029,970, logsdb 35,369,642다. 1에서 후보/기준을 빼면 각각 64.8%와 44.8%다. 공식 글의 최대치나 다른 기준의 절감률을 예산에 대입하지 않는다. hicard 1,000건당 CPU 시간은 std/logsdb 순으로 1회차 38.7/33.9 ms, 2회차 29.3/32.0 ms로 순위가 바뀌었다. 기존 측정 재검산이며 1624의 키 구조 비교도 저장 응답으로 확인했다.
+- 392의 null_value, 395의 synthetic_source_keep와 1630의 stored·synthetic·kept를 비교했다. 새 자체 관리형 9.6.0 Trial 노드마다 standard 인덱스 세 개에 같은 합성 문서 한 건씩을 썼다. 입력의 첫 자리와 길이는 (null, 3), GET 결과는 각각 (null, 3), (b, 2), (null, 3)으로 두 회차 편차가 0이다. 기본 합성에 null_value를 지정하지 않았다. logsdb 기본값으로 일반화하지 않는다.
+- 책임자가 중복도 없고 정렬도 같다고 해도 빈자리를 빼면 미지정이 b 배정으로 바뀐다. 실무자가 모든 필드를 보존하자고 해도 위치를 무시하는 앱이라면 이 반례의 영향부터 확인한다. all의 저장 비용과 실제 배정 처리는 미측정이다. 앱 출력과 현재 설정 대비 비용이 확인돼야 재심한다.
+- V08 data/03-storage-footprint.md · 기존 근거를 재검토했다. 한영 도입의 보관 기간과 현재 압축 기준을 유지했다. 정렬 설정과 원문 보존 조건, GET 관측과 가상 앱의 예상 결과를 각 언어에서 나눠 읽었다. [모델 응답](section44-footprint-reader.jsonl)과 [문항](section-questions.tsv) section44-footprint의 빈자리 유지 N, all에서 복원 Y, 저장량 두 배 U는 한영 6/6 근거까지 일치했다. 기존 영문 요점 단답의 오답과 새 본문 시험은 별개다. 실제 독자, C06·13·21·26·42·43·44 및 V04·05·07·09·11은 미확인으로 남긴다.
+
+04:33:43~04:37:02 두 글의 최종 원고를 합쳐 빌드하고 링크 251쪽, SEO 250쪽, 번역과 저장 응답 검사를 마쳤다. 로컬에서 한영 각 320·1280px 일반 진입과 언어 전환, 요점 링크와 직접 진입, 도식 1개와 표 11개의 마지막 셀을 확인했다. 페이지 가로 넘침은 0px였다. 390px 요점 화면도 직접 읽었다. 별도 조작형 웹 실습은 없으며 실제 독자와 실사이트는 미확인이다.

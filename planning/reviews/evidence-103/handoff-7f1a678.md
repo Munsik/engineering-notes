@@ -68,3 +68,7 @@
 ### 2026-12-23 · 같은 충돌과 같은 재복사 결과
 
 [한국어와 번역 기준](https://github.com/Munsik/engineering-notes/commit/f993d1c8b39e55a2308f36b020df2275c43a7d42) · [영어](https://github.com/Munsik/engineering-notes/commit/95e1f8dfcedfd8288f48e8baae7187698ad8d330) · [실행 계획](../../../labs/editorial-103/bulk-and-deletes/plan.ko.md) · [원본 1629](../../../labs/editorial-103/bulk-and-deletes/README.ko.md). [데이터 설계 04](batch-bulk-review.md)와 [변경 10](batch-move-review.md)의 추가 검토로 공통 미결 107→105건이다. 기준 28개와 순차 교체 해시를 재확인했다. [012bf2b](https://github.com/Munsik/engineering-notes/commit/012bf2b1761afc34d4d40409b60f9861138fd448)까지 제안 반영 14편, 부분 반영·보류·대기 각 0편으로 종전 제안을 다시 세지 않았다.
+
+### 2026-12-23 · 복원 순서와 빈자리
+
+[한국어와 번역 기준](https://github.com/Munsik/engineering-notes/commit/54b988ee81d68c9cc8fd12aea228c0331af9a709) · [영어](https://github.com/Munsik/engineering-notes/commit/87e0387ba7b929e5b748546ac3db80f48b539186) · [실행 전 계획](../../../labs/editorial-103/recovery-and-arrays/plan.ko.md) · [원본 1630](../../../labs/editorial-103/recovery-and-arrays/README.ko.md). [변경 관리 08](batch-upgrade-review.md)과 [데이터 설계 03](batch-footprint-review.md)의 C08을 보완해 인계 14편의 공통 미결은 105→103건이다. 기준 28개와 순차 교체 해시를 재확인했다. 제안은 [012bf2b](https://github.com/Munsik/engineering-notes/commit/012bf2b1761afc34d4d40409b60f9861138fd448)까지 반영 14편, 부분 반영·보류·대기 각 0편이다.

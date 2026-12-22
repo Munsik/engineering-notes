@@ -1,34 +1,34 @@
 source_id	method	digest	detail	url
 1318	github-blob	43fd038595018ccf80509a6b77f48914e980878c	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md
 782	github-blob	f068683777b0be9674bbf1eb9d7cc54d485bd963	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/change/upgrade-precheck.console
-226	sha256	b655b52bdd2296c5d6de4318e5d8e5de45e90a6d2323b257d98e2a3db510aecb	12873 characters	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch
-232	sha256	f06aecf25b3b296208d36a38d7dc6e20d0daaaa3594d7f40e1d8f1f0c0227a56	29597 characters	https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade
-219	sha256	7cf8ac91b5bc71c09b41465b3747313dd6be3e8959110ec342539160ac23f2ee	16868 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore
-218	sha256	a5fdb2d0011721d26b8482650c898cf48e1fab96d79fd5891cf64eed1210265d	16672 characters	https://www.elastic.co/docs/deploy-manage/tools/cross-cluster-replication
+226	sha256	f5c2c3fa6c78dcf5170b2a7cfd0312b1e66a21e47ff8f3043a4c39665972a0fa	12873 characters	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/elasticsearch
+232	sha256	1d05fb84fc7cf8d1a343fae63580794d665ef0d44c02c2b130dcc1efd10ad301	29597 characters	https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade
+219	sha256	a2cfb72aac03daed5a0084c4f076d73d339dbbf95b3eb0e40fcd729e23655cce	16868 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore
+218	sha256	05bff33547297c101fb6c8fbf7772108922edddfbb892b3bdd37a32d3bdfc4c0	16672 characters	https://www.elastic.co/docs/deploy-manage/tools/cross-cluster-replication
 1380	sha256	f7e240832b9b1522353fec3794effede5a8c740b3d43f73436203a979aea5f7e	28069 characters	https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf
-566	sha256	639257f43017ce49b05ad96bf3b9495632e6898cffdf99fc002ef09defc58d65	34525 characters	https://www.elastic.co/subscriptions
-1619	sha256	a300d20b160b35cc18a51733888c5d63a809e82203a660a6066f6e89b7b3c86f	1287 characters	https://www.elastic.co/docs/deploy-manage/license
-222	sha256	68b9513005b322bf527e190ad1afa7e78dd8be9d5f5e557940d1224bfc106e9e	20369 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot
-1035	sha256	d7ae31e90fcc1b8aee213d33d92904cf0c9818a4835e5eecb024d65a791e07b9	2570 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get
-220	sha256	fb3309c6a6ab2d3b40fc7abc00d7febbb7b936d26df5b9558f58bfa0adc870d8	16492 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/create-snapshots
-1379	sha256	7ee33ce75b3491a9fb93cb2a65e98c0835a220d3cc1fbf311d0194bb1e7a0e9c	6354 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create
-1224	sha256	92fc160028b6658fa7c4606c84f8afe847917604378f91e21990fd84a0e9906e	7835 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-get
-1323	sha256	511cd5036750d9513639167e5de8a885a50a5749d8ed567d8c5b375d8b67e003	6233 characters	https://www.elastic.co/docs/deploy-manage/upgrade
-233	sha256	4b42b6a2e26848e1c591edfa51275c694db547bb3d11b2a1f7f0255010388c36	3312 characters	https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade/upgrade-assistant
-229	sha256	871aa8427a22b9b3295c8670507b5c699c7282e5c264b166f08bf1871d2550ec	3449 characters	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions
-225	sha256	d1a1c204923290125fed9596fa39cfd58efd38c3e23247e4282ae00d10b38723	2183 characters	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/archived-settings
-137	sha256	9835a492986ac97f3a91b1976d0535e5bbecd81ae56e92080df0326334807222	4496 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-migration-deprecations
-200	sha256	afd49c825221efac9bc6a99f02849a512d55fc8e407853405d90e48d61f20c8a	1713 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-configure-memory
-266	sha256	5312bf49059ea1c1dc75ad4fdc3cd932bfb855f4f74facbd5cd094f67d66ddee	48000 characters	https://www.elastic.co/docs/explore-analyze/cross-cluster-search
-201	sha256	482dbcdb6045a5f7a3131c3481715c2455eb17d43344876baeefaf6993c9d44d	3262 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-in-production-environments
-203	sha256	e13148c483a2948ab103aa19cfa391de99c6eca3370d14ad7b7ea9f82d3ef03f	2888 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-reporting-production-considerations
-499	sha256	613444c4e14408433e38dc9960af835cdcca9d42e9fa3375f55ec200b0592cb8	88537 characters	https://www.elastic.co/docs/release-notes/elasticsearch/known-issues
+566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
+1619	sha256	50ca702262c98692de29aebc285ff23e426bf7b2520efa9432dab05195aee01f	1287 characters	https://www.elastic.co/docs/deploy-manage/license
+222	sha256	92eedd3297c12371091e2ea007ce9f709056d4bd4572ad318a9890add8a61677	20369 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/restore-snapshot
+1035	sha256	04439cd0537441fcf48719da0e10788e62527508049849fab98505dca913b426	2570 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-license-get
+220	sha256	63976e8faa77c31cfe8d02cc70320c7506f39f047152f4de7d7cc2cf511b9358	16492 characters	https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/create-snapshots
+1379	sha256	7da4fb7d79c84ce64e804913135c36cfd7eac8ee1e84fac0a3be1a05b35f40f6	6354 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-create
+1224	sha256	59122a34ea0fed50c7cf65de3c028c07b3fd090cadc8e504f9575ec9aa344d3f	7835 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-snapshot-get
+1323	sha256	23ca1dbcf651229826cafb1c60aca7d8121ffd73ce33084d343e8ec9eb6fd017	6233 characters	https://www.elastic.co/docs/deploy-manage/upgrade
+233	sha256	9b38cc324ca47d93593c945ac3d4dab603cd5fd415ae910e650b5460e350d183	3312 characters	https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade/upgrade-assistant
+229	sha256	12aed524809683ad53d8cf96dfaa961285901bfe9b67175c8d918ac9e3fec123	3449 characters	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions
+225	sha256	419aa8ddeda901c3abdc22d5aa9c37ae7ba45b73829ca7d207ab5b2d5b6d9de8	2183 characters	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/archived-settings
+137	sha256	fe2f5fa84e11fbcc42099defb4f25a56237034154249463c990ddf4c24a76ec4	4496 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-migration-deprecations
+200	sha256	d658b5edf4e201965b016dc24edeee1e888c335c47b55e3e4081b741ff74879c	1713 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-configure-memory
+266	sha256	c69f7a0bd22e5913564d7bc48c95ea5e757d5475935ef9845d73353996535a73	48000 characters	https://www.elastic.co/docs/explore-analyze/cross-cluster-search
+201	sha256	120a38484eebea76645cc7ff7e62c0cc8a40671be0c31c4573e02bb4f6d9e638	3262 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-in-production-environments
+203	sha256	b70900b61321b1d5c8d16606c65d49ee11a9b2900fa814257b9eefd8b0524c37	2888 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/kibana-reporting-production-considerations
+499	sha256	af6a7594e1d1f4796b17f410d6ce489427591e1bce52059cf3e97a3c36537e2e	88537 characters	https://www.elastic.co/docs/release-notes/elasticsearch/known-issues
 780	github-blob	61ea231a3f81ac100202c6326f4b2b6e281e32e3	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/change/simple-pattern-96.console
 1378	github-tree	8ede0a7de1e079175efe0d4bea9a028741bbbf4c	a0e8a8ed20427cb310ad9aeb232ea1996137bbb5	https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis
-227	sha256	7a10d67570e9ba42907a1a46f0c779628f126c1baea0daa4047553c9605b03e1	4089 characters	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana
-230	sha256	c05ee5ea4fbed480509bce9fa7b7d66c92d43073cd4cc62e0580f26282d02743	406 characters	https://www.elastic.co/docs/deploy-manage/upgrade/ingest-components
-250	sha256	0c829196089493c66d5a0367ceeb062f17b2415a32f19b17db5f78ae5c623876	3483 characters	https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows
-228	sha256	0185d7864eb66d5e7428b731262084ada727f17dca8459eb8cc4c9822ef088d9	1508 characters	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana-roll-back
+227	sha256	3af13312598f79940c8aba877e7cc31f9f5a08fb0912bb9eec03bf4fe177881b	4089 characters	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana
+230	sha256	644ba362cd53096cf31e17b2b5e42cf46a29d41fd399df8dd87879b45c5fb028	406 characters	https://www.elastic.co/docs/deploy-manage/upgrade/ingest-components
+250	sha256	b70d82a6446ec4516482f794f5154cad7628016f29d46f6ac9039ae33edb3113	3483 characters	https://www.elastic.co/docs/explore-analyze/alerting/alerts/maintenance-windows
+228	sha256	79c75f4b9c361f11158971e58801f83fabe5957db5a3ba920dbdeb4c4b18d962	1508 characters	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/kibana-roll-back
 1622	github-blob	b4dc38502e659644e785bee6f0a6c24cc4c83158	1bcd54f87ec8da86243e94378eee06c1a1b1e7a8	https://github.com/Munsik/engineering-notes/blob/1bcd54f87ec8da86243e94378eee06c1a1b1e7a8/labs/replay/major.py
 1381	github-blob	bd884008e321408ca8460e347c1ef2e5a4c48ae4	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/README.md
 1016	github-tree	8de6d31012d9a2c20a4f932b07be0595f5a12cfa	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/replay
@@ -36,4 +36,6 @@ source_id	method	digest	detail	url
 906	github-blob	5770a075859fd1a08a5f90434a0574cb39d481ad	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major2.json
 904	github-blob	6fa09a76d4cfbd0135f9f41f1eeb7ef82c9d7bb4	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/major-timeout.json
 1621	github-tree	dd762c7e3814d18e7601ebd19c2ae10e33da2218	368e4b1be414ebf05c3e0bf93bbe98cba033243e	https://github.com/Munsik/engineering-notes/tree/368e4b1be414ebf05c3e0bf93bbe98cba033243e/labs/editorial-103/routing-and-restore
-231	sha256	a613da7c5bf8770a119a993c2f10930975884def2cca50e508e0e127bb894009	8558 characters	https://www.elastic.co/docs/deploy-manage/upgrade/plan-upgrade
+1630	github-tree	d0f184e086d16bf4b178bbddf535df373617accc	bae74f4be812fa78e124ebe0a38acf9731c6423d	https://github.com/Munsik/engineering-notes/tree/bae74f4be812fa78e124ebe0a38acf9731c6423d/labs/editorial-103/recovery-and-arrays
+128	sha256	456f6933d2b66d07073bfa7e3c0a098031f143d69aa6176f02b7542de6b96561	15516 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-index
+231	sha256	35c42661fcf13d30d75cafbb2becb5a1142b053dd020d9007561a48a5929dd91	8558 characters	https://www.elastic.co/docs/deploy-manage/upgrade/plan-upgrade
