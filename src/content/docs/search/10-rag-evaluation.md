@@ -26,7 +26,7 @@ sidebar:
 - 매뉴얼은 [06](../06-retrieval-layer/)과 같은 가상의 사내 IT 운영 매뉴얼 18개 문서(65개 절)입니다.
 - [실험 자료](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval)에는 합성 질문 36개, 실행 설정, 집계와 일부 문항별 판정이 남아 있습니다. 과거 답변 전문과 모든 채점 사유는 남아 있지 않아, 당시 답을 독립적으로 다시 채점하거나 모든 회차의 문항별 변화를 복원할 수는 없습니다.
 
-실험에서 사용한 Elastic Workflows와 Elastic Inference Service는 Enterprise 항목입니다. [EIS 사용량](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis)과 실제 청구 내역은 별도로 확인해야 합니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-22)
+자체 구축과 Hosted에서 [Workflows](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting)는 Enterprise가 필요합니다. [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect)를 통한 자체 구축 EIS 연결은 Enterprise 또는 무료 체험으로 가능합니다. Hosted Enterprise에서는 EIS가 자동 설정됩니다. [EIS 사용량](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis)과 실제 청구 내역은 별도로 확인해야 합니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-22)
 :::
 
 [핵심 판단](#key-takeaway)
@@ -143,10 +143,10 @@ flowchart TD
             required: [verdict, reason]
 ```
 
-`ai.agent`의 structured output은 `steps.<name>.output.structured_output.*`에, `ai.prompt`의 schema 결과는 `steps.<name>.output.content.*`에 들어옵니다. 질문 36개를 한 번 돌리는 데 6분에서 12분 걸렸습니다.
+`ai.agent`의 structured output은 `steps.<name>.output.structured_output.*`에, `ai.prompt`의 schema 결과는 `steps.<name>.output.content.*`에 들어옵니다. `run.console` 주석에는 36개 질문을 한 번 처리하는 데 6~12분이 걸렸다고 적혀 있습니다. 회차별 시작·종료 시각이 없어 이 범위를 다시 산출할 수는 없습니다.
 
 :::caution[judge 모델을 바꿀 때]
-[AI 단계의 모델 설정](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps)에서 `ai.prompt`는 단계 최상위에 `connector-id`를 받습니다. `ai.agent`에는 `inference-id`로 추론 엔드포인트를 지정할 수도 있습니다. 9.6.0 실험에서 `ai.prompt`에 `inference-id`만 지정한 실행은 모두 기본 커넥터인 Claude Sonnet 5로 채점됐습니다. 이 커넥터가 다른 환경에서도 선택된다고 가정하지 마세요. `ai.agent`에서는 `connector-id`와 `inference-id` 중 하나만 지정하세요. 공식 문서는 신규 `ai.agent` 단계에 `inference-id`를 권장합니다.
+[AI 단계의 모델 설정](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps)에서 `ai.prompt`는 단계 최상위에 `connector-id`를 받습니다. `ai.agent`에는 `inference-id`로 추론 엔드포인트를 지정할 수도 있습니다. 9.6.0 실험에서 `ai.prompt`에 `inference-id`만 지정한 실행은 모두 기본 커넥터인 Claude Sonnet 5로 채점됐습니다. 다른 환경에서는 AI Prompt 단계의 모델 배정이나 기본 커넥터가 다를 수 있습니다. 공식 문서에서 Generative AI 커넥터는 사용 중단 예정으로 표시됩니다. `ai.agent`에서는 `connector-id`와 `inference-id` 중 하나만 지정하세요. 공식 문서는 신규 `ai.agent` 단계에 `inference-id`를 권장합니다.
 기존 [재채점 워크플로](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval)는 요청한 커넥터를 `judge_model`에 저장했습니다. 이번 수정부터는 요청값을 `requested_connector_id`에, 실행 단계의 `output.metadata.usage.connectorId`를 `judge_model`에 저장합니다. 이전 결과는 별도로 보관한 단계 기록과 대조해야 합니다. 커넥터 ID만으로 모델의 세부 버전까지 확인할 수는 없습니다.
 :::
 
@@ -174,7 +174,7 @@ judge 숫자로 결정을 내리려면 judge가 맞는지부터 확인해야 합
 
 base와 flash의 답 72개를 매뉴얼 원문과 대조해 직접 라벨을 붙였습니다. 기준은 "기준 답의 핵심 사실이 있고 매뉴얼과 어긋나는 내용이 없으면 맞음"입니다. 매뉴얼에 근거가 있는 내용을 덧붙인 것은 감점하지 않았습니다.
 
-결과는 base 35/36, flash 35/36이었습니다. 틀린 답 중 하나가 judge 평가에서 계속 문제가 됩니다.
+수동 판정에서 base와 flash는 각각 36개 중 35개를 맞혔습니다. 문항 ID로 짝을 지어 보니 두 구성 모두 맞힌 질문은 34개였습니다. base에서 틀린 긴급 변경 절차(q17)는 flash에서 맞혔지만, base에서 맞힌 계정 잠금 질문(q07)은 flash에서 틀렸습니다. 두 질문 모두에 정확히 답해야 배포할 수 있다면 어느 쪽도 통과하지 못합니다.
 
 - q17 질문: 동결 기간인데 급한 보안 패치를 내보내야 해요.
 - 매뉴얼: 보안 패치나 장애 복구처럼 미룰 수 없는 배포는 변경 관리 시스템에 긴급 변경으로 등록합니다. 서비스 책임자와 운영팀장 두 사람이 승인하면 Orbit에서 해당 배포만 승인 버튼이 풀립니다.
@@ -339,11 +339,11 @@ Sonnet 5의 기준 답 재채점 216회와 근거 채점 291회의 평균 입력
 ```json
 POST kbn:/s/notes-96/api/alerting/rule/notes-96-score-drop
 {"rule_type_id":".es-query","consumer":"stackAlerts","name":"notes-96 eval score drop","schedule":{"interval":"1m"},"actions":[],
- "params":{"searchType":"esqlQuery","esqlQuery":{"esql":"FROM notes-96-eval-scores | SORT @timestamp DESC | LIMIT 1 | WHERE correctness < 0.9 OR attribution < 0.8 | KEEP @timestamp, run_id, correctness, attribution"},
+ "params":{"searchType":"esqlQuery","esqlQuery":{"esql":"FROM notes-96-eval-scores | SORT @timestamp DESC | LIMIT 1 | WHERE correctness < 0.9 OR attribution < 0.8 | KEEP @timestamp, run_id, judge_run_id, correctness, attribution"},
    "timeField":"@timestamp","timeWindowSize":2,"timeWindowUnit":"d","size":0,"threshold":[0],"thresholdComparator":">"}}
 ```
 
-base 점수(0.917, 1.0, 0.861)만 있을 때는 alert가 없었습니다. doc 점수(0.806, 1.0, 0.639)를 쓰자 12초 뒤 alert가 떴고, base 점수를 다시 쓰자 recovered가 됐습니다. 최신 점수가 바뀌었다는 뜻입니다. doc의 답을 수정한 기록은 없습니다.
+base 점수(0.917, 1.0, 0.861)만 있을 때는 경보가 없었습니다. doc 점수(0.806, 1.0, 0.639)의 기록 시각은 2026년 12월 15일 00:31:28 UTC, 경보 시작은 00:31:40.516 UTC였습니다. 점수 시각은 집계 시작을 가리키므로 이 차이로 저장 후 경보까지 걸린 시간을 알 수 없습니다. base 점수를 다시 쓰자 경보가 복구 상태로 바뀌었습니다. 최신 점수가 바뀌었을 뿐 doc의 답을 수정한 기록은 없습니다.
 
 아래는 일일 예약 설정입니다. 실험에서는 예약 트리거를 뺀 복사본을 한 번 수동으로 실행했습니다. 답, 근거 채점, 점수 세 workflow를 `workflow.execute`로 잇습니다. 부모 workflow는 자식이 끝날 때까지 `waiting_for_child`로 기다렸고, 전체가 8분 13초 걸렸습니다(답 6분 9초, 근거 채점 1분 44초).
 
@@ -392,14 +392,16 @@ Workflows 동작도 하나 확인했습니다. 9.6.0에서 비활성 workflow는
 
 같은 환경에서 채점 실행 ID만 바꿔 집계식을 두 번 더 확인했습니다. 합성 판정 다섯 건 중 네 건이 통과한 실행은 근거 점수가 0.8이었고, 일치하는 판정이 없는 ID는 건수 0과 `null`이 나왔습니다. 정확도를 0.9로 고정한 별도 문서에서는 두 경우 모두 기존 하락 조건에 걸리지 않았습니다.
 
+점수 문서가 있어도 일부 답만 채점됐다면 평균이 오를 수 있습니다. [9.6.0 Trial에서 따로 실행한 집계](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades)에서 답 두 건의 점수를 1과 0으로 두고 두 번째 점수만 뺐습니다. 문서 두 건은 그대로였지만 [평균](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation)은 0.5에서 1로 올랐고 [값 수](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation)는 2에서 1로 줄었습니다. 0을 복원하면 평균은 다시 0.5였습니다. 두 회차 모두 같았습니다. 문항마다 점수 하나를 기대한다면 먼저 실행별로 빠진 문항과 중복 채점을 확인하세요.
+
 ## 판단 기준 요약
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**점수 하락만으로 배포를 되돌리기 전에 저장한 답부터 다시 채점하세요.**
+**배포 담당자는 채점 모델을 바꾸기 전에 같은 답에 대한 두 모델의 판정을 문항별로 수동 판정과 대조하세요.**
 
-같은 36개 답에서 세 모델이 정답으로 본 수는 33개, 29개, 20개였습니다. 배포 담당자는 채점 모델을 바꾸기 전에 같은 답을 문항별로 수동 판정과 대조하세요. 재채점할 때는 인용 원문과 지시문, 실제 커넥터를 고정합니다. 기록이 빠졌다면 하락 원인 판단을 보류하세요. 반대로 q17처럼 필수 절차를 잘못 안내하는 오류가 새 구성에서만 재현되면 총점이 회복돼도 배포를 멈추세요.
+같은 답 36개에서 세 모델이 정답으로 본 수는 33개, 29개, 20개였습니다. 점수만 떨어졌다면 배포를 되돌리기 전에 저장한 답을 다시 채점하세요. 각 모델의 반복 채점에서는 인용 원문과 지시문, 실제 커넥터를 고정합니다. 기록이 빠졌다면 원인 판단을 보류하세요. 새 구성에서만 필수 절차를 잘못 안내하는 오류가 재현되면 총점이 회복돼도 배포를 멈추세요.
 
 </aside>
 
