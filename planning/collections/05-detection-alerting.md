@@ -4,6 +4,15 @@
 
 2026-12-22 개정 검토. [이상 탐지 04](../reviews/evidence-103/batch-rescore-review.md)에서는 02의 관측 구간과 규칙 실행 시각을 따로 기록한다. 당직자는 당시 기준과 결과별 ID를 대조해 재판정을 보류할지 결정한다. 05에서 예외 적용을 검토하기 전에 전달 증거를 분리한다.
 
+## 이상 탐지 03 개정의 공식 출처
+
+2026-12-22 [개정 검토](../reviews/evidence-103/batch-limitview-review.md). 02에서 정한 구간에 대해 03에서는 한도와 최고치를 비교할 시점을 정한다. 처리 이전의 통계와 종료 뒤 통계, 노드 배정과 처리 완료를 구분한다. 최초 기획 시점은 미확인이다.
+
+- [추정 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-estimate-model-memory) Request body의 overall_cardinality와 max_bucket_cardinality를 대조했다. 분할 필드는 전체 기간, influencer는 구간별 최대다. 겸하는 경우 양쪽을 넣는다. [통계 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)의 data_counts와 model_size_stats, [응답 필터](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/common-options)의 Response filtering으로 요청과 표시값을 구별했다.
+- [규모별 운영](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) 1~4·7·9~11절과 [경보](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) Model memory limit reached를 대조했다. 단일 노드와 총량, 전용 결과 인덱스, 모델 범위, 보관·점수 재조정을 구별한다. 90%는 전용 노드에 한정한 조건부 예시다. 분류 작업의 soft_limit 예외를 추가했다. 임계값을 이용해 과거 상태를 추정하지 않는다.
+- [생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) analysis_limits와 model_prune_window의 기본값 및 직접 지정 시 구간 배수 조건을 확인했다. [수정 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-job)의 model_plot_config.terms는 분할값별 저장에 예외를 둔다. 스냅샷의 10일과 일별 보존 전환 1일은 최신 스냅샷 기준이다. 저장 주기는 3~4시간, 최소 1시간이며 여러 GB일 때 10~20분은 문서 예시다. [Kibana](https://www.elastic.co/docs/release-notes/kibana) #266590은 편집 화면의 추정치 반영 기능이다.
+- [열기 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-open-job)의 node, 수정 API의 allow_lazy_open과 [ML 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)의 max_lazy_ml_nodes는 함께 본다. [자체 구축](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud)의 Machine learning anomaly detection 항목을 확인했다. 등급별 체크 표시는 [이전 검토](../reviews/evidence-103/batch-mem-review.md)의 범위에서 참고했다. 계약·인스턴스별 권한 및 모든 기능의 단계는 확인하지 않았다.
+
 ## 이상 탐지 02 개정의 공식 출처와 확인 범위
 
 2026-12-22에 진행한 개정의 근거다. 기존 실험이나 최초 집필 당시 기획을 복원한 기록은 아니다. 01에서 비교 대상과 함수를 고른 당직자가 짧은 급증을 놓쳤다. 구간을 줄일까? 조회를 늦출까? 같은 건수라도 처리한 값이 달라졌다면 변경을 보류하고, 입력 ID와 응답 시간, 시점별 점수, 규칙 실행 시각을 남긴다. 03에서 작업별 메모리를 확인한다. [재검산과 반론](../reviews/evidence-103/batch-valuegap-review.md)

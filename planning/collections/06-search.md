@@ -355,6 +355,15 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - [x] Workflows로 점수 index와 ES\|QL rule, 예약 트리거를 제거한 복사본의 수동 실행 확인. 일일 예약은 미확인
 - [x] 초안, 영어판
 
+### 6-10 개정의 공식 출처
+
+2026-12-22 [개정 검토](../reviews/evidence-103/batch-gradepairs-review.md). 07과 12에서 확인한 근거와 답을 고정한다. 수동 판정이 같은 수라도 오류가 바뀔 수 있다. 문항별로 두 구성의 오류를 맞춰 보고 빠진 점수가 있으면 배포 비교를 보류한다. 최초 기획 시점은 미확인이다.
+
+- [AI steps](https://www.elastic.co/docs/explore-analyze/workflows/steps/ai-steps) 도입의 모델 지정과 Note에서 ai.prompt의 connector-id, ai.agent의 inference-id 선택, Generative AI 커넥터의 사용 중단 예고를 확인했다. [Kibana 9.6.0](https://www.elastic.co/docs/release-notes/kibana)의 변경 내역과 구분했다. 미지정 시 다른 환경의 기본 모델은 확정하지 않는다.
+- [Workflows의 Setup and permissions](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting)에서 자체 구축과 Hosted의 Enterprise 조건, [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect)에서 Hosted Enterprise의 자동 설정과 자체 구축 EIS의 Enterprise 또는 무료 체험 예외를 확인했다. [EIS](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis)의 Monitor your token usage는 사용량 조회 절차다. [Hosted](https://www.elastic.co/subscriptions/cloud)와 [자체 구축](https://www.elastic.co/subscriptions) 구독표로 실제 청구액을 알 수 없다.
+- [Rating Roulette, Findings of EMNLP 2025](https://aclanthology.org/2025.findings-emnlp.1361/)의 초록은 여러 과제에서 반복 판정의 변동을 다룬다. 여기서 같은 근거를 본 Sonnet 세 회차의 오답 ID 다섯 개는 일치했다. 이 표본으로 다른 구성의 변동 폭을 예측하지 않는다.
+- [평균의 누락 처리](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation)와 [값 수](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation)를 대조했다. 두 문서에 점수가 하나면 평균의 분모는 1이다. [기존 실험](../../labs/search/rag-eval/)의 집계 시작 시각으로 저장 완료 시각은 알 수 없다.
+
 ## 6-11. Agent 실행을 trace로 관측하고 알림 걸기
 
 2026-12-21 [개정 검토](../reviews/evidence-103/batch-trace-review.md). 에이전트 실행 상태와 호출자의 HTTP 응답을 분리한다. 도구를 호출하기 전 실패는 chat span과 대조한다. 사용량을 판단할 때 대화 차례와 대화 ID를 따로 기록하고 ID가 없으면 미확인으로 남긴다.

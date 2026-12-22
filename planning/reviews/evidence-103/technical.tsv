@@ -35,7 +35,7 @@ ingest/07-collector-sizing.md	labs/field-validation/README.md	labs/field-validat
 ingest/08-fleet-at-scale.md	labs/field-validation/README.md	labs/field-validation/rollout.json	교체 직전 113건을 넘긴 289건은 당시 작성량 308건에 못 미쳤다. 마지막 1,044건은 순번별 일치였다. 별도 합성 기록에서는 같은 총량에 중복과 누락이 있었다.
 ml/anomaly-detection/01-job-design.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	과거 혼합 예측 672건에는 detector별 내역이 없다. 새 9.6.0 Trial 두 회차의 혼합 예측 24건은 모두 전체 평균에서 나왔다. 집단 분석 단독은 HTTP 400이었다.
 ml/anomaly-detection/02-bucket-span-and-data.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	93점 이상 후보가 최초에는 없었지만 조회 시점에는 둘이었다. 같은 문서 수에서 지연 시간 값 하나가 빠지면 평균도 달라졌다. 실제 알림 수신은 미확인이다.
-ml/anomaly-detection/03-memory-and-scale.md	labs/editorial-103/README.md	labs/editorial-103/lazy	구간당 두 대를 고정해도 전체는 두 대 또는 네 대다. 종료 통계만으로 실행 중 최고치와 적용 한도를 추정하지 않는다.
+ml/anomaly-detection/03-memory-and-scale.md	labs/editorial-103/README.md	labs/editorial-103/lazy	구간당 두 대를 고정해도 전체는 두 대 또는 네 대다. 종료 통계만으로 실행 중 최고치와 적용 한도를 추정하지 않는다. 열린 직후와 두 건 처리 후 닫았을 때 한도 필드가 16과 16777216이었다. 최고치 차이는 524288바이트다. 상태만으로 사용률을 역산하지 않는다.
 ml/anomaly-detection/04-reading-results.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	18:10 UTC의 재정규화로 90점 기준에서 제외되지만 75점 기준에서는 유지된다. 별도 합성 시험은 두 건씩이지만 대상이 바뀐다. 당시 통지 수신은 알 수 없다.
 ml/anomaly-detection/05-noise-and-exceptions.md	labs/repeat-96/README.md	labs/repeat-96/ech-ml.json	단일 시계열에서 90점 이상 총수는 같지만 시각이 다르다. 별도 두 호스트 비교에서는 지연 조건만 둔 경우만 주문 기록도 누락됐다. 통지 수신은 미확인이다.
 ml/anomaly-detection/06-operations.md	labs/replay/README.md	labs/replay/results/timing.json	같은 입력의 두 작업 모두 25점 이상 버킷이 3개였다. 연속 조건 1과 2에서 새 경보가 열린 작업은 2/2와 0/2였다. 통지 수신과 실시간 지연은 알 수 없다.
@@ -63,6 +63,6 @@ search/06-retrieval-layer.md	labs/search/retrieval-layer/README.md	labs/replay/r
 search/07-context-assembly.md	labs/controlled/README.md	labs/controlled/results/context1.json	세 절이 검색 조건에 맞아도 두 절만 반환하면 예외가 빠졌다. 후보 ID와 실제 모델 입력, 생성 및 인용 검사를 분리했다.
 search/08-model-dependency.md	labs/replay/README.md	labs/replay/results/rank1.json	정답 절이 로컬 두 회차 모두 1위에서 5위로 밀렸다. 복귀 후 순위를 관측한 범위는 별도 합성 벡터 두 건이다.
 search/09-agents-in-production.md	labs/ops-checks/README.md	labs/ops-checks/results/token-on.json	키 무효화 후 실패 두 건도 실행 이력에 남았다. 합성 수신 A·A·C 세 건에서 예약별 확인은 2/3이고 B를 보충한 뒤 A 중복이 남는다. 3분 경계와 대상 부재가 모두 점검 대상으로 조회됐다.
-search/10-rag-evaluation.md	labs/search/rag-eval/README.md	labs/search/rag-eval/questions.json	요청 모델과 실제 실행 모델을 구분한다. 인용 일치 35/36에서도 Sonnet은 q17을 놓쳤고 Gemini는 q27을 잘못 탈락시켰다. 미일치 실행 ID로 0건, 근거 점수 null을 재현했다. 이전 답변 전문은 남지 않았다.
+search/10-rag-evaluation.md	labs/search/rag-eval/README.md	labs/search/rag-eval/questions.json	요청 모델과 실제 실행 모델을 구분한다. 인용 일치 35/36에서도 Sonnet은 q17을 놓쳤고 Gemini는 q27을 잘못 탈락시켰다. 미일치 실행 ID로 0건, 근거 점수 null을 재현했다. 이전 답변 전문은 남지 않았다. 두 구성 모두 35/36 정답이지만 공통 정답은 34개다. 별도 시험에서 실패 점수를 빼면 두 문서가 남아도 평균은 0.5에서 1로 올랐다.
 search/11-agent-traces.md	labs/search/agent-traces/README.md	labs/editorial-103/trace-thresholds	오류 시험 다섯 건에서 HTTP 500과 404만 확인했다. 대화 차례 세 건에서 고유 ID 수와 ID 미확인 건수를 구분했다.
 search/12-context-metrics.md	labs/search/context-metrics/README.md	labs/search/context-metrics/run1.json	이진 평점의 s23은 기준 2에서 실패하고 1에서 Recall@3이 0.5다. 채점할 절을 늘려도 전달하지 않은 승인 시간은 모델 입력에 없다.

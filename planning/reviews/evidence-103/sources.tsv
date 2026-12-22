@@ -1601,3 +1601,4 @@ id	url	resolved	response_sha256	extracted_characters
 1600	https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation		e5d05aee671740e9ea59ebdc9f776ad752eca1a3eaed6dfd281109970009b8cc	2433
 1601	https://github.com/Munsik/engineering-notes/tree/f95f59832597db5931dca9d899a0a9f044f76af4/labs/editorial-103/pipeline-and-outcomes	f95f59832597db5931dca9d899a0a9f044f76af4:labs/editorial-103/pipeline-and-outcomes/README.md	805922756a874d46697964947ddfcd72fde5074eba350bffaa920eef9eee9cfe	1302
 1602	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/common-options		5b9ca43157be8ce2d30d10b5481becd3947d0442705331760eccd915d4af5f7b	8299
+1603	https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades	034ff133aec8d684630cc9e1deea25b8c33bdaa3:labs/editorial-103/limits-and-grades/README.md	5d8bb0c4adf723ef91ca1714418405de97e7f5e3f87a0bacabe805f196d03e7b	1513

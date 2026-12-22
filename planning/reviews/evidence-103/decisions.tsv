@@ -402,3 +402,6 @@ ml/anomaly-detection/02-bucket-span-and-data.md	C05	E	batch-valuegap-review.md �
 ml/anomaly-detection/02-bucket-span-and-data.md	C45	E	batch-valuegap-review.md · 확정 레코드의 최초 및 조회 시점 최고점, 구간별 표본 수와 평균, 지연 검사 주기와 새 시험의 값 수를 한영 원고와 대조했다.
 change/11-upgrade-95-96.md	C05	E	batch-putcheck-review.md · 기존 4-11을 개정하며 공식 문서 여덟 곳의 조건과 예외를 기획에 남겼다. 과거 기획의 증거로 쓰지 않는다.
 change/11-upgrade-95-96.md	C45	E	batch-putcheck-review.md · 두 실험 기록과 설정 기본값, 25초 관측 간격, 요청 크기, 선택 필드와 벡터 응답의 분모 및 신규 필터 비교를 한영 원고와 대조했다.
+ml/anomaly-detection/03-memory-and-scale.md	C05	E	batch-limitview-review.md · 이상 탐지 03 개정에 쓴 생성·변경·통계·할당 문서와 예외를 기획에 기록했다.
+ml/anomaly-detection/03-memory-and-scale.md	C45	E	batch-limitview-review.md · 두 언어의 설정값과 단위, 추정값, ECH의 15분 작업과 별도 노드의 필터·입력 전후 값을 다시 대조했다. 시작 직후 한도 필드를 바이트로 해석하던 설명을 고쳤다.
+search/10-rag-evaluation.md	C05	E	batch-gradepairs-review.md · 6-10 개정에서 AI 단계와 구독·체험 조건, 채점 변동 연구, 평균과 값 수의 기준을 대조해 기획에 기록했다.
