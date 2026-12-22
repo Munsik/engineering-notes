@@ -1,7 +1,7 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and the results of identical searches and aggregations."
-translatedFrom: ea73d3350584e8010d918499ae0b8fd7056bea82
+translatedFrom: c57e616e19cb4e9f8629efc9a29a21fe3fcf3c37
 sidebar:
   label: 10. Data migration
   order: 10
@@ -98,7 +98,8 @@ POST _reindex?wait_for_completion=false
 GET _reindex/<task_id>
 ```
 
-- The [Reindex API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) requires `op_type: create` for data streams. A version conflict stops the request above. If it stops, check which IDs reached the destination before retrying. The retry tests below set `conflicts: proceed` to count conflicts and continue.
+- The [Reindex API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) requires `op_type: create` for data streams. A version conflict stops the request above. The regular index tests below used `conflicts: proceed` to count conflicts and continue copying.
+- **Check which transactions were copied before retrying.** When a regular [data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams) rolls over, writes go to a new index. If an `_id` exists only in the previous index, retrying can add a second copy of the transaction without a conflict. Once the first copy is [visible to search](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-refresh), search all of `logs-app-default` by transaction ID and compare the [`_index` and `_id`](https://www.elastic.co/docs/manage-data/data-store/data-streams/use-data-stream) of each hit. Resend only transactions you have confirmed are missing.
 - [Remote reindex](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices) does not support slicing. If you split the work into parallel requests, monitor both clusters. For large documents, reduce the documents per batch (`size`) to fit the on-heap buffer, which defaults to a maximum of 100 MB.
 - Since 9.5 you can [check progress by task ID](https://www.elastic.co/docs/api/elasticsearch/operation/operation-get-reindex) with `monitor`, `monitor_reindex` or `manage_reindex`. On completion, check for `error` or `response`. Inspect the response for timeouts, `failures`, `version_conflicts` and the number created. If the task cannot be found, some records may already have been written.
 
@@ -145,6 +146,14 @@ Each request took three batches in both runs. The destination count matched the 
 For these tests, divide version conflicts by the number of eligible source documents established before the copy. The Hosted retry yielded 41/41. Leave the rate unreported if the eligible count is zero or unknown. Check the ledger before deciding which changes to preserve.
 
 **Partial overlap.** In a [single-node 9.6.0 test](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries), only ID `1` of three source IDs already existed at the destination. Its source value was 1 and its destination value was 99. In both runs, `create` with `conflicts: proceed` inserted two records and left 99 in place after one conflict. From the same initial state, default writes inserted two records and updated one, restoring 1. The test checked the insert, update and conflict counts and read back ID `1`.
+
+### Replaying a canceled order
+
+In a [self-managed Elasticsearch 9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/5c5ffec1949a5d381d1f446d4ae4f1127a0808ad/labs/editorial-103/retries-and-revisions), the ledger showed order A as canceled and B as paid. An older copy listed both as paid. We started with two ordinary destination indices, each containing only the cancellation for A.
+
+The default write changed A back to paid. With `create` and `conflicts: proceed`, one conflict left A canceled. Both methods added B and ended with two documents. Keeping the destination value was correct here because the cancellation was the latest change. Defer cutover if the ledger cannot establish which value is current.
+
+We also copied A alone into a regular data stream. Retrying with the same ID produced one conflict. After rollover, the same request succeeded without a conflict. A search across the stream found one copy of A in each of two indices. Both tests gave the same results on a second run with fresh nodes. Each used synthetic data on a single node.
 
 [Use these results to decide on cutover](#key-takeaway)
 

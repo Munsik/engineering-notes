@@ -1,7 +1,7 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: d6b45417aa16473e80d58237b7b74af1ead38fab
+translatedFrom: c57e616e19cb4e9f8629efc9a29a21fe3fcf3c37
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -49,7 +49,7 @@ flowchart LR
     F -- "can be read again" --> A
     P -- "depends on sender retry policy" --> L
     A -- "ack-based resend" --> L
-    L -- "bulk retries" --> ES
+    L -- "Bulk API" --> ES
 ```
 
 ## Patterns
@@ -359,7 +359,9 @@ Before taking a receiver offline, verify that another path can accept its traffi
 2. Run `GET _node/stats/pipelines` twice on that node. Check that `events.in` stopped rising for the same pipeline while the other path continued to receive events.
 3. If you might roll back to a version that cannot read [compressed PQ entries](https://www.elastic.co/docs/reference/logstash/persistent-queues), drain any compressed events with `queue.drain: true` on the current version before shutting down. Pause the rollout if a blocked output prevents the queue from draining.
 4. Upgrade and restart the node. Once the pipeline is ready, route traffic back to it.
-5. Once input and output counts start rising again and the backlog clears, reconcile sent sequences with stored records. Wait to upgrade the next node until you resolve gaps and unexplained duplicates.
+5. Once input and output counts start rising again and the backlog clears, select a fixed range of sent sequences. Wait for a [refresh](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-refresh) to make the last writes searchable, then reconcile stored records against that range. Wait to upgrade the next node until you resolve gaps and unexplained duplicates.
+
+If sequences are still missing, check the Logstash Elasticsearch output logs. [A bulk request can return HTTP 200](https://www.elastic.co/docs/reference/logstash/dead-letter-queues) even when individual writes fail. For item errors 400 and 404, the [output plugin](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch) sends the failed event to the dead letter queue (DLQ). If the DLQ is disabled, the plugin logs the error and drops the event. Locate a copy of each missing event before replaying it.
 
 ### Agent
 
@@ -393,6 +395,10 @@ Sequences 1,950–2,079 each appeared twice in the second run. The records lack 
 
 A separate follow-up stored 4,000 documents from 4,000 messages in each of four controls and 10 graceful stops. Stop requests were scheduled 2.00 to 2.16 seconds after the start signal. All 10 stops recorded 4,130 for output `total` and 130 for `failed`, with no repeated sequences in storage. Eight stops have sender and storage ledgers. Only the original summaries remain for the other two.
 
+**If Filebeat records 4,000 acknowledgments but a search finds 3,900, should you resend 100?** In the [first follow-up stop](https://github.com/Munsik/engineering-notes/blob/3050eb70fd68a64714204843bab5cec3c2a54d2f/labs/editorial-103/delivery/stop-1.json), the sample at 9.069 seconds showed Filebeat output `acked` at 4,000 and `active` at zero. Elasticsearch returned 3,900 for `_count`. The next sample, at 10.086 seconds, returned 4,000. In a [control with both receivers running](https://github.com/Munsik/engineering-notes/blob/3050eb70fd68a64714204843bab5cec3c2a54d2f/labs/editorial-103/delivery/pair-1.json), the count rose from 3,510 to 4,000 in consecutive samples with the same output readings.
+
+The [sampling code](https://github.com/Munsik/engineering-notes/blob/3050eb70fd68a64714204843bab5cec3c2a54d2f/labs/editorial-103/delivery/capture.py#L48-L52) queried Filebeat and then Elasticsearch. These samples cannot distinguish indexing still in progress from a delay before indexed documents became searchable. For the [final check in the lab](https://github.com/Munsik/engineering-notes/blob/3050eb70fd68a64714204843bab5cec3c2a54d2f/labs/editorial-103/delivery/capture.py#L97-L123), the script requested a refresh after the readings stabilized. In production, wait for a periodic refresh when possible and check again. Replaying the apparent shortfall immediately can duplicate events already stored.
+
 When can one sequence leave two documents? In a separate test, both receivers stayed up. I delayed only the acknowledgment of the first 130 events by five seconds. Filebeat waited three seconds. The first connection went to A and the next to B. Each condition ran twice, reversing order the second time.
 
 | Condition | Processed by A / B | Documents / distinct sequences | Sequences stored twice |
@@ -410,6 +416,12 @@ The stable key here was the entire 256-byte synthetic message, including its seq
 The older 8,000 EPS trials were separate. Of 64,000 sequences, 48,298 / 53,475 arrived with both targets up and 38,520 / 50,063 during a stop. The 40,120 / 51,663 stored documents in the stop trials included 1,600 sequences seen twice in each run. These results cannot establish behavior during a crash or persistent queue durability.
 
 In a [separate test](https://github.com/Munsik/engineering-notes/tree/a0e8a8ed20427cb310ad9aeb232ea1996137bbb5/labs/editorial-103/receipt-and-analysis), we sent sequence 42 twice to the same ordinary index in Elasticsearch 9.6.0. Generated IDs left two documents. With a fixed ID, the second write updated the first document. The results matched on a fresh node. These writes bypassed the collectors, so they cannot explain the earlier duplicates.
+
+### When sequence numbers restart
+
+In a [self-managed Elasticsearch 9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/5c5ffec1949a5d381d1f446d4ae4f1127a0808ad/labs/editorial-103/retries-and-revisions), a single source used sequence 42 in runs a and b for two separate events. We wrote a, then b, then retried b in the same ordinary index. Using `42` as the document ID left only b. Using `a-42` and `b-42` left one copy of each event. Repeating the synthetic input on a fresh node gave the same results.
+
+If the sender can reuse sequence numbers, include the run ID in the document ID. Keep the original run ID on retries. These writes bypassed the collectors, so the test cannot explain the duplicates in the earlier stop tests.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results) · [Key takeaway](#key-takeaway)
 
