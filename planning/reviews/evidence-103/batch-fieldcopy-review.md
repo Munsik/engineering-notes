@@ -1,0 +1,44 @@
+# 데이터 설계 06 · 매핑 한도와 검색 누락 재심
+
+> 아래는 한영 초안 검토다. 마지막 절에 통합 후 변경과 재심을 기록했다.
+
+검토 시작 2026-12-22 09:34:38 KST. PR #100의 기준 커밋은 4659628b437c7160bd1f86bae8cfdc77a166b488이다.
+
+## 수정 전 계획
+
+- V01 data/06-mappings-and-fields.md [공통 기준](../../ARTICLE-CHECKLIST.md)과 [추가 기준](project-v1.md), [직전 검토](batch-mapper-review.md)를 읽고 지정 리비전의 한영 본문과 목차, 실험 기록을 대조한다. C45의 수치 출처와 예외가 이번 범위다. 다른 브랜치와 열린 PR 상태, 권리·공개 이력은 통합 때 별도 확인한다.
+- V02 data/06-mappings-and-fields.md 수집 장애를 복구하는 운영자가 원문 보관 기한 안에 매핑 변경과 재전송 범위를 결정한다. 성공으로 집계한 문서가 정말 검색되는가? 검색 1건은 내가 보낸 그 문서인가? 필드를 미리 정의하면 인덱스 생성까지 포함해도 빠른가? 한도만 늘려도 되는 고정 키를 반례로 둔다. 단일 노드 기록에서 다중 노드 처리량이나 운영 비용을 추정하지 않는다.
+- V03 data/06-mappings-and-fields.md [한국어](../../../src/content/docs/data/index.md)와 [영어](../../../src/content/docs/en/data/index.md) FAQ의 두 진입점에서 바로 읽을 수 있게 한다. [1-6 계획](../../collections/01-data-design.md)에 따라 05의 보관 기한과 03의 원문 재구성 여부를 확인하고, 입력 키·예상 ID와 값·항목별 응답·실제 검색 ID·보류 사유를 남긴다. 수집 06의 비율은 이상 징후를 찾는 데 쓰고 07의 기기와 시각별 중복 판정은 별도로 둔다. 이전 검토의 재처리 실험을 반복하지 않고 비교의 분모와 표본, 생성 비용을 다시 계산한다.
+
+## C45 수치 재검산 · 2026-12-22 KST
+
+- V06 data/06-mappings-and-fields.md [9.5.5 실행 코드](../../../labs/data/mappings-and-fields/run.py)와 [A~D 결과](../../../labs/data/mappings-and-fields/results/)를 대조했다. A의 다섯 JSON 크기 2,882·28,083·140,083·560,084·1,400,084바이트를 1,024로 나눠 소수 첫째 자리로 반올림했다. 노드 통계 차이는 차례로 117·1,017·5,017·20,017·50,017 KiB다. 마지막 행의 300배는 14.31 GiB라는 계산 예다. 실제 heap은 미측정이다. 두 번의 POST는 동일 내용의 별도 요청이다. 각 시간은 한 번의 관측이다.
+- B의 400과 두 201 중 하나는 failure store로 갔다. logsdb는 498개가 등록되고 702개 이름이 무시됐다. 문서는 1건이다. 996 ÷ 2는 선점한 mapper를 4개로 가정한 설명이다. C에서 3,000개 중 3개씩 고른 입력 2,000건에 대해 응답 항목 수에서 상태 300 이상을 빼면 기록된 성공 수는 123·2,000·2,000이다. 상태가 없으면 코드가 200을 대입하므로 모든 응답의 실제 상태라고 단정하던 표를 고쳤다. 997·999·4는 하위 properties를 포함하고 multi-field를 뺀 값이다. 첫 표본 1·1·1과 끝 표본 0·0·1은 건수만 남았다. D의 두 조건은 7 + 30과 0 + 30이며 검색은 각각 1건이다.
+- [9.6.0 실행 코드](../../../labs/replay/storage.py)의 mapping 함수와 [20행](../../../labs/replay/results/mapping.json)을 대조했다. 각 행은 숫자 필드 외에 시각 하나가 있다. 두 번째 회차에서 바뀐 것은 각 크기 안의 실행 순서다. 50,000개와 1,000개에서 동적·사전 정의 각각 두 회차의 생성, 첫 쓰기, 두 번째 쓰기와 앞 두 요청의 합을 재계산해 한영 표의 32개 값과 대조했다.
+- [기본 한도 비교](../../../labs/editorial-103/)의 extra-false와 extra-true는 두 회차 모두 400과 201, 후자는 y 검색 0건이다. [길이 제한](../../../labs/editorial-103/boundaries/) 원본 29~36행에서 ASCII 3자만 exists, 4자만 무시된 이름 검색에 일치했다. [한도 4](../../../labs/editorial-103/review-denominators/)의 두 회차에서 원문 3건씩, k3의 두 검색은 각각 0건에서 1건이 됐다. [기존 ID](../../../labs/editorial-103/keep-matches/) 두 회차에서 한도를 1에서 2로 바꾼 뒤, 새 쓰기 뒤, 덮어쓴 뒤 extra가 7인 ID는 없음, new, new와 old 순이었다. 모두 보관 기록 재검산이다.
+
+## 문서와 반론
+
+[한도](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)의 Counting mappers와 초과 무시 설정, [dynamic](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dynamic)의 9.7 생성 경계, [ignore_above](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above)의 columnar 예외를 분리했다. [Fleet](https://www.elastic.co/docs/reference/fleet/data-streams)의 100바이트와 component template 순서, [내장 template](https://www.elastic.co/docs/manage-data/data-store/templates)의 100·200, [ES|QL](https://www.elastic.co/docs/reference/query-languages/esql/esql-multi-index)의 Union types 기술 미리 보기와 변환 제약을 확인했다. 구독표 등급은 아래 통합 검토에서 대조했다.
+
+- V10 data/06-mappings-and-fields.md 책임자는 첫 쓰기가 빠른 사전 정의로 통일하자고 할 수 있다. 1,000개에서 생성까지 합친 1회차는 사전 정의 95.66 ms가 동적 151.86 ms보다 짧지만 2회차는 동적 85.51 ms가 사전 정의 115.48 ms보다 짧다. 대기 구간에 생성이 포함되는지 먼저 결정한다. 시니어 운영자가 기존 ID를 그대로 data stream에 다시 보내자는 경우 [단건 갱신 절](https://www.elastic.co/docs/manage-data/data-store/data-streams/use-data-stream)에 따라 실제 backing index와 변경 번호를 확인하고 충돌하면 다시 읽는다. 일반 index의 실험을 확장하지 않았다.
+
+한영 원고에 기존 절과 앵커를 유지했다. 분담 초안의 외부 링크 순서, 표의 숫자로 시작하는 행, 두 연결과 하나의 요점을 확인했다. [문체](../../style-guide.md)와 [영문 기준](../../en-style-guide.md), [용어](../../en-glossary.md), [출처](../../SOURCES.md), [고지](../../../LICENSE)를 대조했다. 코드의 해당 줄은 아래에서 다시 확인했다. 17개의 구성과 C의 누락 원인, 실제 rollover, 최종 빌드와 화면, 독해 결과 및 공개 승인은 미확인이다.
+
+초안 인계 2026-12-22 09:39:27 KST.
+
+## 통합 후 재심 · 2026-12-22
+
+[이전 근거](batch-mapper-review.md)와 4659628의 원고 해시를 대조했다. main 8261b4a의 49개와 PR의 54개, 출처·문체·용어·권리 고지, 열린 PR과 양 언어 색인을 확인했다. 새 이미지와 외부 데이터는 없다. 공개 시점 고지는 다시 확인한다. [출처별 대조](batch-fieldcopy-sources.tsv)와 [편집 결정](decisions.tsv)을 함께 본다. 기존 수치 재검산과 아래 [새 비교](../../../labs/editorial-103/source-and-retry/)는 별개다. 후자는 Elasticsearch 9.6.0 Trial에서 같은 합성 입력으로 두 노드를 한 번에 하나씩 실행했다.
+
+시리즈 첫 질문은 원하는 보관 기간과 비용 안에 어떤 구조를 둘지다. 05에서 정한 보관 기한 안에 원문을 읽을 수 있어야 한다. 06의 필드별 검색 결과와 복구 목록을 07의 기기·시각 단위 재처리와 보존량 판단에 넘긴다. 한영 색인에서 기존 06으로만 연결했다.
+
+[9.5.5 IndexService](https://github.com/elastic/elasticsearch/blob/v9.5.5/server/src/main/java/org/elasticsearch/index/IndexService.java#L373)의 numFields × 1024는 추정식이다. [구독표](https://www.elastic.co/subscriptions)의 자체 관리형 열을 다시 열어 logsdb 기본 제공과 synthetic 원문 Enterprise를 구분했다. columnar 기술 미리 보기 예외는 이번 표준 인덱스 실험에 적용하지 않았다.
+
+[원문 필드의 포함·제외](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)와 [재색인 전제](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)를 대조했다. 문서 두 건이 생성되면 전환해도 될까? 두 회차에서 각각 원문 전체 보관 시 abc→a, abcd→b가 일치했다. code를 매핑에서 제외한 원본도 복사 전에는 abc로 a를 찾았지만 복사 뒤 두 조회 모두 빈 결과였다. ID 자체는 두 건 모두 남았다. 원문 제외만으로 필수 값 일치가 2/2에서 0/2로 바뀌었다. 두 회차의 건수 차이는 0이다. 원본이 없으면 전환을 보류한다. Serverless에서 이 제외 설정을 쓸 수 있다고 쓰지 않았다.
+
+절 문항 5/6. 영어 답이 rollover를 재지 않았다고 쓰고도 정보 부족 대신 부정으로 분류했다. 전이 설명 2/2, 단답은 영어만 실패했다. 한국어 자유 답변은 키를 값으로 옮기라고 하고서 해법이 없다고 했다. 영어는 두 필드로 나누는 방법을 찾았다. C45만 확인한다. C13은 과거 C의 개별 응답과 누락 원인이 없어 유지한다.
+
+[절별 모델 응답](batch-fieldcopy-reader.jsonl)과 [전이 시험](../../../labs/editorial-103/reader/transfer/)은 실제 초독자 시험을 대신하지 않는다. C26은 보류한다. C06·08·21·42~44는 전체 주장과 인용 위치, 버전별 예외를 끝까지 확인해야 한다. V01·02·06·10을 개정본에서 재검토하고 V03을 추가 확인했다. V04·05·07·08·09·11은 연구와 반대 근거, 과거 실험 한계, 공개 범위, 양 언어 교정과 독자 동선을 더 확인해야 한다. 최종 승인은 보류한다.
+
+최종 한영 원고를 Chrome에서 320px·1280px로 열어 표와 이동 경로를 확인했다. 핵심 판단으로 직접 들어간 두 화면 폭 모두 문서 가로 넘침은 0px였다. 390px에서 해당 단락의 문장과 코드가 잘리지 않는지 별도로 읽었다. 독립형 실습 대신 본문에 입력과 질문 및 관측 결과를 실었다.

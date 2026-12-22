@@ -73,7 +73,7 @@
 | [한](../../src/content/docs/data/03-storage-footprint.md) · [영](../../src/content/docs/en/data/03-storage-footprint.md) | 저장량이 줄어도 배열 순서가 바뀌어 프로그램이 잘못된 결과를 내면 전환을 보류하세요. | Hold the switch if a change in array order breaks an application, even when storage falls. |
 | [한](../../src/content/docs/data/04-shards-and-bulk.md) · [영](../../src/content/docs/en/data/04-shards-and-bulk.md) | 기본 샤드 수를 늘려도 쓰기가 고르게 나뉜다는 보장은 없습니다. 노드별로 실제 처리한 건수를 비교하세요. | More primary shards do not guarantee balanced writes. Compare the actual write counts on each node. |
 | [한](../../src/content/docs/data/05-tiers-and-retention.md) · [영](../../src/content/docs/en/data/05-tiers-and-retention.md) | 반복 조회가 빨라졌다는 이유만으로는 이전을 승인할 수 없습니다. | Faster repeat searches alone do not justify moving the data. |
-| [한](../../src/content/docs/data/06-mappings-and-fields.md) · [영](../../src/content/docs/en/data/06-mappings-and-fields.md) | 필드 한도가 계속 차면 먼저 입력을 확인하고, 필드 이름에 들어간 요청 ID를 고정 필드의 값으로 옮기세요. | If you keep hitting the field limit, check the input first and move any request IDs in field names into a fixed field. |
+| [한](../../src/content/docs/data/06-mappings-and-fields.md) · [영](../../src/content/docs/en/data/06-mappings-and-fields.md) | 필드 한도를 높이기 전에 원문과 쓰기 index의 mapping을 대조하세요. 요청 ID마다 새 필드가 생기면 ID를 고정 필드의 값으로 옮기세요. | Before raising the field limit, compare the original log with the write index’s mapping. If each request ID creates a new field, store the ID as a value in a fixed field. |
 | [한](../../src/content/docs/data/07-time-series.md) · [영](../../src/content/docs/en/data/07-time-series.md) | 409가 난 항목은 같은 이벤트를 다시 보냈고 그 값이 이미 저장됐다고 확인할 때까지 재처리 목록에 남겨 두세요. | Keep an item that returned 409 on the replay list until you confirm it was a retry of the same event and the value is already stored. |
 
 ### detection · 3편
@@ -88,7 +88,7 @@
 
 | 원고 | 핵심 판단 | Key takeaway |
 |---|---|---|
-| [한](../../src/content/docs/ingest/01-choose-collector.md) · [영](../../src/content/docs/en/ingest/01-choose-collector.md) | 송신 단계에서 잃은 이벤트를 복구하려면 원본이나 재전송할 사본이 필요합니다. | Recovery of an event lost at the sender requires the original or a copy you can replay. |
+| [한](../../src/content/docs/ingest/01-choose-collector.md) · [영](../../src/content/docs/en/ingest/01-choose-collector.md) | 수집 경로를 정할 때는 장애가 나도 누가 어느 복사본을 다시 보낼 수 있는지 확인하세요. | Before choosing a collection path, identify who can replay each event after a failure and where they’ll get a copy. |
 | [한](../../src/content/docs/ingest/02-where-to-parse.md) · [영](../../src/content/docs/en/ingest/02-where-to-parse.md) | 필수 값으로 문서를 찾지 못하면 적재 완료 판정을 보류하세요. | If a required value cannot be found, ingestion fails the check even when the document is stored. |
 | [한](../../src/content/docs/ingest/03-no-gap-ingest.md) · [영](../../src/content/docs/en/ingest/03-no-gap-ingest.md) | 다음 수집기를 멈추기 전에 송신 목록과 저장된 순번을 대조하세요. | Reconcile the sender manifest with stored sequences before stopping the next collector. |
 | [한](../../src/content/docs/ingest/04-syslog-udp.md) · [영](../../src/content/docs/en/ingest/04-syslog-udp.md) | 수신 건수만 있다면 UDP 경로 전체의 누락률은 미확인으로 남기세요. | If you have only receiver counts, report the end-to-end UDP loss rate as unknown. |

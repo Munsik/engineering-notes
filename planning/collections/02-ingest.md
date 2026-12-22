@@ -49,6 +49,8 @@
 
 ## 2-1. 수집기는 무엇으로 고를 것인가
 
+2026-12-22 개정 검토. [01](../reviews/evidence-103/batch-retryitem-review.md)에서 파일 공개와 전송 재개 시점을 구별했다. 전송 경로를 정할 때 항목별 실패와 재전송 뒤 중복까지 확인한다.
+
 2026-12-21 [수집 01 재심](../reviews/evidence-103/batch-collect-review.md). 송신 측이 원본을 지우기 전에 어디까지 확인해야 할까? 기존 수신기를 교체할 때 어느 사본을 재생할 수 있을까? [메모리와 디스크 큐](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison), [PQ의 한계](https://www.elastic.co/docs/reference/logstash/persistent-queues), [통합별 출력](https://www.elastic.co/docs/reference/fleet/integration-level-outputs)을 대조했다. 버퍼 앞의 누락과 받은 뒤의 중복을 [동일 건수 비교](../../labs/editorial-103/record-sets/)로 구분한다. 수신 경로별 원본 보관과 재전송 주체를 남기고 상세 대조는 05에서 다룬다.
 
 상태: `발행` (2026-11-26, lab 9.5.5 확인)
