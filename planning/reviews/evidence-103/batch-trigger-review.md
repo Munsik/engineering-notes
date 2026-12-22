@@ -32,3 +32,16 @@ C14·15·16·27 · 경보 수와 수신 수의 적용 범위, p99에 미도착 �
 독립된 자체 관리형 9.6.0 trial 단일 노드를 두 번 띄웠다. 합성 입력은 같고 기대 집합과 건수의 회차 간 편차는 0이었다. 성능과 운영 효과는 추정하지 않는다. [발췌 문항](section-questions.tsv) 6개에 대한 [응답](batch-trigger-reader.jsonl)은 기호와 근거를 대조했다. 기대 기호와 6개가 일치했다. [자유 응답](../../../labs/editorial-103/reader/after.jsonl), [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl), [설명 포함](../../../labs/editorial-103/reader/transfer/explain.jsonl)은 별도다. 변경되지 않은 질문과 발췌는 입력 해시를 대조해 재사용했다. 실제 초독자 검증은 미확인이다.
 
 로컬 빌드에서 320px와 1,280px 한영 일반 진입, 표, 판단 링크와 언어 전환을 확인했다. 본문 안에 예측·초기화 위젯은 없다. 외부 실습과 실사이트는 미확인이다. V02·03·06·10은 위 개정 범위만 기록했다. 배포 전 권리 재확인, 미결 출처와 독립 연구의 적용, 독해 등 나머지 범위는 최종 승인하지 않았다.
+
+### 2026-12-23 · e48bfd7 기준 개정
+
+[한국어·번역 기준](https://github.com/Munsik/engineering-notes/commit/1a30992a62a497fe62eb248480bd37bd0860000e) · [영어](https://github.com/Munsik/engineering-notes/commit/de4e3cbee62265720a8efb9be59c056cddc88587) · [실행 전 계획](../../../labs/editorial-103/visibility-and-rollover/plan.ko.md) · [원본 1632](../../../labs/editorial-103/visibility-and-rollover/README.ko.md)
+
+- V01 detection/01-trustworthy-alerting.md · main 8261b4a의 49개와 이 브랜치의 54개 기준 차이를 [추가 기준](project-v1.md)과 대조했다. 출처·한영 문체·용어집과 두 보안 문서는 같고 PR의 LICENSE에는 제3자 화면·상표 범위가 추가됐다. 공개 시점 권리는 재확인한다. PR 101·102와 공유 트리의 탐지 02 수정은 분리했다. 양쪽 색인은 01에서 누락 조사, 02에서 전환을 다룬다. 본문의 ECH 9.5.5와 새 검색 시험의 배포 형태를 구분했다.
+- C08 · [5-2](../../collections/05-detection-alerting.md)와 [출처표](batch-trigger-sources.tsv) 508 Handle missing data의 9.4+ 회복·누락 알림·유지와 이전에 보인 그룹 조건을 확인했다. 등록 후 한 번도 안 보인 그룹은 예상 목록이 필요하다. 251·1409 Advanced options에서 연속 충족 기본은 1회다. 상위 그룹만 검사하면 누락을 판단하기 어렵다. 248 Alert flapping에서 확인 범위와 상태 변경 횟수는 별개다. 249의 event.outcome 실패와 실제 수신을 구분한다. 자체 관리형 구독표의 Index와 Webhook은 지원 등급이 다르다. 1407·1408의 룰·커넥터별 조건을 확인한다. Universal 전환은 02에 남기고 과거 버전별 flapping 설정 경계, 전체 유형별 지연 지원과 배포별 이벤트 로그 접근 권한은 확인 필요로 계획에 남겼다.
+- 1169 Realtime과 1632의 before·after를 대조했다. 운영 책임자가 도착과 GET 성공을 제시해도 자동 refresh를 끈 두 회차 모두 end는 검색 0건에서 1건으로 바뀌었다. 시니어 운영자가 최근 한 시간의 시작만 지정하면 T+1초의 future도 들어가 지연이 −1초인 그룹이 생긴다. NOW를 T로 고정하고 상한을 포함하면 종료 시각인 end만 남았다. 시작점과 도착 시각 누락은 두 쿼리 모두 제외했다. 같은 조건으로 실제 룰이 실행된 기록이 있어야 그때 보였다고 판단한다. 기존 windows-and-turns 저장 응답의 55초 5/60, 111초 60/60, 중복 10초 표본도 재검산했다. Kibana를 새로 돌린 결과는 없다.
+- V08 detection/01-trustworthy-alerting.md · 한영 도입의 당직자 질문, 늦게 들어오는 데이터와 Late data, 실행 실패와 통지 절을 차례로 읽었다. 도착과 검색 가능 시각을 구별하도록 GET 반례를 넣고 두 언어의 SQL 블록에서 미래 시각을 제외했다. [절별 모델 응답](section45-trigger-reader.jsonl)은 refresh 전 검색 N, 이후 1건 Y, 10초 지연 U로 한영 6개 모두 근거와 일치했다.
+
+05:43:20~05:46:41 두 글의 최종 원고를 합쳐 빌드하고 링크 251쪽, SEO 250쪽, 번역과 저장 응답 검사를 마쳤다. 로컬에서 한영 각 320·1280px 일반 진입과 언어 전환, 요점 링크와 직접 진입, 도식 1개, 이미지 2개, 표 11개의 마지막 셀을 확인했다. 페이지 가로 넘침은 0px였다. 390px 요점 화면도 직접 읽었다. 별도 조작형 웹 실습은 없으며 실제 독자와 실사이트는 미확인이다.
+
+새 발췌문 시험으로 기존 요점의 독해 불일치를 해소하지 않았다. 과거 원본, 배포 형태별 기능 상태와 문장·수치·인용 전수 확인이 남아 C06·12·13·21·26·42·43·44·45 및 V04·05·07·09·11은 보류한다.
