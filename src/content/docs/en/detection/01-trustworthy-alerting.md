@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing missing Kibana alerts from data to delivery"
 description: "Check data arrival, rule execution and connector delivery separately. Monitor missing input and failed runs so silence has a clear meaning."
-translatedFrom: bbf7abacf28bb057b87fed1ec7c916f1ac9821c0
+translatedFrom: 1a30992a62a497fe62eb248480bd37bd0860000e
 sidebar:
   label: 01. Silence you can trust
   order: 1
@@ -123,11 +123,13 @@ Yet none of the rules raised a threshold alert for host-c's 400 ms. When the rul
 
 A one-minute event-time window misses a sample that arrives four minutes late. Allow time from when the sample becomes searchable to the next rule check, too.
 
-- When both fields exist, subtract `@timestamp` from [`event.ingested`](https://www.elastic.co/docs/reference/ecs/ecs-event) to estimate time to the central store. This query covers searchable documents with event times in the past hour. Missing documents and documents without `event.ingested` are outside the denominator.
+A [GET by ID](https://www.elastic.co/docs/api/elasticsearch/operation/operation-get) doesn’t establish that a rule could find the document. In [two tests on self-managed Elasticsearch 9.6.0 with a trial license](https://github.com/Munsik/engineering-notes/tree/07f4f57c2e2744aea50cc2f1294e35722654b701/labs/editorial-103/visibility-and-rollover), we disabled automatic refresh. GET returned the document, but a search for the same ID returned zero hits. After a refresh, the search returned one hit. Record when the rule actually ran and when a search of the same indices first found that ID. If you first found it after the check, leave visibility at check time unconfirmed.
+
+- When both fields exist, subtract `@timestamp` from [`event.ingested`](https://www.elastic.co/docs/reference/ecs/ecs-event) to estimate time to the central store. This query covers searchable documents with event times in the past hour. The window excludes the instant exactly one hour ago and includes the current instant. Missing documents and documents without `event.ingested` are outside the denominator. Without the upper bound, a fast clock can put future events in the sample.
 
 ```sql
 FROM logs-*
-| WHERE @timestamp > NOW() - 1 hour AND event.ingested IS NOT NULL
+| WHERE @timestamp > NOW() - 1 hour AND @timestamp <= NOW() AND event.ingested IS NOT NULL
 | EVAL delay_s = DATE_DIFF("second", @timestamp, event.ingested)
 | STATS p50 = PERCENTILE(delay_s, 50), p99 = PERCENTILE(delay_s, 99), worst = MAX(delay_s) BY data_stream.dataset
 | SORT p99 DESC
