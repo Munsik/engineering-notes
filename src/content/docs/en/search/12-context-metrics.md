@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
 description: "The top manual may contain an access limit that the prompt omits. Score Elasticsearch rankings with six metrics and check which facts reach the model."
-translatedFrom: 9f4b10bbf3516ca92bcad95d4015e6fce344718f
+translatedFrom: e54b3265b713d4d204f84c9d9ba6cc62713b1e06
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
@@ -288,7 +288,10 @@ Read nDCG@5 from `details.commute.metric_score`. The fields in `metric_details` 
 | Coverage of relevant products among 20 candidates | `{"recall":{"k":20,"relevant_rating_threshold":2}}` |
 | Position of the first relevant product | `{"mean_reciprocal_rank":{"k":5,"relevant_rating_threshold":2}}` |
 
-- Check that `failures` is empty, then inspect `unrated_docs`. A `rating` of `null` means unjudged. Zero means a reviewer judged it irrelevant. Labeling only the old method's hits can penalize useful new results. Pool candidates across methods and hide their rank and origin for review.
+In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/530cff0decb4badb746a2f68e50df0e0f8773959/labs/editorial-103/missing-keys-and-ratings), we fixed the order of five hits and rated only the first four, giving them 3, 2, 1 and 0 points in that order. Both runs on Elasticsearch 9.6.0 Trial gave the same results. With `ignore_unlabeled` set to `false` as in the table, the unrated hit counts as irrelevant. Precision@5 is **2/5 = 0.40**. Setting it to `true` removes the unrated product from the denominator. Precision@5 rises to **2/4 = 0.50** even though the ranking is identical.
+
+- Check `failures` for errors first. In the product example, `details.commute.unrated_docs` lists the `_index` and `_id` of each unrated product. In the response, `rating: null` means unjudged. A zero means a reviewer judged the product irrelevant, so it counts in the denominator under either setting.
+- Rating only the old method’s hits can penalize useful products the new method finds. Pool both sets of candidates and hide their rank and origin while reviewers grade the unrated products. Compare both methods again with the same ratings and the same `ignore_unlabeled` setting.
 - Run each method separately with the same questions. Mixing methods in one request blends them into a single overall mean. Evaluating 20 candidates needs deeper judgments than evaluating five.
 - For RRF and reranking, save the ordered IDs from each [search request](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers). Copy the [lab’s sample.json](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics). Give each query a unique `id`. List distinct result IDs by rank in `order` and include missed relevant IDs in `grades`. For binary grades of 0 and 1, as in note 06, set the top-level `threshold` to 1. If you leave it at 2, the scorer stops with `No positive labels`. Set aside questions with no eligible answer and evaluate abstention separately. When chunk boundaries change, map both versions to source spans or required facts.
 

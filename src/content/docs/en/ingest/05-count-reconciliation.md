@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 9df8499399691e77e3a020be207bf622ab16084f
+translatedFrom: e54b3265b713d4d204f84c9d9ba6cc62713b1e06
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -86,6 +86,10 @@ FROM logs-lab.syslog-*
 | STATS received = COUNT(*), duplicated = SUM(CASE(copies > 1, 1, 0)), min_seq = MIN(labels.seq), max_seq = MAX(labels.seq)
 | EVAL expected = max_seq - min_seq + 1, missing = expected - received
 ```
+
+In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/530cff0decb4badb746a2f68e50df0e0f8773959/labs/editorial-103/missing-keys-and-ratings), we expected IDs 1 through 3 and indexed three documents. Two had IDs 1 and 3. The third had no sequence number. The first `STATS` puts documents without a sequence number in a group of their own. The second [`COUNT(*)`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count) counts that group too, so `missing = 0` even though ID 2 is unverified.
+
+First use [`WHERE labels.seq IS NULL`](https://www.elastic.co/docs/reference/query-languages/esql/commands/where) to find documents without a sequence number in the same run. For the count, insert `WHERE labels.seq IS NOT NULL` before the first `STATS`. In both runs on Elasticsearch 9.6.0 Trial, adding the filter changed `missing` from 0 to 1. Check the original message for its sequence number before reporting coverage or resending ID 2.
 
 In [two recorded runs on a single 9.6.0 trial node](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation), the test omitted 5,001–5,300 from 1–20,000 and indexed 12,001–12,050 twice. Both runs stored 19,750 documents with 19,700 distinct IDs, 50 repeated IDs and 300 missing IDs. `duplicated` counts IDs that repeat. Three copies of one ID add one to this count and two to the excess copy count.
 
