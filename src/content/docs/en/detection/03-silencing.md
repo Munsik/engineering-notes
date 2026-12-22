@@ -1,7 +1,7 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose the scope first, from one alert to an entire policy. Test whether an alert that starts during maintenance and stays active triggers a later notification."
-translatedFrom: 55ace696f0151353da0f17aea6f47b8286cfbc03
+translatedFrom: 42162f0f6ea9bfa4636bb4318099f18a69f0d527
 sidebar:
   label: 03. Pausing notifications
   order: 3
@@ -67,7 +67,7 @@ There were no `rep1` receipts at minutes 47–50. `delta` had already closed, an
 
 ### Acknowledge
 
-Neither policy sent anything for `alpha` from the ack at 08:38 until 08:41. `pst3` was due at minute 39 and skipped it. When I unacknowledged at 08:42:02, both policies sent in that minute's run. `pst3` did not restart its 3-minute count first; it sent the overdue notification right away. `.alert-actions` had 4 records of runs skipped because of the ack (minutes 38 to 41).
+Neither policy recorded a receipt for `alpha` from 08:38 through 08:41. The four ack suppressions in `.alert-actions` count one alert per evaluation. They do not tell us how many notifications each policy would have sent. After the acknowledgment was cleared at 08:42:02, both policies recorded receipts at minute 42. The last `pst3` receipt was at minute 35, and the notification at minute 39 was suppressed. The minute list cannot establish whether the receipt at minute 42 was a retry.
 
 The ack did not change the alert's episode. In `.rule-events`, `alpha` stayed the same alert from start to finish. An ack has no end time, so if nobody unacknowledges it, no notification goes out until the alert closes.
 
@@ -83,7 +83,7 @@ I snoozed `eps` from the Alerts page. The dialog offered Indefinitely, 1h, 8h, 2
 
 ![Snooze notifications dialog for a Universal Alerting alert. Custom is selected among Indefinitely, 1h, 8h, 24h and Custom, and under Duration 6 Minutes it says Alert will unsnooze on Dec 14, 2026 at 8:50 AM.](../../../../assets/detection/ua-alert-snooze.jpg)
 
-The `eps` snooze expired at 08:50:11.334. The summary counts seven `suppress` entries for snooze. The `pst3` receipt list jumps from minute 43 to 50, and `rep1` resumes at 51. Without individual action timestamps, we cannot say that the entire minute 50 run was suppressed or that delivery resumed immediately on expiry. Automatic expiry left no `unsnooze` entry.
+Adding six minutes to the recorded action time of 08:44:22 gives 08:50:22. The recorded `expiry` for `eps` was earlier, at 08:50:11.334. We lack the original request needed to explain the discrepancy. The summary counts seven `suppress` entries for snooze. The `pst3` receipt list jumps from minute 43 to 50, and `rep1` resumes at 51. Without individual action timestamps, we cannot say that the entire minute 50 run was suppressed or that delivery resumed immediately on expiry. Automatic expiry left no `unsnooze` entry.
 
 Record the start and expiration times alongside the receipts when checking the pause.
 
@@ -139,7 +139,7 @@ The scope is set separately for Classic (`alerting`) and Universal Alerting (`al
 
 ## Alerts that open and close inside a maintenance window
 
-In the first test, `gamma` was already open before the window started. To see what happens to an alert that opens inside a window, I created a second window at 09:22. It covered `zeta` and `theta` for 8 minutes from 09:25.
+The `gamma` alert was already open when maintenance began. In the second window, we compared alerts that opened during the eight minutes from 09:25 to 09:33 for `zeta` and `theta`.
 
 | Service | When the alert was open | Notifications received |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ All four active events for `zeta` were suppressed. Three policies sent a recover
 
 ### Stopping the recovery notification too
 
-At 14:27 I ran one rule over three services. All three alerts opened at 14:31 and closed at 14:36, inside the window (14:29 to 14:43). The window scope was as below. Only `notes96-mw2` also got a `group_hash` condition.
+The next test used 14:27 as its reference time and one rule for three services. All three alerts opened at 14:31 and closed at 14:36, inside the window (14:29 to 14:43). The window scope was as below. Only `notes96-mw2` also got a `group_hash` condition.
 
 ```json
 "alerting_v2": {"enabled": true, "query": {"kql": "data.service.name: \"notes96-mw1\" or data.service.name: \"notes96-mw2\" or group_hash: \"<group_hash of notes96-mw2>\""}}
@@ -164,7 +164,7 @@ At 14:27 I ran one rule over three services. All three alerts opened at 14:31 an
 | `notes96-mw2` | `data.service.name`, `group_hash` | All skipped | Skipped. Nothing arrived after the window ended either |
 | `notes96-out` | None | All sent | Sent |
 
-`.alert-actions` recorded six suppressions for `notes96-mw2` and five for `notes96-mw1`. Of those two, only `notes96-mw1` produced a recovery receipt at 14:36:25. No receipt for `notes96-mw2` appeared through 14:47. This single comparison varied both the service and its filter.
+`.alert-actions` recorded six suppressions for `notes96-mw2` and five for `notes96-mw1`. The workflow received recovery notifications at 14:36:25 for both `notes96-mw1`, which matched by name alone, and `notes96-out`, which was outside the scope. No receipt for `notes96-mw2` appeared through 14:47. This single comparison varied both the service and its filter.
 
 Read `group_hash` from `.rule-events` for the rule you plan to test. Replace the placeholder with the observed value. Check for the same value in other rules before expanding the filter to match on the hash alone.
 
@@ -238,7 +238,7 @@ POST _query
 | LIMIT 50"""}
 ```
 
-After both series were unsnoozed, the first query returned one row and the second returned none. But `MAX(expiry)` can outlive the latest snooze. Suppose you cancel a snooze ending at 13:00 and set another ending at noon. At 12:30 the maximum is still 13:00. This is a worked counterexample. Given the 50-row cap and possible gaps in history, verify the last action and its own expiry for each candidate. The ack count difference also cannot exclude closed alerts.
+After both series were unsnoozed, the first query returned one row and the second returned none. But `MAX(expiry)` can outlive the latest snooze. Given the 50-row cap and possible gaps in history, verify the last action and its own expiry for each candidate. The ack count difference also cannot exclude closed alerts.
 
 For policies, check every page of the list. This request fetches the first page.
 
@@ -249,6 +249,14 @@ GET kbn:/api/alerting/v2/action_policies?per_page=50
 Policies that had never been snoozed had a null `snoozed_until`, and `rep1` had `2026-12-14T08:51:00.000Z`. The value stayed there after the snooze lifted. A value does not mean the policy is paused now, so compare it with the current time.
 
 For maintenance windows, use `GET kbn:/api/maintenance_window/_find`. A one-off window had its `status` changed to `archived` after it ended. While a window was running, the Classic Alerts page showed a "One or more maintenance windows are running" banner.
+
+### When a new snooze ends earlier
+
+At 11:00 we set up three groups under one rule with snoozes ending at 13:00. We canceled them at 11:10. At 11:20 we set new snoozes ending at noon, 12:30 and 13:00 respectively. At 12:30 the second query still returned all three groups because the maximum expiry was still 13:00 in each history.
+
+Our handoff rule excludes the end time, so only the group snoozed until 13:00 should still be paused. Looking up the latest action for each rule and group and checking its own expiry gave that result twice. We ran ES|QL on synthetic histories at a fixed cutoff in Elasticsearch 9.6.0. We did not test notification delivery in Kibana here. If records are missing or the order of actions is unclear, verify the current state before signing off.
+
+[Inputs and responses for both runs](https://github.com/Munsik/engineering-notes/tree/c35de1f71f6539e941513ad238ddea80c027bb9e/labs/editorial-103/receipt-and-silence)
 
 <span id="does-omitting-scope-silence-every-notification"></span>
 
@@ -263,7 +271,7 @@ On December 18, 2026 we fed 5,000 ms samples for `west` and `east` to a one-minu
 
 Using action times from the UTC start inclusive to the end exclusive, calculate `suppress ÷ (fire + suppress)`. Exclude `notified` to avoid counting the same dispatch twice. Each run yielded 0/4 with scope omitted and 2/4 with V2 enabled, a difference of zero percentage points between runs of each configuration. The receiver stored group keys as `[object Object]`, so only receipt totals could be compared.
 
-For the two V2 windows the preceding evaluations were 5.12 and 5.05 seconds before the start. `fire` followed 5.28 and 5.39 seconds after the start. The first evaluations inside the windows came at +54.90 and +54.94 seconds. Both groups logged `suppress` at +63.97 and +63.94 seconds, respectively. The 50% figure uses action times. Different durations and evaluation offsets prevent isolating the effect of scope or recommending a lead time. Status polling started after the first unscoped window ended. Compare evaluations and receipts inside and outside the target group before applying the [Key takeaway](#key-takeaway).
+For the two V2 windows the preceding evaluations were 5.12 and 5.05 seconds before the start. `fire` followed 5.28 and 5.39 seconds after the start. The first evaluations inside the windows came at +54.90 and +54.94 seconds. Both groups logged `suppress` at +63.97 and +63.94 seconds, respectively. In each window, both receipt documents had an `executed_at` time six seconds after the start. The 50% figure counts two suppressions among four actions within the window. Both groups evaluated inside the window showed suppression. Different durations and evaluation offsets prevent isolating the effect of scope or recommending a lead time. Status polling started after the first unscoped window ended. Compare evaluations and receipts inside and outside the target group before applying the [Key takeaway](#key-takeaway).
 
 [Setup and calculations](https://github.com/Munsik/engineering-notes/tree/main/labs/ops-checks) · [alerts.py](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/alerts.py) · [windows.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/windows.json) · [explicit.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/explicit.json) · [window-status.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/window-status.json) · [alerts.json](https://github.com/Munsik/engineering-notes/blob/main/labs/ops-checks/results/alerts.json)
 

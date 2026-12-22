@@ -1,7 +1,7 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: 192702b2e0c41ec0ee50984d92bd747298cf2ef3
+translatedFrom: 42162f0f6ea9bfa4636bb4318099f18a69f0d527
 sidebar:
   label: 04. UDP syslog
   order: 4
@@ -16,7 +16,7 @@ The December 21, 2026 revision used the original counts to correct the differenc
 :::
 
 :::note[Scope]
-- The receiver runs Linux. As of December 21, 2026, [Custom UDP Logs 2.5.1](https://www.elastic.co/docs/reference/integrations/udp) is available with a Basic subscription and requires Kibana 9.4.0 or later. The tests below did not measure this package’s performance.
+- The receiver runs Linux. As of December 22, 2026, [Custom UDP Logs 2.5.1](https://www.elastic.co/docs/reference/integrations/udp) is available with a Basic subscription and requires Kibana 9.4.0 or later. The tests below did not measure this package’s performance.
 - The [receiver examples](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp) include relay and load balancing options. The local socket and Filebeat tests did not validate those options.
 - Two local runs compared paths and send rates on Elasticsearch 9.6.0, Filebeat 9.5.5 and Logstash 9.5.5.
 :::
@@ -203,9 +203,17 @@ This was a short burst. To size a buffer, repeat with a continuously reading rec
 
 <span id="how-many-ids-went-missing-on-each-path"></span>
 
+## Four sends and four stored documents
+
+The stored sequence numbers for one device and one run are 1, 2, 2 and 3. If the device successfully sent IDs 1 through 4, ID 4 is missing. The extra copy of ID 2 hides a 25% gap. If the device successfully sent only IDs 1 through 3, the very same records show 0% missing.
+
+In the first case, the missing share dropped to 0% when ID 4 arrived late. The extra copy remained. Both runs agreed. Record when you reconciled the IDs so the next operator can interpret the result. We grouped synthetic documents by sequence number in Elasticsearch 9.6.0 and compared them with sender records in Python. The next test covers actual UDP traffic.
+
+[Inputs and responses for both runs](https://github.com/Munsik/engineering-notes/tree/c35de1f71f6539e941513ad238ddea80c027bb9e/labs/editorial-103/receipt-and-silence)
+
 ## Missing IDs by delivery path
 
-We sent 256-byte UDP datagrams in groups of ten over a local bridge for eight seconds. Standalone Filebeat 9.5.5 used a 256 KiB read buffer and a 3,200-event memory queue with Logstash 9.5.5 and Elasticsearch 9.6.0. The missing fraction equals sends minus distinct indexed IDs, divided by sends. All 4,000 IDs arrived in each of the six trials at 500 events per second (EPS). In the second stop trial, [4,130 stored documents](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/replay/results/udp-2-stop-500.json) included 130 extra copies. Dividing sends by elapsed sender time and rounding gave 501 and 8,001 EPS at the two target rates.
+We sent 256-byte UDP datagrams in groups of ten over a local bridge for eight seconds. Standalone Filebeat 9.5.5 used a 256 KiB read buffer and a 3,200-event memory queue with Logstash 9.5.5 and Elasticsearch 9.6.0. The sender sent each ID once and reported no errors. Every stored ID appeared in the sender’s list, so we subtracted the number of distinct stored IDs from the number sent and divided by the number sent. All 4,000 IDs arrived in each of the six trials at 500 events per second (EPS). In the second stop trial, [4,130 stored documents](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/replay/results/udp-2-stop-500.json) included 130 extra copies. Dividing sends by elapsed sender time and rounding gave 501 and 8,001 EPS at the two target rates.
 
 | 8,000 EPS × 8 s | 1 | 2 |
 | --- | ---: | ---: |
@@ -213,7 +221,7 @@ We sent 256-byte UDP datagrams in groups of ten over a local bridge for eight se
 | Filebeat → LS × 2 → ES | 24.53% | 16.45% |
 | LS × 2 → 1 | 39.81% | 21.78% |
 
-At a target of 8,000 EPS with one Logstash instance stopped, 25,480 of 64,000 IDs were missing on the first run and 13,937 on the second. Using the original counts, the difference was (25,480 − 13,937) ÷ 64,000 × 100 = 18.0359375 percentage points, or 18.04 rounded to two decimal places. Sender errors and sampled `system_packet_drops` stayed at zero. This trial did not record drops on the receiving socket. How many of the missing IDs were lost at that socket remains unknown. The short runs on a shared VM cannot establish product capacity.
+At a target of 8,000 EPS with one Logstash instance stopped, 25,480 of 64,000 IDs were missing on the first run and 13,937 on the second. Using the original counts, the difference was (25,480 − 13,937) ÷ 64,000 × 100 = 18.0359375 percentage points, or 18.04 rounded to two decimal places. Sender errors and sampled `system_packet_drops` stayed at zero. This trial did not record drops on the receiving socket. All the missing IDs in the first run could have been lost at the receiving socket. The records also allow for losses elsewhere on the path. The short runs on a shared VM cannot establish product capacity.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results)
 
@@ -243,9 +251,11 @@ In a [separate socket test](https://github.com/Munsik/engineering-notes/tree/771
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If you have only receiver counts, report the end-to-end UDP loss rate as unknown.**
+**You can’t calculate the end-to-end UDP loss rate from receiver counts alone. If the sender records are missing, report the rate as unknown.**
 
-Have the ingest operator compare sent IDs with distinct stored IDs for the same interval. Record missing IDs and extra copies separately. In the second stop trial with socket instrumentation, the socket dropped 12,294 of 64,000 datagrams even though the input drop metric read zero. If socket drops and missing IDs differ, defer buffer changes and check each stage of the path. Even if they match, change only the buffer and repeat the test at the same load. Look for a consistent reduction in missing IDs before rolling out the change.
+Have the ingest operator compare the IDs of successful sends with the distinct IDs in storage for the same interval. The loss rate is the fraction of those sent IDs missing from storage. Count extra copies separately.
+
+In the second stop trial with socket monitoring, 12,294 of 64,000 sent IDs were missing. Every sample of the input drop metric was zero, yet the socket drop count rose by 12,294. If the missing count and the increase in socket drops differ, check each stage of the path first. Even if they match, change only the buffer and repeat the test at the same load. Roll out the change only if it consistently reduces the missing count.
 
 </aside>
 
