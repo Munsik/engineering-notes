@@ -42,3 +42,30 @@ C05·06·07·15·27·43·45·47에 기재한 근거를 채택했다. 일반 FROM
 [실행 순서에 따른 시간 검산](../../../labs/editorial-103/recheck_search.py)과 [출력](batch-search-recheck.txt)은 같은 기록을 다시 읽은 값이다. Lucene pushdown 절 발췌 시험에서 125,063건 일치 여부, profile을 켠 상태의 시간인지, 운영 서비스명의 대문자 존재에 한영 모두 Y·N·U로 답했다. 첫 한국어 설명의 동사에 바이트 토큰이 그대로 출력돼 응답을 보존했다. 답 기호가 맞아도 설명 품질까지 통과한 것으로 보지 않는다. 실제 독자는 참여하지 않았다. 320px와 1280px에서 한영 표의 끝열, 도입·결과의 두 링크와 언어 전환을 로컬 Chrome으로 검사했다. 초기 모바일 자동화는 메뉴 선택자를 찾지 못해 렌더링한 사이드바 버튼으로 고쳐 재검사했다. 이 글은 콘솔 예제와 저장소 실험을 제공한다. 대화형 실습 전체의 직접 진입·초기화 검증을 대신하지 않는다.
 
 보완표의 나머지 P는 미확인 상태다. 위의 질문과 반론은 기존 원고에 대한 사후 편집 기록이다. 기획 선행성, 효과를 뒷받침하는 문헌과 반대 근거, 자료별 권리와 메타데이터, 별도 반론 검토와 최종 독해 기록까지 일괄 승인하지 않는다.
+
+## 2026-12-22 · 28c81f2 이후 개정
+
+### 검색 03 개정 계획
+
+당직 검색 운영자가 오류율 패널의 식을 바꿀지 정한다. 빠른 요청이 같은 사건을 세는가? 서버 시계가 어긋난 행은 어느 구간에 들어가는가? 추출 실패가 늘었는데 p95가 낮아지면 개선인가? 검색 02는 매핑과 필터를 대조했다. 03은 시각과 유효 표본이 맞을 때만 비용을 대조하고 고정한 구간, ID, 전체와 유효 행을 남긴다. 다음 04의 한국어 분석, 실제 요청 실패율, 배포 용량은 범위 밖이다. 최근 15분의 시작·종료에 걸친 합성 반례로 시간 조건을 대조한다.
+
+### 검색 03 재심 · 2026-12-22
+
+- 한영 ‘서비스별 오류율’부터 담당 팀 예제까지 여섯 곳의 시작 조건에 종료 미만을 더했다. [NOW 설명과 예](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/date-time-functions/now)는 현재 시각과 하한을, [WHERE](https://www.elastic.co/docs/reference/query-languages/esql/commands/where)는 참인 행 선택을 설명한다. 종료 미만은 인접 구간 중복을 피하기 위한 이 글의 선택이다. 10시 15분 마감에 10시 16분 오류를 포함하면 과대 집계할 수 있다. 마감 뒤에 도착한 과거 로그는 고정 시각으로 재조회해야 한다. 실험 D의 4시간 표본과 과거 Console은 변경하지 않았다.
+- [COUNT 예제](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count)와 [PERCENTILE의 근사 계산](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/percentile)을 대조했다. 단일 duration 추출을 전제로 n 옆에 parsed를 실제 출력한다. 책임자가 p95 하락을 개선으로 보더라도 느린 요청만 변환에 실패할 수 있다. 엔지니어가 두 수가 같다고 반론해도 MATCH 앞에서 빠진 행과 잘못 읽은 숫자는 별도 대조해야 한다.
+- [D 원본](https://github.com/Munsik/engineering-notes/blob/28c81f2e8aa1178c677add6348b65c61a24268e6/labs/search/esql/results/exp_d.json) 두 회차의 auth는 125,099·7,589·15,078건이다. CASE와 집계별 WHERE는 각각 193/121ms, 111.5/84ms다. [G 원본](https://github.com/Munsik/engineering-notes/blob/28c81f2e8aa1178c677add6348b65c61a24268e6/labs/search/esql/results/exp_g.json)의 DISSECT와 GROK은 1,764/1,714.5ms, 1,891.5/2,141ms이고 각각 st 12,536건이다. 이 기록으로 예제의 처리 시간 추출값을 검증할 수 없다. ECH 29개 응답의 partial은 모두 false다. recheck_search.py로 1234567, 7654321, 3456712, 2176543 순서를 적용한 중앙값은 차례로 9, 496.5, 397, 735, 531.5, 1822, 153ms다. 새 시험으로 세지 않았다. 전체 링크의 의미, 추론 서비스별 구독 조건, 실제 독해, 운영 지연 개선은 보류한다.
+
+### 조정자 재심
+
+- V01 search/03-esql.md main 8261b4a와 PR 28c81f2의 출처·한영 문체·용어·보안 기준은 같고 PR은 49개에 독자 관련 다섯 항목을 더했다. #101·102와 대상 경로가 겹치지 않는다. 두 언어의 시리즈 색인과 해당 본문을 대조했다. 콘텐츠 CC BY 4.0과 코드 MIT, [제3자 권리](../../../LICENSE) 구분을 유지하고 공개 시점은 다시 본다.
+- V02 search/03-esql.md 당직 검색 운영자가 오류율 패널의 식을 바꿀지 정한다. 빠른 요청이 같은 사건을 세는가? 서버 시계가 어긋난 행은 어느 구간에 들어가는가? 추출 실패가 늘었는데 p95가 낮아지면 개선인가? 검색 02는 매핑과 필터를 대조했다. 03은 시각과 유효 표본이 맞을 때만 비용을 대조하고 고정한 구간, ID, 전체와 유효 행을 남긴다. 다음 04의 한국어 분석, 실제 요청 실패율, 배포 용량은 범위 밖이다. 최근 15분의 시작·종료에 걸친 합성 반례로 시간 조건을 대조한다.
+- V06 search/03-esql.md 자정과 899초만 포함해야 한다. 900초와 901초의 오류를 포함하면 복구 뒤에도 3/4다. 두 회차 모두 종료 미만을 적용해 1/2을 확인했다. 정상 행 재처리 전에는 같은 조건도 1/1이었다. [STATS](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by)의 집계별 WHERE는 분자에만 걸었다.
+- V10 search/03-esql.md 책임자가 빠른 응답을 택하기 전에 같은 구간의 ID와 표본을 대조한다. 엔지니어가 상한을 고정해도 늦게 복구한 행이 없으면 분모가 틀린다. COUNT와 PERCENTILE 예제는 변환 성공 수를 함께 보도록 바꿨다. 실제 요청 실패율과 처리 시간 개선은 보류했다. 절별 기호 4/6 일치.
+
+[새 시험의 계획과 두 원본](../../../labs/editorial-103/partial-results/README.ko.md) · [한국어](https://github.com/Munsik/engineering-notes/commit/00349a25df7308186394bc3f0830aa053d78cc74) · [영어](https://github.com/Munsik/engineering-notes/commit/14eec05307505ffac8e0b2d2df930fe276b7a30b) · [모델 응답](coverage34-search-reader.jsonl). 세 번째 질문은 알 수 있는지 물어 N과 U를 구별하기 어렵다. 처음 정한 U로 집계하고 오독 여부는 보류했다. 실제 독자와 운영 효과는 미확인이다.
+
+2026-12-22 [릴리스 노트](https://www.elastic.co/docs/release-notes/elasticsearch)와 [자체 구축](https://www.elastic.co/subscriptions)·[Hosted](https://www.elastic.co/subscriptions/cloud)를 대조했다. 새 노드는 9.6.0 Trial이다. 기본 ES|QL과 Logstash 행은 양쪽 네 등급에 표시된다. 추론, 중앙 관리와 필터별 구독은 별도다. 전체 문장별 의미와 버전별 예외는 미결이다.
+
+[첫 시험](coverage34-search-initial-reader.jsonl)과 같은 입력을 다시 물어 두 번 모두 4/6이었다. 한영 모두 관측 단위는 설명했지만 실제 요청 수를 알 수 있는지 묻는 질문에 N을 골랐다. 두 응답을 독립 독자 수로 합산하지 않는다. 기본 언어와 달리 CHANGE_POINT와 CATEGORIZE에는 각 문서의 Platinum 조건이 있다.
+
+Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, 언어 전환과 핵심 판단 직접 진입을 확인했다. 본문 이미지가 표시됐고 문서 가로 넘침이 없었다. 390px에서도 요점을 읽었다. 이 원고에는 예측·초기화 버튼을 누르는 실습이 없다. 별도 실습 및 실제 초독자 확인으로 확대하지 않는다.

@@ -6,51 +6,52 @@ source_id	method	digest	detail	url
 1339	github-blob	f7ef0cf87af8f1fa2b0ef20402543f3e628b4f90	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_h.json
 1340	github-blob	147b92f37cbab5e6f0d849248832cd280177759a	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql.console
 1015	github-tree	7b2bc245f1745d5dadaff9d871fdc0db81e59fc9	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96
-477	sha256	9f3a805849dc85a019a6ec762438d19908827776333a8f351eb0c28526ec5065	309 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-commands
+477	sha256	2eb078a31eed8dae55c4d90e447eb07fe9906e59cae8dd508dd5e0369346a12a	309 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-commands
 511	sha256	9079941aba97085b7a92f2cb02290e556eed24ab67d6e3beac0fee854902a792	14413 characters	https://www.elastic.co/docs/solutions/search/esql-for-search
-476	sha256	75448ed0a8fa67566294b6664c0b9d726ca8ede7d970b8adabc6554e6d0db231	19053 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/ts
-1341	sha256	993758293984cd8ad71aa9c380d151e626c24989aac9578067e4c4a9df17fe5f	28146 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/promql
-1342	sha256	50dcb9722919bcae61dd096c2951a5db6f6d258d81e08d1d50971a281653be8c	6146 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/inlinestats-by
-474	sha256	cde71efbde7bd6e968df7d941001415f11ae036da9166f0747358dad458f08df	5278 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/lookup-join
-1343	sha256	1fd85d7cbaa905ca614f2691d7d3058a7e799cf9e57048e1e5e583cd3f0ad95c	4041 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/fork
-1344	sha256	82b5df657d8e5fd53fca112336ad1a5dd73e7e141cde0c043d10843c56dd7aa1	8816 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/fuse
-1345	sha256	ae1ca46e9eff3fdb2d73a0df9029f57b068cb4d794bd4c4556bd861238bc8aaf	6980 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/rerank
-1346	sha256	5b6c6f1cc27a36be8887c25eaa0d3f7d0328cd1a8cd20e4cbf0352d1ae0cffa5	5486 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/completion
-1347	sha256	3a92383a7b612fc9320bd4af5bc745711cc45d4aa5649d7ac328d1422584fecc	422 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/sample
-1348	sha256	f7d347d7a95b249851eb2cc8a89652e926c7d4b2466b4e3140a3c06ce02efad4	4974 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/change-point
-1349	sha256	0647e528701a395e442d7af7ae0da263e03070b120f97fd0809ebd4d615313e5	2502 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/grouping-functions/categorize
-566	sha256	639257f43017ce49b05ad96bf3b9495632e6898cffdf99fc002ef09defc58d65	34525 characters	https://www.elastic.co/subscriptions
-567	sha256	8898c1b1b34a6efab7c25da1f02cf853a9d23f162f2f52ba2a8890a3d45b3688	34237 characters	https://www.elastic.co/subscriptions/cloud
-478	sha256	839fb955de42e2b5aa766d91d43512c504097c2125cfe5f54cb8c25f43582e0c	14480 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-functions-operators
-1350	sha256	42c47cbf63cd20c54a7a40f09a2c1f32519718f31f7a0d5ecba27c301981c66c	2316 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/date-time-functions/trange
+476	sha256	1fabb9ea980ef5a43fe908a465c8e84657d9b1a81075dc129620dd3d07c20493	19069 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/ts
+1341	sha256	e5dd4d3065cc0c08414c41f6b610f77273ff0640a2bcbd1f25008db0a198ef98	28146 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/promql
+1342	sha256	ce949df29d596ffc219952fa268637b08008d9e62498200ede6fe24f276dddf5	6146 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/inlinestats-by
+474	sha256	644b1f3cc2584d4025739512858f4611df1a9ff1b6a99716cf2dedc472671d95	5278 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/lookup-join
+1343	sha256	bb60a8f5da5ea5681c6be9e6fcdcbf241797ba1eaa4417240ddc8c5903206512	4041 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/fork
+1344	sha256	772ee645d58712289c152d432606b6018beaa3025205573eee2e0ec87865b77d	8816 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/fuse
+1345	sha256	153184a0e51d1524a23579b9c65c25078c830e62666012b16b17113799834e9d	6980 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/rerank
+1346	sha256	5c3e1b274ceba7886a8aa5debec108c8c048a9256697204e4b9a5efb82738398	5486 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/completion
+1347	sha256	ab44f44e0ab334d24ddace9982029a516e4ff9f8714b07a72f43a208f6768617	422 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/sample
+1348	sha256	6345a94831b49b49909988b97d66c26cd422e895cf643ad6be7c3b6022b0bead	4974 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/change-point
+1349	sha256	564367eb4baa6e42d235d89a8b708e1e4a53645fce1988956b47a7508a4178e8	2502 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/grouping-functions/categorize
+566	sha256	9d61bfec7b5fe2451019d6228c8b10389bc98390abb1446ff865285d648c0ffe	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
+478	sha256	770605ada4ffd9d19568a66cc2e0bb910bb6b9023c3b61839109d2f9627740b9	14480 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-functions-operators
+1350	sha256	79ac7d60477176bb98f218b59510f6a232373127f571dea7f4cb03a1a9af1aea	2316 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/date-time-functions/trange
 970	github-tree	6de60babdc392a47f63b9a9923aa3a70fc9a490b	467ce033e1b897274413319211a114fd6ede762d	https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries
-482	sha256	5b43491370e8145bb1f3b050d366ace31b2f1d82208c5233a652ea1fefd2e7a0	4106 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count
-480	sha256	6ff4541f12d8061935427f269efa90a92532368735d0d12c8b3e5b1a57da3452	25104 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance
+482	sha256	06039c3cd36d77c359abb90f03c3143ce7374c71c8ab0abf10b6354d23065118	4106 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count
+480	sha256	49eb83a91298af42e3f3f7190ccfcb3000485c81a06ba37943968e1324985af7	25104 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance
 1351	github-blob	648716870d9e5b7c790fe7055108243afe0d1b38	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_f.json
-487	sha256	15012d90340bb6de96857944f7083502ab62da7d8fc9960c12647aa59228d254	28113 characters	https://www.elastic.co/docs/reference/query-languages/esql/limitations
-481	sha256	18ff29a7f3605b3790d3dad634930d0e838c26b4e5ac6df58e28d5736f9343cb	15253 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search
+487	sha256	ae189e937b0ecd5d5a9080a16cddd432b22a30f38b62378d9c036e16ab1e1f57	28113 characters	https://www.elastic.co/docs/reference/query-languages/esql/limitations
+481	sha256	b9dd93383899d5115f81ec95129e24367a10d77cb3570acaf46039401494a392	15253 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search
 884	github-blob	ff0c7274db92dd6b146eecaafa40b67a1c46313e	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-runtime.json
-1328	sha256	ca9b2c8270922fd4bd24cc967242f6a48c423aad8c73bddc9b5cd5b5f2f43306	24649 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-rest
+1328	sha256	f004849176afd8d2cba5088d44b3736882489198a88fe64d08a0cd647500bcc4	25087 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-rest
 1352	sha256	184b5fe6477073e4982b9bc7c91e0c0e86cfcccd6b08e6a2f481ab357342cf1c	6620 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query
 936	github-blob	d37abf2b42e02432b10fb9bbc66f2de480952201	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql-runtime-search-96.console
-485	sha256	2d0c12af987c47cdd8bb7d9606e9cb234104abc36a32db75eba97914c8d472f7	540 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/score
+485	sha256	8ab835cefc40a6d14649a7b32daa959af3d578db724da16d047f959d066d7821	540 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/score
 1353	github-blob	e421e113eed6eeb5ab8be5be54e0bda349f4d337	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_a.json
-397	sha256	456434d6c2998d4a2e0b81eaf37391c9ae41434dc8c8184632f7b47bc62903a2	1715 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text
+397	sha256	338dc58f2aa169e918301071f9f4d09eebc6418ea1c5578f0136489af571017b	1715 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text
 1354	github-blob	926ec69be8ecfd83e5f06c80f5b6bef42a897370	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_b.json
-392	sha256	b91899f8461bea85e845885a5cf125ceed880bda40d754d8159b9ff9a4e422e1	14561 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword
+392	sha256	26924e033fb2bbb20cc5252bf23b9abc685e82d36f4119f6fef826d72cca8a02	14561 characters	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword
 1355	github-blob	db03a6597dd5a868492e75ec10c7104c7ac8039d	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_c.json
-473	sha256	53bc53a78e602834f413f93ac2e4389a87e3b3c2083e7c451a7fa61adffdc1cf	4573 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/limit
+473	sha256	0dcc720da1722bebbe9b5c6b93ed6d2bb42e3ebc0a8cb6db622c0ead8265d6ab	4573 characters	https://www.elastic.co/docs/reference/query-languages/esql/commands/limit
 605	github-blob	347d8352eb18cfc1ab7c01583da15a377c5c330f	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.ko.md
 606	github-blob	722694bef923050245354f510a794937e08614d9	13c63002f80f364fa4bc7b86290696b5eff3948b	https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.md
 939	github-blob	5d93573b42e27f89e7c01f7c72910f06f76400f9	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_d.json
 976	github-tree	bc06df5a18de0bf36d2b6d7b7bedf8c567dc5591	7a268fe8be8a352391ad1cf95bbfe08c18ed358a	https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation
 940	github-blob	90f19c224459e8e21147c7a319c13829fdc97f1d	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_g.json
 1356	github-blob	2d182105d9c1bce593a6f63834656773fba78b53	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_e.json
-353	sha256	8d251f8b5d2db8027356114afadced6a3dc5c80d2d310004812c5b0a2cca23f3	26050 characters	https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation
-1357	sha256	22a1a1d66dce546a18b8596cfc95ffed066a4c9286b57d929b32c89fe7cb9222	3546 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache
-1358	sha256	c810ab3aec3324c5fcb4014791d3586599e834814b1e6aa272e9431fa44274d3	8997 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-query-approximation
-1359	sha256	24a57ce83b774c3d7681fd6df75ca234123d6c6fcc3332cde4ec29cf6816d78d	3734 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/percentile
+353	sha256	994a06be1e9466cef0cf9bb7c4b620bddbcba19e885ab10233bdcab1add1f6b2	26050 characters	https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-terms-aggregation
+1357	sha256	227b7528f8e4b58cd4cceb8f29f75d91ca755c2c39d58960e2ad3e2a6930baa0	3546 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache
+1358	sha256	b809492c8ab6dba370a564c2453cf5ead6eacb050468aae2fc99b5a328a72bda	8997 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-query-approximation
+1613	github-tree	544dfe9e8f99c8a118c39fae8c3dd1f89b78bb27	7d1aadec8d643ef0941cca76a15b4ff3a19f7264	https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results
+1359	sha256	9eb3b1995ec0a596cf0dc5222d8cc8e89dac278bba7fbb0a2b421b8afc70b158	3734 characters	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/percentile
 190	sha256	0918a0b360a5946d24eaf7d4bb9fe74e9e958bb6a8dded7f0e7f304b40ddf8e7	5106 characters	https://www.elastic.co/docs/deploy-manage/monitor/query-activity
 189	sha256	99507714809a4a114cba75dda49c349063a3336383bcd66125f3ddf46392867e	20534 characters	https://www.elastic.co/docs/deploy-manage/monitor/logging-configuration/query-logs
-1360	sha256	9daadf5675b807198d14d4e85edebc50135dce1c3bd51e2d0c5110eec3d5af78	5254 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-query-log
+1360	sha256	5f643296e382f650bfa2cd8c913152b8a032ce614564777cb193b161152a7b0d	5254 characters	https://www.elastic.co/docs/reference/query-languages/esql/esql-query-log
 210	sha256	21b5defab666bac0ca7a8430e7ec0927494d84b690894853aecceb888f315f26	23527 characters	https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed

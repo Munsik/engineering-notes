@@ -3,7 +3,6 @@ change/06-dashboards-as-code.md	fa8947978f57c0450f44a0cd9ed43e00dcbe9bc37168a08d
 change/07-cluster-config.md	e2986dc3fdb9aa64d455ad1ccc77c2752ae594849b18a8feac51036879fc7a35	ed7415c2af0f61520e74181df1e03921afd79e36c0ccc86570271c367bb81715	project-v1-sample.md	P	P	P	P	P	P	P	P	P	P	P
 change/09-security-advisory.md	a3e7e41e6f3ad872b7b716ece0410192d68b90fde740dd86f512311aff8afc84	61eded1f8dcd0c961f4edfeef176c3dd35b0f4049d8bf33a79b966be36de63d2	project-v1-sample.md	P	P	P	P	P	E	P	P	P	P	P
 ingest/05-count-reconciliation.md	2c186fded3f0425abbed7ed81a8e0596b79a2d18daa89bc1cdab4278e0142542	6ec2db728dc42d47db419ad549ddf0c2f10f62045f7c7861c5d6b3834beb0a3e	batch-ledger-review.md	P	E	E	P	P	E	P	P	P	E	P
-search/03-esql.md	d71f193cddbb29624d620aa801a9ac0e473a691717dbc123900f72004cb6821e	5c4d100a3cef60e6fe76ef89941e3e3c9243afac3de4e93ac63e065b3348087c	batch-search-review.md	P	P	E	P	P	P	P	P	P	P	P
 detection/03-silencing.md	be2a2b2976bcd3e0086507fd15e648536bb6ba694f237685787b20adb52d50e2	a6a5916c1e35daefbee15f96931e7daa80176f0d459046eeda72f289c76cbfc5	batch-detection-review.md	P	E	E	P	P	E	P	P	P	E	P
 data/04-shards-and-bulk.md	e5c96281c712f50a2c2e63ac9732206169e1fb5fc9b835c2aa1f0de5428bbb50	3bc9cccbdb0088307def9fb2f82ccb083d17936d5e0cb00ebbde3d7ccc31594a	batch-bulk-review.md	P	E	P	P	P	E	P	P	P	E	P
 ingest/03-no-gap-ingest.md	bcda19ebc804daa605d429d5ee75c1d7eaf6cb149187db5b672122869ddb1051	ded115be0bbf2848295aeb6abb43d5c3ce2b5ebbd4a40cc0e2ecfa9410f5ea99	batch-delivery-review.md	P	E	E	P	P	E	P	P	P	E	P
@@ -16,7 +15,6 @@ search/11-agent-traces.md	7d19717f48e63875ad9dc28a6d24cf6744e1c7874622ea15f167a9
 detection/02-universal-alerting.md	78aaed1b694d8fe7968c36b4482c6ce2bcac8305a8d9a50f1570a99ab7a41d91	30f5b4318c0b815673001bd61e3df4d80fd41859051c62e128a1e0563e790d35	batch-universal-review.md	P	E	E	P	P	E	P	P	P	E	P
 search/12-context-metrics.md	a3db6d599433e570ed2dd5301852b2a1f0fce55c785b3e23bfd366ece1b9efd2	b9b10944e684a75743b946b60808158fbab72c7db8e3ce6fcf9d1c98e57c07c6	batch-metric-review.md	P	E	E	P	P	E	P	P	P	E	P
 ml/anomaly-detection/11-many-jobs.md	a15cf146958c1cbc3299f90933a0f15a46eb9963651c3b655928fd579fcf8d83	5ec795ebb9640b362bd85e909d55e5b5b250c44cb3b6bd24865631e136619dd7	batch-capacity-review.md	P	E	E	P	P	E	P	P	P	E	P
-ingest/02-where-to-parse.md	233f4d95976a2119399606a40d9b45c8e619998a5763b6d945011bcfd5c56438	a075192e45416a0229389f14340f249a35955b1c46822fe9e6ad0e6f23436c2e	batch-parse-review.md	E	E	E	P	P	E	P	P	E	E	P
 search/07-context-assembly.md	8925ba79b57c8ab957a1ec3b3a5f3658e346cbfd78c68a6d119a5150d1de740a	2785e5d79137641b391735ed46891ccc7ce1045117b008c3b351b19a0a53cf85	batch-context-review.md	E	E	P	P	P	E	P	P	P	E	P
 data/07-time-series.md	3c8b60588a740d64b29ccd39aba673f8ccf14ce40d7ea2ac654e8f901683d73e	11e3ffcea81f5b3e53153ba23418094e51716a7b89b3aeb6edc0d69f7168cde5	batch-gauges-review.md	E	E	P	P	P	E	P	P	P	E	P
 ml/anomaly-detection/04-reading-results.md	a76e28c9f6ac00e0764712886d7be973eb85be458ad255ed909748d7d67293ba	05642b9970c6f3ba718dfba4fb23a97238de10dcce1c9756851c79e9b1d9450c	batch-rescore-review.md	E	E	E	P	P	E	P	P	P	E	P
@@ -40,3 +38,5 @@ ml/anomaly-detection/10-operating-loop.md	27d26e053b16720761072decd600337c59dd05
 search/08-model-dependency.md	ce39ec0d2f7aeb7c6e6075ca5ddb5f678d1716f6f27a18c494f053316301ad9c	e7d2ff539575c6e65ad1fe269fa131134f978b38ed40c8b3588c6cb3f75942c5	batch-modelrank-review.md	E	E	E	P	P	E	P	P	P	E	P
 ingest/06-flow-dashboard.md	fe61858e5a62c1a0eaaef919a5924b9d30ad65179a1c6f67720cd4829d6f0469	207f11bf3b9c061f4ce7fc53c736a3a22bc39fca92eda9a898984a36a298d1db	batch-flow-review.md	E	E	E	P	P	E	P	P	P	E	P
 ml/anomaly-detection/01-job-design.md	a576ab8c544d3440bb8804da30824b64ba2ca46bfe909ba1d8c57361b2543563	d43d064408656d5bfaf576b58ea0b102d36f751dcbd4a828cb389eabea270d21	batch-forecast-review.md	E	E	E	P	P	E	P	P	P	E	P
+ingest/02-where-to-parse.md	840abc6af7ba146d94769a507f61f3ca3fb6f2b4788cf91e962fb14c2b53fa16	239995b1bd3fbaff8f5dfa5e18279bbc2fc71f150724fa23d7d953d6803bf101	batch-parse-review.md	E	E	E	P	P	E	P	P	E	E	P
+search/03-esql.md	af19af535d15f638a7abce3b27ac979b6e3ccb74864b17d0a105be12187348e4	e3537ff0b5a1c654742856263ccd37f7eebf4a1937d600b38b5aeefb42d802c1	batch-search-review.md	E	E	E	P	P	E	P	P	P	E	P

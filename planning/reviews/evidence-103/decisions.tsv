@@ -417,3 +417,6 @@ search/08-model-dependency.md	C45	E	batch-modelrank-review.md · ECH 요약의 �
 ingest/06-flow-dashboard.md	C08	P	batch-flow-review.md · 버전별 전체 확인 목록은 미결이다.
 ml/anomaly-detection/01-job-design.md	C08	P	batch-forecast-review.md · 버전별 전체 확인 목록은 미결이다.
 ml/anomaly-detection/01-job-design.md	C45	E	batch-forecast-review.md · 설명용 다운로드 가정, 공식 기본값과 마법사 경계, ECH 급증 표본과 Web logs의 합계, 별도 Trial의 필요 시각을 재검산했다. 과거 합계의 내역은 미확인으로 한정했다.
+ingest/02-where-to-parse.md	C13	P	batch-parse-review.md · 과거 응답과 항목별 변환 전후 값은 미확인이다.
+ingest/02-where-to-parse.md	C45	E	batch-parse-review.md · 과거 화면 120·35와 문서의 201, 재처리 요약 60/60과 270/300, 새 네 항목과 상태 코드, 버전·설정값·예시를 분리하고 출처를 대조했다.
+search/03-esql.md	C08	P	batch-search-review.md · 추론 서비스별 조건과 과거 비교의 전체 확인 목록은 미결이다.

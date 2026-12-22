@@ -45,3 +45,31 @@ Kibana 9.6.0의 [단건 L936](https://github.com/elastic/kibana/blob/7cd2c77d4e3
 [첫 응답](batch-parse-first.jsonl), [재심 자유 응답](../../../labs/editorial-103/reader/after.jsonl), [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl), [설명](../../../labs/editorial-103/reader/transfer/explain.jsonl)은 모델 대리 시험이다. [별도 발췌](section-questions.tsv)의 [결과](batch-parse-reader.jsonl)는 6문항의 기호가 일치했다. 해시가 같은 문항은 재사용했다. 수집 02 영문에서 비율 옆에 한글과 동일하게 분자와 분모를 명시한 뒤 [d338bf4](https://github.com/Munsik/engineering-notes/commit/d338bf4fb7f09910507eff2360689010088aac01) 변경된 영어 세 문항만 다시 실행했다. 실제 초독자 시험은 미확인이다.
 
 첫 빌드에서 수집 02 한국어 320px의 결과 링크 검사에 실패했다. 두 편 네 원고를 확인해 결과 링크를 추가했다. 이어서 한영 숫자 대조에서 영문의 270/300 표기가 빠진 것을 발견해 고쳤다. 재빌드 후 320px와 1280px에서 한영 진입, 표 마지막 열, 두 판단 링크와 언어 전환을 확인했다. 자체 대화형 실습은 없다. Console 예시와 외부 인용의 전수 확인, 공개 시점의 권리와 실사이트는 미확인이다. V02·03·06·10의 개정 근거만 확인하고 최종 승인은 보류한다.
+
+## 2026-12-22 · 28c81f2 이후 개정
+
+## 수집 02 개정 계획 · 28c81f2
+당직 수집 엔지니어가 01의 전송 경로를 고른 뒤 실패한 문서를 다시 넣을지 정한다. 요청 실패와 개별 문서 실패는 같은가? 실패 저장소에 60건이 남았다면 다시 넣을까? 05의 ID별 건수 대조보다 앞서 문서별 응답과 필수 필드 복구를 기록한다. 같은 상태 코드라도 실패 단계가 다르면 조치가 달라진다. 보관 응답으로 과거 화면의 모든 수치와 실제 통지, 처리 성능을 예측하지 않는다.
+
+## 2026-12-22 재심
+- [화면](../../../src/assets/ingest/ingest-streams-data-quality.jpg)에서 최근 24시간 실패 120건과 labels.seq 제외 35건을 직접 대조했다. 이 화면의 요청별 원본을 찾지 못해 전송값과 상태를 단정하지 않는다. [Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)의 bulk 예시에서 201은 두 경로 모두에 나오므로 used를 따로 확인한다. [Retry policy](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch)는 전송 실패와 개별 400·404·409를 구별한다. [필터 라이선스와 버전](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-elastic_integration)에서 Enterprise 활성 상태와 9.2 추가 필드를 확인했다.
+- [재처리 지침](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store-recipes)은 색인 실패에서 이미 실행한 처리를 건너뛴다. [9.5.5](../../../labs/ingest/failure-remediation/results/remediation.json), [9.6.0 첫째](../../../labs/replay/results/failure1.json)와 [둘째](../../../labs/replay/results/failure2.json)의 모의 응답에 restore와 default가 차례로 나온다. 세 요약 모두 60/60 생성, 충돌 0, 실패 목록 비어 있음, 300건 중 사용자 필드 270건이다. 모든 값이 불변이었다는 주장을 거뒀다. 새 실행이 아니며 개별 값의 정확성과 재처리 비용은 보류한다.
+- [기본 7일](https://www.elastic.co/docs/reference/fleet/roll-back-integration), [DLQ 1024mb](https://www.elastic.co/docs/reference/logstash/dead-letter-queues), [logsdb keyword 8191](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword), [9.5.0 폐기 예정](https://www.elastic.co/docs/reference/beats/filebeat/elasticsearch-output)을 대조했다. 9시간은 서울 시각의 예다. C45 최종 판단은 아래 조정자 재심에 남긴다.
+
+### 조정자 재심
+
+- V01 ingest/02-where-to-parse.md main 8261b4a와 PR 28c81f2의 출처·한영 문체·용어·보안 기준은 같고 PR은 49개에 독자 관련 다섯 항목을 더했다. #101·102와 대상 경로가 겹치지 않는다. 두 언어의 시리즈 색인과 해당 본문을 대조했다. 콘텐츠 CC BY 4.0과 코드 MIT, [제3자 권리](../../../LICENSE) 구분을 유지하고 공개 시점은 다시 본다.
+- V02 ingest/02-where-to-parse.md 당직 수집 엔지니어가 01의 전송 경로를 고른 뒤 실패한 문서를 다시 넣을지 정한다. 요청 실패와 개별 문서 실패는 같은가? 실패 저장소에 60건이 남았다면 다시 넣을까? 05의 ID별 건수 대조보다 앞서 문서별 응답과 필수 필드 복구를 기록한다. 같은 상태 코드라도 실패 단계가 다르면 조치가 달라진다. 보관 응답으로 과거 화면의 모든 수치와 실제 통지, 처리 성능을 예측하지 않는다.
+- V06 ingest/02-where-to-parse.md 실제 200 응답에서 실패한 ID 1을 정수로 수정하자 네 ID와 네 정수가 모두 일치했다. 두 회차 차이는 0건이다. 데이터 스트림으로의 복구는 별도다.
+- V10 ingest/02-where-to-parse.md 책임자가 요청 성공으로 끝내면 400을 놓친다. 엔지니어가 201만 보더라도 실패 저장소로 들어간 항목을 구분할 수 없다. [Bulk 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)의 items와 실패 저장소 사용 여부, 원문 필수 값 대조까지 요구했다. 과거 화면의 응답은 복원하지 않았다. 절별 기호 5/6 일치.
+- C45 확인. 위 원본 외에 필터의 Java 21과 9.2 제약, Fleet @custom 8.4와 8.12, Streams 9.2, failure store 9.1과 logs 기본 9.2, Filebeat 9.0~9.4 및 9.5, 요청 413과 항목 400·404·409를 [출처표](batch-parse-sources.tsv) 각 문서로 대조했다. 롤백 가능 기간과 구독 등급을 구분한다.
+
+[새 시험의 계획과 두 원본](../../../labs/editorial-103/partial-results/README.ko.md) · [한국어](https://github.com/Munsik/engineering-notes/commit/00349a25df7308186394bc3f0830aa053d78cc74) · [영어](https://github.com/Munsik/engineering-notes/commit/14eec05307505ffac8e0b2d2df930fe276b7a30b) · [모델 응답](coverage34-parse-reader.jsonl). 세 번째 질문은 알 수 있는지 물어 N과 U를 구별하기 어렵다. 처음 정한 U로 집계하고 오독 여부는 보류했다. 실제 독자와 운영 효과는 미확인이다.
+
+2026-12-22 [릴리스 노트](https://www.elastic.co/docs/release-notes/elasticsearch)와 [자체 구축](https://www.elastic.co/subscriptions)·[Hosted](https://www.elastic.co/subscriptions/cloud)를 대조했다. 새 노드는 9.6.0 Trial이다. 기본 ES|QL과 Logstash 행은 양쪽 네 등급에 표시된다. 추론, 중앙 관리와 필터별 구독은 별도다. 전체 문장별 의미와 버전별 예외는 미결이다.
+
+#### 수치 검사 후 재심
+
+첫 검사에서 한국어 ID 뒤의 조사 ‘만’을 만 단위로 읽어 영어에 없는 10000이 생겼다. [한국어](https://github.com/Munsik/engineering-notes/commit/76268af97ac86147dd5d0c76a58b2b54641b2599)에서 ‘ID가 1인 항목만’으로 풀었다. [영어](https://github.com/Munsik/engineering-notes/commit/13a973d67b2bba7ea7321ac408559b96b3a99fa8)도 270/300이 과거 재처리 결과임을 바로 알 수 있게 두 문단을 붙였다. 검사식은 유지했고 한영 각 25편의 수치 검사를 통과했다. [첫 시험](coverage34-parse-initial-reader.jsonl)과 수정 후 대리 시험에서 각각 5/6 일치했다. 동일한 영문 질문이 쟁점이다.
+
+Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, 언어 전환과 핵심 판단 직접 진입을 확인했다. 본문 이미지가 표시됐고 문서 가로 넘침이 없었다. 390px에서도 요점을 읽었다. 이 원고에는 예측·초기화 버튼을 누르는 실습이 없다. 별도 실습 및 실제 초독자 확인으로 확대하지 않는다.
