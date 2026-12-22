@@ -428,7 +428,7 @@ Fleet Server가 멈춰도 Agent의 데이터 전송은 계속됩니다. 정책 �
 
 송신자가 순번을 다시 쓸 수 있다면 실행 구분값도 ID에 넣으세요. 재시도할 때는 원래 실행 구분값을 유지해야 합니다. 이 비교는 수집기를 거치지 않아 앞선 중지 시험의 중복 원인은 알 수 없습니다.
 
-[데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams)에서는 쓰기 인덱스도 확인하세요. [자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/07f4f57c2e2744aea50cc2f1294e35722654b701/labs/editorial-103/visibility-and-rollover) 한 사건을 `a-42`로 저장하고 같은 내용을 다시 보냈습니다. [Bulk의 `create` 항목](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)은 처음에 201, 재시도에서 409였습니다. 롤오버로 쓰기 인덱스를 바꾼 뒤 다시 보내자 201이었고, 서로 다른 인덱스에 한 건씩 남았습니다. 409만으로는 기존 내용이 같은지 알 수 없습니다. 수집 담당자는 응답의 인덱스 이름과 ID를 남기고, 스트림 전체에서 찾은 각 사본을 송신 원본과 대조하세요.
+[데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams)에서는 쓰기 인덱스도 확인하세요. [자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/07f4f57c2e2744aea50cc2f1294e35722654b701/labs/editorial-103/visibility-and-rollover) 한 사건을 `a-42`로 저장하고 같은 내용을 다시 보냈습니다. [Bulk의 `create` 항목](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)은 처음에 201, 재시도에서 409였습니다. 롤오버로 쓰기 인덱스를 바꾼 뒤 다시 보내자 201이었고, 서로 다른 인덱스에 한 건씩 남았습니다. 항목의 상태 코드가 409여도 기존 문서와 내용이 같은지는 알 수 없습니다. 수집 담당자는 응답의 인덱스 이름과 ID를 남기고, 스트림 전체에서 찾은 각 사본을 송신 원본과 대조하세요.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results) · [핵심 판단](#key-takeaway)
 
