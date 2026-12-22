@@ -1,7 +1,7 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "Start with a small group. Verify agent health and event flow before expanding a rollout, and test connectivity during a Fleet Server outage."
-translatedFrom: da22bbc7f203e52a4b9a6dc21c16995be9f679e9
+translatedFrom: 5367b284f230797963700dac9147b11f55e6e790
 sidebar:
   label: 08. Fleet at scale
   order: 8
@@ -20,7 +20,7 @@ Fleet reports a healthy Agent after a policy change, yet the latest log from its
 
 ## Fleet structure: policies, revisions, check-in
 
-- Agents check in to Fleet Server with HTTP long-polling. The request stays open until a configuration change or action comes up, or until 5 minutes pass, and then Agent requests again ([Agent health status](https://www.elastic.co/docs/reference/fleet/agent-health-status)).
+- Agents check in to Fleet Server with HTTP long-polling. By default, if there’s no configuration change or action to deliver, the agent checks in again after 5 minutes. You can adjust this interval ([Agent health status](https://www.elastic.co/docs/reference/fleet/agent-health-status)).
 - Changing a policy creates a new revision, and that policy's Agents receive it in their next check-in response. Disconnected agents can lag behind.
 - The time it takes for `Offline` to become `Inactive` is set by the inactivity timeout (same page).
 
@@ -37,7 +37,7 @@ A canary is a small group of agents that tests a change first. Consider these fa
 
 Each agent belongs to one policy. To deploy [inputs that share a component](../04-syslog-udp/#inputs-that-share-a-component-affect-each-other) independently, consider a dedicated receiver host. Elastic supports [one direct installation per host](https://www.elastic.co/docs/reference/fleet/install-elastic-agents). Containerized agents on the same host need separate state volumes.
 
-[Fleet Server scalability](https://www.elastic.co/docs/reference/fleet/fleet-server-scalability) lists a supported maximum of 1,000 agent policies per Fleet instance across all Kibana spaces. Exceeding it may slow the UI.
+A [self-managed Fleet instance](https://www.elastic.co/docs/reference/fleet/fleet-server-scalability) supports up to 1,000 agent policies across all Kibana spaces. [Elastic Cloud Serverless](https://www.elastic.co/docs/reference/fleet/agent-policy) supports up to 500. Before creating a policy for each host, see which hosts share a role and a rollout schedule.
 
 ## Order for rolling out changes
 
@@ -50,6 +50,8 @@ A binary auto-upgrade percentage does not limit the scope of ordinary policy edi
 
 Be especially careful with output changes. Editing the settings of the output assigned to a policy (hosts, load balancer address, TLS) does not trigger re-collection. Registering a new output and assigning it to a policy makes Agent recreate its integrations and a new registry, so logs still on the source are likely to be sent again ([Considerations when changing outputs](https://www.elastic.co/docs/reference/fleet/fleet-settings-changing-outputs)). If the destination cluster is the same, edit the existing output, and assign a new output only when the destination really changes. The procedure is in [03](../03-no-gap-ingest/#when-changing-outputs-editing-and-replacing-are-different).
 
+Two agents can use the same sequence number. In a [check of stored records](https://github.com/Munsik/engineering-notes/tree/d673d29a720619e2f18c82f976c717a6f15f03cb/labs/editorial-103/identity-check), we expected sequence 1 once from A and once from B. Changing the sender on the second document from B to A left the sequence numbers at 1 and 1. Pairing each number with its sender revealed a duplicate for A and a missing record for B. Changing the sender back restored both expected pairs. We indexed synthetic documents directly in self-managed Elasticsearch 9.6.0 Basic twice with the same results. This test cannot identify the cause of a retry by a real agent.
+
 ## Agent upgrades
 
 | Method | Behavior | Source |
@@ -57,16 +59,16 @@ Be especially careful with output changes. Editing the settings of the output as
 | Immediately | The selected Agents upgrade right away. The documentation advises against it for batches of more than 10 | [Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) |
 | Maintenance window | Spread evenly over a time window you set | Same page |
 | Rollout period for policy auto-upgrades | Applies when at least 10 agents are due for upgrade. The larger of 10 minutes or `number of Agents x 0.03` seconds | Same page |
-| Automatic upgrades per policy (GA in 9.1) | Set a target version and percentage of active agents. New assignments change the target count | Same page. Depends on subscription level |
+| Automatic upgrades per policy (GA in 9.1) | Set a target version and percentage of active agents. New assignments change the target count. The automatic task runs every 30 minutes by default | Same page. Depends on subscription level |
 | Rollback (GA in 9.3) | Rolls Fleet-managed Agents back to the previous version | Same page. Depends on subscription level |
 
 - Agents within the rollout period show as `Updating` even before their upgrade starts (same page).
-- During an upgrade, disk needs to be twice the size of Agent ([07](../07-collector-sizing/#elastic-agent)).
+- Allow double the disk space during binary upgrades so both versions fit ([07](../07-collector-sizing/#elastic-agent)).
 - Agent restarts during the upgrade. Upgrade receive-only Agents one at a time ([03](../03-no-gap-ingest/#agent)).
 
 ![The Agent upgrade dialog in Fleet. After selecting several Agents, you set the target version and a Rollout period (2 hours).](../../../../assets/ingest/ingest-fleet-upgrade.jpg)
 
-In Kibana 9.5.5 we selected several Agents and opened the upgrade dialog under Actions. Rollout period offered Immediately and 1, 2, 4, 8, 12 or 24 hours. The dialog says offline Agents upgrade when they reconnect. Canceling an upgrade in progress and restoring the previous version after completion are separate operations.
+The dialog shows three agents selected for an upgrade to 9.5.7 over two hours. It doesn’t tell you whether all three finished within that window. After the rollout, check the installed version and look for new events for each agent ID on your original list.
 
 Recommended order:
 
@@ -80,7 +82,7 @@ Handle integration upgrades in the same order. Automatic upgrade settings and th
 
 ## Policy propagation and image changes on one canary
 
-On December 18, 2026, we ran Elasticsearch and Kibana 9.6.0, Fleet Server 9.5.5 and two 9.5.4 Agents on Rancher Desktop (arm64, 2 vCPUs, 5.79 GiB). A canary read a file. The control had a separate policy. We enabled Agent log monitoring on the canary, then the control, and disabled it in the same order. We repeated the cycle twice.
+On December 18, 2026, we ran Elasticsearch and Kibana 9.6.0, Fleet Server 9.5.5 and two 9.5.4 Agents on Rancher Desktop (arm64, 2 vCPUs, 5.79 GiB) under a trial license. A canary read a file. The control had a separate policy. We enabled Agent log monitoring on the canary, then the control, and disabled it in the same order. We repeated the cycle twice.
 
 | Policy change | Canary seconds, runs 1 / 2 | Control seconds, runs 1 / 2 |
 | --- | --- | --- |
@@ -95,9 +97,9 @@ We timed from sending the update until the Fleet list first showed both the targ
 
 Both [containerized Agents](https://www.elastic.co/docs/reference/fleet/elastic-agent-container) reported `upgradeable: false`. We changed image tags on the canary. This leaves Fleet's in-place upgrade and rollback commands untested. Even with the state volume preserved, passing a fresh enrollment token and `FLEET_ENROLL=1` again left two `online` entries with the same hostname and different versions in both trials. Only the first trial had live input during reenrollment. We compared the listings alone and did not time the expiry of the older entry. The hostname alone could not identify the active collector.
 
-In the main test we reused the existing enrollment and appended one synthetic 256-byte line roughly every 0.1 seconds. Starting at shutdown, we waited for the target version to be `online` and for the searchable count to exceed the number sent before replacement. The 9.5.4 → 9.5.5 changes took 20.13 / 20.03 seconds. Returning to 9.5.4 took 19.97 / 19.62 seconds. These times include shutdown, startup, batching and refresh. The Agent ID survived all four changes. Across the continuous file, all 1,044 sequence numbers from 000000 through 001043 arrived with zero omissions and zero duplicates.
+In the main test we reused the existing enrollment and appended one synthetic 256-byte line roughly every 0.1 seconds. We selected the first poll where the searchable count exceeded the number of lines written before replacement and the target version was `online`. For 9.5.4 → 9.5.5, those polls occurred 20.13 and 20.03 seconds after shutdown began. On the return to 9.5.4, the times were 19.97 and 19.62 seconds. We recorded the timestamp after receiving the count and before asking Fleet for status. It tells us neither when the agent connected nor when the last line arrived. The Agent ID survived all four changes. Across the continuous file, all 1,044 sequence numbers from 000000 through 001043 arrived with zero omissions and zero duplicates.
 
-The file contained 113 lines just before the first replacement. After 20.13 seconds, the 289 searchable documents exceeded that threshold, but the writer had reached 308 lines. At the first poll that met both conditions for each replacement, subtracting the searchable count from the cumulative line count gave gaps of 19, 20, 16 and 15 events, in order.
+The last poll before the first replacement recorded 113 lines in the file. After 20.13 seconds, the 289 searchable documents exceeded that threshold, but the writer had reached 308 lines. At the first poll that met both conditions for each replacement, subtracting the searchable count from the cumulative line count gave gaps of 19, 20, 16 and 15 events, in order.
 
 For a large gap, check for delays in file reads, output delivery and search refresh. We read the search and writer counts sequentially, so the gap cannot establish queue depth or permanent loss. Even a zero gap can hide one missing sequence number offset by a duplicate. After the writer stops, refresh the index and verify that each sequence number appears exactly once.
 
@@ -157,11 +159,11 @@ For built-in alerts on 9.2 and later, have an eligible subscription or trial lic
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Pause the rollout if the canary received its policy but you still don’t know how many events reached storage.**
+**Keep the next group on hold until you reconcile sent and stored sequence numbers, even if the canary received its policy.**
 
-Have the collection team match sent and stored sequence numbers for each canary agent ID for the same completed reporting window. At the first image change, 308 lines had been written and 289 were searchable, a gap of 19. With the file retained, the final check found each of the 1,044 sequence numbers exactly once.
+For each canary, have the collection team check the agent ID and input file, then verify that each sequence number from a completed write window appears exactly once in search. At the first image change, 308 lines had been written and 289 were searchable, a gap of 19. With the file retained, the final check found each of the 1,044 sequence numbers exactly once.
 
-If sender records are missing or no new events appear, keep the next group on hold. Record who will check again and when. Proceed to the next group once every canary delivers new events, the two lists match without duplicates, the target policy and version are in place, and the control policy remains unchanged.
+If the send log is missing, ask the sender for it. If no new events appear, trace the path from input to output. Record who will check again and when. Proceed to the next group once every canary delivers new events, the two lists match without duplicates, the target policy and version are in place, and the control policy remains unchanged.
 
 </aside>
 

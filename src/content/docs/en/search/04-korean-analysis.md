@@ -1,17 +1,17 @@
 ---
 title: "Korean search in Elasticsearch with Nori and user dictionaries"
 description: "Use _analyze to inspect compounds and prefixes. After an index-time dictionary change, reindex existing documents to replace their stored tokens."
-translatedFrom: 47e2938e59015d538eb3eb817d1ace14767894e8
+translatedFrom: 5367b284f230797963700dac9147b11f55e6e790
 sidebar:
   label: 04. Korean analyzer
   order: 4
 ---
 
-A product matches 휴대폰 (mobile phone) but disappears for 폰 (phone). Splitting the compound can also change phrase matches. Compare the tokens produced by Nori, the Korean morphological analyzer, at index and search time.
+A search for 폰 (phone) returns the same number of products as before, but a phrase search for 휴대폰케이스 (phone case) now returns nothing. Should you change the dictionary and reindex? First check how Nori, the Korean morphological analyzer, splits each title and query.
 
 :::note[Scope]
 - The original tests used Elasticsearch 9.5.x with analysis-nori. We rechecked analysis and dictionary deployment requirements on December 21, 2026. For self-managed clusters, install the [plugin](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori) on every node and restart each node.
-- Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off, Lucene 10.5.2). The product catalog is 100,000 synthetic documents with made-up brands. Test code and results are in [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
+- Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off, Basic). The product catalog is 100,000 synthetic documents with made-up brands. Test code and results are in [`labs/search/korean-analysis/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/korean-analysis). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
 - The [Dev Tools examples](https://github.com/Munsik/engineering-notes/tree/main/labs/search/console) in `04-korean-analysis.console` create and delete test indices. Use an isolated environment and check for name collisions first.
 - Morphological analysis follows the mecab-ko-dic dictionary that Nori uses. The tokens below come from this version, and some words may be analyzed differently in other versions.
 - Follow-up on Elasticsearch 9.6.0 (local) covered tokens, index size and search results.
@@ -32,7 +32,7 @@ flowchart LR
 ```
 
 - The same analyzer runs at index time (documents) and at search time (search terms). To change only the search side, set a separate `search_analyzer` ([Index and search analysis](https://www.elastic.co/docs/manage-data/data-store/text-analysis/index-search-analysis)).
-- A document is found only when the tokens from both analyzers match. Changing only one side changes the results.
+- With the default `match` operator, one matching query token can be enough. For `match_phrase`, check token positions too.
 - `keyword` fields use a `normalizer` (lowercasing and similar) instead of an analyzer.
 - Check the result with the `_analyze` API. With `"explain": true` and `"attributes": ["posType", "leftPOS", "morphemes"]`, you also see the parts of speech Nori assigned ([nori_tokenizer](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori-tokenizer)).
 
@@ -141,6 +141,8 @@ A search for "정상 종료" (normal shutdown) matches documents about "비정�
 - Add only the words whose meaning matters to `user_dictionary_rules`. The word then comes out as a single noun token.
 - Remove `XPN` from `stoptags`. Every prefix stays, so tokens such as "비" and "재" increase.
 
+When a status must equal 정상 (normal), compare the entire value. In a [test with two labels](https://github.com/Munsik/engineering-notes/tree/d673d29a720619e2f18c82f976c717a6f15f03cb/labs/editorial-103/identity-check), the default Nori analyzer reduced both 정상 and 비정상 (abnormal) to 정상. A `match` query for 정상 returned both documents. A `term` query for the same value on a `keyword` subfield returned only 정상. Both runs on self-managed Elasticsearch 9.6.0 Basic gave the same results. Whole-value matching would miss the word inside a longer sentence.
+
 ### Do not copy the default list from the documentation
 
 To change `stoptags`, you copy the default list and remove a few entries. But the default list in the official documentation (`IC`, `MAG`, `MAJ`, `MM`, `SP`, `SSC`, `SSO`, `SC`, `SE`, `XPN`, `XSA`, `XSN`, `XSV`, `UNA`, `NA`, `VSV`) leaves out endings (`EP`, `EF`, `EC`, `ETN`, `ETM`) and particles (`JKS`, `JKC`, `JKG`, `JKO`, `JKB`, `JKV`, `JKQ`, `JX`, `JC`).
@@ -242,10 +244,10 @@ flowchart TD
 - In a data stream, the new dictionary applies from the backing index created after rollover. To align older backing indices, reindex them.
 - A dictionary change also changes how synonym rules are analyzed in the same analyzer. Validate the synonym set too ([05](../05-synonyms/#a-safe-change-procedure)).
 
-For a production index, I move it in this order. In the lab I created `lab-catalog-v2` with "누리폰" added to the dictionary and moved to it. The new index's analysis settings differ only in the dictionary line.
+The example below adds 누리폰 to the dictionary. Use the Dev Tools examples to create the source index, then prepare the destination with the new dictionary before copying. Run the same phrase query on both indices and compare the IDs with the expected list before switching. The example file omits `must_exist` from the alias removal shown here.
 
 ```console
-# 1. Check how the new word is split in the current index: 누리, 폰
+# 1. Inspect the tokens for 누리폰 in the source index
 POST lab-catalog-v1/_analyze
 { "field": "title", "text": "누리폰" }
 
@@ -259,8 +261,8 @@ GET _cat/indices/lab-catalog-v*?v&h=index,docs.count
 POST lab-catalog-v2/_analyze
 { "field": "title", "text": "누리폰" }
 
-GET lab-catalog-v2/_search
-{ "query": { "match": { "title": "누리폰" } } }
+GET lab-catalog-v1,lab-catalog-v2/_search
+{ "query": { "match_phrase": { "title": "누리폰" } } }
 
 # 4. Switch the alias in one step
 POST _aliases
@@ -289,14 +291,17 @@ PUT lab-catalog-v1/_settings
 
 POST lab-catalog-v1/_open
 
-# At this point match_phrase "누리폰" returns 0 hits. Before reindexing, documents still hold 누리, 폰
+# Compare the IDs from this query before and after the update
+GET lab-catalog-v1/_search
+{ "query": { "match_phrase": { "title": "누리폰" } } }
+
 POST lab-catalog-v1/_update_by_query?conflicts=proceed&wait_for_completion=false
 
 # Check progress with the task id from the response
 GET _tasks/<task_id>
 ```
 
-With `conflicts=proceed`, the task counts conflicts and continues. Check failures and version conflicts, refresh, and rerun the phrase query against the old documents. The 누리폰 example is separate from the counts for 오픈서치 in experiment D.
+With [`conflicts=proceed`](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-update-by-query), the task counts version conflicts and continues. Task completion alone cannot tell you whether each conflicting document was updated. Check `version_conflicts` and `failures`, refresh the index, and rerun the phrase query against the old documents. The counts for 오픈서치 in experiment D cannot predict the results for 누리폰.
 
 Whether a word goes into the dictionary or becomes a synonym is covered in [05](../05-synonyms/#dictionary-versus-synonyms). Wrongly split morphemes are fixed with the dictionary, and the same word written differently is handled with synonyms.
 
@@ -313,7 +318,7 @@ ES|QL uses the field's analyzer only with search functions ([03](../03-esql/#how
 
 ## Recommended setup
 
-This is the setup I start from for Korean product and document search. Synonyms are added only to the search analyzer, in [05](../05-synonyms/).
+Try this configuration on your own Korean product titles and documents. [Article 05](../05-synonyms/) adds synonyms to the search analyzer only.
 
 ```console
 PUT catalog-v1
@@ -348,7 +353,7 @@ PUT catalog-v1
 ```
 
 - Use the same `discard` on both the index and search side. Test synonym rules and phrase queries together.
-- When `discard` matches too broadly on compound nouns, narrow it in the query with `operator: "and"` or `minimum_should_match`. To rank exact compound-noun matches higher, add a subfield analyzed with `none` and add its score through `should`. That ranking work will come with measurements in the search quality articles. Add one tokenizer and one analyzer to the `catalog-v1` settings above and give `title` a subfield. Only the added parts are shown below.
+- When `discard` matches too broadly on compound nouns, narrow it in the query with `operator: "and"` or `minimum_should_match`. To rank exact compound-noun matches higher, add a subfield analyzed with `none` and add its score through `should`. Evaluate any ranking improvement separately. Add one tokenizer and one analyzer to the `catalog-v1` settings above and give `title` a subfield. Only the added parts are shown below.
 
   ```json
   "tokenizer": {
@@ -376,7 +381,7 @@ PUT catalog-v1
   }
   ```
 
-  I tested with four titles: "투명 휴대폰케이스" (clear phone case), "5G 스마트폰 128GB" (smartphone), "휴대폰 거치대" (phone stand) and "누리폰 전용 투명 케이스" (a case for a made-up phone brand). A plain `match` returned all four; the query above returned only the phone stand and the phone case. In `title.whole`, 휴대폰케이스 splits into `휴대폰` and `케이스`, so both documents got the `should` score (ECH 9.5.5).
+  Compare the default `match` with the query above on the four products in the Dev Tools example. The goal is to find 투명 휴대폰케이스 (clear phone case) and 휴대폰 거치대 (phone stand) while excluding 5G 스마트폰 128GB (smartphone) and 누리폰 전용 투명 케이스 (a case for a fictional brand). Run the query again without `should` to see which products still satisfy `must` but score differently.
 - `ko_index` and `ko_search` are identical for now, but split them from the start. Adding synonyms only to the search analyzer later then needs no mapping change.
 - Put a version in the index name and search through an alias (`catalog` → `catalog-v1`). It makes moving to a new index easy when the dictionary changes.
 
@@ -412,7 +417,7 @@ For a missing ID, check the stored terms against the current query analysis. In 
 | Dictionary rollout | Version inline rules with settings. For files, check size and consistency across nodes |
 | Dictionary files on ECH | Do not remove the bundle during an upgrade |
 | Dictionary changes | Plan together with a reindex. For live indices, use a new index and an alias switch |
-| Korean search in ES\|QL | `MATCH`, `MATCH_PHRASE`. Do not use `==` |
+| Analyzed terms or phrases in ES\|QL | Use `MATCH` or `MATCH_PHRASE`. Reserve `==` for whole values. |
 
 ## References
 
