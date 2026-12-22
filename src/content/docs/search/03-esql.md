@@ -120,13 +120,23 @@ index가 없는 값(`EVAL`로 계산한 열, `STATS` 결과)을 `MATCH`로 찾�
 
 2행은 네 번 모두 0건입니다. 4행과 7행은 한 행씩 반환했고 집계값은 25,000으로 같았습니다. 이 입력에서 `payment`는 서비스명에만 있으므로 두 식이 같은 문서를 셀 것으로 예상합니다. 사전 필터를 추가하자 `documents_found`는 200,000에서 25,000으로, 중앙값은 735ms에서 153ms로 줄었습니다. 원본에는 문서 ID가 없어 두 집합의 일치 여부를 직접 대조하지 못했습니다.
 
-예를 들어 `cart` 서비스의 메시지가 `payment failed`라면 4행만 그 문서를 찾습니다. 메시지도 검색 대상이면 7행으로 바꾸지 마세요. 서비스명만 찾으려면 1행이면 됩니다.
-
 `took`은 서버가 보고한 처리 시간입니다. 클라이언트 왕복 시간은 빠집니다. 중앙값은 네 값을 정렬한 뒤 가운데 두 값의 평균입니다. 4행은 592–967ms, 6행은 1,368–3,079ms로 흔들렸고 건수 편차와 부분 응답은 없었습니다. 실험 전후 데이터 노드가 3대에서 4대로 바뀌었고 종료 시 shard 2개가 이동 중이었습니다. 캐시와 배경 부하도 통제하지 못했습니다. 용량을 정할 때는 노드 구성이 안정된 상태에서 다시 잽니다. [원본 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-runtime.json)
 
-[ES|QL REST API](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest)에서 `documents_found`는 작업량을 가늠하는 값입니다. 1행에서는 이 값이 1인데도 집계값은 25,000이었습니다. [부분 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query)이거나 반환 상한에 걸리면 비교를 보류하세요. 같은 시각 범위와 고정된 데이터에서 상한보다 작은 구간으로 나눠 집계 전 `_index`와 `_id`, 중복 횟수와 누락 값을 대조한 뒤 [핵심 판단](#key-takeaway)을 적용하세요.
+예를 들어 `cart` 서비스의 메시지가 `payment failed`라면 4행은 그 문서를 찾지만 7행은 놓칩니다. 7행은 4행에 조건을 하나 더 붙이므로 같은 입력에서 새 문서가 추가되지는 않습니다. 서비스명만 찾으려면 1행이면 됩니다.
 
-0건이 오류 없이 나오므로 놓치기 쉽습니다. 문서가 밝힌 9.5의 제한도 함께 봅니다. `MATCH`와 `:`만 되고 `MATCH_PHRASE`는 안 됩니다. 위치 제한은 indexed field와 같고, option을 받지 않으며, 항상 standard analyzer로 분석하고, `_score`에 반영되지 않습니다.
+조건을 **교체**하면 건수가 그대로여도 문서가 바뀔 수 있습니다. Elasticsearch 9.6.0 Trial에서 [합성 문서 세 건을 같은 인덱스에 넣어 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/d0e4e16af9b91b70e506a4bf4f7f6635423d29db/labs/editorial-103/membership-and-score). `service.name`은 `keyword`, `message`는 표준 분석기를 쓰는 `text`입니다.
+
+| `_id` | `service.name` | `message` |
+| --- | --- | --- |
+| A | payment | request handled |
+| B | cart | payment failed |
+| C | payment | payment failed |
+
+`WHERE MATCH(message, "payment")`는 B와 C, `WHERE service.name == "payment"`는 A와 C를 찾습니다. 두 조건 모두 2건입니다. 메시지에서 결제 오류를 조사하던 당직자는 서비스명으로 조건을 바꾸면 B를 놓치고 관련 없는 A를 보게 됩니다.
+
+[ES|QL REST API](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest)의 `documents_found`는 작업량을 가늠하는 값입니다. 앞선 시간 표의 1행에서는 이 값이 1인데도 집계값은 25,000이었습니다. [부분 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query)이거나 반환 상한에 걸리면 비교를 보류하세요. 데이터와 시간 범위를 고정하고 반환 한도보다 작은 구간으로 나누세요. 집계 전 `FROM`에 `METADATA _index, _id`를 지정해 각 문서가 양쪽에 몇 번씩 나오는지 대조하세요. 한쪽에만 있는 문서와 필드 값이 누락된 문서를 기록한 뒤 [핵심 판단](#key-takeaway)을 적용하세요.
+
+앞선 시간 표의 2행처럼 검색 요청이 성공해도 결과가 0건일 수 있습니다. 문서가 밝힌 9.5의 제한도 함께 봅니다. `MATCH`와 `:`만 되고 `MATCH_PHRASE`는 안 됩니다. 위치 제한은 indexed field와 같고, option을 받지 않으며, 항상 standard analyzer로 분석하고, `_score`에 반영되지 않습니다.
 
 9.6에서는 계산한 열에 `MATCH_PHRASE`와 `MATCH`를 쓸 수 있습니다. `MATCH`는 `operator`, `fuzziness`도 받습니다. `STATS`, `LIMIT`, `FORK` 뒤에서 계산한 열을 검색할 수 있지만 `FUSE` 뒤에서는 안 됩니다. `TO_TEXT`의 기본 analyzer는 `standard`입니다.
 
@@ -398,9 +408,11 @@ POST _query?format=txt
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**반환 행이 줄어든 ES|QL 실행은 같은 작업의 성능 비교에서 제외하세요.**
+**반환 행이 줄거나 검색 대상 문서가 달라지면 ES|QL 성능 비교를 멈추세요.**
 
-예를 들어 집계 앞에 LIMIT을 두면 집계 대상 자체가 줄어듭니다. 같은 입력에서 필터 위치와 필드 타입을 대조하고 반환 행과 집계값을 맞춘 뒤 실행 계획과 시간을 비교하세요.
+메시지 검색을 서비스명 필터로 바꾸면 두 조건 모두 2건을 찾아도 다른 서비스가 기록한 결제 오류를 놓칠 수 있습니다. 집계 앞에 `LIMIT`을 두면 결과는 한 행이어도 집계 대상이 줄어들 수 있습니다.
+
+검색 담당자는 같은 입력에서 변경 전후의 문서 ID별 건수, 반환 행과 집계값을 대조하세요. 차이가 있으면 기존 조건을 유지하세요. 누락 없이 결과가 일치할 때 실행 계획과 회차별 시간을 비교하세요.
 
 </aside>
 
