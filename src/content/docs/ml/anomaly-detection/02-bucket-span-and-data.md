@@ -10,15 +10,21 @@ sidebar:
   order: 2
 ---
 
-응답 시간이 15분 동안 치솟았는데 경보가 없었습니다. 일부 로그는 뒤늦게 도착했습니다. 한 시간씩 묶어 분석해서 급증이 희미해졌을까요? 데이터 피드가 읽을 때 정작 느린 요청이 빠졌을까요?
+응답 시간이 15분 동안 치솟았는데 경보가 없었습니다. 일부 로그는 뒤늦게 도착했습니다. 한 시간씩 묶어 분석해서 급증이 희미해졌을까요? 데이터 피드가 읽을 때 정작 느린 요청이 빠졌을까요? 분석 구간을 줄일지, 조회를 늦출지 결정하려면 그때 작업이 읽은 입력부터 확인해야 합니다.
 
 :::note[기준]
 Elasticsearch와 Kibana 9.x의 자체 구축과 Elastic Cloud Hosted(ECH)가 대상입니다. 2026년 12월 22일에 공식 문서와 아래 실측 기록을 대조했습니다. 2026년 12월 20일에 [Kibana 9.5.5와 9.6.0의 작업 정의](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)와 데이터 피드 설정을 다시 확인했습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
-이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 데이터피드가 읽을 권한과 이상 탐지 작업을 실행할 구독을 따로 확인하세요. (2026-12-22)
+이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 데이터 피드가 원본을 읽을 권한과 이상 탐지 작업을 실행할 구독을 따로 확인하세요. (2026-12-22)
 :::
+
+### 문서가 두 건이면 평균에도 두 값이 들어갈까?
+
+UTC 00:00부터 00:15 직전까지 두 요청의 응답 시간은 10ms와 90ms입니다. 00:15 정각의 500ms는 다음 구간에 속합니다. 두 번째 요청에서 응답 시간만 빠지면 [평균](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation)은 어떻게 될까요?
+
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/307b7ae28c110a10a0292dbf62b3c0e5ff2a3859/labs/editorial-103/pairs-and-values) 모두 같은 두 문서가 검색됐지만 평균은 50ms에서 10ms로 낮아졌습니다. 기본 설정에서는 값이 빠진 문서를 평균에서 제외합니다. 90ms를 복원하자 평균도 50ms로 돌아왔습니다. 요청마다 응답 시간 하나를 기대한다면 [`value_count`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation)로 값 수도 확인하세요. 여러 값이 들어갈 수 있으면 한 요청의 두 값이 다른 요청의 누락을 가릴 수 있으니 ID별로 대조하세요. 이 비교에서는 검색 집계만 실행했습니다.
 
 [핵심 판단](#key-takeaway)
 
@@ -36,31 +42,31 @@ Elasticsearch와 Kibana 9.x의 자체 구축과 Elastic Cloud Hosted(ECH)가 대
 | Linux 호스트에서 드물게 실행된 프로세스 | 45m | `v3_rare_process_by_host_linux_ea` |
 | Windows 호스트에서 드물게 실행된 프로세스 | 2h | `v3_rare_process_by_host_windows_ea` |
 
-[드문 이벤트를 찾는 함수](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)는 한 구간에 값이 한 번이라도 나타났는지를 봅니다. 구간이 길어지면 값이 등장할 가능성도 커져 드문 사건이 두드러지지 않을 수 있습니다.
+[드문 이벤트를 찾는 함수](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)는 한 구간에 값이 한 번이라도 나타났는지를 봅니다. 구간이 길어지면 그 값이 나타날 가능성도 커져 드문 사건이 두드러지지 않을 수 있습니다.
 공식 문서가 예로 드는 1시간 미만은 권장 출발점입니다. Windows 작업의 2시간 설정처럼 실제 데이터와 탐지 목적에 따라 더 길게 잡기도 합니다.
 
 몇 분간의 급증이 긴 구간의 평균에 묻히는지 보려면 같은 입력을 여러 구간으로 나눠 점수를 비교하세요. 작업을 만들면 `analysis_config`의 `bucket_span`은 바꿀 수 없으므로 후보별로 새 작업을 만드세요. 경보가 제때 울리는지는 실시간으로 따로 확인합니다.
 [구간이 짧고 고유 값이 많을수록](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) 자원 사용량도 확인해야 합니다.
 
-[집계 데이터 피드](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)를 쓸 때는 분석 구간과 따로 지정한 조회 주기(`frequency`)가 각각 히스토그램 간격의 정수배여야 합니다. 예를 들어 15분 구간에 5분 간격을 쓰면 3분마다 조회할 수는 없습니다.
+[집계 데이터 피드](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)를 쓸 때는 분석 구간과 따로 지정한 조회 주기(`frequency`)가 각각 히스토그램 간격의 정수배여야 합니다. 예를 들어 15분 구간에 5분 간격을 쓰면 `frequency`를 3분으로 지정할 수는 없습니다.
 
 <span id="15분-급증을-한-시간으로-묶으면-사라질까"></span>
 
 ### 한 시간 구간에서 본 15분 급증
 
-ECH 9.6.0에서 14일 동안 5분마다 합성한 응답 시간 4,032개를 작업마다 재생했습니다. 평소 값은 50~60ms입니다. 2026년 12월 16일 18시부터 19시 직전까지(UTC) 첫 세 값만 200, 207, 203ms로 올렸습니다. 조회 주기는 5분으로 고정하고 구간별로 `high_mean` 작업을 두 번씩 새로 만들었습니다. 표는 그 한 시간의 실측입니다.
+ECH 9.6.0에서 14일 동안 5분마다 합성한 응답 시간 4,032개를 작업마다 재생했습니다. 평소 값은 50~60ms입니다. 2026년 12월 16일 18시부터 19시 직전까지(UTC) 첫 세 값만 200, 207, 203ms로 올렸습니다. 데이터 피드의 `frequency` 설정은 5분으로 고정하고 구간별로 `high_mean` 작업을 두 번씩 새로 만들었습니다. 각 구간의 최초 점수와 조회 시점 점수에 같은 기준을 적용하면 어느 구간이 남을까요? 아래는 해당 한 시간에 반환된 레코드입니다.
 
-| 분석 구간 | 급증 시작 시각이 포함된 구간의 평균 지연 | 해당 시간의 확정 레코드 수 | 최고 `record_score` |
-| --- | ---: | ---: | ---: |
-| 5분 | 200ms | 12 | 94.89 |
-| 15분 | 203.33ms | 4 | 94.89 |
-| 1시간 | 92.08ms | 1 | 92.49 |
+| 분석 구간 | 급증 시작 시각이 포함된 구간의 평균 지연 | 확정 레코드 수 | 최초 점수의 최댓값 | 조회 시 점수의 최댓값 |
+| --- | ---: | ---: | ---: | ---: |
+| 5분 | 200ms | 12 | 90.65 | 94.89 |
+| 15분 | 203.33ms | 4 | 90.65 | 94.89 |
+| 1시간 | 92.08ms | 1 | 92.49 | 92.49 |
 
-[두 회차](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)의 세 지표가 모두 일치했습니다. 1시간 평균은 1,105ms를 12로 나눈 92.08ms입니다. [확정 레코드](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)는 `is_interim: false`인 이상 탐지 결과입니다. 12건과 1건 모두 같은 급증이 있었던 한 시간의 결과입니다. 건수로 장애 수나 알림 수를 셀 수 없습니다.
+[두 회차](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-ml.json)에서 표에 표시한 값은 모두 같았습니다. 1시간 평균은 1,105ms를 12로 나눈 92.08ms입니다. [확정 레코드](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)는 `is_interim: false`인 이상 탐지 결과입니다. 12건과 1건 모두 같은 급증이 있었던 한 시간의 결과입니다. 건수로 장애 수나 알림 수를 셀 수 없습니다.
 
-표의 최고점은 각 작업에서 그 한 시간에 반환한 레코드의 `record_score` 중 가장 큰 값입니다. 0~100으로 정규화한 값이 높을수록 모델이 보기에는 더 이례적입니다. [구간 전체 점수](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results)는 여러 레코드를 종합합니다.
+작업별로 그 한 시간의 레코드에서 구간 처리 당시 점수(`initial_record_score`)와 조회 시점 점수(`record_score`)의 최댓값을 각각 구했습니다. 확정된 레코드도 이후 데이터를 반영해 [점수가 다시 조정될 수 있습니다](../04-reading-results/#renormalization). 0~100으로 정규화한 값이 높을수록 모델이 보기에는 더 이례적입니다. [구간 전체 점수](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results)는 여러 레코드를 종합합니다.
 
-가령 최고점이 90 이상이면 검토한다는 기준을 적용하면 세 후보가 모두 남습니다. 기준을 93 이상으로 바꾸면 1시간만 빠집니다. 두 기준 모두 설명을 위한 가정입니다. 이번에는 평소 변동이 작고 급증이 구간 경계에서 시작했습니다. 시작 시각을 옮겨 두 구간에 걸치게 한 뒤 다시 비교하세요. 과거 재생으로 실시간 경보 지연을 알 수는 없습니다.
+최고점이 90 이상인 작업을 검토한다면 어느 시점이든 세 후보 모두 남습니다. 93 이상이면 최초 점수로는 모두 탈락하지만 조회 시점에는 5분과 15분 구간이 남습니다. 두 기준은 결과를 보고 정한 예입니다. 당시 경보가 울렸어야 하는지는 규칙이 실제로 실행된 시각과 그때 읽은 결과를 대조해야 합니다. 이번에는 평소 변동이 작고 급증이 구간 경계에서 시작했습니다. 시작 시각을 옮겨 두 구간에 걸치게 한 뒤 다시 비교하세요. 과거 재생으로 실시간 경보 지연을 알 수는 없습니다.
 
 [핵심 판단](#key-takeaway)
 
@@ -113,18 +119,19 @@ ingest 지연이 일정하게 반복되면 `low_count` 같은 function에서 오
 ## 조회 뒤에 검색된 문서 확인하기
 
 1. 원본 문서 한 건이 입력 한 건인 작업에서 데이터 피드와 같은 인덱스, 필터와 시간 필드를 사용하세요. 같은 구간의 시작은 포함하고 끝은 제외해 원본을 다시 세고 [확정 구간의 `event_count`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets)와 비교합니다. 이 값은 작업이 처리한 입력 건수입니다. 이상 레코드 수와는 다릅니다.
-2. 예를 들어 원본이 120건인데 확정 입력이 100건이면 차이는 20건입니다. 이 차이만으로 지연이 원인이라고 단정할 수 없습니다. 시계 오차와 필터를 확인하고 누락된 문서가 해당 조회 뒤에 검색 가능해졌는지 확인하세요. [`event.ingested`](https://www.elastic.co/docs/reference/ecs/ecs-event)는 중앙 저장소 도착 시각입니다. 검색 가능 시각은 별도 검색 기록으로 확인해야 합니다.
+2. 예를 들어 원본이 120건인데 확정 입력이 100건이면 차이는 20건입니다. 이 차이만으로 지연이 원인이라고 단정할 수 없습니다. 반대로 양쪽이 모두 100건이어도 느린 요청 하나가 다른 요청으로 대체됐다면 평균은 달라질 수 있습니다. 조회 당시 요청 ID와 응답 시간 기록을 대조하세요. 이 기록이 없다면 건수만 확인한 것으로 남기세요. 시계 오차와 필터를 확인하고 누락된 문서가 해당 조회 뒤에 검색 가능해졌는지 확인하세요. [`event.ingested`](https://www.elastic.co/docs/reference/ecs/ecs-event)는 중앙 저장소 도착 시각입니다. 검색 가능 시각은 별도 검색 기록으로 확인해야 합니다.
 3. 늦게 도착한 것이 확인되면 분석 구간과 조회 주기를 유지하고 `query_delay`만 늘려 시험하세요. 이벤트 발생부터 수집까지 걸린 시간의 95백분위수(P95)는 시험 후보입니다. 누락이 줄어도 장애 시작부터 실제 경보까지 걸린 시간이 허용치를 넘으면 변경을 보류하고 수집 경로를 점검하세요. 검색 기록이 없다면 다음 실시간 시험에서 조회 시각과 문서가 처음 검색된 시각을 함께 남기세요.
 
 ## Sparse 데이터와 aggregation 입력
 
 `count`와 `sum`은 빈 bucket의 영향을 크게 받습니다. 데이터가 없는 구간도 "0건"이라는 의미가 있는 값으로 학습하기 때문입니다. 데이터가 원래 띄엄띄엄 들어와서 빈 구간이 중요하지 않다면 [`non_zero_count`](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions), [`non_null_sum`](https://www.elastic.co/docs/reference/machine-learning/ml-sum-functions)을 씁니다. 다만 이 둘은 population 분석을 지원하지 않습니다.
 
-`count`와 `mean`은 높아지는 쪽과 낮아지는 쪽을 모두 봅니다. 한쪽만 궁금하다면 `high_count`, `low_count`, `high_mean`처럼 방향을 정한 function을 쓰세요. 원하지 않는 방향의 결과가 아예 나오지 않습니다.
+`count`와 `mean`은 높아지는 쪽과 낮아지는 쪽을 모두 봅니다. 한쪽만 궁금하다면 `high_count`, `low_count`, `high_mean`처럼 방향을 정한 function을 쓰세요. 예를 들어 건수 감소를 찾아야 한다면 `high_count`만으로는 부족합니다.
 
 [집계 데이터 피드](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)에서는 데이터 노드에서 먼저 요약합니다. 다음 조건을 확인하세요.
 
-- 시간 필드에 `max` 집계를 포함한 `date_histogram` 또는 최상위 `composite`를 사용합니다. `composite`의 시간 축은 `date_histogram` 하나로 구성하고 내림차순은 피하세요.
+- 시간 필드에 `max` 집계를 포함한 `date_histogram` 또는 최상위 `composite`를 사용합니다. `composite`의 시간 축은 `date_histogram` 하나로 구성하고 오름차순으로 정렬하세요. 길이가 일정하지 않은 월 단위 간격은 지원하지 않습니다.
+- 분석에 쓸 influencer와 분할 필드를 집계에 포함하세요. `composite`를 쓰지 않는다면 `terms`의 `size`가 고유 값을 모두 담을 수 있는지 확인하세요.
 - `time_zone`은 UTC여야 합니다.
 - 집계 이름을 대상 필드 이름과 맞추세요. `summary_count_field_name`에는 요약한 원본의 개수가 담긴 필드를 지정합니다. [함수 제약](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-functions)에 따라 `metric` 함수에는 `summary_count_field_name`을 쓸 수 없습니다. 지연 검사를 함께 쓴다면 위의 `doc_count` 조건도 확인하세요.
 - interval은 metric과 sum 계열이면 bucket span의 1/10, count와 rare면 bucket span과 같게 두는 것이 권장값입니다.
@@ -138,11 +145,11 @@ APM metric index를 `composite` aggregation으로 읽는 실제 예는 [09장 A2
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**입력이 온전한데 긴 분석 구간에서 짧은 급증을 놓쳤다면 더 짧은 구간도 시험하세요.**
+**빈 구간이 늘었다면 분석 구간을 바꾸기 전에 누락된 입력이 있는지 확인하세요.**
 
-빈 구간이 늘어도 이상이 사라졌다고 단정할 수 없습니다. 원본 한 건을 입력 한 건으로 처리한다면 운영자는 같은 조건의 원본 건수와 확정 구간의 `event_count`를 대조하세요. 조회 뒤에 검색 가능해진 문서가 빠졌다면 구간을 고정하고 `query_delay`만 늘려 보세요. 경보 시한을 넘기면 변경을 보류합니다.
+운영자는 원본 한 건이 입력 한 건인 작업에서 같은 조건으로 센 원본 건수와 확정 구간의 `event_count`를 대조하세요. 건수가 같아도 조회 당시 요청 ID와 응답 시간 기록이 없으면 입력이 온전했는지 판단을 보류하세요. 조회 뒤에 검색 가능해진 문서가 빠졌다면 분석 구간과 조회 주기를 고정하고 `query_delay`만 늘려 보세요. 경보 시한을 넘기면 변경을 보류합니다.
 
-합성한 15분 급증의 최고 레코드 점수는 1시간 구간에서 92.49, 5분과 15분 구간에서 94.89였습니다. 검토 기준을 90점에서 93점으로 높이면 1시간 구간만 탈락합니다.
+입력이 온전한데 짧은 급증이 평균에 묻혔다면 더 짧은 구간을 시험하세요. 합성한 15분 급증은 처음 채점했을 때 세 후보 모두 최고점이 93점 미만이었습니다. 나중에 조회하니 5분과 15분 구간만 93점을 넘었습니다. 경보를 판단할 때는 규칙이 실행된 시점의 결과를 확인하세요.
 
 </aside>
 
@@ -150,10 +157,10 @@ APM metric index를 `composite` aggregation으로 읽는 실제 예는 [09장 A2
 | --- | --- |
 | bucket span | 하루를 나누는 값이나 하루의 정수배. 급증이 경계에 걸쳐도 검토 기준을 충족하는지 비교 |
 | 학습 기간 | 주기가 있으면 3주를 넘는 이력부터 시험하고 과거 장애와 정상 구간에서 누락·오탐을 확인 |
-| 분석할 필요 없는 데이터 | datafeed query에서 `term` filter로 뺌 |
+| 분석할 필요 없는 데이터 | 데이터 피드에서 포함할 값은 `filter`, 제외할 값은 `must_not`으로 지정 |
 | 늦게 들어오는 데이터 | 수집 지연 분포를 참고해 `query_delay`를 시험하고 검색 가능 시각과 경보 지연을 확인 |
 | 방향 | 한쪽만 궁금하면 `high_`, `low_` function |
-| aggregation datafeed | `summary_count_field_name`, UTC, 권장 interval을 지킴. cardinality가 1,000을 넘으면 `composite` |
+| aggregation datafeed | `summary_count_field_name`, UTC, 권장 interval을 지킴. 고유 값이 1,000개를 넘으면 `composite` 권장 |
 
 후보별로 구간, 조회 지연, 누락 건수, 최고점, 실제 경보 시각과 채택 이유를 남기세요. 다음으로 [작업별 메모리와 노드 여유](../03-memory-and-scale/)를 확인합니다.
 

@@ -26,7 +26,7 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | # | 주제 | 다루는 내용 |
 | --- | --- | --- |
 | 01 | [Query language 고르기](01-query-languages/) | 일곱 가지 언어의 실행 위치와 잘하는 일, 고르는 순서, Kibana와 Elastic 기능마다 받는 언어, 같은 조건을 옮길 때 달라지는 점 |
-| 02 | [Query DSL](02-query-dsl/) | 어떤 문서를 반드시 포함하거나 제외할지 ID로 확인하고, `should`의 최소 일치 수와 캐시 통계 해석하기 |
+| 02 | [Query DSL](02-query-dsl/) | 필수 조건과 가점을 구분하고 같은 시도에서 조건이 일치했는지 ID로 확인한 뒤 캐시 통계 읽기 |
 | 03 | [ES\|QL](03-esql/) | 같은 문서를 찾는지 확인한 뒤 필터 위치, 실행 계획, 집계값과 처리 시간 비교 |
 | 04 | [한국어 분석기](04-korean-analysis/) | analyzer 구조, Nori의 `decompound_mode`와 품사 필터, 기본 stoptags의 함정, 사용자 사전을 바꿀 때 재색인이 필요한 이유와 절차, 권장 구성 |
 | 05 | [Synonyms API](05-synonyms/) | Nori 분석 결과와 검색어별 필수 문서를 확인하고, 동의어 세트를 복원한 뒤 빠진 규칙 찾기 |

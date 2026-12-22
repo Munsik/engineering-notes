@@ -10,15 +10,15 @@ sidebar:
   order: 2
 ---
 
-검색창에서 ERROR나 503을 찾다가 결제 서비스로 범위를 좁혔습니다. 그런데 정상 응답인 INFO 200까지 보입니다. 이 화면은 결제 장애만 보여 줘야 할까요, 모든 결제 로그에서 장애를 먼저 보여 줘야 할까요?
+ERROR 또는 503을 찾는 검색에 결제 서비스 필터를 추가했더니 INFO 200까지 나타났습니다. 장애 후보만 남겨야 할까요? 결제 로그를 모두 보여 주되 장애 후보에 가점을 줘야 할까요? 이 예에서는 ERROR이거나 HTTP 상태 코드가 503이면 장애 후보로 봅니다.
 
 :::note[정정 · 2026년 12월 19일]
 현재 캐시 항목 수는 `cache_size`입니다. 이전 글은 누적 추가 횟수인 `cache_count`와 혼동했습니다. 숫자 ID 실험에서도 일반 조회 300건과 별도 프로파일링 101건을 구분하고 두 회차의 중앙값을 각각 적었습니다.
 :::
 
 :::note[기준]
-- Elasticsearch 9.x의 `bool`과 캐시 문서를 2026년 12월 22일에 확인했습니다. 로컬 실험은 [Basic 구독](https://www.elastic.co/subscriptions)에서 진행했습니다. Elastic Cloud Hosted(ECH) 결과는 별도로 표시합니다. Serverless에서는 검증하지 않았습니다.
-- 실험 A~G는 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 데이터는 합성 로그 100만 건(`lab-logs`, primary 1개, force merge 후 segment 1개)과 같은 생성기의 30만 건입니다. 단일 노드라 절대 시간보다 cache 통계와 결과 건수에 의미가 있습니다. 실험 코드와 결과는 [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl)에 있습니다.
+- Elasticsearch 9.x의 `bool`과 캐시 문서를 2026년 12월 22일에 확인했습니다. 로컬 9.5.7 실험은 [Basic 구독](https://www.elastic.co/subscriptions)에서 진행했습니다. Elastic Cloud Hosted(ECH) 결과는 별도로 표시합니다. Serverless에서는 검증하지 않았습니다.
+- 실험 A~G는 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. A~D와 G는 합성 로그 100만 건(`lab-logs`, primary 1개, force merge 후 segment 1개), E는 숫자 ID 100만 건, F는 같은 로그 생성기로 만든 30만 건을 사용했습니다. 단일 노드라 절대 시간보다 cache 통계와 결과 건수에 의미가 있습니다. 실험 코드와 결과는 [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl)에 있습니다.
 - 비용이 큰 query 유형(큰 terms 집계, 깊은 페이지, 앞이 열린 wildcard, script)과 보호 설정은 [운영 06](../../operations/06-expensive-queries/)에서 다뤘습니다.
 - [Dev Tools 예제](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/console/02-query-dsl.console)는 실습 전용 환경에서 실행하세요. 첫 검색에는 시간 조건이 있어 아래 전체 기간 집계와 건수가 다를 수 있습니다.
 :::
@@ -34,7 +34,7 @@ sidebar:
 | 묻는 것 | 얼마나 잘 맞는가(`_score` 계산) | 맞는가, 아닌가 |
 | 어디서 | `query`, `bool.must`, `bool.should` | `bool.filter`, `bool.must_not`, `constant_score.filter`, `filter` 집계 |
 | 노드 쿼리 캐시 | 점수를 계산한 결과는 저장하지 않음 | 조건에 따라 저장 가능 |
-| 쓰임 | 검색어처럼 순위에 영향을 줘야 하는 조건 | 기간, 상태값, 카테고리, 권한처럼 맞고 틀림만 있는 조건 |
+| 쓰임 | 검색어처럼 순위에 영향을 줘야 하는 조건 | 기간, 상태값, 카테고리처럼 맞고 틀림만 있는 조건 |
 
 결제 서비스라는 조건은 두 화면 모두에서 필수입니다. 첫 화면은 장애 조건을 충족한 문서만 남깁니다. 두 번째 화면은 장애 조건이 맞으면 점수를 더합니다. 먼저 조건마다 이 역할을 적어 보세요.
 
@@ -47,7 +47,7 @@ filter context라고 해서 모두 cache에 들어가지는 않습니다([Node q
 - segment 단위로 cache합니다. 문서가 1만 건 이상이고 shard 문서의 3% 이상인 segment만 대상입니다. merge가 일어나면 cache가 무효가 될 수 있습니다.
 - 기본 설정으로 힙의 최대 10%를 쓰고 쿼리를 최대 10,000개 저장합니다.
 
-[실험 A](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_a.json)에서는 결제 서비스(`term`), ERROR 또는 WARN(`terms`), 상태 코드 500 이상(`range`)을 함께 옮겼습니다. 두 회차 모두 `must`와 `filter`에서 각각 677건이 일치했습니다. 마지막 행은 서비스만 남긴 별도 비교입니다.
+[실험 A](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_a.json)에서는 결제 서비스(`term`), ERROR 또는 WARN(`terms`), 상태 코드 500 이상(`range`)을 함께 옮겼습니다. 두 회차 모두 `must`와 `filter`에서 각각 677건이 일치했습니다. 마지막 행은 서비스만 남긴 별도 비교입니다. 이때 두 회차 모두 응답이 `value: 10000`, `relation: gte`였습니다. 이 기록만으로는 정확한 건수를 알 수 없습니다.
 
 여기서 `max_score`는 일치한 문서 중 가장 높은 관련도 점수입니다. `filter`만 두면 모두 0점이므로 일치 여부는 건수와 ID로 확인하세요. 캐시에 새로 들어간 항목과 적중 횟수는 각각 누적 삽입 횟수와 재사용 횟수의 증가분입니다.
 
@@ -81,7 +81,7 @@ filter context라고 해서 모두 cache에 들어가지는 않습니다([Node q
 | 절 | 의미 | 점수 | 이럴 때 |
 | --- | --- | --- | --- |
 | `must` | 모두 맞아야 함(AND) | 더함 | 검색어 조건 |
-| `filter` | 모두 맞아야 함(AND) | 0 | 기간, 상태, 권한, 카테고리 |
+| `filter` | 모두 맞아야 함(AND) | 0 | 기간, 상태, 카테고리 |
 | `should` | 최소 일치 수만큼 충족 | 점수 계산 시 더함 | 필수 OR 조건 또는 순위 조정 |
 | `must_not` | 맞으면 제외(NOT) | 0 | 제외 조건 |
 
@@ -175,7 +175,7 @@ GET lab-logs/_search
 
 ## mapping이 검색을 바꾸는 지점
 
-같은 로그 30만 건을 세 가지로 넣었습니다.
+실험 F에서는 같은 로그 30만 건을 세 가지 방식으로 색인했습니다.
 
 - mapping 없이 일반 index에 넣음(dynamic 기본)
 - 필드 타입을 정한 명시 mapping(`keyword`, `ip`, `long`, `message`는 `match_only_text`)
@@ -206,18 +206,18 @@ GET lab-map-dynamic/_mapping/field/host.*
 | 저장 크기(force merge 후) | 128MB | 103MB | 60MB |
 | `term host.name: host-00007` | 0건 | 1,499건 | 1,499건 |
 | `term host.ip: 10.0.0.0/24` | 0건 | 300,000건 | 300,000건 |
-| `match_phrase message` 10건 반환 | 6ms | 357.5ms | 322.5ms |
+| `match_phrase message`, `size: 10` | 6ms | 357.5ms | 322.5ms |
 
 ![mapping 없이 넣은 index의 Mappings 화면. `host.name`은 Text와 keyword multi-field 두 개로, `host.ip`도 ip가 아니라 Text로 잡혔습니다.](../../../assets/search/index-mapping-dynamic-host.jpg)
 
-이 실험은 `_field_caps`에서 이름이 밑줄로 시작하지 않는 필드를 셌습니다. `message`는 세 곳 모두 `text`로 보고됩니다. 실제 매핑 타입은 `GET <index>/_mapping/field/message`로 확인하세요.
+저장 크기는 primary shard의 `store_bytes`를 1,000,000으로 나눠 MB 단위로 반올림했습니다. `_field_caps`에서는 이름이 밑줄로 시작하지 않는 필드만 셌습니다. `message`는 세 곳 모두 `text`로 보고됩니다. 실제 매핑 타입은 `GET <index>/_mapping/field/message`로 확인하세요.
 
-1. 기본 동적 매핑에서 날짜나 숫자로 감지되지 않은 문자열은 두 필드로 들어갑니다. `text`와 `.keyword`(`ignore_above` 256)입니다([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). 동적 매핑의 저장 크기는 명시 매핑보다 약 24% 컸습니다. 여러 필드의 타입도 함께 바뀌어 이 차이를 다중 필드 하나로 설명할 수 없습니다.
+1. 기본 동적 매핑에서 날짜나 숫자로 감지되지 않은 문자열은 두 필드로 들어갑니다. `text`와 `.keyword`(`ignore_above` 256)입니다([Dynamic field mapping](https://www.elastic.co/docs/manage-data/data-store/mapping/dynamic-field-mapping), [keyword](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)). 동적 매핑의 저장 크기는 명시 매핑보다 24.4% 컸습니다. 원본 바이트 수의 차이 25,171,202를 명시 매핑의 103,213,820으로 나눴습니다. 여러 필드의 타입도 함께 바뀌어 이 차이를 다중 필드 하나로 설명할 수 없습니다.
    - `host.name`에 `term`을 쓰면 0건입니다. standard analyzer가 `host`, `00007`로 나눠 저장했기 때문입니다. `host.name.keyword`를 써야 맞습니다.
    - IP는 `ip`로 잡히지 않아 CIDR 조회를 할 수 없습니다.
    - 256자를 넘는 값은 `.keyword`에 들어가지 않아 정확히 일치하는 검색에서 빠집니다.
 2. 실험의 [로그 데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream)은 `logsdb`였고 `host.ip`가 `ip`로 잡혔습니다. 운영 환경에서는 스트림 이름만으로 판단하지 말고 실제 index 모드와 매핑을 확인하세요.
-3. [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)는 구 검색에서 원문을 읽어 위치를 확인합니다. [같은 구 검색](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_f.json)에서 문서 10건을 받으면 위 표처럼 차이가 컸지만, 문서 없이 정확한 건수만 구하니 순서대로 0.5ms, 1ms, 1.5ms였습니다. 문서 반환은 20회, 건수 조회는 10회의 중앙값입니다. 자주 쓰는 화면의 반환 건수와 정렬 조건으로 다시 비교하세요.
+3. [match_only_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/match-only-text)는 구 검색에서 원문을 읽어 위치를 확인합니다. [같은 구 검색](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_f.json)에서 최대 10건을 요청한 결과는 위 표와 같았습니다. 반면, 문서 없이 정확한 건수만 구하니 순서대로 0.5ms, 1ms, 1.5ms였습니다. 각 조건에서 준비 요청 3회를 뺀 뒤 문서 반환 요청 20회와 건수 조회 10회의 중앙값을 각각 기록했습니다. 각각 한 묶음만 남아 있어 회차 간 편차는 알 수 없습니다. 자주 쓰는 화면의 반환 건수와 정렬 조건으로 다시 비교하세요.
 
    두 조건은 반환 건수와 `track_total_hits` 설정이 다릅니다. 건수 조회는 준비 요청 3회 후에도 요청 캐시를 끄지 않았습니다. 캐시 적중 기록이 없어 시간 차이에서 원문 확인 비용만 분리할 수 없습니다.
 
@@ -289,11 +289,11 @@ GET lab-app-logs-2026.11/_search
 | 100개 | 1.0ms | 0.18ms |
 | 1,000개 | 8.0ms, 8.6ms(2회) | 0.83ms, 0.83ms(2회) |
 
-고유 ID 100개는 100건에 일치했지만 계정 ID 100개는 99,457건에 일치했습니다. 계정 ID에서 중앙값은 `long` 10.9ms, `keyword` 12.0ms로 순서가 바뀌었습니다. [숫자 식별자 매핑](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/number)을 정할 때는 범위 검색 필요 여부부터 따지고, 실제 목록 길이와 ID별 문서 수를 함께 재현하세요.
+1회차에 계정 ID 100개로 찾은 문서는 99,457건이고 중앙값은 `long` 10.9ms, `keyword` 12.0ms였습니다. 표의 고유 ID 100개는 2회차에만 조회했고 100건이 일치했습니다. 두 필드의 시간 순서가 달라도 회차와 일치 건수가 함께 달라 원인을 한 가지로 좁힐 수 없습니다. [숫자 식별자 매핑](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/number)을 정할 때는 범위 검색 필요 여부부터 따지고, 실제 목록 길이와 ID별 문서 수를 함께 재현하세요.
 
 ## 색인 시점에 미리 해 두기
 
-공식 튜닝 가이드에서 Query DSL에 효과가 있는 항목입니다([Tune for search speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)).
+다음은 공식 튜닝 가이드에서 골라 실제 검색으로 비교할 항목입니다([Tune for search speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/search-speed)).
 
 - 여러 필드를 찾는 `multi_match`나 `query_string`이 느리면 `copy_to`로 검색할 값을 한 필드에 모아 보세요. 같은 요청으로 일치 문서와 처리 시간이 어떻게 바뀌는지 확인하세요.
 
@@ -337,7 +337,7 @@ Elasticsearch에는 검색 cache가 두 가지 있습니다.
 
 ([Shard request cache](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache))
 
-[실험 B](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_b.json)에서는 각 조건을 회차마다 20번씩 조회했습니다. 아래 수치는 1회차와 2회차의 캐시 카운터 증가분입니다. 문서를 10건 반환한 요청과 집계만 받은 요청을 따로 실행했습니다.
+[실험 B](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_b.json)에서는 각 조건을 회차마다 20번씩 조회했습니다. 아래 수치는 1회차와 2회차의 캐시 카운터 증가분입니다. 두 요청 모두 서비스별 집계를 포함했습니다. 한쪽은 문서도 최대 10건 요청했고 다른 쪽은 집계만 요청했습니다.
 
 | 범위(`gte`, `lte`) | 쿼리 캐시 적중(`size: 10`) | 미적중(`size: 10`) | 요청 캐시 적중(`size: 0`) |
 | --- | --- | --- | --- |
@@ -347,7 +347,7 @@ Elasticsearch에는 검색 cache가 두 가지 있습니다.
 
 [날짜 경계](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query)가 달라진다는 점이 중요합니다. 예를 들어 10시 15분 30초에 분 단위를 적용하면 시작은 9시 15분 정각이고 끝은 10시 15분의 마지막 밀리초입니다. 정확한 직전 한 시간이 필요하면 원래 범위를 유지하세요.
 
-[실험 G](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_g.json)에서는 `size: 0`으로 데이터 전체를 덮는 상대 범위(`now-4h/m`부터 `now/m`까지)와 최초·최종 문서의 절대 시각을 비교했습니다. 두 조건 모두 두 회차 각각 20회 중 요청 캐시 적중 19회였습니다. 이 통계로 내부에서 어떤 조건을 제거했는지는 확인할 수 없습니다.
+[실험 G](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_g.json)에서는 `size: 0`으로 전체 기간을 겨냥한 상대 범위(`now-4h/m`부터 `now/m`까지)와 최초·최종 문서의 절대 시각을 비교했습니다. 두 조건 모두 두 회차 각각 20회 중 요청 캐시 적중 19회였습니다. 요청 시각과 집계 결과를 저장하지 않아 두 범위가 같은 문서를 포함했는지, 내부에서 어떤 조건을 제거했는지는 확인할 수 없습니다.
 
 같은 기간의 집계를 반복할 때는 아래 예시 시각을 데이터에 맞게 바꾸고 요청 본문을 고정하세요. 캐시 초기화는 실습 인덱스에서만 진행하세요.
 
@@ -422,7 +422,7 @@ GET lab-logs/_search
 }
 ```
 
-첫 요청의 `explanation`은 `+(ConstantScore(message:pool) ConstantScore(message:exhausted)) #service.name:payment`였습니다(ECH 9.5.5). `+`는 점수를 더하는 필수 절, `#`은 점수 없는 filter입니다. `match_only_text`라 단어마다 `ConstantScore`가 붙었습니다. 두 번째 요청은 응답의 `profile.shards[].searches[].query`에서 절마다 걸린 시간을 봅니다.
+첫 요청의 `explanation`에서 검색어와 서비스 조건을 확인하세요. `+`는 필수 절, `#`은 점수를 계산하지 않는 필터를 뜻합니다. 두 번째 요청은 응답의 `profile.shards[].searches[].query`에서 절마다 걸린 시간을 봅니다.
 
 ## 같은 두 건에 어떤 문서가 남았나
 
@@ -434,26 +434,34 @@ A팀을 찾는 `should`만 두면 `a`, `b`가 나옵니다. 같은 `bool`에 pro
 
 다섯 조건 중 하나까지만 빠져도 된다면 `minimum_should_match`에 무엇을 넣어야 할까요? [비율 계산 규칙](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-minimum-should-match)에 따라 `75%`는 3.75를 내림해 세 개만 요구합니다. `-25%`는 빠져도 되는 개수 1.25를 내림해 하나만 허용합니다. 운영 필터를 고정한 [9.6.0 Basic 합성 시험](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/editorial-103/query-and-rollout) 두 회차 모두 `75%`에서는 `three`와 `four`가, `-25%`에서는 `four`만 남았습니다.
 
-[질의와 응답](https://github.com/Munsik/engineering-notes/tree/229c76ac9cc0e83ec75ea5fe7003db6050172921/labs/editorial-103/series-and-filters) · [핵심 판단](#key-takeaway)
+[질의와 응답](https://github.com/Munsik/engineering-notes/tree/229c76ac9cc0e83ec75ea5fe7003db6050172921/labs/editorial-103/series-and-filters)
+
+### 결제 시도에서 503이 났을까?
+
+한 요청 안에 결제와 장바구니 시도가 하나씩 있습니다. 두 시도를 `nested` 배열로 저장했습니다. 요청 a의 상태 코드는 결제 503, 장바구니 200입니다. b는 결제 200, 장바구니 503이고 c는 둘 다 200입니다. 결제와 503을 각각 별도 [`nested` 쿼리](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-nested-query)로 찾고 바깥 `bool.filter`에서 둘 다 요구하면 어떤 요청이 남을까요?
+
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/307b7ae28c110a10a0292dbf62b3c0e5ff2a3859/labs/editorial-103/pairs-and-values) 모두 a와 b가 나왔습니다. 각 쿼리가 서로 다른 시도에서 일치해도 같은 상위 요청을 반환하기 때문입니다. 결제 자체가 실패한 요청만 필요하다면 하나의 `nested` 안에서 두 조건을 모두 요구하세요. 그러자 a만 남았고 다시 두 쿼리로 나누면 b도 돌아왔습니다.
+
+[핵심 판단](#key-takeaway)
 
 ## 판단 기준
 
-별도 실험에서는 합성 문서 두 건을 썼습니다. A팀만 고르는 `should`는 ID `a` 한 건을 찾았습니다. 두 문서 모두 통과하는 `exists` 필터를 더하자 `a`와 `b`가 나왔습니다. `minimum_should_match: 1`을 지정하면 다시 `a`만 남았습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
+별도 실험에서는 합성 문서 두 건을 썼습니다. A팀만 고르는 `should`는 ID `a` 한 건을 찾았습니다. 두 문서 모두 통과하는 `exists` 필터를 더하자 `a`와 `b`가 나왔습니다. `minimum_should_match: 1`을 지정하면 다시 `a`만 남았습니다. [로컬 9.6.0 Trial에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**선택어가 하나도 맞지 않는 문서가 보이면 검색 담당자는 같은 `bool`의 `filter`와 `minimum_should_match`를 함께 확인하세요.**
+**결제 장애 후보만 보여 주려면 결제 서비스 필터와 같은 `bool`에 ERROR와 503을 각각 `should`로 넣고 `minimum_should_match: 1`을 지정하세요.**
 
-`should`만 있을 때는 하나 이상 맞아야 합니다. 같은 `bool`에 `filter`를 추가하면 기본 최소 일치 수가 1에서 0으로 바뀌어 선택어가 모두 빠진 문서도 통과할 수 있습니다.
+`should`만 있을 때는 하나 이상 맞아야 합니다. 같은 `bool`에 `filter`를 추가하면 기본 최소 일치 수가 1에서 0으로 바뀌어 선택어가 모두 빠진 문서도 통과할 수 있습니다. 검색 담당자는 같은 결제 로그를 두고 ERROR 200과 INFO 503은 남고 INFO 200은 빠지는지 ID로 확인하세요. 하나라도 어긋나면 배포를 보류하세요.
 
-합성 문서 세 건에서 운영 환경 필터를 추가하자 결과 수는 두 건 그대로인데 A팀 개발 문서 `b` 대신 B팀 운영 문서 `c`가 들어왔습니다. A팀 운영 화면이라면 `minimum_should_match: 1`을 지정하고 응답에 ID `a`만 남는지 확인하세요. 모든 팀을 보여 주고 A팀에 가점만 주려면 `c`도 남도록 최소 일치 수를 0으로 두세요.
+합성 문서 세 건에서 운영 환경 필터를 추가하자 결과 수는 두 건 그대로인데 A팀 개발 문서 `b` 대신 B팀 운영 문서 `c`가 들어왔습니다. A팀의 운영 문서만 필요하다면 `minimum_should_match: 1`을 지정하고 응답에 ID `a`만 남는지 확인하세요. 모든 팀을 보여 주고 A팀에 가점만 주려면 `c`도 남도록 최소 일치 수를 0으로 두세요.
 
 </aside>
 
 | 상황 | 권장 |
 | --- | --- |
-| 기간, 상태, 권한 조건 | `filter` |
+| 기간, 상태, 카테고리 조건 | `filter` |
 | 검색어 | `must`의 `match` |
 | `filter`와 OR 조건 | `should`만 든 `bool`을 `filter` 안에 넣거나 `minimum_should_match: 1` |
 | `text` 필드에 `term`을 씀 | 의도가 정확히 같은 값이면 `keyword`(`.keyword`), 단어 검색이면 `match` |
@@ -461,7 +469,7 @@ A팀을 찾는 `should`만 두면 `a`, `b`가 나옵니다. 같은 `bool`에 pro
 | 로그에서 구 검색이 잦음 | 그 필드만 `text`로. 나머지는 `match_only_text` |
 | 상대 시간(`now`) 조건 | 시간 경계 변경이 허용될 때만 분 단위로 맞춤. 고정 기간 집계는 절대 시각으로 시험 |
 | 정확한 전체 건수가 필요 없음 | `track_total_hits` 기본값, 건수가 아예 필요 없으면 `false` |
-| 여러 필드에서 검색 | `copy_to`로 필드 수 줄이기 |
+| 여러 필드에서 검색 | `copy_to` 전후의 일치 문서와 검색 시간 비교 |
 | 느린 query 원인 파악 | Profile API, Search Profiler, cache 통계 |
 
 ## 참고 문서
