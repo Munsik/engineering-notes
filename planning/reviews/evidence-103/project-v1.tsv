@@ -23,7 +23,6 @@ search/04-korean-analysis.md	90d58ab8764fa2e120a18c91e1360ce57f0594406a39882edf9
 data/05-tiers-and-retention.md	3c5540645f60db83cd15e0ae90cbe2cfcf15db9844ff41d2da5de494f0926d44	95c9e41f77b14794e949dc82878dcad64f970625db5d87cd2e6da7b46f05ae08	batch-tier-review.md	E	E	P	P	P	E	P	P	P	E	P
 search/01-query-languages.md	069eb9b99c995a889576bab4baccdeb083eaa09ab5b5e874d39519418cc7f5c7	881b172f7c259fecb886310178599ee991f9ef91bee484737fe511f261070669	batch-lang-review.md	E	E	P	P	P	E	P	P	P	E	P
 search/07-context-assembly.md	8925ba79b57c8ab957a1ec3b3a5f3658e346cbfd78c68a6d119a5150d1de740a	2785e5d79137641b391735ed46891ccc7ce1045117b008c3b351b19a0a53cf85	batch-context-review.md	E	E	P	P	P	E	P	P	P	E	P
-ml/anomaly-detection/02-bucket-span-and-data.md	ab507a3760e96b384bcb80b3333effed38ebf98ed0c14fb9850725b014e045b4	558df74897bafd6d3edea32738eba87c4c902dc13a40e5f0d9a9a9d4ab883098	batch-span-review.md	E	E	P	P	P	E	P	P	P	E	P
 ml/anomaly-detection/03-memory-and-scale.md	460ba76fad7cd186ff850e3781409313c28182ccc23580c1eefe4cb63be6409f	c4c603ad54df62a1962213fbf11d073807ff1553bf8fd7457c0b6d70df8663f3	batch-mem-review.md	E	E	P	P	P	E	P	P	P	E	P
 search/08-model-dependency.md	4259588bf5223e39878b568c21d42fd711c1bd435c9b954ce241572ec3a15ac9	dff169d19cdc31799faad6eaba1173598c2e080385525d635f3a23e0cae21ed7	batch-model-review.md	E	E	P	P	P	E	P	P	P	E	P
 change/11-upgrade-95-96.md	f8fd5714d2553ebb44e3688e72530be41346c8f10a2c5256c9e78e612a1c9322	1315bfcc87a5f5b56fcc086da6060ac344339f57aa5ca0c7cddd20fe56b13957	batch-upgrade96-review.md	E	E	P	P	P	E	P	P	P	E	P
@@ -32,7 +31,6 @@ search/09-agents-in-production.md	18f5fcd9bc48a794801481a0badbc79050a68d60508945
 ml/anomaly-detection/09-manufacturing-aiops.md	a1d83ed1eefd2c796401378261a842c79dad8a29f05089076d8e0ea9e408d7c2	a8af25f0301b4dcdfcff168957d25e28cd03d3f2e9de7e2e94220b5de19f4c7f	batch-manufacturing-review.md	E	E	P	P	P	E	P	P	P	E	P
 search/10-rag-evaluation.md	f8fe7efc7a23cb2fbde97f61726498f35043ec1cb1b8c5ba62b904209a83b2c7	52e59247b068607bc0f7e4cf838be69a90cfe8a9b1b2fed577970908cf516d2e	batch-raggrade-review.md	E	E	P	P	P	E	P	P	P	E	P
 ml/anomaly-detection/10-operating-loop.md	62c57f6bdd4461032c755c6621a0799d83458ca70998f4a9581939f7bcf9919c	e1499d1f65d49c6b563a96c68fb918851e14f49618eb3ae540d311b0644dc978	batch-loop-review.md	E	E	P	P	P	E	P	P	P	E	P
-search/02-query-dsl.md	cdfba8a40d046478d58de8f2459ff79353e69f87b9e60054b331d9e9e55f6c6e	53e3e22a6594b2575dba7a43ee56cf5ceaea1fbf1a909507b4fb7cbd0a3cd87a	batch-boolquery-review.md	E	E	P	P	P	E	P	P	P	E	P
 ingest/08-fleet-at-scale.md	1072b6bd1ec502a8d02842719cb0a1b487811b7485d914cbda3fba62b552faa4	8cf7f2d0e29e38dd93b2e0161be97ef96971fe2b508917bccaeb4eb673bd3d2a	batch-rollout-review.md	E	E	P	P	P	E	P	P	P	E	P
 data/07-time-series.md	3c8b60588a740d64b29ccd39aba673f8ccf14ce40d7ea2ac654e8f901683d73e	11e3ffcea81f5b3e53153ba23418094e51716a7b89b3aeb6edc0d69f7168cde5	batch-gauges-review.md	E	E	P	P	P	E	P	P	P	E	P
 ml/anomaly-detection/04-reading-results.md	a76e28c9f6ac00e0764712886d7be973eb85be458ad255ed909748d7d67293ba	05642b9970c6f3ba718dfba4fb23a97238de10dcce1c9756851c79e9b1d9450c	batch-rescore-review.md	E	E	E	P	P	E	P	P	P	E	P
@@ -40,3 +38,5 @@ search/05-synonyms.md	f2fb1b7783cbebd3ee6455da3af53bb10f523e3f7d8805ade6a8d4cadb
 ml/anomaly-detection/05-noise-and-exceptions.md	ebea50248e2a6bbe721e73b759874d520e8b23a7d0a039b39e0f7ec5a8bbb80c	11dca51b286e6f468aee2b669cc18e98344adedc0d4d1212c11d931f808f063c	batch-scoped-review.md	E	E	E	P	P	E	P	P	P	E	P
 data/06-mappings-and-fields.md	000d764805185e8857df3e8bcbd07e0d23a96cc8a8b7eb4fdcfb6f41975bfe17	098114799bee8f94157e5be5815f11e9f42fdd23e3ccb12fa3fe0d49649d8d97	batch-fieldcopy-review.md	E	E	E	P	P	E	P	P	P	E	P
 ingest/01-choose-collector.md	17d5d2062a77c559faaccb43b6e97692ebbca8357093d5ac8a98e3f9ddacc596	69b30ccc9534056632ab06a359a9d4e1e0ecef47b4d7468e172ade8e76ec14be	batch-retryitem-review.md	E	E	E	P	P	E	P	P	P	E	P
+search/02-query-dsl.md	55f7d38af02018eda5d695ca01bb630bd1cbf0c4ab67def9c542bb1c9b795c12	68720cb1353ad13904ff6324d5aebc6fa87ec1bdc7015984a396ba88c89a649b	batch-pairing-review.md	E	E	E	P	P	E	P	P	P	E	P
+ml/anomaly-detection/02-bucket-span-and-data.md	149360225dfcec11223a5b2c2256f3619daa7bce5c02bae3e2208bc41297b320	a157b5ef9dae08a45f206b577ae88cee27a156c4b112c93fda16dcdec0453ede	batch-valuegap-review.md	E	E	E	P	P	E	P	P	P	E	P

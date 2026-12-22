@@ -1,5 +1,7 @@
 # 6. 원하는 데이터를 빠르고 정확하게 찾기
 
+2026-12-22 [검색 02 재심](../reviews/evidence-103/batch-pairing-review.md). 결제 시도가 실패한 요청과 결제 및 다른 서비스 오류가 함께 있는 요청을 나눈다. 두 [nested 쿼리](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-nested-query)가 각각 같은 부모를 돌려줘도 한 시도에서 일치했는지 확인한다. 03에서 집계하기 전에 제외해야 할 요청 ID를 확인한다.
+
 2026-12-22 개정 검토. 04에서 분석한 토큰으로도 같은 상품을 놓칠 때 [05](../reviews/evidence-103/batch-restore-review.md)에서 기존·신규 질의의 필수·제외 ID와 복원한 전체 규칙을 대조한다. 누락을 먼저 해결하고 06에서 후보를 만드는 방법을 고른다.
 
 2026-12-22 [02 재검토](../reviews/evidence-103/batch-boolquery-review.md). 검색 01에서 고른 요청을 결제 화면에 적용한다. 같은 건수라도 허용하지 않은 ID가 들어왔는가? 다섯 조건 중 하나까지 빠져도 된다면 어느 비율을 지정할까? 운영 필터를 고정한 두 번의 검색으로 허용 목록과 비교한다. 조건을 결정한 뒤 03에서 집계와 비용을 확인한다.

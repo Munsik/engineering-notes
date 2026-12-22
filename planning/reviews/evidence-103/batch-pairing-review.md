@@ -1,0 +1,40 @@
+# 검색 02 · 결제 로그를 거르는 조건과 측정 단위
+
+2026-12-22 10:35:30 KST 착수. 6f2dcb6e093494950bd8ba5aa4bedfd1167670ba의 [이전 검토](batch-boolquery-review.md), [기획 6-2](../../collections/06-search.md), [한국어](../../../src/content/docs/search/index.md)와 [영어](../../../src/content/docs/en/search/index.md) 색인을 먼저 읽었다.
+
+## 편집 전 계획
+
+- V01 search/02-query-dsl.md 기존 원고의 링크, 실험별 원본과 호출 코드를 재확인한다. [출처 기준](../../SOURCES.md), [한국어](../../style-guide.md), [영문](../../en-style-guide.md)과 [용어](../../en-glossary.md)를 적용한다. 브랜치와 열린 PR, 권리 고지는 통합 시점에 대조한다.
+- V02 search/02-query-dsl.md 검색 01에서 Query DSL을 고른 결제 로그 화면 담당자가 장애 필터 변경을 배포할지 판단한다. INFO 200이 왜 보이는가? 두 요청에서 적중 건수가 같으면 결과도 같은가? 저장 공간과 반복 시간의 단위는 무엇인가? 같은 수에 ID가 바뀌는 반례와 전체 로그가 필요한 화면을 대조한다. 응답 속도 우열이나 접근 제어 효과는 범위 밖이다.
+- V03 search/02-query-dsl.md 시리즈 출발 질문은 더 빠른 검색이 필수 문서를 유지하는가다. 02에서 포함·제외 ID와 원래 요청 및 후보 요청을 남기고, 03의 ES|QL에서 입력 문서와 집계를 대조한다. 04의 분석기 선택은 검색어를 토큰으로 분해하는 별도 판단이다. 12에서 상위 결과와 필요한 근거를 확인해 허용할 오류와 되돌릴 조건을 기록한다. 양 언어 색인의 기존 02 경로를 사용한다.
+
+## C45 수치와 근거 재확인
+
+2026-12-22 [실행 코드](../../../labs/search/query-dsl/run.py), [측정 함수](../../../labs/search/common.py), [환경](../../../labs/search/query-dsl/README.md)과 [A~G·I·J 저장값](../../../labs/search/query-dsl/results/)을 양쪽에서 대조했다. 아래는 기존 결과 재검산이다. 로컬 9.5.7 Basic 실험의 vCPU 1과 힙 1GB는 환경 설명에서 가져왔다.
+
+- A. 두 회차 모두 세 조건에서 677건이다. 최대 점수 4.0789347을 4.08로 표시했다. 쿼리 캐시 추가·적중은 must 1·42, filter 3·84, 서비스 단독 0·0이다. 84/(84+48)은 63.6%다. 통계는 준비 3회 포함, 중앙값은 40회만 포함한다. 7/1ms에서 1/1ms로 달라졌다. 서비스만 남긴 응답은 두 번 모두 하한 10,000이다. D의 전체 125,063건을 A 응답에서 복원할 수 없다. ECH 9.5.5의 I는 200,001건, 7개 조합별 40회다. terms가 있는 네 조합만 추가 1이다.
+- B와 G는 준비 없이 각 20회다. B의 size 10과 0 모두 서비스 집계가 있다. 상대 구간과 분 단위의 쿼리 캐시 적중·미적중은 19·24와 34·9, 다음 회차 19·24와 38·5다. size 0 요청 캐시 적중은 모두 0이다. G에서는 두 조건에서 각 19회 적중했다. 요청 시각과 집계 응답이 없어 같은 문서였다고 단정하지 않는다. 10시 15분 30초는 계산 예다.
+- C의 30회 중앙값은 기본 14/14.5, 정확한 900,108건을 센 조건 13/15.5, 집계 생략 8/8ms다. D에서는 should 단독 69,434건, 결제 조건과 선택어 유무 각각 125,063건, 최소 1 또는 중첩 시 각각 8,652건이다. ERROR 200 등은 검증 예다.
+- E는 ID 100만 건, 각 300회의 중앙값 0ms와 앞 101개 별도 프로파일 43.8/42.2 및 51.7/43.2µs다. 10,179,978 및 16,548,229바이트를 십진 MB로 반올림했다. F는 30만 건, 필드 55/38/45개, 저장 128,385,022/103,213,820/59,936,665바이트다. 명시 매핑 대비 증가율은 24.4%다. 호스트명 0/1,499/1,499건, CIDR 0/300,000/300,000건이다. 동적 하위 필드도 호스트명 1,499건이다. 구 검색은 최대 10건 요청 20회의 중앙값 6/357.5/322.5ms, 건수만 요청한 10회는 0.5/1/1.5ms다. 실제 반환 건수를 입증하는 응답은 없다.
+- J의 고유 ID 200만 건에서 20회 프로파일 중앙값은 1개 0.052/0.043, 10개 0.152/0.163, 100개 1.046/0.183ms다. 1,000개는 8.028/0.828과 8.591/0.834ms다. 계정 100개 99,457건의 10.932/12.022ms는 1회차에만 있다. 고유 100개는 2회차에만 있어 같은 회차의 비교로 해석하지 않도록 수정했다.
+
+## 반론과 검토 범위
+
+- V06 search/02-query-dsl.md [세 문서](../../../labs/editorial-103/series-and-filters/)의 두 회차 모두 a,b → a,c → a → a → a,c다. 기대값 a 외에 들어온 문서가 바뀌었다. [다섯 조건](../../../labs/editorial-103/query-and-rollout/)도 75%에서 three·four, -25%에서 four였다. 별도 두 문서 시험은 [첫 회차](../../../labs/editorial-103/run1.ndjson)와 [둘째 회차](../../../labs/editorial-103/run2.ndjson)의 2행 및 17~19행에서 Trial, a → a,b → a를 확인했다.
+- V10 search/02-query-dsl.md 책임자가 모든 결제 로그를 보려면 최소 1을 강제할 때 정상 기록을 잃는다. 실무자는 캐시 적중이 높으면 더 빨라진다고 반론할 수 있지만 A의 두 번째 중앙값은 같았다. 개별 지연, 부하와 ID 확인 없이 변경을 승인하지 않는다. 기존 검증 응답의 출처를 확인하기 어려워 특정 설명 문자열을 실제 반환값으로 인용하지 않았다.
+
+2026-12-22 [Boolean query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-bool-query)의 기본 최소 일치 수, [비율 내림](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-minimum-should-match), [분 경계](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query)의 gte와 lte, [쿼리 캐시](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/node-query-cache-settings)의 1만 문서·3%, 기본 최대 1만 쿼리·힙 10%, [요청 캐시](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/shard-request-cache)의 size 0, [하한](https://www.elastic.co/docs/solutions/search/the-search-api), [동적 하위 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)의 256자, [릴리스](https://www.elastic.co/docs/release-notes/elasticsearch)와 [구독표](https://www.elastic.co/subscriptions)의 Query DSL 항목을 대조했다. 실제 계약과 Serverless, 과거 독립 반복, 전체 문장·버전 예외 및 독해는 남겼다. 코드 블록·절 제목·외부 링크를 양쪽에서 보존했다. C45를 확인하고 최종 승인은 보류한다.
+
+2026-12-22 10:39:01 KST 원고·수치 대조 종료.
+
+## 통합 재심
+
+두 시도가 섞인 상황에서 결제 자체가 503인 요청은 a뿐이다. [nested 문서](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-nested-query)와 새 응답을 대조했다. 독립된 두 9.6.0 Trial 노드 모두 조건을 나누면 a와 b, 같은 시도 안에서 요구하면 a, 다시 나누면 a와 b였다. ID 집합 차이는 회차 간 0건이다. 장바구니에서만 503이 난 b도 조사 대상이라면 묶을 이유가 없다. 검색 결과로 실제 결제 실패나 조치 성공을 추론할 수 없다. 자체 관리형과 [Hosted](https://www.elastic.co/subscriptions/cloud)의 Query DSL 행에서 각 등급의 제공 표시를 확인했다. 구독별 성능 검증은 하지 않았다.
+
+C45는 두 언어에서 과거 통계의 분모와 단위, 예시, 신규 응답을 분리해 확인했다. C06·08·12·13·21·26·42~44는 미결이다. 모델은 절 질문 6/6, 전이 설명의 판정 2/2가 일치했지만 단답은 한국어만 맞았다. 자유 답변에서 한국어는 최소 일치 수 지정과 ID 확인 방법을 제시했으나 기본값 변경 이유를 빠뜨렸다. 영어는 1에서 0으로 바뀌는 조건을 설명했다. 적용 이유와 조치를 함께 재현하는지 다시 확인해야 한다.
+
+[새 실험과 원본](../../../labs/editorial-103/pairs-and-values/) · [출처별 대조](batch-pairing-sources.tsv) · [절별 모델 응답](batch-pairing-reader.jsonl) · [전이 시험](../../../labs/editorial-103/reader/transfer/)
+
+통합 검토에서 main 8261b4a와 PR의 기준 차이 및 [권리 고지](../../../LICENSE)를 확인했다. 자료 공개 시점의 확인은 남는다. 한영 색인에서 기존 대표 경로를 유지하고 위 인계 과제를 연결해 V03을 확인했다. V01·02·06·10은 위 범위에서 재검토했다. V04·05·07·08·09·11은 전체 근거, 비교 설계, 권리, 문체, 실습 및 독해 검토가 끝나지 않아 보류한다. 실제 초독자 시험은 하지 않았다.
+
+한영 양쪽에서 일반 진입, 표와 언어 이동, 핵심 판단 직접 진입을 320px·1280px로 점검하고 390px에서도 판단 문구를 읽었다. 페이지 가로 넘침은 없었다. 영어판은 스크롤해 마지막 줄까지 확인했다.

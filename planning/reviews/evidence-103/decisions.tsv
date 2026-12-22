@@ -397,3 +397,6 @@ ml/anomaly-detection/05-noise-and-exceptions.md	C05	E	batch-scoped-review.md · 
 ml/anomaly-detection/05-noise-and-exceptions.md	C45	E	batch-scoped-review.md · 화면 두 장, 두 기본 작업의 조건, Hosted 확정 점수와 임계값별 건수, 로컬 입력, 새 실험의 호스트별 평균과 점수를 각 원본 또는 예시에 대조했다.
 data/06-mappings-and-fields.md	C45	E	batch-fieldcopy-review.md · 한영 A~D의 매퍼 추정값·표본과 상태 코드 가정, 1천·5만 필드 왕복 시간, 재색인 전후 필수 코드별 ID를 원본·계산 예와 대조했다.
 ingest/01-choose-collector.md	C45	E	batch-retryitem-review.md · 한영 수집 경로별 순번·중복·관측 구간과 재개 후 경과 시간을 원본과 대조했다. 새 Bulk 비교는 응답과 재전송 후 값별 사본 수로 검산했다.
+search/02-query-dsl.md	C45	E	batch-pairing-review.md · A~G와 I·J에서 요청 횟수, 캐시 통계와 시간 단위를 대조했다. 서로 다른 회차와 상한을 구분하고 새 검색 비교에서 시도별 ID를 확인했다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C05	E	batch-valuegap-review.md · 02 개정용 공식 출처 21개를 대조해 작업, 데이터 피드, 점수, 집계 분모와 구독 근거를 기획에 기록했다. 최초 기획은 확인하지 않았다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C45	E	batch-valuegap-review.md · 확정 레코드의 최초 및 조회 시점 최고점, 구간별 표본 수와 평균, 지연 검사 주기와 새 시험의 값 수를 한영 원고와 대조했다.

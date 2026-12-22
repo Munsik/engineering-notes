@@ -513,3 +513,6 @@ source_id	page_sha256	badges	placement_in_article
 1593	8f45879fc38a6140a882087abef37d07976f7a6caf25596da386d3ad6c26c0fc	2	Serverless ga @1 | Stack ga @2
 1595	7d2375ecf0744b9fe519a60419a732b44bc88d38fa17e34ba563b6df0820eb6b	17	Serverless ga @1 | Stack ga @2,4,5,7,8,9 | Stack ga 9.6+ @3,6 | Stack removed 9.4 @10,12,15,16,17 | Stack ga 9.4+ @11,13,14
 1596	09406f125ff3aaf5bb2c5e23c6cfff9e2e85bb4a17efc4c9debfdadbd00bf321	2	Serverless ga @1 | Stack ga @2
+1597	7238776c729becab3e74e33accb363bde1e8f6f725c482284fba4cea72d44cd7	0	""
+1599	647fa5c6277d4f864fe37140a1de68501136072b59e4c7db94372a2c2be0dfab	2	Serverless ga @1 | Stack ga @2
+1600	e5d05aee671740e9ea59ebdc9f776ad752eca1a3eaed6dfd281109970009b8cc	2	Serverless ga @1 | Stack ga @2

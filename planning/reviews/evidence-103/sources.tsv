@@ -1595,3 +1595,7 @@ id	url	resolved	response_sha256	extracted_characters
 1594	https://github.com/Munsik/engineering-notes/tree/e7320d60df96327346a7ef111ca4080bf46b5932/labs/editorial-103/source-and-retry	e7320d60df96327346a7ef111ca4080bf46b5932:labs/editorial-103/source-and-retry/README.md	1a0da918e130903e6a5f92684d6ef1036ec10d7b27719c2170b0d80f7f73b6f0	1673
 1595	https://www.elastic.co/docs/reference/fleet/kafka-output		7d2375ecf0744b9fe519a60419a732b44bc88d38fa17e34ba563b6df0820eb6b	26164
 1596	https://www.elastic.co/docs/reference/beats/filebeat/how-filebeat-works		09406f125ff3aaf5bb2c5e23c6cfff9e2e85bb4a17efc4c9debfdadbd00bf321	5023
+1597	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-nested-query		7238776c729becab3e74e33accb363bde1e8f6f725c482284fba4cea72d44cd7	7950
+1598	https://github.com/Munsik/engineering-notes/tree/307b7ae28c110a10a0292dbf62b3c0e5ff2a3859/labs/editorial-103/pairs-and-values	307b7ae28c110a10a0292dbf62b3c0e5ff2a3859:labs/editorial-103/pairs-and-values/README.md	eda8f8facfc139e078e91657e618867536d14a27c565dfd1e73aeeaf6b4d5dc2	1292
+1599	https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation		647fa5c6277d4f864fe37140a1de68501136072b59e4c7db94372a2c2be0dfab	3051
+1600	https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation		e5d05aee671740e9ea59ebdc9f776ad752eca1a3eaed6dfd281109970009b8cc	2433

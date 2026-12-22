@@ -4,6 +4,17 @@
 
 2026-12-22 개정 검토. [이상 탐지 04](../reviews/evidence-103/batch-rescore-review.md)에서는 02의 관측 구간과 규칙 실행 시각을 따로 기록한다. 당직자는 당시 기준과 결과별 ID를 대조해 재판정을 보류할지 결정한다. 05에서 예외 적용을 검토하기 전에 전달 증거를 분리한다.
 
+## 이상 탐지 02 개정의 공식 출처와 확인 범위
+
+2026-12-22에 진행한 개정의 근거다. 기존 실험이나 최초 집필 당시 기획을 복원한 기록은 아니다. 01에서 비교 대상과 함수를 고른 당직자가 짧은 급증을 놓쳤다. 구간을 줄일까? 조회를 늦출까? 같은 건수라도 처리한 값이 달라졌다면 변경을 보류하고, 입력 ID와 응답 시간, 시점별 점수, 규칙 실행 시각을 남긴다. 03에서 작업별 메모리를 확인한다. [재검산과 반론](../reviews/evidence-103/batch-valuegap-review.md)
+
+- [자체 관리형](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud)의 Single metric and multi-metric에서 Platinum·Enterprise를 확인했다. 직접 관리하는 노드의 Trial 집계는 구독 조건의 근거로 쓰지 않는다.
+- [작업 생성](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)의 분석 구간, [데이터 피드](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)의 조회 주기와 지연, [작업 실행](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)의 입력 조건을 나눈다. [확장 지침](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)에서 짧은 구간과 분할 필드 비용을 확인한다.
+- [학습량 FAQ](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting)의 최소량과 경험칙을 구분한다. [rare](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)는 일반적으로 20개 구간이 필요하다. [count](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions)와 [sum](https://www.elastic.co/docs/reference/machine-learning/ml-sum-functions)은 빈 구간에 의미가 있다. non_null_sum은 빈 구간을 무시하지만 값 0은 분석한다. [함수 제약](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-functions)에서 metric은 요약 건수를 받지 않는다.
+- [term](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-term-query)은 색인된 용어와 일치해야 한다. [집계 입력](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)의 시간 간격과 필드 이름을 맞춘다. [평균](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation)에서 누락된 값은 기본적으로 빠지고 [값 수](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation)는 중복도 센다.
+- [ECS](https://www.elastic.co/docs/reference/ecs/ecs-event)의 중앙 저장소 도착과 검색 가능 시각을 구분한다. [지연 검사](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-delayed-data-detection)의 집계 제약과 [구간 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets)의 처리 입력 수를 대조한다.
+- [레코드 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)에서 최초 점수와 재정규화되는 점수를 분리한다. [결과 보기](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results)의 구간 점수와 [경보 설정](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)의 잠정 결과 포함 여부를 별도로 기록한다.
+
 ## 2026-12-22 개정 범위
 
 [이상 탐지 09 개정](../reviews/evidence-103/batch-manufacturing-review.md)은 08의 실습에서 읽은 이상 신호를 현장 판단과 연결한다. 설계한 13개 작업에서 A2만 시험했다. 원장과 수집 상태, 승인 응답과 요청, 복구 시각을 남겨 10의 운영 검토에 사용한다.
