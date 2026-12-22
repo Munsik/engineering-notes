@@ -180,7 +180,11 @@ primary 3개가 각각 33,436건, 33,183건, 33,381건을 처리했습니다. �
 | HTTP 요청 최대 크기 | `http.max_content_length` 기본 100 MB | [Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) |
 | 색인 작업의 메모리 한도 | `indexing_pressure.memory.limit` 기본값은 heap의 10%입니다. 한도에 도달하면 새 coordination과 primary 작업을 거절합니다. replica 작업에는 이 한도의 1.5배를 적용합니다. | [Indexing pressure](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/indexing-pressure-settings) |
 
-[Bulk 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)의 `errors`와 항목별 상태를 확인하세요. 일부만 429로 거절됐다면 성공한 항목은 제외하고 거절된 항목만 [무작위 지수 백오프](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)로 다시 보냅니다. 동시 요청을 늘릴 때는 쓰기가 몰린 shard를 맡은 노드의 대기열과 거절 건수도 확인하세요.
+HTTP 200을 받아도 [Bulk 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)의 `errors`가 `true`이면 실패한 작업이 있습니다. `items`는 요청한 작업 순서대로 돌아옵니다. 예를 들어 같은 인덱스에 A, B, C를 `create`로 보냈는데 두 번째 항목만 [409](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create)라면 B와 같은 ID가 이미 있습니다. 기존 문서가 이번에 보낸 내용과 같은지는 알 수 없습니다. 적재 담당자는 B의 원문과 저장된 문서를 대조한 뒤 중복인지 ID 충돌인지 판단하세요.
+
+[자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/5887aeb18e2809af14e3e919a5596d9f726f864f/labs/editorial-103/bulk-and-deletes). 일반 인덱스에 기본 라우팅으로 A, B, C의 금액을 각각 10, 20, 30으로 보냈습니다. B에 미리 저장한 금액만 20과 90으로 바꿔 비교했습니다. 두 조건 모두 HTTP 200에 항목별 상태는 201, 409, 201이었고 문서는 세 건이었습니다. B를 읽어 보니 각각 20과 90이 남았습니다. 금액이 다르면 B의 재전송을 멈추고 원본의 거래 ID부터 확인하세요.
+
+일부만 429로 거절됐다면 성공한 항목은 제외하고 거절된 항목만 [무작위 지수 백오프](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)로 다시 보냅니다. 동시 요청을 늘릴 때는 쓰기가 몰린 shard를 맡은 노드의 대기열과 거절 건수도 확인하세요.
 
 ## Multi-tenant 설계
 

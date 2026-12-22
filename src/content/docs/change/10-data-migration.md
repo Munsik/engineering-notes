@@ -162,6 +162,8 @@ GET logs-app-default/_search
 
 ## 전환 순서
 
+**조회에서 빠진 거래를 지우기 전에 변경 기록을 확인하세요.** [자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/5887aeb18e2809af14e3e919a5596d9f726f864f/labs/editorial-103/bulk-and-deletes) 같은 클러스터의 일반 인덱스 사이에 2026년 1월 1일(UTC) 거래 A와 C를 복사했습니다. 한쪽은 원본에서 C를 삭제하고 다른 쪽은 C의 날짜를 1월 2일로 정정했습니다. 1일 범위로 다시 `_reindex`를 실행하니 두 경우 모두 A만 갱신됐고 삭제는 0건이었습니다. 대상에는 A와 C가 남았습니다. 원본에서 삭제를 확인한 경우에만 대상의 C를 지우고 양쪽에 A만 남았는지 확인했습니다. 날짜를 정정했다면 새 날짜의 C까지 대조한 뒤 읽기를 전환하세요.
+
 ```mermaid
 flowchart TB
   A["정의 준비와 변경 기록 시작"] --> B["과거 자료 복사와 변경분 재생"]
