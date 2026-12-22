@@ -435,3 +435,7 @@ search/03-esql.md	C26	P	batch-search-review.md · 조건 추가와 교체를 분
 ml/anomaly-detection/04-reading-results.md	C08	E	batch-rescore-review.md · 컬렉션 5의 결과 식별, 시각, 임계값, 전달 근거를 개별 결과와 규칙 문서에 대조했다. 당시 평가값과 통지는 미확인으로 적었다.
 ml/anomaly-detection/04-reading-results.md	C44	E	batch-rescore-review.md · 한영 각 39개 참조의 내부 경로·절·그림, 구독표와 공식 자료 8개, Git 고정 경로 6개를 인용 내용에 대조했다.
 ml/anomaly-detection/04-reading-results.md	C26	P	batch-rescore-review.md · 실행 시점 점수 누락과 통지 미확인을 구별했다. 기존 세 질문 재검은 양 언어에서 일치했지만 한국어 단답이 출력 형식에 따라 바뀌어 C26은 유지한다.
+ingest/05-count-reconciliation.md	C08	E	batch-ledger-review.md · 2-5의 여섯 항목을 대조했다. 수신 시각은 적용 경로별로 확인해야 한다. 순번이 없는 문서를 먼저 분리한다.
+ingest/05-count-reconciliation.md	C26	P	batch-ledger-review.md · 본문 발췌와 요점 단독 시험을 구별한다. 요점은 동일하며 기존 대리 시험의 불일치가 남아 있다.
+search/12-context-metrics.md	C08	E	batch-metric-review.md · 6-12의 두 회차 순위, 채점과 전달, API 예제를 대조했다. 별도 합성 문서로 평점 없는 결과의 분모를 검증했다. 원래 상품 검색은 미확인이다.
+search/12-context-metrics.md	C26	P	batch-metric-review.md · 본문 발췌와 요점 단독 시험을 구별한다. 요점은 동일하며 기존 대리 시험의 불일치가 남아 있다.

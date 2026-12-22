@@ -1,24 +1,25 @@
 source_id	method	digest	detail	url
-418	sha256	18e75d54427cc138c9c02b262d6eee267c59f5013636b79c2d480ed5df8ade0b	15274 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval
+418	sha256	215d963f3d8737f873e69c057560bf2609f97a17883a1117ed897243511fe48e	15274 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval
 938	github-blob	06e8d69997311b755204bc444025215d11f9369f	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/context-assembly/results/ech-9.5.5.json
 1022	github-tree	f3772ce5265250d73e9e26dad2ad12102499cf8e	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-metrics
 1423	sha256	0e1df706c5e3d36807025ec9b694b893b7f786f46891491ac67aecc4d5f991f1	7537 characters	https://www.elastic.co/blog/whats-new-elastic-8-16-0
-566	sha256	a1b2bb577269a6a07656be3383c76f6f3d25de4845047bd5a48ed5d2da5d2ba6	34525 characters	https://www.elastic.co/subscriptions
-567	sha256	7e06628c1d8b5cc2b875a9c3228fbf6be734f23a13d6b783f82ce748d5ca2409	34237 characters	https://www.elastic.co/subscriptions/cloud
-415	sha256	e766dcbfa2034cd0f83f3c6afaa3b98e60fec23fcf83c1b32964b11aa28064c3	7152 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever
+566	sha256	013bc3716ce476c4d7470156f6de7989ec763a87e6ca981146f03356db82fbab	34525 characters	https://www.elastic.co/subscriptions
+567	sha256	8898c1b1b34a6efab7c25da1f02cf853a9d23f162f2f52ba2a8890a3d45b3688	34237 characters	https://www.elastic.co/subscriptions/cloud
+415	sha256	34d90cf63f8556532a8eb9be7a53e0428f9fb665798682e2beacdbb8ce2f4a80	7152 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever
 949	github-blob	7867aa3ce7972e37b3fedab9afd3eded9ad06b56	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/corpus.json
-93	sha256	c4b78a9d25028644017a1d992a55a50d9d56c399b879b38310cfd7c0468aa993	3328 characters	https://github.com/usnistgov/trec_eval/blob/5a3423cf19024371c2ca8c666ac70d83b4a36b71/m_map_cut.c
-416	sha256	cc335d0fffa304687ed1b24ae61260320086a957db5164539360581e66d00f78	9002 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever
+93	sha256	153c031c79953a06c7857f535cfdd5ce59019c14b0bf5d490cdefe363ba27838	3328 characters	https://github.com/usnistgov/trec_eval/blob/5a3423cf19024371c2ca8c666ac70d83b4a36b71/m_map_cut.c
+416	sha256	e25867e4d28b780d14b5594279202d2a29e0b49750bb7c704f3d213c32cef3c3	9002 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever
 947	github-blob	e090f5ec513df85f4171accf90918b3355483be1	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/rag-eval/questions.json
 583	web		Measure context retrieval, job 155099723112, step 5 · d134db5	https://github.com/Munsik/engineering-notes/actions/runs/50284754270
 709	github-blob	deea1a4fa696bf15c947dc4afb395cec88f200f8	d134db557220272dd6d457c3d67316b68e21cac7	https://github.com/Munsik/engineering-notes/blob/d134db557220272dd6d457c3d67316b68e21cac7/.github/workflows/measure-context.yml
-370	sha256	1a88dc1771eb89c085851409b078d2fd6dab8631a6daac7801347de2b8113430	410 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/license-settings
-404	sha256	02cc2651f638d1644b3493471316e365f4d6146f308e222297d18c0f92dbfbb3	1931 characters	https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori
-95	sha256	e01b45c862773a3ca665069d442d98c6fd32b23087b591d0d4bf0c3af33d737c	11063 characters	https://huggingface.co/intfloat/multilingual-e5-small
-491	sha256	01c807ed04479995f35e738c726f687a7ad86620a8a326d73dff055f18deca40	19049 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-script-score-query
-94	sha256	d800493e5b09bf21fc79cd68a06fca4704672b5c9902a6685c0244f8a38c0148	5641 characters	https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
+370	sha256	516cd2c4297f8bcf44ec21d4b07d79ff349cd577f698ecc8b0a96a5e263d24f8	410 characters	https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/license-settings
+404	sha256	a41df93f4a7fcbdf03c0823f86f752d1d9522eb8e3633b117922ce7d13475c22	1931 characters	https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori
+95	sha256	9fbddcbc923d86e4774cf6b87b1f2567973ea56676b6fdb1456487ee6ee7eb28	10522 characters	https://huggingface.co/intfloat/multilingual-e5-small
+491	sha256	104c10e4e48512fb8d0267b3655b80eb14513a5141d23e922f7fccc19b9bca6e	19049 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-script-score-query
+94	sha256	fc0c89b6db8aa6a13613ba364c227c2540ad183f3527bd5982b3b1cd3d95a336	5115 characters	https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
 937	github-blob	29929be0b7168a1a4ee9eca37e4d7eb703b8f662	8261b4abce6278db30227b168e53723195e7247f	https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/12-context-metrics.console
-152	sha256	4d64aa7cffa4d95a424422f864170fff91e1d2d6e62e6e7155c6c60aa3863781	7135 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-rank-eval
-1424	sha256	ac3c102d4a2dd1a91dc5618e548c5fee5a3f1808d4e20e7075fe0e3f6c56423f	13929 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-multi-match-query
-412	sha256	865ba31afa4f1a0c57144cef57ed5f569d3757d3bacb03afd0056b229d3099eb	7687 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers
+152	sha256	8bcf4caadf2ef3e023334ef51ff2d9a94064392098722948153be05207112961	7135 characters	https://www.elastic.co/docs/api/elasticsearch/operation/operation-rank-eval
+1424	sha256	22e7799e3ee0d8201f97d7fe736217b168312a006b64e4bf71e5718158afc5c3	13929 characters	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-multi-match-query
+1626	github-tree	4651a855dc35a3b5db8c5d6c67113dccae6296ef	530cff0decb4badb746a2f68e50df0e0f8773959	https://github.com/Munsik/engineering-notes/tree/530cff0decb4badb746a2f68e50df0e0f8773959/labs/editorial-103/missing-keys-and-ratings
+412	sha256	a42c3379356336342adf28f54f1f20996fb7f861e26b0243677c002b7b7e9012	7687 characters	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers
 1422	github-tree	0ad2756e466869c15a13eb974f0f706b4e837cf0	f9c62329b732990173fb51b71840e2089eb98558	https://github.com/Munsik/engineering-notes/tree/f9c62329b732990173fb51b71840e2089eb98558/labs/editorial-103/labels-and-events

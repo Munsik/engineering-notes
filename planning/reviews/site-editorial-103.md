@@ -210,3 +210,5 @@
 | [한](../../src/content/docs/security-detection/05-alert-exceptions.md) · [영](../../src/content/docs/en/security-detection/05-alert-exceptions.md) | 야간 정산 경보는 작업 번호와 수신처가 모두 승인 내역과 맞을 때만 제외하세요. | Suppress an overnight settlement alert only when both the job ID and destination match the approval. |
 | [한](../../src/content/docs/security-detection/06-technique-evidence.md) · [영](../../src/content/docs/en/security-detection/06-technique-evidence.md) | 기법 연결 8건을 탐지 8건으로 보고하지 마세요. | Report confirmed alert deliveries separately from the eight technique mappings. |
 | [한](../../src/content/docs/security-detection/07-rule-lifetime.md) · [영](../../src/content/docs/en/security-detection/07-rule-lifetime.md) | 알려진 위반을 다시 넣어도 경보가 없으면 조용한 한 달을 정상으로 보고하지 마세요. | If a known violation no longer triggers an alert, investigate the monitoring gap before reporting a quiet month. |
+
+2026-12-23 · [수집 05](evidence-103/batch-ledger-review.md)는 순번이 없는 문서를, [검색 12](evidence-103/batch-metric-review.md)는 평점이 없는 문서를 따로 확인한다. 두 요점의 첫 문장과 대표 주소는 유지했다.
