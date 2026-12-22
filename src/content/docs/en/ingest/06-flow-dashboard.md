@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: 0a45057f33556af1f1152f4cc6c9141194e8f1a6
+translatedFrom: ad293cb5814910c46694d56388f2b6a8cd858478
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -103,9 +103,11 @@ FROM logs-*
 
 This query lists sources last seen between 15 minutes and one day ago, inclusive. [WHERE](https://www.elastic.co/docs/reference/query-languages/esql/commands/where) filters the rows before [STATS](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by) groups them. A source silent for more than a day disappears from the table, as does one with no `event.ingested` values. Even if the table is empty, compare recent arrivals with your inventory of expected sources. Flag missing timestamps separately.
 
+P7 in the dashboard JSON and `panels.esql` sets only a lower bound. In [two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/baaf0c192708fdf424704bec0463ae8ab88dbf1e/labs/editorial-103/clock-and-arrays), we used two receipts for one host and dataset, one 15 minutes before the check and one 1 second after it. In both runs, `MAX` picked the future timestamp and the source disappeared from the silence table. With the upper bound shown below, the 15-minute row returned. Check the time filter on your panel too. Query future timestamps separately and compare them with the ingest server’s clock.
+
 ```sql
 FROM logs-*
-| WHERE event.ingested >= NOW() - 1 day
+| WHERE event.ingested >= NOW() - 1 day AND event.ingested <= NOW()
 | STATS last_ingested = MAX(event.ingested) BY data_stream.dataset, host.name
 | EVAL silent_min = DATE_DIFF("minutes", last_ingested, NOW())
 | WHERE silent_min >= 15

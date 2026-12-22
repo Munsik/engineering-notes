@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: ca61b19737dfafb659e95aac2a48ab8a8516450c
+translatedFrom: ad293cb5814910c46694d56388f2b6a8cd858478
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -74,7 +74,7 @@ After a 201, check where the document went. Match the `items` in the [bulk respo
 
 For the rate in [Ingest 06](../../ingest/06-flow-dashboard/), fix the target and time window. Divide the number of documents matching an `exists` query on [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field) by all documents in the regular index for that window. A document with 702 ignored names counts once. The logsdb results above give a ratio of one document out of one. The denominator excludes rejections and items redirected to the failure store. Leave the rate undefined if the denominator is zero.
 
-If the rate rises, run a `term` query on `_ignored` for the required field name. Check `ignore_malformed` and `ignore_above` in its mapping. Current documentation says [`ignore_above`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above) has no effect on columnar indices, so it never adds names to `_ignored` there. Even a zero rate can miss inputs that lacked the field entirely.
+If the rate rises, run a `term` query on `_ignored` for the required field name. Check `ignore_malformed` and `ignore_above` in its mapping. For columnar indices, check the creation version too. The [documentation](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above) says `ignore_above` has no effect on columnar indices created in 9.6 or later. Older indices retain the previous behavior. Even a zero rate can miss inputs that lacked the field entirely.
 
 ## Field names that contain values
 
@@ -178,6 +178,8 @@ Both runs created two documents in each destination. Copying the full source mad
 With a field limit of 1 and only `x` mapped, adding `y` returned 400 with `ignore_dynamic_beyond_limit` set to `false`. With it set to `true`, the write returned 201 and both values survived in the source, yet an `exists` query for `y` returned no hits. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 In [two 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries), the test set `ignore_above: 3` on a keyword field and indexed four documents with `abc`, `abcd`, `null` or no field. Only `abc` matched `exists`. Only the document with `abcd` recorded the field name in [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field). Monitoring that field alone misses nulls and absent fields.
+
+In [two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/baaf0c192708fdf424704bec0463ae8ab88dbf1e/labs/editorial-103/clock-and-arrays), we set `ignore_above: 3` on a `keyword` field named `code` in a standard index. One of the four documents contained `["abc", "abcd"]`. In both runs, that document matched `exists` and also listed `code` in `_ignored`. The length limit applies to each element, so only `abc` matched a `term` query. If you need both values, check each against the original input using the same document ID.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
