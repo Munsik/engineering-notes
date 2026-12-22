@@ -106,9 +106,11 @@ FROM logs-*
 
 아래 표에는 최근 하루 안에 수신 기록이 있고 마지막 수신 뒤 15분 이상 지난 소스가 나옵니다. [WHERE](https://www.elastic.co/docs/reference/query-languages/esql/commands/where)가 먼저 행을 거르고 [STATS](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by)가 남은 행을 묶습니다. 하루 넘게 조용하거나 `event.ingested`가 모두 빠진 소스는 표에 나타나지 않습니다. 빈 표로 정상 여부를 판단하지 마세요. 등록된 소스 목록과 별도로 대조하고, 수신 시각을 알 수 없는 경우는 따로 표시하세요.
 
+배포용 JSON과 `panels.esql`의 P7에는 조회 시작 시각만 있습니다. [Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/baaf0c192708fdf424704bec0463ae8ab88dbf1e/labs/editorial-103/clock-and-arrays) 같은 호스트와 dataset에 관측 시각보다 15분 이른 기록과 1초 늦은 기록을 넣었습니다. 두 번 모두 `MAX`가 미래 시각을 골라 무수신 표에서 이 소스가 빠졌습니다. 아래처럼 관측 시각까지로 제한하자 15분 행이 다시 나타났습니다. 실제 패널의 시간 필터도 확인하세요. 미래 시각은 따로 조회해 수집 서버의 시계와 대조하세요.
+
 ```sql
 FROM logs-*
-| WHERE event.ingested >= NOW() - 1 day
+| WHERE event.ingested >= NOW() - 1 day AND event.ingested <= NOW()
 | STATS last_ingested = MAX(event.ingested) BY data_stream.dataset, host.name
 | EVAL silent_min = DATE_DIFF("minutes", last_ingested, NOW())
 | WHERE silent_min >= 15

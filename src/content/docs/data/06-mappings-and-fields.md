@@ -77,7 +77,7 @@ sidebar:
 
 [수집 06](../../ingest/06-flow-dashboard/)의 지표를 볼 때는 대상과 시간대를 고정하세요. 여기서는 일반 색인 대상에서 [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)에 `exists`로 일치한 문서 수를 같은 구간의 전체 문서 수로 나눕니다. 한 문서에 이름이 702개여도 한 건으로 셉니다. 위 logsdb 실험 기록으로 계산하면 1건 중 1건입니다. 거부되거나 failure store로 간 문서는 분모에서 빠집니다. 분모가 0이면 비율을 계산하지 않습니다.
 
-비율이 오르면 `_ignored`에 필수 필드명으로 `term` query를 실행하고 해당 mapping의 `ignore_malformed`와 `ignore_above`도 확인하세요. 현재 문서에 따르면 columnar에서는 [`ignore_above`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above)가 적용되지 않아 이 이유로 이름이 기록되지는 않습니다. 비율이 0이어도 처음부터 필드가 빠진 입력은 놓칠 수 있습니다.
+비율이 오르면 `_ignored`에서 필수 필드명을 `term`으로 찾고 매핑의 `ignore_malformed`와 `ignore_above`를 확인하세요. [공식 문서](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above)에 따르면 9.6부터 생성한 columnar 인덱스에서는 `ignore_above`가 적용되지 않습니다. 이전에 생성한 인덱스는 기존 동작을 유지하므로 생성 버전도 확인하세요. 비율이 0이어도 처음부터 필드가 빠진 입력은 놓칠 수 있습니다.
 
 ## 이름에 값이 들어가는 필드
 
@@ -183,6 +183,8 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 필드 한도를 1로 두고 `x`만 매핑한 뒤 `y`도 보냈습니다. `ignore_dynamic_beyond_limit`을 끄면 400으로 거부됐습니다. 켜면 201을 받았고 두 값이 원문에 남았지만 `exists`로 `y`를 찾은 결과는 0건이었습니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
 
 검색되지 않는 이유도 구별해야 합니다. [9.6.0에서 두 번](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries) `keyword`에 `ignore_above: 3`을 두고 `abc`, `abcd`, `null`, 필드가 없는 문서를 하나씩 넣었습니다. `exists`는 `abc`만 찾았습니다. [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)에는 `abcd`가 들어간 문서에서만 해당 필드명이 남았습니다. `_ignored`만 세면 `null`과 필드 누락을 놓칩니다.
+
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/baaf0c192708fdf424704bec0463ae8ab88dbf1e/labs/editorial-103/clock-and-arrays) 일반 인덱스에 `keyword` 필드 `code`를 만들고 `ignore_above: 3`을 설정했습니다. 네 문서 중 배열 `["abc", "abcd"]`를 넣은 문서는 두 번 모두 `exists`로 찾을 수 있었고 `_ignored`에도 `code`가 남았습니다. 길이 제한이 원소마다 적용돼 `term`으로는 `abc`만 검색됐습니다. 두 값이 모두 필요하다면 같은 문서 ID에서 각각 검색한 결과를 원문과 대조하세요.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
