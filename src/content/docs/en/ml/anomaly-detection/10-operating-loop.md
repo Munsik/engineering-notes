@@ -1,7 +1,7 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
-translatedFrom: 1d0abcf305341737e8d98937a607f429af4ab674
+translatedFrom: 76b6b19c5de686b92849fa12bc04359c049ba5a3
 sidebar:
   label: 10. Operating loop
   order: 10
@@ -53,13 +53,13 @@ flowchart LR
 ## Triage table
 
 When an alert fires, you first need to know who looks at it and by when. If you start with "look at anything above score 75", a short spike on an unimportant box and a long anomaly on a critical one end up in the same pile with the same weight.
-I look at three things together: the score, how important the entity is, and how many buckets in a row the anomaly lasted.
+Consider the score, the importance of the entity and the number of consecutive anomalous buckets. If several priorities apply, use the most urgent one.
 
 | Priority | Condition (example values) | Response time target | Owner |
 | --- | --- | --- | --- |
 | 1 | Record score 90 or higher on a high-criticality entity, or anomalies in two or more jobs in the same time range | Look within 30 minutes | On call |
 | 2 | Record score 75 or higher, lasting more than 2 buckets | Look within 4 business hours | Owning team |
-| 3 | Any remaining alert after verifying criticality | Next business day, decided in bulk at the weekly review | Owning team |
+| 3 | Any remaining alert after verifying criticality | Check by the next business day and decide at the weekly review | Owning team |
 
 The numbers in the table are a starting point. Tune them to the alert volume the team can handle, which you settled in [06, counting the alerts](../06-operations/#4-count-the-alerts).
 
@@ -85,7 +85,7 @@ POST lab-asset-criticality/_bulk?refresh=true
 { "host.name": "h07", "criticality": "low", "owner_team": "batch" }
 ```
 
-For one job, count distinct bucket times with a record score of at least 50 over the last 24 hours and find the peak score per host. Check other jobs separately for simultaneous anomalies. Three timestamps can be hours apart. For priority 2, check the underlying records for at least three consecutive 15-minute buckets scoring 75 or higher.
+For one job, find the peak score per host across buckets with a record score of at least 50 in the last 24 hours. [`COUNT_DISTINCT`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count_distinct) estimates the number of distinct bucket timestamps. Check other jobs separately for simultaneous anomalies. Three timestamps can be hours apart. For priority 2, check the underlying records for at least three consecutive 15-minute buckets scoring 75 or higher.
 
 ```sql
 FROM .ml-anomalies-*
@@ -105,7 +105,7 @@ The two rows in the [9.5.5 lab results](https://github.com/Munsik/engineering-no
 | h12 | 99.27 | 6 | high | 1 |
 | h27 | 94.47 | 1 | (none) | 3 |
 
-`h12` has high criticality and a peak above 90. The generator added only noise to `h27`, which explains its lab priority of 3. In production, leave the priority open until you verify a missing criticality with the asset inventory and owner.
+`h12` has high criticality and a peak above 90. We assigned priority 3 to `h27` because the generator applied daily variation and noise without injecting an incident. In production, leave the priority open until you verify a missing criticality with the asset inventory and owner.
 
 ## Where to record verdicts
 
@@ -224,7 +224,7 @@ Both jobs retained their earlier results. Neither had a record at 02:00 on Novem
 
 Neither change restricts the time of day. The first job skips results for listed hosts. The second adds only `actual > 0`. A daytime latency spike on the same host could meet both rules. The incident on `h12` tells us nothing about daytime coverage on `h07`.
 
-If approval covers only the batch window, hold both changes. A [calendar](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) can also affect other hosts in a subscribed job. Consider a separate job for the host. Test an incident on another host during the batch and one on the same host outside the window.
+If approval covers only the batch window, hold both changes. A [calendar](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) can also affect other hosts in a subscribed job. Test an incident on another host during the batch and one on the same host outside the window. Before moving the host to a separate job, check [job slots and available memory per node](../11-many-jobs/).
 
 The lab captured these messages in `.ml-notifications-*`. The second omits the conditions, so attach both configurations to the approval record.
 
@@ -264,9 +264,11 @@ FROM .alerts-ml.anomaly-detection.alerts-default
 
 Check the denominator before using the rate. We [joined three synthetic alerts to two verdicts on 9.6.0](https://github.com/Munsik/engineering-notes/tree/a20f199b7ceb5ad15bfe1b7b6d373e23b530c830/labs/editorial-103/counting), then duplicated one verdict. In both runs the join grew from three to four rows, and labeled rows rose from two to three. The apparent completion rate went from 2/3 to 3/4 even though only two alerts had a decision. Compare row counts before and after the join. If the lookup holds a history, retain only the verdict in effect for each alert ID at the reporting cutoff.
 
-In the 9.5.5 lab one alert had four values in `kibana.alert.anomaly_score`. Use `MV_MAX(kibana.alert.anomaly_score)` to sort by the highest score.
+In the [9.5.5 lab record](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/anomaly-detection/operating-loop/results/ech-9.5.5.json), five of the six 15-minute buckets for `h12` scored at least 75. From 09:15 through 10:15 KST the scores were 99 four times and then 81. The 10:30 score was 53. One alert document for this host contained four values in `kibana.alert.anomaly_score`.
 
-Alert documents follow the Kibana-managed `.alerts-ilm-policy`. The policy I saw in the lab only rolls over in the hot phase at 30 days or a 50 GB primary shard, and never deletes. Verify retention in your deployment. Do not edit a managed policy yourself ([Change management 03](../../../change/03-managed-assets/)).
+Did the rule miss a bucket? The saved record doesn’t map each alert score to a bucket. Check the window the rule used at execution time. Match each incident in the ledger to an alert UUID and a notification record. Use `MV_MAX(kibana.alert.anomaly_score)` to sort by the highest score.
+
+The 9.5.5 lab record shows a hot-phase rollover at 30 days or a 50 GB primary shard in `.alerts-ilm-policy`. That policy had no delete phase. Verify retention in your deployment. Do not edit a managed policy yourself ([Change management 03](../../../change/03-managed-assets/)).
 
 Check for late reviews, too. In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/editorial-103/review-denominators), three alerts shared a review deadline of 1,000 ms from the same starting point. A was marked true positive at 1,000 ms and B false positive at 1,001 ms. C had no verdict. How many reviews were complete by the deadline, including the boundary?
 
@@ -301,7 +303,7 @@ A useful historical result can hide a silent feed. I make three decisions before
 2. **Before going live**, compare source counts for the test interval with input and processed counts in the [job statistics](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-job-stats). Zero missing fields and zero out-of-order timestamps cannot tell you whether events were lost upstream. Defer the switch if fresh data has stopped arriving.
 3. **Before cleanup**, compare the test job and datafeed IDs from this run with the real-time IDs. Other tests can share the `ml-agent-scratch` group. Remove only the IDs approved for this run.
 
-I deleted the jobs and conversation after the December 14, 2026 test on ECH 9.6.0. [Checking the same test prefix on December 20](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/anomaly-detection/operating-loop/results/agent-recheck.json) returned zero jobs. Current statistics cannot confirm the original counts or scores. Before cleaning up the next test, save the time range, approved IDs, job statistics and corresponding source counts together.
+I deleted the jobs and conversation after the December 14, 2026 test on ECH 9.6.0. On December 20, requesting statistics for two specific job IDs returned HTTP 404. [Querying the test prefix](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/anomaly-detection/operating-loop/results/agent-recheck.json) returned HTTP 200 with zero jobs. Current statistics cannot confirm the original counts or scores. Before cleaning up the next test, save the time range, approved IDs, job statistics and corresponding source counts together.
 
 <span id="which-denominator-handles-unresolved-alerts"></span>
 
@@ -314,6 +316,10 @@ Two runs on 9.6.0 rebuilt the synthetic alerts and verdict lookup with the same 
 Incidents that generated no alert are absent from this calculation. Check the incident ledger before returning to the [key takeaway](#key-takeaway).
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [verdict1.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/verdict1.json) · [verdict2.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/verdict2.json)
+
+### Two verdicts before the cutoff
+
+We checked the deadline with [synthetic verdicts](https://github.com/Munsik/engineering-notes/tree/2a406dcb2b5a21a7234d29dc59284c7180a54fdc/labs/editorial-103/verdict-and-rank). Alerts a and b were due before minute 10. The query found both verdicts at minutes 0 and 9. Moving b to minute 10 and recording a again at minute 1 still returned two rows, both for a. Only one alert had a verdict on time. Removing the duplicate and moving b back to minute 9 restored both IDs. Both runs on self-managed Elasticsearch 9.6.0 Basic agreed. We did not test notification delivery.
 
 ## Decision guide
 

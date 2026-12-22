@@ -1,7 +1,7 @@
 ---
 title: "Checking search quality when switching embedding models in Elasticsearch"
 description: "A new query model can change rankings even when dimensions match. Re-embed the documents and defer cutover if key results drop on the same queries."
-translatedFrom: 6e35c4356da116c3ae0e953d5dd9cc331f420887
+translatedFrom: 76b6b19c5de686b92849fa12bc04359c049ba5a3
 sidebar:
   label: 08. Model dependency
   order: 8
@@ -56,7 +56,7 @@ PUT _index_template/it-manual
 
 ## Ranking changes at the same dimensions
 
-A replacement endpoint must be compatible with existing embeddings. That restriction does not apply to a field with no indexed values. This test kept 65 sections embedded with Jina v3 and switched the model used for queries to v5 small. Both use 1,024 dimensions and `cosine`. This request modifies an existing lab index. Keep it out of production.
+A replacement endpoint must be compatible with existing embeddings. That restriction does not apply to a field with no indexed values. The test kept 65 sections embedded with Jina v3 and changed `inference_id` to v5 small. [Experiment C in 06](https://github.com/Munsik/engineering-notes/blob/main/labs/search/retrieval-layer/results/ech-9.5.5.json) recorded 1,024 dimensions for both models. With no separate `search_inference_id`, queries use the new model. So would any newly indexed documents. The test added none. This request modifies an existing lab index. Keep it out of production.
 
 ```json
 PUT lab-rl-c4/_mapping
@@ -79,9 +79,15 @@ For each of 36 questions, the test checked whether the first result matched a la
 | v3 / v5 small | 0.000 | 0.056 |
 | v5 small / v5 small on a new index | 0.861 | 0.917 |
 
+With 36 questions, the rounded rates correspond to 32, 0 and 31 correct sections in first place. Even in the second row, two questions scored a hit by document ID alone.
+
 The mapping update succeeded, yet `SL-2040` returned sections on resource quotas, alert rules and on-call duty. The update from 768-dimensional nano to 1,024-dimensional small failed. The third row comes from a separate reindex. The candidate returned the same rates directly and through the alias after cutover. Those aggregates cannot identify which questions missed their targets.
 
 A [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/f54bac790a988fcc17c0334b377f6047e3cd8370/labs/editorial-103/scope-and-ranking) used a as the correct document. We assigned (1, 0) to a and (0, 1) to b and queried with (1, 0). Moving the read alias to an index with the vectors swapped put b first. Changing the query to (0, 1) restored a to first place. Both runs also returned a first after rolling back the index and query together. We chose the coordinates by hand, so this test tells us nothing about the quality of a particular model.
+
+### The same candidates can change places
+
+Suppose only the first section goes into the answer prompt. In a [two-section test](https://github.com/Munsik/engineering-notes/tree/2a406dcb2b5a21a7234d29dc59284c7180a54fdc/labs/editorial-103/verdict-and-rank), we assigned (1, 0) to required section a and (0, 1) to section b. Ranking by cosine similarity put a first for query vector (1, 0). Switching to (0, 1) put b first. Restoring the original vector put a back on top. Passing both sections would keep a in the prompt either way. Both runs on self-managed Elasticsearch 9.6.0 Basic returned the same order at each step. We set the coordinates by hand without calling a model.
 
 ## Similarity and normalization
 
@@ -104,7 +110,7 @@ POST _reindex?wait_for_completion=true&refresh=true
 }
 ```
 
-ECH recorded 65 documents, zero failures and 540 ms. Check the failures list and reconcile IDs. Run the same questions against the old alias and the candidate index directly. Keep the existing alias if any required section falls outside its agreed rank.
+The ECH reindex summary recorded 65 documents, zero failures and 540 ms. One observation cannot tell you how long to reserve for cutover. Check the failures list and reconcile IDs. Run the same questions against the old alias and the candidate index directly. Keep the existing alias if any required section falls outside its agreed rank.
 
 If the candidate passes, switch in one [aliases API](https://www.elastic.co/docs/manage-data/data-store/aliases) request. This operational example adds `must_exist` to the lab request so a missing alias on removal prevents the add from succeeding alone.
 
@@ -138,7 +144,7 @@ GET lab-md-search/_mapping/field/content
 
 ## Timing a model switch and rollback
 
-Each local model on 9.6.0 embedded 65 sections and 44 questions. Only the 36 questions with labeled sections counted. Hit@3 measures the share of questions with at least one correct section among the first three vector results. The test computed `cosineSimilarity` over every section and kept model caches between runs.
+Each local model on 9.6.0 embedded 65 sections and 44 questions. The [test script](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/retrieval.py) appended eight questions from 07 to the 36 from 06. It assigned no section IDs to the extra eight, so only the first 36 counted. Hit@3 measures the share of questions with at least one correct section among the first three vector results. The test computed `cosineSimilarity` over every section and included no step to clear model caches between runs.
 
 | Measurement | Run 1 | Run 2 |
 | --- | --- | --- |
@@ -147,9 +153,11 @@ Each local model on 9.6.0 embedded 65 sections and 44 questions. Only the 36 que
 | Read alias switch acknowledgment | 35.09 ms | 25.76 ms |
 | Rollback acknowledgment | 30.12 ms | 27.09 ms |
 
-Preparation included embedding, index creation, loading and refresh. Both runs still counted 65 documents after cutover, yet Hit@3 fell from 36/36 to 32/36. For the Korean query “급한 보안 패치를 연말에 내보내야 해요” (“I need to ship an emergency security patch at year-end”), `deploy-freeze#2` dropped from first to fifth in both runs.
+Preparation included embedding the sections and questions, creating the index, loading the data and refreshing the index. The switch and rollback timers covered only the alias change request and response. They excluded subsequent count and ranking checks.
 
-If this section must stay in the top three, defer cutover. If you have already switched, confirm that the old index is current, restore both the alias and the external query model, then rerun the question. The lab checked only the count after rollback. The emergency patch section’s rank after rollback is unknown. The test did not measure availability under concurrent traffic.
+Both runs still counted 65 documents after cutover, yet Hit@3 fell from 36/36 to 32/36. For the Korean query “급한 보안 패치를 연말에 내보내야 해요” (“I need to ship an emergency security patch at year-end”), `deploy-freeze#2` dropped from first to fifth in both runs. Showing five results would cover that question. But for the question about missing an overnight page, the wrong section of the right manual, `oncall#3`, came first. The required section, `oncall#2`, ranked sixth both times.
+
+If the emergency patch section must stay in the top three, defer cutover. If you have already switched, confirm that the old index is current, restore both the alias and the external query model, then rerun the question. The lab checked only the count after rollback. The emergency patch section’s rank after rollback is unknown. The test did not measure availability under concurrent traffic.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
