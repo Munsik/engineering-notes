@@ -277,6 +277,10 @@ FROM lab-logs
 
 ### 서비스별 오류율
 
+최근 15분을 10시 15분에 마감한다면 10시 정각은 포함하고 10시 15분은 다음 구간에 넣습니다. 시작 조건만 쓰면 시계가 빠른 서버가 보낸 10시 16분의 오류까지 들어옵니다. 아래 여섯 예제는 종료 시각을 제외합니다. 두 식을 비교할 때는 양쪽의 `NOW()`를 같은 고정 시각으로 바꾸고 늦게 도착한 행도 따로 확인하세요.
+
+[합성 로그로 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results). Elasticsearch 9.6.0 Trial에서 00:00부터 00:15 UTC 직전까지 오류 한 건과 정상 한 건을 보냈습니다. 정상 행이 색인에 실패한 동안에는 오류율이 1/1이었습니다. 복구 뒤에도 시작만 지정하면 00:15 정각과 1초 뒤의 오류까지 들어와 3/4입니다. 종료 미만 조건을 넣으면 1/2입니다. 한 서비스 안에서 비교하듯 그룹을 나누지 않고 시각을 고정했습니다.
+
 서비스별로 최근 15분의 전체 로그 행 중 `ERROR` 행의 비율(%)을 구합니다. 요청 하나가 여러 행을 남긴다면 요청 실패율과 다릅니다. 비율이 높은 서비스부터 전체 건수와 오류 건수를 함께 봅니다.
 
 ```console
@@ -284,7 +288,7 @@ POST _query?format=txt
 {
   "query": """
     FROM lab-logs
-    | WHERE @timestamp >= NOW() - 15 minutes
+    | WHERE @timestamp >= NOW() - 15 minutes AND @timestamp < NOW()
     | STATS total = COUNT(*), errors = COUNT(*) WHERE log.level == "ERROR" BY service.name
     | EVAL error_rate = ROUND(errors * 100.0 / total, 2)
     | SORT error_rate DESC
@@ -299,7 +303,7 @@ POST _query?format=txt
 
 ```sql
 FROM lab-logs
-| WHERE @timestamp >= NOW() - 3 hours AND log.level == "ERROR"
+| WHERE @timestamp >= NOW() - 3 hours AND @timestamp < NOW() AND log.level == "ERROR"
 | STATS errors = COUNT(*) BY bucket = BUCKET(@timestamp, 5 minutes)
 | SORT bucket
 ```
@@ -310,7 +314,7 @@ FROM lab-logs
 
 ```sql
 FROM lab-logs
-| WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+| WHERE @timestamp >= NOW() - 1 hour AND @timestamp < NOW() AND log.level == "ERROR"
 | STATS c = COUNT(*) BY pattern = CATEGORIZE(message)
 | SORT c DESC
 | LIMIT 10
@@ -324,7 +328,7 @@ FROM lab-logs
 
 ```sql
 FROM lab-logs
-| WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+| WHERE @timestamp >= NOW() - 1 hour AND @timestamp < NOW() AND log.level == "ERROR"
 | STATS host_errors = COUNT(*) BY service.name, host.name
 | INLINE STATS service_errors = SUM(host_errors) BY service.name
 | EVAL share = ROUND(host_errors * 100.0 / service_errors, 1)
@@ -334,14 +338,14 @@ FROM lab-logs
 
 ### 메시지에서 값을 뽑아 분위수 구하기
 
-파싱 전에 `MATCH`로 행을 줄입니다. [PERCENTILE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/percentile)로 구한 p50과 p95는 HTTP 메서드별로 추출한 처리 시간(ms)의 50번째와 95번째 백분위수입니다. p95가 커지면 느린 요청의 경로를 살펴보세요. `n`은 그룹의 전체 행 수입니다. `COUNT(duration_ms)`도 함께 구해 파싱이나 변환 실패로 빠진 값이 있는지 먼저 확인합니다.
+파싱 전에 `MATCH`로 행을 줄입니다. [PERCENTILE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/percentile)로 구한 p50과 p95는 HTTP 메서드별로 추출한 처리 시간(ms)의 50번째와 95번째 백분위수입니다. p95가 커지면 느린 요청의 경로를 살펴보세요. 분위수는 근삿값입니다. 각 그룹의 전체 행 수(`n`)와 처리 시간이 숫자로 남은 행 수(`parsed`)를 대조하세요. 느린 요청만 형식이 바뀌어 빠지면 p95가 낮아질 수 있습니다. 두 건수가 다르면 누락된 원문부터 확인하세요.
 
 ```sql
 FROM lab-logs
-| WHERE @timestamp >= NOW() - 1 hour AND service.name == "payment" AND MATCH(message, "completed")
+| WHERE @timestamp >= NOW() - 1 hour AND @timestamp < NOW() AND service.name == "payment" AND MATCH(message, "completed")
 | DISSECT message "%{verb} %{path} completed status=%{status} duration=%{duration}ms user=%{user}"
 | EVAL duration_ms = TO_LONG(duration)
-| STATS p50 = PERCENTILE(duration_ms, 50), p95 = PERCENTILE(duration_ms, 95), n = COUNT(*) BY verb
+| STATS p50 = PERCENTILE(duration_ms, 50), p95 = PERCENTILE(duration_ms, 95), n = COUNT(*), parsed = COUNT(duration_ms) BY verb
 ```
 
 ### 담당 팀 붙이기
@@ -365,7 +369,7 @@ POST _query?format=txt
 {
   "query": """
     FROM lab-logs
-    | WHERE @timestamp >= NOW() - 1 hour AND log.level == "ERROR"
+    | WHERE @timestamp >= NOW() - 1 hour AND @timestamp < NOW() AND log.level == "ERROR"
     | STATS errors = COUNT(*) BY service.name
     | LOOKUP JOIN lab-service-owners ON service.name
     | SORT errors DESC

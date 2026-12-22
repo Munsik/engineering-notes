@@ -13,7 +13,7 @@ sidebar:
 같은 장비에서 보낸 로그 두 건 중 하나는 검색되지만 필드가 비어 있고, 다른 하나는 문서 자체가 없습니다. 운영 데이터와 분리한 시험용 스트림에서 원문을 한 건씩 다시 보내고, 변환 전후의 값과 색인 결과를 대조하세요.
 
 :::note[기준]
-- Elasticsearch, Fleet, Logstash 9.x 기준입니다. 2026년 12월 21일에 Logstash의 재시도와 Fleet 업그레이드 조건을 다시 확인했습니다.
+- Elasticsearch, Fleet, Logstash 9.x 기준입니다. 2026년 12월 22일에 Logstash의 재시도와 Fleet 업그레이드 조건을 다시 확인했습니다.
 - failure store는 Stack 9.1부터 GA입니다. 9.2부터는 기본 `logs` 템플릿으로 새로 만드는 `logs-*-*` data stream에 기본으로 켜져 있습니다([Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)).
 - Stack 9.2부터 Streams 화면은 정식 기능입니다. 여기서는 기존 데이터 스트림(classic)의 품질을 확인합니다. [wired streams로 새 로그를 받는 기능](https://www.elastic.co/docs/solutions/observability/streams/get-data-in)은 같은 버전에서 preview로 표시됩니다.
 - 같은 입력과 자원으로 파서별 처리량을 비교하지 않았으므로 속도 순위는 판단할 수 없습니다. 직접 측정하는 방법은 [07](../07-collector-sizing/)에 정리했습니다.
@@ -34,10 +34,10 @@ sidebar:
 
 Logstash에서 integration의 ingest pipeline을 그대로 실행하는 `elastic_integration` filter도 있습니다([Using Logstash with Elastic integrations](https://www.elastic.co/docs/reference/logstash/using-logstash-with-elastic-integrations)). 이벤트의 data stream을 보고 Elasticsearch에서 pipeline 정의를 받아 와 Logstash 안에서 실행합니다. 처리한 이벤트는 Elasticsearch에서 같은 pipeline을 다시 돌리지 않습니다. 쓰기 전에 확인할 조건은 다음과 같습니다([Elastic Integration filter plugin](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-elastic_integration)).
 
-- Enterprise 구독이 필요합니다.
-- Logstash 9.x는 Java 21 이상이 필요합니다(8.x는 Java 17).
+- 활성 Enterprise 구독이 필요합니다.
+- Logstash 9.x는 Java 21 이상이 필요합니다.
 - 연결 계정에 `monitor`, `read_pipeline`, `manage_index_templates` 권한이 필요합니다.
-- plugin 버전이 Elasticsearch의 major.minor보다 낮으면 pipeline을 만들지 못할 수 있습니다. 예를 들어 9.2 미만 plugin은 Elasticsearch 9.2 이후의 pipeline 정의를 읽지 못합니다. 그래서 Stack을 올릴 때 Kibana보다 Logstash(또는 이 plugin)를 먼저 올리라고 안내합니다.
+- Elasticsearch 9.2에서 추가된 `created_date_millis`와 `modified_date_millis`가 pipeline 정의에 들어 있으면 9.2 이전 Elasticsearch용 plugin이 이를 해석하지 못해 pipeline 생성에 실패할 수 있습니다. Stack을 올리기 전에는 Logstash나 이 plugin을 Kibana보다 먼저 업그레이드하세요.
 - 지원하는 processor는 일부입니다. `inference`처럼 목록에 없는 processor가 든 pipeline은 실행하지 못합니다. `geoip`는 Logstash 쪽에 GeoIP 데이터베이스가 있어야 합니다.
 - 첫 번째 filter로 둡니다. 그 앞에서 이벤트를 바꿀수록 Elasticsearch에서 처리한 결과와 달라집니다.
 
@@ -77,11 +77,11 @@ integration의 pipeline 자체를 고치면 integration을 업그레이드할 �
 
 | 실패 지점 | 기본 동작 | 남기는 방법 |
 | --- | --- | --- |
-| ingest pipeline processor 오류 | failure store가 꺼져 있으면 문서 거부. Agent는 그 문서를 버리고, Logstash는 DLQ로 보내거나 버림 | processor의 `on_failure`, pipeline 수준 `on_failure`, failure store |
+| ingest pipeline에서 처리하지 못한 오류 | failure store가 꺼져 있으면 문서를 거부합니다. 수집기의 후속 조치는 문서별 응답에 따라 달라집니다. | processor의 `on_failure`, pipeline 수준 `on_failure`, failure store |
 | 객체 필드에 문자열 입력 | 문서 거부. 이 구조 오류에는 `ignore_malformed`가 적용되지 않음 | failure store에서 원문과 필드 타입 확인 |
 | 색인에서 일부 값을 제외한 경우(`ignore_above`, `ignore_malformed`) | 문서는 저장되지만 제외한 값으로는 검색할 수 없음 | `_ignored` 필드에 기록. Data Set Quality(beta)의 degraded document |
-| Logstash Elasticsearch output에서 400, 404 | DLQ가 켜져 있으면 DLQ, 아니면 경고 로그만 남기고 버림 | Logstash DLQ |
-| Logstash Elasticsearch output에서 409 | 경고 로그를 남기고 버림 | 중복 제거 목적이면 의도한 동작([05](../05-count-reconciliation/)) |
+| Logstash Elasticsearch output의 문서별 400, 404 | DLQ가 켜져 있으면 DLQ, 아니면 경고 로그만 남기고 버림 | Logstash DLQ |
+| Logstash Elasticsearch output의 문서별 409 | 경고 로그를 남기고 버림 | 중복 제거 목적이면 의도한 동작([05](../05-count-reconciliation/)) |
 
 근거는 다음과 같습니다.
 
@@ -108,7 +108,7 @@ integration의 pipeline 자체를 고치면 integration을 업그레이드할 �
 
 1. **failure store를 rollover합니다.** `POST <data stream>::failures/_rollover`. 재처리하는 동안 새로 생기는 실패가 다른 index에 쌓여 섞이지 않습니다.
 2. **실패 종류를 나눕니다.** `error.pipeline`이 있으면 ingest pipeline에서 실패한 문서이고, pipeline을 거치기 전 원본이 남아 있습니다. 없으면 색인(mapping) 단계에서 실패한 문서이고, pipeline을 거친 뒤의 모습이 남아 있습니다. 공식 문서는 앞의 것은 pipeline을 다시 돌리고 뒤의 것은 pipeline을 건너뛰라고 권합니다.
-3. **재처리 pipeline을 만듭니다.** `document.source`를 문서 최상위로 옮기고 `error`, `document`를 지운 뒤, 잘못된 값을 고치고 원래 data stream으로 `reroute`합니다.
+3. **재처리 pipeline을 만듭니다.** `document.source`를 최상위로 옮기고 `error`, `document`를 제거한 뒤 값을 고칩니다. 기본 pipeline을 다시 실행해야 할 때만 `reroute`로 원래 스트림에 보냅니다. 이미 변환한 문서라면 기본 pipeline을 다시 거치지 않게 하고 최종 pipeline이 같은 값을 두 번 추가하지 않는지도 확인하세요.
 4. **`_ingest/_simulate`로 먼저 확인합니다.** 결과 형태와, 이어서 실행되는 default pipeline까지(`executed_pipelines`) 다시 실패하지 않는지 봅니다.
 5. **`_reindex`로 되돌립니다.** source는 `<data stream>::failures`와 시간 범위 query, dest는 원래 data stream과 `op_type: create`, `pipeline`입니다.
 
@@ -122,8 +122,8 @@ integration의 pipeline 자체를 고치면 integration을 업그레이드할 �
 
 실측 결과입니다.
 
-- `logs-*-*` data stream은 logsdb가 적용되어 `ignore_malformed`가 기본 `true`입니다. 숫자 필드에 `"12kb"` 같은 문자열이 와도 거부되지 않고 `_ignored`로 갔습니다. failure store로 가는 mapping 실패는 객체 자리에 문자열이 오는 것처럼 구조가 어긋날 때였습니다.
-- 이번에는 두 종류를 한 번에 재처리했습니다. 그래서 mapping 실패 문서도 default pipeline을 한 번 더 지났습니다. dissect가 다시 돌아도 결과가 같아서 문제가 없었지만, `append`처럼 두 번 돌면 값이 바뀌는 processor가 있으면 공식 문서대로 나눠서 처리합니다.
+- 이 시험의 대상 인덱스는 `logsdb`였습니다. 숫자 필드에서 `ignore_malformed`가 켜져 있으면 `"12kb"`처럼 변환할 수 없는 값은 색인에서 빠지고 필드 이름이 `_ignored`에 남습니다. 이 시험에서 mapping 실패를 일으킨 값은 객체 자리에 들어온 문자열입니다.
+- 여기서는 두 종류를 한꺼번에 처리했습니다. 보관한 모의 실행 예시에서 `lab-remedy-restore` 다음에 `lab-remedy-default`가 실행됐습니다. 문서별로 변환 전후의 값이 모두 같았는지는 확인할 수 없습니다. `append`처럼 같은 값을 다시 추가할 수 있는 처리가 있다면 실패 단계별로 나눠 시험하세요.
 - 재처리한 뒤에도 failure store의 60건은 그대로 남습니다. [05](../05-count-reconciliation/#저장되지-않은-문서-세기)처럼 failure store 건수로 유실을 셀 때 이미 재처리한 문서를 빼지 않으면 두 번 셉니다. 1번의 rollover로 재처리한 범위를 index 단위로 구분해 두면 셀 때도 나누기 쉽습니다.
 
 절차는 [`labs/ingest/failure-remediation/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/failure-remediation)에 있습니다.
@@ -132,9 +132,9 @@ Streams(9.2 GA)의 Data quality 탭은 failure store에 쌓인 실패 문서의 
 
 ![Streams의 Data quality 탭. 실패 문서 120건과 필드 일부가 버려진 문서 35건이 따로 세어지고, 아래 Issues 표에 "Documents indexing failed"와 "Field ignored"가 나뉘어 보입니다.](../../../assets/ingest/ingest-streams-data-quality.jpg)
 
-위 화면은 lab(9.5.5)에서 `@timestamp`를 `26/11/2026 22:00:00`처럼 날짜 형식이 아닌 값으로 120건, `labels.seq`(long)에 문자열을 35건 보내 만든 것입니다. 앞의 120건은 mapping 오류로 failure store에 들어갔고, bulk 응답의 문서별 상태는 201이었습니다. 뒤의 35건은 logsdb의 `ignore_malformed` 기본값 때문에 저장되고 해당 필드만 `_ignored`에 남았습니다.
+화면의 최근 24시간 동안 `logs-lab.syslog-default`에서 색인에 실패한 문서는 120건이고 `labels.seq`가 색인에서 빠진 문서는 35건입니다. 화면만으로는 각 문서의 쓰기 응답을 알 수 없습니다.
 
-이 시험에서 failure store 문서의 최상위에는 원래 문서의 `data_stream.dataset`이 없었습니다. 어느 data stream에서 실패했는지는 `document.index`로, 원인은 `error.type`과 `error.message`로 봅니다(lab 확인).
+위에서 인용한 Failure store 문서의 bulk 예시를 보면 정상 저장과 실패 저장소로 보낸 항목 모두 상태가 `201`입니다. `failure_store`가 `used`인 항목은 실패 저장소에서 `document.index`와 `error.type`, `error.message`를 확인하세요. 필드만 빠졌다면 원래 스트림에서 `_ignored`를 조회합니다.
 
 ```sql
 FROM logs-*::failures
@@ -152,7 +152,7 @@ FROM logs-*::failures
 | 증상 | 원인 | 대응 |
 | --- | --- | --- |
 | syslog 시각이 1년 어긋남 | RFC 3164 timestamp에 연도가 없음. 연말연시에 수신 시각의 연도를 붙이면 틀어짐 | 수신 시각과 비교해 미래면 연도를 하나 빼는 처리, 가능하면 장비를 RFC 5424로 |
-| 시각이 9시간 어긋남 | 장비가 timezone 없이 현지 시각을 보냄 | integration의 timezone 설정이나 `date` processor의 `timezone` |
+| 시각이 9시간 어긋남 | 예를 들어 서울 현지 시각을 UTC로 해석한 경우 | 장비의 시간대와 시계부터 확인한 뒤 integration이나 `date` processor의 `timezone` 설정을 점검 |
 | 다중 행 stack trace가 여러 문서로 쪼개짐 | 수집 단계에서 다중 행을 묶지 않음 | Agent filestream의 multiline 설정. 파싱 단계에서는 되돌릴 수 없음 |
 | 숫자 필드가 비어 있음 | 일부 값이 숫자가 아니라 `ignore_malformed`로 버려짐 | `_ignored`로 찾고 소스 형식 확인 |
 | 긴 값이 검색되지 않음 | logsdb의 [명시적 keyword 기본 한도](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/keyword)는 8,191자입니다. [9.6.0 trial 두 회차](https://github.com/Munsik/engineering-notes/tree/acd6b036fee784d923cd377ab7210b1ece3028dd/labs/editorial-103/defaults)에서 ASCII 8,191자는 검색됐고 8,192자는 문서만 저장됐습니다. | 실제 필드 설정과 `_ignored`를 확인하세요. |
@@ -171,6 +171,8 @@ Filebeat syslog input은 8.14에서 deprecated됐고, syslog processor로 바꾸
 ## 복구 후에도 failure store에 60건이 남은 이유
 
 로컬 9.6.0에서 300건 중 pipeline 실패 30건과 mapping 실패 30건을 만들었습니다. 두 차례 모두 수정 후 reindex의 `created ÷ total`은 60/60, 충돌과 실패는 0건, 데이터 스트림은 최종 300건이었습니다. 원문을 `labels.response_raw`에 둔 30건과 `user.name`이 있는 270건도 확인했습니다.
+
+[일반 인덱스에 합성 로그 네 건을 보낸 별도 시험](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results)에서도 요청 상태만 보면 실패를 놓칩니다. Elasticsearch 9.6.0 Trial에서 두 번 모두 [Bulk 요청](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)은 HTTP 200이었지만 항목별 상태는 201, 400, 201, 201이었습니다. 정수 필드에 `pending`을 보낸 ID 1만 정수로 고쳐 다시 넣고 네 ID와 값을 확인했습니다. 이 시험에서는 failure store를 쓰지 않았습니다.
 
 사용자 필드를 검색할 수 있는 문서의 비율은 270/300(90%)입니다. 사용자별로 집계해야 한다면 나머지 30건의 원문을 확인할 때까지 완료 판정을 보류하세요. 과거 실패 기록도 두 번 모두 60건씩 남았습니다. 새 실패는 발생 시각과 오류 유형으로 구분합니다. 중복 재실행이나 파서 간 처리량은 이 수치로 비교할 수 없습니다.
 
