@@ -489,3 +489,6 @@ ml/anomaly-detection/09-manufacturing-aiops.md	C15	E	batch67-review.md · A2 분
 ml/anomaly-detection/09-manufacturing-aiops.md	C26	P	batch67-review.md · 영어 단답은 현장 책임자와의 합의를 부정하고 설명형은 같은 조건을 인용하면서도 미정으로 답했다.
 search/07-context-assembly.md	C15	E	batch67-review.md · 문구 적중 8/8의 모순 사례, 답할 수 있는 7건의 ID와 인용 검사, 보류 8건의 분모와 실패 시 다음 조치를 확인했다.
 search/07-context-assembly.md	C26	P	batch67-review.md · 두 조건을 입력한 뒤 답과 출처를 확인한다는 설명과 영어 단답이 엇갈렸다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C26	P	batch68-review.md · 자유 응답은 두 언어에서 원장을 먼저 골랐지만 영어 모델은 현장 책임자의 결정을 인용하면서도 문항에 부정으로 답했다.
+search/07-context-assembly.md	C14	E	batch68-review.md · 32건의 입력과 응답 전문 부재, 권한별 여섯 칸 중 세 칸 미기록, 도구 호출별 시간 부재와 실행 순서·캐시의 한계를 양쪽에 명시했다.
+search/07-context-assembly.md	C26	P	batch68-review.md · 검색 결과만 있는 경우 한국어 추가 답변이 입력 확인을 건너뛰었고 영어 단답과 설명이 갈렸다.
