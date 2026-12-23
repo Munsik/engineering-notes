@@ -82,7 +82,7 @@
 |---|---|---|
 | [한](../../src/content/docs/detection/01-trustworthy-alerting.md) · [영](../../src/content/docs/en/detection/01-trustworthy-alerting.md) | 통지가 오지 않으면 해당 사건에서 마지막으로 확인한 단계부터 조사를 시작하세요. | If a notification is missing, start the investigation at the last step you can verify for that incident. |
 | [한](../../src/content/docs/detection/02-universal-alerting.md) · [영](../../src/content/docs/en/detection/02-universal-alerting.md) | 새 룰로 전환하기 전에 같은 사건으로 두 룰을 나란히 실행하세요. | Run both rules against the same incident before switching. |
-| [한](../../src/content/docs/detection/03-silencing.md) · [영](../../src/content/docs/en/detection/03-silencing.md) | 점검이 끝난 뒤에도 열려 있는 경보가 언제 통지되는지 직접 시험하세요. | Test when recipients hear about alerts that remain open after maintenance. |
+| [한](../../src/content/docs/detection/03-silencing.md) · [영](../../src/content/docs/en/detection/03-silencing.md) | 점검 중에 시작해 종료 뒤에도 열려 있는 경보를 따로 시험하세요. 첫 평가에서 정책상 보내야 할 통지가 도착하지 않았다면 점검 종료 처리를 보류하세요. | Run a separate test for alerts that start during maintenance and stay open afterward. Keep the maintenance task open if a notification due on the first evaluation hasn’t arrived. |
 
 ### ingest · 8편
 
@@ -95,7 +95,7 @@
 | [한](../../src/content/docs/ingest/05-count-reconciliation.md) · [영](../../src/content/docs/en/ingest/05-count-reconciliation.md) | 송신 건수와 저장 건수가 같아도 순번별로 누락과 중복을 확인하세요. | Check each sequence number for gaps and duplicates even when the send and storage counts match. |
 | [한](../../src/content/docs/ingest/06-flow-dashboard.md) · [영](../../src/content/docs/en/ingest/06-flow-dashboard.md) | 수집기 입력량과 처리량이 함께 줄었다면 증설을 결정하기 전에 송신량부터 확인하세요. | When collector input and throughput both fall, check sender volume first. |
 | [한](../../src/content/docs/ingest/07-collector-sizing.md) · [영](../../src/content/docs/en/ingest/07-collector-sizing.md) | 수집 비용을 비교할 때는 같은 건수를 처리하는 데 쓴 CPU 시간을 재세요. | Compare CPU time for equal event counts when sizing a collector. |
-| [한](../../src/content/docs/ingest/08-fleet-at-scale.md) · [영](../../src/content/docs/en/ingest/08-fleet-at-scale.md) | 카나리가 정책을 받았어도 송신·저장 순번을 대조하기 전에는 다음 그룹 배포를 보류하세요. | Keep the next group on hold until you reconcile sent and stored sequence numbers, even if the canary received its policy. |
+| [한](../../src/content/docs/ingest/08-fleet-at-scale.md) · [영](../../src/content/docs/en/ingest/08-fleet-at-scale.md) | 전환 후 새 로그를 맡긴 카나리가 실제로 수집했는지 확인할 때까지 다음 그룹 배포를 보류하세요. | Hold the next group until you can verify that the assigned canary collected the new logs after the switch. |
 
 ### ml/anomaly-detection · 11편
 

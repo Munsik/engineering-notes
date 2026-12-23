@@ -1,5 +1,16 @@
 # 103편 한영 원고 심사 기록
 
+**병합 보류 · 2026-12-23** [수집 08](batch-fleetcheck-review.md)과 [탐지 03](batch-detection-review.md)의 기획상 사실 목록 C08과 언어별 문체 V08을 대조했다. [공통 표](matrix.tsv)는 103편 중 41편에 미결 323→321건, 확인 4,087건, 비해당 1,154건이다. [인계 14편](handoff-7f1a678.md)은 012bf2b까지 반영 14편, 부분 반영·보류·대기 각 0편이며 이 중 공통 미결 100건도 포함한다. [직전 PR 본문](pr100-history-e2c89ed.md)
+
+[추가 표](project-v1.tsv)는 등록 41편에서 확인 207→209건, 미확인 244→242건이다. 일부 확인 39편과 전부 미확인 2편이다. 보안 36편 포함 미등록 62편은 별도로 남는다. 최종 승인 0편이다.
+
+- 수집 08 [한국어](https://github.com/Munsik/engineering-notes/commit/96d0b0240f91711b342c8bedcde1108bf5c9d663)와 [영어](https://github.com/Munsik/engineering-notes/commit/5bc933c913f9c0790e1965c323259d31c7510736), 탐지 03 최종 [한국어](https://github.com/Munsik/engineering-notes/commit/8a03949b6106c454681a351bd1ed8b0aa5adb82b)와 [영어](https://github.com/Munsik/engineering-notes/commit/7a20798b530783c2c6e8d2b2fa14d0aaa8dc447d). 영어는 각각 해당 한국어 커밋에 맞췄다.
+- [합성 입력·명령·원본](../../../labs/editorial-103/collector-and-alert/README.ko.md)을 Python 3.14.2의 분리된 프로세스와 빈 폴더에서 두 번 검산했다. 수집자 6개와 경보 이력 7개의 판정은 각 기대값과 일치했고 두 JSON의 바이트 차이는 없었다. 과거 기록을 다시 집계한 부분과 구분했다. 이번에는 Elastic 제품을 새로 실행하지 않았다.
+- 한국 시각 12:35:35 시작, 12:37:35 예약. 이전 미통합 초안을 e2c89ed에 대조했다. 수집 재검토 12:37:57~12:40:11, 탐지 12:38:08~12:40:51, 병렬 구간 12:38:08~12:40:11. [문단 시험](section-questions.tsv)과 요점 시험은 12:42:42~12:45:11, 탐지 요점 재시험은 12:45:38~12:46:16과 12:50:00~12:50:32에 직렬 실행했다. 문단 응답 12/12는 모델 결과다. 실제 독자 결과로 세지 않는다. 수집 08의 C26은 미결이다.
+- 중간본 검증 뒤 탐지 03의 점검 종료 조건을 복원했다. 최종 합본 검사와 CI 시각은 [PR #100](https://github.com/Munsik/engineering-notes/pull/100)에 구분한다.
+
+## e2c89ed 당시 검토
+
 **병합 보류 · 2026-12-23** [데이터 설계 05](batch-retcheck-review.md)와 [검색 05](batch-restore-review.md)의 C08을 확인했다. [공통 표](matrix.tsv) 103편 중 41편의 미결 325→323건, 확인 4,085건, 비해당 1,154건이다. [인계 14편](handoff-7f1a678.md)의 미결도 포함한다. [직전 PR 본문](pr100-history-42f0ebc.md)
 
 [추가 표](project-v1.tsv)의 두 편에서 V08을 확인했다. 등록 41편의 확인 205→207건, 미확인 246→244건이다. 일부 확인 39편, 전부 미확인 2편, 보안 36편 포함 미등록 62편이다. 최종 승인 0편이다.

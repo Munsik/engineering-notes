@@ -32,3 +32,30 @@
 실제 초독자 시험과 최종 승인은 미확인이다. C26을 유지한다.
 
 Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, 이미지, 언어 전환과 핵심 판단 직접 진입을 확인했다. 문서 가로 넘침이 없었다. 390px에서도 요점을 읽었다. 두 글에는 예측·초기화 버튼을 누르는 실습이 없다. 별도 실습 및 실제 초독자 확인으로 확대하지 않는다.
+
+## 2026-12-23 · 재등록과 실제 수집
+
+출발점은 e2c89ed이다. 앞선 두 대의 시험 자료를 [합성 대조 및 재집계](../../../labs/editorial-103/collector-and-alert/README.ko.md)와 구분했다. 이번 원고는 07에서 용량을 확보한 뒤 08에서 배포를 결정하려는 담당자가 읽는다. [이번에 연 원문과 해시](batch-fleetcheck-sources.tsv)에서 공식 문서의 해당 절을 다시 읽었다.
+
+### C08 · 2-8 확인 목록
+
+1. Fleet Server certificate rotation의 Option 2와 Limitations를 대조했다. 같은 경로에 CA를 교체할 때도 Agent 재시작이 필요하다. 신뢰 기간을 겹치게 하고 mTLS의 역방향 신뢰까지 확인하도록 보완했다.
+2. v9 Bulk upgrade agents의 Headers와 Body를 대조했다. agents와 version, 권한과 요청 헤더, 지정 시 최소 600초인 rollout_duration_seconds를 확인했다. batchSize를 동시 설치 상한으로 해석하지 않는다. Upgrade Elastic Agent의 자동 배포 계산식은 대상 10대 이상일 때 적용한다. 수동 롤백은 두 버전 모두 9.3.0 이상, 직전 파일과 7일 제한, DEB·RPM 제외를 남겼다. 이미지 교체를 이 기능의 시험으로 세지 않았다.
+3. Add Fleet Server on-premises의 load balancer 절에서 복수 서버, 인증서 DNS, TLS 전달과 상태 확인, 요청과 쓰기 시간 제한을 대조했다. 분산기 시간은 예시 설정에 한정한다.
+4. Monitor Elastic Agents와 Fleet Server scalability의 server.timeouts를 대조했다. 기본 long poll 5분과 Offline 기준 5분은 별개다. Healthy와 목표 버전 일치를 분리했고 Unhealthy의 오류와 기능 저하를 남겼다. Fleet Server known issues의 9.5.5·9.4.8 정책 전달 문제를 모든 버전으로 확대하지 않는다.
+
+구독표의 자동 바이너리 업그레이드와 통합 정책 재사용은 자체 설치형·Hosted 모두 Enterprise다. 예약과 정책별 출력은 자체 설치형 Platinum·Enterprise, Hosted Gold·Platinum·Enterprise다. 실제 계약과 수동 롤백 제공 등급은 확인 필요다. UI의 9.5.7 설정 화면은 완료 증거가 아니다.
+
+### 반례와 조치
+
+배포 책임자는 두 버전이 모두 online이고 최종 순번이 맞으면 충분하다고 볼 수 있다. pilot과 reenroll의 목록에는 9.5.4와 9.5.5가 모두 revision 6으로 남았지만 등록 ID가 없다. 첫 시도의 시간 초과와 두 번째의 쓰기 종료를 분리했다. 두 번째의 600건과 444건은 앞선 이미지 교체에서 남은 기록이다. 정책 변경 8회와 이미지 교체 4회를 다시 읽었다. 첫 조건 충족 조회의 쓰기와 검색 차이는 차례로 19·20·16·15건이었으나 마지막 1,044개 순번은 각각 한 번이었다. 중간 차이로 유실을 단정할 수 없다.
+
+시니어 실무자의 반론은 agent.id가 다른 구성 요소의 ID일 수 있다는 것이다. 단독 로그로 매핑을 확인하고 실행·호스트·파일에서 먼저 찾아 이전 등록의 문서도 보이도록 했다. 등록 대조를 빼면 합성 6건 중 정상과 이전 ID, ID 누락이 모두 순번 검사를 통과한다. 등록 정보가 없거나 다르면 보류하되 이미 저장된 로그를 다시 보내지 않는다. 대조군과 새 실행에서 수집자와 순번을 모두 확인한 뒤 확대한다.
+
+- V08 ingest/08-fleet-at-scale.md 같은 호스트의 두 등록으로 시작한다. 한국어와 영어의 절 제목, 실행 순서와 표, 용어를 다시 읽고 배포 기간과 실제 완료, 두 주기와 추가 반복을 구분했다. 구현과 배포 판단을 나눴다.
+
+[발췌문 응답](section52-fleetcheck-reader.jsonl)은 이전 등록, ID 없음, 3초 근거 유무에서 두 언어 모두 N·Y·U였다. 전이 단답은 한국어 N과 영어 U로 갈렸다. 설명형은 둘 다 N이다. C26은 계속 보류한다. 실제 독자와 대규모 실측, CA 전환, 단절과 Fleet 롤백은 미확인이다. V04·05·07·09·11도 남아 있다.
+
+전이 단답의 한국어는 이전 Y에서 N으로 바뀌었지만, 영어 U는 그대로다. [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl)과 [설명형](../../../labs/editorial-103/reader/transfer/explain.jsonl)을 모두 유지한다. 정책 수신만으로 확대할 수 있는지를 영어 초독자에게 다시 확인해야 한다.
+
+기존 검토의 출처 스냅샷은 [e2c89ed의 기록](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/planning/reviews/evidence-103/batch-fleetcheck-sources.tsv)에 남아 있다. 현재 표는 이번 대조본이다.

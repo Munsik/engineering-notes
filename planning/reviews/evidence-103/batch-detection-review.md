@@ -61,3 +61,26 @@
 [출처 대조](batch-detection-sources.tsv)에서 Universal Alerting overview의 9.6 정식 지원, Notifications and actions의 workflow 구독과 권한, Maintenance windows의 Classic 회복 조건을 확인했다. 자체 운영·Hosted의 Maintenance Windows는 Platinum·Enterprise, Elastic Workflows는 Enterprise로 확인한 기존 범위를 유지한다. 실제 계약은 미확인이다.
 
 [발췌 시험](coverage38-detection-reader.jsonl)의 기호는 4/6 일치했다. 한국어는 후보 세 개를 실제 세 그룹 중지로 혼동했고 영어는 미시험을 미열람으로 단정했다. 영어 첫 답도 기호는 맞지만 이유에 한 그룹이라는 판단이 없다. 수치 출처만 확인하고 독해 확인은 유보한다. 한영 Chrome 320·1280px 일반 진입과 요점 직접 진입, 표 10개씩, 이미지와 언어 전환에서 페이지 넘침 0px, 390px 요점도 잘리지 않았다. ECH 개별 원본, 동일 구간 반복과 Classic 전달, 내부 필드와 전 인용 범위 C08·12·13·21·42·43·44가 남는다.
+
+## 2026-12-23 · 점검 종료와 같은 그룹의 재발
+
+[검토한 원문과 해시](batch-detection-sources.tsv), [비교 절차와 두 결과](../../../labs/editorial-103/collector-and-alert/README.ko.md)를 기준으로 5-4의 질문과 최초 미실측 목록을 나눴다.
+
+### C08 · 점검 시각과 중지 범위
+
+- Reduce notification noise에서 경보 하나의 확인 처리와 규칙 안의 그룹 중지, 정책 중지를 구분했다. 기존 경보를 닫은 뒤 11:43에 같은 그룹에서 열린 새 경보를 막은 것은 ECH 9.6.0의 그룹 중지였다. 합성 A·B 사례의 확인 처리와 다르다. 무기한 중지와 해제 기록도 다시 확인했다. 규칙 끄기는 다루지 않는다.
+- 09:25 이상 09:33 미만 UTC에 시작한 zeta와 theta를 분리했다. 전자는 점검 중 회복했고 후자는 종료 시점에도 열려 있었다. 후자에서 첫 평가의 활성 통지가 나갔다. 타이머 초기화는 입증할 수 없어 삭제했다. Classic maintenance windows의 회복 통지 조건과 Universal의 활성 통지를 맞바꿀 수 없다. Classic은 connector가 없어 실제 전달은 확인 필요다.
+- Create a maintenance window의 scope와 로컬 9.6.0 원본을 대조했다. UTC 시작 포함·종료 제외로 fire, notified, suppress, 수신 문서 순서로 세면 범위 생략 120초 두 구간은 각각 4·4·0·4, V2 명시 90초 두 구간은 각각 2·2·2·2였다. 명시 구간에서 첫 수신은 시작 6초 뒤이고 첫 구간 내 평가는 약 55초 뒤였다. 수신 시각만으로 그 구간의 평가가 발송했다고 정하지 않는다. notified를 별도 발송으로 더하지 않는다. 회복 사례는 서비스와 필터를 함께 바꿨고 관측은 14:47까지만 남았다.
+- List action policies의 snoozed_until 생략 설명과 ECH 요약의 만료값 잔존·null을 분리했다. 전체 응답이 없어 계약과 구현의 차이는 확인 필요다. ES|QL의 건수 차이와 최대 만료 시각은 조사 후보로 한정한다. 02-setup.console의 p95 2000 경계는 코드에서 읽었다. 릴리스 노트의 Stack 9.6.0 GA와 9.5 실험 단계를 대조했다. 자체 운영과 Hosted의 구독표에서 Maintenance Windows는 Platinum·Enterprise, Workflows는 Enterprise다. 실제 계약과 역할 권한은 별도로 확인한다.
+
+### 반론과 재심
+
+당직 책임자는 확인 건수가 해제보다 많으면 처리 중이라 볼 수 있다. 시니어 실무자는 같은 그룹의 이전 경보와 새 경보를 구별해야 한다고 반론할 수 있다. A만 확인한 뒤 B가 열리거나 B도 확인했다가 해제하면 후보는 남아도 B는 미확인 처리 상태다. 09:44 인계 전 이력 7개에서 현재 확인 2개, 확인되지 않은 경우 2개, 판정 불가 3개였다. ID·이력 완전성·동시각 순서를 하나씩 빼면 각각 판정할 수 없다. 확인 이력을 수신이나 사람의 열람으로 대체하지 않는다.
+
+- V08 detection/03-silencing.md 같은 서비스의 재발로 시작하고 경보와 통지를 나눴다. 양 언어에서 표와 절의 용어, 중지 해제와 회복, 경보 ID와 그룹의 범위, 보류 조건을 대조했다. Classic과 Universal 구현 차이를 사례에 붙였다.
+
+[문단 응답](section52-detection-reader.jsonl)은 이전 확인, 해제 뒤 후보, 실제 열람 여부에 한영 모두 N·Y·U였다. 첫 초안의 자유 응답은 두 언어 모두 점검 종료 뒤의 통지를 놓쳤다. 첫 평가와 수신 확인을 앞세우자 가능성을 설명했지만, 별도 시험 여부를 묻는 전이 문항의 단답은 한영 U·N, 설명형은 U·U였다. 이전 원고의 별도 시험 지시를 복원하고 zeta와 theta를 나란히 뒀다. 실제 독자와 V04·05·07·09·11은 미확인이다.
+
+[두 초안의 모델 응답](section52-detection-drafts.jsonl)과 마지막 원고의 [전이 단답](../../../labs/editorial-103/reader/transfer/responses.jsonl) 및 [설명형](../../../labs/editorial-103/reader/transfer/explain.jsonl)을 구분했다. 마지막에는 두 언어 모두 두 형식에서 Y였다. 자유 응답은 한영 모두 필요한 기록을 일부만 언급했다. 한국어 반론 응답에는 재발 여부 판단까지 덧붙인 대목이 있어 적용 범위에 주의한다. 별도 시험을 명시하고 활성 통지와 회복, 첫 평가와 실제 수신을 구분했으며 증거가 없을 때의 담당자와 보류 해제 조건까지 본문에 남겼다. 두 언어의 발췌만으로도 확인할 수 있어 C26의 기존 판정을 유지한다. 실제 초독자가 같은 판단을 내리는지는 별도 검증한다.
+
+기존 검토의 출처 스냅샷은 [e2c89ed의 기록](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/planning/reviews/evidence-103/batch-detection-sources.tsv)에 남아 있다. 현재 표는 이번 대조본이다.

@@ -455,3 +455,5 @@ data/07-time-series.md	C08	E	batch-gauges-review.md · 1-7의 시계열 식별, 
 ml/anomaly-detection/02-bucket-span-and-data.md	C08	E	batch-valuegap-review.md · 이상 탐지 02의 분석 구간, 학습량, 조회 지연과 점수의 근거를 대조했다. 경계 중복을 분리했다. 실제 조회 당시의 검색 가능 시각과 경보 도달은 확인 필요.
 data/05-tiers-and-retention.md	C08	E	batch-retcheck-review.md · 1-5의 전용 캐시 기본값, 병합, 저장소 등록, 제외 조건과 별도 도구를 대조했다. 실제 룰 기한과 도구 지원 계약은 확인 필요.
 search/05-synonyms.md	C08	E	batch-restore-review.md · 6-5의 사전과 동의어, Nori 누락, 갱신과 캐시를 대조했다. 운영 상품의 검색 품질과 당시 캐시 내부 원인은 확인 필요.
+ingest/08-fleet-at-scale.md	C08	E	batch-fleetcheck-review.md · 2-8의 CA 교체와 재시작, 단계 배포, 분산기 및 상태 해석을 대조했다. 같은 호스트 재등록 시 수집 주체를 확인해야 한다.
+detection/03-silencing.md	C08	E	batch-detection-review.md · 5-4의 점검 종료, 재발, 확인 처리와 해제, 정책 중지 범위를 대조했다. 이전 그룹 이력만으로 새 경보의 담당자를 정할 수 없다.

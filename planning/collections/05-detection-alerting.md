@@ -322,7 +322,7 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 
 - 5-3 두 번째 실험의 rule과 action policy에 acknowledge, resolve, alert snooze, action policy snooze, scope KQL을 건 maintenance window를 서비스별로 하나씩 걸고, workflow가 받은 payload와 `.alert-actions`, event log로 멈춘 구간과 다시 알린 시점을 확인했습니다.
 - maintenance window 안에서 열리고 닫힌 alert는 별도 window(09:25부터 8분)로 실측했습니다. Classic rule은 connector 없이 event log와 alert 문서만 봤습니다.
-- rule 끄기는 다루지 않았습니다. scope가 없는 maintenance window, Classic 쪽 실제 알림 발송, Indefinitely snooze의 `expiry`, snooze 중 새로 열린 alert, recovery event에 남는 scope 필드는 실측하지 않았고 글에 "확인 필요"로 적었습니다.
+- 최초 발행 시점의 기록이다. 아래 후속 검토에서 범위가 달라졌다. rule 끄기는 다루지 않았습니다. scope가 없는 maintenance window, Classic 쪽 실제 알림 발송, Indefinitely snooze의 `expiry`, snooze 중 새로 열린 alert, recovery event에 남는 scope 필드는 실측하지 않았고 글에 "확인 필요"로 적었습니다.
 
 ## 이상 탐지 09의 A2 개정 · 2026-12-22
 
@@ -338,3 +338,9 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 
 - [x] 분석 구간과 조회 주기, 학습량과 함수 예외, 집계 입력, 구간별 건수, 점수와 잠정 결과를 대조했다. 범위 조회에서 첫 구간의 끝만 바꿔 중복된 ID를 확인했다.
 - [ ] 확인 필요. 과거 조회 당시 검색 가능 시각, 실제 주석과 재처리 결과, 운영 경보 시각, 환경별 오탐 비용은 측정하지 않았다.
+
+## 5-4 당직 인계 · 2026-12-23
+
+02에서 확인한 발송 정책이 있어도 같은 그룹에서 재발한 경보가 확인됐는가? 점검 구간을 넘긴 경보의 통지는 누가 확인하는가? 01의 규칙 실행과 02의 이전 판단에서 한 걸음 더 나아가, 현재 경보별 확인 이력과 첫 평가의 수신 기록을 인계하도록 03을 개정했다. 이전 ID의 확인 이력이 남은 경우와 현재 ID의 확인이 풀린 경우를 구분한다. 수신이 비면 담당자를 정하고 후속 전달을 확인한다.
+
+최초 미실측 목록 중 범위 생략과 V2 명시 조건은 로컬 기록으로 비교했다. 무기한 중지와 해제, 그룹 중 재발은 ECH 요약에서 대조했다. 회복 시점의 필드만으로 억제 원인을 확정할 수 없다. 규칙 끄기는 범위 밖이며 Classic 실제 전달은 확인 필요다. [점검 종료·재발의 근거와 한계](../reviews/evidence-103/batch-detection-review.md)
