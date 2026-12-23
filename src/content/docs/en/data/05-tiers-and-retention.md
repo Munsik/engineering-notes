@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch cold and frozen tiers for long-term retention"
 description: "Choose a tier by access frequency and acceptable latency. Before using frozen storage, test uncached reads and check how far detection rules look back."
-translatedFrom: a796ec80d73d7aabc4b6227ecb89ad65fc902aef
+translatedFrom: 9fd32cd3305624227ec931270bdce6d692e1eb07
 sidebar:
   label: 05. Old data
   order: 5
@@ -41,7 +41,7 @@ Summarized from the [Data tiers](https://www.elastic.co/docs/manage-data/lifecyc
 
 ### ILM phases and searchable snapshots
 
-An example ILM policy that moves data from hot straight to frozen:
+This ILM policy moves data straight from hot to frozen. ILM measures both minimum ages from rollover, 14 days for frozen and 365 days for delete. Moving to frozen does not restart the 365-day clock. Each phase can begin once its `min_age` has passed and the previous phase has finished.
 
 ```console
 PUT _ilm/policy/logs-1y
@@ -83,7 +83,8 @@ Things to know about the ILM `searchable_snapshot` action ([Searchable snapshot 
 From 9.5, data stream lifecycle alone can move data to frozen, without ILM ([Searchable snapshots for data streams](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots)).
 
 - Check the default snapshot repository and Enterprise license. Only the main data stream lifecycle accepts `frozen_after`. You cannot set it on the failure store lifecycle.
-- Suppose you set `frozen_after: 30d` and `data_retention: 365d`. For the [move to frozen](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots), count the 30 days from the creation of the backing index. It must be older than 30 days and meet the other transition requirements. If the [effective retention period](https://www.elastic.co/docs/manage-data/lifecycle/data-stream) is 365 days, the index becomes eligible for deletion once `generation_time` exceeds that period. This usually measures time since rollover. Individual events have no guaranteed deletion time on day 365. Changing `frozen_after` will not stop a conversion once the index has been marked eligible.
+- With `frozen_after: 30d`, a backing index must be more than 30 days old, measured from creation, to qualify for the [move to frozen](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots). Changing the setting cannot stop a conversion once Elasticsearch marks the index as eligible.
+- Suppose you set `data_retention: 365d` and the [effective retention period](https://www.elastic.co/docs/manage-data/lifecycle/data-stream) is also 365 days. Even a frozen index becomes eligible for deletion when its `generation_time` exceeds 365 days. This usually measures time since rollover. Individual events have no guaranteed deletion time exactly 365 days after they occurred.
 - Elasticsearch blocks writes. If the index has replicas, it creates a clone with no replicas. It then force merges to one segment per shard, takes a snapshot, mounts it partially and swaps the mounted index into the data stream. The mounted index is named `dlm-frozen-<original name>`.
 
 ## Measured
@@ -181,7 +182,7 @@ The separate [restore record](https://github.com/Munsik/engineering-notes/blob/m
 
 ### Excluding frozen with `_tier`
 
-A search over a wide index pattern also hits frozen indices. The `_tier` metadata field can exclude frozen ([_tier field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-tier-field)).
+If last month’s logs are available only in frozen, keep this filter off any rule that needs them. The [`_tier` field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-tier-field) checks only the first entry in each index’s `_tier_preference`. This search excludes documents from indices that list `data_frozen` first.
 
 ```console
 GET .ds-tier-lab-*,full-lab,partial-lab/_search
@@ -195,7 +196,8 @@ GET .ds-tier-lab-*,full-lab,partial-lab/_search
 ```
 
 In the [local response](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/tier.jsonl), the filter left `_shards.total` at 3 with 1 skipped. The index aggregation no longer included `partial-lab`. Each remaining index contained the same million source documents. Adding the counts would double-count the events. This record does not establish whether the search read the cache.
-ES|QL also left frozen indices out of the results when the same Query DSL was put in the `filter` of the request body (measured on local 9.5.5).
+
+In the local 9.5.5 test, we passed the same condition directly to the ES|QL API in the `filter` field of the request body. The response showed `is_partial: false` even though the results omitted `partial-lab`. Elastic Security does not support per-rule Query DSL filters for ES|QL detection rules.
 
 ```console
 POST _query
@@ -205,7 +207,9 @@ POST _query
 }
 ```
 
-`_tier` matches the first entry in `_tier_preference`. In this test the full mount listed `data_cold` first. Check actual shard placement separately.
+The full mount, `full-lab`, listed `data_cold,data_warm,data_hot`. If there were no cold nodes and Elasticsearch allocated the shard to a warm node, `_tier` would still match `data_cold`. To verify placement, check which node hosts the shard.
+
+[In two Elasticsearch 9.6.0 Trial runs](https://github.com/Munsik/engineering-notes/tree/bffb67a8d01fb3ef9878284f891d0e7e215d41bf/labs/editorial-103/tier-and-synonym), we indexed ledger entry `a` in a regular index. The shard stayed on the same node as we changed `_tier_preference` from `data_hot,data_cold` to `data_cold,data_hot` and back. An unfiltered search always found `a`. Filtering on `_tier` for `data_hot` returned no hits while cold came first. We did not mount a snapshot or run a detection rule in this test.
 
 #### When frozen shards are unavailable
 
@@ -215,9 +219,9 @@ When a frozen node restarts or drops out, the partially mounted shards on it can
 | --- | --- |
 | Query DSL, no condition | 1 of 3 shards failed (`no_shard_available_action_exception`) |
 | Same request with `allow_partial_search_results=false` | `search_phase_execution_exception` error |
-| Query DSL, `_tier` excluded | No failures. Total 3, skipped 1 |
+| Query DSL excluding `data_frozen` | No failures. Total 3, skipped 1 |
 | ES\|QL, no `filter` | `is_partial: true` |
-| ES\|QL, `filter` excluding `_tier` | `is_partial: false` |
+| ES\|QL, `filter` excluding `data_frozen` | `is_partial: false` |
 
 The last row of the [ECH record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl) omits the HTTP status and missing document count. A response can omit required shards when partial results are allowed. If an audit needs frozen data, keep it in scope. Use `allow_partial_search_results=false` for the [search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) and `allow_partial_results=false` for the [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query). Only the Query DSL test explicitly disallowed partial results. After recovery, rerun the same interval and compare the results with the list of required indices.
 
@@ -286,7 +290,7 @@ An open index can also be missing. In a [separate test](https://github.com/Munsi
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold the move until you verify that the first rule run covers every required record by the deadline.**
+**Fast repeat searches alone do not justify a move. Wait until you verify that the first rule run covers every required record by the deadline.**
 
 On Hosted 9.5.5, fetching 100 hits took 1,832 ms and 1,789 ms on first access. The respective medians for repeats were 64.5 ms and 53 ms. These timings cannot tell you when the rule finished. As the operator, check the completion time in the rule execution history for a run that started with an empty cache. Compare the ledgers searched with the audit inventory. If a ledger is missing, recover the affected interval and repeat both checks.
 

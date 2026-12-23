@@ -1,7 +1,7 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: d1f7bb19e59caeaf51978ed3d9bd9c6ec9fa372b
+translatedFrom: 9fd32cd3305624227ec931270bdce6d692e1eb07
 sidebar:
   label: 05. Synonyms API
   order: 5
@@ -114,7 +114,7 @@ PUT catalog-v2
 - Each set holds 100,000 rules by default. From 9.5, change it with `synonyms.max_synonym_rules`.
 - Create the set first. If the set is missing, Elasticsearch can leave the index partially created and unusable.
 - Managing sets requires the `manage_search_synonyms` cluster privilege. Manual reload and cache clearing ([Clear the cache](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-clear-cache)) require `manage` on the target index.
-- Check the result with `_validate/query?explain`. With the same analyzer chain as above, "겔럭시" became `title:갤럭시` and "galaxy" became `Synonym(title:galaxy title:갤럭시)` (measured on ECH 9.5.5).
+- On ECH 9.5.5, `_validate/query?explain` showed that `galaxy` expanded to `Synonym(title:galaxy title:갤럭시)`, but the typo `겔럭시` became just `title:갤럭시`. If the typo should also find English titles, index a document titled `galaxy` and search for `겔럭시`.
 
 ![The result of `_validate/query?explain`. With the rule applied, the search term galaxy becomes `Synonym(title:galaxy title:갤럭시)`.](../../../../assets/search/validate-query-synonym.jpg)
 
@@ -122,7 +122,7 @@ PUT catalog-v2
 
 | Format | Example | Behavior |
 | --- | --- | --- |
-| Equivalent (both ways) | `노트북, 랩탑` | Searching either word finds both (`expand: true` is the default) |
+| Equivalent (both ways) | `노트북, 랩탑` | With the default `expand: true`, either input expands to both expressions |
 | One-way | `겔럭시 => 갤럭시` | Replaces the left side with the right side. Used for typo correction |
 | Multi-word | `무선 이어폰, 블루투스 이어폰` | `synonym_graph` handles it as a graph |
 
@@ -276,11 +276,13 @@ GET syn-validator/_search?request_cache=false
 DELETE _synonyms/syn-validate/cand-2
 ```
 
-Reject `cand-1` because the part-of-speech filter removes the terms. Both phrases contain 이어폰, so use `operator: "and"`. Require `test-1` to be absent before adding `cand-2` and present afterward. Check reload after deletion too. If interrupted, inspect and clean up any remaining candidate. [`_validate/query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-validate-query) does not run the search. Before rollout, test required queries and false positives against a copy of the full production configuration.
+Reject `cand-1` because the part-of-speech filter removes the terms. With the default `match` operator, `or`, the shared term 이어폰 (earphones) could match `test-1` even without a synonym. Use `operator: "and"` throughout this check. Expect no `test-1` before adding `cand-2` and a hit afterward. After deleting the rule, verify the reload and repeat the search to check that `test-1` disappears again. If interrupted, inspect and clean up any remaining candidate. [`_validate/query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-validate-query) does not run the search. Before rollout, test required queries and false positives against a copy of the full production configuration.
 
 [Two local runs with 9.6.0 Basic and Nori](https://github.com/Munsik/engineering-notes/tree/a54395b11aa69391d732864e7b221d9389ece86d/labs/editorial-103/rule-check) tested the candidates on the validation index. Both saved `cand-1` with HTTP 201 and reported one failed analyzer reload. After removing that rule, we got zero hits before adding `cand-2`, one hit (`test-1`) with it and zero after deleting it. We did not run the rollout example below.
 
-Apply only a tested rule. Stop and restore the previous version if reload fails.
+[In two Elasticsearch 9.6.0 Trial runs](https://github.com/Munsik/engineering-notes/tree/bffb67a8d01fb3ef9878284f891d0e7e215d41bf/labs/editorial-103/tier-and-synonym), we searched for `blue case` against two titles, `navy case` (a) and `red case` (b). The default query matched both products on `case` before we added `blue => navy`, while it was active and after we removed it. With `and`, only a matched while the rule was active. Neither product matched before or after. This test used the `standard` tokenizer. The separate test below uses Nori for Korean titles.
+
+Run the two GET requests below before the change and record the results. Apply the tested rule. If the reload fails, stop the rollout and restore the previous version. If it succeeds, clear the request cache and repeat both requests with the same settings.
 
 ```console
 PUT _synonyms/ko-domain/earphone
@@ -289,10 +291,10 @@ PUT _synonyms/ko-domain/earphone
 POST catalog-v2/_cache/clear?request=true
 
 GET catalog-v2/_validate/query?explain
-{ "query": { "match": { "title": "블루투스이어폰" } } }
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 
 GET catalog-v2/_search?request_cache=false
-{ "query": { "match": { "title": "블루투스이어폰" } } }
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 ```
 
 An empty `catalog-v2` returns zero hits. Compare results on an index containing both expected and excluded documents before the change. [Experiment E](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_e.json) checked analyzer compatibility only.
@@ -359,11 +361,11 @@ One English document isolated the rule change. Replacing `notebook` with `portab
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Pause the synonym rollout if an existing query loses a required document.**
+**Pause the rollout if an existing query loses a required document, even when the total hit count stays the same.**
 
 With only the new rule, `portable` found document `a` and `notebook` missed it. Adding the hit counts hides the loss because the total stays at one.
 
-If you manage search, bypass the request cache and compare the results for each query. Restore any missing rules and verify that the analyzer reloaded. Clear the affected index’s request cache and repeat the searches. Resume once normal searches for both terms return all required documents and exclude unwanted ones.
+Restore missing rules and verify that the analyzer reloaded. Run each query with the request cache bypassed, then clear the affected index’s request cache and repeat the searches normally. Resume only when each query returns all required documents and no excluded documents in both checks.
 
 </aside>
 
