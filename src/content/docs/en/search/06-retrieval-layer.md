@@ -1,13 +1,13 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
+translatedFrom: 672f0d5062b89505adcca6e5ebad39aa5f86d502
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
 ---
 
-Search returns the right manual but leaves the relevant section out of the candidate list. Before switching rerankers, check the section boundaries and the first retrieval stage at which the passage disappeared.
+Search puts the right manual first, yet the answer omits the section you need. Before switching rerankers, check the chunk boundaries and trace where the section dropped out.
 
 :::note[Correction · December 19, 2026]
 The earlier wording assigned a fixed 0.028 change to any metric. That is the change in Hit@3 when one miss becomes a hit among 36 queries. Rank-weighted scores can move by a different amount.
@@ -30,7 +30,7 @@ Check the RRF entry for [self-managed](https://www.elastic.co/subscriptions) or 
 
 ## Parts of the retrieval layer
 
-The retrieval layer in RAG breaks into the steps below. Decisions on the indexing side (cleanup, chunking, embedding) require reindexing to change; decisions on the query side (combining, rerank) only change the request. So settle the indexing side first, and carefully.
+To retrieve passages for a RAG answer, clean the source, split it into searchable chunks and embed them. Changing the boundaries of existing chunks requires reindexing. You can try different ways to combine and rerank results by changing the search request against the same index.
 
 ```mermaid
 flowchart LR
@@ -58,16 +58,16 @@ Context assembly (what to pass to the LLM, how much, and in what shape) is cover
 
 ### What to decide
 
-Clean up the source before chunking. What you miss here cannot be recovered later.
+Check the source for these issues before splitting it into chunks.
 
 | Item | Decide | If you miss it |
 | --- | --- | --- |
 | Structure | Keep the heading hierarchy (document title, section titles), tables and lists when converting to text | Without section boundaries, chunks cross sections |
-| Duplicates and versions | One record for old versions and copies of the same document | Old procedures rank above current ones |
+| Duplicates and versions | Remove duplicate copies and label older versions | Outdated procedures can outrank current ones |
 | Permissions | A field per document saying who may see it | Documents the user may not see end up in the LLM context ([07](../07-context-assembly/)) |
-| Metadata | Source URL, last updated date, owning team, document type | You cannot cite sources or filter |
+| Metadata | Source URL, last update, owning team and document type | Readers may lose the source link and search may lack a team filter |
 
-For PDFs and scanned documents, text extraction quality is the biggest variable. Pull a few samples of each source format and have a person read the extracted text first. If tables collapse into one line or page headers land in the middle of the body, no amount of chunking tuning will help.
+For PDFs and scans, compare a few extracted samples from each format with the originals. If tables collapse into a single line or headers interrupt the body text, fix extraction first.
 
 ### In Elastic
 
@@ -79,7 +79,7 @@ For PDFs and scanned documents, text extraction quality is the biggest variable.
 
 ### What to decide
 
-A chunk is both the unit of a search result and the unit passed to the LLM. Decide three things.
+Here each retrieved chunk is a candidate for the context you send to the language model. Splitting the source involves three decisions.
 
 - Boundaries: cut at a fixed length, or follow the document structure (headings, paragraphs)
 - Size and overlap: a size that holds one topic per chunk. Overlap carries context across boundaries but increases storage and duplicate results
@@ -87,7 +87,7 @@ A chunk is both the unit of a search result and the unit passed to the LLM. Deci
 
 **How many tokens do headings cost?** I used the public [Jina v5 small tokenizer](https://huggingface.co/jinaai/jina-embeddings-v5-text-small/tree/dd76d535f5447ca3897a9c893fb1e612ead98192) on the same 65 Korean sections twice, loading it afresh each time. Body text alone contained 1,692 whitespace-separated units and 4,704 tokens (median 71, range 40–141). Adding the document title and section heading raised the total to 6,057 (median 92, range 58–163), **28.8% more**. Both runs agreed on every section.
 
-Count the IDs returned for the actual passage, excluding special tokens and task prompts here. Longer passages leave less room for context. If the longest exceed your budget, trim repeated headings and rerun retrieval evaluation. The earlier 36-query test gained no accuracy from adding headings. These are local counts, with no EIS inference or billing measurement. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-tokens.json)
+Count the IDs returned for the actual passage, excluding special tokens and task prompts here. Longer passages leave less room for context. If the longest passage exceeds your budget, trim repeated headings and rerun retrieval evaluation. In the test below, adding titles had opposite effects on first-place and top-three hit rates. These are local counts, with no EIS inference or billing measurement. [Raw results](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/local-tokens.json)
 
 ### In Elastic
 
@@ -136,18 +136,18 @@ I compared six setups on 18 Markdown documents and 36 queries with `jina-embeddi
 | Whole document, `recursive` markdown 40 | 83 | 28 | 0 | 0.889 | 0.917 |
 | Pre-split by section, titles prepended, `none` | 65 | Unrecorded | 0 | 0.861 | 0.917 |
 
-What I read from it:
+Scoring the document and the section separately shows where chunk boundaries matter.
 
-- With the defaults, each document became one chunk. All four sections together are about 120 words, well under 250. The right document came first almost every time (0.972), but the right section less than half the time. In RAG the whole document would go to the LLM.
+- With the defaults, each of the 18 documents fit in a single chunk. The correct document ranked first for 35 of 36 queries (0.972), but the section selected from the highlight was correct for only 16 (0.444).
 - Smaller `sentence` and `word` chunks improved section accuracy, but more than 70% of chunks crossed a section boundary. With `sentence` 60, the number in "## 2. 처음 접속하기" stayed in the previous chunk and the next chunk started at "처음 접속하기", because a heading is not treated as a sentence boundary.
 - `recursive` markdown splits at headings first. But if `max_chunk_size` is large enough to hold several sections, it merges them (20 crossing chunks at 120). With a value slightly larger than one section (40), no chunk crossed a section.
 - Pre-splitting by section with `none` and `recursive` 40 gave similar results. The difference shows up when a section is long: `recursive` splits it again, and the second chunk has no section title.
 
-The order I use:
+To choose a chunking strategy for your documents, start with the source structure.
 
 1. If the source has heading structure, split along it: the `recursive` `markdown` group for Markdown, otherwise split by section outside the pipeline.
 2. Start with a size that fits most sections whole. Look at the section length distribution per document type first.
-3. If many documents have long sections that get split again, switch to pre-splitting and prepend "document title > section title" to each chunk. Here, prepending titles (0.861) and not prepending (0.889) differed by one query. Titles help most when the section body alone does not tell you the topic, so decide with your query set.
+3. When a long section spans several chunks, test whether to include both titles on each chunk. The last two rows also differ in scoring. For a closer comparison, look at runs A5 and A6, which scored the same 65 sections by ID. With titles, first-place hits fell from 32 to 31 out of 36 queries, while top-three hits rose from 34 to 36. Evaluate titles at the cutoff you actually use for passing sections along.
 
 ## Embedding model and dimensions
 
@@ -157,7 +157,7 @@ The order I use:
 | --- | --- |
 | Language | Whether the model was evaluated on Korean queries and documents. Multilingual models still differ by language |
 | Max input length | Comfortably longer than the chunk size. Beyond it, input is truncated or rejected |
-| Dimensions | Storage and memory. HNSW is faster when vectors fit in memory |
+| Dimensions | Vector storage and memory needed for search |
 | Quantization | Reduces storage at the same dimensions. Whether rerank makes up the accuracy loss |
 | Cost of switching | Changing models means re-embedding every document ([08](../08-model-dependency/)) |
 | Processing location | Which region and whose infrastructure documents and queries go to. A security review item |
@@ -173,9 +173,9 @@ EIS serves embedding, rerank and LLM models on GPUs that Elastic operates. You u
 | jina-embeddings-v3 | `.jina-embeddings-v3` | 1024 | Previous generation. Not in the Jina model table of the docs as of November 2026, but listed in [EIS supported models](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-supported-models), and the lab had the endpoint |
 
 - On ECH 9.4 and later, a `semantic_text` field created without `inference_id` uses `.jina-embeddings-v5-text-small`. The default endpoint differs by version and deployment type, so always set `inference_id` on production indices ([08](../08-model-dependency/)).
-- The status of v5 text small differs between pages. The EIS page lists it as Stack preview 9.4, the model list as GA 9.3, and the endpoint metadata in the lab (ECH 9.5.5) said `ga`. Recheck against the docs for your version when you adopt it.
+- The EIS model table lists v5 text small as generally available and shows 9.3 in the Stack Version column. The endpoint on ECH 9.5.5 reported `ga` in this experiment. Check availability on your deployment before adopting it.
 - `jina-embeddings-v5-omni-small` and `jina-embeddings-v5-omni-nano` put text, images and PDFs in one vector space. They are GA in Stack 9.3. `semantic_text` accepts text only from 9.4, and the `semantic` field accepts every format from 9.5 ([Jina v5 omni embedding models](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis#jina-embeddings-v5-omni)). I did not use them because this article covers text documents only.
-- A separate endpoint with `dimensions` returns shorter vectors. Jina v5 is trained to put most information in the leading dimensions, so truncation costs less accuracy.
+- To try shorter vectors, set a smaller `dimensions` value on a separate endpoint and compare ranks on the same queries.
 
 ```json
 PUT _inference/text_embedding/lab-jina-v5-small-d256
@@ -188,7 +188,7 @@ PUT _inference/text_embedding/lab-jina-v5-small-d256
 }
 ```
 
-Storage is decided by Elasticsearch. From 9.1, new `semantic_text` dense fields with 64 or more dimensions are quantized with `bbq_hnsw`, and from 9.4 the original vectors are stored as `bfloat16` instead of float. In the lab, the mapping with `include_defaults` showed `index_options.dense_vector.element_type: bfloat16`.
+In this experiment the `semantic_text` mapping with `include_defaults` showed `index_options.dense_vector.element_type` set to `bfloat16`. Check the mapping on your own index.
 
 ### Measured: models and dimensions
 
@@ -201,9 +201,9 @@ Same section-level layout with titles, only the model changed. Vector size was m
 | v5 text nano 768 | about 1,646 | 0.944 | 1.000 | 58 ms |
 | v3 1024 | about 2,190 | 0.889 | 0.750 | 137 ms |
 
-- A 1024-dimension vector took about 2,190 bytes: the `bfloat16` original (1024 × 2 bytes) plus the BBQ quantized copy. At 256 dimensions it drops to about a third.
-- On this small set nano beat small. That is 3 queries out of 36, which is not evidence that nano is the better model. What I take from it is that nano is good enough for documents like these.
-- Lexical search took 1 ms and this setup took 60 ms. The retrieval paths also differ. We did not time query embedding or the Seoul–Tokyo EIS round trip separately, so we cannot apportion the 59 ms gap.
+- Storage per v5 text small vector averaged about 2,190 bytes at 1024 dimensions and 784 bytes at 256. The measured totals do not break out the original and quantized vectors separately.
+- Nano ranked the correct section first for 34 of 36 queries. Small at 1024 dimensions did so for 31. That three-query lead may disappear on a different corpus.
+- After sorting times separately for each search path, the 19th value was 1 ms for lexical search and 60 ms for v5 text small at 1024 dimensions. We did not time query embedding or the Seoul–Tokyo EIS round trip separately, so we cannot attribute the 59 ms gap to either step.
 
 How I pick:
 
@@ -301,9 +301,13 @@ The order I use:
 
 A reranker scores candidates against a query. Some models evaluate one candidate at a time. Others read several together. Count the queries where the correct section moved down as well as those where it moved up.
 
-- How many additional answers a wider window brings in and what it costs in latency and fees
-- What text: the chunk body alone or with titles
-- Latency budget: whether it fits the search response time target
+Suppose the required section ranks 15th among 30 fused candidates. Request the first 10 results with no additional filters and widen only the reranking window from 10 to 30. The reranker now evaluates that section. A new rank of 9 would put it in the response. A rank of 11 would leave it out. Both outcomes are hypothetical.
+
+To isolate the window size, we [ran two tests on a single shard with 30 synthetic documents in Elasticsearch 9.6.0](https://github.com/Munsik/engineering-notes/blob/6f41005d0a15d2e99f619fd0abd860d9c5f7af22/labs/editorial-103/rank-and-calendar/compare.py). We used a `rescore` query that added 50 points only to the document initially ranked 15th. In both runs it missed the top 10 with a window of 10 and ranked first with a window of 30. With the window still at 30, cutting the bonus to one point pushed it out again. This test cannot predict how a model will rank a passage.
+
+- Which correct sections enter the final response when you widen the window, and at what extra cost?
+- Should the reranker see just the body of each chunk or its titles as well?
+- Does search still meet its latency target after reranking?
 
 ### In Elastic
 
@@ -378,17 +382,17 @@ flowchart TD
 ```
 
 1. Identify the required section and query type (keyword, paraphrased or mixed) before testing. This comparison covers 36 synthetic queries.
-2. Measure a lexical baseline. To say semantic search made things better, you need the baseline.
-3. Finish the indexing-side decisions (chunking, model) first, because each change means reindexing. Then compare query-side changes (combining, rerank) by changing only the request.
-4. Read the failed queries one by one. Numbers alone do not tell you what to change. Reasons like "another document with similar codes came first" or "lexical pulled toward a title word" tell you what to change next.
+2. Measure the hit rate and latency of lexical search on these queries as your baseline.
+3. Choose chunk boundaries and an embedding model first. Then test fusion and reranking settings one at a time on the same index.
+4. For each miss, read the documents that outranked the answer. Check whether a similar product code or a word in the title explains the ranking.
 
-I compared with a script. Elasticsearch's [`_rank_eval`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) API can do it too, but to change retriever setups and track latency at the same time, a script that sends the queries directly was easier.
+See the Elasticsearch [`_rank_eval`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval) API documentation for ranking metrics. For this experiment a script sent queries directly so we could compare both rankings and latency across retriever configurations.
 
 <span id="does-fusion-always-find-more-answers"></span>
 
 ## Hit rate before and after fusion
 
-We built two fresh local 9.6.0 indices per model from 65 sections in 18 documents and evaluated the same 36 questions. Hit@3 is the fraction with at least one gold section in the first three. In both runs standard-analyzer BM25 hit 30/36, exact BGE-M3 cosine search hit 36/36 and RRF over up to ten results per list with constant 60 dropped to **35/36**.
+We built two fresh local 9.6.0 indices per model from 65 sections in 18 documents and measured hit rates on the same 36 questions with labeled answers. The eight questions without a gold section fall outside this metric. Hit@3 is the fraction with at least one gold section in the first three. In both runs standard-analyzer BM25 hit 30/36, exact BGE-M3 cosine search hit 36/36 and RRF over up to ten results per list with constant 60 dropped to **35/36**.
 
 With EmbeddingGemma-2 270M, fusion raised Hit@3 from 32/36 to 34/36. We checked both saved runs against the [questions in corpus order](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/search/retrieval-layer/corpus.json), starting at 1. In each run, questions 17–20 gained a hit and questions 13 and 34 lost one. For question 34, about moving files without a USB drive, the correct section, `laptop-replace#3`, fell from first in vector search to ninth after fusion.
 
@@ -401,11 +405,11 @@ Question 20 asks whom to notify and when during a complete customer service outa
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Keep the reranking window unchanged if the correct section is missing from the fused candidates.**
+**Widening the reranking window from 10 to 30 lets the reranker score the section ranked 15th among 30 fused candidates, but you still need to check whether the response includes it in the top 10.**
 
-For each query, record the required section ID and its rank after lexical search, vector search, fusion and reranking. If both searches missed it, inspect filters and chunk boundaries. If one found it but fusion dropped it, check the fusion window and weights first.
+For each query, the search engineer should record the required section ID and its rank after lexical search, vector search, fusion and reranking. If the section is missing from the fused list, leave the reranking window alone. Check filters and chunk boundaries if both searches missed it. If one found it but fusion dropped it, inspect the fusion window and any weights you applied.
 
-A section ranked 15th among 30 fused candidates falls outside a reranking window of 10. Hold fusion fixed and test a reranking window of 30. Keep the change only if the required section reaches the final results within your latency and cost budgets.
+Keep fusion fixed when testing a wider reranking window. Keep the change only if the response contains the required section ID and both latency and cost stay within budget.
 
 </aside>
 
