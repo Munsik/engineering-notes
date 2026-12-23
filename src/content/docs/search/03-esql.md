@@ -147,7 +147,7 @@ FROM logs-a,logs-b METADATA _index, _id
 | KEEP _index, _id
 ```
 
-[Elasticsearch 9.6.0 Trial 단일 노드 두 곳](https://github.com/Munsik/engineering-notes/tree/undefined/labs/editorial-103/index-and-filter)에서 같은 순서로 실행했습니다. 두 회차 모두 각 식은 `42` 한 건을 반환했습니다. 원래 검색으로 돌아가자 다시 `logs-a`가 나왔습니다. 메시지 검색에서 서비스 필터로 바꾸면 `(logs-a, 42)`가 빠지고 `(logs-b, 42)`가 들어옵니다. 다른 서비스가 기록한 결제 장애까지 찾아야 한다면 기존 검색을 유지하세요. 결제 서비스가 남긴 로그만 필요하다면 `(logs-b, 42)`가 맞습니다. [사용자 지정 라우팅](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)을 쓰면 같은 index의 다른 shard에도 같은 ID가 있을 수 있습니다. 이때는 index 안에서 ID가 고유한지 확인하기 전까지 이 쌍만으로 판단하지 마세요.
+[Elasticsearch 9.6.0 Trial 단일 노드 두 곳](https://github.com/Munsik/engineering-notes/tree/e1a0c2ebab12df489f5a86caf045e8208e8ce30e/labs/editorial-103/index-and-filter)에서 같은 순서로 실행했습니다. 두 회차 모두 각 식은 `42` 한 건을 반환했습니다. 원래 검색으로 돌아가자 다시 `logs-a`가 나왔습니다. 메시지 검색에서 서비스 필터로 바꾸면 `(logs-a, 42)`가 빠지고 `(logs-b, 42)`가 들어옵니다. 다른 서비스가 기록한 결제 장애까지 찾아야 한다면 기존 검색을 유지하세요. 결제 서비스가 남긴 로그만 필요하다면 `(logs-b, 42)`가 맞습니다. [사용자 지정 라우팅](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)을 쓰면 같은 index의 다른 shard에도 같은 ID가 있을 수 있습니다. 이때는 index 안에서 ID가 고유한지 확인하기 전까지 이 쌍만으로 판단하지 마세요.
 
 [ES|QL REST API](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest)의 `documents_found`는 작업량을 가늠하는 값입니다. 앞선 시간 표의 1행에서는 이 값이 1인데도 집계값은 25,000이었습니다. [부분 응답 여부](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query)와 [반환 한도](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit)는 따로 확인하세요. `is_partial`이 `false`여도 기본 설정에서 `LIMIT`을 생략하면 최대 1,000행만 받습니다.
 

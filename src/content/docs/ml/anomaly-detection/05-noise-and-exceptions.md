@@ -129,7 +129,7 @@ POST _ml/anomaly_detectors/<job_id>/_update
 | 둘 다 `batch-control` 참조 | `batch`, `orders` | `batch`, `orders` |
 | 기준은 `batch-control`, 변경안은 `batch-test` 참조 | `batch` | `batch`, `orders` |
 
-[Elasticsearch 9.6.0 Trial 단일 노드 두 곳](https://github.com/Munsik/engineering-notes/tree/undefined/labs/editorial-103/index-and-filter)에서 기준 작업 하나와 변경안 두 개를 만들었습니다. 한 번에 한 목록에만 `orders`를 추가하고 작업 설정과 목록을 조회한 뒤 제거했습니다. 두 회차 모두 공용 목록을 바꿀 때만 기준 작업이 참조한 목록에도 `orders`가 들어갔습니다. 제거할 때마다 두 목록 모두 `batch`만 남았습니다. 작업은 열지 않았습니다. 표는 이 설정을 적용할 때의 예외 범위입니다. 실제 반영 시점과 점수 변화는 확인하지 않았습니다.
+[Elasticsearch 9.6.0 Trial 단일 노드 두 곳](https://github.com/Munsik/engineering-notes/tree/e1a0c2ebab12df489f5a86caf045e8208e8ce30e/labs/editorial-103/index-and-filter)에서 기준 작업 하나와 변경안 두 개를 만들었습니다. 한 번에 한 목록에만 `orders`를 추가하고 작업 설정과 목록을 조회한 뒤 제거했습니다. 두 회차 모두 공용 목록을 바꿀 때만 기준 작업이 참조한 목록에도 `orders`가 들어갔습니다. 제거할 때마다 두 목록 모두 `batch`만 남았습니다. 작업은 열지 않았습니다. 표는 이 설정을 적용할 때의 예외 범위입니다. 실제 반영 시점과 점수 변화는 확인하지 않았습니다.
 
 두 경우 모두 주문 서버까지 예외에 포함하는 변경안은 철회하세요. 첫째 줄에서는 기준 작업의 범위도 바뀌었습니다. 두 작업에서 주문 기록이 모두 빠져도 원래 규칙이 장애를 놓쳤다고 판단할 근거가 없습니다.
 
