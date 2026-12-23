@@ -1,13 +1,13 @@
 ---
 title: "Tracking false positives and tuning Elasticsearch anomaly alerts"
 description: "Record triage decisions in a form you can aggregate. Apply the same criteria before and after tuning to measure the change in alerts requiring review."
-translatedFrom: 76b6b19c5de686b92849fa12bc04359c049ba5a3
+translatedFrom: ae759788d115c62acf664208619cec02d2a9f359
 sidebar:
   label: 10. Operating loop
   order: 10
 ---
 
-A nightly batch causes a latency spike at 2 a.m. The on-call engineer wants to add the host to an exception list. Would a daytime outage on that host still trigger an alert? Check the host and window in the [manufacturing approval record](../09-manufacturing-aiops/) and mark gaps caused by [stalled jobs](../06-operations/).
+The same host triggers a latency alert during the 2 a.m. batch every night. The on-call engineer wants to add the host to an exception list. Can you silence the batch alerts and still get paged for a daytime outage on that host? Check the host and window in the [manufacturing approval record](../09-manufacturing-aiops/) and mark gaps caused by [stalled jobs](../06-operations/).
 
 :::note[Correction · December 19, 2026]
 The completion rate assumes at most one matching verdict per alert. I added a check for duplicate matches.
@@ -165,7 +165,11 @@ PUT lab-ad-verdicts
             note: "{{ steps.review.output.response.notes | default: '' }}"
 ```
 
-`decided_at` records when the write step ran after the response. A retry can move it later. Preserve the original response time if you need to measure analyst response.
+This example sets `decided_at` when the write step runs after the review. It formats the time to whole seconds and appends `.000Z`. Suppose the clock starts on a whole second and responses count through 1,000 ms, inclusive. Even if the write step runs immediately, responses at 1,000 ms and 1,001 ms can get the same timestamp. A retry that recalculates the timestamp can also put an on-time response past the deadline in the saved record.
+
+To isolate the effect of precision, we used five synthetic alerts on self-managed Elasticsearch 9.6.0 with a trial license. The response times were 999 ms, 1,000 ms, 1,001 ms, 1,000 ms, and one missing value. Three responses met the deadline with millisecond precision. Truncating to whole seconds made four appear on time. Both runs counted the missing value separately. We did not run a workflow in this test.
+
+To check whether the reviewer met the deadline, keep the original response time at the precision you need alongside the alert UUID. Count cases with insufficient timing evidence separately. Hold off on comparing on-time rates for the affected period.
 
 In 09, `escalate` and `monitor` describe actions. Keep the verdict `unknown` until the investigation resolves the case. Map verified `planned_maintenance` to `planned` and retain `false_positive` for a confirmed false alarm. Collect `cause` and `action` separately for root cause analysis. This step writes neither field.
 
@@ -177,7 +181,7 @@ Different verdicts need different fixes. Pick from the tools in [05](../05-noise
 
 | Verdict | Feedback | Note |
 | --- | --- | --- |
-| Repeated false positives on known entities | Add the entity to a filter list (the custom rule `scope`) | Only the list changes, so this is the easiest change to make in production |
+| Repeated false positives on known entities | Add the entity to a filter list (the custom rule `scope`) | First check which hosts and times each rule using the list covers |
 | Anomalies too small to matter | Custom rule `conditions` (`actual`, `diff_from_typical`) | Pick the threshold from the verdict records |
 | Work on known dates | Calendar scheduled events | For recurring work, see [05, calendars](../05-noise-and-exceptions/#calendars-and-scheduled-events) |
 | The same kind of false positive keeps showing up across entities | Redesign the job (detector, bucket span, datafeed query) | Clone into a new job, run both side by side, then switch |
@@ -323,7 +327,7 @@ We checked the deadline with [synthetic verdicts](https://github.com/Munsik/engi
 
 ## Decision guide
 
-Across these five alerts, the confirmed-positive share would be 2/5 if both unresolved cases were false positives and 4/5 if both were true positives. This range excludes incidents that generated no alert. To assess misses, compare against a separate incident ledger.
+In the earlier example with five synthetic alerts, the true-positive share across all alerts would be 2/5 if both unresolved cases were false positives and 4/5 if both were true positives. This range excludes incidents that generated no alert. To assess misses, compare against a separate incident ledger.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>

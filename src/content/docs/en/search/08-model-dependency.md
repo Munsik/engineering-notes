@@ -1,18 +1,18 @@
 ---
 title: "Checking search quality when switching embedding models in Elasticsearch"
 description: "A new query model can change rankings even when dimensions match. Re-embed the documents and defer cutover if key results drop on the same queries."
-translatedFrom: 76b6b19c5de686b92849fa12bc04359c049ba5a3
+translatedFrom: ae759788d115c62acf664208619cec02d2a9f359
 sidebar:
   label: 08. Model dependency
   order: 8
 ---
 
-An employee needs to ship an emergency patch during the year-end release freeze. Your search interface shows three results. After a model switch, the document count holds steady and the search succeeds. Can the employee still find the exception procedure?
+An employee needs approval to ship an emergency patch during the year-end release freeze. Your search page shows three results. You’ve reindexed every document with the new embedding model, and searches succeed. Before switching, how do you check that the approval procedure still appears in those three results?
 
 [Key takeaway](#key-takeaway)
 
 :::note[Scope]
-- We checked the Elasticsearch 9.x documentation on December 22, 2026. The Elastic Cloud Hosted (ECH) 9.5.5 test used Jina models on Elastic Inference Service (EIS). Two other models ran locally on 9.6.0. Both tests used 65 synthetic manual sections and 36 evaluation questions from [06](../06-retrieval-layer/).
+- On December 24, 2026, we rechecked the Elasticsearch 9.x documentation on mappings, reindexing and EIS requirements. The Elastic Cloud Hosted (ECH) 9.5.5 test used Jina models on Elastic Inference Service (EIS). Two other models ran locally on 9.6.0. Both tests used 65 synthetic manual sections and 36 evaluation questions from [06](../06-retrieval-layer/).
 - The [test code](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency) and [ECH results](https://github.com/Munsik/engineering-notes/blob/main/labs/search/model-dependency/results/ech-9.5.5.json) are existing records. The Kibana console proxy returned HTTP 200 even for errors, so the test checked response bodies. We have no repeat measurements of ECH variability.
 - ECH Enterprise enables EIS automatically. Self-managed clusters need Elasticsearch 9.3 or later, [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect) and an Enterprise or trial license for EIS. Check usage charges and each model’s release status before deployment. [Self-managed subscriptions](https://www.elastic.co/subscriptions) · [ECH subscriptions](https://www.elastic.co/subscriptions/cloud)
 :::
@@ -25,7 +25,7 @@ For [`semantic_text`](https://www.elastic.co/docs/reference/elasticsearch/mappin
 
 ## The default endpoint differs by version
 
-[ECH defaults](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration#default-endpoints) apply when you map a field without specifying `inference_id`.
+[ECH defaults](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration#default-endpoints) apply when you map a `semantic_text` field. An existing field keeps its endpoint when you upgrade the cluster. The table assumes you omit `inference_id` and leave the index default unchanged.
 
 | When you map the field | Default endpoint |
 | --- | --- |
@@ -93,6 +93,8 @@ Suppose only the first section goes into the answer prompt. In a [two-section te
 
 For external float vectors in [`dense_vector`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector), check which similarity the model recommends. With `cosine`, Elasticsearch normalizes vectors at index time and rejects zero vectors. With `dot_product`, both document and query vectors must have unit length.
 
+In a separate test on self-managed Elasticsearch 9.6.0 with a trial license, we indexed a vector with four coordinates of 0.5 each. After we doubled each value, `cosine` accepted the vector and `dot_product` rejected it. Both rejected the zero vector and accepted the original vector again. We saw the same behavior in two runs. Successful indexing alone tells you little about model compatibility.
+
 Scaling `[0.5, 0.5, 0.5, 0.5]` on ECH, the `dot_product` test accepted magnitudes of 1 and 1.0001 and rejected 1.001, 1.01 and 1.05. These observations establish no guaranteed tolerance. Inspect the failed items’ vector magnitudes and the model’s normalization settings.
 
 ## Switching models
@@ -100,7 +102,7 @@ Scaling `[0.5, 0.5, 0.5, 0.5]` on ECH, the `dot_product` test accepted magnitude
 This example assumes the alias points only to the old index and you can pause writes. If writes continue, first plan how to apply and verify inserts, updates and deletions on both indices.
 
 1. The [reindex API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) does not copy source settings. Create the destination with the analysis settings and mappings first. Configure `content` with v5 small as above and `chunking_settings.strategy: none` because the lab already split the sections.
-2. Re-embed the source text with the request below. On 9.2 and later, [`_source.exclude_vectors: false`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval) lets you reuse embeddings only when the `inference_id` stays the same.
+2. Re-embed the source text with the request below. On 9.2 and later, [`_source.exclude_vectors: false`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval) lets you reuse embeddings only when the `inference_id` stays the same. If you include existing embeddings and the destination uses a different `inference_id`, reindexing fails for those documents.
 
 ```json
 POST _reindex?wait_for_completion=true&refresh=true
@@ -111,6 +113,8 @@ POST _reindex?wait_for_completion=true&refresh=true
 ```
 
 The ECH reindex summary recorded 65 documents, zero failures and 540 ms. One observation cannot tell you how long to reserve for cutover. Check the failures list and reconcile IDs. Run the same questions against the old alias and the candidate index directly. Keep the existing alias if any required section falls outside its agreed rank.
+
+Suppose at least three of four questions must return the correct section in the top three, and the emergency patch question must be one of them. If three questions pass and the patch procedure ranks third, you can proceed. If another question passes instead and the patch procedure ranks fourth, hold off. If that query returns no response, record the rank as unknown and rerun it before switching.
 
 If the candidate passes, switch in one [aliases API](https://www.elastic.co/docs/manage-data/data-store/aliases) request. This operational example adds `must_exist` to the lab request so a missing alias on removal prevents the add from succeeding alone.
 
