@@ -1,6 +1,6 @@
 ---
 title: "Kibana 기본 이상 탐지 job 12가지의 detector 선택 기준"
-description: "기본 job을 적용하기 전에 각 detector가 세는 값과 비교 대상을 확인합니다. 12개 시나리오에서 필드를 나눈 이유와 오탐 처리 방법을 비교합니다."
+description: "Kibana 이상 탐지 설정 12가지를 비교합니다. iowait 16%도 조사해야 할 때 원본 평균과 확정 기록을 대조해 기본 예외를 적용할지 정합니다."
 related:
   - ml/anomaly-detection/01-job-design
   - ml/anomaly-detection/08-hands-on-lab
@@ -10,13 +10,14 @@ sidebar:
   order: 7
 ---
 
-서비스 전체 요청량은 일정한데 특정 호스트에서만 요청이 끊겼습니다. Kibana의 기본 이상 탐지 설정 중 어느 것이 이 변화를 볼 수 있을까요? 탐지기(detector)가 세는 값과 대상을 먼저 읽어 봅니다. [제조 현장 설계 예시](../09-manufacturing-aiops/)에서는 기본 설정으로 부족한 신호를 따로 설계합니다.
+호스트의 CPU I/O 대기 비율(iowait)이 평소 1%에서 16%로 올랐습니다. 원본에는 값이 있는데 이상 탐지 결과가 비었습니다. 당직자는 조사 기준 점수를 낮춰야 할까요, 아니면 Kibana가 제공하는 작업의 예외를 바꿔야 할까요?
+
+[06의 운영 점검](../06-operations/)에서 해당 시간의 입력과 분석 완료 여부를 먼저 확인하세요. 아래 12가지 구성 중 [호스트 사례](#호스트-자원-지표와-기본-noise-rule)에서 같은 시간에 예외를 켜고 끄면 어떤 결과가 남을지 예상해 보세요. [핵심 판단](#key-takeaway)
 
 :::note[기준]
-Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9.6.0의 [작업 18개와 데이터 피드 18개](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 버전별로 대조했습니다. 아래 점수 비교에는 별도로 생성한 입력을 썼습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었고, `low_count` detector는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0의 Kibana module 정의로 확인했습니다.
-- 로컬 Elasticsearch 9.6.0 환경에서 합성 데이터로 구성한 12개 탐지·예측 시나리오도 두 차례 확인했습니다.
+Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9.6.0의 [작업 18개와 데이터 피드 18개](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 버전별로 대조했습니다. 아래 점수 비교에는 별도로 생성한 입력을 썼습니다. 화면은 Elastic Cloud Hosted 9.5.5에서 [실습](../08-hands-on-lab/)을 돌려 얻었습니다. 로컬 Elasticsearch 9.6.0 Trial의 합성 입력 실측과 제공 작업의 설정을 구분합니다. 아래 수치는 저장된 두 회차를 재검산한 값입니다.
 
-이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 아래에서 참조하는 사전 구성 작업도 두 등급에 포함됩니다. (2026-12-19)
+2026년 12월 23일 [작업 생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)와 [결과 조회 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)를 확인했습니다. [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 이상 탐지와 사전 구성 작업은 모두 Platinum과 Enterprise에 표시됩니다. 자체 구축 Platinum은 기존 고객용입니다. Trial에서 작업을 실행한 결과만으로 운영 환경의 사용 권한을 판단할 수 없습니다.
 
 [비교 실험 재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/replay)
 :::
@@ -27,7 +28,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 | 2 | [응답코드별 이상](#응답코드별-이상) | `count`, `partition` |
 | 3 | [APM 서비스 핵심 지표 4종](#apm-서비스-핵심-지표-4종) | detector 4개, `by`와 `partition` 같이, aggregation |
 | 4 | [URL을 훑는 스캐닝 IP](#url을-훑는-스캐닝-ip) | population(`over`), `high_distinct_count` |
-| 5 | [수집 중단 감시](#수집-중단-감시) | `low_count`, `partition`, `use_null` |
+| 5 | [수집 중단 감시](#수집-중단-감시) | `partition`, Metricbeat는 `low_count`, 로그는 `count`와 `use_null` |
 | 6 | [호스트 자원 지표와 기본 noise rule](#호스트-자원-지표와-기본-noise-rule) | `high_mean`, `partition`, custom rule |
 | 7 | [호스트별 드문 process](#호스트별-드문-process) | `rare`, `by`와 `partition` 같이 |
 | 8 | [평소와 다른 시각의 로그인](#평소와-다른-시각의-로그인) | `time_of_day`, `by`와 `over` 같이 |
@@ -36,19 +37,17 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 | 11 | [용량 추세 예측](#용량-추세-예측) | forecast |
 | 12 | [같은 목적, job 3개 vs advanced job 1개](#같은-목적-job-3개-vs-advanced-job-1개) | detector 구성을 고르는 예 |
 
-[핵심 판단](#key-takeaway)
-
 ## 서비스 전체 요청 급감
 
-웹 서비스 전체 요청이 평소보다 확 줄었다면 장애나 배포 실패, 앞단 네트워크 문제일 가능성이 큽니다. 보통 가장 먼저 만드는 KPI job입니다.
+요청이 급감하면 배포 이력과 앞단의 요청 수를 대조하세요. 수집 지연도 같은 모습으로 보일 수 있습니다.
 
 | 항목 | 내용 |
 | --- | --- |
 | 보려는 것 | 전체 요청 수가 평소 패턴보다 낮아지는 순간 |
 | detector | `low_count` 1개, split 없음 |
 | bucket span 등 | Kibana 샘플 job은 1h, Nginx 제공 job은 15m. 둘 다 `summary_count_field_name`을 `doc_count`로 둔 aggregation 입력 |
-| 왜 이렇게 | 늘어나는 건 관심 밖이고 줄어드는 것만 문제라서 낮은 쪽만 보는 `low_count`를 씁니다. 시계열이 하나뿐이라 메모리도 적게 들고(제공 job은 10mb) 결과를 읽기도 쉽습니다. |
-| noise와 주의 | ingest 지연이 일정하게 생기면 `low_count`가 오탐을 냅니다. `query_delay`와 delayed data check부터 확인하세요. 계획된 점검은 calendar로 등록합니다. |
+| 왜 이렇게 | 감소만 조사할 때 [`low_count`](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions)를 씁니다. 샘플의 메모리 한도는 10mb입니다. |
+| noise와 주의 | `query_delay`와 delayed data check로 수집 지연을 점검하세요. 계획된 점검은 calendar로 등록합니다. |
 | 참고한 제공 job | `low_request_rate`(Kibana 샘플 웹 로그), `low_request_rate_ecs`(Nginx, Apache) |
 
 ```json
@@ -66,13 +65,13 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 
 | 항목 | 내용 |
 | --- | --- |
-| 보려는 것 | 응답코드별로 평소와 다른 증가나 감소, 그리고 그 원인 client |
+| 보려는 것 | 응답코드별 증가나 감소와 조사할 클라이언트 후보 |
 | detector | `count` 1개, `partition_field_name`: 응답코드 |
 | influencer | client IP, 응답코드 |
 | bucket span 등 | 샘플 job 1h(memory 10mb), Nginx 제공 job 15m(memory 100mb) |
-| 왜 이렇게 | 코드마다 규모가 다르니 `partition`으로 완전히 따로 baseline을 둡니다. `count`는 양쪽을 다 보기 때문에 200이 줄어드는 것과 404가 늘어나는 것을 모두 잡습니다. |
-| noise와 주의 | 건수가 아주 적은 코드는 조금만 흔들려도 score가 납니다. `actual`이 N보다 작으면 `skip_result`하는 condition rule을 두세요. 늘어나는 쪽만 보고 싶다면 `high_count`를 씁니다. |
-| 조사하는 흐름 | 404가 급증한 구간을 누르면 influencer에 특정 client IP가 보여서, 스캐닝인지 바로 판단할 수 있습니다(Kibana 튜토리얼의 예). |
+| 왜 이렇게 | `partition`으로 코드별 기준을 따로 둡니다. `count`는 증가와 감소를 모두 분석합니다. |
+| noise와 주의 | 낮은 건수를 제외하면 200 응답이 급감한 구간까지 빠질 수 있습니다. 증가만 조사할 때는 `high_count`를 검토하세요. |
+| 조사하는 흐름 | 404가 급증한 시간의 influencer에서 IP를 찾고 원본 URL과 요청 순서를 확인하세요. IP만으로 스캐닝을 단정할 수 없습니다. |
 | 참고한 제공 job | `response_code_rates`(샘플), `status_code_rate_ecs`(Nginx, Apache) |
 
 ```json
@@ -81,7 +80,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 
 ## APM 서비스 핵심 지표 4종
 
-한 서비스의 지연, 처리량, 실패율, 트랜잭션 수는 같은 장애가 서로 다른 모습으로 드러난 것입니다. Elastic APM이 제공하는 job은 이 네 지표를 detector 4개로 한 job에 묶어 둡니다.
+지연, 처리량, 실패율, 트랜잭션 수가 같은 시각에 변했는지 서비스별로 비교합니다.
 
 | 항목 | 내용 |
 | --- | --- |
@@ -92,7 +91,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 | bucket span 등 | 15m, memory 32mb, model plot 켬, 결과 index `custom-apm` |
 | 왜 이렇게 | 네 지표가 entity 키도, bucket span도, aggregation 입력도 같아서 한 job에 두는 게 자연스럽습니다. 처리량은 급증도 급감도 의미가 있어 양쪽을 보는 `mean`을 쓰고, 지연과 실패율은 높아지는 쪽만 봅니다. |
 | noise와 주의 | 서비스가 늘면 partition 수만큼 메모리가 늘어납니다. detector를 하나 더 넣고 싶어도 기존 job에는 못 넣어서 새 job을 만들어야 합니다. |
-| 참고한 제공 job | `apm_tx_metrics`(apm_transaction module). `low_count` detector는 Elastic Stack 9.6부터 새로 만든 APM job에 들어갑니다. 그 전에 만든 job에는 detector가 3개이고, 넣으려면 job을 지우고 다시 만들어야 합니다. close만 해 두면 그 환경의 APM job이 남아 있어 새 job이 만들어지지 않습니다. 다시 만든 뒤에는 기존 APM anomaly rule마다 **Detector types**에서 low transaction count를 골라 저장해야 급감 알림이 옵니다. Elastic Cloud Hosted 9.6.0에서 `apm_transaction` module의 `apm_tx_metrics`에는 `low_count`를 포함해 detector가 4개였고, 업그레이드 전에 만든 lab의 APM job은 3개 그대로였습니다. |
+| 참고한 제공 job | Elastic Cloud Hosted 9.6.0에서 확인한 `apm_transaction` 모듈의 `apm_tx_metrics` 정의에는 `low_count`를 포함해 detector가 4개였습니다. 업그레이드 전 만든 실습 작업에는 3개만 남았습니다. 실제 작업의 detector 목록과 경보 규칙의 **Detector types**를 대조하세요. |
 
 ```json
 "detectors": [
@@ -109,7 +108,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 
 ## URL을 훑는 스캐닝 IP
 
-외부 IP는 수도 많고 대부분 잠깐 왔다 가기 때문에 IP마다 baseline을 만들기 어렵습니다. 같은 시간대의 다른 IP들과 비교하는 편이 낫습니다.
+외부 IP가 자주 바뀌면 개별 이력이 짧습니다. URL 가짓수를 다른 클라이언트와 비교해 조사할 IP를 고릅니다.
 
 | 항목 | 내용 |
 | --- | --- |
@@ -117,7 +116,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 | detector | `high_distinct_count(url)`, `over_field_name`: client IP |
 | influencer | client IP |
 | bucket span 등 | 1h |
-| 왜 이렇게 | population 분석은 entity가 많아도 하나씩 분석하는 것보다 자원을 덜 쓰고, 처음 보는 IP도 같은 시간대의 다른 IP와 비교할 수 있습니다. |
+| 왜 이렇게 | `over`에 클라이언트 IP를 지정해 집단을 기준으로 각 IP의 URL 가짓수를 봅니다. |
 | noise와 주의 | 검색 엔진 crawler나 사내 모니터링 봇은 원래 URL을 많이 훑습니다. datafeed query로 빼거나, filter list를 `over` field(client IP) scope에 연결하세요. population 전용 job이라 forecast는 에러가 납니다. |
 | 참고한 제공 job | `url_scanning`(샘플), `source_ip_url_count_ecs`(Nginx, Apache) |
 
@@ -127,7 +126,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 
 ## 수집 중단 감시
 
-로그나 메트릭 수집이 소리 없이 멈추면 다른 감시가 전부 무력해집니다. dataset별로 건수가 평소보다 줄었는지 봅니다.
+로그가 줄었다면 서비스가 한산한지 수집이 끊겼는지 확인해야 합니다. 데이터 소스별 건수와 수집기 상태를 대조하세요.
 
 | 항목 | 내용 |
 | --- | --- |
@@ -144,7 +143,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 
 ## 호스트 자원 지표와 기본 noise rule
 
-CPU iowait처럼 값이 원래 아주 작은 지표는, 통계적으로는 크게 변했어도 실제로는 아무 영향이 없는 경우가 많습니다. Elastic이 제공하는 job은 이런 noise를 custom rule로 미리 막아 둡니다.
+예외 조건의 `actual`은 이 호스트의 구간 평균입니다. 비율 0.25는 25%입니다. 조사 기준인 25점과 단위가 다릅니다. 평균이 정확히 0.25라면 `lt` 조건에 걸리지 않습니다. 이 경계값은 [조건 연산자](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)의 정의로 확인했고 실험 입력에는 없었습니다.
 
 | 항목 | 내용 |
 | --- | --- |
@@ -152,7 +151,7 @@ CPU iowait처럼 값이 원래 아주 작은 지표는, 통계적으로는 크�
 | detector | `high_mean(system.cpu.iowait.pct)`, partition `host.name` |
 | custom rule | `actual`이 0.25보다 작으면 `skip_result` |
 | bucket span 등 | 10m, memory 25mb, influencer `host.name` |
-| 왜 이렇게 | 호스트마다 부하 수준이 달라서 `partition`을 씁니다. rule은 의미 있는 수준 아래의 결과만 지우고, 모델 학습에는 그대로 반영합니다(`skip_result`만 줬기 때문). |
+| 왜 이렇게 | 호스트마다 부하 수준이 달라서 `partition`을 씁니다. `skip_result`만 지정하면 조건에 맞는 결과를 만들지 않고 모델은 해당 값으로 계속 갱신합니다. |
 | noise와 주의 | 0.25라는 기준은 각자 환경의 운영 기준에 맞게 다시 정하세요. |
 | 참고한 제공 job | [`high_mean_cpu_iowait_ecs` · 9.6.0](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json)(metricbeat_system_ecs) |
 
@@ -198,7 +197,7 @@ CPU iowait처럼 값이 원래 아주 작은 지표는, 통계적으로는 크�
 | influencer | `source.ip`, `source.geo.region_iso_code`, `host.name`, `user.name`, `user.id`, `host.id`, `event.module` |
 | bucket span 등 | 15m, memory 128mb |
 | 주의 | `time_of_day`는 forecast가 안 되고 Kibana 차트에도 안 나옵니다(목록과 표로 확인). 시각 자체를 보는 분석이라 DST 전환에 직접 영향을 받을 수 있습니다. 해외 데이터가 섞인다면 DST calendar를 검토하세요. |
-| noise와 주의 | 교대 근무자나 출장자는 filter list를 `by` field(`user.name`) scope에 연결합니다. |
+| noise와 주의 | 출장과 교대 이력을 먼저 확인하고, 예외를 시험할 때 제외되는 접속 기록을 대조하세요. |
 | 참고한 제공 job | `auth_rare_hour_for_a_user_ea`(security_auth) |
 
 ```json
@@ -207,7 +206,7 @@ CPU iowait처럼 값이 원래 아주 작은 지표는, 통계적으로는 크�
 
 ## DNS tunneling 의심
 
-DNS 질의 이름에 데이터를 실어서 빼돌리면, 질의 문자열의 정보량(무작위성)이 평소보다 커집니다.
+DNS 질의 이름의 정보량이 높으면 원본 질의와 요청한 프로세스를 확인하세요. 이 지표만으로 데이터 유출을 확정할 수 없습니다.
 
 | 항목 | 내용 |
 | --- | --- |
@@ -251,7 +250,7 @@ DNS 질의 이름에 데이터를 실어서 빼돌리면, 질의 문자열의 �
 | 보려는 것 | 호스트나 서비스별 지표의 앞으로 1~4주 추세 |
 | 구성 | forecast가 되는 function(`count`, `mean`, `max` 등)에 `partition` 또는 `by` split. population, `rare`, `freq_rare`, `lat_long`, `time_of_day`, `time_of_week`는 forecast가 안 됩니다. |
 | 실행 | 열려 있는 job에 forecast API 호출. `duration` 기본 1d, 결과 보관 `expires_in` 기본 14d, `max_model_memory` 기본 20mb(최대 500mb) |
-| 주의 | job당 동시에 3개까지 돌릴 수 있습니다. 메모리 상태가 정상일 때만 돌고, 학습 초반의 forecast는 잘 맞지 않습니다. 예측하려는 기간만큼의 과거 데이터가 있어야 합니다. |
+| 주의 | [예측 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast)는 마지막 처리 기록에서 예측을 시작합니다. `max_model_memory`가 작업 메모리 한도의 40% 이상이면 그 아래로 조정됩니다. |
 | 설계할 때 | forecast가 필요한 지표는 population detector와 다른 job에 두는 편이 깔끔합니다([01장](../01-job-design/#판단-기준)). |
 
 ```json
@@ -269,17 +268,16 @@ Kibana 샘플 웹 로그 module은 세 가지 관점을 job 3개로 나눠서 �
 | 구성 | `low_request_rate`(`low_count`), `response_code_rates`(`count` partition 응답코드), `url_scanning`(`high_distinct_count` over client IP). 모두 1h | 같은 detector 3개를 한 job에. bucket span 1h 공유 |
 | 결과 보기 | job마다 swim lane이 따로 나옵니다. | overall score 하나와, detector를 가로지르는 top influencer(client IP, 응답코드)를 봅니다. |
 | aggregation | `low_request_rate`만 aggregation 입력(`summary_count_field_name: doc_count`)을 씁니다. | `summary_count_field_name`은 모든 detector에 걸려서 그대로 옮길 수 없습니다. 원본 문서를 읽습니다. |
-| forecast | `low_request_rate`와 `response_code_rates`는 forecast가 됩니다. `url_scanning`은 에러가 납니다. | 9.5.5에서 해 보면 에러 없이 끝나고, population detector를 뺀 나머지 두 detector의 forecast만 만들어집니다. |
+| forecast | `low_request_rate`와 `response_code_rates`에서 예측합니다. `url_scanning`은 지원하지 않습니다. | 9.5.5 실습에서는 두 detector에만 예측값이 나왔습니다. 공식 API는 `over_field_name`이 있는 작업의 예측을 지원하지 않으므로 예측할 지표는 분리하세요. |
 | model plot | job마다 켜고 끌 수 있습니다. | job 단위로 한 번에 정합니다. |
 | alert | rule 3개, 또는 job group 하나로 관리합니다. | rule 하나로 전체를 봅니다. detector마다 다르게 보내고 싶다면 record 결과와 KQL filter를 씁니다. |
 | 변경 | 바꿀 job 하나만 다시 만들면 됩니다. | detector 하나만 바꿔도 job 전체를 다시 만들고 학습시켜야 합니다. |
 
-같은 화면에서 증상을 같이 보는 게 목적이라면 detector를 묶으세요. forecast, aggregation, bucket span, alert 정책 중 하나라도 따로 가져가야 한다면 job을 나누는 게 낫습니다.
-Elastic이 샘플 module을 job 3개로 나눈 것도, job마다 맞는 입력 방식(aggregation)과 forecast를 살리려는 선택으로 보입니다.
+한 화면에서 여러 증상을 보려면 detector를 묶으세요. forecast, aggregation, bucket span, alert 정책 중 하나라도 따로 가져가야 한다면 job을 나누는 게 낫습니다.
 
 ## 12가지 설계를 같은 시간축에서 실행한 결과
 
-로컬 9.6.0 Trial에서 합성 데이터 504시간을 1시간 버킷으로 두 번 재생했습니다. 매회 새 job 16개를 닫은 뒤 마지막 24시간의 확정 record를 읽었습니다. 아래는 시작 후 492시간째 주입한 사건의 최대 `record_score`입니다. record가 없으면 표에서만 0으로 표시합니다. 두 회차의 소수 둘째 자리 값이 같았습니다.
+로컬 9.6.0 Trial의 두 회차는 각각 합성 입력 504시간을 1시간씩 분석했습니다. 매회 새 작업 16개를 닫은 뒤 마지막 24시간에서 잠정 결과를 뺐습니다. 아래는 시작 후 492시간이 지난 2026년 12월 3일 12:00 UTC부터 13:00 직전까지의 최고 [`record_score`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)입니다. 0~100으로 정규화한 값으로 높을수록 모델이 더 이례적으로 본 기록입니다. 이후 데이터로 다시 조정될 수 있습니다. 두 회차 모두 소수 둘째 자리까지 같았습니다.
 
 | 01 | 02 | 03 | 04 | 05 | 06 |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -287,27 +285,27 @@ Elastic이 샘플 module을 job 3개로 나눈 것도, job마다 맞는 입력 �
 
 | 07 | 08 | 09 | 10 | 11 | 12 |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 51.39 | 0 | 99.64 | 96.44 | forecast | 99.64 |
+| 51.39 | 기록 없음 | 99.64 | 96.44 | forecast | 99.64 |
 
-25 이상을 조사 대상으로 잡으면 06은 `actual < 0.25`를 제외했을 때 나머지 23시간 중 기준을 넘긴 시간이 3개에서 0개로 줄었습니다. 작은 변화도 중요하면 이 규칙이 놓치는 사례를 먼저 확인하세요. 08은 평소와 다른 시간에 로그인 한 건을 넣어도 두 번 모두 record가 없었습니다. 낮은 점수만 보고 안전하다고 판단하지 말고 사용자별 이력과 비교 집단을 바꿔 보세요.
+11의 예측값 6개는 시작 후 503~508시간에 해당합니다. 첫 시각은 마지막 입력 구간과 겹칩니다. 마지막 예측은 149.29이고 생성식 `100 + 0.1h`의 값은 150.80입니다.
 
-11은 선형 용량 추세에 대해 두 번 모두 6개 예측치를 냈습니다. 마지막 시점(h=508)의 예측은 149.29, 생성식 `100 + 0.1h`는 150.80입니다. 12는 같은 혼합 입력에서 통합 `model_bytes`가 182,092로 분리 합계 196,642보다 7.4% 작았지만 분리한 전체 low_count도 0이었습니다. 01처럼 서비스로 좁힌 결과와 구별하세요. 단순화한 필드로 검증한 결과이며 실제 공격 탐지율이나 패키지 기본 성능으로 해석할 수 없습니다.
+12에서 99.64점을 낸 것은 URL 가짓수를 본 `detector_index: 2`입니다. 전체 건수 감소를 본 0번과 이를 따로 실행한 `12s0`에는 기록이 없었습니다. 01은 입력을 `service: web`으로 좁혀 94.05점이 나왔습니다. 작업의 최고점만으로 어떤 사건이 잡혔는지 판단하지 마세요. 12의 `model_bytes`는 통합 182,092바이트, 분리 합계 196,642바이트였습니다. 이 입력의 모델 크기만 비교한 값입니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [ml1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/ml1.json) · [ml2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/ml2.json)
 
 ## 작은 이상까지 걸러 내는 규칙
 
-9.6.0에서 배경 부하는 고정하고 492시간째 입력을 바꿨습니다. 정상, 약한 변화, 강한 변화마다 새 job 14개를 두 번 실행했습니다. 아래는 각 시간의 최고 확정 점수입니다. 왼쪽부터 **06 기본 / 06 예외 적용 / 08 지역별 비교 / 08 사용자만** 순서입니다. 결과가 없는 경우 0으로 표시했습니다.
+06의 제공 작업은 10분 단위입니다. 별도 합성 실험은 1시간 단위로 호스트 4대의 `wait`를 한 대당 한 번씩 기록했습니다. 같은 입력 2,016건을 처리한 `06base`와 `06`에서 바뀐 설정은 예외 하나입니다. 492번 구간의 `app0` 값을 바꾸고 두 번째 회차에서는 조건 순서를 뒤집었습니다. 각 조건마다 새 작업 14개를 실행한 저장 기록입니다.
 
-| 조건 | 1회 | 2회 |
-| --- | --- | --- |
-| 정상 | 0.03 · 0.00 · 0.00 · 0.00 | 0.03 · 0.00 · 0.00 · 0.00 |
-| 약한 변화 | 88.24 · 0.00 · 0.00 · 0.00 | 88.24 · 0.00 · 0.00 · 0.00 |
-| 강한 변화 | 92.07 · 98.21 · 0.00 · 0.00 | 92.07 · 98.21 · 0.00 · 0.00 |
+| 합성 입력 | 예외 없음 → 적용, 1회 | 예외 없음 → 적용, 2회 | 나머지 23시간 중 25점 이상, 각 회차 |
+| --- | --- | --- | --- |
+| 평소 0.01 | 0.03 → 기록 없음 | 0.03 → 기록 없음 | 2 → 0 |
+| 약한 변화 0.16 | 88.24 → 기록 없음 | 88.24 → 기록 없음 | 3 → 0 |
+| 강한 변화 0.85 | 92.07 → 98.21 | 92.07 → 98.21 | 3 → 0 |
 
-호스트 대기 비율이 0.16인 약한 사건은 원래 88.24점이었지만 `actual < 0.25` 예외를 적용하니 사라졌습니다. 나머지 23시간 중 25점을 넘거나 같은 시간도 3개에서 0개로 줄었습니다. 반면 0.85인 강한 사건은 예외 후에도 98.21점이었습니다. 억제하려는 잡음과 놓치면 안 되는 작은 사건을 함께 넣어 임계값을 정하세요.
+약한 변화에서 조사할 다른 세 시간은 486, 487, 493번입니다. 486번에는 같은 호스트의 값이 0.18로 뛰어 98.18점이 나왔습니다. 0.16도 조사해야 한다면 0.18이 사라진 것을 오탐 감소로 셀 수 있을까요? 저장 파일의 요약 `score`는 기록이 없어도 0입니다. 약한 변화에서는 두 회차 모두 예외를 적용한 작업의 마지막 24시간에 `records.count`가 0이었습니다. [핵심 판단](#key-takeaway)
 
-평소와 다른 시각의 로그인 한 건은 지역 비교를 없애도 두 번 모두 잡히지 않았습니다. 사용자 한 명의 21일 이력과 1시간 버킷으로는 미탐 원인을 분리할 수 없습니다. 15분 기본 예시의 성능으로 일반화하지 마세요.
+08에서 평소와 다른 시각에 로그인 한 건을 넣은 약한 변화와 강한 변화 모두 지역 비교 유무와 관계없이 두 회차에 기록이 없었습니다. 사용자 한 명의 21일 이력으로 원인을 분리하기 어렵습니다. 제공 작업의 15분 구간에서의 결과, 실제 알림 수신과 탐지율은 확인하지 않았습니다.
 
 [실험 조건과 검산](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [anomaly1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly1.json) · [anomaly2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly2.json)
 
@@ -316,9 +314,11 @@ Elastic이 샘플 module을 job 3개로 나눈 것도, job마다 맞는 입력 �
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**기본 job이 알려진 사건을 놓쳤다면 임계값을 낮추기 전에 detector의 집계 범위를 확인하세요.**
+**당직자가 iowait 16%도 조사해야 한다면 25% 미만을 제외하는 기본 규칙의 적용을 보류하세요.**
 
-전체 오류 건수가 평소와 같아도 한 서비스에 장애가 날 수 있습니다. 임계값은 그대로 두고 알려진 장애를 다시 넣어 보세요. 전체 합계에 묻힌다면 서비스별로 나눠 같은 시간대를 비교하세요.
+먼저 같은 호스트와 시간의 원본 평균, 예외 조건과 확정 기록을 대조하세요. 전체 트래픽이 그대로여도 한 호스트가 멈출 수 있으니 탐지기가 호스트별로 집계하는지 확인하세요. 합성 실험의 `app0`은 16%에서 88.24점이었지만 예외 적용 후 기록이 없었습니다. 조사 기준을 낮춰도 없는 기록은 복구되지 않습니다. 입력이나 분석 완료 여부가 불분명하면 판단을 미루세요.
+
+25% 미만을 조사 대상에서 빼기로 정하고 운영 환경과 같은 분석 간격으로 다시 비교해 필수 사건이 모두 남을 때만 적용을 검토하세요. 호스트와 시각, 예외 전후 기록을 남기세요. [08 실습](../08-hands-on-lab/)에서는 웹 로그 작업을 합칠 때도 탐지기별로 결과를 비교합니다.
 
 </aside>
 
@@ -329,7 +329,7 @@ Elastic이 샘플 module을 job 3개로 나눈 것도, job마다 맞는 입력 �
 | entity 자신의 과거와 다른 것 | `by`. 바깥 단위는 `partition`과 겹쳐 씀 |
 | 집단과 다른 entity | `over`(population) |
 | 드문 값 | `rare`, 짧은 bucket span |
-| 수집이 끊긴 source | `low_count`, `partition`, `use_null` |
+| 수집이 끊긴 source | `event.dataset`별로 Metricbeat는 `low_count`, 로그는 `count`와 `use_null` |
 | 평소와 다른 시각 | `time_of_day` |
 | 로그 메시지 패턴 변화 | categorization |
 | 용량 추세 | forecast. population, `rare`, `time_of_day` detector는 forecast가 안 됨 |

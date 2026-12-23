@@ -10,15 +10,15 @@ sidebar:
   order: 5
 ---
 
-‘노트북’으로 등록한 상품을 ‘랩탑’으로도 찾게 하려 합니다. 기존 문서를 다시 색인해야 할까요? 먼저 [형태소 분석 결과](../04-korean-analysis/)를 확인하세요. 단어가 제대로 나뉘었다면 검색 시점에 동의어를 적용한 뒤 두 검색어로 같은 상품을 찾을 수 있는지 대조합니다.
+‘노트북’으로 등록한 상품을 ‘랩탑’으로도 찾게 하려 합니다. 먼저 [색인 당시와 현재의 토큰](../04-korean-analysis/)을 대조하세요. 단어가 제대로 나뉘었다면 검색 분석기에 동의어를 추가할 수 있습니다. 그런데 변경 뒤 기존 검색어로 찾던 상품이 사라져 직전 규칙으로 되돌렸습니다. 이제 새 검색어로 상품이 안 보이면 복구가 실패한 걸까요?
 
-:::note[기준]
-- Elasticsearch 9.5.x와 analysis-nori 플러그인을 기준으로 설명합니다. 2026년 12월 22일에 세트 교체와 규칙 추가, 분석기 갱신 조건을 다시 확인했습니다.
+:::note[기준과 전제]
+- Elasticsearch 9.5.x와 analysis-nori 플러그인을 기준으로 설명합니다. 2026년 12월 23일에 세트 교체와 규칙 추가, 분석기 갱신 조건을 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드([Basic](https://www.elastic.co/subscriptions), vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - ECH 9.5.5에서 실행한 [`05-synonyms.console`](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/console/05-synonyms.console)은 `lab-syn-` 이름과 운영 세트 한 개를 씁니다. 아래는 세트 두 개를 쓰는 별도 예입니다. 새 실습 환경에서 실행하세요.
 - analyzer 구성은 [04의 권장 구성](../04-korean-analysis/#권장-구성)을 그대로 쓰고, search analyzer에만 synonym을 붙였습니다.
 - 로컬 Elasticsearch 9.6.0에서 동의어 20개의 일괄 반영을 두 차례 확인했습니다. 2026년 12월 20일에는 별도로 요청 캐시를 우회하는 조건을 추가해 두 번 시험했습니다.
-- [자체 관리형 구독표](https://www.elastic.co/subscriptions)의 Basic에는 동의어 관리와 동적 갱신이 포함됩니다. ECH의 계약 등급은 확인하지 않았습니다.
+- [자체 관리형](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 동적 갱신(Dynamically updateable synonyms)과 세트 관리(Synonym management)를 각각 확인하세요. 아래 Basic과 Trial은 시험 환경입니다. 2026년 12월 23일 기준 두 기능 모두 자체 관리형 Basic과 Hosted Standard부터 표시됩니다. 판매가 중단된 자체 관리형 Gold에는 동적 갱신만 표시됩니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -133,7 +133,9 @@ PUT catalog-v2
 
 세트 단위 [PUT](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym)은 기본적으로 세트 전체를 교체합니다. 세트 [GET](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-get-synonym)은 기본 10개만 반환하므로 첫 페이지만 복구에 쓰면 나머지 규칙이 사라집니다. 변경 전 전체 버전을 보관하고, 규칙 하나를 고칠 때는 아래처럼 규칙 ID까지 지정하세요. Stack 9.5부터 세트 PUT에 `append=true`를 지정하면 기존 규칙을 유지하면서 같은 ID의 규칙은 덮어씁니다. 기본값은 `false`입니다. 갱신을 미루는 `refresh=false`는 Stack 9.1부터 쓸 수 있습니다.
 
-백업에 규칙이 전부 들어갔는지는 `count`만 보고 알 수 없습니다. [Elasticsearch 9.6.0 Trial에서 11개 규칙을 두 번 복원했습니다](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/editorial-103/restore-and-scope). 편집을 멈춘 상태에서 기본 조회의 `count`는 11이었지만 `synonyms_set`에는 10개만 있었습니다. 두 번 모두 이 배열만 새 세트에 넣으면 `r10`이 빠졌습니다. `from=10&size=10`으로 다음 페이지까지 받아 복원하니 11개 규칙의 ID와 내용이 원본과 일치했습니다. 복원 뒤에는 실제 검색도 따로 확인하세요.
+백업에 규칙이 전부 들어갔는지는 `count`만 보고 알 수 없습니다. [Elasticsearch 9.6.0 Trial에서 11개 규칙을 두 번 복원했습니다](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/editorial-103/restore-and-scope). 편집을 멈춘 상태에서 기본 조회의 `count`는 11이었지만 `synonyms_set`에는 10개만 있었습니다. 두 번 모두 이 배열만 새 세트에 넣으면 `r10`이 빠졌습니다. `from=10&size=10`으로 다음 페이지까지 받아 복원하니 11개 규칙의 ID와 내용이 원본과 일치했습니다.
+
+예를 들어 복원 파일에서 `r10`의 내용만 `pc10, computer10`에서 `pc10, computer1`로 바뀌면 규칙 수와 ID 11개가 모두 일치합니다. 변경 전 백업과 ID별 규칙 본문까지 대조하고, 차이가 있으면 배포를 보류하세요. 복원 뒤에는 실제 검색도 따로 확인하세요.
 
 ```console
 # 세트 목록과 세트별 규칙 수
@@ -283,20 +285,23 @@ DELETE _synonyms/syn-validate/cand-2
 
 [로컬 9.6.0 Basic과 Nori에서 두 번](https://github.com/Munsik/engineering-notes/tree/a54395b11aa69391d732864e7b221d9389ece86d/labs/editorial-103/rule-check) 검증 색인으로 위 후보를 시험했습니다. 두 회차 모두 `cand-1`은 HTTP 201로 저장됐지만 분석기 갱신은 한 건 실패했습니다. 이 규칙을 삭제하고 `cand-2`를 추가하기 전, 추가한 뒤, 삭제한 뒤에 검색한 결과는 각각 0건, 1건(`test-1`), 0건이었습니다. 아래 운영 반영 예시는 실행하지 않았습니다.
 
-[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/bffb67a8d01fb3ef9878284f891d0e7e215d41bf/labs/editorial-103/tier-and-synonym) 영문 제목 `navy case`(a)와 `red case`(b)를 넣고 `blue case`를 검색했습니다. `blue => navy` 규칙을 넣기 전과 넣은 뒤, 다시 지운 뒤에도 기본 검색은 `case`가 같은 두 상품을 모두 찾았습니다. `and`로 검색하면 규칙이 있을 때만 a가 나왔고 나머지 두 번은 결과가 없었습니다. 여기서는 `standard` 토크나이저를 썼습니다. 한국어 상품명은 아래에서 Nori로 따로 확인합니다.
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/bffb67a8d01fb3ef9878284f891d0e7e215d41bf/labs/editorial-103/tier-and-synonym) 영문 제목 `navy case`(a)와 `red case`(b)를 넣고 `blue case`를 검색했습니다. `blue => navy` 규칙을 넣기 전과 넣은 뒤, 다시 지운 뒤에도 기본 검색은 `case`가 같은 두 상품을 모두 찾았습니다. `and`로 검색하면 규칙이 있을 때만 a가 나왔고 나머지 두 번은 결과가 없었습니다. 여기서는 `standard` 토크나이저를 썼습니다. 위 Nori 검증과 마찬가지로 규칙의 영향을 구분하기 위해 `and`를 썼습니다. 운영에서 쓰는 검색 조건도 그대로 시험하세요.
 
-변경 전에 아래 두 조회를 먼저 실행해 비교할 결과를 남기세요. 검증을 통과한 규칙만 반영하세요. 분석기 갱신에 실패하면 배포를 멈추고 직전 버전을 복구하세요. 갱신에 성공하면 요청 캐시를 비우고 같은 조건으로 다시 조회하세요.
+변경 전에 아래 GET 요청 세 개를 먼저 실행해 비교할 결과를 남기세요. 검증을 통과한 규칙만 반영하세요. 아래 예에서는 `earphone`이 비어 있는 ID라고 가정합니다. 분석기 갱신에 실패하면 배포를 멈추고 직전 버전을 복구하세요. 갱신에 성공하면 아래 순서대로 요청 캐시를 우회해 검색한 뒤 캐시를 비우고 일반 검색을 반복하세요.
 
 ```console
 PUT _synonyms/ko-domain/earphone
 { "synonyms": "무선이어폰, 블루투스이어폰" }
 
-POST catalog-v2/_cache/clear?request=true
-
 GET catalog-v2/_validate/query?explain
 { "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 
 GET catalog-v2/_search?request_cache=false
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
+
+POST catalog-v2/_cache/clear?request=true
+
+GET catalog-v2/_search
 { "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 ```
 
@@ -344,31 +349,34 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 
 ## 기존 규칙을 남기는 방법
 
-제목이 `laptop`인 문서 `a` 한 건에 `notebook => laptop` 규칙을 적용했습니다. `portable`도 같은 제목을 찾게 하려면 세트 전체를 바꿀 때 무엇을 보내야 할까요?
+제목이 `laptop`인 상품 `a` 한 건에 기존 규칙 `old`(`notebook => laptop`)가 있습니다. 새 규칙 `new`(`portable => laptop`)를 추가하려 합니다. 직전 버전으로 복구할 때와 새 버전을 배포할 때 각각 어떤 검색어로 `a`가 나와야 할지 먼저 적어 보세요.
 
-[로컬 Elasticsearch 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/313d9851bc8b56ac38c3492eb34ae4cd3abbce5a/labs/editorial-103/keep-matches) 표준 토크나이저와 소문자 변환, 검색 시점의 `synonym_graph`를 썼습니다. 요청 캐시를 끄고 `notebook`과 `portable`을 차례로 검색했습니다.
+[로컬 Elasticsearch 9.6.0 Basic의 두 회차](https://github.com/Munsik/engineering-notes/tree/313d9851bc8b56ac38c3492eb34ae4cd3abbce5a/labs/editorial-103/keep-matches) 모두 `standard` 토크나이저와 소문자 변환, 검색 시점의 `synonym_graph`를 썼습니다. 각 단계에서 요청 캐시를 끄고 두 검색어로 한 번씩 검색했습니다. 표는 두 회차에서 일치한 문서 ID입니다.
 
-| 변경 | `notebook` 일치 건수 | `portable` 일치 건수 |
+| 세트 변경 순서 | `notebook` | `portable` |
 | --- | --- | --- |
-| 기존 규칙만 | 1 | 0 |
-| 새 규칙만 담아 세트 교체 | 0 | 1 |
-| 두 규칙을 담아 복원 | 1 | 1 |
-| 기존 규칙만 남긴 뒤 별도 규칙 ID로 추가 | 1 | 1 |
+| 1. 기존 규칙만 사용 | `a` | 없음 |
+| 2. 새 규칙만 넣어 세트 교체 | 없음 | `a` |
+| 3. 두 규칙을 함께 넣어 세트 교체 | `a` | `a` |
+| 4. 기존 규칙만 있던 상태로 복구 | `a` | 없음 |
+| 5. 별도 ID로 새 규칙 추가 | `a` | `a` |
 
-두 번 모두 검색된 문서는 `a`뿐이었습니다. 첫 번째 교체 전후에 두 검색어의 일치 건수를 합하면 각각 1건입니다. 그런데 `notebook`으로 찾던 문서가 이제 `portable`로만 보입니다. 기존 규칙까지 복원하면 두 검색어 모두 `a`를 찾습니다. 한국어 분석은 따로 확인하세요. [배포 판단](#key-takeaway)
+2단계에서도 `titles`의 `lookup` 분석기는 갱신됐고 일치 건수 합계는 1건이었습니다. 빠진 규칙은 세트 조회에서, 놓친 상품은 `notebook` 검색에서 드러났습니다. 4단계와 5단계를 구분해 [배포 여부를 판단하세요](#key-takeaway).
+
+이 표본에는 오탐을 확인할 두 번째 상품이 없고 일반 검색도 실행하지 않았습니다. 실제 검증에서는 버전별로 검색어와 필수·제외 ID, 확인할 결과 범위를 정해 두세요. [검색 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)에서 `timed_out`이 참이거나 `_shards.failed`가 0보다 크면 판정을 보류하세요. 첫 페이지에 없는 상품도 다음 페이지에 나올 수 있습니다.
 
 ## 판단 기준
 
-영문 한 건으로 규칙 교체만 분리해 봤습니다. `laptop`의 동의어를 `notebook`에서 `portable`로 바꾸자 재색인 없이 새 표현은 검색됐고 기존 표현은 빠졌습니다. 원래 단어는 계속 검색됐습니다. 한국어 형태소 처리는 별도로 시험해야 합니다. [로컬 9.6.0에서 두 번 확인한 결과](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
+한국어 상품명은 실제 Nori 설정으로 다시 검증하세요. 표기 차이를 해결해도 필요한 문서가 빠지면 [후보 검색 방식](../06-retrieval-layer/)을 검토하세요.
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**검색 건수 합계가 같아도 기존 검색어로 필수 문서를 찾지 못하면 배포를 멈추세요.**
+**검색 운영자는 새 규칙을 넣은 뒤 기존 검색어로 필수 상품을 놓치면 배포를 멈추세요.**
 
-새 규칙만 남기자 `portable`은 문서 `a`를 찾았지만 `notebook`은 놓쳤습니다. 두 검색어의 일치 건수를 더하면 변경 전후 모두 1건이라 누락이 보이지 않습니다.
+`portable`은 상품 `a`를 찾았지만 `notebook`은 놓쳤습니다. 먼저 저장된 규칙의 ID와 내용을 직전 버전과 대조하세요. 직전 세트로 복구하면 이 사례에서는 `notebook`만 `a`를 찾아야 합니다. 이 상태에서는 새 규칙 배포를 보류하세요.
 
-누락된 규칙을 복원하고 분석기 갱신을 확인하세요. 요청 캐시를 우회해 두 검색어를 각각 시험한 뒤 해당 색인의 요청 캐시를 비우고 일반 검색으로 반복하세요. 두 방식 모두에서 검색어별로 필수 문서가 모두 나오고 제외할 문서가 하나도 나오지 않아야 배포를 재개할 수 있습니다.
+두 규칙을 함께 검증할 때는 두 검색어 모두 `a`를 찾아야 합니다. 복구할 때와 새 규칙을 시험할 때마다 대상 분석기의 갱신 성공을 확인하세요. 요청 캐시를 우회해 검색한 뒤 캐시를 비우고 일반 검색을 반복하세요. 새 버전에서 두 방식 모두 검색어별 필수 ID가 전부 나오고 제외 ID가 하나도 나오지 않을 때만 배포를 재개하세요.
 
 </aside>
 
