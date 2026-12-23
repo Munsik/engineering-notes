@@ -1,7 +1,7 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: 2630de8127157f945399d38b3e7d88e3f8140f89
+translatedFrom: 85f15f5bb1579ef1e156bcd4b1f49ac6927b3682
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -152,7 +152,7 @@ Freeze the input and time window. Stop if either response is partial. If either 
 
 The zero count in row 2 comes from 9.6.0. [`CONCAT` returns a `keyword`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/string-functions/concat), and the full value `request handled payment` differs from `payment`.
 
-**Needs verification — why the search returned zero on ECH 9.5.5**
+**Why the search returned zero on ECH 9.5.5 remains unverified**
 
 In [experiment H](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/results/exp_h.json), searching for `pool` matched one document on `message` and none on `m = CONCAT(message, " ", svc)`. The archive lacks two comparisons in the [current script](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/run.py#L166-L180). Use the same single document to search for the full value `connection pool exhausted a`, then try `pool` after converting the column with `TO_TEXT`. Expect one match in each case. If either result differs, the column type alone may not explain the zero count.
 
