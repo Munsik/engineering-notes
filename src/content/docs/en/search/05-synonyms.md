@@ -1,21 +1,21 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: 9fd32cd3305624227ec931270bdce6d692e1eb07
+translatedFrom: 67a919e1329493fa60bb9a56b129022f27925348
 sidebar:
   label: 05. Synonyms API
   order: 5
 ---
 
-A product indexed as 노트북 should also match 랩탑. Do you need to reindex? If the [Korean tokens](../04-korean-analysis/) are correct, try expanding synonyms at search time and check the original terms as well.
+A shopper should be able to find a product listed as 노트북 by typing 랩탑. Both terms mean laptop. Compare the [tokens at indexing time and today](../04-korean-analysis/). If the tokens look right, try a search-time synonym. Suppose the change breaks an existing query and you roll back. Has the rollback failed if the new query now misses the product?
 
 :::note[Scope]
-- The examples use Elasticsearch 9.5.x with the analysis-nori plugin. We rechecked the documentation on replacing sets, adding rules and reloading analyzers on December 22, 2026.
+- The examples use Elasticsearch 9.5.x with the analysis-nori plugin. We rechecked the documentation on replacing sets, adding rules and reloading analyzers on December 23, 2026.
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 ([Basic](https://www.elastic.co/subscriptions), 1 vCPU, 1GB JVM heap, security off). Test code and results are in [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms). Follow-up measurements (experiment H) used the same steps on Elastic Cloud Hosted 9.5.5 and are marked "ECH 9.5.5" in the text.
 - The [`05-synonyms.console`](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/console/05-synonyms.console) exercise on ECH 9.5.5 uses the `lab-syn-` prefix and one production set. The two-set example below is separate. Use a fresh test environment.
 - The analyzer is the [recommended setup from 04](../04-korean-analysis/#recommended-setup), with synonyms added only to the search analyzer.
 - Two local trials on Elasticsearch 9.6.0 covered batch updates of 20 rules. On December 20, 2026 we ran two separate trials with a cache bypass control.
-- The [self-managed subscription matrix](https://www.elastic.co/subscriptions) includes synonym management and dynamic updates in Basic. We did not verify the ECH subscription tier.
+- Check Dynamically updateable synonyms and Synonym management separately in the [self-managed](https://www.elastic.co/subscriptions) and [Hosted](https://www.elastic.co/subscriptions/cloud) subscription tables. Basic and Trial describe test environments. As of December 23, 2026, both features are listed starting at Basic for self-managed deployments and Standard for Hosted. The discontinued self-managed Gold tier lists only dynamic updates.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -130,7 +130,9 @@ PUT catalog-v2
 
 A set-level [PUT](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-put-synonym) replaces the entire set by default. A set [GET](https://www.elastic.co/docs/api/elasticsearch/operation/operation-synonyms-get-synonym) returns only ten rules by default. Restoring just the first page drops the rest. Keep the full previous version and include the rule ID to edit a single rule. Starting in Stack 9.5, a set PUT with `append=true` keeps existing rules but overwrites matching IDs. The default is `false`. Stack 9.1 and later support `refresh=false` to defer the reload.
 
-Does the backup contain every rule? In [two restore tests on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/editorial-103/restore-and-scope), we paused edits to a set of 11 rules. The default GET reported a `count` of 11 but returned only 10 entries in `synonyms_set`. Copying that array to a fresh set lost `r10` in both runs. Including the next page (`from=10&size=10`) restored every ID and rule. Check actual searches separately after the restore.
+Does the backup contain every rule? In [two restore tests on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/editorial-103/restore-and-scope), we paused edits to a set of 11 rules. The default GET reported a `count` of 11 but returned only 10 entries in `synonyms_set`. Copying that array to a fresh set lost `r10` in both runs. Including the next page (`from=10&size=10`) restored every ID and rule.
+
+Suppose a backup changes the text of `r10` from `pc10, computer10` to `pc10, computer1`. The count and all 11 IDs still match. Compare the text of each rule by ID with the pre-change version. Hold the rollout if any rule differs. Check actual searches separately after the restore.
 
 ```console
 # List of sets and the rule count for each
@@ -280,20 +282,23 @@ Reject `cand-1` because the part-of-speech filter removes the terms. With the de
 
 [Two local runs with 9.6.0 Basic and Nori](https://github.com/Munsik/engineering-notes/tree/a54395b11aa69391d732864e7b221d9389ece86d/labs/editorial-103/rule-check) tested the candidates on the validation index. Both saved `cand-1` with HTTP 201 and reported one failed analyzer reload. After removing that rule, we got zero hits before adding `cand-2`, one hit (`test-1`) with it and zero after deleting it. We did not run the rollout example below.
 
-[In two Elasticsearch 9.6.0 Trial runs](https://github.com/Munsik/engineering-notes/tree/bffb67a8d01fb3ef9878284f891d0e7e215d41bf/labs/editorial-103/tier-and-synonym), we searched for `blue case` against two titles, `navy case` (a) and `red case` (b). The default query matched both products on `case` before we added `blue => navy`, while it was active and after we removed it. With `and`, only a matched while the rule was active. Neither product matched before or after. This test used the `standard` tokenizer. The separate test below uses Nori for Korean titles.
+[In two Elasticsearch 9.6.0 Trial runs](https://github.com/Munsik/engineering-notes/tree/bffb67a8d01fb3ef9878284f891d0e7e215d41bf/labs/editorial-103/tier-and-synonym), we searched for `blue case` against two titles, `navy case` (a) and `red case` (b). The default query matched both products on `case` before we added `blue => navy`, while it was active and after we removed it. With `and`, only a matched while the rule was active. Neither product matched before or after. This test used the `standard` tokenizer. As in the Nori test above, `and` isolates the effect of the rule. Also test the query settings you use in production.
 
-Run the two GET requests below before the change and record the results. Apply the tested rule. If the reload fails, stop the rollout and restore the previous version. If it succeeds, clear the request cache and repeat both requests with the same settings.
+Run all three GET requests below before the change and record the results. Apply the tested rule. This example assumes the ID `earphone` is unused. If the reload fails, stop the rollout and restore the previous version. If it succeeds, bypass the request cache for the first search, clear the cache, then repeat the search normally.
 
 ```console
 PUT _synonyms/ko-domain/earphone
 { "synonyms": "무선이어폰, 블루투스이어폰" }
 
-POST catalog-v2/_cache/clear?request=true
-
 GET catalog-v2/_validate/query?explain
 { "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 
 GET catalog-v2/_search?request_cache=false
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
+
+POST catalog-v2/_cache/clear?request=true
+
+GET catalog-v2/_search
 { "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 ```
 
@@ -341,31 +346,34 @@ For `모델3` the `model` token was absent before the batch reload. Favor indivi
 
 ## Keeping the original rule
 
-One document, `a`, had the title `laptop`. The initial rule was `notebook => laptop`. To match `portable` as well, what would you send when replacing the entire set?
+Product `a` has the title `laptop`. The existing rule, `old`, maps `notebook => laptop`. You want to add `new`, which maps `portable => laptop`. Before reading the results, write down which queries should find `a` after a rollback and which should find it after a successful rollout.
 
-[Two local runs on Elasticsearch 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/313d9851bc8b56ac38c3492eb34ae4cd3abbce5a/labs/editorial-103/keep-matches) used the standard tokenizer, lowercase filtering and a search-time `synonym_graph`. We queried `notebook` and `portable` in that order with the request cache off.
+[Two local runs on Elasticsearch 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/313d9851bc8b56ac38c3492eb34ae4cd3abbce5a/labs/editorial-103/keep-matches) used the `standard` tokenizer, lowercase filtering and a search-time `synonym_graph`. Each step included one search per term with the request cache disabled. Both runs returned the same document IDs.
 
-| Change | Hits for `notebook` | Hits for `portable` |
+| Changes in order | `notebook` | `portable` |
 | --- | --- | --- |
-| Original rule only | 1 | 0 |
-| Replace the set with just the new rule | 0 | 1 |
-| Restore both rules together | 1 | 1 |
-| Reset to the original rule, then add a rule under a separate ID | 1 | 1 |
+| 1. Start with the original rule | `a` | None |
+| 2. Replace the set with only the new rule | None | `a` |
+| 3. Replace the set with both rules | `a` | `a` |
+| 4. Restore the original rule alone | `a` | None |
+| 5. Add the new rule under a separate ID | `a` | `a` |
 
-Every hit in both runs was document `a`. Across the two queries, the total stayed at one before and after the first replacement. Only `portable` now found the document that `notebook` used to return. Restoring both rules made `a` searchable with either term. Test Korean analysis separately. [Rollout decision](#key-takeaway)
+In step 2, the `lookup` analyzer on `titles` reloaded and the two queries still returned one hit in total. Reading the set revealed the missing rule. Searching for `notebook` revealed the missing product. Compare steps 4 and 5 to [decide whether to resume the rollout](#key-takeaway).
+
+This test had no second product to check for false positives and no searches with normal cache settings. For each version, record the queries, required and excluded IDs, and how many results to inspect. Defer the decision if the [search response](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) shows `timed_out: true` or `_shards.failed` above zero. A product missing from the first page may appear on a later page.
 
 ## Decision guide
 
-One English document isolated the rule change. Replacing `notebook` with `portable` as a synonym of `laptop` added the new match and lost the old one without reindexing. The original term still matched. Korean tokenization needs a separate test. [Two local runs on 9.6.0](https://github.com/Munsik/engineering-notes/tree/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103)
+Retest Korean product names with your Nori settings. If documents are still missing after you account for spelling differences, review [how you retrieve candidates](../06-retrieval-layer/).
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Pause the rollout if an existing query loses a required document, even when the total hit count stays the same.**
+**If you operate search, pause the rollout when an existing query loses a required product after a rule change.**
 
-With only the new rule, `portable` found document `a` and `notebook` missed it. Adding the hit counts hides the loss because the total stays at one.
+`portable` found product `a`, but `notebook` missed it. First compare the stored rule IDs and definitions with the previous version. After restoring that version, only `notebook` should find `a` in this example. Keep the new rollout on hold.
 
-Restore missing rules and verify that the analyzer reloaded. Run each query with the request cache bypassed, then clear the affected index’s request cache and repeat the searches normally. Resume only when each query returns all required documents and no excluded documents in both checks.
+With both rules in place, both queries must find `a`. Verify the analyzer reload after each rollback and each candidate update. Bypass the request cache, then clear it and repeat the searches normally. Resume the rollout only when both checks on the new version return every required ID and no excluded IDs for each query.
 
 </aside>
 

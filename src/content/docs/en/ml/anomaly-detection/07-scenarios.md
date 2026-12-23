@@ -1,19 +1,20 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
-description: "Check what each detector measures and which entities it compares. These 12 examples show why the splits and noise controls vary by scenario."
-translatedFrom: dc1315a60b6ccb554ac97d5e5a2aeec546ab94f7
+description: "Compare 12 Kibana anomaly detection configurations. Match source averages to final records before adopting a rule that can hide 16% iowait."
+translatedFrom: 67a919e1329493fa60bb9a56b129022f27925348
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
 ---
 
-Overall traffic is steady, yet one host has stopped receiving requests. Which built-in Kibana jobs could see the change? Start with what each detector counts and how it groups the observations. The [manufacturing example](../09-manufacturing-aiops/) covers signals that need custom jobs.
+A host’s CPU I/O wait ratio (iowait) rose from about 1% to 16%. You can see the value in the source data, but the anomaly results are empty. Should the on-call engineer lower the score threshold or change the exception in the prebuilt Kibana job?
+
+Use the [operations checklist in article 06](../06-operations/) to verify the input and confirm that analysis finished for that hour. Of the 12 configurations below, start with the [host example](#host-resource-metrics-and-a-built-in-noise-rule). Predict which records will remain with and without the exception. [Key takeaway](#key-takeaway)
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x. We compared [18 job definitions and 18 datafeeds per release](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) in Kibana 9.5.5 and 9.6.0 on December 20, 2026. The synthetic tests below use separate inputs. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. Features added in 9.6 are described from the 9.6.0 documentation (released December 2026). The `low_count` detector was checked in the Kibana module definitions on Elastic Cloud Hosted 9.6.0 on December 14, 2026.
-- Follow-up on Elasticsearch 9.6.0 (local) covered twelve detection and forecasting scenarios with synthetic data.
+Elasticsearch and Kibana 9.x. We compared [18 job definitions and 18 datafeeds per release](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md) in Kibana 9.5.5 and 9.6.0 on December 20, 2026. The synthetic tests below use separate inputs. Screenshots come from running the [lab](../08-hands-on-lab/) on Elastic Cloud Hosted 9.5.5. The measurements come from synthetic inputs on local Elasticsearch 9.6.0 Trial. We recalculated the results from two saved runs. These jobs differ from the prebuilt configurations.
 
-The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list ML anomaly detection under Platinum and Enterprise. The prebuilt anomaly detection jobs used as references below appear in both tiers too. (December 19, 2026)
+We checked the [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) and [get records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) on December 23, 2026. Check access to anomaly detection and prebuilt jobs separately in the [self-managed](https://www.elastic.co/subscriptions) or [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) subscription matrix. Both features are listed for Platinum and Enterprise in each table. Self-managed Platinum is limited to existing customers. Running a job on Trial does not establish production entitlement.
 
 [Reproduction steps for the comparison](https://github.com/Munsik/engineering-notes/tree/main/labs/replay)
 :::
@@ -24,7 +25,7 @@ The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Host
 | 2 | [Anomalies by response code](#anomalies-by-response-code) | `count`, `partition` |
 | 3 | [Four core APM service metrics](#four-core-apm-service-metrics) | 4 detectors, `by` and `partition` together, aggregation |
 | 4 | [IPs scanning URLs](#ips-scanning-urls) | Population (`over`), `high_distinct_count` |
-| 5 | [Detecting collection outages](#detecting-collection-outages) | `low_count`, `partition`, `use_null` |
+| 5 | [Detecting collection outages](#detecting-collection-outages) | `partition`, `low_count` for Metricbeat, `count` with `use_null` for logs |
 | 6 | [Host resource metrics and a built-in noise rule](#host-resource-metrics-and-a-built-in-noise-rule) | `high_mean`, `partition`, custom rule |
 | 7 | [Rare processes per host](#rare-processes-per-host) | `rare`, `by` and `partition` together |
 | 8 | [Logins at unusual times](#logins-at-unusual-times) | `time_of_day`, `by` and `over` together |
@@ -33,19 +34,17 @@ The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Host
 | 11 | [Forecasting capacity trends](#forecasting-capacity-trends) | Forecast |
 | 12 | [Same goal: three jobs or one advanced job](#same-goal-three-jobs-or-one-advanced-job) | Choosing a detector layout |
 
-[Key takeaway](#key-takeaway)
-
 ## Drop in total service requests
 
-When total requests to a web service drop sharply, the likely causes are an outage, a failed deployment or a network problem in front of the service. This is usually the first KPI job people build.
+If requests drop, compare the deployment history with counts at the service edge. Ingest delays can look similar.
 
 | Item | Details |
 | --- | --- |
 | What it watches | Moments when total requests fall below the usual pattern |
 | Detector | One `low_count`, no split |
 | Bucket span and more | 1h in the Kibana sample job, 15m in the Nginx prebuilt job. Both use aggregated input with `summary_count_field_name` set to `doc_count` |
-| Why this setup | Increases do not matter, only drops do, so it uses `low_count`, which only looks at the low side. With a single time series, it needs little memory (10mb in the prebuilt job) and the results are easy to read. |
-| Noise and caveats | Recurring ingest delays make `low_count` produce false positives. Check `query_delay` and the delayed data check first. Register planned maintenance in a calendar. |
+| Why this setup | Use [`low_count`](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions) to investigate drops. The sample sets a 10mb memory limit. |
+| Noise and caveats | Check `query_delay` and the delayed data check for ingest delays. Register planned maintenance in a calendar. |
 | Prebuilt jobs used as reference | `low_request_rate` (Kibana sample web logs), `low_request_rate_ecs` (Nginx, Apache) |
 
 ```json
@@ -63,13 +62,13 @@ Response codes such as 200, 404 and 500 differ a lot in their usual volume. If y
 
 | Item | Details |
 | --- | --- |
-| What it watches | Unusual increases or decreases per response code, and the clients behind them |
+| What it watches | Unusual changes per response code and clients to investigate |
 | Detector | One `count`, `partition_field_name`: response code |
 | Influencers | Client IP, response code |
 | Bucket span and more | 1h in the sample job (memory 10mb), 15m in the Nginx prebuilt job (memory 100mb) |
-| Why this setup | Each code has a different scale, so `partition` gives each a completely separate baseline. `count` looks in both directions, so it catches both a drop in 200s and a rise in 404s. |
-| Noise and caveats | Codes with very low volume produce scores on small wobbles. Add a condition rule that applies `skip_result` when `actual` is below N. If you only care about increases, use `high_count`. |
-| Investigation flow | Click the period where 404s spiked and a specific client IP shows up in the influencers, so you can tell right away whether it is scanning (the example from the Kibana tutorial). |
+| Why this setup | Each code gets its own baseline with `partition`. The `count` function looks for changes in both directions. |
+| Noise and caveats | Filtering low counts can hide a drop in 200 responses. Consider `high_count` if only increases matter. |
+| Investigation flow | Look for an IP among the influencers during the 404 spike. Check the URLs and request sequence before attributing it to scanning. |
 | Prebuilt jobs used as reference | `response_code_rates` (sample), `status_code_rate_ecs` (Nginx, Apache) |
 
 ```json
@@ -78,7 +77,7 @@ Response codes such as 200, 404 and 500 differ a lot in their usual volume. If y
 
 ## Four core APM service metrics
 
-Latency, throughput, failure rate and transaction count for a service are different faces of the same outage. The job Elastic APM provides puts these four metrics into one job as four detectors.
+Compare latency, throughput, failure rate and transaction count for each service over the same period.
 
 | Item | Details |
 | --- | --- |
@@ -89,7 +88,7 @@ Latency, throughput, failure rate and transaction count for a service are differ
 | Bucket span and more | 15m, memory 32mb, model plot on, results index `custom-apm` |
 | Why this setup | The four metrics share the same entity keys, bucket span and aggregated input, so one job is the natural fit. Throughput matters in both directions, so it uses `mean`, which looks both ways. Latency and failure rate only look upward. |
 | Noise and caveats | Memory grows with the number of partitions as services are added. You cannot add another detector to an existing job, so a new metric means a new job. |
-| Prebuilt job used as reference | `apm_tx_metrics` (apm_transaction module). The `low_count` detector is included in APM jobs created from Elastic Stack 9.6. Jobs created earlier have three detectors, and adding it means deleting and recreating the job. Closing the old job is not enough: while the environment's APM job exists, APM does not create a new one. After recreating it, open each existing APM anomaly rule, select low transaction count under **Detector types**, and save, or traffic drops won't alert. On Elastic Cloud Hosted 9.6.0, `apm_tx_metrics` in the `apm_transaction` module had four detectors including `low_count`, and the lab APM job created before the upgrade still had three. |
+| Prebuilt job used as reference | On Elastic Cloud Hosted 9.6.0 the `apm_tx_metrics` definition in the `apm_transaction` module had four detectors including `low_count`. The lab job created before the upgrade still had three. Compare the deployed detector list with **Detector types** in the alert rule. |
 
 ```json
 "detectors": [
@@ -106,7 +105,7 @@ Latency, throughput, failure rate and transaction count for a service are differ
 
 ## IPs scanning URLs
 
-External IPs are numerous and most of them only show up briefly, so building a baseline for each IP is hard. Comparing each IP with other IPs in the same time period works better.
+When client IPs change often, each has little history. Compare distinct URL counts across clients to select an IP to investigate.
 
 | Item | Details |
 | --- | --- |
@@ -114,7 +113,7 @@ External IPs are numerous and most of them only show up briefly, so building a b
 | Detector | `high_distinct_count(url)`, `over_field_name`: client IP |
 | Influencers | Client IP |
 | Bucket span and more | 1h |
-| Why this setup | Population analysis uses fewer resources than analyzing each entity separately, even with many entities, and an IP never seen before can still be compared with other IPs in the same period. |
+| Why this setup | With the client IP in `over`, the detector compares each IP’s distinct URL count with the population. |
 | Noise and caveats | Search engine crawlers and internal monitoring bots naturally crawl many URLs. Exclude them in the datafeed query, or attach a filter list to the scope of the `over` field (client IP). This is a population-only job, so a forecast request returns an error. |
 | Prebuilt jobs used as reference | `url_scanning` (sample), `source_ip_url_count_ecs` (Nginx, Apache) |
 
@@ -124,7 +123,7 @@ External IPs are numerous and most of them only show up briefly, so building a b
 
 ## Detecting collection outages
 
-When log or metric collection stops silently, every other piece of monitoring becomes useless. This job checks whether volume per dataset has dropped below normal.
+A drop in logs could reflect lower traffic or a collection outage. Compare counts by dataset with collector health.
 
 | Item | Details |
 | --- | --- |
@@ -141,7 +140,7 @@ When log or metric collection stops silently, every other piece of monitoring be
 
 ## Host resource metrics and a built-in noise rule
 
-For metrics whose values are naturally very small, such as CPU iowait, a statistically large change often has no real impact. Elastic's prebuilt job blocks this kind of noise in advance with a custom rule.
+Here `actual` is the host’s mean for the bucket. A ratio of 0.25 means 25%. The investigation threshold uses a different unit, 25 score points. An average of exactly 0.25 falls outside the [strict less-than condition](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job). The test inputs did not include that boundary.
 
 | Item | Details |
 | --- | --- |
@@ -149,7 +148,7 @@ For metrics whose values are naturally very small, such as CPU iowait, a statist
 | Detector | `high_mean(system.cpu.iowait.pct)`, partitioned by `host.name` |
 | Custom rule | `skip_result` when `actual` is below 0.25 |
 | Bucket span and more | 10m, memory 25mb, influencer `host.name` |
-| Why this setup | Load levels differ per host, so it uses `partition`. The rule removes only results below a meaningful level and still feeds them into model training (because only `skip_result` is set). |
+| Why this setup | Load levels differ per host, so it uses `partition`. With `skip_result` alone, the detector omits matching results and still updates the model with those values. |
 | Noise and caveats | Reset the 0.25 threshold to match your own operating criteria. |
 | Prebuilt job used as reference | [`high_mean_cpu_iowait_ecs` · 9.6.0](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json) (metricbeat_system_ecs) |
 
@@ -195,7 +194,7 @@ An employee who rarely signs in at night signs in at 3 a.m. Check for a new shif
 | Influencers | `source.ip`, `source.geo.region_iso_code`, `host.name`, `user.name`, `user.id`, `host.id`, `event.module` |
 | Bucket span and more | 15m, memory 128mb |
 | Caveats | `time_of_day` cannot be forecast and does not appear in Kibana charts (check it in lists and tables). Because it analyzes the time of day itself, DST transitions can affect it directly. If data from other countries is mixed in, consider a DST calendar. |
-| Noise and caveats | For shift workers and people who travel, attach a filter list to the scope of the `by` field (`user.name`). |
+| Noise and caveats | Check shift and travel records first. When testing an exception, review which logins it excludes. |
 | Prebuilt job used as reference | `auth_rare_hour_for_a_user_ea` (security_auth) |
 
 ```json
@@ -204,7 +203,7 @@ An employee who rarely signs in at night signs in at 3 a.m. Check for a new shif
 
 ## Suspected DNS tunneling
 
-When data is smuggled out inside DNS query names, the information content (randomness) of the query strings rises above normal.
+When DNS query names have high information content, check the original queries and requesting process. This metric alone cannot establish data theft.
 
 | Item | Details |
 | --- | --- |
@@ -248,7 +247,7 @@ For metrics that keep growing, such as disk usage or traffic, you also want to k
 | What it watches | The trend of a metric per host or service over the next 1 to 4 weeks |
 | Setup | A function that supports forecasts (`count`, `mean`, `max` and so on) with a `partition` or `by` split. Population, `rare`, `freq_rare`, `lat_long`, `time_of_day` and `time_of_week` cannot be forecast. |
 | Running it | Call the forecast API on an open job. `duration` defaults to 1d, result retention `expires_in` to 14d, and `max_model_memory` to 20mb (maximum 500mb) |
-| Caveats | Up to 3 forecasts can run at once per job. Forecasts run only when memory status is normal, and forecasts made early in training are not accurate. You need at least as much history as the period you want to forecast. |
+| Caveats | The [forecast API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast) starts at the last processed record. If `max_model_memory` reaches 40% of the job memory limit or more, Elasticsearch reduces it below that threshold. |
 | When designing | Keep metrics that need forecasts in a different job from population detectors ([article 01](../01-job-design/#decision-guide)). |
 
 ```json
@@ -266,17 +265,16 @@ Which is right depends on what can be shared.
 | Setup | `low_request_rate` (`low_count`), `response_code_rates` (`count` partitioned by response code), `url_scanning` (`high_distinct_count` over client IP). All 1h | The same three detectors in one job, sharing a 1h bucket span |
 | Viewing results | Each job has its own swim lane. | One overall score, plus top influencers (client IP, response code) across detectors. |
 | Aggregation | Only `low_request_rate` uses aggregated input (`summary_count_field_name: doc_count`). | `summary_count_field_name` applies to every detector, so it cannot be carried over. The job reads source documents. |
-| Forecast | `low_request_rate` and `response_code_rates` can be forecast. `url_scanning` returns an error. | On 9.5.5, it finishes without an error and produces forecasts only for the two non-population detectors. |
+| Forecast | Forecast `low_request_rate` and `response_code_rates` separately. Forecasts are unsupported for `url_scanning`. | The 9.5.5 lab produced forecasts for only two detectors. The API does not support forecasts for jobs with `over_field_name`. Keep metrics that need forecasts separate. |
 | Model plot | Can be turned on or off per job. | Set once for the whole job. |
 | Alerting | Three rules, or one job group. | One rule covers everything. To route detectors differently, use record results and a KQL filter. |
 | Changes | Recreate only the job that changes. | Changing even one detector means recreating and retraining the whole job. |
 
 If the goal is to see symptoms together on one screen, group the detectors. If forecasts, aggregation, bucket span or alert policy need to differ for any of them, separate jobs work better.
-Elastic's choice to split the sample module into three jobs also looks like a way to keep the right input method (aggregation) and forecasts for each job.
 
 ## Replaying the twelve designs on one timeline
 
-We replayed 504 synthetic hours in hourly buckets twice on local 9.6.0 Trial. Each run closed 16 fresh jobs before reading final records for the last 24 hours. The table gives the maximum `record_score` in the incident bucket at hour 492. Zero stands in for a missing record here. Both runs agreed to two decimals.
+Each of two runs on local 9.6.0 Trial analyzed 504 hours of synthetic data in hourly buckets. The runner closed 16 fresh jobs per run and excluded interim results from the last 24 hours. The tables show the highest [`record_score`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) for hour 492, from 12:00 up to but excluding 13:00 UTC on December 3, 2026. Higher scores on this normalized 0–100 scale indicate more unusual records. Later data can change the score. Both runs agreed to two decimal places.
 
 | 01 | 02 | 03 | 04 | 05 | 06 |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -284,27 +282,27 @@ We replayed 504 synthetic hours in hourly buckets twice on local 9.6.0 Trial. Ea
 
 | 07 | 08 | 09 | 10 | 11 | 12 |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 51.39 | 0 | 99.64 | 96.44 | forecast | 99.64 |
+| 51.39 | No record | 99.64 | 96.44 | forecast | 99.64 |
 
-At an investigation threshold of 25, skipping results with `actual < 0.25` in 06 cut other flagged hours from three of 23 to zero. Check which small changes matter before applying the rule. In 08 a single off-hours login produced no record either time. Revisit user history and peer selection before treating a low score as reassurance.
+In 11, the six forecast timestamps span hours 503 through 508. The first overlaps the last input bucket. The final prediction was 149.29. The generator formula `100 + 0.1h` gives 150.80.
 
-For the linear capacity trend in 11 both runs returned six predictions. At the last timestamp (h=508) the prediction was 149.29 versus 150.80 from `100 + 0.1h`. On identical mixed input in 12 the combined `model_bytes` was 182,092, 7.4% below the separate sum of 196,642. The standalone unfiltered low_count also scored zero. Compare its scope with the service filter in 01. Simplified fields cannot establish attack recall or out-of-box package performance.
+In 12, the distinct URL detector (`detector_index: 2`) scored 99.64. The overall request drop detector at index 0 and its standalone counterpart `12s0` returned no records. In 01, restricting the input to `service: web` yielded 94.05. Check the detector index before deciding which incident the job found. In 12, `model_bytes` was 182,092 bytes for the combined job and 196,642 bytes across the separate jobs. These figures describe model size for this input only.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [ml1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/ml1.json) · [ml2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/ml2.json)
 
 ## An exception can hide a smaller incident
 
-On 9.6.0 we held background traffic fixed and changed hour 492. Each normal, mild and strong profile ran twice with 14 new jobs per run. Cells show peak final scores in the following order, **06 baseline / 06 with exception / 08 regional peers / 08 user only**. Zero stands in for a missing record.
+The prebuilt job in 06 uses 10-minute buckets. A separate synthetic test recorded one `wait` value per hour for each of four hosts. Jobs `06base` and `06` processed the same 2,016 host records. Only the exception differed in their detector settings. The test varied the value for `app0` at hour 492. The saved runs used 14 fresh jobs per profile and reversed the profile order in run 2.
 
-| Profile | Run 1 | Run 2 |
-| --- | --- | --- |
-| Normal | 0.03 · 0.00 · 0.00 · 0.00 | 0.03 · 0.00 · 0.00 · 0.00 |
-| Mild | 88.24 · 0.00 · 0.00 · 0.00 | 88.24 · 0.00 · 0.00 · 0.00 |
-| Strong | 92.07 · 98.21 · 0.00 · 0.00 | 92.07 · 98.21 · 0.00 · 0.00 |
+| Synthetic input | No rule → rule, run 1 | No rule → rule, run 2 | Other hours scoring at least 25 out of 23, each run |
+| --- | --- | --- | --- |
+| Normal 0.01 | 0.03 → no record | 0.03 → no record | 2 → 0 |
+| Mild 0.16 | 88.24 → no record | 88.24 → no record | 3 → 0 |
+| Strong 0.85 | 92.07 → 98.21 | 92.07 → 98.21 | 3 → 0 |
 
-At a mild host wait ratio of 0.16 the baseline scored 88.24. The exception `actual < 0.25` removed that result. It also reduced other hours at or above 25 from three of 23 to zero. At 0.85 the stronger incident still scored 98.21 after filtering. Tune with both expected noise and small incidents you cannot afford to miss.
+In the mild profile, the other three hours were 486, 487 and 493. At hour 486 the same host reached 0.18 and scored 98.18. If 0.16 warrants investigation, can you count the loss of the 0.18 result as one fewer false positive? The saved summary sets `score` to zero even when there is no record. In both runs of the mild profile, the job with the rule had `records.count` of zero for the entire final 24 hours. [Key takeaway](#key-takeaway)
 
-A single off-hours login still went undetected in both runs after removing the region comparison. One user, 21 days of history and hourly buckets cannot isolate the cause or establish performance for the 15-minute example.
+In 08, the mild and strong profiles each added one off-hours login. Neither run returned a record, with or without regional peers. One user and 21 days of history cannot isolate the cause. Results for the prebuilt 15-minute job, notification receipt and detection rates remain unverified.
 
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [anomaly1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly1.json) · [anomaly2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly2.json)
 
@@ -313,9 +311,11 @@ A single off-hours login still went undetected in both runs after removing the r
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before lowering a threshold, check whether the detector grouped a known incident into a larger total.**
+**If the on-call team investigates iowait as low as 16%, hold off on the built-in rule that excludes values below 25%.**
 
-A service outage can disappear in a steady global error count. Keep the threshold fixed and replay a known outage. If the total hides it, compare the same interval grouped by service.
+First match the source average, exception and final records for the same host and hour. A single host can stop while total traffic holds steady, so check whether the detector groups records by host. In the synthetic test, `app0` scored 88.24 at 16% and had no record with the rule. Lowering a score threshold cannot recover that record. Defer the decision if the input or completion of analysis is uncertain.
+
+Reconsider the rule only if the team excludes values below 25% from review and every required incident still appears in a comparison using production bucket lengths. Log the host, time and records with and without the rule. In the [lab in article 08](../08-hands-on-lab/), compare results by detector when combining web log jobs.
 
 </aside>
 
@@ -326,7 +326,7 @@ A service outage can disappear in a steady global error count. Keep the threshol
 | An entity unlike its own past | `by`, combined with `partition` for the outer unit |
 | An entity unlike the population | `over` (population) |
 | Rare values | `rare` with a short bucket span |
-| Sources that stop sending | `low_count`, `partition`, `use_null` |
+| Sources that stop sending | Split by `event.dataset`. Use `low_count` for Metricbeat and `count` with `use_null` for logs. |
 | Unusual time of day | `time_of_day` |
 | Changes in log message patterns | Categorization |
 | Capacity trends | Forecast. Population, `rare` and `time_of_day` detectors cannot be forecast |
