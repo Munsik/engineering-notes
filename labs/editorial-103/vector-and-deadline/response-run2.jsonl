@@ -1,0 +1,5 @@
+{"case": "early", "approved_ms": 850, "write_step_ms": 870, "displayed_ms": 0, "deadline_ms": 1000, "actual": "on_time", "from_display": "on_time"}
+{"case": "boundary", "approved_ms": 1000, "write_step_ms": 1000, "displayed_ms": 1000, "deadline_ms": 1000, "actual": "on_time", "from_display": "on_time"}
+{"case": "late", "approved_ms": 1001, "write_step_ms": 1001, "displayed_ms": 1000, "deadline_ms": 1000, "actual": "late", "from_display": "on_time"}
+{"case": "retry", "approved_ms": 1000, "write_step_ms": 2100, "displayed_ms": 2000, "deadline_ms": 1000, "actual": "on_time", "from_display": "late"}
+{"case": "unknown", "approved_ms": null, "write_step_ms": 1200, "displayed_ms": 1000, "deadline_ms": 1000, "actual": "unknown", "from_display": "on_time"}
