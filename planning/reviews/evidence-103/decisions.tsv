@@ -462,3 +462,11 @@ ml/anomaly-detection/05-noise-and-exceptions.md	C08	E	batch-scoped-review.md · 
 ml/anomaly-detection/07-scenarios.md	C47	E	batch-cases07-review.md · 두 언어의 상황과 동작, 절 제목과 표를 재독하고 25점과 25%의 혼동을 줄였다. 긴 대시와 번역투를 점검했다.
 ml/anomaly-detection/07-scenarios.md	C26	P	batch-cases07-review.md · 호스트별 집계 점검에 양 언어 단답과 설명형이 서로 달라 재개방했다.
 search/05-synonyms.md	C26	P	batch-syn05-review.md · 복구와 배포 재개를 나눴으나 영문 설명형과 단답이 다르고 한국어 자유 응답도 제외 조건을 놓쳤다.
+data/03-storage-footprint.md	C26	P	batch64-review.md · 영어 단답과 근거형이 다르다.
+data/06-mappings-and-fields.md	C26	P	batch64-review.md · 영어 자유 응답에서 고정 필드 전환을 놓쳤다.
+ingest/03-no-gap-ingest.md	C26	P	batch64-review.md · 단답 두 언어에서 누락 확인을 거절했다.
+ingest/05-count-reconciliation.md	C26	P	batch64-review.md · 단답이 두 언어 모두 대조를 생략했다.
+ingest/06-flow-dashboard.md	C26	P	batch64-review.md · 영어 단답이 송신량 확인과 어긋난다.
+ml/anomaly-detection/04-reading-results.md	C26	P	batch64-review.md · 한국어 형식별 판단이 반대다.
+search/03-esql.md	C26	P	batch64-review.md · 한국어 단답과 영어 설명에서 범위 변경을 판정하지 못했다.
+search/12-context-metrics.md	C26	P	batch64-review.md · 설명형에서 두 언어 모두 판단을 유보한다.
