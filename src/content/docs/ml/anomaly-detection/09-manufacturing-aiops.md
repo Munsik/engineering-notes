@@ -10,14 +10,14 @@ sidebar:
   order: 9
 ---
 
-2라인의 생산 완료 기록(Track-out)이 끊겼습니다. 제조 실행 시스템(MES)에 보고가 늦은 걸까요, 실제로 라인이 멈춘 걸까요? 야간 당직자는 현장 책임자에게 설비 인터페이스 재시작을 요청하기 전에 어떤 기록부터 대조해야 할까요?
+2라인에서 생산 완료를 알리는 Track-out 로그가 끊겼습니다. 야간 당직자는 설비 인터페이스 재시작을 요청하기 전에 제조 실행 시스템(MES) 원장부터 엽니다. 같은 시간에 2라인의 생산 실적은 계속 들어왔을까요?
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. Workflow 예시는 9.5 이상을 기준으로 썼고, 9.4와 다른 부분은 [기능별 상태](#기능별-상태)에 정리했습니다.
 - 공식 문서와 API reference는 2026년 11월에 다시 확인했습니다. Kibana 제공 job과 alert 문서 구조는 [elastic/kibana](https://github.com/elastic/kibana) main 브랜치를, workflow 작성 관례는 [elastic/workflows](https://github.com/elastic/workflows) 예제를 참고했습니다.
 - 가상의 생산망을 대상으로 만든 설계 예시입니다. index와 필드 이름, 임계값은 예시이며 실제 시험한 범위는 아래에 표시했습니다.
 - Workflow 전체 YAML은 저장소 [`labs/anomaly-detection/manufacturing/`](https://github.com/Munsik/engineering-notes/tree/89735c400ca5f95de6626bb5f440d62c6199f261/labs/anomaly-detection/manufacturing)에 있습니다.
-- ECH 9.6.0에서 A2 detector 네 개와 축약한 승인 흐름을 두 차례씩 실행했습니다. 실측 범위와 결과는 아래 검증 절차 앞에 정리했습니다.
+- Elastic Cloud Hosted(ECH) 9.6.0에서 A2 detector 네 개를 두 job으로 시험했습니다. 두 job의 결과를 축약한 승인 workflow에 총 여섯 번 전달했습니다.
 
 이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 승인에 쓰는 [Elastic Workflows](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/troubleshooting)는 두 배포 형태에서 Enterprise가 필요합니다. (2026-12-22)
 :::
@@ -29,22 +29,22 @@ sidebar:
 - Track-out 건수가 줄면 어느 기록부터 대조할까요?
 - 로그와 트레이스를 연결할 때 `trace.id`와 `transaction.id` 중 어느 값을 쓸까요?
 - 1라인 정비를 전체 작업에 예외로 등록해도 될까요?
-- 승인과 거절이 모두 완료로 표시되면 조치 여부를 어디서 확인할까요?
+- 승인 단계가 완료되면 재시작 요청과 생산 재개는 각각 어디서 확인할까요?
 
 [08장](../08-hands-on-lab/)에서 다룬 웹 로그는 탐지 결과를 읽는 연습에 쓰입니다. 여기서는 별도의 제조 예시로 조치 여부를 결정합니다.
 
 ## 문제 정의
 
-공장 생산망은 멈추면 바로 손실이 나는 환경입니다. 그런데 실제 장애는 고정 임계값 알림(예: CPU 90% 초과)에 걸리지 않는 모습으로 시작되는 경우가 많습니다.
+CPU 사용률이 90%를 넘을 때만 당직자를 부르면 다음 상황을 놓칠 수 있습니다.
 
 - 에러 로그 하나 없이 설비 인터페이스가 조용히 멈추는 경우
 - 평소 40%로 운영하던 서버가 75%까지 올라왔지만 임계값에는 닿지 않는 경우
 - 배포 직후 처음 보는 예외가 몇 건씩 나타나기 시작하는 경우
 - DB 지연이 생산 트랜잭션 지연으로 번져 나가는 경우
 
-Anomaly detection은 이런 "평소와 다름"을 잡는 도구입니다. 하지만 탐지만으로는 일이 끝나지 않습니다. alert를 받은 담당자는 여전히 Anomaly Explorer, Discover, APM을 오가며 무엇이 같이 이상한지, 원인 요청이 무엇인지, 조치가 필요한지를 직접 확인해야 합니다.
+Anomaly Explorer에서 조사할 시간대를 고르고 Discover에서 같은 설비의 수신 로그를 찾습니다. 애플리케이션 성능 모니터링(APM) 화면에서 해당 요청이 어느 서비스까지 도달했는지 확인하세요.
 
-여기서는 탐지 → alert → Workflow → AI 1차 분석 → 사람의 판단 → 후속 조치를 하나의 흐름으로 연결하고, 그 과정에서 내린 설계 결정을 기록합니다.
+아래 설계에서는 Elastic Workflows가 관련 기록을 모으고 AI가 요약합니다. 현장 책임자와 자동화 범위를 먼저 정하세요. 도식의 조치 API는 재시작 요청만 받습니다.
 
 ```mermaid
 ---
@@ -81,16 +81,16 @@ flowchart LR
 
 ## 대표 시나리오
 
-| # | 상황 | 기존 방식의 한계 | 잡는 job | 자동화 이후 |
+| # | 상황 | 놓치기 쉬운 점 | 확인할 job | 당직자 판단 |
 | --- | --- | --- | --- | --- |
-| 1 | 금요일 22시, 2라인 설비 I/F의 수신 스레드가 멈춤. 프로세스, CPU, 메모리 정상, ERROR 로그 없음. 다음 날 아침에야 Track-out 9시간 0건을 발견 | 오류 건수와 CPU 상한만으로는 수신 중단을 놓칠 수 있습니다. | L3, A2(건수 급감), H6 | AI가 "라인 정지 위험"으로 분류하고 당직자에게 판단을 요청합니다. |
+| 1 | 금요일 22시, 2라인 설비 I/F의 수신 스레드가 멈춤. 프로세스, CPU, 메모리 정상, ERROR 로그 없음. 다음 날 아침에야 Track-out 9시간 0건을 발견 | 오류 건수와 CPU 상한만으로는 수신 중단을 놓칠 수 있습니다. | L3, A2(건수 급감), H6 | MES 원장에 완료 실적이 있으면 수집 경로부터 확인합니다. |
 | 2 | 배포 직후 특정 Lot의 Track-in 요청 하나가 DB 락 재시도를 반복. 15분 동안 같은 WARN 수천 건, APM에 처음 보는 `LockTimeoutException` | 로그량 알림은 울리지만, 전체 장애인지 요청 하나의 문제인지 가리려면 로그를 직접 뒤져야 합니다. | L1, A3 | 같은 `trace.id`가 보이면 다른 요청의 실패율도 확인한 뒤 단일 요청 문제인지 판단합니다. |
 | 3 | 오전 10시 DB 스토리지 응답 저하. 10분 뒤 Track-in 평균 응답이 0.3초에서 2초로, DB 서버 iowait 상승 | 알림이 화면마다 따로 울려 원인 판단이 늦습니다. | A4, A2, H3 | overall score로 조사할 구간을 고르고 작업별 시각을 대조합니다. |
 | 4 | AP 서버 12대 중 1대의 메모리가 매일 2%씩 상승, 2주 뒤 OOM | 고정 임계값에 닿기 전까지 신호가 없습니다. | H1, H5 | 개별 추세와 동료 편차를 확인합니다. 완만한 상승을 모델이 학습할 수도 있습니다. |
 
 ## 결정 기록
 
-이 글에서 내린 결정을 먼저 모아 둡니다. 각 결정의 근거는 링크한 절에 있습니다. "다시 볼 조건"에 해당하는 상황이 오면 그 결정을 다시 검토하세요.
+2라인처럼 수신이 끊겨도 CPU가 정상이라면 건수 급감부터 조사합니다. 정비로 한 라인만 멈출 때는 16번의 calendar 범위를 먼저 확인하세요.
 
 | # | 결정할 것 | 선택지 | 이 글의 선택 | 이유 | 다시 볼 조건 |
 | --- | --- | --- | --- | --- | --- |
@@ -98,9 +98,9 @@ flowchart LR
 | 2 | 사용률을 어떻게 넘길까 | 원본 비율 / runtime field로 % 정수 / ingest pipeline | runtime field로 % 정수 | 원본 index를 건드리지 않고 바로 적용됩니다. [사용률 변환](#사용률-변환) | 같은 % field를 dashboard와 알림에서도 쓸 때는 ingest pipeline |
 | 3 | job을 어떤 단위로 나눌까 | 하나로 크게 / 영역별 / 역할별 | 영역과 서버 역할별로 나누고 group으로 묶음 | job마다 bucket span, datafeed, 메모리 한도를 다르게 가져갈 수 있고, group으로 calendar와 rule을 한 번에 겁니다. [01장](../01-job-design/#판단-기준) | 한 job의 메모리가 한도에 닿을 때 더 나눔 |
 | 4 | bucket span | 5m / 15m / 1h | 15m | 탐지 지연과 noise의 균형. Elastic APM 제공 job도 15m입니다. [02장](../02-bucket-span-and-data/#bucket-span) | 라인 정지를 5분 안에 알아야 하는 job(L3 등)은 5m 검토 |
-| 5 | 로그와 트레이스를 잇는 키 | 없음 / `trace.id` / `transaction.id` | 개별 이벤트 job(L1, A3)에만 `trace.id` | 서비스 경계를 넘는 원인을 값 하나로 묶습니다. 집계 입력 job에는 field 자체가 없습니다. [Influencer와 상관 분석](#influencer와-상관-분석) | trace 하나가 몇 시간씩 이어지는 구조라면 `transaction.id` |
+| 5 | 로그와 트레이스를 잇는 키 | 없음 / `trace.id` / `transaction.id` | 개별 이벤트 job(L1, A3)에만 `trace.id` | 여러 서비스에 걸친 요청을 추적합니다. 집계 입력 job에는 field 자체가 없습니다. [Influencer와 상관 분석](#influencer와-상관-분석) | trace 하나가 몇 시간씩 이어지는 구조라면 `transaction.id` |
 | 6 | Alert의 result type | Bucket / Record / Influencer | Bucket | anomaly detection rule은 실행 한 번에 alert를 하나만 만들고 상위 record와 influencer를 담습니다. 원인 entity는 workflow가 결과 index에서 다시 찾습니다. [1단계](#1단계-anomaly-detection-rule) | entity별로 따로 alert를 받아야 할 때는 별도 방식 필요 |
-| 7 | Workflow에 넘길 alert 범위 | 묶어서 / alert마다 | alert마다, 상태는 new | 한 실행이 한 이상만 다루면 분석, Case, 승인이 1:1로 맞습니다. step 출력 크기 한도에도 덜 걸립니다. [실행 단위와 크기](#실행-단위와-크기) | 동시에 많은 job이 이상해져 실행 수가 부담될 때 |
+| 7 | Workflow에 넘길 alert 범위 | 묶어서 / alert마다 | alert마다, 상태는 new | alert별로 분석 결과와 Case, 승인 여부를 대조합니다. [실행 단위와 크기](#실행-단위와-크기) | 동시에 많은 job이 이상해져 실행 수가 부담될 때 |
 | 8 | AI를 어디까지 쓸까 | 안 씀 / 분류와 요약(`ai.prompt`) / agent 조사(`ai.agent`) / 자동 조치 | `ai.prompt`로 분류와 요약까지 | workflow가 수집한 근거와 AI의 해석을 따로 확인할 수 있습니다. [4단계](#4단계-ai-1차-분석) | 분류가 안정된 뒤, 더 깊은 조사가 필요하면 `ai.agent` |
 | 9 | AI가 실패하면 | workflow 실패 / 계속 진행 | 계속 진행하고 `needs_review`로 사람에게 | AI 장애 때문에 탐지 자체가 묻히면 안 됩니다. [4단계](#4단계-ai-1차-분석) | 없음 |
 | 10 | 누구를 언제 부를까 | 항상 / AI 분류 기준 / 안 부름 | AI 분류가 `service_degradation`, `line_stop_risk`, `needs_review`일 때만 | 알림 피로를 줄이되 애매하면 사람에게 넘깁니다. [6~9단계](#69단계-분기-사람의-판단-후속-조치) | AI 분류와 사람 결정의 불일치가 많을 때는 항상 부름 |
@@ -187,7 +187,7 @@ GET metrics-system.memory-*/_mapping/field/system.memory.actual.used.pct
 
 influencer는 이상에 기여한 대상을 좁혀 보는 필드입니다([01장](../01-job-design/#influencer)). 이상에 기여한 influencer 값은 record 결과의 `influencers` 배열에 함께 저장됩니다([get records API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)). 그래서 그 값으로 Anomaly Explorer에서 필터를 걸고, custom URL에 넣어 Discover나 APM으로 바로 넘길 수 있습니다([custom URLs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-url)).
 
-APM agent의 log correlation을 켜면 로그와 트레이스에 `trace.id`와 `transaction.id`가 같이 남습니다. 둘 중 무엇을 influencer로 쓸지가 첫 결정입니다.
+APM agent에서 log correlation을 켠 뒤 로그에 `trace.id`와 `transaction.id`가 남는지 확인하세요.
 
 | 구분 | `trace.id` | `transaction.id` |
 | --- | --- | --- |
@@ -196,9 +196,9 @@ APM agent의 log correlation을 켜면 로그와 트레이스에 `trace.id`와 `
 | 한 서비스 안에서 | 대부분 transaction.id와 1:1입니다. | 대부분 trace.id와 1:1입니다. |
 | 조사 화면 | APM에서 전체 호출 흐름(waterfall)을 바로 봅니다. | 해당 서비스의 트랜잭션 하나를 봅니다. |
 
-여기서는 `trace.id`를 씁니다. 시나리오 2처럼 상위 서비스가 재시도를 반복하면 하위 서비스의 에러도 같은 trace.id로 쌓여서, 로그 job(L1)과 에러 job(A3)에 같은 값이 원인으로 나타납니다. transaction.id로는 이 연결이 서비스마다 끊깁니다. 한 서비스 안에서는 두 값의 정보가 거의 같으므로 둘 다 넣으면 메모리만 두 배가 듭니다.
+시나리오 2에서 재시도가 같은 trace에 속하면 L1 로그와 A3 에러를 `trace.id`로 연결합니다. 한 trace에 여러 트랜잭션이 있을 수 있으므로 어느 시도가 실패했는지는 `transaction.id`와 시각으로 구분하세요.
 
-다만 스케줄러나 메시지 기반 처리에서 trace 하나가 몇 시간 동안 많은 트랜잭션을 포함한다면 trace.id가 너무 넓은 범위를 가리킵니다. trace context를 전달하지 않는 미들웨어 구간에서는 trace가 끊기고 새로 시작되므로([Traces](https://www.elastic.co/docs/solutions/observability/apm/traces)) 두 값이 사실상 같아집니다. 실제 구조는 아래 query로 확인하고 정하세요.
+몇 시간씩 이어지는 배치라면 트랜잭션 하나로 범위를 좁히세요. 미들웨어가 trace context를 전달하지 않으면 다음 서비스가 새 trace를 시작할 수 있습니다([Traces](https://www.elastic.co/docs/solutions/observability/apm/traces)). 아래 query로 서비스별 ID 분포를 확인하세요.
 
 ```sql
 FROM logs-mes-*, traces-apm*
@@ -220,10 +220,10 @@ flowchart TD
 
 | 구분 | 대상 job | 처리 | 이유 |
 | --- | --- | --- | --- |
-| influencer로 포함 | L1 W/E 로그 패턴, A3 APM 에러 그룹 | `trace.id` 지정 | 로그 한 줄, 에러 한 건 단위로 분석합니다. W/E 로그와 에러만 대상이라 볼륨이 작아 비용을 통제할 수 있습니다. |
+| influencer로 포함 | L1 W/E 로그 패턴, A3 APM 에러 그룹 | `trace.id` 지정 | 로그 한 줄, 에러 한 건 단위로 분석합니다. 15분마다 서로 다른 ID가 몇 개인지 확인해 메모리를 추정하세요. |
 | 조회로 연결 | Host 전체, L2, L3, A2, A4 | 이상 구간에서 trace.id를 따로 조회([ES\|QL](#이상-구간의-traceid-찾기)) | A2, A4는 1분 단위로 미리 집계된 APM metrics를 쓰는데 여기에는 trace.id가 없습니다([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)). aggregation 입력 job은 집계 결과에 없는 influencer를 분석할 수 없습니다([aggregations](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)). |
 
-trace.id influencer의 동작도 알아 두세요.
+결과에서 `trace.id`를 찾을 때는 다음 제약을 고려하세요.
 
 - influencer score는 특정 값을 가진 데이터를 빼고도 bucket이 여전히 이상한지를 따져서 정해지고, 통계적으로 의미 있는 값만 결과에 남습니다([View the results](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results), [04장](../04-reading-results/)). 결과에 `trace.id`가 있으면 해당 요청부터 살펴봅니다. 장애 원인을 판단하려면 그 요청의 span과 로그를 확인해야 합니다. 두드러진 trace가 없다면 서비스와 시간대로 범위를 좁힙니다.
 - bucket 안의 influencer 값 종류가 많을수록 메모리가 늘어납니다([anomaly detection at scale](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)). 만들기 전에 [메모리를 추정](#메모리-추정)하세요.
@@ -263,9 +263,9 @@ CPU 사용률이 5%에서 15%로 바뀌었다는 사실만으로 작업을 중�
 
 ### H1. 메모리 사용률 `mes-host-memory-pct`
 
-필요한 이유(시나리오 4): 메모리 누수, 배치 폭주, 캐시 설정 오류는 서비스 지연과 OOM으로 이어집니다. 서버마다 평소 사용률이 달라서 고정 임계값으로는 일찍 잡기 어렵습니다.
+시나리오 4의 서버가 메모리 부족으로 멈추기 전에 다른 서버보다 먼저 사용률이 올랐는지 확인합니다.
 
-구성: `high_mean`으로 15분 평균이 평소보다 높게 유지되는 경우를, `max`로 15분 안의 순간 피크를 봅니다. 두 function을 한 job에 두는 예는 공식 문서에도 있습니다([metric functions](https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions)). `max`는 낮은 값도 이상으로 보므로 결과 필터로 낮은 구간을 뺍니다.
+`high_mean`으로 15분 평균이 평소보다 높게 유지되는 경우를, `max`로 15분 안의 순간 피크를 봅니다. 두 function을 한 job에 두는 예는 공식 문서에도 있습니다([metric functions](https://www.elastic.co/docs/reference/machine-learning/ml-metric-functions)). `max`는 낮은 값도 이상으로 보므로 결과 필터로 낮은 구간을 뺍니다.
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-memory-pct
@@ -324,9 +324,9 @@ PUT _ml/anomaly_detectors/mes-host-memory-pct
 
 ### H2. CPU 사용률 `mes-host-cpu-pct`
 
-필요한 이유: Lot 처리, 스케줄러, 리포트 배치는 시간대별 패턴이 뚜렷합니다. "평소 이 시간대보다 높다"를 기준으로 봐야 오탐이 줄어듭니다.
+Lot 처리와 보고서 배치가 겹칠 때는 같은 요일과 시간대에 CPU 사용률이 얼마나 올랐는지 비교하세요.
 
-구성: `system.cpu.total.norm.pct`는 Idle과 IOWait를 뺀 CPU 사용 비율을 코어 수로 정규화한 값입니다([Host metrics](https://www.elastic.co/docs/reference/observability/observability-host-metrics)).
+`system.cpu.total.norm.pct`는 Idle과 IOWait를 뺀 CPU 사용 비율을 코어 수로 정규화한 값입니다([Host metrics](https://www.elastic.co/docs/reference/observability/observability-host-metrics)).
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-cpu-pct
@@ -382,9 +382,9 @@ PUT _ml/anomaly_detectors/mes-host-cpu-pct
 
 ### H3. CPU iowait `mes-host-iowait-pct`
 
-필요한 이유(시나리오 3): MES DB나 파일 기반 I/F 서버는 CPU 사용률보다 iowait가 먼저 오릅니다.
+시나리오 3에서는 DB 서버의 I/O 대기 비율(iowait)이 오른 시각을 Track-in 지연이 시작된 시각과 비교합니다.
 
-구성: Elastic 제공 job `high_mean_cpu_iowait_ecs`와 같은 구조입니다([Metricbeat 제공 job](https://www.elastic.co/docs/reference/machine-learning/ootb-ml-jobs-metricbeat)). % 표시를 위해 코어 수로 정규화된 `system.cpu.iowait.norm.pct`를 씁니다.
+Elastic 제공 job `high_mean_cpu_iowait_ecs`와 같은 구조입니다([Metricbeat 제공 job](https://www.elastic.co/docs/reference/machine-learning/ootb-ml-jobs-metricbeat)). % 표시를 위해 코어 수로 정규화된 `system.cpu.iowait.norm.pct`를 씁니다.
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-iowait-pct
@@ -437,9 +437,9 @@ emit(Math.round(v * 100.0));
 
 ### H4. 디스크 사용률 `mes-host-disk-used-pct`
 
-필요한 이유: 로그 폭주, 덤프 파일, 아카이브 실패로 디스크가 짧은 시간에 차는 상황을 잡습니다.
+로그나 덤프 파일이 갑자기 늘면 어느 마운트 포인트가 먼저 차는지 확인합니다.
 
-구성: Elastic 제공 job `max_disk_utilization_ecs`와 같은 구조에 마운트 포인트 분할을 더했습니다. 서서히 차오르는 추세는 모델이 새로운 정상으로 학습할 수 있으므로, 용량 관리는 고정 임계값 알림이나 forecast와 같이 운영하세요([07장 용량 추세 예측](../07-scenarios/#용량-추세-예측)).
+Elastic 제공 job `max_disk_utilization_ecs`와 같은 구조에 마운트 포인트 분할을 더했습니다. 서서히 차오르는 추세는 모델이 새로운 정상으로 학습할 수 있으므로, 용량 관리는 고정 임계값 알림이나 forecast와 같이 운영하세요([07장 용량 추세 예측](../07-scenarios/#용량-추세-예측)).
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-disk-used-pct
@@ -490,9 +490,9 @@ PUT _ml/anomaly_detectors/mes-host-disk-used-pct
 
 ### H5. 같은 역할 서버 중 다른 장비 `mes-host-peer-outlier`
 
-필요한 이유(시나리오 4): 로드밸런싱된 AP 서버나 같은 사양의 라인 PC 중 한 대만 다르면 설정 차이, 세션 쏠림, 특정 설비 I/F 문제일 가능성이 큽니다. 개별 baseline은 "원래 높은 장비"를 정상으로 학습하는데, 이 job이 그 빈틈을 메웁니다.
+시나리오 4처럼 한 서버만 평소에도 사용률이 높다면 그 서버의 이력만으로는 차이가 드러나지 않습니다. 같은 역할의 서버와 비교한 뒤 설정과 세션 분포를 확인하세요.
 
-구성: population 분석으로 같은 역할 서버들의 전형적인 모습과 비교합니다. 역할당 장비가 10대 이상일 때 씁니다([01장](../01-job-design/#partition-by-over)).
+이 예시에서는 같은 역할의 장비가 10대 이상이면 population 분석을 적용합니다([01장](../01-job-design/#partition-by-over)).
 
 ```json
 PUT _ml/anomaly_detectors/mes-host-peer-outlier
@@ -552,9 +552,9 @@ PUT _ml/anomaly_detectors/mes-host-peer-outlier
 
 ### H6. 수집 단절 `mes-host-telemetry-gap`
 
-필요한 이유(시나리오 1): 공장에서는 "데이터가 안 들어오는 것" 자체가 가장 중요한 신호인 경우가 많습니다. 데이터가 없으면 다른 host job은 아무것도 탐지하지 못합니다.
+시나리오 1에서 CPU 사용률이 평소와 같아도 마지막 측정 시각이 Track-out 중단 전이라면 지금 상태를 알 수 없습니다.
 
-구성: 호스트별 metrics 문서 수의 급감을 `low_count`로 봅니다([count functions](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions)). 폐기한 호스트는 model prune window(기본 30일) 동안 계속 이상으로 나올 수 있어서([create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)), filter list로 뺍니다.
+호스트별 metrics 문서 수의 급감을 `low_count`로 봅니다([count functions](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions)). 폐기한 호스트는 model prune window(기본 30일) 동안 계속 이상으로 나올 수 있어서([create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)), filter list로 뺍니다.
 
 ```json
 PUT _ml/filters/mes_retired_hosts
@@ -607,9 +607,9 @@ POST _ml/filters/mes_retired_hosts/_update
 
 ### L1. W/E 로그 패턴 `mes-log-we-patterns`
 
-필요한 이유(시나리오 2): MES 로그는 시스템이 만든 반복 메시지가 대부분입니다. "같은 오류 패턴이 평소보다 많다"와 "처음 보는 오류 패턴이 나타났다"는 장애 초기 신호로 가장 쓸모 있습니다.
+시나리오 2에서 같은 경고가 수천 번 반복되면 새로 나타난 에러가 묻히기 쉽습니다. 반복 횟수와 드문 패턴을 따로 봅니다.
 
-구성
+
 - 비슷한 메시지를 묶은 category(`mlcategory`)별로 `high_count`(급증)와 `rare`(처음 보거나 드문 패턴)를 봅니다([categorization](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-categories)).
 - Kibana Logs 제공 job처럼 모듈(`event.dataset`)별로 category를 따로 만들고, 분류가 잘 안 되는 모듈은 `stop_on_warn`으로 뺍니다([logs_ui_categories](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/logs_ui_categories/ml), [07장](../07-scenarios/#로그-메시지-패턴-급증)).
 - Lot ID처럼 매번 바뀌는 값은 `categorization_filters`로 지워야 category가 쓸데없이 늘지 않습니다. 정규식은 예시입니다.
@@ -667,9 +667,9 @@ PUT _ml/anomaly_detectors/mes-log-we-patterns
 
 ### L2. 서비스별, 레벨별 로그량 `mes-log-rate-by-level`
 
-필요한 이유: 로그 양 자체가 상태를 알려 줍니다. INFO 급감은 처리 정지, 특정 서비스의 로그 0건은 프로세스 다운, ERROR 비중 증가는 품질 저하의 신호입니다.
+INFO 로그가 끊기면 같은 서비스의 다른 레벨과 H6 수집 기록을 대조하세요. 모든 레벨의 로그가 끊겨도 수집 지연과 프로세스 종료를 구분해야 합니다.
 
-구성: 건수만 필요하므로 composite aggregation으로 미리 집계해 읽습니다([aggregations](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation), [02장](../02-bucket-span-and-data/#sparse-데이터와-aggregation-입력)). W/E 레벨의 급감은 좋은 신호이므로 급감 탐지에서 뺍니다. aggregation 입력 datafeed의 `frequency`는 date_histogram 간격으로 나누어떨어져야 합니다([create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)).
+건수만 필요하므로 composite aggregation으로 미리 집계해 읽습니다([aggregations](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation), [02장](../02-bucket-span-and-data/#sparse-데이터와-aggregation-입력)). 이 설정에서는 W/E 급감을 탐지 대상에서 뺍니다. 오류가 줄었는지는 처리량과 함께 확인하세요. aggregation 입력 datafeed의 `frequency`는 date_histogram 간격으로 나누어떨어져야 합니다([create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)).
 
 ```json
 PUT _ml/filters/mes_warn_error_levels
@@ -786,11 +786,15 @@ PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
 
 ### A2. 핵심 MES 트랜잭션 `mes-apm-key-tx`
 
-필요한 이유(시나리오 1, 3): Track-in, Track-out, Lot Start처럼 생산과 직결된 트랜잭션은 서비스 평균에 묻히면 안 됩니다.
+서비스 평균이 그대로여도 Track-out만 줄 수 있습니다. 시나리오 1과 3에서는 Track-in, Track-out, Lot Start를 따로 봅니다.
 
-구성: Elastic APM 제공 job의 detector 4종(Latency, Throughput, 실패율, 건수 급감)을 트랜잭션 이름 단위로 적용했습니다([apm_transaction](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/apm_transaction/ml), [07장](../07-scenarios/#apm-서비스-핵심-지표-4종)). 원본은 1분 단위로 미리 집계된 APM transaction metrics이고, Latency 단위는 마이크로초입니다. 트랜잭션 종류가 APM Server 한도를 넘으면 초과분이 `_other`로 묶이므로([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)), 핵심 트랜잭션 이름이 그대로 남아 있는지 먼저 확인하세요.
+Elastic APM 제공 job의 detector 4종(Latency, Throughput, 실패율, 건수 급감)을 트랜잭션 이름 단위로 적용했습니다([apm_transaction](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/apm_transaction/ml), [07장](../07-scenarios/#apm-서비스-핵심-지표-4종)). 원본은 1분 단위로 미리 집계된 APM transaction metrics이고, Latency 단위는 마이크로초입니다. 트랜잭션 종류가 APM Server 한도를 넘으면 초과분이 `_other`로 묶이므로([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)), 핵심 트랜잭션 이름이 그대로 남아 있는지 먼저 확인하세요.
 
-실패율이 0%여도 성공한 요청이 한 건도 없을 수 있습니다. 아래 `bucket_script`는 `success`와 `failure`만 분모에 넣습니다. [계산식만 따로 시험할 때](https://github.com/Munsik/engineering-notes/tree/f95f59832597db5931dca9d899a0a9f044f76af4/labs/editorial-103/pipeline-and-outcomes) 2라인 문서 두 건의 ID를 고정했습니다. 둘 다 성공하면 0%였습니다. 둘 다 `unknown`으로 바꾸자 분모는 2에서 0으로 줄었는데도 표시는 그대로 0%였습니다. 성공과 실패를 한 건씩 넣으면 50%, 둘 다 성공으로 되돌리면 0%였습니다. Elasticsearch 9.6.0 노드 두 곳에서 결과가 같았습니다. 두 건 모두 결과가 없다면 실패율을 미확인으로 남기고 원본 기록부터 확인하세요.
+아래 `bucket_script`는 서비스와 트랜잭션 이름별로 매분 실패 건수를 성공과 실패 건수의 합으로 나눠 백분율로 표시합니다. `unknown`과 결과 필드가 없는 문서는 분모에서 빠집니다. 분모가 0이면 스크립트는 0을 반환합니다. 이때 실패율은 계산할 수 없습니다.
+
+[계산식만 따로 시험한 두 회차](https://github.com/Munsik/engineering-notes/tree/f95f59832597db5931dca9d899a0a9f044f76af4/labs/editorial-103/pipeline-and-outcomes)에는 2라인의 합성 문서 두 건을 썼습니다. 두 건 모두 성공하면 0/2로 0%입니다. 같은 ID 두 건을 모두 `unknown`으로 바꾸면 분모가 0인데도 스크립트는 0을 반환했습니다. 성공과 실패가 한 건씩이면 50%, 두 건 모두 성공으로 되돌리면 0%였습니다. Elasticsearch 9.6.0에서 두 번 모두 같았습니다. 정상으로 판정하기 전에 원본에서 성공·실패 건수와 결과 미상 건수를 확인하세요.
+
+분별 실패율을 단순 평균하면 요청이 적은 분도 같은 비중을 갖습니다. [별도 합성 실험](https://github.com/Munsik/engineering-notes/blob/2df7877487338cc697b3b181bab662732e551894/labs/editorial-103/versions-and-rates/compare.py)에서 한 거래 유형의 요청 103건을 Elasticsearch 9.6.0으로 두 번 집계했습니다. 처음 4분은 매분 한 건씩 실패했고 나머지 11분은 매분 아홉 건씩 모두 성공했습니다. 두 번 모두 분별 실패율의 평균은 26.67%(4/15), 전체 요청 중 실패율은 3.88%(4/103)였습니다. 20%를 넘는 쪽은 분별 평균뿐입니다. 요청 기준으로 판단하려면 같은 구간의 총 실패 건수를 결과가 확인된 전체 요청 수로 나누세요. 이 비교에서는 ML 작업을 실행하지 않았습니다.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-key-tx
@@ -886,9 +890,9 @@ PUT _ml/anomaly_detectors/mes-apm-key-tx
 
 ### A3. APM 에러 그룹 `mes-apm-error-groups`
 
-필요한 이유(시나리오 2): 배포나 설비 I/F 변경 직후 나타나는 처음 보는 예외는 장애 직전 신호인 경우가 많습니다.
+시나리오 2에서는 배포 전에도 같은 에러 그룹이 있었는지 확인합니다.
 
-구성: APM 에러는 같은 유형끼리 `error.grouping_key`로 묶입니다([APM errors](https://www.elastic.co/docs/solutions/observability/apm/errors)). `high_count`로 급증을, `rare`로 처음 보는 에러 그룹을 봅니다. `trace.id`를 influencer로 두어, 같은 trace.id가 L1에도 나오면 로그와 에러가 같은 요청에서 나왔다는 걸 알 수 있습니다.
+APM은 에러를 `error.grouping_key`로 묶습니다([APM errors](https://www.elastic.co/docs/solutions/observability/apm/errors)). `high_count`로 급증을, `rare`로 드문 그룹을 찾습니다. L1과 A3에 같은 `trace.id`가 나오면 그 trace에서 실패한 호출과 재시도를 구분하세요.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-error-groups
@@ -939,9 +943,9 @@ PUT _ml/anomaly_detectors/mes-apm-error-groups
 
 ### A4. DB, 외부 I/F 호출 지연 `mes-apm-dependency-latency`
 
-필요한 이유(시나리오 3): MES 지연은 애플리케이션보다 DB나 설비 I/F 같은 하위 의존성에서 시작되는 경우가 많습니다.
+시나리오 3처럼 MES 응답이 늦어지면 DB와 설비 인터페이스 중 어디에서 호출 시간이 늘었는지 비교하세요.
 
-구성: APM은 서비스가 호출하는 대상별 호출 수와 총 응답 시간을 1분 단위로 집계합니다([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)). 이걸로 평균 호출 지연(ms)을 계산해 분석합니다.
+APM은 서비스가 호출하는 대상별 호출 수와 총 응답 시간을 1분 단위로 집계합니다([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)). 이걸로 평균 호출 지연(ms)을 계산해 분석합니다.
 
 ```json
 PUT _ml/anomaly_detectors/mes-apm-dependency-latency
@@ -1012,7 +1016,7 @@ PUT _ml/anomaly_detectors/mes-apm-dependency-latency
 
 ### 여러 영역의 동시 이상: overall score
 
-overall buckets API는 job별 최고 bucket score 중 상위 `top_n`개를 평균 냅니다. `top_n: 2`로 두면 두 개 이상 영역이 동시에 이상할 때만 score가 높아집니다([overall buckets API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets), [06장](../06-operations/#job을-나눴을-때-묶어-보기)). 뒤의 workflow도 이 값을 AI 분석 근거로 씁니다.
+overall buckets API는 job마다 가장 높은 bucket score를 골라 상위 `top_n`개의 평균을 구합니다([overall buckets API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets), [06장](../06-operations/#job을-나눴을-때-묶어-보기)). `top_n: 2`일 때 상위 두 job이 모두 APM일 수 있습니다. 여러 영역에 걸친 장애인지 판단하려면 두 job의 ID와 시간대를 대조하세요.
 
 ```json
 POST _ml/anomaly_detectors/mes-all/results/overall_buckets
@@ -1082,7 +1086,7 @@ FROM traces-apm*
 | LIMIT 20
 ```
 
-L2에서 로그량 이상이 나면 로그를 가장 많이 만든 trace를 찾습니다. 상위 한두 개에 몰려 있으면 특정 요청의 문제이고, 고르게 퍼져 있으면 범위가 넓은 장애로 볼 수 있습니다.
+L2에서 로그량이 급증하면 상위 trace의 재시도 기록을 찾습니다. 한두 trace에 로그가 몰려도 다른 요청의 실패율과 지연을 확인한 뒤에 영향 범위를 정하세요.
 
 ```sql
 FROM logs-mes-*
@@ -1118,7 +1122,7 @@ GET .ml-anomalies-*/_search
 
 ## Alert에서 Workflow로: AI 분석과 사람의 판단
 
-새벽 3시에 alert를 받은 사람이 가장 먼저 알고 싶은 건 세 가지입니다. 지금 라인에 영향이 있는가, 원인 후보는 무엇인가, 내가 지금 무엇을 결정해야 하는가. Elastic Workflows는 이 세 가지를 alert가 사람에게 닿기 전에 준비해 줍니다. Kibana 안에서 YAML로 정의하고, alert rule의 action으로 호출합니다([Workflows](https://www.elastic.co/docs/explore-analyze/workflows)).
+새벽 3시에 당직자를 부를 때는 영향을 받은 라인과 의심되는 요청, 아직 확인하지 못한 사실을 함께 전달하세요. Kibana에서 YAML로 작성한 workflow를 alert rule의 action으로 호출합니다([Workflows](https://www.elastic.co/docs/explore-analyze/workflows)).
 
 ### 전체 흐름
 
@@ -1168,8 +1172,6 @@ sequenceDiagram
 | 7. 사람의 판단 | 당직자가 넷 중 하나를 고르고 메모를 남길 때까지 기다립니다. | `waitForInput` |
 | 8. 후속 조치 | 에스컬레이션, ML calendar 등록, 승인 후 조치를 실행합니다. | `if`, `elasticsearch.request`, `waitForApproval`, `http` |
 | 9. 감사 기록 | 누가 무엇을 결정했는지, AI 분류와 같았는지 Case에 남깁니다. | `cases.addComment` |
-
-이 흐름에서 지키는 원칙이 있습니다.
 
 - AI는 판단을 돕고, 결정은 사람이 합니다. HITL(human-in-the-loop)을 쓸 상황으로 공식 문서가 꼽는 것도 영향이 있는 조치, AI 분류가 애매한 경우, 에스컬레이션 지점입니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
 - AI에는 workflow가 모은 근거만 넘깁니다. 근거가 없으면 "근거 없음"이라고 쓰게 합니다.
@@ -1271,12 +1273,12 @@ steps:
 
 #### 실행 단위와 크기
 
-- rule action은 alert마다 실행하도록 둡니다. 실행 하나가 이상 하나를 다루면 AI 분석, Case, 승인이 1:1로 맞습니다.
+- 새 alert마다 workflow를 한 번 호출합니다. 한 alert에 여러 이상 레코드가 담길 수 있으므로 Case에 어떤 설비와 요청을 조사했는지 적으세요.
 - alert 문서에는 rule 파라미터 같은 `kibana.*` 메타데이터가 많이 들어 있어서 생각보다 큽니다. workflow는 step 출력마다 크기 한도(`max-step-size`)를 두고, 넘으면 그 step이 실패합니다([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)). 그래서 첫 step(`resolve`)에서 필요한 field만 고르고, 이후 step과 AI 프롬프트는 alert 전체가 아니라 이 값만 씁니다. 실행 기록 문서도 작아집니다.
 
 #### 동시 실행
 
-`settings.concurrency`로 같은 key의 동시 실행 수를 제한하고, 넘치면 `queue`(9.5부터), `drop`, `cancel-in-progress` 중 하나로 처리할 수 있습니다([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)). 이 workflow에는 걸지 않았습니다. 사람 응답을 기다리는 실행이 동시 실행 수에 어떻게 계산되는지 공식 문서에 명시되어 있지 않아서, 걸어 두면 대기 중인 판단 때문에 다음 alert가 밀리거나 버려질 수 있기 때문입니다. 중복 실행은 rule의 action 상태(new만)로 막습니다. 같은 job에서 alert가 짧은 간격으로 반복된다면, 사람의 판단이 없는 짧은 workflow를 따로 두고 거기에만 동시 실행 제한을 거는 구성을 검토하세요.
+`settings.concurrency`로 같은 key의 동시 실행 수를 제한하고, 넘치면 `queue`(9.5부터), `drop`, `cancel-in-progress` 중 하나로 처리할 수 있습니다([Workflow settings](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/settings)). 이 workflow에는 걸지 않았습니다. 사람 응답을 기다리는 실행이 동시 실행 수에 어떻게 계산되는지 공식 문서에 명시되어 있지 않아서, 걸어 두면 대기 중인 판단 때문에 다음 alert가 밀리거나 버려질 수 있기 때문입니다. rule에서는 새 alert만 처리합니다. 같은 설비에 새 alert가 반복되면 재시작 요청도 중복될 수 있습니다. 같은 job에서 alert가 짧은 간격으로 반복된다면, 사람의 판단이 없는 짧은 workflow를 따로 두고 거기에만 동시 실행 제한을 거는 구성을 검토하세요.
 
 #### Kibana Task Manager
 
@@ -1555,7 +1557,7 @@ Workflow는 Kibana Task Manager에서 돕니다. 직접 구축한 환경에서 a
 ```
 
 - `cases.*` step의 파라미터는 `case_id`처럼 snake_case입니다([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)). observability Case는 `owner: observability`로 엽니다([RCA 예제](https://www.elastic.co/docs/explore-analyze/workflows/use-cases/observability/root-cause-analysis)).
-- Case 태그에 AI 분류를 넣어 두면, 나중에 사람의 결정과 비교해 AI 분류를 얼마나 믿어도 되는지 집계할 수 있습니다.
+- Case 태그에 AI 분류를 남기고 담당자의 판단과 비교하세요. 사람이 검토하지 않은 Case도 별도로 세세요.
 
 ### 6~9단계: 분기, 사람의 판단, 후속 조치
 
@@ -1736,7 +1738,8 @@ flowchart TD
 - 알리는 기준을 AI 분류로 나눕니다. `planned_or_benign`과 `single_request`는 Case에 기록만 하고 당직자를 깨우지 않습니다. 나머지만 Slack으로 알리고 판단을 기다립니다. `switch.cases`는 map이 아니라 배열입니다([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)).
 - 판단은 `waitForInput`으로 받습니다. 선택지가 넷이고 메모와 종료 시각까지 받아야 해서 JSON Schema 폼이 적합합니다([waitForInput](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input)). 메시지 첫 줄에 결정할 내용을 쓰고, 근거를 메시지 안에 넣고, field는 적게 두라는 공식 가이드를 따랐습니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
 - 응답 경로를 정해 둡니다. Kibana의 workflow 실행 화면, resume API(`POST /api/workflows/executions/{executionId}/resume`), 9.5부터는 Slack 응답 링크(preview)로 받을 수 있습니다. 응답 토큰은 한 번만 쓸 수 있어서, 공유 채널에서 여러 명이 눌러도 첫 응답만 반영됩니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)). 여기서는 판단 요청을 일반 `slack` step으로 알리고, 응답은 실행 화면에서 받습니다.
-- 영향이 큰 조치는 한 번 더 승인받습니다. `line_stop_risk`이고 당직자가 에스컬레이션을 고르면, 설비 I/F 어댑터 재시작을 `waitForApproval`로 다시 묻습니다. 거절해도 step은 성공으로 끝나므로, 실행 step에는 반드시 `if` 조건을 겁니다([waitForApproval](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)).
+- `line_stop_risk`에서 당직자가 에스컬레이션을 선택하면 [waitForApproval](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)이 재시작 승인을 요청합니다. 거절해도 단계는 완료됩니다. `restart_adapter`와 `record_restart`는 모두 `response.approved`가 `true`일 때만 실행합니다.
+- 이 조건만으로는 응답자가 현장 책임자인지, 요청 대상이 승인한 설비인지 확인할 수 없습니다. 예시의 HTTP 본문은 Case ID와 요청자만 보냅니다. 실제 API를 연결하기 전에 승인 권한과 대상 설비를 확인하고, 같은 Case의 요청을 다시 보내도 재시작이 중복되지 않도록 하세요. Case 댓글만으로 재시작 성공을 판단하지 마세요.
 - 승인 링크는 밖으로 보내지 않습니다. 외부 채널은 로그인 없이 누를 수 있는 짧은 수명의 링크를 보내는데, 공식 문서는 영향이 크거나 되돌리기 어려운 조치에는 쓰지 말라고 안내합니다. 그래서 재시작 승인에는 `channels`를 두지 않았습니다. 외부 응답 링크를 아예 끄려면 `kibana.yml`에서 `workflowsManagement.hitlExternalResume.enabled`와 `workflowsExecutionEngine.hitlExternalResume.enabled`를 `false`로 둡니다.
 - calendar 이벤트는 앞으로 올 bucket에만 적용됩니다. 이미 분석된 결과는 소급해서 바뀌지 않으므로([05장](../05-noise-and-exceptions/#calendar와-scheduled-event)), 시작 시각은 지금(`{{ now | date_to_xmlschema }}`, ISO 8601)으로 넣습니다. calendar events API는 epoch millisecond나 ISO 8601 문자열을 받습니다([calendar events API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)).
 
@@ -1864,7 +1867,7 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 }
 ```
 
-9.5.5 lab cluster에서 위 두 요청을 그대로 실행하면 H1은 `29mb`, L1은 `491mb`가 나왔습니다. H1은 설정한 128mb 안에 여유 있게 들어가지만, L1은 bucket당 trace.id 3,000개를 가정하면 설정값 256mb를 넘습니다. trace.id 종류 수는 추정값을 가장 크게 움직이는 입력이므로, 실제 `max_trace_ids`로 다시 추정한 뒤 한도를 정합니다.
+9.5.5 실습 클러스터에서 위 요청으로 추정한 메모리는 H1이 `29mb`, L1이 `491mb`였습니다. H1은 설정값 128mb 이내입니다. L1은 15분 동안 서로 다른 `trace.id`가 3,000개라고 가정하면 설정값 256mb를 넘습니다. 실제 `max_trace_ids`로 다시 추정한 뒤 한도를 정하세요.
 
 ### Job 시작
 
@@ -1944,7 +1947,7 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 
 ## 실측한 구간은 A2 탐지부터 승인 뒤의 분기까지입니다
 
-2026년 12월 18일 ECH 9.6.0(데이터 노드 4대)에서 `mes / TrackIn`의 15분 집계 1,352건을 두 개의 새 job에 각각 넣었습니다. 14일간 건수는 1,500–1,590건이었고, 15일째 첫 구간에 한 번만 장애를 넣었습니다. 뒤에 정상 구간 7개를 더 보냈습니다. 두 job 모두 1,352건을 처리하고 종료했습니다.
+2026년 12월 18일 ECH 9.6.0(데이터 노드 4대)에서 새 job 두 개에 같은 합성 입력을 넣었습니다. 각 job은 `mes / TrackIn`의 15분 집계 1,352개를 처리하고 종료했습니다. 처음 14일간 구간별 건수는 1,500~1,590건입니다. 15일째 첫 구간에 장애를 한 번 넣고 정상 구간 7개를 더 보냈습니다.
 
 | A2 detector | 장애 구간의 모델 예상값 → 관측값 | 조회 시점 record score 1회 / 2회 |
 | --- | --- | --- |
@@ -1953,11 +1956,13 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 | 실패율 | 1.19 → 35% | 94.89 / 94.89 |
 | 15분 건수 | 1,497.98 → 150건 | 94.89 / 94.89 |
 
-두 번 모두 전날 같은 시각의 15분 구간에서 조회한 확정 이상 레코드는 0개였습니다. 그 구간의 합성 입력에는 `TrackIn` 1,530건이 집계돼 있었습니다. 장애 구간에는 `TrackIn` 150건에 이상 레코드가 4개 나왔습니다. 입력 생성기에서 실패율 35%를 건수와 별도로 지정했으므로 실패 건수는 역산할 수 없습니다. `typical`은 모델이 예상한 값입니다. [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records)는 모델이 계산한 확률을 0–100으로 정규화한 값입니다. 높을수록 이례적입니다. 네 점수가 같아도 원인이 네 개라는 뜻은 아닙니다. 이 입력에서 분당 처리량은 건수를 15로 나눈 값입니다. 같은 서비스와 시간대의 경보를 묶고, 장애인데도 점수가 낮다면 집계 간격과 누락된 구간부터 확인하세요.
+2026년 11월 14일 00:00 UTC부터 15분간 합성 입력에는 `TrackIn` 1,530건이 있었고 두 job 모두 확정 이상 레코드를 한 건도 반환하지 않았습니다. 11월 15일 같은 시간에는 150건에 job별로 이상 레코드가 네 개씩 나왔습니다. 입력 생성기가 실패율 35%를 따로 지정했으므로 실패 건수는 알 수 없습니다.
+
+`typical`은 모델 예상값입니다. [record score](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-ml-get-records)는 모델이 계산한 확률을 0~100으로 정규화한 값이며 높을수록 이례적입니다. 이 입력에서 분당 처리량은 15분 건수를 15로 나눈 값입니다. 두 지표가 함께 내려갔다고 장애를 두 건으로 세지 마세요. 같은 서비스와 시간대의 경보를 묶고, 확인된 장애의 점수가 낮다면 집계 간격과 누락 구간부터 확인하세요.
 
 Workflow에는 각 작업의 장애 구간 응답을 두 번씩, 전날 응답을 한 번씩 수동으로 전달했습니다. 실제 사용한 커넥터는 `.anthropic-claude-4.8-opus-chat_completion`입니다. `ai.prompt`에 실패율이 20%를 초과하고 건수가 예상값의 절반 미만이면 `line_stop_risk`로 분류하라고 지정했습니다. [승인 단계](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)는 [resume API](https://www.elastic.co/docs/api/kibana/operation/operation-post-workflows-executions-executionid-resume)로 응답했습니다.
 
-| 입력과 응답 | AI 단계 소요 시간(ms) 1회 / 2회 | 승인 대기 진입 | 모의 조치 실행 |
+| 입력과 응답 | AI 단계 소요 시간(ms) 1회 / 2회 | 승인 대기 진입 | 모의 조치 표시 |
 | --- | --- | --- | --- |
 | 장애, 승인 | 1,817 / 1,619 | 2/2 | 2/2 |
 | 장애, 거절 | 1,615 / 1,549 | 2/2 | 0/2 |
@@ -1965,7 +1970,7 @@ Workflow에는 각 작업의 장애 구간 응답을 두 번씩, 전날 응답�
 
 거절 두 건 모두 `gate` 단계는 `completed`였지만 `response.approved`는 `false`였고 `marker`가 없었습니다. 승인 두 건에는 `marker.output.simulated`가 `true`로 남았습니다. 실습 README에는 여섯 실행이 모두 완료됐다고 적혀 있습니다. 공개한 JSON은 단계별 기록이므로 전체 실행 상태를 독립적으로 확인할 수는 없습니다.
 
-거절 뒤 모의 조치가 실행된 비율은 0/2입니다. 승인 대기 단계에 들어가지 않은 전날 두 건은 분모에서 뺐습니다. 거절이 한 건도 없으면 비율을 계산할 수 없습니다. 거절 뒤 한 번이라도 조치가 실행되면 자동 조치를 중지하고 응답 경로와 `approved : true` 조건을 확인하세요. AI 시간은 승인 대기를 제외한 해당 단계의 `executionTimeMs`입니다.
+거절 뒤 모의 조치 표시가 남은 실행은 거절 두 건 중 0건입니다. 승인 두 건과 승인 대기 단계에 들어가지 않은 전날 두 건은 분모에서 제외했습니다. 거절이 없으면 이 비율을 계산할 수 없습니다. 거절 뒤 표시가 하나라도 남으면 자동 조치를 중지하고 응답 경로와 `approved : true` 조건을 확인하세요. 표의 시간은 AI 단계의 `executionTimeMs`로 승인 대기 시간을 제외합니다.
 
 미리 집계한 입력과 짧은 분류 지시를 썼습니다. 장애 한 종류를 반복한 결과로 분류 정확도를 추정할 수 없습니다. 실제 공장의 APM 원본, 당직자, 설비 API가 없어 1분 집계 변환, alert 연결, Case·Slack, 현장 대응 시간과 재시작은 검증 범위에서 뺐습니다. 승인 뒤에는 `data.set`으로 표시만 남겼습니다.
 
@@ -1983,17 +1988,17 @@ Workflow에는 각 작업의 장애 구간 응답을 두 번씩, 전날 응답�
 2. **workflow 단독**: workflow 편집기의 Test 실행이나 Test workflow API로 각 step의 입력과 출력을 확인합니다. Slack connector는 테스트 채널을 가리키게 합니다.
 3. **rule과 연결**: 테스트 space에서 같은 job group을 대상으로 severity를 낮춘 rule을 만들어 실제 alert로 workflow를 돌려 봅니다. 실행 화면에서 `resolve` step의 출력이 비어 있지 않은지부터 봅니다.
 4. **사람의 판단**: 당직자가 실제로 링크를 받아 응답하는 데 걸리는 시간을 측정하고, timeout을 정합니다.
-5. **AI 분류 신뢰도**: 몇 주 동안 Case에 남은 "AI 분류와 비교" 기록을 모아 일치율을 봅니다. 일치율이 낮은 분류는 알림 기준에서 빼지 않습니다.
+5. 몇 주간 AI 분류별로 당직자가 독립적으로 검토한 Case 중 같은 분류를 선택한 건수와 비율을 기록합니다. 검토가 없으면 비율을 계산하지 않습니다. 알림을 생략한 Case도 표본으로 검토하고, 일치율이 낮거나 확인되지 않은 분류는 계속 알리세요.
 
 ### 적용 순서
 
 | 단계 | 적용 | 이유 |
 | --- | --- | --- |
-| 1 | H6, A1, H1, H2, A3 | 설정이 단순하고 효과가 바로 보입니다. |
+| 1 | H6, A1, H1, H2, A3 | 수집 공백과 서비스·호스트 상태부터 확인합니다. |
 | 2 | L2, L1, A4 | 로그 field 정합성을 확인한 뒤 적용합니다. |
 | 3 | L3, A2, H3, H4, H5, custom URL | 핵심 메시지, 트랜잭션, 서버 역할 같은 업무 정보가 필요합니다. |
 | 4 | rule과 workflow(기록과 분류까지) | Slack 알림 없이 AI 분류를 Case에만 쌓으며 사람의 판단과 비교합니다. |
-| 5 | Slack 알림, `waitForInput`, calendar 연동, `workflows.failed` 알림 | 분류가 믿을 만해진 뒤 사람을 부르는 단계를 켭니다. |
+| 5 | Slack 알림, `waitForInput`, calendar 연동, `workflows.failed` 알림 | 당직자 응답과 실패 알림을 확인합니다. 일부 라인만 정비할 때는 공통 calendar 자동 등록을 끄세요. |
 | 6 | `waitForApproval`을 건 조치 | 마지막에 켭니다. 조치 대상 API의 멱등성과 롤백 방법을 먼저 정합니다. |
 
 ## 정리
@@ -2001,11 +2006,13 @@ Workflow에는 각 작업의 장애 구간 응답을 두 번씩, 전날 응답�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**Track-out이 끊겨도 현장 책임자의 명시적 승인 전까지 설비 인터페이스 재시작 요청을 보류하세요.**
+**Track-out 기록이 끊겨도 라인을 자동으로 멈추지 마세요. 설비 인터페이스 재시작 요청은 현장 책임자가 명시적으로 승인할 때까지 보류하세요.**
 
-자동화 범위는 현장 책임자가 정합니다. 증거는 자동으로 모으고, 야간 당직자는 같은 시간대의 제조 실행 시스템(MES) 원장과 APM, 호스트 수집 기록을 대조하세요. 원장에 실적이 계속 쌓이면 수집 경로부터 조사합니다. 이상 점수가 높아도 라인을 자동으로 멈추지 마세요.
+당직자는 현장 책임자와 자동화 범위를 미리 정하세요. 같은 15분 동안의 제조 실행 시스템(MES) 원장, 설비별 수신 로그, APM과 호스트 수집 기록을 대조하세요. 원장에 실적이 계속 쌓이면 수집 경로부터 조사합니다. 현장에서 인터페이스 장애를 확인한 뒤 재시작 대상과 복구 절차를 검토하세요.
 
-현장에서 인터페이스 장애를 확인했다면 재시작 대상과 복구 절차를 검토하세요. 실습에서 승인 단계가 완료된 네 건 중 두 건은 거절이었습니다. 실행별 승인 응답과 조치 요청을 대조하고, 거절 뒤 요청이 한 건이라도 나갔다면 자동 조치를 중지하세요. 요청 뒤에는 실제 재시작 결과와 생산 실적이 다시 들어온 시각을 따로 확인하세요.
+실습에서 완료된 승인 단계 네 건 중 두 건은 거절이었습니다. 실행별로 승인자와 `response.approved`를 조치 API의 요청 기록과 대조하세요. 응답이 없으면 재요청을 보류하고, 거절 뒤 한 건이라도 요청이 나갔다면 자동 조치를 중지하세요.
+
+실습에서는 승인 뒤 모의 표시만 남겼습니다. 현장에서는 설비 로그에서 재시작 결과를, MES 원장에서 새 생산 실적이 다시 들어온 시각을 각각 확인하세요.
 
 </aside>
 
