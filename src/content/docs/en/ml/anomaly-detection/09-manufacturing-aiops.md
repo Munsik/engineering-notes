@@ -1,7 +1,7 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: 4859da97e744fd22dc54b3b8d9f6dd91c304ffa7
+translatedFrom: d8f94bce5ac27580ef19081c47d5b10d9c5d28d6
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -1566,7 +1566,7 @@ flowchart TD
   D -->|single_request| B2["Informational Slack message<br/>no on-call page"]
   D -->|"service_degradation<br/>line_stop_risk<br/>needs_review"| N["Slack decision request<br/>with link to the run"]
   N --> WI["waitForInput<br/>timeout 4h"]
-  WI -->|no response| F["step fails<br/>reported via workflows.failed"]
+  WI -->|step timeout| F["Handle workflows.failed<br/>if the run ends in failed"]
   WI --> REC["Record decision in the Case"]
   REC --> X{"decision"}
   X -->|monitor| M["Record only"]
@@ -1733,11 +1733,12 @@ flowchart TD
               comment: "Judged to be planned downtime, so an event was added to ML calendar `{{ consts.calendar_id }}` until {{ steps.review.output.response.maintenance_until }}."
 ```
 
-- Who gets notified depends on the AI classification. `planned_or_benign` and `single_request` are only recorded in the Case and nobody is woken up. Only the rest go to Slack and wait for a decision. `switch.cases` is an array, not a map ([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)).
+- For `planned_or_benign`, the workflow adds a Case comment. For `single_request`, it sends an informational Slack message. Neither branch waits for a reply. For the remaining categories, the workflow requests a decision in Slack and waits for a response in Kibana. `switch.cases` is an array, not a map ([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)).
 - The decision is collected with `waitForInput`. There are four options plus a note and an end time, so a JSON Schema form fits ([waitForInput](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input)). It follows the official guidance: state what needs deciding in the first line of the message, put the evidence in the message, and keep the fields few ([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
 - Decide where responses come from. Responses can come from the workflow run screen in Kibana, the resume API (`POST /api/workflows/executions/{executionId}/resume`), and from 9.5, Slack response links (preview). Response tokens are single-use, so even if several people click in a shared channel, only the first response counts ([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)). Here, the decision request goes out as a regular `slack` step, and the response is collected on the run screen.
 - When the operator escalates a `line_stop_risk` alert, [waitForApproval](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval) asks for restart approval. A rejection also completes the step. Both `restart_adapter` and `record_restart` run only if `response.approved` is `true`.
-- That condition alone cannot verify the supervisor’s authority or identify the approved device. The sample HTTP body sends only the Case ID and requester. Before connecting a live API, verify who can approve the restart and which device the API targets. Make sure retrying a request for the same Case cannot restart the device twice. A Case comment alone cannot confirm success.
+- The HTTP request sets `requested_by` to the person who responded to the approval step (`respondedBy`). The only other field in the body is the Case ID. The condition still passes if the supervisor approves a device on line 2 and the API selects one on line 1. Before connecting a live operations API, have it verify the responder’s authority and match the target to the device approved for that run. Reject the request if either check is inconclusive. The example omits these checks.
+- If the HTTP response never arrives after approval, the API may already have processed the request. Check the API’s receipt log and the equipment log before retrying. A Case can cover several actions. Assign each approved action a unique request ID and have the API return the existing result for a repeated ID.
 - Approval links stay inside Kibana. External channels send short-lived links that can be clicked without signing in, and the official documentation advises against using them for high-impact or hard-to-reverse actions. So the restart approval has no `channels`. To turn off external response links entirely, set `workflowsManagement.hitlExternalResume.enabled` and `workflowsExecutionEngine.hitlExternalResume.enabled` to `false` in `kibana.yml`.
 - Calendar events apply only to future buckets. Results already analyzed do not change retroactively ([article 05](../05-noise-and-exceptions/#calendars-and-scheduled-events)), so the start time is now (`{{ now | date_to_xmlschema }}`, ISO 8601). The calendar events API accepts epoch milliseconds or ISO 8601 strings ([calendar events API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)).
 
@@ -1751,6 +1752,7 @@ stateDiagram-v2
   running --> WAITING_FOR_INPUT: waitForInput or waitForApproval
   WAITING_FOR_INPUT --> running: response (run screen, resume API, Slack link)
   WAITING_FOR_INPUT --> failed: step timeout passed
+  WAITING_FOR_INPUT --> timed_out: settings.timeout passed
   running --> timed_out: settings.timeout passed
   running --> completed
   completed --> [*]
@@ -1758,7 +1760,9 @@ stateDiagram-v2
   timed_out --> [*]
 ```
 
-So that failed runs are not missed, add one more short workflow that uses the `workflows.failed` trigger and notifies the on-call channel. The trigger fires when a run ends in the `failed` state and runs with the same privileges as the failed workflow ([Event-driven triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/event-driven-triggers)). A run that exceeds `settings.timeout` ends as `timed_out`, not `failed`, so this trigger does not catch it. That is why the overall timeout is set comfortably above the sum of the step timeouts: without a response, the step timeout makes the run `failed` first ([Anatomy of a workflow](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/anatomy)). The privilege rules are described in [Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization).
+Use the `workflows.failed` [event-driven trigger](https://www.elastic.co/docs/explore-analyze/workflows/triggers/event-driven-triggers) to notify the on-call channel. The trigger fires only when a run ends in `failed`. The eight-hour limit includes time spent outside the two wait steps. If only 30 minutes remain when the approval request appears, the overall deadline comes before the end of the one-hour approval window. Check separately for runs with a [terminal status](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/anatomy) of `timed_out`.
+
+The notification workflow below has no service account, so it inherits the failed workflow’s privileges. If your deployment supports service accounts and you assign one to the notification workflow, check that account’s [execution privileges](https://www.elastic.co/docs/explore-analyze/workflows/authorization).
 
 ```yaml
 # Notify the on-call channel when mfg-anomaly-triage ends in the failed state.
@@ -1935,8 +1939,8 @@ Custom rules, groups, custom URLs, model plot and results retention can be chang
 | Runs start several minutes late | Kibana Task Manager is saturated (on self-managed clusters with many rules and tasks) | Task Manager health API, [Task Manager troubleshooting](https://www.elastic.co/docs/troubleshoot/kibana/task-manager) |
 | The first step fails on the output size limit | Many alerts received at once, or the whole alert document copied | Run the action per alert, and extract only the needed fields in the first step. Adjust `settings.max-step-size` if needed |
 | AI classification is always `needs_review` | AI connector errors or timeouts, or no model specified | Check the error on the `triage` step in the run screen. Check the connector ID and the model in Feature Settings |
-| The on-call operator never saw the decision request | `waitForInput` does not send notifications by itself | Check that the Slack message includes the run screen link and that the Slack connector works |
-| The workflow fails without a response | The wait step timeout passed | This is intended. Get notified through the `workflows.failed` workflow, and match the timeout to the shift schedule |
+| The on-call operator missed the decision request | This example assigns no external channel to `waitForInput` | Check the separate Slack step’s delivery result and link to the run |
+| No one responded during the wait | The step or the entire run may have timed out | If the run ended, distinguish `failed` from `timed_out` and check which deadline came first |
 | Adding the calendar event fails | No `manage_ml` privilege, or a malformed end time | Check the response values in the run screen. The end time must be ISO 8601 with a time zone, like `2026-12-06T20:00:00+09:00` |
 | The workflow runs several times for the same anomaly | ongoing is enabled in the action status | Keep only new in the Action frequency status |
 | An action ran without approval | The action step is missing its `if` condition. A rejection also ends the step successfully | Check that every action step has `if: "steps.<approval step>.output.response.approved : true"` |
@@ -2002,11 +2006,11 @@ A [separate audit of approval records](https://github.com/Munsik/engineering-not
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Never let this workflow stop the line automatically when Track-out reports disappear. Wait for the plant supervisor’s explicit approval before requesting an equipment interface restart.**
+**Never let this workflow stop the line automatically when Track-out reports disappear.** The plant supervisor decides in advance which actions the team may automate. In this design, hold any equipment interface restart until the supervisor explicitly approves it for the specific device.
 
-Agree with the plant supervisor in advance on what to automate. As the on-call operator, compare the manufacturing execution system (MES) ledger, equipment receiver logs, APM data and host collection records for the same 15 minutes. If the ledger still shows new completions, investigate collection first. Once plant staff confirm an interface fault, review the restart target and recovery procedure.
+As the on-call operator, first check the manufacturing execution system (MES) ledger for new completions in the same 15 minutes. If production records continued, trace the gap through equipment receiver logs, APM data and host collection records. If the ledger is also empty, ask plant staff whether production continued. Once they confirm an interface fault, review the restart target and recovery procedure.
 
-In the lab, two of four completed approval steps were rejections. For each run, match the responder and `response.approved` to the operations API request log. Hold retries if the response is missing. Suspend automated actions if even one request followed a rejection.
+In the lab, two of four completed approval steps were rejections. For each run, match the responder, `response.approved` and the approved device to the operations API request log. Send a request only after approval. Suspend automated actions if even one request followed a rejection. If the API never replies after approval, hold retries until you know whether it processed the request.
 
 The lab wrote only a simulation marker after approval. In production, check the equipment log for the restart result and the MES ledger for the time fresh completions resumed.
 
