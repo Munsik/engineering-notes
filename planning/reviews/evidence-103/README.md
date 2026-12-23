@@ -1,5 +1,16 @@
 # 103편 한영 원고 심사 기록
 
+**병합 보류 · 2026-12-23** [검색 03](batch-search-review.md)과 [이상 탐지 05](batch-scoped-review.md)의 기획상 사실 목록 C08을 대조했다. [공통 검토표](matrix.tsv) 103편 중 41편의 미결 321→319건, 확인 4,089건, 비해당 1,154건이다. [인계 14편](handoff-7f1a678.md)은 012bf2b까지 반영 14편, 부분 반영·보류·대기 각 0편이다. 이 중 미결 100건도 포함한다. [직전 PR 본문](pr100-history-438d283.md)
+
+[추가 검토표](project-v1.tsv)에서 이상 탐지 05의 V08만 새로 확인했다. 등록 41편 중 일부 확인 39편, 전부 미확인 2편으로 확인 209→210건, 미확인 242→241건이다. 보안 36편을 포함한 미등록 62편은 별도다. 최종 승인 0편이다.
+
+- 검색 03 최종 [한국어](https://github.com/Munsik/engineering-notes/commit/85f15f5bb1579ef1e156bcd4b1f49ac6927b3682)와 [영어](https://github.com/Munsik/engineering-notes/commit/1128371d5c016325279ee1bbe55f43ccb02ec974), 이상 탐지 05 최종 [한국어](https://github.com/Munsik/engineering-notes/commit/2630de8127157f945399d38b3e7d88e3f8140f89)와 [영어](https://github.com/Munsik/engineering-notes/commit/679c3177cd0e11d826b3aa6dd8997492ecaa8813). 각 영어의 번역 기준은 해당 한국어 커밋이다.
+- 한국 시각 13:30:51 시작, 13:32:19 예약. 이전 미통합 초안을 438d283에 대조했다. 검색 재검토 13:32:34~13:35:18, 이상 탐지 13:32:40~13:35:29, 병렬 구간 13:32:40~13:35:18. [새 격리 실행](../../../labs/editorial-103/index-and-filter/README.ko.md)은 13:34:06~13:35:22 두 노드 순차 실행으로 회차마다 28개 호출을 기록했다. 동일 ID의 문서가 바뀌었고 공유 목록은 기준 작업의 예외 범위까지 바꿨다. 과거 측정의 재집계와 분리한다.
+- 13:37:54~13:41:16에 모델 시험을 직렬로 실행했다. [문단 문항](section-questions.tsv)의 새 12개 응답은 기대와 일치했다. [입력 재구성](../../../labs/editorial-103/index-and-filter/verify_excerpts.py)은 최종 원고에서 링크를 걷어 낸 발췌문과 질문의 해시를 보존 응답에 대조한다. [실행 조건](../../../labs/access/review/read.py)은 gemma4:31b, seed 93, temperature 0이다. 실제 독자 시험은 미확인이고 두 편 모두 C26 미결이다.
+- 중간본에서 실험 링크의 커밋 참조와 검색 소제목의 문장 부호를 수정했다. 중간 빌드는 중단했다. 최종본의 공통 검사·화면과 CI 결과는 [PR #100](https://github.com/Munsik/engineering-notes/pull/100)에 구분한다.
+
+## 438d283 당시 검토
+
 **병합 보류 · 2026-12-23** [수집 08](batch-fleetcheck-review.md)과 [탐지 03](batch-detection-review.md)의 기획상 사실 목록 C08과 언어별 문체 V08을 대조했다. [공통 표](matrix.tsv)는 103편 중 41편에 미결 323→321건, 확인 4,087건, 비해당 1,154건이다. [인계 14편](handoff-7f1a678.md)은 012bf2b까지 반영 14편, 부분 반영·보류·대기 각 0편이며 이 중 공통 미결 100건도 포함한다. [직전 PR 본문](pr100-history-e2c89ed.md)
 
 [추가 표](project-v1.tsv)는 등록 41편에서 확인 207→209건, 미확인 244→242건이다. 일부 확인 39편과 전부 미확인 2편이다. 보안 36편 포함 미등록 62편은 별도로 남는다. 최종 승인 0편이다.
