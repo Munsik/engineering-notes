@@ -1568,7 +1568,7 @@ flowchart TD
   D -->|single_request| B2["Slack 정보 알림<br/>당직자 호출 없음"]
   D -->|"service_degradation<br/>line_stop_risk<br/>needs_review"| N["Slack 판단 요청<br/>실행 화면 링크 포함"]
   N --> WI["waitForInput<br/>timeout 4h"]
-  WI -->|응답 없음| F["step 실패<br/>workflows.failed로 알림"]
+  WI -->|단계 기한 만료| F["실행이 failed로 끝나면<br/>workflows.failed 처리"]
   WI --> REC["Case에 결정 기록"]
   REC --> X{"decision"}
   X -->|monitor| M["기록만"]
@@ -1735,11 +1735,12 @@ flowchart TD
               comment: "계획 정지로 판단되어 ML calendar `{{ consts.calendar_id }}`에 {{ steps.review.output.response.maintenance_until }}까지 이벤트를 등록했습니다."
 ```
 
-- 알리는 기준을 AI 분류로 나눕니다. `planned_or_benign`과 `single_request`는 Case에 기록만 하고 당직자를 깨우지 않습니다. 나머지만 Slack으로 알리고 판단을 기다립니다. `switch.cases`는 map이 아니라 배열입니다([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)).
+- `planned_or_benign`이면 Case에 메모를 남깁니다. `single_request`이면 Slack에 정보 알림을 보내고, 두 경우 모두 당직자의 응답을 기다리지 않습니다. 나머지 분류에서는 Slack으로 판단을 요청하고 실행 화면에서 응답을 기다립니다. `switch.cases`는 map이 아니라 배열입니다([cheat sheet](https://www.elastic.co/docs/explore-analyze/workflows/reference/cheat-sheet)).
 - 판단은 `waitForInput`으로 받습니다. 선택지가 넷이고 메모와 종료 시각까지 받아야 해서 JSON Schema 폼이 적합합니다([waitForInput](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-input)). 메시지 첫 줄에 결정할 내용을 쓰고, 근거를 메시지 안에 넣고, field는 적게 두라는 공식 가이드를 따랐습니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)).
 - 응답 경로를 정해 둡니다. Kibana의 workflow 실행 화면, resume API(`POST /api/workflows/executions/{executionId}/resume`), 9.5부터는 Slack 응답 링크(preview)로 받을 수 있습니다. 응답 토큰은 한 번만 쓸 수 있어서, 공유 채널에서 여러 명이 눌러도 첫 응답만 반영됩니다([Human-in-the-loop](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/human-in-the-loop)). 여기서는 판단 요청을 일반 `slack` step으로 알리고, 응답은 실행 화면에서 받습니다.
 - `line_stop_risk`에서 당직자가 에스컬레이션을 선택하면 [waitForApproval](https://www.elastic.co/docs/explore-analyze/workflows/steps/wait-for-approval)이 재시작 승인을 요청합니다. 거절해도 단계는 완료됩니다. `restart_adapter`와 `record_restart`는 모두 `response.approved`가 `true`일 때만 실행합니다.
-- 이 조건만으로는 응답자가 현장 책임자인지, 요청 대상이 승인한 설비인지 확인할 수 없습니다. 예시의 HTTP 본문은 Case ID와 요청자만 보냅니다. 실제 API를 연결하기 전에 승인 권한과 대상 설비를 확인하고, 같은 Case의 요청을 다시 보내도 재시작이 중복되지 않도록 하세요. Case 댓글만으로 재시작 성공을 판단하지 마세요.
+- HTTP 본문의 `requested_by`에는 승인 단계의 응답자(`respondedBy`)가 들어갑니다. 본문에 있는 다른 값은 Case ID뿐입니다. 현장 책임자가 2라인 설비를 승인했는데 API가 1라인 설비를 선택해도 위 조건은 참입니다. 실제로 연결하려면 조치 API에서 응답자의 승인 권한과 해당 실행에서 승인한 설비를 대조하고, 둘 중 하나라도 확인할 수 없으면 요청을 거부하도록 하세요. 이 검사는 예시 코드에 없습니다.
+- 승인 뒤 HTTP 응답을 받지 못했다면 요청은 이미 처리됐을 수 있습니다. 같은 조치를 다시 보내기 전에 API 접수 기록과 설비 로그를 확인하세요. 한 Case에 여러 조치가 있을 수 있으므로 승인한 조치마다 고유한 요청 ID를 발급하고, 같은 ID가 다시 오면 기존 처리 결과를 반환하도록 설계하세요.
 - 승인 링크는 밖으로 보내지 않습니다. 외부 채널은 로그인 없이 누를 수 있는 짧은 수명의 링크를 보내는데, 공식 문서는 영향이 크거나 되돌리기 어려운 조치에는 쓰지 말라고 안내합니다. 그래서 재시작 승인에는 `channels`를 두지 않았습니다. 외부 응답 링크를 아예 끄려면 `kibana.yml`에서 `workflowsManagement.hitlExternalResume.enabled`와 `workflowsExecutionEngine.hitlExternalResume.enabled`를 `false`로 둡니다.
 - calendar 이벤트는 앞으로 올 bucket에만 적용됩니다. 이미 분석된 결과는 소급해서 바뀌지 않으므로([05장](../05-noise-and-exceptions/#calendar와-scheduled-event)), 시작 시각은 지금(`{{ now | date_to_xmlschema }}`, ISO 8601)으로 넣습니다. calendar events API는 epoch millisecond나 ISO 8601 문자열을 받습니다([calendar events API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)).
 
@@ -1753,6 +1754,7 @@ stateDiagram-v2
   running --> WAITING_FOR_INPUT: waitForInput 또는 waitForApproval
   WAITING_FOR_INPUT --> running: 응답 (실행 화면, resume API, Slack 링크)
   WAITING_FOR_INPUT --> failed: step timeout 경과
+  WAITING_FOR_INPUT --> timed_out: settings.timeout 경과
   running --> timed_out: settings.timeout 경과
   running --> completed
   completed --> [*]
@@ -1760,7 +1762,9 @@ stateDiagram-v2
   timed_out --> [*]
 ```
 
-실패한 실행을 놓치지 않으려면 `workflows.failed` trigger를 쓰는 짧은 workflow를 하나 더 두고, 당직 채널로 알리게 합니다. 이 trigger는 실행이 `failed` 상태로 끝났을 때 발화하고, 실패한 workflow와 같은 권한으로 돕니다([Event-driven triggers](https://www.elastic.co/docs/explore-analyze/workflows/triggers/event-driven-triggers)). `settings.timeout`을 넘긴 실행은 `failed`가 아니라 `timed_out`으로 끝나므로 이 trigger로는 잡히지 않습니다. 그래서 전체 timeout은 step timeout들의 합보다 넉넉하게 두어, 응답이 없으면 step timeout으로 먼저 `failed`가 되게 했습니다([Anatomy of a workflow](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/anatomy)). 권한 기준은 [Workflow authorization](https://www.elastic.co/docs/explore-analyze/workflows/authorization)에 정리되어 있습니다.
+당직 채널로 실패를 알리려면 [이벤트 기반 트리거](https://www.elastic.co/docs/explore-analyze/workflows/triggers/event-driven-triggers) 중 `workflows.failed`를 사용하세요. 실행이 `failed`로 끝나야 알림용 워크플로가 시작됩니다. 전체 제한 8시간에는 두 대기 단계 외의 처리 시간도 들어갑니다. 예를 들어 승인 요청을 띄웠을 때 30분만 남았다면 승인 대기 한도인 1시간보다 전체 기한이 먼저 옵니다. [실행 상태](https://www.elastic.co/docs/explore-analyze/workflows/authoring-techniques/anatomy)가 `timed_out`인 건은 따로 조회하세요.
+
+아래 알림용 워크플로는 서비스 계정을 지정하지 않아 실패한 워크플로의 권한을 이어받습니다. 서비스 계정을 지원하는 환경에서 알림용 워크플로에 계정을 지정했다면 그 계정의 [실행 권한](https://www.elastic.co/docs/explore-analyze/workflows/authorization)을 확인하세요.
 
 ```yaml
 # mfg-anomaly-triage가 failed 상태로 끝나면 당직 채널로 알립니다.
@@ -1939,8 +1943,8 @@ custom rule, group, custom URL, model plot, 결과 보관 기간은 운영 중�
 | 실행 시작이 몇 분씩 늦다 | Kibana Task Manager 포화(직접 구축 환경에서 rule과 task가 많을 때) | Task Manager health API, [Task Manager 문제 해결](https://www.elastic.co/docs/troubleshoot/kibana/task-manager) |
 | 첫 step이 출력 크기 한도로 실패한다 | 많은 alert를 한 번에 받았거나 alert 문서를 통째로 복사 | action을 alert마다 실행으로, 첫 step에서 필요한 field만 추출. 필요하면 `settings.max-step-size` 조정 |
 | AI 분류가 항상 `needs_review` | AI connector 오류나 timeout, 모델 미지정 | 실행 화면에서 `triage` step의 오류 확인. connector ID와 Feature Settings의 모델 확인 |
-| 당직자가 판단 요청을 못 봤다 | `waitForInput`은 스스로 알림을 보내지 않음 | Slack 메시지에 실행 화면 링크가 있는지, Slack connector가 동작하는지 확인 |
-| 응답 없이 workflow가 실패한다 | wait step timeout 경과 | 의도된 동작입니다. `workflows.failed` workflow로 알림을 받고, timeout을 교대 주기에 맞춤 |
+| 당직자가 판단 요청을 못 봤다 | 이 예시는 `waitForInput`에 외부 알림 채널을 지정하지 않음 | 별도 Slack 단계의 전송 결과와 실행 화면 링크를 확인 |
+| 대기 중 응답을 받지 못했다 | 단계 또는 전체 실행 기한이 지남 | 실행이 끝났다면 `failed`와 `timed_out`을 구분하고 어느 기한이 먼저 지났는지 확인 |
 | calendar 등록이 실패한다 | `manage_ml` 권한 없음, 종료 시각 형식 오류 | 실행 화면에서 응답 값 확인. 종료 시각은 `2026-12-06T20:00:00+09:00`처럼 시간대를 포함한 ISO 8601 |
 | 같은 이상으로 workflow가 여러 번 돈다 | action 상태에 ongoing이 켜져 있음 | Action frequency의 상태를 new만 남김 |
 | 승인 없이 조치가 실행됐다 | 조치 step에 `if` 조건 누락. 거절도 step 성공으로 끝남 | 조치 step마다 `if: "steps.<승인 step>.output.response.approved : true"` 확인 |
@@ -2006,11 +2010,11 @@ Workflow에는 각 작업의 장애 구간 응답을 두 번씩, 전날 응답�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**Track-out 기록이 끊겨도 라인을 자동으로 멈추지 마세요. 설비 인터페이스 재시작 요청은 현장 책임자가 명시적으로 승인할 때까지 보류하세요.**
+**Track-out 기록이 끊겨도 라인을 자동으로 멈추지 마세요.** 현장 책임자가 자동화할 조치의 범위를 미리 정합니다. 이 설계에서 설비 인터페이스 재시작은 그 책임자가 대상 설비를 명시해 승인할 때까지 보류합니다.
 
-당직자는 현장 책임자와 자동화 범위를 미리 정하세요. 같은 15분 동안의 제조 실행 시스템(MES) 원장, 설비별 수신 로그, APM과 호스트 수집 기록을 대조하세요. 원장에 실적이 계속 쌓이면 수집 경로부터 조사합니다. 현장에서 인터페이스 장애를 확인한 뒤 재시작 대상과 복구 절차를 검토하세요.
+당직자는 먼저 제조 실행 시스템(MES) 원장에서 같은 15분 동안 새 생산 실적이 들어왔는지 확인하세요. 실적이 이어졌다면 설비별 수신 로그와 APM, 호스트 수집 기록에서 누락 지점을 찾습니다. 원장도 비었다면 현장에 생산 상태를 확인하세요. 인터페이스 장애가 확인되면 재시작 대상과 복구 절차를 검토합니다.
 
-실습에서 완료된 승인 단계 네 건 중 두 건은 거절이었습니다. 실행별로 승인자와 `response.approved`를 조치 API의 요청 기록과 대조하세요. 응답이 없으면 재요청을 보류하고, 거절 뒤 한 건이라도 요청이 나갔다면 자동 조치를 중지하세요.
+실습에서 완료된 승인 단계 네 건 중 두 건은 거절이었습니다. 실행별로 응답자와 `response.approved`, 승인 대상을 조치 API의 요청 기록과 대조하세요. 승인이 없으면 요청을 보내지 말고, 거절 뒤 요청이 한 건이라도 나갔다면 자동 조치를 중지하세요. 승인 뒤 API 응답이 없으면 처리 여부를 확인할 때까지 재시도를 보류하세요.
 
 실습에서는 승인 뒤 모의 표시만 남겼습니다. 현장에서는 설비 로그에서 재시작 결과를, MES 원장에서 새 생산 실적이 다시 들어온 시각을 각각 확인하세요.
 
