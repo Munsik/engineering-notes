@@ -1,7 +1,7 @@
 ---
 title: "Kibana alert suppression and what happens after maintenance"
 description: "Choose between acknowledging one alert and snoozing a series. Check which services a maintenance window covers and who receives the first notification afterward."
-translatedFrom: 96d0b0240f91711b342c8bedcde1108bf5c9d663
+translatedFrom: 8a03949b6106c454681a351bd1ed8b0aa5adb82b
 sidebar:
   label: 03. Pausing notifications
   order: 3
@@ -299,11 +299,11 @@ For the two V2 windows the preceding evaluations were 5.12 and 5.05 seconds befo
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**An alert that stays open through maintenance can notify you again on the first evaluation afterward. If the policy calls for a notification, confirm receipt before you close out the work.**
+**Run a separate test for alerts that start during maintenance and stay open afterward. Keep the maintenance task open if a notification due on the first evaluation hasn’t arrived.**
 
-In Universal Alerting, acknowledge the current alert to stop just its repeat notifications. Set a timed group snooze only if repeat incidents can wait.
+In Universal Alerting, the first evaluation after maintenance ended at 09:33 sent an active notification for `theta`. No active notification went out for `zeta`, which recovered during maintenance. As the on-call engineer, compare the policy and execution history with the receipts. Assign an owner to follow up on any missing delivery. Close the task once you confirm receipt.
 
-On ECH a new alert at 11:43 stayed silent under a group snooze. In a separate test, `theta` remained active when maintenance ended at 09:33 and triggered a notification on the first evaluation. On the Alerts page, match the current alert ID to its acknowledgment history. Check whether a snooze still applies to the group under that rule or to the action policy. An earlier acknowledgment doesn’t tell you who owns the new alert. If the ID is missing, flag the alert as unverified at handoff. If a notification was due under the policy on the first evaluation after maintenance and its receipt is missing, assign an owner and leave the check open until that alert’s receipt is confirmed.
+To stop repeat notifications for just the current alert, check its ID on the Alerts page and acknowledge that alert. An earlier acknowledgment doesn’t tell you who owns a new alert. If the ID is missing, flag the alert as unverified at handoff. On ECH a group snooze silenced a new alert at 11:43. Set a timed group snooze only if repeat incidents can wait. Check for any remaining snooze on that group under the same rule and on the action policy.
 
 </aside>
 
