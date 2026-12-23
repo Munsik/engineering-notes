@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
+translatedFrom: 511bc5e600613e5f4d5ce1da24c8e38d8c803a1e
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -90,6 +90,10 @@ FROM logs-lab.syslog-*
 In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/530cff0decb4badb746a2f68e50df0e0f8773959/labs/editorial-103/missing-keys-and-ratings), we expected IDs 1 through 3 and indexed three documents. Two had IDs 1 and 3. The third had no sequence number. The first `STATS` puts documents without a sequence number in a group of their own. The second [`COUNT(*)`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/count) counts that group too, so `missing = 0` even though ID 2 is unverified.
 
 First use [`WHERE labels.seq IS NULL`](https://www.elastic.co/docs/reference/query-languages/esql/commands/where) to find documents without a sequence number in the same run. For the count, insert `WHERE labels.seq IS NOT NULL` before the first `STATS`. In both runs on Elasticsearch 9.6.0 Trial, adding the filter changed `missing` from 0 to 1. Check the original message for its sequence number before reporting coverage or resending ID 2.
+
+Check for documents with more than one sequence number, too. Suppose you sent IDs 1 and 2. One stored document has `[1, 2]` and the other has no ID. If you exclude the document without an ID and [group by sequence number](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by), the first document counts once in each group. You have two documents in storage and one match per ID, but you still can’t tell whether the two events were stored separately.
+
+Before filtering by sequence range, use `WHERE labels.seq IS NULL OR MV_COUNT(labels.seq) > 1` within the same run to find both documents. [`MV_COUNT`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/mv-functions/mv_count) counts the values in the field for each document. Compare the extracted IDs with the original messages and rerun the count. If your pipeline deliberately batches events into a single document, reconcile the individual events instead.
 
 In [two recorded runs on a single 9.6.0 trial node](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation), the test omitted 5,001–5,300 from 1–20,000 and indexed 12,001–12,050 twice. Both runs stored 19,750 documents with 19,700 distinct IDs, 50 repeated IDs and 300 missing IDs. `duplicated` counts IDs that repeat. Three copies of one ID add one to this count and two to the excess copy count.
 
@@ -197,7 +201,7 @@ Use a stable `_id` from the first write. For a regular log data stream, this ass
 
 - Use the [Filebeat deduplication guidance](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication) and [Agent fingerprint options](https://www.elastic.co/docs/reference/fleet/fingerprint-processor) to write the hash to `@metadata._id`. [Agent processors](https://www.elastic.co/docs/reference/fleet/agent-processors) run before Logstash and ingest pipelines. Check that all three fields already exist and remain stable on retries.
 - If `beat.stats.libbeat.output.events.duplicates` rises, check the source IDs and output destination. Record duplicates reported by the collector separately from extra copies still in storage.
-- If Agent creates the fingerprint and sends through Logstash, put `document_id => "%{[@metadata][_id]}"` in the Logstash Elasticsearch output so that value becomes the document ID. The official Logstash output example also passes `document_id` only when `[@metadata][_id]` exists ([Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), [03](../03-no-gap-ingest/#pattern-1-agent-to-several-logstash-nodes)). On paths through Kafka, the `_id` is set again in an Elasticsearch ingest pipeline ([03](../03-no-gap-ingest/#back-end-consuming-agents)).
+- If Agent creates the fingerprint and sends through Logstash, put `document_id => "%{[@metadata][_id]}"` in the Logstash Elasticsearch output so that value becomes the document ID. The official Logstash output example also passes `document_id` only when `[@metadata][_id]` exists ([Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), [03](../03-no-gap-ingest/#pattern-1-agent-to-several-logstash-nodes)). In the [Kafka example in 03](../03-no-gap-ingest/#back-end-consuming-agents), the ingest pipeline [copies](https://www.elastic.co/docs/reference/ingest-processor/set-processor) `@metadata._id` to `_id` only if the message contains that value. Check the actual Kafka message first.
 - To generate the ID in Logstash, set `concatenate_sources => true` on the [fingerprint filter](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-fingerprint) to include all three fields. Choose one of the two configurations below. Do not assume they produce identical hashes. If a data stream [create operation](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) conflicts, the [Logstash Elasticsearch output](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch) logs a warning and drops the item with status 409 without retrying.
 
 ```yaml
@@ -228,7 +232,7 @@ output {
 Costs and caveats:
 
 - Setting `_id` yourself slows indexing, because Elasticsearch has to check whether the ID already exists. The official documentation also recommends auto-generated IDs where possible ([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
-- If the fingerprint fields are identical, legitimately different events are merged into one. For logs where the same message appears several times in the same second, include a distinguishing value such as the source's sequence number or file offset.
+- Different events with identical fingerprint inputs get the same ID. With the same write index and routing, a second `create` can fail with a conflict. For logs where the same message appears several times in the same second, include a distinguishing value such as the source's sequence number or file offset.
 - A [time series data stream (TSDS)](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds) rejects custom `_id` values. Matching dimensions and `@timestamp` produce a 409 conflict ([Data design 07](../../data/07-time-series/#duplicates-and-document-ids)).
 - A regular [data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams) sends new documents to the current write index. After rollover, a new backing index can accept the same `_id`. Search both generations if a retry crosses rollover. The replay test did not measure rollover behavior or throughput cost.
 
@@ -354,13 +358,13 @@ In a [separate 9.6.0 trial test](https://github.com/Munsik/engineering-notes/tre
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Even when the sent and stored counts match, check for gaps and duplicates by sequence number.**
+**Check for gaps and duplicates by sequence number before closing the reporting period, even when the sent and stored counts match.**
 
-The synthetic test stored 10 documents with only 8 distinct IDs. Two extra copies of one event masked two missing events.
+In the synthetic test, three of the 10 stored documents shared a sequence number. The two extra copies masked two missing IDs.
 
-If each event should produce one document, check the stored count for each successful send at the cutoff. Match IDs within the same source and run. Zero copies mean the event may be missing. Two or more mean duplicates. If the list of successful sends or the query results are incomplete, defer both the coverage report and the replay decision.
+If each event should produce one document, first verify that each document has exactly one sequence number. As the ingest operator, count the documents for each successful send from the same source and run. Zero matches indicate a possible gap. Two or more indicate duplicates. Defer both the coverage report and the replay decision if the send log or query results are incomplete or the IDs are ambiguous.
 
-For any apparent gap, check the original message and replay history before deciding whether to resend it. After replay, verify that every ID on the list is present and record how you handled the extra copies.
+Check apparent gaps again at the cutoff. Remove late arrivals from the replay list and check the original messages and replay history before resending anything. After replay, verify that every successfully sent ID is present and record how you handled the extra copies.
 
 </aside>
 

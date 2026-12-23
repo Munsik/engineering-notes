@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: cb450f5c614e22cd20bd45c8fc540ecadb5f07c5
+translatedFrom: 511bc5e600613e5f4d5ce1da24c8e38d8c803a1e
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
@@ -164,7 +164,9 @@ On host `x`, disk `a` reported 10 and disk `b` reported 25 at the same timestamp
 
 With only the host as a dimension, the responses were 201, 409, 409. Only the 10 from `a` was stored. On a fresh stream with `device` as a second dimension, the responses were 201, 201, 409. We found 10 for `a` and 25 for `b`. In the first stream, both the first reading from another disk and the retry caused conflicts.
 
-Both environments returned the same item statuses and stored values. Missing readings in the original stream still need recovery.
+Each stream produced the same item statuses and stored values in both runs. Writing both readings to the new stream left the original stream with just one reading.
+
+Several attempts on the replay list can refer to a single missing reading. In this example the original stream is missing just the 25 from `b`. If only the 25 from `b` had been stored, the count would be the same but the missing reading would be the 10 from `a`. If the device and timestamp match but the value differs, first check whether the producer issued a correction.
 
 [Inputs and responses](https://github.com/Munsik/engineering-notes/tree/229c76ac9cc0e83ec75ea5fe7003db6050172921/labs/editorial-103/series-and-filters) · [Key takeaway](#key-takeaway)
 
@@ -173,11 +175,11 @@ Both environments returned the same item statuses and stored values. Missing rea
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Keep an item that returned 409 on the replay list until you confirm it was a retry of the same event and the value is already stored.**
+**Decide whether to replay a write that returned 409 only after comparing the source and stored readings.** In a TSDS, a second create request still conflicts if only the measured value changes. The dimensions and timestamp determine the document ID.
 
-In a TSDS, identical dimensions and timestamps produce the same document ID even when the measured values differ. With only the host as a dimension, Elasticsearch stored 10 for disk `a` but rejected disk `b`’s first reading of 25 at the same timestamp with a 409.
+With only the host as a dimension, Elasticsearch stored 10 for disk `a`. Disk `b` reported 25 at the same time. Its first write and its retry both returned 409. Those two conflicts represent one missing reading.
 
-If you manage the collector, match the device, timestamp and value in the producer’s records to each write response and stored document. Without those records, leave the cause of the conflict open. If two devices shared a series, check that both readings appear in a new stream that includes the device ID as a dimension.
+If you manage the collector, match the device, timestamp and value in the producer’s records to each item response and stored document. Drop a confirmed retry from the list if its value is already stored. Without the source records, hold the item for review before discarding or resending it. If two disks shared a series, check the write window of a new stream that includes the device as a dimension. After recovery, verify that each disk has exactly one correct reading.
 
 </aside>
 
