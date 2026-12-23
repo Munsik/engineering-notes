@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Compare 12 Kibana anomaly detection configurations. Match source averages to final records before adopting a rule that can hide 16% iowait."
-translatedFrom: 67a919e1329493fa60bb9a56b129022f27925348
+translatedFrom: 5996aba9ffcb01f0307a039faf3c0ec4549f123b
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -274,7 +274,7 @@ If the goal is to see symptoms together on one screen, group the detectors. If f
 
 ## Replaying the twelve designs on one timeline
 
-Each of two runs on local 9.6.0 Trial analyzed 504 hours of synthetic data in hourly buckets. The runner closed 16 fresh jobs per run and excluded interim results from the last 24 hours. The tables show the highest [`record_score`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) for hour 492, from 12:00 up to but excluding 13:00 UTC on December 3, 2026. Higher scores on this normalized 0–100 scale indicate more unusual records. Later data can change the score. Both runs agreed to two decimal places.
+Each of two runs on local 9.6.0 Trial analyzed 504 hours of synthetic data in hourly buckets. The runner closed 16 fresh jobs per run and excluded interim results from the last 24 hours. The tables show the highest [`record_score`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) for hour 492, from 12:00 up to but excluding 13:00 UTC on 2026-12-03. Higher scores on this normalized 0–100 scale indicate more unusual records. Later data can change the score. Both runs agreed to two decimal places.
 
 | 01 | 02 | 03 | 04 | 05 | 06 |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -303,6 +303,19 @@ The prebuilt job in 06 uses 10-minute buckets. A separate synthetic test recorde
 In the mild profile, the other three hours were 486, 487 and 493. At hour 486 the same host reached 0.18 and scored 98.18. If 0.16 warrants investigation, can you count the loss of the 0.18 result as one fewer false positive? The saved summary sets `score` to zero even when there is no record. In both runs of the mild profile, the job with the rule had `records.count` of zero for the entire final 24 hours. [Key takeaway](#key-takeaway)
 
 In 08, the mild and strong profiles each added one off-hours login. Neither run returned a record, with or without regional peers. One user and 21 days of history cannot isolate the cause. Results for the prebuilt 15-minute job, notification receipt and detection rates remain unverified.
+
+<details>
+<summary>Read the four stored scores for hour 492</summary>
+
+Each cell lists the baseline for 06, the exception for 06, regional peers for 08 and the user alone for 08. Every `0.00` here is a placeholder for a missing record. Check the record list before interpreting the summary.
+
+| Profile | Run 1 | Run 2 |
+| --- | --- | --- |
+| Normal | 0.03 · 0.00 · 0.00 · 0.00 | 0.03 · 0.00 · 0.00 · 0.00 |
+| Mild | 88.24 · 0.00 · 0.00 · 0.00 | 88.24 · 0.00 · 0.00 · 0.00 |
+| Strong | 92.07 · 98.21 · 0.00 · 0.00 | 92.07 · 98.21 · 0.00 · 0.00 |
+
+</details>
 
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [anomaly1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly1.json) · [anomaly2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/anomaly2.json)
 
