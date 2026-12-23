@@ -1,7 +1,7 @@
 ---
 title: "Tracing UDP syslog drops and tuning receive buffers"
 description: "UDP gives the sender no delivery confirmation. Compare sender counts, kernel drops and Elastic Agent input metrics over the same interval to locate loss."
-translatedFrom: c6a2f870f670717728cf9b3b50e84f3d3493769c
+translatedFrom: 71ef97005a849c5808bbe9b311be8239b10852fa
 sidebar:
   label: 04. UDP syslog
   order: 4
@@ -44,7 +44,7 @@ flowchart LR
 | Where | What overflows | How to see it |
 | --- | --- | --- |
 | ① Network | Buffers on devices along the path, link bandwidth | Network device statistics. Not visible from the receiving server |
-| ② Kernel socket receive buffer | The buffer fills before the application reads it | `Udp: RcvbufErrors` in `/proc/net/snmp`, receive buffer errors in `netstat -su` |
+| ② Kernel socket receive buffer | The buffer fills before the application reads it | [`/proc/net/snmp`](https://codebrowser.dev/linux/linux/net/ipv4/proc.c.html#165) (IPv4), [`/proc/net/snmp6`](https://codebrowser.dev/linux/linux/net/ipv6/proc.c.html#106) (IPv6) |
 | ③ UDP input read | The input drains the buffer more slowly than data arrives | Agent UDP input metrics `receive_queue_length`, `system_packet_drops` |
 | ④ Output delay | Elasticsearch or Logstash is slow, so the memory queue fills. The input cannot drain the buffer and ② overflows | Agent pipeline queue usage, output errors |
 
@@ -56,11 +56,11 @@ If drops increase after a processing change, check ④. [Filebeat has read and p
 
 ```bash
 # Cumulative values. Read twice a few minutes apart and compare
-grep -A1 '^Udp:' /proc/net/snmp
-netstat -su | grep -i -E 'receive buffer errors|packet receive errors'
+grep '^Udp:' /proc/net/snmp
+grep '^Udp6RcvbufErrors' /proc/net/snmp6
 ```
 
-`RcvbufErrors` includes UDP traffic across the network namespace. Check the [socket counters for the listening port](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/controlled/kernel.py) before attributing drops to a particular receiver.
+Run these commands in the receiver’s network namespace. The first command shows `RcvbufErrors` for IPv4. It can stay flat while the receiver drops IPv6 packets. For IPv6, check the change in `Udp6RcvbufErrors` over the same interval. Each counter covers all UDP sockets for its IP version. Check the [socket counters for the listening port](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/controlled/kernel.py) before attributing drops to a particular receiver.
 
 ### Agent UDP input metrics
 
@@ -188,7 +188,7 @@ If a device supports two syslog targets, send the same logs to two receivers. If
 ## Measuring it yourself
 
 1. Send syslog with sequence numbers from a sender at a fixed rate. You can use the script in [`labs/ingest/_sender/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/_sender).
-2. Record `RcvbufErrors` and the Agent's `system_packet_drops` before and after sending.
+2. Before and after sending, record `RcvbufErrors` for IPv4 or `Udp6RcvbufErrors` for IPv6 along with the Agent's `system_packet_drops`. Mark unavailable readings as unknown.
 3. Aggregate the sequence numbers in Elasticsearch to find the missing ranges ([05](../05-count-reconciliation/#finding-loss-with-sequence-numbers)).
 4. Raise the rate step by step to find where drops start, then vary the buffer size and the number of receivers one at a time. Repeat each test at least twice with the same input.
 5. At the same rate, restart a receiving Agent to see the difference between direct reception and going through a relay.
