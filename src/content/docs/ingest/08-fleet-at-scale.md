@@ -1,6 +1,6 @@
 ---
 title: "Fleet에서 대규모 Elastic Agent 정책 배포와 업그레이드"
-description: "정책과 Agent 버전 변경을 소규모 그룹에 먼저 적용합니다. 상태와 수집량을 확인한 뒤 적용 대상을 늘리고 Fleet Server 장애 시 연결도 점검합니다."
+description: "Fleet 정책이나 버전을 바꾼 뒤 카나리별 송신 순번과 실제 수집한 Agent ID를 대조해 다음 그룹의 배포 여부를 결정합니다."
 related:
   - ingest/03-no-gap-ingest
   - change/07-cluster-config
@@ -10,11 +10,11 @@ sidebar:
   order: 8
 ---
 
-새 정책을 받은 Agent가 Fleet에서 정상으로 표시됩니다. 그런데 그 호스트의 최신 로그 시각은 그대로입니다. 다음 그룹까지 배포하기 전에 관리 연결과 실제 데이터 전송을 따로 확인해야 합니다.
+컨테이너를 교체한 뒤 Fleet에 같은 호스트가 두 번 보입니다. 두 항목 모두 `online`이고 새 로그도 빠짐없이 검색됩니다. 다음 그룹을 배포하기 전에 전환 후 로그를 어느 Agent가 수집했는지 확인하세요.
 
 :::note[기준]
-- Fleet, Fleet Server, Elastic Agent 9.x 기준입니다. self-managed Fleet Server를 중심으로 썼습니다. 공식 문서는 2026년 12월 22일에 다시 확인했습니다.
-- 정책별 자동 업그레이드는 Stack 9.1에서 정식 출시됐습니다. [직접 설치형](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 `Automatic agent binary upgrades`는 Enterprise 항목입니다. Fleet 관리 Agent의 [수동 롤백](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)은 9.3에서 정식 출시됐으며, 구독과 이전 설치 파일 보존 여부를 따로 확인해야 합니다.
+- Fleet, Fleet Server, Elastic Agent 9.x 기준입니다. self-managed Fleet Server를 중심으로 썼습니다. 공식 문서는 2026년 12월 23일에 다시 확인했습니다.
+- 정책별 자동 업그레이드는 Stack 9.1에서 정식 출시됐습니다. [직접 설치형](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 `Automatic agent binary upgrades`와 통합 정책 재사용은 Enterprise에 표시됩니다. 업그레이드 예약과 정책별 출력 할당은 직접 설치형에서 Platinum과 Enterprise, Hosted에서 Gold와 Platinum, Enterprise에 표시됩니다. 직접 설치형 Platinum은 기존 고객용입니다. Fleet 관리 Agent의 [수동 롤백](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)은 9.3에서 정식 출시됐으며, 구독과 이전 설치 파일 보존 여부를 따로 확인해야 합니다.
 
 [정책 조회 시험 환경](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation)
 :::
@@ -25,7 +25,7 @@ sidebar:
 
 - Agent는 Fleet Server에 HTTP long-polling으로 check-in합니다. 기본 설정에서는 전달할 변경이나 작업이 없으면 5분 뒤 다시 요청합니다. 이 간격은 조정할 수 있습니다([Agent health status](https://www.elastic.co/docs/reference/fleet/agent-health-status)).
 - 정책을 바꾸면 새 revision이 만들어지고, 그 정책의 Agent는 다음 check-in 응답으로 새 revision을 받습니다. 연결이 끊긴 Agent까지 동시에 반영됐다고 볼 수 없습니다.
-- `Offline`에서 `Inactive`로 바뀌는 시간은 inactivity timeout으로 조정합니다(같은 문서).
+- [Fleet의 상태 표시](https://www.elastic.co/docs/reference/fleet/monitor-elastic-agent)에서 `Healthy`는 등록과 check-in을 마쳤고 정책 업데이트나 바이너리 자동 업그레이드를 진행 중이지 않다는 뜻입니다. 설치된 버전이 오래됐어도 이 상태가 표시될 수 있습니다. `Unhealthy`이면 입력에 필요한 권한이 빠졌는지 등 오류나 기능 저하의 원인을 확인하세요. [Fleet Server](https://www.elastic.co/docs/reference/fleet/fleet-server-scalability)는 check-in이 5분간 없으면 `Offline`으로 판정합니다. long-poll 대기 시간을 늘려도 이 기준은 그대로입니다. inactivity timeout은 `Offline`에서 `Inactive`로 바뀌는 시간을 정합니다.
 
 ## 정책 설계
 
@@ -46,8 +46,8 @@ Agent 하나에 정책 하나를 할당합니다. [같은 component를 쓰는 �
 
 1. 시험 환경에서 변경을 검증하고, 운영과 같은 입력·출력·모니터링 조건으로 소수 Agent의 카나리 정책을 만듭니다.
 2. [여러 Agent 정책이 공유하는 통합 정책](https://www.elastic.co/docs/reference/fleet/agent-policy)과 출력을 확인합니다. 공유 설정을 수정하면 운영에도 영향을 줄 수 있습니다. 변경 대상을 분리할 수 없다면 운영에서 시험하지 마세요. 정책별 출력 할당과 통합 정책 재사용은 구독 조건을 확인하세요.
-3. 카나리의 Agent ID, 목표 revision과 버전을 기록합니다. 변경 후 Fleet에서 카나리의 반영을 확인합니다. 대조군의 revision까지 바뀌면 확대를 보류하고 할당 목록을 봅니다.
-4. 새 이벤트를 찾고 송신이 끝난 구간의 [송신·저장 순번](../05-count-reconciliation/)을 대조합니다. 누락과 중복이 없고 대조군이 그대로면 다음 정책으로 넘어갑니다. 송신 목록을 모르면 보류하고 [흐름 dashboard](../06-flow-dashboard/)에서 입력과 출력이 갈라진 시점을 확인합니다.
+3. 카나리와 변경하지 않을 대조군의 Agent ID, 정책 ID, revision, 버전을 기록합니다. 재등록한다면 이전 ID와 새 ID를 연결해 둡니다. 변경 후 카나리가 목표 정책과 버전을 받았는지, 대조군이 그대로인지 확인합니다.
+4. 전환 후 새 로그를 쓰고, 쓰기가 끝난 구간의 [송신·저장 순번](../05-count-reconciliation/)과 수집한 Agent를 대조합니다. 송신 목록이 없다면 배포를 보류하고 발신 측에 요청하세요. 새 로그가 없다면 [흐름 dashboard](../06-flow-dashboard/)에서 입력과 출력이 갈라진 시점을 찾습니다.
 
 Agent 바이너리의 자동 업그레이드 비율은 일반 정책 수정의 적용 범위를 제한하지 않습니다.
 
@@ -59,7 +59,7 @@ Agent 바이너리의 자동 업그레이드 비율은 일반 정책 수정의 �
 
 | 방법 | 동작 | 근거 |
 | --- | --- | --- |
-| 즉시 | 선택한 Agent가 바로 업그레이드. 10대 넘는 batch에는 쓰지 말라고 안내 | [Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) |
+| 즉시 | 선택한 Agent의 업그레이드를 바로 시작합니다. 한 번에 10대를 넘기면 이 방식은 권장하지 않습니다. | [Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) |
 | 유지 보수 시간대 | 지정한 시간에 걸쳐 고르게 나눠 진행 | 같은 문서 |
 | 정책별 자동 업그레이드의 배포 기간 | 업그레이드 대상이 10대 이상이면 자동 적용. 10분과 `대수 x 0.03`초 중 큰 값 | 같은 문서 |
 | 정책 단위 자동 업그레이드(9.1 GA) | 활성 Agent 기준으로 대상 버전과 비율(%)을 지정. 신규 할당 시 대상 수 재조정. 자동 작업의 기본 실행 간격은 30분 | 같은 문서. 구독 등급 조건 |
@@ -73,11 +73,13 @@ Agent 바이너리의 자동 업그레이드 비율은 일반 정책 수정의 �
 
 화면에서는 Agent 3대를 9.5.7로 올리고 배포 기간을 2시간으로 정했습니다. 이 설정만 보고 세 대가 모두 2시간 안에 업그레이드를 마쳤다고 판단할 수는 없습니다. 배포가 끝나면 처음 선택한 Agent ID별로 실제 버전과 새 이벤트를 확인하세요.
 
-권장 순서입니다.
+[Kibana v9 일괄 업그레이드 API](https://www.elastic.co/docs/api/kibana/v9/operation/operation-post-fleet-agents-bulk-upgrade)의 `POST /api/fleet/agents/bulk_upgrade`에는 `agents`와 `version`이 필요합니다. 호출에는 `fleet-agents-all` 권한과 `kbn-xsrf` 헤더가 필요합니다. 배포 전에 대상 ID 목록을 보관하세요. `rollout_duration_seconds`를 지정하면 최솟값은 600초입니다. `batchSize`는 별도 옵션입니다. 응답의 `actionId`나 `count`로 각 Agent의 설치 완료를 확인할 수는 없습니다.
+
+### 업그레이드 순서
 
 1. [설치 방식과 버전 제약](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)을 확인하세요. DEB·RPM은 패키지를, 컨테이너는 이미지를 교체합니다. Fleet에서 새 마이너 버전으로 올릴 때는 호환성을 확인하고 Fleet Server를 먼저 올립니다. 같은 마이너 안에서는 Agent 패치가 더 높아도 됩니다.
 2. 카나리를 먼저 올리고 관찰합니다. 예를 들어 하루 동안 정상 수집을 확인한 뒤 정책별 자동 업그레이드 비율을 10%, 50%, 100%로 늘립니다. 이 기능이 없으면 정책별로 유지 보수 시간대를 나눕니다. 특정 시작 시각을 예약하려면 별도 구독 조건을 확인하세요.
-3. 문제가 생기면 확대를 중단합니다. Fleet 수동 롤백은 직전 버전과 현재 버전이 모두 9.3.0 이상이고 구독과 설치 방식이 지원되며 업그레이드 후 7일 이내에 직전 설치 파일이 남아 있어야 합니다. 카나리부터 롤백하고 재수집에 따른 중복도 확인하세요.
+3. 문제가 생기면 확대를 중단합니다. Fleet에서 수동으로 롤백하려면 직전 버전과 현재 버전이 모두 9.3.0 이상이어야 합니다. DEB·RPM은 지원하지 않습니다. 구독과 직전 설치 파일을 확인하고 업그레이드 후 7일 안에 롤백하세요. 여러 대를 선택하면 롤백 메뉴가 보여도 일부는 실패할 수 있습니다. 카나리부터 되돌리고 각 Agent의 버전과 재수집에 따른 중복을 확인하세요.
 
 [알려진 문제](https://www.elastic.co/docs/release-notes/fleet-server/known-issues)도 확인하세요. Fleet Server 9.5.5(실험 버전)와 9.4.8에서는 재시작 후 check-in에 성공해도 정책 전달이 멈출 수 있습니다. `Updating`이 계속되면 `Waiting for initial configuration and composable variables` 메시지와 실제 revision을 확인하세요. Fleet 9.4.6과 9.5.3에서는 원격 Elasticsearch를 모니터링 출력으로 쓸 때 Agent가 반복해서 재시작할 수 있어 카나리에도 같은 모니터링 조건이 필요합니다.
 
@@ -85,7 +87,7 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 
 ## 카나리 한 대로 확인한 정책 반영과 버전 교체
 
-2026년 12월 18일 Rancher Desktop(arm64, 2 vCPU, 5.79 GiB, 평가판)에서 Elasticsearch·Kibana 9.6.0, Fleet Server 9.5.5, Agent 9.5.4 두 대를 구동했습니다. 한 대는 파일을 읽는 카나리, 한 대는 별도 정책을 쓰는 대조군입니다. 먼저 카나리의 자체 로그 수집을 켜고 대조군에도 적용한 뒤 같은 순서로 껐습니다. 이 과정을 두 번 반복했습니다.
+2026년 12월 18일 Rancher Desktop(arm64, 2 vCPU, 5.79 GiB, 평가판)에서 Elasticsearch·Kibana 9.6.0, Fleet Server 9.5.5, Agent 9.5.4 두 대를 구동했습니다. 한 대는 파일을 읽는 카나리, 한 대는 별도 정책을 쓰는 대조군입니다. 먼저 카나리의 자체 로그 수집을 켜고 대조군에도 적용한 뒤 같은 순서로 껐습니다. 이렇게 켰다가 끄는 과정을 총 두 차례 진행했습니다.
 
 | 정책 변경 | 카나리(초) 1회 / 2회 | 대조군(초) 1회 / 2회 |
 | --- | --- | --- |
@@ -98,7 +100,27 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 
 ### 교체 시 재등록 결과
 
-[컨테이너 Agent](https://www.elastic.co/docs/reference/fleet/elastic-agent-container)의 `upgradeable`은 두 대 모두 `false`였습니다. Fleet의 업그레이드 명령과 롤백 대신 카나리 이미지 태그를 바꿨습니다. 상태 볼륨을 보존해도 새 등록 토큰과 `FLEET_ENROLL=1`을 다시 넘기면 두 번 모두 같은 호스트명으로 이전 버전과 새 버전 두 항목이 동시에 `online`으로 보였습니다. 첫 시험에서만 재등록 중에 입력을 계속했습니다. 두 시험에서 목록만 비교했고 이전 항목이 사라지는 시간은 재지 않았습니다. 호스트명만 보고 어느 쪽이 현재 수집 중인지 판단하지 마세요.
+[컨테이너 Agent](https://www.elastic.co/docs/reference/fleet/elastic-agent-container) 두 대 모두 `upgradeable: false`여서 카나리 이미지를 교체했습니다. 재등록 시험 두 번 모두 Fleet 목록에 9.5.4와 9.5.5가 함께 `online`으로 표시됐고 revision도 6으로 같았습니다. 두 번째 시험의 [조회 코드](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation/reenroll.py)는 호스트명이 `canary`인 항목을 골랐습니다. 보관한 목록에는 Agent ID가 없습니다. 두 Agent가 동시에 파일을 읽었는지, 이전 항목이 언제 사라졌는지는 알 수 없습니다.
+
+상태 볼륨을 남겨 둔 채 새 등록 토큰과 `FLEET_ENROLL=1`을 다시 넘겼습니다. 첫 시험에서는 계속 로그를 썼습니다. [시험 기록](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation/README.md)에 따르면 9.5.5의 로그가 검색됐는데도 목록 순서로 항목을 골라 기다리던 절차는 145초 만에 시간 초과로 끝났습니다. 두 번째 재등록은 아래 이미지 교체 시험에서 쓰기를 마친 뒤에 진행했습니다. 이때 버전별 집계에 잡힌 9.5.4의 600건과 9.5.5의 444건은 앞서 쓴 로그입니다. 두 시험에서 비교할 수 있는 것은 재등록 직후의 목록입니다.
+
+### 전환 후 새 로그를 수집한 Agent
+
+[Kibana에서 Agent별로](https://www.elastic.co/docs/api/kibana/v9/operation/operation-get-fleet-agents-agentid) `GET /api/fleet/agents/{agentId}`를 호출해 `item`의 `id`, `policy_id`, `policy_revision`, `status`, `last_checkin`을 기록하고 Fleet에서 버전도 확인하세요. 문서의 [`agent.id`](https://www.elastic.co/docs/reference/ecs/ecs-agent)는 Beat의 ID일 수도 있습니다. 한 대씩 시험 로그를 보내 저장 문서의 어느 필드가 Fleet의 등록 ID와 일치하는지 먼저 확인하세요.
+
+다음은 합성 예시입니다. 호스트 h의 파일 f에 전환 후 새 실행 r의 1번과 2번을 한 번씩 씁니다. 새 등록 `new`만 이 실행을 맡습니다. 이전 로그의 재전송은 따로 셉니다. 카나리의 정책과 revision, 버전은 목표와 일치하고 대조군은 그대로입니다. 같은 마감 시각에 두 순번이 각각 한 번씩 검색됩니다. 1번은 `new`가 수집했습니다.
+
+| 2번의 수집자 | 새 등록으로 확인한 건수 | 다음 그룹 배포 |
+| --- | --- | --- |
+| 새 등록 `new` | 2/2 | 진행 |
+| 이전 등록 `old` | 1/2 | 보류하고 두 등록의 입력 할당 확인 |
+| 기록 없음 | 1/2 | 수집자 미확인으로 보류하고 ID가 어느 단계에서 빠졌는지 조사 |
+
+처음부터 `new`로 검색 범위를 좁히면 표의 마지막 두 경우 모두 2번이 안 보입니다. 실행·호스트·파일로 먼저 찾고 각 순번의 수집자를 확인하세요. 이미 저장된 2번을 재전송하면 중복될 수 있습니다. 문제를 해결한 뒤 새 실행의 기록으로 [배포 여부를 결정하세요](#key-takeaway).
+
+[수집자별 합성 예시와 검산 결과](https://github.com/Munsik/engineering-notes/tree/7bba83b5bd66e134b9e69ea1db56a3d220d5fb2b/labs/editorial-103/collector-and-alert)
+
+### 등록을 유지한 이미지 교체
 
 기존 등록 상태만 재사용한 본 실험에서는 합성 로그 파일에 약 0.1초마다 256바이트짜리 한 줄을 썼습니다. 검색 건수가 교체 전 파일에 쓴 줄 수를 넘고 목표 버전이 `online`인 첫 조회를 골랐습니다. 교체 시작 후 9.5.4 → 9.5.5는 20.13 / 20.03초, 9.5.4 복귀는 19.97 / 19.62초가 지난 시점이었습니다. 시각은 검색 건수를 받은 뒤 Fleet 상태를 묻기 전에 기록했습니다. 따라서 이 값으로 Agent가 언제 연결됐는지, 마지막 줄이 언제 도착했는지는 알 수 없습니다. 네 번 모두 Agent ID가 유지됐고, 한 파일에 연속으로 쓴 1,044건의 순번을 대조하니 000000부터 001043까지 누락과 중복은 각각 0건이었습니다.
 
@@ -118,17 +140,17 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 
 ## CA와 인증서 교체
 
-공식 문서의 제약입니다([Rotate SSL/TLS CA certificates](https://www.elastic.co/docs/reference/fleet/certificates-rotation)).
+[Fleet Server CA 교체](https://www.elastic.co/docs/reference/fleet/certificates-rotation) 방법 중 만료를 앞둔 CA 파일을 같은 경로에서 갱신하는 경우입니다. Agent를 재등록하는 방법을 택하면 Fleet에 새 항목이 생기므로 등록 ID도 다시 확인하세요. 상호 TLS(mTLS)에서는 양쪽의 신뢰 설정을 모두 확인하세요.
 
 - Agent는 인증서와 CA 파일의 hot reload를 지원하지 않습니다. 바꾼 뒤에는 Agent를 다시 시작해야 적용됩니다.
 - Beats와 달리 CA 디렉터리를 넘기거나 디렉터리 변화를 감시하지 않습니다. 특정 파일을 가리켜야 합니다.
 
-이 제약 때문에 CA 교체는 "새 CA와 이전 CA를 함께 신뢰하는 기간"을 두는 순서로 합니다.
+아래 순서는 Agent가 Fleet Server의 인증서를 검증하는 경우에 적용합니다. mTLS로 클라이언트 인증서도 교체한다면 Fleet Server에도 먼저 새 클라이언트 CA를 추가하고 모든 클라이언트가 전환할 때까지 기존 CA를 유지하세요.
 
 1. Agent가 신뢰하는 CA 파일에 새 CA를 추가합니다(이전 CA와 함께). Agent를 다시 시작해 적용합니다. 수천 대면 이 단계를 정책별로 나눠 진행합니다.
-2. Fleet Server의 인증서를 새 CA로 서명한 것으로 바꾸고 다시 시작합니다.
+2. Fleet Server의 인증서와 개인 키를 교체하고 CA 파일을 갱신합니다. Fleet Server를 실행하는 Agent를 다시 시작합니다.
 3. 모든 Agent가 정상 check-in하는 것을 확인합니다.
-4. 이전 CA를 CA 파일에서 지우고 다시 시작합니다.
+4. 이전 CA가 더는 필요하지 않으면 각 Agent의 CA 파일에서 제거하고 해당 Agent를 다시 시작합니다.
 
 순서를 거꾸로 하면, Fleet Server 인증서를 먼저 바꾼 순간 새 CA를 모르는 Agent가 연결하지 못합니다.
 
@@ -142,7 +164,7 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 ## 네트워크가 끊겼을 때
 
 - Fleet Server와의 연결만 끊겼다면 마지막 check-in과 목적지의 최신 이벤트를 따로 확인하세요.
-- Agent는 출력에 닿지 못하는 동안 memory queue에 이벤트를 쌓습니다. queue가 차면 파일 입력은 읽기를 멈추고 기다리고, 다시 연결되면 이어서 읽습니다.
+- Elasticsearch 출력의 [메모리 큐](https://www.elastic.co/docs/reference/fleet/elasticsearch-output)가 차면 새 이벤트를 받을 수 없습니다. 출력이 이벤트를 확인하거나 버리면 빈자리가 생깁니다. 연결이 복구돼 큐가 줄어도 단절 구간의 송신 순번과 저장 내역을 대조하세요.
 - Agent의 disk queue는 사용자가 설정할 수 없습니다([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)). TCP는 송신 측의 대기·재시도와 버퍼 한도를 확인하고 UDP는 수신 버퍼 초과 시 유실을 예상합니다([04](../04-syslog-udp/)).
 - 단절 중 로그가 회전해 Agent가 아직 읽지 않은 파일에 다시 접근할 수 없으면 그 구간을 잃을 수 있습니다. 네트워크 단절이 잦은 구역은 로그 보존을 길게 둡니다.
 
@@ -155,7 +177,7 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 | offline, unhealthy Agent | Fleet Agent 목록, 내장 규칙 "Offline status", "Unhealthy status" |
 | 반복 재시작 | 내장 규칙 "Excessive restarts" |
 | 업그레이드 진행 | Fleet의 업그레이드 상태 화면 |
-| known issue | [Fleet Server known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues), Elastic Agent release notes |
+| known issue | [Fleet Server known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues), [Elastic Agent release notes](https://www.elastic.co/docs/release-notes/elastic-agent) |
 
 
 ## 판단 기준
@@ -163,11 +185,11 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**카나리가 정책을 받았어도 송신·저장 순번을 대조하기 전에는 다음 그룹 배포를 보류하세요.**
+**전환 후 새 로그를 맡긴 카나리가 실제로 수집했는지 확인할 때까지 다음 그룹 배포를 보류하세요.**
 
-수집 담당자는 카나리별로 Agent ID와 입력 파일을 확인하고, 쓰기가 끝난 구간에서 각 순번이 한 번씩 검색되는지 확인하세요. 첫 이미지 교체 때 작성 308건과 검색 289건의 차이는 19건이었습니다. 파일을 보존한 이 시험에서는 마지막에 1,044개 순번이 각각 한 번씩 검색됐습니다.
+재등록 시험에서는 두 버전이 모두 `online`이었습니다. 위 예시처럼 새 등록이 단독으로 맡은 두 건 중 한 건에 이전 등록 ID가 찍혔다면 순번이 모두 있어도 입력 할당을 점검하세요. ID가 없다면 수집자는 미확인입니다. 두 경우 모두 저장된 로그를 다시 보내지 마세요.
 
-송신 목록이 없으면 발신 측에 요청하고 새 이벤트가 보이지 않으면 입력부터 출력까지 추적하세요. 담당자와 재확인 시각을 남기세요. 카나리마다 새 이벤트가 도착하고 송신·저장 순번이 중복 없이 일치하며, 목표 정책과 버전이 적용되고 대조군 정책이 그대로일 때 다음 그룹으로 진행하세요.
+배포 담당자는 카나리별 등록 ID와 목표 정책·revision·버전, 파일과 실행 구간, 누락·중복, 재확인 담당자와 시각을 남기세요. 대조군이 그대로이고 모든 카나리가 목표 설정으로 새 구간의 송신 순번을 각각 한 번씩 수집한 기록이 확인되면 확대하세요.
 
 </aside>
 
@@ -178,7 +200,7 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 | 출력 변경 | 같은 클러스터면 기존 출력을 수정. 새 출력 할당은 재수집을 전제로 카나리와 정책 단위로 |
 | 카나리 정책 | 출력과 모니터링 조건은 운영과 맞추고 바꿀 설정은 별도로 관리 |
 | 업그레이드 | 새 마이너는 Fleet Server 먼저, 카나리 검증 후 확대 |
-| CA 교체 | 새 CA 추가와 재시작 → Fleet Server 교체 → 이전 CA 제거 |
+| CA 교체 | 새 CA 추가 후 재시작 → Fleet Server 인증서 교체 후 재시작 → check-in 확인 → 이전 CA 제거 시 Agent 재시작 |
 | Fleet Server | 2대 이상, 부하 분산기 timeout 조정, `/api/status` health check |
 
 ## 참고 문서
