@@ -94,6 +94,10 @@ FROM logs-lab.syslog-*
 
 같은 실행에서 [`WHERE labels.seq IS NULL`](https://www.elastic.co/docs/reference/query-languages/esql/commands/where)로 순번이 없는 문서를 먼저 찾으세요. 집계할 때는 첫 번째 `STATS` 앞에 `WHERE labels.seq IS NOT NULL`을 넣습니다. Elasticsearch 9.6.0 Trial에서 두 번 모두 이 필터를 넣자 `missing`이 0에서 1로 바뀌었습니다. 원문에서 순번을 확인할 때까지 수집률 확정과 2번 재전송은 보류하세요.
 
+순번이 두 개 들어간 문서도 확인하세요. 예를 들어 1번과 2번을 보냈는데 한 문서의 순번은 `[1, 2]`이고 다른 문서에는 순번이 없다고 합시다. 순번 없는 문서를 빼고 [순번별로 묶으면](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by) 첫 문서가 두 그룹에 모두 들어갑니다. 전체 문서도 두 건이고 1번과 2번도 한 건씩 보이지만 두 이벤트가 따로 저장됐는지는 알 수 없습니다.
+
+순번 범위를 제한하기 전에 같은 실행에서 `WHERE labels.seq IS NULL OR MV_COUNT(labels.seq) > 1`로 두 문서를 찾으세요. [`MV_COUNT`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/mv-functions/mv_count)는 문서마다 해당 필드에 값이 몇 개 있는지 셉니다. 원문과 순번 추출 결과를 대조한 뒤 다시 집계하세요. 처음부터 여러 이벤트를 문서 하나에 모으는 경로라면 이벤트별로 대조해야 합니다.
+
 기존 예제를 [9.6.0 trial 단일 노드에서 두 번](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation) 실행한 기록입니다. 1~20,000 중 5,001~5,300을 빼고 12,001~12,050은 두 번 넣었습니다. 저장된 문서는 19,750건, 고유 순번은 19,700개, 중복된 순번은 50개, 누락은 300개였습니다. `duplicated`는 여러 번 온 순번의 수입니다. 같은 순번이 세 번 오면 이 값은 1이고 초과 복사본은 2개입니다.
 
 ### 10건을 보내고 10건을 받아도 2건이 빠지는 경우
@@ -200,7 +204,7 @@ at-least-once 구성에서는 중복이 생길 수 있습니다. Agent가 ack를
 
 - [Filebeat](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication)와 [Agent의 fingerprint 예제](https://www.elastic.co/docs/reference/fleet/fingerprint-processor)를 참고해 `@metadata._id`에 결과를 넣습니다. [Agent processor](https://www.elastic.co/docs/reference/fleet/agent-processors)는 Logstash와 ingest pipeline보다 먼저 실행됩니다. 그 시점에 세 필드가 있고 재전송해도 값이 같은지 확인하세요.
 - `beat.stats.libbeat.output.events.duplicates`가 늘면 원본 ID와 실제 출력 대상을 대조합니다. 수집기가 중복으로 본 건수와 저장소에 남은 초과 복사본 수는 따로 기록합니다.
-- Agent에서 fingerprint를 만들고 Logstash를 거쳐 보낸다면, Logstash Elasticsearch output에 `document_id => "%{[@metadata][_id]}"`를 넣어야 그 값이 문서 ID가 됩니다. 공식 Logstash output 예시도 `[@metadata][_id]`가 있을 때만 `document_id`를 넘기는 분기를 둡니다([Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), [03](../03-no-gap-ingest/#패턴-1-agent에서-logstash-여러-대로)). Kafka를 거치는 경로는 Elasticsearch ingest pipeline에서 `_id`를 다시 정합니다([03](../03-no-gap-ingest/#뒷단-소비-agent)).
+- Agent에서 fingerprint를 만들고 Logstash를 거쳐 보낸다면, Logstash Elasticsearch output에 `document_id => "%{[@metadata][_id]}"`를 넣어야 그 값이 문서 ID가 됩니다. 공식 Logstash output 예시도 `[@metadata][_id]`가 있을 때만 `document_id`를 넘기는 분기를 둡니다([Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output), [03](../03-no-gap-ingest/#패턴-1-agent에서-logstash-여러-대로)). [03의 Kafka 예제](../03-no-gap-ingest/#뒷단-소비-agent)에서는 메시지에 `@metadata._id`가 있을 때만 수신 쪽 ingest pipeline이 그 값을 `_id`로 [복사합니다](https://www.elastic.co/docs/reference/ingest-processor/set-processor). 실제 메시지에 그 값이 남아 있는지 먼저 확인하세요.
 - Logstash에서 직접 ID를 만들 때는 [fingerprint filter](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-fingerprint)의 `concatenate_sources => true`로 세 필드를 모두 씁니다. 아래 두 설정은 대안입니다. 두 방식의 해시가 같다고 가정하지 마세요. data stream의 [create 요청](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)이 충돌하면 [Logstash Elasticsearch output](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch)은 문서별 409를 경고로 남기고 재시도하지 않습니다.
 
 ```yaml
@@ -231,7 +235,7 @@ output {
 비용과 주의할 점입니다.
 
 - `_id`를 직접 정하면 Elasticsearch가 같은 ID가 이미 있는지 확인해야 해서 indexing이 느려집니다. 공식 문서도 가능하면 자동 생성 ID를 쓰라고 권합니다([Tune for indexing speed](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/indexing-speed)).
-- fingerprint 대상 필드가 같으면 정당한 다른 이벤트도 하나로 합쳐집니다. 같은 초에 같은 메시지가 여러 번 찍히는 로그는 소스의 순번, 파일 offset 같은 구분 값을 대상에 넣습니다.
+- 서로 다른 이벤트라도 fingerprint 대상 필드의 값이 같으면 같은 ID가 나옵니다. 같은 write index와 routing으로 `create`하면 두 번째 이벤트가 충돌로 거부될 수 있습니다. 같은 초에 같은 메시지가 여러 번 찍히는 로그는 소스의 순번, 파일 offset 같은 구분 값을 대상에 넣습니다.
 - [시계열 data stream(TSDS)](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)은 사용자 지정 `_id`를 받지 않습니다. dimension과 `@timestamp`가 같으면 409로 거부합니다([데이터 설계 07](../../data/07-time-series/#중복과-문서-id)).
 - 일반 [data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams)은 새 문서를 현재 write index에 씁니다. rollover 뒤에는 같은 `_id`도 새 backing index에 들어갈 수 있습니다. 재전송이 rollover와 겹치면 두 세대를 함께 조회하세요. 이 글의 재처리 실험에서는 rollover나 처리량 비용을 측정하지 않았습니다.
 
@@ -357,13 +361,13 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**송신과 저장 건수가 같을 때도 순번별로 누락과 중복을 확인하세요.**
+**송신과 저장 건수가 같아도 마감 전에 순번별로 누락과 중복을 확인하세요.**
 
-합성 예제에서는 10건을 저장했지만 고유 순번은 8개였습니다. 같은 순번이 세 번 저장돼 다른 두 순번의 누락이 총건수에 드러나지 않았습니다.
+합성 예제에서는 문서 10건 중 3건이 같은 순번이었습니다. 초과 복사본 2건이 다른 순번 2개의 누락을 가렸습니다.
 
-한 이벤트가 문서 한 건으로 저장되는 경로라면 마감 때 같은 소스와 실행에서 송신에 성공한 순번별로 저장 건수를 대조하세요. 순번별로 0건이면 누락 후보, 2건 이상이면 중복입니다. 송신 성공 목록이나 조회 결과가 불완전하면 수집률과 복구 대상 확정을 미루세요.
+한 이벤트를 문서 한 건으로 저장한다면 먼저 문서마다 순번이 하나씩 있는지 확인하세요. 수집 담당자는 같은 소스와 실행에서 송신에 성공한 순번별로 저장 건수를 세세요. 0건이면 누락 후보이고 2건 이상이면 중복입니다. 송신 성공 목록이나 조회 결과가 불완전하거나 순번이 모호하면 수집률과 복구 대상 확정을 미루세요.
 
-누락 후보는 원문과 재처리 이력을 확인한 뒤 재전송 여부를 정하세요. 재처리 뒤에는 성공 목록의 모든 순번이 저장됐는지 확인하고 초과 복사본을 어떻게 처리했는지 기록하세요.
+누락 후보는 마감 때 다시 조회하세요. 늦게 도착한 건은 복구 목록에서 빼고 나머지는 원문과 재처리 이력을 확인해 재전송 여부를 정하세요. 재처리 뒤에는 송신에 성공한 순번이 모두 저장됐는지 다시 확인하고 초과 복사본을 어떻게 처리했는지 기록하세요.
 
 </aside>
 
