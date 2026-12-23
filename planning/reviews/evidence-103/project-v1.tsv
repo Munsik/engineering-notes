@@ -2,7 +2,7 @@ slug	ko_sha256	en_sha256	evidence	V01	V02	V03	V04	V05	V06	V07	V08	V09	V10	V11
 change/06-dashboards-as-code.md	fa8947978f57c0450f44a0cd9ed43e00dcbe9bc37168a08de59b16ae3dcd4151	faea742dd15cbfa3b84d65fab7370e60ff546166363d082e97529523161937cb	project-v1-sample.md	P	P	P	P	P	P	P	P	P	P	P
 change/07-cluster-config.md	e2986dc3fdb9aa64d455ad1ccc77c2752ae594849b18a8feac51036879fc7a35	ed7415c2af0f61520e74181df1e03921afd79e36c0ccc86570271c367bb81715	project-v1-sample.md	P	P	P	P	P	P	P	P	P	P	P
 change/09-security-advisory.md	a3e7e41e6f3ad872b7b716ece0410192d68b90fde740dd86f512311aff8afc84	61eded1f8dcd0c961f4edfeef176c3dd35b0f4049d8bf33a79b966be36de63d2	project-v1-sample.md	P	P	P	P	P	E	P	P	P	P	P
-ingest/05-count-reconciliation.md	23ebf0d6fb181f79d589c4785268fe7f18a78b332a77007a82f6ab75487dcd47	65d7211621dd1704324aadee205d6c6f0fe8f3dffc37e666562d2655e6af6222	batch-ledger-review.md	E	E	E	P	P	E	P	E	P	E	P
+ingest/05-count-reconciliation.md	77a7a043d7d59a3f4b5ef9c7c5e4db4c6c0796bf83e7e9e76db24b7395b41483	7c077941bc552d842fc53cd3366cb06cf09829afdb395ab4887345fcda624b7e	batch-ledger-review.md	E	E	E	P	P	E	P	E	P	E	E
 detection/03-silencing.md	d0d54915bf649db3adf6e7796699e588a929d31ca78fd4db45a1a6804f0b24b8	ad1751b13e808baddc98c7104ae1936e55cfc7138b0f285c51da0e8e4a25ff9f	batch-detection-review.md	E	E	E	P	P	E	P	E	P	E	P
 data/04-shards-and-bulk.md	9ae5558d7129004babf28cba0fd1fe9cc950f585bd8ad20345bd407580107ebf	350b5b5fc81d8ad084e3b39d271b5c93e55ebbda1f8b2eb5b20019397ba15f68	batch-bulk-review.md	E	E	E	P	P	E	P	E	P	E	E
 ingest/03-no-gap-ingest.md	d74f8c6d96d8a6d5d9e443ff04d269c2b2de0af9664b5ff0c04d751122b88928	79b020b20f423ea0bbbd4785f6742313c5da0517594389d1cf8ee48833b5504e	batch-delivery-review.md	E	E	E	P	P	E	P	E	P	E	P
@@ -16,7 +16,7 @@ detection/02-universal-alerting.md	6a771ece4f0fc1b94f09ca9f0ccf6b35d7985ee0b7007
 search/12-context-metrics.md	93481d746d179fd7400158a99e2d1333b1f4607a8cfd74390b7cbee5ee3c0e8e	f287aa338df4a56c90858904b16bb4ce9fdf8475d9b0bea13b348532f3e28a2c	batch-metric-review.md	E	E	E	P	P	E	P	E	P	E	P
 ml/anomaly-detection/11-many-jobs.md	bba57862a463edc12a3008d43dfc8f7fa7114066b5eceb3feef299f4ef3244c0	fda2ef3cec3000fbff5291be88e282249f561c7d709f370efb76aedf020e7498	batch-capacity-review.md	P	E	E	P	P	E	P	P	P	E	P
 search/07-context-assembly.md	80a802959721c46d2d19c8f077c14d4bea316409e4d695621c6b18a299c54958	1379c36b4b3c96155af5248d6518ae8b618c1dd4c1553e06d79b58bad1fc0efd	batch-context-review.md	E	E	E	P	P	E	P	E	P	E	E
-data/07-time-series.md	5910093fd357921cada6b325bd3bf26736a489b4c6008ddaff98416ec448e6cd	dd0ec40effd82864618fc1035ad8dc4b0bd6385a2c47b5632a620f1008e5dd60	batch-gauges-review.md	E	E	P	P	P	E	P	E	P	E	P
+data/07-time-series.md	a0c62fcf1421aeb6ec712b653429e041b987b33a1e153df502e2a35126a364f0	f7fe173b65f4f1b74db3ee129fc7fc532c596749337a2d4abdcd3b235ac4ee95	batch-gauges-review.md	E	E	E	P	P	E	P	E	P	E	E
 ml/anomaly-detection/04-reading-results.md	832af0edf09ff23bc39cbc6f1c45fe2db771b7804a1fa4fc86fe722a3c040481	81482c9f0b18c55832e59720c56bb828ef748106d3a201ab2947bea142c58842	batch-rescore-review.md	E	E	E	P	P	E	P	E	P	E	E
 search/05-synonyms.md	c6ba527d63f21b497d66cb1bc3bbb6a84b3f6eff367f32304ba0ab5685b70b27	d2e35cd8b9c94e7636c693b9056ec154f9c6da10e179005df696d2a86b262762	batch-syn05-review.md	E	E	E	P	P	E	P	E	P	E	P
 ml/anomaly-detection/05-noise-and-exceptions.md	f785d5a7f5d7a1cd96ee06e888e3ea374c624387aee468d1e53d376b5985736d	b9713d11543bbce5bc9082cc7ac6d2486d9bff7adf14826b2ed508423b26afbd	batch-scoped-review.md	E	E	E	P	P	E	P	E	P	E	P
