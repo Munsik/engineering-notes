@@ -41,7 +41,7 @@ shard 하나는 Lucene index 하나입니다([01](../01-segments/#shard는-lucen
 
 - shard 하나를 10GB에서 50GB 사이로 둡니다.
 - shard 하나의 문서 수를 2억 건 아래로 둡니다. Lucene의 하드 한도는 shard당 2,147,483,519건이고, 삭제 표시된 문서도 이 수에 포함됩니다.
-- ILM을 쓰면 rollover의 `max_primary_shard_size`를 50GB, `min_primary_shard_size`를 10GB로 잡습니다.
+- ILM에서는 `max_primary_shard_size: 50gb`부터 시험하세요. `max_age`도 쓴다면 작은 샤드가 늘지 않도록 `min_primary_shard_size: 10gb`를 함께 검토하세요. 두 크기 조건 모두 가장 큰 primary shard를 봅니다.
 
 실제 데이터와 운영 환경을 대표하는 장비로 처리량과 복구 시간을 측정한 뒤 목표 크기를 조정하세요.
 
@@ -54,7 +54,7 @@ shard 하나는 Lucene index 하나입니다([01](../01-segments/#shard는-lucen
 | ILM 내장 `logs` 정책 | `max_age`, `max_primary_shard_size` | `GET _ilm/policy/logs` |
 | data stream lifecycle | `max_age=auto`, `max_primary_shard_size=50gb`, `min_docs=1`, `max_primary_shard_docs=200000000` | [`cluster.lifecycle.default.rollover`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/data-stream-lifecycle-settings) 기본값 |
 
-ILM의 `max_age`만 쓰면 문서가 몇 건뿐인 data stream도 기간마다 새 index가 생겨 작은 shard가 쌓입니다. 공식 가이드도 보관 정책이 허락하면 `max_age` 대신 `max_primary_shard_size`를 쓰라고 권합니다.
+ILM에서 `max_age`만 쓰면 유입량이 적을 때 작은 샤드가 쌓일 수 있습니다. 여기서는 빈 인덱스와 샤드당 2억 건에 도달한 경우를 제외합니다. [rollover 조건](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-rollover)은 `max_*` 중 하나 이상과 `min_*` 전부를 만족해야 합니다. 앞의 두 크기 조건에 `max_age: 7d`를 더했다고 가정하세요. 7일이 지나도 primary 두 개가 9GB와 2GB라면 기다립니다. 10GB와 1GB라면 합계는 같아도 조건을 충족합니다. rollover가 늦어지면 다음 단계도 늦어지므로 삭제 기한이 있다면 최소 크기를 적용하기 전에 저유량 구간을 확인하세요. 가장 큰 기본 샤드의 크기와 rollover 시점을 기록한 뒤 [오래된 데이터를 어디에 둘지](../05-tiers-and-retention/) 결정하세요.
 
 ## Bulk와 shard의 관계
 

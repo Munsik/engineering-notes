@@ -129,7 +129,7 @@ GET logs-app-default/_search
 }
 ```
 
-[`range`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query)는 서울 시각 10월 1일 0시를 포함하고 11월 1일 0시는 제외합니다. [`date_histogram`의 `time_zone`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-datehistogram-aggregation)은 조회된 문서를 어느 날짜에 묶을지 정합니다. 조회 범위는 바꾸지 않습니다. 위 요청은 일별 건수만 셉니다. 매출은 같은 기간의 거래별 금액과 통화, 취소 내역을 원장과 대조하세요. 누락과 중복은 [수집 05](../../ingest/05-count-reconciliation/)처럼 따로 셉니다.
+[`range`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query)는 서울 시각 10월 1일 0시를 포함하고 11월 1일 0시는 제외합니다. [`date_histogram`의 `time_zone`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-datehistogram-aggregation)은 조회된 문서를 어느 날짜에 묶을지 정합니다. 조회 범위는 바꾸지 않습니다. 위 요청은 일별 건수만 셉니다. 기본 설정에서는 첫 문서가 잡힌 날부터 마지막 문서가 잡힌 날까지만 집계 결과에 나옵니다. 원본에 10월 1일과 31일 거래가 한 건씩 있고 대상에는 31일 거래만 있다고 가정해 보세요. 양쪽에 나온 날짜만 비교하면 31일 건수는 일치하지만 1일 거래가 빠진 사실은 알 수 없습니다. 양쪽 응답이 완전한지 확인한 뒤 10월 1일부터 31일까지 날짜별 건수를 원장과 대조하세요. 한쪽이라도 응답이 불완전하면 전환을 보류하고 다시 조회하세요. 매출은 같은 기간의 거래별 금액과 통화, 취소 내역을 원장과 대조하세요. 누락과 중복은 [수집 05](../../ingest/05-count-reconciliation/)처럼 따로 셉니다.
 
 [별도 로컬 시험](https://github.com/Munsik/engineering-notes/tree/7718abae8c1f2081a7f6dd7d3ae8150034641787/labs/editorial-103/udp-and-cutover)에서 10월의 시작과 끝을 전후로 합성 주문 네 건을 넣었습니다. 두 번 모두 UTC와 서울 기준으로 각각 두 건이 조회됐지만 금액 합계는 12와 6이었습니다. 조회 범위만 서울에 맞추자 10월 1일 0시 주문이 UTC 집계에서 9월 30일로 잡혔습니다. 조회와 일별 집계를 모두 서울에 맞춘 뒤에야 10월 1일에 2, 31일에 4가 잡혔습니다. 이 시험은 일반 인덱스에서 날짜 경계를 확인한 것으로 위 원격 복사 요청은 실행하지 않았습니다.
 
@@ -149,6 +149,8 @@ GET logs-app-default/_search
 여기서 충돌 비율은 버전 충돌 건수를 미리 확인한 이관 대상 건수로 나눈 값입니다. Hosted의 재시도에서는 41/41입니다. 이관할 원본 건수가 0이거나 확인되지 않으면 비율을 계산하지 않습니다. 덮어쓰기 전에 어떤 변경을 보존해야 하는지 원장과 대조하세요.
 
 **일부 ID만 겹칠 때.** [9.6.0 단일 노드 실험](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries)에서 원본 3건 중 ID `1`만 대상에 있었고, 값은 원본 1, 대상 99였습니다. 두 회차 모두 `create`와 `conflicts: proceed`는 2건을 추가하고 1건이 충돌해 99가 남았습니다. 같은 초기 상태에서 기본 쓰기는 2건을 추가하고 1건을 갱신해 값이 1로 바뀌었습니다. 이 실험에서 확인한 것은 생성·갱신·충돌 건수와 ID `1`을 다시 읽은 값입니다.
+
+여러 인덱스를 하나로 합친다면 [같은 ID](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices)가 같은 거래인지 먼저 확인하세요. 서로 다른 거래라면 복사 전에 대상 ID가 겹치지 않게 정하세요. 한 거래의 여러 판본이라면 원장에서 확인한 최신 상태를 남기세요.
 
 ### 취소된 거래를 다시 복사하면
 
