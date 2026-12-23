@@ -484,3 +484,8 @@ ml/anomaly-detection/08-hands-on-lab.md	C47	E	batch66-review.md · 도입과 실
 ml/anomaly-detection/08-hands-on-lab.md	C26	P	batch66-review.md · 한영 설명과 추가 질문은 일치했지만 한국어 단답은 동시 적용 뒤 단독 효과를 인정했다.
 search/06-retrieval-layer.md	C47	E	batch66-review.md · 절 구분과 제목 효과를 순위별로 풀고 저장 공간 원인 추정과 두 언어의 과장을 덜었다.
 search/06-retrieval-layer.md	C26	P	batch66-review.md · 한영 설명은 창 안에 든다고 답했으나 단답은 모두 부정했고 영문 자유 답변은 결합 전 누락과 결합 중 탈락을 혼동했다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C47	E	batch67-review.md · 두 언어에서 반복되는 질문형 표제와 번역투를 덜고 설비 기록의 의미와 당직자의 조치 순서를 풀었다. em dash 없음.
+ml/anomaly-detection/09-manufacturing-aiops.md	C15	E	batch67-review.md · A2 분별·요청별 분모와 미상, record score와 낮은 점수 조사, 거절 뒤 모의 조치 0/2와 분모가 없는 경우, 분류 일치율의 산출과 알림 유지 조건을 대조했다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C26	P	batch67-review.md · 영어 단답은 현장 책임자와의 합의를 부정하고 설명형은 같은 조건을 인용하면서도 미정으로 답했다.
+search/07-context-assembly.md	C15	E	batch67-review.md · 문구 적중 8/8의 모순 사례, 답할 수 있는 7건의 ID와 인용 검사, 보류 8건의 분모와 실패 시 다음 조치를 확인했다.
+search/07-context-assembly.md	C26	P	batch67-review.md · 두 조건을 입력한 뒤 답과 출처를 확인한다는 설명과 영어 단답이 엇갈렸다.
