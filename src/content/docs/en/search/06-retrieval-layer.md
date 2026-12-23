@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: 8ce0ed15c97490b7eac939d6b0a57317711e87f1
+translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
@@ -14,8 +14,8 @@ The earlier wording assigned a fixed 0.028 change to any metric. That is the cha
 :::
 
 :::note[Scope]
-- Elasticsearch 9.x. Official documentation rechecked in November 2026. GA versions differ by feature, so they are noted in the text.
-- The documents are Korean, so embeddings and rerankers are limited to the Jina models on the Elastic Inference Service (EIS). ELSER is recommended for English data in the official documentation and is not covered. Deploying models on your own ML nodes is out of scope.
+- This guide covers Elasticsearch 9.x. We rechecked fusion and reranking windows and EIS access requirements on December 23, 2026.
+- The cloud tests used Jina models on Elastic Inference Service (EIS) for Korean documents. They excluded ELSER and models deployed on dedicated ML nodes.
 - Measured on Elastic Cloud Hosted 9.5.5 (AWS Seoul region) through the Kibana console proxy. The EIS endpoint metadata showed `ap-northeast-1` (Tokyo) as the processing region.
 - The test data is a fictional internal IT operations manual I wrote: 18 documents (65 sections) and 36 queries. Changing a single Hit@3 miss into a hit raises the mean by 1/36 (about 0.028). A rank-weighted metric can move by a different amount. Use the comparison to guide further tests, not to rank models.
 - Test code, documents and results are in [`labs/search/retrieval-layer/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/retrieval-layer).
@@ -23,7 +23,7 @@ The earlier wording assigned a fixed 0.028 change to any metric. That is the cha
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 - Follow-up on Elasticsearch 9.6.0 (local) covered ranking and RRF with two local embedding models.
 
-Both matrices list RRF and Elastic Inference Service under Enterprise. Budget separately for model requests when planning the comparison. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
+Check the RRF entry for [self-managed](https://www.elastic.co/subscriptions) or [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) before using Elasticsearch’s RRF retriever. The local experiment below combined ranks in the client. On self-managed clusters, EIS through [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect) requires Elasticsearch 9.3 or later and an Enterprise license or a free trial. Hosted Enterprise enables EIS automatically. Check usage charges separately.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -207,7 +207,7 @@ Same section-level layout with titles, only the model changed. Vector size was m
 
 How I pick:
 
-1. Start with the default, v5 text small. Its 32K input limit means chunk size changes will not hit the limit.
+1. If you start with v5 text small, count the title and the body together against the 32K token limit.
 2. If vector storage and memory become a problem with many documents, compare nano or a reduced `dimensions` endpoint on the same query set. Also check how much of the lost accuracy rerank wins back ([rerank](#rerank)).
 3. Switching models means reindexing, so put the model in the index name from the start and serve through an alias ([08](../08-model-dependency/)).
 
@@ -236,8 +236,8 @@ Lexical (morphological analysis + BM25) and semantic (vector) search are good at
 
 There are two ways to combine them.
 
-- Rank-based (RRF): uses only the ranks of the two result lists. Score scales do not need to match and there is almost nothing to tune. But it mixes half and half even when one side is clearly right and the other wrong.
-- Score-based (weighted sum): normalizes scores to between 0 and 1, multiplies by weights and adds. You can tune it to your query mix, but you need a query set to choose the weights.
+- In this test, [reciprocal rank fusion (RRF)](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever) adds 1 / (60 + rank) for each list in which a section appears. A section in both lists earns two contributions. Either list can supply more than half the final results.
+- The weighted sum in this test uses `minmax` to scale each list’s scores to the range from 0 to 1, then adds the weighted scores. Compare results by query type when choosing weights.
 
 Apply conditions such as permissions, date range and document type as filters to both searches before combining. Filtering after combining can remove the whole top N and leave nothing.
 
@@ -287,35 +287,35 @@ Weights are lexical / semantic. The queries where the two disagreed show why.
 - "집에서 회사망 붙었는데 위키가 안 열려요" (connected to the company network from home but the wiki won't open): lexical put the wiki writing guide first because "위키" is in its title. Semantic found the DNS section of the VPN document.
 - "월말에 운영 반영이 막혀 있는 이유" (why production releases are blocked at month end): the correct document (deployment freeze) was not in lexical's top 3, because the document says "운영 배포" and "동결", not these words.
 
-On this set rrf did no better than semantic alone. Because it mixes half and half when the two disagree, the correct section dropped to second on queries only one side got right. linear leans toward its weights, so once I found weights that fit the query mix, it beat both.
+RRF ranked the correct section first for 30 of 36 queries. Semantic search did so for 31 and linear fusion at 0.3 / 0.7 for 34. We chose the weights on this set. Check whether they still work on a separate set of queries.
 
 The order I use:
 
-1. Start with rrf. With nothing to tune, it is the safest choice when you have no query set.
+1. Start with the RRF defaults. Record the number of candidates from each search and the rank constant.
 2. Once you have a query set, switch to linear and compare a few weights. Look at the share of keyword and paraphrased queries in real user logs first.
-3. Change weights in steps of 0.1. On a small set, 0.05 is one or two queries.
+3. Keep the queries fixed as you change the weights. Track both gains and losses by section.
 
 ## Rerank
 
 ### What to decide
 
-A reranker reads the query and the document together and scores relevance again. It is more accurate than the earlier steps but runs the model per document, so it only runs on the top results from the earlier step.
+A reranker scores candidates against a query. Some models evaluate one candidate at a time. Others read several together. Count the queries where the correct section moved down as well as those where it moved up.
 
-- How many: more candidates raise the chance the answer is in the window, but add latency and cost
+- How many additional answers a wider window brings in and what it costs in latency and fees
 - What text: the chunk body alone or with titles
 - Latency budget: whether it fits the search response time target
 
 ### In Elastic
 
-Wrap another retriever with the `text_similarity_reranker` retriever and use a Jina reranker on EIS by endpoint name.
+The [`text_similarity_reranker`](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever) uses `rank_window_size` to select the top candidates to rescore. It defaults to 10. The [EIS model table](https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-supported-models) lists all three rerankers below as generally available and shows 9.3 in the Stack Version column.
 
 | Model | Endpoint | Method | Input |
 | --- | --- | --- | --- |
-| jina-reranker-v2-base-multilingual | `.jina-reranker-v2-base-multilingual` | Cross-encoder, one document at a time | 1K tokens. Longer input is split automatically |
-| jina-reranker-v3 | `.jina-reranker-v3` | Listwise, reads candidates together | 131K tokens, up to 64 documents at once (per the [Jina release post](https://jina.ai/news/jina-reranker-v3-0-6b-listwise-reranker-for-sota-multilingual-retrieval/)). On EIS in ECH 9.5.5, one request accepted up to 1,000 documents (more returned a 400 error), and text past roughly the first 2,000 tokens of each document did not affect the score (cut off without an error, measured) |
+| jina-reranker-v2-base-multilingual | `.jina-reranker-v2-base-multilingual` | Cross-encoder, one document at a time | 1K tokens per model input |
+| jina-reranker-v3 | `.jina-reranker-v3` | Listwise, evaluates candidates together | Check the [model specifications](https://jina.ai/news/jina-reranker-v3-0-6b-listwise-reranker-for-sota-multilingual-retrieval/) and EIS request limits separately |
 | jina-reranker-v3.5 | `.jina-reranker-v3.5` | Listwise | 131K tokens |
 
-This is how I measured the v3 limits on EIS. I compared a document with a relevant sentence appended after filler text against one with an unrelated sentence after the same filler. With 2,040 filler words the relevant document scored high (0.54); from 2,100 words on, the two documents got the same scores. There was no error or warning. When reranking long chunks with v3, split them so that what matters for the decision falls within the first 2,000 tokens. Up to 1,000 documents worked; 2,000 returned the error `must contain at most 1000 documents`.
+The [length probe](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/search/retrieval-layer/run_in_kibana.js#L245-L265) for 9.5.5 varied the number of English words before a sentence. It did not count tokens. The archived summary omits the responses for this probe, so we cannot establish a truncation point or a document limit per request. For long sections, move the same sentence from the beginning to the end and compare scores and ranks.
 
 ```json
 POST lab-rl-c1/_search
@@ -338,7 +338,7 @@ POST lab-rl-c1/_search
 }
 ```
 
-The reranker's `rank_window_size` cannot be larger than the sub-retriever's `rank_window_size`. Raising only the reranker window to 30 gives the error below. Raise both.
+On 9.5.5, setting the reranking window to 30 while leaving the underlying RRF window at 10 produced this error.
 
 ```text
 [text_similarity_reranker] requires [rank_window_size: 30] to be smaller than or equal to its sub retriever's rrf [rank_window_size: 10]
@@ -356,9 +356,9 @@ The reranker's `rank_window_size` cannot be larger than the sub-retriever's `ran
 | linear 0.3 / 0.7 + reranker v3 | 0.972 | 0.986 | 149 ms | 216 ms |
 
 - RRF alone put the answer first for 30 of 36 queries. With v3 the count rose to 35. The archive lacks per-query rankings, so we cannot identify which queries improved or verify that every answer started in the top three.
-- Widening **both** the RRF and v3 windows from 10 to 30 left Hit@1 and MRR unchanged. `took` rose by 74 ms and round-trip time by 80 ms. Log candidate ranks for each query. If answers occur at ranks 11–30, vary one window at a time.
+- Widening **both** the RRF and v3 windows from 10 to 30 left Hit@1 and MRR unchanged. The 19th observations rose by 74 ms for `took` and 80 ms for round-trip time. For a follow-up, keep the final response `size` at 10 and test the RRF and reranking windows in this order, 10/10 → 30/10 → 30/30. We did not measure the middle configuration.
 - With v3, RRF and linear fusion had the same two quality scores at the one weight combination tested.
-- Adding v3 to RRF increased the reported `took` by 90 ms and round-trip time by 97 ms. These differences compare separately sorted 19th observations. They cannot tell us the overhead on any one request.
+- Adding v3 to RRF increased the reported `took` by 90 ms and round-trip time by 97 ms. These differences compare separately sorted 19th observations. They cannot tell us the overhead on any one request. [When to change the window](#key-takeaway)
 
 ## How to proceed
 
@@ -377,7 +377,7 @@ flowchart TD
   G -->|"Yes"| I["Keep growing the set from production query logs"]
 ```
 
-1. Build the query set first. Take queries from real users and note the correct section and the type (keyword, paraphrased, mixed) for each. Even 36, as here, show the direction.
+1. Identify the required section and query type (keyword, paraphrased or mixed) before testing. This comparison covers 36 synthetic queries.
 2. Measure a lexical baseline. To say semantic search made things better, you need the baseline.
 3. Finish the indexing-side decisions (chunking, model) first, because each change means reindexing. Then compare query-side changes (combining, rerank) by changing only the request.
 4. Read the failed queries one by one. Numbers alone do not tell you what to change. Reasons like "another document with similar codes came first" or "lexical pulled toward a title word" tell you what to change next.
@@ -388,9 +388,11 @@ I compared with a script. Elasticsearch's [`_rank_eval`](https://www.elastic.co/
 
 ## Hit rate before and after fusion
 
-We built two fresh local 9.6.0 indices per model from 65 sections in 18 documents and evaluated the same 36 questions. Hit@3 is the fraction with at least one gold section in the first three. In both runs standard-analyzer BM25 hit 30/36, exact BGE-M3 cosine search hit 36/36 and RRF over each top ten with constant 60 dropped to **35/36**.
+We built two fresh local 9.6.0 indices per model from 65 sections in 18 documents and evaluated the same 36 questions. Hit@3 is the fraction with at least one gold section in the first three. In both runs standard-analyzer BM25 hit 30/36, exact BGE-M3 cosine search hit 36/36 and RRF over up to ten results per list with constant 60 dropped to **35/36**.
 
-With EmbeddingGemma-2 270M the direction reversed, from 32/36 vector hits to 34/36 fused. If coverage drops, inspect questions where fusion pushed a gold section out of the top three before adjusting candidate depth or weights. These synthetic Korean questions and client-side fusion do not measure ANN or EIS rankings.
+With EmbeddingGemma-2 270M, fusion raised Hit@3 from 32/36 to 34/36. We checked both saved runs against the [questions in corpus order](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/search/retrieval-layer/corpus.json), starting at 1. In each run, questions 17–20 gained a hit and questions 13 and 34 lost one. For question 34, about moving files without a USB drive, the correct section, `laptop-replace#3`, fell from first in vector search to ninth after fusion.
+
+Question 20 asks whom to notify and when during a complete customer service outage. After fusion, the severity definition in `incident-sev#1` ranked first. The reporting instructions in `incident-sev#2` ranked tenth. Hit@3 counts a success even though sending only the top three sections leaves out the reporting instructions. The fused top three contained **all** labeled sections for 31/36 questions. For questions that need several sections, record the missing IDs before [assembling the context](../07-context-assembly/). These synthetic Korean questions and client-side fusion do not measure ANN or EIS rankings.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
 
@@ -399,9 +401,11 @@ With EmbeddingGemma-2 270M the direction reversed, from 32/36 vector hits to 34/
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Do not widen the reranking window when retrieval missed the answer entirely.**
+**Keep the reranking window unchanged if the correct section is missing from the fused candidates.**
 
-Suppose the answer is absent from all 100 candidates. Reranking 10 or 30 of them cannot recover it. Check chunk boundaries and filters if both lexical and vector retrieval missed it. If the answer was retrieved at rank 15, a window of 30 instead of 10 would include it.
+For each query, record the required section ID and its rank after lexical search, vector search, fusion and reranking. If both searches missed it, inspect filters and chunk boundaries. If one found it but fusion dropped it, check the fusion window and weights first.
+
+A section ranked 15th among 30 fused candidates falls outside a reranking window of 10. Hold fusion fixed and test a reranking window of 30. Keep the change only if the required section reaches the final results within your latency and cost budgets.
 
 </aside>
 
@@ -412,5 +416,5 @@ Suppose the answer is absent from all 100 candidates. Reranking 10 or 30 of them
 | Size for Korean | Do not keep the word-count default as is | Decide from the real chunk length distribution |
 | Model | `jina-embeddings-v5-text-small` with explicit `inference_id` | Storage or memory pressure: compare nano or reduced `dimensions` on the same set |
 | Combining | `rrf` | You have a query set: compare weights with `linear` |
-| Rerank | Jina reranker, default window 10 | Answer outside the window: raise the window together with the sub-retriever. Searches exceed 600 per minute: choose which queries to rerank |
+| Rerank | Jina reranker, default window 10 | Test a wider window if the fused rank falls outside it. Select queries for reranking as you approach the request or token limit. |
 | Filters | Before combining, on both searches | |

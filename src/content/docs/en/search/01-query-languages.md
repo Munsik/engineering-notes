@@ -1,16 +1,16 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Choose a language the target API or UI supports. Compare matching IDs over the same time window to catch differences between word searches and whole-value comparisons."
-translatedFrom: a796ec80d73d7aabc4b6227ecb89ad65fc902aef
+translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
 sidebar:
   label: 01. Choosing a query language
   order: 1
 ---
 
-A payment error appears in Discover but disappears in the application. Should you reuse the Kibana Query Language (KQL) filter or rebuild the search in Query DSL to control sorting and highlighting? Start by listing the log IDs that both searches must find.
+A payment error appears in Discover but disappears in the application. Do you need to rewrite the Kibana Query Language (KQL) filter? You can keep it inside a Query DSL request and still control sorting and highlighting. Before switching, list the payment log IDs to include and exclude.
 
 :::note[Scope]
-- The examples target Elasticsearch and Kibana 9.5.x. We label the 9.6.0 results separately. We checked the documentation on December 21, 2026, and revisited row limits and multivalued fields on December 22.
+- The examples target Elasticsearch and Kibana 9.5.x. We label the 9.6.0 results separately. We checked the documentation on December 21, 2026, and revisited row limits and multivalued fields on December 22. On December 23, we checked KQL options and how to identify partial results.
 - Measurements were taken on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1 GB JVM heap, Basic license, security off). Test code and results are in [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages).
 - Load the sample data into `lab-logs` before running the [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/01-query-languages.console).
 - On self-managed 9.6.0, we compared IDs for seven expressions in two runs. The [self-managed subscription table](https://www.elastic.co/subscriptions) includes the SQL API in Basic and lists JDBC and ODBC clients separately under paid tiers.
@@ -26,13 +26,15 @@ The official documentation lists seven query languages ([Query languages](https:
 | --- | --- | --- | --- | --- |
 | Query DSL | `_search` API | Documents (hits) and aggregations | Relevance scoring, highlighting, pagination, aggregations, hybrid search combined with retrievers | JSON gets long, and reshaping results or joining another index is hard |
 | ES\|QL | `_query` API, many Kibana screens | Table (columns and rows) | Filtering, computing, aggregating, `LOOKUP JOIN` and parsing in one piped query. Also has search functions and `_score` | For ordinary `FROM` queries, the defaults are 1,000 rows without `LIMIT` and a 10,000-row cap ([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations)) |
-| PromQL | [PROMQL command](https://www.elastic.co/docs/reference/query-languages/esql/commands/promql) in ES\|QL | Table | Query metrics using Prometheus syntax | Requires time series indices |
+| PromQL | [PROMQL command](https://www.elastic.co/docs/reference/query-languages/esql/commands/promql) in ES\|QL | Table | Query metrics using Prometheus syntax | Requires time series indices and supports a subset of PromQL |
 | EQL | `_eql/search` API | Events and sequences | Event order and missing events. The [timestamp field](https://www.elastic.co/docs/api/elasticsearch/operation/operation-eql-search) defaults to `@timestamp` | Aggregation and transformation |
 | Elasticsearch SQL | `_sql` API, JDBC/ODBC | Table | Connect BI tools and inspect the generated Query DSL with `_sql/translate` | Check driver licensing |
 | KQL | Kibana search bar, Query DSL `kql` query, ES\|QL `KQL()` | Filter | Writing field conditions briefly | Filters only. No aggregation, transformation or sorting ([KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql)) |
 | Lucene query syntax | Kibana search bar, `query_string` query | Filter and score | Regular expressions, fuzzy, wildcards | Cannot search nested objects or scripted fields ([Lucene query syntax](https://www.elastic.co/docs/explore-analyze/query-filter/languages/lucene-query-syntax)). Syntax errors are easy to make |
 
-To reuse KQL in `_search`, pass the expression to the Query DSL [`kql` query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query). Its `case_insensitive` option defaults to `false`. Omitting a field name can broaden the search. In ES|QL, pass the expression to [`KQL()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/kql). In both cases, match the original time range and any additional filters in the UI.
+To reuse a KQL expression in `_search`, pass it to the Query DSL [`kql` query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query). In ES|QL, use [`KQL()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/kql). Start with the same indices, time range and additional filters you used in Discover.
+
+For example, a bare `payment` in the DSL `kql` query can match other fields depending on the default search fields. Specify `service.name: "payment"` to restrict the search to that service. Both interfaces default to `case_insensitive: false`. With the option enabled, the DSL reference describes case-insensitive matching for field names and for terms in `keyword` and `text` fields. The ES|QL function reference specifies this behavior for `keyword` fields. Compare IDs before assuming the same behavior for field names or analyzed text.
 
 ![The language menu in the Discover search bar. KQL and Lucene are picked on the same screen, and "Query in ES|QL" at the top right switches to the ES|QL editor.](../../../../assets/search/discover-language-switch.jpg)
 
@@ -57,9 +59,9 @@ flowchart TD
   G --> PROMQL["PromQL (inside ES|QL)"]
 ```
 
-- For a service where users type a search term and see results in relevance order, Query DSL is the default. Highlighting, `search_after` pagination, search templates and retriever combinations all live in `_search`.
-- Analyzing logs and security events as tables, or passing results to dashboards, alerts or Agent Builder tools, starts with ES|QL. Filtering, computing, aggregating and joining run in one query, and the result is a table that is easy to hand to the next step.
-- Keep KQL for narrowing down results on screen. When a saved, long-lived condition needs computation or aggregation, move it to ES|QL.
+- For an application that ranks documents by relevance, start with Query DSL. The `_search` request supports highlighting and `search_after` pagination.
+- Consider ES|QL to calculate values from logs or security events, join other data and return a table.
+- Start with KQL to narrow down documents in Kibana. If you need aggregates, use `WHERE KQL(...)` followed by `STATS` in ES|QL.
 - Use Lucene syntax only when you really need regular expressions or fuzzy matching. A leading wildcard such as `*error` can require scanning many terms ([Operations 06](../../operations/06-expensive-queries/#risky-query-types)).
 - If your BI tool requires a SQL driver, check the supported version and subscription.
 
@@ -176,14 +178,16 @@ To reuse one condition across features, you need to know which language each fea
 | ML anomaly detection datafeed | Query DSL | [Create datafeed API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) |
 | Watcher | Query DSL in the search input | [Watcher](https://www.elastic.co/docs/explore-analyze/alerting/watcher) |
 
-When changing a condition, inspect the queries saved in dashboard panels and rules separately. The rule editor below asks you to choose the query type first. Check licensing and execution privileges for each feature.
+Inspect saved dashboard and rule queries separately. For example, an Elasticsearch query rule reads only the four DSL fields listed above. Pasting an entire `_search` request into the rule leaves `size` and `sort` unused. After choosing a query type in the editor below, check the rule’s time window and how many documents it sends to actions.
+
+Check licensing and execution privileges for each feature. Even if your ES|QL query runs on Basic, using it as a tool in [Agent Builder](https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder) on the Elastic Stack requires an Enterprise subscription.
 
 ![Creating an Elasticsearch query rule. One rule type offers KQL or Lucene, Query DSL and ES|QL.](../../../../assets/search/es-query-rule-query-type.jpg)
 
 ## What changes when you move a condition
 
 - **Row limits.** For an ordinary `FROM` query, the [defaults](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit) are 1,000 rows without `LIMIT` and a cap of 10,000 with an explicit limit. The two settings can change independently. [Discover](https://www.elastic.co/docs/explore-analyze/discover/esql-results) displays query results and has separate export limits. Time-series aggregations have their own limits. In [two Elasticsearch 9.6.0 API runs](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.md), `STATS total = COUNT(*) | LIMIT 5` counted all 10,003 input rows. Moving `LIMIT 5` before `STATS` reduced the count to 5. Both queries returned one row.
-- **Scores**: Unless you request `METADATA _score`, ES|QL runs even `MATCH` as a plain filter. When you need relevance order, use `METADATA _score` together with `SORT _score DESC` ([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).
+- **Scores.** Unless you request `METADATA _score`, ES|QL runs even `MATCH` as a plain filter. When you need relevance order, use `METADATA _score` together with `SORT _score DESC` ([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).
 - **Time zone.** Check [Kibana’s `dateFormat:tz`](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone) in Discover, dashboards and Maps. [Elasticsearch query rules](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone) ignore that setting. `SET time_zone` takes precedence. Otherwise the rule uses `esql.query.settings.time_zone` on clusters that support it and have it configured, falling back to UTC. The example counts errors from 09:00 inclusive to 18:00 exclusive in Seoul. The lower bound is 15 minutes ago. There is no upper bound, so future timestamps can qualify.
 
   ```console
@@ -200,7 +204,7 @@ When changing a condition, inspect the queries saved in dashboard panels and rul
   }
   ```
 
-- **KQL versus Lucene**: KQL has no regular expressions or fuzzy matching. Lucene cannot search nested objects. The operators are written differently too (`and` versus `AND`, range syntax), so do not paste one string into the other.
+- **KQL versus Lucene.** KQL has no regular expressions or fuzzy matching. Lucene cannot search nested objects. The operators are written differently too (`and` versus `AND`, range syntax), so do not paste one string into the other.
 
 <span id="do-equal-counts-mean-equal-documents"></span>
 
@@ -208,9 +212,23 @@ When changing a condition, inspect the queries saved in dashboard panels and rul
 
 We generated a million logs with seed 42 and added a source sequence field `seq` on local 9.6.0. We ran each of seven expressions twice on one index for payment WARN or ERROR events with status codes of at least 500. All three DSL queries, three ES|QL expressions and SQL returned 677 documents each time.
 
-Each result contained 677 distinct `seq` values. The number of IDs present on just one side was zero throughout. We used 5,000 for `_search` size and ES|QL `LIMIT`. The SQL request set `fetch_size` to 5,000, and the script checked that no cursor remained. The saved sequence lists omit the original response status. Defer comparison if either result is incomplete. Evaluate latency and ranking separately.
+Each result contained 677 distinct `seq` values. The number of IDs present on just one side was zero throughout. We used 5,000 for `_search` size and ES|QL `LIMIT`. The SQL request set `fetch_size` to 5,000. The [script](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/replay/language.py) checked that the SQL response had no cursor and saved sorted sequence numbers for each search. Those lists cannot tell us whether the original responses were partial or in what order the results arrived. Evaluate latency and ranking separately.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
+
+All seven expressions could miss the same event. To check for that, we ran the [log generator](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/_datagen/loggen.py) twice with the same settings and selected qualifying IDs directly from the generated records. Each run yielded 455 events with status 500 and 222 with status 503. Those 677 IDs matched every saved list across both runs of the seven expressions. We did not query the original index again.
+
+In a copy, we replaced the last ID, `998609`, with the first, `689`. The list still had 677 rows. Acting once per row would skip one event and process another twice. Check separately for missing and repeated IDs.
+
+What gets lost when you save only IDs? We gave the comparison function simulated responses with the same two IDs and flagged a timeout, a shard failure or a partial ES|QL result one at a time. In both trials, it saved the same lists as it did for the clean responses. Only a SQL cursor stopped it before it saved the lists. We can’t tell whether any of these conditions occurred in the original runs.
+
+When you repeat the comparison, save the JSON responses alongside the IDs.
+
+- For the [search API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search), stop if `timed_out` is true or `_shards.failed` exceeds 0. Set `allow_partial_search_results=false` to fail the request on shard timeouts or failures.
+- For the [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query), check `is_partial`. The [default behavior](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes) allows results even if some shards fail. Use `POST /_query?allow_partial_results=false` for the comparison.
+- If the [SQL response](https://www.elastic.co/docs/reference/query-languages/sql/sql-pagination) contains a `cursor`, use it to fetch the next page. Collect all rows until the response omits the cursor.
+
+Even when every shard responds, `size` or `LIMIT` can leave IDs out. Keep the existing query until you have the full lists.
 
 ## A document with two tags
 
@@ -240,9 +258,11 @@ On two documents with a `keyword` field, Query DSL with an explicit match requir
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold off on replacing a query if all you know is that the counts match.**
+**Defer the switch if you’ve checked only the counts.**
 
-As the search owner, identify the required IDs in the source logs first. Hold the indices and time range fixed and compare each full result with that list. Document b had a red tag but appeared in the ES|QL results only after expansion. Investigate any truncation, missing IDs or unexpected IDs. Switch to the new query for the same task only when both results match the expected list.
+As the search owner, use the source logs to list the IDs to investigate and the number of actions each requires. Suppose both a and b have red tags but both searches return only a. The counts and IDs match, yet both searches missed b. Expanding the tags brought b into the ES|QL results.
+
+Hold the indices and time range fixed and compare each full result with the expected list. If each document calls for one action, prevent repeated rows for the same ID from triggering extra actions. Defer the switch if you can’t check for missing, unexpected or duplicate actions. Treat the queries as equivalent for this task only if both produce the expected targets and action counts. If only the old query missed b, review the change separately as a fix for that omission.
 
 </aside>
 

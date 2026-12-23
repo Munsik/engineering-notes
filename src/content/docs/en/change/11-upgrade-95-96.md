@@ -1,7 +1,7 @@
 ---
 title: "Five Elasticsearch upgrade checks from 9.5.7 to 9.6.0"
 description: "The six deprecation categories checked on 9.5.7 had no warnings. Check TSDS lifecycle settings, lookup indices, pipeline size and dense_vector retrieval before moving to 9.6.0."
-translatedFrom: 4fdbe1518316c0cffd4ad20244a2a75ef64f3518
+translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
 sidebar:
   label: 11. 9.6 upgrade
   order: 11
@@ -12,7 +12,7 @@ The six categories we checked in `GET _migration/deprecations` on 9.5.7 had no w
 :::note[Scope]
 - Tested on December 14, 2026 on a local self-managed single node. I started Elasticsearch 9.5.7, created test objects, stopped the node and started 9.6.0 on the same data path. Security and ML were disabled. The data was synthetic. Run the lab shell scripts only in isolation because they can delete indices.
 - I did not reproduce a rolling upgrade, multiple nodes, or a cluster with Kibana and integrations. What I checked on Elastic Cloud Hosted (ECH) 9.6.0 is in [03](../03-managed-assets/#when-upgrades-change-definitions) and [04](../04-data-definitions/#pipeline-size-and-count-limits).
-- The scope of each breaking change comes from [Breaking changes 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes) and the product references below. On December 22, 2026, I compared them with the two archived runs.
+- The scope of each breaking change comes from [Breaking changes 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes) and the product references below. On December 23, 2026, I compared them with the two archived runs. The records do not establish the original cluster’s subscription tier.
 - The scripts that create the test objects, the pre-upgrade check and the raw results are in [`labs/change/upgrade-95-96/`](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/upgrade-95-96).
 :::
 
@@ -23,7 +23,7 @@ The six categories we checked in `GET _migration/deprecations` on 9.5.7 had no w
 | Change | When it shows up | What I measured | Response |
 | --- | --- | --- | --- |
 | Minimum lifecycle for a TSDS with neither an explicit data stream lifecycle nor an ILM policy | Right after the upgrade | Data stream lifecycle took over the existing backing index immediately | Cluster setting `data_streams.lifecycle.minimum.enabled: false` |
-| TSDS on the unmodified `metrics` policy move to data stream lifecycle | First rollover | The new backing index got `prefer_ilm: false` and data stream lifecycle | `data_streams.lifecycle.prefer_by_default.metrics_enabled: false`, or `index.lifecycle.prefer_ilm: true` in the template |
+| Data stream lifecycle manages new TSDS generations on the unmodified `metrics` policy when `prefer_ilm` is unset | First rollover | The new backing index got `prefer_ilm: false` and data stream lifecycle | `data_streams.lifecycle.prefer_by_default.metrics_enabled: false`, or `index.lifecycle.prefer_ilm: true` in the template |
 | ILM and data stream lifecycle skip lookup indices | Right after the upgrade | ILM stopped, and the retry and move APIs returned 400 | Arrange separate cleanup if required |
 | Count and size limits on ingest pipelines | Next pipeline create or update | An existing pipeline over 1mb returned a simulation result, but sending the same definition again returned 400 | Shrink the body and retest the PUT |
 | `dense_vector` fields API defaults to a number array | Search responses right after the upgrade | A vector indexed as a string came back as a number array | `format: binary` in the request |
@@ -67,7 +67,7 @@ version 9.5.7
   notes-vec: exclude_source_vectors=false  -> fields API output may change for string-encoded vectors
 ```
 
-Treat the output as a list of candidates. For streams on the `metrics` policy, check who manages each generation even if the script prints `no change`. Its template check can print that message for either explicit value of `prefer_ilm`, `true` or `false`. The script shows individual sizes for only the five largest pipelines.
+Treat the output as a list of candidates. For streams on the `metrics` policy, check who manages each generation even if the script prints `no change`. Its template check can print that message for either explicit value of `prefer_ilm`, `true` or `false`.
 
 | Item | API | Check |
 | --- | --- | --- |
@@ -77,7 +77,11 @@ Treat the output as a list of candidates. For streams on the `metrics` policy, c
 | Pipelines | `GET _ingest/pipeline` | Compact JSON size and count |
 | `dense_vector` | `GET _field_caps?fields=*&types=dense_vector&include_unmapped=true&expand_wildcards=all` and the index setting `index.mapping.exclude_source_vectors` | Indices where the value is `false` |
 
-The script estimates sizes by reserializing the retrieved definitions as compact JSON. Newlines and indentation can make the deployment request larger. Near the limit, test the exact PUT body your deployment tool sends on a 9.6.0 staging cluster.
+We ran the script twice with simulated API responses. All six definitions exceeded the size threshold, yet the report named only five in each run. When we enlarged the smallest definition until it ranked first, its name appeared and another dropped out. Match every name on your deployment list against an unfiltered `GET _ingest/pipeline` response.
+
+The script can underestimate or overestimate the size of a deployment request. Indentation adds bytes to the request. In the other direction, the script uses [Python’s default JSON encoding](https://docs.python.org/3/library/json.html), which escapes Korean characters. A deployment tool that sends those characters directly can produce a smaller request.
+
+For example, we encoded a synthetic JSON object with 180,000 copies of the Korean character `가` in `description` and an empty `processors` array. We used UTF-8 with no extra spaces or newlines. The default encoding produced 1,080,034 bytes. With `ensure_ascii=False`, the same content took 540,034 bytes. Only the first crossed the script’s threshold of 1,048,576 bytes. This calculation cannot tell us the stored size or whether Elasticsearch would accept the PUT.
 
 ## TSDS lifecycle
 
@@ -127,7 +131,7 @@ In 9.6.0, both lifecycle features skip lookup indices. In 9.5.7 I attached the s
 - Both `POST notes-lookup2/_ilm/retry` and `POST _ilm/move/notes-lookup2` returned HTTP 400 because ILM cannot manage the lookup index.
 - At 07:31:31 in the log, the regular index was gone and the lookup index remained. In the rerun both were still present when checked. There was no later confirmation of deletion in that run.
 
-If deletion is required, assign an owner and test a separate cleanup procedure against retention requirements and dependent joins. Even in the lab an acknowledged `move` and a completed deletion were separate events.
+If deletion is required, assign an owner and test a separate cleanup procedure against retention requirements and dependent joins. An acknowledged `move` alone cannot confirm deletion.
 
 ## Pipeline size and count
 
@@ -149,7 +153,9 @@ In a [separate test on two 9.6.0 nodes](https://github.com/Munsik/engineering-no
 could not create pipeline [notes-new] because the maximum number of pipelines [23] would be exceeded; this limit is controlled by the [ingest.pipeline.max_pipelines] setting
 ```
 
-In isolation, PUT the body your deployment tool sends. Simulate without a response filter and inspect `tagged`. Use both results in the [cutover decision](#key-takeaway).
+With security enabled, the `read_pipeline` privilege needed to [simulate a pipeline](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ingest-simulate) does not by itself authorize a [create or update request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ingest-put-pipeline). Check that the deployment account has `manage_pipeline` or `manage_ingest_pipelines`.
+
+In isolation, record the size in bytes of the request your deployment tool sends and the PUT response. After a failed PUT, simulating by name can still run the old definition. Once the PUT succeeds, check that the stored definition matches the one you deployed. Simulate by name without a response filter. Check the input `msg` and the output `tagged` against their expected values before [deciding on cutover](#key-takeaway).
 
 ## dense_vector in the fields API
 
@@ -167,14 +173,14 @@ In a [separate test](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f
 
 ## Known issues to check as well
 
-[Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues) flags an exception for `s3` repositories. With storage that is not fully compatible with Amazon S3, upload errors after upgrading to 9.6.0 can prevent snapshot creation or repository analysis. Amazon S3 and fully compatible products are unaffected. If recovery depends on that repository, test snapshot creation and restore in staging before cutover. This lab did not exercise that path. See [08](../08-major-upgrade/#known-issues-in-9x) for the `simple_pattern` tokenizer test.
+[Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues) lists an upload issue with `s3` repositories on both the starting version, 9.5.7, and the target version, 9.6.0. With storage that is not fully compatible with Amazon S3, uploads can fail during snapshot creation or repository analysis. Amazon S3 and fully compatible products are unaffected. If recovery depends on that repository, test snapshot creation and restore on 9.5.7 first, then repeat the test in staging on 9.6.0. This lab did not exercise that path. See [08](../08-major-upgrade/#known-issues-in-9x) for the `simple_pattern` tokenizer test.
 
 ## Upgrade checklist
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Do not cut over to 9.6.0 if the existing client cannot read the vectors. A failed pipeline redeployment also blocks cutover.**
+**Do not cut over to 9.6.0 if the existing client cannot read the vectors. Also defer cutover if you cannot verify pipeline redeployment or the processed output.**
 
 The six checks on 9.5.7 gave no deprecation warnings. On 9.6.0, a client expecting strings decoded neither document in the default response. With `format: binary` in `fields`, it recovered the original coordinates from both. Simulating `notes-big` returned the input `msg: ok`, yet a PUT with the same definition returned HTTP 400 in both runs.
 
@@ -185,7 +191,7 @@ Have the release engineer record the decoded coordinates, the deployment PUT res
 1. Run `precheck-96.py` on 9.5.x to find what is affected.
 2. For each TSDS, decide between staying on ILM and moving to data stream lifecycle, and put it in the template. Look first at TSDS with `prefer_ilm: false` and no lifecycle.
 3. Verify lookup index retention requirements and the replacement cleanup process.
-4. Shrink definitions near the limit and retest the deployment request.
+4. Check the request size for every pipeline you plan to deploy. If it exceeds the limit, adjust the serialization or the definition and retest.
 5. Find code that reads `dense_vector` through the fields API.
-6. Upgrade a test environment to 9.6.0 and try rollovers and PUTs with your real templates and pipelines.
+6. Upgrade a test environment to 9.6.0 and try rollovers and PUTs with your real templates and pipelines. Check the output of the version you deployed.
 7. After the upgrade, compare `managed_by` and `next_generation_managed_by` from `GET _data_stream`, and `_ilm/explain`, with the results from before.

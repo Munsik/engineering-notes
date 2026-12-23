@@ -1,17 +1,17 @@
 ---
 title: "Checking notification gaps during Kibana Universal Alerting migration"
 description: "Compare when Classic and Universal Alerting rules activate. Keep Classic running until the destination records the required incident notifications."
-translatedFrom: 013a0ff5dbbc440cdc1a34d5d2bc43f2d3b57097
+translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2
 ---
 
-Both rules flagged `checkout` at 07:14. The first notification recorded for Universal Alerting arrived at 07:25, when the alert was already `recovering`. The Classic rule had no actions configured, so we could compare alert timing only. Before disabling Classic, check both the new rule’s action policy and the destination’s records.
+The Classic rule and the Universal Alerting rule using `keep_last` both activated alerts for `checkout` at 07:14. The first notification recorded for Universal Alerting arrived at 07:25, when the alert was already `recovering`. The Classic rule had no actions configured, so we could compare alert timing only. Before disabling Classic, check both the new rule’s action policy and the destination’s records.
 
 :::note[Scope]
-- We ran two different experiments on Elastic Cloud Hosted 9.6.0 on December 14, 2026. The first test compares Classic and Universal Alerting side by side. The [second experiment](#second-experiment), from 08:29, covers frequency, severity conditions, `resolve` and watchdog rules. Times in the text and screenshots are UTC. We rechecked the setup requirements and policy execution history against the documentation on December 21, 2026.
-- [Kibana 9.6.0 release notes](https://www.elastic.co/docs/release-notes/kibana) list Universal Alerting as generally available and enabled by default. Recheck any settings from the experimental 9.5 release against the 9.6 documentation.
+- We ran two different experiments on Elastic Cloud Hosted (ECH) 9.6.0 on December 14, 2026. The first test compares Classic and Universal Alerting side by side. The [second experiment](#second-experiment), from 08:29, covers frequency, severity conditions, `resolve` and watchdog rules. Times in the text and screenshots are UTC. We checked the documentation on setup, policy scope, execution history and missing data on December 23, 2026.
+- [Kibana 9.6.0 release notes](https://www.elastic.co/docs/release-notes/kibana) list Universal Alerting as generally available and enabled by default. If you tried the experimental 9.5 release, [upgrade to 9.6 or later](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview) and retest alert states and notification routing with the same input. Compatibility with your previous settings is unverified.
 - On Elastic Stack, sending notifications with Universal Alerting requires an Enterprise license ([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)). On Serverless, Universal Alerting is available only in Observability projects.
 - The Classic Alerting design is in [01. Silence you can trust](../01-trustworthy-alerting/). Code and results for the first test are in [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting), and for the second experiment in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
 - On local Kibana 9.6.0, we tested two services in sequence in the same environment. We checked the records the workflow wrote to a local index. External delivery and human acknowledgment were outside the test.
@@ -47,6 +47,10 @@ flowchart LR
 I did not find a feature in the 9.6 documentation that converts a Classic rule into a Universal Alerting rule. Rules are created from the ES|QL editor, the rule builder, a query in Discover, or Agent Builder ([Create a rule](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/create-a-rule)). Each rule you move is rewritten in ES|QL.
 
 ## Test setup
+
+:::caution[Before running the Console file]
+The generator below writes a file that starts with `DELETE notes-96-ua-lat`. Running the file [deletes the index and its documents](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-delete). Switching [Kibana spaces](https://www.elastic.co/docs/deploy-manage/manage-spaces) on the same cluster still targets the same index. Use a test cluster, confirm the index is safe to delete, and [prepare the notification route](#migration-order) first.
+:::
 
 The generator models three services at 10-second intervals with a reference time of 07:08. The [generator’s time windows](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/detection/universal-alerting/gen.py) yield 270 + 270 + 102 = 642 samples. The [original summary](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/detection/universal-alerting/results/ech-9.6.0.json) reports 643. The original input is unavailable, so the difference of one remains unexplained. The table shows input intervals with exclusive end times.
 
@@ -134,9 +138,9 @@ Severity changes within the same alert. The `checkout` alert recorded high 6 tim
 
 - The default, `ignore`, skips the data presence check. With the default recovery strategy used here, a group recovers when it stops matching. The Classic ES query rule also closed the `inventory` alert. Neither outcome established that the service was healthy.
 - `keep_last` runs a presence query when a group disappears and keeps the last state if there is no data ([No-data handling](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-no-data-handling)). In the test, the `inventory` alert had no new rule events after the single `no_data` record at 07:22, and stayed Active on the Alerts page until the test ended.
-- In the [second experiment](#second-experiment), `delta` stopped reporting at 08:38. With `resolve`, the rule recorded `status: no_data` at 08:40:32 and immediately became inactive. Both `rep1` and `pst3` recorded an inactive receipt at 08:40. The alert closed because data stopped arriving.
+- In the [second experiment](#second-experiment), `delta` stopped reporting at 08:38. With `resolve`, the rule recorded `status: no_data` at 08:40:32 and immediately set the alert to inactive. Both `rep1` and `pst3` recorded an inactive receipt at 08:40. The alert closed because data stopped arriving. According to the [recovery delay documentation](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-rule-recovery), `resolve` closes the alert on the first no-data check even with a delay configured. The delay was zero in this test.
 
-`keep_last` prevents a false recovery, but it does not tell you that ingest stopped. The alert stays active and its status does not change, so the `on_status_change` policy in the notifications section below sent nothing more for it. For a service where you need to know about an ingest gap, watch the `no_data` records separately. This query uses the same fields (`type`, `status`) I queried in the test.
+`keep_last` prevents a false recovery, but it does not tell you that ingest stopped. The alert stays active and its status does not change, so the `on_status_change` policy in the notifications section below sent nothing more for it. Watch the `no_data` records separately in this case. The [presence check](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-no-data-handling) runs when a previously breaching group stops matching. To catch gaps that start while a service is healthy, monitor the time of the last input for each service separately. This query uses the same fields (`type`, `status`) I queried in the test.
 
 ```esql
 FROM .rule-events
@@ -155,7 +159,7 @@ Only two notifications reached the receiving index in the first experiment.
 | 07:25:29 | `checkout` on `notes-96-ua-keep` | `recovering` |
 | 07:26:30 | `checkout` on `notes-96-ua-keep` | `inactive` |
 
-The receiving index had no pending or active notification for `checkout`. The first receipt showed `recovering`, when the rule was still checking for recovery. The alert closed at `inactive`. There were no receipts for `inventory`. We checked Policy history for each alert.
+The receiving index had no pending or active notification for `checkout`. The first receipt showed `recovering`, when the rule was still checking for recovery. The alert closed at `inactive`. There were no receipts for `inventory`. The table shows Policy history for the `checkout` alert.
 
 ![Policy history tab of a Universal Alerting alert. Failed with workflow_not_found at 07:13:31 and 07:14:26, then Throttled at 07:15:26 and 07:16:28.](../../../../assets/detection/ua-policy-history.jpg)
 
@@ -169,7 +173,7 @@ The receiving index had no pending or active notification for `checkout`. The fi
 
 - The policy history showed no further active dispatch after the workflow became available at 07:16. This does not establish how other failures are retried.
 - `on_status_change` calls the workflow only when the status changes. From 07:15 the status stayed the same, so the calls were Throttled. The next call came at 07:25 after the change to recovering. In the test it attempted one call for each change: pending, active, recovering, inactive.
-- The change from high to critical severity did not produce a new notification. The documentation also says a policy that already applied is not called again because of a severity change. If the alert newly enters another policy's scope, that policy is called ([About action policies](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies)).
+- The change from high to critical severity did not produce a new notification. The documentation also says a policy that already applied is not called again because of a severity change. If the alert enters another policy’s scope for the first time and passes the other checks, that policy can invoke a workflow ([About action policies](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies)).
 - `inventory` also had Failed for the same reason at 07:13:31 and 07:14:26, then Throttled until 07:22:30, and no records after that. An alert held in active by `keep_last` does not change status, so the policy has no reason to be called again.
 - If a recovery message needs the p95, check whether the received `alerts[].data` includes it. The ECH summary omits that field. If the value is missing, query the original time window in the workflow.
 
@@ -181,13 +185,17 @@ FROM .kibana-event-log-*
 | STATS n = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY event.action
 ```
 
-There were 13 `unmatched` records between 07:13:31 and 07:25:32. This overlaps the alerts for the untagged `notes-96-ua-ignore` rule. The aggregate omits rule IDs, so we cannot attribute all 13 to that rule. Unmatched alerts are absent from Execution history. Check the underlying event log for the rule.
+Policy history showed Throttled 10 times for `checkout` and 8 times for `inventory`. The event log query counted 10 `throttled` records. Some timestamps appeared in both alerts’ histories. The difference between 18 entries across the two views and 10 log records tells us nothing about how many notifications went missing. Check the destination for receipts.
+
+There were 13 `unmatched` records between 07:13:31 and 07:25:32. This overlaps the alerts for the untagged `notes-96-ua-ignore` rule. The aggregate omits rule IDs, so we cannot attribute all 13 to that rule. If the underlying event log shows `unmatched` for that rule, check the routing tags and the policy’s KQL expression.
+
+An empty [Execution history](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/review-action-policy-execution-history) alone is no reason to change tags. The view omits both alerts excluded before policy evaluation and alerts that matched no policy. Check whether the policy was enabled or snoozed at the time. For each alert, check the `reason` on `suppress` records in `.alert-actions` for [acknowledgment, alert snoozing, manual resolution, or maintenance coverage](../03-silencing/). Dispatched confirms a workflow invocation. Check each workflow step and the destination’s records next.
 
 ## Rules that record without notifying
 
 A `kind: signal` rule only writes the rows that meet the condition to `.rule-events` as `type: signal`. In the test it wrote 12 for `checkout` and 9 for `inventory`, with no episode and no severity. They do not appear on the Alerts page and no action policy evaluates them.
 
-In Classic Alerting, conditions you only want on record, with no notification, often became rules without actions that filled up the alerts page. When you move, turn those rules into signals and the Alerts page and the notification path stay clean. Look at the matching records in Discover or on a dashboard with ES|QL.
+If the on-call engineer uses the Alerts page to review and close alerts, keep `kind: alert` even if the Classic rule has no actions. Choose `kind: signal` only when [a record of matching rows](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/rule-event-field-reference) in Discover is enough.
 
 ## Second experiment
 
@@ -209,7 +217,7 @@ I ran a second test the same day from 08:29 to cover four things the first test 
 
 ### Notifying again
 
-These are the minutes at which the workflow received notifications. `i` marks an inactive notification. The rest are active notifications. Minutes 47 to 50 are empty because I snoozed `rep1` then. A person closed the `beta` alert at 08:38, and a new alert opened at 08:39.
+These are the minutes at which the workflow received notifications. `i` marks an inactive notification. The rest are active notifications. An operator closed the `beta` alert at 08:38, and a new alert opened at 08:39. At 08:47:16, I snoozed only the `rep1` policy. From 08:47 through 08:50, the workflow received no `rep1` notifications for `beta`. It received an `active` notification for `beta` from `pst3` at 08:50.
 
 | Policy | `delta` (stopped sending at 08:38) | `beta` |
 | --- | --- | --- |
@@ -279,7 +287,7 @@ I summed the policy counts in `alert_actions_counts_since_0829` from the [second
 | --- | --- | --- |
 | `fire` | 1 + 19 + 36 + 97 | 153 alert actions |
 | `notified` | 1 + 16 + 36 + 97 | 150 workflow calls |
-| Throttled `suppress` | 23 + 32 + 74 | 129 suppressions, excluding other reasons such as acknowledgement |
+| Throttled `suppress` | 23 + 32 + 74 | 129 suppressions, excluding other reasons such as acknowledgment |
 
 The entire difference comes from `int3`, with 19 `fire` and 16 `notified` records. One group of four alerts would explain a difference of 3. So would three groups of two. You need individual receipts to identify delivery failures or attribute the difference to a particular recovery.
 
@@ -287,14 +295,22 @@ The entire difference comes from `int3`, with 19 `fire` and 16 `notified` record
 
 ## Migration order
 
-This is the order I use, based on this test.
+1. List the features the on-call team uses for each Classic rule. Consider a signal if you only need matching rows. Whether you can replace features specific to rule types such as Anomaly Detection remains unverified. Keep those rules in Classic for now.
+2. Before enabling the new rule, review the scope and destinations of every enabled [action policy](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies) in the space. Kibana evaluates policies independently. Even with a test routing tag, an eligible test alert still matches a production policy with an empty scope. If you cannot rule out a production page, use a [separate space](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup) with only test destinations.
+3. Keep the existing paging route. Set up the test connector and workflow first. Run the workflow manually and verify receipt. Then create the policy and enable the rule last.
+4. Feed both rules the same synthetic input. Compare Universal `.rule-events` and Classic `.alerts-*` over the same period. Record consecutive breaches, activation times and closure times by group. Match the test alert’s Policy history to the destination’s receipts and check for unexpected policies. If alert states match but notifications double, pause the migration. Compare receipt times with each policy’s history to distinguish scheduled repeats from multiple policies notifying on the same alert.
+5. For [reminders](#notifying-again) about a long-running alert, test `On status change + repeat at interval` with Notify per Alert. Check the actual intervals between receipts. If you use a [severity filter](#a-policy-that-selects-by-severity) to send only critical alerts, add a policy that receives recoveries.
+6. Agree on a test time with the on-call engineer. Use test input to activate a new alert on the production route, then send normal values to verify automatic recovery. [Manual resolution](../03-silencing/) can suppress notifications, so it cannot substitute for this test. For each rule, group and alert ID, record the required states, destinations, policy outcomes and receipt times. If any required notification remains unconfirmed, keep the existing route and retest that step.
 
-1. Sort your Classic rules by rule type. Split them into rules you can move to ES|QL, rules that only record and never notify (signal candidates), and rules to keep in Classic (those that depend on a rule type's own features, such as the Anomaly Detection rule).
-2. Create the workflow and connector first, and run the workflow manually to confirm that the receiving side gets it. Then create the action policy, and the rule last. Starting the rule before its delivery path is ready can cost you the first notification.
-3. Compare Universal `.rule-events` and Classic `.alerts-*` over the same time window. Record consecutive breaches, activation times and closure times by group.
-4. Keep the existing paging route and send the new rule to a separate test destination to avoid duplicate pages. Reproduce an incident with synthetic input. Check Policy history for Failed and the event log for `unmatched`. Even if both checks pass, look for the same alert’s `active` notification at the destination.
-5. For reminders about a long-running alert, test `On status change + repeat at interval` with Notify per Alert. Compare the configured interval with receipt times. If you send critical alerts through their own policy, add a policy that receives recoveries ([Notifying again](#notifying-again), [A policy that selects by severity](#a-policy-that-selects-by-severity)).
-6. Send a test notification to the production destination. Review the opening and recovery records with the on-call engineer. Disable the Classic rule only after confirming all required notifications. If any are missing, keep the existing route and retest.
+Here’s how the first test looked for `checkout` on `notes-96-ua-keep`. The destination was the test index where the workflow wrote receipts.
+
+| State | Policy history (UTC) | Test destination (UTC) |
+| --- | --- | --- |
+| Incident opens (`active`) | 07:14:26 Failed | No record |
+| Checking recovery (`recovering`) | 07:25:27 Dispatched | 07:25:29 |
+| Alert closes (`inactive`) | 07:26:27 Dispatched | 07:26:30 |
+
+Test resumption separately. Stop input for one service only. Resume with values above the threshold, then send normal values. Compare the first fresh record, the p95 and alert state at the evaluation that includes it, and the recovery notification once normal values take effect. Exclude closures due to `no_data`, such as `delta`, when checking recovery on normal readings. This resumption test is a recommendation. Its outcome remains unverified.
 
 On Elastic Stack, a rule’s Elasticsearch API key retains the privileges captured at issuance. Later role changes do not update that key. Check the rule execution history for query failures. An action policy with no stored key reports `missing_api_key`. A deleted or changed policy key can produce `schedule_error`. Workflow steps run with the policy key, so check each step even after a dispatch. See [Universal Alerting authorization](https://www.elastic.co/docs/explore-analyze/alerting/esql/manage/authorization) and [Classic API key management](../../change/05-kibana-objects/#rules-and-api-keys).
 
@@ -323,18 +339,20 @@ If volume is high, separate [state changes](https://www.elastic.co/docs/explore-
 
 [Setup and verification](https://github.com/Munsik/engineering-notes/tree/main/labs/controlled) · [inputs.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/inputs.json) · [events.json](https://github.com/Munsik/engineering-notes/blob/main/labs/controlled/results/events.json)
 
-[When to retire the old rule](#key-takeaway)
-
 [We hid one receipt at a time](https://github.com/Munsik/engineering-notes/tree/f9c62329b732990173fb51b71840e2089eb98558/labs/editorial-103/labels-and-events). Matching the fire actions to the rule events first left one transition with unconfirmed delivery each time. A missing receipt alone cannot distinguish a delivery failure from a gap in the log. Separately, we ran the synthetic input generator twice with a fixed clock. Both runs produced 642 records.
+
+Do 12 receipts account for all 12 transitions? In a copy of the [receipt log](https://github.com/Munsik/engineering-notes/blob/cdaecbfdaf6ba485a8e9818e210b2f49bc356507/labs/controlled/results/events.json), we selected two `active` receipts for the same group from different rules. Replacing the fifth receipt with a copy of the second left the counts by group and status unchanged. Matching by transition left one receipt unconfirmed and another recorded twice. This simulation provides no evidence of an actual retry.
+
+[When to retire the old rule](#key-takeaway)
 
 ## Decision guide
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Run both rules against the same incident before switching.**
+**Keep the Classic rule running if the opening notification is missing.**
 
-Both rules activated for `checkout` at 07:14, but the first receipt on the new route showed `recovering` at 07:25:29. As the on-call engineer, match opening and recovery notifications for the same alert across policy history and the production destination. Test a reporting gap and resumption too. Disable the old rule only after verifying every required notification.
+Classic and the `keep_last` rule both activated for `checkout` at 07:14, but the first receipt on the new route showed `recovering` at 07:25:29. As the on-call engineer, [check who could get paged before testing](#migration-order). When testing the production route, match opening and recovery notifications for the same alert across policy history and the destination’s records. Test a reporting gap and resumption too. Disable the old rule only after verifying every required notification.
 
 </aside>
 
@@ -344,8 +362,8 @@ Both rules activated for `checkout` at 07:14, but the first receipt on the new r
 | What if the alert flaps as it closes? | Use a recovery condition (`recovery.strategy: condition`) for headroom rather than a recovering count |
 | Data that may stop arriving | Use `keep_last` to prevent false recovery, and watch the `no_data` records separately |
 | Data where a gap can close the alert | `resolve`. For example, an empty queue stops emitting records and you monitor ingest separately. The close leaves a `no_data` record, so you can tell it from a recovery |
-| A condition that needs no notification | `kind: signal` |
-| Why didn't the notification arrive? | Check Failed and Throttled in the alert's Policy history. If no policy picked it up, check `unmatched` in the event log |
+| What if I need no notifications? | Choose `kind: signal` for matching rows alone. Use `kind: alert` to manage alerts on the Alerts page |
+| Why didn't the notification arrive? | Check Policy history for Failed and Throttled. If execution history is empty, check exclusions such as maintenance and look for `unmatched` in the event log |
 | How do I notify again for a long-running alert? | Set `On status change + repeat at interval` per Alert and check reminders and recovery notifications separately |
 | What if I send only critical alerts separately? | Recovery events carry no severity, so that policy never sends the close. Add a policy that receives recoveries |
 | How do I get told about an ingest gap? | Test the delivery path for the `no_data` watchdog. Confirm fresh input before declaring recovery, even if the watchdog closes |

@@ -1,7 +1,7 @@
 ---
 title: Search
 description: How to choose a query language, keep Query DSL and ES|QL queries light, set up the Korean analyzer (Nori) and user dictionaries, run the Synonyms API, build the retrieval layer for semantic search and RAG, assemble LLM context, run Agent Builder and Workflows, trace agents and evaluate retrieval, context and answers.
-translatedFrom: da0ebf465e44e909a7f3e260445e85519b78ce2f
+translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
 sidebar:
   label: Overview
   order: 0
@@ -56,13 +56,13 @@ Does the faster query still find the documents you need? Start with one question
 | The index is RED after adding a rule and reopening the index | With `lenient: false`, check for invalid rules in the stored set and inspect allocation failures. Filter rules through a validation index before they go into the production set. | [05](05-synonyms/#the-time-bomb-in-lenient-false) |
 | What happens to chunks when I put Korean documents in semantic_text? | With the default (250 words), a short document becomes a single chunk. If there is heading structure, use `recursive` markdown or pre-split by section. | [06](06-retrieval-layer/#chunking) |
 | rrf or linear for hybrid? | rrf without a query set, linear to compare weights once you have one. With a reranker, the difference between them almost disappeared. | [06](06-retrieval-layer/#hybrid-how-to-combine-lexical-and-semantic) |
-| Raising the reranker window gives an error | The reranker's `rank_window_size` cannot exceed the sub-retriever's. Raise both. | [06](06-retrieval-layer/#rerank) |
+| Why does a larger reranking window fail? | A reranking window of 30 exceeds an RRF window of 10. Test an RRF window of 30 first, then change the reranking window. | [06](06-retrieval-layer/#rerank) |
 | Is passing only the top result to the LLM enough? | Check for both the rule and its exceptions. Retrieve missing sections from the same version with the user’s permissions. | [07](07-context-assembly/#the-unit-to-pass) |
 | What if I change semantic_text's inference_id to another model? | With Jina v3 documents and v5 small queries, the correct section ranked first for none of 36 questions. Re-embed and test before switching. | [08](08-model-dependency/#ranking-changes-at-the-same-dimensions) |
 | Will I notice if a scheduled workflow stops? | A recent heartbeat can hide a gap. Match each scheduled time to a run and a result at the destination. | [09](09-agents-in-production/#when-a-scheduled-workflow-silently-stops) |
 | Can I trust LLM judge scores as they are? | Judges passed 20 to 33 of the same 36 answers in one comparison. Adding passages also changed the instructions. Compare errors by question under one rubric. | [10](10-rag-evaluation/#agreement-with-human-judgments) |
 | The evaluation score alert fired when nothing changed | Generation and grading can both vary. Rescore the same answers first and compare errors by run. | [10](10-rag-evaluation/#storing-scores-and-alerting-on-drops) |
-| Is the official tool failure alert enough? | Two tool errors fell below the example threshold of more than five. The two argument errors had no tool spans and appeared on chat spans. | [11](11-agent-traces/#running-the-official-example-alerts-on-these-traces) |
+| Is the official tool failure alert enough? | Two tool errors fell below the example threshold of more than five. Both requests with a string in place of an integer had chat span errors and no tool spans. | [11](11-agent-traces/#running-the-official-example-alerts-on-these-traces) |
 | Why did the answer omit a number when the right manual ranked first? | Check whether the right section was retrieved, then whether the sentence survived in the final model input. | [12](12-context-metrics/) |
 
 ## Reading order
