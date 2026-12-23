@@ -470,3 +470,13 @@ ingest/06-flow-dashboard.md	C26	P	batch64-review.md · 영어 단답이 송신�
 ml/anomaly-detection/04-reading-results.md	C26	P	batch64-review.md · 한국어 형식별 판단이 반대다.
 search/03-esql.md	C26	P	batch64-review.md · 한국어 단답과 영어 설명에서 범위 변경을 판정하지 못했다.
 search/12-context-metrics.md	C26	P	batch64-review.md · 설명형에서 두 언어 모두 판단을 유보한다.
+change/11-upgrade-95-96.md	C26	P	batch65-review.md · 한국어 단답과 설명의 전환 조건이 달랐다.
+detection/02-universal-alerting.md	C26	E	batch65-review.md · 발생 알림과 회복을 맞추고 단절·재개 확인 전에는 전환하지 않는 조건을 두 언어에서 대조했다.
+ml/anomaly-detection/06-operations.md	C26	P	batch65-review.md · 한국어 단답과 영어 설명이 판단을 유보했다.
+ml/anomaly-detection/08-hands-on-lab.md	C26	P	batch65-review.md · 예외를 분리하는 질문에서 한국어 근거형이 유보했고, 별도 영어 질문에서는 기존 설정 복원을 놓쳤다.
+ml/anomaly-detection/11-many-jobs.md	C26	P	batch65-review.md · 단답 두 언어에서 자원과 동시 기동 한도를 따로 확인하지 않았다.
+search/01-query-languages.md	C26	P	batch65-review.md · 한국어 단답에서 건수가 같고 ID가 다른 결과를 동일하다고 답했다.
+search/04-korean-analysis.md	C26	P	batch65-review.md · 두 언어 단답 모두 같은 복합명사의 색인·검색 토큰을 비교할지 묻는 질문에 N으로 답했다.
+search/06-retrieval-layer.md	C26	P	batch65-review.md · 재정렬 입력 포함과 최종 반환을 혼동했다. 한국어 설명은 15위를 최종 결과로 단정했다.
+search/10-rag-evaluation.md	C26	P	batch65-review.md · 영어 단답과 근거형이 갈렸다.
+search/11-agent-traces.md	C26	P	batch65-review.md · 한국어 근거형에서 도구 호출 전의 인자 오류를 배제할 수 있는지 유보했다.

@@ -69,3 +69,7 @@
 - [9.6.0 호환성 변경](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes)에서 lookup 인덱스의 수명주기 제외, 수집 한도, 벡터 응답과 TSDS 변경 두 가지를 구분한다. [알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)에 따라 S3와 완전히 호환되지 않는 저장소는 스냅샷 생성 및 복원 경로를 별도로 검증한다.
 - [수명주기 기본값](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/data-stream-lifecycle-settings)은 최소 수명주기와 기본 metrics 정책의 적용 조건이 다르다. [스트림 변경](https://www.elastic.co/docs/manage-data/data-store/data-streams/modify-data-stream)에서 기존 세대와 템플릿을 구별한다. [템플릿 시뮬레이션](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-template)에는 manage_index_templates 권한이 필요하다.
 - [파이프라인 한도](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/ingest-settings)는 생성 시 개수, 요청 및 정의 크기, 합계 증가 여부를 따로 본다. [응답 필터](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/common-options)를 설명에만 적용하면 설명 없는 항목이 빠질 수 있다. [벡터 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector)는 기본 배열과 binary 형식에서 클라이언트가 같은 좌표를 읽는지 확인한다.
+
+### 2026-12-24 개정 범위
+
+11에서 전환 전에 좌표 복원 결과와 파이프라인 배포·처리 기록을 함께 남긴다. [대조 근거](../reviews/evidence-103/batch65-review.md)
