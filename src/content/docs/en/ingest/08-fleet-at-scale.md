@@ -1,17 +1,17 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
-description: "Start with a small group. Verify agent health and event flow before expanding a rollout, and test connectivity during a Fleet Server outage."
-translatedFrom: 5367b284f230797963700dac9147b11f55e6e790
+description: "After a Fleet policy or version change, match each canary’s sent sequence numbers to the collecting agent ID before expanding the rollout."
+translatedFrom: 96d0b0240f91711b342c8bedcde1108bf5c9d663
 sidebar:
   label: 08. Fleet at scale
   order: 8
 ---
 
-Fleet reports a healthy Agent after a policy change, yet the latest log from its host hasn’t advanced. Check the management connection and the data path separately before rolling out to the next group.
+After a container replacement, Fleet lists the same host twice. Both entries are `online`, and you can find every new log entry in search. Before you roll out to the next group, check which agent collected those logs after the switch.
 
 :::note[Scope]
-- Fleet, Fleet Server and Elastic Agent 9.x, written mainly for self-managed Fleet Server. The official documentation was rechecked on December 22, 2026.
-- Automatic upgrades by policy became generally available in Stack 9.1. The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list `Automatic agent binary upgrades` under Enterprise. [Manual rollback](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) for Fleet-managed Agents reached GA in 9.3. Check eligibility and the local copy of the previous installation separately.
+- Fleet, Fleet Server and Elastic Agent 9.x, written mainly for self-managed Fleet Server. The official documentation was rechecked on December 23, 2026.
+- Automatic upgrades by policy became generally available in Stack 9.1. The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list `Automatic agent binary upgrades` and reusable integration policies under Enterprise. Scheduled upgrades and per-policy output assignment are listed under Platinum and Enterprise for self-managed deployments and under Gold, Platinum and Enterprise for Hosted. Self-managed Platinum is for existing customers only. [Manual rollback](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) for Fleet-managed Agents reached GA in 9.3. Check eligibility and the local copy of the previous installation separately.
 
 [Policy polling test environment](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation)
 :::
@@ -22,7 +22,7 @@ Fleet reports a healthy Agent after a policy change, yet the latest log from its
 
 - Agents check in to Fleet Server with HTTP long-polling. By default, if there’s no configuration change or action to deliver, the agent checks in again after 5 minutes. You can adjust this interval ([Agent health status](https://www.elastic.co/docs/reference/fleet/agent-health-status)).
 - Changing a policy creates a new revision, and that policy's Agents receive it in their next check-in response. Disconnected agents can lag behind.
-- The time it takes for `Offline` to become `Inactive` is set by the inactivity timeout (same page).
+- [Fleet](https://www.elastic.co/docs/reference/fleet/monitor-elastic-agent) shows `Healthy` when an agent has enrolled and checked in and no policy update or automatic binary update is in progress. The installed version can still be out of date. For `Unhealthy`, investigate errors or degraded functionality, such as missing permissions for an input. [Fleet Server](https://www.elastic.co/docs/reference/fleet/fleet-server-scalability) marks an agent `Offline` after 5 minutes without a check-in. Extending the long poll leaves that threshold unchanged. The inactivity timeout determines when an `Offline` agent becomes `Inactive`.
 
 ## Policy design
 
@@ -43,8 +43,8 @@ A [self-managed Fleet instance](https://www.elastic.co/docs/reference/fleet/flee
 
 1. Test the change in a lab. Give a small canary group its own policy with production-equivalent inputs, outputs and monitoring.
 2. Check for [integration policies shared across agent policies](https://www.elastic.co/docs/reference/fleet/agent-policy) and shared outputs. Editing either can affect production. If you cannot isolate the setting, keep the test out of production. Check subscription coverage for per-policy outputs and reusable integration policies.
-3. Record the canary agent IDs, target revision and version. Confirm the change in Fleet. If the control revision changed too, pause and check assignments.
-4. Find a new event and [compare sent and stored sequence numbers](../05-count-reconciliation/) for a closed interval. Proceed to the next policy if there are no gaps or duplicates and the control is unchanged. If sender records are missing, pause and use the [flow dashboard](../06-flow-dashboard/) to locate when input and output diverged.
+3. Record the agent ID, policy ID, revision and version for each canary and each agent in the control group. If you reenroll a canary, record its old and new IDs together. Verify that the canary has the target policy and version and that the control remains unchanged.
+4. Write new logs after the switch. Once the writer stops, [compare sent and stored sequence numbers](../05-count-reconciliation/) and identify the collector for each event. If the send log is missing, pause the rollout and request it from the sender. If no new logs appear, use the [flow dashboard](../06-flow-dashboard/) to locate when input and output diverged.
 
 A binary auto-upgrade percentage does not limit the scope of ordinary policy edits.
 
@@ -56,7 +56,7 @@ Two agents can use the same sequence number. In a [check of stored records](http
 
 | Method | Behavior | Source |
 | --- | --- | --- |
-| Immediately | The selected Agents upgrade right away. The documentation advises against it for batches of more than 10 | [Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) |
+| Immediately | Upgrades start immediately. Elastic advises against this option for batches of more than 10 agents. | [Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) |
 | Maintenance window | Spread evenly over a time window you set | Same page |
 | Rollout period for policy auto-upgrades | Applies when at least 10 agents are due for upgrade. The larger of 10 minutes or `number of Agents x 0.03` seconds | Same page |
 | Automatic upgrades per policy (GA in 9.1) | Set a target version and percentage of active agents. New assignments change the target count. The automatic task runs every 30 minutes by default | Same page. Depends on subscription level |
@@ -70,11 +70,13 @@ Two agents can use the same sequence number. In a [check of stored records](http
 
 The dialog shows three agents selected for an upgrade to 9.5.7 over two hours. It doesn’t tell you whether all three finished within that window. After the rollout, check the installed version and look for new events for each agent ID on your original list.
 
-Recommended order:
+The [Kibana v9 bulk upgrade API](https://www.elastic.co/docs/api/kibana/v9/operation/operation-post-fleet-agents-bulk-upgrade) requires `agents` and `version` for `POST /api/fleet/agents/bulk_upgrade`. You need the `fleet-agents-all` privilege and the `kbn-xsrf` header. Save the target IDs before the rollout. If you set `rollout_duration_seconds`, the minimum is 600 seconds. The API also accepts a separate `batchSize` option. Neither `actionId` nor `count` in the response confirms completion on individual agents.
+
+### Upgrade order
 
 1. Check [installation and version restrictions](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent). Replace DEB or RPM packages and container images separately. For a new minor release through Fleet, check compatibility and upgrade Fleet Server first. Within the same minor release, agents can run a newer patch.
 2. Upgrade the canary first. For example, observe normal delivery for a day before raising the policy auto-upgrade percentage to 10%, 50% and 100% in stages. Without that feature, use maintenance windows by policy. Scheduling a specific start time has separate subscription requirements.
-3. Pause if problems appear. Manual rollback in Fleet requires both the previous and current versions to be at least 9.3.0, a supported subscription and installation method, and the previous installation files on disk within seven days of upgrading. Roll back the canary first and check for duplicates from re-ingestion.
+3. Pause if problems appear. Manual rollback in Fleet requires both the previous and current versions to be at least 9.3.0. DEB and RPM packages are ineligible. Check your subscription and the previous installation files on disk, then roll back within seven days of the upgrade. When you select multiple agents, the rollback menu can be available even if some agents will fail. Roll back the canary first, then check each agent’s version and look for duplicates from re-ingestion.
 
 Check [known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues). On Fleet Server 9.5.5, the version in the lab, and 9.4.8, policy delivery can stall after a restart even when check-ins succeed. If `Updating` persists, look for `Waiting for initial configuration and composable variables` and check the actual revision. Fleet 9.4.6 and 9.5.3 can trigger a crash loop with a remote Elasticsearch monitoring output. Reproduce production monitoring settings on the canary.
 
@@ -82,7 +84,7 @@ Handle integration upgrades in the same order. Automatic upgrade settings and th
 
 ## Policy propagation and image changes on one canary
 
-On December 18, 2026, we ran Elasticsearch and Kibana 9.6.0, Fleet Server 9.5.5 and two 9.5.4 Agents on Rancher Desktop (arm64, 2 vCPUs, 5.79 GiB) under a trial license. A canary read a file. The control had a separate policy. We enabled Agent log monitoring on the canary, then the control, and disabled it in the same order. We repeated the cycle twice.
+On December 18, 2026, we ran Elasticsearch and Kibana 9.6.0, Fleet Server 9.5.5 and two 9.5.4 Agents on Rancher Desktop (arm64, 2 vCPUs, 5.79 GiB) under a trial license. A canary read a file. The control had a separate policy. We enabled Agent log monitoring on the canary, then the control, and disabled it in the same order. We ran two enable-and-disable cycles in total.
 
 | Policy change | Canary seconds, runs 1 / 2 | Control seconds, runs 1 / 2 |
 | --- | --- | --- |
@@ -95,7 +97,27 @@ We timed from sending the update until the Fleet list first showed both the targ
 
 ### Reenrollment during replacement
 
-Both [containerized Agents](https://www.elastic.co/docs/reference/fleet/elastic-agent-container) reported `upgradeable: false`. We changed image tags on the canary. This leaves Fleet's in-place upgrade and rollback commands untested. Even with the state volume preserved, passing a fresh enrollment token and `FLEET_ENROLL=1` again left two `online` entries with the same hostname and different versions in both trials. Only the first trial had live input during reenrollment. We compared the listings alone and did not time the expiry of the older entry. The hostname alone could not identify the active collector.
+Both [containerized agents](https://www.elastic.co/docs/reference/fleet/elastic-agent-container) reported `upgradeable: false`, so we replaced the canary image. In both reenrollment trials, Fleet listed 9.5.4 and 9.5.5 as `online` at revision 6. The [second trial’s code](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation/reenroll.py) selected entries with the hostname `canary`. The saved lists omit agent IDs. We can’t tell whether both agents read the file at once or when the older entry disappeared.
+
+We kept the state volume and passed a fresh enrollment token with `FLEET_ENROLL=1`. Only the first trial kept writing logs during reenrollment. The [lab notes](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation/README.md) report that selecting an entry by list order led to a timeout after 145 seconds even though logs from 9.5.5 were already searchable. The second reenrollment took place after the writer stopped in the image replacement test below. The version counts at that point covered earlier writes, with 600 events from 9.5.4 and 444 from 9.5.5. Compare only the agent lists across the two reenrollment trials.
+
+### Identifying the collector after the switch
+
+[Look up each agent in Kibana](https://www.elastic.co/docs/api/kibana/v9/operation/operation-get-fleet-agents-agentid) with `GET /api/fleet/agents/{agentId}`. Record `id`, `policy_id`, `policy_revision`, `status` and `last_checkin` from `item`, and check the version in Fleet. A document’s [`agent.id`](https://www.elastic.co/docs/reference/ecs/ecs-agent) can identify a Beat. Send test logs from one agent at a time to verify which field in the stored documents matches the Fleet enrollment ID.
+
+For this synthetic example, start a new run r after the switch. Write sequences 1 and 2 once each to file f on host h. Only the new enrollment, `new`, should collect this run. Count replays of older logs separately. The canary has the target policy, revision and version, and the control hasn’t changed. At the same cutoff, each sequence appears exactly once in search. The collector for sequence 1 is `new`.
+
+| Collector for sequence 2 | Confirmed under the new ID | Next group |
+| --- | --- | --- |
+| New enrollment `new` | 2/2 | Proceed |
+| Previous enrollment `old` | 1/2 | Hold and check input assignments for both enrollments |
+| No ID recorded | 1/2 | Hold while the collector is unknown. Trace where the ID went missing |
+
+Filtering on `new` from the outset hides sequence 2 in both of the last two cases. Search by run, host and file first, then check the collector for each sequence. Resending sequence 2 could duplicate a stored event. After resolving the issue, verify collection in a fresh run. [Decide whether to proceed](#key-takeaway).
+
+[Synthetic collector examples and results](https://github.com/Munsik/engineering-notes/tree/7bba83b5bd66e134b9e69ea1db56a3d220d5fb2b/labs/editorial-103/collector-and-alert)
+
+### Image changes with the original enrollment
 
 In the main test we reused the existing enrollment and appended one synthetic 256-byte line roughly every 0.1 seconds. We selected the first poll where the searchable count exceeded the number of lines written before replacement and the target version was `online`. For 9.5.4 → 9.5.5, those polls occurred 20.13 and 20.03 seconds after shutdown began. On the return to 9.5.4, the times were 19.97 and 19.62 seconds. We recorded the timestamp after receiving the count and before asking Fleet for status. It tells us neither when the agent connected nor when the last line arrived. The Agent ID survived all four changes. Across the continuous file, all 1,044 sequence numbers from 000000 through 001043 arrived with zero omissions and zero duplicates.
 
@@ -115,17 +137,17 @@ Even when every host appears, check the sequence numbers. In a [synthetic Elasti
 
 ## Rotating CAs and certificates
 
-The constraints from the official documentation ([Rotate SSL/TLS CA certificates](https://www.elastic.co/docs/reference/fleet/certificates-rotation)):
+This [Fleet Server CA rotation](https://www.elastic.co/docs/reference/fleet/certificates-rotation) procedure replaces an expiring CA file at the same path. If you choose reenrollment instead, verify the enrollment IDs again because Fleet adds a new entry. With mutual TLS (mTLS), check trust settings on both sides.
 
 - Agent does not support hot reloading of certificate and CA files. Changes take effect only after Agent restarts.
 - Unlike Beats, it does not accept a CA directory or watch a directory for changes. It must point to a specific file.
 
-Because of these constraints, CA rotation follows an order with an overlap period where both the new and old CAs are trusted.
+The steps below cover agents verifying the Fleet Server certificate. If you’re also rotating client certificates for mTLS, add the new client CA to Fleet Server first. Retain the old client CA until every client has switched.
 
 1. Add the new CA to the CA file Agent trusts (alongside the old CA). Restart Agent to apply it. With thousands of Agents, do this step policy by policy.
-2. Replace Fleet Server's certificate with one signed by the new CA, and restart it.
+2. Replace the Fleet Server certificate and private key, then update its CA file. Restart the agent running Fleet Server.
 3. Confirm that all Agents check in normally.
-4. Remove the old CA from the CA file and restart.
+4. Once the agents no longer need the old CA, remove it from their CA files and restart them.
 
 If you do it in reverse, Agents that do not know the new CA cannot connect the moment Fleet Server's certificate changes.
 
@@ -139,7 +161,7 @@ If you do it in reverse, Agents that do not know the new CA cannot connect the m
 ## When the network goes down
 
 - If only Fleet Server is unreachable, check the last check-in and the latest event at the destination separately.
-- While Agent cannot reach its output, it queues events in its memory queue. When the queue is full, file inputs stop reading and wait, then continue once the connection is back.
+- When the [memory queue](https://www.elastic.co/docs/reference/fleet/elasticsearch-output) for the Elasticsearch output fills up, it cannot accept new events. Both acknowledgments and dropped events free up space. Even if the queue shrinks after reconnection, reconcile sent and stored sequence numbers for the outage.
 - Users cannot configure a disk queue on Agent ([Beats and Elastic Agent capabilities](https://www.elastic.co/docs/reference/fleet/beats-agent-comparison)). For TCP, check sender backpressure, retries and buffer limits. For UDP, expect loss when the receive buffer overflows ([04](../04-syslog-udp/)).
 - If rotation leaves unread files inaccessible during an outage, you may lose those events. In zones where the network drops often, keep logs longer.
 
@@ -152,18 +174,18 @@ For built-in alerts on 9.2 and later, have an eligible subscription or trial lic
 | Offline or unhealthy Agents | Fleet Agent list, built-in rules "Offline status" and "Unhealthy status" |
 | Repeated restarts | Built-in rule "Excessive restarts" |
 | Upgrade progress | The upgrade status screen in Fleet |
-| Known issues | [Fleet Server known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues), Elastic Agent release notes |
+| Known issues | [Fleet Server known issues](https://www.elastic.co/docs/release-notes/fleet-server/known-issues), [Elastic Agent release notes](https://www.elastic.co/docs/release-notes/elastic-agent) |
 
 ## Decision guide
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Keep the next group on hold until you reconcile sent and stored sequence numbers, even if the canary received its policy.**
+**Hold the next group until you can verify that the assigned canary collected the new logs after the switch.**
 
-For each canary, have the collection team check the agent ID and input file, then verify that each sequence number from a completed write window appears exactly once in search. At the first image change, 308 lines had been written and 289 were searchable, a gap of 19. With the file retained, the final check found each of the 1,044 sequence numbers exactly once.
+Both versions appeared `online` in the reenrollment trials. In the example, only the new enrollment should collect two events. If either carries the old ID, check input assignments even when both sequences are present. A missing ID leaves the collector unknown. In either case, avoid resending events already in storage.
 
-If the send log is missing, ask the sender for it. If no new events appear, trace the path from input to output. Record who will check again and when. Proceed to the next group once every canary delivers new events, the two lists match without duplicates, the target policy and version are in place, and the control policy remains unchanged.
+For each canary, record the enrollment ID, target policy, revision and version, file, run interval, gaps, duplicates, and who will check again and when. Proceed once the control remains unchanged and the records show that every canary running the target configuration collected each expected sequence exactly once in a fresh interval.
 
 </aside>
 
@@ -174,7 +196,7 @@ If the send log is missing, ask the sender for it. If no new events appear, trac
 | Output changes | For the same cluster, edit the existing output. Assigning a new output means planning for re-collection, with a canary and a policy-by-policy rollout |
 | Canary policy | Match production output and monitoring conditions while isolating the setting under test |
 | Upgrades | For a new minor release, upgrade Fleet Server first and verify the canary before expanding |
-| CA rotation | Add the new CA and restart → replace Fleet Server's certificate → remove the old CA |
+| CA rotation | Add the new CA and restart agents → replace the Fleet Server certificate and restart its agent → verify check-ins → restart agents if you remove the old CA |
 | Fleet Server | Two or more, adjusted load balancer timeouts, `/api/status` health checks |
 
 ## References
