@@ -494,3 +494,5 @@ search/07-context-assembly.md	C14	E	batch68-review.md · 32건의 입력과 응�
 search/07-context-assembly.md	C26	P	batch68-review.md · 검색 결과만 있는 경우 한국어 추가 답변이 입력 확인을 건너뛰었고 영어 단답과 설명이 갈렸다.
 ingest/04-syslog-udp.md	C06,C21,C42,C43,C44	P	batch69-review.md · 수집 04 · 주소 계열별 커널 카운터와 소켓 증가량을 대조한다. IPv4 오류가 없어도 IPv6 수신 누락을 배제하지 않는다. 변경한 조건을 확인했고 전체 배포 형태와 문장별 인용의 대조는 남았다.
 ml/anomaly-detection/01-job-design.md	C06,C21,C42,C43,C44	P	batch69-review.md · 이상 탐지 01 · 집계값이 대표하는 관측 수가 다르면 원본 공유 가능 여부부터 확인하고 건수 필드를 나눈다. 변경한 조건을 확인했고 전체 배포 형태와 문장별 인용의 대조는 남았다.
+change/10-data-migration.md	C06,C13,C21,C42,C43,C44	P	batch70-review.md · 변경 10 · 겹친 날짜만 비교하면 빠진 첫 거래를 놓친다. 합치기 전 같은 ID가 같은 거래인지 확인한다. 배포별 조건, 과거 개별 원본과 전체 인용 대조는 남았다.
+data/04-shards-and-bulk.md	C06,C13,C21,C42,C43,C44	P	batch70-review.md · 데이터 04 · 가장 큰 기본 샤드에 적용하는 최소 크기가 연령 조건 충족 후에도 rollover를 늦출 수 있다. 배포별 조건, 과거 개별 원본과 전체 인용 대조는 남았다.

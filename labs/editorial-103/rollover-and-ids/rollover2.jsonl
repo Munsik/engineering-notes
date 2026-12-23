@@ -1,0 +1,6 @@
+{"days": 6, "primary_gb": [9, 2], "eligible": [0, 0, 0, 0]}
+{"days": 6, "primary_gb": [10, 1], "eligible": [0, 0, 0, 0]}
+{"days": 6, "primary_gb": [50, 1], "eligible": [1, 1, 1, 1]}
+{"days": 7, "primary_gb": [9, 2], "eligible": [0, 0, 1, 0]}
+{"days": 7, "primary_gb": [10, 1], "eligible": [0, 0, 1, 1]}
+{"days": 7, "primary_gb": [50, 1], "eligible": [1, 1, 1, 1]}
