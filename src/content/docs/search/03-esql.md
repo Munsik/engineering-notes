@@ -155,7 +155,7 @@ FROM logs-a,logs-b METADATA _index, _id
 
 시간 표 2행은 9.6.0에서 측정했습니다. [`CONCAT`의 반환 타입](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/string-functions/concat)은 `keyword`라서 `payment`만으로는 `request handled payment`와 일치하지 않습니다.
 
-**확인 필요 — ECH 9.5.5에서 0건이 나온 이유**
+**ECH 9.5.5에서 0건이 나온 이유는 확인 필요**
 
 [실험 H](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/results/exp_h.json)에서 `pool`을 찾았을 때 `message`는 1건, `m = CONCAT(message, " ", svc)`는 0건이었습니다. [현재 코드](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/run.py#L166-L180)에 있는 전체 값 `connection pool exhausted a` 검색과 `TO_TEXT` 변환 후 검색은 당시 기록에 없습니다. 같은 문서 한 건으로 두 조건을 다시 실행하세요. 값 전체를 검색하거나 `TO_TEXT`로 변환한 뒤 `pool`을 검색하면 각각 1건이 예상됩니다. 어느 쪽이든 다르게 나오면 열 타입만으로 0건을 설명하기 어렵습니다.
 
