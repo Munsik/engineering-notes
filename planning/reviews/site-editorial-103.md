@@ -72,7 +72,7 @@
 | [한](../../src/content/docs/data/02-merge-and-force-merge.md) · [영](../../src/content/docs/en/data/02-merge-and-force-merge.md) | 쓰기가 끝난 index에서만 force merge의 이득을 따져 보세요. | Evaluate a force merge only once writes have stopped. |
 | [한](../../src/content/docs/data/03-storage-footprint.md) · [영](../../src/content/docs/en/data/03-storage-footprint.md) | 배열 순서가 바뀌어 앱이 잘못된 결과를 내면 전환을 보류하세요. | Hold the switch if a change in array order breaks a downstream application. |
 | [한](../../src/content/docs/data/04-shards-and-bulk.md) · [영](../../src/content/docs/en/data/04-shards-and-bulk.md) | 기본 샤드 수를 늘려도 쓰기가 고르게 나뉜다는 보장은 없습니다. 노드별로 실제 처리한 건수를 비교하세요. | More primary shards do not guarantee balanced writes. Compare the actual write counts on each node. |
-| [한](../../src/content/docs/data/05-tiers-and-retention.md) · [영](../../src/content/docs/en/data/05-tiers-and-retention.md) | 실제 룰이 첫 실행부터 기한 안에 필요한 기록을 모두 읽는지 확인할 때까지 이전을 보류하세요. | Hold the move until you verify that the first rule run covers every required record by the deadline. |
+| [한](../../src/content/docs/data/05-tiers-and-retention.md) · [영](../../src/content/docs/en/data/05-tiers-and-retention.md) | 반복 조회가 빨라도 이전을 보류하세요. 실제 룰이 첫 실행부터 필요한 기록을 빠짐없이 읽고 기한 안에 끝나는지 먼저 확인하세요. | Fast repeat searches alone do not justify a move. Wait until you verify that the first rule run covers every required record by the deadline. |
 | [한](../../src/content/docs/data/06-mappings-and-fields.md) · [영](../../src/content/docs/en/data/06-mappings-and-fields.md) | 필드 한도를 높이기 전에 원문과 쓰기 index의 mapping을 대조하세요. 요청 ID마다 새 필드가 생기면 ID를 고정 필드의 값으로 옮기세요. | Before raising the field limit, compare the original log with the write index’s mapping. If each request ID creates a new field, store the ID as a value in a fixed field. |
 | [한](../../src/content/docs/data/07-time-series.md) · [영](../../src/content/docs/en/data/07-time-series.md) | 409가 난 항목은 같은 이벤트를 다시 보냈고 그 값이 이미 저장됐다고 확인할 때까지 재처리 목록에 남겨 두세요. | Keep an item that returned 409 on the replay list until you confirm it was a retry of the same event and the value is already stored. |
 
@@ -136,7 +136,7 @@
 | [한](../../src/content/docs/search/02-query-dsl.md) · [영](../../src/content/docs/en/search/02-query-dsl.md) | 결제 장애 후보만 보여 주려면 결제 서비스 필터와 같은 `bool`에 ERROR와 503을 각각 `should`로 넣고 `minimum_should_match: 1`을 지정하세요. | To show only suspected payment failures, put ERROR and 503 in separate `should` clauses in the same `bool` as the payment filter and set `minimum_should_match: 1`. |
 | [한](../../src/content/docs/search/03-esql.md) · [영](../../src/content/docs/en/search/03-esql.md) | 반환 행이 줄거나 검색 대상 문서가 달라지면 ES\|QL 성능 비교를 멈추세요. | Stop the ES\|QL performance comparison if the new query returns fewer rows or matches different documents. |
 | [한](../../src/content/docs/search/04-korean-analysis.md) · [영](../../src/content/docs/en/search/04-korean-analysis.md) | 재색인을 결정하기 전에 같은 복합명사의 색인 토큰과 검색 토큰을 비교하세요. | Before deciding to reindex, compare the tokens for the same compound at index time and search time. |
-| [한](../../src/content/docs/search/05-synonyms.md) · [영](../../src/content/docs/en/search/05-synonyms.md) | 필수 문서가 기존 검색어로 나오지 않으면 동의어 배포를 멈추세요. | Pause the synonym rollout if an existing query loses a required document. |
+| [한](../../src/content/docs/search/05-synonyms.md) · [영](../../src/content/docs/en/search/05-synonyms.md) | 검색 건수 합계가 같아도 기존 검색어로 필수 문서를 찾지 못하면 배포를 멈추세요. | Pause the rollout if an existing query loses a required document, even when the total hit count stays the same. |
 | [한](../../src/content/docs/search/06-retrieval-layer.md) · [영](../../src/content/docs/en/search/06-retrieval-layer.md) | 최초 후보에 정답이 없으면 재정렬 범위를 넓혀도 찾을 수 없습니다. | Do not widen the reranking window when retrieval missed the answer entirely. |
 | [한](../../src/content/docs/search/07-context-assembly.md) · [영](../../src/content/docs/en/search/07-context-assembly.md) | 답에서 예외가 빠지면 실제 모델 입력에 그 조항이 있었는지부터 확인하세요. | When an answer omits an exception, first check whether the actual prompt included the clause. |
 | [한](../../src/content/docs/search/08-model-dependency.md) · [영](../../src/content/docs/en/search/08-model-dependency.md) | 벡터 차원이 같다는 이유로 질의 모델만 교체하지 마세요. | Matching dimensions alone do not justify switching only the query model. |
@@ -238,3 +238,7 @@
 ### 2026-12-23 · 시계열 요약과 조회 경계
 
 [데이터 설계 07](evidence-103/batch-gauges-review.md)은 급증 순서를 확인할 원본 보관 조건을, [이상 탐지 02](evidence-103/batch-valuegap-review.md)는 인접 구간의 중복을 먼저 확인하는 절차를 보완했다. [공통 미결](evidence-103/matrix.tsv) 41편 325건과 [추가 표](evidence-103/project-v1.tsv) 41편 246건, 미등록 62편을 별도로 관리한다. 발행 보류.
+
+### 2026-12-23 · 검색 결과에서 빠진 장부와 잘못 포함된 상품
+
+[데이터 설계 05](evidence-103/batch-retcheck-review.md)와 [검색 05](evidence-103/batch-restore-review.md)의 핵심 판단과 근거를 수정했다. 변경한 한영 네 문단의 모델 응답을 교체하고 형식별 불일치를 기록했다. C26은 두 편 모두 미결이다.
