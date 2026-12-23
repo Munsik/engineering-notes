@@ -3,9 +3,15 @@
 const fragments = new Set(['#triage-lab', '#rule-lab', '#placement-lab', '#key-takeaway']);
 
 function alignAfterDiagrams(hash: string) {
-  if (!fragments.has(hash)) return;
-  const target = document.getElementById(hash.slice(1));
-  if (!target) return;
+  if (!hash) return;
+  let id: string;
+  try {
+    id = decodeURIComponent(hash.slice(1));
+  } catch {
+    return; // Malformed percent escape in an incoming URL.
+  }
+  const target = document.getElementById(id);
+  if (!target || (!fragments.has(hash) && !target.matches('main .sl-markdown-content :is(h2,h3,h4,h5,h6)'))) return;
   const pending = Array.from(document.querySelectorAll('main pre.mermaid:not([data-processed])'))
     .filter(node => node.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
   if (!pending.length) return;
@@ -40,7 +46,7 @@ if (navigation?.type !== 'back_forward') alignAfterDiagrams(location.hash);
 document.addEventListener('click', event => {
   if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]');
-  if (!link || !fragments.has(link.hash) || (link.target && link.target !== '_self')) return;
+  if (!link || !link.hash || (link.target && link.target !== '_self')) return;
   if (link.origin === location.origin && link.pathname === location.pathname && link.search === location.search) {
     alignAfterDiagrams(link.hash);
   }
