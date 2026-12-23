@@ -13,12 +13,12 @@ sidebar:
 Kibana 샘플 웹 로그에서 특정 구간의 이상을 제외하려고 합니다. 같은 구간에 룰과 캘린더를 각각 적용하면 어느 결과가 사라질까요? 비교할 수 있도록 변경 전 결과부터 저장하세요.
 
 :::note[기준]
-Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 원래 실습 결과와 화면은 Elastic Cloud Hosted 9.5.5에서 얻었습니다. 아래에서 수정한 종료 시각과 예외별 비교 절차는 당시 환경에서 다시 실행하지 않았습니다. 샘플 데이터는 추가한 날짜를 기준으로 시각이 정해지기 때문에, 직접 해 보면 날짜는 다르게 나옵니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. [ES|QL `.ml-anomalies` view](../04-reading-results/#esql로-결과-조회하기)는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 이 실습의 job 결과로 확인했습니다.
+Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다시 확인했습니다. 원래 실습 결과와 화면은 Elastic Cloud Hosted 9.5.5에서 얻었습니다. 아래에서 수정한 종료 시각과 예외별 비교 절차는 당시 환경에서 다시 실행하지 않았습니다. 샘플 데이터는 추가한 날짜를 기준으로 시각이 정해지기 때문에, 설치 시점에 따라 날짜가 다를 수 있습니다. 9.6에 들어간 기능은 9.6.0(2026년 12월 출시) 공식 문서 기준으로 적었습니다. [ES|QL `.ml-anomalies` view](../04-reading-results/#esql로-결과-조회하기)는 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 이 실습의 작업 결과로 확인했습니다.
 
 2026년 12월 23일에 데이터 피드의 시간 경계와 예외 설정, 예측 제약을 공식 문서와 다시 대조했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 Web logs 예측과 스냅샷 복원도 두 차례 확인했습니다.
 
-샘플 데이터를 볼 수 있어도 ML job이 실행된다고 단정할 수 없습니다. Machine learning anomaly detection은 Platinum과 Enterprise에 표시됩니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
+샘플 데이터를 볼 수 있어도 ML 작업을 실행할 수 있는지는 따로 확인해야 합니다. Machine learning anomaly detection은 Platinum과 Enterprise에 표시됩니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
 
 [실습용 Console 명령](https://github.com/Munsik/engineering-notes/blob/7e891b7f7c49af5a90a7c1d4f83722a606544981/labs/anomaly-detection/hands-on-lab.console)
 :::
@@ -28,9 +28,9 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다
 ## 준비
 
 - 격리된 실습 환경의 Kibana Dev Tools Console에서 실행하세요. [데이터 피드 생성](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)에는 클러스터의 `manage_ml`과 샘플 인덱스의 `read` 권한이 필요합니다.
-- 데이터는 [Kibana 샘플 Web logs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)(`kibana_sample_data_logs`)입니다. Kibana 홈의 샘플 데이터 화면에서 추가하세요. 아래에서 쓰는 field 이름(`timestamp`, `clientip`, `url.keyword`, `response.keyword`, `event.dataset`)은 Kibana가 제공하는 샘플 job 설정과 같습니다. 비교를 마칠 때까지 [한 번 설치한 Web logs](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 그대로 사용하세요. 9.6.0 재실험에서는 각 작업이 매회 14,074건을 처리했습니다. 다시 설치하면 건수가 같아도 시각이 달라질 수 있습니다.
-- 샘플 데이터에는 앞으로의 시각도 들어 있습니다. datafeed를 시작할 때 실시간(No end time)으로 두지 말고 `end`를 꼭 지정하세요.
-- 순서는 Kibana 샘플 job 3개를 만들고(Lab 1), 같은 관점을 advanced job 하나로 만든 다음(Lab 2), 둘을 비교하는 흐름입니다(Lab 3).
+- 데이터는 [Kibana 샘플 Web logs](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)(`kibana_sample_data_logs`)입니다. Kibana 홈의 샘플 데이터 화면에서 추가하세요. 아래 필드 이름(`timestamp`, `clientip`, `url.keyword`, `response.keyword`, `event.dataset`)은 Kibana가 제공하는 샘플 작업 설정과 같습니다. 비교를 마칠 때까지 [한 번 설치한 Web logs](https://github.com/Munsik/engineering-notes/blob/87edbea41ecb69450b1eea71859c01b004297e97/labs/editorial-103/provenance/README.md)를 그대로 사용하세요. 9.6.0 재실험에서는 각 작업이 매회 14,074건을 처리했습니다. 다시 설치하면 건수가 같아도 시각이 달라질 수 있습니다.
+- 샘플에는 미래 시각의 로그도 있습니다. 데이터 피드를 시작할 때 No end time 대신 `end`로 종료 시각을 지정하세요.
+- 먼저 Kibana 샘플 작업 3개를 만드세요(Lab 1). 같은 항목을 작업 하나로 분석한 뒤(Lab 2) 결과를 비교하세요(Lab 3).
 - 이 페이지의 Dev Tools 요청은 저장소의 [`labs/anomaly-detection/hands-on-lab.console`](https://github.com/Munsik/engineering-notes/blob/7e891b7f7c49af5a90a7c1d4f83722a606544981/labs/anomaly-detection/hands-on-lab.console)에 순서대로 모아 두었습니다. 요청을 하나씩 실행하세요. Lab 2의 종료 시각과 Lab 5의 점검 일정은 아래 설명에 맞춰 바꾸세요.
 
 :::note[Elastic Stack 9.6 이상, Elastic Cloud Serverless]
@@ -54,24 +54,24 @@ GET kibana_sample_data_logs/_search
 ```
 
 이 집계의 `min_t`와 `max_t`는 인덱스 전체에서 구합니다. Lab 2의 데이터 피드는 `event.dataset`이 `sample_web_logs`인 문서만 읽습니다. 처리 건수를 비교할 때는 원본에도 같은 필터와 시간 범위를 적용하세요. cardinality 값은 Lab 2에서 메모리를 가늠할 때 씁니다.
-제가 돌렸을 때는 문서 14,074건, 두 달 정도 기간에 응답코드 3개, client IP 1,001개, URL 448개가 나왔습니다.
+기존 실습에서 약 두 달간의 문서 14,074건을 집계했습니다. 응답 코드는 3종, 클라이언트 IP는 1,001개, URL은 448개였습니다.
 
 ## Lab 1. Kibana 샘플 job 3개 만들기
 
-1. Machine Learning → Anomaly Detection → Jobs에서 Create job을 누르고, data view로 Kibana Sample Data Logs를 고릅니다.
-2. 맨 위 Use preconfigured jobs에 "Kibana sample data web logs"가 보입니다. 이걸 누르고 기본값 그대로 Create Jobs를 누르면 job 3개와 datafeed 3개가 만들어집니다.
+1. Machine Learning → Anomaly Detection → Jobs에서 Create job을 누르고, 데이터 뷰에서 Kibana Sample Data Logs를 고르세요.
+2. Use preconfigured jobs에서 Kibana sample data web logs를 고르세요. 기본값 그대로 Create Jobs를 누르면 작업 3개와 데이터 피드 3개가 만들어집니다.
    - `low_request_rate`: `low_count`
    - `response_code_rates`: `count`, partition `response.keyword`
    - `url_scanning`: `high_distinct_count` over `clientip`
-   - 셋 다 bucket span 1h입니다.
-3. Jobs 목록에서 세 job을 펼쳐 JSON 탭을 열고, detector와 datafeed 설정을 확인하세요. `low_request_rate`만 aggregation 입력(`summary_count_field_name: doc_count`)을 쓰는 게 보입니다.
+   - 작업 3개 모두 1시간 단위로 분석합니다.
+3. Jobs 목록에서 각 작업을 펼쳐 JSON 탭에서 탐지기와 데이터 피드 설정을 확인하세요. `low_request_rate`만 집계 입력(`summary_count_field_name: doc_count`)을 씁니다.
 
 ![Create job 화면. 위에 Kibana sample data web logs preconfigured job이, 아래에 wizard 7종이 있습니다.](../../../../assets/ml-ad/kibana-job-wizards.jpg)
 
 ## Lab 2. Advanced job 하나에 detector 3개
 
-샘플 job 3개가 보는 관점을 detector 3개로 한 job에 넣어 봅니다.
-detector마다 split 방식이 다르기 때문에(`partition`, `over`, 없음) multi-metric wizard로는 만들 수 없는 구성입니다.
+작업 하나에서 탐지기 3개로 같은 로그를 분석합니다.
+첫 번째 탐지기는 응답 코드별로 기준을 따로 잡습니다(`partition`). 두 번째는 각 클라이언트 IP를 전체 집단과 비교하고(`over`), 세 번째는 전체 요청 수의 감소를 살핍니다.
 
 먼저 [모델 메모리 추정 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-estimate-model-memory)에 넣을 값을 구합니다. Lab 0에 데이터 피드와 같은 필터를 적용한 뒤 응답 코드와 IP의 전체 기간 고유 개수를 각각 `<codes>`와 `<ips>`에 넣으세요.
 두 필드는 모두 influencer이기도 합니다. 같은 데이터를 UTC 기준 1시간씩 나눠 각 시간대의 고유 개수를 구하고, 필드마다 가장 큰 값을 `<hourly_codes>`와 `<hourly_ips>`에 넣으세요. [cardinality 집계](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-cardinality-aggregation)는 근삿값을 반환합니다.
@@ -93,7 +93,7 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 }
 ```
 
-이제 job과 datafeed를 만듭니다. `model_memory_limit`은 추정값보다 여유 있게 잡습니다.
+작업과 데이터 피드를 만드세요. `model_memory_limit`은 추정값보다 여유 있게 잡으세요.
 
 [데이터 피드 시작 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed)는 `start`를 포함하고 `end`를 제외합니다. Lab 0에서 얻은 밀리초 정수로 아래 두 자리를 채우세요. 시작은 `min_t.value`이고 종료는 `max_t.value`에 1밀리초를 더한 값입니다. 마지막 로그와 시각이 같은 문서를 모두 포함하려는 것입니다.
 
@@ -143,7 +143,7 @@ POST _ml/datafeeds/datafeed-lab-weblogs-advanced/_start
 
 ![Jobs 목록을 groups:(lab)으로 거른 모습. lab-weblogs-advanced와 샘플 job 3개가 보입니다.](../../../../assets/ml-ad/jobs-list.jpg)
 
-`lab-weblogs-advanced`를 펼쳐 Job config 탭을 열면 detector 3개와 각각의 split 설정을 볼 수 있습니다.
+`lab-weblogs-advanced`를 펼치고 Job config 탭에서 탐지기 3개가 데이터를 어떻게 나눠 보는지 확인하세요.
 
 ![lab-weblogs-advanced의 Job config 탭. Detectors에 count partition, high_distinct_count over clientip, low_count가 detector description과 함께 나옵니다.](../../../../assets/ml-ad/job-config.jpg)
 
@@ -172,7 +172,7 @@ GET _ml/anomaly_detectors/low_request_rate,response_code_rates,url_scanning/resu
 
 먼저 `_stats`에서 `model_size_stats.memory_status`가 `ok`인지, `data_counts.processed_record_count`가 예상과 맞는지 보세요.
 
-제 결과에서 가장 눈에 띈 건 한 시간 동안 일어난 일입니다. 같은 bucket에서 두 detector가 동시에 높은 score를 냈습니다.
+기존 실습에서 두 탐지기가 같은 1시간 버킷에 높은 점수를 매겼습니다.
 
 | detector | entity | actual | typical | record score |
 | --- | --- | --- | --- | --- |
@@ -180,7 +180,7 @@ GET _ml/anomaly_detectors/low_request_rate,response_code_rates,url_scanning/resu
 | 0 (응답코드별 요청 수) | 404 | 101건 | 약 1.2건 | 98 |
 
 기여도 상위에는 같은 IP(100점)와 404(99점)가 보였습니다. 이 IP가 404 응답 101건을 모두 받았을까요? 해당 시간의 원본 로그에서 IP와 응답코드를 함께 확인하기 전에는 스캐닝으로 단정하지 마세요.
-그리고 이 시각에 전체 요청도 크게 늘었지만, 감소만 보는 detector 2(`low_count`)는 아무것도 잡지 않았습니다.
+이때 전체 요청 수도 크게 늘었습니다. 감소만 찾는 탐지기 2(`low_count`)에는 결과가 없었습니다.
 
 [Overall buckets](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-overall-buckets)는 여기서 작업별 최고 점수 중 상위 `top_n`개의 평균을 씁니다. 당시 1, 2, 3으로 바꾸자 50점 이상인 구간이 각각 3개, 2개, 1개였습니다. 평균이 50점이어도 각 작업이 모두 50점을 넘었다는 뜻은 아닙니다.
 
@@ -188,7 +188,9 @@ Kibana Anomaly Explorer에서 `lab-weblogs-advanced`를 열어 보면 같은 내
 
 ## Lab 4. 필터와 맞춤 규칙
 
-먼저 Lab 3에서 조사할 레코드의 시간·탐지기·대상을 기록하고, 어떤 레코드가 빠져야 할지 예측하세요. 아래 두 탐지기 중 한 번에 하나만 바꾸세요. Lab 2 설정으로 별도 작업과 데이터 피드를 만들고 ID와 결과 인덱스를 바꾼 뒤, 처음 열기 전에 해당 규칙을 적용하세요. 아래 예시는 기존 작업을 수정하는 절차이므로 복사본에서는 중지와 닫기를 건너뛰고 `_update`와 `_open`에 복사본의 ID를 넣으세요. `detectors` 배열에는 시험할 항목 하나만 남기세요.
+Lab 3에서 조사할 레코드마다 시각·탐지기·대상을 기록하세요. 어느 레코드가 빠질지 먼저 예측하세요. 탐지기 0에서 실제 요청 수가 20건이면 아래 룰에 걸릴까요?
+
+룰 하나를 시험할 때마다 Lab 2의 설정으로 새 작업과 데이터 피드를 만드세요. ID와 결과 인덱스를 바꾸고 캘린더가 연결되지 않았는지 확인하세요. 아직 작업을 열거나 데이터 피드를 시작하지 마세요. 아래 예시에서 중지와 닫기 요청은 건너뛰고 `_update`와 `_open`에 새 작업 ID를 쓰세요. `_update`의 `detectors` 배열에는 시험할 탐지기 하나만 남기세요.
 
 ```json
 # 원래 그런 줄 아는 client를 filter list로 등록
@@ -216,12 +218,14 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_update
 POST _ml/anomaly_detectors/lab-weblogs-advanced/_open
 ```
 
-rule이 detector마다 따로 붙는 걸 확인하세요. Kibana에서 Anomalies 표 행의 Actions → Configure job rules를 누르면 방금 넣은 rule이 보입니다([05장](../05-noise-and-exceptions/#custom-rule) 캡처).
-[규칙의 동작](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)을 확인하세요. 위의 `skip_result`만 쓰면 해당 결과는 생략하지만 모델은 계속 갱신합니다. 같은 시간 범위로 데이터 피드를 시작해 Lab 3의 결과와 대조하세요.
+Kibana의 Anomalies 표에서 Actions → Configure job rules를 열어 해당 탐지기에만 룰이 있는지 확인하세요([05장](../05-noise-and-exceptions/#custom-rule) 참고).
+[규칙의 동작](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)을 확인하세요. 위의 `skip_result`만 쓰면 해당 결과는 생략하지만 모델은 계속 갱신합니다. 같은 시간 범위로 데이터 피드를 시작해 Lab 3의 결과와 대조하세요. 탐지기 0의 조건은 20건 미만입니다. 정확히 20건이면 이 룰로는 결과를 생략하지 않습니다. 그래도 모델이 이상을 감지해야 레코드가 생깁니다.
 
 ## Lab 5. Calendar
 
-이번에는 룰이 없는 새 작업을 사용하세요. 아래의 12월 1일은 예시입니다. 9.6.0 재시험에 쓴 로그는 12월 6일부터라 이 날짜와 겹치지 않습니다. Lab 3에서 고른 구간에 맞춰 두 UTC 시각을 바꾸고 `<calendar-test-job-id>`를 이 작업의 ID로 바꾸세요. 분석 전에 일정을 등록하세요.
+캘린더만 시험하려면 먼저 룰 설정을 원래대로 되돌리세요. Lab 4의 작업을 이어 쓰면 두 예외 중 어느 쪽이 결과를 바꿨는지 구분할 수 없습니다. Lab 2의 맞춤 룰 없는 설정으로 작업과 데이터 피드를 새로 만들고 ID와 결과 인덱스를 바꾸세요.
+
+아래 12월 1일은 예시입니다. 9.6.0 재시험 로그는 12월 6일부터여서 예시 날짜와 겹치지 않습니다. 두 UTC 시각을 Lab 3에서 고른 구간에 맞추고 `<calendar-test-job-id>`에 새 작업 ID를 넣으세요. 일정을 먼저 등록한 뒤 작업을 열고 데이터 피드를 시작하세요.
 
 ```json
 PUT _ml/calendars/lab-maintenance
@@ -238,15 +242,19 @@ POST _ml/calendars/lab-maintenance/events
 GET _ml/calendars/lab-maintenance/events
 ```
 
-`job_ids`에 job group(`lab`)을 넣으면 그 group의 모든 job에 적용됩니다.
+`job_ids`에 그룹 이름 `lab`을 쓰면 그룹의 모든 작업에 일정이 적용됩니다. 비교 기준을 유지하려면 시험할 작업 ID만 넣으세요.
 [일정 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)에서 `skip_result`와 `skip_model_update`는 모두 기본값이 `true`입니다. 같은 데이터로 다시 분석하고 점검 구간 안팎의 결과를 Lab 3과 비교하세요.
+
+[별도 합성 실험](https://github.com/Munsik/engineering-notes/blob/6f41005d0a15d2e99f619fd0abd860d9c5f7af22/labs/editorial-103/rank-and-calendar/compare.py)에서는 Elasticsearch 9.6.0의 `high_mean` 작업에 한 시간에 한 건씩 168건을 넣었습니다. 시작 후 144시간과 160시간에 값이 각각 150과 100으로 튀었습니다. 첫 번째만 점검으로 간주했습니다. 예외가 없을 때 확정 레코드는 4건이었습니다. 125 초과 결과만 생략한 작업과 첫 번째 급등 한 시간만 캘린더에 등록한 작업은 각각 3건을 남겼습니다. 두 작업에 공통으로 남은 시각은 두 번째 급등 시각뿐이었습니다. 두 번 모두 같았습니다. 건수만 보면 놓치는 차이입니다. 실제 통지는 시험하지 않았습니다.
 
 ## Lab 6. Alert rule (Kibana UI)
 
 1. Jobs 목록에서 `lab-weblogs-advanced` 행의 메뉴 → Create alert rule을 누르거나, Stack Management → Rules → Create rule에서 Anomaly detection을 고릅니다. Result type은 Bucket, Severity는 75로 시작합니다.
-2. check interval은 bucket span과 같은 1시간, Alert delay는 2로 두고, Flapping Detection을 켭니다. Test를 눌러 고른 기간 동안 alert가 몇 건 났을지 미리 봅니다.
-3. Result type을 Record로 바꾼 rule을 하나 더 만들고, Anomaly filter(KQL)에 `partition_field_value: "404"`를 넣어 특정 응답코드만 alert가 가게 해 봅니다.
+2. Check interval을 버킷 길이와 같은 1시간으로, Alert delay를 2로 설정하세요. Flapping Detection을 켜고 Test를 눌러 선택한 기간의 예상 경보 건수를 확인하세요.
+3. Result type이 Record인 규칙을 하나 더 만드세요. Anomaly filter(KQL)에 `partition_field_value: "404"`를 넣고 응답 코드가 404인 레코드만 남는지 확인하세요.
 4. Anomaly detection jobs health rule은 이번 실습 작업만 대상으로 지정하세요. Index 커넥터를 시험한다면 전용 인덱스에 쓰고, 실행 기록과 해당 인덱스의 문서를 대조하세요.
+
+Lab 4와 Lab 5의 통지 내역을 비교할 때는 각각의 시험 작업을 지정하세요. 같은 유형의 알림 규칙끼리 조건과 수신처를 맞추세요. Bucket과 Record를 서로 비교하면 예외 외에 경보 기준도 달라집니다.
 
 과거 구간의 분석을 마친 작업에는 “The datafeed is not started” 경고가 보일 수 있습니다([06장](../06-operations/#anomaly-detection-rule)). Test의 예상 건수만으로 실제 발송 여부를 알 수 없습니다. 규칙 실행 내역과 수신 기록이 없으면 통지 결과는 미확인으로 남기세요.
 
@@ -269,7 +277,7 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_forecast
 { "duration": "7d" }
 ```
 
-9.5.5에서 해 본 결과는 이렇습니다.
+9.5.5 실습 기록에는 다음 결과가 남아 있습니다.
 
 | job | 결과 |
 | --- | --- |
@@ -278,7 +286,7 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_forecast
 | `lab-weblogs-advanced` | 당시 기록에는 예측 672건. 탐지기별 내역은 미확인 |
 
 [예측 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-forecast)는 `over_field_name`이 있는 작업의 예측을 지원하지 않는다고 명시합니다. 혼합 작업에서 결과를 받았어도 어떤 탐지기가 포함됐는지 총건수로 판정할 수 없습니다. 예측할 시계열은 별도 작업으로 분리하세요.
-forecast 결과는 Single Metric Viewer에서 Forecast 버튼을 눌러 봅니다.
+Single Metric Viewer에서 Forecast 버튼을 눌러 예측 결과를 확인하세요.
 
 ![low_request_rate의 Single Metric Viewer. 회색 음영의 model bounds 오른쪽으로 청록색 forecast가 일주일 동안 이어집니다.](../../../../assets/ml-ad/smv-forecast.jpg)
 
@@ -301,7 +309,7 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 
 ## 고정한 Web logs로 예측과 복원 반복하기
 
-Kibana 9.6.0에 샘플을 한 번 설치하고 같은 14,074건을 두 세트의 새 job에 넣었습니다. UTC 2026-12-06부터 2027-02-04까지의 샘플 시각입니다. 두 번 모두 1시간 버킷 세 detector를 묶은 job에서 record 118건, 최고 점수 99.62가 나왔습니다. 스냅샷은 한 개씩이었고 해당 스냅샷으로 revert한 뒤 reset하자 record가 0건이 됐습니다.
+Kibana 9.6.0에 샘플을 한 번 설치하고 같은 로그 14,074건을 두 번 분석했습니다. 로그 시각은 UTC 기준 2026-12-06부터 2027-02-04까지입니다. 매번 작업을 새로 만들었습니다. 탐지기 3개를 묶어 1시간 단위로 분석한 작업은 두 번 모두 레코드 118건을 남겼고 최고 점수는 99.62였습니다. 스냅샷은 한 개씩이었습니다. 그 스냅샷을 복원한 뒤 작업을 초기화하자 레코드가 0건이 됐습니다.
 
 [1회차](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json)와 [2회차](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json) 모두 [조회 코드](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/replay/hands.py)가 통합 작업의 레코드를 점수 내림차순으로 다섯 건만 저장했습니다. 80점 이상을 조사한다면 118건 중 몇 건을 확인해야 할까요?
 
@@ -309,7 +317,7 @@ Kibana 9.6.0에 샘플을 한 번 설치하고 같은 14,074건을 두 세트의
 
 재시험할 때는 [레코드 조회 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)에서 같은 시간 범위와 임시 결과 포함 여부를 고정하고 `record_score`를 80으로 지정해 응답의 `count`를 보관하세요. 이 수치로 통지 건수까지 알 수는 없습니다.
 
-7일 예측 결과 문서는 매번 low_count 단독 168건, 통합 672건이었고 population 단독은 HTTP 400이었습니다. 결과 수는 시계열과 시점별 행의 합입니다. 많아도 예측이 정확하다는 뜻은 아닙니다. 예측이 필요하면 대상 시계열을 분리하고 실제값과 비교하세요. 샘플을 재설치하면 날짜가 달라집니다. UI와 calendar 설정은 반복 범위에서 제외했습니다.
+7일 예측 결과 문서는 매번 low_count 단독 168건, 통합 672건이었고 population 단독은 HTTP 400이었습니다. 결과 수는 시계열과 시점별 행의 합입니다. 많아도 예측이 정확하다는 뜻은 아닙니다. 예측이 필요하면 대상 시계열을 분리하고 실제값과 비교하세요. 샘플을 재설치하면 날짜가 달라집니다. UI와 캘린더 설정은 반복 범위에서 제외했습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [web1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json) · [web2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json)
 
@@ -320,21 +328,23 @@ Kibana 9.6.0에 샘플을 한 번 설치하고 같은 14,074건을 두 세트의
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**예외 밖의 조사 대상이 사라지거나 비교할 기준이 없으면 예외 적용을 보류하세요.**
+**룰과 캘린더를 함께 적용한 뒤 통지가 줄었다면 운영 적용을 보류하세요.** 어느 쪽이 통지를 줄였는지 알 수 없습니다.
 
-운영자는 같은 로그와 시간 범위에서 예외가 없을 때의 결과를 저장하고 룰과 캘린더를 따로 시험하세요. 위의 룰은 결과만 생략하고 캘린더는 기본적으로 모델 갱신도 건너뜁니다. 시각·탐지기·대상을 대조해 의도한 사례만 빠지면 적용을 다시 검토하세요. 실제 통지는 규칙 실행 내역과 수신 기록으로 확인하세요.
+운영자는 같은 로그와 시간 범위에서 예외 없는 결과를 저장하고 룰만 시험하세요. 캘린더만 시험할 때는 룰 설정을 원래대로 되돌려 맞춤 룰이 없는 새 작업에 일정만 추가하세요. 이 실습의 룰은 결과만 생략합니다. 캘린더는 기본적으로 모델 갱신도 건너뜁니다.
+
+비교 기준이 없거나 예외 밖의 조사 대상이 사라지면 계속 보류하세요. 시각·탐지기·대상을 대조해 의도한 사례만 빠졌을 때 다시 검토하세요. 실제 통지 여부는 알림 규칙 실행 내역과 수신 기록을 맞춰 확인하세요.
 
 </aside>
 
 | 결정 | 기준 |
 | --- | --- |
-| Lab 1, 2 | 같이 볼 증상은 advanced job 하나에. aggregation 입력이나 forecast가 필요한 지표는 job을 나눔 |
-| Lab 3 | 원인 entity는 influencer score 순, 여러 detector에 함께 나온 entity부터 |
-| Lab 4 | 알려진 정상 client와 작은 건수는 filter list와 custom rule로 결과에서 뺌. 학습에서도 빼야 하면 `skip_model_update` |
-| Lab 5 | 미리 아는 이벤트는 분석 전에 calendar로 |
-| Lab 6 | Anomaly detection rule과 jobs health rule을 함께 |
-| Lab 7 | 예측할 시계열은 population 분석과 별도 작업으로 분리 |
-| Lab 8 | 모델이 망가지면 snapshot revert, 처음부터 다시 학습하려면 reset |
+| Lab 1, 2 | 함께 볼 증상은 작업 하나에 모으고 집계 입력이나 예측이 필요한 지표는 분리하세요. |
+| Lab 3 | 기여도 점수로 조사 순서를 정하고 원본 로그에서 IP와 응답 코드를 함께 확인하세요. |
+| Lab 4 | 정상으로 확인한 IP나 특정 건수 조건에만 룰을 적용하세요. 모델 갱신도 건너뛰려면 `skip_model_update`를 추가하세요. |
+| Lab 5 | 점검 일정을 알고 있다면 분석 전에 캘린더에 등록하세요. |
+| Lab 6 | 이상 탐지와 작업 상태에 각각 알림 규칙을 설정하세요. |
+| Lab 7 | 예측할 시계열은 집단 분석과 별도 작업으로 분리하세요. |
+| Lab 8 | 이전 모델로 돌아가려면 스냅샷을 복원하고 처음부터 학습하려면 작업을 초기화하세요. |
 
 ## Lab 9. 정리
 
@@ -349,5 +359,4 @@ DELETE _ml/calendars/lab-maintenance
 DELETE _ml/filters/lab-trusted-clients
 ```
 
-샘플 job 3개는 Jobs 목록에서 지우면 됩니다. filter는 job이 쓰고 있으면 안 지워질 수 있으니 job부터 지우세요.
-만든 rule도 Stack Management → Rules에서 지웁니다.
+Jobs 목록에서 이번에 만든 샘플 작업 3개를 삭제하세요. 필터를 참조하는 실습 작업부터 지워야 필터를 삭제할 수 있습니다.
