@@ -498,3 +498,5 @@ change/10-data-migration.md	C06,C13,C21,C42,C43,C44	P	batch70-review.md · 변�
 data/04-shards-and-bulk.md	C06,C13,C21,C42,C43,C44	P	batch70-review.md · 데이터 04 · 가장 큰 기본 샤드에 적용하는 최소 크기가 연령 조건 충족 후에도 rollover를 늦출 수 있다. 배포별 조건, 과거 개별 원본과 전체 인용 대조는 남았다.
 data/07-time-series.md	C26	P	batch71-review.md · 데이터 설계 07 · 충돌 두 건이 측정값 하나의 누락을 뜻할 수 있다. 기기별 원본과 저장값을 대조한다. 새 요점의 단답과 설명형이 일치하지 않았다.
 ingest/05-count-reconciliation.md	C26	P	batch71-review.md · 수집 05 · 순번이 둘인 한 문서가 두 그룹에 잡히므로 집계 전에 문서별 값 개수도 확인한다. 새 요점의 단답과 설명형이 일치하지 않았다.
+change/11-upgrade-95-96.md	C08	E	batch72-review.md · 변경 11 · PUT이 거부되면 저장된 이전 정의로 시뮬레이션이 성공할 수 있다. 버전과 출력 필드를 대조한다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
+search/04-korean-analysis.md	C08	E	batch72-review.md · 검색 04 · 품사 필터에 접두사를 남겨도 뒤 구문은 일치할 수 있다. 별칭의 전체 대상을 다시 읽는다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
