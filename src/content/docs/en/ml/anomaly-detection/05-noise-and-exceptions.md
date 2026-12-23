@@ -1,7 +1,7 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Limit a maintenance exception to the approved host and time window. Check final records for order server incidents during maintenance and batch server incidents outside it."
-translatedFrom: e61d371e19e8865a0af6879036a28cd9d9e22c3f
+translatedFrom: 2630de8127157f945399d38b3e7d88e3f8140f89
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -126,7 +126,7 @@ In the [article 10 test](../10-operating-loop/#when-does-a-change-take-effect), 
 | Both use `batch-control` | `batch`, `orders` | `batch`, `orders` |
 | Baseline uses `batch-control`, proposed rule uses `batch-test` | `batch` | `batch`, `orders` |
 
-[On each of two Elasticsearch 9.6.0 Trial nodes](https://github.com/Munsik/engineering-notes/tree/undefined/labs/editorial-103/index-and-filter), we created one baseline job and two variants. We added `orders` to one list at a time, read the job configurations and filter contents, then removed it. In both runs, only the shared edit put `orders` on the baseline list. After each removal, both lists contained only `batch`. We left the jobs closed. The table shows which hosts the settings would exempt. We did not measure when a running job would pick up the change or how scores would change.
+[On each of two Elasticsearch 9.6.0 Trial nodes](https://github.com/Munsik/engineering-notes/tree/e1a0c2ebab12df489f5a86caf045e8208e8ce30e/labs/editorial-103/index-and-filter), we created one baseline job and two variants. We added `orders` to one list at a time, read the job configurations and filter contents, then removed it. In both runs, only the shared edit put `orders` on the baseline list. After each removal, both lists contained only `batch`. We left the jobs closed. The table shows which hosts the settings would exempt. We did not measure when a running job would pick up the change or how scores would change.
 
 Withdraw the proposed change in both cases because it would also suppress the order server result. In the first row, the baseline scope changed too. Even if both jobs miss the order record, you cannot conclude that the original rule missed the incident.
 

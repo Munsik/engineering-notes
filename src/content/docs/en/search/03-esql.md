@@ -1,7 +1,7 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: e61d371e19e8865a0af6879036a28cd9d9e22c3f
+translatedFrom: 2630de8127157f945399d38b3e7d88e3f8140f89
 sidebar:
   label: 03. ES|QL
   order: 3
@@ -144,7 +144,7 @@ FROM logs-a,logs-b METADATA _index, _id
 | KEEP _index, _id
 ```
 
-[We ran the queries on two independent Elasticsearch 9.6.0 Trial nodes](https://github.com/Munsik/engineering-notes/tree/undefined/labs/editorial-103/index-and-filter). Each query returned `42` once in both runs. Switching back to the original query brought back `logs-a` each time. The service filter drops `(logs-a, 42)` and adds `(logs-b, 42)`. Keep the message search if you need payment failures logged by other services. If you only need logs from the payment service, `(logs-b, 42)` is the correct result. With [custom routing](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field), different shards of the same index can hold documents with the same ID. Check that IDs are unique within each index before relying on the pair.
+[We ran the queries on two independent Elasticsearch 9.6.0 Trial nodes](https://github.com/Munsik/engineering-notes/tree/e1a0c2ebab12df489f5a86caf045e8208e8ce30e/labs/editorial-103/index-and-filter). Each query returned `42` once in both runs. Switching back to the original query brought back `logs-a` each time. The service filter drops `(logs-a, 42)` and adds `(logs-b, 42)`. Keep the message search if you need payment failures logged by other services. If you only need logs from the payment service, `(logs-b, 42)` is the correct result. With [custom routing](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field), different shards of the same index can hold documents with the same ID. Check that IDs are unique within each index before relying on the pair.
 
 The [ES|QL REST API](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest) describes `documents_found` as a rough measure of effort. Row 1 in the timing table reports 1 while counting 25,000. Check for [partial responses](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query) and [row limits](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit) separately. Even when `is_partial` is `false`, a query without `LIMIT` returns at most 1,000 rows by default.
 
