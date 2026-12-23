@@ -15,7 +15,7 @@ sidebar:
 :::note[기준]
 - 2026년 12월 14일 로컬 self-managed 단일 노드에서 확인했습니다. Elasticsearch 9.5.7을 띄워 테스트 객체를 만들고, 노드를 멈춘 뒤 같은 data path로 9.6.0을 띄웠습니다. security와 ML은 껐습니다. 합성 데이터를 사용했습니다. 인덱스를 삭제하는 실습 셸 스크립트는 격리 환경에서만 실행하세요.
 - rolling upgrade, 여러 노드, Kibana와 integration이 있는 클러스터는 재현하지 않았습니다. Elastic Cloud Hosted(ECH) 9.6.0에서 확인한 내용은 [03](../03-managed-assets/#업그레이드로-정의가-바뀌는-경우)과 [04](../04-data-definitions/#pipeline-크기와-개수-제한)에 있습니다.
-- breaking change의 범위는 [Breaking changes 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes)에서 확인했습니다. 2026년 12월 22일에 문서와 기존 두 회차의 기록을 다시 대조했습니다.
+- breaking change의 범위는 [Breaking changes 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes)에서 확인했습니다. 2026년 12월 23일에 문서와 기존 두 회차의 기록을 다시 대조했습니다. 당시 클러스터의 구독 등급은 기록에서 확인하지 못했습니다.
 - 테스트 객체를 만드는 스크립트, 점검 스크립트, 실행 결과는 [`labs/change/upgrade-95-96/`](https://github.com/Munsik/engineering-notes/tree/6c4a0ae51f507f5166fdb469d1111cc998490357/labs/change/upgrade-95-96)에 있습니다.
 :::
 
@@ -26,7 +26,7 @@ sidebar:
 | 변경 | 언제 드러나나 | 이번 실측 | 대응 범위 |
 | --- | --- | --- | --- |
 | 별도 수명주기와 ILM 정책이 모두 없는 TSDS에 최소 수명주기 적용 | 업그레이드 직후 | 기존 backing index를 바로 data stream lifecycle이 관리 | cluster setting `data_streams.lifecycle.minimum.enabled: false` |
-| 수정하지 않은 `metrics` policy를 쓰는 TSDS가 data stream lifecycle로 | 첫 rollover | 새 backing index에 `prefer_ilm: false`가 붙고 data stream lifecycle이 관리 | `data_streams.lifecycle.prefer_by_default.metrics_enabled: false` 또는 template에 `index.lifecycle.prefer_ilm: true` |
+| 수정하지 않은 `metrics` 정책을 쓰고 `prefer_ilm`을 지정하지 않은 TSDS의 새 세대를 data stream lifecycle이 관리 | 첫 rollover | 새 backing index에 `prefer_ilm: false`가 붙고 data stream lifecycle이 관리 | `data_streams.lifecycle.prefer_by_default.metrics_enabled: false` 또는 template에 `index.lifecycle.prefer_ilm: true` |
 | ILM과 data stream lifecycle이 lookup index를 건너뜀 | 업그레이드 직후 | ILM이 멈추고 retry, move API가 400 | 삭제가 필요하면 별도 절차 지정 |
 | ingest pipeline 개수와 크기 제한 | 다음 pipeline 생성, 수정 | 1mb를 넘는 기존 pipeline은 시뮬레이션에 응답했지만 같은 내용으로 다시 PUT하면 400 | 본문 축소 후 PUT 재시험 |
 | `dense_vector` fields API 기본 형식이 숫자 배열로 | 업그레이드 직후 검색 응답 | 문자열로 넣은 vector가 fields API에서 숫자 배열로 나옴 | 요청에 `format: binary` |
@@ -70,7 +70,7 @@ version 9.5.7
   notes-vec: exclude_source_vectors=false  -> fields API output may change for string-encoded vectors
 ```
 
-출력은 점검 후보입니다. `metrics` 정책을 쓰는 스트림에서 스크립트가 `no change`라고 해도 실제 관리 주체를 확인하세요. 템플릿에 `prefer_ilm`이 명시되면 `true`와 `false` 어느 쪽이든 이 문구가 나올 수 있습니다. 파이프라인 크기는 상위 다섯 개만 표시합니다.
+출력은 점검 후보입니다. `metrics` 정책을 쓰는 스트림에서 스크립트가 `no change`라고 해도 실제 관리 주체를 확인하세요. 템플릿에 `prefer_ilm`이 명시되면 `true`와 `false` 어느 쪽이든 이 문구가 나올 수 있습니다.
 
 | 항목 | 보는 API | 판단 |
 | --- | --- | --- |
@@ -80,7 +80,11 @@ version 9.5.7
 | pipeline | `GET _ingest/pipeline` | 공백 없는 JSON 크기와 개수 |
 | `dense_vector` | `GET _field_caps?fields=*&types=dense_vector&include_unmapped=true&expand_wildcards=all`, index의 `index.mapping.exclude_source_vectors` | 값이 `false`인 index |
 
-스크립트는 조회한 정의를 공백 없이 다시 직렬화해 크기를 추정합니다. 배포 도구가 줄바꿈이나 들여쓰기를 넣으면 실제 요청이 더 클 수 있습니다. 한도에 가까우면 9.6.0 검증 환경에서 배포 도구가 보내는 그대로 PUT하세요.
+점검 스크립트에 가상의 조회 응답을 넣어 두 번 확인했습니다. 파이프라인 여섯 개의 추정 크기가 모두 한도를 넘었지만 두 번 모두 이름이 다섯 개만 나왔습니다. 가장 작았던 정의를 가장 크게 바꾸자 그 이름이 나타나고 다른 하나가 빠졌습니다. 배포 목록의 모든 이름을 필터 없이 조회한 `GET _ingest/pipeline` 결과와 대조하세요.
+
+스크립트의 크기 추정값은 실제 배포 요청보다 작을 수도, 클 수도 있습니다. 배포 도구가 들여쓰기를 넣으면 요청이 더 커집니다. 반대로 스크립트는 [Python의 기본 설정](https://docs.python.org/3/library/json.html)으로 한글을 이스케이프하므로 한글을 그대로 보내는 도구보다 크게 계산할 수 있습니다.
+
+예를 들어 `description`에 ‘가’를 180,000번 넣고 `processors`를 빈 배열로 둔 합성 JSON을 공백과 개행 없이 UTF-8로 인코딩했습니다. 기본 설정은 1,080,034바이트, `ensure_ascii=False`는 540,034바이트였습니다. 같은 내용인데도 스크립트의 비교 기준인 1,048,576바이트를 한쪽만 넘습니다. 이 계산으로는 서버가 저장할 크기나 PUT 성공 여부를 알 수 없습니다.
 
 ## TSDS의 lifecycle
 
@@ -131,7 +135,7 @@ ES|QL `LOOKUP JOIN`에서 오른쪽에 두는 인덱스는 `index.mode: lookup`�
 - 실행 기록에서 07:31:31을 보면 `notes-plain-ttl`은 이미 사라졌고 `notes-lookup2`는 남아 있었습니다.
 - 재실행 때는 두 인덱스 모두 조회 시점에 남아 있었습니다. 삭제 완료를 다시 확인한 기록은 없습니다.
 
-삭제가 필요하면 별도 정리 절차와 담당자를 정하고, 참조하는 조인과 보관 요건을 확인하세요. 실험에서 `move`가 승인된 시점과 삭제 완료 시점도 달랐습니다.
+삭제가 필요하면 별도 정리 절차와 담당자를 정하고, 참조하는 조인과 보관 요건을 확인하세요. `move` 승인 응답만으로는 삭제 완료를 확인할 수 없습니다.
 
 ## pipeline 크기와 개수
 
@@ -153,7 +157,9 @@ pipeline request body of size [1mb] exceeds the maximum allowed size of [1mb]; t
 could not create pipeline [notes-new] because the maximum number of pipelines [23] would be exceeded; this limit is controlled by the [ingest.pipeline.max_pipelines] setting
 ```
 
-격리 환경에서 배포 도구가 보내는 본문으로 PUT하고, 응답 필터 없이 시뮬레이션해 `tagged`까지 대조하세요. 두 조건을 모두 확인한 뒤 [전환 판단](#key-takeaway)에 반영합니다.
+보안이 켜져 있으면 [시뮬레이션](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ingest-simulate)에 필요한 `read_pipeline` 권한만으로는 [등록·수정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ingest-put-pipeline)을 할 수 없습니다. 배포 계정에 `manage_pipeline` 또는 `manage_ingest_pipelines` 권한이 있는지 확인하세요.
+
+격리 환경에서 배포 도구가 보낸 요청의 바이트 수와 PUT 응답을 기록하세요. PUT이 실패한 뒤 같은 이름으로 시뮬레이션하면 기존 정의가 실행될 수 있습니다. 등록이 성공하면 저장된 정의가 배포본과 일치하는지 확인하고, 그 이름으로 응답 필터 없이 시뮬레이션하세요. 입력값 `msg`와 처리 결과 `tagged`를 각각 기대값과 대조한 뒤 [전환 여부](#key-takeaway)를 결정하세요.
 
 ## dense_vector의 fields API 결과
 
@@ -171,14 +177,14 @@ could not create pipeline [notes-new] because the maximum number of pipelines [2
 
 ## 함께 볼 known issues
 
-[Elasticsearch known issues](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)에는 `s3` 저장소를 쓸 때 확인할 예외가 있습니다. Amazon S3와 완전히 호환되지 않는 스토리지에서는 9.6.0으로 올린 뒤 업로드 오류로 스냅샷 생성이나 저장소 분석이 실패할 수 있습니다. Amazon S3와 완전히 호환되는 제품 및 Amazon S3 자체에는 이 문제가 없습니다. 복구를 이 저장소에 의존한다면 전환 전에 검증 환경에서 스냅샷 생성과 복원을 확인하세요. 이번 실험은 이 경로를 다루지 않았습니다. `simple_pattern` 토크나이저를 확인한 결과는 [08](../08-major-upgrade/#9x에서-알려진-문제)에 있습니다.
+[알려진 문제](https://www.elastic.co/docs/release-notes/elasticsearch/known-issues)에 따르면 출발 버전인 9.5.7과 목표 버전인 9.6.0 모두 `s3` 저장소에 업로드할 때 오류가 날 수 있습니다. Amazon S3와 완전히 호환되지 않는 스토리지에서 스냅샷 생성이나 저장소 분석이 실패하는 문제입니다. Amazon S3 자체와 완전 호환 제품에는 이 문제가 없습니다. 복구를 이 저장소에 의존한다면 9.5.7에서 먼저 스냅샷 생성과 시험 복원을 확인하고 9.6.0 검증 환경에서 다시 시험하세요. 이번 실험은 이 경로를 다루지 않았습니다. `simple_pattern` 토크나이저를 확인한 결과는 [08](../08-major-upgrade/#9x에서-알려진-문제)에 있습니다.
 
 ## 업그레이드 체크리스트
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**기존 클라이언트가 벡터를 읽지 못하면 9.6.0으로 전환하지 마세요. 같은 파이프라인을 다시 배포할 수 없어도 전환을 보류하세요.**
+**기존 클라이언트가 벡터를 읽지 못하면 9.6.0으로 전환하지 마세요. 파이프라인 재배포나 처리 결과를 확인하지 못해도 전환을 보류하세요.**
 
 9.5.7에서 확인한 여섯 항목에는 지원 중단 경고가 없었습니다. 그런데 9.6.0에서 문자열만 읽는 클라이언트는 기본 응답 두 건 중 한 건도 읽지 못했습니다. `fields`에 `format: binary`를 지정하자 두 건 모두 원래 좌표를 복원했습니다. `notes-big`은 시뮬레이션에서 입력값 `msg: ok`가 보였지만 같은 정의를 다시 PUT하면 두 회차 모두 400이었습니다.
 
@@ -189,7 +195,7 @@ could not create pipeline [notes-new] because the maximum number of pipelines [2
 1. 9.5.x에서 `precheck-96.py`를 돌려 대상을 찾습니다.
 2. TSDS마다 ILM에 남길지, data stream lifecycle로 옮길지 정하고 template에 반영합니다. `prefer_ilm: false`인데 lifecycle이 없는 TSDS를 먼저 봅니다.
 3. lookup index의 삭제 요건과 대체 절차를 확인합니다.
-4. 한도에 가까운 정의를 줄이고 실제 배포 요청을 다시 시험합니다.
+4. 배포할 파이프라인마다 요청 크기를 확인합니다. 한도를 넘으면 직렬화 방식이나 정의를 조정해 다시 시험합니다.
 5. fields API로 `dense_vector`를 읽는 코드를 찾습니다.
-6. 검증 환경을 9.6.0으로 올려 실제 template, pipeline으로 rollover와 PUT을 해 봅니다.
+6. 검증 환경을 9.6.0으로 올려 실제 템플릿과 파이프라인으로 rollover와 PUT을 시험합니다. 배포한 버전의 처리 결과도 확인합니다.
 7. 업그레이드 뒤 `GET _data_stream`의 `managed_by`, `next_generation_managed_by`와 `_ilm/explain`을 업그레이드 전 결과와 비교합니다.

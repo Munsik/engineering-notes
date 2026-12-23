@@ -10,10 +10,10 @@ sidebar:
   order: 1
 ---
 
-Discover에서 찾은 결제 오류가 서비스의 검색 화면에서는 보이지 않습니다. 기존 KQL(Kibana Query Language) 필터를 그대로 쓸까요? 검색 결과를 정렬하고 강조 표시할 수 있도록 Query DSL로 다시 쓸까요? 먼저 양쪽에서 꼭 찾아야 할 로그의 ID를 적어 두세요.
+Discover에서 찾은 결제 오류가 서비스 검색 화면에는 없습니다. Kibana 검색창의 KQL(Kibana Query Language) 조건을 다시 써야 할까요? 서비스에서 정렬과 강조 표시가 필요해도 Query DSL 안에 기존 KQL 조건을 넣을 수 있습니다. 바꾸기 전에 결제 로그에서 찾아야 할 ID와 제외할 ID를 적어 두세요.
 
 :::note[기준]
-- Elasticsearch와 Kibana 9.5.x를 기준으로 삼고, 9.6.0 결과를 구분했습니다. 2026년 12월 21일에 공식 문서를 대조하고 22일에 행 수 한도와 다중값 처리 방식을 다시 확인했습니다.
+- Elasticsearch와 Kibana 9.5.x를 기준으로 삼고, 9.6.0 결과를 구분했습니다. 2026년 12월 21일에 공식 문서를 대조하고 22일에 행 수 한도와 다중값 처리 방식을 다시 확인했습니다. 23일에는 KQL 옵션과 부분 결과를 확인하는 방법을 대조했습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, Basic, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/query-languages/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/query-languages)에 있습니다.
 - [Dev Tools 예제](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/01-query-languages.console)는 `lab-logs`에 실습 데이터를 넣은 뒤 실행하세요.
 - 자체 관리형 9.6.0에서는 일곱 가지 표현이 반환하는 문서 ID를 두 차례 대조했습니다. [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 SQL API는 Basic에 포함되지만 JDBC와 ODBC 클라이언트는 Basic에 포함되지 않습니다.
@@ -29,13 +29,15 @@ Discover에서 찾은 결제 오류가 서비스의 검색 화면에서는 보�
 | --- | --- | --- | --- | --- |
 | Query DSL | `_search` API | 문서 목록(hits)과 집계 | 관련도 점수, 하이라이트, 페이지 넘김, 집계, retriever로 묶는 hybrid 검색 | JSON이 길어지고, 결과를 가공하거나 다른 index와 붙이기 어려움 |
 | ES\|QL | `_query` API, Kibana 여러 화면 | 표(열과 행) | 필터, 계산, 집계, `LOOKUP JOIN`, 파싱을 한 줄의 pipe로. 검색 함수와 `_score`도 씀 | 일반 `FROM` 질의는 기본 설정에서 `LIMIT` 생략 시 1,000행, 상한 10,000행 ([limitations](https://www.elastic.co/docs/reference/query-languages/esql/limitations)) |
-| PromQL | ES\|QL의 [PROMQL 명령](https://www.elastic.co/docs/reference/query-languages/esql/commands/promql) | 표 | Prometheus 문법으로 메트릭 조회 | 시계열 인덱스가 필요함 |
+| PromQL | ES\|QL의 [PROMQL 명령](https://www.elastic.co/docs/reference/query-languages/esql/commands/promql) | 표 | Prometheus 문법으로 메트릭 조회 | 시계열 인덱스가 필요하며 PromQL 문법 일부만 지원 |
 | EQL | `_eql/search` API | 이벤트와 시퀀스 | 순서와 빠진 이벤트 찾기. [시간 필드](https://www.elastic.co/docs/api/elasticsearch/operation/operation-eql-search) 기본값은 `@timestamp` | 집계와 변환 |
 | Elasticsearch SQL | `_sql` API, JDBC/ODBC | 표 | BI 도구 연결. `_sql/translate`로 생성된 Query DSL 확인 | 드라이버를 쓰면 구독 조건 확인 |
 | KQL | Kibana 검색창, Query DSL `kql` query, ES\|QL `KQL()` | 필터 | 필드 조건을 짧게 쓰기 | 필터만 함. 집계, 변환, 정렬은 하지 않음([KQL](https://www.elastic.co/docs/explore-analyze/query-filter/languages/kql)) |
 | Lucene query syntax | Kibana 검색창, `query_string` query | 필터와 점수 | 정규식, fuzzy, 와일드카드 | nested object와 scripted field를 검색하지 못함([Lucene query syntax](https://www.elastic.co/docs/explore-analyze/query-filter/languages/lucene-query-syntax)). 문법 오류가 나기 쉬움 |
 
-KQL을 쓰던 화면에서 `_search`로 옮길 때는 Query DSL의 [`kql` 쿼리](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query)에 조건을 넣을 수 있습니다. 이 쿼리에서 `case_insensitive`의 기본값은 `false`입니다. 필드 이름을 생략하면 검색 대상이 넓어질 수 있습니다. ES|QL에서는 [`KQL()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/kql)에 조건을 전달합니다. 어느 쪽이든 원래 화면의 시간 범위와 추가 필터까지 따로 맞추세요.
+기존 KQL 조건은 `_search`에서 Query DSL의 [`kql` 쿼리](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query)로, ES|QL에서는 [`KQL()`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/search-functions/kql)으로 실행할 수 있습니다. 먼저 Discover와 같은 인덱스, 시간 범위, 추가 필터를 적용하세요.
+
+예를 들어 `payment`만 입력하면 DSL의 `kql` 쿼리는 기본 검색 필드에 따라 서비스명 외에 다른 필드까지 검색할 수 있습니다. 결제 서비스로 한정하려면 `service.name: "payment"`처럼 필드를 지정하세요. 두 방식 모두 `case_insensitive`의 기본값은 `false`입니다. DSL 문서에 따르면 이 옵션을 켰을 때 필드명과 `keyword`·`text` 검색어의 대소문자를 무시합니다. ES|QL 함수 문서가 명시한 범위는 `keyword` 필드입니다. 필드명이나 분석된 문장에서도 같은 결과가 나오는지는 ID로 확인하세요.
 
 ![Discover 검색창의 언어 메뉴. 같은 화면에서 KQL과 Lucene을 고르고, 오른쪽 위 "Query in ES|QL"로 ES|QL 편집기로 바꿉니다.](../../../assets/search/discover-language-switch.jpg)
 
@@ -60,9 +62,9 @@ flowchart TD
   G --> PROMQL["PromQL(ES|QL 안)"]
 ```
 
-- 사용자가 검색어를 넣고 관련도 순서로 결과를 보는 서비스는 Query DSL을 기본으로 둡니다. 하이라이트, `search_after` 페이지 넘김, search template, retriever 조합이 모두 `_search`에 있습니다.
-- 로그와 보안 이벤트를 분석해 표로 보거나 dashboard, 알림, Agent Builder tool로 넘기는 일은 ES|QL로 시작합니다. 한 query 안에서 필터, 계산, 집계, 조인이 이어지고 결과가 표라서 다음 단계로 넘기기 쉽습니다.
-- KQL은 화면에서 좁혀 보는 용도로 둡니다. 저장해 두고 오래 쓸 조건이 계산이나 집계를 필요로 하면 ES|QL로 옮깁니다.
+- 관련도 순서로 문서를 보여 주는 서비스에서는 Query DSL로 시작하세요. `_search` 요청에 하이라이트와 `search_after` 페이지 넘김을 지정할 수 있습니다.
+- 로그나 보안 이벤트에서 값을 계산하고 다른 데이터와 조인해 표로 전달하려면 ES|QL을 검토하세요.
+- Kibana에서 문서를 좁혀 볼 때는 KQL로 시작하세요. 집계까지 필요하면 ES|QL의 `WHERE KQL(...)` 뒤에 `STATS`를 붙일 수 있습니다.
 - Lucene 문법은 정규식이나 fuzzy가 꼭 필요할 때만 씁니다. `*error`처럼 앞이 열린 와일드카드를 쓰면 검색할 용어가 많아질 수 있습니다([운영 06](../../operations/06-expensive-queries/#위험한-query-유형)).
 - BI 도구가 SQL 드라이버를 요구하면 도구가 지원하는 버전과 구독을 확인하세요.
 
@@ -179,14 +181,16 @@ POST _sql/translate
 | ML anomaly detection datafeed | Query DSL | [Create datafeed API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) |
 | Watcher | search input에 Query DSL | [Watcher](https://www.elastic.co/docs/explore-analyze/alerting/watcher) |
 
-운영 중인 조건을 바꿀 때는 대시보드 패널과 규칙에 저장된 쿼리를 각각 확인하세요. 아래 화면에서는 규칙을 만들 때 쿼리 유형부터 선택합니다. 기능별 구독과 실행 권한은 따로 확인해야 합니다.
+대시보드 패널과 규칙에 저장된 쿼리를 각각 확인하세요. 예를 들어 Elasticsearch 쿼리 규칙에 `_search` 요청을 통째로 붙여도 위 표의 네 필드 외에 `size`나 `sort`는 적용되지 않습니다. 아래 화면에서 쿼리 유형을 고른 뒤 규칙의 시간 범위와 발송할 문서 수를 확인하세요.
+
+기능마다 구독 조건과 실행 권한도 확인하세요. 예를 들어 Basic 환경에서 ES|QL 쿼리를 실행했더라도 [Agent Builder](https://www.elastic.co/docs/api/kibana/group/endpoint-agent-builder)에서 도구로 쓰려면 Elastic Stack에서 Enterprise 구독이 필요합니다.
 
 ![Elasticsearch query rule을 만드는 화면. 한 rule 유형 안에서 KQL or Lucene, Query DSL, ES|QL 중 하나를 고릅니다.](../../../assets/search/es-query-rule-query-type.jpg)
 
 ## 옮겨 쓸 때 달라지는 점
 
 - **행 수 한도.** 일반 `FROM` 질의는 [기본 설정](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit)에서 `LIMIT`을 생략하면 최대 1,000행을 반환하고, 직접 지정해도 10,000행을 넘지 않습니다. 두 설정은 따로 바꿀 수 있습니다. [Discover](https://www.elastic.co/docs/explore-analyze/discover/esql-results)에서 결과를 내보낼 때와 시계열 집계를 할 때는 별도 한도가 적용됩니다. [Elasticsearch 9.6.0 API에서 두 번](https://github.com/Munsik/engineering-notes/blob/13c63002f80f364fa4bc7b86290696b5eff3948b/labs/editorial-103/esql-limits/README.md) 확인한 결과, `STATS total = COUNT(*) | LIMIT 5`는 입력 10,003건을 모두 셌습니다. `LIMIT 5`를 `STATS` 앞으로 옮기자 5건만 셌습니다. 둘 다 반환한 결과는 한 행입니다.
-- **점수**: ES|QL은 `METADATA _score`를 요청하지 않으면 `MATCH`도 필터로만 동작합니다. 관련도 순서가 필요하면 `METADATA _score`와 `SORT _score DESC`를 같이 씁니다([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).
+- **점수.** ES|QL은 `METADATA _score`를 요청하지 않으면 `MATCH`도 필터로만 동작합니다. 관련도 순서가 필요하면 `METADATA _score`와 `SORT _score DESC`를 같이 씁니다([ES|QL for search](https://www.elastic.co/docs/solutions/search/esql-for-search)).
 - **시간대.** Discover, 대시보드, Maps에서 ES|QL을 실행할 때는 [Kibana의 `dateFormat:tz`](https://www.elastic.co/docs/explore-analyze/query-filter/languages/esql-kibana#esql-kibana-timezone)를 확인하세요. [Elasticsearch 쿼리 규칙](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query#rule-type-es-query-esql-timezone)에는 이 설정이 적용되지 않습니다. 규칙에서는 `SET time_zone`을 우선합니다. 생략하면 `esql.query.settings.time_zone`을 지원하고 설정한 클러스터에서는 그 값을 쓰고, 그 외에는 UTC를 씁니다. 아래 예시는 서울 시각 09시 이상 18시 미만인 오류를 셉니다. 시작은 현재 시각 15분 전이고 상한 조건이 없어 미래 시각이 찍힌 오류도 들어올 수 있습니다.
 
   ```console
@@ -203,7 +207,7 @@ POST _sql/translate
   }
   ```
 
-- **KQL과 Lucene의 차이**: KQL은 정규식과 fuzzy를 지원하지 않습니다. Lucene은 nested object를 검색하지 못합니다. 두 문법은 연산자 표기도 다르므로(`and`와 `AND`, 범위 표기) 문자열을 그대로 바꿔 넣으면 안 됩니다.
+- **KQL과 Lucene의 차이.** KQL은 정규식과 fuzzy를 지원하지 않습니다. Lucene은 nested object를 검색하지 못합니다. 두 문법은 연산자 표기도 다르므로(`and`와 `AND`, 범위 표기) 문자열을 그대로 바꿔 넣으면 안 됩니다.
 
 <span id="건수가-같으면-문서도-같을까"></span>
 
@@ -211,9 +215,23 @@ POST _sql/translate
 
 로컬 9.6.0에 seed 42로 로그 100만 건을 만들고 원본 순번 `seq`를 붙였습니다. 같은 index에 결제 서비스의 WARN·ERROR 중 상태 코드 500 이상을 찾는 7개 표현을 각각 두 번 실행했습니다. 세 DSL query, 세 ES|QL 표현과 SQL이 모두 매회 677건을 반환했습니다.
 
-각 결과의 `seq`는 677개 모두 고유했고 한쪽에만 있는 순번은 매번 0개였습니다. `_search`의 `size`와 ES|QL의 `LIMIT`은 각각 5,000입니다. SQL은 `fetch_size`를 5,000으로 두고 실행 코드에서 다음 페이지를 가리키는 커서가 없음을 검사했습니다. 저장한 순번 목록에는 원래의 응답 상태가 남아 있지 않습니다. 일부만 가져오면 비교를 보류하세요. 같은 문서가 나와도 속도와 순위는 별도로 평가합니다.
+각 결과의 `seq`는 677개 모두 고유했고 한쪽에만 있는 순번은 매번 0개였습니다. `_search`의 `size`와 ES|QL의 `LIMIT`은 각각 5,000입니다. SQL은 `fetch_size`를 5,000으로 설정했습니다. [실행 코드](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/replay/language.py)는 SQL 응답에 다음 페이지를 가리키는 커서가 없는지 검사하고 각 검색의 순번을 정렬해 저장했습니다. 이 목록으로는 원래 응답이 일부였는지, 어떤 순서로 반환됐는지 확인할 수 없습니다. 속도와 순위는 따로 평가하세요.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [language1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language1.json) · [language2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/language2.json)
+
+그런데 일곱 표현이 모두 같은 로그를 놓쳤다면 결과끼리만 비교해서는 알 수 없습니다. 그래서 [로그 생성기](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/_datagen/loggen.py)를 같은 조건으로 두 번 돌려 검색 엔진을 거치지 않고 대상 순번을 뽑았습니다. 두 번 모두 상태 코드 500이 455건, 503이 222건이었습니다. 이렇게 얻은 677개 순번은 보관한 두 회차의 일곱 목록과 각각 일치했습니다. 당시 인덱스를 다시 조회한 결과는 아닙니다.
+
+목록의 마지막 순번 `998609`를 첫 순번 `689`로 바꾼 사본도 677행입니다. 이대로 한 행에 한 번씩 조치하면 한 건을 건너뛰고 다른 한 건은 두 번 처리합니다. 빠진 순번과 중복된 순번을 따로 확인하세요.
+
+순번만 남기면 어떤 정보가 사라질까요? 비교 함수에 같은 순번 두 개를 담은 모의 응답을 넣고 시간 초과, 샤드 실패, ES|QL 부분 응답을 하나씩 표시했습니다. 두 차례 모두 정상 응답과 똑같은 목록이 저장됐습니다. SQL 커서를 넣었을 때만 저장 전에 멈췄습니다. 당시 검색에서 이런 문제가 발생했는지는 알 수 없습니다.
+
+재시험할 때는 ID 목록과 함께 JSON 응답을 보관하세요.
+
+- [검색 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)에서 `timed_out`이 참이거나 `_shards.failed`가 0보다 크면 비교를 멈추세요. `allow_partial_search_results=false`로 샤드 시간 초과나 실패 때 요청이 실패하도록 설정할 수 있습니다.
+- [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query)에서는 `is_partial`을 확인하세요. [기본 설정](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes)에서는 일부 샤드가 실패해도 결과가 올 수 있습니다. 비교할 때는 `POST /_query?allow_partial_results=false`로 요청하세요.
+- [SQL 응답](https://www.elastic.co/docs/reference/query-languages/sql/sql-pagination)에 `cursor`가 있으면 그 값으로 다음 페이지를 요청하세요. 커서가 없어질 때까지 받은 행을 모두 모으세요.
+
+샤드가 모두 응답해도 `size`나 `LIMIT` 때문에 일부 ID만 보일 수 있습니다. 전체 목록을 확보하지 못했다면 교체를 보류하세요.
 
 ## 태그가 두 개인 문서
 
@@ -243,9 +261,11 @@ FROM items METADATA _id
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**건수만 같다면 검색 조건 교체를 보류하세요.**
+**건수만 확인했다면 교체를 보류하세요.**
 
-검색 담당자는 원본 로그에서 조사해야 할 ID를 먼저 정하세요. 인덱스와 시간 범위를 고정한 뒤 각 검색의 전체 결과를 그 목록과 대조하세요. 빨간 태그가 있는 b는 값을 펼쳐야 ES|QL 결과에 들어왔습니다. 결과가 잘렸거나 필수 ID가 빠졌거나 대상 밖의 ID가 섞였다면 원인을 확인하세요. 두 결과가 모두 예상 목록과 일치해야 같은 조건으로 교체할 수 있습니다.
+검색 담당자는 원본 로그에서 조사할 ID와 ID별 조치 횟수를 먼저 정하세요. 빨간 태그가 있는 a와 b가 모두 필요한데 두 검색이 a만 찾았다면, 건수와 ID가 같아도 둘 다 b를 놓쳤습니다. ES|QL에서는 태그를 펼치자 b도 나왔습니다.
+
+인덱스와 시간 범위를 고정하고 각 검색의 전체 결과를 예상 목록과 대조하세요. 문서마다 한 번 조치한다면 같은 ID가 여러 행에 나올 때 중복 조치를 막아야 합니다. 누락·추가·중복을 확인할 수 없으면 교체를 보류하세요. 두 검색 모두 대상과 횟수가 맞으면 같은 조건으로 교체하세요. 기존 검색만 b를 놓친다면 누락을 고치는 변경으로 따로 검토하세요.
 
 </aside>
 

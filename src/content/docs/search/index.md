@@ -55,13 +55,13 @@ query를 짜는 방식, 필드를 mapping한 방식, 그리고 텍스트를 toke
 | synonym rule을 넣은 뒤 색인을 다시 열었더니 RED다 | `lenient: false`에서 처리하지 못한 규칙이 세트에 남았는지, 샤드 할당이 왜 실패했는지 확인하세요. 운영 set에 넣기 전에 검증 index로 거릅니다. | [05](05-synonyms/#lenient-false에서-생기는-시한폭탄) |
 | 한국어 문서를 semantic_text에 넣으면 chunk가 어떻게 되나 | 기본값(250 word)이면 짧은 문서는 통째로 한 chunk가 됩니다. 제목 구조가 있으면 `recursive` markdown이나 절 단위로 미리 잘라 넣습니다. | [06](06-retrieval-layer/#chunking) |
 | hybrid는 rrf와 linear 중 무엇으로 | 질의 세트가 없으면 rrf, 있으면 linear로 가중치를 비교합니다. reranker를 넣으면 둘의 차이가 거의 사라졌습니다. | [06](06-retrieval-layer/#hybrid-lexical과-semantic을-합치는-방법) |
-| reranker 창을 늘리려는데 오류가 난다 | reranker의 `rank_window_size`는 하위 retriever의 값보다 클 수 없습니다. 둘을 같이 올립니다. | [06](06-retrieval-layer/#rerank) |
+| reranker 창을 늘리려는데 오류가 난다 | 하위 RRF 창이 10이면 재정렬 창을 30으로 지정할 수 없습니다. 먼저 RRF 창만 30으로 늘려 비교한 뒤 재정렬 창을 바꾸세요. | [06](06-retrieval-layer/#rerank) |
 | 검색 1등만 LLM에 넘기면 되나 | 기본 조건과 예외를 모두 담았는지 확인하세요. 빠진 절은 같은 버전에서 사용자 권한으로 조회하세요. | [07](07-context-assembly/#넘길-단위) |
 | semantic_text의 inference_id를 다른 모델로 바꾸면 | Jina v3 문서에 v5 small 질의를 쓰자 36개 질문에서 정답 절이 한 번도 1위에 오르지 못했습니다. 문서를 다시 임베딩하고 검증하세요. | [08](08-model-dependency/#같은-차원에서-달라진-순위) |
 | scheduled workflow가 멈춰도 알 수 있나 | 최신 신호만 보면 중간 누락을 놓칩니다. 예정 시각별로 실행 이력과 수신처 결과를 확인하세요. | [09](09-agents-in-production/#scheduled-workflow가-조용히-멈추는-경우) |
 | LLM judge 점수를 그대로 믿어도 되나 | 같은 36개 답에서 통과 수는 20~33개였습니다. 원문을 추가할 때 지시도 바뀌었으므로 같은 기준으로 문항별 오류를 비교하세요. | [10](10-rag-evaluation/#자동-채점과-수동-판정의-일치도) |
 | 아무것도 안 바꿨는데 평가 점수 alert가 울렸다 | 답변 생성과 채점이 모두 달라질 수 있습니다. 먼저 같은 답을 다시 채점하고 실행별 오류를 비교하세요. | [10](10-rag-evaluation/#점수를-쌓고-하락에-알림-걸기) |
-| 공식 문서의 tool 실패 알림이면 충분한가 | 도구 오류 두 건은 공식 예제의 5건 초과 조건을 충족하지 않았습니다. 인자 오류 두 건은 tool span이 없어 chat span에서 확인했습니다. | [11](11-agent-traces/#공식-예제-알림을-이-trace에-걸면) |
+| 공식 문서의 tool 실패 알림이면 충분한가 | 도구 오류 두 건은 공식 예제의 5건 초과 조건을 충족하지 않았습니다. 정수 대신 문자열을 보낸 두 요청에는 chat span 오류가 남았지만 tool span은 없었습니다. | [11](11-agent-traces/#공식-예제-알림을-이-trace에-걸면) |
 | 매뉴얼을 1위로 찾았는데 답에 필요한 숫자가 빠졌다 | 정답 절이 검색됐는지, 그 절의 해당 문장이 실제 모델 입력에 남았는지 따로 봅니다. | [12](12-context-metrics/) |
 
 ## 읽는 순서

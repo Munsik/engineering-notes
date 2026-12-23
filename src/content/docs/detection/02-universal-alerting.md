@@ -10,11 +10,11 @@ sidebar:
   order: 2
 ---
 
-`checkout` 장애로 두 룰 모두 07:14에 경보를 열었습니다. 그런데 Universal Alerting의 수신 기록은 07:25의 `recovering`부터 시작합니다. Classic 룰은 알림을 보내도록 설정하지 않아 경보 시각만 비교했습니다. 기존 룰을 꺼도 될지 판단하려면 새 룰의 알림 정책(action policy)과 수신 기록을 함께 봐야 합니다.
+`checkout` 장애로 Classic과 Universal의 `keep_last` 룰에서 모두 07:14에 경보가 활성화됐습니다. 그런데 Universal Alerting의 수신 기록은 07:25의 `recovering`부터 시작합니다. Classic 룰은 알림을 보내도록 설정하지 않아 경보 시각만 비교했습니다. 기존 룰을 꺼도 될지 판단하려면 새 룰의 알림 정책(action policy)과 수신 기록을 함께 봐야 합니다.
 
 :::note[기준]
-- Elastic Cloud Hosted 9.6.0에서 2026년 12월 14일에 서로 다른 두 실험을 했습니다. 첫 실험은 Classic과 나란히 돌린 비교이고, [두 번째 실험](#두-번째-실험)은 08:29부터 frequency, severity 조건, `resolve`, 감시 rule을 본 것입니다. 본문과 캡처의 시각은 UTC입니다. 2026년 12월 21일에 설정 조건과 정책별 실행 이력을 공식 문서와 다시 대조했습니다.
-- [Kibana 9.6.0 릴리스 노트](https://www.elastic.co/docs/release-notes/kibana)에 따르면 Universal Alerting은 이 버전에서 정식 출시됐고 기본으로 켜집니다. 9.5의 실험 기능과 설정이 달라졌으므로 이전 설정을 9.6 기준으로 다시 확인하세요.
+- Elastic Cloud Hosted(ECH) 9.6.0에서 2026년 12월 14일에 서로 다른 두 실험을 했습니다. 첫 실험은 Classic과 나란히 돌린 비교이고, [두 번째 실험](#두-번째-실험)은 08:29부터 frequency, severity 조건, `resolve`, 감시 rule을 본 것입니다. 본문과 캡처의 시각은 UTC입니다. 2026년 12월 23일에 설정 요건, 정책 적용 범위와 실행 이력, 데이터가 끊겼을 때의 동작을 공식 문서와 대조했습니다.
+- [Kibana 9.6.0 릴리스 노트](https://www.elastic.co/docs/release-notes/kibana)에 따르면 Universal Alerting은 이 버전에서 정식 출시됐고 기본으로 켜집니다. 9.5 실험판을 썼다면 [9.6 이상으로 업그레이드](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)한 뒤 같은 입력으로 경보 상태와 알림 경로를 다시 시험하세요. 기존 설정이 그대로 작동하는지는 확인이 필요합니다.
 - Elastic Stack에서 Universal Alerting으로 알림을 보내려면 Enterprise 구독이 필요합니다([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)). Serverless에서는 Observability 프로젝트에서만 Universal Alerting을 쓸 수 있습니다.
 - Classic Alerting 쪽 설계는 [01. 조용한 실패 막기](../01-trustworthy-alerting/)에 있습니다. 첫 실험의 코드와 결과는 [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting)에, 두 번째 실험은 [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)에 있습니다.
 - 로컬 Kibana 9.6.0에서는 같은 환경에서 서비스 두 개를 차례로 시험했습니다. Workflow가 로컬 index에 쓴 기록까지 확인했습니다. 외부 메시지 전달과 담당자의 확인 여부는 측정하지 않았습니다.
@@ -52,6 +52,10 @@ flowchart LR
 Classic rule을 Universal Alerting rule로 바꿔 주는 기능은 9.6 문서에서 찾지 못했습니다. rule을 만드는 경로는 ES|QL 편집기, rule builder, Discover의 query, Agent Builder입니다([Create a rule](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/create-a-rule)). 옮길 rule마다 ES|QL로 다시 씁니다.
 
 ## 실험 구성
+
+:::caution[Console 파일을 실행하기 전에]
+아래 생성 코드는 첫 줄이 `DELETE notes-96-ua-lat`인 파일을 만듭니다. 파일을 실행하면 해당 [인덱스와 그 안의 문서가 삭제](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-delete)됩니다. [Kibana 공간](https://www.elastic.co/docs/deploy-manage/manage-spaces)을 따로 만들어도 같은 클러스터에서는 삭제 대상이 같습니다. 시험용 클러스터에서 지워도 되는 인덱스인지 확인하고 [알림 경로](#옮기는-순서)를 먼저 준비하세요.
+:::
 
 입력은 서비스 세 개의 합성 응답 시간입니다. 기준 시각(T0)은 07:08이고 샘플 간격은 10초입니다. [생성 코드](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/detection/universal-alerting/gen.py)의 시간 범위로 계산하면 270 + 270 + 102 = 642건입니다. [당시 요약](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/detection/universal-alerting/results/ech-9.6.0.json)에는 643건으로 적혀 있습니다. 당시 입력 원본이 없어 한 건 차이의 원인은 확인하지 못했습니다. 아래 표는 입력 구간이며 종료 시각은 제외합니다.
 
@@ -139,9 +143,9 @@ severity는 같은 alert 안에서 바뀝니다. `checkout` alert는 high 6번, 
 
 - 기본값인 `ignore`는 데이터 유무를 따로 확인하지 않습니다. 이번처럼 기본 회복 조건을 쓰면 더 이상 일치하지 않는 그룹은 회복 처리됩니다. Classic ES query 룰에서도 `inventory` 경보가 닫혔습니다. 두 기록만으로 서비스 정상 여부를 판단할 수는 없습니다.
 - `keep_last`는 group이 사라지면 presence query로 데이터가 있는지 다시 보고, 없으면 마지막 상태를 유지합니다([No-data handling](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-no-data-handling)). 실측에서 `inventory` alert는 07:22의 `no_data` 기록 한 건 뒤로 새 rule event가 없었고, 실험이 끝날 때까지 Alerts 화면에 Active로 남았습니다.
-- [두 번째 실험](#두-번째-실험)의 `delta`는 08:38에 수집이 끊겼습니다. `resolve`를 설정한 룰은 08:40:32에 `status: no_data`를 남기고 즉시 inactive가 됐습니다. `rep1`과 `pst3`의 수신 요약에 모두 08:40 inactive가 있습니다. 이 경우 닫힌 이유는 수집 단절이었습니다.
+- [두 번째 실험](#두-번째-실험)의 `delta`는 08:38에 수집이 끊겼습니다. `resolve`를 설정한 룰은 08:40:32에 `status: no_data`를 남기고 경보를 즉시 inactive로 전환했습니다. `rep1`과 `pst3`의 수신 요약에 모두 08:40 inactive가 있습니다. 수집이 끊겨 경보가 닫혔습니다. 문서상 [회복 지연](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-rule-recovery)을 설정해도 `resolve`는 데이터가 없음을 처음 확인할 때 바로 닫습니다. 이 실험의 지연 설정은 0이었습니다.
 
-`keep_last`가 거짓 회복은 막지만, 수집이 끊겼다는 사실을 따로 알려 주지는 않습니다. alert 상태가 active에 머물러 있고 status 변화가 없으니, 아래 알림 절의 `on_status_change` policy는 이 alert에 대해 더 이상 아무것도 보내지 않았습니다. 수집 단절을 알아야 하는 서비스라면 `no_data` 기록을 따로 봅니다. 실측에서 조회한 필드(`type`, `status`)로 만든 query입니다.
+`keep_last`가 거짓 회복은 막지만, 수집이 끊겼다는 사실을 따로 알려 주지는 않습니다. alert 상태가 active에 머물러 있고 status 변화가 없으니, 아래 알림 절의 `on_status_change` policy는 이 alert에 대해 더 이상 아무것도 보내지 않았습니다. 이때는 `no_data` 기록을 따로 봅니다. [데이터 유무 확인](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/configure-no-data-handling)은 조건을 위반하던 그룹이 더 이상 일치하지 않을 때 이뤄집니다. 정상 상태에서 수집이 끊기는 경우도 잡으려면 서비스별 마지막 입력 시각을 별도로 감시하세요. 실측에서 조회한 필드(`type`, `status`)로 만든 query입니다.
 
 ```esql
 FROM .rule-events
@@ -160,7 +164,7 @@ FROM .rule-events
 | 07:25:29 | `notes-96-ua-keep`의 `checkout` | `recovering` |
 | 07:26:30 | `notes-96-ua-keep`의 `checkout` | `inactive` |
 
-`checkout`의 pending과 active 알림은 수신 index에 없었습니다. `recovering`과 `inactive`는 구분해야 합니다. 전자는 회복을 확인하는 단계이고 경보는 후자에서 닫혔습니다. `inventory`는 수신 기록이 한 건도 없습니다. 각 경보의 Policy history를 확인했습니다.
+`checkout`의 pending과 active 알림은 수신 index에 없었습니다. `recovering`과 `inactive`는 구분해야 합니다. 전자는 회복을 확인하는 단계이고 경보는 후자에서 닫혔습니다. `inventory`는 수신 기록이 한 건도 없습니다. 아래 표는 `checkout` 경보의 Policy history입니다.
 
 ![Universal Alerting alert 상세의 Policy history 탭. 07:13:31과 07:14:26에 Failed와 workflow_not_found가, 07:15:26과 07:16:28에 Throttled가 보입니다.](../../../assets/detection/ua-policy-history.jpg)
 
@@ -174,7 +178,7 @@ FROM .rule-events
 
 - Workflow가 준비된 07:16 이후에도 정책 이력에서 active 재발송은 확인되지 않았습니다. 다른 오류에서도 재시도하지 않는다고 일반화할 수는 없습니다.
 - `on_status_change`는 status가 바뀔 때만 workflow를 호출합니다. 07:15부터는 status가 그대로라 Throttled였고, 다음 호출은 07:25에 recovering으로 바뀐 뒤였습니다. 실측에서는 pending, active, recovering, inactive로 바뀔 때마다 한 번씩 호출을 시도했습니다.
-- severity가 high에서 critical로 바뀐 것은 새 알림을 만들지 않았습니다. 문서도 이미 적용된 policy는 severity 변화로 다시 호출되지 않는다고 적고 있습니다. 다른 policy의 scope에 새로 들어가면 그 policy는 호출됩니다([About action policies](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies)).
+- severity가 high에서 critical로 바뀐 것은 새 알림을 만들지 않았습니다. 문서도 이미 적용된 policy는 severity 변화로 다시 호출되지 않는다고 적고 있습니다. 다른 정책의 범위에 처음 들어가고 발송 조건도 충족하면 그 정책이 Workflow를 호출할 수 있습니다([About action policies](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies)).
 - `inventory`도 07:13:31과 07:14:26에 같은 이유로 Failed였고, 07:22:30까지 Throttled가 이어진 뒤로는 기록이 없습니다. `keep_last`로 active에 머문 alert는 status가 바뀌지 않으니 policy가 다시 호출될 일이 없습니다.
 - 회복 알림에 p95를 포함하려면 수신 본문의 `alerts[].data`에 그 값이 남는지 확인하세요. ECH 요약에는 이 필드가 없습니다. 값이 없으면 Workflow에서 해당 시간대의 원본을 조회하세요.
 
@@ -186,13 +190,17 @@ FROM .kibana-event-log-*
 | STATS n = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY event.action
 ```
 
-07:13:31부터 07:25:32까지 `unmatched`가 13건이었습니다. 라우팅 태그가 없는 `notes-96-ua-ignore`의 경보 시간대와 겹치지만, 이 집계에는 룰 ID가 없어 13건을 모두 그 룰에 귀속할 수 없습니다. 정책이 일치하지 않은 기록은 Execution history에 나오지 않으므로 이벤트 로그에서 해당 룰의 원본을 확인하세요.
+경보별 Policy history에서 Throttled는 `checkout`에 10번, `inventory`에 8번 표시됐습니다. 위 쿼리로 센 `throttled`는 10건입니다. 두 경보에 같은 시각의 이력이 보여서 표시 횟수를 더한 18건과 로그 10건의 차이를 알림 누락으로 볼 수 없습니다. 알림을 받았는지는 수신처에서 확인하세요.
+
+07:13:31부터 07:25:32까지 `unmatched`가 13건이었습니다. 라우팅 태그가 없는 `notes-96-ua-ignore`의 경보 시간대와 겹치지만, 이 집계에는 룰 ID가 없어 13건을 모두 그 룰에 귀속할 수 없습니다. 해당 룰의 이벤트 로그 원본에서 `unmatched`를 찾았다면 라우팅 태그와 정책의 KQL 조건을 확인하세요.
+
+[Execution history](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/review-action-policy-execution-history)가 비었다고 태그부터 바꾸지 마세요. 정책과 일치하지 않은 경보도, 정책을 평가하기 전에 제외된 경보도 여기에 나오지 않습니다. 해당 시각에 정책이 켜져 있었는지, 정책 자체가 일시 중지됐는지 확인하세요. 경보별로는 `.alert-actions`의 `suppress` 기록에서 `reason`을 읽고 [확인 처리, 경보 일시 중지, 수동 종료와 점검 범위](../03-silencing/)를 대조하세요. Dispatched가 있다면 Workflow 호출까지 확인한 셈입니다. 각 단계의 실행 결과와 수신처 기록을 이어서 확인하세요.
 
 ## 알리지 않고 남기는 rule
 
 `kind: signal` rule은 조건을 만족한 행을 `.rule-events`에 `type: signal`로 남기기만 합니다. 실측에서 `checkout` 12건, `inventory` 9건이 남았고, episode와 severity는 없었습니다. Alerts 화면에 나오지 않고 action policy의 대상도 아닙니다.
 
-Classic에서는 "알림은 필요 없고 기록만 보고 싶은" 조건도 action 없는 rule로 만들어 alert 화면을 채우곤 했습니다. 옮길 때 이런 rule은 signal로 바꾸면 Alerts 화면과 알림 경로가 깨끗해집니다. 조건을 만족한 기록은 Discover나 dashboard에서 ES|QL로 봅니다.
+Classic 룰의 알림 설정이 비어 있어도 당직자가 Alerts 화면에서 경보를 확인하고 종료한다면 `kind: alert`를 유지하세요. [일치 행만 기록](https://www.elastic.co/docs/explore-analyze/alerting/esql/rules/rule-event-field-reference)해도 되는 조건에만 `kind: signal`을 쓰고 Discover에서 조회하세요.
 
 ## 두 번째 실험
 
@@ -214,7 +222,7 @@ Classic에서는 "알림은 필요 없고 기록만 보고 싶은" 조건도 act
 
 ### 다시 알리기
 
-workflow가 받은 알림의 시각(분)입니다. `i`가 붙은 것은 inactive 알림이고 나머지는 active 알림입니다. 47분에서 50분은 `rep1`을 snooze한 구간이라 비어 있습니다. `beta`는 08:38에 사람이 alert를 닫았고 08:39에 새 alert가 열렸습니다.
+workflow가 받은 알림의 시각(분)입니다. `i`가 붙은 것은 inactive 알림이고 나머지는 active 알림입니다. `beta` 경보는 08:38에 수동으로 닫혔고 08:39에 새 경보가 열렸습니다. 08:47:16에 `rep1` 정책만 일시 중지했습니다. 08:47부터 08:50까지 Workflow가 받은 `beta` 알림 중 `rep1`에서 온 것은 없습니다. `pst3`에서 보낸 `active` 알림은 08:50에 도착했습니다.
 
 | policy | `delta`(08:38에 수집 끊김) | `beta` |
 | --- | --- | --- |
@@ -292,14 +300,22 @@ PUT kbn:/api/alerting/v2/rules/notes-96-ua2-meta-nodata
 
 ## 옮기는 순서
 
-아래는 이번 실측을 바탕으로 제가 쓰는 순서입니다.
+1. Classic 룰마다 당직자가 쓰는 기능을 적으세요. 일치 행만 필요하면 signal을 검토하세요. Anomaly Detection 등 전용 기능을 대체할 수 있는지는 확인이 필요합니다. 그동안 해당 룰은 Classic에 남겨 두세요.
+2. 새 룰을 켜기 전에 같은 공간에서 켜진 [알림 정책](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies)의 범위와 목적지를 모두 확인하세요. Kibana는 각 정책을 독립적으로 평가합니다. 시험용 라우팅 태그를 붙여도 범위가 비어 있는 운영 정책은 알림 대상인 시험 경보에도 적용됩니다. 운영 호출을 배제할 수 없으면 [별도 공간](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)에서 시험용 수신처만 연결하세요.
+3. 기존 호출 경로를 유지하세요. 시험용 connector와 Workflow를 먼저 만들고 수동 실행으로 수신을 확인하세요. 그다음 정책을 만들고 마지막에 룰을 켜세요.
+4. 두 룰에 같은 합성 입력을 주고 같은 시간대의 Universal `.rule-events`와 Classic `.alerts-*`를 대조하세요. 그룹별로 연속 위반 횟수와 활성·종료 시각을 적으세요. 시험 경보의 Policy history와 수신처 기록을 연결하고, 예상 밖의 정책도 실행됐는지 확인하세요. 경보 상태가 같은데 알림 수가 두 배라면 전환을 보류하세요. 같은 경보를 여러 정책이 보냈는지, 예정된 반복 알림인지 수신 시각과 정책별 이력으로 구분하세요.
+5. 장기 장애의 [반복 알림](#다시-알리기)이 필요하면 Notify per Alert에서 `On status change + repeat at interval`을 시험하고 실제 수신 간격을 확인하세요. [심각도 조건](#severity로-고른-policy)으로 critical만 보내면 회복을 받는 정책도 필요합니다.
+6. 당직자와 시험 시각을 정하고 운영 경로에서 시험 입력으로 새 경보를 활성화한 뒤 정상값을 보내 자동 회복을 확인하세요. [수동 종료](../03-silencing/)는 알림을 막을 수 있어 이 시험을 대신할 수 없습니다. 아래 예시처럼 룰·그룹·경보 ID별로 필요한 상태와 목적지, 정책 실행 결과와 수신 시각을 기록하세요. 하나라도 확인하지 못하면 기존 경로를 유지하고 해당 구간을 다시 시험하세요.
 
-1. Classic rule 목록을 rule type별로 나눕니다. ES|QL로 옮길 수 있는 rule, 알림 없이 기록만 하는 rule(signal 후보), Classic에 남길 rule(Anomaly Detection rule처럼 rule type 고유의 기능에 기대는 것)로 나눕니다.
-2. workflow와 connector를 먼저 만들고 수동 실행으로 받는 쪽까지 확인합니다. 그다음 action policy, 마지막에 rule을 만듭니다. 수신 경로가 준비되기 전에 룰을 켜면 첫 알림을 놓칠 수 있습니다.
-3. 같은 시간 범위에서 Universal의 `.rule-events`와 Classic의 `.alerts-*`를 대조하세요. 그룹별로 연속 위반 횟수와 활성·종료 시각을 기록하세요.
-4. 기존 호출 경로는 유지하고 새 룰은 별도 시험 수신처에 연결해 중복 호출을 피하세요. 합성 입력으로 장애를 재현한 뒤 Policy history에서 Failed를, 이벤트 로그에서 `unmatched`를 확인하세요. 두 기록에 오류가 없어도 수신처에서 같은 경보의 `active` 알림을 찾아야 합니다.
-5. 오래 열린 alert를 다시 알려야 하면 Notify per Alert에서 `On status change + repeat at interval`을 시험합니다. 설정한 간격과 실제 수신 간격을 비교합니다. critical만 따로 보내는 policy를 두면 회복 알림은 그 경로로 오지 않으니 회복을 받는 policy를 함께 둡니다([다시 알리기](#다시-알리기), [severity로 고른 policy](#severity로-고른-policy)).
-6. 실제 운영 수신처로 시험 알림을 보내고 당직자와 함께 발생·회복 기록을 대조하세요. 필요한 알림이 모두 확인된 룰만 Classic에서 끕니다. 빠진 알림이 있으면 기존 경로를 유지하고 재시험하세요.
+첫 실험에서 `notes-96-ua-keep`의 `checkout`을 대조한 예입니다. 수신처는 Workflow가 기록한 시험용 index입니다.
+
+| 상태 | 정책 이력(UTC) | 시험 수신처(UTC) |
+| --- | --- | --- |
+| 장애 발생 `active` | 07:14:26 Failed | 기록 없음 |
+| 회복 확인 중 `recovering` | 07:25:27 Dispatched | 07:25:29 |
+| 경보 종료 `inactive` | 07:26:27 Dispatched | 07:26:30 |
+
+수집 재개는 별도로 시험하세요. 한 서비스에서만 입력을 끊었다가 기준치를 넘는 값으로 재개한 뒤 정상값을 보내세요. 재개 후 첫 원본, 그 입력을 포함한 평가의 p95와 경보 상태, 정상값이 반영된 뒤의 회복 통지를 대조하세요. `delta`처럼 `no_data`로 닫힌 기록은 정상값으로 회복한 사례에서 제외하세요. 이 재개 절차는 제안이며 실측 결과는 확인이 필요합니다.
 
 Elastic Stack에서 룰의 Elasticsearch API key에는 발급 시점의 권한이 남습니다. 소유자의 역할을 변경해도 기존 키에 반영되지 않습니다. 룰 조회가 실패하면 룰 실행 이력을 확인하세요. 정책에 저장된 키가 없으면 `missing_api_key`, 저장한 키가 삭제되거나 바뀌면 `schedule_error`가 발생할 수 있습니다. Workflow도 정책의 키로 실행되므로 발송 이력이 있어도 각 단계의 성공 여부를 확인하세요. [Universal Alerting의 실행 권한](https://www.elastic.co/docs/explore-analyze/alerting/esql/manage/authorization)과 [Classic의 API key 관리](../../change/05-kibana-objects/#rule과-api-key)를 구분하세요.
 
@@ -330,6 +346,8 @@ Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 
 
 [수신 내역을 한 건씩 가려 봤습니다](https://github.com/Munsik/engineering-notes/tree/f9c62329b732990173fb51b71840e2089eb98558/labs/editorial-103/labels-and-events). 발송 동작과 룰 이벤트를 먼저 연결하면 매번 수신을 확인할 수 없는 전환이 한 건 남습니다. 실제로 전송이 실패했는지, 수신 기록만 빠졌는지는 구분할 수 없습니다. 기존 기록을 대조한 이 시험과 별도로, 시각을 고정해 합성 입력을 두 번 생성했습니다. 두 번 모두 642건이었습니다.
 
+수신 기록이 12건이면 전환 12건을 모두 확인한 걸까요? [수신 원본](https://github.com/Munsik/engineering-notes/blob/cdaecbfdaf6ba485a8e9818e210b2f49bc356507/labs/controlled/results/events.json)의 사본에서 같은 그룹의 서로 다른 두 룰이 보낸 `active` 기록을 골랐습니다. 다섯 번째 수신을 두 번째 수신의 복사본으로 바꿔도 그룹별·상태별 건수는 그대로였습니다. 전환별로 맞추면 한 건은 수신을 확인할 수 없고 다른 한 건은 두 번 나옵니다. 실제 재전송이 있었다는 뜻은 아닙니다.
+
 [기존 룰을 중지할 조건](#key-takeaway)
 
 ## 판단 기준 요약
@@ -337,9 +355,9 @@ Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**새 룰로 전환하기 전에 같은 사건으로 두 룰을 나란히 실행하세요.**
+**장애 발생 알림이 빠졌다면 Classic 룰을 계속 켜 두세요.**
 
-두 룰 모두 07:14에 `checkout` 경보를 활성화했지만 새 경로의 첫 수신은 07:25:29의 `recovering`이었습니다. 당직자는 정책 이력과 운영 수신처 기록에서 같은 경보의 발생·회복 알림을 대조하세요. 수집 단절과 재개도 시험하고, 필요한 알림을 모두 확인한 뒤에만 기존 룰을 끄세요.
+Classic과 `keep_last` 룰은 모두 07:14에 `checkout` 경보를 활성화했지만 새 경로의 첫 수신은 07:25:29의 `recovering`이었습니다. 당직자는 [시험 전에 운영 호출 가능성을 확인](#옮기는-순서)하세요. 운영 경로를 시험할 때는 같은 경보의 발생·회복 알림을 정책 이력과 수신처 기록에서 대조하세요. 수집 단절과 재개도 시험하고, 필요한 알림을 모두 확인한 뒤에만 기존 룰을 끄세요.
 
 </aside>
 
@@ -349,8 +367,8 @@ Universal Alerting을 켜면 Observability의 Alerts 화면이 두 시스템의 
 | 닫힐 때 흔들리면 | recovering count보다 recovery 조건(`recovery.strategy: condition`)으로 여유를 둡니다 |
 | 수집이 끊길 수 있는 데이터면 | `keep_last`로 거짓 회복을 막고, `no_data` 기록을 따로 봅니다 |
 | 끊기면 닫혀도 되는 데이터면 | `resolve`. 빈 큐에서 기록이 사라지고 수집 상태를 따로 확인하는 경우. 닫힐 때 `no_data`가 남아 회복과 구분됩니다 |
-| 알릴 필요가 없는 조건이면 | `kind: signal` |
-| 알림이 왜 안 왔나 | alert의 Policy history에서 Failed, Throttled를 보고, policy에 걸리지 않았으면 event log의 `unmatched`를 봅니다 |
+| 통지가 필요 없으면 | 일치 행만 필요하면 `kind: signal`, Alerts 화면에서 경보를 관리하면 `kind: alert` |
+| 알림이 왜 안 왔나 | Policy history에서 Failed와 Throttled를 확인하세요. 실행 이력이 비면 점검 등 제외 사유와 이벤트 로그의 `unmatched`를 확인하세요 |
 | 오래 열린 alert를 다시 알리려면 | Alert 단위로 `On status change + repeat at interval`을 설정하고 반복 알림과 회복 알림을 각각 대조합니다 |
 | critical만 따로 보내면 | 회복 event에는 severity가 없어 그 policy로는 닫힘이 오지 않습니다. 회복을 받는 policy를 함께 둡니다 |
 | 수집 단절을 알리려면 | `no_data` 감시 룰의 수신 경로를 시험하세요. 감시 경보가 닫혀도 새 입력을 확인하기 전까지 복구 판단은 보류하세요 |

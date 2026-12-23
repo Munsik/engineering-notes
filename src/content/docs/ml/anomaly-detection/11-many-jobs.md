@@ -1,6 +1,6 @@
 ---
 title: "Elasticsearch ML 작업 수백 개를 운영할 때의 용량 한계"
-description: "노드당 작업 수와 가용 메모리, 동시에 열 수 있는 작업 수를 따로 확인합니다. 여러 작업으로 나눈 경우와 한 작업에 partition을 둔 경우의 사용량도 비교합니다."
+description: "ML 노드 한 대에서 작업 600개 중 101개가 대기한 이유를 확인합니다. 업그레이드 뒤에는 작업 배정과 실시간 처리 재개를 따로 점검합니다."
 related:
   - ml/anomaly-detection/03-memory-and-scale
   - ml/anomaly-detection/01-job-design
@@ -10,43 +10,45 @@ sidebar:
   order: 11
 ---
 
-재시작 직후 일부 이상 탐지 작업이 열리지 않습니다. 노드에 여유 메모리가 보여도 한 번에 여는 작업 수나 배치 조건이 걸림돌일 수 있습니다. 증설 전에 어느 제한이 먼저 작동했는지 확인해 봅니다. [모델 메모리 산정](../03-memory-and-scale/)은 배치 가능성을 확인하는 첫 단계입니다.
+재시작 뒤 이상 탐지 작업이 열리지 않으면 시작 시간을 나눠야 할까요, ML 노드를 늘려야 할까요? 먼저 [작업별 메모리 추정치](../03-memory-and-scale/)와 노드마다 더 받을 수 있는 작업 수를 확인하세요. 작업이 다시 열리면 실시간 입력을 처리하는지도 확인해야 합니다. [핵심 판단](#key-takeaway)
 
 :::note[기준]
-- Elasticsearch와 Kibana 9.x 기준입니다. 노드별 할당 한도와 작업 통계, 업그레이드 모드와 동기화 API를 2026년 12월 21일에 대조했습니다.
+- Elasticsearch와 Kibana 9.x 기준입니다. 2026년 12월 23일에 ML 설정과 작업 통계, 업그레이드 모드, datafeed와 동기화 API를 확인했습니다.
 - 첫 실험은 Elastic Cloud Hosted 9.5.5에서 했습니다. ML 전용 노드는 32 GB 한 대였고, ML autoscaling이 켜져 있었습니다. 실험 전부터 다른 작업 13개가 열려 있었습니다.
 - 실험 스크립트는 [`labs/anomaly-detection/many-jobs/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/many-jobs)에, 데이터 생성기는 [`labs/anomaly-detection/operating-loop/`](https://github.com/Munsik/engineering-notes/tree/main/labs/anomaly-detection/operating-loop)에 있습니다.
 - 9.5.5의 할당 시험은 ML 노드 한 대에서 시험 작업 600개까지 진행했습니다. 당시 콘솔 요청별 응답은 남아 있지 않습니다. 아래 9.6.0 비교는 호스트별 작업과 통합 작업의 종료 시점 통계를 다룹니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
-이상 탐지 작업은 [자체 구축](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표의 Platinum과 Enterprise에 표시됩니다. 이 등급만으로 동시에 열 수 있는 작업 수가 정해지지 않습니다. (2026-12-19)
+[자체 관리형](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)의 구독표에서 이상 탐지 기능은 Platinum과 Enterprise에 표시됩니다. 자체 관리형 구독표의 각주 18에 따르면 기존 Platinum 고객만 계약을 확장하거나 갱신할 수 있습니다. 신규 고객은 자체 관리형 Platinum에 가입할 수 없습니다. 구독 등급만으로 노드당 작업 수를 정할 수는 없습니다.
 :::
-
-[핵심 판단](#key-takeaway)
 
 ## 작업이 대기할 때 확인할 세 가지 한도
 
-작업이 대기하면 [ML 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)에서 노드별 작업 수, 메모리와 동시 시작 한도를 확인하세요. 메모리를 자동으로 계산하도록 설정했다면 아래 표의 고정 비율은 적용되지 않습니다.
+[ML 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)에서 `xpack.ml.max_open_jobs`는 클러스터 전체에 적용되는 동적 설정입니다. 노드별 설정값이 다르면 가장 낮은 값이 모든 노드의 상한이 됩니다. 작업 수는 각 노드에서 따로 셉니다.
 
 | 설정 | 기본값 | 뜻 |
 | --- | --- | --- |
-| `xpack.ml.max_open_jobs` | 512 (최대 512) | 노드 하나에서 동시에 열 수 있는 작업 수. anomaly detection 작업과 data frame analytics 작업을 합쳐 셉니다 |
-| `xpack.ml.max_machine_memory_percent` | 30 | 노드 메모리 중 ML process가 쓸 수 있는 비율. JVM heap과 별개입니다 |
-| `xpack.ml.use_auto_machine_memory_percent` | `false` | `true`면 위 비율 대신 노드 크기와 JVM heap을 보고 자동으로 계산합니다. ML 전용 노드에서만 켭니다 |
-| `xpack.ml.node_concurrent_job_allocations` | 2 | 노드 하나에서 동시에 `opening` 상태일 수 있는 작업 수 |
+| `xpack.ml.max_open_jobs` | 512 (범위 1~512) | 노드 한 대에서 동시에 실행할 수 있는 이상 탐지 작업과 데이터 프레임 분석 작업의 합계 |
+| `xpack.ml.max_machine_memory_percent` | 30 (범위 5~200) | JVM과 별도로 실행되는 ML 프로세스에 허용하는 메모리 비율입니다. 노드의 전체 메모리를 기준으로 계산합니다 |
+| `xpack.ml.use_auto_machine_memory_percent` | `false` | `true`이면 고정 비율 대신 노드 크기와 JVM heap을 기준으로 계산합니다. ML 전용 노드에서만 사용하세요 |
+| `xpack.ml.node_concurrent_job_allocations` | 2 | 한 노드에서 동시에 `opening` 상태일 수 있는 작업 수 |
+
+작업 수가 상한에 못 미쳐도 새 작업을 포함한 예상 메모리가 한도를 넘으면 배정되지 않습니다. 두 한도에 모두 여유가 있고 이미 여러 작업이 열리는 중이라면, 먼저 열리는 작업이 `opened`로 바뀔 때 대기열이 줄어드는지 확인하세요. 동시 시작 한도를 바꿨을 때의 효과는 확인이 필요합니다.
 
 [9.5.5 할당 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/anomaly-detection/many-jobs/results/ech-9.5.5.json)에서 `model_memory_limit`을 `16mb`로 요청한 작업에 최소 `26mb`가 필요하다는 메시지가 남았습니다. 두 값의 차이인 10 MiB를 모든 작업의 고정 비용으로 계산할 근거는 없습니다.
 
-ECH 9.5.5의 이 배포에서 `node_concurrent_job_allocations` 변경은 운영자 권한이 필요해 거부됐습니다. `max_open_jobs`를 600으로 올리는 요청도 최대값 512를 넘어 거부됐습니다. 당시 설정은 `use_auto_machine_memory_percent: true`, `max_lazy_ml_nodes: 1`, `max_ml_node_size: 65536Mb`였습니다. [`max_lazy_ml_nodes`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)는 현재 ML 노드 수가 설정값 이상이면 추가로 대기 중인 노드가 없다고 가정합니다. 이 배포에는 이미 한 대가 있었습니다. 이 설정만으로 두 번째 노드가 생긴다고 기대할 수 없습니다.
+시험에 사용한 Elastic Cloud Hosted(ECH) 9.5.5 배포에서는 운영자 권한이 없어 `node_concurrent_job_allocations` 변경 요청이 거부됐습니다. `max_open_jobs`를 600으로 높이는 요청은 최대값 512를 넘어 거부됐습니다.
+
+당시 설정은 `use_auto_machine_memory_percent: true`, `max_lazy_ml_nodes: 1`, `max_ml_node_size: 65536Mb`였습니다. 이 값을 누가 설정했는지는 확인이 필요합니다. [`max_lazy_ml_nodes`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/machine-learning-settings)의 기본값은 0입니다. 이미 ML 노드 한 대가 있어 설정값 1을 충족했습니다. 이 설정만으로 두 번째 노드를 요청하지는 않습니다.
 
 ## 한 노드에 작업 600개를 요청한 결과
 
-datafeed 없이 `count` detector 하나만 둔 시험 작업 600개에 대해 네 단계로 나눠 열기를 요청했습니다. ML 메모리 한도는 23.8 GB였고 기존 작업 13개가 9.6 GB를 쓰고 있었습니다.
+datafeed 없이 `count` detector 하나만 둔 작업 600개에 대해 네 차례에 나눠 열기를 요청했습니다. ML 메모리 한도는 23.8 GB였고 기존 작업 13개가 9.6 GB를 쓰고 있었습니다.
 
 | 단계 | 열기를 요청한 범위 | 관찰한 할당 결과 | ML 메모리 사용 |
 | --- | --- | --- | --- |
-| 1 | 1에서 100번 | 약 16초 | 9.9 GB |
+| 1 | 1에서 100번 | 약 16초 | 9.93 GB |
 | 2 | 101에서 300번 | 65초에 전부 할당된 상태를 확인, 중간 기록 없음 | 17.3 GB |
 | 3 | 301에서 500번 | 약 56초에 시험 작업 499개 할당, 1개 대기 | 22.35 GB |
 | 4 | 501에서 600번 | 추가 할당 0개, 누적 대기 101개 | 기록 없음 |
@@ -91,13 +93,13 @@ required total memory: 35715448832 (current: 34355544064)
 
 대기열 때문에 메모리 증설을 요청한 기록입니다. 10분 안에 ML 노드가 추가되지는 않았습니다. 배포의 자동 확장 상한에 도달했는지는 확인하지 못했습니다. 노드 한 대의 메모리만 늘려도 작업 수 상한은 그대로입니다.
 
-예를 들어 각 노드가 512개를 받을 수 있고 다른 작업이 없다면 1,000개를 열기 위한 최소치는 두 대입니다. 한 대 장애까지 고려하면 최소 세 대입니다. 실제 설정이 더 낮거나 메모리가 먼저 부족하면 이 계산으로는 충분하지 않습니다.
+클러스터 평균을 보면 한 노드에 작업이 몰린 것을 놓칠 수 있습니다. 노드당 한도가 512개이고 다른 작업이 없다면 1,000개를 여는 데 최소 두 대가 필요합니다. 한 대 장애까지 고려하면 최소 세 대입니다. 이는 작업 수만 따진 최솟값입니다. [자체 관리형 ML 전용 노드](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)에서도 장애 때 옮겨 올 작업을 포함해 노드마다 예상 메모리를 계산하세요. 이 시험에서는 노드를 직접 추가했을 때와 비교하지 않았습니다.
 
 <span id="다시-열-때가-처음보다-느렸다"></span>
 
 ### 다시 열 때 요청 종료와 할당 완료
 
-480개를 다시 열 때 요청은 49.7초에 끝났고 480개가 모두 할당된 것을 확인한 시점은 132초였습니다. 최초 실행은 단계별로 작업 수가 달랐습니다. 이 결과로 재시작이 몇 배 더 느리다고 계산할 수 없습니다. 작업 계획에는 마지막 할당과 데이터 처리 재개를 따로 확인하는 절차를 둡니다. [핵심 판단](#key-takeaway)
+480개의 열기 요청이 끝난 시점은 49.7초였습니다. 113초에 384개, 132초에 480개가 배정된 상태를 확인했습니다. 마지막 작업이 배정된 정확한 시각은 모릅니다. 처음에는 단계마다 작업 수가 달라 다시 열 때 몇 배가 더 걸렸는지도 계산할 수 없습니다. [핵심 판단](#key-takeaway)
 
 <span id="묶을까-나눌까"></span>
 
@@ -110,9 +112,9 @@ required total memory: 35715448832 (current: 34355544064)
 | host마다 작업 하나 (`term` query로 host 하나씩) | 50 | 합계 기록 1,280.8 MB (예시 1개 25.6 MiB) |
 | `partition_field_name: host.name` 작업 하나 | 1 | 28.0 MiB |
 
-9.5.5 요약에서 합계는 `_mb`로 끝나는 필드에 기록됐습니다. 개별 50개의 바이트 값과 환산식은 남아 있지 않습니다. 예시 한 개와 partition 작업만 바이트 단위로 검산할 수 있습니다. 배율은 아래 9.6.0 원본으로 계산합니다.
+9.5.5 요약에서 합계는 `_mb`로 끝나는 필드에 기록됐습니다. 개별 50개의 바이트 값과 환산식은 남아 있지 않습니다. 예시 한 개와 partition 작업만 바이트 단위로 검산할 수 있습니다. 아래 배율은 9.6.0 기록에서 계산했습니다.
 
-위 ECH 9.5.5 표는 한 번 잰 기록입니다. 12월 18일에는 9.6.0에서 지연 값을 똑같이 맞춰 ECH와 로컬에서 두 번씩 비교했습니다. host 50대에 각 4,032건, 총 201,600건입니다. 15분 `high_mean` 작업을 매번 새로 만들고 두 번째에는 순서를 뒤집었습니다.
+ECH 9.5.5에서는 한 번 비교했습니다. 12월 18일에는 9.6.0에서 같은 지연 값을 입력해 ECH와 로컬에서 두 번씩 비교했습니다. 호스트 50대에 각 4,032건, 총 201,600건입니다. 매번 15분 `high_mean` 작업을 새로 만들고 두 번째에는 실행 순서를 뒤집었습니다.
 
 [9.6.0 실험 설정](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)에서 호스트별 작업은 각각 [모델 메모리 한도](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)를 `16mb`로 두고 `service.name`을 influencer로 지정했습니다. 통합 작업은 `256mb`로 설정하고 `host.name`도 influencer에 넣었습니다. ECH에서는 일부 작업이 겹쳤고 로컬에서는 앞선 작업이 끝난 뒤 다음 작업을 시작했습니다.
 
@@ -133,13 +135,13 @@ required total memory: 35715448832 (current: 34355544064)
 | 같이 묶으면 | 영향 |
 | --- | --- |
 | 같은 bucket span과 datafeed를 공유 | 수집 주기가 다르면 같은 구간에서 각 호스트의 데이터가 충분한지 먼저 확인 |
-| 작업 단위로 하던 일(열기, 닫기, snapshot 되돌리기, reset)을 host 하나만 할 수 없음 | 한 호스트만 이전 snapshot으로 되돌릴 수 없음 |
+| 열기, 닫기, snapshot 복원, 초기화는 작업 단위로 실행 | 호스트 하나만 이전 snapshot으로 되돌려야 한다면 작업을 분리 |
 | 메모리 한도가 작업 하나에 걸림 | entity가 늘면 한 작업이 `hard_limit`에 닿을 수 있음. [03](../03-memory-and-scale/#메모리-상태-읽기) |
 | [예외 규칙](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-detector-custom-rules)은 detector별로, [캘린더](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-calendar-job)는 작업이나 그룹별로 설정 | 호스트별 예외에는 분할 필드의 `scope`와 필터 목록을 사용 |
 
 같은 지표를 같은 시간 단위로 보고 복구도 함께 할 수 있다면 partition 통합을 시험하세요. 호스트별로 따로 복구해야 한다면 작업을 나누세요. 한 호스트의 행동을 [일정 기간 학습한 집단의 패턴](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations)과 비교하려면 [01의 집단 분석](../01-job-design/#partition-by-over)을 검토하세요.
 
-[한도만 바꾼 별도 시험](https://github.com/Munsik/engineering-notes/tree/7f87c7f4f926fbdfa737292faea6613674696ec4/labs/editorial-103/forecast-and-limits)에서는 자체 관리형 9.6.0의 평균 작업에 같은 합성 입력 336건을 주고 다시 연 직후 통계를 읽었습니다. 두 회차에서 표시 한도는 각각 16 MiB와 32 MiB로 설정과 같았습니다. 16 MiB 작업의 `model_bytes`는 24,510,464바이트와 24,641,536바이트였습니다. 두 번 모두 표시 한도보다 컸지만 `model_bytes_exceeded`는 0이고 `memory_status`는 `ok`였습니다. 현재량과 한도의 차이만으로 `hard_limit`을 판정하지 마세요. 이 관측으로 과거 ECH 작업의 적용 한도를 알 수는 없습니다.
+[한도만 바꾼 별도 시험](https://github.com/Munsik/engineering-notes/tree/7f87c7f4f926fbdfa737292faea6613674696ec4/labs/editorial-103/forecast-and-limits)에서는 자체 관리형 9.6.0의 평균 작업에 같은 합성 입력 336건을 주고 다시 연 직후 통계를 읽었습니다. 두 회차 모두 설정한 16 MiB와 32 MiB가 각 작업의 한도로 표시됐습니다. 16 MiB 작업의 `model_bytes`는 24,510,464바이트와 24,641,536바이트였습니다. 두 번 모두 표시 한도보다 컸지만 `model_bytes_exceeded`는 0이고 `memory_status`는 `ok`였습니다. 현재량과 한도의 차이만으로 `hard_limit`을 판정하지 마세요. 이 관측으로 과거 ECH 작업의 적용 한도를 알 수는 없습니다.
 
 작업을 다시 연 뒤에는 같은 응답에서 현재량, 최고치, 한도, 초과량과 상태를 함께 기록하세요. 없는 필드는 미확인으로 남깁니다.
 
@@ -177,30 +179,28 @@ curl -X GET "${KIBANA_URL}/api/ml/saved_objects/sync?simulate=true" \
 | 항목 | 규칙 예 | 이유 |
 | --- | --- | --- |
 | 작업 ID | `<도메인>-<대상>-<지표>` (`mes-host-memory-pct`) | 목록과 결과 index에서 정렬과 검색이 쉬움 |
-| group | 담당 팀, 도메인, 중요도를 각각 group으로 (`team-payments`, `domain-mes`, `tier-1`) | health rule, calendar, overall buckets를 group으로 걸 수 있음 |
+| 그룹 | 담당 팀, 도메인, 중요도별로 구분 (`team-payments`, `domain-mes`, `tier-1`) | 점검 규칙과 캘린더를 그룹별로 지정 |
 | `custom_settings` | 담당자, 정의 파일 경로, revision | 작업만 보고 출처를 알 수 있게 |
 | `results_index_name` | 도메인별 전용 index | 결과 index 하나가 너무 커지지 않게. [03](../03-memory-and-scale/) |
 
-group은 작업 하나에 여러 개 붙일 수 있습니다. 위처럼 축을 나눠 붙여 두면 "tier-1 작업만 health rule로 감시", "domain-mes 작업에만 정기 점검 calendar"처럼 겹치는 범위를 각각 다룰 수 있습니다.
+한 작업을 여러 그룹에 넣을 수 있습니다. 예를 들어 같은 작업에 `tier-1`의 상태 점검 규칙과 `domain-mes`의 정기 점검 캘린더를 적용합니다.
 
 ## 중요도에 따라 알림 나누기
 
-job health rule은 대상을 작업 ID, group, `*`로 지정하고, 제외할 작업을 따로 줄 수 있습니다. group으로 지정하면 나중에 그 group에 들어온 작업도 자동으로 포함됩니다([06의 health rule](../06-operations/#anomaly-detection-jobs-health-rule)).
+[작업 상태 점검 규칙](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)은 작업 ID, 그룹 또는 `*`로 대상을 정하고 특정 작업을 제외할 수 있습니다. 그룹에 작업을 추가하면 다음 점검부터 포함됩니다. [운영 예시](../06-operations/#anomaly-detection-jobs-health-rule)처럼 담당자와 대응 시간이 다르면 규칙을 나누세요.
 
-작업이 수백 개면 rule 하나로 전부 걸지 말고 중요도 group마다 나눕니다. 알림을 받는 사람과 대응 시간이 다르기 때문입니다.
-
-| rule | 대상 | 점검 |
+| 규칙 | 대상 | 점검 항목 |
 | --- | --- | --- |
-| tier-1 job health | group `tier-1` | datafeed 미시작, memory limit, 데이터 지연, 작업 메시지 에러 모두 |
-| 나머지 job health | `*`, 제외 `tier-1` | memory limit, 작업 메시지 에러 |
+| 주요 작업 | 그룹 `tier-1` | datafeed가 시작되지 않은 경우, 모델 메모리 한도 도달, 데이터 지연, 작업 오류 메시지 |
+| 기타 작업 | `*`에서 `tier-1`에 속한 작업 ID를 제외 | 모델 메모리 한도 도달, 작업 오류 메시지 |
 
-노드별로 설정된 작업 수 한도와 현재 할당 수를 비교합니다. 클러스터 전체의 평균만 보면 이미 가득 찬 노드가 가려집니다. 장애 때 옮겨야 할 작업 수와 가용 메모리도 함께 봅니다.
+그룹 구성이 바뀌면 두 번째 규칙의 제외 목록도 확인하세요.
 
 ## 업그레이드와 재시작
 
-[rolling upgrade 중 ML 작업을 계속 실행](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)하면 클러스터 부하가 늘어납니다. 중지와 재개에 걸리는 시간을 구분하려고 업그레이드 모드를 시험했습니다.
+[업그레이드 준비 문서](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)는 클러스터 부하를 줄이려면 업그레이드 전에 ML 작업을 닫고 완료 후 다시 열도록 권장합니다. rolling upgrade 중에도 작업을 계속 실행할 수 있습니다. 이 실험에서는 작업을 일시 중단하는 업그레이드 모드를 시험했습니다.
 
-[`manage_ml` 권한이 필요한 이 요청](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-set-upgrade-mode)은 클러스터 전체의 작업과 datafeed를 일시 중단합니다. 격리된 실습 환경에서 먼저 [ML 정보 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-info)에서 `GET _ml/info?filter_path=upgrade_mode`로 상태를 확인하세요. 이미 활성화돼 있다면 실습을 중단하세요. 이 실습에서 켠 경우에만 마지막 요청으로 해제하고 작업과 datafeed의 재개를 확인하세요.
+[업그레이드 모드 전환](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-set-upgrade-mode)에는 `manage_ml` 권한이 필요합니다. 모드를 켜면 클러스터 전체의 ML 작업과 datafeed가 일시 중단되고 새로 시작할 수도 없습니다. 격리된 실습 환경에서 먼저 [ML 정보 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-info)에 `GET _ml/info?filter_path=upgrade_mode`를 요청하세요. 이미 켜져 있으면 실습을 중단하세요. 아래 요청은 하나씩 실행하고 이 실습에서 켠 경우에만 마지막 요청으로 해제하세요.
 
 ```http
 POST _ml/set_upgrade_mode?enabled=true&timeout=10m
@@ -218,27 +218,48 @@ ECH 9.5.5의 [회차별 기록](https://github.com/Munsik/engineering-notes/blob
 | 494 · 1회 | 45초 초과로 도구 시간 초과, 완료 시각 미상 | 480개, 96초 |
 | 494 · 2회 | 42.9초 | 480개, 124초 |
 
-모드가 켜진 동안 기존 작업의 할당이 보류됐고 새 작업 열기 요청은 거절됐습니다. 494개 중 나머지 14개의 재할당 시각과 데이터 처리 재개 시각은 기록하지 않았습니다.
+2회차에서 494개 모두 124초 안에 처리를 재개했는지는 **미확인**입니다. 124초는 480개의 재할당을 확인한 시점입니다. 나머지 14개가 실패했다는 근거도 없습니다. 앞서 600개를 요청한 시험은 datafeed 없이 진행했으므로 그 기록으로 빈칸을 채울 수 없습니다.
 
-[API 기본 시간 제한](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-set-upgrade-mode)은 30초입니다. 첫 회차의 45초는 호출 도구의 한계입니다. 시간 초과 후에는 상태를 조회하세요. 두 번째 회차의 재할당 관측은 첫 회차보다 28초 늦었습니다. 이 차이를 탐지 중단 시간으로 쓰거나 작업 수에 비례해 외삽할 수 없습니다.
+[API의 기본 시간 제한](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-set-upgrade-mode)은 30초입니다. 1회차의 45초는 호출 도구의 제한입니다. 시간 초과 뒤에는 모드 상태를 다시 조회하세요. 2회차에서 480개의 재할당을 확인한 시점은 1회차보다 28초 늦었습니다. 탐지가 얼마나 중단됐는지는 알 수 없습니다.
+
+### 실시간 처리 재개 확인
+
+다음은 운영 점검 예시입니다. 변경 전에 실시간 처리를 계속해야 하는 작업을 정하고 [datafeed 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-datafeeds)에서 작업 ID와 datafeed ID를 짝지어 두세요. `monitor_ml` 권한으로 변경 전후에 [작업 상태](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)와 [datafeed 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-datafeed-stats)를 조회하고 시각을 기록하세요. 마지막 요청의 `mes-host-memory-pct`는 대상 작업 ID로 바꾸세요.
+
+```http
+GET _ml/datafeeds?filter_path=datafeeds.job_id,datafeeds.datafeed_id
+
+GET _ml/anomaly_detectors/_stats?filter_path=jobs.job_id,jobs.state,jobs.node.id,jobs.assignment_explanation
+
+GET _ml/datafeeds/_stats?filter_path=datafeeds.datafeed_id,datafeeds.state,datafeeds.running_state.real_time_configured,datafeeds.running_state.real_time_running
+
+GET _ml/anomaly_detectors/mes-host-memory-pct/results/buckets?exclude_interim=true&sort=timestamp&desc=true&size=5&filter_path=buckets.timestamp,buckets.event_count,buckets.is_interim
+```
+
+| 확인한 기록 | 운영 판단 |
+| --- | --- |
+| 작업이 `opened` | 입력을 받을 준비가 됐습니다. 연결된 datafeed를 확인하세요 |
+| datafeed가 `started`이고 `real_time_configured`는 `true`, `real_time_running`은 `false` | 과거 데이터 처리가 끝나지 않았습니다. 실시간 전환 여부를 다시 조회하세요 |
+| 두 값 모두 `true` | 변경 뒤 실제 입력이 있었던 구간을 골라 [확정 버킷](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets)의 시각과 `event_count`를 대조하세요 |
+
+작업 ID마다 마감 시각도 정하세요. 예를 들어 두 작업을 복구해야 하는데 같은 작업의 확인 기록만 두 번 들어오면 나머지 하나는 미확인입니다. 마감 뒤 도착한 기록은 도착 시각과 함께 추가하고, 마감 때 알 수 있었던 결과는 남겨 두세요. 하나의 작업이 여러 호스트를 처리한다면 버킷 전체 건수만으로 어느 호스트의 입력이 돌아왔는지는 알 수 없습니다.
+
+예시는 최근 확정 버킷 5개를 조회합니다. 필요한 구간이 빠졌다면 `start`와 `end`로 조회 범위를 맞추세요. datafeed의 query와 집계 조건을 적용한 입력을 기준으로 비교하세요. 이 점검으로 전체 기간의 누락 여부까지 판단할 수는 없습니다.
+
+종료 시각을 지정한 일괄 처리 작업은 실시간 복구 대상에서 빼세요. 대상 중 해당 구간의 입력을 처리한 작업만 복구로 집계하세요. 입력이 없거나 응답이 빠진 작업은 미확인으로 남기고, 실패가 확인된 작업과 구분하세요. 버킷 시각과 처리 재개를 처음 확인한 시각은 따로 기록합니다. 경보까지 점검하려면 [운영 체크리스트](../06-operations/)로 이어가세요. [핵심 판단](#key-takeaway)
 
 ## 판단 기준 요약
 
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**작업이 열리지 않으면 메모리 여유와 동시 기동 한도를 따로 확인하세요.**
+**실시간 이상 탐지 작업은 재배정 뒤 새 입력을 처리했는지 확인한 다음에 복구로 집계하세요.**
 
-먼저 작업 통계에서 노드 ID와 배정 사유를 보고 노드마다 이상 탐지와 데이터 프레임 분석 작업을 합쳐 세세요. 한도가 512개인 노드에 기존 작업이 13개라면 최대 499개만 더 들어갑니다. 기동 시점을 나눠도 자리가 늘지는 않습니다. 자리와 메모리가 충분하면 한꺼번에 여는 작업 수를 줄인 뒤 배정과 데이터 처리 재개를 각각 확인하세요.
+노드별로 이상 탐지와 데이터 프레임 분석 작업을 합쳐 세고 가용 메모리와 동시 시작 한도를 따로 확인하세요. 한도가 512개이고 기존 작업이 13개라면 시작 시간을 나눠도 최대 499개만 더 배정됩니다. 자리가 남고 메모리도 충분한데 여러 작업이 동시에 열리는 중이면 시작 시간을 나눠 시험하세요.
+
+업그레이드 시험에서 124초에 확인한 것은 494개 중 480개의 재할당입니다. 작업별로 datafeed가 실시간으로 전환됐는지, 변경 뒤 입력이 확정 버킷에 반영됐는지 확인하세요. 근거가 빠진 작업의 복구 여부는 미확인으로 남기세요.
 
 </aside>
-
-- 작업이 늘면 노드당 열린 작업 수 512가 메모리보다 먼저 한계가 될 수 있습니다. 자리가 없다는 메시지가 메모리를 말해도 열린 작업 수부터 셉니다.
-- 작업 수 한도가 찼다면 시작 순서를 바꿔도 빈자리는 생기지 않습니다. 통합 가능한 작업을 찾고, 그래도 자리가 부족하면 노드 한 대가 빠져도 남은 노드에 모두 배정될 만큼 노드를 늘립니다.
-- 주기와 복구 단위가 같으면 partition 통합을 시험하고, 대상 환경의 메모리와 처리량을 비교합니다.
-- API로 만든 작업이 보이지 않으면 권한과 Space, 동기화 예정 목록을 확인합니다.
-- group은 팀, 도메인, 중요도를 축으로 여러 개 붙이고, health rule은 중요도 group마다 나눕니다.
-- 업그레이드 때 요청 완료와 작업 재할당, 데이터 처리 재개를 따로 기록합니다.
 
 ## 참고 문서
 
