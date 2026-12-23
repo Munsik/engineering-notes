@@ -86,7 +86,7 @@ Kibana에서 [작업 유형](https://www.elastic.co/docs/explore-analyze/machine
 
 ## Detector 수를 정하는 기준
 
-지연 시간과 오류 수를 같은 요청에서 읽고 둘 다 15분 단위로 분석한다면 한 작업에 detector 두 개를 둘 수 있습니다. 오류 수는 5분 단위로 분석해야 한다면 작업을 나누세요. 분석 함수는 detector마다 정하지만 datafeed와 분석 구간은 작업 전체가 공유합니다.
+같은 요청의 지연 시간과 오류 여부를 원본에서 읽고 둘 다 15분 단위로 분석한다면 한 작업에 detector 두 개를 둘 수 있습니다. 오류 수만 5분 단위로 봐야 한다면 작업을 나누세요. 미리 집계한 값을 쓴다면 각 값이 몇 건을 대표하는지도 확인하세요. 일부 요청에 지연 시간이 빠지면 평균 지연 시간의 분모는 측정한 요청 수이고, 전체 요청의 오류율은 모든 요청을 분모로 씁니다.
 
 ![job 안에 detector 3개가 있고, 결과가 bucket, record, influencer 세 층으로 나오는 구조를 그린 개념도](../../../../assets/ml-ad/job-detector-structure.png)
 
@@ -96,7 +96,7 @@ Kibana에서 [작업 유형](https://www.elastic.co/docs/explore-analyze/machine
 | --- | --- | --- |
 | job 단위 | datafeed(indices, query, aggregation, runtime field) | detector마다 다른 index나 다른 query 조건을 줄 수 없습니다. |
 | job 단위 | `bucket_span` | detector마다 시간 해상도를 다르게 할 수 없습니다. |
-| job 단위 | `summary_count_field_name` | aggregation 입력을 쓸지 말지가 모든 detector에 같이 적용됩니다. `metric` function과는 함께 못 씁니다. |
+| job 단위 | [`summary_count_field_name`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) | 집계값이 대표하는 원본 관측 수를 담은 필드의 이름입니다. 모든 detector가 이 필드를 공유하며 `metric` 함수와 함께 쓸 수 없습니다. |
 | job 단위 | `influencers` | 조사할 필드 목록은 공유합니다. [결과](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-view-results)에는 해당 구간의 이상에 통계적으로 유의한 영향을 준 값만 나옵니다. |
 | job 단위 | `model_memory_limit`, 결과 index, model snapshot, calendar | 메모리 한도 하나를 detector들이 나눠 씁니다. calendar event도 job 안의 모든 detector에 걸립니다. |
 | job 단위 | forecast | [공식 제약](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-limitations)에 따르면 `over_field_name`을 쓰는 작업과 `rare`, `time_of_day` 등의 함수가 있는 작업은 예측을 지원하지 않습니다. |
@@ -144,9 +144,9 @@ record 수가 많을 때는 같은 시각에 어떤 지표가 함께 반응했�
 
 | 상황 | 권장 |
 | --- | --- |
-| 같은 서비스나 호스트의 증상 지표(지연, 처리량, 에러율, 건수)를 같은 bucket span으로 볼 때 | 한 job에 detector 여러 개. [APM 시나리오](../07-scenarios/#apm-서비스-핵심-지표-4종)가 좋은 예입니다. |
+| 같은 서비스나 호스트의 지표에 같은 입력과 bucket span을 쓸 수 있을 때 | 한 job에 detector 여러 개. [APM 시나리오](../07-scenarios/#apm-서비스-핵심-지표-4종)가 좋은 예입니다. |
 | 지표마다 맞는 bucket span이 다를 때(예: rare는 짧게, 추세성 지표는 길게) | job을 나눕니다. |
-| 한 detector만 aggregation datafeed로 읽고 싶을 때 | job을 나눕니다. `summary_count_field_name`은 job 전체에 걸리기 때문입니다. |
+| 한 detector만 집계 입력이 필요하거나 집계값마다 필요한 건수 필드가 다를 때 | 원본을 함께 읽을 수 없다면 작업을 나누고 각 작업의 건수 필드를 확인하세요. |
 | 예측할 지표와 population 분석 대상이 모두 있을 때 | 예측할 지표는 별도 작업으로 분리합니다. 예측 완료 상태만으로는 필요한 시계열이 포함됐는지 알 수 없습니다. |
 | 데이터 소스(index)나 필터 조건이 다를 때 | job을 나눕니다. datafeed는 job당 하나뿐입니다. |
 | alert를 받는 팀이나 심각도 기준이 다를 때 | job을 나누거나 job group으로 묶어 관리합니다. |
@@ -213,7 +213,7 @@ field 값으로 데이터를 나누는 방법은 세 가지이고, 무엇과 비
 | 도구 고르기 | 정상 범위를 숫자로 정할 수 있거나 규정이 있으면 임계값 rule, 사용자 영향 목표는 SLO, 시간대와 entity마다 정상이 다르면 anomaly detection |
 | 시작 | 핵심 지표 하나로 single metric job부터 |
 | 작업을 다시 만드는 기준 | 분석 구간, 함수, 분할 필드나 influencer를 바꾸면 다시 학습. 설명과 예외 규칙은 기존 detector에서 수정 |
-| detector 묶기 | 같은 서비스의 증상 지표를 같은 bucket span으로 보면 한 job. bucket span, datafeed, aggregation, forecast, alert 정책이 다르면 나눔 |
+| detector 묶기 | 같은 서비스의 지표에 입력과 분석 구간을 공유할 수 있으면 한 작업. bucket span, datafeed, aggregation, forecast, alert 정책이 다르면 나눔 |
 | 나누는 방식 | 값마다 규모가 다르면 `partition`, 자기 과거와 비교는 `by`, 집단과 비교는 `over` |
 | influencer | 보통 세 개 이내에서 시작해 조사에 필요한 필드를 추가하고 메모리와 결과 건수를 비교 |
 | detector 설명 | `detector_description`을 꼭 적음 |

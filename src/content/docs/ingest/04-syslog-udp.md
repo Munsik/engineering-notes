@@ -47,7 +47,7 @@ flowchart LR
 | 지점 | 무엇이 넘치나 | 어떻게 보나 |
 | --- | --- | --- |
 | ① 네트워크 | 경로 위 장비의 버퍼, 링크 대역폭 | 네트워크 장비 통계. 수신 서버에서는 보이지 않음 |
-| ② 커널 socket 수신 버퍼 | 애플리케이션이 읽기 전에 버퍼가 가득 참 | `/proc/net/snmp`의 `Udp: RcvbufErrors`, `netstat -su`의 receive buffer errors |
+| ② 커널 socket 수신 버퍼 | 애플리케이션이 읽기 전에 버퍼가 가득 참 | [`/proc/net/snmp`](https://codebrowser.dev/linux/linux/net/ipv4/proc.c.html#165) (IPv4), [`/proc/net/snmp6`](https://codebrowser.dev/linux/linux/net/ipv6/proc.c.html#106) (IPv6) |
 | ③ UDP input 읽기 | 입력이 버퍼를 비우는 속도가 들어오는 속도보다 느림 | Agent UDP input 지표 `receive_queue_length`, `system_packet_drops` |
 | ④ 출력 지연 | Elasticsearch나 Logstash가 느려 memory queue가 가득 참. 입력이 버퍼를 비우지 못해 ②가 넘침 | Agent의 pipeline queue 사용률, output 오류 |
 
@@ -59,11 +59,11 @@ flowchart LR
 
 ```bash
 # 누적값. 몇 분 간격으로 두 번 보고 차이를 본다
-grep -A1 '^Udp:' /proc/net/snmp
-netstat -su | grep -i -E 'receive buffer errors|packet receive errors'
+grep '^Udp:' /proc/net/snmp
+grep '^Udp6RcvbufErrors' /proc/net/snmp6
 ```
 
-`RcvbufErrors`는 같은 네트워크 네임스페이스의 UDP 트래픽을 합산합니다. [포트별 소켓 기록](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/controlled/kernel.py)과 대조하기 전까지는 어느 수신기에서 버렸는지 판단을 보류하세요.
+수신 프로세스와 같은 네트워크 네임스페이스에서 확인하세요. 첫 명령의 `RcvbufErrors`는 IPv4용입니다. 이 값이 그대로여도 IPv6 수신 버퍼에서 패킷이 빠질 수 있습니다. IPv6로 받는다면 같은 시간대의 `Udp6RcvbufErrors` 증가량을 확인하세요. 두 카운터 모두 해당 IP 버전의 UDP 소켓 전체를 집계합니다. [포트별 소켓 기록](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/controlled/kernel.py)과 대조하기 전까지는 어느 수신기에서 버렸는지 판단을 보류하세요.
 
 ### Agent UDP input 지표
 
@@ -191,7 +191,7 @@ stream {
 ## 직접 측정하는 절차
 
 1. 송신기에서 순번을 붙인 syslog를 정해진 속도로 보냅니다. [`labs/ingest/_sender/`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/_sender)의 스크립트를 쓸 수 있습니다.
-2. 보내기 전후의 `RcvbufErrors`, Agent의 `system_packet_drops`를 기록합니다.
+2. 보내기 전후에 수신 경로에 맞는 `RcvbufErrors`(IPv4) 또는 `Udp6RcvbufErrors`(IPv6)와 Agent의 `system_packet_drops`를 기록합니다. 카운터를 읽을 수 없으면 미확인으로 남깁니다.
 3. Elasticsearch에서 순번을 집계해 빠진 구간을 찾습니다([05](../05-count-reconciliation/#순번으로-유실-구간-찾기)).
 4. 속도를 단계적으로 올리며 drop이 시작되는 지점을 찾고, 버퍼와 수신기 수를 한 번에 하나씩 바꿔 같은 입력을 각각 두 번 이상 측정합니다.
 5. 같은 속도에서 수신 Agent를 재시작해 직접 수신과 relay 경유의 차이를 봅니다.
