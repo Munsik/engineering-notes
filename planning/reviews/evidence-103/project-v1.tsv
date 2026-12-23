@@ -18,7 +18,7 @@ ml/anomaly-detection/11-many-jobs.md	a15cf146958c1cbc3299f90933a0f15a46eb9963651
 search/07-context-assembly.md	8925ba79b57c8ab957a1ec3b3a5f3658e346cbfd78c68a6d119a5150d1de740a	2785e5d79137641b391735ed46891ccc7ce1045117b008c3b351b19a0a53cf85	batch-context-review.md	E	E	P	P	P	E	P	P	P	E	P
 data/07-time-series.md	5910093fd357921cada6b325bd3bf26736a489b4c6008ddaff98416ec448e6cd	dd0ec40effd82864618fc1035ad8dc4b0bd6385a2c47b5632a620f1008e5dd60	batch-gauges-review.md	E	E	P	P	P	E	P	E	P	E	P
 ml/anomaly-detection/04-reading-results.md	98253d9a646eac8dd1a04b0626dbb6d7b1a4246af1f46980af2606b30b0a5f6d	f384e7c8b6d3e19f799c74a2ca0d92997bcfd7f43a04b566ae72077b25b5879e	batch-rescore-review.md	E	E	E	P	P	E	P	E	P	E	P
-search/05-synonyms.md	aa384dbcd3eadf6dffb64cd0eb9ccdf62b8ccc5652aaeb3292777381b02299cb	6f6538e8d4d5f7681ff4ad9f1004777da54e5aa75ea0e48de8abae4335ada2e1	batch-restore-review.md	E	E	E	P	P	E	P	E	P	E	P
+search/05-synonyms.md	c6ba527d63f21b497d66cb1bc3bbb6a84b3f6eff367f32304ba0ab5685b70b27	d2e35cd8b9c94e7636c693b9056ec154f9c6da10e179005df696d2a86b262762	batch-syn05-review.md	E	E	E	P	P	E	P	E	P	E	P
 ml/anomaly-detection/05-noise-and-exceptions.md	f785d5a7f5d7a1cd96ee06e888e3ea374c624387aee468d1e53d376b5985736d	b9713d11543bbce5bc9082cc7ac6d2486d9bff7adf14826b2ed508423b26afbd	batch-scoped-review.md	E	E	E	P	P	E	P	E	P	E	P
 data/06-mappings-and-fields.md	fce369c6def0d896b45a10a4f05918cbb1ed3518a3a5908de5dab7bee70397ed	5386145fd54bfa00495bc7c2f203afd0ae3eb971a5fb1da192456e16af639669	batch-fieldcopy-review.md	E	E	E	P	P	E	P	E	P	E	P
 ingest/01-choose-collector.md	3b4cce1604389ee65c2f7a9d1265a2cdc9f2bd6271daca0caefe27e0dbd64eb8	5ceb2c8c61b507b74d5d63ea7aa8511e8aa3880bb7c674e8579c4907936f4803	batch-retryitem-review.md	E	E	E	P	P	E	P	E	P	E	P
@@ -40,3 +40,4 @@ ingest/06-flow-dashboard.md	ff9eeb40cbaad5b980065d33c6685c016aa9406bb072003e6574
 ml/anomaly-detection/01-job-design.md	3474f9941184a77d7219d4acc30e9fac45af059757ef37a6404485336155a797	3979b8df6033d02f20b7171c25c74b5673809c7dcc72a55a1ee249d3cb7a770d	batch-forecast-review.md	E	E	E	P	P	E	P	E	P	E	P
 ingest/02-where-to-parse.md	840abc6af7ba146d94769a507f61f3ca3fb6f2b4788cf91e962fb14c2b53fa16	239995b1bd3fbaff8f5dfa5e18279bbc2fc71f150724fa23d7d953d6803bf101	batch-parse-review.md	E	E	E	P	P	E	P	P	E	E	P
 search/03-esql.md	169e25188bfed79886eea62041d01029a13138953f6e021b5efd80d6e41ad302	752894c468b736f86a6859d5c3d8ae6e4e1917c78f8ba6ca4ad48f76a940ef46	batch-search-review.md	E	E	E	P	P	E	P	E	P	E	P
+ml/anomaly-detection/07-scenarios.md	ff31a647f9130fffaa71cc058cd4d5d70d4a8d37962a5d8831dcd4b9b0e3c64d	1079a0710ee6b729cfec05e1e6d27b8d186ea069d57b5018f291292da01766dc	batch-cases07-review.md	E	E	E	P	P	E	P	E	P	E	P
