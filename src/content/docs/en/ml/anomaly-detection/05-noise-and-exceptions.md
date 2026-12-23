@@ -1,16 +1,16 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
-description: "Consider rules and filter lists for recurring exceptions and calendars for scheduled maintenance. Check the effects on results and model updates separately."
-translatedFrom: d1f7bb19e59caeaf51978ed3d9bd9c6ec9fa372b
+description: "Limit a maintenance exception to the approved host and time window. Check final records for order server incidents during maintenance and batch server incidents outside it."
+translatedFrom: e61d371e19e8865a0af6879036a28cd9d9e22c3f
 sidebar:
   label: 05. Noise and exceptions
   order: 5
 ---
 
-Every week, response times spike on a batch server during maintenance. Last time, the order server slowed down in the same 15 minutes. If you suppress the batch spike, will you still see the slowdown? How many records will need review over the hour?
+Every week, response times spike on the batch server during maintenance. Last time, the order server slowed down in the same 15 minutes. The on-call engineer wants to skip only the planned spike. How can you still catch the order server incident and a batch server incident after maintenance? Will you review fewer records over the hour? If you clone the job and edit the exception list, will the original job still cover the same hosts?
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x on self-managed deployments and Elastic Cloud Hosted. As of December 22, 2026, the [self-managed](https://www.elastic.co/subscriptions) and [Hosted](https://www.elastic.co/subscriptions/cloud) subscription tables list single-metric and multi-metric anomaly detection under Platinum and Enterprise. Self-managed Platinum is closed to new customers.
+Elasticsearch and Kibana 9.x on self-managed deployments and Elastic Cloud Hosted. As of December 23, 2026, the [self-managed](https://www.elastic.co/subscriptions) and [Hosted](https://www.elastic.co/subscriptions/cloud) subscription tables list single-metric and multi-metric anomaly detection under Platinum and Enterprise. Self-managed Platinum is closed to new customers.
 
 [Environment and replay instructions for the December 18, 2026 measurements](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96)
 
@@ -25,15 +25,15 @@ If you need to keep the [final records from article 04](../04-reading-results/) 
 | Type | Try first | Where |
 | --- | --- | --- |
 | Data that never needed analyzing (the collector's own logs, health check requests) | Exclude it with `must_not` in the datafeed query | datafeed |
-| A spike that happens once and goes away | If a single spike can wait, use Alert delay to require consecutive matches before an alert fires | alert rule |
+| An isolated spike | If a single spike can wait, use [Alert delay](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) to require consecutive matches before an alert fires | alert rule |
 | You only care about one direction but both are flagged | Directional functions such as `high_*` and `low_*` | detector (at creation) |
 | Small changes that are statistically significant but do not matter to the business | Custom rule conditions that set a floor on `actual`, `typical` or `diff_from_typical` | detector rule |
-| Entities known to behave oddly (batch servers, crawlers, admin tools) | Filter list plus custom rule scope | detector rule |
-| Entities that always appear frequently take over the results | `exclude_frequent` (`all`, `none`, `by`, `over`). Not for rare functions. | detector (at creation) |
-| Persistently unusual values keep distorting the model | The `skip_model_update` action. The API documentation describes exactly this use. | detector rule |
+| Expected behavior on specific hosts or processes | Use a filter list to limit the scope of the rule | detector rule |
+| Frequent entities dominate the results | `exclude_frequent` (`all`, `none`, `by`, `over`). Unavailable for rare functions. | detector (at creation) |
+| Repeated outliers distort the model and affect other results | Use `skip_model_update` to keep those values out of model updates | detector rule |
 | Entities with very different behavior are mixed in one population | Split jobs with datafeed queries, or add a `partition` | job design |
-| Events known in advance (maintenance, promotions) | Add scheduled events to a calendar | calendar |
-| Alerts keep flipping on and off, or false positives come from provisional results | Flapping Detection, and turn off Include interim results | alert rule |
+| A one-time maintenance exception can cover the entire job | Add a scheduled event to a calendar before analysis | calendar |
+| Alerts repeatedly fire and recover, or interim results cause false positives | Consider Flapping Detection for the first case. Turn off Include interim results for the second. | alert rule |
 
 :::caution[Decide separately what to report and what to learn]
 With `skip_result` alone, the detector suppresses the matching result and still learns from the value. With `skip_model_update` alone, it leaves that value out of model updates and evaluates results as usual. Both options preserve existing records.
@@ -50,7 +50,7 @@ Each detector has its own custom rules, called job rules in Kibana. You can chan
 | `actions` | `skip_result` (the default) creates no result. Unless `skip_model_update` is also set, the model is still updated with that value as usual.<br/>`skip_model_update` keeps the value out of model updates. Unless `skip_result` is also set, results appear as usual. Use it when persistently unusual values distort the model and degrade other results.<br/>If both are set, both apply. |
 | `scope` | Selects the time series the rule applies to, using filter lists. `filter_type` is `include` (default) or `exclude`. Only the detector's own `by`, `over` and `partition` fields can be used in a scope. |
 | `conditions` | Compares `applies_to` (`actual`, `typical`, `diff_from_typical`, `time`) with `gt`, `gte`, `lt` or `lte`. Multiple conditions are combined with AND. A rule needs at least one scope or condition. |
-| Function constraints | The [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) limits `lat_long`, `metric`, `rare` and `freq_rare` to `time` conditions. The [rare functions reference](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) rules out all conditions for `rare` and `freq_rare`. Support for `time` on these two functions remains unverified. Use scope alone for these examples. |
+| Function constraints | The [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) limits `lat_long`, `metric`, `rare` and `freq_rare` to `time` conditions. The [rare functions reference](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions) rules out all conditions for `rare` and `freq_rare`. Support for `time` on these two functions remains unverified. For these two functions, use scope alone. |
 
 In Kibana’s Anomalies table, open Actions → Configure job rules for a row. Would the condition in the screenshot match the selected anomaly?
 
@@ -84,11 +84,11 @@ The test did not isolate the cause of the score changes. The input had no host f
 | CPU iowait moves up and down at very low levels | Condition `actual lt 0.25`, `skip_result` ([Kibana 9.6.0 · `high_mean_cpu_iowait_ecs`](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/metricbeat_system_ecs/ml/high_mean_cpu_iowait_ecs.json)) |
 | Low-information DNS query results | Condition `actual lt 350`, `skip_result` ([Kibana 9.6.0 · `dns_tunneling_ea`](https://github.com/elastic/kibana/blob/v9.6.0/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/security_network/ml/dns_tunneling_ea.json)) |
 | A housekeeping process runs now and then | Attach a filter list of process names to the scope, `skip_result` (example from the Elastic Security documentation) |
-| Low-volume response codes wobble a little | Condition `actual lt N`, `skip_result` |
-| A load-test server always looks unusual and muddies other results | Attach a filter list with that host to the scope, `skip_result` and `skip_model_update` |
+| Counts fluctuate slightly for an uncommon response code | Condition `actual lt N`, `skip_result` |
+| A load-test server produces repeated outliers that affect other results | Attach a filter list with that host to the scope, `skip_result` and `skip_model_update` |
 | Collection gaps from decommissioned or long-stopped equipment | Attach a filter list of equipment names to the scope, `skip_result`. Example in [H6 in article 09](../09-manufacturing-aiops/#h6-collection-gaps-mes-host-telemetry-gap) |
 
-The following two-host example is a proposed test. Assume the first detector in a test job has no existing rules, uses `host.name` as its `partition_field_name` and computes mean latency over 15 minutes. Suppress means above 120 ms only on `batch-01`. A real incident on that host could also match.
+The following two-host example is a proposed test. Assume the first detector in a test job has no existing rules, uses `host.name` as its `partition_field_name` and computes mean latency over 15 minutes. Suppress means above 120 ms only on `batch-01`. The rule has no time condition. A 15-minute mean above 120 ms on that host still matches after maintenance ends. Whether this hides a real incident outside the window is unverified.
 
 ```json
 PUT _ml/filters/batch-hosts
@@ -111,15 +111,30 @@ Remove `scope` and the rule also suppresses means above 120 ms on the order serv
 
 ### When both servers slow down
 
-In a [separate experiment](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/editorial-103/restore-and-scope) on self-managed Elasticsearch 9.6.0 Trial, we analyzed mean latency over 15 minutes for each `host`. Every job received the same 4,032 synthetic readings per host, one every five minutes. From 18:00 up to but excluding 18:15 UTC on December 14, 2025, `batch` and `orders` each averaged 203.33 ms.
+In a [separate experiment](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/editorial-103/restore-and-scope) on self-managed Elasticsearch 9.6.0 Trial, the jobs analyzed mean latency over 15 minutes for each `host`. Every job received the same 4,032 synthetic readings per host, one every five minutes. From 18:00 up to but excluding 18:15 UTC on December 14, 2025, `batch` and `orders` each averaged 203.33 ms.
 
-Without a rule, each host produced one final record. Applying `skip_result` to all means above 120 ms suppressed both. Restricting the same condition to `batch` left one record for `orders`. Both runs gave the same result. The order server scored 97.34, as it did without the rule. We did not verify notification delivery.
+Without a rule, each host produced one final record. Applying `skip_result` to all means above 120 ms suppressed both. Restricting the same condition to `batch` left one record for `orders`. Both runs gave the same result. The order server scored 97.34, as it did without the rule. The [records request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) used `exclude_interim=true` to retrieve final records. Notification delivery remains unverified. [Key takeaway](#key-takeaway)
 
-In the [article 10 test](../10-operating-loop/#when-does-a-change-take-effect), changing a rule or filter list on an open job affected buckets processed after the change. To compare historical results, keep the original job and replay the data in a clone.
+### Checking filter lists when you clone a job
+
+In the [article 10 test](../10-operating-loop/#when-does-a-change-take-effect), both open jobs retained the previous two days of results for `h07` after a rule or filter list change. Neither job had a record for that host at 02:00 KST on November 30 after the change. The first bucket affected and the result at 02:15 remain unverified because the table omits them. Keep the original job and use separate test jobs to replay historical data.
+
+[Multiple jobs can use the same filter](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-filter). Suppose you start with two test jobs that exempt only `batch`. Both hosts average 203.33 ms in the same 15-minute interval as above. Both jobs use `include` on `host` and apply `skip_result` to means above 120 ms. If someone accidentally [adds `orders` to the proposed list](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-update-filter) before replay, will the baseline rule also match the order server incident?
+
+| Example filter IDs | Hosts matching the baseline rule | Hosts matching the proposed rule |
+| --- | --- | --- |
+| Both use `batch-control` | `batch`, `orders` | `batch`, `orders` |
+| Baseline uses `batch-control`, proposed rule uses `batch-test` | `batch` | `batch`, `orders` |
+
+[On each of two Elasticsearch 9.6.0 Trial nodes](https://github.com/Munsik/engineering-notes/tree/undefined/labs/editorial-103/index-and-filter), we created one baseline job and two variants. We added `orders` to one list at a time, read the job configurations and filter contents, then removed it. In both runs, only the shared edit put `orders` on the baseline list. After each removal, both lists contained only `batch`. We left the jobs closed. The table shows which hosts the settings would exempt. We did not measure when a running job would pick up the change or how scores would change.
+
+Withdraw the proposed change in both cases because it would also suppress the order server result. In the first row, the baseline scope changed too. Even if both jobs miss the order record, you cannot conclude that the original rule missed the incident.
+
+Before editing, check `filter_id` and `filter_type` under the detector’s `custom_rules` → `scope` → `host` in the [job configuration](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-jobs). [Look up each filter](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-filters) and save its `items` with the configuration. The job lookup requires the `monitor_ml` cluster privilege and the filter lookup requires `manage_ml`. Defer the comparison if you cannot verify the lists. [Key takeaway](#key-takeaway)
 
 ## Calendars and scheduled events
 
-For one-off maintenance, register the event before analysis if the same exception is acceptable for every detector in each linked job. Earlier results stay unchanged. For weekly maintenance, first check whether past runs keep flagging the pattern. Long or frequent events can slow learning or hide other anomalies.
+If one job monitors both servers, excluding the entire maintenance window can hide an order server incident. For one-time maintenance, register the event before analysis only if the same exception is acceptable for every detector in each linked job. Earlier results stay unchanged. The model can learn weekly patterns, so check whether it still flags routine maintenance. Long or frequent events can slow learning or hide other anomalies.
 
 The [scheduled events API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events) defaults both `skip_result` and `skip_model_update` to `true`. The job skips individual anomaly records and model updates. A [bucket summary](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) still appears with a score of zero. That zero cannot rule out an incident. Importing a recurring iCalendar (`.ics`) event adds only its first occurrence.
 
@@ -157,7 +172,7 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 | --- | --- | --- |
 | Custom rule | Skip results or model updates under specific conditions | Applies only to future results. Past anomalies stay |
 | Calendar event | Exclude a period known in advance | Must be added before the period is analyzed |
-| Model snapshot revert | Roll back a model damaged by a one-off event to an earlier point | Run with the job closed. The default `delete_intervening_results` is false. Replaying that interval requires deleting intervening results |
+| Model snapshot revert | Roll back a model affected by a one-time event to an earlier point | Run with the job closed. The default `delete_intervening_results` is false. Replaying that interval requires deleting intervening results |
 | Job reset | Retrain from scratch with the same settings | Close the job first. This deletes results and model state |
 | Clone and rerun | Retrain with changed settings (including adding detectors or changing the bucket span) | Needs the training period again. Run it after the rules are settled |
 
@@ -166,11 +181,13 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before you adopt an exception for the batch server, verify that the job still detects the order server incident in the same window.**
+**Before suppressing a batch spike during maintenance, check the final records for two incidents. The order server incident during maintenance and the batch server incident outside that window must both remain visible.**
 
-In the synthetic test, both servers averaged over 120 ms for 15 minutes. Suppressing results by latency alone hid both records. Restricting the rule to the batch server kept the order server record visible.
+In the synthetic test, both servers averaged over 120 ms for 15 minutes. Suppressing results by latency alone hid both records. Restricting the rule to the batch server kept the order server record. But the rule still matches if the batch server averages over 120 ms after maintenance. If approval covers only the maintenance window, do not deploy that rule as written. Withdraw any proposal that also exempts the order server.
 
-As the on-call engineer, replay the same input with and without the exception and compare both runs against the order incident log. Record final scores and misses by job, detector and host before, during and after maintenance. Withdraw the exception if it hides the incident. If the baseline missed it too, defer the change. Choose a default calendar event if all linked jobs should skip both anomaly records and learning throughout that window.
+First, save both test jobs’ filter IDs and items. If the jobs share an ID, give the proposed rule its own list. If someone already edited the shared list, give the baseline job a separate list with the original items. Defer the comparison if you cannot establish the original scope.
+
+Replay the same input and compare both jobs’ final records with the incident log. Record scores and misses by job, detector and host before, during and after maintenance. Withdraw the proposal if only the proposed job misses either incident. Defer adoption if the baseline misses an incident or you could not test an incident outside maintenance.
 
 </aside>
 
