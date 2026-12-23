@@ -17,7 +17,7 @@ sidebar:
 :::
 
 :::note[기준]
-- Elasticsearch와 Kibana 9.5.x가 기준입니다. 9.6.0 실측은 따로 표시했습니다. 2026년 12월 21일 공식 문서에서 Stack 기준 기능 상태와 제약을 대조했습니다. 자체 운영과 Elastic Cloud Hosted(ECH)를 다룹니다.
+- Elasticsearch와 Kibana 9.5.x가 기준입니다. 9.6.0 실측은 따로 표시했습니다. 2026년 12월 21일 공식 문서에서 Stack 기준 기능 상태와 제약을 대조했습니다. 자체 운영과 Elastic Cloud Hosted(ECH)를 다룹니다. 여러 index의 문서 식별과 라우팅 조건은 2026년 12월 23일에 확인했습니다.
 - [실험 A–G](https://github.com/Munsik/engineering-notes/tree/main/labs/search/esql)는 로컬 9.5.7 단일 노드(Basic, vCPU 1개, JVM heap 1GB, 보안 끔)에서 실행했습니다. 시간 표의 두 값은 각 회차의 중앙값입니다. [측정 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/run.py)는 회차마다 A·B·D는 2회 예열 후 10회, C는 2회 후 15회, E는 3회 후 15회, G는 1회 후 8회 측정합니다. [공통 코드](https://github.com/Munsik/engineering-notes/blob/main/labs/search/common.py)는 ES|QL 응답에 `took`이 없으면 왕복 시간을 씁니다. 개별 시간과 대체 여부는 남지 않아 과거 요약값으로만 봅니다.
 - 데이터: synthetic 로그 100만 건(`lab-logs`, 명시 mapping, `message`는 `match_only_text`)과 30만 건(`lab-map-dynamic`, dynamic 기본 mapping, `message`는 `text`). 생성기는 [`labs/_datagen/loggen.py`](https://github.com/Munsik/engineering-notes/tree/main/labs/_datagen)입니다.
 - [실험 H](https://github.com/Munsik/engineering-notes/blob/main/labs/search/esql/results/exp_h.json)는 ECH 9.5.5의 동작 기록입니다. [Dev Tools 예제](https://github.com/Munsik/engineering-notes/blob/main/labs/search/console/03-esql.console)는 본문과 시간 범위, 행 수, 담당 팀 예시가 일부 다릅니다. 생성·삭제 요청은 이름이 겹치지 않는 격리 환경에서만 실행하세요.
@@ -52,7 +52,7 @@ sidebar:
 | 분석 | `CHANGE_POINT` | 변화 지점 찾기(Platinum 필요) | 9.2 GA |
 | | [`SAMPLE`](https://www.elastic.co/docs/reference/query-languages/esql/commands/sample) | 무작위 표본 | 9.5 GA |
 
-공식 구독표의 ES|QL 항목에는 자체 운영 Basic과 ECH Standard가 포함됩니다. [CHANGE_POINT](https://www.elastic.co/docs/reference/query-languages/esql/commands/change-point)와 [CATEGORIZE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/grouping-functions/categorize)에는 Platinum 라이선스가 필요합니다. GA는 구독 등급을 뜻하지 않습니다. `RERANK`와 `COMPLETION`은 여기서 실행하지 않았습니다. 사용할 추론 서비스의 구독 조건과 호출 비용은 [자체 운영](https://www.elastic.co/subscriptions) 또는 [ECH](https://www.elastic.co/subscriptions/cloud) 기준으로 확인하세요.
+2026년 12월 23일에 확인한 공식 구독표의 ES|QL 항목에는 자체 운영 Basic과 ECH Standard가 포함됩니다. [CHANGE_POINT](https://www.elastic.co/docs/reference/query-languages/esql/commands/change-point)와 [CATEGORIZE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/grouping-functions/categorize)에는 Platinum 라이선스가 필요합니다. GA는 구독 등급을 뜻하지 않습니다. `RERANK`와 `COMPLETION`은 여기서 실행하지 않았습니다. 사용할 추론 서비스의 구독 조건과 호출 비용은 [자체 운영](https://www.elastic.co/subscriptions) 또는 [ECH](https://www.elastic.co/subscriptions/cloud) 기준으로 확인하세요.
 
 ### 자주 쓰는 함수
 
@@ -102,9 +102,9 @@ FROM lab-logs METADATA _score
 ### 검색 함수는 앞쪽에 둔다
 
 색인된 필드의 검색 함수는 `FROM`에 가까운 `WHERE`에 둡니다. 사이에 어떤 명령이 오는지가 중요합니다([위치 제약](https://www.elastic.co/docs/reference/query-languages/esql/limitations#esql-limitations-full-text-search-position)).
-9.5.7 실험 F에서 `EVAL x = 1` 뒤의 `MATCH(message, "pool")`은 통과했고 `STATS`로 묶은 `message`를 검색하면 오류가 났습니다. ECH 9.5.5 실험 H에서도 `STATS`와 `LIMIT` 뒤의 검색이 각각 거절됐습니다.
+9.5.7 실험 F에서 `EVAL x = 1` 뒤의 `MATCH(message, "pool")`은 원래 필드인 `message`를 검색해 100,110건을 찾았습니다. `STATS`로 묶은 `message`를 검색하면 오류가 났습니다. ECH 9.5.5 실험 H에서도 `STATS`와 `LIMIT` 뒤의 검색이 각각 거절됐습니다.
 
-index가 없는 값(`EVAL`로 계산한 열, `STATS` 결과)을 `MATCH`로 찾는 runtime search는 9.5에서 preview, 9.6에서 GA입니다([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). 쓸 때는 열의 타입을 먼저 봅니다. `CONCAT` 같은 문자열 함수는 `keyword`를 돌려주므로, 그 열에 건 `MATCH`는 값 전체가 같아야만 맞습니다. 단어 하나로 찾으려면 `TO_TEXT`로 `text`로 바꿉니다.
+index가 없는 값(`EVAL`로 계산한 열, `STATS` 결과)을 `MATCH`로 찾는 runtime search는 9.5에서 preview, 9.6에서 GA입니다([Runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)). 쓸 때는 열의 타입을 먼저 봅니다. `CONCAT` 같은 문자열 함수는 `keyword`를 돌려주므로, 그 열에 건 `MATCH`는 값 전체가 같아야만 맞습니다. 단어 하나로 찾으려면 `TO_TEXT`를 써서 `text`로 바꿉니다.
 
 2026년 12월 18일 ECH 9.6.0에서 사전 필터의 영향을 측정했습니다. 합성 로그 20만 건의 `message`는 모두 `request handled`이고 서비스 8개에 25,000건씩입니다. 각 query는 `STATS c = COUNT(*)`로 끝납니다. 같은 index에서 순서를 바꿔 네 번씩 실행했고 첫 회도 포함했습니다. 4행에 서비스 필터를 추가하면 어떤 문서가 제외될지 먼저 예상해 보세요.
 
@@ -124,7 +124,7 @@ index가 없는 값(`EVAL`로 계산한 열, `STATS` 결과)을 `MATCH`로 찾�
 
 예를 들어 `cart` 서비스의 메시지가 `payment failed`라면 4행은 그 문서를 찾지만 7행은 놓칩니다. 7행은 4행에 조건을 하나 더 붙이므로 같은 입력에서 새 문서가 추가되지는 않습니다. 서비스명만 찾으려면 1행이면 됩니다.
 
-조건을 **교체**하면 건수가 그대로여도 문서가 바뀔 수 있습니다. Elasticsearch 9.6.0 Trial에서 [합성 문서 세 건을 같은 인덱스에 넣어 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/d0e4e16af9b91b70e506a4bf4f7f6635423d29db/labs/editorial-103/membership-and-score). `service.name`은 `keyword`, `message`는 표준 분석기를 쓰는 `text`입니다.
+조건을 **교체**하면 건수가 그대로여도 문서가 바뀔 수 있습니다. Elasticsearch 9.6.0 Trial에서 [합성 문서 세 건을 같은 index에 넣어 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/d0e4e16af9b91b70e506a4bf4f7f6635423d29db/labs/editorial-103/membership-and-score). `service.name`은 `keyword`, `message`는 표준 분석기를 쓰는 `text`입니다.
 
 | `_id` | `service.name` | `message` |
 | --- | --- | --- |
@@ -132,13 +132,36 @@ index가 없는 값(`EVAL`로 계산한 열, `STATS` 결과)을 `MATCH`로 찾�
 | B | cart | payment failed |
 | C | payment | payment failed |
 
-`WHERE MATCH(message, "payment")`는 B와 C, `WHERE service.name == "payment"`는 A와 C를 찾습니다. 두 조건 모두 2건입니다. 메시지에서 결제 오류를 조사하던 당직자는 서비스명으로 조건을 바꾸면 B를 놓치고 관련 없는 A를 보게 됩니다.
+`WHERE MATCH(message, "payment")`는 B와 C, `WHERE service.name == "payment"`는 A와 C를 찾습니다. 두 조건 모두 2건입니다. 메시지 검색에 서비스 조건을 **추가**하면 C만 남을 것으로 예상합니다. 메시지에서 결제 오류를 조사하던 당직자는 서비스명으로 조건을 바꾸면 B를 놓치고 관련 없는 A를 보게 됩니다.
 
-[ES|QL REST API](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest)의 `documents_found`는 작업량을 가늠하는 값입니다. 앞선 시간 표의 1행에서는 이 값이 1인데도 집계값은 25,000이었습니다. [부분 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query)이거나 반환 상한에 걸리면 비교를 보류하세요. 데이터와 시간 범위를 고정하고 반환 한도보다 작은 구간으로 나누세요. 집계 전 `FROM`에 `METADATA _index, _id`를 지정해 각 문서가 양쪽에 몇 번씩 나오는지 대조하세요. 한쪽에만 있는 문서와 필드 값이 누락된 문서를 기록한 뒤 [핵심 판단](#key-takeaway)을 적용하세요.
+[여러 index](https://www.elastic.co/docs/reference/query-languages/esql/commands/from)를 함께 검색하면 `_id`까지 같아도 문서가 바뀔 수 있습니다. 한 클러스터에서 기본 라우팅을 쓰고 `message`는 `text`, `service.name`은 `keyword`로 설정해 두 건만 저장했습니다. 두 문서의 `_id`는 모두 `42`입니다.
 
-앞선 시간 표의 2행처럼 검색 요청이 성공해도 결과가 0건일 수 있습니다. 문서가 밝힌 9.5의 제한도 함께 봅니다. `MATCH`와 `:`만 되고 `MATCH_PHRASE`는 안 됩니다. 위치 제한은 indexed field와 같고, option을 받지 않으며, 항상 standard analyzer로 분석하고, `_score`에 반영되지 않습니다.
+- `logs-a`에는 `cart`가 남긴 `payment failed`가 있습니다.
+- `logs-b`에는 `payment`가 남긴 `request handled`가 있습니다.
 
-9.6에서는 계산한 열에 `MATCH_PHRASE`와 `MATCH`를 쓸 수 있습니다. `MATCH`는 `operator`, `fuzziness`도 받습니다. `STATS`, `LIMIT`, `FORK` 뒤에서 계산한 열을 검색할 수 있지만 `FUSE` 뒤에서는 안 됩니다. `TO_TEXT`의 기본 analyzer는 `standard`입니다.
+두 검색에서 각각 어느 문서가 남을지 먼저 예상해 보세요. 집계 전에 [index 이름과 문서 ID](https://www.elastic.co/docs/reference/query-languages/esql/esql-metadata-fields)를 함께 남기세요. 다음 식을 실행한 뒤 두 번째 줄만 `| WHERE service.name == "payment"`로 바꿔 비교하세요.
+
+```sql
+FROM logs-a,logs-b METADATA _index, _id
+| WHERE MATCH(message, "payment")
+| KEEP _index, _id
+```
+
+[Elasticsearch 9.6.0 Trial 단일 노드 두 곳](https://github.com/Munsik/engineering-notes/tree/undefined/labs/editorial-103/index-and-filter)에서 같은 순서로 실행했습니다. 두 회차 모두 각 식은 `42` 한 건을 반환했습니다. 원래 검색으로 돌아가자 다시 `logs-a`가 나왔습니다. 메시지 검색에서 서비스 필터로 바꾸면 `(logs-a, 42)`가 빠지고 `(logs-b, 42)`가 들어옵니다. 다른 서비스가 기록한 결제 장애까지 찾아야 한다면 기존 검색을 유지하세요. 결제 서비스가 남긴 로그만 필요하다면 `(logs-b, 42)`가 맞습니다. [사용자 지정 라우팅](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)을 쓰면 같은 index의 다른 shard에도 같은 ID가 있을 수 있습니다. 이때는 index 안에서 ID가 고유한지 확인하기 전까지 이 쌍만으로 판단하지 마세요.
+
+[ES|QL REST API](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest)의 `documents_found`는 작업량을 가늠하는 값입니다. 앞선 시간 표의 1행에서는 이 값이 1인데도 집계값은 25,000이었습니다. [부분 응답 여부](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query)와 [반환 한도](https://www.elastic.co/docs/reference/query-languages/esql/commands/limit)는 따로 확인하세요. `is_partial`이 `false`여도 기본 설정에서 `LIMIT`을 생략하면 최대 1,000행만 받습니다.
+
+원본과 시간 범위를 고정하세요. 부분 응답이면 비교를 멈추고, 문서 목록이 반환 한도에 닿으면 두 식 모두 한도보다 적은 행을 반환하도록 시간 범위를 겹치지 않게 나누세요. 필수 문서가 양쪽에서 모두 빠지면 두 결과만 비교해서는 놓칩니다. 구간마다 기대 목록과 두 결과를 대조해 문서별 누락·추가 횟수와 필드 값이 없는 문서를 기록한 뒤 [핵심 판단](#key-takeaway)을 적용하세요.
+
+시간 표 2행은 9.6.0에서 측정했습니다. [`CONCAT`의 반환 타입](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/string-functions/concat)은 `keyword`라서 `payment`만으로는 `request handled payment`와 일치하지 않습니다.
+
+**확인 필요 — ECH 9.5.5에서 0건이 나온 이유**
+
+[실험 H](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/results/exp_h.json)에서 `pool`을 찾았을 때 `message`는 1건, `m = CONCAT(message, " ", svc)`는 0건이었습니다. [현재 코드](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/labs/search/esql/run.py#L166-L180)에 있는 전체 값 `connection pool exhausted a` 검색과 `TO_TEXT` 변환 후 검색은 당시 기록에 없습니다. 같은 문서 한 건으로 두 조건을 다시 실행하세요. 값 전체를 검색하거나 `TO_TEXT`로 변환한 뒤 `pool`을 검색하면 각각 1건이 예상됩니다. 어느 쪽이든 다르게 나오면 열 타입만으로 0건을 설명하기 어렵습니다.
+
+[9.5의 runtime search](https://www.elastic.co/docs/reference/query-languages/esql/esql-runtime-search)는 `MATCH`와 `:`만 지원합니다. 위치 제한은 색인된 필드와 같고 option을 받지 않습니다. `text`는 standard analyzer로 분석하며 검색 결과는 `_score`에 반영되지 않습니다.
+
+9.6에서는 계산한 열에 `MATCH_PHRASE`와 `MATCH`를 쓸 수 있습니다. `text` 식을 검색하는 `MATCH`는 `operator`, `fuzziness`도 받습니다. `STATS`, `LIMIT`, `FORK` 뒤에서 계산한 열을 검색할 수 있지만 `FUSE` 뒤에서는 안 됩니다. `TO_TEXT`의 기본 analyzer는 `standard`입니다.
 
 `METADATA _score`를 요청하면 `text` 식에 대한 `MATCH`는 일치한 검색어마다 `boost`(기본 1.0)를 더합니다. 같은 검색어를 반복해도 각각 셉니다. `MATCH_PHRASE`는 구가 맞은 행에 한 번 더합니다. `FORK`나 하위 query를 둔 `FROM` 뒤에서는 검색을 각 갈래로 넘기지 못하면 필터만 적용되고 점수는 더하지 않습니다.
 
@@ -212,7 +235,7 @@ Discover의 처리 문서 수는 단서입니다. 집계값과 차이가 크면 
 ![Discover ES|QL 편집기 아래의 처리 문서 수. 계산한 열에 조건을 건 위쪽 query는 60,000, 아래쪽의 직접 비교는 1로 표시됩니다(ECH 9.5.5 lab).](../../../assets/search/esql-documents-processed.jpg)
 
 이 9.5.7 기록에서는 `TO_LOWER`를 써도 `LuceneCountOperator`가 보였습니다. `CONCAT`을 쓰면 두 회차 모두 `FilterOperator`가 추가됐습니다.
-`Payment`처럼 대문자가 섞여 있으면 `TO_LOWER`를 빼면서 결과가 달라질 수 있습니다. 함수 제거 전후에 같은 ID가 남는지 확인하세요.
+`Payment`처럼 대문자가 섞여 있으면 `TO_LOWER`를 빼면서 결과가 달라질 수 있습니다. 함수 제거 전후에 같은 문서가 남는지 확인하세요.
 
 ## text 필드에서 생기는 차이
 
@@ -408,11 +431,11 @@ POST _query?format=txt
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**반환 행이 줄거나 검색 대상 문서가 달라지면 ES|QL 성능 비교를 멈추세요.**
+**다른 서비스가 남긴 결제 오류까지 찾아야 한다면 서비스명으로 먼저 거르지 마세요.**
 
-메시지 검색을 서비스명 필터로 바꾸면 두 조건 모두 2건을 찾아도 다른 서비스가 기록한 결제 오류를 놓칠 수 있습니다. 집계 앞에 `LIMIT`을 두면 결과는 한 행이어도 집계 대상이 줄어들 수 있습니다.
+메시지에서 `payment`를 찾으면 `cart`의 오류 B와 `payment`의 오류 C가 나옵니다. 서비스명 필터를 추가하면 C만 남습니다. 메시지 조건을 서비스명으로 교체하면 B 대신 일반 요청 A가 들어와 건수는 여전히 2건입니다. 집계 앞에 `LIMIT 5`를 두면 결과는 한 행이어도 10,003건 중 5건만 셉니다.
 
-검색 담당자는 같은 입력에서 변경 전후의 문서 ID별 건수, 반환 행과 집계값을 대조하세요. 차이가 있으면 기존 조건을 유지하세요. 누락 없이 결과가 일치할 때 실행 계획과 회차별 시간을 비교하세요.
+먼저 필수 문서와 제외할 문서를 정하고 원본과 시간 범위를 고정하세요. 한 클러스터에서 기본 라우팅을 쓴다면 집계 전에 `(_index, _id)`별 횟수를 대조하세요. 문서별 횟수, 반환 행, 집계값 중 하나라도 달라지면 변경을 보류하세요. 두 결과가 모두 완전하고 기대 목록과 일치할 때 실행 계획과 회차별 시간을 비교하세요.
 
 </aside>
 
@@ -421,13 +444,13 @@ POST _query?format=txt
 | 텍스트에서 단어 찾기 | 개별 단어는 `MATCH`, 구는 `MATCH_PHRASE` |
 | 관련도 순서가 필요함 | `FROM ... METADATA _score`와 `SORT _score DESC` |
 | `text` 필드를 `==`로 비교함 | 전체 값이 필요하면 `.keyword`의 길이 제한을 확인. 단어 검색이면 `MATCH` |
-| 계산한 열에 조건이 걸림 | 일치하는 ID가 같을 때만 원래 필드로 먼저 거름 |
+| 계산한 열에 조건이 걸림 | 같은 문서를 같은 횟수로 찾을 때만 원래 필드로 먼저 거름 |
 | 조건부 집계 | 빈 입력을 0으로 셀 때는 조건부 `COUNT(*)`를 검토하고 전체 행 수도 표시 |
 | 결과를 Kibana나 API로 돌려받음 | `KEEP`으로 필요한 열만, `LIMIT`은 필요한 만큼만 |
 | 같은 상위 N개 집계를 자주 호출하는 앱 | 시간 경계, 동률, 그룹별 건수와 캐시 적용 조건 대조 |
 | 느린지 아닌지 판단이 안 됨 | `profile: true`로 `FilterOperator`, `ValuesSourceReaderOperator`가 어디에 있는지 봄 |
 
-변경 기록에는 원래 query와 수정안, 고정한 시간 범위, ID 차이, 집계값, 회차별 시간과 보류 사유를 남기세요. 결과가 같아도 지연이 남으면 [검색 부하와 노드 상태](../../operations/05-slow-cluster/)를 대조하세요.
+변경 기록에는 원래 query와 수정안, 고정한 시간 범위, 문서별 누락·추가 건수, 집계값, 회차별 시간과 보류 사유를 남기세요. 결과가 같아도 지연이 남으면 [검색 부하와 노드 상태](../../operations/05-slow-cluster/)를 대조하세요.
 
 ## 참고 문서
 
