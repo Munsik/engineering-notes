@@ -1,7 +1,7 @@
 ---
 title: "Sizing Elasticsearch shards and bulk requests"
 description: "Estimate the primary count from volume and target shard size. Benchmark increasing bulk sizes with real documents and check for uneven writes across shards."
-translatedFrom: f993d1c8b39e55a2308f36b020df2275c43a7d42
+translatedFrom: dd0cb80aa13bfa9b214e914e2c761d1617fc6d0c
 sidebar:
   label: 04. Shards and bulk
   order: 4
@@ -38,7 +38,7 @@ The cluster limit counts all primary and replica shards of open indices, includi
 
 - Keep each shard between 10GB and 50GB.
 - Keep each shard under 200 million documents. Lucene's hard limit is 2,147,483,519 documents per shard, and documents marked as deleted count toward it.
-- With ILM, set rollover `max_primary_shard_size` to 50GB and `min_primary_shard_size` to 10GB.
+- For ILM, start by testing `max_primary_shard_size: 50gb`. If you also use `max_age`, consider `min_primary_shard_size: 10gb` to limit the number of small shards. Both size conditions use the largest primary shard.
 
 Measure throughput and recovery time with your own data on hardware representative of production, then adjust the target size.
 
@@ -51,7 +51,7 @@ Check which policy applies first. The original ILM policy response is unavailabl
 | Built-in ILM `logs` policy | `max_age`, `max_primary_shard_size` | `GET _ilm/policy/logs` |
 | Data stream lifecycle | `max_age=auto`, `max_primary_shard_size=50gb`, `min_docs=1`, `max_primary_shard_docs=200000000` | Default of [`cluster.lifecycle.default.rollover`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/data-stream-lifecycle-settings) |
 
-With `max_age` alone, even a non-empty data stream with very little data gets a new index every period, and small shards pile up. The official guide also recommends `max_primary_shard_size` over `max_age` when the retention policy allows it.
+Using `max_age` alone can leave a low-volume stream with many small shards. For a nonempty index with fewer than 200 million documents per shard, ILM requires [at least one maximum and every minimum](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-rollover) for rollover. Suppose you add `max_age: 7d` to the two size conditions above. After seven days, two primary shards of 9GB and 2GB still fall short. Shards of 10GB and 1GB qualify despite the same total size. Delaying rollover also delays the next phase. If you have a deletion deadline, check low-volume periods before setting a minimum. Record the largest primary size and the rollover date before [planning where to keep older data](../05-tiers-and-retention/).
 
 ## How bulk and shards interact
 

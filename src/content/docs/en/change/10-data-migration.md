@@ -1,7 +1,7 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and the results of identical searches and aggregations."
-translatedFrom: f993d1c8b39e55a2308f36b020df2275c43a7d42
+translatedFrom: dd0cb80aa13bfa9b214e914e2c761d1617fc6d0c
 sidebar:
   label: 10. Data migration
   order: 10
@@ -126,7 +126,7 @@ GET logs-app-default/_search
 }
 ```
 
-The [`range` filter](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query) includes midnight on October 1 and excludes midnight on November 1 in Seoul. [`time_zone` in `date_histogram`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-datehistogram-aggregation) assigns matching records to local days. It does not change the filter. This query counts documents only. For sales, compare each transaction’s amount, currency and cancellations against the ledger for the same period. Count missing and duplicate IDs separately as in [Ingest 05](../../ingest/05-count-reconciliation/).
+The [`range` filter](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-range-query) includes midnight on October 1 and excludes midnight on November 1 in Seoul. [`time_zone` in `date_histogram`](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-datehistogram-aggregation) assigns matching records to local days. It does not change the filter. This query counts documents only. By default, the histogram runs from the first day with a match through the last. Suppose the source has one transaction each on October 1 and 31, but only the second reached the destination. Comparing dates present on both sides checks only October 31 and misses the loss. Check both responses for completeness, then compare each day against the ledger for all 31 days. If either response is incomplete, hold the cutover and rerun the query. For sales, compare each transaction’s amount, currency and cancellations against the ledger for the same period. Count missing and duplicate IDs separately as in [Ingest 05](../../ingest/05-count-reconciliation/).
 
 A [separate local test](https://github.com/Munsik/engineering-notes/tree/7718abae8c1f2081a7f6dd7d3ae8150034641787/labs/editorial-103/udp-and-cutover) placed four synthetic orders around the start and end of October. In both runs, the UTC and Seoul ranges each selected two orders, but their totals were 12 and 6, respectively. With just the range set to Seoul, the UTC aggregation put the order at midnight on October 1 in the September 30 bucket. Using Seoul for both yielded 2 on October 1 and 4 on October 31. This test used a regular index and did not run the remote copy request above.
 
@@ -146,6 +146,8 @@ Each request took three batches in both runs. The destination count matched the 
 For these tests, divide version conflicts by the number of eligible source documents established before the copy. The Hosted retry yielded 41/41. Leave the rate unreported if the eligible count is zero or unknown. Check the ledger before deciding which changes to preserve.
 
 **Partial overlap.** In a [single-node 9.6.0 test](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries), only ID `1` of three source IDs already existed at the destination. Its source value was 1 and its destination value was 99. In both runs, `create` with `conflicts: proceed` inserted two records and left 99 in place after one conflict. From the same initial state, default writes inserted two records and updated one, restoring 1. The test checked the insert, update and conflict counts and read back ID `1`.
+
+If you combine multiple source indices, check whether the [same ID](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices) identifies the same transaction. If the transactions differ, give each a unique destination ID before copying. If they are versions of one transaction, preserve the version the ledger identifies as current.
 
 ### Replaying a canceled order
 
