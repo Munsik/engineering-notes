@@ -13,7 +13,7 @@ sidebar:
 수집기는 어제 보낸 로그에 201 응답을 받았는데, 요청 ID로 검색하면 결과가 없습니다. 로그마다 `stats.<요청 ID>.latency`의 필드 이름이 달라지고, 쓰기 index는 필드 한도에 도달했습니다. 한도를 높이면 어제 로그도 찾을 수 있을까요? 원문 보관 기한이 끝나기 전에 다시 보낼 문서를 골라야 합니다.
 
 :::note[기준]
-- Elasticsearch 9.5.5와 9.6.0 실험을 기준으로 2026년 12월 22일에 공식 문서를 대조했습니다.
+- Elasticsearch 9.5.5와 9.6.0 실험을 기준으로 2026년 12월 22일에 공식 문서를 대조하고 24일에 필드 한도 설정을 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1 GB)에서 Basic 라이선스로 했습니다. 실험 코드와 결과는 [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields)에 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 동적 mapping과 사전 정의한 mapping의 생성·쓰기 시간을 두 차례 비교했습니다. 아래 실험은 모두 합성 입력을 썼습니다.
 - [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 logsdb는 Basic에 포함되고 logsdb의 synthetic `_source`는 Enterprise에 표시됩니다. columnar 인덱스는 기술 미리 보기 단계입니다. 아래 columnar 예외는 공식 문서에서 확인했고 이 실험에서는 시험하지 않았습니다.
@@ -33,7 +33,7 @@ sidebar:
 | master | 새 필드가 추가되면 master가 변경된 mapping을 모든 노드에 전파함. 폭증하면 `put-mapping` 작업이 밀림 | [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion) |
 | Kibana | data view가 필드 목록을 읽음. 필드가 많으면 Discover가 느려지거나 rule payload가 한도를 넘음 | 같은 문서 |
 
-기존 index의 mapping에서 필드를 삭제할 수는 없습니다. 줄이려면 새 mapping으로 reindex하거나, 다음 rollover부터 새 template을 적용하고 옛 index가 보존 기간을 지나 지워지기를 기다려야 합니다.
+기존 index의 mapping에서 이미 색인한 필드를 삭제할 수는 없습니다. 줄이려면 새 mapping으로 reindex하거나, 다음 rollover부터 새 template을 적용하고 옛 index가 보존 기간을 지나 지워지기를 기다려야 합니다.
 
 ### 실측: 필드 수에 따른 heap 추정치
 
@@ -71,7 +71,8 @@ sidebar:
 
 201을 받으면 먼저 문서가 어디로 갔는지 확인하세요. [Bulk 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)의 `items`를 보낸 순서대로 입력과 짝지어 `_index`, `_id`, `status`, `error`, `failure_store`를 기록하세요. [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)를 쓴 항목은 `::failures`에서 원인을 찾습니다. `failed`이면 이곳에도 저장하지 못했고, `not_enabled`이면 이 기능이 꺼져 있습니다. 두 경우 모두 발신 측 원문을 확보하세요. 버전 충돌이나 권한 오류는 failure store로 가지 않습니다. 일반 index에 들어간 항목은 refresh 뒤 필수 값으로 검색해 예상 ID와 대조하세요.
 
-- [한도 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)에서 `index.mapping.total_fields.ignore_dynamic_beyond_limit`의 기본값은 `logsdb`와 `logsdb_columnar`에서 `true`, 나머지 모드에서 `false`입니다. 쓰기 index의 `_settings?include_defaults=true`에서 실제 설정을 확인하세요. `true`이면 한도 밖의 동적 필드는 mapping에서 빠지고 이름이 `_ignored`에 남습니다. columnar 모드에서는 이렇게 한도를 넘어간 필드의 이름만 남고 값은 유실됩니다. 재처리하려면 index 밖에 보관한 원문을 확인하세요.
+- [한도 설정](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit)에서 `index.mapping.total_fields.ignore_dynamic_beyond_limit`의 기본값이 `logsdb`와 9.7 이전에 생성한 `logsdb_columnar`에서는 `true`이고 그 외에는 `false`입니다. 쓰기 index의 `_settings?include_defaults=true`에서 생성 버전과 실제 설정을 확인하세요. `true`이면 한도 밖의 동적 필드는 mapping에서 빠지고 이름이 `_ignored`에 남습니다.
+- 9.7 이전에 생성한 columnar 인덱스에서 이렇게 무시된 값은 유실됩니다. 재처리하려면 인덱스 밖에 보관한 원문을 확인하세요. 9.7부터는 columnar 인덱스를 만들 때 초과 필드를 무시하도록 지정해도 경고와 함께 설정이 제거됩니다. 생성 후에도 이 설정을 켤 수 없으며 한도를 넘는 쓰기는 실패합니다.
 - [logsdb](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)는 필요한 구독이 없으면 원본을 저장하고, 구독에 따라 [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)를 쓸 수 있습니다. 재처리 전에 배열과 키가 원문과 같은지 확인하세요.
 - 이 예에서 `@timestamp` 1개, `message`와 `.keyword` 2개, `attr` object 1개를 가정하면 996개가 남습니다. 문자열마다 `text`와 `.keyword`를 만들 때 498개가 들어가는 계산입니다. 실제 수용량은 template과 기존 mapping에 따라 달라집니다.
 
@@ -156,7 +157,7 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 | 1,000 | 동적 | 48.67 / 47.53 | 103.19 / 37.98 | 34.60 / 15.57 | 151.86 / 85.51 |
 | 1,000 | 사전 정의 | 61.05 / 91.48 | 34.61 / 24.00 | 26.94 / 14.06 | 95.66 / 115.48 |
 
-5만 개에서는 첫 쓰기만 보면 두 번 모두 사전 정의가 빨랐습니다. 생성 시간까지 더하면 차이가 줄었습니다. 1,000개에서는 합계가 더 짧은 쪽이 회차마다 달랐습니다. 첫 로그를 받기 전에 index를 만들 수 있다면 첫 쓰기 시간을 비교하세요. 생성까지 기다려야 한다면 두 요청의 합을 비교하세요. 실제 rollover 시간과 노드 간 전파 비용은 측정하지 않았습니다.
+5만 개에서는 첫 쓰기만 보면 두 번 모두 사전 정의가 빨랐습니다. 생성 시간까지 더하면 차이가 줄었습니다. 1,000개에서는 합계가 더 짧은 쪽이 회차마다 달랐습니다. 첫 로그를 받기 전에 index를 만들 수 있다면 첫 쓰기 시간을 비교하세요. 생성까지 기다려야 한다면 두 요청의 합을 비교하세요. 실제 rollover 시간과 노드 간 전파 비용은 측정하지 않았으므로 어느 쪽이 rollover를 더 빨리 마칠지는 알 수 없습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/pilot-dataenv.json)
 
@@ -172,7 +173,7 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 
 [Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/e7320d60df96327346a7ef111ca4080bf46b5932/labs/editorial-103/source-and-retry) 일반 인덱스 두 곳에 같은 문서를 넣었습니다. a의 `code`는 `abc`, b의 값은 `abcd`입니다. 두 인덱스 모두 `keyword`의 [`ignore_above`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above)가 3이라 `abc`만 검색됐습니다. 한쪽은 원문 전체를 저장하고 다른 쪽은 [매핑의 `_source.excludes`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)로 `code`를 뺐습니다.
 
-제한을 4로 설정한 빈 인덱스로 각각 [재색인](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)하면 어디에서 `abc`를 다시 찾을 수 있을까요?
+코드 길이 제한을 4자로 늘린 빈 인덱스로 각각 [재색인](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)하면 어디에서 `abc`를 다시 찾을 수 있을까요?
 
 두 번 모두 각 대상에 문서가 두 건씩 생겼습니다. 원문 전체를 복사한 곳에서는 두 코드가 모두 검색됐습니다. 원문에서 `code`를 뺀 쪽은 이전에 찾던 `abc`까지 검색되지 않았습니다. 전환 전에 대상에서 필수 값별로 문서 ID를 확인하세요. 값이 빠졌다면 원본을 확보할 때까지 전환을 보류하세요. Serverless에서는 매핑으로 원문 일부를 제외할 수 없습니다.
 
@@ -189,11 +190,11 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**필드 한도를 높이기 전에 원문과 쓰기 index의 mapping을 대조하세요. 요청 ID마다 새 필드가 생기면 ID를 고정 필드의 값으로 옮기세요.**
+**요청 ID마다 새 필드가 생기면 요청 ID를 고정 필드의 값으로 옮기세요.** 원문과 쓰기 인덱스의 매핑을 대조해 `stats.<요청 ID>.latency`처럼 이름만 달라지는 경로를 찾고 `request_id`와 `latency` 두 필드로 나눕니다. 필드 목록이 고정돼 있을 때만 필요한 만큼 한도를 높여 시험하세요.
 
-예를 들어 `stats.<요청 ID>.latency`를 `request_id`와 `latency` 두 필드로 나눕니다. 필드 목록이 고정돼 있을 때만 필요한 만큼 한도를 높여 시험하세요.
+한도를 높여도 어제 무시된 값이 자동으로 색인되지는 않습니다. 실험에서 한도를 높이고 새 문서를 쓴 뒤 `extra`가 7인 문서를 검색하자 `new`만 일치했습니다. `old`는 다시 쓴 뒤에야 일치했습니다.
 
-한도를 높이고 새 문서를 쓴 뒤 `extra`가 7인 문서를 검색하자 `new`만 일치했습니다. `old`는 다시 쓴 뒤에야 일치했습니다. 예상 ID가 모두 검색되면 재처리를 건너뛰고, 누락됐다면 원문과 최신 변경 내역을 대조할 때까지 재전송을 보류하세요.
+refresh 뒤 원문의 필수 값을 하나씩 검색해 각각 예상한 문서 ID가 모두 나올 때만 재처리를 생략하세요. 배열의 원소를 포함해 필수 값이 하나라도 빠지면 해당 문서를 복구 목록에 넣고 원문과 최신 변경 내역을 대조할 때까지 재전송을 보류하세요.
 
 </aside>
 

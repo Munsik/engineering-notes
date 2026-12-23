@@ -10,7 +10,7 @@ sidebar:
   order: 3
 ---
 
-로그에서 `payment`를 찾는 ES|QL query에 서비스 필터를 추가하자 실행 시간이 줄었습니다. 다른 서비스의 메시지에 적힌 `payment`도 찾아야 한다면 이 변경을 적용해도 될까요?
+메시지와 서비스명을 합친 열에서 ES|QL로 `payment`를 찾았습니다. 실험에서는 `payment` 서비스의 로그만 먼저 남기자 실행 시간이 줄었습니다. `cart`가 남긴 `payment failed`도 찾아야 한다면 이 변경을 적용해도 될까요?
 
 :::note[정정 · 2026년 12월 21일]
 같은 건수만으로 검색 결과가 같다고 볼 수 없습니다. 조건부 집계의 빈 입력, 파싱 시간, 점수와 상위 10개 집계의 비교 범위를 원본에 맞게 좁혔습니다.
@@ -132,7 +132,12 @@ index가 없는 값(`EVAL`로 계산한 열, `STATS` 결과)을 `MATCH`로 찾�
 | B | cart | payment failed |
 | C | payment | payment failed |
 
-`WHERE MATCH(message, "payment")`는 B와 C, `WHERE service.name == "payment"`는 A와 C를 찾습니다. 두 조건 모두 2건입니다. 메시지 검색에 서비스 조건을 **추가**하면 C만 남을 것으로 예상합니다. 메시지에서 결제 오류를 조사하던 당직자는 서비스명으로 조건을 바꾸면 B를 놓치고 관련 없는 A를 보게 됩니다.
+두 회차 모두 `WHERE MATCH(message, "payment")`는 B와 C를 찾았습니다. 이 조건을 `WHERE service.name == "payment"`로 **교체**하자 A와 C가 나왔습니다. 2건이라는 숫자는 같지만 `cart`의 장애 B가 일반 요청 A로 바뀌었습니다.
+
+서비스 조건을 **추가**하면 어떤 문서가 남을까요? 다음은 같은 세 문서에 두 가지 검색을 적용했을 때의 예상 결과입니다. 세 문서 실험에서는 이 두 조합을 실행하지 않았습니다.
+
+- **메시지**에서 단어를 찾으면 B와 C가 일치합니다. 서비스 조건을 추가하면 C만 남습니다.
+- 시간 표 4행처럼 **메시지와 서비스명을 합친 열**에서는 세 문서 모두 일치합니다. A에도 서비스명으로 `payment`가 들어가기 때문입니다. 7행처럼 서비스 조건을 추가하면 A와 C가 남습니다.
 
 [여러 index](https://www.elastic.co/docs/reference/query-languages/esql/commands/from)를 함께 검색하면 `_id`까지 같아도 문서가 바뀔 수 있습니다. 한 클러스터에서 기본 라우팅을 쓰고 `message`는 `text`, `service.name`은 `keyword`로 설정해 두 건만 저장했습니다. 두 문서의 `_id`는 모두 `42`입니다.
 
@@ -198,7 +203,7 @@ FROM logs-a,logs-b METADATA _index, _id
 
 ## Lucene pushdown
 
-[Lucene pushdown](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance#filter-early-with-where)은 Lucene이 처리할 수 있는 `WHERE` 조건을 검색 단계에서 적용해 뒤의 연산에 넘기는 행을 줄이는 최적화입니다.
+[Lucene pushdown](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance#filter-early-with-where)은 Lucene이 처리할 수 있는 `WHERE` 조건을 검색 단계에서 적용해 뒤의 연산에 넘기는 행을 줄이는 최적화입니다. 이때 달라지는 것은 기존 조건을 실행하는 위치입니다. 앞선 시간 표 7행에서는 서비스 조건을 새로 추가해 검색 범위까지 좁혔습니다.
 
 `profile: true`로 조건별 실행 계획을 대조하세요. `LuceneSourceOperator`가 있어도 일부 조건은 행을 읽은 뒤 `FilterOperator`에서 처리할 수 있습니다.
 
@@ -314,7 +319,9 @@ FROM lab-logs
 
 [합성 로그로 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results). Elasticsearch 9.6.0 Trial에서 00:00부터 00:15 UTC 직전까지 오류 한 건과 정상 한 건을 보냈습니다. 정상 행이 색인에 실패한 동안에는 오류율이 1/1이었습니다. 복구 뒤에도 시작만 지정하면 00:15 정각과 1초 뒤의 오류까지 들어와 3/4입니다. 종료 미만 조건을 넣으면 1/2입니다. 한 서비스 안에서 비교하듯 그룹을 나누지 않고 시각을 고정했습니다.
 
-서비스별로 최근 15분의 전체 로그 행 중 `ERROR` 행의 비율(%)을 구합니다. 요청 하나가 여러 행을 남긴다면 요청 실패율과 다릅니다. 비율이 높은 서비스부터 전체 건수와 오류 건수를 함께 봅니다.
+서비스별로 최근 15분의 전체 로그 행 중 `ERROR` 행의 비율(%)을 구합니다. 복구 후 구간 안에 남은 두 행이 같은 서비스의 로그라고 가정해 보세요. `errors`에만 조건을 걸면 1/2입니다. `STATS` 앞에서 오류만 남기면 정상 행이 분모에서도 빠져 1/1이 됩니다.
+
+오류 한 행과 정상 한 행이 한 요청에서 나왔는지, 서로 다른 요청에서 나왔는지는 이 집계로 알 수 없습니다. 요청 실패율을 구하려면 요청 ID별로 최종 결과를 확인한 뒤 실패한 요청 수를 전체 요청 수로 나누세요.
 
 ```console
 POST _query?format=txt
@@ -371,7 +378,9 @@ FROM lab-logs
 
 ### 메시지에서 값을 뽑아 분위수 구하기
 
-파싱 전에 `MATCH`로 행을 줄입니다. [PERCENTILE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/percentile)로 구한 p50과 p95는 HTTP 메서드별로 추출한 처리 시간(ms)의 50번째와 95번째 백분위수입니다. p95가 커지면 느린 요청의 경로를 살펴보세요. 분위수는 근삿값입니다. 각 그룹의 전체 행 수(`n`)와 처리 시간이 숫자로 남은 행 수(`parsed`)를 대조하세요. 느린 요청만 형식이 바뀌어 빠지면 p95가 낮아질 수 있습니다. 두 건수가 다르면 누락된 원문부터 확인하세요.
+파싱 전에 `MATCH`로 행을 줄입니다. [PERCENTILE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/percentile)로 구한 p50과 p95는 HTTP 메서드별로 추출한 처리 시간(ms)의 50번째와 95번째 백분위수입니다. p95가 커지면 느린 요청의 경로를 살펴보세요. 분위수는 근삿값입니다.
+
+`n`은 `MATCH`를 통과한 행을 그룹별로 셉니다. 이 중 처리 시간이 숫자로 남은 행 수(`parsed`)와 대조하세요. 느린 요청만 형식이 바뀌어 빠지면 p95가 낮아질 수 있습니다. 두 건수가 다르면 누락된 원문부터 확인하세요. 두 건수가 같을 때는 필터를 적용하기 전의 원문도 확인하세요. 형식이 바뀌어 `completed`가 사라진 로그는 두 집계에서 모두 빠집니다.
 
 ```sql
 FROM lab-logs
@@ -433,9 +442,9 @@ POST _query?format=txt
 
 **다른 서비스가 남긴 결제 오류까지 찾아야 한다면 서비스명으로 먼저 거르지 마세요.**
 
-메시지에서 `payment`를 찾으면 `cart`의 오류 B와 `payment`의 오류 C가 나옵니다. 서비스명 필터를 추가하면 C만 남습니다. 메시지 조건을 서비스명으로 교체하면 B 대신 일반 요청 A가 들어와 건수는 여전히 2건입니다. 집계 앞에 `LIMIT 5`를 두면 결과는 한 행이어도 10,003건 중 5건만 셉니다.
+세 문서 실험의 두 회차 모두 메시지에서 `payment`를 찾으면 `cart`의 오류 B와 `payment`의 오류 C가 나왔습니다. 서비스명으로 조건을 교체하면 B 대신 일반 요청 A가 들어와 여전히 2건입니다. 결제 서비스가 남긴 로그 전체가 목적이라면 A와 C가 맞습니다. 메시지에도 `payment`가 있어야 한다면 두 조건을 함께 쓰세요. 이때 예상 결과는 C 한 건입니다.
 
-먼저 필수 문서와 제외할 문서를 정하고 원본과 시간 범위를 고정하세요. 한 클러스터에서 기본 라우팅을 쓴다면 집계 전에 `(_index, _id)`별 횟수를 대조하세요. 문서별 횟수, 반환 행, 집계값 중 하나라도 달라지면 변경을 보류하세요. 두 결과가 모두 완전하고 기대 목록과 일치할 때 실행 계획과 회차별 시간을 비교하세요.
+먼저 `cart`의 `payment failed`처럼 빠져서는 안 되는 로그와 제외할 로그를 정하세요. 원본과 시간 범위를 고정하세요. 한 클러스터에서 기본 라우팅을 쓴다면 집계 전에 `(_index, _id)`별 횟수를 대조하세요. 부분 응답이거나 문서 목록이 반환 한도에 닿으면 비교를 멈추세요. 두 결과 모두 기대 목록과 일치하고 반환 행과 집계값이 같을 때만 실행 계획과 회차별 시간을 비교하세요.
 
 </aside>
 

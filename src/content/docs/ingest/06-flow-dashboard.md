@@ -10,7 +10,7 @@ sidebar:
   order: 6
 ---
 
-수집기 입력량과 Elasticsearch의 색인 처리량이 함께 줄었습니다. 수집기를 증설할지 결정하기 전에 소스의 송신 기록에서 같은 시간대의 송신 성공 건수부터 확인하세요. 송신량도 줄었다면 소스의 작업 일정을, 송신량이 그대로라면 수집기의 수신 기록과 큐를 살펴보세요. 무수신 표가 비어 있어도 등록된 소스마다 마지막 수신 시각을 확인하세요.
+수집기 입력량과 Elasticsearch 색인 처리량이 함께 줄었습니다. 수집기를 늘려야 할까요? 소스가 평소보다 적게 보내도 두 지표는 함께 내려갑니다. 먼저 같은 시간대에 소스가 몇 건을 성공적으로 보냈는지 송신 기록에서 확인하세요. 이 건수는 첫 번째 패널에 나오지 않습니다.
 
 :::note[정정 · 2026년 12월 21일]
 이전에 이 화면을 설명하며 인용한 UDP 손실률과 손실 구간에 대한 판단을 철회합니다. 당시 송수신 원본을 확인할 수 없었습니다. 아래 시험은 별도의 기록을 사용했습니다.
@@ -65,7 +65,7 @@ Logstash integration의 pipeline data stream은 `logstash.pipeline.total.flow` �
 
 ## 직접 만드는 흐름 dashboard
 
-같은 소스와 수집 경로로 범위를 좁힌 뒤 첫 번째 패널에서 세 선이 벌어지는 시각을 찾으세요. 송신 기록은 별도로 열어야 합니다. 여러 경로를 합치면 한 소스의 감소를 다른 소스의 증가가 가릴 수 있습니다.
+첫 번째 패널(P1)에서 세 선이 처음 벌어진 시각을 찾으세요. 예제 쿼리는 여러 소스의 건수를 합칩니다. 한 소스의 감소가 다른 소스의 증가에 가려지지 않도록 각 단계에서 같은 소스와 경로를 구분할 수 있는지 먼저 확인하세요. 여러 소스가 하나의 출력 카운터를 공유한다면 그 합계로 개별 소스의 누락 건수를 계산할 수 없습니다.
 
 이 예제의 ES|QL 패널은 data view ID에 의존하지 않습니다. [다른 환경으로 옮긴 뒤](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)에는 대상 index 이름과 필드 타입, 읽기 권한이 query와 맞는지 확인하세요.
 
@@ -94,7 +94,7 @@ query를 쓰기 전에 알아 둘 점이 두 가지 있습니다(lab 확인).
 - Agent 9.5.3의 self-monitoring 지표(`beat.stats.*`)는 `metrics-elastic_agent.elastic_agent-*`에 `component.id`별로 들어왔고, `metrics-elastic_agent.filebeat-*`는 만들어지지 않았습니다. 9.2부터 self-monitoring이 Agent 내장 OpenTelemetry Collector의 Beat receiver로 돌기 때문으로 봅니다([Elastic Agent as an OpenTelemetry Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)). 9.2 이전 Agent가 섞여 있으면 두 data stream을 같이 지정합니다.
 - 시계열 데이터 스트림(TSDS)의 `acked`는 누적 카운터입니다. `TS`와 [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)로 구간별 증가량을 구합니다. 재시작 전후에 표본이 빠졌다면 개별 이벤트 수를 원장과 대조하세요.
 
-수집 지연 분포입니다.
+P2는 이벤트 발생 시각(`@timestamp`)으로 묶어 지연 분포를 구합니다. 뒤늦게 저장된 문서는 P1의 저장 선에는 수집 시각(`event.ingested`)에, P2에는 원래 발생 시각에 반영됩니다. 아직 도착하지 않은 이벤트는 지연 계산에서 빠지므로 p95가 낮아도 무수신 여부는 P7에서 따로 확인하세요.
 
 ```sql
 FROM logs-*
@@ -117,7 +117,7 @@ FROM logs-*
 | SORT silent_min DESC
 ```
 
-Agent 출력 처리량입니다. 5분마다 출력이 ack를 받은 이벤트 수를 셉니다.
+Agent의 출력 대상이 확인 응답(ACK)을 보낸 이벤트 수를 5분 단위로 추정합니다. 출력 대상이 Logstash라면 ACK는 Logstash가 수신했다는 뜻입니다. Elasticsearch 저장 여부는 별도로 확인하세요.
 
 ```sql
 TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
@@ -158,7 +158,7 @@ FROM metrics-logstash.pipeline-*
 
 화면에서 Agent 출력, Logstash 입력, Elasticsearch 저장을 나타내는 세 선은 거의 겹칩니다. Agent에 도달하기 전의 누락은 이 화면만으로 확인할 수 없습니다. [UDP 수신 기록](../04-syslog-udp/#lab에서-본-것)을 확인한 뒤 [송신 성공 ID와 저장 ID](../05-count-reconciliation/)를 같은 구간에서 대조하세요.
 
-Agent 출력의 이상 징후입니다. 정상이면 세 값 모두 0에 가깝습니다.
+다음 쿼리는 Agent 출력에서 중복, 과다 요청, 폐기 중 하나라도 증가한 경우를 보여 줍니다. Elasticsearch로 직접 보낼 때는 아래 해석을 적용하세요. Logstash를 거친다면 Elasticsearch의 쓰기 응답은 Logstash 출력에서 확인하세요.
 
 ```sql
 TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
@@ -178,7 +178,7 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 
 - `duplicates`가 늘면 같은 문서 ID를 다시 보낸 경로를 확인하세요. 재시도와 원본 재생 모두 같은 ID를 다시 만들 수 있습니다. 같은 시간의 출력 응답 지연과 재시도 기록, 송신 원장을 맞춰 보기 전에는 원인을 확정하지 마세요.
 - `toomany`가 늘면 같은 시간대에 HTTP 429 응답이 있었는지 확인하세요. [거절 사유](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests)와 쓰기 대기열, 색인 부하를 대조한 뒤 처리 용량을 늘릴지 결정하세요.
-- `dropped`는 Elasticsearch가 거부해 Agent가 버린 수입니다. failure store가 없는 data stream의 mapping 충돌이 여기로 옵니다([02](../02-where-to-parse/#처리-실패-후-문서의-경로)). beats는 failure store로 간 수를 `output.events.failure_store`로도 세지만, 패키지 2.9.6에는 이 필드 정의가 없습니다. failure store 건수는 패널 정의 파일의 `::failures` 쿼리로 셉니다.
+- `dropped`는 재시도할 수 없는 오류로 Agent가 전송을 포기한 이벤트 수입니다. failure store가 없는 data stream에 직접 쓸 때 생긴 mapping 충돌이 한 예입니다([02](../02-where-to-parse/#처리-실패-후-문서의-경로)). beats는 failure store로 간 수를 `output.events.failure_store`로도 세지만, 패키지 2.9.6에는 이 필드 정의가 없습니다. failure store 건수는 패널 정의 파일의 `::failures` 쿼리로 셉니다.
 
 ## 끊김 알림
 
@@ -187,6 +187,8 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 한 호스트가 두 데이터셋을 보낸다면 어떻게 될까요? [별도 시험](https://github.com/Munsik/engineering-notes/tree/b7b9c79ae4aa55d10c129bb453689c947e81e0a3/labs/editorial-103/window-and-forecast)에서 호스트 h의 a는 15분 전, b는 1분 전에 마지막으로 들어왔습니다. 호스트로만 묶으면 표가 비었고 데이터셋까지 나누면 a가 보였습니다. a의 수신 기록을 1분 전으로 추가하자 표가 다시 비었습니다. 두 번 모두 같았습니다. 이때도 그 사이에 빠진 이벤트가 있는지는 송신 ID로 확인해야 합니다.
 
 배포용 JSON의 기본 조회 기간은 6시간입니다. P7의 하루 조건을 확인할 때 [전체 화면과 패널의 시간 범위](https://www.elastic.co/docs/explore-analyze/dashboards/using)가 대상 문서를 먼저 걸러내는지도 확인하세요. 등록 목록을 `data_stream.dataset`과 `host.name`으로 대조할 때는 **15분 필터를 적용하기 전**의 마지막 수신 목록을 쓰세요. 필터를 적용한 표에서는 방금 들어온 소스도 빠집니다.
+
+예를 들어 지점 A와 B가 같은 호스트 이름과 데이터셋을 쓴다고 가정해 보세요. A의 마지막 수신은 15분 전이고 B는 1분 전입니다. 두 지점을 묶으면 마지막 수신은 1분 전이라 표가 비어 있습니다. 로그와 등록 목록에 공통으로 있는 지점 ID까지 묶음 기준에 넣으면 A가 나타납니다. 두 지점을 구별할 기록이 없다면 어느 지점에서 수신이 끊겼는지 판단을 보류하세요.
 
 | 알림 | 조건 | 만드는 방법 |
 | --- | --- | --- |
@@ -262,11 +264,11 @@ Logstash 한 대를 멈춘 상태에서 초당 8,000건씩 두 번 전송했습�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**수집기 입력량과 처리량이 함께 줄었다면 증설을 결정하기 전에 송신량부터 확인하세요.** 두 지표의 하락만으로는 수집기가 더 필요한지 알 수 없습니다.
+**수집기 입력량과 Elasticsearch 색인 처리량이 함께 줄었다면 증설을 결정하기 전에 같은 시간대의 소스 송신 성공 건수부터 확인하세요.** 소스가 적게 보내도 두 지표는 함께 내려갑니다.
 
-같은 시간대의 송신 성공 건수도 줄었다면 소스의 작업 일정을 확인하세요. 송신량이 그대로인데 수신량이 줄었다면 전송 경로를, 수신량이 그대로인데 수집기 큐에 이벤트가 쌓인다면 출력을 점검하세요.
+송신량도 줄었다면 소스의 작업 일정을 확인하세요. 송신량은 그대로인데 수신량이 줄었다면 전송 경로와 수집기 입력을 점검하세요. 수신량은 유지되는데 큐가 계속 찬다면 출력 대상의 처리 속도를 확인하세요.
 
-두 시험 모두 수신 대비 ACK 비율은 100%였지만 송신에 성공한 ID 중 저장된 비율은 각각 60.19%와 78.22%였습니다. 해당 구간의 송신 성공 ID를 저장된 ID와 대조하고, 등록된 소스별로 마지막 수신 시각과 미확인 건, 다음 점검 시각을 기록하세요.
+Logstash 한 대를 멈춘 고부하 시험 두 번에서 수신 대비 ACK는 모두 100%였지만 송신 ID 중 저장된 비율은 60.19%와 78.22%였습니다. 무수신 표가 비어도 등록된 소스별 마지막 수신 시각을 확인하고, 원래 송신 구간의 ID를 저장된 ID와 대조하세요. 송신 기록이 없으면 완료 판단을 보류하세요. 담당자와 다음 확인 시각을 남기고, 그때까지 도착한 ID와 여전히 빠진 ID를 나눠 기록하세요.
 
 </aside>
 
@@ -275,7 +277,7 @@ Logstash 한 대를 멈춘 상태에서 초당 8,000건씩 두 번 전송했습�
 | 수집 경로 전체를 한 화면에서 | ES\|QL 패널로 흐름 dashboard를 직접 만든다 |
 | Logstash 지표 | Logstash integration(Agent 수집). Stack Monitoring UI가 꼭 필요하면 Stack Monitoring 방식 |
 | 실패 문서 확인과 수정 | Streams Data quality 탭(9.2 이후) |
-| 끊김을 바로 알기 | 소스 무수신 rule + Agent 내장 규칙 |
+| 무수신 조사 | 소스별 수신 주기에 맞춘 규칙과 Agent 내장 규칙을 확인하고 등록 목록과 대조한다 |
 
 ## 참고 문서
 

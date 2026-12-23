@@ -39,7 +39,7 @@ sidebar:
 | [General index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules) 문서의 `index.codec` | 최대 약 28% | `best_compression` 대 `default` codec |
 
 같은 logsdb라도 비교 대상이 `default` codec이면 절감률이 크게 나오고, 이미 `best_compression`을 쓰던 index와 비교하면 작게 나옵니다.
-내장 `logs@settings` component template도 `index.codec: best_compression`을 넣어 둡니다(로컬 9.5.5와 9.6.0에서 `GET _component_template/logs@settings`로 확인). integration template이나 직접 만든 template은 구성에 따라 다르므로, backing index의 실제 `index.codec`을 먼저 봅니다. 이미 `best_compression`을 쓰는 환경에서 logsdb 전환 효과를 가늠할 때는 standard + `best_compression`을 baseline으로 잡아야 합니다.
+내장 `logs@settings` component template도 `index.codec: best_compression`을 넣어 둡니다(로컬 9.5.5와 9.6.0에서 `GET _component_template/logs@settings`로 확인). integration template이나 직접 만든 template은 구성에 따라 다르므로, backing index의 실제 `index.codec`을 먼저 봅니다. 현재 standard index에서 `best_compression`으로 원문을 저장한다면 크기 비교표의 `std-bc`가 기준입니다.
 
 ## 저장 공간을 차지하는 네 가지 구조
 
@@ -94,6 +94,10 @@ sidebar:
 | `longmsg` (message 2KB) | 641.55 | 375.27 (41.5%) | 402.84 (37.2%) | 247.09 (61.5%) | 190.49 (70.3%) |
 
 [요약 CSV](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/summary.csv)의 반올림된 열을 다시 반올림하면 일부 값이 달라집니다. 두 버전의 [원본 JSONL](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint/results)에서 `store_after_fm`과 `docs`를 사용했습니다.
+
+보관 기간을 두 배로 늘려도 지금 쓰는 용량 안에 들어갈까요? 하루에 들어오는 문서 수와 설정별 문서당 바이트가 일정하면 필요한 primary 용량은 현재의 `2 × 후보 설정의 문서당 바이트 ÷ 현재 설정의 문서당 바이트`배입니다. 절감률이 50% 이상이어야 같은 용량에 들어갑니다.
+
+`base` 2회차의 반올림 전 값으로 계산하면 `logsdb`로 두 배의 기간을 보관할 때 `std`로 쓰던 용량의 70.4%, `std-bc`로 쓰던 용량의 110.5%가 필요합니다. 이미 `std-bc`라면 약 10.5%가 더 필요합니다. 보관 기간을 실제로 늘려 측정한 값은 아닙니다. 복제본과 병합 중 임시 공간은 따로 계산하세요.
 
 - **기준 설정에 따라 같은 결과의 의미가 달라집니다.** `base`에서 `std-bc`를 쓰고 있다면 logsdb의 감소율은 44.8%, columnar는 69.6%입니다. 계산의 분모는 334.79가 아니라 213.43바이트에 해당하는 원래 크기입니다.
 - host가 50개인 `base`와 5만 개인 `hicard`에서 logsdb의 절감률은 각각 64.8%와 59.1%였습니다. `std-syn`은 54.2%와 53.8%였습니다. host의 종류가 늘면서 정렬 효과가 줄었을 수 있지만 이 비교만으로 정렬의 기여분을 분리할 수 없습니다.
@@ -312,11 +316,13 @@ POST logs-nginx.access-default/_rollover
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**배열 순서가 바뀌어 앱이 잘못된 결과를 내면 전환을 보류하세요.** 저장 공간이 줄어도 원문 저장을 유지하세요.
+**배열 순서나 키 구조가 바뀌어 앱이 잘못된 결과를 내면 저장 공간이 줄어도 LogsDB 전환을 보류하세요.** 예제의 `logsdb` 검색 결과에서 DNS 응답 순서는 그대로였지만, `"service.name"`의 값은 최상위 키로 찾을 수 없고 `service` 객체 안에 있었습니다.
 
-현재 설정과 후보 설정으로 같은 로그를 넣어 보세요. 설정별로 실제 압축 방식과 `_source` 모드, 문서당 바이트, 앱의 출력을 기록하세요. 배열 순서나 키 구조에 의존하는 앱까지 출력이 일치할 때만 전환을 다시 검토하세요.
+현재 설정과 후보 설정으로 같은 로그를 색인하세요. 앱별로 선택한 경로나 읽어 온 값을 기록해 대조하세요. 출력이 다르면 원문 저장을 유지하고, 모든 앱이 두 설정에서 기대한 결과를 낼 때만 전환을 다시 검토하세요.
 
-이미 `best_compression`으로 원문을 저장한다면 예산에 64.8% 절감을 적용하지 마세요. 9.6.0 Trial의 `base` 2회차에서 `logsdb`의 문서당 저장량은 기본 압축보다 64.8%, `best_compression`보다 44.8% 작았습니다. 예산을 잡을 때는 현재 설정 대비 절감률을 직접 측정하세요.
+이미 `best_compression`으로 원문을 저장한다면 예산에 64.8% 절감을 적용하지 마세요. 9.6.0 Trial의 `base` 2회차에서 `logsdb`는 문서당 117.90바이트로, 기본 압축(334.79바이트)보다 64.8%, `best_compression`(213.43바이트)보다 44.8% 작았습니다.
+
+예산을 잡기 전에 두 설정에 실제 적용된 `index.codec`과 `_source` 모드를 기록하고 같은 병합 조건에서 문서당 바이트를 재세요. 절감률의 분모는 현재 설정의 문서당 바이트입니다. 하루 문서 수와 설정별 문서당 바이트가 일정하다고 가정해 보세요. 같은 primary 용량으로 보관 기간을 두 배로 늘리려면 50% 이상 줄여야 합니다. 44.8%로는 부족합니다.
 
 </aside>
 
