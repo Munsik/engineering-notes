@@ -117,7 +117,7 @@ PUT catalog-v2
 - 세트당 규칙 수는 기본 100,000개까지입니다. 9.5부터 `synonyms.max_synonym_rules`로 한도를 조정할 수 있습니다.
 - 색인보다 먼저 세트를 만드세요. 없는 세트를 참조하면 색인이 일부만 생성돼 사용할 수 없습니다.
 - 세트 관리에는 클러스터 권한 `manage_search_synonyms`가 필요합니다. 수동 reload와 요청 캐시 삭제([Clear the cache](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-clear-cache))에는 대상 색인의 `manage` 권한이 필요합니다.
-- 결과는 `_validate/query?explain`으로 봅니다. 위와 같은 분석 순서에서 "겔럭시"는 `title:갤럭시`로, "galaxy"는 `Synonym(title:galaxy title:갤럭시)`로 바뀌었습니다(ECH 9.5.5 실측).
+- ECH 9.5.5에서 `_validate/query?explain`으로 확인한 결과, `galaxy`는 `Synonym(title:galaxy title:갤럭시)`로 바뀌었지만 오타 `겔럭시`는 `title:갤럭시`로만 바뀌었습니다. 오타로도 영문 상품을 찾아야 한다면 제목이 `galaxy`인 문서를 넣고 `겔럭시`로 직접 검색해 보세요.
 
 ![`_validate/query?explain` 결과. rule이 적용되면 검색어 galaxy가 `Synonym(title:galaxy title:갤럭시)`로 바뀝니다.](../../../assets/search/validate-query-synonym.jpg)
 
@@ -125,7 +125,7 @@ PUT catalog-v2
 
 | 형식 | 예 | 동작 |
 | --- | --- | --- |
-| 같은 말(양방향) | `노트북, 랩탑` | 어느 쪽으로 찾아도 둘 다 찾음(`expand: true`가 기본) |
+| 같은 말(양방향) | `노트북, 랩탑` | 기본값인 `expand: true`에서는 어느 쪽을 입력해도 두 표현으로 질의를 확장 |
 | 단방향 | `겔럭시 => 갤럭시` | 왼쪽으로 찾으면 오른쪽으로 바꿈. 오타 교정에 씀 |
 | 여러 단어 | `무선 이어폰, 블루투스 이어폰` | `synonym_graph`가 graph로 처리 |
 
@@ -279,11 +279,13 @@ GET syn-validator/_search?request_cache=false
 DELETE _synonyms/syn-validate/cand-2
 ```
 
-`cand-1`은 품사 필터가 단어를 지워 탈락합니다. 두 표현 모두 ‘이어폰’을 포함하므로 `operator: "and"`로 비교합니다. `test-1`이 `cand-2` 추가 전에는 빠지고 추가 후에는 나와야 합니다. 삭제 후에도 갱신을 확인하세요. 요청이 중단됐다면 남은 후보를 먼저 조회하고 정리하세요. [`_validate/query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-validate-query)는 검색을 실행하지 않습니다. 배포 전에는 운영 세트 전체를 복제해 필수 질의와 오탐 사례도 확인하세요.
+`cand-1`은 품사 필터가 단어를 지워 탈락합니다. `match`의 기본값인 `or`로 검색하면 동의어가 없어도 두 표현에 공통으로 들어 있는 ‘이어폰’만으로 `test-1`이 나올 수 있습니다. 그래서 `operator: "and"`로 조건을 고정합니다. `cand-2`를 추가하기 전에는 `test-1`이 없어야 하고 추가한 뒤에는 나와야 합니다. 규칙을 삭제한 뒤에는 분석기 갱신을 확인하고 같은 검색을 반복해 `test-1`이 다시 빠졌는지 보세요. 요청이 중단됐다면 남은 후보를 먼저 조회하고 정리하세요. [`_validate/query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-validate-query)는 검색을 실행하지 않습니다. 배포 전에는 운영 세트 전체를 복제해 필수 질의와 오탐 사례도 확인하세요.
 
 [로컬 9.6.0 Basic과 Nori에서 두 번](https://github.com/Munsik/engineering-notes/tree/a54395b11aa69391d732864e7b221d9389ece86d/labs/editorial-103/rule-check) 검증 색인으로 위 후보를 시험했습니다. 두 회차 모두 `cand-1`은 HTTP 201로 저장됐지만 분석기 갱신은 한 건 실패했습니다. 이 규칙을 삭제하고 `cand-2`를 추가하기 전, 추가한 뒤, 삭제한 뒤에 검색한 결과는 각각 0건, 1건(`test-1`), 0건이었습니다. 아래 운영 반영 예시는 실행하지 않았습니다.
 
-통과한 규칙만 반영합니다. 갱신에 실패하면 배포를 멈추고 직전 버전을 복구하세요.
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/bffb67a8d01fb3ef9878284f891d0e7e215d41bf/labs/editorial-103/tier-and-synonym) 영문 제목 `navy case`(a)와 `red case`(b)를 넣고 `blue case`를 검색했습니다. `blue => navy` 규칙을 넣기 전과 넣은 뒤, 다시 지운 뒤에도 기본 검색은 `case`가 같은 두 상품을 모두 찾았습니다. `and`로 검색하면 규칙이 있을 때만 a가 나왔고 나머지 두 번은 결과가 없었습니다. 여기서는 `standard` 토크나이저를 썼습니다. 한국어 상품명은 아래에서 Nori로 따로 확인합니다.
+
+변경 전에 아래 두 조회를 먼저 실행해 비교할 결과를 남기세요. 검증을 통과한 규칙만 반영하세요. 분석기 갱신에 실패하면 배포를 멈추고 직전 버전을 복구하세요. 갱신에 성공하면 요청 캐시를 비우고 같은 조건으로 다시 조회하세요.
 
 ```console
 PUT _synonyms/ko-domain/earphone
@@ -292,10 +294,10 @@ PUT _synonyms/ko-domain/earphone
 POST catalog-v2/_cache/clear?request=true
 
 GET catalog-v2/_validate/query?explain
-{ "query": { "match": { "title": "블루투스이어폰" } } }
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 
 GET catalog-v2/_search?request_cache=false
-{ "query": { "match": { "title": "블루투스이어폰" } } }
+{ "query": { "match": { "title": { "query": "블루투스이어폰", "operator": "and" } } } }
 ```
 
 `catalog-v2`를 위 설정으로만 만들었다면 문서가 없어 0건입니다. 실제 비교에는 변경 전부터 기대 문서와 제외할 문서가 있는 색인을 쓰세요. 아래는 기존 [실험 E](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms/results/exp_e.json)에서 분석기 검증만 수행한 결과입니다.
@@ -362,11 +364,11 @@ reload 전후로 `_validate/query?explain`에 `match: model3`을 보내면 차�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**필수 문서가 기존 검색어로 나오지 않으면 동의어 배포를 멈추세요.**
+**검색 건수 합계가 같아도 기존 검색어로 필수 문서를 찾지 못하면 배포를 멈추세요.**
 
 새 규칙만 남기자 `portable`은 문서 `a`를 찾았지만 `notebook`은 놓쳤습니다. 두 검색어의 일치 건수를 더하면 변경 전후 모두 1건이라 누락이 보이지 않습니다.
 
-검색 담당자는 요청 캐시를 우회해 두 검색어의 결과를 각각 대조하세요. 규칙이 빠졌다면 복원하고 분석기가 갱신됐는지 확인하세요. 해당 색인의 요청 캐시를 비운 뒤 다시 검색하세요. 일반 검색에서 두 검색어 모두 필수 문서를 찾고 제외할 문서가 나오지 않을 때 배포를 재개하세요.
+누락된 규칙을 복원하고 분석기 갱신을 확인하세요. 요청 캐시를 우회해 두 검색어를 각각 시험한 뒤 해당 색인의 요청 캐시를 비우고 일반 검색으로 반복하세요. 두 방식 모두에서 검색어별로 필수 문서가 모두 나오고 제외할 문서가 하나도 나오지 않아야 배포를 재개할 수 있습니다.
 
 </aside>
 

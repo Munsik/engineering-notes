@@ -44,7 +44,7 @@ sidebar:
 
 ### ILM 단계와 searchable snapshot
 
-hot에서 frozen으로 바로 보내는 ILM 정책의 예입니다.
+이 ILM 정책은 hot에서 frozen으로 바로 넘어갑니다. frozen의 `min_age: 14d`와 delete의 `min_age: 365d`는 모두 롤오버 시각부터 셉니다. frozen으로 옮길 때 삭제 기한을 새로 계산하지 않습니다. 각 단계는 최소 기간이 지나고 앞 단계의 작업이 끝나야 시작할 수 있습니다.
 
 ```console
 PUT _ilm/policy/logs-1y
@@ -86,7 +86,8 @@ ILM `searchable_snapshot` action에서 알아 둘 동작입니다([Searchable sn
 9.5부터는 ILM 없이 data stream lifecycle만으로도 frozen 전환을 할 수 있습니다([Searchable snapshots for data streams](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots)).
 
 - 기본 스냅샷 저장소와 Enterprise 라이선스를 확인하세요. `frozen_after`는 기본 데이터 스트림의 수명 주기에만 지정할 수 있습니다. 실패 저장소에는 적용할 수 없습니다.
-- `frozen_after: 30d`와 `data_retention: 365d`를 지정한 예를 보겠습니다. [frozen 전환](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots)의 30일은 인덱스를 만든 시각부터 셉니다. 생성 후 30일을 넘기고 전환 조건을 충족한 인덱스가 대상입니다. [실제 적용되는 보존 기간](https://www.elastic.co/docs/manage-data/lifecycle/data-stream)이 365일이면 `generation_time`이 그 기간을 넘어야 삭제 대상이 됩니다. 이 값은 보통 롤오버 후 경과 시간입니다. 전환 기한을 넘겨 이미 대상으로 표시된 인덱스는 `frozen_after`를 바꿔도 전환이 계속됩니다. 문서마다 발생 시각에서 정확히 365일 뒤에 삭제되지는 않습니다.
+- `frozen_after: 30d`를 지정하면 인덱스를 만든 지 30일이 지나야 [frozen 전환](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots) 대상이 됩니다. 이미 전환 대상으로 표시된 인덱스는 이 값을 바꿔도 전환이 계속됩니다.
+- `data_retention: 365d`를 지정하고 [실제 적용되는 보존 기간](https://www.elastic.co/docs/manage-data/lifecycle/data-stream)도 365일이라면, frozen으로 옮긴 인덱스도 `generation_time`이 365일을 넘으면 삭제 대상이 됩니다. 이 값은 보통 롤오버 후 경과 시간입니다. 각 이벤트가 발생한 날부터 정확히 365일 뒤에 삭제된다는 보장은 없습니다.
 - 전환 중에는 쓰기를 막습니다. 복제본이 있다면 복제본 수를 0으로 설정한 복제 인덱스를 만듭니다. 샤드당 세그먼트 하나로 병합한 뒤 스냅샷을 만들고 부분 마운트해 데이터 스트림 안에서 기존 인덱스를 교체합니다. mount된 index 이름은 `dlm-frozen-<원래 이름>`입니다.
 
 ## 실측
@@ -184,7 +185,7 @@ POST _snapshot/lab-repo/snap-1/_restore?wait_for_completion=true
 
 ### `_tier`로 frozen 제외하기
 
-넓은 index pattern으로 검색하면 frozen index까지 같이 봅니다. `_tier` 메타데이터 필드로 frozen을 뺄 수 있습니다([_tier field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-tier-field)).
+지난달 로그가 frozen에만 남아 있다면 그 로그를 읽어야 하는 룰에 아래 필터를 쓰지 마세요. [`_tier` 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-tier-field)는 인덱스의 `_tier_preference`에서 첫 값만 봅니다. 아래 검색은 첫 값이 `data_frozen`인 인덱스의 문서를 결과에서 제외합니다.
 
 ```console
 GET .ds-tier-lab-*,full-lab,partial-lab/_search
@@ -198,7 +199,8 @@ GET .ds-tier-lab-*,full-lab,partial-lab/_search
 ```
 
 [로컬 응답](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/tier.jsonl)에서 필터를 넣자 `_shards.total`은 3, `skipped`는 1이었습니다. 인덱스별 집계에서 `partial-lab`이 빠졌습니다. 나머지 두 인덱스에는 각각 같은 원본 100만 건이 있으므로 두 건수를 합쳐 고유 이벤트 수로 쓰지 마세요. 이 기록으로 캐시를 읽었는지는 알 수 없습니다.
-ES|QL도 요청 본문의 `filter`에 같은 Query DSL을 넣으면 frozen index를 결과에서 뺐습니다(로컬 9.5.5 실측).
+
+로컬 9.5.5에서 ES|QL API 요청 본문의 `filter`에 같은 조건을 넣자 `is_partial: false`였지만 결과에는 `partial-lab`이 없었습니다. 이 예는 API를 직접 호출한 결과입니다. Elastic Security의 ES|QL 탐지 룰에서는 룰별 Query DSL 필터를 지원하지 않습니다.
 
 ```console
 POST _query
@@ -208,7 +210,9 @@ POST _query
 }
 ```
 
-`_tier`는 `_tier_preference`의 첫 값에 일치합니다. 이 실험에서 전체 마운트 인덱스의 첫 값은 `data_cold`였습니다. 실제 샤드가 어느 노드에 있는지는 별도로 확인하세요.
+전체 마운트 인덱스 `full-lab`의 설정은 `data_cold,data_warm,data_hot`이었습니다. 예를 들어 cold 노드가 없어 샤드가 warm에 배치되더라도 `_tier`는 `data_cold`에 일치합니다. 실제 위치를 알려면 샤드가 어느 노드에 할당됐는지 확인하세요.
+
+[Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/bffb67a8d01fb3ef9878284f891d0e7e215d41bf/labs/editorial-103/tier-and-synonym) 일반 인덱스에 장부 문서 `a`를 넣고 샤드가 같은 노드에 있는지 확인했습니다. `_tier_preference`를 `data_hot,data_cold`에서 `data_cold,data_hot`으로 바꿨다가 되돌렸습니다. 전체 검색은 매번 `a`를 찾았지만 `_tier`가 `data_hot`인 문서만 찾으면 순서를 바꾼 동안에는 결과가 없었습니다. 이 시험에서는 스냅샷을 마운트하거나 탐지 룰을 실행하지 않았습니다.
 
 #### frozen shard를 쓸 수 없을 때
 
@@ -218,9 +222,9 @@ frozen node가 재시작하거나 빠지면 그 node의 partially mounted shard�
 | --- | --- |
 | Query DSL, 조건 없음 | `_shards` 전체 3개 중 1개 실패(`no_shard_available_action_exception`) |
 | 같은 요청, `allow_partial_search_results=false` | `search_phase_execution_exception` 오류 |
-| Query DSL, `_tier` 제외 | 실패 없음. total 3, skipped 1 |
+| Query DSL, `data_frozen` 제외 | 실패 없음. total 3, skipped 1 |
 | ES\|QL, `filter` 없음 | `is_partial: true` |
-| ES\|QL, `_tier` 제외 `filter` | `is_partial: false` |
+| ES\|QL, `data_frozen` 제외 필터 | `is_partial: false` |
 
 [ECH 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/tiers-and-retention/results/latency_ech_s3.jsonl)의 마지막 행에는 HTTP 상태와 누락 건수가 없습니다. 일부 결과를 허용하면 응답이 와도 필요한 샤드가 빠질 수 있습니다. 감사 대상에 frozen이 포함된다면 필터로 빼지 마세요. [검색 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)의 `allow_partial_search_results=false`와 [ES|QL API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-esql-query)의 `allow_partial_results=false`를 구분하세요. 위 실험에서 부분 결과를 금지한 요청은 Query DSL뿐입니다. 샤드를 복구한 뒤 같은 기간을 다시 조회해 필수 인덱스와 결과를 대조하세요.
 
@@ -289,7 +293,7 @@ Elasticsearch에 내장된 기능이 아니라 별도로 돌리는 Python 도구
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**실제 룰이 첫 실행부터 기한 안에 필요한 기록을 모두 읽는지 확인할 때까지 이전을 보류하세요.**
+**반복 조회가 빨라도 이전을 보류하세요. 실제 룰이 첫 실행부터 필요한 기록을 빠짐없이 읽고 기한 안에 끝나는지 먼저 확인하세요.**
 
 Hosted 9.5.5에서 첫 100건 조회는 1,832ms와 1,789ms, 반복 조회 중앙값은 각각 64.5ms와 53ms였습니다. 이 수치로는 룰이 언제 끝났는지 알 수 없습니다. 운영자는 캐시가 비어 있을 때 룰 실행 이력에서 완료 시각을 확인하고, 감사 목록과 실제 조회한 장부를 대조하세요. 장부가 빠졌다면 해당 구간을 복구하고 두 조건을 다시 확인하세요.
 
