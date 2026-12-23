@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: ad293cb5814910c46694d56388f2b6a8cd858478
+translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -10,7 +10,7 @@ sidebar:
 The collector got a 201 for a log yesterday, but a search by request ID finds nothing. Each request creates a new field name under `stats.<request ID>.latency`, and the write index has reached its field limit. Will raising the limit make yesterday’s logs searchable? You need to decide which records to replay before the original logs expire.
 
 :::note[Scope]
-- The tests used Elasticsearch 9.5.5 and 9.6.0. The documentation was checked on December 22, 2026.
+- The tests used Elasticsearch 9.5.5 and 9.6.0. We checked the documentation on December 22, 2026, and revisited the field limit settings on December 24.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1 GB JVM heap) with a Basic license. Experiment code and results are in [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields).
 - Two local runs on Elasticsearch 9.6.0 compared index creation and write times with dynamic and explicit mappings. All tests used synthetic inputs.
 - The [self-managed subscription matrix](https://www.elastic.co/subscriptions) lists logsdb under Basic and synthetic `_source` for logsdb under Enterprise. Columnar indices are in technical preview. The exceptions for columnar indices below come from the documentation. We did not test them.
@@ -30,7 +30,7 @@ The collector got a 201 for a log yesterday, but a search by request ID finds no
 | Master | The master distributes mapping updates to all nodes. A surge in new fields can delay `put-mapping` tasks | [Mapping explosion](https://www.elastic.co/docs/troubleshoot/elasticsearch/mapping-explosion) |
 | Kibana | Data views read the field list. With many fields, Discover can slow down or rule payloads can exceed limits | Same page |
 
-You cannot remove mapped fields from an existing index. To reduce them, reindex with a new mapping, or apply a new template from the next rollover and wait for the old indices to age out of retention.
+You cannot remove an indexed field from the mapping of an existing index. To reduce the field count, reindex with a new mapping, or apply a new template from the next rollover and wait for the old indices to age out of retention.
 
 ### Measured: heap estimate by field count
 
@@ -68,7 +68,8 @@ In the [synthetic UUID test](https://github.com/Munsik/engineering-notes/blob/28
 
 After a 201, check where the document went. Match the `items` in the [bulk response](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) to inputs in submission order. Record `_index`, `_id`, `status`, `error` and `failure_store`. For items sent to the [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store), inspect `::failures` for the cause. A value of `failed` means the failure store could not save the document either. A value of `not_enabled` means redirection was off. In both cases, get the original from the sender. Version conflicts and authorization errors bypass the failure store. For regular writes, search for required values after refresh and compare the IDs with the ones you expected.
 
-- The [mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit) default `index.mapping.total_fields.ignore_dynamic_beyond_limit` to `true` in `logsdb` and `logsdb_columnar` and `false` elsewhere. Check `_settings?include_defaults=true` on the write index. When enabled, excess dynamic fields remain unmapped and their names appear in `_ignored`. In columnar modes, only the name of a field ignored this way survives. The value is lost. Check for an independent copy of the input before attempting recovery.
+- The [mapping limit settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit) default `index.mapping.total_fields.ignore_dynamic_beyond_limit` to `true` in `logsdb` and in `logsdb_columnar` indices created before 9.7. The default elsewhere is `false`. Check the creation version and effective settings with `_settings?include_defaults=true` on the write index. When enabled, excess dynamic fields remain unmapped and their names appear in `_ignored`.
+- Columnar indices created before 9.7 lose values ignored this way. Check for an independent copy of the input before attempting recovery. Starting in 9.7, enabling this option when creating a columnar index produces a warning and Elasticsearch removes the setting. You cannot enable it later either. A write that exceeds the limit fails.
 - [Logsdb](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure) stores the original source without the qualifying subscription and can use [synthetic `_source`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field) with it. Compare arrays and keys with the input before replay.
 - Allow one mapper for `@timestamp`, two for `message` and its `.keyword`, and one for the `attr` object. That leaves 996 slots, enough for 498 strings if each adds `text` and `.keyword`. Capacity depends on the template and existing mappings.
 
@@ -151,7 +152,7 @@ On a single local 9.6.0 node, each fresh index received 100 to 50,000 numeric fi
 | 1,000 | Dynamic | 48.67 / 47.53 | 103.19 / 37.98 | 34.60 / 15.57 | 151.86 / 85.51 |
 | 1,000 | Explicit | 61.05 / 91.48 | 34.61 / 24.00 | 26.94 / 14.06 | 95.66 / 115.48 |
 
-At 50,000 numeric fields, explicit mapping had the faster first write in both runs. Including creation time narrowed the gap. At 1,000 fields, the faster option by total time changed between runs. Compare first writes if you can create the index before the first log arrives. If ingestion has to wait for creation, compare the sum of the two requests. The test did not measure actual rollover time or propagation across nodes.
+At 50,000 numeric fields, explicit mapping had the faster first write in both runs. Including creation time narrowed the gap. At 1,000 fields, the faster option by total time changed between runs. Compare first writes if you can create the index before the first log arrives. If ingestion has to wait for creation, compare the sum of the two requests. The test measured neither rollover time nor propagation across nodes, so we cannot tell which option would complete a rollover faster.
 
 [Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [mapping.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/mapping.json) · [pilot-dataenv.json](https://github.com/Munsik/engineering-notes/blob/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/replay/results/pilot-dataenv.json)
 
@@ -167,7 +168,7 @@ This test rewrote an ID in a standard index. To [update a single document in a d
 
 In [a trial deployment of Elasticsearch 9.6.0](https://github.com/Munsik/engineering-notes/tree/e7320d60df96327346a7ef111ca4080bf46b5932/labs/editorial-103/source-and-retry), we wrote the same documents to two standard indices. Document a had the code `abc` and b had `abcd`. Both indices set [`ignore_above`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above) to 3 on the `keyword` field, so only `abc` matched. One index kept the full source. The other excluded `code` through [`_source.excludes` in the mapping](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field).
 
-If you [reindex](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) each into an empty index with a limit of 4, where will you still find `abc`?
+If you [reindex](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) each into an empty index that allows codes up to four characters long, where will you still find `abc`?
 
 Both runs created two documents in each destination. Copying the full source made both codes searchable. The copy from the index that excluded `code` lost even the match for `abc`. Check which document IDs each required value returns in the destination. If a value is missing, postpone the switch until you recover the original data. Serverless does not support pruning the stored source this way.
 
@@ -184,11 +185,11 @@ In [two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before raising the field limit, compare the original log with the write index’s mapping. If each request ID creates a new field, store the ID as a value in a fixed field.**
+**If each request ID creates a new field, store the ID as a value in a fixed field.** Compare the original log with the write index’s mapping. Look for paths like `stats.<request ID>.latency` and split them into `request_id` and `latency`. Test a higher limit only for a fixed set of fields and raise it only as much as needed.
 
-For example, split `stats.<request ID>.latency` into `request_id` and `latency`. Test a higher limit only for a fixed set of fields and raise it only as much as needed.
+Raising the limit does not index values ignored yesterday. In the test, after we raised the limit and wrote a new document, a search for 7 in `extra` found only `new`. The document `old` matched only after a rewrite.
 
-After the test raised the limit and wrote a new document, a search for 7 in `extra` found only `new`. The document `old` matched only after a rewrite. Skip replay if all expected IDs match. If any are missing, hold off until you can compare the original input with the latest changes.
+After refresh, search for each required value from the original input. Skip replay only if every value returns all the expected document IDs. If any required value is missing, even one element of an array, flag the affected document for recovery and pause replay until you can compare the original input with the latest changes.
 
 </aside>
 

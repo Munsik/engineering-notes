@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: 54b988ee81d68c9cc8fd12aea228c0331af9a709
+translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -36,7 +36,7 @@ Commonly quoted figures and what each one was compared with:
 | `index.codec` in the [General index settings](https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules) documentation | Up to about 28% | `best_compression` versus the `default` codec |
 
 So the same logsdb looks like a big saving against the `default` codec and a much smaller one against an index that already uses `best_compression`.
-The built-in `logs@settings` component template also sets `index.codec: best_compression` (checked with `GET _component_template/logs@settings` on local 9.5.5 and 9.6.0 nodes). For integration templates and your own templates, it depends on how they were set up, so check the actual `index.codec` of the backing indices first. If the cluster already uses `best_compression`, estimate the effect of logsdb with standard + `best_compression` as the baseline.
+The built-in `logs@settings` component template also sets `index.codec: best_compression` (checked with `GET _component_template/logs@settings` on local 9.5.5 and 9.6.0 nodes). For integration templates and your own templates, it depends on how they were set up, so check the actual `index.codec` of the backing indices first. If your standard index stores the original source with `best_compression`, use `std-bc` as the baseline in the size comparison.
 
 ## Four structures that take up space
 
@@ -91,6 +91,10 @@ For each 9.6.0 configuration, I divided primary bytes after force merge by the d
 | `longmsg` (2KB message) | 641.55 | 375.27 (41.5%) | 402.84 (37.2%) | 247.09 (61.5%) | 190.49 (70.3%) |
 
 Rounding the columns in the [summary CSV](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/results/9.6.0/summary.csv) a second time changes some values. I used `store_after_fm` and `docs` from the [raw JSONL records](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint/results) for both versions.
+
+Can you double retention within the space you use today? Assume a constant daily document count and a fixed number of bytes per document for each configuration. Divide twice the candidate’s bytes per document by your current bytes per document. To stay within the same primary storage budget, you need to save at least 50% per document.
+
+Using the unrounded figures from the second `base` run, keeping twice as much history in `logsdb` would take 70.4% of the space used by `std` or 110.5% of the space used by `std-bc`. If you already use `std-bc`, allow about 10.5% more space in this example. The experiment did not measure a longer retention period. Budget separately for replicas and temporary space during merges.
 
 - **Start with the codec you use.** On `base`, switching from `std-bc` to logsdb saved 44.8% and switching to columnar saved 69.6%. The baseline in both comparisons was about 213.43 bytes per document, compared with 334.79 for `std`.
 - With 50 hosts in `base` and 50,000 in `hicard`, logsdb saved 64.8% and 59.1%, respectively. The corresponding savings for `std-syn` were 54.2% and 53.8%. More distinct hosts could reduce the benefit of sorting, but this comparison cannot isolate that effect.
@@ -309,11 +313,13 @@ Suppose a vacant first slot means no one is assigned. In [two tests on self-mana
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold the switch if a change in array order breaks a downstream application.** Keep stored `_source` even if the new configuration saves space.
+**If a change in array order or key structure breaks an application, put the switch to LogsDB on hold even if it saves space.** In the `logsdb` search result, the DNS answers kept their order. A top-level lookup for `"service.name"` would miss the value inside the `service` object.
 
-Index the same logs under your current and proposed settings. For each, record the effective codec and `_source` mode, bytes per document and application output. Reconsider the migration only when outputs match, even for applications that rely on array order or key structure.
+Index the same logs under your current and proposed settings. Record and compare each application’s output, such as the route it selects or the value it reads. If the results differ, keep stored `_source`. Reconsider the switch only when every application returns the expected results under both configurations.
 
-If you already store the original with `best_compression`, don’t budget for a 64.8% reduction. In the second `base` run on a 9.6.0 trial license, switching to `logsdb` reduced bytes per document by 64.8% from the default compression baseline and 44.8% from the `best_compression` baseline. For your budget, measure savings against your current settings.
+If you already store the original source with `best_compression`, don’t budget for a 64.8% reduction. In the second `base` run on a 9.6.0 trial license, `logsdb` used 117.90 bytes per document. That was 64.8% less than the default codec (334.79 bytes) and 44.8% less than `best_compression` (213.43 bytes).
+
+Before setting your budget, record the effective `index.codec` and `_source` mode for both configurations. Measure bytes per document under the same merge conditions. Use the current configuration’s bytes per document as the denominator when calculating savings. At a constant daily document count and fixed bytes per document for each configuration, saving 44.8% falls short of the 50% needed to double retention in the same primary storage space.
 
 </aside>
 

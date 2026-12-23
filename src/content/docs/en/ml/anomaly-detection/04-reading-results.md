@@ -1,7 +1,7 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: fa6ea8a949da84246240c3ec049fcd88f856c24c
+translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -84,20 +84,27 @@ In a [record](https://www.elastic.co/docs/api/elasticsearch/operation/operation-
 
 Check whether the [rule](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) evaluated a bucket, record or influencer. Match the job ID and bucket start. For a record, also match the detector index and entity where applicable. If the rule included interim results, an anomaly can disappear once the bucket closes.
 
-The bucket start can differ from the time the rule ran. Without the threshold and score at evaluation time, the initial score alone cannot reconstruct the decision.
+The bucket start can differ from the time the rule ran. Compare the score the rule evaluated with the threshold in effect at the time. If either is missing, record the threshold check as unknown. Neither the initial nor the current score can fill in for a missing evaluation score.
 
-Even if the score cleared the threshold, check the filter that was in effect. Suppose a job partitions records by response code and the rule filters for `partition_field_value: "404"`. A 500 response falls outside that filter even if it scores higher. Kibana Classic Alerting supports these KQL filters for record and influencer rules.
+Even if the score met the threshold, check the filter that was in effect. Suppose a job partitions records by response code and the rule filters for `partition_field_value: "404"`. A 500 response falls outside that filter even if it scores higher. Kibana Classic Alerting supports these KQL filters for record and influencer rules.
 
-In a [separate synthetic example](https://github.com/Munsik/engineering-notes/tree/d0e4e16af9b91b70e506a4bf4f7f6635423d29db/labs/editorial-103/membership-and-score), every case started at 91 and ended at 85. An evaluation score of 90 met the cutoff of 90, while 89 fell short. A missing evaluation score left the decision unknown. Two ES|QL queries against the same inputs on separate Elasticsearch 9.6.0 nodes gave the same results. We queried stored values without running an alert rule.
+In a [separate synthetic example](https://github.com/Munsik/engineering-notes/tree/d0e4e16af9b91b70e506a4bf4f7f6635423d29db/labs/editorial-103/membership-and-score), every case started at 91 and ended at 85. We chose 90 for comparison. An evaluation score of 90 met that cutoff, while 89 fell short. A missing evaluation score left the decision unknown. Two ES|QL queries against the same inputs on separate Elasticsearch 9.6.0 nodes gave the same results. We queried stored values without running an alert rule.
 
 **Recounting the same 12 records**
 
 The counts come from [two archived ECH 9.6.0 runs](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/repeat-96/ech-ml.json) with 4,032 synthetic latency values including a [15-minute spike](../02-bucket-span-and-data/). The [job](https://github.com/Munsik/engineering-notes/blob/7b2adcb9a6f998980b738313f8a55545158ee3b6/labs/repeat-96/console.py) used `high_mean` on `latency_ms` in five-minute buckets. The comparison uses finalized results in chronological order for December 16, 2026, from 18:00 UTC up to but excluding 19:00.
 At 18:00, 18:05 and 18:10 the observed values were 200, 207 and 203 ms. In both runs all three scores started at 90.65 and ended at 94.89, 94.89 and 85.03. Two went up. Scores are shown to two decimal places.
 
-Using unrounded scores, 3 of 12 records initially scored at least 90 and 2 of 12 still did at the end. At a cutoff of 75 the count stayed at 3 of 12. Counts differed by zero between runs.
+The default threshold for an anomaly detection rule is 75. We also counted records at or above 90 for comparison. In each run, 3 of 12 records scored at least 75 initially and the same number did at job close. At 90, the count fell from 3 of 12 to 2 of 12. We compared unrounded scores.
 
-At 18:10 UTC, the observed latency was 203 ms against a typical value of about 56.29 ms. Whether the on-call engineer received a notification for that interval is unknown. At handoff, check the rule execution history, outbound notification logs and receiving system separately. Leave delivery unconfirmed if you lack evidence of receipt. [Key takeaway](#key-takeaway)
+At a cutoff of 92, the count went up instead. In both runs, none of the 12 records initially scored 92 or higher. At job close, two did, at 18:00 and 18:05 UTC. These three comparisons count matching records. They can’t tell you how many alerts fired.
+
+The 18:10 UTC record dropped below 90. The observed latency was 203 ms against a typical value of about 56.29 ms. What goes in the handoff for that interval?
+
+- **Defer reclassification.** The score the rule evaluated and the threshold in effect are unknown. Look for the rule execution record. Check request logs and incident reports for the same interval to establish the cause of the delay and its impact on users.
+- **Notification receipt unknown.** Compare the outbound notification log with records from the receiving system. If you lack evidence of receipt, leave the case out of the delivery failure count.
+
+[Key takeaway](#key-takeaway)
 
 If the same cause recurs and you can rule out an impact, [review possible exceptions](../05-noise-and-exceptions/).
 
@@ -168,11 +175,13 @@ In the [lab](../08-hands-on-lab/), this query groups current scores for finalize
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold off on classifying the alert as a false positive if the record of the rule run is missing.** A lower score alone cannot tell you whether the alert was a false positive.
+**Don’t mark an alert as a false positive just because its score later fell.** Defer reclassification if either the score the rule evaluated or the threshold in effect is unknown.
 
-In the synthetic data, the 18:10 UTC record scored 90.65 initially and 85.03 when the job closed. Only the first score cleared the example cutoff of 90. Both exceeded the default of 75. The score at evaluation time and delivery to the on-call engineer are both unknown.
+The synthetic record for 18:10 UTC scored 90.65 initially and 85.03 at job close. Both scores met the default threshold of 75 for anomaly detection rules. Only the initial score met the example cutoff of 90. The score at evaluation time is unknown.
 
 Match the job ID, bucket start and result type. Compare the score the rule saw with the threshold in effect at the time. Include the actual and typical values in your handoff. Revisit the classification when request logs and incident records for that interval establish the cause and impact.
+
+Whether the on-call engineer received a notification in this example is unknown. An outbound log alone cannot confirm receipt. If evidence from the receiving side is missing, leave receipt unknown and exclude the case from the count of delivery failures.
 
 </aside>
 

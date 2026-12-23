@@ -1,7 +1,7 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: 6bfdccff6db29286f7a042000c52803c4e3a2a60
+translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -432,9 +432,13 @@ For a [data stream](https://www.elastic.co/docs/manage-data/data-store/data-stre
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Reconcile the sender manifest with stored sequences before stopping the next collector.**
+**Before stopping the next collector, check the stored records against the sender’s list for missing and duplicate sequence numbers.**
 
-All 4,000 sequences arrived in the second stop test, but 130 appeared twice. Ten later graceful stops produced no duplicates. That one run cannot establish a normal duplicate rate. Once the queue drains, the operator should count missing sequences and extra copies separately. Find a replay source for missing events and check acknowledgment times and document IDs for repeats. Postpone the next stop if the sender manifest is unavailable or a discrepancy remains unexplained.
+In the second stop test at 500 events per second, all 4,000 sequence numbers reached storage, but 130 appeared twice. Ten subsequent graceful stops produced no duplicates. Even if you combine the results, these tests cannot establish the normal duplicate rate in production.
+
+Once the backlog clears and the last writes are searchable, count missing sequence numbers and extra copies separately for the same interval. If sources or runs reuse numbers, reconcile each source and run separately. Recover missing events from the originals and verify them again. Investigate duplicates using acknowledgment times for each path and document IDs.
+
+Postpone the next stop if you lack the sender’s list, any events are still missing, or you can’t explain a discrepancy.
 
 </aside>
 

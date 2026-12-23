@@ -1,13 +1,13 @@
 ---
 title: "Speeding up ES|QL searches with Lucene pushdown"
 description: "Equivalent filters can leave different amounts of work for ES|QL. Check which predicates run in Lucene, then compare execution times on the same data."
-translatedFrom: 85f15f5bb1579ef1e156bcd4b1f49ac6927b3682
+translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
 sidebar:
   label: 03. ES|QL
   order: 3
 ---
 
-A service filter makes an ES|QL search for `payment` faster. Would you deploy it if the search also needs to find mentions of `payment` in messages from other services?
+An ES|QL query searched for `payment` in a column combining the message and the service name. In a test, the query ran faster when we first restricted it to logs from the `payment` service. Would you deploy the change if you also need to find `payment failed` in logs from `cart`?
 
 :::note[Correction · December 21, 2026]
 Equal counts can hide different matches. The revised comparisons account for empty inputs and explain what the parser timings, scores and top ten results actually show.
@@ -129,7 +129,12 @@ Suppose a `cart` message says `payment failed`. Row 4 finds it, but row 7 misses
 | B | cart | payment failed |
 | C | payment | payment failed |
 
-`WHERE MATCH(message, "payment")` finds B and C. Switching to `WHERE service.name == "payment"` gives you A and C. Both return two matches. If you **add** the service filter to the message search, expect only C. If you’re investigating payment failures in the messages, the service filter drops B and picks up an unrelated request, A.
+In both runs, `WHERE MATCH(message, "payment")` found B and C. **Replacing** it with `WHERE service.name == "payment"` returned A and C. The count stayed at two. A routine request (A) replaced the failure logged by `cart` (B).
+
+What if you **add** the service filter instead? Here’s what to expect on the same three documents. The experiment did not run these two combinations.
+
+- **Search the message alone.** Of the two matches, B and C, only C survives the service filter.
+- **Search the combined column in row 4 of the timing table.** All three documents match because A contains `payment` in the service name. Adding the filter as in row 7 leaves A and C.
 
 When you [search multiple indices](https://www.elastic.co/docs/reference/query-languages/esql/commands/from), even matching IDs can hide a change in results. We indexed two documents on one cluster with default routing, mapping `message` as `text` and `service.name` as `keyword`. Both have `_id` set to `42`.
 
@@ -195,7 +200,7 @@ In [experiment A](https://github.com/Munsik/engineering-notes/blob/main/labs/sea
 
 ## Lucene pushdown
 
-With [Lucene pushdown](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance#filter-early-with-where), Lucene applies supported `WHERE` predicates during search, reducing the rows passed to later operators.
+With [Lucene pushdown](https://www.elastic.co/docs/reference/query-languages/esql/esql-query-performance#filter-early-with-where), Lucene applies supported `WHERE` predicates during search, reducing the rows passed to later operators. Pushdown changes where an existing condition runs. Row 7 of the timing table adds a new condition that narrows the scope of the search.
 
 Compare plans with `profile: true`. Even when `LuceneSourceOperator` appears, a separate `FilterOperator` can still evaluate some conditions after reading rows.
 
@@ -311,7 +316,9 @@ If the 15-minute window closes at 10:15, include 10:00 and leave 10:15 for the n
 
 In [two runs with synthetic logs](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results) on Elasticsearch 9.6.0 Trial, we fixed the window at 00:00 UTC up to but excluding 00:15 and counted all rows together. The one INFO row failed to index, leaving one error in one row. After we restored the INFO row, a lower bound alone counted three errors in four rows, including errors at 00:15:00 and 00:15:01. The exclusive upper bound gave one error in two rows.
 
-This percentage divides ERROR rows by all log rows for each service over the last 15 minutes. One request can produce several rows. Check both counts for services with high percentages before inferring a request failure rate.
+For each service, the query reports the percentage of log rows marked `ERROR` in the last 15 minutes. Suppose the two rows in the window after recovery came from the same service. Applying the filter only to the `errors` count gives 1/2. Moving that filter before `STATS` also removes the INFO row from the denominator, giving 1/1.
+
+The two rows could belong to one request or two. To calculate the request failure rate, determine the final outcome for each request ID and divide the number of failed requests by the total number of requests.
 
 ```console
 POST _query?format=txt
@@ -368,7 +375,9 @@ FROM lab-logs
 
 ### Extracting a value from the message and computing percentiles
 
-Filter with `MATCH` before parsing. [PERCENTILE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/percentile) gives the 50th and 95th percentiles of parsed durations in milliseconds by HTTP method. A rising p95 warrants a look at slow paths. These percentiles are estimates. Compare all rows in each group (`n`) with rows that yielded a numeric duration (`parsed`). If only slow requests switch to a format the parser misses, p95 can fall. When the counts differ, inspect the original messages for the missing durations first.
+Filter with `MATCH` before parsing. [PERCENTILE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/aggregation-functions/percentile) gives the 50th and 95th percentiles of parsed durations in milliseconds by HTTP method. A rising p95 warrants a look at slow paths. These percentiles are estimates.
+
+In each group, `n` counts rows that passed `MATCH`. Compare it with the number that yielded a numeric duration (`parsed`). If only slow requests switch to a format the parser misses, p95 can fall. When the counts differ, inspect the original messages for the missing durations first. Even if the counts agree, check the messages before filtering. A log that no longer contains `completed` can disappear from both counts.
 
 ```sql
 FROM lab-logs
@@ -430,9 +439,9 @@ An unmatched service keeps its row with `null` in `team` and `oncall`. Check for
 
 **If you need payment failures logged by other services, skip the service prefilter.**
 
-Searching messages for `payment` finds failure B from `cart` and failure C from `payment`. Adding the service filter leaves only C. Replacing the message condition with the service filter swaps B for a routine request, A. The count stays at two. Moving `LIMIT 5` before an aggregation can also leave you with one row while counting just 5 of 10,003 documents.
+In both runs of the three-document test, searching messages for `payment` found failure B from `cart` and failure C from `payment`. Replacing the message condition with a service filter swapped B for a routine request, A. The count stayed at two. If you want every log from the payment service, A and C are correct. If the message must also mention `payment`, use both conditions and expect only C.
 
-First list the documents you must include and exclude. Freeze the input and time window. On a single cluster with default routing, compare counts per `(_index, _id)` before aggregating. Hold the change if counts per document, returned rows or aggregates differ. Compare execution plans and timings across runs only when both results are complete and match the expected list.
+First list the logs you must include, such as `payment failed` from `cart`, and the ones to exclude. Freeze the input and time window. On a single cluster with default routing, compare counts per `(_index, _id)` before aggregating. Stop if either response is partial or either list of documents reaches the row limit. Compare plans and timings across runs only when both results match the expected list and agree on output rows and aggregates.
 
 </aside>
 

@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
 description: "The top manual may contain an access limit that the prompt omits. Score Elasticsearch rankings with six metrics and check which facts reach the model."
-translatedFrom: 1af1f5fc717cd353f7df8630a28c8ad98a14e361
+translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
@@ -13,7 +13,7 @@ In [note 07](../07-context-assembly/), the top three results all came from the p
 
 A reader could open the first result and read the whole manual. In the top-three test, the model received sections on errors, connection instructions and file exports. The default duration was in a fourth section, on requesting access.
 
-[Note 10](../10-rag-evaluation/) looked at how to grade an answer. When an answer leaves out a fact, I first ask **whether the model ever saw it**.
+[Note 10](../10-rag-evaluation/) looked at how to grade an answer. When an answer omits a number, I open the request that produced it and **check the text sent to the model for the number and the conditions that apply to it**.
 
 In retrieval-augmented generation (RAG), a model draws on retrieved material to answer a question. The **context layer** finds sources the user can access, ranks the results and selects the passages to include in the model input.
 
@@ -54,7 +54,7 @@ Cover the fourth row. The DBGate section is the only relevant result left.
 | How many of the three slots were useful? | Precision@3 | One hit ÷ three slots = **0.333** |
 | How many of the two required sections did we find? | Recall@3 | One hit ÷ two relevant sections = **0.500** |
 
-Precision divides by **available slots**. Recall divides by **all the sections we needed**. Uncover the fourth row and precision becomes 2/4 while recall reaches 2/2. We found both sections, yet half the results still contribute nothing to this answer.
+In this exercise, precision divides by **all available slots**, including empty ones. Recall divides by **all the sections we needed**. Uncover the fourth row and precision becomes 2/4 while recall reaches 2/2. We found both sections, yet half the results still contribute nothing to this answer.
 
 ### How position changes the score
 
@@ -93,6 +93,8 @@ Select **Measured · RRF** in the [exercise](../../../labs/context-metrics/?lang
 | Keep K=4, send 4 | 1.000 | 0.571 | DBGate and the four-hour default |
 
 In the second row, recall and nDCG rise while the simulated input stays the same. Only the third row adds the duration. **When an answer omits a fact, compare the search results with the text sent to the model.**
+
+Return to Measured · RRF with K and the input limit both set to 3. If you move the fourth section up one place, which instruction drops out? Both sections have a grade of 1, so Recall@3 stays at 0.500 and nDCG@3 at 0.307. The simulated input now includes the four-hour default but omits DBGate. If the user needs both facts, record which sentence is missing alongside the scores.
 
 Practice mode assigns grade 3 to the duration and grade 2 to the access method. Put them first and second, then swap them. Recall stays the same. nDCG is higher with the grade 3 section first. The published averages exclude practice scores.
 
@@ -209,14 +211,14 @@ List the required facts for each question, one per line. Identify a sentence tha
 | Access through DBGate | Connection instructions in #1 | Present | Present |
 | Four hours by default | Default duration in #2 | Missing | Present |
 
-Sending four whole sections instead of three raises coverage from one of two facts to both. If retrieval returned four but only three made the prompt, trace the step that dropped #2. A section ID can survive even when the sentence at the end gets cut off.
+Sending four whole sections instead of three raises coverage from one of two facts to both. If retrieval returned four but only three made the prompt, trace the step that dropped #2. For example, the first sentence of #2 lists the fields on the application form. If a length limit cuts the text there, the section ID survives but the second sentence giving the default duration is lost.
 
 For a live system, I suggest tracking two measures together. The 28/30 above counts questions whose required phrases appeared in the source text. Both measures below require checking how well the text actually sent to the model supports each fact.
 
 - **Fraction of required facts covered** divides the number supported by the model input by the number required for that question. Count a repeated fact once. Accept either of two equivalent sources. When a rule and its exception are both necessary, require both.
 - **Fraction of questions with all facts present** counts complete inputs among answerable questions. With three sections, the DB example covers 50% of the facts, but the one question still lacks a fact (0/1 complete). With four sections, coverage reaches 100% and the question has both facts (1/1 complete).
 
-Low average coverage points to recurring missing facts and their source passages. High coverage with few complete questions calls for a check of missing conditions or exceptions across questions. If both scores are high and answers are still wrong, inspect generation and citations first.
+Low average coverage points to recurring missing facts and their source passages. High coverage with few complete questions calls for a check of missing conditions or exceptions across questions. Even when both averages are high, check the input for each wrong answer. Investigate generation and citations once you confirm that all the necessary evidence reached the model for that request.
 
 Use the same permissions and effective date for every run. Showing #2 to someone who cannot read it is a permission violation. Count exposures separately and block release on any occurrence. For questions without an answer in the authorized corpus, track unsupported answers and appropriate abstentions. Also count abstentions on answerable questions separately.
 
@@ -280,6 +282,8 @@ GET products/_rank_eval
 
 The 3 in [`name^3`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-multi-match-query) boosts matches in the product name. A `rating` of 3 records a reviewer’s judgment for this query. You set those numbers independently.
 
+In the exercise, changing the cutoff only rescored a saved list. In this request, the metric’s `k` also replaces the search `size` and limits how many documents Elasticsearch retrieves per query. In the exercise, you choose separately how many of the first K sections to send.
+
 Read nDCG@5 from `details.commute.metric_score`. The fields in `metric_details` vary by metric. The three metrics below use `relevant_rating_threshold: 2`, so only grades 2 and 3 count as relevant. With nDCG, a grade 1 product also earns some credit. Replace the value of `metric` with one of the following objects at a time.
 
 | Goal | Value of metric |
@@ -302,15 +306,17 @@ In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Inspect the passages sent to the model for the actual request before changing the ranking.**
+**When an answer omits a required fact, open the record for that request and check the exact text sent to the model first.**
 
-The production database manual can rank first even when the answer omits the four-hour approval window. In the exercise, the section with that limit ranked fourth. Scoring four sections and sending three leaves the model without that sentence.
+In the exercise, the connection instructions ranked third and the default access duration ranked fourth. Scoring four sections gives Recall@4 of 1. The first three sections tell the model to use DBGate but omit the four-hour default.
 
-As the search engineer, compare the passages in the request log with the token budget. If the sentence was cut off, adjust the input budget and repeat the same question. If the section never made the candidate list, investigate retrieval. If the model received the sentence but left the duration out of its answer, check generation and citations.
+If all you have is a section ID, leave the cause open. The ID cannot tell you whether the sentence reached the model. If the input lacks the evidence, compare the candidates, final ranking and text after truncation for that same request. Check generation and citations only once you confirm the evidence reached the model.
 
 </aside>
 
-If the answer omits “four hours,” trace the sentence until you find where it disappeared.
+If you cannot verify the text sent at the time, leave the cause open. Replaying the request in a restricted environment with the same permissions and corpus version shows only what the replay sent.
+
+Use this diagram to trace the missing duration when the system sends just the top three sections in order.
 
 ```mermaid
 flowchart TD

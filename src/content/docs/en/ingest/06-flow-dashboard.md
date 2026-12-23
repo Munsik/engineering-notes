@@ -1,13 +1,13 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: ad293cb5814910c46694d56388f2b6a8cd858478
+translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
 sidebar:
   label: 06. Flow dashboard
   order: 6
 ---
 
-Collector input and Elasticsearch indexing throughput have both dropped. Before deciding whether to add collectors, check how many events the source successfully sent during the same interval. If the count also fell, check the source’s job schedule. If it held steady, inspect the collector’s receive counts and queue. Even if the silence table is empty, check the last arrival time for each registered source.
+Collector input and Elasticsearch indexing throughput have both dropped. Should you add collectors? A quieter source can make both numbers fall. First, check the sender’s log for the number of successful sends over the same interval. The first panel doesn’t show that count.
 
 :::note[Correction, December 21, 2026]
 We withdrew the UDP loss estimate and the claim about where events went missing in the screenshot. We could not verify the original send and receive records. The trials below used separate data.
@@ -62,7 +62,7 @@ The `[Metrics Logstash] Pipelines Overview` dashboard shows a rise in Worker Uti
 
 ## Building your own flow dashboard
 
-Isolate one source and route, then find where the three lines in the first panel diverge. Open the sender log separately. When routes are combined, a rise at one source can hide a drop at another.
+Look for the first point where the three lines in P1 diverge. The sample queries combine traffic from multiple sources, so a rise at one source can hide a drop at another. Check whether you can isolate the same source and route at each stage. If several sources share an output counter, its total cannot tell you how many events are missing from any one source.
 
 The ES|QL panels in this example do not depend on data view IDs. [After moving the dashboard](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code), check the index names, field types and read permissions in the target environment.
 
@@ -91,7 +91,7 @@ Two things to know before writing these queries (checked in the lab):
 - On Agent 9.5.3, self-monitoring metrics (`beat.stats.*`) went to `metrics-elastic_agent.elastic_agent-*` per `component.id`, and `metrics-elastic_agent.filebeat-*` was never created. I take this to be because from 9.2, self-monitoring runs as a Beat receiver in the OpenTelemetry Collector built into Agent ([Elastic Agent as an OpenTelemetry Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)). If Agents older than 9.2 are mixed in, specify both data streams.
 - The time series data streams (TSDS) store `acked` as a counter. Use `TS` with [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase) to estimate the increase over a window. If samples are missing around a restart, check the count against the event ledger.
 
-Ingest delay distribution:
+P2 groups delays by event time (`@timestamp`). A late document contributes to the storage line in P1 at ingest time (`event.ingested`) and to P2 at its original event time. Events that have yet to arrive are absent from the delay calculation. Even with a low p95, check P7 for gaps in arrivals.
 
 ```sql
 FROM logs-*
@@ -114,7 +114,7 @@ FROM logs-*
 | SORT silent_min DESC
 ```
 
-Agent output throughput. Counts the events acknowledged by the output every 5 minutes.
+This query estimates how many events the Agent’s output destination acknowledged in each five-minute interval. When that destination is Logstash, an ACK confirms receipt by Logstash. Check Elasticsearch separately to verify storage.
 
 ```sql
 TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
@@ -155,7 +155,7 @@ FROM metrics-logstash.pipeline-*
 
 The lines for Agent acknowledgments, Logstash input and Elasticsearch writes nearly overlap. This view cannot tell you which events went missing before they reached the Agent. Check the [UDP receiver records](../04-syslog-udp/#what-the-lab-showed), then [compare successful sends with stored IDs](../05-count-reconciliation/) for the same interval.
 
-Agent output warning signs. When things are normal, all three values are close to 0.
+The next query flags increases in duplicates, excessive requests or dropped events at the Agent output. The guidance below applies when the Agent writes directly to Elasticsearch. If you route events through Logstash, check the Logstash output for Elasticsearch write responses.
 
 ```sql
 TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
@@ -175,7 +175,7 @@ We ran this query on the synthetic 9.6.0 data below. The fields were checked aga
 
 - When `duplicates` rises, trace repeated document IDs. Both retries and source replay can produce them. Compare output latency with retry records and the sender’s ledger for the same window before attributing a cause.
 - If `toomany` rises, look for HTTP 429 responses in the same interval. Check the [rejection reason](https://www.elastic.co/docs/troubleshoot/elasticsearch/rejected-requests), write queue and indexing pressure before adding capacity.
-- `dropped` is the number of documents Elasticsearch rejected and Agent dropped. Mapping conflicts on data streams without a failure store end up here ([02](../02-where-to-parse/#where-failed-documents-go)). Beats also counts documents sent to the failure store as `output.events.failure_store`, but package 2.9.6 has no definition for this field. Count failure store documents with the `::failures` query in the panel definitions.
+- `dropped` counts events the Agent gave up sending after a permanent error. One example is a mapping conflict when writing directly to a data stream without a failure store ([02](../02-where-to-parse/#where-failed-documents-go)). Beats also counts documents sent to the failure store as `output.events.failure_store`, but package 2.9.6 has no definition for this field. Count failure store documents with the `::failures` query in the panel definitions.
 
 ## Alerting on gaps
 
@@ -183,7 +183,9 @@ We [ran P7 twice with identical synthetic input](https://github.com/Munsik/engin
 
 What if one host sends two datasets? In a [separate test](https://github.com/Munsik/engineering-notes/tree/b7b9c79ae4aa55d10c129bb453689c947e81e0a3/labs/editorial-103/window-and-forecast), host h had its last receipt for dataset a 15 minutes ago and b one minute ago. Grouping by host alone returned no rows. Grouping by host and dataset flagged a. Adding a receipt for a one minute before the observation time cleared the table in both runs. You still need the sender’s IDs to check for gaps in between.
 
-The dashboard JSON defaults to six hours. When checking P7’s one-day condition, verify that the [dashboard and panel time ranges](https://www.elastic.co/docs/explore-analyze/dashboards/using) include the relevant documents. Match your inventory by `data_stream.dataset` and `host.name` against last arrivals **before applying the 15-minute filter**. The filtered table also omits healthy sources that just reported.
+The dashboard JSON defaults to six hours. When checking P7’s one-day condition, verify that the [dashboard and panel time ranges](https://www.elastic.co/docs/explore-analyze/dashboards/using) include the relevant documents. Match your inventory by `data_stream.dataset` and `host.name` against last arrivals **before applying the 15-minute filter**. The filtered table also omits sources that just reported.
+
+Suppose branches A and B use the same hostname and dataset. A last reported 15 minutes ago and B one minute ago. Group them together and the latest arrival is only a minute old, so the table is empty. Add the branch ID shared by the logs and inventory to the grouping fields and A appears. If the records cannot distinguish the branches, leave the affected branch unknown.
 
 | Alert | Condition | How to build it |
 | --- | --- | --- |
@@ -197,7 +199,7 @@ The dashboard JSON defaults to six hours. When checking P7’s one-day condition
 
 [Built-in Agent alerts](https://www.elastic.co/docs/reference/fleet/alert-templates) require an eligible subscription or trial license before installation or upgrade. The three rules above are created automatically and disabled by default. Check that they appear in Kibana before enabling them.
 
-For "source stopped sending" alerts, the normal interval differs per source. If a firewall that logs every few seconds and a batch log that arrives a few times a day share the same threshold, you either get too many alerts or miss real gaps. Set a separate threshold per dataset.
+For alerts on missing arrivals, the normal interval differs per source. If a firewall that logs every few seconds and a batch log that arrives a few times a day share the same threshold, you either get too many alerts or miss real gaps. Set a separate threshold per dataset.
 
 For example, if the firewall’s last arrival is unknown at 10:00, hold off on signing off. Record the source, unresolved interval, owner and next check, say 10:15. The owner should recheck IDs for the original send window and separate late arrivals from IDs still missing.
 
@@ -259,11 +261,11 @@ In [two synthetic scenarios](https://github.com/Munsik/engineering-notes/tree/6d
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**When collector input and throughput both fall, check sender volume first.** You need that count before deciding whether to add collectors.
+**When collector input and Elasticsearch indexing throughput both fall, check the source’s successful send count for the same interval before adding collectors.** Both numbers can fall simply because the source sent fewer events.
 
-If the source logged fewer successful sends during the same interval, check its job schedule. If sends held steady but the collector received fewer events, inspect the delivery path. If the receive count held steady but the collector’s queue grew, check its output.
+If sends fell too, check the source’s job schedule. If sends held steady but the collector received fewer events, inspect the delivery path and collector input. If the receive count held steady while the queue kept filling, check how fast the output destination was processing events.
 
-Both trials showed 100% ACK coverage for received events, yet only 60.19% and 78.22% of successfully sent IDs reached storage. Compare the IDs of events sent successfully during the interval with the IDs in storage. For each registered source, record the last arrival time, unresolved events and next check.
+In two high-load trials with one Logstash node stopped, ACKs covered 100% of received events, yet storage held only 60.19% and 78.22% of the IDs sent successfully. Even if the silence table is empty, check the last arrival for each registered source and match IDs from the original send window against stored IDs. Without sender records, leave completeness unverified. Name an owner and set a time to check again. At that point, separate IDs that arrived late from those still missing.
 
 </aside>
 
@@ -272,7 +274,7 @@ Both trials showed 100% ACK coverage for received events, yet only 60.19% and 78
 | The whole ingest path on one screen | Build your own flow dashboard from ES\|QL panels |
 | Logstash metrics | The Logstash integration (collected by Agent). Use the Stack Monitoring approach only if you really need the Stack Monitoring UI |
 | Checking and fixing failed documents | The Streams Data quality tab (9.2 and later) |
-| Knowing about gaps right away | A "source stopped sending" rule + the Agent built-in rules |
+| Investigating gaps | Check arrival rules tuned to each source’s schedule and built-in Agent rules, then compare arrivals with the source inventory |
 
 ## References
 

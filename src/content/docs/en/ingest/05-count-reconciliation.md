@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: e54b3265b713d4d204f84c9d9ba6cc62713b1e06
+translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -116,7 +116,9 @@ FROM logs-lab.syslog-*
 
 The counts agreed in [both recorded runs](https://github.com/Munsik/engineering-notes/blob/main/labs/repeat-96/ech-sequence.json). `received` counts distinct in-range IDs. Three copies of ID 4 give one repeated ID (`duplicated`) and two extra copies (`extra`). With both endpoints missing, eight distinct IDs out of ten sent give **80%** coverage. Exclude out-of-range IDs such as 11 from the numerator and investigate them separately.
 
-The synthetic input already contained the gaps and duplicates. These results cannot tell you how many events the network lost or where. In production, check the send records for 1 and 10 and look for retries of 4. [Key takeaway](#key-takeaway)
+Compare the test that omitted IDs 1 and 10 with the one that omitted 5 and 9. Both show two missing IDs and two extra copies when you use the sender’s range. Those counts alone can’t identify the missing IDs. We built the gaps and duplicates into the inputs, so neither test measures network loss or locates it.
+
+Set the filters to match your source, run and sender range. Run the query above through the first `STATS` to see the stored count for each sequence number. A partial response or a truncated list of rows can hide IDs. Compare the complete results with each successful send for the same source and run. At the cutoff, look up any missing IDs again. Check the retry history for IDs with multiple copies. [Key takeaway](#key-takeaway)
 
 ### On the ingest path
 
@@ -164,7 +166,9 @@ This synthetic example pairs the same stored IDs with two possible sender logs. 
 | 2 | 1, 3, 4, 5 | 4 |
 | 4 | 1, 2, 3, 5 | 2 |
 
-Both cases account for three of four successful sends. Check storage again for ID 4 in the first case and ID 2 in the second. The records leave the cause of the extra copy of ID 5 unknown. Keep the failed send on the sender’s recovery list. At the deadline, check storage again for the missing successful send. If it’s still missing, consult the source and replay history before deciding what to replay. Without a list of successful sends, you can’t tell which ID belongs on which list. [Key takeaway](#key-takeaway)
+Both cases account for three of four successful sends. Check storage again for ID 4 in the first case and ID 2 in the second. The records leave the cause of the extra copy of ID 5 unknown. Keep the failed send on the sender’s recovery list. At the deadline, check storage again for the missing successful send. If it’s still missing, consult the source and replay history before deciding what to replay. Without a list of successful sends, you can’t tell which ID belongs on which list.
+
+What if even the distinct counts match? Keep the successful sends from the first row, `1, 3, 4, 5`, and change only the stored list to `1, 2, 3, 5`. Each list has four distinct IDs, but only three match. Coverage is 3/4 (75%) of successful sends. Look up ID 4 again and investigate where ID 2 came from. If ID 4 arrives late, all four successful sends are accounted for. ID 2 still needs investigation. [Key takeaway](#key-takeaway)
 
 ### Receipt and simulated storage
 
@@ -350,11 +354,13 @@ In a [separate 9.6.0 trial test](https://github.com/Munsik/engineering-notes/tre
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Check each sequence number for gaps and duplicates even when the send and storage counts match.**
+**Even when the sent and stored counts match, check for gaps and duplicates by sequence number.**
 
-In the synthetic example, 10 stored documents had only 8 distinct sequence numbers. Three copies of ID 4 hid the gaps at IDs 1 and 10.
+The synthetic test stored 10 documents with only 8 distinct IDs. Two extra copies of one event masked two missing events.
 
-At the cutoff, the ingest operator should count the stored copies of each ID on the sender’s list of successful sends for that source and run. Without that list, defer reporting coverage and choosing IDs to replay. After replay, verify that every listed ID is present and record how you handled duplicates.
+If each event should produce one document, check the stored count for each successful send at the cutoff. Match IDs within the same source and run. Zero copies mean the event may be missing. Two or more mean duplicates. If the list of successful sends or the query results are incomplete, defer both the coverage report and the replay decision.
+
+For any apparent gap, check the original message and replay history before deciding whether to resend it. After replay, verify that every ID on the list is present and record how you handled the extra copies.
 
 </aside>
 
