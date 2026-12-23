@@ -10,7 +10,7 @@ sidebar:
   order: 4
 ---
 
-한국어 검색 설정을 바꾼 뒤에도 ‘폰’으로 찾은 상품 수는 그대로입니다. 그런데 ‘휴대폰케이스’로 구문 검색을 하니 한 건도 나오지 않습니다. 검색 별칭을 새 index로 옮겨도 될까요? 한국어 분석기 Nori가 상품명과 검색어를 어떻게 나눴는지, 어느 index에서 그 상품을 찾았는지 확인하세요.
+상품명은 그대로 두고 검색어를 나누는 방식만 바꿨습니다. ‘폰’으로 찾은 상품 수는 같은데 ‘휴대폰케이스’ 구문 검색은 한 건도 나오지 않습니다. 한국어 분석기 Nori가 상품명과 검색어를 각각 어떤 단어로 나누고 어디에 배치했는지 확인하세요. 상품명까지 다시 색인한다면 검색 별칭을 옮기기 전에 새 index에서 구문별로 기대한 상품이 나오는지 대조하세요.
 
 :::note[기준]
 - 기본 실험은 Elasticsearch 9.5.x와 analysis-nori 기준입니다. 2026년 12월 21일에 분석기와 사전 배포 조건을 다시 확인했습니다. 자체 구축에서는 [플러그인](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori)을 모든 노드에 설치하고 각 노드를 재시작합니다.
@@ -137,10 +137,10 @@ POST _analyze
 
 ![기본 `nori` analyzer로 "비정상 종료와 재시작"을 분석한 결과. 접두사 "비"와 "재"가 빠져 `정상`, `종료`, `시작`만 남습니다.](../../../assets/search/analyze-xpn-removed.jpg)
 
-"정상 종료"를 찾으면 "비정상 종료" 문서가 걸립니다. 장애 로그나 의료, 금융 문서처럼 접두사가 뜻을 뒤집는 데이터에서는 이 동작을 먼저 확인합니다. 해결 방법은 두 가지입니다.
+‘정상 종료’를 찾을 때 ‘비정상 종료’까지 나오면 두 설정을 구분하세요.
 
-- 뜻이 중요한 단어만 `user_dictionary_rules`에 넣습니다. 단어가 하나의 명사 token으로 나옵니다.
-- `stoptags`에서 `XPN`을 뺍니다. 모든 접두사가 남아 "비", "재" 같은 token이 늘어납니다.
+- 위 예에서 `user_dictionary_rules`에 ‘비정상’을 한 단어로 등록하자 ‘비정상’이 한 토큰으로 남았습니다.
+- `stoptags`에서 접두사를 뜻하는 품사 태그 `XPN`을 빼면 ‘비’가 남아도 그 뒤에 ‘정상’과 ‘종료’가 이어집니다. 접두사를 보존해도 ‘정상 종료’ 구문은 여전히 일치할 수 있습니다.
 
 상태명이 정확히 ‘정상’인 항목만 골라야 한다면 원문 전체를 비교하세요. [상태명 두 개를 색인한 시험](https://github.com/Munsik/engineering-notes/tree/d673d29a720619e2f18c82f976c717a6f15f03cb/labs/editorial-103/identity-check)에서 기본 Nori는 ‘정상’과 ‘비정상’을 모두 ‘정상’으로 분석했습니다. ‘정상’을 `match`로 찾으면 두 문서가, 같은 값으로 `keyword` 하위 필드에 `term`을 쓰면 ‘정상’ 한 건만 나왔습니다. 자체 구축 Elasticsearch 9.6.0 Basic에서 두 번 모두 같았습니다. 긴 문장에서 ‘정상’을 찾는 작업에는 전체 값 비교가 맞지 않습니다.
 
@@ -290,6 +290,8 @@ GET lab-catalog/_search?allow_partial_search_results=false
 { "size": 4, "query": { "match_phrase": { "title": "누리폰" } } }
 ```
 
+처음 확인한 뒤 다른 작업이 같은 별칭을 `v3`에도 붙였다고 가정해 보세요. `v1`에는 여전히 별칭이 있어 제거 조건을 충족합니다. 위 요청이 성공하면 별칭은 `v2`와 `v3`를 함께 가리킵니다. 격리한 Elasticsearch 9.6.0에서 이 순서대로 요청을 보냈더니 두 번 모두 두 대상이 남았습니다. 같은 별칭을 바꾸는 작업은 한 번에 하나씩 진행하세요.
+
 [변경 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-update-aliases)이 HTTP 200이어도 `errors`가 `true`이면 `action_results`에서 실패한 작업을 확인하세요. 별칭이 `v2`만 가리키고 별칭으로 실행한 구문 검색도 같은 ID를 반환하는지 확인하세요. 다르면 기존 index를 보존하고 전환 뒤 바뀐 문서를 확인한 다음 복귀 여부를 결정하세요.
 
 #### 작은 index를 직접 바꾸는 경우
@@ -434,7 +436,7 @@ Nori 토크나이저만으로 ‘가곡역’을 분석하면 `none`은 ‘가�
 | `decompound_mode` | 색인과 검색 모두 `discard`. 복합명사 정확도는 query 옵션과 하위 필드로 |
 | `mixed`를 쓰고 싶음 | search analyzer에 synonym이 없을 때만. index 크기 증가 확인 |
 | 색인과 검색의 mode가 다름 | 전환 전 두 모드로 필수 구문을 각각 시험 |
-| 접두사가 뜻을 바꾸는 단어 | `user_dictionary_rules`에 단어 추가. 전체적으로는 `XPN` 제외 검토 |
+| 접두사가 뜻을 바꾸는 단어 | `user_dictionary_rules`에 한 단어로 등록한 뒤 원치 않는 구문도 검색되는지 확인 |
 | `stoptags`를 직접 씀 | Lucene 기본 목록을 기준으로. 공식 문서 목록에는 조사, 어미가 빠져 있음 |
 | 사전 배포 | 설정을 함께 관리하면 inline, 파일로 두려면 배포 크기와 노드별 일치 여부 점검 |
 | ECH에서 사전 파일 | bundle을 업그레이드 때 빼지 않음 |

@@ -10,7 +10,7 @@ sidebar:
   order: 11
 ---
 
-9.5.7 시험 환경에서 `GET _migration/deprecations`의 여섯 항목에 경고가 없었습니다. 오늘 9.6.0으로 올리면 내일 같은 파이프라인을 다시 배포할 수 있을까요? 첫 rollover 뒤에도 이전과 같은 정책이 데이터를 지울까요?
+다음 점검 시간에 Elasticsearch를 9.6.0으로 올리고 수집 파이프라인을 다시 배포해도 될까요? 9.5.7 시험 환경에서 `GET _migration/deprecations`로 확인한 여섯 항목에는 경고가 없었습니다. 그래도 배포 요청이 받아들여지는지, 쓰기 인덱스가 처음 교체된 뒤에도 기존 정책이 데이터를 지우는지 따로 확인해야 합니다.
 
 :::note[기준]
 - 2026년 12월 14일 로컬 self-managed 단일 노드에서 확인했습니다. Elasticsearch 9.5.7을 띄워 테스트 객체를 만들고, 노드를 멈춘 뒤 같은 data path로 9.6.0을 띄웠습니다. security와 ML은 껐습니다. 합성 데이터를 사용했습니다. 인덱스를 삭제하는 실습 셸 스크립트는 격리 환경에서만 실행하세요.
@@ -128,7 +128,7 @@ version 9.5.7
 
 ES|QL `LOOKUP JOIN`에서 오른쪽에 두는 인덱스는 `index.mode: lookup`을 사용합니다([검색 03](../../search/03-esql/#담당-팀-붙이기)). 9.5.7에서 삭제 단계가 있는 ILM 정책을 붙인 뒤 `POST _ilm/move/notes-lookup`으로 삭제 단계를 지정하자 `acknowledged: true`가 돌아왔습니다. `indices.lifecycle.poll_interval`을 `10s`로 줄인 뒤 로그에는 07:18:21과 07:18:46이 찍혔습니다. 두 시각의 간격은 25초이고 마지막 조회 결과는 HTTP 404였습니다. 정확한 삭제 시각은 알 수 없습니다.
 
-9.6.0에서는 두 lifecycle 기능이 모두 lookup index를 건너뜁니다. 9.5.7에서 delete `min_age: 12m` policy를 붙여 만든 `notes-lookup2`와, 같은 policy를 붙인 일반 index `notes-plain-ttl`을 업그레이드한 뒤 지켜봤습니다.
+9.6.0에서는 인덱스 수명주기 관리(ILM)와 데이터 스트림 수명주기 관리가 모두 조회용 인덱스(`index.mode: lookup`)를 건너뜁니다. 9.5.7에서 조회용 인덱스 `notes-lookup2`와 일반 인덱스 `notes-plain-ttl`에 삭제 단계의 `min_age`가 `12m`인 정책을 똑같이 적용하고 업그레이드한 뒤 두 인덱스를 비교했습니다.
 
 - `_ilm/explain`은 `managed: false`, `unmanaged_reason`은 "Index [notes-lookup2] is a lookup index, which is not compatible with lifecycle management."였습니다.
 - `POST notes-lookup2/_ilm/retry`와 `POST _ilm/move/notes-lookup2`는 모두 400 "index [notes-lookup2] is a lookup index and cannot be managed by ILM"을 돌려줬습니다.
@@ -159,11 +159,15 @@ could not create pipeline [notes-new] because the maximum number of pipelines [2
 
 보안이 켜져 있으면 [시뮬레이션](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ingest-simulate)에 필요한 `read_pipeline` 권한만으로는 [등록·수정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ingest-put-pipeline)을 할 수 없습니다. 배포 계정에 `manage_pipeline` 또는 `manage_ingest_pipelines` 권한이 있는지 확인하세요.
 
-격리 환경에서 배포 도구가 보낸 요청의 바이트 수와 PUT 응답을 기록하세요. PUT이 실패한 뒤 같은 이름으로 시뮬레이션하면 기존 정의가 실행될 수 있습니다. 등록이 성공하면 저장된 정의가 배포본과 일치하는지 확인하고, 그 이름으로 응답 필터 없이 시뮬레이션하세요. 입력값 `msg`와 처리 결과 `tagged`를 각각 기대값과 대조한 뒤 [전환 여부](#key-takeaway)를 결정하세요.
+저장된 파이프라인은 `tagged: old`를 쓰고 배포 후보는 `tagged: new`를 쓴다고 가정하세요. 후보 정의를 요청 본문에 넣어 `POST _ingest/pipeline/_simulate`를 호출하면 후보를 시험합니다. 등록 요청이 거부된 뒤 `POST _ingest/pipeline/<id>/_simulate`로 같은 입력을 보내면 저장된 이전 정의가 실행될 수 있습니다. 두 응답에서 입력값 `msg: ok`만 보면 이 차이를 놓칩니다.
+
+별도 9.6.0 시험에서 버전 1인 파이프라인에 `if_version=2`로 교체를 요청하자 HTTP 400이 돌아왔습니다. 같은 입력(`event: test`)으로 ID를 지정해 시뮬레이션하니 `tagged: old`가 나왔습니다. 저장된 버전을 확인하고 `if_version=1`로 다시 배포한 뒤에는 `tagged: new`가 나왔습니다. 두 번 모두 같았습니다. 여기서 거절 사유는 버전 충돌입니다.
+
+격리 환경에서 배포 도구가 보낸 요청의 바이트 수와 PUT 응답을 기록하세요. 등록에 성공하면 `GET _ingest/pipeline/<id>`로 읽은 정의에서 프로세서와 설정을 배포본과 대조하세요. 서버가 붙인 생성·수정 시각은 비교에서 빼고 버전은 따로 확인하세요. 같은 ID로 응답 필터 없이 시뮬레이션해 입력값 `msg`와 처리 결과 `tagged`가 각각 기대값과 일치하는지 확인한 뒤 [전환 여부](#key-takeaway)를 결정하세요.
 
 ## dense_vector의 fields API 결과
 
-`index.mapping.exclude_source_vectors: false`인 index에 같은 vector를 두 가지 형태로 넣었습니다. 문서 1은 base64 문자열(`"P4AAAEAAAABAQAAA"`), 문서 2는 숫자 배열(`[1.0, 2.0, 3.0]`)입니다. `"fields": ["v"]`로 검색한 결과입니다.
+`index.mapping.exclude_source_vectors: false`로 설정한 인덱스에 같은 벡터를 두 가지 형식으로 넣었습니다. 문서 1에는 Base64 문자열(`"P4AAAEAAAABAQAAA"`), 문서 2에는 숫자 배열(`[1.0, 2.0, 3.0]`)을 썼습니다. 아래는 `"fields": ["v"]`로 검색한 결과입니다.
 
 | | 문서 1 | 문서 2 |
 | --- | --- | --- |
