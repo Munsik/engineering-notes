@@ -12,7 +12,7 @@ sidebar:
 
 ‘노트북’으로 등록한 상품을 ‘랩탑’으로도 찾게 하려 합니다. 먼저 [색인 당시와 현재의 토큰](../04-korean-analysis/)을 대조하세요. 단어가 제대로 나뉘었다면 검색 분석기에 동의어를 추가할 수 있습니다. 그런데 변경 뒤 기존 검색어로 찾던 상품이 사라져 직전 규칙으로 되돌렸습니다. 이제 새 검색어로 상품이 안 보이면 복구가 실패한 걸까요?
 
-:::note[기준과 전제]
+:::note[기준]
 - Elasticsearch 9.5.x와 analysis-nori 플러그인을 기준으로 설명합니다. 2026년 12월 23일에 세트 교체와 규칙 추가, 분석기 갱신 조건을 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.7 단일 노드([Basic](https://www.elastic.co/subscriptions), vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. 실험 코드와 결과는 [`labs/search/synonyms/`](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/synonyms)에 있습니다. 보완 실측(실험 H)은 Elastic Cloud Hosted 9.5.5에서 같은 절차로 했고, 본문에 "ECH 9.5.5"로 표시했습니다.
 - ECH 9.5.5에서 실행한 [`05-synonyms.console`](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/search/console/05-synonyms.console)은 `lab-syn-` 이름과 운영 세트 한 개를 씁니다. 아래는 세트 두 개를 쓰는 별도 예입니다. 새 실습 환경에서 실행하세요.
