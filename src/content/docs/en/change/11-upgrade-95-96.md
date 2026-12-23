@@ -1,13 +1,13 @@
 ---
 title: "Five Elasticsearch upgrade checks from 9.5.7 to 9.6.0"
 description: "The six deprecation categories checked on 9.5.7 had no warnings. Check TSDS lifecycle settings, lookup indices, pipeline size and dense_vector retrieval before moving to 9.6.0."
-translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
+translatedFrom: 3f9335e627f5eb34269fc4a89f4dea857acb50bc
 sidebar:
   label: 11. 9.6 upgrade
   order: 11
 ---
 
-The six categories we checked in `GET _migration/deprecations` on 9.5.7 had no warnings. If you upgrade to 9.6.0 today, can you redeploy the same pipeline tomorrow? Will the same policy still delete data after the first rollover?
+Can you upgrade Elasticsearch to 9.6.0 and redeploy your ingest pipeline in the next maintenance window? In our 9.5.7 test, none of the six categories we checked in `GET _migration/deprecations` showed warnings. You still need to check whether the deployment request succeeds and whether the existing policy deletes data after the first rollover.
 
 :::note[Scope]
 - Tested on December 14, 2026 on a local self-managed single node. I started Elasticsearch 9.5.7, created test objects, stopped the node and started 9.6.0 on the same data path. Security and ML were disabled. The data was synthetic. Run the lab shell scripts only in isolation because they can delete indices.
@@ -155,7 +155,11 @@ could not create pipeline [notes-new] because the maximum number of pipelines [2
 
 With security enabled, the `read_pipeline` privilege needed to [simulate a pipeline](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ingest-simulate) does not by itself authorize a [create or update request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ingest-put-pipeline). Check that the deployment account has `manage_pipeline` or `manage_ingest_pipelines`.
 
-In isolation, record the size in bytes of the request your deployment tool sends and the PUT response. After a failed PUT, simulating by name can still run the old definition. Once the PUT succeeds, check that the stored definition matches the one you deployed. Simulate by name without a response filter. Check the input `msg` and the output `tagged` against their expected values before [deciding on cutover](#key-takeaway).
+Suppose the stored pipeline writes `tagged: old` and the candidate writes `tagged: new`. Sending the candidate definition in the body of `POST _ingest/pipeline/_simulate` tests the candidate. If the PUT fails, sending the same input to `POST _ingest/pipeline/<id>/_simulate` can still run the old definition. You’ll miss the difference if you check only the input field `msg: ok` in both responses.
+
+In a separate 9.6.0 test, a PUT with `if_version=2` against version 1 returned HTTP 400 for a version conflict. Simulating by ID with `event: test` produced `tagged: old`. After we checked the stored version and retried with `if_version=1`, the same input produced `tagged: new`. We saw this sequence in both runs.
+
+In an isolated environment, record the request size in bytes and the PUT response from the deployment tool. After a successful PUT, compare the processors and settings returned by `GET _ingest/pipeline/<id>` with the candidate. Check the version separately and exclude server-generated creation and modification timestamps. Simulate by the same ID without a response filter. Check the input `msg` and the output `tagged` against their expected values before [deciding on cutover](#key-takeaway).
 
 ## dense_vector in the fields API
 

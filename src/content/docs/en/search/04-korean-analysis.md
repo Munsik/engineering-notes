@@ -1,13 +1,13 @@
 ---
 title: "Korean search in Elasticsearch with Nori and user dictionaries"
 description: "Use _analyze to inspect compounds and prefixes. After an index-time dictionary change, reindex existing documents to replace their stored tokens."
-translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
+translatedFrom: 3f9335e627f5eb34269fc4a89f4dea857acb50bc
 sidebar:
   label: 04. Korean analyzer
   order: 4
 ---
 
-You changed how the search engine analyzes Korean text. A search for 폰 (phone) still returns the same number of products, but a phrase search for 휴대폰케이스 (phone case) now returns nothing. Should you switch the search alias to the new index? Check how Nori splits each title and query, and which index still returns the product.
+You changed only how the search analyzer splits Korean queries. A search for 폰 (phone) still returns the same number of products, but a phrase search for 휴대폰케이스 (phone case) now returns nothing. Compare the words and positions Nori produces for the indexed title and the query. If you also reindex the titles, check which products each phrase returns from the new index before moving the search alias.
 
 :::note[Scope]
 - The original tests used Elasticsearch 9.5.x with analysis-nori. We rechecked analysis and dictionary deployment requirements on December 21, 2026. For self-managed clusters, install the [plugin](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-nori) on every node and restart each node.
@@ -136,10 +136,10 @@ The same problem can reverse the meaning.
 
 ![The default `nori` analyzer on "비정상 종료와 재시작" (abnormal shutdown and restart). The prefixes "비" (non-) and "재" (re-) are dropped, leaving only `정상` (normal), `종료` (shutdown) and `시작` (start).](../../../../assets/search/analyze-xpn-removed.jpg)
 
-A search for "정상 종료" (normal shutdown) matches documents about "비정상 종료" (abnormal shutdown). With data where a prefix reverses the meaning, such as incident logs or medical and financial documents, check this behavior first. There are two fixes.
+If a search for 정상 종료 (normal shutdown) also finds 비정상 종료 (abnormal shutdown), compare the two token streams above.
 
-- Add only the words whose meaning matters to `user_dictionary_rules`. The word then comes out as a single noun token.
-- Remove `XPN` from `stoptags`. Every prefix stays, so tokens such as "비" and "재" increase.
+- Adding 비정상 as a single word to `user_dictionary_rules` kept it intact as one token.
+- Removing the prefix tag `XPN` from `stoptags` retained 비 (non-), but 정상 and 종료 still followed it in sequence. A phrase query for 정상 종료 can still match.
 
 When a status must equal 정상 (normal), compare the entire value. In a [test with two labels](https://github.com/Munsik/engineering-notes/tree/d673d29a720619e2f18c82f976c717a6f15f03cb/labs/editorial-103/identity-check), the default Nori analyzer reduced both 정상 and 비정상 (abnormal) to 정상. A `match` query for 정상 returned both documents. A `term` query for the same value on a `keyword` subfield returned only 정상. Both runs on self-managed Elasticsearch 9.6.0 Basic gave the same results. Whole-value matching would miss the word inside a longer sentence.
 
@@ -289,6 +289,8 @@ GET lab-catalog/_search?allow_partial_search_results=false
 { "size": 4, "query": { "match_phrase": { "title": "누리폰" } } }
 ```
 
+Suppose another job adds the alias to `v3` after your initial check. The alias still exists on `v1`, so the removal condition holds. If the request succeeds, the alias now points to both `v2` and `v3`. In two separate tests on Elasticsearch 9.6.0, we sent the requests in that order and saw both targets each time. Run only one change to the same alias at a time.
+
 Even with HTTP 200, check `action_results` for failed actions if the [alias response](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-update-aliases) has `errors` set to `true`. Verify that the alias points only to `v2` and that phrase searches through the alias return the same IDs. If either check fails, keep the old index and review writes since the switch before deciding whether to roll back.
 
 #### Updating a small index in place
@@ -433,7 +435,7 @@ In the 도시교통 test, reindexing succeeded, but a query that split the word 
 | `decompound_mode` | `discard` for both index and search. Handle compound-noun precision with query options and subfields |
 | Wanting to use `mixed` | Only if the search analyzer has no synonyms. Check the index size increase |
 | Different modes for index and search | Test required phrases with both modes before switching |
-| Words whose meaning depends on a prefix | Add them to `user_dictionary_rules`. Consider removing `XPN` overall |
+| Words whose meaning depends on a prefix | Add each as a single word to `user_dictionary_rules` and retest for unwanted phrase matches |
 | Writing `stoptags` yourself | Start from the Lucene default list. The documentation list leaves out particles and endings |
 | Dictionary rollout | Version inline rules with settings. For files, check size and consistency across nodes |
 | Dictionary files on ECH | Do not remove the bundle during an upgrade |
