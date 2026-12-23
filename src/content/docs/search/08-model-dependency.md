@@ -10,12 +10,12 @@ sidebar:
   order: 8
 ---
 
-연말에 긴급 패치를 배포할 수 있는지 묻는 직원에게 검색 결과 세 개만 보여 줍니다. 모델을 교체한 뒤에도 문서 수가 같고 검색 요청도 성공했습니다. 예외 승인 절차가 여전히 세 건 안에 있을까요?
+연말 배포 동결 기간에 긴급 패치를 내보내려는 직원이 예외 승인 절차를 찾습니다. 검색 화면에는 결과가 세 건만 보입니다. 새 임베딩 모델로 문서를 모두 옮겼고 검색도 됩니다. 전환을 결정하기 전에 그 절차가 여전히 세 건 안에 드는지 어떻게 확인할까요?
 
 [핵심 판단](#key-takeaway)
 
 :::note[기준]
-- 2026-12-22에 Elasticsearch 9.x 문서를 확인했습니다. Elastic Cloud Hosted(ECH) 9.5.5에서는 Elastic Inference Service(EIS)의 Jina 모델을, 로컬 9.6.0에서는 별도 모델 두 개를 썼습니다. [06](../06-retrieval-layer/)의 합성 문서 65개 절과 평가 질문 36개를 씁니다.
+- 2026-12-24에 Elasticsearch 9.x의 매핑과 재색인, EIS 사용 조건을 다시 확인했습니다. Elastic Cloud Hosted(ECH) 9.5.5에서는 Elastic Inference Service(EIS)의 Jina 모델을, 로컬 9.6.0에서는 별도 모델 두 개를 썼습니다. [06](../06-retrieval-layer/)의 합성 문서 65개 절과 평가 질문 36개를 씁니다.
 - [실험 코드](https://github.com/Munsik/engineering-notes/tree/main/labs/search/model-dependency)와 [ECH 결과](https://github.com/Munsik/engineering-notes/blob/main/labs/search/model-dependency/results/ech-9.5.5.json)는 기존 기록입니다. Kibana console proxy는 오류도 HTTP 200으로 돌려줘 응답 본문을 확인했습니다. ECH 반복 편차는 알 수 없습니다.
 - ECH Enterprise에서는 EIS가 자동으로 활성화됩니다. 자체 구축에서 EIS를 쓰려면 Elasticsearch 9.3 이상에서 [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect) 연결과 Enterprise 또는 체험 라이선스가 필요합니다. EIS 사용료와 모델별 제공 단계는 배포 전에 확인하세요. [자체 구축 구독표](https://www.elastic.co/subscriptions) · [ECH 구독표](https://www.elastic.co/subscriptions/cloud)
 :::
@@ -28,7 +28,7 @@ sidebar:
 
 ## 기본 endpoint는 버전마다 다르다
 
-[ECH 기본값](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration#default-endpoints)은 `inference_id`를 생략하고 필드를 추가할 때 적용됩니다.
+[ECH 기본값](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration#default-endpoints)은 `semantic_text` 필드를 매핑할 때 정해집니다. 클러스터를 업그레이드해도 기존 필드는 매핑할 때 선택한 endpoint를 유지합니다. 아래 표는 필드에 `inference_id`를 지정하지 않고 인덱스 기본값도 따로 설정하지 않은 경우입니다.
 
 | 필드 추가 시점 | 기본 endpoint |
 | --- | --- |
@@ -96,6 +96,8 @@ mapping 변경은 성공했지만 `SL-2040`으로 검색하자 자원 할당, �
 
 외부에서 만든 float 벡터를 [`dense_vector`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector)에 직접 넣는다면 모델이 권장하는 유사도부터 확인하세요. `cosine`은 색인 때 길이를 1로 맞추며 영벡터는 허용하지 않습니다. `dot_product`는 문서와 질의 모두 길이가 1이어야 합니다.
 
+별도 시험에서 자체 관리형 Elasticsearch 9.6.0 Trial에 네 좌표가 모두 0.5인 벡터를 넣었습니다. 값을 두 배로 키우자 `cosine`은 색인했지만 `dot_product`는 거절했습니다. 영벡터는 양쪽 모두 거절했고 원래 벡터로 되돌리면 둘 다 색인했습니다. 두 번 모두 같았습니다. 색인에 성공해도 모델 간 호환성은 따로 검증해야 합니다.
+
 ECH에서 4차원 `[0.5, 0.5, 0.5, 0.5]`를 배수로 늘렸습니다. `dot_product`는 길이 1과 1.0001을 받아들였고 1.001, 1.01, 1.05를 거부했습니다. 이 경곗값을 허용 규격으로 쓰지 마세요. 실패한 항목의 벡터 길이와 모델 출력 정규화를 확인하세요.
 
 ## 교체 절차
@@ -103,7 +105,7 @@ ECH에서 4차원 `[0.5, 0.5, 0.5, 0.5]`를 배수로 늘렸습니다. `dot_prod
 기존 alias가 이전 index 하나만 가리키고 쓰기를 멈출 수 있는 경우입니다. 쓰기가 계속된다면 그동안의 추가·수정·삭제를 양쪽에 반영하고 검증할 방법부터 정하세요.
 
 1. [재색인 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex)는 원본 설정을 복사하지 않습니다. 대상 index에 분석 설정과 mapping을 미리 만들고 `content`에는 위의 v5 small과 `chunking_settings.strategy: none`을 지정합니다. 실험에서는 이미 절 단위로 잘랐습니다.
-2. 다음 요청으로 원문을 다시 임베딩합니다. 같은 `inference_id`로 옮길 때만 9.2 이상에서 [`_source.exclude_vectors: false`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval)로 기존 임베딩을 재사용할 수 있습니다.
+2. 다음 요청으로 원문을 다시 임베딩합니다. 같은 `inference_id`로 옮길 때만 9.2 이상에서 [`_source.exclude_vectors: false`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval)로 기존 임베딩을 재사용할 수 있습니다. 원본과 대상의 `inference_id`가 다른데 기존 임베딩까지 넘기면 해당 문서의 재색인이 실패합니다.
 
 ```json
 POST _reindex?wait_for_completion=true&refresh=true
@@ -114,6 +116,8 @@ POST _reindex?wait_for_completion=true&refresh=true
 ```
 
 ECH의 재색인 요약에는 65건, 실패 0건, 540ms가 남아 있습니다. 한 번의 기록이므로 전환에 필요한 시간을 이 값으로 잡지 마세요. 실패 목록과 ID를 대조한 뒤 같은 질문으로 기존 alias와 새 index를 직접 비교하세요. 필수 절이 합의한 순위 밖이면 기존 alias를 유지합니다.
+
+예를 들어 질문 네 개 중 세 개 이상에서 정답 절이 상위 세 건에 들어야 하고, 긴급 패치 질문은 반드시 통과해야 한다고 가정하세요. 세 질문이 통과했을 때 긴급 패치 절이 3위라면 전환할 수 있습니다. 다른 질문이 대신 통과하고 긴급 패치 절이 4위로 밀렸다면 전환을 보류합니다. 그 질문의 응답이 없다면 순위를 미확인으로 기록하고 전환 전에 다시 질의하세요.
 
 통과하면 [alias API](https://www.elastic.co/docs/manage-data/data-store/aliases) 한 요청으로 옮깁니다. 아래는 실험 요청에 `must_exist`를 추가한 운영 예시입니다. 이전 alias가 없어 제거에 실패할 때 추가만 성공하는 상황을 막습니다.
 
