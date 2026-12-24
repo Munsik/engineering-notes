@@ -1,7 +1,7 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
 description: "Two requests with a string argument in 9.6.0 produced chat span errors and no tool spans. Check the caller’s records when a trace is missing."
-translatedFrom: bc2ed9fc70987a7f2d779b33fb164b13a93cb3cd
+translatedFrom: 88c1584030b90620eeafefe701bff9980eaaf12a
 sidebar:
   label: 11. Agent traces and alerts
   order: 11
@@ -159,7 +159,7 @@ Before lowering the threshold, check how many chat spans have both token counts.
 
 [We tested both formulas twice on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/blob/5d2d67519cfddb1da47e4d76d30069eb37827629/labs/editorial-103/policies-and-tokens/tokens.py) with two synthetic calls in one conversation. The first had 60,000 input tokens and 10,000 output tokens. The second had 40,000 input tokens. With its output missing, the rule’s formula gave us 70,000 tokens. Summing each field first gave us 110,000, enough to exceed 100,000 even without the missing value. With the second output recorded as zero, both totals were 110,000. With one output token, both were 110,001.
 
-Treat the total as unknown until you recover the missing count. If an entire call is missing, both formulas can agree and still undercount. We tested the arithmetic only. The archived summary cannot tell us whether any of the original calls lacked a token count.
+**The actual total is unknown.** Only the field-by-field sum of 110,000 exceeds the threshold in the missing-output case. The missing output could add more. For example, if the second call produced 5,000 tokens, the total would be 115,000. Don’t substitute zero for a missing count. If an entire call is missing, both formulas can agree and still undercount. We tested the arithmetic only. The archived summary cannot tell us whether any of the original calls lacked a token count.
 
 ## How the rules actually fire
 

@@ -1,7 +1,7 @@
 ---
 title: "Checking notification gaps during Kibana Universal Alerting migration"
 description: "Compare when Classic and Universal Alerting rules activate. Keep Classic running until the destination records the required incident notifications."
-translatedFrom: bc2ed9fc70987a7f2d779b33fb164b13a93cb3cd
+translatedFrom: 88c1584030b90620eeafefe701bff9980eaaf12a
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2
@@ -102,7 +102,7 @@ PUT kbn:/api/alerting/v2/action_policies/notes-96-ua-policy
 }
 ```
 
-Suppose another policy lists both `notes-96-route` and `ops`. One shared routing tag is enough to pass the tag check for that [policy’s scope](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies). If the policy also specifies a KQL condition, the alert must satisfy it too. [We modeled six scope checks](https://github.com/Munsik/engineering-notes/blob/5d2d67519cfddb1da47e4d76d30069eb37827629/labs/editorial-103/policies-and-tokens/policy-check.py). A policy with an empty scope applies to every eligible alert in the space. Before testing, check where both policies and any unscoped policies send notifications. Verify delivery at the destination even if the alert passed the scope check.
+**If the KQL condition is false, the alert falls outside the [policy’s scope](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies) even when a routing tag matches.** Suppose another policy lists `notes-96-route` and `ops`. This rule passes the tag check because it shares the first tag. It must also pass any KQL condition on that policy. Adding a regular rule tag won’t change the outcome while KQL is false. [We modeled six scope checks](https://github.com/Munsik/engineering-notes/blob/5d2d67519cfddb1da47e4d76d30069eb37827629/labs/editorial-103/policies-and-tokens/policy-check.py). A policy with an empty scope applies to every eligible alert in the space. Before testing, check where both policies and any unscoped policies send notifications. Verify delivery at the destination even if the alert passed the scope check.
 
 We created the rules and policy at 07:13. The workflow was ready at 07:16. The [Kibana API](https://www.elastic.co/docs/api/kibana/group/endpoint-workflows) uses `POST /api/workflows` for bulk creation and `POST /api/workflows/workflow` for a single workflow. Both alerts recorded `workflow_not_found` at two points while the workflow was missing.
 
