@@ -306,7 +306,9 @@ Single Metric Viewer에서 Forecast 버튼을 눌러 예측 결과를 확인하�
 
 ## Lab 8. Snapshot 복구와 reset
 
-아래 [복원](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot)과 [초기화](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-reset-job)는 목적에 따라 하나만 고르세요. 결과를 내보내고 실습용 작업을 닫은 뒤 진행합니다. 여기서 복원은 스냅샷 이후 결과를 삭제하고, 초기화는 모델 상태와 결과를 모두 삭제합니다.
+실습 작업을 닫고 결과를 내보낸 뒤 [복원](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot)과 [초기화](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-reset-job) 중 하나만 고르세요. 예제의 복원 요청은 스냅샷 이후 결과를 지워 그 구간의 데이터를 다시 받을 수 있게 합니다. 초기화는 모델 상태와 결과를 모두 지웁니다.
+
+특정 버킷부터 다시 분석하려면 먼저 [`model_snapshots`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-model-snapshots) 응답을 확인하세요. `timestamp`는 스냅샷을 만든 시각입니다. 마지막으로 처리한 입력 시각(`latest_record_time_stamp`)과 마지막 버킷 결과 시각(`latest_result_time_stamp`)이 모두 대상 버킷 시작 전인지 확인하세요. 이를 확인할 수 없으면 아래 복원 요청은 보류하세요.
 
 ```json
 GET _ml/anomaly_detectors/lab-weblogs-advanced/model_snapshots
@@ -317,13 +319,22 @@ POST _ml/anomaly_detectors/lab-weblogs-advanced/_close
 POST _ml/anomaly_detectors/lab-weblogs-advanced/model_snapshots/<snapshot_id>/_revert
 { "delete_intervening_results": true }
 
+```
+
+```json
 # 설정은 그대로 두고 결과와 모델만 지운 뒤 처음부터 다시 학습
 POST _ml/anomaly_detectors/lab-weblogs-advanced/_reset
 ```
 
 ## 고정한 Web logs로 예측과 복원 반복하기
 
-Kibana 9.6.0에 샘플을 한 번 설치하고 같은 로그 14,074건을 두 번 분석했습니다. 로그 시각은 UTC 기준 2026-12-06부터 2027-02-04까지입니다. 매번 작업을 새로 만들었습니다. 탐지기 3개를 묶어 1시간 단위로 분석한 작업은 두 번 모두 레코드 118건을 남겼고 최고 점수는 99.62였습니다. 스냅샷은 한 개씩이었습니다. 그 스냅샷을 복원한 뒤 작업을 초기화하자 레코드가 0건이 됐습니다.
+Kibana 9.6.0에 샘플을 한 번 설치하고 같은 로그 14,074건을 두 번 분석했습니다. 로그 시각은 UTC 기준 2026-12-06부터 2027-02-04까지입니다. 매번 작업을 새로 만들었습니다. 탐지기 3개를 묶어 1시간 단위로 분석한 작업은 두 번 모두 레코드 118건을 남겼고 최고 점수는 99.62였습니다.
+
+두 실험에서 스냅샷을 한 개씩 만든 날짜는 2026년 12월 18일입니다. 그런데 두 번 모두 복원 전 최고 점수를 받은 레코드의 버킷 시작 시각은 2027년 1월 16일 12시(UTC)였습니다. 샘플에는 미래 시각의 로그도 있습니다. 보관한 스냅샷 목록에는 ID와 생성 시각만 있어 이 스냅샷으로 해당 버킷 이전의 모델로 돌아갈 수 있는지 판단할 수 없습니다.
+
+**레코드 0건은 초기화 뒤에 확인한 값입니다.** 두 번 모두 복원 직후에는 건수를 조회하지 않아 복원으로 몇 건이 사라졌는지 모릅니다. 다시 실습할 때는 복원 직전과 직후에 Lab 3의 레코드 조회에서 점수 조건을 빼고 같은 구간을 조회하세요. 한 페이지가 10건이므로 `page.from`을 10씩 늘려 확정 레코드를 모두 대조한 뒤 데이터를 다시 넣으세요.
+
+[별도 합성 실험](https://github.com/Munsik/engineering-notes/tree/1641fc77288ce03dd93e7308c55f7ec593a0eca8/labs/editorial-103/revert-and-context)에서는 Elasticsearch 9.6.0 체험판에서 192시간 중 처음 168시간을 분석한 뒤 스냅샷을 만들었습니다. 마지막 24시간의 확정 레코드는 두 번 모두 복원 전 4건, 삭제 옵션을 켠 복원 직후 0건, 같은 데이터를 다시 처리한 뒤 4건, 초기화 뒤 0건이었습니다. 재처리한 네 건의 시각과 점수도 복원 전과 같았습니다. 이 결과로 앞선 Web logs 실습의 복원 직후 건수를 알 수는 없습니다.
 
 [1회차](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web1.json)와 [2회차](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/web2.json) 모두 [조회 코드](https://github.com/Munsik/engineering-notes/blob/021c1037f4dfe6a2b4c16b9cadb2840efb2c1665/labs/replay/hands.py)가 통합 작업의 레코드를 점수 내림차순으로 다섯 건만 저장했습니다. 80점 이상을 조사한다면 118건 중 몇 건을 확인해야 할까요?
 

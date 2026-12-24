@@ -10,9 +10,9 @@ sidebar:
   order: 7
 ---
 
-“운영 DB에서 데이터 좀 조회해야 합니다.” 검색 상위 세 절이 모두 접근 신청 매뉴얼에서 나왔습니다. 답에도 매뉴얼 ID가 있는데 기본 이용 시간은 빠졌습니다. 사용자가 접속 경로만 알고 싶었다면 이 답을 어떻게 채점하시겠습니까?
+“승인을 받으면 월요일에 신청해도 되나요?” 답에는 금요일까지 신청하라는 안내만 있고, 기록에는 기본 기한과 연장 조건을 담은 두 절의 ID가 모두 남았습니다. 검색할 절 수부터 늘려야 할까요?
 
-이용 시간까지 안내해야 한다면 같은 요청에서 검색이 반환한 절과 모델에 실제로 보낸 문장을 대조하세요. 매뉴얼 자체를 찾지 못했다면 [후보 검색](../06-retrieval-layer/)부터 확인하세요.
+같은 요청에서 모델에 보낸 최종 입력을 열어 **승인을 받으면 월요일까지 신청할 수 있다는 문장**을 찾으세요. 검색 결과에만 남았다면 입력을 줄이면서 어디를 잘랐는지 확인합니다. 검색 결과에도 없다면 사용자 권한으로 [후보 검색](../06-retrieval-layer/)을 다시 확인합니다. 모델이 그 문장까지 받았다면 답변과 인용을 따로 점검하세요. 아래에서 [절 ID가 남아도 문장이 빠지는 경우](#기본-기한과-연장-조건)를 재현합니다.
 
 :::note[기준]
 - Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 12월 21일에 다시 확인했습니다. Agent Builder는 Stack GA 9.3+입니다.
@@ -124,7 +124,7 @@ Hosted 실험의 지시문은 답 끝에 문서 ID를 적도록 했습니다. �
 
 [문서 수준 보안(DLS)](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)을 쓸 때는 읽기 전용 역할을 사용하세요. 같은 index에 대한 사용자 역할의 DLS 조건은 OR로 합칩니다. 다른 역할이 제한 없이 읽기를 허용하면 모든 문서가 보입니다. 절마다 권한이 다르면 별도 문서로 저장하세요.
 
-[자체 운영 구독표](https://www.elastic.co/pricing/self-managed)에서 DLS는 Platinum과 Enterprise에 포함됩니다. 기존 문맥 비교 실험은 Hosted Enterprise에서 실행했습니다. 다른 배포 형태에서는 [구독 조건](https://www.elastic.co/subscriptions)을 확인하세요.
+재현하기 전에 [자체 관리형 구독표](https://www.elastic.co/subscriptions)를 확인하세요. 아래 실험은 [Elastic Cloud Hosted Enterprise](https://www.elastic.co/subscriptions/cloud)에서 했습니다. 자체 관리형에서 같은 구성을 재현하려면 [Agent Builder의 Enterprise 라이선스](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/monitor-usage)와 [EIS 연결 요건](https://www.elastic.co/docs/explore-analyze/elastic-inference/connect-self-managed-cluster-to-eis)을 따로 확인하세요. 자체 관리형에서 EIS에 연결하려면 Elasticsearch 9.3 이상, Enterprise 또는 유효한 체험판 라이선스, 체험 기간이 남았거나 결제 정보를 등록한 Elastic Cloud 계정이 필요합니다. Cloud Connect로 연결한 뒤 사용할 모델이 목록에 있는지 확인하세요. 두 배포 형태 모두 DLS는 Platinum과 Enterprise에서, 이 글의 linear 검색기와 텍스트 유사도 재정렬, Inference API와 EIS는 Enterprise에서 제공합니다. EIS 사용료는 별도로 확인하세요.
 
 ### 실측: DLS가 걸린 두 API key로 같은 질문
 
@@ -220,11 +220,19 @@ Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 �
 
 같은 8문항에 BGE-M3 결합 순위를 적용하고 로컬 Gemma 4에 회차당 32번씩 총 64번 요청했습니다. 첫 회에는 상위 1절, 3절, 10절, 1위 절이 속한 문서 전체 순으로, 둘째 회에는 조건을 거꾸로 적용했습니다. 각 조건에서 8건씩 집계한 입력 토큰 중앙값은 두 회차 모두 표기 순서대로 147.5개, 309개, 925개, 353개였습니다.
 
-공백을 빼고 기대 문구와 대조하니 두 회차 모두 조건마다 8건 중 6건이 일치했습니다. `4시간`이나 `100GB`가 빠졌다면 그 수치까지 물었는지 먼저 확인하세요. 문구가 자주 나와도 답 전체나 출처가 맞는지는 알 수 없습니다.
+두 회차 모두 공백을 빼고 비교하면 네 조건에서 각각 8건 중 6건이 기대 문구를 담았습니다. 매번 빠진 수치는 운영 DB의 `4시간`과 CorpSync의 `100GB`였습니다.
+
+“운영 DB에서 데이터 좀 조회해야 합니다”의 상위 10절 목록에서 `db-access#2`는 두 번 모두 4위였습니다. 답은 두 번 다 이 절을 인용하고 신청서에 필요한 시간을 적으라고 안내했습니다. 기본 이용 시간이 얼마인지는 답하지 않았습니다. 이용 시간까지 안내해야 하는 서비스라면 이 절에서 `4시간`을 명시한 문장이 실제 입력에 남았는지 확인하세요. 저장된 절 목록과 답만으로는 확인할 수 없습니다.
 
 10절 조건에서 8건의 Ollama 전체 처리 시간 중앙값은 1회 1,279.10ms, 2회 525.35ms였습니다. 조건 순서와 캐시의 영향을 분리하지 못해 이 차이로 속도 개선을 판단할 수 없습니다.
 
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [answer1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer1.json) · [answer2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/answer2.json) · [rank1.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank1.json) · [rank2.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/rank2.json) · [models.json](https://github.com/Munsik/engineering-notes/blob/main/labs/replay/results/models.json)
+
+### 기본 시간을 직접 물으면
+
+[별도 실험](https://github.com/Munsik/engineering-notes/tree/1641fc77288ce03dd93e7308c55f7ec593a0eca8/labs/editorial-103/revert-and-context)에서 검색을 거치지 않고 로컬 Gemma 4에 합성 매뉴얼의 3·1·4절을 차례로 넣었습니다. 여기에 2절만 덧붙여도 “운영 DB에서 데이터 좀 조회해야 합니다”에는 두 번 다 접속 경로만 안내하고 기본 시간은 말하지 않았습니다.
+
+같은 문의에 “기본 승인 시간은 몇 시간인가요?”를 덧붙였습니다. 두 번 모두 2절이 없으면 찾지 못했다고 답했고, 있으면 2절을 인용해 4시간이라고 답했습니다. 누락을 집계하기 전에 접속 경로만 물어도 기본 시간까지 안내해야 하는지 정하세요. 이 비교로 앞선 Hosted 응답에서 시간이 빠진 원인을 확정할 수는 없습니다.
 
 ## 정답과 출처를 따로 채점하면
 
@@ -254,7 +262,7 @@ Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 �
 
 [별도 실험](https://github.com/Munsik/engineering-notes/tree/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets)에서 자체 관리형 Elasticsearch 9.6.0 Basic에 기본 기한(`base`), 안내(`note`), 예외(`exception`), 비공개 절(`private`) 순으로 순위를 매겼습니다. 합성 필드 `visible`이 참인 절만 검색하고 [검색 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)의 `size`를 2, 3, 2로 바꿨습니다.
 
-두 환경 모두 검색 조건에 맞는 절은 세 개였습니다. 두 개만 받으면 예외가 빠졌고 세 개를 받으면 예외가 들어왔습니다. 다시 두 개로 줄이자 예외가 빠졌습니다. 비공개 절은 한 번도 반환되지 않았습니다. 여기서는 모델에 넘길 후보 목록까지만 확인했습니다. 이 필터로 접근 통제를 검증할 수 없으며 모델은 호출하지 않았습니다.
+[1회](https://github.com/Munsik/engineering-notes/blob/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets/run1.json)와 [2회](https://github.com/Munsik/engineering-notes/blob/08533d5c0f0d2a8265ca08b7af59df57b747bae3/labs/editorial-103/record-sets/run2.json) 모두 `hits.total.value`는 3이었습니다. `hits.hits`에는 처음과 마지막에 `base`와 `note`만 있었고, 세 건을 요청했을 때만 `exception`이 들어왔습니다. `private`은 한 번도 반환되지 않았습니다. 여기서는 후보 목록까지만 확인했습니다. 이 필터로 접근 통제를 검증할 수 없으며 모델은 호출하지 않았습니다.
 
 검색 뒤에 입력을 줄이면 어떻게 될까요? [별도 모의 계산](https://github.com/Munsik/engineering-notes/blob/747068ca5f8a67f6c2ea49a776639b7d440cd6cc/labs/editorial-103/context-cut/compare.py)에서 금요일까지 신청하라는 기본 기한과 승인을 받으면 월요일까지 신청할 수 있다는 예외를 한 문자열에 담았습니다. 78자 중 앞 47자만 남기자 두 절의 ID와 예외 절 제목은 그대로인데 승인 조건과 월요일 기한이 함께 사라졌습니다. 78자로 복원하자 두 문장이 모두 돌아왔습니다. 두 번 모두 같은 결과였습니다. 글자 수로 자른 예시이며 모델의 토큰 한도나 응답은 시험하지 않았습니다.
 
