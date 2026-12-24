@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 7d2dc1ac481dd8343c493014acd7dead4b07bbc6
+translatedFrom: c355ff78146ae8b14bc570177a26f2b6aed8aab7
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -188,11 +188,11 @@ In [two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If every event introduces new field names, inspect the input before raising the field limit.** Compare original events with the write index mapping. If paths such as `stats.<request ID>.latency` change with each request, send the ID and latency as values in two fixed fields, `request_id` and `latency`. Test a higher limit only for a fixed set of fields.
+**If every event introduces new field names, inspect the input before raising the field limit.** Compare the original events with the write index mapping. Move variable identifiers such as request IDs or customer numbers out of field names and into the values of fixed fields. For example, split `stats.<request ID>.latency` into `request_id` and `latency`. Test a higher limit only for a fixed set of fields.
 
-Raising the limit leaves older documents unchanged. In the test, a search for 7 in `extra` found only `new`. It found `old` only after we rewrote it.
+Check older documents separately. After we raised the limit, a search for 7 in `extra` found only `new`. It found `old` only after we rewrote it.
 
-After a refresh, skip replay if each required value, including each required array element, returns all expected document IDs. Put missing IDs on the recovery list and hold off on resending until you’ve checked the original records and the latest changes.
+After a refresh, search for each required value. Skip replay if every value, including each required array element, turns up in all expected documents. If even one required value is missing from search results, put the affected document ID on the recovery list. Hold off on resending until you’ve checked the original records and the latest changes.
 
 </aside>
 
