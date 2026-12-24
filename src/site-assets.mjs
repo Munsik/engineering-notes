@@ -16,11 +16,11 @@ const search = koEn('검색 품질', 'Search quality');
 const support = koEn('한국어 상담과 RAG', 'Korean support and RAG');
 const detection = koEn('보안 탐지', 'Security detection');
 const setup = koEn('Elasticsearch 구성', 'Elasticsearch configuration');
-const incident = koEn('장애 대응', 'Incident response');
 const game = koEn('2분 게임 · 소리 있음', 'Two-minute game with sound');
 
 export const sections = {
   experiments: koEn('실험실', 'Experiments'),
+  games: koEn('게임', 'Games'),
   tools: koEn('도구', 'Tools'),
   workshops: koEn('워크숍', 'Workshops'),
 };
@@ -34,6 +34,8 @@ const lab = (id, group, path, articles, title, description, mode = recorded) => 
   mode,
   kind: 'experiments',
 });
+// A case inside a game. It appears on the game's card and in the matching article.
+const play = (id, parent, ...rest) => ({ ...lab(id, undefined, ...rest), kind: 'games', parent });
 
 const items = [
   lab(
@@ -427,9 +429,21 @@ const items = [
     ),
     exercise,
   ),
-  lab(
+  {
+    id: 'oncall-3am',
+    kind: 'games',
+    path: oncall,
+    articles: ['operations/10-incident-runbook'],
+    title: koEn('새벽 3시 장애 당직', 'On Call at 3 A.M.'),
+    description: koEn(
+      '화면은 GREEN인데 서비스는 안 됩니다. 시간은 실제로 흐르고, 팀장은 재시작하자고 합니다. 명령을 실행하고 전화에 답하며 원인을 찾으세요. 실측한 장애 사례가 바탕입니다.',
+      'The screen says GREEN, but the service is down. The clock runs in real time and your team lead wants to restart everything. Run commands, answer the phone and find the cause. The cases build on measured failures.',
+    ),
+    mode: koEn('장애 대응 · 사건 3개, 결말 18개 · 한 판에 2분 안팎', 'Incident response · 3 cases, 18 endings · about two minutes a round'),
+  },
+  play(
     'oncall-green',
-    incident,
+    'oncall-3am',
     oncall + '?case=1',
     ['operations/07-unstable-cluster', 'operations/10-incident-runbook'],
     koEn('화면은 GREEN인데 주문 조회가 안 된다면 무엇부터 볼까요?', 'The screen says GREEN but order lookup is down. What do you check first?'),
@@ -439,9 +453,9 @@ const items = [
     ),
     game,
   ),
-  lab(
+  play(
     'oncall-disk',
-    incident,
+    'oncall-3am',
     oncall + '?case=2',
     ['operations/04-disk-full'],
     koEn('디스크가 차서 로그가 안 들어올 때 무엇을 지울까요?', 'The disk is full and logs have stopped. What do you delete?'),
@@ -451,9 +465,9 @@ const items = [
     ),
     game,
   ),
-  lab(
+  play(
     'oncall-query',
-    incident,
+    'oncall-3am',
     oncall + '?case=3',
     ['operations/06-expensive-queries'],
     koEn('검색이 됐다 안 됐다 할 때 누구에게 전화할까요?', 'Search keeps failing on and off. Who do you call?'),
@@ -463,6 +477,18 @@ const items = [
     ),
     game,
   ),
+  {
+    id: 'signal-harbor',
+    kind: 'games',
+    path: 'https://munsik.github.io/signal-harbor/',
+    articles: ['elastic'],
+    title: koEn('Signal Harbor: 구조선으로 배우는 Elastic Stack', 'Signal Harbor: learn the Elastic Stack by rescue boat'),
+    description: koEn(
+      '구조선을 몰며 Elastic Stack을 배웁니다. 무전으로 오는 문제에 답하고, 섬에서는 로그가 대시보드까지 가는 과정을 직접 연결합니다. Elastic을 처음 접한다면 여기서 시작하세요.',
+      'Learn the Elastic Stack at the helm of a rescue boat. Answer questions over the radio, then follow a log from file to dashboard on each island. Start here if Elastic is new to you.',
+    ),
+    mode: koEn('Elastic Stack 입문 · 항로 9개, 섬 5곳', 'Elastic Stack basics · 9 routes, 5 islands'),
+  },
   {
     id: 'slack',
     kind: 'tools',
@@ -504,7 +530,8 @@ export const paths = [
 ];
 
 const changes = [
-  ['2026-12-25', 'oncall-green', koEn('장애 대응 게임 ‘새벽 3시 장애 당직’ 사건 3개', 'On Call at 3 A.M., an incident game with three cases')],
+  ['2026-12-25', 'oncall-3am', koEn('장애 대응 게임 ‘새벽 3시 장애 당직’ 공개', 'On Call at 3 A.M., an incident response game')],
+  ['2026-12-22', 'signal-harbor', koEn('Elastic Stack 입문 게임 ‘Signal Harbor’ 공개', 'Signal Harbor, a game for learning the Elastic Stack')],
   ['2026-12-19', 'control-placement', koEn('반출 승인 재검사 위치 비교', 'Compare approval checks across export routes')],
   [
     '2026-12-18',
@@ -552,6 +579,7 @@ export function catalog(locale, base) {
       link,
       note,
       group: item.group?.[locale],
+      parent: item.parent,
       title: item.title[locale],
       description: item.description[locale],
       mode: item.mode[locale],

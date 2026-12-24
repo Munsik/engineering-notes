@@ -8,6 +8,7 @@ const id = baseIdOf(route.id.replace(/(^|\/)index$/, '')).split('/')[0];
 const tabs = [
   ['', en ? 'Notes' : '기술 노트'],
   ['experiments', en ? 'Labs' : '실험실'],
+  ['games', en ? 'Games' : '게임'],
   ['tools', en ? 'Tools' : '도구'],
   ['workshops', en ? 'Workshops' : '워크숍'],
   ['about', en ? 'About' : '소개'],
@@ -24,6 +25,6 @@ const active = tabs.some(([slug]) => slug === id) ? id : '';
   a:is(:hover,[aria-current]) {color:var(--sl-color-text-accent);border-color:currentColor}
   @media(width < 32rem) {
     .hub-nav{justify-content:space-between;gap:0;margin-bottom:.7rem}
-    a{font-size:clamp(.78rem,3.7vw,.95rem);min-width:44px}
+    a{font-size:clamp(.78rem,3.7vw,.95rem);min-width:40px}
   }
 </style>

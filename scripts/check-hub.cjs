@@ -22,7 +22,7 @@ async function check(browser, lang, width) {
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id + ' overflow');
     assert.equal(await p.getAttribute('html', 'lang'), lang);
     const links = p.locator('.hub-nav a');
-    assert.equal(await links.count(), 5);
+    assert.equal(await links.count(), 6);
     assert(
       await links.evaluateAll((els) =>
         els.every((el) => el.offsetHeight >= 44 && el.offsetTop === els[0].offsetTop),
@@ -61,7 +61,8 @@ async function check(browser, lang, width) {
     await fit('practice');
     await p.click('.hub-nav a');
     for (const [kind, count] of [
-      ['experiments', 50],
+      ['experiments', 47],
+      ['games', 5],
       ['tools', 1],
       ['workshops', 1],
     ]) {
@@ -72,7 +73,9 @@ async function check(browser, lang, width) {
       await p.click('.hub-nav a[href$="/' + kind + '/"]');
       await p.waitForURL(root + kind + '/');
       assert.equal(await p.locator('[data-asset]').count(), count);
-      if (kind !== 'experiments') {
+      if (kind === 'games')
+        assert.equal(await p.getAttribute('#oncall-disk', 'href'), 'https://munsik.github.io/oncall-3am/?case=2&lang=' + lang);
+      if (kind === 'tools' || kind === 'workshops') {
         const id = kind === 'tools' ? 'slack' : 'search-lab';
         const repo = kind === 'tools' ? 'elastic-slack-automation' : 'es-hybrid-search-lab';
         const suffix = lang === 'ko' ? '/blob/main/README.ko.md' : '';
