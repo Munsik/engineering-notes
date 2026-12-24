@@ -107,7 +107,7 @@ PUT kbn:/api/alerting/v2/action_policies/notes-96-ua-policy
 }
 ```
 
-다른 정책에 `notes-96-route`와 `ops`가 있다면 이 룰에 `ops`가 없어도 [알림 정책의 범위](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies)에 들 수 있습니다. 라우팅 태그는 하나만 겹쳐도 됩니다. 정책에 KQL 조건도 있다면 경보가 그 조건까지 충족해야 합니다. [여섯 가지 조건을 모의 계산했습니다](https://github.com/Munsik/engineering-notes/blob/5d2d67519cfddb1da47e4d76d30069eb37827629/labs/editorial-103/policies-and-tokens/policy-check.py). 범위를 비워 둔 정책은 같은 스페이스의 모든 알림 대상에 적용됩니다. 시험 전에 두 정책과 범위가 비어 있는 정책의 수신처를 확인하세요. 범위를 통과해도 실제 수신 여부는 목적지에서 확인해야 합니다.
+**KQL 조건이 거짓이면 라우팅 태그가 일치해도 이 경보는 [정책의 적용 범위](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies)에서 빠집니다.** 예를 들어 다른 정책이 `notes-96-route`와 `ops` 중 하나를 요구하면 이 룰은 첫 번째 태그로 태그 검사를 통과합니다. 하지만 정책에 추가한 KQL 조건까지 통과해야 합니다. 룰의 일반 태그를 바꿔도 KQL 조건이 거짓인 한 결과는 같습니다. [여섯 가지 조건을 모의 계산했습니다](https://github.com/Munsik/engineering-notes/blob/5d2d67519cfddb1da47e4d76d30069eb37827629/labs/editorial-103/policies-and-tokens/policy-check.py). 범위를 비워 둔 정책은 같은 스페이스의 모든 알림 대상에 적용됩니다. 시험 전에 두 정책과 범위가 비어 있는 정책의 수신처를 확인하세요. 범위를 통과해도 실제 수신 여부는 목적지에서 확인해야 합니다.
 
 룰과 정책은 07:13에 만들었지만 Workflow는 07:16에 준비됐습니다. [Kibana API](https://www.elastic.co/docs/api/kibana/group/endpoint-workflows)에서 `POST /api/workflows`는 여러 Workflow를 한 번에 만들 때, `POST /api/workflows/workflow`는 하나를 만들 때 씁니다. Workflow가 없었던 두 시점에 두 경보 모두 `workflow_not_found`를 기록했습니다.
 
