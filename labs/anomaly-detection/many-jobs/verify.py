@@ -22,7 +22,8 @@ assigned = n - source['_env']['preexisting_open_jobs']
 waiting = 600 - assigned
 assert n == 512 and assigned == 499 and steps[3]['assigned'] == 0
 assert waiting == steps[3]['waiting'] == 101 and 'ad_memory_gb_after' not in steps[3]
-check_row('| 3 |', t, assigned, '22.4')
+assert steps[2]['ad_memory_gb_after'] == 22.35
+check_row('| 3 |', t, assigned, f"{steps[2]['ad_memory_gb_after']:.2f} GB")
 check_row('| 4 |', waiting)
 assert source['alloc_reopen']['trace_sec_assigned'][-1] == [132, 480]
 assert source['alloc_reopen']['open_api_sec'] == 49.7
