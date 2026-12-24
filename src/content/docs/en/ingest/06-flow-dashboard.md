@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
+translatedFrom: fc9300eaa2e512f10dbd380d2b682048c7cb9dee
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -30,7 +30,7 @@ We withdrew the UDP loss estimate and the claim about where events went missing 
 | --- | --- | --- | --- |
 | Source | Count sent by the source (where available) | | The source system |
 | Agent input | Events processed per input (`filebeat_input.events_processed_total`) | UDP `filebeat_input.system_packet_drops`, `filebeat_input.receive_queue_length` | `metrics-elastic_agent.filebeat_input-*` |
-| Agent output | `beat.stats.libbeat.output.events.acked` | `pipeline.queue.filled.pct` (a ratio between 0 and 1), `pipeline.events.dropped`, `output.events.failed` | `metrics-elastic_agent.elastic_agent-*` (Agent 9.2 and later), `metrics-elastic_agent.filebeat-*` (earlier Agents) |
+| Agent output | `beat.stats.libbeat.output.events.acked` | `pipeline.queue.filled.pct` (a ratio between 0 and 1), `pipeline.events.dropped`, `output.events.failed` | `metrics-elastic_agent.elastic_agent-*` (Agent 9.5.3 in the lab), `metrics-elastic_agent.filebeat-*` (additional pattern to check) |
 | Logstash | `logstash.pipeline.total.events.in` (counter), `logstash.pipeline.total.flow.input_throughput` | `total.flow.queue_backpressure`, `total.flow.worker_utilization`, DLQ | Logstash integration (`metrics-logstash.pipeline-*`) |
 | Elasticsearch | Document growth per data stream, indexing rate | Failure store count, `_ignored` rate | The data stream itself, Stack Monitoring |
 | Delay | `event.ingested` - `@timestamp` | | The data stream itself |
@@ -42,16 +42,16 @@ The pipeline data stream of the Logstash integration collects flow metrics under
 | Screen | What it shows | Limits |
 | --- | --- | --- |
 | Agent details in Fleet, `[Elastic Agent]` dashboards | Status, CPU, memory, input and output events per Agent | Per Agent, not the whole ingest path |
-| Logstash integration dashboards | Throughput per node and pipeline, time per plugin, flow metrics | Metrics collected by Agent cannot be used with the Stack Monitoring UI |
+| Logstash integration dashboards | Throughput per node and pipeline, time per plugin, flow metrics | The Stack Monitoring UI does not display metrics collected with `Metrics (Elastic Agent)` |
 | Logstash pipeline viewer in Stack Monitoring | Pipeline structure and processing time per plugin | Only when collected the Stack Monitoring way |
 | Streams (GA in 9.2) | Processing and retention per data stream, failed documents and error types in the Data quality tab | Collector stages are not visible |
 | Data Set Quality (beta) | Degraded document ratio per data set | Documents that failed and were not stored are seen on the failure store side |
 
-The basis:
+Before choosing a view, check how you collect metrics and which failures the system records.
 
-- The Logstash integration documentation recommends collecting with Agent, and notes that this approach is not compatible with the Kibana Stack Monitoring UI (README of the `logstash` package in elastic/integrations).
-- Check the Data quality tab in [Streams](https://www.elastic.co/docs/solutions/observability/streams/streams) for failed documents. These panels work independently of [Streams Map](https://www.elastic.co/docs/manage-data/ingest/streams/streams-map). Verify whether your deployment supports it.
-- Data Set Quality is beta on both Stack and Serverless ([Data set quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)).
+- [Logstash integration 2.11.3](https://www.elastic.co/docs/reference/integrations/logstash) is available with Basic. Select `Metrics (Elastic Agent)` for the integration dashboards. If you need the Stack Monitoring UI in Kibana, turn that option off and select `Metrics (Stack Monitoring)`.
+- If [Streams](https://www.elastic.co/docs/solutions/observability/streams/streams) shows no failed documents, check the target data stream’s [failure store settings and read permissions](https://www.elastic.co/docs/solutions/observability/streams/manage-data-quality). The [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store) has been generally available since Stack 9.1. Even when enabled, it excludes rejections caused by backpressure and document version conflicts. Check the sender’s write responses.
+- [Data Set Quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring) is in beta on both Stack and Serverless. Only Serverless lets you open failed documents directly in Discover from this page. This example doesn’t use [Streams Map](https://www.elastic.co/docs/manage-data/ingest/streams/streams-map), a preview feature on Serverless.
 
 ![Part of Elastic Agent's Agent metrics dashboard, showing memory usage, maximum queue usage, acked events per second (succeeded, failed) and problem events.](../../../../assets/ingest/ingest-agent-dashboard.jpg)
 
@@ -86,10 +86,10 @@ P1 in the [dashboard JSON](https://github.com/Munsik/engineering-notes/blob/main
 
 These examples adapt panels from the [lab setup](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose) with Stack 9.5.5, Agent 9.5.3 and 9.5.4, and two Logstash nodes. Check field names and types in your installed packages.
 
-Two things to know before writing these queries (checked in the lab):
+First, check where the metrics land and which indices the query reads.
 
-- On Agent 9.5.3, self-monitoring metrics (`beat.stats.*`) went to `metrics-elastic_agent.elastic_agent-*` per `component.id`, and `metrics-elastic_agent.filebeat-*` was never created. I take this to be because from 9.2, self-monitoring runs as a Beat receiver in the OpenTelemetry Collector built into Agent ([Elastic Agent as an OpenTelemetry Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)). If Agents older than 9.2 are mixed in, specify both data streams.
-- The time series data streams (TSDS) store `acked` as a counter. Use `TS` with [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase) to estimate the increase over a window. If samples are missing around a restart, check the count against the event ledger.
+- [Starting in Agent 9.2](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector), self-monitoring runs on the embedded OpenTelemetry Collector by default. In our Agent 9.5.3 lab, `beat.stats.*` appeared in `metrics-elastic_agent.elastic_agent-*` by `component.id`. The Agent never created `metrics-elastic_agent.filebeat-*`. If you run multiple versions, check which metrics each pattern actually matches.
+- [`TS`](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts) and [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase) became generally available in Stack 9.4. A wildcard in `TS` silently skips matching indices outside `time_series` mode. Check that all expected indices are covered before estimating the increase in the cumulative `acked` counter. If samples are missing around a restart, check the count against the sender’s ledger.
 
 P2 groups delays by event time (`@timestamp`). A late document contributes to the storage line in P1 at ingest time (`event.ingested`) and to P2 at its original event time. Events that have yet to arrive are absent from the delay calculation. Even with a low p95, check P7 for gaps in arrivals.
 
@@ -185,7 +185,9 @@ What if one host sends two datasets? In a [separate test](https://github.com/Mun
 
 The dashboard JSON defaults to six hours. When checking P7’s one-day condition, verify that the [dashboard and panel time ranges](https://www.elastic.co/docs/explore-analyze/dashboards/using) include the relevant documents. Match your inventory by `data_stream.dataset` and `host.name` against last arrivals **before applying the 15-minute filter**. The filtered table also omits sources that just reported.
 
-Suppose branches A and B use the same hostname and dataset. A last reported 15 minutes ago and B one minute ago. Group them together and the latest arrival is only a minute old, so the table is empty. Add the branch ID shared by the logs and inventory to the grouping fields and A appears. If the records cannot distinguish the branches, leave the affected branch unknown.
+[Two runs on Elasticsearch 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence) used branches A and B with the same hostname and dataset. A last reported 15 minutes ago and B just 14 minutes and 59 seconds ago. Grouping them together kept only B’s timestamp, leaving the table empty. Adding the branch ID (`site`) shared by the logs and inventory to the `BY` clause brought back only A in both runs.
+
+After adding a receipt for A one second before the cutoff, the table was empty again in both runs. Registered branch C had no receipts and never appeared. Even after A resumes reporting, keep C’s status unknown. Without a branch ID, you can’t tell which branch went quiet. The test responses also warned of a default limit of 1,000 rows. With many branches, check for truncated results before comparing them with the inventory.
 
 | Alert | Condition | How to build it |
 | --- | --- | --- |
@@ -197,7 +199,7 @@ Suppose branches A and B use the same hostname and dataset. A last reported 15 m
 | Documents dropped by Agent | `output.events.dropped` increasing | Use `WHERE dropped > 0` as the final filter in the warning query |
 | UDP drops | `system_packet_drops` increasing | ES\|QL rule |
 
-[Built-in Agent alerts](https://www.elastic.co/docs/reference/fleet/alert-templates) require an eligible subscription or trial license before installation or upgrade. The three rules above are created automatically and disabled by default. Check that they appear in Kibana before enabling them.
+The Basic subscription label for [Elastic Agent integration 2.9.8](https://www.elastic.co/docs/reference/integrations/elastic_agent) applies to the metrics package. [Built-in Agent alerts](https://www.elastic.co/docs/reference/fleet/alert-templates) have been generally available since Stack 9.2 and have a separate subscription requirement. An eligible subscription or trial license must be in place before you install or upgrade the Agent. The installation or upgrade creates the three rules above and leaves them disabled by default. Find them in Kibana, enable them and check the execution results.
 
 For alerts on missing arrivals, the normal interval differs per source. If a firewall that logs every few seconds and a batch log that arrives a few times a day share the same threshold, you either get too many alerts or miss real gaps. Set a separate threshold per dataset.
 
@@ -205,9 +207,9 @@ For example, if the firewall’s last arrival is unknown at 10:00, hold off on s
 
 ## Managing dashboards as code
 
-The [Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards) was experimental in 9.4. Version 9.5 made it generally available with breaking changes. If you have a 9.4 definition, test it against the target version and compare the resulting panels before deploying. The `elasticstack_kibana_dashboard` resource of the Terraform provider uses the same API but is still in technical preview. Panels defined in ES|QL do not reference data views or library visualizations, which makes them easy to move between environments ([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)).
+The [Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards) was experimental in Stack 9.4 and became generally available with breaking changes in 9.5. The API is also generally available on Serverless, where a breaking change shipped on July 13, 2026. Test older JSON against the target version in staging and compare [panels and their references](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code).
 
-The dashboard from this article is in [`labs/ingest/flow-dashboard/dashboard.json`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/flow-dashboard). It was created in the lab (9.5.5) with the request below. With an ID in the `PUT`, sending it again overwrites the same dashboard.
+The dashboard from this article is in [`labs/ingest/flow-dashboard/dashboard.json`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/flow-dashboard). It was created in the lab (9.5.5) with the request below. A [second `PUT` to the same ID](https://www.elastic.co/docs/api/kibana/operation/operation-upsert-dashboard) deletes panels omitted from the request. For a partial edit, first retrieve the current definition with `GET /api/dashboards/{id}`, edit it and send the complete definition.
 
 ```bash
 curl -X PUT "$KIBANA_URL/api/dashboards/lab-ingest-flow" \
@@ -216,7 +218,7 @@ curl -X PUT "$KIBANA_URL/api/dashboards/lab-ingest-flow" \
   -d @dashboard.json
 ```
 
-When creating through the API, the `type` of an ES|QL table panel is `data_table`, and a line chart is `xy`. In environments without Logstash, panels P1-b and P4 show an `Unknown column` error, because ES|QL cannot find the fields when the data stream does not exist.
+In this JSON, the ES|QL table uses `type` `data_table` and the line chart uses `xy`. If you don’t collect Logstash metrics, check the fields in P1-b and P4 and remove unused panels from your deployment copy.
 
 <span id="what-appears-when-acked-is-zero"></span>
 

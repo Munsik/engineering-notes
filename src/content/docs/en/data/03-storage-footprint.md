@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
+translatedFrom: fc9300eaa2e512f10dbd380d2b682048c7cb9dee
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -16,7 +16,7 @@ Where storage goes inside segment files is covered in [01. Segment lifecycle](..
 
 :::note[Scope]
 - Elasticsearch 9.6.0 (Lucene 10.5.2). I compared the results with an earlier run on 9.5.5 (Lucene 10.5.1). The official documentation was rechecked in December 2026.
-- `logsdb` has been GA since 8.17 and is enabled by default for new `logs-*-*` data streams from 9.0. `columnar` and `logsdb_columnar` are tech preview in 9.5 and 9.6 ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). The defaults that changed in 9.6 are in [Columnar defaults changed in 9.6](#columnar-defaults-changed-in-96).
+- [`logsdb` has been generally available since 8.17](https://www.elastic.co/search-labs/blog/elasticsearch-logsdb-index-mode) on self-managed clusters and Elastic Cloud Hosted. Automatic enablement depends on your deployment and upgrade history. `columnar` and `logsdb_columnar` are tech preview in 9.5 and 9.6 ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). The defaults that changed in 9.6 are in [Columnar defaults changed in 9.6](#columnar-defaults-changed-in-96).
 - Footnote 15 of the [self-managed subscription matrix](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf) lists synthetic `_source` as an Enterprise feature starting in 8.17. The size tests used a trial license. The Basic observations come from separate lab notes.
 - The test environment is a local single-node Elasticsearch 9.6.0 (4 vCPUs, 1GB JVM heap), measured on December 14, 2026. 9.5.5 was measured on November 26, 2026 on a different machine (1 vCPU, 1GB JVM heap). The indexing client ran on the same machine, so treat indexing throughput and query latency as trends only. The size numbers can be taken as measured. Because the machines differ, I do not compare indexing throughput or query latency across versions. Experiment code and results are in [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint).
 - The Elastic Cloud Hosted 9.6.0 notes from December 14, 2026 cover columnar defaults for `text`, `ignore_above` and `ignore_malformed`. The original responses are unavailable.
@@ -123,7 +123,7 @@ The [codec selector](https://github.com/elastic/elasticsearch/blob/v9.6.0/server
 
 ### Where the space went: `_disk_usage`
 
-After force merge on `base` in run 2 of 9.6.0, I ran `POST <index>/_disk_usage?run_expensive_tasks=true`. The total is the store size. The [API estimates](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage) the breakdown by structure and field. Some metadata is excluded and stored fields share compressed blocks, so the parts may not add up to the total. All sizes are in MB.
+After force merge on `base` in run 2 of 9.6.0, I ran `POST <index>/_disk_usage?run_expensive_tasks=true`. The total is the store size. The [API estimates](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage) the breakdown by structure and field. Some metadata is excluded and stored fields share compressed blocks, so the parts may not add up to the total. All sizes are in MB. This API has been experimental since Elastic Stack 7.15. It’s resource intensive, so target a single backing index. Estimates for small indices can be inaccurate.
 
 | Setting | Total | stored fields | inverted index | doc values | points | Largest field |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -215,12 +215,18 @@ These observations cover local 9.5.5 and 9.6.0 nodes with Basic active. The [lab
 | `index.mode: logsdb` | STORED | None |
 | `index.mode: logsdb_columnar` | COLUMNAR_STORED | None |
 
-The official documentation also says logsdb falls back to the original `_source` without the required subscription.
+In [two separate runs on 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence), the first license check returned 404 both times. Once the license showed `active` and `basic`, I created four standalone indices. Each create request returned 200 with no warnings. The default standard index, the standard index that requested synthetic source and the `logsdb` index all reported `STORED`. Only `logsdb_columnar` reported `COLUMNAR_STORED`.
+
+GET returned the original `route` array, `["b","a","b"]`, in all four cases. In the last index, though, `{"service":{"name":"red"}}` came back as `{"service.name":"red"}`. If an application reads the `service` object, compare its actual output before switching to this mode.
+
+Without the subscription required for synthetic source, [`logsdb`](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure) stores the original JSON. In [`logsdb_columnar`](https://www.elastic.co/docs/reference/elasticsearch/columnar), the fallback is `columnar_stored`. It stores a flattened document at index time. You get the same content as you would with reconstruction at query time, so this fallback won’t restore the pairs in an array of objects. Check the [Hosted subscription matrix](https://www.elastic.co/subscriptions/cloud) separately for each mode and its synthetic source feature.
+
 In 9.5.5, `LogsdbIndexModeSettingsProvider.java` can select stored source based on the decision in `LogsdbLicenseService.java`. Legacy exceptions depend on the license start date and specific uses such as time series. Do not assume they cover ordinary logs.
-So check the license before counting on logsdb savings in a sizing estimate, and in production check `index.mapping.source.mode` on the backing indices directly.
+
+[Get the index settings](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-settings) and record the mode, codec, source mode and sort fields for each backing index. Replace `logs-*` with the stream name you want to check.
 
 ```console
-GET logs-*/_settings/index.mode,index.mapping.source.mode,index.sort.field?include_defaults=true&flat_settings=true
+GET logs-*/_settings/index.mode,index.codec,index.mapping.source.mode,index.sort.field?include_defaults=true&flat_settings=true
 ```
 
 <span id="hostname-sorting-only-applies-through-a-data-stream-template"></span>
@@ -234,7 +240,7 @@ The [sort settings](https://www.elastic.co/docs/manage-data/data-store/data-stre
 | `index.mode: logsdb` in a create index request, `host.name` mapped as keyword | `["@timestamp"]` |
 | `index.mode: logsdb` in an index template without `data_stream` | `["@timestamp"]`, and the `host.name` field is not injected |
 | `index.mode: logsdb` in an index template with `data_stream: {}` | `["host.name", "@timestamp"]` |
-| A data stream named `logs-*-*` (default behavior since 9.0) | `["host.name", "@timestamp"]` |
+| A data stream named `logs-*-*` (default settings in this test) | `["host.name", "@timestamp"]` |
 
 The source shows the same condition. Sorting and field injection are based on the index mode read from the template (`LogsdbIndexModeSettingsProvider.java`), and the function that reads the index mode from a template returns nothing unless it is a data stream template (`retrieveIndexModeFromTemplate` in `ProjectMetadata.java`).
 
@@ -244,7 +250,9 @@ A comparison using two ordinary indices may omit the sort applied to a data stre
 
 ### New data streams
 
-Starting in Elastic Stack 9.0, new `logs-<dataset>-<namespace>` data streams default to logsdb. If you upgraded from 8.x, check [which streams existed at upgrade time](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream#logsdb-availability) and verify the effective template. The name alone cannot establish the mode. For other names, set the index mode as follows.
+[The defaults for `logs-*-*` streams](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream#logsdb-availability) depend on your deployment. Starting in Elastic Stack 9.0, new streams matching this pattern default to `logsdb`. If you upgraded from 8.x and had no matching streams at the time, new matching streams get `logsdb` automatically. If you already had matching streams, check the effective template and the settings of the new backing index.
+
+In Elasticsearch, Observability and Security Serverless projects, `logsdb` is generally available and applies automatically to both new and existing matching streams. [`columnar` and `logsdb_columnar` on Serverless](https://www.elastic.co/docs/release-notes/cloud-serverless) are in technical preview. Vector Database projects support none of these three modes. The license checks and force merges in this article are specific to the self-managed tests. Here’s how to set the mode for a different naming pattern on Elastic Stack.
 
 ```console
 PUT _index_template/app-logs
@@ -269,7 +277,7 @@ Besides the doc values format described in [Changes from 9.5.5](#changes-from-95
 The December 14, 2026 comparison on Elastic Cloud Hosted 9.6.0 used the same mapping on both indices. The fields were `message` as `text`, `tag` as `keyword` with `ignore_above: 10`, and `n` as `long` with `ignore_malformed: true`. The [Dev Tools record](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/columnar-96.console) contains requests and comments describing the results. The original responses and variation across runs remain unverified.
 
 - The 9.6.0 Dev Tools notes list `index_options` for `message` as `docs` on the columnar index and `positions` on the standard index. The columnar index also had `norms` off. Of “disk full on node a” and “full disk on node b,” only the first reportedly matched “disk full” with both `match_phrase` and ES|QL `MATCH_PHRASE`. Two documents cannot establish the cost under production load.
-- `ignore_above` is accepted but has no effect. With a 26-character value, the standard index dropped `tag` and recorded it in `_ignored`, while the columnar index stored the value, and it came back from both a `term` query and ES|QL. Every value is stored regardless of length, so a value longer than 32766 bytes can fail the indexing request. In the lab, a 33,000-byte value in a `keyword` field with `"index": true` failed with an `immense term` error (400), while a `keyword` field without an `index` setting accepted the same value (201).
+- Columnar indices created on 9.6 accept `ignore_above` but don’t enforce it. According to the notes, the standard index recorded the field in `_ignored` for a 26-character value. On the columnar index, both a `term` query and ES|QL found the value. The [documentation](https://www.elastic.co/docs/reference/elasticsearch/columnar) says indexing fails above 32,766 bytes. For a 33,000-byte `keyword` value, the notes report HTTP 400 with `"index": true` and 201 with `index` omitted. The original response for the latter case is missing, so the discrepancy remains unresolved. Don’t rely on that observation to accept oversized values.
 - Values rejected by `ignore_malformed` go to the `<field>._on_failure` column. In the lab, a non-numeric value in `n` left `n` empty on both indices. However, `n._on_failure` on the columnar index did not show up in the mapping, in `docvalue_fields` or in ES|QL (`Unknown column`). The 9.6.0 source (`OnFailureStoredValues`) says the column is read only to rebuild synthetic `_source` and is invisible to block loaders, ES|QL and aggregations. The original value (`not-a-number`) did come back in `_source`, so `_source` is where to look for rejected values. The documentation also says that values a mapped field accepts but can't index normally are still returned in `_source`.
 - Indices created before 9.6 keep the previous behavior for `ignore_above` and `ignore_malformed`.
 - On 9.6, you can search `text` and `match_only_text` fields with `index: false` ([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). Reading and analyzing every value requires expensive queries. Elasticsearch rejects these searches if `search.allow_expensive_queries` is `false`. The Dev Tools notes report one hit, the first document, with a score of 1 for `match_phrase` on `raw` with `disk full`. A `term` query for `disk` matched both documents. The response filter requested only the count, so the scores are unverified.
