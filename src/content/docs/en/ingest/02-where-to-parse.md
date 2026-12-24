@@ -1,7 +1,7 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: 76268af97ac86147dd5d0c76a58b2b54641b2599
+translatedFrom: c1cbe1d7ba1cbf28896bec8296ba6890487d6449
 sidebar:
   label: 02. Where to parse
   order: 2
@@ -66,13 +66,26 @@ PUT _ingest/pipeline/logs-nginx.access@custom
 }
 ```
 
-If you edit the integration's own pipeline, the next integration upgrade overwrites it. Always put additions in `@custom`.
+Upgrading the integration overwrites direct edits to its managed pipeline. Use the example above only if `labels.site` is optional. If you count incidents by site, you need that field. With `ignore_failure: true`, processing continues even if `set` fails, so the report can miss incidents.
+
+### Should processing continue after a parse error?
+
+Suppose you extract a username with `dissect` and then classify a login event. In [Elastic’s error handling example](https://www.elastic.co/docs/manage-data/ingest/transform-enrich/error-handling), [where you put `on_failure`](https://www.elastic.co/docs/manage-data/ingest/transform-enrich/ingest-pipelines) determines whether classification runs after a parse error.
+
+- If you can identify a login independently from the original message, set `event.kind` to `pipeline_error` in the `dissect` processor’s `on_failure`. Once the handler succeeds, the classification step still runs.
+- If classification depends on the parsed result, leave the exception unhandled at the processor and mark the event in the pipeline’s `on_failure`. Elasticsearch skips the remaining steps in that pipeline.
+
+In either case, if the handler succeeds and the document indexes successfully, the failure store has no record of that error. A field the parser never created also leaves no trace in [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field), which lists fields skipped during indexing. Ingest handlers cannot catch mapping conflicts that occur during indexing.
+
+In a [separate simulation](https://github.com/Munsik/engineering-notes/tree/4cf6815698da8f344f784ed2fb2b49beec938d00/labs/editorial-103/lines-and-handlers) on an Elasticsearch 9.6.0 trial, we used the `_simulate` API to test a step that sets `continued` after `grok`. Valid input produced a username and the marker on both paths. In both runs, malformed input got the marker only when `grok` handled the error. Neither path produced a username for that input. Simulation cannot establish whether indexing succeeded.
+
+Send a matching and a nonmatching message to a test stream. Start with `event.category` absent from both. For the ID that failed to parse, check that `event.kind` is `pipeline_error`. Whether the classification step added `authentication` to `event.category` tells you which path the event took.
 
 ## Where failed documents go
 
 | Where it fails | Default behavior | How to keep it |
 | --- | --- | --- |
-| Unhandled ingest pipeline error | With the failure store off, Elasticsearch rejects the document. Check the item status to determine how the collector handles it. | Processor or pipeline `on_failure`, failure store |
+| Unhandled ingest pipeline error | With the failure store off, Elasticsearch rejects the document. Check the item status to determine how the collector handles it. | On a data stream with the failure store enabled, check the item response for `"failure_store": "used"`. |
 | String supplied for an object field | Document rejected. `ignore_malformed` cannot handle this structural error | Check the source and field type in the failure store |
 | Value skipped during indexing (`ignore_above`, `ignore_malformed`) | The document is stored but the skipped value is not searchable | Recorded in the `_ignored` field. Shows as a degraded document in Data Set Quality (beta) |
 | Item status 400 or 404 in the Logstash Elasticsearch output | DLQ if enabled, otherwise dropped with only a warning log | Logstash DLQ |
@@ -111,7 +124,7 @@ Once you fix the cause, retrieve the stored version of each failed document and 
 | --- | --- |
 | Documents sent | 300 (240 valid, 30 mapping failures with a string where an object belongs, 30 pipeline failures where the dissect pattern did not match) |
 | Right after indexing | 240 expected in the data stream (no initial count recorded). 60 in the failure store (30 `document_parsing_exception`, 30 `find_match`). 30 had no `error.pipeline` |
-| Cause fixed | Added `ignore_failure` to the dissect in the default pipeline, and renamed the string `response` to `labels.response_raw` in the reprocessing pipeline |
+| Replay settings | Added `ignore_failure` to the dissect in the default pipeline, and renamed the string `response` to `labels.response_raw` in the reprocessing pipeline |
 | Reindex | All 60 `created`, 0 failures |
 | After reprocessing | 300 in the data stream |
 
@@ -167,7 +180,11 @@ The Filebeat syslog input was deprecated in 8.14, and the documentation says to 
 
 On local 9.6.0 we induced 30 pipeline and 30 mapping failures among 300 events. In both runs, after remediation, reindex `created ÷ total` was 60/60 with zero conflicts or failures. The final stream held 300 documents, 30 with `labels.response_raw` and 270 with `user.name`.
 
-That puts coverage of the user field at 270/300 (90%). For a report by user, hold off on sign-off until you inspect the other 30 source records. All 60 historical failures remained in each run. Check timestamps and error types to identify new failures. These counts cannot compare parser throughput or prove safe duplicate replay.
+An [`exists` query](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-exists-query) matched `user.name` in 270/300 documents (90%). The [input generator](https://github.com/Munsik/engineering-notes/blob/ac83bfa770d747e9d510d3cc81a7216d834e983d/labs/ingest/failure-remediation/run.py) produced 30 messages like `broken line 7` with no username in the original. Setting `ignore_failure` let those lines through. Parsing them again cannot supply a name.
+
+If usernames are required, hold the report. When the original contains a name, fix the extraction rule and verify that searching for the expected name returns the right ID. When the original lacks a name, obtain corrected records from the sender or report how many records you excluded. The two runs measured counts. They cannot establish that each ID had the correct name or that replaying again would avoid duplicates.
+
+All 60 historical failures remained in each run. To count new failures after recovery, check the failure timestamp and distinguish the indices written before and after rollover.
 
 In a [separate test with four synthetic log entries in a regular index](https://github.com/Munsik/engineering-notes/tree/7d1aadec8d643ef0941cca76a15b4ff3a19f7264/labs/editorial-103/partial-results), the [bulk request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) returned HTTP 200 in both runs on Elasticsearch 9.6.0 Trial. The item statuses were 201, 400, 201 and 201. Only ID 1 had `pending` in an integer field. We corrected that value, retried just that item and checked all four IDs and values. This test used no failure store.
 
@@ -191,7 +208,7 @@ Compare the original event, parsed output and stored values for the same documen
 | A source with an integration | Use the integration as is, with additions in `@custom` |
 | No integration, simple transformation | Ingest pipeline (dissect first, grok only when needed) |
 | Enrichment through external lookups, multiple outputs | Logstash |
-| Preserve failed documents | Check the failure store for pipeline and mapping errors and the Logstash DLQ for item errors 400 and 404. Inspect the write response for 409 and 429. |
+| Preserve failed documents | Look for the marker set by `on_failure` in the destination stream. For unhandled exceptions and mapping errors, check the failure store if enabled. For Logstash item errors 400 and 404, check the DLQ if enabled. Inspect the write response for 409 and 429. |
 
 ## References
 

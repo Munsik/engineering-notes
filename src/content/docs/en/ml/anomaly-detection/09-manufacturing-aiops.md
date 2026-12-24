@@ -1,7 +1,7 @@
 ---
 title: "Designing a manufacturing AIOps approval flow with Elastic Workflows"
 description: "This design example covers 13 jobs for MES logs, APM and host metrics. A workflow passes the AI analysis to an operator for approval before action."
-translatedFrom: 89d1c36f3c87a326df4669502f3b6af1631d2ea2
+translatedFrom: c1cbe1d7ba1cbf28896bec8296ba6890487d6449
 sidebar:
   label: "09. Use case: factory AIOps"
   order: 9
@@ -80,7 +80,7 @@ flowchart LR
 
 | # | Situation | What an alert can miss | Jobs to inspect | Operator checks |
 | --- | --- | --- | --- | --- |
-| 1 | Friday 22:00, the receiving thread of the line 2 equipment interface stops. Process, CPU and memory are normal, no ERROR logs. Only the next morning does someone notice zero Track-outs for 9 hours | Error counts and high CPU thresholds can miss a stalled receiver. | L3, A2 (count drop), H6 | If the MES ledger shows completions, investigate collection first. |
+| 1 | Friday 22:00, the receiving thread of the line 2 equipment interface stops. Process, CPU and memory are normal, no ERROR logs. Only the next morning does someone notice zero Track-outs for 9 hours | Error counts and high CPU thresholds can miss a stalled receiver. | L3, A2 (Track-out count per service), H6 | If the MES ledger shows completions on line 2, investigate collection first. |
 | 2 | Right after a deployment, one Track-in request for a particular lot keeps retrying on a DB lock. Thousands of identical WARNs in 15 minutes, and a `LockTimeoutException` never seen before in APM | A log volume alert fires, but telling a full outage from a single bad request means digging through logs by hand. | L1, A3 | If both jobs identify the same `trace.id`, check failures on other requests before treating the issue as isolated. |
 | 3 | 10:00, database storage slows down. Ten minutes later, average Track-in response goes from 0.3 to 2 seconds, and iowait rises on the DB server | Alerts fire separately on each screen, which slows down finding the cause. | A4, A2, H3 | Use the overall score to select a window, then compare timestamps across jobs. |
 | 4 | Memory on one of 12 AP servers rises 2% every day and hits OOM two weeks later | No signal until a fixed threshold is reached. | H1, H5 | Check the host trend and compare it with peers. The model may learn a gradual rise as normal. |
@@ -783,7 +783,11 @@ PUT _ml/anomaly_detectors/mes-log-heartbeat-drop
 
 ### A2. Key MES transactions `mes-apm-key-tx`
 
-Track-out volume can fall while the service average stays flat. Scenarios 1 and 3 call for separate checks on Track-in, Track-out and Lot Start.
+In scenarios 1 and 3, A2 tracks Track-in, Track-out and Lot Start separately for each service. The [`composite` aggregation](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-composite-aggregation) below groups APM metric documents by minute, `service.name` and `transaction.name`. If both lines use `mes-core` for `TrackOut`, an increase on line 1 can mask a drop on line 2.
+
+**Check line 2 even if A2 raises no alert for a drop in volume.** Compare line 2 completions in the MES ledger with `TRACK_OUT COMPLETED` messages for the same 15 minutes. Filter the raw logs by the machine’s `labels.eqp_id` and the completion message because L3 also counts heartbeats for that machine.
+
+In a [synthetic test of the grouping keys](https://github.com/Munsik/engineering-notes/tree/4cf6815698da8f344f784ed2fb2b49beec938d00/labs/editorial-103/lines-and-handlers), each document represented one completion. We assigned one completion per minute to each line for 15 minutes. Relabeling every line 2 record as line 1 reduced the line 2 count from 15 to 0. Grouping by minute, service and transaction still showed two completions every minute. Both runs on an Elasticsearch 9.6.0 trial gave the same result. We tested aggregation only, without stopping production or running an ML job.
 
 This job applies the four detectors of Elastic APM's prebuilt job (latency, throughput, failure rate, count drop) per transaction name ([apm_transaction](https://github.com/elastic/kibana/tree/main/x-pack/platform/plugins/shared/ml/server/models/data_recognizer/modules/apm_transaction/ml), [article 07](../07-scenarios/#four-core-apm-service-metrics)). The source is APM transaction metrics pre-aggregated per minute, and latency is in microseconds. When the number of transaction names exceeds the APM Server limit, the excess is grouped as `_other` ([APM metrics](https://www.elastic.co/docs/solutions/observability/apm/metrics)), so first check that the key transaction names are kept as they are.
 
