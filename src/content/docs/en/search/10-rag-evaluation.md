@@ -1,15 +1,15 @@
 ---
 title: "Evaluating RAG and AI agent answers with three LLM judges"
 description: "A reviewer and GPT-5.2 each accepted 30 of 36 answers. GPT-5.2 missed a critical error. Compare verdicts on saved answers before switching judges."
-translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
+translatedFrom: 5247c4abd3397d278a3cf1d26f01db59e7909883
 sidebar:
   label: 10. Evaluating RAG and agents
   order: 10
 ---
 
-You switch the model that grades an IT help desk agent. The score drops. Do you roll back the release or rescore the saved answers? If the new judge accepts as many answers as a human reviewer, can you count on it to catch bad instructions for an emergency change?
+“We’re in a deployment freeze, but we need to ship an urgent security patch.” The IT help desk agent told the employee to register an emergency change in Orbit. That’s where the approval button for that deployment becomes available once both approvers sign off. The employee has to register the change in the change management system first.
 
-[Note 12](../12-context-metrics/) checks whether the agent received the sections it needed. Now compare the judge’s verdict with the reviewer’s decision on each answer. [Key takeaway](#key-takeaway)
+A reviewer and GPT-5.2 each accepted 30 of 36 answers. Did both catch the error? [Note 12](../12-context-metrics/) checked whether the agent received the passages it needed. Before switching judges, give the same saved answers to the current judge and the candidate. Check where each disagrees with the reviewer. [Key takeaway](#key-takeaway)
 
 :::note[Correction · December 20, 2026]
 I [rechecked the recorded judgments](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json). The instructions and the human labels changed when we supplied the cited text. The difference in agreement cannot isolate the effect of adding that text. The four reference-only scores spanned two items. The alert test ran manually.
@@ -31,13 +31,13 @@ I [rechecked the recorded judgments](https://github.com/Munsik/engineering-notes
 
 A reviewer found that the citations did not fully support six of the 36 baseline answers (base). Three judges scored the answers with the cited passages. The [item records](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json) show which unsupported answers each judge accepted and which supported answers it rejected.
 
-| Judge | Missed out of six | Rejected out of 30 supported answers | Agreement |
+| Judge | Missed out of six | Rejected out of 30 the reviewer accepted | Agreement |
 | --- | --- | --- | --- |
 | Sonnet 5 | Emergency change registration (q17) | None | 35/36 |
 | GPT-5.2 | Emergency change registration (q17) | Office Wi-Fi password (u02) | 34/36 |
 | Gemini 3.0 Flash | None | Muting notifications during maintenance (q27) | 35/36 |
 
-The reviewer and GPT-5.2 each accepted 30 answers. GPT-5.2 let through instructions to register an emergency change in the wrong system. It also rejected a Wi-Fi answer the reviewer accepted. The two disagreements canceled out in the total.
+The reviewer and GPT-5.2 agreed on 29 passes and five failures. GPT-5.2 missed the emergency change error (q17) and rejected the Wi-Fi answer the reviewer accepted (u02). The manual never says where to find the Wi-Fi password. The archive lacks the full rationales needed to explain the disagreements.
 
 Sonnet 5 and Gemini even had the same agreement rate. If a single mistake in emergency change instructions can block a release, either Sonnet 5 or GPT-5.2 alone would have missed the problem here. With Gemini, someone would need to review the rejected answer about muting notifications.
 
@@ -200,7 +200,7 @@ Sonnet 5 showed the largest gap between base and doc, with 32 to 34 passes on ba
 
 The archived notes say Gemini rejected the answer on password requirements (q09) for adding instructions to reset a password through CorpPass. The notes say those instructions appear in the manual. With only the reference answer, the judge had no way to check them against the source.
 
-The [summary for q17](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json) says every judge accepted the answer in `notable_answers`. Yet the reference-only rejection lists under `rejudge_incorrect_sets` include q17 for both GPT-5.2 and Gemini. I used those item IDs. The full rationales would be needed to tell whether both judges rejected it for the same reason.
+The [summary for q17](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json) says every judge accepted the answer in `notable_answers`. Yet the reference-only rejection lists under `rejudge_incorrect_sets` include q17 for both GPT-5.2 and Gemini. I used those item IDs. The same record’s `why gemini is low` entry says Gemini objected because the reference answer never mentioned Orbit. If that summary is accurate, agreeing with the reviewer on a rejection tells us little about whether Gemini caught the mix-up between systems. We lack GPT-5.2’s rationale.
 
 ## Judging with the cited passages
 
@@ -233,7 +233,11 @@ The [second workflow](https://github.com/Munsik/engineering-notes/blob/89735c400
 
 The [search request’s `size` parameter](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search) limits the number of returned documents. The workflow records `hits.total.value` in `passages_found`, but the prompt uses only the sections in `hits.hits`. Suppose an answer cites 11 distinct sections and each matches one document. The search can count all 11 while the prompt includes at most 10. This example follows from the code.
 
-Before rescoring, compare each answer’s `citations` with the `sid` values in the prompt. If a section is missing, retrieve it and rescore before deciding whether the citations support the answer. The test used the following criteria.
+Compare each answer’s `citations` with the `sid` values sent to the judge. If a section is missing, include it and run both judges again. **Even matching section IDs can hide a change in the text.** The workflow fetches the sections afresh on each run. The judgment document stores a match count but omits the passages. An edit between runs can put new instructions under the same ID.
+
+In a two-question example, we kept the first answer fixed at “One approval.” We changed the text of `rule-1` from “Two approvals required” to “One approval required.” The records still showed one pass out of two, but the evidence for the first answer had changed. In a separate check, we kept all inputs fixed and swapped the verdicts. The total stayed at one pass, and both questions now needed review. We ran the comparison twice with identical results, using preset verdicts throughout.
+
+For each answer run ID and question ID, keep the question, reference answer, actual answer, passages in the order shown and scoring instructions. If the inputs differ, run both judges on one saved copy. If the old text is gone, establish a fresh baseline. The experiment used the following criteria.
 
 ```text
 1. The answer must contain the key facts of the reference answer (numbers, names, procedures). If one is missing or wrong, it is incorrect.
@@ -323,7 +327,7 @@ Each run produced one score document in `notes-96-eval-scores`. The `correctness
         attribution: "${{ steps.attribution.output.values[0][1] }}"
 ```
 
-The excerpt shows part of the save step. `@timestamp` records when the scoring workflow started. In the [full aggregation](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/workflows/eval-score.yaml), the denominator for `correctness` and `citation_check` is the result count `n` per configuration and answer model in that run. The save step reads only the first row. The denominator for `attribution` is the verdict count `m` for the supplied `judge_run_id`. Zero verdicts yield a null score. Only `n` is saved in the score document.
+The excerpt shows part of the save step. `@timestamp` records when the scoring workflow started. In the [full aggregation](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/workflows/eval-score.yaml), the denominator for `correctness` and `citation_check` is the result count `n` per configuration and answer model in that run. The save step reads only the first row. The denominator for `attribution` is the verdict count `m` for the supplied `judge_run_id`. Zero verdicts yield a null score. Of the two denominators, the score document retains only `n`. If `correctness` changes when you switch only the rescoring model, first check that you aggregated the same answer run.
 
 Compare judges using the rescored verdicts for each question. Check three things before writing a score.
 
@@ -341,6 +345,8 @@ POST kbn:/s/notes-96/api/alerting/rule/notes-96-score-drop
 ```
 
 The base scores (0.917, 1.0, 0.861) raised no alert. The doc scores (0.806, 1.0, 0.639) carried a timestamp of 00:31:28 UTC on December 15, 2026. The alert started at 00:31:40.516 UTC. The score timestamp marks the start of aggregation, so the gap cannot tell us how long the alert took after the write. Writing the base scores again moved the alert to recovered. The latest scores changed. There is no record of a fix to the doc answers.
+
+To monitor doc alone, filter by configuration before selecting the latest score. In [two runs on self-managed Elasticsearch 9.6.0 with a Trial license](https://github.com/Munsik/engineering-notes/tree/a0e4978968b962c597ac4a8ae0bf5e3cc7749e0f/labs/editorial-103/latest-and-cap), we inserted correctness and attribution scores one minute apart in this order — doc (0.8, 0.7), base (0.9, 0.8), then doc (0.95, 0.9). After each insert, the global query returned 1, 0 and 0 rows below the thresholds. Adding `WHERE variant == "doc"` before sorting returned 1, 1 and 0. At the second check, nobody had reevaluated doc. We ran only the ES|QL queries. Before using this filter, check that the score documents include the configuration name.
 
 The example below shows the daily schedule. The test used one manual run of a copy without the scheduled trigger. It chains the answer, grounded judging and score workflows with `workflow.execute`. The parent workflow waited in `waiting_for_child` until each child finished, and the whole run took 8 minutes 13 seconds (6 minutes 9 seconds for answers, 1 minute 44 seconds for grounded judging).
 
@@ -389,7 +395,7 @@ A [test for missing scores](https://github.com/Munsik/engineering-notes/tree/897
 
 In two more runs, changing only the judge run ID in the aggregation gave an attribution score of 0.8 for four passes out of five synthetic judgments and a count of zero with `null` for an unmatched ID. With correctness fixed at 0.9 in a separate score document, neither case matched the original alert filter.
 
-A run can have a score even when some answers have no grade. In a [separate aggregation test on 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades), two documents had scores of 1 and 0. Removing only the second score left both documents in place. The [average](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation) rose from 0.5 to 1 while the [value count](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation) fell from two to one. Restoring the zero brought the average back to 0.5 in both runs. If each question should have one score, check each run for missing and duplicate grades before comparing averages.
+A run can have a score even when some answers have no grade. In a [separate aggregation test on 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades), two documents had scores of 1 and 0. Removing only the second score left both documents in place. The [average](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation) rose from 0.5 to 1 while the [value count](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation) fell from two to one. Restoring the zero brought the average back to 0.5 in both runs. The workflow above uses `COUNT(*)` to count judgment rows. Distinguish a missing score field from an absent judgment row, and check for missing or duplicate judgments in each run.
 
 ## Decision guide
 

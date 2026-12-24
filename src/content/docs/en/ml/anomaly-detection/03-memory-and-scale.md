@@ -1,20 +1,22 @@
 ---
 title: "Estimating model_memory_limit and node capacity in Elasticsearch ML"
 description: "Estimate memory from the number of distinct split values as well as job count. Check actual usage and model pruning when sizing ML nodes."
-translatedFrom: 6567cdf3ff4566ff14a311aebac2032c5bc03b0a
+translatedFrom: 5247c4abd3397d278a3cf1d26f01db59e7909883
 sidebar:
   label: 03. Memory and scale
   order: 3
 ---
 
-After a service launch, you still see at most 500 hosts in each 15-minute bucket. Hosts rotate, though, and the monthly total reaches 5,000 distinct hosts. Can you keep the same memory limit for a job that learns a separate baseline for each host?
+A service replaces servers every night. Your job counts requests per host in 15-minute buckets. You still see at most 500 hosts in any bucket, but the number of distinct host names in a month has risen from 500 to 5,000. Can you keep the current memory limit?
+
+Recalculate the estimate using both counts, 5,000 for the month and 500 for the busiest bucket by host count. Then replay a period that includes host turnover and compare the job’s observed memory usage with the limit in effect at the time.
 
 :::note[Correction · December 19, 2026]
 The previous explanation covered only the job’s waiting option. With no ML node, an accepted open request can leave the job unassigned.
 :::
 
 :::note[Scope]
-This covers self-managed Elasticsearch and Kibana 9.x and Elastic Cloud Hosted (ECH). We checked the documentation and the 9.6.0 synthetic tests on December 22, 2026. The month in the opening example is hypothetical.
+This covers self-managed Elasticsearch and Kibana 9.x and Elastic Cloud Hosted (ECH). On December 24, 2026, we checked the estimate and job stats APIs against the review notes for the 9.6.0 synthetic tests. The opening scenario is hypothetical.
 
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
@@ -34,7 +36,7 @@ The [estimate API](https://www.elastic.co/docs/api/elasticsearch/operation/opera
 
 This job learns a separate baseline for each `host.name` (`partition_field_name`) and looks for hosts that contributed to an anomaly (`influencers`). Start with 500 for both inputs, then change only the overall count to 5,000. Summing per-bucket counts can double-count hosts that appear in multiple buckets.
 
-```json
+```http
 POST _ml/anomaly_detectors/_estimate_model_memory
 {
   "analysis_config": {
@@ -49,11 +51,19 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 }
 ```
 
-The test held the per-bucket maximum at 500 hosts and changed only total hosts from 500 to 5,000. The estimate rose from `26mb` to `167mb` in [both 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts). The test did not train a model. Actual usage for 5,000 hosts remains unknown and could fall above or below the estimate.
+The test held the per-bucket maximum at 500 hosts and changed only total hosts from 500 to 5,000. The estimate rose from `26mb` to `167mb` in [both 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts). The API returned `167mb` in `model_memory_estimate`. This test trained no model, so the actual peak and whether that limit would suffice remain unknown.
 
 In the [log job in article 09](../09-manufacturing-aiops/#memory-estimates), the count to check is the number of distinct `trace.id` values per bucket. Label any assumed maximum and measure it again across a period that includes peak traffic.
 
-In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/f54bac790a988fcc17c0334b377f6047e3cd8370/labs/editorial-103/scope-and-ranking), each of two 15-minute buckets contained two hosts. With a and b in both buckets, the union held two hosts. Replacing only the second pair with c and d brought the total to four. Restoring a and b brought it back to two in both runs. All three cases had four documents. Checking the count alone would have missed the host turnover. This test compared host IDs without training a model for each host.
+What if only one host changes? In the first 15 minutes, a and b each send one record. The next 15 minutes bring two more records. The total number of distinct hosts depends on who sent them.
+
+| Hosts in the second bucket | Hosts across both buckets | Overall count | Bucket maximum |
+| --- | --- | ---: | ---: |
+| a, b | a, b | 2 | 2 |
+| a, c | a, b, c | 3 | 2 |
+| c, d | a, b, c, d | 4 | 2 |
+
+Adding the bucket counts in the middle row counts a twice. The [original synthetic test](https://github.com/Munsik/engineering-notes/tree/f54bac790a988fcc17c0334b377f6047e3cd8370/labs/editorial-103/scope-and-ranking) switched from the first row to the last and back in two runs. The middle row is a separate calculation to illustrate partial turnover. Even a processed count of four cannot tell you which hosts the job modeled.
 
 ## Reading memory status
 
@@ -63,7 +73,9 @@ Save [job stats](https://www.elastic.co/docs/api/elasticsearch/operation/operati
 GET _ml/anomaly_detectors/<job_id>/_stats
 ```
 
-Compare `jobs[0].data_counts.processed_record_count` with the expected count for that job. Under `jobs[0].model_size_stats`, record current usage (`model_bytes`), limit (`model_bytes_memory_limit`) and peak (`peak_model_bytes`) with the observation time and [memory status](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts).
+Use the datafeed’s time range and query to list the input `host.name` values and compare them with the expected hosts. For the same job, compare the change in `jobs[0].data_counts.processed_record_count` across the replay with the expected number of records sent to the job. If the datafeed aggregates the input, count the records after aggregation. If the count falls short, check for increases in `invalid_date_count` and `out_of_order_timestamp_count` over the same period.
+
+For each response, save the server’s timestamp for the statistics (`log_time`), usage (`model_bytes`), limit (`model_bytes_memory_limit`), peak (`peak_model_bytes`) and [memory status](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) from `jobs[0].model_size_stats`. The peak covers the model’s history. If it was already that high before the replay, you cannot tell from that figure whether usage reached it again.
 
 | `memory_status` | Interpretation and action |
 | --- | --- |
@@ -80,15 +92,21 @@ A separate ECH 9.6.0 test set `16mb` on a job with one `high_mean` detector for 
 
 The readings differed by 258,048 bytes. Both jobs were `closed` and reported values above the requested 16 MiB. The stats request used `filter_path` to keep only `model_bytes` and `memory_status` from the model size statistics. The response therefore cannot establish the effective limit or the peak. Without those fields or a history of status changes, we cannot tell whether the jobs hit the limit or why the readings exceeded the requested value.
 
-In a [separate 9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades), we set the limit to `16mb`. After the job opened but before it received any data, the unfiltered stats showed `16` in the limit field and no peak. Applying the same filter removed both fields. Removing the filter still gave no peak.
+A [separate 9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades) also requested `16mb`. Even the unfiltered response lacked a peak before any input arrived. On two fresh nodes, we repeated the check, sent two synthetic records to each job and closed it.
 
-We repeated those steps on two fresh nodes, processed two synthetic records per job and closed the jobs. Both limit fields now read `16,777,216`. Peak usage was 23,068,672 and 23,592,960 bytes, a difference of 524,288 bytes. Both jobs reported `ok`. We did not isolate when the values changed between ingestion and closure. Avoid computing utilization from the initial reading or inferring status during processing from the final state.
+| Observation | Limit field as returned | Peak |
+| --- | ---: | --- |
+| After opening, before input | `16` | Field absent |
+| Immediately after processing the first record | No sample | No sample |
+| After processing two records and closing | `16,777,216` | 23,068,672 bytes in run 1 and 23,592,960 bytes in run 2 |
 
-On the next replay, run the stats request above without a response filter. Compare usage and the effective limit from the same observation of the same job. If either the limit or the peak is missing, defer the decision to keep the limit. The requested value cannot fill in for the effective limit, and the last reading cannot fill in for the peak. [Key takeaway](#key-takeaway)
+Both the limit and the peak immediately after the first record are unknown. We cannot tell when the reported limit changed, so avoid calculating utilization from the initial reading. Both peaks exceeded the limit shown after closure and differed by 524,288 bytes. Both jobs reported `ok` after closure. That final status leaves their status during processing unknown.
+
+On the next replay, save unfiltered stats before and after hosts change. Compare usage and peak with the limit for the same job over a period when that limit stayed constant. Defer the decision to keep the limit if the limit or peak is missing. Substituting the requested limit or the last usage reading for a missing value can give a misleading picture of headroom. [Key takeaway](#key-takeaway)
 
 ## Settings to check before scaling up
 
-The [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) and [scaling guide](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) describe `model_memory_limit` as an approximate limit for analysis. Shortening results retention leaves the learned model unchanged.
+The [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) and [scaling guide](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) describe `model_memory_limit` as an approximate limit for analysis. If usage grows as hosts turn over, check the partition field and `model_prune_window`. Twenty 15-minute buckets span five hours, so a new job in this example uses the longer default window of 30 days. Shortening results retention reduces stored results. A separate setting governs when to prune inactive host models.
 
 | Setting | Default and decision |
 | --- | --- |
@@ -100,6 +118,8 @@ The [create job API](https://www.elastic.co/docs/api/elasticsearch/operation/ope
 | `renormalization_window_days` | The score adjustment window defaults to the longer of 30 days and 100 bucket spans. |
 | `model_snapshot_retention_days` | New jobs keep 10 days by default, relative to the latest snapshot. With `daily_model_snapshot_retention_after_days` at its default of one day, only the first snapshot per day survives beyond that threshold. |
 | `background_persist_interval` | The default varies randomly between 3 and 4 hours. The minimum is 1 hour. Saving a model of several GB can take 10 to 20 minutes. |
+
+After lowering the cluster cap, check the existing jobs’ settings. In [two runs on self-managed Elasticsearch 9.6.0 with a Trial license](https://github.com/Munsik/engineering-notes/tree/a0e4978968b962c597ac4a8ae0bf5e3cc7749e0f/labs/editorial-103/latest-and-cap), we set the cap to `64mb`. A job with no explicit limit and one requesting `64mb` both received `64mb`. A request for `65mb` returned HTTP 400. After we lowered the cap to `32mb`, both existing jobs kept `64mb`. Only the new job without an explicit limit received `32mb`. We did not open the jobs, so we cannot tell whether a node could run them.
 
 [Stop the datafeed and close the job](../06-operations/#order-for-changing-settings) before raising the limit. Starting in [Kibana 9.5.0](https://www.elastic.co/docs/release-notes/kibana), select Apply when the estimate in the job editor differs from the current setting. Lowering the limit below current model usage requires a new job. If you need to cover entities missed during `hard_limit`, check source retention and capacity, then replay the period in a new job with a higher limit.
 
