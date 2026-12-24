@@ -1,7 +1,7 @@
 ---
 title: "Practicing Elasticsearch anomaly detection with Kibana web logs"
 description: "Compare three separate jobs with one job running three detectors on Kibana sample logs. Test rules and calendars separately and distinguish results from notifications."
-translatedFrom: 672f0d5062b89505adcca6e5ebad39aa5f86d502
+translatedFrom: 7ccb5418d992abfdf63c9635a00323aa4574a41e
 sidebar:
   label: 08. Hands-on lab
   order: 8
@@ -15,7 +15,7 @@ Elasticsearch and Kibana 9.x. The official documentation was rechecked in Novemb
 On December 23, 2026, we rechecked datafeed time bounds, exceptions and forecast restrictions against the official documentation.
 - Two follow-up runs on a local Elasticsearch 9.6.0 instance covered Web logs forecasts and snapshot restore.
 
-Even if you can view sample data, check whether your subscription lets you run ML jobs. The matrices list machine learning anomaly detection under Platinum and Enterprise. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 19, 2026)
+Even if you can view sample data, check whether your subscription lets you run ML jobs. On self-managed deployments and Elastic Cloud Hosted, anomaly detection jobs and the alert rules in Lab 6 require Platinum or Enterprise. The separate synthetic test in Lab 5 ran under an active trial license. ([Self-managed](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), December 24, 2026)
 
 [Console commands for the exercise](https://github.com/Munsik/engineering-notes/blob/7e891b7f7c49af5a90a7c1d4f83722a606544981/labs/anomaly-detection/hands-on-lab.console)
 :::
@@ -169,6 +169,8 @@ GET _ml/anomaly_detectors/low_request_rate,response_code_rates,url_scanning/resu
 
 First, check in `_stats` that `model_size_stats.memory_status` is `ok` and that `data_counts.processed_record_count` matches what you expect.
 
+Before comparing exceptions in Labs 4 and 5, [query the records](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) again. The records request above shows at most 10 records scoring 50 or higher. Once each job closes, use the same analysis window, keep `exclude_interim: true` and remove `record_score`. Save every page, starting at `page.from` 0 and advancing by 10. Check the number of records collected against the response’s `count`. Distinguish a score that fell below 50 from a record that disappeared.
+
 In the original lab, two detectors reported high scores for the same one-hour bucket.
 
 | Detector | Entity | Actual | Typical | Record score |
@@ -242,7 +244,19 @@ GET _ml/calendars/lab-maintenance/events
 Using the group name `lab` in `job_ids` applies the calendar to every job in the group. Use only the test job ID to preserve your baseline.
 The [scheduled event API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events) defaults both `skip_result` and `skip_model_update` to `true`. Replay the same data and compare results inside and outside the maintenance window with Lab 3.
 
-In a [separate synthetic test](https://github.com/Munsik/engineering-notes/blob/6f41005d0a15d2e99f619fd0abd860d9c5f7af22/labs/editorial-103/rank-and-calendar/compare.py) on Elasticsearch 9.6.0, each `high_mean` job processed 168 hourly observations. The value spiked to 150 at hour 144 and to 100 at hour 160. We treated only the first spike as maintenance. The baseline produced four final anomaly records. Skipping results for values above 125 left three records. Scheduling just the first spike’s hour on a calendar also left three. Only the second spike’s timestamp appeared in both sets. The counts hid that difference in both runs. We did not test notification delivery.
+In a [separate synthetic test](https://github.com/Munsik/engineering-notes/blob/6f41005d0a15d2e99f619fd0abd860d9c5f7af22/labs/editorial-103/rank-and-calendar/compare.py) on Elasticsearch 9.6.0, each `high_mean` job processed 168 hourly observations. The value spiked to 150 at hour 144 and to 100 at hour 160. We treated only the first spike as maintenance. We tested a rule that skipped results for values above 125 and, separately, a calendar covering just the first spike’s hour. Would the cutoff of 50 in Lab 3 reveal the difference?
+
+We [regrouped the final records](https://github.com/Munsik/engineering-notes/blob/747068ca5f8a67f6c2ea49a776639b7d440cd6cc/labs/editorial-103/context-cut/recount.py) from [run one](https://github.com/Munsik/engineering-notes/blob/c90476d77b97f189f57013325d644192a29f1c98/labs/editorial-103/rank-and-calendar/run1.json) and [run two](https://github.com/Munsik/engineering-notes/blob/c90476d77b97f189f57013325d644192a29f1c98/labs/editorial-103/rank-and-calendar/run2.json) by hours since the start.
+
+| Configuration | Hours with any record | Hours with a score of 50 or higher |
+| --- | --- | --- |
+| No exception | 144, 145, 146, 160 | 144, 160 |
+| Rule only | 145, 146, 160 | 160 |
+| Calendar only | 160, 161, 162 | 160 |
+
+In both runs, the filtered results suggest that only the maintenance hour disappeared. The full comparison shows that the calendar job also lost records at hours 145 and 146 and gained records at hours 161 and 162. You still need to check whether those differences represent missed incidents. We did not test notification delivery.
+
+[Decide whether to keep the exception](#key-takeaway)
 
 ## Lab 6. Alert rules (Kibana UI)
 
@@ -325,11 +339,11 @@ Seven-day forecasts returned 168 prediction documents for low_count alone and 67
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If notifications dropped after you applied a rule and a calendar together, hold off on rollout.** You can’t tell which change reduced notifications.
+**Hold off on rolling out an exception if you’ve compared only the top results.** In both synthetic runs, the rule and the calendar produced the same set of hours scoring 50 or higher. The calendar job also lost records in the two hours immediately after maintenance.
 
-Have the ML operator save a baseline for the same logs and time window without exceptions. Test the rule alone. To isolate the calendar, restore the original rule settings and add only the event to a fresh job with no custom rules. The rule in this lab suppresses results. The calendar also skips model updates by default.
+Have the ML operator save all final records from a baseline job with no exceptions. Test the rule and the calendar in separate fresh jobs over the same logs and time window. Record missing and new cases by timestamp, detector and entity. This rule skips results only. The calendar also skips model updates by default.
 
-Keep the rollout on hold if you lack a baseline or lose a case outside the exception. Match timestamps, detectors and entities. Reconsider rollout only if the missing cases match your predictions exactly. Check alert rule execution logs against receipts to verify delivery.
+Reconsider rollout only when the missing cases match your predictions exactly and you can explain any new results. Check alert rule execution logs against receipts to verify delivery.
 
 </aside>
 

@@ -1,7 +1,7 @@
 ---
 title: "Building RAG context with permissions and citations"
 description: "A relevant document can still leave the answer out of the prompt. Enforce user permissions and inspect the passages, sources and dates the model receives."
-translatedFrom: d8f94bce5ac27580ef19081c47d5b10d9c5d28d6
+translatedFrom: 7ccb5418d992abfdf63c9635a00323aa4574a41e
 sidebar:
   label: 07. LLM context assembly
   order: 7
@@ -78,7 +78,10 @@ List the facts and exceptions each answer needs. Compare questions that need one
 
 ### In Elastic
 
-- In an index pre-split by section, other sections of the same document are one `doc_id` query away. That is why 06 keeps `doc_id` and `section` fields.
+- If each section is a separate document, use the caller’s permissions to look up the required `section` and `doc_id` together in the same version. Searching by `doc_id` alone returns [at most ten hits by default](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results). The first page can omit an exception that appears in the manual.
+
+  In [two isolated Elasticsearch 9.6.0 trial runs](https://github.com/Munsik/engineering-notes/blob/747068ca5f8a67f6c2ea49a776639b7d440cd6cc/labs/editorial-103/context-cut/page.py), we sorted 11 matching sections by section number. Only section 11 contained the exception. The default page returned sections 1 through 10. Setting `size` to 11 brought back the exception. Removing `size` hid it again. The total stayed at 11 throughout.
+
 - In an index that holds a whole document in `semantic_text`, use semantic highlighting to pull out the relevant chunks. Pick the top few with `number_of_fragments` and `order: score`, or pass `match_all` in `highlight_query` to get all chunks in their original order ([Search and retrieve semantic_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval#highlighting-fragments)).
 
 ```json
@@ -118,7 +121,7 @@ Can both section IDs be correct while the versions disagree? In [two Elasticsear
 
 Use read-only roles for [document-level security (DLS)](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level). Elasticsearch combines a user’s DLS role queries on the same index with OR. One role granting unrestricted read access exposes every document. Store sections as separate documents if their permissions differ.
 
-[Self-managed pricing](https://www.elastic.co/pricing/self-managed) lists DLS under Platinum and Enterprise. The test used Hosted Enterprise. Check [subscription terms](https://www.elastic.co/subscriptions) for other deployments.
+[Self-managed pricing](https://www.elastic.co/pricing/self-managed) lists DLS under Platinum and Enterprise. The original context comparison used Hosted Enterprise. Check [subscription terms](https://www.elastic.co/subscriptions) for other deployments.
 
 ### Measured: the same question with two DLS API keys
 
@@ -252,6 +255,8 @@ In a [separate test](https://github.com/Munsik/engineering-notes/tree/08533d5c0f
 
 In both environments, three sections matched throughout. The exception was missing from the first two hits, appeared when we requested three and disappeared when we returned to two. The private section never appeared. We checked only the candidate list. This filter did not test access controls, and we did not call a model.
 
+What if the application trims the input after retrieval? In a [separate simulation](https://github.com/Munsik/engineering-notes/blob/747068ca5f8a67f6c2ea49a776639b7d440cd6cc/labs/editorial-103/context-cut/compare.py), a 78-character string set a Friday deadline and allowed applications through Monday with approval. Keeping the first 47 characters preserved both section IDs and the heading for extensions but dropped the approval requirement and the Monday deadline. Restoring all 78 characters brought back both sentences. Both runs gave the same result. We cut the text by character count and tested neither model token limits nor responses.
+
 [Key takeaway](#key-takeaway)
 
 ## Decision guide
@@ -259,7 +264,7 @@ In both environments, three sections matched throughout. The exception was missi
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If the answer omits an extension rule, first look for the exception in the actual input sent to the model.** In the synthetic search test, three sections matched. Requesting two returned just the deadline and a general note. The test stopped at retrieval. Even when the search log lists the exception, trimming the input can cut its last sentence. Without a record of the final input, leave the cause open.
+**If the answer omits an extension rule, look for the exception sentence in the final input sent to the model.** In the synthetic search test, three sections matched, but requesting two left out the exception. In a separate simulation, trimming the input from 78 to 47 characters kept the section ID but dropped the approval requirement and Monday deadline. If you can’t verify the final input, leave the cause open.
 
 The search owner should compare that input with the search results for the same request. If search returned the sentence but the input omitted it, check the token budget and section order first. If search missed it too, look it up in the same version using the caller’s permissions.
 
