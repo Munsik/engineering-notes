@@ -1748,3 +1748,6 @@ id	url	resolved	response_sha256	extracted_characters
 1747	https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files		aa8f472239e9abccc0a371622cce8df58df8d538fc071d64d2fd31a6248f0dab	4040
 1748	https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-plugins		fb8ca2aadd37fc2f1a00ce7228813115d68aad036bfb429dbc2d84e5df27971d	1245
 1749	https://www.elastic.co/docs/api/elasticsearch-serverless/operation/operation-indices-create		b353304e498fd68cad53226ff827c54d80069da591f9a8a8b70ca67bf9c3a504	213427
+1750	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-id-field		3dcb36f7c57548908a0574c89db65734200bcd0b4892932d20c60f9360d16faf	2929
+1751	https://github.com/Munsik/engineering-notes/tree/14c5a442af25f8572ab140f865be5282ad7e9b09/labs/editorial-103/scope-and-clauses	14c5a442af25f8572ab140f865be5282ad7e9b09:labs/editorial-103/scope-and-clauses	f76984014231c9d90692c1dfec397f593a440290111f50b7afb75e07096dfac5	180
+1752	https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-terms-query		c0039984dfff1eefc8347da56962a6a98143d9f6469fa9aac2cd0de94600bb36	5040

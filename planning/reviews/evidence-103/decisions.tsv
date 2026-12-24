@@ -535,3 +535,5 @@ detection/01-trustworthy-alerting.md	C06	E	batch90-review.md · 탐지 01 · Uni
 ingest/03-no-gap-ingest.md	C06	E	batch90-review.md · 수집 03 · 자체 관리형과 Hosted의 정책별·통합별 출력과 업그레이드 등급, Serverless 경로, 9.5 작은 파일과 베타 take_over의 범위를 확인했다.
 ml/anomaly-detection/11-many-jobs.md	C06	E	batch91-review.md · 이상 탐지 11 · 자체 관리형·Hosted의 노드별 설정과 운영자 제한, Classic Alerting 및 9.2.8·9.3.0 전환 예외를 확인했다.
 search/04-korean-analysis.md	C06	E	batch91-review.md · 검색 04 · Nori 배포별 설치와 사전 제한, ES|QL 기본 검색 기능과 _disk_usage 실험 단계를 확인했다.
+data/05-tiers-and-retention.md	C06	E	batch92-review.md · 데이터 설계 05 · searchable snapshots의 배포·구독 범위와 9.5 DLM 전환, ILM 후속 작업 제한 및 룰 예외를 확인했다.
+search/02-query-dsl.md	C06	E	batch92-review.md · 검색 02 · Query DSL 및 KQL query의 배포·버전과 캐시 설정, 프로파일링 범위 및 통계 권한을 확인했다.
