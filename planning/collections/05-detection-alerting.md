@@ -298,7 +298,7 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 
 ### 발행하며 정한 범위
 
-- 같은 데이터에 Universal Alerting rule 3개(`keep_last`, `ignore`, `signal`)와 Classic ES|QL rule을 나란히 걸어 상태 전이, no-data 처리, 알림 결과를 비교했습니다.
+- 같은 데이터에 Universal Alerting rule 3개(`keep_last`, `ignore`, `signal`)와 Classic ES|QL rule을 나란히 걸어 상태 전이와 no-data 처리를 비교했습니다. 알림 수신은 Universal Alerting에서만 확인했습니다.
 - 같은 날 두 번째 실험(`labs/detection/silencing/`)으로 `resolve` no-data 전략, repeat interval, severity 조건 policy, `.rule-events`를 입력으로 쓰는 감시 rule을 실측해 글에 반영했습니다.
 - Anomaly Detection rule 같은 rule type 고유 기능을 Universal Alerting으로 옮기는 방법은 다루지 않았습니다.
 
@@ -396,3 +396,7 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 ### 2026-12-24 후속 점검
 
 5-1-11에서 03의 메모리 추정에 노드별 작업 수와 재개 후 입력 확인을 더한다. ML 구독표, 과거 배정 기록과 9.6.0에서 특정 시각의 확정 건수, 최근 5개 조회의 범위를 확인했다. 확인 필요 · 과거 600개 요청별 원본, 실제 재시작 뒤 실시간 처리 재개 시각, 입력 ID 일치. 알림 확인은 06으로 잇는다. [근거와 반례](../reviews/evidence-103/batch77-review.md)
+
+### 2026-12-24 후속 점검
+
+5-3에서 01의 경보·수신 대조를 이어받아 03의 억제 시험 전에 알림을 받을 수 있는 목적지 목록을 만든다. 9.6의 GA와 구독 조건, 정책별 routing tag와 KQL, 빈 범위, 원본의 상태 전이와 수신 기록을 확인했다. 확인 필요 · 과거 unmatched의 룰별 사유, 실제 외부 도착과 당직자 확인, 9.5 설정 호환성 및 룰 종류별 변환 가능 여부. 기존 Classic 룰에는 알림 동작이 없어 전달률을 비교할 수 없다. [근거와 반례](../reviews/evidence-103/batch78-review.md)

@@ -11,8 +11,8 @@ ingest/04-syslog-udp.md	8b91771247cabc84e54f34ee6e50bafa871fcdc9e57562597916c931
 change/10-data-migration.md	3d98b96eb6e806eb99acdf05347fefecd3f10bd49e38f4da3ca98f28a055fadc	0b4a4bc2238d5aa8a59d5813d1ad6576846133952eca25560671aa065914ef7f	batch-move-review.md	E	E	E	P	P	E	P	E	P	E	E
 data/03-storage-footprint.md	10932201addba1db6832273505d47de0e59528fee914461448a625a8614d06dc	a1c213fd6817a22c5a644a1acef490b63610f1a447748e73ca08ba6feb2cbf5a	batch-footprint-review.md	E	E	E	P	P	E	P	E	P	E	P
 detection/01-trustworthy-alerting.md	e430f327f5fe383a6122758e1f927978fe576cdbcb1e5b73ea3993f7b5747979	ebc011a351546da883bb1c7db2d06e42910329419d2d76aa61610d23c5b1ff17	batch-trigger-review.md	E	E	E	P	P	E	P	E	P	E	P
-search/11-agent-traces.md	4b8b9f0f67d7c0054f2fc4a22c22de847730c46020129381d5caea229b813707	6824263774513c83b4e1114d02b503a852afc2408bed3e7528acef654fa76d49	batch-trace-review.md	P	E	E	P	P	E	P	P	P	E	P
-detection/02-universal-alerting.md	6a771ece4f0fc1b94f09ca9f0ccf6b35d7985ee0b7007fa81d2fafb4765694d7	7357d4f9b7d0f808fe5c5b8a713c02007514e60b0d235842ab0afb2da6ff8fc2	batch-universal-review.md	P	E	E	P	P	E	P	P	P	E	P
+search/11-agent-traces.md	05807ad545745e1957d39960cfa368123f460e96739a7f99da125d2dea4454a5	53e0ad48a43cab715d92693c2c1e244d4cc5048000a4f65142c255e425af2244	batch-trace-review.md	E	E	E	P	P	E	P	E	P	E	E
+detection/02-universal-alerting.md	62a1253a5cc9a32f49736043c23b67e35d85b74b36716cc4e4c5aeeb66a85551	c8d1d9e45f6837be8e4f06efdb32a3a01d13069331a043dc7b535d5551746f71	batch-universal-review.md	E	E	E	P	P	E	P	E	P	E	E
 search/12-context-metrics.md	93481d746d179fd7400158a99e2d1333b1f4607a8cfd74390b7cbee5ee3c0e8e	f287aa338df4a56c90858904b16bb4ce9fdf8475d9b0bea13b348532f3e28a2c	batch-metric-review.md	E	E	E	P	P	E	P	E	P	E	P
 ml/anomaly-detection/11-many-jobs.md	fcd14a96370f48180c5c839479daad4a942c5da5c2343149721568ce6100099e	1dc2a59eaa2bda2a14074a7a0acf3b8950219f1c50a64dfbc63c278b2a2a97e0	batch-capacity-review.md	E	E	E	P	P	E	P	E	P	E	E
 search/07-context-assembly.md	80a802959721c46d2d19c8f077c14d4bea316409e4d695621c6b18a299c54958	1379c36b4b3c96155af5248d6518ae8b618c1dd4c1553e06d79b58bad1fc0efd	batch-context-review.md	E	E	E	P	P	E	P	E	P	E	E

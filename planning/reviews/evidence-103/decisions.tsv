@@ -510,3 +510,5 @@ ml/anomaly-detection/07-scenarios.md	C08	E	batch76-review.md · 이상 탐지 07
 search/06-retrieval-layer.md	C08	E	batch76-review.md · 검색 06 · 반환 수 2에서 RRF 창 2와 생략을 비교하고 후보 공급과 결합 창을 구별했다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
 ml/anomaly-detection/11-many-jobs.md	C08	E	batch77-review.md · 이상 탐지 11 · 최근 다섯 개에서 빠진 구간을 시작 시각으로 다시 조회하고 확정 건수의 한계를 밝혔다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
 search/09-agents-in-production.md	C08	E	batch77-review.md · 검색 09 · 독립 보고서와 대체 경로의 수신 대조 키를 구분했다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
+detection/02-universal-alerting.md	C08	E	batch78-review.md · 탐지 02 · 일반 태그와 라우팅 태그, KQL과 빈 정책 범위가 수신처 점검에 미치는 영향을 구분했다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
+search/11-agent-traces.md	C08	E	batch78-review.md · 검색 11 · 등록 규칙과 진단 쿼리의 합산 순서가 다르다. 같은 대화에서 출력 필드 한 건이 없을 때 임계값 판단이 갈렸다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
