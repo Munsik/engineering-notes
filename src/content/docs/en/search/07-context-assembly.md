@@ -231,7 +231,7 @@ With ten sections, median Ollama total duration across eight requests was 1,279.
 
 In a [separate test](https://github.com/Munsik/engineering-notes/tree/1641fc77288ce03dd93e7308c55f7ec593a0eca8/labs/editorial-103/revert-and-context), we skipped retrieval and gave local Gemma 4 sections 3, 1 and 4 of the synthetic manual in that order. Even after we appended section 2 alone, both responses to “I need to query the production database” described the access route and omitted the default duration.
 
-We then added “How many hours does the default approval cover?” to the same Korean request. In both runs the model said it couldn’t find the information without section 2. With it, the model cited section 2 and answered four hours. Before counting omissions, decide whether a request about access alone requires the duration too. This comparison cannot explain the earlier Hosted response.
+We then added “How many hours does the default approval cover?” to the same Korean request. In both runs the model said it couldn’t find the information without section 2. Adding section 2 alone never produced the default duration. Only when we asked about hours explicitly and supplied section 2 did the model cite it and answer four hours. Before counting omissions, decide whether a request about access alone requires the duration too. This comparison cannot explain the earlier Hosted response.
 
 ## Score the answer and the source separately
 
