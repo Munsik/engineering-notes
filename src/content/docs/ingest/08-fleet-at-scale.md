@@ -13,7 +13,7 @@ sidebar:
 컨테이너를 교체한 뒤 Fleet에 같은 호스트가 두 번 보입니다. 두 항목 모두 `online`이고 새 로그도 빠짐없이 검색됩니다. 다음 그룹을 배포하기 전에 전환 후 로그를 어느 Agent가 수집했는지 확인하세요.
 
 :::note[기준]
-- Fleet, Fleet Server, Elastic Agent 9.x 기준입니다. self-managed Fleet Server를 중심으로 썼습니다. 공식 문서는 2026년 12월 23일에 다시 확인했습니다.
+- Elastic Stack 9.6과 직접 운영하는 Fleet Server를 기준으로 2026년 12월 25일에 공식 문서를 확인했습니다. 실습에서는 Fleet Server와 Agent에 9.5.x를 사용했습니다.
 - 정책별 자동 업그레이드는 Stack 9.1에서 정식 출시됐습니다. [직접 설치형](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 `Automatic agent binary upgrades`와 통합 정책 재사용은 Enterprise에 표시됩니다. 업그레이드 예약과 정책별 출력 할당은 직접 설치형에서 Platinum과 Enterprise, Hosted에서 Gold와 Platinum, Enterprise에 표시됩니다. 직접 설치형 Platinum은 기존 고객용입니다. Fleet 관리 Agent의 [수동 롤백](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)은 9.3에서 정식 출시됐으며, 구독과 이전 설치 파일 보존 여부를 따로 확인해야 합니다.
 
 [정책 조회 시험 환경](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation)
@@ -49,6 +49,8 @@ Agent 하나에 정책 하나를 할당합니다. [같은 component를 쓰는 �
 3. 카나리와 변경하지 않을 대조군의 Agent ID, 정책 ID, revision, 버전을 기록합니다. 재등록한다면 이전 ID와 새 ID를 연결해 둡니다. 변경 후 카나리가 목표 정책과 버전을 받았는지, 대조군이 그대로인지 확인합니다.
 4. 전환 후 새 로그를 쓰고, 쓰기가 끝난 구간의 [송신·저장 순번](../05-count-reconciliation/)과 수집한 Agent를 대조합니다. 송신 목록이 없다면 배포를 보류하고 발신 측에 요청하세요. 새 로그가 없다면 [흐름 dashboard](../06-flow-dashboard/)에서 입력과 출력이 갈라진 시점을 찾습니다.
 
+[정책 유형](https://www.elastic.co/docs/reference/fleet/agent-policy)도 확인하세요. 자물쇠가 표시된 hosted 정책이라면 Kubernetes나 Elastic Cloud처럼 해당 Agent를 관리하는 플랫폼에서 업그레이드하세요. 통합에 최소 Agent 버전 요건이 있으면 업그레이드 뒤 Fleet이 [버전에 맞는 정책으로 재할당](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)할 수 있습니다. 이때는 재할당 후 예상하는 정책 ID와 revision을 기준으로 대조하세요.
+
 Agent 바이너리의 자동 업그레이드 비율은 일반 정책 수정의 적용 범위를 제한하지 않습니다.
 
 출력 변경은 따로 조심합니다. 정책에 할당된 출력의 설정(host, 부하 분산기 주소, TLS)을 수정하는 것은 다시 수집을 일으키지 않습니다. 새 출력을 등록해 정책에 할당하면 Agent가 integration을 다시 만들고 registry가 새로 생겨, 소스에 남아 있는 로그를 다시 보낼 가능성이 높습니다([Considerations when changing outputs](https://www.elastic.co/docs/reference/fleet/fleet-settings-changing-outputs)). 목적지 클러스터가 같다면 기존 출력을 수정하고, 목적지가 실제로 바뀔 때만 새 출력을 할당합니다. 절차는 [03](../03-no-gap-ingest/#출력을-바꿀-때-수정과-교체는-다르다)에 있습니다.
@@ -81,7 +83,7 @@ Agent 바이너리의 자동 업그레이드 비율은 일반 정책 수정의 �
 2. 카나리를 먼저 올리고 관찰합니다. 예를 들어 하루 동안 정상 수집을 확인한 뒤 정책별 자동 업그레이드 비율을 10%, 50%, 100%로 늘립니다. 이 기능이 없으면 정책별로 유지 보수 시간대를 나눕니다. 특정 시작 시각을 예약하려면 별도 구독 조건을 확인하세요.
 3. 문제가 생기면 확대를 중단합니다. Fleet에서 수동으로 롤백하려면 직전 버전과 현재 버전이 모두 9.3.0 이상이어야 합니다. DEB·RPM은 지원하지 않습니다. 구독과 직전 설치 파일을 확인하고 업그레이드 후 7일 안에 롤백하세요. 여러 대를 선택하면 롤백 메뉴가 보여도 일부는 실패할 수 있습니다. 카나리부터 되돌리고 각 Agent의 버전과 재수집에 따른 중복을 확인하세요.
 
-[알려진 문제](https://www.elastic.co/docs/release-notes/fleet-server/known-issues)도 확인하세요. Fleet Server 9.5.5(실험 버전)와 9.4.8에서는 재시작 후 check-in에 성공해도 정책 전달이 멈출 수 있습니다. `Updating`이 계속되면 `Waiting for initial configuration and composable variables` 메시지와 실제 revision을 확인하세요. Fleet 9.4.6과 9.5.3에서는 원격 Elasticsearch를 모니터링 출력으로 쓸 때 Agent가 반복해서 재시작할 수 있어 카나리에도 같은 모니터링 조건이 필요합니다.
+[알려진 문제](https://www.elastic.co/docs/release-notes/fleet-server/known-issues)도 확인하세요. Fleet Server 9.5.5(실습에 사용한 버전)와 9.4.8에서는 재시작 후 check-in에 성공해도 정책 전달이 멈출 수 있습니다. `Updating`이 계속되면 `Waiting for initial configuration and composable variables` 메시지와 실제 revision을 확인하세요. Fleet 9.4.6과 9.5.3에서는 원격 Elasticsearch를 모니터링 출력으로 쓸 때 Agent가 반복해서 재시작할 수 있어 카나리에도 같은 모니터링 조건이 필요합니다.
 
 integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레이드 설정과 mapping 변경 위험은 [02](../02-where-to-parse/#운영)에 정리했습니다.
 
@@ -108,6 +110,8 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 
 [Kibana에서 Agent별로](https://www.elastic.co/docs/api/kibana/v9/operation/operation-get-fleet-agents-agentid) `GET /api/fleet/agents/{agentId}`를 호출해 `item`의 `id`, `policy_id`, `policy_revision`, `status`, `last_checkin`을 기록하고 Fleet에서 버전도 확인하세요. 문서의 [`agent.id`](https://www.elastic.co/docs/reference/ecs/ecs-agent)는 Beat의 ID일 수도 있습니다. 한 대씩 시험 로그를 보내 저장 문서의 어느 필드가 Fleet의 등록 ID와 일치하는지 먼저 확인하세요.
 
+Stack 9.6에서 정식 출시된 [Include agent tags in events](https://www.elastic.co/docs/reference/fleet/agent-policy)를 켜면 카나리 태그로 문서를 찾을 수 있습니다. 기본값은 꺼짐입니다. 직접 운영할 때는 [Agent](https://www.elastic.co/docs/release-notes/elastic-agent)와 [Fleet Server](https://www.elastic.co/docs/release-notes/fleet-server) 모두 9.6 이상이어야 합니다. Serverless에서는 Elastic이 Fleet Server를 관리하므로 Agent가 9.6 이상인지 확인하세요. 두 등록에 같은 태그를 붙였다면 태그만으로 수집자를 구분할 수 없습니다.
+
 다음은 합성 예시입니다. 호스트 h의 파일 f에 전환 후 새 실행 r의 1번과 2번을 한 번씩 씁니다. 새 등록 `new`만 이 실행을 맡습니다. 이전 로그의 재전송은 따로 셉니다. 카나리의 정책과 revision, 버전은 목표와 일치하고 대조군은 그대로입니다. 같은 마감 시각에 두 순번이 각각 한 번씩 검색됩니다. 1번은 `new`가 수집했습니다.
 
 | 2번의 수집자 | 새 등록으로 확인한 건수 | 다음 그룹 배포 |
@@ -119,6 +123,8 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 처음부터 `new`로 검색 범위를 좁히면 표의 마지막 두 경우 모두 2번이 안 보입니다. 실행·호스트·파일로 먼저 찾고 각 순번의 수집자를 확인하세요. 이미 저장된 2번을 재전송하면 중복될 수 있습니다. 문제를 해결한 뒤 새 실행의 기록으로 [배포 여부를 결정하세요](#key-takeaway).
 
 [수집자별 합성 예시와 검산 결과](https://github.com/Munsik/engineering-notes/tree/7bba83b5bd66e134b9e69ea1db56a3d220d5fb2b/labs/editorial-103/collector-and-alert)
+
+[Elasticsearch 9.6.0에서 두 번](https://github.com/Munsik/engineering-notes/tree/582aa64c1163a9871eed52af7c76461bee4e7560/labs/editorial-103/collector-and-cardinality) 이 예시의 순번과 등록 ID만 합성 문서로 저장해 조회했습니다. 2번의 ID를 새 등록에서 이전 등록으로 바꾸고, 지웠다가 새 등록으로 복원했습니다. 매번 두 건 모두 검색됐지만 새 등록과 일치한 건수는 2건, 1건, 1건, 2건이었습니다. 실제 Agent로 수집한 결과는 아닙니다.
 
 ### 등록을 유지한 이미지 교체
 
@@ -185,7 +191,7 @@ integration 업그레이드도 같은 순서로 다룹니다. 자동 업그레�
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**전환 후 새 로그를 맡긴 카나리가 실제로 수집했는지 확인할 때까지 다음 그룹 배포를 보류하세요.**
+**정책 수신만 확인했다면 다음 그룹 배포를 보류하세요.** 전환 후 새로 쓴 로그의 송신 순번마다 수집한 Agent의 등록 ID를 대조하세요.
 
 재등록 시험에서는 두 버전이 모두 `online`이었습니다. 위 예시처럼 새 등록이 단독으로 맡은 두 건 중 한 건에 이전 등록 ID가 찍혔다면 순번이 모두 있어도 입력 할당을 점검하세요. ID가 없다면 수집자는 미확인입니다. 두 경우 모두 저장된 로그를 다시 보내지 마세요.
 
