@@ -8,3 +8,5 @@ Run `python3 -B compare.py` here to check both sets of requests and responses of
 * Simulate two messages with grok. Move the same failure handler between the processor and the pipeline. The good input yields a username and a continuation marker in both cases. The malformed input yields an error marker but no username. Only the processor handler also allows the continuation marker. Simulation does not test indexing, the failure store or delivery.
 
 Both runs returned the same results. The checks do not estimate performance or detection quality.
+
+Run `python3 -B reading.py` to verify the bilingual passage hashes and read all final answers. The first and second files preserve earlier model answers before the ingest comparison became a table. Keep both sets for offline checks. A new --capture requires a separate copy without reading1.jsonl or reading2.jsonl and an existing local Ollama gemma4:latest matching the saved digest. The model saw the same questions across revisions. These short excerpts are not a human reading test or an approval.
