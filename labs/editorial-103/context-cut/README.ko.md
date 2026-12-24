@@ -11,3 +11,5 @@
 별도 문자열 비교는 `python3 -IB compare.py`의 표준 출력을 두 번 따로 저장했다. run1.jsonl과 run2.jsonl은 바이트까지 같다. 78→47→78자에서 두 ID는 남고 필수 문장 수만 2→1→2로 바뀐다. 검색 출력과 연결한 실행은 아니다.
 
 이상 탐지 08은 저장소 루트에서 `python3 -B labs/editorial-103/context-cut/recount.py`로 rank-and-calendar의 기존 두 원본을 재집계한다. 50점 경계 전후의 시각을 대조하며 새 ML 작업을 실행하지 않는다. 두 글의 독해 자료는 `python3 -B reading.py`로 입력 해시를 대조한다. 새 사본에서 출력 파일 없이 로컬 Ollama와 같은 모델을 준비하고 --capture를 붙이면 대리 독해를 수행한다. 독자 승인에는 사용하지 않는다.
+
+기존 문항은 `python3 -B transfer.py`로 입력 해시를 대조한다. 출력 없는 별도 사본에서 --capture를 붙이면 단답은 로컬 gemma4:latest, 설명은 gemma4:31b로 각각 두 번 묻는다. `python3 -B refresh.py --capture`는 별도 검토 사본에서 첫 회차 응답을 반영하고 바뀐 자유 응답을 요청해 두 글의 공통 독해 파일을 갱신한다. 단답과 설명이 엇갈렸으며 판정은 별도다.
