@@ -1714,3 +1714,8 @@ id	url	resolved	response_sha256	extracted_characters
 1713	https://github.com/Munsik/engineering-notes/tree/4cf6815698da8f344f784ed2fb2b49beec938d00/labs/editorial-103/lines-and-handlers	4cf6815698da8f344f784ed2fb2b49beec938d00:labs/editorial-103/lines-and-handlers	0de3c2a6955eddc1579ddeb08e148580063ab688ed5239e015c991ce143bc3ea	150
 1714	https://www.elastic.co/docs/manage-data/ingest/transform-enrich/error-handling		f9f14352559087f6bf3aa3e17e1998e590a2aa3a2b9749767a3bcd0cbda5d8a2	5701
 1715	https://github.com/Munsik/engineering-notes/blob/ac83bfa770d747e9d510d3cc81a7216d834e983d/labs/ingest/failure-remediation/run.py	ac83bfa770d747e9d510d3cc81a7216d834e983d:labs/ingest/failure-remediation/run.py	a57cd6a2d74f268a1f1fffcd0bc6c92143999726618d158a1f9be48ed0a56ebf	4976
+1716	https://github.com/Munsik/engineering-notes/tree/ec7ed0cbb70c20b4269c04e19328614ac64eb23f/labs/editorial-103/counters-and-partitions	ec7ed0cbb70c20b4269c04e19328614ac64eb23f:labs/editorial-103/counters-and-partitions	5493babe7075bc6dcd4273ee3661b00641cfe4912e19ff73d1dcd3a2fa0c0b4c	208
+1717	https://docs.rsyslog.com/doc/concepts/multi_ruleset.html		9c4d10107091cba1c419d077e78f55bfe219835e978510cb0f89961d2584010e	13071
+1718	https://docs.rsyslog.com/doc/reference/parameters/imudp-ruleset.html		dd5e82bc2a513ab5b65d423bcb8cd512f977a848f7b08356b19c830a80d4372b	851
+1719	https://docs.rsyslog.com/doc/reference/parameters/imudp-rcvbufsize.html		18816096d36c86b3172bbe0d1a63260140c9bfe3741ff99764de6bc7c403305e	1493
+1720	https://docs.rsyslog.com/doc/concepts/queues.html		b5ca1104182b38c758b79976db216c754cec5c52785d0f8bb8ccf255afba6c36	39163
