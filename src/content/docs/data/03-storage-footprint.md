@@ -220,7 +220,7 @@ Basic 라이선스가 적용된 뒤의 로컬 9.5.5와 9.6.0 실험 기록입니
 
 [별도로 실행한 9.6.0 Basic 시험](https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence)에서 두 번 모두 첫 라이선스 조회는 404였습니다. `active`와 `basic`을 확인한 뒤 일반 인덱스 네 개를 만들었습니다. 생성 요청은 모두 경고 없이 200을 반환했습니다. standard 기본값과 synthetic을 요청한 standard, `logsdb`는 모두 `STORED`였습니다. `logsdb_columnar`만 `COLUMNAR_STORED`였습니다.
 
-네 인덱스에서 GET으로 읽은 `route`는 모두 원래 순서인 `["b","a","b"]`였습니다. 하지만 마지막 인덱스에서는 `{"service":{"name":"red"}}`가 `{"service.name":"red"}`로 돌아왔습니다. `service` 객체를 읽는 앱이라면 이 설정으로 바꾸기 전에 실제 출력부터 대조하세요.
+네 인덱스에서 GET으로 읽은 `route`는 모두 원래 순서인 `["b","a","b"]`였습니다. 하지만 `logsdb_columnar`에서는 `{"service":{"name":"red"}}`가 `{"service.name":"red"}`로 돌아왔습니다. 배열 순서만으로는 전환을 결정할 수 없습니다. `service` 객체를 읽는 앱이 같은 값을 찾는지 확인할 때까지 전환을 보류하세요.
 
 [`logsdb`](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)는 합성 원문을 쓸 수 없는 구독에서 원래 JSON을 저장합니다. [`logsdb_columnar`](https://www.elastic.co/docs/reference/elasticsearch/columnar)는 합성 원문을 쓸 수 없으면 `columnar_stored`로 동작합니다. 이때 저장하는 것은 색인 시점에 평탄화한 문서입니다. 조회 시점에 합성할 때와 같은 내용이 돌아오므로 객체 배열의 짝이 복원되지는 않습니다. [Hosted 구독표](https://www.elastic.co/subscriptions/cloud)에서도 모드와 해당 모드의 합성 원문을 각각 확인하세요.
 

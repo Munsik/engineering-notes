@@ -188,7 +188,7 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 
 배포용 JSON의 기본 조회 기간은 6시간입니다. P7의 하루 조건을 확인할 때 [전체 화면과 패널의 시간 범위](https://www.elastic.co/docs/explore-analyze/dashboards/using)가 대상 문서를 먼저 걸러내는지도 확인하세요. 등록 목록을 `data_stream.dataset`과 `host.name`으로 대조할 때는 **15분 필터를 적용하기 전**의 마지막 수신 목록을 쓰세요. 필터를 적용한 표에서는 방금 들어온 소스도 빠집니다.
 
-[Elasticsearch 9.6.0 Basic에서 지점별로 나눠 확인했습니다](https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence). 같은 호스트 이름과 데이터셋을 쓰는 지점 A와 B의 마지막 수신은 각각 15분 전과 14분 59초 전입니다. 두 지점을 묶으면 B의 시각만 남아 표가 비었습니다. 로그와 등록 목록에 공통으로 있는 지점 ID(`site`)를 `BY`에 추가하자 두 번 모두 A만 나타났습니다.
+[Elasticsearch 9.6.0 Basic에서 지점별로 나눠 확인했습니다](https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence). 같은 호스트 이름과 데이터셋을 쓰는 지점 A와 B의 마지막 수신은 각각 15분 전과 14분 59초 전입니다. 두 지점을 묶으면 B의 시각만 남아 표가 비었습니다. 로그와 등록 목록에 공통으로 있는 지점 ID(`site`)를 `BY`에 추가했습니다. **15분 이상 무수신인 지점은 두 번 모두 A 한 곳이었습니다.** B는 기준에 1초 모자랐습니다.
 
 A에 관측 시각 1초 전의 기록을 추가하자 두 번 모두 표가 다시 비었습니다. 수신 기록이 전혀 없는 등록 지점 C는 처음부터 끝까지 보이지 않았습니다. A의 수신이 재개돼도 C는 미확인으로 남기세요. 지점 ID가 없다면 어느 지점이 조용한지도 확정할 수 없습니다. 시험 응답에는 기본 1,000행 제한 경고도 있었습니다. 지점이 많다면 결과가 잘리지 않았는지 확인한 뒤 등록 목록과 대조하세요.
 
