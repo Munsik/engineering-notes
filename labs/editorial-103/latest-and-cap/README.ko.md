@@ -13,3 +13,7 @@
 이 디렉터리에서 `python3 -B check.py`로 원본을 검산한다. 새 실행은 두 출력이 없는 별도 사본에서 Docker와 실행기가 지정한 로컬 이미지로 `python3 -B check.py --capture`를 사용한다.
 
 [검색 계획](rag-plan.md)과 [이상 탐지 계획](memory-plan.md)의 합성 계산은 별도다. Python 3.12.16에서 `python3 -IB rag-check.py`와 `python3 -IB memory-check.py`의 출력을 두 번씩 별도로 저장했고 3.14.2에서도 각각 두 번 대조했다. 8개·7개 사례의 회차별 출력 차이는 0바이트다. 채점 결과는 미리 정했다. 언어 모델을 호출하거나 과거 답을 복원하지 않았다.
+
+## 문단 독해
+
+중간 커밋 b4b487f와 최종 원고를 함께 조회할 수 있는 복제본에서 `python3 -B reading.py`로 입력 해시를 확인한다. [첫 문안 1회](initial1.jsonl)와 [2회](initial2.jsonl) 이후 검색 10의 판정 주체를 명시했다. 같은 질문으로 [개정 후 1회](reading1.jsonl)와 [2회](reading2.jsonl)를 확인했다. 현 원고의 새 응답은 별도 사본에서 initial 파일을 유지하고 reading1.jsonl과 reading2.jsonl 없이 같은 로컬 모델을 준비해 `--capture`로 받는다. 같은 문항을 다시 사용한 모델 진단이므로 처음 읽는 사람의 이해도를 입증하지 않는다.
