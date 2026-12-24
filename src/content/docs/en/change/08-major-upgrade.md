@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: c10bf5ff976ef0d43bbc99a11b356dcae9d99e4b
+translatedFrom: 8a0b377afccdbf4d270c11cdf0d06d404d253028
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -95,10 +95,10 @@ In 9.0, the app is available on self-managed deployments, ECE, ECK and Hosted. S
 - [Archive access to old snapshots](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions) requires [Enterprise on self-managed clusters, page 3](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf). Even if a search succeeds, archive indices cannot serve a document lookup such as `GET /orders/_doc/42` or accept a cancellation update. If recovery depends on either operation, reindex before upgrading and test the same requests. If reindexing changes an index name, check alerts, transforms and code that reference it.
 - Check the deprecation log for features applications use that are unsupported or behave differently on 9.x. Check the breaking changes of every 9.x release up to the target version.
 - Use Upgrade Assistant in 8.19 to identify which system indices need migration and to migrate them. If the screen appears stuck, don’t send a POST to check progress. [`GET /_migration/system_features`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-get-feature-upgrade-status) reports the status of each feature. [`POST /_migration/system_features`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-post-feature-upgrade) starts the migration, which can make some features temporarily unavailable.
-- The 8.19 API for reindexing a data stream’s legacy backing indices, [`POST /_migration/reindex`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-indices-migrate-reindex), supports only `upgrade` mode. The work runs in the background, so check for completion after you receive the response. To change mappings, follow [the procedure in 04](../04-data-definitions/#when-you-need-to-change-a-type).
+- The 8.19 technical preview API for reindexing a data stream’s legacy backing indices, [`POST /_migration/reindex`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-indices-migrate-reindex), supports only `upgrade` mode. The work runs in the background, so check for completion after you receive the response. To change mappings, follow [the procedure in 04](../04-data-definitions/#when-you-need-to-change-a-type).
 - Remove archived settings left over from earlier upgrades ([Archived settings](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/archived-settings)).
 
-Save both responses from Kibana Dev Tools to include Elasticsearch warnings and the [readiness check in Kibana 8.19](https://www.elastic.co/docs/api/kibana/v8/operation/operation-get-upgrade-status) in the change request.
+Save both responses from Kibana Dev Tools to include Elasticsearch warnings and the [readiness check in Kibana 8.19 (technical preview)](https://www.elastic.co/docs/api/kibana/v8/operation/operation-get-upgrade-status) in the change request.
 
 ```console
 # Elasticsearch deprecations. Resolve items with level critical before the upgrade
@@ -239,7 +239,7 @@ In [two same-version recovery tests](https://github.com/Munsik/engineering-notes
 
 **Does a 409 prove the order matches the ledger?** In [two runs with fresh indices](https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision) on self-managed 9.6.0 Basic, we wrote canceled (3), paid (2), canceled (3) and paid (3) to order A. Ordinary PUT requests left the order paid. When we supplied the ledger revision as the [external version](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) on every write, the last three requests returned 409. None exceeded the stored version, so the order stayed canceled.
 
-If the first write incorrectly recorded revision 3 as paid, the cancellation at revision 3 also returned 409. In both runs, GET still showed paid until we applied the ledger correction at revision 4. Read each conflicting order back and compare it with the ledger. If the status differs, hold the cutover and check the correction in the ledger.
+Hold the cutover if you mistakenly wrote paid at revision 3 and the cancellation at revision 3 returned 409. In both runs, GET still showed order A as paid, contrary to the ledger. We corrected the status to canceled by applying the new ledger entry at revision 4. Read each conflicting order back and verify both revision and status against the ledger.
 
 [Use the rehearsal results to decide on cutover](#key-takeaway)
 

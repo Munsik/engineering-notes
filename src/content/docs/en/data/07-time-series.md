@@ -1,7 +1,7 @@
 ---
 title: "Duplicate and late metrics in Elasticsearch time series data streams"
 description: "Check dimensions and timestamp together when investigating duplicate points. For late metrics, verify that a backing index accepts the event time."
-translatedFrom: c10bf5ff976ef0d43bbc99a11b356dcae9d99e4b
+translatedFrom: 8a0b377afccdbf4d270c11cdf0d06d404d253028
 sidebar:
   label: 07. Metrics and TSDS
   order: 7
@@ -57,9 +57,9 @@ Both Bulk requests returned HTTP 200 with `errors: true` in the response body. E
 
 Match `items[].create.status` to the source records in request order. Even if the device, time and value match, remove an item from the replay queue only after confirming a retry at the source. When values differ, keep both records and check for a missing device dimension or timestamp rounding. These writes bypassed the collector. See [Ingest 05](../../ingest/05-count-reconciliation/#finding-and-preventing-duplicates) to reconcile collector counts.
 
-**Different timestamps can still collide.** In [two runs per mapping](https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision) on self-managed 9.6.0 Basic, we sent 10 at 15:29:00.000100Z and 25 at 15:29:00.000200Z for `host=x`, then retried the second point unchanged. With millisecond resolution (`date`) on `@timestamp`, the responses were 201, 409 and 409. Search returned only 10.
+**Different timestamps can still collide.** In [two runs per mapping](https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision) on self-managed 9.6.0 Basic, we sent 10 at 15:29:00.000100Z and 25 at 15:29:00.000200Z for `host=x`, then retried the second point unchanged. With millisecond resolution (`date`) on `@timestamp`, the responses were 201, 409 and 409. Search returned only 10. The producer sent distinct timestamps, but both fell in the same millisecond. That collision rejected 25 on its first attempt.
 
-With [`date_nanos`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/date_nanos) and the same input, we got 201, 201 and 409. Search returned both 10 and 25. Only the retry conflicted. Compare producer records with the actual mapping. If the producer truncated timestamps to milliseconds before sending them, changing the mapping can’t recover the missing digits.
+With [`date_nanos`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/date_nanos) and the same input, we got 201, 201 and 409. Search returned both 10 and 25. Only the retry conflicted. Compare producer records with the actual mapping. In a different setup where the producer truncates timestamps to milliseconds before sending them, changing the mapping can’t recover the missing digits.
 
 ## The time range a TSDS accepts for writes
 
