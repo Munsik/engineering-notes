@@ -13,7 +13,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const { posts, updates, versions } = await siteActivity(locale);
 const { activity } = catalog(locale, base);
 const typeLabels = Object.fromEntries(Object.entries(sections).map(([key,labels])=>[key,labels[locale]]));
-const badges = locale === 'en' ? {experiments:'Lab',tools:'Tool',workshops:'Workshop'} : {experiments:'실험',tools:'도구',workshops:'워크숍'};
+const badges = locale === 'en' ? {experiments:'Lab',games:'Game',tools:'Tool',workshops:'Workshop'} : {experiments:'실험',games:'게임',tools:'도구',workshops:'워크숍'};
 const PER = 8;
 // 동적 페이지 전환과 독립된 시리즈별 정적 링크 목록입니다.
 const series = Object.groupBy(posts, (post) => post.s);
@@ -196,7 +196,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 		versions: { k: string; name: string }[];
 		strings: Record<string, string>;
 	};
-	type Ev = { type: 'new' | 'update' | 'group' | 'experiments' | 'tools' | 'workshops'; d: string; t: string; h?: string; area?: string; s: string; k?: string; n?: number };
+	type Ev = { type: 'new' | 'update' | 'group' | 'experiments' | 'games' | 'tools' | 'workshops'; d: string; t: string; h?: string; area?: string; s: string; k?: string; n?: number };
 
 	const PER = 8;
 	const fill = (text: string, vars: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));

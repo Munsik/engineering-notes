@@ -1,0 +1,46 @@
+---
+// 게임 페이지입니다. 게임과 사건은 site-assets.mjs의 kind: 'games'에서 읽습니다.
+// 게임을 추가하려면 site-assets.mjs에 항목을 넣고 src/assets/games/<id>.jpg에 1200×630 그림을 둡니다.
+import { Image } from 'astro:assets';
+import { toLocale } from '../lib/i18n.mjs';
+import { catalog } from '../site-assets.mjs';
+const locale = toLocale(Astro.locals.starlightRoute.locale);
+const en = locale === 'en';
+const { assets } = catalog(locale, import.meta.env.BASE_URL);
+const pictures = import.meta.glob('../assets/games/*.jpg', { eager: true });
+const games = assets.filter((a) => a.kind === 'games' && !a.parent).map((a) => ({
+  ...a,
+  picture: pictures[`../assets/games/${a.id}.jpg`]?.default,
+  cases: assets.filter((c) => c.parent === a.id),
+}));
+---
+<section class="games not-content">
+  {games.map((g, i) => <article id={g.id} data-asset={g.id}>
+    <a class="cover" href={g.link} tabindex="-1" aria-hidden="true"><Image src={g.picture} alt="" widths={[480, 800, 1200]} sizes="(width < 60rem) 100vw, 34rem" loading={i ? 'lazy' : 'eager'} /></a>
+    <div>
+      <small>{g.mode}</small>
+      <h2>{g.title}</h2>
+      <p>{g.description}</p>
+      {g.cases.length > 0 && <ul>{g.cases.map((c) => <li><a id={c.id} data-asset={c.id} href={c.link}>{c.title}</a></li>)}</ul>}
+      <p class="go"><a class="primary" href={g.link} aria-label={(en ? 'Play ' : '플레이하기 · ') + g.title}>{en ? 'Play' : '플레이하기'} →</a><a href={g.note}>{en ? 'Read the related notes' : '관련 글 읽기'}</a></p>
+    </div>
+  </article>)}
+</section>
+<style>
+  .games{display:grid;gap:2.5rem}
+  article{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1.75rem;align-items:start;scroll-margin-top:calc(var(--sl-nav-height) + .6rem)}
+  article + article{border-top:1px solid var(--sl-color-gray-5);padding-top:2.5rem}
+  .cover{display:block}
+  .cover :global(img){display:block;width:100%;height:auto;border-radius:.6rem}
+  small{color:var(--sl-color-text-accent);font-weight:600}
+  h2{font-size:1.75rem;line-height:1.25;margin-block:.2rem .5rem}
+  p{font-size:1rem;line-height:1.65;color:var(--sl-color-gray-2);max-width:60ch}
+  ul{list-style:none;padding:0;margin:.8rem 0 0;border-top:1px solid var(--sl-color-gray-5)}
+  li a{display:flex;align-items:center;min-height:44px;padding-block:.5rem;border-bottom:1px solid var(--sl-color-gray-5);text-decoration:none;line-height:1.45;scroll-margin-top:calc(var(--sl-nav-height) + .6rem)}
+  li a:target{background:var(--sl-color-gray-6);box-shadow:inset .25rem 0 var(--sl-color-text-accent);padding-inline:.8rem}
+  .go{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;align-items:center;margin-top:1.1rem}
+  .go a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.22em}
+  .go .primary{background:var(--sl-color-accent-high);color:var(--sl-color-black);font-weight:650;padding:.5rem 1.3rem;border-radius:.48rem;text-decoration:none}
+  a:hover{text-decoration:underline}
+  @media(width < 60rem){article{grid-template-columns:minmax(0,1fr);gap:1rem}}
+</style>
