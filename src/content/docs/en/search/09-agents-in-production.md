@@ -1,7 +1,7 @@
 ---
 title: "Elastic Agent Builder and Workflows permissions and missed runs"
 description: "Test agents and workflows with production user permissions. For scheduled workflows, monitor missing runs as well as runs that report an error."
-translatedFrom: b27a35b1814d8b8dd069b4a04962e0918f427b5d
+translatedFrom: 751688086b01866c400ebae5b0a13aa10985f6b5
 sidebar:
   label: 09. Agents and Workflows in production
   order: 9
@@ -45,7 +45,7 @@ API key lifecycle as a whole is covered in [Security and access control 04](../.
 
 ## When a scheduled workflow silently stops
 
-I checked in the lab what happens when the key a scheduled workflow uses becomes invalid, with a workflow that writes a heartbeat document every minute.
+We scheduled a workflow to write one heartbeat document per minute, then invalidated its API key.
 
 ```yaml
 version: "1"
@@ -73,7 +73,7 @@ steps:
         execution_id: "{{ execution.id }}"
 ```
 
-The run times below are start times. The record gives no time zone or finish times. Kibana created an API key named `TaskManager: workflow:scheduled - elastic` for this workflow, with no expiration. The lab invalidated that key directly. It did not test deleting a user or changing a role.
+The run times below are start times. The record gives no time zone or finish times. Kibana created an API key named `TaskManager: workflow:scheduled - elastic` for this workflow, with no expiration. We did not test deleting a user or changing a role.
 
 | Time | Event | Run result |
 | --- | --- | --- |
@@ -91,7 +91,11 @@ The list still showed Enabled. Of five recorded runs, three completed and two fa
 
 ## Which runs should you replay?
 
-For a job that owes one result per minute, list the due times in a single time zone. After the agreed grace period, record the identity, execution ID, status and destination receipt for each slot. Use a stable business key such as the job name and due time across retries. The sample records the workflow name, write time and execution ID. It cannot identify the intended slot on its own.
+For a job that must deliver one result per minute, list the due times in a single time zone. After the agreed grace period, record the identity, execution ID, status and destination receipt for each slot. Record a stable ID for the required output and its due time so you can match retries to the same slot. The sample records the workflow name, write time and execution ID. It cannot identify the intended slot on its own.
+
+Suppose spaces A and B each need to send a report with the same name at 09:02 UTC. [We grouped synthetic receipts twice per case on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/blob/baaa30ce954b06035dc1e0de2c60be06f0eaeab5/labs/editorial-103/receipts-and-buckets/check.py). Grouping by name and due time gave us two receipts whether each space sent one or A sent both. When we also grouped by space, the second case showed two receipts from A and no row for B. We ran no workflows and sent no reports in this test.
+
+If the reports are independent, include the space in the output ID. Investigate the duplicate from A. If you cannot check B’s destination, mark delivery as unconfirmed and hold the replay. If a late receipt confirms delivery, do not resend B. If the spaces are alternate routes for one report, use the same output ID on both routes.
 
 | Example after the grace period | Decision |
 | --- | --- |
@@ -117,7 +121,7 @@ A timestamp in the future can hide a stalled workflow. We fixed the evaluation t
 
 Check query errors separately, including a missing index. Monitor the rule itself with the [alerting heartbeat](../../detection/01-trustworthy-alerting/). By default, a `workflows.failed` handler uses the failed run’s privileges. It may encounter the same authorization issue.
 
-Use [Get workflow executions](https://www.elastic.co/docs/api/kibana/operation/operation-get-workflows-workflow-workflowid-executions) in the correct space. Review all statuses and pages. In the current v9 API, `startedAfter` and `startedBefore` filter by start time. `finishedAfter` and `finishedBefore` filter by finish time. A window limited to scheduled times can miss late starts. The `executedBy` filter identifies who triggered the run. Check **Run as** in the execution details for the assigned service account.
+Use [Get workflow executions](https://www.elastic.co/docs/api/kibana/operation/operation-get-workflows-workflow-workflowid-executions) in the correct space. Review all statuses and pages. Omitting `space_id` from the URL queries the default space. Check the path first if the workflow ran elsewhere. In the current v9 API, `startedAfter` and `startedBefore` filter by start time. `finishedAfter` and `finishedBefore` filter by finish time. A window limited to scheduled times can miss late starts. The `executedBy` filter identifies who triggered the run. Check **Run as** in the execution details for the assigned service account.
 
 The [Elastic Workflows integration](https://www.elastic.co/docs/reference/integrations/elastic_workflows) dashboard is in technical preview and requires Kibana 9.6.0 or later and Enterprise. It shows `production` runs by default. Select `test` as well to include test runs. The 9.5.5 lab did not use this dashboard.
 
@@ -127,7 +131,7 @@ In a [receipt reconciliation test](https://github.com/Munsik/engineering-notes/t
 
 ### What to decide
 
-When each alert calls a workflow, a burst of alerts means a burst of workflow runs. If each run calls an LLM or creates a case, the burst can exhaust LLM quotas or create duplicate cases.
+If each alert starts a workflow, a burst of alerts can exhaust LLM quotas or create duplicate cases.
 
 ### Choosing a concurrency strategy
 

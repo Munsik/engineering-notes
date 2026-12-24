@@ -1,7 +1,7 @@
 ---
 title: "Capacity limits when running hundreds of Elasticsearch ML jobs"
 description: "Find out why 101 of 600 jobs waited on one ML node. After an upgrade, check job assignment and the return to real-time processing separately."
-translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
+translatedFrom: 751688086b01866c400ebae5b0a13aa10985f6b5
 sidebar:
   label: 11. Many jobs
   order: 11
@@ -239,7 +239,15 @@ GET _ml/anomaly_detectors/mes-host-memory-pct/results/buckets?exclude_interim=tr
 
 Set a deadline for each job ID. If you expect two jobs to resume and both confirmations refer to the same job, the other job remains unverified. Record late evidence with its arrival time and preserve the assessment you made at the deadline. For a job covering several hosts, the bucket total alone cannot tell you which hosts resumed reporting.
 
-The example retrieves the latest 5 finalized buckets. If they don’t cover the interval, use `start` and `end` to adjust the range. Account for the datafeed’s query and aggregations when comparing inputs. This check can’t rule out gaps elsewhere.
+Hold off on restarting a job just because the latest five finalized buckets omit 10:00. [We tested two cases twice each on self-managed Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/blob/baaa30ce954b06035dc1e0de2c60be06f0eaeab5/labs/editorial-103/receipts-and-buckets/check.py). Starting at 10:00 UTC on January 1, 2026, we indexed 13 synthetic documents across six 15-minute intervals. With the datafeed set to end at 11:30, the `count` job processed all 13 documents, but we found only five finalized buckets.
+
+We added one document at 11:30 and moved the end time to 11:45. This time we found six finalized buckets. The latest five ran from 10:15 through 11:15, leaving out 10:00. Passing the 10:00 start time in epoch milliseconds to the [get buckets API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets) returned a final count of four in both cases. We changed both the input and the end time, so we cannot isolate the cause. Replace the job ID and timestamp below with your own.
+
+```http
+GET _ml/anomaly_detectors/mes-host-memory-pct/results/buckets/1767261600000?filter_path=buckets.timestamp,buckets.event_count,buckets.is_interim
+```
+
+If the target bucket has no final result, leave recovery unverified. Apply the datafeed’s query and aggregation rules to calculate the expected input count and compare it with `event_count`. A duplicate can hide a missing event. If you expected `a, b, c, d` but received `a, b, c, c`, the count is still four. Compare IDs in the source and processing records before ruling out gaps. If you didn’t retain the processed IDs, you can’t confirm that every input made it through.
 
 Exclude batch jobs with a configured end time from the real-time recovery count. Count a target job as recovered only when it has processed input for the interval. Track jobs with no input or missing responses as unknown, separately from confirmed failures. Record the bucket timestamp and the time you first observed processing separately. To check alerts, continue to the [operations checklist](../06-operations/). [Key takeaway](#key-takeaway)
 
