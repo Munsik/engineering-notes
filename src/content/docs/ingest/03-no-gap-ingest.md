@@ -13,7 +13,7 @@ sidebar:
 수집기 한 대를 멈추자 다른 경로로 새 로그가 들어옵니다. 멈춘 수집기의 큐에 남아 있던 로그도 모두 도착했을까요? 업그레이드 절차에는 전환 시점과 복구 후 대기열을 비운 시점의 대조가 모두 필요합니다.
 
 :::note[기준]
-- 2026년 12월 21일에 Elastic Stack 9.x의 출력 전환과 영속 큐, 재시도 관련 문서를 대조했습니다. 아래의 구성 예와 실제로 시험한 경로를 구분했습니다.
+- 2026년 12월 25일에 Elastic Stack 9.x의 출력 전환과 영속 큐, 재시도 관련 문서를 대조했습니다. 아래의 구성 예와 실제로 시험한 경로를 구분했습니다.
 - [Fleet 설정 변경 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap)은 Elastic Cloud Hosted 9.5.5에 등록한 Elastic Agent 9.5.5 한 대로 진행했습니다. 파일을 다시 읽는 조건을 확인했습니다.
 - 2026년 12월 20일에는 UDP → Filebeat 9.5.5 → Logstash 9.5.5 두 대 → Elasticsearch 9.6.0 경로에서 정상 종료와 응답 지연을 따로 시험했습니다. 초당 500건(500 EPS)의 합성 메시지를 보냈습니다. 이 시험에서는 영속 큐를 쓰지 않았고 재시작 뒤 복구까지 확인하지 않았습니다.
 :::
@@ -328,7 +328,7 @@ input {
 | fingerprint 설정(offset, length) 변경 | 경로에 맞는 모든 파일을 처음부터 다시 읽음 | 운영 중에 바꾸지 않음 |
 | filestream input의 `id` 변경 | 파일 상태를 잃고 처음부터 다시 읽음 | integration을 지우고 다시 추가하는 것도 같음. Fleet이 만드는 stream `id`에 integration policy ID가 들어가서(`filestream-filestream.filestream-<policy ID>`) 다시 추가하면 `id`가 바뀜(lab 확인). integration 설정만 고치는 것은 `id`가 그대로라 다시 읽지 않음 |
 | `file_identity`를 다른 방식으로 변경 | `native`나 `path`에서 `fingerprint`로 바꾸는 것만 상태를 옮겨 줌. 그 밖의 변경은 중복을 만들 수 있음 | 같은 문서 |
-| Custom Logs(`log` input)에서 filestream으로 이전 | [Fleet의 Custom Logs 패키지 전환](https://www.elastic.co/docs/reference/integrations/filestream)은 읽기 위치를 넘기지 않음. 미수집분을 대조한 뒤 `Ignore Older`나 `Exclude Files`로 재수집 범위를 제한 | [Filebeat 입력을 직접 이전](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream)할 때는 기존 입력을 멈추고 경로가 일치하는 파일에 `take_over`를 적용. `log` 입력은 9.0부터 기본 비활성 |
+| Custom Logs(`log` input)에서 filestream으로 이전 | [Fleet의 Custom Logs 패키지 전환](https://www.elastic.co/docs/reference/integrations/filestream)은 읽기 위치를 넘기지 않음. 미수집분을 대조한 뒤 `Ignore Older`나 `Exclude Files`로 재수집 범위를 제한 | [Filebeat 입력을 직접 이전](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream)할 때는 기존 입력을 멈추고 경로가 일치하는 파일에 베타 기능인 `take_over`를 적용. `log` 입력은 9.0부터 기본 비활성 |
 
 다시 읽힌 RFC 3164 syslog 파일은 연도가 없어서 현재 연도가 다시 붙습니다([02](../02-where-to-parse/#자주-깨지는-지점)). 과거 이벤트가 최근 이벤트처럼 저장되고, 탐지 rule이 다시 알림을 낼 수 있습니다.
 
