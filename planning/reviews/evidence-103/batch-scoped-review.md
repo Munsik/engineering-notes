@@ -52,3 +52,7 @@ C05·45를 새로 확인해 9→7건. C26은 예외 적용 전 동시 장애의 
 - V08 ml/anomaly-detection/05-noise-and-exceptions.md 한영 첫 문장에서 점검 중 주문 장애와 점검 밖 배치 서버 장애를 분리했다. 한국어는 당직자의 비교 순서로, 영어는 두 사건과 보류 조건을 짧은 문장으로 썼다. 예외 판정 원리와 제품의 필터 ID·항목 조회를 나누고 표를 설정상 범위로 한정했다. [발췌](section53-scoped-reader.jsonl) 한영 각 3개는 Y·N·U로 일치했다. 같은 구간의 다른 이상을 확인할지 묻는 요점 단답은 한국어 Y, 영어 N이고 설명형은 양쪽 Y였다. 실제 독자 결과는 없다. C26을 포함해 C06·21·42·43·44는 열어 둔다.
 
 [작업 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-jobs)의 monitor_ml과 [필터 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-filters)의 manage_ml을 구분했다. 조회 권한이 없어 목록을 확인하지 못한 상황을 빈 목록으로 처리하지 않는다. [9.6.0 릴리스 노트](https://www.elastic.co/docs/release-notes/elasticsearch)와 API를 적용 범위로 삼았다. 2026-12-23에 [PATE, KDD 2024](https://doi.org/10.1145/3637528.3671971)의 초록과 시간 근접성 기준도 대조했다. 지연된 탐지에 부분 점수를 주는 평가와 달리 여기서는 같은 호스트와 지정 구간의 확정 기록이 필요하다. 업무상 허용 지연이 달라지면 평가 구간부터 다시 정한다. 제품 검출률 비교는 하지 않았다.
+
+## 2026-12-25 · 점검 일정과 역방향 검색 재심
+
+- V11 ml/anomaly-detection/05-noise-and-exceptions.md · 120ms 초과, 75·90점 이상, UTC 시각과 두 장애의 보류·철회 조건, 일정과 ID 수를 대조했다. 설명형에서 다른 이상을 확인할지 판정하지 못해 V09는 보류한다. 320·1280px 일반 진입·언어 전환·요점 링크와 직행·표를 확인했다. 별도 조작형 웹 실습은 없다. V04·05·07 및 실제 독자와 최종 승인은 미확인이다. [공식 근거·실험과 반론](batch94-review.md).

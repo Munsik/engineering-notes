@@ -1756,3 +1756,7 @@ id	url	resolved	response_sha256	extracted_characters
 1755	https://github.com/Munsik/engineering-notes/blob/265b67dc8b30e78dad5bdef247fafb3ea76ecb8e/labs/repeat-96/ech-ml.json	265b67dc8b30e78dad5bdef247fafb3ea76ecb8e:labs/repeat-96/ech-ml.json	98ca2713f21efee517d354c640bfabad9487be692a42720f25f314136ef6cecb	20425
 1756	https://www.elastic.co/downloads/elasticsearch		ade8c92e9ea671ef2d2e2b3cdd6f42643d46fe3d67695bd14baf173f41824ff8	1804
 1757	https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay	19588ce0ab68f0f2a7700c61dfce04e1e1add90d:labs/replay	591e2419a8b53f586646cb924ff5ce4c86622988e9a325a57223d68191e6e1c0	268
+1758	https://www.elastic.co/downloads/kibana		985c4cebd222f61b4af70d8e41117f0678eb650f0e27aceb8e89d9e4eabec23e	1687
+1759	https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/anomaly-detection/operating-loop/gen_metrics.py	19588ce0ab68f0f2a7700c61dfce04e1e1add90d:labs/anomaly-detection/operating-loop/gen_metrics.py	4b84905ed69343d317f9bcd03e8b4cff4d95b60da7f6dac892620a17c2d6813a	3216
+1760	https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-data		7be013ce74d8b6ec2cdf78079c9222afe6e5bc89929cc83c3ceab4a98918d2d7	1464
+1761	https://github.com/Munsik/engineering-notes/tree/64bca689a76b09db6bde3cb919f59162239f684b/labs/editorial-103/calendar-retry-and-direction	64bca689a76b09db6bde3cb919f59162239f684b:labs/editorial-103/calendar-retry-and-direction	7b2c7db0426c7b9a545db4d373a348533a1f78f6ecc0579d733ed0ac8c6e89d0	146

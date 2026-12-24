@@ -18,8 +18,8 @@ ml/anomaly-detection/11-many-jobs.md	d8345e9f57d062b890557af71b49d20c7eaf067623f
 search/07-context-assembly.md	9c5df8131606c08f9c3092d8cd111e06bb572162774ed8f428f84463b3d13c87	bc08e5062299457836973dd2da3c43e7f5b6b5827e7847fdb57d03f59f605d7a	batch-context-review.md	E	E	E	P	P	E	P	E	P	E	E
 data/07-time-series.md	b405050cce6bfdaa8468ab5ea888375e4ed24e94b5b03d2d0034506e5feba4e3	e784f53833d567c1c3fe29350a65ec7e24c118fd6013a5912814c52e676e3790	batch-gauges-review.md	E	E	E	P	P	E	P	E	P	E	E
 ml/anomaly-detection/04-reading-results.md	d4e4eb48b8ecea3622eb9fe10391a6a16c73590a77e4816eca6d705583b374df	1ffae7d7f12307f5436df148304a9ec726ddf53b05ee3855aab98325a586757f	batch-rescore-review.md	E	E	E	P	P	E	P	E	P	E	E
-search/05-synonyms.md	341ff8825d61f56d0a383ac9f8f83831550055ec0028b73c4dfec96cfbbcfd27	4d55a9119f09be7e5ae495a174cb89d7d8485a97b12f86b9f6393395fd32bc2d	batch-syn05-review.md	E	E	E	P	P	E	P	E	P	E	E
-ml/anomaly-detection/05-noise-and-exceptions.md	f785d5a7f5d7a1cd96ee06e888e3ea374c624387aee468d1e53d376b5985736d	b9713d11543bbce5bc9082cc7ac6d2486d9bff7adf14826b2ed508423b26afbd	batch-scoped-review.md	E	E	E	P	P	E	P	E	P	E	P
+search/05-synonyms.md	7dc343e179fd922d6075a0827bb012d197899756c84f2f92875c66953021141e	b76b77276203b2538ae9197aaf55dcf9ba3579921646cb4dc54fb74c07374d58	batch-syn05-review.md	E	E	E	P	P	E	P	E	P	E	E
+ml/anomaly-detection/05-noise-and-exceptions.md	70380a4db4fcd37d5b217d4c8764e36744e27f2151f8847dad85949f9ea57369	6a42d04d6c7107572a8c2e483d7b02943edb0dd28810b5b6a5536b099ba2d00b	batch-scoped-review.md	E	E	E	P	P	E	P	E	P	E	E
 data/06-mappings-and-fields.md	87e8a30f9b5051443d67bf6555d8300abc1a8f972ff8cf7036138df87f08a0d2	ea5a461bbabeae971fdbf2ec6a003f45509f0ec2b6fb179ffccc46a45f30b018	batch-fieldcopy-review.md	E	E	E	P	P	E	P	E	P	E	E
 ingest/01-choose-collector.md	3b4cce1604389ee65c2f7a9d1265a2cdc9f2bd6271daca0caefe27e0dbd64eb8	5ceb2c8c61b507b74d5d63ea7aa8511e8aa3880bb7c674e8579c4907936f4803	batch-retryitem-review.md	E	E	E	P	P	E	P	E	P	E	P
 search/02-query-dsl.md	6eddc137196d79ba034311a6ee40f6e2a7e281ea2f1f7a7943734397598e2e2c	511d32c4ca49ccab858091b2e3ad682e2774fa80e4043088e247b9eef366263f	batch-pairing-review.md	E	E	E	P	P	E	P	E	P	E	E
