@@ -1725,3 +1725,6 @@ id	url	resolved	response_sha256	extracted_characters
 1724	https://www.elastic.co/docs/manage-data/migrate/migrate-data-using-reindex-api		4aefd0467103251fff59c7e63f05731c041751aa4a7ad234532b6c5923d94567	5638
 1725	https://github.com/Munsik/engineering-notes/tree/76bf0651044f1a70f5ec3eb8587923a0d152445c/labs/editorial-103/sequence-and-subfields	76bf0651044f1a70f5ec3eb8587923a0d152445c:labs/editorial-103/sequence-and-subfields	780868a82e9b5fb0a544632ba29e6550bccc18257b137de90b48d32062684dac	130
 1726	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/doc-values		c382f3b80045c2316e487869d1531452f6e8db203cdb5c7d2da2ce8de0ad3ab8	13442
+1727	https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence	a2fb0439fd4ca3c4fd619920239e9d62b203016e:labs/editorial-103/basic-and-silence	4a4c41228d638a277ac6b9d6264ce39e9fdad6bec6c3843f5c5409b1ad031db4	125
+1728	https://www.elastic.co/docs/release-notes/cloud-serverless		d4ab731cf0eb3d8540943b6a5d90ba1ecbf6409488b3fc8140341fbb10add8ab	574422
+1729	https://www.elastic.co/docs/reference/integrations/logstash		a95b0a867bc3ad2cc8b70805a92ac9760418a16312eabba5c8cdb11da7252d2f	85250

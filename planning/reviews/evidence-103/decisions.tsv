@@ -527,3 +527,5 @@ change/10-data-migration.md	C06	E	batch86-review.md · 변경 10 · 자체 관�
 data/04-shards-and-bulk.md	C06	E	batch86-review.md · 데이터 04 · 자체 관리형·Hosted 9.6.0의 쓰기와 라우팅, 수명주기와 DLS, Serverless에서 수동 설정할 수 없는 범위를 대조했다. 9.1의 조정 풀과 9.6의 pressure 조건을 구분했다.
 data/06-mappings-and-fields.md	C06	E	batch87-review.md · 데이터 설계 06 · Stack의 일반 매핑과 하위 필드 추가, Fleet 9.5 이상의 네임스페이스, 기술 미리 보기인 columnar와 ES|QL union type의 범위를 확인했다.
 ingest/05-count-reconciliation.md	C06	E	batch87-review.md · 수집 05 · Stack의 failure store와 기본 활성화 버전, beta인 Data Set Quality, Streams, Agent와 Logstash 출력 및 ES|QL 규칙의 지원 범위를 대조했다.
+data/03-storage-footprint.md	C06	E	batch88-review.md · 데이터 설계 03 · logsdb GA와 Stack 9.0 기본값, Serverless 프로젝트별 지원 범위, columnar 미리보기와 _disk_usage 실험 단계를 공식 문서에서 대조했다.
+ingest/06-flow-dashboard.md	C06	E	batch88-review.md · 수집 06 · Agent와 Logstash 패키지, Stack의 내장 알림·failure store·TS·INCREASE·Dashboards API 출시 상태, Data Set Quality 베타와 Serverless Streams Map 미리보기를 대조했다.
