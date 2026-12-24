@@ -246,7 +246,13 @@ lexical(형태소 분석 + BM25)과 semantic(vector)은 잘하는 질의가 다�
 
 ### Elastic에서는
 
-`rrf`와 `linear` retriever를 씁니다. 두 retriever 모두 하위 retriever의 상위 `rank_window_size`건(기본 10)을 받아 합칩니다. `linear`의 `minmax`, `l2_norm` normalizer와 상위 `normalizer` 지정은 [Linear retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/linear-retriever) 문서에 버전별로 정리돼 있습니다.
+`rrf`와 `linear`에서 `rank_window_size`는 각 검색에서 결합에 쓸 후보 수의 상한입니다. 결합 결과를 바로 반환할 때는 창을 요청의 `size` 이상으로 잡으세요. 위의 RRF 참조 문서는 기본 창을 10으로, [RRF 계산 설명](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion)은 `size`로 안내합니다. 아래 실험의 기본 설정에서는 `size`가 10이라 두 설명이 일치합니다. 반환 수를 바꿔 비교할 때는 결합 창도 명시하세요.
+
+[자체 구축 9.6.0 Trial에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/blob/0e49559d8b4fa19b767e2fe071e894e707234794/labs/editorial-103/windows-and-buckets/check.py). 합성 문서 5개를 두 검색이 각각 1·2·3·4·5번과 3·2·4·1·5번 순서로 내놓게 했습니다. 반환 수를 2로 고정하고 결합 창을 2로 두면 2번이 1위였습니다. 창을 10으로 두거나 생략하면 3번이 1위였습니다. 이 입력으로는 기본 창이 정확히 10인지 알 수 없습니다. 창이 5 이상이면 문서가 전부 들어가기 때문입니다.
+
+예를 들어 두 목록에서 A절이 각각 1위와 11위, B절이 양쪽 2위, C절이 양쪽 6위이고 나머지 절은 한쪽에만 있다고 합시다. 가중치가 같고 순위 상수가 60이면 창 10에서 상위 두 절은 B와 C입니다. 창 11에서는 A가 두 번째 목록에서도 점수를 받아 B에 이어 2위가 됩니다. 단, 두 번째 검색이 10건만 넘기면 결합 창을 늘려도 A는 C를 앞서지 못합니다. 이 예는 순위를 가정한 모의 계산입니다. 창을 바꾸기 전에 각 검색이 실제로 넘긴 절 ID와 순위를 확인하세요.
+
+`linear`의 `minmax`, `l2_norm` normalizer와 상위 `normalizer` 지정은 [Linear retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/linear-retriever) 문서에 버전별로 정리돼 있습니다.
 
 ```json
 POST lab-rl-c1/_search
@@ -294,7 +300,7 @@ POST lab-rl-c1/_search
 
 제가 쓰는 순서는 이렇습니다.
 
-1. RRF 기본값으로 기준선을 잡고 각 검색의 후보 수와 순위 상수를 기록합니다.
+1. RRF로 기준선을 잡고 반환 수, 결합 창, 각 검색의 후보 수와 순위 상수를 기록합니다.
 2. 질의 세트가 생기면 linear로 바꾸고 가중치 몇 가지를 비교합니다. 사용자 질의 로그에서 키워드형과 서술형의 비율을 먼저 봅니다.
 3. 같은 질의로 가중치를 바꿔 가며 새로 찾은 절과 놓친 절을 각각 기록합니다.
 

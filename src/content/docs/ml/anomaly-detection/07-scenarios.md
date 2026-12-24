@@ -57,7 +57,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 
 ![low_request_rate job의 Single Metric Viewer. 12월 26일에 요청이 크게 튀었지만 이상으로 표시되지 않았습니다.](../../../../assets/ml-ad/smv-lowcount-spike.jpg)
 
-실습 데이터로 돌려 보면 방향을 정한 function이 어떻게 동작하는지 바로 보입니다. 12월 26일에 스캐닝 때문에 요청이 평소의 몇 배로 튀었는데도, 이 job은 아무것도 표시하지 않습니다. `low_count`는 줄어드는 쪽만 보기 때문입니다. 같은 시각을 양쪽 다 보는 `count` detector는 높은 score로 잡아냈습니다([04장](../04-reading-results/#detector가-여러-개인-job-읽기) 표 참고).
+실습 화면에서 12월 26일 요청 급증에 이상 표시가 없는 이유는 `low_count`가 감소만 보기 때문입니다. 급증도 조사하려면 `count`를 검토하세요. [04의 탐지기 구분 방법](../04-reading-results/#detector가-여러-개인-job-읽기)으로 전체 요청과 응답코드별 건수를 구분하세요. 이 화면만으로 급증 원인을 알 수는 없습니다.
 
 ## 응답코드별 이상
 
@@ -143,7 +143,9 @@ Elasticsearch, Kibana 9.x 기준입니다. 2026년 12월 20일 Kibana 9.5.5와 9
 
 ## 호스트 자원 지표와 기본 noise rule
 
-예외 조건의 `actual`은 이 호스트의 구간 평균입니다. 비율 0.25는 25%입니다. 조사 기준인 25점과 단위가 다릅니다. 평균이 정확히 0.25라면 `lt` 조건에 걸리지 않습니다. 이 경계값은 [조건 연산자](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)의 정의로 확인했고 실험 입력에는 없었습니다.
+예외 조건의 `actual`은 이 호스트의 구간 평균입니다. 비율 0.25는 25%입니다. 조사 기준인 25점과 단위가 다릅니다. 평균이 정확히 0.25라면 `lt` 조건에 걸리지 않습니다. 이 경계값은 [조건 연산자](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)의 정의로 확인했고 아래의 1시간 단위 Elasticsearch 실험에는 포함되지 않았습니다.
+
+같은 호스트에서 10분마다 값이 하나씩 들어온다고 가정해 보세요. 여섯 번 모두 16%인 경우와 25%, 14%, 14%, 14%, 14%, 15%인 경우의 1시간 평균은 똑같이 16%입니다. 10분씩 나누면 첫 번째는 여섯 구간 모두 예외에 걸리지만 두 번째는 첫 구간만 예외를 벗어납니다. [Elasticsearch 9.6.0에서 같은 입력을 두 번 집계해](https://github.com/Munsik/engineering-notes/blob/0e49559d8b4fa19b767e2fe071e894e707234794/labs/editorial-103/windows-and-buckets/check.py) 구간별 평균을 확인했습니다. 이 평균에 예외 조건을 따로 대입했습니다. 25%에서 실제로 이상 기록이 생길지는 알 수 없습니다. 표본이 빠졌다면 누락분을 확인한 뒤 같은 구간끼리 다시 비교하세요.
 
 | 항목 | 내용 |
 | --- | --- |
