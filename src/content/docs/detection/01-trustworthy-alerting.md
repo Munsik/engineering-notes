@@ -13,10 +13,10 @@ sidebar:
 오류 로그가 발생했는데 당직자에게 연락이 오지 않았습니다. 해당 로그가 검색되는지, 룰이 그 시각에 실행됐는지, 통지 요청을 수신처가 받았는지 차례로 확인하면 다시 시험할 구간이 좁아집니다.
 
 :::note[기준]
-- Kibana Classic Alerting 기준입니다. 2026년 12월 21일에 데이터 누락, 룰 실행, 커넥터 조건을 공식 문서와 대조했습니다. 9.6에서 정식 출시된 Universal Alerting으로 옮기는 절차는 [02](../02-universal-alerting/)에 있습니다.
+- Kibana Classic Alerting 기준입니다. 2026년 12월 25일에 데이터 누락, 룰 실행 권한, 커넥터 조건을 공식 문서와 대조했습니다. [Universal Alerting](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)은 Stack 9.5에서 실험 기능이었고 9.6에서 정식 출시됐습니다. Universal Alerting으로 옮기는 절차는 [02](../02-universal-alerting/)에 있습니다.
 - Elastic Cloud Hosted 9.5.5에서 합성 입력으로 시험했습니다. 시작은 07:17:31 UTC입니다. T+는 시작 후 경과한 분을 나타내며, 캡처 화면은 KST입니다.
 - 실험 코드와 결과는 [`labs/detection/trustworthy-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/trustworthy-alerting)에 있습니다.
-- Elastic Security 탐지 룰은 검증 대상에서 제외했습니다. 운영 환경에서는 [룰 유형](https://www.elastic.co/docs/api/kibana/operation/operation-getruletypes)과 [커넥터 유형](https://www.elastic.co/docs/api/kibana/operation/operation-get-actions-connector-types)별로 `minimum_license_required`와 `enabled_in_license`를 확인하세요. [ECH 구독표](https://www.elastic.co/subscriptions/cloud)에서 Index는 Standard부터, Webhook은 Gold부터 표시됩니다. 실제 계약에서 사용할 수 있는지는 위 API로 확인하세요.
+- Elastic Security 탐지 룰은 검증 대상에서 제외했습니다. 운영 환경에서는 [룰 유형](https://www.elastic.co/docs/api/kibana/operation/operation-getruletypes)과 [커넥터 유형](https://www.elastic.co/docs/api/kibana/operation/operation-get-actions-connector-types)별로 `minimum_license_required`와 `enabled_in_license`를 확인하세요. [ECH 구독표](https://www.elastic.co/subscriptions/cloud)에서 Index는 Standard부터, Webhook은 Gold부터 표시됩니다. [자체 관리형 Basic](https://www.elastic.co/subscriptions)은 Index를 포함하지만 Webhook은 포함하지 않습니다. 라이선스가 허용해도 Kibana 설정에서 커넥터 유형을 끌 수 있으므로 `enabled_in_config`도 확인하세요.
 - 로컬 Kibana 9.6.0 환경에서 연속 조건에 따른 최초 경보 지연도 두 차례 확인했습니다.
 :::
 
@@ -102,7 +102,9 @@ host-b 수집이 끊긴 T+9에서 15, 그리고 수집기가 멈춘 T+40 이후�
 | auto scaling처럼 대상이 자주 생기고 없어짐 | `recover`나 do nothing. 대신 전체 수집 건수를 감시하는 rule을 따로 둠 |
 | ES query, index threshold 룰 | 대상별 필터를 걸고 건수가 기준 미만인지 따로 확인합니다. [상위 그룹만 검사](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-index-threshold)하면 누락된 대상이 결과에 없을 수 있습니다 |
 
-[Custom threshold 룰의 데이터 누락 설정](https://www.elastic.co/docs/solutions/observability/incident-management/create-custom-threshold-rule)은 활성 경보 회복, 누락 알림, 기존 상태 유지 중에서 선택합니다. 그룹별 누락 알림을 켜면 이전에 관측한 그룹이 사라졌을 때 알립니다. 자동으로 증감하는 환경에서는 폐기된 호스트까지 경보로 잡힐 수 있습니다. 대상을 폐기한 사실을 확인한 뒤 Alerts에서 Mark as untracked로 정리하세요.
+[Custom threshold 룰의 데이터 누락 설정](https://www.elastic.co/docs/solutions/observability/incident-management/create-custom-threshold-rule)은 활성 경보 회복, 누락 알림, 기존 상태 유지 중에서 선택합니다. [Observability 릴리스 노트](https://www.elastic.co/docs/release-notes/observability)는 9.4.0과 9.2.8에 이 선택지를 기록합니다. 그룹별로 `Do nothing`을 쓴다면 패치 버전도 확인하세요. 9.4.7과 9.5.4에서 데이터가 끊겨도 그룹의 활성 경보가 유지되도록 수정했습니다.
+
+그룹을 지정하지 않으면 Elasticsearch 조회 실패로도 누락 경보가 열릴 수 있습니다. 수집 중단으로 판단하기 전에 실행 기록을 확인하세요. 그룹별 누락 알림을 켜면 이전에 관측한 그룹이 사라졌을 때 알립니다. 자동으로 증감하는 환경에서는 폐기된 호스트까지 경보로 잡힐 수 있습니다. 대상을 폐기한 사실을 확인한 뒤 Alerts에서 Mark as untracked로 정리하세요.
 
 `lab-ct-nodata`의 no data alert는 같은 rule의 threshold alert와 같은 alert로 이어집니다. T+40 이후 host-a는 400ms alert가 active인 채로 no data로 바뀌었고, 수집이 돌아오지 않는 한 계속 열려 있었습니다. 캡처에서 Active로 남은 세 건이 이 alert입니다.
 
@@ -211,7 +213,7 @@ FROM .kibana-event-log-*
 5분마다 최근 15분을 조회하고 행마다 경보를 만들었습니다(`groupBy: row`). 요약에서 `lab-esql-missing-index`의 실패 경보를 확인했습니다. 같은 이름의 룰은 한 행으로 합쳐질 수 있고 같은 실패가 여러 조회 범위에 들어갈 수도 있으므로, 원본의 룰 식별자와 실행 시각을 함께 확인하세요.
 
 - event log index는 Kibana 문서에서 technical preview로 표시돼 있습니다([Event log index](https://www.elastic.co/docs/explore-analyze/alerting/alerts/event-log-index)). field 구조가 바뀔 수 있으므로 업그레이드 뒤에는 이 감시 rule이 그대로 도는지 확인합니다.
-- 이 rule을 만든 사용자에게 `.kibana-event-log-*`를 읽을 권한이 있어야 합니다. 룰은 저장한 사용자의 권한으로 만든 API key로 실행됩니다.
+- 룰을 편집한 뒤 감시 룰이 `.kibana-event-log-*`를 계속 읽을 수 있는지 확인하세요. [Kibana에서 룰을 저장](https://www.elastic.co/docs/explore-analyze/alerting/alerts/alerting-setup)하면 Hosted와 자체 관리형에서는 저장 당시 사용자의 권한이 Elasticsearch API 키에 반영됩니다. Serverless는 당시 역할에 맞춘 Elastic Cloud API 키를 사용합니다. 이 시험에서는 Serverless의 이벤트 로그 접근을 확인하지 않았습니다.
 - 실패한 룰이 많으면 감시 알림도 늘 수 있습니다. 먼저 원인이 같은 실패를 모아서 처리한 뒤 알림을 켜세요.
 
 ## 알림 경로
@@ -225,6 +227,8 @@ error calling webhook, request failed: [ENOTFOUND] getaddrinfo ENOTFOUND lab-unr
 ```
 
 07:19부터 08:10 UTC까지 `lab-es-gap-host-b`의 실행 성공은 34건, Webhook 실행 실패는 6건이었습니다. 저장된 집계에는 개별 실행을 연결할 키가 없습니다. 몇 건이 재시도였는지, 어느 알림이 도착하지 않았는지는 이 합계만으로 판정할 수 없습니다.
+
+한 사건을 메일과 Webhook 양쪽으로 보내야 한다면 수신 기록 두 건이면 충분할까요? [자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/e67fbe457b3685ec73444ee441538ada60b309d6/labs/editorial-103/identity-and-receipts) 합성 수신 기록을 조회했습니다. 사건 X에 경로별 한 건씩 넣은 사본과 메일만 두 건 넣은 사본은 모두 합계가 두 건입니다. 후자에서는 Webhook 수신을 확인할 수 없습니다. 여기에 Webhook 기록 한 건을 더한 사본은 세 건이지만 두 경로 모두 수신이 확인됩니다. 메일이 두 번 기록된 이유는 별도로 조사하세요. 실제 통지를 보내거나 과거 실패를 재현한 시험은 아닙니다.
 
 ### 감시 rule과 heartbeat
 
@@ -288,11 +292,11 @@ FROM .kibana-event-log-*
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**통지가 오지 않으면 해당 사건에서 마지막으로 확인한 단계부터 조사를 시작하세요.**
+**통지가 빠지면 마지막으로 확인된 처리 단계부터 추적하세요.**
 
-지금 검색되는 이벤트라도 룰이 실행될 때는 보이지 않았을 수 있습니다. 수집 담당자는 검색 가능 시각을 실행 시각과 대조하세요. 실행 이력이 없으면 룰 담당자가, 경보가 열렸지만 수신 기록이 없으면 통지 담당자가 다음 단계를 확인합니다.
+지금 이벤트만 보인다면 먼저 수집 담당자와 검색 가능 시각을 확인하고 룰 담당자와 실제 실행 시각을 대조하세요. 지금 검색된다는 사실만으로 당시 경보가 열렸다고 볼 수 없습니다. 실행 이력이 없으면 룰 담당자가, 경보가 열렸지만 수신 기록이 없으면 통지 담당자가 다음 단계를 확인합니다.
 
-실험에서 룰 실행은 34번 성공했고 Webhook 호출은 6번 실패했습니다. 같은 통지를 여러 번 시도했는지 알 수 없어 누락된 통지 수는 미확인입니다. 해당 사건의 수신 기록이 있어야 전달 성공으로 판정할 수 있습니다.
+실험에서 룰 실행은 34번 성공했고 Webhook 호출은 6번 실패했습니다. 같은 통지를 여러 번 시도했는지 알 수 없어 누락된 통지 수는 미확인입니다. 해당 사건의 필수 경로마다 수신 기록을 확인해야 전달 성공으로 판정할 수 있습니다.
 
 </aside>
 

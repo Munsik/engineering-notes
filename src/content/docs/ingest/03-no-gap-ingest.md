@@ -70,6 +70,8 @@ flowchart LR
 
 패턴 1과 패턴 3은 Agent의 출력을 Elasticsearch에서 Logstash나 Kafka로 바꾸는 데서 시작합니다. 이때 기존 출력의 설정을 고치는지, 정책에 새로 등록한 출력을 할당하는지에 따라 결과가 크게 다릅니다.
 
+전환 전에 [구독표](https://www.elastic.co/subscriptions)에서 [정책별 출력 지정](https://www.elastic.co/docs/reference/fleet/agent-policy)과 [통합별 출력 지정](https://www.elastic.co/docs/reference/fleet/integration-level-outputs)을 따로 확인하세요. 통합별로 출력을 나눌 때는 데이터를 받는 클러스터도 같은 구독 등급이어야 합니다.
+
 | 작업 | 예 | 결과 |
 | --- | --- | --- |
 | 정책에 할당된 출력을 그대로 두고 설정만 수정 | 같은 클러스터를 가리키는 host 추가, 고정 IP를 같은 클러스터 앞의 부하 분산기 주소로 변경 | 다시 수집하지 않음 |
@@ -112,6 +114,8 @@ flowchart LR
 ### 패턴 1: Agent에서 Logstash 여러 대로
 
 Agent의 Logstash output에 host를 여러 개 넣습니다. `loadbalance`를 끄면 그중 하나를 무작위로 골라 보내고, 그 host에 닿지 못하면 다른 host를 무작위로 고릅니다([Logstash output](https://www.elastic.co/docs/reference/fleet/logstash-output)). `loadbalance`를 켜면 여러 host에 나눠 보냅니다.
+
+[Logstash 출력](https://www.elastic.co/docs/reference/fleet/ls-output-settings)을 쓰기 전에 대상 클러스터에 정책의 모든 통합 자산을 설치하세요. Fleet Server나 APM이 사용하는 정책에서는 통합 데이터와 Agent 모니터링 데이터 모두 Logstash로 보낼 수 없습니다.
 
 Fleet의 Logstash output 설정 화면에서 host를 여러 개 넣고, 고급 YAML에 아래를 추가합니다.
 
@@ -161,6 +165,8 @@ output {
   }
 }
 ```
+
+위 예의 `9200`은 자체 관리형 Elasticsearch 포트입니다. [Elasticsearch Serverless](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch)로 보낼 때는 두 분기 모두 `hosts`에 프로젝트 엔드포인트와 포트 `443`을 명시하고 API 키로 인증하세요.
 
 - `enrich => none`은 input이 이벤트에 필드를 덧붙이지 않게 합니다. 같은 문서는 Agent가 보낸 문서 구조를 pipeline에서 바꾸지 말라고 권합니다. 구조가 바뀌면 integration의 ingest pipeline이 기대한 대로 동작하지 않을 수 있습니다.
 - 위 예는 [클라이언트 인증](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-elastic_agent)을 `required`로 두고 지정한 인증 기관이 서명한 인증서를 요구합니다. 인증서를 가진 상대가 허용된 송신 장비인지도 별도로 확인하세요.
@@ -317,12 +323,12 @@ input {
 
 | 상황 | 동작 | 근거와 대응 |
 | --- | --- | --- |
-| 1024 byte보다 작은 파일 | 9.5 이전에는 파일이 그 크기가 될 때까지 읽지 않음. 9.5부터는 growing fingerprint(GA, 기본 켜짐)로 바로 읽음 | 9.5 이전 Agent에서 작은 파일이 늦게 들어오면 이 경우를 의심 |
-| copytruncate 회전 | 9.5부터 fingerprint 기본 설정이면 따로 설정하지 않아도 감지 | 9.5 이전은 `rotation.external.strategy.copytruncate` 설정 필요 |
+| 1024 byte보다 작은 파일 | 9.5 이전에는 파일이 그 크기가 될 때까지 읽지 않음. 9.5부터는 기본 설정에서 growing fingerprint로 작은 파일도 추적 | [Filebeat 9.5 이상에서 9.5 미만으로 되돌리면](https://www.elastic.co/docs/reference/beats/filebeat/file-identity) 이미 읽은 작은 파일이 나중에 기준 크기에 도달할 때 처음부터 다시 읽힐 수 있음 |
+| copytruncate 회전 | 9.5부터 fingerprint 기본 설정이면 따로 설정하지 않아도 감지 | 별도 옵션 `rotation.external.strategy.copytruncate`는 기술 미리 보기이며 현재 기본 `fingerprint`에서는 무시됨 |
 | fingerprint 설정(offset, length) 변경 | 경로에 맞는 모든 파일을 처음부터 다시 읽음 | 운영 중에 바꾸지 않음 |
 | filestream input의 `id` 변경 | 파일 상태를 잃고 처음부터 다시 읽음 | integration을 지우고 다시 추가하는 것도 같음. Fleet이 만드는 stream `id`에 integration policy ID가 들어가서(`filestream-filestream.filestream-<policy ID>`) 다시 추가하면 `id`가 바뀜(lab 확인). integration 설정만 고치는 것은 `id`가 그대로라 다시 읽지 않음 |
 | `file_identity`를 다른 방식으로 변경 | `native`나 `path`에서 `fingerprint`로 바꾸는 것만 상태를 옮겨 줌. 그 밖의 변경은 중복을 만들 수 있음 | 같은 문서 |
-| Custom Logs(`log` input)에서 filestream으로 이전 | 두 입력이 같은 파일을 읽으면 중복. `log` input은 9.0부터 기본으로 꺼져 있음 | `take_over`로 상태를 넘기거나 `ignore_older`로 범위를 줄임([Migrate to filestream](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream)) |
+| Custom Logs(`log` input)에서 filestream으로 이전 | [Fleet의 Custom Logs 패키지 전환](https://www.elastic.co/docs/reference/integrations/filestream)은 읽기 위치를 넘기지 않음. 미수집분을 대조한 뒤 `Ignore Older`나 `Exclude Files`로 재수집 범위를 제한 | [Filebeat 입력을 직접 이전](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream)할 때는 기존 입력을 멈추고 경로가 일치하는 파일에 `take_over`를 적용. `log` 입력은 9.0부터 기본 비활성 |
 
 다시 읽힌 RFC 3164 syslog 파일은 연도가 없어서 현재 연도가 다시 붙습니다([02](../02-where-to-parse/#자주-깨지는-지점)). 과거 이벤트가 최근 이벤트처럼 저장되고, 탐지 rule이 다시 알림을 낼 수 있습니다.
 
@@ -370,13 +376,13 @@ PQ 크기 산정은 [07](../07-collector-sizing/#persistent-queue-디스크)에�
 
 ### Agent
 
-- Fleet 정책에서 마이너 또는 패치 버전을 자동으로 올릴 때 대상이 10대 이상이면 rollout 기간이 자동으로 붙어 나눠서 진행됩니다. 기간은 10분과 `대수 x 0.03`초 중 큰 값입니다. 유지 보수 시간대를 직접 지정할 수도 있습니다([Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)).
+- 구독에서 자동 업그레이드를 지원하고 Fleet 정책으로 마이너 또는 패치 버전을 자동으로 올릴 때 대상이 10대 이상이면 rollout 기간이 자동으로 붙어 나눠서 진행됩니다. 기간은 10분과 `대수 x 0.03`초 중 큰 값입니다. 수동으로 여러 대를 업그레이드할 때도 작업 기간을 정할 수 있습니다. 시작 일시 예약은 별도 구독 조건을 확인하세요([Upgrade Elastic Agents](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent)).
 - 업그레이드하는 동안 Agent는 다시 시작합니다. 파일 입력은 이어서 읽지만, 그 Agent가 받던 TCP, UDP 수신은 그동안 멈춥니다. 수신 전용 Agent는 두 대 이상을 두고 한 대씩 업그레이드합니다.
-- 9.3부터 Fleet 관리 Agent를 [수동으로 되돌리려면](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) 구독에서 이 기능을 지원하고 이전 설치 파일이 디스크에 남아 있어야 합니다. 오류가 난 호스트에서 두 조건부터 확인하세요.
+- [Fleet에서 수동으로 되돌리려면](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) 직전 버전과 현재 버전이 모두 9.3.0 이상이어야 합니다. 지원 구독과 직전 설치 파일이 필요하며 업그레이드 후 7일 이내에만 가능합니다. DEB·RPM 설치는 제외됩니다. 복귀 후 재수집 여부도 대조하세요.
 
 ### Fleet Server
 
-Fleet Server는 여러 대를 부하 분산기 뒤에 두라고 권합니다. 부하 분산기 timeout은 Agent의 long-polling 연결에 맞춰 늘리고, health check에는 `GET /api/status`를 씁니다([Deploy on-premises and self-managed Fleet Server](https://www.elastic.co/docs/reference/fleet/add-fleet-server-on-prem)).
+[Elastic Cloud Serverless](https://www.elastic.co/docs/reference/fleet/fleet-server)의 Observability와 Security 프로젝트에는 호스팅형 Fleet Server가 자동 구성되며 온프레미스 Fleet Server를 연결할 수 없습니다. Fleet Server를 직접 운영한다면 여러 대를 부하 분산기 뒤에 두세요. 부하 분산기 timeout은 Agent의 long-polling 연결에 맞춰 늘리고, health check에는 `GET /api/status`를 씁니다([Deploy on-premises and self-managed Fleet Server](https://www.elastic.co/docs/reference/fleet/add-fleet-server-on-prem)).
 Fleet Server가 멈춰도 Agent의 데이터 전송은 계속됩니다. 정책 변경, 업그레이드 같은 관리 작업만 멈춥니다.
 
 ## 운영
@@ -430,6 +436,8 @@ Fleet Server가 멈춰도 Agent의 데이터 전송은 계속됩니다. 정책 �
 
 [데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams)에서는 쓰기 인덱스도 확인하세요. [자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/07f4f57c2e2744aea50cc2f1294e35722654b701/labs/editorial-103/visibility-and-rollover) 한 사건을 `a-42`로 저장하고 같은 내용을 다시 보냈습니다. [Bulk의 `create` 항목](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)은 처음에 201, 재시도에서 409였습니다. 롤오버로 쓰기 인덱스를 바꾼 뒤 다시 보내자 201이었고, 서로 다른 인덱스에 한 건씩 남았습니다. 항목의 상태 코드가 409여도 기존 문서와 내용이 같은지는 알 수 없습니다. 수집 담당자는 응답의 인덱스 이름과 ID를 남기고, 스트림 전체에서 찾은 각 사본을 송신 원본과 대조하세요.
 
+저장 건수가 송신 건수와 같을 때도 같은 대조가 필요합니다. [자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/e67fbe457b3685ec73444ee441538ada60b309d6/labs/editorial-103/identity-and-receipts) 한 소스의 실행 a와 b가 42번을 한 번씩 보냈다고 가정했습니다. 정상 사본에는 a와 b를, 비교 사본에는 a만 두 번 넣었습니다. 두 사본 모두 42번이 두 건이었습니다. 실행별로 나눠 보니 비교 사본에서는 b가 한 건 빠지고 a가 한 건 더 있었습니다. 이때는 b의 42번만 복구 대상으로 남기고 a의 중복 원인을 따로 조사하세요. 이 비교는 합성 기록을 검색한 결과입니다.
+
 [환경과 재현 방법](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [UDP × 12](https://github.com/Munsik/engineering-notes/tree/main/labs/replay/results) · [핵심 판단](#key-takeaway)
 
 ## 판단 기준
@@ -437,9 +445,9 @@ Fleet Server가 멈춰도 Agent의 데이터 전송은 계속됩니다. 정책 �
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**다음 수집기를 멈추기 전에 송신 목록과 저장 기록을 대조해 빠진 순번과 중복을 확인하세요.**
+**다음 수집기를 멈추기 전에 수집 담당자는 송신 목록과 저장 기록에서 빠진 순번을 다시 대조하세요.**
 
-초당 500건을 보내며 수집기를 멈춘 두 번째 시험에서는 송신 순번 4,000개가 모두 저장됐고 그중 130개는 두 번씩 저장됐습니다. 후속 정상 종료 시험 10회에서는 중복이 한 건도 없었습니다. 두 시험 결과를 합쳐도 운영 환경의 평시 중복률은 추정할 수 없습니다.
+이 시험으로 평상시 중복률을 추정할 수 없습니다. 초당 500건을 보내며 수집기를 멈춘 두 번째 시험에서는 송신 순번 4,000개가 모두 저장됐고 그중 130개는 두 번씩 저장됐습니다. 후속 정상 종료 시험 10회에서는 중복이 한 건도 없었습니다.
 
 적체가 해소되고 마지막 쓰기가 검색에 반영되면 같은 구간에서 빠진 순번과 초과 사본을 따로 세세요. 여러 소스나 실행에서 순번을 다시 쓴다면 소스와 실행별로 대조하세요. 누락분은 원본에서 복구한 뒤 다시 확인하고, 중복은 경로별 ACK 시각과 문서 ID로 원인을 조사하세요.
 
