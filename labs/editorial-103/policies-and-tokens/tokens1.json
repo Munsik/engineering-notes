@@ -1,0 +1,291 @@
+{
+  "input": [
+    [
+      {
+        "conversation": "c",
+        "inp": 60000,
+        "outp": 10000
+      },
+      {
+        "conversation": "c",
+        "inp": 40000,
+        "outp": 0
+      }
+    ],
+    [
+      {
+        "conversation": "c",
+        "inp": 60000,
+        "outp": 10000
+      },
+      {
+        "conversation": "c",
+        "inp": 40000
+      }
+    ],
+    [
+      {
+        "conversation": "c",
+        "inp": 60000,
+        "outp": 10000
+      },
+      {
+        "conversation": "c",
+        "inp": 40000,
+        "outp": 1
+      }
+    ]
+  ],
+  "run": 1,
+  "image": "sha256:af6b869f3145a0f58406a780a6a212e50f54ab52f7eee94b402790d45858cb17",
+  "platform": "arm64",
+  "python": "3.14.2",
+  "calls": [
+    [
+      "GET",
+      "",
+      null,
+      null,
+      200,
+      {
+        "name": "229a8f1662a4",
+        "cluster_name": "docker-cluster",
+        "cluster_uuid": "VNqKUQzrTyO04AkFhv8_oA",
+        "version": {
+          "number": "9.6.0",
+          "build_flavor": "default",
+          "build_type": "docker",
+          "build_hash": "652adcbb4f0ec11fa3948fb0a1a1192149dcc5cf",
+          "build_date": "2026-12-01T21:35:14.664057884Z",
+          "build_snapshot": false,
+          "lucene_version": "10.5.2",
+          "minimum_wire_compatibility_version": "8.19.0",
+          "minimum_index_compatibility_version": "8.0.0"
+        },
+        "tagline": "You Know, for Search"
+      }
+    ],
+    [
+      "GET",
+      "_license?filter_path=license.type,license.status",
+      null,
+      null,
+      200,
+      {
+        "license": {
+          "status": "active",
+          "type": "trial"
+        }
+      }
+    ],
+    [
+      "PUT",
+      "spans",
+      {
+        "settings": {
+          "number_of_replicas": 0
+        },
+        "mappings": {
+          "properties": {
+            "conversation": {
+              "type": "keyword"
+            },
+            "inp": {
+              "type": "long"
+            },
+            "outp": {
+              "type": "long"
+            }
+          }
+        }
+      },
+      null,
+      200,
+      {
+        "acknowledged": true,
+        "shards_acknowledged": true,
+        "index": "spans"
+      }
+    ],
+    [
+      "POST",
+      "spans/_bulk?refresh=true&filter_path=errors",
+      "{\"index\": {\"_id\": \"0\"}}\n{\"conversation\": \"c\", \"inp\": 60000, \"outp\": 10000}\n{\"index\": {\"_id\": \"1\"}}\n{\"conversation\": \"c\", \"inp\": 40000, \"outp\": 0}\n",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM spans\n| STATS pairs = COUNT(TO_LONG(inp) + TO_LONG(outp)),\n        together = SUM(TO_LONG(inp) + TO_LONG(outp)),\n        separate = SUM(TO_LONG(inp)) + SUM(TO_LONG(outp))\n  BY conversation"
+      },
+      "zero",
+      200,
+      {
+        "took": 461,
+        "is_partial": false,
+        "completion_time_in_millis": 1798086813331,
+        "documents_found": 2,
+        "values_loaded": 6,
+        "rows_emitted": 19,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 14710583,
+        "driver_nanos": 14592583,
+        "start_time_in_millis": 1798086812870,
+        "expiration_time_in_millis": 1798518813303,
+        "columns": [
+          {
+            "name": "pairs",
+            "type": "long"
+          },
+          {
+            "name": "together",
+            "type": "long"
+          },
+          {
+            "name": "separate",
+            "type": "long"
+          },
+          {
+            "name": "conversation",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            2,
+            110000,
+            110000,
+            "c"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "spans/_bulk?refresh=true&filter_path=errors",
+      "{\"index\": {\"_id\": \"0\"}}\n{\"conversation\": \"c\", \"inp\": 60000, \"outp\": 10000}\n{\"index\": {\"_id\": \"1\"}}\n{\"conversation\": \"c\", \"inp\": 40000}\n",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM spans\n| STATS pairs = COUNT(TO_LONG(inp) + TO_LONG(outp)),\n        together = SUM(TO_LONG(inp) + TO_LONG(outp)),\n        separate = SUM(TO_LONG(inp)) + SUM(TO_LONG(outp))\n  BY conversation"
+      },
+      "missing",
+      200,
+      {
+        "took": 15,
+        "is_partial": false,
+        "completion_time_in_millis": 1798086813553,
+        "documents_found": 2,
+        "values_loaded": 5,
+        "rows_emitted": 19,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 3565624,
+        "driver_nanos": 3999376,
+        "start_time_in_millis": 1798086813538,
+        "expiration_time_in_millis": 1798518813504,
+        "columns": [
+          {
+            "name": "pairs",
+            "type": "long"
+          },
+          {
+            "name": "together",
+            "type": "long"
+          },
+          {
+            "name": "separate",
+            "type": "long"
+          },
+          {
+            "name": "conversation",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            1,
+            70000,
+            110000,
+            "c"
+          ]
+        ]
+      }
+    ],
+    [
+      "POST",
+      "spans/_bulk?refresh=true&filter_path=errors",
+      "{\"index\": {\"_id\": \"0\"}}\n{\"conversation\": \"c\", \"inp\": 60000, \"outp\": 10000}\n{\"index\": {\"_id\": \"1\"}}\n{\"conversation\": \"c\", \"inp\": 40000, \"outp\": 1}\n",
+      null,
+      200,
+      {
+        "errors": false
+      }
+    ],
+    [
+      "POST",
+      "_query",
+      {
+        "query": "FROM spans\n| STATS pairs = COUNT(TO_LONG(inp) + TO_LONG(outp)),\n        together = SUM(TO_LONG(inp) + TO_LONG(outp)),\n        separate = SUM(TO_LONG(inp)) + SUM(TO_LONG(outp))\n  BY conversation"
+      },
+      "one",
+      200,
+      {
+        "took": 10,
+        "is_partial": false,
+        "completion_time_in_millis": 1798086813751,
+        "documents_found": 2,
+        "values_loaded": 6,
+        "rows_emitted": 19,
+        "bytes_read": 0,
+        "read_nanos": 0,
+        "read_cpu_nanos": 0,
+        "cpu_nanos": 1202500,
+        "driver_nanos": 1112584,
+        "start_time_in_millis": 1798086813741,
+        "expiration_time_in_millis": 1798518813704,
+        "columns": [
+          {
+            "name": "pairs",
+            "type": "long"
+          },
+          {
+            "name": "together",
+            "type": "long"
+          },
+          {
+            "name": "separate",
+            "type": "long"
+          },
+          {
+            "name": "conversation",
+            "type": "keyword"
+          }
+        ],
+        "values": [
+          [
+            2,
+            110001,
+            110001,
+            "c"
+          ]
+        ]
+      }
+    ]
+  ]
+}
