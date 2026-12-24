@@ -426,3 +426,7 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 ### 이상 탐지 09 · 2026-12-24 개정 기록
 
 08에서 확정된 이상 레코드를 읽은 당직자가 라인별 조사를 끝내도 될지 결정한다. 같은 거래를 두 라인이 처리하면 [서비스·거래별 합계](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-composite-aggregation)가 누락을 가릴 수 있는가? 설비의 심박만으로 완료를 확인할 수 있는가? 09에 합계가 보존되는 반례를 더했다. 같은 15분의 원장과 설비별 완료 수신 기록, 재시작 보류 사유를 10의 운영 검토에 넘긴다. 실제 설비 상태와 모델의 탐지율은 [비교 범위](../reviews/evidence-103/batch83-review.md) 밖이다.
+
+### 이상 탐지 04 · 2026-12-24 개정 기록
+
+03에서 작업 규모를 정한 뒤 당직자가 어제 경보를 다시 분류해도 되는지 판단한다. 최초와 현재 점수가 다르면 어느 쪽을 쓸까? 규칙이 그 대상을 포함했는가? [개별 결과](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)와 [규칙](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)을 구별하고 실행 시각과 적용 대상을 남긴다. 05의 예외 조정 전에 원인과 영향부터 확인한다. [두 회차의 재계산](../reviews/evidence-103/batch84-review.md)으로 통지 도착은 판단할 수 없다.
