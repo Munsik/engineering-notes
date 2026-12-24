@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Compare 12 Kibana anomaly detection configurations. Match source averages to final records before adopting a rule that can hide 16% iowait."
-translatedFrom: 5996aba9ffcb01f0307a039faf3c0ec4549f123b
+translatedFrom: a2e4d7e1f1cb9b3fa26db6d56634d49d946c191f
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -54,7 +54,7 @@ If requests drop, compare the deployment history with counts at the service edge
 
 ![Single Metric Viewer for the low_request_rate job. Requests spiked sharply on December 26, but nothing was flagged as an anomaly.](../../../../../assets/ml-ad/smv-lowcount-spike.jpg)
 
-Running it on the lab data shows right away how a directional function behaves. On December 26, scanning pushed requests to several times their usual level, yet this job flagged nothing, because `low_count` only looks at drops. A `count` detector, which looks in both directions, caught the same moment with a high score (see the table in [article 04](../04-reading-results/#reading-a-job-with-several-detectors)).
+The lab chart shows a spike on December 26. The `low_count` detector looks only for drops, so it did not flag the spike. Consider `count` to investigate changes in either direction. Use [the detector labels in article 04](../04-reading-results/#reading-a-job-with-several-detectors) to distinguish total requests from counts by response code. The chart alone cannot explain the spike.
 
 ## Anomalies by response code
 
@@ -140,7 +140,9 @@ A drop in logs could reflect lower traffic or a collection outage. Compare count
 
 ## Host resource metrics and a built-in noise rule
 
-Here `actual` is the host’s mean for the bucket. A ratio of 0.25 means 25%. The investigation threshold uses a different unit, 25 score points. An average of exactly 0.25 falls outside the [strict less-than condition](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job). The test inputs did not include that boundary.
+Here `actual` is the host’s mean for the bucket. A ratio of 0.25 means 25%. The investigation threshold uses a different unit, 25 score points. An average of exactly 0.25 falls outside the [strict less-than condition](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job). The hourly Elasticsearch test below did not include that boundary.
+
+Suppose one host reports one value every 10 minutes. Six readings of 16% have the same hourly mean as 25%, 14%, 14%, 14%, 14%, and 15%. Both average 16%. With 10-minute buckets, all six match the exception in the first case. Only the first bucket escapes it in the second case. [Two Elasticsearch 9.6.0 runs](https://github.com/Munsik/engineering-notes/blob/0e49559d8b4fa19b767e2fe071e894e707234794/labs/editorial-103/windows-and-buckets/check.py) confirmed the bucket means. We applied the condition separately. A value of 25% does not guarantee an anomaly record. If a sample is missing, resolve the gap before comparing the same intervals again.
 
 | Item | Details |
 | --- | --- |

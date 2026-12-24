@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: 672f0d5062b89505adcca6e5ebad39aa5f86d502
+translatedFrom: a2e4d7e1f1cb9b3fa26db6d56634d49d946c191f
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
@@ -243,7 +243,13 @@ Apply conditions such as permissions, date range and document type as filters to
 
 ### In Elastic
 
-Use the `rrf` and `linear` retrievers. Both take the top `rank_window_size` results (default 10) from each sub-retriever and combine them. The `minmax` and `l2_norm` normalizers of `linear` and the top-level `normalizer` are described by version in [Linear retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/linear-retriever).
+For both `rrf` and `linear`, `rank_window_size` limits how many candidates each search contributes to fusion. When returning the fused results directly, set the window at least as high as the requested `size`. The RRF retriever reference above lists a default of 10. The [RRF calculation guide](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion) lists `size` as the default. Both give 10 for the `size` we requested in the baseline test. Set the fusion window explicitly when comparing different response sizes.
+
+[We ran two tests on self-managed Elasticsearch 9.6.0 with a Trial license](https://github.com/Munsik/engineering-notes/blob/0e49559d8b4fa19b767e2fe071e894e707234794/labs/editorial-103/windows-and-buckets/check.py). The two searches ranked five synthetic documents in the orders 1, 2, 3, 4, 5 and 3, 2, 4, 1, 5. We requested two results. Document 2 won with a fusion window of 2. Document 3 won with a window of 10 and when we omitted the window. Any window of at least 5 includes every document here, so this test cannot establish an exact default of 10.
+
+Suppose section A ranks 1st in one list and 11th in the other. B ranks 2nd in both, C ranks 6th in both, and no other section appears in both lists. With equal weights and a rank constant of 60, a window of 10 puts B and C in the top two. At 11, A earns a second contribution and the top two become B and A. If the second search supplies only 10 candidates, widening the window still leaves A behind C. This example uses simulated rankings. Check which section IDs and ranks each search actually supplied before changing the window.
+
+The `minmax` and `l2_norm` normalizers of `linear` and the top-level `normalizer` are described by version in [Linear retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/linear-retriever).
 
 ```json
 POST lab-rl-c1/_search
@@ -291,7 +297,7 @@ RRF ranked the correct section first for 30 of 36 queries. Semantic search did s
 
 The order I use:
 
-1. Start with the RRF defaults. Record the number of candidates from each search and the rank constant.
+1. Start with RRF. Record the response size, fusion window, candidate count from each search and rank constant.
 2. Once you have a query set, switch to linear and compare a few weights. Look at the share of keyword and paraphrased queries in real user logs first.
 3. Keep the queries fixed as you change the weights. Track both gains and losses by section.
 
