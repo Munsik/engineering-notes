@@ -1,7 +1,7 @@
 ---
 title: "Planning recovery for an Elasticsearch 8.x to 9.x upgrade"
 description: "Elasticsearch does not support downgrades. Keep a dedicated pre-upgrade snapshot and rehearse restoring it to a compatible cluster."
-translatedFrom: 54b988ee81d68c9cc8fd12aea228c0331af9a709
+translatedFrom: c10bf5ff976ef0d43bbc99a11b356dcae9d99e4b
 sidebar:
   label: 08. Major upgrades
   order: 8
@@ -87,31 +87,36 @@ If the production cluster still has write access to the snapshot repository duri
 
 ### Upgrade Assistant and deprecations
 
-- Resolve every critical issue with Upgrade Assistant in 8.19 Kibana. If there are incompatible indices, 9.x nodes will not start. Upgrade Assistant gathers issues from three places, the Elasticsearch deprecation info API, the Elasticsearch deprecation log and the Kibana deprecations API, and it does not depend on outside services, so it works on air-gapped networks too ([Upgrade Assistant](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade/upgrade-assistant)).
+Open [Upgrade Assistant](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade/upgrade-assistant) on the latest 8.19 patch and resolve every critical issue. On self-managed deployments, [Basic includes the app](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf). You need the `manage` cluster privilege to open it. The app works on air-gapped networks because it uses local Elasticsearch and Kibana APIs and Elasticsearch deprecation logs.
+
+In 9.0, the app is available on self-managed deployments, ECE, ECK and Hosted. Starting in 9.1, it’s unavailable on Hosted and off by default on self-managed deployments, ECE and ECK. To enable the app where supported, set `xpack.upgrade_assistant.ui.enabled` to `true` in the Kibana configuration and restart Kibana.
+
 - [Indices created in 7.x or earlier](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade) need attention. Reindex if writes must continue. For historical queries, check whether read-only access is sufficient. Consider deletion only after checking retention obligations and testing recovery. Transform destination indices have a separate procedure.
 - [Archive access to old snapshots](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions) requires [Enterprise on self-managed clusters, page 3](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf). Even if a search succeeds, archive indices cannot serve a document lookup such as `GET /orders/_doc/42` or accept a cancellation update. If recovery depends on either operation, reindex before upgrading and test the same requests. If reindexing changes an index name, check alerts, transforms and code that reference it.
 - Check the deprecation log for features applications use that are unsupported or behave differently on 9.x. Check the breaking changes of every 9.x release up to the target version.
-- System indices for features such as Kibana, ML and Security also have to be migrated for the new major. Upgrade Assistant's system index step checks status with `GET _migration/system_features` and migrates with `POST _migration/system_features`. If the Upgrade Assistant screen seems stuck, call this API directly to see which features are `MIGRATION_NEEDED`, `IN_PROGRESS` or `ERROR`.
-- For data streams with backing indices created in 7.x, Upgrade Assistant uses the reindex data stream API (`POST _migration/reindex`). This API recreates indices on the new version with the same settings and mapping, so it is not for mapping changes ([04](../04-data-definitions/#when-you-need-to-change-a-type)).
+- Use Upgrade Assistant in 8.19 to identify which system indices need migration and to migrate them. If the screen appears stuck, don’t send a POST to check progress. [`GET /_migration/system_features`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-get-feature-upgrade-status) reports the status of each feature. [`POST /_migration/system_features`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-post-feature-upgrade) starts the migration, which can make some features temporarily unavailable.
+- The 8.19 API for reindexing a data stream’s legacy backing indices, [`POST /_migration/reindex`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-indices-migrate-reindex), supports only `upgrade` mode. The work runs in the background, so check for completion after you receive the response. To change mappings, follow [the procedure in 04](../04-data-definitions/#when-you-need-to-change-a-type).
 - Remove archived settings left over from earlier upgrades ([Archived settings](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/archived-settings)).
 
-For change requests and check scripts, get the same information through the API instead of the screen.
+Save both responses from Kibana Dev Tools to include Elasticsearch warnings and the [readiness check in Kibana 8.19](https://www.elastic.co/docs/api/kibana/v8/operation/operation-get-upgrade-status) in the change request.
 
 ```console
 # Elasticsearch deprecations. Resolve items with level critical before the upgrade
 GET _migration/deprecations
 
-# Readiness including Kibana. If readyForUpgrade is false, details shows how many issues remain
+# Even with HTTP 200, check Upgrade Assistant for unresolved issues if readyForUpgrade is false
 GET kbn:/api/upgrade_assistant/status
 ```
 
-The `GET _migration/deprecations` response is split into `cluster_settings`, `node_settings`, `index_settings`, `data_streams`, `templates`, `ilm_policies` and `ml_settings`. The official documentation presents this API as the one Upgrade Assistant uses, and recommends the Upgrade Assistant screen for fixing issues ([Get deprecation information](https://www.elastic.co/docs/api/elasticsearch/operation/operation-migration-deprecations)). Use the API to record the state before and after the upgrade. The 9.5.5 summary lacks individual responses for these requests. Check the actual findings on your 8.19 cluster.
+In the [8.19 response to `GET _migration/deprecations`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-deprecations), review the warnings under `cluster_settings`, `node_settings`, `index_settings`, `data_streams`, `templates`, `ilm_policies` and `ml_settings`. The Hosted 9.5.5 summary lacks the individual responses to both requests. It can’t tell you which warnings apply to your 8.19 cluster or whether it’s ready to upgrade.
 
 ### Clients
 
 8.x Elasticsearch clients use REST API compatibility by default to talk to 9.x. It is a temporary compatibility mode for the upgrade period and does not guarantee the same behavior, so upgrade clients to 9.x after the upgrade too.
 
 ### Also check
+
+If you use Enterprise Search on 8.x, postpone cutover until you’ve verified your business queries on a replacement. [Enterprise Search is unavailable starting with Elastic Stack 9.0.0](https://www.elastic.co/docs/deploy-manage/upgrade).
 
 | Item | What to check |
 | --- | --- |
@@ -142,6 +147,8 @@ Use the [known issues for the target patch](https://www.elastic.co/docs/release-
 Run the upgrade through to the end in the test environment, on the same path. Record the time for each step, the warnings that came up and how they were resolved. That record becomes the steps and estimated times in the production change plan. Rollback alternatives also have to be run once in the rehearsal before you can really rely on them.
 
 ## Component order
+
+This sequence applies when you replace nodes yourself in a self-managed deployment. On [Elastic Cloud Serverless](https://www.elastic.co/docs/deploy-manage/upgrade), Elastic updates the project components. Your team still needs to update any ingest components and clients it manages externally.
 
 ```mermaid
 flowchart TB
@@ -208,9 +215,9 @@ The default is the latest patch of the target minor. But if the latest patch has
 
 | Deployment | Differences |
 | --- | --- |
-| ECH | Changing the version in the console or API makes the platform replace nodes in order. Take one more manual snapshot before the upgrade besides `cloud-snapshot-policy`. Upgrade Assistant and deprecation checks are needed just the same |
-| ECE | Upgrading the platform itself (ECE) and upgrading deployments are separate. Check first that ECE supports the target Stack version |
-| ECK | Changing `version` in the manifest makes the operator apply it in a rolling fashion. Check first that the operator version supports the target Stack version |
+| [ECH](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/upgrade-on-ech) | The console upgrades hosted components in one plan. If you have no recent successful snapshot, take one before starting. The platform attempts to take snapshots before and after a major upgrade. Expect a brief Kibana outage even across multiple availability zones. |
+| [ECE](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/upgrade-on-ece) | Check that ECE and Docker or Podman support the target Stack version. Upgrade the platform first if necessary, then add the target version’s stack pack before upgrading the deployment. |
+| [ECK](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/upgrade-on-eck) | If your ECK version is compatible and you use resource manifests, update `spec.version` for both Elasticsearch and Kibana. The operator waits for the associated Elasticsearch cluster to finish upgrading before it upgrades Kibana. |
 
 ## Upgrading a restored 8.19.10 node to 9.6.0
 
@@ -229,6 +236,10 @@ In a [separate test](https://github.com/Munsik/engineering-notes/tree/368e4b1be4
 Replaying only the insertion left A, B and C. Once we applied the missing deletion, we saw B and C, just as we did on the copy where we replayed both changes from the start. Keep reads on the original system until you verify deletions and new orders against the ledger at the cutoff. We modeled a cancellation as a deletion. If your system keeps canceled orders, compare each order’s status as well as its ID.
 
 In [two same-version recovery tests](https://github.com/Munsik/engineering-notes/tree/bae74f4be812fa78e124ebe0a38acf9731c6423d/labs/editorial-103/recovery-and-arrays) on self-managed Elasticsearch 9.6.0 with a trial license, we restored revision 1 of order A into two indices. We wrote revisions 2 (paid) and 3 (canceled) to each copy with [ordinary PUT requests](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index). In order, the writes left A canceled. When 2 arrived after 3, A went back to paid. Storing the business revision in the document didn’t prevent the stale write. With other writes stopped on the test copy, reapplying the ledger’s latest revision, 3, restored the cancellation. Even if the order ID matches, postpone cutover if the revision or status differs from the ledger.
+
+**Does a 409 prove the order matches the ledger?** In [two runs with fresh indices](https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision) on self-managed 9.6.0 Basic, we wrote canceled (3), paid (2), canceled (3) and paid (3) to order A. Ordinary PUT requests left the order paid. When we supplied the ledger revision as the [external version](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index) on every write, the last three requests returned 409. None exceeded the stored version, so the order stayed canceled.
+
+If the first write incorrectly recorded revision 3 as paid, the cancellation at revision 3 also returned 409. In both runs, GET still showed paid until we applied the ledger correction at revision 4. Read each conflicting order back and compare it with the ledger. If the status differs, hold the cutover and check the correction in the ledger.
 
 [Use the rehearsal results to decide on cutover](#key-takeaway)
 
