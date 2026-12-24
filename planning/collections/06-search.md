@@ -511,3 +511,9 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 ### 검색 01의 교체 조건 · 2026-12-24
 
 검색 담당자가 Discover 조건을 서비스로 옮길 때 같은 ID가 다른 날짜의 문서를 가리키는가? 쿼리 실행과 자동화에 같은 구독을 쓸 수 있는가? 원본과 각 결과에서 문서 식별자와 조치 횟수를 먼저 대조하고, 실행 기능을 [구독표](https://www.elastic.co/subscriptions)에서 별도로 확인한다. 02의 필수 조건과 가점, 03의 처리 순서는 [여기서 확인한 문서 일치와 구독 범위](../reviews/evidence-103/batch81-review.md)만으로 결정할 수 없다.
+
+### 검색 07 개정 · 2026-12-24
+
+06에서 후보를 찾은 검색 담당자가 답변 누락을 조사한다. 절 ID가 있으면 예외 문장도 전달됐는가? 기본 시간 안내가 필요하다는 조건을 빼도 오답인가? 12의 순위 평가와 10의 답변 평가에 넘길 기록은 같은 요청의 허용 판본, 실제 전달한 문장과 요구한 사실이다. 02 접근 통제의 권한 설계를 여기서 반복하지 않는다.
+
+[자체 관리형](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud)의 DLS와 검색·추론 등급을 나눠 확인한다. [Agent Builder](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/monitor-usage)와 [Cloud Connect](https://www.elastic.co/docs/explore-analyze/elastic-inference/connect-self-managed-cluster-to-eis)도 따로 대조한다. [실험과 판단](../reviews/evidence-103/batch82-review.md)에서 기존 Hosted 결과와 새 로컬 실험의 경계를 확인한다.

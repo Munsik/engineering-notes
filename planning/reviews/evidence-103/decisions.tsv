@@ -518,3 +518,5 @@ ml/anomaly-detection/09-manufacturing-aiops.md	C08	E	batch80-review.md · 이상
 search/06-retrieval-layer.md	C05	E	batch80-review.md · 검색 06 · 9.6.0에서 창 10과 11로 순위가 바뀌었다. dense semantic_text의 필터 적용 시점과 직접 knn 예외를 구분했다. 6-6 공식 출처 12곳의 사용 범위와 한계를 절별로 기록했다.
 ml/anomaly-detection/07-scenarios.md	C05	E	batch81-review.md · 이상 탐지 07 · 호스트별 집계와 10분 제공 설정의 예외 적용 조건을 작업 생성 API와 9.6.0 설정에서 확인했다.
 search/01-query-languages.md	C07	E	batch81-review.md · 검색 01 · 자체 관리형에서 SQL API와 드라이버, ES|QL과 이를 사용하는 기능의 구독 조건을 대조했다.
+ml/anomaly-detection/08-hands-on-lab.md	C05	E	batch82-review.md · 이상 탐지 08 · 샘플과 Lab 0~8의 입력·조회·예외·예측·복원 원문을 대조했다. 생성일과 처리 시각, 복원과 초기화의 관측을 분리했다.
+search/07-context-assembly.md	C07	E	batch82-review.md · 검색 07 · 자체 관리형과 Hosted 구독표의 DLS·linear·재정렬·추론 행을 Agent Builder 및 Cloud Connect 조건과 대조했다.

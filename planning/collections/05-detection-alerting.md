@@ -415,3 +415,10 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 
 - [작업 생성](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)의 partition_field_name과 custom_rules, [기록 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)의 exclude_interim과 record_score를 구분한다. skip_result가 생성하지 않은 결과는 점수 필터를 완화해도 나오지 않는다.
 - [제공 설정과 함수별 근거](../reviews/evidence-103/batch81-review.md)에 Kibana 9.6.0의 10분 설정, 1시간 합성 자료와 배포별 구독 조건을 구분했다. 실제 10분 단위의 탐지 결과와 통지 시각은 확인이 필요하다.
+
+### 이상 탐지 08 개정의 공식 출처 · 2026-12-24
+
+07에서 조사할 대상을 고른 ML 운영자가 복원 시점을 고른다. 스냅샷 생성일이 대상 버킷보다 이르면 충분한가? 초기화 뒤 0건을 복원 성과로 써도 되는가? 05의 예외 선택, 06의 재분석 절차에 이어 이번에는 같은 구간의 확정 레코드를 작업 단계별로 남긴다. 09에서 업무 분모를 정할 때도 이 기록만으로 사고나 통지 수를 추정하지 않는다.
+
+- [샘플과 기본 작업](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started), [입력 구간](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed), [조회 조건](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)에서 표본과 분모를 확인한다.
+- [스냅샷 시각](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-model-snapshots), [복원 옵션](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot), [초기화 범위](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-reset-job)를 대조한다. [절별 근거와 반례](../reviews/evidence-103/batch82-review.md)에 예측·일정·메모리·구독까지 기록했다. 과거 실습의 복원 직후 관측은 미확인이다.
