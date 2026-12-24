@@ -1,7 +1,7 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: e7c869f0fbe7906b27142001f0354df0b9190ab9
+translatedFrom: de9c556c4d0c3237d464971300ad1760f9bec34c
 sidebar:
   label: 05. Synonyms API
   order: 5
@@ -132,6 +132,8 @@ PUT catalog-v2
 Product a is titled `sofa` and b is titled `couch`. You want `sofa` to find both products and `couch` to find only b. Will `sofa => couch` keep a in the results?
 
 In [two runs on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/c49414adecd1342cb7a145c587493da91423ca7a/labs/editorial-103/ownership-and-expansion), we used the `standard` tokenizer and a search-time `synonym_graph` filter and bypassed the request cache. Both queries initially returned only b. With `sofa => sofa, couch`, searching for `sofa` returned a and b, while `couch` still returned only b. Reverting the rule dropped a again. To keep the original term in a one-way expansion, include it on the right and test both queries.
+
+What if you group the terms as `sofa, couch`? In [two runs on self-managed 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/64bca689a76b09db6bde3cb919f59162239f684b/labs/editorial-103/calendar-retry-and-direction), `sofa` found a and b with either rule. Only the reverse query exposed the change. Searching for `couch` returned b with the one-way expansion, a and b with the equivalent rule, and only b again after rollback. [Key takeaway](#key-takeaway)
 
 [Key takeaway](#key-takeaway)
 
@@ -351,7 +353,7 @@ On local 9.6.0 each condition started with a fresh index and the same initial di
 
 For `모델3` the `model` token was absent before the batch reload. Favor individual refreshes when visibility cannot wait. For long update cycles try batching and verify tokens afterward. Two trials cannot predict production savings. Totals sum API round trips and exclude analysis probes and end-user search latency.
 
-[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn2.json)
+[Setup and reproduction](https://github.com/Munsik/engineering-notes/tree/main/labs/replay) · [syn1.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn1.json) · [syn2.json](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/replay/results/syn2.json)
 
 ## Keeping the original rule
 

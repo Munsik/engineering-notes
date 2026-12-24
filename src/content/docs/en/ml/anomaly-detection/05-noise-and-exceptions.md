@@ -1,7 +1,7 @@
 ---
 title: "Reducing false positives in Elasticsearch anomaly detection"
 description: "Limit a maintenance exception to the approved host and time window. Check final records for order server incidents during maintenance and batch server incidents outside it."
-translatedFrom: 2630de8127157f945399d38b3e7d88e3f8140f89
+translatedFrom: de9c556c4d0c3237d464971300ad1760f9bec34c
 sidebar:
   label: 05. Noise and exceptions
   order: 5
@@ -10,7 +10,9 @@ sidebar:
 Every week, response times spike on the batch server during maintenance. Last time, the order server slowed down in the same 15 minutes. The on-call engineer wants to skip only the planned spike. How can you still catch the order server incident and a batch server incident after maintenance? Will you review fewer records over the hour? If you clone the job and edit the exception list, will the original job still cover the same hosts?
 
 :::note[Scope]
-Elasticsearch and Kibana 9.x on self-managed deployments and Elastic Cloud Hosted. As of December 23, 2026, the [self-managed](https://www.elastic.co/subscriptions) and [Hosted](https://www.elastic.co/subscriptions/cloud) subscription tables list single-metric and multi-metric anomaly detection under Platinum and Enterprise. Self-managed Platinum is closed to new customers.
+This guide covers [detector rules](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-detector-custom-rules) and [scheduled events](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) on self-managed deployments and Elastic Cloud Hosted running [Elasticsearch](https://www.elastic.co/downloads/elasticsearch) and [Kibana](https://www.elastic.co/downloads/kibana) 9.6.0. Both features are generally available (GA) on Elastic Stack. We did not verify Serverless.
+
+As of December 25, 2026, the [self-managed](https://www.elastic.co/subscriptions) and [Hosted](https://www.elastic.co/subscriptions/cloud) subscription tables list single-metric and multi-metric anomaly detection under Platinum and Enterprise. Self-managed Platinum is closed to new customers.
 
 [Environment and replay instructions for the December 18, 2026 measurements](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96)
 
@@ -71,9 +73,9 @@ The table compares final `record_score` values for four intervals from 18:00 up 
 | 18:30 | 55 ms | 13.12 | 76.02 |
 | 18:45 | 54 ms | 5.38 | 32.00 |
 
-A recount of the [saved results](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96/ech-ml.json) gave identical counts in two runs with fresh jobs. Total records fell from four to three, yet the count at or above 75 rose from one to two. At 90 or above, each job had one record, but the time changed from 18:00 to 18:15. Both thresholds are for comparison.
+A recount of the [saved results](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96/ech-ml.json) gave identical counts in two runs with fresh jobs. Total records fell from four to three, yet the count at or above 75 rose from one to two. At 90 or above, each job had one record, but the time changed from 18:00 to 18:15. We applied both thresholds before rounding. Counting records at or above 90 alone would hide the change in timing.
 
-With a [different local input for host h12](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96/local-ml.json), latency stayed high for 55 minutes. Both runs produced four final records for that hour in the baseline job and none in the job with the rule. The input differed, so the comparison cannot isolate the effect of duration.
+With a [different local input for host h12](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/repeat-96/local-ml.json), the [generator](https://github.com/Munsik/engineering-notes/blob/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/anomaly-detection/operating-loop/gen_metrics.py) raised latency for 11 samples. At five minutes per sample, that represents 55 minutes. Both runs produced four final records for that hour in the baseline job and none in the job with the rule. The input differed, so the comparison cannot isolate the effect of duration.
 
 The test did not isolate the cause of the score changes. The input had no host field, so it cannot show whether another host's incident would still surface. The test did not measure alerts or notifications. [Key takeaway](#key-takeaway)
 
@@ -88,7 +90,7 @@ The test did not isolate the cause of the score changes. The input had no host f
 | A load-test server produces repeated outliers that affect other results | Attach a filter list with that host to the scope, `skip_result` and `skip_model_update` |
 | Collection gaps from decommissioned or long-stopped equipment | Attach a filter list of equipment names to the scope, `skip_result`. Example in [H6 in article 09](../09-manufacturing-aiops/#h6-collection-gaps-mes-host-telemetry-gap) |
 
-The following two-host example is a proposed test. Assume the first detector in a test job has no existing rules, uses `host.name` as its `partition_field_name` and computes mean latency over 15 minutes. Suppress means above 120 ms only on `batch-01`. The rule has no time condition. A 15-minute mean above 120 ms on that host still matches after maintenance ends. Whether this hides a real incident outside the window is unverified.
+This test illustrates the risk of restricting a rule by host alone. Assume the first detector in a test job has no existing rules, uses `host.name` as its `partition_field_name` and computes mean latency over 15 minutes. Suppress means above 120 ms only on `batch-01`. The rule has no time condition. A 15-minute mean above 120 ms on that host still matches after maintenance ends. If approval covers only the maintenance window, do not deploy this rule as written.
 
 ```json
 PUT _ml/filters/batch-hosts
@@ -112,6 +114,8 @@ Remove `scope` and the rule also suppresses means above 120 ms on the order serv
 ### When both servers slow down
 
 In a [separate experiment](https://github.com/Munsik/engineering-notes/tree/19588ce0ab68f0f2a7700c61dfce04e1e1add90d/labs/editorial-103/restore-and-scope) on self-managed Elasticsearch 9.6.0 Trial, the jobs analyzed mean latency over 15 minutes for each `host`. Every job received the same 4,032 synthetic readings per host, one every five minutes. From 18:00 up to but excluding 18:15 UTC on December 14, 2025, `batch` and `orders` each averaged 203.33 ms.
+
+Each job processed 8,064 samples. The [post data API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-data) used in this experiment is deprecated.
 
 Without a rule, each host produced one final record. Applying `skip_result` to all means above 120 ms suppressed both. Restricting the same condition to `batch` left one record for `orders`. Both runs gave the same result. The order server scored 97.34, as it did without the rule. The [records request](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records) used `exclude_interim=true` to retrieve final records. Notification delivery remains unverified. [Key takeaway](#key-takeaway)
 
@@ -137,6 +141,8 @@ Before editing, check `filter_id` and `filter_type` under the detector’s `cust
 If one job monitors both servers, excluding the entire maintenance window can hide an order server incident. For one-time maintenance, register the event before analysis only if the same exception is acceptable for every detector in each linked job. Earlier results stay unchanged. The model can learn weekly patterns, so check whether it still flags routine maintenance. Long or frequent events can slow learning or hide other anomalies.
 
 The [scheduled events API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events) defaults both `skip_result` and `skip_model_update` to `true`. The job skips individual anomaly records and model updates. A [bucket summary](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs) still appears with a score of zero. That zero cannot rule out an incident. Importing a recurring iCalendar (`.ics`) event adds only its first occurrence.
+
+If the request to add a maintenance window times out, check the calendar for the approved times and description and note the event IDs before retrying. In [two runs on self-managed 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/64bca689a76b09db6bde3cb919f59162239f684b/labs/editorial-103/calendar-retry-and-direction), we submitted the same December 1 maintenance window (01:00–03:00 UTC) twice per run. Each run produced two distinct IDs. Deleting both test events left the calendar empty. No jobs were attached, so we cannot tell whether the duplicate affected scoring.
 
 Replace the example group and dates with a test group and a UTC interval the jobs have yet to analyze.
 
@@ -181,7 +187,7 @@ Korea has no DST, so if you only look at data from Korea there is nothing to do.
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Before suppressing a batch spike during maintenance, check the final records for two incidents. The order server incident during maintenance and the batch server incident outside that window must both remain visible.**
+**Before applying the exception, match the incident log to the final records for both the order server incident during maintenance and the batch server incident outside that window.**
 
 In the synthetic test, both servers averaged over 120 ms for 15 minutes. Suppressing results by latency alone hid both records. Restricting the rule to the batch server kept the order server record. But the rule still matches if the batch server averages over 120 ms after maintenance. If approval covers only the maintenance window, do not deploy that rule as written. Withdraw any proposal that also exempts the order server.
 
