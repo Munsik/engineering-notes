@@ -9,12 +9,15 @@ const evaluation = 'search/10-rag-evaluation';
 const security = 'security-detection/01-what-to-detect';
 const myth = 'https://munsik.github.io/engineering-mythbusters/';
 const github = 'https://github.com/Munsik/';
+const oncall = 'https://munsik.github.io/oncall-3am/';
 const recorded = koEn('실측 결과', 'Recorded results');
 const exercise = koEn('가상 사례', 'Simulated cases');
 const search = koEn('검색 품질', 'Search quality');
 const support = koEn('한국어 상담과 RAG', 'Korean support and RAG');
 const detection = koEn('보안 탐지', 'Security detection');
 const setup = koEn('Elasticsearch 구성', 'Elasticsearch configuration');
+const incident = koEn('장애 대응', 'Incident response');
+const game = koEn('2분 게임 · 소리 있음', 'Two-minute game with sound');
 
 export const sections = {
   experiments: koEn('실험실', 'Experiments'),
@@ -424,6 +427,42 @@ const items = [
     ),
     exercise,
   ),
+  lab(
+    'oncall-green',
+    incident,
+    oncall + '?case=1',
+    ['operations/07-unstable-cluster', 'operations/10-incident-runbook'],
+    koEn('화면은 GREEN인데 주문 조회가 안 된다면 무엇부터 볼까요?', 'The screen says GREEN but order lookup is down. What do you check first?'),
+    koEn(
+      '새벽 3시 당직자가 되어 전화를 받고 원인을 찾습니다. 노드가 끊긴 뒤 RED가 되기까지 걸린 33초를 그대로 겪어 보세요.',
+      'Take the 3 A.M. call and find the cause. You will sit through the 33 seconds it took the cluster to turn RED after a node was cut off.',
+    ),
+    game,
+  ),
+  lab(
+    'oncall-disk',
+    incident,
+    oncall + '?case=2',
+    ['operations/04-disk-full'],
+    koEn('디스크가 차서 로그가 안 들어올 때 무엇을 지울까요?', 'The disk is full and logs have stopped. What do you delete?'),
+    koEn(
+      '퇴근 8분 전에 저장이 막혔습니다. 공간만 비우면 왜 다시 막히는지, 지우기 전에 누구에게 물어야 하는지 직접 골라 보세요.',
+      'Writes stop eight minutes before the weekend. Find out why freeing space is not enough and whom to ask before you delete anything.',
+    ),
+    game,
+  ),
+  lab(
+    'oncall-query',
+    incident,
+    oncall + '?case=3',
+    ['operations/06-expensive-queries'],
+    koEn('검색이 됐다 안 됐다 할 때 누구에게 전화할까요?', 'Search keeps failing on and off. Who do you call?'),
+    koEn(
+      '무거운 검색을 취소해도 같은 검색이 다시 실행됩니다. 누가 왜 보내는지 찾아 멈춰 보세요.',
+      'You cancel the heavy search and it comes back. Find out who keeps sending it and make it stop.',
+    ),
+    game,
+  ),
   {
     id: 'slack',
     kind: 'tools',
@@ -465,6 +504,7 @@ export const paths = [
 ];
 
 const changes = [
+  ['2026-12-25', 'oncall-green', koEn('장애 대응 게임 ‘새벽 3시 장애 당직’ 사건 3개', 'On Call at 3 A.M., an incident game with three cases')],
   ['2026-12-19', 'control-placement', koEn('반출 승인 재검사 위치 비교', 'Compare approval checks across export routes')],
   [
     '2026-12-18',
