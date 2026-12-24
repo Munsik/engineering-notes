@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch RAG retrieval with chunking, hybrid search and reranking"
 description: "Check whether retrieval returns the supporting passage. Use the same questions to compare chunk boundaries, lexical and vector retrieval, and ranks before and after reranking."
-translatedFrom: a2e4d7e1f1cb9b3fa26db6d56634d49d946c191f
+translatedFrom: 5d9969a8d114a034447a195bccb6a30983d7ffbd
 sidebar:
   label: 06. RAG retrieval layer
   order: 6
@@ -23,7 +23,7 @@ The earlier wording assigned a fixed 0.028 change to any metric. That is the cha
 December 18, 2026 measurements · [Environment, inputs and replay](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 - Follow-up on Elasticsearch 9.6.0 (local) covered ranking and RRF with two local embedding models.
 
-Check the RRF entry for [self-managed](https://www.elastic.co/subscriptions) or [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) before using Elasticsearch’s RRF retriever. The local experiment below combined ranks in the client. On self-managed clusters, EIS through [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect) requires Elasticsearch 9.3 or later and an Enterprise license or a free trial. Hosted Enterprise enables EIS automatically. Check usage charges separately.
+Check the RRF entry for [self-managed](https://www.elastic.co/subscriptions) or [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) before using Elasticsearch’s RRF retriever. The final Hit@3 comparison combined ranks in the client. The fusion window test used RRF on the server. On self-managed clusters, EIS through [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect) requires Elasticsearch 9.3 or later and an Enterprise license or a free trial. Hosted Enterprise enables EIS automatically. Check usage charges separately.
 :::
 
 [Key takeaway](#key-takeaway)
@@ -245,7 +245,7 @@ Apply conditions such as permissions, date range and document type as filters to
 
 For both `rrf` and `linear`, `rank_window_size` limits how many candidates each search contributes to fusion. When returning the fused results directly, set the window at least as high as the requested `size`. The RRF retriever reference above lists a default of 10. The [RRF calculation guide](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion) lists `size` as the default. Both give 10 for the `size` we requested in the baseline test. Set the fusion window explicitly when comparing different response sizes.
 
-[We ran two tests on self-managed Elasticsearch 9.6.0 with a Trial license](https://github.com/Munsik/engineering-notes/blob/0e49559d8b4fa19b767e2fe071e894e707234794/labs/editorial-103/windows-and-buckets/check.py). The two searches ranked five synthetic documents in the orders 1, 2, 3, 4, 5 and 3, 2, 4, 1, 5. We requested two results. Document 2 won with a fusion window of 2. Document 3 won with a window of 10 and when we omitted the window. Any window of at least 5 includes every document here, so this test cannot establish an exact default of 10.
+[We ran two tests on self-managed Elasticsearch 9.6.0 with a Trial license](https://github.com/Munsik/engineering-notes/blob/0e49559d8b4fa19b767e2fe071e894e707234794/labs/editorial-103/windows-and-buckets/check.py). The two searches ranked five synthetic documents in the orders 1, 2, 3, 4, 5 and 3, 2, 4, 1, 5. We requested two results. **Document 2 won with a window of 2, and document 3 won when we omitted the window.** A window of 10 also put document 3 first, but we cannot infer the exact default because any window of 5 or more includes all five documents.
 
 Suppose section A ranks 1st in one list and 11th in the other. B ranks 2nd in both, C ranks 6th in both, and no other section appears in both lists. With equal weights and a rank constant of 60, a window of 10 puts B and C in the top two. At 11, A earns a second contribution and the top two become B and A. If the second search supplies only 10 candidates, widening the window still leaves A behind C. This example uses simulated rankings. Check which section IDs and ranks each search actually supplied before changing the window.
 
