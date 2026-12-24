@@ -1,7 +1,7 @@
 ---
 title: "Checking notification gaps during Kibana Universal Alerting migration"
 description: "Compare when Classic and Universal Alerting rules activate. Keep Classic running until the destination records the required incident notifications."
-translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
+translatedFrom: bc2ed9fc70987a7f2d779b33fb164b13a93cb3cd
 sidebar:
   label: 02. Moving to Universal Alerting
   order: 2
@@ -10,7 +10,7 @@ sidebar:
 The Classic rule and the Universal Alerting rule using `keep_last` both activated alerts for `checkout` at 07:14. The first notification recorded for Universal Alerting arrived at 07:25, when the alert was already `recovering`. The Classic rule had no actions configured, so we could compare alert timing only. Before disabling Classic, check both the new rule’s action policy and the destination’s records.
 
 :::note[Scope]
-- We ran two different experiments on Elastic Cloud Hosted (ECH) 9.6.0 on December 14, 2026. The first test compares Classic and Universal Alerting side by side. The [second experiment](#second-experiment), from 08:29, covers frequency, severity conditions, `resolve` and watchdog rules. Times in the text and screenshots are UTC. We checked the documentation on setup, policy scope, execution history and missing data on December 23, 2026.
+- We ran two different experiments on Elastic Cloud Hosted (ECH) 9.6.0 on December 14, 2026. The first test compares Classic and Universal Alerting side by side. The [second experiment](#second-experiment), from 08:29, covers frequency, severity conditions, `resolve` and watchdog rules. Times in the text and screenshots are UTC. We checked the documentation on setup, policy scope, execution history and missing data on December 24, 2026.
 - [Kibana 9.6.0 release notes](https://www.elastic.co/docs/release-notes/kibana) list Universal Alerting as generally available and enabled by default. If you tried the experimental 9.5 release, [upgrade to 9.6 or later](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview) and retest alert states and notification routing with the same input. Compatibility with your previous settings is unverified.
 - On Elastic Stack, sending notifications with Universal Alerting requires an Enterprise license ([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)). On Serverless, Universal Alerting is available only in Observability projects.
 - The Classic Alerting design is in [01. Silence you can trust](../01-trustworthy-alerting/). Code and results for the first test are in [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting), and for the second experiment in [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing).
@@ -89,7 +89,7 @@ PUT kbn:/api/alerting/v2/rules/notes-96-ua-keep
 }
 ```
 
-For notifications, one action policy takes alerts from rules tagged with the `notes-96-route` routing tag and calls a workflow. The workflow writes the payload it receives into the `notes-96-ua-notify` index as is, so I can see exactly what arrived on the receiving side.
+Compare the policy’s `matcher.tags` with the rule’s `metadata.routing_tags`. Both include `notes-96-route` here. Adding the same value to `metadata.tags` alone would only label the rule. The workflow that this policy invoked wrote the payload it received to the `notes-96-ua-notify` index.
 
 ```json
 PUT kbn:/api/alerting/v2/action_policies/notes-96-ua-policy
@@ -101,6 +101,8 @@ PUT kbn:/api/alerting/v2/action_policies/notes-96-ua-policy
   "throttle": { "strategy": "on_status_change" }
 }
 ```
+
+Suppose another policy lists both `notes-96-route` and `ops`. One shared routing tag is enough to pass the tag check for that [policy’s scope](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies). If the policy also specifies a KQL condition, the alert must satisfy it too. [We modeled six scope checks](https://github.com/Munsik/engineering-notes/blob/5d2d67519cfddb1da47e4d76d30069eb37827629/labs/editorial-103/policies-and-tokens/policy-check.py). A policy with an empty scope applies to every eligible alert in the space. Before testing, check where both policies and any unscoped policies send notifications. Verify delivery at the destination even if the alert passed the scope check.
 
 We created the rules and policy at 07:13. The workflow was ready at 07:16. The [Kibana API](https://www.elastic.co/docs/api/kibana/group/endpoint-workflows) uses `POST /api/workflows` for bulk creation and `POST /api/workflows/workflow` for a single workflow. Both alerts recorded `workflow_not_found` at two points while the workflow was missing.
 

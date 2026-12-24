@@ -1,7 +1,7 @@
 ---
 title: "Detecting Agent Builder failures with tool and chat spans"
 description: "Two requests with a string argument in 9.6.0 produced chat span errors and no tool spans. Check the caller’s records when a trace is missing."
-translatedFrom: 210861f9cb5f90f9c44278d512d9f2bda2c55391
+translatedFrom: bc2ed9fc70987a7f2d779b33fb164b13a93cb3cd
 sidebar:
   label: 11. Agent traces and alerts
   order: 11
@@ -128,7 +128,7 @@ The two requests with a string argument account for 16 chat span errors, four in
 
 ## Running the official example alerts on these traces
 
-The table compares three example filters with the [original diagnostic queries](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/queries.console). I previously wrote that I ran the examples unchanged and caught two tool errors. The diagnostic queries reported counts before filtering. The two rules I installed used different thresholds.
+The table compares three example filters with the [original diagnostic queries](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/queries.console). I previously wrote that I ran the examples unchanged and caught two tool errors. The diagnostic queries reported counts before filtering. Both installed rules used different thresholds from the examples. The token rule also combined input and output differently.
 
 | Example | Condition | On these traces |
 | --- | --- | --- |
@@ -152,6 +152,14 @@ FROM traces-agent_builder.otel-notes-96
 ```
 
 Replacing the last line with `WHERE llm_errors > 0` returns one row per conversation ID with a chat span error. For example, if two questions in the same conversation both produce errors, the query returns one row for that conversation. Other model errors would qualify too. Check the message for the affected round before classifying an argument error. We did not install this variant as a rule.
+
+### When a token count is missing
+
+Before lowering the threshold, check how many chat spans have both token counts. The rule above adds input and output for each call, then sums the results. If the output is [`NULL`](https://www.elastic.co/docs/reference/query-languages/esql/esql-null-values), the rule drops that call’s input from the total too. The earlier diagnostic query sums each field separately.
+
+[We tested both formulas twice on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering-notes/blob/5d2d67519cfddb1da47e4d76d30069eb37827629/labs/editorial-103/policies-and-tokens/tokens.py) with two synthetic calls in one conversation. The first had 60,000 input tokens and 10,000 output tokens. The second had 40,000 input tokens. With its output missing, the rule’s formula gave us 70,000 tokens. Summing each field first gave us 110,000, enough to exceed 100,000 even without the missing value. With the second output recorded as zero, both totals were 110,000. With one output token, both were 110,001.
+
+Treat the total as unknown until you recover the missing count. If an entire call is missing, both formulas can agree and still undercount. We tested the arithmetic only. The archived summary cannot tell us whether any of the original calls lacked a token count.
 
 ## How the rules actually fire
 
