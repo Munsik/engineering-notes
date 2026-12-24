@@ -1,0 +1,9 @@
+slots, waiting 499 101
+reopen {'jobs': 480, 'open_api_sec': 49.7, 'trace_sec_assigned': [[6, 6], [36, 36], [94, 294], [113, 384], [132, 480]]}
+reassigned 480 [96, 124]
+saved objects 602
+폰 [{'match': 14304, 'match_phrase': 14304}, {'match': 14304, 'match_phrase': 14304}]
+휴대폰케이스 [{'match': 14304, 'match_phrase': 7131}, {'match': 7131, 'match_phrase': 0}]
+{'휴대폰케이스': 50, '스마트폰': 50} [100, 50, 50, 50]
+1 [961063, 1080039, 816149]
+2 [960742, 1079628, 816648]
