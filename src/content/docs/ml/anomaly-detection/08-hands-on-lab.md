@@ -18,7 +18,7 @@ Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 11월에 다
 2026년 12월 23일에 데이터 피드의 시간 경계와 예외 설정, 예측 제약을 공식 문서와 다시 대조했습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 Web logs 예측과 스냅샷 복원도 두 차례 확인했습니다.
 
-샘플 데이터를 볼 수 있어도 ML 작업을 실행할 수 있는지는 따로 확인해야 합니다. Machine learning anomaly detection은 Platinum과 Enterprise에 표시됩니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
+샘플 데이터를 볼 수 있어도 ML 작업을 실행할 수 있는지는 따로 확인해야 합니다. 자체 구축과 Elastic Cloud Hosted에서 이상 탐지 작업과 Lab 6의 이상 탐지 알림 규칙에는 Platinum 또는 Enterprise가 필요합니다. Lab 5의 별도 합성 실험은 활성 체험판에서 실행했습니다. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-24)
 
 [실습용 Console 명령](https://github.com/Munsik/engineering-notes/blob/7e891b7f7c49af5a90a7c1d4f83722a606544981/labs/anomaly-detection/hands-on-lab.console)
 :::
@@ -172,6 +172,8 @@ GET _ml/anomaly_detectors/low_request_rate,response_code_rates,url_scanning/resu
 
 먼저 `_stats`에서 `model_size_stats.memory_status`가 `ok`인지, `data_counts.processed_record_count`가 예상과 맞는지 보세요.
 
+Lab 4와 5에서 레코드가 사라졌는지 확인하려면 [레코드 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)를 한 번 더 하세요. 위 레코드 요청은 50점 이상 중 최대 10건만 보여 줍니다. 각 작업이 닫히면 같은 분석 구간에서 `exclude_interim: true`를 유지하고 `record_score`를 빼세요. `page.from`을 0부터 10씩 늘려 모든 페이지를 저장하세요. 수집한 건수가 응답의 `count`와 맞는지 확인하고, 점수가 50점 아래로 내려간 사례와 레코드 자체가 없어진 사례를 구분하세요.
+
 기존 실습에서 두 탐지기가 같은 1시간 버킷에 높은 점수를 매겼습니다.
 
 | detector | entity | actual | typical | record score |
@@ -245,7 +247,19 @@ GET _ml/calendars/lab-maintenance/events
 `job_ids`에 그룹 이름 `lab`을 쓰면 그룹의 모든 작업에 일정이 적용됩니다. 비교 기준을 유지하려면 시험할 작업 ID만 넣으세요.
 [일정 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-calendar-events)에서 `skip_result`와 `skip_model_update`는 모두 기본값이 `true`입니다. 같은 데이터로 다시 분석하고 점검 구간 안팎의 결과를 Lab 3과 비교하세요.
 
-[별도 합성 실험](https://github.com/Munsik/engineering-notes/blob/6f41005d0a15d2e99f619fd0abd860d9c5f7af22/labs/editorial-103/rank-and-calendar/compare.py)에서는 Elasticsearch 9.6.0의 `high_mean` 작업에 한 시간에 한 건씩 168건을 넣었습니다. 시작 후 144시간과 160시간에 값이 각각 150과 100으로 튀었습니다. 첫 번째만 점검으로 간주했습니다. 예외가 없을 때 확정 레코드는 4건이었습니다. 125 초과 결과만 생략한 작업과 첫 번째 급등 한 시간만 캘린더에 등록한 작업은 각각 3건을 남겼습니다. 두 작업에 공통으로 남은 시각은 두 번째 급등 시각뿐이었습니다. 두 번 모두 같았습니다. 건수만 보면 놓치는 차이입니다. 실제 통지는 시험하지 않았습니다.
+[별도 합성 실험](https://github.com/Munsik/engineering-notes/blob/6f41005d0a15d2e99f619fd0abd860d9c5f7af22/labs/editorial-103/rank-and-calendar/compare.py)에서는 Elasticsearch 9.6.0의 `high_mean` 작업에 한 시간에 한 건씩 168건을 넣었습니다. 시작 후 144시간과 160시간에 값이 각각 150과 100으로 튀었습니다. 첫 번째만 점검으로 간주했습니다. 125를 초과하면 결과를 생략하는 룰과 첫 급등 한 시간만 넣은 캘린더를 따로 시험했습니다. Lab 3의 50점 기준으로 보면 두 예외의 차이가 드러날까요?
+
+[1회차](https://github.com/Munsik/engineering-notes/blob/c90476d77b97f189f57013325d644192a29f1c98/labs/editorial-103/rank-and-calendar/run1.json)와 [2회차](https://github.com/Munsik/engineering-notes/blob/c90476d77b97f189f57013325d644192a29f1c98/labs/editorial-103/rank-and-calendar/run2.json)의 [확정 레코드](https://github.com/Munsik/engineering-notes/blob/747068ca5f8a67f6c2ea49a776639b7d440cd6cc/labs/editorial-103/context-cut/recount.py)를 시작 후 경과 시간으로 다시 집계했습니다.
+
+| 조건 | 전체 레코드 시각(시간) | 50점 이상인 시각(시간) |
+| --- | --- | --- |
+| 예외 없음 | 144, 145, 146, 160 | 144, 160 |
+| 룰만 적용 | 145, 146, 160 | 160 |
+| 캘린더만 적용 | 160, 161, 162 | 160 |
+
+두 번 모두 50점 이상만 보면 점검 시간만 빠진 것처럼 보입니다. 전체를 보면 캘린더를 적용했을 때 점검 뒤 145시간과 146시간의 레코드도 사라지고 161시간과 162시간에 새로 생겼습니다. 이 차이가 업무상 누락인지는 별도 확인이 필요합니다. 실제 통지는 시험하지 않았습니다.
+
+[예외 적용 여부 판단하기](#key-takeaway)
 
 ## Lab 6. Alert rule (Kibana UI)
 
@@ -328,11 +342,11 @@ Kibana 9.6.0에 샘플을 한 번 설치하고 같은 로그 14,074건을 두 �
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**룰과 캘린더를 함께 적용한 뒤 통지가 줄었다면 운영 적용을 보류하세요.** 어느 쪽이 통지를 줄였는지 알 수 없습니다.
+**상위 결과만 비교했다면 예외 적용을 보류하세요.** 합성 실험 두 번 모두 50점 이상인 시각은 룰과 캘린더에서 같았습니다. 캘린더를 쓴 작업에서는 점검이 끝난 직후 두 시간의 레코드도 사라졌습니다.
 
-운영자는 같은 로그와 시간 범위에서 예외 없는 결과를 저장하고 룰만 시험하세요. 캘린더만 시험할 때는 룰 설정을 원래대로 되돌려 맞춤 룰이 없는 새 작업에 일정만 추가하세요. 이 실습의 룰은 결과만 생략합니다. 캘린더는 기본적으로 모델 갱신도 건너뜁니다.
+ML 운영자는 같은 로그와 구간에서 예외 없는 작업의 확정 레코드를 모두 저장하세요. 새 작업에 룰과 캘린더를 각각 따로 적용해 시각·탐지기·대상별로 빠지거나 새로 생긴 사례를 기록하세요. 실습의 룰은 결과만 생략하고 캘린더는 기본적으로 모델 갱신도 건너뜁니다.
 
-비교 기준이 없거나 예외 밖의 조사 대상이 사라지면 계속 보류하세요. 시각·탐지기·대상을 대조해 의도한 사례만 빠졌을 때 다시 검토하세요. 실제 통지 여부는 알림 규칙 실행 내역과 수신 기록을 맞춰 확인하세요.
+의도한 사례만 빠지고 새 결과까지 설명할 수 있을 때 다시 검토하세요. 실제 통지 여부는 알림 규칙 실행 내역과 수신 기록을 맞춰 확인하세요.
 
 </aside>
 

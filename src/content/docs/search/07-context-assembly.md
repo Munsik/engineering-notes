@@ -81,7 +81,10 @@ flowchart LR
 
 ### Elastic에서는
 
-- 미리 절 단위로 넣은 index라면 같은 문서의 다른 절은 `doc_id`로 바로 가져옵니다. 06처럼 `doc_id`, `section` 필드를 두는 이유입니다.
+- 절마다 따로 색인했다면 사용자의 권한으로 같은 버전의 `doc_id`와 필요한 `section`을 함께 조회하세요. `doc_id`만으로 검색하면 [기본적으로 상위 10건](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results)만 돌아옵니다. 첫 페이지에 예외 조항이 없다고 해서 문서에 없다고 볼 수는 없습니다.
+
+  [격리한 Elasticsearch 9.6.0 체험판에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/blob/747068ca5f8a67f6c2ea49a776639b7d440cd6cc/labs/editorial-103/context-cut/page.py). 일치한 절 11개를 번호순으로 정렬했고 예외는 11번에만 넣었습니다. 기본 조회에서는 1~10번만 보였습니다. `size`를 11로 늘리면 예외가 나타났고 설정을 빼면 다시 빠졌습니다. 전체 일치 건수는 계속 11건이었습니다.
+
 - 문서 하나를 `semantic_text`에 통째로 넣은 index에서는 semantic highlighting으로 관련 chunk만 가져옵니다. `number_of_fragments`와 `order: score`로 상위 몇 개를 고르고, `highlight_query`에 `match_all`을 주면 모든 chunk를 원래 순서대로 받습니다([Search and retrieve semantic_text](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-search-retrieval#highlighting-fragments)).
 
 ```json
@@ -121,7 +124,7 @@ Hosted 실험의 지시문은 답 끝에 문서 ID를 적도록 했습니다. �
 
 [문서 수준 보안(DLS)](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)을 쓸 때는 읽기 전용 역할을 사용하세요. 같은 index에 대한 사용자 역할의 DLS 조건은 OR로 합칩니다. 다른 역할이 제한 없이 읽기를 허용하면 모든 문서가 보입니다. 절마다 권한이 다르면 별도 문서로 저장하세요.
 
-[자체 운영 구독표](https://www.elastic.co/pricing/self-managed)에서 DLS는 Platinum과 Enterprise에 포함됩니다. 이 실험은 Hosted Enterprise에서 실행했습니다. 다른 배포 형태에서는 [구독 조건](https://www.elastic.co/subscriptions)을 확인하세요.
+[자체 운영 구독표](https://www.elastic.co/pricing/self-managed)에서 DLS는 Platinum과 Enterprise에 포함됩니다. 기존 문맥 비교 실험은 Hosted Enterprise에서 실행했습니다. 다른 배포 형태에서는 [구독 조건](https://www.elastic.co/subscriptions)을 확인하세요.
 
 ### 실측: DLS가 걸린 두 API key로 같은 질문
 
@@ -253,6 +256,8 @@ Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 �
 
 두 환경 모두 검색 조건에 맞는 절은 세 개였습니다. 두 개만 받으면 예외가 빠졌고 세 개를 받으면 예외가 들어왔습니다. 다시 두 개로 줄이자 예외가 빠졌습니다. 비공개 절은 한 번도 반환되지 않았습니다. 여기서는 모델에 넘길 후보 목록까지만 확인했습니다. 이 필터로 접근 통제를 검증할 수 없으며 모델은 호출하지 않았습니다.
 
+검색 뒤에 입력을 줄이면 어떻게 될까요? [별도 모의 계산](https://github.com/Munsik/engineering-notes/blob/747068ca5f8a67f6c2ea49a776639b7d440cd6cc/labs/editorial-103/context-cut/compare.py)에서 금요일까지 신청하라는 기본 기한과 승인을 받으면 월요일까지 신청할 수 있다는 예외를 한 문자열에 담았습니다. 78자 중 앞 47자만 남기자 두 절의 ID와 예외 절 제목은 그대로인데 승인 조건과 월요일 기한이 함께 사라졌습니다. 78자로 복원하자 두 문장이 모두 돌아왔습니다. 두 번 모두 같은 결과였습니다. 글자 수로 자른 예시이며 모델의 토큰 한도나 응답은 시험하지 않았습니다.
+
 [핵심 판단](#key-takeaway)
 
 ## 판단 기준 요약
@@ -260,7 +265,7 @@ Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 �
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**연장 조건이 답에서 빠졌다면, 먼저 모델에 실제로 보낸 입력에서 예외 문장을 확인하세요.** 합성 검색에서는 세 절이 조건에 맞았지만 두 절만 요청하자 기본 기한과 안내만 돌아왔습니다. 여기서 확인한 것은 검색 결과까지입니다. 예외 절 ID가 검색 기록에 있어도 입력을 줄이면서 마지막 문장이 잘릴 수 있습니다. 최종 입력 기록이 없다면 어디서 빠졌는지 단정하지 마세요.
+**연장 조건이 답에서 빠졌다면 모델에 보낸 최종 입력에서 예외 문장부터 찾으세요.** 합성 검색에서는 세 절이 조건에 맞았지만 두 절만 요청하자 예외가 빠졌습니다. 별도 모의 계산에서는 입력을 78자에서 47자로 줄이자 예외 절 ID는 남고 승인 조건과 월요일 기한은 사라졌습니다. 최종 입력을 확인할 수 없다면 원인 판단을 보류하세요.
 
 검색 담당자는 같은 요청의 최종 입력과 검색 결과를 대조하세요. 검색이 반환한 문장이 입력에서 빠졌다면 토큰 한도와 절 순서를 먼저 점검하세요. 검색 결과에도 없다면 사용자 권한으로 같은 버전의 조항을 찾으세요.
 
