@@ -80,7 +80,14 @@ integration을 업그레이드하면 관리형 pipeline을 직접 수정한 내�
 
 두 경우 모두 예외를 처리하고 색인에 성공하면 그 오류는 failure store에 남지 않습니다. 파서가 만들지 못한 필드도 [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field)에 기록되지 않습니다. 이 필드는 색인 과정에서 제외된 필드 이름을 담습니다. 색인 단계에서 생긴 매핑 충돌은 ingest의 `on_failure`로 처리할 수 없습니다.
 
-[별도 모의 실험](https://github.com/Munsik/engineering-notes/tree/4cf6815698da8f344f784ed2fb2b49beec938d00/labs/editorial-103/lines-and-handlers)에서는 Elasticsearch 9.6.0 체험판의 `_simulate` API로 `grok` 뒤에 `continued` 표시를 넣었습니다. 정상 입력은 두 경로 모두 이름과 표시가 남았습니다. 패턴에 맞지 않는 입력은 두 번 모두 `grok`에서 오류를 처리했을 때만 후속 표시가 남았고, 어느 경로에서도 이름은 생기지 않았습니다. 모의 응답으로는 색인 성공 여부를 알 수 없습니다.
+[별도 모의 실험](https://github.com/Munsik/engineering-notes/tree/4cf6815698da8f344f784ed2fb2b49beec938d00/labs/editorial-103/lines-and-handlers)에서는 Elasticsearch 9.6.0 체험판의 `_simulate` API로 `grok` 뒤에 `continued` 표시를 넣었습니다. 정상 입력에서는 오류 처리 위치와 관계없이 사용자명과 후속 표시가 모두 남았습니다. 형식이 틀린 메시지의 결과는 두 번 모두 다음과 같았습니다.
+
+| 오류 처리 위치 | 후속 표시 `continued` | 사용자명 복원 |
+| --- | --- | --- |
+| `grok` 처리기 | 있음 | 실패 |
+| 파이프라인 | 없음 | 실패 |
+
+후속 표시가 있어도 사용자명은 복원되지 않았습니다. 이 표시는 다음 단계가 실행됐다는 뜻입니다. 모의 응답으로는 색인 성공 여부를 알 수 없습니다.
 
 시험용 스트림에 정상 입력과 패턴이 맞지 않는 입력을 한 건씩 보내세요. 두 입력 모두 처음에는 `event.category`가 없다고 가정합니다. 오류가 난 ID에서 `event.kind`가 `pipeline_error`인지, 뒤의 분류 단계가 `event.category`에 `authentication`을 추가했는지 확인하면 어느 경로를 거쳤는지 구분할 수 있습니다.
 
