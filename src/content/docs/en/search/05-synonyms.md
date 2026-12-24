@@ -1,7 +1,7 @@
 ---
 title: "Updating Elasticsearch synonyms at search time without reindexing"
 description: "Search-time synonyms add alternative terms without rewriting indexed tokens. Test the rules with Nori and check cached results before rolling out changes."
-translatedFrom: 511bb9c73a00c7d07f29eaf129323ec6f8303647
+translatedFrom: e7c869f0fbe7906b27142001f0354df0b9190ab9
 sidebar:
   label: 05. Synonyms API
   order: 5
@@ -380,9 +380,9 @@ Retest Korean product names with your Nori settings. If documents are still miss
 
 **If an existing query loses a required product, pause the synonym rollout.** The two queries still returned one hit in total, but only `portable` found product `a`. The original query, `notebook`, had stopped working.
 
-**To check the rollback**, compare the stored rule IDs and definitions with the previous version and restore that version. In this example, only `notebook` should find `a`. Zero hits for `portable` are expected. Keep the new rollout on hold.
+To check the rollback, compare the stored rule IDs and definitions with the previous version and restore that version. In this example, only `notebook` should find `a`. Zero hits for `portable` are expected. Keep the new rollout on hold.
 
-**To resume the rollout**, test both rules together. Both queries must find `a`. After each rollback or update, verify that the affected analyzers reloaded. Bypass the request cache, clear it, and repeat the searches normally. On the new version, both searches for each query must return every required ID and no excluded IDs. A reload failure, search timeout, or shard failure blocks the rollout.
+To resume the rollout, test both rules together. Both queries must find `a`. After each rollback or update, verify that the affected analyzers reloaded. Bypass the request cache, clear it, and repeat the searches normally. On the new version, both searches for each query must return every required ID and no excluded IDs. A reload failure, search timeout, or shard failure blocks the rollout.
 
 </aside>
 
