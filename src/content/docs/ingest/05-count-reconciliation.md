@@ -17,7 +17,7 @@ sidebar:
 :::
 
 :::note[기준]
-- Elastic Stack 9.x 기준으로 2026년 12월 21일에 공식 문서를 확인했습니다. 실측은 로컬 self-managed와 Elastic Cloud Hosted(ECH)에서 했습니다. 배포별 기능·알림 채널은 [구독표](https://www.elastic.co/subscriptions)와 계약을 확인하세요.
+- Elastic Stack 9.x 기준으로 2026년 12월 24일에 공식 문서를 확인했습니다. 실측은 로컬 self-managed와 Elastic Cloud Hosted(ECH)에서 했습니다. 배포별 기능·알림 채널은 [구독표](https://www.elastic.co/subscriptions)와 계약을 확인하세요.
 - [failure store](https://www.elastic.co/docs/release-notes/elasticsearch)는 Stack 9.1에 도입됐습니다. [Data Set Quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)는 Stack과 Serverless에서 beta입니다.
 - [ES|QL 예제와 fingerprint 설정](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/reconciliation)은 수집 대조 실습에 있습니다.
 
@@ -97,6 +97,8 @@ FROM logs-lab.syslog-*
 순번이 두 개 들어간 문서도 확인하세요. 예를 들어 1번과 2번을 보냈는데 한 문서의 순번은 `[1, 2]`이고 다른 문서에는 순번이 없다고 합시다. 순번 없는 문서를 빼고 [순번별로 묶으면](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by) 첫 문서가 두 그룹에 모두 들어갑니다. 전체 문서도 두 건이고 1번과 2번도 한 건씩 보이지만 두 이벤트가 따로 저장됐는지는 알 수 없습니다.
 
 순번 범위를 제한하기 전에 같은 실행에서 `WHERE labels.seq IS NULL OR MV_COUNT(labels.seq) > 1`로 두 문서를 찾으세요. [`MV_COUNT`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/mv-functions/mv_count)는 문서마다 해당 필드에 값이 몇 개 있는지 셉니다. 원문과 순번 추출 결과를 대조한 뒤 다시 집계하세요. 처음부터 여러 이벤트를 문서 하나에 모으는 경로라면 이벤트별로 대조해야 합니다.
+
+[9.6.0 Trial에서 같은 숫자 배열을 두 번 비교했습니다](https://github.com/Munsik/engineering-notes/tree/76bf0651044f1a70f5ec3eb8587923a0d152445c/labs/editorial-103/sequence-and-subfields). 원문 순번이 `[7, 7]`인 문서에서 `MV_COUNT`는 `long`이면 2, `keyword`이면 1이었습니다. `[7, 8]`은 양쪽 모두 2였습니다. [doc values](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/doc-values)에 같은 키워드가 한 번만 남기 때문입니다. 원문을 `[7]`로 고쳐 다시 쓰자 두 매핑 모두 1이 나왔습니다. 따라서 키워드의 값 수가 1이어도 원래 순번이 하나였는지는 송신 원문을 열어 확인하세요.
 
 기존 예제를 [9.6.0 trial 단일 노드에서 두 번](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation) 실행한 기록입니다. 1~20,000 중 5,001~5,300을 빼고 12,001~12,050은 두 번 넣었습니다. 저장된 문서는 19,750건, 고유 순번은 19,700개, 중복된 순번은 50개, 누락은 300개였습니다. `duplicated`는 여러 번 온 순번의 수입니다. 같은 순번이 세 번 오면 이 값은 1이고 초과 복사본은 2개입니다.
 
@@ -255,6 +257,8 @@ output {
 
 Stack 9.2부터 기본 `logs` index template으로 새로 만든 `logs-*-*` data stream에는 [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)가 켜집니다. 다른 template을 쓰거나 기존 stream이라면 실제 설정을 확인하세요. 새 stream은 template의 `data_stream_options.failure_store.enabled`로 지정합니다. 처리되지 않은 ingest pipeline 예외나 mapping 충돌은 보관 대상이지만 과부하, 권한 오류, 버전 충돌은 제외됩니다.
 
+[공식 bulk 예제](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)에서는 두 항목 모두 상태가 201이지만 두 번째 항목에만 `"failure_store": "used"`가 표시됩니다. 이 항목은 실패 보관 건으로 세고, 원래 대상에서 해당 이벤트를 확인한 뒤에만 복구 완료로 기록하세요. 값이 `failed`라면 실패 문서 보관도 실패했으므로 송신 원본부터 확보하세요.
+
 ```sql
 FROM logs-*::failures
 | WHERE @timestamp >= NOW() - 1 day
@@ -266,7 +270,12 @@ FROM logs-*::failures
 
 ## Logstash DLQ를 다시 넣기
 
-[Logstash DLQ](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)를 켜면 기본 정책에서 Elasticsearch bulk 응답의 **개별 문서** 오류 400·404와 조건식 평가 오류를 보관합니다. HTTP 요청 자체가 실패하면 기본적으로 요청을 다시 시도합니다. DLQ에는 자동 재전송 기능이 없으므로 원인을 고친 뒤 별도 pipeline에서 읽어야 합니다.
+재처리 목록을 만들 때는 [Elasticsearch 출력 플러그인 12.1.6의 재시도 정책](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch)에 따라 요청과 개별 항목을 구분하세요.
+
+- **요청 전체가 HTTP 413으로 거절됐다면** 기본 설정에서는 요청을 계속 재시도합니다. DLQ가 비어 있어도 출력 로그와 요청 크기를 확인하세요. DLQ를 켜고 출력에 `dlq_custom_codes => [413]`을 지정하면 해당 이벤트를 DLQ로 보낼 수 있습니다.
+- **HTTP 200 응답에서 개별 항목이 400·404라면** [Logstash DLQ](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)를 켠 경우 기본 정책으로 보관합니다. 꺼져 있으면 로그를 남기고 해당 이벤트를 버립니다. 조건식 평가 오류도 DLQ를 켜면 보관 대상입니다.
+
+원인을 고친 뒤 별도 파이프라인에서 DLQ를 읽어 재처리하세요. 아래 실험에 사용한 Logstash 버전과 설치된 플러그인의 버전은 별도로 확인해야 합니다.
 
 [Logstash 설정](https://www.elastic.co/docs/reference/logstash/logstash-settings-file)과 [DLQ input](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-dead_letter_queue)의 기본값입니다.
 
@@ -275,10 +284,11 @@ FROM logs-*::failures
 | `dead_letter_queue.enable` | `false` | 켜야 쌓임 |
 | `dead_letter_queue.max_bytes` | 1024mb | pipeline마다 최대 크기 |
 | `dead_letter_queue.storage_policy` | `drop_newer` | 가득 차면 새로 거부된 이벤트를 버림. `drop_older`는 오래된 것부터 버림 |
-| `dead_letter_queue.retain.age` | 없음 | 지정한 시간보다 오래된 이벤트를 지움 |
+| `dead_letter_queue.retain.age` | 없음 | 쓰기 시점과 파이프라인 종료 시점에 만료 여부를 확인하므로 기한이 지난 이벤트도 읽힐 수 있음 |
+| input의 `commit_offsets` | `true` | 읽은 위치를 저장함 |
 | input의 `clean_consumed` | `false` | `true`면 다 읽은 segment를 지움. `commit_offsets => true` 필요 |
 
-기본 정책에서는 한도를 넘길 새 이벤트를 버립니다. 남은 용량을 최근 시간당 증가량으로 나눠 점검 주기를 정하고, 증가 속도가 빨라지면 먼저 거부 사유를 확인하세요.
+[DLQ 입력이 읽을 수 있는 시점](https://www.elastic.co/docs/reference/logstash/dead-letter-queues)도 고려하세요. 임시 파일이 가득 차거나 마지막 기록 뒤 `dead_letter_queue.flush_interval`(기본 5,000ms)이 지나 세그먼트로 전환돼야 읽을 수 있습니다. 오류가 난 직후 조회한 0건은 마감 수치로 쓰지 마세요.
 
 아래는 단위가 붙은 `qty`만 [변환](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-mutate)하고 [중복을 막는](#중복-찾기와-막기) 구성 예시입니다. 실제 실험의 경로와 출력 대상, 인증, 오류 기록 방식은 아래 `dlq.py`를 따릅니다. 예시의 `drop`은 나머지 이벤트를 이번 처리에서 제외하지만 읽기 위치는 전진합니다. 실행 전에 다른 오류의 원본과 처리할 ID 목록을 보존하세요.
 
@@ -332,7 +342,7 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 
 1. 외부 스케줄러에서 전날 같은 이벤트 구간의 data stream·호스트별 건수를 집계하고 `recon-daily`에 남깁니다. 첫 집계와 마감 집계의 실행 시각을 구분합니다.
 2. 소스 쪽 건수를 같은 index에 넣습니다. 소스가 API를 제공하면 같은 작업에서, 아니면 소스 담당자가 파일로 올립니다.
-3. [Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query)에 ES|QL로 허용 오차를 넘긴 행이나 새 실패가 있는 행만 반환합니다. 대조 작업 자체가 실행되지 않거나 실패한 경우는 따로 감시합니다. [Kibana connector](https://www.elastic.co/docs/reference/kibana/connectors-kibana)에 따라 유료 구독이 필요합니다.
+3. [Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query)에서 ES|QL로 허용 오차를 넘기거나 새 실패가 있는 행만 반환합니다. 여러 행을 알림 하나로 묶을지 행마다 알림을 만들지 정하세요. 대조 작업 자체가 실행되지 않거나 실패한 경우는 따로 감시합니다. [Kibana 커넥터](https://www.elastic.co/docs/reference/kibana/connectors-kibana)를 고를 때 [자체 관리형](https://www.elastic.co/subscriptions)과 [Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 Server Log·Index와 이메일·웹훅의 적용 등급을 구분해 확인하세요.
 4. 소스별 무수신은 실시간으로 봅니다. 기준 시간 이상 들어오지 않은 dataset, 호스트를 찾는 rule은 [06](../06-flow-dashboard/#끊김-알림)에 있습니다.
 
 ## DLQ가 비어 있어도 필드가 빠질 수 있습니다
@@ -361,13 +371,11 @@ failure store에 쌓인 문서를 재처리하는 방법은 [02](../02-where-to-
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**송신과 저장 건수가 같아도 마감 전에 순번별로 누락과 중복을 확인하세요.**
+**전체 건수가 같을 때도 수집 담당자는 송신에 성공한 순번별로 누락과 중복을 확인하세요.** 열 건을 보내고 열 건을 찾은 예에서 4번은 세 번 저장됐고 1번과 10번은 없었습니다.
 
-합성 예제에서는 문서 10건 중 3건이 같은 순번이었습니다. 초과 복사본 2건이 다른 순번 2개의 누락을 가렸습니다.
+한 이벤트를 한 문서로 저장하는 경로라면 원문과 대조해 문서마다 순번이 하나인지 먼저 확인하세요. 같은 소스와 실행에서 성공한 순번별로 저장 건수를 셉니다. 0건은 누락 후보, 두 건 이상은 중복입니다. 송신 성공 목록이나 검색 결과가 불완전하거나 순번이 모호하면 수집률과 복구 대상 확정을 미루세요.
 
-한 이벤트를 문서 한 건으로 저장한다면 먼저 문서마다 순번이 하나씩 있는지 확인하세요. 수집 담당자는 같은 소스와 실행에서 송신에 성공한 순번별로 저장 건수를 세세요. 0건이면 누락 후보이고 2건 이상이면 중복입니다. 송신 성공 목록이나 조회 결과가 불완전하거나 순번이 모호하면 수집률과 복구 대상 확정을 미루세요.
-
-누락 후보는 마감 때 다시 조회하세요. 늦게 도착한 건은 복구 목록에서 빼고 나머지는 원문과 재처리 이력을 확인해 재전송 여부를 정하세요. 재처리 뒤에는 송신에 성공한 순번이 모두 저장됐는지 다시 확인하고 초과 복사본을 어떻게 처리했는지 기록하세요.
+마감 때 다시 조회해 늦게 도착한 순번을 빼세요. 나머지는 원문과 재처리 이력을 대조해 재전송 여부를 정합니다. 복구 후에는 모든 성공 순번을 다시 찾고 초과 사본을 어떻게 처리했는지 기록하세요.
 
 </aside>
 

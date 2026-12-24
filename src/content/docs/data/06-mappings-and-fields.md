@@ -16,7 +16,7 @@ sidebar:
 - Elasticsearch 9.5.5와 9.6.0 실험을 기준으로 2026년 12월 22일에 공식 문서를 대조하고 24일에 필드 한도 설정을 다시 확인했습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(vCPU 1, JVM heap 1 GB)에서 Basic 라이선스로 했습니다. 실험 코드와 결과는 [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields)에 있습니다.
 - 로컬 Elasticsearch 9.6.0 환경에서 동적 mapping과 사전 정의한 mapping의 생성·쓰기 시간을 두 차례 비교했습니다. 아래 실험은 모두 합성 입력을 썼습니다.
-- [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 logsdb는 Basic에 포함되고 logsdb의 synthetic `_source`는 Enterprise에 표시됩니다. columnar 인덱스는 기술 미리 보기 단계입니다. 아래 columnar 예외는 공식 문서에서 확인했고 이 실험에서는 시험하지 않았습니다.
+- [자체 관리형 구독표](https://www.elastic.co/subscriptions)에서 logsdb는 Basic에 포함되고 logsdb의 synthetic `_source`는 Enterprise에 표시됩니다. columnar 인덱스는 기술 미리 보기 단계입니다. 아래 columnar 예외는 문서로만 확인했습니다. 문서의 9.7 경계는 [9.6.0 릴리스 노트](https://www.elastic.co/docs/release-notes/elasticsearch)와 구분해 읽으세요. 이 글에서 다룬 배포에는 9.7 이후 동작을 적용하지 않습니다.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -121,14 +121,14 @@ sidebar:
 
 설정을 어디에 넣느냐에 따라 integration 업그레이드 뒤에도 유지되는지가 달라집니다.
 
-- Elasticsearch 내장 template(`logs-*-*`, `metrics-*-*` 등)의 priority는 100이고, Fleet integration이 만드는 template은 200까지 씁니다. Fleet을 쓰는 클러스터에서 이 패턴에 직접 index template을 만들면 integration template을 덮어쓸 수 있습니다([Templates](https://www.elastic.co/docs/manage-data/data-store/templates)).
-- [Fleet](https://www.elastic.co/docs/reference/fleet/data-streams)의 `@custom` component template 중 대상에 맞는 범위를 선택하세요. 아래 표에서 뒤에 있는 범위일수록 우선합니다. 설치된 template의 `composed_of` 순서도 확인하세요. integration이 정의한 기본 mapping은 그대로 두세요.
+- 여러 [인덱스 템플릿](https://www.elastic.co/docs/manage-data/data-store/templates)이 일치하면 우선순위가 가장 높은 하나를 씁니다. `logs-*-*` 등의 내장 템플릿은 100이고 일반적인 Fleet 통합의 기본 템플릿은 200입니다. Stack 9.5부터 [네임스페이스별 템플릿](https://www.elastic.co/docs/reference/fleet/data-streams-namespace-custom)을 켜면 기본값에 50을 더합니다. 보통 250이고, `dataset_is_prefix: true`인 데이터 스트림은 150에서 200이 됩니다. 직접 만든 템플릿을 적용하기 전에 같은 패턴에 어떤 템플릿이 선택되는지 확인하세요.
+- 선택된 템플릿의 `composed_of`에서 [Fleet](https://www.elastic.co/docs/reference/fleet/data-streams)의 `@custom` 구성 요소를 확인하세요. 같은 설정이 여러 곳에 있으면 뒤에 있는 구성 요소가 우선합니다. 아래 표는 우선순위가 낮은 것부터 나열했습니다. 인덱스 템플릿 본문에 직접 지정한 설정은 구성 요소의 설정보다 우선합니다. 통합이 정의한 기본 매핑은 그대로 두세요.
 
 | 이름 | 범위 |
 | --- | --- |
 | `<type>@custom`(예: `logs@custom`) | 그 type의 모든 data stream |
 | `<package>@custom` (예시 `system@custom`) | 설치된 구성에 이 template이 있으면 해당 integration |
-| `<namespace>@custom` | namespace index template 기능을 켜고 구성한 경우 해당 namespace |
+| `<namespace>@custom` | 설치한 통합에서 해당 네임스페이스를 활성화하고 구성 요소를 만든 경우에 적용 |
 | `<type>-<dataset>@custom` (예시 `logs-system.auth@custom`) | 해당 type과 dataset을 공유하는 여러 namespace에 적용 가능 |
 
 - template을 바꿔도 이미 있는 backing index는 그대로입니다. 다음 rollover부터 적용됩니다.
@@ -136,13 +136,14 @@ sidebar:
 
 ## Integration 업그레이드와 타입 충돌
 
-integration을 업그레이드하면 template이 바뀌고, 다음 backing index부터 새 mapping이 적용됩니다. 어떤 필드의 타입이 바뀌면 같은 data stream 안에서 backing index끼리 타입이 달라집니다.
+통합 업그레이드로 템플릿의 필드 타입이 바뀌면 다음에 만드는 backing index부터 새 타입을 씁니다. 기존 인덱스와 새 인덱스에서 같은 이름의 필드를 서로 다른 타입으로 검색하게 될 수 있습니다.
 
-- [`POST /_index_template/_simulate_index/logs-system.auth-prod`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-index-template)로 다음 index의 설정과 mapping을 확인합니다. 기존 세대는 [`GET /logs-system.auth-prod/_field_caps?fields=rating`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps)처럼 실제 대상과 필드명을 넣어 비교하세요. `keyword`와 `long`이 섞였으면 타입별 `indices`를 보고 두 세대에 걸친 집계와 정렬을 시험하세요.
+- [`POST /_index_template/_simulate_index/logs-system.auth-prod`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-index-template)로 다음 인덱스의 설정과 매핑을 확인하세요.
+- 기존 세대에는 [`GET /logs-system.auth-prod/_field_caps?fields=rating&include_unmapped=true`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps)처럼 실제 대상과 필드명을 넣어 조회하세요. 기본값 `false`에서는 매핑되지 않은 필드가 응답에 나오지 않습니다. `unmapped`인 세대를 먼저 구분하세요. `keyword`와 `long`이 섞였으면 타입별 `indices`를 보고 두 세대에 걸친 집계와 정렬을 시험하세요.
 - 별도 테스트 환경에서 새 타입에 맞지 않는 값을 넣어 응답을 확인하세요. failure store가 켜져 있다면 그쪽도 조회하고, `ignore_malformed`가 적용됐다면 저장된 문서의 `_ignored`를 확인합니다.
 - 새 template 자체가 한도를 넘는 경우와 새 index에서 동적 필드가 다시 늘어나는 경우를 구분하세요. 기존 index의 동적 필드가 다음 세대에 자동으로 합산되지는 않습니다.
 
-업그레이드 전후의 확인 순서는 [수집 02](../../ingest/02-where-to-parse/#운영)에 정리했습니다. 타입이 충돌하면 우선 세대별로 나눠 조회하세요. ES|QL의 [union type 변환](https://www.elastic.co/docs/reference/query-languages/esql/esql-multi-index)은 기술 미리 보기입니다. 하나의 변환 함수가 모든 입력 타입을 지원할 때만 함께 조회하는 방법을 시험하세요.
+업그레이드 전후의 확인 순서는 [수집 02](../../ingest/02-where-to-parse/#운영)에 정리했습니다. 타입이 충돌하면 먼저 세대별로 나눠 조회하세요. ES|QL의 [union type 처리](https://www.elastic.co/docs/reference/query-languages/esql/esql-multi-index)는 기술 미리 보기입니다. `keyword`와 `long`은 두 타입을 모두 받는 변환 함수로 시험하세요. `date`와 `date_nanos`가 섞이면 자동으로 `date_nanos`로 변환됩니다. 표현 범위를 벗어난 날짜는 기본적으로 `null`이 되므로 원문과 대조하세요.
 
 <span id="필드-5만-개를-언제-정의할까"></span>
 
@@ -169,6 +170,8 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 
 위 실험은 일반 index에서 같은 ID를 다시 썼습니다. [data stream의 단건 갱신](https://www.elastic.co/docs/manage-data/data-store/data-streams/use-data-stream)은 문서가 있는 backing index를 지정해야 합니다. 원문과 최신 변경 내역을 먼저 대조하고, 조회한 `_seq_no`와 `_primary_term`을 각각 `if_seq_no`와 `if_primary_term`에 넣으세요. 충돌하면 문서를 다시 읽고 판단하세요.
 
+한도를 넘지 않아도 같은 현상이 생깁니다. [9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/76bf0651044f1a70f5ec3eb8587923a0d152445c/labs/editorial-103/sequence-and-subfields) 제목이 `Red Cup`인 문서 두 건을 일반 인덱스에 썼습니다. `old`를 쓴 뒤 `title`에 [정확 일치용 하위 필드](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/multi-fields) `title.raw`를 추가하고 `new`를 썼습니다. `_ignored`가 있는 문서는 0건이었지만 `title.raw`로 검색하면 `new`만 나왔습니다. [`_update_by_query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-update-by-query)로 `old`만 다시 색인하자 두 건 모두 검색됐습니다. 두 번 모두 갱신 한 건, 충돌 0건이었습니다. 누락을 조사할 때는 필드가 추가된 시점과 문서가 쓰인 시점도 대조하세요.
+
 ### 복사한 문서는 두 건인데 코드는 왜 사라졌을까?
 
 [Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/e7320d60df96327346a7ef111ca4080bf46b5932/labs/editorial-103/source-and-retry) 일반 인덱스 두 곳에 같은 문서를 넣었습니다. a의 `code`는 `abc`, b의 값은 `abcd`입니다. 두 인덱스 모두 `keyword`의 [`ignore_above`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above)가 3이라 `abc`만 검색됐습니다. 한쪽은 원문 전체를 저장하고 다른 쪽은 [매핑의 `_source.excludes`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field)로 `code`를 뺐습니다.
@@ -190,11 +193,11 @@ integration을 업그레이드하면 template이 바뀌고, 다음 backing index
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**요청 ID마다 새 필드가 생기면 요청 ID를 고정 필드의 값으로 옮기세요.** 원문과 쓰기 인덱스의 매핑을 대조해 `stats.<요청 ID>.latency`처럼 이름만 달라지는 경로를 찾고 `request_id`와 `latency` 두 필드로 나눕니다. 필드 목록이 고정돼 있을 때만 필요한 만큼 한도를 높여 시험하세요.
+**문서마다 필드 이름이 늘어난다면 한도를 올리기 전에 입력 구조부터 확인하세요.** 운영자는 원문과 쓰기 인덱스의 매핑을 대조하세요. `stats.<요청 ID>.latency`처럼 요청마다 이름이 달라지면 요청 ID와 지연 시간을 고정 필드 `request_id`, `latency`의 값으로 보내세요. 필드 목록이 고정돼 있을 때만 한도를 높여 시험하세요.
 
-한도를 높여도 어제 무시된 값이 자동으로 색인되지는 않습니다. 실험에서 한도를 높이고 새 문서를 쓴 뒤 `extra`가 7인 문서를 검색하자 `new`만 일치했습니다. `old`는 다시 쓴 뒤에야 일치했습니다.
+한도를 높여도 이전 문서는 그대로입니다. 실험에서 `extra`가 7인 문서를 찾자 `new`만 나왔습니다. `old`는 다시 쓴 뒤에야 검색됐습니다.
 
-refresh 뒤 원문의 필수 값을 하나씩 검색해 각각 예상한 문서 ID가 모두 나올 때만 재처리를 생략하세요. 배열의 원소를 포함해 필수 값이 하나라도 빠지면 해당 문서를 복구 목록에 넣고 원문과 최신 변경 내역을 대조할 때까지 재전송을 보류하세요.
+refresh 뒤 배열 원소를 포함한 필수 값마다 예상한 문서 ID가 모두 검색되면 재처리를 생략하세요. 빠진 ID는 복구 목록에 넣고 원문과 최신 변경 이력을 대조할 때까지 재전송을 보류하세요.
 
 </aside>
 
