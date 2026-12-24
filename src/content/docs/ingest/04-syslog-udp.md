@@ -19,7 +19,7 @@ sidebar:
 :::
 
 :::note[기준]
-- Linux에서 UDP syslog를 받는 경우를 다룹니다. 2026년 12월 22일 확인한 [Custom UDP Logs 2.5.1](https://www.elastic.co/docs/reference/integrations/udp)은 Basic 구독에서 사용할 수 있고 Kibana 9.4.0 이상이 필요합니다. 아래 실험은 이 패키지의 성능을 측정하지 않았습니다.
+- Linux에서 UDP syslog를 받는 경우를 다룹니다. 2026년 12월 24일 확인한 [Custom UDP Logs 2.5.1](https://www.elastic.co/docs/reference/integrations/udp)은 Basic 구독에서 사용할 수 있고 Kibana 9.4.0 이상이 필요합니다. 아래 실험은 이 패키지의 성능을 측정하지 않았습니다.
 - [수신 설정 예시](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/syslog-udp)와 아래 실측은 범위가 다릅니다. 로컬 소켓과 Filebeat 시험에서는 relay나 부하 분산기 설정을 검증하지 않았습니다.
 - 로컬 Elasticsearch 9.6.0 + Filebeat / Logstash 9.5.5 환경에서 전송 경로와 부하에 따른 UDP 누락률도 두 차례 확인했습니다.
 :::
@@ -67,17 +67,19 @@ grep '^Udp6RcvbufErrors' /proc/net/snmp6
 
 ### Agent UDP input 지표
 
-UDP input은 다음 지표를 냅니다([Filebeat UDP input](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)).
+[Filebeat UDP 입력](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)의 HTTP 모니터링을 켰다면 `/inputs`에서 `device`로 수신 주소와 포트를 확인하세요.
 
 | 지표 | 의미 |
 | --- | --- |
-| `udp_read_buffer_length_gauge` | UDP socket 버퍼 크기(byte) |
-| `receive_queue_length` | 시스템 수신 queue 크기 합(IPv4, IPv6). Linux 전용 |
-| `system_packet_drops` | 시스템 패킷 drop 수 합(IPv4, IPv6). Linux 전용 |
+| `udp_read_buffer_length_gauge` | UDP 소켓의 수신 버퍼 크기(바이트) |
+| `receive_queue_length` | IPv4와 IPv6 수신 대기열 크기의 합계(Linux 전용) |
+| `system_packet_drops` | 시스템의 IPv4와 IPv6 패킷 드롭 수 합계(Linux 전용) |
 
-Filebeat의 입력 지표와 Elasticsearch에 저장된 필드의 형식을 구분하세요. 위 [UDP 입력 문서](https://www.elastic.co/docs/reference/beats/filebeat/filebeat-input-udp)에서 `system_packet_drops`는 조회 시점의 값을 보여 주는 gauge입니다. Fleet에서 [Agent 모니터링](https://www.elastic.co/docs/reference/integrations/elastic_agent)을 켰다면 `GET metrics-elastic_agent.filebeat_input-*/_mapping`으로 [필드 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping)을 확인하세요.
+`system_packet_drops`는 조회 시점의 집계값(gauge)입니다. 값이 0이어도 해당 소켓의 드롭이 0이라고 단정할 수 없습니다. 같은 구간의 [수신 소켓별 드롭 증가량](https://github.com/Munsik/engineering-notes/blob/7f1a678057224575c8d19ce1936b1246b50a519b/labs/controlled/kernel.py)과 대조하세요.
 
-아래 쿼리는 [시계열 데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)에서 `filebeat_input.system_packet_drops`의 `time_series_metric`이 `counter`일 때만 사용하세요. [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts)는 와일드카드에 일치해도 시계열이 아닌 인덱스를 건너뜁니다. [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)는 시계열별 증가량을 계산합니다. 필드가 없거나 유형이 다르면 이 쿼리로 유실 여부를 판단할 수 없습니다.
+Fleet에서 [Agent 모니터링](https://www.elastic.co/docs/reference/integrations/elastic_agent)을 켰다면 `GET metrics-elastic_agent.filebeat_input-*/_mapping`으로 [필드 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-mapping)을 확인하세요.
+
+아래 예시는 `TS`와 `INCREASE`가 정식 지원되는 Elastic Stack 9.4 이상을 기준으로 합니다. [시계열 데이터 스트림](https://www.elastic.co/docs/manage-data/data-store/data-streams/time-series-data-stream-tsds)에서 `filebeat_input.system_packet_drops`의 `time_series_metric`이 `counter`일 때만 사용하세요. [TS](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts)는 와일드카드에 일치해도 시계열이 아닌 인덱스를 건너뜁니다. [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)는 시계열별 증가량을 계산합니다. 필드가 없거나 유형이 다르면 이 쿼리를 건너뛰세요. 결과가 비어 있어도 드롭 0건으로 집계하지 마세요.
 
 ```sql
 TS metrics-elastic_agent.filebeat_input-*
@@ -85,6 +87,10 @@ TS metrics-elastic_agent.filebeat_input-*
 | STATS drops = SUM(INCREASE(filebeat_input.system_packet_drops)) BY t = TBUCKET(5 minutes), agent.name
 | SORT t
 ```
+
+이 쿼리의 증가량을 유실 건수로 보고해도 될까요? [자체 관리형 Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/ec7ed0cbb70c20b4269c04e19328614ac64eb23f/labs/editorial-103/counters-and-partitions) 수신기 한 대의 누적값을 3, 5, 9로 고정하고 00:00부터 00:05 직전까지 조회했습니다. 1분, 2분, 3분에 기록하면 첫값과 끝값의 차이는 6인데 쿼리 결과는 8이었습니다. 같은 값을 00:00:00, 00:02:00, 00:04:59.999에 기록하면 약 6.00002가 나왔습니다. 두 조건을 각각 두 번 실행해 같은 결과를 얻었습니다.
+
+같은 필드를 `counter` 대신 `gauge`로 매핑하면 네 번 모두 HTTP 400으로 쿼리가 거부됐습니다. 이 비교에는 직접 만든 시계열 인덱스를 썼습니다. 실제 수신기의 드롭 건수를 확인하려면 조회 경계와 원본 표본 시각을 함께 남기고 소켓 카운터와 대조하세요.
 
 [수집 흐름 dashboard](../06-flow-dashboard/)에 패널을 추가한다면 수신기와 조회 구간을 송신 기록에 맞추세요.
 
@@ -139,24 +145,31 @@ System 통합의 syslog 입력에서 같은 변수를 지정할 수 있는지는
 
 ### A. rsyslog relay
 
-[rsyslog의 전달 예시](https://docs.rsyslog.com/doc/tutorials/reliable_forwarding.html)를 바탕으로 대기열을 설정합니다. 메모리 대기열이 밀리면 디스크도 쓰도록 파일 이름을 지정하고, 출력이 끊겨도 계속 재시도하도록 설정한 예입니다.
+전달 규칙을 [기본 규칙 집합](https://docs.rsyslog.com/doc/concepts/multi_ruleset.html)에 두면 같은 규칙을 쓰는 로컬 로그도 전달될 수 있습니다. 아래 예시는 [`imudp`의 `ruleset`](https://docs.rsyslog.com/doc/reference/parameters/imudp-ruleset.html)으로 UDP 514 입력만 `forward_udp514`에 연결합니다. 이 입력에는 기존 기본 규칙이 적용되지 않습니다.
+
+[대기열 파일을 저장할 디렉터리](https://docs.rsyslog.com/doc/tutorials/reliable_forwarding.html)를 미리 만들고 rsyslog가 쓸 수 있는지 확인하세요. `queue.filename`은 전달 작업마다 다르게 지정합니다.
 
 ```text
 # /etc/rsyslog.d/10-relay.conf
 global(workDirectory="/var/spool/rsyslog")
 module(load="imudp")
-input(type="imudp" port="514" rcvbufSize="32m")
 
-action(type="omfwd" target="10.0.0.100" port="6514" protocol="tcp"
-       action.resumeRetryCount="-1"
-       queue.type="LinkedList"
-       queue.filename="fwd_elastic"
-       queue.maxDiskSpace="20g"
-       queue.saveOnShutdown="on")
+ruleset(name="forward_udp514") {
+    action(type="omfwd" target="10.0.0.100" port="6514" protocol="tcp"
+           action.resumeRetryCount="-1"
+           queue.type="LinkedList"
+           queue.filename="fwd_elastic"
+           queue.maxDiskSpace="20g"
+           queue.saveOnShutdown="on")
+}
+
+input(type="imudp" port="514" ruleset="forward_udp514")
 ```
 
+이 예시는 [`rcvbufSize`](https://docs.rsyslog.com/doc/reference/parameters/imudp-rcvbufsize.html)를 생략해 운영체제의 수신 버퍼 설정을 유지합니다. 버퍼 크기를 직접 지정하면 Linux의 자동 조정이 꺼지므로 변경 전후에 실제 소켓 버퍼 크기와 드롭 수를 비교하세요.
+
 - 위 예는 평문 TCP입니다. 6514번 포트를 지정해도 암호화되지 않습니다. TLS를 요구하는 수신기에는 [omfwd의 TLS 설정](https://docs.rsyslog.com/doc/configuration/modules/omfwd.html)을 적용하고 인증서 검증과 연결을 확인하세요. 출력이 끊기면 relay가 대기열 용량 안에서 재전송을 시도합니다.
-- `queue.saveOnShutdown`은 정상 종료 때 대기열을 저장합니다. 강제 종료나 정전 때 메모리에 남은 메시지까지 보존하지는 못합니다.
+- [디스크 보조 대기열](https://docs.rsyslog.com/doc/concepts/queues.html)은 대기 건수가 `queue.highWatermark`에 이르면 디스크에 쓰기 시작합니다. `queue.saveOnShutdown`은 정상 종료 때 메모리에 남은 메시지를 저장합니다. 강제 종료나 정전 때 메모리에 남은 메시지까지 보존하지는 못합니다.
 - TCP 연결 상태만으로는 상대가 메시지를 처리했는지 알 수 없습니다. 양쪽에서 [RELP](https://docs.rsyslog.com/doc/configuration/modules/omrelp.html)를 지원한다면 메시지별 확인 응답을 검토하세요. 그 응답도 최종 저장 여부와는 별개입니다.
 - 파싱과 변환은 다음 계층에 두면 규칙을 바꿀 때마다 relay를 재시작할 필요가 줄어듭니다.
 
@@ -259,11 +272,11 @@ stream {
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**UDP 수신 건수만으로는 전체 유실률을 계산할 수 없습니다. 송신 기록이 없으면 유실률 보고를 보류하세요.**
+**UDP 수신 건수만으로는 전체 유실률을 계산할 수 없습니다. 송신 기록이 없으면 유실률 보고와 버퍼 변경을 모두 보류하세요. 송신 기록을 확보한 뒤 같은 부하에서 버퍼만 바꿔 누락이 반복해서 줄어들 때 적용하세요.**
 
 수집 담당자는 같은 시간대의 송신 성공 순번과 저장된 고유 순번을 대조하세요. 송신한 순번 중 저장되지 않은 비율이 전체 유실률입니다. 중복 사본은 따로 세세요.
 
-소켓을 계측한 두 번째 중지 시험에서 송신한 64,000개 중 12,294개가 저장되지 않았습니다. 입력 드롭 지표의 표본은 모두 0이었지만 소켓 드롭은 12,294건 늘었습니다. 누락 수와 소켓 드롭 증가량이 다르면 구간별 기록부터 확인하세요. 두 수가 일치해도 같은 부하에서 버퍼만 바꿔 누락이 반복해서 줄어들 때 적용하세요.
+소켓을 계측한 두 번째 중지 시험에서 송신한 64,000개 중 12,294개가 저장되지 않았습니다. 입력 드롭 지표의 표본은 모두 0이었지만 소켓 드롭은 12,294건 늘었습니다. 누락 수와 소켓 드롭 증가량이 다르면 구간별 기록부터 확인하세요. 두 수가 같아도 버퍼를 늘리면 해결된다는 보장은 없습니다.
 
 </aside>
 

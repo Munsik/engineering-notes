@@ -15,11 +15,11 @@ sidebar:
 민수의 급증을 찾으려면 사용자별로 과거 같은 시간대와 비교하세요. 다운로드 한 건이 문서 한 건이라면 [`high_count`](https://www.elastic.co/docs/reference/machine-learning/ml-count-functions)에 `partition_field_name`을 `user.id`로 지정해 각자의 기준선을 만들 수 있습니다. 동료보다 유독 많이 받은 사람을 찾으려면 비슷한 일을 하는 사용자로 범위를 좁히고 `over_field_name`을 `user.id`로 지정하세요. 두 사람의 이번 건수만으로는 동료들의 평소 다운로드 수준을 알 수 없습니다.
 
 :::note[기준]
-Elasticsearch와 Kibana 9.x의 작업 설계를 다룹니다. 2026년 12월 21일에 작업 설정과 예측 제약을 확인했습니다. 이상 record는 Elastic Cloud Hosted 9.6.0, 예측 결과는 로컬 Elasticsearch 9.6.0 Trial에서 얻은 기록입니다.
+자체 관리형 Elastic Stack과 Elastic Cloud Hosted의 9.6.0을 기준으로 합니다. Serverless는 다루지 않습니다. 지연·오류 기록은 Hosted에서, 다운로드 비교와 예측 기록은 로컬 Trial에서 얻었습니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
-여기서 사용하는 Machine learning anomaly detection은 Platinum과 Enterprise 항목입니다. 작업 생성 권한과 ML 용량도 따로 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-19)
+구독표에서 이상 탐지와 시계열 예측은 Platinum과 Enterprise 항목입니다. 작업 생성 권한과 ML 용량도 따로 확인하세요. ([자체 구축](https://www.elastic.co/subscriptions) · [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud), 2026-12-24)
 :::
 
 [핵심 판단](#key-takeaway)
@@ -55,7 +55,7 @@ Anomaly detection은 시계열을 일정한 시간 단위(bucket)로 잘라 요�
 | --- | --- | --- |
 | datafeed | Elasticsearch에서 데이터를 읽어 작업에 넘깁니다. `query`로 대상을 고르고 `frequency`, `query_delay`, `aggregations`를 설정합니다. | [작업 하나에 datafeed를 최대 하나까지](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed) 연결할 수 있습니다. |
 | bucket span | 데이터를 요약하고 모델링하는 시간 단위입니다. [생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)의 기본값은 `5m`입니다. | 입력 간격과 필요한 경보 시점에 맞추세요. datafeed에서 날짜 히스토그램을 쓰면 `bucket_span`은 그 집계 간격의 정수배여야 합니다. |
-| detector | 분석 함수와 대상 필드, 데이터를 나눌 기준(`by`, `over`, `partition`)을 정합니다. | 한 작업에 여러 개를 둘 수 있습니다. 함수나 분석 필드를 바꾸려면 새 작업이 필요합니다. |
+| [detector](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job) | 분석 함수와 분할 기준을 정합니다. 평균을 구할 때는 `field_name`에 측정값 필드를 지정합니다. | `high_count`는 이벤트를 세므로 `field_name`을 생략합니다. |
 | influencer | 이상의 원인으로 의심할 만한 field입니다. 보통 `by`, `over`, `partition` field를 넣고, detector에 없는 field를 넣어도 됩니다. | detector가 여러 개라면 influencer를 두는 게 좋습니다. 결과를 entity별로 모아 주기 때문입니다. |
 | model | 과거 패턴을 담은 baseline입니다. job이 열려 있는 동안 메모리에 올라가 계속 갱신됩니다. | `model_memory_limit`은 job마다 하나입니다. |
 
@@ -148,9 +148,9 @@ record 수가 많을 때는 같은 시각에 어떤 지표가 함께 반응했�
 | 지표마다 맞는 bucket span이 다를 때(예: rare는 짧게, 추세성 지표는 길게) | job을 나눕니다. |
 | 한 detector만 집계 입력이 필요하거나 집계값마다 필요한 건수 필드가 다를 때 | 원본을 함께 읽을 수 없다면 작업을 나누고 각 작업의 건수 필드를 확인하세요. |
 | 예측할 지표와 population 분석 대상이 모두 있을 때 | 예측할 지표는 별도 작업으로 분리합니다. 예측 완료 상태만으로는 필요한 시계열이 포함됐는지 알 수 없습니다. |
-| 데이터 소스(index)나 필터 조건이 다를 때 | job을 나눕니다. datafeed는 job당 하나뿐입니다. |
+| 지표마다 별도 쿼리가 필요할 때 | 작업을 나눕니다. 인덱스만 다르다면 [한 datafeed](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)의 `indices`에 여러 인덱스를 지정할 수 있습니다. |
 | alert를 받는 팀이나 심각도 기준이 다를 때 | job을 나누거나 job group으로 묶어 관리합니다. |
-| split field의 cardinality가 아주 클 때 | population을 검토하거나, datafeed query로 범위를 나눠 job을 쪼갭니다. |
+| 분할 필드의 고유 값이 많을 때 | 동료 간 비교가 목적이면 집단 분석을 검토하세요. 개인별 기준선이 필요하면 사용자 그룹별로 작업을 나눌 수 있습니다. |
 
 여러 영역의 job을 이 기준으로 나누고 group으로 다시 묶은 예는 [09장 결정 기록](../09-manufacturing-aiops/#결정-기록)에 있습니다.
 
@@ -161,21 +161,21 @@ record 수가 많을 때는 같은 시각에 어떤 지표가 함께 반응했�
 
 ## partition, by, over
 
-field 값으로 데이터를 나누는 방법은 세 가지이고, 무엇과 비교하느냐가 다릅니다. 아래 정의는 9.x API reference의 설명을 옮긴 것입니다.
+[detector 설정](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)에서 독립된 기준선을 둘 단위와 그 안에서 구분할 값을 정하세요.
 
-| 설정 | 무엇과 비교하나(API 정의) | 예 | 주의할 점 |
+| 설정 | 역할 | 예 | 주의할 점 |
 | --- | --- | --- | --- |
 | `partition_field_name` | 분석 자체를 나눕니다. 값마다 완전히 독립된 baseline을 가집니다. | 응답코드별 건수, host별 CPU iowait. 값마다 규모가 크게 다를 때 | [고유 값이 많으면](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale) 필요한 메모리가 늘어납니다. |
-| `by_field_name` | 값마다 자기 자신의 과거와 비교합니다. split 안에서 평소와 다른 값을 찾습니다. | host별 드문 process(`rare` by process, partition host), APM transaction type별 지연 | `rare`와 `freq_rare`는 `by` field가 꼭 있어야 합니다. `partition`과 같이 쓸 수 있습니다. |
+| `by_field_name` | 분석할 값을 구분합니다. `over` 없이 `high_count`에 쓰면 값별로 과거 건수와 비교합니다. | 사용자별로 나눈 뒤 `file.extension`을 지정하면 민수가 받은 PDF 건수를 민수의 평소 PDF 다운로드 건수와 비교합니다. | 함수에 따라 `over`도 필요합니다. |
 | `over_field_name` | 집단의 과거 행동에서 학습한 기준선과 각 대상을 비교합니다. | 다른 client보다 URL을 유독 많이 훑는 IP, 다른 고객보다 구매액이 큰 고객 | 집단 분석은 예측을 지원하지 않습니다. cardinality가 10보다 작으면 잘 맞지 않을 수 있습니다. |
 
 ![왼쪽은 호스트별 기준선, 오른쪽은 한 구간의 클라이언트별 관측값을 보여 줍니다. 집단의 기준선은 시간에 걸쳐 학습합니다.](../../../../assets/ml-ad/partition-vs-over.png)
 
 오른쪽 막대는 한 구간의 관측값입니다. `over`는 그 구간의 순위만으로 이상을 판정하지 않습니다. [시간에 걸쳐 학습한 집단의 패턴](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-anomaly-detection-job-types)과 client-17의 값을 비교합니다.
 
-`by`와 `partition`은 둘 다 값마다 따로 모델링하지만 역할이 다릅니다.
-`partition`은 분석을 바깥에서 쪼개는 단위이고, `by`는 그 안에서 값마다 과거를 보는 단위입니다.
-그래서 Elastic이 제공하는 job도 "host마다(`partition`) 그 host에서 드문 process(`by`)", "service마다(`partition`) transaction type별(`by`) 지연"처럼 둘을 겹쳐 씁니다.
+[`rare`와 `freq_rare`](https://www.elastic.co/docs/reference/machine-learning/ml-rare-functions)에서는 `by`로 드문 값을, `over`로 비교할 대상을 지정합니다. 두 함수 모두 `by`가 필요합니다. `rare`는 `over`를 생략하면 시간에 걸쳐 드물게 나타나는 값을 찾습니다. `freq_rare`에는 `over`도 필수입니다.
+
+예를 들어 `by`를 응답 코드, `over`를 클라이언트 IP로 정해 보세요. 소수의 IP에서만 나타나는 코드 한 종류가 한 IP에서 20번 나왔다고 가정해 보세요. 이 IP에서 `rare`는 드문 코드 1종을, `freq_rare`는 발생 횟수 20회를 셉니다.
 
 [집단 분석](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-populations)에서 업무가 다른 사용자를 한데 묶으면 평소 업무량 차이를 이상으로 오인할 수 있습니다. 이때는 datafeed의 query로 비교 대상을 좁히거나 `partition`으로 집단을 나누세요.
 
@@ -187,8 +187,13 @@ field 값으로 데이터를 나누는 방법은 세 가지이고, 무엇과 비
 
 [Elastic의 권장 사항](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started)은 보통 세 개 이내에서 시작하는 것입니다. 필드가 늘면 해석할 결과가 많아지고 분석 부하도 조금 늘어납니다.
 
-예를 들어 [Kibana 9.6.0의 드문 프로세스 탐지 작업](../07-scenarios/)에서 Linux는 `process.executable`과 `process.args`를, Windows는 `user.id`를 공통 필드 외에 사용합니다.
-조사할 때 꼭 필요한 필드를 하나씩 추가한 뒤 같은 입력으로 메모리 사용량과 결과 건수를 비교하세요.
+처음 예에서 `high_count`로 전체 다운로드를 세고 `user.id`를 [`influencers`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)에만 넣으면 분석 대상은 여전히 전체 80건입니다. 민수의 다운로드가 10건에서 40건으로 늘어난 시점을 찾으려면 detector의 `partition_field_name`에 `user.id`를 지정하세요.
+
+[합성 다운로드 기록](https://github.com/Munsik/engineering-notes/tree/ec7ed0cbb70c20b4269c04e19328614ac64eb23f/labs/editorial-103/counters-and-partitions)으로 두 설정을 비교했습니다. 14일 동안 매시간 A는 10건, B는 70건을 받았고 다음 한 시간에는 각각 40건을 받았습니다. 두 작업 모두 `user.id`를 조사 필드로 두고 한쪽만 사용자별로 나눴습니다.
+
+급증한 시간까지만 입력하자 두 작업 모두 26,960건을 처리했지만 해당 시간의 확정 이상 기록은 없었습니다. 평소와 같은 한 시간을 덧붙여 27,040건을 처리하자 두 작업 모두 급증한 시간의 확정 버킷에 80건을 집계했습니다. 전체를 분석한 작업에는 이상 기록이 없었고, 사용자별로 나눈 작업에만 A의 기록 한 건이 남았습니다. 실제 값은 40건, 모델의 평소 값은 약 10.01건이었습니다.
+
+두 조건을 각각 두 번 확인했습니다. 마지막 시간에 이상 기록이 없으면 먼저 그 시간의 확정 버킷이 있는지 확인하세요. 이 결과만으로 다른 작업에서도 한 시간을 더 기다리면 된다고 볼 수는 없습니다.
 
 [조사할 필드](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs)가 detector에 없어도 됩니다. datafeed의 query를 쓰면 해당 필드와 detector 필드가 같은 문서에 있어야 합니다. 집계를 쓰면 조사할 필드를 집계 결과에 포함하세요. 서로 다른 index에서 두 필드를 가져올 때는 양쪽의 시간 필드 이름도 같아야 합니다.
 필요하면 datafeed의 [`runtime_mappings`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-datafeed)로 조사할 필드를 만들 수 있습니다.
@@ -204,7 +209,7 @@ field 값으로 데이터를 나누는 방법은 세 가지이고, 무엇과 비
 
 **한 고객의 사용량이 급증했는지는 그 고객의 과거 사용량을 기준으로 판단하세요.**
 
-운영자는 고객별 시계열에서 이번 시간대의 값과 그 고객의 평소 값을 비교합니다. 다른 고객의 사용량이 그만큼 줄면 전체 합계는 그대로입니다. 비슷한 일을 하는 사람들 중 유독 많이 쓴 사람을 찾을 때는 집단을 기준으로 삼으세요. 예측도 필요하면 대상 지표를 별도 작업으로 분리하고 시계열별 시작과 끝을 확인하세요.
+운영자는 해당 시간의 확정 버킷을 먼저 확인하세요. 없으면 판단을 미룹니다. 고객별로 나눈 작업의 이상 기록에서 실제 값(`actual`)과 평소 값(`typical`)을 대조하세요. 다운로드 예시에서는 A가 40건을 받았고 평소 값은 약 10.01건이었습니다. 다른 고객의 사용량이 그만큼 줄면 전체 합계는 그대로입니다. 비슷한 일을 하는 사람들 중 유독 많이 쓴 사람을 찾을 때는 집단을 기준으로 삼으세요. 예측도 필요하면 대상 지표를 별도 작업으로 분리하고 시계열별 시작과 끝을 확인하세요.
 
 </aside>
 
@@ -214,9 +219,9 @@ field 값으로 데이터를 나누는 방법은 세 가지이고, 무엇과 비
 | 시작 | 핵심 지표 하나로 single metric job부터 |
 | 작업을 다시 만드는 기준 | 분석 구간, 함수, 분할 필드나 influencer를 바꾸면 다시 학습. 설명과 예외 규칙은 기존 detector에서 수정 |
 | detector 묶기 | 같은 서비스의 지표에 입력과 분석 구간을 공유할 수 있으면 한 작업. bucket span, datafeed, aggregation, forecast, alert 정책이 다르면 나눔 |
-| 나누는 방식 | 값마다 규모가 다르면 `partition`, 자기 과거와 비교는 `by`, 집단과 비교는 `over` |
+| 나누는 방식 | 독립된 기준선은 `partition`, 분석할 값의 구분은 `by`, 집단과 비교할 대상은 `over` |
 | influencer | 보통 세 개 이내에서 시작해 조사에 필요한 필드를 추가하고 메모리와 결과 건수를 비교 |
-| detector 설명 | `detector_description`을 꼭 적음 |
+| detector 설명 | 결과를 구분하기 쉽도록 생성 시 `detector_description`에 지표 이름을 적는 것을 권장 |
 
 ## 참고 문서
 
