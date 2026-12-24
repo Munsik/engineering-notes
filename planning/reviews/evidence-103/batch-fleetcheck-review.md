@@ -59,3 +59,7 @@ Chrome에서 한영 각각 320px·1280px의 일반 진입, 표 마지막 열, �
 전이 단답의 한국어는 이전 Y에서 N으로 바뀌었지만, 영어 U는 그대로다. [단답](../../../labs/editorial-103/reader/transfer/responses.jsonl)과 [설명형](../../../labs/editorial-103/reader/transfer/explain.jsonl)을 모두 유지한다. 정책 수신만으로 확대할 수 있는지를 영어 초독자에게 다시 확인해야 한다.
 
 기존 검토의 출처 스냅샷은 [e2c89ed의 기록](https://github.com/Munsik/engineering-notes/blob/e2c89ed66e631149f5878e0abb0ee487c9487f3d/planning/reviews/evidence-103/batch-fleetcheck-sources.tsv)에 남아 있다. 현재 표는 이번 대조본이다.
+
+## 2026-12-25 · 수집자 대조와 메모리 추정 재심
+
+- V11 ingest/08-fleet-at-scale.md · 두 구독표, 정책 변경 8회와 교체 4회, 두 재등록의 ID 부재와 전환 후 2건 중 한 건의 불일치·누락을 구별했다. 정책 수신만으로 확대하지 않는 조건을 양쪽에 명시했다. 모델 단답이 갈려 C26과 V09를 유지한다. 320·1280px 일반 진입·언어 전환·요점 링크와 직행·표를 확인했다. 별도 조작형 웹 실습은 없다. V04·05·07 및 실제 독자와 최종 승인은 미확인이다. [공식 근거·실험과 반론](batch96-review.md).

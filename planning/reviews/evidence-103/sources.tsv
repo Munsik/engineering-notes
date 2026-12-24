@@ -1764,3 +1764,5 @@ id	url	resolved	response_sha256	extracted_characters
 1763	https://github.com/Munsik/engineering-notes/tree/2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa/labs/editorial-103/drop-and-null	2b9ce1a90bc9a3abf7245aca332b30ca12f1b7fa:labs/editorial-103/drop-and-null	7bf803eef453c9e2bc859899cdc20638f87e844aa77beb19a6357966f064ff2d	141
 1764	https://www.elastic.co/docs/release-notes		852250267fd6402bfa2ee91fa4fdfd16a8877027d6aa6b7f63e1600a58dae97f	1226
 1765	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/operators		a573135429478280a2305ea969f148277fe0b768e5f5ec11ad0aa6402f5d8e4c	18553
+1766	https://www.elastic.co/docs/release-notes/fleet-server		b77a4b053720e5c850ccd4a9cd0d08a70b0a44dd8af00304b563375b03060955	19231
+1767	https://github.com/Munsik/engineering-notes/tree/582aa64c1163a9871eed52af7c76461bee4e7560/labs/editorial-103/collector-and-cardinality	582aa64c1163a9871eed52af7c76461bee4e7560:labs/editorial-103/collector-and-cardinality	ae97c3f7cb53c2c7d376316a800fdf5215fe85b58245aa4b68d077824507009a	154
