@@ -1,7 +1,7 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: 17fc06ea905c7abb5bf254915e1b390f70f4e1a8
+translatedFrom: 0fb3022d572eb846db6fcceb1223203d036a3a5a
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -82,7 +82,7 @@ The screenshot shows 101 responses with status 404 against a typical value of 1.
 [Renormalization](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-explain) adjusts earlier scores as new data arrives. A larger anomaly can lower earlier scores. `renormalization_window_days` controls how far back the adjustment can reach.
 In a [record](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records), `initial_record_score` is the first score and `record_score` is the score at query time. For buckets, compare `initial_anomaly_score` with `anomaly_score`.
 
-Check whether the [rule](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) evaluated a bucket, record or influencer. Match the job ID and bucket start. For a record, also match the detector index and entity where applicable. If the rule included interim results, an anomaly can disappear once the bucket closes.
+Check whether the [rule](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts) evaluated a bucket, record or influencer. Match the job ID and bucket start. For a record, check the detector index and, if the job splits results by entity, the entity value.where applicable. If the rule included interim results, an anomaly can disappear once the bucket closes.
 
 The bucket start can differ from the time the rule ran. Compare the score the rule evaluated with the threshold in effect at the time. If either is missing, record the threshold check as unknown. Neither the initial nor the current score can fill in for a missing evaluation score.
 
@@ -179,7 +179,7 @@ In the [lab](../08-hands-on-lab/), this query groups current scores for finalize
 
 The synthetic record for 18:10 UTC scored 90.65 initially and 85.03 at job close. Both met the default threshold of 75. Only the initial score met the example cutoff of 90. The score at evaluation time is unknown.
 
-First, find the rule execution record. Match the job ID, bucket start and result type. For a record, also match the detector index and entity. Check the filters and interim result setting in effect then. Compare the score the rule evaluated with its threshold. Include the actual value (203 ms) and typical value (about 56.29 ms) in the handoff.
+First, find the rule execution record. Match the job ID, bucket start and result type. For a record, check the detector index and, if the job splits results by entity, the entity value. Check the filters and interim result setting in effect then. Compare the score the rule evaluated with its threshold. Include the actual value (203 ms) and typical value (about 56.29 ms) in the handoff.
 
 Once you know which results the rule covered and whether the score met the threshold, check request logs and incident reports for that interval. Revisit the classification when you know the cause and impact on users. Check receipt separately by comparing outbound and receiver logs. Without receiver evidence, as in this case, leave receipt unknown and exclude the case from the count of missed notifications.
 

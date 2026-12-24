@@ -1,7 +1,7 @@
 ---
 title: "Evaluating RAG retrieval and model inputs with Recall, MRR and nDCG"
 description: "The top manual may contain an access limit that the prompt omits. Score Elasticsearch rankings with six metrics and check which facts reach the model."
-translatedFrom: 17fc06ea905c7abb5bf254915e1b390f70f4e1a8
+translatedFrom: 0fb3022d572eb846db6fcceb1223203d036a3a5a
 sidebar:
   label: 12. Retrieval and context metrics
   order: 12
@@ -306,11 +306,11 @@ In a [separate synthetic test](https://github.com/Munsik/engineering-notes/tree/
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If an answer omits a required fact, inspect the actual model input before changing the reranker, even when the manual ranks first.**
+**Inspect the actual model input before changing the reranker, even when the manual ranks first.** A retrieved passage can still be cut from the input.
 
 In the exercise, the instructions for connecting to the production database through DBGate ranked third and the default access duration ranked fourth. Recall@4 was 1, but sending only the top three sections would omit the four-hour default.
 
-Check the original model input for the duration and the conditions that apply to it. If only section IDs remain, you can’t tell which sentences reached the model. Leave the cause open. If the text omits the evidence, compare the candidate list, final ranking and passages before and after truncation for that request. If the evidence is complete, check generation and citations.
+If the answer omits the duration, check that request’s final input for both the duration and the conditions that apply to it. If only section IDs remain, you can’t tell which sentences reached the model. Leave the cause open. If the text omits the evidence, compare the candidate list, final ranking and passages before and after truncation for that request. If the evidence is complete, check generation and citations.
 
 </aside>
 
