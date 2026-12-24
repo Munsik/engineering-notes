@@ -1743,3 +1743,8 @@ id	url	resolved	response_sha256	extracted_characters
 1742	https://www.elastic.co/docs/reference/fleet/fleet-server		064119ec91c3df28f727b73da1561dbeab71583f1d943ed4dfe1a91c695d9dc6	4175
 1743	https://github.com/Munsik/engineering-notes/tree/e67fbe457b3685ec73444ee441538ada60b309d6/labs/editorial-103/identity-and-receipts	e67fbe457b3685ec73444ee441538ada60b309d6:labs/editorial-103/identity-and-receipts	aadaa6b2a3219071c6eb9d42123658fa72b08c7f200c26ca1665bfda87e26868	184
 1744	https://www.elastic.co/docs/release-notes/observability		78028e9b36906ec5b50d270c5ce6a06aa9820a4d8d288d091d117458600b26ad	103813
+1745	https://github.com/Munsik/engineering-notes/tree/5e814413bea8e9a95dfbc5060e506b846d96b1c6/labs/editorial-103/page-and-position	5e814413bea8e9a95dfbc5060e506b846d96b1c6:labs/editorial-103/page-and-position	70ce09d7fddf3b8eee9a03792cb694202b7a368c9deaa05af72add05f5e034e2	170
+1746	https://github.com/Munsik/engineering-notes/blob/main/labs/search/korean-analysis/results/exp_h.json	bc6c19e99787c8f165ff378e2734b13836afa63e:labs/search/korean-analysis/results/exp_h.json	aace36a68ef6f9944c3a65354e471f4d036b83deaca31411aa8c037e700716b7	259
+1747	https://www.elastic.co/docs/deploy-manage/plugins-and-custom-configuration-files		aa8f472239e9abccc0a371622cce8df58df8d538fc071d64d2fd31a6248f0dab	4040
+1748	https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-plugins		fb8ca2aadd37fc2f1a00ce7228813115d68aad036bfb429dbc2d84e5df27971d	1245
+1749	https://www.elastic.co/docs/api/elasticsearch-serverless/operation/operation-indices-create		b353304e498fd68cad53226ff827c54d80069da591f9a8a8b70ca67bf9c3a504	213427

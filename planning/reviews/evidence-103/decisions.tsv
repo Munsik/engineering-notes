@@ -533,3 +533,5 @@ change/08-major-upgrade.md	C06	E	batch89-review.md · 변경 08 · 8.19 시스�
 data/07-time-series.md	C06	E	batch89-review.md · 데이터 설계 07 · TSDS 지원 프로젝트, 실패 저장소와 과거 쓰기, Downsample API와 last_value의 단계, ILM과 디스크 분석 제약을 대조했다. 9.6.0 설정 이름의 불일치는 C43에 남겼다.
 detection/01-trustworthy-alerting.md	C06	E	batch90-review.md · 탐지 01 · Universal Alerting 단계, Custom threshold의 9.2.8 및 그룹별 패치, 유지 관리 기간과 Index·Webhook의 배포별 자격을 대조했다.
 ingest/03-no-gap-ingest.md	C06	E	batch90-review.md · 수집 03 · 자체 관리형과 Hosted의 정책별·통합별 출력과 업그레이드 등급, Serverless 경로, 9.5 작은 파일과 베타 take_over의 범위를 확인했다.
+ml/anomaly-detection/11-many-jobs.md	C06	E	batch91-review.md · 이상 탐지 11 · 자체 관리형·Hosted의 노드별 설정과 운영자 제한, Classic Alerting 및 9.2.8·9.3.0 전환 예외를 확인했다.
+search/04-korean-analysis.md	C06	E	batch91-review.md · 검색 04 · Nori 배포별 설치와 사전 제한, ES|QL 기본 검색 기능과 _disk_usage 실험 단계를 확인했다.
