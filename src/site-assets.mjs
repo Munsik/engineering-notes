@@ -482,7 +482,7 @@ const items = [
     kind: 'games',
     path: 'https://munsik.github.io/signal-harbor/',
     articles: ['elastic'],
-    title: koEn('Signal Harbor', 'Signal Harbor'),
+    title: koEn('Signal Harbor: 구조선으로 배우는 Elastic Stack', 'Signal Harbor: learn the Elastic Stack by rescue boat'),
     description: koEn(
       '구조선을 몰며 Elastic Stack을 배웁니다. 무전으로 오는 문제에 답하고, 섬에서는 로그가 대시보드까지 가는 과정을 직접 연결합니다. Elastic을 처음 접한다면 여기서 시작하세요.',
       'Learn the Elastic Stack at the helm of a rescue boat. Answer questions over the radio, then follow a log from file to dashboard on each island. Start here if Elastic is new to you.',

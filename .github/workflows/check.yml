@@ -35,7 +35,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --quiet "$BASE_SHA" HEAD -- scripts/check-hub.cjs src/site-assets.mjs src/content/docs/{en/,}{experiments,tools,workshops}.mdx labs/security-detection public/labs/security-detection src/content/docs/{en/,}{index.mdx,security,security-detection} src/{components,lib,styles,site-areas.mjs,route-middleware.ts}; then
+          if git diff --quiet "$BASE_SHA" HEAD -- scripts/check-hub.cjs src/site-assets.mjs src/content/docs/{en/,}{experiments,games,tools,workshops}.mdx labs/security-detection public/labs/security-detection src/content/docs/{en/,}{index.mdx,security,security-detection} src/{components,lib,styles,site-areas.mjs,route-middleware.ts}; then
             exit 0
           fi
           node labs/security-detection/test.mjs
