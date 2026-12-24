@@ -1,7 +1,7 @@
 ---
 title: "Detector choices in 12 built-in Kibana anomaly detection scenarios"
 description: "Compare 12 Kibana anomaly detection configurations. Match source averages to final records before adopting a rule that can hide 16% iowait."
-translatedFrom: a2e4d7e1f1cb9b3fa26db6d56634d49d946c191f
+translatedFrom: aaf1a602cdad6f14d05534ac6107ed60d5eb5cff
 sidebar:
   label: 07. 12 practical scenarios
   order: 7
@@ -326,11 +326,13 @@ Each cell lists the baseline for 06, the exception for 06, regional peers for 08
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If the on-call team investigates iowait as low as 16%, hold off on the built-in rule that excludes values below 25%.**
+**Before lowering the score threshold for a missed incident, check how the detector groups data. If one host stops while total traffic holds steady, check for per-host grouping.**
 
-First match the source average, exception and final records for the same host and hour. A single host can stop while total traffic holds steady, so check whether the detector groups records by host. In the synthetic test, `app0` scored 88.24 at 16% and had no record with the rule. Lowering a score threshold cannot recover that record. Defer the decision if the input or completion of analysis is uncertain.
+If the on-call team investigates per-host iowait averages as low as 16%, hold off on the built-in rule excluding values below 25%. Defer the decision until ingestion and analysis are complete. Compare the source average against the exception for that host and bucket. Log the host, time and final records with and without the rule.
 
-Reconsider the rule only if the team excludes values below 25% from review and every required incident still appears in a comparison using production bucket lengths. Log the host, time and records with and without the rule. In the [lab in article 08](../08-hands-on-lab/), compare results by detector when combining web log jobs.
+In both synthetic runs, `app0` averaged 16% over one hour. It scored 88.24 without the rule and had no record with it. Lowering the review threshold below 25 points cannot recover a record the rule suppressed. Neither run measured notification delivery time.
+
+Reconsider the rule only if values below 25% fall outside review and a retest using the production bucket span preserves every required incident. In the [lab in article 08](../08-hands-on-lab/), compare results by detector when combining web log jobs.
 
 </aside>
 

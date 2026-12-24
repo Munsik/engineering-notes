@@ -1,7 +1,7 @@
 ---
 title: "Choosing between Query DSL, ES|QL, KQL and other Elastic query languages"
 description: "Choose a language the target API or UI supports. Compare matching IDs over the same time window to catch differences between word searches and whole-value comparisons."
-translatedFrom: 3af3a2c2f879c2282555d7fb591ab48f7d7e2ae5
+translatedFrom: aaf1a602cdad6f14d05534ac6107ed60d5eb5cff
 sidebar:
   label: 01. Choosing a query language
   order: 1
@@ -285,11 +285,11 @@ On two documents with a `keyword` field, Query DSL with an explicit match requir
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Defer the switch if you’ve checked only the counts.**
+**Matching counts don’t prove that two queries use the same conditions. If even one target ID differs, the results differ. Hold off on the switch.**
 
-As the search owner, use the source logs to list the IDs to investigate and the number of actions each requires. Suppose both a and b have red tags but both searches return only a. The counts and IDs match, yet both searches missed b. Expanding the tags brought b into the ES|QL results.
+Both queries can miss the same document. Start with the source logs and list each target and how many actions it requires. For one investigation per document in a single cluster with default routing, compare `_index` and `_id` together. A query can miss today’s payment error `(logs-24, b)` and return yesterday’s order error `(logs-23, b)` instead. Both IDs read `b`.
 
-Hold the indices and time range fixed and compare each full result with the expected list. If each document calls for one action, prevent repeated rows for the same ID from triggering extra actions. Defer the switch if you can’t check for missing, unexpected or duplicate actions. Treat the queries as equivalent for this task only if both produce the expected targets and action counts. If only the old query missed b, review the change separately as a fix for that omission.
+Keep the indices and time range fixed. Compare each full result with the source list. If a response is incomplete, rerun the query. Treat the queries as equivalent for this task only if both match the expected targets and action counts. If only the old query fails, review the change separately as a fix.
 
 </aside>
 
