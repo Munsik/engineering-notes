@@ -1,0 +1,13 @@
+url	sha256	section	scope
+https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-reference	e604f128c1bb0048bd14131c017ae3f2ac6f5a0134af980b19de38b306389322	Pre-filtering for dense vector queries	상위 bool 조건과 직접 knn 예외
+https://www.elastic.co/docs/explore-analyze/elastic-inference/inference-api	5394b76175f01e1a0f7afbbb15d3d4015762bea88564447211b6760f03a15ab1	Configuring chunking / recursive	문서 경계를 구분자로 사용
+https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-setup-configuration	cc9ca1772f08aff961a612689ae31335305ce6c8b5c419a5a52bdeca0a2b3feb	Default inference endpoints	생성 버전별 기본 endpoint 확인
+https://www.elastic.co/docs/solutions/search/hybrid-semantic-text	ade5e20f0319dcf457c8859d5d24417515545c6f7a8e3be42c186357ccf2a1ca	RRF retriever	두 검색을 한 요청으로 결합
+https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/linear-retriever	fadb90a92786b2ece290a8948e6f4bb7f4367f1f1c0ccf164ddcee584527dc46	Normalizers	minmax와 l2_norm
+https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/rrf-retriever	19062828f9e3056a6ea936c7df827b14b84afa95a43a5370f6042c11a20c78da	rank_window_size	후보 창 기본 10 표기
+https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/text-similarity-reranker-retriever	c5d500ca3746125364c5127549ff9e6a9ce49c94aeac92315d55adb1f02e8122	rank_window_size	재정렬 대상 상한
+https://www.elastic.co/docs/explore-analyze/machine-learning/nlp/ml-nlp-jina	9b1e649ca8c31e460f1dac1be60f72732ef73f1597ea613cce7652ab626eb2c3	Jina models	모델별 입력과 차원 구분
+https://www.elastic.co/docs/explore-analyze/elastic-inference/eis	5d01e0a98d6fc1aca4eafd23571cd86fd720ae8fe4709a36fa086cde2fd0673d	Cloud Connect	자체 구축의 연결 경로
+https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-region-and-hosting	6212a1dc29bcf79d75099cdb87b83dc1dd1f4a4a0eb12ded8d8084c496a79806	Available regions	도쿄 지원과 개별 요청 위치 구분
+https://www.elastic.co/docs/explore-analyze/elastic-inference/eis-rate-limits	9748e11f1224aa0b490d3fe6252bfe2c3d9edf1f52b2caf7b3d109e28a7f4aa0	Rate limits	초과 응답 429
+https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-rank-eval	48a18e30ec55786b9b71ca1bceb76e4f4b8f436fd283424a079f2f3abfb087bd	Ranking evaluation	질의별 수동 관련도와 순위 대조

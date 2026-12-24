@@ -404,3 +404,7 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 ### 2026-12-24 후속 점검
 
 이상 탐지 08 · 05에서 정한 예외 범위를 실습하는 운영자가 09의 업무 판단 전에 확인한다. 첫 열 건과 50점 이상만으로 결과 누락을 알 수 있는가? 두 방법의 건수가 같으면 남은 시각도 같은가? [확정 레코드 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)의 점수 하한과 페이지, 9.6.0 합성 원본 두 회분에서 기준 대비 빠진 시각과 새 시각을 대조했다. 구간과 탐지기, 대상별 차이표를 남긴다. 확인 필요 · 실제 Web logs의 전수 예외 비교, 과거 예측 요청별 원본, 여러 페이지의 안정적인 회수, 업무상 미탐과 통지 전달. 첨부한 합성 사례는 그 근거로 쓰지 않는다. [근거와 반례](../reviews/evidence-103/batch79-review.md)
+
+### 2026-12-24 후속 점검
+
+이상 탐지 09 · 08에서 확정 레코드를 모은 당직자가 10의 운영 검토에 넘길 분모를 정한다. 실패 한 행은 요청 한 건인가? 건수가 그대로여도 20%를 넘는가? [버킷 건수](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-doc-count-field)와 실패 필드 값의 개수, A2 식과 단일 버킷 합성 실험을 대조했다. 확인 필요 · 실제 수집 전 원장과 요약 건수의 일치, unknown·누락의 업무 의미, 전체 작업 13개의 연동, 실제 승인과 재시작·복구 결과 및 배포별 세부 지원 범위. [근거와 반례](../reviews/evidence-103/batch80-review.md)

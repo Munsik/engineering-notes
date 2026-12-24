@@ -535,3 +535,7 @@ source_id	page_sha256	badges	placement_in_article
 1689	ca1ffcc9493581682857c9c5e9f8c39940c98ef757ab973b17d6fdcbb1ee81f6	5	Serverless ga @1 | Stack ga @2 | Stack preview 9.5+ @3 | Stack preview 9.6+ @4 | Stack ga 9.6+ @5
 1690	424cca3e31f59cd0ed262b4182d65b23bed800d5893d54888813e655335e17e3	2	Serverless ga @1 | Stack ga @2
 1693	3a3d6e0e861a9aa0037ac6c0177f091a532d173b13a01cee7401e15aba415867	1	Stack ga @1
+1703	49d363290ed4af37ec3144daa3d02a89f1b8606c43cd62424ac9d4b9359fa981	2	Serverless ga @1 | Stack ga @2
+1704	55eb3d367f9eabf04ca0898685fc980a62b1915fc260c8d97b9889cabf49a4a1	2	Serverless ga @1 | Stack ga @2
+1706	fadb959ffad5f18f874e499a62a7fa7a6412619757d98bfa37a87e9905f78c83	2	Serverless ga @1 | Stack ga 9.0+ @2
+1707	1167dfb6daeea69031314677448b972aa64bc3fd6f0c932f9c0d19d024cebb05	24	Serverless ga @1,7 | Stack ga @2 | Stack ga 9.0-9.3 @3,5 | Stack ga 9.4+ @4,6,18,19,22 | Stack ga 9.2+ @8,14,15 | Stack ga 9.6+ @9,12 | Stack ga 9.1+ @10,11 | Stack ga 9.2-9.5 @13 | Stack preview 9.4+ @16,20,24 | Serverless preview @17,21,23

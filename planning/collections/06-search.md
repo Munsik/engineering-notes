@@ -139,7 +139,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 - [x] rate limit(조직, 모델별): Jina v5 small과 nano는 검색 분당 60,000 요청과 6,000,000 token, 색인 분당 30,000 요청과 30,000,000 token. v3는 검색과 색인 모두 분당 6,000 요청. reranker v2, v3, v3.5는 분당 600 요청과 6,000,000 token. 넘으면 429 (2026-11-30, rate limit 문서)
 - [x] Jina v5 text small 상태가 문서마다 다름: EIS 페이지는 Stack preview 9.4, 모델 목록 CSV는 GA 9.3. lab(ECH 9.5.5)의 endpoint metadata는 `status: ga`. 쓸 때 다시 확인하고 기준 블록에 적음
 - [x] text small endpoint에서 `dimensions: 256`으로 endpoint를 만들면 256차원 vector가 나옴. 기본 endpoint는 1024차원, `cosine`, 처리 region `ap-northeast-1`, chunking `sentence` 250/1 (2026-11-30, lab ECH 9.5.5 실행)
-- [x] `semantic_text` dense 질의의 pre-filter: Stack GA 9.3 (2026-11-30)
+- [x] `semantic_text` dense 질의의 자동 pre-filter는 Stack GA 9.3이다. match를 감싼 bool의 term은 적용되지만 nested는 제외한다. 직접 knn은 knn.filter를 지정한다. (2026-12-24)
 - [x] `linear` retriever의 GA 버전과 normalizer 종류
 - [x] ES|QL `FORK`, `FUSE`의 상태(`RERANK`는 다루지 않음)
 - 다루지 않음: `rank_eval`에서 retriever 사용 가능 여부(비교는 스크립트로 함)
@@ -503,3 +503,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 ### 2026-12-24 후속 점검
 
 6-7 · 검색 담당자가 06에서 얻은 절을 모델에 넘길 때, 첫 페이지에 예외가 없으면 문서에도 없는가? 절 ID가 남으면 조건도 전달됐는가? [기본 검색 크기](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results)와 자체 구축 9.6.0의 반환 절, 별도 문자열 절단 결과를 대조했다. 요청별 판본과 권한, 반환 절과 최종 입력의 필수 문장 대조표를 남긴다. 12의 순위 평가는 이 표를 대신할 수 없다. 확인 필요 · Hosted 9.5.5 당시 전체 입력과 답, 실제 권한 변경과 생성 오류의 관계, 환경별 토큰 비용과 반복 변동. [근거와 반례](../reviews/evidence-103/batch79-review.md)
+
+### 2026-12-24 후속 점검
+
+검색 06 · 05에서 동의어로 후보를 늘린 검색 담당자가 07의 문맥 조립 전에 필요한 절의 순위를 확인한다. 어느 단계에서 필터가 적용됐는가? 결합 창을 바꾸면 어느 질의가 손해를 보는가? [필터 적용 예외](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-reference)와 RRF 창, Nori 가중치 실험의 개별 순위를 대조했다. 확인 필요 · 과거 EIS 질의별 전 순위와 소요 시간, 재정렬 전후 각 단계의 기여, 모델별 최신 처리 지역·요율·보관 조건과 계약, 모든 모델의 단계 표시 차이. 앞선 날짜의 모델 수치·처리 지역은 당시 기록으로만 본다. [근거와 반례](../reviews/evidence-103/batch80-review.md)
