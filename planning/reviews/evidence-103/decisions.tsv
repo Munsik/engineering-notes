@@ -531,3 +531,5 @@ data/03-storage-footprint.md	C06	E	batch88-review.md · 데이터 설계 03 · l
 ingest/06-flow-dashboard.md	C06	E	batch88-review.md · 수집 06 · Agent와 Logstash 패키지, Stack의 내장 알림·failure store·TS·INCREASE·Dashboards API 출시 상태, Data Set Quality 베타와 Serverless Streams Map 미리보기를 대조했다.
 change/08-major-upgrade.md	C06	E	batch89-review.md · 변경 08 · 8.19 시스템 이전 조회·시작은 정식 지원, 준비 상태와 백킹 인덱스 재색인은 미리 보기다. 9.1 이후 화면 제공, 배포별 업그레이드, 복구 기능·원격 작업과 구독 범위를 대조했다.
 data/07-time-series.md	C06	E	batch89-review.md · 데이터 설계 07 · TSDS 지원 프로젝트, 실패 저장소와 과거 쓰기, Downsample API와 last_value의 단계, ILM과 디스크 분석 제약을 대조했다. 9.6.0 설정 이름의 불일치는 C43에 남겼다.
+detection/01-trustworthy-alerting.md	C06	E	batch90-review.md · 탐지 01 · Universal Alerting 단계, Custom threshold의 9.2.8 및 그룹별 패치, 유지 관리 기간과 Index·Webhook의 배포별 자격을 대조했다.
+ingest/03-no-gap-ingest.md	C06	E	batch90-review.md · 수집 03 · 자체 관리형과 Hosted의 정책별·통합별 출력과 업그레이드 등급, Serverless 경로, 9.5 작은 파일과 베타 take_over의 범위를 확인했다.

@@ -430,3 +430,7 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 ### 이상 탐지 04 · 2026-12-24 개정 기록
 
 03에서 작업 규모를 정한 뒤 당직자가 어제 경보를 다시 분류해도 되는지 판단한다. 최초와 현재 점수가 다르면 어느 쪽을 쓸까? 규칙이 그 대상을 포함했는가? [개별 결과](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)와 [규칙](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)을 구별하고 실행 시각과 적용 대상을 남긴다. 05의 예외 조정 전에 원인과 영향부터 확인한다. [두 회차의 재계산](../reviews/evidence-103/batch84-review.md)으로 통지 도착은 판단할 수 없다.
+
+### 2026-12-25 · 01 수신 경로 확인
+
+수집 이후 검색 가능 시각과 실제 평가 시각을 대조한다. 당직자는 사건별 필수 경로와 마지막 수신 증빙을 적어 다음 조사 담당자를 정한다. 02의 룰 이전과 03의 억제 정책으로 넘어가기 전에 [메일만 두 건인 사례](../reviews/evidence-103/batch90-review.md)를 확인한다.
