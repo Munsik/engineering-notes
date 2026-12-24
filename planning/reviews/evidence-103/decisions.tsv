@@ -506,3 +506,5 @@ ml/anomaly-detection/06-operations.md	C08	E	batch74-review.md · 이상 탐지 0
 search/01-query-languages.md	C08	E	batch74-review.md · 검색 01 · 인덱스가 다르면 ID가 같아도 조사할 문서가 바뀔 수 있다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
 ml/anomaly-detection/03-memory-and-scale.md	C08	E	batch75-review.md · 이상 탐지 03 · 호스트 교체와 표본 공백을 구분하고 상한 변경 후 기존 작업 설정을 조회한다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
 search/10-rag-evaluation.md	C08	E	batch75-review.md · 검색 10 · 같은 문항의 근거 원문과 채점 지시를 고정하고 구성별 최신 점수를 따로 조회한다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
+ml/anomaly-detection/07-scenarios.md	C08	E	batch76-review.md · 이상 탐지 07 · 같은 시간 평균이라도 10분별 예외 범위가 달랐다. 급증 원인과 점수 단정을 철회했다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
+search/06-retrieval-layer.md	C08	E	batch76-review.md · 검색 06 · 반환 수 2에서 RRF 창 2와 생략을 비교하고 후보 공급과 결합 창을 구별했다. 해당 컬렉션에서 확인한 사실과 확인 필요 범위를 구분했다.
