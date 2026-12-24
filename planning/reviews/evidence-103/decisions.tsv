@@ -544,3 +544,5 @@ ingest/01-choose-collector.md	C06	E	batch95-review.md · 수집 01 · 내장 Col
 search/01-query-languages.md	C06	E	batch95-review.md · 검색 01 · KQL 두 실행 위치와 Agent Builder 도구, Workflows 단계 버전, SQL API와 드라이버의 배포별 구독 차이를 확인했다.
 ingest/08-fleet-at-scale.md	C06	E	batch96-review.md · 수집 08 · 자동 업그레이드, 내장 경보, 롤백, 정책 재할당과 태그의 Stack 정식 출시 시점 및 직접 관리와 Serverless·호스팅 정책 차이를 확인했다.
 ml/anomaly-detection/03-memory-and-scale.md	C06	E	batch96-review.md · 이상 탐지 03 · Stack 이상 탐지 및 추정·생성·열기·통계·수정 API의 정식 지원, 자체 구축과 Hosted 설정의 범위 및 노드 배정 제약을 재확인했다.
+ml/anomaly-detection/06-operations.md	C06	E	batch97-review.md · 이상 탐지 06 · 확정 버킷 조회와 직접 입력 중단 예고, 경보 필터와 지연 조건, 규칙 유형과 배포별 ML 지원을 대조했다.
+search/07-context-assembly.md	C06	E	batch97-review.md · 검색 07 · Agent Builder와 추적, diversify, Context Engine의 기능 단계와 응답 필드, DLS·검색기·추론의 구독 차이를 대조했다.

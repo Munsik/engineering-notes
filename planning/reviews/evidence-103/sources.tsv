@@ -1766,3 +1766,8 @@ id	url	resolved	response_sha256	extracted_characters
 1765	https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/operators		a573135429478280a2305ea969f148277fe0b768e5f5ec11ad0aa6402f5d8e4c	18553
 1766	https://www.elastic.co/docs/release-notes/fleet-server		b77a4b053720e5c850ccd4a9cd0d08a70b0a44dd8af00304b563375b03060955	19231
 1767	https://github.com/Munsik/engineering-notes/tree/582aa64c1163a9871eed52af7c76461bee4e7560/labs/editorial-103/collector-and-cardinality	582aa64c1163a9871eed52af7c76461bee4e7560:labs/editorial-103/collector-and-cardinality	ae97c3f7cb53c2c7d376316a800fdf5215fe85b58245aa4b68d077824507009a	154
+1768	https://www.elastic.co/docs/get-started/versioning-availability		0b24d6c2e420f81b495a73bfcdcc3cd19bb4af38dcd3a754ecc9c0a4b3773ecd	8250
+1769	https://www.elastic.co/docs/solutions/observability/observability-serverless-feature-tiers		9493884b498da2030321cef9496f89c6e650d8b58488805689b6bb112a382f19	2866
+1770	https://www.elastic.co/docs/solutions/security/security-serverless-feature-tiers		c2c4810771dfc9e3c9a3114b508767215cb98d403a318a4a7390c3014e27d88c	3923
+1771	https://github.com/Munsik/engineering-notes/tree/ee45ee6eb223811174e7309b184627f8afebb492/labs/editorial-103/bucket-and-source	ee45ee6eb223811174e7309b184627f8afebb492:labs/editorial-103/bucket-and-source	98bae999fd095ae137b02155f41af9ea3180c632c98fcf28846471f58e7992ce	146
+1772	https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrieve-selected-fields		68712c2d811eb701e3712f952192d670fae36ce39666c5a40b3880afeeefaf1b	18482
