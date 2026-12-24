@@ -1,7 +1,7 @@
 ---
 title: "Elasticsearch bool queries and minimum_should_match defaults"
 description: "Use filter for conditions that need no score. When a bool query has must or filter, should defaults to zero required matches. Set minimum_should_match when needed."
-translatedFrom: 0e32e4a77a433c569ee4620153a9a894bf657059
+translatedFrom: 6fe878eb56f899152b86a19dfa71869949e2b8a7
 sidebar:
   label: 02. Query DSL
   order: 2
@@ -14,7 +14,7 @@ The current entry count is `cache_size`. We previously confused it with cumulati
 :::
 
 :::note[Scope]
-- We checked the Elasticsearch 9.x documentation for `bool` and caching on December 22, 2026. Local measurements on 9.5.7 used the [Basic license](https://www.elastic.co/subscriptions). We label Elastic Cloud Hosted (ECH) results separately. We did not test Serverless.
+- The subscription tables we checked on December 25, 2026, list Query DSL starting with Basic for [self-managed deployments](https://www.elastic.co/subscriptions) and Standard for [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud). We ran experiments A through G locally on 9.5.7 Basic and I and J on Elastic Cloud Hosted (ECH) 9.5.5. The ID comparisons on 9.6.0 identify which runs used Basic or Trial. We did not test Serverless.
 - We ran experiments A through G on a local single-node Elasticsearch 9.5.7 (1 vCPU, 1GB JVM heap, security off). A through D and G used 1 million synthetic logs (`lab-logs`, one primary, one segment after force merge). E used 1 million numeric IDs. F used 300,000 logs from the same generator. On a single node, cache statistics and result counts mean more than absolute times. Test code and results are in [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl).
 - Expensive query types (large terms aggregations, deep pagination, leading wildcards, scripts) and protection settings are covered in [Operations 06](../../operations/06-expensive-queries/).
 - Run the [Dev Tools examples](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/console/02-query-dsl.console) in a dedicated lab. The first search adds a time filter, so its count can differ from the all-time counts below.
@@ -121,6 +121,14 @@ GET lab-logs/_search
 }
 ```
 
+### Two values in one clause
+
+You need requests that passed at least two of three checks, x, y, and z. The `passed` field is a `keyword` array. Request a passed x, b passed x and y, c passed all three, and d has no such field. Keep the environment filter and `minimum_should_match: 2`. Will b still qualify if you combine x and y in [one `terms` clause](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-terms-query)?
+
+In [two runs on self-managed 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/14c5a442af25f8572ab140f865be5282ad7e9b09/labs/editorial-103/scope-and-clauses), three separate `term` clauses under `should` kept b and c. Grouping x and y and leaving z in its own clause kept only c. Request b matched two values but just one clause. Switching back to three clauses restored both b and c. Keep the clauses separate when each check should count on its own.
+
+[Key takeaway](#key-takeaway)
+
 ### Rules I follow
 
 - For required conditions, use `must` when the match contributes to ranking and `filter` when it only determines eligibility.
@@ -163,12 +171,12 @@ If `boost_error` is absent from a hit’s `matched_queries`, the hit gets no boo
 | `term`, `terms` | `keyword`, numbers, `date`, `ip` | Exact values | On `text`, the input must match an indexed token without analysis |
 | `range` | Numbers, `date`, `ip` | Ranges | `now` in a date range makes caching hard (below) |
 | [`exists`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-exists-query) | Various types | Check for an indexed value | With default mapping, `null` and empty arrays do not match |
-| `match` | `text` | Word search. `operator`, `minimum_should_match`, `fuzziness` | On `keyword` it behaves like `term` |
+| `match` | `text` | Word search. `operator`, `minimum_should_match`, `fuzziness` | Use `term` for exact values on a default `keyword` mapping |
 | `match_phrase` | `text` | Phrases in order | Slow on `match_only_text` because it reads `_source` |
 | `multi_match` | Several `text` fields | Search across fields | Compare matches and timings before and after using `copy_to` |
 | `query_string` | Several fields | Lucene syntax | Consider `simple_query_string` to tolerate invalid syntax |
 | `prefix`, `wildcard`, `regexp`, `fuzzy` | `keyword`, `text` | Prefixes, patterns, edit distance | Check term expansion and execution cost |
-| [`kql`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query) | Several fields | KQL expression | Pass a string in `query` |
+| [`kql`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query) | Several fields | KQL expression | Generally available in Elastic Stack 9.1 and later. Pass a string in `query` |
 
 ## Where the mapping changes search
 
@@ -346,7 +354,7 @@ Elasticsearch has two search caches.
 
 [Experiment G](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_g.json) used `size: 0` and compared a relative range intended to cover the dataset (`now-4h/m` through `now/m`) with the absolute timestamps of the first and last documents. Both recorded 19 request cache hits in 20 requests in each round. We lack the request timestamps and aggregation results, so we cannot tell whether both ranges covered the same documents or which clauses Elasticsearch rewrote.
 
-For repeated aggregations over a fixed interval, adjust the example dates to match your data and keep the request body identical. Clear caches only on the lab index.
+For repeated aggregations over a fixed interval, adjust the example dates to match your data and keep the request body identical. With security enabled, [clearing caches](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-clear-cache) requires the `manage` index privilege and [reading statistics](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-stats) requires `monitor`. Clear caches only on the lab index. The `primaries` counters below omit searches served by replicas. To include them, change both occurrences of `primaries` to `total`.
 
 ```console
 # Clear the cache before measuring
@@ -402,10 +410,10 @@ The response has no `hits.total` at all. Check first that the screen does not us
 
 ## How to check
 
-- The [Profile API](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-profile) shows time per query and aggregation phase. Profiling itself is costly, so use it for relative comparisons rather than absolute times.
+- The [Profile API](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-profile) shows time per query and aggregation phase. It excludes network latency, queue time and the time the coordinating node spends merging shard responses. Profiling adds overhead, so measure user wait time separately at the client with profiling off.
 - Search Profiler in Kibana Dev Tools shows the same result as a chart.
 - Compare changes in `hit_count` and `miss_count` for both caches. For the query cache, distinguish `cache_count` from `cache_size`.
-- Use `_validate/query?explain` to check validity and inspect the query explanation.
+- [`_validate/query?explain`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-validate-query) checks the query on one random shard per index by default without running the search. Add `all_shards=true` to check every shard. Even if you get `valid: true`, run the search to see which documents qualify.
 
 ```console
 GET lab-logs/_validate/query?explain
@@ -454,7 +462,7 @@ In a separate test with two synthetic documents, a `should` clause for team A re
 
 **To show only suspected payment failures, put ERROR and 503 in separate `should` clauses in the same `bool` as the payment filter and set `minimum_should_match: 1`.**
 
-With only `should` clauses, at least one must match. Adding a `filter` to that `bool` changes the default minimum from 1 to 0. A document can now qualify even if it matches neither term. Have the search engineer check IDs against a fixed set of payment logs. Keep ERROR 200 and INFO 503 and exclude INFO 200. Hold the change if any of these checks fail.
+The minimum defaults to 1 only when the same `bool` has at least one `should` clause and no `must` or `filter` clauses. Adding the payment filter changes the default to 0, so an INFO 200 log can qualify even though it matches neither condition. Have the search engineer check IDs against a fixed set of payment logs. Keep ERROR 200 and INFO 503 and exclude INFO 200. Hold the change if any of these checks fail.
 
 In our three-document test, filtering for production kept the count at two. Team B’s production document `c` replaced team A’s development document `b`. If the view should include only team A’s production documents, set `minimum_should_match: 1` and check that the response contains only ID `a`. If the view covers all teams and team A just gets a score boost, leave the minimum at 0 so `c` stays in the results.
 
