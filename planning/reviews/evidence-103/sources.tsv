@@ -1723,3 +1723,5 @@ id	url	resolved	response_sha256	extracted_characters
 1722	https://github.com/Munsik/engineering-notes/tree/1529192e3647b7408def5ec0ba0f0e2ff0a3f4d6/labs/editorial-103/routing-and-identity	1529192e3647b7408def5ec0ba0f0e2ff0a3f4d6:labs/editorial-103/routing-and-identity	552cb054642631ba162207260880411a64f69de61fcc1a4a28e687d7c33e9e26	139
 1723	https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-shards-capacity-issues		e14b70985aaefa9df6cac7a6a5c8478c15f2613f6fbbc0914be5059368c8a71c	5478
 1724	https://www.elastic.co/docs/manage-data/migrate/migrate-data-using-reindex-api		4aefd0467103251fff59c7e63f05731c041751aa4a7ad234532b6c5923d94567	5638
+1725	https://github.com/Munsik/engineering-notes/tree/76bf0651044f1a70f5ec3eb8587923a0d152445c/labs/editorial-103/sequence-and-subfields	76bf0651044f1a70f5ec3eb8587923a0d152445c:labs/editorial-103/sequence-and-subfields	780868a82e9b5fb0a544632ba29e6550bccc18257b137de90b48d32062684dac	130
+1726	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/doc-values		c382f3b80045c2316e487869d1531452f6e8db203cdb5c7d2da2ce8de0ad3ab8	13442
