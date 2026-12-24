@@ -1,7 +1,7 @@
 ---
 title: "Rolling out policies and upgrades to large Elastic Agent fleets"
 description: "After a Fleet policy or version change, match each canary’s sent sequence numbers to the collecting agent ID before expanding the rollout."
-translatedFrom: 96d0b0240f91711b342c8bedcde1108bf5c9d663
+translatedFrom: e2412cbc756b07107e6114429d8865b528346202
 sidebar:
   label: 08. Fleet at scale
   order: 8
@@ -10,7 +10,7 @@ sidebar:
 After a container replacement, Fleet lists the same host twice. Both entries are `online`, and you can find every new log entry in search. Before you roll out to the next group, check which agent collected those logs after the switch.
 
 :::note[Scope]
-- Fleet, Fleet Server and Elastic Agent 9.x, written mainly for self-managed Fleet Server. The official documentation was rechecked on December 23, 2026.
+- This guide covers Elastic Stack 9.6 with self-managed Fleet Server. We checked the documentation on December 25, 2026. The lab used Fleet Server and agents on 9.5.x.
 - Automatic upgrades by policy became generally available in Stack 9.1. The [self-managed](https://www.elastic.co/subscriptions) and [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) matrices list `Automatic agent binary upgrades` and reusable integration policies under Enterprise. Scheduled upgrades and per-policy output assignment are listed under Platinum and Enterprise for self-managed deployments and under Gold, Platinum and Enterprise for Hosted. Self-managed Platinum is for existing customers only. [Manual rollback](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) for Fleet-managed Agents reached GA in 9.3. Check eligibility and the local copy of the previous installation separately.
 
 [Policy polling test environment](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/field-validation)
@@ -45,6 +45,8 @@ A [self-managed Fleet instance](https://www.elastic.co/docs/reference/fleet/flee
 2. Check for [integration policies shared across agent policies](https://www.elastic.co/docs/reference/fleet/agent-policy) and shared outputs. Editing either can affect production. If you cannot isolate the setting, keep the test out of production. Check subscription coverage for per-policy outputs and reusable integration policies.
 3. Record the agent ID, policy ID, revision and version for each canary and each agent in the control group. If you reenroll a canary, record its old and new IDs together. Verify that the canary has the target policy and version and that the control remains unchanged.
 4. Write new logs after the switch. Once the writer stops, [compare sent and stored sequence numbers](../05-count-reconciliation/) and identify the collector for each event. If the send log is missing, pause the rollout and request it from the sender. If no new logs appear, use the [flow dashboard](../06-flow-dashboard/) to locate when input and output diverged.
+
+Check the [policy type](https://www.elastic.co/docs/reference/fleet/agent-policy). For a locked hosted policy, upgrade through the platform that manages the agent, such as Kubernetes or Elastic Cloud. If an integration requires a minimum agent version, Fleet may [reassign the agent to a version-specific policy](https://www.elastic.co/docs/reference/fleet/upgrade-elastic-agent) after the upgrade. Check the policy ID and revision you expect after reassignment.
 
 A binary auto-upgrade percentage does not limit the scope of ordinary policy edits.
 
@@ -105,6 +107,8 @@ We kept the state volume and passed a fresh enrollment token with `FLEET_ENROLL=
 
 [Look up each agent in Kibana](https://www.elastic.co/docs/api/kibana/v9/operation/operation-get-fleet-agents-agentid) with `GET /api/fleet/agents/{agentId}`. Record `id`, `policy_id`, `policy_revision`, `status` and `last_checkin` from `item`, and check the version in Fleet. A document’s [`agent.id`](https://www.elastic.co/docs/reference/ecs/ecs-agent) can identify a Beat. Send test logs from one agent at a time to verify which field in the stored documents matches the Fleet enrollment ID.
 
+[Include agent tags in events](https://www.elastic.co/docs/reference/fleet/agent-policy) became generally available in Stack 9.6. Enable it to find documents by canary tag. The setting is off by default. Self-managed deployments require both [Elastic Agent](https://www.elastic.co/docs/release-notes/elastic-agent) and [Fleet Server](https://www.elastic.co/docs/release-notes/fleet-server) 9.6 or later. On Serverless, Elastic manages Fleet Server, so check that the agent runs 9.6 or later. If both enrollments share a tag, the tag alone cannot tell you which one collected an event.
+
 For this synthetic example, start a new run r after the switch. Write sequences 1 and 2 once each to file f on host h. Only the new enrollment, `new`, should collect this run. Count replays of older logs separately. The canary has the target policy, revision and version, and the control hasn’t changed. At the same cutoff, each sequence appears exactly once in search. The collector for sequence 1 is `new`.
 
 | Collector for sequence 2 | Confirmed under the new ID | Next group |
@@ -116,6 +120,8 @@ For this synthetic example, start a new run r after the switch. Write sequences 
 Filtering on `new` from the outset hides sequence 2 in both of the last two cases. Search by run, host and file first, then check the collector for each sequence. Resending sequence 2 could duplicate a stored event. After resolving the issue, verify collection in a fresh run. [Decide whether to proceed](#key-takeaway).
 
 [Synthetic collector examples and results](https://github.com/Munsik/engineering-notes/tree/7bba83b5bd66e134b9e69ea1db56a3d220d5fb2b/labs/editorial-103/collector-and-alert)
+
+In [two Elasticsearch 9.6.0 runs](https://github.com/Munsik/engineering-notes/tree/582aa64c1163a9871eed52af7c76461bee4e7560/labs/editorial-103/collector-and-cardinality), we indexed synthetic documents containing just the sequence numbers and enrollment IDs. For event 2, we changed the ID from new to old, removed it, then restored the new ID. Every search returned two events. The number matching the new enrollment was 2, 1, 1 and 2 in each run. No Agent collected these events.
 
 ### Image changes with the original enrollment
 
@@ -181,7 +187,7 @@ For built-in alerts on 9.2 and later, have an eligible subscription or trial lic
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Hold the next group until you can verify that the assigned canary collected the new logs after the switch.**
+**If all you’ve confirmed is policy delivery, pause the rollout.** For every sequence sent after the switch, verify which enrollment collected it.
 
 Both versions appeared `online` in the reenrollment trials. In the example, only the new enrollment should collect two events. If either carries the old ID, check input assignments even when both sequences are present. A missing ID leaves the collector unknown. In either case, avoid resending events already in storage.
 
