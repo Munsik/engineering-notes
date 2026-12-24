@@ -90,31 +90,36 @@ GET _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?filter_path=snapshots.state
 
 ### Upgrade Assistant와 deprecation
 
-- 8.19 Kibana의 Upgrade Assistant로 critical 문제를 모두 해결합니다. 호환되지 않는 index가 있으면 9.x 노드가 시작하지 않습니다. Upgrade Assistant는 Elasticsearch deprecation info API, Elasticsearch deprecation log, Kibana deprecations API 세 곳에서 문제를 모아 보여 주고, 외부 서비스에 의존하지 않아 폐쇄망에서도 씁니다([Upgrade Assistant](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade/upgrade-assistant)).
+최신 8.19 패치에서 [Upgrade Assistant](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade/upgrade-assistant)를 열어 critical 항목을 모두 해결하세요. 자체 관리형에서는 [Basic부터 제공](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)하며, 화면을 열려면 클러스터의 `manage` 권한이 필요합니다. Elasticsearch의 deprecation 정보와 로그, Kibana의 deprecation 정보를 로컬에서 수집하므로 폐쇄망에서도 쓸 수 있습니다.
+
+9.0에서는 자체 관리형, ECE, ECK, Hosted 모두 이 화면을 제공합니다. 9.1부터 Hosted에서는 제공하지 않고 자체 관리형, ECE, ECK에서는 기본으로 꺼져 있습니다. 자체 관리형, ECE, ECK에서 이 화면을 사용하려면 Kibana 설정에서 `xpack.upgrade_assistant.ui.enabled`를 `true`로 바꾸고 Kibana를 다시 시작하세요.
+
 - [7.x 이하에서 만든 index](https://www.elastic.co/docs/deploy-manage/upgrade/prepare-to-upgrade)를 찾아 용도별로 분류하세요. 쓰기가 필요하면 reindex하고, 과거 조회만 필요하면 읽기 전용 전환 가능 여부를 확인하세요. 삭제는 보관 의무와 복원 가능성을 확인한 뒤에만 검토합니다. transform 대상 index에는 별도 절차가 있습니다.
 - [과거 snapshot의 archive 조회](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions)에는 자체 관리형 [구독표 3쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)의 Enterprise가 필요합니다. 검색은 되더라도 `GET /orders/_doc/42`처럼 ID로 문서 한 건을 읽거나 취소 상태를 쓸 수 없습니다. 복구 후 이 작업이 필요하면 업그레이드 전에 reindex하고 같은 요청으로 검증하세요. reindex로 이름이 바뀌면 기존 이름을 참조하는 알림, transform과 코드를 점검하세요.
 - deprecation log에서 애플리케이션이 9.x에서 지원되지 않거나 다르게 동작하는 기능을 쓰는지 봅니다. 목표 버전까지의 모든 9.x release의 breaking changes를 확인합니다.
-- Kibana, ML, Security 같은 기능의 system index도 새 메이저에 맞게 옮겨야 합니다. Upgrade Assistant의 system index 단계가 `GET _migration/system_features`로 상태를 보고 `POST _migration/system_features`로 옮깁니다. Upgrade Assistant 화면이 멈춘 것처럼 보이면 이 API를 직접 호출해 어떤 기능이 `MIGRATION_NEEDED`, `IN_PROGRESS`, `ERROR`인지 확인합니다.
-- 7.x에서 만든 backing index가 있는 data stream은 Upgrade Assistant가 reindex data stream API(`POST _migration/reindex`)로 정리합니다. 이 API는 설정과 mapping을 그대로 복사해 새 버전 index로 바꾸는 용도라 mapping 변경에는 쓰지 않습니다([04](../04-data-definitions/#type을-바꿔야-할-때)).
+- 8.19의 Upgrade Assistant에서 이전이 필요한 시스템 인덱스를 확인하고 옮기세요. 화면이 멈춘 듯해도 상태를 확인하려고 POST를 보내지 마세요. [`GET /_migration/system_features`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-get-feature-upgrade-status)는 기능별 진행 상태를 조회합니다. [`POST /_migration/system_features`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-post-feature-upgrade)는 이전을 시작하며, 그동안 일부 기능이 일시적으로 중단될 수 있습니다.
+- 데이터 스트림의 오래된 백킹 인덱스를 옮길 때 8.19의 [`POST /_migration/reindex`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-indices-migrate-reindex)는 `upgrade` 모드만 지원합니다. 작업이 백그라운드에서 진행되므로 응답을 받은 뒤에도 완료 여부를 확인하세요. 매핑을 바꿔야 한다면 [04의 절차](../04-data-definitions/#type을-바꿔야-할-때)를 따르세요.
 - 이전 업그레이드에서 남은 archived setting이 있으면 지웁니다([Archived settings](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/archived-settings)).
 
-변경 요청서나 점검 스크립트에 남길 때는 화면 대신 같은 정보를 API로 받습니다.
+변경 요청서에 Elasticsearch 경고와 [Kibana 8.19의 준비 상태](https://www.elastic.co/docs/api/kibana/v8/operation/operation-get-upgrade-status)를 함께 남기려면 Kibana Dev Tools에서 두 응답을 저장하세요.
 
 ```console
 # Elasticsearch 쪽 deprecation. 항목마다 level이 critical이면 업그레이드 전에 해결
 GET _migration/deprecations
 
-# Kibana 쪽까지 합친 준비 상태. readyForUpgrade가 false면 details에 남은 문제 수가 나옴
+# HTTP 200이어도 readyForUpgrade가 false이면 남은 문제를 Upgrade Assistant에서 확인
 GET kbn:/api/upgrade_assistant/status
 ```
 
-`GET _migration/deprecations`의 응답은 `cluster_settings`, `node_settings`, `index_settings`, `data_streams`, `templates`, `ilm_policies`, `ml_settings`로 나뉩니다. 공식 문서는 이 API를 Upgrade Assistant가 쓰는 것으로 두고, 문제를 고칠 때는 Upgrade Assistant 화면을 쓰라고 권합니다([Get deprecation information](https://www.elastic.co/docs/api/elasticsearch/operation/operation-migration-deprecations)). API는 업그레이드 전후 상태를 기록으로 남기는 용도로 씁니다. 9.5.5의 점검 요약에는 두 요청의 개별 응답이 없습니다. 8.19에서 어떤 항목이 나올지는 해당 클러스터에서 확인하세요.
+[8.19의 `GET _migration/deprecations`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-deprecations)에서 `cluster_settings`, `node_settings`, `index_settings`, `data_streams`, `templates`, `ilm_policies`, `ml_settings`의 경고를 검토하세요. Hosted 9.5.5의 점검 요약에는 두 요청의 개별 응답이 없습니다. 해당 기록으로 8.19의 경고 내역이나 업그레이드 가능 여부를 판단할 수 없습니다.
 
 ### client
 
 8.x Elasticsearch client는 기본으로 REST API compatibility를 써서 9.x와 통신합니다. 업그레이드 기간에 쓰는 임시 호환 방식이고 같은 동작을 보장하지 않으므로, 업그레이드 뒤 client도 9.x로 올립니다.
 
 ### 함께 확인할 것
+
+8.x에서 Enterprise Search를 쓴다면 대체 경로에서 업무 조회를 검증할 때까지 전환을 보류하세요. [Elastic Stack 9.0.0부터 Enterprise Search를 제공하지 않습니다](https://www.elastic.co/docs/deploy-manage/upgrade).
 
 | 항목 | 기준 |
 | --- | --- |
@@ -145,6 +150,8 @@ GET kbn:/api/upgrade_assistant/status
 검증 환경에서 같은 경로로 업그레이드를 끝까지 해 봅니다. 단계별 소요 시간, 나온 경고, 해결 방법을 기록합니다. 이 기록이 운영 변경 계획서의 실행 단계와 예상 시간이 됩니다. 롤백 대안도 리허설에서 한 번 실행해 봐야 실제로 쓸 수 있습니다.
 
 ## 구성 요소 순서
+
+이 순서는 자체 관리형 환경에서 노드를 직접 교체할 때 적용합니다. [Elastic Cloud Serverless](https://www.elastic.co/docs/deploy-manage/upgrade)에서는 Elastic이 프로젝트 구성 요소를 업데이트합니다. 외부에서 직접 관리하는 수집기와 클라이언트는 담당자가 따로 업데이트하세요.
 
 ```mermaid
 flowchart TB
@@ -211,9 +218,9 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 
 | 배포 | 다른 점 |
 | --- | --- |
-| ECH | 콘솔이나 API에서 버전을 바꾸면 플랫폼이 노드를 순서대로 교체합니다. 업그레이드 전 snapshot은 `cloud-snapshot-policy` 외에 수동으로 하나 더 만들어 둡니다. Upgrade Assistant와 deprecation 확인은 똑같이 필요합니다 |
-| ECE | 플랫폼 자체(ECE)와 deployment의 업그레이드가 따로 있습니다. 목표 Stack 버전을 ECE가 지원하는지 먼저 확인합니다 |
-| ECK | manifest의 `version`을 바꾸면 operator가 rolling 방식으로 적용합니다. operator 버전이 목표 Stack 버전을 지원하는지 먼저 확인합니다 |
+| [ECH](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/upgrade-on-ech) | 콘솔에서 호스팅 구성 요소를 하나의 변경 계획으로 업그레이드합니다. 최근 성공한 스냅샷이 없으면 시작 전에 직접 만드세요. 메이저 업그레이드 전후에 플랫폼이 자동으로 생성을 시도합니다. 여러 가용 영역에 걸쳐 있어도 Kibana는 잠시 중단됩니다 |
+| [ECE](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/upgrade-on-ece) | ECE와 Docker 또는 Podman이 목표 Stack 버전을 지원하는지 먼저 확인하세요. 필요하면 플랫폼을 먼저 올리고, 목표 버전의 Stack 팩을 등록한 뒤 배포를 업그레이드하세요 |
+| [ECK](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/upgrade-on-eck) | 호환되는 ECK 버전에서 리소스 매니페스트를 쓴다면 Elasticsearch와 Kibana 각각의 `spec.version`을 바꾸세요. 오퍼레이터는 연결된 Elasticsearch 클러스터의 업그레이드를 마친 뒤 Kibana를 올립니다 |
 
 ## 복원한 8.19.10을 9.6.0으로 올려 보니
 
@@ -232,6 +239,10 @@ POST _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7/_restore
 C만 추가한 복원본에는 A·B·C가 남았습니다. 빠진 삭제까지 반영하자 처음부터 두 변경을 모두 재생한 복원본과 같은 B·C가 보였습니다. 전환 담당자는 마감 시점의 원장과 대조해 삭제한 주문이 사라지고 새 주문이 조회될 때까지 읽기 전환을 보류하세요. 여기서는 취소를 문서 삭제로 표현했습니다. 취소 상태를 저장하는 시스템이라면 같은 ID의 상태까지 대조해야 합니다.
 
 [같은 버전에서 복원과 재생을 두 번 시험했습니다](https://github.com/Munsik/engineering-notes/tree/bae74f4be812fa78e124ebe0a38acf9731c6423d/labs/editorial-103/recovery-and-arrays). 자체 관리형 Elasticsearch 9.6.0 Trial에서 주문 A의 순번 1을 두 인덱스로 복원했습니다. 각 사본에 순번 2(결제)와 3(취소)을 [일반 PUT](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)으로 썼습니다. 순서대로 쓰면 취소가 남았지만, 3 다음에 2가 도착하면 결제로 돌아갔습니다. 문서에 넣은 업무 순번만으로는 오래된 쓰기를 막지 못했습니다. 다른 쓰기를 차단한 시험 사본에 원장의 최신 변경인 3을 다시 적용하니 취소가 보였습니다. 주문 ID가 같아도 순번과 상태가 원장과 다르면 전환을 보류하세요.
+
+**409가 오면 원장과 일치할까요?** 자체 관리형 9.6.0 Basic의 [빈 인덱스에서 두 번](https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision) 주문 A에 취소(3), 결제(2), 취소(3), 결제(3)를 차례로 썼습니다. 일반 PUT에서는 마지막 결제가 남았습니다. 매번 업무 순번을 [외부 버전](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)으로 지정하자 현재 버전보다 크지 않은 뒤의 세 요청이 모두 409로 거절돼 첫 취소가 남았습니다.
+
+처음부터 순번 3을 결제로 잘못 쓰면 같은 순번의 취소도 409로 거절됩니다. 두 번 모두 GET에는 결제가 남았고 원장에서 정정한 순번 4를 적용한 뒤에야 취소로 바뀌었습니다. 복구 담당자는 충돌한 주문을 다시 읽어 원장과 대조하세요. 상태가 다르면 전환을 보류하고 원장의 정정 기록을 확인하세요.
 
 [리허설 결과로 전환 결정하기](#key-takeaway)
 
