@@ -13,8 +13,8 @@ sidebar:
 bulk 요청을 키우자 한 노드에서만 쓰기 대기열이 길어졌습니다. 요청 크기를 다시 바꾸기 전에 같은 시간 동안 각 노드의 기본 샤드(primary shard)가 몇 건씩 처리했는지 비교하세요. 문서가 한 샤드에 몰렸는지, 쓰기가 많은 샤드 여러 개가 한 노드에 모였는지에 따라 다음 조치가 달라집니다.
 
 :::note[기준]
-- 자체 관리형 Elasticsearch 9.5.5와 9.6.0, Elastic Cloud Hosted(ECH) 9.6.0에서 얻은 결과입니다. 2026년 12월 21일에 shard 배치, bulk 크기, tenant별 접근 제어 관련 문서를 다시 확인했습니다.
-- Elastic Cloud Serverless는 Elastic이 sharding을 직접 관리하고 자동으로 조정합니다. custom routing도 쓸 수 없습니다([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). 이 글의 shard 수 결정은 Serverless에는 해당하지 않습니다.
+- 자체 관리형 Elasticsearch 9.5.5와 9.6.0, Elastic Cloud Hosted(ECH) 9.6.0에서 얻은 결과입니다. 2026년 12월 24일에 shard 배치, bulk 크기, tenant별 접근 제어 관련 문서를 다시 확인했습니다.
+- Elastic Cloud Serverless는 Elastic이 sharding을 직접 관리하고 자동으로 조정합니다. custom routing과 ILM은 지원하지 않으며, 데이터 스트림의 수명 주기는 data stream lifecycle로 관리합니다([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). 이 글의 shard 수 결정은 Serverless에는 해당하지 않습니다.
 - [기존 실험](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk)은 단일 노드 9.5.5(vCPU 1개, JVM heap 1GB)에서 진행했습니다. 분산 성능은 2026년 12월 20일 Elastic Cloud Hosted 9.6.0의 hot 노드 3대에서 별도로 측정했습니다.
 :::
 
@@ -47,14 +47,17 @@ shard 하나는 Lucene index 하나입니다([01](../01-segments/#shard는-lucen
 
 ### 기본 rollover 조건
 
-먼저 어떤 정책이 적용되는지 확인하세요. 실험 당시의 ILM 정책 응답은 남아 있지 않습니다. 아래 data stream lifecycle 기본값은 버전에 따라 바뀔 수 있습니다.
+자체 관리형과 ECH에서는 [`GET _data_stream/<name>`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-data-stream)의 `indices` 배열에서 마지막 항목을 보세요. 이 항목의 `index_name`과 `managed_by`가 현재 쓰기 인덱스와 관리 방식을 알려 줍니다. `next_generation_managed_by`는 다음 인덱스에 적용됩니다. 실험 당시의 ILM 정책 응답은 남아 있지 않습니다.
 
-| 관리 방식 | 확인할 조건 | 확인 방법 |
-| --- | --- | --- |
-| ILM 내장 `logs` 정책 | `max_age`, `max_primary_shard_size` | `GET _ilm/policy/logs` |
-| data stream lifecycle | `max_age=auto`, `max_primary_shard_size=50gb`, `min_docs=1`, `max_primary_shard_docs=200000000` | [`cluster.lifecycle.default.rollover`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/data-stream-lifecycle-settings) 기본값 |
+| 현재 관리 방식 | 확인 방법 |
+| --- | --- |
+| Index Lifecycle Management(ILM) | [`GET <write-index>/_ilm/explain`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ilm-explain-lifecycle)에서 hot 단계의 `phase_execution.phase_definition.actions.rollover`를 보세요. 정책을 수정한 뒤에도 [이전 단계 정의](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management/index-lifecycle)가 남아 있을 수 있습니다. |
+| Data stream lifecycle | [`GET _data_stream/<name>/_lifecycle?include_defaults=true`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-data-lifecycle)로 `rollover`를 확인하세요. [문서상 기본값](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/data-stream-lifecycle-settings)은 문서가 한 건 이상이고, 가장 큰 primary가 50GB에 이르거나 한 primary에 2억 건이 쌓이거나 보관 기간에 따라 정한 인덱스 나이(`max_age=auto`)에 도달하면 조건을 충족합니다. 기본값은 바뀔 수 있습니다. |
+| Unmanaged | 두 방식 모두 이 인덱스를 관리하지 않습니다. 자동 rollover를 따로 설정했는지 확인하세요. |
 
-ILM에서 `max_age`만 쓰면 유입량이 적을 때 작은 샤드가 쌓일 수 있습니다. 여기서는 빈 인덱스와 샤드당 2억 건에 도달한 경우를 제외합니다. [rollover 조건](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-rollover)은 `max_*` 중 하나 이상과 `min_*` 전부를 만족해야 합니다. 앞의 두 크기 조건에 `max_age: 7d`를 더했다고 가정하세요. 7일이 지나도 primary 두 개가 9GB와 2GB라면 기다립니다. 10GB와 1GB라면 합계는 같아도 조건을 충족합니다. rollover가 늦어지면 다음 단계도 늦어지므로 삭제 기한이 있다면 최소 크기를 적용하기 전에 저유량 구간을 확인하세요. 가장 큰 기본 샤드의 크기와 rollover 시점을 기록한 뒤 [오래된 데이터를 어디에 둘지](../05-tiers-and-retention/) 결정하세요.
+[ILM rollover](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-rollover)는 `max_*` 중 하나 이상과 `min_*` 전부를 만족해야 합니다. 기본적으로 빈 인덱스는 건너뛰며, 샤드 하나에 2억 건이 쌓이면 별도로 지정하지 않아도 rollover 조건이 됩니다.
+
+앞의 두 크기 조건에 `max_age: 7d`를 더하고 각 샤드에 문서가 2억 건 미만이라고 가정하세요. 인덱스를 만든 지 7일이 지나도 primary 두 개가 9GB와 2GB라면 기다립니다. 10GB와 1GB라면 합계는 같아도 조건을 충족합니다. 다음 단계의 `min_age`는 rollover 시점부터 계산합니다. 삭제 기한이 있다면 유입량이 적을 때에도 최소 크기에 제때 도달하는지 확인한 뒤 [오래된 데이터를 어디에 둘지](../05-tiers-and-retention/) 결정하세요.
 
 ## Bulk와 shard의 관계
 
@@ -170,15 +173,15 @@ primary 3개가 각각 33,436건, 33,183건, 33,381건을 처리했습니다. �
 
 이번 시험만으로는 어느 크기부터 처리량 증가가 둔해지는지 알기 어렵습니다. 1,000건과 5,000건 사이의 여러 크기에서 처리량, 요청 지연 시간, 거절 건수를 함께 비교하세요.
 
-함께 볼 기본값입니다.
+다음은 자체 관리형과 ECH에서 비교할 기본값입니다. 스레드 풀 크기를 계산할 때는 [`GET _nodes/os`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-info)의 `os.allocated_processors`를 사용하세요. `node.processors`를 설정하면 JVM에 보이는 `available_processors`와 다를 수 있습니다.
 
 | 항목 | 기본값 | 근거 |
 | --- | --- | --- |
 | `write` thread pool 크기 | 할당된 processor 수. shard 단위 쓰기와 ingest processor를 처리 | [Thread pool settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings) |
 | `write` queue 크기 | `max(10000, processor 수 x 750)`. 9.1까지는 10,000 | 같은 문서 |
 | `write_coordination` thread pool | 9.1부터. bulk 요청의 coordination을 처리. 크기는 processor 수, queue 10,000. 9.0까지는 이 일도 `write` pool이 했음 | 같은 문서 |
-| HTTP 요청 최대 크기 | `http.max_content_length` 기본 100 MB | [Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) |
-| 색인 작업의 메모리 한도 | `indexing_pressure.memory.limit` 기본값은 heap의 10%입니다. 한도에 도달하면 새 coordination과 primary 작업을 거절합니다. replica 작업에는 이 한도의 1.5배를 적용합니다. | [Indexing pressure](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/indexing-pressure-settings) |
+| HTTP 요청 본문 한도 | `http.max_content_length`는 압축 전 본문 기준으로 `100mb`입니다. 한도를 넘으면 요청당 문서 수를 줄이세요. | [HTTP 설정](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings) |
+| 색인 작업의 메모리 한도 | `indexing_pressure.memory.limit` 기본값은 heap의 10%입니다. 노드에서 처리 중인 조정·primary·replica 작업의 바이트 합계가 한도에 이르면 새 조정·primary 작업을 거절합니다. 새 replica 작업은 처리 중인 replica 작업만 합산해 한도의 1.5배와 비교합니다. | [Indexing pressure](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/indexing-pressure-settings) |
 
 HTTP 200을 받아도 [Bulk 응답](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk)의 `errors`가 `true`이면 실패한 작업이 있습니다. `items`는 요청한 작업 순서대로 돌아옵니다. 예를 들어 같은 인덱스에 A, B, C를 `create`로 보냈는데 두 번째 항목만 [409](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create)라면 B와 같은 ID가 이미 있습니다. 기존 문서가 이번에 보낸 내용과 같은지는 알 수 없습니다. 적재 담당자는 B의 원문과 저장된 문서를 대조한 뒤 중복인지 ID 충돌인지 판단하세요.
 
@@ -257,13 +260,15 @@ hot spotting은 노드 사이 자원 사용이 고르지 않은 상태입니다.
 | 3 | 148,993 | 53.7MB | 5,299ms |
 
 shard 3에 문서의 74.5%(148,993/200,000)와 누적 색인 시간의 74.4%(5,299/7,119 ms)가 몰렸습니다. 한 노드에서 얻은 결과라 다중 노드의 CPU나 쓰기 대기열 편중은 확인할 수 없습니다. routing을 따로 분할하지 않으면 primary를 늘려도 같은 routing 값의 문서가 여러 shard로 나뉘지 않습니다.
-`index.routing_partition_size`로 routing 값 하나를 여러 shard에 나눌 수 있지만, index를 만들 때만 정할 수 있고 join 필드와 같이 쓸 수 없으며, 요청마다 검색할 shard가 늘어납니다([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). 이 설정을 쓰면 `_routing`이 필수입니다. 반면 routing이 선택 사항인 인덱스에서 기존 문서의 routing 값을 생략하면 같은 ID가 다른 shard에도 저장될 수 있습니다. 큰 tenant의 쓰기가 계속 몰린다면 별도 index로 옮기는 방안도 시험하세요. 결과 원본은 [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json)에 있습니다.
+`index.routing_partition_size`로 routing 값 하나를 여러 shard에 나눌 수 있지만, index를 만들 때만 정할 수 있고 join 필드와 같이 쓸 수 없으며, 같은 routing 값으로 검색할 때 조회하는 shard가 늘어납니다([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). 분할 크기는 1보다 크고 primary 수보다 작아야 하며, 매핑에서 `_routing`을 필수로 지정해야 합니다. 반면 routing이 선택 사항인 인덱스에서 기존 문서의 routing 값을 생략하면 같은 ID가 다른 shard에도 저장될 수 있습니다. 큰 tenant의 쓰기가 계속 몰린다면 별도 index로 옮기는 방안도 시험하세요. 결과 원본은 [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json)에 있습니다.
 
 ### 재시도 뒤 같은 ID가 두 건이면
 
 자체 관리형 9.6.0 Trial에서 기본 샤드가 4개인 일반 인덱스에 ID 42를 `routing=tenant-000`으로 썼습니다. 두 번의 독립 시험에서 첫 쓰기는 샤드 3으로 갔습니다. routing이 선택 사항일 때 같은 내용을 routing 없이 쓰자 샤드 2에도 한 건이 생겼습니다. 처음 값으로 다시 써도 두 건이 남았습니다.
 
 `_routing.required`를 켜자 routing을 빠뜨린 요청은 HTTP 400으로 거절됐고 올바른 값으로 재시도한 뒤에도 한 건만 보였습니다. 이 설정은 값의 누락만 막습니다. 적재 담당자는 최초 요청과 재시도의 routing 값을 대조하고 이미 생긴 사본은 원장과 맞춰 정리하세요. 두 값이 같은 샤드로 향하면 이 중복은 재현되지 않습니다.
+
+그렇다면 routing 값을 잘못 보내면 어떻게 될까요? [별도 시험](https://github.com/Munsik/engineering-notes/tree/1529192e3647b7408def5ec0ba0f0e2ff0a3f4d6/labs/editorial-103/routing-and-identity)에서는 routing을 필수로 두고 같은 합성 요청을 `_create/42`로 다시 보냈습니다. 원래 값인 `tenant-000`과, 값은 다르지만 같은 샤드로 가는 `tenant-001`은 모두 409로 거절됐지만, 다른 샤드로 가는 `tenant-002`는 201로 성공했습니다. 최초 값으로 검색하면 한 건, 전체 샤드를 검색하면 두 건이었습니다. 원장과 대조해 `tenant-002`로 쓴 사본을 지우자 전체에서도 한 건만 남았습니다. 노드를 새로 띄워 한 번 더 시험해도 결과는 같았습니다. 따라서 409만으로 routing 값이 맞았다고 판단하지 마세요.
 
 ### 진단 순서
 
@@ -296,7 +301,8 @@ GET _stats/indexing?level=shards&filter_path=indices.*.shards.*.routing.node,ind
 ### 클러스터의 shard 생성 한도
 
 - index나 data stream을 만들거나 rollover할 때 `this action would add [x] shards, but this cluster currently has [y]/[z] maximum normal shards open` 오류가 납니다. 한도를 올리는 것은 임시 조치이고, 노드를 늘리거나 shard 수를 줄이는 것이 근본 해결입니다([Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)).
-- `GET _cluster/stats?filter_path=indices.shards.total`로 전체 shard 수를 보고 `GET _cat/count/<index>`로 문서 수를 확인하세요. [빈 index](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)도 쓰기 대상인지, 보관 의무가 남았는지 확인한 뒤 정리하세요. 문서가 적다는 이유만으로 삭제하지 마세요.
+- [`GET _health_report/shards_capacity`](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-shards-capacity-issues)에서 `details.data`와 `details.frozen`을 따로 보세요. 각각 `max_shards_in_cluster`에서 `current_used_shards`를 빼고 새 primary와 replica가 모두 들어갈지 확인하세요. [`_cluster/stats`의 `indices.shards.total`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-stats)은 할당된 샤드만 세므로 미할당 샤드가 있으면 여유를 과대평가할 수 있습니다.
+- `GET _cat/count/<index>`로 문서 수를 확인하세요. [빈 index](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)도 쓰기 대상인지, 보관 의무가 남았는지 확인한 뒤 정리하세요. 문서가 적다는 이유만으로 삭제하지 마세요.
 - 쓰기가 끝난 index는 shrink로 shard 수를 줄이거나, 짧은 기간의 index를 reindex로 합칩니다.
 
 ## 판단 기준
