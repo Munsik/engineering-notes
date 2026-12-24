@@ -10,9 +10,9 @@ sidebar:
   order: 10
 ---
 
-사내 IT 매뉴얼로 답하는 에이전트의 점수가 자동 채점 모델을 바꾼 뒤 떨어졌습니다. 배포를 되돌릴까요, 저장한 답을 다시 채점할까요? 채점 모델이 사람과 같은 수의 답을 통과시켰다면 긴급 변경 절차를 잘못 안내한 답도 걸러냈을까요?
+“동결 기간인데 급한 보안 패치를 내보내야 해요.” 사내 IT 에이전트는 긴급 변경을 등록할 곳으로 배포 시스템 Orbit을 안내했습니다. 매뉴얼에서 Orbit은 두 책임자의 승인 뒤 해당 배포의 승인 버튼이 열리는 곳입니다. 등록은 변경 관리 시스템에서 해야 합니다.
 
-[12편](../12-context-metrics/)에서 답에 필요한 절이 에이전트의 입력에 남았는지 확인했다면, 이제 같은 답에 대한 사람과 채점 모델의 판정을 비교해 보세요. [핵심 판단](#key-takeaway)
+사람과 GPT-5.2가 각각 36개 중 30개를 통과시켰는데, 이 답도 둘 다 걸러냈을까요? [12편](../12-context-metrics/)에서는 필요한 절이 에이전트에 전달됐는지 확인했습니다. 이번에는 채점기를 바꾸기 전에 저장한 답을 기존 모델과 후보 모델로 다시 채점하고, 어느 문항에서 사람과 판단이 갈리는지 확인합니다. [핵심 판단](#key-takeaway)
 
 :::note[정정 · 2026년 12월 20일]
 [실행 기록](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json)을 다시 계산했습니다. 원문을 제공할 때 채점 지시와 비교 대상인 수동 라벨도 바뀌었습니다. 일치 건수의 차이를 원문 제공의 효과로 해석한 부분을 고쳤습니다. 기준 답으로 네 번 채점한 점수의 범위는 두 문항이었고 경보 시험은 수동 실행이었습니다.
@@ -34,13 +34,13 @@ sidebar:
 
 기본 구성(base)의 답 36개 중 사람이 인용 근거가 부족하다고 본 답은 6개였습니다. 인용한 절의 원문을 함께 주고 세 모델에 채점을 맡겼습니다. [문항별 판정](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json)에서 사람이 지적한 답을 놓친 경우와 사람이 통과시킨 답을 탈락시킨 경우를 나눴습니다.
 
-| 채점 모델 | 6개 중 놓친 답 | 나머지 30개 중 탈락시킨 답 | 사람과 일치 |
+| 채점 모델 | 6개 중 놓친 답 | 사람이 통과시킨 30개 중 탈락시킨 답 | 사람과 일치 |
 | --- | --- | --- | --- |
 | Sonnet 5 | 긴급 변경 등록(q17) | 없음 | 35/36 |
 | GPT-5.2 | 긴급 변경 등록(q17) | 사내 Wi-Fi 비밀번호(u02) | 34/36 |
 | Gemini 3.0 Flash | 없음 | 점검 중 알림 중지(q27) | 35/36 |
 
-사람과 GPT-5.2는 각각 30개를 통과시켰습니다. GPT-5.2는 긴급 변경을 엉뚱한 시스템에 등록하라는 답을 통과시키고, 사람이 받아들인 Wi-Fi 답을 탈락시켰습니다. 두 차이가 상쇄돼 합계가 같았습니다.
+양쪽이 함께 통과시킨 답은 29개, 함께 탈락시킨 답은 5개였습니다. 나머지 두 문항에서 GPT-5.2는 긴급 변경 등록 오류(q17)를 놓쳤고, 사람이 받아들인 Wi-Fi 답(u02)을 탈락시켰습니다. 매뉴얼에는 Wi-Fi 비밀번호를 확인하는 방법이 없습니다. 두 판정이 엇갈린 이유는 당시 채점 사유 전문이 없어 단정하기 어렵습니다.
 
 Sonnet 5와 Gemini는 사람과 일치한 건수까지 같습니다. 긴급 변경 오안내를 한 건도 허용할 수 없다면 이 표본에서 Sonnet 5와 GPT-5.2에 단독으로 배포 판단을 맡기기는 어렵습니다. Gemini로 바꿔도 점검 중 알림을 중지하는 답을 다시 검토할 일이 생깁니다.
 
@@ -83,14 +83,14 @@ Sonnet 5와 Gemini는 사람과 일치한 건수까지 같습니다. 긴급 변�
 
 | 구성 | 검색 | 답 모델 |
 | --- | --- | --- |
-| base | 절 단위 index, lexical과 semantic hybrid(`FORK`, `FUSE`) 상위 10개를 `.jina-reranker-v3`로 rerank해 상위 3개 절 | Claude Haiku 4.5 |
-| norerank | base에서 rerank를 뺌 | Claude Haiku 4.5 |
-| doc | 문서 단위 index, hybrid 상위 3개 문서 전체 | Claude Haiku 4.5 |
+| base | 키워드 검색과 의미 검색을 결합해(`FORK`, `FUSE`) 찾은 절 10개를 `.jina-reranker-v3`로 재정렬한 뒤 상위 3개 선택 | Claude Haiku 4.5 |
+| norerank | base에서 재정렬 생략 | Claude Haiku 4.5 |
+| doc | 같은 방식으로 키워드와 의미를 결합해 문서 단위로 검색하고 상위 3개 문서 전체 전달 | Claude Haiku 4.5 |
 | flash | base와 같음 | Gemini 3.1 Flash-Lite |
 
 [06편](../06-retrieval-layer/#chunking)과 [07편](../07-context-assembly/#넘길-단위)을 바탕으로 문서 전체를 주면 인용이 부정확해질 수 있다고 보고 doc을 비교에 넣었습니다. base에서 doc으로 바꾸면 검색 단위와 재정렬 여부가 함께 달라집니다. 재정렬 없이 절과 문서를 비교하려면 norerank와 doc을 보세요.
 
-첫 워크플로에서 답변 생성과 기준 답 채점을 묶었습니다. 에이전트에 질문한 뒤 답을 기준 답과 대조해 결과를 index에 저장합니다. 결과 index의 default pipeline이 결정론적 검사를 합니다.
+첫 워크플로에서 답변 생성과 기준 답 채점을 묶었습니다. 에이전트에 질문한 뒤 답을 기준 답과 대조해 결과를 인덱스에 저장합니다. 이때 기본 수집 파이프라인이 정해진 규칙에 따라 답을 검사합니다.
 
 ```mermaid
 flowchart TD
@@ -199,7 +199,7 @@ base와 flash의 답 72개를 매뉴얼 원문과 대조해 직접 라벨을 붙
 
 보관한 사유 요약에 따르면 Gemini는 새 비밀번호 조건(q09)을 묻는 답에 CorpPass 인증으로 초기화하는 절차를 덧붙였다는 이유로 감점했습니다. 이 요약에는 해당 절차가 매뉴얼에 있다고 적혀 있습니다. 기준 답만 받은 채점 모델은 그 절차를 원문과 대조할 수 없었습니다.
 
-q17에 관한 [기록](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json)의 `notable_answers`에는 모든 채점 모델이 통과시켰다고 적혀 있습니다. 하지만 기준 답만 준 `rejudge_incorrect_sets`에서 GPT-5.2와 Gemini의 오답 목록에 모두 q17이 있습니다. 여기서는 문항 ID를 따랐습니다. 두 모델이 같은 이유로 오답 처리했는지 확인하려면 당시 판정 사유 전문이 필요합니다.
+q17에 관한 [기록](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/results/ech-9.6.0.json)의 `notable_answers`에는 모든 채점 모델이 통과시켰다고 적혀 있습니다. 하지만 기준 답만 준 `rejudge_incorrect_sets`에서 GPT-5.2와 Gemini의 오답 목록에 모두 q17이 있습니다. 여기서는 문항 ID를 따랐습니다. 같은 기록의 `why gemini is low`에는 Gemini가 기준 답에 Orbit이 없다는 이유로 q17을 탈락시켰다고 적혀 있습니다. 이 요약대로라면 탈락 판정은 사람과 같아도 등록 시스템을 혼동한 오류를 잡았다고 보기는 어렵습니다. GPT-5.2의 판정 사유는 확인할 수 없습니다.
 
 ## 근거 절을 같이 넘겨 채점하기
 
@@ -232,7 +232,11 @@ q17에 관한 [기록](https://github.com/Munsik/engineering-notes/blob/89735c40
 
 여기서 [검색 요청의 `size`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)는 반환할 문서 수를 제한합니다. 워크플로는 검색이 보고한 일치 건수(`hits.total.value`)를 `passages_found`에 기록하지만, 채점 지시문에는 반환 목록(`hits.hits`)에 있는 절만 넣습니다. 예를 들어 서로 다른 절 11개를 인용하고 각 절이 문서 하나와 일치하면 검색에서 11개를 찾아도 채점에는 최대 10개만 들어갑니다. 코드로 따져 본 예시입니다.
 
-재채점 전에 답의 `citations`와 지시문에 넣은 `sid`를 문항별로 대조하세요. 하나라도 빠졌다면 원문을 다시 확보해 채점한 뒤 답의 근거를 판단하세요. 아래는 당시 사용한 채점 기준입니다.
+먼저 답의 `citations`와 채점기에 보낸 `sid`를 문항별로 대조하세요. 빠진 절이 있으면 해당 절을 포함해 두 모델로 다시 채점합니다. **절 ID가 모두 같아도 채점기가 읽은 문장은 다를 수 있습니다.** 위 워크플로는 실행할 때마다 절을 다시 검색하고, 판정 문서에 검색 건수는 남겨도 원문은 저장하지 않습니다. 그 사이에 매뉴얼을 고치면 같은 ID로 새 문장을 읽게 됩니다.
+
+합성 문항 두 개로 이 차이를 확인했습니다. 첫 문항의 답은 “한 명이 승인하면 됩니다”로 고정했습니다. 절 ID `rule-1`은 그대로 두고 원문만 “두 명의 승인이 필요합니다”에서 “한 명의 승인이 필요합니다”로 바꿨습니다. 두 문항 중 한 건이 통과했다는 기록은 같았지만 첫 답의 근거가 바뀌었습니다. 반대로 입력을 고정하고 두 판정만 맞바꾸면 통과 수는 여전히 한 건이고 두 문항 모두 검토 대상입니다. 두 번 실행한 결과는 같았습니다. 판정은 미리 정해 두고 비교 절차만 시험했습니다.
+
+채점기 교체를 검토할 때는 답변 실행 ID와 문항 ID별로 질문, 기준 답, 실제 답, 인용 순서와 원문, 채점 지시를 함께 보관하세요. 입력이 다르면 같은 사본으로 두 모델을 다시 실행하세요. 예전 원문을 복원할 수 없다면 새 기준으로 따로 기록합니다. 실험에 쓴 채점 기준은 다음과 같습니다.
 
 ```text
 1. 기준 답의 핵심 사실(숫자, 이름, 절차)이 채점할 답에 들어 있어야 합니다. 빠졌거나 틀리면 incorrect입니다.
@@ -322,7 +326,7 @@ Sonnet 5의 기준 답 재채점 216회와 근거 채점 291회의 평균 입력
         attribution: "${{ steps.attribution.output.values[0][1] }}"
 ```
 
-위 예시는 저장 단계의 일부입니다. `@timestamp`는 점수 워크플로 시작 시각입니다. [전체 집계](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/workflows/eval-score.yaml)에서 `correctness`와 `citation_check`의 분모는 해당 실행의 구성·답변 모델별 결과 수 `n`입니다. 저장 단계는 첫 행만 읽습니다. `attribution`의 분모는 `judge_run_id`에 해당하는 판정 수 `m`이며 0건이면 점수가 `null`입니다. 점수 문서에는 `n`만 남습니다.
+위 예시는 저장 단계의 일부입니다. `@timestamp`는 점수 워크플로 시작 시각입니다. [전체 집계](https://github.com/Munsik/engineering-notes/blob/89735c400ca5f95de6626bb5f440d62c6199f261/labs/search/rag-eval/workflows/eval-score.yaml)에서 `correctness`와 `citation_check`의 분모는 해당 실행의 구성·답변 모델별 결과 수 `n`입니다. 저장 단계는 첫 행만 읽습니다. `attribution`의 분모는 `judge_run_id`에 해당하는 판정 수 `m`이며 0건이면 점수가 `null`입니다. 점수 문서에는 두 분모 중 `n`만 남습니다. 재채점 모델만 바꿨는데 `correctness`까지 달라졌다면 먼저 같은 답변 실행을 집계했는지 확인하세요.
 
 채점 모델을 비교할 때는 재채점 결과를 문항별로 조회하세요. 점수를 저장하기 전에 다음 세 항목을 확인합니다.
 
@@ -340,6 +344,8 @@ POST kbn:/s/notes-96/api/alerting/rule/notes-96-score-drop
 ```
 
 base 점수(0.917, 1.0, 0.861)만 있을 때는 경보가 없었습니다. doc 점수(0.806, 1.0, 0.639)의 기록 시각은 2026년 12월 15일 00:31:28 UTC, 경보 시작은 00:31:40.516 UTC였습니다. 점수 시각은 집계 시작을 가리키므로 이 차이로 저장 후 경보까지 걸린 시간을 알 수 없습니다. base 점수를 다시 쓰자 경보가 복구 상태로 바뀌었습니다. 최신 점수가 바뀌었을 뿐 doc의 답을 수정한 기록은 없습니다.
+
+doc의 점수만 추적한다면 최신 한 건을 고르기 전에 구성을 거르세요. [자체 구축 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/a0e4978968b962c597ac4a8ae0bf5e3cc7749e0f/labs/editorial-103/latest-and-cap) 정확도와 근거 점수를 1분 간격으로 doc(0.8, 0.7), base(0.9, 0.8), doc(0.95, 0.9) 순서로 넣었습니다. 문서를 추가할 때마다 하락 조건에 걸린 행은 전체 최신 한 건을 보면 1→0→0건, 정렬 전에 `WHERE variant == "doc"`을 적용하면 1→1→0건이었습니다. 두 번째 시점에는 doc을 다시 평가하지 않았습니다. 이 시험은 ES|QL 조회만 실행했습니다. 실제로 적용하려면 점수 문서에 구성 이름이 있는지 먼저 확인하세요.
 
 아래는 일일 예약 설정입니다. 실험에서는 예약 트리거를 뺀 복사본을 한 번 수동으로 실행했습니다. 답, 근거 채점, 점수 세 워크플로를 `workflow.execute`로 잇습니다. 부모 워크플로는 자식이 끝날 때까지 `waiting_for_child`로 기다렸고, 전체가 8분 13초 걸렸습니다(답 6분 9초, 근거 채점 1분 44초).
 
@@ -388,7 +394,7 @@ steps:
 
 같은 환경에서 채점 실행 ID만 바꿔 집계식을 두 번 더 확인했습니다. 합성 판정 다섯 건 중 네 건이 통과한 실행은 근거 점수가 0.8이었고, 일치하는 판정이 없는 ID는 건수 0과 `null`이 나왔습니다. 정확도를 0.9로 고정한 별도 문서에서는 두 경우 모두 기존 하락 조건에 걸리지 않았습니다.
 
-점수 문서가 있어도 일부 답만 채점됐다면 평균이 오를 수 있습니다. [9.6.0 Trial에서 따로 실행한 집계](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades)에서 답 두 건의 점수를 1과 0으로 두고 두 번째 점수만 뺐습니다. 문서 두 건은 그대로였지만 [평균](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation)은 0.5에서 1로 올랐고 [값 수](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation)는 2에서 1로 줄었습니다. 0을 복원하면 평균은 다시 0.5였습니다. 두 회차 모두 같았습니다. 문항마다 점수 하나를 기대한다면 먼저 실행별로 빠진 문항과 중복 채점을 확인하세요.
+점수 문서가 있어도 일부 답만 채점됐다면 평균이 오를 수 있습니다. [9.6.0 Trial에서 따로 실행한 집계](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades)에서 답 두 건의 점수를 1과 0으로 두고 두 번째 점수만 뺐습니다. 문서 두 건은 그대로였지만 [평균](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-avg-aggregation)은 0.5에서 1로 올랐고 [값 수](https://www.elastic.co/docs/reference/aggregations/search-aggregations-metrics-valuecount-aggregation)는 2에서 1로 줄었습니다. 0을 복원하면 평균은 다시 0.5였습니다. 두 회차 모두 같았습니다. 위 워크플로는 `COUNT(*)`로 판정 행을 셉니다. 점수 필드가 빠진 문서와 판정 행 자체가 없는 경우를 구분하고, 실행별로 누락과 중복을 확인하세요.
 
 ## 판단 기준 요약
 
@@ -408,7 +414,7 @@ steps:
 | 평가 세트 | 사용자 말투의 질문, 답할 수 없는 질문 포함. 질문마다 기준 답, 근거 절, 필수 표현 |
 | 결정론적 검사 | 인용 ID, 필수 표현과 거절 여부를 추가 모델 호출 없이 검사. 사실관계는 별도 확인 |
 | 채점 기준 | 기준 답과 대조한 결과와 인용 원문까지 확인한 결과를 구분. 근거가 있는 설명도 기준 답에 없으면 감점될 수 있음 |
-| 채점 모델 검증 | 직접 붙인 라벨과 대조, 같은 답 반복 채점, 다른 채점 모델 모델과 비교 |
+| 채점 모델 검증 | 직접 붙인 라벨과 대조, 같은 답 반복 채점, 다른 채점 모델과 비교 |
 | 채점 모델 | 바꾸면 수동 라벨과 비교해 기준선을 다시 설정. `ai.prompt`의 `connector-id`와 단계 출력의 `metadata.usage.connectorId` 대조 |
 | 구성 비교 | 같은 답을 다시 채점한 결과와 답을 다시 만든 결과를 구분. 36개에서 한 문제는 약 2.8%p |
 | 비용 | 모델별 입력·출력·캐시와 단가, Hosted의 워크플로 및 Agent Builder 실행량 대조 |

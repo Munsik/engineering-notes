@@ -10,14 +10,16 @@ sidebar:
   order: 3
 ---
 
-서비스를 하나 더 연 뒤에도 15분 구간마다 보이는 호스트는 최대 500대입니다. 그런데 호스트가 계속 교체돼 한 달 동안 서로 다른 호스트가 5,000대까지 늘었다면, 호스트별로 학습하는 이상 탐지 작업의 메모리 한도를 그대로 둬도 될까요?
+매일 밤 서버를 교체하는 서비스에서 15분마다 호스트별 요청 건수를 분석합니다. 한 구간에 보이는 호스트는 여전히 최대 500대인데, 한 달 치 로그에서 중복을 뺀 호스트 이름은 500개에서 5,000개로 늘었습니다. 기존 메모리 한도를 유지해도 될까요?
+
+먼저 한 달 동안 등장한 이름 5,000개와 한 구간의 최댓값 500개를 구분해 메모리를 다시 추정하세요. 한도를 바꿀지는 호스트가 교체되는 기간을 재생하면서 작업이 실제로 쓴 메모리와 그때의 한도를 대조한 뒤 정합니다.
 
 :::note[정정 · 2026년 12월 19일]
 이전 설명은 작업의 대기 옵션만 다뤘습니다. ML 노드가 없는 환경에서는 열기 요청의 성공과 실제 할당을 구분해야 합니다.
 :::
 
 :::note[기준]
-Elasticsearch와 Kibana 9.x의 자체 구축과 Elastic Cloud Hosted(ECH)를 다룹니다. 2026년 12월 22일에 공식 문서와 9.6.0 합성 실험 기록을 대조했습니다. 위 한 달은 설명을 위한 가정입니다.
+Elasticsearch와 Kibana 9.x의 자체 구축과 Elastic Cloud Hosted(ECH)를 다룹니다. 2026년 12월 24일에 추정·작업 통계 API와 기존 9.6.0 합성 실험의 검토 기록을 대조했습니다. 도입부의 서비스는 가상 사례입니다.
 
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 
@@ -37,7 +39,7 @@ Elasticsearch와 Kibana 9.x의 자체 구축과 Elastic Cloud Hosted(ECH)를 다
 
 아래 작업은 `host.name`으로 호스트마다 기준선을 따로 학습하고(`partition_field_name`), 이상에 영향을 준 호스트도 찾습니다(`influencers`). 두 입력을 500으로 시작한 뒤 전체 값만 5,000으로 바꿔 보세요. 같은 호스트가 여러 번 등장하므로 bucket별 고유값 수를 더하면 중복될 수 있습니다.
 
-```json
+```http
 POST _ml/anomaly_detectors/_estimate_model_memory
 {
   "analysis_config": {
@@ -52,11 +54,19 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 }
 ```
 
-위 요청에서 bucket당 최대 host 수는 500으로 고정하고 전체 host 수만 500에서 5,000으로 바꿨습니다. [9.6.0 두 회차](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts)에서 추정값은 모두 `26mb`에서 `167mb`로 바뀌었습니다. 이 시험은 모델을 학습하지 않았습니다. 5,000대의 실제 사용량이 추정값보다 큰지 작은지는 알 수 없습니다.
+15분당 최대 호스트 수를 500대로 고정하고 전체 호스트 수만 500대에서 5,000대로 늘렸습니다. [9.6.0 두 회차](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/contracts)에서 추정값은 모두 `26mb`에서 `167mb`로 바뀌었습니다. 여기서 `167mb`는 API가 반환한 `model_memory_estimate`입니다. 모델을 학습하지 않았으므로 실제 최고치가 얼마인지, 이 값으로 한도를 정해도 될지는 알 수 없습니다.
 
 [09장의 로그 작업](../09-manufacturing-aiops/#메모리-추정)에서는 반대로 한 bucket의 `trace.id` 고유값 수가 중요합니다. 실제 최댓값을 모르면 가정한 값과 측정값을 구분해 적고, 서비스가 가장 바쁜 구간을 포함해 다시 세세요.
 
-[별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/f54bac790a988fcc17c0334b377f6047e3cd8370/labs/editorial-103/scope-and-ranking)에서 15분씩 두 구간에 호스트 두 대씩 기록했습니다. 두 구간에 모두 a와 b가 있으면 전체는 두 대입니다. 두 번째 구간만 c와 d로 바꾸면 전체는 네 대가 됩니다. 두 번 모두 원래대로 돌리면 다시 두 대였습니다. 세 경우 모두 문서는 네 건이었습니다. 건수만 대조하면 호스트 교체를 놓칩니다. 이 시험에서는 호스트 목록만 확인했고 각 호스트의 모델은 만들지 않았습니다.
+호스트가 일부만 바뀌면 어떻게 셀까요? 첫 15분에는 a와 b가 각각 한 건을 보냅니다. 다음 15분에도 두 건이 들어오지만 누가 보냈는지에 따라 전체 고유값 수가 달라집니다.
+
+| 다음 15분의 호스트 | 두 구간에 등장한 호스트 | 전체 고유값 수 | 구간별 최댓값 |
+| --- | --- | ---: | ---: |
+| a, b | a, b | 2 | 2 |
+| a, c | a, b, c | 3 | 2 |
+| c, d | a, b, c, d | 4 | 2 |
+
+가운데 행에서 두 구간의 호스트 수를 더하면 a를 두 번 셉니다. [기존 합성 시험](https://github.com/Munsik/engineering-notes/tree/f54bac790a988fcc17c0334b377f6047e3cd8370/labs/editorial-103/scope-and-ranking)은 첫 행에서 마지막 행으로 바꿨다가 되돌리는 과정을 두 번 반복했습니다. 가운데 행은 일부 교체를 설명하기 위해 별도로 계산한 예입니다. 네 건을 모두 처리해도 어느 호스트를 학습했는지는 처리 건수로 알 수 없습니다.
 
 ## 메모리 상태 읽기
 
@@ -66,7 +76,9 @@ POST _ml/anomaly_detectors/_estimate_model_memory
 GET _ml/anomaly_detectors/<job_id>/_stats
 ```
 
-같은 작업의 `jobs[0].data_counts.processed_record_count`를 예상 처리 건수와 대조합니다. `jobs[0].model_size_stats`에서는 현재 사용량(`model_bytes`), 한도(`model_bytes_memory_limit`), 최고치(`peak_model_bytes`)의 응답값과 조회 시점을 기록하고 [메모리 상태](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)를 함께 봅니다.
+먼저 데이터 피드와 같은 기간과 조회 조건으로 입력 대상의 `host.name` 목록을 뽑아 예상 목록과 비교하세요. 같은 작업의 재생 전후 `jobs[0].data_counts.processed_record_count` 차이는 그동안 작업에 보낸 예상 레코드 수와 대조합니다. 데이터 피드에서 미리 집계했다면 집계 후 레코드를 기준으로 셉니다. 처리 건수가 모자라면 같은 기간의 날짜 오류(`invalid_date_count`)와 시간 순서 오류(`out_of_order_timestamp_count`) 증가분도 확인하세요.
+
+각 응답의 `jobs[0].model_size_stats`에서 서버가 통계를 기록한 시각(`log_time`), 사용량(`model_bytes`), 한도(`model_bytes_memory_limit`), 최고치(`peak_model_bytes`)와 [메모리 상태](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)를 함께 저장하세요. 최고치는 모델이 지금까지 사용한 메모리의 최댓값입니다. 재생 전부터 같은 최고치였다면 이번 재생에서 그만큼 썼는지는 알 수 없습니다.
 
 | `memory_status` | 해석과 조치 |
 | --- | --- |
@@ -83,15 +95,21 @@ GET _ml/anomaly_detectors/<job_id>/_stats
 
 두 값의 차이는 258,048바이트입니다. 두 작업 모두 `closed`였고 사용량은 요청한 16 MiB보다 컸습니다. 그런데 당시 통계 요청의 `filter_path`는 모델 크기 통계에서 `model_bytes`와 `memory_status`만 남겼습니다. 따라서 이 응답으로는 실제 적용 한도와 최고치를 확인할 수 없습니다. 실행 중 상태 이력도 없어 한도에 도달했는지, 왜 요청값보다 큰 수치가 나왔는지는 알 수 없습니다.
 
-[별도 9.6.0 Trial 실험](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades)에서 한도를 `16mb`로 설정했습니다. 작업을 열고 입력을 보내기 전에 필터 없이 조회하자 한도 필드는 `16`이었고 최고치는 없었습니다. 같은 필터를 적용하면 두 필드가 모두 빠졌습니다. 필터를 풀어도 최고치는 나오지 않았습니다.
+[별도 9.6.0 Trial 실험](https://github.com/Munsik/engineering-notes/tree/034ff133aec8d684630cc9e1deea25b8c33bdaa3/labs/editorial-103/limits-and-grades)에서도 `16mb`를 요청했습니다. 입력 전에는 필터를 풀어도 최고치가 없었습니다. 새 노드 두 곳에서 작업마다 합성 레코드를 두 건씩 보낸 후 닫는 과정을 반복했습니다.
 
-새 노드 두 곳에서 이 순서를 반복하고 합성 기록 두 건씩을 처리한 뒤 작업을 닫았습니다. 한도 필드는 모두 `16,777,216`이었고 최고치는 각각 23,068,672바이트와 23,592,960바이트였습니다. 차이는 524,288바이트이며 두 상태 모두 `ok`였습니다. 입력과 종료 중 언제 표시가 바뀌었는지는 모릅니다. 시작 직후의 숫자만으로 사용률을 계산하거나 종료 시점의 상태로 실행 중의 상태를 추정하지 마세요.
+| 조회 시점 | 한도 필드의 응답값 | 최고치 |
+| --- | ---: | --- |
+| 작업을 연 뒤, 입력 전 | `16` | 응답에 필드 없음 |
+| 첫 건 처리 직후 | 기록 없음 | 기록 없음 |
+| 두 건 처리 후 작업을 닫은 뒤 | `16,777,216` | 1회차 23,068,672바이트, 2회차 23,592,960바이트 |
 
-다음 재생에서는 위의 통계 요청을 응답 필터 없이 실행하세요. 같은 작업의 같은 시점에 기록한 사용량과 적용 한도를 비교하세요. 한도나 최고치가 빠졌다면 요청값이나 마지막 사용량으로 빈칸을 채우지 말고 한도 유지 결정을 보류하세요. [핵심 판단](#key-takeaway)
+첫 건 처리 직후의 한도와 최고치는 둘 다 알 수 없습니다. 한도 표시가 언제 바뀌었는지 알 수 없으므로 입력 전 값을 바이트로 간주해 사용률을 계산하지 마세요. 종료 후 최고치는 두 회차 모두 표시된 한도를 웃돌았고 524,288바이트 차이가 났습니다. 두 작업이 종료 후 보고한 `ok`만으로는 실행 중에도 계속 정상이었는지 알 수 없습니다.
+
+다음 재생에서는 필터를 빼고 호스트 교체 전후에 통계를 저장하세요. 같은 작업에서 한도가 유지된 기간의 사용량과 최고치를 한도와 대조합니다. 한도나 최고치가 빠지면 한도 유지 결정을 보류하세요. 요청값으로 적용 한도를 대신하거나 마지막 사용량을 최고치로 간주하면 메모리에 여유가 있는지 판단하기 어렵습니다. [핵심 판단](#key-takeaway)
 
 ## 규모를 키울 때 먼저 볼 설정
 
-[작업 생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)와 [규모별 운영 지침](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)에 따르면 `model_memory_limit`은 모델 분석에 필요한 메모리의 근사 한도입니다. 결과 보관 기간을 줄여도 이미 학습한 모델은 바뀌지 않습니다.
+[작업 생성 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)와 [규모별 운영 지침](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/anomaly-detection-scale)에 따르면 `model_memory_limit`은 모델 분석에 필요한 메모리의 근사 한도입니다. 호스트 교체로 사용량이 늘었다면 먼저 분할 기준과 `model_prune_window`를 살펴보세요. 15분 구간 20개는 5시간이므로 이 예에서 새 작업의 기본 정리 기간은 더 긴 30일입니다. 결과 보관 기간을 줄이면 저장하는 결과가 줄어듭니다. 오래 쓰지 않은 호스트의 모델을 언제 정리할지는 별도 설정입니다.
 
 | 설정 | 기본값과 변경 기준 |
 | --- | --- |
@@ -103,6 +121,8 @@ GET _ml/anomaly_detectors/<job_id>/_stats
 | `renormalization_window_days` | 점수 재조정 기간은 기본 30일과 bucket span 100배 중 긴 쪽입니다. |
 | `model_snapshot_retention_days` | 신규 작업은 최신 스냅샷 기준 기본 10일입니다. `daily_model_snapshot_retention_after_days` 기본값은 1일로, 그보다 오래된 날에는 첫 스냅샷만 남깁니다. |
 | `background_persist_interval` | 기본은 3~4시간 사이 임의 값이고 최소 1시간입니다. 수 GB 모델은 저장에 10~20분이 걸릴 수 있습니다. |
+
+클러스터 상한을 낮췄다면 기존 작업의 설정을 다시 조회하세요. [자체 구축 Elasticsearch 9.6.0 Trial에서 두 번](https://github.com/Munsik/engineering-notes/tree/a0e4978968b962c597ac4a8ae0bf5e3cc7749e0f/labs/editorial-103/latest-and-cap) 상한을 `64mb`로 두고 작업을 만들었습니다. 한도를 생략한 작업과 `64mb`를 명시한 작업 모두 `64mb`로 생성됐습니다. `65mb` 요청은 HTTP 400으로 거절됐습니다. 상한을 `32mb`로 낮춰도 기존 두 작업은 `64mb`였고, 한도를 생략하고 새로 만든 작업만 `32mb`였습니다. 작업을 열지 않았으므로 노드에 배정될지는 알 수 없습니다.
 
 한도를 올릴 때는 [데이터 피드를 멈추고 작업을 닫은 뒤](../06-operations/#설정을-바꾸는-순서) 변경하세요. [Kibana 9.5.0](https://www.elastic.co/docs/release-notes/kibana)부터 작업 편집 화면에서 추정값이 현재 값과 다르면 Apply로 반영할 수 있습니다. 현재 모델 사용량보다 낮게 설정하려면 새 작업이 필요합니다. `hard_limit`으로 놓친 대상까지 분석해야 한다면 원본 보존과 가용 용량을 확인하고 한도를 높인 새 작업에서 해당 기간을 재생하세요.
 
