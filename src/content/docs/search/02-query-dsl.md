@@ -17,7 +17,7 @@ ERROR 또는 503을 찾는 검색에 결제 서비스 필터를 추가했더니 
 :::
 
 :::note[기준]
-- Elasticsearch 9.x의 `bool`과 캐시 문서를 2026년 12월 22일에 확인했습니다. 로컬 9.5.7 실험은 [Basic 구독](https://www.elastic.co/subscriptions)에서 진행했습니다. Elastic Cloud Hosted(ECH) 결과는 별도로 표시합니다. Serverless에서는 검증하지 않았습니다.
+- 2026년 12월 25일에 확인한 구독표에서 Query DSL은 [자체 관리형](https://www.elastic.co/subscriptions)의 Basic부터, [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud)의 Standard부터 사용할 수 있습니다. 실험 A~G는 로컬 9.5.7 Basic, I와 J는 Elastic Cloud Hosted(ECH) 9.5.5에서 진행했습니다. 9.6.0의 문서 ID 비교는 실험별로 Basic과 Trial을 구분했습니다. Serverless는 시험하지 않았습니다.
 - 실험 A~G는 로컬 Elasticsearch 9.5.7 단일 노드(vCPU 1, JVM heap 1GB, 보안 끔)에서 했습니다. A~D와 G는 합성 로그 100만 건(`lab-logs`, primary 1개, force merge 후 segment 1개), E는 숫자 ID 100만 건, F는 같은 로그 생성기로 만든 30만 건을 사용했습니다. 단일 노드라 절대 시간보다 cache 통계와 결과 건수에 의미가 있습니다. 실험 코드와 결과는 [`labs/search/query-dsl/`](https://github.com/Munsik/engineering-notes/tree/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl)에 있습니다.
 - 비용이 큰 query 유형(큰 terms 집계, 깊은 페이지, 앞이 열린 wildcard, script)과 보호 설정은 [운영 06](../../operations/06-expensive-queries/)에서 다뤘습니다.
 - [Dev Tools 예제](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/console/02-query-dsl.console)는 실습 전용 환경에서 실행하세요. 첫 검색에는 시간 조건이 있어 아래 전체 기간 집계와 건수가 다를 수 있습니다.
@@ -124,6 +124,14 @@ GET lab-logs/_search
 }
 ```
 
+### 값 두 개를 한 절에 넣으면
+
+세 가지 점검 x, y, z 중 둘 이상을 통과한 요청을 찾습니다. `passed`는 통과한 항목을 담은 `keyword` 배열입니다. a는 x, b는 x와 y, c는 세 항목을 모두 통과했고 d에는 필드가 없습니다. 같은 환경 필터와 `minimum_should_match: 2`를 유지한 채 x와 y를 [`terms` 한 절](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-terms-query)로 묶으면 b가 남을까요?
+
+[자체 관리형 9.6.0 Basic에서 두 번](https://github.com/Munsik/engineering-notes/tree/14c5a442af25f8572ab140f865be5282ad7e9b09/labs/editorial-103/scope-and-clauses) 확인했습니다. `should`에 `term` 절을 세 개 두면 b와 c가 남았습니다. x와 y를 묶고 z를 별도 절로 두면 c만 남았습니다. b는 값 두 개가 맞아도 일치한 절은 하나입니다. 세 절로 되돌리자 b와 c가 다시 나왔습니다. 점검 항목별로 하나씩 세려면 절을 나눠 두세요.
+
+[핵심 판단](#key-takeaway)
+
 ### 짤 때 지키는 것
 
 - 필수 조건 중 점수에 반영할 것은 `must`, 일치 여부만 볼 것은 `filter`에 둡니다.
@@ -166,12 +174,12 @@ GET lab-logs/_search
 | `term`, `terms` | `keyword`, 숫자, `date`, `ip` | 정확한 값 | `text`에서는 검색어를 분석하지 않아 색인된 토큰과 일치해야 함 |
 | `range` | 숫자, `date`, `ip` | 범위 | 날짜에 `now`를 쓰면 cache가 어려움(아래) |
 | [`exists`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-exists-query) | 여러 타입 | 색인된 값 확인 | 기본 매핑에서 `null`과 빈 배열은 불일치 |
-| `match` | `text` | 단어 검색. `operator`, `minimum_should_match`, `fuzziness` | `keyword`에 쓰면 `term`처럼 동작 |
+| `match` | `text` | 단어 검색. `operator`, `minimum_should_match`, `fuzziness` | 기본 `keyword` 매핑에서 정확히 일치하는 값을 찾을 때는 `term` 사용 |
 | `match_phrase` | `text` | 순서가 맞는 구 | `match_only_text`에서는 `_source`를 읽어 느림 |
 | `multi_match` | 여러 `text` | 여러 필드에서 검색 | `copy_to` 적용 전후에 일치 문서와 시간 비교 |
 | `query_string` | 여러 필드 | Lucene 문법 | 문법 오류를 허용하려면 `simple_query_string` 검토 |
 | `prefix`, `wildcard`, `regexp`, `fuzzy` | `keyword`, `text` | 접두사, 패턴, 편집 거리 | 확장되는 용어 수와 실행 비용 확인 |
-| [`kql`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query) | 여러 필드 | KQL 표현식 | `query`에 문자열 전달 |
+| [`kql`](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-kql-query) | 여러 필드 | KQL 표현식 | Elastic Stack 9.1부터 정식 지원. `query`에 문자열 전달 |
 
 ## mapping이 검색을 바꾸는 지점
 
@@ -349,7 +357,7 @@ Elasticsearch에는 검색 cache가 두 가지 있습니다.
 
 [실험 G](https://github.com/Munsik/engineering-notes/blob/2ec3a6280cf06df1390dd62508e5f6706cc7ff9e/labs/search/query-dsl/results/exp_g.json)에서는 `size: 0`으로 전체 기간을 겨냥한 상대 범위(`now-4h/m`부터 `now/m`까지)와 최초·최종 문서의 절대 시각을 비교했습니다. 두 조건 모두 두 회차 각각 20회 중 요청 캐시 적중 19회였습니다. 요청 시각과 집계 결과를 저장하지 않아 두 범위가 같은 문서를 포함했는지, 내부에서 어떤 조건을 제거했는지는 확인할 수 없습니다.
 
-같은 기간의 집계를 반복할 때는 아래 예시 시각을 데이터에 맞게 바꾸고 요청 본문을 고정하세요. 캐시 초기화는 실습 인덱스에서만 진행하세요.
+같은 기간의 집계를 반복할 때는 아래 예시 시각을 데이터에 맞게 바꾸고 요청 본문을 고정하세요. 보안이 켜진 환경에서 [캐시 초기화](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-clear-cache)에는 인덱스 권한 `manage`, [통계 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-stats)에는 `monitor`가 필요합니다. 초기화는 실습 인덱스에서만 하세요. 아래 `primaries`에는 복제본에서 처리한 검색이 빠집니다. 복제본까지 합산하려면 두 곳의 `primaries`를 모두 `total`로 바꾸세요.
 
 ```console
 # 측정 전에 cache 비우기
@@ -374,7 +382,7 @@ GET lab-logs/_search?request_cache=true
 GET lab-logs/_stats/query_cache,request_cache?filter_path=_all.primaries.query_cache,_all.primaries.request_cache
 ```
 
-다른 요청이 없는 상태에서 조회 전후의 `request_cache.hit_count` 차이를 확인하세요. [QueryCacheStats](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/cache/query/QueryCacheStats.java#L94-L112)에서 `query_cache.cache_count`는 문서 ID 집합을 추가한 누적 횟수이고 `cache_size`는 현재 남은 집합 수입니다. 예를 들어 3개를 넣은 뒤 1개를 내보내면 두 값은 각각 3과 2입니다.
+다른 요청이 없는 상태에서 조회 전후의 `request_cache.hit_count` 차이를 확인하세요. [QueryCacheStats](https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/index/cache/query/QueryCacheStats.java#L94-L112)에서 `query_cache.cache_count`는 문서 ID 집합을 추가한 누적 횟수이고 `cache_size`는 현재 남은 집합 수입니다. 예를 들어 빈 캐시에 3개를 넣은 뒤 1개를 내보내면 두 값은 각각 3과 2입니다.
 
 ### 전체 건수를 세지 않는다
 
@@ -405,10 +413,10 @@ GET lab-logs/_search
 
 ## 확인 방법
 
-- [Profile API](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-profile)는 query와 집계 단계별 시간을 보여 줍니다. profile 자체의 비용이 커서 절대 시간보다 상대 비교에 씁니다.
+- [Profile API](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-profile)는 query와 집계 단계별 시간을 보여 줍니다. 네트워크 지연, 대기열에서 보낸 시간, 조정 노드에서 샤드 응답을 합치는 시간은 빠집니다. 측정 자체에도 비용이 드니 사용자 대기 시간은 프로파일링을 끄고 클라이언트에서 따로 재세요.
 - Kibana Dev Tools의 Search Profiler가 같은 결과를 그림으로 보여 줍니다.
 - 두 캐시의 `hit_count`와 `miss_count` 증가분을 확인합니다. 쿼리 캐시에서는 `cache_count`와 `cache_size`도 구분합니다.
-- `_validate/query?explain`으로 쿼리의 유효성과 설명을 확인합니다.
+- [`_validate/query?explain`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-validate-query)은 검색을 실행하지 않고 기본적으로 인덱스마다 임의의 샤드 하나에서 쿼리를 검증합니다. 모든 샤드를 확인하려면 `all_shards=true`를 추가하세요. `valid: true`여도 어떤 문서가 남는지는 검색으로 확인해야 합니다.
 
 ```console
 GET lab-logs/_validate/query?explain
@@ -457,7 +465,7 @@ A팀을 찾는 `should`만 두면 `a`, `b`가 나옵니다. 같은 `bool`에 pro
 
 **결제 장애 후보만 보여 주려면 결제 서비스 필터와 같은 `bool`에 ERROR와 503을 각각 `should`로 넣고 `minimum_should_match: 1`을 지정하세요.**
 
-`should`만 있을 때는 하나 이상 맞아야 합니다. 같은 `bool`에 `filter`를 추가하면 기본 최소 일치 수가 1에서 0으로 바뀌어 선택어가 모두 빠진 문서도 통과할 수 있습니다. 검색 담당자는 같은 결제 로그를 두고 ERROR 200과 INFO 503은 남고 INFO 200은 빠지는지 ID로 확인하세요. 하나라도 어긋나면 배포를 보류하세요.
+같은 `bool`에 `should`가 있고 `must`와 `filter`가 모두 없을 때만 기본 최소 일치 수가 1입니다. 결제 서비스 필터를 넣으면 기본값이 0으로 바뀌어 두 조건 모두에 맞지 않는 INFO 200도 통과할 수 있습니다. 검색 담당자는 같은 결제 로그를 두고 ERROR 200과 INFO 503은 남고 INFO 200은 빠지는지 ID로 확인하세요. 하나라도 어긋나면 배포를 보류하세요.
 
 합성 문서 세 건에서 운영 환경 필터를 추가하자 결과 수는 두 건 그대로인데 A팀 개발 문서 `b` 대신 B팀 운영 문서 `c`가 들어왔습니다. A팀의 운영 문서만 필요하다면 `minimum_should_match: 1`을 지정하고 응답에 ID `a`만 남는지 확인하세요. 모든 팀을 보여 주고 A팀에 가점만 주려면 `c`도 남도록 최소 일치 수를 0으로 두세요.
 

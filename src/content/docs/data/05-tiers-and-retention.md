@@ -17,8 +17,8 @@ sidebar:
 :::
 
 :::note[기준]
-- 티어 비교는 Elasticsearch 9.5.5에서, 닫힌 인덱스의 검색 범위는 9.6.0에서 확인했습니다. 2026년 12월 22일에 보존 기간과 전환 조건을 공식 문서에서 다시 확인했습니다.
-- 자체 관리형의 [검색 가능한 스냅샷](https://www.elastic.co/subscriptions)([searchable snapshot](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots))은 Enterprise 기능입니다. Elastic Cloud Hosted(ECH)의 계약 조건은 별도로 확인하세요. Serverless에서는 이 글의 티어 전환 절차를 적용할 수 없습니다.
+- 티어 비교는 Elasticsearch 9.5.5에서, 닫힌 인덱스의 검색 범위는 9.6.0에서 확인했습니다. 2026년 12월 22일에 보존 기간을, 25일에 전환 조건과 구독 등급을 공식 문서에서 다시 확인했습니다.
+- [검색 가능한 스냅샷](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore/searchable-snapshots)은 [자체 관리형](https://www.elastic.co/subscriptions)과 [Elastic Cloud Hosted(ECH)](https://www.elastic.co/subscriptions/cloud) 모두 Enterprise 등급이 필요합니다. 이전할 배포의 구독 등급을 먼저 확인하세요. Serverless에서는 이 글의 티어 전환 절차를 적용할 수 없습니다.
 - 실측은 로컬 Elasticsearch 9.5.5 단일 노드(JVM heap 1GB, shared cache 1GB)에서 trial 라이선스로 했습니다. snapshot repository는 같은 디스크의 `fs` 타입입니다. S3 repository에서의 첫 조회는 Elastic Cloud Hosted 9.5.5에서 따로 쟀습니다(아래 "S3 repository에서 첫 조회"). 실험 코드와 결과는 [`labs/data/tiers-and-retention/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/tiers-and-retention)에 있습니다.
 :::
 
@@ -74,19 +74,19 @@ PUT _ilm/policy/logs-1y
 ILM `searchable_snapshot` action에서 알아 둘 동작입니다([Searchable snapshot action](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot)).
 
 - hot, cold, frozen phase에 쓸 수 있습니다. frozen에서는 partially mounted index(`partial-` 접두사)를, 나머지에서는 fully mounted index(`restored-` 접두사)를 만듭니다.
-- hot과 cold 둘 다에 넣지 않습니다. cold로 옮기는 단계가 실패할 수 있습니다.
+- hot과 cold 양쪽에 지정하면 cold로 옮기는 단계가 실패할 수 있습니다. hot에서 지정했다면 이후 단계에 `shrink`나 `forcemerge`를 넣을 수 없습니다.
 - 데이터 스트림의 쓰기 인덱스에는 적용되지 않습니다. 예제에서는 롤오버로 쓰기 대상을 바꿉니다.
-- `force_merge_index` 기본값이 `true`입니다. force merge는 이 action 바로 앞 tier(hot이나 warm)에서 실행되므로, 그 tier 노드에 여유 디스크가 필요합니다([02](../02-merge-and-force-merge/#해도-되는-때) 참고).
+- `force_merge_index` 기본값이 `true`입니다. 병합은 전환 직전의 티어에서 실행됩니다. 위 정책에서는 hot 노드에 여유 디스크가 필요합니다([02](../02-merge-and-force-merge/#해도-되는-때) 참고).
 - `force_merge_index`가 켜져 있으면 `force_merge_on_clone`(기본 `true`)으로 복제본 없는 복제 인덱스에서 병합할 수 있습니다.
 - [삭제 작업](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-delete)은 기본적으로 같은 정책에서 만든 스냅샷도 삭제합니다. 남기려면 `delete_searchable_snapshot: false`로 설정합니다.
 - `replicate_for`를 주면 지정한 기간만 replica 하나를 붙여 mount합니다. 정책에서 처음 실행하는 searchable snapshot 작업에만 쓸 수 있습니다. 다음 단계에 `min_age`가 있으면 그보다 짧게 지정하세요.
 
 ### data stream lifecycle로 frozen 보내기
 
-9.5부터는 ILM 없이 data stream lifecycle만으로도 frozen 전환을 할 수 있습니다([Searchable snapshots for data streams](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots)).
+Elastic Stack 9.5부터는 data stream lifecycle의 frozen 전환이 정식 지원됩니다. ILM은 필요하지 않습니다([Searchable snapshots for data streams](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots)).
 
 - 기본 스냅샷 저장소와 Enterprise 라이선스를 확인하세요. `frozen_after`는 기본 데이터 스트림의 수명 주기에만 지정할 수 있습니다. 실패 저장소에는 적용할 수 없습니다.
-- `frozen_after: 30d`를 지정하면 인덱스를 만든 지 30일이 지나야 [frozen 전환](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots) 대상이 됩니다. 이미 전환 대상으로 표시된 인덱스는 이 값을 바꿔도 전환이 계속됩니다.
+- `frozen_after: 30d`를 지정하면 인덱스를 만든 지 30일이 지나야 [frozen 전환](https://www.elastic.co/docs/manage-data/lifecycle/data-stream/dlm-searchable-snapshots) 대상이 됩니다. 새 전환을 막으려면 수명 주기를 갱신할 때 `frozen_after`를 빼거나 `null`로 설정하세요. 이미 전환 대상으로 표시된 인덱스는 계속 전환됩니다.
 - `data_retention: 365d`를 지정하고 [실제 적용되는 보존 기간](https://www.elastic.co/docs/manage-data/lifecycle/data-stream)도 365일이라면, frozen으로 옮긴 인덱스도 `generation_time`이 365일을 넘으면 삭제 대상이 됩니다. 이 값은 보통 롤오버 후 경과 시간입니다. 각 이벤트가 발생한 날부터 정확히 365일 뒤에 삭제된다는 보장은 없습니다.
 - 전환 중에는 쓰기를 막습니다. 복제본이 있다면 복제본 수를 0으로 설정한 복제 인덱스를 만듭니다. 샤드당 세그먼트 하나로 병합한 뒤 스냅샷을 만들고 부분 마운트해 데이터 스트림 안에서 기존 인덱스를 교체합니다. mount된 index 이름은 `dlm-frozen-<원래 이름>`입니다.
 
@@ -286,6 +286,8 @@ Elasticsearch에 내장된 기능이 아니라 별도로 돌리는 Python 도구
 
 이전 장부가 열려 있어도 검색에서 빠질 수 있습니다. [추가 시험](https://github.com/Munsik/engineering-notes/tree/a495ad4ba0ed833170e3c48f9845d7dab68f02e5/labs/editorial-103/scope-recheck)에서는 두 장부를 열어 두고 이전 장부만 숨겼습니다. 두 회차 모두 `ledger-*`에 `expand_wildcards=open`을 쓰면 b만, `open,hidden`을 쓰면 a와 b가 나왔습니다. 숨김을 해제하면 `open`으로도 둘 다 나왔습니다. 감사 범위에 속하는 인덱스를 먼저 확인한 뒤 조회 범위를 정하세요.
 
+건수와 [문서 ID](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-id-field)가 모두 같으면 안심해도 될까요? [별도 실험](https://github.com/Munsik/engineering-notes/tree/14c5a442af25f8572ab140f865be5282ad7e9b09/labs/editorial-103/scope-and-clauses)에서는 이전 장부 `old`와 예비 장부 `spare`에 각각 a를, 현재 장부 `new`에 b를 넣었습니다. 조회 대상을 `old,new`에서 `spare,new`로 바꿨다가 되돌려 보세요. 자체 관리형 9.6.0 Basic에서 두 번 시험한 결과, 매번 a와 b가 나왔습니다. 중간 조회에서만 a의 출처가 달랐습니다. 감사 목록과 대조할 때는 각 문서의 `_index`와 `_id`를 함께 남기세요.
+
 [핵심 판단](#key-takeaway)
 
 ## 판단 기준
@@ -293,9 +295,9 @@ Elasticsearch에 내장된 기능이 아니라 별도로 돌리는 Python 도구
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**반복 조회가 빨라도 이전을 보류하세요. 실제 룰이 첫 실행부터 필요한 기록을 빠짐없이 읽고 기한 안에 끝나는지 먼저 확인하세요.**
+**룰의 첫 실행이 기한을 넘기거나 필수 장부가 하나라도 빠지면 frozen 이전을 보류하세요. 반복 조회가 빨라도 결정은 같습니다.**
 
-Hosted 9.5.5에서 첫 100건 조회는 1,832ms와 1,789ms, 반복 조회 중앙값은 각각 64.5ms와 53ms였습니다. 이 수치로는 룰이 언제 끝났는지 알 수 없습니다. 운영자는 캐시가 비어 있을 때 룰 실행 이력에서 완료 시각을 확인하고, 감사 목록과 실제 조회한 장부를 대조하세요. 장부가 빠졌다면 해당 구간을 복구하고 두 조건을 다시 확인하세요.
+Hosted 9.5.5에서 부분 마운트한 인덱스의 첫 100건 조회에 걸린 서버 처리 시간은 1,832ms와 1,789ms였습니다. 반복 조회 중앙값은 각각 64.5ms와 53ms였습니다. 이 수치로는 룰이 언제 끝났는지 알 수 없습니다. 운영자는 캐시가 비어 있을 때 룰 실행 이력에서 완료 시각을 확인하고, 감사 목록과 실제 조회한 장부를 대조하세요. 장부가 빠졌다면 해당 구간을 복구하세요. 첫 실행이 늦었다면 현재 티어를 유지하세요. 첫 실행이 모든 필수 장부를 조회하고 기한 안에 끝났다는 기록이 있어야 이전을 다시 검토할 수 있습니다.
 
 </aside>
 
