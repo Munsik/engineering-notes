@@ -1,7 +1,7 @@
 ---
 title: "Migrating OpenSearch and older Elasticsearch data to Elasticsearch 9.x"
 description: "Choose a transfer method based on source version and access. Before cutover, compare mappings, document counts and the results of identical searches and aggregations."
-translatedFrom: dd0cb80aa13bfa9b214e914e2c761d1617fc6d0c
+translatedFrom: ccc4bcd8d2142336e07efcb718616624e36e95ab
 sidebar:
   label: 10. Data migration
   order: 10
@@ -10,7 +10,7 @@ sidebar:
 Document counts match after migration, but daily revenue differs. Pause the cutover and find the first day that diverges. Which records, mappings and time zone settings could account for the discrepancy?
 
 :::note[Scope]
-- The examples target self-managed Elasticsearch 9.6.0. See the [9.x API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) and [release notes](https://www.elastic.co/docs/release-notes/elasticsearch), checked December 21, 2026. Serverless is outside this scope.
+- The examples target self-managed Elasticsearch 9.6.0. See the [9.x API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) and [release notes](https://www.elastic.co/docs/release-notes/elasticsearch), checked December 24, 2026. Serverless is outside this scope.
 - The [Elastic Cloud Hosted 9.5.5 test summary](https://github.com/Munsik/engineering-notes/blob/main/labs/change/README.md) covers a run without `remote`. The original responses were unavailable for review. The 9.6.0 tests covered a remote copy between two local clusters and retries within one Hosted cluster.
 - The requests below use October in Seoul. Their date filters differ from the [original Console commands](https://github.com/Munsik/engineering-notes/blob/main/labs/change/data-migration.console) and the recorded tests. The revised requests and the OpenSearch integration are unverified.
 
@@ -29,9 +29,11 @@ December 18, 2026 measurements · [Environment, inputs and replay](https://githu
 | Logstash | Elasticsearch or OpenSearch | Requires an input that can read the source | Can transform records in transit | Check plugin compatibility and throughput |
 | Replay | Original logs, database or queue | Requires access to the originals and a way to replay them | Applies new mappings and pipelines | Recovery depends on source retention |
 
-[Remote reindex](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices) forwards the query to the source. Use syntax the source understands. Elasticsearch 9.6.0 normally pages through a consistent view of the source using a point in time (PIT) when the source runs Elasticsearch 7.10 or later. It uses scroll for older sources.
+[Remote reindex](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices) forwards the query unchanged. Use syntax the source understands. With a source running Elasticsearch 7.10 or later, 9.6.0 pages through a point in time (PIT). The request’s `scroll` parameter has no effect here. [`cluster.reindex.pit.keep_alive`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-management-settings) controls PIT lifetime and defaults to 15 minutes. Use `scroll` to adjust the search context lifetime only for sources older than 7.10.
 
-In the [snapshot compatibility table](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore), first check that the snapshot version is no newer than the destination. Then check which version created the index. For a 9.6.0 destination, consider archive indices for 5.x and 6.x data. For 7.x, you can also consider searchable snapshots. Both features require Enterprise on [self-managed deployments, page 3](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf). If you need to write to the data, copy it into a new index from a cluster that can read the originals.
+In the [snapshot compatibility table](https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore), first check that the snapshot version is no newer than the destination. Then check which version created the index. For a 9.6.0 destination, consider archive indices for 5.x and 6.x data. For 7.x, you can also consider searchable snapshots. Both features require Enterprise on [self-managed deployments, page 3](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf).
+
+[Archive indices](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions) support search and field capabilities but lack GET by document ID and write APIs. If you need writes and can read `_source`, reindex into a new index.
 
 For Logstash, choose the [Elasticsearch input](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-elasticsearch) or the [OpenSearch input](https://docs.opensearch.org/latest/tools/logstash/read-from-opensearch/) for the source. Pin the versions you plan to use with the [Elasticsearch output](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch) and check sample IDs and fields. The individual plugin guides do not establish compatibility for the combination.
 
@@ -46,16 +48,18 @@ flowchart TB
   E -- No --> F{"Can you restore normally?"}
   F -- Yes --> G["Snapshot restore"]
   F -- No --> H["Read-only access requires a version and license check<br/>For writes, consider remote reindex"]
-  E -- Yes --> I["Reindex from remote"]
+  E -- Yes --> I{"Is _source enabled for every document<br/>and can the destination reach the source?"}
+  I -- Yes --> J["Reindex from remote"]
+  I -- No --> K["Pause and recover the originals or fix connectivity"]
 ```
 
-- If you need to change mappings, consider remote reindex or replay. Restoring a snapshot preserves the original mappings.
+- Even if you need new mappings, [remote reindex](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) cannot copy documents when the source has `_source` disabled. Check whether you can rebuild them from the original logs or database. A regular snapshot restore preserves the existing mappings.
 - If logs expire soon, consider keeping the source cluster read-only until they expire. Check the [version requirements in 08](../08-major-upgrade/#also-check) before searching across clusters.
 - For large datasets, consider replaying or reindexing recent records and using compatible snapshots or archives for infrequent historical queries.
 
 ## Moving mappings and lifecycle policies
 
-Move the definitions before the data.
+[Reindex](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex) does not copy mappings, shard counts or replica counts. Prepare the destination settings first. If the source already transformed the documents, check whether [running the same pipeline again](https://www.elastic.co/docs/manage-data/migrate/migrate-data-using-reindex-api) would change the values. For example, if the source multiplied amounts by 100, skip that conversion when copying historical records.
 
 1. For an Elasticsearch source, export index templates, mappings, analyzers, ingest pipelines and ILM policies. For other sources, record what each setting does.
 2. Check which settings the destination supports and identify deprecated or removed options. Verify behavior even when the names match.
@@ -71,9 +75,11 @@ Run [`_analyze`](https://www.elastic.co/docs/api/elasticsearch/operation/operati
 reindex.remote.whitelist: ["old-es-01:9200", "old-es-02:9200"]
 ```
 
-Check [remote host and TLS settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-management-settings) on each destination node that can coordinate the request. If the source uses a private certificate authority, configure the destination to trust it. For a Hosted destination, follow the [Hosted procedure](https://www.elastic.co/docs/manage-data/migrate/migrate-from-a-self-managed-cluster-with-a-self-signed-certificate-using-remote-reindex).
+On self-managed clusters, allow the [source host and port](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices) on every **destination** node that can coordinate the request. Omit the scheme in the list above and include `https://` in `remote.host` below. A matching [`reindex.remote.blocklist`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-management-settings) entry blocks the connection even if the host is allowed.
 
-This example assumes an existing destination data stream and a source named `app-logs` that covers all October transactions. Check for reused IDs across source indices first. With security enabled, [the remote user needs cluster `monitor` and source `read`, and the destination user needs `write`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex).
+On Elastic Cloud Hosted and ECE, the [default list](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/index-management-settings) is `["*.io:*", "*.com:*"]`. It does not cover `old-es-01:9200`. [Setting your own list replaces the defaults](https://www.elastic.co/docs/manage-data/migrate/migrate-data-using-reindex-api), so include any other sources you still need. The destination must also be able to reach the source over the network. If the source uses a private certificate authority, configure the destination to trust it ([Hosted procedure](https://www.elastic.co/docs/manage-data/migrate/migrate-from-a-self-managed-cluster-with-a-self-signed-certificate-using-remote-reindex)).
+
+Run this request on the destination cluster. It assumes that `app-logs` covers all October transactions and that `logs-app-default` already exists as a regular data stream. Check for reused IDs across source indices and verify that the destination can parse [each document’s `@timestamp` as `date` or `date_nanos`](https://www.elastic.co/docs/manage-data/data-store/data-streams). With security enabled, [the remote user needs cluster `monitor` and source `read`, and the destination user needs `write`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-reindex).
 
 ```console
 POST _reindex?wait_for_completion=false
@@ -148,6 +154,8 @@ For these tests, divide version conflicts by the number of eligible source docum
 **Partial overlap.** In a [single-node 9.6.0 test](https://github.com/Munsik/engineering-notes/tree/467ce033e1b897274413319211a114fd6ede762d/labs/editorial-103/boundaries), only ID `1` of three source IDs already existed at the destination. Its source value was 1 and its destination value was 99. In both runs, `create` with `conflicts: proceed` inserted two records and left 99 in place after one conflict. From the same initial state, default writes inserted two records and updated one, restoring 1. The test checked the insert, update and conflict counts and read back ID `1`.
 
 If you combine multiple source indices, check whether the [same ID](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reindex-indices) identifies the same transaction. If the transactions differ, give each a unique destination ID before copying. If they are versions of one transaction, preserve the version the ledger identifies as current.
+
+In a [self-managed 9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/1529192e3647b7408def5ec0ba0f0e2ff0a3f4d6/labs/editorial-103/routing-and-identity), east and west each used IDs 1 and 2 for distinct transactions. The amounts were 10 and 40 in east and 20 and 30 in west. Starting with an empty regular index, we ran one `_reindex` request per source using default writes. Copying east first left 20 and 30. Copying west first left 10 and 40. Both destinations held two transactions totaling 50. The ledger showed four totaling 100. Prefixing each ID with its source name in a fresh destination preserved all four amounts. Both runs with synthetic transactions agreed. The order here applies only to two sequential requests.
 
 ### Replaying a canceled order
 

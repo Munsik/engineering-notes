@@ -1,7 +1,7 @@
 ---
 title: "Sizing Elasticsearch shards and bulk requests"
 description: "Estimate the primary count from volume and target shard size. Benchmark increasing bulk sizes with real documents and check for uneven writes across shards."
-translatedFrom: dd0cb80aa13bfa9b214e914e2c761d1617fc6d0c
+translatedFrom: ccc4bcd8d2142336e07efcb718616624e36e95ab
 sidebar:
   label: 04. Shards and bulk
   order: 4
@@ -10,8 +10,8 @@ sidebar:
 After you increase the bulk size, the write queue grows on just one node. Before changing the batch size again, compare how many documents each primary shard indexed over the same interval and group the results by node. The next step depends on whether one shard took most of the writes or several busy shards shared a node.
 
 :::note[Scope]
-- The tests used self-managed Elasticsearch 9.5.5 and 9.6.0 and Elastic Cloud Hosted (ECH) 9.6.0. I checked the guidance on shard placement, bulk sizing, and tenant access on December 21, 2026.
-- On Elastic Cloud Serverless, Elastic manages and adjusts sharding automatically, and custom routing is not available ([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). The shard count decisions in this article do not apply to Serverless.
+- The tests used self-managed Elasticsearch 9.5.5 and 9.6.0 and Elastic Cloud Hosted (ECH) 9.6.0. I checked the guidance on shard placement, bulk sizing, and tenant access on December 24, 2026.
+- On Elastic Cloud Serverless, Elastic manages and adjusts sharding automatically, and data stream lifecycle manages retention. Serverless supports neither custom routing nor ILM ([Differences from other Elasticsearch offerings](https://www.elastic.co/docs/deploy-manage/deploy/elastic-cloud/differences-from-other-elasticsearch-offerings)). The shard count decisions in this article do not apply to Serverless.
 - The [original experiment](https://github.com/Munsik/engineering-notes/tree/main/labs/data/shards-and-bulk) ran on one 9.5.5 node with one vCPU and a 1 GB JVM heap. I measured distributed performance separately on three hot nodes in Elastic Cloud Hosted 9.6.0 on December 20, 2026.
 :::
 
@@ -44,14 +44,17 @@ Measure throughput and recovery time with your own data on hardware representati
 
 ### Default rollover conditions
 
-Check which policy applies first. The original ILM policy response is unavailable. The data stream lifecycle defaults below can change across versions.
+On self-managed clusters and ECH, check the last entry in the `indices` array returned by [`GET _data_stream/<name>`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-data-stream). Its `index_name` and `managed_by` identify the current write index and the system managing it. `next_generation_managed_by` applies to the next index. The original ILM policy response is unavailable.
 
-| Management | Conditions to check | Where to look |
-| --- | --- | --- |
-| Built-in ILM `logs` policy | `max_age`, `max_primary_shard_size` | `GET _ilm/policy/logs` |
-| Data stream lifecycle | `max_age=auto`, `max_primary_shard_size=50gb`, `min_docs=1`, `max_primary_shard_docs=200000000` | Default of [`cluster.lifecycle.default.rollover`](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/data-stream-lifecycle-settings) |
+| Current manager | What to check |
+| --- | --- |
+| Index Lifecycle Management (ILM) | During the hot phase, inspect `phase_execution.phase_definition.actions.rollover` in [`GET <write-index>/_ilm/explain`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ilm-explain-lifecycle). After a policy update, ILM may still use a [cached phase definition](https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management/index-lifecycle). |
+| Data stream lifecycle | Check `rollover` in [`GET _data_stream/<name>/_lifecycle?include_defaults=true`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-data-lifecycle). The [documented defaults](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/data-stream-lifecycle-settings) require at least one document and any of three triggers. A primary reaches 50 GB or 200 million documents, or the index reaches an age based on retention (`max_age=auto`). Defaults can change. |
+| Unmanaged | Neither system manages this index. Check whether another process handles rollover. |
 
-Using `max_age` alone can leave a low-volume stream with many small shards. For a nonempty index with fewer than 200 million documents per shard, ILM requires [at least one maximum and every minimum](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-rollover) for rollover. Suppose you add `max_age: 7d` to the two size conditions above. After seven days, two primary shards of 9GB and 2GB still fall short. Shards of 10GB and 1GB qualify despite the same total size. Delaying rollover also delays the next phase. If you have a deletion deadline, check low-volume periods before setting a minimum. Record the largest primary size and the rollover date before [planning where to keep older data](../05-tiers-and-retention/).
+[ILM rollover](https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-rollover) requires at least one `max_*` condition and every `min_*` condition to be met. ILM skips empty indices by default and has a built-in rollover trigger at 200 million documents on any shard.
+
+Suppose you add `max_age: 7d` to the two size conditions above and each shard holds fewer than 200 million documents. Seven days after index creation, two primaries of 9 GB and 2 GB still fall short. Primaries of 10 GB and 1 GB qualify despite the same total size. The next phase’s `min_age` runs from rollover. If you have a deletion deadline, check whether low-volume periods delay reaching the minimum size before [planning where to keep older data](../05-tiers-and-retention/).
 
 ## How bulk and shards interact
 
@@ -167,15 +170,15 @@ Following [Elastic’s indexing guidance](https://www.elastic.co/docs/deploy-man
 
 The tests left a gap between 1,000 and 5,000 documents per request. Try several sizes in that range and compare throughput, request latency, and rejections to see where larger batches stop helping.
 
-Related defaults:
+For self-managed clusters and ECH, use `os.allocated_processors` from [`GET _nodes/os`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-nodes-info) to calculate thread pool sizes. Setting `node.processors` can make this count differ from the JVM’s `available_processors`.
 
 | Item | Default | Source |
 | --- | --- | --- |
 | `write` thread pool size | Number of allocated processors. Handles shard-level writes and ingest processors | [Thread pool settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/thread-pool-settings) |
 | `write` queue size | `max(10000, processors x 750)`. 10,000 up to 9.1 | Same page |
 | `write_coordination` thread pool | Since 9.1. Handles bulk request coordination. Size is the processor count, queue 10,000. Up to 9.0 the `write` pool did this too | Same page |
-| Maximum HTTP request size | `http.max_content_length` defaults to 100 MB | [Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) |
-| Indexing pressure | `indexing_pressure.memory.limit` defaults to 10% of heap. At the limit, the node rejects new coordinating and primary operations. Replica operations have a threshold of 1.5 times that limit. | [Indexing pressure](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/indexing-pressure-settings) |
+| HTTP request body limit | `http.max_content_length` defaults to `100mb` before compression. Send fewer documents per request if the body exceeds the limit. | [HTTP settings](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/networking-settings) |
+| Indexing pressure | `indexing_pressure.memory.limit` defaults to 10% of heap. The node rejects new coordinating and primary work when outstanding bytes across all three stages reach the limit. For new replica work, it compares outstanding replica bytes alone with 1.5 times that limit. | [Indexing pressure](https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/indexing-pressure-settings) |
 
 Even with HTTP 200, `errors: true` in the [bulk response](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) means at least one operation failed. The `items` array follows the order of the submitted operations. Suppose you send three `create` operations for A, B, and C to the same index and only the second returns [409](https://www.elastic.co/docs/api/elasticsearch/operation/operation-create). A document with B’s ID already exists. The status tells you nothing about whether its contents match. Compare the stored document with the original event for B before treating it as a duplicate or an ID collision.
 
@@ -254,13 +257,15 @@ On one node, the test routed 200,000 synthetic documents across four primaries. 
 | 3 | 148,993 | 53.7MB | 5,299ms |
 
 Shard 3 accounted for 74.5% of documents (148,993/200,000) and 74.4% of cumulative indexing time (5,299/7,119 ms). A single node cannot show how CPU usage or write queues would differ across nodes. With default routing partitioning, adding primaries still sends all documents with the same routing value to one shard.
-`index.routing_partition_size` can spread one routing value over several shards, but it can only be set at index creation, cannot be combined with join fields, and increases the number of shards each request searches ([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). Partitioning requires `_routing`. Omitting an existing document’s routing value where the mapping permits it can put the same ID on a second shard. If one large tenant continues to dominate writes, test a separate index for that tenant. Raw results are in [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json).
+`index.routing_partition_size` can spread one routing value over several shards, but it can only be set at index creation, cannot be combined with join fields, and increases the number of shards searched for a given routing value ([_routing field](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)). The partition size must exceed one and be smaller than the primary count. Mark `_routing` as required in the mapping. Omitting an existing document’s routing value where the mapping permits it can put the same ID on a second shard. If one large tenant continues to dominate writes, test a separate index for that tenant. Raw results are in [`results/C_skew.json`](https://github.com/Munsik/engineering-notes/blob/main/labs/data/shards-and-bulk/results/C_skew.json).
 
 ### Two documents share an ID after a retry
 
 On self-managed Elasticsearch 9.6.0 with a Trial license, we wrote ID 42 to a regular index with four primary shards using `routing=tenant-000`. In two independent runs the first write went to shard 3. With optional routing, writing the same content without a routing value created another copy on shard 2. Retrying with the original value left both copies in place.
 
 With `_routing.required` enabled, the request without routing returned HTTP 400. We saw one document after retrying with the correct value. The setting only checks that a value is present. Compare the routing values in the original request and the retry, then reconcile existing copies against the source records. If both values point to the same shard, this test won’t produce a duplicate.
+
+What if a retry supplies the wrong routing value? In a [separate test](https://github.com/Munsik/engineering-notes/tree/1529192e3647b7408def5ec0ba0f0e2ff0a3f4d6/labs/editorial-103/routing-and-identity), we required routing and retried the same synthetic request with `_create/42`. Both the original value, `tenant-000`, and a different value that mapped to the same shard, `tenant-001`, returned 409. Routing to a different shard with `tenant-002` returned 201. A search with the original routing value found one document. Searching all shards found two. After checking the ledger and removing the copy written with `tenant-002`, we found one document across all shards. Both runs on fresh nodes gave the same results. A 409 alone cannot tell you whether the routing value was correct.
 
 ### Diagnosis order
 
@@ -293,7 +298,8 @@ GET _stats/indexing?level=shards&filter_path=indices.*.shards.*.routing.node,ind
 ### Cluster limits on creating shards
 
 - Creating or rolling over an index or data stream fails with `this action would add [x] shards, but this cluster currently has [y]/[z] maximum normal shards open`. Raising the limit is only a stopgap. The real fix is to add nodes or reduce the number of shards ([Size your shards](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards)).
-- Use `GET _cluster/stats?filter_path=indices.shards.total` for the total shard count and `GET _cat/count/<index>` for the document count. Before removing an [empty index](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards), verify that it is no longer a write target and that retention rules permit removal. A low document count alone is insufficient grounds for deletion.
+- In [`GET _health_report/shards_capacity`](https://www.elastic.co/docs/troubleshoot/elasticsearch/troubleshooting-shards-capacity-issues), check `details.data` and `details.frozen` separately. Subtract `current_used_shards` from `max_shards_in_cluster` in the relevant group and check that all new primaries and replicas fit. [`indices.shards.total` in `_cluster/stats`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-stats) counts only assigned shards, so it can overstate available capacity when shards are unassigned.
+- Use `GET _cat/count/<index>` for the document count. Before removing an [empty index](https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards), verify that it is no longer a write target and that retention rules permit removal. A low document count alone is insufficient grounds for deletion.
 - For indices that are no longer written to, reduce shards with shrink, or merge short-period indices with reindex.
 
 ## Decision guide
