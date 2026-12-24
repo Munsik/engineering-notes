@@ -15,7 +15,7 @@ sidebar:
 같은 요청에서 모델에 보낸 최종 입력을 열어 **승인을 받으면 월요일까지 신청할 수 있다는 문장**을 찾으세요. 검색 결과에만 남았다면 입력을 줄이면서 어디를 잘랐는지 확인합니다. 검색 결과에도 없다면 사용자 권한으로 [후보 검색](../06-retrieval-layer/)을 다시 확인합니다. 최종 입력 기록이 없다면 어느 단계에서 빠졌는지 단정할 수 없습니다. 모델이 그 문장까지 받았다면 답변과 인용을 따로 점검하세요. 아래에서 [절 ID가 남아도 문장이 빠지는 경우](#기본-기한과-연장-조건)를 재현합니다.
 
 :::note[기준]
-- [Elasticsearch 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch)과 [Kibana 9.6.0](https://www.elastic.co/docs/release-notes/kibana)의 변경 사항을 확인했습니다. [Agent Builder](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/get-started)는 Elastic Stack 9.3부터 정식 지원합니다. 아래 Hosted 실험은 9.5.5에서 실행했습니다.
+- 2026년 12월 25일에 [Elasticsearch 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch)과 [Kibana 9.6.0](https://www.elastic.co/docs/release-notes/kibana)의 변경 사항을 확인했습니다. [Agent Builder](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/get-started)는 Elastic Stack 9.3부터 정식 지원합니다. 아래 Hosted 실험은 9.5.5에서 실행했습니다.
 - 실측은 Elastic Cloud Hosted 9.5.5 Enterprise에서 했습니다. index는 [06](../06-retrieval-layer/)의 절 단위 index(`jina-embeddings-v5-text-small`)를 그대로 쓰고, 검색은 linear(lexical 0.3, semantic 0.7) + `jina-reranker-v3`입니다. 답을 만든 LLM은 EIS의 Anthropic Claude Haiku 4.5(`.anthropic-claude-4.5-haiku-completion`)입니다.
 - Hosted에서 문맥 단위를 비교할 때는 합성 문서와 질문 8개를 썼습니다. 문서 전체는 합성 원본에서 직접 읽었으므로 이 비교로는 추가 조회의 권한을 검증할 수 없습니다. 각 질문에 조건별로 응답이 한 건씩만 남아 있어 같은 입력에서 답이 얼마나 자주 달라지는지는 알 수 없습니다.
 - 실험 코드와 결과는 [`labs/search/context-assembly/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-assembly)에 있습니다.
