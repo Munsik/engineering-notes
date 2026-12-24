@@ -1,7 +1,7 @@
 ---
 title: "Where to parse logs with Logstash and Elasticsearch ingest pipelines"
 description: "Check what the integration already parses. Trace failures at the stage where they occur, distinguishing a failure store, a dead letter queue and ignored fields."
-translatedFrom: c1cbe1d7ba1cbf28896bec8296ba6890487d6449
+translatedFrom: 647cb14ad75a8d0ddffd4ef820e053d9a002cd1f
 sidebar:
   label: 02. Where to parse
   order: 2
@@ -77,7 +77,14 @@ Suppose you extract a username with `dissect` and then classify a login event. I
 
 In either case, if the handler succeeds and the document indexes successfully, the failure store has no record of that error. A field the parser never created also leaves no trace in [`_ignored`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-ignored-field), which lists fields skipped during indexing. Ingest handlers cannot catch mapping conflicts that occur during indexing.
 
-In a [separate simulation](https://github.com/Munsik/engineering-notes/tree/4cf6815698da8f344f784ed2fb2b49beec938d00/labs/editorial-103/lines-and-handlers) on an Elasticsearch 9.6.0 trial, we used the `_simulate` API to test a step that sets `continued` after `grok`. Valid input produced a username and the marker on both paths. In both runs, malformed input got the marker only when `grok` handled the error. Neither path produced a username for that input. Simulation cannot establish whether indexing succeeded.
+In a [separate simulation](https://github.com/Munsik/engineering-notes/tree/4cf6815698da8f344f784ed2fb2b49beec938d00/labs/editorial-103/lines-and-handlers) on an Elasticsearch 9.6.0 trial, we used the `_simulate` API to test a step that sets `continued` after `grok`. Valid input produced both a username and the marker on either path. Malformed input gave these results in both runs.
+
+| Error handler | Continuation marker (`continued`) | Username recovered |
+| --- | --- | --- |
+| `grok` processor | Yes | No |
+| Pipeline | No | No |
+
+For malformed input, the marker means the `grok` processor handled the error and the next step ran. The username was still missing. Simulation cannot establish whether indexing succeeded.
 
 Send a matching and a nonmatching message to a test stream. Start with `event.category` absent from both. For the ID that failed to parse, check that `event.kind` is `pipeline_error`. Whether the classification step added `authentication` to `event.category` tells you which path the event took.
 
