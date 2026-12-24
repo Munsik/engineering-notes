@@ -26,7 +26,7 @@ sidebar:
 2026년 12월 18일 추가 실측 · [환경·데이터·재현 절차](https://github.com/Munsik/engineering-notes/tree/main/labs/repeat-96)
 - 로컬 Elasticsearch 9.6.0 환경에서 두 로컬 임베딩 모델의 검색 순위와 RRF 결과도 두 차례 확인했습니다.
 
-Elasticsearch의 RRF를 쓰려면 [자체 구축](https://www.elastic.co/subscriptions) 또는 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 RRF 항목을 확인하세요. 아래 로컬 실험은 클라이언트에서 순위를 합쳤습니다. [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect)로 자체 구축 환경에서 EIS를 사용하려면 Elasticsearch 9.3 이상과 Enterprise 라이선스 또는 무료 체험이 필요합니다. Hosted Enterprise에서는 EIS가 자동으로 활성화됩니다. 모델 사용량에 따른 비용은 별도로 확인하세요.
+Elasticsearch의 RRF를 쓰려면 [자체 구축](https://www.elastic.co/subscriptions) 또는 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표에서 RRF 항목을 확인하세요. 마지막 Hit@3 비교에서는 클라이언트가 순위를 합쳤습니다. 아래의 결합 창 시험에서는 서버의 RRF를 사용했습니다. [Cloud Connect](https://www.elastic.co/docs/deploy-manage/cloud-connect)로 자체 구축 환경에서 EIS를 사용하려면 Elasticsearch 9.3 이상과 Enterprise 라이선스 또는 무료 체험이 필요합니다. Hosted Enterprise에서는 EIS가 자동으로 활성화됩니다. 모델 사용량에 따른 비용은 별도로 확인하세요.
 :::
 
 [핵심 판단](#key-takeaway)
@@ -248,7 +248,7 @@ lexical(형태소 분석 + BM25)과 semantic(vector)은 잘하는 질의가 다�
 
 `rrf`와 `linear`에서 `rank_window_size`는 각 검색에서 결합에 쓸 후보 수의 상한입니다. 결합 결과를 바로 반환할 때는 창을 요청의 `size` 이상으로 잡으세요. 위의 RRF 참조 문서는 기본 창을 10으로, [RRF 계산 설명](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion)은 `size`로 안내합니다. 아래 실험의 기본 설정에서는 `size`가 10이라 두 설명이 일치합니다. 반환 수를 바꿔 비교할 때는 결합 창도 명시하세요.
 
-[자체 구축 9.6.0 Trial에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/blob/0e49559d8b4fa19b767e2fe071e894e707234794/labs/editorial-103/windows-and-buckets/check.py). 합성 문서 5개를 두 검색이 각각 1·2·3·4·5번과 3·2·4·1·5번 순서로 내놓게 했습니다. 반환 수를 2로 고정하고 결합 창을 2로 두면 2번이 1위였습니다. 창을 10으로 두거나 생략하면 3번이 1위였습니다. 이 입력으로는 기본 창이 정확히 10인지 알 수 없습니다. 창이 5 이상이면 문서가 전부 들어가기 때문입니다.
+[자체 구축 9.6.0 Trial에서 두 번 확인했습니다](https://github.com/Munsik/engineering-notes/blob/0e49559d8b4fa19b767e2fe071e894e707234794/labs/editorial-103/windows-and-buckets/check.py). 합성 문서 5개를 두 검색이 각각 1·2·3·4·5번과 3·2·4·1·5번 순서로 내놓게 했습니다. 반환 수는 2로 고정했습니다. **결합 창을 2로 지정하면 2번이, 창을 생략하면 3번이 1위**였습니다. 창을 10으로 지정했을 때도 3번이 1위였습니다. 이 입력으로는 기본 창이 정확히 10인지 알 수 없습니다. 창이 5 이상이면 문서가 전부 들어가기 때문입니다.
 
 예를 들어 두 목록에서 A절이 각각 1위와 11위, B절이 양쪽 2위, C절이 양쪽 6위이고 나머지 절은 한쪽에만 있다고 합시다. 가중치가 같고 순위 상수가 60이면 창 10에서 상위 두 절은 B와 C입니다. 창 11에서는 A가 두 번째 목록에서도 점수를 받아 B에 이어 2위가 됩니다. 단, 두 번째 검색이 10건만 넘기면 결합 창을 늘려도 A는 C를 앞서지 못합니다. 이 예는 순위를 가정한 모의 계산입니다. 창을 바꾸기 전에 각 검색이 실제로 넘긴 절 ID와 순위를 확인하세요.
 
