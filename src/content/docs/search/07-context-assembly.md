@@ -12,12 +12,12 @@ sidebar:
 
 “승인을 받으면 월요일에 신청해도 되나요?” 답에는 금요일까지 신청하라는 안내만 있고, 기록에는 기본 기한과 연장 조건을 담은 두 절의 ID가 모두 남았습니다. 검색할 절 수부터 늘려야 할까요?
 
-같은 요청에서 모델에 보낸 최종 입력을 열어 **승인을 받으면 월요일까지 신청할 수 있다는 문장**을 찾으세요. 검색 결과에만 남았다면 입력을 줄이면서 어디를 잘랐는지 확인합니다. 검색 결과에도 없다면 사용자 권한으로 [후보 검색](../06-retrieval-layer/)을 다시 확인합니다. 모델이 그 문장까지 받았다면 답변과 인용을 따로 점검하세요. 아래에서 [절 ID가 남아도 문장이 빠지는 경우](#기본-기한과-연장-조건)를 재현합니다.
+같은 요청에서 모델에 보낸 최종 입력을 열어 **승인을 받으면 월요일까지 신청할 수 있다는 문장**을 찾으세요. 검색 결과에만 남았다면 입력을 줄이면서 어디를 잘랐는지 확인합니다. 검색 결과에도 없다면 사용자 권한으로 [후보 검색](../06-retrieval-layer/)을 다시 확인합니다. 최종 입력 기록이 없다면 어느 단계에서 빠졌는지 단정할 수 없습니다. 모델이 그 문장까지 받았다면 답변과 인용을 따로 점검하세요. 아래에서 [절 ID가 남아도 문장이 빠지는 경우](#기본-기한과-연장-조건)를 재현합니다.
 
 :::note[기준]
-- Elasticsearch, Kibana 9.x 기준입니다. 공식 문서는 2026년 12월 21일에 다시 확인했습니다. Agent Builder는 Stack GA 9.3+입니다.
+- [Elasticsearch 9.6.0](https://www.elastic.co/docs/release-notes/elasticsearch)과 [Kibana 9.6.0](https://www.elastic.co/docs/release-notes/kibana)의 변경 사항을 확인했습니다. [Agent Builder](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/get-started)는 Elastic Stack 9.3부터 정식 지원합니다. 아래 Hosted 실험은 9.5.5에서 실행했습니다.
 - 실측은 Elastic Cloud Hosted 9.5.5 Enterprise에서 했습니다. index는 [06](../06-retrieval-layer/)의 절 단위 index(`jina-embeddings-v5-text-small`)를 그대로 쓰고, 검색은 linear(lexical 0.3, semantic 0.7) + `jina-reranker-v3`입니다. 답을 만든 LLM은 EIS의 Anthropic Claude Haiku 4.5(`.anthropic-claude-4.5-haiku-completion`)입니다.
-- Hosted에서 문맥 단위를 비교할 때는 합성 문서와 질문 8개를 썼습니다. 각 질문에 조건별로 응답이 한 건씩만 남아 있어 같은 입력에서 답이 얼마나 자주 달라지는지는 알 수 없습니다.
+- Hosted에서 문맥 단위를 비교할 때는 합성 문서와 질문 8개를 썼습니다. 문서 전체는 합성 원본에서 직접 읽었으므로 이 비교로는 추가 조회의 권한을 검증할 수 없습니다. 각 질문에 조건별로 응답이 한 건씩만 남아 있어 같은 입력에서 답이 얼마나 자주 달라지는지는 알 수 없습니다.
 - 실험 코드와 결과는 [`labs/search/context-assembly/`](https://github.com/Munsik/engineering-notes/tree/main/labs/search/context-assembly)에 있습니다.
 - Elasticsearch 9.6.0의 검색 결과로 문맥 길이를 바꿔 가며 로컬 Ollama의 응답과 토큰 수를 두 차례 확인했습니다.
 :::
@@ -101,7 +101,9 @@ POST lab-rl-a4b/_search
 }
 ```
 
-유사한 결과가 반복되면 [diversify retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/diversify-retriever)를 별도로 시험하세요. dense embedding을 쓰는 `semantic_text`에서는 `query_vector` 또는 `query_vector_builder`를 지정합니다. 위 실험에서는 쓰지 않았습니다. `_source`에는 필요한 필드만 요청하세요.
+[diversify retriever](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/diversify-retriever)는 Stack 9.3부터 기술 미리보기(technical preview)로 제공됩니다. 별도 환경에서 시험하세요. dense embedding을 쓰는 `semantic_text`에서는 `query_vector` 또는 `query_vector_builder`를 지정합니다. 위 실험에서는 쓰지 않았습니다. `_source`에는 필요한 필드만 요청하세요.
+
+검색 응답에서 본문을 어디로 받는지도 확인하세요. 위 예제는 `highlight`에서 본문 조각을 읽습니다. [별도 합성 시험](https://github.com/Munsik/engineering-notes/tree/ee45ee6eb223811174e7309b184627f8afebb492/labs/editorial-103/bucket-and-source)에서는 강조 표시 없이 `apply`가 들어간 두 절을 검색했습니다. [응답 필드](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrieve-selected-fields)를 `_source: ["section"]`으로 제한하자 두 ID는 그대로였지만 월요일까지 연장할 수 있다는 문장이 빠졌습니다. `body`를 다시 포함하자 두 회차 모두 문장이 돌아왔습니다. 이 시험은 검색 응답까지만 확인했습니다.
 
 ## 출처와 날짜
 
@@ -124,7 +126,11 @@ Hosted 실험의 지시문은 답 끝에 문서 ID를 적도록 했습니다. �
 
 [문서 수준 보안(DLS)](https://www.elastic.co/docs/deploy-manage/users-roles/cluster-or-deployment-auth/controlling-access-at-document-field-level)을 쓸 때는 읽기 전용 역할을 사용하세요. 같은 index에 대한 사용자 역할의 DLS 조건은 OR로 합칩니다. 다른 역할이 제한 없이 읽기를 허용하면 모든 문서가 보입니다. 절마다 권한이 다르면 별도 문서로 저장하세요.
 
-재현하기 전에 [자체 관리형 구독표](https://www.elastic.co/subscriptions)를 확인하세요. 아래 실험은 [Elastic Cloud Hosted Enterprise](https://www.elastic.co/subscriptions/cloud)에서 했습니다. 자체 관리형에서 같은 구성을 재현하려면 [Agent Builder의 Enterprise 라이선스](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/monitor-usage)와 [EIS 연결 요건](https://www.elastic.co/docs/explore-analyze/elastic-inference/connect-self-managed-cluster-to-eis)을 따로 확인하세요. 자체 관리형에서 EIS에 연결하려면 Elasticsearch 9.3 이상, Enterprise 또는 유효한 체험판 라이선스, 체험 기간이 남았거나 결제 정보를 등록한 Elastic Cloud 계정이 필요합니다. Cloud Connect로 연결한 뒤 사용할 모델이 목록에 있는지 확인하세요. 두 배포 형태 모두 DLS는 Platinum과 Enterprise에서, 이 글의 linear 검색기와 텍스트 유사도 재정렬, Inference API와 EIS는 Enterprise에서 제공합니다. EIS 사용료는 별도로 확인하세요.
+실험 환경은 [Elastic Cloud Hosted Enterprise](https://www.elastic.co/subscriptions/cloud)였습니다. Hosted에서는 EIS를 바로 사용할 수 있습니다. [Agent Builder 실행 요금](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/monitor-usage)과 모델 사용료를 따로 확인하세요.
+
+자체 관리형에서는 Enterprise 라이선스에 Agent Builder가 포함됩니다. [EIS 연결](https://www.elastic.co/docs/explore-analyze/elastic-inference/connect-self-managed-cluster-to-eis)에는 Elasticsearch 9.3 이상, Enterprise 또는 유효한 체험판 라이선스, 체험 기간이 남았거나 결제 정보를 등록한 Elastic Cloud 계정이 필요합니다. Cloud Connect로 연결한 뒤 사용할 모델을 확인하세요.
+
+[자체 관리형 구독표](https://www.elastic.co/subscriptions)와 Hosted 구독표에서 DLS는 Platinum과 Enterprise에, linear 검색기와 텍스트 유사도 재정렬, Inference API, EIS는 Enterprise에 표시됩니다. 아래의 합성 필터는 Basic에서도 실행했지만 DLS를 사용하지 않았습니다.
 
 ### 실측: DLS가 걸린 두 API key로 같은 질문
 
@@ -176,7 +182,7 @@ agent가 직접 검색 질의를 만들 때는 다음 네 가지를 정하세요
 
 ### Elastic에서는: Agent Builder의 index search tool
 
-Agent Builder의 index search tool은 index pattern을 받아 자연어 질의로 검색합니다. 공식 문서는 tool이 현재 사용자나 API key의 권한으로 Elasticsearch에 요청한다고 적고 있습니다([Agent Builder permissions](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/permissions)). 실제로 그런지 같은 agent를 관리자와 DLS가 걸린 API key로 불러 확인했습니다.
+Agent Builder의 [index search 도구](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/tools/index-search-tools)는 index pattern을 받아 자연어 질의로 검색합니다. 공식 문서는 tool이 현재 사용자나 API key의 권한으로 Elasticsearch에 요청한다고 적고 있습니다([Agent Builder permissions](https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/permissions)). 실제로 그런지 같은 agent를 관리자와 DLS가 걸린 API key로 불러 확인했습니다.
 
 ```json
 POST kbn:/api/agent_builder/tools
@@ -201,7 +207,7 @@ POST kbn:/api/agent_builder/tools
 
 키에 `feature_agentBuilder.read`, `feature_actions.read`, `monitor_inference`, `read`, `view_index_metadata`를 부여했습니다. 이는 실험 설정입니다. mapping 조회에는 `view_index_metadata`가 필요하고 Elasticsearch Inference API를 호출할 때는 `monitor_inference`가 필요합니다.
 
-Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 운영 문제는 [09](../09-agents-in-production/)에서 이어서 다룹니다. MCP server로 다른 agent에 같은 tool을 내보낼 때도 권한 원칙은 같습니다. 9.6의 Context Engine은 이 시험에 포함하지 않았습니다.
+Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 운영 문제는 [09](../09-agents-in-production/)에서 이어서 다룹니다. MCP server로 다른 agent에 같은 tool을 내보낼 때도 권한 원칙은 같습니다. [Context Engine](https://www.elastic.co/docs/explore-analyze/ai-features/context-engine)은 Stack 9.6부터 프리뷰로 제공하며 이 시험에서는 쓰지 않았습니다.
 
 ## 기록과 실패 분석
 
@@ -273,11 +279,13 @@ Agent Builder를 쓰는 사용자 권한, 스케줄, 연결 LLM 교체 같은 �
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">핵심 판단</p>
 
-**연장 조건이 답에서 빠졌다면 모델에 보낸 최종 입력에서 예외 문장부터 찾으세요.** 합성 검색에서는 세 절이 조건에 맞았지만 두 절만 요청하자 예외가 빠졌습니다. 별도 모의 계산에서는 입력을 78자에서 47자로 줄이자 예외 절 ID는 남고 승인 조건과 월요일 기한은 사라졌습니다. 최종 입력을 확인할 수 없다면 원인 판단을 보류하세요.
+**답에서 예외가 빠졌다면 같은 요청의 최종 모델 입력에서 예외 문장부터 찾으세요.** 절 ID나 인용만으로는 그 문장이 전달됐는지 알 수 없습니다. 최종 입력을 확인할 수 없다면 원인 판단을 보류하세요.
 
-검색 담당자는 같은 요청의 최종 입력과 검색 결과를 대조하세요. 검색이 반환한 문장이 입력에서 빠졌다면 토큰 한도와 절 순서를 먼저 점검하세요. 검색 결과에도 없다면 사용자 권한으로 같은 버전의 조항을 찾으세요.
+검색 결과에만 문장이 있다면 입력을 조립할 때 적용한 토큰 한도와 절 순서를 확인하세요. 모의 계산에서는 78자를 47자로 줄이자 예외 절 ID만 남고 승인 조건과 월요일 기한이 사라졌습니다.
+검색 결과에도 문장이 없다면 검색 담당자가 사용자 권한으로 같은 판본의 절과 반환 필드를 확인합니다. 합성 검색에서 세 절이 일치해도 두 절만 요청하면 예외가 빠졌습니다.
+기본 기한과 예외가 모두 입력에 있다면 답변 담당자가 지시문과 응답을 대조합니다. 답이 맞아도 기본 기한만 인용했다면 예외를 뒷받침하는 출처를 추가하세요.
 
-기본 기한과 예외가 모두 모델에 전달됐다면 답변 생성과 인용을 따로 점검하세요. 답에서 예외를 빠뜨렸다면 답변 담당자가 생성 지시문과 모델 응답을 대조합니다. 답은 맞아도 기본 기한만 적힌 절을 인용했다면 예외의 출처를 바로잡으세요. 수정 후 같은 요청으로 두 문장이 전달되고 답이 두 조건을 모두 설명하는지, 인용한 절이 각 조건을 뒷받침하는지 확인하세요. 권한이나 근거가 부족하면 연장 가능 여부는 보류하세요.
+같은 요청을 다시 보내 두 문장이 전달됐는지, 답에서 두 조건을 설명하고 각각의 근거를 인용했는지 확인하세요. 권한이나 근거가 부족하면 연장 가능 여부는 보류하세요.
 
 </aside>
 

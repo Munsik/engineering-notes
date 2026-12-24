@@ -12,10 +12,12 @@ sidebar:
 
 교대 직전, 주문 서버에서 900ms가 걸린 요청 한 건을 발견했습니다. 당직자에게는 알림이 오지 않았습니다. 중단됐던 datafeed는 다시 실행 중이고, 요청이 발생한 5분 동안 원본과 확정 버킷에는 똑같이 두 건이 잡힙니다. 그중 한 건이 이 요청인지 어떻게 확인할까요?
 
-먼저 당시 입력을 요청 ID로 대조할 수 있는지 확인하세요. 느린 요청이 빠져 장애 판단이 달라질 수 있다면 별도 job으로 그 구간을 다시 분석합니다. 해당 요청까지 처리했다면 경보 규칙이 어떤 결과를 평가했는지 확인합니다.
+먼저 당시 입력에서 요청 ID와 응답 시간을 확인하세요. 처리 여부가 불분명하고 이 요청의 누락이 장애 판단을 바꿀 수 있다면 별도 job으로 그 구간을 다시 분석합니다. 해당 요청까지 처리했다면 경보 규칙이 어떤 결과를 평가했는지 확인합니다.
 
 :::note[기준]
-Elasticsearch와 Kibana 9.x의 실시간 이상 탐지 job과 Kibana Classic Alerting을 다룹니다. 2026년 12월 23일에 공식 문서와 [자체 구축](https://www.elastic.co/subscriptions) 및 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표를 확인했습니다. 이상 탐지 기반 경보 규칙은 Platinum과 Enterprise에서 제공합니다. 자체 구축 Platinum은 기존 고객만 갱신하거나 확장할 수 있습니다. 알림에 쓸 커넥터의 구독 조건과 권한은 따로 확인하세요.
+Elasticsearch와 Kibana 9.x의 실시간 이상 탐지 job과 Kibana Classic Alerting을 다룹니다. 2026년 12월 25일에 공식 문서와 [자체 구축](https://www.elastic.co/subscriptions) 및 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표를 확인했습니다. 이상 탐지 기반 경보 규칙은 Platinum과 Enterprise에서 제공합니다. 자체 구축 Platinum은 기존 고객만 갱신하거나 확장할 수 있습니다. 알림에 쓸 커넥터의 구독 조건과 권한은 따로 확인하세요.
+
+[경보 설정 문서](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)는 Stack과 Serverless의 Elasticsearch, Observability, Security 프로젝트를 다룹니다. [Elastic의 기능 표시 기준](https://www.elastic.co/docs/get-started/versioning-availability)에서 별도 단계 표시가 없으면 정식 출시(GA)로 봅니다. Serverless에서는 프로젝트별 요금제를 확인하세요. [Observability](https://www.elastic.co/docs/solutions/observability/observability-serverless-feature-tiers)는 Complete에서, [Security](https://www.elastic.co/docs/solutions/security/security-serverless-feature-tiers)는 Security Analytics Essentials와 Complete에서 머신 러닝을 제공합니다. 이 표만으로 아래 두 규칙의 설정 화면과 동작까지 확인할 수는 없습니다.
 
 규칙 실행 사례는 [Elastic Cloud Hosted 9.6.0 실습](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested)과 로컬 9.6.0 합성 데이터 재생 기록에서 가져왔습니다.
 :::
@@ -44,6 +46,8 @@ GET _ml/anomaly_detectors/<job_id>/results/buckets?exclude_interim=true&sort=tim
 
 인계표에서 00:15 행이 빠졌다면 어떻게 적을까요? 표의 두 번째 사례에서 그 행을 빼도 합계는 12건입니다. 조회 결과에 `event_count: 0`이 있으면 0건으로 적고, 행 자체를 찾지 못했다면 미확인으로 남기세요. `size=12`로 한 번에 볼 수 있는 버킷은 최대 12개입니다. 구간이 더 길면 나눠 조회하고 job ID와 시작 시각별로 빠지거나 중복된 행을 확인하세요.
 
+[두 번째 사례를 새 작업에서 두 번 재현했습니다](https://github.com/Munsik/engineering-notes/tree/ee45ee6eb223811174e7309b184627f8afebb492/labs/editorial-103/bucket-and-source). 같은 한 시간을 최신순으로 조회하면서 [반환할 버킷 수](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets)를 12개에서 8개로 줄였습니다. 응답의 `count`는 계속 12였지만 가장 이른 행이 00:20이라 00:15의 0건은 보이지 않았습니다. 12개로 되돌리자 두 번 모두 0건인 행이 다시 보였습니다. 이 비교에는 지원 중단이 예고된 [직접 입력 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-post-data)를 사용했습니다.
+
 1. [job 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)와 [datafeed 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-datafeed-stats)에서 각각 `state`를 확인하세요. 실시간 분석이 예정된 시간에 datafeed가 `stopped`라면 중단 사유를 확인합니다. 과거 분석이 지정한 `end`에 도달했다면 정지는 예상한 결과입니다. `started`일 때 보이는 `running_state.search_interval`은 최근 조회 범위입니다. 이 값만으로 이전 구간의 처리를 확인할 수는 없습니다.
 2. datafeed와 같은 시간 필드와 필터로 원본을 조회하세요. 각 구간의 건수를 [확정 버킷](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets)의 `timestamp`와 `event_count`에 맞춰 봅니다. job의 `data_counts.latest_record_timestamp`는 가장 최근 입력의 시각입니다. [집계 입력](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)이라면 `summary_count_field_name`이 가리키는 필드에서 각 행이 나타내는 원본 건수를 확인하세요.
 3. 주문 서버의 요청 ID와 응답 시간을 원본에서 찾으세요. 당시 job에 전달한 입력을 요청별로 보관했다면 같은 ID의 값과 대조합니다. 지금 조회한 원본과 버킷 건수만 남았다면 해당 요청의 처리 여부는 **미확인**으로 인계하세요.
@@ -71,7 +75,7 @@ GET _ml/anomaly_detectors/<job_id>/results/buckets?exclude_interim=true&sort=tim
 ### 2. 과거 데이터로 돌려 보기
 
 새 job에서 [datafeed를 시작](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed)하면 `start`부터 `end` 직전까지 분석합니다. 종료 시 [datafeed가 멈추고 job이 닫힙니다](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-run-jobs).
-`start`는 사건 구간보다 충분히 앞에 둡니다. 주기성이 있다면 사건 전 이력을 3주 넘게 확보해 시험하세요. 이 기간에 학습이 끝난다는 보장은 없습니다([02](../02-bucket-span-and-data/#학습에-필요한-데이터-양)).
+`start`는 사건 구간보다 충분히 앞에 둡니다. 이 예에서는 주간 패턴을 여러 번 볼 수 있게 8월 1일부터 평가 시작일인 23일 직전까지 22일을 학습에 씁니다. 이 기간에 학습이 끝난다는 보장은 없습니다([02](../02-bucket-span-and-data/#학습에-필요한-데이터-양)).
 
 ```json
 POST _ml/anomaly_detectors/<job_id>/_open
@@ -166,7 +170,7 @@ Kibana의 Stack Management → Rules에서 [두 가지 규칙](https://www.elast
 | 항목 | 권장 |
 | --- | --- |
 | Result type | 전체 요약은 Bucket, 조사할 대상과 단서는 Record나 Influencer로 확인합니다. |
-| Anomaly filter(KQL) | Record와 Influencer에서 필터를 쓸 수 있습니다. Record의 특정 partition만 보려면 `partition_field_value: "404"`처럼 입력합니다. |
+| Anomaly filter(KQL) | Stack 9.3 이상과 Serverless에서 Record와 Influencer에만 적용됩니다. Record의 특정 partition만 보려면 `partition_field_value: "404"`처럼 입력합니다. |
 | Severity | 기본값은 75입니다. 학습 이후의 경보 건수를 보면서 조정하세요. |
 | Check interval | Alert delay를 쓴다면 bucket span과 같은 간격부터 [시험](#96에서-바뀐-결과-평가-방식)합니다. |
 | Lookback interval | 기본값은 bucket span과 datafeed query delay로 계산됩니다. 기본값보다 줄이면 이상을 놓칠 수 있습니다. |
@@ -184,7 +188,7 @@ Kibana의 Stack Management → Rules에서 [두 가지 규칙](https://www.elast
 
 ### 9.6.0에서 확인한 결과 평가 방식
 
-[규칙의 고급 설정](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)에 따르면 `timestamp`는 이상이 발생한 버킷의 시작 시각이고 `event.ingested`는 결과가 색인된 시각입니다. 후자가 있으면 지난 실행 이후 색인된 결과를 평가합니다. 이 필드가 없는 예전 결과에는 lookback interval을 적용합니다.
+[Kibana 9.6.0](https://www.elastic.co/docs/release-notes/kibana)부터 이상 탐지 규칙은 결과에 `event.ingested`가 있으면 이 필드를 조회에 사용합니다. [규칙의 고급 설정](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-alerts)에 따르면 `timestamp`는 이상이 발생한 버킷의 시작 시각이고 `event.ingested`는 결과가 색인된 시각입니다. 후자가 있으면 지난 실행 이후 색인된 결과를 평가합니다. 이 필드가 없는 예전 결과에는 lookback interval을 적용합니다.
 
 [2026년 12월 14일 Elastic Cloud Hosted 9.6.0 기록 요약](https://github.com/Munsik/engineering-notes/blob/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/anomaly-detection/alert-ingested/results/ech-9.6.0.json)은 모두 UTC입니다. 5분 버킷과 6시간 lookback을 쓰고 임시 결과를 제외했습니다. 먼저 1분 간격, severity 50인 규칙 두 개를 봅니다.
 
@@ -212,7 +216,7 @@ Kibana의 Stack Management → Rules에서 [두 가지 규칙](https://www.elast
 | --- | --- |
 | Datafeed is not started | job은 열려 있는데 datafeed가 시작되지 않았을 때 |
 | Model memory limit reached | 메모리 상태가 `soft_limit`(한도의 60% 초과)나 `hard_limit`(한도 초과)이 됐을 때. 분류 작업은 `soft_limit`부터 새 범주 예시를 저장하지 않습니다. |
-| Data delay has occurred | 누락된 문서 수가 설정한 경보 조건을 충족할 때 |
+| Data delay has occurred | 지정한 기간에 누락된 문서가 기준에 도달했을 때. [Kibana 9.6.0](https://www.elastic.co/docs/release-notes/kibana)부터 문서 수 또는 비율을 기준으로 선택할 수 있습니다. |
 | Errors in job messages | job 메시지에 에러가 찍혔을 때. rule을 만든 뒤에 생긴 에러만 봅니다. |
 
 job 그룹이나 `*`로 대상을 정하면 이후에 추가한 job도 다음 점검부터 포함됩니다. 다만 job이 닫혀 있으면 Datafeed is not started 조건에 해당하지 않습니다. 예정된 실시간 job이 실제로 열려 있는지도 확인하세요.
@@ -301,7 +305,7 @@ job이 `failed` 상태라면 job ID, 노드, 실패 시각과 메시지를 기�
 | split field 이름 | `by`, `count`, `over`라는 이름의 field는 `by_field_name`이나 `over_field_name`에 쓸 수 없습니다. |
 | 배열 field | 분석할 때 쉼표로 이은 문자열 하나로 바뀝니다. 정렬과 중복 제거는 aggregatable field에만 적용되고, `_source`에서 읽는 non-aggregatable 배열은 그대로 이어 붙입니다. 큰 배열은 자원을 많이 쓰니 datafeed query로 걸러 내세요. |
 | 시간 field | runtime field면 성능이 크게 떨어집니다. 색인된 field를 쓰세요. |
-| forecast | job당 동시에 3개까지. 공식 API는 `over_field_name`을 쓰는 작업의 예측을 지원하지 않습니다. `lat_long`, `rare`, `freq_rare`, `time_of_day`, `time_of_week`도 forecast를 만들 수 없습니다. population detector가 섞인 job은 [01장](../01-job-design/#판단-기준) 참고. |
+| forecast | 열린 job마다 동시에 3개까지 실행합니다. 이력이 부족하거나 모델 메모리 상태가 좋지 않으면 예측을 시작하지 못할 수 있습니다. 공식 API는 `over_field_name`을 쓰는 작업의 예측을 지원하지 않습니다. `lat_long`, `rare`, `freq_rare`, `time_of_day`, `time_of_week`도 forecast를 만들 수 없습니다. population detector가 섞인 job은 [01장](../01-job-design/#판단-기준) 참고. |
 | Kibana 차트 | `freq_rare`, `time_of_day`, `time_of_week`는 Single Metric Viewer와 Anomaly Explorer에 차트가 안 나와서 목록과 표로 봅니다. `lat_long`은 차트 대신 Anomaly Explorer에 지도가 나옵니다. `info_content` 계열과 `varp` 계열은 model plot을 켜야 차트가 나옵니다. |
 | frozen tier, rollup | frozen tier 데이터로는 Kibana wizard에서 job을 만들 수 없어 API를 써야 합니다. rollup index와 rollup index를 포함한 data view는 Kibana의 job과 datafeed에 쓸 수 없습니다. |
 | categorization | 기본 tokenizer(`ml_standard`)와 사전은 영어 로그를 기준으로 만들어졌습니다. 한국어 로그라면 `categorization_analyzer`를 따로 정의하고 결과를 확인해 보세요. |
@@ -345,7 +349,7 @@ job이 `failed` 상태라면 job ID, 노드, 실패 시각과 메시지를 기�
 
 **datafeed가 다시 실행 중이어도 장애 구간의 입력을 처리했는지 모르면 정상으로 인계하지 마세요.**
 
-당직자는 먼저 구간별 원본 건수와 확정 버킷의 처리 건수를 대조하세요. 시험에서는 한 시간 합계가 두 job 모두 12건이었지만 한쪽은 00:15에 0건, 00:20에 2건이었습니다. 마지막 처리 시각보다 이른 문서가 빠졌다면 재시작으로 채워지지 않습니다. 그 문서가 판단을 바꿀 수 있으면 별도 job으로 다시 분석하세요.
+당직자는 먼저 구간별 원본 건수와 확정 버킷의 처리 건수를 대조하세요. 시험에서는 한 시간 합계가 두 job 모두 12건이었지만 한쪽은 00:15에 0건, 00:20에 2건이었습니다. 건수가 맞아도 900ms 요청의 ID와 응답 시간을 당시 입력에서 확인하세요. 중단 중 도착한 문서의 시각이 마지막으로 처리한 레코드와 같거나 더 이르면 재개해도 빠집니다. 그 문서가 판단을 바꿀 수 있으면 별도 job으로 다시 분석하세요.
 
 해당 서버의 입력이 처리됐고 당시 점수가 기준을 충족했다면 규칙 실행 이력에서 연속 일치 횟수를 확인하세요. 별도 경보 실습에서는 job마다 버킷 3개가 기준을 넘었어도 연속 2회 조건에서 새 경보가 없었습니다. 경보가 열렸다면 수신처 기록까지 대조하세요.
 
