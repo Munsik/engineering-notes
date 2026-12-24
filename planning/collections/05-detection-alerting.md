@@ -408,3 +408,10 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 ### 2026-12-24 후속 점검
 
 이상 탐지 09 · 08에서 확정 레코드를 모은 당직자가 10의 운영 검토에 넘길 분모를 정한다. 실패 한 행은 요청 한 건인가? 건수가 그대로여도 20%를 넘는가? [버킷 건수](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-doc-count-field)와 실패 필드 값의 개수, A2 식과 단일 버킷 합성 실험을 대조했다. 확인 필요 · 실제 수집 전 원장과 요약 건수의 일치, unknown·누락의 업무 의미, 전체 작업 13개의 연동, 실제 승인과 재시작·복구 결과 및 배포별 세부 지원 범위. [근거와 반례](../reviews/evidence-103/batch80-review.md)
+
+### 이상 탐지 07 공식 출처와 판단 근거 · 2026-12-24
+
+06에서 입력과 분석 완료를 확인한 당직자가 호스트 한 대의 중단을 놓쳤다면 집계 범위를 먼저 본다. iowait가 16%인 호스트도 조사하는가? 25점 기준을 바꾸면 사라진 기록이 돌아오는가? 08에서 작업을 합치기 전 호스트·구간·예외별 확정 기록을 남긴다.
+
+- [작업 생성](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-put-job)의 partition_field_name과 custom_rules, [기록 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)의 exclude_interim과 record_score를 구분한다. skip_result가 생성하지 않은 결과는 점수 필터를 완화해도 나오지 않는다.
+- [제공 설정과 함수별 근거](../reviews/evidence-103/batch81-review.md)에 Kibana 9.6.0의 10분 설정, 1시간 합성 자료와 배포별 구독 조건을 구분했다. 실제 10분 단위의 탐지 결과와 통지 시각은 확인이 필요하다.

@@ -507,3 +507,7 @@ Observability, Security 중심 독자와 관심사가 달라서 별도 축으로
 ### 2026-12-24 후속 점검
 
 검색 06 · 05에서 동의어로 후보를 늘린 검색 담당자가 07의 문맥 조립 전에 필요한 절의 순위를 확인한다. 어느 단계에서 필터가 적용됐는가? 결합 창을 바꾸면 어느 질의가 손해를 보는가? [필터 적용 예외](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/semantic-text-reference)와 RRF 창, Nori 가중치 실험의 개별 순위를 대조했다. 확인 필요 · 과거 EIS 질의별 전 순위와 소요 시간, 재정렬 전후 각 단계의 기여, 모델별 최신 처리 지역·요율·보관 조건과 계약, 모든 모델의 단계 표시 차이. 앞선 날짜의 모델 수치·처리 지역은 당시 기록으로만 본다. [근거와 반례](../reviews/evidence-103/batch80-review.md)
+
+### 검색 01의 교체 조건 · 2026-12-24
+
+검색 담당자가 Discover 조건을 서비스로 옮길 때 같은 ID가 다른 날짜의 문서를 가리키는가? 쿼리 실행과 자동화에 같은 구독을 쓸 수 있는가? 원본과 각 결과에서 문서 식별자와 조치 횟수를 먼저 대조하고, 실행 기능을 [구독표](https://www.elastic.co/subscriptions)에서 별도로 확인한다. 02의 필수 조건과 가점, 03의 처리 순서는 [여기서 확인한 문서 일치와 구독 범위](../reviews/evidence-103/batch81-review.md)만으로 결정할 수 없다.
