@@ -1,6 +1,7 @@
 ---
 // 게임 페이지입니다. 게임과 사건은 site-assets.mjs의 kind: 'games'에서 읽습니다.
 // 게임을 추가하려면 site-assets.mjs에 항목을 넣고 src/assets/games/<id>.jpg에 1200×630 그림을 둡니다.
+// 언어마다 그림이 다르면 <id>.ko.jpg나 <id>.en.jpg를 함께 둡니다. 그 언어에서는 이 그림을 먼저 씁니다.
 import { Image } from 'astro:assets';
 import { toLocale } from '../lib/i18n.mjs';
 import { catalog } from '../site-assets.mjs';
@@ -10,7 +11,7 @@ const { assets } = catalog(locale, import.meta.env.BASE_URL);
 const pictures = import.meta.glob('../assets/games/*.jpg', { eager: true });
 const games = assets.filter((a) => a.kind === 'games' && !a.parent).map((a) => ({
   ...a,
-  picture: pictures[`../assets/games/${a.id}.jpg`]?.default,
+  picture: (pictures[`../assets/games/${a.id}.${locale}.jpg`] ?? pictures[`../assets/games/${a.id}.jpg`])?.default,
   cases: assets.filter((c) => c.parent === a.id),
 }));
 ---
