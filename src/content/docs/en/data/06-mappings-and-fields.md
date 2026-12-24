@@ -1,7 +1,7 @@
 ---
 title: "Diagnosing Elasticsearch mapping explosion and field limits"
 description: "Check for values that become new field names before raising the limit. Compare input with the template and trace what happened to documents over the limit."
-translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
+translatedFrom: 7d2dc1ac481dd8343c493014acd7dead4b07bbc6
 sidebar:
   label: 06. Mappings and field count
   order: 6
@@ -13,7 +13,7 @@ The collector got a 201 for a log yesterday, but a search by request ID finds no
 - The tests used Elasticsearch 9.5.5 and 9.6.0. We checked the documentation on December 22, 2026, and revisited the field limit settings on December 24.
 - Measurements ran on a local single-node Elasticsearch 9.5.5 (1 vCPU, 1 GB JVM heap) with a Basic license. Experiment code and results are in [`labs/data/mappings-and-fields/`](https://github.com/Munsik/engineering-notes/tree/28869e7a0bbbf1ba76a3c1954fbdc9417f1100f5/labs/data/mappings-and-fields).
 - Two local runs on Elasticsearch 9.6.0 compared index creation and write times with dynamic and explicit mappings. All tests used synthetic inputs.
-- The [self-managed subscription matrix](https://www.elastic.co/subscriptions) lists logsdb under Basic and synthetic `_source` for logsdb under Enterprise. Columnar indices are in technical preview. The exceptions for columnar indices below come from the documentation. We did not test them.
+- The [self-managed subscription matrix](https://www.elastic.co/subscriptions) lists logsdb under Basic and synthetic `_source` for logsdb under Enterprise. Columnar indices are in technical preview. The exceptions for columnar indices below come from the documentation. We did not test them. The documented changes for 9.7 do not apply to the deployments covered here. See the [9.6.0 release notes](https://www.elastic.co/docs/release-notes/elasticsearch).
 :::
 
 [Key takeaway](#key-takeaway)
@@ -118,14 +118,14 @@ Both runs on local Elasticsearch 9.6.0 Basic retained all three sources. The def
 
 Where you put a setting decides whether it survives an integration upgrade.
 
-- Elasticsearch's built-in templates (`logs-*-*`, `metrics-*-*` and others) have priority 100, and templates created by Fleet integrations use up to 200. On a cluster with Fleet, creating your own index template for these patterns can override the integration templates ([Templates](https://www.elastic.co/docs/manage-data/data-store/templates)).
-- Choose a [Fleet](https://www.elastic.co/docs/reference/fleet/data-streams) `@custom` component template by scope. Later rows take precedence. Check the installed template’s `composed_of` order. Leave the integration’s default mappings intact.
+- When multiple [index templates](https://www.elastic.co/docs/manage-data/data-store/templates) match, Elasticsearch uses the one with the highest priority. Built-in templates such as `logs-*-*` have priority 100. Most Fleet integrations have a base priority of 200. Starting in Stack 9.5, enabling [namespace index templates](https://www.elastic.co/docs/reference/fleet/data-streams-namespace-custom) adds 50 to the base priority. This usually gives 250. For data streams with `dataset_is_prefix: true`, the priority rises from 150 to 200. Check which template wins before adding your own for the same pattern.
+- Check the [Fleet](https://www.elastic.co/docs/reference/fleet/data-streams) `@custom` components in the winning template’s `composed_of` list. Later components override earlier ones for the same setting. The table lists them in order of increasing precedence. Settings defined directly in the index template override component settings. Leave the integration’s default mappings intact.
 
 | Name | Scope |
 | --- | --- |
 | `<type>@custom` (for example `logs@custom`) | All data streams of that type |
 | `<package>@custom` (such as `system@custom`) | The integration, if this template is present |
-| `<namespace>@custom` | The namespace when namespace index templates are supported, enabled and configured |
+| `<namespace>@custom` | The namespace, once you enable it for the installed integration and create the component template |
 | `<type>-<dataset>@custom` (such as `logs-system.auth@custom`) | Can affect multiple namespaces sharing this type and dataset |
 
 - Changing a template does not touch existing backing indices. It applies from the next rollover.
@@ -133,13 +133,14 @@ Where you put a setting decides whether it survives an integration upgrade.
 
 ## Integration upgrades and type conflicts
 
-Upgrading an integration changes its template, and the new mapping applies from the next backing index. If a field's type changes, backing indices in the same data stream end up with different types for it.
+If an integration upgrade changes a field type in the template, the next backing index uses that type. The same field may then have different types across generations of the stream.
 
-- Preview the next index with [`POST /_index_template/_simulate_index/logs-system.auth-prod`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-index-template). For existing generations use [`GET /logs-system.auth-prod/_field_caps?fields=rating`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps), substituting your stream and field. If you see both `keyword` and `long`, check `indices` under each type and test aggregations and sorting across generations.
+- Preview the next index with [`POST /_index_template/_simulate_index/logs-system.auth-prod`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-simulate-index-template).
+- For existing generations, use [`GET /logs-system.auth-prod/_field_caps?fields=rating&include_unmapped=true`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-field-caps), substituting your stream and field. The default, `false`, omits unmapped fields from the response. Identify generations marked `unmapped` first. If you see both `keyword` and `long`, check `indices` under each type and test aggregations and sorting across generations.
 - In a separate test environment, send a value that violates the new type and inspect the response. Check the failure store if enabled and inspect `_ignored` on the stored document if `ignore_malformed` applies.
 - Check whether the template alone exceeds the limit and whether dynamic fields exhaust the remaining capacity after rollover. Dynamic additions to the old index do not automatically carry over.
 
-The checks before and after an upgrade are in [Ingest 02](../../ingest/02-where-to-parse/#operations). If types conflict, query each generation separately first. ES|QL [union types](https://www.elastic.co/docs/reference/query-languages/esql/esql-multi-index) are in technical preview. Test a combined query only when one conversion function supports all the input types.
+See [Ingest 02](../../ingest/02-where-to-parse/#operations) for the upgrade checks. If types conflict, query each generation separately first. ES|QL [union types](https://www.elastic.co/docs/reference/query-languages/esql/esql-multi-index) are in technical preview. For `keyword` and `long`, test a conversion function that accepts both types. ES|QL automatically converts a mix of `date` and `date_nanos` to `date_nanos`. Check the original values because out-of-range dates return `null` by default.
 
 ## When to declare 50,000 fields
 
@@ -164,6 +165,8 @@ A standard index had one mapped field, `fixed`, a limit of 1 and a setting to ig
 
 This test rewrote an ID in a standard index. To [update a single document in a data stream](https://www.elastic.co/docs/manage-data/data-store/data-streams/use-data-stream), target the backing index that holds it. Compare the original with the latest changes first. Pass the retrieved `_seq_no` and `_primary_term` as `if_seq_no` and `if_primary_term`, respectively. If there’s a conflict, reread the document before deciding whether to proceed.
 
+This can happen below the field limit, too. In a [9.6.0 Trial test](https://github.com/Munsik/engineering-notes/tree/76bf0651044f1a70f5ec3eb8587923a0d152445c/labs/editorial-103/sequence-and-subfields), two documents in a regular index had the title `Red Cup`. After writing `old`, we added a [keyword subfield](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/multi-fields), `title.raw`, then wrote `new`. Neither document had an `_ignored` entry, yet an exact search on `title.raw` found only `new`. Running [`_update_by_query`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-update-by-query) on `old` alone made both documents searchable by that value. Both runs recorded one update and zero conflicts. Compare the time the field was added with the time each document was written.
+
 ### Why did a searchable code disappear after reindexing?
 
 In [a trial deployment of Elasticsearch 9.6.0](https://github.com/Munsik/engineering-notes/tree/e7320d60df96327346a7ef111ca4080bf46b5932/labs/editorial-103/source-and-retry), we wrote the same documents to two standard indices. Document a had the code `abc` and b had `abcd`. Both indices set [`ignore_above`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/ignore-above) to 3 on the `keyword` field, so only `abc` matched. One index kept the full source. The other excluded `code` through [`_source.excludes` in the mapping](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-source-field).
@@ -185,11 +188,11 @@ In [two runs on Elasticsearch 9.6.0 Trial](https://github.com/Munsik/engineering
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**If each request ID creates a new field, store the ID as a value in a fixed field.** Compare the original log with the write index’s mapping. Look for paths like `stats.<request ID>.latency` and split them into `request_id` and `latency`. Test a higher limit only for a fixed set of fields and raise it only as much as needed.
+**If every event introduces new field names, inspect the input before raising the field limit.** Compare original events with the write index mapping. If paths such as `stats.<request ID>.latency` change with each request, send the ID and latency as values in two fixed fields, `request_id` and `latency`. Test a higher limit only for a fixed set of fields.
 
-Raising the limit does not index values ignored yesterday. In the test, after we raised the limit and wrote a new document, a search for 7 in `extra` found only `new`. The document `old` matched only after a rewrite.
+Raising the limit leaves older documents unchanged. In the test, a search for 7 in `extra` found only `new`. It found `old` only after we rewrote it.
 
-After refresh, search for each required value from the original input. Skip replay only if every value returns all the expected document IDs. If any required value is missing, even one element of an array, flag the affected document for recovery and pause replay until you can compare the original input with the latest changes.
+After a refresh, skip replay if each required value, including each required array element, returns all expected document IDs. Put missing IDs on the recovery list and hold off on resending until you’ve checked the original records and the latest changes.
 
 </aside>
 

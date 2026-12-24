@@ -1,7 +1,7 @@
 ---
 title: "Finding missing and duplicate log events with ES|QL"
 description: "Compare source, input, output and stored counts for the same interval. Check sequence numbers as well because duplicates can hide missing events in totals."
-translatedFrom: 511bc5e600613e5f4d5ce1da24c8e38d8c803a1e
+translatedFrom: 7d2dc1ac481dd8343c493014acd7dead4b07bbc6
 sidebar:
   label: 05. Count reconciliation
   order: 5
@@ -14,7 +14,7 @@ I removed loss rates and an explanation of where packets went missing because th
 :::
 
 :::note[Scope]
-- I checked the Elastic Stack 9.x documentation on December 21, 2026. The tests used local self-managed deployments and Elastic Cloud Hosted (ECH). Check the [subscription matrix](https://www.elastic.co/subscriptions) and your contract for available features and notification channels.
+- I checked the Elastic Stack 9.x documentation on December 24, 2026. The tests used local self-managed deployments and Elastic Cloud Hosted (ECH). Check the [subscription matrix](https://www.elastic.co/subscriptions) and your contract for available features and notification channels.
 - Stack 9.1 introduced the [failure store](https://www.elastic.co/docs/release-notes/elasticsearch). [Data Set Quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring) is in beta on both Stack and Serverless.
 - The [reconciliation lab](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/reconciliation) includes ES|QL examples and fingerprint configurations.
 
@@ -94,6 +94,8 @@ First use [`WHERE labels.seq IS NULL`](https://www.elastic.co/docs/reference/que
 Check for documents with more than one sequence number, too. Suppose you sent IDs 1 and 2. One stored document has `[1, 2]` and the other has no ID. If you exclude the document without an ID and [group by sequence number](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by), the first document counts once in each group. You have two documents in storage and one match per ID, but you still can’t tell whether the two events were stored separately.
 
 Before filtering by sequence range, use `WHERE labels.seq IS NULL OR MV_COUNT(labels.seq) > 1` within the same run to find both documents. [`MV_COUNT`](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/mv-functions/mv_count) counts the values in the field for each document. Compare the extracted IDs with the original messages and rerun the count. If your pipeline deliberately batches events into a single document, reconcile the individual events instead.
+
+In [two runs on 9.6.0 Trial](https://github.com/Munsik/engineering-notes/tree/76bf0651044f1a70f5ec3eb8587923a0d152445c/labs/editorial-103/sequence-and-subfields), we indexed the same numeric arrays under two mappings. For `[7, 7]`, `MV_COUNT` returned 2 for `long` and 1 for `keyword`. For `[7, 8]`, both returned 2. Keyword [doc values](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/doc-values) keep only one copy of each distinct value. After we rewrote the first document with `[7]`, both returned 1. If a keyword count is 1, check the sender’s original record to see how many sequence values it contained.
 
 In [two recorded runs on a single 9.6.0 trial node](https://github.com/Munsik/engineering-notes/tree/7a268fe8be8a352391ad1cf95bbfe08c18ed358a/labs/editorial-103/reconciliation), the test omitted 5,001–5,300 from 1–20,000 and indexed 12,001–12,050 twice. Both runs stored 19,750 documents with 19,700 distinct IDs, 50 repeated IDs and 300 missing IDs. `duplicated` counts IDs that repeat. Three copies of one ID add one to this count and two to the excess copy count.
 
@@ -252,6 +254,8 @@ Documents with `_ignored` are already stored. Track failures, indexed documents 
 
 Starting in Stack 9.2, new `logs-*-*` data streams using the built-in `logs` index template have the [failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store) enabled. Check the actual setting on existing streams and custom templates. For new streams, set `data_stream_options.failure_store.enabled` in the template. Unhandled ingest pipeline exceptions and mapping conflicts qualify. Backpressure, authorization errors and version conflicts do not.
 
+In the [bulk example](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store), both items return status 201, but only the second shows `"failure_store": "used"`. Count that item as a stored failure. Mark it recovered only after verifying the event at the intended destination. If the value is `failed`, even the failure store could not save the document. Secure the sender’s original record first.
+
 ```sql
 FROM logs-*::failures
 | WHERE @timestamp >= NOW() - 1 day
@@ -263,7 +267,12 @@ Here `@timestamp` records the time of failure and `document.index` identifies th
 
 ## Replaying the Logstash DLQ
 
-With the [Logstash DLQ](https://www.elastic.co/docs/reference/logstash/dead-letter-queues) enabled, the default policy captures **per-document** 400 and 404 errors in Elasticsearch bulk responses and errors evaluating conditionals. If the HTTP request itself fails, the default behavior is to retry the request. To replay DLQ events, fix the cause and read them through a separate pipeline.
+When building a replay list, distinguish request failures from item failures under the [Elasticsearch output plugin 12.1.6 retry policy](https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-elasticsearch).
+
+- **If the entire request returns HTTP 413**, the plugin retries indefinitely by default. Check the output logs and request size even if the DLQ is empty. To route those events to the DLQ, enable it and set `dlq_custom_codes => [413]` on the output.
+- **If an item in an HTTP 200 response returns 400 or 404**, the default policy sends that event to the [Logstash DLQ](https://www.elastic.co/docs/reference/logstash/dead-letter-queues) when enabled. Otherwise the plugin logs the error and drops the event. An enabled DLQ can also capture errors evaluating conditionals.
+
+Fix the cause and read the DLQ through a separate pipeline for replay. Check the installed plugin version separately from the Logstash version reported in the test below.
 
 The [Logstash settings](https://www.elastic.co/docs/reference/logstash/logstash-settings-file) and [DLQ input](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-dead_letter_queue) have the following defaults.
 
@@ -272,10 +281,11 @@ The [Logstash settings](https://www.elastic.co/docs/reference/logstash/logstash-
 | `dead_letter_queue.enable` | `false` | Must be on for events to be kept |
 | `dead_letter_queue.max_bytes` | 1024mb | Maximum size per pipeline |
 | `dead_letter_queue.storage_policy` | `drop_newer` | When full, newly rejected events are dropped. `drop_older` drops the oldest first |
-| `dead_letter_queue.retain.age` | None | Deletes events older than the given time |
+| `dead_letter_queue.retain.age` | None | Logstash checks age on writes and pipeline shutdown, so a reader may still see expired events |
+| `commit_offsets` on the input | `true` | Saves the read position |
 | `clean_consumed` on the input | `false` | `true` deletes fully read segments and requires `commit_offsets => true` |
 
-The default policy drops new events that would exceed the limit. Divide remaining capacity by recent hourly growth to plan how often to check. If growth accelerates, investigate the rejection reasons first.
+Check [when the DLQ input can read an event](https://www.elastic.co/docs/reference/logstash/dead-letter-queues). The temporary file must become a segment first. This happens when the file fills up or after `dead_letter_queue.flush_interval` (5,000 ms by default) has elapsed since the last write. Do not finalize the count based on a zero reading immediately after an error.
 
 This example [converts](https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-mutate) only `qty` values with units and applies the [deduplication approach](#finding-and-preventing-duplicates). See `dlq.py` below for the paths, destination, authentication and error logging used in the test. Here `drop` skips other events while the cursor advances. Preserve the source records for other errors and the list of IDs to repair before running it.
 
@@ -329,7 +339,7 @@ Here is one way to automate the daily comparison.
 
 1. Schedule an external job to count the previous day’s events per data stream and host. Write results to `recon-daily` with separate run times for the initial and closing counts.
 2. Put the source-side counts in the same index. If the source has an API, do it in the same job; otherwise the source owner uploads a file.
-3. Use ES|QL in an [Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query) to return only rows outside tolerance or with new failures. Monitor missed and failed jobs separately. Some [Kibana connectors](https://www.elastic.co/docs/reference/kibana/connectors-kibana) require a paid subscription.
+3. Use ES|QL in an [Elasticsearch query rule](https://www.elastic.co/docs/explore-analyze/alerting/alerts/rule-type-es-query) to return only rows outside tolerance or with new failures. Choose one alert for all matches or a separate alert per row. Monitor missed and failed jobs separately. When selecting a [Kibana connector](https://www.elastic.co/docs/reference/kibana/connectors-kibana), check the separate rows for Server Log and Index versus email and webhook in the [self-managed](https://www.elastic.co/subscriptions) or [Hosted](https://www.elastic.co/subscriptions/cloud) subscription matrix.
 4. Watch for sources that stop sending in real time. The rule that finds datasets and hosts with no data for longer than a threshold is in [06](../06-flow-dashboard/#alerting-on-gaps).
 
 ## An empty DLQ can hide missing fields
@@ -358,13 +368,11 @@ In a [separate 9.6.0 trial test](https://github.com/Munsik/engineering-notes/tre
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Check for gaps and duplicates by sequence number before closing the reporting period, even when the sent and stored counts match.**
+**Even when totals match, check each successfully sent sequence number for gaps and duplicates.** In the ten-record example, the ingest team found ten documents. Three carried sequence number 4. Numbers 1 and 10 were missing.
 
-In the synthetic test, three of the 10 stored documents shared a sequence number. The two extra copies masked two missing IDs.
+If each event should produce one document, check the original records for a single sequence number per document. For the same source and run, count stored copies of each number on the sender’s success list. Zero means a possible gap. Two or more indicate duplicates. Defer the delivery rate and recovery list if the sender’s list or search results are incomplete or the sequence numbers are ambiguous.
 
-If each event should produce one document, first verify that each document has exactly one sequence number. As the ingest operator, count the documents for each successful send from the same source and run. Zero matches indicate a possible gap. Two or more indicate duplicates. Defer both the coverage report and the replay decision if the send log or query results are incomplete or the IDs are ambiguous.
-
-Check apparent gaps again at the cutoff. Remove late arrivals from the replay list and check the original messages and replay history before resending anything. After replay, verify that every successfully sent ID is present and record how you handled the extra copies.
+Check again at the cutoff and remove late arrivals from the list. Review the original events and replay history before resending the rest. After recovery, verify every successfully sent number and record how you handled extra copies.
 
 </aside>
 
