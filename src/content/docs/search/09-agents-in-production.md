@@ -48,7 +48,7 @@ API key 수명 관리 전체는 [보안과 접근 통제 04](../../access/04-api
 
 ## scheduled workflow가 조용히 멈추는 경우
 
-scheduled workflow가 쓰는 key가 무효가 되면 어떻게 되는지 lab에서 확인했습니다. 1분마다 heartbeat 문서를 쓰는 workflow를 만들었습니다.
+1분마다 정상 신호를 문서 한 건으로 남기는 예약 워크플로를 만들고, 실행에 쓰는 API 키를 무효화했습니다.
 
 ```yaml
 version: "1"
@@ -76,7 +76,7 @@ steps:
         execution_id: "{{ execution.id }}"
 ```
 
-아래 표의 실행 시각은 시작 시각입니다. 원본에는 시간대와 종료 시각이 없습니다. Kibana는 이 workflow를 위해 `TaskManager: workflow:scheduled - elastic`이라는 API key를 만들었습니다. 만료가 없는 key입니다. 실험에서는 이 키를 직접 무효화했습니다. 사용자 삭제나 역할 변경은 시험하지 않았습니다.
+아래 표의 실행 시각은 시작 시각입니다. 원본에는 시간대와 종료 시각이 없습니다. Kibana는 이 workflow를 위해 `TaskManager: workflow:scheduled - elastic`이라는 API key를 만들었습니다. 이 키에는 만료일이 없었습니다. 사용자 삭제나 역할 변경은 시험하지 않았습니다.
 
 | 시각 | 일 | 실행 결과 |
 | --- | --- | --- |
@@ -94,7 +94,11 @@ steps:
 
 ## 어느 회차를 다시 실행할까
 
-매분 결과 하나를 남겨야 하는 작업이라면 같은 시간대로 예정 시각을 나열하세요. 합의한 유예 시간이 지나면 회차별로 실행 주체, 실행 ID, 상태, 수신처의 처리 결과를 기록합니다. 재시도해도 같은 작업을 찾도록 작업명과 예정 시각을 묶어 업무 키로 씁니다. 위 예제는 작업명과 기록 시각, 실행 ID만 남겨 어느 회차에 해당하는지 단독으로 판별할 수 없습니다.
+매분 결과 하나를 남겨야 하는 작업이라면 같은 시간대로 예정 시각을 나열하세요. 합의한 유예 시간이 지나면 회차별로 실행 주체, 실행 ID, 상태, 수신처의 처리 결과를 기록합니다. 재시도할 때도 같은 회차를 찾을 수 있게 업무 ID와 예정 시각을 함께 남기세요. 위 예제는 작업명과 기록 시각, 실행 ID만 남겨 어느 회차에 해당하는지 단독으로 판별할 수 없습니다.
+
+스페이스 A와 B가 각각 09:02 UTC에 같은 이름의 보고서를 한 건씩 보내야 한다고 합시다. [Elasticsearch 9.6.0 Trial에서 합성 수신 기록을 두 번씩 집계했습니다](https://github.com/Munsik/engineering-notes/blob/baaa30ce954b06035dc1e0de2c60be06f0eaeab5/labs/editorial-103/receipts-and-buckets/check.py). 작업명과 예정 시각으로 묶으면 A와 B에서 한 건씩 온 경우와 A에서만 두 건이 온 경우 모두 2건입니다. 스페이스까지 구분하자 두 번째 경우에는 A의 2건만 보였습니다. 워크플로를 실행하거나 보고서를 전송한 시험은 아닙니다.
+
+두 보고서가 별개라면 업무 ID에 스페이스를 포함하세요. A의 중복은 조사하되 B의 수신처를 조회할 수 없다면 B는 미확인으로 남기고 재전송을 보류하세요. 늦게 도착한 B의 결과를 확인하면 다시 보낼 필요가 없습니다. 두 스페이스가 보고서 한 건을 보내는 대체 경로라면 두 경로에 같은 업무 ID를 쓰세요.
 
 | 유예 시간이 지난 뒤의 예시 | 판단 |
 | --- | --- |
@@ -116,11 +120,11 @@ FROM lab-wf-heartbeat
 | WHERE runs == 0 OR last_run IS NULL OR last_run <= NOW() - 3 minutes
 ```
 
-기록 시각이 현재보다 앞서 있으면 중단을 놓칠 수 있습니다. [합성 신호 한 건](https://github.com/Munsik/engineering-notes/tree/9faa1b9253be9eaff6c6753a564e6001c6c63fe6/labs/editorial-103/restart-and-tools)으로 판정 시각을 00:03 UTC에 고정했습니다. 같은 문서의 기록 시각만 00:00에서 00:05로 바꾸자 결과가 한 행에서 0행으로 줄었습니다. 00:00으로 되돌리자 한 행이 나왔습니다. 자체 구축 Elasticsearch 9.6.0 Trial에서 두 번 모두 같았습니다. 예약 작업은 실행하지 않았습니다. 미래 시각이 보이면 시계와 시각 변환을 확인하고 수신처 기록으로 회차별 결과를 대조하세요.
+미래 시각으로 기록된 신호가 있으면 중단을 놓칠 수 있습니다. [합성 신호 한 건](https://github.com/Munsik/engineering-notes/tree/9faa1b9253be9eaff6c6753a564e6001c6c63fe6/labs/editorial-103/restart-and-tools)으로 판정 시각을 00:03 UTC에 고정했습니다. 같은 문서의 기록 시각만 00:00에서 00:05로 바꾸자 결과가 한 행에서 0행으로 줄었습니다. 00:00으로 되돌리자 한 행이 나왔습니다. 자체 구축 Elasticsearch 9.6.0 Trial에서 두 번 모두 같았습니다. 예약 작업은 실행하지 않았습니다. 미래 시각이 보이면 시계와 시각 변환을 확인하고 수신처 기록으로 회차별 결과를 대조하세요.
 
 인덱스가 없는 경우 등 조회 자체의 오류는 별도로 감시하세요. 규칙의 작동 여부는 [알림 설계의 heartbeat](../../detection/01-trustworthy-alerting/)로 점검합니다. `workflows.failed` 처리기는 기본적으로 실패한 실행의 권한을 쓰므로 같은 권한 문제를 겪을 수 있습니다.
 
-대상 스페이스에서 [실행 이력 API](https://www.elastic.co/docs/api/kibana/operation/operation-get-workflows-workflow-workflowid-executions)로 모든 상태와 페이지를 확인하세요. 현행 v9 API의 `startedAfter`와 `startedBefore`는 시작 시각, `finishedAfter`와 `finishedBefore`는 종료 시각을 기준으로 합니다. 예정 시각 구간만큼만 조회하면 늦게 시작한 실행을 놓칠 수 있습니다. `executedBy`는 실행을 시작한 주체를 가리킵니다. 서비스 계정은 실행 상세의 **Run as**에서 확인하세요.
+대상 스페이스에서 [실행 이력 API](https://www.elastic.co/docs/api/kibana/operation/operation-get-workflows-workflow-workflowid-executions)로 모든 상태와 페이지를 확인하세요. URL에서 `space_id`를 생략하면 기본 스페이스를 조회합니다. 다른 스페이스에서 실행한 작업이라면 조회한 경로부터 확인하세요. 현행 v9 API의 `startedAfter`와 `startedBefore`는 시작 시각, `finishedAfter`와 `finishedBefore`는 종료 시각을 기준으로 합니다. 예정 시각 구간만큼만 조회하면 늦게 시작한 실행을 놓칠 수 있습니다. `executedBy`는 실행을 시작한 주체를 가리킵니다. 서비스 계정은 실행 상세의 **Run as**에서 확인하세요.
 
 [Elastic Workflows integration](https://www.elastic.co/docs/reference/integrations/elastic_workflows) 대시보드는 기술 미리 보기 단계이며 Kibana 9.6.0 이상과 Enterprise 구독이 필요합니다. 기본 화면은 `production` 실행만 보여 줍니다. 시험 이력도 보려면 `test`를 추가하세요. 9.5.5 실험에서는 이 대시보드를 쓰지 않았습니다.
 
@@ -130,7 +134,7 @@ FROM lab-wf-heartbeat
 
 ### 정해야 하는 것
 
-alert 하나가 workflow 하나를 부르는 구성은 alert가 한꺼번에 쏟아지면 workflow도 한꺼번에 돕니다. 각 workflow가 LLM을 부르거나 case를 만들면 LLM 한도와 중복 case가 문제가 됩니다.
+경보마다 워크플로를 실행하면 경보가 몰릴 때 LLM 호출 한도를 넘기거나 같은 사건에 케이스를 여러 개 만들 수 있습니다.
 
 ### 동시 실행 전략 선택
 
@@ -140,7 +144,7 @@ workflow의 `settings.concurrency`로 같은 key를 가진 실행의 동시 개�
 | --- | --- | --- |
 | `queue`(Stack GA 9.5) | 줄을 세웠다가 차례로 실행. `queue-size`(기본 100), `queue-ttl`(기본 24h)을 넘으면 건너뜀 | 대기 한도 안에서 순서대로 처리할 때. 누락을 허용하지 않으면 건너뛴 실행을 별도로 대조하고 재처리 |
 | `drop` | 바로 건너뜀 | 진행 중인 실행이 같은 일을 하고 있을 때 |
-| `cancel-in-progress` | 진행 중인 실행을 취소하고 새 실행 | 새 trigger가 더 최신 정보를 가질 때 |
+| `cancel-in-progress` | 진행 중인 실행을 취소하고 새 실행을 시작 | 새 trigger가 더 최신 정보를 가질 때 |
 
 key는 space 안에서 workflow가 달라도 같은 값이면 같은 그룹입니다. `{{ event.alerts[0].host.name }}`은 첫 번째 경보의 호스트 이름만 읽습니다. 여러 호스트의 경보가 섞여 있다면 호스트별로 나눠 실행한 뒤 각각에 `max: 1`을 적용하세요.
 

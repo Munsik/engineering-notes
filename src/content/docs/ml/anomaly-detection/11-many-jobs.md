@@ -244,7 +244,15 @@ GET _ml/anomaly_detectors/mes-host-memory-pct/results/buckets?exclude_interim=tr
 
 작업 ID마다 마감 시각도 정하세요. 예를 들어 두 작업을 복구해야 하는데 같은 작업의 확인 기록만 두 번 들어오면 나머지 하나는 미확인입니다. 마감 뒤 도착한 기록은 도착 시각과 함께 추가하고, 마감 때 알 수 있었던 결과는 남겨 두세요. 하나의 작업이 여러 호스트를 처리한다면 버킷 전체 건수만으로 어느 호스트의 입력이 돌아왔는지는 알 수 없습니다.
 
-예시는 최근 확정 버킷 5개를 조회합니다. 필요한 구간이 빠졌다면 `start`와 `end`로 조회 범위를 맞추세요. datafeed의 query와 집계 조건을 적용한 입력을 기준으로 비교하세요. 이 점검으로 전체 기간의 누락 여부까지 판단할 수는 없습니다.
+최근 확정 버킷 5개에 10:00 구간이 없다는 이유로 작업을 다시 시작하지 마세요. [자체 관리형 Elasticsearch 9.6.0 Trial에서 두 조건을 각각 두 번 시험했습니다](https://github.com/Munsik/engineering-notes/blob/baaa30ce954b06035dc1e0de2c60be06f0eaeab5/labs/editorial-103/receipts-and-buckets/check.py). 2026년 1월 1일 10:00 UTC부터 15분 간격으로 여섯 구간에 합성 문서 13건을 넣었습니다. datafeed 종료 시각을 11:30으로 설정하자 `count` 작업은 13건을 모두 처리했지만 확정 버킷은 5개였습니다.
+
+11:30에 한 건을 더 넣고 종료 시각을 11:45로 늦추자 확정 버킷이 6개였습니다. 최근 5개는 10:15부터 11:15까지여서 10:00은 빠졌습니다. [버킷 조회 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets)에 10:00의 시작 시각을 밀리초로 지정하니 두 조건 모두 확정된 4건이 나왔습니다. 입력과 종료 시각을 함께 바꿨으므로 어느 쪽이 차이를 만들었는지는 알 수 없습니다. 아래 요청에서 작업 ID와 시각을 확인할 대상으로 바꾸세요.
+
+```http
+GET _ml/anomaly_detectors/mes-host-memory-pct/results/buckets/1767261600000?filter_path=buckets.timestamp,buckets.event_count,buckets.is_interim
+```
+
+해당 구간의 확정값이 없으면 복구 판정을 보류하세요. datafeed의 쿼리와 집계 조건에 맞춰 예상한 입력 건수를 `event_count`와 대조하세요. 건수가 같아도 누락과 중복이 겹칠 수 있습니다. 예를 들어 a·b·c·d가 들어와야 하는데 a·b·c·c가 들어와도 4건입니다. 누락이 없었는지까지 확인하려면 원본과 처리 내역을 ID별로 대조하세요. 처리한 ID가 남아 있지 않다면 개별 입력의 누락 여부는 미확인입니다.
 
 종료 시각을 지정한 일괄 처리 작업은 실시간 복구 대상에서 빼세요. 대상 중 해당 구간의 입력을 처리한 작업만 복구로 집계하세요. 입력이 없거나 응답이 빠진 작업은 미확인으로 남기고, 실패가 확인된 작업과 구분하세요. 버킷 시각과 처리 재개를 처음 확인한 시각은 따로 기록합니다. 경보까지 점검하려면 [운영 체크리스트](../06-operations/)로 이어가세요. [핵심 판단](#key-takeaway)
 
