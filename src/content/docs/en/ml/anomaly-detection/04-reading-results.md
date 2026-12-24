@@ -1,7 +1,7 @@
 ---
 title: "Why Elasticsearch anomaly scores change after detection"
 description: "Use bucket scores to find the time, then compare actual and typical values in the records. A larger anomaly can trigger renormalization of earlier scores."
-translatedFrom: 70bd1ff3864b4bbccf2dc059c199bca2014a5946
+translatedFrom: 17fc06ea905c7abb5bf254915e1b390f70f4e1a8
 sidebar:
   label: 04. Reading the results
   order: 4
@@ -175,13 +175,13 @@ In the [lab](../08-hands-on-lab/), this query groups current scores for finalize
 <aside id="key-takeaway" aria-labelledby="takeaway-label" tabindex="-1">
 <p id="takeaway-label">Key takeaway</p>
 
-**Don’t mark an alert as a false positive just because its score later fell.** Defer reclassification if either the score the rule evaluated or the threshold in effect is unknown.
+**Don’t mark the alert as a false positive just because its score fell.** If either the score the rule evaluated or the threshold in effect is missing, record the threshold check as unknown.
 
-The synthetic record for 18:10 UTC scored 90.65 initially and 85.03 at job close. Both scores met the default threshold of 75 for anomaly detection rules. Only the initial score met the example cutoff of 90. The score at evaluation time is unknown.
+The synthetic record for 18:10 UTC scored 90.65 initially and 85.03 at job close. Both met the default threshold of 75. Only the initial score met the example cutoff of 90. The score at evaluation time is unknown.
 
-Match the job ID, bucket start and result type. Compare the score the rule saw with the threshold in effect at the time. Include the actual and typical values in your handoff. Revisit the classification when request logs and incident records for that interval establish the cause and impact.
+First, find the rule execution record. Match the job ID, bucket start and result type. For a record, also match the detector index and entity. Check the filters and interim result setting in effect then. Compare the score the rule evaluated with its threshold. Include the actual value (203 ms) and typical value (about 56.29 ms) in the handoff.
 
-Whether the on-call engineer received a notification in this example is unknown. An outbound log alone cannot confirm receipt. If evidence from the receiving side is missing, leave receipt unknown and exclude the case from the count of delivery failures.
+Once you know which results the rule covered and whether the score met the threshold, check request logs and incident reports for that interval. Revisit the classification when you know the cause and impact on users. Check receipt separately by comparing outbound and receiver logs. Without receiver evidence, as in this case, leave receipt unknown and exclude the case from the count of missed notifications.
 
 </aside>
 
