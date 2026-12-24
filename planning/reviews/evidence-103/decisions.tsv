@@ -520,3 +520,4 @@ ml/anomaly-detection/07-scenarios.md	C05	E	batch81-review.md · 이상 탐지 07
 search/01-query-languages.md	C07	E	batch81-review.md · 검색 01 · 자체 관리형에서 SQL API와 드라이버, ES|QL과 이를 사용하는 기능의 구독 조건을 대조했다.
 ml/anomaly-detection/08-hands-on-lab.md	C05	E	batch82-review.md · 이상 탐지 08 · 샘플과 Lab 0~8의 입력·조회·예외·예측·복원 원문을 대조했다. 생성일과 처리 시각, 복원과 초기화의 관측을 분리했다.
 search/07-context-assembly.md	C07	E	batch82-review.md · 검색 07 · 자체 관리형과 Hosted 구독표의 DLS·linear·재정렬·추론 행을 Agent Builder 및 Cloud Connect 조건과 대조했다.
+ml/anomaly-detection/09-manufacturing-aiops.md	C05	E	batch83-review.md · 이상 탐지 09 · 컬렉션 05의 09편에 지정된 집계 입력, 이상 레코드, 승인 결과와 버킷 건수 원문을 대조했다. 서비스 총계가 같은 두 입력에서 설비별 원장 대조가 필요한 이유를 보강했다.

@@ -422,3 +422,7 @@ Kibana Universal Alerting은 Stack GA 9.6+입니다. 9.5에서는 experimental�
 
 - [샘플과 기본 작업](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-getting-started), [입력 구간](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed), [조회 조건](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-records)에서 표본과 분모를 확인한다.
 - [스냅샷 시각](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-model-snapshots), [복원 옵션](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot), [초기화 범위](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-reset-job)를 대조한다. [절별 근거와 반례](../reviews/evidence-103/batch82-review.md)에 예측·일정·메모리·구독까지 기록했다. 과거 실습의 복원 직후 관측은 미확인이다.
+
+### 이상 탐지 09 · 2026-12-24 개정 기록
+
+08에서 확정된 이상 레코드를 읽은 당직자가 라인별 조사를 끝내도 될지 결정한다. 같은 거래를 두 라인이 처리하면 [서비스·거래별 합계](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-composite-aggregation)가 누락을 가릴 수 있는가? 설비의 심박만으로 완료를 확인할 수 있는가? 09에 합계가 보존되는 반례를 더했다. 같은 15분의 원장과 설비별 완료 수신 기록, 재시작 보류 사유를 10의 운영 검토에 넘긴다. 실제 설비 상태와 모델의 탐지율은 [비교 범위](../reviews/evidence-103/batch83-review.md) 밖이다.
