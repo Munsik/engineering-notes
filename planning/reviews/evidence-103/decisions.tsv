@@ -502,3 +502,5 @@ change/11-upgrade-95-96.md	C08	E	batch72-review.md · 변경 11 · PUT이 거부
 search/04-korean-analysis.md	C08	E	batch72-review.md · 검색 04 · 품사 필터에 접두사를 남겨도 뒤 구문은 일치할 수 있다. 별칭의 전체 대상을 다시 읽는다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
 ml/anomaly-detection/10-operating-loop.md	C08	E	batch73-review.md · 이상 탐지 10 · 응답과 저장 단계의 시각을 구분하고 마감 판정이 불가능한 경보를 따로 센다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
 search/08-model-dependency.md	C08	E	batch73-review.md · 검색 08 · 합계가 같아도 필수 절이 노출 범위를 벗어나면 모델 전환을 보류한다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
+ml/anomaly-detection/06-operations.md	C08	E	batch74-review.md · 이상 탐지 06 · datafeed 재개 시 같은 밀리초에 늦게 들어온 요청과 처리 합계를 분리했다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.
+search/01-query-languages.md	C08	E	batch74-review.md · 검색 01 · 인덱스가 다르면 ID가 같아도 조사할 문서가 바뀔 수 있다. 확인할 사실과 확인 필요 항목을 해당 컬렉션에 구분했다.

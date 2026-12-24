@@ -11,3 +11,5 @@
 저장값은 이 디렉터리에서 `python3 -B check.py`로 확인한다. 새 실행은 run1.json과 run2.json이 없는 별도 사본에서 로컬 이미지와 Docker로 `python3 -B check.py --capture`를 실행한다. 컨테이너 설정은 [실행기](../forecast-and-limits/trial.py)를 따른다. 두 번의 전체 요청과 응답은 [첫 회차](run1.json)와 [둘째 회차](run2.json)에 있다.
 
 별도 모의 계산은 [검색 계획](query-plan.md)과 [인계 계획](operations-plan.md)을 따른다. Python 3.12.16에서 각각 `python3 -IB query-check.py`, `python3 -IB operations-check.py`의 표준 출력을 두 번 따로 저장했다. 각 쌍의 출력은 같았다. 전자는 건수만 보면 6개, 출처별 횟수와 응답 완전성까지 보면 2개를 허용했다. 후자는 5분 동안 두 건의 평균이 500ms에서 100ms로 바뀌었다. 두 계산은 Elasticsearch를 호출하지 않는다.
+
+`python3 -B reading.py`로 개정 절과 모델 응답 두 회차의 질문 해시를 대조한다. 저장한 reading1.jsonl과 reading2.jsonl이 없는 별도 사본에서 같은 로컬 Ollama 모델을 준비해 `--capture`를 붙이면 새 응답을 받는다. 검색 영어 답변은 두 번 모두 결정을 놓쳤다. 실제 독자 시험은 아니다.
