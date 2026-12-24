@@ -131,7 +131,7 @@ POST kbn:/s/notes-96/api/agent_builder/tools
 
 ## 공식 예제 알림을 이 trace에 걸면
 
-공식 예제 세 개의 조건을 [당시 집계 query](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/queries.console)의 결과와 대조했습니다. 앞서 공식 예제를 그대로 실행해 오류 두 건을 잡았다고 썼습니다. 당시 조회는 임계값 적용 전의 건수를 보여 줬습니다. 실제로 등록한 두 규칙은 아래와 같이 임계값을 바꿨습니다.
+공식 예제 세 개의 조건을 [당시 집계 query](https://github.com/Munsik/engineering-notes/blob/298c2df12ec24f16d9a7b8139bcf38ac887b3c1b/labs/search/agent-traces/queries.console)의 결과와 대조했습니다. 앞서 공식 예제를 그대로 실행해 오류 두 건을 잡았다고 썼습니다. 당시 조회는 임계값 적용 전의 건수를 보여 줬습니다. 등록한 두 규칙은 공식 예제와 임계값이 달랐고, 토큰 규칙은 합산 순서도 달랐습니다.
 
 | 예제 | 조건 | 이 trace에서 |
 | --- | --- | --- |
@@ -155,6 +155,14 @@ FROM traces-agent_builder.otel-notes-96
 ```
 
 마지막 줄을 `WHERE llm_errors > 0`으로 바꾸면 chat span에 오류가 있는 대화 ID마다 한 행이 나옵니다. 예를 들어 같은 대화에서 두 질문에 모두 오류가 나도 결과는 한 행입니다. 다른 모델 오류도 포함되므로 해당 차례의 메시지를 확인한 뒤 인자 오류로 분류하세요. 이 조건으로 경보를 등록하지는 않았습니다.
+
+### 토큰 수가 한쪽만 기록됐다면
+
+임계값을 낮추기 전에 입력과 출력 토큰 수가 모두 기록된 chat span이 몇 건인지 확인하세요. 위 규칙은 호출마다 입력과 출력을 더한 뒤 합산합니다. 출력이 [`NULL`](https://www.elastic.co/docs/reference/query-languages/esql/esql-null-values)이면 그 호출의 입력까지 합계에서 빠집니다. 앞서 사용한 진단 쿼리는 입력과 출력을 따로 합산합니다.
+
+한 대화에 속한 합성 호출 두 건으로 [Elasticsearch 9.6.0 Trial에서 두 계산식을 두 번씩 비교했습니다](https://github.com/Munsik/engineering-notes/blob/5d2d67519cfddb1da47e4d76d30069eb37827629/labs/editorial-103/policies-and-tokens/tokens.py). 첫 호출은 입력 60,000토큰과 출력 10,000토큰, 둘째 호출은 입력 40,000토큰입니다. 둘째 호출의 출력이 빠지자 규칙의 합계는 70,000토큰이었습니다. 입력과 출력을 따로 합산하면 기록된 값만으로도 110,000토큰으로 100,000토큰을 넘었습니다. 둘째 출력을 0으로 기록하면 두 합계가 모두 110,000토큰, 1로 기록하면 모두 110,001토큰이었습니다.
+
+빠진 값을 확인할 때까지 총사용량 판단을 보류하세요. 호출 한 건이 통째로 빠지면 두 합계가 같아도 실제보다 작을 수 있습니다. 이번에는 계산식만 시험했습니다. 과거 호출에도 토큰 수가 빠진 경우가 있었는지는 당시 요약만으로 알 수 없습니다.
 
 <span id="rule이-실제로-어떻게-울리는가"></span>
 

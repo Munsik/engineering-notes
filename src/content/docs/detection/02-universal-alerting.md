@@ -13,7 +13,7 @@ sidebar:
 `checkout` 장애로 Classic과 Universal의 `keep_last` 룰에서 모두 07:14에 경보가 활성화됐습니다. 그런데 Universal Alerting의 수신 기록은 07:25의 `recovering`부터 시작합니다. Classic 룰은 알림을 보내도록 설정하지 않아 경보 시각만 비교했습니다. 기존 룰을 꺼도 될지 판단하려면 새 룰의 알림 정책(action policy)과 수신 기록을 함께 봐야 합니다.
 
 :::note[기준]
-- Elastic Cloud Hosted(ECH) 9.6.0에서 2026년 12월 14일에 서로 다른 두 실험을 했습니다. 첫 실험은 Classic과 나란히 돌린 비교이고, [두 번째 실험](#두-번째-실험)은 08:29부터 frequency, severity 조건, `resolve`, 감시 rule을 본 것입니다. 본문과 캡처의 시각은 UTC입니다. 2026년 12월 23일에 설정 요건, 정책 적용 범위와 실행 이력, 데이터가 끊겼을 때의 동작을 공식 문서와 대조했습니다.
+- Elastic Cloud Hosted(ECH) 9.6.0에서 2026년 12월 14일에 서로 다른 두 실험을 했습니다. 첫 실험은 Classic과 나란히 돌린 비교이고, [두 번째 실험](#두-번째-실험)은 08:29부터 frequency, severity 조건, `resolve`, 감시 rule을 본 것입니다. 본문과 캡처의 시각은 UTC입니다. 2026년 12월 24일에 설정 요건, 정책 적용 범위와 실행 이력, 데이터가 끊겼을 때의 동작을 공식 문서와 대조했습니다.
 - [Kibana 9.6.0 릴리스 노트](https://www.elastic.co/docs/release-notes/kibana)에 따르면 Universal Alerting은 이 버전에서 정식 출시됐고 기본으로 켜집니다. 9.5 실험판을 썼다면 [9.6 이상으로 업그레이드](https://www.elastic.co/docs/explore-analyze/alerting/esql/system-overview)한 뒤 같은 입력으로 경보 상태와 알림 경로를 다시 시험하세요. 기존 설정이 그대로 작동하는지는 확인이 필요합니다.
 - Elastic Stack에서 Universal Alerting으로 알림을 보내려면 Enterprise 구독이 필요합니다([Set up](https://www.elastic.co/docs/explore-analyze/alerting/esql/setup)). Serverless에서는 Observability 프로젝트에서만 Universal Alerting을 쓸 수 있습니다.
 - Classic Alerting 쪽 설계는 [01. 조용한 실패 막기](../01-trustworthy-alerting/)에 있습니다. 첫 실험의 코드와 결과는 [`labs/detection/universal-alerting/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/universal-alerting)에, 두 번째 실험은 [`labs/detection/silencing/`](https://github.com/Munsik/engineering-notes/tree/main/labs/detection/silencing)에 있습니다.
@@ -94,7 +94,7 @@ PUT kbn:/api/alerting/v2/rules/notes-96-ua-keep
 }
 ```
 
-알림은 action policy 하나가 `notes-96-route` routing tag가 붙은 rule의 alert를 받아 workflow를 호출하게 했습니다. workflow는 받은 payload를 `notes-96-ua-notify` index에 그대로 쓰는 것으로, 받는 쪽에 무엇이 도착했는지 기록하는 용도입니다.
+알림 정책의 `matcher.tags`를 룰의 `metadata.routing_tags`와 대조하세요. 여기서는 둘 다 `notes-96-route`입니다. 룰을 분류하는 `metadata.tags`에 같은 값을 넣어도 라우팅 태그를 대신할 수 없습니다. 이 정책이 호출한 Workflow는 받은 내용을 `notes-96-ua-notify` 인덱스에 그대로 기록했습니다.
 
 ```json
 PUT kbn:/api/alerting/v2/action_policies/notes-96-ua-policy
@@ -106,6 +106,8 @@ PUT kbn:/api/alerting/v2/action_policies/notes-96-ua-policy
   "throttle": { "strategy": "on_status_change" }
 }
 ```
+
+다른 정책에 `notes-96-route`와 `ops`가 있다면 이 룰에 `ops`가 없어도 [알림 정책의 범위](https://www.elastic.co/docs/explore-analyze/alerting/esql/action-policies/about-action-policies)에 들 수 있습니다. 라우팅 태그는 하나만 겹쳐도 됩니다. 정책에 KQL 조건도 있다면 경보가 그 조건까지 충족해야 합니다. [여섯 가지 조건을 모의 계산했습니다](https://github.com/Munsik/engineering-notes/blob/5d2d67519cfddb1da47e4d76d30069eb37827629/labs/editorial-103/policies-and-tokens/policy-check.py). 범위를 비워 둔 정책은 같은 스페이스의 모든 알림 대상에 적용됩니다. 시험 전에 두 정책과 범위가 비어 있는 정책의 수신처를 확인하세요. 범위를 통과해도 실제 수신 여부는 목적지에서 확인해야 합니다.
 
 룰과 정책은 07:13에 만들었지만 Workflow는 07:16에 준비됐습니다. [Kibana API](https://www.elastic.co/docs/api/kibana/group/endpoint-workflows)에서 `POST /api/workflows`는 여러 Workflow를 한 번에 만들 때, `POST /api/workflows/workflow`는 하나를 만들 때 씁니다. Workflow가 없었던 두 시점에 두 경보 모두 `workflow_not_found`를 기록했습니다.
 
