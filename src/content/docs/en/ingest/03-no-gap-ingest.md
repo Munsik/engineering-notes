@@ -1,7 +1,7 @@
 ---
 title: "Reducing log loss during Elastic Agent and Logstash restarts"
 description: "Identify which stages retries and buffers protect. Stop one collector at a time and check failover, then verify that the backlog drains after restart."
-translatedFrom: 1ed2838d35487fd23a61790646d5968eb9186f71
+translatedFrom: 6b6a1239b00de3f770a212deb5866515478f0076
 sidebar:
   label: 03. Gap-free ingest
   order: 3
@@ -10,7 +10,7 @@ sidebar:
 You stop one collector and new logs arrive through another. What happened to the events queued on the stopped collector? Reconcile the handoff and check again after the original collector recovers and drains its queue.
 
 :::note[Scope]
-- On December 21, 2026, I checked the Elastic Stack 9.x guidance on output changes, persistent queues, and retries. The tests cover only the paths identified below.
+- On December 25, 2026, we checked the Elastic Stack 9.x guidance on output changes, persistent queues, and retries. The tests cover only the paths identified below.
 - The [Fleet configuration test](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/no-gap) used one Elastic Agent 9.5.5 enrolled in Elastic Cloud Hosted 9.5.5 to check when it rereads files.
 - On December 20, 2026, I tested graceful stops and delayed acknowledgments separately with UDP, Filebeat 9.5.5, two Logstash 9.5.5 instances, and Elasticsearch 9.6.0. The sender targeted 500 synthetic events per second (EPS). These tests used no persistent queue and did not verify recovery after a restart.
 :::
@@ -323,7 +323,7 @@ The "recorded position" depends on how files are identified (file identity). In 
 | Changing fingerprint settings (offset, length) | Every file matching the paths is read again from the beginning | Do not change them in production |
 | Changing the filestream input `id` | File state is lost and files are read again from the beginning | Removing and re-adding the integration does the same. The stream `id` Fleet generates contains the integration policy ID (`filestream-filestream.filestream-<policy ID>`), so re-adding it changes the `id` (checked in the lab). Editing only the integration settings keeps the `id`, so files are not read again |
 | Changing `file_identity` to another method | Only switching from `native` or `path` to `fingerprint` migrates the state. Other changes can create duplicates | Same page |
-| Migrating from Custom Logs (`log` input) to filestream | [Switching Custom Logs packages in Fleet](https://www.elastic.co/docs/reference/integrations/filestream) does not transfer read positions. Check for unread data before using `Ignore Older` or `Exclude Files` to limit replay | When [migrating Filebeat inputs directly](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream), stop the old input before applying `take_over` to matching paths. The `log` input is disabled by default from 9.0 |
+| Migrating from Custom Logs (`log` input) to filestream | [Switching Custom Logs packages in Fleet](https://www.elastic.co/docs/reference/integrations/filestream) does not transfer read positions. Check for unread data before using `Ignore Older` or `Exclude Files` to limit replay | When [migrating Filebeat inputs directly](https://www.elastic.co/docs/reference/beats/filebeat/migrate-to-filestream), stop the old input before applying the beta `take_over` option to matching paths. The `log` input is disabled by default from 9.0 |
 
 RFC 3164 syslog files that are read again have no year, so the current year is attached again ([02](../02-where-to-parse/#common-breaking-points)). Past events are stored as if they were recent, and detection rules can fire again.
 
