@@ -10,7 +10,9 @@ sidebar:
   order: 1
 ---
 
-Discover에서 찾은 결제 오류가 서비스 검색 화면에는 없습니다. Kibana 검색창의 KQL(Kibana Query Language) 조건을 다시 써야 할까요? 서비스에서 정렬과 강조 표시가 필요해도 Query DSL 안에 기존 KQL 조건을 넣을 수 있습니다. 바꾸기 전에 결제 로그에서 찾아야 할 ID와 제외할 ID를 적어 두세요.
+Discover에서 결제 오류 두 건을 찾았습니다. 서비스 검색창에도 두 건이 뜹니다. 그런데 어제와 오늘 로그를 함께 열어 보니 오늘 결제 오류 한 건이 빠지고 어제 주문 오류가 섞였습니다. 두 목록에 표시된 문서 ID까지 같다면 어디를 확인해야 할까요?
+
+서비스에서 정렬과 강조 표시가 필요하면 Query DSL을 쓰세요. Discover에서 쓰던 KQL(Kibana Query Language) 조건은 `_search` 요청의 `kql` 쿼리에 넣으면 됩니다. 서비스별 오류 건수를 표로 보려면 ES|QL에서 같은 조건으로 문서를 거른 뒤 집계하세요. 어느 쪽이든 교체 전에 원본 로그에서 조사할 문서를 정하고, 집계하기 전의 결과와 대조하세요.
 
 :::note[기준]
 - Elasticsearch와 Kibana 9.5.x를 기준으로 삼고, 9.6.0 결과를 구분했습니다. 2026년 12월 21일에 공식 문서를 대조하고 22일에 행 수 한도와 다중값 처리 방식을 다시 확인했습니다. 23일에는 KQL 옵션과 부분 결과를 확인하는 방법을 대조했습니다.
@@ -232,6 +234,31 @@ POST _sql/translate
 - [SQL 응답](https://www.elastic.co/docs/reference/query-languages/sql/sql-pagination)에 `cursor`가 있으면 그 값으로 다음 페이지를 요청하세요. 커서가 없어질 때까지 받은 행을 모두 모으세요.
 
 샤드가 모두 응답해도 `size`나 `LIMIT` 때문에 일부 ID만 보일 수 있습니다. 전체 목록을 확보하지 못했다면 교체를 보류하세요.
+
+### 두 날짜에 같은 문서 ID가 있다면
+
+처음의 결제 오류를 예로 들어 보겠습니다. 한 클러스터에서 기본 라우팅을 쓰는 두 인덱스가 있고, 비교하는 동안 내용은 바뀌지 않는다고 가정합니다. 아래 예시에서 결제 오류는 문서마다 한 번씩 조사합니다.
+
+| 원본 인덱스 | 결제 오류의 `_id` | 조사에서 제외할 주문 오류의 `_id` |
+| --- | --- | --- |
+| 어제 `logs-23` | `a` | `b` |
+| 오늘 `logs-24` | `b` | `c` |
+
+두 인덱스에서 결제 오류만 찾으면 `a`와 `b`가 나옵니다. 어제의 오류를 서비스 구분 없이 전부 가져와도 `a`와 `b`가 나옵니다. 두 번째 목록을 쓰면 오늘 조사할 `logs-24`의 `b`가 빠집니다. **건수와 ID가 모두 같아도 이 검색으로 교체하면 안 됩니다.**
+
+ES|QL에서는 [인덱스 이름과 문서 ID](https://www.elastic.co/docs/reference/query-languages/esql/esql-metadata-fields)를 함께 요청하세요. 아래 예시는 네 문서가 모두 오류이고 `service.name`이 단일값 `keyword`일 때 각 문서가 몇 행에 나오는지 [두 필드로 묶어](https://www.elastic.co/docs/reference/query-languages/esql/commands/stats-by) 셉니다.
+
+```esql
+FROM logs-23, logs-24 METADATA _index, _id
+| WHERE service.name == "payment"
+| STATS occurrences = COUNT(*) BY _index, _id
+```
+
+기대하는 결과는 `(logs-23, a)`와 `(logs-24, b)`가 각각 한 번입니다. 순서가 바뀌어도 조사 대상은 같습니다. 부분 응답이라면 두 쌍이 보여도 전체 결과를 다시 받아 확인하세요.
+
+[자체 관리형 Elasticsearch 9.6.0 Trial에서 두 번 실행한 결과](https://github.com/Munsik/engineering-notes/tree/c5ffa1047b3c7a591ffa37d64ce4c331b3eeceb2/labs/editorial-103/identity-and-restart), 두 조건 모두 `a`와 `b`가 한 번씩 나왔습니다. 두 번째 조건에서는 `b`의 출처가 `logs-24`에서 `logs-23`으로 바뀌었습니다.
+
+[사용자 지정 라우팅](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/mapping-routing-field)을 쓰면 한 인덱스의 서로 다른 샤드에 같은 `_id`가 있을 수 있습니다. 이때는 원본에서 고유성을 확인한 이벤트 식별자로 대조하세요. 결제 한 건에 로그가 여러 개이고 결제마다 한 번만 조사한다면 결제 ID로 묶어야 합니다.
 
 ## 태그가 두 개인 문서
 

@@ -10,7 +10,9 @@ sidebar:
   order: 6
 ---
 
-주문 서버의 응답 시간이 치솟았는데 야간 당직자에게 알림이 오지 않았습니다. 중단됐던 datafeed는 다시 실행 중입니다. 교대 전에 급증한 구간을 다시 분석해야 할까요? 경보 규칙의 실행 이력부터 볼까요?
+교대 직전, 주문 서버에서 900ms가 걸린 요청 한 건을 발견했습니다. 당직자에게는 알림이 오지 않았습니다. 중단됐던 datafeed는 다시 실행 중이고, 요청이 발생한 5분 동안 원본과 확정 버킷에는 똑같이 두 건이 잡힙니다. 그중 한 건이 이 요청인지 어떻게 확인할까요?
+
+먼저 당시 입력을 요청 ID로 대조할 수 있는지 확인하세요. 느린 요청이 빠져 장애 판단이 달라질 수 있다면 별도 job으로 그 구간을 다시 분석합니다. 해당 요청까지 처리했다면 경보 규칙이 어떤 결과를 평가했는지 확인합니다.
 
 :::note[기준]
 Elasticsearch와 Kibana 9.x의 실시간 이상 탐지 job과 Kibana Classic Alerting을 다룹니다. 2026년 12월 23일에 공식 문서와 [자체 구축](https://www.elastic.co/subscriptions) 및 [Elastic Cloud Hosted](https://www.elastic.co/subscriptions/cloud) 구독표를 확인했습니다. 이상 탐지 기반 경보 규칙은 Platinum과 Enterprise에서 제공합니다. 자체 구축 Platinum은 기존 고객만 갱신하거나 확장할 수 있습니다. 알림에 쓸 커넥터의 구독 조건과 권한은 따로 확인하세요.
@@ -43,9 +45,12 @@ GET _ml/anomaly_detectors/<job_id>/results/buckets?exclude_interim=true&sort=tim
 인계표에서 00:15 행이 빠졌다면 어떻게 적을까요? 표의 두 번째 사례에서 그 행을 빼도 합계는 12건입니다. 조회 결과에 `event_count: 0`이 있으면 0건으로 적고, 행 자체를 찾지 못했다면 미확인으로 남기세요. `size=12`로 한 번에 볼 수 있는 버킷은 최대 12개입니다. 구간이 더 길면 나눠 조회하고 job ID와 시작 시각별로 빠지거나 중복된 행을 확인하세요.
 
 1. [job 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-job-stats)와 [datafeed 통계](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-datafeed-stats)에서 각각 `state`를 확인하세요. 실시간 분석이 예정된 시간에 datafeed가 `stopped`라면 중단 사유를 확인합니다. 과거 분석이 지정한 `end`에 도달했다면 정지는 예상한 결과입니다. `started`일 때 보이는 `running_state.search_interval`은 최근 조회 범위입니다. 이 값만으로 이전 구간의 처리를 확인할 수는 없습니다.
-2. datafeed와 같은 시간 필드와 필터로 원본을 조회하세요. 각 구간의 건수를 [확정 버킷](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets)의 `timestamp`와 `event_count`에 맞춰 봅니다. 최신 입력은 job의 `data_counts.latest_record_timestamp`로 확인합니다. [집계 입력](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)이라면 한 행이 원본 몇 건을 나타내는지 확인하세요. 여러 서버를 분석한다면 주문 서버의 요청 ID와 응답 시간도 원본에서 따로 확인하세요. 버킷 전체 건수만으로는 어느 서버의 값이 들어갔는지 알 수 없습니다.
-3. `query_delay`와 조회 주기가 지난 뒤에도 예상한 입력이 비거나 `model_size_stats.memory_status`가 `hard_limit`이면 [장애와 복구](#장애와-복구)에서 재분석 여부를 판단하세요. 원본 요청 기록에서도 해당 서버의 요청이 없었다면 0건이 맞을 수 있습니다. 예정된 요청 자체가 끊겼는지는 서비스 담당자와 확인하세요.
-4. 해당 서버의 처리 내역이 맞으면 규칙이 선택한 결과 유형과 필터, 당시 점수와 임계값을 대조하세요. 조건에 맞았다면 규칙 실행의 성공 여부와 연속 일치 횟수를 봅니다. 경보가 열렸다면 커넥터 실행과 수신처 기록을 확인하세요. 인계할 때는 구간, job ID, 마지막 확정 버킷, 점수와 임계값, 실행 시각, 경보 생성과 알림 수신 여부를 적고 근거가 없는 항목은 미확인으로 남깁니다.
+2. datafeed와 같은 시간 필드와 필터로 원본을 조회하세요. 각 구간의 건수를 [확정 버킷](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-get-buckets)의 `timestamp`와 `event_count`에 맞춰 봅니다. job의 `data_counts.latest_record_timestamp`는 가장 최근 입력의 시각입니다. [집계 입력](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-configuring-aggregation)이라면 `summary_count_field_name`이 가리키는 필드에서 각 행이 나타내는 원본 건수를 확인하세요.
+3. 주문 서버의 요청 ID와 응답 시간을 원본에서 찾으세요. 당시 job에 전달한 입력을 요청별로 보관했다면 같은 ID의 값과 대조합니다. 지금 조회한 원본과 버킷 건수만 남았다면 해당 요청의 처리 여부는 **미확인**으로 인계하세요.
+4. `query_delay`와 조회 주기가 지난 뒤에도 예상한 입력이 비거나 `model_size_stats.memory_status`가 `hard_limit`이면 [장애와 복구](#장애와-복구)에서 재분석 여부를 판단하세요. 원본 요청 기록에서도 해당 서버의 요청이 없었다면 0건이 맞을 수 있습니다. 예정된 요청 자체가 끊겼는지는 서비스 담당자와 확인하세요.
+5. 해당 서버의 처리 내역이 맞으면 규칙이 선택한 결과 유형과 필터, 당시 점수와 임계값을 대조하세요. 조건에 맞았다면 규칙 실행의 성공 여부와 연속 일치 횟수를 봅니다. 경보가 열렸다면 커넥터 실행과 수신처 기록을 확인하세요. 인계할 때는 구간, job ID, 마지막 확정 버킷, 점수와 임계값, 실행 시각, 경보 생성과 알림 수신 여부를 적고 근거가 없는 항목은 미확인으로 남깁니다.
+
+처음의 주문 요청을 놓고 두 경우를 가정해 보겠습니다. 00:20 UTC부터 5분 동안 A(100ms)와 B(900ms)를 처리하면 평균은 500ms입니다. 같은 구간에 B 대신 C(100ms)가 들어가면 평균은 100ms입니다. 건수는 둘 다 두 건이지만 평균은 400ms 차이가 납니다. 이 계산으로 실제 job의 이상 점수를 알 수는 없습니다.
 
 [5분 구간을 나눈 검색 시험](https://github.com/Munsik/engineering-notes/tree/cf2ffcc63b89d813a6712932a6f779096b3069e9/labs/editorial-103/arrival-and-delivery)에서 합성 문서 B는 첫 구간이 끝나기 1ms 전에 발생했고 다음 구간이 시작할 때 도착했습니다. 각 구간의 시작은 포함하고 끝은 제외했습니다. 발생 시각으로 나누면 A·B와 C, 도착 시각으로 나누면 A와 B·C였습니다. 자체 관리형 Elasticsearch 9.6.0 Basic에서 두 번 모두 같았습니다. 첫 구간의 한 건 차이를 유실로 판단하기 전에 같은 ID를 다음 구간에서 찾아보세요. 이 시험에서는 datafeed를 실행하지 않았습니다.
 
@@ -241,7 +246,7 @@ job과 detector의 `description`에는 무엇을 왜 감시하는지 적어 두�
 | `runtime_mappings` | datafeed 안에서만 쓰는 계산 field. influencer용 field를 만들 때 편합니다. |
 | 권한 | 보안 기능을 켜면 [미리보기](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-preview-datafeed)는 호출자의 자격 증명을, 실제 실행은 마지막으로 만들거나 수정한 사용자의 역할을 사용합니다. 별도 인증 헤더를 지정했다면 그 자격 증명을 확인하세요. 미리보기 성공만으로 실행 권한을 판단하지 마세요. |
 
-[지연 데이터 검사](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-delayed-data-detection)는 최근 확정 버킷과 지금 다시 조회한 문서 수의 차이를 알려 줍니다. 지연 주석이 있어도 해당 문서가 과거 분석에 반영됐는지는 별도로 확인하세요. 집계 단계에서 데이터를 걸러 내거나, 집계를 쓰면서 `summary_count_field_name`을 `doc_count`로 지정하지 않았거나, 집계 없이 이 필드를 지정했다면 이 검사로 누락 여부를 판단하기 어렵습니다.
+[지연 데이터 검사](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-delayed-data-detection)는 최근 확정 버킷과 지금 다시 조회한 문서 수의 차이를 알려 줍니다. 지연 주석이 있어도 해당 문서가 과거 분석에 반영됐는지는 별도로 확인하세요. 집계에서 데이터를 걸러 내거나 집계 없이 `summary_count_field_name`을 설정하면 검사 결과를 신뢰하기 어렵습니다. 집계 입력에서 이 검사를 쓰려면 `summary_count_field_name`을 `doc_count`로 지정하세요. 다른 필드명을 지정했다면 지연 데이터 검사를 꺼야 합니다.
 
 ## 설정을 바꾸는 순서
 
@@ -269,11 +274,21 @@ POST _ml/datafeeds/datafeed-<job_id>/_start
 job이 `failed` 상태라면 job ID, 노드, 실패 시각과 메시지를 기록하세요. [장애 대응 절차](https://www.elastic.co/docs/explore-analyze/machine-learning/anomaly-detection/ml-ad-troubleshooting)에 따라 datafeed를 강제로 중지하고 job을 강제로 닫은 뒤 job을 열고 datafeed를 시작합니다. [강제 종료](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-close-job)는 버퍼 처리와 모델 스냅샷 저장을 건너뜁니다. 정기 변경 때는 위의 일반 종료 절차를 쓰세요.
 실패가 반복되면 재시도를 멈추고 해당 노드 로그에서 job ID가 포함된 예외를 찾으세요.
 
-재개 후에는 공백이 생긴 구간을 따로 확인하세요. [시작 API의 `start`](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed)를 마지막으로 처리한 레코드의 시각보다 앞당겨도 중지했던 datafeed는 그 레코드의 시각에서 1ms 뒤부터 이어 갑니다. 예를 들어 마지막 처리 시각이 00:20:00.000이라면 `start`를 00:15로 지정해도 00:20:00.001부터 읽습니다. 뒤늦게 들어온 00:15 문서는 그대로 빠집니다.
+중단 중에 색인된 문서를 찾았다면 job이 사용하는 시간 필드를 확인하세요. 중지된 datafeed의 [시작 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-start-datafeed)에서 `start`를 마지막으로 처리한 레코드의 시각보다 앞당겨도 그 레코드의 시각에서 1ms 뒤부터 조회합니다.
 
-그 문서가 장애 판단을 바꿀 수 있다면 원본을 보존하고 별도 job에서 사건 전 학습 구간부터 다시 분석하세요. 원래 job과 비교한 뒤 두 결과를 구분해서 인계합니다. [모델 스냅샷 복원](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot)도 기본값으로는 그 구간의 입력을 다시 받지 않습니다. `delete_intervening_results: true`로 복원하면 스냅샷 이후의 결과를 지워 재입력이 가능합니다. 기존 결과를 지우기 전에 [복원 범위](../05-noise-and-exceptions/#모델-복구와-재실행)를 확인하세요.
+예를 들어 마지막 레코드의 시각이 00:20:00.000 UTC이고 `start`를 00:15 UTC로 지정했다면 조회는 00:20:00.001 UTC부터 시작합니다. 중단 중에 도착한 세 문서를 이 기준으로 나눠 보겠습니다.
 
-중지된 datafeed가 어느 시각부터 재개하는지는 공식 API를 기준으로 계산했습니다. 실제 재개 시각과 늦은 문서를 포함한 재분석 결과는 확인이 필요합니다.
+| 문서의 시간 필드(UTC) | 재개 시 조회 범위 |
+| --- | --- |
+| 00:19:59.999 | 시작 전이므로 제외 |
+| 00:20:00.000 | 마지막 레코드와 같은 밀리초이므로 다른 요청 ID여도 제외 |
+| 00:20:00.001 | 시작 시각에 해당하므로 조회 대상 |
+
+마지막 문서도 필터를 통과하고 조회 시점에 검색할 수 있어야 합니다. 표는 API 문서에 따라 시각을 계산한 예입니다. 실제 처리 여부는 재개 후 따로 확인하세요.
+
+[자체 관리형 Elasticsearch 9.6.0 Trial에서](https://github.com/Munsik/engineering-notes/tree/c5ffa1047b3c7a591ffa37d64ce4c331b3eeceb2/labs/editorial-103/identity-and-restart) 5분 단위로 건수를 세는 job을 두 번 새로 만들었습니다. 첫 입력 시각을 T라고 하겠습니다. 한 건을 처리하고 멈춘 뒤 T보다 1ms 이른 문서, T와 같은 문서, 1ms와 2ms 늦은 문서를 하나씩 추가했습니다. 시작을 T보다 1ms 앞에 두고 종료를 T보다 2ms 뒤로 지정했습니다. 종료 시각은 포함하지 않습니다. 두 번 모두 처리 건수는 누적 1건에서 2건으로 늘었고 마지막 입력 시각은 T보다 1ms 늦었습니다. 이 통계만으로 개별 요청 ID를 확인할 수는 없습니다.
+
+조회에서 빠진 문서가 장애 판단을 바꿀 수 있다면 원본을 보존하고 별도 job에서 사건 전 학습 구간부터 다시 분석하세요. 원래 job과 비교한 뒤 두 결과를 구분해서 인계합니다. [모델 스냅샷 복원](https://www.elastic.co/docs/api/elasticsearch/operation/operation-ml-revert-model-snapshot)도 기본값으로는 그 구간의 입력을 다시 받지 않습니다. `delete_intervening_results: true`로 복원하면 스냅샷 이후의 결과를 지워 재입력이 가능합니다. 기존 결과를 지우기 전에 [복원 범위](../05-noise-and-exceptions/#모델-복구와-재실행)를 확인하세요.
 
 운영 중에도 탐지 품질은 [Alert를 켜기 전에 검증하기](#alert를-켜기-전에-검증하기)와 같은 방식으로 다시 점검합니다. 새로 생긴 장애를 사건 목록에 더해 가면 됩니다.
 
