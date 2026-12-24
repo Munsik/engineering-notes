@@ -529,3 +529,5 @@ data/06-mappings-and-fields.md	C06	E	batch87-review.md · 데이터 설계 06 ·
 ingest/05-count-reconciliation.md	C06	E	batch87-review.md · 수집 05 · Stack의 failure store와 기본 활성화 버전, beta인 Data Set Quality, Streams, Agent와 Logstash 출력 및 ES|QL 규칙의 지원 범위를 대조했다.
 data/03-storage-footprint.md	C06	E	batch88-review.md · 데이터 설계 03 · logsdb GA와 Stack 9.0 기본값, Serverless 프로젝트별 지원 범위, columnar 미리보기와 _disk_usage 실험 단계를 공식 문서에서 대조했다.
 ingest/06-flow-dashboard.md	C06	E	batch88-review.md · 수집 06 · Agent와 Logstash 패키지, Stack의 내장 알림·failure store·TS·INCREASE·Dashboards API 출시 상태, Data Set Quality 베타와 Serverless Streams Map 미리보기를 대조했다.
+change/08-major-upgrade.md	C06	E	batch89-review.md · 변경 08 · 8.19 시스템 이전 조회·시작은 정식 지원, 준비 상태와 백킹 인덱스 재색인은 미리 보기다. 9.1 이후 화면 제공, 배포별 업그레이드, 복구 기능·원격 작업과 구독 범위를 대조했다.
+data/07-time-series.md	C06	E	batch89-review.md · 데이터 설계 07 · TSDS 지원 프로젝트, 실패 저장소와 과거 쓰기, Downsample API와 last_value의 단계, ILM과 디스크 분석 제약을 대조했다. 9.6.0 설정 이름의 불일치는 C43에 남겼다.

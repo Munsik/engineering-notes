@@ -1728,3 +1728,14 @@ id	url	resolved	response_sha256	extracted_characters
 1727	https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence	a2fb0439fd4ca3c4fd619920239e9d62b203016e:labs/editorial-103/basic-and-silence	4a4c41228d638a277ac6b9d6264ce39e9fdad6bec6c3843f5c5409b1ad031db4	125
 1728	https://www.elastic.co/docs/release-notes/cloud-serverless		d4ab731cf0eb3d8540943b6a5d90ba1ecbf6409488b3fc8140341fbb10add8ab	574422
 1729	https://www.elastic.co/docs/reference/integrations/logstash		a95b0a867bc3ad2cc8b70805a92ac9760418a16312eabba5c8cdb11da7252d2f	85250
+1730	https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-get-feature-upgrade-status		2b04ad3320c7e3444f91fa4575bb7c9e452a9b6df9602c843d0a5241a293b533	1398
+1731	https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-post-feature-upgrade		88e69f704ed2e5dca99a3d72659ce3ab18c0edd575545f092e8485618afc76c4	656
+1732	https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-indices-migrate-reindex		fc2dd720eacc04451c99499b30eb0f5b1545e1815366ec614f73a3e7596aecf9	769
+1733	https://www.elastic.co/docs/api/kibana/v8/operation/operation-get-upgrade-status		ed8a70a05a9082b1ae5c6bfd7b2e4b6b8fbec69cf4b42e0aee5aac4c19fbdbdb	232
+1734	https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-deprecations		74fe5c41d4857ad2ff1afc7942c94ffd9698912d36d25471f429681176c46123	3837
+1735	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/upgrade-on-ech		d8a41869604e0464d9322597896a767eaa69c44d4ca50f597938347856b9acad	4674
+1736	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/upgrade-on-ece		5ea0d463118a1ba8f6b579a002814a4e6434ad4d5eae30ed32e0329ed1ae1160	2378
+1737	https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/upgrade-on-eck		4faaa618f61ad91fa262fe375c27119b787cfb03d80dc82345fb4057bb4c5aa7	4738
+1738	https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision	1b86ece444d19c4e161db9d00eccbaa5e3c7daa2:labs/editorial-103/replay-and-precision	fdc11d71c17e0287fda326eefccbaea9a1ab9ab761231e08b8819453a2aa585e	189
+1739	https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/date_nanos		028f73cc19e1487edb6d56333cfa2c236cea291818aec03ef187d6f39f5c34ca	2870
+1740	https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision/opt1	1b86ece444d19c4e161db9d00eccbaa5e3c7daa2:labs/editorial-103/replay-and-precision/opt1	7c41791495475a62fb627524c24664116fbc051dce84654451ed4e2df13bae76	108
