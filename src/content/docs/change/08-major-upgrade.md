@@ -98,10 +98,10 @@ GET _snapshot/prod-repo/pre-upgrade-8.19.20-to-9.5.7?filter_path=snapshots.state
 - [과거 snapshot의 archive 조회](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/reading-indices-from-older-elasticsearch-versions)에는 자체 관리형 [구독표 3쪽](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf)의 Enterprise가 필요합니다. 검색은 되더라도 `GET /orders/_doc/42`처럼 ID로 문서 한 건을 읽거나 취소 상태를 쓸 수 없습니다. 복구 후 이 작업이 필요하면 업그레이드 전에 reindex하고 같은 요청으로 검증하세요. reindex로 이름이 바뀌면 기존 이름을 참조하는 알림, transform과 코드를 점검하세요.
 - deprecation log에서 애플리케이션이 9.x에서 지원되지 않거나 다르게 동작하는 기능을 쓰는지 봅니다. 목표 버전까지의 모든 9.x release의 breaking changes를 확인합니다.
 - 8.19의 Upgrade Assistant에서 이전이 필요한 시스템 인덱스를 확인하고 옮기세요. 화면이 멈춘 듯해도 상태를 확인하려고 POST를 보내지 마세요. [`GET /_migration/system_features`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-get-feature-upgrade-status)는 기능별 진행 상태를 조회합니다. [`POST /_migration/system_features`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-migration-post-feature-upgrade)는 이전을 시작하며, 그동안 일부 기능이 일시적으로 중단될 수 있습니다.
-- 데이터 스트림의 오래된 백킹 인덱스를 옮길 때 8.19의 [`POST /_migration/reindex`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-indices-migrate-reindex)는 `upgrade` 모드만 지원합니다. 작업이 백그라운드에서 진행되므로 응답을 받은 뒤에도 완료 여부를 확인하세요. 매핑을 바꿔야 한다면 [04의 절차](../04-data-definitions/#type을-바꿔야-할-때)를 따르세요.
+- 데이터 스트림의 오래된 백킹 인덱스를 옮길 때 8.19에서 기술 미리 보기로 제공하는 [`POST /_migration/reindex`](https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-indices-migrate-reindex)는 `upgrade` 모드만 지원합니다. 작업이 백그라운드에서 진행되므로 응답을 받은 뒤에도 완료 여부를 확인하세요. 매핑을 바꿔야 한다면 [04의 절차](../04-data-definitions/#type을-바꿔야-할-때)를 따르세요.
 - 이전 업그레이드에서 남은 archived setting이 있으면 지웁니다([Archived settings](https://www.elastic.co/docs/deploy-manage/upgrade/deployment-or-cluster/archived-settings)).
 
-변경 요청서에 Elasticsearch 경고와 [Kibana 8.19의 준비 상태](https://www.elastic.co/docs/api/kibana/v8/operation/operation-get-upgrade-status)를 함께 남기려면 Kibana Dev Tools에서 두 응답을 저장하세요.
+변경 요청서에 Elasticsearch 경고와 [Kibana 8.19의 준비 상태(기술 미리 보기)](https://www.elastic.co/docs/api/kibana/v8/operation/operation-get-upgrade-status)를 함께 남기려면 Kibana Dev Tools에서 두 응답을 저장하세요.
 
 ```console
 # Elasticsearch 쪽 deprecation. 항목마다 level이 critical이면 업그레이드 전에 해결
@@ -242,7 +242,7 @@ C만 추가한 복원본에는 A·B·C가 남았습니다. 빠진 삭제까지 �
 
 **409가 오면 원장과 일치할까요?** 자체 관리형 9.6.0 Basic의 [빈 인덱스에서 두 번](https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision) 주문 A에 취소(3), 결제(2), 취소(3), 결제(3)를 차례로 썼습니다. 일반 PUT에서는 마지막 결제가 남았습니다. 매번 업무 순번을 [외부 버전](https://www.elastic.co/docs/api/elasticsearch/operation/operation-index)으로 지정하자 현재 버전보다 크지 않은 뒤의 세 요청이 모두 409로 거절돼 첫 취소가 남았습니다.
 
-처음부터 순번 3을 결제로 잘못 쓰면 같은 순번의 취소도 409로 거절됩니다. 두 번 모두 GET에는 결제가 남았고 원장에서 정정한 순번 4를 적용한 뒤에야 취소로 바뀌었습니다. 복구 담당자는 충돌한 주문을 다시 읽어 원장과 대조하세요. 상태가 다르면 전환을 보류하고 원장의 정정 기록을 확인하세요.
+순번 3을 결제로 잘못 쓴 뒤 취소 3에 409가 오면 전환을 보류하세요. 두 번 모두 GET으로 읽은 주문 A는 원장과 달리 결제 상태였습니다. 원장의 새 정정 기록인 순번 4를 적용해 취소로 바로잡았습니다. 복구 담당자는 충돌한 주문을 다시 읽어 순번과 상태가 모두 원장과 맞는지 확인하세요.
 
 [리허설 결과로 전환 결정하기](#key-takeaway)
 

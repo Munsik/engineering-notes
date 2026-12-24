@@ -60,9 +60,9 @@ Elasticsearch는 TSDS의 차원 값과 `@timestamp`로 문서 ID를 만듭니다
 
 `items[].create.status`를 입력 순서대로 원본과 대조하세요. 기기와 시각, 측정값이 같아도 원본에서 같은 이벤트의 재전송임을 확인한 뒤에만 재처리 목록에서 빼세요. 값이 다르면 두 원본을 보관하고, 기기 식별자가 빠졌는지 또는 수집기가 시각을 반올림했는지 확인하세요. 수집기를 거치지 않은 실험이므로 전송 건수는 [수집 05](../../ingest/05-count-reconciliation/#중복-찾기와-막기)에서 별도로 대조합니다.
 
-**시각이 달라도 충돌할 수 있습니다.** 자체 관리형 9.6.0 Basic에서 [두 번씩](https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision) `host=x`의 15:29:00.000100Z에 10, 15:29:00.000200Z에 25를 보내고 두 번째 측정을 그대로 재전송했습니다. `@timestamp`가 밀리초 단위인 `date`일 때 응답은 201·409·409였고 검색 결과에는 10만 남았습니다.
+**시각이 달라도 충돌할 수 있습니다.** 자체 관리형 9.6.0 Basic에서 [두 번씩](https://github.com/Munsik/engineering-notes/tree/1b86ece444d19c4e161db9d00eccbaa5e3c7daa2/labs/editorial-103/replay-and-precision) `host=x`의 15:29:00.000100Z에 10, 15:29:00.000200Z에 25를 보내고 두 번째 측정을 그대로 재전송했습니다. `@timestamp`가 밀리초 단위인 `date`일 때 응답은 201·409·409였고 검색 결과에는 10만 남았습니다. 생산자는 두 시각을 구분해 보냈지만, 밀리초 단위로 저장하면 두 시각이 같아져 25가 처음부터 거절됐습니다.
 
-같은 입력에 [`date_nanos`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/date_nanos)를 쓰자 201·201·409가 돌아왔습니다. 10과 25가 모두 보였고 재전송만 충돌했습니다. 수집 담당자는 생산자 원본과 실제 매핑을 대조하세요. 전송 전에 시각을 밀리초로 잘랐다면 매핑을 바꿔도 잃어버린 자릿수를 복구할 수 없습니다.
+같은 입력에 [`date_nanos`](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/date_nanos)를 쓰자 201·201·409가 돌아왔습니다. 10과 25가 모두 보였고 재전송만 충돌했습니다. 수집 담당자는 생산자 원본과 실제 매핑을 대조하세요. 이 시험과 달리 전송 전에 시각을 밀리초로 잘랐다면 매핑을 바꿔도 잃어버린 자릿수를 복구할 수 없습니다.
 
 ## 쓰기 허용 시간 범위
 
