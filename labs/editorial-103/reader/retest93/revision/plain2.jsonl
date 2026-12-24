@@ -1,0 +1,4 @@
+{"slug": "ml/anomaly-detection/02-bucket-span-and-data.md", "lang": "ko", "hash": "535551198e72b42c64642659e912872fab115b3724d62af3601acd6f83e39f2b", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "ml/anomaly-detection/02-bucket-span-and-data.md", "lang": "en", "hash": "eb934ecfe146e71b6b02915488d4c4f417381f26d0f2027412fd79b9d85a6f76", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "Y", "stop": "stop"}
+{"slug": "search/05-synonyms.md", "lang": "ko", "hash": "7a6c215bece2f731639ff1ed68ddee19a3873219643707bc6f595a4eba029a3a", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}
+{"slug": "search/05-synonyms.md", "lang": "en", "hash": "341937aff484fc59bf41e0bf21801666cc4aaf5eddbc5fad1ee91c722eec1360", "model": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb", "answer": "N", "stop": "stop"}

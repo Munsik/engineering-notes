@@ -537,3 +537,5 @@ ml/anomaly-detection/11-many-jobs.md	C06	E	batch91-review.md · 이상 탐지 11
 search/04-korean-analysis.md	C06	E	batch91-review.md · 검색 04 · Nori 배포별 설치와 사전 제한, ES|QL 기본 검색 기능과 _disk_usage 실험 단계를 확인했다.
 data/05-tiers-and-retention.md	C06	E	batch92-review.md · 데이터 설계 05 · searchable snapshots의 배포·구독 범위와 9.5 DLM 전환, ILM 후속 작업 제한 및 룰 예외를 확인했다.
 search/02-query-dsl.md	C06	E	batch92-review.md · 검색 02 · Query DSL 및 KQL query의 배포·버전과 캐시 설정, 프로파일링 범위 및 통계 권한을 확인했다.
+ml/anomaly-detection/02-bucket-span-and-data.md	C06	E	batch93-review.md · 이상 탐지 02 · Stack 이상 탐지의 GA 범위와 단일·다중 지표 구독, 집계 입력과 지연 검사 제약을 대조했다.
+search/05-synonyms.md	C06	E	batch93-review.md · 검색 05 · 동의어 관리와 필터의 배포 범위, 9.4 메모리 검사와 9.5 세트 한도 및 변경 옵션을 확인했다.
