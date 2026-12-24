@@ -1,7 +1,7 @@
 ---
 title: "Comparing Elasticsearch log storage with LogsDB and compression"
 description: "Use identical logs and the same baseline for each comparison. The 9.6.0 tests compare storage and source reconstruction across five configurations."
-translatedFrom: fc9300eaa2e512f10dbd380d2b682048c7cb9dee
+translatedFrom: c5080169e21738b9735bdd805e24dc958e669c8d
 sidebar:
   label: 03. Storage footprint
   order: 3
@@ -217,7 +217,7 @@ These observations cover local 9.5.5 and 9.6.0 nodes with Basic active. The [lab
 
 In [two separate runs on 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence), the first license check returned 404 both times. Once the license showed `active` and `basic`, I created four standalone indices. Each create request returned 200 with no warnings. The default standard index, the standard index that requested synthetic source and the `logsdb` index all reported `STORED`. Only `logsdb_columnar` reported `COLUMNAR_STORED`.
 
-GET returned the original `route` array, `["b","a","b"]`, in all four cases. In the last index, though, `{"service":{"name":"red"}}` came back as `{"service.name":"red"}`. If an application reads the `service` object, compare its actual output before switching to this mode.
+GET returned the original `route` array, `["b","a","b"]`, in all four cases. With `logsdb_columnar`, `{"service":{"name":"red"}}` came back as `{"service.name":"red"}`. Matching `route` alone is insufficient. If an app reads the `service` object, hold off on switching until you confirm it can still read the same value.
 
 Without the subscription required for synthetic source, [`logsdb`](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure) stores the original JSON. In [`logsdb_columnar`](https://www.elastic.co/docs/reference/elasticsearch/columnar), the fallback is `columnar_stored`. It stores a flattened document at index time. You get the same content as you would with reconstruction at query time, so this fallback won’t restore the pairs in an array of objects. Check the [Hosted subscription matrix](https://www.elastic.co/subscriptions/cloud) separately for each mode and its synthetic source feature.
 

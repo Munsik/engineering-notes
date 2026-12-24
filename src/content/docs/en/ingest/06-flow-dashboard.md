@@ -1,7 +1,7 @@
 ---
 title: "A dashboard for ingestion lag from Elastic Agent to Elasticsearch"
 description: "Plot throughput, backlog and latency on one timeline. The first divergence helps distinguish a drop at the source from a downstream bottleneck."
-translatedFrom: fc9300eaa2e512f10dbd380d2b682048c7cb9dee
+translatedFrom: c5080169e21738b9735bdd805e24dc958e669c8d
 sidebar:
   label: 06. Flow dashboard
   order: 6
@@ -185,7 +185,7 @@ What if one host sends two datasets? In a [separate test](https://github.com/Mun
 
 The dashboard JSON defaults to six hours. When checking P7’s one-day condition, verify that the [dashboard and panel time ranges](https://www.elastic.co/docs/explore-analyze/dashboards/using) include the relevant documents. Match your inventory by `data_stream.dataset` and `host.name` against last arrivals **before applying the 15-minute filter**. The filtered table also omits sources that just reported.
 
-[Two runs on Elasticsearch 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence) used branches A and B with the same hostname and dataset. A last reported 15 minutes ago and B just 14 minutes and 59 seconds ago. Grouping them together kept only B’s timestamp, leaving the table empty. Adding the branch ID (`site`) shared by the logs and inventory to the `BY` clause brought back only A in both runs.
+[Two runs on Elasticsearch 9.6.0 Basic](https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence) used branches A and B with the same hostname and dataset. A last reported 15 minutes ago and B just 14 minutes and 59 seconds ago. Grouping them together kept only B’s timestamp, leaving the table empty. I added the branch ID (`site`) shared by the logs and inventory to the `BY` clause. **Only A met the 15-minute threshold in both runs.** B was one second short.
 
 After adding a receipt for A one second before the cutoff, the table was empty again in both runs. Registered branch C had no receipts and never appeared. Even after A resumes reporting, keep C’s status unknown. Without a branch ID, you can’t tell which branch went quiet. The test responses also warned of a default limit of 1,000 rows. With many branches, check for truncated results before comparing them with the inventory.
 
