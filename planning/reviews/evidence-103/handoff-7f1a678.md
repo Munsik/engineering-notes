@@ -80,3 +80,5 @@
 2026-12-23 · [한국어·번역 기준](https://github.com/Munsik/engineering-notes/commit/ad293cb5814910c46694d56388f2b6a8cd858478) · [영어](https://github.com/Munsik/engineering-notes/commit/a8087cdd4700739830bdc86908165544cef201bf) · [실행 전 계획](../../../labs/editorial-103/clock-and-arrays/plan.ko.md) · [원본 1633](../../../labs/editorial-103/clock-and-arrays/README.ko.md). [수집 06](batch-flow-review.md)의 C08을 확인해 인계 미결 101→100건이다. 기준 28개와 순차 교체 해시 일치. [012bf2b](https://github.com/Munsik/engineering-notes/commit/012bf2b1761afc34d4d40409b60f9861138fd448)까지 반영 14편, 부분 반영·보류·대기 각 0편이다. 철회된 수치와 기존 제안은 다시 넣지 않았다. 데이터 설계 06은 인계 밖이다.
 
 2026-12-24 · [후속 재심](batch65-review.md)에서 검색 11의 C26을 다시 열었다. 제안 반영 14편은 유지한다. 이 14편의 공통 미결은 현재 101건이다. 위 표의 사유와 당시 판정은 이력으로 보존한다.
+
+2026-12-24 · [이상 탐지 11 재심](batch77-review.md)에서 C08을 확인해 인계 미결은 101→100건이다. 한국어 7516880, 영어 822832c. 기존 제안은 012bf2b까지 반영 14편, 부분 반영·보류·대기 각 0편으로 유지한다. 검색 09는 인계 밖이다.
