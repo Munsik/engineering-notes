@@ -19,7 +19,7 @@ sidebar:
 
 :::note[기준]
 - Elasticsearch 9.6.0(Lucene 10.5.2) 기준입니다. 9.5.5(Lucene 10.5.1)에서 먼저 잰 결과와 비교했습니다. 공식 문서는 2026년 12월에 다시 확인했습니다.
-- `logsdb`는 8.17부터 GA이고, 9.0부터 새로 만드는 `logs-*-*` data stream에 기본으로 켜집니다. `columnar`, `logsdb_columnar`는 9.5와 9.6에서 tech preview입니다([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). 9.6에서 바뀐 기본값은 [9.6에서 바뀐 columnar 기본값](#96에서-바뀐-columnar-기본값)에 적었습니다.
+- 자체 관리형과 Elastic Cloud Hosted에서 [`logsdb`는 8.17부터 정식 지원(GA)](https://www.elastic.co/search-labs/blog/elasticsearch-logsdb-index-mode)됩니다. 자동 적용 여부는 배포 형태와 업그레이드 이력에 따라 다릅니다. `columnar`, `logsdb_columnar`는 9.5와 9.6에서 tech preview입니다([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). 9.6에서 바뀐 기본값은 [9.6에서 바뀐 columnar 기본값](#96에서-바뀐-columnar-기본값)에 적었습니다.
 - [자체 관리형 구독표](https://www.elastic.co/pdf/subscriptions-2026-12-07.pdf) 각주 15는 8.17부터 synthetic `_source`를 Enterprise 기능으로 분류합니다. 크기 비교에는 trial을 썼습니다. Basic의 동작은 별도 시험 기록에서 확인했습니다.
 - 실측 환경은 로컬 Elasticsearch 9.6.0 단일 노드(vCPU 4, JVM heap 1GB)이고, 2026년 12월 14일에 쟀습니다. 9.5.5는 2026년 11월 26일에 다른 머신(vCPU 1, JVM heap 1GB)에서 쟀습니다. 적재 클라이언트도 같은 머신에서 돌았기 때문에 적재 속도와 조회 지연은 경향만 보고, 크기는 그대로 읽어도 됩니다. 머신이 달라서 적재 속도와 조회 지연은 버전끼리 비교하지 않습니다. 실험 코드와 결과는 [`labs/data/storage-footprint/`](https://github.com/Munsik/engineering-notes/tree/main/labs/data/storage-footprint)에 있습니다.
 - 9.6의 columnar 기본값 중 `text` 필드, `ignore_above`, `ignore_malformed` 동작은 2026년 12월 14일 Elastic Cloud Hosted 9.6.0의 시험 노트에 남아 있습니다. 원본 응답은 남아 있지 않습니다.
@@ -126,7 +126,7 @@ sidebar:
 
 ### 어디가 줄었나: `_disk_usage`
 
-9.6.0 `base` 2회차에서 force merge 뒤 `POST <index>/_disk_usage?run_expensive_tasks=true`를 실행했습니다. 전체는 저장 크기이고 구조별·필드별 값은 [API의 추정치](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage)입니다. 메타데이터 일부가 빠지고 여러 필드를 함께 압축하므로 합계가 전체와 다를 수 있습니다. 단위는 MB입니다.
+9.6.0 `base` 2회차에서 force merge 뒤 `POST <index>/_disk_usage?run_expensive_tasks=true`를 실행했습니다. 전체는 저장 크기이고 구조별·필드별 값은 [API의 추정치](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-disk-usage)입니다. 메타데이터 일부가 빠지고 여러 필드를 함께 압축하므로 합계가 전체와 다를 수 있습니다. 단위는 MB입니다. 이 API는 Elastic Stack 7.15부터 실험 단계(experimental)입니다. 자원 소모가 크므로 비교할 backing index 하나만 지정하세요. 작은 인덱스에서는 오차가 클 수 있습니다.
 
 | 설정 | 전체 | stored fields | inverted index | doc values | points | 가장 큰 필드 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -218,12 +218,18 @@ Basic 라이선스가 적용된 뒤의 로컬 9.5.5와 9.6.0 실험 기록입니
 | `index.mode: logsdb` | STORED | 없음 |
 | `index.mode: logsdb_columnar` | COLUMNAR_STORED | 없음 |
 
-공식 문서도 필요한 subscription이 없으면 logsdb가 원래 `_source`를 쓴다고 설명합니다.
+[별도로 실행한 9.6.0 Basic 시험](https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence)에서 두 번 모두 첫 라이선스 조회는 404였습니다. `active`와 `basic`을 확인한 뒤 일반 인덱스 네 개를 만들었습니다. 생성 요청은 모두 경고 없이 200을 반환했습니다. standard 기본값과 synthetic을 요청한 standard, `logsdb`는 모두 `STORED`였습니다. `logsdb_columnar`만 `COLUMNAR_STORED`였습니다.
+
+네 인덱스에서 GET으로 읽은 `route`는 모두 원래 순서인 `["b","a","b"]`였습니다. 하지만 마지막 인덱스에서는 `{"service":{"name":"red"}}`가 `{"service.name":"red"}`로 돌아왔습니다. `service` 객체를 읽는 앱이라면 이 설정으로 바꾸기 전에 실제 출력부터 대조하세요.
+
+[`logsdb`](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream-configure)는 합성 원문을 쓸 수 없는 구독에서 원래 JSON을 저장합니다. [`logsdb_columnar`](https://www.elastic.co/docs/reference/elasticsearch/columnar)는 합성 원문을 쓸 수 없으면 `columnar_stored`로 동작합니다. 이때 저장하는 것은 색인 시점에 평탄화한 문서입니다. 조회 시점에 합성할 때와 같은 내용이 돌아오므로 객체 배열의 짝이 복원되지는 않습니다. [Hosted 구독표](https://www.elastic.co/subscriptions/cloud)에서도 모드와 해당 모드의 합성 원문을 각각 확인하세요.
+
 9.5.5의 `LogsdbIndexModeSettingsProvider.java`는 `LogsdbLicenseService.java`의 판정에 따라 원문 저장을 선택합니다. 예전 구독의 예외는 시계열 등 특정 용도와 라이선스 시작일에 따라 달라집니다. 일반 로그에 그대로 적용하지 마세요.
-그래서 sizing에 logsdb 절감률을 넣기 전에 라이선스를 먼저 확인하고, 운영 중에는 backing index의 `index.mapping.source.mode`를 직접 봅니다.
+
+[인덱스 설정 조회](https://www.elastic.co/docs/api/elasticsearch/operation/operation-indices-get-settings)로 각 backing index의 모드, 압축 방식, 원문 저장 방식과 정렬 필드를 기록하세요. 아래 `logs-*`는 비교할 스트림 이름으로 바꾸세요.
 
 ```console
-GET logs-*/_settings/index.mode,index.mapping.source.mode,index.sort.field?include_defaults=true&flat_settings=true
+GET logs-*/_settings/index.mode,index.codec,index.mapping.source.mode,index.sort.field?include_defaults=true&flat_settings=true
 ```
 
 <span id="hostname-정렬은-data-stream-template으로-줄-때만-붙는다"></span>
@@ -237,7 +243,7 @@ GET logs-*/_settings/index.mode,index.mapping.source.mode,index.sort.field?inclu
 | create index 요청에 `index.mode: logsdb`, `host.name`은 keyword로 mapping | `["@timestamp"]` |
 | `data_stream`이 없는 index template에 `index.mode: logsdb` | `["@timestamp"]`, `host.name` 필드도 주입되지 않음 |
 | `data_stream: {}`가 있는 index template에 `index.mode: logsdb` | `["host.name", "@timestamp"]` |
-| `logs-*-*` 이름의 data stream(9.0 이후 기본 동작) | `["host.name", "@timestamp"]` |
+| `logs-*-*` 이름의 data stream(이 시험에서 기본 설정 사용) | `["host.name", "@timestamp"]` |
 
 소스에서도 같은 조건이 보입니다. 정렬과 필드 주입은 template에서 읽은 index mode를 기준으로 하는데(`LogsdbIndexModeSettingsProvider.java`), template에서 index mode를 읽는 함수는 data stream template이 아니면 값을 돌려주지 않습니다(`ProjectMetadata.java`의 `retrieveIndexModeFromTemplate`).
 
@@ -247,7 +253,9 @@ GET logs-*/_settings/index.mode,index.mapping.source.mode,index.sort.field?inclu
 
 ### 새 data stream
 
-Elastic Stack 9.0부터 새 `logs-<dataset>-<namespace>` data stream에는 기본적으로 logsdb가 적용됩니다. 8.x에서 올렸다면 [업그레이드 시점의 기존 스트림 유무](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream#logsdb-availability)와 실제 template을 확인하세요. 이름만 보고 판단하지 마세요. 다른 이름에는 다음처럼 index mode를 지정할 수 있습니다.
+[자동 적용 범위](https://www.elastic.co/docs/manage-data/data-store/data-streams/logs-data-stream#logsdb-availability)는 같은 `logs-*-*` 이름이라도 다릅니다. Elastic Stack 9.0부터 새 스트림은 기본적으로 `logsdb`를 씁니다. 8.x에서 올렸다면 업그레이드 당시 이 패턴의 스트림이 없었을 때 새 스트림에 자동 적용됩니다. 이미 있었다면 실제 템플릿과 새 backing index의 설정을 확인하세요.
+
+Elasticsearch, Observability, Security Serverless 프로젝트에서는 정식 지원하는 `logsdb`가 이 패턴의 신규·기존 스트림 모두에 자동 적용됩니다. [Serverless의 `columnar`와 `logsdb_columnar`](https://www.elastic.co/docs/release-notes/cloud-serverless)는 기술 미리보기 단계입니다. Vector Database 프로젝트에서는 세 모드 모두 사용할 수 없습니다. 이 글의 라이선스 조회와 강제 병합 절차는 자체 관리형 실험에 한정합니다. 다음은 Elastic Stack에서 다른 이름의 스트림에 모드를 지정하는 예입니다.
 
 ```console
 PUT _index_template/app-logs
@@ -272,7 +280,7 @@ PUT _index_template/app-logs
 2026년 12월 14일 Elastic Cloud Hosted 9.6.0에서 같은 mapping으로 비교한 기록입니다. `message`는 `text`, `tag`는 `ignore_above: 10`인 `keyword`, `n`은 `ignore_malformed: true`인 `long`입니다. [Dev Tools 기록](https://github.com/Munsik/engineering-notes/blob/main/labs/data/storage-footprint/columnar-96.console)에는 요청과 결과 주석만 남았습니다. 아래 관측의 원본 응답과 회차별 편차는 재확인이 필요합니다.
 
 - 9.6.0 Dev Tools 기록에서 `message`의 `index_options`는 columnar에서 `docs`, standard에서 `positions`였습니다. columnar에서는 `norms`도 꺼졌습니다. “disk full on node a”와 “full disk on node b” 중 `match_phrase`와 ES|QL `MATCH_PHRASE`로 “disk full”을 찾았을 때 첫 문서만 일치했다고 기록돼 있습니다. 이 두 문서로 운영 부하에서의 비용은 판단할 수 없습니다.
-- `ignore_above`는 받아들이지만 효과가 없습니다. 26자 값을 넣으면 standard index는 `tag`를 버리고 `_ignored`에 남겼고, columnar index는 값을 그대로 저장해 `term` query와 ES|QL 모두에서 나왔습니다. 길이와 상관없이 모든 값을 저장하므로 32766바이트를 넘는 값은 색인 요청이 실패할 수 있습니다. lab에서는 `"index": true`로 지정한 `keyword`에 33,000바이트 값을 넣으면 `immense term` 오류(400)가 났고, `index`를 지정하지 않은 `keyword`에는 같은 값이 들어갔습니다(201).
+- 9.6에서 만든 columnar 인덱스는 `ignore_above`를 받아도 적용하지 않습니다. 시험 노트에 따르면 26자 값은 standard에서 `_ignored`에 기록됐고, columnar에서는 `term` 쿼리와 ES|QL로 조회됐습니다. [공식 문서](https://www.elastic.co/docs/reference/elasticsearch/columnar)는 32,766바이트를 넘으면 색인이 실패한다고 설명합니다. 노트에는 33,000바이트를 넣은 `keyword`가 `"index": true`일 때 400, `index`를 생략했을 때 201로 기록돼 있습니다. 후자의 응답 원본이 없어 문서와 다른 이유는 미확인입니다. 이 기록만으로 긴 값을 허용하지 마세요.
 - `ignore_malformed`로 걸러진 값은 `<필드>._on_failure` 열로 갑니다. lab에서 `n`에 숫자가 아닌 값을 넣으면 두 index 모두 `n`이 비었습니다. 다만 columnar index의 `n._on_failure`는 mapping, `docvalue_fields`, ES|QL(`Unknown column`) 어디에서도 보이지 않았습니다. 9.6.0 소스(`OnFailureStoredValues`)에도 이 열은 synthetic `_source`를 다시 만들 때만 읽고, block loader, ES|QL, aggregation에는 보이지 않는다고 적혀 있습니다. 원래 값(`not-a-number`)은 `_source`에는 그대로 나왔으므로, 걸러진 값을 찾으려면 `_source`를 봐야 합니다. 문서도 mapped field가 받아들였지만 정상으로 색인하지 못한 값은 `_source`로 돌려준다고 적습니다.
 - `ignore_above`와 `ignore_malformed`는 9.6 이전에 만든 index에서는 이전 동작을 유지합니다.
 - 9.6에서 `index: false`인 `text`와 `match_only_text`도 검색할 수 있습니다([Columnar index mode](https://www.elastic.co/docs/reference/elasticsearch/columnar)). 전체 값을 읽어 분석하므로 `search.allow_expensive_queries`가 `false`라면 거부됩니다. Dev Tools 기록에서 `raw`에 `match_phrase`로 `disk full`을 찾으면 첫 문서만 일치하고 점수는 1이었습니다. `term`으로 `disk`를 찾으면 두 문서가 일치했습니다. 이 요청은 일치 건수만 반환하도록 지정해 점수는 확인할 수 없습니다.

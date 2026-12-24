@@ -33,7 +33,7 @@ sidebar:
 | --- | --- | --- | --- |
 | 소스 | 소스가 보낸 건수(가능한 경우) | | 소스 시스템 |
 | Agent 입력 | 입력별 처리 건수(`filebeat_input.events_processed_total`) | UDP `filebeat_input.system_packet_drops`, `filebeat_input.receive_queue_length` | `metrics-elastic_agent.filebeat_input-*` |
-| Agent 출력 | `beat.stats.libbeat.output.events.acked` | `pipeline.queue.filled.pct`(0에서 1 사이 비율), `pipeline.events.dropped`, `output.events.failed` | `metrics-elastic_agent.elastic_agent-*`(9.2 이후 Agent), `metrics-elastic_agent.filebeat-*`(이전 Agent) |
+| Agent 출력 | `beat.stats.libbeat.output.events.acked` | `pipeline.queue.filled.pct`(0에서 1 사이 비율), `pipeline.events.dropped`, `output.events.failed` | `metrics-elastic_agent.elastic_agent-*`(실습의 Agent 9.5.3), `metrics-elastic_agent.filebeat-*`(함께 확인할 패턴) |
 | Logstash | `logstash.pipeline.total.events.in`(counter), `logstash.pipeline.total.flow.input_throughput` | `total.flow.queue_backpressure`, `total.flow.worker_utilization`, DLQ | Logstash integration(`metrics-logstash.pipeline-*`) |
 | Elasticsearch | data stream별 문서 증가, indexing rate | failure store 건수, `_ignored` 비율 | data stream 자체, Stack Monitoring |
 | 지연 | `event.ingested` - `@timestamp` | | data stream 자체 |
@@ -45,16 +45,16 @@ Logstash integration의 pipeline data stream은 `logstash.pipeline.total.flow` �
 | 화면 | 보이는 것 | 한계 |
 | --- | --- | --- |
 | Fleet의 Agent 상세, `[Elastic Agent]` dashboard | Agent별 상태, CPU, 메모리, 입력과 출력 이벤트 | 수집 경로 전체가 아니라 Agent 단위 |
-| Logstash integration dashboard | 노드, pipeline별 처리량, plugin별 시간, flow metrics | Agent로 수집한 지표는 Stack Monitoring UI와 같이 쓸 수 없음 |
+| Logstash integration dashboard | 노드, pipeline별 처리량, plugin별 시간, flow metrics | `Metrics (Elastic Agent)`로 모은 지표는 Stack Monitoring UI에 표시되지 않음 |
 | Stack Monitoring의 Logstash pipeline viewer | pipeline 구조와 plugin별 처리 시간 | Stack Monitoring 방식으로 수집할 때만 |
 | Streams(9.2 GA) | data stream별 처리, 보존, Data quality 탭의 실패 문서와 오류 종류 | 수집기 단계는 보이지 않음 |
 | Data Set Quality(beta) | data set별 degraded document 비율 | 실패해 저장되지 않은 문서는 failure store 쪽에서 봄 |
 
-근거는 다음과 같습니다.
+화면을 고를 때는 수집 방식과 실패 기록이 남는 조건을 확인하세요.
 
-- Logstash integration 문서는 Agent로 수집하는 방식을 권하면서, 이 방식은 Kibana Stack Monitoring UI와 호환되지 않는다고 설명합니다(elastic/integrations `logstash` 패키지 README).
-- [Streams](https://www.elastic.co/docs/solutions/observability/streams/streams)의 Data quality 탭에서 실패한 문서를 확인하세요. [Streams Map](https://www.elastic.co/docs/manage-data/ingest/streams/streams-map)은 이 예제에서 사용하지 않습니다. 배포 환경별 사용 가능 여부는 확인이 필요합니다.
-- Data Set Quality는 Stack, Serverless 모두 beta입니다([Data set quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)).
+- [Logstash integration 2.11.3](https://www.elastic.co/docs/reference/integrations/logstash)은 Basic에서 사용할 수 있습니다. 위 표의 integration dashboard에는 `Metrics (Elastic Agent)`를 선택하세요. Kibana의 Stack Monitoring UI가 필요하면 이 옵션을 끄고 `Metrics (Stack Monitoring)`을 선택하세요.
+- [Streams](https://www.elastic.co/docs/solutions/observability/streams/streams)에서 실패 문서가 보이지 않으면 해당 데이터 스트림의 [failure store 설정과 조회 권한](https://www.elastic.co/docs/solutions/observability/streams/manage-data-quality)을 확인하세요. [Failure store](https://www.elastic.co/docs/manage-data/data-store/data-streams/failure-store)는 Stack 9.1부터 정식 지원합니다. 켜 두어도 과부하로 거절된 요청이나 문서 버전 충돌은 여기에 남지 않습니다. 전송 측의 쓰기 응답을 확인하세요.
+- [Data Set Quality](https://www.elastic.co/docs/solutions/observability/data-set-quality-monitoring)는 Stack과 Serverless 모두 베타입니다. 이 화면에서 실패 문서를 Discover로 바로 여는 기능은 Serverless에서만 지원합니다. [Streams Map](https://www.elastic.co/docs/manage-data/ingest/streams/streams-map)은 Serverless 미리보기 기능으로 이 예제에서는 쓰지 않습니다.
 
 ![Elastic Agent의 Agent metrics dashboard 일부. 메모리 사용량, 최대 queue 사용률, 초당 ack 이벤트(성공, 실패), 문제 이벤트 패널이 보입니다.](../../../assets/ingest/ingest-agent-dashboard.jpg)
 
@@ -89,10 +89,10 @@ Logstash integration의 pipeline data stream은 `logstash.pipeline.total.flow` �
 
 아래 쿼리는 [실습 환경](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/compose)의 패널을 응용한 예입니다. Stack 9.5.5에서 Agent 9.5.3과 9.5.4, Logstash 두 대를 사용했습니다. 설치한 패키지에서 필드 이름과 타입을 확인하세요.
 
-query를 쓰기 전에 알아 둘 점이 두 가지 있습니다(lab 확인).
+먼저 지표가 들어오는 위치와 쿼리가 읽는 범위를 확인하세요.
 
-- Agent 9.5.3의 self-monitoring 지표(`beat.stats.*`)는 `metrics-elastic_agent.elastic_agent-*`에 `component.id`별로 들어왔고, `metrics-elastic_agent.filebeat-*`는 만들어지지 않았습니다. 9.2부터 self-monitoring이 Agent 내장 OpenTelemetry Collector의 Beat receiver로 돌기 때문으로 봅니다([Elastic Agent as an OpenTelemetry Collector](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector)). 9.2 이전 Agent가 섞여 있으면 두 data stream을 같이 지정합니다.
-- 시계열 데이터 스트림(TSDS)의 `acked`는 누적 카운터입니다. `TS`와 [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)로 구간별 증가량을 구합니다. 재시작 전후에 표본이 빠졌다면 개별 이벤트 수를 원장과 대조하세요.
+- [Agent 9.2부터](https://www.elastic.co/docs/reference/fleet/elastic-agent-as-otel-collector) 자체 모니터링은 기본적으로 내장 OpenTelemetry Collector에서 실행됩니다. 실습의 Agent 9.5.3에서는 `beat.stats.*`가 `metrics-elastic_agent.elastic_agent-*`에 `component.id`별로 들어왔고 `metrics-elastic_agent.filebeat-*`는 생기지 않았습니다. 여러 버전을 함께 쓰면 두 패턴의 실제 지표를 확인하세요.
+- [`TS`](https://www.elastic.co/docs/reference/query-languages/esql/commands/ts)와 [INCREASE](https://www.elastic.co/docs/reference/query-languages/esql/functions-operators/time-series-aggregation-functions/increase)는 Stack 9.4에서 정식 출시됐습니다. `TS`에서 와일드카드를 쓰면 이름이 맞아도 `time_series` 모드가 아닌 인덱스는 결과에서 빠집니다. 대상 인덱스가 모두 포함됐는지 확인한 뒤 누적 카운터 `acked`의 구간별 증가량을 추정하세요. 재시작 전후에 표본이 빠졌다면 송신 원장과 대조하세요.
 
 P2는 이벤트 발생 시각(`@timestamp`)으로 묶어 지연 분포를 구합니다. 뒤늦게 저장된 문서는 P1의 저장 선에는 수집 시각(`event.ingested`)에, P2에는 원래 발생 시각에 반영됩니다. 아직 도착하지 않은 이벤트는 지연 계산에서 빠지므로 p95가 낮아도 무수신 여부는 P7에서 따로 확인하세요.
 
@@ -188,7 +188,9 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 
 배포용 JSON의 기본 조회 기간은 6시간입니다. P7의 하루 조건을 확인할 때 [전체 화면과 패널의 시간 범위](https://www.elastic.co/docs/explore-analyze/dashboards/using)가 대상 문서를 먼저 걸러내는지도 확인하세요. 등록 목록을 `data_stream.dataset`과 `host.name`으로 대조할 때는 **15분 필터를 적용하기 전**의 마지막 수신 목록을 쓰세요. 필터를 적용한 표에서는 방금 들어온 소스도 빠집니다.
 
-예를 들어 지점 A와 B가 같은 호스트 이름과 데이터셋을 쓴다고 가정해 보세요. A의 마지막 수신은 15분 전이고 B는 1분 전입니다. 두 지점을 묶으면 마지막 수신은 1분 전이라 표가 비어 있습니다. 로그와 등록 목록에 공통으로 있는 지점 ID까지 묶음 기준에 넣으면 A가 나타납니다. 두 지점을 구별할 기록이 없다면 어느 지점에서 수신이 끊겼는지 판단을 보류하세요.
+[Elasticsearch 9.6.0 Basic에서 지점별로 나눠 확인했습니다](https://github.com/Munsik/engineering-notes/tree/a2fb0439fd4ca3c4fd619920239e9d62b203016e/labs/editorial-103/basic-and-silence). 같은 호스트 이름과 데이터셋을 쓰는 지점 A와 B의 마지막 수신은 각각 15분 전과 14분 59초 전입니다. 두 지점을 묶으면 B의 시각만 남아 표가 비었습니다. 로그와 등록 목록에 공통으로 있는 지점 ID(`site`)를 `BY`에 추가하자 두 번 모두 A만 나타났습니다.
+
+A에 관측 시각 1초 전의 기록을 추가하자 두 번 모두 표가 다시 비었습니다. 수신 기록이 전혀 없는 등록 지점 C는 처음부터 끝까지 보이지 않았습니다. A의 수신이 재개돼도 C는 미확인으로 남기세요. 지점 ID가 없다면 어느 지점이 조용한지도 확정할 수 없습니다. 시험 응답에는 기본 1,000행 제한 경고도 있었습니다. 지점이 많다면 결과가 잘리지 않았는지 확인한 뒤 등록 목록과 대조하세요.
 
 | 알림 | 조건 | 만드는 방법 |
 | --- | --- | --- |
@@ -200,7 +202,7 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 | Agent가 버린 문서 | `output.events.dropped` 증가 | 출력 이상 징후 쿼리의 마지막 필터를 `WHERE dropped > 0`으로 변경 |
 | UDP drop | `system_packet_drops` 증가 | ES\|QL rule |
 
-[Agent 내장 알림](https://www.elastic.co/docs/reference/fleet/alert-templates)은 일부 구독 등급에서 제공됩니다. 설치하거나 업그레이드하기 전에 적합한 라이선스 또는 평가판이 있어야 합니다. 위 세 규칙은 자동 생성되지만 기본값은 꺼짐입니다. Kibana에서 규칙이 보이는지 확인한 뒤 활성화하세요.
+[Elastic Agent integration 2.9.8](https://www.elastic.co/docs/reference/integrations/elastic_agent)의 Basic 표시는 지표 패키지에 적용됩니다. [Agent 내장 알림](https://www.elastic.co/docs/reference/fleet/alert-templates)은 Stack 9.2부터 정식 지원하며 별도 구독 조건이 있습니다. Agent를 설치하거나 업그레이드하기 전에 해당 기능이 포함된 구독 또는 평가판이 있어야 합니다. 위 세 규칙은 이때 자동으로 생성되며 기본값은 꺼짐입니다. Kibana에서 규칙을 찾아 활성화하고 실행 결과까지 확인하세요.
 
 소스 무수신 알림은 소스마다 정상 간격이 다릅니다. 몇 초마다 로그가 들어오는 방화벽과 하루에 몇 건 오는 배치 로그를 같은 기준으로 보면 알림이 너무 많아지거나 끊김을 놓칩니다. dataset별로 기준 시간을 따로 둡니다.
 
@@ -208,9 +210,9 @@ TS metrics-elastic_agent.elastic_agent-*, metrics-elastic_agent.filebeat-*
 
 ## dashboard를 코드로 관리하기
 
-[Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards)는 9.4에서 실험 단계였고 9.5에서 정식 출시되면서 호환성이 깨지는 변경이 있었습니다. 9.4에서 저장한 JSON은 대상 버전의 검증 환경에 먼저 적용하고 패널이 같은지 비교하세요. Terraform provider의 `elasticstack_kibana_dashboard` resource도 같은 API를 쓰지만 아직 technical preview입니다. ES|QL로 정의한 패널은 data view나 라이브러리 시각화를 참조하지 않아 환경 사이로 옮기기 쉽습니다([Manage dashboards as code](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)).
+[Dashboards API](https://www.elastic.co/docs/api/kibana/group/endpoint-dashboards)는 Stack 9.4에서 실험 단계였고 9.5에서 정식 출시되면서 호환성이 깨지는 변경이 있었습니다. Serverless에서도 정식 출시됐으며 2026년 7월 13일에 호환성이 바뀌었습니다. 이전 JSON은 검증 환경에서 대상 버전에 먼저 적용한 뒤 [패널과 참조 대상](https://www.elastic.co/docs/explore-analyze/dashboards/manage-dashboards-as-code)을 비교하세요.
 
-이 글의 dashboard는 [`labs/ingest/flow-dashboard/dashboard.json`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/flow-dashboard)에 있습니다. lab(9.5.5)에서 아래 요청으로 만들었습니다. `PUT`에 ID를 정해 주면 다시 보내도 같은 dashboard를 덮어씁니다.
+이 글의 dashboard는 [`labs/ingest/flow-dashboard/dashboard.json`](https://github.com/Munsik/engineering-notes/tree/main/labs/ingest/flow-dashboard)에 있습니다. lab(9.5.5)에서 아래 요청으로 만들었습니다. [같은 ID에 다시 `PUT`](https://www.elastic.co/docs/api/kibana/operation/operation-upsert-dashboard)하면 요청에 빠진 패널은 삭제됩니다. 일부만 고칠 때는 먼저 `GET /api/dashboards/{id}`로 현재 정의를 받아 수정한 뒤 전체를 보내세요.
 
 ```bash
 curl -X PUT "$KIBANA_URL/api/dashboards/lab-ingest-flow" \
@@ -219,7 +221,7 @@ curl -X PUT "$KIBANA_URL/api/dashboards/lab-ingest-flow" \
   -d @dashboard.json
 ```
 
-API로 만들 때 ES|QL 표 패널의 `type`은 `data_table`, 선 차트는 `xy`입니다. Logstash가 없는 환경에서는 P1-b, P4 패널이 `Unknown column` 오류를 표시합니다. 해당 data stream이 없으면 ES|QL이 필드를 찾지 못하기 때문입니다.
+예제 JSON에서 ES|QL 표의 `type`은 `data_table`, 선 차트는 `xy`입니다. Logstash 지표를 수집하지 않는다면 P1-b와 P4에서 참조하는 필드를 확인하고 쓰지 않는 패널은 배포용 사본에서 빼세요.
 
 <span id="acked가-0이면-패널에-무엇이-보일까"></span>
 
